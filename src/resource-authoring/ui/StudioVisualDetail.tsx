@@ -1,5 +1,5 @@
 import { formatForDisplay } from "@tanstack/react-hotkeys";
-import { FileQuestion, Pencil } from "lucide-react";
+import { FileQuestion, Pencil, WandSparkles } from "lucide-react";
 import type { PropsWithChildren, ReactNode } from "react";
 
 import { StudioHistoryBackButton } from "~/authoring-shell/ui/StudioHistoryBackButton";
@@ -9,6 +9,7 @@ import { StudioSectionNavigation } from "~/authoring-shell/ui/StudioSectionNavig
 import { StudioSectionPage } from "~/authoring-shell/ui/StudioSectionPage";
 import { useStudioEntry } from "~/studio-entry/ui/useStudioEntry";
 import { useStudioVisualDetailController } from "~/resource-authoring/ui/useStudioVisualDetailController";
+import { StudioFormError } from "~/authoring-session/ui/StudioFormError";
 import { ItemHeaderTitle } from "~/item-authoring/ui/ItemHeaderTitle";
 import { Mx } from "~/translation/ui/Mx";
 import { Tx } from "~/translation/ui/Tx";
@@ -16,6 +17,7 @@ import { useTranslator } from "~/translation/ui/useTranslator";
 import { sectionLinkClassName } from "~/ui/constant/sectionLinkClassName";
 import { PrimaryButtonLink } from "~/ui/ui/PrimaryButtonLink";
 import { LinkButtonLink } from "~/ui/ui/LinkButtonLink";
+import { LinkButton } from "~/ui/ui/LinkButton";
 import { ShortcutLabel } from "~/ui/ui/ShortcutLabel";
 import { Status } from "~/ui/ui/Status";
 import { Tooltip } from "~/ui/ui/Tooltip";
@@ -41,13 +43,22 @@ export const StudioVisualDetail = ({
 }: PropsWithChildren<StudioVisualDetail.Props>) => {
 	const studioEntry = useStudioEntry();
 	const translator = useTranslator();
-	const { projectId, resource, canEdit, editActionRef, sections } =
-		useStudioVisualDetailController({
-			filter,
-			query,
-			resourceUid,
-			type,
-		});
+	const {
+		projectId,
+		resource,
+		canEdit,
+		editActionRef,
+		sections,
+		optimizeAvailable,
+		optimizing,
+		optimizeError,
+		optimizeFn,
+	} = useStudioVisualDetailController({
+		filter,
+		query,
+		resourceUid,
+		type,
+	});
 	const leading = (
 		<StudioHistoryBackButton
 			from={studioEntry}
@@ -131,52 +142,76 @@ export const StudioVisualDetail = ({
 				/>
 			}
 			secondaryNavigation={
-				<StudioSectionBar
-					actions={extraActions}
-					help={<StudioPageHelp {...help} />}
-				>
-					{sections.map((section) => {
-						const label = translator.textFn(section.label);
-						return (
-							<Tooltip
-								key={section.id}
-								content={`${label} · ${formatForDisplay({
-									key: section.shortcut,
-								})}`}
-								placement="bottom"
-							>
-								<LinkButtonLink
-									data-action={`open ${type} ${section.label.toLowerCase()}`}
-									from={studioEntry}
-									to={section.to}
-									params={{
-										projectId,
-										resourceUid,
-									}}
-									search={{
-										filter,
-										query,
-									}}
-									activeOptions={{
-										exact: true,
-									}}
-									activeProps={{
-										"data-ui-selected": true,
-									}}
-									inactiveProps={{
-										"data-ui-selected": false,
-									}}
-									className={sectionLinkClassName}
+				<>
+					<StudioSectionBar
+						actions={
+							<>
+								{optimizeAvailable ? (
+									<LinkButton
+										data-action={`optimize ${type} ${resourceUid}`}
+										data-ui="StudioVisualOptimize"
+										className="inline-flex items-center gap-1.5 text-muted"
+										disabled={!canEdit || optimizing}
+										cursorIntent={optimizing ? "progress" : undefined}
+										onClick={optimizeFn}
+									>
+										<WandSparkles className="size-4" />
+										<Tx label="Optimize" />
+									</LinkButton>
+								) : null}
+								{extraActions}
+							</>
+						}
+						help={<StudioPageHelp {...help} />}
+					>
+						{sections.map((section) => {
+							const label = translator.textFn(section.label);
+							return (
+								<Tooltip
+									key={section.id}
+									content={`${label} · ${formatForDisplay({
+										key: section.shortcut,
+									})}`}
+									placement="bottom"
 								>
-									<ShortcutLabel
-										label={label}
-										shortcut={section.shortcut}
-									/>
-								</LinkButtonLink>
-							</Tooltip>
-						);
-					})}
-				</StudioSectionBar>
+									<LinkButtonLink
+										data-action={`open ${type} ${section.label.toLowerCase()}`}
+										from={studioEntry}
+										to={section.to}
+										params={{
+											projectId,
+											resourceUid,
+										}}
+										search={{
+											filter,
+											query,
+										}}
+										activeOptions={{
+											exact: true,
+										}}
+										activeProps={{
+											"data-ui-selected": true,
+										}}
+										inactiveProps={{
+											"data-ui-selected": false,
+										}}
+										className={sectionLinkClassName}
+									>
+										<ShortcutLabel
+											label={label}
+											shortcut={section.shortcut}
+										/>
+									</LinkButtonLink>
+								</Tooltip>
+							);
+						})}
+					</StudioSectionBar>
+					{optimizeError === undefined ? null : (
+						<div className="px-3 pb-3">
+							<StudioFormError error={optimizeError} />
+						</div>
+					)}
+				</>
 			}
 		>
 			{children}

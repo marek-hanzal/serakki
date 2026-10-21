@@ -39,7 +39,7 @@ import { readPortableProjectFileCollisionFn } from "~/project-authoring/fn/readP
 interface MemoryProjectState {
 	readonly project: ProjectPayloadSchema.Type;
 	readonly notes: readonly NoteSchema.Type[];
-	readonly sources: ReadonlyMap<string, MemoryProjectResource["source"]>;
+	readonly sources: ReadonlyMap<string, Pick<MemoryProjectResource, "source" | "pack">>;
 }
 
 const errorFn = (operation: ProjectRepositoryOperation, message: string, cause?: unknown) =>
@@ -118,6 +118,8 @@ const assertResourceIdentitiesFx = (
 			targets.push(
 				`${resource.type}/${resource.uid}${resource.type === "image" || resource.type === "artwork" ? ".avif" : ".ogg"}`,
 			);
+			if (resource.type === "image" || resource.type === "artwork")
+				targets.push(`${resource.type}/${resource.uid}.pack.avif`);
 		}
 		const collision = readPortableProjectFileCollisionFn(targets);
 		if (collision !== undefined)
@@ -162,6 +164,16 @@ export namespace createMemoryProjectRepositoryFx {
 				readonly resource: ProjectResourceSchema.Type;
 				readonly source: MemoryProjectResource["source"];
 			}[];
+		}) => Effect.Effect<ProjectPayloadSchema.Type, ProjectRepositoryError>;
+		readonly upsertResourcePackFx: (props: {
+			readonly projectId: string;
+			readonly resourceUid: string;
+			readonly expectedVersion: string;
+			readonly expectedSource?: MemoryProjectResource["source"];
+			readonly pack: {
+				readonly source: MemoryProjectResource["source"];
+				readonly size: number;
+			};
 		}) => Effect.Effect<ProjectPayloadSchema.Type, ProjectRepositoryError>;
 		/** Detached current resource admission snapshot; sessions may pin it across later writes. */
 		readonly readResourcesFn: () => readonly MemoryProjectResource[];
@@ -218,7 +230,7 @@ const admitMemorySeedsFx = Effect.fn("admitMemoryStudioSeedsFx")(function* ({
 					`Studio project ${project.projectId} has duplicate note IDs.`,
 				),
 			);
-		const sources = new Map<string, MemoryProjectResource["source"]>();
+		const sources = new Map<string, Pick<MemoryProjectResource, "source" | "pack">>();
 		for (const resource of project.resources) {
 			const matches = resources.filter(
 				({ identity }) =>
@@ -275,7 +287,40 @@ const admitMemorySeedsFx = Effect.fn("admitMemoryStudioSeedsFx")(function* ({
 				catch: (cause) =>
 					errorFn("create-project", `Memory resource ${resource.uid} is invalid.`, cause),
 			});
-			sources.set(resource.uid, admittedSource);
+			const pack = matches[0]?.pack;
+			const visual = resource.type === "artwork" || resource.type === "image";
+			if (visual && (resource.pack === undefined || pack === undefined))
+				return yield* Effect.fail(
+					errorFn("create-project", `Resource ${resource.uid} requires its pack body.`),
+				);
+			if (!visual && (resource.pack !== undefined || pack !== undefined))
+				return yield* Effect.fail(
+					errorFn(
+						"create-project",
+						`Audio resource ${resource.uid} cannot have a pack body.`,
+					),
+				);
+			if (
+				pack !== undefined &&
+				"resource" in pack &&
+				(pack.resource.uid !== resource.uid ||
+					pack.resource.type !== resource.type ||
+					pack.resource.bytes.byteLength !== resource.pack?.size)
+			)
+				return yield* Effect.fail(
+					errorFn(
+						"create-project",
+						`Resource ${resource.uid} pack bytes do not match their descriptor.`,
+					),
+				);
+			sources.set(resource.uid, {
+				source: admittedSource,
+				...(pack === undefined
+					? {}
+					: {
+							pack: cloneSourceFn(pack),
+						}),
+			});
 		}
 		states.set(project.projectId, {
 			project,
@@ -326,7 +371,7 @@ export const createMemoryProjectRepositoryFx = Effect.fn("createMemoryProjectRep
 								resourceUid: uid,
 								version,
 							},
-							source,
+							...source,
 						};
 					}),
 				}),
@@ -385,7 +430,7 @@ export const createMemoryProjectRepositoryFx = Effect.fn("createMemoryProjectRep
 			config: GameConfig,
 			projectResources: ProjectPayloadSchema.Type["resources"],
 			resourceDelete?: string,
-			resourceSources: ReadonlyMap<string, MemoryProjectResource["source"]> = state.sources,
+			resourceSources: MemoryProjectState["sources"] = state.sources,
 		) {
 			const nextId = config.meta.id;
 			if (nextId !== state.project.projectId && states.has(nextId))
@@ -498,6 +543,14 @@ export const createMemoryProjectRepositoryFx = Effect.fn("createMemoryProjectRep
 										title: uid,
 										size: bytes.byteLength,
 										version,
+										...(type === "artwork" || type === "image"
+											? {
+													pack: {
+														size: bytes.byteLength,
+														version,
+													},
+												}
+											: {}),
 									})),
 								),
 						)).sort((left, right) => left.uid.localeCompare(right.uid)),
@@ -510,7 +563,16 @@ export const createMemoryProjectRepositoryFx = Effect.fn("createMemoryProjectRep
 							admitted.resources.map((resource) => [
 								resource.uid,
 								{
-									resource,
+									source: {
+										resource,
+									},
+									...(resource.type === "artwork" || resource.type === "image"
+										? {
+												pack: {
+													resource,
+												},
+											}
+										: {}),
 								},
 							]),
 						),
@@ -985,8 +1047,24 @@ export const createMemoryProjectRepositoryFx = Effect.fn("createMemoryProjectRep
 							resources.set(resource.uid, {
 								...resource,
 								version: yield* allocateIdentityFx,
+								...(resource.type === "artwork" || resource.type === "image"
+									? {
+											pack: {
+												size: resource.size,
+												version: yield* allocateIdentityFx,
+											},
+										}
+									: {}),
 							});
-							sources.set(resource.uid, cloneSourceFn(candidate.source));
+							const source = cloneSourceFn(candidate.source);
+							sources.set(resource.uid, {
+								source,
+								...(resource.type === "artwork" || resource.type === "image"
+									? {
+											pack: source,
+										}
+									: {}),
+							});
 						}
 						const nextResources = [
 							...resources.values(),
@@ -1014,7 +1092,7 @@ export const createMemoryProjectRepositoryFx = Effect.fn("createMemoryProjectRep
 											resourceUid: uid,
 											version,
 										},
-										source,
+										...source,
 									};
 								}),
 							),
@@ -1025,6 +1103,83 @@ export const createMemoryProjectRepositoryFx = Effect.fn("createMemoryProjectRep
 								state,
 								state.project.config,
 								nextResources,
+								undefined,
+								sources,
+							),
+						);
+					}),
+				),
+			upsertResourcePackFx: ({
+				projectId,
+				resourceUid,
+				expectedVersion,
+				expectedSource,
+				pack,
+			}) =>
+				operations.withPermits(1)(
+					Effect.gen(function* () {
+						const state = yield* readStateFx(projectId, "optimize-resource");
+						const resource = state.project.resources.find(
+							({ uid }) => uid === resourceUid,
+						);
+						const source = state.sources.get(resourceUid);
+						if (
+							resource === undefined ||
+							source === undefined ||
+							(resource.type !== "artwork" && resource.type !== "image")
+						)
+							return yield* Effect.fail(
+								errorFn(
+									"optimize-resource",
+									`Visual resource ${resourceUid} does not exist.`,
+								),
+							);
+						if (
+							resource.version !== expectedVersion ||
+							(expectedSource !== undefined && expectedSource !== source.source)
+						)
+							return yield* Effect.fail(
+								errorFn(
+									"optimize-resource",
+									`Resource ${resourceUid} changed before optimization could commit.`,
+								),
+							);
+						if (
+							!Number.isSafeInteger(pack.size) ||
+							pack.size < 0 ||
+							("resource" in pack.source &&
+								(pack.source.resource.uid !== resourceUid ||
+									pack.source.resource.type !== resource.type ||
+									pack.source.resource.bytes.byteLength !== pack.size))
+						)
+							return yield* Effect.fail(
+								errorFn(
+									"optimize-resource",
+									"The optimized body does not match its resource.",
+								),
+							);
+						const sources = new Map(state.sources);
+						sources.set(resourceUid, {
+							...source,
+							pack: cloneSourceFn(pack.source),
+						});
+						const version = yield* allocateIdentityFx;
+						return cloneProjectFn(
+							yield* commitFx(
+								"optimize-resource",
+								state,
+								state.project.config,
+								state.project.resources.map((entry) =>
+									entry.uid === resourceUid
+										? {
+												...entry,
+												pack: {
+													size: pack.size,
+													version,
+												},
+											}
+										: entry,
+								),
 								undefined,
 								sources,
 							),
@@ -1098,7 +1253,12 @@ export const createMemoryProjectRepositoryFx = Effect.fn("createMemoryProjectRep
 								resourceUid: uid,
 								version,
 							},
-							source: cloneSourceFn(source),
+							source: cloneSourceFn(source.source),
+							...(source.pack === undefined
+								? {}
+								: {
+										pack: cloneSourceFn(source.pack),
+									}),
 						};
 					}),
 				),

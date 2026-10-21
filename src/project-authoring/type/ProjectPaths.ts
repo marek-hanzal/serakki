@@ -12,6 +12,10 @@ export interface ProjectPaths {
 	readonly image: string;
 	readonly artworkFileFx: (resourceUid: string) => Effect.Effect<string, Error, never>;
 	readonly imageFileFx: (resourceUid: string) => Effect.Effect<string, Error, never>;
+	readonly resourcePackFileFx: (props: {
+		readonly uid: string;
+		readonly type: "artwork" | "image";
+	}) => Effect.Effect<string, Error, never>;
 	readonly resourceFileFx: (props: {
 		readonly uid: string;
 		readonly type: ResourceTypeSchema.Type;

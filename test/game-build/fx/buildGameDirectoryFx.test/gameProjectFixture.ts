@@ -91,6 +91,8 @@ export const writeGameProjectFixtureFx = Effect.fn("writeGameProjectFixtureFx")(
 	);
 	yield* fileSystem.writeFile(path.join(input, "artwork", "item-water.avif"), artwork);
 	yield* fileSystem.writeFile(path.join(input, "image", "hero.avif"), image);
+	yield* fileSystem.writeFile(path.join(input, "artwork", "item-water.pack.avif"), artwork);
+	yield* fileSystem.writeFile(path.join(input, "image", "hero.pack.avif"), image);
 	yield* fileSystem.writeFileString(
 		path.join(input, "music", "unused-theme.ogg"),
 		"unused music",

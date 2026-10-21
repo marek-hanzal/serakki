@@ -8,6 +8,7 @@ import { assertUniqueLineUidsFx } from "~/project-authoring/fx/assertUniqueLineU
 import { readPortableProjectFileCollisionFn } from "~/project-authoring/fn/readPortableProjectFileCollisionFn";
 import { createProjectPathsFx } from "~/project-authoring/fx/createProjectPathsFx";
 import { readProjectResourceMetadataFx } from "~/project-authoring/fx/readProjectResourceMetadataFx";
+import type { ProjectResourceSchema } from "~/project-authoring/schema/ProjectResourceSchema";
 
 /** Admits the single authored snapshot and its typed media inventory without opening media bodies. */
 export const readProjectFilesFx = Effect.fn("readProjectFilesFx")(function* (projectRoot: string) {
@@ -32,9 +33,22 @@ export const readProjectFilesFx = Effect.fn("readProjectFilesFx")(function* (pro
 		return yield* Effect.fail(new Error("Studio project config is structurally invalid."));
 	const config = compilation.config;
 	yield* assertUniqueLineUidsFx(prepareGameConfigFn(config), "read-project");
-	const targets = yield* Effect.forEach(snapshot.resources, (resource) =>
-		paths.resourceFileFx(resource),
-	);
+	const targets = (yield* Effect.forEach(snapshot.resources, (resource) =>
+		Effect.gen(function* () {
+			const source = yield* paths.resourceFileFx(resource);
+			return resource.type === "artwork" || resource.type === "image"
+				? [
+						source,
+						yield* paths.resourcePackFileFx({
+							uid: resource.uid,
+							type: resource.type,
+						}),
+					]
+				: [
+						source,
+					];
+		}),
+	)).flat();
 	const collision = readPortableProjectFileCollisionFn(targets);
 	if (collision !== undefined)
 		return yield* Effect.fail(
@@ -42,19 +56,34 @@ export const readProjectFilesFx = Effect.fn("readProjectFilesFx")(function* (pro
 				`Studio resources ${JSON.stringify(collision.previous)} and ${JSON.stringify(collision.target)} collide on this filesystem.`,
 			),
 		);
-	const resources = yield* Effect.forEach(snapshot.resources, (resource) =>
-		paths
-			.resourceFileFx(resource)
-			.pipe(
-				Effect.flatMap((target) =>
-					readProjectResourceMetadataFx(
-						resource.uid,
-						resource.type,
-						target,
-						resource.title,
-					),
-				),
-			),
+	const resources: ProjectResourceSchema.Type[] = yield* Effect.forEach(
+		snapshot.resources,
+		(resource) =>
+			Effect.gen(function* () {
+				const metadata = yield* readProjectResourceMetadataFx(
+					resource.uid,
+					resource.type,
+					yield* paths.resourceFileFx(resource),
+					resource.title,
+				);
+				if (resource.type !== "artwork" && resource.type !== "image") return metadata;
+				const pack = yield* readProjectResourceMetadataFx(
+					resource.uid,
+					resource.type,
+					yield* paths.resourcePackFileFx({
+						uid: resource.uid,
+						type: resource.type,
+					}),
+					resource.title,
+				);
+				return {
+					...metadata,
+					pack: {
+						size: pack.size,
+						version: pack.version,
+					},
+				};
+			}),
 	);
 	return {
 		version: snapshot.version,

@@ -46,6 +46,12 @@ export namespace ProjectRepository {
 		readonly resourceUid: string;
 	}
 
+	export interface OptimizeResourceProps {
+		readonly projectId: string;
+		readonly resourceUid: string;
+		readonly expectedVersion: string;
+	}
+
 	export interface ReplaceConfigProps {
 		readonly projectId: string;
 		readonly expectedRevision: number;
@@ -115,6 +121,9 @@ export namespace ProjectRepository {
 		) => Effect.Effect<ProjectPayloadSchema.Type, ProjectRepositoryError, never>;
 		readonly deleteResourceFx: (
 			props: ProjectRepository.DeleteResourceProps,
+		) => Effect.Effect<ProjectPayloadSchema.Type, ProjectRepositoryError, never>;
+		readonly optimizeResourceFx?: (
+			props: ProjectRepository.OptimizeResourceProps,
 		) => Effect.Effect<ProjectPayloadSchema.Type, ProjectRepositoryError, never>;
 		readonly listProjectsFx: Effect.Effect<
 			ReadonlyArray<ProjectCandidateSchema.Type>,

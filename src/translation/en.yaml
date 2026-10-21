@@ -1222,6 +1222,8 @@ Open this item's Inventory, an item-owned Space initialized from a template on f
   value: Open this item's Inventory, an item-owned Space initialized from a template on first use.
 Open your project:
   value: Open your project
+Optimize:
+  value: Optimize
 Optional:
   value: Optional
 Optional explanation shown while this rule applies:

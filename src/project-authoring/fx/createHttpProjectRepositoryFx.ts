@@ -7,6 +7,7 @@ import { projectNotesListFn } from "~/project-authoring/serverfn/projectNotesLis
 import { projectListFn } from "~/project-authoring/serverfn/projectListFn";
 import { projectResourcesDeleteFn } from "~/project-authoring/serverfn/projectResourcesDeleteFn";
 import { projectResourcesMetadataFn } from "~/project-authoring/serverfn/projectResourcesMetadataFn";
+import { projectResourcesOptimizeFn } from "~/project-authoring/serverfn/projectResourcesOptimizeFn";
 import { projectItemsDeleteFn } from "~/project-authoring/serverfn/projectItemsDeleteFn";
 import { projectNotesDeleteFn } from "~/project-authoring/serverfn/projectNotesDeleteFn";
 import { projectNotesCreateFn } from "~/project-authoring/serverfn/projectNotesCreateFn";
@@ -159,6 +160,19 @@ export const createHttpProjectRepositoryFx = Effect.gen(function* () {
 					"delete-resource",
 					() =>
 						projectResourcesDeleteFn({
+							fetch: connection.fetchFn,
+							data: request,
+						}),
+					ProjectPayloadSchema.parse,
+				),
+			),
+		optimizeResourceFx: (request) =>
+			writeFx(
+				"optimize-resource",
+				callFx(
+					"optimize-resource",
+					() =>
+						projectResourcesOptimizeFn({
 							fetch: connection.fetchFn,
 							data: request,
 						}),

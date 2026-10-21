@@ -256,11 +256,14 @@ The public build commands name their output:
 
 `build-desktop --skip-game` prepares only the application for release transport.
 It does not reuse previous staged games. `build-game` does not stage a distribution.
-After `argc build-cli`, `argc preview-cli -- game build <directory>` builds an
-optimized copy at
-`<directory>/build/`. The copy is a playable pack.json plus flat media; the authoring project.json remains unchanged. Artwork
-preparation reuses a best-effort cache keyed only by input bytes; fresh config,
-snapshot metadata and references are validated on every build.
+After `argc build-cli`, `argc preview-cli -- game build <directory>` builds a
+playable pack.json plus flat media at `<directory>/build/`; the authoring
+project.json remains unchanged. Build copies required visual `.pack.avif` siblings
+and audio without conversion. Import/replacement initializes pack siblings from
+originals and attempts optimization; Studio **Optimize** can overwrite a pack from
+its original independently. Both visual files must exist before Build; there is
+no compatibility fallback. Fresh config, snapshot metadata and references are
+validated on every build. Browser Studio has no Build capability.
 
 Build stages the default at `.out/desktop/game/default/`; packaging embeds the
 complete tree in the application's `game/` resources. Every further explicit
@@ -370,33 +373,29 @@ This prevents packages from different canonical build runs from being mixed.
 hosted validation, caches, and distribution boundaries.
 [`VERSION.md`](VERSION.md) owns compatibility and portable project fields.
 
-Normal game builds automatically populate and reuse `.serakki-cache/artwork-jsquash`.
-The **Media cache** workflow directly prepares missing 512px Artwork derivatives
-through the same canonical resource operations, without compiling config or
-building the application or game directory. It seeds original media and Artwork
-for Serakki, Mini and the web project on `main`.
-Exact seed hits are lookup-only and download no media, dependencies or toolchain.
-Only default-branch entries are shared across release tags. Custom projects use
-manual Game validation and populate original-media cache when used.
+The **Media cache** workflow seeds authored media for Serakki, Mini and the web
+project on `main`. Exact seed hits are lookup-only and download no media,
+dependencies or toolchain. Only default-branch entries are shared across release
+tags. Custom projects use manual Game validation and populate the same cache when
+used.
 
-Original AVIF/Ogg bodies are cached together per project by exact Git path/mode/blob
-identity. The authoring project.json, including resource titles and Notes, always comes from the selected checkout.
-JSON/title/version changes reuse the same binary snapshot. Media changes create a
-new whole snapshot; no per-resource transport cache or stale-source fallback exists.
+Original AVIF/Ogg bodies and required visual `.pack.avif` siblings are cached
+together per project by exact Git path/mode/blob identity. The authoring
+project.json, including resource titles and Notes, always comes from the selected
+checkout. JSON/title/version changes reuse the same binary snapshot. Media
+changes create a new whole snapshot; no per-resource transport cache or
+stale-source fallback exists.
 
 The shared dependency action uses OS/architecture, toolchain, normalized lock and
 manifest including install policy. Only root application versions are ignored.
 Dependency warmers seed all four native platforms on `main`; test shards and release
 jobs restore without duplicate uploads.
 
-Release restores Artwork derivatives before fresh preparation and saves additions.
-Transport snapshots use the project and authored AVIF identities; a changed source
-set may restore a prior snapshot for that project. Each derivative uses only the
-input image's SHA-256, with a marker for an unchanged small source. Hits skip
-metadata decoding and encoding. The cache is best effort; discard it when conversion
-rules change. Config compilation, directory preparation and verification still run
-on every release. Each release project builds its game on one prepare runner;
-native packaging reuses exact handoffs.
+Release restores that exact authored media snapshot before Build. It prepares no
+image derivatives and transports no derivative cache. Config compilation,
+directory preparation and verification still run on every release. Each release
+project builds its game on one prepare runner; native packaging reuses exact
+handoffs.
 
 ## Landing inputs and demos
 

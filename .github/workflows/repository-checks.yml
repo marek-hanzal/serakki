@@ -79,13 +79,6 @@ jobs:
       - name: Prepare repository dependencies
         uses: ./.github/actions/dependencies
 
-      - name: Restore prepared website visuals
-        if: matrix.command == 'check'
-        id: website-media
-        uses: ./.github/actions/artwork-cache
-        with:
-          project: game/serakki-web
-
       - name: Run repository gate
         run: |
           if [[ "${{ matrix.command }}" == check ]]; then
@@ -93,13 +86,6 @@ jobs:
           else
             argc test --project platform
           fi
-
-      - name: Save prepared website visuals
-        if: matrix.command == 'check' && steps.website-media.outputs.cache-hit != 'true'
-        uses: actions/cache/save@v6
-        with:
-          path: game/serakki-web/.serakki-cache/artwork-jsquash
-          key: ${{ steps.website-media.outputs.cache-primary-key }}
 
   tests:
     name: Tests ${{ matrix.shard }}/4

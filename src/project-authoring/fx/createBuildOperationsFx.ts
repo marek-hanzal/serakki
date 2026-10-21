@@ -12,7 +12,6 @@ import type { ReadStudioBuildProps } from "~/studio-build/type/ReadStudioBuildPr
 import { StudioProjectBuildSchema } from "~/studio-build/schema/StudioProjectBuildSchema";
 import { ProjectRepositoryError } from "~/project-authoring/error/ProjectRepositoryError";
 import { buildGameDirectoryFx } from "~/game-build/fx/buildGameDirectoryFx";
-import { createArtworkCacheFn } from "~/game-config-resource/fn/createArtworkCacheFn";
 import { hashGameDirectoryFx } from "~/game-directory/fx/hashGameDirectoryFx";
 import { readGameDirectoryFx } from "~/game-directory/fx/readGameDirectoryFx";
 import { GameValidationError } from "~/game-config-diagnostic/error/GameValidationError";
@@ -142,28 +141,24 @@ export const createBuildOperationsFx = Effect.fn("createBuildOperationsFx")(func
 					yield* autosave.enqueueFx(state, projectId);
 					yield* autosave.awaitIdleFx;
 					const build = yield* providePlatformFx(
-						Effect.gen(function* () {
-							const visualCache = createArtworkCacheFn(state.paths.root);
-							return yield* buildGameDirectoryFx({
-								input: state.paths.root,
-								visualCache,
-							}).pipe(
-								Effect.mapError((cause) =>
-									cause instanceof GameValidationError
-										? new GameValidationError({
-												diagnostics: GameDiagnosticsSchema.parse(
-													cause.diagnostics.map((diagnostic) =>
-														relativeDiagnosticProvenanceFn(
-															state.paths.root,
-															diagnostic,
-														),
+						buildGameDirectoryFx({
+							input: state.paths.root,
+						}).pipe(
+							Effect.mapError((cause) =>
+								cause instanceof GameValidationError
+									? new GameValidationError({
+											diagnostics: GameDiagnosticsSchema.parse(
+												cause.diagnostics.map((diagnostic) =>
+													relativeDiagnosticProvenanceFn(
+														state.paths.root,
+														diagnostic,
 													),
 												),
-											})
-										: cause,
-								),
-							);
-						}),
+											),
+										})
+									: cause,
+							),
+						),
 					);
 					if (build.packageId !== projectId)
 						return yield* Effect.fail(

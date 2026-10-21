@@ -27,6 +27,7 @@ describe("readGameSourceFilesFx", () => {
 					title: "Missing music",
 				});
 				yield* fileSystem.writeFileString(projectPath, JSON.stringify(project));
+				yield* fileSystem.remove(path.join(input, "image", "hero.pack.avif"));
 				yield* fileSystem.writeFileString(
 					path.join(input, "image", "unlisted.avif"),
 					"opaque",
@@ -47,6 +48,11 @@ describe("readGameSourceFilesFx", () => {
 				expect(result.project?.revision).toBe(0);
 				expect(result.resources.some(({ uid }) => uid === "unlisted")).toBe(false);
 				expect(result.diagnostics).toEqual([
+					expect.objectContaining({
+						source: projectPath,
+						issueCode: "resource-body-missing",
+						message: expect.stringContaining("hero.pack.avif"),
+					}),
 					expect.objectContaining({
 						source: projectPath,
 						issueCode: "resource-body-missing",

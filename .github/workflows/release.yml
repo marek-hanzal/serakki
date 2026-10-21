@@ -160,21 +160,10 @@ jobs:
           jq -e --arg title "$SERAKKI_RELEASE_TAG (run $GITHUB_RUN_ID)" \
             '.isDraft == true and .name == $title' <<< "$release"
           gh release upload "$SERAKKI_RELEASE_TAG" "internal-$GITHUB_RUN_ID-desktop-${{ matrix.game.mode }}.tar" --clobber
-      - name: Restore prepared Artwork
-        id: artwork
-        uses: ./.github/actions/artwork-cache
-        with:
-          project: game/${{ matrix.game.project }}
       - name: Build and verify canonical game directory
         run: |
           ./Argcfile.sh build-game --project "game/${{ matrix.game.project }}"
           ./Argcfile.sh utils -- game-directory stage "game/${{ matrix.game.project }}/build" --runtime "${{ matrix.game.mode }}" --output .out/desktop/game
-      - name: Save prepared Artwork
-        if: steps.artwork.outputs.cache-hit != 'true'
-        uses: actions/cache/save@v6
-        with:
-          path: game/${{ matrix.game.project }}/.serakki-cache/artwork-jsquash
-          key: ${{ steps.artwork.outputs.cache-primary-key }}
       - name: Archive the canonical game directory
         run: |
           test -f .out/desktop/game/default/pack.json

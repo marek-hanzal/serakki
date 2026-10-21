@@ -14,6 +14,109 @@ const creation = {
 	resources: studioTestPayload.resources,
 };
 
+it("keeps source and pack copies on replacement, and rejects optimization from retired source publications", async () => {
+	const repository = await Effect.runPromise(
+		createMemoryProjectRepositoryFx({
+			projects: [],
+		}),
+	);
+	const project = await Effect.runPromise(repository.createProjectFx(creation));
+	const snapshot = await Effect.runPromise(repository.readSnapshotFx(project.projectId));
+	if (snapshot === null) throw new Error("Missing snapshot");
+	const original = snapshot.sources.find(({ identity }) => identity.resourceUid === "hero");
+	if (original === undefined || !("resource" in original.source))
+		throw new Error("Missing source");
+	expect(original.pack).toEqual(original.source);
+	const rename = await Effect.runPromise(
+		repository.saveResourceMetadataFx({
+			projectId: project.projectId,
+			resourceUid: "hero",
+			expectedRevision: project.revision,
+			title: "Renamed",
+		}),
+	);
+	const optimizedBytes = new Uint8Array([
+		7,
+		8,
+	]);
+	const optimize = {
+		projectId: project.projectId,
+		resourceUid: "hero",
+		expectedVersion: original.identity.version,
+		expectedSource: original.source,
+		pack: {
+			size: optimizedBytes.byteLength,
+			source: {
+				resource: {
+					uid: "hero",
+					type: "image" as const,
+					bytes: optimizedBytes,
+				},
+			},
+		},
+	};
+	const optimized = await Effect.runPromise(repository.upsertResourcePackFx(optimize));
+	expect(optimized.revision).toBeGreaterThan(rename.revision);
+	expect(optimized.resources.find(({ uid }) => uid === "hero")?.version).toBe(
+		original.identity.version,
+	);
+	const prepared = repository
+		.readResourcesFn()
+		.find(({ identity }) => identity.resourceUid === "hero");
+	expect(prepared?.source).toEqual(original.source);
+	expect(prepared?.pack).toEqual(optimize.pack.source);
+	const replacement = await Effect.runPromise(
+		repository.upsertResourceSourcesFx({
+			projectId: project.projectId,
+			expectedRevision: optimized.revision,
+			resources: [
+				{
+					resource: {
+						...optimized.resources.find(({ uid }) => uid === "hero")!,
+						size: 3,
+					},
+					source: {
+						resource: {
+							uid: "hero",
+							type: "image",
+							bytes: new Uint8Array([
+								9,
+								10,
+								11,
+							]),
+						},
+					},
+				},
+			],
+		}),
+	);
+	const current = repository
+		.readResourcesFn()
+		.find(({ identity }) => identity.resourceUid === "hero");
+	expect(current?.pack).toEqual(current?.source);
+	await expect(Effect.runPromise(repository.upsertResourcePackFx(optimize))).rejects.toThrow(
+		"changed before optimization",
+	);
+	const beforeRefresh = await Effect.runPromise(repository.readSnapshotFx(project.projectId));
+	if (beforeRefresh === null) throw new Error("Missing current snapshot");
+	const source = beforeRefresh.sources.find(
+		({ identity }) => identity.resourceUid === "hero",
+	)?.source;
+	await Effect.runPromise(repository.replaceProjectFx(beforeRefresh));
+	await expect(
+		Effect.runPromise(
+			repository.upsertResourcePackFx({
+				...optimize,
+				expectedVersion: current!.identity.version,
+				expectedSource: source,
+			}),
+		),
+	).rejects.toThrow("changed before optimization");
+	expect(await Effect.runPromise(repository.readProjectFx(project.projectId))).toEqual(
+		replacement,
+	);
+});
+
 it("preserves resource content identity across both metadata write paths and typed-fails native file replacement without publication", async () => {
 	const repository = await Effect.runPromise(
 		createMemoryProjectRepositoryFx({

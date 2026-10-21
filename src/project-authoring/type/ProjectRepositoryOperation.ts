@@ -14,6 +14,7 @@ export type ProjectRepositoryOperation =
 	| "list-notes"
 	| "list-projects"
 	| "open-project-directory"
+	| "optimize-resource"
 	| "read-project"
 	| "read-persistence-status"
 	| "read-project-build"

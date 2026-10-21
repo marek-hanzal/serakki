@@ -1,6 +1,6 @@
 import { ProjectSchema } from "~/game-config-source/schema/ProjectSchema";
 import { execFile } from "node:child_process";
-import { readFile, readdir, rm, writeFile } from "node:fs/promises";
+import { readFile, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { promisify } from "node:util";
 import { Effect } from "effect";
@@ -11,7 +11,6 @@ import {
 	type ProjectTestHarness,
 } from "~test/project-authoring/filesystem/support/createProjectTestHarness";
 
-import { createTestImage } from "~test/image-processing/testImage";
 import { readGameDirectoryFx } from "~/game-directory/fx/readGameDirectoryFx";
 import * as NodeServices from "@effect/platform-node/NodeServices";
 
@@ -67,26 +66,12 @@ const editSnapshotFn = async (root: string, changeFn: (project: ProjectSchema.Ty
 };
 
 describe("game build CLI", () => {
-	it("reuses resized Artwork after deleting build while compiling a fresh config, resource titles and revision", async () => {
-		const root = await harness.createExternalProject("cli-resize-cache");
-		await writeFile(
-			join(root, "artwork", "item-water.avif"),
-			await createTestImage({
-				width: 520,
-				height: 520,
-				format: "avif",
-				color: [
-					255,
-					0,
-					0,
-					255,
-				],
-			}),
-		);
-		expect((await runBuild(root)).stdout).toContain("0 hits, 1 conversions");
-		const cacheDirectory = join(root, ".serakki-cache", "artwork-jsquash");
-		const entries = await readdir(cacheDirectory);
-		expect(entries.filter((entry) => entry.endsWith(".avif"))).toHaveLength(1);
+	it("copies prepared Artwork after deleting build while compiling a fresh config, resource titles and revision", async () => {
+		const root = await harness.createExternalProject("cli-prepared-visual");
+		const prepared = join(root, "artwork", "item-water.pack.avif");
+		const preparedBytes = Buffer.from("prepared artwork");
+		await writeFile(prepared, preparedBytes);
+		await runBuild(root);
 		await rm(join(root, "build"), {
 			recursive: true,
 		});
@@ -99,8 +84,8 @@ describe("game build CLI", () => {
 			if (artwork === undefined) throw new Error("Artwork is missing.");
 			artwork.title = "Fresh Artwork";
 		});
-		expect((await runBuild(root)).stdout).toContain("1 hits, 0 conversions");
-		expect(await readdir(cacheDirectory)).toEqual(entries);
+		await runBuild(root);
+		expect(await readFile(join(root, "build", "item-water.avif"))).toEqual(preparedBytes);
 		const output = await Effect.runPromise(
 			readGameDirectoryFx({
 				input: join(root, "build"),

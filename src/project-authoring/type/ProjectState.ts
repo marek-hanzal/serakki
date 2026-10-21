@@ -7,5 +7,10 @@ export interface ProjectState {
 	readonly catalog: ProjectCatalogEntrySchema.Type;
 	readonly paths: ProjectPaths;
 	/** Last confirmed media versions for this persistence target, never authored truth. */
-	readonly persistedResources: Map<string, Pick<ProjectResourceSchema.Type, "type" | "version">>;
+	readonly persistedResources: Map<
+		string,
+		Pick<ProjectResourceSchema.Type, "type" | "version"> & {
+			readonly packVersion?: string;
+		}
+	>;
 }

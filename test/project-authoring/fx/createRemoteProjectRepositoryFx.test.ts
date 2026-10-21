@@ -97,8 +97,30 @@ describe("document-owned remote project snapshots", () => {
 		expect(batches).not.toHaveBeenCalled();
 		expect(lists).not.toHaveBeenCalled();
 	});
-	it("opens the same single snapshot on desktop with Notes and unchanged source media", async () => {
+	it("reopens distinct source and pack bodies on cloud and desktop with the complete snapshot", async () => {
 		const { storage, repository, project } = await createFixtureFn();
+		const hero = project.resources.find(({ uid }) => uid === "hero");
+		const sourceBytes = studioTestPayload.resources[0]?.bytes;
+		const packBytes = studioTestPayload.resources[1]?.bytes;
+		if (hero === undefined || sourceBytes === undefined || packBytes === undefined)
+			throw new Error("Missing visual fixture.");
+		await Effect.runPromise(
+			repository.upsertResourcePackFx({
+				projectId: project.projectId,
+				resourceUid: hero.uid,
+				expectedVersion: hero.version,
+				pack: {
+					size: packBytes.length,
+					source: {
+						resource: {
+							uid: hero.uid,
+							type: hero.type,
+							bytes: packBytes,
+						},
+					},
+				},
+			}),
+		);
 		const note = await Effect.runPromise(
 			repository.createNoteFx({
 				projectId: project.projectId,
@@ -114,6 +136,17 @@ describe("document-owned remote project snapshots", () => {
 			...storage.files.keys(),
 		].find((path) => path.endsWith("/project.json"));
 		if (marker === undefined) throw new Error("Missing snapshot.");
+		const prefix = marker.slice(0, -"project.json".length);
+		expect(storage.files.get(`${prefix}image/hero.avif`)?.bytes).toEqual(sourceBytes);
+		expect(storage.files.get(`${prefix}image/hero.pack.avif`)?.bytes).toEqual(packBytes);
+		const reopened = await Effect.runPromise(createRepositoryFx(storage.fileSystem));
+		const cloud = await Effect.runPromise(reopened.readProjectFx(project.projectId));
+		expect(cloud?.resources.find(({ uid }) => uid === hero.uid)).toMatchObject({
+			size: sourceBytes.length,
+			pack: {
+				size: packBytes.length,
+			},
+		});
 		const root = await mkdtemp(join(tmpdir(), "serakki-snapshot-"));
 		try {
 			await downloadFn(storage.fileSystem, marker.slice(0, -"project.json".length), root);
@@ -121,6 +154,12 @@ describe("document-owned remote project snapshots", () => {
 				readProjectFilesFx(root).pipe(Effect.provide(NodeServices.layer)),
 			);
 			expect(desktop.resources).toHaveLength(project.resources.length);
+			expect(desktop.resources.find(({ uid }) => uid === hero.uid)).toMatchObject({
+				size: sourceBytes.length,
+				pack: {
+					size: packBytes.length,
+				},
+			});
 			expect(desktop.notes.find(({ noteId }) => noteId === note.noteId)?.content).toBe(
 				"Portable",
 			);

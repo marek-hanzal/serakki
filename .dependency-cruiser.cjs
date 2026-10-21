@@ -408,6 +408,7 @@ module.exports = {
 					"^src/project-authoring/serverfn/projectRefreshFn[.]ts$",
 					"^src/project-authoring/serverfn/projectResourcesDeleteFn[.]ts$",
 					"^src/project-authoring/serverfn/projectResourcesMetadataFn[.]ts$",
+					"^src/project-authoring/serverfn/projectResourcesOptimizeFn[.]ts$",
 					"^src/project-authoring/serverfn/projectResourcesReplaceFn[.]ts$",
 					"^src/registration/serverfn/registrationCompleteFn[.]ts$",
 					"^src/registration/serverfn/registrationRequestFn[.]ts$",

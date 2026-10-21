@@ -7,6 +7,7 @@ import { persistSnapshotFx } from "~/snapshot-persistence/fx/persistSnapshotFx";
 import type { ProjectState } from "~/project-authoring/type/ProjectState";
 import { withProjectLockFx } from "~/project-authoring/fx/withProjectLockFx";
 import { readPortableProjectFileCollisionFn } from "~/project-authoring/fn/readPortableProjectFileCollisionFn";
+import type { MemoryProjectResource } from "~/project-resource/type/MemoryProjectResource";
 
 /** A single filesystem target: changed media first, atomic project snapshot, then obsolete media. */
 export const persistFilesystemProjectSnapshotFx = Effect.fn("persistFilesystemProjectSnapshotFx")(
@@ -20,9 +21,22 @@ export const persistFilesystemProjectSnapshotFx = Effect.fn("persistFilesystemPr
 		readonly filesystemWrite: FilesystemWrite;
 	}) {
 		const fileSystem = yield* FileSystem.FileSystem;
-		const targets = yield* Effect.forEach(snapshot.project.resources, (resource) =>
-			state.paths.resourceFileFx(resource),
-		);
+		const targets = (yield* Effect.forEach(snapshot.project.resources, (resource) =>
+			Effect.gen(function* () {
+				const source = yield* state.paths.resourceFileFx(resource);
+				return resource.type === "artwork" || resource.type === "image"
+					? [
+							source,
+							yield* state.paths.resourcePackFileFx({
+								uid: resource.uid,
+								type: resource.type,
+							}),
+						]
+					: [
+							source,
+						];
+			}),
+		)).flat();
 		const resources = new Map(
 			snapshot.project.resources.map((resource) => [
 				resource.uid,
@@ -32,12 +46,25 @@ export const persistFilesystemProjectSnapshotFx = Effect.fn("persistFilesystemPr
 		const obsolete = [
 			...state.persistedResources,
 		].filter(([uid, previous]) => resources.get(uid)?.type !== previous.type);
-		const deletes = yield* Effect.forEach(obsolete, ([uid, previous]) =>
-			state.paths.resourceFileFx({
-				uid,
-				type: previous.type,
+		const deletes = (yield* Effect.forEach(obsolete, ([uid, previous]) =>
+			Effect.gen(function* () {
+				const source = yield* state.paths.resourceFileFx({
+					uid,
+					type: previous.type,
+				});
+				return previous.type === "artwork" || previous.type === "image"
+					? [
+							source,
+							yield* state.paths.resourcePackFileFx({
+								uid,
+								type: previous.type,
+							}),
+						]
+					: [
+							source,
+						];
 			}),
-		);
+		)).flat();
 		const collision = readPortableProjectFileCollisionFn([
 			...targets,
 			...deletes,
@@ -52,34 +79,71 @@ export const persistFilesystemProjectSnapshotFx = Effect.fn("persistFilesystemPr
 			filesystemWrite,
 			state.paths.root,
 			Effect.gen(function* () {
-				for (const resource of snapshot.project.resources) {
-					if (state.persistedResources.get(resource.uid)?.version === resource.version)
-						continue;
-					const target = yield* state.paths.resourceFileFx(resource);
-					const source = snapshot.sources.find(
-						({ identity }) =>
-							identity.resourceUid === resource.uid &&
-							identity.version === resource.version,
-					)?.source;
-					if (source === undefined || "url" in source)
-						return yield* Effect.fail(
-							new Error(
-								`Native resource ${resource.uid} has no admitted file or bytes.`,
-							),
-						);
-					if ("path" in source) {
-						if (source.path !== target)
+				const writeBodyFx = (
+					target: string,
+					source: MemoryProjectResource["source"] | undefined,
+				) =>
+					Effect.gen(function* () {
+						if (source === undefined || "url" in source)
+							return yield* Effect.fail(
+								new Error(
+									`Native resource ${target} has no admitted file or bytes.`,
+								),
+							);
+						if ("path" in source) {
+							if (source.path !== target)
+								yield* filesystemWrite.replaceFileFx({
+									lock: state.paths.lockFile,
+									target,
+									source: source.path,
+								});
+						} else
 							yield* filesystemWrite.replaceFileFx({
 								lock: state.paths.lockFile,
 								target,
-								source: source.path,
+								bytes: source.resource.bytes,
 							});
-					} else
-						yield* filesystemWrite.replaceFileFx({
-							lock: state.paths.lockFile,
-							target,
-							bytes: source.resource.bytes,
+					});
+				for (const resource of snapshot.project.resources) {
+					const admitted = snapshot.sources.find(
+						({ identity }) =>
+							identity.resourceUid === resource.uid &&
+							identity.version === resource.version,
+					);
+					if (state.persistedResources.get(resource.uid)?.version !== resource.version) {
+						yield* writeBodyFx(
+							yield* state.paths.resourceFileFx(resource),
+							admitted?.source,
+						);
+						state.persistedResources.set(resource.uid, {
+							type: resource.type,
+							version: resource.version,
+							packVersion: state.persistedResources.get(resource.uid)?.packVersion,
 						});
+					}
+					if (resource.type === "artwork" || resource.type === "image") {
+						if (resource.pack === undefined)
+							return yield* Effect.fail(
+								new Error(`Visual resource ${resource.uid} has no pack metadata.`),
+							);
+						if (
+							state.persistedResources.get(resource.uid)?.packVersion !==
+							resource.pack.version
+						) {
+							yield* writeBodyFx(
+								yield* state.paths.resourcePackFileFx({
+									uid: resource.uid,
+									type: resource.type,
+								}),
+								admitted?.pack,
+							);
+							state.persistedResources.set(resource.uid, {
+								type: resource.type,
+								version: resource.version,
+								packVersion: resource.pack.version,
+							});
+						}
+					}
 				}
 				yield* persistSnapshotFx(
 					serializeProjectSnapshotFn(snapshot.project, snapshot.notes),
@@ -109,12 +173,8 @@ export const persistFilesystemProjectSnapshotFx = Effect.fn("persistFilesystemPr
 						lock: state.paths.lockFile,
 						target,
 					});
-				state.persistedResources.clear();
-				for (const resource of snapshot.project.resources)
-					state.persistedResources.set(resource.uid, {
-						type: resource.type,
-						version: resource.version,
-					});
+				for (const [uid] of obsolete)
+					if (!resources.has(uid)) state.persistedResources.delete(uid);
 			}),
 		);
 	},

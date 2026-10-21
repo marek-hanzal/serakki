@@ -181,6 +181,7 @@ describe("filesystem Studio project writes", () => {
 		});
 		await Effect.runPromise(repository.awaitIdleFx);
 		expect(await readFile(join(root, "image", "hero.avif"))).toEqual(bytes);
+		expect(await readFile(join(root, "image", "hero.pack.avif"))).toEqual(bytes);
 		expect(
 			JSON.parse(await readFile(join(root, "project.json"), "utf8")).resources,
 		).toContainEqual({
@@ -226,6 +227,9 @@ describe("filesystem Studio project writes", () => {
 		expect(deleted.resources.some(({ uid }) => uid === "hero")).toBe(false);
 		await Effect.runPromise(repository.awaitIdleFx);
 		await expect(readFile(join(root, "image", "hero.avif"))).rejects.toMatchObject({
+			code: "ENOENT",
+		});
+		await expect(readFile(join(root, "image", "hero.pack.avif"))).rejects.toMatchObject({
 			code: "ENOENT",
 		});
 	});

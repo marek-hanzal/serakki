@@ -48,6 +48,13 @@ export const persistProjectFixtureFx = Effect.fn("persistProjectFixtureFx")(func
 			title: uid,
 			size: bytes.byteLength,
 			version: versionFn(next.marker.revision, uid),
+			pack:
+				type === "artwork" || type === "image"
+					? {
+							size: bytes.byteLength,
+							version: `${versionFn(next.marker.revision, uid)}-pack`,
+						}
+					: undefined,
 		})),
 	};
 	yield* persistFilesystemProjectSnapshotFx({
@@ -64,6 +71,12 @@ export const persistProjectFixtureFx = Effect.fn("persistProjectFixtureFx")(func
 				source: {
 					resource,
 				},
+				pack:
+					resource.type === "artwork" || resource.type === "image"
+						? {
+								resource,
+							}
+						: undefined,
 			})),
 		},
 		state: {
@@ -79,6 +92,10 @@ export const persistProjectFixtureFx = Effect.fn("persistProjectFixtureFx")(func
 					{
 						type,
 						version: versionFn(previous?.marker.revision ?? 0, uid),
+						packVersion:
+							type === "artwork" || type === "image"
+								? `${versionFn(previous?.marker.revision ?? 0, uid)}-pack`
+								: undefined,
 					},
 				]),
 			),

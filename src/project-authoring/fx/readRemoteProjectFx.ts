@@ -8,6 +8,7 @@ import type { NoteSchema } from "~/project-note/schema/NoteSchema";
 import type { MemoryProjectResource } from "~/project-resource/type/MemoryProjectResource";
 import type { RemoteFileSystem } from "~/remote-filesystem/service/RemoteFileSystem";
 import { readPortableProjectFileCollisionFn } from "~/project-authoring/fn/readPortableProjectFileCollisionFn";
+import type { ProjectResourceSchema } from "~/project-authoring/schema/ProjectResourceSchema";
 
 export namespace readRemoteProjectFx {
 	/** Preloaded values belong only to the caller's current discovery operation. */
@@ -45,7 +46,12 @@ export const readRemoteProjectFx = Effect.fn("readRemoteProjectFx")(function* (
 		(resource) =>
 			`${root}${resource.type}/${resource.uid}${resource.type === "artwork" || resource.type === "image" ? ".avif" : ".ogg"}`,
 	);
-	const collision = readPortableProjectFileCollisionFn(paths);
+	const collision = readPortableProjectFileCollisionFn([
+		...paths,
+		...snapshot.resources
+			.filter(({ type }) => type === "artwork" || type === "image")
+			.map(({ uid, type }) => `${root}${type}/${uid}.pack.avif`),
+	]);
 	if (collision !== undefined)
 		return yield* Effect.fail(
 			new Error(
@@ -57,10 +63,22 @@ export const readRemoteProjectFx = Effect.fn("readRemoteProjectFx")(function* (
 			const entry = inventory.find(({ path }) => path === paths[index]);
 			if (entry === undefined)
 				return yield* Effect.fail(new Error(`Resource ${paths[index]} is missing.`));
+			let pack: ProjectResourceSchema.Type["pack"];
+			if (resource.type === "artwork" || resource.type === "image") {
+				const packPath = `${root}${resource.type}/${resource.uid}.pack.avif`;
+				const packEntry = inventory.find(({ path }) => path === packPath);
+				if (packEntry === undefined)
+					return yield* Effect.fail(new Error(`Resource ${packPath} is missing.`));
+				pack = {
+					size: packEntry.size,
+					version: `${packEntry.size}:${packEntry.modifiedAtMs}:${packEntry.etag ?? ""}`,
+				};
+			}
 			return {
 				...resource,
 				size: entry.size,
 				version: `${entry.size}:${entry.modifiedAtMs}:${entry.etag ?? ""}`,
+				pack,
 			};
 		}),
 	);
@@ -88,25 +106,32 @@ export const readRemoteProjectFx = Effect.fn("readRemoteProjectFx")(function* (
 				right.updatedAtMs - left.updatedAtMs || right.noteId.localeCompare(left.noteId),
 		);
 	const sources = yield* Effect.forEach(resources, (resource) =>
-		fileSystem
-			.urlFx(
+		Effect.gen(function* () {
+			const url = yield* fileSystem.urlFx(
 				`${root}${resource.type}/${resource.uid}${resource.type === "artwork" || resource.type === "image" ? ".avif" : ".ogg"}`,
 				resource.version,
-			)
-			.pipe(
-				Effect.map(
-					(url): MemoryProjectResource => ({
-						identity: {
-							projectId: project.projectId,
-							resourceUid: resource.uid,
-							version: resource.version,
-						},
-						source: {
-							url,
-						},
-					}),
-				),
-			),
+			);
+			const pack =
+				resource.pack === undefined
+					? undefined
+					: {
+							url: yield* fileSystem.urlFx(
+								`${root}${resource.type}/${resource.uid}.pack.avif`,
+								resource.pack.version,
+							),
+						};
+			return {
+				identity: {
+					projectId: project.projectId,
+					resourceUid: resource.uid,
+					version: resource.version,
+				},
+				source: {
+					url,
+				},
+				pack,
+			} satisfies MemoryProjectResource;
+		}),
 	);
 	return {
 		root,

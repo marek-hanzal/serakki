@@ -19,7 +19,7 @@ export const createProjectPathsFx = Effect.fn("createProjectPathsFx")(function* 
 	const readResourceFileFx = Effect.fn("ProjectPaths.readResourceFileFx")(function* (
 		directory: string,
 		resourceUid: string,
-		extension: ".ogg" | ".avif" | ".json",
+		extension: ".ogg" | ".avif" | ".pack.avif",
 	) {
 		// biome-ignore-start lint/plugin/review-long-condition: These filename forms must all be rejected before joining a resource UID to the project path.
 		if (
@@ -62,6 +62,8 @@ export const createProjectPathsFx = Effect.fn("createProjectPathsFx")(function* 
 		image,
 		artworkFileFx: (resourceUid) => readResourceFileFx(artwork, resourceUid, ".avif"),
 		imageFileFx: (resourceUid) => readResourceFileFx(image, resourceUid, ".avif"),
+		resourcePackFileFx: ({ uid, type }) =>
+			readResourceFileFx(type === "artwork" ? artwork : image, uid, ".pack.avif"),
 		resourceFileFx,
 	} satisfies ProjectPaths;
 });

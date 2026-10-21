@@ -1,10 +1,7 @@
 import * as NodeServices from "@effect/platform-node/NodeServices";
 import { Effect, FileSystem, Path } from "effect";
 import { describe, expect, it } from "@effect/vitest";
-import { vi } from "vitest";
-import { createTestImage, readTestImage } from "~test/image-processing/testImage";
-import { ImageProcessing } from "~/image-processing/service/ImageProcessing";
-import { withNodeImageProcessingFx } from "~/image-processing/fx/withNodeImageProcessingFx";
+import { readTestImage } from "~test/image-processing/testImage";
 import { ProjectSchema } from "~/game-config-source/schema/ProjectSchema";
 import { buildGameDirectoryFx } from "~/game-build/fx/buildGameDirectoryFx";
 import { readGameDirectoryFx } from "~/game-directory/fx/readGameDirectoryFx";
@@ -61,7 +58,7 @@ describe("directory game build", () => {
 						fs.readFile(path.join(input, source)),
 					),
 				).toEqual(original);
-				for (const source of sources.slice(1))
+				for (const source of sources)
 					expect(
 						yield* fs.readFile(path.join(result.build, path.basename(source))),
 					).toEqual(yield* fs.readFile(path.join(input, source)));
@@ -72,41 +69,30 @@ describe("directory game build", () => {
 						readTestImage(path.join(result.build, "item-water.avif")),
 					),
 				).toMatchObject({
-					width: 512,
-					height: 512,
+					width: 520,
+					height: 520,
 				});
 			}).pipe(Effect.provide(NodeServices.layer)),
 	);
 
 	it.effect(
-		"encodes duplicate source bytes once, skips the codec on warm builds, and only reencodes changed content",
+		"copies prepared visual bytes without conversion and only rewrites changed output",
 		() =>
 			Effect.gen(function* () {
 				const fs = yield* FileSystem.FileSystem;
 				const path = yield* Path.Path;
 				const input = yield* writeGameProjectFixtureFx();
 				const source = path.join(input, "artwork", "item-water.avif");
-				yield* fs.copyFile(source, path.join(input, "artwork", "duplicate.avif"));
-				const projectPath = path.join(input, "project.json");
-				const project = ProjectSchema.parse(
-					JSON.parse(yield* fs.readFileString(projectPath)),
-				);
-				project.resources.push({
-					uid: "duplicate",
-					type: "artwork",
-					title: "Duplicate",
-				});
-				yield* fs.writeFileString(projectPath, JSON.stringify(project));
-				const processing = yield* ImageProcessing;
-				const processFx = vi.fn(processing.processFx);
+				const prepared = path.join(input, "artwork", "item-water.pack.avif");
+				const original = yield* fs.readFile(source);
+				const initialBytes = Buffer.from("opaque prepared visual");
+				yield* fs.writeFile(prepared, initialBytes);
 				const buildFx = buildGameDirectoryFx({
 					input,
-				}).pipe(
-					Effect.provideService(ImageProcessing, {
-						processFx,
-					}),
-				);
+				});
 				const initial = yield* buildFx;
+				const output = path.join(initial.build, "item-water.avif");
+				expect(yield* fs.readFile(output)).toEqual(initialBytes);
 				yield* fs.makeDirectory(path.join(initial.build, "obsolete", "nested"), {
 					recursive: true,
 				});
@@ -114,34 +100,18 @@ describe("directory game build", () => {
 					path.join(initial.build, "obsolete", "nested", "stale.json"),
 					"stale output",
 				);
-				expect(processFx).toHaveBeenCalledTimes(2);
-				const writtenAt = (yield* fs.stat(path.join(initial.build, "item-water.avif")))
-					.mtime;
+				const writtenAt = (yield* fs.stat(output)).mtime;
 				const warm = yield* buildFx;
 				expect(yield* fs.exists(path.join(warm.build, "obsolete"))).toBe(false);
 				expect(warm.contentHash).toBe(initial.contentHash);
-				expect(processFx).toHaveBeenCalledTimes(2);
-				expect((yield* fs.stat(path.join(warm.build, "item-water.avif"))).mtime).toEqual(
-					writtenAt,
-				);
-				const changed = yield* Effect.promise(() =>
-					createTestImage({
-						width: 520,
-						height: 520,
-						color: [
-							0,
-							0,
-							255,
-							255,
-						],
-					}),
-				);
-				processFx.mockClear();
-				yield* fs.writeFile(source, changed);
+				expect((yield* fs.stat(output)).mtime).toEqual(writtenAt);
+				const changed = Buffer.from("changed prepared visual");
+				yield* fs.writeFile(prepared, changed);
 				const updated = yield* buildFx;
-				expect(processFx).toHaveBeenCalledTimes(2);
+				expect(yield* fs.readFile(output)).toEqual(changed);
+				expect(yield* fs.readFile(source)).toEqual(original);
 				expect(updated.contentHash).not.toBe(initial.contentHash);
-			}).pipe(withNodeImageProcessingFx, Effect.provide(NodeServices.layer)),
+			}).pipe(Effect.provide(NodeServices.layer)),
 	);
 
 	it.effect(
@@ -153,6 +123,7 @@ describe("directory game build", () => {
 				const input = yield* writeGameProjectFixtureFx();
 				const resource = path.join(input, "image", "extra.avif");
 				yield* fs.copyFile(path.join(input, "image", "hero.avif"), resource);
+				yield* fs.copyFile(resource, path.join(input, "image", "extra.pack.avif"));
 				const projectPath = path.join(input, "project.json");
 				const project = ProjectSchema.parse(
 					JSON.parse(yield* fs.readFileString(projectPath)),
@@ -167,6 +138,7 @@ describe("directory game build", () => {
 					input,
 				});
 				yield* fs.remove(resource);
+				yield* fs.remove(path.join(input, "image", "extra.pack.avif"));
 				project.resources = project.resources.filter(({ uid }) => uid !== "extra");
 				yield* fs.writeFileString(projectPath, JSON.stringify(project));
 				const current = yield* buildGameDirectoryFx({

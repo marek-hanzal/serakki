@@ -53,6 +53,7 @@ import { projectItemsDeleteFn } from "~/project-authoring/serverfn/projectItemsD
 import { projectResourcesMetadataFn } from "~/project-authoring/serverfn/projectResourcesMetadataFn";
 import { projectResourcesDeleteFn } from "~/project-authoring/serverfn/projectResourcesDeleteFn";
 import { projectResourcesReplaceFn } from "~/project-authoring/serverfn/projectResourcesReplaceFn";
+import { projectResourcesOptimizeFn } from "~/project-authoring/serverfn/projectResourcesOptimizeFn";
 import { projectNotesListFn } from "~/project-authoring/serverfn/projectNotesListFn";
 import { projectNotesCreateFn } from "~/project-authoring/serverfn/projectNotesCreateFn";
 import { projectNotesDeleteFn } from "~/project-authoring/serverfn/projectNotesDeleteFn";
@@ -85,6 +86,7 @@ const operations: Readonly<Record<string, unknown>> = {
 	"/api/projects/resources/metadata": projectResourcesMetadataFn,
 	"/api/projects/resources/delete": projectResourcesDeleteFn,
 	"/api/projects/resources/replace": projectResourcesReplaceFn,
+	"/api/projects/resources/optimize": projectResourcesOptimizeFn,
 	"/api/projects/notes/list": projectNotesListFn,
 	"/api/projects/notes/create": projectNotesCreateFn,
 	"/api/projects/notes/delete": projectNotesDeleteFn,

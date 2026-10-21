@@ -20,8 +20,15 @@ const copyPortableStudioProjectFx = Effect.fn("copyPortableStudioProjectFx")(fun
 	const snapshot = yield* Effect.try(() => ProjectSchema.parse(JSON.parse(snapshotSource)));
 	const files = [
 		"project.json",
-		...snapshot.resources.map(({ uid, type }) =>
-			path.join(type, `${uid}.${type === "music" || type === "sfx" ? "ogg" : "avif"}`),
+		...snapshot.resources.flatMap(({ uid, type }) =>
+			type === "artwork" || type === "image"
+				? [
+						path.join(type, `${uid}.avif`),
+						path.join(type, `${uid}.pack.avif`),
+					]
+				: [
+						path.join(type, `${uid}.ogg`),
+					],
 		),
 	];
 	files.sort();
@@ -100,9 +107,7 @@ export const createStudioJsonExportDirectoryFx = Effect.fn("createStudioJsonExpo
 					yield* validateStudioJsonExportTreeFx(target, files);
 					return {
 						json: files.filter((file) => file.endsWith(".json")).length,
-						resources: files.filter(
-							(file) => file.endsWith(".avif") || file.endsWith(".ogg"),
-						).length,
+						resources: project.resources.length,
 						revision: project.marker.revision,
 						root: target,
 					} satisfies createStudioJsonExportDirectoryFx.Success;

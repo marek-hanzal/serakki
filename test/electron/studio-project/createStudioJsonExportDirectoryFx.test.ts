@@ -23,6 +23,9 @@ describe("createStudioJsonExportDirectoryFx", () => {
 			yield* fileSystem.writeFileString(`${parent}/keep.txt`, "ordinary parent content");
 			yield* writeReimportableProjectFx(source, 2, true);
 			yield* writeExportSourceExtrasFx(source);
+			const sourceBytes = yield* fileSystem.readFile(`${source}/image/hero.avif`);
+			const packBytes = yield* fileSystem.readFile(`${source}/artwork/item-water.avif`);
+			yield* fileSystem.writeFile(`${source}/image/hero.pack.avif`, packBytes);
 
 			const first = yield* createStudioJsonExportDirectoryFx({
 				directoryName: "project-one",
@@ -57,6 +60,12 @@ describe("createStudioJsonExportDirectoryFx", () => {
 			);
 			expect(yield* fileSystem.exists(`${first.root}/sfx/job-start.ogg`)).toBe(true);
 			expect(first.resources).toBe(4);
+			expect(yield* fileSystem.readFile(`${first.root}/image/hero.avif`)).toEqual(
+				sourceBytes,
+			);
+			expect(yield* fileSystem.readFile(`${first.root}/image/hero.pack.avif`)).toEqual(
+				packBytes,
+			);
 			expect((yield* readReimportableProjectFx(second.root)).marker.revision).toBe(2);
 			expect(yield* fileSystem.readFileString(`${parent}/keep.txt`)).toBe(
 				"ordinary parent content",

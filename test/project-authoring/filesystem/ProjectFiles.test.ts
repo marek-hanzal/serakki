@@ -73,6 +73,10 @@ it("round-trips one complete authored snapshot, typed media and exact IDs while 
 			title: uid,
 			size: bytes.byteLength,
 			version: expect.any(String),
+			pack: {
+				size: bytes.byteLength,
+				version: expect.any(String),
+			},
 		})),
 	);
 	await mkdir(join(harness.root, ".git"));

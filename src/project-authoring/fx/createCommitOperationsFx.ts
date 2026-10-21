@@ -1,4 +1,5 @@
-import { Effect, FileSystem, Path, type Semaphore } from "effect";
+import { optimizeImportedVisualsFx } from "~/resource-authoring/fx/optimizeImportedVisualsFx";
+import { Effect, Fiber, FileSystem, Path, type Semaphore } from "effect";
 import { match } from "ts-pattern";
 
 import type { createMemoryProjectRepositoryFx } from "~/project-authoring/fx/createMemoryProjectRepositoryFx";
@@ -9,8 +10,14 @@ import { ProjectResourceFileReplacementSchema } from "~/project-authoring/schema
 import { prepareVisualResourceFileFx } from "~/game-config-resource/fx/prepareVisualResourceFileFx";
 import { validateOggOpusFileFx } from "~/game-config-resource/fx/validateOggOpusFileFx";
 import type { LoadedProjectState } from "~/project-authoring/type/LoadedProjectState";
+import { optimizeVisualResourceFx } from "~/game-config-resource/fx/optimizeVisualResourceFx";
+import { withNodeImageProcessingFx } from "~/image-processing/fx/withNodeImageProcessingFx";
+import type { ProjectRepository } from "~/project-authoring/service/ProjectRepository";
 
-type Operations = Pick<OwnedStudioProjectRepository, "upsertResourceFilesFx" | "replaceResourceFx">;
+type Operations = Pick<
+	OwnedStudioProjectRepository,
+	"upsertResourceFilesFx" | "replaceResourceFx" | "optimizeResourceFx"
+>;
 
 export namespace createCommitOperationsFx {
 	export interface Props {
@@ -48,6 +55,60 @@ export const createCommitOperationsFx = Effect.fn("createCommitOperationsFx")(fu
 			yield* fileSystem.copyFile(source, target);
 			return target;
 		});
+	const optimizeFx: NonNullable<ProjectRepository.Service["optimizeResourceFx"]> = (props) =>
+		Effect.gen(function* () {
+			const state = yield* readStateFx(props.projectId);
+			const resource = state.project.resources.find(({ uid }) => uid === props.resourceUid);
+			const source = state.sources.find(
+				({ identity }) => identity.resourceUid === props.resourceUid,
+			)?.source;
+			if (
+				resource === undefined ||
+				source === undefined ||
+				resource.version !== props.expectedVersion ||
+				(resource.type !== "artwork" && resource.type !== "image")
+			)
+				return yield* Effect.fail(
+					new Error("The visual resource changed before optimization."),
+				);
+			if ("url" in source)
+				return yield* Effect.fail(new Error("Native image source is unavailable."));
+			const bytes =
+				"path" in source ? yield* fileSystem.readFile(source.path) : source.resource.bytes;
+			const pack = yield* optimizeVisualResourceFx({
+				bytes,
+				type: resource.type,
+			}).pipe(
+				withNodeImageProcessingFx,
+				Effect.forkChild,
+				Effect.flatMap(Fiber.join),
+				Effect.uninterruptible,
+			);
+			return yield* core.upsertResourcePackFx({
+				...props,
+				expectedSource: source,
+				pack: {
+					size: pack.byteLength,
+					source: {
+						resource: {
+							uid: resource.uid,
+							type: resource.type,
+							bytes: pack,
+						},
+					},
+				},
+			});
+		}).pipe(
+			Effect.mapError(
+				(cause) =>
+					new ProjectRepositoryError({
+						operation: "optimize-resource",
+						message:
+							cause instanceof Error ? cause.message : "Image optimization failed.",
+						cause,
+					}),
+			),
+		);
 	const assertRevisionFx = (
 		state: LoadedProjectState,
 		expected: number | undefined,
@@ -115,7 +176,7 @@ export const createCommitOperationsFx = Effect.fn("createCommitOperationsFx")(fu
 								"The open Studio project changed before Artwork import could commit.",
 						}),
 					);
-				return yield* core.upsertResourceSourcesFx({
+				const saved = yield* core.upsertResourceSourcesFx({
 					projectId,
 					...(expectedRevision === undefined
 						? {}
@@ -123,6 +184,12 @@ export const createCommitOperationsFx = Effect.fn("createCommitOperationsFx")(fu
 								expectedRevision,
 							}),
 					resources: prepared,
+				});
+				return yield* optimizeImportedVisualsFx({
+					project: saved,
+					resourceUids: resources.map(({ uid }) => uid),
+					optimizeFx,
+					readProjectFx: core.readProjectFx,
 				});
 			}).pipe(Effect.mapError((cause) => errorFn("upsert-resource", cause))),
 		);
@@ -171,7 +238,7 @@ export const createCommitOperationsFx = Effect.fn("createCommitOperationsFx")(fu
 							)
 							.exhaustive();
 						const source = yield* stageFx(prepared.path);
-						return yield* core.upsertResourceSourcesFx({
+						const saved = yield* core.upsertResourceSourcesFx({
 							projectId: props.projectId,
 							expectedRevision: props.expectedRevision,
 							resources: [
@@ -187,6 +254,14 @@ export const createCommitOperationsFx = Effect.fn("createCommitOperationsFx")(fu
 								},
 							],
 						});
+						return yield* optimizeImportedVisualsFx({
+							project: saved,
+							resourceUids: [
+								props.resourceUid,
+							],
+							optimizeFx,
+							readProjectFx: core.readProjectFx,
+						});
 					}),
 				),
 			).pipe(Effect.mapError((cause) => errorFn("replace-resource", cause))),
@@ -194,5 +269,6 @@ export const createCommitOperationsFx = Effect.fn("createCommitOperationsFx")(fu
 	return {
 		upsertResourceFilesFx,
 		replaceResourceFx,
+		optimizeResourceFx: (props) => operations.withPermits(1)(optimizeFx(props)),
 	} satisfies Operations;
 });

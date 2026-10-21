@@ -1,14 +1,5 @@
 const rules = [
 	{
-		line: "/.serakki-cache/",
-		variants: new Set([
-			"/.serakki-cache/",
-			"/.serakki-cache",
-			".serakki-cache/",
-			".serakki-cache",
-		]),
-	},
-	{
 		line: "/build/",
 		variants: new Set([
 			"/build/",

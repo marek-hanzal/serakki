@@ -82,7 +82,18 @@ describe("filesystem Studio project build", () => {
 		const reopened = await harness.openRepository();
 		expect(
 			(await Effect.runPromise(reopened.readProjectFx(project.projectId)))?.resources,
-		).toMatchObject(updated.resources.map(({ version: _version, ...resource }) => resource));
+		).toMatchObject(
+			updated.resources.map(({ version: _version, pack, ...resource }) => ({
+				...resource,
+				...(pack === undefined
+					? {}
+					: {
+							pack: {
+								size: pack.size,
+							},
+						}),
+			})),
+		);
 	});
 
 	it("publishes a verified portable directory with the requested artifact hash", async () => {

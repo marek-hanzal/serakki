@@ -1,3 +1,4 @@
+import { optimizeImportedVisualsFx } from "./optimizeImportedVisualsFx";
 import { createId } from "@paralleldrive/cuid2";
 import { Effect } from "effect";
 import { prepareVisualResourceFx } from "~/game-config-resource/fx/prepareVisualResourceFx";
@@ -23,7 +24,7 @@ export const createBrowserStudioResourceFilesFx = Effect.fn("createBrowserStudio
 	function* (
 		repository: Pick<
 			createRemoteProjectRepositoryFx.Repository,
-			"readProjectFx" | "upsertResourceSourcesFx"
+			"readProjectFx" | "upsertResourceSourcesFx" | "optimizeResourceFx"
 		>,
 	) {
 		const prepareFx = (file: File, uid: string, type: ResourceTypeSchema.Type, title: string) =>
@@ -98,7 +99,12 @@ export const createBrowserStudioResourceFilesFx = Effect.fn("createBrowserStudio
 						})
 						.pipe(Effect.uninterruptible);
 					return {
-						project: saved,
+						project: yield* optimizeImportedVisualsFx({
+							project: saved,
+							resourceUids: resources.map(({ resource }) => resource.uid),
+							optimizeFx: repository.optimizeResourceFx,
+							readProjectFx: repository.readProjectFx,
+						}),
 						resourceUids: resources.map(({ resource }) => resource.uid),
 					};
 				}).pipe(Effect.mapError((cause) => errorFn("upsert-resource", cause))),
@@ -118,7 +124,7 @@ export const createBrowserStudioResourceFilesFx = Effect.fn("createBrowserStudio
 						props.type,
 						props.title,
 					).pipe(withBrowserImageProcessingFx);
-					return yield* repository
+					const saved = yield* repository
 						.upsertResourceSourcesFx({
 							projectId: props.projectId,
 							expectedRevision: props.expectedRevision,
@@ -127,6 +133,14 @@ export const createBrowserStudioResourceFilesFx = Effect.fn("createBrowserStudio
 							],
 						})
 						.pipe(Effect.uninterruptible);
+					return yield* optimizeImportedVisualsFx({
+						project: saved,
+						resourceUids: [
+							props.resourceUid,
+						],
+						optimizeFx: repository.optimizeResourceFx,
+						readProjectFx: repository.readProjectFx,
+					});
 				}).pipe(Effect.mapError((cause) => errorFn("replace-resource", cause))),
 		} satisfies StudioResourceFiles.Service;
 	},

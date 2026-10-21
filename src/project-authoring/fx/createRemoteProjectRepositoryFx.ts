@@ -1,4 +1,4 @@
-import { Effect, Random, Semaphore } from "effect";
+import { Effect, Fiber, Random, Semaphore } from "effect";
 import { ProjectSchema } from "~/game-config-source/schema/ProjectSchema";
 import { encodeGameProjectFileStemFn } from "~/game-config-source/fn/encodeGameProjectFileStemFn";
 import { readResourceContentTypeFn } from "~/game-config-resource/fn/readResourceContentTypeFn";
@@ -14,11 +14,16 @@ import { ProjectWriteAdmission } from "~/project-authoring/service/ProjectWriteA
 import type { MemoryProjectResource } from "~/project-resource/type/MemoryProjectResource";
 import type { RemoteFileSystem } from "~/remote-filesystem/service/RemoteFileSystem";
 import { persistSnapshotFx } from "~/snapshot-persistence/fx/persistSnapshotFx";
+import { optimizeVisualResourceFx } from "~/game-config-resource/fx/optimizeVisualResourceFx";
+import { withBrowserImageProcessingFx } from "~/image-processing/fx/withBrowserImageProcessingFx";
 
 export namespace createRemoteProjectRepositoryFx {
 	export interface Repository
 		extends ProjectRepository.Service,
-			Pick<createMemoryProjectRepositoryFx.Repository, "upsertResourceSourcesFx"> {
+			Pick<
+				createMemoryProjectRepositoryFx.Repository,
+				"upsertResourceSourcesFx" | "upsertResourcePackFx"
+			> {
 		readonly refreshProjectFx: (
 			projectId: string,
 		) => Effect.Effect<ProjectPayloadSchema.Type, ProjectRepositoryError>;
@@ -41,8 +46,11 @@ const resourcePathFn = (
 		readonly uid: string;
 		readonly type: string;
 	},
-) =>
-	`${root}${resource.type}/${resource.uid}${resource.type === "artwork" || resource.type === "image" ? ".avif" : ".ogg"}`;
+	pack = false,
+) => {
+	if (pack) return `${root}${resource.type}/${resource.uid}.pack.avif`;
+	return `${root}${resource.type}/${resource.uid}${resource.type === "artwork" || resource.type === "image" ? ".avif" : ".ogg"}`;
+};
 
 const parseSnapshotFx = (path: string, bytes: Uint8Array | null) =>
 	Effect.try(() => {
@@ -61,7 +69,7 @@ export const createRemoteProjectRepositoryFx = Effect.fn("createRemoteProjectRep
 		const admission = yield* ProjectWriteAdmission;
 		const operations = yield* Semaphore.make(1);
 		const roots = new Map<string, string>();
-		const persisted = new Map<string, ReadonlyMap<string, string>>();
+		const persisted = new Map<string, Map<string, string>>();
 		const autosave = yield* createProjectAutosaveFx({
 			persistFx: (snapshot, previousProjectId) =>
 				Effect.gen(function* () {
@@ -72,40 +80,73 @@ export const createRemoteProjectRepositoryFx = Effect.fn("createRemoteProjectRep
 							new Error(`Project ${project.projectId} has no storage root.`),
 						);
 					const before = persisted.get(root) ?? new Map<string, string>();
-					const writes: RemoteFileSystem.FileWrite[] = [];
+					persisted.set(root, before);
+					const writeBodyFx = (
+						path: string,
+						version: string,
+						source: MemoryProjectResource["source"] | undefined,
+						type: ProjectPayloadSchema.Type["resources"][number]["type"],
+					) =>
+						Effect.gen(function* () {
+							if (before.get(path) === version) return;
+							if (source === undefined || !("resource" in source))
+								return yield* Effect.fail(
+									new Error(
+										`Changed cloud resource ${path} has no admitted bytes.`,
+									),
+								);
+							yield* fileSystem.writeFx(
+								path,
+								source.resource.bytes,
+								readResourceContentTypeFn(type),
+							);
+							before.set(path, version);
+						});
 					for (const resource of project.resources) {
 						const path = resourcePathFn(root, resource);
-						if (before.get(path) === resource.version) continue;
-						const source = snapshot.sources.find(
+						const admitted = snapshot.sources.find(
 							({ identity }) =>
 								identity.resourceUid === resource.uid &&
 								identity.version === resource.version,
-						)?.source;
-						if (source === undefined)
-							return yield* Effect.fail(
-								new Error(`Resource ${resource.uid} has no admitted source.`),
+						);
+						yield* writeBodyFx(path, resource.version, admitted?.source, resource.type);
+						if (resource.type === "artwork" || resource.type === "image") {
+							if (resource.pack === undefined)
+								return yield* Effect.fail(
+									new Error(
+										`Visual resource ${resource.uid} has no pack metadata.`,
+									),
+								);
+							yield* writeBodyFx(
+								resourcePathFn(root, resource, true),
+								resource.pack.version,
+								admitted?.pack,
+								resource.type,
 							);
-						if ("resource" in source)
-							writes.push({
-								path,
-								bytes: source.resource.bytes,
-								contentType: readResourceContentTypeFn(resource.type),
-							});
-						else if ("path" in source)
-							return yield* Effect.fail(
-								new Error("Native media is unavailable in cloud storage."),
-							);
+						}
 					}
-					if (writes.length > 0) yield* fileSystem.writeFilesFx(writes);
 					yield* persistSnapshotFx(serializeProjectSnapshotFn(project, snapshot.notes), {
 						writeFx: (bytes) =>
 							fileSystem.writeFx(`${root}project.json`, bytes, "application/json"),
 					});
 					const next = new Map(
-						project.resources.map((resource) => [
-							resourcePathFn(root, resource),
-							resource.version,
-						]),
+						project.resources.flatMap((resource) => {
+							const source = [
+								resourcePathFn(root, resource),
+								resource.version,
+							] as const;
+							return resource.pack === undefined
+								? [
+										source,
+									]
+								: [
+										source,
+										[
+											resourcePathFn(root, resource, true),
+											resource.pack.version,
+										] as const,
+									];
+						}),
 					);
 					const deletes = [
 						...before.keys(),
@@ -143,10 +184,23 @@ export const createRemoteProjectRepositoryFx = Effect.fn("createRemoteProjectRep
 				persisted.set(
 					root,
 					new Map(
-						snapshot.project.resources.map((resource) => [
-							resourcePathFn(root, resource),
-							resource.version,
-						]),
+						snapshot.project.resources.flatMap((resource) => {
+							const source = [
+								resourcePathFn(root, resource),
+								resource.version,
+							] as const;
+							return resource.pack === undefined
+								? [
+										source,
+									]
+								: [
+										source,
+										[
+											resourcePathFn(root, resource, true),
+											resource.pack.version,
+										] as const,
+									];
+						}),
 					),
 				);
 				return snapshot.project;
@@ -223,12 +277,84 @@ export const createRemoteProjectRepositoryFx = Effect.fn("createRemoteProjectRep
 				),
 			);
 		return {
+			optimizeResourceFx: (props) =>
+				Effect.gen(function* () {
+					const current = yield* runFx(
+						"optimize-resource",
+						Effect.gen(function* () {
+							yield* ensureFx(props.projectId);
+							const snapshot = yield* core.readSnapshotFx(props.projectId);
+							const resource = snapshot?.project.resources.find(
+								({ uid }) => uid === props.resourceUid,
+							);
+							const source = snapshot?.sources.find(
+								({ identity }) => identity.resourceUid === props.resourceUid,
+							)?.source;
+							const root = roots.get(props.projectId);
+							if (
+								resource === undefined ||
+								source === undefined ||
+								root === undefined ||
+								resource.version !== props.expectedVersion ||
+								(resource.type !== "artwork" && resource.type !== "image")
+							)
+								return yield* Effect.fail(
+									new Error("The visual resource changed before optimization."),
+								);
+							return {
+								resource,
+								source,
+								root,
+							};
+						}),
+					);
+					const bytes =
+						"resource" in current.source
+							? current.source.resource.bytes
+							: yield* fileSystem.readFx(
+									resourcePathFn(current.root, current.resource),
+								);
+					if (bytes === null)
+						return yield* Effect.fail(new Error("The image source is missing."));
+					if (current.resource.type !== "artwork" && current.resource.type !== "image")
+						return yield* Effect.fail(new Error("The resource is not an image."));
+					const pack = yield* optimizeVisualResourceFx({
+						bytes,
+						type: current.resource.type,
+					}).pipe(
+						// Only worker work moves fibers; repository writes retain their admitted fiber.
+						withBrowserImageProcessingFx,
+						Effect.forkChild,
+						Effect.flatMap(Fiber.join),
+						Effect.uninterruptible,
+					);
+					return yield* mutateFx(
+						"optimize-resource",
+						props.projectId,
+						core.upsertResourcePackFx({
+							...props,
+							expectedSource: current.source,
+							pack: {
+								size: pack.byteLength,
+								source: {
+									resource: {
+										uid: current.resource.uid,
+										type: current.resource.type,
+										bytes: pack,
+									},
+								},
+							},
+						}),
+					);
+				}).pipe(Effect.mapError((cause) => errorFn("optimize-resource", cause))),
 			awaitIdleFx: operations.withPermits(1)(
 				core.awaitIdleFx.pipe(Effect.andThen(autosave.awaitIdleFx)),
 			),
 			closeFx: autosave.closeFx,
 			upsertResourceSourcesFx: (props) =>
 				mutateFx("upsert-resource", props.projectId, core.upsertResourceSourcesFx(props)),
+			upsertResourcePackFx: (props) =>
+				mutateFx("optimize-resource", props.projectId, core.upsertResourcePackFx(props)),
 			readPersistenceStatusFx: autosave.readStatusFx,
 			readResourcesFn: core.readResourcesFn,
 			readProjectFx: (projectId) => runFx("read-project", ensureFx(projectId)),

@@ -41,10 +41,16 @@ const seedProjectFn = async (fileSystem: RemoteFileSystem, projectId: string) =>
 	);
 	await Effect.runPromise(
 		fileSystem.writeFilesFx(
-			studioTestPayload.resources.map(({ uid, type, bytes }) => ({
-				path: `${root}${type}/${uid}.avif`,
-				bytes,
-			})),
+			studioTestPayload.resources.flatMap(({ uid, type, bytes }) => [
+				{
+					path: `${root}${type}/${uid}.avif`,
+					bytes,
+				},
+				{
+					path: `${root}${type}/${uid}.pack.avif`,
+					bytes,
+				},
+			]),
 		),
 	);
 	return root;

@@ -116,18 +116,27 @@ export const createLifecycleOperationsFx = Effect.fn("createLifecycleOperationsF
 							resources: files.resources,
 						};
 						const sources = yield* Effect.forEach(project.resources, (resource) =>
-							paths.resourceFileFx(resource).pipe(
-								Effect.map((source) => ({
+							Effect.gen(function* () {
+								return {
 									identity: {
 										projectId,
 										resourceUid: resource.uid,
 										version: resource.version,
 									},
 									source: {
-										path: source,
+										path: yield* paths.resourceFileFx(resource),
 									},
-								})),
-							),
+									pack:
+										resource.type === "artwork" || resource.type === "image"
+											? {
+													path: yield* paths.resourcePackFileFx({
+														uid: resource.uid,
+														type: resource.type,
+													}),
+												}
+											: undefined,
+								};
+							}),
 						);
 						return {
 							catalog: entry,
@@ -136,11 +145,12 @@ export const createLifecycleOperationsFx = Effect.fn("createLifecycleOperationsF
 							notes: files.notes,
 							sources,
 							persistedResources: new Map(
-								project.resources.map(({ uid, type, version }) => [
+								project.resources.map(({ uid, type, version, pack }) => [
 									uid,
 									{
 										type,
 										version,
+										packVersion: pack?.version,
 									},
 								]),
 							),

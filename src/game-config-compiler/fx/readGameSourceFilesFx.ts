@@ -55,22 +55,40 @@ export const readGameSourceFilesFx = Effect.fn("readGameSourceFilesFx")(function
 			`${resource.uid}.${resource.type === "music" || resource.type === "sfx" ? "ogg" : "avif"}`,
 		),
 	}));
-	const collision = readPortableProjectFileCollisionFn(resources.map(({ path }) => path));
+	const bodies = resources.flatMap((resource) =>
+		(resource.type === "artwork" || resource.type === "image"
+			? [
+					resource.path,
+					`${resource.path.slice(0, -".avif".length)}.pack.avif`,
+				]
+			: [
+					resource.path,
+				]
+		).map((path) => ({
+			resource,
+			path,
+		})),
+	);
+	const collision = readPortableProjectFileCollisionFn(bodies.map(({ path }) => path));
 	if (collision !== undefined)
 		diagnostics.push({
 			code: DiagnosticCodeEnumSchema.enum.SourceSchemaInvalid,
 			severity: DiagnosticSeverityEnumSchema.enum.Error,
 			path: [
 				"resources",
-				resources.findIndex(({ path }) => path === collision.target),
+				resources.findIndex(
+					(resource) =>
+						resource ===
+						bodies.findLast(({ path }) => path === collision.target)?.resource,
+				),
 				"uid",
 			],
 			source: projectPath,
 			message: `Resource paths ${JSON.stringify(collision.previous)} and ${JSON.stringify(collision.target)} collide on a portable filesystem.`,
 			issueCode: "resource-path-collision",
 		});
-	for (const resource of resources) {
-		if (resourcePaths.has(resource.path)) continue;
+	for (const { resource, path } of bodies) {
+		if (resourcePaths.has(path)) continue;
 		diagnostics.push({
 			code: DiagnosticCodeEnumSchema.enum.SourceSchemaInvalid,
 			severity: DiagnosticSeverityEnumSchema.enum.Error,
@@ -79,7 +97,7 @@ export const readGameSourceFilesFx = Effect.fn("readGameSourceFilesFx")(function
 				resource.uid,
 			],
 			source: projectPath,
-			message: `Resource ${resource.uid} requires its body ${resource.path}.`,
+			message: `Resource ${resource.uid} requires its body ${path}.`,
 			issueCode: "resource-body-missing",
 		});
 	}

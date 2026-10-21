@@ -12,6 +12,13 @@ export const ProjectResourceSchema = z
 		title: ResourceMetadataSchema.shape.title,
 		size: z.number().int().nonnegative(),
 		version: z.string().min(1),
+		pack: z
+			.object({
+				size: z.number().int().nonnegative(),
+				version: z.string().min(1),
+			})
+			.strict()
+			.optional(),
 	})
 	.strict();
 

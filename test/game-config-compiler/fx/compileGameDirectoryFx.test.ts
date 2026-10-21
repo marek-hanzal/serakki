@@ -45,21 +45,28 @@ const compileProjectFx = Effect.fn("compileProjectFx")(function* (
 			projectPath,
 			JSON.stringify(snapshot),
 		],
-		...snapshot.resources.map(
+		...snapshot.resources.flatMap(
 			({
 				uid,
 				type,
-			}): [
-				string,
-				string,
-			] => [
-				path.join(
-					input,
-					type,
-					`${uid}.${type === "music" || type === "sfx" ? "ogg" : "avif"}`,
-				),
-				"opaque body",
-			],
+			}): Array<
+				[
+					string,
+					string,
+				]
+			> =>
+				(type === "artwork" || type === "image"
+					? [
+							`${uid}.avif`,
+							`${uid}.pack.avif`,
+						]
+					: [
+							`${uid}.ogg`,
+						]
+				).map((file) => [
+					path.join(input, type, file),
+					"opaque body",
+				]),
 		),
 	]);
 	const directories = new Set(Array.from(files.keys(), (file) => path.dirname(file)));
@@ -93,14 +100,21 @@ const compileProjectFx = Effect.fn("compileProjectFx")(function* (
 });
 
 describe("compileGameDirectoryFx portable resource admission", () => {
-	for (const [first, second] of [
+	for (const [first, second, firstBody] of [
 		[
 			"Foo",
 			"FOO",
+			"Foo.avif",
 		],
 		[
 			"caf\u00e9",
 			"cafe\u0301",
+			"caf\u00e9.avif",
+		],
+		[
+			"foo",
+			"foo.pack",
+			"foo.pack.avif",
 		],
 	]) {
 		it.effect(`blocks declared Image filename aliases: ${first} / ${second}`, () =>
@@ -137,7 +151,7 @@ describe("compileGameDirectoryFx portable resource admission", () => {
 							source: projectPath,
 							issueCode: "resource-path-collision",
 							message: expect.stringContaining(
-								JSON.stringify(path.join(input, "image", `${first}.avif`)),
+								JSON.stringify(path.join(input, "image", firstBody)),
 							),
 						},
 					]);

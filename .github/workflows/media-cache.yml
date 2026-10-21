@@ -17,16 +17,8 @@ on:
       - game/serakki-web/image/*.avif
       - game/serakki-web/music/*.ogg
       - game/serakki-web/sfx/*.ogg
-      - src/game-config-resource/fx/prepareGameArtworkFx.ts
-      - src/game-config-resource/constant/ArtworkLimits.ts
       - .github/actions/game-source/**
-      - .github/actions/artwork-cache/**
-      - .github/actions/dependencies/**
       - .github/workflows/media-cache.yml
-      - Argcfile.sh
-      - mise.toml
-      - package.json
-      - package-lock.json
 
 permissions:
   contents: read
@@ -48,7 +40,7 @@ jobs:
       run:
         shell: bash
     steps:
-      - name: Check out preparation source without games
+      - name: Check out cache action without games
         uses: actions/checkout@v6
         with:
           sparse-checkout: |
@@ -56,61 +48,8 @@ jobs:
             !/game/
             !/web/
           sparse-checkout-cone-mode: false
-      - name: Check prepared Artwork
-        id: artwork
-        uses: ./.github/actions/artwork-cache
-        with:
-          project: game/${{ matrix.project }}
-          lookup-only: "true"
       - name: Seed original media
         uses: ./.github/actions/game-source
         with:
           project: game/${{ matrix.project }}
-          lookup-only: ${{ steps.artwork.outputs.cache-hit == 'true' }}
-      - name: Restore compatible Artwork on cache miss
-        if: steps.artwork.outputs.cache-hit != 'true'
-        uses: ./.github/actions/artwork-cache
-        with:
-          project: game/${{ matrix.project }}
-      - name: Prepare repository dependencies
-        if: steps.artwork.outputs.cache-hit != 'true'
-        uses: ./.github/actions/dependencies
-      - name: Prepare missing Artwork
-        if: steps.artwork.outputs.cache-hit != 'true'
-        env:
-          SERAKKI_ARTWORK_CACHE_PROJECT: game/${{ matrix.project }}
-        run: |
-          mise exec -- tsx --input-type=module <<'NODE'
-          import { mkdir, readdir } from "node:fs/promises";
-          import { join, resolve } from "node:path";
-          import { Effect } from "effect";
-          import { ArtworkLimits } from "./src/game-config-resource/constant/ArtworkLimits.ts";
-          import { ResourceProcessingConcurrency } from "./src/game-config-resource/constant/ResourceProcessingConcurrency.ts";
-          import { createArtworkCacheFn } from "./src/game-config-resource/fn/createArtworkCacheFn.ts";
-          import { withNodeImageProcessingFx } from "./src/image-processing/fx/withNodeImageProcessingFx.ts";
-          import { prepareGameArtworkFx } from "./src/game-config-resource/fx/prepareGameArtworkFx.ts";
-
-          const project = resolve(process.env.SERAKKI_ARTWORK_CACHE_PROJECT);
-          const cache = createArtworkCacheFn(project);
-          await mkdir(cache.directory, { recursive: true });
-          const directory = join(project, "artwork");
-          const files = (await readdir(directory, { withFileTypes: true }))
-            .filter((file) => file.isFile() && file.name.endsWith(".avif"));
-          const prepared = await Effect.runPromise(Effect.forEach(files, (file) =>
-            prepareGameArtworkFx({
-              source: join(directory, file.name),
-              width: ArtworkLimits.packedMaxDimension,
-              cache,
-            }),
-            { concurrency: ResourceProcessingConcurrency },
-          ).pipe(withNodeImageProcessingFx));
-          const hits = prepared.filter((resource) => resource.cacheHit).length;
-          const conversions = prepared.filter((resource) => resource.resized && !resource.cacheHit).length;
-          console.log(`Artwork resize cache: ${hits} hits, ${conversions} conversions, ${prepared.length - hits - conversions} unchanged sources.`);
-          NODE
-      - name: Save prepared Artwork
-        if: steps.artwork.outputs.cache-hit != 'true'
-        uses: actions/cache/save@v6
-        with:
-          path: game/${{ matrix.project }}/.serakki-cache/artwork-jsquash
-          key: ${{ steps.artwork.outputs.cache-primary-key }}
+          lookup-only: "true"

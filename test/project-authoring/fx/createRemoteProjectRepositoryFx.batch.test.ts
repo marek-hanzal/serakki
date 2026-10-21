@@ -34,8 +34,10 @@ it("loads 65 signable projects in two batches and isolates read, snapshot and di
 			notes: {},
 		} satisfies ProjectSchema.Type;
 		objects.set(`${root}project.json`, new TextEncoder().encode(JSON.stringify(snapshot)));
-		for (const resource of studioTestPayload.resources)
+		for (const resource of studioTestPayload.resources) {
 			objects.set(`${root}${resource.type}/${resource.uid}.avif`, resource.bytes);
+			objects.set(`${root}${resource.type}/${resource.uid}.pack.avif`, resource.bytes);
+		}
 	}
 	const invalidPaths = [
 		"studio/projects/../project.json",

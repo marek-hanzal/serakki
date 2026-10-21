@@ -88,4 +88,8 @@ export const studioTestResources = studioTestPayload.resources.map(({ uid, type,
 	type,
 	size: bytes.byteLength,
 	version: "1",
+	pack: {
+		size: bytes.byteLength,
+		version: "1-pack",
+	},
 }));

@@ -60,6 +60,11 @@ export const writeTestGameProjectFx = Effect.fn("writeTestGameProjectFx")(functi
 			),
 			"opaque media",
 		);
+		if (type === "artwork" || type === "image")
+			yield* fileSystem.writeFileString(
+				path.join(resourceRoot, `${uid}.pack.avif`),
+				"opaque media",
+			);
 	}
 	return root;
 });

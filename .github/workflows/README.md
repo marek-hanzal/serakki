@@ -15,7 +15,7 @@ commits and package compatibility. Keep current behavior separate from the dated
 | [Checks](repository-checks.yml) | Development-branch pushes for source/test/build/workflow inputs; manual dispatch | 7: Linux App build/source gate, four complete-suite Linux shards, macOS and Windows native-boundary checks. App restores only the authored web project; native checks and shards retain no game tree. |
 | [Game](game.yml) | Development-branch pushes for bundled project or compiler inputs; manual dispatch | 1 Linux job. Push validates Serakki then Mini sequentially. Dispatch validates exactly the selected project. Current config and typed resource references are checked; no game output is built. |
 | [Dependencies](dependencies.yml) | Relevant dependency/toolchain changes on `main`; manual dispatch | 4 warmers: Linux x64/arm64, macOS arm64, Windows x64. Exact hits use lookup only. |
-| [Media cache](media-cache.yml) | Relevant media/conversion/setup changes on `main`; manual dispatch | 3 Linux warmers: Serakki, Mini, Web. All seed original media and prepare the same Build Artwork cache. Custom projects populate original-media cache when used. |
+| [Media cache](media-cache.yml) | Relevant media/source-action changes on `main`; manual dispatch | 3 Linux warmers: Serakki, Mini, Web. All seed exact authored media, including visual pack siblings; no image processing runs. Custom projects populate original-media cache when used. |
 | [Release](release.yml) | Explicit dispatch with an existing immutable tag, normally through `argc release` | 13: one plan, two compile/build prepare jobs, eight native packaging cells, source publication, public Mini publication. Development versions follow the complete release path. |
 
 Development branches own source/test/platform validation. macOS and Windows select
@@ -48,8 +48,8 @@ Bunny owns static web delivery. Draft assets still carry real storage and transf
 ## Cache rules
 
 There are no manual cache generations such as `v1`. Keys bind the cache family,
-project or platform where relevant, and hashes of actual inputs. Artwork uses
-only source identity; website conversion and dependency caches retain their own policies.
+project or platform where relevant, and hashes of actual inputs. Authored media
+uses exact Git identity; dependencies retain their own fingerprint policy.
 The exact formats live in the linked composite actions.
 
 Toolchain setup disables mise hooks so the local postinstall setup cannot run
@@ -60,8 +60,7 @@ gates do not install or run a separate Terraform validation pipeline.
 | --- | --- | --- |
 | [Installed dependencies](../actions/dependencies/action.yml) | `node-modules-<OS>-<arch>-<fingerprint>`. Fingerprint includes normalized manifest/lock, `mise.toml`, the setup action and [normalizer](../actions/dependencies/fingerprint.mjs). Only `package.json.version`, lock root version and lock root-package version are ignored. Dependency versions, install scripts/policy, sorted dependency patch paths/bytes and vendored package archives remain inputs. | Exact restore only. Miss runs `argc install`. Warmers probe without downloading. Test shards and release jobs use `save: false`, avoiding duplicate dependency/toolchain uploads. |
 | [Toolchain](../actions/dependencies/action.yml) | `mise-<OS>-<arch>-<hash>` binds root `mise.toml` and the setup action explicitly. | Consumers set up mise before restoring `node_modules`. A warm dependency warmer skips both. The explicit key and order prevent restored dependencies' mise files from affecting toolchain discovery/cache identity. |
-| [Original media](../actions/game-source/action.yml) | `source-media-<project>-<hash>` binds Git path, mode and blob identities of flat Artwork/Images AVIF and Music/SFX Ogg bodies. Edit, rename or deletion invalidates the project snapshot. | Exact restore only. Small JSON, sidecars, Notes and other metadata always come from the selected Git checkout. Miss fetches/saves untouched bodies before generated output or version stamping. Warm lookup skips downloading cached bodies. |
-| [Artwork](../actions/artwork-cache/action.yml) | Project and authored AVIF source identities. | Exact lookup for warmers; a source-set miss can restore a prior snapshot for the same project. Per-resource input SHA-256 decides reuse; missing derivatives are prepared and the new snapshot is saved. |
+| [Original media](../actions/game-source/action.yml) | `source-media-<project>-<hash>` binds Git path, mode and blob identities of flat Artwork/Images originals and `.pack.avif` siblings plus Music/SFX Ogg bodies. Edit, rename or deletion invalidates the project snapshot. | Exact restore only. Small JSON, sidecars, Notes and other metadata always come from the selected Git checkout. Miss fetches/saves untouched bodies before generated output or version stamping. Warm lookup skips downloading cached bodies. |
 
 Default-branch cache entries are reusable across development branches and release
 tags; sibling branch/tag entries are not a shared pool. Dependencies and Media cache
@@ -69,8 +68,8 @@ are independent warmers: their first concurrent cold runs can seed a cache consu
 by another job. Lookup hits still perform lightweight checkout/metadata work.
 
 The transport unit for original media deliberately remains one project snapshot.
-Derived visuals retain their existing per-resource correctness checks. Adding a
-per-resource upload/download orchestration layer would require a measured benefit.
+Originals and prepared packs travel together as authored Git bodies. Build copies
+the packs without conversion; CI has no derivative preparation or cache.
 
 ## Accepted tradeoffs
 
@@ -83,8 +82,8 @@ per-resource upload/download orchestration layer would require a measured benefi
   release-version edits reuse media. This balances invalidation against orchestration
   complexity; it does not minimize every transferred byte.
 - Dependency identity is shared and intentionally broad enough to include install
-  policy. Website conversion changes bind real owners. Artwork derivatives are a best-effort
-  source-hash cache; a future conversion change can discard that cache.
+  policy. Original-media identity includes prepared pack siblings; changing an
+  optimization result changes the exact Git media snapshot.
 - The repository gate builds the website through its internal build path without a
   second website TypeScript check. Standalone website commands retain their checks.
 - The owner accepted balanced simplification rather than maximum tuning. The measured

@@ -1,4 +1,3 @@
-import { withNodeImageProcessingFx } from "~/image-processing/fx/withNodeImageProcessingFx";
 import { createHash } from "node:crypto";
 import { createReadStream } from "node:fs";
 import { copyFile, writeFile } from "node:fs/promises";
@@ -9,16 +8,12 @@ import { GamePackSchema } from "~/game-pack/schema/GamePackSchema";
 import { readGameResourcePathFn } from "~/game-config-resource/fn/readGameResourcePathFn";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { readGameResourceUsagesFn } from "~/game-config-resource/fn/readGameResourceUsagesFn";
-import { createArtworkCacheFn } from "~/game-config-resource/fn/createArtworkCacheFn";
-import { prepareGameArtworkFx } from "~/game-config-resource/fx/prepareGameArtworkFx";
-import { ArtworkLimits } from "~/game-config-resource/constant/ArtworkLimits";
 import { ResourceProcessingConcurrency } from "~/game-config-resource/constant/ResourceProcessingConcurrency";
 
 export namespace buildGameDirectoryFx {
 	export interface Props {
 		readonly input: string;
 		readonly skipValidation?: boolean;
-		readonly visualCache?: prepareGameArtworkFx.Cache;
 	}
 }
 
@@ -60,7 +55,6 @@ const writeBuildFileFx = Effect.fn("buildGameDirectoryFx.writeBuildFileFx")(func
 export const buildGameDirectoryFx = Effect.fn("buildGameDirectoryFx")(function* ({
 	input,
 	skipValidation,
-	visualCache,
 }: buildGameDirectoryFx.Props) {
 	const fileSystem = yield* FileSystem.FileSystem;
 	const path = yield* Path.Path;
@@ -83,7 +77,6 @@ export const buildGameDirectoryFx = Effect.fn("buildGameDirectoryFx")(function* 
 		]),
 	);
 	const build = path.join(root, "build");
-	const cache = visualCache ?? createArtworkCacheFn(root);
 	const musicUids = new Set(
 		readGameResourceUsagesFn(prepareGameConfigFn(config))
 			.filter((usage) => usage.resourceType === "music")
@@ -92,58 +85,13 @@ export const buildGameDirectoryFx = Effect.fn("buildGameDirectoryFx")(function* 
 	const resources = compilation.resources.filter(
 		(resource) => resource.type !== "music" || musicUids.has(resource.uid),
 	);
-	const artworkSources = new Map<string, string>();
-	const artworkKeys = new Map<string, string>();
-	for (const resource of resources) {
-		if (resource.type !== "artwork") continue;
-		const key = yield* hashFileFx(resource.path);
-		artworkKeys.set(resource.path, key);
-		artworkSources.set(key, resource.path);
-	}
-	// Prepare each source content once, even when multiple UIDs share it on a cold build.
-	const artwork = new Map(
-		yield* Effect.forEach(
-			[
-				...artworkSources,
-			],
-			([key, source]) =>
-				prepareGameArtworkFx({
-					source,
-					width: ArtworkLimits.packedMaxDimension,
-					cache,
-				}).pipe(
-					Effect.map(
-						(prepared) =>
-							[
-								key,
-								prepared,
-							] as const,
-					),
-					Effect.uninterruptible,
-				),
-			{
-				concurrency: ResourceProcessingConcurrency,
-			},
-		),
-	);
-	const preparedArtwork = [
-		...artwork.values(),
-	];
-	yield* Effect.log(
-		`Artwork resize cache: ${preparedArtwork.filter(({ cacheHit }) => cacheHit).length} hits, ${preparedArtwork.filter(({ cacheHit, resized }) => !cacheHit && resized).length} conversions.`,
-	);
-	const files: Array<{
-		readonly source: string | Buffer;
-		readonly relative: string;
-	}> = [];
-	for (const resource of resources) {
-		const key = artworkKeys.get(resource.path);
-		const prepared = key === undefined ? undefined : artwork.get(key);
-		files.push({
-			source: prepared?.source ?? resource.path,
-			relative: readGameResourcePathFn(resource),
-		});
-	}
+	const files = resources.map((resource) => ({
+		source:
+			resource.type === "artwork" || resource.type === "image"
+				? `${resource.path.slice(0, -".avif".length)}.pack.avif`
+				: resource.path,
+		relative: readGameResourcePathFn(resource),
+	}));
 	yield* fileSystem.makeDirectory(build, {
 		recursive: true,
 	});
@@ -223,4 +171,4 @@ export const buildGameDirectoryFx = Effect.fn("buildGameDirectoryFx")(function* 
 		contentHash: createHash("sha256").update(serialized).digest("hex"),
 		diagnostics: compilation.diagnostics,
 	} as const;
-}, withNodeImageProcessingFx);
+});

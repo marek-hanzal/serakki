@@ -9,5 +9,12 @@ export const cloneProjectFn = (project: ProjectPayloadSchema.Type): ProjectPaylo
 	},
 	resources: project.resources.map((resource) => ({
 		...resource,
+		...(resource.pack === undefined
+			? {}
+			: {
+					pack: {
+						...resource.pack,
+					},
+				}),
 	})),
 });

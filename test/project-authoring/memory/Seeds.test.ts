@@ -34,6 +34,9 @@ const resourceSeeds = (): MemoryProjectResource[] =>
 		source: {
 			resource: structuredClone(resource),
 		},
+		pack: {
+			resource: structuredClone(resource),
+		},
 	}));
 
 it("detaches admitted project, notes and resource bodies from every caller-owned seed and read result", async () => {
