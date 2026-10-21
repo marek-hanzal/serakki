@@ -1,6 +1,8 @@
+import { useRouter } from "@tanstack/react-router";
 import { RegistryContext, useAtomRef, useAtomValue } from "@effect/atom-react";
 import * as AtomRef from "effect/reactivity/AtomRef";
 import { useContext, useLayoutEffect, useMemo } from "react";
+import { useModelContext } from "~/application-settings/ui/useModelContext";
 import { SettingsCommandAtom } from "~/application-settings/atom/SettingsCommandAtom";
 import { SettingsHardResetAtom } from "~/application-settings/atom/SettingsHardResetAtom";
 
@@ -8,6 +10,7 @@ export namespace useSettingsHardResetController {
 	export interface Output {
 		readonly armed: boolean;
 		readonly pending: boolean;
+		readonly disabled: boolean;
 		readonly error: string | undefined;
 		readonly requestResetFn: () => void;
 	}
@@ -16,6 +19,8 @@ export namespace useSettingsHardResetController {
 /** Consent belongs to this mounted control; an accepted reset remains registry-owned. */
 export const useSettingsHardResetController = (): useSettingsHardResetController.Output => {
 	const registry = useContext(RegistryContext);
+	const router = useRouter();
+	const { blocked } = useModelContext();
 	const state = useAtomValue(SettingsHardResetAtom);
 	const owner = useMemo(
 		() => ({
@@ -24,6 +29,7 @@ export const useSettingsHardResetController = (): useSettingsHardResetController
 		}),
 		[
 			registry,
+			router,
 		],
 	);
 	const confirmation = useAtomRef(owner.confirmation);
@@ -36,7 +42,12 @@ export const useSettingsHardResetController = (): useSettingsHardResetController
 		owner,
 	]);
 	const requestResetFn = () => {
-		if (!owner.active || registry.get(SettingsCommandAtom).kind === "pending") return;
+		if (
+			!owner.active ||
+			router.state.status === "pending" ||
+			registry.get(SettingsCommandAtom).kind === "pending"
+		)
+			return;
 		const live = registry.get(SettingsHardResetAtom);
 		if (live.kind === "pending" || live.kind === "fatal") return;
 		if (owner.confirmation.value !== confirmation) return;
@@ -55,6 +66,7 @@ export const useSettingsHardResetController = (): useSettingsHardResetController
 	return {
 		armed: confirmation !== null,
 		pending: state.kind === "pending",
+		disabled: blocked,
 		error,
 		requestResetFn,
 	};

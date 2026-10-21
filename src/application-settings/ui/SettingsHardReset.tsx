@@ -3,7 +3,7 @@ import { useSettingsHardResetController } from "~/application-settings/ui/useSet
 import { DangerButton } from "~/ui/ui/DangerButton";
 
 export const SettingsHardReset = () => {
-	const { armed, pending, error, requestResetFn } = useSettingsHardResetController();
+	const { armed, pending, disabled, error, requestResetFn } = useSettingsHardResetController();
 	return (
 		<div
 			data-ui="SettingsHardReset"
@@ -22,7 +22,7 @@ export const SettingsHardReset = () => {
 			<DangerButton
 				data-action={armed ? "confirm hard reset" : "hard reset"}
 				className="shrink-0"
-				disabled={pending}
+				disabled={pending || disabled}
 				cursorIntent={pending ? "progress" : undefined}
 				onClick={requestResetFn}
 			>

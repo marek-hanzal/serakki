@@ -1,5 +1,11 @@
 // @vitest-environment jsdom
 
+import {
+	createMemoryHistory,
+	createRootRoute,
+	createRouter,
+	RouterContextProvider,
+} from "@tanstack/react-router";
 import { RegistryContext, scheduleTask } from "@effect/atom-react";
 import { Cause, Deferred, Effect, Layer } from "effect";
 import * as AtomRegistry from "effect/reactivity/AtomRegistry";
@@ -11,6 +17,20 @@ import { ApplicationUserData } from "~/application-data/service/ApplicationUserD
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import { SettingsHardResetAtom } from "~/application-settings/atom/SettingsHardResetAtom";
 import { SettingsHardReset } from "~/application-settings/ui/SettingsHardReset";
+
+import { ModelProvider } from "~/application-settings/ui/ModelProvider";
+import { useSettingsModel } from "~/application-settings/ui/useSettingsModel";
+
+const SettingsControl = () => {
+	const model = useSettingsModel({
+		onBackFx: Effect.void,
+	});
+	return (
+		<ModelProvider model={model}>
+			<SettingsHardReset />
+		</ModelProvider>
+	);
+};
 
 const hardResetFx = vi.fn<() => Effect.Effect<void, unknown>>();
 const registries: AtomRegistry.AtomRegistry[] = [];
@@ -99,6 +119,11 @@ describe("hard reset Cause admission", () => {
 	])("throws a fatal Cause from the mounted control and refuses retry: %s", async (cause) => {
 		hardResetFx.mockReturnValue(Effect.failCause(cause));
 		const registry = makeRegistryFn();
+		const router = createRouter({
+			routeTree: createRootRoute(),
+			history: createMemoryHistory(),
+		});
+		await router.load();
 		const caughtFn = vi.fn();
 		const container = document.createElement("div");
 		const root = createRoot(container, {
@@ -109,7 +134,9 @@ describe("hard reset Cause admission", () => {
 			root.render(
 				<RegistryContext.Provider value={registry}>
 					<FailureBoundary>
-						<SettingsHardReset />
+						<RouterContextProvider router={router}>
+							<SettingsControl />
+						</RouterContextProvider>
 					</FailureBoundary>
 				</RegistryContext.Provider>,
 			),

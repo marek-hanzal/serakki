@@ -97,10 +97,17 @@ describe("Settings hard reset admission", () => {
 		await vi.waitFor(() => expect(hardReset).toHaveBeenCalledOnce());
 	});
 
-	it("refuses armed reset admission synchronously while accepted Back is waiting", async () => {
-		const { container, hardReset, registry } = await renderSettings([
-			"/desktop/settings/dev",
-		]);
+	it("refuses armed reset admission during accepted Back and another pending navigation", async () => {
+		const navigation = Promise.withResolvers<void>();
+		const loadingFn = vi.fn(() => navigation.promise);
+		const { container, hardReset, registry, router } = await renderSettings(
+			[
+				"/desktop/settings/dev",
+			],
+			{
+				beforeGameLoadFn: loadingFn,
+			},
+		);
 		const leaving = Promise.withResolvers<void>();
 		await act(async () => resetButtonFn(container).click());
 		const confirmFn = currentClickFn;
@@ -118,6 +125,33 @@ describe("Settings hard reset admission", () => {
 		} finally {
 			await act(async () => leaving.resolve());
 		}
+		await vi.waitFor(() => expect(registry.get(SettingsCommandAtom).kind).toBe("idle"));
+		let departure: Promise<void> | undefined;
+		try {
+			await act(async () => {
+				departure = router.navigate({
+					to: "/desktop/game/$packageId",
+					params: {
+						packageId: "exact.package",
+					},
+				});
+			});
+			await vi.waitFor(() => expect(loadingFn).toHaveBeenCalledOnce());
+			expect(router.state.status).toBe("pending");
+			expect(resetButtonFn(container).disabled).toBe(true);
+			await act(async () => {
+				resetButtonFn(container).click();
+				confirmFn();
+			});
+			expect(hardReset).not.toHaveBeenCalled();
+			expect(registry.get(SettingsHardResetAtom).kind).toBe("idle");
+		} finally {
+			navigation.resolve();
+			await act(async () => {
+				await departure;
+			});
+		}
+		expect(router.state.resolvedLocation?.pathname).toBe("/desktop/game/exact.package");
 	});
 });
 
