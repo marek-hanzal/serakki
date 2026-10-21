@@ -74,12 +74,23 @@ it.each(directories.slice(0, 1))(
 );
 
 it.each(directories.slice(1))(
-	"refuses $dataUi synchronously while accepted Back is waiting",
+	"refuses directory opens during accepted Back and another pending navigation",
 	async (directory) => {
-		const f = await renderSettings([
-			"/desktop/settings/dev",
-		]);
+		const navigation = Promise.withResolvers<void>();
+		const loadingFn = vi.fn(() => navigation.promise);
+		const f = await renderSettings(
+			[
+				"/desktop/settings/dev",
+			],
+			{
+				beforeGameLoadFn: loadingFn,
+			},
+		);
 		await vi.waitFor(() => expect(callbacks.has(directory.dataUi)).toBe(true));
+		const retained = directories.map((entry) => ({
+			...entry,
+			openFn: readCallbackFn(entry.dataUi),
+		}));
 		const openFn = readCallbackFn(directory.dataUi);
 		const leaving = Promise.withResolvers<void>();
 		try {
@@ -96,6 +107,39 @@ it.each(directories.slice(1))(
 		} finally {
 			await act(async () => leaving.resolve());
 		}
+		await vi.waitFor(() => expect(f.registry.get(SettingsCommandAtom).kind).toBe("idle"));
+		let departure: Promise<void> | undefined;
+		try {
+			await act(async () => {
+				departure = f.router.navigate({
+					to: "/desktop/game/$packageId",
+					params: {
+						packageId: "exact.package",
+					},
+				});
+			});
+			await vi.waitFor(() => expect(loadingFn).toHaveBeenCalledOnce());
+			expect(f.router.state.status).toBe("pending");
+			for (const entry of retained) {
+				const button = f.container.querySelector<HTMLButtonElement>(
+					`[data-ui="${entry.dataUi}"] button`,
+				);
+				if (!button) throw new Error("Expected retained directory row.");
+				expect(button.disabled).toBe(true);
+				await act(async () => {
+					button.click();
+					entry.openFn();
+				});
+				expect(entry.readOpenFn(f)).not.toHaveBeenCalled();
+				expect(f.registry.get(entry.atom).kind).toBe("idle");
+			}
+		} finally {
+			navigation.resolve();
+			await act(async () => {
+				await departure;
+			});
+		}
+		expect(f.router.state.resolvedLocation?.pathname).toBe("/desktop/game/exact.package");
 	},
 );
 

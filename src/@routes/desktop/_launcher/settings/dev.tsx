@@ -63,6 +63,7 @@ const SettingsDiagnostics = () => {
 				title="Diagnostics"
 				description="Open the bounded rotating logs used to investigate crashes and broken gameplay sessions."
 				pending={controller.pending}
+				disabled={controller.disabled}
 				idleLabel="Open logs"
 				onClickFn={controller.openFn}
 			/>
@@ -86,6 +87,7 @@ const SettingsUserDataControls = () => {
 				title="Application data"
 				description="Open Serakki's data root containing editor projects, Games, saves, preferences, and logs."
 				pending={controller.pending}
+				disabled={controller.disabled}
 				idleLabel="Open data folder"
 				onClickFn={controller.openFn}
 			/>
