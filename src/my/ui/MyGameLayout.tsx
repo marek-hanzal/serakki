@@ -5,6 +5,7 @@ import { Canvas } from "~/ui/ui/Canvas";
 import { LinkButtonLink } from "~/ui/ui/LinkButtonLink";
 import { SignOutButton } from "~/authentication/ui/SignOutButton";
 import { useMyAuth } from "~/my/ui/useMyAuth";
+import { PlaytestNotice } from "~/playtest/ui/PlaytestNotice";
 
 /** Handwritten product zones share a frame and borrow the document account for header actions. */
 export function MyGameLayout({
@@ -25,7 +26,7 @@ export function MyGameLayout({
 				data-ui="MyGameLayout"
 			>
 				<div className="mx-auto flex min-h-full w-264 shrink-0 flex-col px-12 py-8">
-					<header className="grid grid-cols-[1fr_auto_1fr] items-center gap-8 border-b border-line pb-6">
+					<header className="grid grid-cols-[1fr_auto_1fr] items-center gap-x-8 gap-y-4 border-b border-line pb-6">
 						{back ?? (
 							<LinkButtonLink
 								className="inline-flex items-center gap-2 justify-self-start text-sm"
@@ -63,6 +64,7 @@ export function MyGameLayout({
 								appearance="plain"
 							/>
 						</div>
+						<PlaytestNotice className="col-span-full" />
 					</header>
 					<div className={twMerge("flex flex-1 items-center py-16", contentClassName)}>
 						{children}

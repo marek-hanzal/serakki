@@ -18,6 +18,10 @@ including their dialogs and portals, retain the same product styling as desktop.
 The product's root tokens supply control geometry even outside Canvas, so cloud
 Editor and body-portalled controls do not depend on account-page presentation.
 
+[`PlaytestNotice`](../playtest/ui/PlaytestNotice.tsx) mounts explicitly in the Hub,
+Profile, Welcome and MyGameLayout headers. MyLayout and the product roots do not
+inherit it: live Game and Editor remain free of this account-page notice.
+
 Route pending presentation waits one second while NavigationProgress reports
 foreground work. My route components use Router's `lazyRouteComponent`, so their
 client-only imports settle before route publication instead of suspending after

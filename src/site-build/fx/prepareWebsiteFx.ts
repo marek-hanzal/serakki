@@ -65,6 +65,7 @@ export const prepareWebsiteFx = Effect.fn("prepareWebsiteFx")(function* () {
 					"EULA.md",
 					"TERMS.md",
 					"PRIVACY.md",
+					"PLAYTEST.md",
 				].map((name) =>
 					copyFile(
 						fileURLToPath(new URL(`../../../${name}`, import.meta.url)),

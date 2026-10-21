@@ -6,6 +6,7 @@ import { readConfiguredOfferFn } from "~/stripe/fn/readConfiguredOfferFn";
 import { readConfiguredProductStageFn } from "~/stripe/fn/readConfiguredProductStageFn";
 import { readProductStageLabelFn } from "~/stripe/fn/readProductStageLabelFn";
 import { MyStudioArtwork } from "./MyStudioArtwork";
+import { PlaytestNotice } from "~/playtest/ui/PlaytestNotice";
 
 const entryActionClassName =
 	"mt-8 inline-flex h-16 w-full max-w-66 shrink-0 items-center justify-between rounded-raised-action bg-accent px-6 text-xl font-[number:var(--ak-primary-action-font-weight)] text-primary-action-foreground text-shadow-primary-action shadow-raised-action transition-[background-color,translate,box-shadow] duration-180 group-hover/entry:bg-accent-hover group-active/entry:translate-y-1 group-active/entry:shadow-raised-action-pressed";
@@ -46,6 +47,7 @@ export function MyGames({
 			>
 				<div className="m-auto w-264 shrink-0 px-12 py-16 group-data-[ui-studio=true]/games:w-304">
 					<div className="w-full">
+						<PlaytestNotice className="mb-10" />
 						<header className="mb-16 text-center">
 							<p className="mb-3 text-xs font-semibold uppercase tracking-[0.24em] text-muted">
 								Follow your curiosity

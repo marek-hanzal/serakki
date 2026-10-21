@@ -12,7 +12,7 @@ export function DesktopHero() {
 	return (
 		<section
 			data-ui="DesktopHero"
-			className="relative w-[1200px] pb-[75px] m-auto"
+			className="relative m-auto w-[1200px] pt-14 pb-[75px]"
 		>
 			<div className="relative h-[548px] isolate z-[1]">
 				<div className="hero-atmosphere absolute z-[-1] inset-[0_-220px_auto] h-[1000px] pointer-events-none" />

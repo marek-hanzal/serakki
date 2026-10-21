@@ -59,8 +59,8 @@ export function RegistrationForm(props: RegistrationForm.Props) {
 						rel="noreferrer"
 					>
 						Terms of Service
-					</Link>{" "}
-					and{" "}
+					</Link>
+					, the{" "}
 					<Link
 						className={accountControlClassName.link}
 						to="/legal/license"
@@ -68,6 +68,15 @@ export function RegistrationForm(props: RegistrationForm.Props) {
 						rel="noreferrer"
 					>
 						application license
+					</Link>{" "}
+					and the{" "}
+					<Link
+						className={accountControlClassName.link}
+						to="/legal/playtest"
+						target="_blank"
+						rel="noreferrer"
+					>
+						Playtest Terms
 					</Link>
 					.
 				</span>

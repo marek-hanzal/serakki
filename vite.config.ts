@@ -109,6 +109,7 @@ export default defineConfig(({ command }) => {
 					"/legal/license",
 					"/legal/terms",
 					"/legal/privacy",
+					"/legal/playtest",
 					"/credits",
 					"/timeline",
 					"/login/check-email",

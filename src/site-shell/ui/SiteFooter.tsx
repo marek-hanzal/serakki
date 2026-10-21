@@ -22,6 +22,7 @@ export function SiteFooter() {
 				<Link to="/timeline">Timeline</Link>
 				<Link to="/legal/license">License</Link>
 				<Link to="/legal/terms">Terms of Service</Link>
+				<Link to="/legal/playtest">Playtest</Link>
 				<Link to="/legal/privacy">Privacy Policy</Link>
 				<Link to="/credits">Credits</Link>
 				<a href={serakkiIdentity.youtube}>

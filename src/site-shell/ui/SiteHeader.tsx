@@ -1,6 +1,7 @@
 import { ArrowUpRight, Sparkle } from "lucide-react";
 import { Link, useHydrated, useLocation } from "@tanstack/react-router";
 import { homeProductFacts } from "~/site-home/constant/homeProductFacts";
+import { PlaytestNotice } from "~/playtest/ui/PlaytestNotice";
 
 /** One prerendered header owns public-page geometry; hydration changes only return links. */
 export function SiteHeader() {
@@ -13,7 +14,7 @@ export function SiteHeader() {
 	};
 	return (
 		<header
-			className="absolute inset-x-0 top-0 z-10 mx-auto grid h-(--site-header-height) w-[1200px] grid-cols-[minmax(0,1fr)_auto] grid-rows-[40px_30px] gap-x-5 gap-y-3.5 px-10 pt-8 pb-3 font-body text-muted [view-transition-name:serakki-site-header] max-[1280px]:w-[min(100%_-_40px,720px)] max-[1280px]:grid-rows-[40px_24px] max-[1280px]:gap-x-3 max-[1280px]:gap-y-2.5 max-[1280px]:px-0 max-[1280px]:pt-5 max-[1280px]:pb-4"
+			className="absolute inset-x-0 top-0 z-10 mx-auto grid h-(--site-header-height) w-[1200px] grid-cols-[minmax(0,1fr)_auto] grid-rows-[40px_30px_42px] gap-x-5 gap-y-3.5 px-10 pt-8 pb-3 font-body text-muted [view-transition-name:serakki-site-header] max-[1280px]:w-[min(100%_-_40px,720px)] max-[1280px]:grid-rows-[40px_24px_88px] max-[1280px]:gap-x-3 max-[1280px]:gap-y-2.5 max-[1280px]:px-0 max-[1280px]:pt-5 max-[1280px]:pb-4"
 			data-ui="SiteHeader"
 		>
 			<Link
@@ -56,6 +57,7 @@ export function SiteHeader() {
 					</span>
 				))}
 			</div>
+			<PlaytestNotice className="col-span-full h-full" />
 		</header>
 	);
 }

@@ -7,6 +7,7 @@ import { ArtworkImage } from "~/site-artwork/ui/ArtworkImage";
 import { Canvas } from "~/ui/ui/Canvas";
 import { PrimaryButtonLink } from "~/ui/ui/PrimaryButtonLink";
 import "~/site-artwork/style/artwork-image.css";
+import { PlaytestNotice } from "~/playtest/ui/PlaytestNotice";
 
 /** Completion belongs to route admission; this hidden Hub page only welcomes the settled account. */
 export function MyWelcome() {
@@ -34,10 +35,11 @@ export function MyWelcome() {
 				data-ui="MyWelcome"
 			>
 				<div className="m-auto w-280">
-					<header className="flex items-center px-4">
+					<header className="flex flex-wrap items-center gap-y-4 px-4">
 						<div className="flex items-start gap-1.5 text-[28px] font-bold tracking-[-0.055em]">
 							Serakki <Sparkle className="mt-1 size-4 fill-current text-accent" />
 						</div>
+						<PlaytestNotice />
 					</header>
 					<main className="grid min-h-145 grid-cols-[600px_1fr] items-center gap-12">
 						<div

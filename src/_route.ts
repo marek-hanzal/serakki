@@ -35,6 +35,7 @@ import { Route as DesktopStudioRouteImport } from "./@routes/desktop/studio"
 import { Route as EditorDemoIndexRouteImport } from "./@routes/editor-demo/index"
 import { Route as EditorDemoStudioRouteImport } from "./@routes/editor-demo/studio"
 import { Route as LegalLicenseRouteImport } from "./@routes/legal/license"
+import { Route as LegalPlaytestRouteImport } from "./@routes/legal/playtest"
 import { Route as LegalPrivacyRouteImport } from "./@routes/legal/privacy"
 import { Route as LegalTermsRouteImport } from "./@routes/legal/terms"
 import { Route as LoginIndexRouteImport } from "./@routes/login/index"
@@ -415,6 +416,11 @@ const EditorDemoStudioRoute = EditorDemoStudioRouteImport.update({
 const LegalLicenseRoute = LegalLicenseRouteImport.update({
   id: "/license",
   path: "/license",
+  getParentRoute: () => LegalRoute,
+} as any)
+const LegalPlaytestRoute = LegalPlaytestRouteImport.update({
+  id: "/playtest",
+  path: "/playtest",
   getParentRoute: () => LegalRoute,
 } as any)
 const LegalPrivacyRoute = LegalPrivacyRouteImport.update({
@@ -1904,6 +1910,7 @@ export interface FileRoutesByFullPath {
   "/desktop/studio": typeof DesktopStudioRouteWithChildren
   "/editor-demo/studio": typeof EditorDemoStudioRouteWithChildren
   "/legal/license": typeof LegalLicenseRoute
+  "/legal/playtest": typeof LegalPlaytestRoute
   "/legal/privacy": typeof LegalPrivacyRoute
   "/legal/terms": typeof LegalTermsRoute
   "/login/check-email": typeof LoginCheckEmailRoute
@@ -2177,6 +2184,7 @@ export interface FileRoutesByTo {
   "/desktop": typeof DesktopIndexRoute
   "/editor-demo/studio": typeof EditorDemoStudioRouteWithChildren
   "/legal/license": typeof LegalLicenseRoute
+  "/legal/playtest": typeof LegalPlaytestRoute
   "/legal/privacy": typeof LegalPrivacyRoute
   "/legal/terms": typeof LegalTermsRoute
   "/login/check-email": typeof LoginCheckEmailRoute
@@ -2408,6 +2416,7 @@ export interface FileRoutesById {
   "/desktop/studio": typeof DesktopStudioRouteWithChildren
   "/editor-demo/studio": typeof EditorDemoStudioRouteWithChildren
   "/legal/license": typeof LegalLicenseRoute
+  "/legal/playtest": typeof LegalPlaytestRoute
   "/legal/privacy": typeof LegalPrivacyRoute
   "/legal/terms": typeof LegalTermsRoute
   "/login/check-email": typeof LoginCheckEmailRoute
@@ -2689,6 +2698,7 @@ export interface FileRouteTypes {
     | "/desktop/studio"
     | "/editor-demo/studio"
     | "/legal/license"
+    | "/legal/playtest"
     | "/legal/privacy"
     | "/legal/terms"
     | "/login/check-email"
@@ -2962,6 +2972,7 @@ export interface FileRouteTypes {
     | "/desktop"
     | "/editor-demo/studio"
     | "/legal/license"
+    | "/legal/playtest"
     | "/legal/privacy"
     | "/legal/terms"
     | "/login/check-email"
@@ -3192,6 +3203,7 @@ export interface FileRouteTypes {
     | "/desktop/studio"
     | "/editor-demo/studio"
     | "/legal/license"
+    | "/legal/playtest"
     | "/legal/privacy"
     | "/legal/terms"
     | "/login/check-email"
@@ -3663,6 +3675,13 @@ declare module "@tanstack/react-router" {
       path: "/license"
       fullPath: "/legal/license"
       preLoaderRoute: typeof LegalLicenseRouteImport
+      parentRoute: typeof LegalRoute
+    }
+    "/legal/playtest": {
+      id: "/legal/playtest"
+      path: "/playtest"
+      fullPath: "/legal/playtest"
+      preLoaderRoute: typeof LegalPlaytestRouteImport
       parentRoute: typeof LegalRoute
     }
     "/legal/privacy": {
@@ -6455,12 +6474,14 @@ const EditorDemoRouteWithChildren = EditorDemoRoute._addFileChildren(
 
 interface LegalRouteChildren {
   LegalLicenseRoute: typeof LegalLicenseRoute
+  LegalPlaytestRoute: typeof LegalPlaytestRoute
   LegalPrivacyRoute: typeof LegalPrivacyRoute
   LegalTermsRoute: typeof LegalTermsRoute
 }
 
 const LegalRouteChildren: LegalRouteChildren = {
   LegalLicenseRoute: LegalLicenseRoute,
+  LegalPlaytestRoute: LegalPlaytestRoute,
   LegalPrivacyRoute: LegalPrivacyRoute,
   LegalTermsRoute: LegalTermsRoute,
 }

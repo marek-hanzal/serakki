@@ -85,7 +85,7 @@ function readHomeMarkdownFn(origin?: string) {
 		`Created by ${serakkiIdentity.author}.\n\n- [Discord](${serakkiIdentity.discord})\n- [YouTube](${serakkiIdentity.youtube})\n- [X](${serakkiIdentity.x})\n- [Contact support](${serakkiIdentity.contact})`,
 		`[Credits](${serakkiIdentity.origin}/credits): Tools and resources used to make Serakki.`,
 		"## Legal pages",
-		`- [License](${serakkiIdentity.origin}/legal/license): Application end user license agreement.\n- [Terms of Service](${serakkiIdentity.origin}/legal/terms)\n- [Privacy Policy](${serakkiIdentity.origin}/legal/privacy)`,
+		`- [License](${serakkiIdentity.origin}/legal/license): Application end user license agreement.\n- [Terms of Service](${serakkiIdentity.origin}/legal/terms)\n- [Playtest Terms](${serakkiIdentity.origin}/legal/playtest): Free temporary access and the planned account reset before Early Access.\n- [Privacy Policy](${serakkiIdentity.origin}/legal/privacy)`,
 	].join("\n\n");
 }
 
@@ -101,6 +101,6 @@ function readLlmsIndexFn(origin?: string) {
 		`- [Create an account](${accountOrigin}/register?return=${encodeURIComponent(homeProductFacts.account.destination)}): Claim Mini as a welcome gift. ${homeProductFacts.experienceStatus}`,
 		`- [Sign in](${accountOrigin}/login?return=${encodeURIComponent("/my/hub")}): Return to Hub.`,
 		"## Optional",
-		`- [Full homepage reference](${serakkiIdentity.origin}/llms-full.txt): The homepage's factual text; legal documents are linked separately.\n- [License](${serakkiIdentity.origin}/legal/license): Application end user license agreement, available as native HTML.\n- [Terms of Service](${serakkiIdentity.origin}/legal/terms): Available as native HTML.\n- [Privacy Policy](${serakkiIdentity.origin}/legal/privacy): Available as native HTML.`,
+		`- [Full homepage reference](${serakkiIdentity.origin}/llms-full.txt): The homepage's factual text; legal documents are linked separately.\n- [License](${serakkiIdentity.origin}/legal/license): Application end user license agreement, available as native HTML.\n- [Terms of Service](${serakkiIdentity.origin}/legal/terms): Available as native HTML.\n- [Playtest Terms](${serakkiIdentity.origin}/legal/playtest): Available as native HTML.\n- [Privacy Policy](${serakkiIdentity.origin}/legal/privacy): Available as native HTML.`,
 	].join("\n\n");
 }
