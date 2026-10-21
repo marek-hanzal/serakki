@@ -102,6 +102,8 @@ export const Route = createFileRoute("/desktop/_launcher/settings")({
 										data-action={`open ${section.label.toLowerCase()} settings`}
 										key={section.to}
 										to={section.to}
+										disabled={model.blocked}
+										onClick={model.onSectionClickFn}
 										replace
 										activeOptions={{
 											exact: true,

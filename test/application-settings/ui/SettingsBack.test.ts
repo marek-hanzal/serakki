@@ -6,7 +6,7 @@ import { afterAll, beforeAll, expect, it, vi } from "vitest";
 import { SettingsCommandAtom } from "~/application-settings/atom/SettingsCommandAtom";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import { TestRendererLayer } from "~test/support/layer/TestRendererLayer";
-import { buttonByText, renderSettings } from "./Settings.test/fixture";
+import { buttonByText, linkByText, renderSettings } from "./Settings.test/fixture";
 
 beforeAll(() => Effect.runSync(RendererRuntime.installFx(TestRendererLayer)));
 afterAll(() => RendererRuntime.dispose());
@@ -32,6 +32,7 @@ it("keeps history Back pending through the target load so another Back or Escape
 	try {
 		expect(popFn).toHaveBeenCalledTimes(1);
 		await act(async () => {
+			linkByText(container, "Dev").click();
 			back.click();
 			window.dispatchEvent(
 				new KeyboardEvent("keydown", {
@@ -41,6 +42,7 @@ it("keeps history Back pending through the target load so another Back or Escape
 			);
 		});
 		expect(popFn).toHaveBeenCalledTimes(1);
+		expect(router.state.location.pathname).toBe("/desktop/game/exact.package");
 		expect(registry.get(SettingsCommandAtom)).toEqual({
 			kind: "pending",
 			action: "exit",
@@ -65,7 +67,12 @@ it("waits for the actual browser Back acknowledgement and releases both observer
 	vi.spyOn(router.history, "back").mockImplementation(() => {});
 	const historyObservers = router.history.subscribers.size;
 	const routeObservers = router.subscribers.size;
-	await act(async () => buttonByText(container, "Back").click());
+	const section = linkByText(container, "Dev");
+	await act(async () => {
+		buttonByText(container, "Back").click();
+		section.click();
+	});
+	expect(router.state.location.pathname).toBe("/desktop/settings/common");
 	expect(router.history.subscribers.size).toBe(historyObservers + 1);
 	expect(router.subscribers.size).toBe(routeObservers + 1);
 	await act(async () => {

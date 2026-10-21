@@ -3,7 +3,14 @@ import { RegistryContext, useAtom, useAtomSet, useAtomValue } from "@effect/atom
 import { Effect, Option } from "effect";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import { WindowModePreferences } from "~/window-mode/service/WindowModePreferences";
-import { useCallback, useContext, useEffect, useLayoutEffect, useMemo } from "react";
+import {
+	useCallback,
+	useContext,
+	useEffect,
+	useLayoutEffect,
+	useMemo,
+	type MouseEvent,
+} from "react";
 import { type WindowModeSchema } from "~electron/contract/window/WindowModeSchema";
 import { WindowModeAtom } from "~/window-mode/atom/WindowModeAtom";
 import { useCheatAvailability } from "~/application-settings/ui/useCheatAvailability";
@@ -21,6 +28,7 @@ export namespace useSettingsModel {
 		readonly sound: SoundSettings;
 		readonly windowMode: WindowModeSchema.Type;
 		readonly goBackFn: () => void;
+		readonly onSectionClickFn: (event: MouseEvent<HTMLAnchorElement>) => void;
 		readonly selectWindowModeFn?: (mode: WindowModeSchema.Type) => void;
 		readonly setCheatToolsAvailableFn: (available: boolean) => void;
 		readonly setSoundVolumeFn: (channel: SoundChannelSchema.Type, volume: number) => void;
@@ -106,6 +114,10 @@ export const useSettingsModel = ({
 		sound,
 		windowMode,
 		goBackFn,
+		onSectionClickFn: (event) => {
+			if (!canActFn() || registry.get(SettingsCommandAtom).kind === "pending")
+				event.preventDefault();
+		},
 		selectWindowModeFn: !windowModeAvailable
 			? undefined
 			: (mode: WindowModeSchema.Type) => {
