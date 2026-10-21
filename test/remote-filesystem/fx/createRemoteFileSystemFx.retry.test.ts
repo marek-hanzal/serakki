@@ -139,4 +139,5 @@ it.each([
 	expect((await Effect.runPromise(operationFx.pipe(Effect.result)))._tag).toBe("Failure");
 	expect(signingFetchFn).toHaveBeenCalledTimes(1);
 	expect(dataFetchFn).toHaveBeenCalledTimes(1);
+	expect(dataFetchFn.mock.calls[0]?.[1]?.signal?.aborted).toBe(true);
 });

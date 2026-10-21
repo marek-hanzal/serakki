@@ -94,43 +94,49 @@ export const createRemoteFileSystemFx = Effect.fn("createRemoteFileSystemFx")(fu
 		return yield* useFx(
 			input,
 			(currentAccess) =>
-				Effect.tryPromise({
-					try: async (signal) => {
-						const sendFn =
-							input.action === "write" || input.action === "remove"
-								? fetchFn
-								: readFetchFn;
-						const response = await sendFn(currentAccess.url, {
-							method: currentAccess.method,
-							credentials: "omit",
-							cache: "no-store",
-							headers:
-								input.action === "write" && input.contentType !== undefined
-									? {
-											"Content-Type": input.contentType,
-										}
-									: undefined,
-							body: body === undefined ? undefined : Uint8Array.from(body),
-							signal,
-						});
-						if (
-							!response.ok &&
-							!(
-								response.status === 404 &&
-								(input.action === "read" ||
-									input.action === "stat" ||
-									input.action === "remove")
+				Effect.gen(function* () {
+					const requestController = new AbortController();
+					return yield* Effect.tryPromise({
+						try: async () => {
+							const sendFn =
+								input.action === "write" || input.action === "remove"
+									? fetchFn
+									: readFetchFn;
+							const response = await sendFn(currentAccess.url, {
+								method: currentAccess.method,
+								credentials: "omit",
+								cache: "no-store",
+								headers:
+									input.action === "write" && input.contentType !== undefined
+										? {
+												"Content-Type": input.contentType,
+											}
+										: undefined,
+								body: body === undefined ? undefined : Uint8Array.from(body),
+								signal: requestController.signal,
+							});
+							if (
+								!response.ok &&
+								!(
+									response.status === 404 &&
+									(input.action === "read" ||
+										input.action === "stat" ||
+										input.action === "remove")
+								)
 							)
-						)
-							throw response;
-						return readResponseFn(response);
-					},
-					catch: (cause) =>
-						input.action === "read"
-							? new FileReadFailure({
-									cause,
-								})
-							: cause,
+								throw response;
+							return readResponseFn(response);
+						},
+						catch: (cause) =>
+							input.action === "read"
+								? new FileReadFailure({
+										cause,
+									})
+								: cause,
+					}).pipe(
+						// Reads own the full body; header-only results and rejections retire the unused transfer.
+						Effect.ensuring(Effect.sync(() => requestController.abort())),
+					);
 				}),
 			{
 				access,

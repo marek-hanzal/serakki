@@ -19,7 +19,14 @@ for (const action of [
 			});
 			const started = yield* Deferred.make<void>(),
 				release = yield* Deferred.make<void>();
-			fixture.dataFetchFn.mockImplementationOnce(async () => {
+			const transferFn = fixture.dataFetchFn.getMockImplementation();
+			if (transferFn === undefined) throw new Error("Missing transfer fixture.");
+			fixture.dataFetchFn.mockImplementation(async (input, init) => {
+				expect(init?.signal?.aborted).toBe(false);
+				return transferFn(input, init);
+			});
+			fixture.dataFetchFn.mockImplementationOnce(async (_input, init) => {
+				expect(init?.signal?.aborted).toBe(false);
 				await Effect.runPromise(Deferred.succeed(started, undefined));
 				await Effect.runPromise(Deferred.await(release));
 				return new Response(null, {
