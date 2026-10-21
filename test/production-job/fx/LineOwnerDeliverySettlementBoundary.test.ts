@@ -10,11 +10,6 @@ import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import { runTickRuntimeByFx } from "~test/game-tick/support/runTickRuntimeByFx";
 import { SimulationStepMs } from "~/simulation-time/constant/SimulationStepMs";
 
-const ownerKinds = [
-	"producer",
-	"craft",
-] as const;
-
 const baseItem = (id: string) => ({
 	uid: id,
 
@@ -83,23 +78,6 @@ const config = GameConfigSchema.parse({
 			maxQueueSize: 2,
 			lines: [
 				makeLine("line:producer"),
-				{
-					uid: "line:producer:other",
-					title: "Other producer work",
-					description: "Keeps the owner busy while delivery settles.",
-					runtimeMs: 1_000,
-					input: [],
-					rules: [],
-				},
-			],
-		},
-		craft: {
-			maxQueueSize: 1,
-
-			...baseItem("craft"),
-
-			lines: [
-				makeLine("line:craft"),
 			],
 		},
 	},
@@ -115,9 +93,8 @@ const boardLocation = (x: number) =>
 		},
 	}) as const;
 
-const spawnScenarioFx = Effect.fn("spawnLineOwnerDeliveryBoundaryScenarioFx")(function* (
-	ownerKind: (typeof ownerKinds)[number],
-) {
+const spawnScenarioFx = Effect.fn("spawnLineOwnerDeliveryBoundaryScenarioFx")(function* () {
+	const ownerKind = "producer";
 	const ownerItemId = `runtime:${ownerKind}`;
 	const lineUid = `line:${ownerKind}`;
 	yield* spawnItemFx({
@@ -142,82 +119,77 @@ const spawnScenarioFx = Effect.fn("spawnLineOwnerDeliveryBoundaryScenarioFx")(fu
 });
 
 describe("line-owner delivery settlement boundary", () => {
-	it.each(ownerKinds)(
-		"keeps queued %s work blocked by Delivery-owned travel until the next Tick",
-		(ownerKind) => {
-			const result = Effect.runSync(
-				Effect.gen(function* () {
-					const ids = yield* spawnScenarioFx(ownerKind);
-					const request = yield* enqueueLineFx(ids);
-					yield* runTickRuntimeByFx({
-						elapsedMs: SimulationStepMs,
-					});
-					const traveling = yield* readRuntimeFx();
-					yield* runTickRuntimeByFx({
-						elapsedMs: SimulationStepMs * 2,
-					});
-					const settled = yield* readRuntimeFx();
-					yield* runTickRuntimeByFx({
-						elapsedMs: SimulationStepMs,
-					});
-					return {
-						finished: yield* readRuntimeFx(),
-						finishedTransition: yield* (yield* CommittedTransitionsFx).read,
-						ids,
-						request,
-						settled,
-						traveling,
-					};
-				}).pipe(
-					useGameFx({
-						config,
-					}),
-				),
-			);
-
-			expect(result.traveling.jobs).toEqual([]);
-			expect(result.traveling.jobQueue).toEqual([
-				{
-					...result.request,
-					materialSelected: true,
-				},
-			]);
-			expect(
-				result.traveling.items.flatMap((item) =>
-					item.location.scope === "delivery"
-						? [
-								item.location.remainingDurationMs,
-							]
-						: [],
-				),
-			).toEqual([
-				200,
-				200,
-			]);
-			expect(result.settled.jobs).toEqual([]);
-			expect(result.settled.jobQueue).toEqual([
-				{
-					...result.request,
-					materialSelected: true,
-				},
-			]);
-			expect(result.settled.items.some((item) => item.location.scope === "delivery")).toBe(
-				false,
-			);
-			expect(result.finished.jobQueue).toEqual([]);
-			expect(result.finished.jobs).toEqual([
-				expect.objectContaining({
-					lineUid: result.ids.lineUid,
-					ownerItemId: result.ids.ownerItemId,
+	it("keeps queued work blocked by Delivery-owned travel until the next Tick", () => {
+		const result = Effect.runSync(
+			Effect.gen(function* () {
+				const ids = yield* spawnScenarioFx();
+				const request = yield* enqueueLineFx(ids);
+				yield* runTickRuntimeByFx({
+					elapsedMs: SimulationStepMs,
+				});
+				const traveling = yield* readRuntimeFx();
+				yield* runTickRuntimeByFx({
+					elapsedMs: SimulationStepMs * 2,
+				});
+				const settled = yield* readRuntimeFx();
+				yield* runTickRuntimeByFx({
+					elapsedMs: SimulationStepMs,
+				});
+				return {
+					finished: yield* readRuntimeFx(),
+					finishedTransition: yield* (yield* CommittedTransitionsFx).read,
+					ids,
+					request,
+					settled,
+					traveling,
+				};
+			}).pipe(
+				useGameFx({
+					config,
 				}),
-			]);
-			expect(result.finishedTransition.events).toEqual(
-				expect.arrayContaining([
-					expect.objectContaining({
-						type: "job:started",
-					}),
-				]),
-			);
-		},
-	);
+			),
+		);
+
+		expect(result.traveling.jobs).toEqual([]);
+		expect(result.traveling.jobQueue).toEqual([
+			{
+				...result.request,
+				materialSelected: true,
+			},
+		]);
+		expect(
+			result.traveling.items.flatMap((item) =>
+				item.location.scope === "delivery"
+					? [
+							item.location.remainingDurationMs,
+						]
+					: [],
+			),
+		).toEqual([
+			200,
+			200,
+		]);
+		expect(result.settled.jobs).toEqual([]);
+		expect(result.settled.jobQueue).toEqual([
+			{
+				...result.request,
+				materialSelected: true,
+			},
+		]);
+		expect(result.settled.items.some((item) => item.location.scope === "delivery")).toBe(false);
+		expect(result.finished.jobQueue).toEqual([]);
+		expect(result.finished.jobs).toEqual([
+			expect.objectContaining({
+				lineUid: result.ids.lineUid,
+				ownerItemId: result.ids.ownerItemId,
+			}),
+		]);
+		expect(result.finishedTransition.events).toEqual(
+			expect.arrayContaining([
+				expect.objectContaining({
+					type: "job:started",
+				}),
+			]),
+		);
+	});
 });

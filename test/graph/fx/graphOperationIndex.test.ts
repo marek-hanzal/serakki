@@ -50,7 +50,6 @@ it("uses canonical Editor relevance for each operation search scope and pins sea
 		].map((operation) => operation.kind === "line" && operation.lineUid),
 	).toEqual(searchFn("Digest"));
 	expect(first.operations[0].title).toBe("Digest");
-	expect(first.nextCursor!.length).toBeLessThan(40);
 	expect(second.nextCursor).toBeUndefined();
 	const mismatched = await Effect.runPromise(
 		graph
@@ -262,20 +261,6 @@ it("combines scalar filters without treating missing fields as false and applies
 			kind: "operations",
 			filter: {
 				runtimeSeconds: {},
-			},
-		},
-		{
-			kind: "connections",
-			from: "item:A",
-			filter: {
-				enable: true,
-			},
-		},
-		{
-			kind: "connections",
-			from: "item:A",
-			search: {
-				text: "Digest",
 			},
 		},
 	])

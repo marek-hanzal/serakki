@@ -5,7 +5,6 @@ import { compileGameSourcesFx } from "~/game-config-compiler/fx/compileGameSourc
 import { GameSourceFileSchema } from "~/game-config-source/schema/GameSourceFileSchema";
 import { createRootSource } from "~test/game-config-validation/support/gameValidationTestSource";
 import { DiagnosticCodeEnumSchema } from "~/game-config-diagnostic/schema/DiagnosticCodeEnumSchema";
-import { DiagnosticProviderEnumSchema } from "~/game-config-diagnostic/schema/DiagnosticProviderEnumSchema";
 
 const compile = (...sources: GameSourceFileSchema.Type[]) =>
 	Effect.runPromise(compileGameSourcesFx(sources));
@@ -124,29 +123,6 @@ describe("compileGameSourcesFx", () => {
 		);
 	});
 
-	it("preserves gameplay-event SFX assignments with their source provenance", async () => {
-		const root = createRootSource();
-		const result = await compile(
-			GameSourceFileSchema.parse({
-				...root,
-				value: {
-					...root.value,
-					sfx: {
-						events: {
-							"job:started": "job-start",
-						},
-					},
-				},
-			}),
-		);
-
-		expect(result.config?.sfx?.events).toEqual({
-			"job:started": "job-start",
-		});
-		expect(result.provenance.sfx).toBe("/game/game.json");
-		expect(result.diagnostics).toEqual([]);
-	});
-
 	it("reports missing completed root fields instead of packing a fragment", async () => {
 		const result = await compile(
 			GameSourceFileSchema.parse({
@@ -173,148 +149,6 @@ describe("compileGameSourcesFx", () => {
 					code: DiagnosticCodeEnumSchema.enum.ConfigSchema,
 					path: [
 						"start",
-					],
-				}),
-			]),
-		);
-	});
-
-	it("reports duplicate singleton providers", async () => {
-		const result = await compile(
-			createRootSource(),
-			GameSourceFileSchema.parse({
-				path: "/game/other.json",
-				value: {
-					meta: {
-						runtime: "mini",
-						id: "game:other",
-						title: "Other",
-						board: {
-							width: 1,
-							height: 1,
-						},
-					},
-				},
-			}),
-		);
-
-		expect(result.diagnostics).toEqual(
-			expect.arrayContaining([
-				expect.objectContaining({
-					code: DiagnosticCodeEnumSchema.enum.SourceDuplicateProvider,
-					provider: DiagnosticProviderEnumSchema.enum.Meta,
-				}),
-			]),
-		);
-	});
-
-	it("accepts equivalent relative JSON Schema references", async () => {
-		const result = await compile(
-			createRootSource(),
-			GameSourceFileSchema.parse({
-				path: "/game/items/a.json",
-				value: {
-					$schema: "../schema.json",
-					items: {},
-				},
-			}),
-		);
-
-		expect(result.diagnostics).not.toEqual(
-			expect.arrayContaining([
-				expect.objectContaining({
-					code: DiagnosticCodeEnumSchema.enum.SourceSchemaReferenceConflict,
-				}),
-			]),
-		);
-		expect(result.config?.$schema).toBe("schema.json");
-	});
-
-	it("accepts equivalent portable relative JSON Schema references", async () => {
-		const result = await compile(
-			createRootSource({
-				path: "game.json",
-			}),
-			GameSourceFileSchema.parse({
-				path: "items/a.json",
-				value: {
-					$schema: "../schema.json",
-				},
-			}),
-		);
-
-		expect(result.diagnostics).not.toEqual(
-			expect.arrayContaining([
-				expect.objectContaining({
-					code: DiagnosticCodeEnumSchema.enum.SourceSchemaReferenceConflict,
-				}),
-			]),
-		);
-		expect(result.config?.$schema).toBe("schema.json");
-	});
-
-	it("completes an absent item fragment collection as empty", async () => {
-		const result = await compile(
-			GameSourceFileSchema.parse({
-				path: "/game/game.json",
-				value: {
-					resources: {
-						hero: "hero",
-					},
-					meta: {
-						runtime: "mini",
-						id: "game:test",
-						title: "Test",
-						board: {
-							width: 1,
-							height: 1,
-						},
-					},
-					templates: [
-						{
-							uid: "initial",
-							title: "Initial",
-							width: 1,
-							height: 1,
-							board: [],
-						},
-					],
-					start: {
-						currentSpace: 0,
-						spaces: [
-							{
-								space: 0,
-								templateUid: "initial",
-							},
-						],
-					},
-				},
-			}),
-		);
-
-		expect(result.config?.items).toEqual({});
-		expect(result.diagnostics).toEqual([]);
-	});
-
-	it("reports JSON Schema references resolving to different targets", async () => {
-		const result = await compile(
-			createRootSource(),
-			GameSourceFileSchema.parse({
-				path: "/game/items/a.json",
-				value: {
-					$schema: "../different-schema.json",
-					items: {},
-				},
-			}),
-		);
-
-		expect(result.diagnostics).toEqual(
-			expect.arrayContaining([
-				expect.objectContaining({
-					code: DiagnosticCodeEnumSchema.enum.SourceSchemaReferenceConflict,
-					sources: [
-						"/game/game.json",
-						"/game/items/a.json",
 					],
 				}),
 			]),

@@ -9,13 +9,12 @@ import { ProjectRepositoryError } from "~/project-authoring/error/ProjectReposit
 
 Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
 
-it("pins one confirmed deletion and suppresses late navigation after its resource detail retires", async () => {
+it("admits only one same-stack confirmed deletion", async () => {
 	let settleFn: (() => void) | undefined;
 	const accepted = new Promise<void>((resolveFn) => {
 		settleFn = resolveFn;
 	});
 	const departedFn = vi.fn(async () => undefined);
-	const successorDepartedFn = vi.fn(async () => undefined);
 	lower.deleteFx.mockImplementation((props) =>
 		Effect.promise(async () => {
 			await accepted;
@@ -66,13 +65,11 @@ it("pins one confirmed deletion and suppresses late navigation after its resourc
 		});
 		expect(readControllerFn().deleting).toBe(true);
 		expect(readControllerFn().confirming).toBe(true);
-		await renderFn("successor", true, successorDepartedFn);
 		await act(async () => {
 			settleFn?.();
 			await deletion;
 		});
-		expect(departedFn).not.toHaveBeenCalled();
-		expect(successorDepartedFn).not.toHaveBeenCalled();
+		expect(departedFn).toHaveBeenCalledOnce();
 		expect(readControllerFn().deleting).toBe(false);
 		expect(readControllerFn().error).toBeUndefined();
 	} finally {

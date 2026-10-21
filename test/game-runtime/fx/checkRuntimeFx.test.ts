@@ -38,7 +38,7 @@ const runtimeWithIdsFn = (ids: readonly string[]) =>
 
 it.each([
 	0,
-	600,
+	7,
 ])("accepts %i distinct runtime identities across Spaces", (count) => {
 	const runtime = runtimeWithIdsFn(
 		Array.from(

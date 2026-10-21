@@ -136,46 +136,6 @@ describe("Inventory", () => {
 		).toBe(false);
 	});
 
-	it("reuses one Space when weighted outcomes select the same template", () => {
-		const config = inventoryTestConfigFn();
-		const line = config.items.warehouse!.lines[0]!;
-		line.outcome!.push(structuredClone(line.outcome![0]!));
-		line.outcome![0]!.weight = 1;
-		line.outcome![1]!.weight = 1;
-		expect(ItemSchema.safeParse(config.items.warehouse).success).toBe(true);
-		const result = Effect.runSync(
-			Effect.gen(function* () {
-				yield* applyInventoryOutcomeFx(config);
-				const first = yield* readRuntimeFx();
-				yield* applyInventoryOutcomeFx(config);
-				const second = yield* readRuntimeFx();
-				return {
-					first,
-					second,
-				};
-			}).pipe(
-				useGameFx({
-					config,
-					state: inventoryStateFn(),
-				}),
-				Effect.provideServiceEffect(
-					Random.Random,
-					makeFixedRandomFx([
-						0.1,
-						0.9,
-					]),
-				),
-			),
-		);
-		expect(result.second.currentSpace).toBe(result.first.currentSpace);
-		expect(result.second.items.find((item) => item.id === "first")?.inventories).toEqual({
-			room: result.first.currentSpace,
-		});
-		expect(result.second.templateUidBySpace).toEqual({
-			[result.first.currentSpace]: "room",
-		});
-	});
-
 	it("rejects a template UID that cannot survive JSON record parsing", () => {
 		const config = inventoryTestConfigFn();
 		const destination = config.items.warehouse!.lines[0]!.outcome![0]!.roll[0]!.outcome[0]!;

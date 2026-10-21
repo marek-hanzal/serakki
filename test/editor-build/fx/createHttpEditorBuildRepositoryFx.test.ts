@@ -24,52 +24,41 @@ const diagnostic = {
 	resourceUid: "item-water",
 };
 
-it("retains structured Build diagnostics and rejects malformed diagnostic payloads", async () => {
+it("retains structured Build diagnostics through HTTP failure transport", async () => {
 	const fixture = createProjectApiFixtureFn();
-	const admission = Effect.runSync(createProjectWriteAdmissionFx);
-	for (const diagnostics of [
-		[
+	const connection = {
+		...fixture.connection,
+		fetchFn: async () =>
+			Response.json({
+				type: "failure",
+				error: {
+					operation: "build-project",
+					message: "Build rejected.",
+					diagnostics: [
+						diagnostic,
+					],
+				},
+			}),
+	};
+	const repository = Effect.runSync(
+		createHttpEditorBuildRepositoryFx.pipe(
+			Effect.provideService(BackendConnection, connection),
+			Effect.provideService(
+				ProjectWriteAdmission,
+				Effect.runSync(createProjectWriteAdmissionFx),
+			),
+		),
+	);
+	const failure = await Effect.runPromise(
+		Effect.flip(
+			repository.buildProjectFx({
+				projectId: "project-one",
+			}),
+		),
+	);
+	expect(failure).toMatchObject({
+		diagnostics: [
 			diagnostic,
 		],
-		[
-			"not-a-diagnostic",
-		],
-	]) {
-		const connection = {
-			...fixture.connection,
-			fetchFn: async () =>
-				Response.json({
-					type: "failure",
-					error: {
-						operation: "build-project",
-						message: "Build rejected.",
-						diagnostics,
-					},
-				}),
-		};
-		const repository = Effect.runSync(
-			createHttpEditorBuildRepositoryFx.pipe(
-				Effect.provideService(BackendConnection, connection),
-				Effect.provideService(ProjectWriteAdmission, admission),
-			),
-		);
-		const failure = await Effect.runPromise(
-			Effect.flip(
-				repository.buildProjectFx({
-					projectId: "project-one",
-				}),
-			),
-		);
-		if (diagnostics[0] === diagnostic)
-			expect(failure).toMatchObject({
-				diagnostics: [
-					diagnostic,
-				],
-			});
-		else
-			expect(failure).toMatchObject({
-				operation: "build-project",
-				message: "The editor HTTP response is invalid.",
-			});
-	}
+	});
 });

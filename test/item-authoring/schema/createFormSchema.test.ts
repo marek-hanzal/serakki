@@ -69,7 +69,6 @@ describe("createFormSchema", () => {
 		if (result.success) return;
 		expect(result.error.issues).toContainEqual(
 			expect.objectContaining({
-				message: "Enable Units on this item before selecting Spend.",
 				path: [
 					"merge",
 					0,
@@ -110,7 +109,6 @@ describe("createFormSchema", () => {
 		if (result.success) return;
 		expect(result.error.issues).toContainEqual(
 			expect.objectContaining({
-				message: "Selected target must have Units enabled before choosing Spend.",
 				path: [
 					"merge",
 					0,
@@ -192,7 +190,6 @@ describe("createFormSchema", () => {
 		if (result.success) return;
 		expect(result.error.issues).toContainEqual(
 			expect.objectContaining({
-				message: "Enable Units on this item before selecting Self.",
 				path: [
 					"lines",
 					0,

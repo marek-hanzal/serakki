@@ -105,22 +105,17 @@ describe("main drag controller: motion", () => {
 		},
 	);
 
-	it.each([
-		true,
-	])(
-		"discards a pressed gesture if canonical motion starts before release (drag: %s)",
-		async (drag) => {
-			const mounted = mountController();
-			mounted.actorEvents.emit("pointerdown", pointer(10, 20));
-			mounted.isPoseActive.mockReturnValue(true);
-			mounted.stage.emit("pointerup", pointer(drag ? 30 : 10, 20));
-			await flushMicrotasks();
-			expect(mounted.onActivate).not.toHaveBeenCalled();
-			expect(mounted.onDrop).not.toHaveBeenCalled();
-			expect(mounted.startCursorGrab).not.toHaveBeenCalled();
-			expect(mounted.releasePointerCapture).toHaveBeenCalledWith(1);
-		},
-	);
+	it("discards a pressed gesture if canonical motion starts before release", async () => {
+		const mounted = mountController();
+		mounted.actorEvents.emit("pointerdown", pointer(10, 20));
+		mounted.isPoseActive.mockReturnValue(true);
+		mounted.stage.emit("pointerup", pointer(30, 20));
+		await flushMicrotasks();
+		expect(mounted.onActivate).not.toHaveBeenCalled();
+		expect(mounted.onDrop).not.toHaveBeenCalled();
+		expect(mounted.startCursorGrab).not.toHaveBeenCalled();
+		expect(mounted.releasePointerCapture).toHaveBeenCalledWith(1);
+	});
 
 	it("discards a queued click when a Board transition blocks interaction after release", async () => {
 		const mounted = mountController();

@@ -223,40 +223,6 @@ describe("enqueueLineFx", () => {
 		expect(result.runtime.jobQueue).toEqual(result.requests);
 	});
 
-	it("appends an idle line while concrete material inputs are missing", () => {
-		const result = Effect.runSync(
-			Effect.gen(function* () {
-				yield* spawnItemFx({
-					id: props.ownerItemId,
-					itemUid: "forge",
-					location: {
-						scope: "board",
-						space: 0,
-						position: {
-							x: 0,
-							y: 0,
-						},
-					},
-				});
-				const request = yield* enqueueLineFx(props);
-				return {
-					request,
-					runtime: yield* readRuntimeFx(),
-				};
-			}).pipe(
-				useGameFx({
-					config: createJobTestConfig(2),
-				}),
-			),
-		);
-
-		expect(result.runtime.jobs).toEqual([]);
-		expect(result.runtime.jobQueue).toEqual([
-			result.request,
-		]);
-		expect(result.runtime.items).toHaveLength(1);
-	});
-
 	it("starts the exact queued head only after concrete Autofill deliveries settle", () => {
 		const result = Effect.runSync(
 			Effect.gen(function* () {

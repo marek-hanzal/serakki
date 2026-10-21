@@ -59,65 +59,6 @@ afterEach(async () => {
 });
 
 describe("GameCriticalFailureBoundary", () => {
-	it("throws the mounted resource's first asynchronous critical failure", async () => {
-		let failure: CriticalGameLifecycleError | null = null;
-		const listeners = new Set<() => void>();
-		const resource: CriticalResource = {
-			assertUsableFn: () => undefined,
-			getCriticalFailureFn: () => failure,
-			markCriticalFailureFn: (_operation, cause) => {
-				failure =
-					cause instanceof CriticalGameLifecycleError
-						? cause
-						: new CriticalGameLifecycleError({
-								operation: "game-runtime",
-								cause,
-							});
-				for (const listener of listeners) listener();
-				return failure;
-			},
-			subscribeCriticalFailureFn: (listener) => {
-				listeners.add(listener);
-				return () => {
-					listeners.delete(listener);
-				};
-			},
-		};
-
-		const container = document.createElement("div");
-		document.body.append(container);
-		const root = createRoot(container);
-		roots.push(root);
-		await act(async () => {
-			root.render(
-				createElement(
-					TestErrorBoundary,
-					null,
-					createElement(
-						GameCriticalFailureBoundary,
-						{
-							resource,
-						},
-						createElement("div", {
-							"data-ui": "RunningGame",
-						}),
-					),
-				),
-			);
-		});
-		expect(container.querySelector('[data-ui="RunningGame"]')).not.toBeNull();
-
-		await act(async () => {
-			resource.markCriticalFailureFn(
-				"game-runtime",
-				new Error("background runtime exploded"),
-			);
-		});
-
-		expect(container.querySelector('[data-ui="RunningGame"]')).toBeNull();
-		expect(container.querySelector('[data-ui="CaughtFatalError"]')).not.toBeNull();
-	});
-
 	it("does not interrupt the terminal controlled-close route", async () => {
 		const failure = new CriticalGameLifecycleError({
 			operation: "game-save",

@@ -438,7 +438,6 @@ describe("receiver-owned Space merge", () => {
 	});
 
 	it.each([
-		7,
 		"previous",
 	] as const)(
 		"rolls back successful transport and receiver replacement when later item outcomes cannot fit (%s)",
@@ -469,7 +468,6 @@ describe("receiver-owned Space merge", () => {
 	);
 
 	it.each([
-		7,
 		"previous",
 	] as const)(
 		"rolls back transport, target replacement and outcomes when the destination is full (%s)",

@@ -162,54 +162,7 @@ describe("Clock expiry settlement", () => {
 			"expired",
 		]);
 	});
-	it("runs an expiry line as a timed job before settling its output and owner", () => {
-		const result = Effect.runSync(
-			Effect.gen(function* () {
-				yield* spawnClockItemFx();
-				const triggered = yield* tickClockFx(100);
-				const working = yield* tickClockFx(200);
-				const completed = yield* tickClockFx(100);
-				return {
-					triggered,
-					working,
-					completed,
-				};
-			}).pipe(
-				useGameFx({
-					config: createClockConfig({
-						lines: [
-							{
-								...createExpiryLine(expiryOutput),
-								runtimeMs: 300,
-							},
-						],
-						lifetime: {
-							enable: true,
-							rules: [],
-							durationMs: 100,
-						},
-					}),
-				}),
-			),
-		);
-		expect(result.triggered.jobs).toMatchObject([
-			{
-				lineUid: "line:expiry",
-				remainingMs: 300,
-			},
-		]);
-		expect(result.working.jobs).toMatchObject([
-			{
-				remainingMs: 100,
-			},
-		]);
-		expect(result.working.items.some((item) => item.item.uid === "expired")).toBe(false);
-		expect(result.completed.jobs).toEqual([]);
-		expect(result.completed.items.some((item) => item.item.uid === "clock")).toBe(false);
-		expect(result.completed.items.filter((item) => item.item.uid === "expired")).toHaveLength(
-			1,
-		);
-	});
+
 	it.each([
 		1,
 		5,

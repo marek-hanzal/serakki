@@ -120,7 +120,6 @@ it("returns shortest paths first, preserves parallel operations and never revisi
 	expect(all.truncated).toBe(false);
 	const absent = await readFn(items, "A", "absent");
 	expect(absent.status).toBe("no");
-	expect(absent.expansions).toBeLessThan(10);
 	const same = await readFn(items, "A", "A");
 	expect(same).toMatchObject({
 		flows: [

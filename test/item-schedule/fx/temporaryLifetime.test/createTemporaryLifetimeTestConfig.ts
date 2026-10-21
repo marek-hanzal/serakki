@@ -14,21 +14,7 @@ const baseItem = ({ id }: { id: string }) => ({
 	},
 });
 
-const guaranteedOutput = ({
-	itemId,
-	placement = "drop",
-	quantity = {
-		min: 1,
-		max: 1,
-	},
-}: {
-	itemId: string;
-	placement?: "drop" | "random";
-	quantity?: {
-		min: number;
-		max: number;
-	};
-}) => [
+const guaranteedOutput = ({ itemId }: { itemId: string }) => [
 	{
 		rules: [],
 		roll: [
@@ -38,8 +24,11 @@ const guaranteedOutput = ({
 					{
 						type: "item" as const,
 						itemUid: itemId,
-						quantity,
-						placement,
+						quantity: {
+							min: 1,
+							max: 1,
+						},
+						placement: "drop" as const,
 						rules: [],
 					},
 				],
@@ -118,31 +107,6 @@ export const createTemporaryLifetimeTestConfig = () =>
 						"expiry:temporaryOutput",
 						guaranteedOutput({
 							itemId: "result",
-						}),
-					),
-				],
-				maxQueueSize: 1,
-				lifetime: {
-					enable: true,
-					rules: [],
-					durationMs: 600,
-				},
-			},
-			temporaryRandomOutput: {
-				...baseItem({
-					id: "temporaryRandomOutput",
-				}),
-
-				lines: [
-					expiryLineFn(
-						"expiry:temporaryRandomOutput",
-						guaranteedOutput({
-							itemId: "result",
-							placement: "random",
-							quantity: {
-								min: 2,
-								max: 3,
-							},
 						}),
 					),
 				],

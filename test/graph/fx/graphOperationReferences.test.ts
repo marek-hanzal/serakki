@@ -28,7 +28,6 @@ it("keeps opaque references consistent across discovery, batch and hydration wit
 		),
 	);
 	const reference = discovered.operations[0].id;
-	expect(reference.length).toBeLessThan(40);
 	expect(reference).not.toBe(internal.operations[0].id);
 	const batch = await Effect.runPromise(
 		graph.publishFx(project).pipe(

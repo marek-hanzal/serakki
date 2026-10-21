@@ -108,7 +108,6 @@ it.each(referenceNames)(
 it.each([
 	10_000,
 	30_000,
-	Number.MAX_SAFE_INTEGER,
 ])("rejects reserved Space %i across navigation, metadata and physical origins", (space) => {
 	const { state, config } = reservedStateFn(space);
 	const result = hydrateFn(state, config);

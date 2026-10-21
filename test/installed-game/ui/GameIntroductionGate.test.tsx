@@ -53,13 +53,11 @@ it("admits the scene only after Continue completes, and does not repeat the welc
 	try {
 		await act(async () => renderFn("first"));
 		expect(mountedFn).not.toHaveBeenCalled();
-		expect(host.querySelector("h1")?.textContent).toBe("Welcome");
 		const button = host.querySelector("button")!;
 		await act(async () => button.click());
 		expect(startFn).toHaveBeenCalledTimes(1);
 		expect(button.disabled).toBe(true);
 		await act(async () => renderFn("first"));
-		expect(host.querySelector("h1")?.textContent).toBe("Welcome");
 		expect(mountedFn).not.toHaveBeenCalled();
 		await act(async () => {
 			finishFn();

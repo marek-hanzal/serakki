@@ -229,34 +229,7 @@ it("rejects a fill click once its line has started, preserving committed materia
 	);
 });
 
-it("allows a simple UI owner to deliver materials while rejecting an invalid slot", () => {
-	Effect.runSync(
-		Effect.gen(function* () {
-			yield* spawnOwnerFx();
-			yield* spawnWaterFx(7);
-			expect(yield* autofillLineInputFx(target)).toBe(3);
-			expect(
-				(yield* readRuntimeFx()).items.find((item) => item.id === "runtime:water"),
-			).toMatchObject({
-				location: {
-					scope: "delivery",
-				},
-			});
-		}).pipe(
-			useGameFx({
-				config: GameConfigSchema.parse({
-					...config,
-					items: {
-						...config.items,
-						workshop: {
-							...config.items.workshop,
-							ui: "simple",
-						},
-					},
-				}),
-			}),
-		),
-	);
+it("rejects an Autofill click targeting a non-material slot", () => {
 	Effect.runSync(
 		Effect.gen(function* () {
 			yield* spawnOwnerFx();

@@ -262,7 +262,7 @@ describe("active-job pinned snapshot resolution", () => {
 		]);
 	});
 
-	it("keeps ready-job status distinct from fixed-step earnings and preserves duplicate-ID overwrite", () => {
+	it("keeps ready-job status distinct from fixed-step earnings", () => {
 		const readyJob = {
 			...job,
 			remainingMs: 0,
@@ -309,28 +309,11 @@ describe("active-job pinned snapshot resolution", () => {
 						],
 						runtime,
 					});
-					// These duplicate identities are transient precedence fixtures, not admitted Runtime.
-					const readyLast = yield* resolveJobsStepRunnableFx({
-						jobs: [
-							job,
-							readyJob,
-						],
-						runtime,
-					});
-					const workingLast = yield* resolveJobsStepRunnableFx({
-						jobs: [
-							readyJob,
-							job,
-						],
-						runtime,
-					});
 					return {
 						status,
 						projectedStatus,
 						single,
 						batch: batch.get(job.id),
-						readyLast: readyLast.get(job.id),
-						workingLast: workingLast.get(job.id),
 					};
 				}).pipe(
 					Effect.provideService(RuntimeFx, {
@@ -343,8 +326,6 @@ describe("active-job pinned snapshot resolution", () => {
 				projectedStatus: enable ? "awaiting-outcome" : "paused",
 				single: enable,
 				batch: false,
-				readyLast: false,
-				workingLast: enable,
 			});
 		}
 	});

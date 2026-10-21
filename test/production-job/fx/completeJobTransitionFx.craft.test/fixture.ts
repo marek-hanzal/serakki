@@ -2,7 +2,6 @@ import { Effect, type Layer } from "effect";
 
 import { useGameFx } from "~test/support/useGameFx";
 import type { GameLayerFx } from "~test/support/GameLayerFx";
-import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
 import { spawnItemFx } from "~test/support/spawnItemFx";
 import { craftCompletionConfig } from "~test/production-job/fx/completeJobTransitionFx.craft.test/config";
 
@@ -37,18 +36,4 @@ export const spawnCraftFx = Effect.fn("spawnCraftFx")(function* ({
 			space: 0,
 		},
 	});
-});
-
-export const projectRandomCraftOutputFx = Effect.fn("projectRandomCraftOutputFx")(function* ({
-	runtime,
-}: {
-	readonly runtime: RuntimeSchema.Type;
-}) {
-	return runtime.items
-		.filter((item) => item.item.uid === "item:random-a" || item.item.uid === "item:random-b")
-		.map((item) => ({
-			itemUid: item.item.uid,
-			location: item.location,
-		}))
-		.sort((first, second) => JSON.stringify(first).localeCompare(JSON.stringify(second)));
 });

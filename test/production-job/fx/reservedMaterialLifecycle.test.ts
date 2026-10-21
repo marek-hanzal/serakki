@@ -76,23 +76,6 @@ const config = GameConfigSchema.parse({
 				},
 			],
 		},
-		"producer:tool-user": {
-			...base("producer:tool-user"),
-
-			maxQueueSize: 1,
-			lines: [
-				{
-					uid: "line:tool-user:run",
-					title: "Run",
-					description: "Reserve one pure tool.",
-					runtimeMs: 200,
-					input: [
-						reserveInput("item:tool"),
-					],
-					rules: [],
-				},
-			],
-		},
 		"producer:worker": {
 			...base("producer:worker"),
 
@@ -141,12 +124,6 @@ const config = GameConfigSchema.parse({
 			lines: [],
 
 			...base("item:payload"),
-		},
-		"item:tool": {
-			maxQueueSize: 1,
-			lines: [],
-
-			...base("item:tool"),
 		},
 		"item:blocker": {
 			maxQueueSize: 1,

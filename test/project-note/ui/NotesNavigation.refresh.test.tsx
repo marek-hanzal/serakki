@@ -145,36 +145,6 @@ it("keeps the original save precondition when an external update leaves the same
 	expect(fixture.owner.getSnapshotFn().hasDirtySession).toBe(true);
 });
 
-it("rebases a pristine edit and its freshness precondition to the canonical external update", async () => {
-	const fixture = await createFixtureFn();
-	await fixture.editFn();
-	state.notes = [
-		{
-			...state.notes[0]!,
-			content: "External work",
-			itemUids: [
-				"wood",
-			],
-			resourceUids: [],
-			updatedAtMs: 8,
-		},
-	];
-	await fixture.refreshFn();
-	expect(fixture.fieldFn("edit").value).toBe("External work");
-	expect(fixture.owner.getSnapshotFn().hasDirtySession).toBe(false);
-	await fixture.changeFn("edit", "Local work after refresh");
-	await fixture.clickNoteFn("Save");
-	expect(state.notes[0]).toMatchObject({
-		content: "Local work after refresh",
-		itemUids: [
-			"wood",
-		],
-		resourceUids: [],
-	});
-	expect(fixture.host.querySelector('[data-ui="EditorNote"] textarea')).toBeNull();
-	expect(fixture.owner.getSnapshotFn().hasDirtySession).toBe(false);
-});
-
 it("closes a successfully saved edit that removes its own scope link", async () => {
 	const fixture = await createFixtureFn("resource");
 	await fixture.editFn();

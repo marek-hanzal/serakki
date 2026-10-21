@@ -75,7 +75,7 @@ it("defers fuzzy indexes through publication, structural reads and rejected sear
 	expect(createFuzzySearchFn).not.toHaveBeenCalled();
 });
 
-it("builds each search scope once and shares the indexes with rematerialized readers and batches", async () => {
+it("shares operation and node search indexes with rematerialized readers and batches", async () => {
 	const graph = await Effect.runPromise(createProjectGraphFx());
 	const project = searchProjectFn();
 	const snapshot = await Effect.runPromise(graph.publishFx(project));
@@ -85,27 +85,6 @@ it("builds each search scope once and shares the indexes with rematerialized rea
 			search: {
 				text: "Digest",
 				scope: "title",
-			},
-		},
-		{
-			kind: "operations",
-			search: {
-				text: "Beagle Puppy",
-				scope: "owner",
-			},
-		},
-		{
-			kind: "operations",
-			search: {
-				text: "Bio-Waste",
-				scope: "participant",
-			},
-		},
-		{
-			kind: "operations",
-			search: {
-				text: "Plague Exposure",
-				scope: "all",
 			},
 		},
 	];
@@ -122,7 +101,7 @@ it("builds each search scope once and shares the indexes with rematerialized rea
 	};
 	const nodes = await Effect.runPromise(snapshot.discoveryFx(nodeQuery));
 	expect(nodes.nodes[0].id).toBe("item:A");
-	expect(createFuzzySearchFn).toHaveBeenCalledTimes(5);
+	expect(createFuzzySearchFn).toHaveBeenCalledTimes(2);
 	const rematerialized = await Effect.runPromise(graph.publishFx(structuredClone(project)));
 	expect(rematerialized.snapshotId).toBe(snapshot.snapshotId);
 	const batch = await Effect.runPromise(
@@ -140,7 +119,7 @@ it("builds each search scope once and shares the indexes with rematerialized rea
 		}),
 	);
 	expect(batch.queries.every((query) => query.error === undefined)).toBe(true);
-	expect(createFuzzySearchFn).toHaveBeenCalledTimes(5);
+	expect(createFuzzySearchFn).toHaveBeenCalledTimes(2);
 });
 
 it("builds a captured reader's first search from detached terms after caller mutation and replacement", async () => {

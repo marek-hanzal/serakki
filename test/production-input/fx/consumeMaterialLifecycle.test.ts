@@ -100,7 +100,6 @@ const config = GameConfigSchema.parse({
 			maxQueueSize: 1,
 			lines: [
 				line("line:converter:run", "producer:inner", "item:product"),
-				line("line:converter:recycle", "item:product", "item:product"),
 			],
 		},
 		"producer:inner": {

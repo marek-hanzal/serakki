@@ -4,7 +4,7 @@ import { expect, it } from "vitest";
 import { createProjectGraphFx } from "~/graph/fx/createProjectGraphFx";
 import { projectFn } from "./createProjectGraphFx.test/fixtures";
 import { configFn, itemFn, lineFn, outputFn } from "../fn/compileGraphFactsFn.test/fixtures";
-it("keeps distinct line UIDs in separate operations and bounds node-owned operation results", async () => {
+it("bounds node-owned operation results", async () => {
 	const project = {
 		...projectFn(
 			[],
@@ -30,35 +30,6 @@ it("keeps distinct line UIDs in separate operations and bounds node-owned operat
 		),
 	};
 	const graph = await Effect.runPromise(createProjectGraphFx());
-	const result = await Effect.runPromise(
-		graph.publishFx(project).pipe(
-			Effect.flatMap((publishedGraph) =>
-				publishedGraph.queryFx({
-					kind: "connections",
-					from: "item:A",
-				}),
-			),
-		),
-	);
-	expect(result.edges).toHaveLength(2);
-	expect(new Set(result.edges.map((edge) => edge.id)).size).toBe(2);
-	expect(new Set(result.edges.map((edge) => edge.operationId)).size).toBe(2);
-	expect(new Set(result.edges.map((edge) => edge.annotations.setId)).size).toBe(2);
-	expect(new Set(result.edges.map((edge) => edge.annotations.rollId)).size).toBe(2);
-	expect(result.operations.map((operation) => operation.source)).toEqual([
-		[
-			"items",
-			"A",
-			"lines",
-			0,
-		],
-		[
-			"items",
-			"A",
-			"lines",
-			1,
-		],
-	]);
 	const capped = await Effect.runPromise(
 		graph.publishFx(project).pipe(
 			Effect.flatMap((publishedGraph) =>

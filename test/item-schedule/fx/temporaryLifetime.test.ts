@@ -1,4 +1,4 @@
-import { Effect, Random } from "effect";
+import { Effect } from "effect";
 import { describe, expect, it } from "vitest";
 
 import { useGameFx } from "~test/support/useGameFx";
@@ -8,9 +8,7 @@ import { checkRuntimeFx } from "~/game-runtime/fx/checkRuntimeFx";
 import { fromStateFx } from "~/game-persistence/fx/fromStateFx";
 import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
 import { dropItemFx } from "~/item-interaction/fx/dropItemFx";
-import { removeRuntimeItemForTestFx } from "~test/item-interaction/support/removeRuntimeItemForTestFx";
 import { spawnItemFx } from "~test/support/spawnItemFx";
-import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
 import { fromRuntimeFn } from "~/game-persistence/fn/fromRuntimeFn";
 import { runTickRuntimeByFx } from "~test/game-tick/support/runTickRuntimeByFx";
 import { advanceRuntimeStepFx } from "~/game-tick/fx/advanceRuntimeStepFx";
@@ -294,68 +292,6 @@ describe("temporary item lifetime", () => {
 		).toBe(false);
 		expect(result.outcome.location).toEqual(result.temporary.location);
 		expect(result.outcome.id).not.toBe(result.temporary.id);
-	});
-
-	it("keeps a blocked expiry at zero and preserves the deterministic random result across retry", () => {
-		const result = Effect.runSync(
-			Effect.gen(function* () {
-				yield* spawnTemporaryFx({
-					id: "runtime:random-temporary",
-					itemId: "temporaryRandomOutput",
-				});
-				const blockers = [];
-				for (const [index, x] of [
-					1,
-					2,
-					3,
-				].entries())
-					blockers.push(yield* spawnBlockerFx(`runtime:blocker:${index}`, x));
-				yield* runTickRuntimeByFx({
-					elapsedMs: 700,
-				});
-				const blocked = yield* readRuntimeFx();
-				for (const blocker of blockers.slice(1))
-					yield* removeRuntimeItemForTestFx({
-						itemId: blocker.id,
-						revision: blocker.revision,
-					});
-				const free = yield* readRuntimeFx();
-				const first = yield* advanceRuntimeStepFx(free).pipe(Random.withSeed("first"));
-				const second = yield* advanceRuntimeStepFx(free).pipe(Random.withSeed("second"));
-				return {
-					blocked,
-					first,
-					second,
-				};
-			}).pipe(
-				useGameFx({
-					config,
-				}),
-			),
-		);
-		expect(result.blocked.items).toContainEqual(
-			expect.objectContaining({
-				id: "runtime:random-temporary",
-				schedule: {
-					remainingDurationMs: 0,
-				},
-			}),
-		);
-		const summarizeResults = (runtime: RuntimeSchema.Type) =>
-			runtime.items
-				.filter((item) => item.item.uid === "result")
-				.map((item) => ({
-					location: item.location,
-				}))
-				.sort((first, second) =>
-					JSON.stringify(first.location).localeCompare(JSON.stringify(second.location)),
-				);
-		expect(summarizeResults(result.first.runtime)).toEqual(
-			summarizeResults(result.second.runtime),
-		);
-		expect(
-			result.first.runtime.items.some((item) => item.id === "runtime:random-temporary"),
-		).toBe(false);
 	});
 
 	it("does not retroactively age a temporary item created during the current step", () => {

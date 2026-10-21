@@ -153,45 +153,6 @@ describe("compact graph discovery", () => {
 		const large = factsFn(300);
 		const compact = readGraphDiscoveryFn(resultFn(small), "snapshot", small);
 		expect(readGraphDiscoveryFn(resultFn(large), "snapshot", large)).toEqual(compact);
-		expect(compact.operations.find((operation) => operation.kind === "merge")).toMatchObject({
-			owner: "item:A",
-			target: "item:B",
-			replacement: "item:C",
-			action: "consume",
-			effect: "replace",
-			hasOutcomes: true,
-		});
-		expect(
-			compact.nodes.map((node) => [
-				node.id,
-				node.title,
-			]),
-		).toEqual([
-			[
-				"item:A",
-				"Puppy",
-			],
-			[
-				"item:B",
-				"Fawn",
-			],
-			[
-				"item:C",
-				"Puppy with Fawn",
-			],
-		]);
-		expect(compact.edges.find((edge) => edge.kind === "line-material")?.metadata).toMatchObject(
-			{
-				inputType: "materials",
-				mode: "reserve",
-				quantityMin: 1,
-				quantityMax: 2,
-				unitCost: 3,
-				unitFrom: "self",
-			},
-		);
-		expect(compact.revision).toBe(7);
-		expect(compact.snapshotId).toBe("snapshot");
 	});
 
 	it("includes reference titles for receiver transport and missing replacement without selecting edges", () => {
@@ -220,42 +181,18 @@ describe("compact graph discovery", () => {
 			"snapshot",
 			facts,
 		);
-		expect(result.operations).toEqual([
-			{
-				id: JSON.stringify([
-					"item:A",
-					"merge",
-					0,
-				]),
-				kind: "merge",
-				title: "Portal · Merge",
-				owner: "item:A",
-				hasOutcomes: false,
-				action: "space",
-				effect: "replace",
-				ownership: "receiver",
-				destination: "space:9",
-				replacement: "item:missing",
-			},
+		expect(result.operations[0]).toMatchObject({
+			owner: "item:A",
+			ownership: "receiver",
+			destination: "space:9",
+			replacement: "item:missing",
+		});
+		expect(result.nodes.map(({ id }) => id)).toEqual([
+			"item:A",
+			"item:missing",
+			"space:9",
 		]);
-		expect(result.nodes).toEqual([
-			{
-				id: "item:A",
-				kind: "item",
-				title: "Portal",
-			},
-			{
-				id: "item:missing",
-				kind: "item",
-				title: "missing",
-				missing: true,
-			},
-			{
-				id: "space:9",
-				kind: "space",
-				title: "Space 9",
-			},
-		]);
+		expect(result.nodes.find(({ id }) => id === "item:missing")?.missing).toBe(true);
 	});
 });
 

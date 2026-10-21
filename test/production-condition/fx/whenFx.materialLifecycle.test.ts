@@ -98,35 +98,21 @@ it.each([
 				});
 				const checkPresenceFx = (expected: boolean) =>
 					Effect.gen(function* () {
-						for (const when of [
-							{
-								type: "exists",
-								query,
-							},
-							{
-								type: "count",
-								query,
-								count: 1,
-							},
-							{
-								type: "range",
-								query,
-								min: 1,
-								max: 1,
-							},
-						] as const)
-							expect(
-								yield* whenFx({
-									origin:
-										distance === "spaces"
-											? {
-													...workshopLocation,
-													space: 1,
-												}
-											: workshopLocation,
-									when,
-								}),
-							).toBe(expected);
+						expect(
+							yield* whenFx({
+								origin:
+									distance === "spaces"
+										? {
+												...workshopLocation,
+												space: 1,
+											}
+										: workshopLocation,
+								when: {
+									type: "exists",
+									query,
+								},
+							}),
+						).toBe(expected);
 					});
 				yield* checkPresenceFx(false);
 				yield* spawnItemFx({

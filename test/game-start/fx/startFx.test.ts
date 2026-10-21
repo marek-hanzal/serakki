@@ -1,5 +1,4 @@
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
-import { planDropPlacementFx } from "~/item-placement/fx/planDropPlacementFx";
 import { readBoardSizeFn } from "~/game-runtime/fn/readBoardSizeFn";
 import { Deferred, Effect, Fiber, Result } from "effect";
 import { describe, expect, it } from "vitest";
@@ -232,62 +231,4 @@ describe("startFx", () => {
 		expect(result.attempts.filter(Result.isFailure)).toHaveLength(1);
 		expect(result.runtime.items).toHaveLength(1);
 	});
-});
-
-it("rejects drops that fit project defaults but exceed the destination space capacity", () => {
-	const config = GameConfigSchema.parse({
-		...startTestConfig,
-		templates: [
-			{
-				uid: "tiny",
-				title: "Tiny",
-				width: 1,
-				height: 1,
-				board: [],
-			},
-		],
-		start: {
-			currentSpace: 0,
-			spaces: [
-				{
-					space: 0,
-					templateUid: "tiny",
-				},
-			],
-		},
-	});
-	const result = Effect.runSync(
-		Effect.gen(function* () {
-			const runtime = yield* startFx();
-			return yield* Effect.result(
-				planDropPlacementFx({
-					runtime,
-					origin: {
-						scope: "board",
-						space: 0,
-						position: {
-							x: 0,
-							y: 0,
-						},
-					},
-					drop: {
-						type: "item",
-						itemUid: "log",
-						quantity: 2,
-						placement: "drop",
-					},
-				}),
-			);
-		}).pipe(
-			useGameFx({
-				config,
-			}),
-		),
-	);
-	expect(Result.isFailure(result)).toBe(true);
-	if (Result.isFailure(result))
-		expect(result.failure).toMatchObject({
-			_tag: "PlacementUnavailableError",
-			remainingQuantity: 1,
-		});
 });

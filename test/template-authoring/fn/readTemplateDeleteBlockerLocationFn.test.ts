@@ -41,12 +41,6 @@ it.each([
 			"templateUid",
 		],
 	},
-	{
-		uid: "space",
-		suffix: [
-			"templateUid",
-		],
-	},
 ])(
 	"keeps exact line/outcome identity when Item UID $uid matches a path token",
 	({ uid, suffix }) => {

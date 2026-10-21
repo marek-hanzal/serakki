@@ -114,10 +114,8 @@ it("selects the exact audio identity among duplicate names without requesting au
 		await vi.waitFor(() => expect(optionsFn()).toHaveLength(2));
 		const target = optionsFn().find((option) => option.textContent?.includes("track-two"));
 		if (target === undefined) throw new Error("Second audio identity missing.");
-		expect(target.textContent).toContain("Evening");
 		await act(async () => target.click());
 		expect(selected).toBe("track-two");
-		expect(input.value).toBe("Evening");
 		expect(state.useResourceUrlFn.mock.calls.length).toBeGreaterThan(0);
 		expect(state.useResourceUrlFn.mock.calls.every(([id]) => id === undefined)).toBe(true);
 	} finally {

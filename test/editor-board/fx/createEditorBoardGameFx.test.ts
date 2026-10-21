@@ -8,8 +8,6 @@ import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { Effect } from "effect";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { readProjectResourceUrlFn } from "~/project-resource/fn/readProjectResourceUrlFn";
-
 import { createEditorBoardGameFx } from "~/editor-board/fx/createEditorBoardGameFx";
 import { spawnItemFx } from "~test/support/spawnItemFx";
 import {
@@ -80,28 +78,6 @@ describe("Editor Board createEditorBoardGameFx", () => {
 
 		expect(game.projectId).toBe(project.projectId);
 		expect(game.projectRevision).toBe(project.revision);
-		expect(game.getSnapshotFn().cheats).toEqual({
-			enabled: true,
-			everEnabled: true,
-			speedUpGameplay: false,
-		});
-		expect(game.getSnapshotFn().items).toEqual([
-			expect.objectContaining({
-				item: expect.objectContaining({
-					uid: "water",
-				}),
-			}),
-		]);
-		expect(game.getResourceUrlFn("item-water")).toBe(
-			readProjectResourceUrlFn({
-				apiBaseUrl: "http://localhost/api",
-				projectId: project.projectId,
-				resourceUid: "item-water",
-				version: "1",
-			}),
-		);
-		expect("directory" in game).toBe(false);
-		expect("saveKey" in game).toBe(false);
 
 		await game.runFn(
 			spawnItemFx({

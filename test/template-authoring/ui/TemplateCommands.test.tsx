@@ -84,7 +84,7 @@ const project = ProjectPayloadSchema.parse({
 
 const template = project.config.templates!.at(-1)!;
 let form: ReturnType<typeof useTemplateFormController>;
-const Surface = (_: { mode: "save" }) => {
+const Surface = () => {
 	form = useTemplateFormController({
 		template,
 		onSavedFn: state.navigateFn,
@@ -137,57 +137,39 @@ afterEach(async () => {
 	await act(async () => root.unmount());
 	vi.restoreAllMocks();
 });
-const mountFn = async (mode: "save") =>
+const mountFn = async () =>
 	act(async () =>
 		root.render(
 			<FailureBoundary>
-				<Surface mode={mode} />
+				<Surface />
 			</FailureBoundary>,
 		),
 	);
-const submitFn = (mode: "save") => {
-	if (mode === "save") return form.saveFn();
-	return form.saveFn();
-};
 const expected = new ProjectOperationError({
 	reason: "invalid-config",
 	message: "Cannot save this template.",
 });
 
-it.each([
-	"save",
-] as const)("keeps an isolated typed %s failure recoverable", async (mode) => {
+it("keeps an isolated typed save failure recoverable", async () => {
 	state.write.current = Effect.fail(expected);
-	await mountFn(mode);
+	await mountFn();
 	await act(async () => {
-		await submitFn(mode);
+		await form.saveFn();
 	});
 	expect(container.textContent).toContain(expected.message);
 	expect(caughtFn).not.toHaveBeenCalled();
 	expect(state.navigateFn).not.toHaveBeenCalled();
 });
 
-it.each(
-	(
-		[
-			"save",
-		] as const
-	).flatMap((mode) => [
-		{
-			mode,
-			cause: Cause.fail(new Error("Unexpected Board publication failure")),
-		},
-		{
-			mode,
-			cause: Cause.combine(Cause.fail(expected), Cause.die(new Error("Settlement defect"))),
-		},
-	]),
-)("preserves exact nonrecoverable Cause for $mode", async ({ mode, cause }) => {
+it.each([
+	Cause.fail(new Error("Unexpected Board publication failure")),
+	Cause.combine(Cause.fail(expected), Cause.die(new Error("Settlement defect"))),
+])("preserves exact nonrecoverable save Cause: %s", async (cause) => {
 	state.write.current = Effect.failCause(cause);
 	const execution = vi.mocked(RendererRuntime.runPromiseExit);
-	await mountFn(mode);
+	await mountFn();
 	await act(async () => {
-		await submitFn(mode);
+		await form.saveFn();
 	});
 	expect(caughtFn).toHaveBeenCalledOnce();
 	const exit = await execution.mock.results.at(-1)?.value;
@@ -208,7 +190,7 @@ it("claims one draft save and reports its exact nonrecoverable Cause after retir
 		Effect.uninterruptible,
 	);
 	const diagnostic = vi.spyOn(console, "error").mockImplementation(() => undefined);
-	await mountFn("save");
+	await mountFn();
 	let pending!: Promise<boolean>;
 	await act(async () => {
 		pending = form.saveFn();

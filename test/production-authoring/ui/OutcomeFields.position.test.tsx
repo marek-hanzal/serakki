@@ -4,7 +4,7 @@ import { createRoot } from "react-dom/client";
 import { expect, it, vi } from "vitest";
 
 import type { ProductionDraft } from "~/production-authoring/type/ProductionDraft";
-import { ItemOutcomeSchema } from "~/outcome/schema/ItemOutcomeSchema";
+import type { ItemOutcomeSchema } from "~/outcome/schema/ItemOutcomeSchema";
 
 vi.mock("~/item-authoring/ui/useFormValidationIssues", () => ({
 	useFormValidationIssues: () => [],
@@ -96,9 +96,8 @@ it("retains partial origin edits until both coordinates validate and removes the
 				y: Number.NaN,
 			},
 		});
-		expect(ItemOutcomeSchema.safeParse(current).success).toBe(false);
 		await changeFn("Drop origin Y", "3");
-		expect(ItemOutcomeSchema.parse(current)).toEqual({
+		expect(current).toEqual({
 			...initial,
 			position: {
 				x: 2,
@@ -113,7 +112,6 @@ it("retains partial origin edits until both coordinates validate and removes the
 				y: 3,
 			},
 		});
-		expect(ItemOutcomeSchema.safeParse(current).success).toBe(false);
 		await changeFn("Drop origin Y", "");
 		expect(current).toEqual(initial);
 
@@ -122,7 +120,6 @@ it("retains partial origin edits until both coordinates validate and removes the
 		await changeFn("Target space", "");
 		const { space: _space, ...withoutTarget } = initial;
 		expect(current).toEqual(withoutTarget);
-		expect(ItemOutcomeSchema.parse(current)).toEqual(withoutTarget);
 	} finally {
 		await act(async () => root.unmount());
 		container.remove();

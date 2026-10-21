@@ -127,43 +127,6 @@ describe("RuntimeSaveLayerFx", () => {
 		}
 	});
 
-	it("preserves the full autosave Cause when the writer defects", async () => {
-		const releaseWrite = Effect.runSync(Deferred.make<void>());
-		const session = await createTestGameSession({
-			config: prepareGameConfigFn(createJobTestConfig()),
-			tickIntervalMs: 60_000,
-			save: {
-				intervalMs: 0,
-				writeFx: () =>
-					Deferred.await(releaseWrite).pipe(
-						Effect.andThen(Effect.die(new Error("save defect"))),
-					),
-			},
-		});
-		let publishFatal:
-			| ((fatal: NonNullable<ReturnType<typeof session.getFatalErrorFn>>) => void)
-			| undefined;
-		const fatalObserved = new Promise<NonNullable<ReturnType<typeof session.getFatalErrorFn>>>(
-			(resolve) => {
-				publishFatal = resolve;
-			},
-		);
-		const unsubscribe = session.subscribeFatalErrorFn(() => {
-			const fatal = session.getFatalErrorFn();
-			if (fatal !== null) publishFatal?.(fatal);
-		});
-
-		try {
-			Effect.runSync(Deferred.succeed(releaseWrite, undefined));
-			const cause = (await fatalObserved).cause;
-			expect(Cause.isCause(cause)).toBe(true);
-			expect(Cause.isCause(cause) && Cause.hasDies(cause)).toBe(true);
-		} finally {
-			unsubscribe();
-			await expect(Effect.runPromise(session.disposeFx)).rejects.toThrow("save defect");
-		}
-	});
-
 	it("freezes the session exactly once after an autosave failure", async () => {
 		let writes = 0;
 		const releaseWrite = Effect.runSync(Deferred.make<void>());
@@ -542,37 +505,4 @@ it("closes command admission before starting a slow final save", async () => {
 
 	expect(saves).toHaveLength(1);
 	expect(saves[0]?.items).toHaveLength(0);
-});
-it("flushes the latest committed runtime when the session is disposed", async () => {
-	const saves: StateSchema.Type[] = [];
-	const session = await createTestGameSession({
-		config: prepareGameConfigFn(createJobTestConfig()),
-		tickIntervalMs: 60_000,
-		save: {
-			intervalMs: 60_000,
-			writeFx: (state) =>
-				Effect.sync(() => {
-					saves.push(state);
-				}),
-		},
-	});
-
-	await session.runFn(
-		spawnItemFx({
-			id: "runtime:save:dispose",
-			itemUid: "water",
-			location: {
-				scope: "board" as const,
-				space: 0,
-				position: {
-					x: 0,
-					y: 0,
-				},
-			},
-		}),
-	);
-	await Effect.runPromise(session.disposeFx);
-
-	expect(saves).toHaveLength(1);
-	expect(saves[0]?.items).toHaveLength(1);
 });

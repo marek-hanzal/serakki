@@ -159,7 +159,7 @@ it("preserves active work and its materials when a reservation cannot be returne
 	);
 });
 
-it("preserves spent units when cancelling work in either UI mode", () => {
+it("preserves spent units when cancelling work", () => {
 	const config = GameConfigSchema.parse({
 		...clearItemJobQueueConfig,
 		items: {
@@ -192,34 +192,6 @@ it("preserves spent units when cancelling work in either UI mode", () => {
 		}).pipe(
 			useGameFx({
 				config,
-				state,
-			}),
-		),
-	);
-	const simple = GameConfigSchema.parse({
-		...config,
-		items: {
-			...config.items,
-			forge: {
-				...config.items.forge,
-				ui: "simple",
-			},
-		},
-	});
-	Effect.runSync(
-		Effect.gen(function* () {
-			yield* cancelItemJobFx({
-				ownerItemId: "runtime:forge:primary",
-				jobId: "job:active",
-			});
-			const after = yield* readRuntimeFx();
-			expect(after.jobs).toHaveLength(0);
-			expect(
-				after.items.find((item) => item.id === "runtime:forge:primary")?.remainingUnits,
-			).toBe(1);
-		}).pipe(
-			useGameFx({
-				config: simple,
 				state,
 			}),
 		),

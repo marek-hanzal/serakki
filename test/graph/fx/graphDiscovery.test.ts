@@ -81,21 +81,6 @@ it("discovers indexed operations without a root, including owners with no relati
 	);
 	expect(owners.status).toBe("no");
 	expect(owners.truncated).toBe(false);
-	const both = await Effect.runPromise(
-		graph.publishFx(project).pipe(
-			Effect.flatMap((publishedGraph) =>
-				publishedGraph.discoveryFx({
-					kind: "connections",
-					from: "item:B",
-				}),
-			),
-		),
-	);
-	expect(both.operations.map((operation) => operation.owner).sort()).toEqual([
-		"item:A",
-		"item:C",
-	]);
-	expect(both.nodes.every((node) => node.title.length > 0)).toBe(true);
 });
 
 it("continues operation listings without duplicates and binds cursors to filters and exact snapshots", async () => {

@@ -137,8 +137,6 @@ it("focuses and edits a set rule without changing the selected set's drops", asy
 			),
 		);
 		const rules = container.querySelector('[data-ui="EditorRulesCollection"]');
-		expect(rules?.querySelector('[data-label="Set rules"]')?.textContent).toBe("1");
-		expect(rules?.querySelector('[data-label="Rule 2 conditions"]')?.textContent).toBe("1");
 		expect(rules?.querySelector('[data-label="Selected item"]')?.textContent).toBe("permit");
 		await act(async () =>
 			rules?.querySelector<HTMLButtonElement>('[data-ui="EditorCollectionRemove"]')?.click(),

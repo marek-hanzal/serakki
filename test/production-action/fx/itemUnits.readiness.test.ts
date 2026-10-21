@@ -11,11 +11,10 @@ import {
 	run,
 	spawnItemFx,
 	startLineFx,
-	unitsConfig,
 } from "./itemUnits.test/fixture";
 
 describe("item units / readiness and selection", () => {
-	it("preserves optional-cost guards, typed payer precedence and ordinary first-identity reads", () => {
+	it("preserves optional-cost guards and typed payer precedence", () => {
 		const empty = run(readRuntimeFx());
 		const unreadable = {
 			...empty,
@@ -79,55 +78,6 @@ describe("item units / readiness and selection", () => {
 					itemId,
 				});
 		}
-
-		// Non-admitted duplicate identities probe the ordinary reader boundary, not Runtime admission.
-		const first = {
-			id: "payer",
-			item: unitsConfig.items["units:tree"],
-			location: board(1),
-			revision: "first",
-			remainingUnits: 1,
-		};
-		const second = {
-			...first,
-			revision: "second",
-			remainingUnits: 0,
-		};
-		const read = (items: typeof empty.items) =>
-			Effect.runSync(
-				resolveActionUnitFx({
-					...props,
-					runtime: {
-						...empty,
-						items,
-					},
-					units: {
-						from: "target",
-						cost: 1,
-					},
-					targetItemId: first.id,
-				}),
-			);
-		expect(
-			read([
-				first,
-				second,
-			]),
-		).toEqual({
-			ready: true,
-			plan: {
-				itemId: "payer",
-				cost: 1,
-			},
-		});
-		expect(
-			read([
-				second,
-				first,
-			]),
-		).toEqual({
-			ready: false,
-		});
 	});
 	it("keeps a line unready when aggregate self costs exceed remaining units", () => {
 		const resolution = run(

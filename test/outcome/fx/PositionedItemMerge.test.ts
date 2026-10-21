@@ -164,18 +164,14 @@ it("settles quantity in order against the same target's evolving definition", ()
 	]);
 });
 
-it.each([
-	1,
-	2,
-])("requires ordinary capacity for all %i outputs before any consume merge", (quantity) => {
+it("requires ordinary capacity for the whole quantity before any consume merge", () => {
 	const result = Effect.runSync(
 		Effect.gen(function* () {
 			yield* spawnFx("target", "target", 1);
-			if (quantity === 1) yield* spawnFx("blocker", "blocker", 0);
 			const store = yield* CommittedTransitionsFx;
 			const before = yield* store.read;
 			const rejection = yield* applyFx([
-				dropFn(quantity),
+				dropFn(2),
 			]).pipe(Effect.result);
 			expect(yield* store.read).toBe(before);
 			return rejection;

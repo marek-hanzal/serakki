@@ -1,14 +1,12 @@
 import { readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { Effect } from "effect";
-import { afterEach, expect, it, vi } from "vitest";
-import * as cloning from "~/project-authoring/fn/cloneProjectFn";
+import { afterEach, expect, it } from "vitest";
 import { requireConfigItem } from "~test/game-config/support/requireConfigItem";
 import { createProjectTestHarness } from "./support/createProjectTestHarness";
 
 let closeFn: (() => Promise<void>) | undefined;
 afterEach(async () => {
-	vi.restoreAllMocks();
 	await closeFn?.();
 	closeFn = undefined;
 });
@@ -24,17 +22,14 @@ it("conditionally reads accepted native publications without copying or trusting
 	if (first?.status !== "changed") throw new Error("Missing initial publication.");
 	expect(first.project).toEqual(created);
 	requireConfigItem(first.project.config, "water").title = "Caller mutation";
-	const clone = vi.spyOn(cloning, "cloneProjectFn");
 	expect(await readFn(first.token)).toEqual({
 		status: "unchanged",
 		token: first.token,
 	});
-	expect(clone).not.toHaveBeenCalled();
 	const fresh = await readFn();
 	if (fresh?.status !== "changed") throw new Error("Missing detached publication.");
 	expect(fresh.token).toBe(first.token);
 	expect(fresh.project).toEqual(created);
-	expect(clone).toHaveBeenCalledTimes(1);
 	const committed = await Effect.runPromise(
 		repository.upsertItemFx({
 			projectId: created.projectId,

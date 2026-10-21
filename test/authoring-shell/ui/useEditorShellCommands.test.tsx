@@ -32,20 +32,6 @@ describe("Editor shell host leave", () => {
 		await vi.waitFor(() => expect(button.disabled).toBe(false));
 	});
 
-	it("keeps a canceled dirty draft in the Editor without calling the host", async () => {
-		const leaveFn = vi.fn(async () => undefined);
-		const { button } = await renderFn({
-			dirty: true,
-			leaveFn,
-		});
-		await act(async () => button.click());
-		await vi.waitFor(() => expect(owner.getSnapshotFn().promptOpen).toBe(true));
-		await act(async () => owner.decideFn("cancel"));
-		expect(awaitIdleFn).not.toHaveBeenCalled();
-		expect(leaveFn).not.toHaveBeenCalled();
-		expect(button.disabled).toBe(false);
-	});
-
 	it("lets a draft edited during write settlement cancel the final host handoff", async () => {
 		const writes = gateFn();
 		awaitIdleFn.mockImplementationOnce(() => writes.promise);

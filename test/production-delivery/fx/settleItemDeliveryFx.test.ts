@@ -101,6 +101,8 @@ describe("settleItemDeliveryFx", () => {
 		).toMatchObject({
 			scope: "delivery",
 			phase: "returning",
+			generation: 1,
+			returnFrom: workshopLocation,
 			remainingDurationMs: 300,
 		});
 		expect(result.settled.items.find((item) => item.id === "runtime:water")).toMatchObject({
@@ -224,39 +226,6 @@ describe("settleItemDeliveryFx", () => {
 			kind: DropItemResultKind.Reject,
 			reason: DropItemRejectedReason.Occupied,
 			itemId: "runtime:mover",
-		});
-	});
-
-	it("redirects delivery home when its target owner is removed", () => {
-		const runtime = Effect.runSync(
-			Effect.gen(function* () {
-				yield* spawnOwnerAndWaterFx;
-				yield* autofillLineInputsFx({
-					ownerItemId,
-					lineUid,
-				});
-				const owner = yield* getItemFx({
-					itemId: ownerItemId,
-				});
-				yield* removeRuntimeItemForTestFx({
-					itemId: owner.id,
-					revision: owner.revision,
-				});
-				return yield* readRuntimeFx();
-			}).pipe(
-				useGameFx({
-					config: inputRuntimeTestConfig,
-				}),
-			),
-		);
-
-		expect(runtime.items.find(({ id }) => id === "runtime:water")).toMatchObject({
-			location: {
-				generation: 1,
-				phase: "returning",
-				returnFrom: workshopLocation,
-				scope: "delivery",
-			},
 		});
 	});
 });

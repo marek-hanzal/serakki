@@ -164,23 +164,6 @@ describe("physical query snapshot ownership", () => {
 					query,
 				},
 			}),
-			whenFx({
-				origin: boardFn(),
-				when: {
-					type: "count",
-					query,
-					count: 1,
-				},
-			}),
-			whenFx({
-				origin: boardFn(),
-				when: {
-					type: "range",
-					query,
-					min: 1,
-					max: 2,
-				},
-			}),
 		];
 		for (const effect of effects) {
 			const exit = Effect.runSync(

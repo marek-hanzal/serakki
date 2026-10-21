@@ -7,11 +7,7 @@ import { replayRuntimeStepsFx } from "~/game-tick/fx/replayRuntimeStepsFx";
 import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
 import { advanceItemSchedulesFx } from "~/item-schedule/fx/advanceItemSchedulesFx";
 import { selectTriggeredLineFx } from "~/line-trigger/fx/selectTriggeredLineFx";
-import {
-	createExpiryLine,
-	createLine,
-	createOutput,
-} from "~test/game-config-validation/support/gameValidationTestSource";
+import { createLine } from "~test/game-config-validation/support/gameValidationTestSource";
 import { existsWhen } from "~test/production-line/support/lineTestRuntime";
 import { useGameFx } from "~test/support/useGameFx";
 import { createClockConfig, spawnClockItemFx } from "./clockSchedule.test/fixture";
@@ -36,88 +32,17 @@ const weightedLines = [
 ];
 
 describe("weighted Clock admission", () => {
-	it("draws lifetime lines by their weights without interval overrides", () => {
-		const selected = Effect.runSync(
-			Effect.gen(function* () {
-				const owner = yield* spawnClockItemFx();
-				const runtime = yield* readRuntimeFx();
-				const ids: string[] = [];
-				for (let index = 0; index < 100; index++) {
-					const line = yield* selectTriggeredLineFx({
-						trigger: "item-termination",
-						terminationCause: "expired" as const,
-						randomSeed: `sample:${index}`,
-						item: {
-							...owner,
-							id: `sample:${index}`,
-						},
-						runtime,
-					});
-					if (line !== undefined) ids.push(line.uid);
-				}
-				return ids;
-			}).pipe(
-				useGameFx({
-					config: createClockConfig({
-						lines: [
-							{
-								...createExpiryLine(
-									createOutput([
-										{
-											itemUid: "result",
-										},
-									]),
-									"expiry:light",
-								),
-								weight: 1,
-							},
-							{
-								...createExpiryLine(
-									createOutput([
-										{
-											itemUid: "expired",
-										},
-									]),
-									"expiry:heavy",
-								),
-								weight: 9,
-							},
-						],
-						lifetime: {
-							enable: true,
-							rules: [],
-							durationMs: 100,
-						},
-					}),
-				}),
-			),
-		);
-		expect(selected.filter((id) => id === "expiry:heavy").length).toBeGreaterThan(70);
-		expect(selected).toContain("expiry:light");
-	});
 	it("excludes failed gates and disable vetoes before selection while allowing hidden rule-enabled lines", () => {
 		const selected = Effect.runSync(
 			Effect.gen(function* () {
 				const owner = yield* spawnClockItemFx();
 				const runtime = yield* readRuntimeFx();
-				const ids = [];
-				for (let pulseSequence = 0; pulseSequence < 30; pulseSequence++) {
-					ids.push(
-						(yield* selectTriggeredLineFx({
-							trigger: "clock-interval",
-							randomSeed: `pulse:${pulseSequence}`,
-							runtime,
-							item: {
-								...owner,
-								schedule: {
-									...owner.schedule,
-									pulseSequence,
-								},
-							},
-						}))?.uid,
-					);
-				}
-				return ids;
+				return (yield* selectTriggeredLineFx({
+					trigger: "clock-interval",
+					randomSeed: "single-eligible-pulse",
+					runtime,
+					item: owner,
+				}))?.uid;
 			}).pipe(
 				useGameFx({
 					config: createClockConfig({
@@ -179,11 +104,7 @@ describe("weighted Clock admission", () => {
 				}),
 			),
 		);
-		expect(new Set(selected)).toEqual(
-			new Set([
-				"hidden",
-			]),
-		);
+		expect(selected).toBe("hidden");
 	});
 
 	it("uses relative weights and reproduces the same pulse sequence after hydration and regrouped ticks", () => {

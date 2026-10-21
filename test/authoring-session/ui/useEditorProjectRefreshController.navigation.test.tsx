@@ -42,9 +42,7 @@ import { TranslationTestProvider } from "~test/support/TranslationTestProvider";
 Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
 
 it.each([
-	"/desktop/studio/$projectId",
 	"/my/studio/$projectId",
-	"/editor-demo/studio/$projectId",
 ] as const)("retains refreshed Editor navigation in %s", async (entry) => {
 	const project: ProjectPayloadSchema.Type = {
 		projectId: "project:old/žluťoučký svět",

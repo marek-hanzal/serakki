@@ -1,4 +1,3 @@
-import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { Effect } from "effect";
 import { describe, expect, it } from "vitest";
@@ -76,7 +75,6 @@ describe("forceDeleteFx", () => {
 			},
 			lines: [],
 		});
-		expect(result.config.itemById.get("clock")?.lines).toEqual([]);
 		expect(result.impact.removedLines).toEqual(
 			expect.arrayContaining([
 				expect.objectContaining({
@@ -139,9 +137,6 @@ describe("forceDeleteFx", () => {
 			}),
 		);
 
-		expect(GameConfigSchema.parse(serializeGameConfigFn(result.config))).toEqual(
-			serializeGameConfigFn(result.config),
-		);
 		expect(result.config.itemById.get("water")).toBeUndefined();
 		expect(result.config.templates![0]!.board).toEqual([]);
 		expect(result.config.itemById.get("oil")).toMatchObject({

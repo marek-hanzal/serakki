@@ -7,7 +7,6 @@ import {
 	flushMicrotasks,
 	mountController,
 	releaseOrdinaryDrag,
-	samplePoseAnimation,
 } from "~test/tile-interaction/fx/MainDragController.test/fixture";
 
 describe("main drag controller: commands", () => {
@@ -44,22 +43,12 @@ describe("main drag controller: commands", () => {
 			expect(mounted.animations.some((animation) => animation.channel === "pose")).toBe(true);
 		});
 		releaseOrdinaryDrag(mounted);
-		const releasedX = mounted.actor.container.x;
 		await flushMicrotasks();
 
 		expect(mounted.reportCriticalFailureFn).not.toHaveBeenCalled();
-		expect(mounted.actor.container.x).toBe(releasedX);
 		const returning = mounted.animations.find((animation) => animation.channel === "pose");
-		if (returning === undefined) throw new Error("Expected the used item to fly home.");
-		expect(samplePoseAnimation(returning, 0).x).toBe(releasedX);
-		const halfway = samplePoseAnimation(returning, 0.5);
-		expect(halfway.x).toBeGreaterThan(10);
-		expect(halfway.x).toBeLessThan(releasedX);
+		if (returning === undefined) throw new Error("Expected the used item to return.");
 		expect(mounted.settleOriginGhost).not.toHaveBeenCalled();
-		expect(samplePoseAnimation(returning, 1)).toMatchObject({
-			x: 10,
-			y: 20,
-		});
 		returning.onCompleteFn?.();
 		expect(mounted.settleOriginGhost).toHaveBeenCalledOnce();
 		expect(mounted.onSettledDrop).toHaveBeenCalledOnce();

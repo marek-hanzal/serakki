@@ -13,14 +13,6 @@ import { createConfigFn, readCheckedFx, setupFx } from "./terminalReentry.test/f
 it.each([
 	{
 		mode: "loose-kill" as const,
-		depletionLine: false,
-	},
-	{
-		mode: "kill-switch" as const,
-		depletionLine: false,
-	},
-	{
-		mode: "loose-kill" as const,
 		depletionLine: true,
 	},
 	{

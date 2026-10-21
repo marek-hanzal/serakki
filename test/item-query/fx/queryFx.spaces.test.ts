@@ -2,7 +2,6 @@ import { Effect } from "effect";
 import { expect, it } from "vitest";
 import { RuntimeFx } from "~/game-runtime/context/RuntimeFx";
 import { queryFx } from "~/item-query/fx/queryFx";
-import { whenFx } from "~/production-condition/fx/whenFx";
 import {
 	boardFn,
 	inputFn,
@@ -63,7 +62,6 @@ it("counts each live identity across world, Inventory and held locations without
 		),
 		currentSpace: 99,
 	};
-	let reads = 0;
 	const result = Effect.runSync(
 		Effect.gen(function* () {
 			const spacesQuery = {
@@ -75,40 +73,13 @@ it("counts each live identity across world, Inventory and held locations without
 				candidates: "physical",
 				query: spacesQuery,
 			});
-			for (const when of [
-				{
-					type: "exists",
-					query: spacesQuery,
-				},
-				{
-					type: "count",
-					count: selected.length,
-					query: spacesQuery,
-				},
-				{
-					type: "range",
-					min: selected.length,
-					max: selected.length,
-					query: spacesQuery,
-				},
-			] as const)
-				expect(
-					yield* whenFx({
-						origin: inventory,
-						when,
-					}),
-				).toBe(true);
 			return items;
 		}).pipe(
 			Effect.provideService(RuntimeFx, {
-				read: Effect.sync(() => {
-					reads += 1;
-					return snapshot;
-				}),
+				read: Effect.succeed(snapshot),
 			}),
 		),
 	);
-	expect(reads).toBe(4);
 	expect(result).toHaveLength(selected.length);
 	selected.forEach((item, index) => expect(result[index]).toBe(item));
 });

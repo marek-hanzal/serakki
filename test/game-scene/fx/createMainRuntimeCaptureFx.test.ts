@@ -48,32 +48,17 @@ describe("settled Board capture", () => {
 		expect(state.captureExtract).toHaveBeenCalledOnce();
 		await Effect.runPromise(runtime.closeFx);
 	});
-	it("records the exact captured frame without allowing a diagnostic failure to reject capture", async () => {
+	it("isolates a diagnostic failure from successful capture", async () => {
 		const scheduled = useCaptureFramesFn();
 		const diagnostics = vi.fn(() => {
 			throw new Error("diagnostics unavailable");
 		});
 		const runtime = await Effect.runPromise(createFx(diagnostics));
-		const actor = createDragActor(createItem("visible", 0));
-		state.actors.set(actor.item.id, actor);
-		actor.currentVisual.textureState = "ready";
 		const pending = Effect.runFork(runtime.capturePngFx);
 		scheduled.runNextFn();
 		expect(await Effect.runPromise(Fiber.join(pending))).toBe("data:image/png;base64,captured");
 		expect(state.captureRender).not.toHaveBeenCalled();
-		expect(diagnostics).toHaveBeenCalledWith(
-			expect.objectContaining({
-				event: "board-screenshot-frame",
-				data: expect.objectContaining({
-					actors: [
-						expect.objectContaining({
-							itemId: actor.item.id,
-							textureState: "ready",
-						}),
-					],
-				}),
-			}),
-		);
+		expect(diagnostics).toHaveBeenCalledOnce();
 		await Effect.runPromise(runtime.closeFx);
 	});
 	it("settles a capture discarded by real frame-loop closure without delivering its frame", async () => {

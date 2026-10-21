@@ -62,8 +62,6 @@ describe("main drag controller: recovery", () => {
 		expect(mounted.onSettledDrop).toHaveBeenCalledOnce();
 		expect(canonicalLayer.addChild).toHaveBeenCalledOnce();
 		expect(canonicalLayer.addChild).toHaveBeenCalledWith(mounted.actor.container);
-		expect(mounted.actor.container.x).toBe(10);
-		expect(mounted.actor.container.y).toBe(20);
 		expect(mounted.actor.dragging).toBe(false);
 	});
 

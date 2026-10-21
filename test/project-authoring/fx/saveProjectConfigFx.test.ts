@@ -1,31 +1,18 @@
 import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
-import { readTestRendererApiFn } from "~test/support/readTestRendererApiFn";
-import { ProjectResourceUrls } from "~/project-resource/service/ProjectResourceUrls";
-import { createHttpProjectResourceUrlsFx } from "~/project-resource/fx/createHttpProjectResourceUrlsFx";
-import { ApplicationDiagnostics } from "~/application-diagnostics/service/ApplicationDiagnostics";
-import { createTestApplicationDiagnosticsFx } from "~test/support/fx/createTestApplicationDiagnosticsFx";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
-import { createProjectWriteAdmissionFx } from "~/project-authoring/fx/createProjectWriteAdmissionFx";
-import { ProjectWriteAdmission } from "~/project-authoring/service/ProjectWriteAdmission";
-
-import { scheduleTask } from "@effect/atom-react";
 import { Effect } from "effect";
-import { EditorBoardGameResource } from "~/editor-board/service/EditorBoardGameResource";
-import { createEditorBoardGameResourceFx } from "~/editor-board/fx/createEditorBoardGameResourceFx";
-import * as AtomRegistry from "effect/reactivity/AtomRegistry";
-import { afterEach, describe, expect, it, vi } from "vitest";
-
+import { expect, it, vi } from "vitest";
 import { EditorProjectAtom } from "~/authoring-session/atom/EditorProjectAtom";
 import { ProjectRepository } from "~/project-authoring/service/ProjectRepository";
-
 import { saveProjectConfigFx } from "~/project-authoring/fx/saveProjectConfigFx";
 import {
 	editorTestResources,
 	editorTestPayload,
 } from "~test/project-authoring/support/editorTestPayload";
-import { UnusedEditorProjectRepository } from "~test/support/UnusedEditorProjectRepository";
-
-const registries: AtomRegistry.AtomRegistry[] = [];
+import {
+	createTestRendererRuntime,
+	UnavailableEditorProjectRepository,
+} from "~test/support/createTestRendererRuntime";
 
 const createProject = (revision = 0): ProjectPayloadSchema.Type => ({
 	projectId: "project",
@@ -41,36 +28,24 @@ const createProject = (revision = 0): ProjectPayloadSchema.Type => ({
 	resources: editorTestResources,
 });
 
-afterEach(() => {
-	for (const registry of registries.splice(0)) registry.dispose();
-});
-
-describe("saveProjectConfigFx", () => {
-	it("rejects a stale form before validation or write and does not publish a fake revision", async () => {
-		const registry = AtomRegistry.make({
-			scheduleTask,
-		});
-		registries.push(registry);
-		const projectAtom = EditorProjectAtom("project");
-		registry.mount(projectAtom);
-		registry.set(projectAtom, {
-			project: createProject(1),
-		});
-		const replaceConfigFx = vi.fn<ProjectRepository.Service["replaceConfigFx"]>();
-		const repository: ProjectRepository.Service = {
-			...UnusedEditorProjectRepository,
-			awaitIdleFx: Effect.void,
-			createProjectFx: () => Effect.die("Unexpected create."),
-			listProjectsFx: Effect.die("Unexpected list."),
+it("rejects a stale form before validation or write and does not publish a fake revision", async () => {
+	const replaceConfigFx = vi.fn<ProjectRepository.Service["replaceConfigFx"]>();
+	const { rendererRuntime, atomRegistry } = createTestRendererRuntime({
+		createResourceFx: () => Effect.die("Unused Game resource."),
+		editorProjectRepository: {
+			...UnavailableEditorProjectRepository,
 			readProjectFx: () => Effect.succeed(createProject(1)),
 			replaceConfigFx,
-			replaceResourceFx: () => Effect.die("Unexpected resource replacement."),
-			deleteItemFx: () => Effect.die("Unexpected item delete."),
-			upsertItemFx: () => Effect.die("Unexpected item save."),
-		};
-
+		},
+	});
+	const projectAtom = EditorProjectAtom("project");
+	const releaseFn = atomRegistry.mount(projectAtom);
+	atomRegistry.set(projectAtom, {
+		project: createProject(1),
+	});
+	try {
 		await expect(
-			Effect.runPromise(
+			rendererRuntime.runPromise(
 				saveProjectConfigFx({
 					config: {
 						...editorTestPayload.config,
@@ -81,47 +56,19 @@ describe("saveProjectConfigFx", () => {
 					},
 					expectedRevision: 0,
 					projectId: "project",
-				}).pipe(
-					Effect.provideService(ProjectRepository, repository),
-					Effect.provideService(
-						EditorBoardGameResource,
-						Effect.runSync(
-							createEditorBoardGameResourceFx().pipe(
-								Effect.provideService(
-									ProjectResourceUrls,
-									Effect.runSync(
-										createHttpProjectResourceUrlsFx({
-											baseUrl: "http://localhost/api",
-										}),
-									),
-								),
-								Effect.provideService(
-									ApplicationDiagnostics,
-									Effect.runSync(
-										createTestApplicationDiagnosticsFx(() =>
-											typeof window === "undefined"
-												? undefined
-												: readTestRendererApiFn()?.diagnostics,
-										),
-									),
-								),
-							),
-						),
-					),
-					Effect.provideService(AtomRegistry.AtomRegistry, registry),
-					Effect.provideService(
-						ProjectWriteAdmission,
-						Effect.runSync(createProjectWriteAdmissionFx),
-					),
-				),
+				}),
 			),
 		).rejects.toMatchObject({
 			reason: "revision-conflict",
 		});
 		expect(replaceConfigFx).not.toHaveBeenCalled();
-		expect(registry.get(projectAtom)?.revision).toBe(1);
-		expect(registry.get(projectAtom)?.config.meta.title).toBe(
+		expect(atomRegistry.get(projectAtom)?.revision).toBe(1);
+		expect(atomRegistry.get(projectAtom)?.config.meta.title).toBe(
 			editorTestPayload.config.meta.title,
 		);
-	});
+	} finally {
+		releaseFn();
+		await rendererRuntime.dispose();
+		atomRegistry.dispose();
+	}
 });

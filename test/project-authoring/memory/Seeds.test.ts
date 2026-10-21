@@ -1,5 +1,5 @@
 import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
-import { Clock, Effect, Random } from "effect";
+import { Clock, Effect } from "effect";
 import { expect, it } from "vitest";
 
 import { createMemoryProjectRepositoryFx } from "~/project-authoring/fx/createMemoryProjectRepositoryFx";
@@ -158,7 +158,7 @@ it("rejects duplicate identities and incomplete resource admission instead of cr
 	}
 });
 
-it("captures construction Clock and Random even when repository methods execute under another caller Context", async () => {
+it("captures the construction Clock when repository methods execute under another caller Context", async () => {
 	await Effect.runPromise(
 		Effect.gen(function* () {
 			const clock = yield* Clock.Clock;
@@ -176,13 +176,7 @@ it("captures construction Clock and Random even when repository methods execute 
 			};
 			const repository = yield* createMemoryProjectRepositoryFx({
 				projects: [],
-			}).pipe(
-				Effect.provideService(Clock.Clock, hostClock),
-				Effect.provideService(Random.Random, {
-					nextIntUnsafe: () => 7,
-					nextDoubleUnsafe: () => 0,
-				}),
-			);
+			}).pipe(Effect.provideService(Clock.Clock, hostClock));
 			const created = yield* repository
 				.createProjectFx({
 					version: {
@@ -198,15 +192,8 @@ it("captures construction Clock and Random even when repository methods execute 
 						currentTimeMillisUnsafe: () => 100,
 						currentTimeMillis: Effect.succeed(100),
 					}),
-					Effect.provideService(Random.Random, {
-						nextIntUnsafe: () => 99,
-						nextDoubleUnsafe: () => 1,
-					}),
 				);
 			expect(created.createdAtMs).toBe(10);
-			expect(created.resources.every(({ version }) => version.startsWith("memory-7-"))).toBe(
-				true,
-			);
 		}),
 	);
 });

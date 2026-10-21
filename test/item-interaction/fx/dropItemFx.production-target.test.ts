@@ -150,59 +150,39 @@ const resolveItemOutcomeFx = ({
 	});
 
 describe("dropItemFx production targets", () => {
-	it.each([
-		"authored",
-		"selected",
-	] as const)(
-		"swaps compatible material with a producer using its %s default line",
-		(selection) => {
-			const result = run(
-				Effect.gen(function* () {
-					const { owner, source } =
-						selection === "selected"
-							? yield* setupFx()
-							: {
-									owner: yield* spawnItemFx({
-										id: "runtime:workshop",
-										itemUid: "workshop",
-										location: workshopLocation,
-									}),
-									source: yield* spawnItemFx({
-										id: "runtime:water",
-										itemUid: "water",
-										location: sourceLocation(1),
-									}),
-								};
-					const props = {
-						ownerRevision: owner.revision,
-						sourceRevision: source.revision,
-					};
-					const before = yield* readRuntimeFx();
-					const preview = yield* previewFx(props);
-					const outcome = yield* resolveItemOutcomeFx(props);
-					return {
-						before,
-						preview,
-						outcome,
-						runtime: yield* readRuntimeFx(),
-					};
-				}),
-				authoredDefaultConfig,
-			);
-			expect(result.preview.kind).toBe(DropItemResultKind.Swap);
-			expect(result.outcome.kind).toBe(DropItemResultKind.Swap);
-			expect(
-				result.runtime.items.find((item) => item.id === "runtime:water")?.location,
-			).toEqual(workshopLocation);
-			expect(
-				result.runtime.items.find((item) => item.id === "runtime:workshop")?.location,
-			).toEqual(sourceLocation(1));
-			expect(result.runtime.items).toHaveLength(2);
-			expect(result.runtime.defaultLineByOwnerItemId).toEqual(
-				result.before.defaultLineByOwnerItemId,
-			);
-		},
-	);
+	it("swaps compatible material with a producer without buffering it", () => {
+		const result = run(
+			Effect.gen(function* () {
+				const { owner, source } = yield* setupFx();
+				const props = {
+					ownerRevision: owner.revision,
+					sourceRevision: source.revision,
+				};
+				const before = yield* readRuntimeFx();
+				const preview = yield* previewFx(props);
+				const outcome = yield* resolveItemOutcomeFx(props);
+				return {
+					before,
+					preview,
+					outcome,
+					runtime: yield* readRuntimeFx(),
+				};
+			}),
+			authoredDefaultConfig,
+		);
+		expect(result.preview.kind).toBe(DropItemResultKind.Swap);
+		expect(result.outcome.kind).toBe(DropItemResultKind.Swap);
+		expect(result.runtime.items.find((item) => item.id === "runtime:water")?.location).toEqual(
+			workshopLocation,
+		);
+		expect(
+			result.runtime.items.find((item) => item.id === "runtime:workshop")?.location,
+		).toEqual(sourceLocation(1));
+		expect(result.runtime.items).toHaveLength(2);
+		expect(result.runtime.defaultLineByOwnerItemId).toEqual(
+			result.before.defaultLineByOwnerItemId,
+		);
+	});
 	it("keeps an explicit source merge ahead of swap on a compatible producer", () => {
 		const result = run(
 			Effect.gen(function* () {

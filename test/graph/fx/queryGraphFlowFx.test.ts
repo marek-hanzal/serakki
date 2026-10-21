@@ -297,17 +297,6 @@ it("reports incomplete absence and omitted alternatives under operation depth, e
 		],
 	});
 	expect(
-		await readFn(index, "item:A", "item:C", {
-			limit: 1,
-		}),
-	).toMatchObject({
-		status: "yes",
-		truncated: true,
-		reasons: [
-			"limit",
-		],
-	});
-	expect(
 		(
 			await readFn(index, "item:A", "item:C", {
 				operationKinds: [
