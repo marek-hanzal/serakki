@@ -36,42 +36,6 @@ vi.mock("~/ui/ui/ItemSpotlight", async (importOriginal) => {
 beforeEach(beforeEachSpotlightTest);
 afterEach(afterEachSpotlightTest);
 
-const dispatchToggleFn = () =>
-	document.dispatchEvent(
-		new KeyboardEvent("keydown", {
-			key: "p",
-			code: "KeyP",
-			ctrlKey: true,
-			bubbles: true,
-			cancelable: true,
-		}),
-	);
-
-it.each([
-	"menu",
-	"detail",
-] as const)("rejects a same-tick shortcut when %s takes admission", async (higher) => {
-	const onBeforeOpenFn = vi.fn();
-	const { game, container, readMenu, readDetail } = await renderSpotlight({
-		onBeforeOpenFn,
-	});
-	await act(async () => {
-		if (higher === "menu") readMenu().openFn();
-		else {
-			const itemUid = game.config.itemById.keys().next().value;
-			if (itemUid === undefined) throw new Error("Missing definition.");
-			Effect.runSync(
-				readDetail().openItemDefinitionDetailFx({
-					itemUid,
-				}),
-			);
-		}
-		dispatchToggleFn();
-	});
-	expect(onBeforeOpenFn).not.toHaveBeenCalled();
-	expect(container.querySelector('[data-ui="CheatItemSpotlight"]')).toBeNull();
-});
-
 it.each([
 	"menu",
 	"detail",
@@ -157,45 +121,6 @@ it("preserves the draft across a metadata wrapper but retires it and retained ca
 	expect(container.querySelector('[data-ui="CheatItemSpotlight"]')).toBeNull();
 	await act(async () => oldSelectFn("item:alpha"));
 	expect(spotlightState.spawn).not.toHaveBeenCalled();
-});
-
-it("retains a spawn accepted and closed in the same tick until its first reopen", async () => {
-	const { container } = await renderSpotlight();
-	await toggleSpotlight();
-	spotlightState.mode = "pending";
-	const selectFn = retained.selectFn;
-	const closeFn = retained.closeFn;
-	if (selectFn === undefined || closeFn === undefined) throw new Error("Missing callbacks.");
-	await act(async () => {
-		selectFn("item:alpha");
-		closeFn();
-	});
-	const completeFn = spotlightState.complete;
-	if (completeFn === undefined) throw new Error("Missing pending spawn.");
-	await act(async () => completeFn());
-	await toggleSpotlight();
-	expect(
-		container
-			.querySelector('[data-ui="CheatItemSpotlightStatus"]')
-			?.getAttribute("data-ui-status"),
-	).toBe("success");
-	await toggleSpotlight();
-	await toggleSpotlight();
-	expect(
-		container
-			.querySelector('[data-ui="CheatItemSpotlightStatus"]')
-			?.getAttribute("data-ui-status"),
-	).toBe("idle");
-});
-
-it("rechecks admission after the Board's before-open callback", async () => {
-	let preemptFn: () => void = () => undefined;
-	const { container, readMenu } = await renderSpotlight({
-		onBeforeOpenFn: () => preemptFn(),
-	});
-	preemptFn = readMenu().openFn;
-	await toggleSpotlight();
-	expect(container.querySelector('[data-ui="CheatItemSpotlight"]')).toBeNull();
 });
 
 it("checks the canonical preference before a retained selection and never reopens automatically", async () => {

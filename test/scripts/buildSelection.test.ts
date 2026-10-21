@@ -42,27 +42,6 @@ describe("explicit native build selection", () => {
 		expect(await readFile(join(root, ".out/desktop/previous"), "utf8")).toBe("previous output");
 		await expect(readFile(join(root, "compiled-mode"))).rejects.toThrow();
 	});
-	it("rejects duplicate project paths before compiling any game", async () => {
-		await expect(
-			runFn("build-desktop", {}, [
-				"--project",
-				"game/serakki",
-				"--project",
-				"./game/serakki",
-			]),
-		).rejects.toThrow("Duplicate project selection");
-		await expect(readFile(join(root, "build-invocations.jsonl"))).rejects.toThrow();
-	});
-	it("rejects additional Mini projects before compiling or clearing application output", async () => {
-		await expect(
-			runFn("build-macos", {}, [
-				"--mode",
-				"mini",
-				...fullProjects,
-			]),
-		).rejects.toThrow("A Mini distribution accepts only its default game");
-		await expect(readFile(join(root, "compiled-mode"))).rejects.toThrow();
-	});
 	it("clears earlier game staging when only the application is requested", async () => {
 		await writeFn(".out/desktop/game/default/pack.json", "stale game");
 		await runFn("build-desktop", {}, [

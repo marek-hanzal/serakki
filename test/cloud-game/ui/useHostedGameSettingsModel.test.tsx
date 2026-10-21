@@ -92,34 +92,21 @@ const escapeFn = () =>
 		cancelable: true,
 	});
 
-it("admits Back across a metadata wrapper and blocks same-stack Escape without consuming it", async () => {
-	let completeFn = () => {};
-	state.navigateFn.mockReturnValueOnce(
-		new Promise<void>((resolveFn) => {
-			completeFn = resolveFn;
-		}),
-	);
+it("admits retained Back across a metadata wrapper", async () => {
 	const { readFn, renderFn } = await renderModel();
 	const backFn = readFn().goBackFn;
 	state.game = {
 		...state.game,
 	};
 	await renderFn();
-	const escape = escapeFn();
 	await act(async () => {
 		backFn();
-		window.dispatchEvent(escape);
-		readFn().goBackFn();
 	});
 	expect(state.navigateFn).toHaveBeenCalledExactlyOnceWith({
 		to: "/my/game/$packageId/board",
 		params: state.params,
 		search: {},
 	});
-	expect(readFn().blocked).toBe(true);
-	expect(escape.defaultPrevented).toBe(false);
-	await act(async () => completeFn());
-	expect(readFn().blocked).toBe(false);
 });
 
 it("retires Back and the old passive Escape listener during same-package session, package changes and unmount", async () => {

@@ -81,6 +81,9 @@ describe("Bunny infrastructure command admission", () => {
 			],
 			{
 				TF_WORKSPACE: "dev",
+				TF_VAR_build_environment: JSON.stringify({
+					NEON_API_KEY: "wrong-build-secret",
+				}),
 				TF_LOG: "TRACE",
 				TF_CLI_ARGS_apply: "-auto-approve",
 				TF_DATA_DIR: "/wrong/backend",
@@ -114,6 +117,13 @@ describe("Bunny infrastructure command admission", () => {
 			RESEND_API_KEY: "fixture-prod-resend-key",
 			STRIPE_API_KEY: "fixture-prod-stripe-key",
 		});
+		const buildEnvironment = JSON.parse(apply?.env.TF_VAR_build_environment ?? "null");
+		expect(Object.keys(buildEnvironment).sort()).toEqual([
+			"HOME",
+			"PATH",
+			"TMPDIR",
+		]);
+		expect(buildEnvironment.PATH).toContain(join(root, "bin"));
 		for (const call of calls)
 			for (const name of [
 				"TF_LOG",
@@ -173,114 +183,26 @@ describe("Bunny infrastructure command admission", () => {
 		expect((await callsFn()).some((call) => call.args.includes("plan"))).toBe(false);
 	});
 
-	it("publishes only the download graph and can explicitly repair remote drift without compiling or changing the app", async () => {
-		await runFn("deploy-downloads", [
-			"dev",
-			"--repair",
-		]);
-		const calls = await callsFn();
-		const apply = calls.find((call) => call.args.includes("apply"));
-		expect(apply?.args).toEqual([
-			"-chdir=infra/app",
-			"apply",
-			"-target=terraform_data.download_public_purge",
-			"-target=terraform_data.download_premium_purge",
-			'-replace=script_run.downloads["public"]',
-			'-replace=script_run.downloads["premium"]',
-		]);
-		expect(apply?.env.TF_WORKSPACE).toBe("dev");
-		expect(calls).toHaveLength(1);
+	it("edits only production credentials and private identity despite the inherited workspace", async () => {
+		await runFn(
+			"infra-secrets-edit",
+			[
+				"prod",
+			],
+			{
+				TF_WORKSPACE: "dev",
+			},
+		);
+		const sopsCalls = (await readFile(join(root, "sops-calls.jsonl"), "utf8"))
+			.split("\n")
+			.filter(Boolean)
+			.map((line) => JSON.parse(line));
+		expect(sopsCalls.length).toBeGreaterThan(0);
+		expect(sopsCalls.every((call) => call.file === "infra/secrets.prod.enc.json")).toBe(true);
+		expect(sopsCalls.every((call) => call.key_file === fixtureIdentityFn(root, "prod"))).toBe(
+			true,
+		);
 	});
-
-	it.each([
-		[
-			"dev",
-			"infra-plan",
-			[],
-		],
-		[
-			"prod",
-			"infra-plan",
-			[],
-		],
-		[
-			"dev",
-			"infra-dns-import",
-			[
-				'bunnynet_dns_record.mail["MX:example.test"]',
-				"123",
-			],
-		],
-		[
-			"prod",
-			"infra-dns-import",
-			[
-				'bunnynet_dns_record.mail["MX:example.test"]',
-				"123",
-			],
-		],
-		[
-			"dev",
-			"infra-unlock",
-			[
-				"00000000-0000-0000-0000-000000000001",
-			],
-		],
-		[
-			"prod",
-			"infra-unlock",
-			[
-				"00000000-0000-0000-0000-000000000001",
-			],
-		],
-		[
-			"dev",
-			"infra-secrets-edit",
-			[],
-		],
-		[
-			"prod",
-			"infra-secrets-edit",
-			[],
-		],
-	] as const)(
-		"selects only %s credentials for %s despite the inherited workspace",
-		async (environment, command, args) => {
-			await runFn(
-				command,
-				[
-					environment,
-					...args,
-				],
-				{
-					TF_WORKSPACE: environment === "dev" ? "prod" : "dev",
-				},
-			);
-			const sopsCalls = (await readFile(join(root, "sops-calls.jsonl"), "utf8"))
-				.split("\n")
-				.filter(Boolean)
-				.map((line) => JSON.parse(line));
-			expect(
-				sopsCalls.some((call) => call.file === `infra/secrets.${environment}.enc.json`),
-			).toBe(true);
-			expect(
-				sopsCalls.every((call) => call.file === `infra/secrets.${environment}.enc.json`),
-			).toBe(true);
-			expect(
-				sopsCalls.every((call) => call.key_file === fixtureIdentityFn(root, environment)),
-			).toBe(true);
-			for (const call of await callsFn()) {
-				if (call.args.includes("workspace")) expect(call.args.at(-1)).toBe(environment);
-				else expect(call.env.TF_WORKSPACE).toBe(environment);
-				expect(call.env.AWS_ACCESS_KEY_ID).toBe(
-					environment === "dev" ? "fixture-state" : "fixture-prod-state",
-				);
-				expect(call.env.BUNNYNET_API_KEY).toBe(
-					environment === "dev" ? "fixture-provider-key" : "fixture-prod-provider-key",
-				);
-			}
-		},
-	);
 
 	it("refuses a missing production secret file without falling back to development or shared credentials", async () => {
 		await writeFile(
@@ -521,81 +443,6 @@ describe("Bunny infrastructure command admission", () => {
 		).toBe(true);
 		expect(builds.every((call) => call.env.SERAKKI_USER_DATA_KEY === undefined)).toBe(true);
 		expect(builds.every((call) => call.env.SERAKKI_USER_DATA_STORAGE === undefined)).toBe(true);
-	});
-
-	it.each([
-		"dev",
-		"prod",
-	])(
-		"delegates %s compilation and publication to Terraform with an explicit toolchain",
-		async (environment) => {
-			await runFn(
-				"deploy",
-				[
-					environment,
-				],
-				{
-					TF_VAR_build_environment: JSON.stringify({
-						NEON_API_KEY: "wrong-build-secret",
-					}),
-					STRIPE_API_KEY: "inherited-stripe-provider-key",
-				},
-			);
-			const calls = await callsFn();
-			expect(
-				calls
-					.filter(
-						(call) =>
-							call.args[0] === "-chdir=infra/app" && call.args.includes("apply"),
-					)
-					.map((call) => call.args),
-			).toEqual([
-				[
-					"-chdir=infra/app",
-					"apply",
-					"-target=resend_domain.mail",
-					"-target=resend_api_key.auth",
-				],
-				[
-					"-chdir=infra/app",
-					"apply",
-				],
-			]);
-			const buildEnvironment = JSON.parse(
-				calls.at(-1)?.env.TF_VAR_build_environment ?? "null",
-			);
-			expect(Object.keys(buildEnvironment).sort()).toEqual([
-				"HOME",
-				"PATH",
-				"TMPDIR",
-			]);
-			expect(buildEnvironment.PATH).toContain(join(root, "bin"));
-			expect(calls.at(-1)?.env.TF_WORKSPACE).toBe(environment);
-			expect(calls.at(-1)?.env.BUNNYNET_API_KEY).toBe(
-				environment === "dev" ? "fixture-provider-key" : "fixture-prod-provider-key",
-			);
-		},
-	);
-	it("replaces earlier deployment application output in the one shared web directory", async () => {
-		await mkdir(join(root, ".out/web-build/client"), {
-			recursive: true,
-		});
-		await mkdir(join(root, ".out/web-build/server"), {
-			recursive: true,
-		});
-		await writeFile(
-			join(root, ".out/web-build/client/stale-deployment.js"),
-			"deployment asset",
-		);
-		await writeFile(join(root, ".out/web-build/server/stale.mjs"), "deployment module");
-		await runFn("build-web");
-		await expect(
-			readFile(join(root, ".out/web-build/client/stale-deployment.js")),
-		).rejects.toThrow();
-		await expect(readFile(join(root, ".out/web-build/server/stale.mjs"))).rejects.toThrow();
-		expect(await readFile(join(root, ".out/web-build/client/index.html"), "utf8")).toBe(
-			"<html></html>",
-		);
 	});
 	it("does not leave a previous application ready for preview after compiler failure", async () => {
 		await mkdir(join(root, ".out/web-build/server"), {

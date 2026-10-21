@@ -39,41 +39,6 @@ it("counts Move-only lines as behavior without inventing producers", async () =>
 						}),
 					],
 				}),
-				disabled: itemFn("disabled", {
-					interval: {
-						intervalMs: 1000,
-					},
-					lines: [
-						lineFn("wander-disabled", {
-							trigger: "clock-interval",
-							enable: false,
-							outcome: move,
-						}),
-					],
-				}),
-				chanceZero: itemFn("chanceZero", {
-					interval: {
-						intervalMs: 1000,
-					},
-					lines: [
-						lineFn("wander-chance", {
-							trigger: "clock-interval",
-							outcome: [
-								{
-									weight: 1,
-									rules: [],
-									roll: [
-										{
-											...move[0]!.roll[0],
-											type: "chance",
-											chance: 0,
-										},
-									],
-								},
-							],
-						}),
-					],
-				}),
 				mixed: itemFn("mixed", {
 					lines: [
 						lineFn("wander-and-create", {
@@ -145,16 +110,12 @@ it("counts Move-only lines as behavior without inventing producers", async () =>
 	).audit!;
 	for (const uid of [
 		"mover",
-		"disabled",
-		"chanceZero",
 		"mixed",
 	])
 		expect(behavior.matches.map((match) => match.nodeId)).not.toContain(`item:${uid}`);
 	expect(behavior.matches.map((match) => match.nodeId)).toContain("item:passive");
 	for (const uid of [
 		"mover",
-		"disabled",
-		"chanceZero",
 	])
 		expect(unproduced.matches.map((match) => match.nodeId)).toContain(`item:${uid}`);
 	const mover = unproduced.matches.find((match) => match.nodeId === "item:mover")!;

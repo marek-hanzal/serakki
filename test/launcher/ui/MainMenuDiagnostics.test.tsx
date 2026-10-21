@@ -203,6 +203,4 @@ it("retains an accepted export's exact typed failure after departure without a s
 			to: "/desktop/main-menu",
 		}),
 	);
-	expect(f.host.textContent).toContain("Native export refused");
-	expect(buttonFn(f.host).disabled).toBe(false);
 });

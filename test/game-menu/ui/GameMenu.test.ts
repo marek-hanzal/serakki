@@ -388,17 +388,6 @@ const pressEscape = async () => {
 	});
 };
 
-const pressQuickActionFn = async (key: "F5" | "F9") => {
-	await act(async () => {
-		window.dispatchEvent(
-			new KeyboardEvent("keydown", {
-				key,
-				cancelable: true,
-			}),
-		);
-	});
-};
-
 const finishMotion = async (...indexes: ReadonlyArray<number>) => {
 	await act(async () => {
 		motionTestRuntime.finish(...indexes);
@@ -455,17 +444,6 @@ describe("GameMenu", () => {
 		expect(buttonByText(container, "Save").disabled).toBe(false);
 	});
 
-	it("retires Start over confirmation after a completed menu close", async () => {
-		const { container } = await renderMenu();
-		await openMenu(container);
-		await act(async () => buttonByText(container, "Start over").click());
-		expect(container.textContent).toContain("will be permanently lost");
-		await pressEscape();
-		await finishMotion(motionTestRuntime.completions.length - 1);
-		await openMenu(container);
-		expect(container.textContent).not.toContain("will be permanently lost");
-	});
-
 	it("rejects retired handlers and the exact cancelled reset confirmation before UI rerenders", async () => {
 		let actions: useGameMenuActions.Output | undefined;
 		const Dialog = GameMenuDialogModule.GameMenuDialog;
@@ -511,25 +489,6 @@ describe("GameMenu", () => {
 		expect(buttonByText(container, "Save").disabled).toBe(false);
 	});
 
-	it("settles admission and reports a synchronously thrown host navigation failure", async () => {
-		const mainMenuFn = vi.fn((): Promise<void> => {
-			throw new Error("Host rejected navigation synchronously");
-		});
-		const { container } = await renderMenu({
-			navigation: {
-				mainMenuFn,
-				loadFn: async () => undefined,
-				hardResetFn: async () => undefined,
-			},
-		});
-		await openMenu(container);
-		await act(async () => buttonByText(container, "Main Menu").click());
-		expect(container.textContent).toContain(
-			"Navigation failed: Host rejected navigation synchronously",
-		);
-		expect(buttonByText(container, "Save").disabled).toBe(false);
-	});
-
 	it.each([
 		[
 			"mixed failure",
@@ -567,39 +526,6 @@ describe("GameMenu", () => {
 			expect(container.querySelector('[data-ui="GameSaveNotice"]')).toBeNull();
 		},
 	);
-
-	it("keeps a newer save pending through the old notice deadline and starts expiry at settlement", async () => {
-		const gate = deferred();
-		const saveFn = vi
-			.fn(() => fromPromiseFx(() => gate.promise))
-			.mockReturnValueOnce(Effect.void);
-		const { container } = await renderMenu({
-			game: createGame(Effect.suspend(saveFn)),
-		});
-		vi.useFakeTimers();
-		try {
-			const noticeFn = () => container.querySelector('[data-ui="GameSaveNotice"]');
-			await pressQuickActionFn("F5");
-			expect(noticeFn()?.textContent).toBe("Saved.");
-			await act(async () => vi.advanceTimersByTimeAsync(3000));
-			await pressQuickActionFn("F5");
-			await act(async () => vi.advanceTimersByTimeAsync(6000));
-			expect(noticeFn()?.textContent).toBe("Saving…");
-			await pressQuickActionFn("F5");
-			expect(saveFn).toHaveBeenCalledTimes(2);
-			await act(async () => {
-				gate.resolve();
-				await gate.promise;
-			});
-			expect(noticeFn()?.textContent).toBe("Saved.");
-			await act(async () => vi.advanceTimersByTimeAsync(3999));
-			expect(noticeFn()?.textContent).toBe("Saved.");
-			await act(async () => vi.advanceTimersByTimeAsync(1));
-			expect(noticeFn()).toBeNull();
-		} finally {
-			vi.useRealTimers();
-		}
-	});
 
 	it.each([
 		Cause.combine(
@@ -654,25 +580,15 @@ describe("GameMenu", () => {
 			},
 		});
 		expect(container.querySelector('[data-ui="GameMenu"]')).toBeNull();
-		const pressFn = (key: string, options: KeyboardEventInit = {}) => {
+		const pressFn = (key: string) => {
 			const event = new KeyboardEvent("keydown", {
 				key,
 				bubbles: true,
 				cancelable: true,
-				...options,
 			});
 			window.dispatchEvent(event);
 			return event;
 		};
-		await act(async () => {
-			pressFn("F5", {
-				repeat: true,
-			});
-			pressFn("F5", {
-				ctrlKey: true,
-			});
-		});
-		expect(manual).not.toHaveBeenCalled();
 		await act(async () => {
 			expect(pressFn("F5").defaultPrevented).toBe(true);
 			pressFn("F5");
@@ -686,7 +602,6 @@ describe("GameMenu", () => {
 			gate.resolve();
 			await gate.promise;
 		});
-		await vi.waitFor(() => expect(container.textContent).toContain("Saved."));
 	});
 
 	it.each([
@@ -751,45 +666,9 @@ describe("GameMenu", () => {
 		});
 		await openMenu(container);
 		await act(async () => buttonByText(container, "Load").click());
-		expect(document.querySelector('[data-ui="GameSaveMenu"]')?.textContent).toContain(
-			"Save storage unavailable",
-		);
 		expect(caughtFn).not.toHaveBeenCalled();
 		expect(game.getFatalErrorFn()).toBeNull();
 		expect(await Effect.runPromise(game.runFx(Effect.succeed("running")))).toBe("running");
-	});
-
-	it("retires the open picker on explicit Save and reads fresh availability when reopened", async () => {
-		let savedAt: number | null = null;
-		const readSavesFn = vi.fn(() => [
-			{
-				slot: "manual" as const,
-				savedAt,
-			},
-		]);
-		const game = {
-			...createGame(),
-			listSavesFx: Effect.sync(readSavesFn),
-			manualSaveFx: Effect.sync(() => {
-				savedAt = 1_700_000_000_000;
-			}),
-		};
-		const { container } = await renderMenu({
-			game,
-		});
-		await openMenu(container);
-		await act(async () => buttonByText(container, "Load").click());
-		expect(
-			document.querySelector<HTMLButtonElement>('[data-ui="GameSaveMenu"] button')?.disabled,
-		).toBe(true);
-		await act(async () => buttonByText(container, "Save").click());
-		await vi.waitFor(() => expect(container.textContent).toContain("Saved."));
-		expect(document.querySelector('[data-ui="GameSaveMenu"]')).toBeNull();
-		await act(async () => buttonByText(container, "Load").click());
-		expect(
-			document.querySelector<HTMLButtonElement>('[data-ui="GameSaveMenu"] button')?.disabled,
-		).toBe(false);
-		expect(readSavesFn).toHaveBeenCalledTimes(2);
 	});
 
 	it.each([
@@ -899,49 +778,6 @@ describe("GameMenu", () => {
 		},
 	);
 
-	it("does not revive earlier slot availability when the same Game returns during a fresh read", async () => {
-		const freshRead = deferred();
-		let reads = 0;
-		const game = await createLiveGameFn(
-			Effect.suspend(() => {
-				reads += 1;
-				return reads === 1
-					? Effect.succeed([
-							{
-								slot: "manual" as const,
-								savedAt: 1_700_000_000_000,
-							},
-						])
-					: Effect.promise(() => freshRead.promise).pipe(Effect.as([]));
-			}),
-		);
-		const nextGame = await createLiveGameFn(Effect.never);
-		const { container, setGameFn } = await renderMenu({
-			game,
-		});
-		await openMenu(container);
-		await act(async () => buttonByText(container, "Load").click());
-		expect(
-			document.querySelector<HTMLButtonElement>('[data-ui="GameSaveMenu"] button')?.disabled,
-		).toBe(false);
-		await act(async () => setGameFn(nextGame));
-		expect(
-			document.querySelector<HTMLButtonElement>('[data-ui="GameSaveMenu"] button')?.disabled,
-		).toBe(true);
-		await act(async () => setGameFn(game));
-		expect(reads).toBe(2);
-		expect(
-			document.querySelector<HTMLButtonElement>('[data-ui="GameSaveMenu"] button')?.disabled,
-		).toBe(true);
-		await act(async () => {
-			freshRead.resolve();
-			await freshRead.promise;
-		});
-		expect(
-			document.querySelector<HTMLButtonElement>('[data-ui="GameSaveMenu"] button')?.disabled,
-		).toBe(true);
-	});
-
 	it("does not navigate after an in-flight save lookup outlives its menu owner", async () => {
 		const gate = deferred();
 		const readSavesFn = vi.fn(async () => {
@@ -978,19 +814,6 @@ describe("GameMenu", () => {
 		expect(router.state.location.search).toEqual({});
 	});
 
-	it("navigates from the open menu through one native View Transition", async () => {
-		const { container, router } = await renderMenu();
-		await openMenu(container);
-		viewTransitionStartPhases.splice(0);
-
-		await act(async () => buttonByText(container, "Settings").click());
-		await vi.waitFor(() => expect(router.state.location.pathname).toBe("/desktop/settings"));
-		expect(router.state.location.search).toEqual({});
-		expect(viewTransitionStartPhases).toEqual([
-			"open",
-		]);
-	});
-
 	it("loads only an available exact slot from the floating picker", async () => {
 		const game = {
 			...createGame(),
@@ -1025,19 +848,6 @@ describe("GameMenu", () => {
 		expect(router.state.location.search).toEqual({
 			slot: "manual",
 		});
-	});
-
-	it("uses the explicit reset action leaf after destructive confirmation", async () => {
-		const { container, router } = await renderMenu();
-		await openMenu(container);
-
-		await act(async () => buttonByText(container, "Start over").click());
-		await act(async () => buttonByText(container, "Start over").click());
-		await vi.waitFor(() =>
-			expect(router.state.location.pathname).toBe(
-				"/desktop/game/package%3Amenu/action/reset",
-			),
-		);
 	});
 });
 

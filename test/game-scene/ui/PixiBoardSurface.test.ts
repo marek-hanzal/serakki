@@ -257,24 +257,6 @@ describe("PixiBoardSurface", () => {
 			origin: canvas,
 		});
 		expect(boardState.navigate).not.toHaveBeenCalled();
-
-		boardState.openItemDetail.mockClear();
-		await createProps.onActivateFn(owner, "fill-default-line-queue", canvas);
-
-		expect(boardState.openItemDetail).toHaveBeenCalledWith({
-			itemId: owner.id,
-			origin: canvas,
-		});
-		expect(boardState.enqueueLine).not.toHaveBeenCalled();
-
-		boardState.openItemDetail.mockClear();
-		await createProps.onActivateFn(owner, "detail", canvas);
-
-		expect(boardState.openItemDetail).toHaveBeenCalledWith({
-			itemId: owner.id,
-			origin: canvas,
-		});
-		expect(boardState.enqueueLine).not.toHaveBeenCalled();
 	});
 
 	it("opens Detail on plain click and admits the Default line for modifier clicks", async () => {

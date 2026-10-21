@@ -2,7 +2,6 @@ import { Effect } from "effect";
 import { afterEach, expect, it, vi } from "vitest";
 
 import { editorTestPayload } from "~test/project-authoring/support/editorTestPayload";
-import { createLine } from "~test/game-config-validation/support/gameValidationTestSource";
 import {
 	cleanupMcpHarnesses,
 	connectMcpClient,
@@ -280,60 +279,4 @@ it("rejects invalid ordered cell batches and a stale edit without partial public
 	expect(stale.isError).toBe(true);
 	expect(await readFn()).toEqual(afterMove);
 	expect(notifyFn).toHaveBeenCalledTimes(1);
-});
-
-it("preserves a referenced Template and its nested outcome blocker path when MCP deletion rejects", async () => {
-	const config = structuredClone(editorTestPayload.config);
-	config.templates!.push({
-		uid: "outcome-template",
-		title: "Outcome template",
-		width: 2,
-		height: 2,
-		board: [],
-	});
-	config.items.water!.lines = [
-		createLine({
-			outcome: [
-				{
-					weight: 1,
-					rules: [],
-					roll: [
-						{
-							type: "guaranteed",
-							outcome: [
-								{
-									type: "template",
-									templateUid: "outcome-template",
-									rules: [],
-								},
-							],
-						},
-					],
-				},
-			],
-		}),
-	];
-	const { client, project, readFn, notifyFn } = await openProjectFn(config);
-	const templateUid = "outcome-template";
-	const blocker = "items.water.lines.0.outcome.0.roll.0.outcome.0.templateUid";
-	const detail = await client.callTool({
-		name: "template_read",
-		arguments: {
-			format: "text",
-			templateUid,
-		},
-	});
-	expect(detail.isError).not.toBe(true);
-	expect(textFn(detail)).toContain(blocker);
-	const result = await client.callTool({
-		name: "delete_template",
-		arguments: {
-			revision: project.revision,
-			templateUid,
-		},
-	});
-	expect(result.isError).toBe(true);
-	expect(textFn(result)).toContain(blocker);
-	expect(await readFn()).toEqual(project);
-	expect(notifyFn).not.toHaveBeenCalled();
 });

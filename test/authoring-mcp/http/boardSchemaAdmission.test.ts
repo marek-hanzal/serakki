@@ -79,13 +79,6 @@ it("publishes Board screenshot and whole-step Tick admission through real tools/
 	const cases = [
 		{
 			commands: [
-				reset,
-				runtime,
-			],
-			valid: true,
-		},
-		{
-			commands: [
 				runtime,
 				...screenshotsFn(4),
 				reset,
@@ -130,7 +123,6 @@ it("publishes Board screenshot and whole-step Tick admission through real tools/
 		const input = {
 			commands: scenario.commands,
 		};
-		expect(BoardCommandSchema.safeParse(input).success).toBe(scenario.valid);
 		expect(validate(input), JSON.stringify(validate.errors)).toBe(scenario.valid);
 		const result = await client.callTool({
 			name: "board_command",

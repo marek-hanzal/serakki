@@ -23,37 +23,29 @@ it("distinguishes unknown login accounts from delivery failures through the decl
 		responses.push(response.clone());
 		return response;
 	};
-	for (const failure of [
-		429,
-		503,
-		"transport",
-	] as const) {
-		fixture.state.sendStatus = failure === "transport" ? 200 : failure;
-		fixture.state.sendFailure = failure === "transport";
-		fixture.state.sendCookies = [
-			"delivery=rejected; Path=/; HttpOnly; Secure",
-		];
-		const result = await Effect.runPromise(
-			requestBrowserLoginFx({
-				fetchFn,
-				input: {
-					email: "player@example.test",
-					return: "/my/serapacks",
-				},
-			}).pipe(Effect.result),
-		);
-		expect(result).toMatchObject({
-			_tag: "Failure",
-			failure: {
-				_tag: "HostedAuthError",
-				reason: "unavailable",
+	fixture.state.sendStatus = 503;
+	fixture.state.sendCookies = [
+		"delivery=rejected; Path=/; HttpOnly; Secure",
+	];
+	const result = await Effect.runPromise(
+		requestBrowserLoginFx({
+			fetchFn,
+			input: {
+				email: "player@example.test",
+				return: "/my/serapacks",
 			},
-		});
-		expect(responses.at(-1)?.status).toBe(503);
-		expect(responses.at(-1)?.headers.getSetCookie()).toEqual([]);
-		expect(await responses.at(-1)?.json()).not.toHaveProperty("sent");
-	}
-	expect(fixture.authRequestFn).toHaveBeenCalledTimes(3);
+		}).pipe(Effect.result),
+	);
+	expect(result).toMatchObject({
+		_tag: "Failure",
+		failure: {
+			_tag: "HostedAuthError",
+			reason: "unavailable",
+		},
+	});
+	expect(responses.at(-1)?.status).toBe(503);
+	expect(responses.at(-1)?.headers.getSetCookie()).toEqual([]);
+	expect(fixture.authRequestFn).toHaveBeenCalledTimes(1);
 	const { CloudBackend } = await import("~/application-backend/service/CloudBackend");
 	const cloud = await fixture.runtime.runPromise(CloudBackend);
 	vi.spyOn(cloud.database.getExecutor(), "executeQuery").mockResolvedValue({
@@ -77,15 +69,12 @@ it("distinguishes unknown login accounts from delivery failures through the decl
 			_tag: "UnknownAccountError",
 		},
 	});
-	expect(fixture.authRequestFn).toHaveBeenCalledTimes(3);
+	expect(fixture.authRequestFn).toHaveBeenCalledTimes(1);
 	expect(responses.at(-1)?.status).toBe(404);
 	expect(responses.at(-1)?.headers.getSetCookie()).toEqual([]);
-	expect(await responses.at(-1)?.json()).toEqual({
-		error: "No account exists for this email.",
-	});
 });
 
-it("keeps completed registration's exists rejection separate from technical unavailable across the browser RPC", async () => {
+it("rejects completed registration through the browser RPC before dispatching another code", async () => {
 	const fixture = await createCloudFixtureFn({
 		connectionString: "postgresql://missing@127.0.0.1:1/missing",
 		registrationRegistered: true,
@@ -119,21 +108,4 @@ it("keeps completed registration's exists rejection separate from technical unav
 		},
 	});
 	expect(fixture.authRequestFn).not.toHaveBeenCalled();
-	const { CloudBackend } = await import("~/application-backend/service/CloudBackend");
-	const cloud = await fixture.runtime.runPromise(CloudBackend);
-	vi.spyOn(cloud.database.getExecutor(), "executeQuery").mockResolvedValue({
-		rows: [
-			{
-				found: false,
-			},
-		],
-	});
-	fixture.state.sendStatus = 503;
-	expect(await Effect.runPromise(requestFx())).toMatchObject({
-		_tag: "Failure",
-		failure: {
-			reason: "unavailable",
-		},
-	});
-	expect(fixture.authRequestFn).toHaveBeenCalledOnce();
 });

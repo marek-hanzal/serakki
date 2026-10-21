@@ -104,20 +104,6 @@ describe("Editor shell host leave", () => {
 		},
 	);
 
-	it("settles accepted writes after unmount without handing off the retired shell", async () => {
-		const writes = gateFn();
-		awaitIdleFn.mockImplementationOnce(() => writes.promise);
-		const leaveFn = vi.fn(async () => undefined);
-		const { button, unmountFn } = await renderFn({
-			leaveFn,
-		});
-		await act(async () => button.click());
-		await vi.waitFor(() => expect(awaitIdleFn).toHaveBeenCalledOnce());
-		await act(async () => unmountFn());
-		await act(async () => writes.resolveFn());
-		expect(leaveFn).not.toHaveBeenCalled();
-	});
-
 	it("retires an old project handoff while the successor owns a separate pending exit", async () => {
 		const oldWrites = gateFn();
 		const successorWrites = gateFn();

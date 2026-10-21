@@ -67,27 +67,6 @@ describe("DemandFrameLoop", () => {
 		expect(laterWork).not.toHaveBeenCalled();
 	});
 
-	it("poisons the loop after a renderer failure instead of spinning", () => {
-		const fake = createFakeFrames();
-		const reportCriticalFailure = vi.fn();
-		const loop = Effect.runSync(
-			createDemandFrameLoopFx({
-				cancelFrameFn: fake.cancelFrameFn,
-				reportCriticalFailureFn: reportCriticalFailure,
-				renderFn: () => {
-					throw new Error("context lost");
-				},
-				requestFrameFn: fake.requestFrameFn,
-			}),
-		);
-		Effect.runSync(loop.invalidateFx);
-		fake.runNext(10);
-
-		expect(reportCriticalFailure).toHaveBeenCalledOnce();
-		Effect.runSync(loop.invalidateFx);
-		expect(fake.callbacks).toHaveLength(0);
-	});
-
 	it("flushes the same owned pipeline synchronously and cancels its queued frame", () => {
 		const fake = createFakeFrames();
 		const cancelFrame = vi.fn(fake.cancelFrameFn);

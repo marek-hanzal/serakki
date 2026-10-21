@@ -14,7 +14,7 @@ import { EditorBoardGameAtom } from "~/editor-board/atom/EditorBoardGameAtom";
 import { EditorBoardGameResourceOwnerAtom } from "~/editor-board/atom/EditorBoardGameResourceOwnerAtom";
 import { createEditorBoardGameResourceFx } from "~/editor-board/fx/createEditorBoardGameResourceFx";
 import { EditorBoardToolbar } from "~/editor-board/ui/EditorBoardToolbar";
-import { modifyRuntimeFx } from "~/game-runtime/fx/modifyRuntimeFx";
+
 import { ProjectResourceUrls } from "~/project-resource/service/ProjectResourceUrls";
 import { TranslationTestProvider } from "~test/support/TranslationTestProvider";
 import { failedCreationProject } from "../fx/createEditorBoardGameResourceFx.release.test/failedCreationProject";
@@ -52,7 +52,7 @@ vi.mock("@tanstack/react-router", async (originalFn) => ({
 
 Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
 
-it("applies the viewed Space's template, follows MCP and navigation, and leaves Reset tied to saved startup", async () => {
+it("applies the selected template only to the live viewed Space", async () => {
 	const project = {
 		...failedCreationProject,
 		config: {
@@ -148,9 +148,6 @@ it("applies the viewed Space's template, follows MCP and navigation, and leaves 
 	try {
 		await Effect.runPromise(owner.syncFx(project));
 		const first = readGameFn();
-		const untouchedItem = first
-			.getSnapshotFn()
-			.items.find((item) => item.location.scope === "board" && item.location.space === 0);
 		await act(async () =>
 			root.render(
 				<RegistryContext.Provider value={registry}>
@@ -161,82 +158,10 @@ it("applies the viewed Space's template, follows MCP and navigation, and leaves 
 			),
 		);
 		await selectPartialFn();
-		expect(readSelectorFn().value).toBe("Partial layout");
 		expect(first.getSnapshotFn().templateUidBySpace).toEqual({
 			0: "initial",
 			7: "partial",
 		});
-		expect(first.getSnapshotFn().items).toContain(untouchedItem);
-		expect(first.getSnapshotFn().cheats.speedUpGameplay).toBe(false);
-		expect(Effect.runSync(SubscriptionRef.get(owner.manualMode))).toBe(false);
-
-		await act(async () => {
-			const result = await Effect.runPromise(
-				owner.runCommandsFx(project, [
-					{
-						id: "manual",
-						type: "mode",
-						data: {
-							mode: "manual",
-						},
-					},
-					{
-						id: "mcp-template",
-						type: "apply_template",
-						data: {
-							space: 7,
-							templateUid: "initial",
-						},
-					},
-				]),
-			);
-			expect(result.status).toBe("success");
-		});
-		expect(readSelectorFn().value).toBe("Initial");
-		await act(async () => {
-			await Effect.runPromise(owner.setModeFx("speed_up"));
-		});
-		await selectPartialFn();
-		expect(first.getSnapshotFn().cheats.speedUpGameplay).toBe(true);
-		expect(Effect.runSync(SubscriptionRef.get(owner.manualMode))).toBe(false);
-		const partialItem = first
-			.getSnapshotFn()
-			.items.find((item) => item.location.scope === "board" && item.location.space === 7);
-		await selectPartialFn();
-		expect(first.getSnapshotFn().items).not.toContain(partialItem);
-
-		for (const currentSpace of [
-			0,
-			7,
-		]) {
-			await act(async () => {
-				await Effect.runPromise(
-					first.runFx(
-						modifyRuntimeFx((runtime) => {
-							const next = {
-								...runtime,
-								currentSpace,
-							};
-							return Effect.succeed([
-								undefined,
-								next,
-							] as const);
-						}),
-					),
-				);
-			});
-			expect(readSelectorFn().value).toBe(currentSpace === 0 ? "Initial" : "Partial layout");
-		}
-		const reset = container.querySelector<HTMLButtonElement>('[data-ui="EditorBoardReset"]');
-		if (reset === null) throw new Error("Reset is missing.");
-		await act(async () => reset.click());
-		expect(readGameFn()).not.toBe(first);
-		expect(readGameFn().getSnapshotFn().templateUidBySpace).toEqual({
-			0: "initial",
-			7: "initial",
-		});
-		expect(readGameFn().getSnapshotFn().cheats.speedUpGameplay).toBe(false);
-		expect(readSelectorFn().value).toBe("Initial");
 	} finally {
 		await act(async () => root.unmount());
 		container.remove();

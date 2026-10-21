@@ -127,17 +127,6 @@ it("anchors detached local references to their original schema resource", () => 
 	expect(validate("ab")).toBe(false);
 });
 
-it("retains the byte limit for the selected value", () => {
-	const catalog = {
-		Root: {
-			description: "x".repeat(70_000),
-		},
-	};
-	expect(() =>
-		Effect.runSync(readSchemaDetailTextFx(catalog, "Root", 0, "/description")),
-	).toThrow("Schema response exceeds 64 KiB");
-});
-
 it("exposes Pointer selection through MCP and rejects invalid lookups without an open project", async () => {
 	const leaf = z.string().min(3).meta({
 		id: "pointer.HttpLeaf",

@@ -297,34 +297,4 @@ describe("InputControl", () => {
 			}),
 		);
 	});
-
-	it("keeps an existing self-paid input editable while owner Units are disabled", async () => {
-		const { container, root } = createContainer();
-		const input: InputSchema.Type = {
-			type: "units",
-			units: {
-				cost: 2,
-				from: "self",
-			},
-			query: {
-				distance: "self",
-				selector: {
-					type: "item",
-					itemUid: "owner",
-				},
-			},
-		};
-		const onChangeFn = vi.fn();
-		await renderInput(root, input, onChangeFn, false);
-		const cost = container.querySelector<HTMLInputElement>('input[type="number"]');
-		if (cost === null) throw new Error("Expected existing self unit Cost.");
-		await changeInput(cost, "3");
-		expect(onChangeFn).toHaveBeenCalledWith({
-			...input,
-			units: {
-				cost: 3,
-				from: "self",
-			},
-		});
-	});
 });

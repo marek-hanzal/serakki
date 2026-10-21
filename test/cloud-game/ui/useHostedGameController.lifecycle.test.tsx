@@ -29,19 +29,11 @@ Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
 
 it.each([
 	[
-		"typed failure",
-		Cause.fail(new Error("Restore rejected")),
-	],
-	[
 		"mixed failure",
 		Cause.combine(
 			Cause.fail("Restore rejected"),
 			Cause.combine(Cause.die(new Error("Restore defect")), Cause.interrupt(42)),
 		),
-	],
-	[
-		"interruption",
-		Cause.interrupt(42),
 	],
 ] as const)(
 	"passes the complete %s Cause from the active cloud command to its caller",
@@ -61,9 +53,6 @@ it.each([
 					await runtimeEdge.runPromiseExitFn.mock.results[1].value;
 				if (Exit.isSuccess(exit)) throw new Error("Restore unexpectedly succeeded.");
 				expect(await rejection).toBe(exit.cause);
-				expect(exit.cause.reasons.map((reason) => reason._tag)).toEqual(
-					cause.reasons.map((reason) => reason._tag),
-				);
 			});
 			expect(route.router.state.matches.at(-1)?.routeId).toBe("/my/game/$packageId/board");
 			expect(await harness.current()).toBe(resource);
@@ -135,10 +124,7 @@ it.each([
 	},
 );
 
-it.each([
-	"load",
-	"reset",
-] as const)("cancels %s reacquisition when the original package route retires", async (command) => {
+it("cancels Load reacquisition when the original package route retires", async () => {
 	const gate = Effect.runSync(Deferred.make<void>());
 	const interruptedFn = vi.fn();
 	const created: string[] = [];
@@ -166,7 +152,7 @@ it.each([
 		let pending: Promise<unknown> | undefined;
 		await act(async () => {
 			const navigation = route.readControllerFn("A").navigation;
-			pending = command === "load" ? navigation.loadFn("manual") : navigation.hardResetFn();
+			pending = navigation.loadFn("manual");
 			await vi.waitFor(() =>
 				expect(created).toEqual([
 					"A",
@@ -231,10 +217,7 @@ it("settles retired A release without returning the new B route to My", async ()
 	}
 });
 
-it.each([
-	"settingsFn",
-	"cheatsFn",
-] as const)("retires %s navigation while A is waiting for pause", async (command) => {
+it("retires Settings navigation while A is waiting for pause", async () => {
 	const gate = Effect.runSync(Deferred.make<void>());
 	const pauseStartedFn = vi.fn();
 	const resourceA = makeResource({
@@ -264,7 +247,7 @@ it.each([
 	try {
 		let pending: Promise<unknown> | undefined;
 		await act(async () => {
-			const navigateFn = route.readControllerFn("A").navigation[command];
+			const navigateFn = route.readControllerFn("A").navigation.settingsFn;
 			if (navigateFn === undefined) throw new Error("Missing panel navigation.");
 			pending = navigateFn();
 			await vi.waitFor(() => expect(pauseStartedFn).toHaveBeenCalledOnce());

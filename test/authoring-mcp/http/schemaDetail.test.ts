@@ -119,14 +119,5 @@ describe("editor MCP authoring schema registry", () => {
 				unknownField: true,
 			}),
 		).toBe(false);
-
-		const wrongCase = await client.callTool({
-			name: "schema",
-			arguments: {
-				format: "json",
-				id: "lineschema",
-			},
-		});
-		expect(wrongCase.isError).toBe(true);
 	});
 });

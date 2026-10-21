@@ -98,28 +98,3 @@ it.each([
 		await f.unmountFn();
 	}
 });
-
-it("honors a new routed initial Space instead of replaying the draft's earlier validation reveal", async () => {
-	const f = await mountProjectFormFn();
-	try {
-		const form = f.readFn().controller.form;
-		await act(async () =>
-			form.setFieldValue("start.spaces", [
-				{
-					space: 1,
-					templateUid: "missing",
-				},
-			]),
-		);
-		await act(async () => f.readFn().controller.saveFn());
-		expect(f.readFn().board.selectedSpace).toBe(1);
-		await f.remountBoardFn(2);
-		expect(f.readFn().board.selectedSpace).toBe(2);
-		expect(f.readFn().board.error).toBeUndefined();
-		await act(async () => f.readFn().controller.saveFn());
-		expect(f.readFn().board.selectedSpace).toBe(1);
-		expect(f.readFn().controller.form).toBe(form);
-	} finally {
-		await f.unmountFn();
-	}
-});

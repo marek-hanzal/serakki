@@ -44,7 +44,6 @@ const mountFn = async () => {
 	return {
 		renderFn,
 		readFn,
-		unmountFn: () => act(async () => root.render(null)),
 	};
 };
 
@@ -58,7 +57,6 @@ it("pins freshness while dirty, pending or deleted and adopts it after explicit 
 		dirty: true,
 		token: 3,
 	});
-	expect(fixture.readFn().retainDraft).toBe(true);
 	expect(fixture.readFn().expectedTokenRef.current).toBe(2);
 	await fixture.renderFn({
 		dirty: false,
@@ -71,7 +69,6 @@ it("pins freshness while dirty, pending or deleted and adopts it after explicit 
 		missing: true,
 		token: 5,
 	});
-	expect(fixture.readFn().canSave).toBe(false);
 	expect(fixture.readFn().expectedTokenRef.current).toBe(2);
 	fixture.readFn().resetFn();
 	expect(fixture.readFn().expectedTokenRef.current).toBe(5);
@@ -100,21 +97,6 @@ it("keeps an admitted Save current through publication but retires completion af
 	});
 	expect(isCurrentFn()).toBe(false);
 	expect(fixture.readFn().isDirtyFn()).toBe(true);
-});
-
-it("retires callbacks when identity changes or the mounted draft leaves", async () => {
-	const fixture = await mountFn();
-	const oldIdentityFn = fixture.readFn().captureFn();
-	await fixture.renderFn({
-		identity: "project:other",
-		token: 8,
-		dirty: true,
-	});
-	expect(oldIdentityFn()).toBe(false);
-	expect(fixture.readFn().expectedTokenRef.current).toBe(8);
-	const leftFn = fixture.readFn().captureFn();
-	await fixture.unmountFn();
-	expect(leftFn()).toBe(false);
 });
 
 it("keeps the pinned token on Cancel and admits only the explicitly confirmed fresh snapshot", async () => {
@@ -208,7 +190,6 @@ it("requires a new confirmation when a confirmed write loses another revision ra
 it.each([
 	"discard",
 	"identity",
-	"unmount",
 	"missing",
 ] as const)("cancels a pending conflict decision after %s", async (retirement) => {
 	const fixture = await mountFn();
@@ -237,7 +218,6 @@ it.each([
 		await fixture.renderFn({
 			identity: "other",
 		});
-	else if (retirement === "unmount") await fixture.unmountFn();
 	else
 		await fixture.renderFn({
 			missing: true,

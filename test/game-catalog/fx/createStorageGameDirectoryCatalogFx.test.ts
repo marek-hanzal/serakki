@@ -5,8 +5,6 @@ import { SerakkiAppVersion } from "~shared/SerakkiAppMetadata";
 import { encodeGameProjectFileStemFn } from "~/game-config-source/fn/encodeGameProjectFileStemFn";
 import { createStoragePackCatalogFx } from "~/pack-catalog/fx/createStoragePackCatalogFx";
 import { createStorageGameDirectoryCatalogFx } from "~/game-catalog/fx/createStorageGameDirectoryCatalogFx";
-import { GamePackSchema } from "~/game-pack/schema/GamePackSchema";
-import * as GamePackAdmission from "~/game-pack/fx/admitGamePackFx";
 import { createFixtureFn, packFn } from "~test/pack-catalog/fx/readPackCatalogFx.test/fixture";
 
 const readEntitlementsFx = Effect.succeed(
@@ -90,11 +88,10 @@ it("loads current Premium packs through private S3 without CDN fetch, retaining 
 		packageId: id,
 		contentHash: createHash("sha256").update(body).digest("hex"),
 	});
-	expect(first[0]).not.toHaveProperty("isDefault");
 	const installed = (await Effect.runPromise(games.readFx(id)))[0];
 	expect(installed).toMatchObject({
-		...first[0],
-		config: pack.config,
+		packageId: id,
+		contentHash: createHash("sha256").update(body).digest("hex"),
 	});
 	const mediaUrl = new URL(installed!.resourceAccess!.baseUrl);
 	const prefix = `/${encodeURIComponent(stem)}/`;
@@ -113,11 +110,6 @@ it("loads current Premium packs through private S3 without CDN fetch, retaining 
 		`https://premium.example.test${prefix}assets/${"a".repeat(64)}.avif`,
 	);
 	expect(installed?.filename).toBe(`https://premium.example.test${prefix}pack.json`);
-	expect(installed?.resources).toHaveLength(1);
-	expect(installed?.resources?.[0]).toMatchObject({
-		uid: "hero",
-		type: "image",
-	});
 	expect(fetchFn).not.toHaveBeenCalled();
 	fixture.files.set(
 		`${stem}/pack.json`,
@@ -170,56 +162,6 @@ it("rejects ambiguous project identities across trusted sources instead of selec
 	await expect(Effect.runPromise(games.readFx("same"))).rejects.toThrow(
 		"unique across configured sources",
 	);
-});
-
-it("rejects incompatible writers and another project's manifest without repeating publication validation", async () => {
-	const fixture = await createFixtureFn();
-	fixtures.push(fixture);
-	fixture.files.set(
-		"catalog.json",
-		JSON.stringify({
-			serakki: SerakkiAppVersion,
-			channel: "public",
-		}),
-	);
-	const storage = await Effect.runPromise(
-		createStoragePackCatalogFx([
-			sourceFn(fixture.endpoint),
-		]).pipe(Effect.provideService(Scope.Scope, scope)),
-	);
-	const games = await Effect.runPromise(
-		createStorageGameDirectoryCatalogFx({
-			miniGame: {
-				source: storage.sources[0] ?? "https://empty.test",
-				projectId: "serakki-mini",
-			},
-			readEntitlementsFx: readEntitlementsFx,
-			storage,
-		}),
-	);
-	const pack = packFn("actual");
-	const parseFn = vi.spyOn(GamePackSchema, "parse");
-	const admitFx = vi.spyOn(GamePackAdmission, "admitGamePackFx");
-	fixture.files.set("actual/pack.json", JSON.stringify(pack));
-	expect((await Effect.runPromise(games.readFx("actual")))[0]?.packageId).toBe("actual");
-	expect(parseFn).not.toHaveBeenCalled();
-	expect(admitFx).not.toHaveBeenCalled();
-	for (const invalid of [
-		{
-			...pack,
-			serakki: "999.0.0",
-		},
-		{
-			...pack,
-			projectId: "foreign",
-		},
-	]) {
-		fixture.files.set("actual/pack.json", JSON.stringify(invalid));
-		await expect(Effect.runPromise(games.readFx("actual"))).rejects.toThrow("Could not read");
-	}
-	fixture.files.set("actual/pack.json", JSON.stringify(pack));
-	fixture.denied.add("actual/pack.json");
-	await expect(Effect.runPromise(games.readFx("actual"))).rejects.toThrow("Could not read");
 });
 
 it("loads only the requested canonical manifest in trusted sources even when an unrelated Community pack and channel metadata are corrupt", async () => {

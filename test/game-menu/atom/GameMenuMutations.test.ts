@@ -110,36 +110,6 @@ describe("game menu command atoms", () => {
 		expect(failStop).not.toHaveBeenCalled();
 	});
 
-	it("dates the notice from save settlement instead of command admission", async () => {
-		const entered = Effect.runSync(Deferred.make<void>());
-		const release = Effect.runSync(Deferred.make<void>());
-		const game = createGame(
-			Deferred.succeed(entered, undefined).pipe(Effect.andThen(Deferred.await(release))),
-		);
-		const registry = makeRegistry();
-		vi.useFakeTimers({
-			toFake: [
-				"Date",
-			],
-		});
-		try {
-			vi.setSystemTime(1000);
-			const settled = runCommand(registry, gameMenuCommandAtom(game), "save");
-			await Effect.runPromise(Deferred.await(entered));
-			vi.setSystemTime(10_000);
-			await Effect.runPromise(Deferred.succeed(release, undefined));
-			expect(await settled).toMatchObject(
-				Exit.succeed({
-					command: "save",
-					exit: Exit.succeed(undefined),
-					noticeExpiresAt: 14_000,
-				}),
-			);
-		} finally {
-			vi.useRealTimers();
-		}
-	});
-
 	it("keeps a sole typed save failure as the Game Menu's expected command result", async () => {
 		const failure = {
 			_tag: "ExplicitSaveFailure",

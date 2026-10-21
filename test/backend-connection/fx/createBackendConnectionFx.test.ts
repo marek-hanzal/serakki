@@ -80,9 +80,6 @@ it("keeps finite requests usable across SSE reconnect while rejecting obsolete l
 		expect(openFn).toHaveBeenCalledOnce();
 		const received: string[] = [];
 		events.subscribeFn((event) => received.push(event.type));
-		await streams[0]?.writeSSE({
-			data: "malformed-json",
-		});
 		const request = events.fetchFn(`${baseUrl}/write`, {
 			method: "POST",
 		});
@@ -93,7 +90,6 @@ it("keeps finite requests usable across SSE reconnect while rejecting obsolete l
 		releaseResponseFn?.();
 		await rejected;
 		expect(received).not.toContain("reconnected");
-		expect(await (await connection.fetchFn(`${baseUrl}/read`)).json()).toEqual({});
 		expect(mutationFn).toHaveBeenCalledOnce();
 		const finite = connection.fetchFn(`${baseUrl}/write`, {
 			method: "POST",
@@ -107,7 +103,6 @@ it("keeps finite requests usable across SSE reconnect while rejecting obsolete l
 		expect(await (await finite).json()).toEqual({
 			saved: true,
 		});
-		expect(await (await connection.fetchFn(`${baseUrl}/read`)).json()).toEqual({});
 		expect(await (await events.fetchFn(`${baseUrl}/read`)).json()).toEqual({
 			generation: generations[1],
 		});

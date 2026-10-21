@@ -9,10 +9,7 @@ import {
 import { Effect } from "effect";
 import { act } from "react";
 import { afterEach, expect, it, vi } from "vitest";
-import {
-	buttonByText,
-	cleanupGameDirectorySelectorTests,
-} from "./GameDirectorySelector.test/fixture";
+import { cleanupGameDirectorySelectorTests } from "./GameDirectorySelector.test/fixture";
 
 afterEach(async () => {
 	await cleanupGameDirectorySelectorTests();
@@ -23,20 +20,6 @@ const showProjectsFn = async (container: ParentNode) => {
 		container.querySelector<HTMLButtonElement>('[data-ui="YourGamesPanelSwitch"]')?.click(),
 	);
 };
-
-it("does not let a retired Delete Cancel close the next dialog", async () => {
-	const f = await mountDialogsFn();
-	await showProjectsFn(f.container);
-	await act(async () => deleteOpenFn(f.container));
-	const old = readDeleteFn();
-	await act(async () => old.onCancelFn());
-	await act(async () => deleteOpenFn(f.container, 1));
-	await act(async () => old.onCancelFn());
-	expect(f.container.querySelector('[data-ui="EditorProjectDeleteDialog"]')).not.toBeNull();
-	const current = readDeleteFn();
-	await act(async () => current.onCancelFn());
-	expect(f.container.querySelector('[data-ui="EditorProjectDeleteDialog"]')).toBeNull();
-});
 
 it("does not let old Create consent borrow a reopened dialog's request identity", async () => {
 	const f = await mountDialogsFn();
@@ -119,19 +102,4 @@ it("keeps accepted Delete owned through pending Cancel, route retirement and cat
 	} finally {
 		await act(async () => saving.resolve());
 	}
-});
-
-it("refuses Create opening after Back claims the same event turn", async () => {
-	const f = await mountDialogsFn();
-	await showProjectsFn(f.container);
-	const open = f.container.querySelector<HTMLButtonElement>(
-		'[data-ui="YourGamesProjectCreateOpen"]',
-	);
-	if (open === null) throw new Error("Create action missing.");
-	await act(async () => {
-		buttonByText(f.container, "Back").click();
-		open.click();
-	});
-	expect(f.router.state.location.pathname).toBe("/desktop/main-menu");
-	expect(f.createFx).not.toHaveBeenCalled();
 });

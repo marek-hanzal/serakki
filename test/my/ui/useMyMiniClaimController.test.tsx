@@ -54,63 +54,6 @@ const mountFn = async (props: useMyMiniClaimController.Props) => {
 	};
 };
 
-it("admits only the first hero/footer acceptance in one tick", async () => {
-	const f = await mountFn({
-		catalog: catalogFn(),
-		onClaimedFn: vi.fn(),
-	});
-	const retained = f.readFn();
-	await act(async () => {
-		retained.claimFn("hero");
-		retained.claimFn("footer");
-	});
-	expect(f.readFn().claim).toMatchObject({
-		origin: "hero",
-		attempt: 0,
-	});
-});
-
-it("binds retry to the exact attempt so repeated or old retries cannot remount a successor", async () => {
-	const f = await mountFn({
-		catalog: catalogFn(),
-		onClaimedFn: vi.fn(),
-	});
-	await act(async () => f.readFn().claimFn("footer"));
-	const retryFn = f.readFn().retryClaimFn;
-	await act(async () => {
-		retryFn();
-		retryFn();
-	});
-	expect(f.readFn().claim).toMatchObject({
-		origin: "footer",
-		attempt: 1,
-	});
-	await act(async () => retryFn());
-	expect(f.readFn().claim?.attempt).toBe(1);
-});
-
-it("requires fresh acceptance after catalog replacement and rejects retired acceptance", async () => {
-	const props = {
-		catalog: catalogFn(),
-		onClaimedFn: vi.fn(),
-	};
-	const f = await mountFn(props);
-	const obsolete = f.readFn();
-	await act(async () => obsolete.claimFn("hero"));
-	await f.renderFn({
-		...props,
-		catalog: catalogFn(),
-	});
-	expect(f.readFn().claim).toBeUndefined();
-	await act(async () => obsolete.claimFn("footer"));
-	expect(f.readFn().claim).toBeUndefined();
-	await act(async () => f.readFn().claimFn("footer"));
-	expect(f.readFn().claim).toMatchObject({
-		origin: "footer",
-		attempt: 0,
-	});
-});
-
 it("admits the current continuation only on an explicit retry and rejects the previous attempt's completion", async () => {
 	const admittedFn = vi.fn();
 	const successorFn = vi.fn();

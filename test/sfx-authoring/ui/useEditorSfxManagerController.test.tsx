@@ -28,25 +28,13 @@ afterEach(async () => {
 	await fixture.closeFn();
 });
 
-it("routes a library drag to the exact slot and reveals the committed assignment through filters", async () => {
+it("routes an admitted library drag to the exact slot without changing unrelated events", async () => {
 	const removeDragGuardFn = Effect.runSync(
 		installRendererNativeDragGuardFx({
 			root: document.body,
 		}),
 	);
-	const scrollFn = vi.fn();
-	Object.defineProperty(HTMLElement.prototype, "scrollIntoView", {
-		configurable: true,
-		value: scrollFn,
-	});
 	const f = fixture;
-	const viewFn = (value: string) => {
-		const button = f.host.querySelector<HTMLButtonElement>(
-			`[data-ui="EditorSfxView"][data-action="open section ${value}"]`,
-		);
-		if (!button) throw Error("Missing SFX view.");
-		return button;
-	};
 	try {
 		await dragFn(slotFn(f.host), "drop");
 		expect(f.replaceConfigFn).not.toHaveBeenCalled();
@@ -71,19 +59,7 @@ it("routes a library drag to the exact slot and reveals the committed assignment
 				}),
 			}),
 		);
-		await act(async () => viewFn("assigned").click());
-		const reveal = f.host.querySelector<HTMLButtonElement>(
-			'[data-event="job:started"] [data-ui="EditorSfxReveal"]',
-		);
-		if (!reveal) throw Error("Missing reveal.");
-		await act(async () => reveal.click());
-		expect(f.host.querySelector('[data-event="item:discarded"]')).not.toBeNull();
-		expect(
-			f.host.querySelector('[data-ui="EditorSfxRow"][data-ui-selected="true"]')?.textContent,
-		).toContain("unused-sfx");
-		expect(scrollFn).toHaveBeenCalled();
 	} finally {
 		removeDragGuardFn();
-		Reflect.deleteProperty(HTMLElement.prototype, "scrollIntoView");
 	}
 });

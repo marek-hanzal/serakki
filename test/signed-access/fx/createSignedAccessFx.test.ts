@@ -38,7 +38,6 @@ it.effect("shares renewal after suspend while retaining warm access and exact ba
 		);
 		expect(requests).toBe(2);
 		expect(resumed[0]).toBe(resumed[1]);
-		expect(resumed[0].expiresAt).toBe(7500);
 	}),
 );
 

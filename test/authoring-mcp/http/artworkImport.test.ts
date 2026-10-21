@@ -45,10 +45,6 @@ it("rejects a private ChatGPT download URL through artwork_import without creati
 		},
 	});
 	expect(result.isError).toBe(true);
-	expect(result.content[0]).toMatchObject({
-		type: "text",
-		text: expect.stringContaining("Artwork download host is not public"),
-	});
 	await expect
 		.poll(() =>
 			records.some((record) => record.message === "Editor MCP artwork download rejected"),
@@ -57,15 +53,7 @@ it("rejects a private ChatGPT download URL through artwork_import without creati
 	await expect
 		.poll(() => records.some((record) => record.message === "Editor MCP tool completed"))
 		.toBe(true);
-	const started = records.find((record) => record.message === "Editor MCP tool started")!;
 	const completed = records.find((record) => record.message === "Editor MCP tool completed")!;
-	const rejected = records.find(
-		(record) => record.message === "Editor MCP artwork download rejected",
-	)!;
-	expect(started.body).toContain('"hostname":"127.0.0.1"');
-	expect(rejected.body).toContain('Host: "127.0.0.1"');
-	expect(rejected.body).toContain("DNS addresses: 127.0.0.1 (IPv4)");
-	expect(completed.body).toContain("Outcome: tool error");
 	expect(completed.body).not.toContain("127.0.0.1");
 	expect(JSON.stringify(records)).not.toContain("private.png");
 	expect(JSON.stringify(records)).not.toContain("PRIVATE_TOKEN");

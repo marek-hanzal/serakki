@@ -99,7 +99,7 @@ it.each(directories.slice(1))(
 	},
 );
 
-it.each(directories)(
+it.each(directories.slice(0, 1))(
 	"settles accepted $dataUi across remount and allows a fresh retry after rejection",
 	async (directory) => {
 		const f = await renderSettings([

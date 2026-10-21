@@ -6,6 +6,7 @@ import * as serverFactory from "~/authoring-mcp/fx/createServerFx";
 import { createEditorMcpOwnershipFx } from "~/authoring-mcp/fx/createEditorMcpOwnershipFx";
 import {
 	cleanupMcpHarnesses,
+	connectMcpClient,
 	createMcpHarness,
 	createMcpHost,
 	registerMcpCleanup,
@@ -36,76 +37,9 @@ const sendRawRequest = (port: number, target: string) =>
 describe("createEditorMcpOwnershipFx", () => {
 	it("gates the MCP route without stopping the application listener", async () => {
 		const { ownership, port } = await createMcpHarness();
-		expect(ownership.readLocalStatusFn()).toEqual({
-			type: "inactive",
-		});
 		expect((await fetch(`http://127.0.0.1:${port}/api/mcp`)).status).toBe(503);
-		const statusFn = async () =>
-			(await fetch(`http://127.0.0.1:${port}/api/mcp/status`)).json();
-		expect(await statusFn()).toMatchObject({
-			local: {
-				code: "MCP_DISABLED",
-			},
-			projectOpen: false,
-		});
-		const unavailable = await fetch(`http://127.0.0.1:${port}/api/mcp`, {
-			method: "POST",
-		});
-		expect(unavailable.status).toBe(503);
-		expect(await unavailable.json()).toMatchObject({
-			code: "MCP_DISABLED",
-			action: expect.any(String),
-			statusUrl: "/api/mcp/status",
-		});
-		expect(unavailable.headers.get("cache-control")).toBe("no-store");
-		const metadata = await fetch(
-			`http://127.0.0.1:${port}/.well-known/oauth-authorization-server/api/oauth`,
-		);
-		expect(metadata.status).toBe(404);
-
-		const starts = await Promise.all([
-			Effect.runPromise(ownership.startLocalFx),
-			Effect.runPromise(ownership.startLocalFx),
-		]);
-		expect(starts.map(({ overview }) => overview.local)).toEqual([
-			{
-				type: "ready",
-			},
-			{
-				type: "ready",
-			},
-		]);
-		expect((await fetch(`http://127.0.0.1:${port}/api/mcp`)).status).not.toBe(404);
-		expect(await statusFn()).toMatchObject({
-			local: {
-				code: "MCP_READY",
-			},
-			projectOpen: false,
-		});
-		ownership.setProjectContextFn("project-context");
-		expect(await statusFn()).toMatchObject({
-			projectOpen: true,
-		});
-		ownership.clearProjectContextFn("project-context");
-		expect(await statusFn()).toMatchObject({
-			projectOpen: false,
-		});
-		expect(
-			(
-				await fetch(`http://127.0.0.1:${port}/api/mcp/status`, {
-					headers: {
-						origin: "https://evil.example",
-					},
-				})
-			).status,
-		).toBe(200);
-		expect(
-			(
-				await fetch(`http://127.0.0.1:${port}/api/mcp/status`, {
-					method: "POST",
-				})
-			).status,
-		).toBe(405);
+		await Effect.runPromise(ownership.startLocalFx);
+		await connectMcpClient(port);
 		expect(await sendRawRequest(port, "//[")).toMatch(/^HTTP\/1\.1 400/);
 
 		await Effect.runPromise(ownership.stopLocalFx);

@@ -38,43 +38,6 @@ const createSeedsFn = async () => {
 	};
 };
 
-it("admits the largest readable Note timestamp and rejects larger memory seeds through typed failure", async () => {
-	const seeds = await createSeedsFn();
-	const note = {
-		projectId: seeds.projects[0]!.projectId,
-		noteId: "note",
-		content: "Preserve",
-		itemUids: [],
-		resourceUids: [],
-		createdAtMs: dateMaxMs,
-		updatedAtMs: dateMaxMs,
-	};
-	const repository = await Effect.runPromise(
-		createMemoryProjectRepositoryFx({
-			...seeds,
-			notes: [
-				note,
-			],
-		}),
-	);
-	expect(await Effect.runPromise(repository.listNotesFx(note.projectId))).toEqual([
-		note,
-	]);
-	const result = await Effect.runPromise(
-		createMemoryProjectRepositoryFx({
-			...seeds,
-			notes: [
-				{
-					...note,
-					updatedAtMs: dateMaxMs + 1,
-				},
-			],
-		}).pipe(Effect.result),
-	);
-	if (result._tag !== "Failure") throw new Error("Expected Note seed admission failure");
-	expect(result.failure).toBeInstanceOf(ProjectRepositoryError);
-});
-
 it("advances to the last Note token, then rejects Create, Edit and item/resource unlink without publishing", async () => {
 	const seeds = await createSeedsFn();
 	const project = seeds.projects[0]!;

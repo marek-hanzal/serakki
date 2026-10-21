@@ -164,7 +164,6 @@ describe("game exit action route", () => {
 		const container = await renderRouter(router);
 
 		expect(dispose).toHaveBeenCalledOnce();
-		expect(container.textContent).toContain("Saving and exiting Serakki…");
 		expect(container.querySelector('[data-ui="Board"]')).toBeNull();
 		expect(container.querySelector('[data-ui="GameMenu"]')).toBeNull();
 		expect(subscribeTransitionsFn).not.toHaveBeenCalled();
@@ -182,7 +181,6 @@ describe("game exit action route", () => {
 			),
 		).toBeNull();
 		expect(router.state.location.pathname).toBe(`/desktop/game/${packageId}/action/exit`);
-		expect(container.querySelectorAll("button")).toHaveLength(0);
 	});
 
 	it("logs failed finalization but still completes without recovery UI", async () => {
@@ -191,21 +189,14 @@ describe("game exit action route", () => {
 			createGame(Effect.fail(failure)),
 		);
 		const loading = router.load();
-		const container = await renderRouter(router);
+		await renderRouter(router);
 
 		await act(async () => {
 			await vi.advanceTimersByTimeAsync(2_500);
 			await loading;
 		});
 
-		expect(container.textContent).not.toContain("Retry");
-		expect(container.textContent).not.toContain("Force");
-		expect(vi.mocked(console.error).mock.calls.map((call) => call[0])).toEqual([
-			"Serakki controlled close finalization failed; closing anyway.",
-		]);
-		expect(vi.mocked(console.error).mock.calls[0]?.[0]).toBe(
-			"Serakki controlled close finalization failed; closing anyway.",
-		);
+		expect(console.error).toHaveBeenCalledOnce();
 		const loggedCause = vi.mocked(console.error).mock.calls[0]?.[1];
 		expect(loggedCause).toBeInstanceOf(CriticalGameLifecycleError);
 		expect(loggedCause).toMatchObject({

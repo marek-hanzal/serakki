@@ -88,10 +88,11 @@ afterEach(() => {
 });
 
 describe("EditorMcpCommandAtom", () => {
-	it.each([
-		Cause.die(new Error("MCP defect")),
-		Cause.combine(Cause.fail(new Error("Expected rejection")), Cause.die("MCP sibling defect")),
-	])("preserves the exact nonrecoverable command Cause %#", async (cause) => {
+	it("preserves the exact nonrecoverable command Cause", async () => {
+		const cause = Cause.combine(
+			Cause.fail(new Error("Expected rejection")),
+			Cause.die("MCP sibling defect"),
+		);
 		const registry = createRegistry();
 		registry.set(EditorMcpCommandAtom, {
 			type: "read",

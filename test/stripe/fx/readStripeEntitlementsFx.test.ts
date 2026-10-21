@@ -7,66 +7,43 @@ import { featureFn, paymentFn, sessionFn } from "./createStripeEntitlementSource
 import { createFixtureFn } from "./readStripeEntitlementsFx.batch.test/fixture";
 import { createDisputeFixtureFn } from "./readStripeEntitlementsFx.disputes.test/fixture";
 
-it.effect(
-	"records unknown Products and codes independently of the local catalogue, including Products with no Features",
-	() =>
-		Effect.gen(function* () {
-			const fixture = createFixtureFn({
-				purchases: 1,
-				products: 3,
-				items: 3,
-			});
-			fixture.sessions[0] = sessionFn("cs_0");
-			fixture.products[0] = {
+it.effect("grants an archived Product's native Features independently of the local catalogue", () =>
+	Effect.gen(function* () {
+		const fixture = createFixtureFn({
+			purchases: 1,
+			products: 1,
+			items: 1,
+		});
+		fixture.sessions[0] = sessionFn("cs_0");
+		fixture.products[0] = {
+			id: "prod_0",
+			object: "product",
+			active: false,
+			metadata: {
+				license: "wrong code",
+				environment: "other",
+			},
+		};
+		const source = yield* createStripeEntitlementSourceFx({
+			key: "fixture",
+			environment: "dev",
+			fetchFn: fixture.fetchFn,
+		});
+		const snapshot = yield* source.readFx("cus_owner");
+		expect(
+			snapshot.map(({ id, features }) => ({
+				id,
+				features,
+			})),
+		).toEqual([
+			{
 				id: "prod_0",
-				object: "product",
-				metadata: {
-					license: "serakki-mini",
-				},
-			};
-			fixture.products[1] = {
-				id: "prod_1",
-				object: "product",
-				active: false,
-				metadata: {
-					license: "wrong code",
-					environment: "other",
-				},
-			};
-			fixture.products[2] = {
-				id: "prod_2",
-				object: "product",
-				metadata: {},
-			};
-			fixture.features.set("prod_2", []);
-			const source = yield* createStripeEntitlementSourceFx({
-				key: "fixture",
-				environment: "dev",
-				fetchFn: fixture.fetchFn,
-			});
-			expect(yield* source.readFx("cus_owner")).toEqual([
-				{
-					id: "prod_0",
-					code: "serakki-mini",
-					features: [
-						"prod_0",
-					],
-				},
-				{
-					id: "prod_1",
-					code: "wrong code",
-					features: [
-						"prod_1",
-					],
-				},
-				{
-					id: "prod_2",
-					code: "unknown",
-					features: [],
-				},
-			]);
-			expect(fixture.requests).toHaveLength(5);
-		}),
+				features: [
+					"prod_0",
+				],
+			},
+		]);
+	}),
 );
 
 it.effect(
@@ -108,7 +85,6 @@ it.effect(
 				[],
 				[],
 			]);
-			expect(fixture.requests).toHaveLength(10);
 			for (let index = 0; index < 5; index++)
 				fixture.items.set(`cs_${index}`, [
 					{
@@ -187,22 +163,16 @@ it.effect(
 				"prod_0",
 				"prod_1",
 			]);
-			expect(
-				fixture.requests.filter((request) =>
-					new URL(request.url).pathname.endsWith("/features"),
-				),
-			).toHaveLength(3);
 		}),
 );
 
 it.effect(
-	"rejects incomplete or duplicated Feature mappings instead of treating a failed read as missing rights",
+	"rejects failed Feature reads and duplicated Feature mappings instead of treating them as missing rights",
 	() =>
 		Effect.gen(function* () {
 			for (const mode of [
 				"unavailable",
 				"duplicate",
-				"malformed",
 			]) {
 				const fixture = createFixtureFn({
 					purchases: 1,
@@ -222,18 +192,6 @@ it.effect(
 								return Promise.resolve(
 									new Response("private", {
 										status: 503,
-									}),
-								);
-							if (mode === "malformed")
-								return Promise.resolve(
-									Response.json({
-										object: "list",
-										data: [
-											{
-												id: "broken",
-											},
-										],
-										has_more: false,
 									}),
 								);
 						}

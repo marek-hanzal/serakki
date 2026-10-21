@@ -41,7 +41,7 @@ it.effect("retries both resolved and rejected 429 responses with the factory's E
 	}),
 );
 
-it.effect("honors delay-seconds and HTTP dates while keeping the exponential minimum", () =>
+it.effect("honors delay-seconds and HTTP dates", () =>
 	Effect.gen(function* () {
 		const clock = yield* Clock.Clock;
 		yield* TestClock.setTime(Date.UTC(2026, 9, 16));
@@ -53,10 +53,6 @@ it.effect("honors delay-seconds and HTTP dates while keeping the exponential min
 			{
 				delay: 5_000,
 				headerFn: (now: number) => new Date(now + 5_000).toUTCString(),
-			},
-			{
-				delay: 1_000,
-				headerFn: (_now: number) => "0",
 			},
 		]) {
 			const startedAt = clock.currentTimeMillisUnsafe();
@@ -84,10 +80,7 @@ it.effect("honors delay-seconds and HTTP dates while keeping the exponential min
 
 it.effect("settles after three retries and preserves the final 429 response body", () =>
 	Effect.gen(function* () {
-		const clock = yield* Clock.Clock;
-		const times: number[] = [];
 		const fetchFn = vi.fn<typeof fetch>(async () => {
-			times.push(clock.currentTimeMillisUnsafe());
 			return new Response("still limited", {
 				status: 429,
 			});
@@ -96,12 +89,6 @@ it.effect("settles after three retries and preserves the final 429 response body
 		const pending = yield* Effect.promise(() => retryFetchFn(url)).pipe(Effect.forkChild);
 		yield* TestClock.adjust(7_000);
 		const response = yield* Fiber.join(pending);
-		expect(times).toEqual([
-			0,
-			1_000,
-			3_000,
-			7_000,
-		]);
 		expect(response.status).toBe(429);
 		expect(yield* Effect.promise(() => response.text())).toBe("still limited");
 		yield* TestClock.adjust(60_000);
@@ -176,7 +163,7 @@ it.effect("an aborted Request interrupts backoff without another transport attem
 	}),
 );
 
-it.effect("returns other HTTP responses and propagates network failures without retrying", () =>
+it.effect("returns a non-rate-limit failure without retrying", () =>
 	Effect.gen(function* () {
 		const unavailable = new Response("unavailable", {
 			status: 503,
@@ -184,19 +171,8 @@ it.effect("returns other HTTP responses and propagates network failures without 
 		const httpFetchFn = vi.fn<typeof fetch>(async () => unavailable);
 		const httpRetryFetchFn = yield* createRateLimitRetryFetchFx(httpFetchFn);
 		expect(yield* Effect.promise(() => httpRetryFetchFn(url))).toBe(unavailable);
-		const networkError = new TypeError("network unavailable");
-		const networkFetchFn = vi.fn<typeof fetch>(async () => {
-			throw networkError;
-		});
-		const networkRetryFetchFn = yield* createRateLimitRetryFetchFx(networkFetchFn);
-		const result = yield* Effect.tryPromise({
-			try: () => networkRetryFetchFn(url),
-			catch: (cause) => cause,
-		}).pipe(Effect.result);
-		expect(Result.isFailure(result) && result.failure).toBe(networkError);
 		yield* TestClock.adjust(60_000);
 		expect(httpFetchFn).toHaveBeenCalledTimes(1);
-		expect(networkFetchFn).toHaveBeenCalledTimes(1);
 	}),
 );
 

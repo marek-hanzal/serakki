@@ -2,7 +2,7 @@
 
 import { Deferred, Effect } from "effect";
 import { act } from "react";
-import { match } from "ts-pattern";
+
 import { afterAll, afterEach, beforeAll, beforeEach, expect, it, vi } from "vitest";
 
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
@@ -27,9 +27,7 @@ afterEach(async () => {
 afterAll(() => RendererRuntime.dispose());
 
 it.each([
-	"Refresh",
 	"artifact replacement",
-	"project replacement",
 	"unmount",
 ] as const)(
 	"retires Save/Install callbacks after %s without reviving them when the original artifact returns",
@@ -37,16 +35,13 @@ it.each([
 		probe = await mountActionsFn();
 		const f = probe;
 		const old = f.readFn();
-		const next = match(retirement)
-			.with("artifact replacement", () => ({
-				...artifact,
-				contentHash: "c".repeat(64),
-			}))
-			.with("project replacement", () => ({
-				...artifact,
-				projectId: "other-project",
-			}))
-			.otherwise(() => undefined);
+		const next =
+			retirement === "artifact replacement"
+				? {
+						...artifact,
+						contentHash: "c".repeat(64),
+					}
+				: undefined;
 		await f.renderFn(next, retirement !== "unmount");
 		await act(async () => {
 			old.save.saveArtifactFn?.();

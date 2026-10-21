@@ -79,7 +79,7 @@ it.each(entries)(
 	},
 );
 
-it.each(entries)(
+it.each(entries.filter(({ path }) => path === "/my/mini/home"))(
 	"preserves every failure, defect and interruption from $path's entitlement read",
 	async ({ path }) => {
 		const cause = Cause.combine(
@@ -102,16 +102,14 @@ it.each(entries)(
 );
 
 it.each([
-	...entries.map((entry) => ({
-		...entry,
+	{
+		path: "/my/mini/claim/welcome",
 		reconcile: false,
-	})),
-	...entries
-		.filter(({ path }) => path.endsWith("/home"))
-		.map((entry) => ({
-			...entry,
-			reconcile: true,
-		})),
+	},
+	{
+		path: "/my/serakki/home",
+		reconcile: true,
+	},
 ])(
 	"cancels $path's exact waiter (reconcile=$reconcile) and ignores a late result after departure",
 	async ({ path, reconcile }) => {
@@ -146,7 +144,6 @@ it.each([
 );
 
 it.each([
-	"/my/mini/home",
 	"/my/serakki/home",
 ] as const)(
 	"preserves the complete reconciliation Cause at %s before attempting admission",

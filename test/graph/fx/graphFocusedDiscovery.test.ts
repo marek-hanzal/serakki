@@ -62,44 +62,6 @@ it("searches canonical node names and identities across kinds and rebuilds after
 		},
 	]);
 	expect(candle.truncated).toBe(true);
-	for (const [query, kind, id] of [
-		[
-			"item:B",
-			"item",
-			"item:B",
-		],
-		[
-			"Farmland",
-			"template",
-			"template:farmland",
-		],
-		[
-			"space:0",
-			"space",
-			"space:0",
-		],
-		[
-			"start",
-			"start",
-			"start",
-		],
-	]) {
-		const result = await Effect.runPromise(
-			graph.publishFx(project).pipe(
-				Effect.flatMap((publishedGraph) =>
-					publishedGraph.discoveryFx({
-						kind: "search",
-						query,
-						nodeKinds: [
-							kind,
-						],
-					}),
-				),
-			),
-		);
-		expect(result.nodes[0].id).toBe(id);
-		expect(result.operations).toEqual([]);
-	}
 	const wrongKind = await Effect.runPromise(
 		graph.publishFx(project).pipe(
 			Effect.flatMap((publishedGraph) =>

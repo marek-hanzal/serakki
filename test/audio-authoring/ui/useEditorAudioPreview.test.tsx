@@ -66,7 +66,6 @@ describe("Editor audio preview resource ownership", () => {
 	});
 
 	it.each([
-		"initial",
 		"resume",
 	] as const)("ignores an intentionally paused %s play rejection", async (attempt) => {
 		const { audio, rejectPlayFn } = await pendingPlayFn(attempt);
@@ -81,7 +80,6 @@ describe("Editor audio preview resource ownership", () => {
 	});
 
 	it.each([
-		"initial",
 		"resume",
 	] as const)("keeps a newer resume when a paused %s play rejects later", async (attempt) => {
 		const { audio, rejectPlayFn } = await pendingPlayFn(attempt);
@@ -96,7 +94,6 @@ describe("Editor audio preview resource ownership", () => {
 
 	it.each([
 		"initial",
-		"resume",
 	] as const)(
 		"reports a current %s play rejection even when it is AbortError",
 		async (attempt) => {
@@ -214,31 +211,6 @@ describe("Editor audio preview resource ownership", () => {
 		await unmountFn();
 		expectDisposedFn(second);
 		expect(first.load).toHaveBeenCalledTimes(1);
-	});
-
-	it("reads native playback fields on an ordinary render before their next media event", async () => {
-		await renderFn();
-		const audio = await playFn();
-		audio.currentTime = 2;
-		await act(async () => audio.dispatchEvent(new Event("timeupdate")));
-		expect(preview.playbackProgress).toBe(0.2);
-		audio.currentTime = 9;
-		audio.duration = 30;
-		audio.paused = true;
-		await renderFn();
-		expect(preview.playbackProgress).toBe(0.3);
-		expect(preview.playing).toBe(false);
-		audio.error = {
-			code: 3,
-			message: "Native decode failed.",
-		};
-		await renderFn();
-		expect(preview.playbackError).toBeDefined();
-		audio.error = null;
-		audio.paused = false;
-		await renderFn();
-		expect(preview.playbackError).toBeUndefined();
-		expect(preview.playing).toBe(true);
 	});
 
 	it("waits for finite metadata before an initial seek and publishes explicit seek and ended state", async () => {

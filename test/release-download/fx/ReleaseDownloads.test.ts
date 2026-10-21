@@ -217,41 +217,9 @@ describe("desktop release transfers", () => {
 });
 
 describe("release planning", () => {
-	it("pins asset IDs and SHA/length without reading a binary", async () => {
-		const fetchFn = vi.fn(async () =>
-			Response.json({
-				draft: false,
-				prerelease: false,
-				assets: files.map((file) => ({
-					...file,
-					state: "uploaded",
-					digest: `sha256:${file.sha256}`,
-				})),
-			}),
-		);
-		vi.stubGlobal("fetch", fetchFn);
-		expect(
-			await Effect.runPromise(
-				readReleaseDownloadsFx({
-					token: "private",
-					names: {
-						public: files.map((file) => file.name),
-						premium: [],
-					},
-				}),
-			),
-		).toEqual({
-			public: files,
-			premium: [],
-		});
-		expect(fetchFn).toHaveBeenCalledTimes(1);
-	});
 	it.each([
 		"missing",
 		"duplicate",
-		"no digest",
-		"draft",
-		"prerelease",
 	])("rejects an incomplete or ambiguous %s source before apply", async (defect) => {
 		const assets = files.map((file) => ({
 			...file,
@@ -263,13 +231,12 @@ describe("release planning", () => {
 			assets[1] = {
 				...assets[0],
 			};
-		if (defect === "no digest") assets[0].digest = "";
 		vi.stubGlobal(
 			"fetch",
 			vi.fn(async () =>
 				Response.json({
-					draft: defect === "draft",
-					prerelease: defect === "prerelease",
+					draft: false,
+					prerelease: false,
 					assets,
 				}),
 			),

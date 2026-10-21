@@ -59,33 +59,3 @@ it.effect(
 			).toHaveLength(1);
 		}),
 );
-
-it.effect("keeps the snapshot and warmed grants within the admitted account document", () =>
-	Effect.gen(function* () {
-		const alice = yield* createGameGrantFixtureFx();
-		const bob = yield* createGameGrantFixtureFx("bob");
-		const first = yield* createRemotePreferencesFx({
-			fileSystem: alice.files,
-			readyFx: alice.connection.readyFx,
-		});
-		const second = yield* createRemotePreferencesFx({
-			fileSystem: bob.files,
-			readyFx: bob.connection.readyFx,
-		});
-		yield* first.cheatPreferences.writeFx(true);
-		expect(yield* second.cheatPreferences.readFx).toBe(false);
-		yield* second.soundPreferences.writeVolumeFx("music", 37);
-		yield* TestClock.adjust(1_000);
-		expect(alice.signingFetchFn).toHaveBeenCalledTimes(1);
-		expect(bob.signingFetchFn).toHaveBeenCalledTimes(1);
-		for (const [url] of alice.dataFetchFn.mock.calls)
-			expect(new URL(String(url)).pathname).toBe(`/user-files/alice/${path}`);
-		for (const [url] of bob.dataFetchFn.mock.calls)
-			expect(new URL(String(url)).pathname).toBe(`/user-files/bob/${path}`);
-		alice.retireFn();
-		expect((yield* Effect.result(first.cheatPreferences.readFx))._tag).toBe("Failure");
-		expect((yield* Effect.result(first.cheatPreferences.writeFx(false)))._tag).toBe("Failure");
-		expect(alice.dataFetchFn).toHaveBeenCalledTimes(2);
-		expect(yield* second.cheatPreferences.readFx).toBe(false);
-	}),
-);

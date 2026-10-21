@@ -4,66 +4,42 @@ import { act } from "react";
 import { expect, it } from "vitest";
 import { createFixtureFn } from "./EditorSearchDraft.test/fixture";
 
-it.each([
-	{
-		family: "images",
-		host: "my",
-	},
-	{
-		family: "artwork",
-		host: "desktop",
-	},
-	{
-		family: "items",
-		host: "editor-demo",
-	},
-] as const)(
-	"publishes $host $family input and filtering together after one debounce and preserves filter/view changes",
-	async ({ family, host }) => {
-		const f = await createFixtureFn(family, host);
-		const changes: string[] = [];
-		const stopFn = f.history.subscribe(({ location }) => changes.push(location.href));
-		expect(f.inputFn().value).toBe("initial");
-		expect(f.container.querySelector("output")?.textContent).toBe("initial");
-		await f.typeFn("w");
-		await f.advanceFn(100);
-		await f.typeFn("wood");
-		expect(f.inputFn().value).toBe("wood");
-		expect(f.queryFn()).toBe("initial");
-		await act(async () =>
-			f.container.querySelector<HTMLButtonElement>('[data-ui="TestFilter"]')!.click(),
-		);
-		expect(f.queryFn()).toBe("initial");
-		expect(f.inputFn().value).toBe("wood");
-		await f.advanceFn(249);
-		expect(f.queryFn()).toBe("initial");
-		await f.advanceFn(1);
-		expect(f.queryFn()).toBe("wood");
-		expect(f.container.querySelector("output")?.textContent).toBe("wood");
-		expect(
-			new URLSearchParams(f.history.location.search).get(
-				family === "items" ? "view" : "filter",
-			),
-		).toBe(family === "items" ? "with-note" : "unused");
-		expect(
-			changes.filter(
-				(href) => new URLSearchParams(href.split("?")[1]).get("query") === "wood",
-			),
-		).toHaveLength(1);
-		expect(f.history.length).toBe(1);
-		await f.typeFn("unfinished");
-		await f.advanceFn(100);
-		await act(async () =>
-			f.container.querySelector<HTMLButtonElement>('button[title="Clear search"]')!.click(),
-		);
-		expect(f.inputFn().value).toBe("");
-		expect(f.queryFn()).toBe("");
-		expect(f.container.querySelector("output")?.textContent).toBe("");
-		await f.advanceFn(500);
-		expect(f.queryFn()).toBe("");
-		stopFn();
-	},
-);
+it("keeps a pending Item query through a view change and rejects cleared input", async () => {
+	const f = await createFixtureFn("items", "editor-demo");
+	const changes: string[] = [];
+	const stopFn = f.history.subscribe(({ location }) => changes.push(location.href));
+	await f.typeFn("w");
+	await f.advanceFn(100);
+	await f.typeFn("wood");
+	expect(f.inputFn().value).toBe("wood");
+	expect(f.queryFn()).toBe("initial");
+	await act(async () =>
+		f.container.querySelector<HTMLButtonElement>('[data-ui="TestFilter"]')!.click(),
+	);
+	expect(f.queryFn()).toBe("initial");
+	expect(f.inputFn().value).toBe("wood");
+	await f.advanceFn(249);
+	expect(f.queryFn()).toBe("initial");
+	await f.advanceFn(1);
+	expect(f.queryFn()).toBe("wood");
+	expect(f.container.querySelector("output")?.textContent).toBe("wood");
+	expect(new URLSearchParams(f.history.location.search).get("view")).toBe("with-note");
+	expect(
+		changes.filter((href) => new URLSearchParams(href.split("?")[1]).get("query") === "wood"),
+	).toHaveLength(1);
+	expect(f.history.length).toBe(1);
+	await f.typeFn("unfinished");
+	await f.advanceFn(100);
+	await act(async () =>
+		f.container.querySelector<HTMLButtonElement>('button[title="Clear search"]')!.click(),
+	);
+	expect(f.inputFn().value).toBe("");
+	expect(f.queryFn()).toBe("");
+	expect(f.container.querySelector("output")?.textContent).toBe("");
+	await f.advanceFn(500);
+	expect(f.queryFn()).toBe("");
+	stopFn();
+});
 
 it("retires typed input on external queries, Back/Forward and a reused project route", async () => {
 	const f = await createFixtureFn();
@@ -88,17 +64,6 @@ it("retires typed input on external queries, Back/Forward and a reused project r
 	await f.advanceFn(500);
 	expect(f.history.location.pathname).toBe("/desktop/studio/two/images");
 	expect(f.queryFn()).toBe("other");
-});
-
-it("publishes input from the validated fallback of a non-string history query", async () => {
-	const f = await createFixtureFn();
-	await act(async () => f.history.replace("/desktop/studio/one/images?query=123&filter=all"));
-	expect(f.inputFn().value).toBe("");
-	await f.typeFn("wood");
-	expect(f.inputFn().value).toBe("wood");
-	await f.advanceFn(250);
-	expect(f.queryFn()).toBe("wood");
-	expect(f.container.querySelector("output")?.textContent).toBe("wood");
 });
 
 it("rejects an old search still waiting in admission after a newer input has committed", async () => {

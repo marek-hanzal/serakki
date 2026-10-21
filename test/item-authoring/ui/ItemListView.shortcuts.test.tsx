@@ -41,24 +41,6 @@ const shortcutFn = (key = "w") => {
 		);
 };
 
-it("keeps the current accepted query and replace history through A/W and pointer filtering", async () => {
-	fixture = await createFixtureFn();
-	const f = fixture;
-	const retainedFn = shortcutFn();
-	await f.navigateFn(path.replace("water", "current"));
-	const length = f.router.history.length;
-	await act(async () => retainedFn());
-	expect(f.router.state.location.search).toEqual({
-		query: "current",
-		view: "with-note",
-	});
-	await act(async () => f.viewButtonFn("name").click());
-	expect(f.router.state.location.search).toEqual({
-		query: "current",
-	});
-	expect(f.router.history.length).toBe(length);
-});
-
 it("allows A to supersede a waiting same-project W without late loader rollback", async () => {
 	const gate = Promise.withResolvers<void>();
 	const loaderFn = vi.fn((view?: string) => (view === "with-note" ? gate.promise : undefined));

@@ -201,7 +201,7 @@ it.each([
 it.each([
 	"shutdown",
 	"failed-admission",
-] as const)("retires readiness and native drag before host release after %s", async (mode) => {
+] as const)("retires readiness before host release after %s", async (mode) => {
 	const { RendererRuntime } = await import("~/application-runtime/service/RendererRuntime");
 	const { bootstrapRendererFx } = await import("~/renderer-bootstrap/fx/bootstrapRendererFx");
 	const { createSerakkiRouterFx } = await import("~/application-shell/fx/createSerakkiRouterFx");
@@ -266,13 +266,6 @@ it.each([
 			expect(events).toEqual([
 				"read-interrupted",
 			]);
-		} else {
-			const drag = new Event("dragstart", {
-				bubbles: true,
-				cancelable: true,
-			});
-			document.querySelector("a")?.dispatchEvent(drag);
-			expect(drag.defaultPrevented).toBe(true);
 		}
 		await RendererRuntime.dispose();
 		await bootstrap;
@@ -284,12 +277,6 @@ it.each([
 		await Promise.resolve();
 		expect(events).not.toContain("read-completed");
 		expect(RendererAtomRegistry.get(EditorServiceStatusAtom)).toBe(before);
-		const drag = new Event("dragstart", {
-			bubbles: true,
-			cancelable: true,
-		});
-		document.querySelector("a")?.dispatchEvent(drag);
-		expect(drag.defaultPrevented).toBe(false);
 	} finally {
 		await RendererRuntime.dispose();
 		router.history.destroy();

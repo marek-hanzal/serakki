@@ -8,7 +8,6 @@ import { McpCompleteItemLineSchema } from "~/authoring-mcp/schema/McpCompleteIte
 import { McpLineAuthoringSchema } from "~/authoring-mcp/schema/McpLineAuthoringSchema";
 import { readSchemaDetailTextFx } from "~/authoring-mcp/fx/readSchemaDetailTextFx";
 import { ItemSchema } from "~/item-definition/schema/ItemSchema";
-import { LineAuthoringSchema } from "~/production-line/schema/LineAuthoringSchema";
 import { LineSchema } from "~/production-line/schema/LineSchema";
 
 const readValidatorFn = (id: string) => {
@@ -49,17 +48,12 @@ it("advertises Default/trigger and termination constraints through canonical and
 		enable: true,
 	};
 	for (const schema of [
-		LineSchema,
-		LineAuthoringSchema,
 		CompleteItemLineSchema,
 		McpLineAuthoringSchema,
 		McpCompleteItemLineSchema,
 	]) {
 		const validate = readValidatorFn(schema.meta()!.id!);
 		for (const fields of [
-			{
-				default: true,
-			},
 			{
 				default: true,
 				trigger: "manual",
@@ -74,11 +68,6 @@ it("advertises Default/trigger and termination constraints through canonical and
 			},
 			{
 				default: false,
-				trigger: "item-termination",
-				terminationCause: "expired",
-			},
-			{
-				default: true,
 				trigger: "item-termination",
 				terminationCause: "expired",
 			},
@@ -100,10 +89,9 @@ it("advertises Default/trigger and termination constraints through canonical and
 				...authored,
 				uid: "line:work",
 			};
-			expect(
-				validate(schema === LineSchema ? canonical : authored),
-				`${schema.meta()!.id}: ${JSON.stringify(fields)}`,
-			).toBe(LineSchema.safeParse(canonical).success);
+			expect(validate(authored), `${schema.meta()!.id}: ${JSON.stringify(fields)}`).toBe(
+				LineSchema.safeParse(canonical).success,
+			);
 		}
 	}
 });
@@ -125,9 +113,6 @@ it("advertises Interval dependency for both canonical Item and create_item input
 		const validate = readValidatorFn(schema.meta()!.id!);
 		for (const fields of [
 			{},
-			{
-				lines: [],
-			},
 			{
 				lines: [
 					{

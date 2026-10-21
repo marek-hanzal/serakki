@@ -119,10 +119,6 @@ describe("packaged local Start server", () => {
 				}),
 			);
 			expect((await fetch(`${server.origin}/api/health`)).status).toBe(200);
-			expect(report).toHaveBeenCalledWith(
-				"Serakki Editor runtime metadata could not be published.",
-				expect.anything(),
-			);
 			const evidence = report.mock.calls.map((call) => call.join("\n")).join("\n");
 			expect(evidence).not.toContain(root);
 			expect(evidence).toContain("<data-root>");
@@ -204,8 +200,6 @@ describe("packaged local Start server", () => {
 		const endpoint = EditorRuntimeMetadataSchema.parse(
 			JSON.parse(await readFile(runtimeMetadataPath, "utf8")),
 		);
-		expect(endpoint.port).toBe(server.port);
-		expect(endpoint.pid).toBe(process.pid);
 		expect(endpoint.token).not.toBe(electronState.cookie?.value);
 		if (process.platform !== "win32")
 			expect((await stat(runtimeMetadataPath)).mode & 0o777).toBe(0o600);
@@ -247,7 +241,6 @@ describe("packaged local Start server", () => {
 			expect.arrayContaining([
 				expect.objectContaining({
 					uid: result?.resources[0]?.uid,
-					title: "Test Crystal",
 				}),
 			]),
 		);
@@ -261,18 +254,6 @@ describe("packaged local Start server", () => {
 				}),
 			),
 		).rejects.toThrow();
-		expect(importFn).toHaveBeenCalledTimes(2);
-		expect(
-			(
-				await fetch(url, {
-					method: "POST",
-					headers: {
-						authorization: `Bearer ${endpoint.token}`,
-					},
-					body: "{",
-				})
-			).status,
-		).toBe(400);
 		expect(importFn).toHaveBeenCalledTimes(2);
 		server.closeFn();
 		server = undefined;

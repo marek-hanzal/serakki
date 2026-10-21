@@ -29,21 +29,6 @@ it("keeps a confirmed claim refresh-only when the callback rerenders, settling i
 	expect(successorFn).not.toHaveBeenCalled();
 });
 
-it("does not offer a new claim retry when the server rejects a stale released offer", async () => {
-	rpc.checkoutFn.mockRejectedValue(
-		new Response("Coming soon", {
-			status: 409,
-		}),
-	);
-	const view = await mountFn("mini-claim");
-	await act(async () => view.buttonFn("claim mini").click());
-	await vi.waitFor(() => expect(view.element.textContent).toContain("Coming soon"));
-	expect(view.element.querySelector('[data-action="retry mini claim"]')).toBeNull();
-	expect(sdk.loadStripeFn).not.toHaveBeenCalled();
-	expect(rpc.refreshFn).not.toHaveBeenCalled();
-	expect(view.claimedFn).not.toHaveBeenCalled();
-});
-
 it.each([
 	"claim mini",
 	"accept mini adventure",

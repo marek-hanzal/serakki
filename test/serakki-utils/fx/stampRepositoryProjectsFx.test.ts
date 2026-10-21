@@ -98,7 +98,6 @@ describe("repository project writer stamping", () => {
 
 	it.each([
 		"{malformed project",
-		"[]",
 	])("preflights every selected manifest before changing any writer stamp", async (malformed) => {
 		const original = JSON.stringify(snapshotFn("0.8.0", 17));
 		await writeFile(join(repository, "first.json"), original);

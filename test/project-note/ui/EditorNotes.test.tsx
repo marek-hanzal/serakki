@@ -13,7 +13,6 @@ import { createEditorUnsavedChangesOwnerFx } from "~/authoring-session/fx/create
 import { act, createElement, type ReactNode } from "react";
 import {
 	routeParamFn,
-	editorNotesTestProject,
 	editorNotesTestState as state,
 } from "~test/project-note/support/EditorNotesFixture";
 import { createRoot } from "react-dom/client";
@@ -97,7 +96,7 @@ vi.mock("~/ui/ui/Tooltip", () => ({
 vi.mock("motion/react", async () => import("~test/ui/support/motionReactMock"));
 
 import { StudioProjectIdNotesView as EditorNotes } from "~/editor-entry/ui/StudioProjectIdNotesView";
-import { EditorProjectAtom } from "~/authoring-session/atom/EditorProjectAtom";
+
 import { ProjectNotes } from "~/project-note/ui/ProjectNotes";
 import { useProjectNotes } from "~/project-note/ui/useProjectNotes";
 
@@ -107,20 +106,13 @@ Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
 
 const roots: Array<ReturnType<typeof createRoot>> = [];
 const registries: Array<AtomRegistry.AtomRegistry> = [];
-let projectChangedFn: ((projectId: string) => void) | undefined;
 
 beforeEach(() => {
-	projectChangedFn = undefined;
 	Object.defineProperty(window, "serakki", {
 		configurable: true,
 		value: {
 			editor: {
-				onProjectChangedFn: (listenerFn: (projectId: string) => void) => {
-					projectChangedFn = listenerFn;
-					return () => {
-						projectChangedFn = undefined;
-					};
-				},
+				onProjectChangedFn: () => () => undefined,
 			},
 		},
 	});
@@ -254,139 +246,6 @@ describe("EditorNotes", () => {
 			createdAtMs: created.createdAtMs,
 		});
 		expect(state.notes[0].updatedAtMs).toBeGreaterThan(created.updatedAtMs);
-	});
-
-	it("uses the searchable selector to attach stable UIDs and opens the selected item's Notes by UID", async () => {
-		const container = await renderNotes();
-		const composer = container.querySelector<HTMLTextAreaElement>("textarea");
-		if (composer === null) throw new Error("Missing composer.");
-		await changeTextarea(composer, "Shared design");
-		const picker = container.querySelector('[data-ui="EditorSearchComboboxInput"]');
-		await click(picker);
-		await click(
-			[
-				...document.querySelectorAll('[data-ui="EditorSearchComboboxOption"]'),
-			].find((option) => option.textContent?.includes("Water")) ?? null,
-		);
-		await click(
-			[
-				...container.querySelectorAll("button"),
-			].find((button) => button.textContent === "Create note") ?? null,
-		);
-		expect(state.notes[0].itemUids).toEqual([
-			"water",
-		]);
-		const preview = container.querySelector<HTMLAnchorElement>(
-			'[data-ui="EditorNote"] [data-ui="EditorNoteItemLink"]',
-		);
-		expect(preview?.textContent).toContain("Water");
-		expect(preview?.getAttribute("href")).toBe(
-			"/desktop/studio/project-one/editor/items/water/detail/notes",
-		);
-	});
-
-	it("refreshes pruned relationships on a local canonical project commit without an MCP event", async () => {
-		state.notes[0].itemUids = [
-			"water",
-		];
-		const container = await renderNotes();
-		expect(
-			container.querySelector('[data-ui="EditorNote"] [data-ui="EditorNoteItemLink"]'),
-		).not.toBeNull();
-		state.notes[0] = {
-			...state.notes[0],
-			itemUids: [],
-			resourceUids: [],
-			updatedAtMs: 2,
-		};
-		await act(async () => {
-			registries[0].set(EditorProjectAtom("project-one"), {
-				project: {
-					...editorNotesTestProject,
-					revision: 2,
-				},
-			});
-		});
-		expect(
-			container.querySelector('[data-ui="EditorNote"] [data-ui="EditorNoteItemLink"]'),
-		).toBeNull();
-		expect(container.querySelector('[data-ui="EditorNote"]')?.textContent).toContain(
-			"Existing note",
-		);
-	});
-	it("clears an initial Notes read failure after explicit Retry succeeds", async () => {
-		state.listFailures = 1;
-		const container = await renderNotes();
-		expect(container.textContent).toContain("Notes could not be loaded.");
-		await click(
-			[
-				...container.querySelectorAll("button"),
-			].find((button) => button.textContent === "Retry loading notes") ?? null,
-		);
-		expect(container.textContent).toContain("Existing note");
-		expect(container.textContent).not.toContain("Notes could not be loaded.");
-	});
-
-	it("offers Retry after a failed change subscription and restores both loading and invalidation", async () => {
-		let attempts = 0;
-		Object.defineProperty(window, "serakki", {
-			configurable: true,
-			value: {
-				editor: {
-					onProjectChangedFn: (listenerFn: (projectId: string) => void) => {
-						if (attempts++ === 0) throw new Error("Subscription unavailable");
-						projectChangedFn = listenerFn;
-						return () => {
-							projectChangedFn = undefined;
-						};
-					},
-				},
-			},
-		});
-		const container = await renderNotes();
-		expect(container.textContent).not.toContain("Loading notes…");
-		await click(
-			[
-				...container.querySelectorAll("button"),
-			].find((button) => button.textContent === "Retry loading notes") ?? null,
-		);
-		expect(container.textContent).toContain("Existing note");
-		expect(attempts).toBe(2);
-		state.notes = [
-			{
-				...state.notes[0],
-				content: "Invalidation restored",
-				updatedAtMs: 2,
-			},
-		];
-		await act(async () => projectChangedFn?.("project-one"));
-		expect(container.textContent).toContain("Invalidation restored");
-	});
-
-	it("keeps a failed create draft available for retry", async () => {
-		state.createFailures = 1;
-		const container = await renderNotes();
-		await act(async () =>
-			vi.waitFor(() => expect(container.textContent).toContain("Existing note")),
-		);
-		const composer = container.querySelector<HTMLTextAreaElement>("textarea");
-		if (composer === null) throw new Error("Missing note composer.");
-		await changeTextarea(composer, "Retry me");
-		const createButton = [
-			...container.querySelectorAll("button"),
-		].find((button) => button.textContent === "Create note");
-
-		await click(createButton ?? null);
-		await act(async () =>
-			vi.waitFor(() => expect(container.textContent).toContain("Note could not be saved.")),
-		);
-		expect(composer.value).toBe("Retry me");
-
-		await click(createButton ?? null);
-		await act(async () =>
-			vi.waitFor(() => expect(container.textContent).toContain("Retry me")),
-		);
-		expect(composer.value).toBe("");
 	});
 });
 

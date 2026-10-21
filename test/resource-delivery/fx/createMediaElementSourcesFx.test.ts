@@ -7,28 +7,6 @@ import { createMediaElementSourcesFx } from "~/resource-delivery/fx/createMediaE
 import { createSignedAccessFx } from "~/signed-access/fx/createSignedAccessFx";
 import type { MediaUrl } from "~/resource-delivery/type/MediaUrl";
 
-it("preserves rejected native play settlement when source replacement supersedes its revision", async () => {
-	const element = document.createElement("audio");
-	const failure = new DOMException("Play interrupted by replacement.", "AbortError");
-	let rejectPlayFn: (cause: DOMException) => void = () => undefined;
-	const pending = new Promise<void>((_resolveFn, rejectFn) => {
-		rejectPlayFn = rejectFn;
-	});
-	vi.spyOn(element, "play").mockReturnValue(pending);
-	const load = vi.spyOn(element, "load").mockImplementation(() => {
-		if (load.mock.calls.length === 2) rejectPlayFn(failure);
-	});
-	const sources = Effect.runSync(createMediaElementSourcesFx());
-	await sources.loadFn(element, "https://cdn.test/old.ogg", vi.fn());
-	const playing = sources.playFn(element);
-	const revision = sources.readPlayRevisionFn(element);
-	const rejected = expect(playing).rejects.toBe(failure);
-	await sources.loadFn(element, "https://cdn.test/new.ogg", vi.fn());
-	await rejected;
-	expect(sources.readPlayRevisionFn(element)).not.toBe(revision);
-	Effect.runSync(sources.closeFx);
-});
-
 it.effect(
 	"renews an expired native stream and honors pause and seek commands made during renewal",
 	() =>

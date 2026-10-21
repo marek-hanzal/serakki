@@ -19,7 +19,6 @@ import { EditorShell } from "~/authoring-shell/ui/EditorShell";
 import { releaseCurrentEditorBoardGameFx } from "~/editor-board/fx/releaseCurrentEditorBoardGameFx";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { serializeProjectFn } from "~/project-authoring/fn/serializeProjectFn";
-import { ProjectWriteAdmission } from "~/project-authoring/service/ProjectWriteAdmission";
 import { EditorMcp } from "~/authoring-mcp/ui/EditorMcp";
 import type { EditorMcpOverviewSchema } from "~/authoring-mcp/schema/EditorMcpOverviewSchema";
 import {
@@ -33,11 +32,9 @@ const Surface = () => <EditorMcp section="server" />;
 export const createFixtureFn = async ({
 	initialPath,
 	projectLoaderFn,
-	outsideLoaderFn,
 }: {
 	readonly initialPath: string;
 	readonly projectLoaderFn?: () => Promise<void>;
-	readonly outsideLoaderFn?: () => Promise<void>;
 }) => {
 	const project = {
 		projectId: "mcp-a",
@@ -136,7 +133,6 @@ export const createFixtureFn = async ({
 				getParentRoute: () => rootRoute,
 				path: "/outside",
 				component: () => null,
-				loader: outsideLoaderFn,
 			}),
 		]),
 		history: createMemoryHistory({
@@ -165,11 +161,6 @@ export const createFixtureFn = async ({
 			</RegistryContext.Provider>,
 		),
 	);
-	const buttonFn = (dataUi: string) => {
-		const button = host.querySelector<HTMLButtonElement>(`[data-ui="${dataUi}"]`);
-		if (button === null) throw new Error(`Missing ${dataUi}.`);
-		return button;
-	};
 	return {
 		router,
 		commandFn,
@@ -177,13 +168,6 @@ export const createFixtureFn = async ({
 		overview,
 		unsubscribeFn,
 		host,
-		awaitIdleFn,
-		refreshProjectFn,
-		leaveFn,
-		admission: RendererRuntime.runSync(ProjectWriteAdmission),
-		exitFn: () => buttonFn("EditorExit").click(),
-		refreshFn: () => buttonFn("EditorProjectRefresh").click(),
-		isPendingFn: () => buttonFn("EditorExit").disabled,
 		navigateFn: (href: string) =>
 			act(async () => {
 				await router.navigate({

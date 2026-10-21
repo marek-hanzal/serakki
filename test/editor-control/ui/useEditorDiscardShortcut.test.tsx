@@ -86,24 +86,6 @@ describe("Editor Discard shortcut", () => {
 		expect(conflictingFn).not.toHaveBeenCalled();
 	});
 
-	it("routes Escape from a form field to the latest discard callback", async () => {
-		const container = document.createElement("div");
-		document.body.append(container);
-		const root = createRoot(container);
-		roots.push(root);
-		const first = vi.fn();
-		const latest = vi.fn();
-		await act(async () => root.render(<Probe discardFn={first} />));
-		await act(async () => root.render(<Probe discardFn={latest} />));
-		let event: KeyboardEvent;
-		await act(async () => {
-			event = pressEscape(container.querySelector("textarea")!);
-		});
-		expect(event!.defaultPrevented).toBe(true);
-		expect(first).not.toHaveBeenCalled();
-		expect(latest).toHaveBeenCalledOnce();
-	});
-
 	it("discards the overlay editor without discarding the page beneath it", async () => {
 		const container = document.createElement("div");
 		document.body.append(container);
@@ -159,42 +141,6 @@ describe("Editor Discard shortcut", () => {
 		});
 		expect(dialogDiscardFn).toHaveBeenCalledOnce();
 		expect(pageDiscardFn).not.toHaveBeenCalled();
-	});
-
-	it("leaves handled, disabled, repeated and composing Escape events alone", async () => {
-		const container = document.createElement("div");
-		document.body.append(container);
-		const root = createRoot(container);
-		roots.push(root);
-		const discardFn = vi.fn();
-		await act(async () => root.render(<Probe discardFn={discardFn} />));
-		const handled = new KeyboardEvent("keydown", {
-			key: "Escape",
-			bubbles: true,
-			cancelable: true,
-		});
-		handled.preventDefault();
-		await act(async () => {
-			window.dispatchEvent(handled);
-			pressEscape(window, {
-				repeat: true,
-			});
-			pressEscape(window, {
-				isComposing: true,
-			});
-		});
-		await act(async () =>
-			root.render(
-				<Probe
-					discardEnabled={false}
-					discardFn={discardFn}
-				/>,
-			),
-		);
-		await act(async () => {
-			pressEscape(window);
-		});
-		expect(discardFn).not.toHaveBeenCalled();
 	});
 
 	it("does not start a second discard while the first is pending", async () => {

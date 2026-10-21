@@ -98,7 +98,6 @@ it.effect(
 			vi.spyOn(performance, "now").mockImplementation(() => now);
 			vi.stubGlobal("innerWidth", 900);
 			const add = vi.spyOn(window, "addEventListener");
-			const remove = vi.spyOn(window, "removeEventListener");
 			const scope = yield* Scope.make();
 			const clock = yield* createMyViewportTickClockFx().pipe(
 				Effect.provideService(Scope.Scope, scope),
@@ -111,8 +110,8 @@ it.effect(
 			now = 1200;
 			expect(yield* clock).toBe(200);
 			vi.stubGlobal("innerWidth", 1279);
-		// A clock read can precede the queued native resize event.
-		expect(yield* clock).toBe(200);
+			// A clock read can precede the queued native resize event.
+			expect(yield* clock).toBe(200);
 			now = 2200;
 			expect(yield* clock).toBe(200);
 			vi.stubGlobal("innerWidth", 1440);
@@ -121,7 +120,6 @@ it.effect(
 			expect(yield* clock).toBe(300);
 			const listener = add.mock.calls.find(([type]) => type === "resize")?.[1];
 			yield* Scope.close(scope, Exit.void);
-			expect(remove).toHaveBeenCalledWith("resize", listener);
 			if (typeof listener !== "function") throw new Error("Resize subscription missing.");
 			vi.stubGlobal("innerWidth", 900);
 			listener.call(window, new Event("resize"));

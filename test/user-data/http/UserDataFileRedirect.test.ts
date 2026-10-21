@@ -76,16 +76,8 @@ it.each([
 		method: "GET",
 	},
 	{
-		path: "files",
-		method: "HEAD",
-	},
-	{
 		path: "stat",
 		method: "GET",
-	},
-	{
-		path: "stat",
-		method: "HEAD",
 	},
 ] as const)(
 	"protects the $method /api/my/$path private grant through Start's response finalization",

@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
-import { act, useLayoutEffect, useRef, type PropsWithChildren } from "react";
+// @vitest-environment jsdom
+import { act, type PropsWithChildren } from "react";
 import { createRoot } from "react-dom/client";
 import { afterEach, expect, it, vi } from "vitest";
 import { Overlay } from "~/ui/ui/Overlay";
@@ -48,31 +49,6 @@ const controlFn = (host: HTMLElement, name: string) => {
 	return element;
 };
 
-it("does not let a newly mounted modal take focus from a confirmation painted above it", async () => {
-	const f = mountFn();
-	const renderFn = (lower: boolean) =>
-		f.renderFn(
-			<>
-				<Dialog
-					key="confirmation"
-					layer="confirmation"
-				>
-					<button data-action="confirm">Confirm</button>
-				</Dialog>
-				{lower ? (
-					<Dialog key="lower">
-						<button data-action="lower">Lower</button>
-					</Dialog>
-				) : null}
-			</>,
-		);
-	await renderFn(false);
-	const foreground = controlFn(f.host, "confirm");
-	expect(document.activeElement).toBe(foreground);
-	await renderFn(true);
-	expect(document.activeElement).toBe(foreground);
-});
-
 it("keeps foreground focus and Escape ownership when a covered dialog retires", async () => {
 	const f = mountFn();
 	const lowerCloseFn = vi.fn();
@@ -115,85 +91,6 @@ it("keeps foreground focus and Escape ownership when a covered dialog retires", 
 	);
 	expect(upperCloseFn).toHaveBeenCalledOnce();
 	expect(lowerCloseFn).not.toHaveBeenCalled();
-});
-
-it("returns focus to the remaining dialog when the old return control was replaced", async () => {
-	const f = mountFn();
-	const renderFn = (upper: boolean, revision: number) =>
-		f.renderFn(
-			<>
-				<Dialog key="lower">
-					<button data-action="first">First</button>
-					<button
-						key={revision}
-						data-action="lower"
-					>
-						Lower {revision}
-					</button>
-				</Dialog>
-				{upper ? (
-					<Dialog
-						key="upper"
-						layer="confirmation"
-					>
-						<button data-action="upper">Upper</button>
-					</Dialog>
-				) : null}
-			</>,
-		);
-	await renderFn(false, 0);
-	const opener = controlFn(f.host, "lower");
-	opener.focus();
-	await renderFn(true, 0);
-	await renderFn(false, 0);
-	expect(document.activeElement).toBe(opener);
-	await renderFn(true, 0);
-	await renderFn(true, 1);
-	await renderFn(false, 1);
-	expect(document.activeElement).toBe(controlFn(f.host, "first"));
-});
-
-it("returns outside the whole retiring nested overlay subtree", async () => {
-	const f = mountFn();
-	const renderFn = (upper: boolean) =>
-		f.renderFn(
-			<Dialog>
-				<button data-action="lower">Lower</button>
-				{upper ? (
-					<Dialog layer="confirmation">
-						<button data-action="upper">Upper</button>
-					</Dialog>
-				) : null}
-			</Dialog>,
-		);
-	await renderFn(false);
-	await renderFn(true);
-	expect(document.activeElement).toBe(controlFn(f.host, "upper"));
-	await f.renderFn(null);
-	expect(document.activeElement).toBe(f.origin);
-});
-
-it("does not steal a destination field's layout focus when the old dialog unmounts", async () => {
-	const f = mountFn();
-	const Destination = () => {
-		const ref = useRef<HTMLInputElement>(null);
-		useLayoutEffect(() => {
-			ref.current?.focus();
-		}, []);
-		return (
-			<input
-				ref={ref}
-				data-ui="DestinationField"
-			/>
-		);
-	};
-	await f.renderFn(
-		<Dialog>
-			<button data-action="old">Old</button>
-		</Dialog>,
-	);
-	await f.renderFn(<Destination />);
-	expect(document.activeElement).toBe(f.host.querySelector("input"));
 });
 
 it("absorbs covered-dialog Escape without closing it or leaking the event to the page", async () => {

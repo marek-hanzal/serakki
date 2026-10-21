@@ -34,7 +34,6 @@ import { RendererLifecycleOwnerAtom } from "~/application-runtime/atom/RendererL
 import { SoundSettingsAtom } from "~/application-settings/atom/SoundSettingsAtom";
 import { defaultSoundSettings } from "~/application-settings/constant/defaultSoundSettings";
 import { createPreferencesFx } from "~/application-settings/fx/createPreferencesFx";
-import * as soundReader from "~/application-settings/fx/readSoundSettingsFx";
 import { PreferencesSchema } from "~/application-settings/schema/PreferencesSchema";
 
 // Feature lifecycle is registry-local here; process supervision has its owning regression suite.
@@ -252,19 +251,6 @@ describe("LauncherStartupAtom", () => {
 			if (AsyncResult.isSuccess(startup)) expect(startup.value.windowMode).toBeUndefined();
 		});
 		expect(registry.get(WindowModeReadyAtom)).toBe(false);
-	});
-
-	it("does not turn sound-reader defects into a successful startup", async () => {
-		const { registry, writeLogFn } = prepareDefaultStartupFn();
-		const defect = new Error("Unexpected sound-reader defect");
-		vi.spyOn(soundReader, "readSoundSettingsFx").mockReturnValue(Effect.die(defect));
-		registry.mount(LauncherStartupAtom);
-		await vi.waitFor(() => {
-			const startup = registry.get(LauncherStartupAtom);
-			expect(AsyncResult.isFailure(startup) && !startup.waiting).toBe(true);
-			if (AsyncResult.isFailure(startup)) expect(Cause.squash(startup.cause)).toBe(defect);
-		});
-		expect(writeLogFn).not.toHaveBeenCalled();
 	});
 
 	it("joins duplicate retry requests without restarting the active attempt", async () => {

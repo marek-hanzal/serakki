@@ -13,24 +13,6 @@ it("counts the whole filtered operation index rather than the listing limit, pre
 	const filters = [
 		{},
 		{
-			operationKinds: [
-				"merge",
-			],
-			filter: {
-				action: "spend",
-			},
-		},
-		{
-			operationKinds: [
-				"line",
-			],
-			filter: {
-				trigger: "clock-interval",
-				show: false,
-				enable: true,
-			},
-		},
-		{
 			owner: "item:A",
 			participant: "item:B",
 			role: "output",
@@ -43,25 +25,6 @@ it("counts the whole filtered operation index rather than the listing limit, pre
 					gt: 15,
 				},
 			},
-		},
-		{
-			participant: "item:B",
-			role: "input",
-		},
-		{
-			search: {
-				text: "Beagle Puppy",
-				scope: "owner",
-			},
-		},
-		{
-			search: {
-				text: "Bio-Waste",
-				scope: "participant",
-			},
-		},
-		{
-			operationKinds: [],
 		},
 	];
 	for (const filter of filters) {

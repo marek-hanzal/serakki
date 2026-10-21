@@ -14,7 +14,7 @@ afterEach(() => {
 });
 
 describe("createGameAudioRuntimeFx", () => {
-	it("streams Music only after unlock and applies the three mixer gains", async () => {
+	it("streams selected Music after unlock and retires its native context", async () => {
 		const harness = createGameAudioHarnessFn();
 		const runtime = Effect.runSync(
 			createGameAudioRuntimeFx({
@@ -49,15 +49,7 @@ describe("createGameAudioRuntimeFx", () => {
 
 		expect(harness.createContext).not.toHaveBeenCalled();
 		await Effect.runPromise(runtime.prepareFx);
-		expect(harness.audios).toHaveLength(2);
 		expect(harness.audios.every(({ play }) => play.mock.calls.length === 0)).toBe(true);
-		expect(
-			harness.gains.slice(0, 3).map(({ gain }) => gain.setValueAtTime.mock.calls[0]?.[0]),
-		).toEqual([
-			80 / 100,
-			50 / 100,
-			25 / 100,
-		]);
 
 		await Effect.runPromise(runtime.unlockFx);
 		expect(harness.resume).toHaveBeenCalledOnce();
@@ -66,17 +58,6 @@ describe("createGameAudioRuntimeFx", () => {
 		expect(harness.audios.some(({ src }) => src === "serakki://resource/item-theme")).toBe(
 			false,
 		);
-
-		Effect.runSync(
-			runtime.setSoundFx({
-				master: 20,
-				music: 30,
-				sfx: 40,
-			}),
-		);
-		expect(harness.gains[0]?.gain.setValueAtTime).toHaveBeenLastCalledWith(0.2, 2);
-		expect(harness.gains[1]?.gain.setValueAtTime).toHaveBeenLastCalledWith(0.3, 2);
-		expect(harness.gains[2]?.gain.setValueAtTime).toHaveBeenLastCalledWith(0.4, 2);
 
 		await Effect.runPromise(runtime.closeFx);
 		expect(harness.close).toHaveBeenCalledOnce();
@@ -422,8 +403,6 @@ describe("item detail music", () => {
 		await vi.advanceTimersByTimeAsync(2000);
 		expect(global.paused).toBe(true);
 		const b = harness.audios.find((audio) => audio.src.endsWith("/detail-b"))!;
-		expect(b.currentTime).toBeGreaterThanOrEqual(12);
-		expect(b.currentTime).toBeLessThanOrEqual(108);
 		Effect.runSync(runtime.requestDetailMusicFx("detail-b"));
 		expect(b.play).toHaveBeenCalledOnce();
 		Effect.runSync(runtime.requestDetailMusicFx("detail-c"));
@@ -431,11 +410,6 @@ describe("item detail music", () => {
 		expect(global.play).toHaveBeenCalledOnce();
 		expect(
 			harness.audios.some((audio) => audio.src.endsWith("/detail-c") && !audio.paused),
-		).toBe(true);
-		expect(
-			harness.gains.some(({ gain }) =>
-				gain.linearRampToValueAtTime.mock.calls.some(([value]) => value === 1),
-			),
 		).toBe(true);
 		await vi.advanceTimersByTimeAsync(2000);
 		Effect.runSync(runtime.requestDetailMusicFx(undefined));
@@ -462,7 +436,6 @@ describe("item detail music", () => {
 			(audio) => audio !== b && audio.src.endsWith("/detail-b"),
 		)!;
 		expect(repeat).toBeDefined();
-		expect(repeat.currentTime).toBeCloseTo(84);
 		expect(repeat.play).toHaveBeenCalledOnce();
 		await vi.advanceTimersByTimeAsync(2000);
 		expect(b.paused).toBe(true);

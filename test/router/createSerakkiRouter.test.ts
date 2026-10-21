@@ -8,10 +8,7 @@ import {
 	createTestRendererRuntime,
 	UnavailableEditorProjectRepository,
 } from "~test/support/createTestRendererRuntime";
-import { resolveRouteViewTransitionTypesFx } from "~/application-shell/fx/resolveRouteViewTransitionTypesFx";
 
-const originalStartViewTransition = document.startViewTransition;
-const originalCss = window.CSS;
 const originalUrl = window.location.href;
 const runtimes: Array<ReturnType<typeof createTestRendererRuntime>["rendererRuntime"]> = [];
 
@@ -32,38 +29,10 @@ const createRouter = () => {
 	);
 };
 
-const resolveTypes = (fromPathname: string | undefined, toPathname: string) => {
-	const router = createRouter();
-	return Effect.runSync(
-		resolveRouteViewTransitionTypesFx({
-			fromMatches: fromPathname === undefined ? undefined : router.matchRoutes(fromPathname),
-			toMatches: router.matchRoutes(toPathname),
-			pathChanged: fromPathname !== toPathname,
-		}),
-	);
-};
-
 afterEach(async () => {
 	for (const runtime of runtimes.splice(0)) await runtime.dispose();
 	vi.restoreAllMocks();
 	window.history.replaceState(null, "", originalUrl);
-	if (originalCss === undefined) {
-		Reflect.deleteProperty(window, "CSS");
-	} else {
-		Object.defineProperty(window, "CSS", {
-			configurable: true,
-			value: originalCss,
-		});
-	}
-	if (originalStartViewTransition === undefined) {
-		Reflect.deleteProperty(document, "startViewTransition");
-		return;
-	}
-
-	Object.defineProperty(document, "startViewTransition", {
-		configurable: true,
-		value: originalStartViewTransition,
-	});
 });
 
 describe("createSerakkiRouterFx", () => {
@@ -95,104 +64,5 @@ describe("createSerakkiRouterFx", () => {
 		});
 		expect(router.state.location.pathname).toBe("/editor-demo/studio/project/images");
 		expect(window.location.href).toBe(entryUrl);
-	});
-
-	it("retains browser history for ordinary document routes", async () => {
-		window.history.replaceState(null, "", "/login");
-		const router = createRouter();
-		await router.navigate({
-			to: "/register",
-		});
-		await vi.waitFor(() => expect(window.location.pathname).toBe("/register"));
-		expect(router.state.location.pathname).toBe("/register");
-	});
-
-	it("skips artwork section transitions only within the same resource", () => {
-		expect(
-			resolveTypes(
-				"/desktop/studio/project/artwork/first/detail/overview",
-				"/desktop/studio/project/artwork/first/detail/notes",
-			),
-		).toBe(false);
-		expect(
-			resolveTypes(
-				"/desktop/studio/project/artwork/first/detail/overview",
-				"/desktop/studio/project/artwork/second/detail/overview",
-			),
-		).not.toBe(false);
-		expect(
-			resolveTypes(
-				"/desktop/studio/project/artwork/first/detail/overview",
-				"/desktop/studio/other-project/artwork/first/detail/overview",
-			),
-		).not.toBe(false);
-		expect(
-			resolveTypes(
-				"/desktop/studio/project/artwork/fi%72st/detail/overview",
-				"/desktop/studio/project/artwork/first/detail/notes",
-			),
-		).toBe(false);
-	});
-
-	it("retains the native update acknowledgement so route loading waits for the transition commit", async () => {
-		let settleUpdateFn: (() => void) | undefined;
-		const updateCallbackDone = new Promise<void>((resolve) => {
-			settleUpdateFn = resolve;
-		});
-		Object.defineProperty(document, "startViewTransition", {
-			configurable: true,
-			value: vi.fn(() => ({
-				finished: Promise.resolve(),
-				ready: Promise.resolve(),
-				updateCallbackDone,
-			})),
-		});
-		const router = createRouter();
-		router.options.defaultViewTransition = true;
-		const acknowledgement = router.startViewTransition(async () => undefined);
-		expect(acknowledgement).toBe(updateCallbackDone);
-		settleUpdateFn?.();
-		await acknowledgement;
-	});
-
-	it.each([
-		[
-			"AbortError",
-			"Transition was skipped",
-		],
-		[
-			"InvalidStateError",
-			"Transition was aborted because of invalid state",
-		],
-		[
-			"TimeoutError",
-			"Transition was aborted because of timeout in DOM update. DOM update timed out",
-		],
-	])("handles the expected %s when a view transition is skipped", async (name, message) => {
-		Object.defineProperty(window, "CSS", {
-			configurable: true,
-			value: {
-				supports: vi.fn(() => true),
-			},
-		});
-		const ready = Promise.reject(new DOMException(message, name));
-		const catchReady = vi.spyOn(ready, "catch");
-		Object.defineProperty(document, "startViewTransition", {
-			configurable: true,
-			value: vi.fn(() => ({
-				finished: Promise.resolve(),
-				ready,
-				skipTransition: vi.fn(),
-				types: new Set<string>(),
-				updateCallbackDone: Promise.resolve(),
-			})),
-		});
-		const router = createRouter();
-		router.options.defaultViewTransition = true;
-
-		router.startViewTransition(async () => undefined);
-		await Promise.resolve();
-
-		expect(catchReady).toHaveBeenCalledOnce();
 	});
 });

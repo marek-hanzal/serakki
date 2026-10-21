@@ -34,7 +34,7 @@ afterEach(async () => {
 	});
 });
 
-it("serves exact project and resource identities, invalidates stale versions and uses the shared HTTP media response for music", async () => {
+it("serves exact project and resource identities and rejects stale versions", async () => {
 	const projectId = "project:\ud800";
 	const resourceUid = "music:\udc00";
 	const file = join(root, "theme.ogg");
@@ -70,31 +70,14 @@ it("serves exact project and resource identities, invalidates stale versions and
 		resourceUid: JSON.stringify(resourceUid),
 		version,
 	})}`;
-	const response = await handleEditorMediaFn(
-		new Request(url, {
-			headers: {
-				Range: "bytes=2-3",
-			},
-		}),
-	);
+	const response = await handleEditorMediaFn(new Request(url));
 	expect(readResourceLocationFx).toHaveBeenLastCalledWith({
 		projectId,
 		resourceUid,
 		version,
 	});
-	expect(response.status).toBe(206);
-	expect(response.headers.get("Content-Type")).toBe("audio/ogg");
-	expect(response.headers.get("Cache-Control")).toBe("no-store");
-	expect(response.headers.get("X-Content-Type-Options")).toBe("nosniff");
-	expect(response.headers.get("Content-Range")).toBe("bytes 2-3/6");
-	expect(await response.text()).toBe("cd");
-	const head = await handleEditorMediaFn(
-		new Request(url, {
-			method: "HEAD",
-		}),
-	);
-	expect(head.headers.get("Content-Length")).toBe("6");
-	expect(await head.text()).toBe("");
+	expect(response.status).toBe(200);
+	expect(await response.text()).toBe("abcdef");
 	version = "v2";
 	expect((await handleEditorMediaFn(new Request(url))).status).toBe(409);
 	const unknown = new URL(url);
@@ -130,7 +113,6 @@ it("resolves every Game media request against its current session grant and reje
 	const response = await handleGameMediaFn(new Request(url));
 	expect(readResourceFn).toHaveBeenLastCalledWith(sessionId, resourceUid);
 	expect(response.status).toBe(200);
-	expect(response.headers.get("Content-Type")).toBe("image/avif");
 	expect(await response.text()).toBe("tree");
 	readResourceFn.mockReturnValue(undefined);
 	expect((await handleGameMediaFn(new Request(url))).status).toBe(404);

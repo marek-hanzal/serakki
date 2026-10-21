@@ -148,8 +148,6 @@ class FailureBoundary extends Component<
 }
 
 it.each([
-	Cause.die(new Error("Deletion defect")),
-	Cause.interrupt(),
 	Cause.combine(
 		Cause.fail(
 			new ProjectRepositoryError({

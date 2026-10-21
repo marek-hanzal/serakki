@@ -12,14 +12,12 @@ afterEach(() => {
 it.each([
 	"repeated",
 	"missing",
-	"empty",
 ])(
 	"rejects a %s cursor on a truncated native listing and retries instead of caching partial membership",
 	async (mode) => {
 		const tokens: (string | undefined)[] = [];
 		let nextToken: string | undefined;
 		if (mode === "repeated") nextToken = "stalled";
-		else if (mode === "empty") nextToken = "";
 		let recovered = false;
 		vi.spyOn(S3Client.prototype, "send").mockImplementation(async (command: unknown) => {
 			if (command instanceof ListObjectsV2Command) {

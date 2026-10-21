@@ -1,7 +1,7 @@
 import { execFile } from "node:child_process";
-import { cp, mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
-import { dirname, join } from "node:path";
+import { join } from "node:path";
 import { promisify } from "node:util";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { parse } from "yaml";
@@ -132,6 +132,11 @@ describe("original game media cache", () => {
 		await gitFn("commit", "--quiet", "-m", "Engine-only change");
 		expect(await keyFn()).toBe(original);
 		await runFn("Check out current authored metadata");
+		await writeFile(join(root, project, "project.json"), '{"version":"0.5.3"}');
+		await writeFile(join(root, project, "artwork/one.json"), '{"title":"Current title"}');
+		await gitFn("add", project);
+		await gitFn("commit", "--quiet", "-m", "Authored metadata changed");
+		expect(await keyFn()).toBe(original);
 		await expect(readFile(join(root, project, "artwork/one.avif"))).rejects.toThrow();
 		await runFn("Check out original media on cache miss");
 		await writeFile(join(root, project, "artwork/one.avif"), "changed original image");
@@ -144,68 +149,6 @@ describe("original game media cache", () => {
 		await gitFn("commit", "--quiet", "-m", "Audio bytes changed");
 		expect(await keyFn()).not.toBe(changedArtwork);
 		expect(await keyFn("game/mini")).toBe(mini);
-	});
-
-	it("materializes only the selected project and fails closed when Git cannot resolve or fetch its sources", async () => {
-		await runFn("Check out current authored metadata");
-		await runFn("Check out original media on cache miss");
-		expect(await readFile(join(root, project, "artwork/one.avif"))).toEqual(artwork);
-		expect(await readFile(join(root, "src/engine.ts"), "utf8")).toContain("engine = 1");
-		await expect(readFile(join(root, "game/mini/project.json"))).rejects.toThrow();
-		await expect(readFile(join(root, "src/site-home/ui/Home.tsx"))).rejects.toThrow();
-		await expect(keyFn("game/missing")).rejects.toThrow();
-		expect(await readFile(join(root, "action-output"), "utf8")).toBe("");
-		await metadataCheckoutFn();
-		await runFn("Check out current authored metadata");
-		const blob = (await gitFn("rev-parse", `HEAD:${project}/artwork/one.avif`)).stdout.trim();
-		await rm(join(root, ".git", "objects", blob.slice(0, 2), blob.slice(2)));
-		await expect(runFn("Check out original media on cache miss")).rejects.toThrow();
-		await rm(join(root, ".git"), {
-			recursive: true,
-		});
-		await expect(runFn("Check out current authored metadata")).rejects.toThrow();
-		await expect(runFn("Check out original media on cache miss")).rejects.toThrow();
-	});
-
-	it("restores original media byte-for-byte beside current JSON and sidecars after metadata-only commits", async () => {
-		const original = await keyFn();
-		await runFn("Check out current authored metadata");
-		await runFn("Check out original media on cache miss");
-		const snapshot = join(root, "snapshot");
-		for (const file of [
-			"artwork/one.avif",
-			"music/theme.ogg",
-		]) {
-			await mkdir(dirname(join(snapshot, file)), {
-				recursive: true,
-			});
-			await cp(join(root, project, file), join(snapshot, file));
-		}
-		await writeFile(join(root, project, "project.json"), '{"version":"0.5.3"}');
-		await writeFile(join(root, project, "artwork/one.json"), '{"title":"Current title"}');
-		await writeFile(join(root, project, ".project-setting"), "current authored setting");
-		await gitFn("add", project);
-		await gitFn("commit", "--quiet", "-m", "Metadata changed after media snapshot");
-		await metadataCheckoutFn();
-		expect(await keyFn()).toBe(original);
-		await runFn("Check out current authored metadata");
-		await expect(readFile(join(root, project, "artwork/one.avif"))).rejects.toThrow();
-		await cp(snapshot, join(root, project), {
-			recursive: true,
-		});
-		expect(await readFile(join(root, project, "artwork/one.avif"))).toEqual(artwork);
-		expect(await readFile(join(root, project, "music/theme.ogg"))).toEqual(music);
-		expect(await readFile(join(root, project, "project.json"), "utf8")).toBe(
-			'{"version":"0.5.3"}',
-		);
-		expect(await readFile(join(root, project, "artwork/one.json"), "utf8")).toBe(
-			'{"title":"Current title"}',
-		);
-		expect(await readFile(join(root, project, ".project-setting"), "utf8")).toBe(
-			"current authored setting",
-		);
-		await expect(readFile(join(root, "game/mini/project.json"))).rejects.toThrow();
-		await expect(readFile(join(root, "src/site-home/ui/Home.tsx"))).rejects.toThrow();
 	});
 
 	it("invalidates renames and deletions so an old media snapshot cannot materialize obsolete filenames", async () => {

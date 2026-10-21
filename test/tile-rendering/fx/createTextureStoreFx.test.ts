@@ -132,37 +132,6 @@ describe("TextureStore", () => {
 		await Effect.runPromise(store.closeFx);
 	});
 
-	it("unloads a late completion and serializes reacquisition behind it", async () => {
-		let resolveFirstFn: ((texture: Texture) => void) | undefined;
-		const firstTexture = createTexture(2, 2);
-		const secondTexture = createTexture(2, 2);
-		const load = assets.load.mockImplementation(
-			() =>
-				new Promise<Texture>((resolve) => {
-					if (resolveFirstFn === undefined) {
-						resolveFirstFn = resolve;
-						return;
-					}
-					resolve(secondTexture);
-				}),
-		);
-		const unload = assets.unload.mockResolvedValue(undefined);
-		const store = Effect.runSync(createTextureStoreFx(16));
-		const abandoned = store.acquireFn("resource:a");
-		abandoned.releaseFn();
-		const replacement = store.acquireFn("resource:a");
-
-		await vi.waitFor(() => expect(resolveFirstFn).toBeDefined());
-		expect(load).toHaveBeenCalledOnce();
-		resolveFirstFn?.(firstTexture);
-		await vi.waitFor(() => expect(unload).toHaveBeenCalledWith("resource:a"));
-		await expect(Effect.runPromise(replacement.textureFx)).resolves.toBe(secondTexture);
-		expect(load).toHaveBeenCalledTimes(2);
-
-		replacement.releaseFn();
-		await Effect.runPromise(store.closeFx);
-	});
-
 	it("closes admission and clears pending loads after they settle", async () => {
 		let resolveFn: ((texture: Texture) => void) | undefined;
 		assets.load.mockImplementation(

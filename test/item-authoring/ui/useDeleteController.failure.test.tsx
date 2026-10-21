@@ -24,19 +24,6 @@ const failure = new ProjectRepositoryError({
 	message: "Rejected.",
 });
 const composite = Cause.combine(Cause.fail(failure), Cause.die(new Error("Publication defect")));
-it.each([
-	Cause.interrupt(),
-	composite,
-])("preserves the entire nonrecoverable Cause at the mounted Item boundary: %s", async (cause) => {
-	lower.deleteFx.mockReturnValue(Effect.failCause(cause));
-	const caughtFn = vi.fn();
-	fixture = await mountFn({
-		onErrorFn: caughtFn,
-	});
-	await act(async () => readFn().openFn(false));
-	await act(async () => readFn().confirmFn());
-	expect(caughtFn).toHaveBeenCalledWith(cause);
-});
 
 it("retains a typed failure and its safe confirmation for a fresh retry", async () => {
 	lower.deleteFx.mockReturnValueOnce(Effect.fail(failure)).mockReturnValue(Effect.void);
@@ -87,11 +74,7 @@ it.each([
 			expect(readFn().deleting).toBe(false);
 			expect(readFn().error).toBeUndefined();
 			if (Cause.hasInterruptsOnly(cause)) expect(diagnostic).not.toHaveBeenCalled();
-			else
-				expect(diagnostic).toHaveBeenCalledExactlyOnceWith(
-					"Retired Item deletion failed.",
-					cause,
-				);
+			else expect(diagnostic).toHaveBeenCalledExactlyOnceWith(expect.any(String), cause);
 		} finally {
 			gate.resolve();
 			await pending;

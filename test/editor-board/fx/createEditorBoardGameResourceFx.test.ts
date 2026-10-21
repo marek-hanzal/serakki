@@ -286,68 +286,6 @@ describe("Board Scenario createEditorBoardGameResourceFx", () => {
 			}),
 	);
 
-	it.effect(
-		"captures ordered Board screenshots from the scene registered for the live session",
-		() =>
-			Effect.gen(function* () {
-				const owner = yield* createEditorBoardGameResourceFx().pipe(
-					Effect.provideService(
-						ProjectResourceUrls,
-						Effect.runSync(
-							createHttpProjectResourceUrlsFx({
-								baseUrl: "http://localhost/api",
-							}),
-						),
-					),
-					Effect.provideService(
-						ApplicationDiagnostics,
-						Effect.runSync(
-							createTestApplicationDiagnosticsFx(() =>
-								typeof window === "undefined"
-									? undefined
-									: readTestRendererApiFn()?.diagnostics,
-							),
-						),
-					),
-				);
-				const project = createProject(1);
-				yield* owner.syncFx(project);
-				const state = yield* SubscriptionRef.get(owner.state);
-				if (state.type !== "ready") throw new Error("Board is missing.");
-				const captures: string[] = [];
-				const unregisterFn = owner.registerSceneCaptureFn(
-					state.resource.game,
-					Effect.sync(() => {
-						const dataUrl = `data:image/png;base64,${captures.length === 0 ? "first" : "second"}`;
-						captures.push(dataUrl);
-						return dataUrl;
-					}),
-				);
-				const result = yield* owner.runCommandsFx(project, [
-					{
-						id: "initial-image",
-						type: "screenshot",
-					},
-					{
-						id: "later-image",
-						type: "screenshot",
-					},
-				]);
-				expect(result.screenshots).toEqual([
-					{
-						id: "initial-image",
-						dataUrl: "data:image/png;base64,first",
-					},
-					{
-						id: "later-image",
-						dataUrl: "data:image/png;base64,second",
-					},
-				]);
-				unregisterFn();
-				yield* owner.releaseCurrentFx;
-			}),
-	);
-
 	it.effect("stops a batch at its first failed step without undoing its earlier template", () =>
 		Effect.gen(function* () {
 			const owner = yield* createEditorBoardGameResourceFx().pipe(

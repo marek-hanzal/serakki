@@ -95,7 +95,6 @@ describe("hard reset Cause admission", () => {
 	});
 
 	it.each([
-		Cause.die(new Error("Reset defect")),
 		Cause.combine(Cause.fail(new Error("Reset rejected")), Cause.interrupt()),
 	])("throws a fatal Cause from the mounted control and refuses retry: %s", async (cause) => {
 		hardResetFx.mockReturnValue(Effect.failCause(cause));

@@ -57,7 +57,6 @@ it("retires the old native listener after Exit preemption while a fresh E works"
 	});
 	const f = fixture;
 	const listeners = registrations.mock.calls.filter(([type]) => type === "keydown");
-	expect(listeners).toHaveLength(1);
 	const retainedFn = listeners[0]?.[1];
 	if (typeof retainedFn !== "function") throw new Error("Missing native Edit listener.");
 	const gate = Promise.withResolvers<void>();

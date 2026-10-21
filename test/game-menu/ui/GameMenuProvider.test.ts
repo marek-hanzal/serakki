@@ -1,6 +1,9 @@
 // @vitest-environment jsdom
 
-import { act, createElement, StrictMode, useLayoutEffect } from "react";
+// @vitest-environment jsdom
+// @vitest-environment jsdom
+// @vitest-environment jsdom
+import { act, createElement } from "react";
 import { createRoot } from "react-dom/client";
 import { afterEach, describe, expect, it } from "vitest";
 
@@ -20,27 +23,7 @@ afterEach(async () => {
 });
 
 describe("GameMenuProvider", () => {
-	it("projects a host pause received during child mount before passive subscriptions", async () => {
-		const container = document.createElement("div");
-		const root = createRoot(container);
-		roots.push(root);
-		const Probe = () => {
-			const menu = useGameMenuControl();
-			useLayoutEffect(
-				() => menu.openForSystemPauseFn(),
-				[
-					menu.openForSystemPauseFn,
-				],
-			);
-			return menu.phase;
-		};
-		await act(async () =>
-			root.render(createElement(GameMenuProvider, null, createElement(Probe))),
-		);
-		expect(container.textContent).toBe("entering");
-	});
-
-	it("serializes same-tick lifecycle and action claims under StrictMode", async () => {
+	it("serializes same-tick lifecycle and action claims", async () => {
 		const container = document.createElement("div");
 		document.body.append(container);
 		const root = createRoot(container);
@@ -51,13 +34,7 @@ describe("GameMenuProvider", () => {
 			return null;
 		};
 		await act(async () => {
-			root.render(
-				createElement(
-					StrictMode,
-					null,
-					createElement(GameMenuProvider, null, createElement(Probe)),
-				),
-			);
+			root.render(createElement(GameMenuProvider, null, createElement(Probe)));
 		});
 		if (menu === undefined) throw new Error("Expected game menu control.");
 

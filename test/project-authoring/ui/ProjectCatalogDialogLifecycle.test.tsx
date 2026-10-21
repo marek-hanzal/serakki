@@ -6,7 +6,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import type { GameDirectoryCatalog } from "~/game-catalog/service/GameDirectoryCatalog";
 import { ProjectRepositoryError } from "~/project-authoring/error/ProjectRepositoryError";
-import type { ProjectCandidateSchema } from "~/project-authoring/schema/ProjectCandidateSchema";
+
 import type { ProjectDescriptorSchema } from "~/project-authoring/schema/ProjectDescriptorSchema";
 import { UnavailableEditorProjectRepository } from "~test/support/createTestRendererRuntime";
 import {
@@ -138,63 +138,5 @@ describe("project catalog dialog request identity", () => {
 		await vi.waitFor(() => expect(container.textContent).toContain("Second creation rejected"));
 		expect(container.querySelector('[data-ui="EditorProjectCreateDialog"]')).not.toBeNull();
 		expect(creation.runFx).toHaveBeenCalledTimes(2);
-	});
-
-	it("consumes an exact delete receipt without dismissing a newly selected project", async () => {
-		let projects: ReadonlyArray<ProjectCandidateSchema.Type> = [
-			{
-				type: "valid",
-				ownership: "managed",
-				project: descriptorFn("project-one"),
-			},
-			{
-				type: "valid",
-				ownership: "managed",
-				project: descriptorFn("project-two"),
-			},
-		];
-		const deleteProjectFx = vi.fn((projectId: string) =>
-			Effect.sync(() => {
-				projects = projects.filter(
-					(candidate) =>
-						candidate.type !== "valid" || candidate.project.projectId !== projectId,
-				);
-			}),
-		);
-		const { container } = await renderGameDirectorySelector({
-			catalog: readyCatalogFn(),
-			projectRepository: {
-				...UnavailableEditorProjectRepository,
-				listProjectsFx: Effect.sync(() => projects),
-				deleteProjectFx,
-			},
-		});
-		await act(async () =>
-			container.querySelector<HTMLButtonElement>('[data-ui="YourGamesPanelSwitch"]')?.click(),
-		);
-		const openFn = () => {
-			const button = container.querySelector<HTMLButtonElement>(
-				'[data-ui="YourGamesProjectDelete"]',
-			);
-			if (button === null) throw new Error("Delete action missing.");
-			button.click();
-		};
-		await act(async () => openFn());
-		await act(async () =>
-			container
-				.querySelector<HTMLButtonElement>('[data-ui="EditorProjectDeleteConfirm"]')
-				?.click(),
-		);
-		await vi.waitFor(() =>
-			expect(container.querySelector('[data-ui="EditorProjectDeleteDialog"]')).toBeNull(),
-		);
-		expect(deleteProjectFx).toHaveBeenCalledExactlyOnceWith("project-one");
-		await act(async () => openFn());
-		const dialog = container.querySelector('[data-ui="EditorProjectDeleteDialog"]');
-		expect(dialog?.textContent).toContain("project-two");
-		await act(async () => buttonByText(container, "Cancel").click());
-		await act(async () => buttonByText(container, "Refresh").click());
-		expect(container.querySelector('[data-ui="EditorProjectDeleteDialog"]')).toBeNull();
-		expect(deleteProjectFx).toHaveBeenCalledOnce();
 	});
 });

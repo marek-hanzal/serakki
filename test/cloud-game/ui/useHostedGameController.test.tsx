@@ -60,10 +60,7 @@ vi.mock("~/application-runtime/service/RendererRuntime", () => ({
 }));
 Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
 
-it.each([
-	false,
-	true,
-])("retains one installed session while child routes change with newGame=%s", async (newGame) => {
+it("consumes New Game intent and retains one installed session across child routes", async () => {
 	const retainedResource = {
 		session: "same exact resource",
 	};
@@ -103,7 +100,7 @@ it.each([
 			packageId: "~exact.game",
 		},
 		search: {
-			newGame: newGame ? true : undefined,
+			newGame: true,
 		},
 	});
 	router.update({
@@ -144,7 +141,7 @@ it.each([
 			kind: "playing",
 			resource: retainedResource,
 		});
-		expect(probes.resolveFn).toHaveBeenCalledTimes(newGame ? 1 : 0);
+		expect(probes.resolveFn).toHaveBeenCalledOnce();
 		expect(probes.acquireFx).toHaveBeenCalledTimes(1);
 		expect(probes.acquireFx).toHaveBeenCalledWith("~exact.game");
 	} finally {

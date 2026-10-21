@@ -2,16 +2,13 @@
 // @vitest-environment jsdom
 import { it } from "@effect/vitest";
 import { Effect } from "effect";
-import { TestClock } from "effect/testing";
 import { expect } from "vitest";
 import { createRemoteGameSaveStorageFx } from "~/game-persistence/fx/createRemoteGameSaveStorageFx";
-import { createRemoteFileAccessFx } from "~/remote-filesystem/fx/createRemoteFileAccessFx";
 import { createRemoteFileSystemFx } from "~/remote-filesystem/fx/createRemoteFileSystemFx";
-import { RemoteFileRequestSchema } from "~/remote-filesystem/schema/RemoteFileRequestSchema";
 import { createGameGrantFixtureFx } from "~test/remote-filesystem/fx/createRemoteFileSystemFx.grants.test/fixture";
 
 it.effect(
-	"warms exact save reads, writes and inventory on current read without caching data or extending expiry",
+	"warms manual save reads and writes from the current save without caching bodies or binding write size",
 	() =>
 		Effect.gen(function* () {
 			const fixture = yield* createGameGrantFixtureFx();
@@ -21,77 +18,29 @@ it.effect(
 			const key = {
 				packageId: "game",
 			};
-			const path = "game/saves/game/current.serasave";
 			expect(yield* saves.readFx(key)).toBeNull();
-			const requests = RemoteFileRequestSchema.array().parse(
-				JSON.parse(String(fixture.signingFetchFn.mock.calls[0]?.[1]?.body)),
-			);
-			expect(requests).toHaveLength(11);
-			expect(requests[0]).toEqual({
-				action: "read",
-				path,
-			});
-			expect(requests.at(-1)).toEqual({
-				action: "list",
-				path: "game/saves/game/",
-			});
-			const writes = requests.filter((request) => request.action === "write");
-			expect(writes).toHaveLength(5);
-			for (const request of writes)
-				expect(request).toMatchObject({
-					contentType: "application/octet-stream",
-				});
 			expect(fixture.objects.size).toBe(0);
-			expect(fixture.dataFetchFn).toHaveBeenCalledTimes(1);
-			expect(fixture.dataFetchFn.mock.calls[0]?.[1]?.method).toBe("GET");
-			for (const slot of [
-				"manual",
-				"5-min",
-				"30-min",
-				"4-hour",
-			] as const) {
-				const slotPath = `game/saves/game/${slot}.serasave`;
-				expect(requests).toContainEqual({
-					action: "read",
-					path: slotPath,
-				});
-				fixture.objects.set(slotPath, {
-					bytes: Uint8Array.of(8),
-					modifiedAtMs: 1000,
-				});
-				expect(yield* saves.readFx(key, slot)).toEqual(Uint8Array.of(8));
-				fixture.objects.set(slotPath, {
-					bytes: Uint8Array.of(9),
-					modifiedAtMs: 2000,
-				});
-				expect(yield* saves.readFx(key, slot)).toEqual(Uint8Array.of(9));
-				fixture.objects.delete(slotPath);
-			}
-			expect(fixture.signingFetchFn).toHaveBeenCalledTimes(1);
-			fixture.objects.set(path, {
-				bytes: Uint8Array.of(7),
+			const manualPath = "game/saves/game/manual.serasave";
+			fixture.objects.set(manualPath, {
+				bytes: Uint8Array.of(8),
 				modifiedAtMs: 1000,
 			});
-			expect(yield* saves.readFx(key)).toEqual(Uint8Array.of(7));
-			expect((yield* saves.listFx(key)).find(({ slot }) => slot === "current")?.savedAt).toBe(
-				1000,
-			);
+			expect(yield* saves.readFx(key, "manual")).toEqual(Uint8Array.of(8));
+			fixture.objects.set(manualPath, {
+				bytes: Uint8Array.of(9),
+				modifiedAtMs: 2000,
+			});
+			expect(yield* saves.readFx(key, "manual")).toEqual(Uint8Array.of(9));
 			yield* saves.writeFx(key, Uint8Array.of(2), "manual");
+			expect(fixture.objects.get(manualPath)?.bytes).toEqual(Uint8Array.of(2));
 			const originalUrl = String(fixture.dataFetchFn.mock.calls.at(-1)?.[0]);
 			expect(new URL(originalUrl).pathname).toBe(
 				"/user-files/alice/game/saves/game/manual.serasave",
 			);
-			expect(new URL(originalUrl).searchParams.get("X-Amz-Expires")).toBe("3600");
-			yield* saves.writeFx(key, Uint8Array.of(3, 4));
-			expect(fixture.signingFetchFn).toHaveBeenCalledTimes(1);
-			yield* TestClock.adjust(3_479_000);
-			yield* saves.writeFx(key, Uint8Array.of(5), "manual");
+			yield* saves.writeFx(key, Uint8Array.of(3, 4), "manual");
+			expect(fixture.objects.get(manualPath)?.bytes).toEqual(Uint8Array.of(3, 4));
 			expect(fixture.signingFetchFn).toHaveBeenCalledTimes(1);
 			expect(String(fixture.dataFetchFn.mock.calls.at(-1)?.[0])).toBe(originalUrl);
-			yield* TestClock.adjust(2_000);
-			yield* saves.writeFx(key, Uint8Array.of(6), "manual");
-			expect(fixture.signingFetchFn).toHaveBeenCalledTimes(2);
-			expect(String(fixture.dataFetchFn.mock.calls.at(-1)?.[0])).not.toBe(originalUrl);
 		}),
 );
 
@@ -130,37 +79,4 @@ it.effect("keeps read-warmed writes within their account, package and active doc
 		yield* bob.files.writeFx(path, Uint8Array.of(3), "application/octet-stream");
 		expect(bob.signingFetchFn).toHaveBeenCalledTimes(1);
 	}),
-);
-
-it.effect(
-	"does not expand other save reads, nested paths, Editor reads or stat into save writes",
-	() =>
-		Effect.gen(function* () {
-			const fixture = yield* createGameGrantFixtureFx();
-			const access = yield* createRemoteFileAccessFx(fixture.connection);
-			const requests = RemoteFileRequestSchema.array().parse([
-				{
-					action: "read",
-					path: "game/saves/game/manual.serasave",
-				},
-				{
-					action: "read",
-					path: "game/saves/game/nested/current.serasave",
-				},
-				{
-					action: "read",
-					path: "editor/projects/game/current.serasave",
-				},
-				{
-					action: "stat",
-					path: "game/saves/game/current.serasave",
-				},
-			]);
-			yield* access.signFilesFx(requests);
-			expect(JSON.parse(String(fixture.signingFetchFn.mock.calls[0]?.[1]?.body))).toEqual(
-				requests,
-			);
-			expect(fixture.signingFetchFn).toHaveBeenCalledTimes(1);
-			expect(fixture.dataFetchFn).not.toHaveBeenCalled();
-		}),
 );

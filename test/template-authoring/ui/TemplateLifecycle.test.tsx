@@ -6,7 +6,7 @@ import { createEditorUnsavedChangesOwnerFx } from "~/authoring-session/fx/create
 import type { EditorUnsavedChangesService } from "~/authoring-session/type/EditorUnsavedChangesService";
 import type { EditorUnsavedChangesSession } from "~/authoring-session/type/EditorUnsavedChangesSession";
 
-import { act, createElement, type ButtonHTMLAttributes, type ReactNode } from "react";
+import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { editorTestConfig } from "~test/project-authoring/support/editorTestPayload";
@@ -26,19 +26,6 @@ const state = vi.hoisted(() => {
 		current: undefined,
 	};
 	let owner: EditorUnsavedChangesService | undefined;
-	let page:
-		| {
-				discardFn: () => Promise<void>;
-				saveFn: () => Promise<boolean>;
-		  }
-		| undefined;
-	let changeWidth: ((value: number) => void) | undefined;
-	let titleControl:
-		| {
-				readonly error?: string;
-				readonly onChangeFn: (value: string) => void;
-		  }
-		| undefined;
 	return {
 		project,
 		get owner() {
@@ -48,49 +35,10 @@ const state = vi.hoisted(() => {
 		set owner(value: EditorUnsavedChangesService) {
 			owner = value;
 		},
-		get page() {
-			if (!page) throw new Error("Missing form page.");
-			return page;
-		},
-		set page(value: NonNullable<typeof page>) {
-			page = value;
-		},
-		get changeWidth() {
-			if (!changeWidth) throw new Error("Missing width control.");
-			return changeWidth;
-		},
-		set changeWidth(value: (value: number) => void) {
-			changeWidth = value;
-		},
-		get titleControl() {
-			if (!titleControl) throw new Error("Missing title control.");
-			return titleControl;
-		},
-		set titleControl(value: NonNullable<typeof titleControl>) {
-			titleControl = value;
-		},
 		save: vi.fn<(input: saveProjectConfigFx.Props) => Promise<void>>(),
 		unsaved,
-		navigate: vi.fn().mockResolvedValue(undefined),
 	};
 });
-vi.mock("~/authoring-shell/ui/useEditorShellNavigation", () => ({
-	useEditorShellNavigation: () => ({
-		enabled: true,
-		canNavigateFn: () => true,
-	}),
-}));
-
-vi.mock("~/ui/ui/LinkButton", () => ({
-	LinkButton: (props: ButtonHTMLAttributes<HTMLButtonElement>) => createElement("button", props),
-}));
-vi.mock("~/ui/ui/LinkButtonLink", () => ({
-	LinkButtonLink: ({ children }: { children: ReactNode }) =>
-		createElement("span", null, children),
-}));
-vi.mock("~/template-authoring/ui/TemplateSectionBar", () => ({
-	TemplateSectionBar: ({ actions }: { actions?: ReactNode }) => actions,
-}));
 
 vi.mock("~/authoring-session/ui/useEditorProject", () => ({
 	useEditorProject: () => state.project.current,
@@ -122,101 +70,6 @@ vi.mock("~/application-runtime/service/RendererRuntime", () => ({
 				Effect.provideService(effect, RuntimeIdentityFx, Effect.succeed("template:new")),
 				options,
 			),
-	},
-}));
-vi.mock("@tanstack/react-router", async (importOriginal) => ({
-	...(await importOriginal<typeof import("@tanstack/react-router")>()),
-	useNavigate: () => state.navigate,
-}));
-vi.mock("~/translation/ui/useTranslator", () => ({
-	useTranslator: () => ({
-		textFn: (text: string) => text,
-	}),
-}));
-vi.mock("~/board-authoring/ui/BoardGrid", () => ({
-	BoardGrid: ({ width, height }: { readonly width: number; readonly height: number }) => (
-		<div
-			data-ui="BoardGrid"
-			data-width={width}
-			data-height={height}
-		/>
-	),
-}));
-vi.mock("~/authoring-shell/ui/EditorHistoryBackButton", () => ({
-	EditorHistoryBackButton: () => null,
-}));
-vi.mock("~/ui/ui/Button", () => ({
-	Button: (props: ButtonHTMLAttributes<HTMLButtonElement>) => createElement("button", props),
-}));
-vi.mock("~/ui/ui/ButtonLink", () => ({
-	ButtonLink: ({ children, ...destination }: { children: ReactNode }) =>
-		createElement(
-			"a",
-			{
-				onClick: () => state.navigate(destination),
-			},
-			children,
-		),
-}));
-vi.mock("~/ui/ui/DangerButton", () => ({
-	DangerButton: (props: ButtonHTMLAttributes<HTMLButtonElement>) =>
-		createElement("button", props),
-}));
-vi.mock("~/ui/ui/PrimaryButtonLink", () => ({
-	PrimaryButtonLink: ({
-		children,
-		ref,
-		...destination
-	}: {
-		children: ReactNode;
-		ref: import("react").Ref<HTMLAnchorElement>;
-	}) =>
-		createElement(
-			"a",
-			{
-				ref,
-				onClick: () => state.navigate(destination),
-			},
-			children,
-		),
-}));
-
-vi.mock("~/editor-control/ui/EditorFormSectionPage", () => ({
-	EditorFormSectionPage: (
-		props: typeof state.page & {
-			children: ReactNode;
-		},
-	) => {
-		state.page = props;
-		return props.children;
-	},
-}));
-vi.mock("~/editor-control/ui/EditorTextControl", () => ({
-	EditorTextControl: ({
-		error,
-		onChangeFn,
-	}: {
-		readonly error?: string;
-		readonly onChangeFn: (value: string) => void;
-	}) => {
-		state.titleControl = {
-			error,
-			onChangeFn,
-		};
-		return null;
-	},
-}));
-
-vi.mock("~/editor-control/ui/EditorNumberControl", () => ({
-	EditorNumberControl: ({
-		label,
-		onChangeFn,
-	}: {
-		label: string;
-		onChangeFn: (value: number) => void;
-	}) => {
-		if (label === "Width") state.changeWidth = onChangeFn;
-		return null;
 	},
 }));
 
@@ -263,7 +116,6 @@ beforeEach(() => {
 	state.project.current = projectFn(1);
 	state.owner = Effect.runSync(createEditorUnsavedChangesOwnerFx());
 	state.save.mockReset().mockResolvedValue(undefined);
-	state.navigate.mockClear();
 	savedFn.mockReset();
 	state.unsaved.current = undefined;
 	container = document.createElement("div");
@@ -399,36 +251,5 @@ describe("template draft settlement", () => {
 vi.mock("~/authoring-shell/ui/useEditorFormNavigation", () => ({
 	useEditorFormNavigation: () => ({
 		canActFn: () => true,
-	}),
-}));
-vi.mock("~/template-authoring/ui/useTemplateFormNavigation", () => ({
-	useTemplateFormNavigation: ({
-		template,
-		section,
-	}: {
-		template?: TemplateSchema.Type;
-		section: string;
-	}) => ({
-		onSavedFn: state.navigate,
-		discardFn: async (missing: boolean) => {
-			if (await state.owner.requestLeaveFn())
-				await state.navigate({
-					from: "/desktop/studio/$projectId",
-					to:
-						template === undefined || missing
-							? "./templates"
-							: "./templates/$templateUid/detail/$sectionId",
-					params: {
-						projectId: "project",
-						...(template === undefined || missing
-							? {}
-							: {
-									templateUid: template.uid,
-									sectionId: section,
-								}),
-					},
-					replace: true,
-				});
-		},
 	}),
 }));

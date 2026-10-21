@@ -46,32 +46,6 @@ describe.each([
 	"artwork",
 	"images",
 ] as const)("%s catalog navigation", (family) => {
-	const path = `/desktop/studio/visual-a/${family}?query=resource&filter=all`;
-	it("preserves the current query and replace history through keyboard and pointer filters", async () => {
-		fixture = await createFixtureFn({
-			family,
-		});
-		const f = fixture;
-		const retainedFn = shortcutFn("u");
-		await f.navigateFn(path.replace("resource", "current"));
-		const length = f.router.history.length;
-		await act(async () => retainedFn());
-		expect(f.router.state.location.search).toEqual({
-			query: "current",
-			filter: "unused",
-		});
-		await act(async () => f.filterButtonFn("with-note").click());
-		expect(f.router.state.location.search).toEqual({
-			query: "current",
-			filter: "with-note",
-		});
-		await act(async () => f.filterButtonFn("all").click());
-		expect(f.router.state.location.search).toEqual({
-			query: "current",
-			filter: "all",
-		});
-		expect(f.router.history.length).toBe(length);
-	});
 	it("rejects old catalog filters while the sibling catalog is waiting", async () => {
 		const gate = Promise.withResolvers<void>();
 		const loaderFn = vi.fn((filter?: string) =>

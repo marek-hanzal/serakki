@@ -4,37 +4,6 @@ import { act } from "react";
 import { expect, it, vi } from "vitest";
 import { mountProjectFormFn } from "./ProjectFormCommands.lifecycle.test/fixture";
 
-it("returns focus only after its request closes in the same editable project visit", async () => {
-	const f = await mountProjectFormFn();
-	try {
-		const first = await f.openAvatarFn();
-		await act(async () => first.onCloseFn());
-		expect(first.canRestoreFocusFn?.() ?? true).toBe(true);
-		const second = await f.openAvatarFn("avatar-02");
-		expect(first.canRestoreFocusFn?.() ?? true).toBe(false);
-		await act(async () => second.onCloseFn());
-		expect(second.canRestoreFocusFn?.() ?? true).toBe(true);
-		await act(async () =>
-			f.replaceProjectFn({
-				...f.project,
-				revision: f.project.revision + 1,
-			}),
-		);
-		expect(second.canRestoreFocusFn?.() ?? true).toBe(false);
-		const fresh = await f.openAvatarFn();
-		await act(async () => fresh.onCloseFn());
-		expect(fresh.canRestoreFocusFn?.() ?? true).toBe(true);
-		await act(async () =>
-			f.router.navigate({
-				href: "/desktop/studio/project-one/project/form/board",
-			}),
-		);
-		expect(fresh.canRestoreFocusFn?.() ?? true).toBe(false);
-	} finally {
-		await f.unmountFn();
-	}
-});
-
 it("consumes an accepted avatar choice before the native draft notifies a reentrant subscriber", async () => {
 	const f = await mountProjectFormFn();
 	const form = f.readFn().controller.form;

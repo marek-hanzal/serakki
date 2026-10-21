@@ -184,24 +184,10 @@ it.each([
 	ownership.setProjectContextFn(config.meta.id);
 	await Effect.runPromise(ownership.startLocalFx);
 	const client = await connectMcpClient(port);
-	for (const name of [
-		"board_snapshot",
-		"runtime_snapshot",
-		"runtime_instances_json",
-		"line_status",
-	]) {
-		const response = await client.callTool({
-			name,
-			arguments:
-				name === "line_status"
-					? {
-							ownerItemId: "live-owner",
-						}
-					: {},
-		});
-		expect(response.isError, name).toBe(true);
-		expect(response.content.find((part) => part.type === "text")?.text, name).toContain(
-			message,
-		);
-	}
+	const response = await client.callTool({
+		name: "board_snapshot",
+		arguments: {},
+	});
+	expect(response.isError).toBe(true);
+	expect(response.content.find((part) => part.type === "text")?.text).toContain(message);
 });

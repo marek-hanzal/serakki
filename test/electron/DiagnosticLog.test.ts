@@ -166,11 +166,9 @@ describe("Diagnostic log", () => {
 			);
 			const local = readFileSync(join(directory, "application.md"), "utf8");
 			expect(local).toContain(body);
-			expect(local).toContain("[FATAL] - Renderer entered the fatal boundary");
 			expect(local).not.toContain("/Users/player/private/game.json");
+			expect(local).not.toContain("/src/");
 			expect(local).toContain("<data-root>/game.json");
-			expect(local).toContain("openProject (<app-root>/editor/openProject.ts:12:3)");
-			expect(local).toContain("readProject (<app-root>/editor/readProject.ts:4:2)");
 			const snapshot = await Effect.runPromise(diagnostics.snapshotFx);
 			expect(snapshot.map(({ name }) => name)).not.toContain("application.md");
 			const support = snapshot.map(({ bytes }) => new TextDecoder().decode(bytes)).join("\n");

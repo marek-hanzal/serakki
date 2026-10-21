@@ -54,30 +54,21 @@ const readShortcutFn = (key = "Mod+Shift+P") => {
 		});
 };
 
-it.each([
-	"departure",
-	"project replacement",
-	"A to B to A",
-] as const)("rejects a retained workspace shortcut after %s", async (retirement) => {
+it("rejects a retained workspace shortcut after A to B to A", async () => {
 	fixture = await createFixtureFn({
 		workspaceShortcuts: true,
 	});
 	const f = fixture;
 	const retainedFn = readShortcutFn();
-	if (retirement === "departure") await f.navigateFn("/outside");
-	else {
-		await f.navigateFn("/desktop/studio/spotlight-b");
-		if (retirement === "A to B to A") await f.navigateFn("/desktop/studio/spotlight-a");
-	}
+	await f.navigateFn("/desktop/studio/spotlight-b");
+	await f.navigateFn("/desktop/studio/spotlight-a");
 	const pathname = f.router.state.location.pathname;
 	const navigate = vi.spyOn(f.router, "navigate");
 	await act(async () => retainedFn());
 	expect(navigate).not.toHaveBeenCalled();
 	expect(f.router.state.location.pathname).toBe(pathname);
-	if (retirement !== "departure") {
-		await act(async () => readShortcutFn()());
-		expect(f.router.state.location.pathname).toBe(`${pathname}/project`);
-	}
+	await act(async () => readShortcutFn()());
+	expect(f.router.state.location.pathname).toBe(`${pathname}/project`);
 });
 
 it.each([

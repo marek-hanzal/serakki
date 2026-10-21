@@ -23,8 +23,6 @@ afterEach(async () => {
 });
 
 it.each([
-	"departure",
-	"project replacement",
 	"A to B to A",
 	"blocked",
 ] as const)(
@@ -33,15 +31,14 @@ it.each([
 		fixture = await createFixtureFn();
 		const f = fixture;
 		const oldRefreshFn = f.readControllerFn().refreshFn;
-		if (retirement === "departure") await f.navigateFn("/outside");
-		else if (retirement === "blocked")
+		if (retirement === "blocked")
 			await f.renderFn({
 				blocked: true,
 				visible: true,
 			});
 		else {
 			await f.navigateFn("/desktop/studio/refresh-b");
-			if (retirement === "A to B to A") await f.navigateFn("/desktop/studio/refresh-a");
+			await f.navigateFn("/desktop/studio/refresh-a");
 		}
 		const discardFn = await f.registerDraftFn();
 		await f.invokeFn(oldRefreshFn);

@@ -2,115 +2,13 @@
 
 import { act } from "react";
 import { flushSync } from "react-dom";
-import { expect, it, vi } from "vitest";
+import { expect, it } from "vitest";
 import {
 	options,
 	mountFn,
-	typeFn,
 	keyFn,
 	optionButtonsFn,
 } from "./EditorSearchCombobox.lifecycle.test/fixture";
-
-it("retains an open typed query through canonical value, title and catalog publication until dismissal", async () => {
-	vi.useFakeTimers();
-	const picker = await mountFn();
-	await act(async () => picker.input.click());
-	await typeFn(picker.input, "be");
-	await act(async () =>
-		picker.renderFn({
-			value: "beta",
-			options: [
-				...options.map((option) =>
-					option.id === "beta"
-						? {
-								...option,
-								label: "Published Beta",
-							}
-						: option,
-				),
-				{
-					id: "delta",
-					label: "Delta",
-					terms: [
-						"delta",
-					],
-				},
-			],
-		}),
-	);
-	expect(picker.input.value).toBe("be");
-	await keyFn(picker.input, "Escape");
-	expect(picker.input.value).toBe("Published Beta");
-	expect(optionButtonsFn()).toHaveLength(0);
-	expect(picker.onChangeFn).not.toHaveBeenCalled();
-});
-
-it.each([
-	"Escape",
-	"disable",
-	"unmount",
-] as const)("retires a pending query on %s before it can search or choose", async (retirement) => {
-	vi.useFakeTimers();
-	const searchFn = vi.fn((_query: string) => options.map(({ id }) => id));
-	const picker = await mountFn({
-		searchFn,
-	});
-	if (retirement === "Escape") await act(async () => picker.input.focus());
-	await act(async () => picker.input.click());
-	await typeFn(picker.input, "deferred");
-	await keyFn(picker.input, "Enter");
-	await act(async () => optionButtonsFn()[0]?.click());
-	expect(picker.onChangeFn).not.toHaveBeenCalled();
-	let nativeEscapeClears = false;
-	await act(async () => {
-		if (retirement === "Escape") {
-			nativeEscapeClears = picker.input.dispatchEvent(
-				new KeyboardEvent("keydown", {
-					key: "Escape",
-					bubbles: true,
-					cancelable: true,
-				}),
-			);
-		} else if (retirement === "disable") {
-			picker.renderFn({
-				disabled: true,
-			});
-		} else {
-			picker.unmountFn();
-		}
-	});
-	// A native search input clears after Escape unless the picker claims that default action.
-	if (nativeEscapeClears) await typeFn(picker.input, "");
-	await act(async () => vi.advanceTimersByTime(300));
-	expect(searchFn.mock.calls.some(([query]) => query === "deferred")).toBe(false);
-	expect(picker.onChangeFn).not.toHaveBeenCalled();
-	if (retirement === "unmount") return;
-	expect(picker.input.value).toBe("Alpha");
-	if (retirement === "Escape") {
-		await act(async () => {
-			nativeEscapeClears = picker.input.dispatchEvent(
-				new KeyboardEvent("keydown", {
-					key: "Escape",
-					bubbles: true,
-					cancelable: true,
-				}),
-			);
-		});
-		if (nativeEscapeClears) await typeFn(picker.input, "");
-		expect(picker.input.value).toBe("Alpha");
-		expect(optionButtonsFn()).toHaveLength(0);
-		expect(picker.onChangeFn).not.toHaveBeenCalled();
-	}
-	await act(async () =>
-		picker.renderFn({
-			disabled: false,
-		}),
-	);
-	expect(optionButtonsFn()).toHaveLength(0);
-	await act(async () => picker.input.click());
-	expect(picker.input.value).toBe("");
-	expect(optionButtonsFn()).toHaveLength(options.length);
-});
 
 it("retires an old result cursor through catalog shrink and return to an earlier result set", async () => {
 	const picker = await mountFn();

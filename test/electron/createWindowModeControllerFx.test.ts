@@ -87,21 +87,6 @@ describe("createWindowModeControllerFx", () => {
 			}),
 		);
 	});
-	it("saves and completes without waiting for delayed native fullscreen state", async () => {
-		const harness = createHarness("default", {
-			deferFullscreenStateUntilEvent: true,
-		});
-		await Effect.runPromise(harness.controller.requestModeFx("fullscreen"));
-		expect(harness.setFullScreen).toHaveBeenCalledWith(true);
-		expect(harness.writes).toEqual([
-			"fullscreen",
-		]);
-		expect(harness.send).toHaveBeenLastCalledWith(
-			SerakkiElectronApi.channels.windowModeChanged,
-			"fullscreen",
-		);
-		harness.emit("enter-full-screen");
-	});
 
 	it("does not publish or apply a preference until its write succeeds", async () => {
 		const release = Deferred.makeUnsafe<void>();

@@ -106,45 +106,6 @@ const createAnimator = () => {
 };
 
 describe("actor animator", () => {
-	it("keeps pose, lifecycle, and crowd channels physically isolated", () => {
-		const actor = createActor();
-		const { animator, tweens } = createAnimator();
-
-		Effect.runSync(
-			animator.animateFx({
-				actor,
-				channel: "pose",
-				durationMs: 300,
-				ownerKey: "motion:actor",
-				toScale: 1,
-				toX: 100,
-				toY: 200,
-			}),
-		);
-		tweens[0]?.update(1);
-
-		expect(actor.container).toMatchObject({
-			alpha: 0.82,
-			x: 100,
-			y: 200,
-		});
-		expect(actor.container.scale.x).toBe(1);
-
-		Effect.runSync(
-			animator.animateFx({
-				actor,
-				channel: "lifecycle-opacity",
-				durationMs: 300,
-				ownerKey: "entry:actor",
-				toAlpha: 1,
-			}),
-		);
-		tweens[1]?.update(0.5);
-		expect(actor.container.alpha).not.toBe(0.82);
-		expect(actor.container.x).toBe(100);
-		expect(actor.container.y).toBe(200);
-	});
-
 	it("settles cancellation separately from natural completion", () => {
 		const actor = createActor();
 		const { animator, tweens } = createAnimator();

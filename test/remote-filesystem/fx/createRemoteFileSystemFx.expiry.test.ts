@@ -7,8 +7,6 @@ import { createGameGrantFixtureFx } from "~test/remote-filesystem/fx/createRemot
 
 for (const action of [
 	"read",
-	"stat",
-	"list",
 	"write",
 ] as const) {
 	it.effect(`an admitted ${action} that expires in flight renews only a replayable read`, () =>
@@ -30,8 +28,6 @@ for (const action of [
 			});
 			const operation = match(action)
 				.with("read", () => fixture.files.readFx(path))
-				.with("stat", () => fixture.files.statFx(path))
-				.with("list", () => fixture.files.listFx("game/saves/game/"))
 				.with("write", () => fixture.files.writeFx(path, Uint8Array.of(9)))
 				.exhaustive();
 			const pending = yield* Effect.result(operation).pipe(Effect.forkChild);

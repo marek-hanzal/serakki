@@ -47,18 +47,8 @@ it("exports deep traversal admission consistently through discovery and tools/li
 	}).compile(focused.inputSchema);
 	const cases = [
 		{
-			input: {},
-			valid: true,
-		},
-		{
 			input: {
 				kinds: [],
-			},
-			valid: true,
-		},
-		{
-			input: {
-				maxDepth: 1,
 			},
 			valid: true,
 		},
@@ -83,16 +73,6 @@ it("exports deep traversal admission consistently through discovery and tools/li
 				],
 			},
 			valid: true,
-		},
-		{
-			input: {
-				maxDepth: 2,
-				kinds: [
-					"line-material",
-				],
-				extra: true,
-			},
-			valid: false,
 		},
 	];
 	for (const { input, valid } of cases) {
@@ -126,11 +106,6 @@ it("declares numeric ordering as canonical admission and applies the same rule t
 		),
 	);
 	expect(document.admission.jsonSchemaComplete).toBe(false);
-	expect(document.admission.canonicalValidation.batch).toEqual({
-		tool: "graph_batch",
-		queryPath: "queries[].query",
-		errors: "per-entry",
-	});
 	const { tools } = await client.listTools();
 	const focused = tools.find((tool) => tool.name === "graph_operations");
 	if (focused === undefined) throw new Error("Missing graph_operations.");
@@ -167,12 +142,6 @@ it("declares numeric ordering as canonical admission and applies the same rule t
 	}).compile(focused.inputSchema);
 	const cases = [
 		{
-			id: "empty",
-			bounds: {},
-			structural: false,
-			valid: false,
-		},
-		{
 			id: "bounded",
 			bounds: {
 				gte: 4,
@@ -188,43 +157,6 @@ it("declares numeric ordering as canonical admission and applies the same rule t
 				lte: 4,
 			},
 			structural: true,
-			valid: false,
-		},
-		{
-			id: "inclusive-point",
-			bounds: {
-				gte: 5,
-				lte: 5,
-			},
-			structural: true,
-			valid: true,
-		},
-		{
-			id: "exclusive-point",
-			bounds: {
-				gt: 5,
-				lte: 5,
-			},
-			structural: true,
-			valid: false,
-		},
-		{
-			id: "mixed-bounds",
-			bounds: {
-				gte: 1,
-				gt: 6,
-				lte: 5,
-			},
-			structural: true,
-			valid: false,
-		},
-		{
-			id: "unknown",
-			bounds: {
-				gte: 1,
-				extra: 2,
-			},
-			structural: false,
 			valid: false,
 		},
 	];

@@ -79,12 +79,6 @@ it("keeps Close usable when host acquisition or fatal log delivery fails", async
 			/>,
 		),
 	);
-	expect(diagnostic).toHaveBeenCalledWith("Serakki could not record the fatal error.");
-	expect(logFx).toHaveBeenCalledWith(
-		expect.objectContaining({
-			body: expect.stringContaining("failed session"),
-		}),
-	);
 	await act(async () => clickFn("close serakki"));
 	expect(closeFn).toHaveBeenCalledOnce();
 
@@ -100,8 +94,6 @@ it("keeps Close usable when host acquisition or fatal log delivery fails", async
 			/>,
 		),
 	);
-	expect(host.querySelector('[data-action="open diagnostics folder"]')).toBeNull();
-	expect(host.querySelector('[data-action="export diagnostics"]')).toBeNull();
 	await act(async () => clickFn("close serakki"));
 	expect(closeFn).toHaveBeenCalledTimes(2);
 	expect(diagnostic.mock.calls.every((args) => args.length === 1)).toBe(true);

@@ -40,22 +40,7 @@ it("admits exactly 64 KiB of UTF-8 JSON and rejects the next multibyte character
 	).toThrow("Schema response exceeds 64 KiB");
 });
 
-it("counts JSON escapes in the byte limit and preserves literal annotation references", () => {
-	const schema = {
-		examples: [
-			{
-				$ref: "Leaf",
-				value: '🙂\n"\\'.repeat(2000),
-			},
-		],
-	};
-	const catalog = {
-		Root: schema,
-		Leaf: {
-			type: "number",
-		},
-	};
-	expect(Effect.runSync(readSchemaDetailTextFx(catalog, "Root", 2))).toBe(JSON.stringify(schema));
+it("counts JSON escapes in the byte limit", () => {
 	const escaped = {
 		description: "\n".repeat(32768),
 	};

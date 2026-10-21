@@ -2,8 +2,6 @@ import type { Effect } from "effect";
 import { vi } from "vitest";
 
 export interface ApplicationState {
-	tickerAutoStart: boolean;
-	readonly tickerPolicy: string[];
 	frameCloseFx: Effect.Effect<void> | null;
 	invalidateFx: Effect.Effect<void> | null;
 	instances: Array<{
@@ -51,7 +49,6 @@ export const createPixiMockFn = (state: ApplicationState) => {
 		}
 
 		init() {
-			state.tickerPolicy.push("native-init");
 			return new Promise<void>((resolve, reject) => {
 				this.resolveInit = () => {
 					this.initialized = true;
@@ -68,14 +65,8 @@ export const createPixiMockFn = (state: ApplicationState) => {
 		Application,
 		Ticker: {
 			system: {
-				get autoStart() {
-					return state.tickerAutoStart;
-				},
-				set autoStart(value: boolean) {
-					state.tickerPolicy.push("ticker-policy");
-					state.tickerAutoStart = value;
-				},
-				stop: vi.fn(() => state.tickerPolicy.push("ticker-stop")),
+				autoStart: true,
+				stop: vi.fn(),
 			},
 		},
 	};

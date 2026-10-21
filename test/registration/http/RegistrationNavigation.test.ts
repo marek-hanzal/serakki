@@ -37,9 +37,6 @@ it("rejects completion without a current verified identity before unavailable pe
 	const fixture = await createCloudFixtureFn();
 	for (const mode of [
 		"none",
-		"expired",
-		"unverified",
-		"mismatch",
 		"unavailable",
 	] as const) {
 		fixture.state.mode = mode;

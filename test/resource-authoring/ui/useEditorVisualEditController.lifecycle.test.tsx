@@ -64,11 +64,6 @@ vi.mock("~/authoring-session/ui/useEditorProject", () => ({
 	useEditorProject: () => state.project,
 }));
 
-vi.mock("~/artwork-authoring/ui/useEditorArtworkByUid", () => ({
-	useEditorArtworkByUid: (resourceUid: string) =>
-		projectFn().resources.find(({ uid }) => uid === resourceUid),
-}));
-
 vi.mock("~/authoring-session/ui/useResourceUrl", () => ({
 	useResourceUrl: () => "blob:resource",
 }));
@@ -243,20 +238,12 @@ const mountEditor = async () => {
 	});
 	registries.push(registry);
 	let controller!: useEditorVisualEditController.Output;
-	const renders: Array<{
-		readonly title: string;
-		readonly dirty: boolean;
-	}> = [];
 	const Probe = ({ resourceUid = "item-water" }: { readonly resourceUid?: string }) => {
 		controller = useEditorVisualEditController({
 			type: "artwork",
 			filter: "all",
 			query: "",
 			resourceUid,
-		});
-		renders.push({
-			title: controller.title,
-			dirty: controller.dirty,
 		});
 		return null;
 	};
@@ -277,7 +264,6 @@ const mountEditor = async () => {
 	);
 	return {
 		read: () => controller,
-		renders,
 		rerender: (resourceUid = "item-water") =>
 			root.render(
 				createElement(

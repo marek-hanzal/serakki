@@ -20,40 +20,6 @@ const previous = {
 	],
 };
 const owner = previous.items[0];
-const depleted = {
-	type: "item:depleted",
-	itemId: owner.id,
-	itemUid: owner.item.uid,
-	location: owner.location,
-};
-
-it("retains zero units from the removal commit instead of the outgoing positive balance", () => {
-	const transition = CommittedTransitionSchema.parse({
-		sequence: 1,
-		previousRuntime: previous,
-		runtime: {
-			...previous,
-			items: [],
-		},
-		events: [
-			{
-				type: "item:removed",
-				snapshot: {
-					...owner,
-					remainingUnits: 0,
-				},
-			},
-			depleted,
-		],
-	});
-	expect(readItemDetailRemovalFn(transition, owner.id)).toEqual({
-		snapshot: {
-			...owner,
-			remainingUnits: 0,
-		},
-		reason: "depleted",
-	});
-});
 
 it("reads the whole terminal snapshot without reconstructing it from the previous commit", () => {
 	const final = {

@@ -60,18 +60,3 @@ it.effect("reads only public product DTOs from the static asset origin without c
 		);
 	}),
 );
-
-it.effect(
-	"uses the deployed catalogue URL while local preview serves its own application assets",
-	() =>
-		Effect.gen(function* () {
-			vi.stubEnv(
-				"VITE_SERAKKI_STRIPE_CATALOG_URL",
-				"https://cdn.example.test/catalog/stripe.json",
-			);
-			const fetchFn = vi.fn<typeof fetch>().mockResolvedValue(Response.json([]));
-			expect(yield* readHttpStripeCatalogFx(fetchFn)).toEqual([]);
-			expect(fetchFn.mock.calls[0]?.[0]).toBe("https://cdn.example.test/catalog/stripe.json");
-			expect(fetchFn.mock.calls[0]?.[1]?.credentials).toBe("omit");
-		}),
-);

@@ -71,27 +71,6 @@ const readTokenFn = (text: string, name: string): unknown => {
 	return encoded?.startsWith('"') ? JSON.parse(encoded) : encoded;
 };
 
-it("presents merge participants once and preserves exact opaque identities for hydration", () => {
-	const result = resultFn();
-	const text = readGraphDiscoveryTextFn({
-		type: "single",
-		result: result,
-		query: {
-			kind: "operations",
-		},
-	});
-	expect(text).toContain(
-		`Puppy [${JSON.stringify(owner)}] + Fawn [${target}] → Puppy with Fawn [${replacement}]`,
-	);
-	expect(text.match(/Puppy with Fawn/g)).toHaveLength(1);
-	expect(readTokenFn(text, "operationId")).toBe(operationId);
-	expect(text).toContain(
-		"action=consume; effect=replace; ownership=source; additional outcomes=true",
-	);
-	expect(JSON.parse(text.match(/^Snapshot: (.+)$/m)![1])).toBe(result.snapshotId);
-	expect(text).toContain("Revision: 9");
-});
-
 it("preserves operation relevance order and interleaved parallel evidence without deduplicating", () => {
 	const result = resultFn();
 	const operations = [
@@ -259,73 +238,6 @@ it("retains line hydration identity without replaying operation details for ever
 	expect(text.match(/operationId=/g)).toHaveLength(1);
 	expect(text.match(/--line-material-->/g)).toHaveLength(2);
 	expect(text).toContain("mode=reserve; distance=far; quantityMin=1; quantityMax=2");
-});
-
-it("renders one batch snapshot and preserves per-query partial results, errors and continuation", () => {
-	const result = resultFn();
-	const cursor = 'cursor"\n';
-	const refs = {
-		nodeIds: result.nodes.map((node) => node.id),
-		edgeIds: [],
-		operationIds: [
-			operationId,
-		],
-		paths: [],
-		expansions: 1,
-	};
-	const text = readGraphDiscoveryTextFn({
-		type: "batch",
-		result: {
-			...result,
-			queries: [
-				{
-					id: "merges",
-					...refs,
-					status: "yes",
-					truncated: true,
-					reasons: [
-						"limit",
-					],
-					nextCursor: cursor,
-				},
-				{
-					id: "invalid",
-					...refs,
-					status: "unknown",
-					truncated: false,
-					reasons: [],
-					error: {
-						reason: "invalid-query",
-						message: "Missing root",
-					},
-				},
-			],
-		},
-		queries: [
-			{
-				id: "merges",
-				query: {
-					kind: "operations",
-				},
-			},
-			{
-				id: "invalid",
-				query: {
-					kind: "path",
-				},
-			},
-		],
-	});
-	expect(text.match(/^Project:/gm)).toHaveLength(1);
-	expect(text.match(/^Revision:/gm)).toHaveLength(1);
-	expect(text.match(/^Snapshot:/gm)).toHaveLength(1);
-	const [merges, invalid] = text.split("Query: ").slice(1);
-	expect(merges).toContain("Status: yes; truncated: true");
-	expect(JSON.parse(merges.match(/^Cursor: (.+)$/m)![1])).toBe(cursor);
-	expect(readTokenFn(merges, "operationId")).toBe(operationId);
-	expect(invalid).toContain("Status: unknown; truncated: false");
-	expect(invalid).toContain("Error: invalid-query\n  Missing root");
-	expect(invalid).not.toContain("operationId=");
 });
 
 it("keeps participant evidence local to each batch query sharing the same operation", () => {

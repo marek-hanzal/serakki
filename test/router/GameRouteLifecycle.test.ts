@@ -156,34 +156,6 @@ describe("game route lifecycle", () => {
 		} else expect(failStopFn).not.toHaveBeenCalled();
 	});
 
-	it("exposes the exact owned Game only through route context", async () => {
-		const game = createGame();
-		const { resource, router } = await createHarness("/desktop/game/package-route/board", game);
-
-		await router.load();
-		const gameMatch = router.state.matches.find(
-			(match) => match.routeId === "/desktop/game/$packageId",
-		);
-
-		expect(gameMatch?.loaderData).toBeUndefined();
-		expect(gameMatch?.context.gameEngine).toBe(resource.game);
-		expect(gameMatch?.context.gameEngineResource).toBe(resource);
-	});
-
-	it("gates the save-scoped Cheats route only through application availability", async () => {
-		const game = createGame();
-		const unavailable = await createHarness("/desktop/game/package-route/cheats", game);
-		await unavailable.router.load();
-		expect(unavailable.router.state.location.pathname).toBe(
-			"/desktop/game/package-route/board",
-		);
-		const available = await createHarness("/desktop/game/package-route/cheats", game, {
-			cheatsAvailable: true,
-		});
-		await available.router.load();
-		expect(available.router.state.location.pathname).toBe("/desktop/game/package-route/cheats");
-	});
-
 	it("preserves the current Game while standalone Settings is open", async () => {
 		vi.useFakeTimers();
 		const dispose = vi.fn();

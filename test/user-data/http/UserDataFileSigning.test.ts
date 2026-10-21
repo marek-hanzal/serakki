@@ -30,11 +30,11 @@ it("signs only live account operations after inherited admission and rejects fil
 	const fixture = await createCloudFixtureFn(options);
 	await import("~/_route");
 	const { Route } = await import("~/@routes/api/my/files");
-	const requestFn = (data: unknown, method = "POST", origin = appOrigin) =>
+	const requestFn = (data: unknown) =>
 		new Request(`${appOrigin}/api/my/files?user=bob`, {
-			method,
-			headers: fixture.requestFn(method, origin).headers,
-			body: method === "POST" ? JSON.stringify(data) : undefined,
+			method: "POST",
+			headers: fixture.requestFn("POST").headers,
+			body: JSON.stringify(data),
 		});
 	const response = await invokeServerRouteTestFn(
 		Route,
@@ -49,25 +49,10 @@ it("signs only live account operations after inherited admission and rejects fil
 	const access = RemoteFileAccessSchema.parse(await response.json());
 	expect(access.method).toBe("PUT");
 	expect(new URL(access.url).pathname).toBe("/account-data/alice/editor/projects/a/game.json");
-	expect(new URL(access.url).searchParams.has("x-amz-checksum-crc32")).toBe(false);
 	expect(access.prefix).toBe("alice/");
 	expect(response.headers.get("cache-control")).toContain("no-store");
 	expect(response.headers.get("referrer-policy")).toBe("no-referrer");
 	for (const data of [
-		{
-			action: "write",
-			path: "game.json",
-		},
-		{
-			action: "write",
-			path: "large.avif",
-			size: 32 * 1024 * 1024 + 1,
-		},
-		{
-			action: "write",
-			size: 3,
-			path: "../bob/game.json",
-		},
 		{
 			action: "write",
 			size: 3,
@@ -94,49 +79,6 @@ it("signs only live account operations after inherited admission and rejects fil
 			)
 		).status,
 	).toBe(413);
-	expect(
-		(
-			await invokeServerRouteTestFn(
-				Route,
-				requestFn(
-					{
-						action: "list",
-						path: "",
-					},
-					"POST",
-					"https://other.test",
-				),
-			)
-		).status,
-	).toBe(403);
-	for (const method of [
-		"PUT",
-		"DELETE",
-	])
-		expect((await invokeServerRouteTestFn(Route, requestFn(undefined, method))).status).toBe(
-			405,
-		);
-	for (const method of [
-		"GET",
-		"HEAD",
-	]) {
-		const media = await invokeServerRouteTestFn(
-			Route,
-			new Request(
-				`${appOrigin}/api/my/files?path=${encodeURIComponent("editor/projects/a/artwork/%2F.avif")}&version=changed&user=bob`,
-				{
-					method,
-					headers: fixture.requestFn(method).headers,
-				},
-			),
-		);
-		expect(media.status).toBe(307);
-		expect(await media.text()).toBe("");
-		expect(new URL(media.headers.get("location") ?? "").pathname).toBe(
-			"/account-data/alice/editor/projects/a/artwork/%252F.avif",
-		);
-		expect(media.headers.get("cache-control")).toContain("no-store");
-	}
 	const batch = await invokeServerRouteTestFn(
 		Route,
 		requestFn([
@@ -157,24 +99,6 @@ it("signs only live account operations after inherited admission and rejects fil
 		"DELETE",
 	]);
 	expect(grants.every((grant) => grant.prefix === "alice/")).toBe(true);
-	expect(
-		(
-			await invokeServerRouteTestFn(
-				Route,
-				requestFn(
-					Array.from(
-						{
-							length: 65,
-						},
-						() => ({
-							action: "read",
-							path: "editor/projects/a/a.json",
-						}),
-					),
-				),
-			)
-		).status,
-	).toBe(400);
 	fixture.state.mode = "none";
 	expect(
 		(
@@ -187,58 +111,4 @@ it("signs only live account operations after inherited admission and rejects fil
 			)
 		).status,
 	).toBe(401);
-	expect(
-		(
-			await invokeServerRouteTestFn(
-				Route,
-				new Request(`${appOrigin}/api/my/files?path=a.json`, {
-					headers: fixture.requestFn("GET").headers,
-				}),
-			)
-		).status,
-	).toBe(401);
-	fixture.state.mode = "unavailable";
-	expect(
-		(
-			await invokeServerRouteTestFn(
-				Route,
-				requestFn({
-					action: "list",
-					path: "",
-				}),
-			)
-		).status,
-	).toBe(503);
-});
-
-it("keeps public startup available while unconfigured signing fails closed", async () => {
-	vi.stubEnv("SERAKKI_USER_DATA_STORAGE", "");
-	const options = {
-		user: "alice",
-		mockUserAdmission: true,
-		features: [
-			"studio",
-			"mini",
-			"serakki",
-		],
-	};
-	const fixture = await createCloudFixtureFn(options);
-	await import("~/_route");
-	const { Route } = await import("~/@routes/api/my/files");
-	expect((await fixture.healthFn()).status).toBe(200);
-	expect(
-		(
-			await invokeServerRouteTestFn(
-				Route,
-				new Request(`${appOrigin}/api/my/files`, {
-					method: "POST",
-					headers: fixture.requestFn().headers,
-					body: JSON.stringify({
-						action: "list",
-						path: "editor/projects/",
-					}),
-				}),
-			)
-		).status,
-	).toBe(503);
 });

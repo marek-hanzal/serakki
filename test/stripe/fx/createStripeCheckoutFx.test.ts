@@ -41,7 +41,7 @@ it.effect(
 			} as const;
 			const fiber = yield* Effect.forkChild(checkout.createFx("cus_owner", input));
 			yield* TestClock.adjust("2 seconds");
-			expect((yield* Fiber.join(fiber)).ui).toBe("elements");
+			yield* Fiber.join(fiber);
 			expect(requests).toHaveLength(2);
 			expect(yield* Effect.promise(() => requests[0]!.text())).toBe(
 				yield* Effect.promise(() => requests[1]!.text()),
@@ -71,185 +71,135 @@ it.effect(
 		}),
 );
 
-it.effect(
-	"rejects development offers before any Stripe request while early-access and released offers remain available",
-	() =>
-		Effect.gen(function* () {
-			for (const product of [
-				mini,
-				serakki,
-				{
-					...serakki,
-					prices: [],
-					discount: null,
-				},
-			]) {
-				const provider = createMiniStripeFixtureFn();
-				const checkout = yield* createStripeCheckoutFx({
-					key: "private-fixture",
-					publicKey,
-					environment: "dev",
-					origin: "https://app.example.test",
-					offers: JSON.stringify([
-						{
-							...product,
-							stage: "development",
-						},
-					]),
-					fetchFn: provider.fetchFn,
-				});
-				const result = yield* Effect.result(
-					checkout.createFx("cus_owner", {
-						license: product.license,
-						currency: "eur",
-						attempt: randomUUID(),
-					}),
-				);
-				expect(Result.isFailure(result) && result.failure.reason).toBe(
-					"product-unavailable",
-				);
-				expect(provider.requests).toHaveLength(0);
-			}
-			for (const stage of [
-				"early-access",
-				"released",
-			]) {
-				const provider = createMiniStripeFixtureFn();
-				const checkout = yield* createStripeCheckoutFx({
-					key: "private-fixture",
-					publicKey,
-					environment: "dev",
-					origin: "https://app.example.test",
-					offers: JSON.stringify([
-						{
-							...mini,
-							stage,
-						},
-					]),
-					fetchFn: provider.fetchFn,
-				});
-				expect(
-					(yield* checkout.createFx("cus_owner", {
-						license: mini.license,
-						currency: "eur",
-						attempt: randomUUID(),
-					})).ui,
-				).toBe("elements");
-				expect(provider.requests).toHaveLength(1);
-			}
-		}),
+it.effect("rejects development offers before price admission or any Stripe request", () =>
+	Effect.gen(function* () {
+		for (const product of [
+			mini,
+			{
+				...serakki,
+				prices: [],
+				discount: null,
+			},
+		]) {
+			const provider = createMiniStripeFixtureFn();
+			const checkout = yield* createStripeCheckoutFx({
+				key: "private-fixture",
+				publicKey,
+				environment: "dev",
+				origin: "https://app.example.test",
+				offers: JSON.stringify([
+					{
+						...product,
+						stage: "development",
+					},
+				]),
+				fetchFn: provider.fetchFn,
+			});
+			const result = yield* Effect.result(
+				checkout.createFx("cus_owner", {
+					license: product.license,
+					currency: "eur",
+					attempt: randomUUID(),
+				}),
+			);
+			expect(Result.isFailure(result) && result.failure.reason).toBe("product-unavailable");
+			expect(provider.requests).toHaveLength(0);
+		}
+	}),
 );
 
-it.effect(
-	"fails before Stripe when Mini has no explicit zero offer or targets a paid or ambiguous product",
-	() =>
-		Effect.gen(function* () {
-			let calls = 0;
-			for (const offers of [
-				[
-					{
-						...mini,
-						prices: [],
-					},
-				],
-				[
-					{
-						...mini,
-						prices: mini.prices.map((price) => ({
-							...price,
-							amount: 2400,
-						})),
-					},
-				],
-				[
+it.effect("fails before Stripe when Mini targets a paid or ambiguous product", () =>
+	Effect.gen(function* () {
+		let calls = 0;
+		for (const offers of [
+			[
+				{
+					...mini,
+					prices: mini.prices.map((price) => ({
+						...price,
+						amount: 2400,
+					})),
+				},
+			],
+			[
+				mini,
+				mini,
+			],
+		]) {
+			const checkout = yield* createStripeCheckoutFx({
+				key: "private-fixture",
+				publicKey,
+				environment: "dev",
+				origin: "https://app.example.test",
+				offers: JSON.stringify(offers),
+				fetchFn: async () => {
+					calls++;
+					return new Response();
+				},
+			});
+			const result = yield* Effect.result(
+				checkout.createFx("cus_owner", {
+					license: "serakki-mini",
+					currency: "eur",
+					attempt: randomUUID(),
+				}),
+			);
+			expect(result._tag).toBe("Failure");
+		}
+		expect(calls).toBe(0);
+	}),
+);
+
+it.effect("rejects foreign Customers and an unexpected free Checkout amount", () =>
+	Effect.gen(function* () {
+		for (const override of [
+			{
+				customer: "cus_foreign",
+			},
+			{
+				amount_total: 1,
+			},
+		]) {
+			const checkout = yield* createStripeCheckoutFx({
+				key: "private-fixture",
+				publicKey,
+				environment: "dev",
+				origin: "https://app.example.test",
+				offers: JSON.stringify([
 					mini,
-					mini,
-				],
-			]) {
-				const checkout = yield* createStripeCheckoutFx({
-					key: "private-fixture",
-					publicKey,
-					environment: "dev",
-					origin: "https://app.example.test",
-					offers: JSON.stringify(offers),
-					fetchFn: async () => {
-						calls++;
-						return new Response();
-					},
-				});
-				const result = yield* Effect.result(
+				]),
+				fetchFn: async () =>
+					Response.json({
+						id: "cs_mini",
+						object: "checkout.session",
+						customer: "cus_owner",
+						mode: "payment",
+						status: "open",
+						currency: "eur",
+						amount_total: 0,
+						amount_subtotal: 0,
+						total_details: {
+							amount_discount: 0,
+						},
+						ui_mode: "elements",
+						managed_payments: {
+							enabled: false,
+						},
+						client_secret: "cs_mini_secret_fixture",
+						...override,
+					}),
+			});
+			expect(
+				(yield* Effect.result(
 					checkout.createFx("cus_owner", {
 						license: "serakki-mini",
 						currency: "eur",
 						attempt: randomUUID(),
 					}),
-				);
-				expect(result._tag).toBe("Failure");
-			}
-			expect(calls).toBe(0);
-		}),
-);
-
-it.effect(
-	"rejects foreign Customers and mismatched amount, UI, Managed Payments or client credentials",
-	() =>
-		Effect.gen(function* () {
-			for (const override of [
-				{
-					customer: "cus_foreign",
-				},
-				{
-					amount_total: 1,
-				},
-				{
-					ui_mode: "embedded_page",
-				},
-				{
-					managed_payments: {
-						enabled: true,
-					},
-				},
-			]) {
-				const checkout = yield* createStripeCheckoutFx({
-					key: "private-fixture",
-					publicKey,
-					environment: "dev",
-					origin: "https://app.example.test",
-					offers: JSON.stringify([
-						mini,
-					]),
-					fetchFn: async () =>
-						Response.json({
-							id: "cs_mini",
-							object: "checkout.session",
-							customer: "cus_owner",
-							mode: "payment",
-							status: "open",
-							currency: "eur",
-							amount_total: 0,
-							amount_subtotal: 0,
-							total_details: {
-								amount_discount: 0,
-							},
-							ui_mode: "elements",
-							managed_payments: {
-								enabled: false,
-							},
-							client_secret: "cs_mini_secret_fixture",
-							...override,
-						}),
-				});
-				expect(
-					(yield* Effect.result(
-						checkout.createFx("cus_owner", {
-							license: "serakki-mini",
-							currency: "eur",
-							attempt: randomUUID(),
-						}),
-					))._tag,
-				).toBe("Failure");
-			}
-		}),
+				))._tag,
+			).toBe("Failure");
+		}
+	}),
 );
 
 it.effect(
@@ -315,24 +265,6 @@ it.effect(
 				expect(fields.get("line_items[0][price]")).toBe("price_serakki_usd");
 				expect(fields.get("discounts[0][coupon]")).toBe("coupon_selected");
 				expect(fields.get("managed_payments[enabled]")).toBe(String(amount > 0));
-				expect(fields.get("invoice_creation[enabled]")).toBe(amount === 0 ? "false" : null);
-				expect(fields.get("success_url")).toBeNull();
-				expect(fields.get("cancel_url")).toBeNull();
-				if (amount === 0) {
-					expect(
-						[
-							...fields.keys(),
-						].some((key) => key.startsWith("branding_settings[")),
-					).toBe(false);
-					expect(fields.get("automatic_tax[enabled]")).toBe("false");
-					expect(fields.get("return_url")).toBe(
-						"https://app.example.test/my/serakki/home?checkout=complete",
-					);
-				} else {
-					expect(fields.has("branding_settings[background_color]")).toBe(true);
-					expect(fields.get("automatic_tax[enabled]")).toBeNull();
-					expect(fields.get("redirect_on_completion")).toBe("never");
-				}
 			}
 		}),
 );

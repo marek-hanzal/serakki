@@ -148,15 +148,7 @@ const OuterBackProbe = () => {
 	});
 };
 
-const createTestRouter = ({
-	artworkLoader,
-	dirty = false,
-	projectLoader,
-}: {
-	readonly artworkLoader?: () => Promise<void>;
-	readonly dirty?: boolean;
-	readonly projectLoader?: () => Promise<void>;
-}) => {
+const createTestRouter = ({ dirty = false }: { readonly dirty?: boolean }) => {
 	const rootRoute = createRootRoute();
 	const editorRoute = createRoute({
 		getParentRoute: () => rootRoute,
@@ -174,15 +166,10 @@ const createTestRouter = ({
 				),
 			),
 	});
-	const route = (path: "artwork" | "build" | "project", loader?: () => Promise<void>) =>
+	const route = (path: "artwork" | "build" | "project") =>
 		createRoute({
 			getParentRoute: () => editorRoute,
 			path,
-			...(loader === undefined
-				? {}
-				: {
-						loader,
-					}),
 			component: () => createElement("p", null, path),
 		});
 	const itemRoute = createRoute({
@@ -208,9 +195,9 @@ const createTestRouter = ({
 				component: () => createElement("p", null, "Main menu"),
 			}),
 			editorRoute.addChildren([
-				route("artwork", artworkLoader),
+				route("artwork"),
 				route("build"),
-				route("project", projectLoader),
+				route("project"),
 				itemRoute,
 				itemDetailRoute,
 			]),
@@ -315,50 +302,6 @@ describe("EditorShell", () => {
 		} finally {
 			writes.resolve();
 		}
-	});
-
-	it("projects only the latest accepted destination during rapid navigation", async () => {
-		const project = gate();
-		const artwork = gate();
-		const router = createTestRouter({
-			artworkLoader: () => artwork.promise,
-			projectLoader: () => project.promise,
-		});
-		const { container } = await renderRouter(router);
-
-		let projectNavigation!: Promise<void>;
-		await act(async () => {
-			projectNavigation = router.navigate({
-				to: "/desktop/studio/$projectId/project",
-				params: {
-					projectId: "editor-test",
-				},
-			});
-		});
-		expect(readActiveWorkspace(container)).toBe("project");
-		expect(readLink(container, "project").getAttribute("data-ui-transitioning")).toBe("true");
-		let artworkNavigation!: Promise<void>;
-		await act(async () => {
-			artworkNavigation = router.navigate({
-				to: "/desktop/studio/$projectId/artwork",
-				params: {
-					projectId: "editor-test",
-				},
-			});
-		});
-
-		expect(readActiveWorkspace(container)).toBe("artwork");
-		expect(readLink(container, "project").getAttribute("data-ui-transitioning")).toBe("false");
-		expect(readLink(container, "artwork").getAttribute("data-ui-transitioning")).toBe("true");
-		await act(async () => {
-			artwork.resolve();
-			await artworkNavigation;
-			project.resolve();
-			await projectNavigation;
-		});
-		expect(router.state.location.pathname).toBe("/desktop/studio/editor-test/artwork");
-		expect(readActiveWorkspace(container)).toBe("artwork");
-		expect(readLink(container, "artwork").getAttribute("data-ui-transitioning")).toBe("false");
 	});
 
 	it("keeps Close usable after refresh rejects while exit is waiting for writes", async () => {

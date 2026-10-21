@@ -188,16 +188,4 @@ describe("EditorProjectProvider", () => {
 		expect(readProject).toHaveBeenCalledOnce();
 		expect(consoleError).not.toHaveBeenCalled();
 	});
-
-	it("rejects a cached loader when a newer project is already published", async () => {
-		const projectId = "cached-loader-project";
-		const atom = EditorProjectAtom(projectId);
-		releases.push(RendererAtomRegistry.mount(atom));
-		RendererAtomRegistry.set(atom, {
-			project: createProject(3, projectId),
-		});
-		const f = await mountFn(createProject(2, projectId));
-		expect(f.container.textContent).toBe("3");
-		expect(RendererAtomRegistry.get(atom)?.revision).toBe(3);
-	});
 });

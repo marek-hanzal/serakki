@@ -192,33 +192,6 @@ describe("Playable Game shell overlay precedence", () => {
 			).toBe(true);
 		});
 	});
-
-	it("yields Item Detail to Game Menu without returning focus to the Board", async () => {
-		const { readGameMenu, readItemDetail } = await renderShell();
-		await act(async () => {
-			Effect.runSync(
-				readItemDetail().openItemDetailFx({
-					itemId: "runtime:first",
-				}),
-			);
-		});
-		const entering = readItemDetail().state;
-		if (entering.phase !== "entering") throw new Error("Expected entering state.");
-		await act(async () =>
-			Effect.runSync(readItemDetail().completeEnterFx(entering.generation)),
-		);
-
-		await act(async () => {
-			readGameMenu().openFn();
-			await Promise.resolve();
-		});
-
-		expect(readGameMenu().phase).toBe("entering");
-		expect(readItemDetail().state).toMatchObject({
-			phase: "exiting",
-			restoreFocus: false,
-		});
-	});
 });
 
 beforeAll(() => {

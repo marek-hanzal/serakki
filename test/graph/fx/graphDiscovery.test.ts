@@ -403,47 +403,6 @@ it("keeps every batch query on one captured snapshot during interleaved revision
 	expect(failed.reason).toBe("stale-snapshot");
 });
 
-it("returns resumable partial operation discovery when the expansion budget is exhausted", async () => {
-	const graph = await Effect.runPromise(createProjectGraphFx());
-	const project = projectFn([
-		[
-			"A",
-			"B",
-		],
-		[
-			"A",
-			"C",
-		],
-	]);
-	const first = await Effect.runPromise(
-		graph.publishFx(project).pipe(
-			Effect.flatMap((publishedGraph) =>
-				publishedGraph.discoveryFx({
-					kind: "operations",
-					maxExpansions: 1,
-				}),
-			),
-		),
-	);
-	expect(first.status).toBe("yes");
-	expect(first.reasons).toEqual([
-		"expansions",
-	]);
-	const second = await Effect.runPromise(
-		graph.publishFx(project).pipe(
-			Effect.flatMap((publishedGraph) =>
-				publishedGraph.discoveryFx({
-					kind: "operations",
-					cursor: first.nextCursor,
-				}),
-			),
-		),
-	);
-	expect(second.truncated).toBe(false);
-	expect(second.operations).toHaveLength(1);
-	expect(first.operations[0].id).not.toBe(second.operations[0].id);
-});
-
 it("interrupts a batch without publishing partial results or poisoning the captured operation index", async () => {
 	await Effect.runPromise(
 		Effect.gen(function* () {

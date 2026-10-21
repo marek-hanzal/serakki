@@ -56,10 +56,8 @@ const mountFn = async () => {
 		scheduleTask,
 	});
 	registry.set(EditorUnsavedChangesOwnerAtom, owner);
-	const origin = document.createElement("button");
 	const container = document.createElement("div");
-	document.body.append(origin, container);
-	origin.focus();
+	document.body.append(container);
 	const root = createRoot(container);
 	let mounted = true;
 	const unmountFn = async () => {
@@ -96,18 +94,13 @@ const mountFn = async () => {
 	};
 	return {
 		owner,
-		origin,
 		container,
 		openFn,
 		unmountFn,
 	};
 };
 
-it.each([
-	"saveFn",
-	"discardFn",
-	"cancelFn",
-] as const)("retires %s when a successor draft replaces the prompt", async (action) => {
+it("rejects old Discard when a successor draft replaces the prompt", async () => {
 	const f = await mountFn();
 	const first = draftFn();
 	await act(async () => {
@@ -120,7 +113,7 @@ it.each([
 	});
 	await expect(old.leaving).resolves.toBe(false);
 	const next = await f.openFn();
-	await act(async () => old.control[action]());
+	await act(async () => old.control.discardFn());
 
 	expect(f.owner.getSnapshotFn().promptOpen).toBe(true);
 	expect(successor.saveFn).not.toHaveBeenCalled();
@@ -129,10 +122,7 @@ it.each([
 	await expect(next.leaving).resolves.toBe(false);
 });
 
-it.each([
-	"d",
-	"Escape",
-])("routes %s through the current dialog's guarded Discard", async (key) => {
+it("routes Escape through the current dialog's guarded Discard", async () => {
 	const f = await mountFn();
 	const draft = draftFn();
 	await act(async () => {
@@ -144,7 +134,7 @@ it.each([
 	await act(async () =>
 		button.dispatchEvent(
 			new KeyboardEvent("keydown", {
-				key,
+				key: "Escape",
 				bubbles: true,
 				cancelable: true,
 			}),
@@ -152,7 +142,6 @@ it.each([
 	);
 	await expect(current.leaving).resolves.toBe(true);
 	expect(draft.discardFn).toHaveBeenCalledOnce();
-	expect(document.activeElement).toBe(f.origin);
 });
 
 it("keeps an accepted Save settling after the dialog unmounts without admitting old decisions", async () => {

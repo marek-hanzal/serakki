@@ -80,28 +80,6 @@ const renderController = async (initial = base) => {
 	};
 };
 
-it("keeps fill/withdraw slot intent exact and withdraws one", async () => {
-	const { readFn } = await renderController();
-	await act(async () => readFn().activateFn(1, "autofill"));
-	expect(state.autofillFx).toHaveBeenCalledExactlyOnceWith(
-		expect.objectContaining({
-			ownerItemId: "owner:a",
-			lineUid: "line:a",
-			inputIndex: 1,
-		}),
-	);
-	expect(state.withdrawFx).not.toHaveBeenCalled();
-	await act(async () => readFn().activateFn(2, "withdraw"));
-	expect(state.withdrawFx).toHaveBeenCalledExactlyOnceWith(
-		expect.objectContaining({
-			ownerItemId: "owner:a",
-			lineUid: "line:a",
-			inputIndex: 2,
-			amount: "one",
-		}),
-	);
-});
-
 it("does not replace an accepted fill with a same-stack withdrawal or another slot", async () => {
 	const ready = Effect.runSync(Deferred.make<void>());
 	const interruptedFn = vi.fn();

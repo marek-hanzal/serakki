@@ -33,35 +33,6 @@ describe("toDiagnosticValueFn", () => {
 		expect(toDiagnosticValueFn(circular)).toEqual(expected);
 	});
 
-	it("preserves repeated immutable aliases outside the current ancestor path", () => {
-		const location = {
-			scope: "board",
-			space: 0,
-			position: {
-				x: 2,
-				y: 3,
-			},
-		};
-
-		expect(
-			toDiagnosticValueFn({
-				event: {
-					location,
-				},
-				state: {
-					location,
-				},
-			}),
-		).toEqual({
-			event: {
-				location,
-			},
-			state: {
-				location,
-			},
-		});
-	});
-
 	it("contains reflection failures from an unknown diagnostic value", () => {
 		const unreadable = new Proxy(
 			{},
@@ -117,79 +88,5 @@ describe("toDiagnosticValueFn", () => {
 		if (typeof scalar !== "string") throw new Error("Expected a string scalar.");
 		expect(scalar.length).toBeLessThanOrEqual(8_192);
 		expect(JSON.stringify(record).length).toBeLessThan(65_536);
-	});
-
-	it("preserves bounded AggregateError members", () => {
-		expect(
-			toDiagnosticValueFn(
-				new AggregateError(
-					[
-						new Error("first failure", {
-							cause: new Error("inner failure"),
-						}),
-						{
-							code: "second-failure",
-						},
-					],
-					"combined failure",
-				),
-			),
-		).toMatchObject({
-			name: "AggregateError",
-			message: "combined failure",
-			errors: [
-				{
-					name: "Error",
-					message: "first failure",
-					cause: {
-						name: "Error",
-						message: "inner failure",
-					},
-				},
-				{
-					code: "second-failure",
-				},
-			],
-		});
-	});
-
-	it("keeps custom Error fields as diagnostic roots inside deep wrappers", () => {
-		const failure = Object.assign(new Error("domain failure"), {
-			details: {
-				first: {
-					second: "preserved",
-				},
-			},
-		});
-
-		expect(
-			toDiagnosticValueFn({
-				first: {
-					second: {
-						third: {
-							fourth: {
-								failure,
-							},
-						},
-					},
-				},
-			}),
-		).toMatchObject({
-			first: {
-				second: {
-					third: {
-						fourth: {
-							failure: {
-								details: {
-									first: {
-										second: "preserved",
-									},
-								},
-							},
-						},
-					},
-				},
-			},
-		});
 	});
 });

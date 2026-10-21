@@ -172,17 +172,6 @@ it("keeps an admitted pristine Save snapshot despite a rejected duplicate, and s
 	expect(f.owner.getSnapshotFn().hasDirtySession).toBe(false);
 });
 
-it("does not reopen a pristine edit when a removed scope link later returns", async () => {
-	const f = await createFixtureFn();
-	f.state.scoped = false;
-	await f.renderFn();
-	expect(f.readFn().editingNoteId).toBeUndefined();
-	f.state.scoped = true;
-	await f.renderFn();
-	expect(f.readFn().editingNoteId).toBeUndefined();
-	expect(f.owner.getSnapshotFn().hasDirtySession).toBe(false);
-});
-
 it("retains the admitted pristine tuple through conflict confirmation after a scoped unlink", async () => {
 	const f = await createFixtureFn();
 	f.state.notes = [

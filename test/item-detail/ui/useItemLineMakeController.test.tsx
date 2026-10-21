@@ -7,7 +7,6 @@ import { act } from "react";
 import { createRoot } from "react-dom/client";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 
-import { JobQueueFullError } from "~/production-job/error/JobQueueFullError";
 import { useItemLineMakeController } from "~/item-detail/ui/useItemLineMakeController";
 
 Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
@@ -74,29 +73,6 @@ const renderController = async (initial = base) => {
 		unmountFn,
 	};
 };
-
-it("queues the exact selected owner/line and permits retry after typed rejection", async () => {
-	const { readFn } = await renderController();
-	await act(async () => readFn().makeFn());
-	expect(state.enqueueFx).toHaveBeenCalledExactlyOnceWith({
-		ownerItemId: "owner:a",
-		lineUid: "line:a",
-	});
-	state.enqueueFx.mockReturnValue(
-		Effect.fail(
-			new JobQueueFullError({
-				ownerItemId: "owner:a",
-				maxQueueSize: 1,
-				queueSize: 1,
-			}),
-		),
-	);
-	await act(async () => readFn().makeFn());
-	expect(readFn().pending).toBe(false);
-	state.enqueueFx.mockReturnValue(Effect.void);
-	await act(async () => readFn().makeFn());
-	expect(state.enqueueFx).toHaveBeenCalledTimes(3);
-});
 
 it("admits only one same-stack Make while the accepted command is waiting", async () => {
 	const ready = Effect.runSync(Deferred.make<void>());

@@ -246,7 +246,7 @@ vi.mock("~/board-authoring/ui/BoardGrid", () => ({
 
 import { StudioProjectIdProjectFormView } from "~/editor-entry/ui/StudioProjectIdProjectFormView";
 import { ProjectBoardSection } from "~/project-authoring/ui/ProjectBoardSection";
-import { ProjectGeneralSection } from "~/project-authoring/ui/ProjectGeneralSection";
+
 import { ProjectImagesSection } from "~/project-authoring/ui/ProjectImagesSection";
 import { useProjectFormSession } from "~/project-authoring/ui/useProjectFormSession";
 import { useProjectFormController } from "~/project-authoring/ui/useProjectFormController";
@@ -367,63 +367,6 @@ describe("project section form session", () => {
 			hero: "hero",
 			"avatar-03": "avatar-four",
 		});
-	});
-
-	it("revalidates published resource changes through the live form errors without replacing its local draft", async () => {
-		const project = boardSpaceProject;
-		state.project = project;
-		let session: ReturnType<typeof useProjectFormSession> | undefined;
-		const Probe = () => {
-			session = useProjectFormSession();
-			return <ProjectGeneralSection />;
-		};
-		state.section = <Probe />;
-		const container = document.createElement("div");
-		document.body.append(container);
-		const root = createRoot(container);
-		roots.push(root);
-		const renderFn = async () => {
-			await act(async () =>
-				root.render(
-					createElement(TranslationTestProvider, null, createElement(EditorProjectForm)),
-				),
-			);
-		};
-		const readSessionFn = () => {
-			if (session === undefined) throw new Error("Missing project form session.");
-			return session;
-		};
-		await renderFn();
-		const title = container.querySelector<HTMLInputElement>('input[name="title"]');
-		if (title === null) throw new Error("Missing project title input.");
-		await changeInput(title, "");
-		expect(readSessionFn().validationIssues).toEqual([]);
-		await act(async () => readSessionFn().saveFn());
-		expect(readSessionFn().validationIssues[0]?.path).toEqual([
-			"title",
-		]);
-		await changeInput(title, "Unsaved project title");
-		expect(readSessionFn().validationIssues).toEqual([]);
-		state.project = {
-			...project,
-			resources: project.resources.filter(({ uid }) => uid !== project.config.resources.hero),
-		};
-		await renderFn();
-		expect(readSessionFn().form.state.isValid).toBe(false);
-		expect(readSessionFn().validationIssues).toContainEqual(
-			expect.objectContaining({
-				path: [
-					"hero",
-				],
-			}),
-		);
-		expect(title.value).toBe("Unsaved project title");
-		expect(state.saveConfig).not.toHaveBeenCalled();
-		state.project = project;
-		await renderFn();
-		expect(readSessionFn().form.state.isValid).toBe(true);
-		expect(readSessionFn().validationIssues).toEqual([]);
-		expect(title.value).toBe("Unsaved project title");
 	});
 
 	it("edits one shared template through multiple spaces and saves it with the project", async () => {

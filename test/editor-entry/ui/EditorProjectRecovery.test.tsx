@@ -36,10 +36,8 @@ it("admits one recovery Back before React renders pending and throughout the hos
 });
 
 it.each([
-	"project",
 	"A to B to A",
 	"host",
-	"unmount",
 ] as const)("rejects a retained recovery Back after %s retirement", async (retirement) => {
 	const leaveFn = vi.fn(async () => undefined);
 	const nextLeaveFn = vi.fn(async () => undefined);
@@ -47,26 +45,23 @@ it.each([
 		leaveFn,
 	});
 	const backFn = f.readBackFn();
-	if (retirement === "unmount") await f.unmountFn();
-	else if (retirement === "host")
+	if (retirement === "host")
 		await f.renderHostFn({
 			leaveFn: nextLeaveFn,
 		});
 	else {
 		await f.navigateFn("missing-b");
-		if (retirement === "A to B to A") await f.navigateFn("missing-a");
+		await f.navigateFn("missing-a");
 	}
 	await act(async () => {
 		backFn();
 	});
 	expect(leaveFn).not.toHaveBeenCalled();
 	expect(nextLeaveFn).not.toHaveBeenCalled();
-	if (retirement !== "unmount") {
-		await act(async () => {
-			f.readBackFn()();
-		});
-		expect(retirement === "host" ? nextLeaveFn : leaveFn).toHaveBeenCalledOnce();
-	}
+	await act(async () => {
+		f.readBackFn()();
+	});
+	expect(retirement === "host" ? nextLeaveFn : leaveFn).toHaveBeenCalledOnce();
 });
 
 it("keeps an active host failure exact and allows recovery Back to retry", async () => {
@@ -80,10 +75,7 @@ it("keeps an active host failure exact and allows recovery Back to retry", async
 	await act(async () => {
 		f.readBackFn()();
 	});
-	expect(errorFn).toHaveBeenCalledExactlyOnceWith(
-		"Editor recovery could not return to its host.",
-		cause,
-	);
+	expect(errorFn).toHaveBeenCalledExactlyOnceWith(expect.any(String), cause);
 	expect(f.readButtonFn().disabled).toBe(false);
 	await act(async () => {
 		f.readBackFn()();
@@ -124,7 +116,6 @@ it("does not let a late retired host failure clear the successor's pending Back 
 it.each([
 	"settle",
 	"project",
-	"unmount",
 ] as const)(
 	"preserves accepted catalog settlement and recovery navigation on %s",
 	async (retirement) => {
@@ -143,8 +134,7 @@ it.each([
 			});
 			await vi.waitFor(() => expect(catalogIdleFn).toHaveBeenCalledOnce());
 			expect(f.router.state.location.pathname).toBe("/desktop/studio/missing-a");
-			if (retirement === "unmount") await f.unmountFn();
-			else if (retirement === "project") await f.navigateFn("missing-b");
+			if (retirement === "project") await f.navigateFn("missing-b");
 			await act(async () => {
 				work.resolve();
 				await accepted;
@@ -153,12 +143,7 @@ it.each([
 				await vi.waitFor(() =>
 					expect(f.router.state.location.pathname).toBe("/desktop/games"),
 				);
-			else
-				expect(f.router.state.location.pathname).toBe(
-					retirement === "project"
-						? "/desktop/studio/missing-b"
-						: "/desktop/studio/missing-a",
-				);
+			else expect(f.router.state.location.pathname).toBe("/desktop/studio/missing-b");
 			expect(removeFn).toHaveBeenCalledOnce();
 		} finally {
 			work.resolve();

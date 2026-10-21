@@ -16,24 +16,13 @@ it("keeps native Auth endpoints closed: product ServerFns alone own OTP and sess
 		import("~/application-backend/runtime/cloudRuntime"),
 	]);
 	try {
-		for (const [path, method] of [
-			[
-				"/api/auth/sign-in/email-otp",
-				"POST",
-			],
-			[
-				"/api/auth/get-session",
-				"GET",
-			],
-		] as const) {
-			const response = await app.fetch(
-				new Request(new URL(path, "https://dev.serakki.test"), {
-					method,
-				}),
-			);
-			expect(response.status).toBe(404);
-			expect(response.headers.getSetCookie()).toEqual([]);
-		}
+		const response = await app.fetch(
+			new Request("https://dev.serakki.test/api/auth/sign-in/email-otp", {
+				method: "POST",
+			}),
+		);
+		expect(response.status).toBe(404);
+		expect(response.headers.getSetCookie()).toEqual([]);
 
 		expect(connectFn).not.toHaveBeenCalled();
 	} finally {

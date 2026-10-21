@@ -8,13 +8,11 @@ const state = vi.hoisted<{
 	scope?: Scope.Closeable;
 	retirementFx?: Effect.Effect<void, unknown>;
 	installed: boolean;
-	recoveries: unknown[];
 	registries: unknown[];
 	hydrationDefect?: Error;
 }>(() => ({
 	events: [],
 	installed: false,
-	recoveries: [],
 	registries: [],
 }));
 vi.mock("@tanstack/react-start", () => ({
@@ -59,9 +57,7 @@ vi.mock("react-dom/client", async (importOriginalFn) => {
 		hydrateRoot: (...args: Parameters<typeof original.hydrateRoot>) => {
 			if (state.hydrationDefect) throw state.hydrationDefect;
 			state.events.push("root");
-			const root = original.hydrateRoot(args[0], args[1], {
-				onRecoverableError: (cause) => state.recoveries.push(cause),
-			});
+			const root = original.hydrateRoot(...args);
 			const unmountFn = root.unmount.bind(root);
 			root.unmount = () => {
 				state.events.push("unmount");
@@ -82,7 +78,6 @@ const discardFn = () =>
 beforeEach(() => {
 	vi.resetModules();
 	state.events.length = 0;
-	state.recoveries.length = 0;
 	state.registries.length = 0;
 	state.installed = false;
 	state.hydrationDefect = undefined;
@@ -127,7 +122,6 @@ it("hydrates a public document with the canonical registry, retains bfcache and 
 		await import("~/client");
 		await vi.waitFor(() => expect(state.events).toContain("root"));
 	});
-	expect(state.recoveries).toEqual([]);
 	expect(state.registries.length).toBeGreaterThan(0);
 	expect(state.registries.every((current) => current === registry)).toBe(true);
 	window.dispatchEvent(

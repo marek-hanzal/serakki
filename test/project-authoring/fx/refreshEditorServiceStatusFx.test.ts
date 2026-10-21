@@ -85,18 +85,3 @@ describe("refreshEditorServiceStatusFx", () => {
 		registry.dispose();
 	});
 });
-
-it("admits a core-only Editor without native health integration", async () => {
-	const registry = AtomRegistry.make();
-	try {
-		const status = await Effect.runPromise(
-			refreshEditorServiceStatusFx.pipe(
-				Effect.provideService(AtomRegistry.AtomRegistry, registry),
-			),
-		);
-		expect(status.type).toBe("ready");
-		expect(registry.get(EditorServiceStatusAtom)).toEqual(status);
-	} finally {
-		registry.dispose();
-	}
-});

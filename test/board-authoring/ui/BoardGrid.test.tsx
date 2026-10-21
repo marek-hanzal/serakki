@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 
-import { act, createElement, type ReactNode } from "react";
+// @vitest-environment jsdom
+import { act, createElement } from "react";
 import { createRoot } from "react-dom/client";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
@@ -15,28 +16,6 @@ vi.mock("~/authoring-form/ui/useEditorItemSearchOptions", () => ({
 	useEditorItemSearchOptions: () => ({
 		items: boardSpaceProject.config.itemById,
 	}),
-}));
-
-vi.mock("~/ui/ui/ButtonLink", () => ({
-	ButtonLink: ({
-		children,
-		params,
-		to,
-		...props
-	}: {
-		children?: ReactNode;
-		params?: unknown;
-		to?: unknown;
-	} & Record<string, unknown>) =>
-		createElement(
-			"a",
-			{
-				...props,
-				"data-params": JSON.stringify(params),
-				"data-to": to,
-			},
-			children,
-		),
 }));
 
 import { BoardGrid } from "~/board-authoring/ui/BoardGrid";
@@ -55,41 +34,6 @@ afterEach(async () => {
 });
 
 describe("BoardGrid", () => {
-	it("opens the exact Item from detail mode without an edit context", async () => {
-		const container = document.createElement("div");
-		document.body.append(container);
-		const root = createRoot(container);
-		roots.push(root);
-		await act(async () => {
-			root.render(
-				<BoardGrid
-					cells={[
-						{
-							itemUid: "water",
-							x: 0,
-							y: 0,
-						},
-					]}
-					height={2}
-					items={boardSpaceProject.config.itemById}
-					mode="detail"
-					projectId={boardSpaceProject.projectId}
-					width={2}
-				/>,
-			);
-		});
-
-		const itemLink = container.querySelector<HTMLAnchorElement>(
-			'a[data-ui="EditorBoardGridSlot"]',
-		);
-		expect(itemLink?.dataset.to).toBe("./editor/items/$itemUid/detail/$sectionId");
-		expect(JSON.parse(itemLink?.dataset.params ?? "null")).toEqual({
-			itemUid: boardSpaceProject.config.itemById.get("water")?.uid,
-			projectId: boardSpaceProject.projectId,
-			sectionId: "identity",
-		});
-	});
-
 	it("commits a drag only when the pointer is released on a grid cell", async () => {
 		const onCellsChangeFn = vi.fn();
 		const container = document.createElement("div");

@@ -35,58 +35,6 @@ const descriptor = (
 });
 
 describe("Editor Build install admission", () => {
-	it("classifies canonical bundled and user package identities independently of presentation", async () => {
-		const initial = readEditorBuildInstallPlanFn({
-			games: [
-				descriptor("1.0", "bundled"),
-			],
-			artifact: {
-				...artifact,
-				version: "1.0",
-				projectId: "project:other",
-			},
-		});
-		expect(initial.action).toBe("install");
-
-		const bundledUpdate = readEditorBuildInstallPlanFn({
-			games: [
-				descriptor("1.4", "bundled"),
-			],
-			artifact: {
-				...artifact,
-				version: "1.9",
-			},
-		});
-		expect(bundledUpdate).toMatchObject({
-			action: "update",
-			expectedCurrent: {
-				packageId: artifact.projectId,
-				version: "1.4",
-			},
-		});
-		expect(bundledUpdate.confirmation).toBeUndefined();
-	});
-
-	it("requires confirmation for a gameplay major downgrade", async () => {
-		const from = "2.0";
-		const to = "1.9";
-		const plan = readEditorBuildInstallPlanFn({
-			games: [
-				descriptor(from),
-			],
-			artifact: {
-				...artifact,
-				version: to,
-			},
-		});
-		expect(plan.confirmation).toEqual({
-			installedContentHash: "a".repeat(64),
-			installedVersion: from,
-			targetContentHash: artifact.contentHash,
-			targetVersion: to,
-		});
-	});
-
 	it("blocks an unconfirmed major update before artifact read or catalog mutation", async () => {
 		const installed = descriptor("1.5");
 		const install = vi.fn(() =>

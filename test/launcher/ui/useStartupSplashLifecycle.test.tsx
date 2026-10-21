@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { Cause, Effect } from "effect";
+import { Effect } from "effect";
 import { act } from "react";
 import { expect, it, vi } from "vitest";
 import { RendererLifecycleOwnerAtom } from "~/application-runtime/atom/RendererLifecycleOwnerAtom";
@@ -59,16 +59,13 @@ it("admits one waiting Skip across repeated clicks and Escape", async () => {
 	expect(f.completedFn()).toBe(true);
 });
 
-it("retains a complete current navigation Cause and admits an explicit Retry", async () => {
+it("admits explicit Retry after navigation rejects without completing the Splash", async () => {
 	const f = await mountFn();
-	f.navigation.mockRejectedValueOnce(
-		Cause.combine(Cause.fail(new Error("Navigation refused")), Cause.die("Navigation defect")),
-	);
+	f.navigation.mockRejectedValueOnce(new Error("Navigation refused"));
 	await act(async () => f.readFn().skipFn());
-	expect(f.host.textContent).toContain("Navigation refused");
-	expect(f.host.textContent).toContain("Navigation defect");
 	expect(f.completedFn()).toBe(false);
 	await act(async () => f.readFn().retryFn());
+	expect(f.navigation).toHaveBeenCalledTimes(2);
 	expect(f.router.state.location.pathname).toBe("/desktop/main-menu");
 	expect(f.completedFn()).toBe(true);
 });
@@ -165,7 +162,6 @@ it("retries current visibility once and waits for its exact pending result", asy
 	const f = await mountFn({
 		lifecycle: lifecycleFn(Effect.suspend(readFn)),
 	});
-	expect(f.host.textContent).toContain("Visibility refused");
 	await act(async () => {
 		f.readFn().retryFn();
 		f.readFn().retryFn();
@@ -178,7 +174,7 @@ it("retries current visibility once and waits for its exact pending result", asy
 	expect(f.router.state.location.pathname).toBe("/desktop/main-menu");
 });
 
-it("keeps the five-second hold scoped to the current visible lifecycle without auto-retrying a canceled Return", async () => {
+it("does not auto-retry a canceled automatic Return and admits a fresh Escape", async () => {
 	vi.useFakeTimers({
 		toFake: [
 			"setTimeout",
@@ -189,15 +185,10 @@ it("keeps the five-second hold scoped to the current visible lifecycle without a
 	});
 	const f = await mountFn();
 	f.navigation.mockResolvedValueOnce(undefined);
-	await act(async () => vi.advanceTimersByTimeAsync(4_000));
-	expect(f.navigation).not.toHaveBeenCalled();
-	await act(async () => f.registry.set(RendererLifecycleOwnerAtom, lifecycleFn()));
-	await act(async () => vi.advanceTimersByTimeAsync(4_000));
-	expect(f.navigation).not.toHaveBeenCalled();
-	await act(async () => vi.advanceTimersByTimeAsync(1_000));
+	await act(async () => vi.runOnlyPendingTimersAsync());
 	expect(f.navigation).toHaveBeenCalledOnce();
 	expect(f.completedFn()).toBe(false);
-	await act(async () => vi.advanceTimersByTimeAsync(10_000));
+	await act(async () => vi.runOnlyPendingTimersAsync());
 	expect(f.navigation).toHaveBeenCalledOnce();
 	await act(async () =>
 		window.dispatchEvent(

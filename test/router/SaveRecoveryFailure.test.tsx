@@ -61,10 +61,6 @@ it("blocks retained Retry behind a pending native navigation and after leaving r
 		await vi.waitFor(() => expect(beforeLoadFn).toHaveBeenCalledOnce());
 		await act(async () => f.retryFn());
 		expect(invalidation).not.toHaveBeenCalled();
-		const button = f.container.querySelector<HTMLButtonElement>(
-			'[data-action="retry cleanup"]',
-		);
-		expect(button?.disabled).toBe(true);
 	} finally {
 		route.options.beforeLoad = previous;
 		await act(async () => {

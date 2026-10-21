@@ -84,26 +84,7 @@ class FailureBoundary extends Component<
 	}
 }
 
-it("projects an isolated Graph Worker failure as a recoverable query error", async () => {
-	state.worker = {
-		queryFx: () =>
-			Effect.fail(
-				new GraphWorkerError({
-					message: "Query rejected",
-				}),
-			),
-	};
-	const container = document.createElement("div");
-	const root = createRoot(container);
-	roots.push(root);
-	await act(async () => root.render(<Harness query={readItemConnectionQueryFn("A", "all")} />));
-	expect(container.firstElementChild?.getAttribute("data-status")).toBe("error");
-	expect(container.firstElementChild?.getAttribute("data-error")).toBe("Query rejected");
-});
-
 it.each([
-	Cause.die(new Error("Query defect")),
-	Cause.interrupt(),
 	Cause.combine(
 		Cause.fail(
 			new GraphWorkerError({

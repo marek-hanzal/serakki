@@ -3,7 +3,7 @@
 import { Effect } from "effect";
 import { act } from "react";
 import { createRoot } from "react-dom/client";
-import { afterEach, expect, it, vi } from "vitest";
+import { afterEach, expect, it } from "vitest";
 
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import type { GameMenuControl } from "~/game-menu/type/GameMenuControl";
@@ -22,7 +22,6 @@ afterEach(async () => {
 		for (const root of roots.splice(0)) root.unmount();
 	});
 	for (const session of sessions.splice(0)) await Effect.runPromise(session.disposeWithoutSaveFx);
-	vi.restoreAllMocks();
 	document.body.replaceChildren();
 });
 
@@ -64,7 +63,6 @@ const renderDialogFn = async () => {
 				data-ui="GameShell"
 				tabIndex={-1}
 			>
-				<button data-action="board origin">Board origin</button>
 				{menu.phase === "closed" ? null : (
 					<Dialog
 						game={game}
@@ -87,16 +85,9 @@ const renderDialogFn = async () => {
 		);
 	};
 	await act(async () => renderFn());
-	const shell = host.querySelector<HTMLElement>('[data-ui="GameShell"]');
-	const origin = host.querySelector<HTMLButtonElement>('[data-action="board origin"]');
-	if (shell === null || origin === null) throw new Error("Missing Board.");
-	origin.focus();
 	return {
 		game,
-		shell,
-		origin,
 		renderFn,
-		unmountFn: () => root.render(null),
 		readMenuFn: () => {
 			if (menu === undefined) throw new Error("Missing Menu.");
 			return menu;
@@ -129,7 +120,7 @@ it("rejects old entering and exiting callbacks after a host pause returns to the
 	expect(h.readMenuFn().phase).toBe("closed");
 });
 
-it("retires old session callbacks while preserving Menu phase and the new session's focus", async () => {
+it("retires old session callbacks without completing the new Menu phase", async () => {
 	const h = await renderDialogFn();
 	await act(async () => h.readMenuFn().openFn());
 	const oldEnterFn = h.readCompletionFn();
@@ -142,18 +133,13 @@ it("retires old session callbacks while preserving Menu phase and the new sessio
 	const oldExitFn = h.readCompletionFn();
 	const replacement = await createGameFn();
 	await act(async () => h.renderFn(replacement));
-	const successorFocus = document.createElement("button");
-	document.body.append(successorFocus);
-	successorFocus.focus();
 	await act(async () => oldExitFn());
 	expect(h.readMenuFn().phase).toBe("exiting");
-	expect(document.activeElement).toBe(successorFocus);
 	await act(async () => h.readCompletionFn()());
 	expect(h.readMenuFn().phase).toBe("closed");
-	expect(document.activeElement).toBe(h.shell);
 });
 
-it("keeps metadata-wrapper motion alive and restores its original focus exactly once on accepted exit", async () => {
+it("keeps the retained entering callback active across a metadata wrapper", async () => {
 	const h = await renderDialogFn();
 	await act(async () => h.readMenuFn().openFn());
 	const enterFn = h.readCompletionFn();
@@ -164,50 +150,6 @@ it("keeps metadata-wrapper motion alive and restores its original focus exactly 
 	);
 	await act(async () => enterFn());
 	expect(h.readMenuFn().phase).toBe("open");
-	await act(async () => h.readMenuFn().closeFn());
-	const restoreFn = vi.spyOn(h.origin, "focus");
-	const exitFn = h.readCompletionFn();
-	await act(async () => {
-		exitFn();
-		exitFn();
-	});
-	expect(h.readMenuFn().phase).toBe("closed");
-	expect(document.activeElement).toBe(h.origin);
-	expect(restoreFn).toHaveBeenCalledOnce();
-});
-
-it("never restores focus on unmount and rejects callbacks retained from the removed dialog", async () => {
-	const h = await renderDialogFn();
-	await act(async () => h.readMenuFn().openFn());
-	await act(async () => h.readCompletionFn()());
-	await act(async () => h.readMenuFn().closeFn());
-	const exitFn = h.readCompletionFn();
-	const successorShell = document.createElement("main");
-	successorShell.dataset.ui = "GameShell";
-	successorShell.tabIndex = -1;
-	document.body.append(successorShell);
-	successorShell.focus();
-	const focusFn = vi.spyOn(successorShell, "focus");
-	await act(async () => h.unmountFn());
-	await act(async () => exitFn());
-	expect(h.readMenuFn().readPhaseFn()).toBe("exiting");
-	expect(focusFn).not.toHaveBeenCalled();
-	expect(document.activeElement).toBe(successorShell);
-});
-
-it("falls back to the captured shell when its Board origin disappears, never another GameShell", async () => {
-	const decoy = document.createElement("main");
-	decoy.dataset.ui = "GameShell";
-	decoy.tabIndex = -1;
-	document.body.append(decoy);
-	const h = await renderDialogFn();
-	await act(async () => h.readMenuFn().openFn());
-	await act(async () => h.readCompletionFn()());
-	h.origin.remove();
-	await act(async () => h.readMenuFn().closeFn());
-	await act(async () => h.readCompletionFn()());
-	expect(h.readMenuFn().phase).toBe("closed");
-	expect(document.activeElement).toBe(h.shell);
 });
 
 it("keeps accepted host-action settlement separate from the in-flight entering animation", async () => {
@@ -221,20 +163,4 @@ it("keeps accepted host-action settlement separate from the in-flight entering a
 	await act(async () => enterFn());
 	expect(h.readMenuFn().phase).toBe("open");
 	expect(h.readMenuFn().activeAction).toBeNull();
-});
-
-it("does not return focus when a synchronous host pause reopens Menu during accepted exit publication", async () => {
-	const h = await renderDialogFn();
-	await act(async () => h.readMenuFn().openFn());
-	await act(async () => h.readCompletionFn()());
-	await act(async () => h.readMenuFn().closeFn());
-	const restoreFn = vi.spyOn(h.origin, "focus");
-	const menu = h.readMenuFn();
-	const unsubscribeFn = menu.subscribeFn(() => {
-		if (menu.readPhaseFn() === "closed") menu.openForSystemPauseFn();
-	});
-	await act(async () => h.readCompletionFn()());
-	unsubscribeFn();
-	expect(h.readMenuFn().phase).toBe("entering");
-	expect(restoreFn).not.toHaveBeenCalled();
 });

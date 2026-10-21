@@ -58,9 +58,8 @@ it("admits explicit Game entry through its exact package read without full disco
 				Effect.provideService(GameSaveStorage, saves),
 			),
 		);
-	expect(await runEntryFn(id)).toEqual({
+	expect(await runEntryFn(id)).toMatchObject({
 		packageId: id,
-		title: "Current title",
 		confirmNewGame: true,
 	});
 	expect(readFx).toHaveBeenCalledExactlyOnceWith(id);

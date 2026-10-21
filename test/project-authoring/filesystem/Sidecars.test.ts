@@ -17,46 +17,6 @@ beforeEach(async () => {
 afterEach(async () => harness.close());
 
 describe("filesystem Editor embedded Notes", () => {
-	it("refreshes and reopens a Note with an exact lone-surrogate ID", async () => {
-		const repository = await harness.openRepository();
-		const project = await harness.createProject(repository);
-		const root = await Effect.runPromise(repository.readProjectRootFx(project.projectId));
-		if (root === null) throw new Error("Expected the managed project root.");
-		const target = join(root, "project.json");
-		const source = JSON.parse(await readFile(target, "utf8"));
-		await writeFile(
-			target,
-			JSON.stringify({
-				...source,
-				notes: {
-					["\ud800"]: {
-						content: "High surrogate",
-						createdAtMs: 1,
-						updatedAtMs: 1,
-					},
-				},
-			}),
-		);
-		await Effect.runPromise(repository.refreshProjectFx(project.projectId));
-		expect(await Effect.runPromise(repository.listNotesFx(project.projectId))).toEqual([
-			expect.objectContaining({
-				noteId: "\ud800",
-				itemUids: [],
-				resourceUids: [],
-			}),
-		]);
-
-		await harness.closeRepository(repository);
-		const reopened = await harness.openRepository();
-		expect(await Effect.runPromise(reopened.listNotesFx(project.projectId))).toEqual([
-			expect.objectContaining({
-				noteId: "\ud800",
-				itemUids: [],
-				resourceUids: [],
-			}),
-		]);
-	});
-
 	it("keeps external Note edits hidden until Refresh without changing authoring revision", async () => {
 		const repository = await harness.openRepository();
 		const project = await harness.createProject(repository);

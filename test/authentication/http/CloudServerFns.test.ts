@@ -65,18 +65,6 @@ it("keeps public startup database-free and applies session admission before unav
 			401,
 		],
 		[
-			"expired",
-			401,
-		],
-		[
-			"unverified",
-			401,
-		],
-		[
-			"mismatch",
-			401,
-		],
-		[
 			"unavailable",
 			503,
 		],

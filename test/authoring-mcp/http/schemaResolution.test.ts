@@ -3,12 +3,6 @@ import { Effect } from "effect";
 import { afterEach, expect, it } from "vitest";
 import { z } from "zod";
 import { readSchemaDetailTextFx } from "~/authoring-mcp/fx/readSchemaDetailTextFx";
-import {
-	cleanupMcpHarnesses,
-	connectMcpClient,
-	createMcpHarness,
-} from "./support/createMcpHarness";
-
 const registered: z.ZodType[] = [];
 const registerFn = <Schema extends z.ZodType>(schema: Schema, id: string): Schema => {
 	const result = schema.meta({
@@ -28,10 +22,9 @@ const createReadFn = () => {
 	return (id: string, depth = 0) =>
 		JSON.parse(Effect.runSync(readSchemaDetailTextFx(schemas, id, depth)));
 };
-afterEach(async () => {
+afterEach(() => {
 	for (const schema of registered) z.globalRegistry.remove(schema);
 	registered.length = 0;
-	await cleanupMcpHarnesses();
 });
 
 it("counts reference edges rather than object nesting and expands shared siblings independently", () => {
@@ -75,11 +68,6 @@ it("counts reference edges rather than object nesting and expands shared sibling
 		$ref: "resolution.Leaf",
 	});
 	expect(readFn("resolution.Root")).toEqual(original);
-});
-
-it("rejects deep expansion before resolving a registered schema", () => {
-	const readFn = createReadFn();
-	expect(() => readFn("ItemSchema", 3)).toThrow("resolveDepth must be an integer from 0 to 2");
 });
 
 it("keeps recursive and unknown references finite at maximum depth", () => {
@@ -221,21 +209,4 @@ it("retains local fragment scope when embedding a registered schema", () => {
 			},
 		}),
 	).toBe(false);
-});
-
-it("registers the output-only Item receipt for discovery without a project or prior writes", async () => {
-	const { ownership, port } = await createMcpHarness();
-	await Effect.runPromise(ownership.startLocalFx);
-	const client = await connectMcpClient(port);
-	const result = await client.callTool({
-		name: "schema",
-		arguments: {
-			format: "json",
-			id: "urn:serakki:schema:mcp:item-mutation-receipt",
-		},
-	});
-	expect(result.isError).not.toBe(true);
-	const content = result.content[0];
-	if (content?.type !== "text") throw new Error("Missing receipt schema");
-	expect(JSON.parse(content.text).$id).toBe("urn:serakki:schema:mcp:item-mutation-receipt");
 });

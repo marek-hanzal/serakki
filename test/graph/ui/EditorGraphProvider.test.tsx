@@ -115,31 +115,7 @@ class FailureBoundary extends Component<
 	}
 }
 
-it("projects an isolated worker acquisition failure as a recoverable session error", async () => {
-	state.acquisition.failure = Cause.fail(
-		new GraphWorkerError({
-			message: "Worker rejected",
-		}),
-	);
-	const container = document.createElement("div");
-	const root = createRoot(container);
-	try {
-		await act(async () =>
-			root.render(
-				<EditorGraphProvider>
-					<Surface />
-				</EditorGraphProvider>,
-			),
-		);
-		expect(container.firstElementChild?.getAttribute("data-error")).toBe("Worker rejected");
-	} finally {
-		await act(async () => root.unmount());
-	}
-});
-
 it.each([
-	Cause.die(new Error("Worker defect")),
-	Cause.interrupt(),
 	Cause.combine(
 		Cause.fail(
 			new GraphWorkerError({

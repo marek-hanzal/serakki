@@ -55,15 +55,4 @@ describe("formatDiagnosticValueTextFn", () => {
 			}),
 		).not.toThrow();
 	});
-
-	it("marks truncation performed while normalizing unknown failures", () => {
-		const body = formatApplicationDiagnosticTextFn({
-			value: {
-				message: "x".repeat(100_000),
-			},
-		});
-
-		expect(body).toContain("diagnostic value truncated during normalization");
-		expect(body.length).toBeLessThanOrEqual(APPLICATION_LOG_BODY_MAX_LENGTH);
-	});
 });

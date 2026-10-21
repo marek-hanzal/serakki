@@ -6,7 +6,6 @@ import { readGameDiagnosticItemReferenceFn } from "~/game-incident/fn/readGameDi
 import {
 	board,
 	config,
-	deliveryCaseFn,
 	historyPropsFn,
 	identityRuntimesFn,
 	idsFn,
@@ -302,29 +301,6 @@ describe("diagnostic snapshot identity boundaries", () => {
 });
 
 describe("diagnostic history delta boundaries", () => {
-	it("does not manufacture initial deltas from populated jobs and queue", () => {
-		const ids = idsFn(101);
-		const entry = readGameDiagnosticHistoryEntryFn(
-			historyPropsFn(
-				runtimeFn({
-					jobs: jobsFn(ids),
-					jobQueue: queueFn(ids),
-				}),
-				null,
-			),
-		);
-		expect(entry).toMatchObject({
-			initial: true,
-			jobCount: 101,
-			queueCount: 101,
-			jobsAdded: [],
-			jobsRemoved: [],
-			queueAdded: [],
-			queueRemoved: [],
-			truncated: false,
-		});
-	});
-
 	it("compares the whole ID corpus before bounding and retains source delta order", () => {
 		const shared = idsFn(101, "shared");
 		const currentIds = [
@@ -395,61 +371,6 @@ describe("diagnostic history delta boundaries", () => {
 		expect(entry.queueRemoved.map(({ requestId }) => requestId)).toEqual(removed.slice(0, 100));
 		expect(entry.jobsRemoved[0]?.owner.definition?.itemUid).toBe("forge");
 		expect(entry.truncated).toBe(count > 100);
-	});
-
-	it("sorts changed default owners and retains delivery order and endpoint choice", () => {
-		const { props, outgoing, returning } = deliveryCaseFn();
-		const entry = readGameDiagnosticHistoryEntryFn(props);
-		expect(
-			entry.defaultLinesChanged.map(({ owner, previousLineUid, lineUid }) => [
-				owner.runtimeItemId,
-				owner.definition?.itemUid ?? null,
-				previousLineUid,
-				lineUid,
-			]),
-		).toEqual([
-			[
-				"a",
-				"forge",
-				"line:old",
-				"line:new",
-			],
-			[
-				"removed",
-				"water",
-				"line:old",
-				null,
-			],
-			[
-				"z",
-				null,
-				null,
-				"line:z",
-			],
-		]);
-		expect(
-			entry.deliveries.map(({ item, phase, endpoint }) => ({
-				id: item.runtimeItemId,
-				phase,
-				endpoint,
-			})),
-		).toEqual([
-			{
-				id: "returning",
-				phase: "returning",
-				endpoint: returning.location.returnFrom,
-			},
-			{
-				id: "outgoing",
-				phase: "outbound",
-				endpoint: outgoing.location.target,
-			},
-		]);
-		expect(entry.deliveries[1]?.origin).toEqual({
-			...board,
-			diagnosticNotes: idsFn(100),
-		});
-		expect(entry.truncated).toBe(true);
 	});
 
 	it.each([

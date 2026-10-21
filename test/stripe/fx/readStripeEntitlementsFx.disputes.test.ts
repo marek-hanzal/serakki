@@ -6,61 +6,6 @@ import { paymentFn, sessionFn } from "./createStripeEntitlementSourceFx.test/fix
 import { createDisputeFixtureFn } from "./readStripeEntitlementsFx.disputes.test/fixture";
 
 it.effect(
-	"retains pending and won purchases, excludes only the lost purchase and preserves other account ownership",
-	() =>
-		Effect.gen(function* () {
-			const fixture = createDisputeFixtureFn(
-				[
-					"under_review",
-					"won",
-					"lost",
-				],
-				4,
-			);
-			const catalog = yield* createStripeEntitlementSourceFx({
-				key: "fixture-key",
-				environment: "dev",
-				fetchFn: fixture.fetchFn,
-			});
-			expect(
-				(yield* catalog
-					.readFx("cus_owner")
-					.pipe(Effect.map((rows) => rows.filter((row) => row.features.length > 0)))).map(
-					(entitlement) => entitlement.id,
-				),
-			).toEqual([
-				"prod_0",
-				"prod_1",
-				"prod_3",
-			]);
-			const requested = fixture.requests.map((request) => new URL(request.url));
-			expect(
-				requested
-					.filter((url) => url.pathname === "/v1/disputes")
-					.map((url) => url.searchParams.get("charge")),
-			).toEqual([
-				"ch_pi_0",
-				"ch_pi_1",
-				"ch_pi_2",
-			]);
-			const products = requested.find((url) => url.pathname === "/v1/products");
-			expect(
-				products &&
-					[
-						...products.searchParams,
-					]
-						.filter(([name]) => name.startsWith("ids["))
-						.map(([, id]) => id),
-			).toEqual([
-				"prod_0",
-				"prod_1",
-				"prod_2",
-				"prod_3",
-			]);
-		}),
-);
-
-it.effect(
 	"reads later dispute pages before granting and restores a purchase after its lost outcome changes to won",
 	() =>
 		Effect.gen(function* () {

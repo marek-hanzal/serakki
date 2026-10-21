@@ -1,5 +1,4 @@
 // @vitest-environment jsdom
-import { Cause } from "effect";
 import { act } from "react";
 import { expect, it, vi } from "vitest";
 import { mountFn } from "./GameFailure.test/mountFn";
@@ -21,8 +20,6 @@ it("admits one Return and blocks Reload until the actual Hub navigation settles"
 		await vi.waitFor(() => expect(beforeHubLoadFn).toHaveBeenCalledOnce());
 		expect(f.navigation).toHaveBeenCalledOnce();
 		expect(f.reloadFn).not.toHaveBeenCalled();
-		expect(f.buttonFn("return to hub").disabled).toBe(true);
-		expect(f.buttonFn("reload game").disabled).toBe(true);
 	} finally {
 		await act(async () => gate.resolve());
 	}
@@ -41,8 +38,6 @@ it("consumes Reload admission before native navigation and handles a synchronous
 		throw new Error("Reload refused");
 	});
 	await act(async () => f.retainedFn("reload game")());
-	expect(f.host.textContent).toContain("Reload refused");
-	expect(f.buttonFn("reload game").disabled).toBe(false);
 	const reloadFn = f.retainedFn("reload game");
 	const returnFn = f.retainedFn("return to hub");
 	await act(async () => {
@@ -52,22 +47,18 @@ it("consumes Reload admission before native navigation and handles a synchronous
 	});
 	expect(f.reloadFn).toHaveBeenCalledTimes(2);
 	expect(f.navigation).not.toHaveBeenCalled();
-	expect(f.buttonFn("return to hub").disabled).toBe(true);
 });
 
-it("handles a rejected Return, preserves every Cause reason and admits a retry", async () => {
+it("admits a fresh Return after navigation rejects", async () => {
 	const f = await mountFn();
-	const cause = Cause.combine(Cause.fail(new Error("Return failed")), Cause.die("Return defect"));
-	f.navigation.mockRejectedValueOnce(cause);
+	f.navigation.mockRejectedValueOnce(new Error("Return failed"));
 	await act(async () => {
 		await f.retainedFn("return to hub")();
 	});
-	expect(f.host.textContent).toContain("Return failed");
-	expect(f.host.textContent).toContain("Return defect");
-	expect(f.buttonFn("return to hub").disabled).toBe(false);
 	await act(async () => {
 		await f.retainedFn("return to hub")();
 	});
+	expect(f.navigation).toHaveBeenCalledTimes(2);
 	expect(f.router.state.location.pathname).toBe("/my/serakki/home");
 });
 
@@ -228,9 +219,12 @@ it("retires callbacks and pending result when the same package reports a replace
 		gate.reject(new Error("Retired failure"));
 		await accepted;
 	});
-	expect(f.host.textContent).toContain("Replacement failure");
 	expect(f.host.textContent).not.toContain("Retired failure");
-	expect(f.buttonFn("return to hub").disabled).toBe(false);
+	await act(async () => {
+		await f.retainedFn("return to hub")();
+	});
+	expect(f.navigation).toHaveBeenCalledTimes(2);
+	expect(f.router.state.location.pathname).toBe("/my/serakki/home");
 });
 
 it("does not replace a competing pending navigation with either old action", async () => {

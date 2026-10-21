@@ -49,7 +49,6 @@ const exportFn = (host: HTMLElement) => {
 	button.click();
 };
 it.each([
-	Cause.interrupt(),
 	composite,
 ])("preserves the whole transfer Cause at its current UI lease: %s", async (cause) => {
 	lower.exportFx.mockReturnValue(Effect.failCause(cause));

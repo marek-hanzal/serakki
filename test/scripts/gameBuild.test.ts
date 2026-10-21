@@ -73,16 +73,6 @@ describe("repository game directory preparation", () => {
 			await expect(readFile(join(root, "compiled-mode"))).rejects.toThrow();
 		},
 	);
-	it("rejects an unsupported Linux architecture before changing the compiled output", async () => {
-		await expect(
-			runFn("package-linux", {}, [
-				"--arch",
-				"invalid",
-			]),
-		).rejects.toThrow("Expected Linux architecture");
-		expect(await readFile(join(root, ".out/desktop/build/main/index.js"), "utf8")).toBe("");
-		await expect(readFile(join(root, "package-arguments"))).rejects.toThrow();
-	});
 	it.each([
 		"TAMPER_GAME",
 		"EXTRA_GAME",

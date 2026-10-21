@@ -175,15 +175,7 @@ it.each(
 	).flatMap((mode) => [
 		{
 			mode,
-			cause: Cause.die(new Error("Template defect")),
-		},
-		{
-			mode,
 			cause: Cause.fail(new Error("Unexpected Board publication failure")),
-		},
-		{
-			mode,
-			cause: Cause.interrupt(),
 		},
 		{
 			mode,

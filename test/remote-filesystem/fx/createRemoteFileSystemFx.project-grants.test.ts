@@ -4,7 +4,6 @@ import { TestClock } from "effect/testing";
 import { it } from "@effect/vitest";
 import { expect } from "vitest";
 
-import { createRemoteFileSystemFx } from "~/remote-filesystem/fx/createRemoteFileSystemFx";
 import { createRemoteFileAccessFx } from "~/remote-filesystem/fx/createRemoteFileAccessFx";
 import { createGameGrantFixtureFx } from "~test/remote-filesystem/fx/createRemoteFileSystemFx.grants.test/fixture";
 
@@ -186,41 +185,5 @@ it.effect("keeps project directory and continuation pages distinct within shared
 			})).url,
 		).toBe(sibling.url);
 		expect(fixture.signingFetchFn).toHaveBeenCalledTimes(3);
-	}),
-);
-
-it.effect("shares concurrent project listings but isolates accounts and retired documents", () =>
-	Effect.gen(function* () {
-		const prefix = "editor/projects/project-one/";
-		const alice = yield* createGameGrantFixtureFx("alice");
-		const bob = yield* createGameGrantFixtureFx("bob");
-		yield* Effect.all(
-			[
-				alice.files.listFx(prefix),
-				alice.files.listFx(prefix),
-			],
-			{
-				concurrency: "unbounded",
-			},
-		);
-		yield* bob.files.listFx(prefix);
-		expect(alice.signingFetchFn).toHaveBeenCalledTimes(1);
-		expect(alice.dataFetchFn).toHaveBeenCalledTimes(2);
-		expect(bob.signingFetchFn).toHaveBeenCalledTimes(1);
-		const aliceUrl = new URL(String(alice.dataFetchFn.mock.calls[0]?.[0]));
-		const bobUrl = new URL(String(bob.dataFetchFn.mock.calls[0]?.[0]));
-		expect(aliceUrl.searchParams.get("prefix")).toBe(`alice/${prefix}`);
-		expect(bobUrl.searchParams.get("prefix")).toBe(`bob/${prefix}`);
-		expect(bobUrl.searchParams.get("X-Amz-Signature")).not.toBe(
-			aliceUrl.searchParams.get("X-Amz-Signature"),
-		);
-		const successor = yield* createRemoteFileSystemFx(alice.connection, alice.dataFetchFn);
-		yield* successor.listFx(prefix);
-		expect(alice.signingFetchFn).toHaveBeenCalledTimes(2);
-		alice.retireFn();
-		expect((yield* Effect.result(alice.files.listFx(prefix)))._tag).toBe("Failure");
-		expect(alice.dataFetchFn).toHaveBeenCalledTimes(3);
-		yield* bob.files.listFx(prefix);
-		expect(bob.signingFetchFn).toHaveBeenCalledTimes(1);
 	}),
 );

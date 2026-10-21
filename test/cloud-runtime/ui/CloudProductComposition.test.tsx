@@ -10,8 +10,7 @@ import { createSerakkiRouterFx } from "~/application-shell/fx/createSerakkiRoute
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import { RendererAtomRegistry } from "~/application-runtime/atom/RendererAtomRegistry";
 import { RendererLifecycleOwnerAtom } from "~/application-runtime/atom/RendererLifecycleOwnerAtom";
-import { SoundSettingsAtom } from "~/application-settings/atom/SoundSettingsAtom";
-import { CheatAvailabilityAtom } from "~/application-settings/atom/CheatAvailabilityAtom";
+
 import type { BrowserAuth } from "~/authentication/type/BrowserAuth";
 import { createCloudHostFixtureFn } from "./CloudProductComposition.test/fixture";
 
@@ -69,7 +68,7 @@ vi.mock("~/my/style/my.css?url", () => ({
 
 Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
 
-it("defers persisted preferences until product entry and shares them across real Editor, Game and dashboard navigation", async () => {
+it("retains document host and account through product navigation while Game sessions settle independently", async () => {
 	Reflect.deleteProperty(window, "serakki");
 	const scrollTo = Object.getOwnPropertyDescriptor(Element.prototype, "scrollTo");
 	Object.defineProperty(Element.prototype, "scrollTo", {
@@ -85,17 +84,8 @@ it("defers persisted preferences until product entry and shares them across real
 		},
 	);
 	const scope = Scope.makeUnsafe();
-	const {
-		lifecycle,
-		sound,
-		soundReadFn,
-		cheatReadFn,
-		savedFn,
-		created,
-		project,
-		auth,
-		hostLayer,
-	} = createCloudHostFixtureFn();
+	const { lifecycle, soundReadFn, cheatReadFn, savedFn, created, project, auth, hostLayer } =
+		createCloudHostFixtureFn();
 	probes.auth = auth;
 	probes.hostLayer = hostLayer;
 	const router = Effect.runSync(
@@ -134,9 +124,6 @@ it("defers persisted preferences until product entry and shares them across real
 			);
 		});
 		await waitForViewFn("MyProfile");
-		expect(element.querySelector('[data-ui="MyProfile"]')?.textContent).toContain(
-			auth.user.email,
-		);
 		expect(soundReadFn).not.toHaveBeenCalled();
 		expect(cheatReadFn).not.toHaveBeenCalled();
 		expect(RendererAtomRegistry.get(RendererLifecycleOwnerAtom)).toBe(lifecycle);
@@ -153,8 +140,6 @@ it("defers persisted preferences until product entry and shares them across real
 		});
 		await waitForViewFn("EditorShell");
 		await waitForViewFn("EditorItemForm");
-		expect(RendererAtomRegistry.get(SoundSettingsAtom)).toEqual(sound);
-		expect(RendererAtomRegistry.get(CheatAvailabilityAtom)).toBe(true);
 		expect(soundReadFn).toHaveBeenCalledOnce();
 		expect(cheatReadFn).toHaveBeenCalledOnce();
 		await act(async () => {

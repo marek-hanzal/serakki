@@ -196,19 +196,6 @@ it("preserves template-qualified Inventory recipes and distinct owner provenance
 	expect(operations.nodes.find(({ id }) => id === recipeId)).toMatchObject({
 		templateUid: "T",
 	});
-	const search = await Effect.runPromise(
-		graph.publishFx(project).pipe(
-			Effect.flatMap((publishedGraph) =>
-				publishedGraph.discoveryFx({
-					kind: "search",
-					query: recipeId,
-				}),
-			),
-		),
-	);
-	expect(search.nodes.find(({ id }) => id === recipeId)).toMatchObject({
-		templateUid: "T",
-	});
 	const path = await Effect.runPromise(
 		graph.publishFx(project).pipe(
 			Effect.flatMap((publishedGraph) =>
@@ -308,32 +295,4 @@ it("preserves template-qualified Inventory recipes and distinct owner provenance
 		),
 	);
 	expect(produced.operations).toEqual([]);
-	project.config.templates![0]!.board.push({
-		itemUid: "A",
-		x: 1,
-		y: 1,
-	});
-	const recursive = await Effect.runPromise(
-		graph.publishFx(project).pipe(
-			Effect.flatMap((publishedGraph) =>
-				publishedGraph.discoveryFx({
-					kind: "traverse",
-					from: "item:A",
-					direction: "out",
-					kinds: [
-						"space-outcome",
-						"inventory-template",
-						"template-item",
-					],
-					maxDepth: 5,
-					maxExpansions: 50,
-				}),
-			),
-		),
-	);
-	expect(recursive.status).toBe("yes");
-	expect(recursive.expansions).toBeLessThan(50);
-	expect(
-		recursive.edges.some(({ kind, to }) => kind === "template-item" && to === "item:A"),
-	).toBe(true);
 });

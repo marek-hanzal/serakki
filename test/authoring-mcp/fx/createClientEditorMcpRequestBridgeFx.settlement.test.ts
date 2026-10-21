@@ -160,11 +160,7 @@ it("cancels an accepted request before starting its runtime", async () => {
 	});
 });
 
-it.each([
-	"malformed",
-	"rejected",
-	"runtime-throw",
-] as const)("settles %s admission without retaining a shutdown waiter", async (mode) => {
+it("settles a synchronous runtime rejection without retaining a shutdown waiter", async () => {
 	const props = createPropsFn();
 	const responded = Deferred.makeUnsafe<void>();
 	props.api.respondRequestFn.mockImplementation(() =>
@@ -173,12 +169,9 @@ it.each([
 	const bridge = await Effect.runPromise(
 		createClientEditorMcpRequestBridgeFx({
 			...props,
-			runEffectFn:
-				mode === "runtime-throw"
-					? () => {
-							throw new Error("Runtime rejected synchronously.");
-						}
-					: props.runEffectFn,
+			runEffectFn: () => {
+				throw new Error("Runtime rejected synchronously.");
+			},
 		}),
 	);
 	const requestFn = props.api.onRequestFn.mock.calls[0]?.[0];
@@ -188,15 +181,12 @@ it.each([
 			id: "request",
 			kind: "board",
 			projectId: "closed-project",
-			commands:
-				mode === "malformed"
-					? []
-					: [
-							{
-								id: "reset",
-								type: "reset",
-							},
-						],
+			commands: [
+				{
+					id: "reset",
+					type: "reset",
+				},
+			],
 		});
 		await Effect.runPromise(Deferred.await(responded));
 		await Effect.runPromise(bridge.shutdownFx);

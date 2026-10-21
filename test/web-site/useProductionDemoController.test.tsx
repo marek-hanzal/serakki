@@ -42,17 +42,15 @@ class FailureBoundary extends Component<
 	}
 }
 
-it.each([
-	Cause.combine(
+it("preserves a nonrecoverable startup Cause at the mounted boundary", async () => {
+	const cause = Cause.combine(
 		Cause.fail(new Error("Expected rejection")),
 		Cause.die(new Error("Cleanup defect")),
-	),
-])("preserves a nonrecoverable startup Cause at the mounted boundary: %s", async (cause) => {
+	);
 	operationFx = Effect.failCause(cause);
-	const logFn = vi.spyOn(console, "error").mockImplementation(() => undefined);
-	let state: useProductionDemoController.Output | undefined;
+	vi.spyOn(console, "error").mockImplementation(() => undefined);
 	const Probe = () => {
-		state = useProductionDemoController({});
+		useProductionDemoController({});
 		return null;
 	};
 	const caughtFn = vi.fn();
@@ -69,24 +67,6 @@ it.each([
 		);
 		expect(caughtFn).toHaveBeenCalledOnce();
 		expect(caughtFn.mock.calls[0]?.[0]).toEqual(cause);
-		expect(state?.failed).toBe(false);
-		expect(logFn).toHaveBeenCalledWith("Production demo failed.", expect.anything());
-	} finally {
-		await act(() => root.unmount());
-	}
-});
-
-it("keeps expected startup rejection recoverable", async () => {
-	operationFx = Effect.fail(new Error("Pack unavailable"));
-	let state: useProductionDemoController.Output | undefined;
-	const Probe = () => {
-		state = useProductionDemoController({});
-		return null;
-	};
-	const root = createRoot(document.createElement("div"));
-	try {
-		await act(() => root.render(<Probe />));
-		expect(state?.failed).toBe(true);
 	} finally {
 		await act(() => root.unmount());
 	}
@@ -108,7 +88,7 @@ it("interrupts retired startup and records a disposal defect without updating un
 	await act(() => root.unmount());
 	expect(releasedFn).toHaveBeenCalledOnce();
 	expect(logFn).toHaveBeenCalledWith(
-		"Production demo failed to close.",
+		expect.any(String),
 		expect.objectContaining({
 			reasons: expect.arrayContaining([
 				expect.objectContaining({

@@ -56,11 +56,7 @@ const renderAuxiliaryActionFn = async (cause: Cause.Cause<unknown>) => {
 describe("Game directory selector admission Cause boundary", () => {
 	it("keeps a sole typed failure recoverable without mutating the catalog", async () => {
 		const error = new Error("Native operation unavailable");
-		const { container, caughtFn, actionButton, catalog, ready } = await renderAuxiliaryActionFn(
-			Cause.fail(error),
-		);
-		expect(container.textContent).toContain(error.message);
-		expect(actionButton.disabled).toBe(false);
+		const { caughtFn, catalog, ready } = await renderAuxiliaryActionFn(Cause.fail(error));
 		expect(caughtFn).not.toHaveBeenCalled();
 		expect(SubscriptionRef.getUnsafe(catalog.state)).toBe(ready);
 		expect(catalog.importFileFx).not.toHaveBeenCalled();

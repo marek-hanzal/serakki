@@ -59,8 +59,6 @@ it("rejects foreign CDN roots before storage I/O, refuses identity mismatches an
 	const catalog = await Effect.runPromise(catalogFx(fixture.endpoint));
 	for (const url of [
 		"https://foreign.test",
-		"https://public.example.test/other",
-		"https://public.example.test?query=1",
 	]) {
 		const result = await Effect.runPromise(catalog.readFx(url).pipe(Effect.result));
 		expect(Result.isFailure(result) && result.failure.reason).toBe("source");

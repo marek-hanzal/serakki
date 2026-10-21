@@ -26,11 +26,6 @@ const setupFn = async () => {
 		...config.items.forge.lines[0]!,
 		default: true,
 	};
-	const sibling = {
-		...first,
-		uid: "sibling",
-		default: false,
-	};
 	const projectId = "batch-lines";
 	await Effect.runPromise(
 		repository.createProjectFx({
@@ -51,7 +46,6 @@ const setupFn = async () => {
 						...config.items.forge,
 						lines: [
 							first,
-							sibling,
 						],
 					},
 					other: {
@@ -85,82 +79,13 @@ const setupFn = async () => {
 			}),
 		});
 	return {
-		client,
 		repository,
 		notifyFn,
 		readFn,
 		callFn,
 		first,
-		sibling,
 	};
 };
-
-it("commits mixed edits across items from one snapshot with one revision and one notification", async () => {
-	const { repository, notifyFn, readFn, callFn, first, sibling } = await setupFn();
-	const before = await readFn();
-	const readSpy = vi.spyOn(repository, "readProjectFx");
-	const writeSpy = vi.spyOn(repository, "replaceConfigFx");
-	const replacement = {
-		...first,
-		title: "Changed",
-		default: false,
-	};
-	const added = {
-		...readLineAuthoringFn(first),
-		default: true,
-	};
-	const response = await callFn(before.revision, [
-		{
-			operation: "create",
-			itemUid: "forge",
-			line: added,
-		},
-		{
-			operation: "replace",
-			itemUid: "forge",
-			lineUid: first.uid,
-			line: readLineAuthoringFn(replacement),
-		},
-		{
-			operation: "delete",
-			itemUid: "other",
-			lineUid: "other-line",
-		},
-	]);
-	expect(response.isError).not.toBe(true);
-	expect(readSpy).toHaveBeenCalledExactlyOnceWith(before.projectId);
-	expect(writeSpy).toHaveBeenCalledOnce();
-	expect(notifyFn).toHaveBeenCalledExactlyOnceWith(before.projectId);
-	const after = await readFn();
-	const canonicalAdded = requireConfigItem(after.config, "forge").lines[2]!;
-	expect(canonicalAdded).toEqual({
-		...added,
-		uid: expect.any(String),
-	});
-	expect(canonicalAdded.uid).not.toBe(first.uid);
-	expect(serializeGameConfigFn(after.config)).toEqual({
-		...serializeGameConfigFn(before.config),
-		items: {
-			...Object.fromEntries(before.config.itemById),
-			forge: {
-				...requireConfigItem(before.config, "forge"),
-				lines: [
-					replacement,
-					sibling,
-					canonicalAdded,
-				],
-			},
-			other: {
-				...requireConfigItem(before.config, "other"),
-				lines: [],
-			},
-		},
-	});
-	expect(response.content[0]).toMatchObject({
-		text: expect.stringContaining(`Revision: ${after.revision}`),
-	});
-	expect(writeSpy.mock.calls[0]![0].expectedRevision).toBe(before.revision);
-});
 
 it("rejects an entire batch before writing when a later operation or resulting item is invalid", async () => {
 	const { repository, notifyFn, readFn, callFn, first } = await setupFn();

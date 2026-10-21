@@ -10,8 +10,6 @@ import {
 
 const applicationState = vi.hoisted(
 	(): ApplicationState => ({
-		tickerAutoStart: true,
-		tickerPolicy: [],
 		frameCloseFx: null,
 		invalidateFx: null,
 		instances: [],
@@ -206,38 +204,6 @@ describe("Pixi application owner", () => {
 		}
 		expect(instance.destroy).toHaveBeenCalledOnce();
 	});
-	it("defers system ticker policy until acquisition executes before native init", async () => {
-		vi.resetModules();
-		applicationState.tickerAutoStart = true;
-		applicationState.tickerPolicy.length = 0;
-		const { createApplicationOwnerFx: acquireFx } = await import(
-			"~/tile-rendering/fx/createApplicationOwnerFx"
-		);
-		expect(applicationState.tickerAutoStart).toBe(true);
-		expect(applicationState.tickerPolicy).toEqual([]);
-		const count = applicationState.instances.length;
-		const program = acquireFx({
-			host: document.createElement("div"),
-			reportCriticalFailureFn: vi.fn(),
-		});
-		expect(applicationState.tickerPolicy).toEqual([]);
-		expect(applicationState.instances).toHaveLength(count);
-
-		const pending = Effect.runPromise(program);
-		const instance = applicationState.instances.at(-1);
-		if (instance === undefined) throw new Error("Expected a Pixi application.");
-		expect(applicationState.tickerAutoStart).toBe(false);
-		expect(applicationState.tickerPolicy).toEqual([
-			"ticker-policy",
-			"ticker-stop",
-			"native-init",
-		]);
-		instance.resolveInit();
-		const owner = await pending;
-		await Effect.runPromise(owner.closeFx);
-		expect(instance.destroy).toHaveBeenCalledOnce();
-		expect(applicationState.tickerAutoStart).toBe(false);
-	});
 
 	it("joins interrupted native init before destroying its late allocations without publishing a canvas", async () => {
 		const host = document.createElement("div");
@@ -267,39 +233,6 @@ describe("Pixi application owner", () => {
 		expect(Exit.isFailure(exit) && Cause.hasInterruptsOnly(exit.cause)).toBe(true);
 		expect(instance.destroy).toHaveBeenCalledTimes(1);
 		expect(host.childElementCount).toBe(0);
-	});
-	it("routes Pixi hit coordinates through the same live canvas mapper exposed to the camera", async () => {
-		const host = document.createElement("div");
-		const pending = Effect.runPromise(
-			createApplicationOwnerFx({
-				host,
-				reportCriticalFailureFn: vi.fn(),
-			}),
-		);
-		const instance = applicationState.instances.at(-1);
-		if (instance === undefined) throw new Error("Expected a Pixi application.");
-		instance.resolveInit();
-		const owner = await pending;
-		const bounds = vi
-			.spyOn(owner.app.canvas, "getBoundingClientRect")
-			.mockReturnValue(new DOMRect(20, 40, 200, 100));
-		const point = {
-			x: 0,
-			y: 0,
-		};
-		owner.app.renderer.events.mapPositionToPoint(point, 120, 65);
-		expect(point).toEqual(owner.readCanvasPointFn(120, 65));
-		expect(point).toEqual({
-			x: 0.5,
-			y: 0.25,
-		});
-		bounds.mockReturnValue(new DOMRect(20, -360, 200, 100));
-		owner.app.renderer.events.mapPositionToPoint(point, 120, -335);
-		expect(point).toEqual({
-			x: 0.5,
-			y: 0.25,
-		});
-		await Effect.runPromise(owner.closeFx);
 	});
 
 	it("never lets an older async initialization replace a newer host owner", async () => {

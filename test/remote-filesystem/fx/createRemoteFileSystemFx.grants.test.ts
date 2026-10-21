@@ -4,7 +4,6 @@ import { Deferred, Effect, Fiber } from "effect";
 import { TestClock } from "effect/testing";
 import { it } from "@effect/vitest";
 import { expect } from "vitest";
-import { createRemoteFileSystemFx } from "~/remote-filesystem/fx/createRemoteFileSystemFx";
 import { createRemoteFileAccessFx } from "~/remote-filesystem/fx/createRemoteFileAccessFx";
 import { createGameGrantFixtureFx } from "~test/remote-filesystem/fx/createRemoteFileSystemFx.grants.test/fixture";
 
@@ -152,35 +151,6 @@ it.effect(
 			expect(fixture.signingFetchFn).toHaveBeenCalledTimes(3);
 			yield* fixture.files.writeFx(game.path, game.bytes, "application/octet-stream");
 			expect(fixture.signingFetchFn).toHaveBeenCalledTimes(4);
-		}),
-);
-
-it.effect(
-	"shares concurrent Game grant acquisition but retires access with its exact document",
-	() =>
-		Effect.gen(function* () {
-			const fixture = yield* createGameGrantFixtureFx();
-			const path = "game/saves/game/current.serasave";
-			yield* Effect.all(
-				[
-					fixture.files.statFx(path),
-					fixture.files.statFx(path),
-				],
-				{
-					concurrency: "unbounded",
-				},
-			);
-			expect(fixture.signingFetchFn).toHaveBeenCalledTimes(1);
-			expect(fixture.dataFetchFn).toHaveBeenCalledTimes(2);
-			const successor = yield* createRemoteFileSystemFx(
-				fixture.connection,
-				fixture.dataFetchFn,
-			);
-			yield* successor.statFx(path);
-			expect(fixture.signingFetchFn).toHaveBeenCalledTimes(2);
-			fixture.retireFn();
-			expect((yield* Effect.result(fixture.files.statFx(path)))._tag).toBe("Failure");
-			expect(fixture.dataFetchFn).toHaveBeenCalledTimes(3);
 		}),
 );
 

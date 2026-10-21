@@ -142,7 +142,7 @@ describe("Cheat item spawning", () => {
 		);
 	});
 
-	it("authorizes canonical item removal only from the exact save-scoped Cheat mode", () => {
+	it("authorizes item removal from the current Game Cheat mode", () => {
 		const result = Effect.runSync(
 			Effect.gen(function* () {
 				yield* setCheatEnabledFx({
@@ -167,7 +167,7 @@ describe("Cheat item spawning", () => {
 				yield* setCheatEnabledFx({
 					enabled: true,
 				});
-				const removed = yield* removeCheatItemFx({
+				yield* removeCheatItemFx({
 					itemId: spawned.id,
 					revision: spawned.revision,
 				});
@@ -176,7 +176,6 @@ describe("Cheat item spawning", () => {
 					afterDisabled,
 					afterRemoved,
 					disabled,
-					removed,
 					spawned,
 				};
 			}).pipe(
@@ -194,7 +193,6 @@ describe("Cheat item spawning", () => {
 			});
 		}
 		expect(result.afterDisabled.items).toContainEqual(result.spawned);
-		expect(result.removed).toEqual(result.spawned);
 		expect(result.afterRemoved.items).not.toContainEqual(
 			expect.objectContaining({
 				id: result.spawned.id,

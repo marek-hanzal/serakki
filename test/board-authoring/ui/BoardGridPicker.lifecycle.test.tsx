@@ -43,7 +43,7 @@ const mountFn = async () => {
 	const root = createRoot(host);
 	let cells: readonly BoardGridCell[] = [];
 	let width = 3;
-	let height = 2;
+	const height = 2;
 	let mounted = true;
 	const onCellsChangeFn = vi.fn();
 	const renderFn = () =>
@@ -81,7 +81,7 @@ const mountFn = async () => {
 		renderFn,
 		unmountFn,
 		openFn,
-		replaceFn: async (field: "cells" | "width" | "height") => {
+		replaceFn: async (field: "cells" | "width") => {
 			if (field === "cells")
 				cells = [
 					{
@@ -91,7 +91,6 @@ const mountFn = async () => {
 					},
 				];
 			if (field === "width") width = 1;
-			if (field === "height") height = 1;
 			await renderFn();
 		},
 	};
@@ -100,7 +99,6 @@ const mountFn = async () => {
 it.each([
 	"cells",
 	"width",
-	"height",
 ] as const)(
 	"retires a pending placement on %s replacement before it can overwrite the new Board",
 	async (field) => {

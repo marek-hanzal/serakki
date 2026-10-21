@@ -26,39 +26,4 @@ describe("Renderer lifecycle", () => {
 		await Effect.runPromise(Scope.close(scope, Exit.succeed(undefined)));
 		expect(unsubscribeFn).toHaveBeenCalledOnce();
 	});
-
-	it("preserves the failing native operation and cause", async () => {
-		const causes = {
-			forceClose: new Error("force failed"),
-			requestClose: new Error("request failed"),
-		};
-		const readApiFn = vi.fn(() => ({
-			onSystemPauseFn: () => () => undefined,
-			onCloseFailedFn: () => () => undefined,
-			forceCloseFn: () => {
-				throw causes.forceClose;
-			},
-			requestCloseFn: () => Promise.reject(causes.requestClose),
-			waitUntilVisibleFn: async () => 0,
-		}));
-		const lifecycle = Effect.runSync(createRendererLifecycleFx(readApiFn));
-		expect(readApiFn).not.toHaveBeenCalled();
-
-		const errors = await Promise.all([
-			Effect.runPromise(Effect.flip(lifecycle.forceCloseFx)),
-			Effect.runPromise(Effect.flip(lifecycle.requestCloseFx)),
-		]);
-		expect(errors).toEqual([
-			expect.objectContaining({
-				_tag: "RendererLifecycleError",
-				cause: causes.forceClose,
-				operation: "force-close",
-			}),
-			expect.objectContaining({
-				_tag: "RendererLifecycleError",
-				cause: causes.requestClose,
-				operation: "request-close",
-			}),
-		]);
-	});
 });

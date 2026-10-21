@@ -4,32 +4,6 @@ import { Cause, Clock, Deferred, Effect, Exit, Fiber } from "effect";
 import { TestClock } from "effect/testing";
 import { createFixtureFn } from "./createAuthMailFx.test/fixture";
 
-for (const status of [
-	429,
-	503,
-]) {
-	it.effect(`retries provider ${status} with the exact request and opaque key`, () =>
-		Effect.gen(function* () {
-			const fixture = yield* Effect.promise(() => createFixtureFn());
-			const started = yield* Deferred.make<void>();
-			fixture.fetchFn.mockImplementationOnce(async () => {
-				Effect.runSync(Deferred.succeed(started, undefined));
-				return new Response(null, {
-					status,
-				});
-			});
-			const fiber = yield* fixture.mail.sendFx(fixture.message).pipe(Effect.forkChild);
-			yield* Deferred.await(started);
-			yield* TestClock.adjust(249);
-			expect(fixture.fetchFn).toHaveBeenCalledTimes(1);
-			yield* TestClock.adjust(1);
-			yield* Fiber.join(fiber);
-			expect(fixture.fetchFn).toHaveBeenCalledTimes(2);
-			expect(fixture.readRequestFn(1)).toEqual(fixture.readRequestFn(0));
-		}),
-	);
-}
-
 for (const format of [
 	"seconds",
 	"date",

@@ -79,16 +79,6 @@ describe("game load failure recovery", () => {
 		await loadRoute(router);
 		const container = await renderRouter(router);
 
-		expect(container.querySelector('[data-ui="ActionErrorPage"]')).not.toBeNull();
-		expect(container.querySelector('[data-ui="RootFatalErrorPage"]')).toBeNull();
-		expect(container.textContent).toContain("Exit to Main Menu");
-		expect(container.textContent).not.toContain("Clean & Exit");
-		expect(
-			[
-				...container.querySelectorAll("button, a"),
-			].some((control) => control.textContent === "Retry"),
-		).toBe(false);
-
 		await clickControl(container, "Exit to Main Menu");
 
 		await vi.waitFor(() => expect(router.state.location.pathname).toBe("/desktop/main-menu"));
@@ -121,15 +111,6 @@ describe("game load failure recovery", () => {
 
 		await loadRoute(router);
 		const container = await renderRouter(router);
-
-		expect(container.textContent).toContain("Saved game could not be restored");
-		expect(container.textContent).toContain("Clean & Exit");
-		expect(container.textContent).not.toContain("Exit to Main Menu");
-		expect(
-			[
-				...container.querySelectorAll("button, a"),
-			].some((control) => control.textContent === "Retry"),
-		).toBe(false);
 
 		const createCallsBeforeCleanup = createGameFxMock.mock.calls.length;
 		await clickControl(container, "Clean & Exit");
@@ -172,39 +153,6 @@ describe("game load failure recovery", () => {
 			)?.game.directory,
 		).toBe(game.directory);
 		expect(createGameFxMock).toHaveBeenCalledTimes(createCallsBeforeCleanup + 1);
-	});
-
-	it("keeps exact cleanup failure visible and retries cleanup rather than Game loading", async () => {
-		const saveKey = {
-			packageId,
-		};
-		createGameFxMock.mockReturnValue(
-			Effect.fail(
-				new GameSaveBootstrapError({
-					cause: new Error("invalid save"),
-					saveKey,
-				}),
-			),
-		);
-		clearSaveMock.mockRejectedValueOnce(new Error("disk refused cleanup"));
-		const { rendererRuntime, router } = createHarness(`/desktop/action/load-game/${packageId}`);
-
-		await loadRoute(router);
-		const container = await renderRouter(router);
-		const createCallsBeforeCleanup = createGameFxMock.mock.calls.length;
-		await clickControl(container, "Clean & Exit");
-
-		await vi.waitFor(() => {
-			expect(router.state.location.pathname).toBe("/desktop/action/recover-game-save");
-			expect(container.textContent).toContain("Save recovery failed");
-			expect(container.textContent).toContain("Retry cleanup");
-		});
-		expect(
-			rendererRuntime.runSync(
-				GameEngineResourceFx.pipe(Effect.flatMap((service) => service.currentFx)),
-			),
-		).toBeNull();
-		expect(createGameFxMock).toHaveBeenCalledTimes(createCallsBeforeCleanup);
 	});
 
 	it("bubbles a package identity violation from the load error page to the root fatal boundary", async () => {

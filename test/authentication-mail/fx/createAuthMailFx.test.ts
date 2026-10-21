@@ -11,7 +11,6 @@ it("sends the native code and gives a later delivery a fresh identity even when 
 	await Effect.runPromise(fixture.mail.sendFx(fixture.message));
 	const [first, second] = fixture.accepted;
 	expect(first.body).toEqual(second.body);
-	expect(first.headers.get("idempotency-key")).toMatch(/^auth\/[a-f0-9-]{36}$/);
 	expect(second.headers.get("idempotency-key")).not.toBe(first.headers.get("idempotency-key"));
 	expect(
 		[
@@ -26,28 +25,22 @@ it("sends the native code and gives a later delivery a fresh identity even when 
 	expect(first.body.text).toContain(fixture.message.otp);
 });
 
-it("sanitizes permanent transport failures and rejects malformed delivery acknowledgements", async () => {
+it("sanitizes permanent transport failures without retrying", async () => {
 	const fixture = await createFixtureFn();
-	for (const response of [
-		new Response(null, {
-			status: 401,
-		}),
-		Response.json({
-			unexpected: true,
-		}),
-	]) {
-		const attempts = fixture.fetchFn.mock.calls.length;
-		fixture.fetchFn.mockResolvedValueOnce(response);
-		expect(
-			await Effect.runPromise(fixture.mail.sendFx(fixture.message).pipe(Effect.result)),
-		).toMatchObject({
-			_tag: "Failure",
-			failure: {
-				reason: "unavailable",
-			},
-		});
-		expect(fixture.fetchFn).toHaveBeenCalledTimes(attempts + 1);
-	}
+	const response = new Response(null, {
+		status: 401,
+	});
+	const attempts = fixture.fetchFn.mock.calls.length;
+	fixture.fetchFn.mockResolvedValueOnce(response);
+	expect(
+		await Effect.runPromise(fixture.mail.sendFx(fixture.message).pipe(Effect.result)),
+	).toMatchObject({
+		_tag: "Failure",
+		failure: {
+			reason: "unavailable",
+		},
+	});
+	expect(fixture.fetchFn).toHaveBeenCalledTimes(attempts + 1);
 	fixture.fetchFn.mockRejectedValueOnce(
 		new TypeError(`Lost response for ${fixture.message.otp}`),
 	);

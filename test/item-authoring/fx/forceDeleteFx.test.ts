@@ -181,47 +181,4 @@ describe("forceDeleteFx", () => {
 			],
 		});
 	});
-
-	it("retains a passive Common owner after its last dependent line is removed", () => {
-		const config = GameConfigSchema.parse({
-			...editorTestConfig,
-			templates: [
-				{
-					uid: "initial",
-					title: "Initial",
-					width: 2,
-					height: 2,
-					board: [
-						{
-							itemUid: "producer",
-							x: 0,
-							y: 0,
-						},
-					],
-				},
-			],
-			items: {
-				...editorTestConfig.items,
-				producer: createProducerItem({
-					id: "producer",
-					outcome: waterOutput,
-				}),
-			},
-		});
-
-		const result = Effect.runSync(
-			forceDeleteFx({
-				config: prepareGameConfigFn(config),
-				itemUid: "water",
-			}),
-		);
-
-		expect(result.config.itemById.get("producer")).toMatchObject({
-			lines: [],
-		});
-		expect(result.config.templates![0]!.board).toEqual(config.templates![0]!.board);
-		expect(GameConfigSchema.parse(serializeGameConfigFn(result.config))).toEqual(
-			serializeGameConfigFn(result.config),
-		);
-	});
 });

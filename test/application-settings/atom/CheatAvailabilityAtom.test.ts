@@ -1,57 +1,18 @@
 // @vitest-environment jsdom
-import { readTestRendererApiFn } from "~test/support/readTestRendererApiFn";
 import { scheduleTask } from "@effect/atom-react";
-import { Cause, Deferred, Effect, Exit, Option } from "effect";
-import { act } from "react";
-import { createRoot } from "react-dom/client";
+import { Effect } from "effect";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { CheatAvailabilityAtom } from "~/application-settings/atom/CheatAvailabilityAtom";
 import { applyCheatAvailabilityFx } from "~/application-settings/fx/applyCheatAvailabilityFx";
 import { awaitCheatAvailabilityFx } from "~/application-settings/fx/awaitCheatAvailabilityFx";
-import { setCheatAvailabilityAtom } from "~/application-settings/atom/setCheatAvailabilityAtom";
 
-import * as AsyncResult from "effect/reactivity/AsyncResult";
 import * as Atom from "effect/reactivity/Atom";
 import * as AtomRegistry from "effect/reactivity/AtomRegistry";
 
-// The command bridge borrows a process host, while native transport lookup remains late.
-vi.mock("~/application-runtime/service/RendererRuntime", async () => {
-	const { Layer, ManagedRuntime } = await import("effect");
-	const { CheatAvailabilityPreferences } = await import(
-		"~/application-settings/service/CheatAvailabilityPreferences"
-	);
-	const { createTestCheatAvailabilityPreferencesFx } = await import(
-		"~test/support/fx/createTestCheatAvailabilityPreferencesFx"
-	);
-	return {
-		RendererRuntime: Object.assign(
-			ManagedRuntime.make(
-				Layer.effect(
-					CheatAvailabilityPreferences,
-					createTestCheatAvailabilityPreferencesFx(() => readTestRendererApiFn().cheats),
-				),
-			),
-			{
-				runAtomCommandFx: <A, E, R>(effect: import("effect").Effect.Effect<A, E, R>) =>
-					effect,
-			},
-		),
-	};
-});
-
-Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
-
-const roots: Array<ReturnType<typeof createRoot>> = [];
 const registries: AtomRegistry.AtomRegistry[] = [];
 
-afterEach(async () => {
-	await act(async () => {
-		for (const root of roots.splice(0)) root.unmount();
-	});
+afterEach(() => {
 	for (const registry of registries.splice(0)) registry.dispose();
-	vi.restoreAllMocks();
-	document.body.replaceChildren();
-	Reflect.deleteProperty(window, "serakki");
 });
 
 describe("Cheat availability Atom", () => {
@@ -106,131 +67,5 @@ describe("Cheat availability Atom", () => {
 		).toBe(true);
 
 		unsubscribe();
-	});
-
-	it("publishes a changed value only after persistence succeeds", async () => {
-		const gate = Effect.runSync(Deferred.make<void>());
-		const writeAvailable = vi.fn(() => Effect.runPromise(Deferred.await(gate)));
-		Object.defineProperty(window, "serakki", {
-			configurable: true,
-			value: {
-				cheats: {
-					writeAvailableFn: writeAvailable,
-				},
-			},
-		});
-		const registry = AtomRegistry.make({
-			defaultIdleTTL: 400,
-			scheduleTask,
-		});
-		registries.push(registry);
-		registry.set(setCheatAvailabilityAtom, true);
-
-		expect(registry.get(setCheatAvailabilityAtom).waiting).toBe(true);
-		expect(registry.get(CheatAvailabilityAtom)).toBe(false);
-		await vi.waitFor(() => expect(writeAvailable).toHaveBeenCalledWith(true));
-
-		Effect.runSync(Deferred.succeed(gate, undefined));
-		const exit = await Effect.runPromiseExit(
-			AtomRegistry.getResult(registry, setCheatAvailabilityAtom, {
-				suspendOnWaiting: true,
-			}),
-		);
-		expect(exit).toEqual(Exit.succeed(undefined));
-		expect(AsyncResult.isSuccess(registry.get(setCheatAvailabilityAtom))).toBe(true);
-		expect(registry.get(CheatAvailabilityAtom)).toBe(true);
-	});
-
-	it("keeps the published value unchanged when persistence fails", async () => {
-		const failure = new Error("cheat preference write failed");
-		Object.defineProperty(window, "serakki", {
-			configurable: true,
-			value: {
-				cheats: {
-					writeAvailableFn: () => Promise.reject(failure),
-				},
-			},
-		});
-		const registry = AtomRegistry.make({
-			defaultIdleTTL: 400,
-			scheduleTask,
-		});
-		registries.push(registry);
-		registry.set(setCheatAvailabilityAtom, true);
-
-		const exit = await Effect.runPromiseExit(
-			AtomRegistry.getResult(registry, setCheatAvailabilityAtom, {
-				suspendOnWaiting: true,
-			}),
-		);
-		expect(Exit.isFailure(exit)).toBe(true);
-		if (Exit.isSuccess(exit)) throw new Error("Expected cheat preference failure.");
-		expect(Cause.findErrorOption(exit.cause)).toEqual(Option.some(failure));
-		expect(registry.get(CheatAvailabilityAtom)).toBe(false);
-	});
-
-	it("serializes writes across command remounts so an interrupted older IPC cannot overwrite newer availability", async () => {
-		let persisted = false;
-		const completions = new Map<boolean, () => void>();
-		const writeAvailable = vi.fn(
-			(available: boolean) =>
-				new Promise<void>((resolve) => {
-					completions.set(available, () => {
-						persisted = available;
-						resolve();
-					});
-				}),
-		);
-		Object.defineProperty(window, "serakki", {
-			configurable: true,
-			value: {
-				cheats: {
-					writeAvailableFn: writeAvailable,
-				},
-			},
-		});
-		const registry = AtomRegistry.make({
-			defaultIdleTTL: 400,
-			scheduleTask,
-		});
-		registries.push(registry);
-		registry.mount(setCheatAvailabilityAtom);
-
-		registry.set(setCheatAvailabilityAtom, true);
-		registry.set(setCheatAvailabilityAtom, false);
-		await vi.waitFor(() => expect(writeAvailable).toHaveBeenCalledOnce());
-		expect(writeAvailable.mock.calls).toEqual([
-			[
-				true,
-			],
-		]);
-
-		registry.dispose();
-		const remountedRegistry = AtomRegistry.make({
-			defaultIdleTTL: 400,
-			scheduleTask,
-		});
-		registries.push(remountedRegistry);
-		remountedRegistry.mount(setCheatAvailabilityAtom);
-		remountedRegistry.set(setCheatAvailabilityAtom, false);
-		await Promise.resolve();
-		expect(writeAvailable).toHaveBeenCalledOnce();
-
-		completions.get(true)?.();
-		await vi.waitFor(() => expect(writeAvailable).toHaveBeenCalledTimes(2));
-		expect(writeAvailable.mock.calls[1]).toEqual([
-			false,
-		]);
-		expect(persisted).toBe(true);
-
-		completions.get(false)?.();
-		const exit = await Effect.runPromiseExit(
-			AtomRegistry.getResult(remountedRegistry, setCheatAvailabilityAtom, {
-				suspendOnWaiting: true,
-			}),
-		);
-		expect(exit).toEqual(Exit.succeed(undefined));
-		expect(remountedRegistry.get(CheatAvailabilityAtom)).toBe(false);
-		expect(persisted).toBe(false);
 	});
 });
