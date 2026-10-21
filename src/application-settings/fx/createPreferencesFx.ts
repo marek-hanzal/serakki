@@ -1,4 +1,4 @@
-import { Cause, Effect, Exit, Fiber, Option, Semaphore } from "effect";
+import { Cause, Effect, Exit, Fiber, Option, Result, Semaphore } from "effect";
 import { readExactCauseFailureFn } from "~/application-diagnostics/fn/readExactCauseFailureFn";
 import { PreferencesSchema } from "~/application-settings/schema/PreferencesSchema";
 import { defaultSoundSettings } from "~/application-settings/constant/defaultSoundSettings";
@@ -22,6 +22,20 @@ export namespace createPreferencesFx {
 }
 
 const maxPreferenceBytes = 16 * 1_024;
+
+const failPreferenceFx = (operation: string, cause: Cause.Cause<unknown>) => {
+	const failure = readExactCauseFailureFn(cause);
+	if (Option.isSome(failure))
+		return Effect.fail(
+			new PreferenceError({
+				operation,
+				cause: failure.value,
+			}),
+		);
+	const error = Cause.findError(cause);
+	// Mixed reasons stay fatal across typed handlers; interruption alone remains interruption.
+	return Result.isFailure(error) ? Effect.failCause(error.failure) : Effect.die(cause);
+};
 
 /** One host owns accepted memory; one scoped writer persists only the latest pending snapshot. */
 export const createPreferencesFx = Effect.fn("createPreferencesFx")(function* ({
@@ -106,15 +120,7 @@ export const createPreferencesFx = Effect.fn("createPreferencesFx")(function* ({
 	const readValueFx = <Value>(selectFn: (snapshot: PreferencesSchema.Type) => Value) =>
 		gate
 			.withPermits(1)(assertOpenFx.pipe(Effect.andThen(loadFx), Effect.map(selectFn)))
-			.pipe(
-				Effect.mapError(
-					(cause) =>
-						new PreferenceError({
-							operation: "read preferences",
-							cause,
-						}),
-				),
-			);
+			.pipe(Effect.catchCause((cause) => failPreferenceFx("read preferences", cause)));
 	const updateFx = (patchFn: (snapshot: PreferencesSchema.Type) => PreferencesSchema.Type) =>
 		gate
 			.withPermits(1)(
@@ -137,15 +143,7 @@ export const createPreferencesFx = Effect.fn("createPreferencesFx")(function* ({
 					}),
 				),
 			)
-			.pipe(
-				Effect.mapError(
-					(cause) =>
-						new PreferenceError({
-							operation: "write preferences",
-							cause,
-						}),
-				),
-			);
+			.pipe(Effect.catchCause((cause) => failPreferenceFx("write preferences", cause)));
 	return {
 		appearancePreferences: {
 			readAccentFx: readValueFx((snapshot) => snapshot.accent),
