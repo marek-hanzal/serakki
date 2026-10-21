@@ -90,7 +90,7 @@ Published IDs are rejected at the form field. Publication must recheck collision
 at its own admission boundary.
 [`useMyStudioNewController`](ui/useMyStudioNewController.ts)
 owns only the draft, submission identity and visit-bound navigation into the newly
-created project's Editor. The existing
+created project's Studio. The existing
 ProjectCatalogCommandAtom owns creation, canonical reread and settlement independently
 of route retirement. A completed creation never repeats after a failed listing; Home
 retains its listing retry. A departure retires only that visit's completion navigation.
