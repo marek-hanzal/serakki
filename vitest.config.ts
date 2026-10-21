@@ -11,6 +11,7 @@ const accountMailTemplates = await Effect.runPromise(compileAccountMailTemplates
 const platformTests = [
 	"test/application-settings/fx/createFilesystemPreferencesFx.test.ts",
 	"test/filesystem-write/FilesystemWrite.test.ts",
+	"test/filesystem-write/FilesystemWriteCause.test.ts",
 	"test/game-persistence/fx/createFilesystemGameSaveFilesFx.test.ts",
 	"test/project-authoring/filesystem/ProjectFiles.test.ts",
 	"test/project-authoring/filesystem/Deletion.test.ts",

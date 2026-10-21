@@ -1,4 +1,4 @@
-import { Context, Deferred, Effect, Exit, FileSystem, Option, Path } from "effect";
+import { Cause, Context, Deferred, Effect, Exit, FileSystem, Option, Path, Result } from "effect";
 import { lock as acquireLock } from "proper-lockfile";
 
 import { FilesystemWriteError } from "../error/FilesystemWriteError";
@@ -36,6 +36,27 @@ const lockErrorFn = (lock: string, message: string, cause: unknown) =>
 
 const isAlreadyReleasedFn = (cause: unknown) =>
 	typeof cause === "object" && cause !== null && "code" in cause && cause.code === "ERELEASED";
+
+const failInternalFx = (
+	operation: FilesystemWriteError["operation"],
+	cause: Cause.Cause<unknown>,
+	message = `Filesystem write operation ${operation} failed.`,
+) => {
+	const failure = cause.reasons.length === 1 ? cause.reasons[0] : undefined;
+	if (failure?._tag === "Fail")
+		return Effect.fail(
+			failure.error instanceof FilesystemWriteError
+				? failure.error
+				: new FilesystemWriteError({
+						operation,
+						message,
+						cause: failure.error,
+					}),
+		);
+	const error = Cause.findError(cause);
+	// Mixed failures stay fatal so a typed handler cannot discard sibling reasons.
+	return Result.isFailure(error) ? Effect.failCause(error.failure) : Effect.die(cause);
+};
 
 const acquireFx = Effect.fn("acquireFilesystemWriteLockFx")(function* (lock: string) {
 	const compromised = yield* Deferred.make<never, FilesystemWriteError>();
@@ -194,14 +215,8 @@ const replaceFileFx = Effect.fn("replaceFileFx")(function* ({
 			? fileSystem.writeFile(prepared.target, props.bytes)
 			: fileSystem.copyFile(props.source, prepared.target)
 	).pipe(
-		Effect.mapError((cause) =>
-			cause instanceof FilesystemWriteError
-				? cause
-				: new FilesystemWriteError({
-						operation: "replace-file",
-						message: "The filesystem file replacement failed.",
-						cause,
-					}),
+		Effect.catchCause((cause) =>
+			failInternalFx("replace-file", cause, "The filesystem file replacement failed."),
 		),
 	);
 });
@@ -216,16 +231,6 @@ export const createFilesystemWriteFx = Effect.fn("createFilesystemWriteFx")(func
 		effect.pipe(
 			Effect.provideService(FileSystem.FileSystem, fileSystem),
 			Effect.provideService(Path.Path, path),
-		);
-	const mapInternalFx = (operation: "lock" | "remove-file" | "replace-file") =>
-		Effect.mapError((cause) =>
-			cause instanceof FilesystemWriteError
-				? cause
-				: new FilesystemWriteError({
-						operation,
-						message: `Filesystem write operation ${operation} failed.`,
-						cause,
-					}),
 		);
 	const underLockFx = <Value, Failure, Requirements>(
 		paths: FilesystemWritePaths,
@@ -244,21 +249,23 @@ export const createFilesystemWriteFx = Effect.fn("createFilesystemWriteFx")(func
 	const withLockFx: FilesystemWrite["withLockFx"] = (lock, effect) =>
 		provideFx(
 			readFilesystemWritePathsFx(lock).pipe(
-				mapInternalFx("lock"),
+				Effect.catchCause((cause) => failInternalFx("lock", cause)),
 				Effect.flatMap((paths) => underLockFx(paths, effect)),
 			),
 		);
 	const replaceLockedFileFx: FilesystemWrite["replaceFileFx"] = (props) =>
 		provideFx(
 			readFilesystemWritePathsFx(props.lock).pipe(
-				mapInternalFx("replace-file"),
+				Effect.catchCause((cause) => failInternalFx("replace-file", cause)),
 				Effect.flatMap((paths) =>
 					underLockFx(
 						paths,
 						replaceFileFx({
 							paths,
 							props,
-						}).pipe(mapInternalFx("replace-file")),
+						}).pipe(
+							Effect.catchCause((cause) => failInternalFx("replace-file", cause)),
+						),
 					),
 				),
 			),
@@ -266,7 +273,7 @@ export const createFilesystemWriteFx = Effect.fn("createFilesystemWriteFx")(func
 	const replaceIndependentLockedFilesFx: FilesystemWrite["replaceIndependentFilesFx"] = (props) =>
 		provideFx(
 			readFilesystemWritePathsFx(props.lock).pipe(
-				mapInternalFx("replace-file"),
+				Effect.catchCause((cause) => failInternalFx("replace-file", cause)),
 				Effect.flatMap((paths) =>
 					underLockFx(
 						paths,
@@ -284,7 +291,7 @@ export const createFilesystemWriteFx = Effect.fn("createFilesystemWriteFx")(func
 								concurrency: props.concurrency,
 								discard: true,
 							},
-						).pipe(mapInternalFx("replace-file")),
+						).pipe(Effect.catchCause((cause) => failInternalFx("replace-file", cause))),
 					),
 				),
 			),
@@ -292,14 +299,14 @@ export const createFilesystemWriteFx = Effect.fn("createFilesystemWriteFx")(func
 	const removeLockedFileFx: FilesystemWrite["removeFileFx"] = (props) =>
 		provideFx(
 			readFilesystemWritePathsFx(props.lock).pipe(
-				mapInternalFx("remove-file"),
+				Effect.catchCause((cause) => failInternalFx("remove-file", cause)),
 				Effect.flatMap((paths) =>
 					underLockFx(
 						paths,
 						removeFileFx({
 							paths,
 							props,
-						}).pipe(mapInternalFx("remove-file")),
+						}).pipe(Effect.catchCause((cause) => failInternalFx("remove-file", cause))),
 					),
 				),
 			),

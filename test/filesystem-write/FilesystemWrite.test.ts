@@ -1,6 +1,6 @@
 import * as NodePath from "@effect/platform-node/NodePath";
 import * as NodeServices from "@effect/platform-node/NodeServices";
-import { Deferred, Effect, Exit, Fiber, FileSystem, Option, PlatformError } from "effect";
+import { Deferred, Effect, Exit, Fiber, FileSystem, Option } from "effect";
 import { spawn } from "node:child_process";
 import { lstat, mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
@@ -23,14 +23,6 @@ const helper = join(import.meta.dirname, "FilesystemWrite.test", "lock-holder.ts
 const tsx = join(process.cwd(), "node_modules", "tsx", "dist", "cli.mjs");
 const encoder = new TextEncoder();
 let root = "";
-
-const systemError = (method: string) =>
-	PlatformError.systemError({
-		_tag: "Unknown",
-		module: "FileSystem",
-		method,
-		description: `${method} failed`,
-	});
 
 const createWrite = (fileSystem?: FileSystem.FileSystem) =>
 	Effect.runPromise(
@@ -246,38 +238,6 @@ describe("FilesystemWrite", () => {
 			),
 		).resolves.toBe("nested");
 		expect(acquireLock).toHaveBeenCalledTimes(2);
-	});
-
-	it("reports a failed direct replacement and allows a retry", async () => {
-		const target = join(root, "target.json");
-		await writeFile(target, "old");
-		const nodeFileSystem = await readNodeFileSystem();
-		const canonicalRoot = await Effect.runPromise(nodeFileSystem.realPath(root));
-		const canonicalTarget = join(canonicalRoot, "target.json");
-		let rejectWrite = true;
-		const fileSystem: FileSystem.FileSystem = {
-			...nodeFileSystem,
-			writeFile: (target, bytes, options) =>
-				String(target) === canonicalTarget && rejectWrite
-					? Effect.fail(systemError("writeFile"))
-					: nodeFileSystem.writeFile(target, bytes, options),
-		};
-		const filesystemWrite = await createWrite(fileSystem);
-		const replace = () =>
-			Effect.runPromise(
-				filesystemWrite.replaceFileFx({
-					lock: join(root, ".target.lock"),
-					target,
-					bytes: encoder.encode("new"),
-				}),
-			);
-
-		await expect(replace()).rejects.toThrow("replacement failed");
-		await expect(readFile(target, "utf8")).resolves.toBe("old");
-
-		rejectWrite = false;
-		await expect(replace()).resolves.toBeUndefined();
-		await expect(readFile(target, "utf8")).resolves.toBe("new");
 	});
 
 	it("bounds independent replacements under one held lock", async () => {
