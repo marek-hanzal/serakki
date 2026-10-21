@@ -23,7 +23,7 @@ The densest islands have local maps:
 | Retained scene | Game Scene, Tile Presentation, Rendering and Interaction | [`src/game-scene/README.md`](src/game-scene/README.md) |
 | Authored config | Foundational values, completed Config, source, resources, diagnostics, validation and compiler | [`src/game-config/README.md`](src/game-config/README.md) |
 | Authored relationships | Typed graph facts and bounded relationship queries | [`src/graph/README.md`](src/graph/README.md) |
-| Editor persistence | Project Authoring portable filesystem repositories, direct signed cloud I/O, renderer projection, MCP and local HTTP/SSE | [`electron/main/editor-project/README.md`](electron/main/editor-project/README.md) |
+| Studio persistence | Project Authoring portable filesystem repositories, direct signed cloud I/O, renderer projection, MCP and local HTTP/SSE | [`electron/main/studio-project/README.md`](electron/main/studio-project/README.md) |
 
 ## Change impact
 
@@ -75,7 +75,7 @@ The Atlas deliberately does not duplicate exhaustive `used by` lists. A mirrored
 | `production-line` | Line definitions, rules, reads and run planning | [`src/production-line/README.md`](src/production-line/README.md) |
 | `production-job` | Queue, reservation, start, completion and cancellation | [`src/production-job/fx/enqueueLineFx.ts`](src/production-job/fx/enqueueLineFx.ts) |
 | `production-delivery` | Outbound allocation, travel, reconciliation and settlement | [`src/production-delivery/fx/advanceDeliveriesRuntimeFx.ts`](src/production-delivery/fx/advanceDeliveriesRuntimeFx.ts) |
-| `production-authoring` | Shared Line/Input/Rule/Output Editor controls | [`src/production-authoring/ui/LineFields.tsx`](src/production-authoring/ui/LineFields.tsx) |
+| `production-authoring` | Shared Line/Input/Rule/Output Studio controls | [`src/production-authoring/ui/LineFields.tsx`](src/production-authoring/ui/LineFields.tsx) |
 
 ## Gameplay presentation
 
@@ -114,45 +114,45 @@ The Atlas deliberately does not duplicate exhaustive `used by` lists. A mirrored
 | `game-directory` | Compiled pack admission, lazy flat media inventory and artifact verification | [`src/game-directory/fx/readGameDirectoryFx.ts`](src/game-directory/fx/readGameDirectoryFx.ts) |
 | `pack-catalog` | Live distribution storage discovery and channel metadata | [`src/pack-catalog/README.md`](src/pack-catalog/README.md) |
 | `game-catalog` | HTTP catalog, backend directory admission and client resource lifetime | [`src/game-catalog/README.md`](src/game-catalog/README.md) |
-| `game-selector` | Launcher game-list projection across Editor projects and registered games | [`src/game-selector/ui/YourGamesList.tsx`](src/game-selector/ui/YourGamesList.tsx) |
+| `game-selector` | Launcher game-list projection across Studio projects and registered games | [`src/game-selector/ui/YourGamesList.tsx`](src/game-selector/ui/YourGamesList.tsx) |
 | `serakki-cli` | Product CLI, replay, diagnostic slicing and Node root | [`src/serakki-cli/serakki.ts`](src/serakki-cli/serakki.ts) |
 
 [`CONFIG.md`](CONFIG.md) owns portable authoring semantics. [`VERSION.md`](VERSION.md) owns compatibility and external envelopes.
 
-## Editor and analysis
+## Studio and analysis
 
 | Domain | Role | First read |
 | --- | --- | --- |
 | `space` | Authored destinations, item-owned Inventories (numeric Spaces) and destructive lifetime | [`src/space/fx/resolveInventoryFx.ts`](src/space/fx/resolveInventoryFx.ts) |
 | `board-template` | Portable space-less board templates with independent dimensions | [`src/board-template/schema/TemplateSchema.ts`](src/board-template/schema/TemplateSchema.ts) |
 | `board-authoring` | Shared board preview, placement picker and editing gestures | [`src/board-authoring/ui/BoardGrid.tsx`](src/board-authoring/ui/BoardGrid.tsx) |
-| `template-authoring` | Editor template catalog, UID routes and revision-pinned drafts | [`src/template-authoring/ui/Templates.tsx`](src/template-authoring/ui/Templates.tsx) |
+| `template-authoring` | Studio template catalog, UID routes and revision-pinned drafts | [`src/template-authoring/ui/Templates.tsx`](src/template-authoring/ui/Templates.tsx) |
 | `project-authoring` | Canonical in-memory project repository, snapshot autosave and catalog workflows | [`src/project-authoring/service/ProjectRepository.ts`](src/project-authoring/service/ProjectRepository.ts) |
 | `snapshot-persistence` | JSON serialization and confirmed write to one explicit target | [`src/snapshot-persistence/fx/persistSnapshotFx.ts`](src/snapshot-persistence/fx/persistSnapshotFx.ts) |
-| `authoring-session` | Mounted project projection, replacement, draft lifetime/freshness, unsaved guard and shared Editor lifetime composition | [`src/authoring-session/ui/useEditorProject.ts`](src/authoring-session/ui/useEditorProject.ts) |
-| `editor-entry` | Shared native Editor route options, lazy views and memory host assembly | [`src/editor-entry/route/createStudioProjectRoute.ts`](src/editor-entry/route/createStudioProjectRoute.ts) |
-| `authoring-shell` | Host-directed guarded Editor shell and navigation | [`src/authoring-shell/ui/EditorShell.tsx`](src/authoring-shell/ui/EditorShell.tsx) |
-| `authoring-form` | Shared form registry and reference controls | [`src/authoring-form/ui/EditorForm.tsx`](src/authoring-form/ui/EditorForm.tsx) |
-| `editor-control` | Reusable Editor fields, sections, selection and search | [`src/editor-control/ui/EditorFormSection.tsx`](src/editor-control/ui/EditorFormSection.tsx) |
-| `artwork-authoring` | Artwork catalog, square-AVIF validation, edit/import/delete and UI | [`src/artwork-authoring/ui/EditorArtworkManager.tsx`](src/artwork-authoring/ui/EditorArtworkManager.tsx) |
-| `image-authoring` | Native-aspect AVIF gallery, import, Overview/Usage/Notes/Delete detail, one title-and-AVIF Edit, and guarded deletion; Project selects image roles | [`src/image-authoring/ui/EditorImageManager.tsx`](src/image-authoring/ui/EditorImageManager.tsx) |
-| `audio-authoring` | Editor-only Music/SFX names and details, library import, lazy preview and native decoding admission | [`src/audio-authoring/ui/EditorAudioResourceManager.tsx`](src/audio-authoring/ui/EditorAudioResourceManager.tsx) |
+| `authoring-session` | Mounted project projection, replacement, draft lifetime/freshness, unsaved guard and shared Studio lifetime composition | [`src/authoring-session/ui/useStudioProject.ts`](src/authoring-session/ui/useStudioProject.ts) |
+| `studio-entry` | Shared native Studio route options, lazy views and memory host assembly | [`src/studio-entry/route/createStudioProjectRoute.ts`](src/studio-entry/route/createStudioProjectRoute.ts) |
+| `authoring-shell` | Host-directed guarded Studio shell and navigation | [`src/authoring-shell/ui/StudioShell.tsx`](src/authoring-shell/ui/StudioShell.tsx) |
+| `authoring-form` | Shared form registry and reference controls | [`src/authoring-form/ui/StudioForm.tsx`](src/authoring-form/ui/StudioForm.tsx) |
+| `studio-control` | Reusable Studio fields, sections, selection and search | [`src/studio-control/ui/StudioFormSection.tsx`](src/studio-control/ui/StudioFormSection.tsx) |
+| `artwork-authoring` | Artwork catalog, square-AVIF validation, edit/import/delete and UI | [`src/artwork-authoring/ui/StudioArtworkManager.tsx`](src/artwork-authoring/ui/StudioArtworkManager.tsx) |
+| `image-authoring` | Native-aspect AVIF gallery, import, Overview/Usage/Notes/Delete detail, one title-and-AVIF Edit, and guarded deletion; Project selects image roles | [`src/image-authoring/ui/StudioImageManager.tsx`](src/image-authoring/ui/StudioImageManager.tsx) |
+| `audio-authoring` | Studio-only Music/SFX names and details, library import, lazy preview and native decoding admission | [`src/audio-authoring/ui/StudioAudioResourceManager.tsx`](src/audio-authoring/ui/StudioAudioResourceManager.tsx) |
 | `audio-processing` | Scoped browser Effect RPC worker, default silent-edge trim and libopus Ogg encoding | [`src/audio-processing/README.md`](src/audio-processing/README.md) |
-| `music-authoring` | Music random-playlist selection over shared audio authoring | [`src/music-authoring/ui/EditorMusicManager.tsx`](src/music-authoring/ui/EditorMusicManager.tsx) |
-| `sfx-authoring` | Sound-effects library and event assignment over shared audio authoring | [`src/sfx-authoring/ui/EditorSfxManager.tsx`](src/sfx-authoring/ui/EditorSfxManager.tsx) |
+| `music-authoring` | Music random-playlist selection over shared audio authoring | [`src/music-authoring/ui/StudioMusicManager.tsx`](src/music-authoring/ui/StudioMusicManager.tsx) |
+| `sfx-authoring` | Sound-effects library and event assignment over shared audio authoring | [`src/sfx-authoring/ui/StudioSfxManager.tsx`](src/sfx-authoring/ui/StudioSfxManager.tsx) |
 | `worker-rpc` | Scoped lazy RPC preparation batches and browser worker/Blob lifetime for image and audio processing | [`src/worker-rpc/fx/withWorkerRpcFx.ts`](src/worker-rpc/fx/withWorkerRpcFx.ts), [`src/worker-rpc/fx/createBrowserWorkerHostFx.ts`](src/worker-rpc/fx/createBrowserWorkerHostFx.ts) |
 | `image-processing` | Shared jSquash byte codecs, two-worker Effect RPC scopes and central hard cancellation for Node and browser | [`ImageProcessing`](src/image-processing/service/ImageProcessing.ts), [`worker lifecycle`](src/image-processing/fx/withImageProcessingFx.ts) |
-| `resource-authoring` | Shared typed Resource import orchestration | [`src/resource-authoring/fx/importEditorResourcesFx.ts`](src/resource-authoring/fx/importEditorResourcesFx.ts) |
+| `resource-authoring` | Shared typed Resource import orchestration | [`src/resource-authoring/fx/importStudioResourcesFx.ts`](src/resource-authoring/fx/importStudioResourcesFx.ts) |
 | `project-resource` | Host-selected versioned resource URL sessions and consumer leases | [`src/project-resource/service/ProjectResourceUrls.ts`](src/project-resource/service/ProjectResourceUrls.ts) |
 | `item-authoring` | Item forms, delete/rename policy and UI | [`src/item-authoring/ui/Detail.tsx`](src/item-authoring/ui/Detail.tsx) |
-| `editor-board` | Live Editor Board Game and its routed lifecycle | [`src/editor-board/fx/createEditorBoardGameResourceFx.ts`](src/editor-board/fx/createEditorBoardGameResourceFx.ts) |
-| `editor-build` | Build descriptor, command identity, publication and UI | [`src/editor-build/service/EditorBuildRepository.ts`](src/editor-build/service/EditorBuildRepository.ts) |
+| `studio-board` | Live Studio Board Game and its routed lifecycle | [`src/studio-board/fx/createStudioBoardGameResourceFx.ts`](src/studio-board/fx/createStudioBoardGameResourceFx.ts) |
+| `studio-build` | Build descriptor, command identity, publication and UI | [`src/studio-build/service/StudioBuildRepository.ts`](src/studio-build/service/StudioBuildRepository.ts) |
 | `project-note` | Ordered portable project Notes | [`src/project-note/schema/NoteFileSchema.ts`](src/project-note/schema/NoteFileSchema.ts) |
-| `authoring-mcp` | MCP schemas, HTTP/tools lifecycle and Editor presentation | [`src/authoring-mcp/fx/createScopedEditorMcpOwnershipFx.ts`](src/authoring-mcp/fx/createScopedEditorMcpOwnershipFx.ts) |
+| `authoring-mcp` | MCP schemas, HTTP/tools lifecycle and Studio presentation | [`src/authoring-mcp/fx/createScopedStudioMcpOwnershipFx.ts`](src/authoring-mcp/fx/createScopedStudioMcpOwnershipFx.ts) |
 | `item-chain` | Authored consequence presentation in Item detail | [`src/item-chain/ui/ItemChain.tsx`](src/item-chain/ui/ItemChain.tsx), [`src/graph/fn/readItemChainQueryFn.ts`](src/graph/fn/readItemChainQueryFn.ts) |
 | `graph` | Authored relationships, DataScript snapshots and shared bounded queries | [`src/graph/README.md`](src/graph/README.md) |
 
-The filesystem Project Repository and HTTP/SSE composition are mapped in [`electron/main/editor-project/README.md`](electron/main/editor-project/README.md).
+The filesystem Project Repository and HTTP/SSE composition are mapped in [`electron/main/studio-project/README.md`](electron/main/studio-project/README.md).
 
 ## Application and platform
 
@@ -190,7 +190,7 @@ The filesystem Project Repository and HTTP/SSE composition are mapped in [`elect
 | `ui` | Cross-product presentation primitives only | [`src/ui/ui`](src/ui/ui) |
 | `application-backend` | Process-selected Layers, native Start admission and connected-client generations | [`applicationRequestMiddleware`](src/application-backend/middleware/applicationRequestMiddleware.ts), [`LocalLayer`](src/application-backend/layer/LocalLayer.ts), [`CloudLayer`](src/application-backend/layer/CloudLayer.ts) |
 | `backend-connection` | Shared desktop/browser HTTP connection and scoped EventSource | [`src/backend-connection/fx/createBackendConnectionFx.ts`](src/backend-connection/fx/createBackendConnectionFx.ts) |
-| `resource-delivery` | Native Request/Response streaming for admitted Game and versioned Editor media | [`serveResourceFx`](src/resource-delivery/fx/serveResourceFx.ts), [`handleGameMediaFn`](src/resource-delivery/handler/handleGameMediaFn.ts), [`handleEditorMediaFn`](src/resource-delivery/handler/handleEditorMediaFn.ts) |
+| `resource-delivery` | Native Request/Response streaming for admitted Game and versioned Studio media | [`serveResourceFx`](src/resource-delivery/fx/serveResourceFx.ts), [`handleGameMediaFn`](src/resource-delivery/handler/handleGameMediaFn.ts), [`handleStudioMediaFn`](src/resource-delivery/handler/handleStudioMediaFn.ts) |
 | `signed-access` | Account/consumer-owned expiring grant cache, shared renewal and transfer admission; no file or gameplay data cache | [`src/signed-access/README.md`](src/signed-access/README.md) |
 | `tss` | Documented TanStack Router/Start API gaps and missing public types | [`src/tss/README.md`](src/tss/README.md) |
 | `@routes` | Route registration, loaders, actions and leaf composition | [`src/@routes`](src/@routes) |

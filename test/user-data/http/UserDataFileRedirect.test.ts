@@ -89,7 +89,7 @@ it.each([
 		});
 		const response = await handleFn(
 			new Request(
-				`https://app.example.test/api/my/${path}?path=editor/projects/a/artwork/hero.avif&user=bob`,
+				`https://app.example.test/api/my/${path}?path=studio/projects/a/artwork/hero.avif&user=bob`,
 				{
 					method,
 				},
@@ -98,7 +98,7 @@ it.each([
 		expect(response.status).toBe(307);
 		expect(await response.text()).toBe("");
 		expect(new URL(response.headers.get("Location") ?? "").pathname).toBe(
-			"/users/alice/editor/projects/a/artwork/hero.avif",
+			"/users/alice/studio/projects/a/artwork/hero.avif",
 		);
 		expect(response.headers.get("Cache-Control")).toBe("no-store");
 		expect(response.headers.get("Referrer-Policy")).toBe("no-referrer");

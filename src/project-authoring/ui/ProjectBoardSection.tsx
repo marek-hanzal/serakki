@@ -3,7 +3,7 @@ import { useTranslator } from "~/translation/ui/useTranslator";
 import { BoardGrid } from "~/board-authoring/ui/BoardGrid";
 import { useProjectBoardController } from "~/project-authoring/ui/useProjectBoardController";
 import { TemplateSelector } from "~/template-authoring/ui/TemplateSelector";
-import { EditorNumberControl } from "~/editor-control/ui/EditorNumberControl";
+import { StudioNumberControl } from "~/studio-control/ui/StudioNumberControl";
 import { Status } from "~/ui/ui/Status";
 import { PanelsTopLeft } from "lucide-react";
 
@@ -27,7 +27,7 @@ export const ProjectBoardSection = (props: ProjectBoardSectionProps) => {
 			data-ui="ProjectBoardSection"
 		>
 			<div className="grid grid-cols-2 items-start gap-4">
-				<EditorNumberControl
+				<StudioNumberControl
 					label={translator.textFn("Space")}
 					min={0}
 					max={AuthoredSpaceSchema.maxValue ?? undefined}

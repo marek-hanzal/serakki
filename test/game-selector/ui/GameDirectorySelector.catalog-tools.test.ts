@@ -60,7 +60,7 @@ describe("GameDirectorySelector catalog tools", () => {
 			catalog,
 			loadProjectsFn: () => projects,
 		});
-		Object.defineProperty(readTestRendererApiFn(), "editor", {
+		Object.defineProperty(readTestRendererApiFn(), "studio", {
 			configurable: true,
 			value: {
 				importJsonDirectoryFn,
@@ -72,7 +72,7 @@ describe("GameDirectorySelector catalog tools", () => {
 		const openFolder = container.querySelector<HTMLButtonElement>(
 			'[data-ui="YourGamesOpenProjectFolder"]',
 		);
-		if (openFolder === null) throw new Error("Missing Editor folder action.");
+		if (openFolder === null) throw new Error("Missing Studio folder action.");
 
 		await act(async () => {
 			openFolder.click();
@@ -87,12 +87,10 @@ describe("GameDirectorySelector catalog tools", () => {
 		expect(router.state.location.pathname).toBe("/desktop/games");
 		expect(container.querySelector('[data-ui="YourGamesOpenProjectFolder"]')).toBe(openFolder);
 		const projectLink = container.querySelector<HTMLAnchorElement>(
-			'a[href="/desktop/studio/project-existing/editor/items/list"]',
+			'a[href="/desktop/studio/project-existing/items/list"]',
 		);
 		if (projectLink === null) throw new Error("Missing imported project.");
 		await act(async () => projectLink.click());
-		expect(router.state.location.pathname).toBe(
-			"/desktop/studio/project-existing/editor/items/list",
-		);
+		expect(router.state.location.pathname).toBe("/desktop/studio/project-existing/items/list");
 	});
 });

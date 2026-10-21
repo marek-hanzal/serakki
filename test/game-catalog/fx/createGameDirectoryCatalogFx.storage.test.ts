@@ -36,7 +36,7 @@ it("pins one storage for default catalog mutations and their recovery reads desp
 				];
 				return file;
 			}),
-		installEditorBuildFx: (record) =>
+		installStudioBuildFx: (record) =>
 			Effect.sync(() => {
 				calls.push(`install:${record.expectedRevision}`);
 				return file;

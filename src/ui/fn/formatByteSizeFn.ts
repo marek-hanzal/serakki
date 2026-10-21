@@ -10,7 +10,7 @@ const valueFormatter = new Intl.NumberFormat("en-US", {
 	maximumFractionDigits: 1,
 });
 
-/** Formats an exact byte length for compact editor presentation. */
+/** Formats an exact byte length for compact Studio presentation. */
 export const formatByteSizeFn = (bytes: number): string => {
 	if (bytes < 1_000) return `${bytes} ${bytes === 1 ? "byte" : "bytes"}`;
 	const unitIndex = Math.min(Math.floor(Math.log(bytes) / Math.log(1_000)), units.length - 1);

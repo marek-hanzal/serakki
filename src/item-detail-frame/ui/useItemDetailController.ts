@@ -40,7 +40,7 @@ export const useItemDetailController = ({
 	gameMenu,
 }: useItemDetailController.Props): useItemDetailController.Output => {
 	const { playSfxEventFn } = useGameAudioControl();
-	// Editor metadata changes replace the Game wrapper while retaining this exact session's Atom.
+	// Studio metadata changes replace the Game wrapper while retaining this exact session's Atom.
 	const owner = useMemo(
 		() => ({
 			controller: RendererRuntime.runSync(createItemDetailControllerFx()),

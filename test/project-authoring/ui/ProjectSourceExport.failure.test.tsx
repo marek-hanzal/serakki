@@ -9,10 +9,10 @@ import { ProjectRepositoryError } from "~/project-authoring/error/ProjectReposit
 const lower = vi.hoisted(() => ({
 	exportFx: vi.fn<(projectId: string) => Effect.Effect<null, ProjectRepositoryError>>(),
 }));
-vi.mock("~/project-authoring/fx/createElectronEditorProjectTransferFx", async () => {
+vi.mock("~/project-authoring/fx/createElectronStudioProjectTransferFx", async () => {
 	const { Effect } = await import("effect");
 	return {
-		createElectronEditorProjectTransferFx: () =>
+		createElectronStudioProjectTransferFx: () =>
 			Effect.succeed({
 				exportJsonDirectoryFx: lower.exportFx,
 			}),
@@ -44,7 +44,7 @@ const composite = Cause.combine(
 	Cause.die(new Error("Export defect")),
 );
 const exportFn = (host: HTMLElement) => {
-	const button = host.querySelector<HTMLButtonElement>('[data-ui="EditorProjectExport"]');
+	const button = host.querySelector<HTMLButtonElement>('[data-ui="StudioProjectExport"]');
 	if (button === null) throw new Error("Missing Export.");
 	button.click();
 };
@@ -86,7 +86,7 @@ it.each([
 				}),
 			);
 			await act(async () => gate.resolve());
-			expect(f.host.querySelector('[data-ui="EditorProjectExportError"]')).toBeNull();
+			expect(f.host.querySelector('[data-ui="StudioProjectExportError"]')).toBeNull();
 			if (Cause.hasInterruptsOnly(cause)) expect(diagnostic).not.toHaveBeenCalled();
 			else
 				expect(diagnostic).toHaveBeenCalledExactlyOnceWith(

@@ -10,7 +10,7 @@ interface ProjectCreateDialogProps {
 	readonly onCreateFn: (projectId: string) => void;
 }
 
-/** Collects the package identity before creating one managed Editor project. */
+/** Collects the package identity before creating one managed Studio project. */
 export const ProjectCreateDialog = ({
 	error,
 	pending,

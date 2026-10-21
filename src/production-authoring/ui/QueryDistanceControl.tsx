@@ -1,7 +1,7 @@
 import { LocateFixed, Focus, Scan, Radar, Telescope, Globe, Orbit } from "lucide-react";
 import type { QuerySchema } from "~/item-query/schema/QuerySchema";
 import type { ConditionQuerySchema } from "~/item-query/schema/ConditionQuerySchema";
-import { EditorChoiceControl } from "~/editor-control/ui/EditorChoiceControl";
+import { StudioChoiceControl } from "~/studio-control/ui/StudioChoiceControl";
 import { BoardDistancePresentation } from "~/item-query/ui/BoardDistancePresentation";
 import { ConditionDistancePresentation } from "~/item-query/ui/ConditionDistancePresentation";
 import { Mx } from "~/translation/ui/Mx";
@@ -69,7 +69,7 @@ export const QueryDistanceControl = (props: Props) => {
 			]
 		: boardDistanceOptions;
 	return (
-		<EditorChoiceControl
+		<StudioChoiceControl
 			error={props.error}
 			label={translator.textFn("Search area")}
 			value={props.value.distance}

@@ -8,7 +8,7 @@ import { readProjectFilesFx } from "~/project-authoring/fx/readProjectFilesFx";
 import { persistProjectFixtureFx } from "../support/persistProjectFixtureFx";
 
 export const createProjectFilesHarness = async () => {
-	const parent = await mkdtemp(join(tmpdir(), "serakki-editor-files-"));
+	const parent = await mkdtemp(join(tmpdir(), "serakki-studio-files-"));
 	const root = join(parent, "project");
 
 	return {

@@ -1,6 +1,6 @@
 import { useTranslator } from "~/translation/ui/useTranslator";
 
-import { EditorItemReferenceControl } from "~/authoring-form/ui/EditorItemReferenceControl";
+import { StudioItemReferenceControl } from "~/authoring-form/ui/StudioItemReferenceControl";
 import { ResourceReferenceControl } from "~/authoring-form/ui/ResourceReferenceControl";
 import { useNoteLinkPickersController } from "~/project-note/ui/useNoteLinkPickersController";
 
@@ -27,10 +27,10 @@ export const NoteLinkPickers = ({
 		<fieldset
 			className="grid min-w-0 gap-3"
 			disabled={disabled}
-			data-ui="EditorNoteLinkPickers"
+			data-ui="StudioNoteLinkPickers"
 		>
 			{/* A selection settles each picker; begin a fresh search after changing links. */}
-			<EditorItemReferenceControl
+			<StudioItemReferenceControl
 				showSelectedPreview={false}
 				key={`items:${itemUids.length}`}
 				label={translator.textFn("Link item")}

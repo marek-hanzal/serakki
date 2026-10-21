@@ -150,7 +150,7 @@ export const mountCollectionsFn = async () => {
 			value: undefined,
 		};
 	});
-	Object.defineProperty(readTestRendererApiFn(), "editor", {
+	Object.defineProperty(readTestRendererApiFn(), "studio", {
 		configurable: true,
 		value: {
 			importJsonDirectoryFn: importFn,

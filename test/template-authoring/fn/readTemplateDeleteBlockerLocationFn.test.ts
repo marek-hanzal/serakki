@@ -4,15 +4,15 @@ import { readTemplateDeleteBlockerLocationFn } from "~/template-authoring/fn/rea
 
 import { createTranslatorFn } from "~/translation/fn/createTranslatorFn";
 import { createLine } from "~test/game-config-validation/support/gameValidationTestSource";
-import { editorTestConfig } from "~test/project-authoring/support/editorTestPayload";
+import { studioTestConfig } from "~test/project-authoring/support/studioTestPayload";
 
 const translator = createTranslatorFn({
 	translations: {},
 });
-const item = editorTestConfig.items.water;
+const item = studioTestConfig.items.water;
 if (item === undefined) throw new Error("Missing fixture Item.");
 const config = prepareGameConfigFn({
-	...editorTestConfig,
+	...studioTestConfig,
 	items: {
 		water: {
 			...item,

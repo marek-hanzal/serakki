@@ -12,8 +12,8 @@ Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
 const shortcut = vi.hoisted(() => ({
 	saveFn: () => {},
 }));
-vi.mock("~/editor-control/ui/useEditorSaveShortcut", () => ({
-	useEditorSaveShortcut: ({ saveFn }: { readonly saveFn: () => void }) => {
+vi.mock("~/studio-control/ui/useStudioSaveShortcut", () => ({
+	useStudioSaveShortcut: ({ saveFn }: { readonly saveFn: () => void }) => {
 		shortcut.saveFn = saveFn;
 	},
 }));
@@ -93,7 +93,7 @@ it("retains a dialog draft through failure publication but retires it and queued
 	await dialog.renderFn({
 		error: new ProjectRepositoryError({
 			operation: "replace-config",
-			message: "Editor project ID my-draft is already open.",
+			message: "Studio project ID my-draft is already open.",
 		}),
 		onSubmitFn: (id) => dialog.submitFn(id),
 	});

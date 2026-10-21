@@ -1,7 +1,7 @@
-import { useStudioEntry } from "~/editor-entry/ui/useStudioEntry";
+import { useStudioEntry } from "~/studio-entry/ui/useStudioEntry";
 import { useRouter } from "@tanstack/react-router";
 import { useCallback } from "react";
-import { useEditorFormNavigation } from "~/authoring-shell/ui/useEditorFormNavigation";
+import { useStudioFormNavigation } from "~/authoring-shell/ui/useStudioFormNavigation";
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import type { SectionId } from "~/item-authoring/type/SectionId";
 
@@ -39,7 +39,7 @@ export const useItemFormNavigation = ({
 	const studioEntry = useStudioEntry();
 
 	const router = useRouter();
-	const navigation = useEditorFormNavigation({
+	const navigation = useStudioFormNavigation({
 		projectId,
 		// Canonical acknowledgement changes isNew without replacing this routed form visit.
 		identity: `item:${itemUid}:${sectionId}`,
@@ -49,7 +49,7 @@ export const useItemFormNavigation = ({
 			navigation.navigateFn(
 				router.buildLocation({
 					from: studioEntry,
-					to: "./editor/items/$itemUid/form/$sectionId",
+					to: "./items/$itemUid/form/$sectionId",
 					params: {
 						projectId,
 						itemUid,
@@ -95,7 +95,7 @@ export const useItemFormNavigation = ({
 			navigation.navigateFn(
 				router.buildLocation({
 					from: studioEntry,
-					to: "./editor/items/$itemUid/detail/$sectionId",
+					to: "./items/$itemUid/detail/$sectionId",
 					params: {
 						projectId,
 						itemUid: saved.uid,
@@ -117,7 +117,7 @@ export const useItemFormNavigation = ({
 			await navigation.discardFn(
 				router.buildLocation({
 					from: studioEntry,
-					to: "./editor/items/list",
+					to: "./items/list",
 					params: {
 						projectId,
 					},
@@ -128,7 +128,7 @@ export const useItemFormNavigation = ({
 		await navigation.discardFn(
 			router.buildLocation({
 				from: studioEntry,
-				to: "./editor/items/$itemUid/detail/$sectionId",
+				to: "./items/$itemUid/detail/$sectionId",
 				params: {
 					projectId,
 					itemUid,

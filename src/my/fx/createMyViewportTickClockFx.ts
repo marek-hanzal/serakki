@@ -1,7 +1,7 @@
 import { Effect } from "effect";
 import { MyViewportMinimumWidth } from "~/my/constant/MyViewportMinimumWidth";
 
-/** Excludes narrow-window time without changing Game Menu or Editor Manual playback intent. */
+/** Excludes narrow-window time without changing Game Menu or Studio Manual playback intent. */
 export const createMyViewportTickClockFx = Effect.fn("createMyViewportTickClockFx")(function* () {
 	let suspendedAt = window.innerWidth < MyViewportMinimumWidth ? performance.now() : undefined;
 	let excludedMs = 0;

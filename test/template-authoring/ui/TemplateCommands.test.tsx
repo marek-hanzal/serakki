@@ -9,7 +9,7 @@ import { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadS
 import { ProjectOperationError } from "~/project-authoring/error/ProjectOperationError";
 
 import { useTemplateFormController } from "~/template-authoring/ui/useTemplateFormController";
-import { editorTestConfig } from "~test/project-authoring/support/editorTestPayload";
+import { studioTestConfig } from "~test/project-authoring/support/studioTestPayload";
 
 const state = vi.hoisted(() => {
 	const write: {
@@ -37,16 +37,16 @@ vi.mock("~/application-runtime/service/RendererRuntime", async (importOriginal) 
 		},
 	};
 });
-vi.mock("~/authoring-shell/ui/useEditorFormNavigation", () => ({
-	useEditorFormNavigation: () => ({
+vi.mock("~/authoring-shell/ui/useStudioFormNavigation", () => ({
+	useStudioFormNavigation: () => ({
 		canActFn: () => true,
 	}),
 }));
-vi.mock("~/authoring-session/ui/useEditorProject", () => ({
-	useEditorProject: () => state.project.current,
+vi.mock("~/authoring-session/ui/useStudioProject", () => ({
+	useStudioProject: () => state.project.current,
 }));
-vi.mock("~/authoring-session/ui/useEditorUnsavedChangesRegistration", () => ({
-	useEditorUnsavedChangesRegistration: () => undefined,
+vi.mock("~/authoring-session/ui/useStudioUnsavedChangesRegistration", () => ({
+	useStudioUnsavedChangesRegistration: () => undefined,
 }));
 vi.mock("~/project-authoring/fx/saveProjectConfigFx", () => ({
 	saveProjectConfigFx: (input: unknown) =>
@@ -58,11 +58,11 @@ vi.mock("~/project-authoring/fx/saveProjectConfigFx", () => ({
 
 const project = ProjectPayloadSchema.parse({
 	projectId: "project",
-	title: editorTestConfig.meta.title,
+	title: studioTestConfig.meta.title,
 	config: {
-		...editorTestConfig,
+		...studioTestConfig,
 		templates: [
-			...(editorTestConfig.templates ?? []),
+			...(studioTestConfig.templates ?? []),
 			{
 				uid: "unused",
 				title: "Unused",

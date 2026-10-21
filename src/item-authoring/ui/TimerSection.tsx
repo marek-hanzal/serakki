@@ -1,13 +1,13 @@
 import { Clock, Hourglass } from "lucide-react";
-import { EditorChoiceControl } from "~/editor-control/ui/EditorChoiceControl";
+import { StudioChoiceControl } from "~/studio-control/ui/StudioChoiceControl";
 import { useFormSession } from "~/item-authoring/ui/useFormSession";
 import { RulesControl } from "~/production-authoring/ui/RulesControl";
 import { ProductionLinesSection } from "~/item-authoring/ui/ProductionLinesSection";
-import { EditorCapabilityStatus } from "~/editor-control/ui/EditorCapabilityStatus";
-import { EditorFormCard } from "~/editor-control/ui/EditorFormCard";
+import { StudioCapabilityStatus } from "~/studio-control/ui/StudioCapabilityStatus";
+import { StudioFormCard } from "~/studio-control/ui/StudioFormCard";
 import { SectionEnd } from "~/ui/ui/SectionEnd";
-import { EditorFormSection } from "~/editor-control/ui/EditorFormSection";
-import { EditorFormSectionDivider } from "~/editor-control/ui/EditorFormSectionDivider";
+import { StudioFormSection } from "~/studio-control/ui/StudioFormSection";
+import { StudioFormSectionDivider } from "~/studio-control/ui/StudioFormSectionDivider";
 import { useTranslator } from "~/translation/ui/useTranslator";
 import { Mx } from "~/translation/ui/Mx";
 
@@ -22,12 +22,12 @@ export const TimerSection = ({ kind }: { readonly kind: "lifetime" | "interval" 
 	return (
 		<div
 			className="grid gap-[var(--ak-viewport-gap)]"
-			data-ui={lifetime ? "EditorLifetimeSection" : "EditorIntervalSection"}
+			data-ui={lifetime ? "StudioLifetimeSection" : "StudioIntervalSection"}
 		>
 			<form.Subscribe selector={(state) => state.values[kind]}>
 				{(timer) =>
 					timer === undefined ? (
-						<EditorCapabilityStatus
+						<StudioCapabilityStatus
 							icon={lifetime ? Hourglass : Clock}
 							title={translator.textFn(
 								lifetime ? "No Lifetime configured" : "No Interval configured",
@@ -43,8 +43,8 @@ export const TimerSection = ({ kind }: { readonly kind: "lifetime" | "interval" 
 						/>
 					) : (
 						<div className="grid gap-[var(--ak-viewport-gap)]">
-							<EditorFormCard>
-								<EditorFormSectionDivider title={translator.textFn(title)} />
+							<StudioFormCard>
+								<StudioFormSectionDivider title={translator.textFn(title)} />
 								<div className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-4">
 									{lifetime ? (
 										<form.AppField name="lifetime.durationMs">
@@ -72,7 +72,7 @@ export const TimerSection = ({ kind }: { readonly kind: "lifetime" | "interval" 
 									{lifetime ? (
 										<form.AppField name="lifetime.enable">
 											{(field) => (
-												<EditorChoiceControl
+												<StudioChoiceControl
 													description={
 														<Mx label="Lifetime status help" />
 													}
@@ -100,13 +100,13 @@ export const TimerSection = ({ kind }: { readonly kind: "lifetime" | "interval" 
 									) : null}
 								</div>
 								<SectionEnd />
-							</EditorFormCard>
+							</StudioFormCard>
 							{lifetime ? (
-								<EditorFormSection
+								<StudioFormSection
 									title={translator.textFn("Rules")}
 									description={rulesDescription}
 								>
-									<EditorFormCard>
+									<StudioFormCard>
 										<form.Subscribe
 											selector={(state) => state.values.lifetime?.rules ?? []}
 										>
@@ -135,8 +135,8 @@ export const TimerSection = ({ kind }: { readonly kind: "lifetime" | "interval" 
 												/>
 											)}
 										</form.Subscribe>
-									</EditorFormCard>
-								</EditorFormSection>
+									</StudioFormCard>
+								</StudioFormSection>
 							) : null}
 							<ProductionLinesSection kind={kind} />
 						</div>

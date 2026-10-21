@@ -23,7 +23,7 @@ export const renameProjectIdentityFx = Effect.fn("renameProjectIdentityFx")(func
 	const newProjectId = yield* Effect.try({
 		try: () => IdSchema.parse(candidate),
 		catch: (cause) =>
-			new Error("The new Editor project ID is invalid.", {
+			new Error("The new Studio project ID is invalid.", {
 				cause,
 			}),
 	});

@@ -3,14 +3,14 @@ import { match } from "ts-pattern";
 
 import type { createMemoryProjectRepositoryFx } from "~/project-authoring/fx/createMemoryProjectRepositoryFx";
 import { ProjectRepositoryError } from "~/project-authoring/error/ProjectRepositoryError";
-import type { OwnedEditorProjectRepository } from "~/project-authoring/type/OwnedEditorProjectRepository";
+import type { OwnedStudioProjectRepository } from "~/project-authoring/type/OwnedStudioProjectRepository";
 import { ProjectResourceReplacementSchema } from "~/project-authoring/schema/ProjectResourceReplacementSchema";
 import { ProjectResourceFileReplacementSchema } from "~/project-authoring/schema/ProjectResourceFileReplacementSchema";
 import { prepareVisualResourceFileFx } from "~/game-config-resource/fx/prepareVisualResourceFileFx";
 import { validateOggOpusFileFx } from "~/game-config-resource/fx/validateOggOpusFileFx";
 import type { LoadedProjectState } from "~/project-authoring/type/LoadedProjectState";
 
-type Operations = Pick<OwnedEditorProjectRepository, "upsertResourceFilesFx" | "replaceResourceFx">;
+type Operations = Pick<OwnedStudioProjectRepository, "upsertResourceFilesFx" | "replaceResourceFx">;
 
 export namespace createCommitOperationsFx {
 	export interface Props {
@@ -59,7 +59,7 @@ export const createCommitOperationsFx = Effect.fn("createCommitOperationsFx")(fu
 					new ProjectRepositoryError({
 						operation,
 						reason: "revision-conflict",
-						message: `Editor project ${state.project.projectId} changed from revision ${expected} to ${state.project.revision} before this write could commit.`,
+						message: `Studio project ${state.project.projectId} changed from revision ${expected} to ${state.project.revision} before this write could commit.`,
 					}),
 				);
 	const errorFn = (operation: "upsert-resource" | "replace-resource", cause: unknown) =>
@@ -112,7 +112,7 @@ export const createCommitOperationsFx = Effect.fn("createCommitOperationsFx")(fu
 						new ProjectRepositoryError({
 							operation: "upsert-resource",
 							message:
-								"The open Editor project changed before Artwork import could commit.",
+								"The open Studio project changed before Artwork import could commit.",
 						}),
 					);
 				return yield* core.upsertResourceSourcesFx({

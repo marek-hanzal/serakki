@@ -1,5 +1,5 @@
 import type { TemplateSchema } from "~/board-template/schema/TemplateSchema";
-import { EditorSearchCombobox } from "~/editor-control/ui/EditorSearchCombobox";
+import { StudioSearchCombobox } from "~/studio-control/ui/StudioSearchCombobox";
 import { useTranslator } from "~/translation/ui/useTranslator";
 import { PanelsTopLeft } from "lucide-react";
 
@@ -31,7 +31,7 @@ export const TemplateSelector = ({
 	}));
 
 	return (
-		<EditorSearchCombobox
+		<StudioSearchCombobox
 			density={density}
 			disabled={disabled}
 			label={translator.textFn("Template")}

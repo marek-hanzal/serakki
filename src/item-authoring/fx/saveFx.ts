@@ -2,10 +2,10 @@ import { ProjectWriteAdmission } from "~/project-authoring/service/ProjectWriteA
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import { Cause, Clock, Effect, Exit } from "effect";
 import * as Atom from "effect/reactivity/Atom";
-import { EditorProjectAtom } from "~/authoring-session/atom/EditorProjectAtom";
+import { StudioProjectAtom } from "~/authoring-session/atom/StudioProjectAtom";
 import { writeDiagnosticRecordFx } from "~/application-diagnostics/fx/writeDiagnosticRecordFx";
 
-import { publishEditorProjectFx } from "~/authoring-session/fx/publishEditorProjectFx";
+import { publishStudioProjectFx } from "~/authoring-session/fx/publishStudioProjectFx";
 import { saveWithRepositoryFx } from "~/item-authoring/fx/saveWithRepositoryFx";
 import type { GameConfig } from "~/game-config/type/GameConfig";
 
@@ -19,7 +19,7 @@ export namespace saveFx {
 }
 
 /** Atomically validates and saves one UID-owned item into the canonical project. */
-export const saveFx = Effect.fn("saveEditorItemFx")(function* ({
+export const saveFx = Effect.fn("saveStudioItemFx")(function* ({
 	config,
 	expectedRevision,
 	item: candidate,
@@ -33,11 +33,11 @@ export const saveFx = Effect.fn("saveEditorItemFx")(function* ({
 		expectedRevision,
 		startedAtMs,
 	};
-	const before = yield* Atom.get(EditorProjectAtom(projectId));
+	const before = yield* Atom.get(StudioProjectAtom(projectId));
 	yield* writeDiagnosticRecordFx({
 		level: "info",
 		category: [
-			"editor",
+			"studio",
 			"item-save",
 		],
 		event: "item-save-started",
@@ -63,7 +63,7 @@ export const saveFx = Effect.fn("saveEditorItemFx")(function* ({
 					yield* writeDiagnosticRecordFx({
 						level: "info",
 						category: [
-							"editor",
+							"studio",
 							"item-save",
 						],
 						event: "item-save-committed",
@@ -75,10 +75,10 @@ export const saveFx = Effect.fn("saveEditorItemFx")(function* ({
 							committedItemUid: commit.config.itemById.get(item.uid)?.uid ?? null,
 						},
 					});
-					yield* publishEditorProjectFx(projectId, {
+					yield* publishStudioProjectFx(projectId, {
 						commit,
 					});
-					const published = yield* Atom.get(EditorProjectAtom(projectId));
+					const published = yield* Atom.get(StudioProjectAtom(projectId));
 					const publishedItem =
 						published === undefined
 							? undefined
@@ -86,7 +86,7 @@ export const saveFx = Effect.fn("saveEditorItemFx")(function* ({
 					yield* writeDiagnosticRecordFx({
 						level: publishedItem === undefined ? "warning" : "info",
 						category: [
-							"editor",
+							"studio",
 							"item-save",
 						],
 						event: "item-save-published",
@@ -107,7 +107,7 @@ export const saveFx = Effect.fn("saveEditorItemFx")(function* ({
 					? writeDiagnosticRecordFx({
 							level: "error",
 							category: [
-								"editor",
+								"studio",
 								"item-save",
 							],
 							event: "item-save-failed",

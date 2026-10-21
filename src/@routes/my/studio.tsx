@@ -1,10 +1,10 @@
 import { createFileRoute, Outlet, useRouter } from "@tanstack/react-router";
 import { useMemo } from "react";
-import { EditorHostNavigationProvider } from "~/authoring-shell/ui/EditorHostNavigationProvider";
-import type { EditorHostNavigation } from "~/authoring-shell/type/EditorHostNavigation";
-import { StudioEntryProvider } from "~/editor-entry/ui/StudioEntryProvider";
+import { StudioHostNavigationProvider } from "~/authoring-shell/ui/StudioHostNavigationProvider";
+import type { StudioHostNavigation } from "~/authoring-shell/type/StudioHostNavigation";
+import { StudioEntryProvider } from "~/studio-entry/ui/StudioEntryProvider";
 import { requireStudioFn } from "~/entitlement/serverfn/requireStudioFn";
-function useCloudEditorNavigation(): EditorHostNavigation {
+function useCloudStudioNavigation(): StudioHostNavigation {
 	const router = useRouter();
 	return useMemo(
 		() => ({
@@ -21,12 +21,12 @@ function useCloudEditorNavigation(): EditorHostNavigation {
 	);
 }
 function CloudStudioLayout() {
-	const navigation = useCloudEditorNavigation();
+	const navigation = useCloudStudioNavigation();
 	return (
 		<StudioEntryProvider value="/my/studio/$projectId">
-			<EditorHostNavigationProvider value={navigation}>
+			<StudioHostNavigationProvider value={navigation}>
 				<Outlet />
-			</EditorHostNavigationProvider>
+			</StudioHostNavigationProvider>
 		</StudioEntryProvider>
 	);
 }

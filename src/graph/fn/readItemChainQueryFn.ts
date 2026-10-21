@@ -1,6 +1,6 @@
 import type { GraphQuerySchema } from "~/graph/schema/GraphQuerySchema";
 
-/** Authored-consequence policy for Editor Chain. */
+/** Authored-consequence policy for Studio Chain. */
 export const readItemChainQueryFn = (
 	itemUid: string,
 	maxDepth = 5,

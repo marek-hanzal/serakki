@@ -3,11 +3,11 @@ import { describe, expect, it } from "vitest";
 
 import { SerakkiAppVersion } from "~shared/SerakkiAppMetadata";
 import { parseGameSourceFileFx } from "~/game-config-source/fx/parseGameSourceFileFx";
-import { editorTestPayload } from "~test/project-authoring/support/editorTestPayload";
+import { studioTestPayload } from "~test/project-authoring/support/studioTestPayload";
 
 describe("parseGameSourceFileFx", () => {
 	it("projects the complete snapshot into compiler identity without authoring metadata", () => {
-		const config = editorTestPayload.config;
+		const config = studioTestPayload.config;
 		const result = Effect.runSync(
 			parseGameSourceFileFx({
 				path: "/project/project.json",
@@ -52,7 +52,7 @@ describe("parseGameSourceFileFx", () => {
 							major: 1,
 							minor: 0,
 						},
-						config: editorTestPayload.config,
+						config: studioTestPayload.config,
 						resources: [],
 						notes: {},
 					}),

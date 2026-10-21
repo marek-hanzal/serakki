@@ -3,7 +3,7 @@ import { z } from "zod";
 import { IdSchema } from "~/game-value/schema/IdSchema";
 import { VersionPartsSchema } from "~/game-version/schema/VersionPartsSchema";
 
-/** Stable repository-backed identity used by editor discovery and navigation. */
+/** Stable repository-backed identity used by Studio discovery and navigation. */
 export const ProjectDescriptorSchema = z
 	.object({
 		projectId: IdSchema,
@@ -14,8 +14,8 @@ export const ProjectDescriptorSchema = z
 	})
 	.strict()
 	.meta({
-		id: "EditorProjectDescriptorSchema",
-		description: "Stable repository-backed identity used by editor discovery and navigation.",
+		id: "StudioProjectDescriptorSchema",
+		description: "Stable repository-backed identity used by Studio discovery and navigation.",
 	});
 
 export type ProjectDescriptorSchema = typeof ProjectDescriptorSchema;

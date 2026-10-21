@@ -14,30 +14,30 @@ import { vi } from "vitest";
 
 import { RendererAtomRegistry } from "~/application-runtime/atom/RendererAtomRegistry";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
-import { EditorUnsavedChanges } from "~/authoring-session/service/EditorUnsavedChanges";
-import { EditorProjectAtom } from "~/authoring-session/atom/EditorProjectAtom";
-import { EditorHostNavigationProvider } from "~/authoring-shell/ui/EditorHostNavigationProvider";
-import { EditorShell } from "~/authoring-shell/ui/EditorShell";
-import { releaseCurrentEditorBoardGameFx } from "~/editor-board/fx/releaseCurrentEditorBoardGameFx";
+import { StudioUnsavedChanges } from "~/authoring-session/service/StudioUnsavedChanges";
+import { StudioProjectAtom } from "~/authoring-session/atom/StudioProjectAtom";
+import { StudioHostNavigationProvider } from "~/authoring-shell/ui/StudioHostNavigationProvider";
+import { StudioShell } from "~/authoring-shell/ui/StudioShell";
+import { releaseCurrentStudioBoardGameFx } from "~/studio-board/fx/releaseCurrentStudioBoardGameFx";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { serializeProjectFn } from "~/project-authoring/fn/serializeProjectFn";
 import { ProjectWriteAdmission } from "~/project-authoring/service/ProjectWriteAdmission";
 import { TemplateSectionBar } from "~/template-authoring/ui/TemplateSectionBar";
 import { TemplateForm } from "~/template-authoring/ui/TemplateForm";
-import { useEditorProject } from "~/authoring-session/ui/useEditorProject";
-import { createStudioProjectIdTemplatesTemplateUidFormRouteFn } from "~/editor-entry/ui/createStudioProjectIdTemplatesTemplateUidFormRouteFn";
-import { createStudioProjectIdTemplatesTemplateUidDetailSectionIdRouteFn } from "~/editor-entry/ui/createStudioProjectIdTemplatesTemplateUidDetailSectionIdRouteFn";
+import { useStudioProject } from "~/authoring-session/ui/useStudioProject";
+import { createStudioProjectIdTemplatesTemplateUidFormRouteFn } from "~/studio-entry/ui/createStudioProjectIdTemplatesTemplateUidFormRouteFn";
+import { createStudioProjectIdTemplatesTemplateUidDetailSectionIdRouteFn } from "~/studio-entry/ui/createStudioProjectIdTemplatesTemplateUidDetailSectionIdRouteFn";
 import {
-	editorTestPayload,
-	editorTestResources,
-} from "~test/project-authoring/support/editorTestPayload";
+	studioTestPayload,
+	studioTestResources,
+} from "~test/project-authoring/support/studioTestPayload";
 import { TranslationTestProvider } from "~test/support/TranslationTestProvider";
 
 const Surface = ({ destination }: { readonly destination: "detail" | "form" | "new" }) => {
 	const { templateUid, sectionId } = useParams({
 		strict: false,
 	});
-	const project = useEditorProject();
+	const project = useStudioProject();
 	const section = sectionId === "board" ? "board" : "general";
 	if (destination === "new")
 		return (
@@ -82,7 +82,7 @@ export const createFixtureFn = async ({
 }) => {
 	const project = {
 		projectId: "template-a",
-		title: editorTestPayload.config.meta.title,
+		title: studioTestPayload.config.meta.title,
 		version: {
 			major: 1,
 			minor: 0,
@@ -91,9 +91,9 @@ export const createFixtureFn = async ({
 		updatedAtMs: 1,
 		revision: 1,
 		config: prepareGameConfigFn({
-			...editorTestPayload.config,
+			...studioTestPayload.config,
 			templates: [
-				...(editorTestPayload.config.templates ?? []),
+				...(studioTestPayload.config.templates ?? []),
 				{
 					uid: "new",
 					title: "Existing New",
@@ -110,13 +110,13 @@ export const createFixtureFn = async ({
 				},
 			],
 		}),
-		resources: editorTestResources,
+		resources: studioTestResources,
 	};
 	const releases = [
 		"template-a",
 		"template-b",
 	].map((projectId) => {
-		const atom = EditorProjectAtom(projectId);
+		const atom = StudioProjectAtom(projectId);
 		const releaseFn = RendererAtomRegistry.mount(atom);
 		RendererAtomRegistry.set(atom, {
 			replacement: {
@@ -141,7 +141,7 @@ export const createFixtureFn = async ({
 		lifecycle: {
 			readTickTimeFn: async () => performance.now(),
 		},
-		editor: {
+		studio: {
 			awaitIdleFn,
 			refreshProjectFn,
 		},
@@ -153,13 +153,13 @@ export const createFixtureFn = async ({
 			return null;
 		},
 	});
-	const editor = createRoute({
+	const studio = createRoute({
 		getParentRoute: () => rootRoute,
 		path: "/desktop/studio/$projectId",
 		component: () => (
-			<EditorShell>
+			<StudioShell>
 				<Outlet />
-			</EditorShell>
+			</StudioShell>
 		),
 	});
 	const detailParams = createStudioProjectIdTemplatesTemplateUidDetailSectionIdRouteFn(
@@ -180,7 +180,7 @@ export const createFixtureFn = async ({
 	)
 		throw new Error("Missing native Template route params.");
 	const detail = createRoute({
-		getParentRoute: () => editor,
+		getParentRoute: () => studio,
 		path: "templates/$templateUid/detail/$sectionId",
 		params: {
 			parse: (raw) => parseDetailFn(raw),
@@ -190,7 +190,7 @@ export const createFixtureFn = async ({
 		loader: ({ params }) => (params.sectionId === "board" ? sectionLoaderFn?.() : undefined),
 	});
 	const form = createRoute({
-		getParentRoute: () => editor,
+		getParentRoute: () => studio,
 		path: "templates/$templateUid/form",
 		params: {
 			parse: (raw) => parseFormFn(raw),
@@ -199,7 +199,7 @@ export const createFixtureFn = async ({
 		component: () => (viewFn ? viewFn("form") : <Surface destination="form" />),
 	});
 	const creation = createRoute({
-		getParentRoute: () => editor,
+		getParentRoute: () => studio,
 		path: "templates/new",
 		component: () => (viewFn ? viewFn("new") : <Surface destination="new" />),
 	});
@@ -213,7 +213,7 @@ export const createFixtureFn = async ({
 
 	const router = createRouter({
 		routeTree: rootRoute.addChildren([
-			editor.addChildren([
+			studio.addChildren([
 				detail,
 				form.addChildren([
 					sectionRoute(form),
@@ -222,7 +222,7 @@ export const createFixtureFn = async ({
 					sectionRoute(creation),
 				]),
 				createRoute({
-					getParentRoute: () => editor,
+					getParentRoute: () => studio,
 					path: "templates",
 					component: () => viewFn?.("list"),
 				}),
@@ -249,13 +249,13 @@ export const createFixtureFn = async ({
 		root.render(
 			<RegistryContext.Provider value={RendererAtomRegistry}>
 				<TranslationTestProvider>
-					<EditorHostNavigationProvider
+					<StudioHostNavigationProvider
 						value={{
 							leaveFn,
 						}}
 					>
 						<RouterProvider router={router} />
-					</EditorHostNavigationProvider>
+					</StudioHostNavigationProvider>
 				</TranslationTestProvider>
 			</RegistryContext.Provider>,
 		),
@@ -268,14 +268,14 @@ export const createFixtureFn = async ({
 	return {
 		router,
 		host,
-		unsaved: RendererRuntime.runSync(EditorUnsavedChanges),
+		unsaved: RendererRuntime.runSync(StudioUnsavedChanges),
 		awaitIdleFn,
 		refreshProjectFn,
 		leaveFn,
 		admission: RendererRuntime.runSync(ProjectWriteAdmission),
-		exitFn: () => buttonFn("EditorExit").click(),
-		refreshFn: () => buttonFn("EditorProjectRefresh").click(),
-		isPendingFn: () => buttonFn("EditorExit").disabled,
+		exitFn: () => buttonFn("StudioExit").click(),
+		refreshFn: () => buttonFn("StudioProjectRefresh").click(),
+		isPendingFn: () => buttonFn("StudioExit").disabled,
 		navigateFn: (href: string) =>
 			act(async () => {
 				await router.navigate({
@@ -283,9 +283,9 @@ export const createFixtureFn = async ({
 				});
 			}),
 		closeFn: async () => {
-			RendererRuntime.runSync(EditorUnsavedChanges).discardAllFn();
+			RendererRuntime.runSync(StudioUnsavedChanges).discardAllFn();
 			await act(async () => root.unmount());
-			await RendererRuntime.runPromise(releaseCurrentEditorBoardGameFx);
+			await RendererRuntime.runPromise(releaseCurrentStudioBoardGameFx);
 			for (const releaseFn of releases) releaseFn();
 			host.remove();
 			vi.unstubAllGlobals();

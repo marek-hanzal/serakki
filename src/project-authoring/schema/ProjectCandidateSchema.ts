@@ -24,8 +24,8 @@ export const ProjectCandidateSchema = z
 			.strict(),
 	])
 	.meta({
-		id: "EditorProjectCandidateSchema",
-		description: "One valid or blocked Editor project directory discovered by the catalog.",
+		id: "StudioProjectCandidateSchema",
+		description: "One valid or blocked Studio project directory discovered by the catalog.",
 	});
 
 export type ProjectCandidateSchema = typeof ProjectCandidateSchema;

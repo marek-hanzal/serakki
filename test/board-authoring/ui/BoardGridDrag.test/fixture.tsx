@@ -8,11 +8,11 @@ import type { BoardGridCell } from "~/board-authoring/type/BoardGridCell";
 import { BoardGrid } from "~/board-authoring/ui/BoardGrid";
 import { boardSpaceProject } from "~test/project-authoring/support/BoardSpaceProject";
 
-vi.mock("~/authoring-form/ui/EditorItemThumbnail", () => ({
-	EditorItemThumbnail: () => null,
+vi.mock("~/authoring-form/ui/StudioItemThumbnail", () => ({
+	StudioItemThumbnail: () => null,
 }));
-vi.mock("~/authoring-form/ui/useEditorItemSearchOptions", () => ({
-	useEditorItemSearchOptions: () => ({
+vi.mock("~/authoring-form/ui/useStudioItemSearchOptions", () => ({
+	useStudioItemSearchOptions: () => ({
 		items: boardSpaceProject.config.itemById,
 	}),
 }));

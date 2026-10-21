@@ -105,7 +105,7 @@ it.effect(
 );
 
 it.effect(
-	"pairs mixed cached and fresh batch grants and keeps Editor writes size-bound and uncached",
+	"pairs mixed cached and fresh batch grants and keeps Studio writes size-bound and uncached",
 	() =>
 		Effect.gen(function* () {
 			const fixture = yield* createGameGrantFixtureFx();
@@ -114,14 +114,14 @@ it.effect(
 				contentType: "application/json",
 				bytes: Uint8Array.of(1),
 			};
-			const editor = {
-				path: "editor/projects/a/game.json",
+			const studio = {
+				path: "studio/projects/a/game.json",
 				contentType: "application/json",
 				bytes: Uint8Array.of(2, 3),
 			};
 			yield* fixture.files.writeFx(game.path, game.bytes, game.contentType);
 			yield* fixture.files.writeFilesFx([
-				editor,
+				studio,
 				{
 					...game,
 					bytes: Uint8Array.of(4, 5, 6),
@@ -138,14 +138,14 @@ it.effect(
 			).toEqual([
 				{
 					action: "write",
-					path: editor.path,
+					path: studio.path,
 					size: 2,
-					contentType: editor.contentType,
+					contentType: studio.contentType,
 				},
 			]);
 			expect(fixture.objects.get(game.path)?.bytes).toEqual(Uint8Array.of(4, 5, 6));
-			expect(fixture.objects.get(editor.path)?.bytes).toEqual(editor.bytes);
-			yield* fixture.files.writeFx(editor.path, editor.bytes, editor.contentType);
+			expect(fixture.objects.get(studio.path)?.bytes).toEqual(studio.bytes);
+			yield* fixture.files.writeFx(studio.path, studio.bytes, studio.contentType);
 			expect(fixture.signingFetchFn).toHaveBeenCalledTimes(3);
 			yield* fixture.files.writeFx(game.path, game.bytes, "application/octet-stream");
 			expect(fixture.signingFetchFn).toHaveBeenCalledTimes(4);
@@ -164,7 +164,7 @@ it.effect(
 			};
 			const fresh = {
 				...warm,
-				path: "editor/projects/fresh/project.json",
+				path: "studio/projects/fresh/project.json",
 			};
 			yield* fixture.files.writeFx(warm.path, warm.bytes, warm.contentType);
 			const originalUrl = String(fixture.dataFetchFn.mock.calls[0]?.[0]);

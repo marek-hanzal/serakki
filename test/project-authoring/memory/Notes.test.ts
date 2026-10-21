@@ -2,15 +2,15 @@ import { Effect } from "effect";
 import { expect, it } from "vitest";
 
 import { createMemoryProjectRepositoryFx } from "~/project-authoring/fx/createMemoryProjectRepositoryFx";
-import { editorTestPayload } from "~test/project-authoring/support/editorTestPayload";
+import { studioTestPayload } from "~test/project-authoring/support/studioTestPayload";
 
 const creation = {
 	version: {
 		major: 1,
 		minor: 0,
 	},
-	config: editorTestPayload.config,
-	resources: editorTestPayload.resources,
+	config: studioTestPayload.config,
+	resources: studioTestPayload.resources,
 };
 
 it("keeps Notes independently fresh and detached, rejects stale update/delete and missing links, and leaves project revision intact", async () => {

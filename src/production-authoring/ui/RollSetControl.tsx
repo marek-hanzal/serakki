@@ -1,6 +1,6 @@
 import type { ProductionDraft } from "~/production-authoring/type/ProductionDraft";
-import { readEditorFormValidationErrorFn } from "~/editor-control/fn/readEditorFormValidationErrorFn";
-import { EditorNumberControl } from "~/editor-control/ui/EditorNumberControl";
+import { readStudioFormValidationErrorFn } from "~/studio-control/fn/readStudioFormValidationErrorFn";
+import { StudioNumberControl } from "~/studio-control/ui/StudioNumberControl";
 import { useFormValidationIssues } from "~/item-authoring/ui/useFormValidationIssues";
 import { RollList } from "~/production-authoring/ui/RollList";
 import { RulesControl } from "~/production-authoring/ui/RulesControl";
@@ -31,9 +31,9 @@ export const RollSetControl = ({
 	return (
 		<section className="grid gap-3">
 			{showWeight ? (
-				<EditorNumberControl
+				<StudioNumberControl
 					description={<Mx label="Outcome set weight help" />}
-					error={readEditorFormValidationErrorFn(validationIssues, "weight")}
+					error={readStudioFormValidationErrorFn(validationIssues, "weight")}
 					label={translator.textFn("Relative set weight")}
 					value={value.weight}
 					min={1}

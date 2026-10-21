@@ -2,13 +2,13 @@ import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPay
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 
 import {
-	editorTestResources,
-	editorTestPayload,
-} from "~test/project-authoring/support/editorTestPayload";
+	studioTestResources,
+	studioTestPayload,
+} from "~test/project-authoring/support/studioTestPayload";
 
 export const boardSpaceProject = {
 	projectId: "project",
-	title: editorTestPayload.config.meta.title,
+	title: studioTestPayload.config.meta.title,
 	version: {
 		major: 1,
 		minor: 0,
@@ -17,7 +17,7 @@ export const boardSpaceProject = {
 	updatedAtMs: 2,
 	revision: 0,
 	config: prepareGameConfigFn({
-		...editorTestPayload.config,
+		...studioTestPayload.config,
 		templates: [
 			{
 				uid: "first",
@@ -60,5 +60,5 @@ export const boardSpaceProject = {
 			],
 		},
 	}),
-	resources: editorTestResources,
+	resources: studioTestResources,
 } satisfies ProjectPayloadSchema.Type;

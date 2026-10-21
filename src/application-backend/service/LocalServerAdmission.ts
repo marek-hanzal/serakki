@@ -1,8 +1,8 @@
-import { type EditorCliImportSchema } from "~/resource-authoring/schema/EditorCliImportSchema";
-import { type EditorCliImportResultSchema } from "~/resource-authoring/schema/EditorCliImportResultSchema";
+import { type StudioCliImportSchema } from "~/resource-authoring/schema/StudioCliImportSchema";
+import { type StudioCliImportResultSchema } from "~/resource-authoring/schema/StudioCliImportResultSchema";
 export interface LocalServerAdmission {
 	readonly token: string;
 	readonly importFn:
-		| ((input: EditorCliImportSchema.Type) => Promise<EditorCliImportResultSchema.Type>)
+		| ((input: StudioCliImportSchema.Type) => Promise<StudioCliImportResultSchema.Type>)
 		| undefined;
 }

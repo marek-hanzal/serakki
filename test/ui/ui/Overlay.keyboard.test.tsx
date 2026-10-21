@@ -3,7 +3,7 @@ import { HotkeysProvider } from "@tanstack/react-hotkeys";
 import { act, useRef } from "react";
 import { createRoot } from "react-dom/client";
 import { expect, it, vi } from "vitest";
-import { useEditorSaveShortcut } from "~/editor-control/ui/useEditorSaveShortcut";
+import { useStudioSaveShortcut } from "~/studio-control/ui/useStudioSaveShortcut";
 import { Overlay } from "~/ui/ui/Overlay";
 import { useSectionShortcuts } from "~/ui/ui/useSectionShortcuts";
 
@@ -15,7 +15,7 @@ it("isolates modal keys from page shortcuts at the document root without blockin
 	const closeFn = vi.fn();
 	const Form = () => {
 		const formRef = useRef<HTMLFormElement>(null);
-		useEditorSaveShortcut({
+		useStudioSaveShortcut({
 			target: formRef,
 			saveEnabled: true,
 			saveFn,

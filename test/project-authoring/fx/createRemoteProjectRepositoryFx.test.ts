@@ -7,7 +7,7 @@ import { describe, expect, it, vi } from "vitest";
 import { ProjectSchema } from "~/game-config-source/schema/ProjectSchema";
 import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
 import { readProjectFilesFx } from "~/project-authoring/fx/readProjectFilesFx";
-import { editorTestPayload } from "~test/project-authoring/support/editorTestPayload";
+import { studioTestPayload } from "~test/project-authoring/support/studioTestPayload";
 import {
 	createRepositoryFx,
 	createStorageFn,
@@ -23,8 +23,8 @@ const createFixtureFn = async () => {
 				major: 1,
 				minor: 0,
 			},
-			config: editorTestPayload.config,
-			resources: editorTestPayload.resources,
+			config: studioTestPayload.config,
+			resources: studioTestPayload.resources,
 		}),
 	);
 	const item = project.config.itemById.get("water");
@@ -168,7 +168,7 @@ describe("document-owned remote project snapshots", () => {
 		await expect(
 			Effect.runPromise(repository.refreshProjectFx(project.projectId)),
 		).rejects.toMatchObject({
-			_tag: "EditorProjectRepositoryError",
+			_tag: "StudioProjectRepositoryError",
 		});
 		expect(await Effect.runPromise(repository.readProjectFx(project.projectId))).toEqual(
 			project,

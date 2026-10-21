@@ -4,7 +4,7 @@ Version: 2026-10-21
 
 Applies when presented and accepted as described below. Publishing this document does not establish acceptance or replace an agreement you have already accepted.
 
-> A Serakki account is free. The browser Game has no separate access fee; individual Serapacks may be free or require their own valid license. Mini is a free Serapack. The full Serakki world requires its own license, and browser Studio requires a separate Studio license. The Playtest Terms cover free access to the complete desktop and cloud product during the announced playtest and continued use of obtained desktop playtest builds afterwards. Your original content remains yours. These terms concern the hosted service; the application license and your purchase terms retain their own scope.
+> A Serakki account is free. The browser Game has no separate access fee; individual Serapacks may be free or require their own valid license. Mini is a free Serapack. The full Serakki world requires its own license. Studio is included with Serakki; browser access requires the corresponding Studio entitlement on your account. The Playtest Terms cover free access to the complete desktop and cloud product during the announced playtest and continued use of obtained desktop playtest builds afterwards. Your original content remains yours. These terms concern the hosted service; the application license and your purchase terms retain their own scope.
 
 ## 1. Who provides the service
 
@@ -33,15 +33,15 @@ Creating and maintaining an account is free. The browser Game has no separate ac
 - Mini is a free Serapack.
 - The full Serakki world requires its own valid license.
 - Other official Serapacks or DLC may be free or require separate licenses, as stated in their offers.
-- Browser Studio requires a separate valid Studio license. A license to play a Serapack does not, by itself, include Studio.
+- Studio is included with Serakki and is not sold separately. Browser access requires the corresponding Studio entitlement on your account; owning a different Serapack does not, by itself, grant Studio access.
 
-During the announced playtest, the Playtest Terms grant permission to use Mini, the full Serakki game and its world, and Studio/Editor, on desktop and in the cloud without a purchase. This specific grant supplies the required playtest permissions. Cloud playtest access ends with the playtest; obtained desktop playtest builds may be kept and used afterwards, without further voluntary support, under the EULA and Playtest Terms.
+During the announced playtest, the Playtest Terms grant permission to use Mini, the full Serakki game and its world, and Studio, on desktop and in the cloud without a purchase. This specific grant supplies the required playtest permissions. Cloud playtest access ends with the playtest; obtained desktop playtest builds may be kept and used afterwards, without further voluntary support, under the EULA and Playtest Terms.
 
 A Serapack is a playable world package, not the Game application or an asset library. Free access, account registration or possession of a package does not grant rights to other paid content or to reuse protected resources. Community authors retain the rights they hold in their content; the EULA's community-content rules continue to apply.
 
 Licenses apply to the product and scope stated in the applicable offer. A license may be permanent or time-limited; validity does not, by itself, mean a subscription. A permanent license does not expire merely because time passes, but its scope and the separate conditions for hosted access still apply. No automatic renewal or recurring charge arises solely from accepting these terms. Any subscription must be separately and expressly agreed, with its price, term, renewal and cancellation conditions disclosed beforehand.
 
-A Steam or other store purchase grants hosted access only if that access is expressly included and the entitlement can be verified through an offered linking or redemption process. These terms do not promise that such an integration is available. Browser Studio licensing does not remove a desktop Editor entitlement already included with a lawfully obtained desktop edition.
+A Steam or other store purchase grants hosted access only if that access is expressly included and the entitlement can be verified through an offered linking or redemption process. These terms do not promise that such an integration is available. Browser access requirements do not remove a Studio entitlement already included with a lawfully obtained desktop edition.
 
 ## 4. License checks and loss of access
 
@@ -59,7 +59,7 @@ You grant me a limited, non-exclusive permission to store, reproduce, back up, t
 
 Sharing, publication, export and import are available only where the Service expressly offers them. A private project does not become a public Serapack merely because you create or store it. Where you choose to share content, its recipients may retain copies under the permissions you grant; deleting your account cannot recall those copies.
 
-Official Serakki resources remain protected under the EULA. A Studio license is permission to use the authoring service, not a license to extract or reuse official artwork, audio or world configuration. The EULA's rules for community Serapacks, screenshots, videos and streams also apply to relevant Service use. Separate third-party licenses and mandatory rights remain unaffected.
+Official Serakki resources remain protected under the EULA. A Studio entitlement permits use of the authoring tools within the licensed edition's scope; it does not grant permission to extract or reuse official artwork, audio or world configuration. The EULA's rules for community Serapacks, screenshots, videos and streams also apply to relevant Service use. Separate third-party licenses and mandatory rights remain unaffected.
 
 ## 6. Acceptable use
 

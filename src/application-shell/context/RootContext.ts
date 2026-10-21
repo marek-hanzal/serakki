@@ -16,7 +16,7 @@ export interface RootContext {
 		},
 		unknown
 	>;
-	readonly editorDemoActivationFx: Effect.Effect<
+	readonly studioDemoActivationFx: Effect.Effect<
 		{
 			readonly demoProjectId: string;
 			readonly rendererRuntime: RootContext["rendererRuntime"];

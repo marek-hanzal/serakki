@@ -29,14 +29,14 @@ export const createProjectWriteAdmissionFx = Effect.gen(function* () {
 					new ProjectRepositoryError({
 						operation: repositoryOperation,
 						message:
-							"Another editor project replacement or identity rename is already running.",
+							"Another Studio project replacement or identity rename is already running.",
 					}),
 				);
 			if (isNavigationPendingFn())
 				return yield* Effect.fail(
 					new ProjectRepositoryError({
 						operation: repositoryOperation,
-						message: "The editor is navigating to another route.",
+						message: "The Studio is navigating to another route.",
 					}),
 				);
 			activeOperation = operation;
@@ -77,7 +77,7 @@ export const createProjectWriteAdmissionFx = Effect.gen(function* () {
 					return yield* Effect.fail(
 						new ProjectRepositoryError({
 							operation,
-							message: "The editor project is being refreshed from its saved state.",
+							message: "The Studio project is being refreshed from its saved state.",
 						}),
 					);
 				}

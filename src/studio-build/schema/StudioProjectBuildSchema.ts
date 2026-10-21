@@ -1,0 +1,26 @@
+import { z } from "zod";
+import { VersionSchema } from "~/game-version/schema/VersionSchema";
+
+import { IdSchema } from "~/game-value/schema/IdSchema";
+import { GameDiagnosticsSchema } from "~/game-config-diagnostic/schema/GameDiagnosticsSchema";
+
+export const StudioProjectBuildSchema = z
+	.object({
+		projectId: IdSchema,
+		version: VersionSchema,
+		revision: z.number().int().nonnegative(),
+		contentHash: z.string().regex(/^[a-f0-9]{64}$/),
+		size: z.number().int().nonnegative(),
+		diagnostics: GameDiagnosticsSchema,
+	})
+	.strict()
+	.meta({
+		id: "StudioProjectBuildSchema",
+		description: "One canonical filesystem artifact built from an exact Studio revision.",
+	});
+
+export type StudioProjectBuildSchema = typeof StudioProjectBuildSchema;
+
+export namespace StudioProjectBuildSchema {
+	export type Type = z.infer<StudioProjectBuildSchema>;
+}

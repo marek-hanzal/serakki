@@ -1,8 +1,8 @@
-import { useStudioEntry } from "~/editor-entry/ui/useStudioEntry";
+import { useStudioEntry } from "~/studio-entry/ui/useStudioEntry";
 import { useSectionShortcuts } from "~/ui/ui/useSectionShortcuts";
 import { resolvePath, useNavigate, useRouter } from "@tanstack/react-router";
 import { useLayoutEffect, useMemo } from "react";
-import { useEditorShellNavigation } from "~/authoring-shell/ui/useEditorShellNavigation";
+import { useStudioShellNavigation } from "~/authoring-shell/ui/useStudioShellNavigation";
 import type { SectionDescriptor } from "~/item-authoring/type/SectionDescriptor";
 
 export namespace useItemSectionShortcuts {
@@ -31,7 +31,7 @@ export const useItemSectionShortcuts = ({
 }: useItemSectionShortcuts.Props) => {
 	const studioEntry = useStudioEntry();
 	const router = useRouter();
-	const navigation = useEditorShellNavigation();
+	const navigation = useStudioShellNavigation();
 	const admitted = enabled && navigation.enabled;
 	const owner = useMemo(
 		() => ({
@@ -66,9 +66,7 @@ export const useItemSectionShortcuts = ({
 			if (!owner.active || !admitted || !navigation.canNavigateFn()) return;
 			const routeId = resolvePath(
 				studioEntry,
-				destination === "detail"
-					? "./editor/items/$itemUid/detail"
-					: "./editor/items/$itemUid/form",
+				destination === "detail" ? "./items/$itemUid/detail" : "./items/$itemUid/form",
 				"preserve",
 			);
 			// A waiting target can retire this Item or form seed before React commits its replacement.
@@ -93,8 +91,8 @@ export const useItemSectionShortcuts = ({
 				from: studioEntry,
 				to:
 					destination === "detail"
-						? "./editor/items/$itemUid/detail/$sectionId"
-						: "./editor/items/$itemUid/form/$sectionId",
+						? "./items/$itemUid/detail/$sectionId"
+						: "./items/$itemUid/form/$sectionId",
 				params: {
 					itemUid,
 					projectId,

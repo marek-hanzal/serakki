@@ -11,7 +11,7 @@ import type { GameEngine } from "~/playable-game/type/GameEngine";
 type GameShellRoutePresentation = "embedded" | "embedded-transition" | "fullscreen";
 
 const gameBoardViewTransitionName = "serakki-game-board";
-const editorGameBoardViewTransitionName = "serakki-editor-game-board";
+const studioGameBoardViewTransitionName = "serakki-studio-game-board";
 
 const GameSceneBackdrop = ({
 	routePresentation,
@@ -45,7 +45,7 @@ const GameTileScene = ({
 					viewTransitionName: gameBoardViewTransitionName,
 				},
 				"embedded-transition": {
-					viewTransitionName: editorGameBoardViewTransitionName,
+					viewTransitionName: studioGameBoardViewTransitionName,
 				},
 				embedded: undefined,
 			}[routePresentation]

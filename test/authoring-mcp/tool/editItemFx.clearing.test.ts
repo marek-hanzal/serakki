@@ -5,7 +5,7 @@ import { createProjectTestHarness } from "~test/project-authoring/filesystem/sup
 import { EditItemInputSchema } from "~/authoring-mcp/schema/EditItemInputSchema";
 import { editItemFx } from "~/authoring-mcp/fx/editItemFx";
 import { parseToolInputJsonFx } from "~/authoring-mcp/fx/parseToolInputJsonFx";
-import { editorTestPayload } from "~test/project-authoring/support/editorTestPayload";
+import { studioTestPayload } from "~test/project-authoring/support/studioTestPayload";
 import { createTestOggOpusBytesFn } from "~test/game-config-resource/support/createTestOggOpusBytesFn";
 
 let closeFn: (() => Promise<void>) | undefined;
@@ -24,9 +24,9 @@ it("clears optional item capabilities without resetting omitted defaults or acce
 				major: 1,
 				minor: 0,
 			},
-			config: editorTestPayload.config,
+			config: studioTestPayload.config,
 			resources: [
-				...editorTestPayload.resources,
+				...studioTestPayload.resources,
 				{
 					uid: "music:assigned",
 					type: "music",

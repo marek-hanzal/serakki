@@ -1,4 +1,4 @@
-import { useStudioEntry } from "~/editor-entry/ui/useStudioEntry";
+import { useStudioEntry } from "~/studio-entry/ui/useStudioEntry";
 import { ShortcutLabel } from "~/ui/ui/ShortcutLabel";
 import { formatForDisplay } from "@tanstack/react-hotkeys";
 

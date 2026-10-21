@@ -1,7 +1,7 @@
 import { useTranslator } from "~/translation/ui/useTranslator";
 import { Combine } from "lucide-react";
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
-import { EditorRootCard } from "~/authoring-shell/ui/EditorRootCard";
+import { StudioRootCard } from "~/authoring-shell/ui/StudioRootCard";
 import { DisabledCapabilityDetail } from "~/item-authoring/ui/DisabledCapabilityDetail";
 
 import { MergeDetail } from "~/item-authoring/ui/MergeDetail";
@@ -12,7 +12,7 @@ export const MergesDetail = ({ item }: { readonly item: ItemSchema.Type }) => {
 	return (
 		<div className="grid">
 			{item.merge === undefined || item.merge.length === 0 ? (
-				<EditorRootCard dataUi="EditorItemMergesDisabledCard">
+				<StudioRootCard dataUi="StudioItemMergesDisabledCard">
 					<DisabledCapabilityDetail
 						actionLabel={translator.textFn("Enable")}
 						capability="merges"
@@ -20,7 +20,7 @@ export const MergesDetail = ({ item }: { readonly item: ItemSchema.Type }) => {
 						itemUid={item.uid}
 						title={translator.textFn("Item merges empty title")}
 					/>
-				</EditorRootCard>
+				</StudioRootCard>
 			) : (
 				<div className="grid content-start gap-3">
 					{item.merge.slice(0, 1).map((merge, index) => (

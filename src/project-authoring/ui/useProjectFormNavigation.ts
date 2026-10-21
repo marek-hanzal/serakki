@@ -1,7 +1,7 @@
-import { useStudioEntry } from "~/editor-entry/ui/useStudioEntry";
+import { useStudioEntry } from "~/studio-entry/ui/useStudioEntry";
 import { useRouter } from "@tanstack/react-router";
 import { useCallback } from "react";
-import { useEditorFormNavigation } from "~/authoring-shell/ui/useEditorFormNavigation";
+import { useStudioFormNavigation } from "~/authoring-shell/ui/useStudioFormNavigation";
 import type { ProjectFormDestination } from "~/project-authoring/type/ProjectFormDestination";
 import type { ProjectSectionId } from "~/project-authoring/type/ProjectSectionId";
 
@@ -24,7 +24,7 @@ export const useProjectFormNavigation = ({
 }: useProjectFormNavigation.Props): useProjectFormNavigation.Output => {
 	const studioEntry = useStudioEntry();
 	const router = useRouter();
-	const navigation = useEditorFormNavigation({
+	const navigation = useStudioFormNavigation({
 		projectId,
 		identity: `project:${sectionId}`,
 	});

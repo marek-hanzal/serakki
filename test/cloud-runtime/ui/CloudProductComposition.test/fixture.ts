@@ -2,16 +2,16 @@ import { vi } from "vitest";
 import { Effect, Layer } from "effect";
 import { RendererLifecycle } from "~/application-runtime/service/RendererLifecycle";
 import { createBrowserRendererLifecycleFx } from "~/application-runtime/fx/createBrowserRendererLifecycleFx";
-import { EditorLayer } from "~/authoring-session/layer/EditorLayer";
+import { StudioLayer } from "~/authoring-session/layer/StudioLayer";
 import { ApplicationDiagnostics } from "~/application-diagnostics/service/ApplicationDiagnostics";
 import { ProjectResourceUrls } from "~/project-resource/service/ProjectResourceUrls";
 import { ProjectRepository } from "~/project-authoring/service/ProjectRepository";
-import { UnavailableEditorProjectRepository } from "~test/support/createTestRendererRuntime";
+import { UnavailableStudioProjectRepository } from "~test/support/createTestRendererRuntime";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import {
-	editorTestPayload,
-	editorTestResources,
-} from "~test/project-authoring/support/editorTestPayload";
+	studioTestPayload,
+	studioTestResources,
+} from "~test/project-authoring/support/studioTestPayload";
 import { GameDirectoryStorage } from "~/game-catalog/service/GameDirectoryStorage";
 import { GameSaveStorage } from "~/game-persistence/service/GameSaveStorage";
 import { GameEngineResourceLayer } from "~/installed-game/layer/GameEngineResourceLayer";
@@ -43,8 +43,8 @@ export const createCloudHostFixtureFn = () => {
 		},
 		createdAtMs: 1,
 		updatedAtMs: 1,
-		config: prepareGameConfigFn(editorTestPayload.config),
-		resources: editorTestResources,
+		config: prepareGameConfigFn(studioTestPayload.config),
+		resources: studioTestResources,
 	};
 	const auth: BrowserAuth = {
 		user: {
@@ -78,7 +78,7 @@ export const createCloudHostFixtureFn = () => {
 			}),
 		} satisfies ProjectResourceUrls),
 		Layer.succeed(ProjectRepository, {
-			...UnavailableEditorProjectRepository,
+			...UnavailableStudioProjectRepository,
 			readProjectFx: (id) => Effect.succeed(id === project.projectId ? project : null),
 			listNotesFx: () => Effect.succeed([]),
 			awaitIdleFx: Effect.void,
@@ -122,7 +122,7 @@ export const createCloudHostFixtureFn = () => {
 									version: "1.0",
 									serakki: "1.0",
 									projectRevision: 1,
-									config: editorTestPayload.config,
+									config: studioTestPayload.config,
 									resources: [],
 								},
 							],
@@ -138,7 +138,7 @@ export const createCloudHostFixtureFn = () => {
 		}),
 	);
 	const hostLayer = Layer.mergeAll(
-		EditorLayer.pipe(Layer.provideMerge(dataLayer)),
+		StudioLayer.pipe(Layer.provideMerge(dataLayer)),
 		GameEngineResourceLayer({
 			createResourceFx: () =>
 				Effect.sync(() => {

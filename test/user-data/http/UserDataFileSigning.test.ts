@@ -41,14 +41,14 @@ it("signs only live account operations after inherited admission and rejects fil
 		requestFn({
 			action: "write",
 			size: 3,
-			path: "editor/projects/a/game.json",
+			path: "studio/projects/a/game.json",
 			contentType: "application/json",
 		}),
 	);
 	expect(response.status).toBe(200);
 	const access = RemoteFileAccessSchema.parse(await response.json());
 	expect(access.method).toBe("PUT");
-	expect(new URL(access.url).pathname).toBe("/account-data/alice/editor/projects/a/game.json");
+	expect(new URL(access.url).pathname).toBe("/account-data/alice/studio/projects/a/game.json");
 	expect(access.prefix).toBe("alice/");
 	expect(response.headers.get("cache-control")).toContain("no-store");
 	expect(response.headers.get("referrer-policy")).toBe("no-referrer");
@@ -84,11 +84,11 @@ it("signs only live account operations after inherited admission and rejects fil
 		requestFn([
 			{
 				action: "read",
-				path: "editor/projects/a/a.json",
+				path: "studio/projects/a/a.json",
 			},
 			{
 				action: "remove",
-				path: "editor/projects/a/b.json",
+				path: "studio/projects/a/b.json",
 			},
 		]),
 	);

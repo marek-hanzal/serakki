@@ -28,7 +28,7 @@ describe("Serakki data root selection", () => {
 		expect(paths.root).toBe(join(home, ".serakki"));
 	});
 
-	it("roots persistence and Editor discovery in the override without reading the system home", async () => {
+	it("roots persistence and Studio discovery in the override without reading the system home", async () => {
 		const root = resolve("isolated-profile");
 		vi.stubEnv("SERAKKI_DATA_ROOT", root);
 		harness.userInfo.mockImplementation(() => {

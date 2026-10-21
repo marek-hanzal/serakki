@@ -1,7 +1,7 @@
 import type { ProductionDraft } from "~/production-authoring/type/ProductionDraft";
 import { DoorOpen } from "lucide-react";
-import { EditorItemThumbnail } from "~/authoring-form/ui/EditorItemThumbnail";
-import { EditorCollectionOption } from "~/editor-control/ui/EditorCollectionOption";
+import { StudioItemThumbnail } from "~/authoring-form/ui/StudioItemThumbnail";
+import { StudioCollectionOption } from "~/studio-control/ui/StudioCollectionOption";
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import { useTranslator } from "~/translation/ui/useTranslator";
 
@@ -30,7 +30,7 @@ export const MergeOption = ({
 		spend: translator.textFn("Spend"),
 	};
 	return (
-		<EditorCollectionOption
+		<StudioCollectionOption
 			label={label}
 			details={
 				<span className="text-xs text-subtle">
@@ -50,7 +50,7 @@ export const MergeOption = ({
 					<DoorOpen className="size-9" />
 				</span>
 			) : (
-				<EditorItemThumbnail
+				<StudioItemThumbnail
 					size="md"
 					className="rounded-md"
 					resourceUids={
@@ -60,6 +60,6 @@ export const MergeOption = ({
 					}
 				/>
 			)}
-		</EditorCollectionOption>
+		</StudioCollectionOption>
 	);
 };

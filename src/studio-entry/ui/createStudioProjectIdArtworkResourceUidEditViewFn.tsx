@@ -1,0 +1,28 @@
+import { createClientOnlyFn } from "@tanstack/react-start";
+import { getRouteApi } from "@tanstack/react-router";
+import { StudioVisualEdit } from "~/resource-authoring/ui/StudioVisualEdit";
+
+export const createStudioProjectIdArtworkResourceUidEditViewFn = createClientOnlyFn(
+	(
+		routeId:
+			| "/desktop/studio/$projectId/artwork/$resourceUid/edit"
+			| "/my/studio/$projectId/artwork/$resourceUid/edit"
+			| "/studio-demo/studio/$projectId/artwork/$resourceUid/edit",
+	) => {
+		return {
+			component: () => {
+				const { resourceUid } = getRouteApi(routeId).useParams();
+				const search = getRouteApi(routeId).useSearch();
+				return (
+					<StudioVisualEdit
+						key={resourceUid}
+						filter={search.filter ?? "all"}
+						query={search.query ?? ""}
+						resourceUid={resourceUid}
+						type="artwork"
+					/>
+				);
+			},
+		};
+	},
+);

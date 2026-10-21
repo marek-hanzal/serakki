@@ -7,9 +7,9 @@ import { Effect } from "effect";
 import { toFetchHandler } from "srvx/node";
 
 import { startLocalStartServerFx } from "~electron/main/startLocalStartServerFx";
-import { createScopedEditorMcpOwnershipFx } from "~/authoring-mcp/fx/createScopedEditorMcpOwnershipFx";
+import { createScopedStudioMcpOwnershipFx } from "~/authoring-mcp/fx/createScopedStudioMcpOwnershipFx";
 import { handleMcpRequestFn } from "~/authoring-mcp/handler/handleMcpRequestFn";
-import { editorTestConfig } from "~test/project-authoring/support/editorTestPayload";
+import { studioTestConfig } from "~test/project-authoring/support/studioTestPayload";
 import {
 	createProjectRepository,
 	registerMcpCleanup,
@@ -18,7 +18,7 @@ import {
 
 /** Uses the native listener's packaged Fetch entry and the real scoped MCP callback owner. */
 export const createNativeMcpCancellationFixtureFn = async (
-	execution: Pick<createScopedEditorMcpOwnershipFx.Props, "boardCommandFx" | "refreshProjectFx">,
+	execution: Pick<createScopedStudioMcpOwnershipFx.Props, "boardCommandFx" | "refreshProjectFx">,
 ) => {
 	const root = await mkdtemp(join(tmpdir(), "serakki-native-mcp-cancellation-"));
 	registerMcpCleanup(() =>
@@ -34,17 +34,17 @@ export const createNativeMcpCancellationFixtureFn = async (
 				major: 1,
 				minor: 0,
 			},
-			config: editorTestConfig,
+			config: studioTestConfig,
 			resources: [],
 		}),
 	);
 	const port = await reserveReleasedPort();
 	const records: string[] = [];
 	const ownership = await Effect.runPromise(
-		createScopedEditorMcpOwnershipFx({
+		createScopedStudioMcpOwnershipFx({
 			...execution,
 			port,
-			editor: {
+			studio: {
 				type: "ready",
 				repository,
 			},

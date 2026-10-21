@@ -5,7 +5,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
-import { editorTestPayload } from "~test/project-authoring/support/editorTestPayload";
+import { studioTestPayload } from "~test/project-authoring/support/studioTestPayload";
 import { stampRepositoryProjectsFx } from "~/serakki-utils/fx/stampRepositoryProjectsFx";
 
 let repository = "";
@@ -18,7 +18,7 @@ const snapshotFn = (serakki: string, revision: number) => ({
 		major: 1,
 		minor: 0,
 	},
-	config: editorTestPayload.config,
+	config: studioTestPayload.config,
 	resources: [
 		{
 			uid: "hero",

@@ -2,20 +2,20 @@ import { match } from "ts-pattern";
 import { Flame, LockKeyhole, Crosshair, LocateFixed } from "lucide-react";
 import type { ActionMenuOption } from "~/ui/type/ActionMenuOption";
 import { useTranslator } from "~/translation/ui/useTranslator";
-import { useEditorProject } from "~/authoring-session/ui/useEditorProject";
-import { EditorItemThumbnail } from "~/authoring-form/ui/EditorItemThumbnail";
-import { EditorCollectionOption } from "~/editor-control/ui/EditorCollectionOption";
+import { useStudioProject } from "~/authoring-session/ui/useStudioProject";
+import { StudioItemThumbnail } from "~/authoring-form/ui/StudioItemThumbnail";
+import { StudioCollectionOption } from "~/studio-control/ui/StudioCollectionOption";
 import type { InputSchema as LineInputSchema } from "~/production-input/schema/InputSchema";
-import { EditorCollectionSelector } from "~/editor-control/ui/EditorCollectionSelector";
-import { EditorFormSectionDivider } from "~/editor-control/ui/EditorFormSectionDivider";
+import { StudioCollectionSelector } from "~/studio-control/ui/StudioCollectionSelector";
+import { StudioFormSectionDivider } from "~/studio-control/ui/StudioFormSectionDivider";
 import { InputControl } from "~/production-authoring/ui/InputControl";
 import { DraftDefaults } from "~/production-authoring/ui/DraftDefaults";
-import { useEditorItemOptionLabel } from "~/authoring-form/ui/useEditorItemOptionLabel";
+import { useStudioItemOptionLabel } from "~/authoring-form/ui/useStudioItemOptionLabel";
 import { useFormSession } from "~/item-authoring/ui/useFormSession";
 import { useStore } from "@tanstack/react-form";
 import { useFormValidationFocus } from "~/item-authoring/ui/useFormValidationFocus";
 import { useFormValidationIssues } from "~/item-authoring/ui/useFormValidationIssues";
-import { readEditorFormValidationIssuesFn } from "~/editor-control/fn/readEditorFormValidationIssuesFn";
+import { readStudioFormValidationIssuesFn } from "~/studio-control/fn/readStudioFormValidationIssuesFn";
 import { Mx } from "~/translation/ui/Mx";
 import { BoardDistancePresentation } from "~/item-query/ui/BoardDistancePresentation";
 
@@ -28,13 +28,13 @@ interface InputsControlProps {
 /** Assembles immediate input requirements, optionally including Line-owned materials. */
 export const InputsControl = ({ allowMaterials = true, onChangeFn, value }: InputsControlProps) => {
 	const translator = useTranslator();
-	const project = useEditorProject();
-	const readItemLabelFn = useEditorItemOptionLabel();
+	const project = useStudioProject();
+	const readItemLabelFn = useStudioItemOptionLabel();
 	const { form, itemUid, inputIndex } = useFormSession();
 	const selfUnitsEnabled = useStore(form.store, (state) => state.values.units !== undefined);
 	const validationIssues = useFormValidationIssues(value);
 	const issuesByInput = value.map((_input, index) =>
-		readEditorFormValidationIssuesFn(validationIssues, [
+		readStudioFormValidationIssuesFn(validationIssues, [
 			index,
 		]),
 	);
@@ -111,7 +111,7 @@ export const InputsControl = ({ allowMaterials = true, onChangeFn, value }: Inpu
 	];
 	return (
 		<section className="grid min-w-0 content-start gap-3">
-			<EditorFormSectionDivider
+			<StudioFormSectionDivider
 				description={
 					allowMaterials ? (
 						<Mx label="Production inputs help" />
@@ -122,8 +122,8 @@ export const InputsControl = ({ allowMaterials = true, onChangeFn, value }: Inpu
 				title={translator.textFn("Inputs")}
 				variant="secondary"
 			/>
-			<EditorCollectionSelector
-				dataUi="EditorInputsCollection"
+			<StudioCollectionSelector
+				dataUi="StudioInputsCollection"
 				initialSelectedIndex={inputIndex}
 				key={inputIndex}
 				count={value.length}
@@ -182,7 +182,7 @@ export const InputsControl = ({ allowMaterials = true, onChangeFn, value }: Inpu
 					if (input.type === "materials") {
 						const { min, max } = input.quantity;
 						return (
-							<EditorCollectionOption
+							<StudioCollectionOption
 								label={label}
 								details={
 									<span className="text-xs text-subtle">
@@ -194,7 +194,7 @@ export const InputsControl = ({ allowMaterials = true, onChangeFn, value }: Inpu
 									</span>
 								}
 							>
-								<EditorItemThumbnail
+								<StudioItemThumbnail
 									size="md"
 									className="rounded-md"
 									resourceUids={
@@ -204,14 +204,14 @@ export const InputsControl = ({ allowMaterials = true, onChangeFn, value }: Inpu
 										]
 									}
 								/>
-							</EditorCollectionOption>
+							</StudioCollectionOption>
 						);
 					}
 					if (input.type === "units") {
 						const units = input.units;
 						const itemUid = input.query.selector.itemUid;
 						return (
-							<EditorCollectionOption
+							<StudioCollectionOption
 								label={label}
 								details={
 									<span className="text-xs text-subtle">
@@ -227,7 +227,7 @@ export const InputsControl = ({ allowMaterials = true, onChangeFn, value }: Inpu
 								}
 							>
 								{itemUid.length === 0 ? null : (
-									<EditorItemThumbnail
+									<StudioItemThumbnail
 										className="rounded-md"
 										resourceUids={
 											project.config.itemById.get(itemUid)?.artwork
@@ -238,7 +238,7 @@ export const InputsControl = ({ allowMaterials = true, onChangeFn, value }: Inpu
 										size="md"
 									/>
 								)}
-							</EditorCollectionOption>
+							</StudioCollectionOption>
 						);
 					}
 					return label;
@@ -264,7 +264,7 @@ export const InputsControl = ({ allowMaterials = true, onChangeFn, value }: Inpu
 						onChangeFn={(next) => replaceAtFn(index, next)}
 					/>
 				)}
-			</EditorCollectionSelector>
+			</StudioCollectionSelector>
 		</section>
 	);
 };

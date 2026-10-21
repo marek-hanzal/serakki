@@ -5,8 +5,8 @@ import { afterEach, expect, it, vi } from "vitest";
 
 import { createFixture, projectAtom } from "./useFormController.validation.test/fixture";
 
-vi.mock("~/authoring-session/ui/useEditorProject", () => ({
-	useEditorProject: () => {
+vi.mock("~/authoring-session/ui/useStudioProject", () => ({
+	useStudioProject: () => {
 		const project = useAtomValue(projectAtom);
 		if (project === undefined) throw new Error("Missing draft project.");
 		return project;

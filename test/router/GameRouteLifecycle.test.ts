@@ -257,13 +257,13 @@ describe("game route lifecycle", () => {
 		Object.defineProperty(window, "serakki", {
 			configurable: true,
 			value: {
-				editor: {
+				studio: {
 					statusFn: () =>
 						Promise.resolve({
 							type: "ready" as const,
 						}),
 				},
-				editorMcp: {
+				studioMcp: {
 					activateFn: () =>
 						Promise.resolve({
 							type: "ready" as const,

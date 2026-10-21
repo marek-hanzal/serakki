@@ -14,14 +14,14 @@ import { createTestGameDirectoryStorageFx } from "~test/support/fx/createTestGam
 import { Effect, Layer } from "effect";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import { TestRendererLayer } from "~test/support/layer/TestRendererLayer";
-import { EditorProjectTransfer } from "~/project-authoring/service/EditorProjectTransfer";
-import { EditorProjectDirectories } from "~/project-authoring/service/EditorProjectDirectories";
-import { createElectronEditorProjectTransferFx } from "~/project-authoring/fx/createElectronEditorProjectTransferFx";
-import { createTestEditorProjectDirectoriesFx } from "~test/support/fx/createTestEditorProjectDirectoriesFx";
-import { EditorProjectHost } from "~/project-authoring/service/EditorProjectHost";
-import { createTestEditorProjectHostFx } from "~test/support/fx/createTestEditorProjectHostFx";
+import { StudioProjectTransfer } from "~/project-authoring/service/StudioProjectTransfer";
+import { StudioProjectDirectories } from "~/project-authoring/service/StudioProjectDirectories";
+import { createElectronStudioProjectTransferFx } from "~/project-authoring/fx/createElectronStudioProjectTransferFx";
+import { createTestStudioProjectDirectoriesFx } from "~test/support/fx/createTestStudioProjectDirectoriesFx";
+import { StudioProjectHost } from "~/project-authoring/service/StudioProjectHost";
+import { createTestStudioProjectHostFx } from "~test/support/fx/createTestStudioProjectHostFx";
 import { ProjectRepository } from "~/project-authoring/service/ProjectRepository";
-import { UnavailableEditorProjectRepository } from "~test/support/createTestRendererRuntime";
+import { UnavailableStudioProjectRepository } from "~test/support/createTestRendererRuntime";
 import * as AtomRegistry from "effect/reactivity/AtomRegistry";
 import * as Atom from "effect/reactivity/Atom";
 import { ProjectCatalogAtom } from "~/project-authoring/atom/ProjectCatalogAtom";
@@ -37,7 +37,7 @@ import { GameDirectoryCatalog } from "~/game-catalog/service/GameDirectoryCatalo
 import type { ProjectCandidateSchema } from "~/project-authoring/schema/ProjectCandidateSchema";
 import { GameDirectoryCatalogOwnerAtom } from "~/game-catalog/atom/GameDirectoryCatalogOwnerAtom";
 import { YourGames } from "~/game-selector/ui/YourGames";
-import { Route as EditorProjectRoute } from "~/@routes/desktop/studio/$projectId";
+import { Route as StudioProjectRoute } from "~/@routes/desktop/studio/$projectId";
 import { Route as LoadGameRoute } from "~/@routes/desktop/action/load-game/$packageId";
 import { TranslationTestProvider } from "~test/support/TranslationTestProvider";
 
@@ -105,7 +105,7 @@ export const renderGameDirectorySelector = async ({
 			directory: {
 				selectImportFileFn,
 				importFn: vi.fn(),
-				installEditorBuildFn: vi.fn(),
+				installStudioBuildFn: vi.fn(),
 				listFn: vi.fn(),
 				readFn: vi.fn(),
 				releaseResourcesFn: vi.fn(),
@@ -143,21 +143,21 @@ export const renderGameDirectorySelector = async ({
 							)
 						: Layer.succeed(GameDirectoryStorage, directoryStorage),
 					Layer.effect(
-						EditorProjectHost,
-						createTestEditorProjectHostFx(() => readTestRendererApiFn().editor),
+						StudioProjectHost,
+						createTestStudioProjectHostFx(() => readTestRendererApiFn().studio),
 					),
 					Layer.effect(
-						EditorProjectTransfer,
-						createElectronEditorProjectTransferFx(() => readTestRendererApiFn().editor),
+						StudioProjectTransfer,
+						createElectronStudioProjectTransferFx(() => readTestRendererApiFn().studio),
 					),
 					Layer.effect(
-						EditorProjectDirectories,
-						createTestEditorProjectDirectoriesFx(() => readTestRendererApiFn().editor),
+						StudioProjectDirectories,
+						createTestStudioProjectDirectoriesFx(() => readTestRendererApiFn().studio),
 					),
 					Layer.succeed(
 						ProjectRepository,
 						projectRepository ?? {
-							...UnavailableEditorProjectRepository,
+							...UnavailableStudioProjectRepository,
 							listProjectsFx: Effect.sync(loadProjectsFn),
 						},
 					),
@@ -216,20 +216,20 @@ export const renderGameDirectorySelector = async ({
 		},
 		component: () => createElement("p", null, "Load destination"),
 	});
-	const editorParentRoute = createRoute({
+	const studioParentRoute = createRoute({
 		getParentRoute: () => rootRoute,
 		path: "/desktop/studio",
 	});
-	const editorProjectRoute = createRoute({
-		getParentRoute: () => editorParentRoute,
+	const studioProjectRoute = createRoute({
+		getParentRoute: () => studioParentRoute,
 		path: "/$projectId",
-		params: EditorProjectRoute.options.params,
+		params: StudioProjectRoute.options.params,
 	});
-	const editorRoute = createRoute({
-		getParentRoute: () => editorProjectRoute,
-		path: "/editor/items/list",
+	const studioRoute = createRoute({
+		getParentRoute: () => studioProjectRoute,
+		path: "/items/list",
 		beforeLoad: beforeOpenFn,
-		component: () => createElement("p", null, "Editor destination"),
+		component: () => createElement("p", null, "Studio destination"),
 	});
 	const router = createRouter({
 		defaultPendingMs: 60_000,
@@ -238,9 +238,9 @@ export const renderGameDirectorySelector = async ({
 			selectorRoute,
 			mainMenuRoute,
 			loadRoute,
-			editorParentRoute.addChildren([
-				editorProjectRoute.addChildren([
-					editorRoute,
+			studioParentRoute.addChildren([
+				studioProjectRoute.addChildren([
+					studioRoute,
 				]),
 			]),
 		]),

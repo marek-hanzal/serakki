@@ -3,7 +3,7 @@ import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPay
 import { createItemAuthoringValidatorFn } from "~/item-authoring/fn/createItemAuthoringValidatorFn";
 import { FormSchema } from "./FormSchema";
 
-/** Gives the Editor field-level feedback from the same decision used for saving. */
+/** Gives the Studio field-level feedback from the same decision used for saving. */
 export const createFormSchema = (
 	project: Pick<ProjectPayloadSchema.Type, "config">,
 	_itemUid: string,

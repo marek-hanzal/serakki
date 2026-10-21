@@ -4,11 +4,11 @@ import { Effect } from "effect";
 import { ArtworkLimits } from "~/game-config-resource/constant/ArtworkLimits";
 import { withNodeImageProcessingFx } from "~/image-processing/fx/withNodeImageProcessingFx";
 import { ImageProcessing } from "~/image-processing/service/ImageProcessing";
-import type { OwnedEditorProjectRepository } from "~/project-authoring/type/OwnedEditorProjectRepository";
+import type { OwnedStudioProjectRepository } from "~/project-authoring/type/OwnedStudioProjectRepository";
 
 export namespace readArtworkPreviewFx {
 	export interface Props {
-		readonly repository: OwnedEditorProjectRepository;
+		readonly repository: OwnedStudioProjectRepository;
 		readonly projectId: string;
 		readonly artworkId: string;
 		/** Atlas cells can use 256 px without changing the Artwork read boundary. */

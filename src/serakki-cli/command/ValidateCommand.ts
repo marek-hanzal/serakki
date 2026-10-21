@@ -39,7 +39,7 @@ const runValidateCommandFx = Effect.fn("runValidateCommandFx")(function* (
 	const filesystemWrite = yield* createFilesystemWriteFx();
 	const root = yield* fileSystem.realPath(path.resolve(props.input));
 	return yield* filesystemWrite.withLockFx(
-		path.join(root, "editor.lock"),
+		path.join(root, "studio.lock"),
 		runValidateUnlockedFx(props),
 	);
 });

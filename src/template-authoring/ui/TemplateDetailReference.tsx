@@ -1,8 +1,8 @@
-import { useStudioEntry } from "~/editor-entry/ui/useStudioEntry";
+import { useStudioEntry } from "~/studio-entry/ui/useStudioEntry";
 import type { ReactNode } from "react";
 import { ArrowUpRight } from "lucide-react";
 
-import { useEditorProject } from "~/authoring-session/ui/useEditorProject";
+import { useStudioProject } from "~/authoring-session/ui/useStudioProject";
 import { LinkButtonLink } from "~/ui/ui/LinkButtonLink";
 
 /** Links an authored board-template reference when its target still exists. */
@@ -15,7 +15,7 @@ export const TemplateDetailReference = ({
 }) => {
 	const studioEntry = useStudioEntry();
 
-	const project = useEditorProject();
+	const project = useStudioProject();
 	const template = project.config.templates?.find((entry) => entry.uid === templateUid);
 	if (template === undefined) return <span>{children}</span>;
 

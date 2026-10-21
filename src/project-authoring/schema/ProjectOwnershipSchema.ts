@@ -7,8 +7,8 @@ export const ProjectOwnershipSchema = z
 		External: "external",
 	})
 	.meta({
-		id: "EditorProjectOwnershipSchema",
-		description: "The lifecycle owner of one cataloged Editor project directory.",
+		id: "StudioProjectOwnershipSchema",
+		description: "The lifecycle owner of one cataloged Studio project directory.",
 	});
 
 export type ProjectOwnershipSchema = typeof ProjectOwnershipSchema;

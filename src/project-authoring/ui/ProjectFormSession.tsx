@@ -1,13 +1,13 @@
-import { useStudioEntry } from "~/editor-entry/ui/useStudioEntry";
+import { useStudioEntry } from "~/studio-entry/ui/useStudioEntry";
 import { useProjectSectionShortcuts } from "~/project-authoring/ui/useProjectSectionShortcuts";
 import type { PropsWithChildren } from "react";
 
-import { useEditorProject } from "~/authoring-session/ui/useEditorProject";
+import { useStudioProject } from "~/authoring-session/ui/useStudioProject";
 import { useProjectFormNavigation } from "~/project-authoring/ui/useProjectFormNavigation";
-import { EditorHistoryBackButton } from "~/authoring-shell/ui/EditorHistoryBackButton";
-import { EditorSectionBar } from "~/authoring-shell/ui/EditorSectionBar";
-import { EditorPageHelp } from "~/authoring-shell/ui/EditorPageHelp";
-import { EditorFormSectionPage } from "~/editor-control/ui/EditorFormSectionPage";
+import { StudioHistoryBackButton } from "~/authoring-shell/ui/StudioHistoryBackButton";
+import { StudioSectionBar } from "~/authoring-shell/ui/StudioSectionBar";
+import { StudioPageHelp } from "~/authoring-shell/ui/StudioPageHelp";
+import { StudioFormSectionPage } from "~/studio-control/ui/StudioFormSectionPage";
 import { ProjectFormProvider } from "~/project-authoring/ui/ProjectFormProvider";
 import { ProjectSectionLink } from "~/project-authoring/ui/ProjectSectionLink";
 import { ProjectSections } from "~/project-authoring/constant/ProjectSections";
@@ -23,7 +23,7 @@ export const ProjectFormSession = ({
 }>) => {
 	const studioEntry = useStudioEntry();
 
-	const project = useEditorProject();
+	const project = useStudioProject();
 	useProjectSectionShortcuts({
 		projectId: project.projectId,
 		destination: "form",
@@ -41,16 +41,16 @@ export const ProjectFormSession = ({
 		<ProjectFormProvider value={controller}>
 			<section
 				className="h-full min-h-0"
-				data-ui="EditorProjectForm"
+				data-ui="StudioProjectForm"
 				data-ui-project-section={sectionId}
 				ref={controller.rootRef}
 			>
-				<EditorFormSectionPage
+				<StudioFormSectionPage
 					confirmation={controller.confirmation}
 					discardFn={discardFn}
 					error={controller.error}
 					leading={
-						<EditorHistoryBackButton
+						<StudioHistoryBackButton
 							from={studioEntry}
 							params={{
 								projectId: project.projectId,
@@ -64,8 +64,8 @@ export const ProjectFormSession = ({
 					saveFn={controller.saveFn}
 					saving={controller.isSaving}
 					secondaryNavigation={
-						<EditorSectionBar
-							help={<EditorPageHelp {...ProjectSectionHelp[sectionId]} />}
+						<StudioSectionBar
+							help={<StudioPageHelp {...ProjectSectionHelp[sectionId]} />}
 						>
 							{ProjectSections.map((candidate) => (
 								<ProjectSectionLink
@@ -75,7 +75,7 @@ export const ProjectFormSession = ({
 									section={candidate}
 								/>
 							))}
-						</EditorSectionBar>
+						</StudioSectionBar>
 					}
 					title={
 						<h1 className="truncate text-xl font-semibold">
@@ -84,7 +84,7 @@ export const ProjectFormSession = ({
 					}
 				>
 					{children}
-				</EditorFormSectionPage>
+				</StudioFormSectionPage>
 			</section>
 		</ProjectFormProvider>
 	);

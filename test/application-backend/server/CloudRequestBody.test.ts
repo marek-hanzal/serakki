@@ -58,7 +58,7 @@ it("enforces the cloud body budget before Start while preserving native import a
 		body: "{}",
 	});
 	boundary.local = true;
-	const native = new Request("http://127.0.0.1/api/editor/import", {
+	const native = new Request("http://127.0.0.1/api/studio/import", {
 		method: "POST",
 		headers: {
 			"Content-Length": String(17 * 1_024 * 1_024),

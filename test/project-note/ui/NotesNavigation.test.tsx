@@ -2,7 +2,7 @@
 
 import { act } from "react";
 import { expect, it } from "vitest";
-import { editorNotesTestState as state } from "~test/project-note/support/EditorNotesFixture";
+import { studioNotesTestState as state } from "~test/project-note/support/StudioNotesFixture";
 import { createFixtureFn } from "./NotesNavigation.test/fixture";
 
 it.each([
@@ -15,7 +15,7 @@ it.each([
 	let navigation: Promise<void> | undefined;
 	await act(async () => {
 		navigation = fixture.router.navigate({
-			to: "/desktop/studio/$projectId/editor/items/list",
+			to: "/desktop/studio/$projectId/items/list",
 			params: {
 				projectId: "project-one",
 			},
@@ -27,7 +27,7 @@ it.each([
 	expect(fixture.fieldFn(mode).value).toBe("Unsaved important note");
 	await act(async () => {
 		navigation = fixture.router.navigate({
-			to: "/desktop/studio/$projectId/editor/items/list",
+			to: "/desktop/studio/$projectId/items/list",
 			params: {
 				projectId: "project-one",
 			},
@@ -37,9 +37,7 @@ it.each([
 	await act(async () => {
 		await navigation;
 	});
-	expect(fixture.router.state.location.pathname).toBe(
-		"/desktop/studio/project-one/editor/items/list",
-	);
+	expect(fixture.router.state.location.pathname).toBe("/desktop/studio/project-one/items/list");
 	expect(state.notes.map((note) => note.content)).toEqual([
 		"Existing note",
 	]);
@@ -51,7 +49,7 @@ it("saves edited links and the composer in order, retaining the remaining draft 
 	await act(async () =>
 		fixture.host
 			.querySelector<HTMLButtonElement>(
-				'[data-ui="EditorNote"] [data-ui="EditorNoteUnlinkItem"]',
+				'[data-ui="StudioNote"] [data-ui="StudioNoteUnlinkItem"]',
 			)!
 			.click(),
 	);
@@ -61,7 +59,7 @@ it("saves edited links and the composer in order, retaining the remaining draft 
 	let navigation: Promise<void> | undefined;
 	await act(async () => {
 		navigation = fixture.router.navigate({
-			to: "/desktop/studio/$projectId/editor/items/list",
+			to: "/desktop/studio/$projectId/items/list",
 			params: {
 				projectId: "project-one",
 			},
@@ -82,9 +80,7 @@ it("saves edited links and the composer in order, retaining the remaining draft 
 	await act(async () => {
 		await navigation;
 	});
-	expect(fixture.router.state.location.pathname).toBe(
-		"/desktop/studio/project-one/editor/items/list",
-	);
+	expect(fixture.router.state.location.pathname).toBe("/desktop/studio/project-one/items/list");
 	expect(state.notes.map((note) => note.content)).toEqual([
 		"New draft",
 		"Existing note",

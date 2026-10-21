@@ -1,8 +1,8 @@
-import { useStudioEntry } from "~/editor-entry/ui/useStudioEntry";
+import { useStudioEntry } from "~/studio-entry/ui/useStudioEntry";
 import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
 import { ArrowRight } from "lucide-react";
 
-import { EditorOverviewCard } from "~/authoring-shell/ui/EditorOverviewCard";
+import { StudioOverviewCard } from "~/authoring-shell/ui/StudioOverviewCard";
 
 import { ProjectNotesOverview } from "~/project-note/ui/ProjectNotesOverview";
 import { useTranslator } from "~/translation/ui/useTranslator";
@@ -20,10 +20,10 @@ export const ProjectOverview = ({ project }: { readonly project: ProjectPayloadS
 	return (
 		<section
 			className="grid gap-[var(--ak-viewport-gap)] min-[64rem]:grid-cols-2"
-			data-ui="EditorProjectOverview"
+			data-ui="StudioProjectOverview"
 		>
 			<ProjectNotesOverview projectId={project.projectId} />
-			<EditorOverviewCard
+			<StudioOverviewCard
 				body={translator
 					.textFn(itemCount === 1 ? "Project item count" : "Project items count")
 					.replace("{count}", String(itemCount))}
@@ -33,11 +33,11 @@ export const ProjectOverview = ({ project }: { readonly project: ProjectPayloadS
 						from={studioEntry}
 						className="inline-flex items-center gap-1.5 opacity-75 hover:opacity-100"
 						data-overview-id="items"
-						data-ui="EditorProjectOverviewLink"
+						data-ui="StudioProjectOverviewLink"
 						params={{
 							projectId: project.projectId,
 						}}
-						to="./editor/items/list"
+						to="./items/list"
 					>
 						{translator.textFn("Open")}
 						<ArrowRight className="size-4" />
@@ -45,7 +45,7 @@ export const ProjectOverview = ({ project }: { readonly project: ProjectPayloadS
 				}
 				title={translator.textFn("Items")}
 			/>
-			<EditorOverviewCard
+			<StudioOverviewCard
 				body={translator
 					.textFn("Project artwork count")
 					.replace("{count}", String(artworkCount))}
@@ -55,7 +55,7 @@ export const ProjectOverview = ({ project }: { readonly project: ProjectPayloadS
 						from={studioEntry}
 						className="inline-flex items-center gap-1.5 opacity-75 hover:opacity-100"
 						data-overview-id="artwork"
-						data-ui="EditorProjectOverviewLink"
+						data-ui="StudioProjectOverviewLink"
 						params={{
 							projectId: project.projectId,
 						}}

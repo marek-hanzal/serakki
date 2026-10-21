@@ -16,7 +16,7 @@ import { ProjectCatalogEntrySchema } from "~/project-authoring/schema/ProjectCat
 import type { ProjectCandidateSchema } from "~/project-authoring/schema/ProjectCandidateSchema";
 
 import type { ProjectRepository } from "~/project-authoring/service/ProjectRepository";
-import type { OwnedEditorProjectRepository } from "~/project-authoring/type/OwnedEditorProjectRepository";
+import type { OwnedStudioProjectRepository } from "~/project-authoring/type/OwnedStudioProjectRepository";
 import type { LoadedProjectState } from "~/project-authoring/type/LoadedProjectState";
 import type { ProjectState } from "~/project-authoring/type/ProjectState";
 import { addGitignoreRulesFn } from "~/project-authoring/fn/addGitignoreRulesFn";
@@ -91,7 +91,7 @@ export const createLifecycleOperationsFx = Effect.fn("createLifecycleOperationsF
 				if (candidate.ownership === "managed" && outsideManagedRoot)
 					return yield* Effect.fail(
 						new Error(
-							`Managed Editor project root ${candidate.root} is outside the managed projects directory.`,
+							`Managed Studio project root ${candidate.root} is outside the managed projects directory.`,
 						),
 					);
 				const entry = ProjectCatalogEntrySchema.parse({
@@ -245,7 +245,7 @@ export const createLifecycleOperationsFx = Effect.fn("createLifecycleOperationsF
 					type: "invalid",
 					root: entry.root,
 					title: path.basename(entry.root) || entry.root,
-					validationError: `Editor project ID ${state.project.projectId} is duplicated by ${entry.root}.`,
+					validationError: `Studio project ID ${state.project.projectId} is duplicated by ${entry.root}.`,
 				});
 				continue;
 			}
@@ -312,7 +312,7 @@ export const createLifecycleOperationsFx = Effect.fn("createLifecycleOperationsF
 		);
 	}).pipe(
 		Effect.mapError((cause) =>
-			errorFn("list-projects", "The Editor project catalog could not be refreshed.", cause),
+			errorFn("list-projects", "The Studio project catalog could not be refreshed.", cause),
 		),
 	);
 	yield* readCandidatesFx;
@@ -391,11 +391,11 @@ export const createLifecycleOperationsFx = Effect.fn("createLifecycleOperationsF
 				);
 			}).pipe(
 				Effect.mapError((cause) =>
-					errorFn("create-project", "The Editor project could not be created.", cause),
+					errorFn("create-project", "The Studio project could not be created.", cause),
 				),
 			),
 		);
-	const openProjectFx: OwnedEditorProjectRepository["openProjectFx"] = ({
+	const openProjectFx: OwnedStudioProjectRepository["openProjectFx"] = ({
 		root: candidateRoot,
 	}) =>
 		operations.withPermits(1)(
@@ -418,7 +418,7 @@ export const createLifecycleOperationsFx = Effect.fn("createLifecycleOperationsF
 					return yield* Effect.fail(
 						errorFn(
 							"import-json-directory",
-							`Editor project ID ${state.project.projectId} is already open from another folder.`,
+							`Studio project ID ${state.project.projectId} is already open from another folder.`,
 						),
 					);
 				const entry = ProjectCatalogEntrySchema.parse({
@@ -440,13 +440,13 @@ export const createLifecycleOperationsFx = Effect.fn("createLifecycleOperationsF
 				Effect.mapError((cause) =>
 					errorFn(
 						"import-json-directory",
-						"The selected Editor project folder could not be opened.",
+						"The selected Studio project folder could not be opened.",
 						cause,
 					),
 				),
 			),
 		);
-	const refreshProjectFx: OwnedEditorProjectRepository["refreshProjectFx"] = (
+	const refreshProjectFx: OwnedStudioProjectRepository["refreshProjectFx"] = (
 		projectId,
 		options?: ProjectRepository.RefreshProjectOptions,
 	) =>
@@ -469,7 +469,7 @@ export const createLifecycleOperationsFx = Effect.fn("createLifecycleOperationsF
 					return yield* Effect.fail(
 						errorFn(
 							"refresh-project",
-							`Editor project ID ${state.project.projectId} is already open from another folder.`,
+							`Studio project ID ${state.project.projectId} is already open from another folder.`,
 						),
 					);
 				yield* acceptFx(state, projectId);
@@ -478,7 +478,7 @@ export const createLifecycleOperationsFx = Effect.fn("createLifecycleOperationsF
 				Effect.mapError((cause) =>
 					errorFn(
 						"refresh-project",
-						`Editor project ${projectId} could not be refreshed from disk.`,
+						`Studio project ${projectId} could not be refreshed from disk.`,
 						cause,
 					),
 				),
@@ -529,13 +529,13 @@ export const createLifecycleOperationsFx = Effect.fn("createLifecycleOperationsF
 				Effect.mapError((cause) =>
 					errorFn(
 						"delete-project",
-						`Editor project ${projectId} could not be deleted.`,
+						`Studio project ${projectId} could not be deleted.`,
 						cause,
 					),
 				),
 			),
 		);
-	const dismissInvalidProjectFx: OwnedEditorProjectRepository["dismissInvalidProjectFx"] = (
+	const dismissInvalidProjectFx: OwnedStudioProjectRepository["dismissInvalidProjectFx"] = (
 		root,
 	) =>
 		operations.withPermits(1)(
@@ -548,7 +548,7 @@ export const createLifecycleOperationsFx = Effect.fn("createLifecycleOperationsF
 					return yield* Effect.fail(
 						errorFn(
 							"dismiss-invalid-project",
-							"The Editor project folder is not a currently blocked project.",
+							"The Studio project folder is not a currently blocked project.",
 						),
 					);
 				yield* catalog.dismissFx(root);

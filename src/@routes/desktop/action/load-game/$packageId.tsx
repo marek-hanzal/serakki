@@ -7,7 +7,7 @@ import { createFileRoute, redirect, type ErrorComponentProps } from "@tanstack/r
 import { z } from "zod";
 import { Cause, Effect, Exit, Option } from "effect";
 import { runActionRouteFx } from "~/application-shell/fx/runActionRouteFx";
-import { releaseCurrentEditorBoardGameFx } from "~/editor-board/fx/releaseCurrentEditorBoardGameFx";
+import { releaseCurrentStudioBoardGameFx } from "~/studio-board/fx/releaseCurrentStudioBoardGameFx";
 import { readExactCauseFailureFn } from "~/application-diagnostics/fn/readExactCauseFailureFn";
 import { GameSaveBootstrapError } from "~/installed-game/error/GameSaveBootstrapError";
 import { GameEngineResourceFx } from "~/installed-game/service/GameEngineResourceFx";
@@ -18,7 +18,7 @@ const loadGameRouteFx = Effect.fn("loadGameRouteFx")((packageId: string) =>
 	Effect.scoped(
 		Effect.gen(function* () {
 			const resourceService = yield* GameEngineResourceFx;
-			yield* releaseCurrentEditorBoardGameFx;
+			yield* releaseCurrentStudioBoardGameFx;
 			const lease = yield* runActionRouteFx(
 				resourceService.acquireLeaseFx({
 					packageId,
@@ -33,7 +33,7 @@ const loadGameRouteFx = Effect.fn("loadGameRouteFx")((packageId: string) =>
  * This action route is the only route-level Game acquisition owner. A newly
  * acquired lease survives the scoped loader only when adoption publishes it;
  * interruption otherwise releases it. Package switches first traverse the
- * current Game's leave route, while editor handoff joins its ephemeral disposal
+ * current Game's leave route, while Studio handoff joins its ephemeral disposal
  * here, preventing two live resources from overlapping.
  */
 export const Route = createFileRoute("/desktop/action/load-game/$packageId")({

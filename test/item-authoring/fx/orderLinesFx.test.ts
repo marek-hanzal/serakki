@@ -8,7 +8,7 @@ import { orderLinesFx } from "~/item-authoring/fx/orderLinesFx";
 
 import { ProjectRepository } from "~/project-authoring/service/ProjectRepository";
 import { createJobTestConfig } from "~test/production-job/support/jobTestConfig";
-import { UnusedEditorProjectRepository } from "~test/support/UnusedEditorProjectRepository";
+import { UnusedStudioProjectRepository } from "~test/support/UnusedStudioProjectRepository";
 
 const fixtureFn = () => {
 	const config = createJobTestConfig();
@@ -66,7 +66,7 @@ const fixtureFn = () => {
 		}),
 	);
 	const repository: ProjectRepository.Service = {
-		...UnusedEditorProjectRepository,
+		...UnusedStudioProjectRepository,
 		awaitIdleFx: Effect.void,
 		createProjectFx: () => Effect.die("Unexpected create"),
 		deleteItemFx: () => Effect.die("Unexpected delete"),

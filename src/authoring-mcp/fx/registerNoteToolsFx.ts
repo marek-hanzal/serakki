@@ -1,6 +1,6 @@
 import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
 import { createCatalogInputSchemaFn } from "~/authoring-mcp/tool/createCatalogInputSchemaFn";
-import { EditorToolAnnotations } from "~/authoring-mcp/constant/EditorToolAnnotations";
+import { StudioToolAnnotations } from "~/authoring-mcp/constant/StudioToolAnnotations";
 import type { CallToolResult, McpServer } from "@modelcontextprotocol/server";
 import { Effect } from "effect";
 import { z } from "zod";
@@ -232,7 +232,7 @@ export const registerNoteToolsFx = Effect.fn("registerNoteToolsFx")(function* ({
 	server.registerTool(
 		"note_collection",
 		{
-			annotations: EditorToolAnnotations.readOnly,
+			annotations: StudioToolAnnotations.readOnly,
 			description:
 				"Find Notes newest first with previews, IDs and timestamps. Link filters intersect with content search before pagination. Full text: note_detail.",
 			inputSchema: createCatalogInputSchemaFn(NoteCollectionInputSchema),
@@ -255,7 +255,7 @@ export const registerNoteToolsFx = Effect.fn("registerNoteToolsFx")(function* ({
 	server.registerTool(
 		"note_detail",
 		{
-			annotations: EditorToolAnnotations.readOnly,
+			annotations: StudioToolAnnotations.readOnly,
 			description:
 				"Read complete Markdown, links and timestamps as text. Copy Updated at ms into expectedUpdatedAtMs for Note mutations.",
 			inputSchema: createCatalogInputSchemaFn(NoteDetailInputSchema),
@@ -274,7 +274,7 @@ export const registerNoteToolsFx = Effect.fn("registerNoteToolsFx")(function* ({
 	server.registerTool(
 		"create_note",
 		{
-			annotations: EditorToolAnnotations.create,
+			annotations: StudioToolAnnotations.create,
 			description:
 				"Create a Markdown Note with Item/resource links. Notes stay outside Games.",
 			inputSchema: createCatalogInputSchemaFn(CreateNoteInputSchema),
@@ -306,7 +306,7 @@ export const registerNoteToolsFx = Effect.fn("registerNoteToolsFx")(function* ({
 	server.registerTool(
 		"edit_note",
 		{
-			annotations: EditorToolAnnotations.guardedReplace,
+			annotations: StudioToolAnnotations.guardedReplace,
 			description:
 				"Replace content and both complete link lists; omitted previous UIDs unlink. Requires expectedUpdatedAtMs from note_detail or note_collection.",
 			inputSchema: createCatalogInputSchemaFn(EditNoteInputSchema),
@@ -340,7 +340,7 @@ export const registerNoteToolsFx = Effect.fn("registerNoteToolsFx")(function* ({
 	server.registerTool(
 		"delete_note",
 		{
-			annotations: EditorToolAnnotations.guardedReplace,
+			annotations: StudioToolAnnotations.guardedReplace,
 			description:
 				"Delete one Note using expectedUpdatedAtMs from note_detail or note_collection; stale timestamps reject.",
 			inputSchema: createCatalogInputSchemaFn(DeleteNoteInputSchema),

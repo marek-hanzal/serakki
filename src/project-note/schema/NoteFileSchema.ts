@@ -20,7 +20,7 @@ export const NoteFileSchema = z
 		],
 	})
 	.meta({
-		id: "EditorProjectNoteFileSchema",
+		id: "StudioProjectNoteFileSchema",
 		description: "One Note body stored under its ID in project.json.notes.",
 	});
 

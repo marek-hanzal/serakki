@@ -1,7 +1,7 @@
 import { Effect } from "effect";
 import { afterEach, expect, it, vi } from "vitest";
 
-import { editorTestPayload } from "~test/project-authoring/support/editorTestPayload";
+import { studioTestPayload } from "~test/project-authoring/support/studioTestPayload";
 import {
 	cleanupMcpHarnesses,
 	connectMcpClient,
@@ -11,7 +11,7 @@ import {
 
 afterEach(cleanupMcpHarnesses);
 
-const openProjectFn = async (config = editorTestPayload.config) => {
+const openProjectFn = async (config = studioTestPayload.config) => {
 	const notifyFn = vi.fn();
 	const { ownership, port, repository } = await createMcpHarness(Effect.runPromise, notifyFn);
 	const project = await Effect.runPromise(
@@ -21,7 +21,7 @@ const openProjectFn = async (config = editorTestPayload.config) => {
 				minor: 0,
 			},
 			config,
-			resources: editorTestPayload.resources,
+			resources: studioTestPayload.resources,
 		}),
 	);
 	ownership.setProjectContextFn(project.projectId);
@@ -45,7 +45,7 @@ const textFn = (result: { content: unknown }) => {
 };
 
 it("authors one template through HTTP without replacing other templates or start assignments", async () => {
-	const source = structuredClone(editorTestPayload.config);
+	const source = structuredClone(studioTestPayload.config);
 	source.items.stone = {
 		...source.items.water!,
 		uid: "stone",

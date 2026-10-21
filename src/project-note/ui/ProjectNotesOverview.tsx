@@ -1,8 +1,8 @@
-import { useStudioEntry } from "~/editor-entry/ui/useStudioEntry";
+import { useStudioEntry } from "~/studio-entry/ui/useStudioEntry";
 import { match, P } from "ts-pattern";
 import { ArrowRight } from "lucide-react";
 
-import { EditorOverviewCard } from "~/authoring-shell/ui/EditorOverviewCard";
+import { StudioOverviewCard } from "~/authoring-shell/ui/StudioOverviewCard";
 import { useProjectNotes } from "~/project-note/ui/useProjectNotes";
 import { useTranslator } from "~/translation/ui/useTranslator";
 import { Tx } from "~/translation/ui/Tx";
@@ -22,7 +22,7 @@ export const ProjectNotesOverview = ({ projectId }: { readonly projectId: string
 	const notes = useProjectNotes(projectId);
 	const latest = notes.notes[0];
 	return (
-		<EditorOverviewCard
+		<StudioOverviewCard
 			body={
 				latest === undefined ? (
 					<Tx
@@ -55,14 +55,14 @@ export const ProjectNotesOverview = ({ projectId }: { readonly projectId: string
 					</div>
 				)
 			}
-			dataUi="EditorProjectNotesOverview"
+			dataUi="StudioProjectNotesOverview"
 			action={
 				<LinkButtonLink
 					data-action="open project notes"
 					from={studioEntry}
 					className="inline-flex items-center gap-1.5 opacity-75 hover:opacity-100"
 					data-overview-id="notes"
-					data-ui="EditorProjectOverviewLink"
+					data-ui="StudioProjectOverviewLink"
 					params={{
 						projectId,
 					}}

@@ -15,8 +15,8 @@ const readIssuePathFn = (path: readonly PropertyKey[]): string =>
 		"",
 	);
 
-/** Validates and persists one item through the canonical editor repository. */
-export const saveWithRepositoryFx = Effect.fn("saveEditorItemWithRepositoryFx")(function* ({
+/** Validates and persists one item through the canonical Studio repository. */
+export const saveWithRepositoryFx = Effect.fn("saveStudioItemWithRepositoryFx")(function* ({
 	config,
 	expectedRevision,
 	item: candidate,

@@ -1,7 +1,7 @@
 import { Effect } from "effect";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { editorTestPayload } from "~test/project-authoring/support/editorTestPayload";
+import { studioTestPayload } from "~test/project-authoring/support/studioTestPayload";
 import {
 	cleanupMcpHarnesses,
 	connectMcpClient,
@@ -18,7 +18,7 @@ const readTextFn = (
 	return content.text;
 };
 
-describe("editor MCP project notes", () => {
+describe("Studio MCP project notes", () => {
 	it("creates, freshness-guards, and deletes notes while notifying only committed mutations", async () => {
 		const notifyProjectChanged = vi.fn();
 		const { ownership, port, repository } = await createMcpHarness(
@@ -32,13 +32,13 @@ describe("editor MCP project notes", () => {
 					minor: 0,
 				},
 				config: {
-					...editorTestPayload.config,
+					...studioTestPayload.config,
 					meta: {
-						...editorTestPayload.config.meta,
+						...studioTestPayload.config.meta,
 						id: "note-mutation",
 					},
 				},
-				resources: editorTestPayload.resources,
+				resources: studioTestPayload.resources,
 			}),
 		);
 		ownership.setProjectContextFn("note-mutation");

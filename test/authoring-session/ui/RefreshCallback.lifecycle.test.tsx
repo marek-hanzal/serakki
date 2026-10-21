@@ -5,7 +5,7 @@ import { act } from "react";
 import { afterAll, afterEach, beforeAll, expect, it, vi } from "vitest";
 
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
-import { EditorProjectAtom } from "~/authoring-session/atom/EditorProjectAtom";
+import { StudioProjectAtom } from "~/authoring-session/atom/StudioProjectAtom";
 import { RendererAtomRegistry } from "~/application-runtime/atom/RendererAtomRegistry";
 import { TestRendererLayer } from "~test/support/layer/TestRendererLayer";
 import { createFixtureFn } from "./RefreshCallback.test/fixture";
@@ -106,7 +106,7 @@ it("keeps accepted Refresh settlement and navigation admission after the callbac
 		});
 		await f.settleFn();
 		expect(discardFn).toHaveBeenCalledOnce();
-		expect(RendererAtomRegistry.get(EditorProjectAtom(f.project.projectId))?.revision).toBe(2);
+		expect(RendererAtomRegistry.get(StudioProjectAtom(f.project.projectId))?.revision).toBe(2);
 	} finally {
 		Effect.runSync(Deferred.succeed(release, undefined));
 		await f.settleFn();

@@ -3,7 +3,7 @@ import { z } from "zod";
 
 import { IdSchema } from "~/game-value/schema/IdSchema";
 import { NonNegativeIntegerSchema } from "~/game-value/schema/NonNegativeIntegerSchema";
-import { EditorBoardModeSchema } from "~/editor-board/schema/EditorBoardModeSchema";
+import { StudioBoardModeSchema } from "~/studio-board/schema/StudioBoardModeSchema";
 
 const SpaceSchema = z.number().int().nonnegative();
 const screenshotLimit = 4;
@@ -32,7 +32,7 @@ export const BoardCommandSchema = z
 							type: z.literal("mode"),
 							data: z
 								.object({
-									mode: EditorBoardModeSchema,
+									mode: StudioBoardModeSchema,
 								})
 								.strict(),
 						})
@@ -266,9 +266,9 @@ export const BoardCommandSchema = z
 			"unique-command-ids",
 		],
 		$id: "urn:serakki:schema:mcp:board-command-input",
-		title: "Editor Board command batch",
+		title: "Studio Board command batch",
 		description:
-			"Sequential commands for one ephemeral Editor Board simulation. JSON Schema enforces screenshot count and whole-step Tick duration; command IDs must also be unique across all command types, checked by canonical parsing.",
+			"Sequential commands for one ephemeral Studio Board simulation. JSON Schema enforces screenshot count and whole-step Tick duration; command IDs must also be unique across all command types, checked by canonical parsing.",
 	});
 
 export type BoardCommandSchema = typeof BoardCommandSchema;

@@ -1,8 +1,8 @@
 import { readSpaceDestinationLabelFn } from "~/space/fn/readSpaceDestinationLabelFn";
 import { MergeOption } from "~/item-authoring/ui/MergeOption";
 import { Combine } from "lucide-react";
-import { useEditorProject } from "~/authoring-session/ui/useEditorProject";
-import { EditorCollectionSelector } from "~/editor-control/ui/EditorCollectionSelector";
+import { useStudioProject } from "~/authoring-session/ui/useStudioProject";
+import { StudioCollectionSelector } from "~/studio-control/ui/StudioCollectionSelector";
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import { readCapabilityRelatedTermsFn } from "~/item-authoring/fn/readCapabilityRelatedTermsFn";
 import { MergeDetail } from "~/item-authoring/ui/MergeDetail";
@@ -11,13 +11,13 @@ import { useTranslator } from "~/translation/ui/useTranslator";
 
 /** Shows one authored merge selected from the complete collection. */
 export const MergesCollectionDetail = ({ item }: { readonly item: ItemSchema.Type }) => {
-	const project = useEditorProject();
+	const project = useStudioProject();
 	const translator = useTranslator();
 	const merges = item.merge ?? [];
 	return (
 		<div
 			className="grid gap-[var(--ak-viewport-gap)]"
-			data-ui="EditorItemMergesCollectionDetail"
+			data-ui="StudioItemMergesCollectionDetail"
 		>
 			{merges.length === 0 ? (
 				<DisabledCapabilityDetail
@@ -30,7 +30,7 @@ export const MergesCollectionDetail = ({ item }: { readonly item: ItemSchema.Typ
 					icon={Combine}
 				/>
 			) : (
-				<EditorCollectionSelector
+				<StudioCollectionSelector
 					key={item.uid}
 					count={merges.length}
 					itemLabelFn={(index) => {
@@ -71,7 +71,7 @@ export const MergesCollectionDetail = ({ item }: { readonly item: ItemSchema.Typ
 							merge={merges[index]}
 						/>
 					)}
-				</EditorCollectionSelector>
+				</StudioCollectionSelector>
 			)}
 		</div>
 	);

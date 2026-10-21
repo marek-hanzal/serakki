@@ -1,9 +1,9 @@
-import { useStudioEntry } from "~/editor-entry/ui/useStudioEntry";
+import { useStudioEntry } from "~/studio-entry/ui/useStudioEntry";
 import { useRouter } from "@tanstack/react-router";
 import { useCallback } from "react";
 
-import { useEditorProject } from "~/authoring-session/ui/useEditorProject";
-import { useEditorFormNavigation } from "~/authoring-shell/ui/useEditorFormNavigation";
+import { useStudioProject } from "~/authoring-session/ui/useStudioProject";
+import { useStudioFormNavigation } from "~/authoring-shell/ui/useStudioFormNavigation";
 import type { TemplateSchema } from "~/board-template/schema/TemplateSchema";
 
 export namespace useTemplateFormNavigation {
@@ -26,8 +26,8 @@ export const useTemplateFormNavigation = ({
 	const studioEntry = useStudioEntry();
 
 	const router = useRouter();
-	const { projectId } = useEditorProject();
-	const navigation = useEditorFormNavigation({
+	const { projectId } = useStudioProject();
+	const navigation = useStudioFormNavigation({
 		projectId,
 		identity: `template:${template?.uid ?? "new"}:${section}`,
 	});

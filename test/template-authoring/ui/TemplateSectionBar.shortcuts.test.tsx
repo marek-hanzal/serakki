@@ -7,7 +7,7 @@ import { act } from "react";
 import { afterAll, afterEach, beforeAll, expect, it, vi } from "vitest";
 import { encodeRouteIdFn } from "~/application-shell/fn/encodeRouteIdFn";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
-import { EditorProjectAtom } from "~/authoring-session/atom/EditorProjectAtom";
+import { StudioProjectAtom } from "~/authoring-session/atom/StudioProjectAtom";
 import { TestRendererLayer } from "~test/support/layer/TestRendererLayer";
 import { createFixtureFn } from "./TemplateSectionBar.shortcuts.test/fixture";
 
@@ -31,17 +31,17 @@ vi.mock("@tanstack/react-hotkeys", async (importOriginal) => ({
 				shortcuts.sections.set(binding.hotkey.key, binding.callback);
 	},
 }));
-vi.mock("~/authoring-session/ui/useEditorProject", () => ({
-	useEditorProject: () => {
+vi.mock("~/authoring-session/ui/useStudioProject", () => ({
+	useStudioProject: () => {
 		const { projectId } = useParams({
 			strict: false,
 		});
 		if (projectId === undefined) throw new Error("Missing project identity.");
-		return useAtomValue(EditorProjectAtom(projectId));
+		return useAtomValue(StudioProjectAtom(projectId));
 	},
 }));
-vi.mock("~/authoring-form/ui/useEditorItemSearchOptions", () => ({
-	useEditorItemSearchOptions: () => ({
+vi.mock("~/authoring-form/ui/useStudioItemSearchOptions", () => ({
+	useStudioItemSearchOptions: () => ({
 		items: new Map(),
 		options: [],
 		searchFn: () => [],

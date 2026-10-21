@@ -1,7 +1,7 @@
 import "~test/application-backend/serverfn/mockStartServerFunctions";
 import { Deferred, Effect } from "effect";
 import { afterEach, expect, it, vi } from "vitest";
-import { editorTestConfig } from "~test/project-authoring/support/editorTestPayload";
+import { studioTestConfig } from "~test/project-authoring/support/studioTestPayload";
 import { cleanupMcpHarnesses } from "~test/authoring-mcp/http/support/createMcpHarness";
 import {
 	createSessionHarnessFn,
@@ -179,7 +179,7 @@ it("rejects old JSON project and binary save bodies that finish after app sessio
 				major: 1,
 				minor: 0,
 			},
-			config: editorTestConfig,
+			config: studioTestConfig,
 			resources: [],
 		}),
 	);

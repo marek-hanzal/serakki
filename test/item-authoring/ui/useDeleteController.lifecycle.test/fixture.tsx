@@ -3,18 +3,18 @@ import { useParams } from "@tanstack/react-router";
 import { act } from "react";
 import { vi } from "vitest";
 import { useDeleteController } from "~/item-authoring/ui/useDeleteController";
-import { useEditorProject } from "~/authoring-session/ui/useEditorProject";
+import { useStudioProject } from "~/authoring-session/ui/useStudioProject";
 import { RendererAtomRegistry } from "~/application-runtime/atom/RendererAtomRegistry";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
-import { EditorProjectAtom } from "~/authoring-session/atom/EditorProjectAtom";
+import { StudioProjectAtom } from "~/authoring-session/atom/StudioProjectAtom";
 import { forceDeleteFx } from "~/item-authoring/fx/forceDeleteFx";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
 import { readProjectDescriptorFn } from "~/project-authoring/fn/readProjectDescriptorFn";
 import { serializeProjectFn } from "~/project-authoring/fn/serializeProjectFn";
 import type { ProjectRepository } from "~/project-authoring/service/ProjectRepository";
-import type { EditorProjectTransport } from "~/project-authoring/type/EditorProjectTransport";
-import type { TestEditorProjectTransport } from "~test/support/type/TestEditorProjectTransport";
+import type { StudioProjectTransport } from "~/project-authoring/type/StudioProjectTransport";
+import type { TestStudioProjectTransport } from "~test/support/type/TestStudioProjectTransport";
 
 let current: useDeleteController.Output | undefined;
 export const readFn = () => {
@@ -22,9 +22,9 @@ export const readFn = () => {
 	return current;
 };
 export const pathFn = (id = "view-a", uid = "water", section = "delete") =>
-	`/desktop/studio/${id}/editor/items/${uid}/detail/${section}`;
+	`/desktop/studio/${id}/items/${uid}/detail/${section}`;
 export const projectFn = (id = "view-a") => {
-	const p = RendererAtomRegistry.get(EditorProjectAtom(id));
+	const p = RendererAtomRegistry.get(StudioProjectAtom(id));
 	if (!p) throw Error("Missing project.");
 	return p;
 };
@@ -32,7 +32,7 @@ const Probe = () => {
 	const { itemUid } = useParams({
 		strict: false,
 	});
-	const project = useEditorProject();
+	const project = useStudioProject();
 	const item = project.config.itemById.get(itemUid ?? "");
 	if (!item) return null;
 	return <Controller item={item} />;
@@ -67,7 +67,7 @@ export const mountFn = async ({
 			const config = serializeGameConfigFn(p.config);
 			const water = config.items.water;
 			if (!water) throw Error("Missing fixture Item.");
-			RendererAtomRegistry.set(EditorProjectAtom(id), {
+			RendererAtomRegistry.set(StudioProjectAtom(id), {
 				replacement: {
 					...p,
 					title: config.meta.title,
@@ -129,7 +129,7 @@ export const mountFn = async ({
 	const deleteItemFn = vi.fn(
 		async (
 			request: ProjectRepository.DeleteItemProps,
-		): Promise<EditorProjectTransport.Result<TestEditorProjectTransport.Commit>> => {
+		): Promise<StudioProjectTransport.Result<TestStudioProjectTransport.Commit>> => {
 			const p = projectFn(request.projectId);
 			const { config } = RendererRuntime.runSync(
 				forceDeleteFx({
@@ -150,9 +150,9 @@ export const mountFn = async ({
 	);
 	const bridge: unknown = Reflect.get(globalThis, "serakki");
 	if (typeof bridge !== "object" || bridge === null) throw Error("Missing bridge.");
-	const editor: unknown = Reflect.get(bridge, "editor");
-	if (typeof editor !== "object" || editor === null) throw Error("Missing editor.");
-	Object.assign(editor, {
+	const studio: unknown = Reflect.get(bridge, "studio");
+	if (typeof studio !== "object" || studio === null) throw Error("Missing Studio.");
+	Object.assign(studio, {
 		deleteItemFn,
 	});
 	return {

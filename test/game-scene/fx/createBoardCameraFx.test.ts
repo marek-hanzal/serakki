@@ -191,7 +191,7 @@ const cases: Array<{
 	},
 ];
 describe.each(cases)("$name camera", ({ surfaces }) => {
-	it("resets the shared game/editor camera with 0 while respecting text fields and overlays", () => {
+	it("resets the shared game/studio camera with 0 while respecting text fields and overlays", () => {
 		const mounted = mountFn(surfaces);
 		const initial = {
 			x: mounted.stage.x,

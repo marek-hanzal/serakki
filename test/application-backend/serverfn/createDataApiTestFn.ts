@@ -2,13 +2,13 @@ import { Effect } from "effect";
 import type { ApplicationBackend } from "~/application-backend/service/ApplicationBackend";
 import type { ProjectBackend } from "~/project-authoring/service/ProjectBackend";
 import type { BackendClients } from "~/application-backend/service/BackendClients";
-import type { createEditorMcpOwnershipFx } from "~/authoring-mcp/fx/createEditorMcpOwnershipFx";
-import type { EditorMcpBackend } from "~/authoring-mcp/service/EditorMcpBackend";
+import type { createStudioMcpOwnershipFx } from "~/authoring-mcp/fx/createStudioMcpOwnershipFx";
+import type { StudioMcpBackend } from "~/authoring-mcp/service/StudioMcpBackend";
 import { createApplicationApiTestHarnessFx } from "~test/application-backend/fx/createApplicationApiFx.test/createApplicationApiTestHarnessFx";
 import { createLocalTestApiFn } from "./createLocalTestApiFn";
 
 const unusedFx = Effect.die("Unexpected test host capability.");
-const ownership: createEditorMcpOwnershipFx.Output = {
+const ownership: createStudioMcpOwnershipFx.Output = {
 	handleRequestFn: () => false,
 	readLocalStatusFn: () => ({
 		type: "inactive",
@@ -30,7 +30,7 @@ export const createDataApiTestFn = (
 	input: Omit<Partial<ApplicationBackend>, "projectBackend"> & {
 		readonly projectBackend?: ProjectBackend;
 		readonly clients?: BackendClients;
-		readonly mcpBackend?: EditorMcpBackend;
+		readonly mcpBackend?: StudioMcpBackend;
 		readonly clientId?: string;
 		readonly isClientActiveFn?: (id: string) => boolean;
 	} = {},
@@ -39,9 +39,9 @@ export const createDataApiTestFn = (
 		createApplicationApiTestHarnessFx(
 			ownership,
 			input.projectBackend?.ownership ??
-				input.editorProjects ?? {
+				input.studioProjects ?? {
 					type: "unavailable",
-					message: "Unused native Editor.",
+					message: "Unused native Studio.",
 				},
 			{
 				clients: input.clients,

@@ -38,8 +38,8 @@ The website selects exactly one Template with each title:
   for Line UID `line-start` triggers the healthy bear. Display titles remain
   player-facing copy and do not identify the production root or event.
 
-The browser Editor loads the complete project and its authored start spaces. It
-requires no Template titled `editor`.
+The browser Studio loads the complete project and its authored start spaces. It
+requires no Template titled `studio`.
 
 There are no board or line UID maps in Introduction. Template UIDs retain their
 runtime identity; titles identify the web slots. Other Templates may remain in

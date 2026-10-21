@@ -45,7 +45,7 @@ const readSignatureFn = (method: string, url: URL, headers: Headers) => {
 
 it.each([
 	{
-		path: "editor/projects/%2E%2E/artwork/%2F.avif",
+		path: "studio/projects/%2E%2E/artwork/%2F.avif",
 		reusable: false,
 		nextBytes: undefined,
 		bytes: new Uint8Array([
@@ -57,7 +57,7 @@ it.each([
 		contentType: "image/avif",
 	},
 	{
-		path: "editor/projects/%2E%2E/artwork/%2F.avif",
+		path: "studio/projects/%2E%2E/artwork/%2F.avif",
 		reusable: false,
 		nextBytes: undefined,
 		bytes: new Uint8Array(),
@@ -71,7 +71,7 @@ it.each([
 		contentType: "application/octet-stream",
 	},
 	{
-		path: "editor/projects/%2E%2E/project.json",
+		path: "studio/projects/%2E%2E/project.json",
 		reusable: true,
 		nextBytes: new TextEncoder().encode('{"revision":2,"title":"A larger snapshot"}'),
 		bytes: new TextEncoder().encode('{"revision":1}'),

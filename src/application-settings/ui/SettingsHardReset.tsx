@@ -12,7 +12,7 @@ export const SettingsHardReset = () => {
 			<span className="grid gap-1">
 				<span className="text-sm font-semibold text-foreground">Hard reset</span>
 				<span className="text-sm leading-5 text-muted">
-					Permanently delete all Serakki data: saves, editor projects, Games, settings,
+					Permanently delete all Serakki data: saves, Studio projects, Games, settings,
 					and logs. The app will restart clean.
 				</span>
 				{error === undefined ? null : (

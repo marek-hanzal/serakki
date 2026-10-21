@@ -39,7 +39,7 @@ export const readRemoteProjectFx = Effect.fn("readRemoteProjectFx")(function* (
 				}),
 			),
 		));
-	yield* admitSerakkiVersionFx("Editor project", snapshot.serakki);
+	yield* admitSerakkiVersionFx("Studio project", snapshot.serakki);
 	const inventory = provided?.inventory ?? (yield* fileSystem.listFx(root));
 	const paths = snapshot.resources.map(
 		(resource) =>

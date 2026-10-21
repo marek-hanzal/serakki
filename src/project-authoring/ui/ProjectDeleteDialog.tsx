@@ -29,7 +29,7 @@ export const ProjectDeleteDialog = ({
 		<div
 			className="w-full max-w-md rounded-2xl border border-line-strong bg-modal p-6 text-foreground shadow-2xl"
 			data-project-ownership={ownership}
-			data-ui="EditorProjectDeleteDialog"
+			data-ui="StudioProjectDeleteDialog"
 		>
 			<h2 className="text-lg font-semibold">
 				<Tx label="Remove project?" />
@@ -67,7 +67,7 @@ export const ProjectDeleteDialog = ({
 					className="gap-1.5"
 					disabled={pending}
 					cursorIntent={pending ? "progress" : undefined}
-					data-ui="EditorProjectDeleteConfirm"
+					data-ui="StudioProjectDeleteConfirm"
 					onClick={onConfirmFn}
 				>
 					<Trash2 className="size-4" />

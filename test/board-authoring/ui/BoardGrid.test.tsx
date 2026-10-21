@@ -5,15 +5,15 @@ import { act, createElement } from "react";
 import { createRoot } from "react-dom/client";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-vi.mock("~/authoring-form/ui/EditorItemThumbnail", () => ({
-	EditorItemThumbnail: () =>
+vi.mock("~/authoring-form/ui/StudioItemThumbnail", () => ({
+	StudioItemThumbnail: () =>
 		createElement("span", {
-			"data-ui": "EditorItemThumbnail",
+			"data-ui": "StudioItemThumbnail",
 		}),
 }));
 
-vi.mock("~/authoring-form/ui/useEditorItemSearchOptions", () => ({
-	useEditorItemSearchOptions: () => ({
+vi.mock("~/authoring-form/ui/useStudioItemSearchOptions", () => ({
+	useStudioItemSearchOptions: () => ({
 		items: boardSpaceProject.config.itemById,
 	}),
 }));

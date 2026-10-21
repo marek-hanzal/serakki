@@ -8,17 +8,17 @@ import { createRoot } from "react-dom/client";
 import { afterAll, afterEach, beforeAll, expect, it, vi } from "vitest";
 
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
-import { EditorProjectAtom } from "~/authoring-session/atom/EditorProjectAtom";
+import { StudioProjectAtom } from "~/authoring-session/atom/StudioProjectAtom";
 import { ProjectResourceUrlProvider } from "~/authoring-session/ui/ProjectResourceUrlProvider";
 import { useResourceUrl } from "~/authoring-session/ui/useResourceUrl";
 import { useResourceUrls } from "~/authoring-session/ui/useResourceUrls";
-import { EditorProjectProvider } from "~/authoring-session/ui/EditorProjectProvider";
+import { StudioProjectProvider } from "~/authoring-session/ui/StudioProjectProvider";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
 import { createMemoryProjectResourceUrlsFx } from "~/project-resource/fx/createMemoryProjectResourceUrlsFx";
 import { ProjectResourceUrls } from "~/project-resource/service/ProjectResourceUrls";
 import type { MemoryProjectResource } from "~/project-resource/type/MemoryProjectResource";
-import { editorTestPayload } from "~test/project-authoring/support/editorTestPayload";
+import { studioTestPayload } from "~test/project-authoring/support/studioTestPayload";
 
 Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
 
@@ -58,7 +58,7 @@ afterEach(async () => {
 
 const projectFn = (version = "1", extra = false): ProjectPayloadSchema.Type => ({
 	projectId: "project-one",
-	title: editorTestPayload.config.meta.title,
+	title: studioTestPayload.config.meta.title,
 	version: {
 		major: 1,
 		minor: 0,
@@ -66,7 +66,7 @@ const projectFn = (version = "1", extra = false): ProjectPayloadSchema.Type => (
 	createdAtMs: 1,
 	updatedAtMs: 1,
 	revision: Number(version),
-	config: prepareGameConfigFn(editorTestPayload.config),
+	config: prepareGameConfigFn(studioTestPayload.config),
 	resources: [
 		{
 			uid: "hero",
@@ -151,11 +151,11 @@ const createViewFn = () => {
 	admitFn(loaded);
 	const view = (
 		<RegistryContext.Provider value={registry}>
-			<EditorProjectProvider loaded={loaded}>
+			<StudioProjectProvider loaded={loaded}>
 				<ProjectResourceUrlProvider>
 					<Probe />
 				</ProjectResourceUrlProvider>
-			</EditorProjectProvider>
+			</StudioProjectProvider>
 		</RegistryContext.Provider>
 	);
 	return {
@@ -187,7 +187,7 @@ it("admits replacement and imported identities without retiring unchanged presen
 	const replacement = projectFn("2", true);
 	await act(async () => {
 		admitFn(replacement);
-		registry.set(EditorProjectAtom(replacement.projectId), {
+		registry.set(StudioProjectAtom(replacement.projectId), {
 			project: replacement,
 		});
 	});
@@ -224,12 +224,12 @@ it("acquires no URL session or binary body for an abandoned suspended presentati
 		root.render(
 			<Suspense fallback={<p>Pending</p>}>
 				<RegistryContext.Provider value={registry}>
-					<EditorProjectProvider loaded={projectFn()}>
+					<StudioProjectProvider loaded={projectFn()}>
 						<ProjectResourceUrlProvider>
 							<Probe />
 							<Pending />
 						</ProjectResourceUrlProvider>
-					</EditorProjectProvider>
+					</StudioProjectProvider>
 				</RegistryContext.Provider>
 			</Suspense>,
 		),

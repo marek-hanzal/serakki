@@ -12,7 +12,7 @@ export const AudioCollectionInputSchema = z
 		query: z
 			.string()
 			.optional()
-			.describe("Optional Editor fuzzy search across audio UIDs and titles."),
+			.describe("Optional Studio fuzzy search across audio UIDs and titles."),
 	})
 	.strict()
 	.meta({

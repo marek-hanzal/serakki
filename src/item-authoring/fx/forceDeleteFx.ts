@@ -53,7 +53,7 @@ const createItemCleanupFn = (): ItemCleanup => ({
 });
 
 /** Mechanically removes one item and every authored structure that directly references it. */
-export const forceDeleteFx = Effect.fn("forceDeleteEditorItemFx")(function* ({
+export const forceDeleteFx = Effect.fn("forceDeleteStudioItemFx")(function* ({
 	config,
 	itemUid,
 }: forceDeleteFx.Props) {

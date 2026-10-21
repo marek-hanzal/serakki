@@ -101,7 +101,7 @@ it("cancels current SDK Board admission through the native Fetch listener withou
 		"other",
 	]);
 	expect(otherInterrupted).toBe(false);
-	expect(fixture.records).toContain("Editor MCP tool started");
+	expect(fixture.records).toContain("Studio MCP tool started");
 });
 
 it("propagates a legacy raw Fetch disconnect through the native listener before delayed work can run", async () => {

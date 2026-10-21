@@ -8,12 +8,12 @@ import { use, useCallback, useLayoutEffect, useMemo } from "react";
 import { readExactCauseFailureFn } from "~/application-diagnostics/fn/readExactCauseFailureFn";
 import { RendererCommandRuntime } from "~/application-runtime/atom/RendererCommandRuntime";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
-import { EditorProjectAtom } from "~/authoring-session/atom/EditorProjectAtom";
-import { useEditorProject } from "~/authoring-session/ui/useEditorProject";
-import { useEditorShellNavigation } from "~/authoring-shell/ui/useEditorShellNavigation";
-import { useStudioEntry } from "~/editor-entry/ui/useStudioEntry";
+import { StudioProjectAtom } from "~/authoring-session/atom/StudioProjectAtom";
+import { useStudioProject } from "~/authoring-session/ui/useStudioProject";
+import { useStudioShellNavigation } from "~/authoring-shell/ui/useStudioShellNavigation";
+import { useStudioEntry } from "~/studio-entry/ui/useStudioEntry";
 import { ProjectRepositoryError } from "~/project-authoring/error/ProjectRepositoryError";
-import { EditorProjectTransfer } from "~/project-authoring/service/EditorProjectTransfer";
+import { StudioProjectTransfer } from "~/project-authoring/service/StudioProjectTransfer";
 import { readSettledAsyncResultErrorFx } from "~/ui/fx/readSettledAsyncResultErrorFx";
 
 // One native destination picker remains admitted across UI snapshot and route replacement.
@@ -28,13 +28,13 @@ const exportProjectSourceAtom = RendererCommandRuntime.fn(
 		readonly isCurrentFn: () => boolean;
 	}) =>
 		Effect.flatMap(
-			Effect.serviceOption(EditorProjectTransfer),
+			Effect.serviceOption(StudioProjectTransfer),
 			(transfer) =>
 				Option.getOrUndefined(transfer)?.exportJsonDirectoryFx?.(projectId) ??
 				Effect.fail(
 					new ProjectRepositoryError({
 						operation: "export-json-directory",
-						message: "Exporting project source is unavailable in this Editor.",
+						message: "Exporting project source is unavailable in this Studio.",
 					}),
 				),
 		).pipe(
@@ -76,12 +76,12 @@ export const useProjectSourceExportController = ({
 	projectId,
 }: useProjectSourceExportController.Props): useProjectSourceExportController.Output => {
 	const transfer = Option.getOrUndefined(
-		RendererRuntime.runSync(Effect.serviceOption(EditorProjectTransfer)),
+		RendererRuntime.runSync(Effect.serviceOption(StudioProjectTransfer)),
 	);
-	const project = useEditorProject();
+	const project = useStudioProject();
 	const router = useRouter();
 	const registry = use(RegistryContext);
-	const navigation = useEditorShellNavigation();
+	const navigation = useStudioShellNavigation();
 	const studioEntry = useStudioEntry();
 	const owner = useMemo(
 		() => ({
@@ -120,7 +120,7 @@ export const useProjectSourceExportController = ({
 			!owner.active ||
 			!navigation.enabled ||
 			!navigation.canNavigateFn() ||
-			registry.get(EditorProjectAtom(projectId)) !== project
+			registry.get(StudioProjectAtom(projectId)) !== project
 		)
 			return;
 		if (registry.get(exportProjectSourceAtom).waiting) return;

@@ -1,13 +1,13 @@
 import { resolvePath } from "@tanstack/react-router";
-import { useEditorFormNavigation } from "~/authoring-shell/ui/useEditorFormNavigation";
-import { useStudioEntry } from "~/editor-entry/ui/useStudioEntry";
+import { useStudioFormNavigation } from "~/authoring-shell/ui/useStudioFormNavigation";
+import { useStudioEntry } from "~/studio-entry/ui/useStudioEntry";
 import { useState, useMemo, useLayoutEffect } from "react";
 
 import { ProjectRepositoryError } from "~/project-authoring/error/ProjectRepositoryError";
-import { useEditorDraftSession } from "~/authoring-session/ui/useEditorDraftSession";
-import { useEditorRetainedSource } from "~/authoring-session/ui/useEditorRetainedSource";
-import { useEditorProject } from "~/authoring-session/ui/useEditorProject";
-import { useEditorUnsavedChangesRegistration } from "~/authoring-session/ui/useEditorUnsavedChangesRegistration";
+import { useStudioDraftSession } from "~/authoring-session/ui/useStudioDraftSession";
+import { useStudioRetainedSource } from "~/authoring-session/ui/useStudioRetainedSource";
+import { useStudioProject } from "~/authoring-session/ui/useStudioProject";
+import { useStudioUnsavedChangesRegistration } from "~/authoring-session/ui/useStudioUnsavedChangesRegistration";
 import { NoteContentMaxLength } from "~/project-note/constant/NoteContentMaxLength";
 import { type NoteSchema } from "~/project-note/schema/NoteSchema";
 import type { useProjectNotes } from "~/project-note/ui/useProjectNotes";
@@ -38,7 +38,7 @@ export namespace useNotesController {
 		readonly resourceType?: "artwork" | "image";
 	}
 	export interface Output {
-		readonly confirmation?: useEditorDraftSession.Confirmation;
+		readonly confirmation?: useStudioDraftSession.Confirmation;
 		readonly cancelEditFn: () => void;
 		readonly canCreate: boolean;
 		readonly canSaveEdit: boolean;
@@ -83,7 +83,7 @@ export const useNotesController = ({
 }: useNotesController.Props): useNotesController.Output => {
 	const studioEntry = useStudioEntry();
 
-	const project = useEditorProject();
+	const project = useStudioProject();
 	const { loaded, loading, pending, runFn } = collection;
 	const error = collection.error;
 	const [newResourceUids, setNewResourceUidsFn] = useState(defaultResourceUids);
@@ -99,7 +99,7 @@ export const useNotesController = ({
 		requiredCurrentResourceUid,
 		resourceType,
 	]);
-	const { canActFn } = useEditorFormNavigation({
+	const { canActFn } = useStudioFormNavigation({
 		projectId: project.projectId,
 		identity,
 	});
@@ -140,7 +140,7 @@ export const useNotesController = ({
 	]);
 	const canonicalEditingNote = collection.notes.find((note) => note.noteId === selectedNoteId);
 	// Only pending work needs a temporal snapshot; pristine fields otherwise read the live source.
-	const retainedNote = useEditorRetainedSource(
+	const retainedNote = useStudioRetainedSource(
 		editingIdentity,
 		pending ? undefined : canonicalEditingNote,
 	);
@@ -155,7 +155,7 @@ export const useNotesController = ({
 		selectedNoteId !== undefined &&
 		!notes.some((note) => note.noteId === selectedNoteId);
 	if (editingNoteUnavailable && !pending && editDraft === undefined) {
-		// Retire the selection once; a later re-link must not silently reopen the editor.
+		// Retire the selection once; a later re-link must not silently reopen the note form.
 		setSelectedNoteIdFn(undefined);
 	}
 	const changeEditFn = (
@@ -176,14 +176,14 @@ export const useNotesController = ({
 		});
 	};
 
-	const newSession = useEditorDraftSession({
+	const newSession = useStudioDraftSession({
 		identity: `${identity}:composer`,
 		token: undefined,
 		dirty: newDirty,
 		pending,
 		missing: scopeUnavailable || !linksAvailableFn(newItemUids, newResourceUids),
 	});
-	const editSession = useEditorDraftSession({
+	const editSession = useStudioDraftSession({
 		identity: editingIdentity,
 		token: canonicalEditingNote?.updatedAtMs ?? editingNote?.updatedAtMs ?? 0,
 		dirty: editDirty,
@@ -328,7 +328,7 @@ export const useNotesController = ({
 				);
 		}
 	};
-	useEditorUnsavedChangesRegistration({
+	useStudioUnsavedChangesRegistration({
 		id: identity,
 		isDirtyFn: () => newSession.isDirtyFn() || editSession.isDirtyFn(),
 		isValidFn: () => (!newDirty || canCreate) && (!editDirty || canSaveEdit),
@@ -338,7 +338,7 @@ export const useNotesController = ({
 					location.routeId ===
 						resolvePath(
 							studioEntry,
-							"./editor/items/$itemUid/detail/$sectionId",
+							"./items/$itemUid/detail/$sectionId",
 							"preserve",
 						) &&
 					"projectId" in location.params &&

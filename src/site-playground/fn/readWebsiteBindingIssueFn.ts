@@ -25,9 +25,9 @@ export const readWebsiteBindingIssueFn = (
 
 	if (target.kind === "board")
 		return playground.boards[target.slot] === undefined
-			? `Template “${target.slot}”: expected exactly one Template with this name. Fix its title in the Editor.`
+			? `Template “${target.slot}”: expected exactly one Template with this name. Fix its title in the Studio.`
 			: undefined;
 	return playground.production === undefined
-		? "Production: name one Template “line”, place Item UID “line” exactly once, and give it Line UID “line-start”. Fix it in the Editor."
+		? "Production: name one Template “line”, place Item UID “line” exactly once, and give it Line UID “line-start”. Fix it in the Studio."
 		: undefined;
 };

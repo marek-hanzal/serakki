@@ -1,7 +1,7 @@
 import { match } from "ts-pattern";
 import { GraphNodeReference } from "~/graph/ui/GraphNodeReference";
 import { ArrowRight, GitBranch, LoaderCircle, TriangleAlert } from "lucide-react";
-import type { EditorGraphQueryState } from "~/graph/type/EditorGraphQueryState";
+import type { StudioGraphQueryState } from "~/graph/type/StudioGraphQueryState";
 import { GraphEdgeRow } from "~/graph/ui/GraphEdgeRow";
 import { useTranslator } from "~/translation/ui/useTranslator";
 import { Status } from "~/ui/ui/Status";
@@ -11,7 +11,7 @@ export const GraphQueryResult = ({
 	state,
 	showPaths = false,
 }: {
-	readonly state: EditorGraphQueryState;
+	readonly state: StudioGraphQueryState;
 	readonly showPaths?: boolean;
 }) => {
 	const translator = useTranslator();
@@ -48,12 +48,12 @@ export const GraphQueryResult = ({
 			({ result }) => (
 				<div
 					className="ak-list grid content-start gap-2"
-					data-ui="EditorGraphResult"
+					data-ui="StudioGraphResult"
 				>
 					{result.truncated ? (
 						<p
 							className="text-sm text-muted"
-							data-ui="EditorGraphTruncated"
+							data-ui="StudioGraphTruncated"
 						>
 							{translator.textFn("Only part of the graph is shown.")}{" "}
 							{result.reasons
@@ -86,7 +86,7 @@ export const GraphQueryResult = ({
 					{showPaths && result.paths.length > 0 ? (
 						<details
 							className="rounded-lg border border-line p-3"
-							data-ui="EditorGraphPaths"
+							data-ui="StudioGraphPaths"
 							open
 						>
 							<summary className="cursor-pointer text-sm font-semibold">

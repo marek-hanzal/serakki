@@ -4,7 +4,7 @@ import { expect, it } from "vitest";
 import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
 import { createMemoryProjectRepositoryFx } from "~/project-authoring/fx/createMemoryProjectRepositoryFx";
 import { requireConfigItem } from "~test/game-config/support/requireConfigItem";
-import { editorTestPayload } from "~test/project-authoring/support/editorTestPayload";
+import { studioTestPayload } from "~test/project-authoring/support/studioTestPayload";
 import { createTestOggOpusBytesFn } from "~test/game-config-resource/support/createTestOggOpusBytesFn";
 
 it("rejects Item resource admission in both memory write paths without mutating the canonical project or resource bodies", async () => {
@@ -19,8 +19,8 @@ it("rejects Item resource admission in both memory write paths without mutating 
 				major: 1,
 				minor: 0,
 			},
-			config: editorTestPayload.config,
-			resources: editorTestPayload.resources,
+			config: studioTestPayload.config,
+			resources: studioTestPayload.resources,
 		}),
 	);
 	const resources = repository.readResourcesFn();
@@ -111,7 +111,7 @@ it.each([
 		);
 		const project = await Effect.runPromise(
 			repository.createProjectFx({
-				...editorTestPayload,
+				...studioTestPayload,
 				version: {
 					major: 1,
 					minor: 0,
@@ -176,7 +176,7 @@ it("preserves unchanged unfinished audio sections while admitting typed repairs 
 				minor: 0,
 			},
 			config: {
-				...editorTestPayload.config,
+				...studioTestPayload.config,
 				music: {
 					playlist: [
 						"missing-track",
@@ -189,7 +189,7 @@ it("preserves unchanged unfinished audio sections while admitting typed repairs 
 				},
 			},
 			resources: [
-				...editorTestPayload.resources,
+				...studioTestPayload.resources,
 				{
 					uid: "track",
 					type: "music",

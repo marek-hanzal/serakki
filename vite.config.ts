@@ -120,7 +120,7 @@ export default defineConfig(({ command }) => {
 					"/register/unavailable",
 					"/register/setup-failed",
 					"/board-demo",
-					"/editor-demo",
+					"/studio-demo",
 					"/production-demo",
 				].map((path) => ({
 					path,

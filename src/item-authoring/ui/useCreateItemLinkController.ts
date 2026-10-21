@@ -10,8 +10,8 @@ import {
 	type MouseEventHandler,
 	type RefObject,
 } from "react";
-import { useEditorShellNavigation } from "~/authoring-shell/ui/useEditorShellNavigation";
-import { useStudioEntry } from "~/editor-entry/ui/useStudioEntry";
+import { useStudioShellNavigation } from "~/authoring-shell/ui/useStudioShellNavigation";
+import { useStudioEntry } from "~/studio-entry/ui/useStudioEntry";
 import { useSectionShortcuts } from "~/ui/ui/useSectionShortcuts";
 
 export namespace useCreateItemLinkController {
@@ -36,7 +36,7 @@ export const useCreateItemLinkController = (
 ): useCreateItemLinkController.Output => {
 	const studioEntry = useStudioEntry();
 	const router = useRouter();
-	const navigation = useEditorShellNavigation();
+	const navigation = useStudioShellNavigation();
 	const owner = useMemo(
 		() => ({
 			active: false,
@@ -63,7 +63,7 @@ export const useCreateItemLinkController = (
 		if (!owner.active || !navigation.enabled || !navigation.canNavigateFn()) return false;
 		const routeId = resolvePath(
 			studioEntry,
-			resourceUid === undefined ? "./editor/items/list" : "./artwork/$resourceUid/detail",
+			resourceUid === undefined ? "./items/list" : "./artwork/$resourceUid/detail",
 			"preserve",
 		);
 		// Pending replacement or departure retires the source before its anchor is unmounted.

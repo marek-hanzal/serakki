@@ -8,7 +8,7 @@ import { saveWithRepositoryFx } from "~/item-authoring/fx/saveWithRepositoryFx";
 import type { CreateItemInputSchema } from "~/authoring-mcp/schema/CreateItemInputSchema";
 import { notifyProjectChangedFx } from "~/authoring-mcp/fx/notifyProjectChangedFx";
 
-/** Creates one item from the same draft and persistence path as the Editor UI. */
+/** Creates one item from the same draft and persistence path as the Studio UI. */
 export const createItemFx = Effect.fn("createItemFx")(function* ({
 	input,
 	notifyProjectChangedFn,

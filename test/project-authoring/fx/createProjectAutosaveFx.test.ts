@@ -3,7 +3,7 @@ import { Deferred, Effect, Fiber } from "effect";
 import { TestClock } from "effect/testing";
 import { createProjectAutosaveFx } from "~/project-authoring/fx/createProjectAutosaveFx";
 import { createMemoryProjectRepositoryFx } from "~/project-authoring/fx/createMemoryProjectRepositoryFx";
-import { editorTestPayload } from "~test/project-authoring/support/editorTestPayload";
+import { studioTestPayload } from "~test/project-authoring/support/studioTestPayload";
 
 const snapshotFx = Effect.gen(function* () {
 	const repository = yield* createMemoryProjectRepositoryFx({
@@ -14,8 +14,8 @@ const snapshotFx = Effect.gen(function* () {
 			major: 1,
 			minor: 0,
 		},
-		config: editorTestPayload.config,
-		resources: editorTestPayload.resources,
+		config: studioTestPayload.config,
+		resources: studioTestPayload.resources,
 	});
 	const snapshot = yield* repository.readSnapshotFx(project.projectId);
 	if (snapshot === null) return yield* Effect.die(new Error("Missing snapshot fixture."));
@@ -53,8 +53,8 @@ it.effect(
 					major: 1,
 					minor: 0,
 				},
-				config: editorTestPayload.config,
-				resources: editorTestPayload.resources,
+				config: studioTestPayload.config,
+				resources: studioTestPayload.resources,
 			});
 			const item = project.config.itemById.get("water");
 			if (item === undefined) return yield* Effect.die(new Error("Missing Item fixture."));

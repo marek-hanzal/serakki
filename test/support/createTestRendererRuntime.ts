@@ -1,11 +1,11 @@
-import { EditorProjectDirectoryHost } from "~/project-authoring/service/EditorProjectDirectoryHost";
-import { createElectronEditorProjectDirectoryHostFx } from "~/project-authoring/fx/createElectronEditorProjectDirectoryHostFx";
+import { StudioProjectDirectoryHost } from "~/project-authoring/service/StudioProjectDirectoryHost";
+import { createElectronStudioProjectDirectoryHostFx } from "~/project-authoring/fx/createElectronStudioProjectDirectoryHostFx";
 import { GameDirectorySelection } from "~/game-catalog/service/GameDirectorySelection";
 import { createElectronGameDirectorySelectionFx } from "~/game-catalog/fx/createElectronGameDirectorySelectionFx";
 import { DiagnosticsFiles } from "~/application-diagnostics/service/DiagnosticsFiles";
 import { createElectronDiagnosticsFilesFx } from "~/application-diagnostics/fx/createElectronDiagnosticsFilesFx";
 import { readTestRendererApiFn } from "~test/support/readTestRendererApiFn";
-import { EditorLayer } from "~/authoring-session/layer/EditorLayer";
+import { StudioLayer } from "~/authoring-session/layer/StudioLayer";
 import { ProjectResourceUrls } from "~/project-resource/service/ProjectResourceUrls";
 import { createHttpProjectResourceUrlsFx } from "~/project-resource/fx/createHttpProjectResourceUrlsFx";
 import { scheduleTask } from "@effect/atom-react";
@@ -13,34 +13,34 @@ import { Effect, Layer, ManagedRuntime } from "effect";
 import * as AtomRegistry from "effect/reactivity/AtomRegistry";
 
 import { ProjectRepository } from "~/project-authoring/service/ProjectRepository";
-import { EditorBuildRepository } from "~/editor-build/service/EditorBuildRepository";
+import { StudioBuildRepository } from "~/studio-build/service/StudioBuildRepository";
 import { ProjectRepositoryError } from "~/project-authoring/error/ProjectRepositoryError";
 import { type ProjectRepositoryOperation } from "~/project-authoring/type/ProjectRepositoryOperation";
-import { EditorUnsavedChanges } from "~/authoring-session/service/EditorUnsavedChanges";
-import { EditorUnsavedChangesOwnerAtom } from "~/authoring-session/atom/EditorUnsavedChangesOwnerAtom";
-import { createEditorUnsavedChangesOwnerFx } from "~/authoring-session/fx/createEditorUnsavedChangesOwnerFx";
+import { StudioUnsavedChanges } from "~/authoring-session/service/StudioUnsavedChanges";
+import { StudioUnsavedChangesOwnerAtom } from "~/authoring-session/atom/StudioUnsavedChangesOwnerAtom";
+import { createStudioUnsavedChangesOwnerFx } from "~/authoring-session/fx/createStudioUnsavedChangesOwnerFx";
 import * as Atom from "effect/reactivity/Atom";
 import { GameEngineResourceLayer } from "~/installed-game/layer/GameEngineResourceLayer";
 import type { InstalledGameEngineResource } from "~/installed-game/type/InstalledGameEngineResource";
 import { GameEngineResourceFx } from "~/installed-game/service/GameEngineResourceFx";
-import { UnusedEditorProjectRepository } from "~test/support/UnusedEditorProjectRepository";
+import { UnusedStudioProjectRepository } from "~test/support/UnusedStudioProjectRepository";
 import { createProjectWriteAdmissionFx } from "~/project-authoring/fx/createProjectWriteAdmissionFx";
 import { ProjectWriteAdmission } from "~/project-authoring/service/ProjectWriteAdmission";
 
-import { EditorProjectHost } from "~/project-authoring/service/EditorProjectHost";
-import { createTestEditorProjectHostFx } from "~test/support/fx/createTestEditorProjectHostFx";
-import { EditorProjectTransfer } from "~/project-authoring/service/EditorProjectTransfer";
-import { createElectronEditorProjectTransferFx } from "~/project-authoring/fx/createElectronEditorProjectTransferFx";
-import { EditorProjectDirectories } from "~/project-authoring/service/EditorProjectDirectories";
-import { createTestEditorProjectDirectoriesFx } from "~test/support/fx/createTestEditorProjectDirectoriesFx";
-import { EditorMcp } from "~/authoring-mcp/service/EditorMcp";
-import { createTestEditorMcpFx } from "~test/support/fx/createTestEditorMcpFx";
-import { EditorResourceFiles } from "~/resource-authoring/service/EditorResourceFiles";
-import { createTestEditorResourceFilesFx } from "~test/support/fx/createTestEditorResourceFilesFx";
-import { EditorBuildExport } from "~/editor-build/service/EditorBuildExport";
-import { createElectronEditorBuildExportFx } from "~/editor-build/fx/createElectronEditorBuildExportFx";
-import { EditorBoardGameResource } from "~/editor-board/service/EditorBoardGameResource";
-import { EditorBoardGameResourceOwnerAtom } from "~/editor-board/atom/EditorBoardGameResourceOwnerAtom";
+import { StudioProjectHost } from "~/project-authoring/service/StudioProjectHost";
+import { createTestStudioProjectHostFx } from "~test/support/fx/createTestStudioProjectHostFx";
+import { StudioProjectTransfer } from "~/project-authoring/service/StudioProjectTransfer";
+import { createElectronStudioProjectTransferFx } from "~/project-authoring/fx/createElectronStudioProjectTransferFx";
+import { StudioProjectDirectories } from "~/project-authoring/service/StudioProjectDirectories";
+import { createTestStudioProjectDirectoriesFx } from "~test/support/fx/createTestStudioProjectDirectoriesFx";
+import { StudioMcp } from "~/authoring-mcp/service/StudioMcp";
+import { createTestStudioMcpFx } from "~test/support/fx/createTestStudioMcpFx";
+import { StudioResourceFiles } from "~/resource-authoring/service/StudioResourceFiles";
+import { createTestStudioResourceFilesFx } from "~test/support/fx/createTestStudioResourceFilesFx";
+import { StudioBuildExport } from "~/studio-build/service/StudioBuildExport";
+import { createElectronStudioBuildExportFx } from "~/studio-build/fx/createElectronStudioBuildExportFx";
+import { StudioBoardGameResource } from "~/studio-board/service/StudioBoardGameResource";
+import { StudioBoardGameResourceOwnerAtom } from "~/studio-board/atom/StudioBoardGameResourceOwnerAtom";
 
 import { GameDirectoryCatalog } from "~/game-catalog/service/GameDirectoryCatalog";
 import { createGameDirectoryCatalogFx } from "~/game-catalog/fx/createGameDirectoryCatalogFx";
@@ -98,53 +98,53 @@ export interface TestRendererRuntimeProps {
 	readonly appearanceAccentPreferences?: AppearanceAccentPreferences;
 	readonly windowModePreferences?: WindowModePreferences;
 	readonly projectResourceUrls?: ProjectResourceUrls;
-	readonly editorBoardGameResource?: EditorBoardGameResource;
+	readonly studioBoardGameResource?: StudioBoardGameResource;
 	/** Null deliberately omits a capability; undefined retains the native test default. */
-	readonly editorProjectHost?: EditorProjectHost.Service | null;
-	readonly editorProjectTransfer?: EditorProjectTransfer.Service | null;
-	readonly editorProjectDirectories?: EditorProjectDirectories.Service | null;
-	readonly editorProjectDirectoryHost?: EditorProjectDirectoryHost;
-	readonly editorMcp?: EditorMcp.Service | null;
-	readonly editorResourceFiles?: EditorResourceFiles.Service | null;
-	readonly editorBuildExport?: EditorBuildExport.Service | null;
+	readonly studioProjectHost?: StudioProjectHost.Service | null;
+	readonly studioProjectTransfer?: StudioProjectTransfer.Service | null;
+	readonly studioProjectDirectories?: StudioProjectDirectories.Service | null;
+	readonly studioProjectDirectoryHost?: StudioProjectDirectoryHost;
+	readonly studioMcp?: StudioMcp.Service | null;
+	readonly studioResourceFiles?: StudioResourceFiles.Service | null;
+	readonly studioBuildExport?: StudioBuildExport.Service | null;
 	readonly clearSaveFx?: Parameters<typeof GameEngineResourceLayer>[0]["clearSaveFx"];
 	readonly createResourceFx: (
 		packageId: string,
 	) => Effect.Effect<InstalledGameEngineResource, unknown>;
-	readonly editorBuildRepository?: EditorBuildRepository.Service | null;
-	readonly editorProjectRepository?: ProjectRepository.Service;
+	readonly studioBuildRepository?: StudioBuildRepository.Service | null;
+	readonly studioProjectRepository?: ProjectRepository.Service;
 }
 
-const unavailableEditorProjectRepositoryFx = (operation: ProjectRepositoryOperation) =>
+const unavailableStudioProjectRepositoryFx = (operation: ProjectRepositoryOperation) =>
 	Effect.fail(
 		new ProjectRepositoryError({
 			operation,
-			message: "This test did not provide an editor project repository.",
+			message: "This test did not provide a Studio project repository.",
 		}),
 	);
 
-/** Fail-fast default for tests which do not exercise editor persistence. */
-export const UnavailableEditorProjectRepository: ProjectRepository.Service = {
-	...UnusedEditorProjectRepository,
+/** Fail-fast default for tests which do not exercise Studio persistence. */
+export const UnavailableStudioProjectRepository: ProjectRepository.Service = {
+	...UnusedStudioProjectRepository,
 	awaitIdleFx: Effect.void,
-	createProjectFx: () => unavailableEditorProjectRepositoryFx("create-project"),
-	listProjectsFx: unavailableEditorProjectRepositoryFx("list-projects"),
-	readProjectFx: () => unavailableEditorProjectRepositoryFx("read-project"),
-	replaceConfigFx: () => unavailableEditorProjectRepositoryFx("replace-config"),
-	replaceResourceFx: () => unavailableEditorProjectRepositoryFx("replace-resource"),
-	deleteItemFx: () => unavailableEditorProjectRepositoryFx("delete-item"),
-	upsertItemFx: () => unavailableEditorProjectRepositoryFx("upsert-item"),
+	createProjectFx: () => unavailableStudioProjectRepositoryFx("create-project"),
+	listProjectsFx: unavailableStudioProjectRepositoryFx("list-projects"),
+	readProjectFx: () => unavailableStudioProjectRepositoryFx("read-project"),
+	replaceConfigFx: () => unavailableStudioProjectRepositoryFx("replace-config"),
+	replaceResourceFx: () => unavailableStudioProjectRepositoryFx("replace-resource"),
+	deleteItemFx: () => unavailableStudioProjectRepositoryFx("delete-item"),
+	upsertItemFx: () => unavailableStudioProjectRepositoryFx("upsert-item"),
 };
 
-const UnavailableEditorBuildRepository: EditorBuildRepository.Service = {
-	buildProjectFx: () => Effect.die("This test did not provide an Editor Build repository."),
-	saveBuildVersionFx: () => Effect.die("This test did not provide an Editor Build repository."),
+const UnavailableStudioBuildRepository: StudioBuildRepository.Service = {
+	buildProjectFx: () => Effect.die("This test did not provide a Studio Build repository."),
+	saveBuildVersionFx: () => Effect.die("This test did not provide a Studio Build repository."),
 };
 
 /** Creates one isolated renderer runtime with fresh Atom and Game lifecycle authorities. */
 export const createTestRendererRuntime = ({
-	editorProjectDirectoryHost = Effect.runSync(
-		createElectronEditorProjectDirectoryHostFx(() => readTestRendererApiFn().editor),
+	studioProjectDirectoryHost = Effect.runSync(
+		createElectronStudioProjectDirectoryHostFx(() => readTestRendererApiFn().studio),
 	),
 	diagnosticsFiles = Effect.runSync(
 		createElectronDiagnosticsFilesFx(() => readTestRendererApiFn().diagnostics),
@@ -186,30 +186,30 @@ export const createTestRendererRuntime = ({
 	),
 	clearSaveFx = () => Effect.void,
 	createResourceFx,
-	editorProjectHost = Effect.runSync(
-		createTestEditorProjectHostFx(() => readTestRendererApiFn().editor),
+	studioProjectHost = Effect.runSync(
+		createTestStudioProjectHostFx(() => readTestRendererApiFn().studio),
 	),
-	editorProjectTransfer = Effect.runSync(
-		createElectronEditorProjectTransferFx(() => readTestRendererApiFn().editor),
+	studioProjectTransfer = Effect.runSync(
+		createElectronStudioProjectTransferFx(() => readTestRendererApiFn().studio),
 	),
-	editorProjectDirectories = Effect.runSync(
-		createTestEditorProjectDirectoriesFx(() => readTestRendererApiFn().editor),
+	studioProjectDirectories = Effect.runSync(
+		createTestStudioProjectDirectoriesFx(() => readTestRendererApiFn().studio),
 	),
-	editorMcp = Effect.runSync(createTestEditorMcpFx(() => readTestRendererApiFn().editorMcp)),
-	editorResourceFiles = Effect.runSync(
-		createTestEditorResourceFilesFx(() => readTestRendererApiFn()),
+	studioMcp = Effect.runSync(createTestStudioMcpFx(() => readTestRendererApiFn().studioMcp)),
+	studioResourceFiles = Effect.runSync(
+		createTestStudioResourceFilesFx(() => readTestRendererApiFn()),
 	),
-	editorBuildExport = Effect.runSync(
-		createElectronEditorBuildExportFx(() => readTestRendererApiFn().editor),
+	studioBuildExport = Effect.runSync(
+		createElectronStudioBuildExportFx(() => readTestRendererApiFn().studio),
 	),
-	editorBuildRepository = UnavailableEditorBuildRepository,
-	editorProjectRepository = UnavailableEditorProjectRepository,
+	studioBuildRepository = UnavailableStudioBuildRepository,
+	studioProjectRepository = UnavailableStudioProjectRepository,
 	projectResourceUrls = Effect.runSync(
 		createHttpProjectResourceUrlsFx({
 			baseUrl: "http://localhost/api",
 		}),
 	),
-	editorBoardGameResource,
+	studioBoardGameResource,
 	directoryCatalog,
 	rendererLifecycle,
 	soundPreferences = Effect.runSync(
@@ -228,37 +228,37 @@ export const createTestRendererRuntime = ({
 	const atomRegistry = AtomRegistry.make({
 		scheduleTask,
 	});
-	const editorCoreLayer = (
-		editorBoardGameResource === undefined
-			? EditorLayer
+	const studioCoreLayer = (
+		studioBoardGameResource === undefined
+			? StudioLayer
 			: Layer.mergeAll(
 					Layer.effect(ProjectWriteAdmission, createProjectWriteAdmissionFx),
 					Layer.effect(
-						EditorBoardGameResource,
+						StudioBoardGameResource,
 						Effect.acquireRelease(
-							Effect.succeed(editorBoardGameResource).pipe(
+							Effect.succeed(studioBoardGameResource).pipe(
 								Effect.tap((owner) =>
-									Atom.set(EditorBoardGameResourceOwnerAtom, owner),
+									Atom.set(StudioBoardGameResourceOwnerAtom, owner),
 								),
 							),
 							(owner) =>
 								owner.shutdownFx.pipe(
 									Effect.catchCause((cause) => Effect.die(cause)),
 									Effect.ensuring(
-										Atom.set(EditorBoardGameResourceOwnerAtom, undefined),
+										Atom.set(StudioBoardGameResourceOwnerAtom, undefined),
 									),
 								),
 						),
 					),
 					Layer.effect(
-						EditorUnsavedChanges,
+						StudioUnsavedChanges,
 						Effect.acquireRelease(
-							createEditorUnsavedChangesOwnerFx().pipe(
+							createStudioUnsavedChangesOwnerFx().pipe(
 								Effect.tap((owner) =>
-									Atom.set(EditorUnsavedChangesOwnerAtom, owner),
+									Atom.set(StudioUnsavedChangesOwnerAtom, owner),
 								),
 							),
-							() => Atom.set(EditorUnsavedChangesOwnerAtom, undefined),
+							() => Atom.set(StudioUnsavedChangesOwnerAtom, undefined),
 						),
 					),
 				)
@@ -273,7 +273,7 @@ export const createTestRendererRuntime = ({
 	);
 	const rendererRuntime = ManagedRuntime.make(
 		Layer.mergeAll(
-			Layer.succeed(EditorProjectDirectoryHost, editorProjectDirectoryHost),
+			Layer.succeed(StudioProjectDirectoryHost, studioProjectDirectoryHost),
 			Layer.succeed(DiagnosticsFiles, diagnosticsFiles),
 			Layer.succeed(GameDirectorySelection, gameDirectorySelection),
 			Layer.succeed(AtomRegistry.AtomRegistry, atomRegistry),
@@ -311,27 +311,27 @@ export const createTestRendererRuntime = ({
 			Layer.succeed(CheatAvailabilityPreferences, cheatAvailabilityPreferences),
 			Layer.succeed(AppearanceAccentPreferences, appearanceAccentPreferences),
 			Layer.succeed(WindowModePreferences, windowModePreferences),
-			editorBuildRepository === null
+			studioBuildRepository === null
 				? Layer.empty
-				: Layer.succeed(EditorBuildRepository, editorBuildRepository),
-			editorProjectHost === null
+				: Layer.succeed(StudioBuildRepository, studioBuildRepository),
+			studioProjectHost === null
 				? Layer.empty
-				: Layer.succeed(EditorProjectHost, editorProjectHost),
-			editorProjectTransfer === null
+				: Layer.succeed(StudioProjectHost, studioProjectHost),
+			studioProjectTransfer === null
 				? Layer.empty
-				: Layer.succeed(EditorProjectTransfer, editorProjectTransfer),
-			editorProjectDirectories === null
+				: Layer.succeed(StudioProjectTransfer, studioProjectTransfer),
+			studioProjectDirectories === null
 				? Layer.empty
-				: Layer.succeed(EditorProjectDirectories, editorProjectDirectories),
-			editorMcp === null ? Layer.empty : Layer.succeed(EditorMcp, editorMcp),
-			editorResourceFiles === null
+				: Layer.succeed(StudioProjectDirectories, studioProjectDirectories),
+			studioMcp === null ? Layer.empty : Layer.succeed(StudioMcp, studioMcp),
+			studioResourceFiles === null
 				? Layer.empty
-				: Layer.succeed(EditorResourceFiles, {
-						...editorResourceFiles,
+				: Layer.succeed(StudioResourceFiles, {
+						...studioResourceFiles,
 						replaceResourceFx:
-							editorResourceFiles.replaceResourceFx ??
+							studioResourceFiles.replaceResourceFx ??
 							(({ projectId, expectedRevision, resourceUid, title, type, file }) =>
-								editorProjectRepository.replaceResourceFx({
+								studioProjectRepository.replaceResourceFx({
 									projectId,
 									expectedRevision,
 									resourceUid,
@@ -344,12 +344,12 @@ export const createTestRendererRuntime = ({
 									},
 								})),
 					}),
-			editorBuildExport === null
+			studioBuildExport === null
 				? Layer.empty
-				: Layer.succeed(EditorBuildExport, editorBuildExport),
-			Layer.succeed(ProjectRepository, editorProjectRepository),
+				: Layer.succeed(StudioBuildExport, studioBuildExport),
+			Layer.succeed(ProjectRepository, studioProjectRepository),
 			Layer.succeed(ProjectResourceUrls, projectResourceUrls),
-			editorCoreLayer,
+			studioCoreLayer,
 			GameEngineResourceLayer({
 				clearSaveFx,
 				createResourceFx,

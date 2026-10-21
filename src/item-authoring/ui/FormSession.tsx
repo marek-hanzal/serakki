@@ -1,4 +1,4 @@
-import { useStudioEntry } from "~/editor-entry/ui/useStudioEntry";
+import { useStudioEntry } from "~/studio-entry/ui/useStudioEntry";
 import { useItemSectionShortcuts } from "~/item-authoring/ui/useItemSectionShortcuts";
 import { ItemSectionDisableControl } from "~/item-authoring/ui/ItemSectionDisableControl";
 import { ItemHeaderTitle } from "~/item-authoring/ui/ItemHeaderTitle";
@@ -7,19 +7,19 @@ import { useTranslator } from "~/translation/ui/useTranslator";
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import { useMemo, type PropsWithChildren } from "react";
 import { match } from "ts-pattern";
-import { useEditorProject } from "~/authoring-session/ui/useEditorProject";
-import { EditorDraftUnavailableNotice } from "~/authoring-session/ui/EditorDraftUnavailableNotice";
+import { useStudioProject } from "~/authoring-session/ui/useStudioProject";
+import { StudioDraftUnavailableNotice } from "~/authoring-session/ui/StudioDraftUnavailableNotice";
 import { useItemFormNavigation } from "~/item-authoring/ui/useItemFormNavigation";
-import { EditorSectionBar } from "~/authoring-shell/ui/EditorSectionBar";
-import { EditorPageHelp } from "~/authoring-shell/ui/EditorPageHelp";
-import { EditorFormSectionPage } from "~/editor-control/ui/EditorFormSectionPage";
+import { StudioSectionBar } from "~/authoring-shell/ui/StudioSectionBar";
+import { StudioPageHelp } from "~/authoring-shell/ui/StudioPageHelp";
+import { StudioFormSectionPage } from "~/studio-control/ui/StudioFormSectionPage";
 import { ItemSectionHelp } from "~/item-authoring/ui/ItemSectionHelp";
 import { FormProvider } from "~/item-authoring/ui/FormProvider";
 import { SectionLink } from "~/item-authoring/ui/SectionLink";
 import type { OptionalCapability } from "~/item-authoring/type/OptionalCapability";
 import type { SectionId } from "~/item-authoring/type/SectionId";
 import { readSectionsFn } from "~/item-authoring/fn/readSectionsFn";
-import { EditorHistoryBackButton } from "~/authoring-shell/ui/EditorHistoryBackButton";
+import { StudioHistoryBackButton } from "~/authoring-shell/ui/StudioHistoryBackButton";
 import { useFormController } from "~/item-authoring/ui/useFormController";
 import { NotFound } from "~/item-authoring/ui/NotFound";
 
@@ -61,7 +61,7 @@ export const FormSession = ({
 	const studioEntry = useStudioEntry();
 
 	const translator = useTranslator();
-	const project = useEditorProject();
+	const project = useStudioProject();
 	useItemSectionShortcuts({
 		enabled: true,
 		destination: "form",
@@ -129,18 +129,18 @@ export const FormSession = ({
 		<FormProvider value={context}>
 			<section
 				className="h-full min-h-0"
-				data-ui="EditorItemForm"
+				data-ui="StudioItemForm"
 				data-ui-item-section={sectionId}
 				ref={controller.rootRef}
 			>
-				<EditorFormSectionPage
+				<StudioFormSectionPage
 					confirmation={controller.confirmation}
 					contentMode={sectionId === "artwork" ? "viewport" : "scroll"}
 					discardFn={discardFn}
 					error={controller.error}
 					notice={
 						controller.missing ? (
-							<EditorDraftUnavailableNotice dataUi="EditorItemDeletedNotice" />
+							<StudioDraftUnavailableNotice dataUi="StudioItemDeletedNotice" />
 						) : undefined
 					}
 					rootCard={sectionId === "identity"}
@@ -149,17 +149,17 @@ export const FormSession = ({
 					saving={controller.isSaving}
 					leading={
 						isNew ? (
-							<EditorHistoryBackButton
+							<StudioHistoryBackButton
 								from={studioEntry}
-								to="./editor/items/list"
+								to="./items/list"
 								params={{
 									projectId: params.projectId,
 								}}
 							/>
 						) : (
-							<EditorHistoryBackButton
+							<StudioHistoryBackButton
 								from={studioEntry}
-								to="./editor/items/$itemUid/detail/$sectionId"
+								to="./items/$itemUid/detail/$sectionId"
 								params={{
 									...params,
 									sectionId,
@@ -188,7 +188,7 @@ export const FormSession = ({
 						</controller.form.Subscribe>
 					}
 					secondaryNavigation={
-						<EditorSectionBar
+						<StudioSectionBar
 							actions={match(sectionId)
 								.with(
 									"production",
@@ -201,7 +201,7 @@ export const FormSession = ({
 									),
 								)
 								.otherwise(() => undefined)}
-							help={help === undefined ? undefined : <EditorPageHelp {...help} />}
+							help={help === undefined ? undefined : <StudioPageHelp {...help} />}
 						>
 							{sections.map((candidate) => (
 								<SectionLink
@@ -214,11 +214,11 @@ export const FormSession = ({
 									section={candidate}
 								/>
 							))}
-						</EditorSectionBar>
+						</StudioSectionBar>
 					}
 				>
 					{children}
-				</EditorFormSectionPage>
+				</StudioFormSectionPage>
 			</section>
 		</FormProvider>
 	);

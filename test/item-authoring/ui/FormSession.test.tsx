@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
-import { useTestEditorProjectSearch } from "~test/authoring-session/support/useTestEditorProjectSearch";
+import { useTestStudioProjectSearch } from "~test/authoring-session/support/useTestStudioProjectSearch";
 import { TestRendererLayer } from "~test/support/layer/TestRendererLayer";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import { Effect } from "effect";
@@ -29,8 +29,8 @@ type MockButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
 };
 
 // Local draft/section wiring borrows open Shell admission; the actual-Shell suite owns command exclusion.
-vi.mock("~/authoring-shell/ui/useEditorShellNavigation", () => ({
-	useEditorShellNavigation: () => ({
+vi.mock("~/authoring-shell/ui/useStudioShellNavigation", () => ({
+	useStudioShellNavigation: () => ({
 		enabled: true,
 		canNavigateFn: () => true,
 	}),
@@ -51,8 +51,8 @@ vi.mock("@tanstack/react-router", async (importOriginal) => {
 	const original = await importOriginal<typeof import("@tanstack/react-router")>();
 	return {
 		...original,
-		useLocation: () => "/desktop/studio/editor-test/editor/items/item/detail/identity",
-		useMatches: () => "/desktop/studio/editor-test/editor/items/item/detail/identity",
+		useLocation: () => "/desktop/studio/studio-test/items/item/detail/identity",
+		useMatches: () => "/desktop/studio/studio-test/items/item/detail/identity",
 		useNavigate: () => state.navigate,
 		useRouter: () => sectionRouter,
 	};
@@ -102,14 +102,14 @@ vi.mock("~/ui/ui/PrimaryButton", () => ({
 		),
 }));
 
-vi.mock("~/authoring-shell/ui/EditorHistoryBackButton", () => ({
-	EditorHistoryBackButton: ({ children }: { readonly children?: ReactNode }) =>
+vi.mock("~/authoring-shell/ui/StudioHistoryBackButton", () => ({
+	StudioHistoryBackButton: ({ children }: { readonly children?: ReactNode }) =>
 		createElement("span", null, children),
 }));
 
 // Routed help has its own real-Router lifecycle proof; this fixture owns the authoring draft.
-vi.mock("~/authoring-shell/ui/EditorPageHelp", () => ({
-	EditorPageHelp: () => null,
+vi.mock("~/authoring-shell/ui/StudioPageHelp", () => ({
+	StudioPageHelp: () => null,
 }));
 
 const state = vi.hoisted(() => {
@@ -135,13 +135,13 @@ const state = vi.hoisted(() => {
 	};
 });
 
-vi.mock("~/authoring-session/ui/useEditorUnsavedChangesRegistration", () => ({
-	useEditorUnsavedChangesRegistration: (session: typeof state.unsavedSession) => {
+vi.mock("~/authoring-session/ui/useStudioUnsavedChangesRegistration", () => ({
+	useStudioUnsavedChangesRegistration: (session: typeof state.unsavedSession) => {
 		state.unsavedSession = session;
 	},
 }));
-vi.mock("~/authoring-session/ui/useEditorUnsavedChangesOwner", () => ({
-	useEditorUnsavedChangesOwner: () => ({
+vi.mock("~/authoring-session/ui/useStudioUnsavedChangesOwner", () => ({
+	useStudioUnsavedChangesOwner: () => ({
 		requestLeaveFn: async () => {
 			const allowed = await state.requestLeave();
 			if (allowed && state.unsavedSession?.isDirtyFn()) state.unsavedSession.discardFn();
@@ -157,7 +157,7 @@ const sectionRouter = {
 	},
 	matchRoutes: () => [
 		{
-			routeId: "/desktop/studio/$projectId/editor/items/$itemUid/form",
+			routeId: "/desktop/studio/$projectId/items/$itemUid/form",
 			params: {
 				projectId: state.project?.projectId,
 				itemUid: "item:water",
@@ -167,11 +167,11 @@ const sectionRouter = {
 	],
 };
 
-vi.mock("~/authoring-session/ui/useEditorProject", () => ({
-	useEditorProject: () => state.project,
+vi.mock("~/authoring-session/ui/useStudioProject", () => ({
+	useStudioProject: () => state.project,
 }));
-vi.mock("~/authoring-session/ui/useEditorProjectSearch", () => ({
-	useEditorProjectSearch: () => useTestEditorProjectSearch(state.project),
+vi.mock("~/authoring-session/ui/useStudioProjectSearch", () => ({
+	useStudioProjectSearch: () => useTestStudioProjectSearch(state.project),
 }));
 
 vi.mock("~/item-authoring/ui/useItemByUid", () => ({
@@ -204,12 +204,12 @@ vi.mock("~/authoring-form/ui/ResourceAutocompleteField", () => ({
 		createElement("span", null, label),
 }));
 
-vi.mock("~/authoring-form/ui/EditorItemAutocompleteField", () => ({
-	EditorItemAutocompleteField: ({ label }: { readonly label: string }) =>
+vi.mock("~/authoring-form/ui/StudioItemAutocompleteField", () => ({
+	StudioItemAutocompleteField: ({ label }: { readonly label: string }) =>
 		createElement("span", null, label),
 }));
-vi.mock("~/authoring-form/ui/EditorItemReferenceControl", () => ({
-	EditorItemReferenceControl: ({
+vi.mock("~/authoring-form/ui/StudioItemReferenceControl", () => ({
+	StudioItemReferenceControl: ({
 		error,
 		label,
 	}: {
@@ -279,8 +279,8 @@ beforeEach(() => {
 		config: prepareGameConfigFn({
 			meta: {
 				runtime: "mini",
-				id: "editor-test",
-				title: "Editor test",
+				id: "studio-test",
+				title: "Studio test",
 				board: {
 					width: 2,
 					height: 2,
@@ -299,9 +299,9 @@ beforeEach(() => {
 		}),
 	};
 	state.project = {
-		projectId: "editor-test",
+		projectId: "studio-test",
 		revision: 1,
-		title: "Editor test",
+		title: "Studio test",
 		createdAtMs: 1,
 		updatedAtMs: 1,
 		version: {
@@ -404,7 +404,7 @@ describe("item section form session", () => {
 		const title = container.querySelector<HTMLInputElement>('input[name="lines[0].title"]')!;
 		await changeInput(title, "Changed before save");
 		const add = container.querySelector<HTMLButtonElement>(
-			'[data-ui="EditorInputsCollection"] [data-ui="EditorCollectionAdd"]',
+			'[data-ui="StudioInputsCollection"] [data-ui="StudioCollectionAdd"]',
 		)!;
 		await act(async () => add.click());
 		const option = document.querySelector<HTMLButtonElement>(
@@ -479,9 +479,9 @@ describe("item section form session", () => {
 			"Unpublished water title",
 		);
 		expect(
-			container.querySelector('[data-ui="EditorItemDeletedNotice"]')?.textContent,
+			container.querySelector('[data-ui="StudioItemDeletedNotice"]')?.textContent,
 		).toContain("deleted");
-		expect(container.querySelector('[data-ui="EditorItemNotFound"]')).toBeNull();
+		expect(container.querySelector('[data-ui="StudioItemNotFound"]')).toBeNull();
 		const buttonFn = (label: string) =>
 			[
 				...container.querySelectorAll<HTMLButtonElement>("button"),
@@ -510,10 +510,10 @@ describe("item section form session", () => {
 		expect(state.navigate).toHaveBeenCalledWith(
 			expect.objectContaining({
 				from: "/desktop/studio/$projectId",
-				to: "./editor/items/$itemUid/detail/$sectionId",
+				to: "./items/$itemUid/detail/$sectionId",
 			}),
 		);
-		expect(container.querySelector('[data-ui="EditorItemNotFound"]')).not.toBeNull();
+		expect(container.querySelector('[data-ui="StudioItemNotFound"]')).not.toBeNull();
 		expect(state.saveItem).not.toHaveBeenCalled();
 	});
 });
@@ -546,7 +546,7 @@ it("generates a fresh UID when duplicating a production line", async () => {
 	setFixtureItem(configured);
 	const { container } = await render(<Probe />);
 	const duplicate = container.querySelector<HTMLButtonElement>(
-		'[data-ui="EditorProductionLinesCollection"] [data-ui="EditorCollectionDuplicate"]',
+		'[data-ui="StudioProductionLinesCollection"] [data-ui="StudioCollectionDuplicate"]',
 	);
 	if (duplicate === null) throw new Error("Missing duplicate line control.");
 	await act(async () => duplicate.click());
@@ -570,8 +570,8 @@ beforeAll(() => {
 afterAll(() => RendererRuntime.dispose());
 
 // Routed action admission is covered by the lifecycle suite; this fixture owns draft/settlement behavior.
-vi.mock("~/authoring-shell/ui/useEditorFormNavigation", () => ({
-	useEditorFormNavigation: () => ({
+vi.mock("~/authoring-shell/ui/useStudioFormNavigation", () => ({
+	useStudioFormNavigation: () => ({
 		canActFn: () => true,
 		navigateFn: (target: object, replace = false) =>
 			state.navigate({

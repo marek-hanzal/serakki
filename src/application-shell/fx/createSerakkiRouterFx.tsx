@@ -62,19 +62,19 @@ export const createSerakkiRouterFx = Effect.fn("createSerakkiRouterFx")(
 						),
 					),
 				).pipe(Effect.flatMap(Fiber.join)),
-				editorDemoActivationFx: Effect.runSync(
+				studioDemoActivationFx: Effect.runSync(
 					Effect.cached(
 						Effect.forkIn(
 							Effect.promise(
 								createClientOnlyFn(
 									() =>
 										import(
-											"~/renderer-bootstrap/fx/activateEditorDemoDocumentFx"
+											"~/renderer-bootstrap/fx/activateStudioDemoDocumentFx"
 										),
 								),
 							).pipe(
-								Effect.flatMap(({ activateEditorDemoDocumentFx }) =>
-									activateEditorDemoDocumentFx({
+								Effect.flatMap(({ activateStudioDemoDocumentFx }) =>
+									activateStudioDemoDocumentFx({
 										context: routeContext,
 										router,
 									}),
@@ -138,10 +138,10 @@ export const createSerakkiRouterFx = Effect.fn("createSerakkiRouterFx")(
 					: false,
 				scrollRestoration: true,
 				scrollToTopSelectors: [
-					'[data-scroll-restoration-id="editor-artwork-list"]',
-					'[data-scroll-restoration-id="editor-item-list"]',
-					'[data-scroll-restoration-id="editor-item-type-picker"]',
-					'[data-scroll-restoration-id="editor-section-page"]',
+					'[data-scroll-restoration-id="studio-artwork-list"]',
+					'[data-scroll-restoration-id="studio-item-list"]',
+					'[data-scroll-restoration-id="studio-item-type-picker"]',
+					'[data-scroll-restoration-id="studio-section-page"]',
 				],
 			});
 
@@ -149,7 +149,7 @@ export const createSerakkiRouterFx = Effect.fn("createSerakkiRouterFx")(
 				typeof window !== "undefined" &&
 				router
 					.getMatchedRoutes(router.parseLocation(router.history.location).pathname)[0]
-					.some((route) => route.id === "/editor-demo")
+					.some((route) => route.id === "/studio-demo")
 			) {
 				router.update({
 					context: routeContext,

@@ -1,4 +1,4 @@
-import { useStudioEntry } from "~/editor-entry/ui/useStudioEntry";
+import { useStudioEntry } from "~/studio-entry/ui/useStudioEntry";
 import { LinkButtonLink } from "~/ui/ui/LinkButtonLink";
 import { forwardRef, type ReactNode } from "react";
 import { ButtonLink } from "~/ui/ui/ButtonLink";
@@ -49,7 +49,7 @@ export const CreateItemLink = forwardRef<HTMLAnchorElement, CreateItemLinkProps>
 				onClick={controller.onClickFn}
 				from={studioEntry}
 				ref={controller.linkRef}
-				to="./editor/items/$itemUid/form/$sectionId"
+				to="./items/$itemUid/form/$sectionId"
 				params={{
 					projectId,
 					itemUid: controller.uid,

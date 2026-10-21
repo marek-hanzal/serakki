@@ -5,7 +5,7 @@ import { GameProjectManifestFileName } from "~/game-config-source/constant/GameP
 import type { ProjectPaths } from "~/project-authoring/type/ProjectPaths";
 import type { ResourceTypeSchema } from "~/game-config-resource/schema/ResourceTypeSchema";
 
-/** Resolves every fixed and identity-derived path below one Editor project root. */
+/** Resolves every fixed and identity-derived path below one Studio project root. */
 export const createProjectPathsFx = Effect.fn("createProjectPathsFx")(function* (
 	projectRoot: string,
 ) {
@@ -57,7 +57,7 @@ export const createProjectPathsFx = Effect.fn("createProjectPathsFx")(function* 
 		build: path.join(root, "build"),
 		gitignoreFile: path.join(root, ".gitignore"),
 		projectFile: path.join(root, GameProjectManifestFileName),
-		lockFile: path.join(root, "editor.lock"),
+		lockFile: path.join(root, "studio.lock"),
 		artwork,
 		image,
 		artworkFileFx: (resourceUid) => readResourceFileFx(artwork, resourceUid, ".avif"),

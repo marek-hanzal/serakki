@@ -29,8 +29,8 @@ it("fails the whole batch when an expired signing response requires unavailable 
 	const result = await Effect.runPromise(
 		fileSystem
 			.readFilesFx([
-				"editor/projects/a/project.json",
-				"editor/projects/b/project.json",
+				"studio/projects/a/project.json",
+				"studio/projects/b/project.json",
 			])
 			.pipe(Effect.result),
 	);
@@ -97,7 +97,7 @@ for (const renewalFails of [
 	it.effect(`preserves late-read expiry renewal with signing failure=${renewalFails}`, () =>
 		Effect.gen(function* () {
 			const fixture = yield* createGameGrantFixtureFx();
-			const path = "editor/projects/a/project.json";
+			const path = "studio/projects/a/project.json";
 			const started = yield* Deferred.make<void>();
 			const response = yield* Deferred.make<Response>();
 			fixture.dataFetchFn.mockImplementationOnce(() =>
@@ -160,7 +160,7 @@ it("signs 65 files in two metadata requests per operation and bounds direct S3 c
 		await new Promise<void>((resolve) => queueMicrotask(resolve));
 		try {
 			const path = new URL(String(input)).pathname;
-			expect(path).toMatch(/^\/user-files\/alice\/editor\/projects\/a\/items\//);
+			expect(path).toMatch(/^\/user-files\/alice\/studio\/projects\/a\/items\//);
 			expect(init?.credentials).toBe("omit");
 			if (init?.method === "PUT") {
 				objects.set(path, new Uint8Array(await new Response(init.body).arrayBuffer()));
@@ -184,7 +184,7 @@ it("signs 65 files in two metadata requests per operation and bounds direct S3 c
 			length: 65,
 		},
 		(_, index) => ({
-			path: `editor/projects/a/items/item-${index}.json`,
+			path: `studio/projects/a/items/item-${index}.json`,
 			bytes: new Uint8Array([
 				index,
 			]),

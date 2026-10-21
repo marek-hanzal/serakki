@@ -1,6 +1,6 @@
 import { Effect } from "effect";
 import { afterEach, expect, it } from "vitest";
-import { editorTestPayload } from "~test/project-authoring/support/editorTestPayload";
+import { studioTestPayload } from "~test/project-authoring/support/studioTestPayload";
 import {
 	cleanupMcpHarnesses,
 	connectMcpClient,
@@ -17,8 +17,8 @@ it("edits fallback dimensions without resizing templates, and revision-guards in
 				major: 1,
 				minor: 0,
 			},
-			config: editorTestPayload.config,
-			resources: editorTestPayload.resources,
+			config: studioTestPayload.config,
+			resources: studioTestPayload.resources,
 		}),
 	);
 	ownership.setProjectContextFn(created.projectId);
@@ -37,7 +37,7 @@ it("edits fallback dimensions without resizing templates, and revision-guards in
 	expect(resized.isError).not.toBe(true);
 	const readFn = () => Effect.runPromise(repository.readProjectFx(created.projectId));
 	const resizedProject = (await readFn())!;
-	expect(resizedProject.config.templates).toEqual(editorTestPayload.config.templates);
+	expect(resizedProject.config.templates).toEqual(studioTestPayload.config.templates);
 	expect(resizedProject.config.meta.board).toEqual({
 		width: 1,
 		height: 1,
@@ -74,7 +74,7 @@ it("edits fallback dimensions without resizing templates, and revision-guards in
 			templateUid: uid,
 		},
 	]);
-	expect(assignedProject.config.templates).toEqual(editorTestPayload.config.templates);
+	expect(assignedProject.config.templates).toEqual(studioTestPayload.config.templates);
 	const stale = await client.callTool({
 		name: "remove_start_space",
 		arguments: {
@@ -102,6 +102,6 @@ it("edits fallback dimensions without resizing templates, and revision-guards in
 	});
 	expect(removed.isError).not.toBe(true);
 	const final = (await readFn())!;
-	expect(final.config.start).toEqual(editorTestPayload.config.start);
-	expect(final.config.templates).toEqual(editorTestPayload.config.templates);
+	expect(final.config.start).toEqual(studioTestPayload.config.start);
+	expect(final.config.templates).toEqual(studioTestPayload.config.templates);
 });

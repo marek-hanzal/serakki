@@ -8,10 +8,10 @@ import { createProjectTestHarness } from "./support/createProjectTestHarness";
 import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
 import { readGameDirectoryFx } from "~/game-directory/fx/readGameDirectoryFx";
 
-it("filesystem Editor shares persistent resize cache without reusing a stale Build projection", async () => {
-	const harness = await createProjectTestHarness("serakki-editor-resize-cache-");
+it("filesystem Studio shares persistent resize cache without reusing a stale Build projection", async () => {
+	const harness = await createProjectTestHarness("serakki-studio-resize-cache-");
 	try {
-		const root = await harness.createExternalProject("editor-resize-cache");
+		const root = await harness.createExternalProject("studio-resize-cache");
 		await writeFile(
 			join(root, "artwork", "item-water.avif"),
 			await createTestImage({
@@ -54,7 +54,7 @@ it("filesystem Editor shares persistent resize cache without reusing a stale Bui
 					...project.config,
 					meta: {
 						...project.config.meta,
-						title: "Fresh Editor config",
+						title: "Fresh Studio config",
 					},
 				}),
 			}),
@@ -75,7 +75,7 @@ it("filesystem Editor shares persistent resize cache without reusing a stale Bui
 			}).pipe(Effect.provide(NodeServices.layer)),
 		);
 		expect(directory.projectRevision).toBe(commit.revision);
-		expect(directory.config.meta.title).toBe("Fresh Editor config");
+		expect(directory.config.meta.title).toBe("Fresh Studio config");
 	} finally {
 		await harness.close();
 	}

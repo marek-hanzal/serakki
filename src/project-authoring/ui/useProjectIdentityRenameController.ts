@@ -7,10 +7,10 @@ import { use, useCallback, useLayoutEffect, useMemo, useSyncExternalStore } from
 
 import { readExactCauseFailureFn } from "~/application-diagnostics/fn/readExactCauseFailureFn";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
-import { EditorProjectAtom } from "~/authoring-session/atom/EditorProjectAtom";
-import { useEditorUnsavedChangesOwner } from "~/authoring-session/ui/useEditorUnsavedChangesOwner";
-import { useEditorShellNavigation } from "~/authoring-shell/ui/useEditorShellNavigation";
-import { useStudioEntry } from "~/editor-entry/ui/useStudioEntry";
+import { StudioProjectAtom } from "~/authoring-session/atom/StudioProjectAtom";
+import { useStudioUnsavedChangesOwner } from "~/authoring-session/ui/useStudioUnsavedChangesOwner";
+import { useStudioShellNavigation } from "~/authoring-shell/ui/useStudioShellNavigation";
+import { useStudioEntry } from "~/studio-entry/ui/useStudioEntry";
 import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
 import { renameProjectIdentityFx } from "~/project-authoring/fx/renameProjectIdentityFx";
 import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
@@ -39,8 +39,8 @@ export const useProjectIdentityRenameController = ({
 	const navigateFn = useNavigate();
 	const router = useRouter();
 	const registry = use(RegistryContext);
-	const navigation = useEditorShellNavigation();
-	const unsavedOwner = useEditorUnsavedChangesOwner();
+	const navigation = useStudioShellNavigation();
+	const unsavedOwner = useStudioUnsavedChangesOwner();
 	const owner = useMemo(
 		() => ({
 			active: false,
@@ -99,7 +99,7 @@ export const useProjectIdentityRenameController = ({
 	const isCurrentFn = useCallback(
 		() =>
 			owner.active &&
-			registry.get(EditorProjectAtom(project.projectId)) === project &&
+			registry.get(StudioProjectAtom(project.projectId)) === project &&
 			router
 				.matchRoutes(router.state.location)
 				.some(

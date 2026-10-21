@@ -2,7 +2,7 @@ import { Effect } from "effect";
 import { afterEach, expect, it, vi } from "vitest";
 
 import type { BoardCommandSchema } from "~/authoring-mcp/schema/BoardCommandSchema";
-import { editorTestPayload } from "~test/project-authoring/support/editorTestPayload";
+import { studioTestPayload } from "~test/project-authoring/support/studioTestPayload";
 import {
 	cleanupMcpHarnesses,
 	connectMcpClient,
@@ -33,8 +33,8 @@ const openBoardFn = async () => {
 				major: 1,
 				minor: 0,
 			},
-			config: editorTestPayload.config,
-			resources: editorTestPayload.resources,
+			config: studioTestPayload.config,
+			resources: studioTestPayload.resources,
 		}),
 	);
 	ownership.setProjectContextFn(project.projectId);

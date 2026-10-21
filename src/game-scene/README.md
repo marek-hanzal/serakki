@@ -28,7 +28,7 @@ interaction and textures have their own supervised mount lifetime, with one micr
 of retirement grace for development remounts; process disposal joins their cleanup
 without admitting a new command into the closing renderer.
 
-Visible PNG capture belongs to that scene lifetime. After each render it checks the presentation owner's finite requests, native Board transition settlement, actor artwork readiness and finite units-color feedback. It copies the visible canvas only after these owners settle; hover and recurring feedback do not block it. A scene failure or failed artwork rejects capture. The Editor Board caller bounds capture to 15 seconds. Close rejects pending captures before the frame loop discards their callbacks; caller interruption retires only its own capture. The after-render callback synchronously copies the native canvas into a private 2D canvas before browser compositing can clear its back buffer. PNG encoding may then outlive another frame or scene teardown. Capture never renders the scene a second time or creates a temporary GPU target. Close never waits for a frame or native encoding, and a late encoding result cannot publish into a retired capture.
+Visible PNG capture belongs to that scene lifetime. After each render it checks the presentation owner's finite requests, native Board transition settlement, actor artwork readiness and finite units-color feedback. It copies the visible canvas only after these owners settle; hover and recurring feedback do not block it. A scene failure or failed artwork rejects capture. The Studio Board caller bounds capture to 15 seconds. Close rejects pending captures before the frame loop discards their callbacks; caller interruption retires only its own capture. The after-render callback synchronously copies the native canvas into a private 2D canvas before browser compositing can clear its back buffer. PNG encoding may then outlive another frame or scene teardown. Capture never renders the scene a second time or creates a temporary GPU target. Close never waits for a frame or native encoding, and a late encoding result cannot publish into a retired capture.
 
 The optional capture diagnostic callback observes the exact visible frame before the pixel copy: canonical current-space identities, scene actor identities, effective alpha, transforms and texture readiness. Desktop bounds and writes this evidence to the session support log; image bytes are excluded. Observation and transport failures cannot change capture settlement.
 
@@ -132,6 +132,6 @@ Likely affected: Game Shell mount/teardown, Tile Presentation actor values, Tile
 visuals/animation channels, Tile Interaction gestures, and focused `test/game-scene` or
 `test/tile-*` behavior.
 
-Usually not affected: Engine Tick, production outcomes, project persistence, Editor authoring,
+Usually not affected: Engine Tick, production outcomes, project persistence, Studio authoring,
 Graph queries and Electron IPC. Follow an Engine owner only if canonical Runtime or command
 semantics change.

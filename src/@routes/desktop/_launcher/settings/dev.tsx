@@ -85,7 +85,7 @@ const SettingsUserDataControls = () => {
 			<SettingsOpenActionRow
 				dataUi="SettingsUserData"
 				title="Application data"
-				description="Open Serakki's data root containing editor projects, Games, saves, preferences, and logs."
+				description="Open Serakki's data root containing Studio projects, Games, saves, preferences, and logs."
 				pending={controller.pending}
 				disabled={controller.disabled}
 				idleLabel="Open data folder"

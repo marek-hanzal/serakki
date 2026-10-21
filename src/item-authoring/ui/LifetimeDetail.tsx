@@ -1,7 +1,7 @@
 import { RulesDetail } from "~/item-authoring/ui/RulesDetail";
 import { Hourglass } from "lucide-react";
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
-import { EditorRootCard } from "~/authoring-shell/ui/EditorRootCard";
+import { StudioRootCard } from "~/authoring-shell/ui/StudioRootCard";
 import { DetailFact } from "~/item-authoring/ui/DetailFact";
 import { DetailFacts } from "~/item-authoring/ui/DetailFacts";
 import { ProductionDetail } from "~/item-authoring/ui/ProductionDetail";
@@ -17,10 +17,10 @@ export const LifetimeDetail = ({ item }: { readonly item: ItemSchema.Type }) => 
 	return (
 		<div
 			className="grid gap-[var(--ak-viewport-gap)]"
-			data-ui="EditorLifetimeDetail"
+			data-ui="StudioLifetimeDetail"
 		>
 			{timer === undefined ? (
-				<EditorRootCard dataUi="EditorLifetimeDisabledCard">
+				<StudioRootCard dataUi="StudioLifetimeDisabledCard">
 					<DisabledCapabilityDetail
 						capability="lifetime"
 						itemUid={item.uid}
@@ -30,9 +30,9 @@ export const LifetimeDetail = ({ item }: { readonly item: ItemSchema.Type }) => 
 						summary={translator.textFn("Item lifetime empty title")}
 						size="large"
 					/>
-				</EditorRootCard>
+				</StudioRootCard>
 			) : (
-				<EditorRootCard dataUi="EditorLifetimeScheduleCard">
+				<StudioRootCard dataUi="StudioLifetimeScheduleCard">
 					<DetailFacts>
 						<DetailFact
 							label={translator.textFn("Lifetime")}
@@ -46,7 +46,7 @@ export const LifetimeDetail = ({ item }: { readonly item: ItemSchema.Type }) => 
 						/>
 					</DetailFacts>
 					<RulesDetail rules={timer.rules} />
-				</EditorRootCard>
+				</StudioRootCard>
 			)}
 			{timer === undefined ? null : (
 				<ProductionDetail

@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
-import { useTestEditorProjectSearch } from "~test/authoring-session/support/useTestEditorProjectSearch";
+import { useTestStudioProjectSearch } from "~test/authoring-session/support/useTestStudioProjectSearch";
 import { TestRendererLayer } from "~test/support/layer/TestRendererLayer";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
@@ -17,13 +17,13 @@ type MockButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
 };
 
 // Routed help has its own real-Router lifecycle proof; this fixture owns the domain state.
-vi.mock("~/authoring-shell/ui/EditorPageHelp", () => ({
-	EditorPageHelp: () => null,
+vi.mock("~/authoring-shell/ui/StudioPageHelp", () => ({
+	StudioPageHelp: () => null,
 }));
 
 // Local draft/section wiring borrows open Shell admission; the actual-Shell suite owns command exclusion.
-vi.mock("~/authoring-shell/ui/useEditorShellNavigation", () => ({
-	useEditorShellNavigation: () => ({
+vi.mock("~/authoring-shell/ui/useStudioShellNavigation", () => ({
+	useStudioShellNavigation: () => ({
 		enabled: true,
 		canNavigateFn: () => true,
 	}),
@@ -35,13 +35,13 @@ vi.mock("@effect/atom-react", () => ({
 	useAtomValue: () => undefined,
 }));
 
-vi.mock("~/authoring-session/ui/useEditorUnsavedChangesRegistration", () => ({
-	useEditorUnsavedChangesRegistration: (session: typeof state.unsavedSession) => {
+vi.mock("~/authoring-session/ui/useStudioUnsavedChangesRegistration", () => ({
+	useStudioUnsavedChangesRegistration: (session: typeof state.unsavedSession) => {
 		state.unsavedSession = session;
 	},
 }));
-vi.mock("~/authoring-session/ui/useEditorUnsavedChangesOwner", () => ({
-	useEditorUnsavedChangesOwner: () => ({
+vi.mock("~/authoring-session/ui/useStudioUnsavedChangesOwner", () => ({
+	useStudioUnsavedChangesOwner: () => ({
 		requestLeaveFn: async () => {
 			const allowed = await state.requestLeave();
 			if (allowed && state.unsavedSession?.isDirtyFn()) state.unsavedSession.discardFn();
@@ -51,8 +51,8 @@ vi.mock("~/authoring-session/ui/useEditorUnsavedChangesOwner", () => ({
 }));
 
 // This suite owns native draft retention and Project target wiring; real Shell races have a routed suite.
-vi.mock("~/authoring-shell/ui/useEditorFormNavigation", () => ({
-	useEditorFormNavigation: () => ({
+vi.mock("~/authoring-shell/ui/useStudioFormNavigation", () => ({
+	useStudioFormNavigation: () => ({
 		canActFn: () => true,
 		navigateFn: (target: object, replace = false) =>
 			state.navigate({
@@ -75,8 +75,8 @@ vi.mock("~/authoring-shell/ui/useEditorFormNavigation", () => ({
 	}),
 }));
 
-vi.mock("~/authoring-shell/ui/EditorHistoryBackButton", () => ({
-	EditorHistoryBackButton: () => createElement("span"),
+vi.mock("~/authoring-shell/ui/StudioHistoryBackButton", () => ({
+	StudioHistoryBackButton: () => createElement("span"),
 }));
 
 vi.mock("@tanstack/react-router", async (importOriginal) => {
@@ -184,11 +184,11 @@ const sectionRouter = {
 	],
 };
 
-vi.mock("~/authoring-session/ui/useEditorProject", () => ({
-	useEditorProject: () => state.project,
+vi.mock("~/authoring-session/ui/useStudioProject", () => ({
+	useStudioProject: () => state.project,
 }));
-vi.mock("~/authoring-session/ui/useEditorProjectSearch", () => ({
-	useEditorProjectSearch: () => useTestEditorProjectSearch(state.project),
+vi.mock("~/authoring-session/ui/useStudioProjectSearch", () => ({
+	useStudioProjectSearch: () => useTestStudioProjectSearch(state.project),
 }));
 
 vi.mock("~/ui/fx/readSettledAsyncResultErrorFx", () => ({
@@ -204,8 +204,8 @@ vi.mock("~/authoring-form/ui/ResourceAutocompleteField", () => ({
 		createElement("span", null, label),
 }));
 
-vi.mock("~/authoring-form/ui/EditorItemAutocompleteField", () => ({
-	EditorItemAutocompleteField: ({ label }: { readonly label: string }) =>
+vi.mock("~/authoring-form/ui/StudioItemAutocompleteField", () => ({
+	StudioItemAutocompleteField: ({ label }: { readonly label: string }) =>
 		createElement("span", null, label),
 }));
 
@@ -229,7 +229,7 @@ vi.mock("~/board-authoring/ui/BoardGrid", () => ({
 			{
 				"data-cells": cells.map(({ itemUid, x, y }) => `${itemUid}:${x}:${y}`).join("|"),
 				"data-invalid-cells": invalidCells.map(({ x, y }) => `${x}:${y}`).join("|"),
-				"data-ui": "EditorBoardGrid",
+				"data-ui": "StudioBoardGrid",
 				"data-width": width,
 				onClick: () =>
 					onCellsChangeFn(
@@ -244,7 +244,7 @@ vi.mock("~/board-authoring/ui/BoardGrid", () => ({
 		),
 }));
 
-import { StudioProjectIdProjectFormView } from "~/editor-entry/ui/StudioProjectIdProjectFormView";
+import { StudioProjectIdProjectFormView } from "~/studio-entry/ui/StudioProjectIdProjectFormView";
 import { ProjectBoardSection } from "~/project-authoring/ui/ProjectBoardSection";
 
 import { ProjectImagesSection } from "~/project-authoring/ui/ProjectImagesSection";
@@ -257,9 +257,9 @@ import { TranslationTestProvider } from "~test/support/TranslationTestProvider";
 Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
 
 const roots: Array<ReturnType<typeof createRoot>> = [];
-const EditorProjectForm = StudioProjectIdProjectFormView.component;
-if (EditorProjectForm === undefined)
-	throw new Error("Editor project form route component is missing.");
+const StudioProjectForm = StudioProjectIdProjectFormView.component;
+if (StudioProjectForm === undefined)
+	throw new Error("Studio project form route component is missing.");
 
 afterEach(async () => {
 	await act(async () => {
@@ -335,7 +335,7 @@ describe("project section form session", () => {
 		await act(async () => {
 			root.render(
 				<TranslationTestProvider>
-					{createElement(EditorProjectForm)}
+					{createElement(StudioProjectForm)}
 				</TranslationTestProvider>,
 			);
 		});
@@ -343,19 +343,19 @@ describe("project section form session", () => {
 		expect(session?.form.state.values.avatars["avatar-01"]).toBe("");
 		const selectSlotFn = async (slot: string) => {
 			const button = container.querySelector<HTMLButtonElement>(
-				`[data-ui="EditorProjectAvatarSelect"][data-avatar-slot="${slot}"]`,
+				`[data-ui="StudioProjectAvatarSelect"][data-avatar-slot="${slot}"]`,
 			);
 			if (button === null) throw new Error(`Missing ${slot} box.`);
 			await act(async () => button.click());
 		};
 		await selectSlotFn("avatar-03");
-		expect(container.querySelector('[data-ui="EditorProjectAvatarPicker"]')).not.toBeNull();
+		expect(container.querySelector('[data-ui="StudioProjectAvatarPicker"]')).not.toBeNull();
 		const newImage = container.querySelector<HTMLButtonElement>(
 			'[data-ui="ItemSpotlightOption"][data-item-uid="avatar-four"]',
 		);
 		if (newImage === null) throw new Error("Missing Image picker option.");
 		await act(async () => newImage.click());
-		expect(container.querySelector('[data-ui="EditorProjectAvatarPicker"]')).toBeNull();
+		expect(container.querySelector('[data-ui="StudioProjectAvatarPicker"]')).toBeNull();
 		expect(session?.form.state.values.avatars["avatar-03"]).toBe("avatar-four");
 
 		expect(session?.form.state.values.avatars["avatar-01"]).toBe("");
@@ -394,7 +394,7 @@ describe("project section form session", () => {
 		state.section = <ProjectBoardSection />;
 		await act(async () => {
 			root.render(
-				createElement(TranslationTestProvider, null, createElement(EditorProjectForm)),
+				createElement(TranslationTestProvider, null, createElement(StudioProjectForm)),
 			);
 		});
 
@@ -402,7 +402,7 @@ describe("project section form session", () => {
 			'input[type="number"][min="0"]',
 		);
 		const readGridCells = () =>
-			container.querySelector<HTMLElement>('[data-ui="EditorBoardGrid"]')?.dataset.cells;
+			container.querySelector<HTMLElement>('[data-ui="StudioBoardGrid"]')?.dataset.cells;
 		if (spaceInput === null) throw new Error("Missing initial Board space selector.");
 
 		expect(spaceInput.value).toBe("0");
@@ -411,7 +411,7 @@ describe("project section form session", () => {
 		expect(readGridCells()).toBe("water:1:1");
 
 		const gridButton = container.querySelector<HTMLButtonElement>(
-			'[data-ui="EditorBoardGrid"]',
+			'[data-ui="StudioBoardGrid"]',
 		);
 		if (gridButton === null) throw new Error("Missing test grid action.");
 		await act(async () => gridButton.click());
@@ -536,7 +536,7 @@ describe("project section form session", () => {
 		roots.push(root);
 		const renderFn = () =>
 			root.render(
-				createElement(TranslationTestProvider, null, createElement(EditorProjectForm)),
+				createElement(TranslationTestProvider, null, createElement(StudioProjectForm)),
 			);
 		const readSessionFn = () => {
 			if (session === undefined) throw new Error("Missing Board form session.");
@@ -544,7 +544,7 @@ describe("project section form session", () => {
 		};
 		await act(async () => renderFn());
 		const initialForm = readSessionFn().form;
-		const edit = container.querySelector<HTMLButtonElement>('[data-ui="EditorBoardGrid"]');
+		const edit = container.querySelector<HTMLButtonElement>('[data-ui="StudioBoardGrid"]');
 		if (edit === null) throw new Error("Missing Board edit.");
 		await act(async () => {
 			edit.click();

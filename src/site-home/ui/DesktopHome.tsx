@@ -8,7 +8,7 @@ import { useDesktopViewport } from "~/ui/ui/useDesktopViewport";
 import { ArtworkImage } from "~/site-artwork/ui/ArtworkImage";
 import { useCallback, useState } from "react";
 import { ProductionDemo } from "~/production-demo/ui/ProductionDemo";
-import { EditorPreview } from "~/editor-demo/ui/EditorPreview";
+import { StudioPreview } from "~/studio-demo/ui/StudioPreview";
 import { DesktopHero } from "~/site-home/ui/DesktopHero";
 import { MakingBear } from "~/site-home/ui/MakingBear";
 import { PlayInvitation } from "~/site-home/ui/PlayInvitation";
@@ -36,7 +36,7 @@ function DesktopHomeContent() {
 			<SerakkiExperience />
 			<section
 				className="home-authoring w-[calc(100%_-_var(--scene-inset))] isolate relative pt-[90px] px-0 pb-[85px] mt-[-24px] mr-0 mb-0 ml-[var(--scene-inset)] z-[1] text-ink rounded-[88px_0_0_24px] [&_em]:text-accent-paper"
-				id="editor"
+				id="studio"
 				data-ui="HomeAuthoring"
 			>
 				<ArtworkImage
@@ -51,10 +51,10 @@ function DesktopHomeContent() {
 				<div className="w-[540px] ml-[calc(50%_+_20px)] relative z-[2]">
 					<HomeStory story="authoring" />
 					<p className="mt-5 text-[19px] text-muted-paper">
-						{homeProductFacts.editor.context}
+						{homeProductFacts.studio.context}
 					</p>
 				</div>
-				<EditorPreview />
+				<StudioPreview />
 				<p className="relative z-[2] mx-auto mt-8 mb-0 w-[1120px] text-[17px] text-ink">
 					That’s the actual Studio. Try it here; this temporary playground resets when you
 					leave.
@@ -63,19 +63,19 @@ function DesktopHomeContent() {
 					<article className="pt-[24px]">
 						<h3 className="text-[30px] font-semibold">Invent it.</h3>
 						<p className="text-muted-paper text-[18px] leading-[1.6] m-0">
-							{homeProductFacts.editor.invent}
+							{homeProductFacts.studio.invent}
 						</p>
 					</article>
 					<article className="pt-[24px]">
 						<h3 className="text-[30px] font-semibold">Play it.</h3>
 						<p className="text-muted-paper text-[18px] leading-[1.6] m-0">
-							{homeProductFacts.editor.play}
+							{homeProductFacts.studio.play}
 						</p>
 					</article>
 					<article className="pt-[24px]">
 						<h3 className="text-[30px] font-semibold">Pass it on.</h3>
 						<p className="text-muted-paper text-[18px] leading-[1.6] m-0">
-							{homeProductFacts.editor.share}
+							{homeProductFacts.studio.share}
 						</p>
 					</article>
 				</div>

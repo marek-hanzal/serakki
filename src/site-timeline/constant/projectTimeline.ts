@@ -46,7 +46,7 @@ export const projectTimeline = [
 		phase: "past",
 		kind: "release",
 		title: "A workshop opens.",
-		story: "The Editor arrived: a place to make items, connect rules and try ideas on a real, playable Board.",
+		story: "The Studio arrived: a place to make items, connect rules and try ideas on a real, playable Board.",
 	},
 	{
 		date: "2026-06",

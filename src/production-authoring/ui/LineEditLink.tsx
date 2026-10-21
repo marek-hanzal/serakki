@@ -1,13 +1,13 @@
-import { useStudioEntry } from "~/editor-entry/ui/useStudioEntry";
+import { useStudioEntry } from "~/studio-entry/ui/useStudioEntry";
 import type { PropsWithChildren } from "react";
-import { useEditorProject } from "~/authoring-session/ui/useEditorProject";
+import { useStudioProject } from "~/authoring-session/ui/useStudioProject";
 import { ButtonLink } from "~/ui/ui/ButtonLink";
 import type { SectionId } from "~/item-authoring/type/SectionId";
 
 /** Opens the form section that owns the selected authored line. */
 export const LineEditLink = ({
 	children,
-	dataUi = "EditorProductionLineEditLink",
+	dataUi = "StudioProductionLineEditLink",
 	disabled = false,
 	itemUid,
 	lineUid,
@@ -21,13 +21,13 @@ export const LineEditLink = ({
 }>) => {
 	const studioEntry = useStudioEntry();
 
-	const project = useEditorProject();
+	const project = useStudioProject();
 	return (
 		<ButtonLink
 			data-action={`edit item ${itemUid} line ${lineUid ?? sectionId}`}
 			from={studioEntry}
 			disabled={disabled}
-			to="./editor/items/$itemUid/form/$sectionId"
+			to="./items/$itemUid/form/$sectionId"
 			params={{
 				projectId: project.projectId,
 				itemUid,

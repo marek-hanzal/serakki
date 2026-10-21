@@ -6,7 +6,7 @@ import { LinkButton } from "~/ui/ui/LinkButton";
 
 interface ProjectSourceExportProps extends useProjectSourceExportController.Props {}
 
-/** Renders portable source export separately from Editor Build artifact publication. */
+/** Renders portable source export separately from Studio Build artifact publication. */
 export const ProjectSourceExport = (props: ProjectSourceExportProps) => {
 	const controller = useProjectSourceExportController(props);
 	if (!controller.available) return null;
@@ -15,7 +15,7 @@ export const ProjectSourceExport = (props: ProjectSourceExportProps) => {
 			<LinkButton
 				data-action="export project"
 				className="inline-flex items-center gap-1.5 text-sm"
-				data-ui="EditorProjectExport"
+				data-ui="StudioProjectExport"
 				disabled={controller.pending}
 				cursorIntent={controller.pending ? "progress" : undefined}
 				onClick={controller.exportSourceFn}
@@ -26,7 +26,7 @@ export const ProjectSourceExport = (props: ProjectSourceExportProps) => {
 			{controller.error === undefined ? null : (
 				<p
 					className="max-w-full text-right text-xs text-danger"
-					data-ui="EditorProjectExportError"
+					data-ui="StudioProjectExportError"
 				>
 					{controller.error.message}
 				</p>

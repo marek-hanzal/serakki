@@ -1,6 +1,6 @@
 import { useCallback } from "react";
 import { match, P } from "ts-pattern";
-import { useEditorProject } from "~/authoring-session/ui/useEditorProject";
+import { useStudioProject } from "~/authoring-session/ui/useStudioProject";
 import type { TemplateSchema } from "~/board-template/schema/TemplateSchema";
 import type { SpaceDestinationSchema } from "~/space/schema/SpaceDestinationSchema";
 
@@ -23,7 +23,7 @@ export const useSpaceDestinationController = ({
 	value,
 	onChangeFn,
 }: useSpaceDestinationController.Props): useSpaceDestinationController.Output => {
-	const project = useEditorProject();
+	const project = useStudioProject();
 	const templates = project.config.templates ?? [];
 	const kind = match(value)
 		.with(P.number, () => "exact" as const)

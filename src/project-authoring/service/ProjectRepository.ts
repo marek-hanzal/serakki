@@ -83,11 +83,11 @@ export namespace ProjectRepository {
 	}
 }
 
-/** Sole canonical state and mutation authority for editor projects. */
+/** Sole canonical state and mutation authority for Studio projects. */
 export class ProjectRepository extends Context.Service<
 	ProjectRepository,
 	ProjectRepository.Service
->()("EditorProjectRepository") {
+>()("StudioProjectRepository") {
 	//
 }
 

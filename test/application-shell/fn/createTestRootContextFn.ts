@@ -17,7 +17,7 @@ export const createTestRootContextFn = ({
 		cloudActivationFx: Effect.die(
 			new Error("Cloud admission is not part of this domain route fixture."),
 		),
-		editorDemoActivationFx: Effect.die(
+		studioDemoActivationFx: Effect.die(
 			new Error("Demo admission is not part of this domain route fixture."),
 		),
 	};

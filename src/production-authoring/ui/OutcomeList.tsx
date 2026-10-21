@@ -1,5 +1,5 @@
 import type { ProductionDraft } from "~/production-authoring/type/ProductionDraft";
-import { editEditorCollectionFn } from "~/editor-control/fn/editEditorCollectionFn";
+import { editStudioCollectionFn } from "~/studio-control/fn/editStudioCollectionFn";
 import type { createTranslatorFn } from "~/translation/fn/createTranslatorFn";
 import {
 	DoorOpen,
@@ -10,12 +10,12 @@ import {
 	Shuffle,
 	Sparkles,
 } from "lucide-react";
-import { useEditorItemOptionLabel } from "~/authoring-form/ui/useEditorItemOptionLabel";
-import { EditorItemSearchThumbnail } from "~/authoring-form/ui/EditorItemSearchThumbnail";
-import { useEditorProject } from "~/authoring-session/ui/useEditorProject";
-import { readRequiredEditorCollectionErrorFn } from "~/editor-control/fn/readRequiredEditorCollectionErrorFn";
-import { EditorCollectionSelector } from "~/editor-control/ui/EditorCollectionSelector";
-import { EditorFormSectionDivider } from "~/editor-control/ui/EditorFormSectionDivider";
+import { useStudioItemOptionLabel } from "~/authoring-form/ui/useStudioItemOptionLabel";
+import { StudioItemSearchThumbnail } from "~/authoring-form/ui/StudioItemSearchThumbnail";
+import { useStudioProject } from "~/authoring-session/ui/useStudioProject";
+import { readRequiredStudioCollectionErrorFn } from "~/studio-control/fn/readRequiredStudioCollectionErrorFn";
+import { StudioCollectionSelector } from "~/studio-control/ui/StudioCollectionSelector";
+import { StudioFormSectionDivider } from "~/studio-control/ui/StudioFormSectionDivider";
 import { useFormValidationFocus } from "~/item-authoring/ui/useFormValidationFocus";
 import { useFormValidationIssues } from "~/item-authoring/ui/useFormValidationIssues";
 import { DraftDefaults } from "~/production-authoring/ui/DraftDefaults";
@@ -135,8 +135,8 @@ export const OutcomeList = ({
 	readonly initialWhenIndex?: number;
 	readonly value: ProductionDraft.Outcome[];
 }) => {
-	const readItemLabelFn = useEditorItemOptionLabel();
-	const project = useEditorProject();
+	const readItemLabelFn = useStudioItemOptionLabel();
+	const project = useStudioProject();
 	const items = project.config.itemById ?? {};
 	const translator = useTranslator();
 	const validationIssues = useFormValidationIssues(value);
@@ -149,8 +149,8 @@ export const OutcomeList = ({
 			translator,
 		}),
 	);
-	const onEditFn = (edit: editEditorCollectionFn.Edit<ProductionDraft.Outcome>) =>
-		onChangeFn(editEditorCollectionFn(value, edit));
+	const onEditFn = (edit: editStudioCollectionFn.Edit<ProductionDraft.Outcome>) =>
+		onChangeFn(editStudioCollectionFn(value, edit));
 	const addOptions = readOutcomeAddOptionsFn(
 		translator,
 		project.config.templates?.[0]?.uid,
@@ -162,15 +162,15 @@ export const OutcomeList = ({
 	);
 	return (
 		<section className="grid gap-3">
-			<EditorFormSectionDivider
+			<StudioFormSectionDivider
 				description={<Mx label="Outcomes help" />}
 				title={translator.textFn("Outcomes")}
 				variant="secondary"
 			/>
-			<EditorCollectionSelector
-				dataUi="EditorOutcomesCollection"
+			<StudioCollectionSelector
+				dataUi="StudioOutcomesCollection"
 				count={value.length}
-				error={readRequiredEditorCollectionErrorFn(
+				error={readRequiredStudioCollectionErrorFn(
 					validationIssues,
 					value.length,
 					1,
@@ -196,7 +196,7 @@ export const OutcomeList = ({
 					/>
 				)}
 				renderSelectedItemPreviewFn={(index) => (
-					<EditorItemSearchThumbnail
+					<StudioItemSearchThumbnail
 						item={
 							index === undefined || value[index]?.type !== "item"
 								? undefined
@@ -239,7 +239,7 @@ export const OutcomeList = ({
 						}
 					/>
 				)}
-			</EditorCollectionSelector>
+			</StudioCollectionSelector>
 		</section>
 	);
 };

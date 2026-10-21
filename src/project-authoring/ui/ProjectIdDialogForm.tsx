@@ -1,6 +1,6 @@
 import { FilePlus2, Pencil, X } from "lucide-react";
 
-import { EditorTextControl } from "~/editor-control/ui/EditorTextControl";
+import { StudioTextControl } from "~/studio-control/ui/StudioTextControl";
 import { useProjectIdDialogFormController } from "~/project-authoring/ui/useProjectIdDialogFormController";
 import { Mx } from "~/translation/ui/Mx";
 import { Tx } from "~/translation/ui/Tx";
@@ -23,7 +23,7 @@ export const ProjectIdDialogForm = (props: ProjectIdDialogFormProps) => {
 				ref={controller.formRef}
 				className="w-full max-w-md rounded-2xl border border-line-strong bg-modal p-6 text-foreground shadow-2xl"
 				data-ui={
-					creating ? "EditorProjectCreateDialog" : "EditorProjectIdentityRenameDialog"
+					creating ? "StudioProjectCreateDialog" : "StudioProjectIdentityRenameDialog"
 				}
 				onSubmit={controller.submitFn}
 			>
@@ -34,7 +34,7 @@ export const ProjectIdDialogForm = (props: ProjectIdDialogFormProps) => {
 					<Mx label={creating ? "Create project help" : "Rename project ID help"} />
 				</div>
 				<div className="mt-4">
-					<EditorTextControl
+					<StudioTextControl
 						error={controller.fieldError}
 						label={translator.textFn("Project ID")}
 						name="projectId"

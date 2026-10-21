@@ -22,7 +22,7 @@ const formatSummaryFn = (session: GameDiagnosticSession) => {
 					`- Serakki writer: ${identity.serakkiVersion}`,
 				]
 			: [
-					`- Editor project: ${identity.projectId}`,
+					`- Studio project: ${identity.projectId}`,
 					`- Project revision: ${identity.projectRevision}`,
 				]),
 		`- Restored save: ${identity.restored ? "yes" : "no"}`,

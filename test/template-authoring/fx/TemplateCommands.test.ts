@@ -7,9 +7,9 @@ import { RuntimeIdentityFx } from "~/runtime-identity/context/RuntimeIdentityFx"
 import { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
 import { ProjectOperationError } from "~/project-authoring/error/ProjectOperationError";
 import {
-	editorTestConfig,
-	editorTestResources,
-} from "~test/project-authoring/support/editorTestPayload";
+	studioTestConfig,
+	studioTestResources,
+} from "~test/project-authoring/support/studioTestPayload";
 const write = vi.hoisted(() => vi.fn());
 vi.mock("~/project-authoring/fx/saveProjectConfigFx", () => ({
 	saveProjectConfigFx: (props: unknown) => Effect.sync(() => write(props)),
@@ -17,7 +17,7 @@ vi.mock("~/project-authoring/fx/saveProjectConfigFx", () => ({
 it("copies with host identity, revision-pinned persistence and independent board placements", async () => {
 	const project = ProjectPayloadSchema.parse({
 		projectId: "project",
-		title: editorTestConfig.meta.title,
+		title: studioTestConfig.meta.title,
 		version: {
 			major: 1,
 			minor: 0,
@@ -25,8 +25,8 @@ it("copies with host identity, revision-pinned persistence and independent board
 		revision: 1,
 		createdAtMs: 1,
 		updatedAtMs: 1,
-		config: editorTestConfig,
-		resources: editorTestResources,
+		config: studioTestConfig,
+		resources: studioTestResources,
 	});
 	const original = structuredClone(project.config.templates?.[0]);
 	if (!original) throw Error("Missing Template.");
@@ -52,7 +52,7 @@ it("copies with host identity, revision-pinned persistence and independent board
 it("rejects referenced deletion before persistence", async () => {
 	const project = ProjectPayloadSchema.parse({
 		projectId: "project",
-		title: editorTestConfig.meta.title,
+		title: studioTestConfig.meta.title,
 		version: {
 			major: 1,
 			minor: 0,
@@ -60,8 +60,8 @@ it("rejects referenced deletion before persistence", async () => {
 		revision: 1,
 		createdAtMs: 1,
 		updatedAtMs: 1,
-		config: editorTestConfig,
-		resources: editorTestResources,
+		config: studioTestConfig,
+		resources: studioTestResources,
 	});
 	write.mockClear();
 	await expect(

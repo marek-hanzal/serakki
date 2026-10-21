@@ -1,12 +1,12 @@
-import { useStudioEntry } from "~/editor-entry/ui/useStudioEntry";
-import { EditorDraftUnavailableNotice } from "~/authoring-session/ui/EditorDraftUnavailableNotice";
+import { useStudioEntry } from "~/studio-entry/ui/useStudioEntry";
+import { StudioDraftUnavailableNotice } from "~/authoring-session/ui/StudioDraftUnavailableNotice";
 import { TemplateSectionBar } from "~/template-authoring/ui/TemplateSectionBar";
-import { EditorFormCard } from "~/editor-control/ui/EditorFormCard";
+import { StudioFormCard } from "~/studio-control/ui/StudioFormCard";
 import { BoardGrid } from "~/board-authoring/ui/BoardGrid";
-import { EditorFormSectionPage } from "~/editor-control/ui/EditorFormSectionPage";
-import { EditorHistoryBackButton } from "~/authoring-shell/ui/EditorHistoryBackButton";
-import { EditorTextControl } from "~/editor-control/ui/EditorTextControl";
-import { EditorNumberControl } from "~/editor-control/ui/EditorNumberControl";
+import { StudioFormSectionPage } from "~/studio-control/ui/StudioFormSectionPage";
+import { StudioHistoryBackButton } from "~/authoring-shell/ui/StudioHistoryBackButton";
+import { StudioTextControl } from "~/studio-control/ui/StudioTextControl";
+import { StudioNumberControl } from "~/studio-control/ui/StudioNumberControl";
 import { useTranslator } from "~/translation/ui/useTranslator";
 import { useTemplateFormNavigation } from "~/template-authoring/ui/useTemplateFormNavigation";
 import { useTemplateFormController } from "~/template-authoring/ui/useTemplateFormController";
@@ -45,7 +45,7 @@ export const TemplateForm = ({ template, section }: TemplateFormProps) => {
 	if (controller.missing && !controller.retainDraft)
 		return <p>{translator.textFn("Template not found.")}</p>;
 	return (
-		<EditorFormSectionPage
+		<StudioFormSectionPage
 			confirmation={controller.confirmation}
 			secondaryNavigation={
 				<TemplateSectionBar
@@ -63,7 +63,7 @@ export const TemplateForm = ({ template, section }: TemplateFormProps) => {
 			}
 			leading={
 				template === undefined ? (
-					<EditorHistoryBackButton
+					<StudioHistoryBackButton
 						from={studioEntry}
 						to="./templates"
 						params={{
@@ -71,7 +71,7 @@ export const TemplateForm = ({ template, section }: TemplateFormProps) => {
 						}}
 					/>
 				) : (
-					<EditorHistoryBackButton
+					<StudioHistoryBackButton
 						from={studioEntry}
 						to="./templates/$templateUid/detail/$sectionId"
 						params={{
@@ -94,7 +94,7 @@ export const TemplateForm = ({ template, section }: TemplateFormProps) => {
 			error={error}
 			notice={
 				controller.missing ? (
-					<EditorDraftUnavailableNotice dataUi="TemplateDeletedNotice" />
+					<StudioDraftUnavailableNotice dataUi="TemplateDeletedNotice" />
 				) : undefined
 			}
 			rootCard={false}
@@ -106,8 +106,8 @@ export const TemplateForm = ({ template, section }: TemplateFormProps) => {
 			>
 				<div className="grid min-w-0 gap-6">
 					{section === "general" ? (
-						<EditorFormCard>
-							<EditorTextControl
+						<StudioFormCard>
+							<StudioTextControl
 								name="title"
 								label={translator.textFn("Title")}
 								value={value.title}
@@ -121,7 +121,7 @@ export const TemplateForm = ({ template, section }: TemplateFormProps) => {
 								}}
 							/>
 							<div className="grid grid-cols-2 gap-4">
-								<EditorNumberControl
+								<StudioNumberControl
 									label={translator.textFn("Width")}
 									value={value.width}
 									min={1}
@@ -134,7 +134,7 @@ export const TemplateForm = ({ template, section }: TemplateFormProps) => {
 										});
 									}}
 								/>
-								<EditorNumberControl
+								<StudioNumberControl
 									label={translator.textFn("Height")}
 									value={value.height}
 									min={1}
@@ -148,7 +148,7 @@ export const TemplateForm = ({ template, section }: TemplateFormProps) => {
 									}}
 								/>
 							</div>
-						</EditorFormCard>
+						</StudioFormCard>
 					) : (
 						<>
 							{fieldErrorFn("board") === undefined ? null : (
@@ -175,6 +175,6 @@ export const TemplateForm = ({ template, section }: TemplateFormProps) => {
 					)}
 				</div>
 			</div>
-		</EditorFormSectionPage>
+		</StudioFormSectionPage>
 	);
 };

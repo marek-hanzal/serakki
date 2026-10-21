@@ -2,32 +2,32 @@
 import { act, type ComponentProps } from "react";
 import { afterEach, expect, it, vi } from "vitest";
 
-import { EditorDraftConflictDialog } from "~/authoring-session/ui/EditorDraftConflictDialog";
-import type { EditorFormSectionPage } from "~/editor-control/ui/EditorFormSectionPage";
-import type { EditorTextControl } from "~/editor-control/ui/EditorTextControl";
+import { StudioDraftConflictDialog } from "~/authoring-session/ui/StudioDraftConflictDialog";
+import type { StudioFormSectionPage } from "~/studio-control/ui/StudioFormSectionPage";
+import type { StudioTextControl } from "~/studio-control/ui/StudioTextControl";
 import { mountResourceFn } from "./ResourceDraftPublication.test/fixture";
 
 const controls = vi.hoisted(() => {
 	const state: {
-		page?: ComponentProps<typeof EditorFormSectionPage>;
-		title?: ComponentProps<typeof EditorTextControl>;
+		page?: ComponentProps<typeof StudioFormSectionPage>;
+		title?: ComponentProps<typeof StudioTextControl>;
 	} = {};
 	return state;
 });
-vi.mock("~/editor-control/ui/EditorFormSectionPage", () => ({
-	EditorFormSectionPage: (props: ComponentProps<typeof EditorFormSectionPage>) => {
+vi.mock("~/studio-control/ui/StudioFormSectionPage", () => ({
+	StudioFormSectionPage: (props: ComponentProps<typeof StudioFormSectionPage>) => {
 		controls.page = props;
 		return (
 			<>
-				<EditorDraftConflictDialog confirmation={props.confirmation} />
+				<StudioDraftConflictDialog confirmation={props.confirmation} />
 				{props.notice}
 				{props.children}
 			</>
 		);
 	},
 }));
-vi.mock("~/editor-control/ui/EditorTextControl", () => ({
-	EditorTextControl: (props: ComponentProps<typeof EditorTextControl>) => {
+vi.mock("~/studio-control/ui/StudioTextControl", () => ({
+	StudioTextControl: (props: ComponentProps<typeof StudioTextControl>) => {
 		controls.title = props;
 		return (
 			<input
@@ -116,7 +116,7 @@ it("pins a same-turn audio edit until explicit revert, then saves against curren
 	});
 	expect(fixture.writeFn).not.toHaveBeenCalled();
 	const cancel = fixture.host.querySelector<HTMLButtonElement>(
-		'[data-ui="EditorDraftConflictDialog"] button',
+		'[data-ui="StudioDraftConflictDialog"] button',
 	);
 	if (cancel === null) throw new Error("Missing audio conflict confirmation.");
 	await act(async () => cancel.click());

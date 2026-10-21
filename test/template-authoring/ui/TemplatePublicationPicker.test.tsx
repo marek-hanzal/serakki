@@ -7,12 +7,12 @@ import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import { TestRendererLayer } from "~test/support/layer/TestRendererLayer";
 import { mountFormFn, projectFn, template } from "./TemplatePublication.test/fixture";
 
-vi.mock("~/authoring-form/ui/EditorItemThumbnail", () => ({
-	EditorItemThumbnail: () => null,
+vi.mock("~/authoring-form/ui/StudioItemThumbnail", () => ({
+	StudioItemThumbnail: () => null,
 }));
 
-vi.mock("~/authoring-form/ui/EditorItemSearchThumbnail", () => ({
-	EditorItemSearchThumbnail: () => null,
+vi.mock("~/authoring-form/ui/StudioItemSearchThumbnail", () => ({
+	StudioItemSearchThumbnail: () => null,
 }));
 
 Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
@@ -36,7 +36,7 @@ it("retires a pending placement when MCP shrinks a pristine Template and saves a
 		return cell;
 	};
 	await act(async () => cellFn(2).click());
-	expect(mounted.host.querySelector('[data-ui="EditorBoardItemPicker"]')).not.toBeNull();
+	expect(mounted.host.querySelector('[data-ui="StudioBoardItemPicker"]')).not.toBeNull();
 	await mounted.publishFn(
 		projectFn(2, [
 			{
@@ -45,7 +45,7 @@ it("retires a pending placement when MCP shrinks a pristine Template and saves a
 			},
 		]),
 	);
-	expect(mounted.host.querySelector('[data-ui="EditorBoardItemPicker"]')).toBeNull();
+	expect(mounted.host.querySelector('[data-ui="StudioBoardItemPicker"]')).toBeNull();
 	const saveFn = () => {
 		const save = mounted.host.querySelector<HTMLButtonElement>('[data-action="save changes"]');
 		if (save === null) throw new Error("Missing template Save.");

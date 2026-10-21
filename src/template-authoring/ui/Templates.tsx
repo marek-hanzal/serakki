@@ -1,12 +1,12 @@
-import { useStudioEntry } from "~/editor-entry/ui/useStudioEntry";
+import { useStudioEntry } from "~/studio-entry/ui/useStudioEntry";
 import { createClientOnlyFn } from "@tanstack/react-start";
 import { useTemplatesController } from "~/template-authoring/ui/useTemplatesController";
 import { Plus, PanelsTopLeft, PanelTopDashed, SearchX, ArrowRight, Copy } from "lucide-react";
-import { EditorSectionPage } from "~/authoring-shell/ui/EditorSectionPage";
-import { EditorHistoryBackButton } from "~/authoring-shell/ui/EditorHistoryBackButton";
-import { EditorSectionBar } from "~/authoring-shell/ui/EditorSectionBar";
-import { EditorSectionShortcutNavigation } from "~/authoring-shell/ui/EditorSectionShortcutNavigation";
-import { EditorPageHelp } from "~/authoring-shell/ui/EditorPageHelp";
+import { StudioSectionPage } from "~/authoring-shell/ui/StudioSectionPage";
+import { StudioHistoryBackButton } from "~/authoring-shell/ui/StudioHistoryBackButton";
+import { StudioSectionBar } from "~/authoring-shell/ui/StudioSectionBar";
+import { StudioSectionShortcutNavigation } from "~/authoring-shell/ui/StudioSectionShortcutNavigation";
+import { StudioPageHelp } from "~/authoring-shell/ui/StudioPageHelp";
 import { Mx } from "~/translation/ui/Mx";
 import { ButtonLink } from "~/ui/ui/ButtonLink";
 import { PrimaryButtonLink } from "~/ui/ui/PrimaryButtonLink";
@@ -80,12 +80,12 @@ export const Templates = createClientOnlyFn(() => {
 			canCreate: false,
 		}));
 	return (
-		<EditorSectionPage
+		<StudioSectionPage
 			header={
 				<header className="flex min-w-0 flex-wrap items-center gap-2">
-					<EditorHistoryBackButton
+					<StudioHistoryBackButton
 						from={studioEntry}
-						to="./editor/items/list"
+						to="./items/list"
 						params={{
 							projectId,
 						}}
@@ -94,7 +94,7 @@ export const Templates = createClientOnlyFn(() => {
 						value={query}
 						onValueChangeFn={changeQueryFn}
 						containerClassName="min-w-64 flex-1"
-						className="h-10 min-h-10 w-full rounded-lg border border-control-border bg-[var(--ak-editor-background)] px-3 text-sm text-foreground outline-none placeholder:text-muted"
+						className="h-10 min-h-10 w-full rounded-lg border border-control-border bg-[var(--ak-studio-background)] px-3 text-sm text-foreground outline-none placeholder:text-muted"
 						data-ui="TemplateSearch"
 						placeholder={`${translator.textFn("Search templates...")} (${templateCount})`}
 					/>
@@ -114,15 +114,15 @@ export const Templates = createClientOnlyFn(() => {
 				</header>
 			}
 			secondaryNavigation={
-				<EditorSectionBar
+				<StudioSectionBar
 					help={
-						<EditorPageHelp
+						<StudioPageHelp
 							title={translator.textFn("Templates")}
 							content={<Mx label="Templates help" />}
 						/>
 					}
 				>
-					<EditorSectionShortcutNavigation
+					<StudioSectionShortcutNavigation
 						dataUi="TemplateFilter"
 						onChangeFn={changeFilterFn}
 						options={templateFilters.map((option) => ({
@@ -131,7 +131,7 @@ export const Templates = createClientOnlyFn(() => {
 						}))}
 						value={filter}
 					/>
-				</EditorSectionBar>
+				</StudioSectionBar>
 			}
 		>
 			<div
@@ -220,6 +220,6 @@ export const Templates = createClientOnlyFn(() => {
 					</ul>
 				)}
 			</div>
-		</EditorSectionPage>
+		</StudioSectionPage>
 	);
 });

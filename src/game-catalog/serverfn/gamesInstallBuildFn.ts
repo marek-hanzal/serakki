@@ -26,10 +26,10 @@ export const gamesInstallBuildFn = createServerFn({
 			context.localRequest,
 			Effect.gen(function* () {
 				const games = yield* GameBackend;
-				const editor = (yield* LocalBackend).backend.editorProjects;
-				if (editor.type !== "ready") throw new Error(editor.message);
+				const studio = (yield* LocalBackend).backend.studioProjects;
+				if (studio.type !== "ready") throw new Error(studio.message);
 				const request = data;
-				return yield* editor.repository.withProjectBuildPathFx(
+				return yield* studio.repository.withProjectBuildPathFx(
 					{
 						projectId: request.packageId,
 						expectedRevision: request.expectedRevision,

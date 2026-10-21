@@ -1,9 +1,9 @@
-import type { EditorPageHelp } from "~/authoring-shell/ui/EditorPageHelp";
+import type { StudioPageHelp } from "~/authoring-shell/ui/StudioPageHelp";
 import type { ProjectSectionId } from "~/project-authoring/type/ProjectSectionId";
 import { Mx } from "~/translation/ui/Mx";
 import { Tx } from "~/translation/ui/Tx";
 
-export const ProjectSectionHelp: Record<ProjectSectionId, EditorPageHelp.Content> = {
+export const ProjectSectionHelp: Record<ProjectSectionId, StudioPageHelp.Content> = {
 	introduction: {
 		title: <Tx label="Introduction" />,
 		content: (

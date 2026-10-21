@@ -3,7 +3,7 @@ export const Route = createFileRoute(
 	"/desktop/studio/$projectId/artwork/$resourceUid/detail/usage",
 )({}).lazy(async () => {
 	const { createStudioProjectIdArtworkResourceUidDetailUsageViewFn } = await import(
-		"~/editor-entry/ui/createStudioProjectIdArtworkResourceUidDetailUsageViewFn"
+		"~/studio-entry/ui/createStudioProjectIdArtworkResourceUidDetailUsageViewFn"
 	);
 	return createLazyRoute("/desktop/studio/$projectId/artwork/$resourceUid/detail/usage")(
 		createStudioProjectIdArtworkResourceUidDetailUsageViewFn(

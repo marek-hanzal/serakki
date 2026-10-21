@@ -68,7 +68,7 @@ export const parseGameSourceFileFx = Effect.fn("parseGameSourceFileFx")(
 					diagnostics: gameSourceSchemaDiagnosticsFn(path, parsed.error),
 				};
 			const incompatibility = readSerakkiVersionIncompatibilityFn(
-				"Editor project",
+				"Studio project",
 				parsed.data.serakki,
 			);
 			if (incompatibility !== undefined)

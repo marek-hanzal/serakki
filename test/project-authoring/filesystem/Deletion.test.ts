@@ -17,7 +17,7 @@ beforeEach(async () => {
 
 afterEach(async () => harness.close());
 
-describe("filesystem Editor project deletion", () => {
+describe("filesystem Studio project deletion", () => {
 	it("dismisses the exact duplicate root without deleting either project's files", async () => {
 		const seed = await harness.openRepository();
 		const healthy = await harness.createProject(seed, "same-id");

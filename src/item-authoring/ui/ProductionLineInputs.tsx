@@ -45,7 +45,7 @@ const LineInput = ({ input }: { readonly input: LineInputSchema.Type }) => {
 	return (
 		<div
 			className={rowClassName}
-			data-ui="EditorProductionLineInput"
+			data-ui="StudioProductionLineInput"
 		>
 			<QueryDetail
 				query={input.query}
@@ -77,7 +77,7 @@ export const ProductionLineInputs = ({
 	return (
 		<section
 			className="min-w-0"
-			data-ui="EditorProductionLineInputs"
+			data-ui="StudioProductionLineInputs"
 		>
 			{input.length === 0 ? (
 				<p className="py-3 text-sm text-muted">

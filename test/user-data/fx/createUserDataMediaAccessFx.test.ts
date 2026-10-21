@@ -12,8 +12,8 @@ const createFixtureFx = Effect.gen(function* () {
 	const fetchFn = vi.fn<typeof fetch>(
 		async (): Promise<Response> =>
 			Response.json({
-				baseUrl: `https://private.example.test/lease-${fetchFn.mock.calls.length}/alice/editor/`,
-				prefix: "/alice/editor/",
+				baseUrl: `https://private.example.test/lease-${fetchFn.mock.calls.length}/alice/studio/`,
+				prefix: "/alice/studio/",
 				expiresAt: Math.floor(clock.currentTimeMillisUnsafe() / 1000) + 3600,
 			}),
 	);
@@ -44,9 +44,9 @@ it.effect(
 		Effect.gen(function* () {
 			const { mediaFx, fetchFn } = yield* createFixtureFx;
 			const paths = [
-				"editor/projects/A%2F? Žába/artwork/a%2F?#.avif",
-				"editor/projects/A%2F? Žába/music/theme.ogg",
-				"editor/projects/second/sfx/click.ogg",
+				"studio/projects/A%2F? Žába/artwork/a%2F?#.avif",
+				"studio/projects/A%2F? Žába/music/theme.ogg",
+				"studio/projects/second/sfx/click.ogg",
 			];
 			const media = yield* Effect.forEach(paths, (path) => mediaFx(path, '1:42:"etag"'));
 			expect(fetchFn).not.toHaveBeenCalled();
@@ -94,7 +94,7 @@ it.effect(
 	() =>
 		Effect.gen(function* () {
 			const { mediaFx, fetchFn } = yield* createFixtureFx;
-			const media = yield* mediaFx("editor/projects/a/music/theme.ogg", "v1");
+			const media = yield* mediaFx("studio/projects/a/music/theme.ogg", "v1");
 			const started = yield* Deferred.make<void>(),
 				release = yield* Deferred.make<void>();
 			const attempts: string[] = [];
@@ -121,7 +121,7 @@ it.effect(
 it.effect("a retired account document cannot consume even a warm grant", () =>
 	Effect.gen(function* () {
 		const fixture = yield* createFixtureFx;
-		const media = yield* fixture.mediaFx("editor/projects/a/image/icon.avif", "v1");
+		const media = yield* fixture.mediaFx("studio/projects/a/image/icon.avif", "v1");
 		yield* useMediaUrlFx(media, Effect.succeed);
 		fixture.closeFn();
 		const consumeFn = vi.fn(Effect.succeed);
@@ -134,7 +134,7 @@ it.effect("a retired account document cannot consume even a warm grant", () =>
 it.effect("invalid account grants and interrupted acquisition never authorize a media read", () =>
 	Effect.gen(function* () {
 		const fixture = yield* createFixtureFx;
-		const media = yield* fixture.mediaFx("editor/projects/a/image/icon.avif", "v1");
+		const media = yield* fixture.mediaFx("studio/projects/a/image/icon.avif", "v1");
 		fixture.fetchFn.mockResolvedValueOnce(
 			Response.json({
 				baseUrl: "https://private.example.test/lease/bob/",
@@ -179,13 +179,13 @@ it.effect(
 				);
 			}
 			expect(fixture.fetchFn).not.toHaveBeenCalled();
-			const media = yield* fixture.mediaFx("editor/projects/a/image/icon.avif", "v1");
+			const media = yield* fixture.mediaFx("studio/projects/a/image/icon.avif", "v1");
 			yield* useMediaUrlFx(media, Effect.succeed);
 			yield* TestClock.adjust(3_600_001);
 			fixture.fetchFn.mockResolvedValueOnce(
 				Response.json({
 					baseUrl: "https://other.example.test/lease/alice/",
-					prefix: "/alice/editor/",
+					prefix: "/alice/studio/",
 					expiresAt: 7200,
 				}),
 			);

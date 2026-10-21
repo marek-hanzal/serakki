@@ -10,11 +10,11 @@ import {
 	startLocalStartServerFx,
 	type LocalStartServer,
 } from "~electron/main/startLocalStartServerFx";
-import { requestEditorCliImportFx } from "~/resource-authoring/fx/requestEditorCliImportFx";
+import { requestStudioCliImportFx } from "~/resource-authoring/fx/requestStudioCliImportFx";
 import { importLocalCliRequestFx } from "~/resource-authoring/fx/importLocalCliRequestFx";
 import { readLocalServerAdmissionFx } from "~/application-backend/fx/readLocalServerAdmissionFx";
-import { EditorRuntimeMetadataSchema } from "~/application-runtime/schema/EditorRuntimeMetadataSchema";
-import { importEditorSelectedResourceFilesFx } from "~/resource-authoring/fx/importEditorSelectedResourceFilesFx";
+import { StudioRuntimeMetadataSchema } from "~/application-runtime/schema/StudioRuntimeMetadataSchema";
+import { importStudioSelectedResourceFilesFx } from "~/resource-authoring/fx/importStudioSelectedResourceFilesFx";
 import {
 	createProjectTestHarness,
 	type ProjectTestHarness,
@@ -91,14 +91,14 @@ afterEach(async () => {
 });
 
 describe("packaged local Start server", () => {
-	it("keeps gameplay HTTP available when Editor runtime metadata cannot be written", async () => {
-		root = await mkdtemp(join(tmpdir(), "serakki-unavailable-editor-runtime-"));
+	it("keeps gameplay HTTP available when Studio runtime metadata cannot be written", async () => {
+		root = await mkdtemp(join(tmpdir(), "serakki-unavailable-studio-runtime-"));
 		await mkdir(join(root, "server"));
 		await writeFile(
 			join(root, "server/index.mjs"),
 			'export default { fetch: () => new Response("ok") };',
 		);
-		const blockedParent = join(root, "blocked-editor");
+		const blockedParent = join(root, "blocked-studio");
 		await writeFile(blockedParent, "not a directory");
 		const report = vi.spyOn(console, "error").mockImplementation(() => {});
 		try {
@@ -152,7 +152,7 @@ describe("packaged local Start server", () => {
 		const published = vi.fn();
 		const importFn = vi.fn(async (request) => {
 			const result = await Effect.runPromise(
-				importEditorSelectedResourceFilesFx({
+				importStudioSelectedResourceFilesFx({
 					...request,
 					repository,
 				}),
@@ -188,7 +188,7 @@ describe("packaged local Start server", () => {
 			projectId: project.projectId,
 			type: "artwork" as const,
 		};
-		const url = `${server.origin}/api/editor/cli-import`;
+		const url = `${server.origin}/api/studio/cli-import`;
 		expect(
 			(
 				await fetch(url, {
@@ -197,7 +197,7 @@ describe("packaged local Start server", () => {
 				})
 			).status,
 		).toBe(404);
-		const endpoint = EditorRuntimeMetadataSchema.parse(
+		const endpoint = StudioRuntimeMetadataSchema.parse(
 			JSON.parse(await readFile(runtimeMetadataPath, "utf8")),
 		);
 		expect(endpoint.token).not.toBe(electronState.cookie?.value);
@@ -228,7 +228,7 @@ describe("packaged local Start server", () => {
 		).toBe(413);
 		expect(importFn).not.toHaveBeenCalled();
 		const result = await Effect.runPromise(
-			requestEditorCliImportFx({
+			requestStudioCliImportFx({
 				runtimeMetadataPath,
 				request,
 			}),
@@ -248,7 +248,7 @@ describe("packaged local Start server", () => {
 		importFn.mockRejectedValueOnce(new Error("Uncertain settlement"));
 		await expect(
 			Effect.runPromise(
-				requestEditorCliImportFx({
+				requestStudioCliImportFx({
 					runtimeMetadataPath,
 					request,
 				}),
@@ -260,7 +260,7 @@ describe("packaged local Start server", () => {
 		expect(Effect.runSync(readLocalServerAdmissionFx)).toBeUndefined();
 		expect(
 			await Effect.runPromise(
-				requestEditorCliImportFx({
+				requestStudioCliImportFx({
 					runtimeMetadataPath,
 					request,
 				}),

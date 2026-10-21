@@ -1,12 +1,12 @@
 import { ProductionLineOption } from "~/production-authoring/ui/ProductionLineOption";
-import { useEditorProject } from "~/authoring-session/ui/useEditorProject";
-import { EditorCollectionSelector } from "~/editor-control/ui/EditorCollectionSelector";
+import { useStudioProject } from "~/authoring-session/ui/useStudioProject";
+import { StudioCollectionSelector } from "~/studio-control/ui/StudioCollectionSelector";
 import { readCapabilityRelatedTermsFn } from "~/item-authoring/fn/readCapabilityRelatedTermsFn";
 import { Factory } from "lucide-react";
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import { ProductionLineDetail } from "~/item-authoring/ui/ProductionLineDetail";
 import { DisabledCapabilityDetail } from "~/item-authoring/ui/DisabledCapabilityDetail";
-import { EditorRootCard } from "~/authoring-shell/ui/EditorRootCard";
+import { StudioRootCard } from "~/authoring-shell/ui/StudioRootCard";
 import { useTranslator } from "~/translation/ui/useTranslator";
 import { readLineSectionFn } from "~/item-authoring/fn/readLineSectionFn";
 
@@ -34,7 +34,7 @@ export const ProductionDetail = ({
 	readonly kind?: "manual" | "lifetime" | "interval" | "units";
 }) => {
 	const translator = useTranslator();
-	const project = useEditorProject();
+	const project = useStudioProject();
 	const section = DetailSections[kind];
 	const title = {
 		manual: translator.textFn("Product lines"),
@@ -47,10 +47,10 @@ export const ProductionDetail = ({
 	return (
 		<div
 			className="grid gap-[var(--ak-viewport-gap)]"
-			data-ui="EditorItemProductionDetail"
+			data-ui="StudioItemProductionDetail"
 		>
 			{lines.length > 0 ? (
-				<EditorCollectionSelector
+				<StudioCollectionSelector
 					key={item.uid}
 					count={lines.length}
 					itemLabelFn={(index) => lines[index].title}
@@ -77,9 +77,9 @@ export const ProductionDetail = ({
 							line={lines[index]}
 						/>
 					)}
-				</EditorCollectionSelector>
+				</StudioCollectionSelector>
 			) : (
-				<EditorRootCard dataUi="EditorProductionDisabledCard">
+				<StudioRootCard dataUi="StudioProductionDisabledCard">
 					<DisabledCapabilityDetail
 						capability="production"
 						itemUid={item.uid}
@@ -88,7 +88,7 @@ export const ProductionDetail = ({
 						icon={Factory}
 						size="large"
 					/>
-				</EditorRootCard>
+				</StudioRootCard>
 			)}
 		</div>
 	);

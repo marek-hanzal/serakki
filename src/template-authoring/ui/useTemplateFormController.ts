@@ -1,7 +1,7 @@
 import { resolvePath } from "@tanstack/react-router";
-import { useEditorFormNavigation } from "~/authoring-shell/ui/useEditorFormNavigation";
-import { useStudioEntry } from "~/editor-entry/ui/useStudioEntry";
-import { readEditorProjectSourceFx } from "~/authoring-session/fx/readEditorProjectSourceFx";
+import { useStudioFormNavigation } from "~/authoring-shell/ui/useStudioFormNavigation";
+import { useStudioEntry } from "~/studio-entry/ui/useStudioEntry";
+import { readStudioProjectSourceFx } from "~/authoring-session/fx/readStudioProjectSourceFx";
 import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
 import { Cause, Effect, Exit, Option } from "effect";
 import { readTemplateCommandFailureFn } from "~/template-authoring/fn/readTemplateCommandFailureFn";
@@ -12,18 +12,18 @@ import type { z } from "zod";
 import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
 import { TemplateSchema } from "~/board-template/schema/TemplateSchema";
 import { SizeSchema } from "~/item-location/schema/SizeSchema";
-import { useEditorProject } from "~/authoring-session/ui/useEditorProject";
-import { useEditorUnsavedChangesRegistration } from "~/authoring-session/ui/useEditorUnsavedChangesRegistration";
+import { useStudioProject } from "~/authoring-session/ui/useStudioProject";
+import { useStudioUnsavedChangesRegistration } from "~/authoring-session/ui/useStudioUnsavedChangesRegistration";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import { RuntimeIdentityFx } from "~/runtime-identity/context/RuntimeIdentityFx";
 import { saveProjectConfigFx } from "~/project-authoring/fx/saveProjectConfigFx";
-import { useEditorDraftSession } from "~/authoring-session/ui/useEditorDraftSession";
+import { useStudioDraftSession } from "~/authoring-session/ui/useStudioDraftSession";
 import { ProjectOperationError } from "~/project-authoring/error/ProjectOperationError";
 
 export namespace useTemplateFormController {
 	export interface Output {
 		readonly project: ProjectPayloadSchema.Type;
-		readonly confirmation?: useEditorDraftSession.Confirmation;
+		readonly confirmation?: useStudioDraftSession.Confirmation;
 		readonly value: TemplateSchema.Type;
 		readonly dimensions?: SizeSchema.Type;
 		readonly setValueFn: Dispatch<SetStateAction<TemplateSchema.Type>>;
@@ -51,7 +51,7 @@ export const useTemplateFormController = ({
 }: useTemplateFormController.Props): useTemplateFormController.Output => {
 	const studioEntry = useStudioEntry();
 
-	const project = useEditorProject();
+	const project = useStudioProject();
 	const [initial] = useState(() => ({
 		isNew: template === undefined,
 		value: template ?? {
@@ -63,7 +63,7 @@ export const useTemplateFormController = ({
 			board: [],
 		},
 	}));
-	const { canActFn } = useEditorFormNavigation({
+	const { canActFn } = useStudioFormNavigation({
 		projectId: project.projectId,
 		identity: `template:${initial.value.uid}:${initial.isNew}`,
 	});
@@ -109,7 +109,7 @@ export const useTemplateFormController = ({
 	const missing =
 		!initial.isNew &&
 		!project.config.templates?.some((entry) => entry.uid === initial.value.uid);
-	const session = useEditorDraftSession({
+	const session = useStudioDraftSession({
 		identity: JSON.stringify([
 			project.projectId,
 			"template",
@@ -187,7 +187,7 @@ export const useTemplateFormController = ({
 					},
 					readSourceFn: async () => {
 						const exit = await RendererRuntime.runPromiseExit(
-							readEditorProjectSourceFx(project.projectId),
+							readStudioProjectSourceFx(project.projectId),
 						);
 						if (Exit.isFailure(exit))
 							throw Option.getOrElse(
@@ -294,7 +294,7 @@ export const useTemplateFormController = ({
 		value.uid,
 		session.captureFn,
 	]);
-	useEditorUnsavedChangesRegistration({
+	useStudioUnsavedChangesRegistration({
 		id: `template:${project.projectId}:${value.uid}`,
 		discardFn: discardDraftFn,
 		isDirtyFn: session.isDirtyFn,

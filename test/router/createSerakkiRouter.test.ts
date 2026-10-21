@@ -6,7 +6,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { createSerakkiRouterFx } from "~/application-shell/fx/createSerakkiRouterFx";
 import {
 	createTestRendererRuntime,
-	UnavailableEditorProjectRepository,
+	UnavailableStudioProjectRepository,
 } from "~test/support/createTestRendererRuntime";
 
 const originalUrl = window.location.href;
@@ -15,8 +15,8 @@ const runtimes: Array<ReturnType<typeof createTestRendererRuntime>["rendererRunt
 const createRouter = () => {
 	const { rendererRuntime } = createTestRendererRuntime({
 		createResourceFx: () => Effect.never,
-		editorProjectRepository: {
-			...UnavailableEditorProjectRepository,
+		studioProjectRepository: {
+			...UnavailableStudioProjectRepository,
 			readProjectFx: () => Effect.succeed(null),
 		},
 	});
@@ -37,8 +37,8 @@ afterEach(async () => {
 
 describe("createSerakkiRouterFx", () => {
 	it.each([
-		"/editor-demo/",
-		"/%65ditor-demo/",
+		"/studio-demo/",
+		"/%73tudio-demo/",
 	])("keeps tool navigation inside the physical demo entry %s", async (entryPath) => {
 		window.history.replaceState(null, "", entryPath);
 		const entryUrl = window.location.href;
@@ -46,23 +46,21 @@ describe("createSerakkiRouterFx", () => {
 		router.update({
 			context: {
 				...router.options.context,
-				editorDemoActivationFx: Effect.succeed({
+				studioDemoActivationFx: Effect.succeed({
 					demoProjectId: "project",
 					rendererRuntime: router.options.context.rendererRuntime,
 				}),
 			},
 		});
 		await router.load();
-		expect(router.state.location.pathname).toBe(
-			"/editor-demo/studio/project/editor/items/list",
-		);
+		expect(router.state.location.pathname).toBe("/studio-demo/studio/project/items/list");
 		await router.navigate({
-			to: "/editor-demo/studio/$projectId/images",
+			to: "/studio-demo/studio/$projectId/images",
 			params: {
 				projectId: "project",
 			},
 		});
-		expect(router.state.location.pathname).toBe("/editor-demo/studio/project/images");
+		expect(router.state.location.pathname).toBe("/studio-demo/studio/project/images");
 		expect(window.location.href).toBe(entryUrl);
 	});
 });

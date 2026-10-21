@@ -18,10 +18,10 @@ const rules = [
 		]),
 	},
 	{
-		line: "/editor.lock",
+		line: "/studio.lock",
 		variants: new Set([
-			"/editor.lock",
-			"editor.lock",
+			"/studio.lock",
+			"studio.lock",
 		]),
 	},
 ] as const;

@@ -1,4 +1,4 @@
-import { useStudioEntry } from "~/editor-entry/ui/useStudioEntry";
+import { useStudioEntry } from "~/studio-entry/ui/useStudioEntry";
 import { useTemplateCommands } from "~/template-authoring/ui/useTemplateCommands";
 import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
 import { match } from "ts-pattern";
@@ -9,15 +9,15 @@ import { TemplateSectionBar } from "~/template-authoring/ui/TemplateSectionBar";
 import { DetailFact } from "~/item-authoring/ui/DetailFact";
 import { DetailFacts } from "~/item-authoring/ui/DetailFacts";
 import { DetailSection } from "~/item-authoring/ui/DetailSection";
-import { EditorRootCard } from "~/authoring-shell/ui/EditorRootCard";
-import { useEditorEditShortcut } from "~/authoring-shell/ui/useEditorEditShortcut";
+import { StudioRootCard } from "~/authoring-shell/ui/StudioRootCard";
+import { useStudioEditShortcut } from "~/authoring-shell/ui/useStudioEditShortcut";
 import { ChevronRight, Copy, PanelsTopLeft, Pencil, ShieldCheck, ShieldAlert } from "lucide-react";
 import { BoardGrid } from "~/board-authoring/ui/BoardGrid";
-import { useEditorProject } from "~/authoring-session/ui/useEditorProject";
-import { EditorItemThumbnail } from "~/authoring-form/ui/EditorItemThumbnail";
-import { EditorSectionPage } from "~/authoring-shell/ui/EditorSectionPage";
-import { EditorSectionNavigation } from "~/authoring-shell/ui/EditorSectionNavigation";
-import { EditorHistoryBackButton } from "~/authoring-shell/ui/EditorHistoryBackButton";
+import { useStudioProject } from "~/authoring-session/ui/useStudioProject";
+import { StudioItemThumbnail } from "~/authoring-form/ui/StudioItemThumbnail";
+import { StudioSectionPage } from "~/authoring-shell/ui/StudioSectionPage";
+import { StudioSectionNavigation } from "~/authoring-shell/ui/StudioSectionNavigation";
+import { StudioHistoryBackButton } from "~/authoring-shell/ui/StudioHistoryBackButton";
 import { ButtonLink } from "~/ui/ui/ButtonLink";
 import { DangerButton } from "~/ui/ui/DangerButton";
 import { PrimaryButtonLink } from "~/ui/ui/PrimaryButtonLink";
@@ -80,7 +80,7 @@ const TemplateDeleteBlockerLink = ({
 		<ButtonLink
 			data-action={`edit item ${item.uid} ${sectionId}`}
 			from={studioEntry}
-			to="./editor/items/$itemUid/form/$sectionId"
+			to="./items/$itemUid/form/$sectionId"
 			params={{
 				projectId: project.projectId,
 				itemUid: item.uid,
@@ -90,7 +90,7 @@ const TemplateDeleteBlockerLink = ({
 			className={className}
 			data-ui="TemplateDeleteBlocker"
 		>
-			<EditorItemThumbnail
+			<StudioItemThumbnail
 				resourceUids={item.artwork.default}
 				size="sm"
 			/>
@@ -114,7 +114,7 @@ export const TemplateDetail = ({
 }) => {
 	const studioEntry = useStudioEntry();
 
-	const project = useEditorProject();
+	const project = useStudioProject();
 	const template = project.config.templates?.find((entry) => entry.uid === templateUid);
 	const translator = useTranslator();
 	const references = readTemplateDeleteBlockersFn(project.config, templateUid);
@@ -122,12 +122,12 @@ export const TemplateDetail = ({
 		project,
 	});
 	const pending = pendingUid !== undefined;
-	const editActionRef = useEditorEditShortcut();
+	const editActionRef = useStudioEditShortcut();
 
 	if (template === undefined)
 		return <p className="p-6">{translator.textFn("Template not found.")}</p>;
 	return (
-		<EditorSectionPage
+		<StudioSectionPage
 			contentClassName={section === "delete" ? "mx-auto w-full" : "mx-auto w-3/4"}
 			secondaryNavigation={
 				<TemplateSectionBar
@@ -153,9 +153,9 @@ export const TemplateDetail = ({
 				/>
 			}
 			header={
-				<EditorSectionNavigation
+				<StudioSectionNavigation
 					leading={
-						<EditorHistoryBackButton
+						<StudioHistoryBackButton
 							from={studioEntry}
 							to="./templates"
 							params={{
@@ -249,7 +249,7 @@ export const TemplateDetail = ({
 				) : null}
 				{match(section)
 					.with("general", () => (
-						<EditorRootCard dataUi="TemplateGeneralDetail">
+						<StudioRootCard dataUi="TemplateGeneralDetail">
 							<DetailSection title={translator.textFn("General")}>
 								<DetailFacts columns={2}>
 									<DetailFact
@@ -270,10 +270,10 @@ export const TemplateDetail = ({
 									/>
 								</DetailFacts>
 							</DetailSection>
-						</EditorRootCard>
+						</StudioRootCard>
 					))
 					.with("board", () => (
-						<EditorRootCard dataUi="TemplateBoardDetail">
+						<StudioRootCard dataUi="TemplateBoardDetail">
 							<BoardGrid
 								mode="detail"
 								cells={template.board}
@@ -282,11 +282,11 @@ export const TemplateDetail = ({
 								items={project.config.itemById}
 								projectId={project.projectId}
 							/>
-						</EditorRootCard>
+						</StudioRootCard>
 					))
 					.with("delete", () => null)
 					.exhaustive()}
 			</div>
-		</EditorSectionPage>
+		</StudioSectionPage>
 	);
 };

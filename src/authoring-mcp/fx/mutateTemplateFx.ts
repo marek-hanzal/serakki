@@ -132,7 +132,7 @@ const editCellsFx = Effect.fn("editTemplateCellsFx")(function* (
 	return board;
 });
 
-/** Plans one template candidate, validates it, then uses the Editor's revision-guarded commit. */
+/** Plans one template candidate, validates it, then uses the Studio's revision-guarded commit. */
 export const mutateTemplateFx = Effect.fn("mutateTemplateFx")(function* ({
 	change,
 	project,

@@ -2,7 +2,7 @@ import { Effect } from "effect";
 import { afterEach, expect, it, vi } from "vitest";
 import { z } from "zod";
 
-import { editorTestPayload } from "~test/project-authoring/support/editorTestPayload";
+import { studioTestPayload } from "~test/project-authoring/support/studioTestPayload";
 import {
 	cleanupMcpHarnesses,
 	connectMcpClient,
@@ -27,7 +27,7 @@ const textFn = (result: { content: unknown }) => {
 const openProjectFn = async () => {
 	const notifyFn = vi.fn();
 	const { ownership, port, repository } = await createMcpHarness(Effect.runPromise, notifyFn);
-	const config = structuredClone(editorTestPayload.config);
+	const config = structuredClone(studioTestPayload.config);
 	config.items.stone = {
 		...config.items.water!,
 		uid: "stone",
@@ -55,7 +55,7 @@ const openProjectFn = async () => {
 				minor: 0,
 			},
 			config,
-			resources: editorTestPayload.resources,
+			resources: studioTestPayload.resources,
 		}),
 	);
 	ownership.setProjectContextFn(project.projectId);

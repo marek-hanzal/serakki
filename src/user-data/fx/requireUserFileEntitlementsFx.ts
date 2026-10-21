@@ -23,7 +23,7 @@ export const requireUserFileEntitlementsFx = Effect.fn("requireUserFileEntitleme
 		if (request.path === "game/preferences.json") continue;
 		const [root, directory, project] = request.path.split("/");
 		let feature: string | undefined;
-		if (root === "editor" && request.path.startsWith("editor/")) feature = "studio";
+		if (root === "studio" && request.path.startsWith("studio/")) feature = "studio";
 		else if (
 			root === "game" &&
 			directory === "saves" &&

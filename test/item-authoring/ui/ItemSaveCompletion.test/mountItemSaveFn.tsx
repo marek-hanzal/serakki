@@ -5,16 +5,16 @@ import { act } from "react";
 import { vi } from "vitest";
 import { RendererAtomRegistry } from "~/application-runtime/atom/RendererAtomRegistry";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
-import { EditorProjectAtom } from "~/authoring-session/atom/EditorProjectAtom";
-import { EditorProjectReplacementEpochAtom } from "~/authoring-session/atom/EditorProjectReplacementEpochAtom";
-import { EditorBoardGameResource } from "~/editor-board/service/EditorBoardGameResource";
+import { StudioProjectAtom } from "~/authoring-session/atom/StudioProjectAtom";
+import { StudioProjectReplacementEpochAtom } from "~/authoring-session/atom/StudioProjectReplacementEpochAtom";
+import { StudioBoardGameResource } from "~/studio-board/service/StudioBoardGameResource";
 import { readSectionIdFn } from "~/item-authoring/fn/readSectionIdFn";
 import { Form } from "~/item-authoring/ui/Form";
 import { useFormSession } from "~/item-authoring/ui/useFormSession";
 import { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import { projectCommitFn } from "~/project-authoring/fn/projectCommitFn";
 import { serializeProjectFn } from "~/project-authoring/fn/serializeProjectFn";
-import type { TestEditorProjectTransport } from "~test/support/type/TestEditorProjectTransport";
+import type { TestStudioProjectTransport } from "~test/support/type/TestStudioProjectTransport";
 
 export const mountItemSaveFn = async () => {
 	let current: ReturnType<typeof useFormSession> | undefined;
@@ -45,15 +45,15 @@ export const mountItemSaveFn = async () => {
 	};
 	const f = await createFixtureFn({
 		initialPath:
-			"/desktop/studio/view-a/editor/items/new-item/form/artwork?create=true&defaultTitle=Created&resourceUid=item-water",
+			"/desktop/studio/view-a/items/new-item/form/artwork?create=true&defaultTitle=Created&resourceUid=item-water",
 		formViewFn: () => <FormView />,
 	});
 	const readProjectFn = (projectId = "view-a") => {
-		const project = RendererAtomRegistry.get(EditorProjectAtom(projectId));
+		const project = RendererAtomRegistry.get(StudioProjectAtom(projectId));
 		if (project === undefined) throw new Error("Missing project.");
 		return project;
 	};
-	const writeFn = vi.fn(async (request: TestEditorProjectTransport.UpsertItemRequest) => {
+	const writeFn = vi.fn(async (request: TestStudioProjectTransport.UpsertItemRequest) => {
 		const project = readProjectFn(request.projectId);
 		const item = ItemSchema.parse(request.item);
 		return {
@@ -76,12 +76,12 @@ export const mountItemSaveFn = async () => {
 	});
 	const bridge: unknown = Reflect.get(globalThis, "serakki");
 	if (typeof bridge !== "object" || bridge === null) throw new Error("Missing bridge.");
-	const editor: unknown = Reflect.get(bridge, "editor");
-	if (typeof editor !== "object" || editor === null) throw new Error("Missing editor.");
-	Object.assign(editor, {
+	const studio: unknown = Reflect.get(bridge, "studio");
+	if (typeof studio !== "object" || studio === null) throw new Error("Missing Studio.");
+	Object.assign(studio, {
 		upsertItemFn: writeFn,
 	});
-	const board = RendererRuntime.runSync(EditorBoardGameResource);
+	const board = RendererRuntime.runSync(StudioBoardGameResource);
 	const gate = Promise.withResolvers<void>();
 	const publishingFn = vi.fn(() => Effect.promise(() => gate.promise));
 	vi.spyOn(board, "publishFx").mockImplementation(publishingFn);
@@ -109,9 +109,9 @@ export const mountItemSaveFn = async () => {
 		},
 		replaceFn: async () =>
 			act(async () => {
-				const epoch = EditorProjectReplacementEpochAtom("view-a");
+				const epoch = StudioProjectReplacementEpochAtom("view-a");
 				RendererAtomRegistry.set(epoch, RendererAtomRegistry.get(epoch) + 1);
-				RendererAtomRegistry.set(EditorProjectAtom("view-a"), {
+				RendererAtomRegistry.set(StudioProjectAtom("view-a"), {
 					replacement: readProjectFn(),
 				});
 			}),

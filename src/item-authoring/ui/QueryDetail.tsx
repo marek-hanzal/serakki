@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import { ArrowRight } from "lucide-react";
 import { Tx } from "~/translation/ui/Tx";
 import { Mx } from "~/translation/ui/Mx";
-import { EditorInfoTooltip } from "~/editor-control/ui/EditorInfoTooltip";
+import { StudioInfoTooltip } from "~/studio-control/ui/StudioInfoTooltip";
 import type { ConditionQuerySchema } from "~/item-query/schema/ConditionQuerySchema";
 import { ConditionDistancePresentation } from "~/item-query/ui/ConditionDistancePresentation";
 import { SelectorDetail } from "~/item-authoring/ui/SelectorDetail";
@@ -33,7 +33,7 @@ export const QueryDetail = ({
 						</>
 					)}
 					<Tx label={ConditionDistancePresentation[query.distance].label} />
-					<EditorInfoTooltip
+					<StudioInfoTooltip
 						content={
 							<Mx label={ConditionDistancePresentation[query.distance].description} />
 						}

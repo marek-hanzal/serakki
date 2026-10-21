@@ -6,7 +6,7 @@ import { readGameSourceFilesFx } from "~/game-config-compiler/fx/readGameSourceF
 import { DiagnosticCodeEnumSchema } from "~/game-config-diagnostic/schema/DiagnosticCodeEnumSchema";
 import { ProjectSchema } from "~/game-config-source/schema/ProjectSchema";
 import { writeTestGameProjectFx } from "~test/game-directory-support/fx/writeTestGameProjectFx";
-import { editorTestPayload } from "~test/project-authoring/support/editorTestPayload";
+import { studioTestPayload } from "~test/project-authoring/support/studioTestPayload";
 
 describe("readGameSourceFilesFx", () => {
 	it.effect(
@@ -16,7 +16,7 @@ describe("readGameSourceFilesFx", () => {
 				const fileSystem = yield* FileSystem.FileSystem;
 				const path = yield* Path.Path;
 				const input = yield* fileSystem.makeTempDirectoryScoped();
-				yield* writeTestGameProjectFx(input, editorTestPayload.config);
+				yield* writeTestGameProjectFx(input, studioTestPayload.config);
 				const projectPath = path.join(input, "project.json");
 				const project = ProjectSchema.parse(
 					JSON.parse(yield* fileSystem.readFileString(projectPath)),

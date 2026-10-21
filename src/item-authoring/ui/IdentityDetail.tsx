@@ -1,10 +1,10 @@
-import { EditorMusicSelection } from "~/music-authoring/ui/EditorMusicSelection";
+import { StudioMusicSelection } from "~/music-authoring/ui/StudioMusicSelection";
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import { useTranslator } from "~/translation/ui/useTranslator";
 import { CopyButton } from "~/ui/ui/CopyButton";
 import { Fact } from "~/ui/ui/Fact";
 import { FactList } from "~/ui/ui/FactList";
-import { EditorRootCard } from "~/authoring-shell/ui/EditorRootCard";
+import { StudioRootCard } from "~/authoring-shell/ui/StudioRootCard";
 import { ProductionSummaryDetail } from "~/item-authoring/ui/ProductionSummaryDetail";
 import { ArtworkDetail } from "~/item-authoring/ui/ArtworkDetail";
 import { MergesDetail } from "~/item-authoring/ui/MergesDetail";
@@ -20,7 +20,7 @@ export const IdentityDetail = ({ item }: { readonly item: ItemSchema.Type }) => 
 		<div className="grid gap-[var(--ak-viewport-gap)] min-[64rem]:grid-cols-2">
 			<section
 				className="grid min-w-0 grid-rows-[auto_1fr] gap-3"
-				data-ui="EditorItemArtworkDetail"
+				data-ui="StudioItemArtworkDetail"
 			>
 				<ItemDetailSectionHeader
 					itemUid={item.uid}
@@ -28,23 +28,23 @@ export const IdentityDetail = ({ item }: { readonly item: ItemSchema.Type }) => 
 					title={translator.textFn("Artwork")}
 					description={<Mx label="Authored artwork summary help" />}
 				/>
-				<EditorRootCard
+				<StudioRootCard
 					className="content-start"
-					dataUi="EditorItemArtworkDetailCard"
+					dataUi="StudioItemArtworkDetailCard"
 				>
 					<ArtworkDetail item={item} />
-				</EditorRootCard>
+				</StudioRootCard>
 			</section>
 			<section
 				className="grid min-w-0 grid-rows-[auto_1fr] gap-3"
-				data-ui="EditorItemUidentityDetail"
+				data-ui="StudioItemUidentityDetail"
 			>
 				<ItemDetailSectionHeader
 					itemUid={item.uid}
 					sectionId="identity"
 					title={translator.textFn("Item")}
 				/>
-				<EditorRootCard dataUi="EditorItemDetailCard">
+				<StudioRootCard dataUi="StudioItemDetailCard">
 					<div className="grid content-start gap-5">
 						<FactList>
 							<DetailFact
@@ -69,7 +69,7 @@ export const IdentityDetail = ({ item }: { readonly item: ItemSchema.Type }) => 
 							/>
 						</FactList>
 						<div className="grid min-w-0 grid-cols-2 items-start gap-x-8">
-							<EditorMusicSelection resourceUid={item.music} />
+							<StudioMusicSelection resourceUid={item.music} />
 							<FactList columns={1}>
 								<Fact
 									label={translator.textFn("Item UID")}
@@ -100,11 +100,11 @@ export const IdentityDetail = ({ item }: { readonly item: ItemSchema.Type }) => 
 							</FactList>
 						)}
 					</div>
-				</EditorRootCard>
+				</StudioRootCard>
 			</section>
 			<section
 				className="grid min-w-0 grid-rows-[auto_1fr] gap-3"
-				data-ui="EditorItemMergesDetail"
+				data-ui="StudioItemMergesDetail"
 			>
 				<ItemDetailSectionHeader
 					itemUid={item.uid}
@@ -116,7 +116,7 @@ export const IdentityDetail = ({ item }: { readonly item: ItemSchema.Type }) => 
 			</section>
 			<section
 				className="grid min-w-0 grid-rows-[auto_1fr] gap-3"
-				data-ui="EditorItemProductionSummary"
+				data-ui="StudioItemProductionSummary"
 			>
 				<ItemDetailSectionHeader
 					itemUid={item.uid}

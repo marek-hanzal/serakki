@@ -3,7 +3,7 @@ import { McpLineAuthoringSchema } from "~/authoring-mcp/schema/McpLineAuthoringS
 import { PositiveIntegerSchema } from "~/game-value/schema/PositiveIntegerSchema";
 import { ItemSchema } from "~/item-definition/schema/ItemSchema";
 
-/** Human-facing create input; omitted fields use the Editor draft values. */
+/** Human-facing create input; omitted fields use the Studio draft values. */
 export const CreateItemInputSchema = z
 	.object(ItemSchema.shape)
 	.omit({

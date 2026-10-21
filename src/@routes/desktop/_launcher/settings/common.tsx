@@ -3,7 +3,7 @@ import { createClientOnlyFn } from "@tanstack/react-start";
 
 import type { WindowModeSchema } from "~electron/contract/window/WindowModeSchema";
 import { useModelContext } from "~/application-settings/ui/useModelContext";
-import { EditorFormSectionDivider } from "~/editor-control/ui/EditorFormSectionDivider";
+import { StudioFormSectionDivider } from "~/studio-control/ui/StudioFormSectionDivider";
 import { SegmentedControl } from "~/ui/ui/SegmentedControl";
 
 const WindowModeOptions: ReadonlyArray<{
@@ -37,7 +37,7 @@ export const Route = createFileRoute("/desktop/_launcher/settings/common")({
 						className="grid gap-3"
 						disabled={model.blocked}
 					>
-						<EditorFormSectionDivider title="Window" />
+						<StudioFormSectionDivider title="Window" />
 						<SegmentedControl
 							options={WindowModeOptions}
 							value={model.windowMode}

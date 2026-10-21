@@ -230,7 +230,7 @@ it("pages direct occurrences without duplicates and binds connections cursors to
 	).toBe("stale-revision");
 });
 
-it("requires explicit edge scope for deep discovery without restricting the internal Editor traversal", async () => {
+it("requires explicit edge scope for deep discovery without restricting the internal Studio traversal", async () => {
 	const graph = await Effect.runPromise(createProjectGraphFx());
 	const project = projectFn([
 		[

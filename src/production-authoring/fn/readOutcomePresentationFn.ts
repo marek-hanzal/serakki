@@ -14,7 +14,7 @@ export namespace readOutcomePresentationFn {
 	}
 }
 
-/** Owns the Editor-facing identity, search and compact summary for one authored outcome. */
+/** Owns the Studio-facing identity, search and compact summary for one authored outcome. */
 export const readOutcomePresentationFn = ({
 	outcome,
 	templates,

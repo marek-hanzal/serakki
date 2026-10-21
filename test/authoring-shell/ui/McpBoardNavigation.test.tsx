@@ -1,24 +1,24 @@
 // @vitest-environment jsdom
-import type { EditorBoardGameResource } from "~/editor-board/service/EditorBoardGameResource";
+import type { StudioBoardGameResource } from "~/studio-board/service/StudioBoardGameResource";
 
 import { Deferred, Effect, SubscriptionRef } from "effect";
 import { act } from "react";
 import { afterEach, expect, it, vi } from "vitest";
-import type { EditorMcpRequestTransport } from "~/authoring-mcp/service/EditorMcpRequestTransport";
+import type { StudioMcpRequestTransport } from "~/authoring-mcp/service/StudioMcpRequestTransport";
 
-import { createClientEditorMcpRequestBridgeFx } from "~/authoring-mcp/fx/createClientEditorMcpRequestBridgeFx";
+import { createClientStudioMcpRequestBridgeFx } from "~/authoring-mcp/fx/createClientStudioMcpRequestBridgeFx";
 import { ProjectRepository } from "~/project-authoring/service/ProjectRepository";
-import { createFixture } from "./useEditorNavigationBlocker.test/fixture";
+import { createFixture } from "./useStudioNavigationBlocker.test/fixture";
 
-const bridges: createClientEditorMcpRequestBridgeFx.Output[] = [];
+const bridges: createClientStudioMcpRequestBridgeFx.Output[] = [];
 afterEach(async () => {
 	for (const bridge of bridges.splice(0)) await Effect.runPromise(bridge.shutdownFx);
 });
 
 const createBridge = async () => {
 	const fixture = await createFixture();
-	const respondRequestFn = vi.fn<EditorMcpRequestTransport["respondRequestFn"]>();
-	let requestFn: Parameters<EditorMcpRequestTransport["onRequestFn"]>[0] | undefined;
+	const respondRequestFn = vi.fn<StudioMcpRequestTransport["respondRequestFn"]>();
+	let requestFn: Parameters<StudioMcpRequestTransport["onRequestFn"]>[0] | undefined;
 	const runCommandsFx = vi.fn(() =>
 		Effect.succeed({
 			status: "success" as const,
@@ -28,7 +28,7 @@ const createBridge = async () => {
 		}),
 	);
 	const bridge = await Effect.runPromise(
-		createClientEditorMcpRequestBridgeFx({
+		createClientStudioMcpRequestBridgeFx({
 			refreshProjectFn: async () => {
 				throw new Error("Unexpected Refresh in Board-only fixture.");
 			},
@@ -42,7 +42,7 @@ const createBridge = async () => {
 			},
 			owner: {
 				state: Effect.runSync(
-					SubscriptionRef.make<EditorBoardGameResource.State>({
+					SubscriptionRef.make<StudioBoardGameResource.State>({
 						type: "idle",
 					}),
 				),

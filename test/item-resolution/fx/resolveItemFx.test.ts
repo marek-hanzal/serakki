@@ -5,7 +5,7 @@ import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { GameConfigFx } from "~/game-config/context/GameConfigFx";
 import { resolveItemFx } from "~/item-resolution/fx/resolveItemFx";
 import { ItemNotFoundError } from "~/item-resolution/error/ItemNotFoundError";
-import { editorTestConfig } from "~test/project-authoring/support/editorTestPayload";
+import { studioTestConfig } from "~test/project-authoring/support/studioTestPayload";
 
 describe("resolveItemFx catalog ownership", () => {
 	it.each([
@@ -16,7 +16,7 @@ describe("resolveItemFx catalog ownership", () => {
 			resolveItemFx({
 				itemUid,
 			}).pipe(
-				Effect.provideService(GameConfigFx, prepareGameConfigFn(editorTestConfig)),
+				Effect.provideService(GameConfigFx, prepareGameConfigFn(studioTestConfig)),
 				Effect.flip,
 			),
 		);
@@ -25,7 +25,7 @@ describe("resolveItemFx catalog ownership", () => {
 	});
 
 	it("isolates catalogs with the same UID and detaches them from later authoring changes", async () => {
-		const source = structuredClone(editorTestConfig);
+		const source = structuredClone(studioTestConfig);
 		const first = prepareGameConfigFn(source);
 		source.items.water.title = "Another loaded game";
 		const second = prepareGameConfigFn(source);

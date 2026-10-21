@@ -10,7 +10,7 @@ import { afterAll, beforeAll, expect, vi } from "vitest";
 
 import { routeTree } from "~/_route";
 import { SerakkiAppVersion } from "~shared/SerakkiAppMetadata";
-import type { EditorBoardGameResource } from "~/editor-board/service/EditorBoardGameResource";
+import type { StudioBoardGameResource } from "~/studio-board/service/StudioBoardGameResource";
 import type { Game } from "~/installed-game/type/Game";
 import { createGameEngineResourceFx } from "~/playable-game/fx/createGameEngineResourceFx";
 import type { GameSaveStorage } from "~/game-persistence/service/GameSaveStorage";
@@ -66,10 +66,10 @@ export const createGame = ({
 
 export const createHarness = (
 	initialPath: string,
-	editorBoardGameResource?: EditorBoardGameResource,
+	studioBoardGameResource?: StudioBoardGameResource,
 ) => {
 	const { rendererRuntime } = createTestRendererRuntime({
-		editorBoardGameResource,
+		studioBoardGameResource,
 		clearSaveFx: (key) =>
 			Effect.tryPromise({
 				try: () => clearSaveMock(key),
@@ -99,11 +99,11 @@ export const createHarness = (
 	};
 };
 
-export const createEditorBoardGameOwner = (
-	releaseCurrentFx: EditorBoardGameResource["releaseCurrentFx"],
+export const createStudioBoardGameOwner = (
+	releaseCurrentFx: StudioBoardGameResource["releaseCurrentFx"],
 ) => {
 	const state = Effect.runSync(
-		SubscriptionRef.make<EditorBoardGameResource.State>({
+		SubscriptionRef.make<StudioBoardGameResource.State>({
 			type: "idle",
 		}),
 	);
@@ -124,7 +124,7 @@ export const createEditorBoardGameOwner = (
 		publishFx: () => Effect.void,
 		releaseCurrentFx,
 		shutdownFx: Effect.void,
-	} satisfies EditorBoardGameResource;
+	} satisfies StudioBoardGameResource;
 	return owner;
 };
 

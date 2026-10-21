@@ -9,8 +9,8 @@ import { match } from "ts-pattern";
 import { SerakkiAppVersion } from "~shared/SerakkiAppMetadata";
 import { ProjectSchema } from "~/game-config-source/schema/ProjectSchema";
 
-import { installBuiltEditorGameDirectoryFx } from "~/editor-build/fx/installBuiltEditorGameDirectoryFx";
-import { readEditorBuildInstallPlanFn } from "~/editor-build/fn/readEditorBuildInstallPlanFn";
+import { installBuiltStudioGameDirectoryFx } from "~/studio-build/fx/installBuiltStudioGameDirectoryFx";
+import { readStudioBuildInstallPlanFn } from "~/studio-build/fn/readStudioBuildInstallPlanFn";
 import { createGameDirectoryCatalogFx } from "~/game-catalog/fx/createGameDirectoryCatalogFx";
 import { readGameDirectoryFx } from "~/game-directory/fx/readGameDirectoryFx";
 import type { GameDirectoryDescriptor } from "~/game-catalog/type/GameDirectoryDescriptor";
@@ -125,7 +125,7 @@ it("reuses exact native builds across detached reads and Notes, then installs re
 		}),
 	);
 	await Effect.runPromise(
-		installBuiltEditorGameDirectoryFx({
+		installBuiltStudioGameDirectoryFx({
 			artifact,
 			catalog,
 		}),
@@ -162,7 +162,7 @@ it("reuses exact native builds across detached reads and Notes, then installs re
 		}),
 	);
 	await Effect.runPromise(
-		installBuiltEditorGameDirectoryFx({
+		installBuiltStudioGameDirectoryFx({
 			artifact: rebuilt,
 			catalog,
 		}),
@@ -190,7 +190,7 @@ it.each([
 		);
 		const before = Effect.runSync(SubscriptionRef.get(catalog.state));
 		if (before.type !== "ready") throw new Error("Missing installed package.");
-		const plan = readEditorBuildInstallPlanFn({
+		const plan = readStudioBuildInstallPlanFn({
 			games: before.games,
 			artifact,
 		});
@@ -220,7 +220,7 @@ it.each([
 			.exhaustive();
 		await expect(
 			Effect.runPromise(
-				installBuiltEditorGameDirectoryFx({
+				installBuiltStudioGameDirectoryFx({
 					artifact,
 					confirmation: plan.confirmation,
 					catalog,
@@ -230,7 +230,7 @@ it.each([
 			operation: "read-project-build",
 			cause: expect.objectContaining({
 				message:
-					"The selected Editor build no longer matches the current project. Build again.",
+					"The selected Studio build no longer matches the current project. Build again.",
 			}),
 		});
 		expect(consumeFx).not.toHaveBeenCalled();

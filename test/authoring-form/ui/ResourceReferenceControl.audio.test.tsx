@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
-import { editorTestConfig } from "~test/project-authoring/support/editorTestPayload";
-import { useTestEditorProjectSearch } from "~test/authoring-session/support/useTestEditorProjectSearch";
+import { studioTestConfig } from "~test/project-authoring/support/studioTestPayload";
+import { useTestStudioProjectSearch } from "~test/authoring-session/support/useTestStudioProjectSearch";
 import { act, useMemo, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { expect, it, vi } from "vitest";
@@ -14,12 +14,12 @@ const state = vi.hoisted(() => ({
 vi.mock("~/authoring-session/ui/useResourceUrl", () => ({
 	useResourceUrl: state.useResourceUrlFn,
 }));
-vi.mock("~/authoring-session/ui/useEditorProject", () => {
-	const useEditorProject = () =>
+vi.mock("~/authoring-session/ui/useStudioProject", () => {
+	const useStudioProject = () =>
 		useMemo(
 			() =>
 				({
-					config: prepareGameConfigFn(editorTestConfig),
+					config: prepareGameConfigFn(studioTestConfig),
 					resources: [
 						{
 							uid: "track-one",
@@ -40,15 +40,15 @@ vi.mock("~/authoring-session/ui/useEditorProject", () => {
 			[],
 		);
 	return {
-		useEditorProject,
+		useStudioProject,
 	};
 });
-vi.mock("~/authoring-session/ui/useEditorProjectSearch", () => {
-	const useEditorProject = () =>
+vi.mock("~/authoring-session/ui/useStudioProjectSearch", () => {
+	const useStudioProject = () =>
 		useMemo(
 			() =>
 				({
-					config: prepareGameConfigFn(editorTestConfig),
+					config: prepareGameConfigFn(studioTestConfig),
 					resources: [
 						{
 							uid: "track-one",
@@ -69,7 +69,7 @@ vi.mock("~/authoring-session/ui/useEditorProjectSearch", () => {
 			[],
 		);
 	return {
-		useEditorProjectSearch: () => useTestEditorProjectSearch(useEditorProject()),
+		useStudioProjectSearch: () => useTestStudioProjectSearch(useStudioProject()),
 	};
 });
 
@@ -102,13 +102,13 @@ it("selects the exact audio identity among duplicate names without requesting au
 			),
 		);
 		const input = container.querySelector<HTMLInputElement>(
-			'[data-ui="EditorSearchComboboxInput"]',
+			'[data-ui="StudioSearchComboboxInput"]',
 		);
 		if (input === null) throw new Error("Resource picker missing.");
 		await act(async () => input.click());
 		const optionsFn = () => [
 			...document.querySelectorAll<HTMLButtonElement>(
-				'[data-ui="EditorSearchComboboxOption"]',
+				'[data-ui="StudioSearchComboboxOption"]',
 			),
 		];
 		await vi.waitFor(() => expect(optionsFn()).toHaveLength(2));

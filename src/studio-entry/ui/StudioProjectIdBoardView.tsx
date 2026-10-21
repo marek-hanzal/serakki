@@ -1,0 +1,124 @@
+import { createClientOnlyFn } from "@tanstack/react-start";
+import { match } from "ts-pattern";
+import { Mx } from "~/translation/ui/Mx";
+import { Tx } from "~/translation/ui/Tx";
+import { useAtomValue } from "@effect/atom-react";
+import { Outlet } from "@tanstack/react-router";
+import { useSyncExternalStore, type ReactNode } from "react";
+import type { StudioBoardGame } from "~/studio-board/type/StudioBoardGame";
+import { StudioBoardGameAtom } from "~/studio-board/atom/StudioBoardGameAtom";
+import { useStudioProject } from "~/authoring-session/ui/useStudioProject";
+import type { GameEngineResource } from "~/playable-game/type/GameEngineResource";
+import { GameEngineProvider } from "~/game-presentation/ui/GameEngineProvider";
+import { PlayableGameResources } from "~/game-shell/ui/PlayableGameResources";
+import { StudioBoardToolbar } from "~/studio-board/ui/StudioBoardToolbar";
+import { PlayableGameShell } from "~/game-shell/ui/PlayableGameShell";
+import { StudioSectionPage } from "~/authoring-shell/ui/StudioSectionPage";
+
+type StudioGameResource = GameEngineResource<StudioBoardGame>;
+const StudioBoardStatus = ({
+	detail,
+	title,
+}: {
+	readonly detail: ReactNode;
+	readonly title: ReactNode;
+}) => (
+	<section
+		className="grid size-full place-items-center overflow-y-auto p-3"
+		data-ui="StudioBoardStatus"
+	>
+		<div className="w-full max-w-xl rounded-2xl border border-line bg-surface-raised p-6 text-center shadow-xl">
+			<h1 className="text-xl font-semibold">{title}</h1>
+			<div className="mt-3 break-words text-sm leading-6 text-muted">{detail}</div>
+		</div>
+	</section>
+);
+const StudioBoardReady = ({ resource }: { readonly resource: StudioGameResource }) => {
+	const failure = useSyncExternalStore(
+		resource.subscribeCriticalFailureFn,
+		resource.getCriticalFailureFn,
+		resource.getCriticalFailureFn,
+	);
+	if (failure !== null) {
+		return (
+			<StudioBoardStatus
+				detail={failure.message}
+				title={<Tx label="Studio game stopped" />}
+			/>
+		);
+	}
+	return (
+		<GameEngineProvider game={resource.game}>
+			<PlayableGameResources>
+				<PlayableGameShell routePresentation="embedded-transition">
+					<Outlet />
+				</PlayableGameShell>
+			</PlayableGameResources>
+		</GameEngineProvider>
+	);
+};
+export const StudioProjectIdBoardView = {
+	component: createClientOnlyFn(() => {
+		const project = useStudioProject();
+		const state = useAtomValue(StudioBoardGameAtom);
+		if (state.type === "fatal") throw state.cause;
+		const ready =
+			state.type === "ready" &&
+			state.resource.game.projectId === project.projectId &&
+			state.resource.game.projectRevision === project.revision;
+		return (
+			<StudioSectionPage
+				contentMode="viewport"
+				header={
+					<StudioBoardToolbar
+						game={ready ? state.resource.game : undefined}
+						project={project}
+					/>
+				}
+			>
+				<section
+					className="size-full min-h-0"
+					data-ui="StudioBoard"
+				>
+					{match(state)
+						.with(
+							{
+								type: "ready",
+								resource: {
+									game: {
+										projectId: project.projectId,
+										projectRevision: project.revision,
+									},
+								},
+							},
+							(state) => (
+								<StudioBoardReady
+									key={state.resource.game.diagnosticSessionId}
+									resource={state.resource}
+								/>
+							),
+						)
+						.with(
+							{
+								type: "failed",
+								projectId: project.projectId,
+								projectRevision: project.revision,
+							},
+							(state) => (
+								<StudioBoardStatus
+									detail={String(state.error)}
+									title={<Tx label="Studio game could not synchronize" />}
+								/>
+							),
+						)
+						.otherwise(() => (
+							<StudioBoardStatus
+								detail={<Mx label="Studio Board preparing description" />}
+								title={<Tx label="Preparing Studio game…" />}
+							/>
+						))}
+				</section>
+			</StudioSectionPage>
+		);
+	}),
+};

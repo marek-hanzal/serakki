@@ -6,15 +6,15 @@ import { BackendConnection } from "~/backend-connection/service/BackendConnectio
 import { RendererAtomRegistry } from "~/application-runtime/atom/RendererAtomRegistry";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import { RendererGraphicsUnavailableError } from "~/application-shell/error/RendererGraphicsUnavailableError";
-import { EditorBoardGameResource } from "~/editor-board/service/EditorBoardGameResource";
-import { createEditorBoardGameResourceFx } from "~/editor-board/fx/createEditorBoardGameResourceFx";
-import { EditorUnsavedChanges } from "~/authoring-session/service/EditorUnsavedChanges";
-import { createEditorUnsavedChangesOwnerFx } from "~/authoring-session/fx/createEditorUnsavedChangesOwnerFx";
+import { StudioBoardGameResource } from "~/studio-board/service/StudioBoardGameResource";
+import { createStudioBoardGameResourceFx } from "~/studio-board/fx/createStudioBoardGameResourceFx";
+import { StudioUnsavedChanges } from "~/authoring-session/service/StudioUnsavedChanges";
+import { createStudioUnsavedChangesOwnerFx } from "~/authoring-session/fx/createStudioUnsavedChangesOwnerFx";
 import { ProjectWriteAdmission } from "~/project-authoring/service/ProjectWriteAdmission";
 import { createProjectWriteAdmissionFx } from "~/project-authoring/fx/createProjectWriteAdmissionFx";
 import { ApplicationDiagnostics } from "~/application-diagnostics/service/ApplicationDiagnostics";
 import { ProjectResourceUrls } from "~/project-resource/service/ProjectResourceUrls";
-import { EditorProjectHost } from "~/project-authoring/service/EditorProjectHost";
+import { StudioProjectHost } from "~/project-authoring/service/StudioProjectHost";
 import { bootstrapRendererFx } from "~/renderer-bootstrap/fx/bootstrapRendererFx";
 import { createSerakkiRouterFx } from "~/application-shell/fx/createSerakkiRouterFx";
 import { GameDirectoryCatalog } from "~/game-catalog/service/GameDirectoryCatalog";
@@ -53,8 +53,8 @@ vi.mock("~/tile-rendering/fx/readGraphicsAvailabilityFx", () => ({
 vi.mock("~/game-catalog/fx/bootstrapGameDirectoryCatalogFx", () => ({
 	bootstrapGameDirectoryCatalogFx: probes.catalogFx,
 }));
-vi.mock("~/authoring-mcp/fx/createClientEditorMcpRequestBridgeFx", () => ({
-	createClientEditorMcpRequestBridgeFx: probes.bridgeFx,
+vi.mock("~/authoring-mcp/fx/createClientStudioMcpRequestBridgeFx", () => ({
+	createClientStudioMcpRequestBridgeFx: probes.bridgeFx,
 }));
 vi.mock("~/translation/fx/bootstrapTranslationFx", () => ({
 	bootstrapTranslationFx: () =>
@@ -86,7 +86,7 @@ beforeEach(() => {
 
 const createOwnersFn = () => ({
 	board: Effect.runSync(
-		createEditorBoardGameResourceFx({
+		createStudioBoardGameResourceFx({
 			createResourceFx: () => Effect.die("Bootstrap proof creates no Board."),
 		}).pipe(
 			Effect.provideService(ApplicationDiagnostics, {
@@ -98,7 +98,7 @@ const createOwnersFn = () => ({
 			}),
 		),
 	),
-	unsaved: Effect.runSync(createEditorUnsavedChangesOwnerFx()),
+	unsaved: Effect.runSync(createStudioUnsavedChangesOwnerFx()),
 	writeAdmission: Effect.runSync(createProjectWriteAdmissionFx),
 });
 const runBootstrapFn = (
@@ -115,8 +115,8 @@ const runBootstrapFn = (
 			),
 		).pipe(
 			Effect.scoped,
-			Effect.provideService(EditorBoardGameResource, owners.board),
-			Effect.provideService(EditorUnsavedChanges, owners.unsaved),
+			Effect.provideService(StudioBoardGameResource, owners.board),
+			Effect.provideService(StudioUnsavedChanges, owners.unsaved),
 			Effect.provideService(ProjectWriteAdmission, owners.writeAdmission),
 			Effect.provideService(AtomRegistry.AtomRegistry, RendererAtomRegistry),
 			Effect.provideService(GameDirectoryCatalog, {
@@ -140,7 +140,7 @@ const runBootstrapFn = (
 				writeFx: () => Effect.die("This browser bootstrap has no native window."),
 				subscribeFx: () => Effect.die("This browser bootstrap has no native window."),
 			}),
-			Effect.provideService(EditorProjectHost, {
+			Effect.provideService(StudioProjectHost, {
 				readServiceStatusFx: Effect.succeed({
 					type: "ready" as const,
 				}),
@@ -156,7 +156,7 @@ const runBootstrapFn = (
 		),
 	);
 
-it("wires exact scoped Editor capabilities into the local MCP producer and retires that producer", async () => {
+it("wires exact scoped Studio capabilities into the local MCP producer and retires that producer", async () => {
 	const owners = createOwnersFn();
 	await runBootstrapFn(owners, {
 		fetchFn: fetch,
@@ -171,7 +171,7 @@ it("wires exact scoped Editor capabilities into the local MCP producer and retir
 	expect(probes.shutdownFn).toHaveBeenCalledOnce();
 });
 
-it("fails product graphics admission before catalog or Editor producers start", async () => {
+it("fails product graphics admission before catalog or Studio producers start", async () => {
 	probes.graphicsFx.mockReturnValue(Effect.succeed(false));
 	await expect(runBootstrapFn(createOwnersFn())).rejects.toBeInstanceOf(
 		RendererGraphicsUnavailableError,

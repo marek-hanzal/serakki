@@ -6,7 +6,7 @@ import * as NodeServices from "@effect/platform-node/NodeServices";
 import { Effect, FileSystem, PlatformError } from "effect";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
-import { editorTestPayload } from "~test/project-authoring/support/editorTestPayload";
+import { studioTestPayload } from "~test/project-authoring/support/studioTestPayload";
 import {
 	createProjectTestHarness,
 	type ProjectTestHarness,
@@ -27,7 +27,7 @@ beforeEach(async () => {
 
 afterEach(async () => harness.close());
 
-describe("filesystem Editor project lifecycle", () => {
+describe("filesystem Studio project lifecycle", () => {
 	it("does not expose a managed project before its complete root is published", async () => {
 		const nodeFileSystem = await Effect.runPromise(
 			FileSystem.FileSystem.pipe(Effect.provide(NodeServices.layer)),
@@ -55,8 +55,8 @@ describe("filesystem Editor project lifecycle", () => {
 						major: 4,
 						minor: 2,
 					},
-					config: editorTestPayload.config,
-					resources: editorTestPayload.resources,
+					config: studioTestPayload.config,
+					resources: studioTestPayload.resources,
 				}),
 			),
 		).rejects.toBeDefined();
@@ -148,7 +148,7 @@ describe("filesystem Editor project lifecycle", () => {
 		const gamePath = join(root, "project.json");
 		const game = ProjectSchema.parse(JSON.parse(await readFile(gamePath, "utf8")));
 		game.config.meta.id = "renamed-project";
-		game.config.meta.title = "Changed outside the Editor";
+		game.config.meta.title = "Changed outside the Studio";
 		await writeFile(gamePath, `${JSON.stringify(game, null, "\t")}\n`);
 
 		expect((await Effect.runPromise(repository.readProjectFx(opened.projectId)))?.title).toBe(
@@ -176,11 +176,11 @@ describe("filesystem Editor project lifecycle", () => {
 		expect(await Effect.runPromise(repository.readProjectFx("renamed-project"))).toBeNull();
 		const refreshed = await Effect.runPromise(repository.refreshProjectFx(opened.projectId));
 		expect(refreshed.projectId).toBe("renamed-project");
-		expect(refreshed.title).toBe("Changed outside the Editor");
+		expect(refreshed.title).toBe("Changed outside the Studio");
 		expect(await Effect.runPromise(repository.readProjectFx(opened.projectId))).toBeNull();
 		expect(
 			(await Effect.runPromise(repository.readProjectFx(refreshed.projectId)))?.title,
-		).toBe("Changed outside the Editor");
+		).toBe("Changed outside the Studio");
 		expect(await Effect.runPromise(repository.readProjectRootFx(refreshed.projectId))).toBe(
 			await realPath(root),
 		);

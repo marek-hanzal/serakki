@@ -62,7 +62,7 @@ export const ArtworkTilePreview = ({
 				"grid size-54 shrink-0 place-items-center overflow-hidden rounded-xl border border-control-border bg-canvas/70",
 				className,
 			)}
-			data-ui="EditorArtworkTilePreview"
+			data-ui="StudioArtworkTilePreview"
 		>
 			{ready ? (
 				<ArtworkPreview

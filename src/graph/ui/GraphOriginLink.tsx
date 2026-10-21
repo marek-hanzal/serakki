@@ -1,14 +1,14 @@
-import { useStudioEntry } from "~/editor-entry/ui/useStudioEntry";
+import { useStudioEntry } from "~/studio-entry/ui/useStudioEntry";
 import { ArrowUpRight } from "lucide-react";
 import { match } from "ts-pattern";
 import type { GraphEdge } from "~/graph/type/GraphEdge";
 import type { GraphOperation } from "~/graph/type/GraphOperation";
-import { useEditorProject } from "~/authoring-session/ui/useEditorProject";
+import { useStudioProject } from "~/authoring-session/ui/useStudioProject";
 import { useTranslator } from "~/translation/ui/useTranslator";
 import { ButtonLink } from "~/ui/ui/ButtonLink";
 import { readLineSectionFn } from "~/item-authoring/fn/readLineSectionFn";
 
-/** Authored occurrence coordinates become an Editor destination, never a printed config path. */
+/** Authored occurrence coordinates become a Studio destination, never a printed config path. */
 export const GraphOriginLink = ({
 	edge,
 	operation,
@@ -18,7 +18,7 @@ export const GraphOriginLink = ({
 }) => {
 	const studioEntry = useStudioEntry();
 
-	const project = useEditorProject();
+	const project = useStudioProject();
 	const translator = useTranslator();
 	const annotations = edge.annotations;
 	const className =
@@ -126,8 +126,8 @@ export const GraphOriginLink = ({
 				data-action={`edit item ${owner.uid} ${sectionId}`}
 				from={studioEntry}
 				className={className}
-				data-ui="EditorGraphOriginLink"
-				to="./editor/items/$itemUid/form/$sectionId"
+				data-ui="StudioGraphOriginLink"
+				to="./items/$itemUid/form/$sectionId"
 				params={{
 					projectId: project.projectId,
 					itemUid: owner.uid,
@@ -159,7 +159,7 @@ export const GraphOriginLink = ({
 				data-action={`open template ${template.uid} board`}
 				from={studioEntry}
 				className={className}
-				data-ui="EditorGraphOriginLink"
+				data-ui="StudioGraphOriginLink"
 				to="./templates/$templateUid/detail/$sectionId"
 				params={{
 					projectId: project.projectId,
@@ -183,7 +183,7 @@ export const GraphOriginLink = ({
 				data-action="edit starting configuration"
 				from={studioEntry}
 				className={className}
-				data-ui="EditorGraphOriginLink"
+				data-ui="StudioGraphOriginLink"
 				to="./project/form/$sectionId"
 				params={{
 					projectId: project.projectId,

@@ -6,8 +6,8 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import type { MergeSchema } from "~/item-merge/schema/MergeSchema";
 
-vi.mock("~/authoring-session/ui/useEditorProject", () => ({
-	useEditorProject: () => ({
+vi.mock("~/authoring-session/ui/useStudioProject", () => ({
+	useStudioProject: () => ({
 		config: {
 			templates: [
 				{
@@ -41,8 +41,8 @@ vi.mock("~/production-authoring/ui/SelectorControl", () => ({
 	SelectorControl: () => createElement("span"),
 }));
 
-vi.mock("~/authoring-form/ui/EditorItemReferenceControl", () => ({
-	EditorItemReferenceControl: () => createElement("span"),
+vi.mock("~/authoring-form/ui/StudioItemReferenceControl", () => ({
+	StudioItemReferenceControl: () => createElement("span"),
 }));
 
 vi.mock("~/production-authoring/ui/OutcomeControl", () => ({

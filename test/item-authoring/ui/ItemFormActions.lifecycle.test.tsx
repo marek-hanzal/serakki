@@ -1,19 +1,19 @@
 import { createFixtureFn } from "./ItemListView.shortcuts.test/fixture";
-import { EditorFormSectionPage } from "~/editor-control/ui/EditorFormSectionPage";
+import { StudioFormSectionPage } from "~/studio-control/ui/StudioFormSectionPage";
 // @vitest-environment jsdom
 import { act } from "react";
 import { afterEach, expect, it, vi } from "vitest";
 import { useParams } from "@tanstack/react-router";
 import { RendererAtomRegistry } from "~/application-runtime/atom/RendererAtomRegistry";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
-import { EditorProjectAtom } from "~/authoring-session/atom/EditorProjectAtom";
-import { EditorUnsavedChanges } from "~/authoring-session/service/EditorUnsavedChanges";
-import { useEditorProject } from "~/authoring-session/ui/useEditorProject";
+import { StudioProjectAtom } from "~/authoring-session/atom/StudioProjectAtom";
+import { StudioUnsavedChanges } from "~/authoring-session/service/StudioUnsavedChanges";
+import { useStudioProject } from "~/authoring-session/ui/useStudioProject";
 import { useFormController } from "~/item-authoring/ui/useFormController";
 import { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import { readProjectDescriptorFn } from "~/project-authoring/fn/readProjectDescriptorFn";
 import { serializeProjectFn } from "~/project-authoring/fn/serializeProjectFn";
-import type { TestEditorProjectTransport } from "~test/support/type/TestEditorProjectTransport";
+import type { TestStudioProjectTransport } from "~test/support/type/TestStudioProjectTransport";
 
 let fixture: Awaited<ReturnType<typeof createFixtureFn>> | undefined;
 let current: useFormController.Output | undefined;
@@ -22,13 +22,13 @@ const readFn = () => {
 	return current;
 };
 const readProjectFn = () => {
-	const p = RendererAtomRegistry.get(EditorProjectAtom("view-a"));
+	const p = RendererAtomRegistry.get(StudioProjectAtom("view-a"));
 	if (!p) throw Error("Missing project");
 	return p;
 };
 let holdValidationFn: ((gate: Promise<void>, startedFn: () => void) => void) | undefined;
 const Probe = () => {
-	const p = useEditorProject();
+	const p = useStudioProject();
 	const { itemUid } = useParams({
 		strict: false,
 	});
@@ -41,7 +41,7 @@ const Probe = () => {
 	});
 	current = controller;
 	return (
-		<EditorFormSectionPage
+		<StudioFormSectionPage
 			discardFn={async () => controller.discardFn()}
 			saveFn={controller.saveFn}
 			saveEnabled={controller.isDirty}
@@ -69,25 +69,25 @@ const Probe = () => {
 					return null;
 				}}
 			</controller.form.Field>
-		</EditorFormSectionPage>
+		</StudioFormSectionPage>
 	);
 };
 const mountFn = async () => {
 	fixture = await createFixtureFn({
-		initialPath: "/desktop/studio/view-a/editor/items/water/form/identity",
+		initialPath: "/desktop/studio/view-a/items/water/form/identity",
 		formViewFn: () => <Probe />,
 	});
 	const f = fixture;
 	await act(async () => {
 		const p = readProjectFn();
-		RendererAtomRegistry.set(EditorProjectAtom("view-a"), {
+		RendererAtomRegistry.set(StudioProjectAtom("view-a"), {
 			replacement: {
 				...p,
 				title: p.config.meta.title,
 			},
 		});
 	});
-	const writeFn = vi.fn(async (request: TestEditorProjectTransport.UpsertItemRequest) => {
+	const writeFn = vi.fn(async (request: TestStudioProjectTransport.UpsertItemRequest) => {
 		const p = readProjectFn();
 		if (request.expectedRevision === undefined) throw Error("Missing expected revision");
 		const item = ItemSchema.parse(request.item);
@@ -106,9 +106,9 @@ const mountFn = async () => {
 	});
 	const bridge: unknown = Reflect.get(globalThis, "serakki");
 	if (typeof bridge !== "object" || bridge === null) throw Error("Missing bridge");
-	const editor: unknown = Reflect.get(bridge, "editor");
-	if (typeof editor !== "object" || editor === null) throw Error("Missing editor");
-	Object.assign(editor, {
+	const studio: unknown = Reflect.get(bridge, "studio");
+	if (typeof studio !== "object" || studio === null) throw Error("Missing studio");
+	Object.assign(studio, {
 		upsertItemFn: writeFn,
 	});
 	f.refreshProjectFn.mockImplementation(async () => ({
@@ -119,7 +119,7 @@ const mountFn = async () => {
 	return {
 		...f,
 		writeFn,
-		unsaved: RendererRuntime.runSync(EditorUnsavedChanges),
+		unsaved: RendererRuntime.runSync(StudioUnsavedChanges),
 	};
 };
 afterEach(async () => {

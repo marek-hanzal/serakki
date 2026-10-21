@@ -2,7 +2,7 @@ import { Effect } from "effect";
 import { expect, it } from "vitest";
 
 import { createMemoryProjectRepositoryFx } from "~/project-authoring/fx/createMemoryProjectRepositoryFx";
-import { editorTestPayload } from "~test/project-authoring/support/editorTestPayload";
+import { studioTestPayload } from "~test/project-authoring/support/studioTestPayload";
 import { requireConfigItem } from "~test/game-config/support/requireConfigItem";
 
 const creation = {
@@ -10,8 +10,8 @@ const creation = {
 		major: 1,
 		minor: 0,
 	},
-	config: editorTestPayload.config,
-	resources: editorTestPayload.resources,
+	config: studioTestPayload.config,
+	resources: studioTestPayload.resources,
 };
 
 it("preserves resource content identity across both metadata write paths and typed-fails native file replacement without publication", async () => {

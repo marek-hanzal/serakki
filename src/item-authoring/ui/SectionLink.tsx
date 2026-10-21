@@ -1,4 +1,4 @@
-import { useStudioEntry } from "~/editor-entry/ui/useStudioEntry";
+import { useStudioEntry } from "~/studio-entry/ui/useStudioEntry";
 import { ShortcutLabel } from "~/ui/ui/ShortcutLabel";
 import { formatForDisplay } from "@tanstack/react-hotkeys";
 import { useTranslator } from "~/translation/ui/useTranslator";
@@ -41,8 +41,8 @@ export const SectionLink = ({
 			from={studioEntry}
 			to={
 				destination === "detail"
-					? "./editor/items/$itemUid/detail/$sectionId"
-					: "./editor/items/$itemUid/form/$sectionId"
+					? "./items/$itemUid/detail/$sectionId"
+					: "./items/$itemUid/form/$sectionId"
 			}
 			params={{
 				projectId,

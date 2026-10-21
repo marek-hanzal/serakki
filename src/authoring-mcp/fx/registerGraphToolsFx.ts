@@ -1,5 +1,5 @@
 import { createCatalogInputSchemaFn } from "~/authoring-mcp/tool/createCatalogInputSchemaFn";
-import { EditorToolAnnotations } from "~/authoring-mcp/constant/EditorToolAnnotations";
+import { StudioToolAnnotations } from "~/authoring-mcp/constant/StudioToolAnnotations";
 import type { CallToolResult, McpServer } from "@modelcontextprotocol/server";
 import { Effect } from "effect";
 import { evaluate } from "@swaggerexpert/json-pointer";
@@ -50,7 +50,7 @@ export const registerGraphToolsFx = Effect.fn("registerGraphToolsFx")(function* 
 							"Read the full graph discovery document or one selected JSON value.",
 					}),
 			),
-			annotations: EditorToolAnnotations.readOnly,
+			annotations: StudioToolAnnotations.readOnly,
 		},
 		async ({ pointer }) =>
 			runToolFn(
@@ -74,7 +74,7 @@ export const registerGraphToolsFx = Effect.fn("registerGraphToolsFx")(function* 
 			description:
 				"Audit authored Item facts, not gameplay or design correctness. Returns counts and exact evidence references; interrupted counts are lower bounds. Continue with unchanged audit/mode/itemUids, cursor and returned revision/snapshotId. Definitions: graph_schema_json pointer /semantics/audit.",
 			inputSchema: createCatalogInputSchemaFn(GraphAuditQuerySchema),
-			annotations: EditorToolAnnotations.readOnly,
+			annotations: StudioToolAnnotations.readOnly,
 		},
 		async (input) => {
 			const query = {
@@ -99,9 +99,9 @@ export const registerGraphToolsFx = Effect.fn("registerGraphToolsFx")(function* 
 		"graph_search",
 		{
 			description:
-				"Find titled graph node IDs by exact identity or Editor fuzzy search, including Item descriptions/aliases. Reuse returned IDs in focused graph tools.",
+				"Find titled graph node IDs by exact identity or Studio fuzzy search, including Item descriptions/aliases. Reuse returned IDs in focused graph tools.",
 			inputSchema: createCatalogInputSchemaFn(GraphSearchQuerySchema),
-			annotations: EditorToolAnnotations.readOnly,
+			annotations: StudioToolAnnotations.readOnly,
 		},
 		async (input) => {
 			const query = {
@@ -128,7 +128,7 @@ export const registerGraphToolsFx = Effect.fn("registerGraphToolsFx")(function* 
 			description:
 				"Read direct authored relationships and operation references. Continue with unchanged filters, cursor and returned revision/snapshotId.",
 			inputSchema: createCatalogInputSchemaFn(GraphConnectionsQuerySchema),
-			annotations: EditorToolAnnotations.readOnly,
+			annotations: StudioToolAnnotations.readOnly,
 		},
 		async (input) => {
 			const query = {
@@ -155,7 +155,7 @@ export const registerGraphToolsFx = Effect.fn("registerGraphToolsFx")(function* 
 			description:
 				"List, count or group authored operations without a root node. Move output participation is not production; time filters use seconds. Interrupted counts are lower bounds. Continue with unchanged filters/aggregate, cursor and returned revision/snapshotId.",
 			inputSchema: createCatalogInputSchemaFn(GraphOperationsQuerySchema),
-			annotations: EditorToolAnnotations.readOnly,
+			annotations: StudioToolAnnotations.readOnly,
 		},
 		async (input) => {
 			const query = {
@@ -182,7 +182,7 @@ export const registerGraphToolsFx = Effect.fn("registerGraphToolsFx")(function* 
 			description:
 				"Find structural paths between exact nodes; shared-owner paths do not prove production or gameplay feasibility. Use graph_flow for directed operation paths. Truncated absence is unknown.",
 			inputSchema: createCatalogInputSchemaFn(GraphPathQuerySchema),
-			annotations: EditorToolAnnotations.readOnly,
+			annotations: StudioToolAnnotations.readOnly,
 		},
 		async (input) => {
 			const query = {
@@ -209,7 +209,7 @@ export const registerGraphToolsFx = Effect.fn("registerGraphToolsFx")(function* 
 			description:
 				"Find shortest-first directed paths through authored operations, with scoped rules and stochastic facts. Does not evaluate gameplay feasibility; disabled/zero-chance branches count. No continuation; truncated absence is unknown.",
 			inputSchema: createCatalogInputSchemaFn(GraphFlowQuerySchema),
-			annotations: EditorToolAnnotations.readOnly,
+			annotations: StudioToolAnnotations.readOnly,
 		},
 		async (input) => {
 			const query = {
@@ -236,7 +236,7 @@ export const registerGraphToolsFx = Effect.fn("registerGraphToolsFx")(function* 
 			description:
 				"Explore a structural neighborhood, not operation flow or gameplay feasibility. Depth above one requires explicit nonempty kinds. Prefer graph_connections for one hop.",
 			inputSchema: createCatalogInputSchemaFn(GraphTraverseQuerySchema),
-			annotations: EditorToolAnnotations.readOnly,
+			annotations: StudioToolAnnotations.readOnly,
 		},
 		async (input) => {
 			const query = {
@@ -263,7 +263,7 @@ export const registerGraphToolsFx = Effect.fn("registerGraphToolsFx")(function* 
 			description:
 				"Run 1–8 uniquely named focused queries on one snapshot. Each result has independent status, truncation, errors and reusable identities; stale batch pins reject all queries. Entry shape and semantics: graph_schema_json /semantics/inputs and /semantics/batch.",
 			inputSchema: createCatalogInputSchemaFn(GraphBatchQuerySchema),
-			annotations: EditorToolAnnotations.readOnly,
+			annotations: StudioToolAnnotations.readOnly,
 		},
 		async (input) =>
 			runToolFn(
@@ -285,7 +285,7 @@ export const registerGraphToolsFx = Effect.fn("registerGraphToolsFx")(function* 
 			description:
 				"Hydrate 1–20 selected operations as canonical JSON. Pass opaque discovery references unchanged in operationIds with returned revision and snapshotId; stale pins fail.",
 			inputSchema: createCatalogInputSchemaFn(GraphOperationReadSchema),
-			annotations: EditorToolAnnotations.readOnly,
+			annotations: StudioToolAnnotations.readOnly,
 		},
 		async (input) =>
 			runToolFn(

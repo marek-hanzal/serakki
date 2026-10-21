@@ -1,6 +1,6 @@
 # Audio processing
 
-This domain owns CPU processing of decoded 48 kHz mono/stereo PCM. Native container/codec decoding and Editor import admission belong to `audio-authoring` and `resource-authoring`; repository writes and resource identity remain with their existing owners.
+This domain owns CPU processing of decoded 48 kHz mono/stereo PCM. Native container/codec decoding and Studio import admission belong to `audio-authoring` and `resource-authoring`; repository writes and resource identity remain with their existing owners.
 
 - [`AudioProcessing`](service/AudioProcessing.ts) accepts planar PCM and optional validated canonical Ogg/Opus bytes. [`readAudioTrimFn`](fn/readAudioTrimFn.ts) removes only edge silence lasting at least 100 ms below -50 dB, retaining 20 ms at each cut. Internal pauses and completely silent files preserve their duration.
 - [`processAudioFx`](fx/processAudioFx.ts) preserves original canonical bytes when no trim is needed. Otherwise `@audio/encode-opus` supplies libopus WASM plus Ogg muxing: 48 kHz, mono/stereo, 128 kbps, audio application, complexity 10. No source format decoding happens in the worker.

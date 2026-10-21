@@ -14,36 +14,36 @@ import { act } from "react";
 import { createRoot } from "react-dom/client";
 import { afterAll, beforeAll, expect, vi } from "vitest";
 
-import { createStudioProjectIdEditorItemsItemUidDetailViewFn } from "~/editor-entry/ui/createStudioProjectIdEditorItemsItemUidDetailViewFn";
-import { createStudioProjectIdEditorItemsItemUidDetailSectionIdViewFn } from "~/editor-entry/ui/createStudioProjectIdEditorItemsItemUidDetailSectionIdViewFn";
-import { createStudioProjectIdArtworkResourceUidDetailViewFn } from "~/editor-entry/ui/createStudioProjectIdArtworkResourceUidDetailViewFn";
-import { createStudioProjectIdArtworkResourceUidDetailNotesViewFn } from "~/editor-entry/ui/createStudioProjectIdArtworkResourceUidDetailNotesViewFn";
-import { createStudioProjectIdImagesResourceUidDetailViewFn } from "~/editor-entry/ui/createStudioProjectIdImagesResourceUidDetailViewFn";
-import { createStudioProjectIdImagesResourceUidDetailNotesViewFn } from "~/editor-entry/ui/createStudioProjectIdImagesResourceUidDetailNotesViewFn";
+import { createStudioProjectIdItemsItemUidDetailViewFn } from "~/studio-entry/ui/createStudioProjectIdItemsItemUidDetailViewFn";
+import { createStudioProjectIdItemsItemUidDetailSectionIdViewFn } from "~/studio-entry/ui/createStudioProjectIdItemsItemUidDetailSectionIdViewFn";
+import { createStudioProjectIdArtworkResourceUidDetailViewFn } from "~/studio-entry/ui/createStudioProjectIdArtworkResourceUidDetailViewFn";
+import { createStudioProjectIdArtworkResourceUidDetailNotesViewFn } from "~/studio-entry/ui/createStudioProjectIdArtworkResourceUidDetailNotesViewFn";
+import { createStudioProjectIdImagesResourceUidDetailViewFn } from "~/studio-entry/ui/createStudioProjectIdImagesResourceUidDetailViewFn";
+import { createStudioProjectIdImagesResourceUidDetailNotesViewFn } from "~/studio-entry/ui/createStudioProjectIdImagesResourceUidDetailNotesViewFn";
 import { RendererAtomRegistry } from "~/application-runtime/atom/RendererAtomRegistry";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
-import { EditorProjectAtom } from "~/authoring-session/atom/EditorProjectAtom";
-import { EditorProjectReplacementEpochAtom } from "~/authoring-session/atom/EditorProjectReplacementEpochAtom";
-import { EditorUnsavedChanges } from "~/authoring-session/service/EditorUnsavedChanges";
-import { EditorProjectProvider } from "~/authoring-session/ui/EditorProjectProvider";
-import { EditorProjectReplacementBoundary } from "~/authoring-session/ui/EditorProjectReplacementBoundary";
-import { EditorShell } from "~/authoring-shell/ui/EditorShell";
-import { EditorHostNavigationProvider } from "~/authoring-shell/ui/EditorHostNavigationProvider";
+import { StudioProjectAtom } from "~/authoring-session/atom/StudioProjectAtom";
+import { StudioProjectReplacementEpochAtom } from "~/authoring-session/atom/StudioProjectReplacementEpochAtom";
+import { StudioUnsavedChanges } from "~/authoring-session/service/StudioUnsavedChanges";
+import { StudioProjectProvider } from "~/authoring-session/ui/StudioProjectProvider";
+import { StudioProjectReplacementBoundary } from "~/authoring-session/ui/StudioProjectReplacementBoundary";
+import { StudioShell } from "~/authoring-shell/ui/StudioShell";
+import { StudioHostNavigationProvider } from "~/authoring-shell/ui/StudioHostNavigationProvider";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { serializeProjectFn } from "~/project-authoring/fn/serializeProjectFn";
 
 import {
-	editorNotesTestProject,
-	editorNotesTestState as state,
-} from "~test/project-note/support/EditorNotesFixture";
-import { editorTestConfig } from "~test/project-authoring/support/editorTestPayload";
+	studioNotesTestProject,
+	studioNotesTestState as state,
+} from "~test/project-note/support/StudioNotesFixture";
+import { studioTestConfig } from "~test/project-authoring/support/studioTestPayload";
 import { TranslationTestProvider } from "~test/support/TranslationTestProvider";
 
-const ItemDetailRoute = createStudioProjectIdEditorItemsItemUidDetailViewFn(
-	"/desktop/studio/$projectId/editor/items/$itemUid/detail",
+const ItemDetailRoute = createStudioProjectIdItemsItemUidDetailViewFn(
+	"/desktop/studio/$projectId/items/$itemUid/detail",
 );
-const ItemNotesRoute = createStudioProjectIdEditorItemsItemUidDetailSectionIdViewFn(
-	"/desktop/studio/$projectId/editor/items/$itemUid/detail/$sectionId",
+const ItemNotesRoute = createStudioProjectIdItemsItemUidDetailSectionIdViewFn(
+	"/desktop/studio/$projectId/items/$itemUid/detail/$sectionId",
 );
 const ArtworkDetailRoute = createStudioProjectIdArtworkResourceUidDetailViewFn(
 	"/desktop/studio/$projectId/artwork/$resourceUid/detail",
@@ -61,10 +61,10 @@ const ImageNotesRoute = createStudioProjectIdImagesResourceUidDetailNotesViewFn(
 export const mountNotesFn = async (scope: "item" | "artwork" | "image") => {
 	const resourceUid = scope === "image" ? "asset-image" : "asset-water";
 	let current: ProjectPayloadSchema.Type = {
-		...editorNotesTestProject,
-		title: editorTestConfig.meta.title,
+		...studioNotesTestProject,
+		title: studioTestConfig.meta.title,
 		resources: [
-			...editorNotesTestProject.resources,
+			...studioNotesTestProject.resources,
 			{
 				uid: "asset-image",
 				title: "Image",
@@ -95,7 +95,7 @@ export const mountNotesFn = async (scope: "item" | "artwork" | "image") => {
 	state.listFailures = 0;
 	const listeners = new Set<(projectId: string) => void>();
 	vi.stubGlobal("serakki", {
-		editor: {
+		studio: {
 			readProjectFn: async () => ({
 				type: "success",
 				value: serializeProjectFn(current),
@@ -105,16 +105,16 @@ export const mountNotesFn = async (scope: "item" | "artwork" | "image") => {
 				return () => listeners.delete(listenerFn);
 			},
 		},
-		editorMcp: {
+		studioMcp: {
 			setProjectContextFn: async () => undefined,
 			clearProjectContextFn: async () => undefined,
 		},
 	});
 	vi.stubGlobal("scrollTo", vi.fn());
-	const owner = await RendererRuntime.runPromise(EditorUnsavedChanges);
+	const owner = await RendererRuntime.runPromise(StudioUnsavedChanges);
 	owner.discardAllFn();
-	const projectAtom = EditorProjectAtom(current.projectId);
-	const epochAtom = EditorProjectReplacementEpochAtom(current.projectId);
+	const projectAtom = StudioProjectAtom(current.projectId);
+	const epochAtom = StudioProjectReplacementEpochAtom(current.projectId);
 	const releaseProjectFn = RendererAtomRegistry.mount(projectAtom);
 	const releaseEpochFn = RendererAtomRegistry.mount(epochAtom);
 	RendererAtomRegistry.set(projectAtom, {
@@ -124,30 +124,30 @@ export const mountNotesFn = async (scope: "item" | "artwork" | "image") => {
 	const loaded = current;
 	const Shell = () => {
 		return (
-			<EditorProjectProvider loaded={loaded}>
-				<EditorProjectReplacementBoundary>
-					<EditorHostNavigationProvider
+			<StudioProjectProvider loaded={loaded}>
+				<StudioProjectReplacementBoundary>
+					<StudioHostNavigationProvider
 						value={{
 							leaveFn: async () => undefined,
 						}}
 					>
-						<EditorShell>
+						<StudioShell>
 							<Outlet />
-						</EditorShell>
-					</EditorHostNavigationProvider>
-				</EditorProjectReplacementBoundary>
-			</EditorProjectProvider>
+						</StudioShell>
+					</StudioHostNavigationProvider>
+				</StudioProjectReplacementBoundary>
+			</StudioProjectProvider>
 		);
 	};
 	const rootRoute = createRootRoute();
-	const editor = createRoute({
+	const studio = createRoute({
 		getParentRoute: () => rootRoute,
 		path: "/desktop/studio/$projectId",
 		component: Shell,
 	});
 	const itemDetail = createRoute({
-		getParentRoute: () => editor,
-		path: "editor/items/$itemUid/detail",
+		getParentRoute: () => studio,
+		path: "items/$itemUid/detail",
 		component: ItemDetailRoute.component,
 	});
 	const itemNotes = createRoute({
@@ -156,7 +156,7 @@ export const mountNotesFn = async (scope: "item" | "artwork" | "image") => {
 		component: ItemNotesRoute.component,
 	});
 	const artwork = createRoute({
-		getParentRoute: () => editor,
+		getParentRoute: () => studio,
 		path: "artwork",
 		component: Outlet,
 		validateSearch: () => ({
@@ -175,7 +175,7 @@ export const mountNotesFn = async (scope: "item" | "artwork" | "image") => {
 		component: ArtworkNotesRoute.component,
 	});
 	const images = createRoute({
-		getParentRoute: () => editor,
+		getParentRoute: () => studio,
 		path: "images",
 		component: Outlet,
 		validateSearch: () => ({
@@ -194,17 +194,17 @@ export const mountNotesFn = async (scope: "item" | "artwork" | "image") => {
 		component: ImageNotesRoute.component,
 	});
 	const other = createRoute({
-		getParentRoute: () => editor,
-		path: "editor/items/list",
+		getParentRoute: () => studio,
+		path: "items/list",
 		component: () => <p>Other workspace</p>,
 	});
 	const path =
 		scope === "item"
-			? `/desktop/studio/${current.projectId}/editor/items/water/detail/notes`
+			? `/desktop/studio/${current.projectId}/items/water/detail/notes`
 			: `/desktop/studio/${current.projectId}/${scope === "image" ? "images" : "artwork"}/${resourceUid}/detail/notes`;
 	const router = createRouter({
 		routeTree: rootRoute.addChildren([
-			editor.addChildren([
+			studio.addChildren([
 				itemDetail.addChildren([
 					itemNotes,
 				]),
@@ -241,7 +241,7 @@ export const mountNotesFn = async (scope: "item" | "artwork" | "image") => {
 			</RegistryContext.Provider>,
 		),
 	);
-	await vi.waitFor(() => expect(host.querySelector('[data-ui="EditorNote"]')).not.toBeNull());
+	await vi.waitFor(() => expect(host.querySelector('[data-ui="StudioNote"]')).not.toBeNull());
 	return {
 		host,
 		owner,
@@ -255,9 +255,9 @@ export const mountNotesFn = async (scope: "item" | "artwork" | "image") => {
 				config:
 					scope === "item"
 						? prepareGameConfigFn({
-								...editorTestConfig,
+								...studioTestConfig,
 								items: {},
-								templates: (editorTestConfig.templates ?? []).map((template) => ({
+								templates: (studioTestConfig.templates ?? []).map((template) => ({
 									...template,
 									board: [],
 								})),

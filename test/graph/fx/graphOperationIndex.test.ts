@@ -5,7 +5,7 @@ import { createProjectGraphFx } from "~/graph/fx/createProjectGraphFx";
 import { createFuzzySearchFn } from "~/fuzzy-search/fn/createFuzzySearchFn";
 import { searchProjectFn } from "./graphOperationIndex.test/fixtures";
 
-it("uses canonical Editor relevance for each operation search scope and pins search continuations", async () => {
+it("uses canonical Studio relevance for each operation search scope and pins search continuations", async () => {
 	const graph = await Effect.runPromise(createProjectGraphFx());
 	const project = searchProjectFn();
 	const lines = requireConfigItem(project.config, "A").lines!;

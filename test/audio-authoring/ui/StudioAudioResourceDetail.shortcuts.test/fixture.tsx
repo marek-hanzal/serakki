@@ -1,0 +1,227 @@
+import { RegistryContext } from "@effect/atom-react";
+import {
+	createMemoryHistory,
+	createRootRoute,
+	createRoute,
+	createRouter,
+	Outlet,
+	RouterProvider,
+	useParams,
+} from "@tanstack/react-router";
+import { act } from "react";
+import { createRoot } from "react-dom/client";
+import { vi } from "vitest";
+
+import { RendererAtomRegistry } from "~/application-runtime/atom/RendererAtomRegistry";
+import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
+import { StudioProjectAtom } from "~/authoring-session/atom/StudioProjectAtom";
+import { StudioHostNavigationProvider } from "~/authoring-shell/ui/StudioHostNavigationProvider";
+import { StudioShell } from "~/authoring-shell/ui/StudioShell";
+import { releaseCurrentStudioBoardGameFx } from "~/studio-board/fx/releaseCurrentStudioBoardGameFx";
+import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
+import { serializeProjectFn } from "~/project-authoring/fn/serializeProjectFn";
+import { ProjectWriteAdmission } from "~/project-authoring/service/ProjectWriteAdmission";
+import { StudioAudioResourceDetail } from "~/audio-authoring/ui/StudioAudioResourceDetail";
+import { StudioAudioResourceRouteParams } from "~/audio-authoring/route/StudioAudioResourceRouteParams";
+import {
+	studioTestPayload,
+	studioTestResources,
+} from "~test/project-authoring/support/studioTestPayload";
+import { TranslationTestProvider } from "~test/support/TranslationTestProvider";
+
+const Detail = ({ type }: { readonly type: "music" | "sfx" }) => {
+	const { resourceUid, sectionId } = useParams({
+		strict: false,
+	});
+	if (resourceUid === undefined) throw new Error("Missing resource identity.");
+	return (
+		<StudioAudioResourceDetail
+			key={`${resourceUid}:${sectionId}`}
+			type={type}
+			resourceUid={resourceUid}
+			section={sectionId === "edit" || sectionId === "delete" ? sectionId : "view"}
+		/>
+	);
+};
+
+export const createFixtureFn = async ({
+	initialPath,
+	sectionLoaderFn,
+	outsideLoaderFn,
+}: {
+	readonly initialPath: string;
+	readonly sectionLoaderFn?: () => Promise<void>;
+	readonly outsideLoaderFn?: () => Promise<void>;
+}) => {
+	const project = {
+		projectId: "audio-a",
+		title: "Audio",
+		version: {
+			major: 1,
+			minor: 0,
+		},
+		createdAtMs: 1,
+		updatedAtMs: 1,
+		revision: 1,
+		config: prepareGameConfigFn(studioTestPayload.config),
+		resources: [
+			...studioTestResources,
+			...(
+				[
+					"music",
+					"sfx",
+				] as const
+			).flatMap((type) =>
+				[
+					"resource-a",
+					"resource-b",
+				].map((uid) => ({
+					uid: uid === "resource-a" ? `${type}-${uid}` : `${type}.${uid}`,
+					title: uid,
+					type,
+					size: 1,
+					version: "1",
+				})),
+			),
+		],
+	};
+	const releases = [
+		"audio-a",
+		"audio-b",
+	].map((projectId) => {
+		const atom = StudioProjectAtom(projectId);
+		const releaseFn = RendererAtomRegistry.mount(atom);
+		RendererAtomRegistry.set(atom, {
+			replacement: {
+				...project,
+				projectId,
+			},
+		});
+		return releaseFn;
+	});
+	const awaitIdleFn = vi.fn(async () => ({
+		type: "success" as const,
+		value: undefined,
+	}));
+	const refreshProjectFn = vi.fn(async () => ({
+		type: "success" as const,
+		value: serializeProjectFn({
+			...project,
+			revision: 2,
+		}),
+	}));
+	vi.stubGlobal("serakki", {
+		lifecycle: {
+			readTickTimeFn: async () => performance.now(),
+		},
+		studio: {
+			awaitIdleFn,
+			refreshProjectFn,
+		},
+	});
+	const leaveFn = vi.fn(async () => undefined);
+	const rootRoute = createRootRoute();
+	const studio = createRoute({
+		getParentRoute: () => rootRoute,
+		path: "/desktop/studio/$projectId",
+		component: () => (
+			<StudioShell>
+				<Outlet />
+			</StudioShell>
+		),
+	});
+	const audioRoutes = (
+		[
+			"music",
+			"sfx",
+		] as const
+	).flatMap((type) => [
+		createRoute({
+			getParentRoute: () => studio,
+			path: `${type}/$resourceUid/$sectionId`,
+			params: StudioAudioResourceRouteParams,
+			component: () => <Detail type={type} />,
+			loader: ({ params }) => (params.sectionId === "view" ? undefined : sectionLoaderFn?.()),
+		}),
+		createRoute({
+			getParentRoute: () => studio,
+			path: type,
+			component: () => null,
+		}),
+	]);
+
+	const router = createRouter({
+		routeTree: rootRoute.addChildren([
+			studio.addChildren(audioRoutes),
+			createRoute({
+				getParentRoute: () => rootRoute,
+				path: "/outside",
+				component: () => null,
+				loader: outsideLoaderFn,
+			}),
+		]),
+		history: createMemoryHistory({
+			initialEntries: [
+				initialPath,
+			],
+		}),
+		defaultPendingMs: 60000,
+	});
+	await router.load();
+	const host = document.createElement("div");
+	document.body.append(host);
+	const root = createRoot(host);
+	await act(async () =>
+		root.render(
+			<RegistryContext.Provider value={RendererAtomRegistry}>
+				<TranslationTestProvider>
+					<StudioHostNavigationProvider
+						value={{
+							leaveFn,
+						}}
+					>
+						<RouterProvider router={router} />
+					</StudioHostNavigationProvider>
+				</TranslationTestProvider>
+			</RegistryContext.Provider>,
+		),
+	);
+	const buttonFn = (dataUi: string) => {
+		const button = host.querySelector<HTMLButtonElement>(`[data-ui="${dataUi}"]`);
+		if (button === null) throw new Error(`Missing ${dataUi}.`);
+		return button;
+	};
+	return {
+		router,
+		host,
+		awaitIdleFn,
+		refreshProjectFn,
+		leaveFn,
+		admission: RendererRuntime.runSync(ProjectWriteAdmission),
+		exitFn: () => buttonFn("StudioExit").click(),
+		refreshFn: () => buttonFn("StudioProjectRefresh").click(),
+		isPendingFn: () => buttonFn("StudioExit").disabled,
+		navigateFn: (href: string) =>
+			act(async () => {
+				await router.navigate({
+					href,
+				});
+			}),
+		removeResourceFn: (uid: string) =>
+			act(async () => {
+				RendererAtomRegistry.set(StudioProjectAtom(project.projectId), {
+					replacement: {
+						...project,
+						resources: project.resources.filter((entry) => entry.uid !== uid),
+					},
+				});
+			}),
+		closeFn: async () => {
+			await act(async () => root.unmount());
+			await RendererRuntime.runPromise(releaseCurrentStudioBoardGameFx);
+			for (const releaseFn of releases) releaseFn();
+			host.remove();
+			vi.unstubAllGlobals();
+		},
+	};
+};

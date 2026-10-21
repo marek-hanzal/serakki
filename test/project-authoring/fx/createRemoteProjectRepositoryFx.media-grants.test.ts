@@ -3,7 +3,7 @@ import { it } from "@effect/vitest";
 import { Effect } from "effect";
 import { expect } from "vitest";
 import { createGameGrantFixtureFx } from "~test/remote-filesystem/fx/createRemoteFileSystemFx.grants.test/fixture";
-import { editorTestPayload } from "~test/project-authoring/support/editorTestPayload";
+import { studioTestPayload } from "~test/project-authoring/support/studioTestPayload";
 import { createRepositoryFx } from "./createRemoteProjectRepositoryFx.test/storage";
 
 it.effect("does not publish the prefetched snapshot when a media PUT fails", () =>
@@ -15,8 +15,8 @@ it.effect("does not publish the prefetched snapshot when a media PUT fails", () 
 				major: 1,
 				minor: 0,
 			},
-			config: editorTestPayload.config,
-			resources: editorTestPayload.resources,
+			config: studioTestPayload.config,
+			resources: studioTestPayload.resources,
 		});
 		fixture.signingFetchFn.mockClear();
 		fixture.dataFetchFn.mockClear();

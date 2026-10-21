@@ -9,10 +9,10 @@ import { ProjectWriteAdmission } from "~/project-authoring/service/ProjectWriteA
 import { ProjectRepositoryError } from "~/project-authoring/error/ProjectRepositoryError";
 import { createProjectApiFixtureFn } from "./ProjectApi.test/fixture";
 import {
-	editorProjectIpcCommit,
-	editorProjectIpcProject,
-} from "~test/electron/editor-project/ipc/support/createEditorProjectIpcRepository";
-import { editorTestPayload } from "~test/project-authoring/support/editorTestPayload";
+	studioProjectIpcCommit,
+	studioProjectIpcProject,
+} from "~test/electron/studio-project/ipc/support/createStudioProjectIpcRepository";
+import { studioTestPayload } from "~test/project-authoring/support/studioTestPayload";
 
 const createClientFn = (connection: BackendConnection) => {
 	const admission = Effect.runSync(createProjectWriteAdmissionFx);
@@ -34,7 +34,7 @@ describe("ProjectApi", () => {
 		const { repository } = createClientFn(fixture.connection);
 		const projectId = "project-\ud800/日本";
 		const item = {
-			...editorTestPayload.config.items.water,
+			...studioTestPayload.config.items.water,
 			uid: "item-\udc00",
 		};
 		await Effect.runPromise(repository.readProjectFx(projectId));
@@ -179,8 +179,8 @@ describe("ProjectApi", () => {
 				Response.json({
 					type: "success",
 					value: {
-						...editorProjectIpcProject,
-						config: editorTestPayload.config,
+						...studioProjectIpcProject,
+						config: studioTestPayload.config,
 						revision: -1,
 					},
 				}),
@@ -191,14 +191,14 @@ describe("ProjectApi", () => {
 			await Effect.runPromise(Effect.flip(repository.readProjectFx("project-one"))),
 		).toMatchObject({
 			operation: "read-project",
-			message: "The editor HTTP response is invalid.",
+			message: "The Studio HTTP response is invalid.",
 		});
 		connection.fetchFn.mockResolvedValueOnce(
 			Response.json({
 				type: "success",
 				value: {
-					...editorProjectIpcCommit,
-					config: editorTestPayload.config,
+					...studioProjectIpcCommit,
+					config: studioTestPayload.config,
 					previousRevision: 1,
 				},
 			}),
@@ -208,13 +208,13 @@ describe("ProjectApi", () => {
 				Effect.flip(
 					repository.upsertItemFx({
 						projectId: "project-one",
-						item: editorTestPayload.config.items.water,
+						item: studioTestPayload.config.items.water,
 					}),
 				),
 			),
 		).toMatchObject({
 			operation: "upsert-item",
-			message: "The editor HTTP response is invalid.",
+			message: "The Studio HTTP response is invalid.",
 		});
 	});
 	it("rejects Note responses outside the requested project", async () => {
@@ -225,7 +225,7 @@ describe("ProjectApi", () => {
 		);
 		expect(failure).toMatchObject({
 			operation: "list-notes",
-			message: "The editor HTTP response is invalid.",
+			message: "The Studio HTTP response is invalid.",
 		});
 	});
 });

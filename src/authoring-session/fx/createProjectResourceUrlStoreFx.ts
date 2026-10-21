@@ -1,6 +1,6 @@
 import { type Context, Effect, Exit, Scope } from "effect";
 import type * as AtomRegistry from "effect/reactivity/AtomRegistry";
-import { EditorProjectAtom } from "~/authoring-session/atom/EditorProjectAtom";
+import { StudioProjectAtom } from "~/authoring-session/atom/StudioProjectAtom";
 import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
 import { ProjectResourceUrls } from "~/project-resource/service/ProjectResourceUrls";
 import type { MediaUrl } from "~/resource-delivery/type/MediaUrl";
@@ -40,7 +40,7 @@ export const createProjectResourceUrlStoreFx = ({
 	initialProject,
 }: createProjectResourceUrlStoreFx.Props) =>
 	Effect.sync((): createProjectResourceUrlStoreFx.Output => {
-		const projectAtom = EditorProjectAtom(initialProject.projectId);
+		const projectAtom = StudioProjectAtom(initialProject.projectId);
 		let snapshot: Exit.Exit<ReadonlyMap<string, createProjectResourceUrlStoreFx.Receipt>> =
 			Exit.succeed(new Map());
 		const listenersById = new Map<

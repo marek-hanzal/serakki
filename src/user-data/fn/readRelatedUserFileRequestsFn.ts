@@ -16,7 +16,7 @@ export const readRelatedUserFileRequestsFn = (
 		];
 	const mediaRoot =
 		request.action === "write"
-			? /^(editor\/projects\/[^/]+\/)(?:(?:artwork|image)\/[^/]+\.avif|(?:music|sfx)\/[^/]+\.ogg)$/.exec(
+			? /^(studio\/projects\/[^/]+\/)(?:(?:artwork|image)\/[^/]+\.avif|(?:music|sfx)\/[^/]+\.ogg)$/.exec(
 					request.path,
 				)?.[1]
 			: undefined;

@@ -68,7 +68,7 @@ const Probe = () => {
 			</button>
 			{search ? (
 				<ItemSpotlight
-					dataUi="EditorItemSpotlight"
+					dataUi="StudioItemSpotlight"
 					emptyMessage="No matches"
 					placement="viewport"
 					onCloseFn={() => setSearchFn(false)}
@@ -86,7 +86,7 @@ const openSearchFn = async () => {
 	);
 	if (button === undefined) throw new Error("Missing search opener.");
 	await act(async () => button.click());
-	const input = document.querySelector<HTMLInputElement>('[data-ui="EditorItemSpotlight"] input');
+	const input = document.querySelector<HTMLInputElement>('[data-ui="StudioItemSpotlight"] input');
 	if (input === null) throw new Error("Missing Spotlight input.");
 	expect(document.activeElement).toBe(input);
 	return input;
@@ -116,7 +116,7 @@ it("lets foreground Spotlight consume Escape without closing the underlying Deta
 			}),
 		),
 	);
-	expect(document.querySelector('[data-ui="EditorItemSpotlight"]')).toBeNull();
+	expect(document.querySelector('[data-ui="StudioItemSpotlight"]')).toBeNull();
 	expect(readControl().state).toBe(open);
 	expect(document.activeElement?.textContent).toBe("Close Detail");
 	await act(async () =>

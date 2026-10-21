@@ -4,9 +4,9 @@ import { Cause, Effect, Exit, ManagedRuntime } from "effect";
 import { afterEach, expect, it, vi } from "vitest";
 import { TestRendererLayer } from "~test/support/layer/TestRendererLayer";
 import { RendererAtomRegistry } from "~/application-runtime/atom/RendererAtomRegistry";
-import { EditorBoardGameResource } from "~/editor-board/service/EditorBoardGameResource";
-import { EditorBoardGameResourceOwnerAtom } from "~/editor-board/atom/EditorBoardGameResourceOwnerAtom";
-import { EditorUnsavedChangesOwnerAtom } from "~/authoring-session/atom/EditorUnsavedChangesOwnerAtom";
+import { StudioBoardGameResource } from "~/studio-board/service/StudioBoardGameResource";
+import { StudioBoardGameResourceOwnerAtom } from "~/studio-board/atom/StudioBoardGameResourceOwnerAtom";
+import { StudioUnsavedChangesOwnerAtom } from "~/authoring-session/atom/StudioUnsavedChangesOwnerAtom";
 
 const lifecycle = vi.hoisted(
 	(): {
@@ -16,12 +16,12 @@ const lifecycle = vi.hoisted(
 		events: [],
 	}),
 );
-vi.mock("~/editor-board/fx/createEditorBoardGameResourceFx", async (importOriginal) => {
+vi.mock("~/studio-board/fx/createStudioBoardGameResourceFx", async (importOriginal) => {
 	const original =
-		await importOriginal<typeof import("~/editor-board/fx/createEditorBoardGameResourceFx")>();
+		await importOriginal<typeof import("~/studio-board/fx/createStudioBoardGameResourceFx")>();
 	return {
-		createEditorBoardGameResourceFx: () =>
-			original.createEditorBoardGameResourceFx().pipe(
+		createStudioBoardGameResourceFx: () =>
+			original.createStudioBoardGameResourceFx().pipe(
 				Effect.map((owner) => ({
 					...owner,
 					shutdownFx: Effect.sync(() => {
@@ -52,7 +52,7 @@ it("retains the entire Board shutdown Cause as the Scope defect while clearing U
 	);
 	lifecycle.shutdownCause = cause;
 	const runtime = ManagedRuntime.make(TestRendererLayer);
-	runtime.runSync(EditorBoardGameResource);
+	runtime.runSync(StudioBoardGameResource);
 	const exit = await Effect.runPromiseExit(runtime.disposeEffect);
 	if (Exit.isSuccess(exit)) throw new Error("Expected Board finalizer defect.");
 	const defects = exit.cause.reasons.filter(Cause.isDieReason);
@@ -60,6 +60,6 @@ it("retains the entire Board shutdown Cause as the Scope defect while clearing U
 	expect(lifecycle.events).toEqual([
 		"board-shutdown",
 	]);
-	expect(RendererAtomRegistry.get(EditorBoardGameResourceOwnerAtom)).toBeUndefined();
-	expect(RendererAtomRegistry.get(EditorUnsavedChangesOwnerAtom)).toBeUndefined();
+	expect(RendererAtomRegistry.get(StudioBoardGameResourceOwnerAtom)).toBeUndefined();
+	expect(RendererAtomRegistry.get(StudioUnsavedChangesOwnerAtom)).toBeUndefined();
 });

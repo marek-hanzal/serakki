@@ -25,8 +25,8 @@ export const createGameDirectoryCatalogFx = Effect.fn("createGameDirectoryCatalo
 							Effect.provideService(GameDirectoryStorage, storage),
 						)),
 			);
-			const installEditorBuildDependencyFx = Effect.fn(
-				"GameDirectoryCatalog.installEditorBuildDependencyFx",
+			const installStudioBuildDependencyFx = Effect.fn(
+				"GameDirectoryCatalog.installStudioBuildDependencyFx",
 			)(
 				props.installFx ??
 					((request: {
@@ -34,9 +34,9 @@ export const createGameDirectoryCatalogFx = Effect.fn("createGameDirectoryCatalo
 						readonly expectedRevision: number;
 						readonly contentHash: string;
 					}) =>
-						storage.installEditorBuildFx === undefined
-							? Effect.fail(new Error("Editor Build installation is unavailable."))
-							: storage.installEditorBuildFx(request)),
+						storage.installStudioBuildFx === undefined
+							? Effect.fail(new Error("Studio Build installation is unavailable."))
+							: storage.installStudioBuildFx(request)),
 			);
 			const removeDependencyFx = Effect.fn("GameDirectoryCatalog.removeDependencyFx")(
 				props.removeFx ?? ((packageId: string) => storage.removeFx(packageId)),
@@ -164,7 +164,7 @@ export const createGameDirectoryCatalogFx = Effect.fn("createGameDirectoryCatalo
 				),
 				installFx: Effect.fn("GameDirectoryCatalog.installFx")((install) =>
 					runCatalogOperationFx(
-						installEditorBuildDependencyFx({
+						installStudioBuildDependencyFx({
 							packageId: install.packageId,
 							expectedRevision: install.expectedRevision,
 							contentHash: install.contentHash,

@@ -1,10 +1,10 @@
-import { useStudioEntry } from "~/editor-entry/ui/useStudioEntry";
+import { useStudioEntry } from "~/studio-entry/ui/useStudioEntry";
 import { Tx } from "~/translation/ui/Tx";
 import { Link } from "@tanstack/react-router";
 import { Trash2 } from "lucide-react";
 
-import { EditorItemThumbnail } from "~/authoring-form/ui/EditorItemThumbnail";
-import { useEditorProject } from "~/authoring-session/ui/useEditorProject";
+import { StudioItemThumbnail } from "~/authoring-form/ui/StudioItemThumbnail";
+import { useStudioProject } from "~/authoring-session/ui/useStudioProject";
 import { Button } from "~/ui/ui/Button";
 
 interface NoteItemLinksProps {
@@ -25,13 +25,13 @@ export const NoteItemLinks = ({
 }: NoteItemLinksProps) => {
 	const studioEntry = useStudioEntry();
 
-	const project = useEditorProject();
+	const project = useStudioProject();
 	const items = Array.from(project.config.itemById.values());
 	if (itemUids.length === 0) return null;
 	return (
 		<div
 			className="grid min-w-0 gap-3"
-			data-ui="EditorNoteItemLinks"
+			data-ui="StudioNoteItemLinks"
 		>
 			<span className="text-sm font-semibold">
 				<Tx label="Items" />:
@@ -47,7 +47,7 @@ export const NoteItemLinks = ({
 							{item === undefined ? (
 								<span
 									className="px-2 text-sm text-muted"
-									data-ui="EditorNoteMissingItem"
+									data-ui="StudioNoteMissingItem"
 								>
 									<Tx label="Unavailable item" /> · {itemUid}
 								</span>
@@ -55,15 +55,15 @@ export const NoteItemLinks = ({
 								<Link
 									from={studioEntry}
 									className="flex min-w-0 items-center gap-2 pr-2 text-sm hover:text-accent"
-									data-ui="EditorNoteItemLink"
-									to="./editor/items/$itemUid/detail/$sectionId"
+									data-ui="StudioNoteItemLink"
+									to="./items/$itemUid/detail/$sectionId"
 									params={{
 										projectId: project.projectId,
 										itemUid: item.uid,
 										sectionId: "notes",
 									}}
 								>
-									<EditorItemThumbnail
+									<StudioItemThumbnail
 										resourceUids={item.artwork.default}
 										size="sm"
 									/>
@@ -74,7 +74,7 @@ export const NoteItemLinks = ({
 							<Button
 								data-action={`unlink item ${itemUid}`}
 								className="size-8 min-h-0 shrink-0 border-0 bg-transparent p-0 text-muted shadow-none hover:text-danger"
-								data-ui="EditorNoteUnlinkItem"
+								data-ui="StudioNoteUnlinkItem"
 								disabled={disabled || requiredItemUid === itemUid}
 								onClick={() => {
 									if (disabled || requiredItemUid === itemUid) return;

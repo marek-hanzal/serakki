@@ -6,7 +6,7 @@ import { ProjectRecordSchema } from "~/project-authoring/schema/ProjectRecordSch
 export const ProjectTransportSchema = ProjectRecordSchema.safeExtend({
 	title: ProjectDescriptorSchema.shape.title,
 }).refine(({ title, config }) => title === config.meta.title, {
-	message: "Editor IPC metadata does not match the canonical project record.",
+	message: "Studio IPC metadata does not match the canonical project record.",
 	path: [
 		"title",
 	],

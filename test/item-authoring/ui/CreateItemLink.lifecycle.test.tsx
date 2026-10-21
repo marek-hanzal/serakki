@@ -29,7 +29,7 @@ afterEach(async () => {
 	shortcuts.clear();
 });
 const pathFn = (key: string) =>
-	`/desktop/studio/create-a/${key === "n" ? "editor/items/list" : "artwork/art-a/detail/overview"}`;
+	`/desktop/studio/create-a/${key === "n" ? "items/list" : "artwork/art-a/detail/overview"}`;
 const shortcutFn = (key: string) => {
 	const callbackFn = shortcuts.get(key);
 	if (callbackFn === undefined) throw new Error(`Missing ${key}.`);
@@ -115,7 +115,7 @@ it.each([
 		}
 		await act(async () => shortcutFn(key)());
 		expect(f.router.state.location.pathname).toContain(
-			replacement === "project" ? "/create-b/editor/items/" : "/create-a/editor/items/",
+			replacement === "project" ? "/create-b/items/" : "/create-a/items/",
 		);
 		if (replacement === "resource")
 			expect(f.router.state.location.search).toMatchObject({

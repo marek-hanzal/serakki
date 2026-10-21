@@ -17,9 +17,9 @@ Each authored Line has an immutable generated `uid`, unique across the project. 
 | `production-line` | Line definitions, rules, reads and one pinned-snapshot run plan | [`fx/resolveLineRunFx.ts`](fx/resolveLineRunFx.ts) |
 | `production-job` | Queue admission, reservation, start, completion and cancellation cleanup | [`../production-job/fx/enqueueLineFx.ts`](../production-job/fx/enqueueLineFx.ts), [`../production-job/fx/attemptQueuedLineStartFx.ts`](../production-job/fx/attemptQueuedLineStartFx.ts), [`../production-job/fx/attemptJobCompletionFx.ts`](../production-job/fx/attemptJobCompletionFx.ts) |
 | `production-delivery` | Single-item delivery, travel, reconciliation and input settlement | [`advanceDeliveriesRuntimeFx.ts`](../production-delivery/fx/advanceDeliveriesRuntimeFx.ts), [`settleItemDeliveryRuntimeFx.ts`](../production-delivery/fx/settleItemDeliveryRuntimeFx.ts) |
-| `production-authoring` | Shared controlled Editor fields for Line/Input/Rule/Outcome values | [`LineFields.tsx`](../production-authoring/ui/LineFields.tsx) |
+| `production-authoring` | Shared controlled Studio fields for Line/Input/Rule/Outcome values | [`LineFields.tsx`](../production-authoring/ui/LineFields.tsx) |
 
-Editor controls carry incomplete conditions, rolls and outcomes through [`ProductionDraft`](../production-authoring/type/ProductionDraft.ts), derived from the canonical variants. The mounted Item form retains these values; [`FormSchema`](../item-authoring/schema/FormSchema.ts) grants the canonical non-empty guarantees only after complete validation. No second persisted schema or draft store is introduced.
+Studio controls carry incomplete conditions, rolls and outcomes through [`ProductionDraft`](../production-authoring/type/ProductionDraft.ts), derived from the canonical variants. The mounted Item form retains these values; [`FormSchema`](../item-authoring/schema/FormSchema.ts) grants the canonical non-empty guarantees only after complete validation. No second persisted schema or draft store is introduced.
 
 Gameplay consumers import these exact owners directly. Do not add a `production` barrel, coordinator, adapter or directory just to make the island look hierarchical.
 
@@ -129,7 +129,7 @@ Likely affected:
 Usually not affected:
 
 - Game Session acquisition, installed-package lifecycle or save transport when Runtime/State shape is unchanged.
-- Electron Editor filesystem transactions and Version object storage.
+- Electron Studio filesystem transactions and Version object storage.
 - Pixi geometry, animation or pointer policy when committed event/projection shape is unchanged.
 
 Changes to persisted Job/Input/Delivery schemas, Game Events or Item placement cross those defaults and require following the exact consumers.
@@ -140,4 +140,4 @@ Item termination kill-switch cancels earlier owner intent and active work withou
 
 [`resolveJobsStepRunnableFx`](../production-job/fx/resolveJobsStepRunnableFx.ts) shares call-local owner and expired-material lookups for Tick's frozen runnable batch, after initial queue dispatch and delivery advancement. Board actor projection shares the same structural policy through one lazy [`createJobRunnableSnapshotFx`](../production-job/fx/createJobRunnableSnapshotFx.ts) context, which rejects a different Runtime identity before use. Both paths evaluate live enable/disable conditions against the complete pinned Runtime; standalone active-job status retains ordinary reads. Tick skips ready jobs, while active status still classifies them as AwaitingOutput or Paused. Completion, schedule, expiry and redispatch read their evolving drafts independently. Expired held material blocks runnable work; depleted held material additionally blocks completion through Tick's separate ready-material policy.
 
-[`readLineRuleBlockersFn`](fn/readLineRuleBlockersFn.ts) explains canonical availability using original authored Rule indexes. [`readJobRunBlockersFx`](../production-job/fx/readJobRunBlockersFx.ts) exposes the same live-rule and expired-material continuation blockers used by ordinary runnable checks; it never rechecks spent Units or new-start supply. [`resolveLineStartFx`](../production-job/fx/resolveLineStartFx.ts) also exposes pending-delivery and expired-buffer facts from its pinned admission read. Editor Board projects these operations through `BoardLineStatusSchema`; these diagnostic fields do not change Runtime, persisted schemas or transaction policy.
+[`readLineRuleBlockersFn`](fn/readLineRuleBlockersFn.ts) explains canonical availability using original authored Rule indexes. [`readJobRunBlockersFx`](../production-job/fx/readJobRunBlockersFx.ts) exposes the same live-rule and expired-material continuation blockers used by ordinary runnable checks; it never rechecks spent Units or new-start supply. [`resolveLineStartFx`](../production-job/fx/resolveLineStartFx.ts) also exposes pending-delivery and expired-buffer facts from its pinned admission read. Studio Board projects these operations through `BoardLineStatusSchema`; these diagnostic fields do not change Runtime, persisted schemas or transaction policy.

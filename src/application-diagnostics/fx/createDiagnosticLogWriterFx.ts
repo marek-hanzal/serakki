@@ -167,7 +167,7 @@ export const createDiagnosticLogWriterFx = Effect.fn("createDiagnosticLogWriterF
 				localApplication: createSinkFn(DiagnosticLogFiles.localApplication, (record) =>
 					formatApplicationLogRecordFn(record, runtimeIdentity, true, pathRoots),
 				),
-				editorMcp: createSinkFn(DiagnosticLogFiles.editorMcp, (record) =>
+				studioMcp: createSinkFn(DiagnosticLogFiles.studioMcp, (record) =>
 					formatApplicationLogRecordFn(record, runtimeIdentity, true, pathRoots),
 				),
 				diagnostics: createSinkFn(DiagnosticLogFiles.session, (record) =>
@@ -176,11 +176,11 @@ export const createDiagnosticLogWriterFx = Effect.fn("createDiagnosticLogWriterF
 			},
 			loggers: [
 				{
-					category: "serakkiEditorMcp",
+					category: "serakkiStudioMcp",
 					lowestLevel: "debug",
 					parentSinks: "override",
 					sinks: [
-						"editorMcp",
+						"studioMcp",
 					],
 				},
 				{
@@ -224,10 +224,10 @@ export const createDiagnosticLogWriterFx = Effect.fn("createDiagnosticLogWriterF
 					});
 					yield* emitDiagnosticRecordFx(logger, sanitized);
 				}),
-			writeEditorMcpFx: (record) =>
+			writeStudioMcpFx: (record) =>
 				Effect.try(() => {
 					if (closed) return;
-					const logger = getLogger("serakkiEditorMcp");
+					const logger = getLogger("serakkiStudioMcp");
 					const properties = {
 						body: record.body.slice(0, 64 * 1024),
 					};
@@ -250,7 +250,7 @@ export const createDiagnosticLogWriterFx = Effect.fn("createDiagnosticLogWriterF
 			}),
 		} satisfies Pick<
 			DiagnosticLog,
-			"writeFx" | "writeApplicationFx" | "writeEditorMcpFx" | "closeFx"
+			"writeFx" | "writeApplicationFx" | "writeStudioMcpFx" | "closeFx"
 		>;
 	});
 });

@@ -3,7 +3,7 @@ import { match } from "ts-pattern";
 import type { UnitCostSchema } from "~/production-input/schema/UnitCostSchema";
 import { useTranslator } from "~/translation/ui/useTranslator";
 
-/** Renders one canonical human-readable unit cost across Editor and Game. */
+/** Renders one canonical human-readable unit cost across Studio and Game. */
 export const UnitCostValue = ({ unit }: { readonly unit: UnitCostSchema.Type }) => {
 	const translator = useTranslator();
 	const label = match({

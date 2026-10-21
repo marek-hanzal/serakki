@@ -4,7 +4,7 @@ import { Effect } from "effect";
 import { Command } from "effect/cli";
 
 import { DiagnosticsCommand } from "~/serakki-cli/command/DiagnosticsCommand";
-import { EditorImportCommand } from "~/serakki-cli/command/EditorImportCommand";
+import { StudioImportCommand } from "~/serakki-cli/command/StudioImportCommand";
 import { BuildCommand } from "~/serakki-cli/command/BuildCommand";
 import { ProjectCommand } from "~/serakki-cli/command/ProjectCommand";
 import { ReplayCommand } from "~/serakki-cli/command/ReplayCommand";
@@ -29,19 +29,19 @@ const GameCommand = Command.make("game")
 	)
 	.pipe(Command.withDescription("Game authoring, validation and build commands."));
 
-const EditorCommand = Command.make("editor")
+const StudioCommand = Command.make("studio")
 	.pipe(
 		Command.withSubcommands([
-			EditorImportCommand,
+			StudioImportCommand,
 		]),
 	)
-	.pipe(Command.withDescription("Editor project commands."));
+	.pipe(Command.withDescription("Studio project commands."));
 
 const SerakkiCommand = Command.make("serakki-cli")
 	.pipe(
 		Command.withSubcommands([
 			DiagnosticsCommand,
-			EditorCommand,
+			StudioCommand,
 			GameCommand,
 			ProjectCommand,
 		]),

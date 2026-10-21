@@ -42,7 +42,7 @@ settles commands before revocation returns to Board.
 
 The physical Start document selects
 [`CloudRendererLayer`](../cloud-runtime/layer/CloudRendererLayer.ts) once.
-Game and Editor borrow child sessions of that common host; these UI owners never
+Game and Studio borrow child sessions of that common host; these UI owners never
 install or replace it. Pack media retains its publication/resource authority and
 does not become a shared application CDN asset. Browser termination remains best
 effort; explicit save and accepted release own durable persistence.

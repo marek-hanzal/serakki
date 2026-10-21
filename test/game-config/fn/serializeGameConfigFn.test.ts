@@ -4,14 +4,14 @@ import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { encodeGameConfigJsonFn } from "~/game-config/fn/encodeGameConfigJsonFn";
 import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
-import { editorTestConfig } from "~test/project-authoring/support/editorTestPayload";
+import { studioTestConfig } from "~test/project-authoring/support/studioTestPayload";
 
 it("roundtrips a prepared catalog through canonical JSON without leaking mutable definitions", () => {
 	const source = GameConfigSchema.parse({
-		...editorTestConfig,
+		...studioTestConfig,
 		items: {
 			constructor: {
-				...editorTestConfig.items.water,
+				...studioTestConfig.items.water,
 				uid: "constructor",
 			},
 		},
@@ -57,11 +57,11 @@ it("encodes exact DTO JSON bytes with numeric catalog ordering, own prototype-lo
 		},
 	]) {
 		const source = GameConfigSchema.parse({
-			...editorTestConfig,
+			...studioTestConfig,
 			$schema: optional.$schema,
 			music: optional.music,
 			meta: {
-				...editorTestConfig.meta,
+				...studioTestConfig.meta,
 				introduction: optional.introduction,
 			},
 			items: Object.fromEntries(
@@ -74,7 +74,7 @@ it("encodes exact DTO JSON bytes with numeric catalog ordering, own prototype-lo
 				].map((uid) => [
 					uid,
 					{
-						...editorTestConfig.items.water,
+						...studioTestConfig.items.water,
 						uid,
 						keywords: optional.keywords,
 					},

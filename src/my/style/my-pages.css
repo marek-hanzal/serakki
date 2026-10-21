@@ -1,4 +1,4 @@
-/* Account pages opt into web presentation; mounted Game and Editor retain product styling. */
+/* Account pages opt into web presentation; mounted Game and Studio retain product styling. */
 [data-ui="MyLayout"]
 :is(
 	[data-ui="MyGameLayout"],

@@ -814,12 +814,12 @@ export const createProjectGraphFx = Effect.fn("createProjectGraphFx")(
 				captured: Snapshot,
 				query: DiscoveryQuery<"path" | "traverse">,
 			): Effect.fn.Return<GraphDiscoveryResult, GraphQueryError> {
-				const { snapshotId: _snapshotId, ...editorInput } = query;
-				const editorQuery = yield* parseInputFx(GraphQuerySchema, {
-					...editorInput,
+				const { snapshotId: _snapshotId, ...studioInput } = query;
+				const studioQuery = yield* parseInputFx(GraphQuerySchema, {
+					...studioInput,
 					detail: "full",
 				});
-				const result = yield* runQueryFx(captured, editorQuery);
+				const result = yield* runQueryFx(captured, studioQuery);
 				return readOperationReferencesFn(
 					readGraphDiscoveryFn(result, captured.snapshotId, captured.discoveryIndex),
 					captured,

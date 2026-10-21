@@ -2,7 +2,7 @@ import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPay
 import { equalProjectValueFn } from "~/project-authoring/fn/equalProjectValueFn";
 import type { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 
-import { EditorProjectSizeSchema } from "~/project-authoring/schema/EditorProjectSizeSchema";
+import { StudioProjectSizeSchema } from "~/project-authoring/schema/StudioProjectSizeSchema";
 import { ProjectAvatarKeys } from "~/project-authoring/constant/ProjectAvatarKeys";
 
 export namespace prepareProjectConfigFn {
@@ -22,7 +22,7 @@ export namespace prepareProjectConfigFn {
 	}
 }
 
-/** Shared project rules: complete Editor forms check all fields; partial writes check changed sections. */
+/** Shared project rules: complete Studio forms check all fields; partial writes check changed sections. */
 export const prepareProjectConfigFn = ({
 	candidate,
 	project,
@@ -45,7 +45,7 @@ export const prepareProjectConfigFn = ({
 			: candidate;
 	const issues: prepareProjectConfigFn.Issue[] = [];
 	if (checkAll || metaChanged) {
-		const board = EditorProjectSizeSchema.safeParse(config.meta.board);
+		const board = StudioProjectSizeSchema.safeParse(config.meta.board);
 		if (!board.success)
 			for (const issue of board.error.issues)
 				issues.push({

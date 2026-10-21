@@ -8,7 +8,7 @@ import type { GameDirectoryCatalog } from "~/game-catalog/service/GameDirectoryC
 import { ProjectRepositoryError } from "~/project-authoring/error/ProjectRepositoryError";
 
 import type { ProjectDescriptorSchema } from "~/project-authoring/schema/ProjectDescriptorSchema";
-import { UnavailableEditorProjectRepository } from "~test/support/createTestRendererRuntime";
+import { UnavailableStudioProjectRepository } from "~test/support/createTestRendererRuntime";
 import {
 	buttonByText,
 	cleanupGameDirectorySelectorTests,
@@ -100,7 +100,7 @@ describe("project catalog dialog request identity", () => {
 		const { container, router } = await renderGameDirectorySelector({
 			catalog: readyCatalogFn(),
 			projectRepository: {
-				...UnavailableEditorProjectRepository,
+				...UnavailableStudioProjectRepository,
 				listProjectsFx: Effect.suspend(() =>
 					created
 						? Effect.fail(
@@ -126,17 +126,17 @@ describe("project catalog dialog request identity", () => {
 		await act(async () => openFn());
 		await act(async () => buttonByText(container, "Create project").click());
 		await vi.waitFor(() =>
-			expect(container.querySelector('[data-ui="EditorProjectCreateDialog"]')).toBeNull(),
+			expect(container.querySelector('[data-ui="StudioProjectCreateDialog"]')).toBeNull(),
 		);
 		expect(creation.runFx).toHaveBeenCalledOnce();
 		expect(container.textContent).toContain("Recent projects could not be refreshed.");
 		expect(router.state.location.pathname).toBe("/desktop/games");
 
 		await act(async () => openFn());
-		expect(container.querySelector('[data-ui="EditorProjectCreateDialog"]')).not.toBeNull();
+		expect(container.querySelector('[data-ui="StudioProjectCreateDialog"]')).not.toBeNull();
 		await act(async () => buttonByText(container, "Create project").click());
 		await vi.waitFor(() => expect(container.textContent).toContain("Second creation rejected"));
-		expect(container.querySelector('[data-ui="EditorProjectCreateDialog"]')).not.toBeNull();
+		expect(container.querySelector('[data-ui="StudioProjectCreateDialog"]')).not.toBeNull();
 		expect(creation.runFx).toHaveBeenCalledTimes(2);
 	});
 });

@@ -5,7 +5,7 @@ import { readTemplateReferenceIssuesFn } from "~/item-authoring/fn/readTemplateR
 import { equalProjectValueFn } from "~/project-authoring/fn/equalProjectValueFn";
 
 /** Validate edited items and references broken by template removal; unrelated drafts remain editable. */
-export const assertTemplateReferencesFx = Effect.fn("assertEditorTemplateReferencesFx")(function* (
+export const assertTemplateReferencesFx = Effect.fn("assertStudioTemplateReferencesFx")(function* (
 	config: GameConfig,
 	previous: GameConfig,
 	operation: "upsert-item" | "replace-config",

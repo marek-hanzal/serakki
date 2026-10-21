@@ -2,7 +2,7 @@ import "~test/application-backend/serverfn/mockStartServerFunctions";
 import { Effect } from "effect";
 import { expect, it, vi } from "vitest";
 import { invokeServerRouteTestFn } from "~test/application-backend/serverfn/mockStartServerFunctions";
-import { Route } from "~/@routes/api/media/editor";
+import { Route } from "~/@routes/api/media/studio";
 
 const state = vi.hoisted(() => ({
 	readLocalFn: vi.fn(),
@@ -17,7 +17,7 @@ vi.mock("~/application-backend/runtime/cloudRuntime", () => ({
 	},
 }));
 
-it("admits native Editor media without a product client header or a cloud budget", async () => {
+it("admits native Studio media without a product client header or a cloud budget", async () => {
 	const isActiveFn = vi.fn(() => false);
 	const readResourceLocationFx = vi.fn(() => Effect.succeed(null));
 	// The installed local capability represents prior listener launch-grant admission.
@@ -27,7 +27,7 @@ it("admits native Editor media without a product client header or a cloud budget
 		},
 		runPromiseFn: Effect.runPromise,
 		backend: {
-			editorProjects: {
+			studioProjects: {
 				type: "ready",
 				repository: {
 					readResourceLocationFx,
@@ -39,7 +39,7 @@ it("admits native Editor media without a product client header or a cloud budget
 		throw new Error("Native media must not acquire cloud admission.");
 	});
 	const request = new Request(
-		`http://localhost/api/media/editor?${new URLSearchParams({
+		`http://localhost/api/media/studio?${new URLSearchParams({
 			projectId: JSON.stringify("project"),
 			resourceUid: JSON.stringify("music"),
 			version: "1",

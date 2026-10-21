@@ -2,7 +2,7 @@ import { Effect, Exit, type ManagedRuntime, Option, Scope } from "effect";
 
 import { GameDirectoryCatalog } from "~/game-catalog/service/GameDirectoryCatalog";
 import { ProjectRepository } from "~/project-authoring/service/ProjectRepository";
-import { EditorUnsavedChanges } from "~/authoring-session/service/EditorUnsavedChanges";
+import { StudioUnsavedChanges } from "~/authoring-session/service/StudioUnsavedChanges";
 import { readExactCauseFailureFn } from "~/application-diagnostics/fn/readExactCauseFailureFn";
 import { GameEngineResourceFx } from "~/installed-game/service/GameEngineResourceFx";
 
@@ -23,12 +23,12 @@ interface Props {
 	>;
 	readonly rendererRuntime: Pick<
 		ManagedRuntime.ManagedRuntime<
-			ProjectRepository | GameDirectoryCatalog | EditorUnsavedChanges | GameEngineResourceFx,
+			ProjectRepository | GameDirectoryCatalog | StudioUnsavedChanges | GameEngineResourceFx,
 			never
 		>,
 		"runPromise" | "runPromiseExit"
 	>;
-	readonly requestEditorLeaveFx?: Effect.Effect<boolean, never, EditorUnsavedChanges>;
+	readonly requestStudioLeaveFx?: Effect.Effect<boolean, never, StudioUnsavedChanges>;
 	readonly router: ExitRouter;
 }
 
@@ -82,7 +82,7 @@ const waitForActionLoadingCompletionFrameFx = () =>
 export const bootstrapRendererControlledCloseFx = Effect.fn("bootstrapRendererControlledCloseFx")(
 	({
 		lifecycle,
-		requestEditorLeaveFx = Effect.flatMap(EditorUnsavedChanges, (owner) =>
+		requestStudioLeaveFx = Effect.flatMap(StudioUnsavedChanges, (owner) =>
 			Effect.promise(() => owner.requestLeaveFn()),
 		),
 		rendererRuntime,
@@ -92,7 +92,7 @@ export const bootstrapRendererControlledCloseFx = Effect.fn("bootstrapRendererCo
 			const scope = yield* Scope.fork(yield* Scope.Scope);
 			yield* Effect.gen(function* () {
 				let exitPresentationRequired = false;
-				const awaitEditorOperationsFn = async () => {
+				const awaitStudioOperationsFn = async () => {
 					await rendererRuntime.runPromise(
 						Effect.flatMap(ProjectRepository, (repository) => repository.awaitIdleFx),
 					);
@@ -100,10 +100,10 @@ export const bootstrapRendererControlledCloseFx = Effect.fn("bootstrapRendererCo
 						GameDirectoryCatalog.pipe(Effect.flatMap((catalog) => catalog.awaitIdleFx)),
 					);
 				};
-				const requestEditorLeaveFn = async () => {
-					if (!(await rendererRuntime.runPromise(requestEditorLeaveFx))) {
+				const requestStudioLeaveFn = async () => {
+					if (!(await rendererRuntime.runPromise(requestStudioLeaveFx))) {
 						throw new Error(
-							"Native close was canceled because the editor has unsaved changes.",
+							"Native close was canceled because the Studio has unsaved changes.",
 						);
 					}
 				};
@@ -123,21 +123,21 @@ export const bootstrapRendererControlledCloseFx = Effect.fn("bootstrapRendererCo
 							}
 							const resource = exit.value;
 							if (resource === null) {
-								await requestEditorLeaveFn();
+								await requestStudioLeaveFn();
 								while (true) {
-									await awaitEditorOperationsFn();
+									await awaitStudioOperationsFn();
 									const hasDrafts = await rendererRuntime.runPromise(
-										Effect.map(EditorUnsavedChanges, (owner) => {
+										Effect.map(StudioUnsavedChanges, (owner) => {
 											owner.refreshFn();
 											return owner.getSnapshotFn().hasDirtySession;
 										}),
 									);
 									if (!hasDrafts) return;
 									// A late Save or another import requires a new idle pass before the final draft check.
-									await requestEditorLeaveFn();
+									await requestStudioLeaveFn();
 								}
 							}
-							await awaitEditorOperationsFn();
+							await awaitStudioOperationsFn();
 							exitPresentationRequired = true;
 							// Route ownership keeps finalization identical for UI-requested and native close.
 							await router.navigate({

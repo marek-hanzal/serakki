@@ -1,25 +1,25 @@
 import type { ProductionDraft } from "~/production-authoring/type/ProductionDraft";
 import type { readOutcomePresentationFn } from "~/production-authoring/fn/readOutcomePresentationFn";
-import { editEditorCollectionFn } from "~/editor-control/fn/editEditorCollectionFn";
+import { editStudioCollectionFn } from "~/studio-control/fn/editStudioCollectionFn";
 import { readOutcomeCollectionSummaryFn } from "~/production-authoring/fn/readOutcomeCollectionSummaryFn";
-import { useEditorProject } from "~/authoring-session/ui/useEditorProject";
+import { useStudioProject } from "~/authoring-session/ui/useStudioProject";
 import { useFormSession } from "~/item-authoring/ui/useFormSession";
-import { EditorCollectionSelector } from "~/editor-control/ui/EditorCollectionSelector";
+import { StudioCollectionSelector } from "~/studio-control/ui/StudioCollectionSelector";
 import { DraftDefaults } from "~/production-authoring/ui/DraftDefaults";
 import { RollSetControl } from "~/production-authoring/ui/RollSetControl";
 import { OutcomeOption } from "~/production-authoring/ui/OutcomeOption";
-import { useEditorItemOptionLabel } from "~/authoring-form/ui/useEditorItemOptionLabel";
+import { useStudioItemOptionLabel } from "~/authoring-form/ui/useStudioItemOptionLabel";
 import { useFormValidationFocus } from "~/item-authoring/ui/useFormValidationFocus";
 import { useFormValidationIssues } from "~/item-authoring/ui/useFormValidationIssues";
-import { readRequiredEditorCollectionErrorFn } from "~/editor-control/fn/readRequiredEditorCollectionErrorFn";
+import { readRequiredStudioCollectionErrorFn } from "~/studio-control/fn/readRequiredStudioCollectionErrorFn";
 import { useTranslator } from "~/translation/ui/useTranslator";
 
 /** Removing the last set removes the optional outcome table from its owner. */
 const editOutcomeSetsFn = (
 	value: ProductionDraft.OutcomeTable | undefined,
-	edit: editEditorCollectionFn.Edit<ProductionDraft.RollSet>,
+	edit: editStudioCollectionFn.Edit<ProductionDraft.RollSet>,
 ): ProductionDraft.OutcomeTable | undefined => {
-	const set = editEditorCollectionFn(value ?? [], edit);
+	const set = editStudioCollectionFn(value ?? [], edit);
 	return set.length === 0 ? undefined : set;
 };
 
@@ -40,11 +40,11 @@ interface OutcomeControlProps {
 
 /** Edits weighted outcome sets through their concrete RollSet domain. */
 export const OutcomeControl = ({ onChangeFn, value }: OutcomeControlProps) => {
-	const project = useEditorProject();
+	const project = useStudioProject();
 	const translator = useTranslator();
 	const { outcomeSetIndex, outcomeRollIndex, outcomeIndex, ruleIndex, whenIndex } =
 		useFormSession();
-	const readItemLabelFn = useEditorItemOptionLabel();
+	const readItemLabelFn = useStudioItemOptionLabel();
 	const validationIssues = useFormValidationIssues(value);
 	const sets = value ?? [];
 	const invalidSetFocus = useFormValidationFocus(value);
@@ -56,14 +56,14 @@ export const OutcomeControl = ({ onChangeFn, value }: OutcomeControlProps) => {
 			translator,
 		}),
 	);
-	const onEditFn = (edit: editEditorCollectionFn.Edit<ProductionDraft.RollSet>) =>
+	const onEditFn = (edit: editStudioCollectionFn.Edit<ProductionDraft.RollSet>) =>
 		onChangeFn(editOutcomeSetsFn(value, edit));
 	return (
 		<section className="grid gap-3">
-			<EditorCollectionSelector
-				dataUi="EditorOutcomeSetsCollection"
+			<StudioCollectionSelector
+				dataUi="StudioOutcomeSetsCollection"
 				count={sets.length}
-				error={readRequiredEditorCollectionErrorFn(
+				error={readRequiredStudioCollectionErrorFn(
 					validationIssues,
 					sets.length,
 					1,
@@ -130,7 +130,7 @@ export const OutcomeControl = ({ onChangeFn, value }: OutcomeControlProps) => {
 						/>
 					);
 				}}
-			</EditorCollectionSelector>
+			</StudioCollectionSelector>
 		</section>
 	);
 };

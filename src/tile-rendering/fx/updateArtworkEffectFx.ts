@@ -2,7 +2,7 @@ import { Effect } from "effect";
 import type { Sprite } from "pixi.js";
 import type { TileActorVisual } from "~/tile-presentation/type/TileActorVisual";
 
-/** Applies identical authored tint, alpha and tile-relative bounds in Board and Editor previews. */
+/** Applies identical authored tint, alpha and tile-relative bounds in Board and Studio previews. */
 export const updateArtworkEffectFx = Effect.fn("updateArtworkEffectFx")(
 	({
 		effect,

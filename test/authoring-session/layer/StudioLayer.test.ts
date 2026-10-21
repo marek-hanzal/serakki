@@ -1,0 +1,91 @@
+import { Effect, Layer, ManagedRuntime, SubscriptionRef } from "effect";
+import * as AtomRegistry from "effect/reactivity/AtomRegistry";
+import { expect, it } from "vitest";
+
+import { ApplicationDiagnostics } from "~/application-diagnostics/service/ApplicationDiagnostics";
+import { StudioLayer } from "~/authoring-session/layer/StudioLayer";
+import { StudioUnsavedChanges } from "~/authoring-session/service/StudioUnsavedChanges";
+import { StudioUnsavedChangesOwnerAtom } from "~/authoring-session/atom/StudioUnsavedChangesOwnerAtom";
+import { StudioBoardGameResource } from "~/studio-board/service/StudioBoardGameResource";
+import { StudioBoardGameResourceOwnerAtom } from "~/studio-board/atom/StudioBoardGameResourceOwnerAtom";
+import { ProjectResourceUrls } from "~/project-resource/service/ProjectResourceUrls";
+import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
+import {
+	studioTestPayload,
+	studioTestResources,
+} from "~test/project-authoring/support/studioTestPayload";
+
+it("owns host-injected Board resources and exact UI projections until the Studio scope closes", async () => {
+	const registry = AtomRegistry.make();
+	const events: string[] = [];
+	const resourceUrls: ProjectResourceUrls = {
+		openSessionFx: Effect.acquireRelease(
+			Effect.sync(() => {
+				events.push("resource-acquired");
+				return {
+					readUrlFn: ({ resourceUid }: ProjectResourceUrls.Identity) =>
+						`memory:${resourceUid}`,
+				};
+			}),
+			() =>
+				Effect.sync(() => {
+					events.push("resource-released");
+				}),
+		),
+	};
+	const diagnostics: ApplicationDiagnostics = {
+		writeApplicationLogFx: () => Effect.void,
+		writeDiagnosticRecordFx: (record) =>
+			Effect.sync(() => {
+				events.push(record.event);
+			}),
+	};
+	const runtime = ManagedRuntime.make(
+		StudioLayer.pipe(
+			Layer.provide(
+				Layer.mergeAll(
+					Layer.succeed(AtomRegistry.AtomRegistry, registry),
+					Layer.succeed(ApplicationDiagnostics, diagnostics),
+					Layer.succeed(ProjectResourceUrls, resourceUrls),
+				),
+			),
+		),
+	);
+	try {
+		const owner = runtime.runSync(StudioBoardGameResource);
+		expect(registry.get(StudioBoardGameResourceOwnerAtom)).toBe(owner);
+		expect(registry.get(StudioUnsavedChangesOwnerAtom)).toBe(
+			runtime.runSync(StudioUnsavedChanges),
+		);
+		expect(events).toEqual([]);
+		await runtime.runPromise(
+			owner.syncFx({
+				projectId: "neutral-studio",
+				title: "Studio",
+				version: {
+					major: 1,
+					minor: 0,
+				},
+				createdAtMs: 1,
+				updatedAtMs: 1,
+				revision: 1,
+				config: prepareGameConfigFn(studioTestPayload.config),
+				resources: studioTestResources,
+			}),
+		);
+		const state = await runtime.runPromise(SubscriptionRef.get(owner.state));
+		if (state.type !== "ready")
+			throw new Error("Board failed to open through the injected host.");
+		const resource = studioTestResources[0];
+		if (resource === undefined) throw new Error("Synthetic resource missing.");
+		expect(state.resource.game.getResourceUrlFn(resource.uid)).toBe(`memory:${resource.uid}`);
+		await runtime.dispose();
+		expect(events.filter((event) => event === "resource-released")).toHaveLength(1);
+		expect(events.indexOf("session-ended")).toBeLessThan(events.indexOf("resource-released"));
+		expect(registry.get(StudioBoardGameResourceOwnerAtom)).toBeUndefined();
+		expect(registry.get(StudioUnsavedChangesOwnerAtom)).toBeUndefined();
+	} finally {
+		await runtime.dispose();
+		registry.dispose();
+	}
+});

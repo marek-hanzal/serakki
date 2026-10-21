@@ -1,17 +1,17 @@
 import { ArtworkTilePreview } from "~/item-authoring/ui/ArtworkTilePreview";
 import { Plus, Trash2 } from "lucide-react";
-import { EditorIconButton } from "~/editor-control/ui/EditorIconButton";
+import { StudioIconButton } from "~/studio-control/ui/StudioIconButton";
 import { useTranslator } from "~/translation/ui/useTranslator";
-import { EditorFormCard } from "~/editor-control/ui/EditorFormCard";
-import { EditorFormSectionDivider } from "~/editor-control/ui/EditorFormSectionDivider";
-import { EditorChoiceControl } from "~/editor-control/ui/EditorChoiceControl";
-import { EditorNumberControl } from "~/editor-control/ui/EditorNumberControl";
-import { EditorValueField } from "~/editor-control/ui/EditorValueField";
-import { EditorInputClassName } from "~/editor-control/constant/EditorInputClassName";
+import { StudioFormCard } from "~/studio-control/ui/StudioFormCard";
+import { StudioFormSectionDivider } from "~/studio-control/ui/StudioFormSectionDivider";
+import { StudioChoiceControl } from "~/studio-control/ui/StudioChoiceControl";
+import { StudioNumberControl } from "~/studio-control/ui/StudioNumberControl";
+import { StudioValueField } from "~/studio-control/ui/StudioValueField";
+import { StudioInputClassName } from "~/studio-control/constant/StudioInputClassName";
 import { readDataUiFn } from "~/ui/fn/readDataUiFn";
 import { Button } from "~/ui/ui/Button";
-import { readEditorFieldErrorFn } from "~/editor-control/fn/readEditorFieldErrorFn";
-import { EditorForm } from "~/authoring-form/ui/EditorForm";
+import { readStudioFieldErrorFn } from "~/studio-control/fn/readStudioFieldErrorFn";
+import { StudioForm } from "~/authoring-form/ui/StudioForm";
 import { useFormSession } from "~/item-authoring/ui/useFormSession";
 import type { FormValues } from "~/item-authoring/type/FormValues";
 import { Mx } from "~/translation/ui/Mx";
@@ -24,13 +24,13 @@ const defaultArtwork: FormValues["artwork"] = {
 	],
 };
 
-const ArtworkFields = EditorForm.withFieldGroup({
+const ArtworkFields = StudioForm.withFieldGroup({
 	defaultValues: defaultArtwork,
 	render: ({ group }) => {
 		const translator = useTranslator();
 		return (
 			<>
-				<EditorFormSectionDivider title={translator.textFn("Artwork")} />
+				<StudioFormSectionDivider title={translator.textFn("Artwork")} />
 				<div className="grid grid-cols-[minmax(0,1fr)_12rem] items-start gap-4">
 					<group.AppField name="default[0]">
 						{(field) => (
@@ -43,10 +43,10 @@ const ArtworkFields = EditorForm.withFieldGroup({
 					</group.AppField>
 					<group.AppField name="scale">
 						{(field) => (
-							<EditorNumberControl
+							<StudioNumberControl
 								label={translator.textFn("Base tile scale")}
 								description={<Mx label="Base tile scale help" />}
-								error={readEditorFieldErrorFn(field.state.meta.errors)}
+								error={readStudioFieldErrorFn(field.state.meta.errors)}
 								min={0.25}
 								max={1}
 								step={0.01}
@@ -69,12 +69,12 @@ const ArtworkFields = EditorForm.withFieldGroup({
 							/>
 						)}
 					</group.AppField>
-					<EditorIconButton
+					<StudioIconButton
 						data-action="clear composite artwork"
 						onClick={() => group.setFieldValue("default[1]", "")}
 					>
 						<Trash2 className="size-4" />
-					</EditorIconButton>
+					</StudioIconButton>
 				</div>
 			</>
 		);
@@ -89,7 +89,7 @@ const ArtworkEffectFields = () => {
 		<form.Subscribe selector={(state) => state.values.artwork.effect}>
 			{(effect) => (
 				<>
-					<EditorFormSectionDivider
+					<StudioFormSectionDivider
 						title={translator.textFn("Artwork effect")}
 						description={<Mx label="Artwork effect help" />}
 						action={
@@ -113,20 +113,20 @@ const ArtworkEffectFields = () => {
 									{translator.textFn("Add effect")}
 								</Button>
 							) : (
-								<EditorIconButton
+								<StudioIconButton
 									data-action="remove artwork effect"
 									title={translator.textFn("Remove effect")}
 									onClick={() => form.setFieldValue("artwork.effect", undefined)}
 								>
 									<Trash2 className="size-4" />
-								</EditorIconButton>
+								</StudioIconButton>
 							)
 						}
 					/>
 					{effect === undefined ? null : (
 						<div
 							className="grid grid-cols-[minmax(0,1fr)_16rem] items-start gap-3"
-							data-ui="EditorArtworkEffectFields"
+							data-ui="StudioArtworkEffectFields"
 						>
 							<form.AppField name="artwork.effect.artworkUid">
 								{(field) => (
@@ -141,10 +141,10 @@ const ArtworkEffectFields = () => {
 							</form.AppField>
 							<form.AppField name="artwork.effect.color">
 								{(field) => {
-									const error = readEditorFieldErrorFn(field.state.meta.errors);
+									const error = readStudioFieldErrorFn(field.state.meta.errors);
 									const color = field.state.value ?? "";
 									return (
-										<EditorValueField
+										<StudioValueField
 											as="div"
 											label={translator.textFn("Tint")}
 											error={error}
@@ -153,7 +153,7 @@ const ArtworkEffectFields = () => {
 											<div className="flex items-center gap-2">
 												<input
 													type="color"
-													className="h-[var(--ak-control-min-height)] w-11 shrink-0 cursor-pointer rounded-lg border border-control-border bg-[var(--ak-editor-background)] p-1"
+													className="h-[var(--ak-control-min-height)] w-11 shrink-0 cursor-pointer rounded-lg border border-control-border bg-[var(--ak-studio-background)] p-1"
 													title={translator.textFn("Choose tint color")}
 													value={
 														/^#[0-9a-f]{6}$/i.test(color)
@@ -170,7 +170,7 @@ const ArtworkEffectFields = () => {
 												<input
 													type="text"
 													name={field.name}
-													className={`${EditorInputClassName} min-w-0 font-mono uppercase`}
+													className={`${StudioInputClassName} min-w-0 font-mono uppercase`}
 													value={color}
 													onBlur={field.handleBlur}
 													onChange={(event) =>
@@ -179,22 +179,22 @@ const ArtworkEffectFields = () => {
 														)
 													}
 													{...readDataUiFn({
-														dataUi: "EditorArtworkEffectColorInput",
+														dataUi: "StudioArtworkEffectColorInput",
 														state: {
 															invalid: error !== undefined,
 														},
 													})}
 												/>
 											</div>
-										</EditorValueField>
+										</StudioValueField>
 									);
 								}}
 							</form.AppField>
 							<form.AppField name="artwork.effect.blend">
 								{(field) => (
-									<EditorChoiceControl
+									<StudioChoiceControl
 										label={translator.textFn("Blend")}
-										error={readEditorFieldErrorFn(field.state.meta.errors)}
+										error={readStudioFieldErrorFn(field.state.meta.errors)}
 										value={field.state.value}
 										onChangeFn={field.handleChange}
 										options={[
@@ -213,9 +213,9 @@ const ArtworkEffectFields = () => {
 							<div className="grid grid-cols-2 gap-2">
 								<form.AppField name="artwork.effect.scale">
 									{(field) => (
-										<EditorNumberControl
+										<StudioNumberControl
 											label={translator.textFn("Effect tile scale")}
-											error={readEditorFieldErrorFn(field.state.meta.errors)}
+											error={readStudioFieldErrorFn(field.state.meta.errors)}
 											min={0.25}
 											max={3}
 											step={0.05}
@@ -228,9 +228,9 @@ const ArtworkEffectFields = () => {
 								</form.AppField>
 								<form.AppField name="artwork.effect.intensity">
 									{(field) => (
-										<EditorNumberControl
+										<StudioNumberControl
 											label={translator.textFn("Intensity")}
-											error={readEditorFieldErrorFn(field.state.meta.errors)}
+											error={readStudioFieldErrorFn(field.state.meta.errors)}
 											min={0}
 											max={1}
 											step={0.05}
@@ -245,9 +245,9 @@ const ArtworkEffectFields = () => {
 							<div className="col-span-2 grid grid-cols-2 gap-2">
 								<form.AppField name="artwork.effect.offsetX">
 									{(field) => (
-										<EditorNumberControl
+										<StudioNumberControl
 											label={translator.textFn("Offset X (%)")}
-											error={readEditorFieldErrorFn(field.state.meta.errors)}
+											error={readStudioFieldErrorFn(field.state.meta.errors)}
 											step={1}
 											name={field.name}
 											value={field.state.value ?? Number.NaN}
@@ -258,9 +258,9 @@ const ArtworkEffectFields = () => {
 								</form.AppField>
 								<form.AppField name="artwork.effect.offsetY">
 									{(field) => (
-										<EditorNumberControl
+										<StudioNumberControl
 											label={translator.textFn("Offset Y (%)")}
-											error={readEditorFieldErrorFn(field.state.meta.errors)}
+											error={readStudioFieldErrorFn(field.state.meta.errors)}
 											step={1}
 											name={field.name}
 											value={field.state.value ?? Number.NaN}
@@ -284,25 +284,25 @@ export const ArtworkSection = () => {
 	return (
 		<section
 			className="grid min-h-0 flex-1 grid-rows-[auto_minmax(0,1fr)] gap-3"
-			data-ui="EditorArtworkForm"
+			data-ui="StudioArtworkForm"
 		>
-			<EditorFormCard>
+			<StudioFormCard>
 				<ArtworkFields
 					form={form}
 					fields="artwork"
 				/>
 				<ArtworkEffectFields />
-			</EditorFormCard>
+			</StudioFormCard>
 			<div
 				className="grid min-h-0 min-w-0 [container-type:size]"
-				data-ui="EditorArtworkPreviewArea"
+				data-ui="StudioArtworkPreviewArea"
 			>
 				<form.Subscribe selector={(state) => state.values.artwork}>
 					{(artwork) => (
 						<div
 							className="group/previews grid min-h-0 min-w-0 place-items-center gap-4 data-[ui-effect=true]:grid-cols-2"
 							{...readDataUiFn({
-								dataUi: "EditorArtworkPreviews",
+								dataUi: "StudioArtworkPreviews",
 								state: {
 									effect: artwork.effect !== undefined,
 								},

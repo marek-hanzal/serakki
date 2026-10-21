@@ -2,21 +2,21 @@ import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPay
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { Effect } from "effect";
 import { expect, it, vi } from "vitest";
-import { EditorProjectAtom } from "~/authoring-session/atom/EditorProjectAtom";
+import { StudioProjectAtom } from "~/authoring-session/atom/StudioProjectAtom";
 import { ProjectRepository } from "~/project-authoring/service/ProjectRepository";
 import { saveProjectConfigFx } from "~/project-authoring/fx/saveProjectConfigFx";
 import {
-	editorTestResources,
-	editorTestPayload,
-} from "~test/project-authoring/support/editorTestPayload";
+	studioTestResources,
+	studioTestPayload,
+} from "~test/project-authoring/support/studioTestPayload";
 import {
 	createTestRendererRuntime,
-	UnavailableEditorProjectRepository,
+	UnavailableStudioProjectRepository,
 } from "~test/support/createTestRendererRuntime";
 
 const createProject = (revision = 0): ProjectPayloadSchema.Type => ({
 	projectId: "project",
-	title: editorTestPayload.config.meta.title,
+	title: studioTestPayload.config.meta.title,
 	version: {
 		major: 1,
 		minor: 0,
@@ -24,21 +24,21 @@ const createProject = (revision = 0): ProjectPayloadSchema.Type => ({
 	createdAtMs: 1,
 	updatedAtMs: revision + 1,
 	revision,
-	config: prepareGameConfigFn(editorTestPayload.config),
-	resources: editorTestResources,
+	config: prepareGameConfigFn(studioTestPayload.config),
+	resources: studioTestResources,
 });
 
 it("rejects a stale form before validation or write and does not publish a fake revision", async () => {
 	const replaceConfigFx = vi.fn<ProjectRepository.Service["replaceConfigFx"]>();
 	const { rendererRuntime, atomRegistry } = createTestRendererRuntime({
 		createResourceFx: () => Effect.die("Unused Game resource."),
-		editorProjectRepository: {
-			...UnavailableEditorProjectRepository,
+		studioProjectRepository: {
+			...UnavailableStudioProjectRepository,
 			readProjectFx: () => Effect.succeed(createProject(1)),
 			replaceConfigFx,
 		},
 	});
-	const projectAtom = EditorProjectAtom("project");
+	const projectAtom = StudioProjectAtom("project");
 	const releaseFn = atomRegistry.mount(projectAtom);
 	atomRegistry.set(projectAtom, {
 		project: createProject(1),
@@ -48,9 +48,9 @@ it("rejects a stale form before validation or write and does not publish a fake 
 			rendererRuntime.runPromise(
 				saveProjectConfigFx({
 					config: {
-						...editorTestPayload.config,
+						...studioTestPayload.config,
 						meta: {
-							...editorTestPayload.config.meta,
+							...studioTestPayload.config.meta,
 							title: "Stale edit",
 						},
 					},
@@ -64,7 +64,7 @@ it("rejects a stale form before validation or write and does not publish a fake 
 		expect(replaceConfigFx).not.toHaveBeenCalled();
 		expect(atomRegistry.get(projectAtom)?.revision).toBe(1);
 		expect(atomRegistry.get(projectAtom)?.config.meta.title).toBe(
-			editorTestPayload.config.meta.title,
+			studioTestPayload.config.meta.title,
 		);
 	} finally {
 		releaseFn();

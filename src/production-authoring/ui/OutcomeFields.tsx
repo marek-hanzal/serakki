@@ -2,18 +2,18 @@ import type { ReactNode } from "react";
 import { AuthoredSpaceSchema } from "~/space/schema/AuthoredSpaceSchema";
 import type { ProductionDraft } from "~/production-authoring/type/ProductionDraft";
 import { match } from "ts-pattern";
-import { EditorItemReferenceControl } from "~/authoring-form/ui/EditorItemReferenceControl";
+import { StudioItemReferenceControl } from "~/authoring-form/ui/StudioItemReferenceControl";
 import { SpaceDestinationControl } from "~/authoring-form/ui/SpaceDestinationControl";
-import { useEditorProject } from "~/authoring-session/ui/useEditorProject";
-import { readEditorFormValidationErrorFn } from "~/editor-control/fn/readEditorFormValidationErrorFn";
-import { EditorNumberControl } from "~/editor-control/ui/EditorNumberControl";
+import { useStudioProject } from "~/authoring-session/ui/useStudioProject";
+import { readStudioFormValidationErrorFn } from "~/studio-control/fn/readStudioFormValidationErrorFn";
+import { StudioNumberControl } from "~/studio-control/ui/StudioNumberControl";
 import { useFormValidationIssues } from "~/item-authoring/ui/useFormValidationIssues";
 import type { ItemOutcomeSchema } from "~/outcome/schema/ItemOutcomeSchema";
 import type { SpaceOutcomeSchema } from "~/outcome/schema/SpaceOutcomeSchema";
 import type { TemplateOutcomeSchema } from "~/outcome/schema/TemplateOutcomeSchema";
 import type { MoveOutcomeSchema } from "~/outcome/schema/MoveOutcomeSchema";
 import { BoardDistancePresentation } from "~/item-query/ui/BoardDistancePresentation";
-import { EditorChoiceControl } from "~/editor-control/ui/EditorChoiceControl";
+import { StudioChoiceControl } from "~/studio-control/ui/StudioChoiceControl";
 import { QuantityControl } from "~/production-authoring/ui/QuantityControl";
 import { RulesControl } from "~/production-authoring/ui/RulesControl";
 import { TemplateSelector } from "~/template-authoring/ui/TemplateSelector";
@@ -39,7 +39,7 @@ const OutcomeTargetSpaceControl = ({
 	const translator = useTranslator();
 	const validationIssues = useFormValidationIssues(value);
 	return (
-		<EditorNumberControl
+		<StudioNumberControl
 			label={translator.textFn("Target space")}
 			description={description}
 			required={false}
@@ -47,7 +47,7 @@ const OutcomeTargetSpaceControl = ({
 			max={AuthoredSpaceSchema.maxValue ?? undefined}
 			value={value.space ?? Number.NaN}
 			clearLabel={translator.textFn("Clear")}
-			error={readEditorFormValidationErrorFn(validationIssues, "space")}
+			error={readStudioFormValidationErrorFn(validationIssues, "space")}
 			onChangeFn={(space) => {
 				if (Number.isNaN(space)) {
 					if (value.type === "item") {
@@ -95,8 +95,8 @@ const ItemOutcomeFields = ({
 	};
 	return (
 		<>
-			<EditorItemReferenceControl
-				error={readEditorFormValidationErrorFn(validationIssues, "itemUid")}
+			<StudioItemReferenceControl
+				error={readStudioFormValidationErrorFn(validationIssues, "itemUid")}
 				label={translator.textFn("Item")}
 				value={value.itemUid}
 				onChangeFn={(itemUid) =>
@@ -107,8 +107,8 @@ const ItemOutcomeFields = ({
 				}
 			/>
 			<QuantityControl
-				minimumError={readEditorFormValidationErrorFn(validationIssues, "quantity", "min")}
-				maximumError={readEditorFormValidationErrorFn(validationIssues, "quantity", "max")}
+				minimumError={readStudioFormValidationErrorFn(validationIssues, "quantity", "min")}
+				maximumError={readStudioFormValidationErrorFn(validationIssues, "quantity", "max")}
 				value={value.quantity}
 				onChangeFn={(quantity) =>
 					onChangeFn({
@@ -128,26 +128,26 @@ const ItemOutcomeFields = ({
 					data-ui="OutcomeDropOriginFields"
 				>
 					<div className="grid grid-cols-2 gap-x-[var(--ak-panel-padding)]">
-						<EditorNumberControl
+						<StudioNumberControl
 							label={translator.textFn("Drop origin X")}
 							required={value.position !== undefined}
 							min={0}
 							value={value.position?.x ?? Number.NaN}
 							clearLabel={translator.textFn("Clear")}
-							error={readEditorFormValidationErrorFn(
+							error={readStudioFormValidationErrorFn(
 								validationIssues,
 								"position",
 								"x",
 							)}
 							onChangeFn={(coordinate) => onChangePositionFn("x", coordinate)}
 						/>
-						<EditorNumberControl
+						<StudioNumberControl
 							label={translator.textFn("Drop origin Y")}
 							required={value.position !== undefined}
 							min={0}
 							value={value.position?.y ?? Number.NaN}
 							clearLabel={translator.textFn("Clear")}
-							error={readEditorFormValidationErrorFn(
+							error={readStudioFormValidationErrorFn(
 								validationIssues,
 								"position",
 								"y",
@@ -177,7 +177,7 @@ const SpaceOutcomeFields = ({
 	return (
 		<SpaceDestinationControl
 			kindEditable={false}
-			error={readEditorFormValidationErrorFn(validationIssues, "space")}
+			error={readStudioFormValidationErrorFn(validationIssues, "space")}
 			value={value.space}
 			onChangeFn={(space) =>
 				onChangeFn({
@@ -210,7 +210,7 @@ const MoveOutcomeFields = ({
 		far: "Choose any other cell on this Board.",
 	} as const;
 	return (
-		<EditorChoiceControl
+		<StudioChoiceControl
 			label={translator.textFn("Move range")}
 			value={value.distance}
 			options={(
@@ -239,14 +239,14 @@ const TemplateOutcomeFields = ({
 	onChangeFn,
 	value,
 }: OutcomeFieldProps<ProductionDraft.Outcome<TemplateOutcomeSchema.Type>>) => {
-	const project = useEditorProject();
+	const project = useStudioProject();
 	const validationIssues = useFormValidationIssues(value);
 	return (
 		<div className="grid min-w-0 grid-cols-2 gap-x-[var(--ak-panel-padding)]">
 			<TemplateSelector
 				templates={project.config.templates ?? []}
 				value={value.templateUid}
-				error={readEditorFormValidationErrorFn(validationIssues, "templateUid")}
+				error={readStudioFormValidationErrorFn(validationIssues, "templateUid")}
 				onChangeFn={(templateUid) =>
 					onChangeFn({
 						...value,

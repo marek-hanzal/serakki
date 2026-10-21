@@ -12,19 +12,19 @@ import { expect, vi } from "vitest";
 
 import { RendererAtomRegistry } from "~/application-runtime/atom/RendererAtomRegistry";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
-import { EditorProjectAtom } from "~/authoring-session/atom/EditorProjectAtom";
-import { EditorUnsavedChanges } from "~/authoring-session/service/EditorUnsavedChanges";
-import { useEditorProjectRefreshController } from "~/authoring-session/ui/useEditorProjectRefreshController";
-import { useEditorNavigationBlocker } from "~/authoring-shell/ui/useEditorNavigationBlocker";
-import { releaseCurrentEditorBoardGameFx } from "~/editor-board/fx/releaseCurrentEditorBoardGameFx";
+import { StudioProjectAtom } from "~/authoring-session/atom/StudioProjectAtom";
+import { StudioUnsavedChanges } from "~/authoring-session/service/StudioUnsavedChanges";
+import { useStudioProjectRefreshController } from "~/authoring-session/ui/useStudioProjectRefreshController";
+import { useStudioNavigationBlocker } from "~/authoring-shell/ui/useStudioNavigationBlocker";
+import { releaseCurrentStudioBoardGameFx } from "~/studio-board/fx/releaseCurrentStudioBoardGameFx";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { serializeProjectFn } from "~/project-authoring/fn/serializeProjectFn";
 import { ProjectWriteAdmission } from "~/project-authoring/service/ProjectWriteAdmission";
-import type { TestEditorProjectTransport } from "~test/support/type/TestEditorProjectTransport";
+import type { TestStudioProjectTransport } from "~test/support/type/TestStudioProjectTransport";
 import {
-	editorTestPayload,
-	editorTestResources,
-} from "~test/project-authoring/support/editorTestPayload";
+	studioTestPayload,
+	studioTestResources,
+} from "~test/project-authoring/support/studioTestPayload";
 import { TranslationTestProvider } from "~test/support/TranslationTestProvider";
 
 interface Settings {
@@ -35,7 +35,7 @@ interface Settings {
 export const createFixtureFn = async () => {
 	const project = {
 		projectId: "refresh-a",
-		title: editorTestPayload.config.meta.title,
+		title: studioTestPayload.config.meta.title,
 		version: {
 			major: 1,
 			minor: 0,
@@ -43,14 +43,14 @@ export const createFixtureFn = async () => {
 		createdAtMs: 1,
 		updatedAtMs: 1,
 		revision: 1,
-		config: prepareGameConfigFn(editorTestPayload.config),
-		resources: editorTestResources,
+		config: prepareGameConfigFn(studioTestPayload.config),
+		resources: studioTestResources,
 	};
 	const releases = [
 		"refresh-a",
 		"refresh-b",
 	].map((projectId) => {
-		const atom = EditorProjectAtom(projectId);
+		const atom = StudioProjectAtom(projectId);
 		const releaseFn = RendererAtomRegistry.mount(atom);
 		RendererAtomRegistry.set(atom, {
 			replacement: {
@@ -61,7 +61,7 @@ export const createFixtureFn = async () => {
 		return releaseFn;
 	});
 	const refreshProjectFn = vi.fn(
-		async (request: TestEditorProjectTransport.RefreshProjectRequest) => ({
+		async (request: TestStudioProjectTransport.RefreshProjectRequest) => ({
 			type: "success" as const,
 			value: serializeProjectFn({
 				...project,
@@ -74,7 +74,7 @@ export const createFixtureFn = async () => {
 		lifecycle: {
 			readTickTimeFn: async () => performance.now(),
 		},
-		editor: {
+		studio: {
 			awaitIdleFn: async () => ({
 				type: "success",
 				value: undefined,
@@ -82,29 +82,29 @@ export const createFixtureFn = async () => {
 			refreshProjectFn,
 		},
 	});
-	const unsaved = RendererRuntime.runSync(EditorUnsavedChanges);
+	const unsaved = RendererRuntime.runSync(StudioUnsavedChanges);
 	const admission = RendererRuntime.runSync(ProjectWriteAdmission);
 	const SettingsContext = createContext<Settings>({
 		blocked: false,
 		visible: true,
 	});
-	let controller: useEditorProjectRefreshController.Output | undefined;
+	let controller: useStudioProjectRefreshController.Output | undefined;
 	const Probe = ({ projectId }: { readonly projectId: string }) => {
 		const { blocked } = use(SettingsContext);
-		controller = useEditorProjectRefreshController({
+		controller = useStudioProjectRefreshController({
 			projectId,
 			blocked,
 		});
 		return null;
 	};
 	const rootRoute = createRootRoute();
-	const editorRoute = createRoute({
+	const studioRoute = createRoute({
 		getParentRoute: () => rootRoute,
 		path: "/desktop/studio/$projectId",
 		component: () => {
-			const { projectId } = editorRoute.useParams();
+			const { projectId } = studioRoute.useParams();
 			const { visible } = use(SettingsContext);
-			useEditorNavigationBlocker();
+			useStudioNavigationBlocker();
 			return visible ? <Probe projectId={projectId} /> : null;
 		},
 	});
@@ -115,7 +115,7 @@ export const createFixtureFn = async () => {
 	});
 	const router = createRouter({
 		routeTree: rootRoute.addChildren([
-			editorRoute,
+			studioRoute,
 			outsideRoute,
 		]),
 		history: createMemoryHistory({
@@ -193,7 +193,7 @@ export const createFixtureFn = async () => {
 			}),
 		closeFn: async () => {
 			await act(async () => root.unmount());
-			await RendererRuntime.runPromise(releaseCurrentEditorBoardGameFx);
+			await RendererRuntime.runPromise(releaseCurrentStudioBoardGameFx);
 			for (const releaseFn of draftReleases) releaseFn();
 			for (const releaseFn of releases) releaseFn();
 			host.remove();

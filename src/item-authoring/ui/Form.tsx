@@ -5,8 +5,8 @@ import { FormSession } from "~/item-authoring/ui/FormSession";
 import { NotFound } from "~/item-authoring/ui/NotFound";
 import type { OptionalCapability } from "~/item-authoring/type/OptionalCapability";
 import type { SectionId } from "~/item-authoring/type/SectionId";
-import { useEditorRetainedSource } from "~/authoring-session/ui/useEditorRetainedSource";
-import { useEditorProject } from "~/authoring-session/ui/useEditorProject";
+import { useStudioRetainedSource } from "~/authoring-session/ui/useStudioRetainedSource";
+import { useStudioProject } from "~/authoring-session/ui/useStudioProject";
 import { useItemByUid } from "~/item-authoring/ui/useItemByUid";
 
 const useDraft = (
@@ -14,7 +14,7 @@ const useDraft = (
 	uid: string,
 	resourceUid?: string,
 ): ItemSchema.Type => {
-	const project = useEditorProject();
+	const project = useStudioProject();
 	return useMemo(() => {
 		const draft = createDraftFn({
 			resourceUid:
@@ -74,10 +74,10 @@ export const Form = ({
 	sectionId = "identity",
 	uid,
 }: FormProps) => {
-	const project = useEditorProject();
+	const project = useStudioProject();
 	const draft = useDraft(defaultTitle, uid, resourceUid);
 	const persistedItem = useItemByUid(uid);
-	const existingItem = useEditorRetainedSource(
+	const existingItem = useStudioRetainedSource(
 		JSON.stringify([
 			project.projectId,
 			"item",

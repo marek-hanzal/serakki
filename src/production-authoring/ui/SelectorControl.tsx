@@ -1,5 +1,5 @@
 import type { SelectorSchema } from "~/item-definition/schema/SelectorSchema";
-import { EditorItemReferenceControl } from "~/authoring-form/ui/EditorItemReferenceControl";
+import { StudioItemReferenceControl } from "~/authoring-form/ui/StudioItemReferenceControl";
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import type { ReactNode } from "react";
 import { useTranslator } from "~/translation/ui/useTranslator";
@@ -28,7 +28,7 @@ export const SelectorControl = ({
 }: SelectorControlProps) => {
 	const translator = useTranslator();
 	return (
-		<EditorItemReferenceControl
+		<StudioItemReferenceControl
 			description={description}
 			emptyLabel={emptyLabel}
 			error={error}

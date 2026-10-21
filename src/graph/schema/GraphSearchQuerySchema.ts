@@ -13,7 +13,7 @@ export const GraphSearchQuerySchema = GraphDiscoveryBoundsSchema.pick({
 			.min(1)
 			.max(500)
 			.describe(
-				"Human title, exact node ID or identity, or Item description/keywords; canonical Editor fuzzy search.",
+				"Human title, exact node ID or identity, or Item description/keywords; canonical Studio fuzzy search.",
 			),
 		nodeKinds: z
 			.array(

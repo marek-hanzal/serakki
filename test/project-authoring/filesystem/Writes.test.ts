@@ -21,7 +21,7 @@ beforeEach(async () => {
 
 afterEach(async () => harness.close());
 
-describe("filesystem Editor project writes", () => {
+describe("filesystem Studio project writes", () => {
 	it("rekeys the native root and reopens the exact renamed Project identity", async () => {
 		const repository = await harness.openRepository();
 		const created = await harness.createProject(repository);

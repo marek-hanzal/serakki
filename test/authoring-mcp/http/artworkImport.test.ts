@@ -2,7 +2,7 @@ import { Effect } from "effect";
 import { afterEach, expect, it } from "vitest";
 
 import type { createMcpDiagnosticHandlerFx } from "~/authoring-mcp/fx/createMcpDiagnosticHandlerFx";
-import { editorTestConfig } from "~test/project-authoring/support/editorTestPayload";
+import { studioTestConfig } from "~test/project-authoring/support/studioTestPayload";
 import {
 	cleanupMcpHarnesses,
 	connectMcpClient,
@@ -27,7 +27,7 @@ it("rejects a private ChatGPT download URL through artwork_import without creati
 				major: 1,
 				minor: 0,
 			},
-			config: editorTestConfig,
+			config: studioTestConfig,
 			resources: [],
 		}),
 	);
@@ -47,13 +47,13 @@ it("rejects a private ChatGPT download URL through artwork_import without creati
 	expect(result.isError).toBe(true);
 	await expect
 		.poll(() =>
-			records.some((record) => record.message === "Editor MCP artwork download rejected"),
+			records.some((record) => record.message === "Studio MCP artwork download rejected"),
 		)
 		.toBe(true);
 	await expect
-		.poll(() => records.some((record) => record.message === "Editor MCP tool completed"))
+		.poll(() => records.some((record) => record.message === "Studio MCP tool completed"))
 		.toBe(true);
-	const completed = records.find((record) => record.message === "Editor MCP tool completed")!;
+	const completed = records.find((record) => record.message === "Studio MCP tool completed")!;
 	expect(completed.body).not.toContain("127.0.0.1");
 	expect(JSON.stringify(records)).not.toContain("private.png");
 	expect(JSON.stringify(records)).not.toContain("PRIVATE_TOKEN");

@@ -5,9 +5,9 @@ import * as Atom from "effect/reactivity/Atom";
 import type { RendererCommandRuntime } from "~/application-runtime/atom/RendererCommandRuntime";
 
 import { ProjectRepository } from "~/project-authoring/service/ProjectRepository";
-import { EditorProjectHost } from "~/project-authoring/service/EditorProjectHost";
-import { EditorProjectAtom } from "~/authoring-session/atom/EditorProjectAtom";
-import { EditorProjectReplacementEpochAtom } from "~/authoring-session/atom/EditorProjectReplacementEpochAtom";
+import { StudioProjectHost } from "~/project-authoring/service/StudioProjectHost";
+import { StudioProjectAtom } from "~/authoring-session/atom/StudioProjectAtom";
+import { StudioProjectReplacementEpochAtom } from "~/authoring-session/atom/StudioProjectReplacementEpochAtom";
 import type { NoteSchema } from "~/project-note/schema/NoteSchema";
 
 export namespace createNoteCommandAtomsFx {
@@ -37,12 +37,12 @@ export namespace createNoteCommandAtomsFx {
 }
 
 /** Creates one mounted Atom-owned notes stream and command lifecycle per project. */
-export const createNoteCommandAtomsFx = Effect.fn("createEditorNotesCommandAtomsFx")(
+export const createNoteCommandAtomsFx = Effect.fn("createStudioNotesCommandAtomsFx")(
 	(runtime: RendererCommandRuntime.Commands<ProjectRepository>) =>
 		Effect.sync(() => {
 			const streamFn = Atom.family((projectId: string) =>
 				Atom.make<ReadonlyArray<NoteSchema.Type> | undefined>(undefined).pipe(
-					Atom.withLabel(`EditorNotesStream:${projectId}`),
+					Atom.withLabel(`StudioNotesStream:${projectId}`),
 					Atom.setIdleTTL(0),
 				),
 			);
@@ -61,7 +61,7 @@ export const createNoteCommandAtomsFx = Effect.fn("createEditorNotesCommandAtoms
 							return notes;
 						}),
 					)
-					.pipe(Atom.withLabel(`EditorNotesRefresh:${projectId}`), Atom.setIdleTTL(0)),
+					.pipe(Atom.withLabel(`StudioNotesRefresh:${projectId}`), Atom.setIdleTTL(0)),
 			);
 			const commandFn = Atom.family((projectId: string) => {
 				const projectStream = streamFn(projectId);
@@ -153,7 +153,7 @@ export const createNoteCommandAtomsFx = Effect.fn("createEditorNotesCommandAtoms
 									.exhaustive();
 							}),
 					)
-					.pipe(Atom.withLabel(`EditorNotesCommand:${projectId}`), Atom.setIdleTTL(0));
+					.pipe(Atom.withLabel(`StudioNotesCommand:${projectId}`), Atom.setIdleTTL(0));
 			});
 			const lifecycleFn = Atom.family((projectId: string) =>
 				runtime
@@ -191,7 +191,7 @@ export const createNoteCommandAtomsFx = Effect.fn("createEditorNotesCommandAtoms
 							});
 							get.subscribe(
 								Atom.map(
-									EditorProjectAtom(projectId),
+									StudioProjectAtom(projectId),
 									(project) => project?.revision,
 								),
 								requestFn,
@@ -199,11 +199,11 @@ export const createNoteCommandAtomsFx = Effect.fn("createEditorNotesCommandAtoms
 									immediate: true,
 								},
 							);
-							get.subscribe(EditorProjectReplacementEpochAtom(projectId), requestFn, {
+							get.subscribe(StudioProjectReplacementEpochAtom(projectId), requestFn, {
 								immediate: true,
 							});
 							const subscribeFx = Option.getOrUndefined(
-								yield* Effect.serviceOption(EditorProjectHost),
+								yield* Effect.serviceOption(StudioProjectHost),
 							)?.subscribeProjectChangesFx;
 							if (subscribeFx !== undefined)
 								yield* subscribeFx((changedProjectId) => {
@@ -214,7 +214,7 @@ export const createNoteCommandAtomsFx = Effect.fn("createEditorNotesCommandAtoms
 							drainFn();
 						}),
 					)
-					.pipe(Atom.withLabel(`EditorNotesLifecycle:${projectId}`), Atom.setIdleTTL(0)),
+					.pipe(Atom.withLabel(`StudioNotesLifecycle:${projectId}`), Atom.setIdleTTL(0)),
 			);
 			const loadFn = Atom.family((projectId: string) =>
 				runtime
@@ -236,7 +236,7 @@ export const createNoteCommandAtomsFx = Effect.fn("createEditorNotesCommandAtoms
 							} else yield* get.setResult(refresh, undefined);
 						}),
 					)
-					.pipe(Atom.withLabel(`EditorNotesLoad:${projectId}`), Atom.setIdleTTL(0)),
+					.pipe(Atom.withLabel(`StudioNotesLoad:${projectId}`), Atom.setIdleTTL(0)),
 			);
 			return {
 				commandFn,

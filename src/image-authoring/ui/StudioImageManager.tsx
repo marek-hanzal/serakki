@@ -1,0 +1,266 @@
+import { useStudioEntry } from "~/studio-entry/ui/useStudioEntry";
+import type { ProjectResourceSchema } from "~/project-authoring/schema/ProjectResourceSchema";
+import { Effect, Option } from "effect";
+import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
+import { StudioResourceFiles } from "~/resource-authoring/service/StudioResourceFiles";
+import {
+	ImageOff,
+	Images,
+	SearchX,
+	BadgeCheck,
+	ImagePlus,
+	NotebookPen,
+	type LucideIcon,
+} from "lucide-react";
+import { memo, useCallback } from "react";
+import { StudioVisualCard } from "~/resource-authoring/ui/StudioVisualCard";
+import { useStudioProject } from "~/authoring-session/ui/useStudioProject";
+import { StudioHistoryBackButton } from "~/authoring-shell/ui/StudioHistoryBackButton";
+import { StudioPageHelp } from "~/authoring-shell/ui/StudioPageHelp";
+import { StudioSectionBar } from "~/authoring-shell/ui/StudioSectionBar";
+import { StudioSectionShortcutNavigation } from "~/authoring-shell/ui/StudioSectionShortcutNavigation";
+import { StudioSectionPage } from "~/authoring-shell/ui/StudioSectionPage";
+import { StudioVirtualCollection } from "~/studio-control/ui/StudioVirtualCollection";
+import type { ImageCatalogFilterSchema } from "~/image-authoring/schema/ImageCatalogFilterSchema";
+import { useStudioImageManagerController } from "~/image-authoring/ui/useStudioImageManagerController";
+import { Mx } from "~/translation/ui/Mx";
+import { useTranslator } from "~/translation/ui/useTranslator";
+import { PrimaryButton } from "~/ui/ui/PrimaryButton";
+import { SearchInput } from "~/ui/ui/SearchInput";
+import { Status } from "~/ui/ui/Status";
+
+interface StudioImageManagerProps {
+	readonly filterEnabled?: boolean;
+	readonly filter: ImageCatalogFilterSchema.Type;
+	readonly query: string;
+	readonly inputQuery?: string;
+	readonly onFilterChangeFn: (filter: ImageCatalogFilterSchema.Type) => void;
+	readonly onQueryChangeFn: (query: string) => void;
+}
+
+const imageFilters = [
+	{
+		icon: Images,
+		label: "All",
+		value: "all",
+		shortcut: "a",
+	},
+	{
+		icon: ImageOff,
+		label: "Unused",
+		value: "unused",
+		shortcut: "u",
+	},
+	{
+		icon: NotebookPen,
+		label: "With note",
+		value: "with-note",
+		shortcut: "w",
+	},
+] as const;
+
+const readImageKeyFn = (resource: ProjectResourceSchema.Type) => resource.uid;
+
+const StudioImageGrid = memo(
+	({
+		filter,
+		query,
+		resources,
+		usedResourceUids,
+	}: {
+		readonly filter: ImageCatalogFilterSchema.Type;
+		readonly query: string;
+		readonly resources: ReadonlyArray<ProjectResourceSchema.Type>;
+		readonly usedResourceUids: ReadonlySet<string>;
+	}) => {
+		const renderImageFn = useCallback(
+			(resource: ProjectResourceSchema.Type) => (
+				<StudioVisualCard
+					type="image"
+					filter={filter}
+					query={query}
+					resource={resource}
+					unused={!usedResourceUids.has(resource.uid)}
+				/>
+			),
+			[
+				filter,
+				query,
+				usedResourceUids,
+			],
+		);
+		return (
+			<StudioVirtualCollection
+				items={resources}
+				itemKeyFn={readImageKeyFn}
+				renderItemFn={renderImageFn}
+				estimatedRowHeight={332}
+				gapRem={0.75}
+				minColumnWidthRem={19}
+			/>
+		);
+	},
+);
+
+/** Standalone catalog for general Image resources, independent of their Project roles. */
+export const StudioImageManager = (props: StudioImageManagerProps) => {
+	const studioEntry = useStudioEntry();
+
+	const project = useStudioProject();
+	const translator = useTranslator();
+	const controller = useStudioImageManagerController({
+		filter: props.filter,
+		query: props.query,
+	});
+	let emptyState:
+		| {
+				readonly icon: LucideIcon;
+				readonly title: string;
+				readonly description: string;
+		  }
+		| undefined;
+	if (controller.empty) {
+		emptyState = {
+			icon: Images,
+			title: "No images yet",
+			description: "Import images to start the library.",
+		};
+	} else if (
+		!controller.notesLoading &&
+		controller.notesError === undefined &&
+		controller.resources.length === 0
+	) {
+		if (props.filter === "unused" && props.query.trim() === "") {
+			emptyState = {
+				icon: BadgeCheck,
+				title: "No unused images",
+				description: "Every image is assigned to a Project role.",
+			};
+		} else {
+			emptyState = {
+				icon: SearchX,
+				title: "No matching images",
+				description: "Try a different search or change the active filters.",
+			};
+		}
+	}
+	const importCapability = Option.getOrUndefined(
+		RendererRuntime.runSync(Effect.serviceOption(StudioResourceFiles)),
+	);
+	const importButton =
+		importCapability === undefined ? null : (
+			<PrimaryButton
+				data-action="import images"
+				className="h-10 min-h-0 gap-2 px-3 py-0 text-sm"
+				data-ui="StudioImageImport"
+				cursorIntent={controller.importPending ? "progress" : undefined}
+				disabled={controller.importDisabled}
+				onClick={controller.openImportFn}
+			>
+				<ImagePlus className="size-4" />
+				{translator.textFn("Import images")}
+			</PrimaryButton>
+		);
+	return (
+		<StudioSectionPage
+			fillContent={emptyState !== undefined}
+			header={
+				<header className="flex min-w-0 flex-wrap items-center gap-2">
+					<StudioHistoryBackButton
+						from={studioEntry}
+						to="./items/list"
+						params={{
+							projectId: project.projectId,
+						}}
+					/>
+					<input
+						ref={controller.fileInputRef}
+						type="file"
+						accept=".png,.webp,.avif"
+						multiple
+						className="hidden"
+						data-ui="StudioImageImportInput"
+						disabled={controller.importDisabled}
+						onChange={controller.onFilesChangeFn}
+					/>
+					<SearchInput
+						value={props.inputQuery ?? props.query}
+						containerClassName="min-w-64 flex-1"
+						className="h-10 min-h-10 w-full rounded-lg border border-control-border bg-[var(--ak-studio-background)] px-3 text-sm text-foreground outline-none placeholder:text-muted"
+						data-ui="StudioImageSearch"
+						placeholder={`${translator.textFn("Search images...")} (${controller.resources.length})`}
+						onValueChangeFn={props.onQueryChangeFn}
+					/>
+					{controller.empty ? null : importButton}
+				</header>
+			}
+			secondaryNavigation={
+				<StudioSectionBar
+					help={
+						<StudioPageHelp
+							title={translator.textFn("Images")}
+							content={<Mx label="Images catalog help" />}
+						/>
+					}
+				>
+					<StudioSectionShortcutNavigation
+						dataUi="StudioImageFilter"
+						enabled={props.filterEnabled}
+						onChangeFn={props.onFilterChangeFn}
+						options={imageFilters.map((option) => ({
+							...option,
+							label: translator.textFn(option.label),
+						}))}
+						value={props.filter}
+					/>
+				</StudioSectionBar>
+			}
+			scrollRestorationId="studio-image-list"
+		>
+			<div
+				className="flex flex-1 flex-col"
+				data-ui="StudioImageManager"
+			>
+				{controller.importError === undefined ? null : (
+					<p className="mb-3 rounded-xl border border-error-border bg-error-surface p-3 text-sm text-error-foreground">
+						{String(controller.importError)}
+					</p>
+				)}
+				{controller.notesLoading ? (
+					<p className="mb-3 text-sm text-muted">{translator.textFn("Loading notes…")}</p>
+				) : null}
+				{controller.notesError === undefined ? null : (
+					<p className="mb-3 text-sm text-error-foreground">
+						{translator.textFn("Could not load notes.")}
+					</p>
+				)}
+				{controller.importedCount === undefined ? null : (
+					<p className="mb-3 text-sm text-success">
+						{translator
+							.textFn("Imported image count")
+							.replace("{count}", String(controller.importedCount))}
+					</p>
+				)}
+				{emptyState === undefined ? null : (
+					<Status
+						dataUi="StudioImageEmpty"
+						description={<Mx label={emptyState.description} />}
+						size="large"
+						variant="flat"
+						icon={emptyState.icon}
+						title={translator.textFn(emptyState.title)}
+						action={controller.empty ? importButton : undefined}
+					/>
+				)}
+				{controller.resources.length === 0 ? null : (
+					<StudioImageGrid
+						filter={props.filter}
+						query={props.query}
+						resources={controller.resources}
+						usedResourceUids={controller.usedResourceUids}
+					/>
+				)}
+			</div>
+		</StudioSectionPage>
+	);
+};

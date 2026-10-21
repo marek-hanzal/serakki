@@ -1,9 +1,9 @@
-import { EditorRootCard } from "~/authoring-shell/ui/EditorRootCard";
+import { StudioRootCard } from "~/authoring-shell/ui/StudioRootCard";
 import type { ReactNode } from "react";
 import { readDataUiFn } from "~/ui/fn/readDataUiFn";
 import { ArrowUpRight, ChevronRight } from "lucide-react";
 
-import { EditorInfoTooltip } from "~/editor-control/ui/EditorInfoTooltip";
+import { StudioInfoTooltip } from "~/studio-control/ui/StudioInfoTooltip";
 import { RulesDetail } from "~/item-authoring/ui/RulesDetail";
 import { useTranslator } from "~/translation/ui/useTranslator";
 import { Tx } from "~/translation/ui/Tx";
@@ -13,7 +13,7 @@ import { LineEditLink } from "~/production-authoring/ui/LineEditLink";
 import { OutcomeDetail } from "~/item-authoring/ui/OutcomeDetail";
 import { ProductionLineInputs } from "~/item-authoring/ui/ProductionLineInputs";
 import { Mx } from "~/translation/ui/Mx";
-import { EditorResourceThumbnail } from "~/authoring-form/ui/EditorResourceThumbnail";
+import { StudioResourceThumbnail } from "~/authoring-form/ui/StudioResourceThumbnail";
 import { LineTriggerEnumSchema } from "~/production-line/schema/LineTriggerEnumSchema";
 import { readLineSectionFn } from "~/item-authoring/fn/readLineSectionFn";
 
@@ -30,14 +30,14 @@ const LineFlag = ({
 		<span
 			className="inline-flex items-center gap-1 rounded-full border border-control-border bg-secondary-subtle px-2.5 py-1 text-xs font-semibold text-muted data-[ui-selected=true]:border-control-selected data-[ui-selected=true]:bg-secondary-selected data-[ui-selected=true]:text-secondary-foreground"
 			{...readDataUiFn({
-				dataUi: "EditorProductionLineFlag",
+				dataUi: "StudioProductionLineFlag",
 				state: {
 					selected: checked,
 				},
 			})}
 		>
 			{label}
-			<EditorInfoTooltip content={description} />
+			<StudioInfoTooltip content={description} />
 		</span>
 	);
 };
@@ -46,7 +46,7 @@ const LineRuntime = ({ runtimeMs }: { readonly runtimeMs: number }) => (
 	<div className="grid min-w-32 gap-1 text-right">
 		<p className="flex items-center justify-end gap-1 text-xs font-medium uppercase tracking-[0.08em] text-muted">
 			<Tx label="Runtime" />
-			<EditorInfoTooltip content={<Mx label="Authored production runtime summary help" />} />
+			<StudioInfoTooltip content={<Mx label="Authored production runtime summary help" />} />
 		</p>
 		<div className="grid">
 			<p className="self-center font-semibold tabular-nums text-foreground">
@@ -66,22 +66,22 @@ export const ProductionLineDetail = ({
 }) => {
 	const translator = useTranslator();
 	return (
-		<EditorRootCard
-			dataUi="EditorProductionLineDetail"
+		<StudioRootCard
+			dataUi="StudioProductionLineDetail"
 			data-line-uid={line.uid}
 		>
 			<div className="flex flex-wrap items-start justify-between gap-4">
 				<div className="min-w-0 flex-1">
 					<div className="flex flex-wrap items-center gap-2">
 						{line.artwork === undefined ? null : (
-							<EditorResourceThumbnail
+							<StudioResourceThumbnail
 								resourceUid={line.artwork}
 								size="sm"
 							/>
 						)}
 						<h3 className="text-lg font-semibold leading-tight text-foreground">
 							<LineEditLink
-								dataUi="EditorProductionLineDetailEditLink"
+								dataUi="StudioProductionLineDetailEditLink"
 								itemUid={itemUid}
 								lineUid={line.uid}
 								sectionId={readLineSectionFn(line)}
@@ -148,7 +148,7 @@ export const ProductionLineDetail = ({
 				<section className="min-w-0">
 					<h4 className="flex items-center gap-1 border-b border-line pb-2 text-xs font-semibold uppercase tracking-[0.08em] text-muted">
 						{translator.textFn("Inputs")}
-						<EditorInfoTooltip
+						<StudioInfoTooltip
 							content={<Mx label="Authored production inputs summary help" />}
 						/>
 					</h4>
@@ -158,7 +158,7 @@ export const ProductionLineDetail = ({
 				</section>
 				<div
 					className="grid place-items-center text-muted"
-					data-ui="EditorProductionLineFlowChevron"
+					data-ui="StudioProductionLineFlowChevron"
 				>
 					<ChevronRight className="size-5" />
 				</div>
@@ -169,6 +169,6 @@ export const ProductionLineDetail = ({
 				/>
 			</div>
 			<RulesDetail rules={line.rules} />
-		</EditorRootCard>
+		</StudioRootCard>
 	);
 };

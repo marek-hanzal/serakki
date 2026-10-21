@@ -1,5 +1,5 @@
 import { Effect } from "effect";
-import { EditorCliImportSchema } from "~/resource-authoring/schema/EditorCliImportSchema";
+import { StudioCliImportSchema } from "~/resource-authoring/schema/StudioCliImportSchema";
 import { readLocalServerAdmissionFx } from "~/application-backend/fx/readLocalServerAdmissionFx";
 /** Only the launch-local discovery token admits the CLI's native file paths. */
 export const importLocalCliRequestFx = Effect.fn("importLocalCliRequestFx")(function* (
@@ -34,7 +34,7 @@ export const importLocalCliRequestFx = Effect.fn("importLocalCliRequestFx")(func
 		chunks.push(chunk.value);
 	}
 	const decoded = yield* Effect.try(() =>
-		EditorCliImportSchema.safeParse(JSON.parse(Buffer.concat(chunks).toString("utf8"))),
+		StudioCliImportSchema.safeParse(JSON.parse(Buffer.concat(chunks).toString("utf8"))),
 	).pipe(Effect.result);
 	if (decoded._tag === "Failure" || !decoded.success.success)
 		return new Response("Invalid import request.", {

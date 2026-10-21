@@ -16,11 +16,11 @@ const picker = vi.hoisted(() => {
 	} = {};
 	return request;
 });
-vi.mock("~/authoring-form/ui/EditorItemThumbnail", () => ({
-	EditorItemThumbnail: () => null,
+vi.mock("~/authoring-form/ui/StudioItemThumbnail", () => ({
+	StudioItemThumbnail: () => null,
 }));
-vi.mock("~/authoring-form/ui/useEditorItemSearchOptions", () => ({
-	useEditorItemSearchOptions: () => ({
+vi.mock("~/authoring-form/ui/useStudioItemSearchOptions", () => ({
+	useStudioItemSearchOptions: () => ({
 		items: boardSpaceProject.config.itemById,
 	}),
 }));

@@ -1,6 +1,6 @@
 import type { QuantitySchema } from "~/item-definition/schema/QuantitySchema";
 import type { ReactNode } from "react";
-import { EditorNumberControl } from "~/editor-control/ui/EditorNumberControl";
+import { StudioNumberControl } from "~/studio-control/ui/StudioNumberControl";
 import { useTranslator } from "~/translation/ui/useTranslator";
 
 interface QuantityControlProps {
@@ -30,7 +30,7 @@ const QuantityFields = ({
 	const translator = useTranslator();
 	return (
 		<>
-			<EditorNumberControl
+			<StudioNumberControl
 				description={minimumDescription}
 				error={minimumError}
 				label={minimumLabel ?? translator.textFn("Minimum")}
@@ -44,7 +44,7 @@ const QuantityFields = ({
 					})
 				}
 			/>
-			<EditorNumberControl
+			<StudioNumberControl
 				description={maximumDescription}
 				error={maximumError}
 				label={maximumLabel ?? translator.textFn("Maximum")}

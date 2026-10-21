@@ -1,2 +1,2 @@
-import { createStudioProjectIdIndexRouteFn } from "~/editor-entry/ui/createStudioProjectIdIndexRouteFn";
+import { createStudioProjectIdIndexRouteFn } from "~/studio-entry/ui/createStudioProjectIdIndexRouteFn";
 export const Route = createStudioProjectIdIndexRouteFn("/my/studio/$projectId/");

@@ -1,5 +1,5 @@
-import { EditorProjectSizeMax } from "~/project-authoring/constant/EditorProjectSizeMax";
-import { EditorFormCard } from "~/editor-control/ui/EditorFormCard";
+import { StudioProjectSizeMax } from "~/project-authoring/constant/StudioProjectSizeMax";
+import { StudioFormCard } from "~/studio-control/ui/StudioFormCard";
 import { useTranslator } from "~/translation/ui/useTranslator";
 import { useProjectFormSession } from "~/project-authoring/ui/useProjectFormSession";
 import { GameRuntimeEnumSchema } from "~/game-config/schema/GameRuntimeEnumSchema";
@@ -10,7 +10,7 @@ export const ProjectGeneralSection = () => {
 	const translator = useTranslator();
 	return (
 		<>
-			<EditorFormCard>
+			<StudioFormCard>
 				<form.AppField name="title">
 					{(field) => <field.TextField label={translator.textFn("Title")} />}
 				</form.AppField>
@@ -33,7 +33,7 @@ export const ProjectGeneralSection = () => {
 								<field.NumberField
 									label={translator.textFn("Default board width")}
 									min={1}
-									max={EditorProjectSizeMax}
+									max={StudioProjectSizeMax}
 								/>
 							)}
 						</form.AppField>
@@ -42,7 +42,7 @@ export const ProjectGeneralSection = () => {
 								<field.NumberField
 									label={translator.textFn("Default board height")}
 									min={1}
-									max={EditorProjectSizeMax}
+									max={StudioProjectSizeMax}
 								/>
 							)}
 						</form.AppField>
@@ -60,7 +60,7 @@ export const ProjectGeneralSection = () => {
 						)}
 					</form.AppField>
 				</div>
-			</EditorFormCard>
+			</StudioFormCard>
 		</>
 	);
 };

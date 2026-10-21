@@ -30,8 +30,8 @@ vi.mock("~/ui/ui/ItemSpotlight", () => ({
 		return null;
 	},
 }));
-vi.mock("~/authoring-form/ui/EditorResourceThumbnail", () => ({
-	EditorResourceThumbnail: () => null,
+vi.mock("~/authoring-form/ui/StudioResourceThumbnail", () => ({
+	StudioResourceThumbnail: () => null,
 }));
 Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
 export const mountProjectFormFn = async ({
@@ -114,7 +114,7 @@ export const mountProjectFormFn = async ({
 	};
 	const openAvatarFn = async (slot = "avatar-01") => {
 		const button = f.host.querySelector<HTMLButtonElement>(
-			`[data-ui="EditorProjectAvatarSelect"][data-avatar-slot="${slot}"]`,
+			`[data-ui="StudioProjectAvatarSelect"][data-avatar-slot="${slot}"]`,
 		);
 		if (button === null) throw new Error("Missing avatar slot.");
 		state.picker = undefined;

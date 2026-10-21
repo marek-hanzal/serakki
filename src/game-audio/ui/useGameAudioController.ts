@@ -191,7 +191,7 @@ export namespace useGameAudioController {
 /** Owns one failure-isolated packaged-audio runtime for the current Game route. */
 export const useGameAudioController = (): useGameAudioController.Output => {
 	const currentGame = useGameEngine();
-	// Editor metadata wrappers retain this exact session's immutable audio and event capabilities.
+	// Studio metadata wrappers retain this exact session's immutable audio and event capabilities.
 	const game = useMemo(
 		() => currentGame,
 		[

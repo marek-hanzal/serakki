@@ -14,7 +14,7 @@ export const readProjectResourceMetadataFx = Effect.fn("readProjectResourceMetad
 	const fileSystem = yield* FileSystem.FileSystem;
 	const stat = yield* fileSystem.stat(target);
 	if (stat.type !== "File")
-		return yield* Effect.fail(new Error(`Editor resource ${target} is not a file.`));
+		return yield* Effect.fail(new Error(`Studio resource ${target} is not a file.`));
 	const size = Number(stat.size);
 	return {
 		uid: resourceUid,

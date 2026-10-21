@@ -2,7 +2,7 @@ import { ProjectDataIdSchema } from "~/project-authoring/schema/ProjectDataIdSch
 import { localApplicationMiddleware } from "~/application-backend/middleware/localApplicationMiddleware";
 import { ProjectDataBackend } from "~/project-authoring/service/ProjectDataBackend";
 import { Effect } from "effect";
-import { executeEditorProjectRepositoryFx } from "~/project-authoring/fx/executeEditorProjectRepositoryFx";
+import { executeStudioProjectRepositoryFx } from "~/project-authoring/fx/executeStudioProjectRepositoryFx";
 import { serializeProjectFn } from "~/project-authoring/fn/serializeProjectFn";
 import { createServerFn } from "@tanstack/react-start";
 import { runLocalBackendFn } from "~/application-backend/runtime/runLocalBackendFn";
@@ -20,7 +20,7 @@ export const projectReadFn = createServerFn({
 			Effect.gen(function* () {
 				const backend = yield* ProjectDataBackend;
 				const { projectId } = data;
-				return yield* executeEditorProjectRepositoryFx(
+				return yield* executeStudioProjectRepositoryFx(
 					"read-project",
 					backend.ownership,
 					backend.diagnostics,

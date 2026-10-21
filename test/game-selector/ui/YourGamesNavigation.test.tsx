@@ -79,7 +79,7 @@ const mountFn = async () => {
 		type: "success" as const,
 		value: null,
 	}));
-	Object.defineProperty(readTestRendererApiFn(), "editor", {
+	Object.defineProperty(readTestRendererApiFn(), "studio", {
 		configurable: true,
 		value: {
 			importJsonDirectoryFn: importFn,
@@ -138,7 +138,7 @@ it("blocks catalog commands and Back in the same tick as opening a Game and whil
 it("closes project tools and panel selection behind a pending Project loader", async () => {
 	const f = await mountFn();
 	await act(async () =>
-		controlFn<HTMLButtonElement>(f.container, '[data-action="show editor projects"]').click(),
+		controlFn<HTMLButtonElement>(f.container, '[data-action="show studio projects"]').click(),
 	);
 	const reads = f.loadProjectsFn.mock.calls.length;
 	const refresh = controlFn<HTMLButtonElement>(f.container, '[data-action="refresh projects"]');
@@ -166,8 +166,8 @@ it("closes project tools and panel selection behind a pending Project loader", a
 		});
 		expect(f.loadProjectsFn).toHaveBeenCalledTimes(reads);
 		expect(f.importFn).not.toHaveBeenCalled();
-		expect(f.container.querySelector('[data-ui="EditorProjectCreateDialog"]')).toBeNull();
-		expect(f.container.querySelector('[data-ui="EditorProjectDeleteDialog"]')).toBeNull();
+		expect(f.container.querySelector('[data-ui="StudioProjectCreateDialog"]')).toBeNull();
+		expect(f.container.querySelector('[data-ui="StudioProjectDeleteDialog"]')).toBeNull();
 		for (const button of [
 			refresh,
 			create,
@@ -175,14 +175,14 @@ it("closes project tools and panel selection behind a pending Project loader", a
 			deletion,
 		])
 			expect(button.disabled).toBe(true);
-		expect(f.router.state.location.pathname).toBe("/desktop/studio/project/editor/items/list");
+		expect(f.router.state.location.pathname).toBe("/desktop/studio/project/items/list");
 		expect(f.container.querySelector('[data-action="refresh projects"]')).not.toBeNull();
 	} finally {
 		await act(async () => {
 			f.gate.resolve();
 		});
 	}
-	await vi.waitFor(() => expect(f.container.textContent).toContain("Editor destination"));
+	await vi.waitFor(() => expect(f.container.textContent).toContain("Studio destination"));
 });
 
 it("reopens the same selector after cancelled native navigation without admitting a queued command", async () => {

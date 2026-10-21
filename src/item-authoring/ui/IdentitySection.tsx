@@ -1,11 +1,11 @@
 import { ItemInterfaceField } from "~/item-authoring/ui/ItemInterfaceField";
-import { EditorChoiceControl } from "~/editor-control/ui/EditorChoiceControl";
-import { EditorTextControl } from "~/editor-control/ui/EditorTextControl";
-import { readEditorFieldErrorFn } from "~/editor-control/fn/readEditorFieldErrorFn";
+import { StudioChoiceControl } from "~/studio-control/ui/StudioChoiceControl";
+import { StudioTextControl } from "~/studio-control/ui/StudioTextControl";
+import { readStudioFieldErrorFn } from "~/studio-control/fn/readStudioFieldErrorFn";
 import { useTranslator } from "~/translation/ui/useTranslator";
 import { useFormSession } from "~/item-authoring/ui/useFormSession";
-import { EditorFormSectionDivider } from "~/editor-control/ui/EditorFormSectionDivider";
-import { EditorMusicSelection } from "~/music-authoring/ui/EditorMusicSelection";
+import { StudioFormSectionDivider } from "~/studio-control/ui/StudioFormSectionDivider";
+import { StudioMusicSelection } from "~/music-authoring/ui/StudioMusicSelection";
 import { Mx } from "~/translation/ui/Mx";
 import { useIdentitySectionFocus } from "~/item-authoring/ui/useIdentitySectionFocus";
 
@@ -19,18 +19,18 @@ export const IdentitySection = () => {
 			data-ui="ItemIdentitySection"
 			ref={rootRef}
 		>
-			<EditorFormSectionDivider title={translator.textFn("Item details")} />
+			<StudioFormSectionDivider title={translator.textFn("Item details")} />
 			<div className="grid grid-cols-2 items-stretch gap-4">
 				<div className="grid content-start gap-4">
 					<div className="grid min-w-0 items-start gap-3">
 						<form.AppField name="title">
 							{(field) => (
-								<EditorTextControl
+								<StudioTextControl
 									autoComplete="off"
 									label={translator.textFn("Title")}
 									name={field.name}
 									value={field.state.value}
-									error={readEditorFieldErrorFn(field.state.meta.errors)}
+									error={readStudioFieldErrorFn(field.state.meta.errors)}
 									onBlurFn={field.handleBlur}
 									onChangeFn={field.handleChange}
 								/>
@@ -41,7 +41,7 @@ export const IdentitySection = () => {
 						<ItemInterfaceField />
 						<form.AppField name="terminationMode">
 							{(field) => (
-								<EditorChoiceControl
+								<StudioChoiceControl
 									label={translator.textFn("Termination mode")}
 									value={field.state.value ?? "loose-kill"}
 									options={[
@@ -65,10 +65,10 @@ export const IdentitySection = () => {
 					</div>
 					<form.AppField name="music">
 						{(field) => (
-							<EditorMusicSelection
+							<StudioMusicSelection
 								resourceUid={field.state.value}
 								onChangeFn={field.handleChange}
-								error={readEditorFieldErrorFn(field.state.meta.errors)}
+								error={readStudioFieldErrorFn(field.state.meta.errors)}
 							/>
 						)}
 					</form.AppField>

@@ -77,7 +77,7 @@ export const homeProductFacts = {
 			pitch: "A world to play. Rules to play with.",
 			description:
 				"Explore dungeons, meet creatures and put a living world’s resources to work. Build an economy, follow your curiosity, then make worlds of your own in Studio.",
-			included: "The full game + Studio, the world editor.",
+			included: "The full game + Studio for creating worlds.",
 			offer: serakkiPresentation.offer,
 			terms: serakkiPresentation.terms,
 		},
@@ -105,7 +105,7 @@ export const homeProductFacts = {
 		description:
 			"More Serapacks could follow: free additions, DLC sold separately and worlds shared by other players. The next chapters aren’t written yet.",
 	},
-	editor: {
+	studio: {
 		context: "Included with Serakki. Make worlds, creatures and the rules between them.",
 		invent: "Creatures, recipes, art and music. Decide what reacts to what.",
 		play: "Edit a rule, try it on the Board, see what changes. Keep experimenting.",

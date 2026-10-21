@@ -3,7 +3,7 @@ import { LoadingScreen } from "~/ui/ui/LoadingScreen";
 import { Deferred, Effect, Layer, Scope } from "effect";
 import { beforeEach, expect, it, vi } from "vitest";
 import { BackendConnection } from "~/backend-connection/service/BackendConnection";
-import { EditorProjectHost } from "~/project-authoring/service/EditorProjectHost";
+import { StudioProjectHost } from "~/project-authoring/service/StudioProjectHost";
 
 const probes = vi.hoisted(() => ({
 	launcherFx: vi.fn(),
@@ -106,7 +106,7 @@ it.each([
 		),
 	);
 	const hostLayer = Layer.effect(
-		EditorProjectHost,
+		StudioProjectHost,
 		Effect.acquireRelease(
 			Effect.succeed({
 				readServiceStatusFx: Effect.succeed({
@@ -205,8 +205,8 @@ it.each([
 	const { RendererRuntime } = await import("~/application-runtime/service/RendererRuntime");
 	const { bootstrapRendererFx } = await import("~/renderer-bootstrap/fx/bootstrapRendererFx");
 	const { createSerakkiRouterFx } = await import("~/application-shell/fx/createSerakkiRouterFx");
-	const { EditorServiceStatusAtom } = await import(
-		"~/project-authoring/atom/EditorServiceStatusAtom"
+	const { StudioServiceStatusAtom } = await import(
+		"~/project-authoring/atom/StudioServiceStatusAtom"
 	);
 	const { RendererAtomRegistry } = await import(
 		"~/application-runtime/atom/RendererAtomRegistry"
@@ -227,7 +227,7 @@ it.each([
 	Effect.runSync(
 		RendererRuntime.installFx(
 			Layer.effect(
-				EditorProjectHost,
+				StudioProjectHost,
 				Effect.acquireRelease(Effect.succeed(host), () =>
 					Effect.sync(() => events.push("host-released")),
 				),
@@ -249,7 +249,7 @@ it.each([
 			? Effect.never
 			: Deferred.await(started).pipe(Effect.andThen(Effect.die("Launcher admission failed"))),
 	);
-	const before = RendererAtomRegistry.get(EditorServiceStatusAtom);
+	const before = RendererAtomRegistry.get(StudioServiceStatusAtom);
 	const router = Effect.runSync(
 		createSerakkiRouterFx({
 			pendingComponent: LoadingScreen,
@@ -276,7 +276,7 @@ it.each([
 		Effect.runSync(Deferred.succeed(completed, undefined));
 		await Promise.resolve();
 		expect(events).not.toContain("read-completed");
-		expect(RendererAtomRegistry.get(EditorServiceStatusAtom)).toBe(before);
+		expect(RendererAtomRegistry.get(StudioServiceStatusAtom)).toBe(before);
 	} finally {
 		await RendererRuntime.dispose();
 		router.history.destroy();

@@ -1,8 +1,8 @@
-import { useStudioEntry } from "~/editor-entry/ui/useStudioEntry";
+import { useStudioEntry } from "~/studio-entry/ui/useStudioEntry";
 import type { ReactNode } from "react";
 import { useTemplateSectionBarController } from "~/template-authoring/ui/useTemplateSectionBarController";
-import { EditorPageHelp } from "~/authoring-shell/ui/EditorPageHelp";
-import { EditorSectionBar } from "~/authoring-shell/ui/EditorSectionBar";
+import { StudioPageHelp } from "~/authoring-shell/ui/StudioPageHelp";
+import { StudioSectionBar } from "~/authoring-shell/ui/StudioSectionBar";
 import { Mx } from "~/translation/ui/Mx";
 import { useTranslator } from "~/translation/ui/useTranslator";
 import { sectionLinkClassName } from "~/ui/constant/sectionLinkClassName";
@@ -21,10 +21,10 @@ export const TemplateSectionBar = (props: TemplateSectionBarProps) => {
 	const translator = useTranslator();
 	const { options, navigation } = useTemplateSectionBarController(props);
 	return (
-		<EditorSectionBar
+		<StudioSectionBar
 			actions={actions}
 			help={
-				<EditorPageHelp
+				<StudioPageHelp
 					title={translator.textFn("Templates")}
 					content={<Mx label="Templates help" />}
 				/>
@@ -54,6 +54,6 @@ export const TemplateSectionBar = (props: TemplateSectionBarProps) => {
 					/>
 				</LinkButtonLink>
 			))}
-		</EditorSectionBar>
+		</StudioSectionBar>
 	);
 };

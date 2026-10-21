@@ -9,11 +9,11 @@ it.effect("binds CDN grants to the exact account directory", () =>
 			key: "review-only-key",
 		});
 		const access = yield* cdn.issueAccessFx("alice");
-		expect(access.prefix).toBe("/alice/editor/");
-		expect(new URL(access.baseUrl).pathname.endsWith("/alice/editor/")).toBe(true);
+		expect(access.prefix).toBe("/alice/studio/");
+		expect(new URL(access.baseUrl).pathname.endsWith("/alice/studio/")).toBe(true);
 
 		const sibling = yield* cdn.issueAccessFx("alice-other");
-		expect(sibling.prefix).toBe("/alice-other/editor/");
+		expect(sibling.prefix).toBe("/alice-other/studio/");
 		expect(sibling.baseUrl).not.toBe(access.baseUrl);
 	}),
 );

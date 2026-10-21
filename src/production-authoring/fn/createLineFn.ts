@@ -1,7 +1,7 @@
 import type { ProductionDraft } from "~/production-authoring/type/ProductionDraft";
 import type { LineSchema } from "~/production-line/schema/LineSchema";
 
-/** Creates an Editor line draft with a caller-supplied immutable UID. */
+/** Creates a Studio line draft with a caller-supplied immutable UID. */
 export const createLineFn = (
 	lines: ReadonlyArray<ProductionDraft.Line>,
 	title: string,

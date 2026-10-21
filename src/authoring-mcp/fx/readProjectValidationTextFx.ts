@@ -11,7 +11,7 @@ export const readProjectValidationTextFx = Effect.fn("readProjectValidationTextF
 	project: ProjectPayloadSchema.Type,
 	includeWarnings = true,
 ) {
-	const source = `editor:${project.projectId}`;
+	const source = `studio:${project.projectId}`;
 	const provenance = {
 		meta: source,
 		resources: source,

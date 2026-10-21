@@ -18,7 +18,7 @@ const readGrantLifetimeFn = (request: RemoteFileRequestSchema.Type): number => {
 	if (isReusableUserFileRequestFn(request)) return 3600;
 	if (
 		request.action === "write" &&
-		/^editor\/projects\/[^/]+\/(?:(?:artwork|image)\/[^/]+\.avif|(?:music|sfx)\/[^/]+\.ogg)$/.test(
+		/^studio\/projects\/[^/]+\/(?:(?:artwork|image)\/[^/]+\.avif|(?:music|sfx)\/[^/]+\.ogg)$/.test(
 			request.path,
 		)
 	)

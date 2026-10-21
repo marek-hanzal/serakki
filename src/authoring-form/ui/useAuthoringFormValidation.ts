@@ -1,12 +1,12 @@
 import { useMemo } from "react";
-import { readEditorFormIssuesFn } from "~/editor-control/fn/readEditorFormIssuesFn";
+import { readStudioFormIssuesFn } from "~/studio-control/fn/readStudioFormIssuesFn";
 
-import { readEditorFormValidationMessageFn } from "~/editor-control/fn/readEditorFormValidationMessageFn";
-import type { EditorFormValidationIssue } from "~/editor-control/type/EditorFormValidationIssue";
+import { readStudioFormValidationMessageFn } from "~/studio-control/fn/readStudioFormValidationMessageFn";
+import type { StudioFormValidationIssue } from "~/studio-control/type/StudioFormValidationIssue";
 import { useTranslator } from "~/translation/ui/useTranslator";
 
 export namespace useAuthoringFormValidation {
-	export interface Props extends readEditorFormIssuesFn.Props {
+	export interface Props extends readStudioFormIssuesFn.Props {
 		readonly submissionAttempts: number;
 	}
 }
@@ -16,15 +16,15 @@ export const useAuthoringFormValidation = ({
 	readMessageFn,
 	errors,
 	submissionAttempts,
-}: useAuthoringFormValidation.Props): ReadonlyArray<EditorFormValidationIssue> => {
+}: useAuthoringFormValidation.Props): ReadonlyArray<StudioFormValidationIssue> => {
 	const translator = useTranslator();
 	return useMemo(() => {
 		if (submissionAttempts === 0) return [];
-		return readEditorFormIssuesFn({
+		return readStudioFormIssuesFn({
 			errors,
 			readMessageFn: (issue) =>
 				readMessageFn?.(issue) ??
-				readEditorFormValidationMessageFn(issue, translator.textFn),
+				readStudioFormValidationMessageFn(issue, translator.textFn),
 		});
 	}, [
 		readMessageFn,

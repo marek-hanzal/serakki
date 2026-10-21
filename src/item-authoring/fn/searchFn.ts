@@ -2,7 +2,7 @@ import { readItemSearchTermsFn } from "~/item-definition/fn/readItemSearchTermsF
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import { createFuzzySearchFn } from "~/fuzzy-search/fn/createFuzzySearchFn";
 
-/** Applies the editor's canonical exact-first Fuse search while preserving input order. */
+/** Applies the Studio's canonical exact-first Fuse search while preserving input order. */
 export const searchFn = (
 	items: ReadonlyArray<ItemSchema.Type>,
 	query: string,

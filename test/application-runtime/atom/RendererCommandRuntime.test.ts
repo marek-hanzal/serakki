@@ -11,7 +11,7 @@ const state = {
 import { RendererCommandRuntime } from "~/application-runtime/atom/RendererCommandRuntime";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import { ProjectRepository } from "~/project-authoring/service/ProjectRepository";
-import { UnavailableEditorProjectRepository } from "~test/support/createTestRendererRuntime";
+import { UnavailableStudioProjectRepository } from "~test/support/createTestRendererRuntime";
 
 Effect.runSync(
 	RendererRuntime.installFx(
@@ -20,7 +20,7 @@ Effect.runSync(
 			Effect.acquireRelease(
 				Effect.sync(() => {
 					state.acquired += 1;
-					return UnavailableEditorProjectRepository;
+					return UnavailableStudioProjectRepository;
 				}),
 				() =>
 					Effect.sync(() => {

@@ -2,7 +2,7 @@ import { useMemo } from "react";
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import type { ItemConnectionFilterSchema } from "~/graph/schema/ItemConnectionFilterSchema";
 import { readItemConnectionQueryFn } from "~/graph/fn/readItemConnectionQueryFn";
-import { useEditorGraphQuery } from "~/graph/ui/useEditorGraphQuery";
+import { useStudioGraphQuery } from "~/graph/ui/useStudioGraphQuery";
 import { GraphQueryResult } from "~/graph/ui/GraphQueryResult";
 import { ItemDetailSectionHeader } from "~/item-authoring/ui/ItemDetailSectionHeader";
 import { useTranslator } from "~/translation/ui/useTranslator";
@@ -59,11 +59,11 @@ const ConnectionPreview = ({
 			filter,
 		],
 	);
-	const state = useEditorGraphQuery(query);
+	const state = useStudioGraphQuery(query);
 	return (
 		<section
 			className="grid min-w-0 grid-rows-[auto_1fr] gap-3"
-			data-ui="EditorItemConnectionsSummary"
+			data-ui="StudioItemConnectionsSummary"
 		>
 			<ItemDetailSectionHeader
 				itemUid={itemUid}

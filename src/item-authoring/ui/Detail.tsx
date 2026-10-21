@@ -1,19 +1,19 @@
-import { useStudioEntry } from "~/editor-entry/ui/useStudioEntry";
+import { useStudioEntry } from "~/studio-entry/ui/useStudioEntry";
 import { match } from "ts-pattern";
 import { ItemHeaderTitle } from "~/item-authoring/ui/ItemHeaderTitle";
 import { Pencil } from "lucide-react";
 import type { PropsWithChildren } from "react";
-import { useEditorRetainedSource } from "~/authoring-session/ui/useEditorRetainedSource";
-import { useEditorProject } from "~/authoring-session/ui/useEditorProject";
+import { useStudioRetainedSource } from "~/authoring-session/ui/useStudioRetainedSource";
+import { useStudioProject } from "~/authoring-session/ui/useStudioProject";
 import { PrimaryButtonLink } from "~/ui/ui/PrimaryButtonLink";
-import { EditorHistoryBackButton } from "~/authoring-shell/ui/EditorHistoryBackButton";
-import { EditorPageHelp } from "~/authoring-shell/ui/EditorPageHelp";
-import { EditorSectionNavigation } from "~/authoring-shell/ui/EditorSectionNavigation";
-import { EditorSectionPage } from "~/authoring-shell/ui/EditorSectionPage";
-import { EditorSectionBar } from "~/authoring-shell/ui/EditorSectionBar";
-import { EditorFormSectionDivider } from "~/editor-control/ui/EditorFormSectionDivider";
+import { StudioHistoryBackButton } from "~/authoring-shell/ui/StudioHistoryBackButton";
+import { StudioPageHelp } from "~/authoring-shell/ui/StudioPageHelp";
+import { StudioSectionNavigation } from "~/authoring-shell/ui/StudioSectionNavigation";
+import { StudioSectionPage } from "~/authoring-shell/ui/StudioSectionPage";
+import { StudioSectionBar } from "~/authoring-shell/ui/StudioSectionBar";
+import { StudioFormSectionDivider } from "~/studio-control/ui/StudioFormSectionDivider";
 import { useTranslator } from "~/translation/ui/useTranslator";
-import { useEditorEditShortcut } from "~/authoring-shell/ui/useEditorEditShortcut";
+import { useStudioEditShortcut } from "~/authoring-shell/ui/useStudioEditShortcut";
 import { NotFound } from "~/item-authoring/ui/NotFound";
 import { SectionLink } from "~/item-authoring/ui/SectionLink";
 import type { SectionId } from "~/item-authoring/type/SectionId";
@@ -54,11 +54,11 @@ export const Detail = ({
 }>) => {
 	const studioEntry = useStudioEntry();
 
-	const project = useEditorProject();
+	const project = useStudioProject();
 	const translator = useTranslator();
-	const editActionRef = useEditorEditShortcut();
+	const editActionRef = useStudioEditShortcut();
 	const canonicalItem = useItemByUid(uid);
-	const retainedItem = useEditorRetainedSource(
+	const retainedItem = useStudioRetainedSource(
 		JSON.stringify([
 			project.projectId,
 			"item",
@@ -90,19 +90,19 @@ export const Detail = ({
 		.with("delete", () => translator.textFn("Delete item"))
 		.otherwise(() => translator.textFn(section?.label ?? "Item details"));
 	const sectionHeading = !showSectionHeadingFn(sectionId) ? null : (
-		<EditorFormSectionDivider title={sectionTitle} />
+		<StudioFormSectionDivider title={sectionTitle} />
 	);
 	return (
-		<EditorSectionPage
+		<StudioSectionPage
 			contentClassName="mx-auto w-3/4"
 			contentMode={sectionId === "notes" ? "viewport" : "scroll"}
 			fillContent={sectionId === "connections"}
 			header={
-				<EditorSectionNavigation
+				<StudioSectionNavigation
 					leading={
-						<EditorHistoryBackButton
+						<StudioHistoryBackButton
 							from={studioEntry}
-							to="./editor/items/list"
+							to="./items/list"
 							params={{
 								projectId: project.projectId,
 							}}
@@ -120,7 +120,7 @@ export const Detail = ({
 							from={studioEntry}
 							ref={editActionRef}
 							disabled={canonicalItem === undefined}
-							to="./editor/items/$itemUid/form/$sectionId"
+							to="./items/$itemUid/form/$sectionId"
 							params={{
 								...params,
 								sectionId: editableSectionId,
@@ -134,8 +134,8 @@ export const Detail = ({
 				/>
 			}
 			secondaryNavigation={
-				<EditorSectionBar
-					help={help === undefined ? undefined : <EditorPageHelp {...help} />}
+				<StudioSectionBar
+					help={help === undefined ? undefined : <StudioPageHelp {...help} />}
 				>
 					{sections.map((section) => (
 						<SectionLink
@@ -146,14 +146,14 @@ export const Detail = ({
 							section={section}
 						/>
 					))}
-				</EditorSectionBar>
+				</StudioSectionBar>
 			}
 		>
 			{match(sectionId)
 				.with("notes", () => (
 					<div
 						className="grid h-full min-h-0 min-w-0 grid-rows-[minmax(0,1fr)]"
-						data-ui="EditorItemDetailPageContent"
+						data-ui="StudioItemDetailPageContent"
 					>
 						{children}
 					</div>
@@ -161,7 +161,7 @@ export const Detail = ({
 				.with("connections", () => (
 					<div
 						className="grid min-h-0 min-w-0 flex-1 grid-rows-[minmax(0,1fr)]"
-						data-ui="EditorItemDetailPageContent"
+						data-ui="StudioItemDetailPageContent"
 					>
 						{children}
 					</div>
@@ -169,12 +169,12 @@ export const Detail = ({
 				.otherwise(() => (
 					<div
 						className="grid min-w-0 content-start gap-[var(--ak-viewport-gap)]"
-						data-ui="EditorItemDetailPageContent"
+						data-ui="StudioItemDetailPageContent"
 					>
 						{sectionHeading}
 						{children}
 					</div>
 				))}
-		</EditorSectionPage>
+		</StudioSectionPage>
 	);
 };

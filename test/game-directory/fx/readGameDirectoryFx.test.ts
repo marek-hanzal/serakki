@@ -45,7 +45,7 @@ const config = GameConfigSchema.parse({
 
 describe("compiled game admission", () => {
 	it.effect(
-		"rejects private Editor sources and never discovers them or opens media on Game load",
+		"rejects private Studio sources and never discovers them or opens media on Game load",
 		() =>
 			Effect.gen(function* () {
 				const fs = yield* FileSystem.FileSystem;
@@ -60,7 +60,7 @@ describe("compiled game admission", () => {
 					))._tag,
 				).toBe("Failure");
 				yield* writeTestGameDirectoryFx(root, config);
-				yield* fs.writeFileString(path.join(root, "project.json"), "invalid Editor source");
+				yield* fs.writeFileString(path.join(root, "project.json"), "invalid Studio source");
 				yield* fs.remove(path.join(root, "hero.avif"));
 				const readFn = vi.fn(fs.readFile);
 				const discoverFn = vi.fn(fs.readDirectory);

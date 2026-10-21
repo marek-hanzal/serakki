@@ -32,23 +32,23 @@ const capabilities = vi.hoisted(
 vi.mock("~/application-runtime/service/RendererRuntime", async () => {
 	const { Context, Effect } = await import("effect");
 	const { ProjectRepository } = await import("~/project-authoring/service/ProjectRepository");
-	const { EditorProjectTransfer } = await import(
-		"~/project-authoring/service/EditorProjectTransfer"
+	const { StudioProjectTransfer } = await import(
+		"~/project-authoring/service/StudioProjectTransfer"
 	);
-	const { EditorProjectDirectories } = await import(
-		"~/project-authoring/service/EditorProjectDirectories"
+	const { StudioProjectDirectories } = await import(
+		"~/project-authoring/service/StudioProjectDirectories"
 	);
-	const { createElectronEditorProjectTransferFx } = await import(
-		"~/project-authoring/fx/createElectronEditorProjectTransferFx"
+	const { createElectronStudioProjectTransferFx } = await import(
+		"~/project-authoring/fx/createElectronStudioProjectTransferFx"
 	);
-	const { createTestEditorProjectDirectoriesFx } = await import(
-		"~test/support/fx/createTestEditorProjectDirectoriesFx"
+	const { createTestStudioProjectDirectoriesFx } = await import(
+		"~test/support/fx/createTestStudioProjectDirectoriesFx"
 	);
-	const { UnavailableEditorProjectRepository } = await import(
+	const { UnavailableStudioProjectRepository } = await import(
 		"~test/support/createTestRendererRuntime"
 	);
 	const repository = {
-		...UnavailableEditorProjectRepository,
+		...UnavailableStudioProjectRepository,
 		listProjectsFx: Effect.suspend(() => {
 			capabilities.readFn();
 			return capabilities.readFx ?? Effect.succeed<readonly []>([]);
@@ -60,17 +60,17 @@ vi.mock("~/application-runtime/service/RendererRuntime", async () => {
 			}),
 	};
 	const transfer = Effect.runSync(
-		createElectronEditorProjectTransferFx(() => readTestRendererApiFn().editor),
+		createElectronStudioProjectTransferFx(() => readTestRendererApiFn().studio),
 	);
 	const directories = Effect.runSync(
-		createTestEditorProjectDirectoriesFx(() => readTestRendererApiFn().editor),
+		createTestStudioProjectDirectoriesFx(() => readTestRendererApiFn().studio),
 	);
 	const readContextFn = (): ContextModule.Context<never> => {
 		const core = Context.make(ProjectRepository, repository);
 		if (capabilities.mode === "absent") return core;
 		return core.pipe(
-			Context.add(EditorProjectTransfer, transfer),
-			Context.add(EditorProjectDirectories, directories),
+			Context.add(StudioProjectTransfer, transfer),
+			Context.add(StudioProjectDirectories, directories),
 		);
 	};
 	return {
@@ -212,7 +212,7 @@ describe("ProjectCatalogCommandAtom", () => {
 		"settles %s and its actual repository reread after the initiating UI retires",
 		async (action) => {
 			vi.stubGlobal("serakki", {
-				editor: {
+				studio: {
 					importJsonDirectoryFn: async () => ({
 						type: "success",
 						value: {
@@ -330,7 +330,7 @@ describe("optional project host admission", () => {
 			).toEqual(
 				expect.objectContaining({
 					success: expect.objectContaining({
-						_tag: "EditorProjectRepositoryError",
+						_tag: "StudioProjectRepositoryError",
 						operation: "import-json-directory",
 					}),
 				}),

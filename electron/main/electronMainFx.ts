@@ -6,7 +6,7 @@ import { createLocalBackendFx } from "~/application-backend/fx/createLocalBacken
 import { createFilesystemGameDirectoryCatalogFx } from "~/game-catalog/filesystem/fx/createFilesystemGameDirectoryCatalogFx";
 import { createFilesystemGameSaveFilesFx } from "~/game-persistence/fx/createFilesystemGameSaveFilesFx";
 import { SerakkiBuild } from "~/application-build/constant/SerakkiBuild";
-import { importEditorResourceFilesFx } from "./editor-project/importEditorResourceFilesFx";
+import { importStudioResourceFilesFx } from "./studio-project/importStudioResourceFilesFx";
 import { ProjectRepositoryError } from "~/project-authoring/error/ProjectRepositoryError";
 import { registerBackendClientIpcFx } from "./registerBackendClientIpcFx";
 import { match } from "ts-pattern";
@@ -27,12 +27,12 @@ import { readDiagnosticPathRootsFx } from "./diagnostics/readDiagnosticPathRoots
 import { createFilesystemWindowPreferencesFx } from "./window/createFilesystemWindowPreferencesFx";
 import { createWindowModeControllerOwnershipFx } from "./window/createWindowModeControllerOwnershipFx";
 import { resolveSerakkiUserDataPathsFx } from "~/application-data/fx/resolveSerakkiUserDataPathsFx";
-import type { EditorProjectServiceOwnership } from "~/project-authoring/service/EditorProjectServiceOwnership";
-import { createScopedEditorMcpOwnershipFx } from "~/authoring-mcp/fx/createScopedEditorMcpOwnershipFx";
+import type { StudioProjectServiceOwnership } from "~/project-authoring/service/StudioProjectServiceOwnership";
+import { createScopedStudioMcpOwnershipFx } from "~/authoring-mcp/fx/createScopedStudioMcpOwnershipFx";
 import { installLocalBackendFx } from "~/application-backend/fx/installLocalBackendFx";
-import { createEditorMcpRequestBridgeFx } from "~/authoring-mcp/fx/createEditorMcpRequestBridgeFx";
-import { registerEditorProjectIpcFx } from "./editor-project/ipc/registerEditorProjectIpcFx";
-import { createFilesystemEditorProjectRepositoryFx } from "~/project-authoring/fx/createFilesystemEditorProjectRepositoryFx";
+import { createStudioMcpRequestBridgeFx } from "~/authoring-mcp/fx/createStudioMcpRequestBridgeFx";
+import { registerStudioProjectIpcFx } from "./studio-project/ipc/registerStudioProjectIpcFx";
+import { createFilesystemStudioProjectRepositoryFx } from "~/project-authoring/fx/createFilesystemStudioProjectRepositoryFx";
 import { createInstallationFx } from "./cli/createInstallationFx";
 import { createCompletionFx } from "./cli/createCompletionFx";
 import {
@@ -41,7 +41,7 @@ import {
 } from "./consumeApplicationHardResetFx";
 import { registerCliIpcFx } from "./cli/registerCliIpcFx";
 import { startLocalStartServerFx } from "./startLocalStartServerFx";
-import { importEditorSelectedResourceFilesFx } from "~/resource-authoring/fx/importEditorSelectedResourceFilesFx";
+import { importStudioSelectedResourceFilesFx } from "~/resource-authoring/fx/importStudioSelectedResourceFilesFx";
 import { registerPersistenceQuitFx } from "./registerPersistenceQuitFx";
 
 export const electronMainFx = Effect.fn("electronMainFx")(function* () {
@@ -98,7 +98,7 @@ export const electronMainFx = Effect.fn("electronMainFx")(function* () {
 				return {
 					directoryPath: "",
 					writeFx: () => Effect.void,
-					writeEditorMcpFx: () => Effect.void,
+					writeStudioMcpFx: () => Effect.void,
 					writeApplicationFx: () => Effect.void,
 					readLastGameFx: Effect.succeed(null),
 					snapshotFx: Effect.fail(new Error("Serakki diagnostic logs are unavailable.")),
@@ -193,10 +193,10 @@ export const electronMainFx = Effect.fn("electronMainFx")(function* () {
 			});
 		});
 	});
-	const editorProjectServiceOwnership: EditorProjectServiceOwnership =
-		yield* createFilesystemEditorProjectRepositoryFx({
-			catalogPath: userDataPaths.editor.catalog,
-			projectsRoot: userDataPaths.editor.projects,
+	const studioProjectServiceOwnership: StudioProjectServiceOwnership =
+		yield* createFilesystemStudioProjectRepositoryFx({
+			catalogPath: userDataPaths.studio.catalog,
+			projectsRoot: userDataPaths.studio.projects,
 		}).pipe(
 			Effect.map((repository) => ({
 				type: "ready" as const,
@@ -205,13 +205,13 @@ export const electronMainFx = Effect.fn("electronMainFx")(function* () {
 			Effect.catch((cause) =>
 				writeApplicationSafelyFx({
 					level: "error",
-					message: "Editor storage initialization failed",
+					message: "Studio storage initialization failed",
 					body: formatCauseTextFn(cause),
 				}).pipe(
 					Effect.tap(() =>
 						Effect.sync(() =>
 							console.error(
-								"Serakki editor storage could not be initialized.",
+								"Serakki Studio storage could not be initialized.",
 								formatApplicationDiagnosticTextFn({
 									value: cause,
 									pathRoots,
@@ -221,16 +221,16 @@ export const electronMainFx = Effect.fn("electronMainFx")(function* () {
 					),
 					Effect.as({
 						type: "unavailable" as const,
-						message: "The editor storage could not be initialized.",
+						message: "The Studio storage could not be initialized.",
 					}),
 				),
 			),
 		);
-	if (editorProjectServiceOwnership.type === "ready") {
+	if (studioProjectServiceOwnership.type === "ready") {
 		yield* writeApplicationSafelyFx({
 			level: "info",
-			message: "Editor storage ready",
-			body: `Projects: ${userDataPaths.editor.projects}\nCatalog: ${userDataPaths.editor.catalog}`,
+			message: "Studio storage ready",
+			body: `Projects: ${userDataPaths.studio.projects}\nCatalog: ${userDataPaths.studio.catalog}`,
 		});
 	}
 	const backendScope = yield* Scope.make();
@@ -238,8 +238,8 @@ export const electronMainFx = Effect.fn("electronMainFx")(function* () {
 		root: userDataPaths.game.root,
 	}).pipe(Scope.provide(backendScope));
 	yield* registerPersistenceQuitFx(
-		(editorProjectServiceOwnership.type === "ready"
-			? editorProjectServiceOwnership.repository.closeFx
+		(studioProjectServiceOwnership.type === "ready"
+			? studioProjectServiceOwnership.repository.closeFx
 			: Effect.void
 		).pipe(Effect.ensuring(Scope.close(backendScope, Exit.void))),
 		pathRoots,
@@ -277,18 +277,18 @@ export const electronMainFx = Effect.fn("electronMainFx")(function* () {
 		root: app.isPackaged
 			? join(process.resourcesPath, "start")
 			: resolve(process.cwd(), ".output"),
-		runtimeMetadataPath: userDataPaths.editor.runtime,
+		runtimeMetadataPath: userDataPaths.studio.runtime,
 		pathRoots,
 		cliImport:
-			editorProjectServiceOwnership.type === "ready"
+			studioProjectServiceOwnership.type === "ready"
 				? {
 						importFn: (request) =>
 							ElectronMainRuntime.runPromise(
 								sourceTransfers
 									.withPermits(1)(
-										importEditorSelectedResourceFilesFx({
+										importStudioSelectedResourceFilesFx({
 											...request,
-											repository: editorProjectServiceOwnership.repository,
+											repository: studioProjectServiceOwnership.repository,
 										}),
 									)
 									.pipe(
@@ -309,16 +309,16 @@ export const electronMainFx = Effect.fn("electronMainFx")(function* () {
 				: undefined,
 	});
 	yield* Effect.sync(() => app.once("will-quit", localServer.closeFn));
-	const mcpRequestBridge = yield* createEditorMcpRequestBridgeFx({
+	const mcpRequestBridge = yield* createStudioMcpRequestBridgeFx({
 		clients,
 		writeDiagnosticRecordFx: diagnostics.writeFx,
 	});
-	const editorMcpOwnership = yield* createScopedEditorMcpOwnershipFx({
+	const studioMcpOwnership = yield* createScopedStudioMcpOwnershipFx({
 		port: localServer.port,
 		boardCommandFx: mcpRequestBridge.runFx,
 		refreshProjectFx: mcpRequestBridge.refreshProjectFx,
-		writeMcpLogFx: diagnostics.writeEditorMcpFx,
-		editor: editorProjectServiceOwnership,
+		writeMcpLogFx: diagnostics.writeStudioMcpFx,
+		studio: studioProjectServiceOwnership,
 		notifyOverviewChangedFn: (overview) =>
 			clients.broadcastFn({
 				type: "mcp-overview-changed",
@@ -340,25 +340,25 @@ export const electronMainFx = Effect.fn("electronMainFx")(function* () {
 	let contextClient: BackendClient | undefined;
 	const clearContextFn = (client: BackendClient, projectId: string) => {
 		mcpRequestBridge.clearOwnerFn(client, projectId);
-		if (contextClient !== client || editorMcpOwnership.readProjectContextFn() !== projectId)
+		if (contextClient !== client || studioMcpOwnership.readProjectContextFn() !== projectId)
 			return;
-		editorMcpOwnership.clearProjectContextFn(projectId);
+		studioMcpOwnership.clearProjectContextFn(projectId);
 		contextClient = undefined;
 	};
 	clients.subscribeDisconnectFn((client) => {
 		if (contextClient !== client) return;
-		editorMcpOwnership.resetProjectContextFn();
+		studioMcpOwnership.resetProjectContextFn();
 		contextClient = undefined;
 	});
 	const releaseClientFn = (id: string) => runBackendPromiseFn(games.releaseConsumerFx(id));
 	const mcpFetchFn = toFetchHandler((request: IncomingMessage, response: ServerResponse) => {
-		if (!editorMcpOwnership.handleRequestFn(request, response)) response.writeHead(404).end();
+		if (!studioMcpOwnership.handleRequestFn(request, response)) response.writeHead(404).end();
 	});
 	const backend = yield* createLocalBackendFx({
 		clients,
 		games,
 		saves,
-		editorProjects: editorProjectServiceOwnership,
+		studioProjects: studioProjectServiceOwnership,
 		releaseClientFn,
 		runPromiseFn: runBackendPromiseFn,
 		preferences,
@@ -372,36 +372,36 @@ export const electronMainFx = Effect.fn("electronMainFx")(function* () {
 				}).pipe(Effect.provide(mainContext)),
 		},
 		projectBackend: {
-			ownership: editorProjectServiceOwnership,
+			ownership: studioProjectServiceOwnership,
 			diagnostics,
 			sourceTransfers,
 			awaitIdleFx: sourceTransfers.withPermits(1)(
-				editorProjectServiceOwnership.type === "ready"
-					? editorProjectServiceOwnership.repository.awaitIdleFx
+				studioProjectServiceOwnership.type === "ready"
+					? studioProjectServiceOwnership.repository.awaitIdleFx
 					: Effect.void,
 			),
 			importResourcesFx: (request) =>
-				editorProjectServiceOwnership.type !== "ready"
+				studioProjectServiceOwnership.type !== "ready"
 					? Effect.fail(
 							new ProjectRepositoryError({
 								operation: "upsert-resource",
-								message: editorProjectServiceOwnership.message,
+								message: studioProjectServiceOwnership.message,
 							}),
 						)
-					: importEditorResourceFilesFx({
-							repository: editorProjectServiceOwnership.repository,
+					: importStudioResourceFilesFx({
+							repository: studioProjectServiceOwnership.repository,
 							request,
 						}).pipe(Effect.provide(mainContext)),
 			notifyProjectChangedFn,
 		},
-		localEditor: {
+		localStudio: {
 			mcpFetchFn,
 			mcpBackend: {
-				ownership: editorMcpOwnership,
+				ownership: studioMcpOwnership,
 				bridge: mcpRequestBridge,
 				setContextFn: (client, projectId) => {
 					contextClient = client;
-					editorMcpOwnership.setProjectContextFn(projectId);
+					studioMcpOwnership.setProjectContextFn(projectId);
 					mcpRequestBridge.setOwnerFn(client, projectId);
 				},
 				clearContextFn,
@@ -414,7 +414,7 @@ export const electronMainFx = Effect.fn("electronMainFx")(function* () {
 			uninstallLocalBackendFn();
 			clients.closeFn();
 			mcpRequestBridge.closeFn();
-			editorMcpOwnership.closeSyncFn();
+			studioMcpOwnership.closeSyncFn();
 			ElectronMainRuntime.runSync(games.closeFx);
 		}),
 	);
@@ -504,11 +504,11 @@ export const electronMainFx = Effect.fn("electronMainFx")(function* () {
 		userDataPaths,
 		saves,
 	});
-	yield* registerEditorProjectIpcFx({
+	yield* registerStudioProjectIpcFx({
 		captureClientFn: nativeClients.captureFn,
 		diagnostics,
 		trustedRenderer,
-		ownership: editorProjectServiceOwnership,
+		ownership: studioProjectServiceOwnership,
 		sourceTransfers,
 	});
 	yield* registerCliIpcFx({

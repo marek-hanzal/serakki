@@ -850,8 +850,8 @@
 				"maxQueueSize": 1,
 				"lines": []
 			},
-			"editor-workshop": {
-				"uid": "editor-workshop",
+			"studio-workshop": {
+				"uid": "studio-workshop",
 				"title": "The Department of Good Intentions",
 				"description": "A tiny camp with a three-job queue and a deeply optimistic planning department. Turn a few loose supplies into somewhere to begin.",
 				"ui": "default",
@@ -864,7 +864,7 @@
 				"maxQueueSize": 3,
 				"lines": [
 					{
-						"uid": "editor-production-lumber-plan",
+						"uid": "studio-production-lumber-plan",
 						"title": "A respectable excuse to chop trees",
 						"artwork": "lumber-camp",
 						"description": "One sheet of paper, one pile of wood, and suddenly the forest has a meeting on its calendar.",
@@ -932,7 +932,7 @@
 						"rules": []
 					},
 					{
-						"uid": "editor-production-stone-plan",
+						"uid": "studio-production-stone-plan",
 						"title": "Give that rock a day job",
 						"artwork": "stonemason-camp",
 						"description": "Paperwork turns an idle rock into a business opportunity. The rock was not consulted.",
@@ -4299,7 +4299,7 @@
 		{
 			"uid": "pb129z6dmgsf9uzjima30quh",
 			"type": "image",
-			"title": "Website Editor Preview"
+			"title": "Website Studio Preview"
 		},
 		{
 			"uid": "puppy",

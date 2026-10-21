@@ -3,7 +3,7 @@ import { mobileMediaQuery } from "~/ui/constant/mobileMediaQuery";
 
 const mobileSectionAnchors: Readonly<Record<string, string | undefined>> = {
 	game: "mobile-game",
-	editor: "mobile-editor",
+	studio: "mobile-studio",
 	serakki: "mobile-serakki",
 };
 

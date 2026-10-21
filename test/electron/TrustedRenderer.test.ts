@@ -121,7 +121,7 @@ describe("trusted Electron renderer policy", () => {
 				rendererUrl: "http://127.0.0.1:32310/",
 			}),
 		);
-		expect(policy.isTrustedUrlFn("http://127.0.0.1:32310/editor/serakki")).toBe(true);
+		expect(policy.isTrustedUrlFn("http://127.0.0.1:32310/studio/serakki")).toBe(true);
 		expect(policy.isTrustedUrlFn("http://localhost:32310/")).toBe(false);
 		expect(policy.isTrustedUrlFn("http://127.0.0.1:32311/")).toBe(false);
 		expect(policy.isTrustedUrlFn("serakki://app/")).toBe(false);

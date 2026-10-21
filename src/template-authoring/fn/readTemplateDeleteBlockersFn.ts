@@ -1,7 +1,7 @@
 import type { GameConfig } from "~/game-config/type/GameConfig";
 import { validateConfigReferencesFn } from "~/game-config-validation/fn/validateConfigReferencesFn";
 
-/** Editor and MCP use the canonical reference traversal, including every outcome owner. */
+/** Studio and MCP use the canonical reference traversal, including every outcome owner. */
 export const readTemplateDeleteBlockersFn = (config: GameConfig, templateUid: string) =>
 	validateConfigReferencesFn({
 		config: {

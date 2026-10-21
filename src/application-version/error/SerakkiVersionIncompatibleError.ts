@@ -5,7 +5,7 @@ import type { SerakkiVersionSchema } from "~/application-version/schema/SerakkiV
 export class SerakkiVersionIncompatibleError extends Data.TaggedError(
 	"SerakkiVersionIncompatibleError",
 )<{
-	readonly artifact: "Game" | "save" | "Editor project" | "Editor version" | "Pack catalog";
+	readonly artifact: "Game" | "save" | "Studio project" | "Studio version" | "Pack catalog";
 	readonly writerVersion: SerakkiVersionSchema.Type;
 	readonly readerVersion: SerakkiVersionSchema.Type;
 	readonly writerMajor: string;

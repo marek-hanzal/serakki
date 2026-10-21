@@ -2,9 +2,9 @@ import { Deferred, Effect } from "effect";
 import { afterEach, expect, it, vi } from "vitest";
 
 import {
-	editorTestConfig,
-	editorTestPayload,
-} from "~test/project-authoring/support/editorTestPayload";
+	studioTestConfig,
+	studioTestPayload,
+} from "~test/project-authoring/support/studioTestPayload";
 import {
 	cleanupMcpHarnesses,
 	connectMcpClient,
@@ -37,7 +37,7 @@ it("settles a late MCP response after client disconnect without an unhandled rej
 				major: 1,
 				minor: 0,
 			},
-			config: editorTestConfig,
+			config: studioTestConfig,
 			resources: [],
 		}),
 	);
@@ -100,8 +100,8 @@ it("retains authoring commit and invalidation settlement after client disconnect
 				major: 1,
 				minor: 0,
 			},
-			config: editorTestPayload.config,
-			resources: editorTestPayload.resources,
+			config: studioTestPayload.config,
+			resources: studioTestPayload.resources,
 		}),
 	);
 	const replaceConfigFx = repository.replaceConfigFx;

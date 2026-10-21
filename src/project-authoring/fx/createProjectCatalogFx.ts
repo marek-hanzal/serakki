@@ -113,7 +113,7 @@ export const createProjectCatalogFx = Effect.fn("createProjectCatalogFx")(functi
 			)
 			.pipe(
 				Effect.mapError((cause) =>
-					createErrorFn("The Editor project catalog could not be saved.", cause),
+					createErrorFn("The Studio project catalog could not be saved.", cause),
 				),
 			);
 

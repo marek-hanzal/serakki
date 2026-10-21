@@ -23,7 +23,7 @@ beforeEach(async () => {
 
 afterEach(async () => harness.close());
 
-describe("filesystem Editor project build", () => {
+describe("filesystem Studio project build", () => {
 	it("builds after replacing an early-sorting resource and adding earlier Artwork without Refresh", async () => {
 		const repository = await harness.openRepository();
 		const project = await harness.createProject(repository);

@@ -8,7 +8,7 @@ type VisualRouteId =
 	| "games"
 	| "board"
 	| "cheats"
-	| "editor"
+	| "studio"
 	| "main-menu"
 	| "settings"
 	| "startup";
@@ -22,7 +22,7 @@ const resolveVisualRouteIdFn = (
 		.with("/desktop/_launcher/settings", () => "settings" as const)
 		.with("/desktop/_launcher/about", () => "about" as const)
 		.with("/desktop/_launcher/games", "/desktop/studio", () => "games" as const)
-		.with("/desktop/studio/$projectId", () => "editor" as const)
+		.with("/desktop/studio/$projectId", () => "studio" as const)
 		.with("/desktop/game/$packageId/_scene/board", () => "board" as const)
 		.with("/desktop/game/$packageId/cheats", () => "cheats" as const)
 		.with(
@@ -66,7 +66,7 @@ const isPublicDocumentFn = (matches: ReadonlyArray<MakeRouteMatchUnion>) =>
 const isAccountDocumentFn = (matches: ReadonlyArray<MakeRouteMatchUnion>) =>
 	matches.some((route) => route.routeId === "/login" || route.routeId === "/register");
 
-const isSameEditorArtworkDetailTransitionFn = (
+const isSameStudioArtworkDetailTransitionFn = (
 	from: ReadonlyArray<MakeRouteMatchUnion>,
 	to: ReadonlyArray<MakeRouteMatchUnion>,
 ) => {
@@ -89,7 +89,7 @@ const isSameEditorArtworkDetailTransitionFn = (
 };
 
 const isHeroRouteFn = (route: VisualRouteId) =>
-	route !== "board" && route !== "cheats" && route !== "editor";
+	route !== "board" && route !== "cheats" && route !== "studio";
 
 /** Selects one explicit pair plus one broad scene relationship for every visible route change. */
 export const resolveRouteViewTransitionTypesFx = Effect.fn("resolveRouteViewTransitionTypesFx")(
@@ -115,7 +115,7 @@ export const resolveRouteViewTransitionTypesFx = Effect.fn("resolveRouteViewTran
 					"serakki-site",
 				];
 			}
-			if (isSameEditorArtworkDetailTransitionFn(fromMatches, toMatches)) return false;
+			if (isSameStudioArtworkDetailTransitionFn(fromMatches, toMatches)) return false;
 			const from = readVisualRouteIdFn(fromMatches);
 			const to = readVisualRouteIdFn(toMatches);
 			if (from === undefined || to === undefined) {

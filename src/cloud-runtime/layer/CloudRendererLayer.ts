@@ -29,7 +29,7 @@ const BrowserHostLayer = Layer.mergeAll(
 	Layer.effect(Clipboard, createBrowserClipboardFx),
 	Layer.effect(TickClockFx, createMyViewportTickClockFx()),
 );
-/** The cloud document installs shared Game and Editor capabilities once; routes borrow child sessions. */
+/** The cloud document installs shared Game and Studio capabilities once; routes borrow child sessions. */
 export const CloudRendererLayer = (
 	apiUrl: string,
 	accountId: IdSchema.Type,

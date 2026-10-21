@@ -1,7 +1,7 @@
 import { ProductionLinesSection } from "~/item-authoring/ui/ProductionLinesSection";
 import { useFormSession } from "~/item-authoring/ui/useFormSession";
-import { EditorFormCard } from "~/editor-control/ui/EditorFormCard";
-import { EditorFormSection } from "~/editor-control/ui/EditorFormSection";
+import { StudioFormCard } from "~/studio-control/ui/StudioFormCard";
+import { StudioFormSection } from "~/studio-control/ui/StudioFormSection";
 import { Mx } from "~/translation/ui/Mx";
 import { useTranslator } from "~/translation/ui/useTranslator";
 
@@ -11,12 +11,12 @@ export const ProductionSection = () => {
 	const translator = useTranslator();
 	return (
 		<div className="grid gap-[var(--ak-viewport-gap)]">
-			<EditorFormSection
+			<StudioFormSection
 				description={<Mx label="Production queue capacity help" />}
 				required
 				title={translator.textFn("Queue capacity")}
 			>
-				<EditorFormCard>
+				<StudioFormCard>
 					<form.AppField name="maxQueueSize">
 						{(field) => (
 							<field.NumberField
@@ -26,8 +26,8 @@ export const ProductionSection = () => {
 							/>
 						)}
 					</form.AppField>
-				</EditorFormCard>
-			</EditorFormSection>
+				</StudioFormCard>
+			</StudioFormSection>
 			<ProductionLinesSection kind="manual" />
 		</div>
 	);

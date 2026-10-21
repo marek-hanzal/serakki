@@ -68,7 +68,7 @@ describe("native diagnostic privacy", () => {
 			const log = Effect.runSync(createDiagnosticLogFx(directory, pathRoots));
 			const cause = new Error(
 				JSON.stringify({
-					file: `${data}${separator}editor${separator}project.json`,
+					file: `${data}${separator}studio${separator}project.json`,
 				}),
 			);
 			cause.stack = `Error: nested\n    at read (${app}${separator}read.ts:4:2)`;
@@ -92,7 +92,7 @@ describe("native diagnostic privacy", () => {
 					body,
 				};
 				Effect.runSync(log.writeApplicationFx(record));
-				Effect.runSync(log.writeEditorMcpFx(record));
+				Effect.runSync(log.writeStudioMcpFx(record));
 				Effect.runSync(
 					log.writeFx({
 						category: [

@@ -94,7 +94,7 @@ export const createHttpGameDirectoryStorageFx = Effect.fn("createHttpGameDirecto
 							},
 						}),
 				),
-			installEditorBuildFx: (record) =>
+			installStudioBuildFx: (record) =>
 				requestFx(
 					"install",
 					async () =>

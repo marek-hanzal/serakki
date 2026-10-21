@@ -9,7 +9,7 @@ import {
 	adoptTestGameEngineResourceFx,
 	createTestRendererRuntime,
 } from "~test/support/createTestRendererRuntime";
-import { UnusedEditorProjectRepository } from "~test/support/UnusedEditorProjectRepository";
+import { UnusedStudioProjectRepository } from "~test/support/UnusedStudioProjectRepository";
 import {
 	createResource,
 	createLifecycle,
@@ -44,7 +44,7 @@ describe("bootstrapRendererControlledCloseFx", () => {
 		rendererRuntime.runSync(
 			bootstrapRendererControlledCloseFx({
 				lifecycle: lifecycle.lifecycle,
-				requestEditorLeaveFx: Effect.succeed(true),
+				requestStudioLeaveFx: Effect.succeed(true),
 				rendererRuntime,
 				router: router.router,
 			}).pipe(Effect.provideService(Scope.Scope, closeScope)),
@@ -81,11 +81,11 @@ describe("bootstrapRendererControlledCloseFx", () => {
 		await Effect.runPromise(Scope.close(closeScope, Exit.void));
 	});
 
-	it("waits for admitted editor operations before selecting an active Game exit route", async () => {
+	it("waits for admitted Studio operations before selecting an active Game exit route", async () => {
 		const idle = Effect.runSync(Deferred.make<void>());
-		const resource = await createResource("package:editor-idle");
+		const resource = await createResource("package:studio-idle");
 		const repository: ProjectRepository.Service = {
-			...UnusedEditorProjectRepository,
+			...UnusedStudioProjectRepository,
 			awaitIdleFx: Deferred.await(idle),
 			createProjectFx: () => Effect.die("Unexpected create."),
 			listProjectsFx: Effect.die("Unexpected list."),
@@ -97,11 +97,11 @@ describe("bootstrapRendererControlledCloseFx", () => {
 		};
 		const { rendererRuntime } = createTestRendererRuntime({
 			createResourceFx: () => Effect.succeed(resource),
-			editorProjectRepository: repository,
+			studioProjectRepository: repository,
 		});
 		runtimes.push(rendererRuntime);
 		vi.useRealTimers();
-		await rendererRuntime.runPromise(adoptTestGameEngineResourceFx("package:editor-idle"));
+		await rendererRuntime.runPromise(adoptTestGameEngineResourceFx("package:studio-idle"));
 		vi.useFakeTimers();
 		const lifecycle = createLifecycle();
 		const router = createRouter();
@@ -109,7 +109,7 @@ describe("bootstrapRendererControlledCloseFx", () => {
 		rendererRuntime.runSync(
 			bootstrapRendererControlledCloseFx({
 				lifecycle: lifecycle.lifecycle,
-				requestEditorLeaveFx: Effect.succeed(true),
+				requestStudioLeaveFx: Effect.succeed(true),
 				rendererRuntime,
 				router: router.router,
 			}).pipe(Effect.provideService(Scope.Scope, closeScope)),
@@ -129,7 +129,7 @@ describe("bootstrapRendererControlledCloseFx", () => {
 		expect(router.navigate).toHaveBeenCalledWith({
 			to: "/desktop/game/$packageId/action/exit",
 			params: {
-				packageId: "package:editor-idle",
+				packageId: "package:studio-idle",
 			},
 			replace: true,
 		});
@@ -162,7 +162,7 @@ describe("bootstrapRendererControlledCloseFx", () => {
 		rendererRuntime.runSync(
 			bootstrapRendererControlledCloseFx({
 				lifecycle: lifecycle.lifecycle,
-				requestEditorLeaveFx: Effect.succeed(true),
+				requestStudioLeaveFx: Effect.succeed(true),
 				rendererRuntime,
 				router: router.router,
 			}).pipe(Effect.provideService(Scope.Scope, closeScope)),

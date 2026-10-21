@@ -1,5 +1,5 @@
 import { useTranslator } from "~/translation/ui/useTranslator";
-import { EditorItemSearchThumbnail } from "~/authoring-form/ui/EditorItemSearchThumbnail";
+import { StudioItemSearchThumbnail } from "~/authoring-form/ui/StudioItemSearchThumbnail";
 import { useBoardItemPickerController } from "~/board-authoring/ui/useBoardItemPickerController";
 import { ItemSpotlight } from "~/ui/ui/ItemSpotlight";
 import { Tx } from "~/translation/ui/Tx";
@@ -12,7 +12,7 @@ export const BoardItemPicker = (props: BoardItemPickerProps) => {
 	const controller = useBoardItemPickerController(props);
 	return (
 		<ItemSpotlight
-			dataUi="EditorBoardItemPicker"
+			dataUi="StudioBoardItemPicker"
 			emptyMessage={translator.textFn("No items can be placed here.")}
 			footer={
 				<p className="text-center text-xs text-muted">
@@ -23,7 +23,7 @@ export const BoardItemPicker = (props: BoardItemPickerProps) => {
 			onSelectItemFn={controller.selectItemFn}
 			searchFn={controller.searchFn}
 			options={controller.options.map((option) => ({
-				artwork: <EditorItemSearchThumbnail item={controller.items.get(option.id)} />,
+				artwork: <StudioItemSearchThumbnail item={controller.items.get(option.id)} />,
 				itemUid: option.id,
 				label: option.label,
 				terms: option.terms,

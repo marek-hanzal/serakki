@@ -7,7 +7,7 @@ import { afterEach, expect, it, vi } from "vitest";
 import { routeTree } from "~/_route";
 import {
 	createTestRendererRuntime,
-	UnavailableEditorProjectRepository,
+	UnavailableStudioProjectRepository,
 } from "~test/support/createTestRendererRuntime";
 import { GameEngineResourceFx } from "~/installed-game/service/GameEngineResourceFx";
 import { createGameEngineResourceFx } from "~/playable-game/fx/createGameEngineResourceFx";
@@ -40,22 +40,22 @@ afterEach(async () => {
 	else Object.defineProperty(window, "serakki", originalApi);
 });
 
-it("admits the Mini catalog while rejecting deep Editor entry without authoring access", async () => {
+it("admits the Mini catalog while rejecting deep Studio entry without authoring access", async () => {
 	const authoringAccess = vi.fn(() => {
 		throw new Error("Mini accessed authoring.");
 	});
 	Object.defineProperty(window, "serakki", {
 		configurable: true,
 		value: {
-			editor: {
+			studio: {
 				statusFn: authoringAccess,
 			},
 		},
 	});
 	const runtime = createTestRendererRuntime({
 		createResourceFx: () => Effect.die("Unexpected game acquisition."),
-		editorProjectRepository: {
-			...UnavailableEditorProjectRepository,
+		studioProjectRepository: {
+			...UnavailableStudioProjectRepository,
 			listProjectsFx: Effect.sync(authoringAccess),
 			readProjectFx: () => Effect.sync(authoringAccess),
 		},
@@ -63,7 +63,7 @@ it("admits the Mini catalog while rejecting deep Editor entry without authoring 
 	runtimes.push(runtime);
 	for (const path of [
 		"/desktop/studio",
-		"/desktop/studio/project-a/editor/items/list",
+		"/desktop/studio/project-a/items/list",
 		"/desktop/games",
 	]) {
 		const router = createRouter({
@@ -87,7 +87,7 @@ it("admits the Mini catalog while rejecting deep Editor entry without authoring 
 	expect(authoringAccess).not.toHaveBeenCalled();
 });
 
-it("keeps a provisional Play lease intact when Mini rejects Editor entry", async () => {
+it("keeps a provisional Play lease intact when Mini rejects Studio entry", async () => {
 	const discard = vi.fn();
 	const game = createGame({
 		disposeWithoutSaveFx: Effect.sync(discard),

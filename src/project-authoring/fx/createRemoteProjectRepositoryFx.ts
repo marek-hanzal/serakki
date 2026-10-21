@@ -119,9 +119,9 @@ export const createRemoteProjectRepositoryFx = Effect.fn("createRemoteProjectRep
 			onChangeFx: autosave.enqueueFx,
 		}).pipe(Effect.orDie);
 		const discoverFx = Effect.gen(function* () {
-			const entries = yield* fileSystem.listFx("editor/projects/");
+			const entries = yield* fileSystem.listFx("studio/projects/");
 			const paths = entries
-				.filter(({ path }) => /^editor\/projects\/[^/]+\/project\.json$/.test(path))
+				.filter(({ path }) => /^studio\/projects\/[^/]+\/project\.json$/.test(path))
 				.map(({ path }) => path);
 			return {
 				paths,
@@ -319,7 +319,7 @@ export const createRemoteProjectRepositoryFx = Effect.fn("createRemoteProjectRep
 											new Error(`Project ${projectId} already exists.`),
 										);
 									const suffix = Math.abs(yield* Random.nextInt).toString(36);
-									const root = `editor/projects/${encodeGameProjectFileStemFn(projectId).replaceAll("%2E", ".")}-${suffix}/`;
+									const root = `studio/projects/${encodeGameProjectFileStemFn(projectId).replaceAll("%2E", ".")}-${suffix}/`;
 									roots.set(projectId, root);
 									const created = yield* core.createProjectFx(props);
 									return created;

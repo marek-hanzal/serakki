@@ -94,7 +94,7 @@ const GraphOperationDetails = ({
 				<div className="grid gap-2">
 					<dl
 						className="grid grid-cols-3 gap-3"
-						data-ui="EditorGraphMergeParticipants"
+						data-ui="StudioGraphMergeParticipants"
 					>
 						<div>
 							<dt className="mb-1 text-muted">
@@ -322,7 +322,7 @@ export const GraphEdgeRow = ({
 	return (
 		<article
 			className="ak-list-row min-w-0 p-3"
-			data-ui="EditorGraphEdge"
+			data-ui="StudioGraphEdge"
 			data-edge-kind={edge.kind}
 		>
 			<div className="flex min-w-0 items-center gap-3">
@@ -390,7 +390,7 @@ export const GraphEdgeRow = ({
 			{operation === undefined ? null : (
 				<details
 					className="mt-2 text-xs"
-					data-ui="EditorGraphEdgeDetails"
+					data-ui="StudioGraphEdgeDetails"
 				>
 					<summary className="cursor-pointer text-muted">
 						{translator.textFn("Details")}

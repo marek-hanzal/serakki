@@ -35,15 +35,15 @@ it("keeps public startup database-free and applies session admission before unav
 	expect(authRequestFn).not.toHaveBeenCalled();
 	connectFn.mockClear();
 	expect((await invokeFn(game.gamesListFn)).status).toBe(503);
-	const { handleEditorMediaFn } = await import("~/resource-delivery/handler/handleEditorMediaFn");
-	expect((await handleEditorMediaFn(new Request(`${appOrigin}/api/media/editor`))).status).toBe(
+	const { handleStudioMediaFn } = await import("~/resource-delivery/handler/handleStudioMediaFn");
+	expect((await handleStudioMediaFn(new Request(`${appOrigin}/api/media/studio`))).status).toBe(
 		401,
 	);
 	expect(
 		(
-			await handleEditorMediaFn(
+			await handleStudioMediaFn(
 				new Request(
-					`${appOrigin}/api/media/editor?${new URLSearchParams({
+					`${appOrigin}/api/media/studio?${new URLSearchParams({
 						projectId: JSON.stringify("missing"),
 						resourceUid: JSON.stringify("missing"),
 						version: "1",

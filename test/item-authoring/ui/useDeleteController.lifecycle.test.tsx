@@ -2,7 +2,7 @@
 import { act } from "react";
 import { afterEach, expect, it, vi } from "vitest";
 import { RendererAtomRegistry } from "~/application-runtime/atom/RendererAtomRegistry";
-import { EditorProjectAtom } from "~/authoring-session/atom/EditorProjectAtom";
+import { StudioProjectAtom } from "~/authoring-session/atom/StudioProjectAtom";
 import { mountFn, pathFn, projectFn, readFn } from "./useDeleteController.lifecycle.test/fixture";
 
 let fixture: Awaited<ReturnType<typeof mountFn>> | undefined;
@@ -49,7 +49,7 @@ it.each([
 	});
 	expect(projectFn().config.itemById.has("water")).toBe(true);
 	expect(projectFn("view-b").config.itemById.has("water")).toBe(false);
-	expect(f.router.state.location.pathname).toBe("/desktop/studio/view-b/editor/items/list");
+	expect(f.router.state.location.pathname).toBe("/desktop/studio/view-b/items/list");
 });
 
 it("rejects canceled safe confirmation after reopening force and admits one same-tick delete", async () => {
@@ -94,7 +94,7 @@ it("requires force for a referenced Item and retires the old confirmed impact af
 	const old = readFn();
 	expect(old.forceImpact.removedTemplateEntries).toHaveLength(1);
 	await act(async () => {
-		RendererAtomRegistry.set(EditorProjectAtom("view-a"), {
+		RendererAtomRegistry.set(StudioProjectAtom("view-a"), {
 			replacement: {
 				...projectFn(),
 			},
@@ -153,7 +153,7 @@ it("settles publication without replaying a held return replace after newer navi
 	const stopFn = f.router.history.block({
 		enableBeforeUnload: false,
 		blockerFn: ({ nextLocation }) =>
-			nextLocation.pathname === "/desktop/studio/view-a/editor/items/list" ? heldFn() : false,
+			nextLocation.pathname === "/desktop/studio/view-a/items/list" ? heldFn() : false,
 	});
 	let pending: Promise<void> | undefined;
 	try {

@@ -13,16 +13,16 @@ import {
 } from "lucide-react";
 import { useTranslator } from "~/translation/ui/useTranslator";
 import type { SpaceDestinationSchema } from "~/space/schema/SpaceDestinationSchema";
-import { useEditorProject } from "~/authoring-session/ui/useEditorProject";
-import { EditorFormCard } from "~/editor-control/ui/EditorFormCard";
+import { useStudioProject } from "~/authoring-session/ui/useStudioProject";
+import { StudioFormCard } from "~/studio-control/ui/StudioFormCard";
 import { SectionEnd } from "~/ui/ui/SectionEnd";
-import { EditorFormSection } from "~/editor-control/ui/EditorFormSection";
-import { EditorChoiceControl } from "~/editor-control/ui/EditorChoiceControl";
+import { StudioFormSection } from "~/studio-control/ui/StudioFormSection";
+import { StudioChoiceControl } from "~/studio-control/ui/StudioChoiceControl";
 import { OutcomeControl } from "~/production-authoring/ui/OutcomeControl";
 import { SelectorControl } from "~/production-authoring/ui/SelectorControl";
-import { EditorItemReferenceControl } from "~/authoring-form/ui/EditorItemReferenceControl";
+import { StudioItemReferenceControl } from "~/authoring-form/ui/StudioItemReferenceControl";
 import { useFormValidationIssues } from "~/item-authoring/ui/useFormValidationIssues";
-import { readEditorFormValidationErrorFn } from "~/editor-control/fn/readEditorFormValidationErrorFn";
+import { readStudioFormValidationErrorFn } from "~/studio-control/fn/readStudioFormValidationErrorFn";
 import { Mx } from "~/translation/ui/Mx";
 import { match, P } from "ts-pattern";
 
@@ -39,10 +39,10 @@ export const MergeField = ({
 	readonly targetUnitsEnabled: boolean;
 }) => {
 	const translator = useTranslator();
-	const project = useEditorProject();
+	const project = useStudioProject();
 	const validationIssues = useFormValidationIssues(merge);
-	const sourceError = readEditorFormValidationErrorFn(validationIssues, "action");
-	const targetError = readEditorFormValidationErrorFn(validationIssues, "effect");
+	const sourceError = readStudioFormValidationErrorFn(validationIssues, "action");
+	const targetError = readStudioFormValidationErrorFn(validationIssues, "effect");
 	const selectedSpaceKind = match(merge)
 		.with(
 			{
@@ -107,7 +107,7 @@ export const MergeField = ({
 			(spaceMerge) => (
 				<SpaceDestinationControl
 					kindEditable={false}
-					error={readEditorFormValidationErrorFn(validationIssues, "space")}
+					error={readStudioFormValidationErrorFn(validationIssues, "space")}
 					value={spaceMerge.space}
 					onChangeFn={(space) =>
 						onChangeFn({
@@ -121,7 +121,7 @@ export const MergeField = ({
 		.otherwise((itemMerge) => (
 			<SelectorControl
 				description={<Mx label="Merge with help" />}
-				error={readEditorFormValidationErrorFn(validationIssues, "target")}
+				error={readStudioFormValidationErrorFn(validationIssues, "target")}
 				label={translator.textFn("Merge with")}
 				value={itemMerge.target}
 				onChangeFn={(target) =>
@@ -134,9 +134,9 @@ export const MergeField = ({
 		));
 	return (
 		<div className="grid gap-[var(--ak-viewport-gap)]">
-			<EditorFormCard>
+			<StudioFormCard>
 				<article className="grid grid-cols-2 items-start gap-[var(--ak-panel-padding)]">
-					<EditorChoiceControl
+					<StudioChoiceControl
 						error={
 							sourceError !== undefined &&
 							merge.action === "spend" &&
@@ -250,7 +250,7 @@ export const MergeField = ({
 						}}
 					/>
 					{destinationControl}
-					<EditorChoiceControl
+					<StudioChoiceControl
 						error={
 							targetError !== undefined &&
 							merge.effect === "spend" &&
@@ -314,9 +314,9 @@ export const MergeField = ({
 						}
 					/>
 					{merge.effect !== "replace" ? null : (
-						<EditorItemReferenceControl
+						<StudioItemReferenceControl
 							description={<Mx label="Replace by help" />}
-							error={readEditorFormValidationErrorFn(validationIssues, "result")}
+							error={readStudioFormValidationErrorFn(validationIssues, "result")}
 							label={translator.textFn("Replace by")}
 							value={merge.result}
 							onChangeFn={(result) =>
@@ -329,12 +329,12 @@ export const MergeField = ({
 					)}
 				</article>
 				<SectionEnd />
-			</EditorFormCard>
-			<EditorFormSection
+			</StudioFormCard>
+			<StudioFormSection
 				description={<Mx label="Merge outcome help" />}
 				title={translator.textFn("Merge outcome")}
 			>
-				<EditorFormCard>
+				<StudioFormCard>
 					<OutcomeControl
 						value={merge.outcome}
 						onChangeFn={(outcome) =>
@@ -344,8 +344,8 @@ export const MergeField = ({
 							})
 						}
 					/>
-				</EditorFormCard>
-			</EditorFormSection>
+				</StudioFormCard>
+			</StudioFormSection>
 		</div>
 	);
 };

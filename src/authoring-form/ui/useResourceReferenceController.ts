@@ -1,9 +1,9 @@
 import { useCallback, useMemo } from "react";
 import type { ProjectResourceSchema } from "~/project-authoring/schema/ProjectResourceSchema";
 import type { ResourceTypeSchema } from "~/game-config-resource/schema/ResourceTypeSchema";
-import type { EditorSearchOption } from "~/editor-control/type/EditorSearchOption";
-import { useEditorProject } from "~/authoring-session/ui/useEditorProject";
-import { useEditorProjectSearch } from "~/authoring-session/ui/useEditorProjectSearch";
+import type { StudioSearchOption } from "~/studio-control/type/StudioSearchOption";
+import { useStudioProject } from "~/authoring-session/ui/useStudioProject";
+import { useStudioProjectSearch } from "~/authoring-session/ui/useStudioProjectSearch";
 
 export namespace useResourceReferenceController {
 	export interface Props {
@@ -12,7 +12,7 @@ export namespace useResourceReferenceController {
 		readonly includeResourceFn?: (resource: ProjectResourceSchema.Type) => boolean;
 	}
 	export interface Output {
-		readonly options: ReadonlyArray<EditorSearchOption>;
+		readonly options: ReadonlyArray<StudioSearchOption>;
 		readonly searchFn: ((query: string) => ReadonlyArray<string>) | undefined;
 		readonly displaySelectedLabel: boolean;
 	}
@@ -24,8 +24,8 @@ export const useResourceReferenceController = ({
 	resourceType,
 	includeResourceFn,
 }: useResourceReferenceController.Props): useResourceReferenceController.Output => {
-	const project = useEditorProject();
-	const search = useEditorProjectSearch();
+	const project = useStudioProject();
+	const search = useStudioProjectSearch();
 	const searchFn = useCallback(
 		(query: string) =>
 			resourceType === undefined
@@ -54,7 +54,7 @@ export const useResourceReferenceController = ({
 							resource.uid,
 							label,
 						],
-					} satisfies EditorSearchOption;
+					} satisfies StudioSearchOption;
 				}),
 		[
 			project.resources,

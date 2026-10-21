@@ -2,8 +2,8 @@ import { McpServer, type ServerContext } from "@modelcontextprotocol/server";
 import { Deferred, Effect } from "effect";
 import { afterEach, expect, it, vi } from "vitest";
 
-import { createScopedEditorMcpOwnershipFx } from "~/authoring-mcp/fx/createScopedEditorMcpOwnershipFx";
-import { editorTestConfig } from "~test/project-authoring/support/editorTestPayload";
+import { createScopedStudioMcpOwnershipFx } from "~/authoring-mcp/fx/createScopedStudioMcpOwnershipFx";
+import { studioTestConfig } from "~test/project-authoring/support/studioTestPayload";
 import {
 	cleanupMcpHarnesses,
 	connectMcpClient,
@@ -15,15 +15,15 @@ import {
 afterEach(cleanupMcpHarnesses);
 
 const createFixtureFn = async (
-	ports: Pick<createScopedEditorMcpOwnershipFx.Props, "boardCommandFx" | "refreshProjectFx">,
+	ports: Pick<createScopedStudioMcpOwnershipFx.Props, "boardCommandFx" | "refreshProjectFx">,
 ) => {
 	const repository = await createProjectRepository();
 	const host = await createMcpHost();
 	const ownership = await Effect.runPromise(
-		createScopedEditorMcpOwnershipFx({
+		createScopedStudioMcpOwnershipFx({
 			...ports,
 			port: host.port,
-			editor: {
+			studio: {
 				type: "ready",
 				repository,
 			},
@@ -39,7 +39,7 @@ const createFixtureFn = async (
 				major: 1,
 				minor: 0,
 			},
-			config: editorTestConfig,
+			config: studioTestConfig,
 			resources: [],
 		}),
 	);

@@ -3,12 +3,12 @@ import { createFixtureFn } from "./ItemListView.shortcuts.test/fixture";
 import { useParams } from "@tanstack/react-router";
 import { act } from "react";
 import { afterEach, expect, it, vi } from "vitest";
-import { useEditorProject } from "~/authoring-session/ui/useEditorProject";
+import { useStudioProject } from "~/authoring-session/ui/useStudioProject";
 import { useItemFormNavigation } from "~/item-authoring/ui/useItemFormNavigation";
 
 let current: useItemFormNavigation.Output;
 const Probe = () => {
-	const p = useEditorProject();
+	const p = useStudioProject();
 	const { itemUid, sectionId } = useParams({
 		strict: false,
 	});
@@ -20,8 +20,7 @@ const Probe = () => {
 	});
 	return null;
 };
-const pathFn = (id = "view-a", uid = "water") =>
-	`/desktop/studio/${id}/editor/items/${uid}/form/identity`;
+const pathFn = (id = "view-a", uid = "water") => `/desktop/studio/${id}/items/${uid}/form/identity`;
 let fixture: Awaited<ReturnType<typeof createFixtureFn>> | undefined;
 afterEach(async () => {
 	await fixture?.closeFn();
@@ -29,9 +28,9 @@ afterEach(async () => {
 	vi.restoreAllMocks();
 });
 import { RendererAtomRegistry } from "~/application-runtime/atom/RendererAtomRegistry";
-import { EditorProjectAtom } from "~/authoring-session/atom/EditorProjectAtom";
+import { StudioProjectAtom } from "~/authoring-session/atom/StudioProjectAtom";
 const useItemFn = () => {
-	const item = RendererAtomRegistry.get(EditorProjectAtom("view-a"))?.config.itemById.get(
+	const item = RendererAtomRegistry.get(StudioProjectAtom("view-a"))?.config.itemById.get(
 		"water",
 	);
 	if (!item) throw Error("Missing Item.");
@@ -45,7 +44,7 @@ it("preserves an own-publication Saved return and rejects held history return af
 	const f = fixture;
 	const old = current;
 	const item = useItemFn();
-	const atom = EditorProjectAtom("view-a");
+	const atom = StudioProjectAtom("view-a");
 	const p = RendererAtomRegistry.get(atom);
 	if (!p) throw Error("Missing project.");
 	await act(async () =>
@@ -58,7 +57,7 @@ it("preserves an own-publication Saved return and rejects held history return af
 	);
 	await act(async () => old.onSavedFn(item));
 	expect(f.router.state.location.pathname).toBe(
-		"/desktop/studio/view-a/editor/items/water/detail/identity",
+		"/desktop/studio/view-a/items/water/detail/identity",
 	);
 	await f.navigateFn(pathFn());
 	const gate = Promise.withResolvers<boolean>();

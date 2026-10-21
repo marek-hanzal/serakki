@@ -5,7 +5,7 @@ import { validateItemLineUidsFn } from "~/game-config-validation/fn/validateItem
 import { ProjectRepositoryError } from "~/project-authoring/error/ProjectRepositoryError";
 import { type ProjectRepositoryOperation } from "~/project-authoring/type/ProjectRepositoryOperation";
 
-/** Identity collisions cannot enter a live Editor project, even while other gameplay facts are unfinished. */
+/** Identity collisions cannot enter a live Studio project, even while other gameplay facts are unfinished. */
 export const assertUniqueLineUidsFx = Effect.fn("assertUniqueLineUidsFx")(function* (
 	config: GameConfig,
 	operation: ProjectRepositoryOperation,

@@ -48,9 +48,9 @@ export const GraphQuerySchema = z
 			});
 	})
 	.meta({
-		$id: "urn:serakki:schema:graph:editor-query-input",
-		title: "Editor graph query",
-		description: "Internal bounded queries for Editor relationship details and counts.",
+		$id: "urn:serakki:schema:graph:studio-query-input",
+		title: "Studio graph query",
+		description: "Internal bounded queries for Studio relationship details and counts.",
 	});
 export type GraphQuerySchema = typeof GraphQuerySchema;
 export namespace GraphQuerySchema {

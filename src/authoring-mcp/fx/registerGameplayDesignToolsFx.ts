@@ -3,7 +3,7 @@ import { createCatalogInputSchemaFn } from "~/authoring-mcp/tool/createCatalogIn
 import { AuthoredSpaceSchema } from "~/space/schema/AuthoredSpaceSchema";
 import { AudioCollectionInputSchema } from "~/authoring-mcp/schema/AudioCollectionInputSchema";
 import { readAudioCollectionTextFn } from "~/authoring-mcp/fn/readAudioCollectionTextFn";
-import { EditorToolAnnotations } from "~/authoring-mcp/constant/EditorToolAnnotations";
+import { StudioToolAnnotations } from "~/authoring-mcp/constant/StudioToolAnnotations";
 import { formatVersionFn } from "~/game-version/fn/formatVersionFn";
 import type { CallToolResult, McpServer } from "@modelcontextprotocol/server";
 import { Effect } from "effect";
@@ -12,7 +12,7 @@ import { z } from "zod";
 import type { ProjectRepository } from "~/project-authoring/service/ProjectRepository";
 import { TitleSchema } from "~/game-value/schema/TitleSchema";
 import { IdSchema } from "~/game-value/schema/IdSchema";
-import { EditorProjectSizeSchema } from "~/project-authoring/schema/EditorProjectSizeSchema";
+import { StudioProjectSizeSchema } from "~/project-authoring/schema/StudioProjectSizeSchema";
 import { deleteItemFx } from "~/authoring-mcp/fx/deleteItemFx";
 import { EditProjectInputSchema } from "~/authoring-mcp/schema/EditProjectInputSchema";
 import { JsonToolInputSchema } from "~/authoring-mcp/schema/JsonToolInputSchema";
@@ -93,7 +93,7 @@ const DeleteItemInputSchema = z
 const EditProjectLayoutInputSchema = z
 	.object({
 		revision: McpProjectRevisionSchema,
-		board: EditorProjectSizeSchema.describe("The complete replacement board size."),
+		board: StudioProjectSizeSchema.describe("The complete replacement board size."),
 	})
 	.strict()
 	.meta({
@@ -195,7 +195,7 @@ export const registerGameplayDesignToolsFx = Effect.fn("registerGameplayDesignTo
 	server.registerTool(
 		"audio_collection",
 		{
-			annotations: EditorToolAnnotations.readOnly,
+			annotations: StudioToolAnnotations.readOnly,
 			description:
 				"Find audio resource UIDs and titles with fuzzy search and pagination. Required type: music or sfx.",
 			inputSchema: createCatalogInputSchemaFn(AudioCollectionInputSchema),
@@ -210,7 +210,7 @@ export const registerGameplayDesignToolsFx = Effect.fn("registerGameplayDesignTo
 	server.registerTool(
 		"project_json",
 		{
-			annotations: EditorToolAnnotations.readOnly,
+			annotations: StudioToolAnnotations.readOnly,
 			description:
 				"Read complete non-item project config and revision as JSON; use item_read (format json) or template_read (format json) for focused documents.",
 			inputSchema: createCatalogInputSchemaFn(ProjectConfigInputSchema),
@@ -220,7 +220,7 @@ export const registerGameplayDesignToolsFx = Effect.fn("registerGameplayDesignTo
 	server.registerTool(
 		"edit_project",
 		{
-			annotations: EditorToolAnnotations.replace,
+			annotations: StudioToolAnnotations.replace,
 			description: `Replace supplied non-item sections; omitted sections stay unchanged, null clears Music/SFX. Read project_json and preserve unchanged values within replaced sections. Required revision; immutable meta.id. Input schema: ${JSON.stringify(editProjectInputSchemaId)}.`,
 			inputSchema: createCatalogInputSchemaFn(JsonToolInputSchema),
 		},
@@ -245,7 +245,7 @@ export const registerGameplayDesignToolsFx = Effect.fn("registerGameplayDesignTo
 	server.registerTool(
 		"edit_project_layout",
 		{
-			annotations: EditorToolAnnotations.guardedReplace,
+			annotations: StudioToolAnnotations.guardedReplace,
 			description:
 				"Change fallback/new-template dimensions at revision from project_json; existing Templates retain their dimensions.",
 			inputSchema: createCatalogInputSchemaFn(EditProjectLayoutInputSchema),
@@ -268,7 +268,7 @@ export const registerGameplayDesignToolsFx = Effect.fn("registerGameplayDesignTo
 	server.registerTool(
 		"set_start_space",
 		{
-			annotations: EditorToolAnnotations.guardedReplace,
+			annotations: StudioToolAnnotations.guardedReplace,
 			description:
 				"Assign an existing Template to an initial Space at revision from template_collection or project_json.",
 			inputSchema: createCatalogInputSchemaFn(SetStartSpaceInputSchema),
@@ -295,7 +295,7 @@ export const registerGameplayDesignToolsFx = Effect.fn("registerGameplayDesignTo
 	server.registerTool(
 		"remove_start_space",
 		{
-			annotations: EditorToolAnnotations.guardedReplace,
+			annotations: StudioToolAnnotations.guardedReplace,
 			description:
 				"Remove one initial Space assignment at revision from project_json. Template remains; the Space starts empty with fallback dimensions.",
 			inputSchema: createCatalogInputSchemaFn(RemoveStartSpaceInputSchema),
@@ -321,7 +321,7 @@ export const registerGameplayDesignToolsFx = Effect.fn("registerGameplayDesignTo
 	server.registerTool(
 		"validate_project",
 		{
-			annotations: EditorToolAnnotations.readOnly,
+			annotations: StudioToolAnnotations.readOnly,
 			description:
 				"Validate saved gameplay semantics and resource references; returns text diagnostics. Does not re-decode AVIF bytes.",
 			inputSchema: createCatalogInputSchemaFn(ValidateProjectInputSchema),
@@ -338,7 +338,7 @@ export const registerGameplayDesignToolsFx = Effect.fn("registerGameplayDesignTo
 	server.registerTool(
 		"rename_item",
 		{
-			annotations: EditorToolAnnotations.replace,
+			annotations: StudioToolAnnotations.replace,
 			description:
 				"Rename an Item title, preserving UID. Optional revision rejects a stale preceding read.",
 			inputSchema: createCatalogInputSchemaFn(RenameItemInputSchema),
@@ -362,7 +362,7 @@ export const registerGameplayDesignToolsFx = Effect.fn("registerGameplayDesignTo
 	server.registerTool(
 		"item_delete_impact",
 		{
-			annotations: EditorToolAnnotations.readOnly,
+			annotations: StudioToolAnnotations.readOnly,
 			description:
 				"Preview safe-deletion blockers and force cleanup. Read immediately before delete_item and copy its revision.",
 			inputSchema: createCatalogInputSchemaFn(ItemDeleteImpactInputSchema),
@@ -377,7 +377,7 @@ export const registerGameplayDesignToolsFx = Effect.fn("registerGameplayDesignTo
 	server.registerTool(
 		"delete_item",
 		{
-			annotations: EditorToolAnnotations.guardedReplace,
+			annotations: StudioToolAnnotations.guardedReplace,
 			description:
 				"Delete at revision from item_delete_impact. Safe mode rejects references; force removes the previewed referencing structures in one best-effort project write.",
 			inputSchema: createCatalogInputSchemaFn(DeleteItemInputSchema),

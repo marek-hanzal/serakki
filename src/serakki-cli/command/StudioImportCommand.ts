@@ -1,0 +1,107 @@
+import { basename, resolve } from "node:path";
+import { Console, Effect } from "effect";
+import { Argument, CliError, Command, Flag } from "effect/cli";
+
+import { resolveSerakkiUserDataPathsFx } from "~/application-data/fx/resolveSerakkiUserDataPathsFx";
+import { IdSchema } from "~/game-value/schema/IdSchema";
+import { createFilesystemStudioProjectRepositoryFx } from "~/project-authoring/fx/createFilesystemStudioProjectRepositoryFx";
+import { importStudioSelectedResourceFilesFx } from "~/resource-authoring/fx/importStudioSelectedResourceFilesFx";
+import { requestStudioCliImportFx } from "~/resource-authoring/fx/requestStudioCliImportFx";
+import { ResourceImportLimit } from "~/resource-authoring/constant/ResourceImportLimit";
+import type { StudioCliImportSchema } from "~/resource-authoring/schema/StudioCliImportSchema";
+
+const toUserErrorFn = (cause: unknown) =>
+	new CliError.UserError({
+		cause,
+		userMessage: cause instanceof Error ? cause.message : "Studio resource import failed.",
+	});
+
+const importFilesFx = Effect.fn("importStudioFilesCliFx")(function* ({
+	files,
+	projectId: candidate,
+	type,
+}: {
+	readonly files: ReadonlyArray<string>;
+	readonly projectId: string;
+	readonly type: StudioCliImportSchema.Type["type"];
+}) {
+	if (files.length > ResourceImportLimit)
+		return yield* Effect.fail(
+			new Error(`Select at most ${ResourceImportLimit} files to import.`),
+		);
+	const projectId = yield* Effect.try({
+		try: () => IdSchema.parse(candidate),
+		catch: (cause) => cause,
+	});
+	const paths = yield* resolveSerakkiUserDataPathsFx;
+	const request = {
+		files: files.map((file) => ({
+			name: basename(file),
+			path: resolve(file),
+		})),
+		projectId,
+		type,
+	};
+	const live = yield* requestStudioCliImportFx({
+		runtimeMetadataPath: paths.studio.runtime,
+		request,
+	});
+	if (live !== null) {
+		yield* Console.log(live.resources.map(({ uid, title }) => `${title}\t${uid}`).join("\n"));
+		return;
+	}
+	return yield* Effect.scoped(
+		Effect.gen(function* () {
+			const repository = yield* Effect.acquireRelease(
+				createFilesystemStudioProjectRepositoryFx({
+					catalogPath: paths.studio.catalog,
+					projectsRoot: paths.studio.projects,
+				}),
+				(repository) => repository.closeFx,
+			);
+			const imported = yield* importStudioSelectedResourceFilesFx({
+				...request,
+				repository,
+			});
+			yield* repository.awaitIdleFx;
+			yield* Console.log(
+				imported.resources.map(({ uid, title }) => `${title}\t${uid}`).join("\n"),
+			);
+		}),
+	);
+});
+
+const importTypeCommandFn = (type: StudioCliImportSchema.Type["type"]) =>
+	Command.make(
+		type,
+		{
+			projectId: Argument.String("projectId"),
+			files: Flag.String("file").pipe(
+				Flag.atLeast(1),
+				Flag.withDescription("Source file to import; repeat --file for multiple files."),
+			),
+		},
+		({ projectId, files }) =>
+			importFilesFx({
+				files,
+				projectId,
+				type,
+			}).pipe(Effect.mapError(toUserErrorFn)),
+	).pipe(
+		Command.withDescription(
+			`Import up to ${ResourceImportLimit} PNG, WebP or AVIF files; PNG/WebP become lossless AVIF.${type === "artwork" ? " Artwork must be square." : ""}`,
+		),
+	);
+
+export const StudioImportCommand = Command.make("import")
+	.pipe(
+		Command.withSubcommands([
+			importTypeCommandFn("artwork"),
+			importTypeCommandFn("image"),
+		]),
+	)
+	.pipe(
+		Command.withDescription(
+			"Import local Artwork and Images into a Studio project by project ID.",
+		),
+	);

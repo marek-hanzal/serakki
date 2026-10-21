@@ -56,7 +56,7 @@ const writeBuildFileFx = Effect.fn("buildGameDirectoryFx.writeBuildFileFx")(func
 	});
 });
 
-/** Compiles private Editor sources into one configuration and flat media inventory. */
+/** Compiles private Studio sources into one configuration and flat media inventory. */
 export const buildGameDirectoryFx = Effect.fn("buildGameDirectoryFx")(function* ({
 	input,
 	skipValidation,

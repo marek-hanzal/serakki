@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useEditorProject } from "~/authoring-session/ui/useEditorProject";
+import { useStudioProject } from "~/authoring-session/ui/useStudioProject";
 import type { TemplateSchema } from "~/board-template/schema/TemplateSchema";
 import { readItemTemplateReferencesFn } from "~/game-config-validation/fn/readItemTemplateReferencesFn";
 import { useTemplateCommands } from "~/template-authoring/ui/useTemplateCommands";
@@ -21,7 +21,7 @@ export namespace useTemplatesController {
 
 /** Keeps catalog view intent while projecting each canonical publication; commands retain settlement. */
 export const useTemplatesController = (): useTemplatesController.Output => {
-	const project = useEditorProject();
+	const project = useStudioProject();
 	const {
 		pendingUid: copyPendingUid,
 		error: copyError,

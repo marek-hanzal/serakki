@@ -318,7 +318,7 @@ export const createMcpDiagnosticHandlerFx = Effect.fn("createMcpDiagnosticHandle
 			const context = `Call: ${call}\nRequest ID: ${JSON.stringify(body.id)?.slice(0, 256)}\nProject: ${JSON.stringify(readProjectContextFn())}\nTool: ${JSON.stringify(tool.slice(0, 160))}`;
 			await writeFn({
 				level: "info",
-				message: "Editor MCP tool started",
+				message: "Studio MCP tool started",
 				body: `${context}\nArguments: ${toolArgumentsSummaryFn(tool, params.arguments)}`,
 			});
 			try {
@@ -336,14 +336,14 @@ export const createMcpDiagnosticHandlerFx = Effect.fn("createMcpDiagnosticHandle
 								summary.outcome === "tool error" || !response.ok
 									? "warning"
 									: "info",
-							message: "Editor MCP tool completed",
+							message: "Studio MCP tool completed",
 							body: `${context}\nHTTP: ${response.status}\nDuration ms: ${clock.currentTimeMillisUnsafe() - startedAt}\nOutcome: ${summary.outcome}\n${summary.detail}`,
 						});
 					})
 					.catch(() =>
 						writeFn({
 							level: "warning",
-							message: "Editor MCP response observation failed",
+							message: "Studio MCP response observation failed",
 							body: context,
 						}),
 					);
@@ -351,7 +351,7 @@ export const createMcpDiagnosticHandlerFx = Effect.fn("createMcpDiagnosticHandle
 			} catch (cause) {
 				await writeFn({
 					level: "error",
-					message: "Editor MCP transport failed",
+					message: "Studio MCP transport failed",
 					body: `${context}\nDuration ms: ${clock.currentTimeMillisUnsafe() - startedAt}\n${graph && cause instanceof Error ? cause.message.slice(0, MAX_DETAIL_LENGTH) : "Transport failure"}`,
 				});
 				throw cause;

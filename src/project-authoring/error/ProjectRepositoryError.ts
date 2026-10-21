@@ -2,8 +2,8 @@ import { Data } from "effect";
 import type { GameDiagnosticsSchema } from "~/game-config-diagnostic/schema/GameDiagnosticsSchema";
 import type { ProjectRepositoryOperation } from "~/project-authoring/type/ProjectRepositoryOperation";
 
-/** One canonical editor-project repository operation failed. */
-export class ProjectRepositoryError extends Data.TaggedError("EditorProjectRepositoryError")<{
+/** One canonical studio-project repository operation failed. */
+export class ProjectRepositoryError extends Data.TaggedError("StudioProjectRepositoryError")<{
 	readonly operation: ProjectRepositoryOperation;
 	readonly reason?: "revision-conflict" | "published-id";
 	readonly message: string;

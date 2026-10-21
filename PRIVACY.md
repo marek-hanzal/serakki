@@ -2,13 +2,13 @@
 
 Last updated: 2026-10-21
 
-> Serakki does not use advertising trackers or visitor analytics. Hosted accounts use essential sign-in sessions, and Hub, Game and Studio store the account, license, project, save and settings data needed to provide their functions. Hosted applications do not upload client diagnostic logs or failure snapshots. The desktop Serakki Mini, full game and Editor keep their files and diagnostics locally unless you choose to share them. This policy explains these different uses and your rights.
+> Serakki does not use advertising trackers or visitor analytics. Hosted accounts use essential sign-in sessions, and Hub, Game and Studio store the account, license, project, save and settings data needed to provide their functions. Hosted applications do not upload client diagnostic logs or failure snapshots. The desktop Serakki Mini, full game and Studio keep their files and diagnostics locally unless you choose to share them. This policy explains these different uses and your rights.
 
 ## 1. Who is responsible
 
 I am Marek Hanzal, a self-employed individual (sole trader), identification number (IČO) 87911418, with my business address at Mezirolí 309, 362 25 Nová Role, Czechia. You can contact me about privacy at support@serakki.dev or by post at this address.
 
-I am the controller of personal data processed to provide Serakki accounts and hosted applications, handle enquiries and support, protect the Service and meet legal obligations. This policy covers serakki.dev and its hosted Hub, Game and Studio applications, their supporting hosted functions, Serakki Mini, the full desktop Serakki game and its Editor. External hosting, stores and communication platforms have their own responsibilities and privacy notices.
+I am the controller of personal data processed to provide Serakki accounts and hosted applications, handle enquiries and support, protect the Service and meet legal obligations. This policy covers serakki.dev and its hosted Hub, Game and Studio applications, their supporting hosted functions, Serakki Mini, the full desktop Serakki game and its Studio. External hosting, stores and communication platforms have their own responsibilities and privacy notices.
 
 ## 2. Website previews and essential sign-in storage
 
@@ -48,11 +48,11 @@ Session and license checks determine technical access to the requested product b
 
 ## 5. Offline applications and local files
 
-The desktop Serakki Mini, full game and Editor do not automatically send me usage data, gameplay history, diagnostic reports or your files. Local desktop play does not require a Serakki hosted-service account. Saves, settings, authored projects and imported resources are stored locally, not uploaded to the hosted Service merely because you play or author on desktop.
+The desktop Serakki Mini, full game and Studio do not automatically send me usage data, gameplay history, diagnostic reports or your files. Local desktop play does not require a Serakki hosted-service account. Saves, settings, authored projects and imported resources are stored locally, not uploaded to the hosted Service merely because you play or author on desktop.
 
 The applications automatically write local technical logs for troubleshooting. A failed game session can also leave a local incident snapshot with game data. These files stay on your device unless you share them. New technical log and incident-text writes apply best-effort filesystem-path masking before storage, for ordinary desktop use. The known application installation and Serakki data directories are replaced with named placeholders, preserving relative suffixes. Other filesystem paths or differently represented paths may remain. Existing files are not rewritten. Local logging is separate from the voluntary Export Diagnostics action described below.
 
-Your operating system, store client or a backup/synchronisation service you use may process local files under its own settings. Optional Editor agent connections are described in section 11.
+Your operating system, store client or a backup/synchronisation service you use may process local files under its own settings. Optional Studio agent connections are described in section 11.
 
 ## 6. What desktop Export Diagnostics contains
 
@@ -61,14 +61,14 @@ Export Diagnostics in the application menu opens a save dialog and creates a ZIP
 The archive contains the following:
 
 - A manifest with the export time, application version, operating-system platform and release, CPU architecture, and display dimensions and scale factor.
-- Filtered support logs: timestamps, severity and technical summaries; for installed games and Editor Board sessions, session identifiers, game/package or project versions, gameplay events and performance or failure information needed to reproduce a problem. Session identifiers are not an account or a persistent player identifier.
+- Filtered support logs: timestamps, severity and technical summaries; for installed games and Studio Board sessions, session identifiers, game/package or project versions, gameplay events and performance or failure information needed to reproduce a problem. Session identifiers are not an account or a persistent player identifier.
 - The last played game's package identifier, version and content hash, plus its available save slots and backups. Saves contain gameplay progress, state and authored game content.
 
 ## 7. What the standard desktop export leaves out
 
-The standard ZIP does not include game packages or artwork/audio bundles, private Editor project files, detailed application logs, MCP tool logs or the local incident snapshot. It includes the support-log files and last-played game saves described above.
+The standard ZIP does not include game packages or artwork/audio bundles, private Studio project files, detailed application logs, MCP tool logs or the local incident snapshot. It includes the support-log files and last-played game saves described above.
 
-Detailed error bodies are omitted from the support log. Structured support events redact fields designated for email addresses, paths, project identifiers, credentials, tokens and raw errors. Installed-game and Editor Board support logs can still contain authored Item and production Line names and identifiers, gameplay events and state; saves can contain authored game content. Excluding complete Editor project files does not remove this content from the technical evidence. The export is designed for technical troubleshooting, not to collect contact details or sensitive personal data. This filtering is not a guarantee that every possible piece of personal information is removed. An archive may constitute personal data in my support records when associated with its sender.
+Detailed error bodies are omitted from the support log. Structured support events redact fields designated for email addresses, paths, project identifiers, credentials, tokens and raw errors. Installed-game and Studio Board support logs can still contain authored Item and production Line names and identifiers, gameplay events and state; saves can contain authored game content. Excluding complete Studio project files does not remove this content from the technical evidence. The export is designed for technical troubleshooting, not to collect contact details or sensitive personal data. This filtering is not a guarantee that every possible piece of personal information is removed. An archive may constitute personal data in my support records when associated with its sender.
 
 Review files before sharing them, including authored content in support logs and saves. Detailed local logs can contain raw error details, with best-effort filesystem-path masking in new writes. Older logs and files you attach separately may contain filesystem paths or complete project files that the standard export excludes. Captured game configurations and saves retain their exact replay content and are not text-filtered. Do not send passwords, access tokens or unnecessary personal information.
 
@@ -98,7 +98,7 @@ I use a personal OpenAI account with contributions to model improvement enabled.
 
 ## 11. Optional agents and external services
 
-The desktop Editor can connect to an agent through MCP if you enable and configure it. A connected client can receive project information, artwork previews and Board screenshots, and use the tools you make available. A remote connection can also involve a tunnel provider. Those connections are your explicit choice; they are not telemetry sent to me. The connected agent and other providers may process the supplied content under their own terms and privacy policies.
+The desktop Studio can connect to an agent through MCP if you enable and configure it. A connected client can receive project information, artwork previews and Board screenshots, and use the tools you make available. A remote connection can also involve a tunnel provider. Those connections are your explicit choice; they are not telemetry sent to me. The connected agent and other providers may process the supplied content under their own terms and privacy policies.
 
 Links to Discord, YouTube, Steam, GitHub and other websites open external services. Store purchases and accounts are handled by the store. These providers process information under their own privacy notices when you use their services.
 

@@ -1,7 +1,7 @@
-import { useStudioEntry } from "~/editor-entry/ui/useStudioEntry";
+import { useStudioEntry } from "~/studio-entry/ui/useStudioEntry";
 import { match, P } from "ts-pattern";
-import { useEditorProject } from "~/authoring-session/ui/useEditorProject";
-import { EditorItemThumbnail } from "~/authoring-form/ui/EditorItemThumbnail";
+import { useStudioProject } from "~/authoring-session/ui/useStudioProject";
+import { StudioItemThumbnail } from "~/authoring-form/ui/StudioItemThumbnail";
 import type { GraphNode } from "~/graph/type/GraphNode";
 import { useTranslator } from "~/translation/ui/useTranslator";
 import { ButtonLink } from "~/ui/ui/ButtonLink";
@@ -16,7 +16,7 @@ export const GraphNodeReference = ({
 }) => {
 	const studioEntry = useStudioEntry();
 
-	const project = useEditorProject();
+	const project = useStudioProject();
 	const translator = useTranslator();
 	const item = id.startsWith("item:") ? project.config.itemById.get(id.slice(5)) : undefined;
 	const inventoryTemplateUid = id.startsWith("space:inventory:") ? id.slice(16) : undefined;
@@ -34,7 +34,7 @@ export const GraphNodeReference = ({
 				data-action={`open item ${item.uid}`}
 				from={studioEntry}
 				className={className}
-				to="./editor/items/$itemUid/detail/$sectionId"
+				to="./items/$itemUid/detail/$sectionId"
 				params={{
 					projectId: project.projectId,
 					itemUid: item.uid,
@@ -42,7 +42,7 @@ export const GraphNodeReference = ({
 				}}
 				search={{}}
 			>
-				<EditorItemThumbnail
+				<StudioItemThumbnail
 					resourceUids={item.artwork.default}
 					size="input"
 				/>

@@ -143,7 +143,7 @@ it.each([
 	const fixture = await createBrowserAccountFixtureFn();
 	try {
 		const url = await Effect.runPromise(
-			fixture.files.urlFx("editor/projects/a/music/theme.ogg", "version-A"),
+			fixture.files.urlFx("studio/projects/a/music/theme.ogg", "version-A"),
 		);
 		expect(fixture.mediaGrantFx).not.toHaveBeenCalled();
 		const consumeFn = vi.fn((value: string) => Effect.succeed(value));
@@ -151,7 +151,7 @@ it.each([
 		if (warm) {
 			const first = new URL(await Effect.runPromise(readFx));
 			expect(first.origin).toBe("https://private.example.test");
-			expect(first.pathname.endsWith("/account-A/editor/projects/a/music/theme.ogg")).toBe(
+			expect(first.pathname.endsWith("/account-A/studio/projects/a/music/theme.ogg")).toBe(
 				true,
 			);
 			expect(first.search).toBe("");

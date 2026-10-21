@@ -100,7 +100,7 @@ it("keeps one catalog across HTTP requests while a new listener captures its own
 		content: [
 			{
 				type: "text",
-				text: 'Editor operation failed: Schema "catalog.Missing" is not registered.',
+				text: 'Studio operation failed: Schema "catalog.Missing" is not registered.',
 			},
 		],
 	});

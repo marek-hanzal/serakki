@@ -104,9 +104,9 @@ it("captures exact game identity and resources for the requesting HTTP client an
 	const app = createDataApiTestFn({
 		games: games,
 		isClientActiveFn: () => true,
-		editorProjects: {
+		studioProjects: {
 			type: "unavailable",
-			message: "No editor",
+			message: "No studio",
 		},
 		clientId: "owner",
 	});
@@ -194,9 +194,9 @@ it("retires a stale acquisition without releasing a successor from the same HTTP
 					Effect.tap(() => Effect.promise(() => gate)),
 				),
 		},
-		editorProjects: {
+		studioProjects: {
 			type: "unavailable",
-			message: "No editor",
+			message: "No studio",
 		},
 		clientId: "owner",
 		isClientActiveFn: () => active,

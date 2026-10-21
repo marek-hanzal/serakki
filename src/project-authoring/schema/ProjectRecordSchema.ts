@@ -22,8 +22,8 @@ export const ProjectRecordSchema = z
 		],
 	})
 	.meta({
-		id: "EditorProjectRecordSchema",
-		description: "One canonical editor project value.",
+		id: "StudioProjectRecordSchema",
+		description: "One canonical Studio project value.",
 	});
 
 export type ProjectRecordSchema = typeof ProjectRecordSchema;

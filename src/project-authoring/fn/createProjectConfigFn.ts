@@ -5,7 +5,7 @@ import type { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import { ProjectAvatarKeys } from "~/project-authoring/constant/ProjectAvatarKeys";
 import { type ProjectFormSchema } from "~/project-authoring/schema/ProjectFormSchema";
 
-/** Projects the Editor's complete form values into one canonical project config. */
+/** Projects the Studio's complete form values into one canonical project config. */
 export const createProjectConfigFn = (
 	project: Pick<ProjectPayloadSchema.Type, "config">,
 	value: ProjectFormSchema.Type,

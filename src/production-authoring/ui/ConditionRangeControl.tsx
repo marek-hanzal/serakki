@@ -1,5 +1,5 @@
 import type { RangeSchema } from "~/production-condition/schema/RangeSchema";
-import { EditorNumberControl } from "~/editor-control/ui/EditorNumberControl";
+import { StudioNumberControl } from "~/studio-control/ui/StudioNumberControl";
 import { useTranslator } from "~/translation/ui/useTranslator";
 
 /** Clears either count bound independently; canonical form admission rejects an empty range. */
@@ -17,7 +17,7 @@ export const ConditionRangeControl = ({
 	const translator = useTranslator();
 	return (
 		<div className="grid grid-cols-2 gap-3">
-			<EditorNumberControl
+			<StudioNumberControl
 				label={translator.textFn("Minimum count")}
 				required={false}
 				min={0}
@@ -37,7 +37,7 @@ export const ConditionRangeControl = ({
 					});
 				}}
 			/>
-			<EditorNumberControl
+			<StudioNumberControl
 				label={translator.textFn("Maximum count")}
 				required={false}
 				min={0}

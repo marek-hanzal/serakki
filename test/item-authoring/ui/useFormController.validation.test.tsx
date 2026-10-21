@@ -8,8 +8,8 @@ import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
 import { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import { createFixture, projectAtom } from "./useFormController.validation.test/fixture";
 
-vi.mock("~/authoring-session/ui/useEditorProject", () => ({
-	useEditorProject: () => {
+vi.mock("~/authoring-session/ui/useStudioProject", () => ({
+	useStudioProject: () => {
 		const project = useAtomValue(projectAtom);
 		if (project === undefined) throw new Error("Missing form validation project.");
 		return project;

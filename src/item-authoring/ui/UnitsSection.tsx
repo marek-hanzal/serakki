@@ -1,9 +1,9 @@
 import { BatteryMedium } from "lucide-react";
-import { EditorCapabilityStatus } from "~/editor-control/ui/EditorCapabilityStatus";
-import { EditorFormCard } from "~/editor-control/ui/EditorFormCard";
-import { EditorFormSectionDivider } from "~/editor-control/ui/EditorFormSectionDivider";
-import { EditorNumberControl } from "~/editor-control/ui/EditorNumberControl";
-import { readEditorFieldErrorFn } from "~/editor-control/fn/readEditorFieldErrorFn";
+import { StudioCapabilityStatus } from "~/studio-control/ui/StudioCapabilityStatus";
+import { StudioFormCard } from "~/studio-control/ui/StudioFormCard";
+import { StudioFormSectionDivider } from "~/studio-control/ui/StudioFormSectionDivider";
+import { StudioNumberControl } from "~/studio-control/ui/StudioNumberControl";
+import { readStudioFieldErrorFn } from "~/studio-control/fn/readStudioFieldErrorFn";
 import { ProductionLinesSection } from "~/item-authoring/ui/ProductionLinesSection";
 import { useFormSession } from "~/item-authoring/ui/useFormSession";
 import { SectionEnd } from "~/ui/ui/SectionEnd";
@@ -17,12 +17,12 @@ export const UnitsSection = () => {
 	return (
 		<div
 			className="grid gap-[var(--ak-viewport-gap)]"
-			data-ui="EditorUnitsSection"
+			data-ui="StudioUnitsSection"
 		>
 			<form.Subscribe selector={(state) => state.values.units}>
 				{(units) =>
 					units === undefined ? (
-						<EditorCapabilityStatus
+						<StudioCapabilityStatus
 							icon={BatteryMedium}
 							title={translator.textFn("No Units configured")}
 							summary={translator.textFn("Item units empty title")}
@@ -36,11 +36,11 @@ export const UnitsSection = () => {
 						/>
 					) : (
 						<div className="grid gap-[var(--ak-viewport-gap)]">
-							<EditorFormCard>
-								<EditorFormSectionDivider title={translator.textFn("Units")} />
+							<StudioFormCard>
+								<StudioFormSectionDivider title={translator.textFn("Units")} />
 								<form.AppField name="units.amount">
 									{(field) => (
-										<EditorNumberControl
+										<StudioNumberControl
 											label={translator.textFn("Units")}
 											description={<Mx label="Initial units help" />}
 											name={field.name}
@@ -48,7 +48,7 @@ export const UnitsSection = () => {
 											min={1}
 											step={1}
 											required
-											error={readEditorFieldErrorFn(field.state.meta.errors)}
+											error={readStudioFieldErrorFn(field.state.meta.errors)}
 											onBlurFn={field.handleBlur}
 											onChangeFn={(amount) =>
 												form.setFieldValue("units", {
@@ -59,7 +59,7 @@ export const UnitsSection = () => {
 									)}
 								</form.AppField>
 								<SectionEnd />
-							</EditorFormCard>
+							</StudioFormCard>
 							<ProductionLinesSection kind="units" />
 						</div>
 					)

@@ -15,14 +15,14 @@ describe("known diagnostic roots", () => {
 		];
 		const text = `at ${roots[0].path}\\resources\\app.asar:12:3\nsave ${roots[1].path}\\game\\current.serasave\n${JSON.stringify(
 			{
-				file: `${roots[1].path}\\editor\\project.json`,
+				file: `${roots[1].path}\\studio\\project.json`,
 			},
 		)}`;
 		const safe = redactDiagnosticPathsFn(text, roots);
 		expect(safe).not.toContain("Synthetic");
 		expect(safe).toContain("<app-root>\\resources\\app.asar:12:3");
 		expect(safe).toContain("<data-root>\\game\\current.serasave");
-		expect(safe).toContain('"file":"<data-root>\\\\editor\\\\project.json"');
+		expect(safe).toContain('"file":"<data-root>\\\\studio\\\\project.json"');
 	});
 
 	it("replaces the longer root first when the installation is inside the data directory", () => {

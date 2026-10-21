@@ -120,11 +120,11 @@
 ::view-transition-group(serakki-action-progress),
 ::view-transition-group(serakki-settings-content),
 ::view-transition-group(serakki-game-board),
-::view-transition-group(serakki-editor-game-board),
-::view-transition-group(serakki-editor-shell),
-::view-transition-group(serakki-editor-navigation),
-::view-transition-group(serakki-editor-section-navigation),
-::view-transition-group(serakki-editor-content),
+::view-transition-group(serakki-studio-game-board),
+::view-transition-group(serakki-studio-shell),
+::view-transition-group(serakki-studio-navigation),
+::view-transition-group(serakki-studio-section-navigation),
+::view-transition-group(serakki-studio-content),
 ::view-transition-group(serakki-game-menu-backdrop),
 ::view-transition-group(serakki-game-menu-dialog) {
 	animation-duration: 520ms;
@@ -136,11 +136,11 @@
 }
 
 ::view-transition-group(serakki-game-board),
-::view-transition-group(serakki-editor-shell) {
+::view-transition-group(serakki-studio-shell) {
 	z-index: 10;
 }
 
-::view-transition-group(serakki-editor-game-board) {
+::view-transition-group(serakki-studio-game-board) {
 	z-index: 21;
 }
 
@@ -168,15 +168,15 @@
 	z-index: 45;
 }
 
-::view-transition-group(serakki-editor-navigation) {
+::view-transition-group(serakki-studio-navigation) {
 	z-index: 30;
 }
 
-::view-transition-group(serakki-editor-section-navigation) {
+::view-transition-group(serakki-studio-section-navigation) {
 	z-index: 25;
 }
 
-::view-transition-group(serakki-editor-content) {
+::view-transition-group(serakki-studio-content) {
 	z-index: 20;
 }
 
@@ -211,16 +211,16 @@
 ::view-transition-new(serakki-settings-content),
 ::view-transition-old(serakki-game-board),
 ::view-transition-new(serakki-game-board),
-::view-transition-old(serakki-editor-game-board),
-::view-transition-new(serakki-editor-game-board),
-::view-transition-old(serakki-editor-shell),
-::view-transition-new(serakki-editor-shell),
-::view-transition-old(serakki-editor-navigation),
-::view-transition-new(serakki-editor-navigation),
-::view-transition-old(serakki-editor-section-navigation),
-::view-transition-new(serakki-editor-section-navigation),
-::view-transition-old(serakki-editor-content),
-::view-transition-new(serakki-editor-content),
+::view-transition-old(serakki-studio-game-board),
+::view-transition-new(serakki-studio-game-board),
+::view-transition-old(serakki-studio-shell),
+::view-transition-new(serakki-studio-shell),
+::view-transition-old(serakki-studio-navigation),
+::view-transition-new(serakki-studio-navigation),
+::view-transition-old(serakki-studio-section-navigation),
+::view-transition-new(serakki-studio-section-navigation),
+::view-transition-old(serakki-studio-content),
+::view-transition-new(serakki-studio-content),
 ::view-transition-old(serakki-game-menu-backdrop),
 ::view-transition-new(serakki-game-menu-backdrop),
 ::view-transition-old(serakki-game-menu-dialog),
@@ -342,12 +342,12 @@
 	animation: serakki-vt-board-in 360ms 190ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
-/* Editor gameplay follows ordinary editor content unless its routed leaf changes. */
-::view-transition-old(serakki-editor-game-board) {
+/* Studio gameplay follows ordinary Studio content unless its routed leaf changes. */
+::view-transition-old(serakki-studio-game-board) {
 	animation: serakki-vt-fade-out 150ms cubic-bezier(0.4, 0, 1, 1) both;
 }
 
-::view-transition-new(serakki-editor-game-board) {
+::view-transition-new(serakki-studio-game-board) {
 	animation: serakki-vt-fade-in 260ms 150ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
@@ -388,61 +388,61 @@
 	mix-blend-mode: plus-lighter;
 }
 
-::view-transition-old(serakki-editor-shell) {
+::view-transition-old(serakki-studio-shell) {
 	animation: serakki-vt-board-out 240ms cubic-bezier(0.4, 0, 1, 1) both;
 }
 
-::view-transition-new(serakki-editor-shell) {
+::view-transition-new(serakki-studio-shell) {
 	animation: serakki-vt-board-in 360ms 190ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
-::view-transition-old(serakki-editor-navigation),
-::view-transition-old(serakki-editor-content) {
+::view-transition-old(serakki-studio-navigation),
+::view-transition-old(serakki-studio-content) {
 	animation: serakki-vt-fade-out 150ms cubic-bezier(0.4, 0, 1, 1) both;
 }
 
-::view-transition-new(serakki-editor-navigation),
-::view-transition-new(serakki-editor-content) {
+::view-transition-new(serakki-studio-navigation),
+::view-transition-new(serakki-studio-content) {
 	animation: serakki-vt-fade-in 260ms 150ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
-:root:active-view-transition-type(editor-to-editor)::view-transition-old(serakki-editor-shell),
-:root:active-view-transition-type(editor-to-editor)::view-transition-old(
-	serakki-editor-navigation
+:root:active-view-transition-type(studio-to-studio)::view-transition-old(serakki-studio-shell),
+:root:active-view-transition-type(studio-to-studio)::view-transition-old(
+	serakki-studio-navigation
 ) {
 	animation: none;
 	opacity: 1;
 }
 
-:root:active-view-transition-type(editor-to-editor)::view-transition-new(serakki-editor-shell),
-:root:active-view-transition-type(editor-to-editor)::view-transition-new(
-	serakki-editor-navigation
+:root:active-view-transition-type(studio-to-studio)::view-transition-new(serakki-studio-shell),
+:root:active-view-transition-type(studio-to-studio)::view-transition-new(
+	serakki-studio-navigation
 ) {
 	animation: none;
 	opacity: 0;
 }
 
 /* Routed section chrome updates immediately; only the section body crossfades. */
-:root:active-view-transition-type(editor-to-editor)::view-transition-group(
-	serakki-editor-section-navigation
+:root:active-view-transition-type(studio-to-studio)::view-transition-group(
+	serakki-studio-section-navigation
 ),
-:root:active-view-transition-type(editor-to-editor)::view-transition-old(
-	serakki-editor-section-navigation
+:root:active-view-transition-type(studio-to-studio)::view-transition-old(
+	serakki-studio-section-navigation
 ),
-:root:active-view-transition-type(editor-to-editor)::view-transition-new(
-	serakki-editor-section-navigation
+:root:active-view-transition-type(studio-to-studio)::view-transition-new(
+	serakki-studio-section-navigation
 ) {
 	animation: none;
 }
 
-:root:active-view-transition-type(editor-to-editor)::view-transition-old(
-	serakki-editor-section-navigation
+:root:active-view-transition-type(studio-to-studio)::view-transition-old(
+	serakki-studio-section-navigation
 ) {
 	opacity: 0;
 }
 
-:root:active-view-transition-type(editor-to-editor)::view-transition-new(
-	serakki-editor-section-navigation
+:root:active-view-transition-type(studio-to-studio)::view-transition-new(
+	serakki-studio-section-navigation
 ) {
 	opacity: 1;
 }

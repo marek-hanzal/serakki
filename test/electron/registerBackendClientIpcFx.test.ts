@@ -96,7 +96,7 @@ it("rebinds native client lifetimes without letting death or stale callbacks rel
 	expect(sender.listenerCount("destroyed")).toBe(1);
 	expect(sender.listenerCount("render-process-gone")).toBe(1);
 	expect(sender.listenerCount("did-start-navigation")).toBe(1);
-	sender.emit("did-start-navigation", {}, "http://127.0.0.1:1234/editor", true, true);
+	sender.emit("did-start-navigation", {}, "http://127.0.0.1:1234/studio", true, true);
 	sender.emit("did-start-navigation", {}, "http://127.0.0.1:1234/frame", false, false);
 	expect(releaseClientFn).toHaveBeenCalledOnce();
 	const successorA = clients.connectFn(idA);

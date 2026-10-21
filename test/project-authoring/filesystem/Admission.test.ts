@@ -15,7 +15,7 @@ afterEach(async () => {
 	harness = undefined;
 });
 
-describe("filesystem Editor project admission", () => {
+describe("filesystem Studio project admission", () => {
 	it("keeps healthy projects available while a malformed catalog rebuild preserves an invalid root", async () => {
 		harness = await createProjectTestHarness("serakki-project-admission-");
 		const repository = await harness.openRepository();

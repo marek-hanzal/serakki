@@ -3,7 +3,7 @@ import { join } from "node:path";
 import { Effect } from "effect";
 import { afterEach, expect, it, vi } from "vitest";
 
-import { editorTestPayload } from "~test/project-authoring/support/editorTestPayload";
+import { studioTestPayload } from "~test/project-authoring/support/studioTestPayload";
 import { createTestAvifBytes } from "~test/game-directory-support/fn/createTestAvifBytes";
 import {
 	cleanupMcpHarnesses,
@@ -44,9 +44,9 @@ it("dispatches Refresh to the native owner and rematerializes MCP and graph read
 				major: 1,
 				minor: 0,
 			},
-			config: editorTestPayload.config,
+			config: studioTestPayload.config,
 			resources: [
-				...editorTestPayload.resources,
+				...studioTestPayload.resources,
 				{
 					uid: "unused",
 					type: "artwork",
@@ -125,8 +125,8 @@ it("rejects Refresh without an open project or a native Refresh capability", asy
 				major: 1,
 				minor: 0,
 			},
-			config: editorTestPayload.config,
-			resources: editorTestPayload.resources,
+			config: studioTestPayload.config,
+			resources: studioTestPayload.resources,
 		}),
 	);
 	ownership.setProjectContextFn(project.projectId);

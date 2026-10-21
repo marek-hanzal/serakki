@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
-import { editorTestConfig } from "~test/project-authoring/support/editorTestPayload";
-import { useTestEditorProjectSearch } from "~test/authoring-session/support/useTestEditorProjectSearch";
+import { studioTestConfig } from "~test/project-authoring/support/studioTestPayload";
+import { useTestStudioProjectSearch } from "~test/authoring-session/support/useTestStudioProjectSearch";
 
 import { act, useMemo } from "react";
 import { createRoot } from "react-dom/client";
@@ -18,14 +18,14 @@ const state = vi.hoisted(
 	}),
 );
 
-vi.mock("~/authoring-session/ui/useEditorProject", () => {
-	const useEditorProject = () =>
+vi.mock("~/authoring-session/ui/useStudioProject", () => {
+	const useStudioProject = () =>
 		useMemo(
 			() =>
 				({
 					resources: [],
 					config: prepareGameConfigFn({
-						...editorTestConfig,
+						...studioTestConfig,
 						items: state.items,
 					}),
 				}) as const,
@@ -34,17 +34,17 @@ vi.mock("~/authoring-session/ui/useEditorProject", () => {
 			],
 		);
 	return {
-		useEditorProject,
+		useStudioProject,
 	};
 });
-vi.mock("~/authoring-session/ui/useEditorProjectSearch", () => {
-	const useEditorProject = () =>
+vi.mock("~/authoring-session/ui/useStudioProjectSearch", () => {
+	const useStudioProject = () =>
 		useMemo(
 			() =>
 				({
 					resources: [],
 					config: prepareGameConfigFn({
-						...editorTestConfig,
+						...studioTestConfig,
 						items: state.items,
 					}),
 				}) as const,
@@ -53,12 +53,12 @@ vi.mock("~/authoring-session/ui/useEditorProjectSearch", () => {
 			],
 		);
 	return {
-		useEditorProjectSearch: () => useTestEditorProjectSearch(useEditorProject()),
+		useStudioProjectSearch: () => useTestStudioProjectSearch(useStudioProject()),
 	};
 });
 
-vi.mock("~/authoring-form/ui/EditorItemSearchThumbnail", () => ({
-	EditorItemSearchThumbnail: () => null,
+vi.mock("~/authoring-form/ui/StudioItemSearchThumbnail", () => ({
+	StudioItemSearchThumbnail: () => null,
 }));
 
 import { InputControl } from "~/production-authoring/ui/InputControl";
@@ -245,14 +245,14 @@ describe("InputControl", () => {
 
 		const cost = container.querySelector<HTMLInputElement>('input[type="number"]');
 		const search = container.querySelector<HTMLInputElement>(
-			'[data-ui="EditorSearchComboboxInput"]',
+			'[data-ui="StudioSearchComboboxInput"]',
 		);
 		if (cost === null || search === null) throw new Error("Expected target unit controls.");
 		expect(cost.disabled).toBe(true);
 
 		await act(async () => search.click());
 		const option = document.querySelector<HTMLButtonElement>(
-			'[data-ui="EditorSearchComboboxOption"]',
+			'[data-ui="StudioSearchComboboxOption"]',
 		);
 		if (option === null) throw new Error("Expected selectable unit payer.");
 		await act(async () => option.click());

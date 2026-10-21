@@ -3,15 +3,15 @@ import { expect, it } from "vitest";
 
 import { createMemoryProjectRepositoryFx } from "~/project-authoring/fx/createMemoryProjectRepositoryFx";
 import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
-import { editorTestPayload } from "~test/project-authoring/support/editorTestPayload";
+import { studioTestPayload } from "~test/project-authoring/support/studioTestPayload";
 
 const creation = {
 	version: {
 		major: 1,
 		minor: 0,
 	},
-	config: editorTestPayload.config,
-	resources: editorTestPayload.resources,
+	config: studioTestPayload.config,
+	resources: studioTestPayload.resources,
 };
 
 it("renames project identity, notes and resource admission together while rejecting occupied identities without publication", async () => {

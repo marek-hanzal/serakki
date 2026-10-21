@@ -1,4 +1,4 @@
-import { EditorItemThumbnail } from "~/authoring-form/ui/EditorItemThumbnail";
+import { StudioItemThumbnail } from "~/authoring-form/ui/StudioItemThumbnail";
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
 
 /** Keeps the item identity and its complete artwork together in detail and form headers. */
@@ -11,9 +11,9 @@ export const ItemHeaderTitle = ({
 }) => (
 	<h1
 		className="flex min-w-0 items-center gap-2 text-xl font-semibold"
-		data-ui="EditorItemHeaderTitle"
+		data-ui="StudioItemHeaderTitle"
 	>
-		<EditorItemThumbnail
+		<StudioItemThumbnail
 			className="size-10 rounded-none border-0 bg-transparent"
 			resourceUids={resourceUids}
 		/>

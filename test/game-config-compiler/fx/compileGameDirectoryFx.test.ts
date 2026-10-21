@@ -7,7 +7,7 @@ import { assertGameConfigValidFx } from "~/game-config-compiler/fx/assertGameCon
 import { compileGameDirectoryFx } from "~/game-config-compiler/fx/compileGameDirectoryFx";
 import { GameValidationError } from "~/game-config-diagnostic/error/GameValidationError";
 import type { ProjectSchema } from "~/game-config-source/schema/ProjectSchema";
-import { editorTestConfig } from "~test/project-authoring/support/editorTestPayload";
+import { studioTestConfig } from "~test/project-authoring/support/studioTestPayload";
 
 const compileProjectFx = Effect.fn("compileProjectFx")(function* (
 	resources: ProjectSchema.Type["resources"],
@@ -23,7 +23,7 @@ const compileProjectFx = Effect.fn("compileProjectFx")(function* (
 			major: 1,
 			minor: 0,
 		},
-		config: editorTestConfig,
+		config: studioTestConfig,
 		resources: [
 			{
 				uid: "hero",

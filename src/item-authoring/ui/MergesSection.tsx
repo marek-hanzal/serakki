@@ -1,5 +1,5 @@
 import type { ProductionDraft } from "~/production-authoring/type/ProductionDraft";
-import { useEditorProject } from "~/authoring-session/ui/useEditorProject";
+import { useStudioProject } from "~/authoring-session/ui/useStudioProject";
 import { readSpaceDestinationLabelFn } from "~/space/fn/readSpaceDestinationLabelFn";
 import { match, P } from "ts-pattern";
 import { MergeOption } from "~/item-authoring/ui/MergeOption";
@@ -8,14 +8,14 @@ import { useTranslator } from "~/translation/ui/useTranslator";
 import { Mx } from "~/translation/ui/Mx";
 import { Combine } from "lucide-react";
 import { useStore } from "@tanstack/react-form";
-import { EditorCapabilityStatus } from "~/editor-control/ui/EditorCapabilityStatus";
-import { EditorCollectionSelector } from "~/editor-control/ui/EditorCollectionSelector";
-import type { useEditorCollectionSelectorController } from "~/editor-control/ui/useEditorCollectionSelectorController";
-import { EditorFormSectionDivider } from "~/editor-control/ui/EditorFormSectionDivider";
+import { StudioCapabilityStatus } from "~/studio-control/ui/StudioCapabilityStatus";
+import { StudioCollectionSelector } from "~/studio-control/ui/StudioCollectionSelector";
+import type { useStudioCollectionSelectorController } from "~/studio-control/ui/useStudioCollectionSelectorController";
+import { StudioFormSectionDivider } from "~/studio-control/ui/StudioFormSectionDivider";
 import { MergeDraftDefault } from "~/item-authoring/ui/MergeDraftDefault";
 import { MergeField } from "~/item-authoring/ui/MergeField";
 import { useFormSession } from "~/item-authoring/ui/useFormSession";
-import { useEditorItemOptionLabel } from "~/authoring-form/ui/useEditorItemOptionLabel";
+import { useStudioItemOptionLabel } from "~/authoring-form/ui/useStudioItemOptionLabel";
 import type { GameConfig } from "~/game-config/type/GameConfig";
 import { useFormValidationFocus } from "~/item-authoring/ui/useFormValidationFocus";
 
@@ -30,15 +30,15 @@ const MergeFields = ({
 }: {
 	readonly currentItemUid: string;
 	readonly initialSelectedIndex: number;
-	readonly invalidMergeFocus?: useEditorCollectionSelectorController.FocusRequest;
+	readonly invalidMergeFocus?: useStudioCollectionSelectorController.FocusRequest;
 	readonly onChangeFn: (value: ProductionDraft.Merge[] | undefined) => void;
 	readonly sourceUnitsEnabled: boolean;
 	readonly targetItems: GameConfig["itemById"];
 	readonly value: ProductionDraft.Merge[] | undefined;
 }) => {
 	const translator = useTranslator();
-	const readItemLabelFn = useEditorItemOptionLabel();
-	const project = useEditorProject();
+	const readItemLabelFn = useStudioItemOptionLabel();
+	const project = useStudioProject();
 	const merges = value ?? [];
 	const updateFn = (index: number, merge: ProductionDraft.Merge) => {
 		const next = [
@@ -50,7 +50,7 @@ const MergeFields = ({
 	return (
 		<div className="grid gap-[var(--ak-viewport-gap)]">
 			{merges.length === 0 ? (
-				<EditorCapabilityStatus
+				<StudioCapabilityStatus
 					actionLabel={translator.textFn("Enable")}
 					icon={Combine}
 					onEnableFn={() =>
@@ -64,11 +64,11 @@ const MergeFields = ({
 				/>
 			) : (
 				<>
-					<EditorFormSectionDivider
+					<StudioFormSectionDivider
 						description={<Mx label="Item merges help" />}
 						title={translator.textFn("Merges")}
 					/>
-					<EditorCollectionSelector
+					<StudioCollectionSelector
 						count={merges.length}
 						initialSelectedIndex={initialSelectedIndex}
 						itemLabelFn={(index) => {
@@ -146,7 +146,7 @@ const MergeFields = ({
 									.exhaustive()}
 							/>
 						)}
-					</EditorCollectionSelector>
+					</StudioCollectionSelector>
 				</>
 			)}
 		</div>

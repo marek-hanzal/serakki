@@ -4,7 +4,7 @@ import { expect, it } from "vitest";
 import { createMemoryProjectRepositoryFx } from "~/project-authoring/fx/createMemoryProjectRepositoryFx";
 import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
 import { ItemSchema } from "~/item-definition/schema/ItemSchema";
-import { editorTestPayload } from "~test/project-authoring/support/editorTestPayload";
+import { studioTestPayload } from "~test/project-authoring/support/studioTestPayload";
 import { requireConfigItem } from "~test/game-config/support/requireConfigItem";
 import { createLine } from "~test/game-config-validation/support/gameValidationTestSource";
 import { serializeProjectFn } from "~/project-authoring/fn/serializeProjectFn";
@@ -16,8 +16,8 @@ const creation = {
 		major: 1,
 		minor: 0,
 	},
-	config: editorTestPayload.config,
-	resources: editorTestPayload.resources,
+	config: studioTestPayload.config,
+	resources: studioTestPayload.resources,
 };
 
 it("accepts exhausted seeds while rejecting Save without changing canonical Project or resource admission", async () => {

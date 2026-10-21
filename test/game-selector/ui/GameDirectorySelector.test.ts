@@ -27,7 +27,7 @@ afterEach(async () => {
 });
 
 describe("GameDirectorySelector", () => {
-	it("keeps Editor projects available when the GameDirectory catalog fails", async () => {
+	it("keeps Studio projects available when the GameDirectory catalog fails", async () => {
 		const catalog: GameDirectoryCatalog = {
 			awaitIdleFx: Effect.void,
 			state: Effect.runSync(
@@ -48,8 +48,8 @@ describe("GameDirectorySelector", () => {
 					type: "valid",
 					ownership: "managed",
 					project: {
-						projectId: "game:editor-only",
-						title: "Editor game",
+						projectId: "game:studio-only",
+						title: "Studio game",
 						version: {
 							major: 1,
 							minor: 0,
@@ -68,7 +68,7 @@ describe("GameDirectorySelector", () => {
 		if (card === null) throw new Error("Missing project card.");
 		await act(async () => card.click());
 		expect(router.state.location.pathname).toBe(
-			"/desktop/studio/game%3Aeditor-only/editor/items/list",
+			"/desktop/studio/game%3Astudio-only/items/list",
 		);
 	});
 });

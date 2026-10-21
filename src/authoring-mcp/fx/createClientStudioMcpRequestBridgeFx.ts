@@ -1,0 +1,312 @@
+import { Effect, SubscriptionRef } from "effect";
+import * as AtomRegistry from "effect/reactivity/AtomRegistry";
+import { StudioProjectReplacementEpochAtom } from "~/authoring-session/atom/StudioProjectReplacementEpochAtom";
+import { match } from "ts-pattern";
+import type { StudioMcpRequestTransport } from "~/authoring-mcp/service/StudioMcpRequestTransport";
+
+import type { StudioUnsavedChangesService } from "~/authoring-session/type/StudioUnsavedChangesService";
+import type { ProjectWriteAdmissionService } from "~/project-authoring/type/ProjectWriteAdmissionService";
+
+import { BoardCommandSchema } from "~/authoring-mcp/schema/BoardCommandSchema";
+import type { StudioBoardGameResource } from "~/studio-board/service/StudioBoardGameResource";
+import { readProjectFx } from "~/project-authoring/fx/readProjectFx";
+import type { ProjectRepository } from "~/project-authoring/service/ProjectRepository";
+import { StudioMcpRequestSchema } from "~/authoring-mcp/schema/StudioMcpRequestSchema";
+import type { StudioMcpResultSchema } from "~/authoring-mcp/schema/StudioMcpResultSchema";
+import type { ProjectRefreshResultSchema } from "~/authoring-mcp/schema/ProjectRefreshResultSchema";
+
+interface BoardRouter {
+	readonly state: {
+		readonly status: string;
+		readonly matches: ReadonlyArray<{
+			readonly routeId: string;
+			readonly params: object;
+			readonly status: string;
+		}>;
+	};
+	readonly navigate: (options: {
+		readonly to: "/desktop/studio/$projectId/board";
+		readonly ignoreBlocker: true;
+		readonly params: {
+			readonly projectId: string;
+		};
+	}) => Promise<unknown>;
+}
+
+export namespace createClientStudioMcpRequestBridgeFx {
+	/** Backend command producers must stop before their Studio Board authority shuts down. */
+	export interface Output {
+		readonly shutdownFx: Effect.Effect<void>;
+	}
+
+	export interface Props {
+		readonly api: StudioMcpRequestTransport;
+		readonly owner: Pick<StudioBoardGameResource, "state" | "runCommandsFx">;
+		readonly router: BoardRouter;
+		readonly unsavedChanges: Pick<StudioUnsavedChangesService, "requestLeaveFn">;
+		readonly writeAdmission: Pick<ProjectWriteAdmissionService, "isNavigationBlockedFn">;
+		readonly runEffectFn: (
+			effect: Effect.Effect<
+				StudioMcpResultSchema.Type,
+				unknown,
+				ProjectRepository | AtomRegistry.AtomRegistry
+			>,
+			options: {
+				readonly signal: AbortSignal;
+			},
+		) => Promise<StudioMcpResultSchema.Type>;
+		readonly refreshProjectFn: (
+			projectId: string,
+			options: {
+				readonly signal: AbortSignal;
+			},
+		) => Promise<ProjectRefreshResultSchema.Type>;
+	}
+}
+
+/** Owns client Studio request admission, cancellation and transport response settlement. */
+export const createClientStudioMcpRequestBridgeFx = Effect.fn(
+	"createClientStudioMcpRequestBridgeFx",
+)(
+	({
+		api,
+		owner,
+		router,
+		unsavedChanges,
+		writeAdmission,
+		runEffectFn,
+		refreshProjectFn,
+	}: createClientStudioMcpRequestBridgeFx.Props) =>
+		Effect.gen(function* () {
+			const ownsProjectFn = (state: BoardRouter["state"], projectId: string) =>
+				state.matches.some(
+					(match) =>
+						match.routeId === "/desktop/studio/$projectId" &&
+						"projectId" in match.params &&
+						match.params.projectId === projectId &&
+						match.status === "success",
+				);
+			const isBoardOpenFn = (state: BoardRouter["state"], projectId: string) =>
+				state.matches.some(
+					(match) =>
+						match.routeId === "/desktop/studio/$projectId/board" &&
+						"projectId" in match.params &&
+						match.params.projectId === projectId &&
+						match.status === "success",
+				);
+			const assertCurrentProjectFx = (projectId: string) =>
+				Effect.suspend(() => {
+					if (router.state.status === "pending")
+						return Effect.fail(
+							new Error(
+								"Studio navigation is already in progress. Retry once it settles.",
+							),
+						);
+					if (writeAdmission.isNavigationBlockedFn())
+						return Effect.fail(
+							new Error(
+								"Studio requests are blocked by a project operation. No Board commands ran.",
+							),
+						);
+					if (!ownsProjectFn(router.state, projectId))
+						return Effect.fail(
+							new Error("This project is no longer open in the Studio."),
+						);
+					return Effect.void;
+				});
+			const openBoardFx = Effect.fn("StudioMcpRequestBridge.openBoardFx")(function* (
+				projectId: string,
+			) {
+				yield* assertCurrentProjectFx(projectId);
+				if (isBoardOpenFn(router.state, projectId)) return;
+				const allowed = yield* Effect.tryPromise({
+					try: () => unsavedChanges.requestLeaveFn(),
+					catch: (cause) => cause,
+				});
+				if (!allowed)
+					return yield* Effect.fail(
+						new Error("Studio Board navigation was cancelled. No Board commands ran."),
+					);
+				yield* assertCurrentProjectFx(projectId);
+				// The shared leave decision and live write admission have just allowed this transition.
+				// Re-running the history blocker would leave Router's commit Promise pending on rejection.
+				yield* Effect.tryPromise({
+					try: () =>
+						router.navigate({
+							to: "/desktop/studio/$projectId/board",
+							params: {
+								projectId,
+							},
+							ignoreBlocker: true,
+						}),
+					catch: (cause) => cause,
+				});
+				yield* assertCurrentProjectFx(projectId);
+				if (!isBoardOpenFn(router.state, projectId))
+					return yield* Effect.fail(
+						new Error(
+							"Studio Board navigation did not finish successfully. No Board commands ran.",
+						),
+					);
+			});
+			let accepting = true;
+			const activeCommands = new Map<
+				string,
+				{
+					readonly controller: AbortController;
+					readonly settled: Promise<void>;
+				}
+			>();
+			const unsubscribeFn = yield* Effect.sync(() =>
+				api.onRequestFn((candidate) => {
+					const request = candidate;
+					if (!accepting || activeCommands.has(request.id)) return;
+					const controller = new AbortController();
+					let executionStarted = false;
+					// Register accepted ownership before invoking the runtime, including synchronous throws.
+					const settled = Promise.resolve()
+						.then(() => {
+							if (controller.signal.aborted)
+								throw new Error("Studio request was cancelled before execution.");
+							return runEffectFn(
+								Effect.gen(function* () {
+									StudioMcpRequestSchema.parse(request);
+									if (request.kind === "refresh") {
+										yield* assertCurrentProjectFx(request.projectId);
+										executionStarted = true;
+										// Wait for the inner runtime to settle even when its disk/publish section defers interruption.
+										return yield* Effect.uninterruptible(
+											Effect.tryPromise({
+												try: () =>
+													refreshProjectFn(request.projectId, {
+														signal: controller.signal,
+													}),
+												catch: (cause) => cause,
+											}),
+										);
+									}
+									const input = BoardCommandSchema.parse({
+										commands: request.commands,
+									});
+
+									yield* openBoardFx(request.projectId);
+									const routeVisit = router.state.matches;
+									const registry = yield* AtomRegistry.AtomRegistry;
+									const replacementAtom = StudioProjectReplacementEpochAtom(
+										request.projectId,
+									);
+									const replacementEpoch = registry.get(replacementAtom);
+									const board = yield* SubscriptionRef.get(owner.state);
+									// A successful Save during navigation may have published a newer revision.
+									const project = yield* readProjectFx({
+										projectId: request.projectId,
+									});
+									// Bootstrap may become ready during the read; route and hard replacement retire its scope.
+									const currentBoard = yield* SubscriptionRef.get(owner.state);
+									yield* assertCurrentProjectFx(request.projectId);
+									if (
+										router.state.matches !== routeVisit ||
+										registry.get(replacementAtom) !== replacementEpoch ||
+										(board.type === "ready" && currentBoard !== board) ||
+										!isBoardOpenFn(router.state, request.projectId)
+									)
+										return yield* Effect.fail(
+											new Error(
+												"This project no longer owns the open Studio Board. No Board commands ran.",
+											),
+										);
+									executionStarted = true;
+									return yield* owner.runCommandsFx(
+										project,
+										input.commands,
+										request.id,
+										currentBoard.type === "ready"
+											? currentBoard.resource.game
+											: undefined,
+									);
+								}),
+								{
+									signal: controller.signal,
+								},
+							);
+						})
+						.then(
+							(result) =>
+								api.respondRequestFn({
+									id: request.id,
+									result,
+								}),
+							(cause) =>
+								api.respondRequestFn({
+									id: request.id,
+									result: {
+										status: "failed",
+										steps: [],
+										screenshots: [],
+										text:
+											cause instanceof Error ? cause.message : String(cause),
+										failure: {
+											requestId: request.id,
+											executionStatus: executionStarted
+												? "unknown"
+												: "not_started",
+											code: match({
+												aborted: controller.signal.aborted,
+												executionStarted,
+											})
+												.with(
+													{
+														aborted: true,
+													},
+													() => "cancelled" as const,
+												)
+												.with(
+													{
+														executionStarted: true,
+													},
+													() => "execution" as const,
+												)
+												.otherwise(() => "admission" as const),
+											cancellation: controller.signal.aborted
+												? "confirmed"
+												: "not_requested",
+											message:
+												cause instanceof Error
+													? cause.message
+													: String(cause),
+										},
+									},
+								}),
+						)
+						.finally(() => activeCommands.delete(request.id));
+					activeCommands.set(request.id, {
+						controller,
+						settled,
+					});
+				}),
+			);
+			let unsubscribeCancelFn: (() => void) | undefined;
+			const shutdownFx = Effect.uninterruptible(
+				Effect.gen(function* () {
+					accepting = false;
+					unsubscribeFn();
+					unsubscribeCancelFn?.();
+					for (const command of activeCommands.values()) command.controller.abort();
+					// Masked Refresh replacement must settle before the document releases its Board.
+					yield* Effect.promise(() =>
+						Promise.allSettled(
+							[
+								...activeCommands.values(),
+							].map((command) => command.settled),
+						),
+					);
+				}),
+			);
+			unsubscribeCancelFn = yield* Effect.sync(() =>
+				api.onRequestCancelFn((id) => activeCommands.get(id)?.controller.abort()),
+			).pipe(Effect.onError(() => shutdownFx));
+			return {
+				shutdownFx,
+			} satisfies createClientStudioMcpRequestBridgeFx.Output;
+		}),
+);

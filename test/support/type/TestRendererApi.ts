@@ -1,7 +1,7 @@
 import type { ProjectDescriptorSchema } from "~/project-authoring/schema/ProjectDescriptorSchema";
-import type { TestEditorProjectTransport } from "~test/support/type/TestEditorProjectTransport";
-import type { EditorMcpRequestSchema } from "~/authoring-mcp/schema/EditorMcpRequestSchema";
-import type { EditorMcpResultSchema } from "~/authoring-mcp/schema/EditorMcpResultSchema";
+import type { TestStudioProjectTransport } from "~test/support/type/TestStudioProjectTransport";
+import type { StudioMcpRequestSchema } from "~/authoring-mcp/schema/StudioMcpRequestSchema";
+import type { StudioMcpResultSchema } from "~/authoring-mcp/schema/StudioMcpResultSchema";
 import type { AppearanceAccentSchema } from "~/application-settings/schema/AppearanceAccentSchema";
 import type { CheatAvailabilitySchema } from "~/application-settings/schema/CheatAvailabilitySchema";
 import type { InstallationStatus } from "~electron/contract/cli/InstallationStatus";
@@ -11,11 +11,11 @@ import type { readPreferredLanguagesFn } from "~electron/contract/localization/r
 import type { DiagnosticRecordSchema } from "~/application-diagnostics/schema/DiagnosticRecordSchema";
 import type { ApplicationLogRecordSchema } from "~/application-diagnostics/schema/ApplicationLogRecordSchema";
 import type { GameIncidentWriteSchema } from "~/game-incident/schema/GameIncidentWriteSchema";
-import type { EditorProjectTransport } from "~/project-authoring/type/EditorProjectTransport";
-import type { EditorSourceExportSchema } from "~/project-authoring/schema/EditorSourceExportSchema";
-import type { EditorMcpCommandResultSchema } from "~/authoring-mcp/schema/EditorMcpCommandResultSchema";
-import type { EditorMcpCommandSchema } from "~/authoring-mcp/schema/EditorMcpCommandSchema";
-import type { EditorMcpOverviewSchema } from "~/authoring-mcp/schema/EditorMcpOverviewSchema";
+import type { StudioProjectTransport } from "~/project-authoring/type/StudioProjectTransport";
+import type { StudioSourceExportSchema } from "~/project-authoring/schema/StudioSourceExportSchema";
+import type { StudioMcpCommandResultSchema } from "~/authoring-mcp/schema/StudioMcpCommandResultSchema";
+import type { StudioMcpCommandSchema } from "~/authoring-mcp/schema/StudioMcpCommandSchema";
+import type { StudioMcpOverviewSchema } from "~/authoring-mcp/schema/StudioMcpOverviewSchema";
 import type { GameRuntimeEnumSchema } from "~/game-config/schema/GameRuntimeEnumSchema";
 import type { WindowModeSchema } from "~electron/contract/window/WindowModeSchema";
 import type { SoundChannelSchema } from "~/application-settings/schema/SoundChannelSchema";
@@ -50,7 +50,7 @@ export namespace TestRendererApi {
 		}>;
 	}
 
-	export interface GameDirectoryEditorBuildInstall {
+	export interface GameDirectoryStudioBuildInstall {
 		readonly packageId: string;
 		readonly expectedRevision: number;
 		readonly contentHash: string;
@@ -76,8 +76,8 @@ export namespace TestRendererApi {
 			readonly releaseResourcesFn: (sessionIds: ReadonlyArray<string>) => Promise<void>;
 			readonly selectImportFileFn: () => Promise<string | null>;
 			readonly importFn: (sourcePath: string) => Promise<GameDirectoryFile>;
-			readonly installEditorBuildFn: (
-				record: GameDirectoryEditorBuildInstall,
+			readonly installStudioBuildFn: (
+				record: GameDirectoryStudioBuildInstall,
 			) => Promise<GameDirectoryFile>;
 			readonly removeFn: (packageId: string) => Promise<void>;
 		};
@@ -118,102 +118,102 @@ export namespace TestRendererApi {
 		readonly localization: {
 			readonly readPreferredLanguagesFn: readPreferredLanguagesFn;
 		};
-		readonly editor: {
-			readonly statusFn: () => Promise<TestEditorProjectTransport.ServiceStatus>;
-			readonly awaitIdleFn: () => Promise<EditorProjectTransport.Result<void>>;
+		readonly studio: {
+			readonly statusFn: () => Promise<TestStudioProjectTransport.ServiceStatus>;
+			readonly awaitIdleFn: () => Promise<StudioProjectTransport.Result<void>>;
 			readonly saveBuildVersionFn: (
-				request: TestEditorProjectTransport.SaveBuildVersionRequest,
-			) => Promise<EditorProjectTransport.Result<TestEditorProjectTransport.BuildVersion>>;
+				request: TestStudioProjectTransport.SaveBuildVersionRequest,
+			) => Promise<StudioProjectTransport.Result<TestStudioProjectTransport.BuildVersion>>;
 			readonly buildProjectFn: (
-				request: TestEditorProjectTransport.BuildRequest,
-			) => Promise<EditorProjectTransport.Result<TestEditorProjectTransport.Build>>;
+				request: TestStudioProjectTransport.BuildRequest,
+			) => Promise<StudioProjectTransport.Result<TestStudioProjectTransport.Build>>;
 			readonly saveProjectBuildFn: (
-				request: EditorProjectTransport.ReadBuildRequest,
-			) => Promise<EditorProjectTransport.Result<boolean>>;
+				request: StudioProjectTransport.ReadBuildRequest,
+			) => Promise<StudioProjectTransport.Result<boolean>>;
 			readonly createProjectFn: (
 				projectId: string,
-			) => Promise<EditorProjectTransport.Result<TestEditorProjectTransport.Project>>;
+			) => Promise<StudioProjectTransport.Result<TestStudioProjectTransport.Project>>;
 			readonly deleteProjectFn: (
 				projectId: string,
-			) => Promise<EditorProjectTransport.Result<void>>;
+			) => Promise<StudioProjectTransport.Result<void>>;
 			readonly deleteItemFn: (
-				request: TestEditorProjectTransport.DeleteItemRequest,
-			) => Promise<EditorProjectTransport.Result<TestEditorProjectTransport.Commit>>;
+				request: TestStudioProjectTransport.DeleteItemRequest,
+			) => Promise<StudioProjectTransport.Result<TestStudioProjectTransport.Commit>>;
 			readonly saveResourceMetadataFn: (
-				request: TestEditorProjectTransport.SaveResourceMetadataRequest,
-			) => Promise<EditorProjectTransport.Result<TestEditorProjectTransport.Project>>;
+				request: TestStudioProjectTransport.SaveResourceMetadataRequest,
+			) => Promise<StudioProjectTransport.Result<TestStudioProjectTransport.Project>>;
 			readonly deleteResourceFn: (
-				request: TestEditorProjectTransport.DeleteResourceRequest,
-			) => Promise<EditorProjectTransport.Result<TestEditorProjectTransport.Project>>;
+				request: TestStudioProjectTransport.DeleteResourceRequest,
+			) => Promise<StudioProjectTransport.Result<TestStudioProjectTransport.Project>>;
 			readonly importJsonDirectoryFn: () => Promise<
-				EditorProjectTransport.Result<ProjectDescriptorSchema.Type | null>
+				StudioProjectTransport.Result<ProjectDescriptorSchema.Type | null>
 			>;
 			readonly importResourcesFn: (
-				request: EditorProjectTransport.ImportResourcesRequest,
+				request: StudioProjectTransport.ImportResourcesRequest,
 			) => Promise<
-				EditorProjectTransport.Result<TestEditorProjectTransport.ImportResourcesResult>
+				StudioProjectTransport.Result<TestStudioProjectTransport.ImportResourcesResult>
 			>;
 			readonly exportJsonDirectoryFn: (
 				projectId: string,
-			) => Promise<EditorProjectTransport.Result<EditorSourceExportSchema.Type | null>>;
+			) => Promise<StudioProjectTransport.Result<StudioSourceExportSchema.Type | null>>;
 			readonly listProjectsFn: () => Promise<
-				EditorProjectTransport.Result<
-					ReadonlyArray<TestEditorProjectTransport.ProjectCandidate>
+				StudioProjectTransport.Result<
+					ReadonlyArray<TestStudioProjectTransport.ProjectCandidate>
 				>
 			>;
 			readonly dismissInvalidProjectFn: (
 				root: string,
-			) => Promise<EditorProjectTransport.Result<void>>;
+			) => Promise<StudioProjectTransport.Result<void>>;
 			readonly openProjectDirectoryFn: (
 				root: string,
-			) => Promise<EditorProjectTransport.Result<void>>;
+			) => Promise<StudioProjectTransport.Result<void>>;
 			readonly readProjectFn: (
 				projectId: string,
-			) => Promise<EditorProjectTransport.Result<TestEditorProjectTransport.Project | null>>;
+			) => Promise<StudioProjectTransport.Result<TestStudioProjectTransport.Project | null>>;
 			readonly refreshProjectFn: (
-				request: TestEditorProjectTransport.RefreshProjectRequest,
-			) => Promise<EditorProjectTransport.Result<TestEditorProjectTransport.Project>>;
+				request: TestStudioProjectTransport.RefreshProjectRequest,
+			) => Promise<StudioProjectTransport.Result<TestStudioProjectTransport.Project>>;
 			readonly onProjectChangedFn: (listenerFn: (projectId: string) => void) => () => void;
 			readonly replaceConfigFn: (
-				request: TestEditorProjectTransport.ReplaceConfigRequest,
-			) => Promise<EditorProjectTransport.Result<TestEditorProjectTransport.Commit>>;
+				request: TestStudioProjectTransport.ReplaceConfigRequest,
+			) => Promise<StudioProjectTransport.Result<TestStudioProjectTransport.Commit>>;
 			readonly replaceResourceFn: (
-				request: TestEditorProjectTransport.ReplaceResourceRequest,
-			) => Promise<EditorProjectTransport.Result<TestEditorProjectTransport.Project>>;
+				request: TestStudioProjectTransport.ReplaceResourceRequest,
+			) => Promise<StudioProjectTransport.Result<TestStudioProjectTransport.Project>>;
 			readonly upsertItemFn: (
-				request: TestEditorProjectTransport.UpsertItemRequest,
-			) => Promise<EditorProjectTransport.Result<TestEditorProjectTransport.Commit>>;
+				request: TestStudioProjectTransport.UpsertItemRequest,
+			) => Promise<StudioProjectTransport.Result<TestStudioProjectTransport.Commit>>;
 			readonly listNotesFn: (
 				projectId: string,
 			) => Promise<
-				EditorProjectTransport.Result<ReadonlyArray<TestEditorProjectTransport.Note>>
+				StudioProjectTransport.Result<ReadonlyArray<TestStudioProjectTransport.Note>>
 			>;
 			readonly createNoteFn: (
-				request: TestEditorProjectTransport.CreateNoteRequest,
-			) => Promise<EditorProjectTransport.Result<TestEditorProjectTransport.Note>>;
+				request: TestStudioProjectTransport.CreateNoteRequest,
+			) => Promise<StudioProjectTransport.Result<TestStudioProjectTransport.Note>>;
 			readonly updateNoteFn: (
-				request: TestEditorProjectTransport.UpdateNoteRequest,
-			) => Promise<EditorProjectTransport.Result<TestEditorProjectTransport.Note>>;
+				request: TestStudioProjectTransport.UpdateNoteRequest,
+			) => Promise<StudioProjectTransport.Result<TestStudioProjectTransport.Note>>;
 			readonly deleteNoteFn: (
-				request: TestEditorProjectTransport.DeleteNoteRequest,
-			) => Promise<EditorProjectTransport.Result<void>>;
+				request: TestStudioProjectTransport.DeleteNoteRequest,
+			) => Promise<StudioProjectTransport.Result<void>>;
 		};
-		readonly editorMcp: {
-			readonly readOverviewFn: () => Promise<EditorMcpOverviewSchema.Type>;
+		readonly studioMcp: {
+			readonly readOverviewFn: () => Promise<StudioMcpOverviewSchema.Type>;
 			readonly commandFn: (
-				command: EditorMcpCommandSchema.Type,
-			) => Promise<EditorMcpCommandResultSchema.Type>;
+				command: StudioMcpCommandSchema.Type,
+			) => Promise<StudioMcpCommandResultSchema.Type>;
 			readonly onOverviewChangedFn: (
-				listenerFn: (overview: EditorMcpOverviewSchema.Type) => void,
+				listenerFn: (overview: StudioMcpOverviewSchema.Type) => void,
 			) => () => void;
 			readonly setProjectContextFn: (projectId: string) => Promise<void>;
 			readonly clearProjectContextFn: (projectId: string) => Promise<void>;
 			readonly onRequestFn: (
-				listenerFn: (request: EditorMcpRequestSchema.Type) => void,
+				listenerFn: (request: StudioMcpRequestSchema.Type) => void,
 			) => () => void;
 			readonly respondRequestFn: (response: {
 				readonly id: string;
-				readonly result?: EditorMcpResultSchema.Type;
+				readonly result?: StudioMcpResultSchema.Type;
 			}) => void;
 			readonly onRequestCancelFn: (listenerFn: (id: string) => void) => () => void;
 		};

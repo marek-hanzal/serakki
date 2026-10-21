@@ -45,7 +45,7 @@ export const persistFilesystemProjectSnapshotFx = Effect.fn("persistFilesystemPr
 		if (collision !== undefined)
 			return yield* Effect.fail(
 				new Error(
-					`Editor resources ${JSON.stringify(collision.previous)} and ${JSON.stringify(collision.target)} collide on this filesystem.`,
+					`Studio resources ${JSON.stringify(collision.previous)} and ${JSON.stringify(collision.target)} collide on this filesystem.`,
 				),
 			);
 		yield* withProjectLockFx(

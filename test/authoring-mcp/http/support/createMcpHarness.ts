@@ -13,9 +13,9 @@ import * as NodeServices from "@effect/platform-node/NodeServices";
 import { Effect } from "effect";
 import { toFetchHandler, toNodeHandler } from "srvx/node";
 
-import { createEditorMcpOwnershipFx } from "~/authoring-mcp/fx/createEditorMcpOwnershipFx";
-import { createFilesystemEditorProjectRepositoryFx } from "~/project-authoring/fx/createFilesystemEditorProjectRepositoryFx";
-import type { OwnedEditorProjectRepository } from "~/project-authoring/type/OwnedEditorProjectRepository";
+import { createStudioMcpOwnershipFx } from "~/authoring-mcp/fx/createStudioMcpOwnershipFx";
+import { createFilesystemStudioProjectRepositoryFx } from "~/project-authoring/fx/createFilesystemStudioProjectRepositoryFx";
+import type { OwnedStudioProjectRepository } from "~/project-authoring/type/OwnedStudioProjectRepository";
 
 const cleanups: Array<() => Promise<void> | void> = [];
 
@@ -33,8 +33,8 @@ export const jsonToolInputFn = (input: unknown) => ({
 
 export const createProjectRepository = async (
 	registerCleanup: (cleanup: () => Promise<void>) => void = registerMcpCleanup,
-): Promise<OwnedEditorProjectRepository> => {
-	const root = await mkdtemp(join(tmpdir(), "serakki-editor-mcp-projects-"));
+): Promise<OwnedStudioProjectRepository> => {
+	const root = await mkdtemp(join(tmpdir(), "serakki-studio-mcp-projects-"));
 	registerCleanup(() =>
 		rm(root, {
 			force: true,
@@ -42,7 +42,7 @@ export const createProjectRepository = async (
 		}),
 	);
 	const repository = await Effect.runPromise(
-		createFilesystemEditorProjectRepositoryFx({
+		createFilesystemStudioProjectRepositoryFx({
 			catalogPath: join(root, "projects.json"),
 			projectsRoot: join(root, "projects"),
 		}).pipe(Effect.provide(NodeServices.layer)),
@@ -68,7 +68,7 @@ export const reserveReleasedPort = () =>
 export const createMcpHost = async (
 	registerCleanup: (cleanup: () => Promise<void> | void) => void = registerMcpCleanup,
 ) => {
-	let ownership: createEditorMcpOwnershipFx.Output | undefined;
+	let ownership: createStudioMcpOwnershipFx.Output | undefined;
 	const fetchHandlerFn = toFetchHandler((request: IncomingMessage, response: ServerResponse) => {
 		if (ownership?.handleRequestFn(request, response)) return;
 		response.writeHead(404).end();
@@ -98,7 +98,7 @@ export const createMcpHost = async (
 	return {
 		port,
 		server,
-		attachFn: (candidate: createEditorMcpOwnershipFx.Output) => {
+		attachFn: (candidate: createStudioMcpOwnershipFx.Output) => {
 			ownership = candidate;
 		},
 	};
@@ -107,7 +107,7 @@ export const createMcpHost = async (
 export const connectMcpClient = async (port: number) => {
 	const client = new Client(
 		{
-			name: "serakki-editor-test",
+			name: "serakki-studio-test",
 			version: "1.0.0",
 		},
 		{
@@ -127,29 +127,29 @@ export const connectMcpClient = async (port: number) => {
 
 export interface McpHarness {
 	readonly server: Server;
-	readonly ownership: createEditorMcpOwnershipFx.Output;
+	readonly ownership: createStudioMcpOwnershipFx.Output;
 	readonly port: number;
-	readonly repository: OwnedEditorProjectRepository;
+	readonly repository: OwnedStudioProjectRepository;
 }
 
 export const createMcpHarness = async (
-	runPromiseFn: createEditorMcpOwnershipFx.Props["runPromiseFn"] = Effect.runPromise,
+	runPromiseFn: createStudioMcpOwnershipFx.Props["runPromiseFn"] = Effect.runPromise,
 	notifyProjectChanged: (projectId: string) => void = () => undefined,
-	writeMcpLogFx?: createEditorMcpOwnershipFx.Props["writeMcpLogFx"],
-	boardCommandFx: createEditorMcpOwnershipFx.Props["boardCommandFx"] = () =>
+	writeMcpLogFx?: createStudioMcpOwnershipFx.Props["writeMcpLogFx"],
+	boardCommandFx: createStudioMcpOwnershipFx.Props["boardCommandFx"] = () =>
 		Effect.fail(new Error("Board is unavailable in this harness.")),
-	refreshProjectFx?: createEditorMcpOwnershipFx.Props["refreshProjectFx"],
+	refreshProjectFx?: createStudioMcpOwnershipFx.Props["refreshProjectFx"],
 ): Promise<McpHarness> => {
 	const repository = await createProjectRepository();
 	const host = await createMcpHost();
 	const port = host.port;
 	const ownership = Effect.runSync(
-		createEditorMcpOwnershipFx({
+		createStudioMcpOwnershipFx({
 			port,
 			boardCommandFx,
 			refreshProjectFx,
 			writeMcpLogFx,
-			editor: {
+			studio: {
 				type: "ready",
 				repository,
 			},

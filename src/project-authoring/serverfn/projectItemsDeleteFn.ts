@@ -5,7 +5,7 @@ import { ProjectDataBackend } from "~/project-authoring/service/ProjectDataBacke
 import { Effect } from "effect";
 import { z } from "zod";
 import { IdSchema } from "~/game-value/schema/IdSchema";
-import { executeEditorProjectRepositoryFx } from "~/project-authoring/fx/executeEditorProjectRepositoryFx";
+import { executeStudioProjectRepositoryFx } from "~/project-authoring/fx/executeStudioProjectRepositoryFx";
 import { serializeProjectFn } from "~/project-authoring/fn/serializeProjectFn";
 import { createServerFn } from "@tanstack/react-start";
 import { BackendRequest } from "~/application-backend/service/BackendRequest";
@@ -31,7 +31,7 @@ export const projectItemsDeleteFn = createServerFn({
 				const backendRequest = yield* BackendRequest;
 				const backend = yield* ProjectDataBackend;
 				const request = data;
-				const result = yield* executeEditorProjectRepositoryFx(
+				const result = yield* executeStudioProjectRepositoryFx(
 					"delete-item",
 					backend.ownership,
 					backend.diagnostics,

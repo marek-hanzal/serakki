@@ -2,17 +2,17 @@ import { Cause, Effect } from "effect";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
 import { expect, it, vi } from "vitest";
 import { ProjectRepositoryError } from "~/project-authoring/error/ProjectRepositoryError";
-import { EditorProjectReplacementEpochAtom } from "~/authoring-session/atom/EditorProjectReplacementEpochAtom";
+import { StudioProjectReplacementEpochAtom } from "~/authoring-session/atom/StudioProjectReplacementEpochAtom";
 import { createFixtureFn, note } from "./createNoteCommandAtomsFx.test/fixture";
 import { BackendConnection } from "~/backend-connection/service/BackendConnection";
 import type { BackendEventSchema } from "~/application-backend/schema/BackendEventSchema";
-import { createHttpEditorProjectHostFx } from "~/project-authoring/fx/createHttpEditorProjectHostFx";
+import { createHttpStudioProjectHostFx } from "~/project-authoring/fx/createHttpStudioProjectHostFx";
 
 it("shares one scoped subscription and read across consumers and binds reconnects to the exact project", async () => {
 	const listeners = new Set<(event: BackendEventSchema.Type) => void>();
 	const fetchFn = vi.fn<typeof fetch>(() => Promise.reject(new Error("Unexpected HTTP request")));
 	const host = Effect.runSync(
-		createHttpEditorProjectHostFx.pipe(
+		createHttpStudioProjectHostFx.pipe(
 			Effect.provideService(BackendConnection, {
 				baseUrl: "http://localhost/api",
 				clientId: "notes-test",
@@ -150,7 +150,7 @@ it("retains invalidation arriving during a read and refreshes the same-revision 
 	]);
 	f.emitFn();
 	f.emitFn();
-	f.registry.set(EditorProjectReplacementEpochAtom(note.projectId), 1);
+	f.registry.set(StudioProjectReplacementEpochAtom(note.projectId), 1);
 	releaseFn();
 	await vi.waitFor(() => expect(f.registry.get(f.stream)?.[0].content).toBe("Newest"));
 	expect(f.listFn).toHaveBeenCalledTimes(3);

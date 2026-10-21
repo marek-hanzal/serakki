@@ -1,6 +1,6 @@
 import { Context, type Effect, type FileSystem, type Path } from "effect";
 import { type ProjectBackend } from "~/project-authoring/service/ProjectBackend";
-import { type EditorMcpBackend } from "~/authoring-mcp/service/EditorMcpBackend";
+import { type StudioMcpBackend } from "~/authoring-mcp/service/StudioMcpBackend";
 import { type BackendClients } from "~/application-backend/service/BackendClients";
 import { type FilesystemGameDirectoryCatalog } from "~/game-catalog/filesystem/service/FilesystemGameDirectoryCatalog";
 import { type ApplicationBackend } from "~/application-backend/service/ApplicationBackend";
@@ -9,7 +9,7 @@ export interface LocalBackend {
 	readonly clients: BackendClients;
 	readonly games: FilesystemGameDirectoryCatalog;
 	readonly projectBackend: ProjectBackend;
-	readonly mcpBackend: EditorMcpBackend;
+	readonly mcpBackend: StudioMcpBackend;
 	readonly mcpFetchFn: (request: Request) => Response | Promise<Response>;
 	readonly releaseClientFn: (clientId: string) => Promise<void>;
 	readonly runPromiseFn: <A, E>(

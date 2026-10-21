@@ -2,15 +2,15 @@ import { Console, Effect } from "effect";
 import { CliError, Command } from "effect/cli";
 
 import { resolveSerakkiUserDataPathsFx } from "~/application-data/fx/resolveSerakkiUserDataPathsFx";
-import { createFilesystemEditorProjectRepositoryFx } from "~/project-authoring/fx/createFilesystemEditorProjectRepositoryFx";
+import { createFilesystemStudioProjectRepositoryFx } from "~/project-authoring/fx/createFilesystemStudioProjectRepositoryFx";
 
 const listProjectsFx = Effect.scoped(
 	Effect.gen(function* () {
 		const paths = yield* resolveSerakkiUserDataPathsFx;
 		const repository = yield* Effect.acquireRelease(
-			createFilesystemEditorProjectRepositoryFx({
-				catalogPath: paths.editor.catalog,
-				projectsRoot: paths.editor.projects,
+			createFilesystemStudioProjectRepositoryFx({
+				catalogPath: paths.studio.catalog,
+				projectsRoot: paths.studio.projects,
 			}),
 			(repository) => repository.closeFx,
 		);
@@ -25,7 +25,7 @@ const listProjectsFx = Effect.scoped(
 			(project) => `Project: ${project.title}\nProject ID: ${project.projectId}`,
 		);
 		yield* Console.log(
-			`=== Projects\n${entries.length === 0 ? "No Editor projects found." : entries.join("\n---\n")}`,
+			`=== Projects\n${entries.length === 0 ? "No Studio projects found." : entries.join("\n---\n")}`,
 		);
 	}),
 );
@@ -39,11 +39,11 @@ const ProjectListCommand = Command.make("list", {}, () =>
 					userMessage:
 						cause instanceof Error
 							? cause.message
-							: "Editor projects could not be listed.",
+							: "Studio projects could not be listed.",
 				}),
 		),
 	),
-).pipe(Command.withDescription("List available Editor projects by title and ID."));
+).pipe(Command.withDescription("List available Studio projects by title and ID."));
 
 export const ProjectCommand = Command.make("project")
 	.pipe(
@@ -51,4 +51,4 @@ export const ProjectCommand = Command.make("project")
 			ProjectListCommand,
 		]),
 	)
-	.pipe(Command.withDescription("Local Editor project discovery commands."));
+	.pipe(Command.withDescription("Local Studio project discovery commands."));

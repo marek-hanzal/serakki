@@ -2,8 +2,8 @@ import { AuthoredSpaceSchema } from "~/space/schema/AuthoredSpaceSchema";
 import { useSpaceDestinationController } from "~/authoring-form/ui/useSpaceDestinationController";
 import { TemplateSelector } from "~/template-authoring/ui/TemplateSelector";
 import type { ReactNode } from "react";
-import { EditorChoiceControl } from "~/editor-control/ui/EditorChoiceControl";
-import { EditorNumberControl } from "~/editor-control/ui/EditorNumberControl";
+import { StudioChoiceControl } from "~/studio-control/ui/StudioChoiceControl";
+import { StudioNumberControl } from "~/studio-control/ui/StudioNumberControl";
 import { useTranslator } from "~/translation/ui/useTranslator";
 import { Mx } from "~/translation/ui/Mx";
 import { readDataUiFn } from "~/ui/fn/readDataUiFn";
@@ -34,7 +34,7 @@ export const SpaceDestinationControl = ({
 	});
 	const destination = match(value)
 		.with(P.number, (space) => (
-			<EditorNumberControl
+			<StudioNumberControl
 				label={translator.textFn("Space number")}
 				description={<Mx label="Space number help" />}
 				min={0}
@@ -71,7 +71,7 @@ export const SpaceDestinationControl = ({
 			})}
 		>
 			{kindEditable ? (
-				<EditorChoiceControl
+				<StudioChoiceControl
 					label={translator.textFn("Target space")}
 					description={description}
 					error={value === "previous" ? error : undefined}

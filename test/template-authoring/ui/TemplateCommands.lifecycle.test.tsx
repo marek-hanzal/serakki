@@ -7,8 +7,8 @@ import { act } from "react";
 import { afterAll, afterEach, beforeAll, expect, it, vi } from "vitest";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import { RendererAtomRegistry } from "~/application-runtime/atom/RendererAtomRegistry";
-import { EditorProjectAtom } from "~/authoring-session/atom/EditorProjectAtom";
-import { useEditorProject } from "~/authoring-session/ui/useEditorProject";
+import { StudioProjectAtom } from "~/authoring-session/atom/StudioProjectAtom";
+import { useStudioProject } from "~/authoring-session/ui/useStudioProject";
 import { useTemplateCommands } from "~/template-authoring/ui/useTemplateCommands";
 import { TestRendererLayer } from "~test/support/layer/TestRendererLayer";
 import { createFixtureFn } from "./TemplateSectionBar.shortcuts.test/fixture";
@@ -40,17 +40,17 @@ vi.mock("~/template-authoring/fx/copyTemplateFx", () => ({
 vi.mock("~/template-authoring/fx/deleteTemplateFx", () => ({
 	deleteTemplateFx: lower.deleteFx,
 }));
-vi.mock("~/authoring-session/ui/useEditorProject", () => ({
-	useEditorProject: () => {
+vi.mock("~/authoring-session/ui/useStudioProject", () => ({
+	useStudioProject: () => {
 		const { projectId } = useParams({
 			strict: false,
 		});
 		if (!projectId) throw Error("Missing project.");
-		return useAtomValue(EditorProjectAtom(projectId));
+		return useAtomValue(StudioProjectAtom(projectId));
 	},
 }));
-vi.mock("~/authoring-form/ui/useEditorItemSearchOptions", () => ({
-	useEditorItemSearchOptions: () => ({
+vi.mock("~/authoring-form/ui/useStudioItemSearchOptions", () => ({
+	useStudioItemSearchOptions: () => ({
 		items: new Map(),
 		options: [],
 		searchFn: () => [],
@@ -59,7 +59,7 @@ vi.mock("~/authoring-form/ui/useEditorItemSearchOptions", () => ({
 let current: useTemplateCommands.Output;
 const Probe = () => {
 	current = useTemplateCommands({
-		project: useEditorProject(),
+		project: useStudioProject(),
 	});
 	return null;
 };
@@ -111,7 +111,7 @@ it.each([
 		expect(lower.copyFx).not.toHaveBeenCalled();
 		expect(lower.deleteFx).not.toHaveBeenCalled();
 		const staleFn = command === "copy" ? current.copyFn : current.deleteFn;
-		const atom = EditorProjectAtom("template-b");
+		const atom = StudioProjectAtom("template-b");
 		const p = RendererAtomRegistry.get(atom);
 		if (!p) throw Error("Missing canonical project.");
 		await act(async () =>
@@ -181,7 +181,7 @@ it("keeps the accepted return after its own publication removes the source templ
 	const f = await mountFn(pathFn("template-a", "new", "delete"));
 	lower.deleteFx.mockReturnValueOnce(
 		Effect.sync(() => {
-			const atom = EditorProjectAtom("template-a");
+			const atom = StudioProjectAtom("template-a");
 			const p = RendererAtomRegistry.get(atom);
 			if (!p) throw Error("Missing project.");
 			RendererAtomRegistry.set(atom, {

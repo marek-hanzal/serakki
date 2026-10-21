@@ -5,7 +5,7 @@ import { ArtworkCollectionFilterSchema } from "~/artwork-authoring/schema/Artwor
 export const ArtworkCollectionInputSchema = z
 	.object({
 		filter: ArtworkCollectionFilterSchema.default("all").describe(
-			"The Editor Artwork library usage filter; defaults to all artwork.",
+			"The Studio Artwork library usage filter; defaults to all artwork.",
 		),
 		page: z.number().int().min(1).default(1).describe("One-based page number."),
 		limit: z

@@ -38,7 +38,7 @@ it("settles unsatisfiable audio ranges and HEAD metadata without opening a nativ
 	await writeFile(location.path, "abcdef");
 	const rejected = await Effect.runPromise(
 		serveResourceFx(
-			new Request("http://localhost/api/media/editor", {
+			new Request("http://localhost/api/media/studio", {
 				headers: {
 					Range: "bytes=6-",
 				},
@@ -51,7 +51,7 @@ it("settles unsatisfiable audio ranges and HEAD metadata without opening a nativ
 	expect(rejected.body).toBeNull();
 	const head = await Effect.runPromise(
 		serveResourceFx(
-			new Request("http://localhost/api/media/editor", {
+			new Request("http://localhost/api/media/studio", {
 				method: "HEAD",
 				headers: {
 					Range: "bytes=2-3",
@@ -75,7 +75,7 @@ it("closes the actual native file stream when the media consumer cancels its res
 	};
 	await writeFile(location.path, Buffer.alloc(1024 * 1024));
 	const response = await Effect.runPromise(
-		serveResourceFx(new Request("http://localhost/api/media/editor"), location),
+		serveResourceFx(new Request("http://localhost/api/media/studio"), location),
 	);
 	const result = nativeFiles.createReadStreamFn.mock.results[0];
 	if (result?.type !== "return" || response.body === null)

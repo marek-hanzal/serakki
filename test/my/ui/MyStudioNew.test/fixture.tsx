@@ -20,13 +20,13 @@ import { createMemoryProjectRepositoryFx } from "~/project-authoring/fx/createMe
 import { loadProjectCatalogFx } from "~/project-authoring/fx/loadProjectCatalogFx";
 import { ProjectRepositoryError } from "~/project-authoring/error/ProjectRepositoryError";
 import { ProjectRepository } from "~/project-authoring/service/ProjectRepository";
-import { UnavailableEditorProjectRepository } from "~test/support/createTestRendererRuntime";
+import { UnavailableStudioProjectRepository } from "~test/support/createTestRendererRuntime";
 
-let repository: ProjectRepository.Service = UnavailableEditorProjectRepository;
+let repository: ProjectRepository.Service = UnavailableStudioProjectRepository;
 
 // One document host is installed for this suite; each visit gets a fresh repository and registry.
 export const studioFixtureLayer = Layer.succeed(ProjectRepository, {
-	...UnavailableEditorProjectRepository,
+	...UnavailableStudioProjectRepository,
 	readProjectFx: (id: string) => Effect.suspend(() => repository.readProjectFx(id)),
 	listProjectsFx: Effect.suspend(() => repository.listProjectsFx),
 	createProjectFx: (props) => Effect.suspend(() => repository.createProjectFx(props)),
@@ -101,7 +101,7 @@ export async function mountStudioFn(path = "/my/studio/new") {
 	});
 	const project = createRoute({
 		getParentRoute: () => parent,
-		path: "/my/studio/$projectId/editor/items/list",
+		path: "/my/studio/$projectId/items/list",
 	});
 	const games = createRoute({
 		getParentRoute: () => parent,

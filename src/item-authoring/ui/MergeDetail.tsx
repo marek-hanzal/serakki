@@ -1,12 +1,12 @@
-import { useStudioEntry } from "~/editor-entry/ui/useStudioEntry";
+import { useStudioEntry } from "~/studio-entry/ui/useStudioEntry";
 import { readSpaceDestinationLabelFn } from "~/space/fn/readSpaceDestinationLabelFn";
 import { match } from "ts-pattern";
 import { Tx } from "~/translation/ui/Tx";
 import { useTranslator } from "~/translation/ui/useTranslator";
 import { ArrowUpRight } from "lucide-react";
 import type { MergeSchema } from "~/item-merge/schema/MergeSchema";
-import { useEditorProject } from "~/authoring-session/ui/useEditorProject";
-import { EditorRootCard } from "~/authoring-shell/ui/EditorRootCard";
+import { useStudioProject } from "~/authoring-session/ui/useStudioProject";
+import { StudioRootCard } from "~/authoring-shell/ui/StudioRootCard";
 import { ButtonLink } from "~/ui/ui/ButtonLink";
 import { DetailFact } from "~/item-authoring/ui/DetailFact";
 import { DetailFacts } from "~/item-authoring/ui/DetailFacts";
@@ -28,7 +28,7 @@ export const MergeDetail = ({
 	const studioEntry = useStudioEntry();
 
 	const translator = useTranslator();
-	const project = useEditorProject();
+	const project = useStudioProject();
 	const target = match(merge)
 		.with(
 			{
@@ -56,12 +56,12 @@ export const MergeDetail = ({
 		)
 		.otherwise(({ target }) => <SelectorDetail selector={target} />);
 	return (
-		<EditorRootCard dataUi="EditorItemMergeDetailCard">
+		<StudioRootCard dataUi="StudioItemMergeDetailCard">
 			<h3 className="text-base font-semibold">
 				<ButtonLink
 					data-action="edit merge rule"
 					from={studioEntry}
-					to="./editor/items/$itemUid/form/$sectionId"
+					to="./items/$itemUid/form/$sectionId"
 					params={{
 						projectId: project.projectId,
 						itemUid,
@@ -71,7 +71,7 @@ export const MergeDetail = ({
 						merge: index,
 					}}
 					className="group inline-flex min-h-0 w-fit max-w-full flex-none items-center justify-start gap-1.5 rounded-none border-0 bg-transparent p-0 text-left text-[inherit] font-[inherit] decoration-accent/55 underline-offset-4 shadow-none hover:border-transparent hover:bg-transparent hover:text-accent hover:underline active:bg-transparent"
-					data-ui="EditorItemMergeDetailEditLink"
+					data-ui="StudioItemMergeDetailEditLink"
 				>
 					<Tx label="Merge" /> {index + 1}
 					<ArrowUpRight className="size-4 shrink-0 text-muted transition-colors group-hover:text-accent" />
@@ -116,6 +116,6 @@ export const MergeDetail = ({
 				title={translator.textFn("Extra outcome")}
 				description={<Mx label="Authored merge outcome summary help" />}
 			/>
-		</EditorRootCard>
+		</StudioRootCard>
 	);
 };

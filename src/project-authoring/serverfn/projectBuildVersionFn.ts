@@ -3,7 +3,7 @@ import { localApplicationMiddleware } from "~/application-backend/middleware/loc
 import { ProjectBackend } from "~/project-authoring/service/ProjectBackend";
 import { Effect } from "effect";
 import { VersionPartsSchema } from "~/game-version/schema/VersionPartsSchema";
-import { executeEditorProjectRepositoryFx } from "~/project-authoring/fx/executeEditorProjectRepositoryFx";
+import { executeStudioProjectRepositoryFx } from "~/project-authoring/fx/executeStudioProjectRepositoryFx";
 import { createServerFn } from "@tanstack/react-start";
 import { runLocalBackendFn } from "~/application-backend/runtime/runLocalBackendFn";
 
@@ -24,7 +24,7 @@ export const projectBuildVersionFn = createServerFn({
 			Effect.gen(function* () {
 				const backend = yield* ProjectBackend;
 				const request = data;
-				return yield* executeEditorProjectRepositoryFx(
+				return yield* executeStudioProjectRepositoryFx(
 					"save-build-version",
 					backend.ownership,
 					backend.diagnostics,

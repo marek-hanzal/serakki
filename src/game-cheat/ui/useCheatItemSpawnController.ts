@@ -20,7 +20,7 @@ export const useCheatItemSpawnController = ({
 	game,
 }: useCheatItemSpawnController.Props): useCheatItemSpawnController.Output => {
 	const registry = use(RegistryContext);
-	// Editor metadata wrappers retain the session and every accepted command's owner.
+	// Studio metadata wrappers retain the session and every accepted command's owner.
 	const owner = useMemo(
 		() => ({
 			commandAtom: CheatItemSpawnCommandAtom(game),

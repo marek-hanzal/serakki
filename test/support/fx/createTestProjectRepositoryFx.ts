@@ -1,7 +1,7 @@
 import { Effect } from "effect";
 
 import type { TestRendererApi } from "~test/support/type/TestRendererApi";
-import type { EditorProjectTransport } from "~/project-authoring/type/EditorProjectTransport";
+import type { StudioProjectTransport } from "~/project-authoring/type/StudioProjectTransport";
 import { ProjectCandidateSchema } from "~/project-authoring/schema/ProjectCandidateSchema";
 import type { ProjectRepository } from "~/project-authoring/service/ProjectRepository";
 import { ProjectRepositoryError } from "~/project-authoring/error/ProjectRepositoryError";
@@ -14,21 +14,21 @@ import { invokeProjectTransportFx } from "~/project-authoring/fx/invokeProjectTr
 
 const callFx = <Value, Parsed>(
 	operation: ProjectRepositoryOperation,
-	callFn: () => Promise<EditorProjectTransport.Result<Value>>,
+	callFn: () => Promise<StudioProjectTransport.Result<Value>>,
 	parseFn: (value: Value) => Parsed,
 ) =>
 	invokeProjectTransportFx({
 		callFn,
 		operation,
 		parseFn,
-		requestMessage: "The editor IPC request failed.",
-		responseMessage: "The editor IPC response is invalid.",
+		requestMessage: "The Studio IPC request failed.",
+		responseMessage: "The Studio IPC response is invalid.",
 	});
 
-/** Creates an infallible renderer proxy; editor availability is queried separately. */
+/** Creates an infallible renderer proxy; Studio availability is queried separately. */
 export const createTestProjectRepositoryFx = (
 	readApiFn: () => Pick<
-		TestRendererApi.Api["editor"],
+		TestRendererApi.Api["studio"],
 		| "awaitIdleFn"
 		| "createNoteFn"
 		| "createProjectFn"
@@ -86,7 +86,7 @@ export const createTestProjectRepositoryFx = (
 							const note = NoteSchema.parse(value);
 							if (note.projectId !== request.projectId)
 								throw new Error(
-									"Editor note project identity does not match the request.",
+									"Studio note project identity does not match the request.",
 								);
 							return note;
 						},
@@ -141,7 +141,7 @@ export const createTestProjectRepositoryFx = (
 						const notes = NoteSchema.array().parse(value);
 						if (notes.some((note) => note.projectId !== projectId))
 							throw new Error(
-								"Editor note stream identity does not match the request.",
+								"Studio note stream identity does not match the request.",
 							);
 						return notes;
 					},
@@ -191,7 +191,7 @@ export const createTestProjectRepositoryFx = (
 								note.projectId !== request.projectId ||
 								note.noteId !== request.noteId
 							)
-								throw new Error("Editor note identity does not match the request.");
+								throw new Error("Studio note identity does not match the request.");
 							return note;
 						},
 					),

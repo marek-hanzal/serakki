@@ -1,8 +1,8 @@
 import { useMemo, useState } from "react";
-import type { useEditorSelectController } from "~/editor-control/ui/useEditorSelectController";
+import type { useStudioSelectController } from "~/studio-control/ui/useStudioSelectController";
 import { readItemChainQueryFn } from "~/graph/fn/readItemChainQueryFn";
-import { useEditorGraphQuery } from "~/graph/ui/useEditorGraphQuery";
-import { type EditorGraphQueryState } from "~/graph/type/EditorGraphQueryState";
+import { useStudioGraphQuery } from "~/graph/ui/useStudioGraphQuery";
+import { type StudioGraphQueryState } from "~/graph/type/StudioGraphQueryState";
 import { useTranslator } from "~/translation/ui/useTranslator";
 
 export namespace useItemChainController {
@@ -11,8 +11,8 @@ export namespace useItemChainController {
 	}
 	export interface Output {
 		readonly depth: string;
-		readonly depthOptions: readonly useEditorSelectController.Option<string>[];
-		readonly state: EditorGraphQueryState;
+		readonly depthOptions: readonly useStudioSelectController.Option<string>[];
+		readonly state: StudioGraphQueryState;
 		readonly changeDepthFn: (depth: string) => void;
 	}
 }
@@ -30,7 +30,7 @@ export const useItemChainController = ({
 			depth,
 		],
 	);
-	const state = useEditorGraphQuery(query);
+	const state = useStudioGraphQuery(query);
 	return {
 		depth,
 		depthOptions: Array.from(

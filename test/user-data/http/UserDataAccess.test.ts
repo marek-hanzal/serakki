@@ -29,8 +29,8 @@ it("grants only the live account directory after admission without caller-select
 	);
 	expect(response.status).toBe(200);
 	const access = BunnyDirectoryAccessSchema.parse(await response.json());
-	expect(access.prefix).toBe("/player-a/editor/");
-	expect(access.baseUrl).toContain("token_path=%2Fplayer-a%2Feditor%2F");
+	expect(access.prefix).toBe("/player-a/studio/");
+	expect(access.baseUrl).toContain("token_path=%2Fplayer-a%2Fstudio%2F");
 	expect(access.baseUrl).not.toContain("player-b");
 
 	fixture.state.mode = "none";

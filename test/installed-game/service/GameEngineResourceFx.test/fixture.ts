@@ -122,10 +122,10 @@ export const createHarness = (
 			runtime.runPromise(
 				GameEngineResourceFx.pipe(Effect.flatMap((service) => service.retireFx)),
 			),
-		prepareEditorHandoff: () =>
+		prepareStudioHandoff: () =>
 			runtime.runPromise(
 				GameEngineResourceFx.pipe(
-					Effect.flatMap((service) => service.prepareEditorHandoffFx),
+					Effect.flatMap((service) => service.prepareStudioHandoffFx),
 				),
 			),
 		claimForClose: () => runtime.runPromise(claimForCloseEffect),

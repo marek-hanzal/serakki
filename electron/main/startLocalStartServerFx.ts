@@ -11,8 +11,8 @@ import { pathToFileURL } from "node:url";
 import { app, session } from "electron";
 import { Effect } from "effect";
 import { ElectronMainError } from "./ElectronMainError";
-import { EditorCliImportSchema } from "~/resource-authoring/schema/EditorCliImportSchema";
-import type { EditorCliImportResultSchema } from "~/resource-authoring/schema/EditorCliImportResultSchema";
+import { StudioCliImportSchema } from "~/resource-authoring/schema/StudioCliImportSchema";
+import type { StudioCliImportResultSchema } from "~/resource-authoring/schema/StudioCliImportResultSchema";
 
 const defaultPort = 32310;
 const uiCookieName = "serakki_local_ui";
@@ -31,8 +31,8 @@ export namespace startLocalStartServerFx {
 		readonly pathRoots?: readonly redactDiagnosticPathsFn.Root[];
 		readonly cliImport?: {
 			readonly importFn: (
-				request: EditorCliImportSchema.Type,
-			) => Promise<EditorCliImportResultSchema.Type>;
+				request: StudioCliImportSchema.Type,
+			) => Promise<StudioCliImportResultSchema.Type>;
 		};
 	}
 }
@@ -103,7 +103,7 @@ export const startLocalStartServerFx = Effect.fn("startLocalStartServerFx")(func
 
 				const publicApi =
 					pathname === "/api/health" ||
-					pathname === "/api/editor/cli-import" ||
+					pathname === "/api/studio/cli-import" ||
 					pathname === "/api/mcp" ||
 					pathname === "/api/mcp/status" ||
 					/^\/api\/artworks\/[^/]+\/preview$/u.test(pathname) ||
@@ -182,9 +182,9 @@ export const startLocalStartServerFx = Effect.fn("startLocalStartServerFx")(func
 				);
 				runtimeMetadataPublished = true;
 			} catch (cause) {
-				// Editor discovery cannot make gameplay depend on writable Editor storage.
+				// Studio discovery cannot make gameplay depend on writable Studio storage.
 				console.error(
-					"Serakki Editor runtime metadata could not be published.",
+					"Serakki Studio runtime metadata could not be published.",
 					formatApplicationDiagnosticTextFn({
 						value: cause,
 						pathRoots,
@@ -209,7 +209,7 @@ export const startLocalStartServerFx = Effect.fn("startLocalStartServerFx")(func
 							cause.code !== "ENOENT"
 						)
 							console.error(
-								"Serakki Editor runtime metadata cleanup failed.",
+								"Serakki Studio runtime metadata cleanup failed.",
 								formatApplicationDiagnosticTextFn({
 									value: cause,
 									pathRoots,

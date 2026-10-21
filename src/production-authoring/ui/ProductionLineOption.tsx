@@ -2,10 +2,10 @@ import type { ProductionDraft } from "~/production-authoring/type/ProductionDraf
 import { readSpaceDestinationLabelFn } from "~/space/fn/readSpaceDestinationLabelFn";
 import type { SpaceDestinationSchema } from "~/space/schema/SpaceDestinationSchema";
 import { match } from "ts-pattern";
-import { useEditorProject } from "~/authoring-session/ui/useEditorProject";
+import { useStudioProject } from "~/authoring-session/ui/useStudioProject";
 import { ArrowRight, PanelsTopLeft } from "lucide-react";
-import { EditorCollectionOption } from "~/editor-control/ui/EditorCollectionOption";
-import { EditorItemThumbnail } from "~/authoring-form/ui/EditorItemThumbnail";
+import { StudioCollectionOption } from "~/studio-control/ui/StudioCollectionOption";
+import { StudioItemThumbnail } from "~/authoring-form/ui/StudioItemThumbnail";
 import type { GameConfig } from "~/game-config/type/GameConfig";
 import { ProductionLineBadges } from "~/production-authoring/ui/ProductionLineBadges";
 import { useTranslator } from "~/translation/ui/useTranslator";
@@ -98,7 +98,7 @@ const ItemImages = ({
 	) : (
 		<span className="flex min-w-0 flex-wrap items-center gap-1">
 			{ids.map((id) => (
-				<EditorItemThumbnail
+				<StudioItemThumbnail
 					key={id}
 					className="rounded-md"
 					size="md"
@@ -123,10 +123,10 @@ export const ProductionLineOption = ({
 	readonly items: GameConfig["itemById"];
 }) => {
 	const translator = useTranslator();
-	const project = useEditorProject();
+	const project = useStudioProject();
 	const { inputs, outputs, spaces, templates } = readItemSidesFn(line);
 	return (
-		<EditorCollectionOption
+		<StudioCollectionOption
 			label={label}
 			details={<ProductionLineBadges line={line} />}
 		>
@@ -176,6 +176,6 @@ export const ProductionLineOption = ({
 					/>
 				</span>
 			</span>
-		</EditorCollectionOption>
+		</StudioCollectionOption>
 	);
 };

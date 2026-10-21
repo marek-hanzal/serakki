@@ -17,11 +17,11 @@ export const readProjectFilesFx = Effect.fn("readProjectFilesFx")(function* (pro
 	const snapshot = yield* Effect.try({
 		try: () => ProjectSchema.parse(JSON.parse(source)),
 		catch: (cause) =>
-			new Error(`Editor project ${paths.projectFile} is invalid.`, {
+			new Error(`Studio project ${paths.projectFile} is invalid.`, {
 				cause,
 			}),
 	});
-	yield* admitSerakkiVersionFx("Editor project", snapshot.serakki);
+	yield* admitSerakkiVersionFx("Studio project", snapshot.serakki);
 	const compilation = yield* compileGameSourcesFx([
 		{
 			path: paths.projectFile,
@@ -29,7 +29,7 @@ export const readProjectFilesFx = Effect.fn("readProjectFilesFx")(function* (pro
 		},
 	]);
 	if (compilation.config === undefined)
-		return yield* Effect.fail(new Error("Editor project config is structurally invalid."));
+		return yield* Effect.fail(new Error("Studio project config is structurally invalid."));
 	const config = compilation.config;
 	yield* assertUniqueLineUidsFx(prepareGameConfigFn(config), "read-project");
 	const targets = yield* Effect.forEach(snapshot.resources, (resource) =>
@@ -39,7 +39,7 @@ export const readProjectFilesFx = Effect.fn("readProjectFilesFx")(function* (pro
 	if (collision !== undefined)
 		return yield* Effect.fail(
 			new Error(
-				`Editor resources ${JSON.stringify(collision.previous)} and ${JSON.stringify(collision.target)} collide on this filesystem.`,
+				`Studio resources ${JSON.stringify(collision.previous)} and ${JSON.stringify(collision.target)} collide on this filesystem.`,
 			),
 		);
 	const resources = yield* Effect.forEach(snapshot.resources, (resource) =>

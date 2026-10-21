@@ -1,7 +1,7 @@
 import { localApplicationMiddleware } from "~/application-backend/middleware/localApplicationMiddleware";
 import { ProjectDataBackend } from "~/project-authoring/service/ProjectDataBackend";
 import { Effect } from "effect";
-import { executeEditorProjectRepositoryFx } from "~/project-authoring/fx/executeEditorProjectRepositoryFx";
+import { executeStudioProjectRepositoryFx } from "~/project-authoring/fx/executeStudioProjectRepositoryFx";
 import { serializeProjectFn } from "~/project-authoring/fn/serializeProjectFn";
 import { ProjectCreationSchema } from "~/project-authoring/schema/ProjectCreationSchema";
 import { createServerFn } from "@tanstack/react-start";
@@ -21,7 +21,7 @@ export const projectCreateFn = createServerFn({
 			Effect.gen(function* () {
 				const backendRequest = yield* BackendRequest;
 				const backend = yield* ProjectDataBackend;
-				const result = yield* executeEditorProjectRepositoryFx(
+				const result = yield* executeStudioProjectRepositoryFx(
 					"create-project",
 					backend.ownership,
 					backend.diagnostics,

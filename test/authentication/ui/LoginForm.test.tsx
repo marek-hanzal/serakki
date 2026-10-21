@@ -67,7 +67,7 @@ it("sends one pending login and retires detached requests before their late succ
 			root.render(
 				<LoginForm
 					search={{
-						return: "/my/studio/example/editor/items/list",
+						return: "/my/studio/example/items/list",
 					}}
 				/>,
 			),
@@ -88,7 +88,7 @@ it("sends one pending login and retires detached requests before their late succ
 		expect(rpc.loginFn).toHaveBeenCalledTimes(1);
 		expect(rpc.loginFn.mock.calls[0]?.[0]?.data).toEqual({
 			email: "player@example.test",
-			return: "/my/studio/example/editor/items/list",
+			return: "/my/studio/example/items/list",
 		});
 		const signal = rpc.loginFn.mock.calls[0]?.[0]?.signal;
 		await act(() => root.render(<LoginForm key="replacement" />));

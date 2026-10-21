@@ -17,15 +17,15 @@ vi.mock("~/translation/ui/useTranslator", () => ({
 vi.mock("~/translation/ui/Mx", () => ({
 	Mx: () => null,
 }));
-vi.mock("~/authoring-session/ui/useEditorProject", () => ({
-	useEditorProject: () => ({
+vi.mock("~/authoring-session/ui/useStudioProject", () => ({
+	useStudioProject: () => ({
 		config: {
 			templates: [],
 		},
 	}),
 }));
-vi.mock("~/authoring-form/ui/EditorItemReferenceControl", () => ({
-	EditorItemReferenceControl: () => null,
+vi.mock("~/authoring-form/ui/StudioItemReferenceControl", () => ({
+	StudioItemReferenceControl: () => null,
 }));
 vi.mock("~/production-authoring/ui/QuantityControl", () => ({
 	QuantityControl: () => null,
@@ -68,7 +68,7 @@ it("retains partial origin edits until both coordinates validate and removes the
 	const readInputFn = (label: string) => {
 		const input = Array.from(container.querySelectorAll<HTMLInputElement>("input")).find(
 			(input) =>
-				input.closest('[data-ui="EditorValueField"]')?.textContent?.startsWith(label),
+				input.closest('[data-ui="StudioValueField"]')?.textContent?.startsWith(label),
 		);
 		if (input === undefined) throw new Error(`Missing ${label} input.`);
 		return input;

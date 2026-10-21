@@ -1,4 +1,4 @@
-import { StudioEntryProvider } from "~/editor-entry/ui/StudioEntryProvider";
+import { StudioEntryProvider } from "~/studio-entry/ui/StudioEntryProvider";
 import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
 import { TestRendererLayer } from "~test/support/layer/TestRendererLayer";
 import { Effect } from "effect";
@@ -16,15 +16,15 @@ import { createRoot } from "react-dom/client";
 import { afterAll, beforeAll, afterEach, describe, expect, it, vi } from "vitest";
 import { RendererAtomRegistry } from "~/application-runtime/atom/RendererAtomRegistry";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
-import { EditorUnsavedChanges } from "~/authoring-session/service/EditorUnsavedChanges";
-import { useEditorNavigationBlocker } from "~/authoring-shell/ui/useEditorNavigationBlocker";
+import { StudioUnsavedChanges } from "~/authoring-session/service/StudioUnsavedChanges";
+import { useStudioNavigationBlocker } from "~/authoring-shell/ui/useStudioNavigationBlocker";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { useFormController } from "~/item-authoring/ui/useFormController";
 import { TranslationContext } from "~/translation/ui/TranslationContext";
 import {
-	editorTestConfig,
-	editorTestResources,
-} from "~test/project-authoring/support/editorTestPayload";
+	studioTestConfig,
+	studioTestResources,
+} from "~test/project-authoring/support/studioTestPayload";
 
 // @vitest-environment jsdom
 
@@ -35,8 +35,8 @@ const state = vi.hoisted(
 		project: undefined,
 	}),
 );
-vi.mock("~/authoring-session/ui/useEditorProject", () => ({
-	useEditorProject: () => {
+vi.mock("~/authoring-session/ui/useStudioProject", () => ({
+	useStudioProject: () => {
 		if (state.project === undefined) throw new Error("Missing navigation test project.");
 		return state.project;
 	},
@@ -55,7 +55,7 @@ const createFixture = async (
 		| "/desktop/studio/$projectId"
 		| "/my/studio/$projectId" = "/desktop/studio/$projectId",
 ) => {
-	const original = editorTestConfig.items.water;
+	const original = studioTestConfig.items.water;
 	if (original === undefined) throw new Error("Missing synthetic Water item.");
 	const item = {
 		...original,
@@ -63,7 +63,7 @@ const createFixture = async (
 	};
 	const project: ProjectPayloadSchema.Type = {
 		projectId: "navigation-project",
-		title: editorTestConfig.meta.title,
+		title: studioTestConfig.meta.title,
 		version: {
 			major: 1,
 			minor: 0,
@@ -72,19 +72,19 @@ const createFixture = async (
 		updatedAtMs: 1,
 		revision: 0,
 		config: prepareGameConfigFn({
-			...editorTestConfig,
+			...studioTestConfig,
 			items: {
-				...editorTestConfig.items,
+				...studioTestConfig.items,
 				[itemUid]: item,
 			},
 		}),
-		resources: editorTestResources,
+		resources: studioTestResources,
 	};
 	state.project = project;
-	const owner = RendererRuntime.runSync(EditorUnsavedChanges);
+	const owner = RendererRuntime.runSync(StudioUnsavedChanges);
 	let controller: useFormController.Output | undefined;
 	const Shell = () => {
-		const { promptOpen } = useEditorNavigationBlocker();
+		const { promptOpen } = useStudioNavigationBlocker();
 		return (
 			<StudioEntryProvider value={studioEntry}>
 				{promptOpen ? (
@@ -104,7 +104,7 @@ const createFixture = async (
 	});
 	const formRoute = createRoute({
 		getParentRoute: () => studioRoute,
-		path: "editor/items/$itemUid/form",
+		path: "items/$itemUid/form",
 		component: () => {
 			controller = useFormController({
 				initialItem: item,
@@ -121,7 +121,7 @@ const createFixture = async (
 	});
 	const detailRoute = createRoute({
 		getParentRoute: () => studioRoute,
-		path: "editor/items/$itemUid/detail/$sectionId",
+		path: "items/$itemUid/detail/$sectionId",
 		component: () => null,
 	});
 	const router = createRouter({
@@ -199,7 +199,7 @@ describe("Item form draft route ownership", () => {
 			});
 		});
 		expect(fixture.router.state.matches.at(-1)?.routeId).toBe(
-			"/my/studio/$projectId/editor/items/$itemUid/form/$sectionId",
+			"/my/studio/$projectId/items/$itemUid/form/$sectionId",
 		);
 		expect(fixture.owner.getSnapshotFn().promptOpen).toBe(false);
 		expect(fixture.readControllerFn().form).toBe(initialForm);
@@ -252,15 +252,15 @@ beforeAll(() => Effect.runSync(RendererRuntime.installFx(TestRendererLayer)));
 afterAll(() => RendererRuntime.dispose());
 
 // Routed action admission is covered by the lifecycle suite; this fixture owns draft/settlement behavior.
-vi.mock("~/authoring-shell/ui/useEditorFormNavigation", () => ({
-	useEditorFormNavigation: () => ({
+vi.mock("~/authoring-shell/ui/useStudioFormNavigation", () => ({
+	useStudioFormNavigation: () => ({
 		canActFn: () => true,
 	}),
 }));
 
 // This lower draft suite leaves UI Shell admission to the routed lifecycle proofs.
-vi.mock("~/authoring-shell/ui/useEditorShellNavigation", () => ({
-	useEditorShellNavigation: () => ({
+vi.mock("~/authoring-shell/ui/useStudioShellNavigation", () => ({
+	useStudioShellNavigation: () => ({
 		enabled: true,
 		canNavigateFn: () => true,
 	}),

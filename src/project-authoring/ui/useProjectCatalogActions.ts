@@ -5,9 +5,9 @@ import { useCallback, useContext, useEffect, useRef } from "react";
 
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import { readExactCauseFailureFn } from "~/application-diagnostics/fn/readExactCauseFailureFn";
-import { EditorProjectTransfer } from "~/project-authoring/service/EditorProjectTransfer";
-import { EditorProjectDirectoryHost } from "~/project-authoring/service/EditorProjectDirectoryHost";
-import { EditorProjectDirectories } from "~/project-authoring/service/EditorProjectDirectories";
+import { StudioProjectTransfer } from "~/project-authoring/service/StudioProjectTransfer";
+import { StudioProjectDirectoryHost } from "~/project-authoring/service/StudioProjectDirectoryHost";
+import { StudioProjectDirectories } from "~/project-authoring/service/StudioProjectDirectories";
 import { ProjectCatalogAtom } from "~/project-authoring/atom/ProjectCatalogAtom";
 import { ProjectCatalogRemovalsAtom } from "~/project-authoring/atom/ProjectCatalogRemovalsAtom";
 import { ProjectCatalogCommandAtom } from "~/project-authoring/atom/ProjectCatalogCommandAtom";
@@ -16,12 +16,12 @@ import { readSettledAsyncResultErrorFx } from "~/ui/fx/readSettledAsyncResultErr
 /** Binds the process-owned catalog workflow to one mounted launcher's controls. */
 export const useProjectCatalogActions = () => {
 	const transfer = Option.getOrUndefined(
-		RendererRuntime.runSync(Effect.serviceOption(EditorProjectTransfer)),
+		RendererRuntime.runSync(Effect.serviceOption(StudioProjectTransfer)),
 	);
 	const directories = Option.getOrUndefined(
-		RendererRuntime.runSync(Effect.serviceOption(EditorProjectDirectories)),
+		RendererRuntime.runSync(Effect.serviceOption(StudioProjectDirectories)),
 	);
-	const directoryHost = RendererRuntime.runSync(EditorProjectDirectoryHost);
+	const directoryHost = RendererRuntime.runSync(StudioProjectDirectoryHost);
 	const registry = useContext(RegistryContext);
 	const mountedRef = useRef(false);
 	const [state, runCommandFn] = useAtom(ProjectCatalogCommandAtom);

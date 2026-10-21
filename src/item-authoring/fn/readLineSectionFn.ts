@@ -1,7 +1,7 @@
 import type { LineSchema } from "~/production-line/schema/LineSchema";
 import { match } from "ts-pattern";
 
-/** The line's authored trigger and terminal cause own its Editor section. */
+/** The line's authored trigger and terminal cause own its Studio section. */
 export const readLineSectionFn = (
 	line: Pick<LineSchema.Type, "trigger" | "terminationCause">,
 ): "production" | "interval" | "lifetime" | "units" => {

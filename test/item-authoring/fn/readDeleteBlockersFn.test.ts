@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 
 import { readDeleteBlockersFn } from "~/item-authoring/fn/readDeleteBlockersFn";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
-import { editorTestConfig } from "~test/project-authoring/support/editorTestPayload";
+import { studioTestConfig } from "~test/project-authoring/support/studioTestPayload";
 
 describe("readDeleteBlockersFn", () => {
 	it("ignores references owned by the deleted item but keeps incoming item references", () => {
@@ -16,22 +16,22 @@ describe("readDeleteBlockersFn", () => {
 			},
 		};
 		const config = GameConfigSchema.parse({
-			...editorTestConfig,
+			...studioTestConfig,
 			templates: [
 				{
-					...editorTestConfig.templates![0]!,
+					...studioTestConfig.templates![0]!,
 					board: [],
 				},
 			],
 			items: {
 				water: {
-					...editorTestConfig.items.water,
+					...studioTestConfig.items.water,
 					merge: [
 						merge,
 					],
 				},
 				oil: {
-					...editorTestConfig.items.water,
+					...studioTestConfig.items.water,
 					uid: "oil",
 					title: "Oil",
 					merge: [

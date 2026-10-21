@@ -16,7 +16,7 @@ This map separates authored values, portable source, diagnostics, semantic valid
 | `game-config-validation` | Completed-config semantic validation and blocking diagnostics | [`../game-config-validation/fx/validateGameConfigFx.ts`](../game-config-validation/fx/validateGameConfigFx.ts) |
 | `game-config-compiler` | Deterministic source assembly, validation orchestration and compilation result | [`../game-config-compiler/fx/compileGameDirectoryFx.ts`](../game-config-compiler/fx/compileGameDirectoryFx.ts) |
 
-Editor Build and CLI compile private authoring sources through this pipeline. [`buildGameDirectoryFx`](../game-build/fx/buildGameDirectoryFx.ts) writes a flat pack.json plus media. [`readGameDirectoryFx`](../game-directory/fx/readGameDirectoryFx.ts) reads only that compiled pack; [`admitGamePackFx`](../game-pack/fx/admitGamePackFx.ts) reuses semantic and typed-reference validation without source discovery or assembly. Game never opens an Editor project.
+Studio Build and CLI compile private authoring sources through this pipeline. [`buildGameDirectoryFx`](../game-build/fx/buildGameDirectoryFx.ts) writes a flat pack.json plus media. [`readGameDirectoryFx`](../game-directory/fx/readGameDirectoryFx.ts) reads only that compiled pack; [`admitGamePackFx`](../game-pack/fx/admitGamePackFx.ts) reuses semantic and typed-reference validation without source discovery or assembly. Game never opens a Studio project.
 
 ## Dependency shape
 
@@ -48,16 +48,16 @@ project.json + typed visual/Music resource bodies
 → semantic and typed resource validation
 → blocking-diagnostic gate
 → completed Game Config
-→ resize only oversized delivery images, or lazy Editor preview
+→ resize only oversized delivery images, or lazy Studio preview
 ```
 
-Editor, validation, CLI and Build must not create variants of source compilation. Compiled Game admission does not rerun source discovery. Conflicts remain diagnostics with exact source provenance and never silently overwrite another provider.
+Studio, validation, CLI and Build must not create variants of source compilation. Compiled Game admission does not rerun source discovery. Conflicts remain diagnostics with exact source provenance and never silently overwrite another provider.
 
 ## Prepared catalog boundary
 
 [`GameConfigSchema`](schema/GameConfigSchema.ts) remains the canonical JSON/IPC value with an `items` record. [`GameConfig`](type/GameConfig.ts) is the independently reusable prepared interface: it derives the same fields but exposes only `itemById: ReadonlyMap` for definition lookup. The key is the definition UID, not a runtime instance ID.
 
-[`prepareGameConfigFn`](fn/prepareGameConfigFn.ts) detaches an admitted canonical value once and builds its catalog. Session startup and save hydration share that same prepared snapshot; pure runtime, presentation, graph and Editor readers use `get`/`has` without constructing Effects or rebuilding indexes. [`resolveItemFx`](../item-resolution/fx/resolveItemFx.ts) is the required-item boundary and retains `ItemNotFoundError`. Absence must not become a non-null assertion, dummy Item or prototype property.
+[`prepareGameConfigFn`](fn/prepareGameConfigFn.ts) detaches an admitted canonical value once and builds its catalog. Session startup and save hydration share that same prepared snapshot; pure runtime, presentation, graph and Studio readers use `get`/`has` without constructing Effects or rebuilding indexes. [`resolveItemFx`](../item-resolution/fx/resolveItemFx.ts) is the required-item boundary and retains `ItemNotFoundError`. Absence must not become a non-null assertion, dummy Item or prototype property.
 
 [`serializeGameConfigFn`](fn/serializeGameConfigFn.ts) creates a detached canonical DTO only at a JSON/IPC/write boundary. [`encodeGameConfigJsonFn`](fn/encodeGameConfigJsonFn.ts) composes the same canonical fields and returns only JSON, avoiding a detached DTO clone when no object crosses the boundary. Both preserve canonical field and catalog property order; no record mirror is retained alongside the map. A changed configuration creates a replacement snapshot through existing ownership. Map values are owned snapshot definitions, not aliases to a mutable form or wire input. The read-only interface is an ownership contract, not a JavaScript deep-freeze mechanism.
 
@@ -65,12 +65,12 @@ Compiler assembly keeps Item and provider membership in local maps, then publish
 
 ## Important invariants
 
-- `game-config` owns values only; it imports no source, validation, compiler, Editor, renderer, route or Electron behavior.
+- `game-config` owns values only; it imports no source, validation, compiler, Studio, renderer, route or Electron behavior.
 - [`GameRuntimeEnumSchema`](schema/GameRuntimeEnumSchema.ts) owns the shared `game`/`mini` vocabulary for authored `meta.runtime` and immutable application mode. Game directory runtime admission compares them before native registration/load and gameplay bootstrap.
 - `game-value` owns only reusable scalar schemas and imports no Serakki domain.
 - Source reads only `project.json` and the body paths declared by its typed resource inventory. Arbitrary recursive JSON is not game source.
-- The snapshot inventory owns exact resource UID, semantic type and title; bodies remain under `artwork/`, `image/`, `music/`, or `sfx/`. The completed config owns the explicit global Music playlist and the mapping from exact SFX events to resources; those events comprise committed gameplay plus explicit presentation interactions without converting UI lifecycle into gameplay history. Validation resolves every assigned ID against the SFX semantic type. Item `music` is an exact Music reference for its open detail; validation and resource usage include it. Directory Build includes playlist-selected and item-requested Music and every SFX source. Artwork and Image sources are AVIF. CLI and Editor import converts image inputs, checks only square Artwork dimensions and preserves AVIF filenames without decoding their bodies; byte, pixel, maximum-dimension, codec, depth and page-count admission checks are absent. Audio admission retains its own rules. Build trusts imported media: it only resizes oversized Artwork to 512 × 512 with lossless AVIF; smaller Artwork and every Image keep exact source bytes. Config validation never decodes or stages media. Every new manual audio import trims silent edges; canonical Ogg/Opus bytes are preserved when no trim is needed. Existing sources and Build remain unchanged.
-- Audio preparation belongs to [`audio-authoring`](../audio-authoring/fx/prepareEditorAudioFilesFx.ts) for native renderer decoding and [`audio-processing`](../audio-processing/README.md) for scoped Effect RPC worker trimming/libopus encoding. Conversion precedes upload in web and Electron. Native file admission only validates prepared Ogg/Opus headers; CLI imports are visual only. Accepted repository writes retain their settlement lifetime.
+- The snapshot inventory owns exact resource UID, semantic type and title; bodies remain under `artwork/`, `image/`, `music/`, or `sfx/`. The completed config owns the explicit global Music playlist and the mapping from exact SFX events to resources; those events comprise committed gameplay plus explicit presentation interactions without converting UI lifecycle into gameplay history. Validation resolves every assigned ID against the SFX semantic type. Item `music` is an exact Music reference for its open detail; validation and resource usage include it. Directory Build includes playlist-selected and item-requested Music and every SFX source. Artwork and Image sources are AVIF. CLI and Studio import converts image inputs, checks only square Artwork dimensions and preserves AVIF filenames without decoding their bodies; byte, pixel, maximum-dimension, codec, depth and page-count admission checks are absent. Audio admission retains its own rules. Build trusts imported media: it only resizes oversized Artwork to 512 × 512 with lossless AVIF; smaller Artwork and every Image keep exact source bytes. Config validation never decodes or stages media. Every new manual audio import trims silent edges; canonical Ogg/Opus bytes are preserved when no trim is needed. Existing sources and Build remain unchanged.
+- Audio preparation belongs to [`audio-authoring`](../audio-authoring/fx/prepareStudioAudioFilesFx.ts) for native renderer decoding and [`audio-processing`](../audio-processing/README.md) for scoped Effect RPC worker trimming/libopus encoding. Conversion precedes upload in web and Electron. Native file admission only validates prepared Ogg/Opus headers; CLI imports are visual only. Accepted repository writes retain their settlement lifetime.
 - Generated JSON Schema describes the complete `ProjectSchema` snapshot with stable references; it is authoring tooling, not a required project file.
 - Canonical Items have one immutable `uid`; completed `items` records are keyed by it and authored references use `itemUid`. Runtime instance IDs remain separate. Source assembly rejects duplicate UID providers before publishing a config.
 - Validation extends beyond Zod shape parsing and preserves source/entity provenance.
@@ -83,7 +83,7 @@ Likely affected:
 
 - Generated project JSON Schema and source admission.
 - Semantic validation and diagnostic variants.
-- CLI validation/build, Editor Build and game-directory admission.
+- CLI validation/build, Studio Build and game-directory admission.
 - Project Authoring forms and every current-format authored-data writer.
 - Runtime and Graph Engine when the completed Game Config shape or semantics change.
 
@@ -92,7 +92,7 @@ Changing a `game-value` scalar has a wider blast radius than changing the comple
 Usually not affected:
 
 - Game Session disposal, Tick timing or installed Game lifecycle for a source-only change.
-- Electron Editor current-tree write mechanics when the portable path set is unchanged.
+- Electron Studio current-tree write mechanics when the portable path set is unchanged.
 - Pixi lifecycle and interaction when completed runtime facts are unchanged.
 
-A portable filename, persisted schema, compatibility or provenance change crosses into [`VERSION.md`](../../VERSION.md) and the Editor persistence map at [`../../electron/main/editor-project/README.md`](../../electron/main/editor-project/README.md).
+A portable filename, persisted schema, compatibility or provenance change crosses into [`VERSION.md`](../../VERSION.md) and the Studio persistence map at [`../../electron/main/studio-project/README.md`](../../electron/main/studio-project/README.md).

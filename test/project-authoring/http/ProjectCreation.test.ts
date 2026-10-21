@@ -10,7 +10,7 @@ import { createHttpProjectRepositoryFx } from "~/project-authoring/fx/createHttp
 import { createMemoryProjectRepositoryFx } from "~/project-authoring/fx/createMemoryProjectRepositoryFx";
 import { createProjectWriteAdmissionFx } from "~/project-authoring/fx/createProjectWriteAdmissionFx";
 import { ProjectWriteAdmission } from "~/project-authoring/service/ProjectWriteAdmission";
-import { editorTestPayload } from "~test/project-authoring/support/editorTestPayload";
+import { studioTestPayload } from "~test/project-authoring/support/studioTestPayload";
 import { createProjectApiFixtureFn } from "./ProjectApi.test/fixture";
 
 it("persists the supplied project and exact binary identities through Start transport without creating a second fresh project", async () => {
@@ -39,9 +39,9 @@ it("persists the supplied project and exact binary identities through Start tran
 			suffix: "authored",
 		},
 		config: GameConfigSchema.parse({
-			...editorTestPayload.config,
+			...studioTestPayload.config,
 			meta: {
-				...editorTestPayload.config.meta,
+				...studioTestPayload.config.meta,
 				id: "created-\udc00/日本",
 				title: "Prepared project",
 				board: {

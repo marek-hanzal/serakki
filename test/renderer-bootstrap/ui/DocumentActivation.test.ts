@@ -13,7 +13,7 @@ import type { BrowserAuth } from "~/authentication/type/BrowserAuth";
 const probes = vi.hoisted<{
 	cloudFx?: RootContext["cloudActivationFx"];
 	desktopFx?: RootContext["desktopActivationFx"];
-	editorDemoFx?: RootContext["editorDemoActivationFx"];
+	studioDemoFx?: RootContext["studioDemoActivationFx"];
 	installed: boolean;
 	authFx?: Effect.Effect<BrowserAuth, unknown>;
 	preferencesFx?: Effect.Effect<void>;
@@ -23,13 +23,13 @@ const probes = vi.hoisted<{
 	requestLoginFn?: (props: { readonly returnToCurrent: boolean }) => void;
 	cloudFn: ReturnType<typeof vi.fn<() => void>>;
 	desktopFn: ReturnType<typeof vi.fn<() => void>>;
-	editorDemoFn: ReturnType<typeof vi.fn<() => void>>;
+	studioDemoFn: ReturnType<typeof vi.fn<() => void>>;
 	installFn: ReturnType<typeof vi.fn<() => void>>;
 }>(() => ({
 	installed: false,
 	cloudFn: vi.fn(),
 	desktopFn: vi.fn(),
-	editorDemoFn: vi.fn(),
+	studioDemoFn: vi.fn(),
 	installFn: vi.fn(),
 }));
 vi.mock("~/entitlement/serverfn/requireStudioFn", () => ({
@@ -66,10 +66,10 @@ vi.mock("~/renderer-bootstrap/fx/activateDesktopDocumentFx", () => ({
 		return probes.desktopFx ?? Effect.die("Desktop activation fixture missing.");
 	},
 }));
-vi.mock("~/renderer-bootstrap/fx/activateEditorDemoDocumentFx", () => ({
-	activateEditorDemoDocumentFx: () => {
-		probes.editorDemoFn();
-		return probes.editorDemoFx ?? Effect.die("Demo activation fixture missing.");
+vi.mock("~/renderer-bootstrap/fx/activateStudioDemoDocumentFx", () => ({
+	activateStudioDemoDocumentFx: () => {
+		probes.studioDemoFn();
+		return probes.studioDemoFx ?? Effect.die("Demo activation fixture missing.");
 	},
 }));
 vi.mock("~/cloud-game/fx/bootstrapHostedGameFx", () => ({
@@ -161,7 +161,7 @@ beforeEach(() => {
 it.each([
 	"cloud",
 	"desktop",
-	"editor-demo",
+	"studio-demo",
 ] as const)(
 	"retains the document-owned %s activation when a route waiter aborts, then reentry joins the same host",
 	async (host) => {
@@ -183,7 +183,7 @@ it.each([
 		);
 		probes.cloudFx = activationFx;
 		probes.desktopFx = activationFx;
-		probes.editorDemoFx = activationFx;
+		probes.studioDemoFx = activationFx;
 		const router = Effect.runSync(
 			createSerakkiRouterFx({
 				pendingComponent: LoadingScreen,
@@ -194,7 +194,7 @@ it.each([
 		const operationFx = {
 			cloud: router.options.context.cloudActivationFx,
 			desktop: router.options.context.desktopActivationFx,
-			"editor-demo": router.options.context.editorDemoActivationFx,
+			"studio-demo": router.options.context.studioDemoActivationFx,
 		}[host];
 		const controller = new AbortController();
 		try {
@@ -213,7 +213,7 @@ it.each([
 				{
 					cloud: probes.cloudFn,
 					desktop: probes.desktopFn,
-					"editor-demo": probes.editorDemoFn,
+					"studio-demo": probes.studioDemoFn,
 				}[host],
 			).toHaveBeenCalledOnce();
 		} finally {
@@ -271,7 +271,7 @@ it.each([
 		routeId: "/my/game/$packageId",
 	},
 	{
-		pathname: "/my/studio/home/editor/items/list",
+		pathname: "/my/studio/home/items/list",
 		routeId: "/my/studio/$projectId",
 	},
 ] as const)("awaits lazy preferences before loading $routeId", async ({ pathname, routeId }) => {
@@ -339,7 +339,7 @@ it.each([
 		Effect.runSync(Deferred.succeed(ready, undefined));
 		await loading;
 		expect(childFn).toHaveBeenCalledOnce();
-		if (pathname === "/my/studio/home/editor/items/list")
+		if (pathname === "/my/studio/home/items/list")
 			expect(
 				router.state.matches.find((match) => match.routeId === routeId)?.params,
 			).toMatchObject({

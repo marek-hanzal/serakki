@@ -1,8 +1,8 @@
-import { useStudioEntry } from "~/editor-entry/ui/useStudioEntry";
+import { useStudioEntry } from "~/studio-entry/ui/useStudioEntry";
 import type { ItemConnectionFilterSchema } from "~/graph/schema/ItemConnectionFilterSchema";
 import { ArrowRight, Pencil } from "lucide-react";
-import { useEditorProject } from "~/authoring-session/ui/useEditorProject";
-import { EditorFormSectionDivider } from "~/editor-control/ui/EditorFormSectionDivider";
+import { useStudioProject } from "~/authoring-session/ui/useStudioProject";
+import { StudioFormSectionDivider } from "~/studio-control/ui/StudioFormSectionDivider";
 import { LinkButtonLink } from "~/ui/ui/LinkButtonLink";
 import { useTranslator } from "~/translation/ui/useTranslator";
 import type { SectionId } from "~/item-authoring/type/SectionId";
@@ -25,11 +25,11 @@ export const ItemDetailSectionHeader = ({
 }) => {
 	const studioEntry = useStudioEntry();
 
-	const project = useEditorProject();
+	const project = useStudioProject();
 	const translator = useTranslator();
 	return (
-		<div data-ui="EditorItemDetailSectionHeader">
-			<EditorFormSectionDivider
+		<div data-ui="StudioItemDetailSectionHeader">
+			<StudioFormSectionDivider
 				title={title}
 				description={description}
 				action={
@@ -39,15 +39,15 @@ export const ItemDetailSectionHeader = ({
 							from={studioEntry}
 							className="inline-flex shrink-0 items-center gap-1.5 data-[ui-action=show-all]:opacity-75 data-[ui-action=show-all]:hover:opacity-100"
 							{...readDataUiFn({
-								dataUi: "EditorItemSectionAction",
+								dataUi: "StudioItemSectionAction",
 								state: {
 									action: sectionId === "identity" ? "edit" : "show-all",
 								},
 							})}
 							to={
 								sectionId === "identity"
-									? "./editor/items/$itemUid/form/$sectionId"
-									: "./editor/items/$itemUid/detail/$sectionId"
+									? "./items/$itemUid/form/$sectionId"
+									: "./items/$itemUid/detail/$sectionId"
 							}
 							search={
 								filter === undefined

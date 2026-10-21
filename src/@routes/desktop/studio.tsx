@@ -1,19 +1,19 @@
 import { createClientOnlyFn } from "@tanstack/react-start";
 import { createFileRoute, redirect, Outlet, useRouter } from "@tanstack/react-router";
-import { StudioEntryProvider } from "~/editor-entry/ui/StudioEntryProvider";
+import { StudioEntryProvider } from "~/studio-entry/ui/StudioEntryProvider";
 import { useMemo } from "react";
-import { EditorHostNavigationProvider } from "~/authoring-shell/ui/EditorHostNavigationProvider";
-import type { EditorHostNavigation } from "~/authoring-shell/type/EditorHostNavigation";
+import { StudioHostNavigationProvider } from "~/authoring-shell/ui/StudioHostNavigationProvider";
+import type { StudioHostNavigation } from "~/authoring-shell/type/StudioHostNavigation";
 import { GameDirectoryCatalog } from "~/game-catalog/service/GameDirectoryCatalog";
 import { Effect } from "effect";
 
 import { GameEngineResourceFx } from "~/installed-game/service/GameEngineResourceFx";
-import { refreshEditorServiceStatusFx } from "~/project-authoring/fx/refreshEditorServiceStatusFx";
+import { refreshStudioServiceStatusFx } from "~/project-authoring/fx/refreshStudioServiceStatusFx";
 import { SerakkiBuild } from "~/application-build/constant/SerakkiBuild";
 
-const useDesktopEditorHostNavigation = (): EditorHostNavigation => {
+const useDesktopStudioHostNavigation = (): StudioHostNavigation => {
 	const router = useRouter();
-	return useMemo<EditorHostNavigation>(
+	return useMemo<StudioHostNavigation>(
 		() => ({
 			leaveFn: (reason, signal) =>
 				router.options.context.rendererRuntime.runPromise(
@@ -38,14 +38,14 @@ const useDesktopEditorHostNavigation = (): EditorHostNavigation => {
 	);
 };
 
-const DesktopEditorContainer = () => {
-	const navigation = useDesktopEditorHostNavigation();
+const DesktopStudioContainer = () => {
+	const navigation = useDesktopStudioHostNavigation();
 	return (
 		<div className="h-dvh min-h-0">
 			<StudioEntryProvider value="/desktop/studio/$projectId">
-				<EditorHostNavigationProvider value={navigation}>
+				<StudioHostNavigationProvider value={navigation}>
 					<Outlet />
-				</EditorHostNavigationProvider>
+				</StudioHostNavigationProvider>
 			</StudioEntryProvider>
 		</div>
 	);
@@ -53,7 +53,7 @@ const DesktopEditorContainer = () => {
 
 /** Desktop entry joins installed ownership; active Games still leave through their final-save route. */
 export const Route = createFileRoute("/desktop/studio")({
-	component: createClientOnlyFn(DesktopEditorContainer),
+	component: createClientOnlyFn(DesktopStudioContainer),
 	beforeLoad: async ({ abortController, context, preload }) => {
 		if (SerakkiBuild.mode === "mini") {
 			throw redirect({
@@ -63,7 +63,7 @@ export const Route = createFileRoute("/desktop/studio")({
 		}
 		if (preload) return;
 		const resource = await context.rendererRuntime.runPromise(
-			GameEngineResourceFx.pipe(Effect.flatMap((service) => service.prepareEditorHandoffFx)),
+			GameEngineResourceFx.pipe(Effect.flatMap((service) => service.prepareStudioHandoffFx)),
 			{
 				signal: abortController.signal,
 			},
@@ -80,13 +80,13 @@ export const Route = createFileRoute("/desktop/studio")({
 				replace: true,
 			});
 		}
-		const editorStatus = await context.rendererRuntime.runPromise(
-			refreshEditorServiceStatusFx,
+		const studioStatus = await context.rendererRuntime.runPromise(
+			refreshStudioServiceStatusFx,
 			{
 				signal: abortController.signal,
 			},
 		);
-		if (editorStatus.type === "unavailable") {
+		if (studioStatus.type === "unavailable") {
 			throw redirect({
 				to: "/desktop/main-menu",
 				replace: true,

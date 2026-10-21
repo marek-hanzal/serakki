@@ -1,0 +1,185 @@
+import { RegistryContext } from "@effect/atom-react";
+import {
+	createMemoryHistory,
+	createRootRoute,
+	createRoute,
+	createRouter,
+	Outlet,
+	RouterProvider,
+} from "@tanstack/react-router";
+import { act } from "react";
+import { createRoot } from "react-dom/client";
+import { vi } from "vitest";
+
+import { RendererAtomRegistry } from "~/application-runtime/atom/RendererAtomRegistry";
+import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
+import { StudioProjectAtom } from "~/authoring-session/atom/StudioProjectAtom";
+import { StudioHostNavigationProvider } from "~/authoring-shell/ui/StudioHostNavigationProvider";
+import { StudioShell } from "~/authoring-shell/ui/StudioShell";
+import { releaseCurrentStudioBoardGameFx } from "~/studio-board/fx/releaseCurrentStudioBoardGameFx";
+import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
+import { serializeProjectFn } from "~/project-authoring/fn/serializeProjectFn";
+import { StudioMcp } from "~/authoring-mcp/ui/StudioMcp";
+import type { StudioMcpOverviewSchema } from "~/authoring-mcp/schema/StudioMcpOverviewSchema";
+import {
+	studioTestPayload,
+	studioTestResources,
+} from "~test/project-authoring/support/studioTestPayload";
+import { TranslationTestProvider } from "~test/support/TranslationTestProvider";
+
+const Surface = () => <StudioMcp section="server" />;
+
+export const createFixtureFn = async ({
+	initialPath,
+	projectLoaderFn,
+}: {
+	readonly initialPath: string;
+	readonly projectLoaderFn?: () => Promise<void>;
+}) => {
+	const project = {
+		projectId: "mcp-a",
+		title: "MCP",
+		version: {
+			major: 1,
+			minor: 0,
+		},
+		createdAtMs: 1,
+		updatedAtMs: 1,
+		revision: 1,
+		config: prepareGameConfigFn(studioTestPayload.config),
+		resources: studioTestResources,
+	};
+	const releases = [
+		"mcp-a",
+		"mcp-b",
+	].map((projectId) => {
+		const atom = StudioProjectAtom(projectId);
+		const releaseFn = RendererAtomRegistry.mount(atom);
+		RendererAtomRegistry.set(atom, {
+			replacement: {
+				...project,
+				projectId,
+			},
+		});
+		return releaseFn;
+	});
+	const awaitIdleFn = vi.fn(async () => ({
+		type: "success" as const,
+		value: undefined,
+	}));
+	const refreshProjectFn = vi.fn(async () => ({
+		type: "success" as const,
+		value: serializeProjectFn({
+			...project,
+			revision: 2,
+		}),
+	}));
+	const overview: StudioMcpOverviewSchema.Type = {
+		port: 32361,
+		local: {
+			type: "inactive",
+		},
+	};
+	const commandFn = vi.fn(async () => ({
+		overview,
+	}));
+	const unsubscribeFn = vi.fn();
+	const readOverviewFn = vi.fn(async () => overview);
+	vi.stubGlobal("serakki", {
+		lifecycle: {
+			readTickTimeFn: async () => performance.now(),
+		},
+		studio: {
+			awaitIdleFn,
+			refreshProjectFn,
+		},
+		studioMcp: {
+			readOverviewFn,
+			commandFn,
+			setProjectContextFn: async () => undefined,
+			clearProjectContextFn: async () => undefined,
+			onOverviewChangedFn: () => unsubscribeFn,
+		},
+	});
+	const leaveFn = vi.fn(async () => undefined);
+	const rootRoute = createRootRoute();
+	const studio = createRoute({
+		getParentRoute: () => rootRoute,
+		path: "/desktop/studio/$projectId",
+		component: () => (
+			<StudioShell>
+				<Outlet />
+			</StudioShell>
+		),
+	});
+	const mcp = createRoute({
+		getParentRoute: () => studio,
+		path: "mcp/$sectionId",
+		component: Surface,
+		loader: ({ params }) => (params.projectId === "mcp-b" ? projectLoaderFn?.() : undefined),
+	});
+
+	const router = createRouter({
+		routeTree: rootRoute.addChildren([
+			studio.addChildren([
+				mcp,
+				createRoute({
+					getParentRoute: () => studio,
+					path: "notes",
+					component: () => null,
+				}),
+			]),
+			createRoute({
+				getParentRoute: () => rootRoute,
+				path: "/outside",
+				component: () => null,
+			}),
+		]),
+		history: createMemoryHistory({
+			initialEntries: [
+				initialPath,
+			],
+		}),
+		defaultPendingMs: 60000,
+	});
+	await router.load();
+	const host = document.createElement("div");
+	document.body.append(host);
+	const root = createRoot(host);
+	await act(async () =>
+		root.render(
+			<RegistryContext.Provider value={RendererAtomRegistry}>
+				<TranslationTestProvider>
+					<StudioHostNavigationProvider
+						value={{
+							leaveFn,
+						}}
+					>
+						<RouterProvider router={router} />
+					</StudioHostNavigationProvider>
+				</TranslationTestProvider>
+			</RegistryContext.Provider>,
+		),
+	);
+	return {
+		router,
+		commandFn,
+		readOverviewFn,
+		overview,
+		unsubscribeFn,
+		host,
+		navigateFn: (href: string) =>
+			act(async () => {
+				await router.navigate({
+					href,
+				});
+			}),
+		closeFn: async () => {
+			await act(async () => root.unmount());
+			await RendererRuntime.runPromise(releaseCurrentStudioBoardGameFx);
+			for (const releaseFn of releases) releaseFn();
+			host.remove();
+			vi.unstubAllGlobals();
+		},
+	};
+};

@@ -3,7 +3,7 @@ import { z } from "zod";
 import { Effect } from "effect";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { editorTestPayload } from "~test/project-authoring/support/editorTestPayload";
+import { studioTestPayload } from "~test/project-authoring/support/studioTestPayload";
 import {
 	cleanupMcpHarnesses,
 	connectMcpClient,
@@ -13,7 +13,7 @@ import {
 
 afterEach(cleanupMcpHarnesses);
 
-describe("editor MCP project configuration", () => {
+describe("Studio MCP project configuration", () => {
 	it("replaces only supplied Project sections while preserving identity and unrelated unfinished authoring", async () => {
 		const notifyProjectChanged = vi.fn();
 		const { ownership, port, repository } = await createMcpHarness(
@@ -27,13 +27,13 @@ describe("editor MCP project configuration", () => {
 					minor: 0,
 				},
 				config: {
-					...editorTestPayload.config,
+					...studioTestPayload.config,
 					meta: {
-						...editorTestPayload.config.meta,
+						...studioTestPayload.config.meta,
 						id: "project-json",
 					},
 				},
-				resources: editorTestPayload.resources,
+				resources: studioTestPayload.resources,
 			}),
 		);
 		ownership.setProjectContextFn("project-json");
@@ -81,7 +81,7 @@ describe("editor MCP project configuration", () => {
 		const project = await Effect.runPromise(repository.readProjectFx("project-json"));
 		if (project === null) throw new Error("Expected the edited project.");
 		expect(project?.config.meta).toEqual({
-			...editorTestPayload.config.meta,
+			...studioTestPayload.config.meta,
 			id: "project-json",
 			title: "Renamed game",
 			board: {
@@ -89,9 +89,9 @@ describe("editor MCP project configuration", () => {
 				height: 2,
 			},
 		});
-		expect(project?.config.start).toEqual(editorTestPayload.config.start);
+		expect(project?.config.start).toEqual(studioTestPayload.config.start);
 		expect(project?.config.itemById).toEqual(
-			new Map(Object.entries(editorTestPayload.config.items)),
+			new Map(Object.entries(studioTestPayload.config.items)),
 		);
 		expect(notifyProjectChanged).toHaveBeenCalledExactlyOnceWith("project-json");
 
@@ -100,7 +100,7 @@ describe("editor MCP project configuration", () => {
 			arguments: jsonToolInputFn({
 				revision: created.revision,
 				patch: {
-					resources: editorTestPayload.config.resources,
+					resources: studioTestPayload.config.resources,
 				},
 			}),
 		});

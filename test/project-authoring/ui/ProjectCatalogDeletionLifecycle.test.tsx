@@ -1,6 +1,6 @@
 import { readTestRendererApiFn } from "~test/support/readTestRendererApiFn";
-import type { EditorProjectTransfer as EditorProjectTransferContext } from "~/project-authoring/service/EditorProjectTransfer";
-import type { EditorProjectDirectories as EditorProjectDirectoriesContext } from "~/project-authoring/service/EditorProjectDirectories";
+import type { StudioProjectTransfer as StudioProjectTransferContext } from "~/project-authoring/service/StudioProjectTransfer";
+import type { StudioProjectDirectories as StudioProjectDirectoriesContext } from "~/project-authoring/service/StudioProjectDirectories";
 // @vitest-environment jsdom
 
 import { RegistryContext, scheduleTask } from "@effect/atom-react";
@@ -13,7 +13,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { ProjectRepositoryError } from "~/project-authoring/error/ProjectRepositoryError";
 import { ProjectCatalogCommandAtom } from "~/project-authoring/atom/ProjectCatalogCommandAtom";
 import { useProjectCatalogActions } from "~/project-authoring/ui/useProjectCatalogActions";
-import type { EditorProjectHost as EditorProjectHostContext } from "~/project-authoring/service/EditorProjectHost";
+import type { StudioProjectHost as StudioProjectHostContext } from "~/project-authoring/service/StudioProjectHost";
 import type { ProjectRepository as ProjectRepositoryContext } from "~/project-authoring/service/ProjectRepository";
 
 Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
@@ -28,37 +28,37 @@ vi.mock("~/application-runtime/service/RendererRuntime", async () => {
 	const { ProjectRepositoryError } = await import(
 		"~/project-authoring/error/ProjectRepositoryError"
 	);
-	const { EditorProjectHost } = await import("~/project-authoring/service/EditorProjectHost");
-	const { createTestEditorProjectHostFx } = await import(
-		"~test/support/fx/createTestEditorProjectHostFx"
+	const { StudioProjectHost } = await import("~/project-authoring/service/StudioProjectHost");
+	const { createTestStudioProjectHostFx } = await import(
+		"~test/support/fx/createTestStudioProjectHostFx"
 	);
 	const host = Effect.runSync(
-		createTestEditorProjectHostFx(() => readTestRendererApiFn().editor),
+		createTestStudioProjectHostFx(() => readTestRendererApiFn().studio),
 	);
-	const { EditorProjectTransfer } = await import(
-		"~/project-authoring/service/EditorProjectTransfer"
+	const { StudioProjectTransfer } = await import(
+		"~/project-authoring/service/StudioProjectTransfer"
 	);
-	const { EditorProjectDirectories } = await import(
-		"~/project-authoring/service/EditorProjectDirectories"
+	const { StudioProjectDirectories } = await import(
+		"~/project-authoring/service/StudioProjectDirectories"
 	);
-	const { createElectronEditorProjectTransferFx } = await import(
-		"~/project-authoring/fx/createElectronEditorProjectTransferFx"
+	const { createElectronStudioProjectTransferFx } = await import(
+		"~/project-authoring/fx/createElectronStudioProjectTransferFx"
 	);
-	const { createTestEditorProjectDirectoriesFx } = await import(
-		"~test/support/fx/createTestEditorProjectDirectoriesFx"
+	const { createTestStudioProjectDirectoriesFx } = await import(
+		"~test/support/fx/createTestStudioProjectDirectoriesFx"
 	);
 	const transfer = Effect.runSync(
-		createElectronEditorProjectTransferFx(() => readTestRendererApiFn().editor),
+		createElectronStudioProjectTransferFx(() => readTestRendererApiFn().studio),
 	);
 	const directories = Effect.runSync(
-		createTestEditorProjectDirectoriesFx(() => readTestRendererApiFn().editor),
+		createTestStudioProjectDirectoriesFx(() => readTestRendererApiFn().studio),
 	);
 
-	const { UnavailableEditorProjectRepository } = await import(
+	const { UnavailableStudioProjectRepository } = await import(
 		"~test/support/createTestRendererRuntime"
 	);
 	const repository = {
-		...UnavailableEditorProjectRepository,
+		...UnavailableStudioProjectRepository,
 		listProjectsFx: Effect.suspend(() => deletion.readFx()),
 		deleteProjectFx: (projectId: string) =>
 			Effect.try({
@@ -76,31 +76,31 @@ vi.mock("~/application-runtime/service/RendererRuntime", async () => {
 			runAtomCommandFx: <A, E, R>(effect: import("effect").Effect.Effect<A, E, R>) => effect,
 			contextEffect: Effect.context<
 				| ProjectRepositoryContext
-				| EditorProjectHostContext
-				| EditorProjectTransferContext
-				| EditorProjectDirectoriesContext
+				| StudioProjectHostContext
+				| StudioProjectTransferContext
+				| StudioProjectDirectoriesContext
 			>().pipe(
 				Effect.provideService(ProjectRepository, repository),
-				Effect.provideService(EditorProjectHost, host),
-				Effect.provideService(EditorProjectTransfer, transfer),
-				Effect.provideService(EditorProjectDirectories, directories),
+				Effect.provideService(StudioProjectHost, host),
+				Effect.provideService(StudioProjectTransfer, transfer),
+				Effect.provideService(StudioProjectDirectories, directories),
 			),
 			runSync: (
 				effect: EffectModule.Effect<
 					unknown,
 					unknown,
 					| ProjectRepositoryContext
-					| EditorProjectHostContext
-					| EditorProjectTransferContext
-					| EditorProjectDirectoriesContext
+					| StudioProjectHostContext
+					| StudioProjectTransferContext
+					| StudioProjectDirectoriesContext
 				>,
 			) =>
 				Effect.runSync(
 					effect.pipe(
 						Effect.provideService(ProjectRepository, repository),
-						Effect.provideService(EditorProjectHost, host),
-						Effect.provideService(EditorProjectTransfer, transfer),
-						Effect.provideService(EditorProjectDirectories, directories),
+						Effect.provideService(StudioProjectHost, host),
+						Effect.provideService(StudioProjectTransfer, transfer),
+						Effect.provideService(StudioProjectDirectories, directories),
 					),
 				),
 		},
@@ -128,7 +128,7 @@ afterEach(async () => {
 	document.body.replaceChildren();
 });
 
-describe("editor project deletion lifecycle", () => {
+describe("Studio project deletion lifecycle", () => {
 	it("keeps a committed deletion final after failed Recent reread and remount, then retries discovery", async () => {
 		const refreshFailure = new ProjectRepositoryError({
 			operation: "list-projects",

@@ -3,30 +3,30 @@ import { expect, it, vi } from "vitest";
 
 import type { ProjectSchema } from "~/game-config-source/schema/ProjectSchema";
 import type { RemoteFileSystem } from "~/remote-filesystem/service/RemoteFileSystem";
-import { editorTestPayload } from "~test/project-authoring/support/editorTestPayload";
+import { studioTestPayload } from "~test/project-authoring/support/studioTestPayload";
 import {
 	createRepositoryFx,
 	createStorageFn,
 } from "./createRemoteProjectRepositoryFx.test/storage";
 
 const seedProjectFn = async (fileSystem: RemoteFileSystem, projectId: string) => {
-	const root = `editor/projects/${projectId}/`;
+	const root = `studio/projects/${projectId}/`;
 	const snapshot = {
-		serakki: editorTestPayload.serakki,
+		serakki: studioTestPayload.serakki,
 		revision: 1,
 		version: {
 			major: 1,
 			minor: 0,
 		},
 		config: {
-			...editorTestPayload.config,
+			...studioTestPayload.config,
 			meta: {
-				...editorTestPayload.config.meta,
+				...studioTestPayload.config.meta,
 				id: projectId,
 				title: projectId,
 			},
 		},
-		resources: editorTestPayload.resources.map(({ uid, type }) => ({
+		resources: studioTestPayload.resources.map(({ uid, type }) => ({
 			uid,
 			type,
 			title: uid,
@@ -41,7 +41,7 @@ const seedProjectFn = async (fileSystem: RemoteFileSystem, projectId: string) =>
 	);
 	await Effect.runPromise(
 		fileSystem.writeFilesFx(
-			editorTestPayload.resources.map(({ uid, type, bytes }) => ({
+			studioTestPayload.resources.map(({ uid, type, bytes }) => ({
 				path: `${root}${type}/${uid}.avif`,
 				bytes,
 			})),
@@ -77,7 +77,7 @@ it("shares one live inventory across discovered projects and reads a new invento
 	]);
 	expect(lists.mock.calls).toEqual([
 		[
-			"editor/projects/",
+			"studio/projects/",
 		],
 	]);
 	expect(reads.mock.calls).toEqual([
@@ -101,10 +101,10 @@ it("shares one live inventory across discovered projects and reads a new invento
 	]);
 	expect(lists.mock.calls).toEqual([
 		[
-			"editor/projects/",
+			"studio/projects/",
 		],
 		[
-			"editor/projects/",
+			"studio/projects/",
 		],
 	]);
 	expect(reads.mock.calls).toEqual([
@@ -142,7 +142,7 @@ it("rejects missing media without borrowing a sibling root's inventory", async (
 	storage.files.delete(`${missing}image/hero.avif`);
 	await Effect.runPromise(
 		storage.fileSystem.writeFx(
-			"editor/projects/b-missing-sibling/image/hero.avif",
+			"studio/projects/b-missing-sibling/image/hero.avif",
 			Uint8Array.of(1),
 		),
 	);
@@ -164,7 +164,7 @@ it("rejects missing media without borrowing a sibling root's inventory", async (
 	]);
 	expect(lists.mock.calls).toEqual([
 		[
-			"editor/projects/",
+			"studio/projects/",
 		],
 	]);
 });
@@ -177,7 +177,7 @@ it("reuses discovery metadata for direct project entry but explicitly refreshes 
 	const opened = await Effect.runPromise(repository.readProjectFx("alpha"));
 	expect(lists.mock.calls).toEqual([
 		[
-			"editor/projects/",
+			"studio/projects/",
 		],
 	]);
 	const previous = opened?.resources.find(({ uid }) => uid === "hero");
@@ -193,7 +193,7 @@ it("reuses discovery metadata for direct project entry but explicitly refreshes 
 	const refreshed = await Effect.runPromise(repository.refreshProjectFx("alpha"));
 	expect(lists.mock.calls).toEqual([
 		[
-			"editor/projects/",
+			"studio/projects/",
 		],
 		[
 			root,

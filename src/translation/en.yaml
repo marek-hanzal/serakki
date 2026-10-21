@@ -234,10 +234,10 @@ Build help:
     Build checks the saved project and creates an optimized game folder.
 
     1. Choose **Major**, **Minor** and an optional **Suffix**.
-    2. Fix any errors that link back into the Editor.
+    2. Fix any errors that link back into the Studio.
     3. Use **Install** or **Update** here, or **Save as…** to export the file.
 
-    Increase **Major** only when older saves should stop working. Build settings do not change the live Editor Board.
+    Increase **Major** only when older saves should stop working. Build settings do not change the live Studio Board.
 Build major update warning:
   value: Installing this update keeps the current save for now. **The next launch cannot load it** because the major versions differ. To continue playing, you will need to **permanently delete this package’s saved progress**.
 Build output:
@@ -441,41 +441,6 @@ Edit artwork:
   value: Edit artwork
 Edit image:
   value: Edit image
-Editor Board:
-  value: Editor Board
-Editor Board help:
-  value: |
-    Editor Board runs the **saved project** as a real game. Use it to try production, merges, Units and placement together. Nothing you do here edits the project.
-
-    - `Cmd+P` (`Ctrl+P` on Windows and Linux) finds and spawns Board items.
-    - **Default** uses normal timing; **Speed up** accelerates the simulation.
-    - **Template** immediately replaces the current Space with the selected template. Select it again to try that layout from scratch; the gameplay mode stays unchanged.
-    - **Reset** throws away this play session and starts again from the saved layout.
-
-    The live Board is temporary and has no saved scenarios.
-Editor Board preparing description:
-  value: Starting a fresh game from your **latest saved project**.
-Editor MCP:
-  value: Editor MCP
-Editor MCP help:
-  value: |
-    MCP lets Codex and other AI tools read and edit the project currently open in Serakki.
-
-    Start **Local MCP** and copy its address into Codex. The endpoint uses the application's launch port and runs without authentication.
-
-    You can expose it through an HTTP tunnel started separately in your terminal. Serakki does not configure or manage that tunnel.
-Editor game could not synchronize:
-  value: Editor game could not synchronize
-Editor game stopped:
-  value: Editor game stopped
-Editor project could not be opened:
-  value: Editor project could not be opened
-Editor projects:
-  value: Editor projects
-Editor projects could not be loaded.:
-  value: Editor projects could not be loaded.
-Editor unsaved changes description:
-  value: "**Save** your changes before leaving, or **Discard** them to return to the saved version. Choose **Cancel** to keep editing."
 Effect artwork:
   value: Effect artwork
 Effect only:
@@ -1095,7 +1060,7 @@ Must be at most {maximum}.:
   dynamic: true
 My Games:
   value: My Games
-My Games Editor description:
+My Games Studio description:
   value: |
     Make your own games, shape their economies, and share them as **Games**.
 My Games create description:
@@ -1226,7 +1191,7 @@ Notes help:
 
     A note may link to several Items or Resources. Their Notes tabs show the same shared note, already filtered for that entry.
 
-    Removing a link keeps the note. Deleting a note removes it everywhere. Notes travel with the Editor project but are left out of built game folders.
+    Removing a link keeps the note. Deleting a note removes it everywhere. Notes travel with the Studio project but are left out of built game folders.
 Notes unavailable:
   value: Notes are unavailable.
 Nothing produces this item:
@@ -1304,8 +1269,8 @@ Player hint:
   value: Player hint
 Playlist:
   value: Playlist
-Preparing editor game…:
-  value: Preparing editor game…
+Preparing Studio game…:
+  value: Preparing Studio game…
 Preparing image preview…:
   value: Preparing image preview…
 Preview icon:
@@ -1395,7 +1360,7 @@ Project general help:
 
     **Runtime** selects which app can play this project. Game accepts Game and Mini projects; Mini accepts only Mini projects. New projects start as Mini.
 
-    **Project ID** is also the name used by saved games. Renaming it makes a new game to existing saves. Board opens its size and starting layout. **Export** saves the portable Editor sources.
+    **Project ID** is also the name used by saved games. Renaming it makes a new game to existing saves. Board opens its size and starting layout. **Export** saves the portable Studio sources.
 Project hero image help:
   value: |
     The Image shown by the launcher and game shell. Choose one from this project.
@@ -1712,6 +1677,41 @@ Stop making this recipe when you click the item on the board.:
   value: Stop making this recipe when you click the item on the board.
 Stop this batch and throw it away. Materials already used are lost.:
   value: Stop this batch and throw it away. Materials already used are lost.
+Studio Board:
+  value: Studio Board
+Studio Board help:
+  value: |
+    Studio Board runs the **saved project** as a real game. Use it to try production, merges, Units and placement together. Nothing you do here edits the project.
+
+    - `Cmd+P` (`Ctrl+P` on Windows and Linux) finds and spawns Board items.
+    - **Default** uses normal timing; **Speed up** accelerates the simulation.
+    - **Template** immediately replaces the current Space with the selected template. Select it again to try that layout from scratch; the gameplay mode stays unchanged.
+    - **Reset** throws away this play session and starts again from the saved layout.
+
+    The live Board is temporary and has no saved scenarios.
+Studio Board preparing description:
+  value: Starting a fresh game from your **latest saved project**.
+Studio MCP:
+  value: Studio MCP
+Studio MCP help:
+  value: |
+    MCP lets Codex and other AI tools read and edit the project currently open in Serakki.
+
+    Start **Local MCP** and copy its address into Codex. The endpoint uses the application's launch port and runs without authentication.
+
+    You can expose it through an HTTP tunnel started separately in your terminal. Serakki does not configure or manage that tunnel.
+Studio game could not synchronize:
+  value: Studio game could not synchronize
+Studio game stopped:
+  value: Studio game stopped
+Studio project could not be opened:
+  value: Studio project could not be opened
+Studio projects:
+  value: Studio projects
+Studio projects could not be loaded.:
+  value: Studio projects could not be loaded.
+Studio unsaved changes description:
+  value: "**Save** your changes before leaving, or **Discard** them to return to the saved version. Choose **Cancel** to keep editing."
 Suffix:
   value: Suffix
 Target:

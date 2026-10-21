@@ -1,7 +1,7 @@
 import { PanelsTopLeft } from "lucide-react";
 import { match } from "ts-pattern";
-import { EditorItemThumbnail } from "~/authoring-form/ui/EditorItemThumbnail";
-import { EditorCollectionOption } from "~/editor-control/ui/EditorCollectionOption";
+import { StudioItemThumbnail } from "~/authoring-form/ui/StudioItemThumbnail";
+import { StudioCollectionOption } from "~/studio-control/ui/StudioCollectionOption";
 import type { GameConfig } from "~/game-config/type/GameConfig";
 import type { IdSchema } from "~/game-value/schema/IdSchema";
 import type { readOutcomePresentationFn } from "~/production-authoring/fn/readOutcomePresentationFn";
@@ -70,7 +70,7 @@ export const OutcomeOption = ({
 }) => {
 	const previews = readOutcomePreviewsFn(entries);
 	return (
-		<EditorCollectionOption
+		<StudioCollectionOption
 			label={label}
 			details={
 				summary === undefined ? undefined : (
@@ -79,7 +79,7 @@ export const OutcomeOption = ({
 			}
 		>
 			{previews.itemUids.map((id) => (
-				<EditorItemThumbnail
+				<StudioItemThumbnail
 					key={id}
 					size="md"
 					className="rounded-md"
@@ -107,6 +107,6 @@ export const OutcomeOption = ({
 					{template}
 				</span>
 			))}
-		</EditorCollectionOption>
+		</StudioCollectionOption>
 	);
 };

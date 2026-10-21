@@ -2,8 +2,8 @@ import type { ProjectDescriptorSchema } from "~/project-authoring/schema/Project
 import type { InstallationStatus } from "./cli/InstallationStatus";
 import type { CompletionStatus } from "./cli/CompletionStatus";
 import type { readPreferredLanguagesFn } from "./localization/readPreferredLanguagesFn";
-import type { EditorProjectTransport } from "~/project-authoring/type/EditorProjectTransport";
-import type { EditorSourceExportSchema } from "~/project-authoring/schema/EditorSourceExportSchema";
+import type { StudioProjectTransport } from "~/project-authoring/type/StudioProjectTransport";
+import type { StudioSourceExportSchema } from "~/project-authoring/schema/StudioSourceExportSchema";
 import type { WindowModeSchema } from "./window/WindowModeSchema";
 
 export namespace SerakkiElectronApi {
@@ -20,10 +20,10 @@ export namespace SerakkiElectronApi {
 		cliCompletionReplace: "serakki:cli:completion:replace",
 		cliCompletionUninstall: "serakki:cli:completion:uninstall",
 		localizationPreferredLanguagesRead: "serakki:localization:preferred-languages:read",
-		editorProjectBuildSave: "serakki:editor:project:build:save",
-		editorProjectExportJsonDirectory: "serakki:editor:project:export-json-directory",
-		editorProjectImportJsonDirectory: "serakki:editor:project:import-json-directory",
-		editorProjectOpenDirectory: "serakki:editor:project:open-directory",
+		studioProjectBuildSave: "serakki:studio:project:build:save",
+		studioProjectExportJsonDirectory: "serakki:studio:project:export-json-directory",
+		studioProjectImportJsonDirectory: "serakki:studio:project:import-json-directory",
+		studioProjectOpenDirectory: "serakki:studio:project:open-directory",
 		diagnosticsOpenDirectory: "serakki:diagnostics:open-directory",
 		diagnosticsExport: "serakki:diagnostics:export",
 		userDataOpenDirectory: "serakki:user-data:open-directory",
@@ -60,19 +60,19 @@ export namespace SerakkiElectronApi {
 				readonly uninstallFn: () => Promise<CompletionStatus>;
 			};
 		};
-		readonly editor: {
+		readonly studio: {
 			readonly saveProjectBuildFn: (
-				request: EditorProjectTransport.ReadBuildRequest,
-			) => Promise<EditorProjectTransport.Result<boolean>>;
+				request: StudioProjectTransport.ReadBuildRequest,
+			) => Promise<StudioProjectTransport.Result<boolean>>;
 			readonly exportJsonDirectoryFn: (
 				projectId: string,
-			) => Promise<EditorProjectTransport.Result<EditorSourceExportSchema.Type | null>>;
+			) => Promise<StudioProjectTransport.Result<StudioSourceExportSchema.Type | null>>;
 			readonly importJsonDirectoryFn: () => Promise<
-				EditorProjectTransport.Result<ProjectDescriptorSchema.Type | null>
+				StudioProjectTransport.Result<ProjectDescriptorSchema.Type | null>
 			>;
 			readonly openProjectDirectoryFn: (
 				root: string,
-			) => Promise<EditorProjectTransport.Result<void>>;
+			) => Promise<StudioProjectTransport.Result<void>>;
 		};
 		readonly directory: {
 			readonly selectImportFileFn: () => Promise<string | null>;

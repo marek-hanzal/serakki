@@ -8,7 +8,7 @@ import type { LocalBackend } from "~/application-backend/service/LocalBackend";
 import { handleResourceImportFn } from "~/resource-authoring/handler/handleResourceImportFn";
 import { handleResourceReplaceFn } from "~/resource-authoring/handler/handleResourceReplaceFn";
 import { createProjectApiFixtureFn } from "./ProjectApi.test/fixture";
-import { editorProjectIpcProject } from "~test/electron/editor-project/ipc/support/createEditorProjectIpcRepository";
+import { studioProjectIpcProject } from "~test/electron/studio-project/ipc/support/createStudioProjectIpcRepository";
 
 const createMultipartSourceFn = () => {
 	let source: ReadableStreamDefaultController<Uint8Array> | undefined;
@@ -96,7 +96,7 @@ it.each([
 				yield* Deferred.succeed(mutationStarted, undefined);
 				yield* Deferred.await(finishMutation);
 				committedFn();
-				return editorProjectIpcProject;
+				return studioProjectIpcProject;
 			});
 		vi.mocked(fixture.backend.importResourcesFx).mockImplementation(({ files }) => {
 			const file = files[0];
@@ -118,17 +118,17 @@ it.each([
 		const metadata =
 			kind === "import"
 				? {
-						projectId: editorProjectIpcProject.projectId,
+						projectId: studioProjectIpcProject.projectId,
 						type: "music",
 					}
 				: {
-						projectId: editorProjectIpcProject.projectId,
+						projectId: studioProjectIpcProject.projectId,
 						resourceUid: "resource-one",
 						expectedRevision: 1,
 						title: "Updated",
 						type: "image",
 					};
-		const url = new URL(`http://localhost/api/editor/resources/${kind}`);
+		const url = new URL(`http://localhost/api/studio/resources/${kind}`);
 		url.searchParams.set("metadata", JSON.stringify(metadata));
 		const abort = new AbortController();
 		const init = {
@@ -178,7 +178,7 @@ it.each([
 			await completed;
 			expect(committedFn).toHaveBeenCalledOnce();
 			expect(fixture.backend.notifyProjectChangedFn).toHaveBeenCalledExactlyOnceWith(
-				editorProjectIpcProject.projectId,
+				studioProjectIpcProject.projectId,
 				"client-one",
 				fixture.client.generation,
 			);

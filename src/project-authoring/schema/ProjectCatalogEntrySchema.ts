@@ -12,8 +12,8 @@ export const ProjectCatalogEntrySchema = z
 	})
 	.strict()
 	.meta({
-		id: "EditorProjectCatalogEntrySchema",
-		description: "One Editor project discovered through the global user-data catalog.",
+		id: "StudioProjectCatalogEntrySchema",
+		description: "One Studio project discovered through the global user-data catalog.",
 	});
 
 export type ProjectCatalogEntrySchema = typeof ProjectCatalogEntrySchema;

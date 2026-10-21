@@ -29,7 +29,7 @@ vi.mock("~/application-build/constant/SerakkiBuild", () => ({
 vi.mock("~/application-runtime/service/RendererRuntime", async () => {
 	const { Effect } = await import("effect");
 	const { ProjectRepository } = await import("~/project-authoring/service/ProjectRepository");
-	const { UnavailableEditorProjectRepository } = await import(
+	const { UnavailableStudioProjectRepository } = await import(
 		"~test/support/createTestRendererRuntime"
 	);
 	return {
@@ -37,7 +37,7 @@ vi.mock("~/application-runtime/service/RendererRuntime", async () => {
 			runAtomCommandFx: <A, E, R>(effect: Effect.Effect<A, E, R>) => effect,
 			contextEffect: Effect.context<ProjectRepositoryContext>().pipe(
 				Effect.provideService(ProjectRepository, {
-					...UnavailableEditorProjectRepository,
+					...UnavailableStudioProjectRepository,
 					listProjectsFx: Effect.suspend(() => source.listFx()),
 				}),
 			),

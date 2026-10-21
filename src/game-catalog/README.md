@@ -1,6 +1,6 @@
 # Game directory catalog
 
-Game reads only compiled pack.json and its flat UID-named media; Editor projects are private authoring inputs. [CONFIG.md](../../CONFIG.md) owns that layout. This domain owns catalog projections, external registrations, admitted configuration, and resource URL sessions.
+Game reads only compiled pack.json and its flat UID-named media; Studio projects are private authoring inputs. [CONFIG.md](../../CONFIG.md) owns that layout. This domain owns catalog projections, external registrations, admitted configuration, and resource URL sessions.
 
 | Owner | Responsibility |
 | --- | --- |
@@ -79,4 +79,4 @@ Each URL session belongs to one client and consumer Scope. Scope release and exp
 
 This lifetime owns URL grants only. It does not pin, copy, update, or delete directory files. Game captures config on load; external edits do not hot-reload it. Keep the directory available and unchanged while its media are used.
 
-Catalog, media delivery, desktop staging, and installed-session bootstrap are affected by admission changes. Save formats, gameplay compatibility, Editor revision-guarded writes, and Board lifecycle retain their own owners.
+Catalog, media delivery, desktop staging, and installed-session bootstrap are affected by admission changes. Save formats, gameplay compatibility, Studio revision-guarded writes, and Board lifecycle retain their own owners.

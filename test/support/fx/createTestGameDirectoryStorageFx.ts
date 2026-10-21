@@ -55,9 +55,9 @@ export const createTestGameDirectoryStorageFx = Effect.fn("createTestGameDirecto
 						}),
 				}),
 			),
-			installEditorBuildFx: Effect.fn("GameDirectoryStorage.installEditorBuildFx")((record) =>
+			installStudioBuildFx: Effect.fn("GameDirectoryStorage.installStudioBuildFx")((record) =>
 				Effect.tryPromise({
-					try: () => readApiFn().installEditorBuildFn(record),
+					try: () => readApiFn().installStudioBuildFn(record),
 					catch: (cause) =>
 						new GameDirectoryStorageError({
 							operation: "install",

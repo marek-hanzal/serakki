@@ -1,0 +1,49 @@
+import { createClientOnlyFn } from "@tanstack/react-start";
+import { match } from "ts-pattern";
+import { TimerSection } from "~/item-authoring/ui/TimerSection";
+import { UnitsSection } from "~/item-authoring/ui/UnitsSection";
+import { getRouteApi } from "@tanstack/react-router";
+import { ArtworkSection } from "~/item-authoring/ui/ArtworkSection";
+import { IdentitySection } from "~/item-authoring/ui/IdentitySection";
+import { MergesSection } from "~/item-authoring/ui/MergesSection";
+import { ProductionSection } from "~/item-authoring/ui/ProductionSection";
+import { readSectionIdFn } from "~/item-authoring/fn/readSectionIdFn";
+
+export const createStudioProjectIdItemsItemUidFormSectionIdViewFn = createClientOnlyFn(
+	(
+		routeId:
+			| "/desktop/studio/$projectId/items/$itemUid/form/$sectionId"
+			| "/my/studio/$projectId/items/$itemUid/form/$sectionId"
+			| "/studio-demo/studio/$projectId/items/$itemUid/form/$sectionId",
+	) => {
+		return {
+			component: () => {
+				const { sectionId } = getRouteApi(routeId).useParams();
+				const section = readSectionIdFn(sectionId, "form");
+				return match(section)
+					.with("identity", () => {
+						return <IdentitySection />;
+					})
+					.with("artwork", () => {
+						return <ArtworkSection />;
+					})
+					.with("merges", () => {
+						return <MergesSection />;
+					})
+					.with("lifetime", () => {
+						return <TimerSection kind="lifetime" />;
+					})
+					.with("units", () => {
+						return <UnitsSection />;
+					})
+					.with("interval", () => {
+						return <TimerSection kind="interval" />;
+					})
+					.with("production", () => {
+						return <ProductionSection />;
+					})
+					.otherwise(() => undefined);
+			},
+		};
+	},
+);

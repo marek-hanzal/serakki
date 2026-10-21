@@ -2,14 +2,14 @@
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { Effect } from "effect";
 import { RuntimeIdentityFx } from "~/runtime-identity/context/RuntimeIdentityFx";
-import { createEditorUnsavedChangesOwnerFx } from "~/authoring-session/fx/createEditorUnsavedChangesOwnerFx";
-import type { EditorUnsavedChangesService } from "~/authoring-session/type/EditorUnsavedChangesService";
-import type { EditorUnsavedChangesSession } from "~/authoring-session/type/EditorUnsavedChangesSession";
+import { createStudioUnsavedChangesOwnerFx } from "~/authoring-session/fx/createStudioUnsavedChangesOwnerFx";
+import type { StudioUnsavedChangesService } from "~/authoring-session/type/StudioUnsavedChangesService";
+import type { StudioUnsavedChangesSession } from "~/authoring-session/type/StudioUnsavedChangesSession";
 
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { editorTestConfig } from "~test/project-authoring/support/editorTestPayload";
+import { studioTestConfig } from "~test/project-authoring/support/studioTestPayload";
 import type { TemplateSchema } from "~/board-template/schema/TemplateSchema";
 import { useTemplateFormController } from "~/template-authoring/ui/useTemplateFormController";
 import { saveProjectConfigFx } from "~/project-authoring/fx/saveProjectConfigFx";
@@ -21,18 +21,18 @@ const state = vi.hoisted(() => {
 		current: undefined,
 	};
 	const unsaved: {
-		current: EditorUnsavedChangesSession | undefined;
+		current: StudioUnsavedChangesSession | undefined;
 	} = {
 		current: undefined,
 	};
-	let owner: EditorUnsavedChangesService | undefined;
+	let owner: StudioUnsavedChangesService | undefined;
 	return {
 		project,
 		get owner() {
 			if (!owner) throw new Error("Missing unsaved changes owner.");
 			return owner;
 		},
-		set owner(value: EditorUnsavedChangesService) {
+		set owner(value: StudioUnsavedChangesService) {
 			owner = value;
 		},
 		save: vi.fn<(input: saveProjectConfigFx.Props) => Promise<void>>(),
@@ -40,14 +40,14 @@ const state = vi.hoisted(() => {
 	};
 });
 
-vi.mock("~/authoring-session/ui/useEditorProject", () => ({
-	useEditorProject: () => state.project.current,
+vi.mock("~/authoring-session/ui/useStudioProject", () => ({
+	useStudioProject: () => state.project.current,
 }));
-vi.mock("~/authoring-session/ui/useEditorUnsavedChangesOwner", () => ({
-	useEditorUnsavedChangesOwner: () => state.owner,
+vi.mock("~/authoring-session/ui/useStudioUnsavedChangesOwner", () => ({
+	useStudioUnsavedChangesOwner: () => state.owner,
 }));
-vi.mock("~/authoring-session/ui/useEditorUnsavedChangesRegistration", () => ({
-	useEditorUnsavedChangesRegistration: (session: EditorUnsavedChangesSession | undefined) => {
+vi.mock("~/authoring-session/ui/useStudioUnsavedChangesRegistration", () => ({
+	useStudioUnsavedChangesRegistration: (session: StudioUnsavedChangesSession | undefined) => {
 		state.unsaved.current = session;
 		if (session) state.owner.registerFn("template", session);
 	},
@@ -95,7 +95,7 @@ const projectFn = (
 	projectId: "project",
 	revision,
 	config: prepareGameConfigFn({
-		...editorTestConfig,
+		...studioTestConfig,
 		templates,
 	}),
 });
@@ -114,7 +114,7 @@ const Form = ({ value }: { value?: TemplateSchema.Type }) => {
 beforeEach(() => {
 	Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
 	state.project.current = projectFn(1);
-	state.owner = Effect.runSync(createEditorUnsavedChangesOwnerFx());
+	state.owner = Effect.runSync(createStudioUnsavedChangesOwnerFx());
 	state.save.mockReset().mockResolvedValue(undefined);
 	savedFn.mockReset();
 	state.unsaved.current = undefined;
@@ -248,8 +248,8 @@ describe("template draft settlement", () => {
 	});
 });
 
-vi.mock("~/authoring-shell/ui/useEditorFormNavigation", () => ({
-	useEditorFormNavigation: () => ({
+vi.mock("~/authoring-shell/ui/useStudioFormNavigation", () => ({
+	useStudioFormNavigation: () => ({
 		canActFn: () => true,
 	}),
 }));

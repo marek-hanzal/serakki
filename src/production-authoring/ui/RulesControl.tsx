@@ -1,4 +1,4 @@
-import { editEditorCollectionFn } from "~/editor-control/fn/editEditorCollectionFn";
+import { editStudioCollectionFn } from "~/studio-control/fn/editStudioCollectionFn";
 import {
 	CircleCheck,
 	CircleOff,
@@ -17,27 +17,27 @@ import type { RuleTypeSchema } from "~/production-line/schema/RuleTypeSchema";
 import { DraftDefaults } from "~/production-authoring/ui/DraftDefaults";
 import { QueryDistanceControl } from "~/production-authoring/ui/QueryDistanceControl";
 import { SelectorControl } from "~/production-authoring/ui/SelectorControl";
-import { EditorCollectionSelector } from "~/editor-control/ui/EditorCollectionSelector";
-import { EditorFormSectionDivider } from "~/editor-control/ui/EditorFormSectionDivider";
+import { StudioCollectionSelector } from "~/studio-control/ui/StudioCollectionSelector";
+import { StudioFormSectionDivider } from "~/studio-control/ui/StudioFormSectionDivider";
 import { SectionEnd } from "~/ui/ui/SectionEnd";
 import { ConditionDistancePresentation } from "~/item-query/ui/ConditionDistancePresentation";
-import { EditorNumberControl } from "~/editor-control/ui/EditorNumberControl";
-import { EditorSecondsControl } from "~/editor-control/ui/EditorSecondsControl";
-import { EditorTextControl } from "~/editor-control/ui/EditorTextControl";
+import { StudioNumberControl } from "~/studio-control/ui/StudioNumberControl";
+import { StudioSecondsControl } from "~/studio-control/ui/StudioSecondsControl";
+import { StudioTextControl } from "~/studio-control/ui/StudioTextControl";
 import { useFormValidationFocus } from "~/item-authoring/ui/useFormValidationFocus";
 import { useFormValidationIssues } from "~/item-authoring/ui/useFormValidationIssues";
-import { readEditorFormValidationErrorFn } from "~/editor-control/fn/readEditorFormValidationErrorFn";
-import { readRequiredEditorCollectionErrorFn } from "~/editor-control/fn/readRequiredEditorCollectionErrorFn";
+import { readStudioFormValidationErrorFn } from "~/studio-control/fn/readStudioFormValidationErrorFn";
+import { readRequiredStudioCollectionErrorFn } from "~/studio-control/fn/readRequiredStudioCollectionErrorFn";
 import { useTranslator } from "~/translation/ui/useTranslator";
 import type { createTranslatorFn } from "~/translation/fn/createTranslatorFn";
 import type { ReactNode } from "react";
 import type { ActionMenuOption } from "~/ui/type/ActionMenuOption";
 import { ConditionRangeControl } from "~/production-authoring/ui/ConditionRangeControl";
 import { formatConditionRangeFn } from "~/production-condition/fn/formatConditionRangeFn";
-import { EditorCollectionOption } from "~/editor-control/ui/EditorCollectionOption";
-import { EditorItemThumbnail } from "~/authoring-form/ui/EditorItemThumbnail";
-import { useEditorProject } from "~/authoring-session/ui/useEditorProject";
-import { useEditorItemOptionLabel } from "~/authoring-form/ui/useEditorItemOptionLabel";
+import { StudioCollectionOption } from "~/studio-control/ui/StudioCollectionOption";
+import { StudioItemThumbnail } from "~/authoring-form/ui/StudioItemThumbnail";
+import { useStudioProject } from "~/authoring-session/ui/useStudioProject";
+import { useStudioItemOptionLabel } from "~/authoring-form/ui/useStudioItemOptionLabel";
 
 const readConditionAddOptionsFn = (
 	translator: createTranslatorFn.Translator,
@@ -213,18 +213,18 @@ const RuleOption = ({
 	readonly label: string;
 	readonly rule: ProductionDraft.Rule;
 }) => {
-	const project = useEditorProject();
+	const project = useStudioProject();
 	const translator = useTranslator();
 	const itemUids = readRuleItemUidsFn(rule);
 	return (
-		<EditorCollectionOption
+		<StudioCollectionOption
 			label={label}
 			details={
 				<span className="text-xs text-subtle">{readRuleSummaryFn(rule, translator)}</span>
 			}
 		>
 			{itemUids.map((itemUid) => (
-				<EditorItemThumbnail
+				<StudioItemThumbnail
 					key={itemUid}
 					className="rounded-md"
 					resourceUids={
@@ -235,7 +235,7 @@ const RuleOption = ({
 					size="md"
 				/>
 			))}
-		</EditorCollectionOption>
+		</StudioCollectionOption>
 	);
 };
 
@@ -275,11 +275,11 @@ const ConditionOption = ({
 	readonly label: string;
 	readonly when: WhenSchema.Type;
 }) => {
-	const project = useEditorProject();
+	const project = useStudioProject();
 	const translator = useTranslator();
 	const itemUid = when.query.selector.itemUid;
 	return (
-		<EditorCollectionOption
+		<StudioCollectionOption
 			label={label}
 			details={
 				<span className="text-xs text-subtle">
@@ -288,7 +288,7 @@ const ConditionOption = ({
 			}
 		>
 			{itemUid.length === 0 ? null : (
-				<EditorItemThumbnail
+				<StudioItemThumbnail
 					className="rounded-md"
 					resourceUids={
 						project.config.itemById.get(itemUid)?.artwork.default ?? [
@@ -298,7 +298,7 @@ const ConditionOption = ({
 					size="md"
 				/>
 			)}
-		</EditorCollectionOption>
+		</StudioCollectionOption>
 	);
 };
 
@@ -317,7 +317,7 @@ const WhenControl = ({
 		<div className="grid min-w-0 gap-3">
 			<div className="grid min-w-0 grid-cols-2 items-start gap-3">
 				<SelectorControl
-					error={readEditorFormValidationErrorFn(validationIssues, "query", "selector")}
+					error={readStudioFormValidationErrorFn(validationIssues, "query", "selector")}
 					value={value.query.selector}
 					onChangeFn={(selector) =>
 						onChangeFn({
@@ -332,7 +332,7 @@ const WhenControl = ({
 				<div className="flex min-w-0 justify-end">
 					<QueryDistanceControl
 						allowSpaces
-						error={readEditorFormValidationErrorFn(
+						error={readStudioFormValidationErrorFn(
 							validationIssues,
 							"query",
 							"distance",
@@ -359,8 +359,8 @@ const WhenControl = ({
 						type: "count",
 					},
 					(when) => (
-						<EditorNumberControl
-							error={readEditorFormValidationErrorFn(validationIssues, "count")}
+						<StudioNumberControl
+							error={readStudioFormValidationErrorFn(validationIssues, "count")}
 							label={translator.textFn("Exact count")}
 							value={when.count}
 							min={0}
@@ -379,8 +379,8 @@ const WhenControl = ({
 					},
 					(when) => (
 						<ConditionRangeControl
-							minimumError={readEditorFormValidationErrorFn(validationIssues, "min")}
-							maximumError={readEditorFormValidationErrorFn(validationIssues, "max")}
+							minimumError={readStudioFormValidationErrorFn(validationIssues, "min")}
+							maximumError={readStudioFormValidationErrorFn(validationIssues, "max")}
 							value={when}
 							onChangeFn={onChangeFn}
 						/>
@@ -407,17 +407,17 @@ const RuleControl = <Rule extends ProductionDraft.Rule>({
 }) => {
 	const validationIssues = useFormValidationIssues(rule);
 	const invalidWhenFocus = useFormValidationFocus(rule, "when");
-	const readItemLabelFn = useEditorItemOptionLabel();
+	const readItemLabelFn = useStudioItemOptionLabel();
 	const translator = useTranslator();
-	const onEditWhenFn = (edit: editEditorCollectionFn.Edit<WhenSchema.Type>) =>
+	const onEditWhenFn = (edit: editStudioCollectionFn.Edit<WhenSchema.Type>) =>
 		onChangeFn({
 			...rule,
-			when: editEditorCollectionFn(rule.when, edit),
+			when: editStudioCollectionFn(rule.when, edit),
 		});
 	return (
 		<article className="grid gap-3">
-			<EditorTextControl
-				error={readEditorFormValidationErrorFn(validationIssues, "hint")}
+			<StudioTextControl
+				error={readStudioFormValidationErrorFn(validationIssues, "hint")}
 				label={translator.textFn("Hint")}
 				placeholder={translator.textFn(
 					"Optional explanation shown while this rule applies",
@@ -438,8 +438,8 @@ const RuleControl = <Rule extends ProductionDraft.Rule>({
 				}
 			/>
 			{rule.type !== "runtime:multiplier" ? null : (
-				<EditorNumberControl
-					error={readEditorFormValidationErrorFn(validationIssues, "multiplier")}
+				<StudioNumberControl
+					error={readStudioFormValidationErrorFn(validationIssues, "multiplier")}
 					label={translator.textFn("Runtime multiplier")}
 					value={rule.multiplier}
 					min={0.01}
@@ -453,8 +453,8 @@ const RuleControl = <Rule extends ProductionDraft.Rule>({
 				/>
 			)}
 			{rule.type !== "runtime:adjust" ? null : (
-				<EditorSecondsControl
-					error={readEditorFormValidationErrorFn(validationIssues, "adjustMs")}
+				<StudioSecondsControl
+					error={readStudioFormValidationErrorFn(validationIssues, "adjustMs")}
 					label={translator.textFn("Runtime adjustment (seconds)")}
 					step={5}
 					value={rule.adjustMs / 1_000}
@@ -466,12 +466,12 @@ const RuleControl = <Rule extends ProductionDraft.Rule>({
 					}
 				/>
 			)}
-			<EditorCollectionSelector
-				dataUi="EditorConditionsCollection"
+			<StudioCollectionSelector
+				dataUi="StudioConditionsCollection"
 				initialSelectedIndex={initialWhenIndex}
 				key={initialWhenIndex}
 				count={rule.when.length}
-				error={readRequiredEditorCollectionErrorFn(
+				error={readRequiredStudioCollectionErrorFn(
 					validationIssues,
 					rule.when.length,
 					1,
@@ -524,7 +524,7 @@ const RuleControl = <Rule extends ProductionDraft.Rule>({
 						}
 					/>
 				)}
-			</EditorCollectionSelector>
+			</StudioCollectionSelector>
 		</article>
 	);
 };
@@ -553,23 +553,23 @@ export const RulesControl = <Type extends RuleTypeSchema.Type>({
 }) => {
 	const draftRules = rules;
 	const invalidRuleFocus = useFormValidationFocus(rules);
-	const readItemLabelFn = useEditorItemOptionLabel();
+	const readItemLabelFn = useStudioItemOptionLabel();
 	const translator = useTranslator();
 	const collectionLabel = label ?? translator.textFn("Rules");
-	// The Editor permits an empty condition list until save validation runs.
-	const onEditRuleFn = (edit: editEditorCollectionFn.Edit<ProductionDraft.Rule<Type>>) =>
-		onChangeFn(editEditorCollectionFn(draftRules, edit));
+	// The Studio permits an empty condition list until save validation runs.
+	const onEditRuleFn = (edit: editStudioCollectionFn.Edit<ProductionDraft.Rule<Type>>) =>
+		onChangeFn(editStudioCollectionFn(draftRules, edit));
 	return (
 		<section className="grid gap-3">
 			{headerVisible ? (
-				<EditorFormSectionDivider
+				<StudioFormSectionDivider
 					description={description}
 					title={collectionLabel}
 					variant="secondary"
 				/>
 			) : null}
-			<EditorCollectionSelector
-				dataUi="EditorRulesCollection"
+			<StudioCollectionSelector
+				dataUi="StudioRulesCollection"
 				initialSelectedIndex={initialRuleIndex}
 				key={initialRuleIndex}
 				count={draftRules.length}
@@ -627,7 +627,7 @@ export const RulesControl = <Type extends RuleTypeSchema.Type>({
 						}
 					/>
 				)}
-			</EditorCollectionSelector>
+			</StudioCollectionSelector>
 		</section>
 	);
 };

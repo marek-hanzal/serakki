@@ -1,6 +1,6 @@
 import type { LineSchema } from "~/production-line/schema/LineSchema";
 
-/** Self payment has no author-controlled target: the Editor binds its hidden query to the owner. */
+/** Self payment has no author-controlled target: the Studio binds its hidden query to the owner. */
 export const bindSelfPaidUnitsInputsToOwnerFn = <Line extends Pick<LineSchema.Type, "input">>(
 	lines: ReadonlyArray<Line>,
 	ownerItemUid: string,

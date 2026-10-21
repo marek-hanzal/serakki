@@ -1,6 +1,6 @@
 import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
 import type { ProjectCommitPayloadSchema } from "~/project-authoring/schema/ProjectCommitPayloadSchema";
-import type { TestEditorProjectTransport } from "~test/support/type/TestEditorProjectTransport";
+import type { TestStudioProjectTransport } from "~test/support/type/TestStudioProjectTransport";
 import { TestRendererLayer } from "~test/support/layer/TestRendererLayer";
 import { Effect } from "effect";
 import { RegistryContext } from "@effect/atom-react";
@@ -9,25 +9,25 @@ import { createRoot } from "react-dom/client";
 import { afterAll, beforeAll, vi } from "vitest";
 import { RendererAtomRegistry } from "~/application-runtime/atom/RendererAtomRegistry";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
-import { EditorProjectAtom } from "~/authoring-session/atom/EditorProjectAtom";
-import { EditorUnsavedChanges } from "~/authoring-session/service/EditorUnsavedChanges";
+import { StudioProjectAtom } from "~/authoring-session/atom/StudioProjectAtom";
+import { StudioUnsavedChanges } from "~/authoring-session/service/StudioUnsavedChanges";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { ItemSchema } from "~/item-definition/schema/ItemSchema";
-import { useEditorProject } from "~/authoring-session/ui/useEditorProject";
+import { useStudioProject } from "~/authoring-session/ui/useStudioProject";
 import type { OptionalCapability } from "~/item-authoring/type/OptionalCapability";
 import { useFormController } from "~/item-authoring/ui/useFormController";
 import { serializeProjectFn } from "~/project-authoring/fn/serializeProjectFn";
 import { TranslationContext } from "~/translation/ui/TranslationContext";
 import {
-	editorTestConfig,
-	editorTestResources,
-} from "~test/project-authoring/support/editorTestPayload";
+	studioTestConfig,
+	studioTestResources,
+} from "~test/project-authoring/support/studioTestPayload";
 
-export const projectAtom = EditorProjectAtom("form-validation");
+export const projectAtom = StudioProjectAtom("form-validation");
 
 export const createFixture = async (enableCapability?: OptionalCapability) => {
 	const item = ItemSchema.parse({
-		...editorTestConfig.items.water,
+		...studioTestConfig.items.water,
 		lines: [
 			{
 				uid: "own-line",
@@ -41,7 +41,7 @@ export const createFixture = async (enableCapability?: OptionalCapability) => {
 	});
 	let project: ProjectPayloadSchema.Type = {
 		projectId: "form-validation",
-		title: editorTestConfig.meta.title,
+		title: studioTestConfig.meta.title,
 		version: {
 			major: 1,
 			minor: 0,
@@ -49,9 +49,9 @@ export const createFixture = async (enableCapability?: OptionalCapability) => {
 		createdAtMs: 1,
 		updatedAtMs: 1,
 		revision: 1,
-		resources: editorTestResources,
+		resources: studioTestResources,
 		config: prepareGameConfigFn({
-			...editorTestConfig,
+			...studioTestConfig,
 			items: {
 				water: item,
 			},
@@ -62,7 +62,7 @@ export const createFixture = async (enableCapability?: OptionalCapability) => {
 	RendererAtomRegistry.set(projectAtom, {
 		replacement: project,
 	});
-	const writeFn = vi.fn(async (request: TestEditorProjectTransport.UpsertItemRequest) => {
+	const writeFn = vi.fn(async (request: TestStudioProjectTransport.UpsertItemRequest) => {
 		if (request.expectedRevision !== project.revision)
 			return {
 				type: "failure",
@@ -94,7 +94,7 @@ export const createFixture = async (enableCapability?: OptionalCapability) => {
 		};
 	});
 	vi.stubGlobal("serakki", {
-		editor: {
+		studio: {
 			readProjectFn: async () => ({
 				type: "success",
 				value: serializeProjectFn(project),
@@ -106,7 +106,7 @@ export const createFixture = async (enableCapability?: OptionalCapability) => {
 	let changeTitleFn: ((value: string) => void) | undefined;
 	const onInvalidSectionFn = vi.fn();
 	const Probe = () => {
-		const canonical = useEditorProject();
+		const canonical = useStudioProject();
 		controller = useFormController({
 			enableCapability,
 			initialItem: canonical.config.itemById.get(item.uid) ?? item,
@@ -152,7 +152,7 @@ export const createFixture = async (enableCapability?: OptionalCapability) => {
 		writeFn,
 		readControllerFn,
 		onInvalidSectionFn,
-		unsaved: RendererRuntime.runSync(EditorUnsavedChanges),
+		unsaved: RendererRuntime.runSync(StudioUnsavedChanges),
 		changeTitleFn: async (value: string) => {
 			if (changeTitleFn === undefined) throw new Error("Title field did not register.");
 			await act(async () => changeTitleFn?.(value));
@@ -178,15 +178,15 @@ beforeAll(() => Effect.runSync(RendererRuntime.installFx(TestRendererLayer)));
 afterAll(() => RendererRuntime.dispose());
 
 // Routed action admission is covered by the lifecycle suite; this fixture owns draft/settlement behavior.
-vi.mock("~/authoring-shell/ui/useEditorFormNavigation", () => ({
-	useEditorFormNavigation: () => ({
+vi.mock("~/authoring-shell/ui/useStudioFormNavigation", () => ({
+	useStudioFormNavigation: () => ({
 		canActFn: () => true,
 	}),
 }));
 
 // This lower draft suite leaves UI Shell admission to the routed lifecycle proofs.
-vi.mock("~/authoring-shell/ui/useEditorShellNavigation", () => ({
-	useEditorShellNavigation: () => ({
+vi.mock("~/authoring-shell/ui/useStudioShellNavigation", () => ({
+	useStudioShellNavigation: () => ({
 		enabled: true,
 		canNavigateFn: () => true,
 	}),

@@ -5,7 +5,7 @@ import { DiagnosticSeverityEnumSchema } from "~/game-config-diagnostic/schema/Di
 import type { GameDiagnosticsSchema } from "~/game-config-diagnostic/schema/GameDiagnosticsSchema";
 import { readItemOutcomePositionIssuesFn } from "./readItemOutcomePositionIssuesFn";
 
-/** Build admission reports the same target bounds as Editor and repository writes. */
+/** Build admission reports the same target bounds as Studio and repository writes. */
 export const validateOutcomePositionsFn = ({
 	config,
 	provenance,

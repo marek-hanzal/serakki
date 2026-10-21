@@ -14,11 +14,11 @@ vi.mock("~/item-authoring/ui/useFormSession", () => ({
 		whenIndex: 1,
 	}),
 }));
-vi.mock("~/authoring-form/ui/EditorItemThumbnail", () => ({
-	EditorItemThumbnail: () => null,
+vi.mock("~/authoring-form/ui/StudioItemThumbnail", () => ({
+	StudioItemThumbnail: () => null,
 }));
-vi.mock("~/authoring-form/ui/EditorItemSearchThumbnail", () => ({
-	EditorItemSearchThumbnail: () => null,
+vi.mock("~/authoring-form/ui/StudioItemSearchThumbnail", () => ({
+	StudioItemSearchThumbnail: () => null,
 }));
 vi.mock("~/item-authoring/ui/useFormValidationFocus", () => ({
 	useFormValidationFocus: () => undefined,
@@ -26,8 +26,8 @@ vi.mock("~/item-authoring/ui/useFormValidationFocus", () => ({
 vi.mock("~/item-authoring/ui/useFormValidationIssues", () => ({
 	useFormValidationIssues: () => [],
 }));
-vi.mock("~/authoring-session/ui/useEditorProject", () => ({
-	useEditorProject: () => ({
+vi.mock("~/authoring-session/ui/useStudioProject", () => ({
+	useStudioProject: () => ({
 		config: {
 			items: {},
 			templates: [
@@ -42,11 +42,11 @@ vi.mock("~/authoring-session/ui/useEditorProject", () => ({
 		},
 	}),
 }));
-vi.mock("~/authoring-form/ui/useEditorItemOptionLabel", () => ({
-	useEditorItemOptionLabel: () => (id: string, fallback: string) => id || fallback,
+vi.mock("~/authoring-form/ui/useStudioItemOptionLabel", () => ({
+	useStudioItemOptionLabel: () => (id: string, fallback: string) => id || fallback,
 }));
-vi.mock("~/authoring-form/ui/useEditorItemSearchOptions", () => ({
-	useEditorItemSearchOptions: () => ({
+vi.mock("~/authoring-form/ui/useStudioItemSearchOptions", () => ({
+	useStudioItemSearchOptions: () => ({
 		items: {},
 		options: [],
 	}),
@@ -56,8 +56,8 @@ vi.mock("~/translation/ui/useTranslator", () => ({
 		textFn: (text: string) => text,
 	}),
 }));
-vi.mock("~/editor-control/ui/EditorSearchCombobox", () => ({
-	EditorSearchCombobox: ({ label, value }: { label: string; value: string }) =>
+vi.mock("~/studio-control/ui/StudioSearchCombobox", () => ({
+	StudioSearchCombobox: ({ label, value }: { label: string; value: string }) =>
 		createElement(
 			"output",
 			{
@@ -136,10 +136,10 @@ it("focuses and edits a set rule without changing the selected set's drops", asy
 				/>,
 			),
 		);
-		const rules = container.querySelector('[data-ui="EditorRulesCollection"]');
+		const rules = container.querySelector('[data-ui="StudioRulesCollection"]');
 		expect(rules?.querySelector('[data-label="Selected item"]')?.textContent).toBe("permit");
 		await act(async () =>
-			rules?.querySelector<HTMLButtonElement>('[data-ui="EditorCollectionRemove"]')?.click(),
+			rules?.querySelector<HTMLButtonElement>('[data-ui="StudioCollectionRemove"]')?.click(),
 		);
 		const next = onChangeFn.mock.lastCall?.[0];
 		expect(next.rules).toEqual([

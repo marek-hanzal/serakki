@@ -2,20 +2,20 @@ import { InstalledGameLayer } from "~/installed-game/layer/InstalledGameLayer";
 import { Effect, Layer, Option } from "effect";
 import { z } from "zod";
 import { BackendConnection } from "~/backend-connection/service/BackendConnection";
-import { EditorSessionLayer } from "~/authoring-session/layer/EditorSessionLayer";
+import { StudioSessionLayer } from "~/authoring-session/layer/StudioSessionLayer";
 import { ProjectRepository } from "~/project-authoring/service/ProjectRepository";
 import { createHttpProjectRepositoryFx } from "~/project-authoring/fx/createHttpProjectRepositoryFx";
-import { EditorProjectHost } from "~/project-authoring/service/EditorProjectHost";
-import { createHttpEditorProjectHostFx } from "~/project-authoring/fx/createHttpEditorProjectHostFx";
-import { EditorProjectDirectories } from "~/project-authoring/service/EditorProjectDirectories";
-import { createHttpEditorProjectDirectoriesFx } from "~/project-authoring/fx/createHttpEditorProjectDirectoriesFx";
-import { EditorBuildRepository } from "~/editor-build/service/EditorBuildRepository";
-import { createHttpEditorBuildRepositoryFx } from "~/editor-build/fx/createHttpEditorBuildRepositoryFx";
-import { EditorResourceFiles } from "~/resource-authoring/service/EditorResourceFiles";
-import { createBrowserEditorResourceFilesFx } from "~/resource-authoring/fx/createBrowserEditorResourceFilesFx";
-import { createHttpEditorResourceFilesFx } from "~/resource-authoring/fx/createHttpEditorResourceFilesFx";
-import { EditorMcp } from "~/authoring-mcp/service/EditorMcp";
-import { createHttpEditorMcpFx } from "~/authoring-mcp/fx/createHttpEditorMcpFx";
+import { StudioProjectHost } from "~/project-authoring/service/StudioProjectHost";
+import { createHttpStudioProjectHostFx } from "~/project-authoring/fx/createHttpStudioProjectHostFx";
+import { StudioProjectDirectories } from "~/project-authoring/service/StudioProjectDirectories";
+import { createHttpStudioProjectDirectoriesFx } from "~/project-authoring/fx/createHttpStudioProjectDirectoriesFx";
+import { StudioBuildRepository } from "~/studio-build/service/StudioBuildRepository";
+import { createHttpStudioBuildRepositoryFx } from "~/studio-build/fx/createHttpStudioBuildRepositoryFx";
+import { StudioResourceFiles } from "~/resource-authoring/service/StudioResourceFiles";
+import { createBrowserStudioResourceFilesFx } from "~/resource-authoring/fx/createBrowserStudioResourceFilesFx";
+import { createHttpStudioResourceFilesFx } from "~/resource-authoring/fx/createHttpStudioResourceFilesFx";
+import { StudioMcp } from "~/authoring-mcp/service/StudioMcp";
+import { createHttpStudioMcpFx } from "~/authoring-mcp/fx/createHttpStudioMcpFx";
 import { ProjectResourceUrls } from "~/project-resource/service/ProjectResourceUrls";
 import { createHttpProjectResourceUrlsFx } from "~/project-resource/fx/createHttpProjectResourceUrlsFx";
 import { GameDirectoryStorage } from "~/game-catalog/service/GameDirectoryStorage";
@@ -32,7 +32,7 @@ import { CheatAvailabilityPreferences } from "~/application-settings/service/Che
 import { createHttpCheatAvailabilityPreferencesFx } from "~/application-settings/fx/createHttpCheatAvailabilityPreferencesFx";
 import { AppearanceAccentPreferences } from "~/application-settings/service/AppearanceAccentPreferences";
 import { createHttpAppearanceAccentPreferencesFx } from "~/application-settings/fx/createHttpAppearanceAccentPreferencesFx";
-import { EditorProjectHostError } from "~/project-authoring/error/EditorProjectHostError";
+import { StudioProjectHostError } from "~/project-authoring/error/StudioProjectHostError";
 import { ProjectWriteAdmission } from "~/project-authoring/service/ProjectWriteAdmission";
 import { createProjectWriteAdmissionFx } from "~/project-authoring/fx/createProjectWriteAdmissionFx";
 import { RemoteFileSystem } from "~/remote-filesystem/service/RemoteFileSystem";
@@ -64,7 +64,7 @@ export const HttpBackendLayer = Layer.unwrap(
 			fileSystem === undefined
 				? Layer.mergeAll(
 						Layer.effect(ProjectRepository, createHttpProjectRepositoryFx),
-						Layer.effect(EditorProjectHost, createHttpEditorProjectHostFx),
+						Layer.effect(StudioProjectHost, createHttpStudioProjectHostFx),
 						Layer.effect(
 							ProjectResourceUrls,
 							createHttpProjectResourceUrlsFx(connection),
@@ -95,18 +95,18 @@ export const HttpBackendLayer = Layer.unwrap(
 							return Layer.mergeAll(
 								Layer.succeed(ProjectRepository, repository),
 								Layer.effect(
-									EditorResourceFiles,
-									createBrowserEditorResourceFilesFx(repository),
+									StudioResourceFiles,
+									createBrowserStudioResourceFilesFx(repository),
 								),
 								Layer.succeed(ProjectResourceUrls, urls),
-								Layer.succeed(EditorProjectHost, {
+								Layer.succeed(StudioProjectHost, {
 									readServiceStatusFx: connection.readyFx.pipe(
 										Effect.map(() => ({
 											type: "ready" as const,
 										})),
 										Effect.mapError(
 											(cause) =>
-												new EditorProjectHostError({
+												new StudioProjectHostError({
 													operation: "read-service-status",
 													message:
 														"Remote project storage is unavailable.",
@@ -199,19 +199,19 @@ export const HttpBackendLayer = Layer.unwrap(
 			),
 			projectLayer,
 		);
-		const editorLayer = Layer.mergeAll(
+		const studioLayer = Layer.mergeAll(
 			events === undefined
 				? Layer.empty
 				: Layer.mergeAll(
 						Layer.effect(
-							EditorProjectDirectories,
-							createHttpEditorProjectDirectoriesFx,
+							StudioProjectDirectories,
+							createHttpStudioProjectDirectoriesFx,
 						),
-						Layer.effect(EditorBuildRepository, createHttpEditorBuildRepositoryFx),
-						Layer.effect(EditorResourceFiles, createHttpEditorResourceFilesFx),
-						Layer.effect(EditorMcp, createHttpEditorMcpFx(events)),
+						Layer.effect(StudioBuildRepository, createHttpStudioBuildRepositoryFx),
+						Layer.effect(StudioResourceFiles, createHttpStudioResourceFilesFx),
+						Layer.effect(StudioMcp, createHttpStudioMcpFx(events)),
 					),
-		).pipe(Layer.provideMerge(EditorSessionLayer), Layer.provideMerge(dataLayer));
+		).pipe(Layer.provideMerge(StudioSessionLayer), Layer.provideMerge(dataLayer));
 		const installedLayer = InstalledGameLayer((effect) => RendererRuntime.runSync(effect)).pipe(
 			Layer.provideMerge(dataLayer),
 		);
@@ -219,6 +219,6 @@ export const HttpBackendLayer = Layer.unwrap(
 			GameDirectoryCatalog,
 			createGameDirectoryCatalogFx(),
 		).pipe(Layer.provideMerge(dataLayer));
-		return Layer.mergeAll(dataLayer, editorLayer, installedLayer, catalogLayer);
+		return Layer.mergeAll(dataLayer, studioLayer, installedLayer, catalogLayer);
 	}),
 );

@@ -1,13 +1,13 @@
 import { Effect, Result } from "effect";
 
-import type { EditorProjectTransport } from "~/project-authoring/type/EditorProjectTransport";
+import type { StudioProjectTransport } from "~/project-authoring/type/StudioProjectTransport";
 import { ProjectRepositoryError } from "~/project-authoring/error/ProjectRepositoryError";
 import { type ProjectRepositoryOperation } from "~/project-authoring/type/ProjectRepositoryOperation";
 import { GameDiagnosticsSchema } from "~/game-config-diagnostic/schema/GameDiagnosticsSchema";
 
 const parseEnvelopeFn = <Value>(
-	candidate: EditorProjectTransport.Result<Value>,
-): Result.Result<EditorProjectTransport.Result<Value>, Error> => {
+	candidate: StudioProjectTransport.Result<Value>,
+): Result.Result<StudioProjectTransport.Result<Value>, Error> => {
 	if (typeof candidate !== "object" || candidate === null || !("type" in candidate)) {
 		return Result.fail(new Error("Project backend returned no result envelope."));
 	}
@@ -39,7 +39,7 @@ export const invokeProjectTransportFx = <Value, Output>({
 	responseMessage,
 	readyFx = Effect.void,
 }: {
-	readonly callFn: () => Promise<EditorProjectTransport.Result<Value>>;
+	readonly callFn: () => Promise<StudioProjectTransport.Result<Value>>;
 	readonly operation: ProjectRepositoryOperation;
 	readonly parseFn: (value: Value) => Output;
 	readonly requestMessage: string;

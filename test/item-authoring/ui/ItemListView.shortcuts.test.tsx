@@ -28,7 +28,7 @@ afterEach(async () => {
 	fixture = undefined;
 	shortcuts.clear();
 });
-const path = "/desktop/studio/view-a/editor/items/list?query=water";
+const path = "/desktop/studio/view-a/items/list?query=water";
 const shortcutFn = (key = "w") => {
 	const callbackFn = shortcuts.get(key);
 	if (callbackFn === undefined) throw new Error(`Missing ${key}.`);
@@ -93,7 +93,7 @@ it("does not replay an accepted filter after a newer project navigation releases
 		stopFn();
 	}
 	await vi.waitFor(() => expect(f.router.state.isLoading).toBe(false));
-	expect(f.router.state.location.pathname).toBe("/desktop/studio/view-b/editor/items/list");
+	expect(f.router.state.location.pathname).toBe("/desktop/studio/view-b/items/list");
 	expect(f.router.state.location.search).toEqual({
 		query: "successor",
 	});

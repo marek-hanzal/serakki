@@ -22,7 +22,7 @@ export function MyProfile({
 	return (
 		<Canvas>
 			<main
-				className="flex size-full flex-col overflow-auto bg-[var(--ak-editor-background)] font-[Avenir_Next,Avenir,Segoe_UI,sans-serif]"
+				className="flex size-full flex-col overflow-auto bg-[var(--ak-studio-background)] font-[Avenir_Next,Avenir,Segoe_UI,sans-serif]"
 				data-ui="MyProfile"
 			>
 				<PlaytestNotice />

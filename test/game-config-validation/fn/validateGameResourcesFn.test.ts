@@ -3,10 +3,10 @@ import { describe, expect, it } from "vitest";
 import { prepareGameSourceProvenanceFn } from "~/game-config-source/fn/prepareGameSourceProvenanceFn";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { validateGameResourcesFn } from "~/game-config-validation/fn/validateGameResourcesFn";
-import { editorTestConfig } from "~test/project-authoring/support/editorTestPayload";
+import { studioTestConfig } from "~test/project-authoring/support/studioTestPayload";
 
 const config = prepareGameConfigFn({
-	...editorTestConfig,
+	...studioTestConfig,
 	music: {
 		playlist: [
 			"theme",

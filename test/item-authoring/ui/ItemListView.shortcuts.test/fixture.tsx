@@ -15,22 +15,22 @@ import { createRoot } from "react-dom/client";
 import { afterAll, beforeAll, vi } from "vitest";
 import { RendererAtomRegistry } from "~/application-runtime/atom/RendererAtomRegistry";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
-import { EditorProjectAtom } from "~/authoring-session/atom/EditorProjectAtom";
-import { EditorHostNavigationProvider } from "~/authoring-shell/ui/EditorHostNavigationProvider";
-import { EditorShell } from "~/authoring-shell/ui/EditorShell";
-import { releaseCurrentEditorBoardGameFx } from "~/editor-board/fx/releaseCurrentEditorBoardGameFx";
-import { createStudioProjectIdEditorItemsItemUidDetailSectionIdRouteFn } from "~/editor-entry/ui/createStudioProjectIdEditorItemsItemUidDetailSectionIdRouteFn";
-import { createStudioProjectIdEditorItemsListRouteFn } from "~/editor-entry/ui/createStudioProjectIdEditorItemsListRouteFn";
-import { createStudioProjectIdEditorItemsListViewFn } from "~/editor-entry/ui/createStudioProjectIdEditorItemsListViewFn";
+import { StudioProjectAtom } from "~/authoring-session/atom/StudioProjectAtom";
+import { StudioHostNavigationProvider } from "~/authoring-shell/ui/StudioHostNavigationProvider";
+import { StudioShell } from "~/authoring-shell/ui/StudioShell";
+import { releaseCurrentStudioBoardGameFx } from "~/studio-board/fx/releaseCurrentStudioBoardGameFx";
+import { createStudioProjectIdItemsItemUidDetailSectionIdRouteFn } from "~/studio-entry/ui/createStudioProjectIdItemsItemUidDetailSectionIdRouteFn";
+import { createStudioProjectIdItemsListRouteFn } from "~/studio-entry/ui/createStudioProjectIdItemsListRouteFn";
+import { createStudioProjectIdItemsListViewFn } from "~/studio-entry/ui/createStudioProjectIdItemsListViewFn";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { serializeProjectFn } from "~/project-authoring/fn/serializeProjectFn";
-import type { TestEditorProjectTransport } from "~test/support/type/TestEditorProjectTransport";
+import type { TestStudioProjectTransport } from "~test/support/type/TestStudioProjectTransport";
 import { ProjectWriteAdmission } from "~/project-authoring/service/ProjectWriteAdmission";
-import { useTestEditorProjectSearch } from "~test/authoring-session/support/useTestEditorProjectSearch";
+import { useTestStudioProjectSearch } from "~test/authoring-session/support/useTestStudioProjectSearch";
 import {
-	editorTestPayload,
-	editorTestResources,
-} from "~test/project-authoring/support/editorTestPayload";
+	studioTestPayload,
+	studioTestResources,
+} from "~test/project-authoring/support/studioTestPayload";
 import { TestRendererLayer } from "~test/support/layer/TestRendererLayer";
 import { TranslationTestProvider } from "~test/support/TranslationTestProvider";
 
@@ -39,16 +39,16 @@ const useFixtureProject = () => {
 		strict: false,
 	});
 	if (projectId === undefined) throw new Error("Missing project identity.");
-	return useAtomValue(EditorProjectAtom(projectId));
+	return useAtomValue(StudioProjectAtom(projectId));
 };
-vi.mock("~/authoring-session/ui/useEditorProject", () => ({
-	useEditorProject: () => useFixtureProject(),
+vi.mock("~/authoring-session/ui/useStudioProject", () => ({
+	useStudioProject: () => useFixtureProject(),
 }));
-vi.mock("~/authoring-session/ui/useEditorProjectSearch", () => ({
-	useEditorProjectSearch: () => useTestEditorProjectSearch(useFixtureProject()),
+vi.mock("~/authoring-session/ui/useStudioProjectSearch", () => ({
+	useStudioProjectSearch: () => useTestStudioProjectSearch(useFixtureProject()),
 }));
-vi.mock("~/authoring-form/ui/EditorItemThumbnail", () => ({
-	EditorItemThumbnail: () => null,
+vi.mock("~/authoring-form/ui/StudioItemThumbnail", () => ({
+	StudioItemThumbnail: () => null,
 }));
 Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
 beforeAll(() => {
@@ -58,7 +58,7 @@ beforeAll(() => {
 afterAll(() => RendererRuntime.dispose());
 
 export const createFixtureFn = async ({
-	initialPath = "/desktop/studio/view-a/editor/items/list?query=water",
+	initialPath = "/desktop/studio/view-a/items/list?query=water",
 	projectLoaderFn,
 	filterLoaderFn,
 	outsideLoaderFn,
@@ -84,14 +84,14 @@ export const createFixtureFn = async ({
 		createdAtMs: 1,
 		updatedAtMs: 1,
 		revision: 1,
-		config: prepareGameConfigFn(editorTestPayload.config),
-		resources: editorTestResources,
+		config: prepareGameConfigFn(studioTestPayload.config),
+		resources: studioTestResources,
 	};
 	const releases = [
 		"view-a",
 		"view-b",
 	].map((projectId) => {
-		const atom = EditorProjectAtom(projectId);
+		const atom = StudioProjectAtom(projectId);
 		const releaseFn = RendererAtomRegistry.mount(atom);
 		RendererAtomRegistry.set(atom, {
 			replacement: {
@@ -108,7 +108,7 @@ export const createFixtureFn = async ({
 	const refreshProjectFn = vi.fn(
 		async (): Promise<{
 			readonly type: "success";
-			readonly value: TestEditorProjectTransport.Project;
+			readonly value: TestStudioProjectTransport.Project;
 		}> => ({
 			type: "success" as const,
 			value: serializeProjectFn({
@@ -121,7 +121,7 @@ export const createFixtureFn = async ({
 		lifecycle: {
 			readTickTimeFn: async () => performance.now(),
 		},
-		editor: {
+		studio: {
 			awaitIdleFn,
 			refreshProjectFn,
 			listNotesFn: async () => ({
@@ -146,22 +146,22 @@ export const createFixtureFn = async ({
 			return null;
 		},
 	});
-	const editor = createRoute({
+	const studio = createRoute({
 		getParentRoute: () => rootRoute,
 		path: "/desktop/studio/$projectId",
 		component: () => (
-			<EditorShell>
+			<StudioShell>
 				<Outlet />
-			</EditorShell>
+			</StudioShell>
 		),
 		loader: ({ params }) => projectLoaderFn?.(params.projectId),
 	});
-	const routeId = "/desktop/studio/$projectId/editor/items/list";
+	const routeId = "/desktop/studio/$projectId/items/list";
 	const list = createRoute({
-		getParentRoute: () => editor,
-		path: "editor/items/list",
-		validateSearch: createStudioProjectIdEditorItemsListRouteFn(routeId).options.validateSearch,
-		...createStudioProjectIdEditorItemsListViewFn(routeId),
+		getParentRoute: () => studio,
+		path: "items/list",
+		validateSearch: createStudioProjectIdItemsListRouteFn(routeId).options.validateSearch,
+		...createStudioProjectIdItemsListViewFn(routeId),
 		loaderDeps: ({ search }) => ({
 			view: search.view,
 		}),
@@ -169,23 +169,23 @@ export const createFixtureFn = async ({
 	});
 	const router = createRouter({
 		routeTree: rootRoute.addChildren([
-			editor.addChildren([
+			studio.addChildren([
 				list,
 				createRoute({
-					getParentRoute: () => editor,
+					getParentRoute: () => studio,
 					path: "project",
 					component: () => null,
 				}),
 				createRoute({
-					getParentRoute: () => editor,
-					path: "editor/items/$itemUid/form/$sectionId",
+					getParentRoute: () => studio,
+					path: "items/$itemUid/form/$sectionId",
 					component: () => formViewFn?.(),
 				}),
 				createRoute({
-					getParentRoute: () => editor,
-					path: "editor/items/$itemUid/detail/$sectionId",
-					validateSearch: createStudioProjectIdEditorItemsItemUidDetailSectionIdRouteFn(
-						"/desktop/studio/$projectId/editor/items/$itemUid/detail/$sectionId",
+					getParentRoute: () => studio,
+					path: "items/$itemUid/detail/$sectionId",
+					validateSearch: createStudioProjectIdItemsItemUidDetailSectionIdRouteFn(
+						"/desktop/studio/$projectId/items/$itemUid/detail/$sectionId",
 					).options.validateSearch,
 					component: () => detailViewFn?.(),
 				}),
@@ -212,7 +212,7 @@ export const createFixtureFn = async ({
 		root.render(
 			<RegistryContext.Provider value={RendererAtomRegistry}>
 				<TranslationTestProvider>
-					<EditorHostNavigationProvider
+					<StudioHostNavigationProvider
 						value={{
 							leaveFn,
 						}}
@@ -220,7 +220,7 @@ export const createFixtureFn = async ({
 						<HotkeysProvider>
 							<RouterProvider router={router} />
 						</HotkeysProvider>
-					</EditorHostNavigationProvider>
+					</StudioHostNavigationProvider>
 				</TranslationTestProvider>
 			</RegistryContext.Provider>,
 		),
@@ -237,12 +237,12 @@ export const createFixtureFn = async ({
 		refreshProjectFn,
 		leaveFn,
 		admission: RendererRuntime.runSync(ProjectWriteAdmission),
-		exitFn: () => buttonFn("EditorExit").click(),
-		refreshFn: () => buttonFn("EditorProjectRefresh").click(),
-		isPendingFn: () => buttonFn("EditorExit").disabled,
+		exitFn: () => buttonFn("StudioExit").click(),
+		refreshFn: () => buttonFn("StudioProjectRefresh").click(),
+		isPendingFn: () => buttonFn("StudioExit").disabled,
 		viewButtonFn: (view: "name" | "with-note") => {
 			const button = host.querySelector<HTMLButtonElement>(
-				`[data-ui="EditorItemView"][data-action="open section ${view}"]`,
+				`[data-ui="StudioItemView"][data-action="open section ${view}"]`,
 			);
 			if (button === null) throw new Error(`Missing ${view}.`);
 			return button;
@@ -255,7 +255,7 @@ export const createFixtureFn = async ({
 			}),
 		closeFn: async () => {
 			await act(async () => root.unmount());
-			await RendererRuntime.runPromise(releaseCurrentEditorBoardGameFx);
+			await RendererRuntime.runPromise(releaseCurrentStudioBoardGameFx);
 			for (const releaseFn of releases) releaseFn();
 			host.remove();
 			vi.unstubAllGlobals();

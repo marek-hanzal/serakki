@@ -3,8 +3,8 @@ import { createFixtureFn } from "~test/item-authoring/ui/ItemListView.shortcuts.
 import { act } from "react";
 import { afterEach, expect, it, vi } from "vitest";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
-import { EditorUnsavedChanges } from "~/authoring-session/service/EditorUnsavedChanges";
-import { useEditorProject } from "~/authoring-session/ui/useEditorProject";
+import { StudioUnsavedChanges } from "~/authoring-session/service/StudioUnsavedChanges";
+import { useStudioProject } from "~/authoring-session/ui/useStudioProject";
 import { useNotesController } from "~/project-note/ui/useNotesController";
 import type { useProjectNotes } from "~/project-note/ui/useProjectNotes";
 import type { NoteSchema } from "~/project-note/schema/NoteSchema";
@@ -27,7 +27,7 @@ const note: NoteSchema.Type = {
 	updatedAtMs: 1,
 };
 const Probe = () => {
-	const project = useEditorProject();
+	const project = useStudioProject();
 	const notes = [
 		{
 			...note,
@@ -60,12 +60,12 @@ const Probe = () => {
 };
 const mountFn = async () => {
 	fixture = await createFixtureFn({
-		initialPath: "/desktop/studio/view-a/editor/items/water/detail/notes",
+		initialPath: "/desktop/studio/view-a/items/water/detail/notes",
 		detailViewFn: () => <Probe />,
 	});
 	return {
 		...fixture,
-		unsaved: RendererRuntime.runSync(EditorUnsavedChanges),
+		unsaved: RendererRuntime.runSync(StudioUnsavedChanges),
 	};
 };
 afterEach(async () => {

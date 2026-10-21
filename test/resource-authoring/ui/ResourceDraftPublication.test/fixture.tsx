@@ -18,20 +18,20 @@ import { match } from "ts-pattern";
 
 import { RendererAtomRegistry } from "~/application-runtime/atom/RendererAtomRegistry";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
-import { EditorProjectAtom } from "~/authoring-session/atom/EditorProjectAtom";
-import { EditorUnsavedChanges } from "~/authoring-session/service/EditorUnsavedChanges";
-import { EditorShell } from "~/authoring-shell/ui/EditorShell";
-import { EditorHostNavigationProvider } from "~/authoring-shell/ui/EditorHostNavigationProvider";
-import { EditorProjectProvider } from "~/authoring-session/ui/EditorProjectProvider";
-import { EditorAudioResourceDetail } from "~/audio-authoring/ui/EditorAudioResourceDetail";
+import { StudioProjectAtom } from "~/authoring-session/atom/StudioProjectAtom";
+import { StudioUnsavedChanges } from "~/authoring-session/service/StudioUnsavedChanges";
+import { StudioShell } from "~/authoring-shell/ui/StudioShell";
+import { StudioHostNavigationProvider } from "~/authoring-shell/ui/StudioHostNavigationProvider";
+import { StudioProjectProvider } from "~/authoring-session/ui/StudioProjectProvider";
+import { StudioAudioResourceDetail } from "~/audio-authoring/ui/StudioAudioResourceDetail";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { serializeProjectFn } from "~/project-authoring/fn/serializeProjectFn";
 
-import { EditorVisualEdit } from "~/resource-authoring/ui/EditorVisualEdit";
+import { StudioVisualEdit } from "~/resource-authoring/ui/StudioVisualEdit";
 import {
-	editorTestConfig,
-	editorTestResources,
-} from "~test/project-authoring/support/editorTestPayload";
+	studioTestConfig,
+	studioTestResources,
+} from "~test/project-authoring/support/studioTestPayload";
 import { TranslationTestProvider } from "~test/support/TranslationTestProvider";
 
 export const mountResourceFn = async (type: "artwork" | "image" | "music" | "sfx") => {
@@ -41,7 +41,7 @@ export const mountResourceFn = async (type: "artwork" | "image" | "music" | "sfx
 		.otherwise(() => "recording");
 	let current: ProjectPayloadSchema.Type = {
 		projectId: `resource-publication-${type}`,
-		title: editorTestConfig.meta.title,
+		title: studioTestConfig.meta.title,
 		version: {
 			major: 1,
 			minor: 0,
@@ -49,11 +49,11 @@ export const mountResourceFn = async (type: "artwork" | "image" | "music" | "sfx
 		createdAtMs: 1,
 		updatedAtMs: 1,
 		revision: 1,
-		config: prepareGameConfigFn(editorTestConfig),
+		config: prepareGameConfigFn(studioTestConfig),
 		resources:
 			type === "music" || type === "sfx"
 				? [
-						...editorTestResources,
+						...studioTestResources,
 						{
 							uid: resourceUid,
 							type,
@@ -62,7 +62,7 @@ export const mountResourceFn = async (type: "artwork" | "image" | "music" | "sfx
 							version: "1",
 						},
 					]
-				: editorTestResources,
+				: studioTestResources,
 	};
 	let changedFn: ((projectId: string) => void) | undefined;
 	const writeFn = vi.fn(
@@ -103,7 +103,7 @@ export const mountResourceFn = async (type: "artwork" | "image" | "music" | "sfx
 		},
 	);
 	vi.stubGlobal("serakki", {
-		editor: {
+		studio: {
 			readProjectFn: async () => ({
 				type: "success",
 				value: serializeProjectFn(current),
@@ -117,45 +117,45 @@ export const mountResourceFn = async (type: "artwork" | "image" | "music" | "sfx
 				};
 			},
 		},
-		editorMcp: {
+		studioMcp: {
 			setProjectContextFn: async () => undefined,
 			clearProjectContextFn: async () => undefined,
 		},
 	});
 	vi.stubGlobal("scrollTo", vi.fn());
-	const owner = await RendererRuntime.runPromise(EditorUnsavedChanges);
+	const owner = await RendererRuntime.runPromise(StudioUnsavedChanges);
 	owner.discardAllFn();
-	const atom = EditorProjectAtom(current.projectId);
+	const atom = StudioProjectAtom(current.projectId);
 	const releaseFn = RendererAtomRegistry.mount(atom);
 	RendererAtomRegistry.set(atom, {
 		replacement: current,
 	});
 	const loaded = current;
 	const rootRoute = createRootRoute();
-	const editor = createRoute({
+	const studio = createRoute({
 		getParentRoute: () => rootRoute,
 		path: "/desktop/studio/$projectId",
 		component: () => (
-			<EditorProjectProvider loaded={loaded}>
-				<EditorShell>
+			<StudioProjectProvider loaded={loaded}>
+				<StudioShell>
 					<Outlet />
-				</EditorShell>
-			</EditorProjectProvider>
+				</StudioShell>
+			</StudioProjectProvider>
 		),
 	});
 	const collection = type === "image" ? "images" : type;
 	const edit = createRoute({
-		getParentRoute: () => editor,
+		getParentRoute: () => studio,
 		path: `${collection}/$resourceUid/edit`,
 		component: () =>
 			type === "music" || type === "sfx" ? (
-				<EditorAudioResourceDetail
+				<StudioAudioResourceDetail
 					resourceUid={resourceUid}
 					type={type}
 					section="edit"
 				/>
 			) : (
-				<EditorVisualEdit
+				<StudioVisualEdit
 					resourceUid={resourceUid}
 					type={type}
 					filter="all"
@@ -164,22 +164,22 @@ export const mountResourceFn = async (type: "artwork" | "image" | "music" | "sfx
 			),
 	});
 	const list = createRoute({
-		getParentRoute: () => editor,
+		getParentRoute: () => studio,
 		path: collection,
 		component: () => <p>Collection</p>,
 	});
 	const router = createRouter({
 		routeTree: rootRoute.addChildren([
-			editor.addChildren([
+			studio.addChildren([
 				edit,
 				list,
 				createRoute({
-					getParentRoute: () => editor,
+					getParentRoute: () => studio,
 					path: `${collection}/$resourceUid/detail/overview`,
 					component: () => null,
 				}),
 				createRoute({
-					getParentRoute: () => editor,
+					getParentRoute: () => studio,
 					path: `${collection}/$resourceUid/view`,
 					component: () => null,
 				}),
@@ -201,13 +201,13 @@ export const mountResourceFn = async (type: "artwork" | "image" | "music" | "sfx
 			<RegistryContext.Provider value={RendererAtomRegistry}>
 				<TranslationTestProvider>
 					<HotkeysProvider>
-						<EditorHostNavigationProvider
+						<StudioHostNavigationProvider
 							value={{
 								leaveFn: async () => undefined,
 							}}
 						>
 							<RouterProvider router={router} />
-						</EditorHostNavigationProvider>
+						</StudioHostNavigationProvider>
 					</HotkeysProvider>
 				</TranslationTestProvider>
 			</RegistryContext.Provider>,

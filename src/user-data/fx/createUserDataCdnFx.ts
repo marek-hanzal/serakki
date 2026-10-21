@@ -45,7 +45,7 @@ export const createUserDataCdnFx = Effect.fn("createUserDataCdnFx")(function* (p
 			return yield* issueBunnyDirectoryAccessFx({
 				origin: new URL(configuration.data.origin).origin,
 				key: configuration.data.key,
-				prefix: `/${storagePrefix}editor/`,
+				prefix: `/${storagePrefix}studio/`,
 			});
 		}),
 	};

@@ -1,6 +1,6 @@
 import { useCallback, useState } from "react";
 import type { TemplateSchema } from "~/board-template/schema/TemplateSchema";
-import type { EditorSearchOption } from "~/editor-control/type/EditorSearchOption";
+import type { StudioSearchOption } from "~/studio-control/type/StudioSearchOption";
 import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
 import { useTranslator } from "~/translation/ui/useTranslator";
 
@@ -11,7 +11,7 @@ export namespace useProjectBoardDetailController {
 	}
 	export interface Output {
 		readonly selectedSpace: number;
-		readonly options: readonly EditorSearchOption[];
+		readonly options: readonly StudioSearchOption[];
 		readonly template: TemplateSchema.Type | undefined;
 		readonly width: number;
 		readonly height: number;

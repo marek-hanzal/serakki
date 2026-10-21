@@ -1,7 +1,7 @@
 import { readFile, stat } from "node:fs/promises";
 import { Effect } from "effect";
 import { afterEach, expect, it, vi } from "vitest";
-import { editorTestPayload } from "~test/project-authoring/support/editorTestPayload";
+import { studioTestPayload } from "~test/project-authoring/support/studioTestPayload";
 import {
 	cleanupMcpHarnesses,
 	connectMcpClient,
@@ -19,8 +19,8 @@ it("admits only Artwork title writes and rejects stale replays without changing 
 				major: 1,
 				minor: 0,
 			},
-			config: editorTestPayload.config,
-			resources: editorTestPayload.resources,
+			config: studioTestPayload.config,
+			resources: studioTestPayload.resources,
 		}),
 	);
 	await Effect.runPromise(ownership.startLocalFx);

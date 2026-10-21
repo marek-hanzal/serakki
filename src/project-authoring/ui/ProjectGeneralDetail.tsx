@@ -1,9 +1,9 @@
-import { useStudioEntry } from "~/editor-entry/ui/useStudioEntry";
+import { useStudioEntry } from "~/studio-entry/ui/useStudioEntry";
 import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
 import { useTranslator } from "~/translation/ui/useTranslator";
 import type { ReactNode } from "react";
 
-import { EditorRootCard } from "~/authoring-shell/ui/EditorRootCard";
+import { StudioRootCard } from "~/authoring-shell/ui/StudioRootCard";
 import { DetailFact } from "~/item-authoring/ui/DetailFact";
 import { DetailFacts } from "~/item-authoring/ui/DetailFacts";
 import { DetailSection } from "~/item-authoring/ui/DetailSection";
@@ -14,7 +14,7 @@ import { LinkButton } from "~/ui/ui/LinkButton";
 import { LinkButtonLink } from "~/ui/ui/LinkButtonLink";
 import { ProjectIdentityRenameDialog } from "~/project-authoring/ui/ProjectIdentityRenameDialog";
 import { useProjectIdentityRenameController } from "~/project-authoring/ui/useProjectIdentityRenameController";
-import { EditorResourceThumbnail } from "~/authoring-form/ui/EditorResourceThumbnail";
+import { StudioResourceThumbnail } from "~/authoring-form/ui/StudioResourceThumbnail";
 
 const ProjectSectionValueLink = ({
 	children,
@@ -54,7 +54,7 @@ export const ProjectGeneralDetail = ({
 	return (
 		<>
 			<div className="grid gap-[var(--ak-viewport-gap)]">
-				<EditorRootCard dataUi="EditorProjectGeneralDetailCard">
+				<StudioRootCard dataUi="StudioProjectGeneralDetailCard">
 					<DetailSection title={translator.textFn("General")}>
 						<DetailFacts columns={3}>
 							<DetailFact
@@ -97,7 +97,7 @@ export const ProjectGeneralDetail = ({
 									project.config.resources.icon === undefined ? (
 										translator.textFn("No artwork selected")
 									) : (
-										<EditorResourceThumbnail
+										<StudioResourceThumbnail
 											resourceUid={project.config.resources.icon}
 											size="sm"
 										/>
@@ -106,7 +106,7 @@ export const ProjectGeneralDetail = ({
 							/>
 						</DetailFacts>
 					</DetailSection>
-				</EditorRootCard>
+				</StudioRootCard>
 				<ProjectOverview project={project} />
 			</div>
 			{identityRename.confirming ? (

@@ -365,7 +365,7 @@ dev() {
 	SERAKKI_DEV_CONTROL="${argc_control:-0}" tsx src/application-build/script/build.ts dev "$mode"
 }
 
-# @cmd Inspect the editor MCP endpoint
+# @cmd Inspect the Studio MCP endpoint
 mcp-inspect() {
 	npm exec --yes --package=@modelcontextprotocol/inspector@2.8.0 -- mcp-inspector \
 		--web \

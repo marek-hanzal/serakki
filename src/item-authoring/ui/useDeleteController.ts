@@ -6,12 +6,12 @@ import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPay
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import { readExactCauseFailureFn } from "~/application-diagnostics/fn/readExactCauseFailureFn";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
-import { EditorProjectAtom } from "~/authoring-session/atom/EditorProjectAtom";
-import { useEditorProject } from "~/authoring-session/ui/useEditorProject";
-import { useEditorShellNavigation } from "~/authoring-shell/ui/useEditorShellNavigation";
-import { useEditorReturnNavigation } from "~/authoring-shell/ui/useEditorReturnNavigation";
-import { useStudioEntry } from "~/editor-entry/ui/useStudioEntry";
-import { deleteEditorItemFx } from "~/item-authoring/fx/deleteEditorItemFx";
+import { StudioProjectAtom } from "~/authoring-session/atom/StudioProjectAtom";
+import { useStudioProject } from "~/authoring-session/ui/useStudioProject";
+import { useStudioShellNavigation } from "~/authoring-shell/ui/useStudioShellNavigation";
+import { useStudioReturnNavigation } from "~/authoring-shell/ui/useStudioReturnNavigation";
+import { useStudioEntry } from "~/studio-entry/ui/useStudioEntry";
+import { deleteStudioItemFx } from "~/item-authoring/fx/deleteStudioItemFx";
 import { forceDeleteFx } from "~/item-authoring/fx/forceDeleteFx";
 import { readDeleteBlockersFn } from "~/item-authoring/fn/readDeleteBlockersFn";
 import { readSettledAsyncResultErrorFx } from "~/ui/fx/readSettledAsyncResultErrorFx";
@@ -41,10 +41,10 @@ export namespace useDeleteController {
 export const useDeleteController = ({
 	item,
 }: useDeleteController.Props): useDeleteController.Output => {
-	const project = useEditorProject();
+	const project = useStudioProject();
 	const registry = use(RegistryContext);
 	const router = useRouter();
-	const navigation = useEditorShellNavigation();
+	const navigation = useStudioShellNavigation();
 	const studioEntry = useStudioEntry();
 	const owner = useMemo(
 		() => ({
@@ -67,13 +67,9 @@ export const useDeleteController = ({
 	const state = useAtomRef(owner.state);
 	const ownsSourceFn = useCallback(() => {
 		if (!navigation.enabled || !navigation.canNavigateFn()) return false;
-		if (registry.get(EditorProjectAtom(project.projectId)) !== project) return false;
+		if (registry.get(StudioProjectAtom(project.projectId)) !== project) return false;
 		if (project.config.itemById.get(item.uid) !== item) return false;
-		const routeId = resolvePath(
-			studioEntry,
-			"./editor/items/$itemUid/detail/$sectionId",
-			"preserve",
-		);
+		const routeId = resolvePath(studioEntry, "./items/$itemUid/detail/$sectionId", "preserve");
 		return router
 			.matchRoutes(router.state.location)
 			.some(
@@ -94,7 +90,7 @@ export const useDeleteController = ({
 		studioEntry,
 		router,
 	]);
-	const { isCurrentFn, returnFn } = useEditorReturnNavigation({
+	const { isCurrentFn, returnFn } = useStudioReturnNavigation({
 		owner,
 		ownsSourceFn,
 	});
@@ -172,7 +168,7 @@ export const useDeleteController = ({
 		owner.state.set(pending);
 		try {
 			const exit = await RendererRuntime.runPromiseExit(
-				deleteEditorItemFx({
+				deleteStudioItemFx({
 					projectId: project.projectId,
 					expectedRevision: project.revision,
 					itemUid: item.uid,
@@ -181,7 +177,7 @@ export const useDeleteController = ({
 						if (!isCurrentFn()) return;
 						const target = router.buildLocation({
 							from: studioEntry,
-							to: "./editor/items/list",
+							to: "./items/list",
 							params: {
 								projectId: project.projectId,
 							},

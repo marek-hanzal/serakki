@@ -9,8 +9,8 @@ export namespace readProjectFx {
 	}
 }
 
-/** Reads one canonical project from the editor repository. */
-export const readProjectFx = Effect.fn("readEditorProjectFx")(function* ({
+/** Reads one canonical project from the Studio repository. */
+export const readProjectFx = Effect.fn("readStudioProjectFx")(function* ({
 	projectId,
 }: readProjectFx.Props) {
 	const repository = yield* ProjectRepository;
@@ -19,7 +19,7 @@ export const readProjectFx = Effect.fn("readEditorProjectFx")(function* ({
 		return yield* Effect.fail(
 			new ProjectOperationError({
 				reason: "project-not-found",
-				message: `Editor project ${projectId} does not exist.`,
+				message: `Studio project ${projectId} does not exist.`,
 			}),
 		);
 	}

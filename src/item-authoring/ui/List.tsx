@@ -1,22 +1,22 @@
-import { useStudioEntry } from "~/editor-entry/ui/useStudioEntry";
-import { EditorPageHelp } from "~/authoring-shell/ui/EditorPageHelp";
+import { useStudioEntry } from "~/studio-entry/ui/useStudioEntry";
+import { StudioPageHelp } from "~/authoring-shell/ui/StudioPageHelp";
 import { formatForDisplay } from "@tanstack/react-hotkeys";
-import { EditorSectionBar } from "~/authoring-shell/ui/EditorSectionBar";
-import { EditorSectionShortcutNavigation } from "~/authoring-shell/ui/EditorSectionShortcutNavigation";
+import { StudioSectionBar } from "~/authoring-shell/ui/StudioSectionBar";
+import { StudioSectionShortcutNavigation } from "~/authoring-shell/ui/StudioSectionShortcutNavigation";
 import { Mx } from "~/translation/ui/Mx";
 import { ArrowDownAZ, NotebookPen, PackageOpen, Plus, SearchX } from "lucide-react";
 import { useCallback, useMemo } from "react";
-import { EditorVirtualCollection } from "~/editor-control/ui/EditorVirtualCollection";
+import { StudioVirtualCollection } from "~/studio-control/ui/StudioVirtualCollection";
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import { useProjectNotes } from "~/project-note/ui/useProjectNotes";
 import { selectItemCollectionFn } from "~/item-authoring/fn/selectItemCollectionFn";
-import { useEditorProject } from "~/authoring-session/ui/useEditorProject";
-import { useEditorProjectSearch } from "~/authoring-session/ui/useEditorProjectSearch";
-import { EditorHistoryBackButton } from "~/authoring-shell/ui/EditorHistoryBackButton";
-import { useEditorShellExit } from "~/authoring-shell/ui/useEditorShellExit";
-import { EditorSectionPage } from "~/authoring-shell/ui/EditorSectionPage";
+import { useStudioProject } from "~/authoring-session/ui/useStudioProject";
+import { useStudioProjectSearch } from "~/authoring-session/ui/useStudioProjectSearch";
+import { StudioHistoryBackButton } from "~/authoring-shell/ui/StudioHistoryBackButton";
+import { useStudioShellExit } from "~/authoring-shell/ui/useStudioShellExit";
+import { StudioSectionPage } from "~/authoring-shell/ui/StudioSectionPage";
 import { CreateItemLink } from "~/item-authoring/ui/CreateItemLink";
-import { EditorItemThumbnail } from "~/authoring-form/ui/EditorItemThumbnail";
+import { StudioItemThumbnail } from "~/authoring-form/ui/StudioItemThumbnail";
 import { ArtworkCardLink } from "~/ui/ui/ArtworkCardLink";
 import { Status } from "~/ui/ui/Status";
 import { SearchInput } from "~/ui/ui/SearchInput";
@@ -25,7 +25,7 @@ import { Tooltip } from "~/ui/ui/Tooltip";
 
 const readItemKeyFn = (item: ItemSchema.Type) => item.uid;
 
-/** Lists the canonical saved item registry as the editor's default workspace. */
+/** Lists the canonical saved item registry as the Studio's default workspace. */
 export const List = ({
 	onQueryChangeFn,
 	onViewChangeFn,
@@ -43,9 +43,9 @@ export const List = ({
 }) => {
 	const studioEntry = useStudioEntry();
 
-	const project = useEditorProject();
-	const search = useEditorProjectSearch();
-	const exit = useEditorShellExit();
+	const project = useStudioProject();
+	const search = useStudioProjectSearch();
+	const exit = useStudioShellExit();
 	const translator = useTranslator();
 	const notes = useProjectNotes(project.projectId);
 	const notedItemUids = useMemo(
@@ -100,14 +100,14 @@ export const List = ({
 			<ArtworkCardLink
 				data-action={`open item ${item.uid}`}
 				from={studioEntry}
-				to="./editor/items/$itemUid/detail/$sectionId"
+				to="./items/$itemUid/detail/$sectionId"
 				params={{
 					projectId: project.projectId,
 					itemUid: item.uid,
 					sectionId: "identity",
 				}}
 				preload="intent"
-				data-ui="EditorItemCard"
+				data-ui="StudioItemCard"
 				data-item-uid={item.uid}
 				label={item.title}
 				corner={
@@ -118,7 +118,7 @@ export const List = ({
 					) : undefined
 				}
 				artwork={
-					<EditorItemThumbnail
+					<StudioItemThumbnail
 						className="aspect-square h-auto w-66 max-w-full rounded-none border-0 bg-transparent"
 						resourceUids={item.artwork.default}
 					/>
@@ -140,7 +140,7 @@ export const List = ({
 			placement="bottom"
 		>
 			<CreateItemLink
-				dataUi="EditorNewItemMenu"
+				dataUi="StudioNewItemMenu"
 				projectId={project.projectId}
 				shortcut="n"
 				className="h-10 min-h-10 shrink-0 gap-2 px-3 py-2 text-sm"
@@ -152,11 +152,11 @@ export const List = ({
 		</Tooltip>
 	);
 	return (
-		<EditorSectionPage
+		<StudioSectionPage
 			fillContent={filteredItems.length === 0}
 			header={
 				<header className="flex min-w-0 flex-wrap items-center gap-2">
-					<EditorHistoryBackButton
+					<StudioHistoryBackButton
 						to="."
 						disabled={exit.disabled}
 						onFallbackFn={exit.backFn}
@@ -164,7 +164,7 @@ export const List = ({
 					<SearchInput
 						value={inputQuery ?? query}
 						containerClassName="min-w-64 flex-1"
-						className="h-10 min-h-10 w-full rounded-lg border border-control-border bg-[var(--ak-editor-background)] px-3 text-sm text-foreground outline-none placeholder:text-muted"
+						className="h-10 min-h-10 w-full rounded-lg border border-control-border bg-[var(--ak-studio-background)] px-3 text-sm text-foreground outline-none placeholder:text-muted"
 						placeholder={`${translator.textFn("Search items…")} (${filteredItems.length})`}
 						onValueChangeFn={onQueryChangeFn}
 					/>
@@ -172,32 +172,32 @@ export const List = ({
 				</header>
 			}
 			secondaryNavigation={
-				<EditorSectionBar
+				<StudioSectionBar
 					help={
-						<EditorPageHelp
+						<StudioPageHelp
 							title={translator.textFn("Items")}
 							content={<Mx label="Item list help" />}
 						/>
 					}
 				>
-					<EditorSectionShortcutNavigation
-						dataUi="EditorItemView"
+					<StudioSectionShortcutNavigation
+						dataUi="StudioItemView"
 						enabled={viewEnabled}
 						onChangeFn={onViewChangeFn}
 						options={itemViewOptions}
 						value={view}
 					/>
-				</EditorSectionBar>
+				</StudioSectionBar>
 			}
-			scrollRestorationId="editor-item-list"
+			scrollRestorationId="studio-item-list"
 		>
 			<div
 				className="ak-list flex flex-1 flex-col gap-2"
-				data-ui="EditorItemList"
+				data-ui="StudioItemList"
 			>
 				{empty ? (
 					<Status
-						dataUi="EditorItemsEmpty"
+						dataUi="ItemsEmpty"
 						icon={PackageOpen}
 						title={translator.textFn("No items yet")}
 						description={translator.textFn(
@@ -213,7 +213,7 @@ export const List = ({
 				) : null}
 				{!empty && filteredItems.length === 0 && (view !== "with-note" || notes.loaded) ? (
 					<Status
-						dataUi="EditorItemSearchEmpty"
+						dataUi="StudioItemSearchEmpty"
 						icon={SearchX}
 						title={translator.textFn("No matching items")}
 						description={translator.textFn(
@@ -224,7 +224,7 @@ export const List = ({
 					/>
 				) : null}
 				{filteredItems.length === 0 ? null : (
-					<EditorVirtualCollection
+					<StudioVirtualCollection
 						items={filteredItems}
 						itemKeyFn={readItemKeyFn}
 						renderItemFn={renderItemFn}
@@ -234,6 +234,6 @@ export const List = ({
 					/>
 				)}
 			</div>
-		</EditorSectionPage>
+		</StudioSectionPage>
 	);
 };

@@ -16,7 +16,7 @@ import { projectIdleFn } from "~/project-authoring/serverfn/projectIdleFn";
 import { projectPersistenceStatusFn } from "~/project-authoring/serverfn/projectPersistenceStatusFn";
 import { Effect } from "effect";
 import { BackendConnection } from "~/backend-connection/service/BackendConnection";
-import type { EditorProjectTransport } from "~/project-authoring/type/EditorProjectTransport";
+import type { StudioProjectTransport } from "~/project-authoring/type/StudioProjectTransport";
 import { ProjectCandidateSchema } from "~/project-authoring/schema/ProjectCandidateSchema";
 import type { ProjectRepository } from "~/project-authoring/service/ProjectRepository";
 import { ProjectRepositoryError } from "~/project-authoring/error/ProjectRepositoryError";
@@ -32,7 +32,7 @@ export const createHttpProjectRepositoryFx = Effect.gen(function* () {
 	const connection = yield* BackendConnection;
 	const callFx = <Value, Parsed>(
 		operation: ProjectRepositoryOperation,
-		callFn: () => Promise<EditorProjectTransport.Result<Value>>,
+		callFn: () => Promise<StudioProjectTransport.Result<Value>>,
 		parseFn: (value: Value) => Parsed,
 	) =>
 		invokeProjectTransportFx({
@@ -40,8 +40,8 @@ export const createHttpProjectRepositoryFx = Effect.gen(function* () {
 			callFn,
 			parseFn,
 			readyFx: connection.readyFx,
-			requestMessage: "The editor HTTP request failed.",
-			responseMessage: "The editor HTTP response is invalid.",
+			requestMessage: "The Studio HTTP request failed.",
+			responseMessage: "The Studio HTTP response is invalid.",
 		});
 	const admission = yield* ProjectWriteAdmission;
 	const writeFx = <Value>(
@@ -107,7 +107,7 @@ export const createHttpProjectRepositoryFx = Effect.gen(function* () {
 						const note = NoteSchema.parse(value);
 						if (note.projectId !== request.projectId)
 							throw new Error(
-								"Editor note project identity does not match the request.",
+								"Studio note project identity does not match the request.",
 							);
 						return note;
 					},
@@ -186,7 +186,7 @@ export const createHttpProjectRepositoryFx = Effect.gen(function* () {
 				(value) => {
 					const notes = NoteSchema.array().parse(value);
 					if (notes.some((note) => note.projectId !== projectId))
-						throw new Error("Editor note stream identity does not match the request.");
+						throw new Error("Studio note stream identity does not match the request.");
 					return notes;
 				},
 			),
@@ -274,7 +274,7 @@ export const createHttpProjectRepositoryFx = Effect.gen(function* () {
 					(value) => {
 						const note = NoteSchema.parse(value);
 						if (note.projectId !== request.projectId || note.noteId !== request.noteId)
-							throw new Error("Editor note identity does not match the request.");
+							throw new Error("Studio note identity does not match the request.");
 						return note;
 					},
 				),

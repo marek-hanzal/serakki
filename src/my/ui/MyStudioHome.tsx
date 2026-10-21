@@ -24,7 +24,10 @@ function NewProjectArtwork() {
 					className="absolute inset-0 size-full translate-x-0.5 translate-y-0.5 text-foreground/80"
 					strokeWidth={2.5}
 				/>
-				<Plus className="relative size-full text-accent" strokeWidth={2.5} />
+				<Plus
+					className="relative size-full text-accent"
+					strokeWidth={2.5}
+				/>
 			</span>
 		</span>
 	);
@@ -143,7 +146,7 @@ export const MyStudioHome = () => {
 									},
 								})}
 								data-action={`open project ${candidate.project.projectId}`}
-								to="/my/studio/$projectId/editor/items/list"
+								to="/my/studio/$projectId/items/list"
 								params={{
 									projectId: candidate.project.projectId,
 								}}

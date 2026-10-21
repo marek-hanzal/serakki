@@ -1,7 +1,7 @@
 import { ImagePlus, X } from "lucide-react";
-import { EditorResourceThumbnail } from "~/authoring-form/ui/EditorResourceThumbnail";
-import { EditorFormCard } from "~/editor-control/ui/EditorFormCard";
-import { EditorFormSection } from "~/editor-control/ui/EditorFormSection";
+import { StudioResourceThumbnail } from "~/authoring-form/ui/StudioResourceThumbnail";
+import { StudioFormCard } from "~/studio-control/ui/StudioFormCard";
+import { StudioFormSection } from "~/studio-control/ui/StudioFormSection";
 import { ProjectAvatarKeys } from "~/project-authoring/constant/ProjectAvatarKeys";
 import { useProjectFormSession } from "~/project-authoring/ui/useProjectFormSession";
 import { useProjectImagesSectionController } from "~/project-authoring/ui/useProjectImagesSectionController";
@@ -28,11 +28,11 @@ export const ProjectImagesSection = (props: ProjectImagesSectionProps) => {
 	} = useProjectImagesSectionController(props);
 	return (
 		<div className="grid gap-6">
-			<EditorFormSection
+			<StudioFormSection
 				title={translator.textFn("Hero image")}
 				description={<Mx label="Project hero image help" />}
 			>
-				<EditorFormCard>
+				<StudioFormCard>
 					<form.AppField name="hero">
 						{(field) => (
 							<field.ResourceField
@@ -42,16 +42,16 @@ export const ProjectImagesSection = (props: ProjectImagesSectionProps) => {
 							/>
 						)}
 					</form.AppField>
-				</EditorFormCard>
-			</EditorFormSection>
-			<EditorFormSection
+				</StudioFormCard>
+			</StudioFormSection>
+			<StudioFormSection
 				title={translator.textFn("About avatars")}
 				description={<Mx label="Project About avatars help" />}
 			>
-				<EditorFormCard>
+				<StudioFormCard>
 					<div
 						className="grid grid-cols-4 gap-3"
-						data-ui="EditorProjectAvatarGrid"
+						data-ui="StudioProjectAvatarGrid"
 						ref={avatarGridRef}
 					>
 						{ProjectAvatarKeys.map((slot) => (
@@ -62,13 +62,13 @@ export const ProjectImagesSection = (props: ProjectImagesSectionProps) => {
 								{(field) => (
 									<div
 										className="grid min-w-0 gap-2 rounded-xl border border-line bg-surface/60 p-3"
-										data-ui="EditorProjectAvatarSlot"
+										data-ui="StudioProjectAvatarSlot"
 										data-avatar-slot={slot}
 									>
 										<button
 											data-action={`select avatar ${slot}`}
 											className="grid min-h-36 min-w-0 place-items-center gap-2 rounded-lg border border-control-border bg-canvas/50 p-2 text-foreground hover:border-accent"
-											data-ui="EditorProjectAvatarSelect"
+											data-ui="StudioProjectAvatarSelect"
 											data-avatar-slot={slot}
 											onClick={() => openPickerFn(slot)}
 											type="button"
@@ -76,7 +76,7 @@ export const ProjectImagesSection = (props: ProjectImagesSectionProps) => {
 											{field.state.value === "" ? (
 												<ImagePlus className="size-8 text-muted" />
 											) : (
-												<EditorResourceThumbnail
+												<StudioResourceThumbnail
 													resourceUid={field.state.value}
 													size="lg"
 												/>
@@ -93,7 +93,7 @@ export const ProjectImagesSection = (props: ProjectImagesSectionProps) => {
 											<button
 												data-action={`clear avatar ${slot}`}
 												className="inline-flex items-center justify-center gap-1 rounded-lg px-2 py-1 text-xs text-muted hover:bg-surface-raised hover:text-foreground"
-												data-ui="EditorProjectAvatarClear"
+												data-ui="StudioProjectAvatarClear"
 												data-avatar-slot={slot}
 												onClick={() => clearAvatarFn(slot)}
 												type="button"
@@ -107,11 +107,11 @@ export const ProjectImagesSection = (props: ProjectImagesSectionProps) => {
 							</form.AppField>
 						))}
 					</div>
-				</EditorFormCard>
-			</EditorFormSection>
+				</StudioFormCard>
+			</StudioFormSection>
 			{pickerOpen ? (
 				<ItemSpotlight
-					dataUi="EditorProjectAvatarPicker"
+					dataUi="StudioProjectAvatarPicker"
 					emptyMessage={translator.textFn("No images match this search.")}
 					canRestoreFocusFn={canRestoreFocusFn}
 					onCloseFn={closePickerFn}
@@ -119,7 +119,7 @@ export const ProjectImagesSection = (props: ProjectImagesSectionProps) => {
 					onSelectItemFn={selectImageFn}
 					options={imageResources.map((resource) => ({
 						artwork: (
-							<EditorResourceThumbnail
+							<StudioResourceThumbnail
 								resourceUid={resource.uid}
 								size="md"
 							/>

@@ -1,14 +1,14 @@
-import { EditorDraftConflictDialog } from "~/authoring-session/ui/EditorDraftConflictDialog";
+import { StudioDraftConflictDialog } from "~/authoring-session/ui/StudioDraftConflictDialog";
 import { match, P } from "ts-pattern";
 import { Mx } from "~/translation/ui/Mx";
-import { EditorRootCard } from "~/authoring-shell/ui/EditorRootCard";
+import { StudioRootCard } from "~/authoring-shell/ui/StudioRootCard";
 import { NoteForm } from "~/project-note/ui/NoteForm";
 import { NotebookPen, Pencil, Trash2 } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 
 import { Button } from "~/ui/ui/Button";
 import { useNotesController } from "~/project-note/ui/useNotesController";
-import { EditorDraftUnavailableNotice } from "~/authoring-session/ui/EditorDraftUnavailableNotice";
+import { StudioDraftUnavailableNotice } from "~/authoring-session/ui/StudioDraftUnavailableNotice";
 import { Status } from "~/ui/ui/Status";
 import { Tx } from "~/translation/ui/Tx";
 import { useTranslator } from "~/translation/ui/useTranslator";
@@ -18,7 +18,7 @@ import { NoteResourceLinks } from "~/project-note/ui/NoteResourceLinks";
 import type { ArtworkCatalogFilterSchema } from "~/artwork-authoring/schema/ArtworkCatalogFilterSchema";
 import { NoteItemLinks } from "~/project-note/ui/NoteItemLinks";
 
-const MotionEditorRootCard = motion.create(EditorRootCard);
+const MotionStudioRootCard = motion.create(StudioRootCard);
 
 const dateFormatter = new Intl.DateTimeFormat(undefined, {
 	dateStyle: "medium",
@@ -66,14 +66,14 @@ export const ProjectNotes = (props: ProjectNotesProps) => {
 	return (
 		<div
 			className="flex h-full min-h-0 min-w-0 flex-col gap-6 overflow-y-auto p-3 lg:grid lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] lg:grid-rows-[minmax(0,1fr)] lg:overflow-hidden"
-			data-ui="EditorNotes"
+			data-ui="StudioNotes"
 		>
-			<EditorDraftConflictDialog confirmation={controller.confirmation} />
+			<StudioDraftConflictDialog confirmation={controller.confirmation} />
 			<section
 				className="relative grid min-h-0 min-w-0 shrink-0 content-start gap-8 lg:overflow-y-auto lg:overscroll-contain"
-				data-ui="EditorNotesList"
+				data-ui="StudioNotesList"
 			>
-				{controller.scopeUnavailable ? <EditorDraftUnavailableNotice /> : null}
+				{controller.scopeUnavailable ? <StudioDraftUnavailableNotice /> : null}
 				{match(controller)
 					.with(
 						{
@@ -112,7 +112,7 @@ export const ProjectNotes = (props: ProjectNotesProps) => {
 									{...noteMotion}
 								>
 									<Status
-										dataUi="EditorNotesEmpty"
+										dataUi="StudioNotesEmpty"
 										size="large"
 										variant="flat"
 										description={
@@ -174,11 +174,11 @@ export const ProjectNotes = (props: ProjectNotesProps) => {
 								controller.notes.map((note) => {
 									const editing = controller.editingNoteId === note.noteId;
 									return (
-										<MotionEditorRootCard
+										<MotionStudioRootCard
 											key={note.noteId}
 											layout="position"
 											className="min-w-0 gap-4 border-b border-line/70 pb-8 last:border-b-0 last:pb-0"
-											dataUi="EditorNote"
+											dataUi="StudioNote"
 											{...noteMotion}
 										>
 											<header className="flex items-center gap-3">
@@ -194,7 +194,7 @@ export const ProjectNotes = (props: ProjectNotesProps) => {
 																controller.editingNoteId !==
 																	undefined || controller.pending
 															}
-															data-ui="EditorNoteEdit"
+															data-ui="StudioNoteEdit"
 															onClick={() =>
 																controller.startEditFn(note)
 															}
@@ -209,7 +209,7 @@ export const ProjectNotes = (props: ProjectNotesProps) => {
 																controller.editingNoteId !==
 																	undefined || controller.pending
 															}
-															data-ui="EditorNoteDelete"
+															data-ui="StudioNoteDelete"
 															onClick={() =>
 																controller.removeFn(note)
 															}
@@ -220,7 +220,7 @@ export const ProjectNotes = (props: ProjectNotesProps) => {
 												)}
 											</header>
 											{editing && controller.editingNoteUnavailable ? (
-												<EditorDraftUnavailableNotice dataUi="EditorNoteUnavailable" />
+												<StudioDraftUnavailableNotice dataUi="StudioNoteUnavailable" />
 											) : null}
 											{editing ? (
 												<NoteForm
@@ -274,7 +274,7 @@ export const ProjectNotes = (props: ProjectNotesProps) => {
 													/>
 												</>
 											)}
-										</MotionEditorRootCard>
+										</MotionStudioRootCard>
 									);
 								})
 							)}
@@ -283,7 +283,7 @@ export const ProjectNotes = (props: ProjectNotesProps) => {
 			</section>
 			<div
 				className="min-h-0 min-w-0 shrink-0 space-y-3 lg:overflow-y-auto lg:overscroll-contain"
-				data-ui="EditorNotesComposer"
+				data-ui="StudioNotesComposer"
 			>
 				{controller.error === undefined ? null : (
 					<p className="rounded-lg bg-danger/10 p-3 text-sm text-danger">
@@ -292,7 +292,7 @@ export const ProjectNotes = (props: ProjectNotesProps) => {
 							: String(controller.error)}
 					</p>
 				)}
-				<EditorRootCard dataUi="EditorNoteComposerCard">
+				<StudioRootCard dataUi="StudioNoteComposerCard">
 					<NoteForm
 						content={controller.newContent}
 						itemUids={controller.newItemUids}
@@ -309,7 +309,7 @@ export const ProjectNotes = (props: ProjectNotesProps) => {
 						onResourceUidsChangeFn={controller.setNewResourceUidsFn}
 						onSaveFn={controller.createFn}
 					/>
-				</EditorRootCard>
+				</StudioRootCard>
 			</div>
 		</div>
 	);

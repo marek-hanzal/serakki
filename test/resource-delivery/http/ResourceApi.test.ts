@@ -3,7 +3,7 @@ import { mkdtemp, realpath, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
-import { handleEditorMediaFn } from "~/resource-delivery/handler/handleEditorMediaFn";
+import { handleStudioMediaFn } from "~/resource-delivery/handler/handleStudioMediaFn";
 import { handleGameMediaFn } from "~/resource-delivery/handler/handleGameMediaFn";
 const backendState = vi.hoisted(() => ({
 	readLocalFn: vi.fn(),
@@ -57,7 +57,7 @@ it("serves exact project and resource identities and rejects stale versions", as
 	backendState.readLocalFn.mockReturnValue({
 		runPromiseFn: Effect.runPromise,
 		backend: {
-			editorProjects: {
+			studioProjects: {
 				type: "ready",
 				repository: {
 					readResourceLocationFx,
@@ -65,12 +65,12 @@ it("serves exact project and resource identities and rejects stale versions", as
 			},
 		},
 	});
-	const url = `http://localhost/api/media/editor?${new URLSearchParams({
+	const url = `http://localhost/api/media/studio?${new URLSearchParams({
 		projectId: JSON.stringify(projectId),
 		resourceUid: JSON.stringify(resourceUid),
 		version,
 	})}`;
-	const response = await handleEditorMediaFn(new Request(url));
+	const response = await handleStudioMediaFn(new Request(url));
 	expect(readResourceLocationFx).toHaveBeenLastCalledWith({
 		projectId,
 		resourceUid,
@@ -79,10 +79,10 @@ it("serves exact project and resource identities and rejects stale versions", as
 	expect(response.status).toBe(200);
 	expect(await response.text()).toBe("abcdef");
 	version = "v2";
-	expect((await handleEditorMediaFn(new Request(url))).status).toBe(409);
+	expect((await handleStudioMediaFn(new Request(url))).status).toBe(409);
 	const unknown = new URL(url);
 	unknown.searchParams.set("projectId", JSON.stringify("project:\ufffd"));
-	expect((await handleEditorMediaFn(new Request(unknown))).status).toBe(404);
+	expect((await handleStudioMediaFn(new Request(unknown))).status).toBe(404);
 	expect(backendState.runCloudFn).not.toHaveBeenCalled();
 });
 

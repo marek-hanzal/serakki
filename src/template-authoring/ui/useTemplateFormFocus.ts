@@ -1,7 +1,7 @@
 import { useLayoutEffect, useRef } from "react";
 
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
-import { focusEditorFieldFx } from "~/editor-control/fx/focusEditorFieldFx";
+import { focusStudioFieldFx } from "~/studio-control/fx/focusStudioFieldFx";
 import type { useTemplateFormNavigation } from "~/template-authoring/ui/useTemplateFormNavigation";
 
 /** Section arrivals may focus the title only in the currently usable, uncovered form. */
@@ -16,7 +16,7 @@ export const useTemplateFormFocus = ({
 		const field = root.querySelector<HTMLInputElement>('input[name="title"]');
 		if (field === null) return;
 		RendererRuntime.runSync(
-			focusEditorFieldFx({
+			focusStudioFieldFx({
 				root,
 				field,
 			}),

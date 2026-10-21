@@ -95,7 +95,7 @@ const assertItemIdentitiesFx = Effect.fn("assertMemoryProjectItemIdentitiesFx")(
 			return yield* Effect.fail(
 				errorFn(
 					operation,
-					`Editor item record key ${JSON.stringify(uid)} differs from item UID ${JSON.stringify(item.uid)}.`,
+					`Studio item record key ${JSON.stringify(uid)} differs from item UID ${JSON.stringify(item.uid)}.`,
 				),
 			);
 	}
@@ -168,7 +168,7 @@ export namespace createMemoryProjectRepositoryFx {
 	}
 }
 
-const admitMemorySeedsFx = Effect.fn("admitMemoryEditorSeedsFx")(function* ({
+const admitMemorySeedsFx = Effect.fn("admitMemoryStudioSeedsFx")(function* ({
 	projects,
 	notes = [],
 	resources = [],
@@ -189,7 +189,7 @@ const admitMemorySeedsFx = Effect.fn("admitMemoryEditorSeedsFx")(function* ({
 			}),
 		}),
 		catch: (cause) =>
-			errorFn("create-project", "The memory Editor project seeds are invalid.", cause),
+			errorFn("create-project", "The memory Studio project seeds are invalid.", cause),
 	});
 
 	for (const project of seeds.projects) {
@@ -197,7 +197,7 @@ const admitMemorySeedsFx = Effect.fn("admitMemoryEditorSeedsFx")(function* ({
 			return yield* Effect.fail(
 				errorFn(
 					"create-project",
-					`Editor project identity ${project.projectId} is duplicated or differs from its config.`,
+					`Studio project identity ${project.projectId} is duplicated or differs from its config.`,
 				),
 			);
 		yield* assertItemIdentitiesFx(project.config, "create-project");
@@ -207,7 +207,7 @@ const admitMemorySeedsFx = Effect.fn("admitMemoryEditorSeedsFx")(function* ({
 			return yield* Effect.fail(
 				errorFn(
 					"create-project",
-					`Editor project ${project.projectId} has duplicate resource IDs.`,
+					`Studio project ${project.projectId} has duplicate resource IDs.`,
 				),
 			);
 		const projectNotes = seeds.notes.filter((note) => note.projectId === project.projectId);
@@ -215,7 +215,7 @@ const admitMemorySeedsFx = Effect.fn("admitMemoryEditorSeedsFx")(function* ({
 			return yield* Effect.fail(
 				errorFn(
 					"create-project",
-					`Editor project ${project.projectId} has duplicate note IDs.`,
+					`Studio project ${project.projectId} has duplicate note IDs.`,
 				),
 			);
 		const sources = new Map<string, MemoryProjectResource["source"]>();
@@ -361,7 +361,7 @@ export const createMemoryProjectRepositoryFx = Effect.fn("createMemoryProjectRep
 			Effect.suspend(() => {
 				const state = states.get(projectId);
 				return state === undefined
-					? Effect.fail(errorFn(operation, `Editor project ${projectId} does not exist.`))
+					? Effect.fail(errorFn(operation, `Studio project ${projectId} does not exist.`))
 					: Effect.succeed(state);
 			});
 		const assertRevisionFx = (
@@ -375,7 +375,7 @@ export const createMemoryProjectRepositoryFx = Effect.fn("createMemoryProjectRep
 						new ProjectRepositoryError({
 							operation,
 							reason: "revision-conflict",
-							message: `Editor project ${state.project.projectId} changed from revision ${revision} to ${state.project.revision} before this write could commit.`,
+							message: `Studio project ${state.project.projectId} changed from revision ${revision} to ${state.project.revision} before this write could commit.`,
 						}),
 					);
 
@@ -390,7 +390,7 @@ export const createMemoryProjectRepositoryFx = Effect.fn("createMemoryProjectRep
 			const nextId = config.meta.id;
 			if (nextId !== state.project.projectId && states.has(nextId))
 				return yield* Effect.fail(
-					errorFn("replace-config", `Editor project ID ${nextId} is already open.`),
+					errorFn("replace-config", `Studio project ID ${nextId} is already open.`),
 				);
 			const nowMs = clock.currentTimeMillisUnsafe();
 			const nextRevision = readNextProjectRevisionFn({
@@ -458,7 +458,7 @@ export const createMemoryProjectRepositoryFx = Effect.fn("createMemoryProjectRep
 								})),
 						}),
 						catch: (cause) =>
-							errorFn("create-project", "The Editor project is invalid.", cause),
+							errorFn("create-project", "The Studio project is invalid.", cause),
 					});
 					const projectId = admitted.config.meta.id;
 					yield* assertItemIdentitiesFx(admitted.config, "create-project");
@@ -467,7 +467,7 @@ export const createMemoryProjectRepositoryFx = Effect.fn("createMemoryProjectRep
 						return yield* Effect.fail(
 							errorFn(
 								"create-project",
-								`Editor project ${projectId} already exists.`,
+								`Studio project ${projectId} already exists.`,
 							),
 						);
 					if (
@@ -475,7 +475,7 @@ export const createMemoryProjectRepositoryFx = Effect.fn("createMemoryProjectRep
 						admitted.resources.length
 					)
 						return yield* Effect.fail(
-							errorFn("create-project", "Editor resource IDs are duplicated."),
+							errorFn("create-project", "Studio resource IDs are duplicated."),
 						);
 					const nowMs = clock.currentTimeMillisUnsafe();
 					const project: ProjectPayloadSchema.Type = {
@@ -529,7 +529,7 @@ export const createMemoryProjectRepositoryFx = Effect.fn("createMemoryProjectRep
 					const item = yield* Effect.try({
 						try: () => ItemSchema.parse(candidate),
 						catch: (cause) =>
-							errorFn("upsert-item", "The Editor item is invalid.", cause),
+							errorFn("upsert-item", "The Studio item is invalid.", cause),
 					});
 					const state = yield* readStateFx(projectId, "upsert-item");
 					if (expectedRevision !== undefined)
@@ -554,7 +554,7 @@ export const createMemoryProjectRepositoryFx = Effect.fn("createMemoryProjectRep
 						catch: (cause) =>
 							errorFn(
 								"replace-config",
-								"The Editor project config is invalid.",
+								"The Studio project config is invalid.",
 								cause,
 							),
 					});
@@ -680,7 +680,7 @@ export const createMemoryProjectRepositoryFx = Effect.fn("createMemoryProjectRep
 						return yield* Effect.fail(
 							errorFn(
 								"replace-resource",
-								"Native resource file replacement is unavailable in a memory Editor project.",
+								"Native resource file replacement is unavailable in a memory Studio project.",
 							),
 						);
 					const state = yield* readStateFx(projectId, "replace-resource");
@@ -755,7 +755,7 @@ export const createMemoryProjectRepositoryFx = Effect.fn("createMemoryProjectRep
 							resourceUids: NoteSchema.shape.resourceUids.parse(resourceUids),
 						}),
 						catch: (cause) =>
-							errorFn("create-note", "The Editor project note is invalid.", cause),
+							errorFn("create-note", "The Studio project note is invalid.", cause),
 					});
 					const state = yield* readStateFx(projectId, "create-note");
 					yield* assertProjectNoteLinksFx(
@@ -807,7 +807,7 @@ export const createMemoryProjectRepositoryFx = Effect.fn("createMemoryProjectRep
 							resourceUids: NoteSchema.shape.resourceUids.parse(props.resourceUids),
 						}),
 						catch: (cause) =>
-							errorFn("update-note", "The Editor project note is invalid.", cause),
+							errorFn("update-note", "The Studio project note is invalid.", cause),
 					});
 					const state = yield* readStateFx(props.projectId, "update-note");
 					const previous = state.notes.find(({ noteId }) => noteId === fields.noteId);
@@ -815,7 +815,7 @@ export const createMemoryProjectRepositoryFx = Effect.fn("createMemoryProjectRep
 						return yield* Effect.fail(
 							errorFn(
 								"update-note",
-								`Editor note ${fields.noteId} does not exist in project ${props.projectId}.`,
+								`Studio note ${fields.noteId} does not exist in project ${props.projectId}.`,
 							),
 						);
 					if (previous.updatedAtMs !== fields.expectedUpdatedAtMs)
@@ -823,7 +823,7 @@ export const createMemoryProjectRepositoryFx = Effect.fn("createMemoryProjectRep
 							new ProjectRepositoryError({
 								operation: "update-note",
 								reason: "revision-conflict",
-								message: `Editor note ${fields.noteId} changed after it was read.`,
+								message: `Studio note ${fields.noteId} changed after it was read.`,
 							}),
 						);
 					yield* assertProjectNoteLinksFx(
@@ -867,7 +867,7 @@ export const createMemoryProjectRepositoryFx = Effect.fn("createMemoryProjectRep
 							),
 						}),
 						catch: (cause) =>
-							errorFn("delete-note", "The Editor note key is invalid.", cause),
+							errorFn("delete-note", "The Studio note key is invalid.", cause),
 					});
 					const state = yield* readStateFx(props.projectId, "delete-note");
 					const previous = state.notes.find(({ noteId }) => noteId === key.noteId);
@@ -875,14 +875,14 @@ export const createMemoryProjectRepositoryFx = Effect.fn("createMemoryProjectRep
 						return yield* Effect.fail(
 							errorFn(
 								"delete-note",
-								`Editor note ${key.noteId} does not exist in project ${props.projectId}.`,
+								`Studio note ${key.noteId} does not exist in project ${props.projectId}.`,
 							),
 						);
 					if (previous.updatedAtMs !== key.expectedUpdatedAtMs)
 						return yield* Effect.fail(
 							errorFn(
 								"delete-note",
-								`Editor note ${key.noteId} changed after it was read.`,
+								`Studio note ${key.noteId} changed after it was read.`,
 							),
 						);
 					yield* publishFx({

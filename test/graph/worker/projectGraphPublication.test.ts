@@ -1,7 +1,7 @@
 import { Worker as NodeWorker } from "node:worker_threads";
 import { Effect, Exit, Scope } from "effect";
 import { expect, it, vi } from "vitest";
-import { createEditorGraphWorkerFx } from "~/graph/fx/createEditorGraphWorkerFx";
+import { createStudioGraphWorkerFx } from "~/graph/fx/createStudioGraphWorkerFx";
 import type { GraphWorkerRequest } from "~/graph/type/GraphWorkerRequest";
 import { readItemConnectionQueryFn } from "~/graph/fn/readItemConnectionQueryFn";
 import { projectFn } from "../fx/createProjectGraphFx.test/fixtures";
@@ -97,7 +97,7 @@ it("terminates obsolete compilation before a replacement publication runs, using
 	const controller = new AbortController();
 	try {
 		const owner = await Effect.runPromise(
-			createEditorGraphWorkerFx(() => {
+			createStudioGraphWorkerFx(() => {
 				const worker = new BundledWorker(code, workers.length === 0 ? gate : undefined);
 				workers.push(worker);
 				return worker;

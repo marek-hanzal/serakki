@@ -6,22 +6,22 @@ import { join } from "node:path";
 import { Effect, FileSystem } from "effect";
 
 import { SerakkiAppVersion } from "~shared/SerakkiAppMetadata";
-import type { OwnedEditorProjectRepository } from "~/project-authoring/type/OwnedEditorProjectRepository";
-import { createFilesystemEditorProjectRepositoryFx } from "~/project-authoring/fx/createFilesystemEditorProjectRepositoryFx";
+import type { OwnedStudioProjectRepository } from "~/project-authoring/type/OwnedStudioProjectRepository";
+import { createFilesystemStudioProjectRepositoryFx } from "~/project-authoring/fx/createFilesystemStudioProjectRepositoryFx";
 import { persistProjectFixtureFx } from "./persistProjectFixtureFx";
 import { GameProjectManifestSchema } from "~/game-config-source/schema/GameProjectManifestSchema";
-import { editorTestPayload } from "~test/project-authoring/support/editorTestPayload";
+import { studioTestPayload } from "~test/project-authoring/support/studioTestPayload";
 
 /** Owns one temporary user-data catalog, its managed roots, and external test folders. */
 export const createProjectTestHarness = async (temporaryPrefix: string) => {
 	const temporaryDirectory = await mkdtemp(join(tmpdir(), temporaryPrefix));
 	const catalogPath = join(temporaryDirectory, "user-data", "projects.json");
 	const projectsRoot = join(temporaryDirectory, "user-data", "projects");
-	const openRepositories = new Set<OwnedEditorProjectRepository>();
+	const openRepositories = new Set<OwnedStudioProjectRepository>();
 	let externalSequence = 0;
 
 	const openRepository = async (fileSystem?: FileSystem.FileSystem) => {
-		const createRepositoryFx = createFilesystemEditorProjectRepositoryFx({
+		const createRepositoryFx = createFilesystemStudioProjectRepositoryFx({
 			catalogPath,
 			projectsRoot,
 		});
@@ -34,7 +34,7 @@ export const createProjectTestHarness = async (temporaryPrefix: string) => {
 		openRepositories.add(repository);
 		return repository;
 	};
-	const closeRepository = async (repository: OwnedEditorProjectRepository) => {
+	const closeRepository = async (repository: OwnedStudioProjectRepository) => {
 		await Effect.runPromise(repository.closeFx);
 		openRepositories.delete(repository);
 	};
@@ -45,40 +45,40 @@ export const createProjectTestHarness = async (temporaryPrefix: string) => {
 		projectsRoot,
 		openRepository,
 		closeRepository,
-		createProject: (repository: OwnedEditorProjectRepository, projectId = "project-one") =>
+		createProject: (repository: OwnedStudioProjectRepository, projectId = "project-one") =>
 			Effect.runPromise(
 				repository.createProjectFx({
-					version: parseVersionFn(editorTestPayload.version),
+					version: parseVersionFn(studioTestPayload.version),
 					config: {
-						...editorTestPayload.config,
+						...studioTestPayload.config,
 						meta: {
-							...editorTestPayload.config.meta,
+							...studioTestPayload.config.meta,
 							id: projectId,
 						},
 					},
-					resources: editorTestPayload.resources,
+					resources: studioTestPayload.resources,
 				}),
 			),
-		createExternalProject: async (projectId = editorTestPayload.config.meta.id) => {
+		createExternalProject: async (projectId = studioTestPayload.config.meta.id) => {
 			externalSequence += 1;
 			const root = join(temporaryDirectory, `external-${externalSequence}`);
 			await Effect.runPromise(
 				persistProjectFixtureFx({
 					root,
 					next: {
-						version: parseVersionFn(editorTestPayload.version),
+						version: parseVersionFn(studioTestPayload.version),
 						marker: GameProjectManifestSchema.parse({
 							serakki: SerakkiAppVersion,
 							revision: 1,
 						}),
 						config: {
-							...editorTestPayload.config,
+							...studioTestPayload.config,
 							meta: {
-								...editorTestPayload.config.meta,
+								...studioTestPayload.config.meta,
 								id: projectId,
 							},
 						},
-						resources: editorTestPayload.resources,
+						resources: studioTestPayload.resources,
 					},
 				}).pipe(Effect.provide(NodeServices.layer)),
 			);

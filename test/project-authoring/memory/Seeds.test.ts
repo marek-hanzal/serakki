@@ -5,15 +5,15 @@ import { expect, it } from "vitest";
 import { createMemoryProjectRepositoryFx } from "~/project-authoring/fx/createMemoryProjectRepositoryFx";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import {
-	editorTestPayload,
-	editorTestResources,
-} from "~test/project-authoring/support/editorTestPayload";
+	studioTestPayload,
+	studioTestResources,
+} from "~test/project-authoring/support/studioTestPayload";
 
 import type { MemoryProjectResource } from "~/project-resource/type/MemoryProjectResource";
 
 const project: ProjectPayloadSchema.Type = {
-	projectId: editorTestPayload.config.meta.id,
-	title: editorTestPayload.config.meta.title,
+	projectId: studioTestPayload.config.meta.id,
+	title: studioTestPayload.config.meta.title,
 	version: {
 		major: 1,
 		minor: 0,
@@ -21,11 +21,11 @@ const project: ProjectPayloadSchema.Type = {
 	createdAtMs: 1,
 	updatedAtMs: 2,
 	revision: 2,
-	config: prepareGameConfigFn(editorTestPayload.config),
-	resources: editorTestResources,
+	config: prepareGameConfigFn(studioTestPayload.config),
+	resources: studioTestResources,
 };
 const resourceSeeds = (): MemoryProjectResource[] =>
-	editorTestPayload.resources.map((resource) => ({
+	studioTestPayload.resources.map((resource) => ({
 		identity: {
 			projectId: project.projectId,
 			resourceUid: resource.uid,
@@ -132,7 +132,7 @@ it("rejects duplicate identities and incomplete resource admission instead of cr
 						itemById: new Map([
 							[
 								"wrong",
-								editorTestPayload.config.items.water!,
+								studioTestPayload.config.items.water!,
 							],
 						]),
 					},
@@ -183,8 +183,8 @@ it("captures the construction Clock when repository methods execute under anothe
 						major: 1,
 						minor: 0,
 					},
-					config: editorTestPayload.config,
-					resources: editorTestPayload.resources,
+					config: studioTestPayload.config,
+					resources: studioTestPayload.resources,
 				})
 				.pipe(
 					Effect.provideService(Clock.Clock, {

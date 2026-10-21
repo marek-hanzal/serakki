@@ -1,5 +1,5 @@
-import { EditorFormCard } from "~/editor-control/ui/EditorFormCard";
-import { EditorTextarea } from "~/editor-control/ui/EditorTextarea";
+import { StudioFormCard } from "~/studio-control/ui/StudioFormCard";
+import { StudioTextarea } from "~/studio-control/ui/StudioTextarea";
 import { useProjectFormSession } from "~/project-authoring/ui/useProjectFormSession";
 import { useTranslator } from "~/translation/ui/useTranslator";
 
@@ -7,7 +7,7 @@ export const ProjectIntroductionSection = () => {
 	const { form, isSaving } = useProjectFormSession();
 	const translator = useTranslator();
 	return (
-		<EditorFormCard>
+		<StudioFormCard>
 			<form.Field name="introduction">
 				{(field) => (
 					<label
@@ -15,7 +15,7 @@ export const ProjectIntroductionSection = () => {
 						data-ui="ProjectIntroductionSection"
 					>
 						<span className="font-semibold">{translator.textFn("Introduction")}</span>
-						<EditorTextarea
+						<StudioTextarea
 							minRows={20}
 							maxRows={null}
 							disabled={isSaving}
@@ -28,6 +28,6 @@ export const ProjectIntroductionSection = () => {
 					</label>
 				)}
 			</form.Field>
-		</EditorFormCard>
+		</StudioFormCard>
 	);
 };

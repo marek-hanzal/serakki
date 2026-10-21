@@ -58,22 +58,22 @@ it("binds exact account and read/write operations with opaque listing pagination
 	const page = await Effect.runPromise(
 		signer.signFx("alice", {
 			action: "list",
-			path: "editor/projects/%2Fproject/",
+			path: "studio/projects/%2Fproject/",
 			continuationToken: "opaque+/=",
 		}),
 	);
 	const url = new URL(page.url);
-	expect(url.searchParams.get("prefix")).toBe("alice/editor/projects/%2Fproject/");
+	expect(url.searchParams.get("prefix")).toBe("alice/studio/projects/%2Fproject/");
 	expect(url.searchParams.get("continuation-token")).toBe("opaque+/=");
 	const sibling = await Effect.runPromise(
 		signer.signFx("alice-other", {
 			action: "list",
-			path: "editor/projects/%2Fproject/",
+			path: "studio/projects/%2Fproject/",
 			continuationToken: "opaque+/=",
 		}),
 	);
 	expect(new URL(sibling.url).searchParams.get("prefix")).toBe(
-		"alice-other/editor/projects/%2Fproject/",
+		"alice-other/studio/projects/%2Fproject/",
 	);
 	expect(new URL(sibling.url).searchParams.get("X-Amz-Signature")).not.toBe(
 		url.searchParams.get("X-Amz-Signature"),
@@ -85,12 +85,12 @@ it("retains encoded desktop filename stems as literal S3 keys and bounds complet
 	const access = await Effect.runPromise(
 		signer.signFx("alice", {
 			action: "write",
-			path: "editor/projects/%2E%2E/items/%2F.json",
+			path: "studio/projects/%2E%2E/items/%2F.json",
 			size: 3,
 		}),
 	);
 	expect(new URL(access.url).pathname).toBe(
-		"/account-data/alice/editor/projects/%252E%252E/items/%252F.json",
+		"/account-data/alice/studio/projects/%252E%252E/items/%252F.json",
 	);
 	for (const path of [
 		"é".repeat(509),
@@ -129,7 +129,7 @@ it("binds the accepted upload byte length into the signed operation", async () =
 	const access = await Effect.runPromise(
 		signer.signFx("alice", {
 			action: "write",
-			path: "editor/projects/a/image/large.avif",
+			path: "studio/projects/a/image/large.avif",
 			size: 32 * 1024 * 1024,
 		}),
 	);
@@ -141,7 +141,7 @@ it("reuses exact Game objects and project snapshots without binding prior byte l
 	for (const path of [
 		"game/saves/%2Fgame/current.serasave",
 		"game/preferences.json",
-		"editor/projects/a/project.json",
+		"studio/projects/a/project.json",
 	]) {
 		const access = await Effect.runPromise(
 			signer.signFx("alice", {
@@ -165,7 +165,7 @@ it("reuses exact Game objects and project snapshots without binding prior byte l
 	}
 	for (const path of [
 		"game/saves/game/custom.serasave",
-		"editor/projects/a/other.json",
+		"studio/projects/a/other.json",
 	]) {
 		const access = await Effect.runPromise(
 			signer.signFx("alice", {

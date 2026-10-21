@@ -26,7 +26,7 @@ export const ProjectCatalogSchema = z
 		}
 	})
 	.meta({
-		id: "EditorProjectCatalogSchema",
+		id: "StudioProjectCatalogSchema",
 		description: "The global projects.json file stored below Serakki user data.",
 	});
 

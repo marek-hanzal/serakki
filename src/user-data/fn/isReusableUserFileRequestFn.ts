@@ -7,10 +7,10 @@ export const isReusableUserFileRequestFn = (request: {
 }): boolean => {
 	const [root, directory, name, file, ...rest] = request.path.split("/");
 	if (rest.length !== 0) return false;
-	if (root === "editor") {
+	if (root === "studio") {
 		if (request.action === "list")
 			return (
-				request.path === "editor/projects/" ||
+				request.path === "studio/projects/" ||
 				(directory === "projects" && name !== "" && name !== undefined && file === "")
 			);
 		return (

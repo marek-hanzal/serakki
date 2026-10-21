@@ -8,7 +8,7 @@ import { prepareGameSourceProvenanceFn } from "~/game-config-source/fn/prepareGa
 import { readGameResourcePathFn } from "~/game-config-resource/fn/readGameResourcePathFn";
 import { GameValidationError } from "~/game-config-diagnostic/error/GameValidationError";
 
-/** Compiled input retains canonical semantic admission without reading Editor sources. */
+/** Compiled input retains canonical semantic admission without reading Studio sources. */
 export const admitGamePackFx = Effect.fn("admitGamePackFx")(function* (pack: GamePackSchema.Type) {
 	const incompatibility = readSerakkiVersionIncompatibilityFn("Game", pack.serakki);
 	if (incompatibility !== undefined) return yield* Effect.fail(incompatibility);

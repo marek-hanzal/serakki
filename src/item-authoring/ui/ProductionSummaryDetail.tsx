@@ -1,7 +1,7 @@
 import { ArrowUpRight, Factory } from "lucide-react";
 
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
-import { EditorRootCard } from "~/authoring-shell/ui/EditorRootCard";
+import { StudioRootCard } from "~/authoring-shell/ui/StudioRootCard";
 import { DisabledCapabilityDetail } from "~/item-authoring/ui/DisabledCapabilityDetail";
 import { OutcomeDetail } from "~/item-authoring/ui/OutcomeDetail";
 import { useTranslator } from "~/translation/ui/useTranslator";
@@ -16,7 +16,7 @@ export const ProductionSummaryDetail = ({ item }: { readonly item: ItemSchema.Ty
 	return (
 		<div className="grid">
 			{lines.length === 0 ? (
-				<EditorRootCard dataUi="EditorItemProductionDisabledCard">
+				<StudioRootCard dataUi="StudioItemProductionDisabledCard">
 					<DisabledCapabilityDetail
 						capability="production"
 						itemUid={item.uid}
@@ -24,16 +24,16 @@ export const ProductionSummaryDetail = ({ item }: { readonly item: ItemSchema.Ty
 						actionLabel={translator.textFn("Enable")}
 						icon={Factory}
 					/>
-				</EditorRootCard>
+				</StudioRootCard>
 			) : (
 				<div
 					className="grid content-start gap-3"
-					data-ui="EditorItemProductionSummaryContent"
+					data-ui="StudioItemProductionSummaryContent"
 				>
 					{lines.slice(0, 2).map((line) => (
-						<EditorRootCard
+						<StudioRootCard
 							key={line.uid}
-							dataUi="EditorItemProductionOutputCard"
+							dataUi="StudioItemProductionOutputCard"
 						>
 							<OutcomeDetail
 								outcome={line.outcome}
@@ -55,7 +55,7 @@ export const ProductionSummaryDetail = ({ item }: { readonly item: ItemSchema.Ty
 									<Mx label="Authored production line outcome summary help" />
 								}
 							/>
-						</EditorRootCard>
+						</StudioRootCard>
 					))}
 				</div>
 			)}

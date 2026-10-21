@@ -7,7 +7,7 @@ import { expect } from "vitest";
 import { createRemoteFileAccessFx } from "~/remote-filesystem/fx/createRemoteFileAccessFx";
 import { createGameGrantFixtureFx } from "~test/remote-filesystem/fx/createRemoteFileSystemFx.grants.test/fixture";
 
-const path = "editor/projects/project-one/project.json";
+const path = "studio/projects/project-one/project.json";
 const json = "application/json";
 
 it.effect(
@@ -67,7 +67,7 @@ it.effect(
 				Uint8Array.of(2, 3),
 			])
 				yield* fixture.files.writeFx(
-					"editor/projects/project-one/image/hero.avif",
+					"studio/projects/project-one/image/hero.avif",
 					bytes,
 					"image/avif",
 				);
@@ -80,14 +80,14 @@ it.effect(
 				contentType: "image/avif",
 			});
 			for (let count = 0; count < 2; count += 1)
-				yield* fixture.files.listFx("editor/projects/project-one/image/");
+				yield* fixture.files.listFx("studio/projects/project-one/image/");
 			expect(fixture.signingFetchFn).toHaveBeenCalledTimes(6);
 		}),
 );
 
 for (const prefix of [
-	"editor/projects/",
-	"editor/projects/project-one/",
+	"studio/projects/",
+	"studio/projects/project-one/",
 ])
 	it.effect(
 		`reuses only the grant for ${prefix} while fetching fresh contents and renewing before expiry`,
@@ -102,7 +102,7 @@ for (const prefix of [
 					path,
 				]);
 				fixture.objects.delete(path);
-				const replacement = "editor/projects/project-one/image/replacement.avif";
+				const replacement = "studio/projects/project-one/image/replacement.avif";
 				fixture.objects.set(replacement, {
 					bytes: Uint8Array.of(2, 3),
 					modifiedAtMs: 1000,
@@ -137,7 +137,7 @@ it.effect("keeps project directory and continuation pages distinct within shared
 		const access = yield* createRemoteFileAccessFx(fixture.connection);
 		const request = {
 			action: "list",
-			path: "editor/projects/project-one/",
+			path: "studio/projects/project-one/",
 		} as const;
 		const first = yield* access.signFx(request);
 		const page = yield* access.signFx({
@@ -146,11 +146,11 @@ it.effect("keeps project directory and continuation pages distinct within shared
 		});
 		const sibling = yield* access.signFx({
 			...request,
-			path: "editor/projects/project-two/",
+			path: "studio/projects/project-two/",
 		});
 		expect(new URL(page.url).searchParams.get("continuation-token")).toBe("page+/=");
 		expect(new URL(sibling.url).searchParams.get("prefix")).toBe(
-			"alice/editor/projects/project-two/",
+			"alice/studio/projects/project-two/",
 		);
 		expect(
 			new Set([
@@ -169,7 +169,7 @@ it.effect("keeps project directory and continuation pages distinct within shared
 		expect(
 			(yield* access.signFx({
 				...request,
-				path: "editor/projects/project-two/",
+				path: "studio/projects/project-two/",
 			})).url,
 		).toBe(sibling.url);
 		expect(fixture.signingFetchFn).toHaveBeenCalledTimes(3);

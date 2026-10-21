@@ -5,8 +5,8 @@ import { afterEach, expect, vi } from "vitest";
 import { createNoteCommandAtomsFx } from "~/project-note/fx/createNoteCommandAtomsFx";
 import { ProjectRepository } from "~/project-authoring/service/ProjectRepository";
 
-import { EditorProjectHost } from "~/project-authoring/service/EditorProjectHost";
-import { UnavailableEditorProjectRepository } from "~test/support/createTestRendererRuntime";
+import { StudioProjectHost } from "~/project-authoring/service/StudioProjectHost";
+import { UnavailableStudioProjectRepository } from "~test/support/createTestRendererRuntime";
 import type { NoteSchema } from "~/project-note/schema/NoteSchema";
 
 export const note: NoteSchema.Type = {
@@ -24,7 +24,7 @@ afterEach(() => {
 	for (const registry of registries.splice(0)) registry.dispose();
 });
 
-export const createFixtureFn = async (hostOverride?: EditorProjectHost.Service) => {
+export const createFixtureFn = async (hostOverride?: StudioProjectHost.Service) => {
 	let notes: ReadonlyArray<NoteSchema.Type> = [
 		note,
 	];
@@ -46,7 +46,7 @@ export const createFixtureFn = async (hostOverride?: EditorProjectHost.Service) 
 	);
 	const listeners = new Set<(projectId: string) => void>();
 	const subscriptions: Array<string | undefined> = [];
-	const host: EditorProjectHost.Service = {
+	const host: StudioProjectHost.Service = {
 		subscribeProjectChangesFx: (listenerFn, projectId) =>
 			Effect.acquireRelease(
 				Effect.sync(() => {
@@ -59,11 +59,11 @@ export const createFixtureFn = async (hostOverride?: EditorProjectHost.Service) 
 	const runtime = Atom.runtime(
 		Layer.mergeAll(
 			Layer.succeed(ProjectRepository, {
-				...UnavailableEditorProjectRepository,
+				...UnavailableStudioProjectRepository,
 				listNotesFx: listFn,
 				createNoteFx: createFn,
 			}),
-			Layer.succeed(EditorProjectHost, hostOverride ?? host),
+			Layer.succeed(StudioProjectHost, hostOverride ?? host),
 		),
 	);
 	const atoms = Effect.runSync(createNoteCommandAtomsFx(runtime));

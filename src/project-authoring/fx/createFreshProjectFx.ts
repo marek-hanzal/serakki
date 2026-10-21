@@ -15,20 +15,20 @@ const placeholderHeroBytes = Uint8Array.from(
 );
 
 /** Creates an empty project whose submitted identity also supplies its initial title. */
-export const createFreshProjectFx = Effect.fn("createFreshEditorProjectFx")(function* (
+export const createFreshProjectFx = Effect.fn("createFreshStudioProjectFx")(function* (
 	projectIdCandidate: string,
 ) {
 	const projectId = yield* Effect.try({
 		try: () => IdSchema.parse(projectIdCandidate),
 		catch: (cause) =>
-			new Error("The new Editor project ID is invalid.", {
+			new Error("The new Studio project ID is invalid.", {
 				cause,
 			}),
 	});
 	const title = yield* Effect.try({
 		try: () => TitleSchema.parse(projectId),
 		catch: (cause) =>
-			new Error("The new Editor project title is invalid.", {
+			new Error("The new Studio project title is invalid.", {
 				cause,
 			}),
 	});

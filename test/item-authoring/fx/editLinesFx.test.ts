@@ -10,8 +10,8 @@ import {
 	createLine,
 	createProducerItem,
 } from "~test/game-config-validation/support/gameValidationTestSource";
-import { editorTestConfig } from "~test/project-authoring/support/editorTestPayload";
-import { UnusedEditorProjectRepository } from "~test/support/UnusedEditorProjectRepository";
+import { studioTestConfig } from "~test/project-authoring/support/studioTestPayload";
+import { UnusedStudioProjectRepository } from "~test/support/UnusedStudioProjectRepository";
 
 it("generates distinct batch create UIDs and preserves replacement identity through the committed result", () => {
 	const original = createLine({
@@ -30,7 +30,7 @@ it("generates distinct batch create UIDs and preserves replacement identity thro
 		revision: 7,
 		resources: [],
 		config: prepareGameConfigFn({
-			...editorTestConfig,
+			...studioTestConfig,
 			items: {
 				producer: createProducerItem({
 					id: "producer",
@@ -82,7 +82,7 @@ it("generates distinct batch create UIDs and preserves replacement identity thro
 			],
 		}).pipe(
 			Effect.provideService(ProjectRepository, {
-				...UnusedEditorProjectRepository,
+				...UnusedStudioProjectRepository,
 				awaitIdleFx: Effect.void,
 				createProjectFx: () => Effect.die("Unexpected project creation."),
 				deleteItemFx: () => Effect.die("Unexpected item deletion."),

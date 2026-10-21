@@ -22,7 +22,7 @@ export namespace prepareItemForSaveFn {
 	}
 }
 
-/** One item-local authoring decision shared by Editor forms and all item write paths. */
+/** One item-local authoring decision shared by Studio forms and all item write paths. */
 export const prepareItemForSaveFn = ({
 	candidate,
 	config,

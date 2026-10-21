@@ -2,7 +2,7 @@ import { ProjectWriteAdmission } from "~/project-authoring/service/ProjectWriteA
 import { Effect } from "effect";
 
 import { ProjectRepository } from "~/project-authoring/service/ProjectRepository";
-import { publishEditorProjectFx } from "~/authoring-session/fx/publishEditorProjectFx";
+import { publishStudioProjectFx } from "~/authoring-session/fx/publishStudioProjectFx";
 import { ProjectOperationError } from "~/project-authoring/error/ProjectOperationError";
 import { ProjectRepositoryError } from "~/project-authoring/error/ProjectRepositoryError";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
@@ -17,7 +17,7 @@ export namespace saveProjectConfigFx {
 }
 
 /** Atomically replaces one complete canonical project config and publishes its revision. */
-export const saveProjectConfigFx = Effect.fn("saveEditorProjectConfigFx")(function* ({
+export const saveProjectConfigFx = Effect.fn("saveStudioProjectConfigFx")(function* ({
 	config: candidate,
 	expectedRevision,
 	projectId,
@@ -45,7 +45,7 @@ export const saveProjectConfigFx = Effect.fn("saveEditorProjectConfigFx")(functi
 			new ProjectRepositoryError({
 				operation: "replace-config",
 				reason: "revision-conflict",
-				message: `Editor project ${projectId} changed from revision ${expectedRevision} to ${project.revision} before this write could commit.`,
+				message: `Studio project ${projectId} changed from revision ${expectedRevision} to ${project.revision} before this write could commit.`,
 			}),
 		);
 	const prepared = prepareProjectConfigFn({
@@ -70,7 +70,7 @@ export const saveProjectConfigFx = Effect.fn("saveEditorProjectConfigFx")(functi
 					expectedRevision,
 					projectId,
 				});
-				yield* publishEditorProjectFx(projectId, {
+				yield* publishStudioProjectFx(projectId, {
 					commit,
 				});
 				return prepared.config;

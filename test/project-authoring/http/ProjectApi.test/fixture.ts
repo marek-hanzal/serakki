@@ -6,12 +6,12 @@ import { BackendConnection } from "~/backend-connection/service/BackendConnectio
 import type { BackendEventSchema } from "~/application-backend/schema/BackendEventSchema";
 import type { ProjectBackend } from "~/project-authoring/service/ProjectBackend";
 import {
-	createEditorProjectIpcRepository,
-	editorProjectIpcProject,
-} from "~test/electron/editor-project/ipc/support/createEditorProjectIpcRepository";
+	createStudioProjectIpcRepository,
+	studioProjectIpcProject,
+} from "~test/electron/studio-project/ipc/support/createStudioProjectIpcRepository";
 
 export const createProjectApiFixtureFn = (unavailableMessage?: string) => {
-	const repository = createEditorProjectIpcRepository();
+	const repository = createStudioProjectIpcRepository();
 	const listeners = new Set<(event: BackendEventSchema.Type) => void>();
 	const backend: ProjectBackend = {
 		ownership:
@@ -31,7 +31,7 @@ export const createProjectApiFixtureFn = (unavailableMessage?: string) => {
 		sourceTransfers: Effect.runSync(Semaphore.make(1)),
 		importResourcesFx: vi.fn(() =>
 			Effect.succeed({
-				project: editorProjectIpcProject,
+				project: studioProjectIpcProject,
 				resourceUids: [
 					"imported",
 				],

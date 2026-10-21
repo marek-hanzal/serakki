@@ -1,5 +1,5 @@
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
-import { editorTestConfig } from "~test/project-authoring/support/editorTestPayload";
+import { studioTestConfig } from "~test/project-authoring/support/studioTestPayload";
 import { describe, expect, it } from "vitest";
 import type { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import type { FormValues } from "~/item-authoring/type/FormValues";
@@ -56,7 +56,7 @@ describe("createFormSchema", () => {
 		} satisfies ItemSchema.Type;
 		const project = {
 			config: prepareGameConfigFn({
-				...editorTestConfig,
+				...studioTestConfig,
 				items: {
 					[source.uid]: source,
 					[target.uid]: target,
@@ -95,7 +95,7 @@ describe("createFormSchema", () => {
 		} satisfies ItemSchema.Type;
 		const project = {
 			config: prepareGameConfigFn({
-				...editorTestConfig,
+				...studioTestConfig,
 				items: {
 					[source.uid]: source,
 					[target.uid]: target,
@@ -128,7 +128,7 @@ describe("createFormSchema", () => {
 		});
 		const project = {
 			config: prepareGameConfigFn({
-				...editorTestConfig,
+				...studioTestConfig,
 				items: {
 					[target.uid]: target,
 					[producer.uid]: producer,
@@ -177,7 +177,7 @@ describe("createFormSchema", () => {
 		});
 		const project = {
 			config: prepareGameConfigFn({
-				...editorTestConfig,
+				...studioTestConfig,
 				items: {
 					[producer.uid]: producer,
 				},
@@ -229,7 +229,7 @@ describe("createFormSchema", () => {
 		};
 		const project = {
 			config: prepareGameConfigFn({
-				...editorTestConfig,
+				...studioTestConfig,
 				items: {},
 			} satisfies GameConfigSchema.Type),
 		};

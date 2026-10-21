@@ -2,11 +2,11 @@ import {
 	fetchServerFunctionTestFn,
 	invokeServerFunctionTestFn,
 } from "~test/application-backend/serverfn/mockStartServerFunctions";
-import { editorMcpResultFn } from "~/authoring-mcp/serverfn/editorMcpResultFn";
-import { editorMcpContextClearFn } from "~/authoring-mcp/serverfn/editorMcpContextClearFn";
-import { editorMcpContextSetFn } from "~/authoring-mcp/serverfn/editorMcpContextSetFn";
-import { editorMcpCommandFn } from "~/authoring-mcp/serverfn/editorMcpCommandFn";
-import { editorMcpOverviewFn } from "~/authoring-mcp/serverfn/editorMcpOverviewFn";
+import { studioMcpResultFn } from "~/authoring-mcp/serverfn/studioMcpResultFn";
+import { studioMcpContextClearFn } from "~/authoring-mcp/serverfn/studioMcpContextClearFn";
+import { studioMcpContextSetFn } from "~/authoring-mcp/serverfn/studioMcpContextSetFn";
+import { studioMcpCommandFn } from "~/authoring-mcp/serverfn/studioMcpCommandFn";
+import { studioMcpOverviewFn } from "~/authoring-mcp/serverfn/studioMcpOverviewFn";
 import { clientOpenFn } from "~/application-backend/serverfn/clientOpenFn";
 import { clientCloseFn } from "~/application-backend/serverfn/clientCloseFn";
 import { gamesListFn } from "~/game-catalog/serverfn/gamesListFn";
@@ -35,7 +35,7 @@ import { installLocalBackendFx } from "~/application-backend/fx/installLocalBack
 import { handleBackendEventsFn } from "~/application-backend/handler/handleBackendEventsFn";
 import { handleMcpRequestFn } from "~/authoring-mcp/handler/handleMcpRequestFn";
 import { handleGameMediaFn } from "~/resource-delivery/handler/handleGameMediaFn";
-import { handleEditorMediaFn } from "~/resource-delivery/handler/handleEditorMediaFn";
+import { handleStudioMediaFn } from "~/resource-delivery/handler/handleStudioMediaFn";
 import { handleResourceImportFn } from "~/resource-authoring/handler/handleResourceImportFn";
 import { handleResourceReplaceFn } from "~/resource-authoring/handler/handleResourceReplaceFn";
 
@@ -92,11 +92,11 @@ const operations: Readonly<Record<string, unknown>> = {
 	"/api/projects/dismiss": projectDismissFn,
 	"/api/projects/build": projectBuildFn,
 	"/api/projects/build/version": projectBuildVersionFn,
-	"/api/editor-mcp/overview": editorMcpOverviewFn,
-	"/api/editor-mcp/command": editorMcpCommandFn,
-	"/api/editor-mcp/context/set": editorMcpContextSetFn,
-	"/api/editor-mcp/context/clear": editorMcpContextClearFn,
-	"/api/editor-mcp/result": editorMcpResultFn,
+	"/api/studio-mcp/overview": studioMcpOverviewFn,
+	"/api/studio-mcp/command": studioMcpCommandFn,
+	"/api/studio-mcp/context/set": studioMcpContextSetFn,
+	"/api/studio-mcp/context/clear": studioMcpContextClearFn,
+	"/api/studio-mcp/result": studioMcpResultFn,
 	"/api/preferences/accent/read": preferencesAccentReadFn,
 	"/api/preferences/accent/write": preferencesAccentWriteFn,
 	"/api/preferences/cheats/read": preferencesCheatsReadFn,
@@ -118,7 +118,7 @@ export const createLocalTestApiFn = (local: LocalBackend) => {
 			const url = new URL(request.url);
 			if (url.pathname === "/api/events") return handleBackendEventsFn(request);
 			if (url.pathname === "/api/media/game") return handleGameMediaFn(request);
-			if (url.pathname === "/api/media/editor") return handleEditorMediaFn(request);
+			if (url.pathname === "/api/media/studio") return handleStudioMediaFn(request);
 			if (
 				[
 					"/api/mcp",
@@ -177,12 +177,12 @@ export const createLocalTestApiFn = (local: LocalBackend) => {
 					await request.json(),
 				);
 			}
-			if (url.pathname === "/api/editor/resources/import")
+			if (url.pathname === "/api/studio/resources/import")
 				return handleResourceImportFn({
 					local,
 					request,
 				});
-			if (url.pathname === "/api/editor/resources/replace")
+			if (url.pathname === "/api/studio/resources/replace")
 				return handleResourceReplaceFn({
 					local,
 					request,

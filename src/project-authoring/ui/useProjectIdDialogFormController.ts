@@ -11,7 +11,7 @@ import {
 } from "react";
 import { match } from "ts-pattern";
 
-import { useEditorSaveShortcut } from "~/editor-control/ui/useEditorSaveShortcut";
+import { useStudioSaveShortcut } from "~/studio-control/ui/useStudioSaveShortcut";
 import { IdSchema } from "~/game-value/schema/IdSchema";
 import { readProjectIdCollisionErrorFn } from "~/project-authoring/fn/readProjectIdCollisionErrorFn";
 import { useTranslator } from "~/translation/ui/useTranslator";
@@ -152,7 +152,7 @@ export const useProjectIdDialogFormController = ({
 		fieldError,
 		pending,
 	]);
-	useEditorSaveShortcut({
+	useStudioSaveShortcut({
 		target: formRef,
 		saveEnabled: !pending,
 		saveFn: () => {

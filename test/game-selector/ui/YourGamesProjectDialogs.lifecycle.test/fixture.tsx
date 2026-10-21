@@ -4,7 +4,7 @@ import { vi } from "vitest";
 import type { GameDirectoryCatalog } from "~/game-catalog/service/GameDirectoryCatalog";
 import type { ProjectDescriptorSchema } from "~/project-authoring/schema/ProjectDescriptorSchema";
 import { ProjectRepositoryError } from "~/project-authoring/error/ProjectRepositoryError";
-import { UnavailableEditorProjectRepository } from "~test/support/createTestRendererRuntime";
+import { UnavailableStudioProjectRepository } from "~test/support/createTestRendererRuntime";
 import { renderGameDirectorySelector } from "../GameDirectorySelector.test/fixture";
 
 const observed = vi.hoisted(() => {
@@ -95,7 +95,7 @@ export const mountDialogsFn = async () => {
 	const f = await renderGameDirectorySelector({
 		catalog,
 		projectRepository: {
-			...UnavailableEditorProjectRepository,
+			...UnavailableStudioProjectRepository,
 			listProjectsFx: Effect.succeed(
 				[
 					"project-one",

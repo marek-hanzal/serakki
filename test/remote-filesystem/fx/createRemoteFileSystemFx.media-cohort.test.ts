@@ -10,7 +10,7 @@ it.effect(
 		Effect.gen(function* () {
 			const alice = yield* createGameGrantFixtureFx("alice");
 			const bob = yield* createGameGrantFixtureFx("bob");
-			const root = "editor/projects/project-one/";
+			const root = "studio/projects/project-one/";
 			for (const fixture of [
 				alice,
 				bob,
@@ -35,7 +35,7 @@ it.effect(
 				`/user-files/bob/${root}project.json`,
 			);
 			yield* alice.files.writeFx(
-				"editor/projects/project-two/project.json",
+				"studio/projects/project-two/project.json",
 				Uint8Array.of(4),
 				"application/json",
 			);
@@ -61,7 +61,7 @@ it.effect(
 	() =>
 		Effect.gen(function* () {
 			const fixture = yield* createGameGrantFixtureFx();
-			const root = "editor/projects/project-one/";
+			const root = "studio/projects/project-one/";
 			yield* fixture.files.writeFilesFx(
 				Array.from(
 					{

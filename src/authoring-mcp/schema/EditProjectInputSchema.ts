@@ -4,7 +4,7 @@ import { z } from "zod";
 import { MetaSchema } from "~/game-config/schema/MetaSchema";
 import { RolesSchema } from "~/game-config/schema/RolesSchema";
 import { StartSchema } from "~/game-start/schema/StartSchema";
-import { EditorProjectSizeSchema } from "~/project-authoring/schema/EditorProjectSizeSchema";
+import { StudioProjectSizeSchema } from "~/project-authoring/schema/StudioProjectSizeSchema";
 
 const editProjectInputSchemaId = "urn:serakki:schema:mcp:edit-project-input";
 
@@ -23,7 +23,7 @@ export const EditProjectInputSchema = z
 					id: true,
 				})
 					.extend({
-						board: EditorProjectSizeSchema,
+						board: StudioProjectSizeSchema,
 					})
 					.optional()
 					.describe(

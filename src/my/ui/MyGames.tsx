@@ -37,7 +37,7 @@ export function MyGames({
 	return (
 		<Canvas>
 			<main
-				className="group/games relative isolate flex size-full flex-col overflow-auto bg-[var(--ak-editor-background)] font-[Avenir_Next,Avenir,Segoe_UI,sans-serif]"
+				className="group/games relative isolate flex size-full flex-col overflow-auto bg-[var(--ak-studio-background)] font-[Avenir_Next,Avenir,Segoe_UI,sans-serif]"
 				{...readDataUiFn({
 					dataUi: "MyGames",
 					state: {

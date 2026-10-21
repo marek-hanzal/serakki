@@ -42,7 +42,7 @@ it("cleans a failed accepted drop before propagating its exact exception and per
 			failure,
 		]);
 		expect(errors[0]).toBe(failure);
-		expect(fixture.host.querySelector('[data-ui="EditorBoardGridDragPreview"]')).toBeNull();
+		expect(fixture.host.querySelector('[data-ui="StudioBoardGridDragPreview"]')).toBeNull();
 		expect(fixture.host.querySelector('[data-ui="TestBoardItemPicker"]')).toBeNull();
 		const changeFn = vi.fn();
 		await fixture.replaceChangeFn(changeFn);
@@ -58,7 +58,7 @@ it("retires a blurred gesture without letting its eventual release click open a 
 	const fixture = await mountBoardFn();
 	await fixture.beginFn(true);
 	await act(async () => window.dispatchEvent(new Event("blur")));
-	expect(fixture.host.querySelector('[data-ui="EditorBoardGridDragPreview"]')).toBeNull();
+	expect(fixture.host.querySelector('[data-ui="StudioBoardGridDragPreview"]')).toBeNull();
 	await fixture.finishFn();
 	expect(fixture.onCellsChangeFn).not.toHaveBeenCalled();
 	expect(fixture.host.querySelector('[data-ui="TestBoardItemPicker"]')).toBeNull();
@@ -112,7 +112,7 @@ it("ignores another pointer and retires cancellation before its release click", 
 	await fixture.beginFn(true);
 	await act(async () => pointerFn(fixture.cellFn(1), "pointerup", 20, 2));
 	expect(fixture.onCellsChangeFn).not.toHaveBeenCalled();
-	expect(fixture.host.querySelector('[data-ui="EditorBoardGridDragPreview"]')).not.toBeNull();
+	expect(fixture.host.querySelector('[data-ui="StudioBoardGridDragPreview"]')).not.toBeNull();
 	await act(async () => {
 		pointerFn(fixture.cellFn(1), "pointercancel", 20);
 		fixture.cellFn(1).click();

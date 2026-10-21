@@ -14,7 +14,7 @@ const fallback = "https://my.serakki.test/";
 
 it("preserves exact trusted product path, query and content hash without reserializing them", () => {
 	for (const value of [
-		"https://studio.serakki.test/editor/%22a.b%20%2F%20c%3F%23%22/editor/items/list/?sort=name&raw=a+b%20c#notes%2Fone",
+		"https://studio.serakki.test/studio/%22a.b%20%2F%20c%3F%23%22/items/list/?sort=name&raw=a+b%20c#notes%2Fone",
 		"https://game.serakki.test/login/?newGame=true#board",
 	])
 		expect(
@@ -32,8 +32,8 @@ it("preserves exact trusted product path, query and content hash without reseria
 it("rejects foreign origins, URL credentials and Router-recognized account entry loops", () => {
 	for (const value of [
 		"//studio.serakki.test/",
-		"https://studio.serakki.test.evil.test/editor/a/",
-		"https://user:secret@studio.serakki.test/editor/a/",
+		"https://studio.serakki.test.evil.test/studio/a/",
+		"https://user:secret@studio.serakki.test/studio/a/",
 		"https://my.serakki.test/register/",
 		"https://my.serakki.test/my/welcome",
 		"https://my.serakki.test/%6cogin/?return=example#anything",

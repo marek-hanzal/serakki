@@ -13,16 +13,16 @@ Retirement interrupts pending requests and discards their late results.
 
 [`my-pages.css`](style/my-pages.css) scopes bold light primary action text, its dark
 offset and a static rose/violet background wash to the explicit account-page roots:
-Hub, Profile, Welcome, MyGameLayout and the width notice. Mounted Game and Editor,
+Hub, Profile, Welcome, MyGameLayout and the width notice. Mounted Game and Studio,
 including their dialogs and portals, retain the same product styling as desktop.
 The product's root tokens supply control geometry even outside Canvas, so cloud
-Editor and body-portalled controls do not depend on account-page presentation.
+Studio and body-portalled controls do not depend on account-page presentation.
 
 [`PlaytestNotice`](../playtest/ui/PlaytestNotice.tsx) mounts explicitly in the Hub,
 Profile, Welcome and MyGameLayout as a full-width top bar outside their content
 columns. The bar reserves its own space instead of overlaying page content.
 MyLayout and the product roots do not
-inherit it: live Game and Editor remain free of this account-page notice.
+inherit it: live Game and Studio remain free of this account-page notice.
 
 Route pending presentation waits one second while NavigationProgress reports
 foreground work. My route components use Router's `lazyRouteComponent`, so their
@@ -41,8 +41,8 @@ shortcuts without preventing native browser actions. Widening restores the same
 route, drafts, overlays and accepted commands; it never navigates, resets or remounts them.
 [`createMyViewportTickClockFx`](fx/createMyViewportTickClockFx.ts) supplies the cloud
 host's existing TickClockFx and excludes every narrow interval. Installed Game and
-Editor Board inherit that exact clock, so automatic simulation does not advance or
-catch up for the covered time. Game Menu and Editor Manual mode retain their own
+Studio Board inherit that exact clock, so automatic simulation does not advance or
+catch up for the covered time. Game Menu and Studio Manual mode retain their own
 playback intent. Clock reads never wait for width: accepted saves, project autosave
 and resource release can settle while the notice is visible. Unsubmitted form
 values remain in their mounted owners; this notice makes no extra save promise.
@@ -81,7 +81,7 @@ retains its listing retry. A departure retires only that visit's completion navi
 Both entry loaders join accepted work before refreshing. The desktop Create dialog
 retains its existing presentation and lifecycle.
 [`createMyStudioProjectIconAtomFn`](atom/createMyStudioProjectIconAtomFn.ts) reads the admitted
-canonical project's icon identity without opening an Editor session. Each mounted card memoizes its Atom by exact catalog receipt, avoiding structural memoization of display metadata. That owner retains a scoped resource-URL lease; refreshed receipts and route
+canonical project's icon identity without opening a Studio session. Each mounted card memoizes its Atom by exact catalog receipt, avoiding structural memoization of display metadata. That owner retains a scoped resource-URL lease; refreshed receipts and route
 retirement release old leases. MediaImage retains lazy signed loading, and missing
 or failed images use the placeholder. No new API or independent catalog cache is added.
 Cloud Game and opened Studio projects retain their own settlement and guarded return
@@ -90,7 +90,7 @@ navigation. Studio exit returns to `/my/studio/home`; project URLs remain under
 outlet; the former My/MyDocument sidebar presentation is removed.
 
 [`MyProfile`](ui/MyProfile.tsx) is a standalone fixed desktop page in the handwritten
-account style, without the Editor dashboard rail. It displays only the admitted
+account style, without the Studio dashboard rail. It displays only the admitted
 email, sign-out and whole-row Mini/Serakki links. An exact `studio` grant adds a final Serakki Studio row linking to `/my/studio/home`; without it that row is absent. Its cancellable loader shares
 [`readMyGameAccessFx`](fx/readMyGameAccessFx.ts) with Hub: exact runtime grants
 select each collection; absent grants select its claim page. Failed ownership reads
@@ -233,7 +233,7 @@ Cancelled returns only invalidate presentation. Both refresh the exact document'
 [`DesktopDownloads`](../desktop-download/ui/DesktopDownloads.tsx) shares the platform cards and alternative files between the Mini and Serakki collection pages. Missing desktop access starts no purchase. The former standalone Downloads page is removed. The shared DesktopDownloadButton binds the document account and enters `POST /api/my/download`; that server route reads current SQL after live-session, ban and budget admission. Only `desktop-mini` or `desktop-serakki` admits its respective edition. Mini uses public CDN bytes; Serakki receives an exact-file one-hour signature. The server appends the canonical unsigned CDN URL, admitted user, reported source pathname and DB time to `user_download` before returning a destination. Failed audit writes prevent issuance. This records requests, not completed transfers. No signed destination is retained by the UI or its catalog cache. Desktop downloads remain behind My admission; the public landing offers registration.
 
 Public `/login` and `/register` belong to authentication and registration owners.
-They acquire no Game or Editor host and share only the immutable Serakki brand
+They acquire no Game or Studio host and share only the immutable Serakki brand
 and authored account artwork with this dashboard.
 
 [`/my/welcome`](../@routes/my/welcome.tsx) is a hidden account entry, absent from

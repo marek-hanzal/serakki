@@ -6,11 +6,11 @@ import { match, P } from "ts-pattern";
 import { QueryDistanceControl } from "~/production-authoring/ui/QueryDistanceControl";
 import { SelectorControl } from "~/production-authoring/ui/SelectorControl";
 import { SectionEnd } from "~/ui/ui/SectionEnd";
-import { EditorNumberControl } from "~/editor-control/ui/EditorNumberControl";
+import { StudioNumberControl } from "~/studio-control/ui/StudioNumberControl";
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
-import { useEditorProject } from "~/authoring-session/ui/useEditorProject";
-import type { EditorFormValidationIssue } from "~/editor-control/type/EditorFormValidationIssue";
-import { readEditorFormValidationErrorFn } from "~/editor-control/fn/readEditorFormValidationErrorFn";
+import { useStudioProject } from "~/authoring-session/ui/useStudioProject";
+import type { StudioFormValidationIssue } from "~/studio-control/type/StudioFormValidationIssue";
+import { readStudioFormValidationErrorFn } from "~/studio-control/fn/readStudioFormValidationErrorFn";
 import { Mx } from "~/translation/ui/Mx";
 
 const hasUnitsFn = (item: ItemSchema.Type) => item.units !== undefined;
@@ -29,9 +29,9 @@ const UnitsSelfUnitCostControl = ({
 	return (
 		<div
 			className="grid gap-3"
-			data-ui="EditorInputUnitCost"
+			data-ui="StudioInputUnitCost"
 		>
-			<EditorNumberControl
+			<StudioNumberControl
 				description={<Mx label="Self unit cost help" />}
 				error={error}
 				label={translator.textFn("Unit cost")}
@@ -57,7 +57,7 @@ const MaterialInputControl = ({
 	onChangeFn,
 }: {
 	readonly input: MaterialSchema.Type;
-	readonly issues: ReadonlyArray<EditorFormValidationIssue>;
+	readonly issues: ReadonlyArray<StudioFormValidationIssue>;
 	readonly onChangeFn: (input: MaterialSchema.Type) => void;
 }) => {
 	const translator = useTranslator();
@@ -65,7 +65,7 @@ const MaterialInputControl = ({
 		<div className="grid gap-3">
 			<SelectorControl
 				description={<Mx label="Material required item help" />}
-				error={readEditorFormValidationErrorFn(issues, "query", "selector")}
+				error={readStudioFormValidationErrorFn(issues, "query", "selector")}
 				label={translator.textFn("Required item")}
 				value={input.query.selector}
 				onChangeFn={(selector) =>
@@ -80,8 +80,8 @@ const MaterialInputControl = ({
 			/>
 			<div className="grid grid-cols-2 items-start gap-3">
 				<div className="grid min-w-0 grid-cols-2 gap-3">
-					<EditorNumberControl
-						error={readEditorFormValidationErrorFn(issues, "quantity", "min")}
+					<StudioNumberControl
+						error={readStudioFormValidationErrorFn(issues, "quantity", "min")}
 						description={<Mx label="Material minimum quantity help" />}
 						label={translator.textFn("Minimum")}
 						min={0}
@@ -100,8 +100,8 @@ const MaterialInputControl = ({
 							})
 						}
 					/>
-					<EditorNumberControl
-						error={readEditorFormValidationErrorFn(issues, "quantity", "max")}
+					<StudioNumberControl
+						error={readStudioFormValidationErrorFn(issues, "quantity", "max")}
 						description={<Mx label="Material maximum quantity help" />}
 						label={translator.textFn("Maximum")}
 						required={false}
@@ -122,7 +122,7 @@ const MaterialInputControl = ({
 				</div>
 				<div className="flex min-w-0 justify-end">
 					<QueryDistanceControl
-						error={readEditorFormValidationErrorFn(issues, "query", "distance")}
+						error={readStudioFormValidationErrorFn(issues, "query", "distance")}
 						value={input.query}
 						onChangeFn={(query) =>
 							onChangeFn({
@@ -143,20 +143,20 @@ const UnitsTargetUnitCostControl = ({
 	onChangeFn,
 }: {
 	readonly input: UnitsSchema.Type;
-	readonly issues: ReadonlyArray<EditorFormValidationIssue>;
+	readonly issues: ReadonlyArray<StudioFormValidationIssue>;
 	readonly onChangeFn: (input: UnitsSchema.Type) => void;
 }) => {
-	const project = useEditorProject();
+	const project = useStudioProject();
 	const translator = useTranslator();
 	const units = input.units;
 	const selectedItem = project.config.itemById.get(input.query.selector.itemUid);
 	const selectedItemUnitAmount = selectedItem?.units?.amount;
 	const targetMissingUnits = selectedItem !== undefined && selectedItem.units === undefined;
-	const selectedItemError = readEditorFormValidationErrorFn(issues, "query", "selector");
+	const selectedItemError = readStudioFormValidationErrorFn(issues, "query", "selector");
 	return (
 		<div
 			className="grid gap-3"
-			data-ui="EditorInputUnitCost"
+			data-ui="StudioInputUnitCost"
 		>
 			<SelectorControl
 				description={<Mx label="Target unit cost help" />}
@@ -203,9 +203,9 @@ const UnitsTargetUnitCostControl = ({
 				}}
 			/>
 			<div className="grid grid-cols-2 items-start gap-3">
-				<EditorNumberControl
+				<StudioNumberControl
 					disabled={selectedItemUnitAmount === undefined}
-					error={readEditorFormValidationErrorFn(issues, "units", "cost")}
+					error={readStudioFormValidationErrorFn(issues, "units", "cost")}
 					label={translator.textFn("Cost")}
 					value={units.cost}
 					max={selectedItemUnitAmount}
@@ -223,7 +223,7 @@ const UnitsTargetUnitCostControl = ({
 				/>
 				<div className="flex min-w-0 justify-end">
 					<QueryDistanceControl
-						error={readEditorFormValidationErrorFn(issues, "query", "distance")}
+						error={readStudioFormValidationErrorFn(issues, "query", "distance")}
 						value={input.query}
 						onChangeFn={(query) => {
 							onChangeFn({
@@ -246,7 +246,7 @@ export const InputControl = ({
 	selfUnitsEnabled,
 }: {
 	readonly input: LineInputSchema.Type;
-	readonly issues?: ReadonlyArray<EditorFormValidationIssue>;
+	readonly issues?: ReadonlyArray<StudioFormValidationIssue>;
 	readonly onChangeFn: (input: LineInputSchema.Type) => void;
 	readonly selfUnitsEnabled: boolean;
 }) => {
@@ -286,12 +286,12 @@ export const InputControl = ({
 										? translator.textFn(
 												"Enable Units on this item before selecting Self.",
 											)
-										: (readEditorFormValidationErrorFn(
+										: (readStudioFormValidationErrorFn(
 												issues,
 												"units",
 												"from",
 											) ??
-											readEditorFormValidationErrorFn(
+											readStudioFormValidationErrorFn(
 												issues,
 												"units",
 												"cost",

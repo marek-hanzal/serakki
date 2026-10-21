@@ -8,7 +8,7 @@ import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import { applyBoardTemplateFx } from "~/board-template/fx/applyBoardTemplateFx";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { TestRendererLayer } from "~test/support/layer/TestRendererLayer";
-import { editorTestPayload } from "~test/project-authoring/support/editorTestPayload";
+import { studioTestPayload } from "~test/project-authoring/support/studioTestPayload";
 import {
 	close,
 	completeEnter,
@@ -22,7 +22,7 @@ afterAll(() => RendererRuntime.dispose());
 
 it("retains Detail across a Game wrapper change without replaying a historical Template reset", async () => {
 	const { game, readControl, render, playSfxEventFn } = await renderProvider({
-		config: prepareGameConfigFn(editorTestPayload.config),
+		config: prepareGameConfigFn(studioTestPayload.config),
 	});
 	const resetFx = game.runFx(
 		applyBoardTemplateFx({

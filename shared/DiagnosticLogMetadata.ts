@@ -2,7 +2,7 @@
 export const DiagnosticLogFiles = {
 	directory: "diagnostics",
 	localApplication: "application.md",
-	editorMcp: "editor-mcp.md",
+	studioMcp: "studio-mcp.md",
 	application: "support.md",
 	lastGame: "last-game.json",
 	session: "support.jsonl",

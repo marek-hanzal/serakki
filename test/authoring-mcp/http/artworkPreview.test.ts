@@ -5,7 +5,7 @@ import { Effect } from "effect";
 import { createTestImage, readTestImage } from "~test/image-processing/testImage";
 import { afterEach, expect, it } from "vitest";
 
-import { editorTestConfig } from "~test/project-authoring/support/editorTestPayload";
+import { studioTestConfig } from "~test/project-authoring/support/studioTestPayload";
 import {
 	cleanupMcpHarnesses,
 	connectMcpClient,
@@ -23,7 +23,7 @@ it("returns Artwork PNG bytes to MCP and through project-scoped browser URLs", a
 				major: 1,
 				minor: 0,
 			},
-			config: editorTestConfig,
+			config: studioTestConfig,
 			resources: [],
 		}),
 	);
@@ -126,9 +126,9 @@ it("returns Artwork PNG bytes to MCP and through project-scoped browser URLs", a
 				minor: 0,
 			},
 			config: {
-				...editorTestConfig,
+				...studioTestConfig,
 				meta: {
-					...editorTestConfig.meta,
+					...studioTestConfig.meta,
 					id: "other-project",
 				},
 			},

@@ -5,10 +5,10 @@ import * as AtomRef from "effect/reactivity/AtomRef";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
 import { use, useCallback, useLayoutEffect, useMemo } from "react";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
-import { EditorProjectAtom } from "~/authoring-session/atom/EditorProjectAtom";
-import { useEditorShellNavigation } from "~/authoring-shell/ui/useEditorShellNavigation";
-import { useEditorReturnNavigation } from "~/authoring-shell/ui/useEditorReturnNavigation";
-import { useStudioEntry } from "~/editor-entry/ui/useStudioEntry";
+import { StudioProjectAtom } from "~/authoring-session/atom/StudioProjectAtom";
+import { useStudioShellNavigation } from "~/authoring-shell/ui/useStudioShellNavigation";
+import { useStudioReturnNavigation } from "~/authoring-shell/ui/useStudioReturnNavigation";
+import { useStudioEntry } from "~/studio-entry/ui/useStudioEntry";
 import { readTemplateCommandFailureFn } from "~/template-authoring/fn/readTemplateCommandFailureFn";
 import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
 import { copyTemplateFx } from "~/template-authoring/fx/copyTemplateFx";
@@ -33,7 +33,7 @@ export const useTemplateCommands = ({
 	const studioEntry = useStudioEntry();
 	const router = useRouter();
 	const registry = use(RegistryContext);
-	const navigation = useEditorShellNavigation();
+	const navigation = useStudioShellNavigation();
 	const source = useRouterState({
 		select: (state) => state.resolvedLocation ?? state.location,
 	});
@@ -76,7 +76,7 @@ export const useTemplateCommands = ({
 			source,
 		],
 	);
-	const { isCurrentFn, returnFn } = useEditorReturnNavigation({
+	const { isCurrentFn, returnFn } = useStudioReturnNavigation({
 		owner,
 		ownsSourceFn,
 	});
@@ -85,7 +85,7 @@ export const useTemplateCommands = ({
 			if (
 				!isCurrentFn() ||
 				owner.controller !== undefined ||
-				registry.get(EditorProjectAtom(project.projectId)) !== project
+				registry.get(StudioProjectAtom(project.projectId)) !== project
 			)
 				return;
 			if (!project.config.templates?.some((entry) => entry.uid === templateUid)) return;

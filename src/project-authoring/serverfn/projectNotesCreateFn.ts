@@ -4,7 +4,7 @@ import { ProjectDataBackend } from "~/project-authoring/service/ProjectDataBacke
 import { Effect } from "effect";
 import { NoteContentSchema } from "~/project-note/schema/NoteContentSchema";
 import { NoteSchema } from "~/project-note/schema/NoteSchema";
-import { executeEditorProjectRepositoryFx } from "~/project-authoring/fx/executeEditorProjectRepositoryFx";
+import { executeStudioProjectRepositoryFx } from "~/project-authoring/fx/executeStudioProjectRepositoryFx";
 import { createServerFn } from "@tanstack/react-start";
 import { BackendRequest } from "~/application-backend/service/BackendRequest";
 import { runLocalBackendFn } from "~/application-backend/runtime/runLocalBackendFn";
@@ -29,7 +29,7 @@ export const projectNotesCreateFn = createServerFn({
 				const backendRequest = yield* BackendRequest;
 				const backend = yield* ProjectDataBackend;
 				const request = data;
-				const result = yield* executeEditorProjectRepositoryFx(
+				const result = yield* executeStudioProjectRepositoryFx(
 					"create-note",
 					backend.ownership,
 					backend.diagnostics,

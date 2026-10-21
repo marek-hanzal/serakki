@@ -1,4 +1,4 @@
-import { useTestEditorProjectSearch } from "~test/authoring-session/support/useTestEditorProjectSearch";
+import { useTestStudioProjectSearch } from "~test/authoring-session/support/useTestStudioProjectSearch";
 import { TestRendererLayer } from "~test/support/layer/TestRendererLayer";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import { RegistryContext, scheduleTask } from "@effect/atom-react";
@@ -16,28 +16,28 @@ import { act } from "react";
 import { createRoot } from "react-dom/client";
 import { afterAll, beforeAll, afterEach, expect, vi } from "vitest";
 
-vi.mock("~/authoring-session/ui/useEditorProject", async () => {
-	const { editorNotesTestProject } = await import(
-		"~test/project-note/support/EditorNotesFixture"
+vi.mock("~/authoring-session/ui/useStudioProject", async () => {
+	const { studioNotesTestProject } = await import(
+		"~test/project-note/support/StudioNotesFixture"
 	);
 	return {
-		useEditorProject: () => editorNotesTestProject,
+		useStudioProject: () => studioNotesTestProject,
 	};
 });
-vi.mock("~/authoring-session/ui/useEditorProjectSearch", async () => {
-	const { editorNotesTestProject } = await import(
-		"~test/project-note/support/EditorNotesFixture"
+vi.mock("~/authoring-session/ui/useStudioProjectSearch", async () => {
+	const { studioNotesTestProject } = await import(
+		"~test/project-note/support/StudioNotesFixture"
 	);
 	return {
-		useEditorProjectSearch: () => useTestEditorProjectSearch(editorNotesTestProject),
+		useStudioProjectSearch: () => useTestStudioProjectSearch(studioNotesTestProject),
 	};
 });
 vi.mock("~/project-note/atom/NoteCommandAtoms", async () => {
-	const { EditorNotesTestCommandAtoms } = await import(
-		"~test/project-note/support/EditorNotesFixture"
+	const { StudioNotesTestCommandAtoms } = await import(
+		"~test/project-note/support/StudioNotesFixture"
 	);
 	return {
-		NoteCommandAtoms: EditorNotesTestCommandAtoms,
+		NoteCommandAtoms: StudioNotesTestCommandAtoms,
 	};
 });
 vi.mock("~/authoring-session/ui/useResourceUrl", () => ({
@@ -45,26 +45,26 @@ vi.mock("~/authoring-session/ui/useResourceUrl", () => ({
 }));
 vi.mock("motion/react", async () => import("~test/ui/support/motionReactMock"));
 // This fixture owns Notes draft blocking; Back's Shell admission is covered by its lifecycle suite.
-vi.mock("~/authoring-shell/ui/EditorHistoryBackButton", () => ({
-	EditorHistoryBackButton: () => null,
+vi.mock("~/authoring-shell/ui/StudioHistoryBackButton", () => ({
+	StudioHistoryBackButton: () => null,
 }));
 
-import { EditorUnsavedChangesOwnerAtom } from "~/authoring-session/atom/EditorUnsavedChangesOwnerAtom";
-import { createEditorUnsavedChangesOwnerFx } from "~/authoring-session/fx/createEditorUnsavedChangesOwnerFx";
+import { StudioUnsavedChangesOwnerAtom } from "~/authoring-session/atom/StudioUnsavedChangesOwnerAtom";
+import { createStudioUnsavedChangesOwnerFx } from "~/authoring-session/fx/createStudioUnsavedChangesOwnerFx";
 
-import { EditorShell } from "~/authoring-shell/ui/EditorShell";
-import { EditorHostNavigationProvider } from "~/authoring-shell/ui/EditorHostNavigationProvider";
-import { createStudioProjectIdArtworkResourceUidDetailNotesViewFn } from "~/editor-entry/ui/createStudioProjectIdArtworkResourceUidDetailNotesViewFn";
-import { createStudioProjectIdEditorItemsItemUidDetailSectionIdViewFn } from "~/editor-entry/ui/createStudioProjectIdEditorItemsItemUidDetailSectionIdViewFn";
-import { StudioProjectIdNotesView as Notes } from "~/editor-entry/ui/StudioProjectIdNotesView";
-import { editorNotesTestState as state } from "~test/project-note/support/EditorNotesFixture";
+import { StudioShell } from "~/authoring-shell/ui/StudioShell";
+import { StudioHostNavigationProvider } from "~/authoring-shell/ui/StudioHostNavigationProvider";
+import { createStudioProjectIdArtworkResourceUidDetailNotesViewFn } from "~/studio-entry/ui/createStudioProjectIdArtworkResourceUidDetailNotesViewFn";
+import { createStudioProjectIdItemsItemUidDetailSectionIdViewFn } from "~/studio-entry/ui/createStudioProjectIdItemsItemUidDetailSectionIdViewFn";
+import { StudioProjectIdNotesView as Notes } from "~/studio-entry/ui/StudioProjectIdNotesView";
+import { studioNotesTestState as state } from "~test/project-note/support/StudioNotesFixture";
 import { TranslationTestProvider } from "~test/support/TranslationTestProvider";
 
 const ArtworkNotesRoute = createStudioProjectIdArtworkResourceUidDetailNotesViewFn(
 	"/desktop/studio/$projectId/artwork/$resourceUid/detail/notes",
 );
-const ItemDetailRoute = createStudioProjectIdEditorItemsItemUidDetailSectionIdViewFn(
-	"/desktop/studio/$projectId/editor/items/$itemUid/detail/$sectionId",
+const ItemDetailRoute = createStudioProjectIdItemsItemUidDetailSectionIdViewFn(
+	"/desktop/studio/$projectId/items/$itemUid/detail/$sectionId",
 );
 
 const cleanups: Array<() => Promise<void>> = [];
@@ -97,7 +97,7 @@ export const createFixtureFn = async (scope: "global" | "item" | "resource" = "g
 	];
 	let projectChangedFn: ((projectId: string) => void) | undefined;
 	vi.stubGlobal("serakki", {
-		editor: {
+		studio: {
 			onProjectChangedFn: (listenerFn: (projectId: string) => void) => {
 				projectChangedFn = listenerFn;
 				return () => {
@@ -109,50 +109,50 @@ export const createFixtureFn = async (scope: "global" | "item" | "resource" = "g
 	const registry = AtomRegistry.make({
 		scheduleTask,
 	});
-	const owner = Effect.runSync(createEditorUnsavedChangesOwnerFx());
-	registry.set(EditorUnsavedChangesOwnerAtom, owner);
+	const owner = Effect.runSync(createStudioUnsavedChangesOwnerFx());
+	registry.set(StudioUnsavedChangesOwnerAtom, owner);
 	const Shell = () => {
 		return (
-			<EditorHostNavigationProvider
+			<StudioHostNavigationProvider
 				value={{
 					leaveFn: async () => undefined,
 				}}
 			>
-				<EditorShell>
+				<StudioShell>
 					<Outlet />
-				</EditorShell>
-			</EditorHostNavigationProvider>
+				</StudioShell>
+			</StudioHostNavigationProvider>
 		);
 	};
 	const rootRoute = createRootRoute();
-	const editor = createRoute({
+	const studio = createRoute({
 		getParentRoute: () => rootRoute,
 		path: "/desktop/studio/$projectId",
 		component: Shell,
 	});
 	const notes = createRoute({
-		getParentRoute: () => editor,
+		getParentRoute: () => studio,
 		path: "notes",
 		component: Notes,
 	});
 	const resourceNotes = createRoute({
-		getParentRoute: () => editor,
+		getParentRoute: () => studio,
 		path: "artwork/$resourceUid/detail/notes",
 		component: ArtworkNotesRoute.component,
 	});
 	const itemNotes = createRoute({
-		getParentRoute: () => editor,
-		path: "editor/items/$itemUid/detail/$sectionId",
+		getParentRoute: () => studio,
+		path: "items/$itemUid/detail/$sectionId",
 		component: ItemDetailRoute.component,
 	});
 	const other = createRoute({
-		getParentRoute: () => editor,
-		path: "editor/items/list",
+		getParentRoute: () => studio,
+		path: "items/list",
 		component: () => <p>Other workspace</p>,
 	});
 	const router = createRouter({
 		routeTree: rootRoute.addChildren([
-			editor.addChildren([
+			studio.addChildren([
 				notes,
 				resourceNotes,
 				itemNotes,
@@ -163,7 +163,7 @@ export const createFixtureFn = async (scope: "global" | "item" | "resource" = "g
 			initialEntries: [
 				{
 					global: "/desktop/studio/project-one/notes",
-					item: "/desktop/studio/project-one/editor/items/water/detail/notes",
+					item: "/desktop/studio/project-one/items/water/detail/notes",
 					resource: "/desktop/studio/project-one/artwork/asset-water/detail/notes",
 				}[scope],
 			],
@@ -188,12 +188,12 @@ export const createFixtureFn = async (scope: "global" | "item" | "resource" = "g
 			</RegistryContext.Provider>,
 		),
 	);
-	await vi.waitFor(() => expect(host.querySelector('[data-ui="EditorNote"]')).not.toBeNull());
+	await vi.waitFor(() => expect(host.querySelector('[data-ui="StudioNote"]')).not.toBeNull());
 	const fieldFn = (mode: "create" | "edit") =>
 		host.querySelector<HTMLTextAreaElement>(
 			mode === "edit"
-				? '[data-ui="EditorNote"] textarea'
-				: '[data-ui="EditorNotesComposer"] textarea',
+				? '[data-ui="StudioNote"] textarea'
+				: '[data-ui="StudioNotesComposer"] textarea',
 		)!;
 	const changeFn = async (mode: "create" | "edit", value: string) =>
 		act(async () => {
@@ -210,7 +210,7 @@ export const createFixtureFn = async (scope: "global" | "item" | "resource" = "g
 		});
 	const editFn = () =>
 		act(async () =>
-			host.querySelector<HTMLButtonElement>('[data-ui="EditorNoteEdit"]')!.click(),
+			host.querySelector<HTMLButtonElement>('[data-ui="StudioNoteEdit"]')!.click(),
 		);
 	return {
 		host,
@@ -228,7 +228,7 @@ export const createFixtureFn = async (scope: "global" | "item" | "resource" = "g
 		clickNoteFn: (label: string) =>
 			act(async () => {
 				const button = Array.from(
-					host.querySelectorAll<HTMLButtonElement>('[data-ui="EditorNote"] button'),
+					host.querySelectorAll<HTMLButtonElement>('[data-ui="StudioNote"] button'),
 				).find((button) => button.textContent === label);
 				if (button === undefined) throw new Error(`Missing Note control: ${label}`);
 				button.click();
@@ -243,8 +243,8 @@ beforeAll(() => {
 afterAll(() => RendererRuntime.dispose());
 
 // Routed action admission is covered by the lifecycle suite; this fixture owns draft/settlement behavior.
-vi.mock("~/authoring-shell/ui/useEditorFormNavigation", () => ({
-	useEditorFormNavigation: () => ({
+vi.mock("~/authoring-shell/ui/useStudioFormNavigation", () => ({
+	useStudioFormNavigation: () => ({
 		canActFn: () => true,
 	}),
 }));

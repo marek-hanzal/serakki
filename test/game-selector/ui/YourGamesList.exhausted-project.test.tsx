@@ -56,9 +56,7 @@ it("keeps a schema-admitted exhausted project openable when its timestamp exceed
 	const card = container.querySelector<HTMLAnchorElement>('[data-ui="YourGamesCardOpen"]');
 	if (card === null) throw new Error("Exhausted project card is missing.");
 	await act(async () => card.click());
-	expect(router.state.location.pathname).toBe(
-		"/desktop/studio/exhausted-project/editor/items/list",
-	);
+	expect(router.state.location.pathname).toBe("/desktop/studio/exhausted-project/items/list");
 	expect(caughtFn).not.toHaveBeenCalled();
 });
 

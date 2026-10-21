@@ -18,12 +18,12 @@ import { ApplicationUserData } from "~/application-data/service/ApplicationUserD
 import { createElectronApplicationUserDataFx } from "~/application-data/fx/createElectronApplicationUserDataFx";
 import { WindowModePreferences } from "~/window-mode/service/WindowModePreferences";
 import { createElectronWindowModePreferencesFx } from "~/window-mode/fx/createElectronWindowModePreferencesFx";
-import { EditorProjectTransfer } from "~/project-authoring/service/EditorProjectTransfer";
-import { createElectronEditorProjectTransferFx } from "~/project-authoring/fx/createElectronEditorProjectTransferFx";
-import { EditorProjectDirectoryHost } from "~/project-authoring/service/EditorProjectDirectoryHost";
-import { createElectronEditorProjectDirectoryHostFx } from "~/project-authoring/fx/createElectronEditorProjectDirectoryHostFx";
-import { EditorBuildExport } from "~/editor-build/service/EditorBuildExport";
-import { createElectronEditorBuildExportFx } from "~/editor-build/fx/createElectronEditorBuildExportFx";
+import { StudioProjectTransfer } from "~/project-authoring/service/StudioProjectTransfer";
+import { createElectronStudioProjectTransferFx } from "~/project-authoring/fx/createElectronStudioProjectTransferFx";
+import { StudioProjectDirectoryHost } from "~/project-authoring/service/StudioProjectDirectoryHost";
+import { createElectronStudioProjectDirectoryHostFx } from "~/project-authoring/fx/createElectronStudioProjectDirectoryHostFx";
+import { StudioBuildExport } from "~/studio-build/service/StudioBuildExport";
+import { createElectronStudioBuildExportFx } from "~/studio-build/fx/createElectronStudioBuildExportFx";
 import { GameDirectorySelection } from "~/game-catalog/service/GameDirectorySelection";
 import { createElectronGameDirectorySelectionFx } from "~/game-catalog/fx/createElectronGameDirectorySelectionFx";
 import { DiagnosticsFiles } from "~/application-diagnostics/service/DiagnosticsFiles";
@@ -75,16 +75,16 @@ const NativeHostLayer = Layer.mergeAll(
 		createElectronWindowModePreferencesFx(() => window.serakki.window),
 	),
 	Layer.effect(
-		EditorProjectTransfer,
-		createElectronEditorProjectTransferFx(() => window.serakki.editor),
+		StudioProjectTransfer,
+		createElectronStudioProjectTransferFx(() => window.serakki.studio),
 	),
 	Layer.effect(
-		EditorProjectDirectoryHost,
-		createElectronEditorProjectDirectoryHostFx(() => window.serakki.editor),
+		StudioProjectDirectoryHost,
+		createElectronStudioProjectDirectoryHostFx(() => window.serakki.studio),
 	),
 	Layer.effect(
-		EditorBuildExport,
-		createElectronEditorBuildExportFx(() => window.serakki.editor),
+		StudioBuildExport,
+		createElectronStudioBuildExportFx(() => window.serakki.studio),
 	),
 	Layer.effect(
 		GameDirectorySelection,

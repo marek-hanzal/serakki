@@ -2,8 +2,8 @@ import { useRef } from "react";
 import { Save, Undo2 } from "lucide-react";
 
 import type { ArtworkCatalogFilterSchema } from "~/artwork-authoring/schema/ArtworkCatalogFilterSchema";
-import { EditorTextarea } from "~/editor-control/ui/EditorTextarea";
-import { useEditorSaveShortcut } from "~/editor-control/ui/useEditorSaveShortcut";
+import { StudioTextarea } from "~/studio-control/ui/StudioTextarea";
+import { useStudioSaveShortcut } from "~/studio-control/ui/useStudioSaveShortcut";
 import { NoteContentMaxLength } from "~/project-note/constant/NoteContentMaxLength";
 import { NoteLinkPickers } from "~/project-note/ui/NoteLinkPickers";
 import { NoteItemLinks } from "~/project-note/ui/NoteItemLinks";
@@ -48,7 +48,7 @@ export const NoteForm = ({
 }) => {
 	const translator = useTranslator();
 	const formRef = useRef<HTMLElement>(null);
-	useEditorSaveShortcut({
+	useStudioSaveShortcut({
 		target: formRef,
 		saveEnabled: canSave,
 		saveFn: onSaveFn,
@@ -57,9 +57,9 @@ export const NoteForm = ({
 		<section
 			ref={formRef}
 			className="grid min-w-0 gap-3"
-			data-ui="EditorNoteForm"
+			data-ui="StudioNoteForm"
 		>
-			<EditorTextarea
+			<StudioTextarea
 				maxLength={NoteContentMaxLength}
 				maxRows={12}
 				minRows={6}

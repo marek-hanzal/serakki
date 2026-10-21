@@ -2,7 +2,7 @@ import { ProjectDataIdSchema } from "~/project-authoring/schema/ProjectDataIdSch
 import { localApplicationMiddleware } from "~/application-backend/middleware/localApplicationMiddleware";
 import { ProjectDataBackend } from "~/project-authoring/service/ProjectDataBackend";
 import { Effect } from "effect";
-import { executeEditorProjectRepositoryFx } from "~/project-authoring/fx/executeEditorProjectRepositoryFx";
+import { executeStudioProjectRepositoryFx } from "~/project-authoring/fx/executeStudioProjectRepositoryFx";
 import { createServerFn } from "@tanstack/react-start";
 import { BackendRequest } from "~/application-backend/service/BackendRequest";
 import { runLocalBackendFn } from "~/application-backend/runtime/runLocalBackendFn";
@@ -21,7 +21,7 @@ export const projectDeleteFn = createServerFn({
 				const backendRequest = yield* BackendRequest;
 				const backend = yield* ProjectDataBackend;
 				const { projectId } = data;
-				const result = yield* executeEditorProjectRepositoryFx(
+				const result = yield* executeStudioProjectRepositoryFx(
 					"delete-project",
 					backend.ownership,
 					backend.diagnostics,

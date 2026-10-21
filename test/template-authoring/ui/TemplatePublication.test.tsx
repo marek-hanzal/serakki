@@ -6,10 +6,10 @@ import { Effect } from "effect";
 import { act, type ComponentProps } from "react";
 import { afterAll, beforeAll, afterEach, beforeEach, expect, it, vi } from "vitest";
 
-import { EditorDraftConflictDialog } from "~/authoring-session/ui/EditorDraftConflictDialog";
-import type { EditorFormSectionPage } from "~/editor-control/ui/EditorFormSectionPage";
-import type { EditorTextControl } from "~/editor-control/ui/EditorTextControl";
-import type { EditorNumberControl } from "~/editor-control/ui/EditorNumberControl";
+import { StudioDraftConflictDialog } from "~/authoring-session/ui/StudioDraftConflictDialog";
+import type { StudioFormSectionPage } from "~/studio-control/ui/StudioFormSectionPage";
+import type { StudioTextControl } from "~/studio-control/ui/StudioTextControl";
+import type { StudioNumberControl } from "~/studio-control/ui/StudioNumberControl";
 import type { BoardGrid } from "~/board-authoring/ui/BoardGrid";
 
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
@@ -18,36 +18,36 @@ import { mountFormFn, projectFn, template } from "./TemplatePublication.test/fix
 
 const controls = vi.hoisted(() => {
 	const state: {
-		page?: ComponentProps<typeof EditorFormSectionPage>;
-		title?: ComponentProps<typeof EditorTextControl>;
-		numbers: Map<string, ComponentProps<typeof EditorNumberControl>>;
+		page?: ComponentProps<typeof StudioFormSectionPage>;
+		title?: ComponentProps<typeof StudioTextControl>;
+		numbers: Map<string, ComponentProps<typeof StudioNumberControl>>;
 		board?: ComponentProps<typeof BoardGrid>;
 	} = {
 		numbers: new Map(),
 	};
 	return state;
 });
-vi.mock("~/editor-control/ui/EditorFormSectionPage", () => ({
-	EditorFormSectionPage: (props: ComponentProps<typeof EditorFormSectionPage>) => {
+vi.mock("~/studio-control/ui/StudioFormSectionPage", () => ({
+	StudioFormSectionPage: (props: ComponentProps<typeof StudioFormSectionPage>) => {
 		controls.page = props;
 		return (
 			<>
-				<EditorDraftConflictDialog confirmation={props.confirmation} />
+				<StudioDraftConflictDialog confirmation={props.confirmation} />
 				{props.notice}
 				{props.children}
 			</>
 		);
 	},
 }));
-vi.mock("~/editor-control/ui/EditorTextControl", () => ({
-	EditorTextControl: (props: ComponentProps<typeof EditorTextControl>) => {
+vi.mock("~/studio-control/ui/StudioTextControl", () => ({
+	StudioTextControl: (props: ComponentProps<typeof StudioTextControl>) => {
 		controls.title = props;
 		return null;
 	},
 }));
 
-vi.mock("~/editor-control/ui/EditorNumberControl", () => ({
-	EditorNumberControl: (props: ComponentProps<typeof EditorNumberControl>) => {
+vi.mock("~/studio-control/ui/StudioNumberControl", () => ({
+	StudioNumberControl: (props: ComponentProps<typeof StudioNumberControl>) => {
 		controls.numbers.set(props.label, props);
 		return null;
 	},
@@ -131,7 +131,7 @@ it("confirms a template write against fresh config while preserving an externall
 	});
 	const save = Array.from(
 		fixture.host.querySelectorAll<HTMLButtonElement>(
-			'[data-ui="EditorDraftConflictDialog"] button',
+			'[data-ui="StudioDraftConflictDialog"] button',
 		),
 	).find((button) => button.textContent === "Save");
 	if (save === undefined) throw new Error("Missing conflict Save.");

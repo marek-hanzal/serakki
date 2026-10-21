@@ -1,15 +1,15 @@
-import { useStudioEntry } from "~/editor-entry/ui/useStudioEntry";
+import { useStudioEntry } from "~/studio-entry/ui/useStudioEntry";
 import { Plus } from "lucide-react";
 import { type ReactNode, useMemo } from "react";
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
-import { EditorItemThumbnail } from "~/authoring-form/ui/EditorItemThumbnail";
-import { useEditorItemSearchOptions } from "~/authoring-form/ui/useEditorItemSearchOptions";
+import { StudioItemThumbnail } from "~/authoring-form/ui/StudioItemThumbnail";
+import { useStudioItemSearchOptions } from "~/authoring-form/ui/useStudioItemSearchOptions";
 import { BoardItemPicker } from "~/board-authoring/ui/BoardItemPicker";
 import type { BoardGridCell } from "~/board-authoring/type/BoardGridCell";
 import type { BoardGridPosition } from "~/board-authoring/type/BoardGridPosition";
 import { useBoardGridEditController } from "~/board-authoring/ui/useBoardGridEditController";
 import { useBoardGridViewportController } from "~/board-authoring/ui/useBoardGridViewportController";
-import { EditorNumberControl } from "~/editor-control/ui/EditorNumberControl";
+import { StudioNumberControl } from "~/studio-control/ui/StudioNumberControl";
 import { readDataUiFn } from "~/ui/fn/readDataUiFn";
 import { ButtonLink } from "~/ui/ui/ButtonLink";
 
@@ -41,7 +41,7 @@ const BoardGridCellContent = ({
 		{resourceUids === undefined ? (
 			empty
 		) : (
-			<EditorItemThumbnail
+			<StudioItemThumbnail
 				className="absolute inset-[11%] size-[78%] border-0 bg-transparent"
 				resourceUids={resourceUids}
 				size="sm"
@@ -81,7 +81,7 @@ const BoardGridSlot = ({
 		title={item?.title || item?.uid}
 		type="button"
 		{...readDataUiFn({
-			dataUi: "EditorBoardGridSlot",
+			dataUi: "StudioBoardGridSlot",
 			state: {
 				dragSource: isDragSource,
 				dragTarget: isDragTarget,
@@ -142,13 +142,13 @@ const BoardGridSurface = ({
 	return (
 		<div
 			className="min-w-0 max-w-full overflow-x-auto"
-			data-ui="EditorBoardGrid"
+			data-ui="StudioBoardGrid"
 			data-mode={edit === undefined ? "detail" : "edit"}
 		>
 			{width > windowSize || height > windowSize ? (
 				<div
 					className="mb-3 grid gap-3"
-					data-ui="EditorBoardGridWindow"
+					data-ui="StudioBoardGridWindow"
 				>
 					<p className="text-sm text-subtle">
 						{width} × {height} · X {origin.x}–{origin.x + visibleWidth - 1} · Y{" "}
@@ -156,7 +156,7 @@ const BoardGridSurface = ({
 					</p>
 					<div className="flex gap-3">
 						{width > windowSize ? (
-							<EditorNumberControl
+							<StudioNumberControl
 								label="X"
 								max={width - windowSize}
 								min={0}
@@ -166,7 +166,7 @@ const BoardGridSurface = ({
 							/>
 						) : null}
 						{height > windowSize ? (
-							<EditorNumberControl
+							<StudioNumberControl
 								label="Y"
 								max={height - windowSize}
 								min={0}
@@ -180,7 +180,7 @@ const BoardGridSurface = ({
 			) : null}
 			<div
 				className="mx-auto grid overflow-hidden border border-line bg-surface/78"
-				data-ui="EditorBoardGridSurface"
+				data-ui="StudioBoardGridSurface"
 				ref={edit?.gridRef}
 				style={{
 					gridTemplateColumns: `repeat(${Math.max(1, visibleWidth)}, minmax(0, 1fr))`,
@@ -209,7 +209,7 @@ const BoardGridSurface = ({
 								className={`${className} hover:shadow-[inset_0_0_0_1px_var(--ak-accent)]`}
 								data-item-uid={item.uid}
 								{...readDataUiFn({
-									dataUi: "EditorBoardGridSlot",
+									dataUi: "StudioBoardGridSlot",
 									state: {
 										alternate: ((position.x % 2) + (position.y % 2)) % 2 === 1,
 									},
@@ -221,7 +221,7 @@ const BoardGridSurface = ({
 									sectionId: "identity",
 								}}
 								title={item.title || item.uid}
-								to="./editor/items/$itemUid/detail/$sectionId"
+								to="./items/$itemUid/detail/$sectionId"
 							>
 								{content}
 							</ButtonLink>
@@ -229,7 +229,7 @@ const BoardGridSurface = ({
 							<div
 								className={className}
 								{...readDataUiFn({
-									dataUi: "EditorBoardGridSlot",
+									dataUi: "StudioBoardGridSlot",
 									state: {
 										alternate: ((position.x % 2) + (position.y % 2)) % 2 === 1,
 									},
@@ -279,7 +279,7 @@ const BoardGridDragPreview = ({
 }) => (
 	<div
 		className="pointer-events-none fixed top-0 left-0 z-[90] grid [container-type:inline-size] place-items-center rounded-lg border border-accent bg-surface-raised/95 text-foreground shadow-2xl"
-		data-ui="EditorBoardGridDragPreview"
+		data-ui="StudioBoardGridDragPreview"
 		style={{
 			transform: `translate3d(${clientX + 12}px, ${clientY + 12}px, 0)`,
 			width: cellSize,
@@ -297,7 +297,7 @@ const BoardGridEdit = ({
 	onCellsChangeFn,
 	width,
 }: BoardGridEditProps) => {
-	const { items } = useEditorItemSearchOptions();
+	const { items } = useStudioItemSearchOptions();
 	const {
 		gridRef,
 		dragVisual,

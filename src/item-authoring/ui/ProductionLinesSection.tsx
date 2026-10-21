@@ -5,8 +5,8 @@ import { duplicateLineFn } from "~/production-authoring/fn/duplicateLineFn";
 import { setLineMarkerFn } from "~/production-authoring/fn/setLineMarkerFn";
 import { ProductionLineOption } from "~/production-authoring/ui/ProductionLineOption";
 import { LineFields } from "~/production-authoring/ui/LineFields";
-import { EditorCollectionSelector } from "~/editor-control/ui/EditorCollectionSelector";
-import { EditorFormSection } from "~/editor-control/ui/EditorFormSection";
+import { StudioCollectionSelector } from "~/studio-control/ui/StudioCollectionSelector";
+import { StudioFormSection } from "~/studio-control/ui/StudioFormSection";
 import { readCapabilityRelatedTermsFn } from "~/item-authoring/fn/readCapabilityRelatedTermsFn";
 import { useFormSession } from "~/item-authoring/ui/useFormSession";
 import { useFormValidationFocus } from "~/item-authoring/ui/useFormValidationFocus";
@@ -18,24 +18,24 @@ const LineSections = {
 	manual: {
 		section: "production",
 		trigger: "manual",
-		dataUi: "EditorProductionLinesCollection",
+		dataUi: "StudioProductionLinesCollection",
 	},
 	interval: {
 		section: "interval",
 		trigger: "clock-interval",
-		dataUi: "EditorIntervalLinesCollection",
+		dataUi: "StudioIntervalLinesCollection",
 	},
 	lifetime: {
 		section: "lifetime",
 		trigger: "item-termination",
 		terminationCause: "expired",
-		dataUi: "EditorLifetimeLinesCollection",
+		dataUi: "StudioLifetimeLinesCollection",
 	},
 	units: {
 		section: "units",
 		trigger: "item-termination",
 		terminationCause: "depleted",
-		dataUi: "EditorUnitLinesCollection",
+		dataUi: "StudioUnitLinesCollection",
 	},
 } as const;
 
@@ -91,7 +91,7 @@ export const ProductionLinesSection = ({
 		]);
 	};
 	return (
-		<EditorFormSection
+		<StudioFormSection
 			description={description}
 			title={title}
 		>
@@ -100,7 +100,7 @@ export const ProductionLinesSection = ({
 				mode="array"
 			>
 				{(linesField) => (
-					<EditorCollectionSelector
+					<StudioCollectionSelector
 						dataUi={section.dataUi}
 						count={lines.length}
 						itemLabelFn={(index) =>
@@ -169,9 +169,9 @@ export const ProductionLinesSection = ({
 								}
 							/>
 						)}
-					</EditorCollectionSelector>
+					</StudioCollectionSelector>
 				)}
 			</form.AppField>
-		</EditorFormSection>
+		</StudioFormSection>
 	);
 };

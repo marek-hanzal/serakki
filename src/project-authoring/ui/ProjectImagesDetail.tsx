@@ -2,9 +2,9 @@ import { MediaImage } from "~/resource-delivery/ui/MediaImage";
 import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
 import { CircleHelp } from "lucide-react";
 
-import { EditorResourceThumbnail } from "~/authoring-form/ui/EditorResourceThumbnail";
+import { StudioResourceThumbnail } from "~/authoring-form/ui/StudioResourceThumbnail";
 import { useResourceUrl } from "~/authoring-session/ui/useResourceUrl";
-import { EditorRootCard } from "~/authoring-shell/ui/EditorRootCard";
+import { StudioRootCard } from "~/authoring-shell/ui/StudioRootCard";
 import { ProjectAvatarKeys } from "~/project-authoring/constant/ProjectAvatarKeys";
 
 import { useTranslator } from "~/translation/ui/useTranslator";
@@ -21,11 +21,11 @@ export const ProjectImagesDetail = ({
 	return (
 		<div
 			className="grid gap-6"
-			data-ui="EditorProjectImagesDetail"
+			data-ui="StudioProjectImagesDetail"
 		>
-			<EditorRootCard
+			<StudioRootCard
 				className="justify-items-center"
-				dataUi="EditorProjectHeroDetailCard"
+				dataUi="StudioProjectHeroDetailCard"
 			>
 				{heroUrl === undefined ? (
 					<span className="font-mono text-sm text-muted">{heroResourceUid}</span>
@@ -37,19 +37,19 @@ export const ProjectImagesDetail = ({
 						draggable={false}
 					/>
 				)}
-			</EditorRootCard>
+			</StudioRootCard>
 			<hr className="border-line/70" />
-			<EditorRootCard dataUi="EditorProjectAvatarsDetailCard">
+			<StudioRootCard dataUi="StudioProjectAvatarsDetailCard">
 				<ul
 					className="grid grid-cols-4 gap-3"
-					data-ui="EditorProjectAvatarGrid"
+					data-ui="StudioProjectAvatarGrid"
 				>
 					{ProjectAvatarKeys.map((slot) => {
 						const resourceUid = project.config.resources[slot];
 						return (
 							<li
 								className="grid min-w-0 gap-2 rounded-xl border border-line bg-surface/60 p-3"
-								data-ui="EditorProjectAvatarSlot"
+								data-ui="StudioProjectAvatarSlot"
 								data-avatar-slot={slot}
 								key={slot}
 							>
@@ -57,7 +57,7 @@ export const ProjectImagesDetail = ({
 									{resourceUid === undefined ? (
 										<CircleHelp className="size-8 text-muted" />
 									) : (
-										<EditorResourceThumbnail
+										<StudioResourceThumbnail
 											resourceUid={resourceUid}
 											size="lg"
 										/>
@@ -71,7 +71,7 @@ export const ProjectImagesDetail = ({
 						);
 					})}
 				</ul>
-			</EditorRootCard>
+			</StudioRootCard>
 		</div>
 	);
 };

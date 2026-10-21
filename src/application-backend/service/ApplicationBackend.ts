@@ -6,7 +6,7 @@ import type { LauncherPreferences } from "~/installed-game/service/LauncherPrefe
 import type { GameSaveStorage } from "~/game-persistence/service/GameSaveStorage";
 import type { GameBackend } from "~/game-catalog/service/GameBackend";
 import type { ProjectDataBackend } from "~/project-authoring/service/ProjectDataBackend";
-import type { EditorProjectServiceOwnership } from "~/project-authoring/service/EditorProjectServiceOwnership";
+import type { StudioProjectServiceOwnership } from "~/project-authoring/service/StudioProjectServiceOwnership";
 import type { DiagnosticLog } from "~/application-diagnostics/service/DiagnosticLog";
 import type { GameIncidentWriteSchema } from "~/game-incident/schema/GameIncidentWriteSchema";
 
@@ -15,7 +15,7 @@ export interface ApplicationBackend {
 	readonly games: GameBackend;
 	readonly saves: GameSaveStorage;
 	readonly projectBackend: ProjectDataBackend;
-	readonly editorProjects: EditorProjectServiceOwnership;
+	readonly studioProjects: StudioProjectServiceOwnership;
 	readonly appearancePreferences: AppearancePreferences;
 	readonly cheatPreferences: CheatAvailabilityPreferences;
 	readonly soundPreferences: SoundPreferences;

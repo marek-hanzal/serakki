@@ -2,7 +2,7 @@ import { ProjectDataResourceSchema } from "~/project-authoring/schema/ProjectDat
 import { localApplicationMiddleware } from "~/application-backend/middleware/localApplicationMiddleware";
 import { ProjectDataBackend } from "~/project-authoring/service/ProjectDataBackend";
 import { Effect } from "effect";
-import { executeEditorProjectRepositoryFx } from "~/project-authoring/fx/executeEditorProjectRepositoryFx";
+import { executeStudioProjectRepositoryFx } from "~/project-authoring/fx/executeStudioProjectRepositoryFx";
 import { serializeProjectFn } from "~/project-authoring/fn/serializeProjectFn";
 import { createServerFn } from "@tanstack/react-start";
 import { BackendRequest } from "~/application-backend/service/BackendRequest";
@@ -22,7 +22,7 @@ export const projectResourcesDeleteFn = createServerFn({
 				const backendRequest = yield* BackendRequest;
 				const backend = yield* ProjectDataBackend;
 				const request = data;
-				const result = yield* executeEditorProjectRepositoryFx(
+				const result = yield* executeStudioProjectRepositoryFx(
 					"delete-resource",
 					backend.ownership,
 					backend.diagnostics,

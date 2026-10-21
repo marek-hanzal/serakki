@@ -5,9 +5,9 @@ import * as AsyncResult from "effect/reactivity/AsyncResult";
 
 import { createFreshProjectFx } from "~/project-authoring/fx/createFreshProjectFx";
 import { ProjectRepository } from "~/project-authoring/service/ProjectRepository";
-import { EditorProjectTransfer } from "~/project-authoring/service/EditorProjectTransfer";
-import { EditorProjectDirectoryHost } from "~/project-authoring/service/EditorProjectDirectoryHost";
-import { EditorProjectDirectories } from "~/project-authoring/service/EditorProjectDirectories";
+import { StudioProjectTransfer } from "~/project-authoring/service/StudioProjectTransfer";
+import { StudioProjectDirectoryHost } from "~/project-authoring/service/StudioProjectDirectoryHost";
+import { StudioProjectDirectories } from "~/project-authoring/service/StudioProjectDirectories";
 import { ProjectRepositoryError } from "~/project-authoring/error/ProjectRepositoryError";
 import { ProjectCatalogAtom } from "~/project-authoring/atom/ProjectCatalogAtom";
 import { RendererCommandRuntime } from "~/application-runtime/atom/RendererCommandRuntime";
@@ -78,14 +78,14 @@ const RunnerAtom = RendererCommandRuntime.atom((get) => {
 				({ root }) =>
 					Effect.gen(function* () {
 						const directories = Option.getOrUndefined(
-							yield* Effect.serviceOption(EditorProjectDirectories),
+							yield* Effect.serviceOption(StudioProjectDirectories),
 						);
 						yield* directories?.dismissInvalidProjectFx?.(root) ??
 							Effect.fail(
 								new ProjectRepositoryError({
 									operation: "dismiss-invalid-project",
 									message:
-										"Removing blocked projects is unavailable in this Editor.",
+										"Removing blocked projects is unavailable in this Studio.",
 								}),
 							);
 						yield* Atom.set(ProjectCatalogAtom, {
@@ -102,14 +102,14 @@ const RunnerAtom = RendererCommandRuntime.atom((get) => {
 				() =>
 					Effect.gen(function* () {
 						const transfer = Option.getOrUndefined(
-							yield* Effect.serviceOption(EditorProjectTransfer),
+							yield* Effect.serviceOption(StudioProjectTransfer),
 						);
 						const project = yield* transfer?.importJsonDirectoryFx ??
 							Effect.fail(
 								new ProjectRepositoryError({
 									operation: "import-json-directory",
 									message:
-										"Importing project source is unavailable in this Editor.",
+										"Importing project source is unavailable in this Studio.",
 								}),
 							);
 						return project !== null;
@@ -121,13 +121,13 @@ const RunnerAtom = RendererCommandRuntime.atom((get) => {
 				},
 				({ root }) =>
 					Effect.gen(function* () {
-						const host = yield* EditorProjectDirectoryHost;
+						const host = yield* StudioProjectDirectoryHost;
 						yield* host.openProjectDirectoryFx?.(root) ??
 							Effect.fail(
 								new ProjectRepositoryError({
 									operation: "open-project-directory",
 									message:
-										"Opening project folders is unavailable in this Editor.",
+										"Opening project folders is unavailable in this Studio.",
 								}),
 							);
 						return false;

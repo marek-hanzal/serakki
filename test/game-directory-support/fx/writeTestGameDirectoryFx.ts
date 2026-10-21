@@ -6,7 +6,7 @@ import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { readGameResourceUsagesFn } from "~/game-config-resource/fn/readGameResourceUsagesFn";
 import { readGameResourcePathFn } from "~/game-config-resource/fn/readGameResourcePathFn";
 
-/** A synthetic compiled artifact; no Editor files are needed for Game admission. */
+/** A synthetic compiled artifact; no Studio files are needed for Game admission. */
 export const writeTestGameDirectoryFx = Effect.fn("writeTestGameDirectoryFx")(function* (
 	root: string,
 	config: GameConfigSchema.Type,

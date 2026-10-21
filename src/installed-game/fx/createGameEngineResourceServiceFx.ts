@@ -1592,17 +1592,17 @@ export const createGameEngineResourceServiceFx = Effect.fn("createGameEngineReso
 				),
 			);
 
-			const prepareEditorHandoffFx: GameEngineResourceFx.Service["prepareEditorHandoffFx"] =
-				Effect.fn("GameEngineResourceFx.prepareEditorHandoffFx")(() =>
+			const prepareStudioHandoffFx: GameEngineResourceFx.Service["prepareStudioHandoffFx"] =
+				Effect.fn("GameEngineResourceFx.prepareStudioHandoffFx")(() =>
 					Effect.suspend(() => {
 						const retryAfterFx = (operationFx: Effect.Effect<void, unknown, never>) =>
-							Effect.exit(operationFx).pipe(Effect.andThen(prepareEditorHandoffFx));
+							Effect.exit(operationFx).pipe(Effect.andThen(prepareStudioHandoffFx));
 						return withLifecycleLockFx(
 							Ref.get(stateRef).pipe(
 								Effect.map(
 									(
 										state,
-									): GameEngineResourceFx.Service["prepareEditorHandoffFx"] => {
+									): GameEngineResourceFx.Service["prepareStudioHandoffFx"] => {
 										return match(state)
 											.with(
 												{
@@ -1634,7 +1634,7 @@ export const createGameEngineResourceServiceFx = Effect.fn("createGameEngineReso
 												},
 												(state) =>
 													beginCancellationFx(state.owner, true).pipe(
-														Effect.andThen(prepareEditorHandoffFx),
+														Effect.andThen(prepareStudioHandoffFx),
 													),
 											)
 											.with(
@@ -1722,7 +1722,7 @@ export const createGameEngineResourceServiceFx = Effect.fn("createGameEngineReso
 					Effect.uninterruptible,
 				),
 				currentFx: readCurrentFx(),
-				prepareEditorHandoffFx,
+				prepareStudioHandoffFx,
 				acquireLeaseFx,
 				adoptLeaseFx,
 				claimForCloseFx,

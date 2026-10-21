@@ -9,7 +9,7 @@ import {
 	type RefObject,
 } from "react";
 
-import { useEditorProjectSearch } from "~/authoring-session/ui/useEditorProjectSearch";
+import { useStudioProjectSearch } from "~/authoring-session/ui/useStudioProjectSearch";
 import { ProjectAvatarKeys } from "~/project-authoring/constant/ProjectAvatarKeys";
 import type { ProjectResourceSchema } from "~/project-authoring/schema/ProjectResourceSchema";
 import { useProjectFormSession } from "~/project-authoring/ui/useProjectFormSession";
@@ -40,7 +40,7 @@ export const useProjectImagesSectionController = ({
 	initialAvatarIndex,
 }: useProjectImagesSectionController.Props): useProjectImagesSectionController.Output => {
 	const { form, project, canEditFn } = useProjectFormSession();
-	const search = useEditorProjectSearch();
+	const search = useStudioProjectSearch();
 	const searchFn = useCallback(
 		(query: string) => search.searchResourcesFn("image", query).map(({ uid }) => uid),
 		[
@@ -102,7 +102,7 @@ export const useProjectImagesSectionController = ({
 		if (grid === null || !grid.isConnected) return;
 		if (Effect.runSync(readTopOverlayFx(grid.ownerDocument)) !== undefined) return;
 		const target = grid.querySelector<HTMLButtonElement>(
-			`[data-ui="EditorProjectAvatarSelect"][data-avatar-slot="${slot}"]`,
+			`[data-ui="StudioProjectAvatarSelect"][data-avatar-slot="${slot}"]`,
 		);
 		if (
 			target === null ||

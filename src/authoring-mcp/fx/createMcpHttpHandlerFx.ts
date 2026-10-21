@@ -1,4 +1,4 @@
-import type { EditorMcpProjectExecution } from "~/authoring-mcp/type/EditorMcpProjectExecution";
+import type { StudioMcpProjectExecution } from "~/authoring-mcp/type/StudioMcpProjectExecution";
 import { createMcpDiagnosticHandlerFx } from "~/authoring-mcp/fx/createMcpDiagnosticHandlerFx";
 import { readArtworkPreviewFx } from "~/authoring-mcp/fx/readArtworkPreviewFx";
 import { readArtworkAtlasFx } from "~/authoring-mcp/fx/readArtworkAtlasFx";
@@ -9,9 +9,9 @@ import { toNodeHandler } from "@modelcontextprotocol/node";
 import { createMcpHandler, type McpHttpHandler } from "@modelcontextprotocol/server";
 import { Effect } from "effect";
 import { match } from "ts-pattern";
-import type { EditorMcpStatusSchema } from "~/authoring-mcp/schema/EditorMcpStatusSchema";
+import type { StudioMcpStatusSchema } from "~/authoring-mcp/schema/StudioMcpStatusSchema";
 
-import type { EditorProjectServiceOwnership } from "~/project-authoring/service/EditorProjectServiceOwnership";
+import type { StudioProjectServiceOwnership } from "~/project-authoring/service/StudioProjectServiceOwnership";
 import { createServerFx } from "~/authoring-mcp/fx/createServerFx";
 
 type NodeMcpHandler = (request: IncomingMessage, response: ServerResponse) => void;
@@ -25,14 +25,14 @@ interface McpHttpHandlerOwnership {
 }
 
 export namespace createMcpHttpHandlerFx {
-	export interface Props extends EditorMcpProjectExecution {
+	export interface Props extends StudioMcpProjectExecution {
 		readonly writeMcpLogFx?: (
 			record: createMcpDiagnosticHandlerFx.Record,
 		) => Effect.Effect<void, unknown, never>;
-		readonly editor: EditorProjectServiceOwnership;
+		readonly studio: StudioProjectServiceOwnership;
 		readonly notifyProjectChangedFn: (projectId: string) => void;
 		readonly readProjectContextFn: () => string | undefined;
-		readonly readLocalStatusFn: () => EditorMcpStatusSchema.Type;
+		readonly readLocalStatusFn: () => StudioMcpStatusSchema.Type;
 
 		readonly runPromiseFn: <Value, Error>(
 			effect: Effect.Effect<Value, Error, never>,
@@ -182,7 +182,7 @@ const readArtworkAtlasInputFn = (
 /** Owns MCP request routing on the application's existing HTTP listener. */
 export const createMcpHttpHandlerFx = Effect.fn("createMcpHttpHandlerFx")(function* ({
 	writeMcpLogFx,
-	editor,
+	studio,
 	boardCommandFx,
 	refreshProjectFx,
 	notifyProjectChangedFn,
@@ -204,7 +204,7 @@ export const createMcpHttpHandlerFx = Effect.fn("createMcpHttpHandlerFx")(functi
 	>();
 	const storeBoardScreenshotFn = (projectId: string, dataUrl: string) => {
 		if (readProjectContextFn() !== projectId)
-			throw new Error("The Editor project changed before its screenshot was published.");
+			throw new Error("The Studio project changed before its screenshot was published.");
 		if (dataUrl.length > maxBoardScreenshotBytes * 1.4 + 100)
 			throw new Error("The Board screenshot exceeds the PNG byte limit.");
 		const match = /^data:image\/png;base64,([A-Za-z0-9+/]+={0,2})$/u.exec(dataUrl);
@@ -225,12 +225,12 @@ export const createMcpHttpHandlerFx = Effect.fn("createMcpHttpHandlerFx")(functi
 		};
 	};
 	const readLocalConnectionFn = () => {
-		if (editor.type === "unavailable")
+		if (studio.type === "unavailable")
 			return {
 				status: "unavailable",
-				code: "EDITOR_STORAGE_UNAVAILABLE",
-				message: "Editor project storage is unavailable.",
-				action: "Check application diagnostics and restore Editor storage before enabling MCP.",
+				code: "STUDIO_STORAGE_UNAVAILABLE",
+				message: "Studio project storage is unavailable.",
+				action: "Check application diagnostics and restore Studio storage before enabling MCP.",
 			};
 		const status = readLocalStatusFn();
 		if (status.type === "unavailable")
@@ -238,20 +238,20 @@ export const createMcpHttpHandlerFx = Effect.fn("createMcpHttpHandlerFx")(functi
 				status: "unavailable",
 				code: "MCP_INITIALIZATION_FAILED",
 				message: "The local MCP handler could not initialize.",
-				action: "Check application diagnostics, then retry Local MCP in Editor > MCP.",
+				action: "Check application diagnostics, then retry Local MCP in Studio > MCP.",
 			};
 		if (status.type === "ready" && nodeHandlerFn !== undefined)
 			return {
 				status: "ready",
 				code: "MCP_READY",
 				message: "Local MCP is ready.",
-				action: "Connect to /api/mcp; open an Editor project to use project tools.",
+				action: "Connect to /api/mcp; open a Studio project to use project tools.",
 			};
 		return {
 			status: "disabled",
 			code: "MCP_DISABLED",
 			message: "Local MCP is disabled.",
-			action: "Enable Local MCP in Editor > MCP.",
+			action: "Enable Local MCP in Studio > MCP.",
 		};
 	};
 
@@ -269,7 +269,7 @@ export const createMcpHttpHandlerFx = Effect.fn("createMcpHttpHandlerFx")(functi
 	});
 	const ensureStartedFx = Effect.gen(function* () {
 		if (nodeHandlerFn !== undefined) return;
-		if (editor.type === "unavailable") return yield* Effect.fail(new Error(editor.message));
+		if (studio.type === "unavailable") return yield* Effect.fail(new Error(studio.message));
 		const factory = yield* createServerFx({
 			boardCommandFx,
 			refreshProjectFx,
@@ -279,7 +279,7 @@ export const createMcpHttpHandlerFx = Effect.fn("createMcpHttpHandlerFx")(functi
 					: (body) =>
 							writeMcpLogFx({
 								level: "warning",
-								message: "Editor MCP artwork download rejected",
+								message: "Studio MCP artwork download rejected",
 								body,
 							}),
 			storeBoardScreenshotFn,
@@ -287,13 +287,13 @@ export const createMcpHttpHandlerFx = Effect.fn("createMcpHttpHandlerFx")(functi
 			readProjectContextFn,
 			readPreviewFx: (projectId, artworkId) =>
 				readArtworkPreviewFx({
-					repository: editor.repository,
+					repository: studio.repository,
 					projectId,
 					artworkId,
 				}),
 			readAtlasFx: (projectId, artworks) =>
 				readArtworkAtlasFx({
-					repository: editor.repository,
+					repository: studio.repository,
 					projectId,
 					artworks,
 				}),
@@ -308,7 +308,7 @@ export const createMcpHttpHandlerFx = Effect.fn("createMcpHttpHandlerFx")(functi
 					origin.protocol.slice(0, -1);
 				return new URL(`${protocol}://${host}`).origin;
 			},
-			repository: editor.repository,
+			repository: studio.repository,
 			runPromiseFn,
 		});
 		const handler = createMcpHandler(factory.create);
@@ -322,14 +322,14 @@ export const createMcpHttpHandlerFx = Effect.fn("createMcpHttpHandlerFx")(functi
 						runPromiseFn,
 					});
 		const sdkNodeHandlerFn = toNodeHandler(observedHandler, {
-			onerror: (error) => console.error("Serakki editor MCP request failed.", error),
+			onerror: (error) => console.error("Serakki Studio MCP request failed.", error),
 		});
 		const boundNodeHandlerFn: NodeMcpHandler = (request, response) => {
 			// The Node/Fetch bridge can close the response while the SDK awaits a tool.
 			// Own the adapter promise until the exchange settles.
 			void sdkNodeHandlerFn(request, response).catch((error) => {
 				if (response.destroyed) return;
-				console.error("Serakki editor MCP response failed.", error);
+				console.error("Serakki Studio MCP response failed.", error);
 				response.destroy();
 			});
 		};
@@ -359,12 +359,12 @@ export const createMcpHttpHandlerFx = Effect.fn("createMcpHttpHandlerFx")(functi
 					>(
 						imageRequest.kind === "preview"
 							? readArtworkPreviewFx({
-									repository: editor.repository,
+									repository: studio.repository,
 									projectId,
 									artworkId: decodeURIComponent(imageRequest.encodedId),
 								})
 							: readArtworkAtlasFx({
-									repository: editor.repository,
+									repository: studio.repository,
 									projectId,
 									artworks: imageRequest.artworks,
 								}),
@@ -448,7 +448,7 @@ export const createMcpHttpHandlerFx = Effect.fn("createMcpHttpHandlerFx")(functi
 			void mcpHandler
 				?.close()
 				.catch((error) =>
-					console.error("Serakki editor MCP handler could not close.", error),
+					console.error("Serakki Studio MCP handler could not close.", error),
 				);
 			mcpHandler = undefined;
 			nodeHandlerFn = undefined;

@@ -223,7 +223,7 @@ locals {
     "/api/mcp",
     "/api/mcp/status",
     "/api/events",
-    "/api/editor/cli-import",
+    "/api/studio/cli-import",
     "/api/oauth/authorize",
     "/api/oauth/token",
     "/api/oauth/register",

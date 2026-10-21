@@ -29,8 +29,8 @@ it("records pre-callback admission and stale tool errors without authored inputs
 	await expect
 		.poll(() => records.some((record) => record.body.includes('Unrecognized key: "kinds"')))
 		.toBe(true);
-	const start = records.find((record) => record.message === "Editor MCP tool started")!;
-	const end = records.find((record) => record.message === "Editor MCP tool completed")!;
+	const start = records.find((record) => record.message === "Studio MCP tool started")!;
+	const end = records.find((record) => record.message === "Studio MCP tool completed")!;
 	expect(end.body.split("\n")[0]).toBe(start.body.split("\n")[0]);
 	await expect(
 		client.callTool({
@@ -56,7 +56,7 @@ it("records pre-callback admission and stale tool errors without authored inputs
 		.poll(() =>
 			records
 				.slice(beforeSchema)
-				.some((record) => record.message === "Editor MCP tool completed"),
+				.some((record) => record.message === "Studio MCP tool completed"),
 		)
 		.toBe(true);
 	expect(JSON.stringify(records)).not.toContain('"querySchema":');
@@ -121,10 +121,10 @@ it("stops pending response observation on close without recording a false comple
 	await response.body?.cancel();
 	await expect
 		.poll(() =>
-			records.some((record) => record.message === "Editor MCP response observation failed"),
+			records.some((record) => record.message === "Studio MCP response observation failed"),
 		)
 		.toBe(true);
-	expect(records.some((record) => record.message === "Editor MCP tool completed")).toBe(false);
+	expect(records.some((record) => record.message === "Studio MCP tool completed")).toBe(false);
 });
 
 it("caps diagnostic capture without truncating the response delivered to the client", async () => {
@@ -259,9 +259,9 @@ it("bounds error capture while preserving the client response and omitting priva
 		);
 		expect(await response.json()).toEqual(payload);
 		await expect
-			.poll(() => records.some((record) => record.message === "Editor MCP tool completed"))
+			.poll(() => records.some((record) => record.message === "Studio MCP tool completed"))
 			.toBe(true);
-		const end = records.find((record) => record.message === "Editor MCP tool completed");
+		const end = records.find((record) => record.message === "Studio MCP tool completed");
 		expect(end?.body.length).toBeLessThan(17000);
 		expect(JSON.stringify(records)).not.toContain("PRIVATE_IMAGE");
 		expect(JSON.stringify(records)).not.toContain("PRIVATE_INPUT");

@@ -51,14 +51,14 @@ it("rejects a delayed MCP context body after reconnect while the finite session 
 		duplex: "half",
 	};
 	try {
-		const pending = api.fetch(new Request("http://localhost/api/editor-mcp/context/set", init));
+		const pending = api.fetch(new Request("http://localhost/api/studio-mcp/context/set", init));
 		await input.reading;
 		const current = clients.connectFn(id);
 		input.releaseFn();
 		expect((await pending).status).toBe(409);
 		expect(setContextFn).not.toHaveBeenCalled();
 		expect(clients.isActiveFn(id)).toBe(true);
-		const accepted = await api.request("/api/editor-mcp/context/set", {
+		const accepted = await api.request("/api/studio-mcp/context/set", {
 			method: "POST",
 			headers: {
 				...init.headers,

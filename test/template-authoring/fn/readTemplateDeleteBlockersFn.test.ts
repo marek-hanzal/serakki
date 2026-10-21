@@ -7,7 +7,7 @@ import {
 	createLine,
 	createProducerItem,
 } from "~test/game-config-validation/support/gameValidationTestSource";
-import { editorTestConfig } from "~test/project-authoring/support/editorTestPayload";
+import { studioTestConfig } from "~test/project-authoring/support/studioTestPayload";
 
 it("blocks deleting a generated-room template referenced by a Line, merge output and receiver transport", () => {
 	const space = {
@@ -32,7 +32,7 @@ it("blocks deleting a generated-room template referenced by a Line, merge output
 		},
 	]);
 	const config = GameConfigSchema.parse({
-		...editorTestConfig,
+		...studioTestConfig,
 		items: {
 			A: {
 				...createProducerItem({

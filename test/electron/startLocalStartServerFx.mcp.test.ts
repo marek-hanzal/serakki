@@ -7,9 +7,9 @@ import { Client, StreamableHTTPClientTransport } from "@modelcontextprotocol/cli
 import { toFetchHandler } from "srvx/node";
 import { afterEach, expect, it, vi } from "vitest";
 import { startLocalStartServerFx } from "~electron/main/startLocalStartServerFx";
-import { createEditorMcpOwnershipFx } from "~/authoring-mcp/fx/createEditorMcpOwnershipFx";
+import { createStudioMcpOwnershipFx } from "~/authoring-mcp/fx/createStudioMcpOwnershipFx";
 import { handleMcpRequestFn } from "~/authoring-mcp/handler/handleMcpRequestFn";
-import { editorTestConfig } from "~test/project-authoring/support/editorTestPayload";
+import { studioTestConfig } from "~test/project-authoring/support/studioTestPayload";
 import { createTestPngBytes } from "~test/game-directory-support/fn/createTestPngBytes";
 import { createTestImage } from "~test/image-processing/testImage";
 import {
@@ -60,7 +60,7 @@ it("serves MCP-returned media URLs through the local listener and public Start h
 				major: 1,
 				minor: 0,
 			},
-			config: editorTestConfig,
+			config: studioTestConfig,
 			resources: [],
 		}),
 	);
@@ -88,9 +88,9 @@ it("serves MCP-returned media URLs through the local listener and public Start h
 	);
 	const port = await reserveReleasedPort();
 	const ownership = Effect.runSync(
-		createEditorMcpOwnershipFx({
+		createStudioMcpOwnershipFx({
 			port,
-			editor: {
+			studio: {
 				type: "ready",
 				repository,
 			},

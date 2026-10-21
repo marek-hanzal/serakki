@@ -1,6 +1,6 @@
 import { useResourceReferenceController } from "~/authoring-form/ui/useResourceReferenceController";
-import { EditorSearchCombobox } from "~/editor-control/ui/EditorSearchCombobox";
-import { EditorResourceThumbnail } from "~/authoring-form/ui/EditorResourceThumbnail";
+import { StudioSearchCombobox } from "~/studio-control/ui/StudioSearchCombobox";
+import { StudioResourceThumbnail } from "~/authoring-form/ui/StudioResourceThumbnail";
 import type { ResourceTypeSchema } from "~/game-config-resource/schema/ResourceTypeSchema";
 
 interface ResourceReferenceControlProps extends useResourceReferenceController.Props {
@@ -35,7 +35,7 @@ export const ResourceReferenceControl = ({
 		includeResourceFn,
 	});
 	return (
-		<EditorSearchCombobox
+		<StudioSearchCombobox
 			displaySelectedLabel={displaySelectedLabel}
 			label={label}
 			description={description}
@@ -48,7 +48,7 @@ export const ResourceReferenceControl = ({
 			onBlurFn={onBlurFn}
 			onChangeFn={onChangeFn}
 			renderPreviewFn={(option) => (
-				<EditorResourceThumbnail
+				<StudioResourceThumbnail
 					resourceUid={option.id}
 					size="xl"
 				/>
@@ -56,7 +56,7 @@ export const ResourceReferenceControl = ({
 			renderSelectedPreviewFn={
 				showSelectedPreview
 					? (option) => (
-							<EditorResourceThumbnail
+							<StudioResourceThumbnail
 								resourceUid={option?.id}
 								size="input"
 							/>

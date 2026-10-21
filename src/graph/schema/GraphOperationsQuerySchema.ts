@@ -108,7 +108,7 @@ export const GraphOperationsQuerySchema = GraphDiscoveryBoundsSchema.extend({
 		.strict()
 		.optional()
 		.describe(
-			"Canonical Editor fuzzy search over operation titles, owner titles, participant titles, or all three; results use relevance order.",
+			"Canonical Studio fuzzy search over operation titles, owner titles, participant titles, or all three; results use relevance order.",
 		),
 	filter: z
 		.object({

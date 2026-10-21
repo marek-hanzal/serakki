@@ -1,6 +1,6 @@
 import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
 import { BookOpen } from "lucide-react";
-import { EditorRootCard } from "~/authoring-shell/ui/EditorRootCard";
+import { StudioRootCard } from "~/authoring-shell/ui/StudioRootCard";
 
 import { Markdown } from "~/ui/ui/Markdown";
 import { Tx } from "~/translation/ui/Tx";
@@ -11,7 +11,7 @@ export const ProjectIntroductionDetail = ({
 }: {
 	readonly project: ProjectPayloadSchema.Type;
 }) => (
-	<EditorRootCard dataUi="ProjectIntroductionDetail">
+	<StudioRootCard dataUi="ProjectIntroductionDetail">
 		{project.config.meta.introduction?.trim() ? (
 			<Markdown>{project.config.meta.introduction}</Markdown>
 		) : (
@@ -24,5 +24,5 @@ export const ProjectIntroductionDetail = ({
 				description={<Tx label="New games start immediately." />}
 			/>
 		)}
-	</EditorRootCard>
+	</StudioRootCard>
 );

@@ -8,7 +8,7 @@ import { SoundPreferences } from "~/application-settings/service/SoundPreference
 import { ProjectRepository } from "~/project-authoring/service/ProjectRepository";
 import { ProjectWriteAdmission } from "~/project-authoring/service/ProjectWriteAdmission";
 import { createFreshProjectFx } from "~/project-authoring/fx/createFreshProjectFx";
-import { editorTestPayload } from "~test/project-authoring/support/editorTestPayload";
+import { studioTestPayload } from "~test/project-authoring/support/studioTestPayload";
 
 const clientLifetime = vi.hoisted(() => ({
 	clientOpenFn: vi.fn(async () => undefined),
@@ -169,9 +169,9 @@ it("selects direct remote persistence while keeping authenticated app fetch out 
 					minor: 0,
 				},
 				config: {
-					...editorTestPayload.config,
+					...studioTestPayload.config,
 					items: {
-						...editorTestPayload.config.items,
+						...studioTestPayload.config.items,
 						...Object.fromEntries(
 							Array.from(
 								{
@@ -182,7 +182,7 @@ it("selects direct remote persistence while keeping authenticated app fetch out 
 									return [
 										uid,
 										{
-											...editorTestPayload.config.items.water,
+											...studioTestPayload.config.items.water,
 											uid,
 										},
 									];
@@ -191,10 +191,10 @@ it("selects direct remote persistence while keeping authenticated app fetch out 
 						),
 					},
 				},
-				resources: editorTestPayload.resources,
+				resources: studioTestPayload.resources,
 			}),
 		);
-		expect(project.projectId).toBe(editorTestPayload.config.meta.id);
+		expect(project.projectId).toBe(studioTestPayload.config.meta.id);
 		await runtime.runPromise(projects.awaitIdleFx);
 		expect(files.get("game/saves/game/manual.serasave")).toEqual(
 			new Uint8Array([
@@ -206,7 +206,7 @@ it("selects direct remote persistence while keeping authenticated app fetch out 
 		expect(
 			[
 				...files.keys(),
-			].some((path) => /^editor\/projects\/[^/]+\/project\.json$/.test(path)),
+			].some((path) => /^studio\/projects\/[^/]+\/project\.json$/.test(path)),
 		).toBe(true);
 
 		expect(
@@ -217,7 +217,7 @@ it("selects direct remote persistence while keeping authenticated app fetch out 
 		expect(
 			[
 				...files.keys(),
-			].some((path) => path.startsWith("editor/projects/")),
+			].some((path) => path.startsWith("studio/projects/")),
 		).toBe(false);
 	} finally {
 		await runtime.dispose();

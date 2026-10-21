@@ -1,7 +1,7 @@
 import { ArrowUpRight, FlaskConical } from "lucide-react";
 import { twMerge } from "tailwind-merge";
 
-/** Account and public headers opt in; Game and Editor never inherit this notice. */
+/** Account and public headers opt in; Game and Studio never inherit this notice. */
 export function PlaytestNotice({ className }: { readonly className?: string }) {
 	return (
 		<div

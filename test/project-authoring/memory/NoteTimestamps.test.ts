@@ -4,7 +4,7 @@ import { expect, it } from "vitest";
 import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
 import { ProjectRepositoryError } from "~/project-authoring/error/ProjectRepositoryError";
 import { createMemoryProjectRepositoryFx } from "~/project-authoring/fx/createMemoryProjectRepositoryFx";
-import { editorTestPayload } from "~test/project-authoring/support/editorTestPayload";
+import { studioTestPayload } from "~test/project-authoring/support/studioTestPayload";
 
 const dateMaxMs = 8_640_000_000_000_000;
 
@@ -20,11 +20,11 @@ const createSeedsFn = async () => {
 				major: 1,
 				minor: 0,
 			},
-			config: editorTestPayload.config,
+			config: studioTestPayload.config,
 			resources: [
-				...editorTestPayload.resources,
+				...studioTestPayload.resources,
 				{
-					...editorTestPayload.resources[0]!,
+					...studioTestPayload.resources[0]!,
 					uid: "spare",
 				},
 			],

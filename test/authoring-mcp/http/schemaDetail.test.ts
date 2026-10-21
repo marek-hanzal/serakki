@@ -13,7 +13,7 @@ import {
 
 afterEach(cleanupMcpHarnesses);
 
-describe("editor MCP authoring schema registry", () => {
+describe("Studio MCP authoring schema registry", () => {
 	it("serves the complete authoring schema graph by exact registry ID", async () => {
 		const { ownership, port } = await createMcpHarness();
 		await Effect.runPromise(ownership.startLocalFx);

@@ -5,23 +5,23 @@ import { toFetchHandler } from "srvx/node";
 import { createLocalBackendFx } from "~/application-backend/fx/createLocalBackendFx";
 import { createLocalTestApiFn } from "~test/application-backend/serverfn/createLocalTestApiFn";
 import { createBackendClientsFx } from "~/application-backend/fx/createBackendClientsFx";
-import { createEditorMcpRequestBridgeFx } from "~/authoring-mcp/fx/createEditorMcpRequestBridgeFx";
-import type { createEditorMcpOwnershipFx } from "~/authoring-mcp/fx/createEditorMcpOwnershipFx";
-import type { EditorProjectServiceOwnership } from "~/project-authoring/service/EditorProjectServiceOwnership";
+import { createStudioMcpRequestBridgeFx } from "~/authoring-mcp/fx/createStudioMcpRequestBridgeFx";
+import type { createStudioMcpOwnershipFx } from "~/authoring-mcp/fx/createStudioMcpOwnershipFx";
+import type { StudioProjectServiceOwnership } from "~/project-authoring/service/StudioProjectServiceOwnership";
 import type { BackendClients } from "~/application-backend/service/BackendClients";
 import type { GameSaveStorage } from "~/game-persistence/service/GameSaveStorage";
-import type { EditorMcpBackend } from "~/authoring-mcp/service/EditorMcpBackend";
+import type { StudioMcpBackend } from "~/authoring-mcp/service/StudioMcpBackend";
 import type { ProjectBackend } from "~/project-authoring/service/ProjectBackend";
 
 /** Unused capabilities fail if a request escapes its tested backend boundary. */
 export const createApplicationApiTestHarnessFx = Effect.fn("createApplicationApiTestHarnessFx")(
 	function* (
-		ownership: createEditorMcpOwnershipFx.Output,
-		editorProjects: EditorProjectServiceOwnership,
+		ownership: createStudioMcpOwnershipFx.Output,
+		studioProjects: StudioProjectServiceOwnership,
 		provided: {
 			readonly clients?: BackendClients;
 			readonly localEvents?: boolean;
-			readonly mcpBackend?: Partial<EditorMcpBackend>;
+			readonly mcpBackend?: Partial<StudioMcpBackend>;
 			readonly readGameFn?: (packageId: string, clientId: string | undefined) => void;
 			readonly saves?: GameSaveStorage;
 			readonly projectBackend?: Partial<ProjectBackend>;
@@ -30,7 +30,7 @@ export const createApplicationApiTestHarnessFx = Effect.fn("createApplicationApi
 	) {
 		const unusedFx = Effect.die(new Error("MCP media must not use application data services."));
 		const clients = provided.clients ?? (yield* createBackendClientsFx());
-		const bridge = yield* createEditorMcpRequestBridgeFx({
+		const bridge = yield* createStudioMcpRequestBridgeFx({
 			clients,
 			writeDiagnosticRecordFx: () => unusedFx,
 		});
@@ -41,7 +41,7 @@ export const createApplicationApiTestHarnessFx = Effect.fn("createApplicationApi
 		) => Effect.runPromise(operation.pipe(Effect.provide(NodeServices.layer)), options);
 		const local = yield* createLocalBackendFx({
 			clients,
-			editorProjects,
+			studioProjects,
 			runPromiseFn,
 
 			releaseClientFn: provided.releaseClientFn ?? (async () => {}),
@@ -94,7 +94,7 @@ export const createApplicationApiTestHarnessFx = Effect.fn("createApplicationApi
 				writeIncidentFx: () => unusedFx,
 			},
 			projectBackend: {
-				ownership: editorProjects,
+				ownership: studioProjects,
 				diagnostics: {
 					writeApplicationFx: () => unusedFx,
 				},
@@ -104,7 +104,7 @@ export const createApplicationApiTestHarnessFx = Effect.fn("createApplicationApi
 				notifyProjectChangedFn: () => {},
 				...provided.projectBackend,
 			},
-			localEditor: {
+			localStudio: {
 				mcpFetchFn: toFetchHandler((request: IncomingMessage, response: ServerResponse) => {
 					if (!ownership.handleRequestFn(request, response))
 						response.writeHead(404).end();

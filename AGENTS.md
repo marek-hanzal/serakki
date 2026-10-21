@@ -1,6 +1,6 @@
 # Serakki agent contract
 
-Serakki is an offline, data-driven economy game and Editor. Work as a senior engineer and architect: prefer the smallest explicit design, keep ownership visible, and optimize code and documentation for future LLM comprehension. Engine code is the reference style.
+Serakki is an offline, data-driven economy game and Studio. Work as a senior engineer and architect: prefer the smallest explicit design, keep ownership visible, and optimize code and documentation for future LLM comprehension. Engine code is the reference style.
 
 ## Operating rules
 
@@ -13,9 +13,9 @@ Serakki is an offline, data-driven economy game and Editor. Work as a senior eng
 - If code and an active contract disagree, stop and resolve the contradiction in the same change.
 - Repository commands live only in [`Argcfile.sh`](Argcfile.sh). Run them through local `argc` (`argc typecheck`, `argc test [paths...]`, `argc check`); never infer npm scripts from history.
 - Store generated diagnostics under `.out/`, using `.out/playwright/` for browser screenshots, traces and snapshots. Never commit these artifacts; this repository rule overrides external tool or skill output-directory defaults.
-- To discover or use the current `serakki-cli`, run `argc build-cli` and `argc preview-cli -- --help` once, then drill down with `argc preview-cli -- <subcommand> --help` (for example, `editor import --help`). The `--` passes CLI flags through `argc`. Artwork and Image imports are available through this CLI; Music/SFX import is manual Editor only; find their exact required arguments in help. See [`CONFIG.md`](CONFIG.md) for the resource contract.
+- To discover or use the current `serakki-cli`, run `argc build-cli` and `argc preview-cli -- --help` once, then drill down with `argc preview-cli -- <subcommand> --help` (for example, `studio import --help`). The `--` passes CLI flags through `argc`. Artwork and Image imports are available through this CLI; Music/SFX import is manual Studio only; find their exact required arguments in help. See [`CONFIG.md`](CONFIG.md) for the resource contract.
 - Build current source explicitly before platform preview (for example, `argc build-macos --project game/serakki --project game/serakki-mini` followed by `argc preview-macos`). Preview only opens a prepared application; use `--app <path>` for Mini or an installed copy. `build-macos --install [DIR]` installs the selected mode without launching it.
-- Serakki application surfaces use fixed desktop layouts, including the hosted Hub, Game and Studio. Below 1280 CSS pixels, the `/my` root covers its retained route with a width notice; Game and Editor stay mounted and the browser simulation clock excludes the narrow interval. Do not add responsive breakpoints or mobile/tablet reflow; the public site owns its separate document layout.
+- Serakki application surfaces use fixed desktop layouts, including the hosted Hub, Game and Studio. Below 1280 CSS pixels, the `/my` root covers its retained route with a width notice; Game and Studio stay mounted and the browser simulation clock excludes the narrow interval. Do not add responsive breakpoints or mobile/tablet reflow; the public site owns its separate document layout.
 - Follow [`VERSION.md`](VERSION.md): readers gate on major only. Until the owner declares a stable baseline, add no migrations, legacy readers, obsolete-shape fixtures, or minor/patch-conditional paths unless explicitly requested.
 - Accessibility is not a Serakki concern. Do not add or preserve ARIA, screen-reader semantics, accessibility-only focus presentation, keyboard-only paths, tests, or review. Pointer, keyboard, and focus behavior is valid only when it is deliberate product UX, never for accessibility compliance.
 - Gameplay motion is intentional; do not add reduced-motion branches.
@@ -61,4 +61,4 @@ Validate focused → affected → broad as risk requires, using `argc`; report h
 
 ## Product boundaries
 
-The Game loads a portable game directory and runs the canonical gameplay engine. The Editor authors portable projects and provides Item editing, Artwork and Images, Music and SFX, a live Board, Connections, Chain, Notes, Build, and a project-scoped MCP server. The shared `graph` domain owns typed authored relationships and revision-scoped DataScript queries consumed by Editor and MCP. It preserves exact operation, participant, alternative and source identities without evaluating runtime state or calculating acquisition estimates.
+The Game loads a portable game directory and runs the canonical gameplay engine. The Studio authors portable projects and provides Item editing, Artwork and Images, Music and SFX, a live Board, Connections, Chain, Notes, Build, and a project-scoped MCP server. The shared `graph` domain owns typed authored relationships and revision-scoped DataScript queries consumed by Studio and MCP. It preserves exact operation, participant, alternative and source identities without evaluating runtime state or calculating acquisition estimates.

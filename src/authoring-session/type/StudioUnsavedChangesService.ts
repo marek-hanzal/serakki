@@ -1,0 +1,15 @@
+import type { BlockerLocation } from "~/tss/type/BlockerLocation";
+import type { StudioUnsavedChangesSession } from "~/authoring-session/type/StudioUnsavedChangesSession";
+import type { StudioUnsavedChangesSnapshot } from "~/authoring-session/type/StudioUnsavedChangesSnapshot";
+
+type StudioUnsavedChangesDecision = "cancel" | "discard" | "save";
+
+export interface StudioUnsavedChangesService {
+	readonly decideFn: (decision: StudioUnsavedChangesDecision) => Promise<void>;
+	readonly discardAllFn: () => void;
+	readonly getSnapshotFn: () => StudioUnsavedChangesSnapshot;
+	readonly refreshFn: () => void;
+	readonly registerFn: (id: string, session: StudioUnsavedChangesSession) => () => void;
+	readonly requestLeaveFn: (location?: BlockerLocation) => Promise<boolean>;
+	readonly subscribeFn: (listenerFn: () => void) => () => void;
+}

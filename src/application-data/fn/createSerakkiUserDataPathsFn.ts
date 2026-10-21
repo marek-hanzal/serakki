@@ -5,7 +5,7 @@ import type { SerakkiUserDataPaths } from "~/application-data/type/SerakkiUserDa
 /** Resolves every Serakki-owned namespace directly below the supplied data root. */
 export const createSerakkiUserDataPathsFn = (root: string): SerakkiUserDataPaths => {
 	const gameRoot = join(root, "game");
-	const editorRoot = join(root, "editor");
+	const studioRoot = join(root, "studio");
 	return {
 		root,
 		diagnostics: join(root, DiagnosticLogFiles.directory),
@@ -16,11 +16,11 @@ export const createSerakkiUserDataPathsFn = (root: string): SerakkiUserDataPaths
 			preferences: join(gameRoot, "preferences"),
 			saves: join(gameRoot, "saves"),
 		},
-		editor: {
-			root: editorRoot,
-			catalog: join(editorRoot, "projects.json"),
-			projects: join(editorRoot, "projects"),
-			runtime: join(editorRoot, "runtime.json"),
+		studio: {
+			root: studioRoot,
+			catalog: join(studioRoot, "projects.json"),
+			projects: join(studioRoot, "projects"),
+			runtime: join(studioRoot, "runtime.json"),
 		},
 	};
 };

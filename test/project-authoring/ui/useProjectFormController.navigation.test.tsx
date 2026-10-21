@@ -19,15 +19,15 @@ import { afterAll, beforeAll, expect, it, vi } from "vitest";
 
 import { RendererAtomRegistry } from "~/application-runtime/atom/RendererAtomRegistry";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
-import { EditorUnsavedChanges } from "~/authoring-session/service/EditorUnsavedChanges";
-import { useEditorNavigationBlocker } from "~/authoring-shell/ui/useEditorNavigationBlocker";
+import { StudioUnsavedChanges } from "~/authoring-session/service/StudioUnsavedChanges";
+import { useStudioNavigationBlocker } from "~/authoring-shell/ui/useStudioNavigationBlocker";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 
 import { useProjectFormController } from "~/project-authoring/ui/useProjectFormController";
 import {
-	editorTestConfig,
-	editorTestResources,
-} from "~test/project-authoring/support/editorTestPayload";
+	studioTestConfig,
+	studioTestResources,
+} from "~test/project-authoring/support/studioTestPayload";
 import { TranslationTestProvider } from "~test/support/TranslationTestProvider";
 
 const state = vi.hoisted(
@@ -37,16 +37,16 @@ const state = vi.hoisted(
 		project: undefined,
 	}),
 );
-vi.mock("~/authoring-session/ui/useEditorProject", () => ({
-	useEditorProject: () => {
+vi.mock("~/authoring-session/ui/useStudioProject", () => ({
+	useStudioProject: () => {
 		if (state.project === undefined) throw new Error("Missing project navigation fixture.");
 		return state.project;
 	},
 }));
 
 // The native Form/index redirect is the boundary here; actual Shell races have their own routed suite.
-vi.mock("~/authoring-shell/ui/useEditorShellNavigation", () => ({
-	useEditorShellNavigation: () => ({
+vi.mock("~/authoring-shell/ui/useStudioShellNavigation", () => ({
+	useStudioShellNavigation: () => ({
 		enabled: true,
 		canNavigateFn: () => true,
 	}),
@@ -57,7 +57,7 @@ Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
 it("retains an encoded project's dirty draft when its form index redirects to General", async () => {
 	const project: ProjectPayloadSchema.Type = {
 		projectId: "project:one/žluťoučký svět",
-		title: editorTestConfig.meta.title,
+		title: studioTestConfig.meta.title,
 		version: {
 			major: 1,
 			minor: 0,
@@ -65,15 +65,15 @@ it("retains an encoded project's dirty draft when its form index redirects to Ge
 		createdAtMs: 1,
 		updatedAtMs: 1,
 		revision: 1,
-		config: prepareGameConfigFn(editorTestConfig),
-		resources: editorTestResources,
+		config: prepareGameConfigFn(studioTestConfig),
+		resources: studioTestResources,
 	};
 	state.project = project;
-	const owner = RendererRuntime.runSync(EditorUnsavedChanges);
+	const owner = RendererRuntime.runSync(StudioUnsavedChanges);
 	let controller: useProjectFormController.Output | undefined;
 	const rootRoute = createRootRoute({
 		component: () => {
-			useEditorNavigationBlocker();
+			useStudioNavigationBlocker();
 			return <Outlet />;
 		},
 	});

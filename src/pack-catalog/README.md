@@ -98,7 +98,7 @@ exact source URL with each pack. Discovery grants no license or gameplay access.
 
 Cloud authoring reads those snapshots anew for creation and rejects unavailable
 sources. Publication must recheck identity collisions independently.
-Native installed-directory catalog, Editor
+Native installed-directory catalog, Studio
 projects, game simulation and saves retain their existing owners.
 Cloud Game and explicit refresh share trusted storage reads. The Hub snapshot
 grants neither acquisition nor an activation lifecycle.

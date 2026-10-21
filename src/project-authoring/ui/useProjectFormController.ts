@@ -1,17 +1,17 @@
 import { resolvePath } from "@tanstack/react-router";
-import { useEditorShellNavigation } from "~/authoring-shell/ui/useEditorShellNavigation";
-import { useStudioEntry } from "~/editor-entry/ui/useStudioEntry";
+import { useStudioShellNavigation } from "~/authoring-shell/ui/useStudioShellNavigation";
+import { useStudioEntry } from "~/studio-entry/ui/useStudioEntry";
 import { RendererCommandRuntime } from "~/application-runtime/atom/RendererCommandRuntime";
-import { readEditorProjectSourceFx } from "~/authoring-session/fx/readEditorProjectSourceFx";
-import { isEditorWriteConflictFn } from "~/authoring-session/fn/isEditorWriteConflictFn";
-import { readEditorFormIssuesFn } from "~/editor-control/fn/readEditorFormIssuesFn";
+import { readStudioProjectSourceFx } from "~/authoring-session/fx/readStudioProjectSourceFx";
+import { isStudioWriteConflictFn } from "~/authoring-session/fn/isStudioWriteConflictFn";
+import { readStudioFormIssuesFn } from "~/studio-control/fn/readStudioFormIssuesFn";
 import { useTranslator } from "~/translation/ui/useTranslator";
 import { useAtomSet, useAtomValue } from "@effect/atom-react";
 import { revalidateLogic, useStore } from "@tanstack/react-form";
 import * as Atom from "effect/reactivity/Atom";
 import { useCallback, useLayoutEffect, useMemo, useRef, useState } from "react";
 
-import { useEditorProject } from "~/authoring-session/ui/useEditorProject";
+import { useStudioProject } from "~/authoring-session/ui/useStudioProject";
 import { createProjectFormSchema } from "~/project-authoring/schema/createProjectFormSchema";
 import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
 import { type ProjectFormSchema } from "~/project-authoring/schema/ProjectFormSchema";
@@ -21,14 +21,14 @@ import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { ProjectOperationError } from "~/project-authoring/error/ProjectOperationError";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import { saveProjectConfigFx } from "~/project-authoring/fx/saveProjectConfigFx";
-import { EditorForm } from "~/authoring-form/ui/EditorForm";
+import { StudioForm } from "~/authoring-form/ui/StudioForm";
 import { useAuthoringFormValidation } from "~/authoring-form/ui/useAuthoringFormValidation";
-import { useEditorDraftSession } from "~/authoring-session/ui/useEditorDraftSession";
+import { useStudioDraftSession } from "~/authoring-session/ui/useStudioDraftSession";
 import { readProjectFormDestinationForPathFn } from "~/project-authoring/fn/readProjectFormDestinationForPathFn";
 import { type ProjectFormDestination } from "~/project-authoring/type/ProjectFormDestination";
 import { readSettledAsyncResultErrorFx } from "~/ui/fx/readSettledAsyncResultErrorFx";
-import { useEditorUnsavedChangesRegistration } from "~/authoring-session/ui/useEditorUnsavedChangesRegistration";
-import { focusEditorFieldFx } from "~/editor-control/fx/focusEditorFieldFx";
+import { useStudioUnsavedChangesRegistration } from "~/authoring-session/ui/useStudioUnsavedChangesRegistration";
+import { focusStudioFieldFx } from "~/studio-control/fx/focusStudioFieldFx";
 
 const ProjectFormPathLabelBySegment = {
 	avatars: "About avatars",
@@ -94,10 +94,10 @@ export const useProjectFormController = ({
 	onSavedFn,
 }: useProjectFormController.Props) => {
 	const studioEntry = useStudioEntry();
-	const navigation = useEditorShellNavigation();
+	const navigation = useStudioShellNavigation();
 
 	const translator = useTranslator();
-	const project = useEditorProject();
+	const project = useStudioProject();
 	const rootRef = useRef<HTMLElement>(null);
 	const canonicalValues = useMemo(
 		() => readProjectFormValuesFn(project),
@@ -149,7 +149,7 @@ export const useProjectFormController = ({
 	const saveConfigFn = useAtomSet(saveConfigAtom, {
 		mode: "promise",
 	});
-	const form = EditorForm.useAppForm({
+	const form = StudioForm.useAppForm({
 		formId,
 		defaultValues: baseline,
 		validationLogic: revalidateLogic({
@@ -177,7 +177,7 @@ export const useProjectFormController = ({
 				},
 				readSourceFn: async () => {
 					const fresh = await RendererRuntime.runPromise(
-						readEditorProjectSourceFx(project.projectId),
+						readStudioProjectSourceFx(project.projectId),
 					);
 					return {
 						token: fresh.revision,
@@ -247,7 +247,7 @@ export const useProjectFormController = ({
 	]);
 	const dirty = useStore(form.store, (state) => !state.isDefaultValue);
 	const submitting = useStore(form.store, (state) => state.isSubmitting);
-	const session = useEditorDraftSession({
+	const session = useStudioDraftSession({
 		identity: JSON.stringify([
 			project.projectId,
 			"project",
@@ -280,7 +280,7 @@ export const useProjectFormController = ({
 			await validation;
 			if (!submission.isCurrentFn()) return false;
 			if (!submission.succeeded) {
-				const issue = readEditorFormIssuesFn({
+				const issue = readStudioFormIssuesFn({
 					errors: form.state.errorMap.onDynamic,
 				})[0];
 				if (issue !== undefined) {
@@ -324,7 +324,7 @@ export const useProjectFormController = ({
 						)
 							return;
 						RendererRuntime.runSync(
-							focusEditorFieldFx({
+							focusStudioFieldFx({
 								root,
 								field: target,
 							}),
@@ -388,7 +388,7 @@ export const useProjectFormController = ({
 		form,
 		session.resetFn,
 	]);
-	useEditorUnsavedChangesRegistration({
+	useStudioUnsavedChangesRegistration({
 		discardFn,
 		id: `project:${project.projectId}`,
 		isDirtyFn: session.isDirtyFn,
@@ -406,7 +406,7 @@ export const useProjectFormController = ({
 	const commandError = RendererRuntime.runSync(readSettledAsyncResultErrorFx(saveResult));
 	const error =
 		session.error ??
-		(isEditorWriteConflictFn(commandError) ? undefined : commandError) ??
+		(isStudioWriteConflictFn(commandError) ? undefined : commandError) ??
 		(firstValidationIssue === undefined
 			? undefined
 			: `${readProjectFormValidationLocationFn(firstValidationIssue.path, currentValues, translator.textFn)}: ${firstValidationIssue.message}`);

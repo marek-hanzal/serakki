@@ -39,7 +39,7 @@ afterEach(async () => {
 	);
 });
 
-describe("filesystem Editor project catalog", () => {
+describe("filesystem Studio project catalog", () => {
 	it("retains concurrent updates from distinct catalog instances", async () => {
 		const catalogPath = await createCatalogPath();
 		const create = () =>

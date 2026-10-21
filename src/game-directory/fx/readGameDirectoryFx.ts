@@ -15,7 +15,7 @@ export namespace readGameDirectoryFx {
 	}
 }
 
-/** Game accepts only a compiled pack; Editor sources never provide a fallback. */
+/** Game accepts only a compiled pack; Studio sources never provide a fallback. */
 export const readGameDirectoryFx = Effect.fn("readGameDirectoryFx")(function* ({
 	input,
 	expectedPackageId,

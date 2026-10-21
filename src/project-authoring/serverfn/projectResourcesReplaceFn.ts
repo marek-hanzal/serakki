@@ -2,7 +2,7 @@ import { ProjectDataResourceSchema } from "~/project-authoring/schema/ProjectDat
 import { localApplicationMiddleware } from "~/application-backend/middleware/localApplicationMiddleware";
 import { ProjectDataBackend } from "~/project-authoring/service/ProjectDataBackend";
 import { Effect } from "effect";
-import { executeEditorProjectRepositoryFx } from "~/project-authoring/fx/executeEditorProjectRepositoryFx";
+import { executeStudioProjectRepositoryFx } from "~/project-authoring/fx/executeStudioProjectRepositoryFx";
 import { serializeProjectFn } from "~/project-authoring/fn/serializeProjectFn";
 import { ProjectResourceMetadataReplacementSchema } from "~/project-authoring/schema/ProjectResourceMetadataReplacementSchema";
 import { createServerFn } from "@tanstack/react-start";
@@ -27,7 +27,7 @@ export const projectResourcesReplaceFn = createServerFn({
 				const backendRequest = yield* BackendRequest;
 				const backend = yield* ProjectDataBackend;
 				const request = data;
-				const result = yield* executeEditorProjectRepositoryFx(
+				const result = yield* executeStudioProjectRepositoryFx(
 					"replace-resource",
 					backend.ownership,
 					backend.diagnostics,

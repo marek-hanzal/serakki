@@ -1,10 +1,10 @@
 import { createLazyRoute } from "@tanstack/react-router";
-import { createStudioProjectIdProjectDetailSectionIdRouteFn } from "~/editor-entry/ui/createStudioProjectIdProjectDetailSectionIdRouteFn";
+import { createStudioProjectIdProjectDetailSectionIdRouteFn } from "~/studio-entry/ui/createStudioProjectIdProjectDetailSectionIdRouteFn";
 export const Route = createStudioProjectIdProjectDetailSectionIdRouteFn(
 	"/desktop/studio/$projectId/project/detail/$sectionId",
 ).lazy(async () => {
 	const { createStudioProjectIdProjectDetailSectionIdViewFn } = await import(
-		"~/editor-entry/ui/createStudioProjectIdProjectDetailSectionIdViewFn"
+		"~/studio-entry/ui/createStudioProjectIdProjectDetailSectionIdViewFn"
 	);
 	return createLazyRoute("/desktop/studio/$projectId/project/detail/$sectionId")(
 		createStudioProjectIdProjectDetailSectionIdViewFn(

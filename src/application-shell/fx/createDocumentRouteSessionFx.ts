@@ -3,12 +3,12 @@ import { Effect, Exit, Cause, Option } from "effect";
 import { readExactCauseFailureFn } from "~/application-diagnostics/fn/readExactCauseFailureFn";
 import * as AtomRegistry from "effect/reactivity/AtomRegistry";
 import { RendererAtomRegistry } from "~/application-runtime/atom/RendererAtomRegistry";
-import { EditorUnsavedChanges } from "~/authoring-session/service/EditorUnsavedChanges";
+import { StudioUnsavedChanges } from "~/authoring-session/service/StudioUnsavedChanges";
 import { ProjectWriteAdmission } from "~/project-authoring/service/ProjectWriteAdmission";
 import { ProjectRepository } from "~/project-authoring/service/ProjectRepository";
 import { ProjectResourceUrls } from "~/project-resource/service/ProjectResourceUrls";
 import type { RootContext } from "~/application-shell/context/RootContext";
-import { EditorBoardGameResource } from "~/editor-board/service/EditorBoardGameResource";
+import { StudioBoardGameResource } from "~/studio-board/service/StudioBoardGameResource";
 
 export namespace createDocumentRouteSessionFx {
 	export interface Props {
@@ -36,9 +36,9 @@ export const createDocumentRouteSessionFx = Effect.fn("createDocumentRouteSessio
 					);
 				yield* ProjectRepository;
 				yield* ProjectWriteAdmission;
-				yield* EditorUnsavedChanges;
+				yield* StudioUnsavedChanges;
 				yield* ProjectResourceUrls;
-				return yield* EditorBoardGameResource;
+				return yield* StudioBoardGameResource;
 			}),
 		),
 	);

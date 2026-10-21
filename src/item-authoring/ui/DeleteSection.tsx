@@ -1,4 +1,4 @@
-import { useStudioEntry } from "~/editor-entry/ui/useStudioEntry";
+import { useStudioEntry } from "~/studio-entry/ui/useStudioEntry";
 import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
 import { ArrowRight, ShieldAlert, ShieldCheck } from "lucide-react";
 import type { readDeleteBlockersFn } from "~/item-authoring/fn/readDeleteBlockersFn";
@@ -6,7 +6,7 @@ import { ButtonLink } from "~/ui/ui/ButtonLink";
 import { DangerButton } from "~/ui/ui/DangerButton";
 import { Status } from "~/ui/ui/Status";
 import { DeleteDialog } from "~/item-authoring/ui/DeleteDialog";
-import { EditorItemThumbnail } from "~/authoring-form/ui/EditorItemThumbnail";
+import { StudioItemThumbnail } from "~/authoring-form/ui/StudioItemThumbnail";
 import { useDeleteController } from "~/item-authoring/ui/useDeleteController";
 import { ProjectSections } from "~/project-authoring/constant/ProjectSections";
 import { readProjectSectionForPathFn } from "~/project-authoring/fn/readProjectSectionForPathFn";
@@ -32,7 +32,7 @@ const DeleteBlockerLink = ({
 			<ButtonLink
 				data-action={`open item ${owner.uid}`}
 				from={studioEntry}
-				to="./editor/items/$itemUid/detail/$sectionId"
+				to="./items/$itemUid/detail/$sectionId"
 				params={{
 					itemUid: owner.uid,
 					projectId: project.projectId,
@@ -40,7 +40,7 @@ const DeleteBlockerLink = ({
 				}}
 				className="ak-list-row ak-list-row-interactive grid min-h-0 grid-cols-[auto_1fr_auto] items-center gap-4 p-4 text-left"
 			>
-				<EditorItemThumbnail
+				<StudioItemThumbnail
 					resourceUids={owner.artwork.default}
 					size="sm"
 				/>
@@ -121,10 +121,10 @@ export const DeleteSection = ({ item }: DeleteSectionProps) => {
 		<>
 			<section
 				className="grid gap-3"
-				data-ui="EditorItemDeleteSection"
+				data-ui="StudioItemDeleteSection"
 			>
 				<Status
-					dataUi="EditorItemDeleteState"
+					dataUi="StudioItemDeleteState"
 					size="large"
 					icon={blocked ? ShieldAlert : ShieldCheck}
 					title={translator.textFn(
@@ -145,7 +145,7 @@ export const DeleteSection = ({ item }: DeleteSectionProps) => {
 						blocked ? (
 							<DangerButton
 								data-action="force delete item"
-								data-ui="EditorItemForceDeleteOpen"
+								data-ui="StudioItemForceDeleteOpen"
 								onClick={() => controller.openFn(true)}
 							>
 								{translator.textFn("Force delete…")}
@@ -153,7 +153,7 @@ export const DeleteSection = ({ item }: DeleteSectionProps) => {
 						) : (
 							<DangerButton
 								data-action="delete item"
-								data-ui="EditorItemDeleteOpen"
+								data-ui="StudioItemDeleteOpen"
 								onClick={() => controller.openFn(false)}
 							>
 								{translator.textFn("Delete")}
@@ -165,7 +165,7 @@ export const DeleteSection = ({ item }: DeleteSectionProps) => {
 				{blocked ? (
 					<div
 						className="ak-list grid gap-2"
-						data-ui="EditorItemDeleteBlockers"
+						data-ui="StudioItemDeleteBlockers"
 					>
 						{controller.blockers.map((blocker, index) => (
 							<DeleteBlockerLink

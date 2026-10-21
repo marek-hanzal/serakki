@@ -2,16 +2,16 @@ import { Context } from "effect";
 import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
 import { Effect, type Semaphore } from "effect";
 import { ProjectRepositoryError } from "~/project-authoring/error/ProjectRepositoryError";
-import type { EditorProjectServiceOwnership } from "~/project-authoring/service/EditorProjectServiceOwnership";
-import type { EditorProjectTransport } from "~/project-authoring/type/EditorProjectTransport";
+import type { StudioProjectServiceOwnership } from "~/project-authoring/service/StudioProjectServiceOwnership";
+import type { StudioProjectTransport } from "~/project-authoring/type/StudioProjectTransport";
 import type { DiagnosticLog } from "~/application-diagnostics/service/DiagnosticLog";
 export interface ProjectBackend {
-	readonly ownership: EditorProjectServiceOwnership;
+	readonly ownership: StudioProjectServiceOwnership;
 	readonly diagnostics: Pick<DiagnosticLog, "writeApplicationFx">;
 	readonly awaitIdleFx: Effect.Effect<void, ProjectRepositoryError>;
 	readonly sourceTransfers: Semaphore.Semaphore;
 	readonly importResourcesFx: (
-		request: EditorProjectTransport.ImportResourcesRequest,
+		request: StudioProjectTransport.ImportResourcesRequest,
 	) => Effect.Effect<
 		{
 			readonly project: ProjectPayloadSchema.Type;

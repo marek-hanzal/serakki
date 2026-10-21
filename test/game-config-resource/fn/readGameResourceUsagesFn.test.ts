@@ -3,11 +3,11 @@ import { expect, it } from "vitest";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import { readGameResourceUsagesFn } from "~/game-config-resource/fn/readGameResourceUsagesFn";
-import { editorTestConfig } from "~test/project-authoring/support/editorTestPayload";
+import { studioTestConfig } from "~test/project-authoring/support/studioTestPayload";
 
 it("retains every authored resource identity and field path without inventing optional references", () => {
 	const config = GameConfigSchema.parse({
-		...editorTestConfig,
+		...studioTestConfig,
 		resources: {
 			hero: "hero",
 			icon: "icon",
@@ -26,10 +26,10 @@ it("retains every authored resource identity and field path without inventing op
 		},
 		items: {
 			water: {
-				...editorTestConfig.items.water,
+				...studioTestConfig.items.water,
 				music: "detail-track",
 				artwork: {
-					...editorTestConfig.items.water.artwork,
+					...studioTestConfig.items.water.artwork,
 					default: [
 						"base",
 						"overlay",

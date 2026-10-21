@@ -1,6 +1,6 @@
-import { EditorRootCard } from "~/authoring-shell/ui/EditorRootCard";
-import { EditorSearchCombobox } from "~/editor-control/ui/EditorSearchCombobox";
-import { EditorSelect } from "~/editor-control/ui/EditorSelect";
+import { StudioRootCard } from "~/authoring-shell/ui/StudioRootCard";
+import { StudioSearchCombobox } from "~/studio-control/ui/StudioSearchCombobox";
+import { StudioSelect } from "~/studio-control/ui/StudioSelect";
 import type { ItemConnectionFilterSchema } from "~/graph/schema/ItemConnectionFilterSchema";
 import { GraphQueryResult } from "~/graph/ui/GraphQueryResult";
 import { useConnectionsSectionController } from "~/item-authoring/ui/useConnectionsSectionController";
@@ -24,12 +24,12 @@ export const ConnectionsSection = ({
 	return (
 		<div
 			className="flex flex-1 flex-col gap-3"
-			data-ui="EditorItemConnections"
+			data-ui="StudioItemConnections"
 		>
-			<EditorRootCard dataUi="EditorItemConnectionsControls">
+			<StudioRootCard dataUi="StudioItemConnectionsControls">
 				<div className="flex min-w-0 items-end gap-3">
 					<div className="min-w-0 flex-1">
-						<EditorSearchCombobox
+						<StudioSearchCombobox
 							label={translator.textFn("Counterpart")}
 							labelVisible={false}
 							displaySelectedLabel
@@ -44,7 +44,7 @@ export const ConnectionsSection = ({
 							onInputChangeFn={controller.changeSearchFn}
 						/>
 					</div>
-					<EditorSelect
+					<StudioSelect
 						label={translator.textFn("Connection type")}
 						value={filter}
 						onChangeFn={onFilterChangeFn}
@@ -52,7 +52,7 @@ export const ConnectionsSection = ({
 						options={controller.filterOptions}
 					/>
 				</div>
-			</EditorRootCard>
+			</StudioRootCard>
 			<GraphQueryResult state={controller.state} />
 		</div>
 	);

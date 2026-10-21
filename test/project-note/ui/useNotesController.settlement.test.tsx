@@ -7,17 +7,17 @@ import { act } from "react";
 import { createRoot } from "react-dom/client";
 import { afterEach, expect, it, vi } from "vitest";
 
-vi.mock("~/authoring-session/ui/useEditorProject", async () => {
-	const { editorNotesTestProject } = await import(
-		"~test/project-note/support/EditorNotesFixture"
+vi.mock("~/authoring-session/ui/useStudioProject", async () => {
+	const { studioNotesTestProject } = await import(
+		"~test/project-note/support/StudioNotesFixture"
 	);
 	return {
-		useEditorProject: () => editorNotesTestProject,
+		useStudioProject: () => studioNotesTestProject,
 	};
 });
 
-import { EditorUnsavedChangesOwnerAtom } from "~/authoring-session/atom/EditorUnsavedChangesOwnerAtom";
-import { createEditorUnsavedChangesOwnerFx } from "~/authoring-session/fx/createEditorUnsavedChangesOwnerFx";
+import { StudioUnsavedChangesOwnerAtom } from "~/authoring-session/atom/StudioUnsavedChangesOwnerAtom";
+import { createStudioUnsavedChangesOwnerFx } from "~/authoring-session/fx/createStudioUnsavedChangesOwnerFx";
 import { useNotesController } from "~/project-note/ui/useNotesController";
 import type { useProjectNotes } from "~/project-note/ui/useProjectNotes";
 import type { NoteSchema } from "~/project-note/schema/NoteSchema";
@@ -38,8 +38,8 @@ it.each([
 		const registry = AtomRegistry.make({
 			scheduleTask,
 		});
-		const owner = Effect.runSync(createEditorUnsavedChangesOwnerFx());
-		registry.set(EditorUnsavedChangesOwnerAtom, owner);
+		const owner = Effect.runSync(createStudioUnsavedChangesOwnerFx());
+		registry.set(StudioUnsavedChangesOwnerAtom, owner);
 		const host = document.createElement("div");
 		const root = createRoot(host);
 		cleanups.push(async () => {
@@ -129,8 +129,8 @@ it.each([
 );
 
 // Routed action admission is covered by the lifecycle suite; this fixture owns draft/settlement behavior.
-vi.mock("~/authoring-shell/ui/useEditorFormNavigation", () => ({
-	useEditorFormNavigation: () => ({
+vi.mock("~/authoring-shell/ui/useStudioFormNavigation", () => ({
+	useStudioFormNavigation: () => ({
 		canActFn: () => true,
 	}),
 }));

@@ -2,7 +2,7 @@ import { localApplicationMiddleware } from "~/application-backend/middleware/loc
 import { ProjectBackend } from "~/project-authoring/service/ProjectBackend";
 import { Effect } from "effect";
 import { z } from "zod";
-import { executeEditorProjectRepositoryFx } from "~/project-authoring/fx/executeEditorProjectRepositoryFx";
+import { executeStudioProjectRepositoryFx } from "~/project-authoring/fx/executeStudioProjectRepositoryFx";
 import { createServerFn } from "@tanstack/react-start";
 import { runLocalBackendFn } from "~/application-backend/runtime/runLocalBackendFn";
 
@@ -25,7 +25,7 @@ export const projectDismissFn = createServerFn({
 			Effect.gen(function* () {
 				const backend = yield* ProjectBackend;
 				const request = data;
-				return yield* executeEditorProjectRepositoryFx(
+				return yield* executeStudioProjectRepositoryFx(
 					"dismiss-invalid-project",
 					backend.ownership,
 					backend.diagnostics,

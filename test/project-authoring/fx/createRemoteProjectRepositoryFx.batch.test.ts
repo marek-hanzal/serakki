@@ -2,7 +2,7 @@
 import { Effect } from "effect";
 import { expect, it, vi } from "vitest";
 import type { ProjectSchema } from "~/game-config-source/schema/ProjectSchema";
-import { editorTestPayload } from "~test/project-authoring/support/editorTestPayload";
+import { studioTestPayload } from "~test/project-authoring/support/studioTestPayload";
 import { createFixtureFn } from "~test/remote-filesystem/fx/createRemoteFileSystemFx.test/fixture";
 import { createRepositoryFx } from "./createRemoteProjectRepositoryFx.test/storage";
 
@@ -10,23 +10,23 @@ it("loads 65 signable projects in two batches and isolates read, snapshot and di
 	const objects = new Map<string, Uint8Array>();
 	for (let index = 0; index < 65; index += 1) {
 		const id = `project-${String(index).padStart(2, "0")}`;
-		const root = `editor/projects/${id}/`;
+		const root = `studio/projects/${id}/`;
 		const snapshot = {
-			serakki: editorTestPayload.serakki,
+			serakki: studioTestPayload.serakki,
 			revision: 1,
 			version: {
 				major: 1,
 				minor: 0,
 			},
 			config: {
-				...editorTestPayload.config,
+				...studioTestPayload.config,
 				meta: {
-					...editorTestPayload.config.meta,
+					...studioTestPayload.config.meta,
 					id,
 					title: id,
 				},
 			},
-			resources: editorTestPayload.resources.map(({ uid, type }) => ({
+			resources: studioTestPayload.resources.map(({ uid, type }) => ({
 				uid,
 				type,
 				title: uid,
@@ -34,11 +34,11 @@ it("loads 65 signable projects in two batches and isolates read, snapshot and di
 			notes: {},
 		} satisfies ProjectSchema.Type;
 		objects.set(`${root}project.json`, new TextEncoder().encode(JSON.stringify(snapshot)));
-		for (const resource of editorTestPayload.resources)
+		for (const resource of studioTestPayload.resources)
 			objects.set(`${root}${resource.type}/${resource.uid}.avif`, resource.bytes);
 	}
 	const invalidPaths = [
-		"editor/projects/../project.json",
+		"studio/projects/../project.json",
 	];
 	for (const path of invalidPaths) objects.set(path, Uint8Array.of(1));
 	const dataFetchFn = vi.fn<typeof fetch>(async (input, init) => {
@@ -61,11 +61,11 @@ it("loads 65 signable projects in two batches and isolates read, snapshot and di
 		}
 		const path = decodeURIComponent(url.pathname.slice("/user-files/alice/".length));
 		expect(path.endsWith("/project.json")).toBe(true);
-		if (path === "editor/projects/project-00/project.json")
+		if (path === "studio/projects/project-00/project.json")
 			return new Response(null, {
 				status: 403,
 			});
-		if (path === "editor/projects/project-64/project.json") return new Response("{broken");
+		if (path === "studio/projects/project-64/project.json") return new Response("{broken");
 		return new Response(Uint8Array.from(objects.get(path) ?? []));
 	});
 	const { fileSystem, signingFetchFn } = await createFixtureFn(dataFetchFn);
@@ -75,8 +75,8 @@ it("loads 65 signable projects in two batches and isolates read, snapshot and di
 	expect(valid).toHaveLength(63);
 	expect(valid.map(({ project }) => project.projectId)).toContain("project-63");
 	expect(catalog.filter((entry) => entry.type === "invalid").map(({ root }) => root)).toEqual([
-		"editor/projects/project-00/",
-		"editor/projects/project-64/",
+		"studio/projects/project-00/",
+		"studio/projects/project-64/",
 		...invalidPaths.map((path) => path.slice(0, -"project.json".length)),
 	]);
 	const metadata = signingFetchFn.mock.calls.map(([, init]) => JSON.parse(String(init?.body)));
@@ -87,7 +87,7 @@ it("loads 65 signable projects in two batches and isolates read, snapshot and di
 	]);
 	expect(metadata[0]).toEqual({
 		action: "list",
-		path: "editor/projects/",
+		path: "studio/projects/",
 	});
 	expect(metadata.slice(1).flat()).toHaveLength(65);
 	expect(dataFetchFn).toHaveBeenCalledTimes(66);

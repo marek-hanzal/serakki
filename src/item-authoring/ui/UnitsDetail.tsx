@@ -1,6 +1,6 @@
 import { BatteryMedium } from "lucide-react";
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
-import { EditorRootCard } from "~/authoring-shell/ui/EditorRootCard";
+import { StudioRootCard } from "~/authoring-shell/ui/StudioRootCard";
 import { DetailFact } from "~/item-authoring/ui/DetailFact";
 import { DetailFacts } from "~/item-authoring/ui/DetailFacts";
 import { DisabledCapabilityDetail } from "~/item-authoring/ui/DisabledCapabilityDetail";
@@ -14,10 +14,10 @@ export const UnitsDetail = ({ item }: { readonly item: ItemSchema.Type }) => {
 	return (
 		<div
 			className="grid gap-[var(--ak-viewport-gap)]"
-			data-ui="EditorUnitsDetail"
+			data-ui="StudioUnitsDetail"
 		>
 			{item.units === undefined ? (
-				<EditorRootCard dataUi="EditorUnitsDisabledCard">
+				<StudioRootCard dataUi="StudioUnitsDisabledCard">
 					<DisabledCapabilityDetail
 						capability="units"
 						itemUid={item.uid}
@@ -27,10 +27,10 @@ export const UnitsDetail = ({ item }: { readonly item: ItemSchema.Type }) => {
 						summary={translator.textFn("Item units empty title")}
 						size="large"
 					/>
-				</EditorRootCard>
+				</StudioRootCard>
 			) : (
 				<>
-					<EditorRootCard dataUi="EditorUnitsSupplyCard">
+					<StudioRootCard dataUi="StudioUnitsSupplyCard">
 						<DetailFacts>
 							<DetailFact
 								label={translator.textFn("Units")}
@@ -38,7 +38,7 @@ export const UnitsDetail = ({ item }: { readonly item: ItemSchema.Type }) => {
 								value={item.units.amount}
 							/>
 						</DetailFacts>
-					</EditorRootCard>
+					</StudioRootCard>
 					<ProductionDetail
 						item={item}
 						kind="units"

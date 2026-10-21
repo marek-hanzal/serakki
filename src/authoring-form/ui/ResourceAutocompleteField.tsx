@@ -1,6 +1,6 @@
 import { ResourceReferenceControl } from "~/authoring-form/ui/ResourceReferenceControl";
-import { EditorFormContexts } from "~/editor-control/ui/EditorFormContexts";
-import { readEditorFieldErrorFn } from "~/editor-control/fn/readEditorFieldErrorFn";
+import { StudioFormContexts } from "~/studio-control/ui/StudioFormContexts";
+import { readStudioFieldErrorFn } from "~/studio-control/fn/readStudioFieldErrorFn";
 import type { ResourceTypeSchema } from "~/game-config-resource/schema/ResourceTypeSchema";
 
 interface ResourceAutocompleteFieldProps {
@@ -19,8 +19,8 @@ export const ResourceAutocompleteField = ({
 	optional = false,
 	resourceType,
 }: ResourceAutocompleteFieldProps) => {
-	const field = EditorFormContexts.useFieldContext<string>();
-	const error = readEditorFieldErrorFn(field.state.meta.errors);
+	const field = StudioFormContexts.useFieldContext<string>();
+	const error = readStudioFieldErrorFn(field.state.meta.errors);
 	return (
 		<ResourceReferenceControl
 			label={label}

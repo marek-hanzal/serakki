@@ -1,6 +1,6 @@
 import { useStore } from "@tanstack/react-form";
 import { useMemo } from "react";
-import type { useEditorCollectionSelectorController } from "~/editor-control/ui/useEditorCollectionSelectorController";
+import type { useStudioCollectionSelectorController } from "~/studio-control/ui/useStudioCollectionSelectorController";
 import { useFormSession } from "~/item-authoring/ui/useFormSession";
 import { readFormValuePathFn } from "~/item-authoring/fn/readFormValuePathFn";
 
@@ -8,7 +8,7 @@ import { readFormValuePathFn } from "~/item-authoring/fn/readFormValuePathFn";
 export const useFormValidationFocus = (
 	value: unknown,
 	...collectionPath: ReadonlyArray<PropertyKey>
-): useEditorCollectionSelectorController.FocusRequest | undefined => {
+): useStudioCollectionSelectorController.FocusRequest | undefined => {
 	const { form, validationIssues } = useFormSession();
 	const values = useStore(form.store, (state) => state.values);
 	const attempt = useStore(form.store, (state) => state.submissionAttempts);

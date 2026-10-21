@@ -56,7 +56,7 @@ const GameCatalogPanel = ({
 			children
 		) : (
 			<button
-				data-action={collection === "projects" ? "show editor projects" : "show my games"}
+				data-action={collection === "projects" ? "show studio projects" : "show my games"}
 				type="button"
 				disabled={blocked}
 				className="absolute inset-x-0 bottom-0 flex h-14 cursor-pointer items-center justify-center gap-2.5 rounded-[inherit] border-0 bg-transparent p-0 text-sm font-semibold text-accent"
@@ -68,7 +68,7 @@ const GameCatalogPanel = ({
 				) : (
 					<PackageOpen className="size-5" />
 				)}
-				<Tx label={collection === "projects" ? "Editor projects" : "My Games"} />
+				<Tx label={collection === "projects" ? "Studio projects" : "My Games"} />
 				<span className="text-xs text-subtle">{collection === "projects" ? "E" : "G"}</span>
 				<ArrowUp className="size-4" />
 			</button>
@@ -128,7 +128,7 @@ const CatalogActionCard = ({
 	);
 };
 
-/** Owns launcher actions around independent installed-game and Editor-project panels. */
+/** Owns launcher actions around independent installed-game and Studio-project panels. */
 export const YourGames = () => {
 	const matchRouteFn = useMatchRoute();
 	const openingProject = matchRouteFn({
@@ -167,14 +167,14 @@ export const YourGames = () => {
 			: !projectActions.deletedProjectIds.has(candidate.project.projectId),
 	);
 
-	const editorAvailable = SerakkiBuild.mode === "game";
+	const studioAvailable = SerakkiBuild.mode === "game";
 	const activeContent = (
 		<>
 			<header className="mb-5 flex shrink-0 items-center justify-between gap-4">
 				<h1 className="text-2xl font-semibold">
-					<Tx label={collection === "games" ? "My Games" : "Editor projects"} />
+					<Tx label={collection === "games" ? "My Games" : "Studio projects"} />
 				</h1>
-				{collection === "games" || editorAvailable ? (
+				{collection === "games" || studioAvailable ? (
 					<div className="flex items-center gap-4 text-sm">
 						<LinkButton
 							data-action={`refresh ${collection}`}
@@ -192,7 +192,7 @@ export const YourGames = () => {
 			{actions.actionError === undefined ? null : (
 				<p className="mb-3 text-sm text-danger">{String(actions.actionError)}</p>
 			)}
-			{collection === "projects" && editorAvailable ? (
+			{collection === "projects" && studioAvailable ? (
 				<>
 					{projectActions.error === undefined ? null : (
 						<p className="mb-3 text-sm text-danger">{String(projectActions.error)}</p>
@@ -204,20 +204,20 @@ export const YourGames = () => {
 					)}
 					{projectActions.projectCatalogError === undefined ? null : (
 						<p className="mb-3 text-sm text-danger">
-							<Tx label="Editor projects could not be loaded." />{" "}
+							<Tx label="Studio projects could not be loaded." />{" "}
 							{String(projectActions.projectCatalogError)}
 						</p>
 					)}
 				</>
 			) : null}
-			{collection === "projects" && !editorAvailable ? (
+			{collection === "projects" && !studioAvailable ? (
 				<Status
-					dataUi="YourGamesEditorStatus"
+					dataUi="YourGamesStudioStatus"
 					icon={FolderKanban}
 					size="large"
 					variant="flat"
 					title={<Tx label="Available in full Serakki" />}
-					description={<Mx label="My Games Editor description" />}
+					description={<Mx label="My Games Studio description" />}
 				/>
 			) : (
 				<Scrollable

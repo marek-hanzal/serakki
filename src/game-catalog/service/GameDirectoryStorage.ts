@@ -38,7 +38,7 @@ export interface GameDirectoryStorage {
 	readonly importFx?: (
 		sourcePath: string,
 	) => Effect.Effect<GameDirectoryFileSchema.Type, unknown, never>;
-	readonly installEditorBuildFx?: (props: {
+	readonly installStudioBuildFx?: (props: {
 		readonly packageId: string;
 		readonly expectedRevision: number;
 		readonly contentHash: string;

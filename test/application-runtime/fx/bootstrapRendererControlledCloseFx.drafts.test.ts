@@ -4,11 +4,11 @@ import { Deferred, Effect, Exit, Scope } from "effect";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 
 import { bootstrapRendererControlledCloseFx } from "~/application-runtime/fx/bootstrapRendererControlledCloseFx";
-import { EditorUnsavedChanges } from "~/authoring-session/service/EditorUnsavedChanges";
+import { StudioUnsavedChanges } from "~/authoring-session/service/StudioUnsavedChanges";
 import type { ProjectRepository } from "~/project-authoring/service/ProjectRepository";
 import {
 	createTestRendererRuntime,
-	UnavailableEditorProjectRepository,
+	UnavailableStudioProjectRepository,
 } from "~test/support/createTestRendererRuntime";
 import { createLifecycle } from "./bootstrapRendererControlledCloseFx.test/fixture";
 
@@ -38,12 +38,12 @@ const createDraftCloseFn = ({
 }) => {
 	const { rendererRuntime } = createTestRendererRuntime({
 		createResourceFx: () => Effect.never,
-		editorProjectRepository: {
-			...UnavailableEditorProjectRepository,
+		studioProjectRepository: {
+			...UnavailableStudioProjectRepository,
 			awaitIdleFx,
 		},
 	});
-	const owner = rendererRuntime.runSync(EditorUnsavedChanges);
+	const owner = rendererRuntime.runSync(StudioUnsavedChanges);
 	let dirty = false;
 	const unregisterFn = owner.registerFn("template:close", {
 		discardFn: () => {

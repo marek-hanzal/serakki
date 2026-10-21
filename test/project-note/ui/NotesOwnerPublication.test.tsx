@@ -4,11 +4,11 @@ import { act } from "react";
 import { afterEach, expect, it, vi } from "vitest";
 
 vi.mock("~/project-note/atom/NoteCommandAtoms", async () => {
-	const { EditorNotesTestCommandAtoms } = await import(
-		"~test/project-note/support/EditorNotesFixture"
+	const { StudioNotesTestCommandAtoms } = await import(
+		"~test/project-note/support/StudioNotesFixture"
 	);
 	return {
-		NoteCommandAtoms: EditorNotesTestCommandAtoms,
+		NoteCommandAtoms: StudioNotesTestCommandAtoms,
 	};
 });
 vi.mock("~/authoring-session/ui/useResourceUrl", () => ({
@@ -48,29 +48,29 @@ it.each([
 		fixture = await mountNotesFn(scope);
 		const mounted = fixture;
 		await act(async () =>
-			mounted.host.querySelector<HTMLButtonElement>('[data-ui="EditorNoteEdit"]')!.click(),
+			mounted.host.querySelector<HTMLButtonElement>('[data-ui="StudioNoteEdit"]')!.click(),
 		);
 		const editField = mounted.host.querySelector<HTMLTextAreaElement>(
-			'[data-ui="EditorNote"] textarea',
+			'[data-ui="StudioNote"] textarea',
 		)!;
 		const composerField = mounted.host.querySelector<HTMLTextAreaElement>(
-			'[data-ui="EditorNotesComposer"] textarea',
+			'[data-ui="StudioNotesComposer"] textarea',
 		)!;
 		await changeFn(editField, "Unsaved edit");
 		await changeFn(composerField, "Unsaved composer");
 		await mounted.deleteOwnerFn();
-		expect(mounted.host.querySelector('[data-ui="EditorNote"] textarea')).toBe(editField);
-		expect(mounted.host.querySelector('[data-ui="EditorNotesComposer"] textarea')).toBe(
+		expect(mounted.host.querySelector('[data-ui="StudioNote"] textarea')).toBe(editField);
+		expect(mounted.host.querySelector('[data-ui="StudioNotesComposer"] textarea')).toBe(
 			composerField,
 		);
 		expect(editField.value).toBe("Unsaved edit");
 		expect(composerField.value).toBe("Unsaved composer");
-		expect(mounted.host.querySelector('[data-ui="EditorDraftUnavailable"]')).not.toBeNull();
-		expect(mounted.host.querySelector('[data-ui="EditorNoteUnavailable"]')).not.toBeNull();
+		expect(mounted.host.querySelector('[data-ui="StudioDraftUnavailable"]')).not.toBeNull();
+		expect(mounted.host.querySelector('[data-ui="StudioNoteUnavailable"]')).not.toBeNull();
 		expect(mounted.owner.getSnapshotFn().hasDirtySession).toBe(true);
 		await act(async () => {
 			void mounted.router.navigate({
-				to: "/desktop/studio/$projectId/editor/items/list",
+				to: "/desktop/studio/$projectId/items/list",
 				params: {
 					projectId: "project-one",
 				},

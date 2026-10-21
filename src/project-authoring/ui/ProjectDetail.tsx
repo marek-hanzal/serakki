@@ -1,16 +1,16 @@
-import { useStudioEntry } from "~/editor-entry/ui/useStudioEntry";
+import { useStudioEntry } from "~/studio-entry/ui/useStudioEntry";
 import { Pencil } from "lucide-react";
 import type { PropsWithChildren } from "react";
 
-import { useEditorProject } from "~/authoring-session/ui/useEditorProject";
-import { EditorHistoryBackButton } from "~/authoring-shell/ui/EditorHistoryBackButton";
-import { EditorPageHelp } from "~/authoring-shell/ui/EditorPageHelp";
+import { useStudioProject } from "~/authoring-session/ui/useStudioProject";
+import { StudioHistoryBackButton } from "~/authoring-shell/ui/StudioHistoryBackButton";
+import { StudioPageHelp } from "~/authoring-shell/ui/StudioPageHelp";
 import { ProjectSectionHelp } from "~/project-authoring/ui/ProjectSectionHelp";
 import { Tx } from "~/translation/ui/Tx";
-import { EditorSectionNavigation } from "~/authoring-shell/ui/EditorSectionNavigation";
-import { EditorSectionPage } from "~/authoring-shell/ui/EditorSectionPage";
-import { EditorSectionBar } from "~/authoring-shell/ui/EditorSectionBar";
-import { useEditorEditShortcut } from "~/authoring-shell/ui/useEditorEditShortcut";
+import { StudioSectionNavigation } from "~/authoring-shell/ui/StudioSectionNavigation";
+import { StudioSectionPage } from "~/authoring-shell/ui/StudioSectionPage";
+import { StudioSectionBar } from "~/authoring-shell/ui/StudioSectionBar";
+import { useStudioEditShortcut } from "~/authoring-shell/ui/useStudioEditShortcut";
 import { ProjectSectionLink } from "~/project-authoring/ui/ProjectSectionLink";
 import { ProjectSourceExport } from "~/project-authoring/ui/ProjectSourceExport";
 import { useProjectSectionShortcuts } from "~/project-authoring/ui/useProjectSectionShortcuts";
@@ -26,16 +26,16 @@ export const ProjectDetail = ({
 }>) => {
 	const studioEntry = useStudioEntry();
 
-	const project = useEditorProject();
-	const editActionRef = useEditorEditShortcut();
+	const project = useStudioProject();
+	const editActionRef = useStudioEditShortcut();
 	useProjectSectionShortcuts({
 		projectId: project.projectId,
 	});
 	return (
-		<EditorSectionPage
+		<StudioSectionPage
 			contentClassName="mx-auto w-3/4"
 			header={
-				<EditorSectionNavigation
+				<StudioSectionNavigation
 					action={
 						<PrimaryButtonLink
 							data-action={`edit project ${sectionId}`}
@@ -53,12 +53,12 @@ export const ProjectDetail = ({
 						</PrimaryButtonLink>
 					}
 					leading={
-						<EditorHistoryBackButton
+						<StudioHistoryBackButton
 							from={studioEntry}
 							params={{
 								projectId: project.projectId,
 							}}
-							to="./editor/items/list"
+							to="./items/list"
 						/>
 					}
 					title={
@@ -69,9 +69,9 @@ export const ProjectDetail = ({
 				/>
 			}
 			secondaryNavigation={
-				<EditorSectionBar
+				<StudioSectionBar
 					actions={<ProjectSourceExport projectId={project.projectId} />}
-					help={<EditorPageHelp {...ProjectSectionHelp[sectionId]} />}
+					help={<StudioPageHelp {...ProjectSectionHelp[sectionId]} />}
 				>
 					{ProjectSections.map((section) => (
 						<ProjectSectionLink
@@ -81,10 +81,10 @@ export const ProjectDetail = ({
 							section={section}
 						/>
 					))}
-				</EditorSectionBar>
+				</StudioSectionBar>
 			}
 		>
 			{children}
-		</EditorSectionPage>
+		</StudioSectionPage>
 	);
 };

@@ -2,12 +2,12 @@ import { Cause, Context, Effect, Exit, Option, Scope } from "effect";
 import * as AtomRegistry from "effect/reactivity/AtomRegistry";
 import { afterEach, expect, it, vi } from "vitest";
 
-import { EditorProjectAtom } from "~/authoring-session/atom/EditorProjectAtom";
+import { StudioProjectAtom } from "~/authoring-session/atom/StudioProjectAtom";
 import { createProjectResourceUrlStoreFx } from "~/authoring-session/fx/createProjectResourceUrlStoreFx";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
 import { ProjectResourceUrls } from "~/project-resource/service/ProjectResourceUrls";
-import { editorTestConfig } from "~test/project-authoring/support/editorTestPayload";
+import { studioTestConfig } from "~test/project-authoring/support/studioTestPayload";
 
 const projectFn = (version: string): ProjectPayloadSchema.Type => ({
 	projectId: "project",
@@ -19,7 +19,7 @@ const projectFn = (version: string): ProjectPayloadSchema.Type => ({
 		major: 1,
 		minor: 0,
 	},
-	config: prepareGameConfigFn(editorTestConfig),
+	config: prepareGameConfigFn(studioTestConfig),
 	resources: [
 		"hero",
 		"overlay",
@@ -89,7 +89,7 @@ it("publishes synchronously in each mount's Context and ignores retired unsubscr
 	mountFn(store, resourceUrls, currentHost);
 	oldReleaseFn();
 	notifyFn.mockClear();
-	registry.set(EditorProjectAtom("project"), {
+	registry.set(StudioProjectAtom("project"), {
 		project: projectFn("2"),
 	});
 	expect(store.readFn("hero")).toBe("hero:2");
@@ -119,7 +119,7 @@ it("retains the original fatal Cause for consumer reads instead of throwing from
 	const notifyFn = vi.fn();
 	const releaseFn = store.subscribeFn("missing", notifyFn);
 	expect(() =>
-		registry.set(EditorProjectAtom("project"), {
+		registry.set(StudioProjectAtom("project"), {
 			project: {
 				...initialProject,
 				resources: [

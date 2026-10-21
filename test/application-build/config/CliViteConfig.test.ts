@@ -32,7 +32,7 @@ it("emits a runnable standalone CLI with its repository version and complete com
 		expect(stdout.trim()).toBe(`serakki-cli v${SerakkiAppVersion}`);
 		await execFileFn(process.execPath, [
 			cli,
-			"editor",
+			"studio",
 			"import",
 			"--help",
 		]);

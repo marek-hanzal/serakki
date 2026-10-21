@@ -1,10 +1,10 @@
 import { ProjectBackend } from "~/project-authoring/service/ProjectBackend";
 import { Effect } from "effect";
-import { withEditorResourceUploadsFx } from "~/resource-authoring/fx/withEditorResourceUploadsFx";
+import { withStudioResourceUploadsFx } from "~/resource-authoring/fx/withStudioResourceUploadsFx";
 import { z } from "zod";
 import { IdSchema } from "~/game-value/schema/IdSchema";
 import { ResourceTypeSchema } from "~/game-config-resource/schema/ResourceTypeSchema";
-import { executeEditorProjectRepositoryFx } from "~/project-authoring/fx/executeEditorProjectRepositoryFx";
+import { executeStudioProjectRepositoryFx } from "~/project-authoring/fx/executeStudioProjectRepositoryFx";
 import { serializeProjectFn } from "~/project-authoring/fn/serializeProjectFn";
 import { type LocalBackend } from "~/application-backend/service/LocalBackend";
 import { BackendRequest } from "~/application-backend/service/BackendRequest";
@@ -50,14 +50,14 @@ export const handleResourceImportFn = async (admitted: {
 				const backendRequest = yield* BackendRequest;
 				const backend = yield* ProjectBackend;
 				const request = data;
-				const result = yield* executeEditorProjectRepositoryFx(
+				const result = yield* executeStudioProjectRepositoryFx(
 					"upsert-resource",
 					backend.ownership,
 					backend.diagnostics,
 					Effect.succeed(request),
 					(_repo, props) =>
 						backend.sourceTransfers.withPermits(1)(
-							withEditorResourceUploadsFx({
+							withStudioResourceUploadsFx({
 								request: backendRequest.request,
 								operation: "upsert-resource",
 								useFx: (files) =>

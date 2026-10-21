@@ -125,15 +125,15 @@ the current directory; authoring and resource import are documented in
 [`CONFIG.md`](CONFIG.md). Repository utilities run from source and are excluded
 from shipped applications.
 
-`editor import` works standalone. A running desktop application takes
-over the import through its local API so an open Editor sees the new resources
+`studio import` works standalone. A running desktop application takes
+over the import through its local API so an open Studio sees the new resources
 automatically. No MCP connection or manual Refresh is needed. The private
-`~/.serakki/editor/runtime.json` advertises the process, port and authentication
+`~/.serakki/studio/runtime.json` advertises the process, port and authentication
 token; it is removed on normal shutdown. A failed dispatched import is reported
 without retrying, since it may already have committed.
 
 Set `SERAKKI_DATA_ROOT` before launching desktop or CLI to replace the default
-`~/.serakki` root, including Game data, Editor catalog and runtime metadata,
+`~/.serakki` root, including Game data, Studio catalog and runtime metadata,
 preferences, and diagnostics:
 
 ```bash
@@ -148,7 +148,7 @@ the root between desktop and CLI. Empty values fail. Existing data is not moved.
 Hard reset clears the selected root. This setting leaves Chromium storage and
 Electron's single-instance admission unchanged.
 
-For local MCP, open an Editor project, enable **Local MCP**, and connect Codex
+For local MCP, open a Studio project, enable **Local MCP**, and connect Codex
 to `http://127.0.0.1:32310/api/mcp` (or the selected launch port). MCP has no
 authentication or Host/Origin restrictions. The application manages no tunnel
 or remote credentials. For an external client, run ngrok separately:
@@ -402,4 +402,4 @@ native packaging reuses exact handoffs.
 
 `game/serakki-web` is the website's portable authored project. Application builds internally validate/build it and emit `.out/website-playground` metadata and prepared public inputs. `argc build-web` invokes this preparation before the root build; `argc preview-web` serves the prepared output without repeating any content preparation.
 
-The root build prerenders landing, legal and public Auth entry/outcome documents and emits the product SPA shell. Login and registration use neutral static forms; their code forms hydrate only admitted email and return search values; OTP travels only in POST bodies. Board, production and memory-router Editor frames are routes in that same build with independent physical document lifetimes. `src/site-home/README.md` owns exact slot/Image bindings. Website media preparation copies admitted opaque pack bodies and creates only the site favicon, social formats and OTP mail decoration; it never changes authored sources or the game resource contract. `public/` contains only web inputs. Native preparation also stages `assets/hero.png` and `assets/icon-512.png` under their original `/hero.png` and `/icon-512.png` URLs; cloud preparation never stages these native assets.
+The root build prerenders landing, legal and public Auth entry/outcome documents and emits the product SPA shell. Login and registration use neutral static forms; their code forms hydrate only admitted email and return search values; OTP travels only in POST bodies. Board, production and memory-router Studio frames are routes in that same build with independent physical document lifetimes. `src/site-home/README.md` owns exact slot/Image bindings. Website media preparation copies admitted opaque pack bodies and creates only the site favicon, social formats and OTP mail decoration; it never changes authored sources or the game resource contract. `public/` contains only web inputs. Native preparation also stages `assets/hero.png` and `assets/icon-512.png` under their original `/hero.png` and `/icon-512.png` URLs; cloud preparation never stages these native assets.

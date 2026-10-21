@@ -4,7 +4,7 @@ import { TitleSchema } from "~/game-value/schema/TitleSchema";
 import { StartSchema } from "~/game-start/schema/StartSchema";
 import { TemplateSchema } from "~/board-template/schema/TemplateSchema";
 import { GameRuntimeEnumSchema } from "~/game-config/schema/GameRuntimeEnumSchema";
-import { EditorProjectSizeSchema } from "~/project-authoring/schema/EditorProjectSizeSchema";
+import { StudioProjectSizeSchema } from "~/project-authoring/schema/StudioProjectSizeSchema";
 
 export const ProjectFormSchema = z
 	.object({
@@ -25,7 +25,7 @@ export const ProjectFormSchema = z
 				"avatar-08": z.string(),
 			})
 			.strict(),
-		board: EditorProjectSizeSchema,
+		board: StudioProjectSizeSchema,
 		templates: z.array(TemplateSchema),
 		start: StartSchema,
 	})

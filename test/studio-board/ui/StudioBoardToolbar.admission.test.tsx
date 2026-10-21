@@ -1,0 +1,79 @@
+// @vitest-environment jsdom
+import { createFixtureFn } from "~test/resource-authoring/ui/StudioVisualCatalog.shortcuts.test/fixture";
+import { useAtomValue } from "@effect/atom-react";
+import { act } from "react";
+import { afterEach, expect, it, vi } from "vitest";
+import { RendererAtomRegistry } from "~/application-runtime/atom/RendererAtomRegistry";
+import { StudioProjectAtom } from "~/authoring-session/atom/StudioProjectAtom";
+import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
+import { StudioBoardGameAtom } from "~/studio-board/atom/StudioBoardGameAtom";
+import { StudioBoardGameResource } from "~/studio-board/service/StudioBoardGameResource";
+import { StudioBoardToolbar } from "~/studio-board/ui/StudioBoardToolbar";
+import { useStudioProject } from "~/authoring-session/ui/useStudioProject";
+import { SubscriptionRef } from "effect";
+import type { StudioBoardModeSchema } from "~/studio-board/schema/StudioBoardModeSchema";
+
+const callbacks = vi.hoisted(() => ({
+	modeFn: (_mode: StudioBoardModeSchema.Type): void => undefined,
+}));
+vi.mock("~/ui/ui/SegmentedControl", () => ({
+	SegmentedControl: (props: {
+		readonly onChangeFn: (mode: StudioBoardModeSchema.Type) => void;
+	}) => {
+		callbacks.modeFn = props.onChangeFn;
+		return null;
+	},
+}));
+const Board = () => {
+	const project = useStudioProject();
+	const state = useAtomValue(StudioBoardGameAtom);
+	return (
+		<StudioBoardToolbar
+			project={project}
+			game={state.type === "ready" ? state.resource.game : undefined}
+		/>
+	);
+};
+let fixture: Awaited<ReturnType<typeof createFixtureFn>> | undefined;
+afterEach(async () => {
+	await fixture?.closeFn();
+	fixture = undefined;
+});
+it("rejects a captured Board mode through Exit and admits a fresh callback afterward", async () => {
+	fixture = await createFixtureFn({
+		family: "artwork",
+		initialPath: "/desktop/studio/visual-a/board",
+		boardViewFn: () => <Board />,
+	});
+	const f = fixture;
+	const owner = RendererRuntime.runSync(StudioBoardGameResource);
+	const project = RendererAtomRegistry.get(StudioProjectAtom("visual-a"));
+	if (!project) throw Error("Missing project.");
+	await act(async () => {
+		await RendererRuntime.runPromise(owner.syncFx(project));
+	});
+	const retainedFn = callbacks.modeFn;
+	const gate = Promise.withResolvers<void>();
+	f.awaitIdleFn.mockImplementation(async () => {
+		await gate.promise;
+		return {
+			type: "success",
+			value: undefined,
+		};
+	});
+	try {
+		await act(async () => {
+			f.exitFn();
+			retainedFn("manual");
+		});
+		expect(RendererRuntime.runSync(SubscriptionRef.get(owner.manualMode))).toBe(false);
+	} finally {
+		await act(async () => gate.resolve());
+	}
+	await vi.waitFor(() => expect(f.isPendingFn()).toBe(false));
+	await act(async () => retainedFn("manual"));
+	expect(RendererRuntime.runSync(SubscriptionRef.get(owner.manualMode))).toBe(false);
+	// This fixture deliberately keeps the Shell mounted after its host acknowledges Exit.
+	await act(async () => callbacks.modeFn("manual"));
+	expect(RendererRuntime.runSync(SubscriptionRef.get(owner.manualMode))).toBe(true);
+});

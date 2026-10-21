@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { EditorFormSectionDivider } from "~/editor-control/ui/EditorFormSectionDivider";
+import { StudioFormSectionDivider } from "~/studio-control/ui/StudioFormSectionDivider";
 
 export const DetailSection = ({
 	children,
@@ -11,7 +11,7 @@ export const DetailSection = ({
 	readonly title: string;
 }) => (
 	<section className="grid gap-3">
-		<EditorFormSectionDivider
+		<StudioFormSectionDivider
 			title={title}
 			description={description}
 		/>

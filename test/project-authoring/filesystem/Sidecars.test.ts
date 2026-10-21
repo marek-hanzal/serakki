@@ -16,7 +16,7 @@ beforeEach(async () => {
 
 afterEach(async () => harness.close());
 
-describe("filesystem Editor embedded Notes", () => {
+describe("filesystem Studio embedded Notes", () => {
 	it("keeps external Note edits hidden until Refresh without changing authoring revision", async () => {
 		const repository = await harness.openRepository();
 		const project = await harness.createProject(repository);
@@ -27,7 +27,7 @@ describe("filesystem Editor embedded Notes", () => {
 				itemUids: [],
 				resourceUids: [],
 				projectId: project.projectId,
-				content: "Editor-owned note",
+				content: "Studio-owned note",
 			}),
 		);
 		await Effect.runPromise(repository.awaitIdleFx);
@@ -50,7 +50,7 @@ describe("filesystem Editor embedded Notes", () => {
 		);
 		expect(
 			(await Effect.runPromise(repository.listNotesFx(project.projectId)))[0]?.content,
-		).toBe("Editor-owned note");
+		).toBe("Studio-owned note");
 		const refreshed = await Effect.runPromise(repository.refreshProjectFx(project.projectId));
 		expect(refreshed.revision).toBe(project.revision);
 		expect(

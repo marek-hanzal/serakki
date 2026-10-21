@@ -1,7 +1,7 @@
 import { Effect } from "effect";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { editorTestPayload } from "~test/project-authoring/support/editorTestPayload";
+import { studioTestPayload } from "~test/project-authoring/support/studioTestPayload";
 import {
 	cleanupMcpHarnesses,
 	connectMcpClient,
@@ -11,7 +11,7 @@ import {
 
 afterEach(cleanupMcpHarnesses);
 
-describe("editor MCP item creation", () => {
+describe("Studio MCP item creation", () => {
 	it("acknowledges a committed item when renderer notification fails", async () => {
 		const notificationError = new Error("renderer disappeared");
 		vi.spyOn(console, "error").mockImplementation(() => undefined);
@@ -25,13 +25,13 @@ describe("editor MCP item creation", () => {
 					minor: 0,
 				},
 				config: {
-					...editorTestPayload.config,
+					...studioTestPayload.config,
 					meta: {
-						...editorTestPayload.config.meta,
+						...studioTestPayload.config.meta,
 						id: "notification-project",
 					},
 				},
-				resources: editorTestPayload.resources,
+				resources: studioTestPayload.resources,
 			}),
 		);
 		ownership.setProjectContextFn("notification-project");

@@ -9,8 +9,8 @@ export interface DiagnosticLog {
 	readonly readLastGameFx: Effect.Effect<DiagnosticLastGameSchema.Type | null, unknown, never>;
 	readonly snapshotFx: Effect.Effect<readonly DiagnosticLog.File[], unknown, never>;
 	readonly writeFx: (record: DiagnosticRecordSchema.Type) => Effect.Effect<void, unknown, never>;
-	/** Local Editor debugging only; excluded from support bundles and renderer IPC. */
-	readonly writeEditorMcpFx: (
+	/** Local Studio debugging only; excluded from support bundles and renderer IPC. */
+	readonly writeStudioMcpFx: (
 		record: ApplicationLogRecordSchema.Type,
 	) => Effect.Effect<void, unknown, never>;
 	readonly writeApplicationFx: (

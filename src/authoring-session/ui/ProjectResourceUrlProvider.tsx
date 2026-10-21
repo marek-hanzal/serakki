@@ -1,7 +1,7 @@
 import { ResourceUrlContext } from "~/authoring-session/ui/ResourceUrlContext";
 import { type PropsWithChildren } from "react";
 import { useProjectResourceUrlStore } from "~/authoring-session/ui/useProjectResourceUrlStore";
-import { useEditorProject } from "~/authoring-session/ui/useEditorProject";
+import { useStudioProject } from "~/authoring-session/ui/useStudioProject";
 
 const ResourceUrlProvider = ({
 	children,
@@ -13,7 +13,7 @@ const ResourceUrlProvider = ({
 
 /** Keeps versioned file URLs stable so consumers share unchanged project resources. */
 export const ProjectResourceUrlProvider = ({ children }: PropsWithChildren) => {
-	const project = useEditorProject();
+	const project = useStudioProject();
 	return (
 		<ResourceUrlProvider
 			key={project.projectId}

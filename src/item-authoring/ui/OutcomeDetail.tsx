@@ -2,13 +2,13 @@ import type { ReactNode } from "react";
 import type { OutcomeTableSchema } from "~/outcome/schema/OutcomeTableSchema";
 import { projectAuthoredOutcomeFn } from "~/outcome/fn/projectAuthoredOutcomeFn";
 import { Outcomes } from "~/outcome/ui/Outcomes";
-import { useEditorProject } from "~/authoring-session/ui/useEditorProject";
+import { useStudioProject } from "~/authoring-session/ui/useStudioProject";
 import { DetailReference } from "~/item-authoring/ui/DetailReference";
 import { RulesDetail } from "~/item-authoring/ui/RulesDetail";
 import { Tx } from "~/translation/ui/Tx";
 import { useTranslator } from "~/translation/ui/useTranslator";
-import { EditorInfoTooltip } from "~/editor-control/ui/EditorInfoTooltip";
-import { EditorFormSectionDivider } from "~/editor-control/ui/EditorFormSectionDivider";
+import { StudioInfoTooltip } from "~/studio-control/ui/StudioInfoTooltip";
+import { StudioFormSectionDivider } from "~/studio-control/ui/StudioFormSectionDivider";
 import { Mx } from "~/translation/ui/Mx";
 import { TemplateDetailReference } from "~/template-authoring/ui/TemplateDetailReference";
 
@@ -24,17 +24,17 @@ export const OutcomeDetail = ({
 	readonly title?: ReactNode;
 	readonly description?: ReactNode;
 }) => {
-	const project = useEditorProject();
+	const project = useStudioProject();
 	const translator = useTranslator();
 	const items = project.config.itemById;
 	return (
 		<section
 			className="min-w-0"
-			data-ui="EditorOutcomeDetail"
+			data-ui="StudioOutcomeDetail"
 		>
 			<h4 className="flex items-center gap-1 pb-2 text-xs font-semibold uppercase tracking-[0.08em] text-muted">
 				{title ?? translator.textFn("Outcomes")}
-				<EditorInfoTooltip
+				<StudioInfoTooltip
 					content={description ?? <Mx label="Authored outcome summary help" />}
 				/>
 			</h4>
@@ -59,12 +59,12 @@ export const OutcomeDetail = ({
 				renderSetDetailFn={(set) =>
 					set.rules === undefined || set.rules.length === 0 ? null : (
 						<div className="mb-3 grid gap-3">
-							<EditorFormSectionDivider
+							<StudioFormSectionDivider
 								title={translator.textFn("Rules")}
 								variant="secondary"
 							/>
 							<RulesDetail rules={set.rules} />
-							<EditorFormSectionDivider
+							<StudioFormSectionDivider
 								title={translator.textFn("Items")}
 								variant="secondary"
 							/>
@@ -76,7 +76,7 @@ export const OutcomeDetail = ({
 						{label}
 					</TemplateDetailReference>
 				)}
-				variant="editor-tree"
+				variant="studio-tree"
 			/>
 		</section>
 	);

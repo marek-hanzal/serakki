@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import { forceDeleteFx } from "~/item-authoring/fx/forceDeleteFx";
-import { editorTestConfig } from "~test/project-authoring/support/editorTestPayload";
+import { studioTestConfig } from "~test/project-authoring/support/studioTestPayload";
 import {
 	createLine,
 	createExpiryLine,
@@ -54,9 +54,9 @@ describe("forceDeleteFx", () => {
 			],
 		};
 		const config = GameConfigSchema.parse({
-			...editorTestConfig,
+			...studioTestConfig,
 			items: {
-				...editorTestConfig.items,
+				...studioTestConfig.items,
 				clock,
 			},
 		});
@@ -88,12 +88,12 @@ describe("forceDeleteFx", () => {
 	it("removes every directly referencing structure and keeps unrelated authoring intact", () => {
 		const oil = createSimpleItem("oil");
 		const config = GameConfigSchema.parse({
-			...editorTestConfig,
+			...studioTestConfig,
 			start: {
-				...editorTestConfig.start,
+				...studioTestConfig.start,
 			},
 			items: {
-				water: editorTestConfig.items.water,
+				water: studioTestConfig.items.water,
 				oil: {
 					...oil,
 					merge: [

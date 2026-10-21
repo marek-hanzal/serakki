@@ -76,18 +76,18 @@ const api: SerakkiElectronApi.Api = {
 				ipcRenderer.invoke(SerakkiElectronApi.channels.cliCompletionUninstall),
 		},
 	},
-	editor: {
+	studio: {
 		saveProjectBuildFn: (request) =>
-			ipcRenderer.invoke(SerakkiElectronApi.channels.editorProjectBuildSave, request),
+			ipcRenderer.invoke(SerakkiElectronApi.channels.studioProjectBuildSave, request),
 		exportJsonDirectoryFn: (projectId) =>
 			ipcRenderer.invoke(
-				SerakkiElectronApi.channels.editorProjectExportJsonDirectory,
+				SerakkiElectronApi.channels.studioProjectExportJsonDirectory,
 				projectId,
 			),
 		importJsonDirectoryFn: () =>
-			ipcRenderer.invoke(SerakkiElectronApi.channels.editorProjectImportJsonDirectory),
+			ipcRenderer.invoke(SerakkiElectronApi.channels.studioProjectImportJsonDirectory),
 		openProjectDirectoryFn: (root) =>
-			ipcRenderer.invoke(SerakkiElectronApi.channels.editorProjectOpenDirectory, root),
+			ipcRenderer.invoke(SerakkiElectronApi.channels.studioProjectOpenDirectory, root),
 	},
 	directory: {
 		selectImportFileFn: () =>

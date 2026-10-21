@@ -12,7 +12,7 @@ import { writeGameProjectFixtureFx } from "./buildGameDirectoryFx.test/gameProje
 
 describe("directory game build", () => {
 	it.effect(
-		"compiles a flat pack, preserves source media and excludes Editor sources and unused Music",
+		"compiles a flat pack, preserves source media and excludes Studio sources and unused Music",
 		() =>
 			Effect.gen(function* () {
 				const fs = yield* FileSystem.FileSystem;

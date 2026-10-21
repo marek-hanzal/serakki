@@ -1,13 +1,13 @@
 import { SerakkiWindowTitle } from "~/application-build/constant/SerakkiWindowTitle";
 import { RendererGraphicsUnavailableError } from "~/application-shell/error/RendererGraphicsUnavailableError";
-import { createHttpEditorMcpRequestTransportFx } from "~/authoring-mcp/fx/createHttpEditorMcpRequestTransportFx";
+import { createHttpStudioMcpRequestTransportFx } from "~/authoring-mcp/fx/createHttpStudioMcpRequestTransportFx";
 import { Deferred, Effect, Exit, Option, Scope } from "effect";
 
-import { createClientEditorMcpRequestBridgeFx } from "~/authoring-mcp/fx/createClientEditorMcpRequestBridgeFx";
-import { refreshEditorProjectFx } from "~/authoring-session/fx/refreshEditorProjectFx";
-import { EditorUnsavedChanges } from "~/authoring-session/service/EditorUnsavedChanges";
+import { createClientStudioMcpRequestBridgeFx } from "~/authoring-mcp/fx/createClientStudioMcpRequestBridgeFx";
+import { refreshStudioProjectFx } from "~/authoring-session/fx/refreshStudioProjectFx";
+import { StudioUnsavedChanges } from "~/authoring-session/service/StudioUnsavedChanges";
 import { ProjectWriteAdmission } from "~/project-authoring/service/ProjectWriteAdmission";
-import { EditorBoardGameResource } from "~/editor-board/service/EditorBoardGameResource";
+import { StudioBoardGameResource } from "~/studio-board/service/StudioBoardGameResource";
 
 import { bootstrapGameDirectoryCatalogFx } from "~/game-catalog/fx/bootstrapGameDirectoryCatalogFx";
 import { bootstrapRendererLifecycleFx } from "~/application-runtime/fx/bootstrapRendererLifecycleFx";
@@ -18,7 +18,7 @@ import { BackendConnection } from "~/backend-connection/service/BackendConnectio
 import { GameEngineResourceFx } from "~/installed-game/service/GameEngineResourceFx";
 import type { SerakkiRouter } from "~/application-shell/type/SerakkiRouter";
 import { bootstrapLauncherFx } from "~/launcher/fx/bootstrapLauncherFx";
-import { refreshEditorServiceStatusFx } from "~/project-authoring/fx/refreshEditorServiceStatusFx";
+import { refreshStudioServiceStatusFx } from "~/project-authoring/fx/refreshStudioServiceStatusFx";
 import { bootstrapTranslationFx } from "~/translation/fx/bootstrapTranslationFx";
 import { bootstrapWindowModeSyncFx } from "~/window-mode/fx/bootstrapWindowModeSyncFx";
 import { readGraphicsAvailabilityFx } from "~/tile-rendering/fx/readGraphicsAvailabilityFx";
@@ -84,7 +84,7 @@ export const bootstrapRendererFx = Effect.fn("bootstrapRendererFx")((router: Ser
 				return yield* Effect.fail(new RendererGraphicsUnavailableError());
 
 			yield* bootstrapGameDirectoryCatalogFx();
-			yield* refreshEditorServiceStatusFx.pipe(Effect.forkScoped);
+			yield* refreshStudioServiceStatusFx.pipe(Effect.forkScoped);
 			if (native !== undefined)
 				yield* Effect.acquireRelease(
 					installRendererNativeDragGuardFx({
@@ -97,18 +97,18 @@ export const bootstrapRendererFx = Effect.fn("bootstrapRendererFx")((router: Ser
 			yield* bootstrapLauncherFx();
 
 			if (connection.localEvents !== undefined) {
-				const boardOwner = yield* EditorBoardGameResource;
+				const boardOwner = yield* StudioBoardGameResource;
 				// Register after router creation in the host Scope: backend producers stop before Board disposal.
 				yield* Effect.acquireRelease(
-					createClientEditorMcpRequestBridgeFx({
-						api: yield* createHttpEditorMcpRequestTransportFx(connection.localEvents),
+					createClientStudioMcpRequestBridgeFx({
+						api: yield* createHttpStudioMcpRequestTransportFx(connection.localEvents),
 						owner: boardOwner,
 						router,
-						unsavedChanges: yield* EditorUnsavedChanges,
+						unsavedChanges: yield* StudioUnsavedChanges,
 						writeAdmission: yield* ProjectWriteAdmission,
 						refreshProjectFn: (projectId, options) =>
 							RendererRuntime.runPromise(
-								refreshEditorProjectFx({
+								refreshStudioProjectFx({
 									projectId,
 									allowProjectIdChange: false,
 									isNavigationPendingFn: () => router.state.status === "pending",

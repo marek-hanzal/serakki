@@ -1,14 +1,14 @@
 import { schemaDetailResolveDepthLimit } from "~/authoring-mcp/constant/schemaDetailResolveDepthLimit";
 import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
-import type { EditorMcpProjectExecution } from "~/authoring-mcp/type/EditorMcpProjectExecution";
+import type { StudioMcpProjectExecution } from "~/authoring-mcp/type/StudioMcpProjectExecution";
 import { createCatalogInputSchemaFn } from "~/authoring-mcp/tool/createCatalogInputSchemaFn";
-import { BoardCommandRequestFailureSchema } from "~/editor-board/schema/BoardCommandRequestFailureSchema";
-import { BoardCommandStepSchema } from "~/editor-board/schema/BoardCommandStepSchema";
-import { BoardLineStatusSchema } from "~/editor-board/schema/BoardLineStatusSchema";
+import { BoardCommandRequestFailureSchema } from "~/studio-board/schema/BoardCommandRequestFailureSchema";
+import { BoardCommandStepSchema } from "~/studio-board/schema/BoardCommandStepSchema";
+import { BoardLineStatusSchema } from "~/studio-board/schema/BoardLineStatusSchema";
 import { RuntimeInstancesInputSchema } from "~/authoring-mcp/schema/RuntimeInstancesInputSchema";
 import { ProjectRepository } from "~/project-authoring/service/ProjectRepository";
 import { ProjectRepositoryError } from "~/project-authoring/error/ProjectRepositoryError";
-import { EditorToolAnnotations } from "~/authoring-mcp/constant/EditorToolAnnotations";
+import { StudioToolAnnotations } from "~/authoring-mcp/constant/StudioToolAnnotations";
 import { registerGraphToolsFx } from "~/authoring-mcp/fx/registerGraphToolsFx";
 import { formatVersionFn } from "~/game-version/fn/formatVersionFn";
 import { createItemMutationResultFn } from "~/authoring-mcp/fn/createItemMutationResultFn";
@@ -28,7 +28,7 @@ import knowledgeBoard from "../knowledge-board.md?raw";
 
 import { SerakkiAppVersion } from "~shared/SerakkiAppMetadata";
 
-import type { OwnedEditorProjectRepository } from "~/project-authoring/type/OwnedEditorProjectRepository";
+import type { OwnedStudioProjectRepository } from "~/project-authoring/type/OwnedStudioProjectRepository";
 import { IdSchema } from "~/game-value/schema/IdSchema";
 import { ResourceMetadataSchema } from "~/game-config-resource/schema/ResourceMetadataSchema";
 import { NonNegativeIntegerSchema } from "~/game-value/schema/NonNegativeIntegerSchema";
@@ -38,13 +38,13 @@ import type { readArtworkPreviewFx } from "~/authoring-mcp/fx/readArtworkPreview
 import type { readArtworkAtlasFx } from "~/authoring-mcp/fx/readArtworkAtlasFx";
 import { ArtworkAtlasInputSchema } from "~/authoring-mcp/schema/ArtworkAtlasInputSchema";
 import { ArtworkImportInputSchema } from "~/authoring-mcp/schema/ArtworkImportInputSchema";
-import { importEditorRemoteArtworkFx } from "~/resource-authoring/fx/importEditorRemoteArtworkFx";
-import { downloadEditorArtworkFileFx } from "~/resource-authoring/fx/downloadEditorArtworkFileFx";
+import { importStudioRemoteArtworkFx } from "~/resource-authoring/fx/importStudioRemoteArtworkFx";
+import { downloadStudioArtworkFileFx } from "~/resource-authoring/fx/downloadStudioArtworkFileFx";
 import { createProjectGraphFx } from "~/graph/fx/createProjectGraphFx";
 import { GraphQueryError } from "~/graph/error/GraphQueryError";
 import type { ProjectGraphSnapshot } from "~/graph/type/ProjectGraphSnapshot";
 import { BoardCommandSchema } from "~/authoring-mcp/schema/BoardCommandSchema";
-import type { BoardCommandBatchResultSchema } from "~/editor-board/schema/BoardCommandBatchResultSchema";
+import type { BoardCommandBatchResultSchema } from "~/studio-board/schema/BoardCommandBatchResultSchema";
 import { CreateItemInputSchema } from "~/authoring-mcp/schema/CreateItemInputSchema";
 import { EditItemLinesInputSchema } from "~/authoring-mcp/schema/EditItemLinesInputSchema";
 import { editLinesFx } from "~/item-authoring/fx/editLinesFx";
@@ -103,7 +103,7 @@ const DeleteResourceInputSchema = z
 const RefreshProjectInputSchema = z.object({}).strict().meta({
 	$id: "urn:serakki:schema:mcp:refresh-project-input",
 	title: "Refresh project input",
-	description: "Refresh the current Editor project from disk.",
+	description: "Refresh the current Studio project from disk.",
 });
 
 const RenameArtworkInputSchema = z
@@ -465,7 +465,7 @@ const readCurrentProjectIdFx = (readProjectContextFn: () => string | undefined) 
 			const current = readProjectContextFn();
 			if (current === undefined)
 				throw new Error(
-					"No editor project is currently open. Open a project in Serakki before using editor tools.",
+					"No Studio project is currently open. Open a project in Serakki before using Studio tools.",
 				);
 			return current;
 		},
@@ -479,7 +479,7 @@ const readCurrentProjectFx = (readProjectContextFn: () => string | undefined) =>
 		const project = yield* repository.readProjectFx(projectId);
 		if (project === null)
 			return yield* Effect.fail(
-				new Error(`The open editor project ${projectId} no longer exists.`),
+				new Error(`The open Studio project ${projectId} no longer exists.`),
 			);
 		return project;
 	});
@@ -498,7 +498,7 @@ export const createServerFx = Effect.fn("createServerFx")(
 		refreshProjectFx,
 		writeDownloadDiagnosticFx,
 		runPromiseFn: runCallbackFn,
-	}: EditorMcpProjectExecution & {
+	}: StudioMcpProjectExecution & {
 		readonly notifyProjectChangedFn: (projectId: string) => void;
 		readonly readProjectContextFn: () => string | undefined;
 		readonly readPreviewFx: (
@@ -517,7 +517,7 @@ export const createServerFx = Effect.fn("createServerFx")(
 			readonly bytes: Buffer;
 		};
 		readonly readPreviewOriginFn: (requestInfo: Request | undefined) => string | undefined;
-		readonly repository: OwnedEditorProjectRepository;
+		readonly repository: OwnedStudioProjectRepository;
 		readonly writeDownloadDiagnosticFx?: (body: string) => Effect.Effect<void, unknown, never>;
 
 		readonly runPromiseFn: <Value, Error>(
@@ -628,7 +628,7 @@ export const createServerFx = Effect.fn("createServerFx")(
 						);
 						if (next === null)
 							return yield* Effect.fail(
-								new Error(`The open editor project ${projectId} no longer exists.`),
+								new Error(`The open Studio project ${projectId} no longer exists.`),
 							);
 						if (next.status === "unchanged") {
 							if (previous !== undefined && next.token === previous.token)
@@ -678,7 +678,7 @@ export const createServerFx = Effect.fn("createServerFx")(
 							content: [
 								{
 									type: "text" as const,
-									text: `Editor operation failed: ${errorTextFn(cause)}`,
+									text: `Studio operation failed: ${errorTextFn(cause)}`,
 								},
 							],
 						};
@@ -686,12 +686,12 @@ export const createServerFx = Effect.fn("createServerFx")(
 				};
 				const server = new McpServer(
 					{
-						name: "serakki-editor",
+						name: "serakki-studio",
 						version: SerakkiAppVersion,
 					},
 					{
 						instructions:
-							"Tools target the open Editor project. Before authoring or Board execution, read relevant knowledge (use knowledge_search for discovery). Use discovered IDs and current revision/timestamp guards. Large write tools accept serialized JSON in input.",
+							"Tools target the open Studio project. Before authoring or Board execution, read relevant knowledge (use knowledge_search for discovery). Use discovered IDs and current revision/timestamp guards. Large write tools accept serialized JSON in input.",
 					},
 				);
 				const readProjectFx = () => readCurrentProjectFx(readProjectContextFn);
@@ -702,14 +702,14 @@ export const createServerFx = Effect.fn("createServerFx")(
 						const root = yield* repository.readProjectRootFx(projectId);
 						if (root === null)
 							return yield* Effect.fail(
-								new Error(`The open editor project ${projectId} no longer exists.`),
+								new Error(`The open Studio project ${projectId} no longer exists.`),
 							);
 						return projectId;
 					});
 				server.registerTool(
 					"board_command",
 					{
-						annotations: EditorToolAnnotations.replace,
+						annotations: StudioToolAnnotations.replace,
 						description: `Run ordered commands on the ephemeral Board; auto-opens Board with draft Save/Discard/Cancel admission. Manual mode is required for mutations/Tick. Failure stops later steps without rollback; a failed step may have applied effects. Read a snapshot before recovery. structuredContent owns step outcomes and screenshotPublicationErrors; executionStatus unknown and requested cancellation leave settlement unconfirmed. remove_item destroys owned Inventories; cancel_job does not refund material. Screenshots return PNGs/URLs. Result schemas: ${JSON.stringify(resolveSchemaId(BoardCommandStepSchema))}, ${JSON.stringify(resolveSchemaId(BoardCommandRequestFailureSchema))}.`,
 						inputSchema: createCatalogInputSchemaFn(BoardCommandSchema),
 					},
@@ -826,7 +826,7 @@ export const createServerFx = Effect.fn("createServerFx")(
 								content: [
 									{
 										type: "text" as const,
-										text: `Result status: failed\n\nBoard execution status: ${failure.executionStatus}\n\nEditor operation failed: ${failure.message}`,
+										text: `Result status: failed\n\nBoard execution status: ${failure.executionStatus}\n\nStudio operation failed: ${failure.message}`,
 									},
 								],
 							};
@@ -836,7 +836,7 @@ export const createServerFx = Effect.fn("createServerFx")(
 				server.registerTool(
 					"board_snapshot",
 					{
-						annotations: EditorToolAnnotations.readOnly,
+						annotations: StudioToolAnnotations.readOnly,
 						description:
 							"Read a zero-based ASCII Board grid and exact live-instance legend for the current or requested Space, without advancing time. Distinguishes not-yet-created and unknown Spaces.",
 						inputSchema: createCatalogInputSchemaFn(BoardSnapshotInputSchema),
@@ -865,7 +865,7 @@ export const createServerFx = Effect.fn("createServerFx")(
 				server.registerTool(
 					"runtime_snapshot",
 					{
-						annotations: EditorToolAnnotations.readOnly,
+						annotations: StudioToolAnnotations.readOnly,
 						description:
 							"Read complete canonical Board runtime, or the ownership closure of one live itemId, without advancing time. Output is untruncated and can be enormous; prefer runtime_instances_json for compact identities.",
 						inputSchema: createCatalogInputSchemaFn(RuntimeSnapshotInputSchema),
@@ -915,7 +915,7 @@ export const createServerFx = Effect.fn("createServerFx")(
 				server.registerTool(
 					"runtime_instances_json",
 					{
-						annotations: EditorToolAnnotations.readOnly,
+						annotations: StudioToolAnnotations.readOnly,
 						description:
 							"Read compact live Board identities/state as {instances,missingItemIds}, without advancing time or hydrating definitions. Optional itemIds/itemUid/space filters intersect; filtered-out existing IDs are not missing. Board opens automatically. Use an instances batch step between mutations; see knowledge topic board for locations/termination.",
 						// A tool-root resource ID must not change fragment scope inside the batch schema.
@@ -965,7 +965,7 @@ export const createServerFx = Effect.fn("createServerFx")(
 				server.registerTool(
 					"line_status",
 					{
-						annotations: EditorToolAnnotations.readOnly,
+						annotations: StudioToolAnnotations.readOnly,
 						description: `Read one live owner without advancing time. structuredContent separates manual Line enqueue/start blockers, queue capacity and all active Jobs with remainingMs, continuation status and blockers. No Item definitions; zero remaining time is not completion. Result schema ${JSON.stringify(resolveSchemaId(BoardLineStatusSchema))}; knowledge topic board.`,
 						inputSchema: createCatalogInputSchemaFn(LineStatusInputSchema),
 					},
@@ -1013,7 +1013,7 @@ export const createServerFx = Effect.fn("createServerFx")(
 				server.registerTool(
 					"knowledge",
 					{
-						annotations: EditorToolAnnotations.readOnly,
+						annotations: StudioToolAnnotations.readOnly,
 						description:
 							"Read the handbook overview, a topic (authoring/gameplay/patterns/board), or excerpts [{topic,startLine,endLine}] using 1-based inclusive bounds. Choose topic or excerpts. Use knowledge_search for section addresses; repeat discovery after a new server build. Up to 12 ranges and 32 KiB; invalid reads fail without partial output. No open project needed.",
 						inputSchema: createCatalogInputSchemaFn(KnowledgeInputSchema),
@@ -1023,7 +1023,7 @@ export const createServerFx = Effect.fn("createServerFx")(
 				server.registerTool(
 					"knowledge_search",
 					{
-						annotations: EditorToolAnnotations.readOnly,
+						annotations: StudioToolAnnotations.readOnly,
 						description:
 							"Find handbook sections across topics with 1–6 short English fuzzy queries. Returns topic, heading path, inclusive line bounds and source previews; fetch those ranges with knowledge({excerpts}). Lexical search does not translate queries. Up to 12 results/8 KiB, with omissions reported. No open project needed.",
 						inputSchema: createCatalogInputSchemaFn(KnowledgeSearchInputSchema),
@@ -1033,7 +1033,7 @@ export const createServerFx = Effect.fn("createServerFx")(
 				server.registerTool(
 					"schema",
 					{
-						annotations: EditorToolAnnotations.readOnly,
+						annotations: StudioToolAnnotations.readOnly,
 						description:
 							"Read a registered schema by exact id as text fields/constraints or exact compact JSON. Required format: text or json. Optional RFC 6901 pointer selects before resolveDepth 0–2 expansion; fragments omit parent constraints and text required/optional labels are local. Remaining refs retain identity. Invalid paths or source/output above 64 KiB fail; narrow pointer/depth. No open project needed.",
 						inputSchema: createCatalogInputSchemaFn(SchemaReadInputSchema),
@@ -1049,8 +1049,8 @@ export const createServerFx = Effect.fn("createServerFx")(
 					server.registerTool(
 						"create_item",
 						{
-							annotations: EditorToolAnnotations.create,
-							description: `Create a saved Item with generated Item/Line UIDs and Editor defaults. Lines omit uid; duplicate Defaults or invalid Artwork/Music references reject. Input schema: ${JSON.stringify(schemaId)}.`,
+							annotations: StudioToolAnnotations.create,
+							description: `Create a saved Item with generated Item/Line UIDs and Studio defaults. Lines omit uid; duplicate Defaults or invalid Artwork/Music references reject. Input schema: ${JSON.stringify(schemaId)}.`,
 							inputSchema: createCatalogInputSchemaFn(JsonToolInputSchema),
 						},
 						async ({ input }) =>
@@ -1076,7 +1076,7 @@ export const createServerFx = Effect.fn("createServerFx")(
 					server.registerTool(
 						"edit_item",
 						{
-							annotations: EditorToolAnnotations.replace,
+							annotations: StudioToolAnnotations.replace,
 							description: `Replace supplied top-level Item values; omitted fields stay, null clears optional fields. Read JSON before replacing nested values. Prefer edit_items for multiple Items. Input schema: ${JSON.stringify(schemaId)}.`,
 							inputSchema: createCatalogInputSchemaFn(JsonToolInputSchema),
 						},
@@ -1101,7 +1101,7 @@ export const createServerFx = Effect.fn("createServerFx")(
 				server.registerTool(
 					"edit_items",
 					{
-						annotations: EditorToolAnnotations.guardedReplace,
+						annotations: StudioToolAnnotations.guardedReplace,
 						description: `Patch 1–20 distinct Items with one revision, commit and Board reset. Invalid/stale input writes nothing; filesystem commit is best-effort. Input schema: ${JSON.stringify(resolveSchemaId(EditItemsInputSchema))}.`,
 						inputSchema: createCatalogInputSchemaFn(JsonToolInputSchema),
 					},
@@ -1140,7 +1140,7 @@ export const createServerFx = Effect.fn("createServerFx")(
 				const lineTools = [
 					{
 						name: "create_item_line",
-						annotations: EditorToolAnnotations.guardedCreate,
+						annotations: StudioToolAnnotations.guardedCreate,
 						schema: CreateItemLineInputSchema,
 						description:
 							"Append a complete Line from the current project revision. Omit uid; a fresh UID is generated. Creating a manual Default atomically disables the previous Default.",
@@ -1154,7 +1154,7 @@ export const createServerFx = Effect.fn("createServerFx")(
 					},
 					{
 						name: "replace_item_line",
-						annotations: EditorToolAnnotations.guardedReplace,
+						annotations: StudioToolAnnotations.guardedReplace,
 						schema: ReplaceItemLineInputSchema,
 						description:
 							"Replace one complete Line using item_line_json revision. Omit config uid; target UID/position stay. Omitted optional values are removed. A second authored Default rejects; use edit_item_lines for transfer.",
@@ -1168,7 +1168,7 @@ export const createServerFx = Effect.fn("createServerFx")(
 					},
 					{
 						name: "delete_item_line",
-						annotations: EditorToolAnnotations.guardedReplace,
+						annotations: StudioToolAnnotations.guardedReplace,
 						schema: DeleteItemLineInputSchema,
 						description:
 							"Delete one exact Line using item_line_json revision; a missing UID rejects. Other values/order stay.",
@@ -1214,7 +1214,7 @@ export const createServerFx = Effect.fn("createServerFx")(
 				server.registerTool(
 					"edit_item_lines",
 					{
-						annotations: EditorToolAnnotations.guardedReplace,
+						annotations: StudioToolAnnotations.guardedReplace,
 						description: `Apply 1–20 complete Line edits with one revision, commit and Board reset. Omit config uid; transfer Default within the batch. Invalid/stale input writes nothing; file commit is best-effort. Input schema ${JSON.stringify(resolveSchemaId(EditItemLinesInputSchema))}.`,
 						inputSchema: createCatalogInputSchemaFn(JsonToolInputSchema),
 					},
@@ -1258,7 +1258,7 @@ export const createServerFx = Effect.fn("createServerFx")(
 				server.registerTool(
 					"item_line_order",
 					{
-						annotations: EditorToolAnnotations.guardedReplace,
+						annotations: StudioToolAnnotations.guardedReplace,
 						description:
 							"Reorder existing Lines using every line UID exactly once and the current project revision from item_read (format json)/items_json. Missing/unknown/duplicate IDs reject without a write. Changes only order.",
 						inputSchema: createCatalogInputSchemaFn(ItemLineOrderInputSchema),
@@ -1309,7 +1309,7 @@ export const createServerFx = Effect.fn("createServerFx")(
 				server.registerTool(
 					"project",
 					{
-						annotations: EditorToolAnnotations.readOnly,
+						annotations: StudioToolAnnotations.readOnly,
 						description:
 							"Read the open project identity, revision, version, Board dimensions and collection sizes.",
 						inputSchema: createCatalogInputSchemaFn(ProjectInputSchema),
@@ -1319,9 +1319,9 @@ export const createServerFx = Effect.fn("createServerFx")(
 				server.registerTool(
 					"refresh_project",
 					{
-						annotations: EditorToolAnnotations.replace,
+						annotations: StudioToolAnnotations.replace,
 						description:
-							"Reload external file edits through Editor Refresh: discards unsaved drafts and resets Board even at unchanged revision. Preserve meta.id; finish external writes first. Navigation/replacement, unavailable renderer or invalid source reject. Reread identities/revision afterward.",
+							"Reload external file edits through Studio Refresh: discards unsaved drafts and resets Board even at unchanged revision. Preserve meta.id; finish external writes first. Navigation/replacement, unavailable renderer or invalid source reject. Reread identities/revision afterward.",
 						inputSchema: createCatalogInputSchemaFn(RefreshProjectInputSchema),
 					},
 					async (_input, context) =>
@@ -1331,7 +1331,7 @@ export const createServerFx = Effect.fn("createServerFx")(
 									yield* readCurrentProjectIdFx(readProjectContextFn);
 								if (refreshProjectFx === undefined)
 									return yield* Effect.fail(
-										new Error("Editor Refresh is unavailable in this host."),
+										new Error("Studio Refresh is unavailable in this host."),
 									);
 								const result = yield* refreshProjectFx(projectId);
 								return [
@@ -1349,7 +1349,7 @@ export const createServerFx = Effect.fn("createServerFx")(
 				server.registerTool(
 					"delete_resource",
 					{
-						annotations: EditorToolAnnotations.guardedReplace,
+						annotations: StudioToolAnnotations.guardedReplace,
 						description:
 							"Delete an exact resource and sidecar. Artwork/Image usages block deletion; Music/SFX assignments and Note links are cleaned automatically. Requires current revision.",
 						inputSchema: createCatalogInputSchemaFn(DeleteResourceInputSchema),
@@ -1389,9 +1389,9 @@ export const createServerFx = Effect.fn("createServerFx")(
 				server.registerTool(
 					"item_collection",
 					{
-						annotations: EditorToolAnnotations.readOnly,
+						annotations: StudioToolAnnotations.readOnly,
 						description:
-							"Discover paged Item identities/titles/descriptions with the Editor's fuzzy search.",
+							"Discover paged Item identities/titles/descriptions with the Studio's fuzzy search.",
 						inputSchema: createCatalogInputSchemaFn(ItemCollectionInputSchema),
 					},
 					async (input) =>
@@ -1404,9 +1404,9 @@ export const createServerFx = Effect.fn("createServerFx")(
 				server.registerTool(
 					"artwork_collection",
 					{
-						annotations: EditorToolAnnotations.readOnly,
+						annotations: StudioToolAnnotations.readOnly,
 						description:
-							"Discover paged Artwork identities/types using Editor usage and fuzzy-search filters.",
+							"Discover paged Artwork identities/types using Studio usage and fuzzy-search filters.",
 						inputSchema: createCatalogInputSchemaFn(ArtworkCollectionInputSchema),
 					},
 					async (input) =>
@@ -1421,7 +1421,7 @@ export const createServerFx = Effect.fn("createServerFx")(
 				server.registerTool(
 					"rename_artwork",
 					{
-						annotations: EditorToolAnnotations.guardedReplace,
+						annotations: StudioToolAnnotations.guardedReplace,
 						description:
 							"Rename Artwork metadata at current revision; preserves UID/image/references. Empty title, missing or non-Artwork ID reject.",
 						inputSchema: createCatalogInputSchemaFn(RenameArtworkInputSchema),
@@ -1462,11 +1462,11 @@ export const createServerFx = Effect.fn("createServerFx")(
 					"artwork_import",
 					{
 						annotations: {
-							...EditorToolAnnotations.create,
+							...StudioToolAnnotations.create,
 							openWorldHint: true,
 						},
 						description:
-							"Import a ChatGPT-provided square image as new Artwork using its top-level file object and current project revision. Downloads the temporary HTTPS URL; Editor import creates a fresh UID and converts to lossless AVIF. Does not assign it to an Item.",
+							"Import a ChatGPT-provided square image as new Artwork using its top-level file object and current project revision. Downloads the temporary HTTPS URL; Studio import creates a fresh UID and converts to lossless AVIF. Does not assign it to an Item.",
 						inputSchema: createCatalogInputSchemaFn(ArtworkImportInputSchema),
 						_meta: {
 							"openai/fileParams": [
@@ -1478,10 +1478,10 @@ export const createServerFx = Effect.fn("createServerFx")(
 						runToolFn(
 							Effect.gen(function* () {
 								const project = yield* readProjectFx();
-								const imported = yield* importEditorRemoteArtworkFx({
+								const imported = yield* importStudioRemoteArtworkFx({
 									input,
 									downloadBytesFx: (url) =>
-										downloadEditorArtworkFileFx(url, writeDownloadDiagnosticFx),
+										downloadStudioArtworkFileFx(url, writeDownloadDiagnosticFx),
 									isProjectCurrentFn: () =>
 										readProjectContextFn() === project.projectId,
 									projectId: project.projectId,
@@ -1498,7 +1498,7 @@ export const createServerFx = Effect.fn("createServerFx")(
 				server.registerTool(
 					"artwork_preview",
 					{
-						annotations: EditorToolAnnotations.readOnly,
+						annotations: StudioToolAnnotations.readOnly,
 						description:
 							"View Artwork as PNG (max 512 × 512) and a public URL for the current project/listener. Discover IDs with artwork_collection.",
 						inputSchema: createCatalogInputSchemaFn(ArtworkPreviewInputSchema),
@@ -1537,7 +1537,7 @@ export const createServerFx = Effect.fn("createServerFx")(
 								content: [
 									{
 										type: "text" as const,
-										text: `Editor operation failed: ${errorTextFn(cause)}`,
+										text: `Studio operation failed: ${errorTextFn(cause)}`,
 									},
 								],
 							};
@@ -1547,7 +1547,7 @@ export const createServerFx = Effect.fn("createServerFx")(
 				server.registerTool(
 					"artwork_atlas",
 					{
-						annotations: EditorToolAnnotations.readOnly,
+						annotations: StudioToolAnnotations.readOnly,
 						description:
 							"View 1–9 Artwork images in input order as a PNG grid and public URL. showArtworkId burns the ID into its cell.",
 						inputSchema: createCatalogInputSchemaFn(ArtworkAtlasInputSchema),
@@ -1584,7 +1584,7 @@ export const createServerFx = Effect.fn("createServerFx")(
 								content: [
 									{
 										type: "text" as const,
-										text: `Editor operation failed: ${errorTextFn(cause)}`,
+										text: `Studio operation failed: ${errorTextFn(cause)}`,
 									},
 								],
 							};
@@ -1601,7 +1601,7 @@ export const createServerFx = Effect.fn("createServerFx")(
 				server.registerTool(
 					"item_read",
 					{
-						annotations: EditorToolAnnotations.readOnly,
+						annotations: StudioToolAnnotations.readOnly,
 						description:
 							"Read one Item and revision: text overview or complete JSON configuration. Use item_line_json for one Line.",
 						inputSchema: createCatalogInputSchemaFn(ItemReadInputSchema),
@@ -1623,7 +1623,7 @@ export const createServerFx = Effect.fn("createServerFx")(
 						description:
 							"Read selected complete Items from one revision: {revision,items,missingItemUids}. Deduplicates IDs in first-request order; use returned revision for writes.",
 						inputSchema: createCatalogInputSchemaFn(ItemsJsonInputSchema),
-						annotations: EditorToolAnnotations.readOnly,
+						annotations: StudioToolAnnotations.readOnly,
 					},
 					async ({ itemUids }) =>
 						runToolFn(
@@ -1638,7 +1638,7 @@ export const createServerFx = Effect.fn("createServerFx")(
 						description:
 							"Read compact authored Line identities/behavior in stored order with project revision. Values are authored, not evaluated runtime availability. Use item_lines_json for complete configs.",
 						inputSchema: createCatalogInputSchemaFn(ItemLinesInputSchema),
-						annotations: EditorToolAnnotations.readOnly,
+						annotations: StudioToolAnnotations.readOnly,
 					},
 					async ({ itemUid }) =>
 						runToolFn(
@@ -1653,7 +1653,7 @@ export const createServerFx = Effect.fn("createServerFx")(
 						description:
 							"Read selected complete Lines from one revision: {revision,lines,issues}. Deduplicates Item/Line pairs in first-request order; issues distinguish missing Item/Line. Use returned revision for writes.",
 						inputSchema: createCatalogInputSchemaFn(ItemLinesJsonInputSchema),
-						annotations: EditorToolAnnotations.readOnly,
+						annotations: StudioToolAnnotations.readOnly,
 					},
 					async ({ lines }) =>
 						runToolFn(
@@ -1665,7 +1665,7 @@ export const createServerFx = Effect.fn("createServerFx")(
 				server.registerTool(
 					"item_line_json",
 					{
-						annotations: EditorToolAnnotations.readOnly,
+						annotations: StudioToolAnnotations.readOnly,
 						description:
 							"Read one complete saved Line and project revision before replacement. Preserve unchanged authoring values and omit immutable uid from the replacement config.",
 						inputSchema: createCatalogInputSchemaFn(ItemLineJsonInputSchema),

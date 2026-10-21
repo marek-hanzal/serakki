@@ -8,7 +8,7 @@ export const ArtworkCollectionFilterSchema = z
 	})
 	.meta({
 		id: "ArtworkCollectionFilterSchema",
-		description: "The usage filter shared by the Editor and artwork collection tools.",
+		description: "The usage filter shared by the Studio and artwork collection tools.",
 	});
 
 export type ArtworkCollectionFilterSchema = typeof ArtworkCollectionFilterSchema;

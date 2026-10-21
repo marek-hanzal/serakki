@@ -1,5 +1,5 @@
 import { useCallback } from "react";
-import { useEditorProject } from "~/authoring-session/ui/useEditorProject";
+import { useStudioProject } from "~/authoring-session/ui/useStudioProject";
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import type { ProjectResourceSchema } from "~/project-authoring/schema/ProjectResourceSchema";
 
@@ -27,7 +27,7 @@ export const useNoteLinkPickersController = ({
 	onItemUidsChangeFn,
 	onResourceUidsChangeFn,
 }: useNoteLinkPickersController.Props): useNoteLinkPickersController.Output => {
-	const project = useEditorProject();
+	const project = useStudioProject();
 	const includeItemFn = useCallback(
 		(item: ItemSchema.Type) => !itemUids.includes(item.uid),
 		[

@@ -129,7 +129,7 @@ it("retains document host and account through product navigation while Game sess
 		expect(RendererAtomRegistry.get(RendererLifecycleOwnerAtom)).toBe(lifecycle);
 		await act(async () => {
 			await router.navigate({
-				to: "/my/studio/$projectId/editor/items/$itemUid/form/$sectionId",
+				to: "/my/studio/$projectId/items/$itemUid/form/$sectionId",
 				params: {
 					projectId: project.projectId,
 					itemUid: "water",
@@ -138,8 +138,8 @@ it("retains document host and account through product navigation while Game sess
 				search: {},
 			});
 		});
-		await waitForViewFn("EditorShell");
-		await waitForViewFn("EditorItemForm");
+		await waitForViewFn("StudioShell");
+		await waitForViewFn("StudioItemForm");
 		expect(soundReadFn).toHaveBeenCalledOnce();
 		expect(cheatReadFn).toHaveBeenCalledOnce();
 		await act(async () => {

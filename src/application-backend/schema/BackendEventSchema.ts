@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { IdSchema } from "~/game-value/schema/IdSchema";
-import { EditorMcpOverviewSchema } from "~/authoring-mcp/schema/EditorMcpOverviewSchema";
-import { EditorMcpRequestSchema } from "~/authoring-mcp/schema/EditorMcpRequestSchema";
+import { StudioMcpOverviewSchema } from "~/authoring-mcp/schema/StudioMcpOverviewSchema";
+import { StudioMcpRequestSchema } from "~/authoring-mcp/schema/StudioMcpRequestSchema";
 
 /** Notifications and commands target one connected client; none are replayed mutations. */
 export const BackendEventSchema = z.discriminatedUnion("type", [
@@ -25,13 +25,13 @@ export const BackendEventSchema = z.discriminatedUnion("type", [
 	z
 		.object({
 			type: z.literal("mcp-overview-changed"),
-			overview: EditorMcpOverviewSchema,
+			overview: StudioMcpOverviewSchema,
 		})
 		.strict(),
 	z
 		.object({
 			type: z.literal("mcp-request"),
-			request: EditorMcpRequestSchema,
+			request: StudioMcpRequestSchema,
 		})
 		.strict(),
 	z

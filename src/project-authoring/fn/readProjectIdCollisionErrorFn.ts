@@ -15,14 +15,14 @@ export const readProjectIdCollisionErrorFn = (error: unknown) => {
 		.with(
 			{
 				operation: "create-project",
-				message: P.string.regex(/^Editor project .+ already exists\.$/),
+				message: P.string.regex(/^Studio project .+ already exists\.$/),
 			},
 			() => "A project with this ID already exists.",
 		)
 		.with(
 			{
 				operation: "replace-config",
-				message: P.string.regex(/^Editor project ID .+ is already open\.$/),
+				message: P.string.regex(/^Studio project ID .+ is already open\.$/),
 			},
 			() => "A project with this ID is already open.",
 		)

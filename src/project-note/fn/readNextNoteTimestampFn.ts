@@ -15,6 +15,6 @@ export const readNextNoteTimestampFn = ({
 	return NoteTimestampSchema.safeParse(timestamp).success
 		? Result.succeed(timestamp)
 		: Result.fail(
-				"A fresh Editor Note timestamp cannot be issued within the readable date range.",
+				"A fresh Studio Note timestamp cannot be issued within the readable date range.",
 			);
 };

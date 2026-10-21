@@ -1,56 +1,56 @@
 // @vitest-environment jsdom
 import { resolvePath } from "@tanstack/react-router";
-import { useTestEditorProjectSearch } from "~test/authoring-session/support/useTestEditorProjectSearch";
+import { useTestStudioProjectSearch } from "~test/authoring-session/support/useTestStudioProjectSearch";
 import { TestRendererLayer } from "~test/support/layer/TestRendererLayer";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 
 import { RegistryContext, scheduleTask } from "@effect/atom-react";
 import * as AtomRegistry from "effect/reactivity/AtomRegistry";
 import { Effect } from "effect";
-import { EditorUnsavedChangesOwnerAtom } from "~/authoring-session/atom/EditorUnsavedChangesOwnerAtom";
-import { createEditorUnsavedChangesOwnerFx } from "~/authoring-session/fx/createEditorUnsavedChangesOwnerFx";
+import { StudioUnsavedChangesOwnerAtom } from "~/authoring-session/atom/StudioUnsavedChangesOwnerAtom";
+import { createStudioUnsavedChangesOwnerFx } from "~/authoring-session/fx/createStudioUnsavedChangesOwnerFx";
 import { act, createElement, type ReactNode } from "react";
 import { createRoot } from "react-dom/client";
 import { afterAll, beforeAll, afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
 	routeParamFn,
-	editorNotesTestState as state,
-} from "~test/project-note/support/EditorNotesFixture";
+	studioNotesTestState as state,
+} from "~test/project-note/support/StudioNotesFixture";
 
 // Routed help has its own real-Router lifecycle proof; this fixture owns the domain state.
-vi.mock("~/authoring-shell/ui/EditorPageHelp", () => ({
-	EditorPageHelp: () => null,
+vi.mock("~/authoring-shell/ui/StudioPageHelp", () => ({
+	StudioPageHelp: () => null,
 }));
 
-vi.mock("~/authoring-session/ui/useEditorProject", async () => {
-	const { editorNotesTestProject } = await import(
-		"~test/project-note/support/EditorNotesFixture"
+vi.mock("~/authoring-session/ui/useStudioProject", async () => {
+	const { studioNotesTestProject } = await import(
+		"~test/project-note/support/StudioNotesFixture"
 	);
 	return {
-		useEditorProject: () => editorNotesTestProject,
+		useStudioProject: () => studioNotesTestProject,
 	};
 });
-vi.mock("~/authoring-session/ui/useEditorProjectSearch", async () => {
-	const { editorNotesTestProject } = await import(
-		"~test/project-note/support/EditorNotesFixture"
+vi.mock("~/authoring-session/ui/useStudioProjectSearch", async () => {
+	const { studioNotesTestProject } = await import(
+		"~test/project-note/support/StudioNotesFixture"
 	);
 	return {
-		useEditorProjectSearch: () => useTestEditorProjectSearch(editorNotesTestProject),
+		useStudioProjectSearch: () => useTestStudioProjectSearch(studioNotesTestProject),
 	};
 });
 vi.mock("~/project-note/atom/NoteCommandAtoms", async () => {
-	const { EditorNotesTestCommandAtoms } = await import(
-		"~test/project-note/support/EditorNotesFixture"
+	const { StudioNotesTestCommandAtoms } = await import(
+		"~test/project-note/support/StudioNotesFixture"
 	);
 	return {
-		NoteCommandAtoms: EditorNotesTestCommandAtoms,
+		NoteCommandAtoms: StudioNotesTestCommandAtoms,
 	};
 });
 vi.mock("~/authoring-session/ui/useResourceUrl", () => ({
 	useResourceUrl: () => undefined,
 }));
-vi.mock("~/authoring-shell/ui/EditorHistoryBackButton", () => ({
-	EditorHistoryBackButton: () => null,
+vi.mock("~/authoring-shell/ui/StudioHistoryBackButton", () => ({
+	StudioHistoryBackButton: () => null,
 }));
 vi.mock("~/ui/ui/Button", async (importOriginalFn) => ({
 	...(await importOriginalFn<typeof import("~/ui/ui/Button")>()),
@@ -102,8 +102,8 @@ vi.mock("~/ui/ui/Tooltip", () => ({
 }));
 vi.mock("motion/react", async () => import("~test/ui/support/motionReactMock"));
 
-import { createStudioProjectIdArtworkResourceUidDetailNotesViewFn } from "~/editor-entry/ui/createStudioProjectIdArtworkResourceUidDetailNotesViewFn";
-import { StudioProjectIdNotesView as GlobalNotes } from "~/editor-entry/ui/StudioProjectIdNotesView";
+import { createStudioProjectIdArtworkResourceUidDetailNotesViewFn } from "~/studio-entry/ui/createStudioProjectIdArtworkResourceUidDetailNotesViewFn";
+import { StudioProjectIdNotesView as GlobalNotes } from "~/studio-entry/ui/StudioProjectIdNotesView";
 
 import { TranslationTestProvider } from "~test/support/TranslationTestProvider";
 
@@ -119,7 +119,7 @@ beforeEach(() => {
 	Object.defineProperty(window, "serakki", {
 		configurable: true,
 		value: {
-			editor: {
+			studio: {
 				onProjectChangedFn: () => () => undefined,
 			},
 		},
@@ -152,8 +152,8 @@ const renderNotes = async (global = false) => {
 		scheduleTask,
 	});
 	registry.set(
-		EditorUnsavedChangesOwnerAtom,
-		Effect.runSync(createEditorUnsavedChangesOwnerFx()),
+		StudioUnsavedChangesOwnerAtom,
+		Effect.runSync(createStudioUnsavedChangesOwnerFx()),
 	);
 	registries.push(registry);
 	await act(async () =>
@@ -198,12 +198,12 @@ const setContentFn = async (container: HTMLElement, value: string) => {
 const selectLinkFn = async (container: HTMLElement, kind: "Item" | "Resource", title: string) => {
 	await clickFn(
 		container.querySelector(
-			`[data-ui="EditorNoteLinkPickers"] input[placeholder="Search link ${kind.toLowerCase()}…"]`,
+			`[data-ui="StudioNoteLinkPickers"] input[placeholder="Search link ${kind.toLowerCase()}…"]`,
 		),
 	);
 	await clickFn(
 		[
-			...document.querySelectorAll('[data-ui="EditorSearchComboboxOption"]'),
+			...document.querySelectorAll('[data-ui="StudioSearchComboboxOption"]'),
 		].find((option) => option.textContent?.includes(title)),
 	);
 };
@@ -220,7 +220,7 @@ describe("resource Notes", () => {
 		state.createFailures = 1;
 		const container = await renderNotes();
 		expect(
-			container.querySelector<HTMLButtonElement>('[data-ui="EditorNoteUnlinkResource"]')
+			container.querySelector<HTMLButtonElement>('[data-ui="StudioNoteUnlinkResource"]')
 				?.disabled,
 		).toBe(true);
 		await setContentFn(container, "Art direction");
@@ -229,7 +229,7 @@ describe("resource Notes", () => {
 		await createNoteFn(container);
 		expect(state.notes).toHaveLength(0);
 		expect(container.querySelector("textarea")?.value).toBe("Art direction");
-		expect(container.querySelectorAll('[data-ui="EditorNoteResourceLinks"] a')).toHaveLength(2);
+		expect(container.querySelectorAll('[data-ui="StudioNoteResourceLinks"] a')).toHaveLength(2);
 		await createNoteFn(container);
 		const created = state.notes[0];
 		expect(created).toMatchObject({
@@ -242,11 +242,11 @@ describe("resource Notes", () => {
 			],
 			content: "Art direction",
 		});
-		expect(container.querySelectorAll('[data-ui="EditorNote"]')).toHaveLength(1);
+		expect(container.querySelectorAll('[data-ui="StudioNote"]')).toHaveLength(1);
 		await clickFn(
-			container.querySelector('[data-ui="EditorNote"] [data-ui="EditorNoteUnlinkResource"]'),
+			container.querySelector('[data-ui="StudioNote"] [data-ui="StudioNoteUnlinkResource"]'),
 		);
-		expect(container.querySelector('[data-ui="EditorNote"]')).toBeNull();
+		expect(container.querySelector('[data-ui="StudioNote"]')).toBeNull();
 		expect(state.notes[0]).toMatchObject({
 			noteId: created.noteId,
 			createdAtMs: created.createdAtMs,
@@ -276,13 +276,13 @@ describe("resource Notes", () => {
 		];
 		const container = await renderNotes(true);
 		expect(
-			container.querySelector('[data-ui="EditorNoteMissingResource"]')?.textContent,
+			container.querySelector('[data-ui="StudioNoteMissingResource"]')?.textContent,
 		).toContain("missing-asset");
 		expect(
-			container.querySelector('[data-ui="EditorNote"] [data-ui="EditorNoteResourceLinks"] a'),
+			container.querySelector('[data-ui="StudioNote"] [data-ui="StudioNoteResourceLinks"] a'),
 		).toBeNull();
 		await clickFn(
-			container.querySelector('[data-ui="EditorNote"] [data-ui="EditorNoteUnlinkResource"]'),
+			container.querySelector('[data-ui="StudioNote"] [data-ui="StudioNoteUnlinkResource"]'),
 		);
 		expect(state.notes[0]).toMatchObject({
 			noteId: "missing",
@@ -299,8 +299,8 @@ beforeAll(() => {
 afterAll(() => RendererRuntime.dispose());
 
 // Routed action admission is covered by the lifecycle suite; this fixture owns draft/settlement behavior.
-vi.mock("~/authoring-shell/ui/useEditorFormNavigation", () => ({
-	useEditorFormNavigation: () => ({
+vi.mock("~/authoring-shell/ui/useStudioFormNavigation", () => ({
+	useStudioFormNavigation: () => ({
 		canActFn: () => true,
 	}),
 }));

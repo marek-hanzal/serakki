@@ -1,11 +1,11 @@
-import { useStudioEntry } from "~/editor-entry/ui/useStudioEntry";
+import { useStudioEntry } from "~/studio-entry/ui/useStudioEntry";
 import { useTranslator } from "~/translation/ui/useTranslator";
-import { EditorRootCard } from "~/authoring-shell/ui/EditorRootCard";
-import { EditorSearchCombobox } from "~/editor-control/ui/EditorSearchCombobox";
+import { StudioRootCard } from "~/authoring-shell/ui/StudioRootCard";
+import { StudioSearchCombobox } from "~/studio-control/ui/StudioSearchCombobox";
 
 import { BoardGrid } from "~/board-authoring/ui/BoardGrid";
 import { LinkButtonLink } from "~/ui/ui/LinkButtonLink";
-import { EditorValueField } from "~/editor-control/ui/EditorValueField";
+import { StudioValueField } from "~/studio-control/ui/StudioValueField";
 import { useProjectBoardDetailController } from "~/project-authoring/ui/useProjectBoardDetailController";
 
 interface ProjectBoardDetailProps extends useProjectBoardDetailController.Props {}
@@ -21,11 +21,11 @@ export const ProjectBoardDetail = ({ project, initialSpace }: ProjectBoardDetail
 		});
 	return (
 		<div className="grid gap-6">
-			<EditorRootCard
-				dataUi="EditorProjectSpaceDetailCard"
+			<StudioRootCard
+				dataUi="StudioProjectSpaceDetailCard"
 				className="grid-cols-2 items-start gap-4"
 			>
-				<EditorSearchCombobox
+				<StudioSearchCombobox
 					displaySelectedLabel
 					emptyLabel={translator.textFn("No configured Space matches this search.")}
 					label={translator.textFn("Space")}
@@ -34,7 +34,7 @@ export const ProjectBoardDetail = ({ project, initialSpace }: ProjectBoardDetail
 					value={String(selectedSpace)}
 					onChangeFn={selectSpaceFn}
 				/>
-				<EditorValueField
+				<StudioValueField
 					as="div"
 					label={translator.textFn("Template")}
 				>
@@ -63,9 +63,9 @@ export const ProjectBoardDetail = ({ project, initialSpace }: ProjectBoardDetail
 							</p>
 						</div>
 					)}
-				</EditorValueField>
-			</EditorRootCard>
-			<EditorRootCard dataUi="EditorProjectSpacePreviewCard">
+				</StudioValueField>
+			</StudioRootCard>
+			<StudioRootCard dataUi="StudioProjectSpacePreviewCard">
 				<BoardGrid
 					cells={template?.board ?? []}
 					height={height}
@@ -74,7 +74,7 @@ export const ProjectBoardDetail = ({ project, initialSpace }: ProjectBoardDetail
 					mode="detail"
 					projectId={project.projectId}
 				/>
-			</EditorRootCard>
+			</StudioRootCard>
 		</div>
 	);
 };

@@ -1,9 +1,9 @@
-import { useStudioEntry } from "~/editor-entry/ui/useStudioEntry";
+import { useStudioEntry } from "~/studio-entry/ui/useStudioEntry";
 import type { ReactNode } from "react";
 import { ButtonLink } from "~/ui/ui/ButtonLink";
-import { EditorItemThumbnail } from "~/authoring-form/ui/EditorItemThumbnail";
+import { StudioItemThumbnail } from "~/authoring-form/ui/StudioItemThumbnail";
 import type { SectionId } from "~/item-authoring/type/SectionId";
-import { useEditorProject } from "~/authoring-session/ui/useEditorProject";
+import { useStudioProject } from "~/authoring-session/ui/useStudioProject";
 import type { ItemConnectionFilterSchema } from "~/graph/schema/ItemConnectionFilterSchema";
 import { Tx } from "~/translation/ui/Tx";
 
@@ -27,7 +27,7 @@ export const DetailReference = ({
 }) => {
 	const studioEntry = useStudioEntry();
 
-	const project = useEditorProject();
+	const project = useStudioProject();
 	const item = project.config.itemById.get(itemUid);
 	if (item === undefined)
 		return (
@@ -40,7 +40,7 @@ export const DetailReference = ({
 		<ButtonLink
 			data-action={`open item ${item.uid} ${sectionId}`}
 			from={studioEntry}
-			to="./editor/items/$itemUid/detail/$sectionId"
+			to="./items/$itemUid/detail/$sectionId"
 			params={{
 				itemUid: item.uid,
 				projectId: project.projectId,
@@ -49,7 +49,7 @@ export const DetailReference = ({
 			search={search}
 			className={`group min-h-0 min-w-0 justify-start gap-3 border-0 bg-transparent p-0 text-left shadow-none hover:bg-transparent${stretched ? " flex-1 before:absolute before:inset-0 before:content-['']" : ""}`}
 		>
-			<EditorItemThumbnail
+			<StudioItemThumbnail
 				className="rounded-lg bg-surface/45 transition-colors group-hover:bg-accent/8"
 				imageClassName="p-0.5"
 				resourceUids={item.artwork.default}

@@ -14,7 +14,7 @@ Summarize the release in one short paragraph, leading with the most important pl
 
 ## For game authors
 
-<!-- Editor configuration, analysis, testing, and publication capabilities. -->
+<!-- Studio configuration, analysis, testing, and publication capabilities. -->
 
 ## AI-assisted authoring
 

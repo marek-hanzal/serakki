@@ -1,9 +1,9 @@
-import { useStudioEntry } from "~/editor-entry/ui/useStudioEntry";
+import { useStudioEntry } from "~/studio-entry/ui/useStudioEntry";
 import { useSectionShortcuts } from "~/ui/ui/useSectionShortcuts";
 import { resolvePath, useNavigate, useRouter } from "@tanstack/react-router";
 import { useLayoutEffect, useMemo } from "react";
 
-import { useEditorShellNavigation } from "~/authoring-shell/ui/useEditorShellNavigation";
+import { useStudioShellNavigation } from "~/authoring-shell/ui/useStudioShellNavigation";
 
 import { ProjectSections } from "~/project-authoring/constant/ProjectSections";
 
@@ -21,7 +21,7 @@ export const useProjectSectionShortcuts = ({
 }: useProjectSectionShortcuts.Props) => {
 	const studioEntry = useStudioEntry();
 	const router = useRouter();
-	const navigation = useEditorShellNavigation();
+	const navigation = useStudioShellNavigation();
 	const owner = useMemo(
 		() => ({
 			active: false,

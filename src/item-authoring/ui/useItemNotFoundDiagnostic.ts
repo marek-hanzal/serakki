@@ -26,7 +26,7 @@ export const useItemNotFoundDiagnostic = ({
 			writeDiagnosticRecordFx({
 				level: "warning",
 				category: [
-					"editor",
+					"studio",
 					"item-save",
 				],
 				event: "item-detail-not-found",

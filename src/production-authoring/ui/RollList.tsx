@@ -1,12 +1,12 @@
 import type { ProductionDraft } from "~/production-authoring/type/ProductionDraft";
-import { editEditorCollectionFn } from "~/editor-control/fn/editEditorCollectionFn";
+import { editStudioCollectionFn } from "~/studio-control/fn/editStudioCollectionFn";
 import type { createTranslatorFn } from "~/translation/fn/createTranslatorFn";
 import { CircleCheck, Dice5 } from "lucide-react";
-import { useEditorItemOptionLabel } from "~/authoring-form/ui/useEditorItemOptionLabel";
-import { useEditorProject } from "~/authoring-session/ui/useEditorProject";
-import { readRequiredEditorCollectionErrorFn } from "~/editor-control/fn/readRequiredEditorCollectionErrorFn";
-import { EditorCollectionSelector } from "~/editor-control/ui/EditorCollectionSelector";
-import { EditorFormSectionDivider } from "~/editor-control/ui/EditorFormSectionDivider";
+import { useStudioItemOptionLabel } from "~/authoring-form/ui/useStudioItemOptionLabel";
+import { useStudioProject } from "~/authoring-session/ui/useStudioProject";
+import { readRequiredStudioCollectionErrorFn } from "~/studio-control/fn/readRequiredStudioCollectionErrorFn";
+import { StudioCollectionSelector } from "~/studio-control/ui/StudioCollectionSelector";
+import { StudioFormSectionDivider } from "~/studio-control/ui/StudioFormSectionDivider";
 import { useFormValidationFocus } from "~/item-authoring/ui/useFormValidationFocus";
 import { useFormValidationIssues } from "~/item-authoring/ui/useFormValidationIssues";
 import { readOutcomeCollectionSummaryFn } from "~/production-authoring/fn/readOutcomeCollectionSummaryFn";
@@ -59,8 +59,8 @@ export const RollList = ({
 	readonly initialWhenIndex?: number;
 	readonly value: ProductionDraft.RollSet;
 }) => {
-	const readItemLabelFn = useEditorItemOptionLabel();
-	const project = useEditorProject();
+	const readItemLabelFn = useStudioItemOptionLabel();
+	const project = useStudioProject();
 	const translator = useTranslator();
 	const validationIssues = useFormValidationIssues(value);
 	const invalidRollFocus = useFormValidationFocus(value, "roll");
@@ -72,10 +72,10 @@ export const RollList = ({
 			translator,
 		}),
 	);
-	const onEditFn = (edit: editEditorCollectionFn.Edit<ProductionDraft.Roll>) =>
+	const onEditFn = (edit: editStudioCollectionFn.Edit<ProductionDraft.Roll>) =>
 		onChangeFn({
 			...value,
-			roll: editEditorCollectionFn(value.roll, edit),
+			roll: editStudioCollectionFn(value.roll, edit),
 		});
 	const addOptions = readRollAddOptionsFn(translator, (roll) =>
 		onEditFn({
@@ -85,16 +85,16 @@ export const RollList = ({
 	);
 	return (
 		<>
-			<EditorFormSectionDivider
+			<StudioFormSectionDivider
 				description={<Mx label="Rolls help" />}
 				required
 				title={translator.textFn("Rolls")}
 				variant="secondary"
 			/>
-			<EditorCollectionSelector
-				dataUi="EditorRollsCollection"
+			<StudioCollectionSelector
+				dataUi="StudioRollsCollection"
 				count={value.roll.length}
-				error={readRequiredEditorCollectionErrorFn(
+				error={readRequiredStudioCollectionErrorFn(
 					validationIssues,
 					value.roll.length,
 					1,
@@ -154,7 +154,7 @@ export const RollList = ({
 						}
 					/>
 				)}
-			</EditorCollectionSelector>
+			</StudioCollectionSelector>
 		</>
 	);
 };

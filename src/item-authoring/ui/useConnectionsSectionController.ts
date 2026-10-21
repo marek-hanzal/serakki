@@ -1,12 +1,12 @@
 import { useCallback, useMemo, useState } from "react";
-import { useEditorProject } from "~/authoring-session/ui/useEditorProject";
-import type { EditorSearchOption } from "~/editor-control/type/EditorSearchOption";
-import type { useEditorSelectController } from "~/editor-control/ui/useEditorSelectController";
+import { useStudioProject } from "~/authoring-session/ui/useStudioProject";
+import type { StudioSearchOption } from "~/studio-control/type/StudioSearchOption";
+import type { useStudioSelectController } from "~/studio-control/ui/useStudioSelectController";
 import { readItemConnectionCountsFn } from "~/graph/fn/readItemConnectionCountsFn";
 import { readItemConnectionQueryFn } from "~/graph/fn/readItemConnectionQueryFn";
 import type { ItemConnectionFilterSchema } from "~/graph/schema/ItemConnectionFilterSchema";
-import { useEditorGraphQuery } from "~/graph/ui/useEditorGraphQuery";
-import { type EditorGraphQueryState } from "~/graph/type/EditorGraphQueryState";
+import { useStudioGraphQuery } from "~/graph/ui/useStudioGraphQuery";
+import { type StudioGraphQueryState } from "~/graph/type/StudioGraphQueryState";
 import { readItemSearchTermsFn } from "~/item-definition/fn/readItemSearchTermsFn";
 import { useTranslator } from "~/translation/ui/useTranslator";
 
@@ -18,9 +18,9 @@ export namespace useConnectionsSectionController {
 	export interface Output {
 		readonly counterpart: string;
 		readonly countLabel: string;
-		readonly searchOptions: readonly EditorSearchOption[];
-		readonly filterOptions: readonly useEditorSelectController.Option<ItemConnectionFilterSchema.Type>[];
-		readonly state: EditorGraphQueryState;
+		readonly searchOptions: readonly StudioSearchOption[];
+		readonly filterOptions: readonly useStudioSelectController.Option<ItemConnectionFilterSchema.Type>[];
+		readonly state: StudioGraphQueryState;
 		readonly chooseCounterpartFn: (nodeId: string) => void;
 		readonly changeSearchFn: (text: string) => void;
 	}
@@ -70,7 +70,7 @@ export const useConnectionsSectionController = ({
 	filter,
 	itemUid,
 }: useConnectionsSectionController.Props): useConnectionsSectionController.Output => {
-	const project = useEditorProject();
+	const project = useStudioProject();
 	const translator = useTranslator();
 	const [selection, setSelectionFn] = useState({
 		itemUid,
@@ -88,7 +88,7 @@ export const useConnectionsSectionController = ({
 			counterpart,
 		],
 	);
-	const countState = useEditorGraphQuery(countQuery);
+	const countState = useStudioGraphQuery(countQuery);
 	const counts = useMemo(
 		() =>
 			countState.status === "ready"
@@ -107,7 +107,7 @@ export const useConnectionsSectionController = ({
 			counterpart,
 		],
 	);
-	const state = useEditorGraphQuery(query);
+	const state = useStudioGraphQuery(query);
 	const countLabelFn = (category: ItemConnectionFilterSchema.Type): string => {
 		// A complete selected query is exact even when the broader count query is partial.
 		if (category === filter && state.status === "ready" && !state.result.truncated)
@@ -123,7 +123,7 @@ export const useConnectionsSectionController = ({
 		return countState.status === "loading" ? "…" : "—";
 	};
 	const searchOptions = useMemo(() => {
-		const options = new Map<string, EditorSearchOption>();
+		const options = new Map<string, StudioSearchOption>();
 		for (const item of project.config.itemById.values())
 			options.set(`item:${item.uid}`, {
 				id: `item:${item.uid}`,

@@ -1,12 +1,12 @@
-import { useStudioEntry } from "~/editor-entry/ui/useStudioEntry";
+import { useStudioEntry } from "~/studio-entry/ui/useStudioEntry";
 import { match, P } from "ts-pattern";
 import { Tx } from "~/translation/ui/Tx";
 import { Trash2 } from "lucide-react";
 
-import { EditorResourceThumbnail } from "~/authoring-form/ui/EditorResourceThumbnail";
-import { EditorArtworkDetailLink } from "~/artwork-authoring/ui/EditorArtworkDetailLink";
+import { StudioResourceThumbnail } from "~/authoring-form/ui/StudioResourceThumbnail";
+import { StudioArtworkDetailLink } from "~/artwork-authoring/ui/StudioArtworkDetailLink";
 import type { ArtworkCatalogFilterSchema } from "~/artwork-authoring/schema/ArtworkCatalogFilterSchema";
-import { useEditorProject } from "~/authoring-session/ui/useEditorProject";
+import { useStudioProject } from "~/authoring-session/ui/useStudioProject";
 import { Button } from "~/ui/ui/Button";
 import { ButtonLink } from "~/ui/ui/ButtonLink";
 
@@ -32,12 +32,12 @@ export const NoteResourceLinks = ({
 }: NoteResourceLinksProps) => {
 	const studioEntry = useStudioEntry();
 
-	const project = useEditorProject();
+	const project = useStudioProject();
 	if (resourceUids.length === 0) return null;
 	return (
 		<div
 			className="grid min-w-0 gap-3"
-			data-ui="EditorNoteResourceLinks"
+			data-ui="StudioNoteResourceLinks"
 		>
 			<span className="text-sm font-semibold">
 				<Tx label="Resources" />:
@@ -58,18 +58,18 @@ export const NoteResourceLinks = ({
 										type: "artwork",
 									},
 									(resource) => (
-										<EditorArtworkDetailLink
+										<StudioArtworkDetailLink
 											resourceUid={resourceUid}
 											filter={filter}
 											query={query}
 											className="flex min-w-0 items-center gap-2 pr-2 text-sm"
 										>
-											<EditorResourceThumbnail
+											<StudioResourceThumbnail
 												resourceUid={resourceUid}
 												size="sm"
 											/>
 											<span className="truncate">{resource.title}</span>
-										</EditorArtworkDetailLink>
+										</StudioArtworkDetailLink>
 									),
 								)
 								.with(
@@ -87,7 +87,7 @@ export const NoteResourceLinks = ({
 											}}
 											className="flex min-h-0 min-w-0 items-center gap-2 border-0 bg-transparent p-0 pr-2 text-left text-sm font-normal text-accent shadow-none hover:bg-transparent hover:text-accent-hover"
 										>
-											<EditorResourceThumbnail
+											<StudioResourceThumbnail
 												resourceUid={resourceUid}
 												size="sm"
 											/>
@@ -115,7 +115,7 @@ export const NoteResourceLinks = ({
 											}}
 											className="flex min-h-0 min-w-0 items-center gap-2 border-0 bg-transparent p-0 pr-2 text-left text-sm font-normal text-accent shadow-none hover:bg-transparent hover:text-accent-hover"
 										>
-											<EditorResourceThumbnail
+											<StudioResourceThumbnail
 												resourceUid={resourceUid}
 												size="sm"
 											/>
@@ -128,7 +128,7 @@ export const NoteResourceLinks = ({
 								.with(undefined, () => (
 									<span
 										className="px-2 text-sm text-muted"
-										data-ui="EditorNoteMissingResource"
+										data-ui="StudioNoteMissingResource"
 									>
 										<Tx label="Unavailable resource" /> · {resourceUid}
 									</span>
@@ -138,7 +138,7 @@ export const NoteResourceLinks = ({
 							<Button
 								data-action={`unlink resource ${resourceUid}`}
 								className="size-8 min-h-0 shrink-0 border-0 bg-transparent p-0 text-muted shadow-none hover:text-danger"
-								data-ui="EditorNoteUnlinkResource"
+								data-ui="StudioNoteUnlinkResource"
 								disabled={disabled || requiredResourceUid === resourceUid}
 								onClick={() => {
 									if (disabled || requiredResourceUid === resourceUid) return;

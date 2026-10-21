@@ -3,7 +3,7 @@ import { GitBranch } from "lucide-react";
 import { match } from "ts-pattern";
 import type { RuleSchema } from "~/production-line/schema/RuleSchema";
 import type { WhenSchema } from "~/production-condition/schema/WhenSchema";
-import { EditorInfoTooltip } from "~/editor-control/ui/EditorInfoTooltip";
+import { StudioInfoTooltip } from "~/studio-control/ui/StudioInfoTooltip";
 import { QueryDetail } from "~/item-authoring/ui/QueryDetail";
 import { Tx } from "~/translation/ui/Tx";
 import { formatDurationFn } from "~/ui/fn/formatDurationFn";
@@ -60,7 +60,7 @@ const RuleLabel = ({ rule }: { readonly rule: RuleSchema.Type }) => (
 			)
 			.exhaustive()}
 		{rule.hint === undefined ? null : (
-			<EditorInfoTooltip
+			<StudioInfoTooltip
 				content={
 					<>
 						<Tx label="Player hint" />: {rule.hint}
@@ -122,7 +122,7 @@ export const RulesDetail = ({ rules }: { readonly rules: readonly RuleSchema.Typ
 	return (
 		<section
 			className="grid gap-3"
-			data-ui="EditorRulesDetail"
+			data-ui="StudioRulesDetail"
 		>
 			{rules.length === 0 ? (
 				<p className="text-sm text-muted">

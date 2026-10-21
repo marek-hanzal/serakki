@@ -7,7 +7,7 @@ import { afterEach, expect, it } from "vitest";
 import { SerakkiAppVersion } from "~shared/SerakkiAppMetadata";
 import { parseVersionFn } from "~/game-version/fn/parseVersionFn";
 import { readProjectFilesFx } from "~/project-authoring/fx/readProjectFilesFx";
-import { editorTestPayload } from "~test/project-authoring/support/editorTestPayload";
+import { studioTestPayload } from "~test/project-authoring/support/studioTestPayload";
 import { createProjectFilesHarness } from "./ProjectFiles.test/harness";
 
 const harnesses: Array<Awaited<ReturnType<typeof createProjectFilesHarness>>> = [];
@@ -15,13 +15,13 @@ afterEach(async () => {
 	for (const harness of harnesses.splice(0)) await harness.close();
 });
 const initial = {
-	version: parseVersionFn(editorTestPayload.version),
+	version: parseVersionFn(studioTestPayload.version),
 	marker: {
 		serakki: SerakkiAppVersion,
 		revision: 1,
 	},
-	config: editorTestPayload.config,
-	resources: editorTestPayload.resources,
+	config: studioTestPayload.config,
+	resources: studioTestPayload.resources,
 };
 
 it("propagates unreadable project snapshots rather than materializing an empty project", async () => {

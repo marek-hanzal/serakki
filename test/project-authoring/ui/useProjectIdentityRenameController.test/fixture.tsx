@@ -21,19 +21,19 @@ import { afterAll, beforeAll, vi } from "vitest";
 
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import { RendererAtomRegistry } from "~/application-runtime/atom/RendererAtomRegistry";
-import { EditorProjectAtom } from "~/authoring-session/atom/EditorProjectAtom";
-import { EditorUnsavedChanges } from "~/authoring-session/service/EditorUnsavedChanges";
-import { EditorShell } from "~/authoring-shell/ui/EditorShell";
-import { EditorHostNavigationProvider } from "~/authoring-shell/ui/EditorHostNavigationProvider";
+import { StudioProjectAtom } from "~/authoring-session/atom/StudioProjectAtom";
+import { StudioUnsavedChanges } from "~/authoring-session/service/StudioUnsavedChanges";
+import { StudioShell } from "~/authoring-shell/ui/StudioShell";
+import { StudioHostNavigationProvider } from "~/authoring-shell/ui/StudioHostNavigationProvider";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import { ProjectWriteAdmission } from "~/project-authoring/service/ProjectWriteAdmission";
 import { serializeProjectFn } from "~/project-authoring/fn/serializeProjectFn";
 import { useProjectIdentityRenameController } from "~/project-authoring/ui/useProjectIdentityRenameController";
-import { useTestEditorProjectSearch } from "~test/authoring-session/support/useTestEditorProjectSearch";
+import { useTestStudioProjectSearch } from "~test/authoring-session/support/useTestStudioProjectSearch";
 import {
-	editorTestResources,
-	editorTestPayload,
-} from "~test/project-authoring/support/editorTestPayload";
+	studioTestResources,
+	studioTestPayload,
+} from "~test/project-authoring/support/studioTestPayload";
 import { TranslationTestProvider } from "~test/support/TranslationTestProvider";
 
 const useFixtureProject = () => {
@@ -41,32 +41,32 @@ const useFixtureProject = () => {
 		strict: false,
 	});
 	if (projectId === undefined) throw new Error("Missing project identity.");
-	const project = useAtomValue(EditorProjectAtom(projectId));
+	const project = useAtomValue(StudioProjectAtom(projectId));
 	if (project === undefined) throw new Error("Missing canonical project.");
 	return project;
 };
-vi.mock("~/authoring-session/ui/useEditorProject", () => ({
-	useEditorProject: () => useFixtureProject(),
+vi.mock("~/authoring-session/ui/useStudioProject", () => ({
+	useStudioProject: () => useFixtureProject(),
 }));
-vi.mock("~/authoring-session/ui/useEditorProjectSearch", () => ({
-	useEditorProjectSearch: () => useTestEditorProjectSearch(useFixtureProject()),
+vi.mock("~/authoring-session/ui/useStudioProjectSearch", () => ({
+	useStudioProjectSearch: () => useTestStudioProjectSearch(useFixtureProject()),
 }));
 
 const project: ProjectPayloadSchema.Type = {
 	projectId: "project-one",
-	title: editorTestPayload.config.meta.title,
-	version: parseVersionFn(editorTestPayload.version),
+	title: studioTestPayload.config.meta.title,
+	version: parseVersionFn(studioTestPayload.version),
 	createdAtMs: 1,
 	updatedAtMs: 2,
 	revision: 2,
 	config: prepareGameConfigFn({
-		...editorTestPayload.config,
+		...studioTestPayload.config,
 		meta: {
-			...editorTestPayload.config.meta,
+			...studioTestPayload.config.meta,
 			id: "project-one",
 		},
 	}),
-	resources: editorTestResources,
+	resources: studioTestResources,
 };
 
 /** Native writes and loading are held; the Shell, router, unsaved owner and canonical publication stay real. */
@@ -89,16 +89,16 @@ export const mountIdentityRenameFn = async (
 		"project-two",
 		"project-three",
 	].map((projectId) => {
-		const atom = EditorProjectAtom(projectId);
+		const atom = StudioProjectAtom(projectId);
 		const releaseFn = RendererAtomRegistry.mount(atom);
 		RendererAtomRegistry.set(atom, {
 			replacement: {
 				...project,
 				projectId,
 				config: prepareGameConfigFn({
-					...editorTestPayload.config,
+					...studioTestPayload.config,
 					meta: {
-						...editorTestPayload.config.meta,
+						...studioTestPayload.config.meta,
 						id: projectId,
 					},
 				}),
@@ -106,7 +106,7 @@ export const mountIdentityRenameFn = async (
 		});
 		return releaseFn;
 	});
-	const replaceConfigFn = vi.fn<TestRendererApi.Api["editor"]["replaceConfigFn"]>(
+	const replaceConfigFn = vi.fn<TestRendererApi.Api["studio"]["replaceConfigFn"]>(
 		async (request) => {
 			await commit.promise;
 			if (outcome === "failure")
@@ -138,23 +138,23 @@ export const mountIdentityRenameFn = async (
 		value: undefined,
 	}));
 	const readSourceFn = (projectId: string) => {
-		const project = RendererAtomRegistry.get(EditorProjectAtom(projectId));
+		const project = RendererAtomRegistry.get(StudioProjectAtom(projectId));
 		if (project === undefined) throw new Error("Missing canonical project.");
 		return project;
 	};
-	const readProjectFn = vi.fn<TestRendererApi.Api["editor"]["readProjectFn"]>(
+	const readProjectFn = vi.fn<TestRendererApi.Api["studio"]["readProjectFn"]>(
 		async (projectId) => ({
 			type: "success",
 			value: serializeProjectFn(readSourceFn(projectId)),
 		}),
 	);
-	const refreshProjectFn = vi.fn<TestRendererApi.Api["editor"]["refreshProjectFn"]>(
+	const refreshProjectFn = vi.fn<TestRendererApi.Api["studio"]["refreshProjectFn"]>(
 		async ({ projectId }) => ({
 			type: "success" as const,
 			value: serializeProjectFn(readSourceFn(projectId)),
 		}),
 	);
-	const exportJsonDirectoryFn = vi.fn<TestRendererApi.Api["editor"]["exportJsonDirectoryFn"]>(
+	const exportJsonDirectoryFn = vi.fn<TestRendererApi.Api["studio"]["exportJsonDirectoryFn"]>(
 		async () => ({
 			type: "success" as const,
 			value: null,
@@ -164,7 +164,7 @@ export const mountIdentityRenameFn = async (
 		lifecycle: {
 			readTickTimeFn: async () => performance.now(),
 		},
-		editor: {
+		studio: {
 			replaceConfigFn,
 			readProjectFn,
 			awaitIdleFn,
@@ -188,12 +188,12 @@ export const mountIdentityRenameFn = async (
 		getParentRoute: () => rootRoute,
 		path: "/desktop/studio/$projectId",
 		component: () => (
-			<EditorShell>
+			<StudioShell>
 				<Outlet />
-			</EditorShell>
+			</StudioShell>
 		),
 	});
-	const editorRoute = createRoute({
+	const studioRoute = createRoute({
 		getParentRoute: () => shellRoute,
 		path: "project/detail/$sectionId",
 		component: () => {
@@ -225,7 +225,7 @@ export const mountIdentityRenameFn = async (
 	const router = createRouter({
 		routeTree: rootRoute.addChildren([
 			shellRoute.addChildren([
-				editorRoute,
+				studioRoute,
 				formRoute,
 			]),
 			createRoute({
@@ -249,13 +249,13 @@ export const mountIdentityRenameFn = async (
 		root.render(
 			<RegistryContext.Provider value={RendererAtomRegistry}>
 				<TranslationTestProvider>
-					<EditorHostNavigationProvider
+					<StudioHostNavigationProvider
 						value={{
 							leaveFn: async () => undefined,
 						}}
 					>
 						<RouterProvider router={router} />
-					</EditorHostNavigationProvider>
+					</StudioHostNavigationProvider>
 				</TranslationTestProvider>
 			</RegistryContext.Provider>,
 		),
@@ -272,7 +272,7 @@ export const mountIdentityRenameFn = async (
 	};
 	return {
 		admission: RendererRuntime.runSync(ProjectWriteAdmission),
-		owner: RendererRuntime.runSync(EditorUnsavedChanges),
+		owner: RendererRuntime.runSync(StudioUnsavedChanges),
 		awaitIdleFn,
 		replaceConfigFn,
 		refreshProjectFn,
@@ -280,14 +280,14 @@ export const mountIdentityRenameFn = async (
 		router,
 		host,
 		readControllerFn,
-		exitFn: () => buttonFn("EditorExit").click(),
-		refreshFn: () => buttonFn("EditorProjectRefresh").click(),
+		exitFn: () => buttonFn("StudioExit").click(),
+		refreshFn: () => buttonFn("StudioProjectRefresh").click(),
 		readPhysicalIdFn: () => physicalId,
 		releaseCommitFn: () => commit.resolve(),
 		releaseRouteFn: () => route.resolve(),
 		waitRouteFn: () => routeStarted.promise,
 		replaceProjectFn: (replacement: ProjectPayloadSchema.Type) =>
-			RendererAtomRegistry.set(EditorProjectAtom(replacement.projectId), {
+			RendererAtomRegistry.set(StudioProjectAtom(replacement.projectId), {
 				replacement,
 			}),
 		project,

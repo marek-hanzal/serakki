@@ -1,0 +1,414 @@
+import { readTestRendererApiFn } from "~test/support/readTestRendererApiFn";
+import { TestRendererLayer } from "~test/support/layer/TestRendererLayer";
+import { ApplicationDiagnostics } from "~/application-diagnostics/service/ApplicationDiagnostics";
+import { createTestApplicationDiagnosticsFx } from "~test/support/fx/createTestApplicationDiagnosticsFx";
+import { createSimpleItem } from "~test/game-config-validation/support/gameValidationTestSource";
+import { RegistryContext, scheduleTask } from "@effect/atom-react";
+import {
+	createMemoryHistory,
+	createRootRoute,
+	createRoute,
+	createRouter,
+	Outlet,
+	RouterProvider,
+} from "@tanstack/react-router";
+import { Effect, Exit } from "effect";
+import { act, createElement } from "react";
+import { createRoot } from "react-dom/client";
+import { afterAll, beforeAll, afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { TranslationTestProvider } from "~test/support/TranslationTestProvider";
+import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
+import { refreshStudioProjectFx } from "~/authoring-session/fx/refreshStudioProjectFx";
+import { ProjectRepository } from "~/project-authoring/service/ProjectRepository";
+import { ProjectRepositoryError } from "~/project-authoring/error/ProjectRepositoryError";
+import { StudioUnsavedChangesOwnerAtom } from "~/authoring-session/atom/StudioUnsavedChangesOwnerAtom";
+import { createStudioUnsavedChangesOwnerFx } from "~/authoring-session/fx/createStudioUnsavedChangesOwnerFx";
+import { StudioShell } from "~/authoring-shell/ui/StudioShell";
+import { useStudioShellExit } from "~/authoring-shell/ui/useStudioShellExit";
+import { StudioHistoryBackButton } from "~/authoring-shell/ui/StudioHistoryBackButton";
+import { StudioHostNavigationProvider } from "~/authoring-shell/ui/StudioHostNavigationProvider";
+import { useStudioActiveWorkspace } from "~/authoring-shell/ui/useStudioActiveWorkspace";
+import { useStudioUnsavedChangesRegistration } from "~/authoring-session/ui/useStudioUnsavedChangesRegistration";
+
+// @vitest-environment jsdom
+
+import * as AtomRegistry from "effect/reactivity/AtomRegistry";
+
+vi.mock("~/authoring-session/ui/useStudioProject", () => ({
+	useStudioProject: () => ({
+		projectId: "studio-test",
+		title: "Studio test",
+	}),
+}));
+
+vi.mock("~/authoring-form/ui/useStudioItemSearchOptions", () => ({
+	useStudioItemSearchOptions: () => ({
+		items: new Map(
+			Object.entries({
+				"item:beta": {
+					...createSimpleItem("item:beta"),
+					uid: "item:beta",
+				},
+			}),
+		),
+		options: [
+			{
+				id: "item:beta",
+				label: "Beta item",
+				meta: "Resource · item:beta",
+				terms: [
+					"item:beta",
+					"Beta item",
+					"Resource",
+				],
+			},
+		],
+	}),
+}));
+
+vi.mock("~/authoring-form/ui/StudioItemSearchThumbnail", () => ({
+	StudioItemSearchThumbnail: () =>
+		createElement("span", {
+			"data-ui": "ItemThumbnailProbe",
+		}),
+}));
+
+Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
+
+const roots: Array<ReturnType<typeof createRoot>> = [];
+const registries: Array<AtomRegistry.AtomRegistry> = [];
+beforeEach(() => {
+	Object.defineProperty(window, "scrollTo", {
+		configurable: true,
+		value: vi.fn(),
+	});
+	Object.defineProperty(window, "serakki", {
+		configurable: true,
+		value: {
+			lifecycle: {
+				onCloseFailedFn: () => () => undefined,
+			},
+		},
+	});
+});
+
+afterEach(async () => {
+	await act(async () => {
+		for (const root of roots.splice(0)) root.unmount();
+	});
+	for (const registry of registries.splice(0)) registry.dispose();
+	document.body.replaceChildren();
+});
+
+const gate = () => {
+	let resolve: () => void = () => undefined;
+	const promise = new Promise<void>((complete) => {
+		resolve = complete;
+	});
+	return {
+		promise,
+		resolve,
+	};
+};
+
+const DirtyDraft = () => {
+	useStudioUnsavedChangesRegistration({
+		discardFn: () => undefined,
+		id: "test-draft",
+		isDirtyFn: () => true,
+		isValidFn: () => true,
+		ownsRouteFn: (location) =>
+			location.routeId === "/desktop/studio/$projectId/items/$itemUid/form/$sectionId" &&
+			location.params.projectId === "studio-test" &&
+			location.params.itemUid === "test",
+		saveFn: async () => true,
+	});
+	return createElement("p", {
+		"data-ui": "DirtyDraftProbe",
+	});
+};
+
+const ActiveWorkspaceProbe = () =>
+	createElement(
+		"output",
+		{
+			"data-ui": "ActiveWorkspaceProbe",
+		},
+		useStudioActiveWorkspace("studio-test").activeWorkspace,
+	);
+
+const OuterBackProbe = () => {
+	const exit = useStudioShellExit();
+	return createElement(StudioHistoryBackButton, {
+		"data-ui": "OuterBackProbe",
+		to: ".",
+		disabled: exit.disabled,
+		onFallbackFn: exit.backFn,
+	});
+};
+
+const createTestRouter = ({ dirty = false }: { readonly dirty?: boolean }) => {
+	const rootRoute = createRootRoute();
+	const studioRoute = createRoute({
+		getParentRoute: () => rootRoute,
+		path: "/desktop/studio/$projectId",
+		component: () =>
+			createElement(
+				StudioShell,
+				null,
+				createElement(
+					"div",
+					null,
+					createElement(ActiveWorkspaceProbe),
+					createElement(OuterBackProbe),
+					createElement(Outlet),
+				),
+			),
+	});
+	const route = (path: "artwork" | "build" | "project") =>
+		createRoute({
+			getParentRoute: () => studioRoute,
+			path,
+			component: () => createElement("p", null, path),
+		});
+	const itemRoute = createRoute({
+		getParentRoute: () => studioRoute,
+		path: "items/test/form/identity",
+		component: dirty ? DirtyDraft : () => createElement("p", null, "Item form"),
+	});
+	const itemDetailRoute = createRoute({
+		getParentRoute: () => studioRoute,
+		path: "items/$itemUid/detail/$sectionId",
+		component: () => createElement("p", null, "Item detail"),
+	});
+	return createRouter({
+		routeTree: rootRoute.addChildren([
+			createRoute({
+				getParentRoute: () => rootRoute,
+				path: "/desktop/games",
+				component: () => createElement("p", null, "Your games"),
+			}),
+			createRoute({
+				getParentRoute: () => rootRoute,
+				path: "/desktop/main-menu",
+				component: () => createElement("p", null, "Main menu"),
+			}),
+			studioRoute.addChildren([
+				route("artwork"),
+				route("build"),
+				route("project"),
+				itemRoute,
+				itemDetailRoute,
+			]),
+		]),
+		history: createMemoryHistory({
+			initialEntries: [
+				dirty
+					? "/desktop/studio/studio-test/items/test/form/identity"
+					: "/desktop/studio/studio-test/build",
+			],
+		}),
+		defaultPendingMs: 60_000,
+	});
+};
+
+const renderRouter = async (router: ReturnType<typeof createTestRouter>) => {
+	await router.load();
+	const registry = AtomRegistry.make({
+		scheduleTask,
+	});
+	const owner = Effect.runSync(createStudioUnsavedChangesOwnerFx());
+	registry.set(StudioUnsavedChangesOwnerAtom, owner);
+	registries.push(registry);
+	const container = document.createElement("div");
+	document.body.append(container);
+	const root = createRoot(container);
+	roots.push(root);
+	await act(async () => {
+		root.render(
+			createElement(
+				RegistryContext.Provider,
+				{
+					value: registry,
+				},
+				createElement(
+					TranslationTestProvider,
+					null,
+					createElement(
+						StudioHostNavigationProvider,
+						{
+							value: {
+								leaveFn: (reason) =>
+									router.navigate({
+										to:
+											reason === "back"
+												? "/desktop/games"
+												: "/desktop/main-menu",
+									}),
+							},
+						},
+						createElement(RouterProvider, {
+							router,
+						}),
+					),
+				),
+			),
+		);
+	});
+	return {
+		container,
+		owner,
+	};
+};
+
+const readLink = (container: HTMLElement, workspace: string) => {
+	const link = container.querySelector<HTMLAnchorElement>(`[data-workspace-id="${workspace}"]`);
+	if (link === null) throw new Error(`Missing ${workspace} Studio tab.`);
+	return link;
+};
+
+const readActiveWorkspace = (container: HTMLElement) =>
+	container.querySelector('[data-ui="ActiveWorkspaceProbe"]')?.textContent;
+
+describe("StudioShell", () => {
+	it("uses the same guarded shell exit when an outer Back has no earlier history", async () => {
+		const router = createTestRouter({});
+		const { container } = await renderRouter(router);
+		const writes = gate();
+		const awaitIdleFn = vi.fn(async () => {
+			await writes.promise;
+			return {
+				type: "success" as const,
+				value: undefined,
+			};
+		});
+		Object.defineProperty(readTestRendererApiFn(), "studio", {
+			configurable: true,
+			value: {
+				awaitIdleFn,
+			},
+		});
+		const back = container.querySelector<HTMLAnchorElement>('[data-ui="OuterBackProbe"]');
+		const close = container.querySelector<HTMLButtonElement>('[data-ui="StudioExit"]');
+		if (back === null || close === null) throw new Error("Missing Studio navigation controls.");
+		try {
+			await act(async () => back.click());
+			await vi.waitFor(() => expect(awaitIdleFn).toHaveBeenCalledOnce());
+			expect(router.state.location.pathname).toBe("/desktop/studio/studio-test/build");
+			expect(close.disabled).toBe(true);
+			await act(async () => writes.resolve());
+			await vi.waitFor(() => expect(router.state.location.pathname).toBe("/desktop/games"));
+		} finally {
+			writes.resolve();
+		}
+	});
+
+	it("keeps Close usable after refresh rejects while exit is waiting for writes", async () => {
+		const router = createTestRouter({});
+		const { container } = await renderRouter(router);
+		const exitIdle = gate();
+		const replacement = gate();
+		const replacementStarted = gate();
+		const awaitIdleFn = vi.fn(async () => ({
+			type: "success" as const,
+			value: undefined,
+		}));
+		awaitIdleFn.mockImplementationOnce(async () => {
+			await exitIdle.promise;
+			return {
+				type: "success" as const,
+				value: undefined,
+			};
+		});
+		Object.defineProperty(readTestRendererApiFn(), "studio", {
+			configurable: true,
+			value: {
+				awaitIdleFn,
+			},
+		});
+		const close = container.querySelector<HTMLButtonElement>('[data-ui="StudioExit"]')!;
+		await act(async () => close.click());
+		await vi.waitFor(() => expect(awaitIdleFn).toHaveBeenCalledOnce());
+		expect(close.disabled).toBe(true);
+		const replacementFx = refreshStudioProjectFx({
+			isNavigationPendingFn: () => router.state.status === "pending",
+			projectId: "studio-test",
+		}).pipe(
+			Effect.provideService(
+				ApplicationDiagnostics,
+				Effect.runSync(
+					createTestApplicationDiagnosticsFx(() =>
+						typeof window === "undefined"
+							? undefined
+							: readTestRendererApiFn()?.diagnostics,
+					),
+				),
+			),
+		);
+		const repository = RendererRuntime.runSync(ProjectRepository);
+		const pending = RendererRuntime.runPromiseExit(
+			replacementFx.pipe(
+				Effect.provideService(ProjectRepository, {
+					...repository,
+					awaitIdleFx: Effect.sync(() => replacementStarted.resolve()).pipe(
+						Effect.andThen(Effect.promise(() => replacement.promise)),
+						Effect.andThen(
+							Effect.fail(
+								new ProjectRepositoryError({
+									operation: "await-idle",
+									message: "Pending replacement failed.",
+								}),
+							),
+						),
+					),
+				}),
+			),
+		);
+		try {
+			await replacementStarted.promise;
+			await act(async () => {
+				exitIdle.resolve();
+				await exitIdle.promise;
+			});
+			await act(async () => {
+				replacement.resolve();
+				expect(Exit.isFailure(await pending)).toBe(true);
+			});
+			expect(router.state.location.pathname).toBe("/desktop/studio/studio-test/build");
+			expect(close.disabled).toBe(false);
+			await act(async () => close.click());
+			await vi.waitFor(() =>
+				expect(router.state.location.pathname).toBe("/desktop/main-menu"),
+			);
+		} finally {
+			exitIdle.resolve();
+			replacement.resolve();
+			await pending;
+		}
+	});
+
+	it("keeps a dirty draft mounted when workspace navigation is canceled", async () => {
+		const router = createTestRouter({
+			dirty: true,
+		});
+		const { container, owner } = await renderRouter(router);
+		const acceptedWorkspace = readActiveWorkspace(container);
+		await act(async () => {
+			readLink(container, "project").click();
+			await Promise.resolve();
+		});
+		await vi.waitFor(() => expect(owner.getSnapshotFn().promptOpen).toBe(true));
+		expect(readActiveWorkspace(container)).toBe(acceptedWorkspace);
+		expect(readLink(container, "project").getAttribute("data-ui-transitioning")).toBe("false");
+		await act(async () => owner.decideFn("cancel"));
+
+		expect(router.state.location.pathname).toBe(
+			"/desktop/studio/studio-test/items/test/form/identity",
+		);
+		expect(container.querySelector('[data-ui="DirtyDraftProbe"]')).not.toBeNull();
+		expect(readLink(container, "project").getAttribute("data-ui-transitioning")).toBe("false");
+	});
+});
+
+beforeAll(() => Effect.runSync(RendererRuntime.installFx(TestRendererLayer)));
+afterAll(() => RendererRuntime.dispose());

@@ -15,6 +15,6 @@ export const readNextProjectRevisionFn = ({
 	return ProjectRecordSchema.shape.revision.safeParse(revision).success
 		? Result.succeed(revision)
 		: Result.fail(
-				"A fresh Editor project revision cannot be issued within the safe-integer range.",
+				"A fresh Studio project revision cannot be issued within the safe-integer range.",
 			);
 };

@@ -1,0 +1,23 @@
+import { Effect } from "effect";
+
+import type { ProjectRepository } from "~/project-authoring/service/ProjectRepository";
+
+/** Explicitly unavailable repository domains for focused tests outside their ownership. */
+export const UnusedStudioProjectRepository = {
+	createNoteFx: () => Effect.die("Unexpected Studio note create."),
+	deleteNoteFx: () => Effect.die("Unexpected Studio note delete."),
+	deleteProjectFx: () => Effect.die("Unexpected Studio project deletion."),
+	saveResourceMetadataFx: () => Effect.die("Unexpected Studio resource metadata write."),
+	deleteResourceFx: () => Effect.die("Unexpected Studio resource deletion."),
+	listNotesFx: () => Effect.die("Unexpected Studio note list."),
+	updateNoteFx: () => Effect.die("Unexpected Studio note update."),
+} satisfies Pick<
+	ProjectRepository.Service,
+	| "deleteProjectFx"
+	| "deleteResourceFx"
+	| "saveResourceMetadataFx"
+	| "createNoteFx"
+	| "deleteNoteFx"
+	| "listNotesFx"
+	| "updateNoteFx"
+>;

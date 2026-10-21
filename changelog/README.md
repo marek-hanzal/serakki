@@ -23,7 +23,7 @@ Keep the audiences distinct:
 
 - **For players:** controls, choices, and observable behavior.
 - **Gameplay engine:** supported mechanics, rules, and semantic guarantees.
-- **For game authors:** what the Editor can configure, inspect, test, and publish.
+- **For game authors:** what the Studio can configure, inspect, test, and publish.
 
 A cross-cutting change may appear in more than one section only when each entry
 explains a different consequence. The first public release may establish a

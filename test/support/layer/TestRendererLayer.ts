@@ -1,24 +1,24 @@
 import { InstalledGameLayer } from "~/installed-game/layer/InstalledGameLayer";
-import { createTestEditorResourceReplacementFx } from "~test/support/fx/createTestEditorResourceReplacementFx";
+import { createTestStudioResourceReplacementFx } from "~test/support/fx/createTestStudioResourceReplacementFx";
 import { readTestRendererApiFn } from "~test/support/readTestRendererApiFn";
 import { GameDirectorySelection } from "~/game-catalog/service/GameDirectorySelection";
 import { createElectronGameDirectorySelectionFx } from "~/game-catalog/fx/createElectronGameDirectorySelectionFx";
 import { DiagnosticsFiles } from "~/application-diagnostics/service/DiagnosticsFiles";
 import { createElectronDiagnosticsFilesFx } from "~/application-diagnostics/fx/createElectronDiagnosticsFilesFx";
-import { EditorProjectDirectoryHost } from "~/project-authoring/service/EditorProjectDirectoryHost";
-import { createElectronEditorProjectDirectoryHostFx } from "~/project-authoring/fx/createElectronEditorProjectDirectoryHostFx";
+import { StudioProjectDirectoryHost } from "~/project-authoring/service/StudioProjectDirectoryHost";
+import { createElectronStudioProjectDirectoryHostFx } from "~/project-authoring/fx/createElectronStudioProjectDirectoryHostFx";
 import { TickClockFx } from "~/game-tick/context/TickClockFx";
 import { createElectronTickClockFx } from "~/game-tick/fx/createElectronTickClockFx";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import { Effect, Layer } from "effect";
-import { EditorLayer } from "~/authoring-session/layer/EditorLayer";
+import { StudioLayer } from "~/authoring-session/layer/StudioLayer";
 import { ProjectResourceUrls } from "~/project-resource/service/ProjectResourceUrls";
 import { createHttpProjectResourceUrlsFx } from "~/project-resource/fx/createHttpProjectResourceUrlsFx";
 import * as AtomRegistry from "effect/reactivity/AtomRegistry";
 
 import { ProjectRepository } from "~/project-authoring/service/ProjectRepository";
-import { EditorBuildRepository } from "~/editor-build/service/EditorBuildRepository";
-import { createTestEditorBuildRepositoryFx } from "~test/support/fx/createTestEditorBuildRepositoryFx";
+import { StudioBuildRepository } from "~/studio-build/service/StudioBuildRepository";
+import { createTestStudioBuildRepositoryFx } from "~test/support/fx/createTestStudioBuildRepositoryFx";
 import { createTestProjectRepositoryFx } from "~test/support/fx/createTestProjectRepositoryFx";
 import { RendererAtomRegistry } from "~/application-runtime/atom/RendererAtomRegistry";
 import { GameSaveStorage } from "~/game-persistence/service/GameSaveStorage";
@@ -26,18 +26,18 @@ import { GameDirectoryStorage } from "~/game-catalog/service/GameDirectoryStorag
 import { createTestGameDirectoryStorageFx } from "~test/support/fx/createTestGameDirectoryStorageFx";
 import { createTestGameSaveStorageFx } from "~test/support/fx/createTestGameSaveStorageFx";
 
-import { EditorProjectHost } from "~/project-authoring/service/EditorProjectHost";
-import { createTestEditorProjectHostFx } from "~test/support/fx/createTestEditorProjectHostFx";
-import { EditorProjectTransfer } from "~/project-authoring/service/EditorProjectTransfer";
-import { createElectronEditorProjectTransferFx } from "~/project-authoring/fx/createElectronEditorProjectTransferFx";
-import { EditorProjectDirectories } from "~/project-authoring/service/EditorProjectDirectories";
-import { createTestEditorProjectDirectoriesFx } from "~test/support/fx/createTestEditorProjectDirectoriesFx";
-import { EditorMcp } from "~/authoring-mcp/service/EditorMcp";
-import { createTestEditorMcpFx } from "~test/support/fx/createTestEditorMcpFx";
-import { EditorResourceFiles } from "~/resource-authoring/service/EditorResourceFiles";
-import { createTestEditorResourceFilesFx } from "~test/support/fx/createTestEditorResourceFilesFx";
-import { EditorBuildExport } from "~/editor-build/service/EditorBuildExport";
-import { createElectronEditorBuildExportFx } from "~/editor-build/fx/createElectronEditorBuildExportFx";
+import { StudioProjectHost } from "~/project-authoring/service/StudioProjectHost";
+import { createTestStudioProjectHostFx } from "~test/support/fx/createTestStudioProjectHostFx";
+import { StudioProjectTransfer } from "~/project-authoring/service/StudioProjectTransfer";
+import { createElectronStudioProjectTransferFx } from "~/project-authoring/fx/createElectronStudioProjectTransferFx";
+import { StudioProjectDirectories } from "~/project-authoring/service/StudioProjectDirectories";
+import { createTestStudioProjectDirectoriesFx } from "~test/support/fx/createTestStudioProjectDirectoriesFx";
+import { StudioMcp } from "~/authoring-mcp/service/StudioMcp";
+import { createTestStudioMcpFx } from "~test/support/fx/createTestStudioMcpFx";
+import { StudioResourceFiles } from "~/resource-authoring/service/StudioResourceFiles";
+import { createTestStudioResourceFilesFx } from "~test/support/fx/createTestStudioResourceFilesFx";
+import { StudioBuildExport } from "~/studio-build/service/StudioBuildExport";
+import { createElectronStudioBuildExportFx } from "~/studio-build/fx/createElectronStudioBuildExportFx";
 
 import { SoundPreferences } from "~/application-settings/service/SoundPreferences";
 import { CheatAvailabilityPreferences } from "~/application-settings/service/CheatAvailabilityPreferences";
@@ -72,39 +72,39 @@ const RendererAtomRegistryLayer = Layer.succeed(AtomRegistry.AtomRegistry, Rende
 
 // Native groups are resolved at invocation: command Atom construction must not
 // require a mounted preload bridge during SSR or renderer-module admission.
-const EditorCapabilitiesLayer = Layer.mergeAll(
+const StudioCapabilitiesLayer = Layer.mergeAll(
 	Layer.effect(
-		EditorBuildRepository,
-		createTestEditorBuildRepositoryFx(() => readTestRendererApiFn().editor),
+		StudioBuildRepository,
+		createTestStudioBuildRepositoryFx(() => readTestRendererApiFn().studio),
 	),
 	Layer.effect(
 		ProjectRepository,
-		createTestProjectRepositoryFx(() => readTestRendererApiFn().editor),
+		createTestProjectRepositoryFx(() => readTestRendererApiFn().studio),
 	),
 	Layer.effect(
-		EditorProjectHost,
-		createTestEditorProjectHostFx(() => readTestRendererApiFn().editor),
+		StudioProjectHost,
+		createTestStudioProjectHostFx(() => readTestRendererApiFn().studio),
 	),
 	Layer.effect(
-		EditorProjectTransfer,
-		createElectronEditorProjectTransferFx(() => readTestRendererApiFn().editor),
+		StudioProjectTransfer,
+		createElectronStudioProjectTransferFx(() => readTestRendererApiFn().studio),
 	),
 	Layer.effect(
-		EditorProjectDirectories,
-		createTestEditorProjectDirectoriesFx(() => readTestRendererApiFn().editor),
+		StudioProjectDirectories,
+		createTestStudioProjectDirectoriesFx(() => readTestRendererApiFn().studio),
 	),
 	Layer.effect(
-		EditorMcp,
-		createTestEditorMcpFx(() => readTestRendererApiFn().editorMcp),
+		StudioMcp,
+		createTestStudioMcpFx(() => readTestRendererApiFn().studioMcp),
 	),
 	Layer.effect(
-		EditorResourceFiles,
+		StudioResourceFiles,
 		Effect.gen(function* () {
-			const files = yield* createTestEditorResourceFilesFx(() => readTestRendererApiFn());
+			const files = yield* createTestStudioResourceFilesFx(() => readTestRendererApiFn());
 			const repository = yield* createTestProjectRepositoryFx(
-				() => readTestRendererApiFn().editor,
+				() => readTestRendererApiFn().studio,
 			);
-			const replacements = yield* createTestEditorResourceReplacementFx(
+			const replacements = yield* createTestStudioResourceReplacementFx(
 				(file) => readTestRendererApiFn().file.readPathFn(file),
 				repository.replaceResourceFx,
 			);
@@ -115,8 +115,8 @@ const EditorCapabilitiesLayer = Layer.mergeAll(
 		}),
 	),
 	Layer.effect(
-		EditorBuildExport,
-		createElectronEditorBuildExportFx(() => readTestRendererApiFn().editor),
+		StudioBuildExport,
+		createElectronStudioBuildExportFx(() => readTestRendererApiFn().studio),
 	),
 );
 
@@ -143,8 +143,8 @@ const RendererPlatformCapabilitiesLayer = Layer.mergeAll(
 		createElectronDiagnosticsFilesFx(() => readTestRendererApiFn().diagnostics),
 	),
 	Layer.effect(
-		EditorProjectDirectoryHost,
-		createElectronEditorProjectDirectoryHostFx(() => readTestRendererApiFn().editor),
+		StudioProjectDirectoryHost,
+		createElectronStudioProjectDirectoryHostFx(() => readTestRendererApiFn().studio),
 	),
 	Layer.effect(
 		TickClockFx,
@@ -217,8 +217,8 @@ const PreferencesLayer = Layer.mergeAll(
 	),
 );
 
-const EditorDesktopLayer = EditorCapabilitiesLayer.pipe(
-	Layer.provideMerge(EditorLayer),
+const StudioDesktopLayer = StudioCapabilitiesLayer.pipe(
+	Layer.provideMerge(StudioLayer),
 	Layer.provideMerge(RendererPlatformCapabilitiesLayer),
 	Layer.provideMerge(
 		Layer.effect(
@@ -236,7 +236,7 @@ export const TestRendererLayer = Layer.mergeAll(
 	RendererAtomRegistryLayer,
 	RendererProcessCapabilitiesLayer,
 	RendererPlatformCapabilitiesLayer,
-	EditorDesktopLayer,
+	StudioDesktopLayer,
 	PreferencesLayer,
 	InstalledRendererGameLayer,
 );

@@ -2,9 +2,9 @@ import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import { DetailFact } from "~/item-authoring/ui/DetailFact";
 import { useTranslator } from "~/translation/ui/useTranslator";
 import { ArtworkTilePreview } from "~/item-authoring/ui/ArtworkTilePreview";
-import { EditorArtworkDetailLink } from "~/artwork-authoring/ui/EditorArtworkDetailLink";
+import { StudioArtworkDetailLink } from "~/artwork-authoring/ui/StudioArtworkDetailLink";
 import { readDataUiFn } from "~/ui/fn/readDataUiFn";
-import { useEditorProject } from "~/authoring-session/ui/useEditorProject";
+import { useStudioProject } from "~/authoring-session/ui/useStudioProject";
 
 /** Presents artwork layers in authored composition order. */
 export const ArtworkDetail = ({
@@ -15,12 +15,12 @@ export const ArtworkDetail = ({
 	readonly layout?: "summary" | "detail";
 }) => {
 	const translator = useTranslator();
-	const { resources } = useEditorProject();
+	const { resources } = useStudioProject();
 	return (
 		<div
 			className="group/artwork flex min-w-0 flex-wrap items-start gap-5 data-[ui-layout=detail]:flex-col data-[ui-layout=detail]:items-center"
 			{...readDataUiFn({
-				dataUi: "EditorArtworkDetail",
+				dataUi: "StudioArtworkDetail",
 				state: {
 					layout,
 				},
@@ -29,7 +29,7 @@ export const ArtworkDetail = ({
 			<div
 				className="grid min-w-0 gap-4 data-[ui-effect=true]:grid-cols-2 group-data-[ui-layout=detail]/artwork:w-full group-data-[ui-layout=detail]/artwork:max-w-[80dvh]"
 				{...readDataUiFn({
-					dataUi: "EditorSavedArtworkPreviews",
+					dataUi: "StudioSavedArtworkPreviews",
 					state: {
 						effect: item.artwork.effect !== undefined,
 					},
@@ -63,7 +63,7 @@ export const ArtworkDetail = ({
 			<dl
 				className="grid min-w-0 flex-1 grid-cols-[minmax(0,2fr)_minmax(0,1fr)] gap-5 text-left data-[ui-effect=true]:grid-cols-[minmax(0,2fr)_repeat(3,minmax(0,1fr))] group-data-[ui-layout=detail]/artwork:order-first group-data-[ui-layout=detail]/artwork:w-full group-data-[ui-layout=detail]/artwork:max-w-[80dvh]"
 				{...readDataUiFn({
-					dataUi: "EditorArtworkFacts",
+					dataUi: "StudioArtworkFacts",
 					state: {
 						effect: item.artwork.effect !== undefined,
 					},
@@ -77,7 +77,7 @@ export const ArtworkDetail = ({
 								index === 0 ? "Base artwork" : "Overlay artwork",
 							)}
 							value={
-								<EditorArtworkDetailLink
+								<StudioArtworkDetailLink
 									className="font-mono text-sm"
 									resourceUid={resourceUid}
 								>
@@ -86,7 +86,7 @@ export const ArtworkDetail = ({
 											resource.uid === resourceUid &&
 											resource.type === "artwork",
 									)?.title ?? resourceUid}
-								</EditorArtworkDetailLink>
+								</StudioArtworkDetailLink>
 							}
 						/>
 					))}
@@ -94,7 +94,7 @@ export const ArtworkDetail = ({
 						<DetailFact
 							label={translator.textFn("Effect artwork")}
 							value={
-								<EditorArtworkDetailLink
+								<StudioArtworkDetailLink
 									className="font-mono text-sm"
 									resourceUid={item.artwork.effect.artworkUid}
 								>
@@ -103,7 +103,7 @@ export const ArtworkDetail = ({
 											resource.uid === item.artwork.effect?.artworkUid &&
 											resource.type === "artwork",
 									)?.title ?? item.artwork.effect.artworkUid}
-								</EditorArtworkDetailLink>
+								</StudioArtworkDetailLink>
 							}
 						/>
 					)}

@@ -1,22 +1,22 @@
 import type { ProductionDraft } from "~/production-authoring/type/ProductionDraft";
 import { Star, Eye, Power, Trash2 } from "lucide-react";
-import { EditorRootCard } from "~/authoring-shell/ui/EditorRootCard";
+import { StudioRootCard } from "~/authoring-shell/ui/StudioRootCard";
 import { useFormSession } from "~/item-authoring/ui/useFormSession";
-import { EditorTextControl } from "~/editor-control/ui/EditorTextControl";
-import { readEditorFieldErrorFn } from "~/editor-control/fn/readEditorFieldErrorFn";
+import { StudioTextControl } from "~/studio-control/ui/StudioTextControl";
+import { readStudioFieldErrorFn } from "~/studio-control/fn/readStudioFieldErrorFn";
 import { useTranslator } from "~/translation/ui/useTranslator";
 import { LineTriggerEnumSchema } from "~/production-line/schema/LineTriggerEnumSchema";
-import { EditorForm } from "~/authoring-form/ui/EditorForm";
-import { EditorValueField } from "~/editor-control/ui/EditorValueField";
-import { EditorFormCard } from "~/editor-control/ui/EditorFormCard";
-import { EditorFormSectionDivider } from "~/editor-control/ui/EditorFormSectionDivider";
+import { StudioForm } from "~/authoring-form/ui/StudioForm";
+import { StudioValueField } from "~/studio-control/ui/StudioValueField";
+import { StudioFormCard } from "~/studio-control/ui/StudioFormCard";
+import { StudioFormSectionDivider } from "~/studio-control/ui/StudioFormSectionDivider";
 import { Mx } from "~/translation/ui/Mx";
 import { InputsControl } from "~/production-authoring/ui/InputsControl";
 import { OutcomeControl } from "~/production-authoring/ui/OutcomeControl";
 import { RulesControl } from "~/production-authoring/ui/RulesControl";
-import { EditorBooleanToggleGroup } from "~/editor-control/ui/EditorBooleanToggleGroup";
+import { StudioBooleanToggleGroup } from "~/studio-control/ui/StudioBooleanToggleGroup";
 import { ResourceReferenceControl } from "~/authoring-form/ui/ResourceReferenceControl";
-import { EditorIconButton } from "~/editor-control/ui/EditorIconButton";
+import { StudioIconButton } from "~/studio-control/ui/StudioIconButton";
 
 const defaultLine: ProductionDraft.Line = {
 	uid: "",
@@ -42,7 +42,7 @@ const defaultLineFieldsProps: {
 };
 
 /** Edits one line through registered leaf fields while preserving authored rules. */
-export const LineFields = EditorForm.withFieldGroup({
+export const LineFields = StudioForm.withFieldGroup({
 	defaultValues: defaultLine,
 	props: defaultLineFieldsProps,
 	render: ({ group, label, onMarkerChangeFn }) => {
@@ -50,9 +50,9 @@ export const LineFields = EditorForm.withFieldGroup({
 		const { ruleIndex, whenIndex, outcomeIndex } = useFormSession();
 		return (
 			<div className="grid gap-[var(--ak-viewport-gap)]">
-				<EditorFormCard>
+				<StudioFormCard>
 					{label === null ? null : (
-						<EditorFormSectionDivider
+						<StudioFormSectionDivider
 							title={label ?? translator.textFn("Product line")}
 							variant="secondary"
 						/>
@@ -62,11 +62,11 @@ export const LineFields = EditorForm.withFieldGroup({
 							<div className="grid min-w-0 items-start gap-3">
 								<group.AppField name="title">
 									{(field) => (
-										<EditorTextControl
+										<StudioTextControl
 											label={translator.textFn("Line title")}
 											name={field.name}
 											value={field.state.value}
-											error={readEditorFieldErrorFn(field.state.meta.errors)}
+											error={readStudioFieldErrorFn(field.state.meta.errors)}
 											onBlurFn={field.handleBlur}
 											onChangeFn={field.handleChange}
 										/>
@@ -92,11 +92,11 @@ export const LineFields = EditorForm.withFieldGroup({
 									})}
 								>
 									{(markers) => (
-										<EditorValueField
+										<StudioValueField
 											as="div"
 											label={translator.textFn("Line behavior")}
 										>
-											<EditorBooleanToggleGroup
+											<StudioBooleanToggleGroup
 												options={[
 													...(markers.trigger !==
 													LineTriggerEnumSchema.enum.manual
@@ -142,7 +142,7 @@ export const LineFields = EditorForm.withFieldGroup({
 													},
 												]}
 											/>
-										</EditorValueField>
+										</StudioValueField>
 									)}
 								</group.Subscribe>
 								<group.Subscribe
@@ -179,7 +179,7 @@ export const LineFields = EditorForm.withFieldGroup({
 											resourceType="artwork"
 											optional
 											value={field.state.value ?? ""}
-											error={readEditorFieldErrorFn(field.state.meta.errors)}
+											error={readStudioFieldErrorFn(field.state.meta.errors)}
 											onBlurFn={field.handleBlur}
 											onChangeFn={(value) =>
 												field.handleChange(value || undefined)
@@ -187,15 +187,15 @@ export const LineFields = EditorForm.withFieldGroup({
 										/>
 									)}
 								</group.AppField>
-								<EditorIconButton
+								<StudioIconButton
 									data-action="clear line artwork"
 									type="button"
-									data-ui="EditorLineArtworkClear"
+									data-ui="StudioLineArtworkClear"
 									title={translator.textFn("Clear")}
 									onClick={() => group.setFieldValue("artwork", undefined)}
 								>
 									<Trash2 className="size-4" />
-								</EditorIconButton>
+								</StudioIconButton>
 							</div>
 						</div>
 						<group.AppField name="description">
@@ -208,8 +208,8 @@ export const LineFields = EditorForm.withFieldGroup({
 							)}
 						</group.AppField>
 					</div>
-				</EditorFormCard>
-				<EditorFormCard>
+				</StudioFormCard>
+				<StudioFormCard>
 					<group.Subscribe selector={(state) => state.values.rules}>
 						{(rules) => (
 							<RulesControl
@@ -233,13 +233,13 @@ export const LineFields = EditorForm.withFieldGroup({
 							/>
 						)}
 					</group.Subscribe>
-				</EditorFormCard>
-				<EditorRootCard
+				</StudioFormCard>
+				<StudioRootCard
 					className="min-w-0 gap-[var(--ak-viewport-gap)]"
-					dataUi="EditorFormCard"
+					dataUi="StudioFormCard"
 				>
 					<div>
-						<EditorFormSectionDivider title={translator.textFn("Production")} />
+						<StudioFormSectionDivider title={translator.textFn("Production")} />
 					</div>
 					<div className="min-w-0">
 						<group.Subscribe selector={(state) => state.values.input}>
@@ -255,7 +255,7 @@ export const LineFields = EditorForm.withFieldGroup({
 						<group.Subscribe selector={(state) => state.values.outcome}>
 							{(outcome) => (
 								<section className="grid min-w-0 content-start gap-3">
-									<EditorFormSectionDivider
+									<StudioFormSectionDivider
 										description={<Mx label="Production outcome help" />}
 										title={translator.textFn("Outcomes")}
 										variant="secondary"
@@ -268,7 +268,7 @@ export const LineFields = EditorForm.withFieldGroup({
 							)}
 						</group.Subscribe>
 					</div>
-				</EditorRootCard>
+				</StudioRootCard>
 			</div>
 		);
 	},

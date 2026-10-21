@@ -1,6 +1,6 @@
 import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
 import { createCatalogInputSchemaFn } from "~/authoring-mcp/tool/createCatalogInputSchemaFn";
-import { EditorToolAnnotations } from "~/authoring-mcp/constant/EditorToolAnnotations";
+import { StudioToolAnnotations } from "~/authoring-mcp/constant/StudioToolAnnotations";
 import type { CallToolResult, McpServer } from "@modelcontextprotocol/server";
 import { Effect } from "effect";
 import { z } from "zod";
@@ -197,7 +197,7 @@ const readDetailTextFx = Effect.fn("readTemplateDetailTextFx")(function* (
 	].join("\n");
 });
 
-/** One discoverable template surface; reads share a snapshot and writes use the Editor repository. */
+/** One discoverable template surface; reads share a snapshot and writes use the Studio repository. */
 export const registerTemplateToolsFx = Effect.fn("registerTemplateToolsFx")(function* ({
 	server,
 	readProjectFx,
@@ -231,7 +231,7 @@ export const registerTemplateToolsFx = Effect.fn("registerTemplateToolsFx")(func
 	server.registerTool(
 		"template_collection",
 		{
-			annotations: EditorToolAnnotations.readOnly,
+			annotations: StudioToolAnnotations.readOnly,
 			description:
 				"Find Template UIDs, titles, dimensions, placement counts and revision. Cells/blockers: template_read (format text); complete JSON: template_read (format json).",
 			inputSchema: createCatalogInputSchemaFn(TemplateCollectionInputSchema),
@@ -244,7 +244,7 @@ export const registerTemplateToolsFx = Effect.fn("registerTemplateToolsFx")(func
 	server.registerTool(
 		"template_read",
 		{
-			annotations: EditorToolAnnotations.readOnly,
+			annotations: StudioToolAnnotations.readOnly,
 			description:
 				"Read one Template and revision: text map, placements and deletion blockers; json for complete {revision,template}. Large maps are omitted; placements remain. Prefer edit_template_cells for local changes.",
 			inputSchema: createCatalogInputSchemaFn(TemplateReadInputSchema),
@@ -270,7 +270,7 @@ export const registerTemplateToolsFx = Effect.fn("registerTemplateToolsFx")(func
 	server.registerTool(
 		"create_template",
 		{
-			annotations: EditorToolAnnotations.guardedCreate,
+			annotations: StudioToolAnnotations.guardedCreate,
 			description: `Create a Template with generated UID at current revision. Omitted dimensions use fallback; omitted board is empty. Input schema: ${JSON.stringify(resolveSchemaId(CreateTemplateInputSchema))}.`,
 			inputSchema: createCatalogInputSchemaFn(JsonToolInputSchema),
 		},
@@ -289,7 +289,7 @@ export const registerTemplateToolsFx = Effect.fn("registerTemplateToolsFx")(func
 	server.registerTool(
 		"edit_template",
 		{
-			annotations: EditorToolAnnotations.guardedReplace,
+			annotations: StudioToolAnnotations.guardedReplace,
 			description: `Patch a Template at revision from template_read (format json); board replaces all cells, omitted fields stay unchanged. Shrinking rejects stranded cells. Input schema: ${JSON.stringify(resolveSchemaId(EditTemplateInputSchema))}.`,
 			inputSchema: createCatalogInputSchemaFn(JsonToolInputSchema),
 		},
@@ -308,7 +308,7 @@ export const registerTemplateToolsFx = Effect.fn("registerTemplateToolsFx")(func
 	server.registerTool(
 		"edit_template_cells",
 		{
-			annotations: EditorToolAnnotations.guardedReplace,
+			annotations: StudioToolAnnotations.guardedReplace,
 			description: `Apply ordered zero-based cell changes at current revision; all validate before one best-effort commit. Input schema: ${JSON.stringify(resolveSchemaId(EditTemplateCellsInputSchema))}.`,
 			inputSchema: createCatalogInputSchemaFn(JsonToolInputSchema),
 		},
@@ -327,7 +327,7 @@ export const registerTemplateToolsFx = Effect.fn("registerTemplateToolsFx")(func
 	server.registerTool(
 		"delete_template",
 		{
-			annotations: EditorToolAnnotations.guardedReplace,
+			annotations: StudioToolAnnotations.guardedReplace,
 			description:
 				"Delete an unreferenced Template at revision from template_read (format text). Start assignments, Template outcomes and Inventory destinations block deletion; no cascade or reassignment.",
 			inputSchema: createCatalogInputSchemaFn(DeleteTemplateInputSchema),

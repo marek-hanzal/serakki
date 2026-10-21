@@ -21,7 +21,7 @@ export namespace createArtworkPreviewFx {
 	}
 }
 
-/** Retains a demand-rendered Editor preview; each source replacement publishes all textures together. */
+/** Retains a demand-rendered Studio preview; each source replacement publishes all textures together. */
 export const createArtworkPreviewFx = Effect.fn("createArtworkPreviewFx")(function* ({
 	host,
 	reportFailureFn,

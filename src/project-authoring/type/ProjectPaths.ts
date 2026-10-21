@@ -1,7 +1,7 @@
 import type { Effect } from "effect";
 import type { ResourceTypeSchema } from "~/game-config-resource/schema/ResourceTypeSchema";
 
-/** Complete path grammar below one portable Editor project root. */
+/** Complete path grammar below one portable Studio project root. */
 export interface ProjectPaths {
 	readonly root: string;
 	readonly build: string;

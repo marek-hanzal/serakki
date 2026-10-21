@@ -2,7 +2,7 @@
 
 import { act } from "react";
 import { expect, it, vi } from "vitest";
-import { editorNotesTestState as state } from "~test/project-note/support/EditorNotesFixture";
+import { studioNotesTestState as state } from "~test/project-note/support/StudioNotesFixture";
 import { createFixtureFn } from "./NotesNavigation.test/fixture";
 
 it("retains a deleted note's draft and links with Save disabled through guarded departure", async () => {
@@ -12,7 +12,7 @@ it("retains a deleted note's draft and links with Save disabled through guarded 
 	await act(async () =>
 		fixture.host
 			.querySelector<HTMLButtonElement>(
-				'[data-ui="EditorNote"] [data-ui="EditorNoteUnlinkItem"]',
+				'[data-ui="StudioNote"] [data-ui="StudioNoteUnlinkItem"]',
 			)!
 			.click(),
 	);
@@ -20,19 +20,19 @@ it("retains a deleted note's draft and links with Save disabled through guarded 
 	await fixture.refreshFn();
 	expect(fixture.fieldFn("edit")?.value).toBe("MY UNSAVED LOCAL WORK");
 	expect(
-		fixture.host.querySelectorAll('[data-ui="EditorNote"] [data-ui="EditorNoteItemLink"]'),
+		fixture.host.querySelectorAll('[data-ui="StudioNote"] [data-ui="StudioNoteItemLink"]'),
 	).toHaveLength(0);
 	expect(
 		fixture.host.querySelectorAll(
-			'[data-ui="EditorNote"] [data-ui="EditorNoteResourceLinks"] a',
+			'[data-ui="StudioNote"] [data-ui="StudioNoteResourceLinks"] a',
 		),
 	).toHaveLength(1);
-	expect(fixture.host.querySelector('[data-ui="EditorNoteUnavailable"]')).not.toBeNull();
+	expect(fixture.host.querySelector('[data-ui="StudioNoteUnavailable"]')).not.toBeNull();
 	const beforeUpdateFn = vi.fn();
 	state.beforeUpdateFn = beforeUpdateFn;
 	expect(
 		Array.from(
-			fixture.host.querySelectorAll<HTMLButtonElement>('[data-ui="EditorNote"] button'),
+			fixture.host.querySelectorAll<HTMLButtonElement>('[data-ui="StudioNote"] button'),
 		).find((button) => button.textContent === "Save")?.disabled,
 	).toBe(true);
 	await fixture.clickNoteFn("Save");
@@ -43,7 +43,7 @@ it("retains a deleted note's draft and links with Save disabled through guarded 
 	let navigation: Promise<void> | undefined;
 	await act(async () => {
 		navigation = fixture.router.navigate({
-			to: "/desktop/studio/$projectId/editor/items/list",
+			to: "/desktop/studio/$projectId/items/list",
 			params: {
 				projectId: "project-one",
 			},
@@ -62,9 +62,7 @@ it("retains a deleted note's draft and links with Save disabled through guarded 
 	await act(async () => {
 		await navigation;
 	});
-	expect(fixture.router.state.location.pathname).toBe(
-		"/desktop/studio/project-one/editor/items/list",
-	);
+	expect(fixture.router.state.location.pathname).toBe("/desktop/studio/project-one/items/list");
 	expect(fixture.owner.getSnapshotFn().hasDirtySession).toBe(false);
 	expect(state.notes).toEqual([]);
 });
@@ -84,10 +82,10 @@ it("keeps a resource-scoped draft without overwriting an external unlink", async
 	];
 	await fixture.refreshFn();
 	expect(fixture.fieldFn("edit")?.value).toBe("Local linked draft");
-	expect(fixture.host.querySelector('[data-ui="EditorNoteUnavailable"]')).not.toBeNull();
+	expect(fixture.host.querySelector('[data-ui="StudioNoteUnavailable"]')).not.toBeNull();
 	await fixture.clickNoteFn("Save");
 	const cancel = fixture.host.querySelector<HTMLButtonElement>(
-		'[data-ui="EditorDraftConflictDialog"] button',
+		'[data-ui="StudioDraftConflictDialog"] button',
 	);
 	if (cancel === null) throw new Error("Missing conflict confirmation.");
 	await act(async () => cancel.click());
@@ -101,7 +99,7 @@ it("keeps a resource-scoped draft without overwriting an external unlink", async
 	]);
 	expect(fixture.owner.getSnapshotFn().hasDirtySession).toBe(true);
 	await fixture.clickNoteFn("Cancel edit");
-	expect(fixture.host.querySelector('[data-ui="EditorNote"]')).toBeNull();
+	expect(fixture.host.querySelector('[data-ui="StudioNote"]')).toBeNull();
 });
 
 it("keeps the original save precondition when an external update leaves the same note in the list", async () => {
@@ -111,7 +109,7 @@ it("keeps the original save precondition when an external update leaves the same
 	await act(async () =>
 		fixture.host
 			.querySelector<HTMLButtonElement>(
-				'[data-ui="EditorNote"] [data-ui="EditorNoteUnlinkItem"]',
+				'[data-ui="StudioNote"] [data-ui="StudioNoteUnlinkItem"]',
 			)!
 			.click(),
 	);
@@ -128,10 +126,10 @@ it("keeps the original save precondition when an external update leaves the same
 	];
 	await fixture.refreshFn();
 	expect(fixture.fieldFn("edit").value).toBe("Local draft");
-	expect(fixture.host.querySelector('[data-ui="EditorNoteUnavailable"]')).toBeNull();
+	expect(fixture.host.querySelector('[data-ui="StudioNoteUnavailable"]')).toBeNull();
 	await fixture.clickNoteFn("Save");
 	const cancel = fixture.host.querySelector<HTMLButtonElement>(
-		'[data-ui="EditorDraftConflictDialog"] button',
+		'[data-ui="StudioDraftConflictDialog"] button',
 	);
 	if (cancel === null) throw new Error("Missing conflict confirmation.");
 	await act(async () => cancel.click());
@@ -139,7 +137,7 @@ it("keeps the original save precondition when an external update leaves the same
 		updated,
 	]);
 	expect(
-		fixture.host.querySelector('[data-ui="EditorNote"] [data-ui="EditorNoteItemLink"]'),
+		fixture.host.querySelector('[data-ui="StudioNote"] [data-ui="StudioNoteItemLink"]'),
 	).toBeNull();
 	expect(fixture.fieldFn("edit").value).toBe("Local draft");
 	expect(fixture.owner.getSnapshotFn().hasDirtySession).toBe(true);
@@ -152,7 +150,7 @@ it("closes a successfully saved edit that removes its own scope link", async () 
 	await act(async () =>
 		fixture.host
 			.querySelector<HTMLButtonElement>(
-				'[data-ui="EditorNote"] [data-ui="EditorNoteUnlinkResource"]',
+				'[data-ui="StudioNote"] [data-ui="StudioNoteUnlinkResource"]',
 			)!
 			.click(),
 	);
@@ -165,8 +163,8 @@ it("closes a successfully saved edit that removes its own scope link", async () 
 			"water",
 		],
 	});
-	expect(fixture.host.querySelector('[data-ui="EditorNote"]')).toBeNull();
-	expect(fixture.host.querySelector('[data-ui="EditorNoteUnavailable"]')).toBeNull();
+	expect(fixture.host.querySelector('[data-ui="StudioNote"]')).toBeNull();
+	expect(fixture.host.querySelector('[data-ui="StudioNoteUnavailable"]')).toBeNull();
 	expect(fixture.owner.getSnapshotFn().hasDirtySession).toBe(false);
 });
 
@@ -185,7 +183,7 @@ it("saves a retained Notes draft after explicit confirmation of its fresh timest
 	await fixture.clickNoteFn("Save");
 	const save = Array.from(
 		fixture.host.querySelectorAll<HTMLButtonElement>(
-			'[data-ui="EditorDraftConflictDialog"] button',
+			'[data-ui="StudioDraftConflictDialog"] button',
 		),
 	).find((button) => button.textContent === "Save");
 	if (save === undefined) throw new Error("Missing conflict Save.");

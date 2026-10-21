@@ -17,7 +17,7 @@ export const ArtworkImportInputSchema = z
 	.meta({
 		$id: "urn:serakki:schema:mcp:artwork-import-input",
 		title: "Artwork import input",
-		description: "One ChatGPT file and the current Editor project revision.",
+		description: "One ChatGPT file and the current Studio project revision.",
 	});
 
 export type ArtworkImportInputSchema = typeof ArtworkImportInputSchema;

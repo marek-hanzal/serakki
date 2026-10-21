@@ -3,14 +3,14 @@ import { Cause, Effect } from "effect";
 import { act } from "react";
 import { afterEach, expect, it, vi } from "vitest";
 import { ProjectRepositoryError } from "~/project-authoring/error/ProjectRepositoryError";
-import type { deleteEditorItemFx } from "~/item-authoring/fx/deleteEditorItemFx";
+import type { deleteStudioItemFx } from "~/item-authoring/fx/deleteStudioItemFx";
 import { mountFn, pathFn, readFn } from "./useDeleteController.lifecycle.test/fixture";
 
 const lower = vi.hoisted(() => ({
-	deleteFx: vi.fn<(props: deleteEditorItemFx.Props) => Effect.Effect<void, unknown>>(),
+	deleteFx: vi.fn<(props: deleteStudioItemFx.Props) => Effect.Effect<void, unknown>>(),
 }));
-vi.mock("~/item-authoring/fx/deleteEditorItemFx", () => ({
-	deleteEditorItemFx: lower.deleteFx,
+vi.mock("~/item-authoring/fx/deleteStudioItemFx", () => ({
+	deleteStudioItemFx: lower.deleteFx,
 }));
 let fixture: Awaited<ReturnType<typeof mountFn>> | undefined;
 afterEach(async () => {

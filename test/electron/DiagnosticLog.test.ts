@@ -47,12 +47,12 @@ describe("Diagnostic log", () => {
 			serakki: "0.5.2",
 		},
 		{
-			projectId: "private-editor-project",
+			projectId: "private-studio-project",
 			projectRevision: 17,
 		},
 	];
 	it.each(sessionIdentities)(
-		"retains game and Editor failure evidence for export and CLI inspection: %j",
+		"retains game and Studio failure evidence for export and CLI inspection: %j",
 		async (identity) => {
 			const directory = mkdtempSync(join(tmpdir(), "serakki-session-diagnostics-"));
 			temporaryDirectories.push(directory);
@@ -102,7 +102,7 @@ describe("Diagnostic log", () => {
 					.join("\n");
 				expect(support).toContain("session:custom");
 				expect(support).not.toContain("private failure");
-				expect(support).not.toContain("private-editor-project");
+				expect(support).not.toContain("private-studio-project");
 				const session = await Effect.runPromise(
 					readGameDiagnosticLogSessionFx({
 						input: directory,
@@ -145,13 +145,13 @@ describe("Diagnostic log", () => {
 		const diagnostics = Effect.runSync(createDiagnosticLogFx(directory, pathRoots));
 		try {
 			const cause = new Error("Invalid project at /Users/player/private/game.json");
-			const error = new Error("Editor project could not be opened", {
+			const error = new Error("Studio project could not be opened", {
 				cause,
 			});
 			error.stack =
-				"Error: Editor project could not be opened\n    at openProject (/src/editor/openProject.ts:12:3)";
+				"Error: Studio project could not be opened\n    at openProject (/src/studio/openProject.ts:12:3)";
 			cause.stack =
-				"Error: Invalid project\n    at readProject (/src/editor/readProject.ts:4:2)";
+				"Error: Invalid project\n    at readProject (/src/studio/readProject.ts:4:2)";
 			const body = formatApplicationDiagnosticTextFn({
 				value: error,
 				pathRoots,
@@ -173,7 +173,7 @@ describe("Diagnostic log", () => {
 			expect(snapshot.map(({ name }) => name)).not.toContain("application.md");
 			const support = snapshot.map(({ bytes }) => new TextDecoder().decode(bytes)).join("\n");
 			expect(support).toContain("Renderer entered the fatal boundary");
-			expect(support).not.toContain("Editor project could not be opened");
+			expect(support).not.toContain("Studio project could not be opened");
 			expect(support).not.toContain("/Users/player/private");
 			expect(support).not.toContain("readProject");
 		} finally {
@@ -187,18 +187,18 @@ describe("Diagnostic log", () => {
 		try {
 			const record = {
 				level: "warning" as const,
-				message: "Editor MCP tool completed",
+				message: "Studio MCP tool completed",
 				body: 'Tool: "graph_schema"\nProtocol error -32602: Tool graph_schema not found',
 			};
-			await Effect.runPromise(diagnostics.writeEditorMcpFx(record));
+			await Effect.runPromise(diagnostics.writeStudioMcpFx(record));
 			await Effect.runPromise(diagnostics.writeApplicationFx(record));
-			const local = readFileSync(join(directory, "editor-mcp.md"), "utf8");
+			const local = readFileSync(join(directory, "studio-mcp.md"), "utf8");
 			expect(local).toContain("Tool graph_schema not found");
 			expect(readFileSync(join(directory, "support.md"), "utf8")).not.toContain(
 				"Protocol error",
 			);
 			const files = await Effect.runPromise(diagnostics.snapshotFx);
-			expect(files.map(({ name }) => name)).not.toContain("editor-mcp.md");
+			expect(files.map(({ name }) => name)).not.toContain("studio-mcp.md");
 		} finally {
 			await Effect.runPromise(diagnostics.closeFx);
 		}

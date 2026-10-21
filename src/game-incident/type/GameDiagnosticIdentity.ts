@@ -1,4 +1,4 @@
-/** Exact source identity of a played package or ephemeral Editor Board session. */
+/** Exact source identity of a played package or ephemeral Studio Board session. */
 export type GameDiagnosticIdentity = {
 	readonly sessionId: string;
 	readonly applicationVersion: string;

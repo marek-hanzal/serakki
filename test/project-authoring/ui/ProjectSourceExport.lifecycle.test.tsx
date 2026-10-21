@@ -4,7 +4,7 @@ import { act } from "react";
 import { expect, it, vi } from "vitest";
 Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
 const exportButtonFn = (host: HTMLElement) => {
-	const button = host.querySelector<HTMLButtonElement>('[data-ui="EditorProjectExport"]');
+	const button = host.querySelector<HTMLButtonElement>('[data-ui="StudioProjectExport"]');
 	if (button === null) throw new Error("Missing Export.");
 	return button;
 };
@@ -81,7 +81,7 @@ it("settles an accepted Export without replaying its failure into a refreshed pr
 		await act(async () => f.refreshFn());
 		await vi.waitFor(() => expect(f.refreshProjectFn).toHaveBeenCalled());
 		await act(async () => result.resolve());
-		expect(f.host.querySelector('[data-ui="EditorProjectExportError"]')).toBeNull();
+		expect(f.host.querySelector('[data-ui="StudioProjectExportError"]')).toBeNull();
 		expect(f.exportJsonDirectoryFn).toHaveBeenCalledOnce();
 	} finally {
 		result.resolve();
@@ -96,12 +96,12 @@ it("retains a typed export failure for retry and clears it while a canceled nati
 			type: "failure",
 			error: {
 				operation: "export-json-directory",
-				message: "The export folder must be outside the open Editor project.",
+				message: "The export folder must be outside the open Studio project.",
 			},
 		});
 		await act(async () => exportButtonFn(f.host).click());
-		expect(f.host.querySelector('[data-ui="EditorProjectExportError"]')?.textContent).toBe(
-			"The export folder must be outside the open Editor project.",
+		expect(f.host.querySelector('[data-ui="StudioProjectExportError"]')?.textContent).toBe(
+			"The export folder must be outside the open Studio project.",
 		);
 		const retry = Promise.withResolvers<void>();
 		f.exportJsonDirectoryFn.mockImplementationOnce(async () => {
@@ -113,10 +113,10 @@ it("retains a typed export failure for retry and clears it while a canceled nati
 		});
 		await act(async () => exportButtonFn(f.host).click());
 		expect(exportButtonFn(f.host).disabled).toBe(true);
-		expect(f.host.querySelector('[data-ui="EditorProjectExportError"]')).toBeNull();
+		expect(f.host.querySelector('[data-ui="StudioProjectExportError"]')).toBeNull();
 		await act(async () => retry.resolve());
 		expect(exportButtonFn(f.host).disabled).toBe(false);
-		expect(f.host.querySelector('[data-ui="EditorProjectExportError"]')).toBeNull();
+		expect(f.host.querySelector('[data-ui="StudioProjectExportError"]')).toBeNull();
 	} finally {
 		await f.unmountFn();
 	}

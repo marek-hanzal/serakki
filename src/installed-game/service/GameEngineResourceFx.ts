@@ -43,10 +43,10 @@ export namespace GameEngineResourceFx {
 		>;
 		/**
 		 * Joins every in-flight ownership transition before handing the renderer to
-		 * an Editor game. An active resource is returned so its save route can own
+		 * a Studio game. An active resource is returned so its save route can own
 		 * the final handoff; provisional ownership is cancelled here.
 		 */
-		readonly prepareEditorHandoffFx: Effect.Effect<
+		readonly prepareStudioHandoffFx: Effect.Effect<
 			InstalledGameEngineResource | null,
 			CriticalGameLifecycleError,
 			never

@@ -5,7 +5,7 @@ import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
 import { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import { OutcomeTableSchema } from "~/outcome/schema/OutcomeTableSchema";
 import { createLine } from "~test/game-config-validation/support/gameValidationTestSource";
-import { editorTestPayload } from "~test/project-authoring/support/editorTestPayload";
+import { studioTestPayload } from "~test/project-authoring/support/studioTestPayload";
 
 it("guards both memory write paths and dimension edits without blocking unrelated pre-existing invalid origins", async () => {
 	const repository = await Effect.runPromise(
@@ -14,7 +14,7 @@ it("guards both memory write paths and dimension edits without blocking unrelate
 		}),
 	);
 	const positioned = ItemSchema.parse({
-		...editorTestPayload.config.items.water,
+		...studioTestPayload.config.items.water,
 		lines: [
 			createLine({
 				outcome: OutcomeTableSchema.parse([
@@ -60,9 +60,9 @@ it("guards both memory write paths and dimension edits without blocking unrelate
 				major: 1,
 				minor: 0,
 			},
-			resources: editorTestPayload.resources,
+			resources: studioTestPayload.resources,
 			config: {
-				...editorTestPayload.config,
+				...studioTestPayload.config,
 				items: {
 					water: {
 						...positioned,
@@ -72,7 +72,7 @@ it("guards both memory write paths and dimension edits without blocking unrelate
 				},
 				templates: [
 					{
-						...editorTestPayload.config.templates![0]!,
+						...studioTestPayload.config.templates![0]!,
 						width: 1,
 						height: 1,
 					},
@@ -106,7 +106,7 @@ it("guards both memory write paths and dimension edits without blocking unrelate
 			projectId: project.projectId,
 			expectedRevision: project.revision,
 			item: {
-				...editorTestPayload.config.items.water!,
+				...studioTestPayload.config.items.water!,
 				title: "Edited water",
 			},
 		}),
@@ -118,7 +118,7 @@ it("guards both memory write paths and dimension edits without blocking unrelate
 			expectedRevision: unrelated.revision,
 			config: {
 				...serializeGameConfigFn(unrelated.config),
-				templates: editorTestPayload.config.templates,
+				templates: studioTestPayload.config.templates,
 				items: {
 					water: positioned,
 					unfinished,

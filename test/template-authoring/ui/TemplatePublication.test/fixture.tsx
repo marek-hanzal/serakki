@@ -1,8 +1,8 @@
 import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
 import type { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import { RegistryContext } from "@effect/atom-react";
-import { EditorShell } from "~/authoring-shell/ui/EditorShell";
-import { EditorHostNavigationProvider } from "~/authoring-shell/ui/EditorHostNavigationProvider";
+import { StudioShell } from "~/authoring-shell/ui/StudioShell";
+import { StudioHostNavigationProvider } from "~/authoring-shell/ui/StudioHostNavigationProvider";
 import {
 	createMemoryHistory,
 	createRootRoute,
@@ -15,23 +15,23 @@ import { act, type ReactNode } from "react";
 import { createRoot } from "react-dom/client";
 import { expect, vi } from "vitest";
 
-import { createStudioProjectIdTemplatesTemplateUidFormViewFn } from "~/editor-entry/ui/createStudioProjectIdTemplatesTemplateUidFormViewFn";
-import { StudioProjectIdTemplatesNewView } from "~/editor-entry/ui/StudioProjectIdTemplatesNewView";
+import { createStudioProjectIdTemplatesTemplateUidFormViewFn } from "~/studio-entry/ui/createStudioProjectIdTemplatesTemplateUidFormViewFn";
+import { StudioProjectIdTemplatesNewView } from "~/studio-entry/ui/StudioProjectIdTemplatesNewView";
 import { RendererAtomRegistry } from "~/application-runtime/atom/RendererAtomRegistry";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
-import { EditorProjectAtom } from "~/authoring-session/atom/EditorProjectAtom";
-import { EditorProjectReplacementEpochAtom } from "~/authoring-session/atom/EditorProjectReplacementEpochAtom";
-import { EditorUnsavedChanges } from "~/authoring-session/service/EditorUnsavedChanges";
-import { EditorProjectProvider } from "~/authoring-session/ui/EditorProjectProvider";
-import { EditorProjectReplacementBoundary } from "~/authoring-session/ui/EditorProjectReplacementBoundary";
+import { StudioProjectAtom } from "~/authoring-session/atom/StudioProjectAtom";
+import { StudioProjectReplacementEpochAtom } from "~/authoring-session/atom/StudioProjectReplacementEpochAtom";
+import { StudioUnsavedChanges } from "~/authoring-session/service/StudioUnsavedChanges";
+import { StudioProjectProvider } from "~/authoring-session/ui/StudioProjectProvider";
+import { StudioProjectReplacementBoundary } from "~/authoring-session/ui/StudioProjectReplacementBoundary";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { serializeProjectFn } from "~/project-authoring/fn/serializeProjectFn";
 
 import type { TemplateSchema } from "~/board-template/schema/TemplateSchema";
 import {
-	editorTestConfig,
-	editorTestResources,
-} from "~test/project-authoring/support/editorTestPayload";
+	studioTestConfig,
+	studioTestResources,
+} from "~test/project-authoring/support/studioTestPayload";
 import { TranslationTestProvider } from "~test/support/TranslationTestProvider";
 
 export const template: TemplateSchema.Type = {
@@ -54,7 +54,7 @@ export const projectFn = (
 	],
 ): ProjectPayloadSchema.Type => ({
 	projectId: "template-publication",
-	title: editorTestConfig.meta.title,
+	title: studioTestConfig.meta.title,
 	version: {
 		major: 1,
 		minor: 0,
@@ -63,14 +63,14 @@ export const projectFn = (
 	updatedAtMs: revision,
 	revision,
 	config: prepareGameConfigFn({
-		...editorTestConfig,
+		...studioTestConfig,
 		meta: {
-			...editorTestConfig.meta,
+			...studioTestConfig.meta,
 			id: "template-publication",
 		},
 		templates,
 	}),
-	resources: editorTestResources,
+	resources: studioTestResources,
 });
 
 export const mountFormFn = async ({
@@ -131,7 +131,7 @@ export const mountFormFn = async ({
 		lifecycle: {
 			readTickTimeFn: async () => performance.now(),
 		},
-		editor: {
+		studio: {
 			readProjectFn,
 			replaceConfigFn,
 			onProjectChangedFn: (listenerFn: (projectId: string) => void) => {
@@ -149,16 +149,16 @@ export const mountFormFn = async ({
 				value: serializeProjectFn(current),
 			}),
 		},
-		editorMcp: {
+		studioMcp: {
 			setProjectContextFn: async () => undefined,
 			clearProjectContextFn: async () => undefined,
 		},
 	});
 	vi.stubGlobal("scrollTo", vi.fn());
-	const owner = await RendererRuntime.runPromise(EditorUnsavedChanges);
+	const owner = await RendererRuntime.runPromise(StudioUnsavedChanges);
 	owner.discardAllFn();
-	const projectAtom = EditorProjectAtom(current.projectId);
-	const epochAtom = EditorProjectReplacementEpochAtom(current.projectId);
+	const projectAtom = StudioProjectAtom(current.projectId);
+	const epochAtom = StudioProjectReplacementEpochAtom(current.projectId);
 	const releaseProjectFn = RendererAtomRegistry.mount(projectAtom);
 	const releaseEpochFn = RendererAtomRegistry.mount(epochAtom);
 	RendererAtomRegistry.set(projectAtom, {
@@ -167,21 +167,21 @@ export const mountFormFn = async ({
 	RendererAtomRegistry.set(epochAtom, 0);
 	const loaded = current;
 	const rootRoute = createRootRoute();
-	const editor = createRoute({
+	const studio = createRoute({
 		getParentRoute: () => rootRoute,
 		path: "/desktop/studio/$projectId",
 		component: () => (
-			<EditorProjectProvider loaded={loaded}>
-				<EditorProjectReplacementBoundary>
-					<EditorShell>
+			<StudioProjectProvider loaded={loaded}>
+				<StudioProjectReplacementBoundary>
+					<StudioShell>
 						<Outlet />
-					</EditorShell>
-				</EditorProjectReplacementBoundary>
-			</EditorProjectProvider>
+					</StudioShell>
+				</StudioProjectReplacementBoundary>
+			</StudioProjectProvider>
 		),
 	});
 	const form = createRoute({
-		getParentRoute: () => editor,
+		getParentRoute: () => studio,
 		path: "templates/$templateUid/form",
 		component: createStudioProjectIdTemplatesTemplateUidFormViewFn(
 			"/desktop/studio/$projectId/templates/$templateUid/form",
@@ -192,7 +192,7 @@ export const mountFormFn = async ({
 		path: "$sectionId",
 	});
 	const newTemplate = createRoute({
-		getParentRoute: () => editor,
+		getParentRoute: () => studio,
 		path: "templates/new",
 		component: StudioProjectIdTemplatesNewView.component,
 	});
@@ -201,18 +201,18 @@ export const mountFormFn = async ({
 		path: "$sectionId",
 	});
 	const detail = createRoute({
-		getParentRoute: () => editor,
+		getParentRoute: () => studio,
 		path: "templates/$templateUid/detail/$sectionId",
 		component: () => null,
 	});
 	const list = createRoute({
-		getParentRoute: () => editor,
+		getParentRoute: () => studio,
 		path: "templates",
 		component: () => <p>Collection</p>,
 	});
 	const router = createRouter({
 		routeTree: rootRoute.addChildren([
-			editor.addChildren([
+			studio.addChildren([
 				form.addChildren([
 					section,
 				]),
@@ -238,14 +238,14 @@ export const mountFormFn = async ({
 		root.render(
 			<RegistryContext.Provider value={RendererAtomRegistry}>
 				<TranslationTestProvider>
-					<EditorHostNavigationProvider
+					<StudioHostNavigationProvider
 						value={{
 							leaveFn: async () => undefined,
 						}}
 					>
 						<RouterProvider router={router} />
 						{children}
-					</EditorHostNavigationProvider>
+					</StudioHostNavigationProvider>
 				</TranslationTestProvider>
 			</RegistryContext.Provider>,
 		),

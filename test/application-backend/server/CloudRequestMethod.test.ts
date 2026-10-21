@@ -89,7 +89,7 @@ it("rejects stale document headers and lazy GET/HEAD constraints through native 
 			"POST",
 		]) {
 			const query = new URLSearchParams({
-				path: "editor/projects/a/music/theme.ogg",
+				path: "studio/projects/a/music/theme.ogg",
 				[DocumentAccountHeader]: accountHeaders[DocumentAccountHeader],
 			});
 			const request = new Request(`${origin}/api/my/files?${query}`, {

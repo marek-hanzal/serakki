@@ -2,7 +2,7 @@ import { Effect } from "effect";
 import { createTestImage } from "~test/image-processing/testImage";
 import { afterEach, expect, it } from "vitest";
 
-import { editorTestConfig } from "~test/project-authoring/support/editorTestPayload";
+import { studioTestConfig } from "~test/project-authoring/support/studioTestPayload";
 import {
 	cleanupMcpHarnesses,
 	connectMcpClient,
@@ -68,7 +68,7 @@ it("pairs Board screenshots with command IDs and serves their PNG bytes only for
 				major: 1,
 				minor: 0,
 			},
-			config: editorTestConfig,
+			config: studioTestConfig,
 			resources: [],
 		}),
 	);
@@ -126,9 +126,9 @@ it("pairs Board screenshots with command IDs and serves their PNG bytes only for
 				minor: 0,
 			},
 			config: {
-				...editorTestConfig,
+				...studioTestConfig,
 				meta: {
-					...editorTestConfig.meta,
+					...studioTestConfig.meta,
 					id: "another-project",
 				},
 			},
@@ -174,7 +174,7 @@ it("keeps the committed command log when publishing a captured image fails", asy
 				major: 1,
 				minor: 0,
 			},
-			config: editorTestConfig,
+			config: studioTestConfig,
 			resources: [],
 		}),
 	);

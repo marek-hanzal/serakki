@@ -86,7 +86,7 @@ export const DeleteDialog = ({
 		>
 			<div
 				className="w-full max-w-2xl rounded-2xl border border-line-strong bg-modal p-6 text-foreground shadow-2xl"
-				data-ui="EditorItemDeleteDialog"
+				data-ui="StudioItemDeleteDialog"
 			>
 				<h2 className="text-lg font-semibold">
 					{translator.textFn(force ? "Force delete item?" : "Delete item?")}
@@ -129,7 +129,7 @@ export const DeleteDialog = ({
 							className="gap-1.5"
 							disabled={pending}
 							cursorIntent={pending ? "progress" : undefined}
-							data-ui="EditorItemDeleteConfirm"
+							data-ui="StudioItemDeleteConfirm"
 							onClick={onConfirmFn}
 						>
 							<Trash2 className="size-4" />

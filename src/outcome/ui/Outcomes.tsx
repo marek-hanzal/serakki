@@ -7,7 +7,7 @@ import type { ReactNode } from "react";
 import type { OutcomeProjection } from "~/outcome/type/OutcomeProjection";
 import { QuantityValue } from "~/item-definition/ui/QuantityValue";
 
-type OutcomesVariant = "compact" | "editor-tree";
+type OutcomesVariant = "compact" | "studio-tree";
 
 const moveDistanceLabels = {
 	close: <Tx label="Close" />,
@@ -36,7 +36,7 @@ const OutcomeItem = <Item extends OutcomeProjection.Item>({
 		<div
 			className={twMerge(
 				"flex min-w-0 items-center justify-between gap-4 text-sm",
-				variant === "editor-tree" && "border-l-2 border-accent",
+				variant === "studio-tree" && "border-l-2 border-accent",
 			)}
 		>
 			{renderItemFn(item, eyebrow)}
@@ -169,7 +169,7 @@ const OutcomeRoll = <Item extends OutcomeProjection.Item>({
 	);
 	return (
 		<div
-			className={variant === "editor-tree" ? "flex flex-col gap-3" : "flex flex-col gap-1.5"}
+			className={variant === "studio-tree" ? "flex flex-col gap-3" : "flex flex-col gap-1.5"}
 			data-ui="TileLineOutcomeRoll"
 			data-roll-kind={roll.kind}
 		>
@@ -270,7 +270,7 @@ export const Outcomes = <Item extends OutcomeProjection.Item>({
 							))}
 							<div
 								className={
-									variant === "editor-tree"
+									variant === "studio-tree"
 										? "flex flex-col gap-3"
 										: "flex flex-col gap-1.5"
 								}

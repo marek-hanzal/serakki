@@ -3,7 +3,7 @@ import { useCallback, useState } from "react";
 
 import type { BoardGridCell } from "~/board-authoring/type/BoardGridCell";
 import type { TemplateSchema } from "~/board-template/schema/TemplateSchema";
-import type { EditorFormValidationIssue } from "~/editor-control/type/EditorFormValidationIssue";
+import type { StudioFormValidationIssue } from "~/studio-control/type/StudioFormValidationIssue";
 import type { ProjectFormSchema } from "~/project-authoring/schema/ProjectFormSchema";
 import { assignProjectSpaceTemplateFn } from "~/project-authoring/fn/assignProjectSpaceTemplateFn";
 import { useProjectFormSession } from "~/project-authoring/ui/useProjectFormSession";
@@ -27,7 +27,7 @@ export namespace useProjectBoardController {
 }
 
 const ownsIssueFn = (
-	issue: EditorFormValidationIssue,
+	issue: StudioFormValidationIssue,
 	values: Pick<ProjectFormSchema.Type, "start" | "templates">,
 	space: number,
 	templateUid: string | undefined,

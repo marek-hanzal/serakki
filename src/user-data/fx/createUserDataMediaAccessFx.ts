@@ -13,7 +13,7 @@ export const createUserDataMediaAccessFx = Effect.fn("createUserDataMediaAccessF
 	account: IdSchema.Type,
 ) {
 	const storagePrefix = readUserDataPrefixFn(account);
-	const prefix = storagePrefix === undefined ? undefined : `/${storagePrefix}editor/`;
+	const prefix = storagePrefix === undefined ? undefined : `/${storagePrefix}studio/`;
 	let origin: string | undefined;
 	const access = yield* createSignedAccessFx({
 		keyFn: (_account: IdSchema.Type) => account,
@@ -51,14 +51,14 @@ export const createUserDataMediaAccessFx = Effect.fn("createUserDataMediaAccessF
 		connection.readyFx.pipe(
 			Effect.andThen(
 				Effect.try(() => {
-					if (prefix === undefined || !path.startsWith("editor/"))
+					if (prefix === undefined || !path.startsWith("studio/"))
 						throw new Error("Private media requires an exact account directory.");
 					RemoteFileRequestSchema.parse({
 						action: "read",
 						path,
 					});
 					const relative = path
-						.slice("editor/".length)
+						.slice("studio/".length)
 						.split("/")
 						.map(encodeURIComponent)
 						.join("/");

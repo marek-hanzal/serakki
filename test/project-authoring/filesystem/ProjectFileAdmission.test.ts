@@ -3,7 +3,7 @@ import { join } from "node:path";
 import { afterEach, expect, it } from "vitest";
 import { SerakkiAppVersion } from "~shared/SerakkiAppMetadata";
 import { parseVersionFn } from "~/game-version/fn/parseVersionFn";
-import { editorTestPayload } from "~test/project-authoring/support/editorTestPayload";
+import { studioTestPayload } from "~test/project-authoring/support/studioTestPayload";
 import { createProjectFilesHarness } from "./ProjectFiles.test/harness";
 
 const harnesses: Array<Awaited<ReturnType<typeof createProjectFilesHarness>>> = [];
@@ -14,13 +14,13 @@ const openFn = async () => {
 	const harness = await createProjectFilesHarness();
 	harnesses.push(harness);
 	await harness.write({
-		version: parseVersionFn(editorTestPayload.version),
+		version: parseVersionFn(studioTestPayload.version),
 		marker: {
 			serakki: SerakkiAppVersion,
 			revision: 1,
 		},
-		config: editorTestPayload.config,
-		resources: editorTestPayload.resources,
+		config: studioTestPayload.config,
+		resources: studioTestPayload.resources,
 	});
 	const target = join(harness.root, "project.json");
 	return {
@@ -60,7 +60,7 @@ it("admits only same-major writer provenance without rewriting project bytes", a
 	await writeFile(target, incompatible);
 	await expect(harness.read()).rejects.toMatchObject({
 		_tag: "SerakkiVersionIncompatibleError",
-		artifact: "Editor project",
+		artifact: "Studio project",
 	});
 	await expect(readFile(target, "utf8")).resolves.toBe(incompatible);
 });

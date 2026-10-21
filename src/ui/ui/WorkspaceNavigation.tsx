@@ -1,6 +1,6 @@
 import type { CSSProperties, PropsWithChildren, ReactNode } from "react";
 
-/** Keeps workspace tabs above commands in the same fixed rail across Editor and Hub. */
+/** Keeps workspace tabs above commands in the same fixed rail across Studio and Hub. */
 export const WorkspaceNavigation = ({
 	children,
 	commands,
@@ -12,7 +12,7 @@ export const WorkspaceNavigation = ({
 	readonly style?: CSSProperties;
 }>) => (
 	<aside
-		className="relative z-20 flex min-h-0 w-16 flex-col items-center gap-2 border-r border-line bg-[var(--ak-editor-background)] p-2"
+		className="relative z-20 flex min-h-0 w-16 flex-col items-center gap-2 border-r border-line bg-[var(--ak-studio-background)] p-2"
 		data-ui={dataUi}
 		style={style}
 	>

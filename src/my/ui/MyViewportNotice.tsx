@@ -4,7 +4,7 @@ import { MoveHorizontal, Sparkle } from "lucide-react";
 export function MyViewportNotice() {
 	return (
 		<section
-			className="fixed inset-0 z-[1000] grid place-items-center overflow-auto bg-[var(--ak-editor-background)] px-6 py-10 font-[Avenir_Next,Avenir,Segoe_UI,sans-serif] text-foreground"
+			className="fixed inset-0 z-[1000] grid place-items-center overflow-auto bg-[var(--ak-studio-background)] px-6 py-10 font-[Avenir_Next,Avenir,Segoe_UI,sans-serif] text-foreground"
 			data-ui="MyViewportNotice"
 		>
 			<div className="my-auto grid w-full max-w-112 justify-items-center text-center">

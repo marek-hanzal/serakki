@@ -30,7 +30,7 @@ describe("exact identity route transport", () => {
 	])("keeps nested identities %j intact through a real URL and route matching", (params) => {
 		const router = routerFn();
 		const location = router.buildLocation({
-			to: "/desktop/studio/$projectId/editor/items/$itemUid/detail/$sectionId",
+			to: "/desktop/studio/$projectId/items/$itemUid/detail/$sectionId",
 			params: {
 				...params,
 				sectionId: "identity",
@@ -178,7 +178,7 @@ describe("exact identity route transport", () => {
 		]) {
 			expect(() =>
 				router.matchRoutes(
-					`/desktop/studio/${encodeURIComponent(segment)}/editor/items/list`,
+					`/desktop/studio/${encodeURIComponent(segment)}/items/list`,
 					{},
 					{
 						throwOnError: true,
