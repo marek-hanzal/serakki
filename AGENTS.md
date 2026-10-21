@@ -38,21 +38,7 @@ Before changing production code, read [`CODE_GRAMMAR.md`](CODE_GRAMMAR.md) compl
 
 ## Tests
 
-Tests are fast risk feedback, not a coverage project.
-
-- All tests and test-only support live under the top-level `test/` tree beside `src/`, never inside `src/`. Mirror the production domain/type path where it makes ownership easier to locate; do not invent deeper test-only topology for a single fixture.
-- Every test protects one named Serakki regression: a high-risk behavior, invariant, failure boundary, or lifecycle contract. If that regression cannot be stated, do not add the test.
-- Test the authoritative lower layer. A higher-layer test must prove a distinct boundary risk such as admission, exact identity wiring, cancellation, stale-result suppression, destructive navigation, or settlement—not repeat engine/schema/selector facts through React DOM.
-- Prioritize engine transactions, Tick, jobs, output, placement, merge ownership, persistence, compiler, and game-directory integrity and load; then renderer-process concurrency; UI presentation last.
-- Do not test copy, CSS/token spelling, markup inventories, visual tuning, framework behavior, trivial passthroughs, schema mechanics, enum membership, defaults, or permutations without distinct risk.
-- Symlinks and junctions are unsupported; do not add or retain test scenarios for them.
-- Use the smallest representative synthetic fixture. Permanent tests must not depend on `game/serakki`, generated official snapshots, or platform packaging.
-- Keep scenarios readable. Around 250 lines is a review signal; move non-trivial fixtures beside `Foo.test.ts` under `Foo.test/`, without a global fixture DSL.
-- Search the owning suites first. Do not duplicate an existing proof; delete an older scenario when a new one subsumes it.
-- Test private `*Fn` helpers through their owner's public behavior. Extract and test a standalone pure operation only when it owns an independent contract rather than to make an implementation detail importable.
-- Run the narrowest useful focused suite while implementing. `argc check`, build, hosted/platform delivery, and packaging are deliberate closing gates, not substitutes for focused feedback.
-- Hosted validation runs on development branches, not `main`: `argc check --skip-game --skip-tests` and the complete test suite in four Linux shards. The separate Linux Game workflow validates source config and typed resource references for both bundled projects, Serakki and Mini, on development-branch input changes; it does not prepare a built game directory. Manual dispatch validates one explicitly selected project. The original-media cache restores exact Git media snapshots; small authored files come from the current checkout, and cache hits never replace current-code validation. The release operator supplies a version without `v`; local release updates package/lock and all tracked project writer stamps before committing/tagging. GHA verifies the tagged version metadata without rewriting it, then builds, packages, and publishes without rerunning or waiting for source and platform tests. macOS and Windows run `argc test --project platform`: only explicitly selected native filesystem/path, subprocess, archive and real Electron-runtime regressions. Linux owns the production build, source checks and complete suite, including mocked Electron, IPC, renderer lifecycle and ordinary domain behavior; platform jobs do not build the app or repeat these gates.
-- A regression selected by the Vitest `platform` project must exercise a concrete native filesystem/path, subprocess, portable artifact I/O or real Electron-runtime boundary. Select exact test files in the canonical Vitest configuration; a folder name, mock of Electron or temporary fixture alone is not a portability reason. The `platform` project is hosted portability evidence, not a local substitute for focused tests or the complete closing gate.
+Before planning or performing validation, or adding or changing tests, read [`TESTING.md`](TESTING.md) completely. It owns test necessity, permanent scenarios and fixtures, task validation and evidence, development validation authority, and hosted/platform/release validation policy.
 
 ## Independent review
 

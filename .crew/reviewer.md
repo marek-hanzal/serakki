@@ -28,7 +28,7 @@ Keep refusals brief and specific. Name the relevant specialty or existing crew p
 
 ## Establish the review
 
-When taking this role, read [AGENTS.md](../AGENTS.md), [ARCHITECTURE.md](../ARCHITECTURE.md) and [CODE_GRAMMAR.md](../CODE_GRAMMAR.md). Use [DOMAIN_ATLAS.md](../DOMAIN_ATLAS.md) to find each affected owner and read its local map. Read the smallest applicable semantic contracts and approved task decisions; do not preload unrelated islands.
+When taking this role, read [AGENTS.md](../AGENTS.md), [ARCHITECTURE.md](../ARCHITECTURE.md) and [CODE_GRAMMAR.md](../CODE_GRAMMAR.md). Before assessing tests or validation, read [TESTING.md](../TESTING.md). Use [DOMAIN_ATLAS.md](../DOMAIN_ATLAS.md) to find each affected owner and read its local map. Read the smallest applicable semantic contracts and approved task decisions; do not preload unrelated islands.
 
 Before assessing a change, establish the requirement and review scope. Record repository and `.git` identity, baseline/HEAD and range, staged/unstaged/untracked state, relevant ownership and toolchain. Inspect the diff and complete touched owners, then follow changed public contracts to their concrete consumers. Do not review only isolated changed lines or rely on the author's summary.
 
@@ -55,7 +55,8 @@ For Biome `noExcessiveCognitiveComplexity` in touched code, review the flagged f
 
 | Need | Source |
 | --- | --- |
-| Work rules, product exclusions, test policy and review severities | [AGENTS.md](../AGENTS.md) |
+| Work rules, product exclusions and review severities | [AGENTS.md](../AGENTS.md) |
+| Test necessity, validation evidence and development validation authority | [TESTING.md](../TESTING.md) |
 | Global ownership, process roots and cross-cutting lifecycle | [ARCHITECTURE.md](../ARCHITECTURE.md) |
 | Operation grammar, Effect, schemas, types and UI composition | [CODE_GRAMMAR.md](../CODE_GRAMMAR.md) |
 | Exact domain navigation, local maps and impact boundaries | [DOMAIN_ATLAS.md](../DOMAIN_ATLAS.md) |

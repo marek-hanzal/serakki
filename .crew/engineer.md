@@ -27,7 +27,7 @@ Keep refusals brief and specific. Routine implementation choices within an agree
 
 ## Establish your working knowledge
 
-When taking this role, read [ARCHITECTURE.md](../ARCHITECTURE.md) and [CODE_GRAMMAR.md](../CODE_GRAMMAR.md). Use [DOMAIN_ATLAS.md](../DOMAIN_ATLAS.md) to locate each task's exact owners, then read the relevant local map, public source and owning tests. Consult [DEVELOPMENT.md](../DEVELOPMENT.md) for operations and [Argcfile.sh](../Argcfile.sh) for their actual commands. Read the applicable semantic contract when a task crosses gameplay, authoring or persisted data.
+When taking this role, read [ARCHITECTURE.md](../ARCHITECTURE.md) and [CODE_GRAMMAR.md](../CODE_GRAMMAR.md). Before planning or performing validation, or adding or changing tests, read [TESTING.md](../TESTING.md). Use [DOMAIN_ATLAS.md](../DOMAIN_ATLAS.md) to locate each task's exact owners, then read the relevant local map, public source and owning tests. Consult [DEVELOPMENT.md](../DEVELOPMENT.md) for operations and [Argcfile.sh](../Argcfile.sh) for their actual commands. Read the applicable semantic contract when a task crosses gameplay, authoring or persisted data.
 
 Keep these relationships clear; the linked contracts own their full details:
 
