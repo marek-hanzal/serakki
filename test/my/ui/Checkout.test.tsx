@@ -6,47 +6,6 @@ import { mini, serakki } from "../../stripe/http/MiniCheckout.test/fixture";
 import type { CheckoutSchema } from "~/stripe/schema/CheckoutSchema";
 import { actionsFn, checkout, flushFn, mountFn, paid, rpc, sdk } from "./Checkout.test/fixture";
 
-it("blocks new development purchases without retiring an already accepted checkout", async () => {
-	const development = {
-		...serakki,
-		stage: "development",
-	} as const;
-	const view = await mountFn(development);
-	expect(view.buttonFn("get serakki").disabled).toBe(true);
-	await act(() => view.buttonFn("get serakki").click());
-	expect(rpc.checkoutFn).not.toHaveBeenCalled();
-	expect(sdk.loadStripeFn).not.toHaveBeenCalled();
-	rpc.checkoutFn.mockResolvedValue(paid);
-	const embedded = {
-		mount: vi.fn(),
-		destroy: vi.fn(),
-		unmount: vi.fn(),
-	};
-	sdk.embeddedFn.mockResolvedValue(embedded);
-	await view.updateProductFn({
-		...serakki,
-		stage: "early-access",
-	});
-	await act(async () => {
-		view.buttonFn("get serakki").click();
-		await flushFn();
-		await flushFn();
-	});
-	expect(embedded.mount).toHaveBeenCalledTimes(1);
-	await view.updateProductFn(development);
-	expect(embedded.destroy).not.toHaveBeenCalled();
-	expect(view.buttonFn("get serakki").disabled).toBe(true);
-	await act(async () => {
-		sdk.embeddedFn.mock.calls[0]?.[0].onComplete?.();
-		await flushFn();
-	});
-	expect(rpc.refreshFn).toHaveBeenCalledTimes(1);
-	expect(rpc.checkoutFn).toHaveBeenCalledTimes(1);
-	await act(() => view.buttonFn("close checkout").click());
-	await act(() => view.buttonFn("get serakki").click());
-	expect(rpc.checkoutFn).toHaveBeenCalledTimes(1);
-});
-
 it("owns one zero-price USD claim across repeated clicks and retries failed access refresh without repeating confirmation", async () => {
 	let resolveFn: (value: CheckoutSchema.Type) => void = () => {
 		throw new Error("Not started");

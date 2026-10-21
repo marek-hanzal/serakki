@@ -1,7 +1,6 @@
 {
 	"products": {
 		"serakki-mini": {
-			"stage": "released",
 			"name": "Serakki Mini",
 			"description": "Access to the Serakki Mini game.",
 			"active": true,
@@ -25,7 +24,6 @@
 			]
 		},
 		"serakki": {
-			"stage": "development",
 			"name": "Serakki",
 			"description": "The full Serakki game with Studio, community serapacks and access to acquire additional DLC.",
 			"active": true,
@@ -42,9 +40,13 @@
 				"early-access": {
 					"name": "Early Access",
 					"percent": 25
+				},
+				"playtest": {
+					"name": "Playtest",
+					"percent": 100
 				}
 			},
-			"discount": "early-birds",
+			"discount": "playtest",
 			"metadata": {
 				"license": "serakki",
 				"type": "premium",

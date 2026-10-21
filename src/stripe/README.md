@@ -11,16 +11,9 @@ inactive and explicitly unpriced offers produce no purchasable display; an inval
 discount selector fails configuration admission. This projection contains no native
 Stripe IDs and grants no access. Changing it requires a web rebuild; native Checkout
 continues to use the separately applied server offer and Coupon.
-Every Product declares a required local `stage`: `development`, `early-access` or
-`released`. [`canCheckoutFn`](fn/canCheckoutFn.ts) rejects only `development` for new
-Checkout creation; [`readProductStageLabelFn`](fn/readProductStageLabelFn.ts) supplies
-the shared release label. Stage appears in compiled offers and the published public/server
-DTO, but never native Stripe fields or metadata. Mini is `released`; Serakki is
-`development`. Stripe synchronization continues for every active Product at every stage.
-`readConfiguredProductStageFn` projects that stage independently of prices, including
-active unpriced Products; missing and inactive Products remain absent. New Checkout
-checks the exact Product's stage before selecting its currency/Price, so an unpriced
-development Product still returns product-unavailable rather than a pricing failure.
+Playtest, Early Access and release describe the whole product and are absent from
+individual offer DTOs and Checkout policy. Active Products with explicit prices
+are available; explicit unpriced offers reject new Checkout with product-unavailable.
 SQL stores the unique account-to-Customer binding
 in `stripe(user, customer)`. The [`entitlement`](../entitlement/README.md) domain owns
 the current account/Product/Feature projection. Reading an account without a binding
@@ -77,9 +70,7 @@ to zero. There is no manually maintained second catalogue, live browser Price
 lookup, automatic currency conversion or Mini-specific pricing branch. Historical
 ownership admission omits current offer prices entirely: a past purchase remains
 readable even when today's offer is absent or changes.
-Release stage is likewise absent from historical purchase and Feature admission.
-Completed external or already-created Checkouts still synchronize ownership normally;
-stage neither revokes access nor adds a webhook/fulfilment condition.
+Completed external or already-created Checkouts still synchronize ownership normally.
 
 Both editions explicitly declare native `tax_code: txcd_10201000` (downloaded
 video games, one-time purchase with permanent rights). Terraform applies that
@@ -95,8 +86,9 @@ no separate Product. [Product scope](../../PRODUCT.md) owns what each edition gr
 Each Product declares named `discounts` and one `discount` key, or `null` for the
 regular price. Terraform prepares native Coupons at stable `license/discount`
 addresses, scoped to that exact applied Product ID. Serakki defines Early Birds
-75% and Early Access 25%; Early Birds is currently selected. Both base currencies
-are 2400 cents, so those offers are 600 and 1800 cents respectively. Changing the
+75%, Early Access 25% and Playtest 100%; Playtest is currently selected. Both base
+currencies are 2400 cents, so the playtest offer is free; the prepared later offers
+are 600 and 1800 cents respectively. Changing the
 selector preserves Product, Price and license identities. Undefined selectors,
 blank names and nonnumeric, noninteger or out-of-range percentages fail admission.
 
@@ -165,9 +157,9 @@ accepts only a Product code, EUR/USD and an opaque attempt UUID.
 SQL selects the admitted account's Customer. Terraform supplies the applied offer
 snapshot as server-only `SERAKKI_STRIPE_OFFERS`; the browser supplies no Customer,
 Price, amount, Coupon or return URL. Missing or ambiguous offers and nonzero Mini
-prices fail closed before Stripe. `development` offers return a typed
+prices fail closed before Stripe. Unpriced offers return a typed
 product-unavailable rejection (HTTP 409) before any Stripe request, independently
-of pricing or the browser's catalogue freshness. Final-zero offers use `ui_mode: elements`,
+of the browser's catalogue freshness. Final-zero offers use `ui_mode: elements`,
 Managed Payments and automatic tax disabled, with no invoice creation. Paid offers
 use `ui_mode: embedded_page`, Managed Payments enabled and
 `redirect_on_completion: never`. Managed Payments requires invoice creation for paid

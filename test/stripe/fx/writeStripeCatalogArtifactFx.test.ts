@@ -23,7 +23,6 @@ it("publishes only admitted public DTO bytes with their exact S3 body checksum",
 		{
 			id: "prod_game",
 			license: "game",
-			stage: "released",
 			name: "Game",
 			prices: [],
 			discount: null,
@@ -70,7 +69,6 @@ it("rejects native or private Stripe fields before replacing the last admitted a
 					{
 						id: "prod_full",
 						license: "full",
-						stage: "development",
 						name: "Full game",
 						prices: [],
 						discount: null,

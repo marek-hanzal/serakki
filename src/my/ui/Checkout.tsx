@@ -1,6 +1,5 @@
 import { match } from "ts-pattern";
 import { readPriceAmountFn } from "~/stripe/fn/readPriceAmountFn";
-import { readProductStageLabelFn } from "~/stripe/fn/readProductStageLabelFn";
 import { readSettledAsyncResultErrorFx } from "~/ui/fx/readSettledAsyncResultErrorFx";
 import { Effect } from "effect";
 import { LinkButton } from "~/ui/ui/LinkButton";
@@ -77,7 +76,7 @@ const CheckoutDialog = ({
 						(error) => (
 							<p className="mt-4 text-error">
 								{error.reason === "product-unavailable"
-									? "Coming soon. This game isn’t taking orders yet."
+									? "This game is currently unavailable. Please try again later."
 									: "Checkout couldn’t be completed. Close and try again."}
 							</p>
 						),
@@ -93,7 +92,6 @@ export const Checkout = (props: useCheckoutOfferController.Props) => {
 	const { catalog, product } = props;
 	const { currency, price, available, selection, selectCurrencyFn, checkoutFn, closeFn } =
 		useCheckoutOfferController(props);
-	if (price === undefined && available && selection === undefined) return null;
 	const amount = price === undefined ? undefined : readPriceAmountFn(price, product.discount);
 	const formatted =
 		amount === undefined
@@ -125,11 +123,6 @@ export const Checkout = (props: useCheckoutOfferController.Props) => {
 					))}
 				</div>
 			) : null}
-			{available && product.stage === "early-access" ? (
-				<span className="text-xs font-semibold text-accent">
-					{readProductStageLabelFn(product.stage)}
-				</span>
-			) : null}
 			{!available || product.discount === null ? null : (
 				<span className="text-xs text-subtle">
 					{product.discount.name} · {product.discount.percent}% off
@@ -140,7 +133,7 @@ export const Checkout = (props: useCheckoutOfferController.Props) => {
 				disabled={!available || selection !== undefined || price === undefined}
 				onClick={checkoutFn}
 			>
-				{available ? purchaseLabel : readProductStageLabelFn(product.stage)}
+				{purchaseLabel}
 			</PrimaryButton>
 			{selection === undefined ? null : (
 				<CheckoutDialog

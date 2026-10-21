@@ -9,7 +9,7 @@ import { useCheckoutController } from "./useCheckoutController";
 const steps = [
 	{
 		stage: "preparing",
-		label: "Preparing your Mini",
+		label: "Preparing your game",
 	},
 	{
 		stage: "confirming",
@@ -17,7 +17,7 @@ const steps = [
 	},
 	{
 		stage: "refreshing",
-		label: "Opening Mini",
+		label: "Opening your game",
 	},
 ] as const;
 
@@ -28,18 +28,19 @@ const stepIcons = {
 	pending: Circle,
 };
 
-/** Inline Mini progress borrows the shared Checkout owner; only explicit retry remounts a failed claim. */
-export function MyMiniClaimProgress({
+/** Inline claim progress borrows the shared Checkout owner; only explicit retry remounts a failed claim. */
+export function MyGameClaimProgress({
 	catalog,
+	license,
 	onCompleteFx,
 	onRetryFn,
-}: Pick<useCheckoutController.Props, "catalog" | "onCompleteFx"> & {
+}: Pick<useCheckoutController.Props, "catalog" | "license" | "onCompleteFx"> & {
 	readonly onRetryFn: () => void;
 }) {
 	const controller = useCheckoutController({
 		catalog,
 		onCompleteFx,
-		license: "serakki-mini",
+		license,
 		currency: "eur",
 	});
 	const error = Effect.runSync(readSettledAsyncResultErrorFx(controller.result));
@@ -48,7 +49,7 @@ export function MyMiniClaimProgress({
 	return (
 		<div
 			className="max-w-100 text-left text-sm"
-			data-ui="MyMiniClaimProgress"
+			data-ui="MyGameClaimProgress"
 		>
 			<div ref={controller.elementFn} />
 			<div className="grid gap-2">
@@ -121,7 +122,9 @@ export function MyMiniClaimProgress({
 								_tag: "StripeError",
 								reason: "product-unavailable",
 							},
-							() => <p>Coming soon. Mini isn’t taking new claims yet.</p>,
+							() => (
+								<p>This game is currently unavailable. Please try again later.</p>
+							),
 						)
 						.with(
 							{
@@ -132,7 +135,7 @@ export function MyMiniClaimProgress({
 									<p>Your claim was interrupted. Give it another go.</p>
 									<LinkButton
 										className="mt-1"
-										data-action="retry mini claim"
+										data-action={`retry ${license} claim`}
 										onClick={onRetryFn}
 									>
 										Try claim again

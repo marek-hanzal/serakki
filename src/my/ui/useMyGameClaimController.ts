@@ -6,13 +6,11 @@ import { type RefObject, useLayoutEffect, useMemo, useRef } from "react";
 import { EntitlementError } from "~/entitlement/error/EntitlementError";
 import type { MyCatalog } from "~/my/service/MyCatalog";
 import { readConfiguredOfferFn } from "~/stripe/fn/readConfiguredOfferFn";
-import { readConfiguredProductStageFn } from "~/stripe/fn/readConfiguredProductStageFn";
-import { canCheckoutFn } from "~/stripe/fn/canCheckoutFn";
-import { readProductStageLabelFn } from "~/stripe/fn/readProductStageLabelFn";
 
-export namespace useMyMiniClaimController {
+export namespace useMyGameClaimController {
 	export interface Props {
 		readonly catalog: MyCatalog;
+		readonly license: "serakki-mini" | "serakki";
 		readonly onClaimedFn: () => void;
 	}
 	export interface Claim {
@@ -31,29 +29,30 @@ export namespace useMyMiniClaimController {
 	}
 }
 
-interface AcceptedClaim extends useMyMiniClaimController.Claim {
+interface AcceptedClaim extends useMyGameClaimController.Claim {
 	readonly onClaimedFn: () => void;
 }
 
 /** Owns account-bound acceptance; the mounted Checkout retains purchase and refresh settlement. */
-export const useMyMiniClaimController = ({
+export const useMyGameClaimController = ({
 	catalog,
+	license,
 	onClaimedFn,
-}: useMyMiniClaimController.Props): useMyMiniClaimController.Output => {
+}: useMyGameClaimController.Props): useMyGameClaimController.Output => {
 	const storyRef = useRef<HTMLElement>(null);
-	const offer = readConfiguredOfferFn("serakki-mini");
-	const stage = readConfiguredProductStageFn("serakki-mini");
-	const available = offer !== undefined && canCheckoutFn(offer.stage);
-	const unavailableLabel =
-		stage === "development" ? readProductStageLabelFn(stage) : "Currently unavailable";
+	const offer = readConfiguredOfferFn(license);
+	const available = offer?.amount === 0;
+	const unavailableLabel = "Currently unavailable";
 	const owner = useMemo(
 		() => ({
 			catalog,
+			license,
 			active: false,
 			claim: AtomRef.make<AcceptedClaim | undefined>(undefined),
 		}),
 		[
 			catalog,
+			license,
 		],
 	);
 	const claim = useAtomRef(owner.claim);
@@ -72,7 +71,8 @@ export const useMyMiniClaimController = ({
 				if (!owner.active || claim === undefined || owner.claim.value !== claim) return;
 				const grants = yield* owner.catalog.readEntitlementsFx;
 				if (!owner.active || owner.claim.value !== claim) return;
-				if (!grants.some(({ feature }) => feature === "mini"))
+				const runtime = owner.license === "serakki-mini" ? "mini" : "serakki";
+				if (!grants.some(({ feature }) => feature === runtime))
 					return yield* Effect.fail(
 						new EntitlementError({
 							reason: "unavailable",

@@ -75,7 +75,6 @@ it.each([
 						{
 							id: "product",
 							license: "selected",
-							stage: "released",
 							name: "Selected pack",
 							prices: [],
 							discount: null,

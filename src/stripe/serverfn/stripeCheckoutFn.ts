@@ -38,7 +38,7 @@ export const stripeCheckoutFn = createServerFn({
 				result.failure instanceof StripeError &&
 				result.failure.reason === "product-unavailable"
 			)
-				throw new Response("This product is coming soon.", {
+				throw new Response("This product is currently unavailable.", {
 					status: 409,
 				});
 			throw new Response("Checkout is unavailable. Please try again.", {

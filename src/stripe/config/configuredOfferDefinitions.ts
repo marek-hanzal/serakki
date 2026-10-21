@@ -7,7 +7,6 @@ import configuration from "../../../infra/stripe.json";
 const OfferDefinitionSchema = z
 	.strictObject({
 		name: ProductSchema.shape.name,
-		stage: ProductSchema.shape.stage,
 		active: z.boolean(),
 		prices: z
 			.partialRecord(PriceSchema.shape.currency, PriceSchema.shape.amount)
@@ -42,7 +41,6 @@ const configuredOfferDefinitions = z.record(IdSchema, OfferDefinitionSchema).par
 			license,
 			{
 				name: product.name,
-				stage: product.stage,
 				active: product.active,
 				prices: product.prices,
 				discounts: product.discounts,

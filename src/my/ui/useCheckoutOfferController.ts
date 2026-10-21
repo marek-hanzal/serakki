@@ -1,7 +1,6 @@
 import { useAtomRef } from "@effect/atom-react";
 import * as AtomRef from "effect/reactivity/AtomRef";
 import { useLayoutEffect, useMemo } from "react";
-import { canCheckoutFn } from "~/stripe/fn/canCheckoutFn";
 import { readPriceAmountFn } from "~/stripe/fn/readPriceAmountFn";
 import type { PriceSchema } from "~/stripe/schema/PriceSchema";
 import type { ProductSchema } from "~/stripe/schema/ProductSchema";
@@ -74,8 +73,8 @@ export const useCheckoutOfferController = ({
 	}, [
 		view,
 	]);
-	const available = canCheckoutFn(product.stage);
 	const price = product.prices.find((price) => price.currency === state.currency);
+	const available = price !== undefined;
 	return {
 		currency: state.currency,
 		price,

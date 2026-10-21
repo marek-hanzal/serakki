@@ -94,10 +94,12 @@ beforeEach(() => {
 	});
 });
 
-async function mountClaimFn() {
+async function mountClaimFn(edition: "mini" | "serakki" = "mini") {
 	// Warm only the real lazy views; the route and its completion callback stay unmodified.
 	await Promise.all([
 		import("~/my/ui/MyMiniClaim"),
+		import("~/my/ui/MySerakkiClaim"),
+		import("~/my/ui/MyMiniHome"),
 		import("~/my/ui/MyGameWelcome"),
 		import("~/my/ui/MyGames"),
 	]);
@@ -163,7 +165,7 @@ async function mountClaimFn() {
 		},
 		history: createMemoryHistory({
 			initialEntries: [
-				"/my/mini/claim",
+				`/my/${edition}/claim`,
 			],
 		}),
 	});
@@ -179,7 +181,11 @@ async function mountClaimFn() {
 		root.render(<RouterProvider router={router} />);
 	});
 	await vi.waitFor(() =>
-		expect(container.querySelector('[data-action="accept mini adventure"]')).not.toBeNull(),
+		expect(
+			container.querySelector(
+				`[data-action="${edition === "mini" ? "accept mini adventure" : "get serakki"}"]`,
+			),
+		).not.toBeNull(),
 	);
 	return {
 		router,
@@ -224,7 +230,7 @@ it("keeps a real pending Hub departure when the retained claim finishes after ow
 		await vi.waitFor(() => expect(rpc.readFn).toHaveBeenCalledTimes(2));
 		expect(fixture.router.state.location.pathname).toBe("/my/hub");
 		expect(fixture.router.state.status).toBe("pending");
-		expect(fixture.container.querySelector('[data-ui="MyMiniClaimProgress"]')).not.toBeNull();
+		expect(fixture.container.querySelector('[data-ui="MyGameClaimProgress"]')).not.toBeNull();
 		await act(async () => confirm.resolve(confirmation));
 		await vi.waitFor(() => expect(rpc.refreshFn).toHaveBeenCalledOnce());
 		await act(async () => reconcile.resolve(grants));
@@ -259,26 +265,69 @@ it("keeps a real pending Hub departure when the retained claim finishes after ow
 	}
 });
 
-it("opens Welcome for the current claim after its exact account reconciliation", async () => {
-	const fixture = await mountClaimFn();
-	try {
-		await fixture.clickFn("accept mini adventure");
-		await vi.waitFor(() =>
-			expect(fixture.router.state.location.pathname).toBe("/my/mini/claim/welcome"),
-		);
-		await vi.waitFor(() =>
-			expect(fixture.container.querySelector('[data-ui="MyGameWelcome"]')).not.toBeNull(),
-		);
-		expect(rpc.checkoutFn).toHaveBeenCalledOnce();
-		expect(rpc.confirmFn).toHaveBeenCalledOnce();
-		expect(rpc.refreshFn).toHaveBeenCalledExactlyOnceWith(
-			expect.objectContaining({
-				fetch: fixture.fetchFn,
-			}),
-		);
-		expect(rpc.readFn).toHaveBeenCalledOnce();
-		expect(fixture.publicFetchFn).not.toHaveBeenCalled();
-	} finally {
-		await fixture.closeFn();
-	}
-});
+it.each([
+	"mini",
+	"serakki",
+] as const)(
+	"opens %s Welcome after reconciliation, including Mini with Serakki",
+	async (edition) => {
+		if (edition === "serakki")
+			rpc.refreshFn.mockResolvedValue([
+				{
+					product: "serakki-product",
+					code: "serakki",
+					feature: "serakki",
+				},
+				{
+					product: "serakki-product",
+					code: "serakki",
+					feature: "mini",
+				},
+				{
+					product: "serakki-product",
+					code: "serakki",
+					feature: "serapack-mini",
+				},
+				{
+					product: "serakki-product",
+					code: "serakki",
+					feature: "studio",
+				},
+			]);
+		const fixture = await mountClaimFn(edition);
+		try {
+			await fixture.clickFn(edition === "mini" ? "accept mini adventure" : "get serakki");
+			await vi.waitFor(() =>
+				expect(fixture.router.state.location.pathname).toBe(`/my/${edition}/claim/welcome`),
+			);
+			await vi.waitFor(() =>
+				expect(fixture.container.querySelector('[data-ui="MyGameWelcome"]')).not.toBeNull(),
+			);
+			expect(rpc.checkoutFn).toHaveBeenCalledOnce();
+			expect(rpc.confirmFn).toHaveBeenCalledOnce();
+			expect(rpc.refreshFn).toHaveBeenCalledExactlyOnceWith(
+				expect.objectContaining({
+					fetch: fixture.fetchFn,
+				}),
+			);
+			expect(rpc.readFn).toHaveBeenCalledOnce();
+			expect(fixture.publicFetchFn).not.toHaveBeenCalled();
+			if (edition === "serakki") {
+				await act(async () => {
+					await fixture.router.navigate({
+						to: "/my/mini/home",
+					});
+				});
+				await vi.waitFor(() =>
+					expect(
+						fixture.container.querySelector('[data-ui="MyMiniHome"]'),
+					).not.toBeNull(),
+				);
+				expect(rpc.checkoutFn).toHaveBeenCalledOnce();
+				expect(rpc.readFn).toHaveBeenCalledOnce();
+			}
+		} finally {
+			await fixture.closeFn();
+		}
+	},
+);

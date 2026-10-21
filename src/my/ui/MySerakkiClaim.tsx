@@ -1,11 +1,8 @@
 import { ArrowDown, ArrowRight, Clock3, Sparkles } from "lucide-react";
-import { useRef } from "react";
 import { readWebsiteImageSourceFn } from "~/site-playground/fn/readWebsiteImageSourceFn";
 import { readConfiguredOfferFn } from "~/stripe/fn/readConfiguredOfferFn";
-import { readConfiguredProductStageFn } from "~/stripe/fn/readConfiguredProductStageFn";
-import { canCheckoutFn } from "~/stripe/fn/canCheckoutFn";
-import { readProductStageLabelFn } from "~/stripe/fn/readProductStageLabelFn";
-import type { ProductStageSchema } from "~/stripe/schema/ProductStageSchema";
+import { useMyGameClaimController } from "./useMyGameClaimController";
+import { MyGameClaimProgress } from "./MyGameClaimProgress";
 import { PrimaryButton } from "~/ui/ui/PrimaryButton";
 import { LinkButton } from "~/ui/ui/LinkButton";
 import { MyGameLayout } from "./MyGameLayout";
@@ -15,18 +12,19 @@ const purchaseActionClassName =
 
 function SerakkiPurchaseAction({
 	offer,
-	stage,
+	available,
+	claiming,
+	onClickFn,
 	label,
 	"data-action": action,
 }: {
 	readonly offer: readConfiguredOfferFn.Offer | undefined;
-	readonly stage: ProductStageSchema.Type | undefined;
+	readonly available: boolean;
+	readonly claiming: boolean;
+	readonly onClickFn: () => void;
 	readonly label: string;
 	readonly "data-action": string;
 }) {
-	const available = offer !== undefined && canCheckoutFn(offer.stage);
-	const unavailableLabel =
-		stage === "development" ? readProductStageLabelFn(stage) : "Currently unavailable";
 	const ActionIcon = available ? ArrowRight : Clock3;
 	const formatter = new Intl.NumberFormat("en", {
 		style: "currency",
@@ -37,11 +35,6 @@ function SerakkiPurchaseAction({
 			className="inline-flex flex-col items-start gap-3 text-left"
 			data-ui="MySerakkiOffer"
 		>
-			{available && offer?.stage === "early-access" ? (
-				<p className="text-sm font-semibold text-accent">
-					{readProductStageLabelFn(offer.stage)}
-				</p>
-			) : null}
 			{available && offer?.discount ? (
 				<p className="flex items-center gap-3 text-sm">
 					<span className="rounded-lg bg-accent/12 px-3 py-1 font-semibold text-accent">
@@ -53,9 +46,10 @@ function SerakkiPurchaseAction({
 			<PrimaryButton
 				className={purchaseActionClassName}
 				data-action={action}
-				disabled={!available}
+				disabled={!available || claiming}
+				onClick={onClickFn}
 			>
-				<span>{available ? label : unavailableLabel}</span>
+				<span>{available ? label : "Currently unavailable"}</span>
 				<span className="flex items-center gap-5">
 					{!available || offer === undefined ? null : (
 						<span className="text-2xl">{formatter.format(offer.amount / 100)}</span>
@@ -63,20 +57,25 @@ function SerakkiPurchaseAction({
 					<ActionIcon className="size-6 shrink-0" />
 				</span>
 			</PrimaryButton>
-			{offer === undefined && stage !== "development" ? (
+			{offer === undefined ? (
 				<p className="text-sm text-muted">Currently unavailable.</p>
 			) : null}
 		</div>
 	);
 }
 
-/** The offer is a visual draft; present included content independently from possible future releases. */
-export function MySerakkiClaim() {
-	const storyRef = useRef<HTMLElement>(null);
+/** Both actions use the same account-bound free claim as Mini. */
+export function MySerakkiClaim(props: Omit<useMyGameClaimController.Props, "license">) {
+	const { catalog } = props;
+	const { storyRef, available, claim, claimFn, retryClaimFn, completeClaimFx, scrollToStoryFn } =
+		useMyGameClaimController({
+			...props,
+			license: "serakki",
+		});
 	const offer = readConfiguredOfferFn("serakki");
-	const stage = readConfiguredProductStageFn("serakki");
-	const available = offer !== undefined && canCheckoutFn(offer.stage);
-	const availabilityCaption = available ? "This one costs real money" : "Currently unavailable.";
+	const availabilityCaption = available
+		? "Free during the playtest. Studio included."
+		: "Currently unavailable.";
 	return (
 		<MyGameLayout
 			edition="serakki"
@@ -87,7 +86,7 @@ export function MySerakkiClaim() {
 				data-ui="MySerakkiClaim"
 			>
 				<section className="flex min-h-[calc(100dvh-6rem)] flex-col">
-					<div className="grid flex-1 grid-cols-[1fr_24rem] items-center gap-12 py-16">
+					<div className="grid flex-1 grid-cols-[1fr_24rem] items-center gap-x-12 gap-y-6 py-16">
 						<div>
 							<h1 className="text-6xl leading-tight font-bold tracking-tight">
 								Your ideas.
@@ -101,16 +100,14 @@ export function MySerakkiClaim() {
 							<div className="mt-8">
 								<SerakkiPurchaseAction
 									offer={offer}
-									stage={stage}
+									available={available}
+									claiming={claim !== undefined}
+									onClickFn={() => claimFn("hero")}
 									label="Get Serakki"
 									data-action="get serakki"
 								/>
 							</div>
-							<p className="mt-5 text-sm text-subtle">
-								{stage === "development"
-									? "More trouble is brewing."
-									: availabilityCaption}
-							</p>
+							<p className="mt-5 text-sm text-subtle">{availabilityCaption}</p>
 						</div>
 						<div className="relative isolate grid h-100 place-items-center">
 							<div className="pointer-events-none absolute inset-8 -z-1 rounded-full bg-accent/8 blur-3xl" />
@@ -125,17 +122,23 @@ export function MySerakkiClaim() {
 								strokeWidth={1.5}
 							/>
 						</div>
+						<div className="col-start-1 h-44">
+							{claim?.origin === "hero" ? (
+								<MyGameClaimProgress
+									key={claim.attempt}
+									catalog={catalog}
+									license="serakki"
+									onCompleteFx={completeClaimFx}
+									onRetryFn={retryClaimFn}
+								/>
+							) : null}
+						</div>
 					</div>
 					<div className="pb-10 text-center">
 						<LinkButton
 							className="inline-flex flex-col items-center gap-3 text-sm text-muted hover:text-accent"
 							data-action="discover serakki"
-							onClick={() =>
-								storyRef.current?.scrollIntoView({
-									behavior: "smooth",
-									block: "start",
-								})
-							}
+							onClick={scrollToStoryFn}
 						>
 							See what’s inside <ArrowDown className="size-5" />
 						</LinkButton>
@@ -150,12 +153,12 @@ export function MySerakkiClaim() {
 						<h2 className="text-5xl leading-tight font-bold tracking-tight">
 							The full game.
 							<br />
-							<span className="italic text-accent">Yours from day one.</span>
+							<span className="italic text-accent">Ready to explore.</span>
 						</h2>
 						<p className="mx-auto mt-6 max-w-128 text-lg leading-relaxed text-muted">
-							Your purchase includes the complete economy game and its base Serapack.
-							A world to get absorbed in, with its own resources, recipes and
-							decisions to work through.
+							Your access includes the complete economy game and its base Serapack. A
+							world to get absorbed in, with its own resources, recipes and decisions
+							to work through.
 						</p>
 					</header>
 					<div className="mt-16 grid grid-cols-2 items-center gap-16">
@@ -202,7 +205,7 @@ export function MySerakkiClaim() {
 							</p>
 							<p className="mt-4 text-base leading-relaxed text-muted">
 								You can play Serakki in your browser or take the desktop edition
-								offline. Both are part of the purchase.
+								offline. Both are included.
 							</p>
 						</div>
 						<div className="relative isolate grid h-80 place-items-center">
@@ -248,8 +251,8 @@ export function MySerakkiClaim() {
 							<p className="mt-5 text-base leading-relaxed text-muted">
 								We plan to release more Serapacks. Some will be free additions;
 								others will be paid DLC, purchased separately. Future releases,
-								their content and their timing are not guaranteed by buying the base
-								game.
+								their content and their timing are not guaranteed by claiming the
+								base game.
 							</p>
 						</div>
 						<div>
@@ -270,7 +273,7 @@ export function MySerakkiClaim() {
 								Serakki can also play community Serapacks. Those worlds come from
 								other players, if and when they choose to share them. What becomes
 								available depends on their creators; community content is not a
-								guaranteed part of your purchase.
+								guaranteed part of your access.
 							</p>
 						</div>
 					</div>
@@ -288,10 +291,23 @@ export function MySerakkiClaim() {
 					<div className="mt-8">
 						<SerakkiPurchaseAction
 							offer={offer}
-							stage={stage}
+							available={available}
+							claiming={claim !== undefined}
+							onClickFn={() => claimFn("footer")}
 							label="Make it yours"
 							data-action="get full serakki game"
 						/>
+					</div>
+					<div className="mx-auto mt-6 h-44 max-w-100">
+						{claim?.origin === "footer" ? (
+							<MyGameClaimProgress
+								key={claim.attempt}
+								catalog={catalog}
+								license="serakki"
+								onCompleteFx={completeClaimFx}
+								onRetryFn={retryClaimFn}
+							/>
+						) : null}
 					</div>
 				</footer>
 			</div>

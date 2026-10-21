@@ -56,11 +56,15 @@ the same product regardless of its current promotion.
 | Product or phase | EUR | USD |
 | --- | --- | --- |
 | Serakki Mini | 0 | 0 |
+| Serakki: Playtest, 100% off | 0 | 0 |
 | Serakki: Early Birds, 75% off | 6 | 6 |
 | Serakki: Early Access, 25% off | 18 | 18 |
 | Serakki: regular price | 24 | 24 |
 
-Early Birds is the current promotion. Early Access follows later; the regular
+The playtest is the current promotion: participation is temporary and free, under
+[PLAYTEST.md](PLAYTEST.md), with the account reset before Early Access. Playtest,
+Early Access and release apply to the whole product, never to individual catalogue
+entries. Early Birds and Early Access pricing remain prepared for later; the regular
 price applies after promotions end. [`infra/stripe.json`](infra/stripe.json)
 declares regular prices and named `discounts` for each product. Its `discount`
 field selects the current automatic discount by key, or `null` for the regular

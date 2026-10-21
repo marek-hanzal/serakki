@@ -5,8 +5,6 @@ import { MyDiscordCard } from "./MyDiscordCard";
 import { MyGameLayout } from "./MyGameLayout";
 import { MyMiniGameCard } from "./MyMiniGameCard";
 import { readConfiguredOfferFn } from "~/stripe/fn/readConfiguredOfferFn";
-import { readConfiguredProductStageFn } from "~/stripe/fn/readConfiguredProductStageFn";
-import { readProductStageLabelFn } from "~/stripe/fn/readProductStageLabelFn";
 
 /** The handwritten Mini entry selects its exact Game; downloads retain fresh server admission. */
 export function MyMiniHome({
@@ -17,13 +15,7 @@ export function MyMiniHome({
 	readonly hasDesktopAccess: boolean;
 }) {
 	const offer = readConfiguredOfferFn("serakki");
-	const stage = readConfiguredProductStageFn("serakki");
-	const offeredStage = stage === "development" ? stage : offer?.stage;
-	const stageLabel =
-		offeredStage === undefined
-			? "Currently unavailable"
-			: readProductStageLabelFn(offeredStage);
-	const offerCaption = offer?.stage === "released" ? "See what’s inside" : stageLabel;
+	const offerCaption = offer === undefined ? "Currently unavailable" : "See what’s inside";
 	return (
 		<MyGameLayout
 			edition="mini"

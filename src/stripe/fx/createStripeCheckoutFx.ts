@@ -3,7 +3,6 @@ import { Effect } from "effect";
 import { z } from "zod";
 import { IdSchema } from "~/game-value/schema/IdSchema";
 import { StripeError } from "../error/StripeError";
-import { canCheckoutFn } from "../fn/canCheckoutFn";
 import { postStripeFormFx } from "./postStripeFormFx";
 import { CheckoutRequestSchema } from "../schema/CheckoutRequestSchema";
 import { CheckoutSchema } from "../schema/CheckoutSchema";
@@ -46,7 +45,7 @@ export const createStripeCheckoutFx = Effect.fn("createStripeCheckoutFx")(functi
 				},
 				catch: () => configuration,
 			});
-			if (!canCheckoutFn(product.stage))
+			if (product.prices.length === 0)
 				return yield* Effect.fail(
 					new StripeError({
 						reason: "product-unavailable",

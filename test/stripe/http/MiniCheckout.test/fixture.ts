@@ -11,7 +11,6 @@ export const publicKey = "pk_test_fixture";
 export const mini: ProductSchema.Type = {
 	id: "prod_mini",
 	license: "serakki-mini",
-	stage: "released",
 	kind: "application",
 	pack: "serakki-mini",
 	type: "public",

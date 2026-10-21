@@ -1,35 +1,22 @@
 import { match } from "ts-pattern";
 import { readConfiguredOfferFn } from "~/stripe/fn/readConfiguredOfferFn";
-import { readConfiguredProductStageFn } from "~/stripe/fn/readConfiguredProductStageFn";
-import { readProductStageLabelFn } from "~/stripe/fn/readProductStageLabelFn";
 
-const serakkiStage = readConfiguredProductStageFn("serakki");
-const serakkiPresentation = match(
-	serakkiStage === "development" || readConfiguredOfferFn("serakki") !== undefined
-		? serakkiStage
-		: undefined,
-)
-	.with("development", (stage) => ({
-		offer: readProductStageLabelFn(stage),
-		terms: "More trouble is brewing. Serakki and Studio are still in development.",
-		status: "Serakki and its included Studio are in development. Coming soon; purchases are not open yet.",
+const serakkiPresentation = match(readConfiguredOfferFn("serakki")?.amount)
+	.with(undefined, () => ({
+		offer: "Currently unavailable",
+		terms: "Serakki isn’t available to claim right now.",
+		status: "Serakki is currently unavailable. The full game includes Studio.",
 	}))
-	.with("early-access", (stage) => ({
-		offer: readProductStageLabelFn(stage),
-		terms: "Buy Serakki and see what you can set in motion.",
-		status: "Serakki is available in Early Access and includes the full game and Studio.",
+	.with(0, () => ({
+		offer: "Free to claim",
+		terms: "Claim Serakki and see what you can set in motion.",
+		status: "Serakki includes the full game and Studio, available at no cost during the playtest.",
 	}))
-	.with("released", () => ({
+	.otherwise(() => ({
 		offer: "Bring your own coins.",
 		terms: "Buy Serakki when you’re ready to make more trouble.",
 		status: "Serakki includes the full game and Studio.",
-	}))
-	.with(undefined, () => ({
-		offer: "Currently unavailable",
-		terms: "Serakki isn’t available to buy right now.",
-		status: "Serakki purchases are currently unavailable. The full game includes Studio.",
-	}))
-	.exhaustive();
+	}));
 
 const playActions = [
 	"Interact.",

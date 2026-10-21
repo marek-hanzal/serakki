@@ -2,15 +2,15 @@ import { ArrowDown, ArrowRight, MousePointer2, Sparkle, Sparkles } from "lucide-
 import { readWebsiteImageSourceFn } from "~/site-playground/fn/readWebsiteImageSourceFn";
 import { PrimaryButton } from "~/ui/ui/PrimaryButton";
 import { LinkButton } from "~/ui/ui/LinkButton";
-import { MyMiniClaimProgress } from "./MyMiniClaimProgress";
+import { MyGameClaimProgress } from "./MyGameClaimProgress";
 import { MyGameLayout } from "./MyGameLayout";
-import { useMyMiniClaimController } from "./useMyMiniClaimController";
+import { useMyGameClaimController } from "./useMyGameClaimController";
 
 const claimActionClassName =
 	"h-16 justify-between rounded-raised-action bg-accent px-6 text-xl font-extrabold shadow-raised-action transition-[background,transform,box-shadow] duration-180 active:translate-y-1 active:shadow-raised-action-pressed";
 
 /** The invitation stays static; an explicit acceptance mounts the existing zero-price Checkout owner. */
-export function MyMiniClaim(props: useMyMiniClaimController.Props) {
+export function MyMiniClaim(props: Omit<useMyGameClaimController.Props, "license">) {
 	const { catalog } = props;
 	const {
 		storyRef,
@@ -21,7 +21,10 @@ export function MyMiniClaim(props: useMyMiniClaimController.Props) {
 		completeClaimFx,
 		claimFn,
 		scrollToStoryFn,
-	} = useMyMiniClaimController(props);
+	} = useMyGameClaimController({
+		...props,
+		license: "serakki-mini",
+	});
 	return (
 		<MyGameLayout
 			edition="mini"
@@ -68,9 +71,10 @@ export function MyMiniClaim(props: useMyMiniClaimController.Props) {
 						</div>
 						<div className="col-start-1 h-44">
 							{claim?.origin === "hero" ? (
-								<MyMiniClaimProgress
+								<MyGameClaimProgress
 									key={claim.attempt}
 									catalog={catalog}
+									license="serakki-mini"
 									onCompleteFx={completeClaimFx}
 									onRetryFn={retryClaimFn}
 								/>
@@ -205,9 +209,10 @@ export function MyMiniClaim(props: useMyMiniClaimController.Props) {
 						</PrimaryButton>
 						<div className="mx-auto mt-6 h-44 max-w-100">
 							{claim?.origin === "footer" ? (
-								<MyMiniClaimProgress
+								<MyGameClaimProgress
 									key={claim.attempt}
 									catalog={catalog}
+									license="serakki-mini"
 									onCompleteFx={completeClaimFx}
 									onRetryFn={retryClaimFn}
 								/>

@@ -71,15 +71,11 @@ it.effect(
 		}),
 );
 
-it.effect("rejects development offers before price admission or any Stripe request", () =>
+it.effect("rejects unpriced offers before any Stripe request", () =>
 	Effect.gen(function* () {
 		for (const product of [
 			mini,
-			{
-				...serakki,
-				prices: [],
-				discount: null,
-			},
+			serakki,
 		]) {
 			const provider = createMiniStripeFixtureFn();
 			const checkout = yield* createStripeCheckoutFx({
@@ -90,7 +86,8 @@ it.effect("rejects development offers before price admission or any Stripe reque
 				offers: JSON.stringify([
 					{
 						...product,
-						stage: "development",
+						prices: [],
+						discount: null,
 					},
 				]),
 				fetchFn: provider.fetchFn,
@@ -214,7 +211,6 @@ it.effect(
 				const amount = percent === 100 ? 0 : 600;
 				const product = {
 					...serakki,
-					stage: percent === 75 ? "early-access" : "released",
 					discount: {
 						id: "coupon_selected",
 						name: "Selected offer",

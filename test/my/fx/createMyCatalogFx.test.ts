@@ -62,7 +62,6 @@ const otherSource = "https://other.example.test/";
 const productFn = (id: string): ProductSchema.Type => ({
 	id,
 	license: id,
-	stage: "released",
 	name: id,
 	prices: [],
 	discount: null,
@@ -201,7 +200,6 @@ it.effect("keeps account-bound factories and exact configured sources isolated",
 				{
 					code: "shared",
 					product: "shared",
-
 					feature: fetchFn === aliceFetchFn ? "alice" : "bob",
 				},
 			]);
@@ -261,7 +259,6 @@ it.effect("keeps account-bound factories and exact configured sources isolated",
 					{
 						code: "shared",
 						product: "shared",
-
 						feature: "alice",
 					},
 				]),
@@ -271,7 +268,6 @@ it.effect("keeps account-bound factories and exact configured sources isolated",
 					{
 						code: "shared",
 						product: "shared",
-
 						feature: "bob",
 					},
 				]),

@@ -30,11 +30,29 @@ it("keeps a confirmed claim refresh-only when the callback rerenders, settling i
 });
 
 it.each([
-	"claim mini",
-	"accept mini adventure",
-])(
-	"starts the exact account-bound Mini claim only after %s and retires it on departure",
-	async (action) => {
+	{
+		action: "claim mini",
+		invitation: "mini-claim",
+		license: "serakki-mini",
+	},
+	{
+		action: "accept mini adventure",
+		invitation: "mini-claim",
+		license: "serakki-mini",
+	},
+	{
+		action: "get serakki",
+		invitation: "serakki-claim",
+		license: "serakki",
+	},
+	{
+		action: "get full serakki game",
+		invitation: "serakki-claim",
+		license: "serakki",
+	},
+] as const)(
+	"starts the exact account-bound claim only after $action and retires it on departure",
+	async ({ action, invitation, license }) => {
 		let resolveFn = (_checkout: CheckoutSchema.Type) => {};
 		rpc.checkoutFn.mockImplementation(
 			() =>
@@ -42,7 +60,7 @@ it.each([
 					resolveFn = resolve;
 				}),
 		);
-		const view = await mountFn("mini-claim");
+		const view = await mountFn(invitation);
 		expect(rpc.checkoutFn).not.toHaveBeenCalled();
 		await act(async () => {
 			view.buttonFn(action).click();
@@ -51,7 +69,7 @@ it.each([
 		await vi.waitFor(() => expect(rpc.checkoutFn).toHaveBeenCalledOnce());
 		expect(rpc.checkoutFn.mock.calls[0]?.[0]).toMatchObject({
 			data: {
-				license: "serakki-mini",
+				license,
 				currency: "eur",
 				attempt: expect.any(String),
 			},
@@ -73,16 +91,24 @@ it.each([
 	},
 );
 
-it("keeps a confirmed claim retryable when reconciliation has not granted Mini yet", async () => {
-	rpc.refreshFn.mockResolvedValueOnce([]).mockResolvedValue([
-		{
-			product: "mini-product",
-			code: "serakki-mini",
-			feature: "mini",
-		},
-	]);
-	const view = await mountFn("mini-claim");
-	await act(async () => view.buttonFn("accept mini adventure").click());
+it("keeps a confirmed Serakki claim refresh-only when reconciliation grants only Mini", async () => {
+	rpc.refreshFn
+		.mockResolvedValueOnce([
+			{
+				product: "mini-product",
+				code: "serakki-mini",
+				feature: "mini",
+			},
+		])
+		.mockResolvedValue([
+			{
+				product: "serakki-product",
+				code: "serakki",
+				feature: "serakki",
+			},
+		]);
+	const view = await mountFn("serakki-claim");
+	await act(async () => view.buttonFn("get full serakki game").click());
 	await vi.waitFor(() =>
 		expect(view.buttonFn("refresh purchased access").isConnected).toBe(true),
 	);

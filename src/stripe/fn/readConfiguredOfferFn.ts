@@ -6,7 +6,6 @@ export namespace readConfiguredOfferFn {
 	export interface Offer {
 		readonly license: string;
 		readonly name: string;
-		readonly stage: ProductSchema.Type["stage"];
 		readonly currency: PriceSchema.Type["currency"];
 		/** Regular and final amounts are integer cents, using Checkout's discount rounding. */
 		readonly regular: number;
@@ -31,7 +30,6 @@ export const readConfiguredOfferFn = (
 	return {
 		license,
 		name: product.name,
-		stage: product.stage,
 		currency,
 		regular,
 		amount: readPriceAmountFn(

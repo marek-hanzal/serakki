@@ -1,5 +1,6 @@
-import { createFileRoute, lazyRouteComponent, redirect } from "@tanstack/react-router";
+import { createFileRoute, lazyRouteComponent, redirect, useRouter } from "@tanstack/react-router";
 import { createClientOnlyFn } from "@tanstack/react-start";
+import { useCallback, useState } from "react";
 import { Effect } from "effect";
 import { MyCatalog } from "~/my/service/MyCatalog";
 
@@ -23,12 +24,38 @@ export const Route = createFileRoute("/my/serakki/claim/")({
 	head: () => ({
 		meta: [
 			{
-				title: "Discover Serakki — Serakki Hub",
+				title: "Claim — Serakki",
 			},
 		],
 	}),
 	component: lazyRouteComponent(
-		createClientOnlyFn(() => import("~/my/ui/MySerakkiClaim")),
-		"MySerakkiClaim",
+		createClientOnlyFn(async () => {
+			const { MySerakkiClaim } = await import("~/my/ui/MySerakkiClaim");
+			return {
+				default: function ClaimPage() {
+					const router = useRouter();
+					const [visit] = useState(() => router.state.location);
+					const navigateFn = Route.useNavigate();
+					const onClaimedFn = useCallback(() => {
+						// Accepted departure retires this visit's navigation before its retained checkout unmounts.
+						if (router.state.location !== visit) return;
+						void navigateFn({
+							to: "/my/serakki/claim/welcome",
+							replace: true,
+						});
+					}, [
+						navigateFn,
+						router,
+						visit,
+					]);
+					return (
+						<MySerakkiClaim
+							catalog={Route.useRouteContext().rendererRuntime.runSync(MyCatalog)}
+							onClaimedFn={onClaimedFn}
+						/>
+					);
+				},
+			};
+		}),
 	),
 });

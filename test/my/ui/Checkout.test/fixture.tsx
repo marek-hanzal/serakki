@@ -5,8 +5,10 @@ import * as AtomRegistry from "effect/reactivity/AtomRegistry";
 import { act, type PropsWithChildren } from "react";
 import { createRoot } from "react-dom/client";
 import { afterEach, beforeEach, vi } from "vitest";
+import { match } from "ts-pattern";
 import { Checkout } from "~/my/ui/Checkout";
 import { MyMiniClaim } from "~/my/ui/MyMiniClaim";
+import { MySerakkiClaim } from "~/my/ui/MySerakkiClaim";
 import { createMyCatalogFx } from "~/my/fx/createMyCatalogFx";
 import type { CheckoutRequestSchema } from "~/stripe/schema/CheckoutRequestSchema";
 import type { CheckoutSchema } from "~/stripe/schema/CheckoutSchema";
@@ -107,7 +109,7 @@ afterEach(async () => {
 	for (const disposeFn of disposals.splice(0)) await disposeFn();
 });
 
-export const mountFn = async (product: ProductSchema.Type | "mini-claim") => {
+export const mountFn = async (product: ProductSchema.Type | "mini-claim" | "serakki-claim") => {
 	const scope = Scope.makeUnsafe();
 	const registry = AtomRegistry.make();
 	const fetchFn = vi.fn<typeof fetch>();
@@ -129,22 +131,30 @@ export const mountFn = async (product: ProductSchema.Type | "mini-claim") => {
 		await act(() => root.unmount());
 	};
 	const renderFn = (
-		product: ProductSchema.Type | "mini-claim",
+		product: ProductSchema.Type | "mini-claim" | "serakki-claim",
 		onClaimedFn: () => void = claimedFn,
 	) =>
 		root.render(
 			<RegistryContext value={registry}>
-				{product === "mini-claim" ? (
-					<MyMiniClaim
-						catalog={currentCatalog}
-						onClaimedFn={onClaimedFn}
-					/>
-				) : (
-					<Checkout
-						catalog={currentCatalog}
-						product={product}
-					/>
-				)}
+				{match(product)
+					.with("mini-claim", () => (
+						<MyMiniClaim
+							catalog={currentCatalog}
+							onClaimedFn={onClaimedFn}
+						/>
+					))
+					.with("serakki-claim", () => (
+						<MySerakkiClaim
+							catalog={currentCatalog}
+							onClaimedFn={onClaimedFn}
+						/>
+					))
+					.otherwise((product) => (
+						<Checkout
+							catalog={currentCatalog}
+							product={product}
+						/>
+					))}
 			</RegistryContext>,
 		);
 	await act(() => renderFn(product));

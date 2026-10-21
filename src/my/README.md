@@ -108,14 +108,14 @@ Its fixed two- or three-column row retains the same layout above the shared mini
 width, with clearance around vertical separators. Its loader borrows the existing thirty-second account projection through
 `MyCatalog.readEntitlementsFx`, without acquiring product or pack catalogs.
 The same snapshot projects runtime `serakki` directly to its collection, so the
-development offer never hides an existing owner's entry. Each product is one whole-card link, with a raised hover treatment and an inset action label. Owned entries distinguish Explore Mini and Explore Serakki; Studio uses Open Studio. Feature `mini` links to the handwritten `/my/mini/home`;
+current offer never hides an existing owner's entry. Each product is one whole-card link, with a raised hover treatment and an inset action label. Owned entries distinguish Explore Mini and Explore Serakki; Studio uses Open Studio. Feature `mini` links to the handwritten `/my/mini/home`;
 its absence presents Make it yours linking to `/my/mini/claim`. Feature `studio` adds a third, final Studio entry in the same product selection, linking to `/my/studio/home`. Without that exact grant, Studio is absent; Product codes and Serakki runtime ownership do not imply it. The same shared access read supplies Profile and Hub, without another request. None of these links preloads; Studio entry retains its independent protected admission.
 Mini Home checks the same projection, so immediate navigation reuses one
 read; expired ownership refreshes through the existing bounded HTTP reader.
 Missing runtime access redirects to Claim. Failed reads remain route errors,
 never missing-access evidence, and route or document retirement cancels the waiter.
 These presentation checks grant no protected API access. Live Stripe catalogs and preferences are not read;
-unowned Serakki invitations borrow only the compiled configured-offer stage label.
+unowned Serakki invitations borrow only compiled configured-offer availability.
 [`MyGameLayout`](ui/MyGameLayout.tsx) shares the fixed desktop frame for the handwritten
 Mini and Serakki zones, with an explicit edition and a product header:
 Hub returns to the selector, the centered brand names the current product,
@@ -126,14 +126,14 @@ SignOutButton retains its existing admission, cancellation and retry owner.
 [`MyMiniClaim`](ui/MyMiniClaim.tsx) presents an invitation and illustrated story.
 Its route reads the existing account projection and redirects a current Mini owner
 to `/my/mini/claim/welcome`. No public catalogs or preferences are acquired.
-[`useMyMiniClaimController`](ui/useMyMiniClaimController.ts) owns one exact catalog's
+[`useMyGameClaimController`](ui/useMyGameClaimController.ts) owns one exact catalog and license's
 accepted intent and attempt-bound retry. The admitted attempt retains its completion
 continuation, so callback-only rerenders preserve confirmation and refresh-only retry.
 Catalog replacement or unmount retires that acceptance; old callbacks cannot start,
 retry or complete its successor. Claim Mini and Claim your adventure mount inline
-[`MyMiniClaimProgress`](ui/MyMiniClaimProgress.tsx) for `serakki-mini` in EUR;
-server admission enforces Mini's zero price and product stage. The compiled stage
-disables new claim actions during development without retiring accepted progress. Space is reserved at both entry
+[`MyGameClaimProgress`](ui/MyGameClaimProgress.tsx) for `serakki-mini` in EUR;
+server admission enforces Mini's zero price. The shared claim controller requires a
+configured final-zero offer and leaves accepted progress mounted. Space is reserved at both entry
 actions; one mounted progress owner reports the real preparing, confirming and
 reconciling stages from the shared Checkout Atom. No modal or timed progress is
 involved. The shared Checkout owner retains confirmation, reconciliation,
@@ -161,15 +161,16 @@ Product alone includes Mini play, not Mini installers. No catalog read is needed
 Handwritten `/my/serakki/claim`, `/my/serakki/claim/welcome` and `/my/serakki/home` borrow the same account
 projection. Welcome and Home share [`serakkiRouteAdmissionFx`](fx/serakkiRouteAdmissionFx.ts); Welcome displays the same product welcome composition with Serakki copy and a link to its Home. It admits only the Serakki runtime and redirects missing access to Claim. The offer redirects an existing runtime owner to the collection;
 the collection redirects missing runtime access to the offer. Failures stay route
-errors, and the exact navigation signal cancels its waiter. Admission loads no public catalogs or preferences; Serakki Home then mounts its CDN-backed collection. [`MySerakkiClaim`](ui/MySerakkiClaim.tsx) is a visual
-offer draft; its purchase controls are not connected to Checkout. Both purchase
-actions show the same compiled EUR offer, selected named discount and regular price
-through Stripe's shared `readConfiguredOfferFn`; the component imports no infrastructure
-JSON and offers no currency switch. Development replaces both actions with disabled
-Coming soon controls and hides price/discount promotion; Early Access labels the
-otherwise available offer. Missing or inactive Products remain unavailable;
-development stays Coming soon even before prices exist, through the same owner's
-`readConfiguredProductStageFn`. No catalog request or new cache is involved. It presents the
+errors, and the exact navigation signal cancels its waiter. Admission loads no public catalogs or preferences; Serakki Home then mounts its CDN-backed collection. [`MySerakkiClaim`](ui/MySerakkiClaim.tsx) uses the same accepted-claim controller,
+inline progress and Checkout owner as Mini, with `serakki` in EUR. Both actions
+show the same compiled offer through `readConfiguredOfferFn`, selected named discount
+and regular price; neither imports infrastructure JSON nor offers a currency switch.
+Only a configured final-zero offer enables these claim actions. The playtest selects
+100% off; Mini remains explicitly zero-priced. After refresh the shared controller
+requires the exact edition's runtime grant, then the still-current route visit may
+open its own Welcome. Mini access alone never completes a Serakki claim. Missing,
+inactive and unpriced offers remain unavailable. No catalog request or new cache
+is involved. The offer presents the
 base economy game, base Serapack, Studio and desktop access separately from possible
 future free additions, separately purchased DLC and creator-dependent community
 content. [`MySerakkiHome`](ui/MySerakkiHome.tsx) integrates the official collection:
@@ -214,16 +215,14 @@ These static projections supply products, versions and covers using exact pack
 identity and channel. Personal ownership reads the current account-scoped SQL entitlement snapshot through the API. Pack discovery neither creates an offer nor starts Checkout. Expected provider/source
 failures remain independent, retain other available data, and never become empty
 ownership evidence. [`Checkout`](ui/Checkout.tsx) offers explicit EUR/USD prices.
-The applied Product stage gates new actions: development disables Checkout and
-hides prices/discounts; early-access remains purchasable with its own label;
-released uses the normal offer. Owned Play and Downloads remain entitlement-driven.
+Explicit applied prices enable new Checkout actions; unpriced Products are unavailable.
+Owned Play and Downloads remain entitlement-driven.
 [`useCheckoutOfferController`](ui/useCheckoutOfferController.ts) owns currency and
 explicit consent for the exact catalog capability, Product ID and license. Replacing
 that identity requires a fresh click and starts currency at EUR. Same-Product
 publication preserves accepted dialog terms, even if the current offer becomes
 unpriced. Close retires the dialog before a freshly rendered offer can accept another
 purchase; retired offer controls and an old dialog's Close cannot admit or close a successor.
-Changing stage does not retire an already mounted checkout or interrupt completion.
 One click confirms final-zero offers through Elements without a billing form or
 redirect. Paid offers mount native embedded Checkout in a Hub dialog. The mounted
 Atom owns creation, confirmation and access refresh; closing retires it and late

@@ -8,7 +8,7 @@ import { afterEach, expect, it, vi } from "vitest";
 import type { MyCatalog } from "~/my/service/MyCatalog";
 import type { EntitlementError } from "~/entitlement/error/EntitlementError";
 import type { EntitlementSchema } from "~/entitlement/schema/EntitlementSchema";
-import { useMyMiniClaimController } from "~/my/ui/useMyMiniClaimController";
+import { useMyGameClaimController } from "~/my/ui/useMyGameClaimController";
 
 Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
 const grants: readonly EntitlementSchema.Type[] = [
@@ -34,11 +34,11 @@ const cleanups: Array<() => Promise<void>> = [];
 afterEach(async () => {
 	for (const cleanupFn of cleanups.splice(0)) await cleanupFn();
 });
-const mountFn = async (props: useMyMiniClaimController.Props) => {
+const mountFn = async (props: useMyGameClaimController.Props) => {
 	const root = createRoot(document.createElement("div"));
-	let controller: useMyMiniClaimController.Output | undefined;
-	const Probe = (input: useMyMiniClaimController.Props) => {
-		controller = useMyMiniClaimController(input);
+	let controller: useMyGameClaimController.Output | undefined;
+	const Probe = (input: useMyGameClaimController.Props) => {
+		controller = useMyGameClaimController(input);
 		return null;
 	};
 	const renderFn = (input = props) => act(async () => root.render(<Probe {...input} />));
@@ -60,12 +60,14 @@ it("admits the current continuation only on an explicit retry and rejects the pr
 	const catalog = catalogFn();
 	const f = await mountFn({
 		catalog,
+		license: "serakki-mini",
 		onClaimedFn: admittedFn,
 	});
 	await act(async () => f.readFn().claimFn("hero"));
 	const originalFx = f.readFn().completeClaimFx;
 	await f.renderFn({
 		catalog,
+		license: "serakki-mini",
 		onClaimedFn: successorFn,
 	});
 	expect(f.readFn().completeClaimFx).toBe(originalFx);
@@ -83,6 +85,7 @@ it("settles an old ownership read without completing a replaced invitation or re
 	const claimedFn = vi.fn();
 	const successorFn = vi.fn();
 	const f = await mountFn({
+		license: "serakki-mini",
 		catalog: catalogFn(Effect.promise(readFn)),
 		onClaimedFn: claimedFn,
 	});
@@ -91,6 +94,7 @@ it("settles an old ownership read without completing a replaced invitation or re
 	const completion = Effect.runPromiseExit(completeFx);
 	expect(readFn).toHaveBeenCalledOnce();
 	await f.renderFn({
+		license: "serakki-mini",
 		catalog: catalogFn(),
 		onClaimedFn: successorFn,
 	});
