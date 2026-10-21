@@ -63,13 +63,26 @@ it.effect("code request timeout aborts transport and becomes an expected failure
 		expect(Exit.isFailure(exit) && Cause.hasInterruptsOnly(exit.cause)).toBe(false);
 	}),
 );
-it.effect("code request retirement aborts transport and preserves interruption", () =>
+it.effect("code requests retire transport after headers and interruption", () =>
 	Effect.gen(function* () {
 		let signal: AbortSignal | null | undefined;
 		const fetchFn = vi.fn<typeof fetch>((_input, init) => {
 			signal = init?.signal;
 			return new Promise<Response>(() => undefined);
 		});
+		fetchFn.mockImplementationOnce(async (_input, init) => {
+			signal = init?.signal;
+			return Response.json({
+				sent: true,
+			});
+		});
+		yield* requestBrowserLoginFx({
+			fetchFn,
+			input: {
+				email: "player@example.test",
+			},
+		});
+		expect(signal?.aborted).toBe(true);
 		const fiber = yield* requestBrowserLoginFx({
 			fetchFn,
 			input: {
@@ -77,6 +90,7 @@ it.effect("code request retirement aborts transport and preserves interruption",
 			},
 		}).pipe(Effect.forkChild);
 		yield* Effect.yieldNow;
+		expect(signal?.aborted).toBe(false);
 		yield* Fiber.interrupt(fiber);
 		const exit = yield* Fiber.await(fiber);
 		expect(signal?.aborted).toBe(true);

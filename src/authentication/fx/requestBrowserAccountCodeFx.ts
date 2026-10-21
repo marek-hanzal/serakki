@@ -4,7 +4,7 @@ import { Effect } from "effect";
 import { type RegistrationRequestSchema } from "~/registration/schema/RegistrationRequestSchema";
 import { HostedAuthError } from "~/authentication/error/HostedAuthError";
 import { type LoginRequestSchema } from "~/authentication/schema/LoginRequestSchema";
-/** Code requests settle at headers; account completion owns its separate body lifetime. */
+/** Code requests settle at headers and retire the unused body; account completion owns its body. */
 export const requestBrowserAccountCodeFx = Effect.fn("requestBrowserAccountCodeFx")(function* ({
 	request,
 	fetchFn = fetch,
@@ -20,21 +20,22 @@ export const requestBrowserAccountCodeFx = Effect.fn("requestBrowserAccountCodeF
 		  };
 	readonly fetchFn?: typeof fetch;
 }) {
+	const controller = new AbortController();
 	const unavailable = new HostedAuthError({
 		reason: "unavailable",
 	});
 	return yield* Effect.tryPromise({
-		try: (signal) =>
+		try: () =>
 			request.type === "login"
 				? authLoginFn({
 						data: request.input,
 						fetch: fetchFn,
-						signal,
+						signal: controller.signal,
 					})
 				: registrationRequestFn({
 						data: request.input,
 						fetch: fetchFn,
-						signal,
+						signal: controller.signal,
 					}),
 		catch: () => unavailable,
 	}).pipe(
@@ -42,5 +43,6 @@ export const requestBrowserAccountCodeFx = Effect.fn("requestBrowserAccountCodeF
 			duration: 15_000,
 			orElse: () => Effect.fail(unavailable),
 		}),
+		Effect.ensuring(Effect.sync(() => controller.abort())),
 	);
 });
