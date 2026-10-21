@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { Effect } from "effect";
+import { Effect, Exit } from "effect";
 import { act, type ComponentProps } from "react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { GameEngineResourceFx } from "~/installed-game/service/GameEngineResourceFx";
@@ -152,53 +152,66 @@ it("settles accepted discard without clearing saves or redirecting a successor a
 			}),
 		),
 	);
-	const discarded = vi.spyOn(f.service, "discardFailedFx");
-	const executing = vi.spyOn(f.rendererRuntime, "runPromise");
-	act(() => {
-		f.retryFn();
-	});
-	await vi.waitFor(() => expect(discarded).toHaveBeenCalledExactlyOnceWith(exitPackageId));
-	const result = executing.mock.results[0];
-	if (!result || result.type !== "return") throw new Error("Missing admitted action execution.");
-	const admitted = result.value;
-	let settled = false;
-	void admitted.then(
-		() => {
-			settled = true;
-		},
-		() => {
-			settled = true;
-		},
-	);
-	expect(settled).toBe(false);
-	await act(async () => {
-		await f.router.navigate({
-			to: "/desktop/settings/common",
+	const acknowledgment = Promise.withResolvers<void>();
+	const committedFn = vi.fn();
+	const originalDiscardFx = f.service.discardFailedFx;
+	// Delay only this test acknowledgment after the real discard commits and releases its lifecycle lock.
+	const discarded = vi
+		.spyOn(f.service, "discardFailedFx")
+		.mockImplementation((selectedPackageId) =>
+			originalDiscardFx(selectedPackageId).pipe(
+				Effect.tap(() => Effect.sync(committedFn)),
+				Effect.andThen(Effect.promise(() => acknowledgment.promise)),
+			),
+		);
+	const executing = vi.spyOn(f.rendererRuntime, "runPromiseExit");
+	try {
+		act(() => {
+			f.retryFn();
 		});
-	});
-	createGameFxMock.mockReturnValue(
-		Effect.succeed(
-			createGame({
-				createdPackageId: "successor",
-			}),
-		),
-	);
-	const successor = await f.rendererRuntime.runPromise(
-		Effect.scoped(
-			Effect.gen(function* () {
-				const lease = yield* f.service.acquireLeaseFx({
-					packageId: "successor",
-				});
-				return yield* f.service.adoptLeaseFx(lease);
-			}),
-		),
-	);
-	await act(async () => {
-		await admitted;
-	});
-	expect(settled).toBe(true);
-	expect(f.rendererRuntime.runSync(f.service.currentFx)).toBe(successor);
-	expect(f.router.state.location.pathname).toBe("/desktop/settings/common");
-	expect(discarded).toHaveBeenCalledExactlyOnceWith(exitPackageId);
-	expect(clearSaveMock).not.toHaveBeenCalled();
+		await vi.waitFor(() => expect(committedFn).toHaveBeenCalledOnce());
+		expect(discarded).toHaveBeenCalledExactlyOnceWith(exitPackageId);
+		const result = executing.mock.results[0];
+		if (!result || result.type !== "return")
+			throw new Error("Missing admitted action execution.");
+		const admitted = result.value;
+		let settled = false;
+		void admitted.then(() => {
+			settled = true;
+		});
+		await act(async () => {
+			await f.router.navigate({
+				to: "/desktop/settings/common",
+			});
+		});
+		expect(settled).toBe(false);
+		createGameFxMock.mockReturnValue(
+			Effect.succeed(
+				createGame({
+					createdPackageId: "successor",
+				}),
+			),
+		);
+		const successor = await f.rendererRuntime.runPromise(
+			Effect.scoped(
+				Effect.gen(function* () {
+					const lease = yield* f.service.acquireLeaseFx({
+						packageId: "successor",
+					});
+					return yield* f.service.adoptLeaseFx(lease);
+				}),
+			),
+		);
+		acknowledgment.resolve();
+		await act(async () => {
+			expect(Exit.isSuccess(await admitted)).toBe(true);
+		});
+		expect(settled).toBe(true);
+		expect(f.rendererRuntime.runSync(f.service.currentFx)).toBe(successor);
+		expect(f.router.state.location.pathname).toBe("/desktop/settings/common");
+		expect(discarded).toHaveBeenCalledExactlyOnceWith(exitPackageId);
+		expect(clearSaveMock).not.toHaveBeenCalled();
+	} finally {
+		acknowledgment.resolve();
+	}
 });
