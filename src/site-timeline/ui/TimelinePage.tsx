@@ -26,7 +26,7 @@ export function TimelinePage() {
 						const EntryIcon = timelineIcons[entry.kind];
 						return (
 							<li
-								key={entry.date}
+								key={entry.title}
 								data-phase={entry.phase}
 								className="group relative pb-8 pl-20 last:pb-0 before:pointer-events-none before:absolute before:top-9 before:-bottom-9 before:left-7 before:w-px before:bg-border-accent last:before:hidden max-[1280px]:pl-0 max-[1280px]:before:hidden"
 							>

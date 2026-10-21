@@ -1,20 +1,28 @@
-/** Handwritten public entries, newest first; planned dates remain explicitly tentative. */
+/** Handwritten entries, newest first; periods and highlights change manually, never with the clock. */
 export const projectTimeline = [
 	{
-		date: "2026-11",
-		label: "Early November 2026 · Planned",
+		date: "2026-12",
+		label: "Early December 2026 · Tentative",
 		phase: "planned",
-		kind: "playtest",
-		title: "A public playtest.",
-		story: "I’m aiming to open the public playtest in early November. Come play, share discoveries and help shape what comes next.",
+		kind: "release",
+		title: "Early Access.",
+		story: "I’m aiming for Early Access in early December. That’s a tentative target and may change as the playtest takes shape.",
 	},
 	{
-		date: "2026-10-21",
-		label: "21 October 2026 · Right now",
+		date: "2026-10",
+		label: "Late October 2026",
 		phase: "current",
+		kind: "playtest",
+		title: "The public playtest opens.",
+		story: "The public playtest is open: play, share discoveries and help shape what comes next. Access is free during the playtest.",
+	},
+	{
+		date: "2026-10",
+		label: "Late October 2026",
+		phase: "past",
 		kind: "development",
 		title: "Making the first steps feel right.",
-		story: "I’m polishing the browser adventure, the account pages and the Studio workflow. Less getting lost in menus, more finding out what happens.",
+		story: "The browser adventure, account pages and Studio workflow got a round of polish. Clearer paths through the menus leave more room for discovery.",
 	},
 	{
 		date: "2026-10",
@@ -41,8 +49,8 @@ export const projectTimeline = [
 		story: "The Editor arrived: a place to make items, connect rules and try ideas on a real, playable Board.",
 	},
 	{
-		date: "2026-06-11",
-		label: "11 June 2026",
+		date: "2026-06",
+		label: "June 2026",
 		phase: "past",
 		kind: "start",
 		title: "The project begins.",

@@ -7,7 +7,7 @@ export const Route = createFileRoute("/timeline")({
 		const pageHead = readPageHeadFn(
 			"/timeline",
 			"The story so far — Serakki",
-			"Follow Serakki’s journey: the first experiments, Mini, Studio, what’s being made now and a few ideas on the horizon.",
+			"Follow Serakki’s journey: the first experiments, Mini, Studio, the public playtest and tentative plans for Early Access.",
 		);
 		return {
 			...pageHead,
