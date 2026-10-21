@@ -1,9 +1,9 @@
+import { useCliMutationAdmission } from "~/application-settings/ui/useCliMutationAdmission";
 import { match, P } from "ts-pattern";
 import { RegistryContext, useAtom, useAtomValue } from "@effect/atom-react";
-import { useContext, useEffect, useLayoutEffect, useMemo } from "react";
+import { useContext, useEffect } from "react";
 import { type CompletionStatus } from "~electron/contract/cli/CompletionStatus";
 import { CliCommandAtom } from "~/application-settings/atom/CliCommandAtom";
-import { SettingsCommandAtom } from "~/application-settings/atom/SettingsCommandAtom";
 import { type CliState } from "~/application-settings/type/CliState";
 import { CompletionCommandAtom } from "~/application-settings/atom/CompletionCommandAtom";
 const shellLabelFn = (status: CompletionStatus) =>
@@ -69,24 +69,9 @@ export namespace useCliCompletionModel {
 
 export const useCliCompletionModel = (): useCliCompletionModel.Output => {
 	const registry = useContext(RegistryContext);
+	const admission = useCliMutationAdmission();
 	const installation = useAtomValue(CliCommandAtom);
 	const [state, runCommandFn] = useAtom(CompletionCommandAtom);
-	const owner = useMemo(
-		() => ({
-			active: false,
-		}),
-		[
-			registry,
-		],
-	);
-	useLayoutEffect(() => {
-		owner.active = true;
-		return () => {
-			owner.active = false;
-		};
-	}, [
-		owner,
-	]);
 	useEffect(() => {
 		runCommandFn("read");
 	}, [
@@ -143,7 +128,7 @@ export const useCliCompletionModel = (): useCliCompletionModel.Output => {
 		.exhaustive();
 	const commandReady = commandInstalled && installation.kind !== "pending";
 	const toggleCompletionFn = () => {
-		if (!owner.active || registry.get(SettingsCommandAtom).kind === "pending") return;
+		if (!admission.canMutateFn()) return;
 		const live = registry.get(CompletionCommandAtom);
 		if (status === undefined || !("status" in live) || live.status !== status) return;
 		if (action.command !== "uninstall") {
@@ -164,6 +149,7 @@ export const useCliCompletionModel = (): useCliCompletionModel.Output => {
 		completionDescription: describeCompletionFn(status),
 		completionPending: pending,
 		completionDisabled:
+			admission.blocked ||
 			(action.command !== "uninstall" && !commandReady) ||
 			state.kind === "uninitialized" ||
 			state.kind === "loading" ||

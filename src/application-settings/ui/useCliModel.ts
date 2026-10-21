@@ -1,9 +1,9 @@
+import { useCliMutationAdmission } from "~/application-settings/ui/useCliMutationAdmission";
 import { match, P } from "ts-pattern";
 import { RegistryContext, useAtom } from "@effect/atom-react";
-import { useContext, useEffect, useLayoutEffect, useMemo } from "react";
+import { useContext, useEffect } from "react";
 import { type InstallationStatus } from "~electron/contract/cli/InstallationStatus";
 import { CliCommandAtom } from "~/application-settings/atom/CliCommandAtom";
-import { SettingsCommandAtom } from "~/application-settings/atom/SettingsCommandAtom";
 import { type CliState } from "~/application-settings/type/CliState";
 export namespace useCliModel {
 	export interface Output {
@@ -42,23 +42,8 @@ const describeInstallationFn = (status: InstallationStatus | undefined) =>
 
 export const useCliModel = (): useCliModel.Output => {
 	const registry = useContext(RegistryContext);
+	const admission = useCliMutationAdmission();
 	const [state, runCommandFn] = useAtom(CliCommandAtom);
-	const owner = useMemo(
-		() => ({
-			active: false,
-		}),
-		[
-			registry,
-		],
-	);
-	useLayoutEffect(() => {
-		owner.active = true;
-		return () => {
-			owner.active = false;
-		};
-	}, [
-		owner,
-	]);
 	useEffect(() => {
 		runCommandFn("read");
 	}, [
@@ -72,6 +57,7 @@ export const useCliModel = (): useCliModel.Output => {
 		installationDescription: describeInstallationFn(status),
 		installationPending: pending,
 		installationDisabled:
+			admission.blocked ||
 			state.kind === "uninitialized" ||
 			state.kind === "loading" ||
 			(state.kind === "error" && status === undefined) ||
@@ -84,7 +70,7 @@ export const useCliModel = (): useCliModel.Output => {
 			.with(undefined, "not-installed", "unavailable", () => "Install")
 			.exhaustive(),
 		toggleInstallationFn: () => {
-			if (!owner.active || registry.get(SettingsCommandAtom).kind === "pending") return;
+			if (!admission.canMutateFn()) return;
 			const live = registry.get(CliCommandAtom);
 			// Replacement consent belongs to this exact observed file status, including a repeated conflict.
 			if (status === undefined || !("status" in live) || live.status !== status) return;

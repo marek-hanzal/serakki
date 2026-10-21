@@ -42,9 +42,11 @@ export const readCallbackFn = (kind: "cli" | "completion") => {
 export const mountCliFn = async ({
 	cliStatus = installedCli,
 	completionStatus = installedCompletion,
+	beforeGameLoadFn,
 }: {
 	readonly cliStatus?: InstallationStatus;
 	readonly completionStatus?: CompletionStatus;
+	readonly beforeGameLoadFn?: () => Promise<void>;
 } = {}) => {
 	const f = await renderSettings(
 		[
@@ -53,6 +55,7 @@ export const mountCliFn = async ({
 		{
 			cliStatus,
 			completionStatus,
+			beforeGameLoadFn,
 		},
 	);
 	const api = readTestRendererApiFn().cli;

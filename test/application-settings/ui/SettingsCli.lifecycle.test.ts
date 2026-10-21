@@ -49,8 +49,12 @@ it.each(kinds)("retires %s mutation callbacks after Dev leave and remount", asyn
 	await vi.waitFor(() => expect(mutateFn).toHaveBeenCalledOnce());
 });
 
-it.each(kinds)("rejects %s mutation synchronously during accepted Back", async (kind) => {
-	const f = await mountCliFn();
+it.each(kinds)("rejects %s mutation during Back or pending navigation", async (kind) => {
+	const navigation = Promise.withResolvers<void>();
+	const loadingFn = vi.fn(() => navigation.promise);
+	const f = await mountCliFn({
+		beforeGameLoadFn: loadingFn,
+	});
 	await vi.waitFor(() => expect(f.registry.get(CompletionCommandAtom).kind).toBe("ready"));
 	const oldFn = readCallbackFn(kind);
 	const mutateFn = kind === "cli" ? f.cliUninstall : f.completionUninstall;
@@ -68,6 +72,35 @@ it.each(kinds)("rejects %s mutation synchronously during accepted Back", async (
 	} finally {
 		await act(async () => leaving.resolve());
 	}
+	await vi.waitFor(() => expect(f.registry.get(SettingsCommandAtom).kind).toBe("idle"));
+	let departure: Promise<void> | undefined;
+	try {
+		await act(async () => {
+			departure = f.router.navigate({
+				to: "/desktop/game/$packageId",
+				params: {
+					packageId: "exact.package",
+				},
+			});
+		});
+		await vi.waitFor(() => expect(loadingFn).toHaveBeenCalledOnce());
+		expect(f.router.state.status).toBe("pending");
+		const button = f.container.querySelector<HTMLButtonElement>(
+			`[data-ui="${kind === "cli" ? "SettingsCli" : "SettingsCliCompletion"}"] button`,
+		);
+		expect(button?.disabled).toBe(true);
+		await act(async () => {
+			button?.click();
+			oldFn();
+		});
+		expect(mutateFn).not.toHaveBeenCalled();
+	} finally {
+		navigation.resolve();
+		await act(async () => {
+			await departure;
+		});
+	}
+	expect(f.router.state.resolvedLocation?.pathname).toBe("/desktop/game/exact.package");
 });
 
 it.each(kinds)("does not let old %s Replace consent act on a new conflict record", async (kind) => {
