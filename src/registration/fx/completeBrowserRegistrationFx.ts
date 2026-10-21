@@ -2,23 +2,23 @@ import { registrationCompleteFn } from "~/registration/serverfn/registrationComp
 import { Effect } from "effect";
 import { AuthenticatedUserSchema } from "~/authentication/schema/AuthenticatedUserSchema";
 import { RegistrationError } from "~/registration/error/RegistrationError";
-/** Only a decoded successful completion response admits the verified account into the page. */
+/** Own transport through decoding; only a decoded successful response admits the verified account. */
 export const completeBrowserRegistrationFx = Effect.fn("completeBrowserRegistrationFx")(function* ({
 	fetchFn = fetch,
 }: {
 	readonly fetchFn?: typeof fetch;
 }) {
+	const controller = new AbortController();
 	const unavailable = new RegistrationError({
 		reason: "unavailable",
 	});
 	return yield* Effect.tryPromise({
-		try: async (signal) => {
+		try: async () => {
 			const value = await registrationCompleteFn({
 				fetch: fetchFn,
-				signal,
+				signal: controller.signal,
 			});
 			if (value instanceof Response) {
-				await value.body?.cancel();
 				throw new RegistrationError({
 					reason: value.status === 401 ? "session" : "unavailable",
 				});
@@ -38,5 +38,6 @@ export const completeBrowserRegistrationFx = Effect.fn("completeBrowserRegistrat
 			duration: 30_000,
 			orElse: () => Effect.fail(unavailable),
 		}),
+		Effect.ensuring(Effect.sync(() => controller.abort())),
 	);
 });

@@ -6,6 +6,7 @@ import { requestBrowserLoginFx } from "~/authentication/fx/requestBrowserLoginFx
 
 import { completeBrowserRegistrationFx } from "~/registration/fx/completeBrowserRegistrationFx";
 import { HostedAuthError } from "~/authentication/error/HostedAuthError";
+import { RegistrationError } from "~/registration/error/RegistrationError";
 
 vi.mock("~/authentication/serverfn/authLoginFn", () => ({
 	authLoginFn: ({
@@ -98,7 +99,7 @@ it.effect("code requests retire transport after headers and interruption", () =>
 	}),
 );
 
-it.effect("completion RPC decoding retains the cancellation signal until its value settles", () =>
+it.effect("completion transport owns decoding, failure and interruption", () =>
 	Effect.gen(function* () {
 		let signal: AbortSignal | null | undefined;
 		let resolveBodyFn: ((body: unknown) => void) | undefined;
@@ -117,11 +118,31 @@ it.effect("completion RPC decoding retains the cancellation signal until its val
 			signal = init?.signal;
 			return response;
 		});
+		fetchFn.mockImplementationOnce(async (_input, init) => {
+			signal = init?.signal;
+			throw new Response("Setup failed.", {
+				status: 503,
+			});
+		});
+		const rejection = yield* completeBrowserRegistrationFx({
+			fetchFn,
+		}).pipe(Effect.exit);
+		expect(
+			Exit.isFailure(rejection) ? Cause.findErrorOption(rejection.cause) : undefined,
+		).toEqual(
+			Option.some(
+				new RegistrationError({
+					reason: "unavailable",
+				}),
+			),
+		);
+		expect(signal?.aborted).toBe(true);
 		const fiber = yield* completeBrowserRegistrationFx({
 			fetchFn,
 		}).pipe(Effect.forkChild);
 		yield* Deferred.await(decoding);
 		expect(decodedFn).toHaveBeenCalledOnce();
+		expect(signal?.aborted).toBe(false);
 		yield* Fiber.interrupt(fiber);
 		expect(signal?.aborted).toBe(true);
 		resolveBodyFn?.({
