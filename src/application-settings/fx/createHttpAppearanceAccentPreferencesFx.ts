@@ -10,9 +10,10 @@ export const createHttpAppearanceAccentPreferencesFx = Effect.fn(
 		readFx: connection.readyFx.pipe(
 			Effect.andThen(
 				Effect.tryPromise({
-					try: () =>
+					try: (signal) =>
 						preferencesAccentReadFn({
 							fetch: connection.fetchFn,
+							signal,
 						}),
 					catch: (cause) => cause,
 				}),

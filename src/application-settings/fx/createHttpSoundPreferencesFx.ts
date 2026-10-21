@@ -12,9 +12,10 @@ export const createHttpSoundPreferencesFx = Effect.fn("createHttpSoundPreference
 				readFx: connection.readyFx.pipe(
 					Effect.andThen(
 						Effect.tryPromise({
-							try: () =>
+							try: (signal) =>
 								preferencesSoundReadFn({
 									fetch: connection.fetchFn,
+									signal,
 								}),
 							catch: (cause) => cause,
 						}),

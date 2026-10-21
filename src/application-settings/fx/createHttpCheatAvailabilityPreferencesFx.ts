@@ -14,9 +14,10 @@ export const createHttpCheatAvailabilityPreferencesFx = Effect.fn(
 					readFx: connection.readyFx.pipe(
 						Effect.andThen(
 							Effect.tryPromise({
-								try: () =>
+								try: (signal) =>
 									preferencesCheatsReadFn({
 										fetch: connection.fetchFn,
+										signal,
 									}),
 								catch: (cause) => cause,
 							}),
