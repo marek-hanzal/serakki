@@ -1,5 +1,6 @@
-import { Effect, FileSystem } from "effect";
+import { Cause, Effect, FileSystem, Option, Result } from "effect";
 import { join } from "node:path";
+import { readExactCauseFailureFn } from "~/application-diagnostics/fn/readExactCauseFailureFn";
 import { createPreferencesFx } from "~/application-settings/fx/createPreferencesFx";
 import { createFilesystemWriteFx } from "~/filesystem-write/fx/createFilesystemWriteFx";
 
@@ -16,10 +17,18 @@ export const createFilesystemPreferencesFx = Effect.fn("createFilesystemPreferen
 	const lock = join(root, ".preferences.lock");
 	return yield* createPreferencesFx({
 		readFx: fileSystem.readFile(target).pipe(
-			Effect.catchIf(
-				(cause) => cause.reason._tag === "NotFound",
-				() => Effect.succeed(null),
-			),
+			Effect.catchCause((cause) => {
+				const failure = readExactCauseFailureFn(cause);
+				if (Option.isSome(failure))
+					return failure.value.reason._tag === "NotFound"
+						? Effect.succeed(null)
+						: Effect.failCause(cause);
+				const error = Cause.findError(cause);
+				// A mixed read must bypass the preference owner's ordinary typed-error mapping.
+				return Result.isFailure(error)
+					? Effect.failCause(error.failure)
+					: Effect.die(cause);
+			}),
 		),
 		writeFx: (bytes) =>
 			filesystemWrite.withLockFx(
@@ -37,7 +46,17 @@ export const createFilesystemPreferencesFx = Effect.fn("createFilesystemPreferen
 							.remove(pending, {
 								force: true,
 							})
-							.pipe(Effect.ignore),
+							.pipe(
+								Effect.catchCause((cause) => {
+									if (Option.isSome(readExactCauseFailureFn(cause)))
+										return Effect.void;
+									const error = Cause.findError(cause);
+									// Best-effort cleanup may ignore one rejection, never its fatal siblings.
+									return Result.isFailure(error)
+										? Effect.failCause(error.failure)
+										: Effect.die(cause);
+								}),
+							),
 					),
 				),
 			),
