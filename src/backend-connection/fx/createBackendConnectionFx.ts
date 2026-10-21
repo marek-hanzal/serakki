@@ -45,8 +45,7 @@ export const createBackendConnectionFx = Effect.fn("createBackendConnectionFx")(
 			});
 		eventListeners.clear();
 	};
-	const sendFn: typeof fetch = async (input, init) => {
-		if (closed) throw new Error("The backend connection is closed.");
+	const dispatchFn: typeof fetch = async (input, init) => {
 		const headers = new Headers(input instanceof Request ? input.headers : undefined);
 		new Headers(init?.headers).forEach((value, key) => headers.set(key, value));
 		headers.set("x-serakki-client", clientId);
@@ -60,6 +59,10 @@ export const createBackendConnectionFx = Effect.fn("createBackendConnectionFx")(
 			throw replacedError;
 		}
 		return response;
+	};
+	const sendFn: typeof fetch = async (input, init) => {
+		if (closed) throw new Error("The backend connection is closed.");
+		return dispatchFn(input, init);
 	};
 	const requestFn: typeof fetch = async (input, init) => {
 		const response = await sendFn(input, init);
@@ -110,8 +113,9 @@ export const createBackendConnectionFx = Effect.fn("createBackendConnectionFx")(
 				!localClient || closed
 					? undefined
 					: clientCloseFn({
+							// Start prepares its POST asynchronously; this exact cleanup outlives public admission.
 							fetch: (input, init) =>
-								requestFn(input, {
+								dispatchFn(input, {
 									...init,
 									keepalive: true,
 								}),

@@ -32,6 +32,8 @@ vi.mock("~/application-backend/serverfn/clientCloseFn", async (importOriginal) =
 	return {
 		clientCloseFn: async ({ fetch: fetchFn }: { readonly fetch?: typeof fetch }) => {
 			if (fetchFn === undefined) return actual.clientCloseFn();
+			// Start prepares the POST body asynchronously before invoking the supplied fetch.
+			await Promise.resolve();
 			await fetchFn(`${state.baseUrl}/client/close`, {
 				method: "POST",
 			});
