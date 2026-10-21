@@ -1,6 +1,6 @@
 # Serakki End User License Agreement
 
-Version: 2026-10-17
+Version: 2026-10-21
 
 Applies from the Software's first public distribution, subject to the acceptance requirements below.
 
@@ -13,6 +13,10 @@ This agreement is between you and Marek Hanzal, a self-employed individual (sole
 "Software" means the official Serakki applications and their bundled game content, documentation, updates and separately obtained DLC. It does not include independently owned third-party components or user-created content except to the extent stated below.
 
 The desktop full Serakki game and paid DLC require a valid entitlement from me, Steam or another distributor expressly authorized by me. This agreement does not grant access to the desktop full game, its Editor or paid content merely because you downloaded Mini. It does not promise future features, DLC or release dates, or include separately priced DLC in a base-game purchase.
+
+During the announced playtest, I grant free use of the complete current Serakki product under the [Playtest Terms](https://serakki.dev/legal/playtest): Mini, the full Serakki game and its world, and Studio/Editor, including their desktop and cloud features. No purchase is required for that playtest permission. The Playtest Terms form part of the playtest agreement when supplied and accepted with this EULA.
+
+You may keep and continue using official desktop playtest builds you lawfully obtained under this agreement, including the full game and its Editor. That permission does not expire merely because the playtest ends. Voluntary support for those builds ends with the playtest as described in section 8. This permission does not include continued cloud access or a right to new builds, updates, Early Access or the final release. Mini and any separately obtained license retain their own terms.
 
 The hosted Hub, Game and Studio applications are also subject to the [Terms of Service](https://serakki.dev/legal/terms), which govern accounts and hosted access. A Serakki account is free, and the browser Game has no separate access fee. Individual Serapacks have their own access terms: Mini is free; the full Serakki world and other paid content require the relevant valid license. Playing a Serapack does not grant browser Studio access, which requires a separate Studio license. A desktop or store purchase includes hosted access only where expressly stated in its offer. The separate browser Studio license does not remove the desktop Editor entitlement included with a lawfully obtained desktop full-game edition.
 
@@ -84,6 +88,8 @@ This permission does not authorize distributing or reusing extracted or isolated
 Serakki Mini is provided free of charge in its available form, without voluntary technical support, maintenance commitments or promised future updates. You may send feedback, but doing so does not create a promise that I will reply, investigate or implement a change.
 
 For the full Serakki game, you may request basic help at support@serakki.dev or through the official Discord linked from my website. This voluntary help is offered at my discretion, without a service-level agreement or guarantee of availability, response time, resolution or a particular fix. Discord is not a required channel for exercising legal rights.
+
+After the playtest ends, desktop playtest builds receive no further voluntary technical support, maintenance, fixes or updates. I no longer accept ordinary bug reports, feature requests or voluntary technical-support requests for those builds, and I do not promise compatibility with later software or content. This does not close the contact route for statutory complaints, privacy or legal requests, or security reports at support@serakki.dev.
 
 These limits concern voluntary help only. They do not exclude support, necessary updates, complaint handling, remedies or other obligations required by applicable law or expressly promised at purchase. To exercise statutory rights against me, contact support@serakki.dev. For claims against your seller, including Steam purchase or refund matters, use that seller's applicable process. I cannot treat a statutory complaint as optional feedback.
 

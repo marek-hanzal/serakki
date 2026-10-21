@@ -4,7 +4,7 @@ Version: 2026-10-21
 
 Applies when presented and accepted as described below. Publishing this document does not establish acceptance or replace an agreement you have already accepted.
 
-> A Serakki account is free. The browser Game has no separate access fee; individual Serapacks may be free or require their own valid license. Mini is a free Serapack. The full Serakki world requires its own license, and browser Studio requires a separate Studio license. Your original content remains yours. These terms concern the hosted service; the application license and your purchase terms retain their own scope.
+> A Serakki account is free. The browser Game has no separate access fee; individual Serapacks may be free or require their own valid license. Mini is a free Serapack. The full Serakki world requires its own license, and browser Studio requires a separate Studio license. The Playtest Terms cover free access to the complete desktop and cloud product during the announced playtest and continued use of obtained desktop playtest builds afterwards. Your original content remains yours. These terms concern the hosted service; the application license and your purchase terms retain their own scope.
 
 ## 1. Who provides the service
 
@@ -20,7 +20,7 @@ For browser software and content, the applicable EULA forms part of this Service
 
 Account-based access requires registration, verification of your email address and an explicit acceptance step linking to the version of these terms that applies to you. I record the account and acceptance time. Merely visiting a website, receiving a sign-in email or opening this document does not constitute acceptance. The [Privacy Policy](https://serakki.dev/legal/privacy) explains personal-data processing; it is information, not a request for blanket consent.
 
-For participation in the announced web playtest, the [Playtest Terms](https://serakki.dev/legal/playtest) form part of the agreement presented for acceptance. They explain free temporary access, breaking updates during testing and the hard reset of playtest accounts and hosted data at the transition to Early Access. They do not retrospectively replace an existing agreement merely because a notice or a new document is published.
+For participation in the announced desktop and cloud playtest, the [Playtest Terms](https://serakki.dev/legal/playtest) form part of the agreement presented for acceptance. They explain free access to the complete product, breaking updates during testing, the hard reset of playtest accounts and hosted data at the transition to Early Access, and continued use of obtained desktop playtest builds without further voluntary support. They do not retrospectively replace an existing agreement merely because a notice or a new document is published.
 
 You must have the legal capacity to enter this agreement, or the authorization of your parent or legal guardian where required by law. Provide an email address you control and keep the information needed to operate your account accurate. Protect access to your mailbox and sign-in links, and contact support@serakki.dev if you suspect unauthorized access. Do not share, sell or transfer your account or another person's credentials except where an applicable agreement or mandatory law permits it.
 
@@ -34,6 +34,8 @@ Creating and maintaining an account is free. The browser Game has no separate ac
 - The full Serakki world requires its own valid license.
 - Other official Serapacks or DLC may be free or require separate licenses, as stated in their offers.
 - Browser Studio requires a separate valid Studio license. A license to play a Serapack does not, by itself, include Studio.
+
+During the announced playtest, the Playtest Terms grant permission to use Mini, the full Serakki game and its world, and Studio/Editor, on desktop and in the cloud without a purchase. This specific grant supplies the required playtest permissions. Cloud playtest access ends with the playtest; obtained desktop playtest builds may be kept and used afterwards, without further voluntary support, under the EULA and Playtest Terms.
 
 A Serapack is a playable world package, not the Game application or an asset library. Free access, account registration or possession of a package does not grant rights to other paid content or to reuse protected resources. Community authors retain the rights they hold in their content; the EULA's community-content rules continue to apply.
 
