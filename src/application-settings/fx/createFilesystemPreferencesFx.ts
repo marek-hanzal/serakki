@@ -3,6 +3,7 @@ import { join } from "node:path";
 import { readExactCauseFailureFn } from "~/application-diagnostics/fn/readExactCauseFailureFn";
 import { createPreferencesFx } from "~/application-settings/fx/createPreferencesFx";
 import { createFilesystemWriteFx } from "~/filesystem-write/fx/createFilesystemWriteFx";
+import { cleanupFilesystemPendingFileFx } from "~/filesystem-write/fx/cleanupFilesystemPendingFileFx";
 
 /** The desktop process owns game/preferences.json; native window state stays separate. */
 export const createFilesystemPreferencesFx = Effect.fn("createFilesystemPreferencesFx")(function* ({
@@ -42,21 +43,10 @@ export const createFilesystemPreferencesFx = Effect.fn("createFilesystemPreferen
 					yield* fileSystem.rename(pending, target);
 				}).pipe(
 					Effect.ensuring(
-						fileSystem
-							.remove(pending, {
-								force: true,
-							})
-							.pipe(
-								Effect.catchCause((cause) => {
-									if (Option.isSome(readExactCauseFailureFn(cause)))
-										return Effect.void;
-									const error = Cause.findError(cause);
-									// Best-effort cleanup may ignore one rejection, never its fatal siblings.
-									return Result.isFailure(error)
-										? Effect.failCause(error.failure)
-										: Effect.die(cause);
-								}),
-							),
+						cleanupFilesystemPendingFileFx({
+							fileSystem,
+							pending,
+						}),
 					),
 				),
 			),

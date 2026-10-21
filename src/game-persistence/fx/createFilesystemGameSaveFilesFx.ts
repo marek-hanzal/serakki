@@ -1,6 +1,8 @@
-import { Clock, Data, Effect, FileSystem, Option } from "effect";
+import { Cause, Clock, Data, Effect, FileSystem, Option, Result } from "effect";
 import { join } from "node:path";
+import { readExactCauseFailureFn } from "~/application-diagnostics/fn/readExactCauseFailureFn";
 import { createFilesystemWriteFx } from "~/filesystem-write/fx/createFilesystemWriteFx";
+import { cleanupFilesystemPendingFileFx } from "~/filesystem-write/fx/cleanupFilesystemPendingFileFx";
 import { IdSchema } from "~/game-value/schema/IdSchema";
 import { encodeGameProjectFileStemFn } from "~/game-config-source/fn/encodeGameProjectFileStemFn";
 import { GameSaveSlotSchema } from "~/game-persistence/schema/GameSaveSlotSchema";
@@ -15,6 +17,22 @@ class GameSaveFilesError extends Data.TaggedError("GameSaveFilesError")<{
 		return `Game save filesystem operation failed: ${this.operation}`;
 	}
 }
+
+const failSaveFilesFx = (operation: string, cause: Cause.Cause<unknown>) => {
+	const failure = readExactCauseFailureFn(cause);
+	if (Option.isSome(failure))
+		return Effect.fail(
+			failure.value instanceof GameSaveFilesError
+				? failure.value
+				: new GameSaveFilesError({
+						operation,
+						cause: failure.value,
+					}),
+		);
+	const error = Cause.findError(cause);
+	// Mixed failures bypass typed recovery without discarding their sibling reasons.
+	return Result.isFailure(error) ? Effect.failCause(error.failure) : Effect.die(cause);
+};
 
 interface Props {
 	readonly root: string;
@@ -45,16 +63,7 @@ export const createFilesystemGameSaveFilesFx = Effect.fn("createFilesystemGameSa
 					join(root, `.${name}.lock`),
 					operationFx(join(root, name)),
 				);
-			}).pipe(
-				Effect.mapError((cause) =>
-					cause instanceof GameSaveFilesError
-						? cause
-						: new GameSaveFilesError({
-								operation: "access game save",
-								cause,
-							}),
-				),
-			);
+			}).pipe(Effect.catchCause((cause) => failSaveFilesFx("access game save", cause)));
 		const pathFx = (directory: string, slot: GameSaveSlotSchema.Type) =>
 			Effect.gen(function* () {
 				const parsed = GameSaveSlotSchema.safeParse(slot);
@@ -108,19 +117,12 @@ export const createFilesystemGameSaveFilesFx = Effect.fn("createFilesystemGameSa
 					yield* fileSystem.utimes(pending, new Date(now), new Date(now));
 					yield* fileSystem.rename(pending, target);
 				}).pipe(
-					Effect.mapError(
-						(cause) =>
-							new GameSaveFilesError({
-								operation: `replace ${slot} save`,
-								cause,
-							}),
-					),
+					Effect.catchCause((cause) => failSaveFilesFx(`replace ${slot} save`, cause)),
 					Effect.ensuring(
-						fileSystem
-							.remove(pending, {
-								force: true,
-							})
-							.pipe(Effect.ignore),
+						cleanupFilesystemPendingFileFx({
+							fileSystem,
+							pending,
+						}),
 					),
 				);
 			});

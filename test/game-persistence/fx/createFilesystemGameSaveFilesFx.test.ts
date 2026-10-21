@@ -1,6 +1,6 @@
 import { Clock, FileSystem, PlatformError } from "effect";
 import * as NodeServices from "@effect/platform-node/NodeServices";
-import { Deferred, Effect, Fiber, Option } from "effect";
+import { Cause, Deferred, Effect, Exit, Fiber, Option } from "effect";
 import { access, mkdtemp, readFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -335,37 +335,6 @@ it("preserves failed checkpoint bytes and timestamp and retries the due slot", a
 	expect(await Effect.runPromise(saves.readFx(first, "5-min"))).toEqual(Uint8Array.of(3));
 });
 
-it("a partial temporary write cannot damage the current save", async () => {
-	const fs = await readNodeFileSystem();
-	let fail = false;
-	const saves = await createRepository({
-		...fs,
-		writeFile: (path, bytes, options) =>
-			fail
-				? fs.writeFile(path, Uint8Array.of(9)).pipe(
-						Effect.andThen(
-							Effect.fail(
-								PlatformError.systemError({
-									_tag: "Unknown",
-									module: "FileSystem",
-									method: "writeFile",
-									description: "disk full",
-								}),
-							),
-						),
-					)
-				: fs.writeFile(path, bytes, options),
-	});
-	await at(1000, saves.writeFx(first, Uint8Array.of(1, 2, 3)));
-	fail = true;
-	await expect(at(301000, saves.writeFx(first, Uint8Array.of(4)))).rejects.toMatchObject({
-		_tag: "GameSaveFilesError",
-	});
-	expect(await Effect.runPromise(saves.readFx(first))).toEqual(Uint8Array.of(1, 2, 3));
-	expect((await Effect.runPromise(saves.listFx(first)))[0]?.savedAt).toBe(1000);
-	expect(await Effect.runPromise(saves.readFx(first, "5-min"))).toEqual(Uint8Array.of(1, 2, 3));
-});
-
 it("interruption before publication preserves the old slot and allows the next write", async () => {
 	const fs = await readNodeFileSystem();
 	const entered = Effect.runSync(Deferred.make<void>());
@@ -382,6 +351,18 @@ it("interruption before publication preserves the old slot and allows the next w
 	const fiber = Effect.runFork(saves.writeFx(first, Uint8Array.of(2)));
 	await Effect.runPromise(Deferred.await(entered));
 	await Effect.runPromise(Fiber.interrupt(fiber));
+	const exit = await Effect.runPromise(Fiber.await(fiber));
+	expect(Exit.isFailure(exit) && Cause.hasInterruptsOnly(exit.cause)).toBe(true);
+	expect(
+		await Effect.runPromise(
+			fs.exists(
+				join(root, "serakki", "game", "saves", "serakki", "current.serasave.pending"),
+			),
+		),
+	).toBe(false);
+	expect(
+		await Effect.runPromise(fs.exists(join(root, "serakki", "game", "saves", ".serakki.lock"))),
+	).toBe(false);
 	expect(await Effect.runPromise(saves.readFx(first))).toEqual(Uint8Array.of(1));
 	interrupt = false;
 	await at(2000, saves.writeFx(first, Uint8Array.of(3)));

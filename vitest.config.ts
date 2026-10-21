@@ -13,6 +13,7 @@ const platformTests = [
 	"test/filesystem-write/FilesystemWrite.test.ts",
 	"test/filesystem-write/FilesystemWriteCause.test.ts",
 	"test/game-persistence/fx/createFilesystemGameSaveFilesFx.test.ts",
+	"test/game-persistence/fx/createFilesystemGameSaveFilesFx.cause.test.ts",
 	"test/project-authoring/filesystem/ProjectFiles.test.ts",
 	"test/project-authoring/filesystem/Deletion.test.ts",
 	"test/electron/studio-project/createStudioJsonExportDirectoryFx.test.ts",
