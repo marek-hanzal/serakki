@@ -21,6 +21,7 @@ import { createUserDataFileSignerFx } from "~/user-data/fx/createUserDataFileSig
 import { UserDataCdn } from "~/user-data/service/UserDataCdn";
 import { AuthMail } from "~/authentication-mail/service/AuthMail";
 import { createAuthMailFx } from "~/authentication-mail/fx/createAuthMailFx";
+import { createWelcomeMailFx } from "~/authentication-mail/fx/createWelcomeMailFx";
 import { createStripeEntitlementSourceFx } from "~/stripe/fx/createStripeEntitlementSourceFx";
 import { createStripeCustomerFx } from "~/stripe/fx/createStripeCustomerFx";
 import { createStripeCheckoutFx } from "~/stripe/fx/createStripeCheckoutFx";
@@ -69,6 +70,12 @@ export const CloudLayer = Layer.effectContext(
 					idleTimeoutMillis: 10000,
 				}),
 			}),
+		});
+		const welcome = yield* createWelcomeMailFx({
+			origin,
+			apiKey: env.SERAKKI_AUTH_MAIL_KEY,
+			sender: env.SERAKKI_AUTH_MAIL_SENDER,
+			name: env.SERAKKI_AUTH_MAIL_NAME,
 		});
 		yield* Effect.addFinalizer(() => Effect.promise(() => database.destroy()));
 		// An unconfigured private store rejects account acquisition, never public startup.
@@ -200,6 +207,7 @@ export const CloudLayer = Layer.effectContext(
 		});
 		const cloud: CloudBackend = {
 			database,
+			welcome,
 			checkout: {
 				createFx: (customer, request) =>
 					measureCloudOperationFx(

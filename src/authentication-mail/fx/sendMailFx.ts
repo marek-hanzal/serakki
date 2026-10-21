@@ -1,10 +1,10 @@
-import { Clock, Effect } from "effect";
+import { Clock, Duration, Effect, Schedule } from "effect";
 import { z } from "zod";
 import { readRetryAfterFn } from "~/backend-connection/fn/readRetryAfterFn";
 import { MailError } from "../error/MailError";
 import type { MailContent } from "../type/MailContent";
 
-/** Direct Auth provider boundary; the caller owns admission, keys and delivery state. */
+/** Bounded account-mail delivery; callers own admission, immutable content and delivery keys. */
 export const sendMailFx = Effect.fn("sendMailFx")(
 	(options: {
 		readonly apiKey: string | undefined;
@@ -23,6 +23,7 @@ export const sendMailFx = Effect.fn("sendMailFx")(
 						reason: "unavailable",
 					}),
 				);
+			const started = yield* Clock.monotonicTimeNanos;
 			const fetchFn = options.fetchFn ?? fetch;
 			const clock = yield* Clock.Clock;
 			yield* Effect.tryPromise({
@@ -70,6 +71,39 @@ export const sendMailFx = Effect.fn("sendMailFx")(
 						: new MailError({
 								reason: "unavailable",
 							}),
-			});
-		}),
+			}).pipe(
+				Effect.retry({
+					while: (error) => error.status === 429 || error.status === 503,
+					schedule: Schedule.exponential(250).pipe(
+						Schedule.upTo({
+							times: 2,
+						}),
+						Schedule.setInputType<MailError>(),
+						Schedule.modifyDelay(({ input: error, duration }) =>
+							Effect.gen(function* () {
+								const delay = Math.max(
+									Duration.toMillis(duration),
+									error.retryAfter ?? 0,
+								);
+								const elapsed =
+									Number((yield* Clock.monotonicTimeNanos) - started) / 1_000_000;
+								// Never retry early or start a wait that leaves no time for another attempt.
+								if (delay >= 4_000 - elapsed) return yield* Effect.fail(error);
+								return delay;
+							}),
+						),
+					),
+				}),
+			);
+		}).pipe(
+			Effect.timeoutOrElse({
+				duration: 4_000,
+				orElse: () =>
+					Effect.fail(
+						new MailError({
+							reason: "unavailable",
+						}),
+					),
+			}),
+		),
 );

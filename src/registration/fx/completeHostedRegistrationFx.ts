@@ -6,15 +6,17 @@ import type { HostedAuth } from "~/authentication/type/HostedAuth";
 import { RegistrationCompletionError } from "../error/RegistrationCompletionError";
 import type { StripeCustomer } from "~/stripe/service/StripeCustomer";
 import { ensureStripeCustomerFx } from "~/stripe/fx/ensureStripeCustomerFx";
+import type { WelcomeMail } from "~/authentication-mail/service/WelcomeMail";
 
 /** Only the current verified caller settles Terms and its fixed default role in one database transaction. */
 export const completeHostedRegistrationFx = Effect.fn("completeHostedRegistrationFx")(function* ({
 	database,
 	session,
 	customer,
+	welcome,
 }: completeHostedRegistrationFx.Props) {
 	const { user, cookies } = session;
-	yield* Effect.gen(function* () {
+	const completed = yield* Effect.gen(function* () {
 		const existing = yield* Effect.tryPromise(() =>
 			database
 				.selectFrom("user_terms")
@@ -24,7 +26,7 @@ export const completeHostedRegistrationFx = Effect.fn("completeHostedRegistratio
 				.executeTakeFirst(),
 		);
 		// A completed revisit must not restore a revoked role or repeat account setup.
-		if (existing !== undefined) return;
+		if (existing !== undefined) return true;
 		const now = yield* Clock.currentTimeMillis;
 		yield* withDatabaseTransactionFx({
 			database,
@@ -58,6 +60,7 @@ export const completeHostedRegistrationFx = Effect.fn("completeHostedRegistratio
 			customer,
 			user,
 		});
+		return false;
 	}).pipe(
 		Effect.mapError(
 			(cause) =>
@@ -67,6 +70,15 @@ export const completeHostedRegistrationFx = Effect.fn("completeHostedRegistratio
 				}),
 		),
 	);
+	// Account settlement stays usable during a mail outage; revisits never repeat welcome delivery.
+	if (!completed)
+		yield* welcome
+			.sendFx(user)
+			.pipe(
+				Effect.catchTag("MailError", () =>
+					Effect.logWarning("Registration welcome mail unavailable."),
+				),
+			);
 	return {
 		user,
 		cookies,
@@ -78,5 +90,6 @@ export namespace completeHostedRegistrationFx {
 		readonly database: Kysely<Database>;
 		readonly session: HostedAuth.Session;
 		readonly customer: StripeCustomer;
+		readonly welcome: WelcomeMail;
 	}
 }

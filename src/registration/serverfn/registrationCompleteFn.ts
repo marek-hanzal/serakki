@@ -43,6 +43,7 @@ export const registrationCompleteFn = createServerFn({
 				database: cloud.database,
 				session,
 				customer: cloud.customer,
+				welcome: cloud.welcome,
 			}).pipe(Effect.result),
 			{
 				signal: request.signal,

@@ -7,6 +7,7 @@ import type { IdSchema } from "~/game-value/schema/IdSchema";
 import type { EntitlementSchema } from "~/entitlement/schema/EntitlementSchema";
 import type { StripeCustomer } from "~/stripe/service/StripeCustomer";
 import type { StripeCheckout } from "~/stripe/service/StripeCheckout";
+import type { WelcomeMail } from "~/authentication-mail/service/WelcomeMail";
 
 export interface CloudBackend {
 	readonly database: Kysely<Database>;
@@ -18,6 +19,7 @@ export interface CloudBackend {
 	) => Effect.Effect<readonly EntitlementSchema.Type[], unknown>;
 	readonly syncEntitlementsFx: (user: string) => Effect.Effect<void, unknown>;
 	readonly customer: StripeCustomer;
+	readonly welcome: WelcomeMail;
 	readonly checkout: StripeCheckout;
 	readonly stripeWebhookFx: (request: Request) => Effect.Effect<Response>;
 	readonly refreshPackCatalogFx: Effect.Effect<readonly string[], unknown>;

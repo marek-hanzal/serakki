@@ -3,16 +3,16 @@
 [`renderAuthMailFx`](fx/renderAuthMailFx.ts) owns the English subject and runtime
 values for the shared verification and sign-in message. The repository-only
 [`compileAccountMailTemplatesFx`](../authentication-mail-build/fx/compileAccountMailTemplatesFx.ts)
-compiles one local MJML document and derives its plain text during Vite and Vitest
-configuration. The strict [`AccountMailTemplatesSchema`](schema/AccountMailTemplatesSchema.ts)
+compiles the local OTP and welcome MJML documents and derives their plain text
+during Vite and Vitest configuration. The strict [`AccountMailTemplatesSchema`](schema/AccountMailTemplatesSchema.ts)
 admits the compiled output and its immutable runtime constant. Invalid MJML fails
 the build; the server never imports the compiler or HTML-to-text conversion.
 
 Eta fills the fixed HTML/text pair at send time through `eta/core`. Two private
 instances keep HTML escaping enabled and plain-text escaping disabled without
 changing configuration between requests. Their caches contain only the fixed OTP
-template, never account values or rendered mail. User values are render data,
-never template source. Decorative background URLs additionally receive
+and welcome templates, never account values or rendered mail. User values are
+render data, never template source. Decorative background URLs additionally receive
 CSS-specific escaping before raw interpolation.
 
 [`AccountMailTemplateConfig`](constant/AccountMailTemplateConfig.ts) owns curly
@@ -59,6 +59,8 @@ their distinct `exists` outcome.
 - Keep one fluid column with a 560px paper card inside MJML's padded canvas. Phone
   clients use the same column. Check rendered desktop and narrow layouts with
   leading-zero codes. The complete copyable code remains the visual priority.
+- Welcome's Hub action uses the landing's pink fill, dark bold label, asymmetric
+  corners and solid raised bottom edge, resolved into inline email styles.
 - The website's Portal decorates the message behind its heading and paper card.
   A dark gradient protects the heading; the card remains opaque. The image owns
   no dimensions, padding or content: absent, blocked or unsupported imagery leaves
@@ -81,10 +83,24 @@ disabled. Plain text excludes decorative imagery and preview content.
 ## Registration completion
 
 [`completeHostedRegistrationFx`](../registration/fx/completeHostedRegistrationFx.ts)
-settles Terms, the default role and Stripe Customer binding without sending mail.
-Registration and login send only their requested verification/sign-in code. There
-is no welcome delivery, follow-up queue, attachment transport or delivery record.
-The landing page presents Mini and Serakki. Canonical `EULA.md`, `TERMS.md` and
-`PRIVACY.md` remain unchanged and available through the public legal pages and
-raw downloads. Terms acceptance retains the account and its first verified
-settlement time; no document snapshots or version history are introduced.
+settles Terms, the default role and Stripe Customer binding, then invokes
+[`createWelcomeMailFx`](fx/createWelcomeMailFx.ts) once for a newly completed
+registration. A completed revisit and ordinary login send no welcome. Delivery is
+best effort after account settlement: a mail outage leaves the account usable.
+There is no follow-up queue or delivery record.
+
+The welcome confirms registration, introduces discovery and the games/tools
+available in Serakki Hub, and links to the Hub. It stays useful when Mini has
+already been claimed: no claim prompt, purchase offer or obsolete download links.
+[`LegalMailAttachments`](constant/LegalMailAttachments.ts) imports canonical current
+`EULA.md`, `TERMS.md`, `PRIVACY.md` and `PLAYTEST.md` directly from repository files
+and sends their exact UTF-8 bytes as attached Markdown files. The recipient can
+keep the message and files unchanged. No manually copied legal text, database
+snapshot, document-version check or extra acceptance cookie is introduced.
+
+Welcome renders once and shares the bounded Resend retry policy with OTP.
+Retries retain the same complete message and opaque `welcome/<account hash>`
+idempotency key. Provider acceptance does not prove inbox delivery. Terms
+acceptance continues to retain only the account and its first verified settlement
+time. Exhausted delivery is logged without exposing recipient or provider detail;
+a completed revisit does not resend it.

@@ -18,16 +18,14 @@ export const renderAccountMailTemplateFx = Effect.fn("renderAccountMailTemplateF
 	(props: renderAccountMailTemplateFx.Props) =>
 		Effect.try({
 			try: () => {
-				const name = "@otp";
-				const content = AccountMailTemplates.otp;
+				const name = `@${props.template ?? "otp"}`;
+				const content = AccountMailTemplates[props.template ?? "otp"];
 				if (!htmlRenderer.templatesSync.get(name))
 					htmlRenderer.loadTemplate(name, content.html);
 				if (!textRenderer.templatesSync.get(name))
 					textRenderer.loadTemplate(name, content.text);
 				const values = {
-					name: props.name,
-					email: props.email,
-					otp: props.otp,
+					...props,
 					artworkCssUrl: props.artworkUrl?.replace(
 						/[\\'"()\r\n<>]/g,
 						(character) =>
@@ -47,10 +45,18 @@ export const renderAccountMailTemplateFx = Effect.fn("renderAccountMailTemplateF
 );
 
 export namespace renderAccountMailTemplateFx {
-	export interface Props {
+	export type Props = {
 		readonly name: string;
 		readonly email: string;
-		readonly otp: string;
 		readonly artworkUrl?: string;
-	}
+	} & (
+		| {
+				readonly template?: "otp";
+				readonly otp: string;
+		  }
+		| {
+				readonly template: "welcome";
+				readonly dashboardUrl: string;
+		  }
+	);
 }

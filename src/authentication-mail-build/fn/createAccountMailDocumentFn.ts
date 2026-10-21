@@ -26,6 +26,9 @@ export const createAccountMailDocumentFn = ({
 				body { margin: 0; }
 				.account-canvas > div { ${background} }
 			</mj-style>
+			<mj-style inline="inline">
+				.account-action a { display: block !important; }
+			</mj-style>
 		</mj-head>
 		<mj-body width="584px" background-color="#1c1223" css-class="account-canvas">
 			<mj-wrapper padding="32px 12px">

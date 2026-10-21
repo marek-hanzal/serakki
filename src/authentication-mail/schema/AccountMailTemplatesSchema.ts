@@ -5,9 +5,10 @@ const templateSchema = z.strictObject({
 	text: z.string().min(1),
 });
 
-/** Only the compiled OTP message crosses from the compiler into the runtime. */
+/** Only compiled account templates cross from the compiler into the runtime. */
 export const AccountMailTemplatesSchema = z.strictObject({
 	otp: templateSchema,
+	welcome: templateSchema,
 });
 
 export type AccountMailTemplatesSchema = typeof AccountMailTemplatesSchema;

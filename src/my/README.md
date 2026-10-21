@@ -240,7 +240,7 @@ browser where the code was entered. Its cancellable loader calls registration co
 [`MyWelcome`](ui/MyWelcome.tsx); there is no effect-driven fetch in the view.
 Completion records the first verified Welcome time, grants the initial role and
 ensures the existing Stripe Customer binding. A complete account only reads its
-settlement on revisit, without writes. Completion sends no follow-up mail. Generic registration stays on this
+settlement on revisit, without writes or another welcome mail. Newly completed registration sends a best-effort welcome with canonical legal attachments after settlement; a mail outage leaves the account usable. Generic registration stays on this
 URL; Continue opens `/my/hub` by default or the validated requested return. The landing’s exact same-origin Mini Claim intent skips this greeting after settlement and account-identity checks, using a typed route redirect. Other returns do not trigger automatic navigation. An expired session returns to login with this Welcome URL as its destination;
 setup failures leave My for the public retry document. No registration receipt, cookie, pending
 record, extra protocol route or new hosting rule is involved.
