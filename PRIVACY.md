@@ -30,7 +30,7 @@ Hub, Game and Studio associate private account content with its account and auth
 
 Hosted Hub, Game and Studio do not send client diagnostic logs or upload diagnostic failure snapshots, game configurations or save copies for troubleshooting. Ordinary account content, including gameplay saves, is still stored to provide the requested hosted functions. Hosting providers process the technical request information described above; that operational processing is separate from client diagnostic reporting.
 
-Desktop downloads requested through Hub are delivered through Bunny. When your account requests a desktop download link, the Service records your account identifier, the canonical file URL without its access token, the source-page path reported by your browser, and the request time. This currently includes Mini and repeated requests.
+Desktop downloads requested through Hub are delivered through Bunny. When your account first requests a desktop download link for a file, the Service records your account identifier, the canonical file URL without its access token, and the request time. This includes Mini. Repeated requests for the same file keep the first record and its original time; they do not create further download-request records.
 
 The purpose of these records is to keep evidence relevant to digital supply and any applicable purchase-withdrawal claim. A record shows a request for a download link; it does not establish that the file was fully downloaded, installed or played. It does not replace any separately required consent to immediate supply, acknowledgment of loss of withdrawal rights or contract confirmation. Requesting a free playtest or Mini download does not, by itself, place a paid order or waive statutory rights.
 

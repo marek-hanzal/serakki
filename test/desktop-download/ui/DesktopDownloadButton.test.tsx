@@ -32,7 +32,7 @@ beforeEach(async () => {
 });
 afterEach(async () => fixture.closeFn());
 
-it("admits one issuance before React commits pending, then retries with a fresh audited request", async () => {
+it("admits one issuance before React commits pending, then retries with a fresh request", async () => {
 	const response = Promise.withResolvers<Response>();
 	fixture.account.fetchFn.mockReturnValueOnce(response.promise);
 	controls.duplicate = true;
@@ -62,7 +62,6 @@ it("admits one issuance before React commits pending, then retries with a fresh 
 const ownerBoundaries = [
 	"file",
 	"account",
-	"source",
 	"registry",
 	"leave",
 ] as const;
@@ -77,13 +76,6 @@ const replaceOwnerFn = (boundary: (typeof ownerBoundaries)[number], replacement:
 			fixture.renderFn({
 				auth: replacement,
 			}),
-		)
-		.with("source", () =>
-			act(() =>
-				fixture.router.navigate({
-					to: "/my/serakki/home",
-				}),
-			),
 		)
 		.with("registry", () => fixture.replaceRegistryFn())
 		.with("leave", () =>
@@ -142,7 +134,6 @@ it.each(ownerBoundaries)(
 					boundary === "file"
 						? "serakki-macos-arm64.dmg"
 						: "serakki-mini-macos-arm64.dmg",
-				source: boundary === "source" ? "/my/serakki/home" : "/my/downloads",
 			});
 		}
 	},

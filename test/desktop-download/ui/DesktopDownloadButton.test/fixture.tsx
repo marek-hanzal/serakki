@@ -1,11 +1,4 @@
 import { RegistryContext } from "@effect/atom-react";
-import {
-	createMemoryHistory,
-	createRootRoute,
-	createRoute,
-	createRouter,
-	RouterContextProvider,
-} from "@tanstack/react-router";
 import * as AtomRegistry from "effect/reactivity/AtomRegistry";
 import { Effect } from "effect";
 import { act, type ComponentProps, type MouseEventHandler } from "react";
@@ -56,25 +49,6 @@ export const createFixtureFn = async () => {
 	const registries = [
 		registry,
 	];
-	const rootRoute = createRootRoute();
-	const router = createRouter({
-		routeTree: rootRoute.addChildren([
-			createRoute({
-				getParentRoute: () => rootRoute,
-				path: "/my/downloads",
-			}),
-			createRoute({
-				getParentRoute: () => rootRoute,
-				path: "/my/serakki/home",
-			}),
-		]),
-		history: createMemoryHistory({
-			initialEntries: [
-				"/my/downloads",
-			],
-		}),
-	});
-	await router.load();
 	const container = document.createElement("div");
 	document.body.append(container);
 	const root = createRoot(container);
@@ -101,7 +75,7 @@ export const createFixtureFn = async () => {
 		};
 		await act(() =>
 			root.render(
-				<RouterContextProvider router={router}>
+				<>
 					<RegistryContext value={props.registry}>
 						<MyAuthContext value={props.auth}>
 							{props.show && (
@@ -119,7 +93,7 @@ export const createFixtureFn = async () => {
 						data-action="replay"
 						onClick={(event) => replayFn?.(event)}
 					/>
-				</RouterContextProvider>,
+				</>,
 			),
 		);
 	};
@@ -132,7 +106,6 @@ export const createFixtureFn = async () => {
 	return {
 		account,
 		registry,
-		router,
 		container,
 		renderFn,
 		replaceRegistryFn: async () => {
@@ -150,7 +123,6 @@ export const createFixtureFn = async () => {
 		closeFn: async () => {
 			await act(() => root.unmount());
 			for (const entry of registries) entry.dispose();
-			router.history.destroy();
 			container.remove();
 		},
 	};

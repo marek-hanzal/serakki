@@ -1,5 +1,4 @@
 import { RegistryContext, useAtom } from "@effect/atom-react";
-import { useRouterState } from "@tanstack/react-router";
 import * as Atom from "effect/reactivity/Atom";
 import { Effect } from "effect";
 import { use, useLayoutEffect, useMemo, type MouseEventHandler } from "react";
@@ -23,16 +22,13 @@ export namespace useDesktopDownloadController {
 	}
 }
 
-/** Owns one account/file/source issuance; its exact Atom registry and view lease retire together. */
+/** Owns one account/file issuance; its exact Atom registry and view lease retire together. */
 export const useDesktopDownloadController = ({
 	file,
 	disabled = false,
 }: useDesktopDownloadController.Props): useDesktopDownloadController.Output => {
 	const auth = useMyAuth();
 	const registry = use(RegistryContext);
-	const source = useRouterState({
-		select: (state) => state.location.pathname,
-	});
 	const { atom, lifetime } = useMemo(() => {
 		const lifetime = {
 			active: false,
@@ -49,7 +45,6 @@ export const useDesktopDownloadController = ({
 						},
 						body: JSON.stringify({
 							file,
-							source,
 						}),
 						signal,
 					});
@@ -63,7 +58,6 @@ export const useDesktopDownloadController = ({
 	}, [
 		auth,
 		file,
-		source,
 		registry,
 	]);
 	useLayoutEffect(() => {

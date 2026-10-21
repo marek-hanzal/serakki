@@ -42,15 +42,22 @@ export const issueDesktopDownloadFx = Effect.fn("issueDesktopDownloadFx")(functi
 	const key = mini
 		? undefined
 		: yield* Effect.try(() => z.string().min(1).parse(props.premiumKey));
-	// Persist the canonical object, never its bearer token. A failed audit cannot issue a destination.
+	// Keep the first account/file request; repeats still need current admission and a fresh grant.
 	yield* Effect.tryPromise(() =>
 		props.database
 			.insertInto("user_download")
 			.values({
 				user: props.user,
 				url,
-				source: props.input.source,
 			})
+			.onConflict((conflict) =>
+				conflict
+					.columns([
+						"user",
+						"url",
+					])
+					.doNothing(),
+			)
 			.execute(),
 	);
 	if (key === undefined) return url;

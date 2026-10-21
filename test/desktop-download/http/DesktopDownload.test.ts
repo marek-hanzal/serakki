@@ -8,7 +8,7 @@ import {
 	createCloudFixtureFn,
 } from "~test/authentication/http/CloudServerFns.test/fixture";
 
-it("audits admitted clicks from fresh SQL before issuing edition-specific destinations", async () => {
+it("records admitted files while repeated issuance still reads current entitlement and renews signed access", async () => {
 	vi.stubEnv("SERAKKI_PUBLIC_ORIGIN", "https://public.example.test");
 	vi.stubEnv("SERAKKI_PREMIUM_ORIGIN", "https://premium.example.test");
 	vi.stubEnv("SERAKKI_PREMIUM_KEY", "download-test-key");
@@ -42,7 +42,6 @@ it("audits admitted clicks from fresh SQL before issuing edition-specific destin
 					method === "POST"
 						? JSON.stringify({
 								file,
-								source: "/my/downloads",
 							})
 						: undefined,
 			}),
@@ -82,24 +81,49 @@ it("audits admitted clicks from fresh SQL before issuing edition-specific destin
 		`HS256-${createHmac("sha256", "download-test-key").update(`${url.pathname}${expires}`).digest("base64url")}`,
 	);
 	expect(url.searchParams.has("token_path")).toBe(false);
+	const nowFn = vi.spyOn(Date, "now").mockReturnValue((expires - 3600 + 600) * 1000);
+	try {
+		const repeats = await Promise.all([
+			invokeFn("serakki-windows-x64.exe"),
+			invokeFn("serakki-windows-x64.exe"),
+		]);
+		for (const repeat of repeats) {
+			expect(repeat.status).toBe(200);
+			const destination = new URL((await repeat.json()).url);
+			expect(Number(destination.searchParams.get("expires"))).toBe(expires + 600);
+			expect(destination.searchParams.get("token")).toBe(
+				`HS256-${createHmac("sha256", "download-test-key")
+					.update(`${url.pathname}${expires + 600}`)
+					.digest("base64url")}`,
+			);
+		}
+	} finally {
+		nowFn.mockRestore();
+	}
 	features.splice(features.indexOf("desktop-serakki"), 1);
 	expect((await invokeFn("serakki-windows-x64.exe")).status).toBe(403);
 	for (const call of readFn.mock.calls)
 		expect(call).toEqual([
 			"player-a",
 		]);
-	expect(readFn).toHaveBeenCalledTimes(7);
+	expect(readFn).toHaveBeenCalledTimes(9);
 	expect(fetchFn).not.toHaveBeenCalled();
 	expect(auditFn.mock.calls.map(([query]) => query.parameters)).toEqual([
 		[
 			"player-a",
 			"https://public.example.test/download/serakki-mini-windows-x64.exe",
-			"/my/downloads",
 		],
 		[
 			"player-a",
 			"https://premium.example.test/download/serakki-windows-x64.exe",
-			"/my/downloads",
+		],
+		[
+			"player-a",
+			"https://premium.example.test/download/serakki-windows-x64.exe",
+		],
+		[
+			"player-a",
+			"https://premium.example.test/download/serakki-windows-x64.exe",
 		],
 	]);
 	expect((await invokeFn("serakki-windows-x64.exe", "GET")).status).toBe(405);
@@ -132,7 +156,6 @@ it("rejects unknown paths and fails closed on SQL or signer configuration errors
 				},
 				body: JSON.stringify({
 					file,
-					source: "/my/downloads",
 				}),
 			}),
 		);

@@ -40,7 +40,7 @@ columns use camelCase. The configured application schema is PostgreSQL's current
 | `stripe` | The sole association between an Auth account and a Stripe Customer |
 | `product` | Current observed native Products per exact Auth account/Stripe Customer pair |
 | `entitlement` | Current granted Feature keys, bound to the exact parent Product |
-| `user_download` | Admitted desktop download requests: Auth user, canonical CDN URL, reported source pathname and DB-clock time; no signed token or transfer-completion claim |
+| `user_download` | First admitted desktop download request per Auth user and canonical CDN URL, with its DB-clock time; no source-page path, signed token or transfer-completion claim |
 | `mail_subscription` | Active optional email categories and their opt-in time; `(user, category)` is the key, withdrawal removes the row and Auth deletion cascades |
 | `migration`, `migration_lock` | Kysely migration history and admission |
 
@@ -133,22 +133,47 @@ Credential-free application builds and Terraform plan never run migrations.
 Published game packs and storage discovery have no PostgreSQL tables or activation
 lifecycle. Their storage admission is independent of SQL schema history.
 
-`user_download(user, url, source, at)` is an append-only audit without a primary or
-unique key. Every append remains a separate row, including identical requests with
-the same timestamp. `(user, at)` indexes account history. The native Auth UUID FK
-cascades account deletion. `at` defaults to `clock_timestamp()` after download
-admission. Issuance appends the canonical full CDN URL without its temporary bearer
-token before returning either public or signed access; failed writes issue no
-destination.
+`0005-user-download` creates `user_download(user, url, at)` with a unique
+`(user, url)` constraint. `at` defaults to `clock_timestamp()` after download
+admission; `(user, at)` indexes the account's first-request evidence. The native
+Auth UUID FK cascades account deletion. Issuance inserts the canonical full CDN
+URL without its temporary bearer token before returning public or signed access.
+`ON CONFLICT (user, url) DO NOTHING` retains the first row and timestamp under
+repeated or concurrent requests. Every issuance independently checks current
+entitlement and produces a current destination; the evidence row is not an access
+grant. Failed evidence writes issue no destination. No source-page path is stored.
 
-The pre-stable `0005-user-download` definition has been simplified in place by
-explicit product-owner decision. A fresh database creates no surrogate `id`.
-For an existing database that already recorded `0005`, the migration runner does not
-replay this edit: align that database explicitly with
-`ALTER TABLE user_download DROP COLUMN id` in an operator-owned transaction after
-checking the exact target and column dependencies. PostgreSQL removes the column's
-own primary key and identity sequence; no `CASCADE` is requested. Existing audit
-values, the Auth FK, DB-clock default and `(user, at)` index remain intact. An
-unexpected external dependency blocks the ALTER instead of being removed. The
-ALTER needs an exclusive table lock and waits for active transactions. No new
-migration, history rewrite, reset, data copy, backfill or runtime DDL is involved.
+The pre-stable baseline is edited in place by explicit product-owner decision.
+The runner does not replay an already recorded `0005`; an operator must align an
+existing database with this definition after verifying its target and data.
+Runtime requests perform no DDL, migration-history rewrite or compatibility repair.
+
+For an existing `user_download(user, url, source, at)` table, coordinate this SQL
+with the API deployment: stop or drain the old API's download issuance first,
+because it still inserts the removed `source` column. Check the exact environment,
+table definition and dependencies before applying. The transaction blocks writers,
+keeps the earliest `at` for each pair (physical tuple order only breaks equal-time
+ties), drops the source path and installs the same constraint as the baseline:
+
+```sql
+BEGIN;
+LOCK TABLE public.user_download IN ACCESS EXCLUSIVE MODE;
+WITH ranked AS (
+  SELECT ctid, row_number() OVER (
+    PARTITION BY "user", url ORDER BY at, ctid
+  ) AS position
+  FROM public.user_download
+)
+DELETE FROM public.user_download AS download
+USING ranked
+WHERE download.ctid = ranked.ctid AND ranked.position > 1;
+ALTER TABLE public.user_download DROP COLUMN source;
+ALTER TABLE public.user_download
+  ADD CONSTRAINT "user_download_[user,url]_uq" UNIQUE ("user", url);
+COMMIT;
+```
+
+Deploy the API matching this schema before resuming issuance. There is no `CASCADE`,
+migration-history edit or automatic fallback; an unexpected dependency fails the
+transaction. Existing account FKs, the DB-clock default and `(user, at)` index stay
+intact. Rolling back the code also needs an explicitly coordinated schema plan.

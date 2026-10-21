@@ -7,10 +7,13 @@ export const UserDownloadMigration: Migration = {
 			.createTable("user_download")
 			.addColumn("user", "uuid", (column) => column.notNull())
 			.addColumn("url", "text", (column) => column.notNull())
-			.addColumn("source", "text", (column) => column.notNull())
 			.addColumn("at", "timestamptz", (column) =>
 				column.notNull().defaultTo(sql`clock_timestamp()`),
 			)
+			.addUniqueConstraint("user_download_[user,url]_uq", [
+				"user",
+				"url",
+			])
 			.addForeignKeyConstraint(
 				"user_download_[user]_fk",
 				[

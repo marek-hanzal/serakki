@@ -11,7 +11,6 @@ export interface Database {
 	user_download: {
 		user: string;
 		url: string;
-		source: string;
 		at: ColumnType<Date, Date | undefined, never>;
 	};
 	stripe: {
