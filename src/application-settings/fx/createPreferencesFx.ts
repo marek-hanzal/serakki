@@ -1,4 +1,5 @@
-import { Effect, Fiber, Semaphore } from "effect";
+import { Cause, Effect, Exit, Fiber, Option, Semaphore } from "effect";
+import { readExactCauseFailureFn } from "~/application-diagnostics/fn/readExactCauseFailureFn";
 import { PreferencesSchema } from "~/application-settings/schema/PreferencesSchema";
 import { defaultSoundSettings } from "~/application-settings/constant/defaultSoundSettings";
 import { PreferenceError } from "~/application-settings/error/PreferenceError";
@@ -54,11 +55,14 @@ export const createPreferencesFx = Effect.fn("createPreferencesFx")(function* ({
 					return true;
 				}),
 			),
-			Effect.catch((cause) =>
-				Effect.logWarning(
-					"Preferences persistence failed; retrying in the background.",
-					cause,
-				).pipe(Effect.as(false)),
+			Effect.catchCause((cause) =>
+				Option.isSome(readExactCauseFailureFn(cause))
+					? Effect.logWarning(
+							"Preferences persistence failed; retrying in the background.",
+							cause,
+						).pipe(Effect.as(false))
+					: // Keep storage interruption distinct from the writer's ordinary stop, even during close.
+						Effect.die(cause),
 			),
 			Effect.uninterruptible,
 		);
@@ -76,8 +80,13 @@ export const createPreferencesFx = Effect.fn("createPreferencesFx")(function* ({
 			closed = true;
 			yield* gate.withPermits(1)(Effect.void);
 			yield* Fiber.interrupt(writer);
+			const settled = yield* Fiber.await(writer);
 			// Shutdown gets one final attempt, without a retry loop or recovery copy.
-			yield* flushFx;
+			yield* (
+				Exit.isFailure(settled) && !Cause.hasInterruptsOnly(settled.cause)
+					? Effect.failCause(settled.cause)
+					: Effect.void
+			).pipe(Effect.ensuring(flushFx));
 		}),
 	);
 	const loadFx = Effect.gen(function* () {
