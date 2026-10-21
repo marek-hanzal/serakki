@@ -79,13 +79,9 @@ export function MySerakkiClaim(props: Omit<useMyGameClaimController.Props, "lice
 	return (
 		<MyGameLayout
 			edition="serakki"
-			contentClassName="block py-0"
-		>
-			<div
-				className="w-full"
-				data-ui="MySerakkiClaim"
-			>
-				<section className="flex min-h-[calc(100dvh-6rem)] flex-col">
+			contentClassName="items-stretch py-0"
+			intro={
+				<section className="flex flex-1 flex-col">
 					<div className="grid flex-1 grid-cols-[1fr_24rem] items-center gap-x-12 gap-y-6 py-16">
 						<div>
 							<h1 className="text-6xl leading-tight font-bold tracking-tight">
@@ -134,7 +130,7 @@ export function MySerakkiClaim(props: Omit<useMyGameClaimController.Props, "lice
 							) : null}
 						</div>
 					</div>
-					<div className="pb-10 text-center">
+					<div className="pb-4 text-center">
 						<LinkButton
 							className="inline-flex flex-col items-center gap-3 text-sm text-muted hover:text-accent"
 							data-action="discover serakki"
@@ -144,6 +140,12 @@ export function MySerakkiClaim(props: Omit<useMyGameClaimController.Props, "lice
 						</LinkButton>
 					</div>
 				</section>
+			}
+		>
+			<div
+				className="w-full"
+				data-ui="MySerakkiClaim"
+			>
 				<section
 					ref={storyRef}
 					className="pt-16 pb-12"

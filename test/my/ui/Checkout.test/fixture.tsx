@@ -2,7 +2,7 @@ import { RegistryContext } from "@effect/atom-react";
 import type { StripeEmbeddedCheckout, StripeEmbeddedCheckoutOptions } from "@stripe/stripe-js";
 import { Effect, Exit, Scope } from "effect";
 import * as AtomRegistry from "effect/reactivity/AtomRegistry";
-import { act, type PropsWithChildren } from "react";
+import { act, type PropsWithChildren, type ReactNode } from "react";
 import { createRoot } from "react-dom/client";
 import { afterEach, beforeEach, vi } from "vitest";
 import { match } from "ts-pattern";
@@ -49,7 +49,17 @@ vi.mock("~/entitlement/serverfn/readEntitlementsFn", () => ({
 	readEntitlementsFn: async () => [],
 }));
 vi.mock("~/my/ui/MyGameLayout", () => ({
-	MyGameLayout: ({ children }: PropsWithChildren) => children,
+	MyGameLayout: ({
+		children,
+		intro,
+	}: PropsWithChildren<{
+		readonly intro?: ReactNode;
+	}>) => (
+		<>
+			{intro}
+			{children}
+		</>
+	),
 }));
 vi.mock("~/site-playground/fn/readWebsiteImageSourceFn", () => ({
 	readWebsiteImageSourceFn: () => "/artwork.svg",

@@ -28,13 +28,9 @@ export function MyMiniClaim(props: Omit<useMyGameClaimController.Props, "license
 	return (
 		<MyGameLayout
 			edition="mini"
-			contentClassName="block py-0"
-		>
-			<div
-				className="w-full"
-				data-ui="MyMiniClaim"
-			>
-				<section className="flex min-h-[calc(100dvh-6rem)] flex-col">
+			contentClassName="items-stretch py-0"
+			intro={
+				<section className="flex flex-1 flex-col">
 					<div className="grid flex-1 grid-cols-[1fr_20rem] content-center items-center gap-x-20 gap-y-6 py-16">
 						<div>
 							<h1 className="max-w-120 text-6xl leading-tight font-bold tracking-tight">
@@ -81,7 +77,7 @@ export function MyMiniClaim(props: Omit<useMyGameClaimController.Props, "license
 							) : null}
 						</div>
 					</div>
-					<div className="pb-10 text-center">
+					<div className="pb-4 text-center">
 						<LinkButton
 							className="inline-flex flex-col items-center gap-3 text-sm text-muted hover:text-accent"
 							data-action="discover mini adventure"
@@ -91,6 +87,12 @@ export function MyMiniClaim(props: Omit<useMyGameClaimController.Props, "license
 						</LinkButton>
 					</div>
 				</section>
+			}
+		>
+			<div
+				className="w-full"
+				data-ui="MyMiniClaim"
+			>
 				<section
 					ref={storyRef}
 					className="pt-16 pb-12"
