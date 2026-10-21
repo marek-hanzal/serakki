@@ -172,7 +172,6 @@ export const craftCompletionConfig = GameConfigSchema.parse({
 		"item:tool": simpleItem("item:tool"),
 	},
 	meta: {
-		runtime: "mini",
 		board: {
 			height: 2,
 			width: 3,

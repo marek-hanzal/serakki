@@ -31,7 +31,6 @@ export const descriptorFn = (version = "1.0"): GameDirectoryDescriptor => ({
 	version,
 	contentHash: "a".repeat(64),
 	title: "Build actions",
-	runtime: "mini",
 	serakki: SerakkiAppVersion,
 	projectRevision: 6,
 	source: "user",

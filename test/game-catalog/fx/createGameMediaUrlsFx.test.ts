@@ -57,7 +57,7 @@ it.effect(
 				},
 			});
 			const files = yield* backend.readFx("game");
-			const loaded = yield* readGameDirectoryCandidatesFx(files, "game");
+			const loaded = yield* readGameDirectoryCandidatesFx(files);
 			if (loaded === undefined) throw new Error("Game missing.");
 			const createMediaUrlFx = yield* createGameMediaAccessFx((filename) =>
 				Effect.gen(function* () {

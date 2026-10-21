@@ -37,7 +37,6 @@ export const createFreshProjectFx = Effect.fn("createFreshStudioProjectFx")(func
 		meta: {
 			id: projectId,
 			title,
-			runtime: "mini",
 			board: {
 				width: 15,
 				height: 9,

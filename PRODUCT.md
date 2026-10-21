@@ -14,7 +14,7 @@ other serapacks or DLC, and does not provide Studio functionality.
 Mini is a complete game. Internally we call it the demo; its player-facing name
 is **Serakki Mini**.
 
-Hosted Game admits Mini only from its exact configured public origin and `serakki-mini` identity. Native [runtime admission](src/game-directory/fx/admitGameRuntimeFx.ts) currently checks `mini`/`game` compatibility; native content-identity enforcement remains separate work.
+Hosted Game admits Mini only from its exact configured public origin and `serakki-mini` identity. Native Mini distributions contain one default bundled game. Their immutable Mini build mode restricts discovery and direct loading to `game/default/`, ignores additional games and external registrations, and rejects registration changes. Mini exposes neither My Games nor its shortcut; direct My Games navigation returns to the main menu. Serapacks carry no application target: the bundled slot determines playable content independently of its package ID. Manually replacing those bundled files is outside this product restriction.
 
 ## Serakki
 

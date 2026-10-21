@@ -46,7 +46,6 @@ export async function mountEntryFn(path = "/my/hub") {
 				{
 					projectId,
 					title: mini ? "Mini from CDN" : "Serakki from CDN",
-					runtime: mini ? "mini" : "game",
 					version: "1.0",
 					hash: "a".repeat(64),
 					packUrl: `${url}${projectId}/pack.json`,

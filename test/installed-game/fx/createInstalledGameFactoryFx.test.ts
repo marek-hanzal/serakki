@@ -42,7 +42,6 @@ const createFixture = () => {
 		filename: "test-game",
 		contentHash: "a".repeat(64),
 		title: "Factory",
-		runtime: testGameDirectoryConfig.meta.runtime,
 		version: "1.0",
 		serakki: SerakkiAppVersion,
 		projectRevision: 1,

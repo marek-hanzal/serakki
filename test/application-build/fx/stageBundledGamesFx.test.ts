@@ -27,7 +27,6 @@ const stageFn = (source: string, additional: ReadonlyArray<string> = []) =>
 		stageBundledGamesFx({
 			source,
 			additional,
-			runtime: "game",
 			outputDirectory: join(harness.temporaryDirectory, "staging"),
 		}).pipe(Effect.provide(NodeServices.layer)),
 	);

@@ -39,7 +39,6 @@ export const createGame = ({
 		packageId: createdPackageId,
 		contentHash: "content-route-load",
 		title: testGameDirectoryConfig.meta.title,
-		runtime: "mini" as const,
 		version: "1.0",
 		serakki: SerakkiAppVersion,
 		projectRevision: 1,

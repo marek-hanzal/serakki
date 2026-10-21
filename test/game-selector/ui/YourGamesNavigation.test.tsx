@@ -52,7 +52,6 @@ const mountFn = async () => {
 						packageId: "game",
 						contentHash: "a".repeat(64),
 						title: "Game",
-						runtime: "mini",
 						version: "1.0",
 						serakki: "1",
 						projectRevision: 1,

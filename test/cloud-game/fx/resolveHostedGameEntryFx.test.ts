@@ -18,7 +18,6 @@ it("admits explicit Game entry through its exact package read without full disco
 							source: "bundled",
 							overridesBundled: false,
 							contentHash: "a".repeat(64),
-							runtime: "mini",
 							version: "1.0",
 							serakki: SerakkiAppVersion,
 							projectRevision: 1,

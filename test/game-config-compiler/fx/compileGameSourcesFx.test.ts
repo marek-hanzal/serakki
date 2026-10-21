@@ -129,7 +129,6 @@ describe("compileGameSourcesFx", () => {
 				path: "/game/game.json",
 				value: {
 					meta: {
-						runtime: "mini",
 						id: "game:test",
 						title: "Test",
 						board: {

@@ -40,7 +40,7 @@ afterEach(async () => {
 	else Object.defineProperty(window, "serakki", originalApi);
 });
 
-it("admits the Mini catalog while rejecting deep Studio entry without authoring access", async () => {
+it("rejects Mini catalog and deep Studio entry without authoring access", async () => {
 	const authoringAccess = vi.fn(() => {
 		throw new Error("Mini accessed authoring.");
 	});
@@ -79,9 +79,7 @@ it("admits the Mini catalog while rejecting deep Studio entry without authoring 
 			}),
 		});
 		await router.load();
-		expect(router.state.location.pathname).toBe(
-			path === "/desktop/games" ? "/desktop/games" : "/desktop/main-menu",
-		);
+		expect(router.state.location.pathname).toBe("/desktop/main-menu");
 		expect(router.state.matches.at(-1)?.status).toBe("success");
 	}
 	expect(authoringAccess).not.toHaveBeenCalled();

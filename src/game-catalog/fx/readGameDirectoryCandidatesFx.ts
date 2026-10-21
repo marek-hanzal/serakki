@@ -1,7 +1,4 @@
 import { BunnyDirectoryAccessSchema } from "~/resource-delivery/schema/BunnyDirectoryAccessSchema";
-import { type GameRuntimeEnumSchema } from "~/game-config/schema/GameRuntimeEnumSchema";
-import { admitGameRuntimeFx } from "~/game-directory/fx/admitGameRuntimeFx";
-import { GameRuntimeIncompatibleError } from "~/game-directory/error/GameRuntimeIncompatibleError";
 import { compareGameDirectorySourcesFn } from "~/game-catalog/fn/compareGameDirectorySourcesFn";
 import { Effect } from "effect";
 import { SerakkiVersionIncompatibleError } from "~/application-version/error/SerakkiVersionIncompatibleError";
@@ -12,12 +9,11 @@ import { type LoadedGameDirectory } from "~/game-catalog/type/LoadedGameDirector
 /** Selects the first valid user-first installed candidate. */
 export const readGameDirectoryCandidatesFx = Effect.fn("readGameDirectoryCandidatesFx")(function* (
 	files: ReadonlyArray<GameDirectoryStorage.InstalledFile>,
-	runtime: GameRuntimeEnumSchema.Type,
 ) {
 	const candidates = [
 		...files,
 	].sort((left, right) => compareGameDirectorySourcesFn(left.source, right.source));
-	let incompatibility: SerakkiVersionIncompatibleError | GameRuntimeIncompatibleError | undefined;
+	let incompatibility: SerakkiVersionIncompatibleError | undefined;
 	for (const file of candidates) {
 		const result = yield* Effect.result(
 			Effect.try({
@@ -45,17 +41,10 @@ export const readGameDirectoryCandidatesFx = Effect.fn("readGameDirectoryCandida
 					};
 				},
 				catch: (cause) => cause,
-			}).pipe(
-				Effect.tap((loaded) =>
-					admitGameRuntimeFx(runtime, loaded.payload.config.meta.runtime),
-				),
-			),
+			}),
 		);
 		if (result._tag === "Success") return result.success;
-		if (
-			result.failure instanceof SerakkiVersionIncompatibleError ||
-			result.failure instanceof GameRuntimeIncompatibleError
-		)
+		if (result.failure instanceof SerakkiVersionIncompatibleError)
 			incompatibility ??= result.failure;
 	}
 	if (incompatibility !== undefined) return yield* Effect.fail(incompatibility);

@@ -11,7 +11,6 @@ import { writeTestGameProjectFx } from "~test/game-directory-support/fx/writeTes
 
 const config = GameConfigSchema.parse({
 	meta: {
-		runtime: "mini",
 		id: "project %A",
 		title: "Fixture",
 		board: {

@@ -1,7 +1,6 @@
 import { BunnyDirectoryAccessSchema } from "~/resource-delivery/schema/BunnyDirectoryAccessSchema";
 import { z } from "zod";
 import { IdSchema } from "~/game-value/schema/IdSchema";
-import { GameRuntimeEnumSchema } from "~/game-config/schema/GameRuntimeEnumSchema";
 import { VersionSchema } from "~/game-version/schema/VersionSchema";
 import { SerakkiVersionSchema } from "~/application-version/schema/SerakkiVersionSchema";
 
@@ -18,7 +17,6 @@ export const GameDirectoryFileSchema = z.strictObject({
 	overridesBundled: z.boolean(),
 	contentHash: z.string().regex(/^[a-f0-9]{64}$/),
 	title: z.string(),
-	runtime: GameRuntimeEnumSchema,
 	iconUrl: z.url().optional(),
 	resourceAccess: BunnyDirectoryAccessSchema.optional(),
 	version: VersionSchema,

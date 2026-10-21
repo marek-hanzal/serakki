@@ -22,7 +22,6 @@ export const createReserveFixtureFn = (quantity = 3, population = quantity + 2) 
 				hero: "hero",
 			},
 			meta: {
-				runtime: "mini",
 				id: "game:reserve",
 				title: "Reserve",
 				board: {

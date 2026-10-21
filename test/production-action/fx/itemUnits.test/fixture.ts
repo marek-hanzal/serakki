@@ -129,7 +129,6 @@ export const unitsConfig = GameConfigSchema.parse({
 		hero: "hero",
 	},
 	meta: {
-		runtime: "mini",
 		id: "game:item-units",
 		title: "Item units",
 		board: {

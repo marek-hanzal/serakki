@@ -11,7 +11,6 @@ export const studioTestConfig = GameConfigSchema.parse({
 		hero: "hero",
 	},
 	meta: {
-		runtime: "mini",
 		id: "studio-test",
 		title: "Studio test",
 		board: {

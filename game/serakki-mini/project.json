@@ -9,7 +9,6 @@
 		"meta": {
 			"id": "serakki-mini",
 			"title": "Serakki Mini",
-			"runtime": "mini",
 			"introduction": "Open your backpack, experiment with what you find, and discover a way through the boarded gateway.",
 			"board": {
 				"width": 13,

@@ -79,7 +79,6 @@ it("selects direct remote persistence while keeping authenticated app fetch out 
 					{
 						projectId: "published-game",
 						title: "Published game",
-						runtime: "game",
 						version: "1.0",
 						hash: "a".repeat(64),
 						packUrl: "https://published.example.test/published-game/pack.json",

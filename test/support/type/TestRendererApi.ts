@@ -16,7 +16,6 @@ import type { StudioSourceExportSchema } from "~/project-authoring/schema/Studio
 import type { StudioMcpCommandResultSchema } from "~/authoring-mcp/schema/StudioMcpCommandResultSchema";
 import type { StudioMcpCommandSchema } from "~/authoring-mcp/schema/StudioMcpCommandSchema";
 import type { StudioMcpOverviewSchema } from "~/authoring-mcp/schema/StudioMcpOverviewSchema";
-import type { GameRuntimeEnumSchema } from "~/game-config/schema/GameRuntimeEnumSchema";
 import type { WindowModeSchema } from "~electron/contract/window/WindowModeSchema";
 import type { SoundChannelSchema } from "~/application-settings/schema/SoundChannelSchema";
 import type { SoundSettings } from "~/application-settings/type/SoundSettings";
@@ -29,7 +28,6 @@ export namespace TestRendererApi {
 		readonly filename: string;
 		readonly contentHash: string;
 		readonly title: string;
-		readonly runtime: GameRuntimeEnumSchema.Type;
 		readonly iconUrl?: string;
 		readonly version: string;
 		readonly serakki: string;

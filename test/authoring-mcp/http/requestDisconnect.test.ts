@@ -133,7 +133,6 @@ it("retains authoring commit and invalidation settlement after client disconnect
 					patch: {
 						meta: {
 							title: "Committed after disconnect",
-							runtime: project.config.meta.runtime,
 							board: project.config.meta.board,
 						},
 					},

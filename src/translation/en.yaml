@@ -1358,9 +1358,7 @@ Project artwork count:
   value: "{count} artwork"
 Project general help:
   value: |
-    Review the project's title, runtime, ID and storage sizes.
-
-    **Runtime** selects which app can play this project. Game accepts Game and Mini projects; Mini accepts only Mini projects. New projects start as Mini.
+    Review the project's title, ID and storage sizes.
 
     **Project ID** is also the name used by saved games. Renaming it makes a new game to existing saves. Board opens its size and starting layout. **Export** saves the portable Studio sources.
 Project hero image help:
@@ -1375,16 +1373,6 @@ Project item count:
   value: "{count} item"
 Project items count:
   value: "{count} items"
-Project runtime:
-  value: Runtime
-Project runtime help:
-  value: |
-    **Choose where this project can be played.**
-
-    - **`mini`** — Works in **Serakki Mini** and the full **Serakki** game.
-    - **`game`** — Requires the full **Serakki** game. **Serakki Mini cannot open it.**
-
-    New projects start with **`mini`**.
 Queue capacity:
   value: Queue capacity
 Random:

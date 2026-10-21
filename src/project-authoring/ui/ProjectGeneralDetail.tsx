@@ -76,10 +76,6 @@ export const ProjectGeneralDetail = ({
 								}
 							/>
 							<DetailFact
-								label={translator.textFn("Project runtime")}
-								value={project.config.meta.runtime}
-							/>
-							<DetailFact
 								label={translator.textFn("Board")}
 								value={
 									<ProjectSectionValueLink

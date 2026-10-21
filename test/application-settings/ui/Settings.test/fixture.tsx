@@ -227,7 +227,6 @@ export const renderSettings = async (
 				packageId: "package:settings",
 				contentHash: "content:settings",
 				title: "Settings game",
-				runtime: "mini" as const,
 				version: "1.0",
 				serakki: "1.0",
 				projectRevision: 1,

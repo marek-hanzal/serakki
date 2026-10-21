@@ -9,7 +9,6 @@
 		"meta": {
 			"id": "serakki-web",
 			"title": "Serakki Web",
-			"runtime": "mini",
 			"board": {
 				"width": 8,
 				"height": 6

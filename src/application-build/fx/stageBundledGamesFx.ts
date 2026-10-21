@@ -1,4 +1,3 @@
-import type { GameRuntimeEnumSchema } from "~/game-config/schema/GameRuntimeEnumSchema";
 import { copyGameDirectoryFx } from "~/game-directory/fx/copyGameDirectoryFx";
 import { readGameDirectoryFx } from "~/game-directory/fx/readGameDirectoryFx";
 import { encodeGameProjectFileStemFn } from "~/game-config-source/fn/encodeGameProjectFileStemFn";
@@ -9,7 +8,6 @@ export namespace stageBundledGamesFx {
 	export interface Props {
 		readonly source: string;
 		readonly additional?: ReadonlyArray<string>;
-		readonly runtime: GameRuntimeEnumSchema.Type;
 		readonly outputDirectory: string;
 	}
 }
@@ -18,7 +16,6 @@ export namespace stageBundledGamesFx {
 export const stageBundledGamesFx = Effect.fn("stageBundledGamesFx")(function* ({
 	source,
 	additional,
-	runtime,
 	outputDirectory,
 }: stageBundledGamesFx.Props) {
 	const fileSystem = yield* FileSystem.FileSystem;
@@ -39,7 +36,6 @@ export const stageBundledGamesFx = Effect.fn("stageBundledGamesFx")(function* ({
 		});
 		return yield* readGameDirectoryFx({
 			input: pending,
-			runtime,
 		});
 	});
 	return yield* Effect.gen(function* () {

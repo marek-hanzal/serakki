@@ -14,7 +14,6 @@ export const readGameDirectoryDescriptorFn = (
 		packageId: file.packageId,
 		contentHash: file.contentHash,
 		title: file.title,
-		runtime: file.runtime,
 		...(file.iconUrl === undefined
 			? {}
 			: {

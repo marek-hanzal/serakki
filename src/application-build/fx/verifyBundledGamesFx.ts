@@ -1,5 +1,5 @@
 import { Effect, FileSystem, Path } from "effect";
-import type { GameRuntimeEnumSchema } from "~/game-config/schema/GameRuntimeEnumSchema";
+import type { SerakkiBuildSchema } from "~/application-build/schema/SerakkiBuildSchema";
 import { encodeGameProjectFileStemFn } from "~/game-config-source/fn/encodeGameProjectFileStemFn";
 import { readGameResourcePathFn } from "~/game-config-resource/fn/readGameResourcePathFn";
 import { hashGameDirectoryFx } from "~/game-directory/fx/hashGameDirectoryFx";
@@ -8,7 +8,7 @@ import { readGameDirectoryFx } from "~/game-directory/fx/readGameDirectoryFx";
 export namespace verifyBundledGamesFx {
 	export interface Props {
 		readonly input: string;
-		readonly runtime: GameRuntimeEnumSchema.Type;
+		readonly runtime: SerakkiBuildSchema.Type["mode"];
 	}
 }
 
@@ -46,7 +46,6 @@ export const verifyBundledGamesFx = Effect.fn("verifyBundledGamesFx")(function* 
 	for (const { directory, stem } of games) {
 		const game = yield* readGameDirectoryFx({
 			input: directory,
-			runtime,
 		});
 		if (packageIds.has(game.packageId))
 			return yield* Effect.fail(

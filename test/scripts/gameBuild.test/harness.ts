@@ -90,13 +90,13 @@ if [[ "$3" == verify ]]; then
   exit 0
 fi
 [[ "$3" == stage ]] || exit 1
-[[ "$5" == --runtime && "$7" == --output ]] || exit 1
+[[ "$5" == --output ]] || exit 1
 [[ -z "\${FAIL_STAGE:-}" ]] || exit 1
 source="$4"
-output="$8"
+output="$6"
 mkdir -p "$output"
 cp -R "$source" "$output/default"
-shift 8
+shift 6
 while [[ $# -gt 0 ]]; do
   [[ "$1" == --additional ]] || exit 1
   id=$(node -e 'console.log(JSON.parse(require("node:fs").readFileSync(process.argv[1], "utf8")).meta.id)' "$2/pack.json")

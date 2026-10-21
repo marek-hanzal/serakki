@@ -76,7 +76,6 @@ export const packFn = (id: string, title = id) => ({
 		meta: {
 			id,
 			title,
-			runtime: "mini",
 			board: {
 				width: 1,
 				height: 1,

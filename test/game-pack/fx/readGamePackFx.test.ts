@@ -14,7 +14,6 @@ const pack = {
 		meta: {
 			id: "fixture",
 			title: "Fixture",
-			runtime: "mini",
 			board: {
 				width: 1,
 				height: 1,

@@ -21,7 +21,6 @@ export const inputRuntimeTestConfig = GameConfigSchema.parse({
 		hero: "hero",
 	},
 	meta: {
-		runtime: "mini",
 		id: "game:input-runtime",
 		title: "Input runtime",
 		board: {

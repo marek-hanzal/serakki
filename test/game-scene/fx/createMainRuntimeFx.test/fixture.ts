@@ -271,7 +271,6 @@ const game = {
 	config: prepareGameConfigFn(
 		GameConfigSchema.parse({
 			meta: {
-				runtime: "mini",
 				id: "scene",
 				title: "Scene",
 				board: {

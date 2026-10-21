@@ -27,7 +27,6 @@ export const inventoryTestConfigFn = () =>
 			hero: "hero",
 		},
 		meta: {
-			runtime: "mini",
 			id: "inventory-test",
 			title: "Inventory",
 			board: {

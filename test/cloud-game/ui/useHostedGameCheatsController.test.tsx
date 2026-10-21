@@ -43,7 +43,6 @@ const createHarnessFn = async (available: boolean) => {
 		meta: {
 			id: "game:cheats",
 			title: "Cheats",
-			runtime: "mini",
 			board: {
 				width: 1,
 				height: 1,
@@ -78,7 +77,6 @@ const createHarnessFn = async (available: boolean) => {
 			packageId,
 			contentHash: "content:cheats",
 			title: "Cheats",
-			runtime: "mini",
 			version: "1.0",
 			serakki: "1.0",
 			projectRevision: 1,

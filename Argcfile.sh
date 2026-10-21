@@ -106,7 +106,7 @@ stage_game_directories() (
 		fi
 		sources+=("$source")
 	done
-	stage_arguments=(game-directory stage "${sources[0]}" --runtime "$mode" --output .out/desktop/game)
+	stage_arguments=(game-directory stage "${sources[0]}" --output .out/desktop/game)
 	for source in "${sources[@]:1}"; do stage_arguments+=(--additional "$source"); done
 	run_repo_utils "${stage_arguments[@]}"
 )

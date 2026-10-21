@@ -11,7 +11,6 @@ import { writeTestGameDirectoryFx } from "~test/game-directory-support/fx/writeT
 
 const config = GameConfigSchema.parse({
 	meta: {
-		runtime: "game",
 		id: "fixture",
 		title: "Fixture",
 		board: {
@@ -83,26 +82,13 @@ describe("compiled game admission", () => {
 	);
 
 	it.effect(
-		"rejects wrong runtime, identity, semantic references and writer major before exposing game input",
+		"rejects wrong identity, semantic references and writer major before exposing game input",
 		() =>
 			Effect.gen(function* () {
 				const fs = yield* FileSystem.FileSystem;
 				const path = yield* Path.Path;
 				const root = yield* fs.makeTempDirectoryScoped();
 				yield* writeTestGameDirectoryFx(root, config);
-				expect(
-					yield* Effect.result(
-						readGameDirectoryFx({
-							input: root,
-							runtime: "mini",
-						}),
-					),
-				).toMatchObject({
-					_tag: "Failure",
-					failure: {
-						_tag: "GameRuntimeIncompatibleError",
-					},
-				});
 				expect(
 					(yield* Effect.result(
 						readGameDirectoryFx({

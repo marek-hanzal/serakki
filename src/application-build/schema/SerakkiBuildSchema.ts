@@ -1,9 +1,11 @@
 import { z } from "zod";
-import { GameRuntimeEnumSchema } from "../../game-config/schema/GameRuntimeEnumSchema.ts";
 
 export const SerakkiBuildSchema = z
 	.object({
-		mode: GameRuntimeEnumSchema,
+		mode: z.enum([
+			"game",
+			"mini",
+		]),
 	})
 	.strict()
 	.meta({

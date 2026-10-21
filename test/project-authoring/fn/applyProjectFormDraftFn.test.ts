@@ -11,7 +11,6 @@ describe("applyProjectFormDraftFn", () => {
 		const baseline = readProjectFormValuesFn(boardSpaceProject);
 		const draft = structuredClone(baseline);
 		draft.title = "Local title";
-		draft.runtime = "game";
 		draft.board.width = 7;
 		draft.avatars["avatar-01"] = "local-avatar";
 		draft.start.currentSpace = 1;
@@ -105,7 +104,6 @@ describe("applyProjectFormDraftFn", () => {
 		expect(result.config.meta).toMatchObject({
 			id: "agent-id",
 			title: "Local title",
-			runtime: "game",
 			introduction: "Agent introduction",
 			board: {
 				width: 7,
@@ -183,7 +181,6 @@ describe("applyProjectFormDraftFn", () => {
 			},
 		];
 		const canonical = serializeGameConfigFn(boardSpaceProject.config);
-		canonical.meta.runtime = "game";
 		canonical.resources.icon = "external-icon";
 		draft.icon = "local-icon";
 		canonical.templates = [
@@ -209,7 +206,6 @@ describe("applyProjectFormDraftFn", () => {
 			baseline,
 		);
 
-		expect(result.config.meta.runtime).toBe("game");
 		expect(result.config.resources.icon).toBe("local-icon");
 		expect(result.config.templates?.map(({ uid }) => uid)).toEqual([
 			"second",

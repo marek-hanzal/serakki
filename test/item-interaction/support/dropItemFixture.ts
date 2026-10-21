@@ -10,7 +10,6 @@ export const configInput = {
 		hero: "hero",
 	},
 	meta: {
-		runtime: "mini",
 		id: "game:drop-item",
 		title: "Drop item",
 		board: {

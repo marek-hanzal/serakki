@@ -116,7 +116,6 @@ const config = GameConfigSchema.parse({
 		hero: "tile",
 	},
 	meta: {
-		runtime: "mini",
 		id: "main-surface",
 		title: "Main Surface",
 		board: {

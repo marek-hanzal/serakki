@@ -1,6 +1,5 @@
 import { z } from "zod";
 import { PackChannelSchema } from "./PackChannelSchema";
-import { GameRuntimeEnumSchema } from "~/game-config/schema/GameRuntimeEnumSchema";
 import { IdSchema } from "~/game-value/schema/IdSchema";
 import { VersionSchema } from "~/game-version/schema/VersionSchema";
 
@@ -22,7 +21,6 @@ export const PackCatalogSchema = z
 					"This namespace is reserved for channel metadata.",
 				),
 				title: z.string().min(1),
-				runtime: GameRuntimeEnumSchema,
 				version: VersionSchema,
 				hash: hashSchema,
 				packUrl: z.url(),

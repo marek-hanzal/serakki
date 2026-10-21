@@ -14,7 +14,6 @@ export const importGameDirectoryFileFx = Effect.fn("importGameDirectoryFileFx")(
 		packageId: imported.packageId,
 		contentHash: imported.contentHash,
 		title: imported.title,
-		runtime: imported.runtime,
 		iconUrl: imported.iconUrl,
 		version: imported.version,
 		serakki: imported.serakki,

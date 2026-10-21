@@ -32,7 +32,6 @@ describe("GameDirectorySelector pending actions", () => {
 					packageId: "package:local",
 					contentHash: "b".repeat(64),
 					title: "Local package",
-					runtime: "mini" as const,
 					version: "1.0",
 					serakki: "1",
 					projectRevision: 1,

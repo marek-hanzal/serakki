@@ -6,12 +6,6 @@ import { GameDirectoryStorage } from "~/game-catalog/service/GameDirectoryStorag
 import { SerakkiAppVersion } from "~shared/SerakkiAppMetadata";
 import { testGameDirectoryConfig } from "~test/game-directory-support/fx/testGameDirectoryConfig";
 
-vi.mock("~/application-build/constant/SerakkiBuild", () => ({
-	SerakkiBuild: {
-		mode: "mini",
-	},
-}));
-
 const createFileFn = (
 	packageId: string,
 	props: Partial<GameDirectoryStorage.InstalledFile> = {},
@@ -20,7 +14,6 @@ const createFileFn = (
 	filename: `${encodeURIComponent(packageId)}.directory`,
 	contentHash: "a".repeat(64),
 	title: "Package",
-	runtime: "mini" as const,
 	version: "1.0",
 	serakki: SerakkiAppVersion,
 	projectRevision: 1,
@@ -46,17 +39,16 @@ const createStorageFn = (
 });
 
 describe("loadGameDirectoryFx", () => {
-	it("rejects Game content supplied by an alternative host and releases its native lease", async () => {
-		const packageId = "package:game-in-mini";
+	it("rejects an invalid host config and releases its resource session", async () => {
+		const packageId = "package:invalid-host-config";
 		const releaseResourcesFx = vi.fn(() => Effect.void);
 		const file = createFileFn(packageId, {
-			resourceSessionId: "rejected-game-lease",
+			resourceSessionId: "rejected-config-session",
 			config: {
 				...testGameDirectoryConfig,
 				meta: {
 					...testGameDirectoryConfig.meta,
-					id: packageId,
-					runtime: "game",
+					id: "another-package",
 				},
 			},
 		});
@@ -75,14 +67,14 @@ describe("loadGameDirectoryFx", () => {
 					),
 				),
 			),
-		).rejects.toThrow("requires the Game runtime");
+		).rejects.toThrow("is not registered");
 		expect(releaseResourcesFx).toHaveBeenCalledExactlyOnceWith([
-			"rejected-game-lease",
+			"rejected-config-session",
 		]);
 	});
 
-	it("falls back from a Game user override to Mini content in the bundled installation", async () => {
-		const packageId = "package:runtime-fallback";
+	it("prefers the valid user override over the bundled installation", async () => {
+		const packageId = "package:user-override";
 		const loaded = await Effect.runPromise(
 			Effect.scoped(
 				loadGameDirectoryFx({
@@ -101,7 +93,7 @@ describe("loadGameDirectoryFx", () => {
 									meta: {
 										...testGameDirectoryConfig.meta,
 										id: packageId,
-										runtime: "game",
+										title: "User override",
 									},
 								},
 							}),
@@ -110,8 +102,8 @@ describe("loadGameDirectoryFx", () => {
 				),
 			),
 		);
-		expect(loaded.descriptor.source).toBe("bundled");
-		expect(loaded.payload.config.meta.runtime).toBe("mini");
+		expect(loaded.descriptor.source).toBe("user");
+		expect(loaded.payload.config.meta.title).toBe("User override");
 	});
 
 	it("falls back from an invalid user record to the bundled installation", async () => {
@@ -197,7 +189,8 @@ describe("loadGameDirectoryFx", () => {
 				expect(exit.cause.reasons).toHaveLength(1);
 				const defect = exit.cause.reasons[0];
 				if (!Cause.isDieReason(defect)) throw new Error("Missing cleanup defect");
-				if (!Cause.isCause(defect.defect)) throw new Error("Missing complete release Cause");
+				if (!Cause.isCause(defect.defect))
+					throw new Error("Missing complete release Cause");
 				expect(defect.defect.reasons).toMatchObject(
 					cause.reasons.map(({ annotations: _, ...reason }) => reason),
 				);

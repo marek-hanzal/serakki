@@ -17,9 +17,11 @@ These are behavior and lifecycle edges. Catalog descriptors are projections, not
 
 ## Admission and registration
 
-Bundled `default/` designates the default slot. Additional games live under `additional/<encoded packageId>/`. Identity comes only from compiled `config.meta.id`. Duplicate identities within one source reject admission; a registered external directory overrides the matching bundled identity and inherits its default designation. A different game cannot become default merely by registration.
+Bundled `default/` designates the default slot. Additional games live under `additional/<encoded packageId>/`. Identity comes only from compiled `config.meta.id`. Full Serakki discovers additional games and external registrations. Duplicate identities within one source reject admission; a registered external directory overrides the matching bundled identity and inherits its default designation. A different game cannot become default merely by registration.
 
-External registration records only root paths in `game/games/directories.json`; it copies no game files. Removing a registration preserves the selected source directory. Runtime admission rejects Game content in Mini before load. Compiled-config semantics and typed references use common pack admission; media bodies remain opaque until consumed.
+The immutable Mini build mode reads only `default/`, independently of its package ID. It does not read additional slots or the external registration file, and rejects import/removal before filesystem writes. Direct package reads therefore cannot bypass the bundled slot or select a same-ID external override. A missing default has no fallback to other content. Shared pack-schema admission remains edition-independent.
+
+External registration records only root paths in `game/games/directories.json`; it copies no game files. Removing a registration preserves the selected source directory. Pack admission is independent of application edition; authored configs and catalog descriptors carry no runtime target. Compiled-config semantics and typed references use common pack admission; media bodies remain opaque until consumed.
 
 ## Resource lifetime
 

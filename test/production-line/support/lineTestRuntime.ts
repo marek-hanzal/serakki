@@ -6,7 +6,6 @@ export const lineTestConfig = GameConfigSchema.parse({
 		hero: "hero",
 	},
 	meta: {
-		runtime: "mini",
 		id: "game:line-test",
 		title: "Line test",
 		board: {

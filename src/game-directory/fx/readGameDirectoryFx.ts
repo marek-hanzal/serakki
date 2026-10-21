@@ -1,17 +1,14 @@
 import { createHash } from "node:crypto";
 import { Effect, FileSystem, Path } from "effect";
-import type { GameRuntimeEnumSchema } from "~/game-config/schema/GameRuntimeEnumSchema";
 import { GamePackSchema } from "~/game-pack/schema/GamePackSchema";
 import { admitGamePackFx } from "~/game-pack/fx/admitGamePackFx";
 import { readGameResourcePathFn } from "~/game-config-resource/fn/readGameResourcePathFn";
 import type { GameDirectory } from "../type/GameDirectory";
-import { admitGameRuntimeFx } from "./admitGameRuntimeFx";
 
 export namespace readGameDirectoryFx {
 	export interface Props {
 		readonly input: string;
 		readonly expectedPackageId?: string;
-		readonly runtime?: GameRuntimeEnumSchema.Type;
 	}
 }
 
@@ -19,7 +16,6 @@ export namespace readGameDirectoryFx {
 export const readGameDirectoryFx = Effect.fn("readGameDirectoryFx")(function* ({
 	input,
 	expectedPackageId,
-	runtime,
 }: readGameDirectoryFx.Props) {
 	const fileSystem = yield* FileSystem.FileSystem;
 	const path = yield* Path.Path;
@@ -42,7 +38,6 @@ export const readGameDirectoryFx = Effect.fn("readGameDirectoryFx")(function* ({
 					}),
 	});
 	const diagnostics = yield* admitGamePackFx(pack);
-	if (runtime !== undefined) yield* admitGameRuntimeFx(runtime, pack.config.meta.runtime);
 	if (expectedPackageId !== undefined && expectedPackageId !== pack.projectId)
 		return yield* Effect.fail(
 			new Error(

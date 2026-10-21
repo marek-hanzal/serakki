@@ -22,7 +22,6 @@ const catalogs: readonly PackCatalogSchema.Type[] = (
 		{
 			projectId: `${channel}-game`,
 			title: "Published game",
-			runtime: "mini",
 			version: "1.0",
 			hash: "a".repeat(64),
 			packUrl: `https://${channel}.example.test/${channel}-game/pack.json`,

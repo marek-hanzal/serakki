@@ -69,7 +69,6 @@ export const mountMainMenuNavigationFn = async ({
 				packageId: "alpha",
 				contentHash: "a".repeat(64),
 				title: "Alpha",
-				runtime: "mini" as const,
 				version: "1.0",
 				serakki: "0.5.2",
 				projectRevision: 1,

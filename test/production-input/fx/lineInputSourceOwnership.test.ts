@@ -43,7 +43,6 @@ const config = GameConfigSchema.parse({
 		hero: "hero",
 	},
 	meta: {
-		runtime: "mini",
 		id: "game:line-input-source-ownership",
 		title: "Line input source ownership",
 		board: {

@@ -278,7 +278,6 @@ beforeEach(() => {
 	state.canonical = {
 		config: prepareGameConfigFn({
 			meta: {
-				runtime: "mini",
 				id: "studio-test",
 				title: "Studio test",
 				board: {

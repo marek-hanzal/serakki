@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { GameRuntimeEnumSchema } from "~/game-config/schema/GameRuntimeEnumSchema";
+import { SerakkiBuildSchema } from "~/application-build/schema/SerakkiBuildSchema";
 import { PackChannelSchema } from "~/pack-catalog/schema/PackChannelSchema";
 import { WebDeploymentSchema } from "./WebDeploymentSchema";
 
@@ -15,7 +15,7 @@ const originSchema = z.url().refine((value) => {
 
 export const WebBuildInputSchema = z.strictObject({
 	environment: WebDeploymentSchema.shape.environment,
-	mode: GameRuntimeEnumSchema,
+	mode: SerakkiBuildSchema.shape.mode,
 	origins: z.strictObject({
 		site: originSchema,
 		cdn: originSchema,

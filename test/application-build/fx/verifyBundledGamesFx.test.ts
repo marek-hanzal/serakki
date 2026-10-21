@@ -41,7 +41,6 @@ const prepareFn = async (withAdditional = false) => {
 		stageBundledGamesFx({
 			source: sources[0]!,
 			additional: sources.slice(1),
-			runtime: "game",
 			outputDirectory: output,
 		}).pipe(Effect.provide(NodeServices.layer)),
 	);

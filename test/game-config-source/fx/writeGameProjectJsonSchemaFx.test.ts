@@ -40,7 +40,6 @@ describe("writeGameProjectJsonSchemaFx", () => {
 				config: {
 					items: {},
 					meta: {
-						runtime: "mini",
 						id: "schema-test",
 						title: "Schema test",
 						board: {

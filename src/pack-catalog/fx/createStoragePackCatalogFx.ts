@@ -167,7 +167,6 @@ export const createStoragePackCatalogFx = Effect.fn("createStoragePackCatalogFx"
 										return {
 											projectId: pack.projectId,
 											title: pack.config.meta.title,
-											runtime: pack.config.meta.runtime,
 											version: pack.version,
 											hash,
 											packUrl,

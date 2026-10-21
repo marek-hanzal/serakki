@@ -51,7 +51,6 @@ const setupFn = async (installedMajor?: number) => {
 					{
 						packageId: project.projectId,
 						title: "Installed",
-						runtime: "mini" as const,
 						version: `${installedMajor}.0`,
 						contentHash: "a".repeat(64),
 						projectRevision: project.revision,
@@ -67,7 +66,6 @@ const setupFn = async (installedMajor?: number) => {
 				const descriptor: GameDirectoryDescriptor = {
 					packageId: project.projectId,
 					title: "Installed",
-					runtime: "mini" as const,
 					version: layout.version,
 					contentHash: layout.contentHash,
 					projectRevision: layout.projectRevision,

@@ -62,7 +62,6 @@ export const configFn = (items: Record<string, unknown>, extra: Record<string, u
 			hero: "hero",
 		},
 		meta: {
-			runtime: "mini",
 			id: "graph-test",
 			title: "Graph test",
 			board: {

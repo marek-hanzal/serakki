@@ -95,9 +95,9 @@ it("captures exact game identity and resources for the requesting HTTP client an
 	);
 	const games = await Effect.runPromise(
 		createFilesystemGameDirectoryCatalogFx({
+			mode: "game",
 			bundledRoot: join(root, "bundled"),
 			userRoot: join(root, "catalog"),
-			runtime: "game",
 			apiBaseUrl: "http://localhost/api",
 		}).pipe(Effect.provide(NodeServices.layer)),
 	);
@@ -163,9 +163,9 @@ it("retires a stale acquisition without releasing a successor from the same HTTP
 	);
 	const games = await Effect.runPromise(
 		createFilesystemGameDirectoryCatalogFx({
+			mode: "game",
 			bundledRoot: join(root, "bundled"),
 			userRoot: join(root, "catalog"),
-			runtime: "game",
 			apiBaseUrl: "http://localhost/api",
 		}).pipe(Effect.provide(NodeServices.layer)),
 	);

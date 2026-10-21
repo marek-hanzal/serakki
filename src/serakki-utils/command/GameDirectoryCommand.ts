@@ -10,15 +10,10 @@ const StageCommand = Command.make(
 		source: Argument.Directory("source"),
 		additional: Flag.Directory("additional").pipe(Flag.atLeast(0)),
 		outputDirectory: Flag.String("output"),
-		runtime: Flag.Literals("runtime", [
-			"game",
-			"mini",
-		]),
 	},
-	({ source, additional, outputDirectory, runtime }) =>
+	({ source, additional, outputDirectory }) =>
 		Effect.gen(function* () {
 			const staged = yield* stageBundledGamesFx({
-				runtime,
 				source,
 				additional,
 				outputDirectory,
@@ -50,7 +45,7 @@ const VerifyCommand = Command.make(
 		}),
 ).pipe(
 	Command.withDescription(
-		"Verify prepared bundled game identities, runtime and media integrity.",
+		"Verify prepared bundled game identities, distribution layout and media integrity.",
 	),
 );
 

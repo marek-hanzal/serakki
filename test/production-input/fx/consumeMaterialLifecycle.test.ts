@@ -81,7 +81,6 @@ const config = GameConfigSchema.parse({
 		hero: "hero",
 	},
 	meta: {
-		runtime: "mini",
 		id: "game:consume-material-lifecycle",
 		title: "Consume material lifecycle",
 		board: {

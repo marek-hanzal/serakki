@@ -12,7 +12,6 @@ it("pins one storage for default catalog mutations and their recovery reads desp
 		filename: "selected.directory",
 		contentHash: "a".repeat(64),
 		title: "Selected",
-		runtime: "mini" as const,
 		version: "1.0",
 		serakki: SerakkiAppVersion,
 		projectRevision: 1,

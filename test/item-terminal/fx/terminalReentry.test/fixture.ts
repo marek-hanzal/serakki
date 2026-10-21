@@ -77,7 +77,6 @@ export const createConfigFn = ({
 			hero: "hero",
 		},
 		meta: {
-			runtime: "mini",
 			id: "terminal-reentry",
 			title: "Terminal reentry",
 			board: {

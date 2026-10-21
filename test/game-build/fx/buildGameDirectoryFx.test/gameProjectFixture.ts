@@ -10,7 +10,6 @@ export const writeGameProjectFixtureFx = Effect.fn("writeGameProjectFixtureFx")(
 	const input = yield* fileSystem.makeTempDirectoryScoped();
 	const config = GameConfigSchema.parse({
 		meta: {
-			runtime: "mini",
 			id: "project-game",
 			title: "Project game",
 			board: {

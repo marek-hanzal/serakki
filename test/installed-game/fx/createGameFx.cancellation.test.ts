@@ -24,7 +24,6 @@ it.effect(
 				filename: "test-game",
 				contentHash: "a".repeat(64),
 				title: config.meta.title,
-				runtime: "mini",
 				version: "1.0",
 				serakki: SerakkiAppVersion,
 				projectRevision: 1,

@@ -21,6 +21,7 @@ import { DiagnosticsFilesAvailabilityAtom } from "~/application-diagnostics/atom
 import * as AsyncResult from "effect/reactivity/AsyncResult";
 import { ExportDiagnosticsAtom } from "~/application-diagnostics/atom/ExportDiagnosticsAtom";
 import { serakkiIdentity } from "~/serakki-brand/constant/serakkiIdentity";
+import { SerakkiBuild } from "~/application-build/constant/SerakkiBuild";
 
 export const Route = createFileRoute("/desktop/_launcher/main-menu")({
 	staleTime: 0,
@@ -180,17 +181,19 @@ export const Route = createFileRoute("/desktop/_launcher/main-menu")({
 						);
 					}}
 				>
-					<ButtonLink
-						data-action="open my games"
-						disabled={navigation.blocked}
-						onClick={(event) => {
-							if (!navigation.canNavigateFn()) event.preventDefault();
-						}}
-						to="/desktop/games"
-						className="main-menu-tinted-action rounded-xl"
-					>
-						<Tx label="My Games" />
-					</ButtonLink>
+					{SerakkiBuild.mode === "game" ? (
+						<ButtonLink
+							data-action="open my games"
+							disabled={navigation.blocked}
+							onClick={(event) => {
+								if (!navigation.canNavigateFn()) event.preventDefault();
+							}}
+							to="/desktop/games"
+							className="main-menu-tinted-action rounded-xl"
+						>
+							<Tx label="My Games" />
+						</ButtonLink>
+					) : null}
 					<ButtonLink
 						data-action="open settings"
 						disabled={navigation.blocked}

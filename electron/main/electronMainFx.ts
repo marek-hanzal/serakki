@@ -4,8 +4,8 @@ import { createBackendClientsFx } from "~/application-backend/fx/createBackendCl
 import type { BackendClient } from "~/application-backend/type/BackendClient";
 import { createLocalBackendFx } from "~/application-backend/fx/createLocalBackendFx";
 import { createFilesystemGameDirectoryCatalogFx } from "~/game-catalog/fx/createFilesystemGameDirectoryCatalogFx";
-import { createFilesystemGameSaveFilesFx } from "~/game-persistence/fx/createFilesystemGameSaveFilesFx";
 import { SerakkiBuild } from "~/application-build/constant/SerakkiBuild";
+import { createFilesystemGameSaveFilesFx } from "~/game-persistence/fx/createFilesystemGameSaveFilesFx";
 import { importStudioResourceFilesFx } from "./studio-project/importStudioResourceFilesFx";
 import { ProjectRepositoryError } from "~/project-authoring/error/ProjectRepositoryError";
 import { registerBackendClientIpcFx } from "./registerBackendClientIpcFx";
@@ -327,7 +327,7 @@ export const electronMainFx = Effect.fn("electronMainFx")(function* () {
 		notifyProjectChangedFn,
 	});
 	const games = yield* createFilesystemGameDirectoryCatalogFx({
-		runtime: SerakkiBuild.mode,
+		mode: SerakkiBuild.mode,
 		apiBaseUrl: `${localServer.origin}/api`,
 		bundledRoot: app.isPackaged
 			? join(process.resourcesPath, "game")

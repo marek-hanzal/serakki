@@ -17,7 +17,6 @@ export const projectFn = (
 	];
 	const config = GameConfigSchema.parse({
 		meta: {
-			runtime: "mini",
 			id: "graph",
 			title: "Graph",
 			board: {

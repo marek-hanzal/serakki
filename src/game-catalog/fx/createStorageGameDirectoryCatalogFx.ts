@@ -47,7 +47,6 @@ const describeGameFn = (
 		overridesBundled: false,
 		contentHash: hash,
 		title: pack.config.meta.title,
-		runtime: pack.config.meta.runtime,
 		...(icon === undefined
 			? {}
 			: {

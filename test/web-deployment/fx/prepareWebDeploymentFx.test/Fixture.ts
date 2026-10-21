@@ -20,7 +20,6 @@ export const manifestFn = (id: string, media: string, size = Buffer.byteLength(m
 			meta: {
 				id,
 				title: id,
-				runtime: "mini",
 				board: {
 					width: 1,
 					height: 1,

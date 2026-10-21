@@ -163,7 +163,7 @@ jobs:
       - name: Build and verify canonical game directory
         run: |
           ./Argcfile.sh build-game --project "game/${{ matrix.game.project }}"
-          ./Argcfile.sh utils -- game-directory stage "game/${{ matrix.game.project }}/build" --runtime "${{ matrix.game.mode }}" --output .out/desktop/game
+          ./Argcfile.sh utils -- game-directory stage "game/${{ matrix.game.project }}/build" --output .out/desktop/game
       - name: Archive the canonical game directory
         run: |
           test -f .out/desktop/game/default/pack.json
@@ -236,7 +236,7 @@ jobs:
           test -f "$additional/pack.json"
       - name: Stage the canonical game directories
         run: |
-          arguments=(game-directory stage "$GITHUB_WORKSPACE/.release/game/default" --runtime "${{ matrix.game.mode }}" --output .out/desktop/game)
+          arguments=(game-directory stage "$GITHUB_WORKSPACE/.release/game/default" --output .out/desktop/game)
           if [[ "${{ matrix.game.mode }}" == game ]]; then
             arguments+=(--additional "$GITHUB_WORKSPACE/.release/additional/mini")
           fi

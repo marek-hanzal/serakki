@@ -43,7 +43,6 @@ export const createTemporaryMaterialLifecycleTestConfig = (runtimeMs = 1_000) =>
 			hero: "hero",
 		},
 		meta: {
-			runtime: "mini",
 			id: "game:temporary-material-lifecycle",
 			title: "Temporary material lifecycle",
 			board: {

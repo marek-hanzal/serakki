@@ -285,12 +285,12 @@ of Vite's development/production mode. Missing or invalid compiled mode metadata
 The release workflow transports compiled output and canonical game directories
 using TAR, preserving file modes. Linux compiles each application mode once and
 builds each canonical game once into its project build directory. Prepare admits
-that directory against the explicit mode before archiving its staged bytes. Full
+that directory before archiving its staged bytes. Full
 packaging reuses the transferred Mini directory; no platform job rebuilds game content. Native jobs explicitly stage those directories
-through `argc utils -- game-directory stage <source> --runtime <game|mini> --output .out/desktop/game`,
+through `argc utils -- game-directory stage <source> --output .out/desktop/game`,
 with `--additional <mini-source>` for full Serakki; no authored project is needed.
 Packaging verifies entrypoints, the exact CLI version, bundle layout, package
-identities, runtime compatibility with that compiled mode and media integrity before
+identities, distribution layout for that compiled mode and media integrity before
 invoking the native packager, then byte-compares the packaged games and legal documents.
 The build also copies
 the canonical `EULA.md` and `PRIVACY.md` unchanged into `.out/desktop/legal/`.

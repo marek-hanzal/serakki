@@ -28,25 +28,25 @@ Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
 
 it.each([
 	{
-		runtime: "game",
+		edition: "game",
 		channel: "premium",
 		feature: "serakki",
 		desktop: "desktop-serakki",
 		packageId: "My / exact.pack?#",
 	},
 	{
-		runtime: "mini",
+		edition: "mini",
 		channel: "public",
 		feature: "mini",
 		desktop: "desktop-mini",
 		packageId: "serakki-mini",
 	},
 ] as const)(
-	"starts the selected owned $runtime pack with existing edition grants, without preloading another Game",
-	async ({ runtime, channel, feature, desktop, packageId }) => {
+	"starts the selected owned $edition pack with existing edition grants, without preloading another Game",
+	async ({ edition, channel, feature, desktop, packageId }) => {
 		const grants: string[] = [
 			desktop,
-			runtime === "mini" ? "serapack-mini" : `serapack-${packageId}`,
+			edition === "mini" ? "serapack-mini" : `serapack-${packageId}`,
 		];
 		const readFn = vi.fn(
 			() =>
@@ -62,7 +62,6 @@ it.each([
 									{
 										projectId: packageId,
 										title: "Exact pack",
-										runtime,
 										version: "1.0",
 										hash: "a".repeat(64),
 										packUrl: "https://premium.test/selected/pack.json",

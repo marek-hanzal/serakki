@@ -31,7 +31,6 @@ export const config = GameConfigSchema.parse({
 		hero: "hero",
 	},
 	meta: {
-		runtime: "mini",
 		id: "expired-input",
 		title: "Expired input",
 		board: {

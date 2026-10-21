@@ -155,7 +155,6 @@ export const createRootSource = ({
 				hero: "hero",
 			},
 			meta: {
-				runtime: "mini",
 				id: "game:test",
 				title: "Test",
 				board: {

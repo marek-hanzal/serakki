@@ -43,7 +43,6 @@ const config = GameConfigSchema.parse({
 		hero: "hero",
 	},
 	meta: {
-		runtime: "mini",
 		id: "game:release-owner-inputs",
 		title: "Release owner inputs",
 		board: {

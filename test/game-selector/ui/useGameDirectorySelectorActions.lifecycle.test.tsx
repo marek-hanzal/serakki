@@ -69,7 +69,6 @@ const descriptor = (packageId: string): GameDirectoryDescriptor => ({
 	packageId,
 	contentHash: "a".repeat(64),
 	title: packageId,
-	runtime: "mini",
 	version: "1.0",
 	serakki: "1",
 	projectRevision: 1,

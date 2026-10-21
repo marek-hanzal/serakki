@@ -112,9 +112,7 @@ export const useMyCatalogController = ({
 		const mini = pack.projectId === "serakki-mini" && pack.channel === "public";
 		const playable = mini
 			? features.has("mini") && features.has("serapack-mini")
-			: pack.runtime === "game" &&
-				features.has("serakki") &&
-				features.has(`serapack-${pack.projectId}`);
+			: features.has("serakki") && features.has(`serapack-${pack.projectId}`);
 		return {
 			pack,
 			playable,

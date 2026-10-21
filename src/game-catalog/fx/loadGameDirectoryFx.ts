@@ -3,7 +3,6 @@ import { Cause, Effect, Option, Result } from "effect";
 import { readExactCauseFailureFn } from "~/application-diagnostics/fn/readExactCauseFailureFn";
 import { GameDirectoryStorage } from "~/game-catalog/service/GameDirectoryStorage";
 import { readGameDirectoryCandidatesFx } from "~/game-catalog/fx/readGameDirectoryCandidatesFx";
-import { SerakkiBuild } from "~/application-build/constant/SerakkiBuild";
 
 export namespace loadGameDirectoryFx {
 	export interface Props {
@@ -39,7 +38,7 @@ export const loadGameDirectoryFx = Effect.fn("loadGameDirectoryFx")(function* ({
 				}),
 			);
 		});
-		const loaded = yield* readGameDirectoryCandidatesFx(candidates, SerakkiBuild.mode);
+		const loaded = yield* readGameDirectoryCandidatesFx(candidates);
 		if (loaded === undefined) {
 			return yield* Effect.fail(new Error(`Game ${packageId} is not registered.`));
 		}

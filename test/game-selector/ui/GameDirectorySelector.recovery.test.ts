@@ -21,7 +21,6 @@ describe("GameDirectorySelector action recovery", () => {
 			packageId: "package:imported",
 			contentHash: "c".repeat(64),
 			title: "Imported package",
-			runtime: "mini" as const,
 			version: "1.0",
 			serakki: "1",
 			projectRevision: 1,

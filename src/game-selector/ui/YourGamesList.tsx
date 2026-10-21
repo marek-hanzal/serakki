@@ -5,17 +5,8 @@ import type { MouseEvent, ReactNode } from "react";
 import { useGamePreviewController } from "~/game-selector/ui/useGamePreviewController";
 import { AnimatePresence, motion } from "motion/react";
 import type { useGameDirectorySelectorActions } from "~/game-selector/ui/useGameDirectorySelectorActions";
-import {
-	FolderKanban,
-	FolderOpen,
-	FolderX,
-	LoaderCircle,
-	LockKeyhole,
-	Play,
-	Trash2,
-} from "lucide-react";
+import { FolderKanban, FolderOpen, FolderX, LoaderCircle, Play, Trash2 } from "lucide-react";
 
-import { SerakkiBuild } from "~/application-build/constant/SerakkiBuild";
 import { readDataUiFn } from "~/ui/fn/readDataUiFn";
 import { formatVersionFn } from "~/game-version/fn/formatVersionFn";
 import type { ProjectCandidateSchema } from "~/project-authoring/schema/ProjectCandidateSchema";
@@ -200,14 +191,12 @@ const GameDirectoryCardContent = ({
 	directory,
 	blocked,
 	readBlockedFn,
-	locked,
 	onRemoveFn,
 	navigation,
 }: {
 	readonly directory: GameDirectoryDescriptor;
 	readonly blocked: boolean;
 	readonly readBlockedFn?: () => boolean;
-	readonly locked: boolean;
 	readonly onRemoveFn?: (packageId: string) => void;
 	readonly navigation?: YourGamesList.Navigation;
 }) => (
@@ -215,7 +204,7 @@ const GameDirectoryCardContent = ({
 		<CatalogOpenLink
 			id={directory.packageId}
 			kind="game"
-			blocked={blocked || locked}
+			blocked={blocked}
 			readBlockedFn={readBlockedFn}
 			navigation={navigation}
 		>
@@ -223,17 +212,6 @@ const GameDirectoryCardContent = ({
 				iconUrl={directory.iconUrl}
 				kind="directory"
 			/>
-			{locked ? (
-				<div
-					className="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-surface/80"
-					data-ui="YourGamesCardLock"
-				>
-					<LockKeyhole className="size-12 text-muted" />
-					<span className="text-xs text-muted">
-						<Tx label="Available in full Serakki" />
-					</span>
-				</div>
-			) : null}
 			<div className="absolute inset-x-4 top-4 z-1 flex items-baseline gap-3 text-shadow-caption">
 				<h2
 					className="min-w-0 flex-1 truncate text-lg font-semibold"
@@ -289,8 +267,6 @@ export const YourGamesList = ({
 					...state.games,
 				].sort(
 					(left, right) =>
-						Number(SerakkiBuild.mode === "mini" && left.runtime === "game") -
-							Number(SerakkiBuild.mode === "mini" && right.runtime === "game") ||
 						left.title.localeCompare(right.title) ||
 						left.packageId.localeCompare(right.packageId),
 				)
@@ -334,7 +310,7 @@ export const YourGamesList = ({
 				<>
 					{state.type === "loading" ? (
 						<article
-							className="group/game relative flex min-h-68 min-w-0 flex-col overflow-hidden rounded-3xl border border-line bg-surface-raised transition-[border-color,box-shadow] duration-180 ease-[ease] hover:border-accent hover:ring hover:ring-accent/25 data-[ui-locked=true]:opacity-65"
+							className="group/game relative flex min-h-68 min-w-0 flex-col overflow-hidden rounded-3xl border border-line bg-surface-raised transition-[border-color,box-shadow] duration-180 ease-[ease] hover:border-accent hover:ring hover:ring-accent/25"
 							data-ui="YourGamesCatalogPending"
 						>
 							<GamePreview
@@ -350,8 +326,6 @@ export const YourGamesList = ({
 					) : null}
 
 					{rows.map(({ key, directory }) => {
-						const locked =
-							SerakkiBuild.mode === "mini" && directory?.runtime === "game";
 						return (
 							<motion.article
 								key={key}
@@ -366,7 +340,7 @@ export const YourGamesList = ({
 										: false
 								}
 								animate={{
-									opacity: locked ? 0.65 : 1,
+									opacity: 1,
 									scale: 1,
 									y: 0,
 								}}
@@ -376,17 +350,13 @@ export const YourGamesList = ({
 										duration: 0.4,
 									},
 								}}
-								className="group/game relative flex min-h-68 min-w-0 flex-col overflow-hidden rounded-3xl border border-line bg-surface-raised transition-[border-color,box-shadow] duration-180 ease-[ease] hover:border-accent hover:ring hover:ring-accent/25 data-[ui-locked=true]:opacity-65"
+								className="group/game relative flex min-h-68 min-w-0 flex-col overflow-hidden rounded-3xl border border-line bg-surface-raised transition-[border-color,box-shadow] duration-180 ease-[ease] hover:border-accent hover:ring hover:ring-accent/25"
 								data-row-kind={directory === undefined ? undefined : "directory"}
-								{...readDataUiFn({
-									dataUi:
-										directory === undefined
-											? "YourGamesImportPending"
-											: "YourGamesRow",
-									state: {
-										locked,
-									},
-								})}
+								data-ui={
+									directory === undefined
+										? "YourGamesImportPending"
+										: "YourGamesRow"
+								}
 							>
 								<AnimatePresence initial={false}>
 									{directory === undefined ? (
@@ -424,7 +394,6 @@ export const YourGamesList = ({
 												directory={directory}
 												blocked={blocked}
 												readBlockedFn={readBlockedFn}
-												locked={locked}
 												onRemoveFn={onRemoveGameDirectoryFn}
 												navigation={navigation}
 											/>
@@ -481,7 +450,7 @@ export const YourGamesList = ({
 					) : (
 						<article
 							key={candidate.project.projectId}
-							className="group/game relative flex min-h-68 min-w-0 flex-col overflow-hidden rounded-3xl border border-line bg-surface-raised transition-[border-color,box-shadow] duration-180 ease-[ease] hover:border-accent hover:ring hover:ring-accent/25 data-[ui-locked=true]:opacity-65"
+							className="group/game relative flex min-h-68 min-w-0 flex-col overflow-hidden rounded-3xl border border-line bg-surface-raised transition-[border-color,box-shadow] duration-180 ease-[ease] hover:border-accent hover:ring hover:ring-accent/25"
 							data-ui="YourGamesRow"
 							data-row-kind="project"
 						>

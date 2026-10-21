@@ -12,6 +12,7 @@ import { RendererLifecycleOwnerAtom } from "~/application-runtime/atom/RendererL
 import { CatalogAtom } from "~/game-catalog/atom/CatalogAtom";
 import type { GameSaveStorage } from "~/game-persistence/service/GameSaveStorage";
 import { MainMenuExitCommandAtom } from "~/launcher/atom/MainMenuExitCommandAtom";
+import { SerakkiBuild } from "~/application-build/constant/SerakkiBuild";
 
 export namespace useMainMenuNavigationController {
 	export interface Props {
@@ -168,6 +169,7 @@ export const useMainMenuNavigationController = ({
 					);
 				})
 				.with("g", () => {
+					if (SerakkiBuild.mode === "mini") return;
 					void startNavigationFn(event, () =>
 						router.navigate({
 							to: "/desktop/games",

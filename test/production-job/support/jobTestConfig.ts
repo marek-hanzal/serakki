@@ -42,7 +42,6 @@ export const createJobTestConfig = (maxQueueSize = 2, runtimeMs = 1_000) =>
 			hero: "hero",
 		},
 		meta: {
-			runtime: "mini",
 			id: `game:job:${maxQueueSize}`,
 			title: "Job test",
 			board: {

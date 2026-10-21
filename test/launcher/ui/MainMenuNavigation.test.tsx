@@ -4,6 +4,14 @@ import { Effect, SubscriptionRef } from "effect";
 import { MainMenuExitCommandAtom } from "~/launcher/atom/MainMenuExitCommandAtom";
 import { expect, it, vi } from "vitest";
 import { mountMainMenuNavigationFn } from "./MainMenuNavigation.test/mountMainMenuNavigationFn";
+import type { SerakkiBuildSchema } from "~/application-build/schema/SerakkiBuildSchema";
+
+const build = vi.hoisted<SerakkiBuildSchema.Type>(() => ({
+	mode: "game",
+}));
+vi.mock("~/application-build/constant/SerakkiBuild", () => ({
+	SerakkiBuild: build,
+}));
 
 // The registry still owns real feature commands; only process-wide supervision is outside this UI proof.
 vi.mock("~/application-runtime/service/RendererRuntime", async (importOriginal) => {
@@ -23,6 +31,20 @@ const keyFn = (key: string) =>
 		cancelable: true,
 		bubbles: true,
 	});
+
+it("Mini has no My Games entry or shortcut while retaining ordinary menu navigation", async () => {
+	build.mode = "mini";
+	try {
+		const f = await mountMainMenuNavigationFn();
+		expect(f.host.querySelector('[data-action="open my games"]')).toBeNull();
+		await act(async () => window.dispatchEvent(keyFn("g")));
+		expect(f.navigation).not.toHaveBeenCalled();
+		await act(async () => window.dispatchEvent(keyFn("s")));
+		expect(f.router.state.location.pathname).toBe("/desktop/settings");
+	} finally {
+		build.mode = "game";
+	}
+});
 
 it("retires retained shortcuts on departure and does not reactivate them on another menu visit", async () => {
 	const f = await mountMainMenuNavigationFn();
