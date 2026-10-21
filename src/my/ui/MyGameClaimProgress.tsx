@@ -17,7 +17,7 @@ const steps = [
 	},
 	{
 		stage: "refreshing",
-		label: "Opening your game",
+		label: "Yay! It’s yours now.",
 	},
 ] as const;
 

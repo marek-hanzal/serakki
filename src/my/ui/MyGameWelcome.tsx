@@ -1,5 +1,6 @@
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, Play } from "lucide-react";
 import { readWebsiteImageSourceFn } from "~/site-playground/fn/readWebsiteImageSourceFn";
+import { LinkButtonLink } from "~/ui/ui/LinkButtonLink";
 import { PrimaryButtonLink } from "~/ui/ui/PrimaryButtonLink";
 import { MyGameLayout } from "./MyGameLayout";
 
@@ -23,17 +24,32 @@ export function MyGameWelcome({ edition }: { readonly edition: "mini" | "serakki
 					<p className="mt-6 max-w-100 text-lg leading-relaxed text-muted">
 						{mini
 							? "Serakki Mini is ready whenever you are. Your first discovery is waiting on the other side."
-							: "Your worlds, your rules. Explore Serakki, revisit Mini or make something of your own in Studio."}
+							: "Your worlds, your rules. Explore Serakki, discover Mini or make something of your own in Studio."}
 					</p>
-					<PrimaryButtonLink
-						className="mt-8 h-16 w-72 justify-between rounded-raised-action px-6 text-xl font-extrabold shadow-raised-action transition-[background,transform,box-shadow] duration-180 active:translate-y-1 active:shadow-raised-action-pressed"
-						data-action={`open ${edition} home`}
-						to={mini ? "/my/mini/home" : "/my/serakki/home"}
-						preload={false}
-					>
-						{mini ? "Explore Mini" : "Explore Serakki"}{" "}
-						<ArrowRight className="size-6 shrink-0" />
-					</PrimaryButtonLink>
+					<div className="mt-8 flex items-center justify-between gap-6">
+						<PrimaryButtonLink
+							className="h-16 w-72 shrink-0 justify-between rounded-raised-action px-6 text-xl font-extrabold shadow-raised-action transition-[background,transform,box-shadow] duration-180 active:translate-y-1 active:shadow-raised-action-pressed"
+							data-action={`open ${edition} home`}
+							to={mini ? "/my/mini/home" : "/my/serakki/home"}
+							preload={false}
+						>
+							{mini ? "Explore Mini" : "Explore Serakki"}{" "}
+							<ArrowRight className="size-6 shrink-0" />
+						</PrimaryButtonLink>
+						<LinkButtonLink
+							className="inline-flex shrink-0 items-center gap-2 text-sm"
+							data-action={`play ${edition}`}
+							to="/my/game/$packageId/board"
+							params={{
+								packageId: mini ? "serakki-mini" : "serakki",
+							}}
+							search={{}}
+							preload={false}
+						>
+							<Play className="size-4" />
+							Jump straight in
+						</LinkButtonLink>
+					</div>
 				</div>
 				<img
 					src={readWebsiteImageSourceFn(

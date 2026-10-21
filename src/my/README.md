@@ -145,7 +145,11 @@ visit still owns the Router location. An accepted departure revokes that navigat
 even while the retained Checkout finishes confirmation and reconciliation. Missing access remains a
 refresh-only retry and never starts another purchase. Welcome independently checks
 the same account projection and redirects missing access to Claim. It displays
-[`MyGameWelcome`](ui/MyGameWelcome.tsx) for Mini and links to Mini Home. Both product welcome pages remain available on repeat visits; existing ownership never redirects away from them.
+[`MyGameWelcome`](ui/MyGameWelcome.tsx) for Mini and links to Mini Home. Both product
+welcome pages also offer a smaller direct-play link to the existing Game Board route
+with the exact `serakki-mini` or `serakki` package ID and no preloading; Game retains
+its live access admission and saved-session lifecycle. Both product welcome pages
+remain available on repeat visits; existing ownership never redirects away from them.
 [`MyMiniHome`](ui/MyMiniHome.tsx) links its whole Mini card to the exact
 `serakki-mini` Game without preloading it. Its Serakki invitation projects the same
 entitlements accepted by Mini admission: runtime `serakki` links to the Serakki
