@@ -1,3 +1,4 @@
+import { useRouter, useRouterState } from "@tanstack/react-router";
 import { RegistryContext, useAtom, useAtomSet, useAtomValue } from "@effect/atom-react";
 import { Effect, Option } from "effect";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
@@ -33,6 +34,10 @@ export const useSettingsModel = ({
 	readonly onBackFx: Effect.Effect<void, unknown, never>;
 }): useSettingsModel.Output => {
 	const registry = useContext(RegistryContext);
+	const router = useRouter();
+	const navigationPending = useRouterState({
+		select: (state) => state.status === "pending",
+	});
 	const cheatAvailability = useCheatAvailability();
 	const windowModeAvailable = Option.isSome(
 		RendererRuntime.runSync(Effect.serviceOption(WindowModePreferences)),
@@ -41,7 +46,7 @@ export const useSettingsModel = ({
 	const sound = useAtomValue(SoundSettingsAtom);
 	const setSoundVolumeFn = useAtomSet(setSoundVolumeAtom);
 	const [commandState, runCommandFn] = useAtom(SettingsCommandAtom);
-	const blocked = commandState.kind === "pending";
+	const blocked = commandState.kind === "pending" || navigationPending;
 	// View callbacks retire together; accepted commands remain registry-owned.
 	const admission = useMemo(
 		() => ({
@@ -49,6 +54,7 @@ export const useSettingsModel = ({
 		}),
 		[
 			onBackFx,
+			router,
 			runCommandFn,
 		],
 	);
@@ -60,20 +66,27 @@ export const useSettingsModel = ({
 	}, [
 		admission,
 	]);
+	const canActFn = useCallback(
+		() => admission.active && router.state.status !== "pending",
+		[
+			admission,
+			router,
+		],
+	);
 	const goBackFn = useCallback(() => {
-		if (!admission.active) return;
+		if (!canActFn()) return;
 		runCommandFn({
 			action: "exit",
 			runFx: onBackFx,
 		});
 	}, [
-		admission,
+		canActFn,
 		onBackFx,
 		runCommandFn,
 	]);
 	useEffect(() => {
 		const onKeyDownFn = (event: KeyboardEvent) => {
-			if (event.key !== "Escape" || !admission.active) return;
+			if (event.key !== "Escape" || !canActFn()) return;
 			if (registry.get(SettingsCommandAtom).kind === "pending") return;
 			event.preventDefault();
 			goBackFn();
@@ -81,7 +94,7 @@ export const useSettingsModel = ({
 		window.addEventListener("keydown", onKeyDownFn);
 		return () => window.removeEventListener("keydown", onKeyDownFn);
 	}, [
-		admission,
+		canActFn,
 		goBackFn,
 		registry,
 	]);
@@ -96,21 +109,21 @@ export const useSettingsModel = ({
 		selectWindowModeFn: !windowModeAvailable
 			? undefined
 			: (mode: WindowModeSchema.Type) => {
-					if (!admission.active) return;
+					if (!canActFn()) return;
 					runCommandFn({
 						action: "window-mode",
 						mode,
 					});
 				},
 		setCheatToolsAvailableFn: (available: boolean) => {
-			if (!admission.active) return;
+			if (!canActFn()) return;
 			runCommandFn({
 				action: "cheat-tools",
 				available,
 			});
 		},
 		setSoundVolumeFn: (channel, volume) => {
-			if (!admission.active || registry.get(SettingsCommandAtom).kind === "pending") return;
+			if (!canActFn() || registry.get(SettingsCommandAtom).kind === "pending") return;
 			setSoundVolumeFn({
 				channel,
 				volume,

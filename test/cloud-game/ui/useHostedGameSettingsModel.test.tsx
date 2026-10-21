@@ -1,4 +1,10 @@
 // @vitest-environment jsdom
+import {
+	createMemoryHistory,
+	createRootRoute,
+	createRouter,
+	RouterContextProvider,
+} from "@tanstack/react-router";
 import { RegistryContext, scheduleTask } from "@effect/atom-react";
 import { Effect, Layer } from "effect";
 import * as AtomRegistry from "effect/reactivity/AtomRegistry";
@@ -49,6 +55,11 @@ afterAll(async () => {
 	RendererAtomRegistry.dispose();
 });
 const renderModel = async () => {
+	const router = createRouter({
+		routeTree: createRootRoute(),
+		history: createMemoryHistory(),
+	});
+	await router.load();
 	const registry = AtomRegistry.make({
 		scheduleTask,
 	});
@@ -68,7 +79,9 @@ const renderModel = async () => {
 		act(async () =>
 			root.render(
 				<RegistryContext.Provider value={registry}>
-					<Probe layoutFn={layoutFn} />
+					<RouterContextProvider router={router}>
+						<Probe layoutFn={layoutFn} />
+					</RouterContextProvider>
 				</RegistryContext.Provider>,
 			),
 		);
