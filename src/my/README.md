@@ -97,6 +97,11 @@ select each collection; absent grants select its claim page. Failed ownership re
 remain route errors. Links do not preload, and no public catalogs, preferences or
 product runtime are acquired.
 
+Profile also mounts [`MailSubscriptions`](../mail-subscription/ui/MailSubscriptions.tsx)
+for separate release, paid DLC and free DLC choices. Their own protected SQL read
+and immediate transactional updates remain independent of runtime grants and
+product preferences; failed reads and writes recover inside that section.
+
 [`MyGames`](ui/MyGames.tsx) at `/my/hub` borrows the admitted account context
 and owns its standalone canvas without the dashboard rail or section header.
 Its fixed two- or three-column row retains the same layout above the shared minimum

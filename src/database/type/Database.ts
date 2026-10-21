@@ -1,7 +1,13 @@
 import type { ColumnType } from "kysely";
+import type { MailCategorySchema } from "~/mail-subscription/schema/MailCategorySchema";
 
 /** Better Auth owns accounts and roles; application references stay UUIDs and Stripe Customers stay text. */
 export interface Database {
+	mail_subscription: {
+		user: string;
+		category: MailCategorySchema.Type;
+		at: ColumnType<Date, Date | undefined, never>;
+	};
 	user_download: {
 		user: string;
 		url: string;

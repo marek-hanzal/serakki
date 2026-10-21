@@ -36,7 +36,7 @@ export function Credits() {
 						<dt className="mb-2 text-muted">Development assistance</dt>
 						<dd className="m-0 text-xl font-semibold text-paper">
 							<a href="https://openai.com/">
-								GPT 5.4–5.6 &amp; Astra{" "}
+								GPT 5.4–5.6, 6-Sol, 6.1-Sol &amp; Astra{" "}
 								<ArrowUpRight className="ml-[0.25em] inline-block size-[1.15em] shrink-0 align-[-0.2em]" />
 							</a>
 						</dd>

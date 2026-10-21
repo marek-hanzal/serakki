@@ -4,6 +4,7 @@
 registry. The pre-release baseline contains `0001-user-terms` through
 `0004-entitlement` for Terms acceptance, request admission, billing identity and the
 current Product/entitlement projection; `0005-user-download` adds the download audit.
+`0006-mail-subscription` adds optional per-category email choices, with no backfill.
 Projects, resources, saves, preferences and incidents
 live in private account-scoped S3 storage. Product definitions and purchase evidence
 belong to Stripe; PostgreSQL contains no product catalogue. The shared synchronizer
@@ -40,6 +41,7 @@ columns use camelCase. The configured application schema is PostgreSQL's current
 | `product` | Current observed native Products per exact Auth account/Stripe Customer pair |
 | `entitlement` | Current granted Feature keys, bound to the exact parent Product |
 | `user_download` | Admitted desktop download requests: Auth user, canonical CDN URL, reported source pathname and DB-clock time; no signed token or transfer-completion claim |
+| `mail_subscription` | Active optional email categories and their opt-in time; `(user, category)` is the key, withdrawal removes the row and Auth deletion cascades |
 | `migration`, `migration_lock` | Kysely migration history and admission |
 
 Stripe Customer IDs are ordinary text. These rows contain account and admission

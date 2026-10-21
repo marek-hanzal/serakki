@@ -4,10 +4,12 @@ import { RateLimitMigration } from "~/database-migration/migration/RateLimitMigr
 import { StripeMigration } from "~/database-migration/migration/StripeMigration";
 import { EntitlementMigration } from "~/database-migration/migration/EntitlementMigration";
 import { UserDownloadMigration } from "~/database-migration/migration/UserDownloadMigration";
+import { MailSubscriptionMigration } from "~/database-migration/migration/MailSubscriptionMigration";
 export const migrations = {
 	"0001-user-terms": UserTermsMigration,
 	"0002-rate-limit": RateLimitMigration,
 	"0003-stripe": StripeMigration,
 	"0004-entitlement": EntitlementMigration,
 	"0005-user-download": UserDownloadMigration,
+	"0006-mail-subscription": MailSubscriptionMigration,
 } satisfies Record<string, Migration>;

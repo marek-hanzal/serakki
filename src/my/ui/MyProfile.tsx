@@ -4,6 +4,7 @@ import { SignOutButton } from "~/authentication/ui/SignOutButton";
 import { Canvas } from "~/ui/ui/Canvas";
 import { useMyAuth } from "~/my/ui/useMyAuth";
 import { PlaytestNotice } from "~/playtest/ui/PlaytestNotice";
+import { MailSubscriptions } from "~/mail-subscription/ui/MailSubscriptions";
 
 const gameRowClassName =
 	"group grid grid-cols-[1fr_auto] items-center gap-8 border-t border-line px-4 py-8 text-foreground transition-colors hover:bg-accent/5 hover:text-accent";
@@ -45,9 +46,6 @@ export function MyProfile({
 						<h1 className="text-5xl font-bold tracking-tight">
 							Your <span className="italic text-accent">profile.</span>
 						</h1>
-						<p className="mt-4 text-lg leading-relaxed text-muted">
-							No bio to write. Just your email.
-						</p>
 						<div
 							className="my-10 flex items-center gap-4"
 							data-ui="MyAccount"
@@ -139,6 +137,7 @@ export function MyProfile({
 								</Link>
 							) : null}
 						</nav>
+						<MailSubscriptions auth={auth} />
 					</div>
 				</div>
 			</main>
