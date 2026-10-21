@@ -2,7 +2,7 @@
 
 <!-- @PLAYTEST Review phase access, account closure and reset provisions at the Early Access transition. -->
 
-Version: 2026-10-21
+Version: 2026-10-22
 
 Applies when presented and accepted as described below. Publishing this document does not establish acceptance or replace an agreement you have already accepted.
 
@@ -24,7 +24,9 @@ Account-based access requires registration, verification of your email address a
 
 For participation in the announced desktop and cloud playtest, the [Playtest Terms](https://serakki.dev/legal/playtest) form part of the agreement presented for acceptance. They explain free access to the complete product, breaking updates during testing, the hard reset of playtest accounts and hosted data at the transition to Early Access, and continued use of obtained desktop playtest builds without further voluntary support. They do not retrospectively replace an existing agreement merely because a notice or a new document is published.
 
-You must have the legal capacity to enter this agreement, or the authorization of your parent or legal guardian where required by law. Provide an email address you control and keep the information needed to operate your account accurate. Protect access to your mailbox and one-time sign-in codes, and contact support@serakki.dev if you suspect unauthorized access. Do not share, sell or transfer your account or another person's credentials except where an applicable agreement or mandatory law permits it.
+To register a Serakki account, you must be at least 18 years old and legally able to enter this agreement. Registration requires your declaration that you are at least 18; this is not independent age verification. This account requirement is separate from the age suitability of individual Serapacks and the permissions for offline desktop use under the EULA.
+
+Provide an email address you control and keep the information needed to operate your account accurate. Protect access to your mailbox and one-time sign-in codes, and contact support@serakki.dev if you suspect unauthorized access. Do not share, sell or transfer your account or another person's credentials except where an applicable agreement or mandatory law permits it.
 
 You are responsible for your own use and for people you authorize to act through your account. This does not make you automatically responsible for unauthorized activity outside your reasonable control or remove my security obligations. An agent acting on your behalf receives no permissions beyond your own.
 

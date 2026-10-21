@@ -99,6 +99,7 @@ it("rejects completed registration through the browser RPC before dispatching an
 			input: {
 				email: "player@example.test",
 				terms: true,
+				adult: true,
 			},
 		}).pipe(Effect.result);
 	expect(await Effect.runPromise(requestFx())).toMatchObject({

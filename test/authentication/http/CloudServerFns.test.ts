@@ -29,6 +29,7 @@ it("keeps public startup database-free and applies session admission before unav
 	const sent = await invokeFn(registration.registrationRequestFn, {
 		email: "player@example.test",
 		terms: true,
+		adult: true,
 	});
 	expect(sent.status).toBe(503);
 	expect(sent.headers.getSetCookie()).toEqual([]);
@@ -185,6 +186,7 @@ it("rejects foreign, null and missing mutation origins before Auth or database a
 					{
 						email: "player@example.test",
 						terms: true,
+						adult: true,
 					},
 					request,
 				)

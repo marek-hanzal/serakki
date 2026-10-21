@@ -39,6 +39,11 @@ const mountFn = async () => {
 					type="checkbox"
 					defaultChecked
 				/>
+				<input
+					name="adult"
+					type="checkbox"
+					defaultChecked
+				/>
 				<button disabled={current.pending}>Submit</button>
 			</form>
 		);
@@ -171,6 +176,7 @@ it("rejects unstarted callbacks from an old return target or unmounted form befo
 		expect(rpc.requestFn.mock.calls[0]?.[0]?.data).toEqual({
 			email: "player@example.test",
 			terms: true,
+			adult: true,
 			return: "/my/serakki/home",
 		});
 	} finally {

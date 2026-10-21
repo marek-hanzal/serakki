@@ -92,6 +92,16 @@ export function RegistrationForm(props: RegistrationForm.Props) {
 					Privacy Policy
 				</Link>
 			</p>
+			<label className="mb-[23px] flex cursor-pointer items-start gap-2.5 text-[17px] leading-[1.5]">
+				<input
+					className="mt-0.5 size-[17px] shrink-0 accent-accent-paper"
+					name="adult"
+					type="checkbox"
+					required
+					disabled={!hydrated || pending}
+				/>
+				<span>I confirm that I am at least 18 years old.</span>
+			</label>
 			<button
 				data-action="create account"
 				className={accountControlClassName.primary}

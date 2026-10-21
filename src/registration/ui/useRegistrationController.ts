@@ -35,6 +35,7 @@ export function useRegistrationController({
 		const parsed = RegistrationRequestSchema.safeParse({
 			email: form.get("email"),
 			terms: form.get("terms") === "on",
+			adult: form.get("adult") === "on",
 			return: search.return,
 		});
 		if (!parsed.success) {

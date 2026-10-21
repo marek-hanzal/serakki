@@ -21,6 +21,7 @@ const rpc = vi.hoisted(() => ({
 				readonly data: {
 					readonly email: string;
 					readonly terms: true;
+					readonly adult: true;
 				};
 				readonly signal?: AbortSignal;
 			}) => Promise<Response>
@@ -75,7 +76,7 @@ afterEach(async () => {
 	container.remove();
 });
 
-it("submits the edited handoff email only after explicit Terms agreement and preserves the destination", async () => {
+it("submits the edited handoff email with explicit Terms and adult declarations and preserves the destination", async () => {
 	let leaveFn!: () => void;
 	const leaving = new Promise<void>((resolveFn) => {
 		leaveFn = resolveFn;
@@ -99,12 +100,15 @@ it("submits the edited handoff email only after explicit Terms agreement and pre
 	const form = container.querySelector("form");
 	const email = container.querySelector<HTMLInputElement>('input[name="email"]');
 	const terms = container.querySelector<HTMLInputElement>('input[name="terms"]');
-	if (!form || !email || !terms) throw new Error("No registration form.");
+	const adult = container.querySelector<HTMLInputElement>('input[name="adult"]');
+	if (!form || !email || !terms || !adult) throw new Error("No registration form.");
 	expect(email.value).toBe("unknown@example.test");
 	expect(terms.checked).toBe(false);
+	expect(adult.checked).toBe(false);
 	expect(rpc.requestFn).not.toHaveBeenCalled();
 	email.value = "player@example.test";
 	terms.checked = true;
+	adult.checked = true;
 	await act(() => {
 		form.dispatchEvent(
 			new Event("submit", {
@@ -116,6 +120,7 @@ it("submits the edited handoff email only after explicit Terms agreement and pre
 	expect(rpc.requestFn.mock.calls[0]?.[0]?.data).toEqual({
 		email: "player@example.test",
 		terms: true,
+		adult: true,
 		return: "/my/serakki/home",
 	});
 	expect(rpc.navigateFn).toHaveBeenCalledWith({

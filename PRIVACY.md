@@ -2,7 +2,7 @@
 
 <!-- @PLAYTEST Review the playtest account reset and subscription-lifetime wording when closing this phase. -->
 
-Last updated: 2026-10-21
+Last updated: 2026-10-22
 
 > Serakki does not use advertising trackers or visitor analytics. Creating an account does not subscribe you to marketing. Optional announcement preferences require a separate choice for game releases, paid DLC or free DLC, not regular newsletters or sales campaigns. Hosted accounts use essential sign-in sessions, and Hub, Game and Studio store the account, license, project, save and settings data needed to provide their functions. Hosted applications do not upload client diagnostic logs or failure snapshots. The desktop Serakki Mini, full game and Studio keep their files and diagnostics locally unless you choose to share them. This policy explains these different uses and your rights.
 
@@ -38,7 +38,7 @@ The purpose of these records is to keep evidence relevant to digital supply and 
 
 ## 4. Accounts, licenses and hosted content
 
-Registration requires an email address you control. The Service processes an internal account identifier, the email address, verification status, any display information you provide, and authentication and session records. The hosted API sends verification and sign-in messages through Resend. Resend processes the recipient email address and message content, including the expiring six-digit one-time code. Never send sign-in codes or other credentials to support.
+Registration requires an email address you control and your declaration that you are at least 18 years old. Registration does not request your date of birth or identity documents, independently verify your age, or retain a separate age-declaration record. The Service processes an internal account identifier, the email address, verification status, any display information you provide, and authentication and session records. The hosted API sends verification and sign-in messages through Resend. Resend processes the recipient email address and message content, including the expiring six-digit one-time code. Never send sign-in codes or other credentials to support.
 
 Without the email address and verification needed for sign-in, I cannot provide an account or its hosted functions. You can still browse the public website and use a lawfully obtained offline desktop edition without a hosted account.
 

@@ -4,16 +4,27 @@ import {
 	createCloudFixtureFn,
 } from "~test/authentication/http/CloudServerFns.test/fixture";
 
-it("rejects unchecked Terms and caller-supplied roles before sending any email", async () => {
+it("rejects missing registration declarations and caller-supplied roles before sending any email", async () => {
 	const fixture = await createCloudFixtureFn();
 	for (const body of [
 		{
 			email: "player@example.test",
 			terms: false,
+			adult: true,
 		},
 		{
 			email: "player@example.test",
 			terms: true,
+			adult: false,
+		},
+		{
+			email: "player@example.test",
+			terms: true,
+		},
+		{
+			email: "player@example.test",
+			terms: true,
+			adult: true,
 			role: "root",
 		},
 	])
