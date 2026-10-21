@@ -1,5 +1,7 @@
 # Infrastructure operations
 
+<!-- @PLAYTEST Review the temporary Serakki zero-price configuration and current playtest publication at phase exit. -->
+
 Run commands from the repository root through [`Argcfile.sh`](../Argcfile.sh).
 [`mise.toml`](../mise.toml) pins the tools; `argc <command> --help` owns arguments.
 The provider distribution supports macOS arm64/amd64 and Linux amd64 for the
@@ -406,7 +408,8 @@ use Stripe's native Product fields. [Product scope](../PRODUCT.md) defines both 
 Playtest, Early Access and release apply to the whole product; individual Products
 have no release stage. Availability follows active Products and explicit prices.
 Every Product explicitly declares `prices`: Mini has `eur: 0` and `usd: 0`, in
-integer cents. Serakki declares 2400 in each currency. An empty map means no offer.
+integer cents. Serakki also declares zero in each currency during playtest.
+An empty map means no offer.
 A nonempty map must contain both supported currencies with nonnegative integer
 amounts; omitted currencies, nulls and string amounts fail rather than becoming
 free. `stripe_price.license["<license>/<currency>"]` creates one native one-time
@@ -416,9 +419,10 @@ one. The `stripe_prices` output exposes the applied IDs.
 
 Each Product also declares a `discounts` map keyed by stable promotion names and
 one selected `discount` key, or `null` for regular pricing. Serakki prepares
-`early-birds` at 75%, `early-access` at 25% and `playtest` at 100%; `playtest` is
-currently selected, giving 0 EUR/USD from regular 24 EUR/USD. The prepared later
-offers are 6 and 18 in each currency. `stripe_coupon.license["<license>/<discount>"]` prepares each native
+`early-birds` at 75% and `early-access` at 25% for later use. During playtest,
+Serakki has `discount: null` and explicit zero prices, just like Mini. At the paid
+transition, its base prices will be changed to 24 EUR/USD and a promotion selected,
+yielding 6 or 18 in each currency. `stripe_coupon.license["<license>/<discount>"]` prepares each native
 Coupon with exact Product scope and no global redemption cap. Prepared Coupons retain
 their identity when the selector changes. The `stripe_discounts` output exposes
 their applied IDs. Undefined selectors and malformed percentages fail admission.

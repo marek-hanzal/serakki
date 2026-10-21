@@ -1,6 +1,7 @@
 import { createAccountMailDocumentFn } from "./createAccountMailDocumentFn.ts";
 
 /** Registration confirmation stays useful whether Mini has already been claimed or not. */
+// @PLAYTEST Review the phase-specific greeting, free-access promise and legal links before Early Access.
 export const createWelcomeMailDocumentFn = (): string =>
 	createAccountMailDocumentFn({
 		name: "{{=it.name}}",

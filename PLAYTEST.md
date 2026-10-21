@@ -1,5 +1,7 @@
 # Serakki Playtest Terms
 
+<!-- @PLAYTEST Review/archive the active phase document at closure; retain the accepted terms and rights for existing desktop builds. -->
+
 Version: 2026-10-21
 
 > The playtest gives you free access to the complete Serakki product: Mini, the full Serakki game and Studio, on desktop and in the cloud. Updates can break compatibility and erase progress or other stored data, including during the playtest. It ends with a hard reset of all playtest accounts and their hosted data, announced in advance, with no migration or restoration promised. You may keep and use desktop playtest builds already obtained, without further voluntary support. You can register again afterwards; Mini will remain free.

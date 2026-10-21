@@ -15,6 +15,7 @@ import { writeWebsiteMediaFx } from "./writeWebsiteMediaFx";
 import { writeWebsiteAgentDocumentsFx } from "./writeWebsiteAgentDocumentsFx";
 
 /** One admitted game directory supplies both SSR metadata and the common hosted pack. */
+// @PLAYTEST Review publication of PLAYTEST.md at closure without discarding the accepted historical agreement.
 export const prepareWebsiteFx = Effect.fn("prepareWebsiteFx")(function* () {
 	const started = yield* Clock.currentTimeMillis;
 	const projectRoot = resolve("game/serakki-web");

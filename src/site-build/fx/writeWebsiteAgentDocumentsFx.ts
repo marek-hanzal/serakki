@@ -5,6 +5,7 @@ import { homeProductFacts } from "~/site-home/constant/homeProductFacts";
 import { serakkiIdentity } from "~/serakki-brand/constant/serakkiIdentity";
 
 /** Public agent references link to the canonical legal pages instead of repeating their text. */
+// @PLAYTEST Update free-full-game copy and active Playtest Terms links in both generated agent indexes at phase exit.
 export const writeWebsiteAgentDocumentsFx = Effect.fn("writeWebsiteAgentDocumentsFx")(function* (
 	publicRoot: string,
 ) {

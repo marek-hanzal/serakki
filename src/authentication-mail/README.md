@@ -1,5 +1,7 @@
 # Serakki account mail
 
+<!-- @PLAYTEST Review the playtest greeting and new-account agreement attachments together at phase exit. -->
+
 [`renderAuthMailFx`](fx/renderAuthMailFx.ts) owns the English subject and runtime
 values for the shared verification and sign-in message. The repository-only
 [`compileAccountMailTemplatesFx`](../authentication-mail-build/fx/compileAccountMailTemplatesFx.ts)

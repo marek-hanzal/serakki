@@ -28,6 +28,7 @@ export function MyGameLayout({
 				data-ui="MyGameLayout"
 			>
 				<div className="flex min-h-full shrink-0 flex-col">
+					{/* @PLAYTEST Remove this account-page banner when the phase closes. */}
 					<PlaytestNotice />
 					<div className="mx-auto flex w-264 shrink-0 flex-1 flex-col px-12 py-8">
 						<header className="grid grid-cols-[1fr_auto_1fr] items-center gap-8 border-b border-line pb-6">

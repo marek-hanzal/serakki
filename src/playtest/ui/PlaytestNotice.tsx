@@ -1,6 +1,7 @@
 import { ArrowUpRight, FlaskConical } from "lucide-react";
 import { twMerge } from "tailwind-merge";
 
+// @PLAYTEST Remove the temporary banner and its explicit page mounts at Early Access.
 /** Account and public headers opt in; Game and Studio never inherit this notice. */
 export function PlaytestNotice({ className }: { readonly className?: string }) {
 	return (

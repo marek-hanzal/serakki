@@ -1,5 +1,7 @@
 # Stripe products, Customers and ownership
 
+<!-- @PLAYTEST At the paid transition replace the temporary Serakki zero prices and select a promotion; retain generic zero-cost Checkout support. -->
+
 Stripe owns product definitions and completed purchases; Terraform publishes
 the public offer snapshot. Terraform's
 [`infra/stripe.json`](../../infra/stripe.json) declares Products and explicit prices.
@@ -56,8 +58,7 @@ The store supports EUR and USD with fixed configured amounts in integer cents.
 Every Product declares a `prices` map: a complete `eur`/`usd` pair creates one
 native one-time Stripe Price per currency; an explicit empty map means no offer,
 never a free offer. Partial currency pairs, nulls, strings, negatives and fractional
-cents fail Terraform admission. Mini declares zero in both currencies; Serakki
-declares 2400 in both. The native provider
+cents fail Terraform admission. During playtest, Mini and Serakki both declare zero in both currencies. The native provider
 preserves configured zero amounts and replaces immutable Price terms when changed;
 replacement creates the new Price before archiving the previous one.
 
@@ -86,9 +87,10 @@ no separate Product. [Product scope](../../PRODUCT.md) owns what each edition gr
 Each Product declares named `discounts` and one `discount` key, or `null` for the
 regular price. Terraform prepares native Coupons at stable `license/discount`
 addresses, scoped to that exact applied Product ID. Serakki defines Early Birds
-75%, Early Access 25% and Playtest 100%; Playtest is currently selected. Both base
-currencies are 2400 cents, so the playtest offer is free; the prepared later offers
-are 600 and 1800 cents respectively. Changing the
+75% and Early Access 25% for later use. During playtest, Serakki has explicit
+zero EUR/USD prices and `discount: null`, just like Mini. The paid transition
+will replace those base prices with 2400 cents and select the appropriate
+discount, yielding 600 or 1800 cents respectively. Changing the
 selector preserves Product, Price and license identities. Undefined selectors,
 blank names and nonnumeric, noninteger or out-of-range percentages fail admission.
 

@@ -26,23 +26,12 @@ function SerakkiPurchaseAction({
 	readonly "data-action": string;
 }) {
 	const ActionIcon = available ? ArrowRight : Clock3;
-	const formatter = new Intl.NumberFormat("en", {
-		style: "currency",
-		currency: offer?.currency ?? "eur",
-	});
+
 	return (
 		<div
 			className="inline-flex flex-col items-start gap-3 text-left"
 			data-ui="MySerakkiOffer"
 		>
-			{available && offer?.discount ? (
-				<p className="flex items-center gap-3 text-sm">
-					<span className="rounded-lg bg-accent/12 px-3 py-1 font-semibold text-accent">
-						{offer.discount.name} · −{offer.discount.percent}%
-					</span>
-					<s className="text-muted">{formatter.format(offer.regular / 100)}</s>
-				</p>
-			) : null}
 			<PrimaryButton
 				className={purchaseActionClassName}
 				data-action={action}
@@ -50,12 +39,7 @@ function SerakkiPurchaseAction({
 				onClick={onClickFn}
 			>
 				<span>{available ? label : "Currently unavailable"}</span>
-				<span className="flex items-center gap-5">
-					{!available || offer === undefined ? null : (
-						<span className="text-2xl">{formatter.format(offer.amount / 100)}</span>
-					)}
-					<ActionIcon className="size-6 shrink-0" />
-				</span>
+				<ActionIcon className="size-6 shrink-0" />
 			</PrimaryButton>
 			{offer === undefined ? (
 				<p className="text-sm text-muted">Currently unavailable.</p>
@@ -64,7 +48,7 @@ function SerakkiPurchaseAction({
 	);
 }
 
-/** Both actions use the same account-bound free claim as Mini. */
+/** @PLAYTEST Replace the free Serakki invitation with paid Checkout when this phase ends; Mini stays free. */
 export function MySerakkiClaim(props: Omit<useMyGameClaimController.Props, "license">) {
 	const { catalog } = props;
 	const { storyRef, available, claim, claimFn, retryClaimFn, completeClaimFx, scrollToStoryFn } =

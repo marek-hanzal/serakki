@@ -55,6 +55,7 @@ it("delivers the four canonical legal files unchanged and retries with the same 
 	]);
 	expect(payload.attachments.map(({ filename }) => filename).sort()).toEqual([
 		"EULA.md",
+		// @PLAYTEST Update the attachment expectation together with new-account legal delivery at phase exit.
 		"PLAYTEST.md",
 		"PRIVACY.md",
 		"TERMS.md",

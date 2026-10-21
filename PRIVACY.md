@@ -1,5 +1,7 @@
 # Serakki Privacy Policy
 
+<!-- @PLAYTEST Review the playtest account reset and subscription-lifetime wording when closing this phase. -->
+
 Last updated: 2026-10-21
 
 > Serakki does not use advertising trackers or visitor analytics. Creating an account does not subscribe you to marketing. Optional announcement preferences require a separate choice for game releases, paid DLC or free DLC, not regular newsletters or sales campaigns. Hosted accounts use essential sign-in sessions, and Hub, Game and Studio store the account, license, project, save and settings data needed to provide their functions. Hosted applications do not upload client diagnostic logs or failure snapshots. The desktop Serakki Mini, full game and Studio keep their files and diagnostics locally unless you choose to share them. This policy explains these different uses and your rights.

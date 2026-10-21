@@ -26,6 +26,7 @@ export function MyProfile({
 				className="flex size-full flex-col overflow-auto bg-[var(--ak-studio-background)] font-[Avenir_Next,Avenir,Segoe_UI,sans-serif]"
 				data-ui="MyProfile"
 			>
+				{/* @PLAYTEST Remove this account-page banner when the phase closes. */}
 				<PlaytestNotice />
 				<div className="mx-auto flex w-264 shrink-0 flex-1 flex-col px-12 py-8">
 					<header className="flex items-center justify-between border-b border-line pb-6">

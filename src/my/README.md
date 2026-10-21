@@ -1,5 +1,7 @@
 # Serakki Hub
 
+<!-- @PLAYTEST Review explicit PlaytestNotice mounts and the temporary free Serakki claim; retain Mini and shared zero-cost Checkout behavior. -->
+
 Hub is the public name of Serakki's account dashboard, catalog and games area.
 Use **Serakki Hub** on first introduction and **Hub** in navigation and copy.
 The account selector lives at `/my/hub`. Internal `my` module names and `data-ui`
@@ -163,10 +165,10 @@ projection. Welcome and Home share [`serakkiRouteAdmissionFx`](fx/serakkiRouteAd
 the collection redirects missing runtime access to the offer. Failures stay route
 errors, and the exact navigation signal cancels its waiter. Admission loads no public catalogs or preferences; Serakki Home then mounts its CDN-backed collection. [`MySerakkiClaim`](ui/MySerakkiClaim.tsx) uses the same accepted-claim controller,
 inline progress and Checkout owner as Mini, with `serakki` in EUR. Both actions
-show the same compiled offer through `readConfiguredOfferFn`, selected named discount
-and regular price; neither imports infrastructure JSON nor offers a currency switch.
-Only a configured final-zero offer enables these claim actions. The playtest selects
-100% off; Mini remains explicitly zero-priced. After refresh the shared controller
+read the same compiled availability through `readConfiguredOfferFn` and hide prices
+and discounts during playtest; neither imports infrastructure JSON nor offers a currency switch.
+Only a configured final-zero offer enables these claim actions. During playtest,
+Mini and Serakki both have explicit zero prices and no selected discount. After refresh the shared controller
 requires the exact edition's runtime grant, then the still-current route visit may
 open its own Welcome. Mini access alone never completes a Serakki claim. Missing,
 inactive and unpriced offers remain unavailable. No catalog request or new cache

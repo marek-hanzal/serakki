@@ -34,6 +34,7 @@ export function MyGames({
 					},
 				})}
 			>
+				{/* @PLAYTEST Remove this account-page banner when the phase closes. */}
 				<PlaytestNotice />
 				<div className="m-auto w-264 shrink-0 px-12 py-16 group-data-[ui-studio=true]/games:w-304">
 					<div className="w-full">

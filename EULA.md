@@ -1,5 +1,7 @@
 # Serakki End User License Agreement
 
+<!-- @PLAYTEST Review phase access and desktop-build support clauses at closure; preserve rights already granted. -->
+
 Version: 2026-10-21
 
 Applies from the Software's first public distribution, subject to the acceptance requirements below.

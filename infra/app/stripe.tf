@@ -18,6 +18,7 @@ variable "stripe_public" {
 
 locals {
   stripe_features = jsondecode(file("${path.module}/../stripe.json")).features
+  # @PLAYTEST ../stripe.json gives Serakki zero EUR/USD prices and discount:null; at the paid transition set 2400 and select a promotion. Mini stays zero.
   stripe_products = jsondecode(file("${path.module}/../stripe.json")).products
   stripe_product_features = merge({}, [for code, product in local.stripe_products : {
     for feature in product.features : "${code}/${feature}" => { code = code, feature = feature }

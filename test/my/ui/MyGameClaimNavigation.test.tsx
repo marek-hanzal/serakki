@@ -265,6 +265,7 @@ it("keeps a real pending Hub departure when the retained claim finishes after ow
 	}
 });
 
+// @PLAYTEST The Serakki case covers its temporary free invitation; retain Mini and guarded navigation proofs.
 it.each([
 	"mini",
 	"serakki",

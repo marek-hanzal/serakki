@@ -34,6 +34,7 @@ export function MyWelcome() {
 				className="relative isolate flex size-full flex-col overflow-auto font-[Avenir_Next,Avenir,Segoe_UI,sans-serif]"
 				data-ui="MyWelcome"
 			>
+				{/* @PLAYTEST Remove this account-page banner when the phase closes. */}
 				<PlaytestNotice />
 				<div className="m-auto w-304 shrink-0 px-12 py-9">
 					<header className="flex items-center px-4">

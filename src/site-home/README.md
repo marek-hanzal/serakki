@@ -1,5 +1,7 @@
 # Public landing and demo documents
 
+<!-- @PLAYTEST Review the active banner, its header heights, phase copy and new-account legal links at closure; retain historical timeline content. -->
+
 The root Start application owns public `/`, `/timeline`, `/credits`, `/legal/license`, `/legal/terms`, `/legal/privacy`, `/login`, `/register` and their dedicated outcome documents. [ARCHITECTURE.md](../../ARCHITECTURE.md#cloud-distribution-and-publication) owns routing, host lifetime and distribution; [DEVELOPMENT.md](../../DEVELOPMENT.md#application-builds-and-infrastructure) owns commands. The landing and legal documents admit no product runtime or graphics services.
 
 | Owner | Contract |

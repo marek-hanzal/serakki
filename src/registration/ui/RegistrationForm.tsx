@@ -72,6 +72,7 @@ export function RegistrationForm(props: RegistrationForm.Props) {
 					and the{" "}
 					<Link
 						className={accountControlClassName.link}
+						// @PLAYTEST Replace this phase-specific acceptance link for new registrations at Early Access.
 						to="/legal/playtest"
 						target="_blank"
 						rel="noreferrer"

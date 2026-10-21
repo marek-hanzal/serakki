@@ -2,6 +2,7 @@ import playtestTerms from "../../../PLAYTEST.md?html";
 import { serakkiIdentity } from "~/serakki-brand/constant/serakkiIdentity";
 import { LegalDocument } from "./LegalDocument";
 
+// @PLAYTEST Review the active phase page at closure; preserve the agreement for existing desktop builds.
 export function PlaytestTerms() {
 	return (
 		<LegalDocument

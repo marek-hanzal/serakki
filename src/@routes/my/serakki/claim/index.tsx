@@ -4,6 +4,7 @@ import { useCallback, useState } from "react";
 import { Effect } from "effect";
 import { MyCatalog } from "~/my/service/MyCatalog";
 
+// @PLAYTEST Replace the free Serakki invitation with paid Checkout at phase exit; keep route admission and visit guards.
 export const Route = createFileRoute("/my/serakki/claim/")({
 	codeSplitGroupings: [],
 	preload: false,

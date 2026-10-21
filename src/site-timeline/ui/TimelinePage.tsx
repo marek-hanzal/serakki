@@ -7,6 +7,7 @@ const timelineIcons = {
 	development: Wrench,
 	announcement: Megaphone,
 	release: PackageOpen,
+	// @PLAYTEST Retain this icon for the historical milestone after current-phase copy changes.
 	playtest: Gamepad2,
 };
 

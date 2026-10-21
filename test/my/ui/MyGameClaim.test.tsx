@@ -41,6 +41,7 @@ it.each([
 		license: "serakki-mini",
 	},
 	{
+		// @PLAYTEST These full-Serakki cases use the temporary free-claim invitation; keep the permanent Mini cases.
 		action: "get serakki",
 		invitation: "serakki-claim",
 		license: "serakki",

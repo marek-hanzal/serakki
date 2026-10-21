@@ -17,6 +17,7 @@ export function SiteHeader() {
 			className="absolute inset-x-0 top-0 z-10 h-(--site-header-height) font-body text-muted [view-transition-name:serakki-site-header]"
 			data-ui="SiteHeader"
 		>
+			{/* @PLAYTEST Remove this banner together with the reserved public-header heights. */}
 			<PlaytestNotice className="h-[52px] max-[1280px]:h-[96px]" />
 			<div className="mx-auto grid h-[142px] w-[1200px] grid-cols-[minmax(0,1fr)_auto] grid-rows-[40px_30px] gap-x-5 gap-y-3.5 px-10 pt-8 pb-[26px] max-[1280px]:h-[120px] max-[1280px]:w-[min(100%_-_40px,720px)] max-[1280px]:grid-rows-[40px_24px] max-[1280px]:gap-x-3 max-[1280px]:gap-y-2.5 max-[1280px]:px-0 max-[1280px]:pt-5">
 				<Link

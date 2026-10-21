@@ -7,6 +7,7 @@ const serakkiPresentation = match(readConfiguredOfferFn("serakki")?.amount)
 		terms: "Serakki isn’t available to claim right now.",
 		status: "Serakki is currently unavailable. The full game includes Studio.",
 	}))
+	// @PLAYTEST Review the full-game free offer and status copy at the paid transition; Mini remains free.
 	.with(0, () => ({
 		offer: "Free to claim",
 		terms: "Claim Serakki and see what you can set in motion.",

@@ -1,5 +1,7 @@
 # Products
 
+<!-- @PLAYTEST Serakki prices in infra/stripe.json are temporarily zero with discount:null. Restore 2400 and select a promotion for paid access; Mini stays free. -->
+
 This document records agreed product scope. [Architecture](ARCHITECTURE.md)
 describes the current technical implementation.
 
@@ -56,17 +58,20 @@ the same product regardless of its current promotion.
 | Product or phase | EUR | USD |
 | --- | --- | --- |
 | Serakki Mini | 0 | 0 |
-| Serakki: Playtest, 100% off | 0 | 0 |
+| Serakki: Playtest | 0 | 0 |
 | Serakki: Early Birds, 75% off | 6 | 6 |
 | Serakki: Early Access, 25% off | 18 | 18 |
 | Serakki: regular price | 24 | 24 |
 
-The playtest is the current promotion: participation is temporary and free, under
+During playtest, both editions have explicit zero prices and no selected discount.
+Participation is temporary and free, under
 [PLAYTEST.md](PLAYTEST.md), with the account reset before Early Access. Playtest,
 Early Access and release apply to the whole product, never to individual catalogue
-entries. Early Birds and Early Access pricing remain prepared for later; the regular
-price applies after promotions end. [`infra/stripe.json`](infra/stripe.json)
-declares regular prices and named `discounts` for each product. Its `discount`
+entries. Early Birds and Early Access discounts remain prepared for later. At the
+paid transition, Serakki prices will be changed to 24 EUR/USD and the appropriate
+discount selected; the regular price applies after promotions end.
+[`infra/stripe.json`](infra/stripe.json) declares current base prices and named
+`discounts` for each product. Its `discount`
 field selects the current automatic discount by key, or `null` for the regular
 price. Changing the selection switches the offer for new Checkout Sessions and
 preserves ownership from completed purchases.

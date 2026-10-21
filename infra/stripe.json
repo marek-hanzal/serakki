@@ -29,8 +29,8 @@
 			"active": true,
 			"tax_code": "txcd_10201000",
 			"prices": {
-				"eur": 2400,
-				"usd": 2400
+				"eur": 0,
+				"usd": 0
 			},
 			"discounts": {
 				"early-birds": {
@@ -40,13 +40,9 @@
 				"early-access": {
 					"name": "Early Access",
 					"percent": 25
-				},
-				"playtest": {
-					"name": "Playtest",
-					"percent": 100
 				}
 			},
-			"discount": "playtest",
+			"discount": null,
 			"metadata": {
 				"license": "serakki",
 				"type": "premium",

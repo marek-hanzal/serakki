@@ -18,6 +18,7 @@ export const LegalMailAttachments: MailContent["attachments"] = [
 		"PRIVACY.md",
 		privacy,
 	],
+	// @PLAYTEST Retire this attachment for new accounts at phase exit; retain the canonical historical agreement.
 	[
 		"PLAYTEST.md",
 		playtest,

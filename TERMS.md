@@ -1,5 +1,7 @@
 # Serakki Terms of Service
 
+<!-- @PLAYTEST Review phase access, account closure and reset provisions at the Early Access transition. -->
+
 Version: 2026-10-21
 
 Applies when presented and accepted as described below. Publishing this document does not establish acceptance or replace an agreement you have already accepted.

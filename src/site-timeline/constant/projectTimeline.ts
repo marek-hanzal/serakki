@@ -1,4 +1,5 @@
 /** Handwritten entries, newest first; periods and highlights change manually, never with the clock. */
+// @PLAYTEST At phase exit update the current highlight, open-playtest wording and planned Early Access entry; retain the historical milestone.
 export const projectTimeline = [
 	{
 		date: "2026-12",

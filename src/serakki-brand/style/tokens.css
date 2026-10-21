@@ -36,6 +36,7 @@
 	--font-display: var(--font-body);
 }
 
+/* @PLAYTEST Includes the 52/96px banner; restore 142/120px when removing it. */
 :root {
 	--site-header-height: 194px;
 }
