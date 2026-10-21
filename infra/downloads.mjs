@@ -11,7 +11,7 @@ const { syncReleaseDownloadsFx } = await import(
 	"../src/release-download/fx/syncReleaseDownloadsFx.ts"
 );
 const { ReleaseDownloadSchema } = await import(
-	"../src/release-download/schema/ReleaseDownloadsSchema.ts"
+	"../src/release-download/schema/ReleaseDownloadSchema.ts"
 );
 
 const token = z.string().min(1).parse(process.env.GH_TOKEN);
