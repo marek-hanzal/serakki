@@ -1,9 +1,10 @@
 import { createAboutPortraitImagesFx } from "~/launcher/fx/createAboutPortraitImagesFx";
 import { RendererCommandRuntime } from "~/application-runtime/atom/RendererCommandRuntime";
-import { Effect } from "effect";
+import { Effect, Option } from "effect";
+import { readExactCauseFailureFn } from "~/application-diagnostics/fn/readExactCauseFailureFn";
 import { LauncherStartupAtom } from "~/launcher/atom/LauncherStartupAtom";
 
-/** Scoped renderer owner of the canonical Serakki About portrait object URLs. */
+/** Scoped owner of About portrait URL sessions; only a sole typed failure omits the portraits. */
 export const AboutPortraitImagesAtom = RendererCommandRuntime.atom((get) =>
 	get
 		.result(LauncherStartupAtom, {
@@ -11,6 +12,10 @@ export const AboutPortraitImagesAtom = RendererCommandRuntime.atom((get) =>
 		})
 		.pipe(
 			Effect.flatMap(({ defaultPackageId }) => createAboutPortraitImagesFx(defaultPackageId)),
-			Effect.catch(() => Effect.succeed([])),
+			Effect.catchCause((cause) =>
+				Option.isSome(readExactCauseFailureFn(cause))
+					? Effect.succeed([])
+					: Effect.failCause(cause),
+			),
 		),
 );

@@ -1,4 +1,4 @@
-import { Effect, Exit, Fiber, Scope } from "effect";
+import { Cause, Effect, Exit, Fiber, Scope } from "effect";
 import { describe, expect, it, vi } from "vitest";
 
 import { loadGameDirectoryFx } from "~/game-catalog/fx/loadGameDirectoryFx";
@@ -148,10 +148,15 @@ describe("loadGameDirectoryFx", () => {
 		});
 	});
 
-	it("retains candidate installations until the consumer scope closes, including rejected fallback candidates", async () => {
+	it("retains all candidate leases until closure and preserves defects in release Cause", async () => {
 		const packageId = "package:leased-fallback";
-		const scope = Effect.runSync(Scope.make());
-		const releaseResourcesFx = vi.fn(() => Effect.void);
+		const mixed = Cause.combine(
+			Cause.combine(
+				Cause.fail(new Error("Release rejected")),
+				Cause.die(new Error("Release defect")),
+			),
+			Cause.interrupt(),
+		);
 		const files = [
 			createFileFn(packageId, {
 				resourceSessionId: "bundled-lease",
@@ -162,24 +167,42 @@ describe("loadGameDirectoryFx", () => {
 				config: {},
 			}),
 		];
-		const loaded = await Effect.runPromise(
-			loadGameDirectoryFx({
-				packageId,
-			}).pipe(
-				Effect.provideService(GameDirectoryStorage, {
-					...createStorageFn(files),
-					releaseResourcesFx,
-				}),
-				Effect.provideService(Scope.Scope, scope),
-			),
-		);
-		expect(loaded.descriptor.source).toBe("bundled");
-		expect(releaseResourcesFx).not.toHaveBeenCalled();
-		await Effect.runPromise(Scope.close(scope, Exit.void));
-		expect(releaseResourcesFx).toHaveBeenCalledExactlyOnceWith([
-			"bundled-lease",
-			"invalid-user-lease",
-		]);
+		for (const cause of [
+			Cause.fail(new Error("Release unavailable")),
+			mixed,
+		]) {
+			const scope = Effect.runSync(Scope.make());
+			const releaseResourcesFx = vi.fn(() => Effect.failCause(cause));
+			const loaded = await Effect.runPromise(
+				loadGameDirectoryFx({
+					packageId,
+				}).pipe(
+					Effect.provideService(GameDirectoryStorage, {
+						...createStorageFn(files),
+						releaseResourcesFx,
+					}),
+					Effect.provideService(Scope.Scope, scope),
+				),
+			);
+			expect(loaded.descriptor.source).toBe("bundled");
+			expect(releaseResourcesFx).not.toHaveBeenCalled();
+			const exit = await Effect.runPromiseExit(Scope.close(scope, Exit.void));
+			expect(releaseResourcesFx).toHaveBeenCalledExactlyOnceWith([
+				"bundled-lease",
+				"invalid-user-lease",
+			]);
+			if (cause === mixed) {
+				expect(Exit.isFailure(exit)).toBe(true);
+				if (!Exit.isFailure(exit)) throw new Error("Release defect was hidden by cleanup");
+				expect(exit.cause.reasons).toHaveLength(1);
+				const defect = exit.cause.reasons[0];
+				if (!Cause.isDieReason(defect)) throw new Error("Missing cleanup defect");
+				if (!Cause.isCause(defect.defect)) throw new Error("Missing complete release Cause");
+				expect(defect.defect.reasons).toMatchObject(
+					cause.reasons.map(({ annotations: _, ...reason }) => reason),
+				);
+			} else expect(Exit.isSuccess(exit)).toBe(true);
+		}
 	});
 
 	it("releases a native read result that arrives after its consumer was interrupted", async () => {

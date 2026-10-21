@@ -1,4 +1,5 @@
-import { Effect } from "effect";
+import { Effect, Option } from "effect";
+import { readExactCauseFailureFn } from "~/application-diagnostics/fn/readExactCauseFailureFn";
 import { loadGameDirectoryFx } from "~/game-catalog/fx/loadGameDirectoryFx";
 import { readLastPackageIdFx } from "~/installed-game/fx/readLastPackageIdFx";
 import { preloadLauncherHeroFx } from "~/launcher/fx/preloadLauncherHeroFx";
@@ -26,7 +27,7 @@ const readHeroResourceFx = Effect.fn("prepareLauncherHeroFx.readResourceFx")(fun
 	return resource;
 });
 
-/** Resolves and decodes the preferred package Hero, degrading any failure to the shell fallback. */
+/** Resolves and decodes the preferred package Hero; only a sole typed failure permits fallback. */
 export const prepareLauncherHeroFx = Effect.fn("prepareLauncherHeroFx")(
 	({ fallbackUrl }: PrepareLauncherHeroProps) =>
 		Effect.gen(function* () {
@@ -49,14 +50,16 @@ export const prepareLauncherHeroFx = Effect.fn("prepareLauncherHeroFx")(
 					url: candidate.url,
 				}).pipe(Effect.as(candidate)),
 			),
-			Effect.catch(() =>
-				preloadLauncherHeroFx({
-					url: fallbackUrl,
-				}).pipe(
-					Effect.as({
-						url: fallbackUrl,
-					} satisfies PreparedLauncherHero),
-				),
+			Effect.catchCause((cause) =>
+				Option.isNone(readExactCauseFailureFn(cause))
+					? Effect.failCause(cause)
+					: preloadLauncherHeroFx({
+							url: fallbackUrl,
+						}).pipe(
+							Effect.as({
+								url: fallbackUrl,
+							} satisfies PreparedLauncherHero),
+						),
 			),
 		),
 );

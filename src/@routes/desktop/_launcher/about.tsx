@@ -26,6 +26,7 @@ const useAboutEasterEggDelay = () => {
 
 const useAboutPortraitImages = (): readonly string[] => {
 	const result = useAtomValue(AboutPortraitImagesAtom);
+	if (AsyncResult.isFailure(result)) throw result.cause;
 	return AsyncResult.isSuccess(result) ? result.value : [];
 };
 

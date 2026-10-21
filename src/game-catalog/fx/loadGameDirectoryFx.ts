@@ -1,5 +1,6 @@
-import { Effect } from "effect";
+import { Cause, Effect, Option, Result } from "effect";
 
+import { readExactCauseFailureFn } from "~/application-diagnostics/fn/readExactCauseFailureFn";
 import { GameDirectoryStorage } from "~/game-catalog/service/GameDirectoryStorage";
 import { readGameDirectoryCandidatesFx } from "~/game-catalog/fx/readGameDirectoryCandidatesFx";
 import { SerakkiBuild } from "~/application-build/constant/SerakkiBuild";
@@ -26,13 +27,17 @@ export const loadGameDirectoryFx = Effect.fn("loadGameDirectoryFx")(function* ({
 			);
 			if (sessionIds.length === 0 || storage.releaseResourcesFx === undefined)
 				return Effect.void;
-			return storage
-				.releaseResourcesFx(sessionIds)
-				.pipe(
-					Effect.catchCause((cause) =>
-						Effect.logWarning("Game resource session release failed.", cause),
-					),
-				);
+			return storage.releaseResourcesFx(sessionIds).pipe(
+				Effect.catchCause((cause) => {
+					if (Option.isSome(readExactCauseFailureFn(cause)))
+						return Effect.logWarning("Game resource session release failed.", cause);
+					const error = Cause.findError(cause);
+					// Finalizers cannot fail typed; keep mixed reasons together as one cleanup defect.
+					return Result.isFailure(error)
+						? Effect.failCause(error.failure)
+						: Effect.die(cause);
+				}),
+			);
 		});
 		const loaded = yield* readGameDirectoryCandidatesFx(candidates, SerakkiBuild.mode);
 		if (loaded === undefined) {
