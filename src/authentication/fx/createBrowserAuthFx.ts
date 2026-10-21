@@ -90,21 +90,27 @@ export const createBrowserAuthFx = Effect.fn("createBrowserAuthFx")(function* ({
 		return response;
 	};
 	const sessionFetchFn: typeof fetch = (input, init) => accountRequestFn(input, init);
-	const checkFx = Effect.tryPromise({
-		try: async (signal) => {
-			return AuthenticatedUserSchema.parse(
-				await authSessionFn({
-					fetch: sessionFetchFn,
-					signal,
-				}),
-			);
-		},
-		catch: (cause) =>
-			cause instanceof HostedAuthError
-				? cause
-				: new HostedAuthError({
-						reason: redirected ? "session" : "unavailable",
+	const checkFx = Effect.gen(function* () {
+		const requestController = new AbortController();
+		return yield* Effect.tryPromise({
+			try: async () => {
+				return AuthenticatedUserSchema.parse(
+					await authSessionFn({
+						fetch: sessionFetchFn,
+						signal: requestController.signal,
 					}),
+				);
+			},
+			catch: (cause) =>
+				cause instanceof HostedAuthError
+					? cause
+					: new HostedAuthError({
+							reason: redirected ? "session" : "unavailable",
+						}),
+		}).pipe(
+			// The SDK can reject at headers with an unread Response; settlement retires that transfer.
+			Effect.ensuring(Effect.sync(() => requestController.abort())),
+		);
 	});
 	const scope = yield* Effect.scope;
 	const lifecycle = yield* createBrowserRendererLifecycleFx;
@@ -176,22 +182,25 @@ export const createBrowserAuthFx = Effect.fn("createBrowserAuthFx")(function* ({
 		accountRequestFn(input, init, accountId);
 	const signOutFx = beforeSignOutFx.pipe(
 		Effect.andThen(
-			Effect.tryPromise({
-				try: async (signal) => {
-					const result: unknown = await authLogoutFn({
-						fetch: authenticatedFetchFn,
-						signal,
-					});
-					if (result instanceof Response && !result.ok)
-						throw new Error("Sign out failed.");
-					signal.throwIfAborted();
-					redirected = true;
-					controller.abort();
-					requestLoginFn({
-						returnToCurrent: false,
-					});
-				},
-				catch: (cause) => cause,
+			Effect.gen(function* () {
+				const requestController = new AbortController();
+				return yield* Effect.tryPromise({
+					try: async () => {
+						const result: unknown = await authLogoutFn({
+							fetch: authenticatedFetchFn,
+							signal: requestController.signal,
+						});
+						if (result instanceof Response && !result.ok)
+							throw new Error("Sign out failed.");
+						requestController.signal.throwIfAborted();
+						redirected = true;
+						controller.abort();
+						requestLoginFn({
+							returnToCurrent: false,
+						});
+					},
+					catch: (cause) => cause,
+				}).pipe(Effect.ensuring(Effect.sync(() => requestController.abort())));
 			}),
 		),
 		Effect.mapError(

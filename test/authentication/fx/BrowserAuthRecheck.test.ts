@@ -4,8 +4,16 @@ import { expect, it, vi } from "vitest";
 import { createBrowserAuthFx } from "~/authentication/fx/createBrowserAuthFx";
 
 vi.mock("~/authentication/serverfn/authSessionFn", () => ({
-	authSessionFn: async ({ fetch: fetchFn }: { readonly fetch: typeof fetch }) => {
-		const response = await fetchFn("/_serverFn/auth-session");
+	authSessionFn: async ({
+		fetch: fetchFn,
+		signal,
+	}: {
+		readonly fetch: typeof fetch;
+		readonly signal: AbortSignal;
+	}) => {
+		const response = await fetchFn("/_serverFn/auth-session", {
+			signal,
+		});
 		return response.ok ? response.json() : response;
 	},
 }));
@@ -78,6 +86,7 @@ it("shares overlapping checks and releases successful and failed results before 
 			);
 			// Drain the completed transport and its Effect/Promise settlement before the next event.
 			await new Promise<void>((resolveFn) => setTimeout(resolveFn, 0));
+			expect(fetchFn.mock.calls[count]?.[1]?.signal?.aborted).toBe(true);
 		}
 		expect(fetchFn).toHaveBeenCalledTimes(4);
 		expect(reloadFn).not.toHaveBeenCalled();

@@ -225,9 +225,11 @@ it("keeps the admitted identity active when sign-out is rejected by a raw server
 				reason: "unavailable",
 			},
 		});
+		expect(fetchFn.mock.calls[1]?.[1]?.signal?.aborted).toBe(true);
 		expect(auth.isRevokedFn()).toBe(false);
 		expect(requestLoginFn).not.toHaveBeenCalled();
 		expect((await auth.fetchFn("/_serverFn/still-admitted")).ok).toBe(true);
+		expect(fetchFn.mock.calls[2]?.[1]?.signal?.aborted).toBe(false);
 	} finally {
 		await Effect.runPromise(Scope.close(scope, Exit.void));
 	}
