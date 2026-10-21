@@ -10,7 +10,7 @@ Applies from the Software's first public distribution, subject to the acceptance
 
 ## 1. Parties and scope
 
-This agreement is between you and Marek Hanzal, a self-employed individual (sole trader) registered in the Czech Trade Licensing Register (živnostenský rejstřík), business identification number (IČO) 87911418, VAT identification number (DIČ) CZ9012100042, with a business address at Mezirolí 309, 362 25 Nová Role, Czechia (the "Licensor"). In this agreement, "I", "me" and "my" refer to the Licensor. Contact for support, statutory complaints and legal requests: support@serakki.dev.
+This agreement is between you and Marek Hanzal, a self-employed individual (sole trader) registered in the Czech Trade Licensing Register (živnostenský rejstřík), business identification number (IČO) 87911418, VAT identification number (DIČ) CZ9012100042, with a registered business address at Severní 1175, 363 01 Ostrov, Czechia (the "Licensor"). In this agreement, "I", "me" and "my" refer to the Licensor. Contact for support, statutory complaints and legal requests: support@serakki.dev.
 
 "Software" means the official Serakki applications and their bundled game content, documentation, updates and separately obtained DLC. It does not include independently owned third-party components or user-created content except to the extent stated below.
 

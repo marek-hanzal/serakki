@@ -1,0 +1,255 @@
+import { readFile, readdir, writeFile } from "node:fs/promises";
+import { createRequire } from "node:module";
+import { dirname, join, relative, resolve } from "node:path";
+import { Effect } from "effect";
+import { z } from "zod";
+
+const packageSchema = z.looseObject({
+	name: z.string().min(1),
+	version: z.string().min(1),
+	license: z.string().optional(),
+	licenses: z
+		.array(
+			z.looseObject({
+				type: z.string(),
+			}),
+		)
+		.optional(),
+});
+
+const lockSchema = z.looseObject({
+	packages: z.record(
+		z.string(),
+		z.looseObject({
+			dev: z.boolean().optional(),
+			optional: z.boolean().optional(),
+		}),
+	),
+});
+
+/** Root omissions are tied to an exact released version, never inferred from a license label. */
+const canonicalLicenses = {
+	"datascript@1.8.1": [
+		"DataScript-NOTICE.txt",
+		"DataScript-EPL-1.0.txt",
+	],
+	"@audio/resample-polyphase@1.1.0": [
+		"audio-opus.txt",
+	],
+} satisfies Readonly<Record<string, readonly string[]>>;
+
+const readPackageNoticeFilesFx = (root: string) =>
+	Effect.tryPromise({
+		try: async () => {
+			const files: string[] = [];
+			const directories = [
+				root,
+			];
+			while (directories.length > 0) {
+				const directory = directories.pop();
+				if (directory === undefined) break;
+				for (const entry of await readdir(directory, {
+					withFileTypes: true,
+				})) {
+					const path = join(directory, entry.name);
+					if (entry.isDirectory() && entry.name !== "node_modules")
+						directories.push(path);
+					if (
+						entry.isFile() &&
+						/^(?:licen[cs]e|copying|notice|patents)(?:[._-].*)?$/i.test(entry.name)
+					)
+						files.push(path);
+				}
+			}
+			return Promise.all(
+				files.sort().map(async (file) => ({
+					file,
+					text: await readFile(file, "utf8"),
+				})),
+			);
+		},
+		catch: (cause) => cause,
+	});
+
+const readRootLicenseFallbackFx = (
+	root: string,
+	metadata: z.infer<typeof packageSchema>,
+	publicRoot: string,
+) =>
+	Effect.tryPromise({
+		try: async () => {
+			const identity = `${metadata.name}@${metadata.version}`;
+			const canonical = Object.entries(canonicalLicenses).find(
+				([key]) => key === identity,
+			)?.[1];
+			if (canonical !== undefined)
+				return Promise.all(
+					canonical.map(async (name) => {
+						const text = await readFile(join(publicRoot, "licenses", name), "utf8");
+						if (!text.trim())
+							throw new Error(`Empty canonical license for ${identity}: ${name}.`);
+						return `--- public/licenses/${name} ---\n${text}`;
+					}),
+				);
+			if (/^@(?:esbuild\/|rolldown\/binding-)/.test(metadata.name)) {
+				const owner = metadata.name.startsWith("@esbuild/") ? "esbuild" : "rolldown";
+				const ownerFile = createRequire(join(root, "package.json")).resolve(
+					`${owner}/package.json`,
+				);
+				const ownerMetadata = packageSchema.parse(
+					JSON.parse(await readFile(ownerFile, "utf8")),
+				);
+				if (ownerMetadata.version !== metadata.version)
+					throw new Error(
+						`License owner version mismatch for ${identity}: ${ownerMetadata.version}.`,
+					);
+				const file = join(
+					dirname(ownerFile),
+					owner === "esbuild" ? "LICENSE.md" : "LICENSE",
+				);
+				const text = await readFile(file, "utf8");
+				if (!text.trim())
+					throw new Error(`Empty license owner text for ${identity}: ${file}.`);
+				return [
+					`--- ${relative(resolve(), file).replaceAll("\\", "/")} (${owner}@${ownerMetadata.version}) ---\n${text}`,
+				];
+			}
+			throw new Error(
+				`Missing root license for ${identity}; supply public/licenses/dependency-supplements/${encodeURIComponent(metadata.name)}@${metadata.version}.txt.`,
+			);
+		},
+		catch: (cause) => cause,
+	});
+
+const readPackageNoticesFx = (path: string, publicRoot: string, optional: boolean) =>
+	Effect.gen(function* () {
+		const root = resolve(path);
+		const metadata = yield* Effect.tryPromise({
+			try: async () => {
+				try {
+					return packageSchema.parse(
+						JSON.parse(await readFile(join(root, "package.json"), "utf8")),
+					);
+				} catch (cause) {
+					// Lockfiles retain optional packages for platforms not installed on this builder.
+					if (!optional) throw cause;
+					if (cause instanceof Error && "code" in cause && cause.code === "ENOENT")
+						return undefined;
+					throw cause;
+				}
+			},
+			catch: (cause) => cause,
+		});
+		if (metadata === undefined) return undefined;
+		const identity = `${metadata.name}@${metadata.version}`;
+		const texts = yield* readPackageNoticeFilesFx(root);
+		const sections: string[] = [];
+		const supplement = `dependency-supplements/${encodeURIComponent(metadata.name)}@${metadata.version}.txt`;
+		const supplementText = yield* Effect.tryPromise({
+			try: () =>
+				readFile(join(publicRoot, "licenses", supplement), "utf8").catch(
+					(cause: unknown) => {
+						if (cause instanceof Error && "code" in cause && cause.code === "ENOENT")
+							return undefined;
+						throw cause;
+					},
+				),
+			catch: (cause) => cause,
+		});
+		const requiresSupplement = [
+			"@jsquash/avif",
+			"@jsquash/jpeg",
+			"@jsquash/webp",
+			"@resvg/resvg-wasm",
+		].includes(metadata.name);
+		if (requiresSupplement && !supplementText?.trim())
+			return yield* Effect.fail(
+				new Error(`Missing required codec notice: public/licenses/${supplement}.`),
+			);
+		if (supplementText !== undefined) {
+			if (!supplementText.trim())
+				return yield* Effect.fail(
+					new Error(`Empty license supplement: public/licenses/${supplement}.`),
+				);
+			sections.push(`--- public/licenses/${supplement} ---\n${supplementText}`);
+		}
+		const hasRootLicense = texts.some(
+			({ file, text }) =>
+				dirname(file) === root &&
+				/^(?:licen[cs]e|copying)(?:[._-].*)?$/i.test(file.slice(root.length + 1)) &&
+				text.trim().length > 0,
+		);
+		if (!hasRootLicense && supplementText === undefined)
+			sections.push(...(yield* readRootLicenseFallbackFx(root, metadata, publicRoot)));
+		for (const { file, text } of texts)
+			sections.push(`--- ${relative(root, file).replaceAll("\\", "/")} ---\n${text}`);
+		return {
+			identity,
+			path,
+			text: `${identity}\nInstalled path: ${path}\nLicense metadata: ${metadata.license ?? JSON.stringify(metadata.licenses) ?? "not declared"}\n\n${sections.join("\n\n")}`,
+		};
+	});
+
+/** Inventory every installed production tree, including worker and server dependencies. */
+export const writeThirdPartyNoticesFx = Effect.fn("writeThirdPartyNoticesFx")(function* (
+	publicRoot: string,
+) {
+	const { lock, application } = yield* Effect.tryPromise({
+		try: async () => ({
+			lock: lockSchema.parse(JSON.parse(await readFile("package-lock.json", "utf8"))),
+			application: z
+				.looseObject({
+					dependencies: z.record(z.string(), z.string()),
+				})
+				.parse(JSON.parse(await readFile("package.json", "utf8"))),
+		}),
+		catch: (cause) => cause,
+	});
+	const directPaths = new Set(
+		Object.keys(application.dependencies).map((name) => `node_modules/${name}`),
+	);
+	const paths = new Set([
+		...Object.entries(lock.packages)
+			.filter(([path, entry]) => path !== "" && entry.dev !== true)
+			.map(([path]) => path),
+		...directPaths,
+	]);
+	const packages: {
+		identity: string;
+		path: string;
+		text: string;
+	}[] = [];
+	for (const path of [
+		...paths,
+	].sort()) {
+		const entry = yield* readPackageNoticesFx(
+			path,
+			publicRoot,
+			lock.packages[path]?.optional === true && !directPaths.has(path),
+		);
+		if (entry !== undefined) packages.push(entry);
+	}
+	packages.sort((left, right) => {
+		const leftKey = `${left.identity}\0${left.path}`;
+		const rightKey = `${right.identity}\0${right.path}`;
+		if (leftKey === rightKey) return 0;
+		return leftKey < rightKey ? -1 : 1;
+	});
+	yield* Effect.tryPromise({
+		try: () =>
+			writeFile(
+				join(publicRoot, "licenses", "THIRD-PARTY-NOTICES.txt"),
+				[
+					"Serakki third-party software notices",
+					"",
+					"Generated from package-lock.json and the installed production dependency trees.",
+					"This deliberately includes dependencies used by browser workers, the server and desktop.",
+					"Some listed components are used only during build or by another Serakki distribution.",
+					"Each component retains its own license; Serakki's application license does not replace it.",
+					"Static notices accompany this report in the same licenses directory.",
+					...packages.map(({ text }) => `\n${"=".repeat(80)}\n\n${text}`),
+				].join("\n"),
+			),
+		catch: (cause) => cause,
+	});
+});

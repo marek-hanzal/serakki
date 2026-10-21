@@ -10,7 +10,7 @@ Applies when presented and accepted as described below. Publishing this document
 
 ## 1. Who provides the service
 
-These terms are between you and Marek Hanzal, a self-employed individual (sole trader) registered in the Czech Trade Licensing Register (živnostenský rejstřík), business identification number (IČO) 87911418, VAT identification number (DIČ) CZ9012100042, with a business address at Mezirolí 309, 362 25 Nová Role, Czechia. In these terms, "I", "me" and "my" refer to the service provider. Contact for service enquiries, statutory complaints and legal requests: support@serakki.dev.
+These terms are between you and Marek Hanzal, a self-employed individual (sole trader) registered in the Czech Trade Licensing Register (živnostenský rejstřík), business identification number (IČO) 87911418, VAT identification number (DIČ) CZ9012100042, with a registered business address at Severní 1175, 363 01 Ostrov, Czechia. In these terms, "I", "me" and "my" refer to the service provider. Contact for service enquiries, statutory complaints and legal requests: support@serakki.dev.
 
 The "Service" means the hosted Serakki account and applications: Serakki Hub, Game and Studio at serakki.dev, together with their supporting hosted functions. Hub provides your account dashboard and access to available products; Game runs compatible Serapacks; Studio provides browser-based world authoring within its offered features.
 
@@ -24,7 +24,7 @@ Account-based access requires registration, verification of your email address a
 
 For participation in the announced desktop and cloud playtest, the [Playtest Terms](https://serakki.dev/legal/playtest) form part of the agreement presented for acceptance. They explain free access to the complete product, breaking updates during testing, the hard reset of playtest accounts and hosted data at the transition to Early Access, and continued use of obtained desktop playtest builds without further voluntary support. They do not retrospectively replace an existing agreement merely because a notice or a new document is published.
 
-You must have the legal capacity to enter this agreement, or the authorization of your parent or legal guardian where required by law. Provide an email address you control and keep the information needed to operate your account accurate. Protect access to your mailbox and sign-in links, and contact support@serakki.dev if you suspect unauthorized access. Do not share, sell or transfer your account or another person's credentials except where an applicable agreement or mandatory law permits it.
+You must have the legal capacity to enter this agreement, or the authorization of your parent or legal guardian where required by law. Provide an email address you control and keep the information needed to operate your account accurate. Protect access to your mailbox and one-time sign-in codes, and contact support@serakki.dev if you suspect unauthorized access. Do not share, sell or transfer your account or another person's credentials except where an applicable agreement or mandatory law permits it.
 
 You are responsible for your own use and for people you authorize to act through your account. This does not make you automatically responsible for unauthorized activity outside your reasonable control or remove my security obligations. An agent acting on your behalf receives no permissions beyond your own.
 

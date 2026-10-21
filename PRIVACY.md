@@ -8,7 +8,7 @@ Last updated: 2026-10-21
 
 ## 1. Who is responsible
 
-I am Marek Hanzal, a self-employed individual (sole trader), identification number (IČO) 87911418, with my business address at Mezirolí 309, 362 25 Nová Role, Czechia. You can contact me about privacy at support@serakki.dev or by post at this address.
+I am Marek Hanzal, a self-employed individual (sole trader), identification number (IČO) 87911418, with my registered business address at Severní 1175, 363 01 Ostrov, Czechia. You can contact me about privacy at support@serakki.dev or by post at this address.
 
 I am the controller of personal data processed to provide Serakki accounts and hosted applications, handle enquiries and support, protect the Service and meet legal obligations. This policy covers serakki.dev and its hosted Hub, Game and Studio applications, their supporting hosted functions, Serakki Mini, the full desktop Serakki game and its Studio. External hosting, stores and communication platforms have their own responsibilities and privacy notices.
 
@@ -30,15 +30,15 @@ Hub, Game and Studio associate private account content with its account and auth
 
 Hosted Hub, Game and Studio do not send client diagnostic logs or upload diagnostic failure snapshots, game configurations or save copies for troubleshooting. Ordinary account content, including gameplay saves, is still stored to provide the requested hosted functions. Hosting providers process the technical request information described above; that operational processing is separate from client diagnostic reporting.
 
-Mini download links lead to GitHub Releases. Following them sends a request to GitHub, whose privacy notice applies to its delivery and logging. I do not maintain a visitor or download history identifying you.
+Desktop downloads requested through Hub are delivered through Bunny. When your account requests a desktop download link, the Service records your account identifier, the canonical file URL without its access token, the source-page path reported by your browser, and the request time. This currently includes Mini and repeated requests.
 
-[GitHub Privacy Statement](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement)
+The purpose of these records is to keep evidence relevant to digital supply and any applicable purchase-withdrawal claim. A record shows a request for a download link; it does not establish that the file was fully downloaded, installed or played. It does not replace any separately required consent to immediate supply, acknowledgment of loss of withdrawal rights or contract confirmation. Requesting a free playtest or Mini download does not, by itself, place a paid order or waive statutory rights.
 
 [Bunny Privacy & Data Policy](https://bunny.net/privacy/) · [Neon / Databricks Privacy Notice](https://www.databricks.com/legal/privacynotice)
 
 ## 4. Accounts, licenses and hosted content
 
-Registration requires an email address you control. The Service processes an internal account identifier, the email address, verification status, any display information you provide, and authentication and session records. The hosted API sends verification and sign-in messages through Resend. Resend processes the recipient email address and message content, including the expiring one-time link. Never send sign-in links or other credentials to support.
+Registration requires an email address you control. The Service processes an internal account identifier, the email address, verification status, any display information you provide, and authentication and session records. The hosted API sends verification and sign-in messages through Resend. Resend processes the recipient email address and message content, including the expiring six-digit one-time code. Never send sign-in codes or other credentials to support.
 
 Without the email address and verification needed for sign-in, I cannot provide an account or its hosted functions. You can still browse the public website and use a lawfully obtained offline desktop edition without a hosted account.
 
@@ -80,17 +80,19 @@ Review files before sharing them, including authored content in support logs and
 
 ## 8. Contact and voluntary support
 
-If you email me, I receive your email address, any name you provide, the message, ordinary email metadata and any attachments you send. The support@serakki.dev mailbox is provided by Webglobe, s.r.o., a Czech provider, which processes email content and delivery data to operate the mailbox.
+If you email me, I receive your email address, any name you provide, the message, ordinary email metadata and any attachments you send. Support email sent to support@serakki.dev is received and stored by Resend (Plus Five Five, Inc.), and I read it in Resend's dashboard. Resend processes the message content, attachments and delivery data to provide that service.
 
 If you contact me on Discord, I receive the account name, messages and attachments you choose to share. Messages in public community channels can also be read by other members. Discord processes platform data under its own privacy policy.
 
 Contacting me and sending a desktop diagnostic archive are voluntary. You can browse and play without contacting support or sending that archive. Hosted applications do not automatically submit client diagnostic reports. Without information relevant to a request, I may be unable to investigate it. This policy does not create a support entitlement beyond the license or applicable law.
 
-[Webglobe Privacy Policy](https://www.webglobe.cz/gdpr) · [Discord Privacy Policy](https://discord.com/privacy)
+[Resend Privacy Policy](https://resend.com/legal/privacy-policy) · [Discord Privacy Policy](https://discord.com/privacy)
 
 ## 9. Purposes and legal grounds
 
 I use account, session and entitlement information to register and verify your account, provide requested access, enforce the applicable licenses and send the limited account and service messages described in section 4. Hosted projects, saves and settings are used to provide their authoring, gameplay and preference functions. Diagnostic archives you voluntarily submit are used to investigate failures and fix defects; necessary operational request information is used to deliver and secure the Service. I use support information only as needed to answer enquiries, investigate problems, handle complaints and privacy requests, or establish, exercise or defend legal claims. I do not sell personal data, use support correspondence for advertising or build advertising profiles from Service use. Use of an email address for optional announcements is limited to the categories you separately choose in section 4.
+
+The download-request records described in section 3 are used only as evidence relevant to digital supply and withdrawal-related claims, not for visitor analytics or marketing.
 
 Under the GDPR, the legal grounds depend on the purpose: performing the Service agreement or taking steps you request before a contract for accounts, requested hosted functions and entitlements (Article 6(1)(b)); legitimate interests in securing the Service, proportionate troubleshooting, responding to enquiries and protecting legal claims (Article 6(1)(f)); and complying with legal obligations, including applicable complaint, accounting and privacy duties (Article 6(1)(c)). I process only the data needed for the relevant purpose. Browsing, registering, accepting the Terms of Service, downloading or sending a message is not treated as blanket consent to personal-data processing. Any optional purpose requiring consent must have its own choice.
 
@@ -114,7 +116,7 @@ Links to Discord, YouTube, Steam, GitHub and other websites open external servic
 
 ## 12. Recipients and international processing
 
-Service data is available to me and the providers needed to operate the relevant function: Neon for API hosting and account/session database storage, Bunny for application delivery, private content storage and CDN delivery, Resend for verification and sign-in email delivery, and Stripe for Customer identity and purchase-derived license information. Information you send for support is available to me and the providers needed to deliver and store that communication, including Webglobe for email and Discord when you use it. These recipients receive the information needed for their respective functions, not an unrestricted right to use all account content. I may disclose necessary information if required by law or to resolve a legal claim. I do not publish your private hosted projects or submitted diagnostic archive as part of routine support.
+Service data is available to me and the providers needed to operate the relevant function: Neon for API hosting and account/session database storage, Bunny for application delivery, private content storage and CDN delivery, Resend for account-email delivery and support-email reception and storage, and Stripe for Customer identity and purchase-derived license information. Information you send for support is available to me and the providers needed to deliver and store that communication, including Resend for email and Discord when you use it. These recipients receive the information needed for their respective functions, not an unrestricted right to use all account content. I may disclose necessary information if required by law or to resolve a legal claim. I do not publish your private hosted projects or submitted diagnostic archive as part of routine support.
 
 Neon is part of Databricks, and its service terms identify international subprocessors, including providers in the United States. Selecting European storage infrastructure does not mean every technical, operational or support process stays within the European Economic Area. Bunny also publishes the subprocessors used for its services. Applicable provider processing terms and safeguards govern those operations; information about the recipients and safeguards relevant to your Service data is available on request.
 
@@ -122,7 +124,13 @@ Neon is part of Databricks, and its service terms identify international subproc
 
 OpenAI receives the diagnostic content I provide for AI-assisted analysis. Its processing and retention are governed by the terms, privacy policy and data controls applicable to the service and account used. Processing may take place outside the European Economic Area, including in the United States. Further information is available in OpenAI's Europe Privacy Policy linked below.
 
-Webglobe's published notice describes recipients in Czechia, the EU or countries covered by an adequacy decision. GitHub and Discord describe international processing, including in the United States, and their transfer safeguards in their privacy notices. This does not mean that all data handled by external services stays in the EU.
+Resend stores customer data in the United States, including email content, delivery logs and account records. Its European sending region controls email routing and sending, not the location of stored data. Resend's Data Processing Addendum incorporates EU Standard Contractual Clauses for transfers outside the European Economic Area.
+
+[Resend data storage and transfer safeguards](https://resend.com/security/gdpr) · [Resend Data Processing Addendum](https://resend.com/legal/dpa)
+
+GitHub and Discord describe international processing, including in the United States, and their transfer safeguards in their privacy notices. This does not mean that all data handled by external services stays in the EU.
+
+[GitHub Privacy Statement](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement)
 
 Any transfer I arrange of personal data outside the European Economic Area must comply with the GDPR, using an applicable adequacy decision or appropriate safeguards. You can contact me for information about the recipients and safeguards applicable to your data, including a copy of relevant safeguards where applicable.
 
@@ -133,6 +141,8 @@ Any transfer I arrange of personal data outside the European Economic Area must 
 Local application logs rotate within fixed size and file-count limits; an incident snapshot is replaced by a later failed session. Exported ZIPs, saves and projects remain on your device until you remove them or your own storage system does so. I cannot remotely access or delete those files.
 
 Outside the temporary playtest, hosted account records, projects, saves and settings are kept while needed to provide your account and the relevant functions, until you delete the content or close the account, subject to necessary legal retention. License expiry alone does not immediately delete the account or its content and does not promise indefinite storage. Before a planned removal of retained content following loss of access or Service closure, I provide the applicable notice and opportunity to retrieve it under the Terms of Service and law.
+
+Download-request records follow the account-retention rules above and are deleted with the account, including in the playtest reset. Your privacy rights, including any right to earlier erasure, remain available.
 
 The playtest is a temporary test environment. Its accounts and hosted data may be lost, deleted or become unusable during testing, including through breaking updates and test resets. The playtest ends with a hard reset at the transition to Early Access: playtest accounts and their associated hosted data are deleted, as explained in the [Playtest Terms](https://serakki.dev/legal/playtest). I will announce that reset in advance. No contractual promise of preservation, migration, restoration, export or compatibility between versions applies to playtest data. Re-registering starts a new account without restoring the former account or its data. Necessary legal records, provider backups and privacy rights remain subject to the limited retention rules and applicable law described below.
 

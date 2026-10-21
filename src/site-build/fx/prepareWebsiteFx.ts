@@ -13,6 +13,7 @@ import { WebsiteImagesSchema } from "~/site-playground/schema/WebsiteImagesSchem
 import { websiteDiscoverySlots } from "~/site-playground/constant/websiteDiscoverySlots";
 import { writeWebsiteMediaFx } from "./writeWebsiteMediaFx";
 import { writeWebsiteAgentDocumentsFx } from "./writeWebsiteAgentDocumentsFx";
+import { writeThirdPartyNoticesFx } from "~/application-build/fx/writeThirdPartyNoticesFx";
 
 /** One admitted game directory supplies both SSR metadata and the common hosted pack. */
 // @PLAYTEST Review publication of PLAYTEST.md at closure without discarding the accepted historical agreement.
@@ -77,6 +78,7 @@ export const prepareWebsiteFx = Effect.fn("prepareWebsiteFx")(function* () {
 		},
 		catch: (cause) => cause,
 	});
+	yield* writeThirdPartyNoticesFx(publicRoot);
 	yield* writeWebsiteAgentDocumentsFx(publicRoot);
 	const sourceResources = directory.resources.map((resource) => ({
 		...resource,

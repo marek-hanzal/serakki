@@ -48,6 +48,7 @@ verify_packaged_games() {
 	for artifact in .out/desktop/legal/*.md; do
 		cmp "$artifact" "$1/../licenses/$(basename -- "$artifact")" || return $?
 	done
+	diff -rq -x EULA.md -x PRIVACY.md .output/public/licenses "$1/../licenses" || return $?
 	diff -rq .out/desktop/game "$1"
 }
 
@@ -66,6 +67,7 @@ build_start() (
 	unset SERAKKI_ASSET_ORIGIN SERAKKI_APP_ORIGIN SERAKKI_PUBLIC_ORIGIN SERAKKI_PREMIUM_ORIGIN SERAKKI_COMMUNITY_ORIGIN VITE_SERAKKI_CATALOG_URLS
 	prepare_website || return $?
 	tsx src/application-build/script/build.ts start "$1"
+	[[ -s .output/public/licenses/THIRD-PARTY-NOTICES.txt ]]
 )
 
 build_desktop() (
@@ -413,6 +415,7 @@ assert_desktop() {
 	for file in .out/desktop/build/main/index.js .out/desktop/build/main/cli/serakki.js \
 		.out/desktop/build/main/build.js \
 		.out/desktop/build/preload/index.cjs .output/public/_shell.html \
+		.output/public/licenses/THIRD-PARTY-NOTICES.txt \
 		.out/desktop/legal/EULA.md .out/desktop/legal/PRIVACY.md .output/server/index.mjs; do
 		if [[ ! -f "$file" ]]; then
 			echo "Missing compiled desktop file: $file" >&2

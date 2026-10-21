@@ -56,6 +56,11 @@ export function Credits() {
 						</dd>
 					</div>
 				</dl>
+				<p className="mt-12 text-muted">
+					<a href="/licenses/THIRD-PARTY-NOTICES.txt">
+						Third-party software licenses and notices
+					</a>
+				</p>
 			</article>
 		</SiteShell>
 	);

@@ -38,8 +38,10 @@ files:
     filter:
       - '**/*'
 extraResources:
-  - from: public/licenses/audio-opus.txt
-    to: licenses/audio-opus.txt
+  - from: .output/public/licenses
+    to: licenses
+    filter:
+      - '**/*'
   - from: .out/desktop/legal
     to: licenses
     filter:
@@ -47,10 +49,6 @@ extraResources:
       - PRIVACY.md
   - from: .output
     to: start
-    filter:
-      - '**/*'
-  - from: electron/resources/licenses
-    to: licenses
     filter:
       - '**/*'
   - from: .out/desktop/game

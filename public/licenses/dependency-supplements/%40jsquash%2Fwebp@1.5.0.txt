@@ -1,0 +1,16 @@
+Serakki supplies @jsquash/webp 1.5.0 with the decoder pair replaced by the
+upstream decoder for libwebp 1.6.0, built with Emscripten 4.0.16. The remaining
+package files, including the encoder, retain their upstream versions.
+The decoder JavaScript carries a modification notice. No other Serakki changes
+were made to the library.
+
+Decoder source/build commit:
+https://github.com/ckellet/jSquash/tree/8edb981ff7e22f36e53515858531d86b3580b3d0
+libwebp 1.6.0 source:
+https://github.com/webmproject/libwebp/tree/4fa21912338357f89e4fd51cf2368325b59e9bd9
+https://storage.googleapis.com/downloads.webmproject.org/releases/webp/libwebp-1.6.0.tar.gz
+Emscripten 4.0.16 source and licenses:
+https://github.com/emscripten-core/emscripten/tree/4.0.16
+
+The full jSquash, codec, Emscripten and patent notices accompany this component
+in THIRD-PARTY-NOTICES.txt, copied from the installed package.
