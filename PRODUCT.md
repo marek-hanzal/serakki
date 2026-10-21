@@ -66,3 +66,17 @@ declares regular prices and named `discounts` for each product. Its `discount`
 field selects the current automatic discount by key, or `null` for the regular
 price. Changing the selection switches the offer for new Checkout Sessions and
 preserves ownership from completed purchases.
+
+## Presentation and brand
+
+Do not use eyebrow/overline labels or the word "little" in Serakki product or
+marketing copy.
+
+The owner reports no registered trademark for Serakki. Do not use the ® symbol
+or claim registration or trademark availability without verifying the actual status.
+
+## Deferred Steam intent
+
+Giving a future Steam full-edition owner web Serakki access is agreed intent only.
+The linking/integration work is deferred; it is not an available integration or a
+current purchase promise and grants no additional access by itself.

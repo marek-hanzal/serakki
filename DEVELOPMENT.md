@@ -238,7 +238,8 @@ separate; application identity and data-directory ownership are unchanged.
 ## Checks and packaging
 
 Run `argc test <paths...>` for focused regression feedback, `argc typecheck`
-for types, and `argc check --project game/serakki --project game/serakki-mini` for
+for source, test, Electron and repository-entrypoint types, and
+`argc check --project game/serakki --project game/serakki-mini` for
 the complete repository gate. `check --skip-game --skip-tests` retains both cloud
 and native application builds while explicitly skipping native game preparation
 and tests.

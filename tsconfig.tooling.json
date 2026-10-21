@@ -1,0 +1,13 @@
+{
+	"extends": "./tsconfig.json",
+	"compilerOptions": {
+		"allowJs": true,
+		"checkJs": true
+	},
+	"include": [
+		"infra/**/*.mjs",
+		".github/**/*.mjs",
+		"electron/builder/*.mjs",
+		"src/**/*.d.ts"
+	]
+}

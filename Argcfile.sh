@@ -123,6 +123,7 @@ lint_check() {
 dependency_check() {
 	depcruise \
 		src electron shared test \
+		infra/*.mjs infra/app/*.mjs .github/actions/dependencies/fingerprint.mjs \
 		electron.vite.config.ts vite.config.ts vitest.config.ts \
 		--output-type err-long
 }
@@ -364,12 +365,6 @@ dev() {
 	SERAKKI_DEV_CONTROL="${argc_control:-0}" tsx src/application-build/script/build.ts dev "$mode"
 }
 
-# @cmd Restore a Serakki Mini development Board snapshot through local MCP
-# @arg arguments~ Scenario name and explicit --reset, optionally --port or --report
-mini-scenario() {
-	node game/serakki-mini/scenarios/load.mjs "$@"
-}
-
 # @cmd Inspect the editor MCP endpoint
 mcp-inspect() {
 	npm exec --yes --package=@modelcontextprotocol/inspector@2.8.0 -- mcp-inspector \
@@ -596,12 +591,12 @@ lint() {
 	lint_check
 }
 
-# @cmd Typecheck source, tests, and Electron
+# @cmd Typecheck source, tests, Electron and repository entrypoints
 typecheck() {
 	tsc -p tsconfig.json --noEmit --noUnusedLocals --noUnusedParameters
 	tsc -p tsconfig.test.json --noEmit --noUnusedLocals --noUnusedParameters
 	tsc -p tsconfig.electron.json --noEmit --noUnusedLocals --noUnusedParameters
-
+	tsc -p tsconfig.tooling.json --noEmit --noUnusedLocals --noUnusedParameters
 }
 
 # @cmd Validate the complete active dependency graph

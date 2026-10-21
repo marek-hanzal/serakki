@@ -8,23 +8,27 @@ on:
     # Source, test, build-input, package-asset, and workflow changes need this gate.
     # A new branch's first push can also include earlier unpublished commits in the path diff.
     # GitHub checks only the first 3,000 changed paths; revisit for bulk mixed pushes.
-    paths-ignore:
-      - game/**
-      - web/site/**
-      - changelog/**
-      - obs/**
-      - AGENTS.md
-      - ARCHITECTURE.md
-      - CODE_GRAMMAR.md
-      - CONFIG.md
-      - CREDITS.md
-      - DEVELOPMENT.md
-      - DOMAIN_ATLAS.md
-      - GAME.MD
-      - LICENSE
-      - README.md
-      - VERSION.md
-      - assets/README.md
+    paths:
+      - '**'
+      - '!game/**'
+      # The authored website is an application build input, including native builds.
+      - game/serakki-web/**
+      - '!web/site/**'
+      - '!changelog/**'
+      - '!obs/**'
+      - '!AGENTS.md'
+      - '!ARCHITECTURE.md'
+      - '!CODE_GRAMMAR.md'
+      - '!CONFIG.md'
+      - '!CREDITS.md'
+      - '!DEVELOPMENT.md'
+      - '!DOMAIN_ATLAS.md'
+      - '!GAME.MD'
+      - '!LICENSE'
+      - '!README.md'
+      - '!TESTING.md'
+      - '!VERSION.md'
+      - '!assets/README.md'
 
 permissions:
   contents: read
