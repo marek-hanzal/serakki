@@ -14,9 +14,13 @@ Dashboard, Game and Studio share that identity during same-document navigation.
 Retirement interrupts pending requests and discards their late results.
 
 [`my-pages.css`](style/my-pages.css) scopes bold light primary action text, its dark
-offset and a static rose/violet background wash to the explicit account-page roots:
-Hub, Profile, Welcome, MyGameLayout and the width notice. Mounted Game and Studio,
-including their dialogs and portals, retain the same product styling as desktop.
+offset and static layered rose/violet lighting to the explicit account-page roots:
+Hub, Profile, Welcome, MyGameLayout and the width notice. One gradient recipe combines
+diffuse light pools, a faint warm wash and soft edge shading; the existing composition
+markers position its main light behind artwork, the account selection or project cards.
+It paints only the page background, without new artwork, overlays or layout changes.
+Mounted Game and Studio, including their dialogs and portals, retain the same
+product styling as desktop.
 The product's root tokens supply control geometry even outside Canvas, so cloud
 Studio and body-portalled controls do not depend on account-page presentation.
 
@@ -67,7 +71,15 @@ rail. Its three-column grid starts with New project, then whole-card project lin
 showing only their title and configured icon, followed by the shared
 [`MyDiscordCard`](ui/MyDiscordCard.tsx) invitation. Projects without icons use a folder
 placeholder; invalid projects retain their validation error and cannot open.
-The page reuses ProjectCatalogAtom and catalog commands for Open/Refresh. New project
+The page reuses ProjectCatalogAtom and catalog commands for Open/Refresh. Project
+cards expose a separate delete button outside their open link. The shared
+[`useProjectCatalogDialogsController`](../project-authoring/ui/useProjectCatalogDialogsController.ts)
+and [`ProjectDeleteDialog`](../project-authoring/ui/ProjectDeleteDialog.tsx) capture
+the exact project confirmation, block duplicate commands and show pending deletion.
+[`ProjectRepository.deleteProjectFx`](../project-authoring/service/ProjectRepository.ts)
+owns deletion independently of the page; the cloud repository drains autosave before
+removing its root's files through RemoteFileSystem. Accepted removals stay hidden even
+if the catalog reread fails; Refresh retries only the listing. New project
 links to [`MyStudioNew`](ui/MyStudioNew.tsx) at `/my/studio/new`, under the same Studio
 admission. Its illustrated page collects the exact Project ID and shows pending and
 typed failure states inline. Cloud project creation checks fresh public, premium and
@@ -77,7 +89,8 @@ Every configured source must load successfully; licenses never filter this check
 Published IDs are rejected at the form field. Publication must recheck collisions
 at its own admission boundary.
 [`useMyStudioNewController`](ui/useMyStudioNewController.ts)
-owns only the draft, submission identity and visit-bound return to Home. The existing
+owns only the draft, submission identity and visit-bound navigation into the newly
+created project's Editor. The existing
 ProjectCatalogCommandAtom owns creation, canonical reread and settlement independently
 of route retirement. A completed creation never repeats after a failed listing; Home
 retains its listing retry. A departure retires only that visit's completion navigation.

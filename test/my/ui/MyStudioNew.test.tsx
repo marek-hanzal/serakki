@@ -47,8 +47,15 @@ it("opens creation as a route, admits only one write and retries only listing af
 		expect(fixture.readInputFn().disabled).toBe(true);
 		await act(async () => releaseFn());
 		await vi.waitFor(() =>
-			expect(fixture.router.state.location.pathname).toBe("/my/studio/home"),
+			expect(fixture.router.state.location.pathname).toBe(
+				"/my/studio/new-workshop/items/list",
+			),
 		);
+		await act(async () => {
+			await fixture.router.navigate({
+				to: "/my/studio/home",
+			});
+		});
 		expect(fixture.container.querySelector('[data-ui="StudioProjectOpen"]')).toBeNull();
 		fixture.control.listFails = false;
 		const refresh = fixture.container.querySelector('[data-action="refresh projects"]');
@@ -87,7 +94,9 @@ it("retains rejected identities for correction without poisoning later creation"
 		await fixture.fillProjectIdFn("another-workshop");
 		await act(async () => fixture.readFormFn().requestSubmit());
 		await vi.waitFor(() =>
-			expect(fixture.router.state.location.pathname).toBe("/my/studio/home"),
+			expect(fixture.router.state.location.pathname).toBe(
+				"/my/studio/another-workshop/items/list",
+			),
 		);
 		expect(fixture.creates.mock.calls.map(([id]) => id)).toEqual([
 			"existing-workshop",
@@ -137,7 +146,9 @@ it("settles a departed page's accepted write without navigating its successor or
 		await fixture.fillProjectIdFn("successor-workshop");
 		await act(async () => fixture.readFormFn().requestSubmit());
 		await vi.waitFor(() =>
-			expect(fixture.router.state.location.pathname).toBe("/my/studio/home"),
+			expect(fixture.router.state.location.pathname).toBe(
+				"/my/studio/successor-workshop/items/list",
+			),
 		);
 		expect(fixture.creates.mock.calls.map(([id]) => id)).toEqual([
 			"departed-workshop",

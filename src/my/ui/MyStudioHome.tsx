@@ -1,10 +1,12 @@
-import { ArrowRight, FolderKanban, Plus, RefreshCw } from "lucide-react";
+import { ArrowRight, FolderKanban, LoaderCircle, Plus, RefreshCw, Trash2 } from "lucide-react";
 import { Option } from "effect";
 import { useMemo } from "react";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
 import { useAtomValue } from "@effect/atom-react";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import { useProjectCatalogActions } from "~/project-authoring/ui/useProjectCatalogActions";
+import { useProjectCatalogDialogsController } from "~/project-authoring/ui/useProjectCatalogDialogsController";
+import { ProjectDeleteDialog } from "~/project-authoring/ui/ProjectDeleteDialog";
 import type { ProjectCandidateSchema } from "~/project-authoring/schema/ProjectCandidateSchema";
 import { useGamePreviewController } from "~/game-selector/ui/useGamePreviewController";
 import { MediaImage } from "~/resource-delivery/ui/MediaImage";
@@ -70,6 +72,18 @@ function ProjectArtwork({ candidate }: { readonly candidate: ProjectCandidateSch
 /** Cloud selection binds the existing catalog commands; card media owns only mounted URL leases. */
 export const MyStudioHome = () => {
 	const actions = useProjectCatalogActions();
+	const dialogs = useProjectCatalogDialogsController({
+		error: actions.error,
+		readProjectBlockedFn: actions.readBlockedFn,
+		createProjectFn: actions.createProjectFn,
+		deleteProjectFn: actions.deleteProjectFn,
+	});
+	const blocked = actions.blocked || dialogs.open;
+	const projects = actions.projects.filter(
+		(candidate) =>
+			candidate.type !== "valid" ||
+			!actions.deletedProjectIds.has(candidate.project.projectId),
+	);
 	return (
 		<MyGameLayout
 			edition="studio"
@@ -85,9 +99,11 @@ export const MyStudioHome = () => {
 					</h1>
 					<LinkButton
 						data-action="refresh projects"
-						disabled={actions.blocked}
+						disabled={blocked}
 						className="inline-flex items-center gap-2"
-						onClick={actions.refreshProjectsFn}
+						onClick={() => {
+							if (!dialogs.readBlockedFn()) actions.refreshProjectsFn();
+						}}
 					>
 						<RefreshCw className="size-4" /> Refresh
 					</LinkButton>
@@ -107,20 +123,20 @@ export const MyStudioHome = () => {
 						{...readDataUiFn({
 							dataUi: "StudioProjectCreate",
 							state: {
-								disabled: actions.blocked,
+								disabled: blocked,
 							},
 						})}
 						to="/my/studio/new"
 						preload={false}
 						className="border-accent hover:bg-accent/10 data-[ui-disabled=true]:cursor-not-allowed data-[ui-disabled=true]:opacity-60"
 						onClick={(event) => {
-							if (actions.readBlockedFn()) event.preventDefault();
+							if (dialogs.readBlockedFn()) event.preventDefault();
 						}}
 						label="New project"
 						artwork={<NewProjectArtwork />}
 						details={<ArrowRight className="mb-1 size-5 shrink-0 text-accent" />}
 					/>
-					{actions.projects.map((candidate) =>
+					{projects.map((candidate) =>
 						candidate.type === "invalid" ? (
 							<ArtworkCard
 								key={candidate.root}
@@ -138,35 +154,70 @@ export const MyStudioHome = () => {
 								}
 							/>
 						) : (
-							<ArtworkCardLink
+							<div
 								key={candidate.project.projectId}
-								{...readDataUiFn({
-									dataUi: "StudioProjectOpen",
-									state: {
-										disabled: actions.blocked,
-									},
-								})}
-								data-action={`open project ${candidate.project.projectId}`}
-								to="/my/studio/$projectId/items/list"
-								params={{
-									projectId: candidate.project.projectId,
-								}}
-								preload={false}
-								className="hover:border-accent data-[ui-disabled=true]:cursor-not-allowed data-[ui-disabled=true]:opacity-60"
-								onClick={(event) => {
-									if (actions.readBlockedFn()) event.preventDefault();
-								}}
-								label={candidate.project.title}
-								artwork={<ProjectArtwork candidate={candidate} />}
-								details={
-									<ArrowRight className="mb-1 size-5 shrink-0 text-accent" />
-								}
-							/>
+								className="relative min-w-0"
+								data-ui="MyStudioProject"
+							>
+								<ArtworkCardLink
+									{...readDataUiFn({
+										dataUi: "StudioProjectOpen",
+										state: {
+											disabled: blocked,
+										},
+									})}
+									data-action={`open project ${candidate.project.projectId}`}
+									to="/my/studio/$projectId/items/list"
+									params={{
+										projectId: candidate.project.projectId,
+									}}
+									preload={false}
+									className="h-full hover:border-accent data-[ui-disabled=true]:cursor-not-allowed data-[ui-disabled=true]:opacity-60"
+									onClick={(event) => {
+										if (dialogs.readBlockedFn()) event.preventDefault();
+									}}
+									label={candidate.project.title}
+									artwork={<ProjectArtwork candidate={candidate} />}
+									details={
+										<ArrowRight className="mb-1 size-5 shrink-0 text-accent" />
+									}
+								/>
+								<LinkButton
+									data-action={`delete project ${candidate.project.projectId}`}
+									title="Delete project"
+									disabled={blocked}
+									cursorIntent={
+										actions.active === "delete-project" ? "progress" : undefined
+									}
+									className="absolute right-3 top-3 grid size-9 place-items-center rounded-lg bg-surface/80 text-muted hover:bg-surface hover:text-accent"
+									onClick={() =>
+										dialogs.openDeleteFn(candidate, actions.readBlockedFn)
+									}
+								>
+									{dialogs.deleteDialog?.candidate.project.projectId ===
+										candidate.project.projectId &&
+									dialogs.deleteDialog.pending ? (
+										<LoaderCircle className="size-4 animate-spin" />
+									) : (
+										<Trash2 className="size-4" />
+									)}
+								</LinkButton>
+							</div>
 						),
 					)}
 					<MyDiscordCard />
 				</div>
 			</section>
+			{dialogs.deleteDialog === null ? null : (
+				<ProjectDeleteDialog
+					error={dialogs.deleteDialog.error}
+					ownership={dialogs.deleteDialog.candidate.ownership}
+					pending={dialogs.deleteDialog.pending}
+					project={dialogs.deleteDialog.candidate.project}
+					onCancelFn={dialogs.deleteDialog.onCancelFn}
+					onConfirmFn={dialogs.deleteDialog.onConfirmFn}
+				/>
+			)}
 		</MyGameLayout>
 	);
 };

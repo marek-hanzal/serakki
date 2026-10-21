@@ -39,15 +39,26 @@ export const useMyStudioNewController = (): useMyStudioNewController.Output => {
 
 	useEffect(() => {
 		const identity = attempt.active;
-		if (!completed || identity === null || delivered.current === identity) return;
+		const command = actions.request?.command;
+		if (
+			!completed ||
+			identity === null ||
+			delivered.current === identity ||
+			command?.action !== "create"
+		)
+			return;
 		delivered.current = identity;
 		// A retained write may settle after another navigation has already been accepted.
 		if (router.state.location !== visit) return;
 		void router.navigate({
-			to: "/my/studio/home",
+			to: "/my/studio/$projectId/items/list",
+			params: {
+				projectId: command.projectId,
+			},
 			replace: true,
 		});
 	}, [
+		actions.request,
 		attempt.active,
 		completed,
 		router,

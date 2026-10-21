@@ -35,7 +35,7 @@ const isDialogOpenFn = (intent: DialogIntent | null, state: ProjectCatalogComman
 				!AsyncResult.isSuccess(state.result) ||
 				state.result.value !== intent.identity)));
 
-export namespace useYourGamesProjectDialogsController {
+export namespace useProjectCatalogDialogsController {
 	export interface Props {
 		readonly error?: unknown;
 		readonly readProjectBlockedFn: () => boolean;
@@ -67,12 +67,12 @@ export namespace useYourGamesProjectDialogsController {
 }
 
 /** Owns exact dialog consent; accepted mutations and their receipts stay in the catalog Atom. */
-export const useYourGamesProjectDialogsController = ({
+export const useProjectCatalogDialogsController = ({
 	error,
 	readProjectBlockedFn,
 	createProjectFn,
 	deleteProjectFn,
-}: useYourGamesProjectDialogsController.Props): useYourGamesProjectDialogsController.Output => {
+}: useProjectCatalogDialogsController.Props): useProjectCatalogDialogsController.Output => {
 	const registry = useContext(RegistryContext);
 	const state = useAtomValue(ProjectCatalogCommandAtom);
 	const dialog = useExclusiveAction<DialogIntent>();

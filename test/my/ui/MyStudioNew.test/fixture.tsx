@@ -17,10 +17,12 @@ import { MyStudioHome } from "~/my/ui/MyStudioHome";
 import { MyStudioNew } from "~/my/ui/MyStudioNew";
 import { MyAuthContext } from "~/my/ui/MyAuthContext";
 import { createMemoryProjectRepositoryFx } from "~/project-authoring/fx/createMemoryProjectRepositoryFx";
+import { createFreshProjectFx } from "~/project-authoring/fx/createFreshProjectFx";
 import { loadProjectCatalogFx } from "~/project-authoring/fx/loadProjectCatalogFx";
 import { ProjectRepositoryError } from "~/project-authoring/error/ProjectRepositoryError";
 import { ProjectRepository } from "~/project-authoring/service/ProjectRepository";
 import { UnavailableStudioProjectRepository } from "~test/support/createTestRendererRuntime";
+import { TranslationTestProvider } from "~test/support/TranslationTestProvider";
 
 let repository: ProjectRepository.Service = UnavailableStudioProjectRepository;
 
@@ -30,24 +32,34 @@ export const studioFixtureLayer = Layer.succeed(ProjectRepository, {
 	readProjectFx: (id: string) => Effect.suspend(() => repository.readProjectFx(id)),
 	listProjectsFx: Effect.suspend(() => repository.listProjectsFx),
 	createProjectFx: (props) => Effect.suspend(() => repository.createProjectFx(props)),
+	deleteProjectFx: (id) => Effect.suspend(() => repository.deleteProjectFx(id)),
 }).pipe(Layer.provideMerge(Reactivity.layer));
 
-export async function mountStudioFn(path = "/my/studio/new") {
+export async function mountStudioFn(path = "/my/studio/new", projectIds: readonly string[] = []) {
 	const memory = Effect.runSync(
 		createMemoryProjectRepositoryFx({
 			projects: [],
 		}),
 	);
+	for (const projectId of projectIds)
+		await Effect.runPromise(
+			createFreshProjectFx(projectId).pipe(Effect.provideService(ProjectRepository, memory)),
+		);
 	const control: {
 		listFails: boolean;
 		failAfterCreate: boolean;
+		failAfterDelete: boolean;
 		beforeCreateFx: Effect.Effect<void, ProjectRepositoryError>;
+		beforeDeleteFx: Effect.Effect<void, ProjectRepositoryError>;
 	} = {
 		listFails: false,
 		failAfterCreate: false,
+		failAfterDelete: false,
 		beforeCreateFx: Effect.void,
+		beforeDeleteFx: Effect.void,
 	};
 	const creates = vi.fn<(id: string) => void>();
+	const deletes = vi.fn<(id: string) => void>();
 	repository = {
 		...memory,
 		listProjectsFx: Effect.suspend(() =>
@@ -68,6 +80,18 @@ export async function mountStudioFn(path = "/my/studio/new") {
 					Effect.tap(() =>
 						Effect.sync(() => {
 							control.listFails = control.failAfterCreate;
+						}),
+					),
+				);
+			}),
+		deleteProjectFx: (projectId) =>
+			Effect.suspend(() => {
+				deletes(projectId);
+				return control.beforeDeleteFx.pipe(
+					Effect.andThen(memory.deleteProjectFx(projectId)),
+					Effect.tap(() =>
+						Effect.sync(() => {
+							control.listFails = control.failAfterDelete;
 						}),
 					),
 				);
@@ -141,7 +165,9 @@ export async function mountStudioFn(path = "/my/studio/new") {
 						signOutFx: Effect.void,
 					}}
 				>
-					<RouterProvider router={router} />
+					<TranslationTestProvider>
+						<RouterProvider router={router} />
+					</TranslationTestProvider>
 				</MyAuthContext>
 			</RegistryContext>,
 		);
@@ -153,6 +179,7 @@ export async function mountStudioFn(path = "/my/studio/new") {
 		memory,
 		control,
 		creates,
+		deletes,
 		readFormFn() {
 			const form = container.querySelector('[data-ui="MyStudioNewForm"]');
 			if (!(form instanceof HTMLFormElement)) throw new Error("Create form missing.");

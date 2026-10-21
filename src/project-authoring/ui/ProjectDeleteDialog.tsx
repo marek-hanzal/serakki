@@ -1,6 +1,6 @@
 import { Tx } from "~/translation/ui/Tx";
 import { Mx } from "~/translation/ui/Mx";
-import { Trash2, X } from "lucide-react";
+import { LoaderCircle, Trash2, X } from "lucide-react";
 
 import type { ProjectDescriptorSchema } from "~/project-authoring/schema/ProjectDescriptorSchema";
 import type { ProjectOwnershipSchema } from "~/project-authoring/schema/ProjectOwnershipSchema";
@@ -70,7 +70,11 @@ export const ProjectDeleteDialog = ({
 					data-ui="StudioProjectDeleteConfirm"
 					onClick={onConfirmFn}
 				>
-					<Trash2 className="size-4" />
+					{pending ? (
+						<LoaderCircle className="size-4 animate-spin" />
+					) : (
+						<Trash2 className="size-4" />
+					)}
 					<Tx label="Remove project" />
 				</DangerButton>
 			</div>

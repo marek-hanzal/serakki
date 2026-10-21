@@ -10,18 +10,81 @@
 	--ak-primary-action-font-weight: 800;
 	--ak-primary-action-foreground: var(--ak-foreground);
 	--ak-primary-action-text-shadow: var(--text-shadow-raised-action);
+	--my-light-x: 76%;
+	--my-light-y: 32%;
+	--my-light-strength: 5%;
 
+	background-color: var(--ak-studio-background);
 	background-image:
 		radial-gradient(
-			ellipse 75vw 85vh at 0% 0%,
-			color-mix(in srgb, var(--ak-accent) 5%, transparent),
-			transparent 72%
+			ellipse 90% 110% at 50% 38%,
+			transparent 42%,
+			color-mix(in srgb, var(--ak-canvas) 20%, transparent)
 		),
 		radial-gradient(
-			ellipse 70vw 90vh at 100% 100%,
-			color-mix(in srgb, var(--ak-info) 6%, transparent),
-			transparent 74%
+			ellipse 85vw 95vh at var(--my-light-x) var(--my-light-y),
+			color-mix(in srgb, var(--ak-accent) var(--my-light-strength), transparent),
+			transparent 80%
+		),
+		radial-gradient(
+			ellipse 90vw 95vh at 0% -10%,
+			color-mix(in srgb, var(--ak-accent) 3%, transparent),
+			transparent 76%
+		),
+		radial-gradient(
+			ellipse 90vw 100vh at 100% 100%,
+			color-mix(in srgb, var(--ak-info) 4%, transparent),
+			transparent 80%
+		),
+		linear-gradient(
+			118deg,
+			transparent 24%,
+			color-mix(in srgb, var(--serakki-paper) 0.5%, transparent) 53%,
+			transparent 82%
 		);
 	background-attachment: fixed;
 	background-repeat: no-repeat;
+}
+
+/* Move the same diffuse light toward each composition; no overlays or product-root styles. */
+[data-ui="MyLayout"] [data-ui="MyGames"] {
+	--my-light-x: 50%;
+	--my-light-y: 52%;
+	--my-light-strength: 3%;
+}
+
+[data-ui="MyLayout"] [data-ui="MyProfile"] {
+	--my-light-x: 92%;
+	--my-light-y: 26%;
+	--my-light-strength: 4%;
+}
+
+[data-ui="MyLayout"]
+	:is([data-ui="MyWelcome"], [data-ui="MyGameLayout"]:has([data-ui="MyStudioNew"])) {
+	--my-light-x: 24%;
+	--my-light-y: 50%;
+	--my-light-strength: 6%;
+}
+
+[data-ui="MyLayout"]
+	[data-ui="MyGameLayout"]:has([data-ui="MyMiniHome"], [data-ui="MyStudioHome"]) {
+	--my-light-x: 22%;
+	--my-light-y: 36%;
+}
+
+[data-ui="MyLayout"]
+	[data-ui="MyGameLayout"]:has(
+		[data-ui="MyMiniClaim"],
+		[data-ui="MySerakkiClaim"],
+		[data-ui="MyGameWelcome"]
+	) {
+	--my-light-x: 79%;
+	--my-light-y: 46%;
+	--my-light-strength: 5%;
+}
+
+[data-ui="MyLayout"] [data-ui="MyViewportNotice"] {
+	--my-light-x: 50%;
+	--my-light-y: 40%;
+	--my-light-strength: 4%;
 }

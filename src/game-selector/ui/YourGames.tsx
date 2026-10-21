@@ -13,7 +13,7 @@ import { motion } from "motion/react";
 
 import { SerakkiBuild } from "~/application-build/constant/SerakkiBuild";
 import { readDataUiFn } from "~/ui/fn/readDataUiFn";
-import { useYourGamesProjectDialogsController } from "~/game-selector/ui/useYourGamesProjectDialogsController";
+import { useProjectCatalogDialogsController } from "~/project-authoring/ui/useProjectCatalogDialogsController";
 import { ProjectDeleteDialog } from "~/project-authoring/ui/ProjectDeleteDialog";
 import { YourGamesList } from "~/game-selector/ui/YourGamesList";
 import { useGameDirectorySelectorActions } from "~/game-selector/ui/useGameDirectorySelectorActions";
@@ -138,7 +138,7 @@ export const YourGames = () => {
 		includeSearch: false,
 	});
 	const projectActions = useProjectCatalogActions();
-	const dialogs = useYourGamesProjectDialogsController({
+	const dialogs = useProjectCatalogDialogsController({
 		error: projectActions.error,
 		readProjectBlockedFn: projectActions.readBlockedFn,
 		createProjectFn: projectActions.createProjectFn,
