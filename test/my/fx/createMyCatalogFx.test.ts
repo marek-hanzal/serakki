@@ -147,7 +147,11 @@ it.effect(
 		Effect.scoped(
 			Effect.gen(function* () {
 				rpc.productsFn.mockRejectedValueOnce(new Error("Products unavailable."));
-				rpc.entitlementsFn.mockRejectedValueOnce(new Error("Ownership unavailable."));
+				rpc.entitlementsFn.mockRejectedValueOnce(
+					new Response(null, {
+						status: 503,
+					}),
+				);
 				rpc.catalogFn.mockRejectedValueOnce(new Error("Source unavailable."));
 				const catalog = yield* createMyCatalogFx({
 					catalogUrls: [
@@ -158,6 +162,7 @@ it.effect(
 				const rejected = yield* catalog.readFx;
 				expect(Result.isFailure(rejected.products)).toBe(true);
 				expect(Result.isFailure(rejected.entitlements)).toBe(true);
+				expect(rpc.entitlementsFn.mock.calls[0]?.[0].signal.aborted).toBe(true);
 				expect(rejected.sources).toEqual([
 					{
 						url: source,
@@ -297,8 +302,13 @@ it.effect("keeps account-bound factories and exact configured sources isolated",
 			expect((yield* alice.readFx).entitlements).toEqual(Result.succeed(refreshed));
 			expect(yield* bob.readFx).toEqual(bobSnapshot);
 			expect(rpc.entitlementsFn).toHaveBeenCalledTimes(3);
-			rpc.syncFn.mockRejectedValueOnce(new Error("Refresh unavailable."));
+			rpc.syncFn.mockRejectedValueOnce(
+				new Response(null, {
+					status: 503,
+				}),
+			);
 			expect(Result.isFailure(yield* Effect.result(alice.refreshFx))).toBe(true);
+			expect(rpc.syncFn.mock.calls[1]?.[0].signal.aborted).toBe(true);
 			expect((yield* alice.readFx).entitlements).toEqual(aliceSnapshot.entitlements);
 			expect(rpc.entitlementsFn).toHaveBeenCalledTimes(4);
 			expect(yield* bob.readFx).toEqual(bobSnapshot);
