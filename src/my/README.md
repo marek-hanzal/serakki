@@ -64,7 +64,8 @@ Missing or malformed content retains the owner's shared default-snapshot policy.
 `/my/studio` redirects to its Home index. [`MyStudioHome`](ui/MyStudioHome.tsx)
 uses the same fixed handwritten product frame as Mini and Serakki, with no dashboard
 rail. Its three-column grid starts with New project, then whole-card project links
-showing only their title and configured icon. Projects without icons use a folder
+showing only their title and configured icon, followed by the shared
+[`MyDiscordCard`](ui/MyDiscordCard.tsx) invitation. Projects without icons use a folder
 placeholder; invalid projects retain their validation error and cannot open.
 The page reuses ProjectCatalogAtom and catalog commands for Open/Refresh. New project
 links to [`MyStudioNew`](ui/MyStudioNew.tsx) at `/my/studio/new`, under the same Studio

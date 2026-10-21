@@ -14,6 +14,7 @@ import { LinkButton } from "~/ui/ui/LinkButton";
 import { readDataUiFn } from "~/ui/fn/readDataUiFn";
 import { readSettledAsyncResultErrorFx } from "~/ui/fx/readSettledAsyncResultErrorFx";
 import { createMyStudioProjectIconAtomFn } from "../atom/createMyStudioProjectIconAtomFn";
+import { MyDiscordCard } from "./MyDiscordCard";
 import { MyGameLayout } from "./MyGameLayout";
 
 function NewProjectArtwork() {
@@ -163,6 +164,7 @@ export const MyStudioHome = () => {
 							/>
 						),
 					)}
+					<MyDiscordCard />
 				</div>
 			</section>
 		</MyGameLayout>
