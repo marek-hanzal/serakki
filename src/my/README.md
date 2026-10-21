@@ -19,7 +19,9 @@ The product's root tokens supply control geometry even outside Canvas, so cloud
 Editor and body-portalled controls do not depend on account-page presentation.
 
 [`PlaytestNotice`](../playtest/ui/PlaytestNotice.tsx) mounts explicitly in the Hub,
-Profile, Welcome and MyGameLayout headers. MyLayout and the product roots do not
+Profile, Welcome and MyGameLayout as a full-width top bar outside their content
+columns. The bar reserves its own space instead of overlaying page content.
+MyLayout and the product roots do not
 inherit it: live Game and Editor remain free of this account-page notice.
 
 Route pending presentation waits one second while NavigationProgress reports

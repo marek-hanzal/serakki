@@ -25,8 +25,9 @@ export function MyGameLayout({
 				className="flex size-full flex-col overflow-auto bg-[var(--ak-editor-background)] font-[Avenir_Next,Avenir,Segoe_UI,sans-serif]"
 				data-ui="MyGameLayout"
 			>
-				<div className="mx-auto flex min-h-full w-264 shrink-0 flex-col px-12 py-8">
-					<header className="grid grid-cols-[1fr_auto_1fr] items-center gap-x-8 gap-y-4 border-b border-line pb-6">
+				<PlaytestNotice />
+				<div className="mx-auto flex w-264 shrink-0 flex-1 flex-col px-12 py-8">
+					<header className="grid grid-cols-[1fr_auto_1fr] items-center gap-8 border-b border-line pb-6">
 						{back ?? (
 							<LinkButtonLink
 								className="inline-flex items-center gap-2 justify-self-start text-sm"
@@ -64,7 +65,6 @@ export function MyGameLayout({
 								appearance="plain"
 							/>
 						</div>
-						<PlaytestNotice className="col-span-full" />
 					</header>
 					<div className={twMerge("flex flex-1 items-center py-16", contentClassName)}>
 						{children}

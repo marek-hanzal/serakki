@@ -31,15 +31,15 @@ export function MyWelcome() {
 	return (
 		<Canvas>
 			<div
-				className="relative isolate grid size-full overflow-auto px-12 py-9 font-[Avenir_Next,Avenir,Segoe_UI,sans-serif]"
+				className="relative isolate flex size-full flex-col overflow-auto font-[Avenir_Next,Avenir,Segoe_UI,sans-serif]"
 				data-ui="MyWelcome"
 			>
-				<div className="m-auto w-280">
-					<header className="flex flex-wrap items-center gap-y-4 px-4">
+				<PlaytestNotice />
+				<div className="m-auto w-304 shrink-0 px-12 py-9">
+					<header className="flex items-center px-4">
 						<div className="flex items-start gap-1.5 text-[28px] font-bold tracking-[-0.055em]">
 							Serakki <Sparkle className="mt-1 size-4 fill-current text-accent" />
 						</div>
-						<PlaytestNotice />
 					</header>
 					<main className="grid min-h-145 grid-cols-[600px_1fr] items-center gap-12">
 						<div

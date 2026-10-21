@@ -25,8 +25,9 @@ export function MyProfile({
 				className="flex size-full flex-col overflow-auto bg-[var(--ak-editor-background)] font-[Avenir_Next,Avenir,Segoe_UI,sans-serif]"
 				data-ui="MyProfile"
 			>
-				<div className="mx-auto flex min-h-full w-264 shrink-0 flex-col px-12 py-8">
-					<header className="flex flex-wrap items-center justify-between gap-y-4 border-b border-line pb-6">
+				<PlaytestNotice />
+				<div className="mx-auto flex w-264 shrink-0 flex-1 flex-col px-12 py-8">
+					<header className="flex items-center justify-between border-b border-line pb-6">
 						<Link
 							className="text-xl font-bold tracking-[-0.055em]"
 							data-action="return to hub"
@@ -39,7 +40,6 @@ export function MyProfile({
 							signOutFx={auth.signOutFx}
 							appearance="plain"
 						/>
-						<PlaytestNotice />
 					</header>
 					<div className="mx-auto flex w-176 flex-1 flex-col justify-center py-16">
 						<h1 className="text-5xl font-bold tracking-tight">

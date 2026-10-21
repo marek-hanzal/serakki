@@ -45,9 +45,9 @@ export function MyGames({
 					},
 				})}
 			>
+				<PlaytestNotice />
 				<div className="m-auto w-264 shrink-0 px-12 py-16 group-data-[ui-studio=true]/games:w-304">
 					<div className="w-full">
-						<PlaytestNotice className="mb-10" />
 						<header className="mb-16 text-center">
 							<p className="mb-3 text-xs font-semibold uppercase tracking-[0.24em] text-muted">
 								Follow your curiosity

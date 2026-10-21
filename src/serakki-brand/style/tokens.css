@@ -37,10 +37,10 @@
 }
 
 :root {
-	--site-header-height: 184px;
+	--site-header-height: 194px;
 }
 @media (width < 1280px) {
 	:root {
-		--site-header-height: 208px;
+		--site-header-height: 216px;
 	}
 }
