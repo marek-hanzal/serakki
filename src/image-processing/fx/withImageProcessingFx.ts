@@ -4,7 +4,7 @@ import type * as Worker from "effect/workers/Worker";
 import { withWorkerRpcFx } from "~/worker-rpc/fx/withWorkerRpcFx";
 import { ImageProcessingError } from "../error/ImageProcessingError";
 import { ImageProcessing } from "../service/ImageProcessing";
-import { ImageProcessingRpc } from "../worker/ImageProcessingRpc";
+import { ImageProcessingRpc } from "../schema/ImageProcessingRpc";
 
 /** Image policy retains its two-worker pool and exact caller-owned byte copies. */
 export const withImageProcessingFx = <Value, Failure, Requirements>(

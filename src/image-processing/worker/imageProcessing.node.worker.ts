@@ -3,8 +3,8 @@ import * as NodeWorkerRunner from "@effect/platform-node/NodeWorkerRunner";
 import { Effect, Layer } from "effect";
 import * as RpcServer from "effect/rpc/RpcServer";
 import { createImageWorkerLayerFx } from "../fx/createImageWorkerLayerFx";
-import { ImageCodecFiles } from "./ImageCodecFiles";
-import { ImageProcessingRpc } from "./ImageProcessingRpc";
+import { ImageCodecFiles } from "../constant/ImageCodecFiles";
+import { ImageProcessingRpc } from "../schema/ImageProcessingRpc";
 
 const handlers = createImageWorkerLayerFx((codec) =>
 	Effect.tryPromise({

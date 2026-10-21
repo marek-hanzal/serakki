@@ -1,9 +1,9 @@
 import { Effect, Exit, Scope } from "effect";
 import { expect, vi } from "vitest";
-import { createEditorGraphWorkerFx } from "~/graph/worker/createEditorGraphWorkerFx";
+import { createEditorGraphWorkerFx } from "~/graph/fx/createEditorGraphWorkerFx";
 import type { GraphResult } from "~/graph/type/GraphResult";
-import type { GraphWorkerResponse } from "~/graph/worker/GraphWorkerResponse";
-import type { GraphWorkerRequest } from "~/graph/worker/GraphWorkerRequest";
+import type { GraphWorkerResponse } from "~/graph/type/GraphWorkerResponse";
+import type { GraphWorkerRequest } from "~/graph/type/GraphWorkerRequest";
 import { projectFn } from "../../fx/createProjectGraphFx.test/fixtures";
 
 vi.mock("~/graph/worker/projectGraph.worker.ts?worker&url", () => ({

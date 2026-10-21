@@ -1,7 +1,7 @@
 import { readFile } from "node:fs/promises";
 import { Effect } from "effect";
 import { createImageCodecFx } from "~/image-processing/fx/createImageCodecFx";
-import { ImageCodecFiles } from "~/image-processing/worker/ImageCodecFiles";
+import { ImageCodecFiles } from "~/image-processing/constant/ImageCodecFiles";
 
 // Fixtures share a worker-local codec; OS worker lifecycle is verified at its own boundary.
 const codecFx = Effect.runSync(

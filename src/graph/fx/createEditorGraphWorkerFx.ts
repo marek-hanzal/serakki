@@ -3,8 +3,8 @@ import { Effect } from "effect";
 import projectGraphWorkerUrl from "~/graph/worker/projectGraph.worker.ts?worker&url";
 import { GraphWorkerError } from "~/graph/error/GraphWorkerError";
 import type { GraphQuerySchema } from "~/graph/schema/GraphQuerySchema";
-import type { GraphWorkerRequest } from "~/graph/worker/GraphWorkerRequest";
-import type { GraphWorkerResponse } from "~/graph/worker/GraphWorkerResponse";
+import type { GraphWorkerRequest } from "~/graph/type/GraphWorkerRequest";
+import type { GraphWorkerResponse } from "~/graph/type/GraphWorkerResponse";
 import type { EditorGraphSnapshot } from "~/graph/type/EditorGraphSnapshot";
 import type { EditorGraphWorker } from "~/graph/type/EditorGraphWorker";
 

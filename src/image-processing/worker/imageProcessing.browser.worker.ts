@@ -8,7 +8,7 @@ import * as BrowserWorkerRunner from "@effect/platform-browser/BrowserWorkerRunn
 import { Effect, Layer } from "effect";
 import * as RpcServer from "effect/rpc/RpcServer";
 import { createImageWorkerLayerFx } from "../fx/createImageWorkerLayerFx";
-import { ImageProcessingRpc } from "./ImageProcessingRpc";
+import { ImageProcessingRpc } from "../schema/ImageProcessingRpc";
 
 const urls = {
 	avif,

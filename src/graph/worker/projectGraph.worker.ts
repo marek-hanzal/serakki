@@ -2,8 +2,8 @@ import { Effect } from "effect";
 import { createProjectGraphFx } from "~/graph/fx/createProjectGraphFx";
 import { GraphWorkerError } from "~/graph/error/GraphWorkerError";
 import type { ProjectGraphSnapshot } from "~/graph/type/ProjectGraphSnapshot";
-import type { GraphWorkerRequest } from "~/graph/worker/GraphWorkerRequest";
-import type { GraphWorkerResponse } from "~/graph/worker/GraphWorkerResponse";
+import type { GraphWorkerRequest } from "~/graph/type/GraphWorkerRequest";
+import type { GraphWorkerResponse } from "~/graph/type/GraphWorkerResponse";
 
 // Publication replaces the active reader, not snapshots already captured by in-flight queries.
 const graphPromise = Effect.runPromise(createProjectGraphFx());

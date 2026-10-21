@@ -2,7 +2,7 @@ import { Effect, Exit, Scope } from "effect";
 import { expect, it, vi } from "vitest";
 import { readItemConnectionQueryFn } from "~/graph/fn/readItemConnectionQueryFn";
 import { harnessFn, publishFn, project, resultFn } from "./createEditorGraphWorkerFx.test/fixtures";
-import { createEditorGraphWorkerFx } from "~/graph/worker/createEditorGraphWorkerFx";
+import { createEditorGraphWorkerFx } from "~/graph/fx/createEditorGraphWorkerFx";
 
 it("starts the CDN graph through an owned module URL and retires the worker before revoking it", async () => {
 	const lifetime: string[] = [];

@@ -8,7 +8,7 @@ import resize, { initResize } from "@jsquash/resize/index.js";
 import webpDecode, { init as initWebp } from "@jsquash/webp/decode.js";
 import { Effect } from "effect";
 import { match } from "ts-pattern";
-import type { ImageCodecFiles } from "../worker/ImageCodecFiles";
+import type { ImageCodecFiles } from "../constant/ImageCodecFiles";
 import type { ImageProcessingRequest } from "../schema/ImageProcessingRequest";
 
 const avifOptions = Object.freeze({

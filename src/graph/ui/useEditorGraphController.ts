@@ -5,7 +5,7 @@ import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import { readExactCauseFailureFn } from "~/application-diagnostics/fn/readExactCauseFailureFn";
 import { useEditorProject } from "~/authoring-session/ui/useEditorProject";
 
-import { createEditorGraphWorkerFx } from "~/graph/worker/createEditorGraphWorkerFx";
+import { createEditorGraphWorkerFx } from "~/graph/fx/createEditorGraphWorkerFx";
 import { type EditorGraphWorker } from "~/graph/type/EditorGraphWorker";
 import { type EditorGraphSnapshot } from "~/graph/type/EditorGraphSnapshot";
 

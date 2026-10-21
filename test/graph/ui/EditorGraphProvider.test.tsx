@@ -32,7 +32,7 @@ const state = vi.hoisted(() => {
 		acquisition,
 	};
 });
-vi.mock("~/graph/worker/createEditorGraphWorkerFx", () => ({
+vi.mock("~/graph/fx/createEditorGraphWorkerFx", () => ({
 	createEditorGraphWorkerFx: () =>
 		state.acquisition.failure === undefined
 			? Effect.acquireRelease(

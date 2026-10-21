@@ -2,7 +2,7 @@ import * as BrowserWorkerRunner from "@effect/platform-browser/BrowserWorkerRunn
 import { Effect, Layer, Semaphore } from "effect";
 import * as RpcServer from "effect/rpc/RpcServer";
 import { processAudioFx } from "../fx/processAudioFx";
-import { AudioProcessingRpc } from "./AudioProcessingRpc";
+import { AudioProcessingRpc } from "../schema/AudioProcessingRpc";
 
 const handlers = AudioProcessingRpc.toLayer(
 	Effect.gen(function* () {

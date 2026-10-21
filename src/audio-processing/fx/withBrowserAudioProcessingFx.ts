@@ -4,7 +4,7 @@ import { createBrowserWorkerHostFx } from "~/worker-rpc/fx/createBrowserWorkerHo
 import { withWorkerRpcFx } from "~/worker-rpc/fx/withWorkerRpcFx";
 import { AudioProcessingError } from "../error/AudioProcessingError";
 import { AudioProcessing } from "../service/AudioProcessing";
-import { AudioProcessingRpc } from "../worker/AudioProcessingRpc";
+import { AudioProcessingRpc } from "../schema/AudioProcessingRpc";
 import audioWorkerUrl from "../worker/audioProcessing.browser.worker.ts?worker&url";
 
 /** One audio worker per batch; caller PCM and original Ogg bytes remain owned by the caller. */

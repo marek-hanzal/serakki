@@ -1,7 +1,7 @@
 import { Effect, Semaphore } from "effect";
 import { createImageCodecFx } from "./createImageCodecFx";
-import type { ImageCodecFiles } from "../worker/ImageCodecFiles";
-import { ImageProcessingRpc } from "../worker/ImageProcessingRpc";
+import type { ImageCodecFiles } from "../constant/ImageCodecFiles";
+import { ImageProcessingRpc } from "../schema/ImageProcessingRpc";
 
 export const createImageWorkerLayerFx = (
 	loadWasmFx: (codec: ImageCodecFiles.Codec) => Effect.Effect<Uint8Array<ArrayBuffer>, Error>,
