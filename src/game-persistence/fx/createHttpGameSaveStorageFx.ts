@@ -12,11 +12,12 @@ class HttpGameSaveStorageError extends Data.TaggedError("HttpGameSaveStorageErro
 	readonly cause: unknown;
 }> {}
 
+/** Reads borrow caller cancellation; issued mutations retain backend-owned settlement. */
 export const createHttpGameSaveStorageFx = Effect.fn("createHttpGameSaveStorageFx")(
 	(connection: BackendConnection) => {
 		const requestFx = <A>(
 			operation: HttpGameSaveStorageError["operation"],
-			requestFn: () => Promise<A>,
+			requestFn: (signal: AbortSignal) => Promise<A>,
 		) =>
 			connection.readyFx.pipe(
 				Effect.andThen(
@@ -32,8 +33,9 @@ export const createHttpGameSaveStorageFx = Effect.fn("createHttpGameSaveStorageF
 			);
 		return Effect.succeed({
 			readFx: (key: GameSaveStorage.Key, slot?: GameSaveSlotSchema.Type) =>
-				requestFx("read", () =>
+				requestFx("read", (signal) =>
 					savesReadFn({
+						signal,
 						data: {
 							...key,
 							slot,
@@ -63,8 +65,9 @@ export const createHttpGameSaveStorageFx = Effect.fn("createHttpGameSaveStorageF
 					}),
 				),
 			listFx: (key) =>
-				requestFx("list", () =>
+				requestFx("list", (signal) =>
 					savesListFn({
+						signal,
 						data: key,
 						fetch: connection.fetchFn,
 					}),
