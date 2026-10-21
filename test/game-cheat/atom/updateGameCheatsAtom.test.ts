@@ -4,6 +4,7 @@ import * as AtomRegistry from "effect/reactivity/AtomRegistry";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { updateGameCheatsAtom } from "~/game-cheat/atom/updateGameCheatsAtom";
+import { CheatAvailabilityAtom } from "~/application-settings/atom/CheatAvailabilityAtom";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import type { PlayableGame } from "~/playable-game/type/PlayableGame";
 import { createTestGameSession } from "~test/support/createTestGameSession";
@@ -32,6 +33,7 @@ const createProbeFn = async () => {
 	const atom = updateGameCheatsAtom(game);
 	const unmountFn = registry.mount(atom);
 	return {
+		game,
 		registry,
 		atom,
 		failStopFn,
@@ -45,6 +47,45 @@ afterEach(async () => {
 });
 
 describe("exact-Game Cheat command result", () => {
+	it("refuses new revoked mutations without marking the save and still admits revocation exit", async () => {
+		const { registry, atom, game } = await createProbeFn();
+		const admittedFn = vi.spyOn(game, "runFx");
+		registry.set(CheatAvailabilityAtom, false);
+		registry.set(atom, {
+			action: "cheat-mode",
+			enabled: true,
+		});
+		registry.set(atom, {
+			action: "speed-up-gameplay",
+			enabled: true,
+		});
+		expect(admittedFn).not.toHaveBeenCalled();
+		expect(game.getSnapshotFn().cheats.everEnabled).toBe(false);
+		expect(registry.get(atom)).toEqual({
+			kind: "idle",
+		});
+		registry.set(CheatAvailabilityAtom, true);
+		registry.set(atom, {
+			action: "cheat-mode",
+			enabled: true,
+		});
+		await vi.waitFor(() =>
+			expect(registry.get(atom)).toEqual({
+				kind: "saved",
+				action: "cheat-mode",
+			}),
+		);
+		expect(admittedFn).toHaveBeenCalledOnce();
+		expect(game.getSnapshotFn().cheats.everEnabled).toBe(true);
+		registry.set(CheatAvailabilityAtom, false);
+		const exitFn = vi.fn();
+		registry.set(atom, {
+			action: "exit",
+			runFx: Effect.sync(exitFn),
+		});
+		await vi.waitFor(() => expect(exitFn).toHaveBeenCalledOnce());
+	});
+
 	it("retries an identical command after an isolated typed rejection without fail-stop", async () => {
 		const { registry, atom, failStopFn } = await createProbeFn();
 		const error = new Error("Navigation rejected");

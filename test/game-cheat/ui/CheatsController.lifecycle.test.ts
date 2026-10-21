@@ -1,6 +1,12 @@
 // @vitest-environment jsdom
 
 import { RegistryContext, scheduleTask } from "@effect/atom-react";
+import {
+	createMemoryHistory,
+	createRootRoute,
+	createRouter,
+	RouterContextProvider,
+} from "@tanstack/react-router";
 import { Deferred, Effect } from "effect";
 import * as AtomRegistry from "effect/reactivity/AtomRegistry";
 import { act, createElement, useLayoutEffect } from "react";
@@ -41,6 +47,16 @@ const createGameFn = async () => {
 };
 
 const renderControllerFn = async (game: PlayableGame) => {
+	const router = createRouter({
+		routeTree: createRootRoute({
+			beforeLoad: () => Promise.resolve(),
+		}),
+		history: createMemoryHistory({
+			initialEntries: [
+				"/",
+			],
+		}),
+	});
 	const registry = AtomRegistry.make({
 		scheduleTask,
 	});
@@ -69,17 +85,20 @@ const renderControllerFn = async (game: PlayableGame) => {
 	const renderFn = async (current: PlayableGame | undefined) => {
 		await act(async () => {
 			root.render(
-				createElement(
-					RegistryContext.Provider,
-					{
-						value: registry,
-					},
-					current === undefined
-						? null
-						: createElement(Probe, {
-								current,
-							}),
-				),
+				createElement(RouterContextProvider, {
+					router,
+					children: createElement(
+						RegistryContext.Provider,
+						{
+							value: registry,
+						},
+						current === undefined
+							? null
+							: createElement(Probe, {
+									current,
+								}),
+					),
+				}),
 			);
 		});
 	};
@@ -89,6 +108,7 @@ const renderControllerFn = async (game: PlayableGame) => {
 	};
 	await renderFn(game);
 	return {
+		router,
 		registry,
 		navigateFn,
 		renderFn,
@@ -120,6 +140,31 @@ it("retires retained Back callbacks on departure even while the exact Game Atom 
 	expect(probe.navigateFn).not.toHaveBeenCalled();
 	await act(async () => probe.readControllerFn().onBackFn());
 	expect(probe.navigateFn).toHaveBeenCalledExactlyOnceWith(false);
+});
+
+it("rechecks a deferred revocation when the Router becomes idle without retiring its visit", async () => {
+	const game = await createGameFn();
+	const probe = await renderControllerFn(game);
+	const gate = Promise.withResolvers<void>();
+	const waitingFn = vi.fn(() => gate.promise);
+	probe.router.routeTree.options.beforeLoad = waitingFn;
+	let loading: Promise<void> | undefined;
+	try {
+		probe.setBeforeEffectsFn(() => {
+			probe.setBeforeEffectsFn(() => {});
+			loading = probe.router.load();
+		});
+		await act(async () => probe.registry.set(CheatAvailabilityAtom, false));
+		await vi.waitFor(() => expect(waitingFn).toHaveBeenCalledOnce());
+		expect(probe.router.state.status).toBe("pending");
+		expect(probe.navigateFn).not.toHaveBeenCalled();
+	} finally {
+		gate.resolve();
+		await act(async () => {
+			await loading;
+		});
+	}
+	await vi.waitFor(() => expect(probe.navigateFn).toHaveBeenCalledExactlyOnceWith(true));
 });
 
 it("does not revive old Back callbacks when Game A is replaced by B and later returns", async () => {
@@ -170,7 +215,7 @@ it("admits a new A revocation after visiting a blocked B without retrying the re
 	});
 });
 
-it("does not lose revocation when a mutation claims admission after render but before its effect", async () => {
+it("settles a mutation accepted before revocation without admitting same-tick Back", async () => {
 	const base = await createGameFn();
 	const release = Deferred.makeUnsafe<void>();
 	const game: PlayableGame = {
@@ -184,8 +229,9 @@ it("does not lose revocation when a mutation claims admission after render but b
 			probe.readControllerFn().model.setEnabledFn(true);
 			probe.readControllerFn().onBackFn();
 		});
-		await act(async () => probe.registry.set(CheatAvailabilityAtom, false));
+		await probe.renderFn(game);
 		expect(base.getSnapshotFn().cheats.enabled).toBe(true);
+		await act(async () => probe.registry.set(CheatAvailabilityAtom, false));
 		expect(probe.navigateFn).not.toHaveBeenCalled();
 		expect(probe.registry.get(updateGameCheatsAtom(game))).toEqual({
 			kind: "pending",

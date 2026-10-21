@@ -14,6 +14,7 @@ import { PlayableGameResources } from "~/game-shell/ui/PlayableGameResources";
 
 namespace useDesktopGameCheatsController {
 	export interface Output {
+		readonly available: boolean;
 		readonly model: useCheatsModel.Model;
 		readonly onBackFn: () => void;
 	}
@@ -66,6 +67,7 @@ const useDesktopGameCheatsController = (): useDesktopGameCheatsController.Output
 		controller.onBackFn,
 	]);
 	return {
+		available: controller.available,
 		model: controller.model,
 		onBackFn: controller.onBackFn,
 	};
@@ -83,6 +85,7 @@ export const Route = createFileRoute("/desktop/game/$packageId/cheats")({
 	},
 	component: createClientOnlyFn(() => {
 		const controller = useDesktopGameCheatsController();
+		if (!controller.available) return null;
 		return (
 			<PlayableGameResources>
 				<Cheats

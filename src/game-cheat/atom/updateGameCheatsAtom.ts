@@ -8,6 +8,7 @@ import { makeExactGameAtomFamilyFx } from "~/game-presentation/fx/makeExactGameA
 import { readExactCauseFailureFn } from "~/application-diagnostics/fn/readExactCauseFailureFn";
 import { setCheatEnabledFx } from "~/game-cheat/fx/setCheatEnabledFx";
 import { setSpeedUpGameplayFx } from "~/game-cheat/fx/setSpeedUpGameplayFx";
+import { CheatAvailabilityAtom } from "~/application-settings/atom/CheatAvailabilityAtom";
 
 type UpdateGameCheatsAction = "cheat-mode" | "speed-up-gameplay" | "exit";
 
@@ -148,6 +149,8 @@ export const updateGameCheatsAtom = Effect.runSync(
 						};
 			},
 			(context, command: updateGameCheatsAtom.Command) => {
+				// Revocation closes new mutations; an admitted command and its exit keep their own settlement.
+				if (command.action !== "exit" && !context.get(CheatAvailabilityAtom)) return;
 				if (context.get(requestAtom) !== undefined) {
 					const result = context.get(runnerAtom);
 					if (AsyncResult.isInitial(result) || result.waiting) return;

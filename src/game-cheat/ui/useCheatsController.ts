@@ -1,4 +1,5 @@
 import { RegistryContext } from "@effect/atom-react";
+import { useRouter, useRouterState } from "@tanstack/react-router";
 import { Effect } from "effect";
 import { use, useCallback, useEffect, useLayoutEffect, useMemo } from "react";
 
@@ -25,6 +26,10 @@ export const useCheatsController = ({
 	returnToBoardFx,
 }: useCheatsController.Props): useCheatsController.Output => {
 	const registry = use(RegistryContext);
+	const router = useRouter();
+	const navigationPending = useRouterState({
+		select: (state) => state.status === "pending",
+	});
 	const model = useCheatsModel(game);
 	const { available } = useCheatAvailability();
 	// A visit owns callback admission and one revocation attempt; the Atom owns settlement.
@@ -36,6 +41,7 @@ export const useCheatsController = ({
 		[
 			game,
 			registry,
+			router,
 		],
 	);
 	useLayoutEffect(() => {
@@ -48,10 +54,10 @@ export const useCheatsController = ({
 	]);
 	const requestExitFn = useCallback(
 		(replace: boolean) => {
-			if (!owner.active) return;
+			if (!owner.active || router.state.status === "pending") return;
 			model.requestExitFn(
 				Effect.suspend(() => {
-					if (!owner.active) return Effect.void;
+					if (!owner.active || router.state.status === "pending") return Effect.void;
 					if (replace) owner.revocationAttempted = true;
 					return returnToBoardFx(replace);
 				}),
@@ -59,6 +65,7 @@ export const useCheatsController = ({
 		},
 		[
 			owner,
+			router,
 			model.requestExitFn,
 			returnToBoardFx,
 		],
@@ -69,12 +76,14 @@ export const useCheatsController = ({
 			owner.revocationAttempted = false;
 			return;
 		}
-		if (model.blocked || owner.revocationAttempted) return;
+		// An accepted host departure wins; an idle retained visit can still admit revocation later.
+		if (model.blocked || navigationPending || owner.revocationAttempted) return;
 		requestExitFn(true);
 	}, [
 		available,
 		owner,
 		model.blocked,
+		navigationPending,
 		requestExitFn,
 	]);
 	const onBackFn = useCallback(
