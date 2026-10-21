@@ -1,5 +1,5 @@
 import * as NodeServices from "@effect/platform-node/NodeServices";
-import { Clock, Deferred, Effect, Option } from "effect";
+import { Cause, Clock, Deferred, Effect, Exit, Option } from "effect";
 import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
@@ -334,13 +334,21 @@ describe("remote game save files", () => {
 		expect((await Effect.runPromise(saves.listFx(key))).slice(1)).toEqual(before.slice(1));
 	});
 
-	it("settles the checkpoint batch before clearing all five slots in one batch", async () => {
+	it("preserves a fatal checkpoint Cause and settles its cleanup before clearing all five slots", async () => {
 		const storage = createFilesFn();
 		const entered = Effect.runSync(Deferred.make<void>());
 		const release = Effect.runSync(Deferred.make<void>());
 		const removed = Effect.runSync(Deferred.make<void>());
+		const failure = new Error("Checkpoint upload rejected.");
+		const defect = new Error("Concurrent checkpoint defect.");
+		const mixed = Cause.combine(
+			Cause.combine(Cause.fail(failure), Cause.die(defect)),
+			Cause.interrupt(),
+		);
+		const order: string[] = [];
 		const removeFilesFx = vi.fn((paths: readonly string[]) =>
 			Deferred.succeed(removed, undefined).pipe(
+				Effect.andThen(Effect.sync(() => order.push("clear"))),
 				Effect.andThen(storage.fileSystem.removeFilesFx(paths)),
 			),
 		);
@@ -349,10 +357,19 @@ describe("remote game save files", () => {
 				fileSystem: {
 					...storage.fileSystem,
 					writeFilesFx: (files) =>
-						Deferred.succeed(entered, undefined).pipe(
-							Effect.andThen(Deferred.await(release)),
-							Effect.andThen(storage.fileSystem.writeFilesFx(files)),
-						),
+						storage.fileSystem
+							.writeFilesFx(files.slice(0, 1))
+							.pipe(
+								Effect.andThen(Effect.failCause(mixed)),
+								Effect.ensuring(
+									Deferred.succeed(entered, undefined).pipe(
+										Effect.andThen(Deferred.await(release)),
+										Effect.andThen(
+											Effect.sync(() => order.push("cleanup settled")),
+										),
+									),
+								),
+							),
 					removeFilesFx,
 				},
 			}),
@@ -360,17 +377,31 @@ describe("remote game save files", () => {
 		const key = {
 			packageId: "settlement",
 		};
-		const write = Effect.runPromise(saves.writeFx(key, Uint8Array.of(1)));
+		const write = Effect.runPromiseExit(saves.writeFx(key, Uint8Array.of(1)));
 		await Effect.runPromise(Deferred.await(entered));
 		expect(storage.files.get("game/saves/settlement/current.serasave")?.bytes).toEqual(
+			Uint8Array.of(1),
+		);
+		expect(storage.files.get("game/saves/settlement/5-min.serasave")?.bytes).toEqual(
 			Uint8Array.of(1),
 		);
 		const clear = Effect.runPromise(saves.clearFx(key));
 		expect(Option.isNone(await Effect.runPromise(Deferred.poll(removed)))).toBe(true);
 		Effect.runSync(Deferred.succeed(release, undefined));
-		await Promise.all([
-			write,
-			clear,
+		const exit = await write;
+		await clear;
+		expect(Exit.isFailure(exit)).toBe(true);
+		if (!Exit.isFailure(exit)) throw new Error("Failed checkpoint was accepted.");
+		expect(exit.cause.reasons).toHaveLength(1);
+		const reason = exit.cause.reasons[0];
+		if (!Cause.isDieReason(reason) || !Cause.isCause(reason.defect))
+			throw new Error("Checkpoint Cause was flattened into a typed rejection.");
+		expect(reason.defect.reasons).toMatchObject(
+			mixed.reasons.map(({ annotations: _, ...reason }) => reason),
+		);
+		expect(order).toEqual([
+			"cleanup settled",
+			"clear",
 		]);
 		expect(removeFilesFx).toHaveBeenCalledExactlyOnceWith([
 			"game/saves/settlement/current.serasave",
@@ -379,6 +410,7 @@ describe("remote game save files", () => {
 			"game/saves/settlement/30-min.serasave",
 			"game/saves/settlement/4-hour.serasave",
 		]);
+		expect(storage.files.size).toBe(0);
 		expect(await Effect.runPromise(saves.readFx(key))).toBeNull();
 	});
 });

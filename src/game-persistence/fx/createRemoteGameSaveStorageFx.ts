@@ -1,4 +1,5 @@
-import { Clock, Effect, Semaphore } from "effect";
+import { Cause, Clock, Effect, Option, Result, Semaphore } from "effect";
+import { readExactCauseFailureFn } from "~/application-diagnostics/fn/readExactCauseFailureFn";
 import { encodeGameProjectFileStemFn } from "~/game-config-source/fn/encodeGameProjectFileStemFn";
 import { GameSaveStorageError } from "~/game-persistence/error/GameSaveStorageError";
 import { isGameSaveCheckpointDueFn } from "~/game-persistence/fn/isGameSaveCheckpointDueFn";
@@ -29,13 +30,21 @@ export const createRemoteGameSaveStorageFx = Effect.fn("createRemoteGameSaveStor
 				}),
 			)
 			.pipe(
-				Effect.mapError(
-					(cause) =>
-						new GameSaveStorageError({
-							operation,
-							cause,
-						}),
-				),
+				Effect.catchCause((cause) => {
+					const failure = readExactCauseFailureFn(cause);
+					if (Option.isSome(failure))
+						return Effect.fail(
+							new GameSaveStorageError({
+								operation,
+								cause: failure.value,
+							}),
+						);
+					const error = Cause.findError(cause);
+					// A batch's sibling reasons must bypass first-Fail recovery as one fatal Cause.
+					return Result.isFailure(error)
+						? Effect.failCause(error.failure)
+						: Effect.die(cause);
+				}),
 			);
 	const pathFx = (directory: string, slot: GameSaveSlotSchema.Type) =>
 		Effect.try(() => `${directory}${GameSaveSlotSchema.parse(slot)}.serasave`);
