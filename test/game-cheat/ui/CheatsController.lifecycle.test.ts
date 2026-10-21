@@ -122,22 +122,34 @@ const renderControllerFn = async (game: PlayableGame) => {
 	};
 };
 
-it("retires retained Back callbacks on departure even while the exact Game Atom remains mounted", async () => {
+it("retires retained Cheat callbacks on departure even while the exact Game Atom remains mounted", async () => {
 	const game = await createGameFn();
+	const writingFn = vi.spyOn(game, "runFx");
 	const probe = await renderControllerFn(game);
 	const unmountAtomFn = probe.registry.mount(updateGameCheatsAtom(game));
 	cleanups.push(unmountAtomFn);
 	const oldBackFn = probe.readControllerFn().onBackFn;
+	const oldModel = probe.readControllerFn().model;
 	await probe.renderFn(undefined);
-	await act(async () => oldBackFn());
+	await act(async () => {
+		oldBackFn();
+		oldModel.setEnabledFn(true);
+		oldModel.setSpeedUpGameplayFn(true);
+	});
 	expect(probe.navigateFn).not.toHaveBeenCalled();
+	expect(writingFn).not.toHaveBeenCalled();
 	expect(probe.registry.get(updateGameCheatsAtom(game))).toEqual({
 		kind: "idle",
 	});
 
 	await probe.renderFn(game);
-	await act(async () => oldBackFn());
+	await act(async () => {
+		oldBackFn();
+		oldModel.setEnabledFn(true);
+		oldModel.setSpeedUpGameplayFn(true);
+	});
 	expect(probe.navigateFn).not.toHaveBeenCalled();
+	expect(writingFn).not.toHaveBeenCalled();
 	await act(async () => probe.readControllerFn().onBackFn());
 	expect(probe.navigateFn).toHaveBeenCalledExactlyOnceWith(false);
 });
@@ -167,21 +179,38 @@ it("rechecks a deferred revocation when the Router becomes idle without retiring
 	await vi.waitFor(() => expect(probe.navigateFn).toHaveBeenCalledExactlyOnceWith(true));
 });
 
-it("does not revive old Back callbacks when Game A is replaced by B and later returns", async () => {
+it("does not revive old Cheat callbacks when Game A is replaced by B and later returns", async () => {
 	const gameA = await createGameFn();
 	const gameB = await createGameFn();
+	const writingAFn = vi.spyOn(gameA, "runFx"),
+		writingBFn = vi.spyOn(gameB, "runFx");
 	const probe = await renderControllerFn(gameA);
+	cleanups.push(probe.registry.mount(updateGameCheatsAtom(gameA)));
+	cleanups.push(probe.registry.mount(updateGameCheatsAtom(gameB)));
 	const backAFn = probe.readControllerFn().onBackFn;
+	const modelA = probe.readControllerFn().model;
 	await probe.renderFn(gameB);
 	const backBFn = probe.readControllerFn().onBackFn;
-	await act(async () => backAFn());
+	const modelB = probe.readControllerFn().model;
+	await act(async () => {
+		backAFn();
+		modelA.setEnabledFn(true);
+		modelA.setSpeedUpGameplayFn(true);
+	});
 	expect(probe.navigateFn).not.toHaveBeenCalled();
+	expect(writingAFn).not.toHaveBeenCalled();
 	await probe.renderFn(gameA);
 	await act(async () => {
 		backAFn();
 		backBFn();
+		modelA.setEnabledFn(true);
+		modelA.setSpeedUpGameplayFn(true);
+		modelB.setEnabledFn(true);
+		modelB.setSpeedUpGameplayFn(true);
 	});
 	expect(probe.navigateFn).not.toHaveBeenCalled();
+	expect(writingAFn).not.toHaveBeenCalled();
+	expect(writingBFn).not.toHaveBeenCalled();
 	await act(async () => probe.readControllerFn().onBackFn());
 	expect(probe.navigateFn).toHaveBeenCalledExactlyOnceWith(false);
 });

@@ -2,13 +2,15 @@
 import { RegistryContext } from "@effect/atom-react";
 import { Effect } from "effect";
 import * as AtomRegistry from "effect/reactivity/AtomRegistry";
-import { act, type PropsWithChildren } from "react";
+import { act, type PropsWithChildren, type ComponentProps } from "react";
 import { createRoot } from "react-dom/client";
 import { RouterProvider } from "@tanstack/react-router";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { applyCheatAvailabilityFx } from "~/application-settings/fx/applyCheatAvailabilityFx";
 import { GameEngineResourceFx } from "~/installed-game/service/GameEngineResourceFx";
 import { adoptTestGameEngineResourceFx } from "~test/support/createTestRendererRuntime";
+import { createTestGameSession } from "~test/support/createTestGameSession";
+import { setCheatEnabledFx } from "~/game-cheat/fx/setCheatEnabledFx";
 import {
 	createGame,
 	createGameFxMock,
@@ -25,6 +27,22 @@ vi.mock("~/game-shell/ui/PlayableGameResources", () => ({
 vi.mock("~/launcher/ui/LauncherStartupHydrator", () => ({
 	LauncherStartupHydrator: () => null,
 }));
+let latestModel:
+	| ComponentProps<typeof import("~/game-cheat/ui/Cheats").Cheats>["model"]
+	| undefined;
+const readModelFn = () => {
+	if (!latestModel) throw new Error("Expected the mounted Cheats model.");
+	return latestModel;
+};
+vi.mock("~/game-cheat/ui/Cheats", async (importOriginalFn) => {
+	const original = await importOriginalFn<typeof import("~/game-cheat/ui/Cheats")>();
+	return {
+		Cheats: (props: ComponentProps<typeof original.Cheats>) => {
+			latestModel = props.model;
+			return <original.Cheats {...props} />;
+		},
+	};
+});
 const roots: Array<ReturnType<typeof createRoot>> = [];
 beforeEach(() => {
 	setUpGameLoadRouteTest();
@@ -37,15 +55,13 @@ afterEach(async () => {
 	await tearDownGameLoadRouteTest();
 });
 
-it("keeps an accepted Settings departure when Cheats availability is revoked before its loader settles", async () => {
-	createGameFxMock.mockReturnValue(Effect.succeed(createGame()));
+const mountCheatsFn = async (game = createGame()) => {
+	latestModel = undefined;
+	createGameFxMock.mockReturnValue(Effect.succeed(game));
 	const f = createHarness(`/desktop/game/${packageId}/cheats`);
 	const resource = await f.rendererRuntime.runPromise(adoptTestGameEngineResourceFx(packageId));
 	f.rendererRuntime.runSync(applyCheatAvailabilityFx(true));
 	await f.router.load();
-	const scene = f.router.routesById["/desktop/game/$packageId/_scene"];
-	const previousScene = scene.options.component;
-	scene.options.component = () => null;
 	const container = document.createElement("div");
 	document.body.append(container);
 	const root = createRoot(container);
@@ -58,6 +74,20 @@ it("keeps an accepted Settings departure when Cheats availability is revoked bef
 		),
 	);
 	expect(container.querySelector('[data-ui="CheatsPage"]')).not.toBeNull();
+	return {
+		...f,
+		resource,
+		container,
+		model: readModelFn(),
+	};
+};
+
+it("keeps an accepted Settings departure when Cheats availability is revoked before its loader settles", async () => {
+	const f = await mountCheatsFn();
+	const { container, resource } = f;
+	const scene = f.router.routesById["/desktop/game/$packageId/_scene"];
+	const previousScene = scene.options.component;
+	scene.options.component = () => null;
 	const settings = f.router.routesById["/desktop/_launcher/settings/common"];
 	const previous = settings.options.beforeLoad;
 	const gate = Promise.withResolvers<void>();
@@ -95,3 +125,72 @@ it("keeps an accepted Settings departure when Cheats availability is revoked bef
 		scene.options.component = previousScene;
 	}
 });
+
+it.each([
+	{
+		action: "Cheat mode",
+		selector: '[data-ui="CheatsEnabledForGame"] input',
+		enabled: false,
+	},
+	{
+		action: "Speed up",
+		selector: '[data-ui="CheatsSpeedUpGameplay"] input',
+		enabled: true,
+	},
+])(
+	"refuses new $action writes during an accepted departure, including retained callbacks",
+	async (scenario) => {
+		const base = createGame();
+		const session = await createTestGameSession({
+			config: base.config,
+			startPaused: true,
+		});
+		if (scenario.enabled)
+			await Effect.runPromise(
+				session.runFx(
+					setCheatEnabledFx({
+						enabled: true,
+					}),
+				),
+			);
+		const game = {
+			...base,
+			...session,
+		};
+		const admittedFn = vi.spyOn(game, "runFx");
+		const f = await mountCheatsFn(game);
+		const retainedFn = scenario.enabled ? f.model.setSpeedUpGameplayFn : f.model.setEnabledFn;
+		const before = game.getSnapshotFn().cheats;
+		const settings = f.router.routesById["/desktop/_launcher/settings/common"];
+		const previous = settings.options.beforeLoad;
+		const gate = Promise.withResolvers<void>();
+		const waitingFn = vi.fn(() => gate.promise);
+		settings.options.beforeLoad = waitingFn;
+		let departure: Promise<void> | undefined;
+		try {
+			await act(async () => {
+				departure = f.router.navigate({
+					to: "/desktop/settings/common",
+				});
+			});
+			await vi.waitFor(() => expect(waitingFn).toHaveBeenCalledOnce());
+			const input = f.container.querySelector<HTMLInputElement>(scenario.selector);
+			if (!input)
+				throw new Error("Expected retained Cheats control during pending departure.");
+			expect(input.disabled).toBe(true);
+			await act(async () => {
+				input.click();
+				retainedFn(true);
+			});
+			expect(admittedFn).not.toHaveBeenCalled();
+			expect(game.getSnapshotFn().cheats).toBe(before);
+		} finally {
+			settings.options.beforeLoad = previous;
+			gate.resolve();
+			await act(async () => {
+				await departure;
+			});
+		}
+		expect(f.router.state.location.pathname).toBe("/desktop/settings/common");
+	},
+);

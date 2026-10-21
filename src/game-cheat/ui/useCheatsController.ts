@@ -52,12 +52,19 @@ export const useCheatsController = ({
 	}, [
 		owner,
 	]);
+	const canActFn = useCallback(
+		() => owner.active && router.state.status !== "pending",
+		[
+			owner,
+			router,
+		],
+	);
 	const requestExitFn = useCallback(
 		(replace: boolean) => {
-			if (!owner.active || router.state.status === "pending") return;
+			if (!canActFn()) return;
 			model.requestExitFn(
 				Effect.suspend(() => {
-					if (!owner.active || router.state.status === "pending") return Effect.void;
+					if (!canActFn()) return Effect.void;
 					if (replace) owner.revocationAttempted = true;
 					return returnToBoardFx(replace);
 				}),
@@ -65,7 +72,7 @@ export const useCheatsController = ({
 		},
 		[
 			owner,
-			router,
+			canActFn,
 			model.requestExitFn,
 			returnToBoardFx,
 		],
@@ -92,9 +99,44 @@ export const useCheatsController = ({
 			requestExitFn,
 		],
 	);
+	const setEnabledFn = useCallback(
+		(enabled: boolean) => {
+			if (canActFn()) model.setEnabledFn(enabled);
+		},
+		[
+			canActFn,
+			model.setEnabledFn,
+		],
+	);
+	const setSpeedUpGameplayFn = useCallback(
+		(enabled: boolean) => {
+			if (canActFn()) model.setSpeedUpGameplayFn(enabled);
+		},
+		[
+			canActFn,
+			model.setSpeedUpGameplayFn,
+		],
+	);
+	const guardedModel = useMemo(
+		() => ({
+			blocked: model.blocked || navigationPending,
+			enabled: model.enabled,
+			speedUpGameplay: model.speedUpGameplay,
+			status: model.status,
+			requestExitFn: model.requestExitFn,
+			setEnabledFn,
+			setSpeedUpGameplayFn,
+		}),
+		[
+			model,
+			navigationPending,
+			setEnabledFn,
+			setSpeedUpGameplayFn,
+		],
+	);
 	return {
 		available,
-		model,
+		model: guardedModel,
 		onBackFn,
 	};
 };
