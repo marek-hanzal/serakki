@@ -1,6 +1,6 @@
 # Serakki Privacy Policy
 
-Last updated: 2026-10-17
+Last updated: 2026-10-21
 
 > Serakki does not use advertising trackers or visitor analytics. Hosted accounts use essential sign-in sessions, and Hub, Game and Studio store the account, license, project, save and settings data needed to provide their functions. Hosted applications do not upload client diagnostic logs or failure snapshots. The desktop Serakki Mini, full game and Editor keep their files and diagnostics locally unless you choose to share them. This policy explains these different uses and your rights.
 
@@ -124,7 +124,9 @@ Any transfer I arrange of personal data outside the European Economic Area must 
 
 Local application logs rotate within fixed size and file-count limits; an incident snapshot is replaced by a later failed session. Exported ZIPs, saves and projects remain on your device until you remove them or your own storage system does so. I cannot remotely access or delete those files.
 
-Hosted account records, projects, saves and settings are kept while needed to provide your account and the relevant functions, until you delete the content or close the account, subject to necessary legal retention. License expiry alone does not immediately delete the account or its content and does not promise indefinite storage. Before a planned removal of retained content following loss of access or Service closure, I provide the applicable notice and opportunity to retrieve it under the Terms of Service and law.
+Outside the temporary playtest, hosted account records, projects, saves and settings are kept while needed to provide your account and the relevant functions, until you delete the content or close the account, subject to necessary legal retention. License expiry alone does not immediately delete the account or its content and does not promise indefinite storage. Before a planned removal of retained content following loss of access or Service closure, I provide the applicable notice and opportunity to retrieve it under the Terms of Service and law.
+
+The playtest is a temporary test environment. Its accounts and hosted data may be lost, deleted or become unusable during testing, including through breaking updates and test resets. The playtest ends with a hard reset at the transition to Early Access: playtest accounts and their associated hosted data are deleted, as explained in the [Playtest Terms](https://serakki.dev/legal/playtest). I will announce that reset in advance. No contractual promise of preservation, migration, restoration, export or compatibility between versions applies to playtest data. Re-registering starts a new account without restoring the former account or its data. Necessary legal records, provider backups and privacy rights remain subject to the limited retention rules and applicable law described below.
 
 Session information is kept for the session lifetime and as needed to investigate security problems. Any diagnostic records or failure snapshots retained from earlier hosted reporting are kept only while needed for operational troubleshooting or an active incident; current hosted applications do not upload new client diagnostics. Acceptance, license, complaint and transaction evidence may be kept after account closure where necessary to meet legal obligations or establish, exercise or defend claims, for the applicable statutory retention or limitation period. Data kept for those limited purposes is not used to continue ordinary account activity or marketing. Deleted data can remain in provider backups until their applicable backup lifecycle expires; necessary restoration must respect deletion requests.
 

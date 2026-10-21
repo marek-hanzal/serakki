@@ -1,6 +1,6 @@
 # Serakki Terms of Service
 
-Version: 2026-10-17
+Version: 2026-10-21
 
 Applies when presented and accepted as described below. Publishing this document does not establish acceptance or replace an agreement you have already accepted.
 
@@ -19,6 +19,8 @@ For browser software and content, the applicable EULA forms part of this Service
 ## 2. Creating an account and accepting these terms
 
 Account-based access requires registration, verification of your email address and an explicit acceptance step linking to the version of these terms that applies to you. I record the account and acceptance time. Merely visiting a website, receiving a sign-in email or opening this document does not constitute acceptance. The [Privacy Policy](https://serakki.dev/legal/privacy) explains personal-data processing; it is information, not a request for blanket consent.
+
+For participation in the announced web playtest, the [Playtest Terms](https://serakki.dev/legal/playtest) form part of the agreement presented for acceptance. They explain free temporary access, breaking updates during testing and the hard reset of playtest accounts and hosted data at the transition to Early Access. They do not retrospectively replace an existing agreement merely because a notice or a new document is published.
 
 You must have the legal capacity to enter this agreement, or the authorization of your parent or legal guardian where required by law. Provide an email address you control and keep the information needed to operate your account accurate. Protect access to your mailbox and sign-in links, and contact support@serakki.dev if you suspect unauthorized access. Do not share, sell or transfer your account or another person's credentials except where an applicable agreement or mandatory law permits it.
 
@@ -95,9 +97,11 @@ You may contact support@serakki.dev to contest a restriction, correct mistaken a
 
 You may request account closure at support@serakki.dev, or through an account control where one is offered. I may need proportionate verification to protect your account. Before requesting closure, retrieve content you want to keep through any available export function or contact me about applicable retrieval rights. Closing an account ends its hosted access and can prevent use of account-linked products; it does not, by itself, waive a refund claim or terminate a separate desktop license.
 
-I will give reasonable advance notice before a planned permanent closure of the Service or a material hosted product, explain the effect on access and stored content, and provide a reasonable opportunity to retrieve content where applicable. A legal prohibition or urgent security issue may prevent advance notice. Any outstanding paid commitments, required refunds and statutory retrieval rights must still be addressed. A permanent software or content license is not an unrestricted guarantee that cloud infrastructure will run forever, and this clause does not cancel a hosted duration expressly promised at purchase.
+Outside the announced playtest, I will give reasonable advance notice before a planned permanent closure of the Service or a material hosted product, explain the effect on access and stored content, and provide a reasonable opportunity to retrieve content where applicable. A legal prohibition or urgent security issue may prevent advance notice. Any outstanding paid commitments, required refunds and statutory retrieval rights must still be addressed. A permanent software or content license is not an unrestricted guarantee that cloud infrastructure will run forever, and this clause does not cancel a hosted duration expressly promised at purchase.
 
 Account data, projects and saves are retained and deleted according to the purposes and criteria in the Privacy Policy. Data no longer needed for the Service is deleted, subject to lawful backup, security, record-keeping and legal-claim needs. Neither account closure nor license expiry guarantees immediate erasure from every provider backup. I do not take ownership of your content when access ends. Where the law requires me to make content available after termination, I will do so without charge, within a reasonable period and in the required commonly used, machine-readable format.
+
+For the announced playtest, the Playtest Terms govern temporary storage, breaking updates and the hard reset. There is no contractual promise of playtest data preservation, migration, restoration, export or compatibility between versions. Statutory rights remain unaffected.
 
 ## 11. Privacy and communications
 
