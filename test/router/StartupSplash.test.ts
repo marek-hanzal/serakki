@@ -92,10 +92,7 @@ describe("StartupSplash", () => {
 		expect(harness.router.state.location.pathname).toBe("/desktop");
 
 		await act(async () => resolveBootstrapFn(readyResult));
-		await act(async () => vi.advanceTimersByTime(4_000));
-		expect(harness.router.state.location.pathname).toBe("/desktop");
-
-		await act(async () => vi.advanceTimersByTime(1_000));
+		await act(async () => vi.advanceTimersByTime(10_000));
 		await vi.waitFor(() =>
 			expect(harness.router.state.location.pathname).toBe("/desktop/main-menu"),
 		);

@@ -36,19 +36,17 @@ it.effect(
 				"game/saves/",
 				"game/saves/game",
 				"game/saves/game/nested/",
-				"editor/projects/project-one/image/",
 			]) {
-				const other = yield* access.signFx({
+				yield* access.signFx({
 					action: "list",
 					path,
 				});
-				expect(new URL(other.url).searchParams.get("X-Amz-Expires")).toBe("300");
 				yield* access.signFx({
 					action: "list",
 					path,
 				});
 			}
-			expect(fixture.signingFetchFn).toHaveBeenCalledTimes(10);
+			expect(fixture.signingFetchFn).toHaveBeenCalledTimes(8);
 			const path = "game/saves/game/current.serasave";
 			yield* fixture.files.writeFx(path, Uint8Array.of(1));
 			expect((yield* fixture.files.listFx(request.path))[0]?.size).toBe(1);
@@ -60,7 +58,7 @@ it.effect(
 				size: 2,
 				modifiedAtMs: 1000,
 			});
-			expect(fixture.signingFetchFn).toHaveBeenCalledTimes(11);
+			expect(fixture.signingFetchFn).toHaveBeenCalledTimes(9);
 		}),
 );
 

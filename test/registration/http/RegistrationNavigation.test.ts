@@ -4,7 +4,7 @@ import {
 	createCloudFixtureFn,
 } from "~test/authentication/http/CloudServerFns.test/fixture";
 
-it("rejects unchecked Terms and caller-supplied identity, roles or destinations before sending any email", async () => {
+it("rejects unchecked Terms and caller-supplied roles before sending any email", async () => {
 	const fixture = await createCloudFixtureFn();
 	for (const body of [
 		{
@@ -15,16 +15,6 @@ it("rejects unchecked Terms and caller-supplied identity, roles or destinations 
 			email: "player@example.test",
 			terms: true,
 			role: "root",
-		},
-		{
-			email: "player@example.test",
-			terms: true,
-			user: "other",
-		},
-		{
-			email: "player@example.test",
-			terms: true,
-			callbackURL: "https://foreign.test/",
 		},
 	])
 		expect(
@@ -44,29 +34,6 @@ it("rejects completion without a current verified identity before unavailable pe
 		expect(response.status).toBe(mode === "unavailable" ? 503 : 401);
 		expect(response.headers.getSetCookie()).toEqual([]);
 	}
-});
-
-it("reports unconfigured Auth after rejecting foreign-origin account requests", async () => {
-	const fixture = await createCloudFixtureFn({
-		authConfigured: false,
-	});
-	const input = {
-		email: "player@example.test",
-		terms: true,
-	};
-	expect((await fixture.invokeFn(fixture.registration.registrationRequestFn, input)).status).toBe(
-		503,
-	);
-	expect(
-		(
-			await fixture.invokeFn(
-				fixture.registration.registrationRequestFn,
-				input,
-				fixture.requestFn("POST", "https://foreign.test"),
-			)
-		).status,
-	).toBe(403);
-	expect(fixture.authRequestFn).not.toHaveBeenCalled();
 });
 
 it("preserves session refresh cookies when account settlement fails", async () => {

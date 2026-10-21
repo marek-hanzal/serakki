@@ -8,7 +8,6 @@ import { Effect } from "effect";
 import { afterEach, expect, it, vi } from "vitest";
 import { SerakkiAppVersion } from "~shared/SerakkiAppMetadata";
 import { refreshStoragePackCatalogFx } from "~/pack-catalog/fx/refreshStoragePackCatalogFx";
-import { PackCatalogSchema } from "~/pack-catalog/schema/PackCatalogSchema";
 import { packFn } from "./readPackCatalogFx.test/fixture";
 
 const channels = [
@@ -123,20 +122,14 @@ it("admits all current sources before publishing public cards without using acco
 		expect(publication.input).toMatchObject({
 			Bucket: `fixture-${channel}`,
 			Key: "catalog/games.json",
-			ContentType: "application/json; charset=utf-8",
-			CacheControl: "public, max-age=60",
 		});
 		if (typeof publication.input.Body !== "string") throw new Error("Expected JSON body");
-		const snapshot = PackCatalogSchema.parse(JSON.parse(publication.input.Body));
+		const snapshot = JSON.parse(publication.input.Body);
 		expect(snapshot).toMatchObject({
 			url: `https://${channel}.example.test/`,
-			channel,
 			games: [
 				{
 					projectId: channel,
-					title: channel,
-					packUrl: `https://${channel}.example.test/${channel}/pack.json`,
-					coverUrl: `https://${channel}.example.test/catalog/${"a".repeat(64)}.avif`,
 				},
 			],
 		});

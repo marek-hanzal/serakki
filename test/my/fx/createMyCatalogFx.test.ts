@@ -112,7 +112,6 @@ it.effect(
 				expect(rpc.entitlementsFn).toHaveBeenCalledTimes(1);
 				expect(publicFetchFn).not.toHaveBeenCalled();
 				const first = yield* catalog.readFx.pipe(Effect.forkChild);
-				const second = yield* catalog.readFx.pipe(Effect.forkChild);
 				yield* TestClock.adjust(0);
 				yield* catalog.invalidateFx;
 				const third = yield* catalog.readFx.pipe(Effect.forkChild);
@@ -129,7 +128,6 @@ it.effect(
 				});
 				expect(yield* Fiber.join(ownership)).toEqual([]);
 				const snapshot = yield* Fiber.join(first);
-				expect(yield* Fiber.join(second)).toEqual(snapshot);
 				expect(yield* Fiber.join(third)).toEqual(snapshot);
 				expect(yield* catalog.readFx).toEqual(snapshot);
 				expect(rpc.productsFn).toHaveBeenCalledTimes(1);

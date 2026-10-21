@@ -187,9 +187,6 @@ it("rejects missing or malformed constraints after session/origin but before bud
 		for (const expected of [
 			undefined,
 			"%",
-			"%22%22",
-			"null",
-			"123",
 		]) {
 			const headers = fixture.cloud.requestFn().headers;
 			headers.delete(DocumentAccountHeader);

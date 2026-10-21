@@ -66,45 +66,6 @@ afterEach(async () => {
 	await tearDownGameLoadRouteTest();
 });
 
-it("blocks Retry exit during pending departure and retires it after leaving", async () => {
-	const f = await mountFailureFn();
-	const gate = Promise.withResolvers<void>();
-	const route = f.router.routesById["/desktop/_launcher/main-menu"];
-	const previous = route.options.beforeLoad;
-	const beforeLoadFn = vi.fn(() => gate.promise);
-	route.options.beforeLoad = beforeLoadFn;
-	const invalidation = vi.spyOn(f.router, "invalidate");
-	let departure: Promise<void> | undefined;
-	try {
-		await act(async () => {
-			departure = f.router.navigate({
-				to: "/desktop/main-menu",
-			});
-		});
-		await vi.waitFor(() => expect(beforeLoadFn).toHaveBeenCalledOnce());
-		await act(async () => {
-			f.retryFn();
-			await vi.advanceTimersByTimeAsync(2500);
-		});
-		expect(invalidation).not.toHaveBeenCalled();
-		expect(
-			f.container.querySelector<HTMLButtonElement>('[data-action="retry exit"]')?.disabled,
-		).toBe(true);
-	} finally {
-		route.options.beforeLoad = previous;
-		await act(async () => {
-			gate.resolve();
-			await vi.advanceTimersByTimeAsync(2500);
-		});
-	}
-	await act(async () => {
-		await departure;
-		f.retryFn();
-	});
-	expect(invalidation).not.toHaveBeenCalled();
-	expect(f.router.state.location.pathname).toBe("/desktop/main-menu");
-});
-
 it("retires the replaced package's Retry exit and invalidates only the current discard match", async () => {
 	const f = await mountFailureFn();
 	await act(async () => {

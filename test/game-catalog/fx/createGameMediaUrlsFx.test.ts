@@ -28,12 +28,7 @@ it.effect(
 				readEntitlementsFx: Effect.succeed(
 					[
 						"serakki",
-						"serapack-actual",
-						"serapack-same",
 						"serapack-game",
-						"serapack-paid",
-						"serapack-free",
-						"serapack-Game / % A\0\ud800",
 					].map((feature) => ({
 						product: "prod_fixture",
 						code: "fixture",

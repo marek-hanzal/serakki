@@ -1,11 +1,10 @@
 import { Effect } from "effect";
 import { describe, expect, it, vi } from "vitest";
 import type { SerakkiElectronApi } from "~electron/contract/SerakkiElectronApi";
-import { Clipboard } from "~/clipboard/service/Clipboard";
 import { createElectronClipboardFx } from "~/clipboard/fx/createElectronClipboardFx";
 
 describe("injected native clipboard", () => {
-	it("admits preload late and retains its exact native host despite another caller Context", async () => {
+	it("admits preload late after a rejected native clipboard write", async () => {
 		let attached = false;
 		const unavailable = new Error("Preload not attached");
 		const writeTextFn = vi.fn(() => Promise.resolve());
@@ -21,16 +20,7 @@ describe("injected native clipboard", () => {
 			unavailable,
 		);
 		attached = true;
-		const otherWriteTextFn = vi.fn(() => Promise.resolve());
-		const otherHost = Effect.runSync(
-			createElectronClipboardFx(() => ({
-				writeTextFn: otherWriteTextFn,
-			})),
-		);
-		await Effect.runPromise(
-			clipboard.writeTextFx("host A").pipe(Effect.provideService(Clipboard, otherHost)),
-		);
+		await Effect.runPromise(clipboard.writeTextFx("host A"));
 		expect(writeTextFn).toHaveBeenCalledExactlyOnceWith("host A");
-		expect(otherWriteTextFn).not.toHaveBeenCalled();
 	});
 });

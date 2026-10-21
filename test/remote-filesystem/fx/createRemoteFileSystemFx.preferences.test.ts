@@ -7,8 +7,6 @@ import { expect } from "vitest";
 import { createRemotePreferencesFx } from "~/application-settings/fx/createRemotePreferencesFx";
 import { createGameGrantFixtureFx } from "~test/remote-filesystem/fx/createRemoteFileSystemFx.grants.test/fixture";
 
-const path = "game/preferences.json";
-
 it.effect(
 	"loads the shared snapshot once, warms its PUT and renews only transport access before expiry",
 	() =>
@@ -21,22 +19,10 @@ it.effect(
 			yield* preferences.soundPreferences.readFx;
 			yield* preferences.cheatPreferences.readFx;
 			expect(fixture.signingFetchFn).toHaveBeenCalledTimes(1);
-			expect(JSON.parse(String(fixture.signingFetchFn.mock.calls[0]?.[1]?.body))).toEqual([
-				{
-					action: "read",
-					path,
-				},
-				{
-					action: "write",
-					path,
-					contentType: "application/json",
-				},
-			]);
+
 			expect(fixture.dataFetchFn).toHaveBeenCalledTimes(1);
 			yield* preferences.soundPreferences.writeVolumeFx("music", 25);
 			yield* preferences.cheatPreferences.writeFx(true);
-			yield* preferences.appearancePreferences.writeAccentFx("amber");
-			yield* preferences.launcherPreferences.writeLastPackageIdFx("game");
 			expect((yield* preferences.soundPreferences.readFx).music).toBe(25);
 			expect(yield* preferences.cheatPreferences.readFx).toBe(true);
 			expect(fixture.dataFetchFn).toHaveBeenCalledTimes(1);

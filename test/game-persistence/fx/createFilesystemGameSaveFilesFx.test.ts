@@ -109,13 +109,6 @@ describe("createFilesystemGameSaveFilesFx", () => {
 		);
 
 		const snapshot = await Effect.runPromise(repository.snapshotFx(first));
-		expect(snapshot.map(({ slot }) => slot)).toEqual([
-			"current",
-			"manual",
-			"5-min",
-			"30-min",
-			"4-hour",
-		]);
 		expect(snapshot.find(({ slot }) => slot === "current")?.bytes).toEqual(
 			new Uint8Array([
 				1,

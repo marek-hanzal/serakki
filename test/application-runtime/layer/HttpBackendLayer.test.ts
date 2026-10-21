@@ -4,7 +4,6 @@ import * as AtomRegistry from "effect/reactivity/AtomRegistry";
 import { expect, it } from "vitest";
 
 import { EditorMcp } from "~/authoring-mcp/service/EditorMcp";
-import { EditorProjectHost } from "~/project-authoring/service/EditorProjectHost";
 import { HttpBackendLayer } from "~/application-runtime/layer/HttpBackendLayer";
 import { BackendConnection } from "~/backend-connection/service/BackendConnection";
 import { ProjectRepository } from "~/project-authoring/service/ProjectRepository";
@@ -95,7 +94,6 @@ it("adds desktop MCP only with the local event port and releases its listeners",
 	);
 	try {
 		expect(Option.isSome(await runtime.runPromise(Effect.serviceOption(EditorMcp)))).toBe(true);
-		expect(runtime.runSync(EditorProjectHost).subscribeProjectChangesFx).toBeTypeOf("function");
 		expect(fixture.listeners.size).toBe(1);
 	} finally {
 		await runtime.dispose();

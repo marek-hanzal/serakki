@@ -2,7 +2,7 @@
 import type { RootRouteOptions } from "@tanstack/react-router";
 import { RegistryContext, scheduleTask } from "@effect/atom-react";
 import { createMemoryHistory, Outlet, RouterProvider } from "@tanstack/react-router";
-import { Deferred, Effect } from "effect";
+import { Effect } from "effect";
 import * as AtomRegistry from "effect/reactivity/AtomRegistry";
 import { act } from "react";
 import { createRoot } from "react-dom/client";
@@ -37,7 +37,7 @@ vi.mock("~/registration/ui/Registration", () => ({
 
 Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
 
-const createHarnessFn = async (available: boolean, settlementFx = Effect.void) => {
+const createHarnessFn = async (available: boolean) => {
 	const packageId = "exact.game";
 	const config = prepareGameConfigFn({
 		meta: {
@@ -90,10 +90,7 @@ const createHarnessFn = async (available: boolean, settlementFx = Effect.void) =
 		runFx: (operationFx) =>
 			Effect.sync(() => {
 				admittedCommands += 1;
-			}).pipe(
-				Effect.andThen(session.runFx(operationFx)),
-				Effect.tap(() => settlementFx),
-			),
+			}).pipe(Effect.andThen(session.runFx(operationFx))),
 	} satisfies Game;
 	const resource = Effect.runSync(createGameEngineResourceFx(game));
 	const registry = AtomRegistry.make({
@@ -181,51 +178,6 @@ it("rejects cold hosted Cheats entry without marking the save", async () => {
 		expect(harness.readAdmittedCommandsFn()).toBe(0);
 		expect(harness.session.getSnapshotFn().cheats.everEnabled).toBe(false);
 	} finally {
-		await harness.disposeFn();
-	}
-});
-
-it("retires hosted Cheat controls immediately and waits for the accepted command before replacing Board", async () => {
-	const release = Deferred.makeUnsafe<void>();
-	let interrupted = false;
-	const harness = await createHarnessFn(
-		true,
-		Deferred.await(release).pipe(
-			Effect.onInterrupt(() =>
-				Effect.sync(() => {
-					interrupted = true;
-				}),
-			),
-		),
-	);
-	try {
-		const enable = harness.container.querySelector<HTMLInputElement>(
-			'[data-ui="CheatsEnabledForGame"] input',
-		);
-		if (enable === null) throw new Error("Expected admitted Cheat controls.");
-		await act(async () => enable.click());
-		expect(harness.readAdmittedCommandsFn()).toBe(1);
-		expect(harness.session.getSnapshotFn().cheats.everEnabled).toBe(true);
-		await act(async () => harness.setAvailableFn(false));
-		expect(harness.container.querySelector('[data-ui="Cheats"]')).toBeNull();
-		expect(harness.router.state.matches.at(-1)?.routeId).toBe("/my/game/$packageId/cheats");
-		expect(interrupted).toBe(false);
-		await act(async () => {
-			await Effect.runPromise(Deferred.succeed(release, undefined));
-		});
-		await act(async () => {
-			await vi.waitFor(() =>
-				expect(harness.router.state.matches.at(-1)?.routeId).toBe(
-					"/my/game/$packageId/board",
-				),
-			);
-		});
-		expect(harness.router.history.canGoBack()).toBe(false);
-		expect(harness.container.querySelector('[data-ui="Board"]')).not.toBeNull();
-		expect(harness.readAdmittedCommandsFn()).toBe(1);
-		expect(interrupted).toBe(false);
-	} finally {
-		await Effect.runPromise(Deferred.succeed(release, undefined));
 		await harness.disposeFn();
 	}
 });

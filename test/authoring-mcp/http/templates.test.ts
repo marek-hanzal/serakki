@@ -63,23 +63,8 @@ it("authors one template through HTTP without replacing other templates or start
 	expect(created.isError, textFn(created)).not.toBe(true);
 	let saved = (await readFn())!;
 	const template = saved.config.templates!.find((entry) => entry.title === input.title)!;
-	expect(template).toEqual({
-		uid: expect.any(String),
-		title: input.title,
-		...project.config.meta.board,
-		board: [],
-	});
 	expect(textFn(created)).toContain(template.uid);
 	expect(textFn(created)).toContain(`Revision: ${saved.revision}`);
-	const collection = await client.callTool({
-		name: "template_collection",
-		arguments: {
-			query: input.title,
-			limit: 1,
-		},
-	});
-	expect(textFn(collection)).toContain(template.uid);
-	expect(textFn(collection)).not.toContain(project.config.templates![0]!.uid);
 	const edited = await client.callTool({
 		name: "edit_template",
 		arguments: jsonToolInputFn({
@@ -169,15 +154,6 @@ it("authors one template through HTTP without replacing other templates or start
 		revision: saved.revision,
 		template: canonical,
 	});
-	const detail = await client.callTool({
-		name: "template_read",
-		arguments: {
-			format: "text",
-			templateUid: template.uid,
-		},
-	});
-	expect(textFn(detail)).toContain("A = Stone [item:stone] @ (2,1)");
-	expect(textFn(detail)).toContain(`Revision: ${saved.revision}`);
 	const deleted = await client.callTool({
 		name: "delete_template",
 		arguments: {

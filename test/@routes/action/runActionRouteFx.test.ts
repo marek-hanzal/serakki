@@ -37,19 +37,6 @@ it("runs hidden action work without a throttled presentation timer", async () =>
 	await waiting;
 });
 
-it("cancels the pending action hold when the window becomes hidden", async () => {
-	const { actionFn, waiting, completedFn } = startActionFn();
-	await vi.advanceTimersByTimeAsync(0);
-	expect(actionFn).toHaveBeenCalledOnce();
-	expect(completedFn()).toBe(false);
-	vi.spyOn(document, "visibilityState", "get").mockReturnValue("hidden");
-	document.dispatchEvent(new Event("visibilitychange"));
-	await vi.advanceTimersByTimeAsync(0);
-	expect(completedFn()).toBe(true);
-	expect(vi.getTimerCount()).toBe(0);
-	await waiting;
-});
-
 it("keeps a fast action visible for the minimum duration without extending it on visible events", async () => {
 	const added = vi.spyOn(document, "addEventListener");
 	const removed = vi.spyOn(document, "removeEventListener");

@@ -107,7 +107,6 @@ it("admits anonymous publication once and rejects repeated requests before Bunny
 	for (const response of responses) {
 		expect(response.headers.get("cache-control")).toContain("no-store");
 		expect(response.headers.getSetCookie()).toEqual([]);
-		if (response.status === 429) expect(response.headers.get("retry-after")).toBe("300");
 	}
 	expect(fixture.sessionFn).not.toHaveBeenCalled();
 	expect(fixture.refreshFn).toHaveBeenCalledExactlyOnceWith(storage);

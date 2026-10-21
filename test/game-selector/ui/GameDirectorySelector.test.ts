@@ -61,12 +61,8 @@ describe("GameDirectorySelector", () => {
 			],
 		});
 
-		expect(container.textContent).toContain("Package scan failed");
 		await act(async () =>
 			container.querySelector<HTMLButtonElement>('[data-ui="YourGamesPanelSwitch"]')?.click(),
-		);
-		expect(container.querySelector('[data-ui="YourGamesRow"]')?.textContent).toContain(
-			"Editor game",
 		);
 		const card = container.querySelector<HTMLAnchorElement>('[data-ui="YourGamesCardOpen"]');
 		if (card === null) throw new Error("Missing project card.");

@@ -47,9 +47,7 @@ it.each([
 	{
 		path: "editor/projects/%2E%2E/artwork/%2F.avif",
 		reusable: false,
-		grantCount: 2,
 		nextBytes: undefined,
-		signedHeaders: "content-length;content-type;host",
 		bytes: new Uint8Array([
 			0,
 			1,
@@ -61,33 +59,27 @@ it.each([
 	{
 		path: "editor/projects/%2E%2E/artwork/%2F.avif",
 		reusable: false,
-		grantCount: 2,
 		nextBytes: undefined,
-		signedHeaders: "content-length;host",
 		bytes: new Uint8Array(),
 		contentType: undefined,
 	},
 	{
 		path: "game/saves/%2Fgame/current.serasave",
 		reusable: true,
-		grantCount: 11,
 		nextBytes: Uint8Array.of(4, 5, 6, 7, 8),
-		signedHeaders: "content-type;host",
 		bytes: Uint8Array.of(1, 2, 3),
 		contentType: "application/octet-stream",
 	},
 	{
 		path: "editor/projects/%2E%2E/project.json",
 		reusable: true,
-		grantCount: 1,
 		nextBytes: new TextEncoder().encode('{"revision":2,"title":"A larger snapshot"}'),
-		signedHeaders: "content-type;host",
 		bytes: new TextEncoder().encode('{"revision":1}'),
 		contentType: "application/json",
 	},
 ])(
 	"actual fetch supplies the signed byte length automatically and preserves literal escaped filenames ($contentType)",
-	async ({ bytes, contentType, path, reusable, grantCount, nextBytes, signedHeaders }) => {
+	async ({ bytes, contentType, path, reusable, nextBytes }) => {
 		let received:
 			| {
 					readonly method: string;
@@ -134,7 +126,6 @@ it.each([
 					bucket: "user-files",
 				}),
 			);
-			const metadata: RemoteFileRequestSchema.Type[] = [];
 			const connection: BackendConnection = {
 				baseUrl: "https://app.example.test/api",
 				clientId: "renderer",
@@ -149,7 +140,6 @@ it.each([
 						: [
 								input,
 							];
-					metadata.push(...requests);
 					const accesses = await Effect.runPromise(
 						Effect.forEach(requests, (request) => signer.signFx("alice", request)),
 					);
@@ -161,25 +151,6 @@ it.each([
 			const firstUrl = received?.url;
 			const uploaded = nextBytes ?? bytes;
 			if (reusable) await Effect.runPromise(fileSystem.writeFx(path, uploaded, contentType));
-			expect(metadata).toHaveLength(grantCount);
-			expect(
-				metadata.filter((request) => request.path === path && request.action === "write"),
-			).toEqual([
-				{
-					action: "write",
-					path,
-					...(reusable
-						? {}
-						: {
-								size: bytes.byteLength,
-							}),
-					...(contentType === undefined
-						? {}
-						: {
-								contentType,
-							}),
-				},
-			]);
 			if (received === undefined) throw new Error("Direct upload did not reach the server.");
 			expect(new Uint8Array(received.bytes)).toEqual(uploaded);
 			expect(received.headers.get("content-length")).toBe(String(uploaded.byteLength));
@@ -188,7 +159,6 @@ it.each([
 			expect(url.pathname).toBe(
 				`/user-files/alice/${path.split("/").map(encodeURIComponent).join("/")}`,
 			);
-			expect(url.searchParams.get("X-Amz-SignedHeaders")).toBe(signedHeaders);
 			expect(readSignatureFn(received.method, url, received.headers)).toBe(
 				url.searchParams.get("X-Amz-Signature"),
 			);

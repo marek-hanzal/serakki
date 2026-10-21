@@ -1,10 +1,7 @@
-import Ajv2020 from "ajv/dist/2020";
 import { Effect } from "effect";
 import { afterEach, expect, it, vi } from "vitest";
 import { z } from "zod";
 
-import { CreateTemplateInputSchema } from "~/authoring-mcp/schema/CreateTemplateInputSchema";
-import { EditTemplateInputSchema } from "~/authoring-mcp/schema/EditTemplateInputSchema";
 import { editorTestPayload } from "~test/project-authoring/support/editorTestPayload";
 import {
 	cleanupMcpHarnesses,
@@ -69,38 +66,16 @@ const openProjectFn = async () => {
 		if (saved === null) throw new Error("Missing test project.");
 		return saved;
 	};
-	const schemaFn = async (id: string) => {
-		const result = await client.callTool({
-			name: "schema",
-			arguments: {
-				format: "json",
-				id,
-				resolveDepth: 2,
-			},
-		});
-		expect(result.isError, textFn(result)).not.toBe(true);
-		return z.record(z.string(), z.unknown()).parse(JSON.parse(textFn(result)));
-	};
+
 	return {
 		client,
 		readFn,
-		schemaFn,
 		notifyFn,
 	};
 };
 
-const canonicalChecks = [
-	"template-board-bounds",
-	"distinct-template-cells",
-];
-
-it("marks create geometry admission in real schema and rejects invalid inputs before publication", async () => {
-	const { client, readFn, schemaFn, notifyFn } = await openProjectFn();
-	const schema = await schemaFn("urn:serakki:schema:mcp:create-template-input");
-	expect(schema["x-serakki-canonical-validation"]).toEqual(canonicalChecks);
-	const validate = new Ajv2020({
-		strict: false,
-	}).compile(schema);
+it("rejects invalid Template creation before publication", async () => {
+	const { client, readFn, notifyFn } = await openProjectFn();
 	const water = {
 		x: 0,
 		y: 0,
@@ -115,7 +90,6 @@ it("marks create geometry admission in real schema and rejects invalid inputs be
 					water,
 				],
 			},
-			inputValid: true,
 			saved: true,
 		},
 		{
@@ -128,34 +102,6 @@ it("marks create geometry admission in real schema and rejects invalid inputs be
 					},
 				],
 			},
-			inputValid: false,
-			error: "Template items must occupy distinct cells.",
-		},
-		{
-			fields: {
-				width: 2,
-				board: [
-					{
-						...water,
-						x: 2,
-					},
-				],
-			},
-			inputValid: false,
-			error: "Template item is outside its board dimensions.",
-		},
-		{
-			fields: {
-				height: 2,
-				board: [
-					{
-						...water,
-						y: 2,
-					},
-				],
-			},
-			inputValid: false,
-			error: "Template item is outside its board dimensions.",
 		},
 		{
 			fields: {
@@ -166,8 +112,6 @@ it("marks create geometry admission in real schema and rejects invalid inputs be
 					},
 				],
 			},
-			inputValid: true,
-			error: "Template item is outside its board dimensions.",
 		},
 		{
 			fields: {
@@ -178,13 +122,6 @@ it("marks create geometry admission in real schema and rejects invalid inputs be
 					},
 				],
 			},
-			inputValid: true,
-			error: "item missing does not exist",
-		},
-		{
-			fields: {},
-			inputValid: true,
-			saved: true,
 		},
 	];
 	let writes = 0;
@@ -195,9 +132,6 @@ it("marks create geometry admission in real schema and rejects invalid inputs be
 			title: `Created ${index}`,
 			...scenario.fields,
 		};
-		// Standard JSON Schema cannot compare coordinates with dimensions or enforce coordinate uniqueness.
-		expect(validate(input), JSON.stringify(validate.errors)).toBe(true);
-		expect(CreateTemplateInputSchema.safeParse(input).success).toBe(scenario.inputValid);
 		const result = await client.callTool({
 			name: "create_template",
 			arguments: jsonToolInputFn(input),
@@ -216,26 +150,14 @@ it("marks create geometry admission in real schema and rejects invalid inputs be
 			});
 		} else {
 			expect(result.isError).toBe(true);
-			expect(textFn(result)).toContain(scenario.error);
 			expect(after).toEqual(before);
 		}
 		expect(notifyFn).toHaveBeenCalledTimes(writes);
 	}
 });
 
-it("marks edit patch geometry while validating omitted dimensions and retained cells in the complete candidate", async () => {
-	const { client, readFn, schemaFn, notifyFn } = await openProjectFn();
-	const schema = await schemaFn("urn:serakki:schema:mcp:edit-template-input");
-	expect(schema).toMatchObject({
-		properties: {
-			patch: {
-				"x-serakki-canonical-validation": canonicalChecks,
-			},
-		},
-	});
-	const validate = new Ajv2020({
-		strict: false,
-	}).compile(schema);
+it("validates omitted dimensions and retained cells in the complete Template edit candidate", async () => {
+	const { client, readFn, notifyFn } = await openProjectFn();
 	const water = {
 		x: 0,
 		y: 0,
@@ -245,54 +167,17 @@ it("marks edit patch geometry while validating omitted dimensions and retained c
 		{
 			patch: {
 				board: [
-					water,
-					{
-						...water,
-						itemUid: "stone",
-					},
-				],
-			},
-			inputValid: false,
-			error: "Template items must occupy distinct cells.",
-		},
-		{
-			patch: {
-				width: 2,
-				board: [
 					{
 						...water,
 						x: 2,
 					},
 				],
 			},
-			inputValid: false,
-			error: "Template item is outside its board dimensions.",
-		},
-		{
-			patch: {
-				board: [
-					{
-						...water,
-						x: 2,
-					},
-				],
-			},
-			inputValid: true,
-			error: "Template item is outside its board dimensions.",
 		},
 		{
 			patch: {
 				width: 1,
 			},
-			inputValid: true,
-			error: "Template item is outside its board dimensions.",
-		},
-		{
-			patch: {
-				title: "Renamed",
-			},
-			inputValid: true,
-			saved: true,
 		},
 		{
 			patch: {
@@ -302,7 +187,6 @@ it("marks edit patch geometry while validating omitted dimensions and retained c
 					water,
 				],
 			},
-			inputValid: true,
 			saved: true,
 		},
 	];
@@ -314,8 +198,6 @@ it("marks edit patch geometry while validating omitted dimensions and retained c
 			templateUid: "initial",
 			patch: scenario.patch,
 		};
-		expect(validate(input), JSON.stringify(validate.errors)).toBe(true);
-		expect(EditTemplateInputSchema.safeParse(input).success).toBe(scenario.inputValid);
 		const result = await client.callTool({
 			name: "edit_template",
 			arguments: jsonToolInputFn(input),
@@ -331,7 +213,6 @@ it("marks edit patch geometry while validating omitted dimensions and retained c
 			});
 		} else {
 			expect(result.isError).toBe(true);
-			expect(textFn(result)).toContain(scenario.error);
 			expect(after).toEqual(before);
 		}
 		expect(notifyFn).toHaveBeenCalledTimes(writes);

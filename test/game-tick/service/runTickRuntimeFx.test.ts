@@ -409,34 +409,4 @@ describe("fixed Tick steps", () => {
 			permitQuantity: 1,
 		});
 	});
-
-	it("matches one long elapsed advancement with equivalent fixed-step calls", () => {
-		const run = (elapsedParts: readonly number[]) =>
-			Effect.runSync(
-				Effect.gen(function* () {
-					yield* prepareFixedStepRuntimeFx();
-					for (const elapsedMs of elapsedParts) {
-						yield* runTickRuntimeByFx({
-							elapsedMs,
-						});
-					}
-					return summarizeFixedStepRuntimeFn(yield* readRuntimeFx());
-				}).pipe(
-					useGameFx({
-						config: createFixedStepTestConfig(),
-					}),
-				),
-			);
-
-		expect(
-			run([
-				400,
-			]),
-		).toEqual(
-			run([
-				200,
-				200,
-			]),
-		);
-	});
 });

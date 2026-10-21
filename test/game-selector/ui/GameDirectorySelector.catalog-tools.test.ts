@@ -16,36 +16,19 @@ afterEach(async () => {
 	vi.restoreAllMocks();
 });
 
-const createCatalog = ({
-	refreshFx = Effect.void,
-}: {
-	readonly refreshFx?: GameDirectoryCatalog["refreshFx"];
-} = {}): GameDirectoryCatalog => ({
+const catalog: GameDirectoryCatalog = {
 	awaitIdleFx: Effect.void,
 	state: Effect.runSync(
 		SubscriptionRef.make<GameDirectoryCatalog.State>({
 			type: "ready",
-			games: [
-				{
-					packageId: "serakki",
-					contentHash: "a".repeat(64),
-					title: "Custom Serakki",
-					runtime: "mini" as const,
-					version: "1.0",
-					serakki: "1",
-					projectRevision: 1,
-					source: "user",
-					overridesBundled: true,
-					filename: "serakki.directory",
-				},
-			],
+			games: [],
 		}),
 	),
-	refreshFx,
+	refreshFx: Effect.void,
 	importFileFx: () => Effect.die("Unexpected import."),
 	installFx: () => Effect.die("Unexpected install."),
 	removeFx: () => Effect.die("Unexpected removal."),
-});
+};
 
 describe("GameDirectorySelector catalog tools", () => {
 	it("refreshes the authoritative project list after folder import and stays in the catalog", async () => {
@@ -74,7 +57,7 @@ describe("GameDirectorySelector catalog tools", () => {
 			};
 		});
 		const { container, router } = await renderGameDirectorySelector({
-			catalog: createCatalog(),
+			catalog,
 			loadProjectsFn: () => projects,
 		});
 		Object.defineProperty(readTestRendererApiFn(), "editor", {

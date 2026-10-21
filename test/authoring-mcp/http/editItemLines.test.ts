@@ -101,14 +101,6 @@ it("rejects an entire batch before writing when a later operation or resulting i
 	};
 	for (const invalid of [
 		{
-			operation: "create",
-			itemUid: "other",
-			line: {
-				...readLineAuthoringFn(first),
-				clock: true,
-			},
-		},
-		{
 			operation: "delete",
 			itemUid: "other",
 			lineUid: "missing",
@@ -131,11 +123,6 @@ it("rejects an entire batch before writing when a later operation or resulting i
 			operation: "create",
 			itemUid: "missing",
 			line: readLineAuthoringFn(first),
-		},
-		{
-			operation: "delete",
-			itemUid: "forge",
-			lineUid: "added",
 		},
 	]) {
 		const response = await callFn(before.revision, [

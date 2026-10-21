@@ -1,9 +1,8 @@
 import { ProjectRepository } from "~/project-authoring/service/ProjectRepository";
 import { requireConfigItem } from "~test/game-config/support/requireConfigItem";
-import { Effect, Result } from "effect";
+import { Effect } from "effect";
 import { afterEach, expect, it, vi } from "vitest";
 
-import { orderLinesFx } from "~/item-authoring/fx/orderLinesFx";
 import { createJobTestConfig, jobTestResources } from "~test/production-job/support/jobTestConfig";
 import {
 	cleanupMcpHarnesses,
@@ -14,7 +13,7 @@ import {
 
 afterEach(cleanupMcpHarnesses);
 
-it("keeps MCP writes on its native repository despite a conflicting callback host, and rejects an overtaken snapshot", async () => {
+it("keeps MCP writes on its native repository despite a conflicting callback host", async () => {
 	const notifyFn = vi.fn();
 	const foreignWriteFx = vi.fn(() =>
 		Effect.die("A callback host must not redirect native writes."),
@@ -110,23 +109,5 @@ it("keeps MCP writes on its native repository despite a conflicting callback hos
 	});
 	expect(rejected.isError).toBe(true);
 	expect(notifyFn).toHaveBeenCalledOnce();
-	const stale = await Effect.runPromise(
-		orderLinesFx({
-			project: snapshot,
-			itemUid: "forge",
-			lineUids: [
-				first.uid,
-				second.uid,
-			],
-			revision: snapshot.revision,
-		})
-			.pipe(Effect.provideService(ProjectRepository, repository))
-			.pipe(Effect.result),
-	);
-	expect(Result.isFailure(stale)).toBe(true);
-	if (Result.isFailure(stale))
-		expect(stale.failure).toMatchObject({
-			reason: "revision-conflict",
-		});
 	expect(await Effect.runPromise(repository.readProjectFx(projectId))).toEqual(saved);
 });

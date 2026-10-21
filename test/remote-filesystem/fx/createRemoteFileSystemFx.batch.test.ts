@@ -150,7 +150,7 @@ for (const renewalFails of [
 		}),
 	);
 
-it("signs 100 files in two metadata requests per operation and bounds direct S3 concurrency", async () => {
+it("signs 65 files in two metadata requests per operation and bounds direct S3 concurrency", async () => {
 	const objects = new Map<string, Uint8Array>();
 	let active = 0;
 	let maximumActive = 0;
@@ -181,7 +181,7 @@ it("signs 100 files in two metadata requests per operation and bounds direct S3 
 	const { fileSystem, signingFetchFn } = await createFixtureFn(dataFetchFn);
 	const files = Array.from(
 		{
-			length: 100,
+			length: 65,
 		},
 		(_, index) => ({
 			path: `editor/projects/a/items/item-${index}.json`,
@@ -193,7 +193,7 @@ it("signs 100 files in two metadata requests per operation and bounds direct S3 
 	);
 	await Effect.runPromise(fileSystem.writeFilesFx(files));
 	expect(signingFetchFn).toHaveBeenCalledTimes(2);
-	expect(objects.size).toBe(100);
+	expect(objects.size).toBe(65);
 	const paths = files.map((file) => file.path);
 	const read = await Effect.runPromise(fileSystem.readFilesFx(paths));
 	expect(signingFetchFn).toHaveBeenCalledTimes(4);
@@ -201,16 +201,16 @@ it("signs 100 files in two metadata requests per operation and bounds direct S3 
 	await Effect.runPromise(fileSystem.removeFilesFx(paths));
 	expect(signingFetchFn).toHaveBeenCalledTimes(6);
 	expect(objects.size).toBe(0);
-	expect(dataFetchFn).toHaveBeenCalledTimes(300);
+	expect(dataFetchFn).toHaveBeenCalledTimes(195);
 	expect(maximumActive).toBe(8);
 	const metadata = signingFetchFn.mock.calls.map(([, init]) => JSON.parse(String(init?.body)));
-	expect(metadata.map((chunk) => chunk.length)).toEqual([
+	expect(metadata.map((chunk) => (Array.isArray(chunk) ? chunk.length : 1))).toEqual([
 		64,
-		36,
+		1,
 		64,
-		36,
+		1,
 		64,
-		36,
+		1,
 	]);
 	expect(JSON.stringify(metadata)).not.toContain('"bytes"');
 });

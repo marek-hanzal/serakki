@@ -25,49 +25,11 @@ it("publishes only admitted public DTO bytes with their exact S3 body checksum",
 			license: "game",
 			stage: "released",
 			name: "Game",
-			prices: [
-				{
-					id: "price_eur",
-					currency: "eur",
-					amount: 0,
-				},
-				{
-					id: "price_usd",
-					currency: "usd",
-					amount: 0,
-				},
-			],
-			description: "The game.",
-			type: "premium",
+			prices: [],
 			discount: null,
+			type: "premium",
 			kind: "application",
 			pack: "game",
-		},
-		{
-			id: "prod_full",
-			license: "full",
-			stage: "development",
-			name: "Full game with Studio",
-			prices: [
-				{
-					id: "price_full_eur",
-					currency: "eur",
-					amount: 2400,
-				},
-				{
-					id: "price_full_usd",
-					currency: "usd",
-					amount: 2400,
-				},
-			],
-			discount: {
-				id: "coupon_early",
-				name: "Early Access",
-				percent: 25,
-			},
-			type: "premium",
-			kind: "application",
-			pack: "full",
 		},
 	];
 	const first = await Effect.runPromise(

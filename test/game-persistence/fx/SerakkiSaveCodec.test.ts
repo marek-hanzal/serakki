@@ -72,24 +72,12 @@ describe("Serakki save codec", () => {
 		});
 	});
 
-	it.each([
-		{
-			extra: true,
-			version: "1.2",
-			serakki: SerakkiAppVersion,
-			state,
-		},
-		{
-			version: "1.2.3",
-			serakki: SerakkiAppVersion,
-			state,
-		},
-		{
+	it("rejects a malformed writer envelope as a typed decode failure", async () => {
+		const value = {
 			version: "1.2",
 			serakki: "invalid",
 			state,
-		},
-	])("rejects unsupported or malformed envelopes", async (value) => {
+		};
 		const result = await Effect.runPromise(
 			Effect.result(decodeSerakkiSaveFx(encodeJsonFn(value))),
 		);

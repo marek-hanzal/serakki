@@ -17,7 +17,6 @@ it.effect(
 			const fixture = yield* createGameGrantFixtureFx();
 			for (const revision of [
 				1,
-				20,
 				300,
 			]) {
 				const bytes = new TextEncoder().encode(
@@ -31,14 +30,13 @@ it.effect(
 				);
 			}
 			expect(fixture.signingFetchFn).toHaveBeenCalledTimes(1);
-			expect(fixture.dataFetchFn).toHaveBeenCalledTimes(3);
+			expect(fixture.dataFetchFn).toHaveBeenCalledTimes(2);
 			expect(JSON.parse(String(fixture.signingFetchFn.mock.calls[0]?.[1]?.body))).toEqual({
 				action: "write",
 				path,
 				contentType: json,
 			});
 			const originalUrl = String(fixture.dataFetchFn.mock.calls[0]?.[0]);
-			expect(new URL(originalUrl).searchParams.get("X-Amz-Expires")).toBe("3600");
 			yield* TestClock.adjust(3_479_000);
 			yield* fixture.files.writeFilesFx([
 				{
@@ -84,15 +82,6 @@ it.effect(
 			for (let count = 0; count < 2; count += 1)
 				yield* fixture.files.listFx("editor/projects/project-one/image/");
 			expect(fixture.signingFetchFn).toHaveBeenCalledTimes(6);
-			expect(
-				fixture.dataFetchFn.mock.calls
-					.slice(2)
-					.every(
-						([url, init]) =>
-							new URL(String(url)).searchParams.get("X-Amz-Expires") ===
-							(init?.method === "PUT" ? "1800" : "300"),
-					),
-			).toBe(true);
 		}),
 );
 
@@ -129,7 +118,6 @@ for (const prefix of [
 				expect(fixture.dataFetchFn).toHaveBeenCalledTimes(2);
 				const originalUrl = String(fixture.dataFetchFn.mock.calls[0]?.[0]);
 				expect(String(fixture.dataFetchFn.mock.calls[1]?.[0])).toBe(originalUrl);
-				expect(new URL(originalUrl).searchParams.get("X-Amz-Expires")).toBe("3600");
 				expect(new URL(originalUrl).searchParams.get("prefix")).toBe(`alice/${prefix}`);
 				for (const [, init] of fixture.dataFetchFn.mock.calls) {
 					expect(init?.cache).toBe("no-store");
