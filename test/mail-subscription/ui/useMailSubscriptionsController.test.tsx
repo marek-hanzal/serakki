@@ -44,9 +44,15 @@ it("retains confirmed choices and retries only the failed category while retired
 		return null;
 	};
 	const root = createRoot(document.createElement("div"));
-	requests.readFn.mockResolvedValue([
-		"free-dlc",
-	]);
+	requests.readFn
+		.mockResolvedValue([
+			"free-dlc",
+		])
+		.mockRejectedValueOnce(
+			new Response(null, {
+				status: 503,
+			}),
+		);
 	const pending = Promise.withResolvers<string[]>();
 	requests.changeFn.mockReturnValueOnce(pending.promise).mockResolvedValue([
 		"free-dlc",
@@ -54,6 +60,9 @@ it("retains confirmed choices and retries only the failed category while retired
 	]);
 	try {
 		await act(() => root.render(<Probe auth={first} />));
+		expect(output?.status).toBe("read-error");
+		expect(requests.readFn.mock.calls[0]?.[0].signal.aborted).toBe(true);
+		await act(() => output?.retryFn());
 		expect(output?.subscriptions).toEqual([
 			"free-dlc",
 		]);
@@ -73,8 +82,15 @@ it("retains confirmed choices and retries only the failed category while retired
 		expect(output?.subscriptions).toEqual([
 			"free-dlc",
 		]);
-		await act(() => pending.reject(new Error("Lost confirmation")));
+		await act(() =>
+			pending.reject(
+				new Response(null, {
+					status: 503,
+				}),
+			),
+		);
 		expect(output?.status).toBe("save-error");
+		expect(requests.changeFn.mock.calls[0]?.[0].signal.aborted).toBe(true);
 		expect(output?.subscriptions).toEqual([
 			"free-dlc",
 		]);

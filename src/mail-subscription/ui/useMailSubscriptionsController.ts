@@ -52,21 +52,27 @@ type State =
 	  };
 
 const requestFx = (auth: BrowserAuth, change?: MailSubscriptionChangeSchema.Type) =>
-	Effect.tryPromise({
-		try: async (signal) =>
-			MailCategorySchema.array().parse(
-				await (change === undefined
-					? readMailSubscriptionsFn({
-							fetch: auth.fetchFn,
-							signal,
-						})
-					: changeMailSubscriptionFn({
-							data: change,
-							fetch: auth.fetchFn,
-							signal,
-						})),
-			),
-		catch: () => new MailSubscriptionError(),
+	Effect.gen(function* () {
+		const requestController = new AbortController();
+		return yield* Effect.tryPromise({
+			try: async () =>
+				MailCategorySchema.array().parse(
+					await (change === undefined
+						? readMailSubscriptionsFn({
+								fetch: auth.fetchFn,
+								signal: requestController.signal,
+							})
+						: changeMailSubscriptionFn({
+								data: change,
+								fetch: auth.fetchFn,
+								signal: requestController.signal,
+							})),
+				),
+			catch: () => new MailSubscriptionError(),
+		}).pipe(
+			// The SDK can reject at headers; the operation owns the transfer through decoding and failure.
+			Effect.ensuring(Effect.sync(() => requestController.abort())),
+		);
 	});
 
 /** Each visit projects confirmed SQL only; retirement cannot cancel an accepted server transaction. */
