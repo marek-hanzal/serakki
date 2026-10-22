@@ -6,6 +6,8 @@ import type { MediaUrl } from "~/resource-delivery/type/MediaUrl";
 export interface MemoryProjectResource {
 	readonly identity: ProjectResourceUrls.Identity;
 	readonly pack?: MemoryProjectResource["source"];
+	/** Current pack token in detached URL admission snapshots; never a source-to-pack proof. */
+	readonly packVersion?: string;
 	readonly source:
 		| {
 				readonly url: MediaUrl;

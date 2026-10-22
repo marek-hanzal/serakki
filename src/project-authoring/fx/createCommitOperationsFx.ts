@@ -84,17 +84,19 @@ export const createCommitOperationsFx = Effect.fn("createCommitOperationsFx")(fu
 				Effect.flatMap(Fiber.join),
 				Effect.uninterruptible,
 			);
+			// Native previews must serve accepted pack bytes before autosave reaches the project file.
+			const directory = yield* fileSystem.makeTempDirectory({
+				directory: stagingRoot,
+			});
+			const target = path.join(directory, "pack.avif");
+			yield* fileSystem.writeFile(target, pack);
 			return yield* core.upsertResourcePackFx({
 				...props,
 				expectedSource: source,
 				pack: {
 					size: pack.byteLength,
 					source: {
-						resource: {
-							uid: resource.uid,
-							type: resource.type,
-							bytes: pack,
-						},
+						path: target,
 					},
 				},
 			});

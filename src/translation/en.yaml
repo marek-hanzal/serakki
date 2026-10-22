@@ -84,7 +84,7 @@ Artwork notes empty description:
 Artwork notes empty title:
   value: No notes for this Artwork yet
 Artwork overview help:
-  value: Review the Artwork preview, ID, size, and current project references.
+  value: Compare the original Artwork with the image used in the built game. Inspect their dimensions and file sizes, and use Optimize to regenerate the game image from the original.
 Artwork usage empty description:
   value: No saved Item uses this Artwork.
 Artwork usage help:
@@ -506,6 +506,8 @@ Force delete reference removal help:
     Other saved data still uses this item. Force delete removes those links and then deletes the item.
 Force delete…:
   value: Force delete…
+Game image:
+  value: Game image
 General:
   value: General
 Global playlist:
@@ -549,7 +551,7 @@ Image notes empty description:
 Image notes empty title:
   value: No notes for this Image yet
 Image overview help:
-  value: Review the Image preview, ID, dimensions, and file size.
+  value: Compare the original Image with the image used in the built game. Inspect their dimensions and file sizes, and use Optimize to regenerate the game image from the original.
 Image usage empty description:
   value: No saved Project role uses this Image.
 Image usage help:
@@ -1228,6 +1230,8 @@ Optional:
   value: Optional
 Optional explanation shown while this rule applies:
   value: Optional explanation shown while this rule applies
+Original:
+  value: Original
 Other:
   value: Other
   dynamic: true
@@ -1377,8 +1381,6 @@ Queue capacity:
   value: Queue capacity
 Random:
   value: Random
-Reading image…:
-  value: Reading image…
 Ready for this job.:
   value: Ready for this job.
 Receiver:

@@ -56,7 +56,7 @@ afterEach(async () => {
 	revokeObjectUrlFn.mockClear();
 });
 
-const projectFn = (version = "1", extra = false): ProjectPayloadSchema.Type => ({
+const projectFn = (version = "1", extra = false, packVersion = "1"): ProjectPayloadSchema.Type => ({
 	projectId: "project-one",
 	title: studioTestPayload.config.meta.title,
 	version: {
@@ -74,6 +74,10 @@ const projectFn = (version = "1", extra = false): ProjectPayloadSchema.Type => (
 			version,
 			title: "Hero",
 			size: 1,
+			pack: {
+				size: 1,
+				version: packVersion,
+			},
 		},
 		{
 			uid: "overlay",
@@ -104,6 +108,17 @@ const projectFn = (version = "1", extra = false): ProjectPayloadSchema.Type => (
 });
 const admitFn = (project: ProjectPayloadSchema.Type) => {
 	sources = project.resources.map((resource) => ({
+		packVersion: resource.pack?.version,
+		pack:
+			resource.pack === undefined
+				? undefined
+				: {
+						resource: {
+							uid: resource.uid,
+							type: resource.type,
+							bytes: Uint8Array.of(Number(resource.pack.version) + 10),
+						},
+					},
 		identity: {
 			projectId: project.projectId,
 			resourceUid: resource.uid,
@@ -125,10 +140,12 @@ const resourceUids = [
 ];
 const Probe = () => {
 	const scalar = useResourceUrl("hero");
+	const pack = useResourceUrl("hero", "pack");
 	const resources = useResourceUrls(resourceUids);
 	return (
 		<>
 			<output data-kind="scalar">{typeof scalar === "string" ? scalar : scalar?.key}</output>
+			<output data-kind="pack">{typeof pack === "string" ? pack : pack?.key}</output>
 			<output data-kind="collection">
 				{[
 					...resources,
@@ -184,6 +201,16 @@ it("admits replacement and imported identities without retiring unchanged presen
 	expect(container.querySelector('[data-kind="collection"]')?.textContent).toBe(
 		"hero:blob:hero:1|overlay:blob:overlay:1",
 	);
+	expect(container.querySelector('[data-kind="pack"]')?.textContent).toBe("blob:hero:11");
+	const optimized = projectFn("1", false, "20");
+	await act(async () => {
+		admitFn(optimized);
+		registry.set(StudioProjectAtom(optimized.projectId), {
+			project: optimized,
+		});
+	});
+	expect(container.querySelector('[data-kind="scalar"]')?.textContent).toBe("blob:hero:1");
+	expect(container.querySelector('[data-kind="pack"]')?.textContent).toBe("blob:hero:30");
 	const replacement = projectFn("2", true);
 	await act(async () => {
 		admitFn(replacement);
@@ -197,7 +224,9 @@ it("admits replacement and imported identities without retiring unchanged presen
 	);
 	expect(createObjectUrlFn.mock.calls.map(([resource]) => resource.uid)).toEqual([
 		"hero",
+		"hero",
 		"overlay",
+		"hero",
 		"hero",
 		"added",
 	]);
@@ -206,7 +235,9 @@ it("admits replacement and imported identities without retiring unchanged presen
 	await act(async () => root.render(null));
 	expect(revokeObjectUrlFn.mock.calls.map(([url]) => url).sort()).toEqual([
 		"blob:added:1",
+		"blob:hero:11",
 		"blob:hero:2",
+		"blob:hero:30",
 		"blob:overlay:1",
 	]);
 	expect(board.readUrlFn(oldIdentity)).toBe("blob:hero:1");

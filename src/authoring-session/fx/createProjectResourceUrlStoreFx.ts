@@ -17,9 +17,13 @@ export namespace createProjectResourceUrlStoreFx {
 	}
 
 	export interface Output {
-		readonly readFn: (resourceUid: string) => MediaUrl | undefined;
+		readonly readFn: (resourceUid: string, body?: "pack") => MediaUrl | undefined;
 		readonly readSnapshotFn: () => ReadonlyMap<string, Receipt>;
-		readonly subscribeFn: (resourceUid: string, listenerFn: () => void) => () => void;
+		readonly subscribeFn: (
+			resourceUid: string,
+			listenerFn: () => void,
+			body?: "pack",
+		) => () => void;
 		readonly mountFx: Effect.Effect<void, never, Scope.Scope | ProjectResourceUrls>;
 	}
 }
@@ -45,9 +49,13 @@ export const createProjectResourceUrlStoreFx = ({
 			Exit.succeed(new Map());
 		const listenersById = new Map<
 			string,
-			Set<{
-				readonly notifyFn: () => void;
-			}>
+			{
+				readonly resourceUid: string;
+				readonly body?: "pack";
+				readonly subscriptions: Set<{
+					readonly notifyFn: () => void;
+				}>;
+			}
 		>();
 		let mounted: MountedResourceUrls | undefined;
 		const reconcileFx = (
@@ -58,14 +66,15 @@ export const createProjectResourceUrlStoreFx = ({
 				const resources = (registry.get(projectAtom) ?? initialProject).resources;
 				const nextUrls = new Map(urls);
 				let changed = false;
-				for (const resourceUid of listenersById.keys()) {
+				for (const [key, { resourceUid, body }] of listenersById) {
 					const resource = resources.find((entry) => entry.uid === resourceUid);
-					const previous = urls.get(resourceUid);
-					if (resource === undefined) {
+					const previous = urls.get(key);
+					const version = body === "pack" ? resource?.pack?.version : resource?.version;
+					if (version === undefined) {
 						if (previous === undefined) continue;
-						nextUrls.delete(resourceUid);
+						nextUrls.delete(key);
 					} else {
-						if (previous?.version === resource.version) continue;
+						if (previous?.version === version) continue;
 						if (owner.admission?.resources !== resources) {
 							const scope = yield* Scope.fork(owner.scope);
 							const session = yield* owner.resourceUrls.openSessionFx.pipe(
@@ -84,11 +93,12 @@ export const createProjectResourceUrlStoreFx = ({
 						const url = owner.admission.session.readUrlFn({
 							projectId: initialProject.projectId,
 							resourceUid,
-							version: resource.version,
+							version,
+							body,
 						});
-						nextUrls.set(resourceUid, {
+						nextUrls.set(key, {
 							url,
-							version: resource.version,
+							version,
 						});
 					}
 					changed = true;
@@ -103,13 +113,10 @@ export const createProjectResourceUrlStoreFx = ({
 			if (Exit.isSuccess(settled) && settled.value === previous) return;
 			snapshot = settled;
 			const changedListeners = new Set<() => void>();
-			for (const [resourceUid, listeners] of listenersById) {
-				if (
-					Exit.isSuccess(settled) &&
-					previous.get(resourceUid) === settled.value.get(resourceUid)
-				)
+			for (const [key, { subscriptions }] of listenersById) {
+				if (Exit.isSuccess(settled) && previous.get(key) === settled.value.get(key))
 					continue;
-				for (const listener of listeners) changedListeners.add(listener.notifyFn);
+				for (const listener of subscriptions) changedListeners.add(listener.notifyFn);
 			}
 			for (const listenerFn of changedListeners) listenerFn();
 		};
@@ -118,27 +125,42 @@ export const createProjectResourceUrlStoreFx = ({
 			return snapshot.value;
 		};
 		return {
-			readFn: (resourceUid) => readSnapshotFn().get(resourceUid)?.url,
+			readFn: (resourceUid, body) =>
+				readSnapshotFn().get(
+					JSON.stringify([
+						resourceUid,
+						body,
+					]),
+				)?.url,
 			readSnapshotFn,
-			subscribeFn: (resourceUid, listenerFn) => {
-				let listeners = listenersById.get(resourceUid);
-				if (listeners === undefined) {
-					listeners = new Set();
-					listenersById.set(resourceUid, listeners);
+			subscribeFn: (resourceUid, listenerFn, body) => {
+				const key = JSON.stringify([
+					resourceUid,
+					body,
+				]);
+				let request = listenersById.get(key);
+				if (request === undefined) {
+					request = {
+						resourceUid,
+						body,
+						subscriptions: new Set(),
+					};
+					listenersById.set(key, request);
 				}
+				const { subscriptions } = request;
 				// Each subscription has its own receipt, including repeated callback identities.
 				const subscription = {
 					notifyFn: listenerFn,
 				};
-				listeners.add(subscription);
+				subscriptions.add(subscription);
 				if (mounted !== undefined) reconcileFn(mounted);
 				return () => {
-					listeners.delete(subscription);
-					if (listeners.size > 0 || listenersById.get(resourceUid) !== listeners) return;
-					listenersById.delete(resourceUid);
-					if (Exit.isFailure(snapshot) || !snapshot.value.has(resourceUid)) return;
+					subscriptions.delete(subscription);
+					if (subscriptions.size > 0 || listenersById.get(key) !== request) return;
+					listenersById.delete(key);
+					if (Exit.isFailure(snapshot) || !snapshot.value.has(key)) return;
 					const nextUrls = new Map(snapshot.value);
-					nextUrls.delete(resourceUid);
+					nextUrls.delete(key);
 					snapshot = Exit.succeed(nextUrls);
 				};
 			},

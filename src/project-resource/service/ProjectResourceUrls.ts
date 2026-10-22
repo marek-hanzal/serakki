@@ -12,6 +12,7 @@ export namespace ProjectResourceUrls {
 		readonly projectId: string;
 		readonly resourceUid: string;
 		readonly version: string;
+		readonly body?: "pack";
 	}
 
 	export interface Session {

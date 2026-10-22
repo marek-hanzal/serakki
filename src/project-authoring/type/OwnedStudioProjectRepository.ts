@@ -34,6 +34,7 @@ export interface OwnedStudioProjectRepository
 	readonly readResourceLocationFx: (props: {
 		readonly projectId: string;
 		readonly resourceUid: string;
+		readonly body?: "pack";
 	}) => Effect.Effect<
 		{
 			readonly root: string;

@@ -20,11 +20,17 @@ interface ResourceUrlLease {
 	consumers: number;
 }
 
-const readIdentityKeyFn = ({ projectId, resourceUid, version }: ProjectResourceUrls.Identity) =>
+const readIdentityKeyFn = ({
+	projectId,
+	resourceUid,
+	version,
+	body,
+}: ProjectResourceUrls.Identity) =>
 	JSON.stringify([
 		projectId,
 		resourceUid,
 		version,
+		body,
 	]);
 
 /** Pins admitted memory identities and lazily shares binary URLs until their final consumer closes. */
@@ -46,6 +52,15 @@ export const createMemoryProjectResourceUrlsFx = Effect.fn("createMemoryProjectR
 								`Memory resource identity ${key} is admitted more than once.`,
 							);
 						sources.set(key, entry.source);
+						if (entry.pack !== undefined && entry.packVersion !== undefined)
+							sources.set(
+								readIdentityKeyFn({
+									...entry.identity,
+									version: entry.packVersion,
+									body: "pack",
+								}),
+								entry.pack,
+							);
 					}
 					const leased = new Map<string, ResourceUrlLease>();
 					let closed = false;

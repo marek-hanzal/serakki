@@ -32,10 +32,9 @@ export const useResourceUrls = (resourceUids: ReadonlyArray<string>) => {
 	const readSnapshotFn = useMemo(() => {
 		let snapshot = emptyResourceUrls;
 		return () => {
-			const receipts = store?.readSnapshotFn();
 			const urls = new Map<string, MediaUrl>();
 			for (const resourceUid of requestedIds) {
-				const url = receipts?.get(resourceUid)?.url;
+				const url = store?.readFn(resourceUid);
 				if (url !== undefined) urls.set(resourceUid, url);
 			}
 			// useSyncExternalStore needs stable identity for an unchanged derived selection.

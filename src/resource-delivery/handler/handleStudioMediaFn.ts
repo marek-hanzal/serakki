@@ -8,6 +8,7 @@ const StudioMediaRequestSchema = z.strictObject({
 	projectId: JsonIdSchema,
 	resourceUid: JsonIdSchema,
 	version: z.string().min(1),
+	body: z.literal("pack").optional(),
 });
 export const handleStudioMediaFn = async (request: Request, admitted?: ApplicationRequest) => {
 	const local = Effect.runSync(readLocalBackendFx);

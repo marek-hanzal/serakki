@@ -1241,7 +1241,7 @@ export const createMemoryProjectRepositoryFx = Effect.fn("createMemoryProjectRep
 				[
 					...states.values(),
 				].flatMap(({ project, sources }) =>
-					project.resources.map(({ uid, version }) => {
+					project.resources.map(({ uid, version, pack }) => {
 						const source = sources.get(uid);
 						if (source === undefined)
 							throw new Error(
@@ -1258,6 +1258,7 @@ export const createMemoryProjectRepositoryFx = Effect.fn("createMemoryProjectRep
 								? {}
 								: {
 										pack: cloneSourceFn(source.pack),
+										packVersion: pack?.version,
 									}),
 						};
 					}),

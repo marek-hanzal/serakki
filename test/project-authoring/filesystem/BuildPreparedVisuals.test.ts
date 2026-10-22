@@ -1,4 +1,4 @@
-import { Effect } from "effect";
+import { Deferred, Effect, FileSystem } from "effect";
 import * as NodeServices from "@effect/platform-node/NodeServices";
 import { readFile, rm, stat, writeFile } from "node:fs/promises";
 import { join } from "node:path";
@@ -6,20 +6,43 @@ import { expect, it } from "vitest";
 import { createProjectTestHarness } from "./support/createProjectTestHarness";
 import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
 import { readGameDirectoryFx } from "~/game-directory/fx/readGameDirectoryFx";
+import { serveResourceFx } from "~/resource-delivery/fx/serveResourceFx";
 
 it("filesystem Studio copies prepared visuals without reusing a stale Build projection", async () => {
 	const harness = await createProjectTestHarness("serakki-studio-prepared-visual-");
+	const publishPack = Effect.runSync(Deferred.make<void>());
 	try {
 		const root = await harness.createExternalProject("studio-prepared-visual");
 		const prepared = join(root, "artwork", "item-water.pack.avif");
 		const preparedBytes = Buffer.from("prepared artwork");
 		await writeFile(prepared, preparedBytes);
-		const repository = await harness.openRepository();
+		const nativeFiles = Effect.runSync(
+			FileSystem.FileSystem.pipe(Effect.provide(NodeServices.layer)),
+		);
+		const repository = await harness.openRepository({
+			...nativeFiles,
+			copyFile: (source, target) =>
+				(target === prepared ? Deferred.await(publishPack) : Effect.void).pipe(
+					Effect.andThen(nativeFiles.copyFile(source, target)),
+				),
+		});
 		const project = await Effect.runPromise(
 			repository.openProjectFx({
 				root,
 			}),
 		);
+		const packLocation = await Effect.runPromise(
+			repository.readResourceLocationFx({
+				projectId: project.projectId,
+				resourceUid: "item-water",
+				body: "pack",
+			}),
+		);
+		expect(packLocation?.version).toBe(
+			project.resources.find(({ uid }) => uid === "item-water")?.pack?.version,
+		);
+		if (packLocation === null) throw new Error("Prepared preview has no native location.");
+		expect(await readFile(packLocation.path)).toEqual(preparedBytes);
 		const initial = await Effect.runPromise(
 			repository.buildProjectFx({
 				projectId: project.projectId,
@@ -60,7 +83,40 @@ it("filesystem Studio copies prepared visuals without reusing a stale Build proj
 		);
 		expect(directory.projectRevision).toBe(commit.revision);
 		expect(directory.config.meta.title).toBe("Fresh Studio config");
+		const resource = project.resources.find(({ uid }) => uid === "item-water");
+		const optimizeFx = repository.optimizeResourceFx;
+		if (resource === undefined || optimizeFx === undefined)
+			throw new Error("Native optimization unavailable.");
+		const optimized = await Effect.runPromise(
+			optimizeFx({
+				projectId: project.projectId,
+				resourceUid: resource.uid,
+				expectedVersion: resource.version,
+			}),
+		);
+		const preview = await Effect.runPromise(
+			repository.readResourceLocationFx({
+				projectId: project.projectId,
+				resourceUid: resource.uid,
+				body: "pack",
+			}),
+		);
+		if (preview === null) throw new Error("Accepted optimized preview missing.");
+		expect(preview.version).toBe(
+			optimized.resources.find(({ uid }) => uid === resource.uid)?.pack?.version,
+		);
+		expect(preview.path).not.toBe(prepared);
+		const response = await Effect.runPromise(
+			serveResourceFx(new Request("http://localhost/api/media/studio"), preview),
+		);
+		expect(response.status).toBe(200);
+		expect(Buffer.from(await response.arrayBuffer())).toEqual(
+			await readFile(join(root, "artwork", "item-water.avif")),
+		);
+		// Persistence is deliberately blocked: the preview must already show accepted bytes.
+		expect(await readFile(prepared)).toEqual(preparedBytes);
 	} finally {
+		Effect.runSync(Deferred.succeed(publishPack, undefined));
 		await harness.close();
 	}
 });

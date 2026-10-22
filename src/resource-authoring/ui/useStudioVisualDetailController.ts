@@ -1,13 +1,5 @@
 import { resolvePath, useRouter, useRouterState } from "@tanstack/react-router";
 import { useLayoutEffect, useMemo, type RefObject } from "react";
-import { RegistryContext, useAtomSet, useAtomValue } from "@effect/atom-react";
-import { use } from "react";
-import * as Atom from "effect/reactivity/Atom";
-import { RendererCommandRuntime } from "~/application-runtime/atom/RendererCommandRuntime";
-import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
-import { ProjectRepository } from "~/project-authoring/service/ProjectRepository";
-import { optimizeStudioVisualFx } from "~/resource-authoring/fx/optimizeStudioVisualFx";
-import { readSettledAsyncResultErrorFx } from "~/ui/fx/readSettledAsyncResultErrorFx";
 
 import { useStudioProject } from "~/authoring-session/ui/useStudioProject";
 import { useStudioRetainedSource } from "~/authoring-session/ui/useStudioRetainedSource";
@@ -31,10 +23,6 @@ export namespace useStudioVisualDetailController {
 		readonly projectId: string;
 		readonly resource: ProjectResourceSchema.Type | undefined;
 		readonly canEdit: boolean;
-		readonly optimizeAvailable: boolean;
-		readonly optimizing: boolean;
-		readonly optimizeError: unknown;
-		readonly optimizeFn: () => void;
 		readonly editActionRef: RefObject<HTMLAnchorElement | null>;
 		readonly sections: ReadonlyArray<
 			StudioArtworkDetailSections.Section | StudioImageDetailSections.Section
@@ -52,7 +40,6 @@ export const useStudioVisualDetailController = ({
 	const studioEntry = useStudioEntry();
 
 	const project = useStudioProject();
-	const registry = use(RegistryContext);
 	const router = useRouter();
 	const editActionRef = useStudioEditShortcut();
 	const canonicalResource = project.resources.find(
@@ -80,29 +67,6 @@ export const useStudioVisualDetailController = ({
 	> = type === "artwork" ? StudioArtworkDetailSections : StudioImageDetailSections;
 	const navigation = useStudioShellNavigation();
 	const admitted = canonicalResource !== undefined && navigation.enabled;
-	const optimizeAvailable =
-		RendererRuntime.runSync(ProjectRepository).optimizeResourceFx !== undefined;
-	const optimizeAtom = useMemo(
-		() =>
-			RendererCommandRuntime.fn(
-				(expectedVersion: string) =>
-					optimizeStudioVisualFx({
-						projectId: project.projectId,
-						resourceUid,
-						expectedVersion,
-					}),
-				{
-					concurrent: false,
-				},
-			).pipe(Atom.setIdleTTL(0)),
-		[
-			project.projectId,
-			resourceUid,
-			canonicalResource?.version,
-		],
-	);
-	const optimizeResult = useAtomValue(optimizeAtom);
-	const runOptimizeFn = useAtomSet(optimizeAtom);
 	const owner = useMemo(
 		() => ({
 			active: false,
@@ -170,19 +134,6 @@ export const useStudioVisualDetailController = ({
 		projectId: project.projectId,
 		resource,
 		canEdit: canonicalResource !== undefined,
-		optimizeAvailable,
-		optimizing: optimizeResult.waiting,
-		optimizeError: RendererRuntime.runSync(readSettledAsyncResultErrorFx(optimizeResult)),
-		optimizeFn: () => {
-			if (
-				!ownsRouteFn() ||
-				!optimizeAvailable ||
-				canonicalResource === undefined ||
-				registry.get(optimizeAtom).waiting
-			)
-				return;
-			runOptimizeFn(canonicalResource.version);
-		},
 		editActionRef,
 		sections,
 	};

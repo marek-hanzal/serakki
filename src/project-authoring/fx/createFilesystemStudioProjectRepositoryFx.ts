@@ -184,7 +184,7 @@ export const createFilesystemStudioProjectRepositoryFx = Effect.fn(
 												};
 									}),
 								),
-							readResourceLocationFx: ({ projectId, resourceUid }) =>
+							readResourceLocationFx: ({ projectId, resourceUid, body }) =>
 								operations.withPermits(1)(
 									Effect.gen(function* () {
 										const snapshot = yield* core.readSnapshotFx(projectId);
@@ -198,15 +198,35 @@ export const createFilesystemStudioProjectRepositoryFx = Effect.fn(
 											resource === undefined
 										)
 											return null;
-										const admitted = snapshot.sources.find(
+										const metadata = body === "pack" ? resource.pack : resource;
+										if (metadata === undefined) return null;
+										const source = snapshot.sources.find(
 											({ identity }) =>
 												identity.resourceUid === resourceUid &&
 												identity.version === resource.version,
-										)?.source;
-										const target =
-											admitted !== undefined && "path" in admitted
-												? admitted.path
-												: yield* state.paths.resourceFileFx(resource);
+										);
+										let target: string;
+										if (body === "pack") {
+											if (
+												resource.type !== "artwork" &&
+												resource.type !== "image"
+											)
+												return null;
+											const admitted = source?.pack;
+											target =
+												admitted !== undefined && "path" in admitted
+													? admitted.path
+													: yield* state.paths.resourcePackFileFx({
+															uid: resource.uid,
+															type: resource.type,
+														});
+										} else {
+											const admitted = source?.source;
+											target =
+												admitted !== undefined && "path" in admitted
+													? admitted.path
+													: yield* state.paths.resourceFileFx(resource);
+										}
 										const stagingRelative = path.relative(stagingRoot, target);
 										const staged =
 											stagingRelative !== "" &&
@@ -217,8 +237,8 @@ export const createFilesystemStudioProjectRepositoryFx = Effect.fn(
 											root: staged ? stagingRoot : state.paths.root,
 											path: target,
 											type: resource.type,
-											version: resource.version,
-											size: resource.size,
+											version: metadata.version,
+											size: metadata.size,
 										};
 									}).pipe(
 										Effect.mapError((cause) =>

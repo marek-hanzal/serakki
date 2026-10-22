@@ -5,6 +5,7 @@ import { StudioVisualOverview } from "~/resource-authoring/ui/StudioVisualOvervi
 export const StudioArtworkOverview = ({ resourceUid }: { readonly resourceUid: string }) => {
 	const resource = useStudioArtworkByUid(resourceUid);
 	const url = useResourceUrl(resourceUid);
+	const packUrl = useResourceUrl(resourceUid, "pack");
 	if (resource === undefined) return null;
 	return (
 		<StudioVisualOverview
@@ -13,6 +14,7 @@ export const StudioArtworkOverview = ({ resourceUid }: { readonly resourceUid: s
 			previewDataUi="StudioArtworkPreviewArea"
 			resource={resource}
 			url={url}
+			packUrl={packUrl}
 		/>
 	);
 };
