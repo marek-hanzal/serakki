@@ -25,7 +25,7 @@ it("preserves product-unavailable when the rejected response body has already fa
 		Effect.result(
 			createHttpStripeCheckoutFx(vi.fn(), {
 				license: "serakki",
-				currency: "eur",
+
 				attempt: "00000000-0000-4000-8000-000000000001",
 			}),
 		),

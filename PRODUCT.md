@@ -79,26 +79,29 @@ Hosted Game checks live SQL before protected manifest reads and directory-grant 
 
 ## Prices
 
-Prices are fixed independently in EUR and USD. All purchases of an edition grant
-the same product regardless of its current promotion.
+EUR is the single commercial currency. Prices are configured in integer euro cents. All purchases of an edition grant
+the same product regardless of its current promotion. Stripe may handle local
+currency conversion inside its own payment form; the application configures and
+presents its offers only in EUR.
 
-| Product or phase | EUR | USD |
-| --- | --- | --- |
-| Serakki Mini | 0 | 0 |
-| Serakki: Playtest | 0 | 0 |
-| Serakki: Early Birds, 75% off | 6 | 6 |
-| Serakki: Early Access, 25% off | 18 | 18 |
-| Serakki: regular price | 24 | 24 |
+| Product or phase | EUR |
+| --- | --- |
+| Serakki Mini | 0 |
+| Serakki: Playtest | 0 |
+| Serakki: Early Birds, 75% off | 6 |
+| Serakki: Early Access, 25% off | 18 |
+| Serakki: regular price | 24 |
 
 During playtest, both editions have explicit zero prices and no selected discount.
 Participation is temporary and free, under
 [PLAYTEST.md](PLAYTEST.md), with the account reset before Early Access. Playtest,
 Early Access and release apply to the whole product, never to individual catalogue
 entries. Early Birds and Early Access discounts remain prepared for later. At the
-paid transition, Serakki prices will be changed to 24 EUR/USD and the appropriate
+paid transition, Serakki `price` will be changed to 2400 euro cents and the appropriate
 discount selected; the regular price applies after promotions end.
-[`infra/stripe.json`](infra/stripe.json) declares current base prices and named
-`discounts` for each product. Its `discount`
+[`infra/stripe.json`](infra/stripe.json) declares one current `price` and named
+`discounts` for each product. `price: null` means no purchasable offer, while
+`price: 0` is an explicit free offer. Its `discount`
 field selects the current automatic discount by key, or `null` for the regular
 price. Changing the selection switches the offer for new Checkout Sessions and
 preserves ownership from completed purchases.

@@ -75,7 +75,7 @@ vi.mock("~/stripe/fn/readConfiguredOfferFn", () => ({
 	readConfiguredOfferFn: (license: string) => ({
 		license,
 		name: "Fixture game",
-		currency: "eur",
+
 		regular: configuredOfferState.amount,
 		amount: configuredOfferState.amount,
 		discount: null,

@@ -13,11 +13,10 @@ locals {
       name    = stripe_coupon.license["${license}/${local.stripe_products[license].discount}"].name
       percent = stripe_coupon.license["${license}/${local.stripe_products[license].discount}"].percent_off
     }
-    prices = [for key, price in stripe_price.license : {
-      id       = price.id
-      currency = price.currency
-      amount   = price.unit_amount
-    } if local.stripe_prices[key].license == license && price.active]
+    price = local.stripe_products[license].price == null ? null : {
+      id     = stripe_price.license[license].id
+      amount = stripe_price.license[license].unit_amount
+    }
     }, product.description == null ? {} : {
     description = product.description
   }) if product.active && product.metadata.environment == terraform.workspace]

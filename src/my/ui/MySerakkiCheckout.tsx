@@ -92,7 +92,6 @@ export function MySerakkiCheckout({
 					<CheckoutPayment
 						catalog={catalog}
 						license="serakki"
-						currency="eur"
 						name="Checking your access"
 						free={false}
 						initialCommand="refresh"

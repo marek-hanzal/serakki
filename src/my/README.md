@@ -242,18 +242,18 @@ current storage game cards to `catalog/games.json` at each source root.
 These static projections supply products, versions and covers using exact pack
 identity and channel. Personal ownership reads the current account-scoped SQL entitlement snapshot through the API. Pack discovery neither creates an offer nor starts Checkout. Expected provider/source
 failures remain independent, retain other available data, and never become empty
-ownership evidence. [`Checkout`](ui/Checkout.tsx) offers explicit EUR/USD prices.
+ownership evidence. [`Checkout`](ui/Checkout.tsx) presents a single EUR price.
 Explicit applied prices enable new Checkout actions; unpriced Products are unavailable.
 Owned Play and Downloads remain entitlement-driven.
-[`useCheckoutOfferController`](ui/useCheckoutOfferController.ts) owns currency and
+[`useCheckoutOfferController`](ui/useCheckoutOfferController.ts) owns
 explicit purchase selection for the exact catalog capability, Product ID and license.
-Replacing that identity requires a fresh click and starts currency at EUR.
+Replacing that identity requires a fresh click.
 Same-Product publication preserves the accepted selection even when current pricing
 is withdrawn. Changing selection retires the current payment before another starts;
 retired controls cannot affect a successor.
 [`/my/serakki/checkout`](../@routes/my/serakki/checkout.tsx) admits the account and
 redirects existing runtime owners to Home. [`MySerakkiCheckout`](ui/MySerakkiCheckout.tsx)
-uses MyGameLayout, the published offer and the existing EUR/USD chooser. Its short
+uses MyGameLayout and the single published EUR offer. Its short
 purchase information distinguishes the desktop licence from supplementary hosting,
 links Terms and the Application Licence, and preserves provider terms and statutory
 rights. It adds no separate legal consent state.

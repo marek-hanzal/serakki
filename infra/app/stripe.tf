@@ -18,19 +18,12 @@ variable "stripe_public" {
 
 locals {
   stripe_features = jsondecode(file("${path.module}/../stripe.json")).features
-  # @PLAYTEST ../stripe.json gives Serakki zero EUR/USD prices and discount:null; at the paid transition set 2400 and select a promotion. Mini stays zero.
+  # @PLAYTEST ../stripe.json gives Serakki price:0 and discount:null; at the paid transition set 2400 euro cents and select a promotion. Mini stays zero.
   stripe_products = jsondecode(file("${path.module}/../stripe.json")).products
   stripe_product_features = merge({}, [for code, product in local.stripe_products : {
     for feature in product.features : "${code}/${feature}" => { code = code, feature = feature }
   }]...)
-  stripe_currencies = toset(["eur", "usd"])
-  stripe_prices = merge({}, [for license, product in local.stripe_products : {
-    for currency, amount in product.prices : "${license}/${currency}" => {
-      license  = license
-      currency = currency
-      amount   = amount
-    }
-  }]...)
+  stripe_prices = { for license, product in local.stripe_products : license => product if product.price != null }
   stripe_discounts = merge({}, [for license, product in local.stripe_products : {
     for name, discount in product.discounts : "${license}/${name}" => {
       license = license
@@ -77,15 +70,11 @@ resource "stripe_product" "license" {
       error_message = "Products must explicitly assign unique defined Features."
     }
     precondition {
-      condition     = length(each.value.prices) == 0 || toset(keys(each.value.prices)) == local.stripe_currencies
-      error_message = "A price offer must explicitly include every supported currency (EUR and USD); an empty map means no offer."
-    }
-    precondition {
-      condition = alltrue([for amount in each.value.prices : try(
-        amount != null && amount == tonumber(amount) && amount >= 0 && floor(amount) == amount,
+      condition = each.value.price == null || try(
+        each.value.price == tonumber(each.value.price) && each.value.price >= 0 && floor(each.value.price) == each.value.price,
         false
-      )])
-      error_message = "Prices must be explicit nonnegative integer amounts in cents; missing, null or string amounts never mean free."
+      )
+      error_message = "Price must be a nonnegative integer in euro cents, or null for no offer; missing and string amounts never mean free."
     }
     precondition {
       condition     = each.value.metadata.license == each.key
@@ -114,7 +103,7 @@ resource "stripe_product" "license" {
       error_message = "Named discounts require a nonblank key and name and an explicit integer percentage between 1 and 100."
     }
     precondition {
-      condition     = each.value.discount == null || (try(contains(keys(each.value.discounts), each.value.discount), false) && length(each.value.prices) > 0)
+      condition     = each.value.discount == null || (try(contains(keys(each.value.discounts), each.value.discount), false) && each.value.price != null)
       error_message = "The automatic discount must select a defined key on this priced Product; null selects the regular price."
     }
   }
@@ -123,11 +112,11 @@ resource "stripe_product" "license" {
 resource "stripe_price" "license" {
   for_each = local.stripe_prices
 
-  product        = stripe_product.license[each.value.license].id
-  currency       = each.value.currency
-  unit_amount    = each.value.amount
+  product        = stripe_product.license[each.key].id
+  currency       = "eur"
+  unit_amount    = each.value.price
   billing_scheme = "per_unit"
-  active         = stripe_product.license[each.value.license].active
+  active         = stripe_product.license[each.key].active
 
   lifecycle {
     create_before_destroy = true
@@ -183,7 +172,7 @@ output "stripe_products" {
 }
 
 output "stripe_prices" {
-  description = "One-time Stripe Price IDs keyed by exact license/currency."
+  description = "One-time EUR Stripe Price IDs keyed by exact license."
   value       = { for key, price in stripe_price.license : key => price.id }
 }
 

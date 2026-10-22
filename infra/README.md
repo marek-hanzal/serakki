@@ -435,28 +435,27 @@ exact base content identity in `metadata.pack`. Names, descriptions and `active`
 use Stripe's native Product fields. [Product scope](../PRODUCT.md) defines both editions.
 Playtest, Early Access and release apply to the whole product; individual Products
 have no release stage. Availability follows active Products and explicit prices.
-Every Product explicitly declares `prices`: Mini has `eur: 0` and `usd: 0`, in
-integer cents. Serakki also declares zero in each currency during playtest.
-An empty map means no offer.
-A nonempty map must contain both supported currencies with nonnegative integer
-amounts; omitted currencies, nulls and string amounts fail rather than becoming
-free. `stripe_price.license["<license>/<currency>"]` creates one native one-time
-Price per entry and binds it to the Product. The provider replaces immutable
-amount/currency terms; replacement creates the new Price before archiving the old
-one. The `stripe_prices` output exposes the applied IDs.
+Every Product explicitly declares one `price` in integer euro cents. EUR is
+implicit: `2400` means €24.00, `0` means free and `null` means no offer. Both Mini
+and Serakki declare `price: 0` during playtest. Missing, string, negative and
+fractional amounts fail admission. `stripe_price.license["<license>"]` creates one
+native EUR Price per non-null offer and binds it to that Product. Immutable amount
+changes create the new Price before archiving the old one. The `stripe_prices`
+output exposes applied IDs by license. No old configuration shape is accepted.
 
 Each Product also declares a `discounts` map keyed by stable promotion names and
 one selected `discount` key, or `null` for regular pricing. Serakki prepares
 `early-birds` at 75% and `early-access` at 25% for later use. During playtest,
-Serakki has `discount: null` and explicit zero prices, just like Mini. At the paid
-transition, its base prices will be changed to 24 EUR/USD and a promotion selected,
-yielding 6 or 18 in each currency. `stripe_coupon.license["<license>/<discount>"]` prepares each native
+Serakki has `discount: null` and `price: 0`, just like Mini. At the paid
+transition, its `price` will be changed to 2400 euro cents and a promotion selected,
+yielding €6 or €18. `stripe_coupon.license["<license>/<discount>"]` prepares each native
 Coupon with exact Product scope and no global redemption cap. Prepared Coupons retain
 their identity when the selector changes. The `stripe_discounts` output exposes
 their applied IDs. Undefined selectors and malformed percentages fail admission.
 The declarations feed Stripe resources, not the browser. After those resources
 settle, [`app/catalog.tf`](app/catalog.tf) automatically assembles active public
-Product DTOs, including their applied Price IDs, currencies, regular amounts and
+Product DTOs, including one `price` object with the applied EUR Price ID and
+regular amount (or `price: null`), and
 only the selected applied Coupon's ID/name/percentage (or `discount: null`), and
 publishes CDN `catalog/stripe.json` through a separate S3 Sync resource and exact
 purge, before frontend HTML. Its disposable `.out/stripe/<workspace>/stripe.json`

@@ -63,7 +63,7 @@ const productFn = (id: string): ProductSchema.Type => ({
 	id,
 	license: id,
 	name: id,
-	prices: [],
+	price: null,
 	discount: null,
 	type: "premium",
 	kind: "serapack",

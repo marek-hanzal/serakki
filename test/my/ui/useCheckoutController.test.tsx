@@ -35,7 +35,7 @@ const mountFn = async () => {
 		controller = useCheckoutController({
 			catalog,
 			license: "serakki-mini",
-			currency: "eur",
+
 			onCompleteFx: completeFx,
 		});
 		return <div ref={controller.elementFn} />;

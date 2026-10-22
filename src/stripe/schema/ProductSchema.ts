@@ -9,16 +9,7 @@ export const ProductSchema = z.strictObject({
 
 	name: z.string().min(1),
 	description: z.string().optional(),
-	prices: z
-		.array(PriceSchema)
-		.refine(
-			(prices) =>
-				prices.length === 0 ||
-				(prices.length === PriceSchema.shape.currency.options.length &&
-					new Set(prices.map((price) => price.currency)).size ===
-						PriceSchema.shape.currency.options.length &&
-					new Set(prices.map((price) => price.id)).size === prices.length),
-		),
+	price: PriceSchema.nullable(),
 	discount: z
 		.strictObject({
 			id: IdSchema,

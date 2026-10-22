@@ -1,26 +1,24 @@
 import { match } from "ts-pattern";
 import { readPriceAmountFn } from "~/stripe/fn/readPriceAmountFn";
-import { LinkButton } from "~/ui/ui/LinkButton";
 import { PrimaryButton } from "~/ui/ui/PrimaryButton";
 import { CheckoutPayment } from "./CheckoutPayment";
 import type { useCheckoutController } from "./useCheckoutController";
 import { useCheckoutOfferController } from "./useCheckoutOfferController";
 
-/** Explicit catalogue offers select currency; neither form accepts client-supplied prices or billing identities. */
+/** The single EUR offer supplies display terms; only the server selects native payment terms. */
 export const Checkout = (
 	props: useCheckoutOfferController.Props &
 		Pick<useCheckoutController.Props, "onCompleteFx" | "onConfirmedFx">,
 ) => {
 	const { catalog, product } = props;
-	const { currency, price, available, selection, selectCurrencyFn, checkoutFn, closeFn } =
-		useCheckoutOfferController(props);
-	const amount = price === undefined ? undefined : readPriceAmountFn(price, product.discount);
+	const { price, available, selection, checkoutFn, closeFn } = useCheckoutOfferController(props);
+	const amount = price === null ? undefined : readPriceAmountFn(price, product.discount);
 	const formatted =
 		amount === undefined
 			? undefined
 			: new Intl.NumberFormat("en", {
 					style: "currency",
-					currency,
+					currency: "EUR",
 				}).format(amount / 100);
 	const purchaseLabel = match(amount)
 		.with(undefined, () => "Currently unavailable")
@@ -31,28 +29,14 @@ export const Checkout = (
 			data-ui="Checkout"
 			className="grid gap-5 text-sm"
 		>
-			{available ? (
-				<div className="flex gap-3">
-					{product.prices.map((price) => (
-						<LinkButton
-							key={price.currency}
-							data-action={`select ${price.currency} price`}
-							disabled={selection !== undefined || currency === price.currency}
-							onClick={() => selectCurrencyFn(price.currency)}
-						>
-							{price.currency.toUpperCase()}
-						</LinkButton>
-					))}
-				</div>
-			) : null}
 			{!available || product.discount === null ? null : (
 				<span className="text-xs text-subtle">
 					<s>
-						{price === undefined
+						{price === null
 							? null
 							: new Intl.NumberFormat("en", {
 									style: "currency",
-									currency,
+									currency: "EUR",
 								}).format(price.amount / 100)}
 					</s>
 					{" · "}
@@ -61,7 +45,7 @@ export const Checkout = (
 			)}
 			<PrimaryButton
 				data-action={`get ${product.license}`}
-				disabled={!available || selection !== undefined || price === undefined}
+				disabled={!available || selection !== undefined || price === null}
 				onClick={checkoutFn}
 			>
 				{purchaseLabel}
@@ -70,7 +54,6 @@ export const Checkout = (
 				<CheckoutPayment
 					catalog={catalog}
 					license={product.license}
-					currency={selection.currency}
 					name={selection.name}
 					free={selection.free}
 					onCloseFn={closeFn}

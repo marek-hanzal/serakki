@@ -5,10 +5,7 @@
 			"description": "Access to the Serakki Mini game.",
 			"active": true,
 			"tax_code": "txcd_10201000",
-			"prices": {
-				"eur": 0,
-				"usd": 0
-			},
+			"price": 0,
 			"discounts": {},
 			"discount": null,
 			"metadata": {
@@ -28,10 +25,7 @@
 			"description": "The full Serakki game with Studio, community serapacks and access to acquire additional DLC.",
 			"active": true,
 			"tax_code": "txcd_10201000",
-			"prices": {
-				"eur": 0,
-				"usd": 0
-			},
+			"price": 0,
 			"discounts": {
 				"early-birds": {
 					"name": "Early Birds",

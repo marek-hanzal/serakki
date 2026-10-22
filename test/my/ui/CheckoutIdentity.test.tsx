@@ -5,11 +5,11 @@ import { mini, serakki } from "../../stripe/http/MiniCheckout.test/fixture";
 import type { CheckoutSchema } from "~/stripe/schema/CheckoutSchema";
 import { checkout, flushFn, mountFn, paid, rpc, sdk } from "./Checkout.test/fixture";
 
-it("requires fresh EUR consent for a replacement Product even when its license is unchanged", async () => {
+it("requires a fresh purchase selection for a replacement Product even when its license is unchanged", async () => {
 	const pending = Promise.withResolvers<CheckoutSchema.Type>();
 	rpc.checkoutFn.mockReturnValueOnce(pending.promise);
 	const view = await mountFn(mini);
-	await act(() => view.buttonFn("select usd price").click());
+
 	await act(async () => view.buttonFn("get serakki-mini").click());
 	const replacement = {
 		...mini,
@@ -17,7 +17,7 @@ it("requires fresh EUR consent for a replacement Product even when its license i
 	};
 	await view.updateProductFn(replacement);
 	expect(view.element.querySelector('[data-ui="CheckoutPayment"]')).toBeNull();
-	expect(view.buttonFn("select eur price").disabled).toBe(true);
+
 	expect(rpc.checkoutFn).toHaveBeenCalledOnce();
 	expect(rpc.checkoutFn.mock.calls[0]?.[0].signal.aborted).toBe(true);
 	await act(async () => {
@@ -28,18 +28,17 @@ it("requires fresh EUR consent for a replacement Product even when its license i
 	await act(async () => view.buttonFn("get serakki-mini").click());
 	await vi.waitFor(() => expect(sdk.confirmFn).toHaveBeenCalledOnce());
 	expect(rpc.checkoutFn).toHaveBeenCalledTimes(2);
-	expect(rpc.checkoutFn.mock.calls[1]?.[0].data.currency).toBe("eur");
 });
 
-it("retires account-bound consent on catalog replacement without auto-starting the successor", async () => {
+it("retires account-bound purchase selection on catalog replacement without auto-starting the successor", async () => {
 	rpc.checkoutFn.mockReturnValue(new Promise(() => {}));
 	const view = await mountFn(mini);
-	await act(() => view.buttonFn("select usd price").click());
+
 	await act(async () => view.buttonFn("get serakki-mini").click());
 	const successorFetchFn = await view.replaceCatalogFn(mini);
 	expect(rpc.checkoutFn).toHaveBeenCalledOnce();
 	expect(view.element.querySelector('[data-ui="CheckoutPayment"]')).toBeNull();
-	expect(view.buttonFn("select eur price").disabled).toBe(true);
+
 	expect(rpc.checkoutFn.mock.calls[0]?.[0].signal.aborted).toBe(true);
 	await act(async () => view.buttonFn("get serakki-mini").click());
 	expect(rpc.checkoutFn).toHaveBeenCalledTimes(2);
@@ -47,7 +46,6 @@ it("retires account-bound consent on catalog replacement without auto-starting t
 		fetch: successorFetchFn,
 		data: {
 			license: "serakki-mini",
-			currency: "eur",
 		},
 	});
 });
@@ -66,7 +64,7 @@ it("keeps accepted purchase selection and payment settlement when the same Produ
 	await view.updateProductFn({
 		...serakki,
 		name: "Updated offer",
-		prices: [],
+		price: null,
 	});
 	expect(view.element.querySelector('[data-ui="CheckoutPayment"]')?.textContent).toContain(
 		"Serakki",

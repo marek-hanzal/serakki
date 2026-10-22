@@ -45,7 +45,7 @@ export const createStripeCheckoutFx = Effect.fn("createStripeCheckoutFx")(functi
 				},
 				catch: () => configuration,
 			});
-			if (product.prices.length === 0)
+			if (product.price === null)
 				return yield* Effect.fail(
 					new StripeError({
 						reason: "product-unavailable",
@@ -53,8 +53,8 @@ export const createStripeCheckoutFx = Effect.fn("createStripeCheckoutFx")(functi
 				);
 			const { price, origin, amount, ui, publicKey } = yield* Effect.try({
 				try: () => {
-					const price = product.prices.find((price) => price.currency === input.currency);
-					if (!price) throw configuration;
+					const price = product.price;
+					if (price === null) throw configuration;
 					if (product.license === "serakki-mini" && price.amount !== 0)
 						throw configuration;
 					const amount = readPriceAmountFn(price, product.discount);
@@ -77,7 +77,7 @@ export const createStripeCheckoutFx = Effect.fn("createStripeCheckoutFx")(functi
 			const fields = new URLSearchParams({
 				mode: "payment",
 				customer,
-				currency: input.currency,
+				currency: "eur",
 				"line_items[0][price]": price.id,
 				"line_items[0][quantity]": "1",
 				ui_mode: ui,
@@ -109,7 +109,6 @@ export const createStripeCheckoutFx = Effect.fn("createStripeCheckoutFx")(functi
 						product.discount?.id ?? null,
 						amount,
 						ui,
-						input.currency,
 						input.attempt,
 					]),
 				)
@@ -130,7 +129,7 @@ export const createStripeCheckoutFx = Effect.fn("createStripeCheckoutFx")(functi
 							customer: z.literal(customer),
 							mode: z.literal("payment"),
 							status: z.literal("open"),
-							currency: z.literal(input.currency),
+							currency: z.literal("eur"),
 							amount_subtotal: z.literal(price.amount),
 							amount_total: amount === 0 ? z.literal(0) : z.number().int().positive(),
 							total_details: z.looseObject({

@@ -41,7 +41,6 @@ export function MyGameClaimProgress({
 		catalog,
 		onCompleteFx,
 		license,
-		currency: "eur",
 	});
 	const error = Effect.runSync(readSettledAsyncResultErrorFx(controller.result));
 	const current = steps.findIndex(({ stage }) => stage === controller.stage);

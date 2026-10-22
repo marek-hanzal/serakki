@@ -124,7 +124,7 @@ it("reaches a paid account Checkout from the real offer and retires late provide
 		expect(f.element.querySelector('[data-ui="MySerakkiCheckout"]')).not.toBeNull(),
 	);
 	expect(rpc.checkoutFn).not.toHaveBeenCalled();
-	await act(() => f.buttonFn("select usd price").click());
+
 	await act(async () => {
 		f.buttonFn("get serakki").click();
 		f.buttonFn("get serakki").click();
@@ -132,7 +132,7 @@ it("reaches a paid account Checkout from the real offer and retires late provide
 	});
 	await vi.waitFor(() => expect(sdk.embeddedFn).toHaveBeenCalledOnce());
 	expect(rpc.checkoutFn).toHaveBeenCalledOnce();
-	expect(rpc.checkoutFn.mock.calls[0]?.[0].data.currency).toBe("usd");
+
 	await act(async () => {
 		await f.router.navigate({
 			to: "/my/hub",

@@ -84,7 +84,7 @@ export function MySerakkiClaim(props: Omit<useMyGameClaimController.Props, "lice
 	else if (offer !== undefined && offer.amount > 0)
 		availabilityCaption = `${new Intl.NumberFormat("en", {
 			style: "currency",
-			currency: offer.currency,
+			currency: "EUR",
 		}).format(offer.amount / 100)} + tax. Studio included.`;
 	return (
 		<MyGameLayout

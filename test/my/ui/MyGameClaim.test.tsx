@@ -71,7 +71,7 @@ it.each([
 		expect(rpc.checkoutFn.mock.calls[0]?.[0]).toMatchObject({
 			data: {
 				license,
-				currency: "eur",
+
 				attempt: expect.any(String),
 			},
 			fetch: view.fetchFn,

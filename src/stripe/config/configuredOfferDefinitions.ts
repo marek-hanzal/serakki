@@ -8,16 +8,7 @@ const OfferDefinitionSchema = z
 	.strictObject({
 		name: ProductSchema.shape.name,
 		active: z.boolean(),
-		prices: z
-			.partialRecord(PriceSchema.shape.currency, PriceSchema.shape.amount)
-			.refine(
-				(prices) =>
-					Object.keys(prices).length === 0 ||
-					PriceSchema.shape.currency.options.every(
-						(currency) => prices[currency] !== undefined,
-					),
-				"Configured offers require both currencies or an explicit empty price map.",
-			),
+		price: PriceSchema.shape.amount.nullable(),
 		discounts: z.record(
 			IdSchema,
 			ProductSchema.shape.discount.unwrap().omit({
@@ -29,8 +20,7 @@ const OfferDefinitionSchema = z
 	.refine(
 		(product) =>
 			product.discount === null ||
-			(Object.hasOwn(product.discounts, product.discount) &&
-				Object.keys(product.prices).length > 0),
+			(Object.hasOwn(product.discounts, product.discount) && product.price !== null),
 		"A configured discount must select a named discount on a priced offer.",
 	);
 
@@ -42,7 +32,7 @@ const configuredOfferDefinitions = z.record(IdSchema, OfferDefinitionSchema).par
 			{
 				name: product.name,
 				active: product.active,
-				prices: product.prices,
+				price: product.price,
 				discounts: product.discounts,
 				discount: product.discount,
 			},

@@ -8,7 +8,6 @@ import { RuntimeIdentityFx } from "~/runtime-identity/context/RuntimeIdentityFx"
 import type { StripeError } from "~/stripe/error/StripeError";
 import { completeBrowserCheckoutFx } from "~/stripe/fx/completeBrowserCheckoutFx";
 import { readSettledAsyncResultErrorFx } from "~/ui/fx/readSettledAsyncResultErrorFx";
-import type { CheckoutRequestSchema } from "~/stripe/schema/CheckoutRequestSchema";
 import { MyCatalogAtom } from "../atom/MyCatalogAtom";
 import type { MyCatalog } from "../service/MyCatalog";
 
@@ -17,7 +16,6 @@ export namespace useCheckoutController {
 	export interface Props {
 		readonly catalog: MyCatalog;
 		readonly license: string;
-		readonly currency: CheckoutRequestSchema.Type["currency"];
 		readonly initialCommand?: "checkout" | "refresh";
 		readonly onConfirmedFx?: Effect.Effect<void>;
 		readonly onCompleteFx?: Effect.Effect<void, EntitlementError>;
@@ -34,7 +32,6 @@ export namespace useCheckoutController {
 export const useCheckoutController = ({
 	catalog,
 	license,
-	currency,
 	initialCommand = "checkout",
 	onConfirmedFx,
 	onCompleteFx,
@@ -46,7 +43,6 @@ export const useCheckoutController = ({
 		[
 			catalog,
 			license,
-			currency,
 			initialCommand,
 			element,
 			onCompleteFx,
@@ -65,7 +61,6 @@ export const useCheckoutController = ({
 						const attempt = yield* yield* RuntimeIdentityFx;
 						const checkout = yield* catalog.createCheckoutFx({
 							license,
-							currency,
 							attempt,
 						});
 						yield* Effect.sync(() => registry.set(stageAtom, "confirming"));
@@ -88,7 +83,6 @@ export const useCheckoutController = ({
 		[
 			catalog,
 			license,
-			currency,
 			element,
 			registry,
 			onCompleteFx,

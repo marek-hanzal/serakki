@@ -15,18 +15,10 @@ export const mini: ProductSchema.Type = {
 	pack: "serakki-mini",
 	type: "public",
 	name: "Serakki Mini",
-	prices: [
-		{
-			id: "price_mini_eur",
-			currency: "eur",
-			amount: 0,
-		},
-		{
-			id: "price_mini_usd",
-			currency: "usd",
-			amount: 0,
-		},
-	],
+	price: {
+		id: "price_mini_eur",
+		amount: 0,
+	},
 	discount: null,
 };
 export const serakki: ProductSchema.Type = {
@@ -36,18 +28,10 @@ export const serakki: ProductSchema.Type = {
 	pack: "serakki",
 	type: "premium",
 	name: "Serakki",
-	prices: [
-		{
-			id: "price_serakki_eur",
-			currency: "eur",
-			amount: 2400,
-		},
-		{
-			id: "price_serakki_usd",
-			currency: "usd",
-			amount: 2400,
-		},
-	],
+	price: {
+		id: "price_serakki_eur",
+		amount: 2400,
+	},
 	discount: {
 		id: "coupon_early_birds",
 		name: "Early Birds",
@@ -131,6 +115,9 @@ export const createMiniStripeFixtureFn = () => {
 				customer: fields.get("customer"),
 				mode: "payment",
 				status: "open",
+				adaptive_pricing: {
+					enabled: false,
+				},
 				amount_total: 0,
 				amount_subtotal: 0,
 				total_details: {

@@ -7,7 +7,7 @@ the public offer snapshot. Terraform's
 [`infra/stripe.json`](../../infra/stripe.json) declares Products and explicit prices.
 [`configuredOfferDefinitions`](config/configuredOfferDefinitions.ts) is the sole application import of that
 authored file: it validates the public pricing fields and provides reusable, compiled
-offer presentation through `readConfiguredOfferFn`, defaulting to EUR. It selects only
+offer presentation through `readConfiguredOfferFn`, in EUR. It selects only
 the configured named discount and shares Checkout's integer-cent rounding. Missing,
 inactive and explicitly unpriced offers produce no purchasable display; an invalid
 discount selector fails configuration admission. This projection contains no native
@@ -54,23 +54,20 @@ provider data. Inactive offers are omitted; historical purchase reads can still
 resolve their archived Products. A failed publication stops the deployment and
 can be rerun through the existing workflow.
 
-The store supports EUR and USD with fixed configured amounts in integer cents.
-Every Product declares a `prices` map: a complete `eur`/`usd` pair creates one
-native one-time Stripe Price per currency; an explicit empty map means no offer,
-never a free offer. Partial currency pairs, nulls, strings, negatives and fractional
-cents fail Terraform admission. During playtest, Mini and Serakki both declare zero in both currencies. The native provider
-preserves configured zero amounts and replaces immutable Price terms when changed;
-replacement creates the new Price before archiving the previous one.
+EUR is the sole commercial currency. Every Product declares one scalar `price`
+in integer euro cents: `2400` means €24.00, `0` is free, and `null` means no offer.
+Missing, string, negative or fractional values fail configuration admission rather
+than becoming free. Mini and Serakki both have `price: 0` during playtest.
+Terraform creates one native EUR Price per priced Product at
+`stripe_price.license["<license>"]`; immutable term changes create its replacement
+before archiving the old Price.
 
-The existing automatic catalogue generator reads the applied Price IDs, currencies
-and amounts into each Product's required `prices` array. Publication waits for
-both Product and Price settlement. [`PriceSchema`](schema/PriceSchema.ts) admits
-only these public fields; a published offer contains both currencies with distinct
-Price IDs, or an empty array for an unpriced Product. Missing amounts never default
-to zero. There is no manually maintained second catalogue, live browser Price
-lookup, automatic currency conversion or Mini-specific pricing branch. Historical
-ownership admission omits current offer prices entirely: a past purchase remains
-readable even when today's offer is absent or changes.
+The catalogue publishes one `price` object containing the applied native ID and
+regular `amount`, or `price: null`. The application contract has no currency field,
+array or selector. Locale may change formatting, never the commercial currency.
+Publication waits for Product, Price and Coupon settlement. No legacy configuration
+reader or migration is supplied. Existing native purchase evidence remains separate
+from today's offer and is not relabelled by the catalogue.
 Completed external or already-created Checkouts still synchronize ownership normally.
 
 Both editions explicitly declare native `tax_code: txcd_10201000` (downloaded
@@ -88,7 +85,7 @@ Each Product declares named `discounts` and one `discount` key, or `null` for th
 regular price. Terraform prepares native Coupons at stable `license/discount`
 addresses, scoped to that exact applied Product ID. Serakki defines Early Birds
 75% and Early Access 25% for later use. During playtest, Serakki has explicit
-zero EUR/USD prices and `discount: null`, just like Mini. The paid transition
+`price: 0` and `discount: null`, just like Mini. The paid transition
 will replace those base prices with 2400 cents and select the appropriate
 discount, yielding 600 or 1800 cents respectively. Changing the
 selector preserves Product, Price and license identities. Undefined selectors,
@@ -161,7 +158,7 @@ synchronization; deploying Features alone does not refresh existing accounts.
 
 [`stripeCheckoutFn`](serverfn/stripeCheckoutFn.ts) creates one-time Checkout through
 existing authenticated, rate-limited, `no-store` cloud admission. The strict request
-accepts only a Product code, EUR/USD and an opaque attempt UUID.
+accepts only a Product code and an opaque attempt UUID. EUR is server-owned.
 SQL selects the admitted account's Customer. Terraform supplies the applied offer
 snapshot as server-only `SERAKKI_STRIPE_OFFERS`; the browser supplies no Customer,
 Price, amount, Coupon or return URL. Missing or ambiguous offers and nonzero Mini
@@ -178,13 +175,16 @@ omit branding because that UI mode does not accept the parameter. Stripe owns th
 embedded iframe and Link appearance; host-page CSS does not style their internals.
 Managed Payments retains the Link payment panel's light surface and green action
 even when the surrounding Checkout uses the supplied branding.
-The Customer, environment, Product, Price, selected Coupon, amount, UI, currency and
+The Customer, environment, Product, Price, selected Coupon, amount, UI and
 attempt produce one idempotency key. Request bytes and the integration tag remain
 identical across bounded retries and repeated submission of the same attempt.
-Response admission verifies the exact Customer, currency, subtotal, Coupon discount,
+New Sessions explicitly request EUR and response admission verifies that integration
+currency, the exact Customer, subtotal, Coupon discount,
 UI and Managed Payments mode before returning transient `clientSecret`, `publicKey`
 and Session ID to that account. Creation never
-grants an entitlement. A free completed Session has no PaymentIntent and uses the same
+grants an entitlement. Managed Payments owns any local currency presentment and
+conversion inside Stripe; the application neither selects nor overrides it. Its
+required Adaptive Pricing is not disabled. A free completed Session has no PaymentIntent and uses the same
 shared purchase reader as paid orders.
 
 [`/api/stripe/webhook`](../@routes/api/stripe/webhook.ts) is a public protocol route,
@@ -214,7 +214,7 @@ Synchronization failure preserves the previous SQL snapshot. A read failure afte
 commit remains retryable and seeds no browser value; it does not roll back the
 completed synchronization. The shared verified-user request budget applies to manual refresh.
 
-[`Checkout`](../my/ui/Checkout.tsx) offers explicit EUR/USD selection. One mounted
+[`Checkout`](../my/ui/Checkout.tsx) presents the single EUR offer without currency state or selection. One mounted
 Atom owns creation, [`completeBrowserCheckoutFx`](fx/completeBrowserCheckoutFx.ts)
 and reconciliation. Stripe.js loads lazily from its pure entrypoint. Elements
 verifies the exact Session and zero total before confirming without mounting a form.

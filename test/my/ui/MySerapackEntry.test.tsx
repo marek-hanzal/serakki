@@ -75,7 +75,7 @@ it.each([
 							id: "product",
 							license: "selected",
 							name: "Selected pack",
-							prices: [],
+							price: null,
 							discount: null,
 							type: channel,
 							kind: "application",

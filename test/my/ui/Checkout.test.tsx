@@ -6,7 +6,7 @@ import { mini, serakki } from "../../stripe/http/MiniCheckout.test/fixture";
 import type { CheckoutSchema } from "~/stripe/schema/CheckoutSchema";
 import { actionsFn, checkout, flushFn, mountFn, paid, rpc, sdk } from "./Checkout.test/fixture";
 
-it("owns one zero-price USD claim across repeated clicks and retries failed access refresh without repeating confirmation", async () => {
+it("owns one zero-price claim across repeated clicks and retries failed access refresh without repeating confirmation", async () => {
 	let resolveFn: (value: CheckoutSchema.Type) => void = () => {
 		throw new Error("Not started");
 	};
@@ -18,7 +18,7 @@ it("owns one zero-price USD claim across repeated clicks and retries failed acce
 	);
 	rpc.refreshFn.mockRejectedValueOnce(new Error("Refresh failed"));
 	const view = await mountFn(mini);
-	await act(() => view.buttonFn("select usd price").click());
+
 	await act(async () => {
 		view.buttonFn("get serakki-mini").click();
 		view.buttonFn("get serakki-mini").click();
@@ -28,7 +28,7 @@ it("owns one zero-price USD claim across repeated clicks and retries failed acce
 	expect(rpc.checkoutFn.mock.calls[0]?.[0]).toMatchObject({
 		data: {
 			license: "serakki-mini",
-			currency: "usd",
+
 			attempt: expect.any(String),
 		},
 		fetch: view.fetchFn,

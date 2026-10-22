@@ -11,64 +11,56 @@ import {
 	serakki,
 } from "../http/MiniCheckout.test/fixture";
 
-it.effect(
-	"retries identical Checkout bytes and key, while isolating attempts, accounts and currency",
-	() =>
-		Effect.gen(function* () {
-			const provider = createMiniStripeFixtureFn();
-			const requests: Request[] = [];
-			const checkout = yield* createStripeCheckoutFx({
-				key: "private-fixture",
-				publicKey,
-				environment: "dev",
-				origin: "https://app.example.test",
-				offers: JSON.stringify([
-					mini,
-				]),
-				fetchFn: async (input, init) => {
-					requests.push(new Request(input, init));
-					if (requests.length === 1)
-						return new Response(null, {
-							status: 429,
-						});
-					return provider.fetchFn(input, init);
-				},
-			});
-			const input = {
-				license: "serakki-mini",
-				currency: "eur",
-				attempt: randomUUID(),
-			} as const;
-			const fiber = yield* Effect.forkChild(checkout.createFx("cus_owner", input));
-			yield* TestClock.adjust("2 seconds");
-			yield* Fiber.join(fiber);
-			expect(requests).toHaveLength(2);
-			expect(yield* Effect.promise(() => requests[0]!.text())).toBe(
-				yield* Effect.promise(() => requests[1]!.text()),
-			);
-			expect(requests[0]!.headers.get("idempotency-key")).toBe(
-				requests[1]!.headers.get("idempotency-key"),
-			);
-			yield* checkout.createFx("cus_other", input);
-			yield* checkout.createFx("cus_owner", {
-				...input,
-				currency: "usd",
-			});
-			yield* checkout.createFx("cus_owner", {
-				...input,
-				attempt: randomUUID(),
-			});
-			expect(
-				new Set(
-					[
-						requests[1],
-						requests[2],
-						requests[3],
-						requests[4],
-					].map((request) => request!.headers.get("idempotency-key")),
-				).size,
-			).toBe(4);
-		}),
+it.effect("retries identical Checkout bytes and key, while isolating attempts and accounts", () =>
+	Effect.gen(function* () {
+		const provider = createMiniStripeFixtureFn();
+		const requests: Request[] = [];
+		const checkout = yield* createStripeCheckoutFx({
+			key: "private-fixture",
+			publicKey,
+			environment: "dev",
+			origin: "https://app.example.test",
+			offers: JSON.stringify([
+				mini,
+			]),
+			fetchFn: async (input, init) => {
+				requests.push(new Request(input, init));
+				if (requests.length === 1)
+					return new Response(null, {
+						status: 429,
+					});
+				return provider.fetchFn(input, init);
+			},
+		});
+		const input = {
+			license: "serakki-mini",
+			attempt: randomUUID(),
+		} as const;
+		const fiber = yield* Effect.forkChild(checkout.createFx("cus_owner", input));
+		yield* TestClock.adjust("2 seconds");
+		yield* Fiber.join(fiber);
+		expect(requests).toHaveLength(2);
+		expect(yield* Effect.promise(() => requests[0]!.text())).toBe(
+			yield* Effect.promise(() => requests[1]!.text()),
+		);
+		expect(requests[0]!.headers.get("idempotency-key")).toBe(
+			requests[1]!.headers.get("idempotency-key"),
+		);
+		yield* checkout.createFx("cus_other", input);
+		yield* checkout.createFx("cus_owner", {
+			...input,
+			attempt: randomUUID(),
+		});
+		expect(
+			new Set(
+				[
+					requests[1],
+					requests[2],
+					requests[3],
+				].map((request) => request!.headers.get("idempotency-key")),
+			).size,
+		).toBe(3);
+	}),
 );
 
 it.effect("rejects unpriced offers before any Stripe request", () =>
@@ -86,7 +78,7 @@ it.effect("rejects unpriced offers before any Stripe request", () =>
 				offers: JSON.stringify([
 					{
 						...product,
-						prices: [],
+						price: null,
 						discount: null,
 					},
 				]),
@@ -95,7 +87,6 @@ it.effect("rejects unpriced offers before any Stripe request", () =>
 			const result = yield* Effect.result(
 				checkout.createFx("cus_owner", {
 					license: product.license,
-					currency: "eur",
 					attempt: randomUUID(),
 				}),
 			);
@@ -112,10 +103,10 @@ it.effect("fails before Stripe when Mini targets a paid or ambiguous product", (
 			[
 				{
 					...mini,
-					prices: mini.prices.map((price) => ({
-						...price,
+					price: {
+						...mini.price,
 						amount: 2400,
-					})),
+					},
 				},
 			],
 			[
@@ -137,7 +128,6 @@ it.effect("fails before Stripe when Mini targets a paid or ambiguous product", (
 			const result = yield* Effect.result(
 				checkout.createFx("cus_owner", {
 					license: "serakki-mini",
-					currency: "eur",
 					attempt: randomUUID(),
 				}),
 			);
@@ -147,7 +137,7 @@ it.effect("fails before Stripe when Mini targets a paid or ambiguous product", (
 	}),
 );
 
-it.effect("rejects foreign Customers and an unexpected free Checkout amount", () =>
+it.effect("rejects foreign Customers, unexpected amounts and a non-EUR integration currency", () =>
 	Effect.gen(function* () {
 		for (const override of [
 			{
@@ -155,6 +145,9 @@ it.effect("rejects foreign Customers and an unexpected free Checkout amount", ()
 			},
 			{
 				amount_total: 1,
+			},
+			{
+				currency: "usd",
 			},
 		]) {
 			const checkout = yield* createStripeCheckoutFx({
@@ -173,6 +166,9 @@ it.effect("rejects foreign Customers and an unexpected free Checkout amount", ()
 						mode: "payment",
 						status: "open",
 						currency: "eur",
+						adaptive_pricing: {
+							enabled: false,
+						},
 						amount_total: 0,
 						amount_subtotal: 0,
 						total_details: {
@@ -186,15 +182,13 @@ it.effect("rejects foreign Customers and an unexpected free Checkout amount", ()
 						...override,
 					}),
 			});
-			expect(
-				(yield* Effect.result(
-					checkout.createFx("cus_owner", {
-						license: "serakki-mini",
-						currency: "eur",
-						attempt: randomUUID(),
-					}),
-				))._tag,
-			).toBe("Failure");
+			const result = yield* Effect.result(
+				checkout.createFx("cus_owner", {
+					license: "serakki-mini",
+					attempt: randomUUID(),
+				}),
+			);
+			expect(Result.isFailure(result) && result.failure.reason).toBe("source");
 		}
 	}),
 );
@@ -203,19 +197,31 @@ it.effect(
 	"uses the trusted Coupon for paid embedded Checkout and switches every final zero to Elements without Managed Payments",
 	() =>
 		Effect.gen(function* () {
-			for (const percent of [
-				75,
-				100,
+			for (const { percent, amount } of [
+				{
+					percent: 0,
+					amount: 2400,
+				},
+				{
+					percent: 75,
+					amount: 600,
+				},
+				{
+					percent: 100,
+					amount: 0,
+				},
 			]) {
 				let fields = new URLSearchParams();
-				const amount = percent === 100 ? 0 : 600;
 				const product = {
 					...serakki,
-					discount: {
-						id: "coupon_selected",
-						name: "Selected offer",
-						percent,
-					},
+					discount:
+						percent === 0
+							? null
+							: {
+									id: "coupon_selected",
+									name: "Selected offer",
+									percent,
+								},
 				};
 				const checkout = yield* createStripeCheckoutFx({
 					key: "private-fixture",
@@ -233,7 +239,17 @@ it.effect(
 							customer: "cus_owner",
 							mode: "payment",
 							status: "open",
-							currency: "usd",
+							adaptive_pricing: {
+								enabled: amount > 0,
+							},
+							presentment_details:
+								amount > 0
+									? {
+											presentment_currency: "usd",
+											presentment_amount: amount,
+										}
+									: null,
+							currency: "eur",
 							amount_subtotal: 2400,
 							amount_total: amount,
 							total_details: {
@@ -250,7 +266,6 @@ it.effect(
 				expect(
 					yield* checkout.createFx("cus_owner", {
 						license: "serakki",
-						currency: "usd",
 						attempt: randomUUID(),
 					}),
 				).toMatchObject({
@@ -258,9 +273,13 @@ it.effect(
 					publicKey,
 					ui: amount === 0 ? "elements" : "embedded_page",
 				});
-				expect(fields.get("line_items[0][price]")).toBe("price_serakki_usd");
-				expect(fields.get("discounts[0][coupon]")).toBe("coupon_selected");
+				expect(fields.get("line_items[0][price]")).toBe("price_serakki_eur");
+				expect(fields.get("discounts[0][coupon]")).toBe(
+					percent === 0 ? null : "coupon_selected",
+				);
 				expect(fields.get("managed_payments[enabled]")).toBe(String(amount > 0));
+				expect(fields.get("currency")).toBe("eur");
+				expect(fields.has("adaptive_pricing[enabled]")).toBe(false);
 			}
 		}),
 );

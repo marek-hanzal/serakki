@@ -12,24 +12,20 @@ export namespace useCheckoutOfferController {
 		readonly product: ProductSchema.Type;
 	}
 	export interface Output {
-		readonly currency: PriceSchema.Type["currency"];
-		readonly price: PriceSchema.Type | undefined;
+		readonly price: PriceSchema.Type | null;
 		readonly available: boolean;
 		readonly selection:
 			| {
-					readonly currency: PriceSchema.Type["currency"];
 					readonly name: string;
 					readonly free: boolean;
 			  }
 			| undefined;
-		readonly selectCurrencyFn: (currency: PriceSchema.Type["currency"]) => void;
 		readonly checkoutFn: () => void;
 		readonly closeFn: () => void;
 	}
 }
 
 interface OfferState {
-	readonly currency: PriceSchema.Type["currency"];
 	readonly accepted?: {
 		readonly name: string;
 		readonly free: boolean;
@@ -42,10 +38,7 @@ export const useCheckoutOfferController = ({
 	product,
 }: useCheckoutOfferController.Props): useCheckoutOfferController.Output => {
 	const owner = useMemo(
-		() =>
-			AtomRef.make<OfferState>({
-				currency: "eur",
-			}),
+		() => AtomRef.make<OfferState>({}),
 		[
 			catalog,
 			product.id,
@@ -73,45 +66,21 @@ export const useCheckoutOfferController = ({
 	}, [
 		view,
 	]);
-	const price = product.prices.find((price) => price.currency === state.currency);
-	const available = price !== undefined;
+	const price = product.price;
+	const available = price !== null;
 	return {
-		currency: state.currency,
 		price,
 		available,
-		selection:
-			accepted === undefined
-				? undefined
-				: {
-						...accepted,
-						currency: state.currency,
-					},
-		selectCurrencyFn: (currency) => {
-			if (
-				!view.active ||
-				accepted !== undefined ||
-				!available ||
-				owner.value.accepted !== undefined
-			)
-				return;
-			if (!product.prices.some((price) => price.currency === currency)) return;
-			owner.set({
-				currency,
-			});
-		},
+		selection: accepted,
 		checkoutFn: () => {
 			if (
 				!view.active ||
 				accepted !== undefined ||
-				!available ||
+				price === null ||
 				owner.value.accepted !== undefined
 			)
 				return;
-			const current = owner.value;
-			const price = product.prices.find((price) => price.currency === current.currency);
-			if (price === undefined) return;
 			owner.set({
-				currency: current.currency,
 				accepted: {
 					name: product.name,
 					free: readPriceAmountFn(price, product.discount) === 0,
@@ -120,9 +89,7 @@ export const useCheckoutOfferController = ({
 		},
 		closeFn: () => {
 			if (!view.active || accepted === undefined || owner.value.accepted !== accepted) return;
-			owner.set({
-				currency: state.currency,
-			});
+			owner.set({});
 		},
 	};
 };
