@@ -44,6 +44,18 @@ const errorFn = (operation: ProjectRepositoryOperation, message: string, cause?:
 				cause,
 			});
 
+const failProjectReadFx = (
+	operation: "import-json-directory" | "refresh-project",
+	message: string,
+	cause: Cause.Cause<unknown>,
+) => {
+	const failure = readExactCauseFailureFn(cause);
+	if (Option.isSome(failure)) return Effect.fail(errorFn(operation, message, failure.value));
+	const error = Cause.findError(cause);
+	// A mixed read must stay fatal across the transport's typed recovery.
+	return Result.isFailure(error) ? Effect.failCause(error.failure) : Effect.die(cause);
+};
+
 export namespace createLifecycleOperationsFx {
 	export interface Props {
 		readonly catalog: ProjectCatalog;
@@ -472,8 +484,8 @@ export const createLifecycleOperationsFx = Effect.fn("createLifecycleOperationsF
 				yield* acceptFx(accepted);
 				return cloneProjectFn(accepted.project);
 			}).pipe(
-				Effect.mapError((cause) =>
-					errorFn(
+				Effect.catchCause((cause) =>
+					failProjectReadFx(
 						"import-json-directory",
 						"The selected Studio project folder could not be opened.",
 						cause,
@@ -510,8 +522,8 @@ export const createLifecycleOperationsFx = Effect.fn("createLifecycleOperationsF
 				yield* acceptFx(state, projectId);
 				return cloneProjectFn(state.project);
 			}).pipe(
-				Effect.mapError((cause) =>
-					errorFn(
+				Effect.catchCause((cause) =>
+					failProjectReadFx(
 						"refresh-project",
 						`Studio project ${projectId} could not be refreshed from disk.`,
 						cause,

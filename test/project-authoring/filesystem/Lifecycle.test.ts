@@ -3,7 +3,7 @@ import { ProjectSchema } from "~/game-config-source/schema/ProjectSchema";
 import { access, mkdir, readFile, readdir, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import * as NodeServices from "@effect/platform-node/NodeServices";
-import { Effect, FileSystem, PlatformError } from "effect";
+import { Cause, Effect, Exit, FileSystem, PlatformError } from "effect";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
 import { studioTestPayload } from "~test/project-authoring/support/studioTestPayload";
@@ -92,7 +92,54 @@ describe("filesystem Studio project lifecycle", () => {
 	});
 	it("opens an external folder in place and unregisters it without deleting its files", async () => {
 		const root = await harness.createExternalProject();
-		const repository = await harness.openRepository();
+		const target = join(await realPath(root), "project.json");
+		const before = await readFile(target, "utf8");
+		const native = await Effect.runPromise(
+			FileSystem.FileSystem.pipe(Effect.provide(NodeServices.layer)),
+		);
+		const failure = PlatformError.systemError({
+			_tag: "PermissionDenied",
+			module: "FileSystem",
+			method: "readFileString",
+		});
+		const defect = new Error("Open read cleanup failed.");
+		let cause = Cause.fail(failure),
+			rejectRead = true;
+		const repository = await harness.openRepository({
+			...native,
+			readFileString: (path, encoding) =>
+				String(path) === target && rejectRead
+					? Effect.failCause(cause)
+					: native.readFileString(path, encoding),
+		});
+		const catalogBefore = await readFile(harness.catalogPath, "utf8");
+		const openFx = repository.openProjectFx({
+			root,
+		});
+		const rejected = await Effect.runPromise(openFx.pipe(Effect.flip));
+		expect(rejected.operation).toBe("import-json-directory");
+		expect(rejected.cause).toBe(failure);
+		cause = Cause.combine(Cause.combine(cause, Cause.die(defect)), Cause.interrupt(641));
+		const exit = await Effect.runPromiseExit(openFx);
+		if (Exit.isSuccess(exit)) throw new Error("Mixed Open read was accepted.");
+		expect(exit.cause.reasons).toHaveLength(1);
+		const fatal = exit.cause.reasons[0];
+		if (!Cause.isDieReason(fatal) || !Cause.isCause(fatal.defect))
+			throw new Error("Open read Cause was flattened.");
+		expect(fatal.defect.reasons).toMatchObject(
+			cause.reasons.map(({ annotations: _, ...reason }) => reason),
+		);
+		expect(fatal.defect.reasons.find(Cause.isFailReason)?.error).toBe(failure);
+		expect(fatal.defect.reasons.find(Cause.isDieReason)?.defect).toBe(defect);
+		expect(
+			await Effect.runPromise(repository.readProjectFx(studioTestPayload.config.meta.id)),
+		).toBeNull();
+		expect(await readFile(target, "utf8")).toBe(before);
+		expect(await readFile(harness.catalogPath, "utf8")).toBe(catalogBefore);
+		expect(
+			await Effect.runPromise(native.exists(join(await realPath(root), "studio.lock"))),
+		).toBe(false);
+		rejectRead = false;
 		const opened = await Effect.runPromise(
 			repository.openProjectFx({
 				root,
@@ -139,7 +186,25 @@ describe("filesystem Studio project lifecycle", () => {
 
 	it("keeps external disk edits hidden until the explicit hard refresh", async () => {
 		const root = await harness.createExternalProject();
-		const repository = await harness.openRepository();
+		const target = join(await realPath(root), "project.json");
+		const native = await Effect.runPromise(
+			FileSystem.FileSystem.pipe(Effect.provide(NodeServices.layer)),
+		);
+		const failure = PlatformError.systemError({
+			_tag: "PermissionDenied",
+			module: "FileSystem",
+			method: "readFileString",
+		});
+		const defect = new Error("Refresh read cleanup failed.");
+		let cause = Cause.fail(failure),
+			rejectRead = false;
+		const repository = await harness.openRepository({
+			...native,
+			readFileString: (path, encoding) =>
+				String(path) === target && rejectRead
+					? Effect.failCause(cause)
+					: native.readFileString(path, encoding),
+		});
 		const opened = await Effect.runPromise(
 			repository.openProjectFx({
 				root,
@@ -150,6 +215,37 @@ describe("filesystem Studio project lifecycle", () => {
 		game.config.meta.id = "renamed-project";
 		game.config.meta.title = "Changed outside the Studio";
 		await writeFile(gamePath, `${JSON.stringify(game, null, "\t")}\n`);
+		const before = await readFile(gamePath, "utf8");
+		const catalogBefore = await readFile(harness.catalogPath, "utf8");
+		rejectRead = true;
+		const failed = await Effect.runPromise(
+			repository.refreshProjectFx(opened.projectId).pipe(Effect.flip),
+		);
+		expect(failed.operation).toBe("refresh-project");
+		expect(failed.cause).toBe(failure);
+		cause = Cause.combine(Cause.combine(cause, Cause.die(defect)), Cause.interrupt(642));
+		const exit = await Effect.runPromiseExit(repository.refreshProjectFx(opened.projectId));
+		if (Exit.isSuccess(exit)) throw new Error("Mixed Refresh read was accepted.");
+		expect(exit.cause.reasons).toHaveLength(1);
+		const fatal = exit.cause.reasons[0];
+		if (!Cause.isDieReason(fatal) || !Cause.isCause(fatal.defect))
+			throw new Error("Refresh read Cause was flattened.");
+		expect(fatal.defect.reasons).toMatchObject(
+			cause.reasons.map(({ annotations: _, ...reason }) => reason),
+		);
+		expect(fatal.defect.reasons.find(Cause.isFailReason)?.error).toBe(failure);
+		expect(fatal.defect.reasons.find(Cause.isDieReason)?.defect).toBe(defect);
+		expect(await Effect.runPromise(repository.readProjectFx(opened.projectId))).toEqual(opened);
+		expect(await Effect.runPromise(repository.readProjectFx("renamed-project"))).toBeNull();
+		expect(await Effect.runPromise(repository.readProjectRootFx(opened.projectId))).toBe(
+			await realPath(root),
+		);
+		expect(await readFile(gamePath, "utf8")).toBe(before);
+		expect(await readFile(harness.catalogPath, "utf8")).toBe(catalogBefore);
+		expect(
+			await Effect.runPromise(native.exists(join(await realPath(root), "studio.lock"))),
+		).toBe(false);
+		rejectRead = false;
 
 		expect((await Effect.runPromise(repository.readProjectFx(opened.projectId)))?.title).toBe(
 			opened.title,
