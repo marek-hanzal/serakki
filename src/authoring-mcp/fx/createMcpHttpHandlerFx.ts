@@ -7,6 +7,7 @@ import type { IncomingMessage, ServerResponse } from "node:http";
 import { randomBytes } from "node:crypto";
 import { toNodeHandler } from "@modelcontextprotocol/node";
 import { createMcpHandler, type McpHttpHandler } from "@modelcontextprotocol/server";
+import { McpInputLimits } from "~/authoring-mcp/constant/McpInputLimits";
 import { Effect } from "effect";
 import { match } from "ts-pattern";
 import type { StudioMcpStatusSchema } from "~/authoring-mcp/schema/StudioMcpStatusSchema";
@@ -311,7 +312,9 @@ export const createMcpHttpHandlerFx = Effect.fn("createMcpHttpHandlerFx")(functi
 			repository: studio.repository,
 			runPromiseFn,
 		});
-		const handler = createMcpHandler(factory.create);
+		const handler = createMcpHandler(factory.create, {
+			maxRequestBodySize: McpInputLimits.requestBodyBytes,
+		});
 		const observedHandler =
 			writeMcpLogFx === undefined
 				? handler
@@ -322,6 +325,7 @@ export const createMcpHttpHandlerFx = Effect.fn("createMcpHttpHandlerFx")(functi
 						runPromiseFn,
 					});
 		const sdkNodeHandlerFn = toNodeHandler(observedHandler, {
+			maxRequestBodySize: McpInputLimits.requestBodyBytes,
 			onerror: (error) => console.error("Serakki Studio MCP request failed.", error),
 		});
 		const boundNodeHandlerFn: NodeMcpHandler = (request, response) => {

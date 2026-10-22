@@ -1,5 +1,36 @@
 import { Effect } from "effect";
 import { z } from "zod";
+import { McpInputLimits } from "~/authoring-mcp/constant/McpInputLimits";
+
+// The SDK counts the outer input string as one member, so decoded JSON needs its own preflight.
+const readInputLimitIssueFn = (value: unknown): string | undefined => {
+	const pending = [
+		{
+			value,
+			depth: 1,
+		},
+	];
+	let elements = 0;
+	while (pending.length > 0) {
+		const current = pending.pop();
+		if (current === undefined) break;
+		if (current.value === null || typeof current.value !== "object") continue;
+		for (const key in current.value) {
+			if (!Object.hasOwn(current.value, key)) continue;
+			if (++elements > McpInputLimits.serializedElements)
+				return `Tool input exceeds the maximum of ${McpInputLimits.serializedElements} decoded elements.`;
+			const child: unknown = Reflect.get(current.value, key);
+			if (child === null || typeof child !== "object") continue;
+			if (current.depth >= McpInputLimits.serializedDepth)
+				return `Tool input exceeds the maximum nesting depth of ${McpInputLimits.serializedDepth} containers.`;
+			pending.push({
+				value: child,
+				depth: current.depth + 1,
+			});
+		}
+	}
+	return undefined;
+};
 
 const readIssuePathFn = (path: readonly PropertyKey[]): string =>
 	path.reduce<string>(
@@ -37,6 +68,11 @@ export const parseToolInputJsonFx = <Schema extends z.ZodType>(
 	schema: Schema,
 ): Effect.Effect<z.output<Schema>, unknown, never> =>
 	Effect.try({
-		try: () => schema.parse(JSON.parse(input)),
+		try: () => {
+			const decoded: unknown = JSON.parse(input);
+			const limitIssue = readInputLimitIssueFn(decoded);
+			if (limitIssue !== undefined) throw new Error(limitIssue);
+			return schema.parse(decoded);
+		},
 		catch: readInputErrorFn,
 	});

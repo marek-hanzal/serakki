@@ -1,5 +1,7 @@
 import { Effect } from "effect";
+import { McpServer } from "@modelcontextprotocol/server";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { McpInputLimits } from "~/authoring-mcp/constant/McpInputLimits";
 
 import { studioTestPayload } from "~test/project-authoring/support/studioTestPayload";
 import {
@@ -9,6 +11,7 @@ import {
 } from "./support/createMcpHarness";
 
 afterEach(cleanupMcpHarnesses);
+afterEach(() => vi.restoreAllMocks());
 
 const readTextFn = (
 	result: Awaited<ReturnType<Awaited<ReturnType<typeof connectMcpClient>>["callTool"]>>,
@@ -21,6 +24,26 @@ const readTextFn = (
 describe("Studio MCP project notes", () => {
 	it("creates, freshness-guards, and deletes notes while notifying only committed mutations", async () => {
 		const notifyProjectChanged = vi.fn();
+		const validateNoteFn = vi.fn();
+		const registerToolFn = McpServer.prototype.registerTool;
+		vi.spyOn(McpServer.prototype, "registerTool").mockImplementation(function (
+			this: McpServer,
+			name,
+			config,
+			callback,
+		) {
+			if (name === "create_note" && config.inputSchema && "~standard" in config.inputSchema) {
+				const standard = config.inputSchema["~standard"];
+				if ("validate" in standard && typeof standard.validate === "function") {
+					const validateFn = standard.validate;
+					vi.spyOn(standard, "validate").mockImplementation((value) => {
+						validateNoteFn();
+						return validateFn(value);
+					});
+				}
+			}
+			return registerToolFn.call(this, name, config, callback);
+		});
 		const { ownership, port, repository } = await createMcpHarness(
 			Effect.runPromise,
 			notifyProjectChanged,
@@ -44,6 +67,20 @@ describe("Studio MCP project notes", () => {
 		ownership.setProjectContextFn("note-mutation");
 		await Effect.runPromise(ownership.startLocalFx);
 		const client = await connectMcpClient(port);
+		const createNoteFx = vi.spyOn(repository, "createNoteFx");
+		const rejected = await client.callTool({
+			name: "create_note",
+			arguments: {
+				content: "Rejected before validating each link",
+				itemUids: Array(McpInputLimits.toolElements - 2).fill(null),
+				resourceUids: [],
+			},
+		});
+		expect(rejected.isError).toBe(true);
+		expect(readTextFn(rejected)).toContain("arguments contain more than the maximum of");
+		expect(readTextFn(rejected).length).toBeLessThan(1024);
+		expect(validateNoteFn).not.toHaveBeenCalled();
+		expect(createNoteFx).not.toHaveBeenCalled();
 
 		const createdResult = await client.callTool({
 			name: "create_note",
@@ -54,6 +91,8 @@ describe("Studio MCP project notes", () => {
 			},
 		});
 		expect(createdResult.isError).not.toBe(true);
+		expect(validateNoteFn).toHaveBeenCalledOnce();
+		expect(createNoteFx).toHaveBeenCalledOnce();
 		const [created] = await Effect.runPromise(repository.listNotesFx("note-mutation"));
 		if (created === undefined) throw new Error("Expected the created note.");
 		expect(created.content).toBe("**MCP idea**");

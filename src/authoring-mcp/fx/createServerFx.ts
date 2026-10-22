@@ -70,6 +70,7 @@ import { registerNoteToolsFx } from "~/authoring-mcp/fx/registerNoteToolsFx";
 import { registerTemplateToolsFx } from "~/authoring-mcp/fx/registerTemplateToolsFx";
 import { resolveSchemaIdFx } from "~/authoring-mcp/fx/resolveSchemaIdFx";
 import { parseToolInputJsonFx } from "~/authoring-mcp/fx/parseToolInputJsonFx";
+import { McpInputLimits } from "~/authoring-mcp/constant/McpInputLimits";
 
 const ProjectInputSchema = z.object({}).strict().meta({
 	$id: "urn:serakki:schema:mcp:project-input",
@@ -697,6 +698,7 @@ export const createServerFx = Effect.fn("createServerFx")(
 									version: SerakkiAppVersion,
 								},
 								{
+									maxToolInputElements: McpInputLimits.toolElements,
 									instructions:
 										"Tools target the open Studio project. Before authoring or Board execution, read relevant knowledge (use knowledge_search for discovery). Use discovered IDs and current revision/timestamp guards. Large write tools accept serialized JSON in input.",
 								},
