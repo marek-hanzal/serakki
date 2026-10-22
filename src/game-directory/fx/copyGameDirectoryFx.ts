@@ -19,14 +19,14 @@ export const copyGameDirectoryFx = Effect.fn("copyGameDirectoryFx")(function* ({
 	yield* fileSystem.makeDirectory(output, {
 		recursive: true,
 	});
+	// Native copyFile cannot abort; join each accepted file before callers can clean up.
 	for (const relative of [
 		"pack.json",
 		...directory.resources.map(readGameResourcePathFn),
 	])
-		yield* fileSystem.copyFile(
-			path.join(directory.root, relative),
-			path.join(output, relative),
-		);
+		yield* fileSystem
+			.copyFile(path.join(directory.root, relative), path.join(output, relative))
+			.pipe(Effect.uninterruptible);
 	if ((yield* hashGameDirectoryFx(output)) !== directory.contentHash)
 		return yield* Effect.fail(new Error("The copied game differs from its admitted pack."));
 	return directory;
