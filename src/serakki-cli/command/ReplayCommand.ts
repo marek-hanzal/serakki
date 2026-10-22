@@ -2,10 +2,9 @@ import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { match } from "ts-pattern";
 import { CliError, Command, Flag } from "effect/cli";
 import { Clock, Console, Effect, FileSystem, Option } from "effect";
-import { join } from "node:path";
 
 import { SerakkiAppVersion } from "~shared/SerakkiAppMetadata";
-import { GameIncidentFiles } from "~shared/GameIncidentMetadata";
+import { readGameIncidentFx } from "~/game-incident/fx/readGameIncidentFx";
 import { readGameDirectoryFx } from "~/game-directory/fx/readGameDirectoryFx";
 import { GameIncidentSnapshotSchema } from "~/game-incident/schema/GameIncidentSnapshotSchema";
 import { admitSerakkiVersionFx } from "~/application-version/fx/admitSerakkiVersionFx";
@@ -24,18 +23,17 @@ import { createGameSessionFx } from "~/game-session/fx/createGameSessionFx";
 import type { GameSession } from "~/game-session/type/GameSession";
 import { readMajorFn as readGameVersionMajorFn } from "~/game-version/fn/readMajorFn";
 
-type ReplayPaths = {
-	readonly save: string;
-} & (
+type ReplayPaths =
 	| {
 			readonly game: string;
-			readonly snapshot?: never;
+			readonly save: string;
+			readonly incident?: never;
 	  }
 	| {
-			readonly snapshot: string;
+			readonly incident: string;
 			readonly game?: never;
-	  }
-);
+			readonly save?: never;
+	  };
 
 const toReplayUserErrorFn = (cause: unknown) =>
 	new CliError.UserError({
@@ -70,8 +68,7 @@ const resolveReplayPathsFn = ({
 				},
 			},
 			({ incident }) => ({
-				snapshot: join(incident.value, GameIncidentFiles.game),
-				save: join(incident.value, GameIncidentFiles.save),
+				incident: incident.value,
 			}),
 		)
 		.with(
@@ -142,31 +139,41 @@ const runReplayFx = Effect.fn("runReplayFx")(function* ({
 	if (paths instanceof Error) return yield* Effect.fail(paths);
 	const fileSystem = yield* FileSystem.FileSystem;
 	const clock = yield* Clock.Clock;
-	const snapshot = yield* (
-		paths.snapshot === undefined
-			? readGameDirectoryFx({
-					input: paths.game,
-				})
-			: fileSystem.readFileString(paths.snapshot).pipe(
-					Effect.flatMap((json) =>
-						Effect.try({
-							try: () => GameIncidentSnapshotSchema.parse(JSON.parse(json)),
-							catch: (cause) =>
-								cause instanceof Error
-									? cause
-									: new Error("Invalid replay snapshot.", {
-											cause,
-										}),
-						}),
-					),
-					Effect.tap((captured) => admitSerakkiVersionFx("Game", captured.serakki)),
-				)
-	).pipe(Effect.mapError(() => new Error("Could not read the replay game.")));
+	const { snapshot, saveBytes } = yield* Effect.gen(function* () {
+		if (paths.incident !== undefined) {
+			const captured = yield* readGameIncidentFx(paths.incident).pipe(
+				Effect.mapError(() => new Error("Could not read the replay game.")),
+			);
+			const snapshot = yield* Effect.try({
+				try: () => GameIncidentSnapshotSchema.parse(JSON.parse(captured.gameJson)),
+				catch: (cause) =>
+					cause instanceof Error
+						? cause
+						: new Error("Invalid replay snapshot.", {
+								cause,
+							}),
+			}).pipe(
+				Effect.tap((value) => admitSerakkiVersionFx("Game", value.serakki)),
+				Effect.mapError(() => new Error("Could not read the replay game.")),
+			);
+			return {
+				snapshot,
+				saveBytes: captured.saveBytes,
+			};
+		}
+		const snapshot = yield* readGameDirectoryFx({
+			input: paths.game,
+		}).pipe(Effect.mapError(() => new Error("Could not read the replay game.")));
+		const saveBytes = yield* fileSystem
+			.readFile(paths.save)
+			.pipe(Effect.mapError(() => new Error("Could not read the replay save.")));
+		return {
+			snapshot,
+			saveBytes,
+		};
+	});
 	const config = prepareGameConfigFn(snapshot.config);
 	const { version, contentHash } = snapshot;
-	const saveBytes = yield* fileSystem
-		.readFile(paths.save)
-		.pipe(Effect.mapError(() => new Error("Could not read the replay save.")));
 	const saved = yield* decodeSerakkiSaveFx(saveBytes);
 	const gameVersion = readGameVersionMajorFn(version);
 	const saveVersion = readGameVersionMajorFn(saved.version);

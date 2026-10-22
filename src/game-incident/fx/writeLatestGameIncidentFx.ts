@@ -1,5 +1,5 @@
 import { Effect, FileSystem } from "effect";
-import { join } from "node:path";
+import { basename, join } from "node:path";
 
 import type { GameIncidentWriteSchema } from "~/game-incident/schema/GameIncidentWriteSchema";
 import { GameIncidentFiles } from "~shared/GameIncidentMetadata";
@@ -25,29 +25,63 @@ export const writeLatestGameIncidentFx = Effect.fn("writeLatestGameIncidentFx")(
 		catch: (cause) => cause,
 	});
 	const fileSystem = yield* FileSystem.FileSystem;
-	const directory = join(incidentsRoot, GameIncidentFiles.directory);
-	yield* fileSystem.makeDirectory(directory, {
+	yield* fileSystem.makeDirectory(incidentsRoot, {
 		recursive: true,
 	});
-	yield* fileSystem.writeFileString(
-		join(directory, GameIncidentFiles.game),
-		JSON.stringify(snapshot),
-	);
-	yield* fileSystem.writeFile(join(directory, GameIncidentFiles.save), incident.saveBytes);
-	yield* fileSystem.writeFileString(
-		join(directory, GameIncidentFiles.incident),
-		redactDiagnosticPathsFn(incident.text.incident, pathRoots),
-	);
-	yield* fileSystem.writeFileString(
-		join(directory, GameIncidentFiles.failure),
-		redactDiagnosticPathsFn(incident.text.failure, pathRoots),
-	);
-	yield* fileSystem.writeFileString(
-		join(directory, GameIncidentFiles.history),
-		redactDiagnosticPathsFn(incident.text.history, pathRoots),
-	);
-	yield* fileSystem.writeFileString(
-		join(directory, GameIncidentFiles.runtimeState),
-		redactDiagnosticPathsFn(incident.text.runtimeState, pathRoots),
+	return yield* Effect.scoped(
+		Effect.gen(function* () {
+			const directory = yield* fileSystem.makeTempDirectoryScoped({
+				directory: incidentsRoot,
+				prefix: ".incident-",
+			});
+			yield* fileSystem.writeFileString(
+				join(directory, GameIncidentFiles.game),
+				JSON.stringify(snapshot),
+			);
+			yield* fileSystem.writeFile(
+				join(directory, GameIncidentFiles.save),
+				incident.saveBytes,
+			);
+			yield* fileSystem.writeFileString(
+				join(directory, GameIncidentFiles.incident),
+				redactDiagnosticPathsFn(incident.text.incident, pathRoots),
+			);
+			yield* fileSystem.writeFileString(
+				join(directory, GameIncidentFiles.failure),
+				redactDiagnosticPathsFn(incident.text.failure, pathRoots),
+			);
+			yield* fileSystem.writeFileString(
+				join(directory, GameIncidentFiles.history),
+				redactDiagnosticPathsFn(incident.text.history, pathRoots),
+			);
+			yield* fileSystem.writeFileString(
+				join(directory, GameIncidentFiles.runtimeState),
+				redactDiagnosticPathsFn(incident.text.runtimeState, pathRoots),
+			);
+			// Native request admission serializes writers; readers are independent CLI processes.
+			const latest = join(incidentsRoot, GameIncidentFiles.directory);
+			yield* fileSystem.writeFileString(
+				join(directory, GameIncidentFiles.complete),
+				basename(directory),
+			);
+			yield* fileSystem.makeDirectory(latest, {
+				recursive: true,
+			});
+			// Invalidate before replacing any member. A failed publication must stay unreadable.
+			yield* fileSystem.remove(join(latest, GameIncidentFiles.complete), {
+				force: true,
+			});
+			for (const name of [
+				GameIncidentFiles.game,
+				GameIncidentFiles.save,
+				GameIncidentFiles.incident,
+				GameIncidentFiles.failure,
+				GameIncidentFiles.history,
+				GameIncidentFiles.runtimeState,
+				GameIncidentFiles.complete,
+			]) {
+				yield* fileSystem.rename(join(directory, name), join(latest, name));
+			}
+		}),
 	);
 });

@@ -1,12 +1,14 @@
-import { mkdtemp, readFile, rm } from "node:fs/promises";
+import { mkdtemp, readFile, readdir, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { basename, join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import * as NodeServices from "@effect/platform-node/NodeServices";
-import { Effect } from "effect";
+import { Cause, Effect, Exit, FileSystem, PlatformError } from "effect";
 
 import { GameIncidentFiles } from "~shared/GameIncidentMetadata";
 import { SerakkiAppVersion } from "~shared/SerakkiAppMetadata";
+import { readGameIncidentFx } from "~/game-incident/fx/readGameIncidentFx";
+import { readGameIncidentTextFx } from "~/game-incident/fx/readGameIncidentTextFx";
 import { writeLatestGameIncidentFx } from "~/game-incident/fx/writeLatestGameIncidentFx";
 import { startTestConfig } from "~test/game-start/support/startTestConfig";
 
@@ -23,7 +25,7 @@ afterEach(async () => {
 	});
 });
 
-const writeIncidentFx = (gameJson: string, marker: number) =>
+const writeIncidentFx = (gameJson: string, marker: number, fileSystem?: FileSystem.FileSystem) =>
 	writeLatestGameIncidentFx({
 		incidentsRoot: root,
 		incident: {
@@ -36,7 +38,11 @@ const writeIncidentFx = (gameJson: string, marker: number) =>
 				runtimeState: `# Runtime ${marker}`,
 			},
 		},
-	}).pipe(Effect.provide(NodeServices.layer));
+	}).pipe(
+		fileSystem === undefined
+			? Effect.provide(NodeServices.layer)
+			: Effect.provideService(FileSystem.FileSystem, fileSystem),
+	);
 
 const snapshotFn = (version: string) => ({
 	config: startTestConfig,
@@ -88,36 +94,119 @@ describe("latest game incident files", () => {
 		);
 	});
 
-	it("hard-overwrites captured session configuration, save and reports without a source directory", async () => {
-		for (const marker of [
-			1,
-			2,
-		]) {
-			await Effect.runPromise(
-				writeIncidentFx(JSON.stringify(snapshotFn(`1.${marker}`)), marker),
-			);
-		}
+	it("admits one complete incident across preparation failure, partial publication and replacement", async () => {
+		const fileSystem = await Effect.runPromise(
+			FileSystem.FileSystem.pipe(Effect.provide(NodeServices.layer)),
+		);
 		const directory = join(root, GameIncidentFiles.directory);
-		expect(JSON.parse(await readFile(join(directory, GameIncidentFiles.game), "utf8"))).toEqual(
-			snapshotFn("1.2"),
+		const readFx = readGameIncidentFx(directory).pipe(Effect.provide(NodeServices.layer));
+		const textFx = readGameIncidentTextFx({
+			input: directory,
+			section: "all",
+		}).pipe(Effect.provide(NodeServices.layer));
+		await Effect.runPromise(writeIncidentFx(JSON.stringify(snapshotFn("1.1")), 1));
+		const previous = await Effect.runPromise(readFx);
+		const preparationFailure = PlatformError.systemError({
+			_tag: "PermissionDenied",
+			module: "FileSystem",
+			method: "writeFileString",
+		});
+		let duringPreparation = "";
+		const preparation = await Effect.runPromiseExit(
+			writeIncidentFx(JSON.stringify(snapshotFn("1.2")), 2, {
+				...fileSystem,
+				writeFileString: (path, text, options) =>
+					basename(path) === GameIncidentFiles.history
+						? Effect.gen(function* () {
+								duringPreparation = yield* textFx.pipe(Effect.orDie);
+								return yield* Effect.fail(preparationFailure);
+							})
+						: fileSystem.writeFileString(path, text, options),
+			}),
 		);
-		expect(await readFile(join(directory, GameIncidentFiles.save))).toEqual(
-			Buffer.from([
-				12,
-			]),
+		expect(preparation).toMatchObject({
+			cause: {
+				reasons: [
+					{
+						_tag: "Fail",
+						error: preparationFailure,
+					},
+				],
+			},
+		});
+		expect(duringPreparation).toBe("# Incident 1\n\n---\n\n# Failure 1\n\n---\n\n# History 1");
+		expect(await Effect.runPromise(readFx)).toEqual(previous);
+		const publicationFailure = PlatformError.systemError({
+			_tag: "PermissionDenied",
+			module: "FileSystem",
+			method: "rename",
+		});
+		let rejectedDuringPublication = false;
+		const publication = await Effect.runPromiseExit(
+			writeIncidentFx(JSON.stringify(snapshotFn("1.3")), 3, {
+				...fileSystem,
+				rename: (from, to) =>
+					basename(to) === GameIncidentFiles.history
+						? Effect.gen(function* () {
+								rejectedDuringPublication = Exit.isFailure(
+									yield* Effect.exit(textFx),
+								);
+								return yield* Effect.fail(publicationFailure);
+							})
+						: fileSystem.rename(from, to),
+			}),
 		);
-		expect(await readFile(join(directory, GameIncidentFiles.incident), "utf8")).toBe(
-			"# Incident 2",
+		expect(publication).toMatchObject({
+			cause: {
+				reasons: [
+					{
+						_tag: "Fail",
+						error: publicationFailure,
+					},
+				],
+			},
+		});
+		expect(rejectedDuringPublication).toBe(true);
+		expect(await Effect.runPromiseExit(readFx)).toSatisfy(Exit.isFailure);
+		expect(await readdir(root)).toEqual([
+			GameIncidentFiles.directory,
+		]);
+		await Effect.runPromise(writeIncidentFx(JSON.stringify(snapshotFn("1.4")), 4));
+		expect(await Effect.runPromise(readFx)).toEqual({
+			gameJson: JSON.stringify(snapshotFn("1.4")),
+			saveBytes: Uint8Array.of(14),
+			text: {
+				incident: "# Incident 4",
+				failure: "# Failure 4",
+				history: "# History 4",
+				runtimeState: "# Runtime 4",
+			},
+		});
+		let replaced = false;
+		const changed = await Effect.runPromiseExit(
+			readGameIncidentFx(directory).pipe(
+				Effect.provideService(FileSystem.FileSystem, {
+					...fileSystem,
+					readFileString: (path, encoding) =>
+						fileSystem.readFileString(path, encoding).pipe(
+							Effect.tap(() => {
+								if (basename(path) !== GameIncidentFiles.game || replaced)
+									return Effect.void;
+								replaced = true;
+								return writeIncidentFx(JSON.stringify(snapshotFn("1.5")), 5);
+							}),
+						),
+				}),
+			),
 		);
-		expect(await readFile(join(directory, GameIncidentFiles.failure), "utf8")).toBe(
-			"# Failure 2",
-		);
-		expect(await readFile(join(directory, GameIncidentFiles.history), "utf8")).toBe(
-			"# History 2",
-		);
-		expect(await readFile(join(directory, GameIncidentFiles.runtimeState), "utf8")).toBe(
-			"# Runtime 2",
-		);
+		expect(replaced).toBe(true);
+		expect(changed).toSatisfy(Exit.isFailure);
+		if (Exit.isFailure(changed))
+			expect(Cause.pretty(changed.cause)).toContain("incident changed while being read");
+		expect(JSON.parse((await Effect.runPromise(readFx)).gameJson).version).toBe("1.5");
+		expect(await readdir(root)).toEqual([
+			GameIncidentFiles.directory,
+		]);
 	});
 
 	it("rejects malformed captured input before replacing the previous incident", async () => {

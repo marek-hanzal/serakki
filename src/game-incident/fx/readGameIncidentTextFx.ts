@@ -1,8 +1,7 @@
 import { match } from "ts-pattern";
-import { Effect, FileSystem } from "effect";
-import { join } from "node:path";
+import { Effect } from "effect";
 
-import { GameIncidentFiles } from "~shared/GameIncidentMetadata";
+import { readGameIncidentFx } from "~/game-incident/fx/readGameIncidentFx";
 import type { GameDiagnosticTextSection } from "~/game-incident/type/GameDiagnosticTextSection";
 
 /** Reads one section from the fixed disposable incident text bundle. */
@@ -13,22 +12,18 @@ export const readGameIncidentTextFx = Effect.fn("readGameIncidentTextFx")(functi
 	readonly input: string;
 	readonly section: GameDiagnosticTextSection;
 }) {
-	const fileSystem = yield* FileSystem.FileSystem;
-	const readFileFx = (filename: string) =>
-		fileSystem
-			.readFileString(join(input, filename))
-			.pipe(Effect.mapError(() => new Error(`Could not read incident file ${filename}.`)));
-	return yield* match(section)
-		.with("summary", () => readFileFx(GameIncidentFiles.incident))
-		.with("failure", () => readFileFx(GameIncidentFiles.failure))
-		.with("history", () => readFileFx(GameIncidentFiles.history))
-		.with("runtime", () => readFileFx(GameIncidentFiles.runtimeState))
+	const { text } = yield* readGameIncidentFx(input);
+	return match(section)
+		.with("summary", () => text.incident)
+		.with("failure", () => text.failure)
+		.with("history", () => text.history)
+		.with("runtime", () => text.runtimeState)
 		.with("all", () =>
-			Effect.all([
-				readFileFx(GameIncidentFiles.incident),
-				readFileFx(GameIncidentFiles.failure),
-				readFileFx(GameIncidentFiles.history),
-			]).pipe(Effect.map((parts) => parts.join("\n\n---\n\n"))),
+			[
+				text.incident,
+				text.failure,
+				text.history,
+			].join("\n\n---\n\n"),
 		)
 		.exhaustive();
 });
