@@ -1,6 +1,6 @@
 import * as NodeServices from "@effect/platform-node/NodeServices";
 import { expect, it } from "@effect/vitest";
-import { Console, Deferred, Effect, Exit, Fiber, FileSystem } from "effect";
+import { Cause, Console, Deferred, Effect, Exit, Fiber, FileSystem } from "effect";
 import { Command } from "effect/cli";
 import { TestClock } from "effect/testing";
 import { vi } from "vitest";
@@ -13,7 +13,9 @@ import * as GameSessionFactory from "~/game-session/fx/createGameSessionFx";
 import { ReplayCommand } from "~/serakki-cli/command/ReplayCommand";
 import { createJobTestConfig } from "~test/production-job/support/jobTestConfig";
 
-const createReplayHarnessFx = Effect.fnUntraced(function* () {
+const createReplayHarnessFx = Effect.fnUntraced(function* (
+	cleanupFx: Effect.Effect<void, unknown> = Effect.void,
+) {
 	const config = createJobTestConfig();
 	const state = StateSchema.parse({
 		cheats: {
@@ -67,6 +69,7 @@ const createReplayHarnessFx = Effect.fnUntraced(function* () {
 			},
 			disposeWithoutSaveFx: Effect.sync(disposedFn).pipe(
 				Effect.andThen(session.disposeWithoutSaveFx),
+				Effect.andThen(cleanupFx),
 			),
 		}),
 	);
@@ -188,17 +191,62 @@ it.effect("observes an already fatal session after subscribing without waiting f
 	),
 );
 
-it.effect("releases a cancelled replay without publishing a later timeout report", () =>
-	Effect.scoped(
-		Effect.gen(function* () {
-			const harness = yield* createReplayHarnessFx();
-			const fiber = yield* harness.runFx.pipe(Effect.forkChild);
-			yield* Deferred.await(harness.subscribed);
-			yield* Fiber.interrupt(fiber);
-			harness.expectClosedFn();
-			yield* TestClock.adjust(1_000);
-			expect(harness.formatFn).not.toHaveBeenCalled();
-			expect(harness.outputFn).not.toHaveBeenCalled();
-		}),
-	),
+it.effect(
+	"joins cancelled replay cleanup and retains its complete failure Cause without a later report",
+	() =>
+		Effect.scoped(
+			Effect.gen(function* () {
+				const cleanupStarted = yield* Deferred.make<void>();
+				const finishCleanup = yield* Deferred.make<void>();
+				const failure = new Error("Replay cleanup failed");
+				const defect = new Error("Replay cleanup defect");
+				const cleanupCause = Cause.combine(
+					Cause.fail(failure),
+					Cause.combine(Cause.die(defect), Cause.interrupt(987654)),
+				);
+				const harness = yield* createReplayHarnessFx(
+					Deferred.succeed(cleanupStarted, undefined).pipe(
+						Effect.andThen(Deferred.await(finishCleanup)),
+						Effect.andThen(Effect.failCause(cleanupCause)),
+					),
+				);
+				const fiber = yield* harness.runFx.pipe(Effect.forkChild);
+				yield* Deferred.await(harness.subscribed);
+				const interrupted = yield* Fiber.interrupt(fiber).pipe(Effect.forkChild);
+				yield* Deferred.await(cleanupStarted);
+				expect(fiber.pollUnsafe()).toBeUndefined();
+				expect(interrupted.pollUnsafe()).toBeUndefined();
+				harness.expectClosedFn();
+				yield* Deferred.succeed(finishCleanup, undefined);
+				yield* Fiber.join(interrupted);
+				const exit = yield* Fiber.await(fiber);
+				expect(exit).toSatisfy(Exit.isFailure);
+				if (Exit.isFailure(exit)) {
+					const retained = exit.cause.reasons
+						.filter(Cause.isDieReason)
+						.find((reason) => Cause.isCause(reason.defect));
+					expect(retained).toBeDefined();
+					if (retained !== undefined && Cause.isCause(retained.defect)) {
+						const reasonsFn = (cause: Cause.Cause<unknown>) =>
+							cause.reasons.map(({ annotations: _, ...reason }) => reason);
+						expect(reasonsFn(retained.defect)).toEqual(reasonsFn(cleanupCause));
+						expect(retained.defect.reasons.find(Cause.isFailReason)?.error).toBe(
+							failure,
+						);
+						expect(retained.defect.reasons.find(Cause.isDieReason)?.defect).toBe(
+							defect,
+						);
+					}
+					expect(
+						exit.cause.reasons
+							.filter(Cause.isInterruptReason)
+							.map((reason) => reason.fiberId),
+					).toContain(interrupted.id);
+				}
+
+				yield* TestClock.adjust(1_000);
+				expect(harness.formatFn).not.toHaveBeenCalled();
+				expect(harness.outputFn).not.toHaveBeenCalled();
+			}),
+		),
 );

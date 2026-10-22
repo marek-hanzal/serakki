@@ -272,7 +272,8 @@ const runReplayFx = Effect.fn("runReplayFx")(function* ({
 		} satisfies GameReplayReport;
 		yield* Console.log(formatGameReplayTextFn(report));
 	}).pipe(
-		Effect.ensuring(session.disposeWithoutSaveFx.pipe(Effect.catchCause(() => Effect.void))),
+		// A cleanup failure is fatal; retain its whole Cause across caller interruption.
+		Effect.ensuring(session.disposeWithoutSaveFx.pipe(Effect.catchCause(Effect.die))),
 	);
 });
 
