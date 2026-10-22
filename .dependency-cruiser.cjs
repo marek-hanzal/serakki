@@ -388,6 +388,7 @@ module.exports = {
 					"^src/authoring-mcp/serverfn/studioMcpContextSetFn[.]ts$",
 					"^src/authoring-mcp/serverfn/studioMcpResultFn[.]ts$",
 					"^src/entitlement/serverfn/requireStudioFn[.]ts$",
+					"^src/game-catalog/serverfn/gamesReadFn[.]ts$",
 					"^src/mail-subscription/serverfn/changeMailSubscriptionFn[.]ts$",
 					"^src/mail-subscription/serverfn/readMailSubscriptionsFn[.]ts$",
 					"^src/project-authoring/serverfn/projectBuildFn[.]ts$",

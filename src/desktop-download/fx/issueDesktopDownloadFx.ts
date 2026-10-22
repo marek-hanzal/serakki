@@ -6,6 +6,7 @@ import type { Database } from "~/database/type/Database";
 import { requireEntitlementFx } from "~/entitlement/fx/requireEntitlementFx";
 import type { EntitlementSchema } from "~/entitlement/schema/EntitlementSchema";
 import type { DesktopDownloadRequestSchema } from "../schema/DesktopDownloadRequestSchema";
+import { recordUserDownloadFx } from "~/user-download/fx/recordUserDownloadFx";
 
 const originSchema = z.url().refine((value) => {
 	const url = new URL(value);
@@ -42,24 +43,11 @@ export const issueDesktopDownloadFx = Effect.fn("issueDesktopDownloadFx")(functi
 	const key = mini
 		? undefined
 		: yield* Effect.try(() => z.string().min(1).parse(props.premiumKey));
-	// Keep the first account/file request; repeats still need current admission and a fresh grant.
-	yield* Effect.tryPromise(() =>
-		props.database
-			.insertInto("user_download")
-			.values({
-				user: props.user,
-				url,
-			})
-			.onConflict((conflict) =>
-				conflict
-					.columns([
-						"user",
-						"url",
-					])
-					.doNothing(),
-			)
-			.execute(),
-	);
+	yield* recordUserDownloadFx({
+		database: props.database,
+		user: props.user,
+		url,
+	});
 	if (key === undefined) return url;
 	const expires = Math.floor((yield* Clock.currentTimeMillis) / 1000) + 3600;
 	const token = createHmac("sha256", key).update(`${path}${expires}`).digest("base64url");

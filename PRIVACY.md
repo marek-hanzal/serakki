@@ -32,7 +32,9 @@ Hosted Hub, Game and Studio do not send client diagnostic logs or upload diagnos
 
 Desktop downloads requested through Hub are delivered through Bunny. When your account first requests a desktop download link for a file, the Service records your account identifier, the canonical file URL without its access token, and the request time. This includes Mini. Repeated requests for the same file keep the first record and its original time; they do not create further download-request records.
 
-The purpose of these records is to keep evidence relevant to digital supply and any applicable purchase-withdrawal claim. A record shows a request for a download link; it does not establish that the file was fully downloaded, installed or played. It does not replace any separately required consent to immediate supply, acknowledgment of loss of withdrawal rights or contract confirmation. Requesting a free playtest or Mini download does not, by itself, place a paid order or waive statutory rights.
+When you open a Serapack in the browser, the Service also records your account identifier, the canonical address of that Serapack’s Board page, and the time of its first permitted content request. This includes browser play of Mini. The recorded address contains no query parameters or fragment. Repeated requests for the same Board address keep the first record and its original time.
+
+The purpose of these records is to keep evidence relevant to digital supply and any applicable purchase-withdrawal claim. A record shows a request for a download link or permitted browser content; it does not establish that the file was fully downloaded, installed or played, or that a browser game started successfully. It does not replace any separately required consent to immediate supply, acknowledgment of loss of withdrawal rights or contract confirmation. Requesting a free playtest or Mini download or opening its browser game does not, by itself, place a paid order or waive statutory rights.
 
 [Bunny Privacy & Data Policy](https://bunny.net/privacy/) · [Neon / Databricks Privacy Notice](https://www.databricks.com/legal/privacynotice)
 

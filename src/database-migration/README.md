@@ -40,7 +40,7 @@ columns use camelCase. The configured application schema is PostgreSQL's current
 | `stripe` | The sole association between an Auth account and a Stripe Customer |
 | `product` | Current observed native Products per exact Auth account/Stripe Customer pair |
 | `entitlement` | Current granted Feature keys, bound to the exact parent Product |
-| `user_download` | First admitted desktop download request per Auth user and canonical CDN URL, with its DB-clock time; no source-page path, signed token or transfer-completion claim |
+| `user_download` | First admitted desktop download or browser Serapack acquisition per Auth user and canonical CDN or Board URL, with its DB-clock time; no signed token or transfer-completion claim |
 | `mail_subscription` | Active optional email categories and their opt-in time; `(user, category)` is the key, withdrawal removes the row and Auth deletion cascades |
 | `migration`, `migration_lock` | Kysely migration history and admission |
 
@@ -138,10 +138,12 @@ lifecycle. Their storage admission is independent of SQL schema history.
 admission; `(user, at)` indexes the account's first-request evidence. The native
 Auth UUID FK cascades account deletion. Issuance inserts the canonical full CDN
 URL without its temporary bearer token before returning public or signed access.
+Browser Serapack acquisition uses the canonical absolute Board URL in the same
+column after current content admission and before returning a non-empty pack.
 `ON CONFLICT (user, url) DO NOTHING` retains the first row and timestamp under
 repeated or concurrent requests. Every issuance independently checks current
 entitlement and produces a current destination; the evidence row is not an access
-grant. Failed evidence writes issue no destination. No source-page path is stored.
+grant. Failed evidence writes issue no destination or pack. No referrer path is stored.
 
 The pre-stable baseline is edited in place by explicit product-owner decision.
 The runner does not replay an already recorded `0005`; an operator must align an

@@ -79,6 +79,18 @@ an identity present in several configured sources rejects admission rather than
 choosing one by scan order. Each loaded Game retains its client resource Scope; release retires its media consumers without retiring the document-wide grant used by other consumers.
 Each URL session belongs to one client and consumer Scope. Scope release and explicit client closure retire the captured paths. An acquisition that completes after its client generation becomes stale releases only its own returned sessions. Connection recovery rereads current state and never replays mutations.
 
+After successful explicit cloud acquisition, [`gamesReadFn`](serverfn/gamesReadFn.ts)
+records the admitted account and canonical absolute `/my/game/<packageId>/board`
+URL through [`recordUserDownloadFx`](../user-download/fx/recordUserDownloadFx.ts).
+The server derives the origin from its configured application origin and encodes
+the exact package identity with the route's serialization. No browser-provided URL,
+query or fragment enters the record. The existing `(user, url)` constraint retains
+the first request and DB timestamp, just like desktop issuance. Repeated reads
+still require current content admission; a failed evidence write returns no pack.
+Discovery, missing or forbidden packages, resource renewals and native reads make
+no browser-download record. This records content acquisition, not successful
+Game initialization, elapsed play or a completed transfer.
+
 This lifetime owns URL grants only. It does not pin, copy, update, or delete directory files. Game captures config on load; external edits do not hot-reload it. Keep the directory available and unchanged while its media are used.
 
 Catalog, media delivery, desktop staging, and installed-session bootstrap are affected by admission changes. Save formats, gameplay compatibility, Studio revision-guarded writes, and Board lifecycle retain their own owners.

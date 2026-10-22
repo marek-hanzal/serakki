@@ -5,6 +5,8 @@ import { createServerFn } from "@tanstack/react-start";
 import { BackendRequest } from "~/application-backend/service/BackendRequest";
 import { runApplicationBackendFn } from "~/application-backend/runtime/runApplicationBackendFn";
 import { GameIdentitySchema } from "~/game-catalog/schema/GameIdentitySchema";
+import { encodeRouteIdFn } from "~/application-shell/fn/encodeRouteIdFn";
+import { recordUserDownloadFx } from "~/user-download/fx/recordUserDownloadFx";
 export const gamesReadFn = createServerFn({
 	method: "POST",
 })
@@ -35,6 +37,18 @@ export const gamesReadFn = createServerFn({
 				});
 				if (files === undefined)
 					throw new Error("The game resource consumer closed during acquisition.");
+				const admitted = context.applicationRequest;
+				if (admitted.type === "cloud" && files.length > 0) {
+					// Record admitted content acquisition, never catalog browsing or an untrusted URL.
+					yield* recordUserDownloadFx({
+						database: admitted.cloud.database,
+						user: admitted.session.user.id,
+						url: new URL(
+							`/my/game/${encodeURIComponent(encodeRouteIdFn(data.packageId))}/board`,
+							admitted.cloud.origin,
+						).href,
+					});
+				}
 				return files;
 			}),
 			{
