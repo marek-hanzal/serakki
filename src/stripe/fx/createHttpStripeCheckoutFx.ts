@@ -1,4 +1,5 @@
 import { Effect } from "effect";
+import { match } from "ts-pattern";
 import { stripeCheckoutFn } from "~/stripe/serverfn/stripeCheckoutFn";
 import { CheckoutSchema } from "~/stripe/schema/CheckoutSchema";
 import { type CheckoutRequestSchema } from "~/stripe/schema/CheckoutRequestSchema";
@@ -23,7 +24,10 @@ export const createHttpStripeCheckoutFx = Effect.fn("createHttpStripeCheckoutFx"
 			});
 			if (value instanceof Response) {
 				throw new StripeError({
-					reason: value.status === 409 ? "product-unavailable" : "unavailable",
+					reason: match(value.status)
+						.with(409, () => "product-unavailable" as const)
+						.with(422, () => "country-unavailable" as const)
+						.otherwise(() => "unavailable" as const),
 				});
 			}
 			return CheckoutSchema.parse(value);

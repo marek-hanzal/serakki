@@ -20,6 +20,7 @@ import type { CheckoutRequestSchema } from "~/stripe/schema/CheckoutRequestSchem
 import type { CheckoutSchema } from "~/stripe/schema/CheckoutSchema";
 import type { ProductSchema } from "~/stripe/schema/ProductSchema";
 import { publicKey } from "../../../stripe/http/MiniCheckout.test/fixture";
+import { TranslationTestProvider } from "~test/support/TranslationTestProvider";
 
 Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
 
@@ -176,27 +177,29 @@ export const mountFn = async (product: ProductSchema.Type | "mini-claim" | "sera
 	) =>
 		root.render(
 			<RouterContextProvider router={router}>
-				<RegistryContext value={registry}>
-					{match(product)
-						.with("mini-claim", () => (
-							<MyMiniClaim
-								catalog={currentCatalog}
-								onClaimedFn={onClaimedFn}
-							/>
-						))
-						.with("serakki-claim", () => (
-							<MySerakkiClaim
-								catalog={currentCatalog}
-								onClaimedFn={onClaimedFn}
-							/>
-						))
-						.otherwise((product) => (
-							<Checkout
-								catalog={currentCatalog}
-								product={product}
-							/>
-						))}
-				</RegistryContext>
+				<TranslationTestProvider>
+					<RegistryContext value={registry}>
+						{match(product)
+							.with("mini-claim", () => (
+								<MyMiniClaim
+									catalog={currentCatalog}
+									onClaimedFn={onClaimedFn}
+								/>
+							))
+							.with("serakki-claim", () => (
+								<MySerakkiClaim
+									catalog={currentCatalog}
+									onClaimedFn={onClaimedFn}
+								/>
+							))
+							.otherwise((product) => (
+								<Checkout
+									catalog={currentCatalog}
+									product={product}
+								/>
+							))}
+					</RegistryContext>
+				</TranslationTestProvider>
 			</RouterContextProvider>,
 		);
 	await act(() => renderFn(product));
@@ -229,6 +232,21 @@ export const mountFn = async (product: ProductSchema.Type | "mini-claim" | "sera
 			const input = element.querySelector('[data-action^="accept immediate supply "]');
 			if (!(input instanceof HTMLInputElement)) throw new Error("Missing purchase consent");
 			return input;
+		},
+		selectCountryFn: async (country: string) => {
+			const input = element.querySelector('[data-ui="StudioSearchComboboxInput"]');
+			if (!(input instanceof HTMLInputElement)) throw new Error("Missing billing country");
+			await act(() => input.click());
+			const name = new Intl.DisplayNames("en", {
+				type: "region",
+			}).of(country);
+			const option = [
+				...document.querySelectorAll<HTMLButtonElement>(
+					'[data-ui="StudioSearchComboboxOption"]',
+				),
+			].find((button) => button.dataset.action === `select ${name?.toLowerCase()}`);
+			if (option === undefined) throw new Error("Missing billing country option");
+			await act(() => option.click());
 		},
 		buttonFn: (action: string) => {
 			const button = element.querySelector(`[data-action="${action}"]`);

@@ -17,6 +17,7 @@ export namespace useCheckoutController {
 		readonly catalog: MyCatalog;
 		readonly license: string;
 		readonly consent?: string;
+		readonly country?: string;
 		readonly initialCommand?: "checkout" | "refresh";
 		readonly onConfirmedFx?: Effect.Effect<void>;
 		readonly onCompleteFx?: Effect.Effect<void, EntitlementError>;
@@ -35,6 +36,7 @@ export const useCheckoutController = ({
 	catalog,
 	license,
 	consent,
+	country,
 	initialCommand = "checkout",
 	onConfirmedFx,
 	onCompleteFx,
@@ -47,6 +49,7 @@ export const useCheckoutController = ({
 			catalog,
 			license,
 			consent,
+			country,
 			initialCommand,
 			element,
 			onCompleteFx,
@@ -66,6 +69,7 @@ export const useCheckoutController = ({
 						const checkout = yield* catalog.createCheckoutFx({
 							license,
 							consent,
+							country,
 							attempt,
 						});
 						yield* Effect.sync(() => registry.set(stageAtom, "confirming"));
@@ -89,6 +93,7 @@ export const useCheckoutController = ({
 			catalog,
 			license,
 			consent,
+			country,
 			element,
 			registry,
 			onCompleteFx,
@@ -136,8 +141,12 @@ export const useCheckoutController = ({
 			if (!admission.active || initialCommand === "refresh") return;
 			const current = registry.get(atom);
 			if (current.waiting || current._tag !== "Failure") return;
-			if (Effect.runSync(readSettledAsyncResultErrorFx(current))?._tag !== "StripeError")
+			const error = Effect.runSync(readSettledAsyncResultErrorFx(current));
+			if (error?._tag !== "StripeError") return;
+			if (error.reason === "country-unavailable") {
+				window.location.reload();
 				return;
+			}
 			// A failed opening gets a fresh attempt with this purchase's exact accepted consent.
 			submitFn("checkout");
 		},

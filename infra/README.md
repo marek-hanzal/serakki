@@ -546,6 +546,12 @@ sandbox Dashboard create a **Block** rule at 100%:
 Review enabled Allow rules first: Allow takes precedence over Block, so an Allow
 exemption must not bypass this tax policy. Preserve the rule alias while refreshing
 membership. Re-verify this manual rule and its precedence at commercial cutover.
+The same applied native items publish the public/server offer `countries` field.
+The application admits the selected paid billing country locally before opening
+Checkout and forwards it as a Customer prefill. No second maintained list or
+request-time Radar lookup is used. Missing market configuration blocks new paid
+checkout; free claims remain available. This precheck does not replace the final
+Radar rule because the billing address remains editable inside Stripe.
 Billing country is the final Checkout-declared country, not a verified physical
 location; VPN/IP, card-issuer country and Bunny/Neon geolocation do not own this
 decision. Test actual paid Managed Payments Checkout, including a country change

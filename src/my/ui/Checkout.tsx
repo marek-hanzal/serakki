@@ -7,6 +7,7 @@ import { PrimaryButton } from "~/ui/ui/PrimaryButton";
 import { CheckoutPayment } from "./CheckoutPayment";
 import type { useCheckoutController } from "./useCheckoutController";
 import { useCheckoutOfferController } from "./useCheckoutOfferController";
+import { BillingCountrySelector } from "./BillingCountrySelector";
 
 /** The single EUR offer supplies display terms; only the server selects native payment terms. */
 export const Checkout = (
@@ -17,8 +18,23 @@ export const Checkout = (
 		},
 ) => {
 	const { catalog, product } = props;
-	const { price, available, consented, selection, checkoutFn, setConsentFn } =
-		useCheckoutOfferController(props);
+	const {
+		price,
+		available,
+		consented,
+		country,
+		countryAllowed,
+		selection,
+		checkoutFn,
+		setConsentFn,
+		setCountryFn,
+	} = useCheckoutOfferController(props);
+	const countries =
+		selection?.country === undefined
+			? (product.countries ?? [])
+			: [
+					selection.country,
+				];
 	const amount = price === null ? undefined : readPriceAmountFn(price, product.discount);
 	const paid = selection === undefined ? amount !== undefined && amount > 0 : !selection.free;
 	const consent = selection === undefined ? product.consent : selection.consent;
@@ -54,6 +70,14 @@ export const Checkout = (
 						{product.discount.name} · {product.discount.percent}% off
 					</span>
 				)}
+				{paid && countries.length > 0 ? (
+					<BillingCountrySelector
+						countries={countries}
+						value={country}
+						disabled={selection !== undefined}
+						onChangeFn={setCountryFn}
+					/>
+				) : null}
 				{paid && consent !== undefined ? (
 					<label className="flex cursor-pointer items-start gap-3 rounded-2xl border border-line p-4 text-sm leading-relaxed">
 						<input
@@ -90,6 +114,7 @@ export const Checkout = (
 									disabled={
 										!available ||
 										!consented ||
+										!countryAllowed ||
 										selection !== undefined ||
 										price === null
 									}
@@ -106,6 +131,7 @@ export const Checkout = (
 						license={product.license}
 						free={selection.free}
 						consent={selection.consent}
+						country={selection.country}
 						onCompleteFx={props.onCompleteFx}
 						onConfirmedFx={props.onConfirmedFx}
 					/>

@@ -18,6 +18,8 @@ locals {
       id     = stripe_price.license[license].id
       amount = stripe_price.license[license].unit_amount
     }
+    }, local.stripe_radar == null ? {} : {
+    countries = sort([for item in stripe_radar_value_list_item.tax_country : upper(item.value)])
     }, product.description == null ? {} : {
     description = product.description
   }) if product.active && product.metadata.environment == terraform.workspace]

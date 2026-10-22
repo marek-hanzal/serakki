@@ -104,6 +104,13 @@ export const createStripeCheckoutFx = Effect.fn("createStripeCheckoutFx")(functi
 					},
 					catch: () => configuration,
 				});
+			const country = amount > 0 ? input.country : undefined;
+			if (amount > 0 && (country === undefined || !product.countries?.includes(country)))
+				return yield* Effect.fail(
+					new StripeError({
+						reason: "country-unavailable",
+					}),
+				);
 			// The tag is random per attempt but stable across retries and repeated submission of that attempt.
 			const integration = Array.from(
 				createHash("sha256").update(input.attempt).digest().subarray(0, 8),
@@ -149,6 +156,7 @@ export const createStripeCheckoutFx = Effect.fn("createStripeCheckoutFx")(functi
 						product.discount?.id ?? null,
 						amount,
 						ui,
+						country,
 						policy,
 						consentHash,
 						PurchaseContractDocuments.hash,
@@ -156,6 +164,31 @@ export const createStripeCheckoutFx = Effect.fn("createStripeCheckoutFx")(functi
 					]),
 				)
 				.digest("hex");
+			if (country !== undefined) {
+				// Embedded Checkout takes its initial billing country from the mapped Customer.
+				// This is a prefill only; Radar still checks the final address inside Stripe.
+				const updated = yield* postStripeFormFx({
+					key: props.key,
+					path: `customers/${customer}`,
+					body: new URLSearchParams({
+						"address[country]": country,
+					}).toString(),
+					idempotencyKey: `country_${key}`,
+					fetchFn,
+				});
+				yield* Effect.try({
+					try: () =>
+						z
+							.object({
+								id: z.literal(customer),
+								address: z.object({
+									country: z.literal(country),
+								}),
+							})
+							.parse(updated),
+					catch: () => source,
+				});
+			}
 			const value = yield* postStripeFormFx({
 				key: props.key,
 				path: "checkout/sessions",

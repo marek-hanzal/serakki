@@ -28,6 +28,10 @@ export const serakki: ProductSchema.Type = {
 	pack: "serakki",
 	type: "premium",
 	name: "Serakki",
+	countries: [
+		"CZ",
+		"DE",
+	],
 	consent:
 		"I request immediate delivery and acknowledge the applicable withdrawal exception. Link rights remain unaffected.",
 	price: {

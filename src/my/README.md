@@ -269,9 +269,17 @@ links Terms and the Application Licence, and preserves provider terms and statut
 rights. Paid checkout requires an initially unchecked immediate-supply acknowledgment
 for the exact current published text. Changing that text does not silently accept
 a new version or alter an already running payment; zero claims omit this control.
+Paid offers also require a billing country from the published applied market list.
+The existing Studio Floating UI/Fuse picker supplies selection and search.
+`Intl.DisplayNames` supplies English labels and English, Czech and browser-locale
+search terms, including short forms; there is no authored country-name dictionary.
+An explicit supported region in the browser locale is an optional initial hint;
+it never replaces a manual choice or requires an IP/location service. Selection
+freezes with the consent and prefills the mapped Stripe Customer; the final editable
+country inside Stripe remains authoritative. Zero claims omit this selector too.
 [`CheckoutPayment`](ui/CheckoutPayment.tsx) renders the existing provider mount and
 status directly in that page, without an Overlay or a second payment pipeline.
-The offer and exact consent stay in the left column. The right column starts
+The offer, billing country and exact consent stay in the left column. The right column starts
 with a flat purchase Status and content-sized Buy action, then animates progress,
 the provider form or recovery in that same position. Its loader remains until
 Stripe populates the retained native mount. No card or repeated Product heading

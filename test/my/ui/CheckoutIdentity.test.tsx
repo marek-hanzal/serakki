@@ -69,6 +69,8 @@ it("requires the current consent for a new paid purchase and preserves accepted 
 	expect(view.consentInputFn().checked).toBe(false);
 	expect(view.buttonFn("get serakki").disabled).toBe(true);
 	await act(() => view.consentInputFn().click());
+	expect(view.buttonFn("get serakki").disabled).toBe(true);
+	await view.selectCountryFn("CZ");
 	expect(view.buttonFn("get serakki").disabled).toBe(false);
 	const consent = "The replacement immediate-supply consent.";
 	await view.updateProductFn({
@@ -81,6 +83,7 @@ it("requires the current consent for a new paid purchase and preserves accepted 
 	await act(async () => view.buttonFn("get serakki").click());
 	await vi.waitFor(() => expect(embedded.mount).toHaveBeenCalledOnce());
 	expect(rpc.checkoutFn.mock.calls[0]?.[0].data.consent).toBe(consent);
+	expect(rpc.checkoutFn.mock.calls[0]?.[0].data.country).toBe("CZ");
 	await view.updateProductFn({
 		...serakki,
 		name: "Updated offer",

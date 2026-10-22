@@ -8,6 +8,21 @@ Czech seller, excluding conditional Serbia. Checkout's final billing country own
 the decision; browser geolocation does not. Existing purchases and free claims
 keep their existing entitlement flow. Live activation remains separate #886 work.
 
+The applied native list items also publish `countries` on public/server offers.
+Paid checkout requires a listed billing country before any Stripe request; missing
+market configuration fails closed. The account-page selector uses
+`Intl.DisplayNames` and `Intl.Collator` in the checkout's English locale, with no
+country-name dictionary or request-time Radar lookup. The existing Studio floating
+search picker indexes English, Czech and browser-locale Intl names through the
+shared Fuse owner. An explicit browser-locale region may prefill the first
+selection when supported; no IP lookup or inferred region is used. Free offers skip this step.
+The selected country joins the attempt identity and prefills the mapped Stripe
+Customer before Session creation. This is an editable default, not a Session-bound
+country lock: Stripe reads the mutable Customer when its form loads, and Link or
+another checkout may supply newer details. The final address inside Stripe remains
+authoritative. A stale/unsupported selection returns a typed country-unavailable
+response before Customer mutation; generic card declines are never relabelled.
+
 <!-- @PLAYTEST At the paid transition replace the temporary Serakki zero prices and select a promotion; retain generic zero-cost Checkout support. -->
 
 Stripe owns product definitions and completed purchases; Terraform publishes
@@ -172,7 +187,8 @@ synchronization; deploying Features alone does not refresh existing accounts.
 
 [`stripeCheckoutFn`](serverfn/stripeCheckoutFn.ts) creates one-time Checkout through
 existing authenticated, rate-limited, `no-store` cloud admission. The strict request
-accepts only a Product code and an opaque attempt UUID. EUR is server-owned.
+accepts a Product code, an opaque attempt UUID, the exact paid consent and the
+selected paid billing country. EUR is server-owned.
 SQL selects the admitted account's Customer. Terraform supplies the applied offer
 snapshot as server-only `SERAKKI_STRIPE_OFFERS`; the browser supplies no Customer,
 Price, amount, Coupon or return URL. Missing or ambiguous offers and nonzero Mini

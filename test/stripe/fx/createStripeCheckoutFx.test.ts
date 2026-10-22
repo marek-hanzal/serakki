@@ -203,7 +203,7 @@ it.effect("rejects foreign Customers, unexpected amounts and a non-EUR integrati
 );
 
 it.effect(
-	"uses the trusted Coupon with required paid consent and switches every final zero to Elements without Managed Payments",
+	"requires admitted paid billing country and consent before Stripe, prefills the mapped Customer and leaves every final zero on Elements",
 	() =>
 		Effect.gen(function* () {
 			for (const { percent, amount } of [
@@ -246,7 +246,18 @@ it.effect(
 					prepareContractFx: (draft) => Effect.sync(() => void drafts.push(draft)),
 					fetchFn: async (input, init) => {
 						providerCalls++;
-						fields = new URLSearchParams(await new Request(input, init).text());
+						const request = new Request(input, init);
+						const body = new URLSearchParams(await request.text());
+						if (request.url.endsWith("/customers/cus_owner")) {
+							expect(body.get("address[country]")).toBe("CZ");
+							return Response.json({
+								id: "cus_owner",
+								address: {
+									country: "CZ",
+								},
+							});
+						}
+						fields = body;
 						return Response.json({
 							id: "cs_serakki",
 							object: "checkout.session",
@@ -305,18 +316,37 @@ it.effect(
 							),
 						).toBe(true);
 					expect(providerCalls).toBe(0);
+					for (const country of [
+						undefined,
+						"FJ",
+					]) {
+						const rejected = yield* Effect.result(
+							checkout.createFx("cus_owner", {
+								license: "serakki",
+								attempt: randomUUID(),
+								consent: policy.consent,
+								country,
+							}),
+						);
+						expect(Result.isFailure(rejected) && rejected.failure.reason).toBe(
+							"country-unavailable",
+						);
+					}
+					expect(providerCalls).toBe(0);
 				}
 				expect(
 					yield* checkout.createFx("cus_owner", {
 						license: "serakki",
 						attempt: randomUUID(),
 						consent: amount > 0 ? policy.consent : undefined,
+						country: amount > 0 ? "CZ" : undefined,
 					}),
 				).toMatchObject({
 					id: "cs_serakki",
 					publicKey,
 					ui: amount === 0 ? "elements" : "embedded_page",
 				});
+				expect(providerCalls).toBe(amount > 0 ? 2 : 1);
 				expect(fields.get("line_items[0][price]")).toBe("price_serakki_eur");
 				expect(fields.get("discounts[0][coupon]")).toBe(
 					percent === 0 ? null : "coupon_selected",

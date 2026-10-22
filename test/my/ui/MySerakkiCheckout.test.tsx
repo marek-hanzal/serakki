@@ -17,6 +17,7 @@ import { LoadingScreen } from "~/ui/ui/LoadingScreen";
 import { createMyCatalogFx } from "~/my/fx/createMyCatalogFx";
 import { MyCatalog } from "~/my/service/MyCatalog";
 import { serakki } from "../../stripe/http/MiniCheckout.test/fixture";
+import { TranslationTestProvider } from "~test/support/TranslationTestProvider";
 
 const cleanups: Array<() => Promise<void>> = [];
 afterEach(async () => {
@@ -55,9 +56,11 @@ async function mountPageFn(path: string) {
 	);
 	const rootOptions = {
 		component: () => (
-			<RegistryContext value={registry}>
-				<Outlet />
-			</RegistryContext>
+			<TranslationTestProvider>
+				<RegistryContext value={registry}>
+					<Outlet />
+				</RegistryContext>
+			</TranslationTestProvider>
 		),
 		shellComponent: ({ children }) => children,
 	} satisfies RootRouteOptions;
@@ -109,6 +112,14 @@ async function mountPageFn(path: string) {
 			if (!(input instanceof HTMLInputElement)) throw new Error("Missing purchase consent");
 			return input;
 		},
+		selectCountryFn: async () => {
+			const input = element.querySelector('[data-ui="StudioSearchComboboxInput"]');
+			if (!(input instanceof HTMLInputElement)) throw new Error("Missing billing country");
+			await act(() => input.click());
+			const option = document.querySelector('[data-action="select czechia"]');
+			if (!(option instanceof HTMLButtonElement)) throw new Error("Missing country option");
+			await act(() => option.click());
+		},
 	};
 }
 
@@ -130,6 +141,7 @@ it("reaches a paid account Checkout from the real offer and retires late provide
 	);
 	expect(rpc.checkoutFn).not.toHaveBeenCalled();
 
+	await f.selectCountryFn();
 	await act(() => f.consentInputFn().click());
 	await act(async () => {
 		f.buttonFn("get serakki").click();
@@ -225,6 +237,7 @@ it("switches free → paid → free → paid from the authored offer and retains
 		await vi.waitFor(() =>
 			expect(f.element.querySelector('[data-ui="MySerakkiCheckout"]')).not.toBeNull(),
 		);
+		await f.selectCountryFn();
 		await act(() => f.consentInputFn().click());
 		await act(async () => {
 			f.buttonFn("get serakki").click();

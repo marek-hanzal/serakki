@@ -91,6 +91,7 @@ it("destroys late embedded initialization before mount and admits only the curre
 			}),
 	);
 	const view = await mountFn(serakki);
+	await view.selectCountryFn("CZ");
 	await act(() => view.consentInputFn().click());
 	await act(async () => {
 		view.buttonFn("get serakki").click();
@@ -119,6 +120,7 @@ it("destroys late embedded initialization before mount and admits only the curre
 		unmount: vi.fn(),
 	};
 	sdk.embeddedFn.mockResolvedValue(current);
+	await view.selectCountryFn("CZ");
 	await act(() => view.consentInputFn().click());
 	await act(async () => {
 		view.buttonFn("get serakki").click();
@@ -167,6 +169,7 @@ it("retries failed mounting with fresh identity and frozen consent, then only re
 	};
 	sdk.embeddedFn.mockResolvedValue(embedded);
 	const view = await mountFn(serakki);
+	await view.selectCountryFn("CZ");
 	await act(() => view.consentInputFn().click());
 	await act(async () => {
 		view.buttonFn("get serakki").click();

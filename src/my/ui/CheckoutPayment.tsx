@@ -106,32 +106,47 @@ export const CheckoutPayment = ({
 					{
 						_tag: "StripeError",
 					},
-					(error) => (
-						<Status
-							icon={CircleAlert}
-							size="large"
-							variant="flat"
-							title={
-								error.reason === "product-unavailable"
-									? "This game is currently unavailable."
-									: "Checkout couldn’t be opened."
-							}
-							description={
-								error.reason === "product-unavailable"
-									? "Please try again later."
-									: "The payment form didn’t load. Give it another try."
-							}
-							action={
-								<PrimaryButton
-									className="gap-2"
-									data-action="retry checkout"
-									onClick={controller.retryFn}
-								>
-									<RotateCw className="size-4" /> Try again
-								</PrimaryButton>
-							}
-						/>
-					),
+					(error) => {
+						const copy = match(error.reason)
+							.with("country-unavailable", () => ({
+								title: "Purchases aren’t available for this billing country.",
+								description:
+									"The available countries may have changed. Reload this page and check your billing country before continuing.",
+								action: "Reload checkout",
+							}))
+							.with("product-unavailable", () => ({
+								title: "This game is currently unavailable.",
+								description: "Please try again later.",
+								action: "Try again",
+							}))
+							.otherwise(() => ({
+								title: "Checkout couldn’t be opened.",
+								description: "The payment form didn’t load. Give it another try.",
+								action: "Try again",
+							}));
+						return (
+							<Status
+								icon={CircleAlert}
+								size="large"
+								variant="flat"
+								title={copy.title}
+								description={copy.description}
+								action={
+									<PrimaryButton
+										className="gap-2"
+										data-action={
+											error.reason === "country-unavailable"
+												? "reload checkout"
+												: "retry checkout"
+										}
+										onClick={controller.retryFn}
+									>
+										<RotateCw className="size-4" /> {copy.action}
+									</PrimaryButton>
+								}
+							/>
+						);
+					},
 				)
 				.exhaustive()}
 		</div>

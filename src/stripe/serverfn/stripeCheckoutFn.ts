@@ -36,6 +36,13 @@ export const stripeCheckoutFn = createServerFn({
 		if (result._tag === "Failure") {
 			if (
 				result.failure instanceof StripeError &&
+				result.failure.reason === "country-unavailable"
+			)
+				throw new Response("Purchases are unavailable for this billing country.", {
+					status: 422,
+				});
+			if (
+				result.failure instanceof StripeError &&
 				result.failure.reason === "product-unavailable"
 			)
 				throw new Response("This product is currently unavailable.", {
