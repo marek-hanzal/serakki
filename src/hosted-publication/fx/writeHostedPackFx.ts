@@ -91,11 +91,9 @@ export const writeHostedPackFx = Effect.fn("writeHostedPackFx")(function* ({
 				} satisfies writeHostedPackFx.Output;
 			}),
 		(temporary) =>
-			fs
-				.remove(temporary, {
-					recursive: true,
-					force: true,
-				})
-				.pipe(Effect.ignore),
+			fs.remove(temporary, {
+				recursive: true,
+				force: true,
+			}),
 	);
 });
