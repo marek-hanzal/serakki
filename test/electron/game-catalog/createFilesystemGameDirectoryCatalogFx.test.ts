@@ -1,28 +1,31 @@
 import * as NodeServices from "@effect/platform-node/NodeServices";
-import { Effect } from "effect";
-import { access, mkdtemp, realpath, readFile, rm, writeFile } from "node:fs/promises";
+import { Cause, Deferred, Effect, Exit, Fiber, FileSystem, PlatformError } from "effect";
+import { access, mkdtemp, readdir, realpath, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, expect, it } from "vitest";
 import { createFilesystemGameDirectoryCatalogFx } from "~/game-catalog/fx/createFilesystemGameDirectoryCatalogFx";
 import { writeTestGameDirectoryFx } from "~test/game-directory-support/fx/writeTestGameDirectoryFx";
 import { testGameDirectoryConfig } from "~test/game-directory-support/fx/testGameDirectoryConfig";
+import { ImageProcessing } from "~/image-processing/service/ImageProcessing";
+import { ImageProcessingError } from "~/image-processing/error/ImageProcessingError";
 
 let root = "";
 const run = Effect.runPromise;
-const writeGame = (path: string, id: string, version = "1.0") =>
+const writeGame = (path: string, id: string, version = "1.0", config = testGameDirectoryConfig) =>
 	Effect.runPromise(
-		writeTestGameDirectoryFx(path, testGameDirectoryConfig, id, version).pipe(
+		writeTestGameDirectoryFx(path, config, id, version).pipe(
 			Effect.provide(NodeServices.layer),
 		),
 	);
-const createCatalog = (mode: "game" | "mini" = "game") =>
+const createCatalog = (mode: "game" | "mini" = "game", fileSystem?: FileSystem.FileSystem) =>
 	Effect.runPromise(
 		createFilesystemGameDirectoryCatalogFx({
 			mode,
 			bundledRoot: join(root, "bundled"),
 			apiBaseUrl: "http://127.0.0.1:1234/api",
 			userRoot: join(root, "catalog"),
+			fileSystem,
 		}).pipe(Effect.provide(NodeServices.layer)),
 	);
 beforeEach(async () => {
@@ -37,7 +40,13 @@ afterEach(async () => {
 
 it("plays bundled directories in place and resolves the exact external override", async () => {
 	await writeGame(join(root, "bundled", "default"), "main");
-	const main = await writeGame(join(root, "external-main"), "main", "1.1");
+	const main = await writeGame(join(root, "external-main"), "main", "1.1", {
+		...testGameDirectoryConfig,
+		resources: {
+			...testGameDirectoryConfig.resources,
+			icon: "asset-water",
+		},
+	});
 	const catalog = await createCatalog();
 	await run(catalog.importFx(main));
 	const loaded = await run(catalog.readFx("main", "renderer"));
@@ -46,6 +55,25 @@ it("plays bundled directories in place and resolves the exact external override"
 	if (session === undefined) throw new Error("Missing resource session");
 	expect(catalog.readResourceFn(session, "asset-water")?.root).toBe(main);
 	await expect(access(join(root, "installed"))).rejects.toThrow();
+	const failure = new ImageProcessingError({
+		message: "Invalid icon",
+	});
+	const defect = new Error("Icon worker cleanup failed");
+	let cause = Cause.fail(failure);
+	const listFx = catalog.listFx.pipe(
+		Effect.provideService(ImageProcessing, {
+			processFx: () => Effect.failCause(cause),
+		}),
+	);
+	expect((await run(listFx)).find(({ source }) => source === "user")?.iconUrl).toBeUndefined();
+	cause = Cause.combine(Cause.combine(cause, Cause.die(defect)), Cause.interrupt(472));
+	const exit = await Effect.runPromiseExit(listFx);
+	if (Exit.isSuccess(exit)) throw new Error("Fatal thumbnail failure was hidden");
+	expect(exit.cause.reasons).toMatchObject(
+		cause.reasons.map(({ annotations: _, ...reason }) => reason),
+	);
+	expect(exit.cause.reasons.find(Cause.isFailReason)?.error).toBe(failure);
+	expect(exit.cause.reasons.find(Cause.isDieReason)?.defect).toBe(defect);
 });
 
 it("Mini admits only its bundled default and preserves external registrations without reading them", async () => {
@@ -115,4 +143,111 @@ it("failed directory admission leaves the registered game unchanged", async () =
 			packageId: "kept",
 		}),
 	]);
+	const native = await run(FileSystem.FileSystem.pipe(Effect.provide(NodeServices.layer)));
+	const failure = PlatformError.systemError({
+		_tag: "PermissionDenied",
+		module: "FileSystem",
+		method: "readFile",
+	});
+	const defect = new Error("Directory read cleanup failed");
+	let cause = Cause.fail(failure),
+		rejectRead = true;
+	const faulted = await createCatalog("game", {
+		...native,
+		readFile: (path) =>
+			rejectRead && String(path) === join(source, "pack.json")
+				? Effect.failCause(cause)
+				: native.readFile(path),
+	});
+	expect(await run(faulted.listFx)).toEqual([]);
+	cause = Cause.combine(Cause.combine(cause, Cause.die(defect)), Cause.interrupt(473));
+	const exit = await Effect.runPromiseExit(faulted.listFx);
+	if (Exit.isSuccess(exit)) throw new Error("Fatal directory failure was hidden");
+	expect(exit.cause.reasons).toMatchObject(
+		cause.reasons.map(({ annotations: _, ...reason }) => reason),
+	);
+	expect(exit.cause.reasons.find(Cause.isFailReason)?.error).toBe(failure);
+	expect(exit.cause.reasons.find(Cause.isDieReason)?.defect).toBe(defect);
+	expect(await readFile(join(root, "catalog", "directories.json"), "utf8")).toBe(before);
+	rejectRead = false;
+	expect(await run(faulted.listFx)).toHaveLength(1);
+});
+
+it("settles a rejected catalog replacement and retains its pending cleanup Cause before releasing the lock", async () => {
+	const kept = await writeGame(join(root, "kept"), "kept");
+	const incoming = await writeGame(join(root, "incoming"), "incoming");
+	await run((await createCatalog()).importFx(kept));
+	const target = join(root, "catalog", "directories.json");
+	const before = await readFile(target, "utf8");
+	const native = await run(FileSystem.FileSystem.pipe(Effect.provide(NodeServices.layer)));
+	const failure = PlatformError.systemError({
+		_tag: "PermissionDenied",
+		module: "FileSystem",
+		method: "rename",
+	});
+	const cleanupFailure = PlatformError.systemError({
+		_tag: "PermissionDenied",
+		module: "FileSystem",
+		method: "remove",
+	});
+	const defect = new Error("Pending cleanup defect");
+	const cleanupCause = Cause.combine(
+		Cause.combine(Cause.fail(cleanupFailure), Cause.die(defect)),
+		Cause.interrupt(474),
+	);
+	const cleanupEntered = Effect.runSync(Deferred.make<void>());
+	const finishCleanup = Effect.runSync(Deferred.make<void>());
+	const faulted = await createCatalog("game", {
+		...native,
+		rename: () => Effect.fail(failure),
+		remove: (path, options) =>
+			String(path).endsWith(".pending")
+				? Deferred.succeed(cleanupEntered, undefined).pipe(
+						Effect.andThen(Deferred.await(finishCleanup)),
+						Effect.andThen(Effect.failCause(cleanupCause)),
+					)
+				: native.remove(path, options),
+	});
+	const importing = Effect.runFork(faulted.importFx(incoming));
+	await run(Deferred.await(cleanupEntered));
+	try {
+		expect(importing.pollUnsafe()).toBeUndefined();
+		expect(await readFile(target, "utf8")).toBe(before);
+		expect(await run(native.exists(join(root, "catalog", "directories.lock")))).toBe(true);
+	} finally {
+		Effect.runSync(Deferred.succeed(finishCleanup, undefined));
+	}
+	const exit = await run(Fiber.await(importing));
+	if (Exit.isSuccess(exit)) throw new Error("Rejected replacement was accepted");
+	expect(exit.cause.reasons).toHaveLength(2);
+	expect(exit.cause.reasons[0]).toMatchObject({
+		_tag: "Fail",
+		error: failure,
+	});
+	expect(exit.cause.reasons.find(Cause.isFailReason)?.error).toBe(failure);
+	const cleanup = exit.cause.reasons[1];
+	if (!Cause.isDieReason(cleanup) || !Cause.isCause(cleanup.defect))
+		throw new Error("Pending cleanup Cause was hidden");
+	expect(cleanup.defect.reasons).toMatchObject(
+		cleanupCause.reasons.map(({ annotations: _, ...reason }) => reason),
+	);
+	expect(cleanup.defect.reasons.find(Cause.isFailReason)?.error).toBe(cleanupFailure);
+	expect(cleanup.defect.reasons.find(Cause.isDieReason)?.defect).toBe(defect);
+	expect(await run(native.exists(join(root, "catalog", "directories.lock")))).toBe(false);
+	expect(await readFile(target, "utf8")).toBe(before);
+	const pending = (await readdir(join(root, "catalog"))).filter((path) =>
+		path.endsWith(".pending"),
+	);
+	expect(pending).toHaveLength(1);
+	const [pendingFile] = pending;
+	if (pendingFile === undefined) throw new Error("Missing failed replacement bytes");
+	await run(native.remove(join(root, "catalog", pendingFile)));
+	await run((await createCatalog()).importFx(incoming));
+	expect(JSON.parse(await readFile(target, "utf8"))).toEqual([
+		kept,
+		incoming,
+	]);
+	expect(
+		(await readdir(join(root, "catalog"))).filter((path) => path.endsWith(".pending")),
+	).toEqual([]);
 });

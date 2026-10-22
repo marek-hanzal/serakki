@@ -1,13 +1,15 @@
 import { type GameDirectoryFileSchema } from "~/game-catalog/schema/GameDirectoryFileSchema";
 import { randomUUID } from "node:crypto";
 import { basename, join } from "node:path";
-import { Effect, FileSystem, Path, Semaphore } from "effect";
+import { Effect, FileSystem, Option, Path, Semaphore } from "effect";
 import { z } from "zod";
 import { type GameBackend } from "~/game-catalog/service/GameBackend";
 import { createVisualThumbnailFx } from "~/game-config-resource/fx/createVisualThumbnailFx";
 import { type GameDirectory } from "~/game-directory/type/GameDirectory";
 import { readGameDirectoryFx } from "~/game-directory/fx/readGameDirectoryFx";
 import { createFilesystemWriteFx } from "~/filesystem-write/fx/createFilesystemWriteFx";
+import { cleanupFilesystemPendingFileFx } from "~/filesystem-write/fx/cleanupFilesystemPendingFileFx";
+import { readExactCauseFailureFn } from "~/application-diagnostics/fn/readExactCauseFailureFn";
 import { type FilesystemGameDirectoryCatalog } from "~/game-catalog/service/FilesystemGameDirectoryCatalog";
 import { type FilesystemGameResourceLocation } from "~/game-catalog/type/FilesystemGameResourceLocation";
 import type { SerakkiBuildSchema } from "~/application-build/schema/SerakkiBuildSchema";
@@ -77,11 +79,10 @@ export const createFilesystemGameDirectoryCatalogFx = Effect.fn(
 			Effect.andThen(fileSystem.rename(temporary, catalogFile)),
 			Effect.uninterruptible,
 			Effect.ensuring(
-				fileSystem
-					.remove(temporary, {
-						force: true,
-					})
-					.pipe(Effect.ignore),
+				cleanupFilesystemPendingFileFx({
+					fileSystem,
+					pending: temporary,
+				}),
 			),
 		);
 	});
@@ -121,7 +122,14 @@ export const createFilesystemGameDirectoryCatalogFx = Effect.fn(
 				readGameDirectoryFx({
 					input: candidate.root,
 				}),
-			).pipe(Effect.catch(() => Effect.succeed(undefined)));
+			).pipe(
+				// An ordinary unreadable registration may be omitted; a compound failure is fatal.
+				Effect.catchCause((cause) =>
+					Option.isSome(readExactCauseFailureFn(cause))
+						? Effect.succeed(undefined)
+						: Effect.failCause(cause),
+				),
+			);
 			if (directory === undefined) continue;
 			if (
 				admitted.some(
@@ -159,7 +167,11 @@ export const createFilesystemGameDirectoryCatalogFx = Effect.fn(
 			icon === undefined
 				? undefined
 				: yield* createVisualThumbnailFx(icon.path).pipe(
-						Effect.catch(() => Effect.succeed(undefined)),
+						Effect.catchCause((cause) =>
+							Option.isSome(readExactCauseFailureFn(cause))
+								? Effect.succeed(undefined)
+								: Effect.failCause(cause),
+						),
 					);
 		return {
 			packageId: directory.packageId,
