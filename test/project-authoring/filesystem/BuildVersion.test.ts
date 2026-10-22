@@ -1,7 +1,7 @@
 import * as NodeServices from "@effect/platform-node/NodeServices";
 import { access, readFile } from "node:fs/promises";
 import { basename, join } from "node:path";
-import { Effect, FileSystem, PlatformError } from "effect";
+import { Cause, Effect, Exit, FileSystem, PlatformError } from "effect";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
 import {
@@ -80,22 +80,36 @@ describe("filesystem build version metadata", () => {
 			FileSystem.FileSystem.pipe(Effect.provide(NodeServices.layer)),
 		);
 		let fail = false;
+		let failCleanup = false;
+		const publicationError = PlatformError.systemError({
+			_tag: "Unknown",
+			module: "FileSystem",
+			method: "rename",
+			description: "Injected version publication failure",
+		});
+		const cleanupError = PlatformError.systemError({
+			_tag: "Unknown",
+			module: "FileSystem",
+			method: "remove",
+			description: "Injected pending snapshot cleanup failure",
+		});
 		const repository = await harness.openRepository({
 			...nodeFileSystem,
 			rename: (source, target) => {
 				if (fail && basename(String(target)) === "project.json") {
 					fail = false;
-					return Effect.fail(
-						PlatformError.systemError({
-							_tag: "Unknown",
-							module: "FileSystem",
-							method: "rename",
-							description: "Injected version publication failure",
-						}),
-					);
+					return Effect.fail(publicationError);
 				}
 				return nodeFileSystem.rename(source, target);
 			},
+			remove: (path, options) =>
+				Effect.suspend(() => {
+					if (failCleanup && basename(String(path)) === "project.json.pending") {
+						failCleanup = false;
+						return Effect.fail(cleanupError);
+					}
+					return nodeFileSystem.remove(path, options);
+				}),
 		});
 		const project = await harness.createProject(repository);
 		const root = await Effect.runPromise(repository.readProjectRootFx(project.projectId));
@@ -125,7 +139,28 @@ describe("filesystem build version metadata", () => {
 				minor: 0,
 			},
 		});
+		fail = true;
+		failCleanup = true;
+		const failed = await Effect.runPromiseExit(repository.awaitIdleFx);
+		if (Exit.isSuccess(failed)) throw new Error("Snapshot publication unexpectedly succeeded.");
+		const fatal = failed.cause.reasons.find(Cause.isDieReason);
+		if (fatal === undefined || !Cause.isCause(fatal.defect))
+			throw new Error("Publication and cleanup Cause was not retained.");
+		const failures = fatal.defect.reasons.filter(Cause.isFailReason);
+		expect(failures).toHaveLength(2);
+		expect(failures[0]?.error).toBe(publicationError);
+		expect(failures[1]?.error).toBe(cleanupError);
+		expect(await readFile(join(root, "project.json"))).toEqual(before);
+		expect(JSON.parse(await readFile(join(root, "project.json.pending"), "utf8"))).toMatchObject({
+			version: {
+				major: 2,
+				minor: 0,
+			},
+		});
 		await Effect.runPromise(repository.awaitIdleFx);
+		await expect(access(join(root, "project.json.pending"))).rejects.toMatchObject({
+			code: "ENOENT",
+		});
 		await harness.closeRepository(repository);
 		const reopened = await harness.openRepository();
 		expect(await Effect.runPromise(reopened.readProjectFx(project.projectId))).toEqual({

@@ -158,12 +158,10 @@ export const persistFilesystemProjectSnapshotFx = Effect.fn("persistFilesystemPr
 								});
 								yield* fileSystem.rename(temporary, state.paths.projectFile);
 							}).pipe(
-								Effect.ensuring(
-									fileSystem
-										.remove(`${state.paths.projectFile}.pending`, {
-											force: true,
-										})
-										.pipe(Effect.ignore),
+								Effect.onExit(() =>
+									fileSystem.remove(`${state.paths.projectFile}.pending`, {
+										force: true,
+									}),
 								),
 							),
 					},
