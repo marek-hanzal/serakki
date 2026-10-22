@@ -2,7 +2,7 @@
 
 <!-- @PLAYTEST Review phase access and desktop-build support clauses at closure; preserve rights already granted. -->
 
-Version: 2026-10-22
+Version: 2026-10-22.1
 
 Applies from the Software's first public distribution, subject to the acceptance requirements below.
 
@@ -14,13 +14,15 @@ This agreement is between you and Marek Hanzal, a self-employed individual (sole
 
 "Software" means the official Serakki applications and their bundled game content, documentation, updates and separately obtained DLC. It does not include independently owned third-party components or user-created content except to the extent stated below.
 
-The desktop full Serakki game and paid DLC require a valid entitlement from me, Steam or another distributor expressly authorized by me. This agreement does not grant access to the desktop full game, its Studio or paid content merely because you downloaded Mini. It does not promise future features, DLC or release dates, or include separately priced DLC in a base-game purchase.
+The desktop full Serakki game and paid DLC require a valid entitlement from me, Steam or another distributor expressly authorized by me. A base Serakki purchase licenses the full desktop Game, its included Studio and the game content stated in its offer. This agreement does not grant access to the desktop full game, its Studio or paid content merely because you downloaded Mini. It does not promise future features, DLC or release dates, or include separately priced DLC in a base-game purchase.
 
 During the announced playtest, I grant free use of the complete current Serakki product under the [Playtest Terms](https://serakki.dev/legal/playtest): Mini, the full Serakki game and its world, and Studio, including their desktop and cloud features. No purchase is required for that playtest permission. The Playtest Terms form part of the playtest agreement when supplied and accepted with this EULA.
 
 You may keep and continue using official desktop playtest builds you lawfully obtained under this agreement, including the full game and its Studio. That permission does not expire merely because the playtest ends. Voluntary support for those builds ends with the playtest as described in section 8. This permission does not include continued cloud access or a right to new builds, updates, Early Access or the final release. Mini and any separately obtained license retain their own terms.
 
-The hosted Hub, Game and Studio applications are also subject to the [Terms of Service](https://serakki.dev/legal/terms), which govern accounts and hosted access. A Serakki account is free, and the browser Game has no separate access fee. Individual Serapacks have their own access terms: Mini is free; the full Serakki world and other paid content require the relevant valid license. Studio is included with Serakki and is not sold separately. Browser Studio access requires the corresponding entitlement on your account; playing a different Serapack does not, by itself, grant that access. A desktop or store purchase includes hosted access only where expressly stated in its offer. Browser access requirements do not remove the Studio entitlement included with a lawfully obtained desktop full-game edition.
+The hosted Hub, Game and Studio applications are also subject to the [Terms of Service](https://serakki.dev/legal/terms), which govern accounts and hosted access. Where offered, browser play, cloud saves and hosted Studio storage are supplementary functions provided without an additional charge. A software license does not promise unlimited hosted resources or cloud operation for the duration of that license. Hosted functions may be limited, suspended or discontinued under the Terms of Service, subject to express commitments and mandatory law.
+
+A Serakki account is free. Individual Serapacks retain their own access terms in either runtime: Mini is free; the full Serakki world and other paid content require the relevant valid license. Hosting without an additional fee does not make that content free. Studio is included with Serakki and is not sold separately. Browser Studio access requires the corresponding entitlement on your account; playing a different Serapack does not, by itself, grant that access. A desktop or store purchase provides eligibility for hosted access only where expressly stated in its offer. Browser access requirements do not remove the Studio entitlement included with a lawfully obtained desktop full-game edition.
 
 The interactive Boards and limited Studio preview on my website are free to use within the functionality offered there as part of the product presentation. Using them does not grant an entitlement to the installed full game, its Studio, paid content or reuse of official assets.
 
@@ -114,6 +116,8 @@ If you obtain the Software through Steam, the Steam Subscriber Agreement and app
 ## 12. Duration and changes
 
 This license continues while you comply with this agreement and have a lawful entitlement. You may end it by stopping use and deleting your copies, without giving up rights in your own original content. For a material breach, I may terminate this license by notice, after a reasonable opportunity to remedy a breach that can be remedied, subject to mandatory law. Termination does not remove statutory remedies or authorize me to restrict an unrelated store account.
+
+A hosted-account restriction or the closure of hosted functions does not, by itself, terminate your license to use a lawfully obtained desktop copy, including its licensed content and Studio where included. Any withdrawal, refund or termination affecting that license must have its own applicable contractual or legal basis.
 
 The version you accepted governs the copy supplied under it. Publishing a revised agreement on my website does not, by itself, replace your existing agreement. Any new terms must be brought to your attention and accepted where required by law; they cannot remove non-waivable rights or retroactively revoke permissions for your existing copy.
 

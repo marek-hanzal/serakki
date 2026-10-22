@@ -5,18 +5,18 @@ const serakkiPresentation = match(readConfiguredOfferFn("serakki")?.amount)
 	.with(undefined, () => ({
 		offer: "Currently unavailable",
 		terms: "Serakki isn’t available to claim right now.",
-		status: "Serakki is currently unavailable. The full game includes Studio.",
+		status: "Serakki is currently unavailable. The full desktop game includes its base world and Studio.",
 	}))
 	// @PLAYTEST Review the full-game free offer and status copy at the paid transition; Mini remains free.
 	.with(0, () => ({
 		offer: "Free to claim",
 		terms: "Claim Serakki and see what you can set in motion.",
-		status: "Serakki includes the full game and Studio, available at no cost during the playtest.",
+		status: "Serakki includes the full desktop game, its base world and Studio, available at no cost during the playtest.",
 	}))
 	.otherwise(() => ({
 		offer: "Bring your own coins.",
 		terms: "Buy Serakki when you’re ready to make more trouble.",
-		status: "Serakki includes the full game and Studio.",
+		status: "Serakki includes the full desktop game, its base world and Studio.",
 	}));
 
 const playActions = [
@@ -56,7 +56,7 @@ export const homeProductFacts = {
 			pitch: "Follow the story. Wander off the path.",
 			description:
 				"A complete, self-contained adventure. Uncover its lore, play with its creatures and objects, and see what happens when you try the unexpected.",
-			included: "One whole adventure, from beginning to end.",
+			included: "One whole adventure, including the free desktop edition.",
 			offer: "Your welcome gift.",
 			terms: "Claim it for free after signing up. No Serakki purchase needed.",
 		},
@@ -65,11 +65,17 @@ export const homeProductFacts = {
 			pitch: "A world to play. Rules to play with.",
 			description:
 				"Explore dungeons, meet creatures and put a living world’s resources to work. Build an economy, follow your curiosity, then make worlds of your own in Studio.",
-			included: "The full game + Studio for creating worlds.",
+			included: "The full desktop game, its base world + Studio for creating worlds.",
 			offer: serakkiPresentation.offer,
 			terms: serakkiPresentation.terms,
 		},
 	} as const,
+	hosting: {
+		included:
+			"Browser play, remote saves and online Studio storage are supplementary services at no additional fee. Paid worlds and content still need the same licence wherever you play.",
+		availability:
+			"Hosting may be limited, suspended or retired under the Terms of Service. Ending hosting alone does not end lawful use of desktop copies you have obtained.",
+	},
 	experienceFeatures: [
 		{
 			title: "Follow more than a recipe.",
@@ -94,7 +100,8 @@ export const homeProductFacts = {
 			"More Serapacks could follow: free additions, DLC sold separately and worlds shared by other players. The next chapters aren’t written yet.",
 	},
 	studio: {
-		context: "Included with Serakki. Make worlds, creatures and the rules between them.",
+		context:
+			"Desktop Studio is included with Serakki. Make worlds, creatures and the rules between them.",
 		invent: "Creatures, recipes, art and music. Decide what reacts to what.",
 		play: "Edit a rule, try it on the Board, see what changes. Keep experimenting.",
 		share: "Pass your creations to other Serakki players. Custom worlds belong to the full game; Mini plays its own adventure.",

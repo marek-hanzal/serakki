@@ -2,11 +2,11 @@
 
 <!-- @PLAYTEST Review phase access, account closure and reset provisions at the Early Access transition. -->
 
-Version: 2026-10-22
+Version: 2026-10-22.1
 
 Applies when presented and accepted as described below. Publishing this document does not establish acceptance or replace an agreement you have already accepted.
 
-> A Serakki account is free. The browser Game has no separate access fee; individual Serapacks may be free or require their own valid license. Mini is a free Serapack. The full Serakki world requires its own license. Studio is included with Serakki; browser access requires the corresponding Studio entitlement on your account. The Playtest Terms cover free access to the complete desktop and cloud product during the announced playtest and continued use of obtained desktop playtest builds afterwards. Your original content remains yours. These terms concern the hosted service; the application license and your purchase terms retain their own scope.
+> A Serakki purchase licenses the desktop game, its included Studio and the content stated in its offer. Browser play, cloud saves and hosted Studio storage, where offered, supplement that license without an additional charge and are subject to resource limits, suspension and service-closure conditions. Hosting without an additional fee does not make paid content free. Mini itself is free; its browser hosting is also supplementary. The Playtest Terms cover free access to the complete product during the announced playtest and continued use of obtained desktop playtest builds afterwards. Your original content remains yours. Mandatory rights and express purchase commitments remain binding.
 
 ## 1. Who provides the service
 
@@ -30,7 +30,7 @@ Provide an email address you control and keep the information needed to operate 
 
 You are responsible for your own use and for people you authorize to act through your account. This does not make you automatically responsible for unauthorized activity outside your reasonable control or remove my security obligations. An agent acting on your behalf receives no permissions beyond your own.
 
-## 3. Free access and licensed products
+## 3. Software licenses and supplementary hosted access
 
 Creating and maintaining an account is free. The browser Game has no separate access fee. Access to a particular Serapack depends on that Serapack's offered terms and your entitlement:
 
@@ -38,6 +38,10 @@ Creating and maintaining an account is free. The browser Game has no separate ac
 - The full Serakki world requires its own valid license.
 - Other official Serapacks or DLC may be free or require separate licenses, as stated in their offers.
 - Studio is included with Serakki and is not sold separately. Browser access requires the corresponding Studio entitlement on your account; owning a different Serapack does not, by itself, grant Studio access.
+
+A base Serakki purchase licenses the full desktop Game, its included Studio and the acquired game content. Where offered, browser play, cloud saves and hosted Studio storage are optional supplementary functions provided without an additional charge. There is no separate cloud subscription or automatic recurring charge. The same content license is required whether you use the content in the browser or on desktop; hosting without an additional fee does not turn a paid Serapack into free content.
+
+Supplementary hosting is subject to the reasonable resource limits and restrictions below, and may be discontinued under section 10. It is not a promise of unlimited storage, processing or transfer, or hosted operation for the duration of a software license. Mini is free in its own right, including its desktop edition; its browser hosting has the same supplementary status. These distinctions do not exclude mandatory consumer rights or override a hosted commitment expressly included in an accepted offer.
 
 During the announced playtest, the Playtest Terms grant permission to use Mini, the full Serakki game and its world, and Studio, on desktop and in the cloud without a purchase. This specific grant supplies the required playtest permissions. Cloud playtest access ends with the playtest; obtained desktop playtest builds may be kept and used afterwards, without further voluntary support, under the EULA and Playtest Terms.
 
@@ -72,10 +76,14 @@ Use the Service lawfully and within the permissions granted to your account. In 
 - Access, change or disclose another user's private data without authorization.
 - Upload material you have no right to use, unlawful content or malicious code.
 - Attack, overload or deliberately disrupt the Service, or evade its technical usage limits.
+- Use hosted storage or delivery as general-purpose file hosting, a public download mirror or a transfer service unrelated to your permitted Serakki use.
+- Use multiple accounts, automated requests or repeated bulk transfers to evade restrictions or create a manifestly disproportionate load on storage, processing or bandwidth.
 - Circumvent authentication, license checks or product restrictions, except where mandatory law expressly permits an activity.
 - Use the Service to redistribute protected applications or assets, or sell or monetize community Serapacks or access to them contrary to the EULA.
 
 These restrictions do not prohibit lawful inspection, interoperability work, supported authoring or other rights preserved by the EULA or mandatory law. Report suspected security problems or unlawful content to support@serakki.dev; do not expose other users' data to demonstrate a problem.
+
+Hosted functions may have reasonable technical limits on requests, storage, uploads and transfers to protect availability, security and operating costs. Material limits must be explained before the affected use or purchase, and later changes follow section 7. Normal gameplay, supported Studio authoring and permitted agents are not abuse merely because they use resources or automation. A resource limit can still apply to legitimate activity; an immediate protective restriction follows section 9.
 
 ## 7. Features, availability and changes
 
@@ -95,15 +103,21 @@ For a purchase from a third-party store, that seller's purchase and refund proce
 
 ## 9. Restriction and suspension
 
-I may restrict the affected access where reasonably necessary to address a material breach of these terms, suspected account compromise, unlawful content, a serious security risk or a legal obligation. Restrictions must be proportionate to the issue. Where practicable and lawful, I will explain the reason and give you a reasonable opportunity to remedy a breach that can be remedied before terminating access. An urgent security or legal issue may require immediate action.
+I may restrict the affected hosted functions or suspend an account where reasonably necessary to address a material breach of these terms, suspected account compromise, unlawful content, a serious security risk or a legal obligation. I may act immediately, before contacting you, where there are reasonable grounds to believe that activity is causing or threatens serious disruption, unauthorized access, or substantial avoidable infrastructure costs. This includes suspected abuse of requests, storage or transfers. A protective suspension allows investigation; it does not, by itself, establish that you deliberately breached these terms.
+
+Restrictions must be proportionate in scope and duration. I will explain the reason and how to request review as soon as reasonably practicable, unless disclosure is legally prohibited or would materially compromise security or the investigation. Where practicable and lawful, I will give you a reasonable opportunity to remedy a breach that can be remedied before permanently terminating hosted access. I will review a protective restriction and lift it when its grounds no longer justify it, unless another lawful basis for restriction applies.
 
 You may contact support@serakki.dev to contest a restriction, correct mistaken account or license information, or exercise your legal rights. I will review the relevant circumstances. Suspension does not authorize confiscating your original content, revoking an unrelated store account or refusing remedies required by law.
+
+A hosted restriction does not, by itself, cancel a separate lawful desktop license. An account suspension may block ordinary download and export controls; contact support@serakki.dev to exercise any surviving download or content-retrieval rights. I may provide a secure alternative without restoring unrestricted hosted access. Data retention and deletion remain separate from suspension and follow section 10 and the Privacy Policy.
 
 ## 10. Closing an account, service closure and stored data
 
 You may request account closure at support@serakki.dev, or through an account control where one is offered. I may need proportionate verification to protect your account. Before requesting closure, retrieve content you want to keep through any available export function or contact me about applicable retrieval rights. Closing an account ends its hosted access and can prevent use of account-linked products; it does not, by itself, waive a refund claim or terminate a separate desktop license.
 
-Outside the announced playtest, I will give reasonable advance notice before a planned permanent closure of the Service or a material hosted product, explain the effect on access and stored content, and provide a reasonable opportunity to retrieve content where applicable. A legal prohibition or urgent security issue may prevent advance notice. Any outstanding paid commitments, required refunds and statutory retrieval rights must still be addressed. A permanent software or content license is not an unrestricted guarantee that cloud infrastructure will run forever, and this clause does not cancel a hosted duration expressly promised at purchase.
+I may discontinue supplementary hosted functions for technical, security, legal or financial-viability reasons. Outside the announced playtest, I will give reasonable advance notice before a planned permanent closure of the Service or a material hosted product, explain the effect on access and stored content, and provide a reasonable opportunity to retrieve content where applicable. A legal prohibition or urgent security issue may prevent advance notice. Any outstanding paid commitments, required refunds and statutory retrieval rights must still be addressed. A permanent software or content license is not a guarantee that cloud infrastructure will run forever, and this clause does not cancel a hosted duration expressly promised at purchase.
+
+For such a planned closure outside the playtest, where your desktop license remains valid, I will provide a reasonable opportunity to obtain the desktop edition and licensed content covered by your purchase and retrieve your stored content, through available functions or an appropriate support arrangement. Closure does not, by itself, end your right to use lawfully obtained desktop copies. It does not grant new content or promise that cloud data will work with a different software version or runtime.
 
 Account data, projects and saves are retained and deleted according to the purposes and criteria in the Privacy Policy. Data no longer needed for the Service is deleted, subject to lawful backup, security, record-keeping and legal-claim needs. Neither account closure nor license expiry guarantees immediate erasure from every provider backup. I do not take ownership of your content when access ends. Where the law requires me to make content available after termination, I will do so without charge, within a reasonable period and in the required commonly used, machine-readable format.
 

@@ -1,5 +1,6 @@
 import { homeProductFacts } from "../constant/homeProductFacts";
 import { Coins, Gift } from "lucide-react";
+import { Link } from "@tanstack/react-router";
 
 /** The short comparison explains today's two offers; future worlds belong to the Studio story. */
 export function OnlineInvitation() {
@@ -59,6 +60,19 @@ export function OnlineInvitation() {
 					);
 				})}
 			</div>
+			<p className="mt-[24px] mb-0 text-[17px] leading-[1.6] text-panel-text">
+				{homeProductFacts.hosting.included}
+			</p>
+			<p className="mt-[12px] mb-0 text-[17px] leading-[1.6] text-panel-text">
+				{homeProductFacts.hosting.availability}{" "}
+				<Link
+					to="/legal/terms"
+					className="text-accent underline"
+				>
+					Read the Terms of Service
+				</Link>
+				.
+			</p>
 		</section>
 	);
 }

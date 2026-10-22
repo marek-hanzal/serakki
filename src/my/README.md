@@ -193,7 +193,15 @@ inactive and unpriced offers remain unavailable. No catalog request or new cache
 is involved. The offer presents the
 base economy game, base Serapack, Studio and desktop access separately from possible
 future free additions, separately purchased DLC and creator-dependent community
-content. [`MySerakkiHome`](ui/MySerakkiHome.tsx) integrates the official collection:
+content. Claim and Home copy distinguish the full desktop Game, included Studio and
+acquired content from supplementary browser play, remote saves and hosted Studio
+storage at no additional fee. Paid content requires the same licence in either
+runtime. Their Terms links explain hosting limits, suspension and retirement;
+ending hosting alone does not end lawful use of obtained desktop copies. Mini's
+Claim and Home retain Mini's own free desktop licence and explain the same
+supplementary status for its browser play and remote saves. These statements add no
+future-content promise and leave the free playtest and its account reset unchanged.
+[`MySerakkiHome`](ui/MySerakkiHome.tsx) integrates the official collection:
 all published Public and Premium packs remain visible in three columns, with the
 base Serakki Game first and Mini second. Names and covers come only from CDN
 pack metadata. Read-only cards retain missing-access games without a Play link;

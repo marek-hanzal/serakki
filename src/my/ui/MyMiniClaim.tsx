@@ -1,4 +1,5 @@
 import { ArrowDown, ArrowRight, MousePointer2, Sparkle, Sparkles } from "lucide-react";
+import { Link } from "@tanstack/react-router";
 import { readWebsiteImageSourceFn } from "~/site-playground/fn/readWebsiteImageSourceFn";
 import { PrimaryButton } from "~/ui/ui/PrimaryButton";
 import { LinkButton } from "~/ui/ui/LinkButton";
@@ -51,7 +52,9 @@ export function MyMiniClaim(props: Omit<useMyGameClaimController.Props, "license
 								{available ? "Claim Mini" : unavailableLabel}{" "}
 								<ArrowRight className="size-6 shrink-0" />
 							</PrimaryButton>
-							<p className="mt-5 text-sm text-subtle">Your welcome gift</p>
+							<p className="mt-5 text-sm text-subtle">
+								Free, including the desktop edition.
+							</p>
 						</div>
 						<div className="relative isolate flex h-80 flex-col items-center justify-center">
 							<div className="pointer-events-none absolute inset-0 -z-1 rounded-full bg-accent/10 blur-3xl" />
@@ -198,7 +201,17 @@ export function MyMiniClaim(props: Omit<useMyGameClaimController.Props, "license
 							Your next discovery starts here.
 						</h2>
 						<p className="mt-4 text-base text-muted">
-							Add Serakki Mini to your games and see where it takes you.
+							Mini is free, including its desktop edition. Browser play and remote
+							saves are supplementary services at no additional fee; they may be
+							limited, suspended or retired under the{" "}
+							<Link
+								to="/legal/terms"
+								className="text-accent underline"
+							>
+								Terms of Service
+							</Link>
+							. Ending hosting alone does not end lawful use of Mini you have
+							downloaded.
 						</p>
 						<PrimaryButton
 							className={`mt-8 w-84 ${claimActionClassName}`}

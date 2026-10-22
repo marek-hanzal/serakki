@@ -40,6 +40,15 @@ belong to their route heads. Offer copy focuses on what the player receives and
 can do, rather than repeating author-gives framing. The adventure invitation heading is shared
 by desktop, mobile, public metadata and generated Markdown.
 
+The existing comparison states that Mini is free including its desktop edition,
+and that Serakki licenses the full desktop Game, its base world and included Studio.
+The shared hosting copy distinguishes supplementary browser play, remote saves and
+hosted Studio storage at no additional fee from the content licence required in
+either runtime. Both document layouts and generated homepage references explain
+hosting limits, suspension and retirement under the Terms, without ending lawful
+use of obtained desktop copies merely because hosting ends. Future DLC remains
+outside the base-game promise; playtest access and its reset retain the Playtest Terms.
+
 Website media preparation also publishes the OTP mail's decorative
 [Portal](../authentication-mail/constant/AuthMailArtwork.ts) as a transparent PNG.
 It derives from its authored Serakki Web role; email clients may omit the

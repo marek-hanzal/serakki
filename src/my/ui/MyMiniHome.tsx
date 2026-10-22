@@ -1,4 +1,5 @@
 import { ArrowRight } from "lucide-react";
+import { Link } from "@tanstack/react-router";
 import { DesktopDownloads } from "~/desktop-download/ui/DesktopDownloads";
 import { ArtworkCardLink } from "~/ui/ui/ArtworkCardLink";
 import { MyDiscordCard } from "./MyDiscordCard";
@@ -54,6 +55,18 @@ export function MyMiniHome({
 					/>
 					<MyDiscordCard />
 				</div>
+				<p className="mt-8 text-sm leading-relaxed text-muted">
+					Mini is free, including its desktop edition. Browser play and remote saves are
+					supplementary services at no additional fee; they may be limited, suspended or
+					retired under the{" "}
+					<Link
+						to="/legal/terms"
+						className="text-accent underline"
+					>
+						Terms of Service
+					</Link>
+					. Ending hosting alone does not end lawful use of Mini you have downloaded.
+				</p>
 				{hasDesktopAccess ? (
 					<section
 						className="mt-12 border-t border-line pt-8"

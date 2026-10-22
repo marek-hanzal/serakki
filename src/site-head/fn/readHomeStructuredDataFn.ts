@@ -76,11 +76,11 @@ export function readHomeStructuredDataFn() {
 				...mini,
 				name: "Serakki Mini",
 				url,
-				description: homeProductFacts.comparison.mini.description,
+				description: `${homeProductFacts.comparison.mini.description} ${homeProductFacts.comparison.mini.included}`,
 				image: new URL(siteImages.miniImagePath.slice(1), siteImages.assetBaseUrl).href,
 				creator,
 				applicationCategory: "GameApplication",
-				operatingSystem: "Desktop web browser",
+				operatingSystem: "Windows, macOS, Linux, desktop web browser",
 				isAccessibleForFree: true,
 				offers: {
 					"@type": "Offer",
@@ -96,6 +96,8 @@ export function readHomeStructuredDataFn() {
 				url,
 				description: [
 					homeProductFacts.experienceStatus,
+					homeProductFacts.hosting.included,
+					homeProductFacts.hosting.availability,
 					...homeProductFacts.experienceFeatures.map(
 						(feature) => `${feature.title}: ${feature.description}`,
 					),

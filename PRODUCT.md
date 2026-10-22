@@ -32,6 +32,30 @@ Owning Serakki provides:
 Studio is the product name for the authoring tools. DLC is additional game
 content; paid DLC is purchased separately from Serakki.
 
+## Software licence and supplementary hosting
+
+The base Serakki purchase licenses the full desktop Game, its included Studio and
+the acquired game content. It provides the capabilities listed above; it does not
+include separately priced DLC or promise that future content will be released.
+
+Where offered, browser play, cloud saves and hosted Studio storage supplement
+that licence without an additional charge. There is no separate cloud purchase
+or subscription. Hosting without an additional fee does not make paid Serapacks
+free: the same content entitlement applies whichever runtime the player uses.
+Hosting is subject to the Terms of Service, reasonable resource limits, abuse
+controls and service-closure conditions. It is not a promise of unlimited storage
+or transfer, or cloud operation for the lifetime of the software licence.
+
+Mini itself is free on desktop and, while offered, in the browser. Its hosted
+functions have the same supplementary status. Ending hosted access does not, by
+itself, end lawful use of an already obtained desktop copy of either edition.
+Refunds, withdrawal and lawful licence termination retain their separate effects.
+The free playtest and its hard reset remain governed by the Playtest Terms.
+
+The offer, checkout and player-facing descriptions must communicate this scope
+before purchase. These commercial distinctions do not exclude mandatory consumer
+rights or, by themselves, establish a withdrawal exception for browser use.
+
 ## Features
 
 Native Stripe Product Features express the included capabilities. Mini provides

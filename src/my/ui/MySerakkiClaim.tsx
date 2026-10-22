@@ -1,4 +1,5 @@
 import { ArrowDown, ArrowRight, Clock3, Sparkles } from "lucide-react";
+import { Link } from "@tanstack/react-router";
 import { readWebsiteImageSourceFn } from "~/site-playground/fn/readWebsiteImageSourceFn";
 import { readConfiguredOfferFn } from "~/stripe/fn/readConfiguredOfferFn";
 import { useMyGameClaimController } from "./useMyGameClaimController";
@@ -142,9 +143,9 @@ export function MySerakkiClaim(props: Omit<useMyGameClaimController.Props, "lice
 							<span className="italic text-accent">Ready to explore.</span>
 						</h2>
 						<p className="mx-auto mt-6 max-w-128 text-lg leading-relaxed text-muted">
-							Your access includes the complete economy game and its base Serapack. A
-							world to get absorbed in, with its own resources, recipes and decisions
-							to work through.
+							Your licence covers the full desktop Game, its base Serapack and Studio.
+							A world to get absorbed in, with its own resources, recipes and
+							decisions to work through.
 						</p>
 					</header>
 					<div className="mt-16 grid grid-cols-2 items-center gap-16">
@@ -185,13 +186,25 @@ export function MySerakkiClaim(props: Omit<useMyGameClaimController.Props, "lice
 								Build your own, too.
 							</h3>
 							<p className="mt-5 text-base leading-relaxed text-muted">
-								Studio is included. Take the same foundations and use them to create
-								your own Serapacks, shaping the objects, places and interactions
-								that make a game yours.
+								Desktop Studio is included. Take the same foundations and use them
+								to create your own Serapacks, shaping the objects, places and
+								interactions that make a game yours.
 							</p>
 							<p className="mt-4 text-base leading-relaxed text-muted">
-								You can play Serakki in your browser or take the desktop edition
-								offline. Both are included.
+								Browser play, remote saves and online Studio storage are
+								supplementary services at no additional fee. Paid worlds and content
+								still need the same licence wherever you play.
+							</p>
+							<p className="mt-4 text-base leading-relaxed text-muted">
+								Hosting may be limited, suspended or retired under the{" "}
+								<Link
+									to="/legal/terms"
+									className="text-accent underline"
+								>
+									Terms of Service
+								</Link>
+								. Ending hosting alone does not end lawful use of desktop copies you
+								have obtained.
 							</p>
 						</div>
 						<div className="relative isolate grid h-80 place-items-center">
