@@ -1,12 +1,12 @@
-import { mkdtempSync, rmSync, utimesSync, writeFileSync } from "node:fs";
+import { mkdtempSync, renameSync, rmSync, utimesSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import * as NodeServices from "@effect/platform-node/NodeServices";
 import { it } from "@effect/vitest";
-import { Effect } from "effect";
+import { Effect, Exit, FileSystem } from "effect";
 import { expect } from "vitest";
 import { readGameDiagnosticLogSessionFx } from "~/game-incident/fx/readGameDiagnosticLogSessionFx";
-import { DiagnosticLogFiles } from "~shared/DiagnosticLogMetadata";
+import { DiagnosticLogFiles, DiagnosticLogMaxArchives } from "~shared/DiagnosticLogMetadata";
 
 const sessionLines = (sessionId: string) =>
 	[
@@ -47,7 +47,7 @@ const sessionLines = (sessionId: string) =>
 		.join("\n") + "\n";
 
 it.effect(
-	"selects the newest failed session after downloaded archives receive identical mtimes",
+	"keeps archive chronology and rejects a live rotation before selecting a failed session",
 	() =>
 		Effect.scoped(
 			Effect.gen(function* () {
@@ -70,6 +70,18 @@ it.effect(
 						`${DiagnosticLogFiles.session}.1`,
 						"older",
 					],
+					[
+						`${DiagnosticLogFiles.session}.2`,
+						"older-2",
+					],
+					[
+						`${DiagnosticLogFiles.session}.3`,
+						"older-3",
+					],
+					[
+						`${DiagnosticLogFiles.session}.4`,
+						"older-4",
+					],
 				]) {
 					const path = join(directory, filename);
 					writeFileSync(path, sessionLines(sessionId));
@@ -81,9 +93,67 @@ it.effect(
 				}).pipe(Effect.provide(NodeServices.layer));
 				expect(session.identity.sessionId).toBe("newer");
 				expect(session.source).toMatchObject({
-					fileCount: 2,
+					fileCount: 5,
 					issues: [],
 				});
+				const fileSystem = yield* FileSystem.FileSystem.pipe(
+					Effect.provide(NodeServices.layer),
+				);
+				let rotated = false;
+				const changed = yield* Effect.exit(
+					readGameDiagnosticLogSessionFx({
+						input: directory,
+						requestedSessionId: "older-3",
+					}).pipe(
+						Effect.provideService(FileSystem.FileSystem, {
+							...fileSystem,
+							readFileString: (path, encoding) =>
+								fileSystem.readFileString(path, encoding).pipe(
+									Effect.tap(() =>
+										Effect.sync(() => {
+											if (rotated) return;
+											rotated = true;
+											for (
+												let archive = DiagnosticLogMaxArchives - 1;
+												archive > 0;
+												archive--
+											)
+												renameSync(
+													join(
+														directory,
+														`${DiagnosticLogFiles.session}.${archive}`,
+													),
+													join(
+														directory,
+														`${DiagnosticLogFiles.session}.${archive + 1}`,
+													),
+												);
+											renameSync(
+												join(directory, DiagnosticLogFiles.session),
+												join(directory, `${DiagnosticLogFiles.session}.1`),
+											);
+											writeFileSync(
+												join(directory, DiagnosticLogFiles.session),
+												"",
+											);
+										}),
+									),
+								),
+						}),
+					),
+				);
+				expect(rotated).toBe(true);
+				expect(changed).toSatisfy(Exit.isFailure);
+				if (Exit.isFailure(changed))
+					expect(String(changed.cause)).toContain(
+						"Diagnostic logs changed while being read",
+					);
+				const stable = yield* readGameDiagnosticLogSessionFx({
+					input: directory,
+					requestedSessionId: "older-3",
+				}).pipe(Effect.provideService(FileSystem.FileSystem, fileSystem));
+				expect(stable.identity.sessionId).toBe("older-3");
+				expect(stable.source.fileCount).toBe(5);
 			}),
 		),
 );

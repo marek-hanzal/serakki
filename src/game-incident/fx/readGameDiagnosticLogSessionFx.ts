@@ -1,4 +1,4 @@
-import { Effect, FileSystem } from "effect";
+import { Effect, FileSystem, Option } from "effect";
 import { join } from "node:path";
 import { parseGameDiagnosticLogLineFn } from "~/game-incident/fn/parseGameDiagnosticLogLineFn";
 import { readGameDiagnosticSessionFn } from "~/game-incident/fn/readGameDiagnosticSessionFn";
@@ -46,7 +46,15 @@ const readDiagnosticLogPathsFx = Effect.fn("readDiagnosticLogPathsFx")(function*
 	return paths;
 });
 
-/** Reads rotating current-format JSONL into one failed diagnostic session. */
+const isSameDiagnosticFileFn = (before: FileSystem.File.Info, after: FileSystem.File.Info) =>
+	before.type === after.type &&
+	before.dev === after.dev &&
+	Option.getOrUndefined(before.ino) === Option.getOrUndefined(after.ino) &&
+	before.size === after.size &&
+	Option.getOrUndefined(before.mtime)?.getTime() ===
+		Option.getOrUndefined(after.mtime)?.getTime();
+
+/** Reads one stable observed set of rotating JSONL into a failed diagnostic session. */
 export const readGameDiagnosticLogSessionFx = Effect.fn("readGameDiagnosticLogSessionFx")(
 	function* ({
 		input,
@@ -57,16 +65,49 @@ export const readGameDiagnosticLogSessionFx = Effect.fn("readGameDiagnosticLogSe
 	}) {
 		const fileSystem = yield* FileSystem.FileSystem;
 		const paths = yield* readDiagnosticLogPathsFx(input);
-		const records: GameDiagnosticLogRecord[] = [];
-		const issues: GameDiagnosticSourceIssue[] = [];
-		for (const [fileIndex, path] of paths.entries()) {
-			const content = yield* fileSystem
+		const readFileInfoFx = (path: string, fileIndex: number) =>
+			fileSystem.stat(path).pipe(
+				Effect.mapError(
+					(cause) =>
+						new Error(`Could not inspect diagnostic input file ${fileIndex + 1}.`, {
+							cause,
+						}),
+				),
+			);
+		const before = yield* Effect.forEach(paths, readFileInfoFx);
+		const contents = yield* Effect.forEach(paths, (path, fileIndex) =>
+			fileSystem
 				.readFileString(path)
 				.pipe(
 					Effect.mapError(
 						() => new Error(`Could not read diagnostic input file ${fileIndex + 1}.`),
 					),
-				);
+				),
+		);
+		// CLI and the live writer are separate processes; reused names cannot admit a mixed history.
+		const changedInputFx = Effect.fail(
+			new Error(
+				"Diagnostic logs changed while being read. Run the command again or use an exported snapshot.",
+			),
+		);
+		const afterPaths = yield* readDiagnosticLogPathsFx(input);
+		if (
+			paths.length !== afterPaths.length ||
+			paths.some((path, index) => path !== afterPaths[index])
+		)
+			return yield* changedInputFx;
+		const after = yield* Effect.forEach(paths, readFileInfoFx);
+		if (
+			before.some((info, index) => {
+				const next = after[index];
+				return next === undefined || !isSameDiagnosticFileFn(info, next);
+			})
+		)
+			return yield* changedInputFx;
+
+		const records: GameDiagnosticLogRecord[] = [];
+		const issues: GameDiagnosticSourceIssue[] = [];
+		for (const [fileIndex, content] of contents.entries()) {
 			for (const [lineIndex, source] of content.split(/\r?\n/).entries()) {
 				if (source.trim().length === 0) continue;
 				const result = parseGameDiagnosticLogLineFn({
