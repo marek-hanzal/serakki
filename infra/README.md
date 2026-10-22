@@ -445,10 +445,10 @@ output exposes applied IDs by license. No old configuration shape is accepted.
 
 Each Product also declares a `discounts` map keyed by stable promotion names and
 one selected `discount` key, or `null` for regular pricing. Serakki prepares
-`early-birds` at 75% and `early-access` at 25% for later use. During playtest,
+`early-access` at 25% for later use. During playtest,
 Serakki has `discount: null` and `price: 0`, just like Mini. At the paid
 transition, its `price` will be changed to 2400 euro cents and a promotion selected,
-yielding €6 or €18. `stripe_coupon.license["<license>/<discount>"]` prepares each native
+yielding €18. `stripe_coupon.license["<license>/<discount>"]` prepares each native
 Coupon with exact Product scope and no global redemption cap. Prepared Coupons retain
 their identity when the selector changes. The `stripe_discounts` output exposes
 their applied IDs. Undefined selectors and malformed percentages fail admission.

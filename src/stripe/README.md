@@ -83,11 +83,11 @@ no separate Product. [Product scope](../../PRODUCT.md) owns what each edition gr
 
 Each Product declares named `discounts` and one `discount` key, or `null` for the
 regular price. Terraform prepares native Coupons at stable `license/discount`
-addresses, scoped to that exact applied Product ID. Serakki defines Early Birds
-75% and Early Access 25% for later use. During playtest, Serakki has explicit
+addresses, scoped to that exact applied Product ID. Serakki defines the Early Access
+25% discount for later use. During playtest, Serakki has explicit
 `price: 0` and `discount: null`, just like Mini. The paid transition
 will replace those base prices with 2400 cents and select the appropriate
-discount, yielding 600 or 1800 cents respectively. Changing the
+discount, yielding 1800 cents. Changing the
 selector preserves Product, Price and license identities. Undefined selectors,
 blank names and nonnumeric, noninteger or out-of-range percentages fail admission.
 

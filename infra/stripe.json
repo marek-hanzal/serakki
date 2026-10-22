@@ -27,10 +27,6 @@
 			"tax_code": "txcd_10201000",
 			"price": 0,
 			"discounts": {
-				"early-birds": {
-					"name": "Early Birds",
-					"percent": 75
-				},
 				"early-access": {
 					"name": "Early Access",
 					"percent": 25

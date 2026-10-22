@@ -88,7 +88,6 @@ presents its offers only in EUR.
 | --- | --- |
 | Serakki Mini | 0 |
 | Serakki: Playtest | 0 |
-| Serakki: Early Birds, 75% off | 6 |
 | Serakki: Early Access, 25% off | 18 |
 | Serakki: regular price | 24 |
 
@@ -96,7 +95,7 @@ During playtest, both editions have explicit zero prices and no selected discoun
 Participation is temporary and free, under
 [PLAYTEST.md](PLAYTEST.md), with the account reset before Early Access. Playtest,
 Early Access and release apply to the whole product, never to individual catalogue
-entries. Early Birds and Early Access discounts remain prepared for later. At the
+entries. The Early Access discount remains prepared for later. At the
 paid transition, Serakki `price` will be changed to 2400 euro cents and the appropriate
 discount selected; the regular price applies after promotions end.
 [`infra/stripe.json`](infra/stripe.json) declares one current `price` and named
