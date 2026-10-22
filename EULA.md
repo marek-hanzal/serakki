@@ -2,7 +2,7 @@
 
 <!-- @PLAYTEST Review phase access and desktop-build support clauses at closure; preserve rights already granted. -->
 
-Version: 2026-10-21
+Version: 2026-10-22
 
 Applies from the Software's first public distribution, subject to the acceptance requirements below.
 
@@ -26,7 +26,7 @@ The interactive Boards and limited Studio preview on my website are free to use 
 
 ## 2. Accepting this agreement
 
-Read this agreement before downloading, installing or using the Software. The official Mini download page provides a link to this agreement and notice that downloading signifies acceptance. By intentionally choosing a download after that notice, you accept this agreement to the extent permitted by applicable law. Where an explicit acceptance step is provided by an installer, application or store, or is legally required, acceptance occurs through that step. Merely visiting my website or receiving an unsolicited copy does not constitute acceptance.
+Read this agreement before registering for a Serakki account or downloading, installing or using the Software. Registration includes an explicit acceptance step linking to this agreement, the Terms of Service and, during the playtest, the Playtest Terms. Account-based downloads are provided after that acceptance. Where a separate acceptance step is provided by an installer, application or authorized store, acceptance occurs through that step. Merely visiting my website or receiving an unsolicited copy does not constitute acceptance.
 
 This agreement is intended to accompany the Software from its first public distribution. It binds you only when supplied and accepted as described above. Publishing it does not retroactively establish acceptance for an earlier download or replace any terms already governing your copy.
 
@@ -52,7 +52,7 @@ Except for the inspection activities above, supported features below, prior writ
 
 You must not upload, mirror, host, bundle, sell, rent, sublicense, give away or otherwise redistribute the Software, whether unchanged or modified, including Mini installers, portable archives, updates and paid content. Mini being free does not grant redistribution rights. This restriction does not prohibit your permitted personal backups, authorized store features or transfers that mandatory law requires me to allow.
 
-The official download entry point for Mini is exclusively https://serakki.dev, where the license notice is shown before downloading. To share Mini, link people to that website. Do not share direct installer or portable-archive links, or a GitHub Releases page as an alternative download entry point, because these bypass the advance notice. Hosting, including GitHub, used by download links on my website is an authorized delivery channel. Obtain the desktop full game from me, through Steam or another distributor expressly authorized by me. Obtaining a copy elsewhere does not establish acceptance or grant permissions beyond this agreement or mandatory law.
+The official download entry point for Mini is exclusively https://serakki.dev. To share Mini, link people to that website so they receive the applicable registration and legal information. Do not share direct installer or portable-archive links, or a GitHub Releases page as an alternative download entry point, because these bypass the official entry process. Hosting, including GitHub, used by download links on my website is an authorized delivery channel. Obtain the desktop full game from me, through Steam or another distributor expressly authorized by me. Obtaining a copy elsewhere does not establish acceptance or grant permissions beyond this agreement or mandatory law.
 
 ## 6. Community Serapacks, your content and supported tools
 
@@ -121,6 +121,6 @@ The version you accepted governs the copy supplied under it. Publishing a revise
 
 This agreement is governed by the laws of the Czech Republic. If you are a consumer, this choice does not deprive you of mandatory protections available under the law that would otherwise apply, including applicable protections in your country of habitual residence. Disputes may be brought before any court competent under applicable law. This agreement does not require mandatory arbitration or waive access to courts or applicable out-of-court consumer dispute procedures.
 
-For eligible consumer disputes with me arising from a purchase or paid service that remain unresolved after you contact me, you may seek out-of-court resolution through the Czech Trade Inspection Authority (Česká obchodní inspekce, ČOI), Štěpánská 44, 110 00 Praha 1, Czechia. Information and the submission process are available at https://coi.gov.cz/informace-o-adr/. For a dispute with a store as the seller, use the process applicable to that seller. This does not affect your right to go to court.
+For eligible consumer disputes with me arising from a purchase or paid service that remain unresolved after you contact me, you may seek out-of-court resolution through the Czech Trade Inspection Authority (Česká obchodní inspekce, ČOI), Gorazdova 1969/24, 120 00 Praha 2, Czechia. Information and the submission process are available at https://coi.gov.cz/informace-o-adr/. For a dispute with a store as the seller, use the process applicable to that seller. This does not affect your right to go to court.
 
 If a provision is unlawful or unenforceable, it applies only to the extent legally permitted or is disregarded as the law requires. The remaining provisions continue to apply only insofar as they can lawfully do so. An invalid restriction does not remove the statutory right it attempted to restrict.
