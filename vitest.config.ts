@@ -21,6 +21,7 @@ const platformTests = [
 	"test/electron/CliRemovalClaim.test.ts",
 	"test/application-build/fx/stageBundledGamesFx.test.ts",
 	"test/game-config-source/fx/collectSourceFilesFx.test.ts",
+	"test/game-directory/fx/hashGameDirectoryFx.lifecycle.test.ts",
 	"test/resource-authoring/fx/withStudioResourceUploadsFx.test.ts",
 	"test/game-config-resource/fx/prepareVisualResourceFileFx.lifecycle.test.ts",
 ];

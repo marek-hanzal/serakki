@@ -10,10 +10,12 @@ export const hashGameDirectoryFx = Effect.fn("hashGameDirectoryFx")(function* (i
 	});
 	for (const resource of directory.resources) {
 		yield* Effect.tryPromise({
-			try: async () => {
+			try: async (signal) => {
 				const hash = createHash("sha256");
 				let size = 0;
-				for await (const chunk of createReadStream(resource.path)) {
+				for await (const chunk of createReadStream(resource.path, {
+					signal,
+				})) {
 					hash.update(chunk);
 					size += chunk.length;
 				}
