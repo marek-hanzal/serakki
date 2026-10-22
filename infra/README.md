@@ -26,6 +26,7 @@ deployment on successful execution. [`ARCHITECTURE.md`](../ARCHITECTURE.md) owns
 | [`app/mail.tf`](app/mail.tf), [`app/auth.tf`](app/auth.tf) | Resend registration, returned DNS, verification, restricted sending key and Auth signing secret. |
 | [`app/database.tf`](app/database.tf), [`app/functions.tf`](app/functions.tf), [`app/migration.tf`](app/migration.tf) | Database, self-hosted Better Auth API deployment/domain and migration ordering. |
 | [`stripe.json`](stripe.json), [`app/stripe.tf`](app/stripe.tf) | Product declarations and workspace-specific Stripe resources and native Feature attachments for `serakki-mini` and `serakki`. |
+| [`app/stripe-radar.tf`](app/stripe-radar.tf), [`app/stripe-tax-countries.mjs`](app/stripe-tax-countries.mjs) | Opt-in Radar tax-country list, refreshed from Stripe documentation during planning; the Block rule itself is Dashboard-owned. |
 | [`provider/neon.json`](provider/neon.json), [`provider/resend.json`](provider/resend.json), [`provider/script.json`](provider/script.json), [`provider/s3sync.json`](provider/s3sync.json) | Custom provider release tags, source commits, versions and binary SHA-256 pins. |
 | [`secrets.example.json`](secrets.example.json), `secrets.<workspace>.enc.json` | Credential names and each workspace's complete independent ciphertext; its SOPS metadata records the recipient derived from that workspace's private age identity. Secret values belong only in SOPS ciphertext/private state. |
 
@@ -495,6 +496,40 @@ Both application Products declare `tax_code: txcd_10201000`, the native category
 for downloaded games with permanent rights. This satisfies Managed Payments
 product eligibility without overriding the account policy in Checkout. The tax
 code stays out of the public catalogue DTO.
+
+### Managed Payments market restriction
+
+Workspace `radar: { seller: "CZ", live: false }` opts dev into the reviewed Czech
+seller policy. Prod has no Radar configuration and must be enabled separately at
+commercial launch ([#886](https://github.com/marek-hanzal/serakki/issues/886)).
+Verify the actual credential account/mode before applying; a list postcondition
+also checks its reported mode, but is not a credential isolation mechanism.
+
+Every normal plan reads the public [Managed Payments tax coverage Markdown](https://docs.stripe.com/payments/managed-payments/tax-compliance.md)
+through the existing Script provider, without credentials or a cached fallback.
+[`readStripeTaxCountriesFn`](../src/stripe/fn/readStripeTaxCountriesFn.ts) extracts
+the published country bullets. Country membership may change
+automatically; changed document prose or headings, malformed/duplicate lists, missing CZ or
+HTTP failures stop the plan for review. The prose digest pins the reviewed domestic
+CZ coverage and conditional Serbia note, not the country list. Serbia is excluded
+until its seller VAT condition is explicitly resolved. Other seller countries need
+their own reviewed policy before admission.
+
+Terraform maintains the `country` list `@serakki_tax_countries` and its individual
+items. Only successful apply changes Radar; saved plans retain their read snapshot,
+and a failed refresh leaves the previously applied restriction in force. This is
+plan/apply freshness, not a scheduled feed. Never manually edit this managed list.
+
+The pinned Stripe provider/API cannot configure custom rules. In the matching
+sandbox Dashboard create a **Block** rule at 100%:
+`is_missing(:billing_address_country:) OR NOT (:billing_address_country: IN @serakki_tax_countries)`.
+Review enabled Allow rules first: Allow takes precedence over Block, so an Allow
+exemption must not bypass this tax policy. Preserve the rule alias while refreshing
+membership. Re-verify this manual rule and its precedence at commercial cutover.
+Billing country is the final Checkout-declared country, not a verified physical
+location; VPN/IP, card-issuer country and Bunny/Neon geolocation do not own this
+decision. Test actual paid Managed Payments Checkout, including a country change
+within the same Session. Radar does not gate a zero-cost claim or revoke prior rights.
 
 Keep sold product identities in the declarations and set `active` to `false` when
 retiring an offer; removing a key asks Terraform to delete its resource. New prices

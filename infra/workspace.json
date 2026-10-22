@@ -2,6 +2,10 @@
 	"dev": {
 		"prefix": "serakki",
 		"domain": "serakki.dev",
+		"radar": {
+			"seller": "CZ",
+			"live": false
+		},
 		"dns_zone_id": 925582,
 		"region": "de",
 		"neon": {

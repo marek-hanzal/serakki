@@ -1,5 +1,13 @@
 # Stripe products, Customers and ownership
 
+Paid market admission belongs to the sandbox Radar Block rule and Terraform's
+[`tax-country list`](../../infra/README.md#managed-payments-market-restriction).
+The plan-time [`reader`](script/readTaxCountries.ts) and
+[`coverage policy`](fn/readStripeTaxCountriesFn.ts) admit published coverage for a
+Czech seller, excluding conditional Serbia. Checkout's final billing country owns
+the decision; browser geolocation does not. Existing purchases and free claims
+keep their existing entitlement flow. Live activation remains separate #886 work.
+
 <!-- @PLAYTEST At the paid transition replace the temporary Serakki zero prices and select a promotion; retain generic zero-cost Checkout support. -->
 
 Stripe owns product definitions and completed purchases; Terraform publishes
