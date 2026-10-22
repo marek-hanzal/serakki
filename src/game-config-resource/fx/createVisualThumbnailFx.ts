@@ -11,7 +11,10 @@ export const createVisualThumbnailFx = Effect.fn("createVisualThumbnailFx")(func
 	const bytes =
 		typeof source === "string"
 			? yield* Effect.tryPromise({
-					try: () => readFile(source),
+					try: (signal) =>
+						readFile(source, {
+							signal,
+						}),
 					catch: (cause) => cause,
 				})
 			: source;
