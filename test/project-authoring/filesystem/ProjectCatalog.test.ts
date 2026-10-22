@@ -2,8 +2,8 @@ import { ProjectCatalogSchema } from "~/project-authoring/schema/ProjectCatalogS
 import * as NodeServices from "@effect/platform-node/NodeServices";
 import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
-import { dirname, join } from "node:path";
-import { Effect, FileSystem } from "effect";
+import { basename, dirname, join } from "node:path";
+import { Effect, FileSystem, PlatformError } from "effect";
 import { afterEach, describe, expect, it } from "vitest";
 
 import { createProjectCatalogFx } from "~/project-authoring/fx/createProjectCatalogFx";
@@ -94,13 +94,43 @@ describe("filesystem Studio project catalog", () => {
 			],
 		};
 		await writeFile(catalogPath, JSON.stringify(expected));
-
-		const catalog = await Effect.runPromise(
-			createProjectCatalogFx({
-				catalogPath,
-				projectsRoot,
-			}).pipe(Effect.provide(NodeServices.layer)),
+		const native = await Effect.runPromise(
+			FileSystem.FileSystem.pipe(Effect.provide(NodeServices.layer)),
 		);
+		let rejectWrite = false;
+		const writeError = PlatformError.systemError({
+			_tag: "Unknown",
+			module: "FileSystem",
+			method: "writeFile",
+			description: "Injected partial catalog write failure",
+		});
+		const openFx = createProjectCatalogFx({
+			catalogPath,
+			projectsRoot,
+		}).pipe(
+			Effect.provideService(FileSystem.FileSystem, {
+				...native,
+				writeFile: (target, bytes, options) =>
+					Effect.gen(function* () {
+						if (
+							rejectWrite &&
+							(basename(target) === "projects.json" ||
+								basename(target) === "projects.json.pending")
+						) {
+							rejectWrite = false;
+							yield* native.writeFile(
+								target,
+								bytes.subarray(0, bytes.length / 2),
+								options,
+							);
+							return yield* Effect.fail(writeError);
+						}
+						yield* native.writeFile(target, bytes, options);
+					}),
+			}),
+			Effect.provide(NodeServices.layer),
+		);
+		const catalog = await Effect.runPromise(openFx);
 
 		expect(catalog.listFn()).toEqual([
 			{
@@ -113,6 +143,33 @@ describe("filesystem Studio project catalog", () => {
 		expect(JSON.parse(await readFile(catalogPath, "utf8"))).toEqual({
 			projects: catalog.listFn(),
 		});
+		const previous = await readFile(catalogPath);
+		const entries = catalog.listFn();
+		const externalRoot = expected.projects[0]!.root;
+		rejectWrite = true;
+		await expect(Effect.runPromise(catalog.dismissFx(externalRoot))).rejects.toMatchObject({
+			operation: "list-projects",
+			cause: {
+				operation: "replace-file",
+				cause: writeError,
+			},
+		});
+		expect(await readFile(catalogPath)).toEqual(previous);
+		expect(catalog.listFn()).toEqual(entries);
+		const reopened = await Effect.runPromise(openFx);
+		expect(reopened.listFn()).toEqual(entries);
+		await Effect.runPromise(reopened.dismissFx(externalRoot));
+		const retried = await Effect.runPromise(openFx);
+		expect(retried.listFn()).toEqual(
+			entries.map((entry) =>
+				entry.root === externalRoot
+					? {
+							...entry,
+							dismissed: true,
+						}
+					: entry,
+			),
+		);
 	});
 
 	it("rebuilds an invalid catalog from direct managed directories and forgets externals", async () => {

@@ -1,4 +1,4 @@
-import { Cause, FileSystem, Option, Path, Result } from "effect";
+import { Cause, Deferred, Exit, FileSystem, Option, Path, Result } from "effect";
 import { Effect } from "effect";
 import { ProjectCatalogEntrySchema } from "~/project-authoring/schema/ProjectCatalogEntrySchema";
 import { ProjectCatalogSchema } from "~/project-authoring/schema/ProjectCatalogSchema";
@@ -36,12 +36,22 @@ export const createProjectCatalogFx = Effect.fn("createProjectCatalogFx")(functi
 	const path = yield* Path.Path;
 	const filesystemWrite = yield* createFilesystemWriteFx();
 	const lock = `${catalogPath}.lock`;
+	const temporary = `${catalogPath}.pending`;
 	const writeJsonFx = (value: unknown) =>
-		filesystemWrite.replaceFileFx({
-			lock,
-			target: catalogPath,
-			bytes: encoder.encode(`${JSON.stringify(value, undefined, "\t")}\n`),
-		});
+		Effect.gen(function* () {
+			yield* filesystemWrite.replaceFileFx({
+				lock,
+				target: temporary,
+				bytes: encoder.encode(`${JSON.stringify(value, undefined, "\t")}\n`),
+			});
+			yield* fileSystem.rename(temporary, catalogPath);
+		}).pipe(
+			Effect.onExitIf(Exit.isFailure, () =>
+				fileSystem.remove(temporary, {
+					force: true,
+				}),
+			),
+		);
 	yield* fileSystem.makeDirectory(path.dirname(catalogPath), {
 		recursive: true,
 	});
@@ -90,45 +100,59 @@ export const createProjectCatalogFx = Effect.fn("createProjectCatalogFx")(functi
 			],
 		});
 	});
-	let catalog = yield* filesystemWrite.withLockFx(
-		lock,
-		readReconciledFx.pipe(Effect.tap(writeJsonFx)),
-	);
-
+	let catalog: ProjectCatalogSchema.Type;
 	const updateFx = (
 		updateFn: (
 			current: ReadonlyArray<ProjectCatalogEntrySchema.Type>,
 		) => ReadonlyArray<ProjectCatalogEntrySchema.Type>,
 	) =>
-		filesystemWrite
-			.withLockFx(
-				lock,
-				Effect.gen(function* () {
-					const current = yield* readReconciledFx;
-					const next = ProjectCatalogSchema.parse({
-						projects: updateFn(current.projects),
-					});
-					yield* writeJsonFx(next);
-					catalog = next;
-				}),
-			)
-			.pipe(
-				Effect.catchCause((cause) => {
-					const failure = readExactCauseFailureFn(cause);
-					if (Option.isSome(failure))
-						return Effect.fail(
-							createErrorFn(
-								"The Studio project catalog could not be saved.",
-								failure.value,
-							),
+		Effect.gen(function* () {
+			const settlement = yield* Deferred.make<void, unknown>();
+			return yield* filesystemWrite
+				.withLockFx(
+					lock,
+					Effect.gen(function* () {
+						const current = yield* readReconciledFx;
+						const next = ProjectCatalogSchema.parse({
+							projects: updateFn(current.projects),
+						});
+						yield* Effect.gen(function* () {
+							yield* writeJsonFx(next);
+							catalog = next;
+						}).pipe(
+							Effect.onExit((exit) => Deferred.done(settlement, exit)),
+							Effect.uninterruptible,
 						);
-					const error = Cause.findError(cause);
-					// Catalog callers may ignore ordinary failures; mixed causes must remain fatal.
-					return Result.isFailure(error)
-						? Effect.failCause(error.failure)
-						: Effect.die(cause);
-				}),
-			);
+					}),
+				)
+				.pipe(
+					// The joined lock race may report only interruption; retain the accepted publication's exact Cause.
+					Effect.onErrorIf(Cause.hasInterruptsOnly, () =>
+						Deferred.poll(settlement).pipe(
+							Effect.flatMap(Option.getOrElse(() => Effect.void)),
+							Effect.catchCause((cause) => Effect.die(cause)),
+						),
+					),
+				);
+		}).pipe(
+			Effect.catchCause((cause) => {
+				const failure = readExactCauseFailureFn(cause);
+				if (Option.isSome(failure))
+					return Effect.fail(
+						createErrorFn(
+							"The Studio project catalog could not be saved.",
+							failure.value,
+						),
+					);
+				const error = Cause.findError(cause);
+				// Catalog callers may ignore ordinary failures; mixed causes must remain fatal.
+				return Result.isFailure(error)
+					? Effect.failCause(error.failure)
+					: Effect.die(cause);
+			}),
+		);
+	// No catalog capability escapes before its first reconciled snapshot is published.
+	yield* updateFx((projects) => projects);
 
 	return {
 		addFx: (entry) =>
