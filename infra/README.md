@@ -39,35 +39,45 @@ Terraform takes ownership; do not replace the DNS zone.
 
 ## Desktop installers
 
-[`app/download.tf`](app/download.tf) resolves the latest published, non-prerelease
-release in the private `marek-hanzal/serakki` repository during plan. The complete
-twelve-installer matrix must have uploaded, nonempty assets with GitHub SHA-256
-digests. The plan pins asset IDs, byte lengths and hashes; apply never resolves
-`latest` again. `argc deploy` includes this publication. Deployment uses the current
-`gh auth token` credential (Contents read access), passed only to the deployment
-scripts, private Terraform state and plans; it never enters the web build or runtime.
+[`app/download.tf`](app/download.tf) consumes the ten fixed-name installers in
+`.out/release/`: macOS arm64 DMG/ZIP, Windows x64 EXE/ZIP and Linux x64 AppImage
+for Serakki and Mini. Plan requires the complete nonempty matrix and hashes the
+actual local files. No GitHub Release, token, download cache or version lookup is
+involved. `argc build-release` prepares these files from the current checkout
+without changing its version, commit or tags. `argc release <version>` first
+prepares the version and local commit/tag, then runs that same build.
 
-Mini goes to `public/download/`, Serakki to `premium/download/`, with their original
-fixed installer filenames. [`downloads.mjs`](downloads.mjs) invokes the deployment-only
-[`release-download`](../src/release-download/fx/syncReleaseDownloadsFx.ts) owner through
-the existing script provider. At apply, native Bunny SHA-256 and byte length skip
-unchanged files before any GitHub binary download, including on a fresh runner.
-Changed files stream to disposable local disk, pass SHA/length verification, then
-upload with Bunny's checksum header and require matching destination metadata.
-Retries skip already confirmed files; unrelated objects are never removed.
+`argc deploy <workspace>` always runs `build-release` before infrastructure setup
+and the complete hosted build/publication graph. It therefore publishes fresh
+Serakki and Mini installers together with current hosted content. A failed desktop
+build stops before any Terraform operation. Use an Apple Silicon Mac with Docker
+running; keep source and generated output stable until publication finishes.
 
-Each edition publishes independently and purges its six exact URLs after successful
-completion. Fixed filenames make this a non-atomic update across installers; a
-failed apply can leave some complete installers from the newer release until retry.
-Browser caches revalidate these mutable URLs. Premium retains its existing token
-requirement; Public remains public. Hub download links go through the protected `POST /api/my/download` route: fresh SQL admits the edition-specific desktop Feature before a public Mini redirect or exact-file one-hour Premium signature.
+Mini goes to `public/download/`, Serakki to `premium/download/`. Two `s3sync_files`
+resources use the existing storage providers and checkout-relative sources. The
+provider rechecks local SHA-256 before writes, retains acknowledged remote body
+identity and detects missing or changed remote files on refresh. Changed local
+hashes replace the fixed-name objects even when the application version is
+unchanged; identical acknowledged files need no upload. The first adoption from
+the former Script publisher uploads each file once to establish provider inventory.
+Unrelated objects and optional old ARM installers are retained. Each edition uses
+two upload workers; its existing provider allows one hour per request for large
+installers on local uplinks.
 
-`argc deploy-downloads dev` publishes only this Terraform slice without building or
-replacing the app/DB. Script resources record invocations rather than continuously
-reading remote objects: unchanged plans do not audit external deletions or edits.
-`argc deploy-downloads dev --repair` rechecks actual Bunny checksums and repairs
-missing/changed installers, still skipping all identical binary transfers. No public
-manifest, release history table, new zone or public GitHub mirror is involved.
+Each edition purges its five exact URLs after successful reconciliation, including
+remote drift repair. Fixed filenames make this non-atomic across installers: a
+failed apply can leave some complete newer installers until retry. Browser caches
+revalidate these mutable URLs. Premium retains its existing token requirement;
+Public remains public. Hub links go through protected `POST /api/my/download`:
+fresh SQL admits the edition-specific desktop Feature before a public Mini
+redirect or exact-file one-hour Premium signature. The Hub offers only the primary
+matrix; optional ARM packaging remains an explicit local operation.
+
+`argc deploy-downloads dev` reconciles the already prepared local installers and
+CDN purges without rebuilding or replacing the app/DB. Normal refresh repairs
+drift; no `--repair` or forced replacement is needed. Saved plans pin local hashes;
+changing their source bytes before apply fails provider admission. No public
+manifest, release history table or new storage zone is involved.
 
 `argc infra-apply dev -- <Terraform arguments>` retains the same workspace,
 credentials and backend admission for explicit saved-plan or scoped maintenance
@@ -359,7 +369,7 @@ after preparation. The guide requests beta's keys, creates its encrypted file an
 initializes/selects its Terraform workspace. Configuration and credentials are
 never inferred or cloned from dev/prod; the existing state bucket remains shared.
 
-After preparation, `deploy` performs two application Terraform apply phases:
+After the fresh desktop installer build and setup, `deploy` performs two application Terraform apply phases:
 
 1. Register/reconcile `resend_domain.mail` and `resend_api_key.auth` through a
    targeted apply. Resend owns the number and selector names of its returned DNS
@@ -382,8 +392,8 @@ command, auto-approve or `prevent_destroy` policy: inspect each Terraform plan,
 including deliberate deletions, before confirming it.
 
 `argc infra-plan <workspace>` remains read-only with respect to cloud resources.
-It requires an initialized workspace and a Stripe key, compiles the
-full graph and saves an ignored private plan/DOT graph under `.out/terraform/`.
+It requires an initialized workspace, a Stripe key and prepared `.out/release/`
+installers, compiles the full graph and saves an ignored private plan/DOT graph under `.out/terraform/`.
 The first full plan needs Resend registration from `deploy`; it does not silently
 apply mail resources. Applying a saved plan does not rebuild and requires its
 artifacts to remain unchanged; do not overwrite the shared web output before apply.

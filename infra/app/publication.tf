@@ -82,6 +82,8 @@ provider "s3sync" {
   region           = local.config.region
   access_key       = bunnynet_storage_zone.app["public"].name
   secret_key       = bunnynet_storage_zone.app["public"].password
+  # The same provider streams large desktop installers over local uplinks.
+  request_timeout_seconds = 3600
 }
 
 resource "s3sync_files" "public_assets" {
@@ -98,6 +100,8 @@ provider "s3sync" {
   region           = local.config.region
   access_key       = bunnynet_storage_zone.app["premium"].name
   secret_key       = bunnynet_storage_zone.app["premium"].password
+  # The same provider streams large desktop installers over local uplinks.
+  request_timeout_seconds = 3600
 }
 
 resource "s3sync_files" "premium_assets" {

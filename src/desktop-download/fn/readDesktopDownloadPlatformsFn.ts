@@ -23,8 +23,6 @@ export const readDesktopDownloadPlatformsFn = (edition: "mini" | "serakki") => {
 			name: "Linux · x64",
 			file: `${prefix}-linux-x64.AppImage`,
 			format: "AppImage",
-			alternativeFile: `${prefix}-linux-arm64.AppImage`,
-			alternativeLabel: "On ARM64? Get that build",
 		},
 	] as const;
 };

@@ -98,6 +98,10 @@ describe("Bunny infrastructure command admission", () => {
 			},
 		);
 		const calls = await callsFn();
+		expect(calls[0]?.args).toEqual([
+			"argc",
+			"build-release",
+		]);
 		const apply = calls
 			.filter(
 				(call) =>
@@ -158,29 +162,35 @@ describe("Bunny infrastructure command admission", () => {
 			expect(call.env.STRIPE_API_KEY).toBe("fixture-stripe-key");
 			expect(call.env.TF_VAR_stripe).toBe("fixture-stripe-key");
 			expect(call.env.TF_VAR_stripe_public).toBe("fixture-publishable-key");
-			expect(call.env.TF_VAR_github).toBe("fixture-github-read-token");
+			expect(call.env.TF_VAR_github).toBeUndefined();
 			expect(call.env.STRIPE_SECRET_KEY).toBeUndefined();
 			expect(call.env.STRIPE_PUBLIC_KEY).toBeUndefined();
 			expect(call.env.STRIPE_ACCOUNT).toBeUndefined();
 			expect(call.args.join(" ")).not.toContain("fixture-stripe-key");
 		}
 		expect(result.stdout + result.stderr).not.toContain("fixture-stripe-key");
-		expect(result.stdout + result.stderr).not.toContain("fixture-github-read-token");
 	});
 
-	it("rejects a plan before Terraform when private release authentication is unavailable", async () => {
+	it("stops dev deployment before Terraform if the fresh installer build fails", async () => {
 		await expect(
 			runFn(
-				"infra-plan",
+				"deploy",
 				[
 					"dev",
 				],
 				{
-					FAIL_GITHUB_AUTH: "1",
+					FAIL_RELEASE_BUILD: "1",
 				},
 			),
-		).rejects.toThrow();
-		expect((await callsFn()).some((call) => call.args.includes("plan"))).toBe(false);
+		).rejects.toMatchObject({
+			code: 42,
+		});
+		expect((await callsFn()).map((call) => call.args)).toEqual([
+			[
+				"argc",
+				"build-release",
+			],
+		]);
 	});
 
 	it("edits only production credentials and private identity despite the inherited workspace", async () => {

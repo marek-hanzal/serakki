@@ -13,7 +13,6 @@ export const DesktopDownloadSchema = z.templateLiteral([
 		"macos-arm64.dmg",
 		"macos-arm64.zip",
 		"linux-x64.AppImage",
-		"linux-arm64.AppImage",
 	]),
 ]);
 

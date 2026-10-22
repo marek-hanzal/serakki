@@ -1,3 +1,4 @@
+import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { chmod, copyFile, mkdir, writeFile } from "node:fs/promises";
 import { join, resolve } from "node:path";
@@ -102,6 +103,18 @@ export const prepareFixtureFn = async (root: string) => {
 		recursive: true,
 	});
 	await copyFile(resolve("Argcfile.sh"), join(root, "Argcfile.sh"));
+	await writeFile(
+		join(root, "real-argc"),
+		execFileSync(
+			"which",
+			[
+				"argc",
+			],
+			{
+				encoding: "utf8",
+			},
+		).trim(),
+	);
 	await mkdir(join(root, "infra/provider"), {
 		recursive: true,
 	});
@@ -222,6 +235,7 @@ export const prepareFixtureFn = async (root: string) => {
 		);
 	}
 	for (const tool of [
+		"argc",
 		"npm",
 		"sops",
 		"age-keygen",

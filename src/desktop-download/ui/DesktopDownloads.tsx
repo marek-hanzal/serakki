@@ -80,15 +80,17 @@ export function DesktopDownloads({ edition }: { readonly edition: "mini" | "sera
 								}
 							/>
 						</DesktopDownloadButton>
-						<div className="mt-3 px-1">
-							<DesktopDownloadButton
-								file={platform.alternativeFile}
-								className="text-xs text-muted hover:text-accent"
-							>
-								{platform.alternativeLabel}{" "}
-								<ArrowRight className="ml-1 inline size-3" />
-							</DesktopDownloadButton>
-						</div>
+						{"alternativeFile" in platform && (
+							<div className="mt-3 px-1">
+								<DesktopDownloadButton
+									file={platform.alternativeFile}
+									className="text-xs text-muted hover:text-accent"
+								>
+									{platform.alternativeLabel}{" "}
+									<ArrowRight className="ml-1 inline size-3" />
+								</DesktopDownloadButton>
+							</div>
+						)}
 					</div>
 				))}
 			</div>

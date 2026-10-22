@@ -276,20 +276,15 @@ translations_check() {
 # @cmd Prepare a local version/commit/tag and build all release installers
 # @arg version! Release version without v, for example 0.5.3
 release() {
-	local version ref commit notes answer project mode
+	local version ref commit notes answer project
 	local -a release_files=(package.json package-lock.json)
-	local -a stage_arguments
 	version=$argc_version
 	ref="v$version"
 	if [[ ! "$version" =~ ^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)(-[0-9A-Za-z-]+(\.[0-9A-Za-z-]+)*)?$ ]]; then
 		echo "Expected a release version without v, such as 0.5.3 or 0.5.3-dev.1." >&2
 		return 1
 	fi
-	if [[ "$(uname -s)_$(uname -m)" != Darwin_arm64 ]]; then
-		echo 'Local releases require an Apple Silicon Mac.' >&2
-		return 1
-	fi
-	docker info >/dev/null || return $?
+	require_release_builder || return $?
 	commit=$(git rev-parse HEAD)
 	if [[ "$(git symbolic-ref --short HEAD)" != main || -n "$(git status --porcelain)" ]]; then
 		echo "Start a release from a clean main checkout." >&2
@@ -341,6 +336,27 @@ release() {
 	if ! git show-ref --verify --quiet "refs/tags/$ref"; then
 		git tag "$ref" "$commit"
 	fi
+	build-release || return $?
+	if [[ "$(git rev-parse HEAD)" != "$commit" || -n "$(git status --porcelain)" ]]; then
+		echo 'Checkout changed during release; discard the outputs and retry from the release commit.' >&2
+		return 1
+	fi
+	printf 'Release %s ready in %s/.out/release/\n' "$ref" "$PWD"
+}
+
+require_release_builder() {
+	if [[ "$(uname -s)_$(uname -m)" != Darwin_arm64 ]]; then
+		echo 'Local releases require an Apple Silicon Mac.' >&2
+		return 1
+	fi
+	docker info >/dev/null || return $?
+}
+
+# @cmd Build fresh Serakki and Mini installers from this checkout without changing its version
+build-release() {
+	local project mode
+	local -a stage_arguments
+	require_release_builder || return $?
 	rm -rf .out/release
 	argc build-game --project game/serakki || return $?
 	argc build-game --project game/serakki-mini || return $?
@@ -355,11 +371,7 @@ release() {
 		argc package-docker windows || return $?
 		argc package-docker linux || return $?
 	done
-	if [[ "$(git rev-parse HEAD)" != "$commit" || -n "$(git status --porcelain)" ]]; then
-		echo 'Checkout changed during release; discard the outputs and retry from the release commit.' >&2
-		return 1
-	fi
-	printf 'Release %s ready in %s/.out/release/\n' "$ref" "$PWD"
+	printf 'Installers ready in %s/.out/release/\n' "$PWD"
 }
 
 # Release starts clean; Git owns rollback of the version/stamp preparation.
@@ -1024,7 +1036,7 @@ _infra_app_exec() {
 	local workspace="$1" command
 	shift
 	command="$(printf '%q ' terraform -chdir=infra/app "$@")"
-	sops exec-env "infra/secrets.$environment.enc.json" "TF_VAR_github=\$(gh auth token) || exit; export TF_VAR_github; export TF_VAR_stripe=\$STRIPE_API_KEY TF_VAR_stripe_public=\$STRIPE_PUBLIC_KEY; unset STRIPE_SECRET_KEY STRIPE_PUBLIC_KEY STRIPE_ACCOUNT TF_WORKSPACE; ${workspace:+export TF_WORKSPACE=$workspace;} $command"
+	sops exec-env "infra/secrets.$environment.enc.json" "export TF_VAR_stripe=\$STRIPE_API_KEY TF_VAR_stripe_public=\$STRIPE_PUBLIC_KEY; unset STRIPE_SECRET_KEY STRIPE_PUBLIC_KEY STRIPE_ACCOUNT TF_WORKSPACE; ${workspace:+export TF_WORKSPACE=$workspace;} $command"
 }
 
 _infra_setup() {
@@ -1133,15 +1145,16 @@ infra-dns-import() (
 deploy() (
 	local environment
 	_infra_target deploy "$@" || return $?
+	_infra_environment
+	argc build-release || return $?
 	_infra_setup || return $?
 	# Resend returns API-owned DNS cardinality; prepare its existing resource identities first.
-	# Both phases remain Terraform plans/applies. Only the complete graph compiles content.
+	# Both phases remain Terraform plans/applies. Only the complete graph compiles hosted content.
 	_infra_app_exec "$environment" apply -target=resend_domain.mail -target=resend_api_key.auth || return $?
 	_infra_app_exec "$environment" apply
 )
 
-# @cmd Publish latest desktop installers without rebuilding the application or changing its database
-# @flag --repair Recheck actual Bunny files even when the pinned release is unchanged
+# @cmd Publish prepared .out/release installers without rebuilding the application or changing its database
 # @arg environment! Workspace configured in infra/workspace.json
 deploy-downloads() (
 	local environment _infra_dir _infra_bucket _infra_region _infra_key _infra_zone_id
@@ -1151,9 +1164,6 @@ deploy-downloads() (
 	_infra_provider_config "$_infra_dir/.terraform/providers" || return $?
 	_infra_require_secrets || return $?
 	_infra_require_backend || return $?
-	if [[ "${argc_repair:-0}" == 1 ]]; then
-		arguments+=('-replace=script_run.downloads["public"]' '-replace=script_run.downloads["premium"]')
-	fi
 	_infra_app_exec "$environment" "${arguments[@]}"
 )
 

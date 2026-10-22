@@ -15,6 +15,13 @@ const tool = basename(process.argv[1]);
 const args = process.argv.slice(2);
 const root = process.env.SERAKKI_INFRA_FIXTURE;
 
+if (tool === "argc" && args[0] === "--argc-eval") {
+	const result = spawnSync(readFileSync(join(root, "real-argc"), "utf8"), args, {
+		stdio: "inherit",
+	});
+	process.exit(result.status ?? 1);
+}
+
 if (tool === "uname") {
 	console.log(args[0] === "-m" ? "arm64" : "Darwin");
 	process.exit(0);
@@ -27,12 +34,6 @@ if (tool === "mise" && args.includes("which")) {
 if (tool === "git") {
 	appendFileSync(join(root, "git-calls.jsonl"), JSON.stringify(args) + "\n");
 	process.exit(19);
-}
-if (tool === "gh") {
-	if (process.env.FAIL_GITHUB_AUTH === "1") process.exit(1);
-	if (args.join(" ") !== "auth token") process.exit(1);
-	console.log("fixture-github-read-token");
-	process.exit(0);
 }
 
 const readSecretsFn = (file) => {
@@ -222,6 +223,9 @@ appendFileSync(
 		env,
 	}) + "\n",
 );
+
+if (tool === "argc" && args[0] === "build-release" && process.env.FAIL_RELEASE_BUILD === "1")
+	process.exit(42);
 
 if (tool === "terraform" && args.includes("apply") && process.env.FAIL_TERRAFORM_APPLY === "1")
 	process.exit(17);

@@ -385,8 +385,10 @@ preparation failure restores the original tracked checkout. An unchanged retry
 reuses its commit/tag. Release never fetches, pushes, dispatches Actions or uploads
 artifacts.
 
-Release then clears `.out/release/`, builds the Serakki and Mini game directories
-once each, and compiles each application mode once. Full Serakki stages both
+`argc build-release` builds the same complete installer matrix from the current
+checkout without changing versions, commits or tags. Release uses that command
+after version preparation. The build clears `.out/release/`, builds the Serakki and
+Mini game directories once each, and compiles each application mode once. Full Serakki stages both
 canonical games; standalone Mini stages the same Mini bytes as its sole default.
 Each mode is packaged natively for macOS arm64 and through Docker for Windows x64
 and Linux x64. The successful command leaves exactly ten distribution files:
@@ -415,10 +417,14 @@ platform files. Optional ARM packages remain explicit commands outside the prima
 release matrix.
 
 Actual installation, application launch and gameplay smoke are separate validation
-of the produced bytes; packaging success does not claim runtime proof. Signing and
-remote publication are separate operations. Terraform's existing downloads slice
-still reads GitHub Releases; switching it to `.out/release/` is not implemented by
-the local builder.
+of the produced bytes; packaging success does not claim runtime proof. Signing
+remains separate. `argc deploy dev` always runs `build-release`, then
+Terraform builds/publishes current hosted content and these fresh installers for
+both editions. `argc deploy-downloads dev` publishes only prepared `.out/release/`
+files. Terraform compares their SHA-256 and acknowledged remote identity, replaces
+changed files at the same URLs without requiring a version bump, repairs remote
+drift and requests exact CDN purges. Keep the local files unchanged through apply.
+See [`infra/README.md`](infra/README.md#desktop-installers) for publication details.
 
 [`changelog/README.md`](changelog/README.md) owns release notes;
 [`VERSION.md`](VERSION.md) owns compatibility and immutable tags.

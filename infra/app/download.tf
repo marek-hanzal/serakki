@@ -1,50 +1,52 @@
-variable "github" {
-  description = "GitHub Contents read credential for private release assets; supplied by gh auth token."
-  type        = string
-  sensitive   = true
-  nullable    = false
-}
-
 locals {
-  download_script   = abspath("${path.module}/../downloads.mjs")
-  download_revision = sha256(join("", [for source in sort(tolist(fileset("${path.module}/../../src/release-download", "**/*.ts"))) : filesha256("${path.module}/../../src/release-download/${source}")]))
   download_names = {
     for channel, edition in { public = "serakki-mini", premium = "serakki" } : channel => [
-      "${edition}-linux-arm64.AppImage", "${edition}-linux-x64.AppImage",
+      "${edition}-linux-x64.AppImage",
       "${edition}-macos-arm64.dmg", "${edition}-macos-arm64.zip",
       "${edition}-windows-x64.exe", "${edition}-windows-x64.zip",
     ]
   }
-  downloads = jsondecode(data.script_output.downloads.stdout)
+  download_files = {
+    for channel, names in local.download_names : channel => {
+      for name in names : name => {
+        source = ".out/release/${name}"
+        sha256 = filesha256("${local.source_directory}/.out/release/${name}")
+      }
+    }
+  }
   download_urls = merge([for channel, names in local.download_names : {
     for name in names : "${channel}/${name}" => "https://${bunnynet_pullzone.public[channel].name}.${bunnynet_pullzone.public[channel].cdn_domain}/download/${name}"
   }]...)
 }
 
-# Metadata only; a saved plan pins IDs, byte lengths and SHA-256 values before apply.
-data "script_output" "downloads" {
-  script            = local.download_script
-  sha256            = filesha256(local.download_script)
-  working_directory = local.source_directory
-  environment       = { GH_TOKEN = var.github }
-  stdin             = jsonencode(local.download_names)
-  timeout_seconds   = 60
+# Plan requires the complete local matrix. Apply rechecks every source hash;
+# refresh compares acknowledged remote bodies and schedules drift repairs.
+resource "s3sync_files" "download_public" {
+  provider    = s3sync.public
+  bucket      = bunnynet_storage_zone.app["public"].name
+  prefix      = "download/"
+  files       = local.download_files.public
+  concurrency = 2
+  lifecycle {
+    precondition {
+      condition     = alltrue([for file in values(local.download_files.public) : file.sha256 != sha256("")])
+      error_message = "Mini installers must be nonempty; run argc build-release first."
+    }
+  }
+  depends_on = [bunnynet_pullzone_edgerule.downloads]
 }
 
-# The native Storage checksum skips both GH GET and Bunny PUT, even without local cache/state.
-# Read is invocation-only: an external deletion is repaired by replacing this invocation.
-resource "script_run" "downloads" {
-  for_each          = local.download_names
-  script            = local.download_script
-  sha256            = filesha256(local.download_script)
-  working_directory = local.source_directory
-  timeout_seconds   = 3600
-  environment = {
-    GH_TOKEN                  = var.github
-    SERAKKI_DOWNLOAD_REVISION = local.download_revision
-    SERAKKI_DOWNLOAD_FILES    = jsonencode(local.downloads[each.key])
-    SERAKKI_DOWNLOAD_STORAGE  = "https://${bunnynet_storage_zone.app[each.key].hostname}/${bunnynet_storage_zone.app[each.key].name}/download/"
-    SERAKKI_DOWNLOAD_KEY      = bunnynet_storage_zone.app[each.key].password
+resource "s3sync_files" "download_premium" {
+  provider    = s3sync.premium
+  bucket      = bunnynet_storage_zone.app["premium"].name
+  prefix      = "download/"
+  files       = local.download_files.premium
+  concurrency = 2
+  lifecycle {
+    precondition {
+      condition     = alltrue([for file in values(local.download_files.premium) : file.sha256 != sha256("")])
+      error_message = "Serakki installers must be nonempty; run argc build-release first."
+    }
   }
   depends_on = [bunnynet_pullzone_edgerule.downloads]
 }
@@ -57,17 +59,20 @@ action "bunnynet_url_cache_purge" "download_public" {
   }
 }
 
+# The manifest hash also replaces existing purge records on first S3 Sync adoption;
+# replace_triggered_by alone reacts only to later provider updates and drift repairs.
 resource "terraform_data" "download_public_purge" {
-  for_each = toset(local.download_names.public)
+  for_each         = toset(local.download_names.public)
+  triggers_replace = sha256(jsonencode(local.download_files.public))
   lifecycle {
-    replace_triggered_by = [script_run.downloads["public"]]
+    replace_triggered_by = [s3sync_files.download_public]
     action_trigger {
       events     = [after_create]
       actions    = [action.bunnynet_url_cache_purge.download_public[each.key]]
       on_failure = taint
     }
   }
-  depends_on = [script_run.downloads["public"]]
+  depends_on = [s3sync_files.download_public]
 }
 
 action "bunnynet_url_cache_purge" "download_premium" {
@@ -79,16 +84,17 @@ action "bunnynet_url_cache_purge" "download_premium" {
 }
 
 resource "terraform_data" "download_premium_purge" {
-  for_each = toset(local.download_names.premium)
+  for_each         = toset(local.download_names.premium)
+  triggers_replace = sha256(jsonencode(local.download_files.premium))
   lifecycle {
-    replace_triggered_by = [script_run.downloads["premium"]]
+    replace_triggered_by = [s3sync_files.download_premium]
     action_trigger {
       events     = [after_create]
       actions    = [action.bunnynet_url_cache_purge.download_premium[each.key]]
       on_failure = taint
     }
   }
-  depends_on = [script_run.downloads["premium"]]
+  depends_on = [s3sync_files.download_premium]
 }
 
 # Fixed filenames must revalidate in browsers; exact CDN purges follow successful transfers.
