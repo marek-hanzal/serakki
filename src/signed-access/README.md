@@ -21,6 +21,11 @@ Current users:
 
 - [Remote file access](../remote-filesystem/fx/createRemoteFileAccessFx.ts) owns
   exact S3 request identity and the known Game save and shared preference prefetch cohort.
+  Shared Studio Export also consumes this owner through direct S3 download capabilities;
+  each captures its admitted inventory ETag, requires it for transfer, and sends
+  `If-Match` while incrementally streaming the body to the selected local file.
+  Display media retains its separate CDN capability. Renewal changes transport
+  access only, never the selected project, media version or ETag.
   Reading an exact current save warms all five slot PUT grants and its package
   inventory in the same batch; write-first entry retains that existing warm-up.
   The first shared preference read warms its exact JSON PUT alongside the GET.

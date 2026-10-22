@@ -12,7 +12,6 @@ import { StudioSectionPage } from "~/authoring-shell/ui/StudioSectionPage";
 import { StudioSectionBar } from "~/authoring-shell/ui/StudioSectionBar";
 import { useStudioEditShortcut } from "~/authoring-shell/ui/useStudioEditShortcut";
 import { ProjectSectionLink } from "~/project-authoring/ui/ProjectSectionLink";
-import { ProjectSourceExport } from "~/project-authoring/ui/ProjectSourceExport";
 import { useProjectSectionShortcuts } from "~/project-authoring/ui/useProjectSectionShortcuts";
 import { ProjectSections } from "~/project-authoring/constant/ProjectSections";
 import { type ProjectSectionId } from "~/project-authoring/type/ProjectSectionId";
@@ -69,10 +68,7 @@ export const ProjectDetail = ({
 				/>
 			}
 			secondaryNavigation={
-				<StudioSectionBar
-					actions={<ProjectSourceExport projectId={project.projectId} />}
-					help={<StudioPageHelp {...ProjectSectionHelp[sectionId]} />}
-				>
+				<StudioSectionBar help={<StudioPageHelp {...ProjectSectionHelp[sectionId]} />}>
 					{ProjectSections.map((section) => (
 						<ProjectSectionLink
 							destination="detail"

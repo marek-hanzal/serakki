@@ -7,6 +7,7 @@ import { describe, expect, it, vi } from "vitest";
 import { ProjectSchema } from "~/game-config-source/schema/ProjectSchema";
 import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
 import { readProjectFilesFx } from "~/project-authoring/fx/readProjectFilesFx";
+import type { RemoteFileSystem } from "~/remote-filesystem/service/RemoteFileSystem";
 import { studioTestPayload } from "~test/project-authoring/support/studioTestPayload";
 import {
 	createRepositoryFx,
@@ -139,8 +140,35 @@ describe("document-owned remote project snapshots", () => {
 		const prefix = marker.slice(0, -"project.json".length);
 		expect(storage.files.get(`${prefix}image/hero.avif`)?.bytes).toEqual(sourceBytes);
 		expect(storage.files.get(`${prefix}image/hero.pack.avif`)?.bytes).toEqual(packBytes);
-		const reopened = await Effect.runPromise(createRepositoryFx(storage.fileSystem));
+		const downloadingFileSystem: RemoteFileSystem = {
+			...storage.fileSystem,
+			downloadUrlFx: (path, version, etag) =>
+				Effect.succeed({
+					key: JSON.stringify([
+						path,
+						version,
+						"download",
+					]),
+					etag,
+					useFx: (consumeFx) => consumeFx(`https://downloads.example.test/${path}`),
+				}),
+		};
+		const reopened = await Effect.runPromise(createRepositoryFx(downloadingFileSystem));
 		const cloud = await Effect.runPromise(reopened.readProjectFx(project.projectId));
+		expect(
+			reopened.readResourcesFn().find(({ identity }) => identity.resourceUid === hero.uid),
+		).toMatchObject({
+			source: {
+				download: {
+					etag: storage.files.get(`${prefix}image/hero.avif`)?.etag,
+				},
+			},
+			pack: {
+				download: {
+					etag: storage.files.get(`${prefix}image/hero.pack.avif`)?.etag,
+				},
+			},
+		});
 		expect(cloud?.resources.find(({ uid }) => uid === hero.uid)).toMatchObject({
 			size: sourceBytes.length,
 			pack: {

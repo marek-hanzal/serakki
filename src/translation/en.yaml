@@ -37,6 +37,8 @@ All:
 All relationships:
   value: All relationships
   dynamic: true
+All yours!:
+  value: All yours!
 Alternative set:
   value: Alternative set
 Always produce this roll's outcomes.:
@@ -231,11 +233,11 @@ Build failed:
   value: Build failed
 Build help:
   value: |
-    Build checks the saved project and creates an optimized game folder.
+    Build checks the saved project and creates a playable game folder.
 
     1. Choose **Major**, **Minor** and an optional **Suffix**.
     2. Fix any errors that link back into the Studio.
-    3. Use **Install** or **Update** here, or **Save as…** to export the file.
+    3. Use **Install** or **Update** here. Use **Save as…** to save the built game to another folder. The **Export** workspace saves an editable Studio project.
 
     Increase **Major** only when older saves should stop working. Build settings do not change the live Studio Board.
 Build major update warning:
@@ -320,6 +322,8 @@ Cost:
   value: Cost
 Could not load notes.:
   value: Could not load notes.
+Couldn’t save your project. Try again.:
+  value: Couldn’t save your project. Try again.
 Count range:
   value: Count range
 Counterpart:
@@ -510,6 +514,10 @@ Game image:
   value: Game image
 General:
   value: General
+Give it a go in Chrome or Edge.:
+  value: Give it a go in Chrome or Edge.
+Give your project a new home. Pick a folder and we’ll bring everything along.:
+  value: Give your project a new home. Pick a folder and we’ll bring everything along.
 Global playlist:
   value: Global playlist
 Gone:
@@ -933,6 +941,8 @@ Maximum:
   value: Maximum
 Maximum count:
   value: Maximum count
+Maybe next time.:
+  value: Maybe next time.
 Merge:
   value: Merge
 Merge extra output:
@@ -1165,6 +1175,8 @@ No resources match this search.:
   value: No resources match this search.
 No rules:
   value: No rules
+No rush. Your project will be here when you’re ready.:
+  value: No rush. Your project will be here when you’re ready.
 No saved item has this UID.:
   value: No saved item has this UID.
 No slots have a sound assigned. Switch to All and drag a sound onto a slot.:
@@ -1364,7 +1376,7 @@ Project general help:
   value: |
     Review the project's title, ID and storage sizes.
 
-    **Project ID** is also the name used by saved games. Renaming it makes a new game to existing saves. Board opens its size and starting layout. **Export** saves the portable Studio sources.
+    **Project ID** is also the name used by saved games. Renaming it makes a new game to existing saves. Board opens its size and starting layout. **Export** saves a complete editable project, including Notes, originals and all media. **Build** creates the playable Serapack.
 Project hero image help:
   value: |
     The Image shown by the launcher and game shell. Choose one from this project.
@@ -1550,6 +1562,8 @@ Save as…:
   value: Save as…
 Save your draft over the current version? Changes to the same settings or entry may be overwritten. Other entries will be kept.:
   value: Save your draft over the current version? Changes to the same settings or entry may be overwritten. Other entries will be kept.
+Saving your project…:
+  value: Saving your project…
 Screen (light):
   value: Screen (light)
 Search:
@@ -1774,6 +1788,8 @@ This audio is still in use:
   value: This audio is still in use
 This audio is unused. Deleting it removes its file and metadata.:
   value: This audio is unused. Deleting it removes its file and metadata.
+This browser can’t save folders.:
+  value: This browser can’t save folders.
 This entry is no longer available here. Your unsaved changes are still here. Copy what you need before discarding. Saving will not recreate a deleted entry.:
   value: This entry is no longer available here. Your unsaved changes are still here. Copy what you need before discarding. Saving will not recreate a deleted entry.
 This image can be deleted:
@@ -1882,6 +1898,8 @@ Weight help:
     Relative chance of selecting this line among eligible lines with the same trigger after their rules are evaluated.
 
     Use a whole number from 1 to 999. A weight of 3 is three times as likely as a weight of 1. If no line is eligible, the trigger has no output; a failed queue attempt does not select another line.
+Well, that didn’t work.:
+  value: Well, that didn’t work.
 When Autofill starts bringing materials to a production line.:
   value: When Autofill starts bringing materials to a production line.
   dynamic: true
@@ -1951,6 +1969,8 @@ Write a welcome in Markdown…:
   value: Write a welcome in Markdown…
 Yes:
   value: Yes
+Your project, to go.:
+  value: Your project, to go.
 artwork:
   value: artwork
 assigned:
@@ -1974,6 +1994,8 @@ currentSpace:
   value: currentSpace
 entries:
   value: entries
+failure:
+  value: failure
 far:
   value: far
   dynamic: true

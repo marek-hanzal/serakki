@@ -2,6 +2,7 @@
 import { Effect } from "effect";
 import { expect, it, vi } from "vitest";
 import { createFixtureFn } from "~test/remote-filesystem/fx/createRemoteFileSystemFx.test/fixture";
+import { useMediaUrlFx } from "~/resource-delivery/fx/useMediaUrlFx";
 
 it("sends file bytes only to the exact signed S3 object without application headers or cookies", async () => {
 	const bytes = new Uint8Array([
@@ -22,13 +23,27 @@ it("sends file bytes only to the exact signed S3 object without application head
 		}
 		return new Response(bytes);
 	});
-	const { fileSystem } = await createFixtureFn(dataFetchFn);
+	const { fileSystem, signingFetchFn } = await createFixtureFn(dataFetchFn);
 	const path = "studio/projects/a/artwork/icon.avif";
 	await Effect.runPromise(fileSystem.writeFx(path, bytes, "image/avif"));
 	expect(dataFetchFn.mock.calls[0]?.[1]?.method).toBe("PUT");
 	expect(dataFetchFn.mock.calls[0]?.[1]?.signal?.aborted).toBe(true);
 	expect(await Effect.runPromise(fileSystem.readFx(path))).toEqual(bytes);
 	expect(dataFetchFn.mock.calls[1]?.[1]?.signal?.aborted).toBe(true);
+	if (fileSystem.downloadUrlFx === undefined) throw new Error("Missing download capability.");
+	const downloads = signingFetchFn.mock.calls.length;
+	const download = await Effect.runPromise(
+		fileSystem.downloadUrlFx(path, "original-version", '"original-object"'),
+	);
+	expect(signingFetchFn).toHaveBeenCalledTimes(downloads);
+	expect(download).toMatchObject({
+		etag: '"original-object"',
+	});
+	const url = new URL(await Effect.runPromise(useMediaUrlFx(download, Effect.succeed)));
+	expect(url.origin).toBe("https://de-s3.storage.example.test");
+	expect(url.pathname).toBe("/user-files/alice/studio/projects/a/artwork/icon.avif");
+	expect(url.searchParams.has("X-Amz-Signature")).toBe(true);
+	expect(dataFetchFn).toHaveBeenCalledTimes(2);
 });
 
 it("reads paginated S3 inventory directly and retains relative desktop paths and replacement identities", async () => {

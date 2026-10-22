@@ -99,6 +99,7 @@ import { Route as DesktopStudioProjectIdIndexRouteImport } from "./@routes/deskt
 import { Route as DesktopStudioProjectIdArtworkRouteImport } from "./@routes/desktop/studio/$projectId/artwork"
 import { Route as DesktopStudioProjectIdBoardRouteImport } from "./@routes/desktop/studio/$projectId/board"
 import { Route as DesktopStudioProjectIdBuildRouteImport } from "./@routes/desktop/studio/$projectId/build"
+import { Route as DesktopStudioProjectIdExportRouteImport } from "./@routes/desktop/studio/$projectId/export"
 import { Route as DesktopStudioProjectIdImagesRouteImport } from "./@routes/desktop/studio/$projectId/images"
 import { Route as DesktopStudioProjectIdItemsRouteImport } from "./@routes/desktop/studio/$projectId/items"
 import { Route as DesktopStudioProjectIdMcpRouteImport } from "./@routes/desktop/studio/$projectId/mcp"
@@ -119,6 +120,7 @@ import { Route as MyStudioProjectIdIndexRouteImport } from "./@routes/my/studio/
 import { Route as MyStudioProjectIdArtworkRouteImport } from "./@routes/my/studio/$projectId/artwork"
 import { Route as MyStudioProjectIdBoardRouteImport } from "./@routes/my/studio/$projectId/board"
 import { Route as MyStudioProjectIdBuildRouteImport } from "./@routes/my/studio/$projectId/build"
+import { Route as MyStudioProjectIdExportRouteImport } from "./@routes/my/studio/$projectId/export"
 import { Route as MyStudioProjectIdImagesRouteImport } from "./@routes/my/studio/$projectId/images"
 import { Route as MyStudioProjectIdItemsRouteImport } from "./@routes/my/studio/$projectId/items"
 import { Route as MyStudioProjectIdMcpRouteImport } from "./@routes/my/studio/$projectId/mcp"
@@ -131,6 +133,7 @@ import { Route as StudioDemoStudioProjectIdIndexRouteImport } from "./@routes/st
 import { Route as StudioDemoStudioProjectIdArtworkRouteImport } from "./@routes/studio-demo/studio/$projectId/artwork"
 import { Route as StudioDemoStudioProjectIdBoardRouteImport } from "./@routes/studio-demo/studio/$projectId/board"
 import { Route as StudioDemoStudioProjectIdBuildRouteImport } from "./@routes/studio-demo/studio/$projectId/build"
+import { Route as StudioDemoStudioProjectIdExportRouteImport } from "./@routes/studio-demo/studio/$projectId/export"
 import { Route as StudioDemoStudioProjectIdImagesRouteImport } from "./@routes/studio-demo/studio/$projectId/images"
 import { Route as StudioDemoStudioProjectIdItemsRouteImport } from "./@routes/studio-demo/studio/$projectId/items"
 import { Route as StudioDemoStudioProjectIdMcpRouteImport } from "./@routes/studio-demo/studio/$projectId/mcp"
@@ -752,6 +755,12 @@ const DesktopStudioProjectIdBuildRoute =
     path: "/build",
     getParentRoute: () => DesktopStudioProjectIdRoute,
   } as any)
+const DesktopStudioProjectIdExportRoute =
+  DesktopStudioProjectIdExportRouteImport.update({
+    id: "/export",
+    path: "/export",
+    getParentRoute: () => DesktopStudioProjectIdRoute,
+  } as any)
 const DesktopStudioProjectIdImagesRoute =
   DesktopStudioProjectIdImagesRouteImport.update({
     id: "/images",
@@ -861,6 +870,11 @@ const MyStudioProjectIdBuildRoute = MyStudioProjectIdBuildRouteImport.update({
   path: "/build",
   getParentRoute: () => MyStudioProjectIdRoute,
 } as any)
+const MyStudioProjectIdExportRoute = MyStudioProjectIdExportRouteImport.update({
+  id: "/export",
+  path: "/export",
+  getParentRoute: () => MyStudioProjectIdRoute,
+} as any)
 const MyStudioProjectIdImagesRoute = MyStudioProjectIdImagesRouteImport.update({
   id: "/images",
   path: "/images",
@@ -925,6 +939,12 @@ const StudioDemoStudioProjectIdBuildRoute =
   StudioDemoStudioProjectIdBuildRouteImport.update({
     id: "/build",
     path: "/build",
+    getParentRoute: () => StudioDemoStudioProjectIdRoute,
+  } as any)
+const StudioDemoStudioProjectIdExportRoute =
+  StudioDemoStudioProjectIdExportRouteImport.update({
+    id: "/export",
+    path: "/export",
     getParentRoute: () => StudioDemoStudioProjectIdRoute,
   } as any)
 const StudioDemoStudioProjectIdImagesRoute =
@@ -1947,6 +1967,7 @@ export interface FileRoutesByFullPath {
   "/desktop/studio/$projectId/artwork": typeof DesktopStudioProjectIdArtworkRouteWithChildren
   "/desktop/studio/$projectId/board": typeof DesktopStudioProjectIdBoardRouteWithChildren
   "/desktop/studio/$projectId/build": typeof DesktopStudioProjectIdBuildRoute
+  "/desktop/studio/$projectId/export": typeof DesktopStudioProjectIdExportRoute
   "/desktop/studio/$projectId/images": typeof DesktopStudioProjectIdImagesRouteWithChildren
   "/desktop/studio/$projectId/items": typeof DesktopStudioProjectIdItemsRouteWithChildren
   "/desktop/studio/$projectId/mcp": typeof DesktopStudioProjectIdMcpRouteWithChildren
@@ -1963,6 +1984,7 @@ export interface FileRoutesByFullPath {
   "/my/studio/$projectId/artwork": typeof MyStudioProjectIdArtworkRouteWithChildren
   "/my/studio/$projectId/board": typeof MyStudioProjectIdBoardRouteWithChildren
   "/my/studio/$projectId/build": typeof MyStudioProjectIdBuildRoute
+  "/my/studio/$projectId/export": typeof MyStudioProjectIdExportRoute
   "/my/studio/$projectId/images": typeof MyStudioProjectIdImagesRouteWithChildren
   "/my/studio/$projectId/items": typeof MyStudioProjectIdItemsRouteWithChildren
   "/my/studio/$projectId/mcp": typeof MyStudioProjectIdMcpRouteWithChildren
@@ -1974,6 +1996,7 @@ export interface FileRoutesByFullPath {
   "/studio-demo/studio/$projectId/artwork": typeof StudioDemoStudioProjectIdArtworkRouteWithChildren
   "/studio-demo/studio/$projectId/board": typeof StudioDemoStudioProjectIdBoardRouteWithChildren
   "/studio-demo/studio/$projectId/build": typeof StudioDemoStudioProjectIdBuildRoute
+  "/studio-demo/studio/$projectId/export": typeof StudioDemoStudioProjectIdExportRoute
   "/studio-demo/studio/$projectId/images": typeof StudioDemoStudioProjectIdImagesRouteWithChildren
   "/studio-demo/studio/$projectId/items": typeof StudioDemoStudioProjectIdItemsRouteWithChildren
   "/studio-demo/studio/$projectId/mcp": typeof StudioDemoStudioProjectIdMcpRouteWithChildren
@@ -2209,6 +2232,7 @@ export interface FileRoutesByTo {
   "/desktop/action/load-game/$packageId": typeof DesktopActionLoadGamePackageIdRoute
   "/desktop/game/$packageId/cheats": typeof DesktopGamePackageIdCheatsRoute
   "/desktop/studio/$projectId/build": typeof DesktopStudioProjectIdBuildRoute
+  "/desktop/studio/$projectId/export": typeof DesktopStudioProjectIdExportRoute
   "/desktop/studio/$projectId/items": typeof DesktopStudioProjectIdItemsRouteWithChildren
   "/desktop/studio/$projectId/notes": typeof DesktopStudioProjectIdNotesRoute
   "/my/game/$packageId/board": typeof MyGamePackageIdBoardRoute
@@ -2217,9 +2241,11 @@ export interface FileRoutesByTo {
   "/my/mini/claim/welcome": typeof MyMiniClaimWelcomeRoute
   "/my/serakki/claim/welcome": typeof MySerakkiClaimWelcomeRoute
   "/my/studio/$projectId/build": typeof MyStudioProjectIdBuildRoute
+  "/my/studio/$projectId/export": typeof MyStudioProjectIdExportRoute
   "/my/studio/$projectId/items": typeof MyStudioProjectIdItemsRouteWithChildren
   "/my/studio/$projectId/notes": typeof MyStudioProjectIdNotesRoute
   "/studio-demo/studio/$projectId/build": typeof StudioDemoStudioProjectIdBuildRoute
+  "/studio-demo/studio/$projectId/export": typeof StudioDemoStudioProjectIdExportRoute
   "/studio-demo/studio/$projectId/items": typeof StudioDemoStudioProjectIdItemsRouteWithChildren
   "/studio-demo/studio/$projectId/notes": typeof StudioDemoStudioProjectIdNotesRoute
   "/desktop/settings": typeof DesktopLauncherSettingsIndexRoute
@@ -2451,6 +2477,7 @@ export interface FileRoutesById {
   "/desktop/studio/$projectId/artwork": typeof DesktopStudioProjectIdArtworkRouteWithChildren
   "/desktop/studio/$projectId/board": typeof DesktopStudioProjectIdBoardRouteWithChildren
   "/desktop/studio/$projectId/build": typeof DesktopStudioProjectIdBuildRoute
+  "/desktop/studio/$projectId/export": typeof DesktopStudioProjectIdExportRoute
   "/desktop/studio/$projectId/images": typeof DesktopStudioProjectIdImagesRouteWithChildren
   "/desktop/studio/$projectId/items": typeof DesktopStudioProjectIdItemsRouteWithChildren
   "/desktop/studio/$projectId/mcp": typeof DesktopStudioProjectIdMcpRouteWithChildren
@@ -2467,6 +2494,7 @@ export interface FileRoutesById {
   "/my/studio/$projectId/artwork": typeof MyStudioProjectIdArtworkRouteWithChildren
   "/my/studio/$projectId/board": typeof MyStudioProjectIdBoardRouteWithChildren
   "/my/studio/$projectId/build": typeof MyStudioProjectIdBuildRoute
+  "/my/studio/$projectId/export": typeof MyStudioProjectIdExportRoute
   "/my/studio/$projectId/images": typeof MyStudioProjectIdImagesRouteWithChildren
   "/my/studio/$projectId/items": typeof MyStudioProjectIdItemsRouteWithChildren
   "/my/studio/$projectId/mcp": typeof MyStudioProjectIdMcpRouteWithChildren
@@ -2478,6 +2506,7 @@ export interface FileRoutesById {
   "/studio-demo/studio/$projectId/artwork": typeof StudioDemoStudioProjectIdArtworkRouteWithChildren
   "/studio-demo/studio/$projectId/board": typeof StudioDemoStudioProjectIdBoardRouteWithChildren
   "/studio-demo/studio/$projectId/build": typeof StudioDemoStudioProjectIdBuildRoute
+  "/studio-demo/studio/$projectId/export": typeof StudioDemoStudioProjectIdExportRoute
   "/studio-demo/studio/$projectId/images": typeof StudioDemoStudioProjectIdImagesRouteWithChildren
   "/studio-demo/studio/$projectId/items": typeof StudioDemoStudioProjectIdItemsRouteWithChildren
   "/studio-demo/studio/$projectId/mcp": typeof StudioDemoStudioProjectIdMcpRouteWithChildren
@@ -2729,6 +2758,7 @@ export interface FileRouteTypes {
     | "/desktop/studio/$projectId/artwork"
     | "/desktop/studio/$projectId/board"
     | "/desktop/studio/$projectId/build"
+    | "/desktop/studio/$projectId/export"
     | "/desktop/studio/$projectId/images"
     | "/desktop/studio/$projectId/items"
     | "/desktop/studio/$projectId/mcp"
@@ -2745,6 +2775,7 @@ export interface FileRouteTypes {
     | "/my/studio/$projectId/artwork"
     | "/my/studio/$projectId/board"
     | "/my/studio/$projectId/build"
+    | "/my/studio/$projectId/export"
     | "/my/studio/$projectId/images"
     | "/my/studio/$projectId/items"
     | "/my/studio/$projectId/mcp"
@@ -2756,6 +2787,7 @@ export interface FileRouteTypes {
     | "/studio-demo/studio/$projectId/artwork"
     | "/studio-demo/studio/$projectId/board"
     | "/studio-demo/studio/$projectId/build"
+    | "/studio-demo/studio/$projectId/export"
     | "/studio-demo/studio/$projectId/images"
     | "/studio-demo/studio/$projectId/items"
     | "/studio-demo/studio/$projectId/mcp"
@@ -2991,6 +3023,7 @@ export interface FileRouteTypes {
     | "/desktop/action/load-game/$packageId"
     | "/desktop/game/$packageId/cheats"
     | "/desktop/studio/$projectId/build"
+    | "/desktop/studio/$projectId/export"
     | "/desktop/studio/$projectId/items"
     | "/desktop/studio/$projectId/notes"
     | "/my/game/$packageId/board"
@@ -2999,9 +3032,11 @@ export interface FileRouteTypes {
     | "/my/mini/claim/welcome"
     | "/my/serakki/claim/welcome"
     | "/my/studio/$projectId/build"
+    | "/my/studio/$projectId/export"
     | "/my/studio/$projectId/items"
     | "/my/studio/$projectId/notes"
     | "/studio-demo/studio/$projectId/build"
+    | "/studio-demo/studio/$projectId/export"
     | "/studio-demo/studio/$projectId/items"
     | "/studio-demo/studio/$projectId/notes"
     | "/desktop/settings"
@@ -3232,6 +3267,7 @@ export interface FileRouteTypes {
     | "/desktop/studio/$projectId/artwork"
     | "/desktop/studio/$projectId/board"
     | "/desktop/studio/$projectId/build"
+    | "/desktop/studio/$projectId/export"
     | "/desktop/studio/$projectId/images"
     | "/desktop/studio/$projectId/items"
     | "/desktop/studio/$projectId/mcp"
@@ -3248,6 +3284,7 @@ export interface FileRouteTypes {
     | "/my/studio/$projectId/artwork"
     | "/my/studio/$projectId/board"
     | "/my/studio/$projectId/build"
+    | "/my/studio/$projectId/export"
     | "/my/studio/$projectId/images"
     | "/my/studio/$projectId/items"
     | "/my/studio/$projectId/mcp"
@@ -3259,6 +3296,7 @@ export interface FileRouteTypes {
     | "/studio-demo/studio/$projectId/artwork"
     | "/studio-demo/studio/$projectId/board"
     | "/studio-demo/studio/$projectId/build"
+    | "/studio-demo/studio/$projectId/export"
     | "/studio-demo/studio/$projectId/images"
     | "/studio-demo/studio/$projectId/items"
     | "/studio-demo/studio/$projectId/mcp"
@@ -4088,6 +4126,13 @@ declare module "@tanstack/react-router" {
       preLoaderRoute: typeof DesktopStudioProjectIdBuildRouteImport
       parentRoute: typeof DesktopStudioProjectIdRoute
     }
+    "/desktop/studio/$projectId/export": {
+      id: "/desktop/studio/$projectId/export"
+      path: "/export"
+      fullPath: "/desktop/studio/$projectId/export"
+      preLoaderRoute: typeof DesktopStudioProjectIdExportRouteImport
+      parentRoute: typeof DesktopStudioProjectIdRoute
+    }
     "/desktop/studio/$projectId/images": {
       id: "/desktop/studio/$projectId/images"
       path: "/images"
@@ -4228,6 +4273,13 @@ declare module "@tanstack/react-router" {
       preLoaderRoute: typeof MyStudioProjectIdBuildRouteImport
       parentRoute: typeof MyStudioProjectIdRoute
     }
+    "/my/studio/$projectId/export": {
+      id: "/my/studio/$projectId/export"
+      path: "/export"
+      fullPath: "/my/studio/$projectId/export"
+      preLoaderRoute: typeof MyStudioProjectIdExportRouteImport
+      parentRoute: typeof MyStudioProjectIdRoute
+    }
     "/my/studio/$projectId/images": {
       id: "/my/studio/$projectId/images"
       path: "/images"
@@ -4310,6 +4362,13 @@ declare module "@tanstack/react-router" {
       path: "/build"
       fullPath: "/studio-demo/studio/$projectId/build"
       preLoaderRoute: typeof StudioDemoStudioProjectIdBuildRouteImport
+      parentRoute: typeof StudioDemoStudioProjectIdRoute
+    }
+    "/studio-demo/studio/$projectId/export": {
+      id: "/studio-demo/studio/$projectId/export"
+      path: "/export"
+      fullPath: "/studio-demo/studio/$projectId/export"
+      preLoaderRoute: typeof StudioDemoStudioProjectIdExportRouteImport
       parentRoute: typeof StudioDemoStudioProjectIdRoute
     }
     "/studio-demo/studio/$projectId/images": {
@@ -5814,6 +5873,7 @@ interface DesktopStudioProjectIdRouteChildren {
   DesktopStudioProjectIdArtworkRoute: typeof DesktopStudioProjectIdArtworkRouteWithChildren
   DesktopStudioProjectIdBoardRoute: typeof DesktopStudioProjectIdBoardRouteWithChildren
   DesktopStudioProjectIdBuildRoute: typeof DesktopStudioProjectIdBuildRoute
+  DesktopStudioProjectIdExportRoute: typeof DesktopStudioProjectIdExportRoute
   DesktopStudioProjectIdImagesRoute: typeof DesktopStudioProjectIdImagesRouteWithChildren
   DesktopStudioProjectIdItemsRoute: typeof DesktopStudioProjectIdItemsRouteWithChildren
   DesktopStudioProjectIdMcpRoute: typeof DesktopStudioProjectIdMcpRouteWithChildren
@@ -5832,6 +5892,7 @@ const DesktopStudioProjectIdRouteChildren: DesktopStudioProjectIdRouteChildren =
     DesktopStudioProjectIdBoardRoute:
       DesktopStudioProjectIdBoardRouteWithChildren,
     DesktopStudioProjectIdBuildRoute: DesktopStudioProjectIdBuildRoute,
+    DesktopStudioProjectIdExportRoute: DesktopStudioProjectIdExportRoute,
     DesktopStudioProjectIdImagesRoute:
       DesktopStudioProjectIdImagesRouteWithChildren,
     DesktopStudioProjectIdItemsRoute:
@@ -6323,6 +6384,7 @@ interface MyStudioProjectIdRouteChildren {
   MyStudioProjectIdArtworkRoute: typeof MyStudioProjectIdArtworkRouteWithChildren
   MyStudioProjectIdBoardRoute: typeof MyStudioProjectIdBoardRouteWithChildren
   MyStudioProjectIdBuildRoute: typeof MyStudioProjectIdBuildRoute
+  MyStudioProjectIdExportRoute: typeof MyStudioProjectIdExportRoute
   MyStudioProjectIdImagesRoute: typeof MyStudioProjectIdImagesRouteWithChildren
   MyStudioProjectIdItemsRoute: typeof MyStudioProjectIdItemsRouteWithChildren
   MyStudioProjectIdMcpRoute: typeof MyStudioProjectIdMcpRouteWithChildren
@@ -6338,6 +6400,7 @@ const MyStudioProjectIdRouteChildren: MyStudioProjectIdRouteChildren = {
   MyStudioProjectIdArtworkRoute: MyStudioProjectIdArtworkRouteWithChildren,
   MyStudioProjectIdBoardRoute: MyStudioProjectIdBoardRouteWithChildren,
   MyStudioProjectIdBuildRoute: MyStudioProjectIdBuildRoute,
+  MyStudioProjectIdExportRoute: MyStudioProjectIdExportRoute,
   MyStudioProjectIdImagesRoute: MyStudioProjectIdImagesRouteWithChildren,
   MyStudioProjectIdItemsRoute: MyStudioProjectIdItemsRouteWithChildren,
   MyStudioProjectIdMcpRoute: MyStudioProjectIdMcpRouteWithChildren,
@@ -6831,6 +6894,7 @@ interface StudioDemoStudioProjectIdRouteChildren {
   StudioDemoStudioProjectIdArtworkRoute: typeof StudioDemoStudioProjectIdArtworkRouteWithChildren
   StudioDemoStudioProjectIdBoardRoute: typeof StudioDemoStudioProjectIdBoardRouteWithChildren
   StudioDemoStudioProjectIdBuildRoute: typeof StudioDemoStudioProjectIdBuildRoute
+  StudioDemoStudioProjectIdExportRoute: typeof StudioDemoStudioProjectIdExportRoute
   StudioDemoStudioProjectIdImagesRoute: typeof StudioDemoStudioProjectIdImagesRouteWithChildren
   StudioDemoStudioProjectIdItemsRoute: typeof StudioDemoStudioProjectIdItemsRouteWithChildren
   StudioDemoStudioProjectIdMcpRoute: typeof StudioDemoStudioProjectIdMcpRouteWithChildren
@@ -6849,6 +6913,7 @@ const StudioDemoStudioProjectIdRouteChildren: StudioDemoStudioProjectIdRouteChil
     StudioDemoStudioProjectIdBoardRoute:
       StudioDemoStudioProjectIdBoardRouteWithChildren,
     StudioDemoStudioProjectIdBuildRoute: StudioDemoStudioProjectIdBuildRoute,
+    StudioDemoStudioProjectIdExportRoute: StudioDemoStudioProjectIdExportRoute,
     StudioDemoStudioProjectIdImagesRoute:
       StudioDemoStudioProjectIdImagesRouteWithChildren,
     StudioDemoStudioProjectIdItemsRoute:

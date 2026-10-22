@@ -100,17 +100,30 @@ describe("memory project resource URL leases", () => {
 				return readFx("https://private.test/image.avif");
 			},
 		};
+		const download: MediaUrl = {
+			key: "renamed:picture:version-2:download",
+			etag: '"original-object"',
+			useFx: (readFx) => readFx("https://storage.test/image.avif"),
+		};
 		admitted = [
 			{
 				identity: renamed,
 				source: {
 					url: media,
+					download,
 				},
 			},
 		];
 		const after = openFn(urls);
 		try {
 			expect(before.session.readUrlFn(identity)).toBe("blob:old");
+			expect(after.session.readUrlFn(renamed)).toBe(media);
+			expect(
+				after.session.readUrlFn({
+					...renamed,
+					download: true,
+				}),
+			).toBe(download);
 			expect(after.session.readUrlFn(renamed)).toBe(media);
 			expect(() => after.session.readUrlFn(identity)).toThrow("not admitted");
 			expect(() =>
@@ -125,6 +138,12 @@ describe("memory project resource URL leases", () => {
 				expect(() => deleted.session.readUrlFn(renamed)).toThrow("not admitted");
 				expect(before.session.readUrlFn(identity)).toBe("blob:old");
 				expect(after.session.readUrlFn(renamed)).toBe(media);
+				expect(
+					after.session.readUrlFn({
+						...renamed,
+						download: true,
+					}),
+				).toBe(download);
 			} finally {
 				await closeFn(deleted.scope);
 			}

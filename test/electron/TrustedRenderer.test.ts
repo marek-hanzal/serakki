@@ -1,4 +1,5 @@
 import { shell } from "electron";
+import { join, resolve } from "node:path";
 import type { BrowserWindow, IpcMainEvent, Session, WebContents, WebFrameMain } from "electron";
 import { Effect } from "effect";
 import { describe, expect, it, vi } from "vitest";
@@ -18,6 +19,7 @@ const createWindowHarness = (mainFrameUrl: string) => {
 	const windowListeners = new Map<string, () => void>();
 	const permissionCheckHandlers: Array<unknown> = [];
 	const permissionRequestHandlers: Array<unknown> = [];
+	const sessionListeners = new Map<string, (...args: unknown[]) => void>();
 	let openHandler:
 		| ((details: { url: string }) => {
 				action: "deny";
@@ -31,6 +33,14 @@ const createWindowHarness = (mainFrameUrl: string) => {
 	const session = {
 		setPermissionCheckHandler: (handler: unknown) => permissionCheckHandlers.push(handler),
 		setPermissionRequestHandler: (handler: unknown) => permissionRequestHandlers.push(handler),
+		on: (event: string, listener: (...args: unknown[]) => void) => {
+			sessionListeners.set(event, listener);
+			return session;
+		},
+		removeListener: (event: string) => {
+			sessionListeners.delete(event);
+			return session;
+		},
 		// biome-ignore lint/nursery/noUnsafeTypeAssertion: The headless session exposes only the permission handlers exercised by this policy.
 	} as unknown as Session;
 	const webContents = {
@@ -101,6 +111,7 @@ const createWindowHarness = (mainFrameUrl: string) => {
 		openHandler: () => openHandler,
 		permissionCheckHandlers,
 		permissionRequestHandlers,
+		sessionListeners,
 		webContents,
 		window,
 		close: () => windowListeners.get("closed")?.(),
@@ -145,7 +156,7 @@ describe("trusted Electron renderer policy", () => {
 		}
 	});
 
-	it("blocks external navigation, redirects, subframes, webviews, and permissions", async () => {
+	it("blocks untrusted navigation and permissions while confining directory access to trusted picker grants", async () => {
 		const policy = await Effect.runPromise(
 			createTrustedRendererFx({
 				rendererUrl: "http://127.0.0.1:32310/",
@@ -191,6 +202,125 @@ describe("trusted Electron renderer policy", () => {
 			permissionCallback,
 		]);
 		expect(permissionCallback).toHaveBeenCalledWith(false);
+
+		const root = resolve("selected-export");
+		const requestDetails = {
+			isMainFrame: true,
+			requestingUrl: "http://127.0.0.1:32310/studio/project",
+			filePath: root,
+			isDirectory: true,
+			fileAccessType: "readable",
+		};
+		const checkDirectoryFn = (filePath: string, fileAccessType = "readable") =>
+			Reflect.apply(permissionCheck, undefined, [
+				null,
+				"fileSystem",
+				"http://127.0.0.1:32310",
+				{
+					isMainFrame: false,
+					filePath,
+					fileAccessType,
+				},
+			]);
+		const requestDirectoryFn = (contents: unknown, details: unknown) => {
+			permissionCallback.mockClear();
+			Reflect.apply(permissionRequest, undefined, [
+				contents,
+				"fileSystem",
+				permissionCallback,
+				details,
+			]);
+			return permissionCallback.mock.calls[0]?.[0];
+		};
+		// Native fileSystem checks omit document identity. They cannot grant a root
+		// until the exact trusted main frame has selected it in a permission request.
+		expect(checkDirectoryFn(root)).toBe(false);
+		expect(
+			requestDirectoryFn(
+				{
+					...harness.webContents,
+				},
+				requestDetails,
+			),
+		).toBe(false);
+		expect(
+			requestDirectoryFn(harness.webContents, {
+				...requestDetails,
+				isMainFrame: false,
+			}),
+		).toBe(false);
+		expect(
+			requestDirectoryFn(harness.webContents, {
+				...requestDetails,
+				requestingUrl: "https://example.com/",
+			}),
+		).toBe(false);
+		expect(requestDirectoryFn(harness.webContents, requestDetails)).toBe(true);
+		expect(checkDirectoryFn(root)).toBe(true);
+		expect(checkDirectoryFn(join(root, "pack", "pack.json"))).toBe(true);
+		expect(checkDirectoryFn(`${root}-sibling`)).toBe(false);
+		expect(checkDirectoryFn(join(root, "..", "outside.json"))).toBe(false);
+		expect(checkDirectoryFn(root, "writable")).toBe(false);
+		expect(
+			requestDirectoryFn(harness.webContents, {
+				...requestDetails,
+				fileAccessType: "writable",
+			}),
+		).toBe(true);
+		expect(checkDirectoryFn(join(root, "pack.json"), "writable")).toBe(true);
+		expect(
+			Reflect.apply(permissionCheck, undefined, [
+				null,
+				"fileSystem",
+				"https://example.com",
+				{
+					filePath: root,
+					fileAccessType: "writable",
+				},
+			]),
+		).toBe(false);
+		expect(
+			Reflect.apply(permissionCheck, undefined, [
+				{
+					...harness.webContents,
+				},
+				"fileSystem",
+				"http://127.0.0.1:32310",
+				{
+					filePath: root,
+					fileAccessType: "writable",
+				},
+			]),
+		).toBe(false);
+		harness.setMainFrameUrl("https://example.com/");
+		expect(checkDirectoryFn(root)).toBe(false);
+		harness.setMainFrameUrl("http://127.0.0.1:32310/");
+
+		const restrictedFn = harness.sessionListeners.get("file-system-access-restricted");
+		const restrictedCallback = vi.fn();
+		const restrictedDetails = {
+			origin: "http://127.0.0.1:32310",
+			frame: harness.mainFrame,
+			webContents: harness.webContents,
+		};
+		restrictedFn?.({}, restrictedDetails, restrictedCallback);
+		expect(restrictedCallback).toHaveBeenLastCalledWith("tryAgain");
+		restrictedFn?.(
+			{},
+			{
+				...restrictedDetails,
+				frame: null,
+			},
+			restrictedCallback,
+		);
+		expect(restrictedCallback).toHaveBeenLastCalledWith("deny");
+
+		harness.emitNavigation("did-navigate", "http://127.0.0.1:32310/", true);
+		expect(checkDirectoryFn(root)).toBe(false);
+		expect(requestDirectoryFn(harness.webContents, requestDetails)).toBe(true);
+		harness.close();
+		expect(checkDirectoryFn(root)).toBe(false);
+		expect(harness.sessionListeners.has("file-system-access-restricted")).toBe(false);
 	});
 
 	it("opens web links in the system browser without admitting Electron popups or unsafe URLs", async () => {

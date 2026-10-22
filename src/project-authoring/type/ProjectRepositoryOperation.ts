@@ -9,7 +9,6 @@ export type ProjectRepositoryOperation =
 	| "delete-item"
 	| "delete-resource"
 	| "delete-note"
-	| "export-json-directory"
 	| "import-json-directory"
 	| "list-notes"
 	| "list-projects"

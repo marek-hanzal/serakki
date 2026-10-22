@@ -105,20 +105,33 @@ export const readRemoteProjectFx = Effect.fn("readRemoteProjectFx")(function* (
 			(left, right) =>
 				right.updatedAtMs - left.updatedAtMs || right.noteId.localeCompare(left.noteId),
 		);
-	const sources = yield* Effect.forEach(resources, (resource) =>
+	const sources = yield* Effect.forEach(resources, (resource, index) =>
 		Effect.gen(function* () {
-			const url = yield* fileSystem.urlFx(
-				`${root}${resource.type}/${resource.uid}${resource.type === "artwork" || resource.type === "image" ? ".avif" : ".ogg"}`,
-				resource.version,
-			);
+			const path = paths[index];
+			const url = yield* fileSystem.urlFx(path, resource.version);
+			const download =
+				fileSystem.downloadUrlFx === undefined
+					? undefined
+					: yield* fileSystem.downloadUrlFx(
+							path,
+							resource.version,
+							inventory.find((entry) => entry.path === path)?.etag,
+						);
+			const packPath = `${root}${resource.type}/${resource.uid}.pack.avif`;
 			const pack =
 				resource.pack === undefined
 					? undefined
 					: {
-							url: yield* fileSystem.urlFx(
-								`${root}${resource.type}/${resource.uid}.pack.avif`,
-								resource.pack.version,
-							),
+							url: yield* fileSystem.urlFx(packPath, resource.pack.version),
+							download:
+								fileSystem.downloadUrlFx === undefined
+									? undefined
+									: yield* fileSystem.downloadUrlFx(
+											packPath,
+											resource.pack.version,
+											inventory.find((entry) => entry.path === packPath)
+												?.etag,
+										),
 						};
 			return {
 				identity: {
@@ -128,6 +141,7 @@ export const readRemoteProjectFx = Effect.fn("readRemoteProjectFx")(function* (
 				},
 				source: {
 					url,
+					download,
 				},
 				pack,
 			} satisfies MemoryProjectResource;

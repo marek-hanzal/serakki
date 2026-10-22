@@ -16,7 +16,6 @@ const platformTests = [
 	"test/game-persistence/fx/createFilesystemGameSaveFilesFx.cause.test.ts",
 	"test/project-authoring/filesystem/ProjectFiles.test.ts",
 	"test/project-authoring/filesystem/Deletion.test.ts",
-	"test/electron/studio-project/createStudioJsonExportDirectoryFx.test.ts",
 	"test/electron/game-catalog/createFilesystemGameDirectoryCatalogFx.test.ts",
 	"test/electron/CliInstallation.test.ts",
 	"test/electron/CliRemovalClaim.test.ts",

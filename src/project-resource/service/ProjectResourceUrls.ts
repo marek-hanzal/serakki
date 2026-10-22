@@ -13,6 +13,8 @@ export namespace ProjectResourceUrls {
 		readonly resourceUid: string;
 		readonly version: string;
 		readonly body?: "pack";
+		/** Downloads bypass presentation delivery while retaining the admitted body identity. */
+		readonly download?: true;
 	}
 
 	export interface Session {

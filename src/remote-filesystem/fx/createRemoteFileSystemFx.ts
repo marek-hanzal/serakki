@@ -352,6 +352,53 @@ export const createRemoteFileSystemFx = Effect.fn("createRemoteFileSystemFx")(fu
 			mediaUrlFx === undefined
 				? Effect.fail(new Error("Lazy private media requires its document account."))
 				: mediaUrlFx(path, version),
+		downloadUrlFx: (path, version, etag) =>
+			Effect.succeed({
+				key: JSON.stringify([
+					documentAccount,
+					path,
+					version,
+					etag,
+					"download",
+				]),
+				etag,
+				useFx: <A, E, R>(
+					consumeFx: (url: string) => Effect.Effect<A, E, R>,
+				): Effect.Effect<A, unknown, R> =>
+					Effect.gen(function* () {
+						const prefix =
+							documentAccount === undefined
+								? undefined
+								: readUserDataPrefixFn(documentAccount);
+						if (prefix === undefined || !path.startsWith("studio/"))
+							return yield* Effect.fail(
+								new Error("Lazy private downloads require their document account."),
+							);
+						if (etag === undefined || etag.length === 0)
+							return yield* Effect.fail(
+								new Error("A private download requires its admitted object ETag."),
+							);
+						return yield* useFx(
+							{
+								action: "read",
+								path,
+							},
+							(access) =>
+								Effect.gen(function* () {
+									if (access.prefix !== prefix)
+										return yield* Effect.fail(
+											new Error(
+												"Private download changed the accepted account directory.",
+											),
+										);
+									return yield* consumeFx(access.url);
+								}),
+							{
+								retryRead: true,
+							},
+						);
+					}),
+			}),
 	};
 	return fileSystem;
 });

@@ -9,6 +9,7 @@ import {
 	Music2,
 	NotebookPen,
 	PackageCheck,
+	Download,
 	RadioTower,
 } from "lucide-react";
 
@@ -101,6 +102,14 @@ export const StudioWorkspaceRoutes = [
 		matchTo: "./build",
 		shortcut: "Mod+Shift+U",
 		to: "./build",
+	},
+	{
+		id: "export",
+		icon: Download,
+		label: "Export",
+		matchTo: "./export",
+		shortcut: "Mod+Shift+E",
+		to: "./export",
 	},
 ] as const;
 

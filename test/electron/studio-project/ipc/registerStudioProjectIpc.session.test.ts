@@ -95,11 +95,6 @@ const requests = [
 		candidate: undefined,
 	},
 	{
-		name: "source export",
-		channel: SerakkiElectronApi.channels.studioProjectExportJsonDirectory,
-		candidate: "project-one",
-	},
-	{
 		name: "Build export",
 		channel: SerakkiElectronApi.channels.studioProjectBuildSave,
 		candidate: {

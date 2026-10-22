@@ -509,7 +509,6 @@ export const electronMainFx = Effect.fn("electronMainFx")(function* () {
 		diagnostics,
 		trustedRenderer,
 		ownership: studioProjectServiceOwnership,
-		sourceTransfers,
 	});
 	yield* registerCliIpcFx({
 		captureClientFn: nativeClients.captureFn,

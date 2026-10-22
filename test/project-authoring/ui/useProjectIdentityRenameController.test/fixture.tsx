@@ -15,7 +15,6 @@ import {
 } from "@tanstack/react-router";
 import { Effect } from "effect";
 import { act, type ReactNode } from "react";
-import { ProjectSourceExport } from "~/project-authoring/ui/ProjectSourceExport";
 import { createRoot } from "react-dom/client";
 import { afterAll, beforeAll, vi } from "vitest";
 
@@ -154,12 +153,6 @@ export const mountIdentityRenameFn = async (
 			value: serializeProjectFn(readSourceFn(projectId)),
 		}),
 	);
-	const exportJsonDirectoryFn = vi.fn<TestRendererApi.Api["studio"]["exportJsonDirectoryFn"]>(
-		async () => ({
-			type: "success" as const,
-			value: null,
-		}),
-	);
 	vi.stubGlobal("serakki", {
 		lifecycle: {
 			readTickTimeFn: async () => performance.now(),
@@ -169,7 +162,6 @@ export const mountIdentityRenameFn = async (
 			readProjectFn,
 			awaitIdleFn,
 			refreshProjectFn,
-			exportJsonDirectoryFn,
 			onProjectChangedFn: () => () => undefined,
 			listNotesFn: async () => ({
 				type: "success",
@@ -201,12 +193,7 @@ export const mountIdentityRenameFn = async (
 			controller = useProjectIdentityRenameController({
 				project,
 			});
-			return (
-				<>
-					<p>Identity</p>
-					<ProjectSourceExport projectId={project.projectId} />
-				</>
-			);
+			return <p>Identity</p>;
 		},
 		loader: async ({ params }) => {
 			if (params.projectId !== "project-two") return;
@@ -276,7 +263,6 @@ export const mountIdentityRenameFn = async (
 		awaitIdleFn,
 		replaceConfigFn,
 		refreshProjectFn,
-		exportJsonDirectoryFn,
 		router,
 		host,
 		readControllerFn,

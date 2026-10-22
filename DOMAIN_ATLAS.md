@@ -127,7 +127,8 @@ The Atlas deliberately does not duplicate exhaustive `used by` lists. A mirrored
 | `board-template` | Portable space-less board templates with independent dimensions | [`src/board-template/schema/TemplateSchema.ts`](src/board-template/schema/TemplateSchema.ts) |
 | `board-authoring` | Shared board preview, placement picker and editing gestures | [`src/board-authoring/ui/BoardGrid.tsx`](src/board-authoring/ui/BoardGrid.tsx) |
 | `template-authoring` | Studio template catalog, UID routes and revision-pinned drafts | [`src/template-authoring/ui/Templates.tsx`](src/template-authoring/ui/Templates.tsx) |
-| `project-authoring` | Canonical in-memory project repository, snapshot autosave and catalog workflows | [`src/project-authoring/service/ProjectRepository.ts`](src/project-authoring/service/ProjectRepository.ts) |
+| `browser` | Browser directory-picker availability and user-selected writable directory | [`useDirectoryPicker`](src/browser/ui/useDirectoryPicker.ts) |
+| `project-authoring` | Canonical in-memory project repository, snapshot autosave, catalog workflows and shared source Export | [`src/project-authoring/service/ProjectRepository.ts`](src/project-authoring/service/ProjectRepository.ts) |
 | `snapshot-persistence` | JSON serialization and confirmed write to one explicit target | [`src/snapshot-persistence/fx/persistSnapshotFx.ts`](src/snapshot-persistence/fx/persistSnapshotFx.ts) |
 | `authoring-session` | Mounted project projection, replacement, draft lifetime/freshness, unsaved guard and shared Studio lifetime composition | [`src/authoring-session/ui/useStudioProject.ts`](src/authoring-session/ui/useStudioProject.ts) |
 | `studio-entry` | Shared native Studio route options, lazy views and memory host assembly | [`src/studio-entry/route/createStudioProjectRoute.ts`](src/studio-entry/route/createStudioProjectRoute.ts) |

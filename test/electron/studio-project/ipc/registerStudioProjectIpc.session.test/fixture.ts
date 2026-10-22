@@ -3,7 +3,7 @@ import { mkdtemp, mkdir, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import type { BrowserWindow } from "electron";
-import { Effect, Semaphore } from "effect";
+import { Effect } from "effect";
 import { vi } from "vitest";
 import { SerakkiElectronApi } from "~electron/contract/SerakkiElectronApi";
 import { ElectronMainRuntime } from "~electron/main/ElectronMainRuntime";
@@ -45,10 +45,10 @@ export const createNativeProjectSessionFn = async ({
 			url: "http://127.0.0.1:32310/studio/project-one",
 		},
 		isDestroyed: () => false,
-		session: {
+		session: Object.assign(new EventEmitter(), {
 			setPermissionCheckHandler: vi.fn(),
 			setPermissionRequestHandler: vi.fn(),
-		},
+		}),
 		setWindowOpenHandler: vi.fn(),
 	});
 	const window = Object.assign(new EventEmitter(), {
@@ -101,7 +101,6 @@ export const createNativeProjectSessionFn = async ({
 				type: "ready",
 				repository,
 			},
-			sourceTransfers: Effect.runSync(Semaphore.make(1)),
 		}),
 	);
 	const event = {

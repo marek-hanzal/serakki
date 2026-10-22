@@ -1,6 +1,8 @@
 import { shell } from "electron";
+import { isAbsolute, relative, sep } from "node:path";
 import type {
 	Event,
+	FileSystemAccessRestrictedDetails,
 	IpcMainEvent,
 	IpcMainInvokeEvent,
 	WebContents,
@@ -79,6 +81,33 @@ export const createTrustedRendererFx = Effect.fn("createTrustedRendererFx")(
 							const { webContents } = window;
 							const { session } = webContents;
 							trustedWebContents.set(webContents.id, webContents);
+							const fileSystemGrants = {
+								readable: new Set<string>(),
+								writable: new Set<string>(),
+							};
+							const isRegisteredRendererFn = () =>
+								trustedWebContents.get(webContents.id) === webContents &&
+								!webContents.isDestroyed() &&
+								webContents.session === session &&
+								isTrustedUrlFn(webContents.mainFrame.url);
+							const clearFileSystemGrantsFn = () => {
+								fileSystemGrants.readable.clear();
+								fileSystemGrants.writable.clear();
+							};
+							const restrictFileSystemAccessFn = (
+								_event: Event,
+								details: FileSystemAccessRestrictedDetails,
+								callbackFn: (action: "allow" | "deny" | "tryAgain") => void,
+							) => {
+								callbackFn(
+									isRegisteredRendererFn() &&
+										details.webContents === webContents &&
+										details.frame === webContents.mainFrame &&
+										isTrustedUrlFn(details.origin)
+										? "tryAgain"
+										: "deny",
+								);
+							};
 
 							const preventUntrustedMainFrameNavigationFn = (
 								event: Event<
@@ -127,18 +156,83 @@ export const createTrustedRendererFx = Effect.fn("createTrustedRendererFx")(
 								preventSubframeOrUntrustedNavigationFn,
 							);
 							webContents.on("will-attach-webview", preventWebviewFn);
-							session.setPermissionCheckHandler(() => false);
+							webContents.on("did-navigate", clearFileSystemGrantsFn);
+							session.on("file-system-access-restricted", restrictFileSystemAccessFn);
+							session.setPermissionCheckHandler(
+								(contents, permission, origin, details) => {
+									if (permission !== "fileSystem" || !isRegisteredRendererFn())
+										return false;
+									if (contents !== null && contents !== webContents) return false;
+									if (!isTrustedUrlFn(origin) || details.filePath === undefined)
+										return false;
+									if (!isAbsolute(details.filePath)) return false;
+									const access = details.fileAccessType;
+									if (access !== "readable" && access !== "writable")
+										return false;
+									// Chromium checks omit WebContents/frame identity; only a root admitted by
+									// this document's trusted picker request may authorize that root or children.
+									const filePath = details.filePath;
+									return [
+										...fileSystemGrants[access],
+									].some((root) => {
+										const child = relative(root, filePath);
+										return (
+											child === "" ||
+											(child !== ".." &&
+												!child.startsWith(`..${sep}`) &&
+												!isAbsolute(child))
+										);
+									});
+								},
+							);
 							session.setPermissionRequestHandler(
-								(_contents, _permission, callbackFn) => {
-									callbackFn(false);
+								(contents, permission, callbackFn, details) => {
+									if (
+										permission !== "fileSystem" ||
+										contents !== webContents ||
+										!isRegisteredRendererFn()
+									) {
+										callbackFn(false);
+										return;
+									}
+									if (
+										!details.isMainFrame ||
+										!isTrustedUrlFn(details.requestingUrl)
+									) {
+										callbackFn(false);
+										return;
+									}
+									if (
+										!("filePath" in details) ||
+										typeof details.filePath !== "string" ||
+										!isAbsolute(details.filePath)
+									) {
+										callbackFn(false);
+										return;
+									}
+									if (
+										details.isDirectory !== true ||
+										(details.fileAccessType !== "readable" &&
+											details.fileAccessType !== "writable")
+									) {
+										callbackFn(false);
+										return;
+									}
+									fileSystemGrants[details.fileAccessType].add(details.filePath);
+									callbackFn(true);
 								},
 							);
 
 							window.once("closed", () => {
+								clearFileSystemGrantsFn();
 								if (trustedWebContents.get(webContents.id) === webContents) {
 									trustedWebContents.delete(webContents.id);
 								}
 								if (!webContents.isDestroyed()) {
+									webContents.removeListener(
+										"did-navigate",
+										clearFileSystemGrantsFn,
+									);
 									webContents.removeListener(
 										"will-navigate",
 										preventUntrustedMainFrameNavigationFn,
@@ -156,6 +250,10 @@ export const createTrustedRendererFx = Effect.fn("createTrustedRendererFx")(
 										preventWebviewFn,
 									);
 								}
+								session.removeListener(
+									"file-system-access-restricted",
+									restrictFileSystemAccessFn,
+								);
 								session.setPermissionCheckHandler(null);
 								session.setPermissionRequestHandler(null);
 							});

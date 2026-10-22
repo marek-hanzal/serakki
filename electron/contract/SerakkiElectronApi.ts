@@ -3,7 +3,6 @@ import type { InstallationStatus } from "./cli/InstallationStatus";
 import type { CompletionStatus } from "./cli/CompletionStatus";
 import type { readPreferredLanguagesFn } from "./localization/readPreferredLanguagesFn";
 import type { StudioProjectTransport } from "~/project-authoring/type/StudioProjectTransport";
-import type { StudioSourceExportSchema } from "~/project-authoring/schema/StudioSourceExportSchema";
 import type { WindowModeSchema } from "./window/WindowModeSchema";
 
 export namespace SerakkiElectronApi {
@@ -21,7 +20,6 @@ export namespace SerakkiElectronApi {
 		cliCompletionUninstall: "serakki:cli:completion:uninstall",
 		localizationPreferredLanguagesRead: "serakki:localization:preferred-languages:read",
 		studioProjectBuildSave: "serakki:studio:project:build:save",
-		studioProjectExportJsonDirectory: "serakki:studio:project:export-json-directory",
 		studioProjectImportJsonDirectory: "serakki:studio:project:import-json-directory",
 		studioProjectOpenDirectory: "serakki:studio:project:open-directory",
 		diagnosticsOpenDirectory: "serakki:diagnostics:open-directory",
@@ -64,9 +62,6 @@ export namespace SerakkiElectronApi {
 			readonly saveProjectBuildFn: (
 				request: StudioProjectTransport.ReadBuildRequest,
 			) => Promise<StudioProjectTransport.Result<boolean>>;
-			readonly exportJsonDirectoryFn: (
-				projectId: string,
-			) => Promise<StudioProjectTransport.Result<StudioSourceExportSchema.Type | null>>;
 			readonly importJsonDirectoryFn: () => Promise<
 				StudioProjectTransport.Result<ProjectDescriptorSchema.Type | null>
 			>;

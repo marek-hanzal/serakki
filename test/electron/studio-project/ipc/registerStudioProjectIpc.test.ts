@@ -1,5 +1,5 @@
 import type { IpcMainInvokeEvent } from "electron";
-import { Effect, Semaphore } from "effect";
+import { Effect } from "effect";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { SerakkiElectronApi } from "~electron/contract/SerakkiElectronApi";
@@ -10,20 +10,6 @@ import { registerStudioProjectIpcFx } from "~electron/main/studio-project/ipc/re
 import type { TrustedRenderer } from "~electron/main/security/TrustedRenderer";
 import { createStudioProjectIpcRepository } from "./support/createStudioProjectIpcRepository";
 
-const sourceExport = vi.hoisted(
-	(): {
-		effect: unknown;
-	} => ({
-		effect: undefined,
-	}),
-);
-
-const completedSourceExport = {
-	json: 9,
-	resources: 3,
-	revision: 4,
-	root: "/tmp/source",
-};
 const writeApplicationLog = vi.fn();
 const diagnostics = {
 	directoryPath: "/tmp/serakki-diagnostics",
@@ -35,10 +21,6 @@ const diagnostics = {
 	openDirectoryFx: Effect.void,
 	closeFx: Effect.void,
 } satisfies DiagnosticLog;
-
-vi.mock("~electron/main/studio-project/exportStudioJsonDirectoryFx", () => ({
-	exportStudioJsonDirectoryFx: () => sourceExport.effect,
-}));
 
 const electron = vi.hoisted(() => {
 	const handlers = new Map<string, (event: unknown, candidate?: unknown) => unknown>();
@@ -125,7 +107,6 @@ const register = (
 				withActiveFx: (operation) => operation,
 			}),
 			diagnostics,
-			sourceTransfers: Effect.runSync(Semaphore.make(1)),
 			ownership,
 			trustedRenderer,
 		}),
@@ -133,12 +114,10 @@ const register = (
 
 const projectChannels = [
 	SerakkiElectronApi.channels.studioProjectBuildSave,
-	SerakkiElectronApi.channels.studioProjectExportJsonDirectory,
 	SerakkiElectronApi.channels.studioProjectImportJsonDirectory,
 	SerakkiElectronApi.channels.studioProjectOpenDirectory,
 ];
 beforeEach(() => {
-	sourceExport.effect = Effect.succeed(completedSourceExport);
 	writeApplicationLog.mockClear();
 	electron.module.shell.openPath.mockClear();
 });

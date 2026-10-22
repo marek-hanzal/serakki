@@ -33,6 +33,7 @@ import { assertProjectNoteLinksFx } from "~/project-note/fx/assertProjectNoteLin
 import { reconcileProjectNotesFn } from "~/project-note/fn/reconcileProjectNotesFn";
 import { readNextNoteTimestampFn } from "~/project-note/fn/readNextNoteTimestampFn";
 import type { MemoryProjectResource } from "~/project-resource/type/MemoryProjectResource";
+import type { MediaUrl } from "~/resource-delivery/type/MediaUrl";
 import { ProjectResourceSchema } from "~/project-authoring/schema/ProjectResourceSchema";
 import { readPortableProjectFileCollisionFn } from "~/project-authoring/fn/readPortableProjectFileCollisionFn";
 
@@ -41,6 +42,11 @@ interface MemoryProjectState {
 	readonly notes: readonly NoteSchema.Type[];
 	readonly sources: ReadonlyMap<string, Pick<MemoryProjectResource, "source" | "pack">>;
 }
+
+const isValidMediaUrlFn = (url: MediaUrl): boolean =>
+	typeof url === "string"
+		? url.length > 0
+		: url !== null && url.key.length > 0 && typeof url.useFx === "function";
 
 const errorFn = (operation: ProjectRepositoryOperation, message: string, cause?: unknown) =>
 	cause instanceof ProjectRepositoryError && cause.operation === operation
@@ -57,6 +63,7 @@ const cloneSourceFn = (
 	if ("url" in source)
 		return {
 			url: source.url,
+			download: source.download,
 		};
 	if ("path" in source)
 		return {
@@ -250,17 +257,15 @@ const admitMemorySeedsFx = Effect.fn("admitMemoryStudioSeedsFx")(function* ({
 				try: () => {
 					if ("url" in source) {
 						if (
-							typeof source.url === "string"
-								? source.url.length === 0
-								: source.url === null ||
-									source.url.key.length === 0 ||
-									typeof source.url.useFx !== "function"
+							!isValidMediaUrlFn(source.url) ||
+							(source.download !== undefined && !isValidMediaUrlFn(source.download))
 						)
 							throw new Error(
 								"A memory resource requires a media URL or read capability.",
 							);
 						return {
 							url: source.url,
+							download: source.download,
 						};
 					}
 					if ("path" in source) {

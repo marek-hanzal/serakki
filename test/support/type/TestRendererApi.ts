@@ -12,7 +12,6 @@ import type { DiagnosticRecordSchema } from "~/application-diagnostics/schema/Di
 import type { ApplicationLogRecordSchema } from "~/application-diagnostics/schema/ApplicationLogRecordSchema";
 import type { GameIncidentWriteSchema } from "~/game-incident/schema/GameIncidentWriteSchema";
 import type { StudioProjectTransport } from "~/project-authoring/type/StudioProjectTransport";
-import type { StudioSourceExportSchema } from "~/project-authoring/schema/StudioSourceExportSchema";
 import type { StudioMcpCommandResultSchema } from "~/authoring-mcp/schema/StudioMcpCommandResultSchema";
 import type { StudioMcpCommandSchema } from "~/authoring-mcp/schema/StudioMcpCommandSchema";
 import type { StudioMcpOverviewSchema } from "~/authoring-mcp/schema/StudioMcpOverviewSchema";
@@ -151,9 +150,6 @@ export namespace TestRendererApi {
 			) => Promise<
 				StudioProjectTransport.Result<TestStudioProjectTransport.ImportResourcesResult>
 			>;
-			readonly exportJsonDirectoryFn: (
-				projectId: string,
-			) => Promise<StudioProjectTransport.Result<StudioSourceExportSchema.Type | null>>;
 			readonly listProjectsFn: () => Promise<
 				StudioProjectTransport.Result<
 					ReadonlyArray<TestStudioProjectTransport.ProjectCandidate>

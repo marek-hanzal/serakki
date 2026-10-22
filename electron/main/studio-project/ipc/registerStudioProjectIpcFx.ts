@@ -1,5 +1,5 @@
 import { app, BrowserWindow, ipcMain, type IpcMainInvokeEvent, type WebContents } from "electron";
-import { Effect, FileSystem, type Semaphore } from "effect";
+import { Effect, FileSystem } from "effect";
 import type { ChildProcessSpawner } from "effect/process/ChildProcessSpawner";
 import { z } from "zod";
 
@@ -13,7 +13,6 @@ import { parseStudioProjectRequestFx } from "~/project-authoring/fx/parseStudioP
 import { IdSchema } from "~/game-value/schema/IdSchema";
 import type { DiagnosticLog } from "~/application-diagnostics/service/DiagnosticLog";
 import type { StudioProjectServiceOwnership } from "~/project-authoring/service/StudioProjectServiceOwnership";
-import { exportStudioJsonDirectoryFx } from "../exportStudioJsonDirectoryFx";
 import { importStudioJsonDirectoryFx } from "../importStudioJsonDirectoryFx";
 import { openInvalidStudioProjectDirectoryFx } from "../openInvalidStudioProjectDirectoryFx";
 import { saveStudioProjectBuildFx } from "../saveStudioProjectBuildFx";
@@ -27,7 +26,7 @@ const readBuildSchema = z
 	.strict();
 const readStudioWindowFx = (
 	event: IpcMainInvokeEvent,
-	operation: "export-json-directory" | "import-json-directory" | "save-project-build",
+	operation: "import-json-directory" | "save-project-build",
 ) =>
 	Effect.sync(() => BrowserWindow.fromWebContents(event.sender)).pipe(
 		Effect.flatMap((window) =>
@@ -48,7 +47,6 @@ export namespace registerStudioProjectIpcFx {
 		readonly diagnostics: DiagnosticLog;
 		readonly trustedRenderer: TrustedRenderer;
 		readonly ownership: StudioProjectServiceOwnership;
-		readonly sourceTransfers: Semaphore.Semaphore;
 	}
 }
 
@@ -59,7 +57,6 @@ export const registerStudioProjectIpcFx = Effect.fn("registerStudioProjectIpcFx"
 		diagnostics,
 		trustedRenderer,
 		ownership,
-		sourceTransfers,
 	}: registerStudioProjectIpcFx.Props) =>
 		Effect.sync(() => {
 			if (registered) return;
@@ -108,31 +105,6 @@ export const registerStudioProjectIpcFx = Effect.fn("registerStudioProjectIpcFx"
 					),
 			);
 			handleFn(
-				SerakkiElectronApi.channels.studioProjectExportJsonDirectory,
-				(event, candidate, client) =>
-					executeStudioProjectRepositoryFx(
-						"export-json-directory",
-						ownership,
-						diagnostics,
-						Effect.all({
-							projectId: parseStudioProjectRequestFx(
-								"export-json-directory",
-								IdSchema,
-								candidate,
-							),
-							window: readStudioWindowFx(event, "export-json-directory"),
-						}),
-						(repository, { projectId, window }) =>
-							exportStudioJsonDirectoryFx({
-								client,
-								sourceTransfers,
-								repository,
-								projectId,
-								window,
-							}),
-					),
-			);
-			handleFn(
 				SerakkiElectronApi.channels.studioProjectImportJsonDirectory,
 				(event, _candidate, client) =>
 					executeStudioProjectRepositoryFx(
@@ -167,7 +139,6 @@ export const registerStudioProjectIpcFx = Effect.fn("registerStudioProjectIpcFx"
 			);
 			const channels = [
 				SerakkiElectronApi.channels.studioProjectBuildSave,
-				SerakkiElectronApi.channels.studioProjectExportJsonDirectory,
 				SerakkiElectronApi.channels.studioProjectImportJsonDirectory,
 				SerakkiElectronApi.channels.studioProjectOpenDirectory,
 			];
