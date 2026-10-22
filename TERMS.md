@@ -2,7 +2,7 @@
 
 <!-- @PLAYTEST Review phase access, account closure and reset provisions at the Early Access transition. -->
 
-Version: 2026-10-22.1
+Version: 2026-10-22.2
 
 Applies when presented and accepted as described below. Publishing this document does not establish acceptance or replace an agreement you have already accepted.
 
@@ -55,7 +55,9 @@ A Steam or other store purchase grants hosted access only if that access is expr
 
 The Service checks your account and the relevant license before allowing protected access. Do not bypass those checks, impersonate another account, forge purchase evidence or use another person's entitlement. If a recorded entitlement appears incorrect, contact support@serakki.dev for review; a failed technical check does not, by itself, establish that your lawful license has ended.
 
-Expiry of a time-limited license, a valid refund or withdrawal, or lawful termination may end access to the affected product. That does not, by itself, end your account, remove unrelated licenses or transfer rights in your original content to me. Account and privacy requests remain available by email even if you cannot sign in or use a licensed product.
+Expiry of a time-limited license, a valid withdrawal, or lawful termination may end access to the affected product. A successful partial refund, including a price reduction that leaves the purchase in force, does not by itself end the license or access granted by that purchase. A pending or failed refund has no such effect. A successful full refund that cancels the affected purchase ends the rights granted solely by that purchase, subject to mandatory law and any independent license or other valid purchase. That does not, by itself, end your account, remove unrelated licenses or transfer rights in your original content to me. Account and privacy requests remain available by email even if you cannot sign in or use a licensed product.
+
+A payment dispute or chargeback decision, including a dispute recorded as lost, does not by itself revoke the license or access granted by a purchase. Any separate termination requires an applicable contractual or legal basis. Exercising statutory complaint or remedy rights is not, by itself, abuse.
 
 Ending access and deleting stored content are separate matters. Storage and retention follow section 10 and the Privacy Policy; these terms do not promise indefinite cloud storage after access ends. Statutory rights to retrieve content or obtain a refund remain available.
 

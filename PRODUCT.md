@@ -69,8 +69,11 @@ full runtime. Other official packs use `serapack-<projectId>`; Mini maps its
 `serakki-mini` project to `serapack-mini`. Each desktop Feature grants downloads of its own edition and
 is included by default. Studio is not sold separately.
 One-time purchases produce our current per-account entitlements from these native
-attachments. Open and won disputes retain access; a final lost dispute or any refund invalidates
-that purchase. Only currently granted Features are stored as entitlements. Another valid source may
+attachments. Payment disputes, including a final lost chargeback, do not by themselves remove
+access or terminate the licence.
+Successful partial refunds retain the purchase. Pending and failed refunds do not
+remove access. A successful full refund cancelling a purchase ends rights from
+that purchase only. Only currently granted Features are stored as entitlements. Another valid source may
 still grant the same Feature. This model does not require subscriptions.
 Hosted Game checks live SQL before protected manifest reads and directory-grant issuance or renewal. Studio checks before entry and private file/media grants. Save grants require the corresponding runtime; shared account preferences require only account admission. Already issued grants keep their existing expiry. Desktop downloads check the current `desktop-mini` or `desktop-serakki` SQL Feature before issuing a destination. The server records the user, canonical CDN URL and first request's database time once per account/file URL before returning a destination. Repeated requests retain that original record and recheck the current entitlement. Mini uses its public CDN object; Serakki receives an exact-file one-hour signed URL.
 

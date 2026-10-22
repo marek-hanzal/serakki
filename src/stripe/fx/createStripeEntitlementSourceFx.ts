@@ -89,28 +89,30 @@ const chargeSchema = z.looseObject({
 	customer: referenceSchema.nullable(),
 	paid: z.boolean(),
 	captured: z.boolean(),
+	amount: z.number().int().positive(),
+	currency: IdSchema,
 	amount_refunded: z.number().int().nonnegative(),
-	disputed: z.boolean(),
 	status: z.enum([
 		"succeeded",
 		"pending",
 		"failed",
 	]),
 });
-const disputeSchema = z.looseObject({
+const refundSchema = z.looseObject({
 	id: IdSchema,
-	object: z.literal("dispute"),
-	charge: referenceSchema,
-	status: z.enum([
-		"warning_needs_response",
-		"warning_under_review",
-		"warning_closed",
-		"needs_response",
-		"under_review",
-		"won",
-		"lost",
-		"prevented",
-	]),
+	object: z.literal("refund"),
+	charge: referenceSchema.nullable(),
+	amount: z.number().int().positive(),
+	currency: IdSchema,
+	status: z
+		.enum([
+			"pending",
+			"requires_action",
+			"succeeded",
+			"failed",
+			"canceled",
+		])
+		.nullable(),
 });
 const readReferenceFn = (value: z.infer<typeof referenceSchema> | null): string | null =>
 	typeof value === "string" || value === null ? value : value.id;
@@ -122,7 +124,7 @@ type StripeReadRoute =
 	| "/v1/checkout/sessions/*/line_items"
 	| "/v1/payment_intents/*"
 	| "/v1/charges/*"
-	| "/v1/disputes";
+	| "/v1/refunds";
 
 /** Captures server configuration; missing credentials fail reads rather than account startup. */
 export const createStripeEntitlementSourceFx = Effect.fn("createStripeEntitlementSourceFx")(
@@ -222,25 +224,33 @@ export const createStripeEntitlementSourceFx = Effect.fn("createStripeEntitlemen
 					cursor = last.id;
 				}
 			});
-		const readDisputesFx = (
-			charge: z.infer<typeof chargeSchema>,
-		): Effect.Effect<boolean, StripeError> =>
+		const readRefundsFx = (charge: z.infer<typeof chargeSchema>) =>
 			Effect.gen(function* () {
-				if (!charge.disputed) return true;
-				const values = yield* readPagesFx("/v1/disputes", "disputes", {
+				// Partial refunds retain the purchase; a full requested amount still needs settlement evidence.
+				if (charge.amount_refunded < charge.amount) return true;
+				if (charge.amount_refunded > charge.amount) return yield* Effect.fail(source);
+				const values = yield* readPagesFx("/v1/refunds", "refunds", {
 					charge: charge.id,
 				});
 				if (values.length === 0) return yield* Effect.fail(source);
+				const ids = new Set<string>();
+				let refunded = 0;
 				for (const value of values) {
-					const dispute = yield* Effect.try({
-						try: () => disputeSchema.parse(value),
+					const refund = yield* Effect.try({
+						try: () => refundSchema.parse(value),
 						catch: () => source,
 					});
-					if (readReferenceFn(dispute.charge) !== charge.id)
+					if (
+						readReferenceFn(refund.charge) !== charge.id ||
+						refund.currency !== charge.currency ||
+						ids.has(refund.id)
+					)
 						return yield* Effect.fail(source);
-					if (dispute.status === "lost") return false;
+					ids.add(refund.id);
+					if (refund.status === "succeeded") refunded += refund.amount;
+					if (refunded > charge.amount) return yield* Effect.fail(source);
 				}
-				return true;
+				return refunded < charge.amount;
 			});
 		const readPaymentFx = (
 			session: z.infer<typeof sessionSchema>,
@@ -291,14 +301,9 @@ export const createStripeEntitlementSourceFx = Effect.fn("createStripeEntitlemen
 					readReferenceFn(charge.customer) !== customer
 				)
 					return yield* Effect.fail(source);
-				if (
-					!charge.paid ||
-					!charge.captured ||
-					charge.status !== "succeeded" ||
-					charge.amount_refunded > 0
-				)
-					return false;
-				return yield* readDisputesFx(charge);
+				if (!charge.paid || !charge.captured || charge.status !== "succeeded") return false;
+				// A chargeback outcome is not authority to terminate the software licence.
+				return yield* readRefundsFx(charge);
 			});
 		const readItemsFx = (session: z.infer<typeof sessionSchema>) =>
 			Effect.gen(function* () {
@@ -440,7 +445,7 @@ export const createStripeEntitlementSourceFx = Effect.fn("createStripeEntitlemen
 						const ids = yield* readItemProductsFx(session);
 						for (const id of ids) {
 							productIds.add(id);
-							// A valid second purchase preserves the right even if another purchase was refunded or lost.
+							// A valid second purchase preserves the right even if another purchase was fully refunded.
 							if (granted) grantedProducts.add(id);
 						}
 					}

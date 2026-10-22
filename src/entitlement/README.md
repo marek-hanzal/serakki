@@ -5,7 +5,8 @@ one account/Customer pair. `entitlement(user, customer, product, feature)` store
 only currently granted native Feature lookup keys. Neither table stores state,
 timestamps or history. Product codes remain required; missing native metadata is
 explicit `unknown`. A Product without grants remains visible as a parent with no
-children, including unknown Products and refunded/lost purchases.
+children, including unknown Products and fully refunded purchases. Disputes, including lost
+chargebacks, do not by themselves remove purchase grants.
 
 The parent key is `(user, customer, id)` and the child key adds `feature`. Composite
 foreign keys bind the parent's `(user, customer)` to the sole `stripe` mapping and

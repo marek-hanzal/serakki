@@ -2,7 +2,7 @@
 
 <!-- @PLAYTEST Review phase access and desktop-build support clauses at closure; preserve rights already granted. -->
 
-Version: 2026-10-22.1
+Version: 2026-10-22.2
 
 Applies from the Software's first public distribution, subject to the acceptance requirements below.
 
@@ -118,6 +118,10 @@ If you obtain the Software through Steam, the Steam Subscriber Agreement and app
 This license continues while you comply with this agreement and have a lawful entitlement. You may end it by stopping use and deleting your copies, without giving up rights in your own original content. For a material breach, I may terminate this license by notice, after a reasonable opportunity to remedy a breach that can be remedied, subject to mandatory law. Termination does not remove statutory remedies or authorize me to restrict an unrelated store account.
 
 A hosted-account restriction or the closure of hosted functions does not, by itself, terminate your license to use a lawfully obtained desktop copy, including its licensed content and Studio where included. Any withdrawal, refund or termination affecting that license must have its own applicable contractual or legal basis.
+
+A payment dispute or chargeback decision does not, by itself, terminate this license. Any separate termination remains subject to the applicable grounds and notice requirements in this agreement and law.
+
+Partial refunds and price reductions that leave a purchase in force do not terminate this license. A successful full refund cancelling the affected purchase ends only the permissions granted solely by that purchase, subject to mandatory law and any independent license or other valid purchase. Pending or failed refunds have no such effect.
 
 The version you accepted governs the copy supplied under it. Publishing a revised agreement on my website does not, by itself, replace your existing agreement. Any new terms must be brought to your attention and accepted where required by law; they cannot remove non-waivable rights or retroactively revoke permissions for your existing copy.
 

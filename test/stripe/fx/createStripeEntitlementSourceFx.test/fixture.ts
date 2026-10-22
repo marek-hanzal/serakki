@@ -57,6 +57,8 @@ export const paymentFn = (id: string, overrides: Record<string, unknown> = {}): 
 		customer: "cus_owner",
 		paid: true,
 		captured: true,
+		amount: 2000,
+		currency: "eur",
 		amount_refunded: 0,
 		disputed: false,
 		status: "succeeded",

@@ -5,7 +5,6 @@ import { expect } from "vitest";
 import { createStripeEntitlementSourceFx } from "~/stripe/fx/createStripeEntitlementSourceFx";
 import { featureFn, paymentFn, sessionFn } from "./createStripeEntitlementSourceFx.test/fixture";
 import { createFixtureFn } from "./readStripeEntitlementsFx.batch.test/fixture";
-import { createDisputeFixtureFn } from "./readStripeEntitlementsFx.disputes.test/fixture";
 
 it.effect("grants an archived Product's native Features independently of the local catalogue", () =>
 	Effect.gen(function* () {
@@ -47,17 +46,13 @@ it.effect("grants an archived Product's native Features independently of the loc
 );
 
 it.effect(
-	"retains refunded and lost Products without grants, permits open disputes and lets a clean second purchase win",
+	"retains partial refunds, excludes full cancellation refunds and lets another valid purchase win",
 	() =>
 		Effect.gen(function* () {
-			const fixture = createDisputeFixtureFn(
-				[
-					"under_review",
-					"won",
-					"lost",
-				],
-				5,
-			);
+			const fixture = createFixtureFn({
+				purchases: 5,
+				products: 5,
+			});
 			for (const index of [
 				3,
 				4,
@@ -72,7 +67,27 @@ it.effect(
 			const source = yield* createStripeEntitlementSourceFx({
 				key: "fixture",
 				environment: "dev",
-				fetchFn: fixture.fetchFn,
+				fetchFn: (input, init) => {
+					const request = new Request(input, init);
+					if (new URL(request.url).pathname === "/v1/refunds")
+						return Promise.resolve(
+							Response.json({
+								object: "list",
+								data: [
+									{
+										id: "re_4",
+										object: "refund",
+										charge: "ch_pi_4",
+										amount: 2000,
+										currency: "eur",
+										status: "succeeded",
+									},
+								],
+								has_more: false,
+							}),
+						);
+					return fixture.fetchFn(request);
+				},
 			});
 			expect((yield* source.readFx("cus_owner")).map((outcome) => outcome.features)).toEqual([
 				[
@@ -81,8 +96,12 @@ it.effect(
 				[
 					"prod_1",
 				],
-				[],
-				[],
+				[
+					"prod_2",
+				],
+				[
+					"prod_3",
+				],
 				[],
 			]);
 			for (let index = 0; index < 5; index++)
@@ -104,20 +123,20 @@ it.effect(
 					],
 				},
 			]);
-			fixture.sessions[1] = sessionFn("cs_1", {
-				payment_status: "unpaid",
-			});
+			for (const index of [
+				0,
+				1,
+				2,
+			])
+				fixture.sessions[index] = sessionFn(`cs_${index}`, {
+					payment_status: "unpaid",
+				});
 			expect((yield* source.readFx("cus_owner"))[0]?.features).toEqual([
 				"prod_0",
 			]);
-			fixture.disputes.set("ch_pi_0", [
-				{
-					id: "du_0",
-					object: "dispute",
-					charge: "ch_pi_0",
-					status: "lost",
-				},
-			]);
+			fixture.sessions[3] = sessionFn("cs_3", {
+				payment_status: "unpaid",
+			});
 			expect((yield* source.readFx("cus_owner"))[0]?.features).toEqual([]);
 		}),
 );

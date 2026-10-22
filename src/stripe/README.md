@@ -109,7 +109,7 @@ retains only bounded live purchase and historical Product reads.
 
 [`StripeEntitlementSource`](service/StripeEntitlementSource.ts) reads every completed
 one-time Checkout Session for one mapped Customer, including unpaid, refunded and
-lost purchases. Session pages expand payment/charge evidence and the first item
+disputed purchases. Session pages expand payment/charge evidence and the first item
 page; truncated items continue from their last expanded ID. Unique native Product
 IDs resolve in batches of at most 100, without active/catalogue filters. Each must
 resolve exactly once. Native Product Features are read once per unique Product,
@@ -125,14 +125,20 @@ missing/blank codes become explicit `unknown`. Native active Feature lookup keys
 required readable code and its currently granted `features` array. A Product without
 grants remains observable with an empty array; no synthetic Feature is generated.
 
-Any refund, including partial, invalidates that purchase. Only disputed Charges
-require their current charge-bound dispute pages. Final `lost` and unpaid orders
-grant nothing. Open disputes, won/prevented disputes and closed inquiries retain
-access. Completed zero-cost orders need no PaymentIntent. Purchase outcomes are
-transient reader evidence; no state is stored or returned. A valid second purchase
-preserves the Product's active native Features even if another purchase was refunded
-or lost. Every observed Product remains in the snapshot, including those with no
-grants and those absent from the public catalogue.
+Partial refunds retain the purchase. Only a full successful refund cancels its
+purchase-derived grants; pending, failed, cancelled or action-required refunds do
+not. When the Charge reports its full amount refunded, the reader completes its
+charge-bound native Refund pages, validates exact identity and currency and sums
+only successful amounts. Missing, duplicate or malformed refund evidence fails the
+complete read. This full-refund flow represents cancellation of that purchase, not
+a price reduction that leaves it in force; support must assess an exceptional
+compensation on its actual legal basis. Payment disputes never by themselves
+remove grants, including a final `lost` chargeback. No dispute status or temporary
+withdrawal of funds is licence-termination evidence, so the purchase reader does
+not fetch dispute pages. An unpaid order grants nothing. Completed zero-cost orders
+need no PaymentIntent. Purchase outcomes are transient reader evidence; no state is stored or returned. A valid second purchase
+preserves the Product's active native Features even if another purchase was fully
+refunded. Every observed Product remains in the snapshot, including those with no grants and those absent from the public catalogue.
 
 [`syncStripeEntitlementsFx`](fx/syncStripeEntitlementsFx.ts) is the one shared
 standalone refresh for webhook and manual reconciliation. `SELECT FOR UPDATE` locks

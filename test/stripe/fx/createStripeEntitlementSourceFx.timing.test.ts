@@ -31,18 +31,12 @@ it.effect("records Stripe HTTP reads without private identifiers or request secr
 			customer: "cus_owner",
 			paid: true,
 			captured: true,
+			amount: 2000,
+			currency: "eur",
 			status: "succeeded",
 			amount_refunded: 0,
 			disputed: true,
 		});
-		fixture.pages.set("/v1/disputes", [
-			{
-				id: "du_private",
-				object: "dispute",
-				charge: "ch_private",
-				status: "won",
-			},
-		]);
 		fixture.pages.set("/v1/checkout/sessions/cs_private/line_items", [
 			itemFn("li_private_one", "prod_private_one"),
 			itemFn("li_private_two", "prod_private_one"),
