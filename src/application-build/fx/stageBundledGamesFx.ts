@@ -83,7 +83,6 @@ export const stageBundledGamesFx = Effect.fn("stageBundledGamesFx")(function* ({
 									recursive: true,
 								}),
 							),
-							Effect.orDie,
 						)
 				: Effect.void,
 		),
