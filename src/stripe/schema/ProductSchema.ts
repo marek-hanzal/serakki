@@ -9,6 +9,7 @@ export const ProductSchema = z.strictObject({
 
 	name: z.string().min(1),
 	description: z.string().optional(),
+	consent: z.string().min(1).max(1200).optional(),
 	price: PriceSchema.nullable(),
 	discount: z
 		.strictObject({

@@ -21,6 +21,7 @@ import { CheatAvailabilityPreferences } from "~/application-settings/service/Che
 import { TickClockFx } from "~/game-tick/context/TickClockFx";
 import type { BrowserAuth } from "~/authentication/type/BrowserAuth";
 import { MyCatalog } from "~/my/service/MyCatalog";
+import { BackendConnection } from "~/backend-connection/service/BackendConnection";
 
 export const createCloudHostFixtureFn = () => {
 	const lifecycle = Effect.runSync(createBrowserRendererLifecycleFx);
@@ -56,6 +57,13 @@ export const createCloudHostFixtureFn = () => {
 		signOutFx: Effect.void,
 	};
 	const dataLayer = Layer.mergeAll(
+		Layer.succeed(BackendConnection, {
+			baseUrl: "https://api.example.test",
+			clientId: "fixture-client",
+			fetchFn: auth.fetchFn,
+			readyFx: Effect.void,
+			subscribeSessionReplacedFn: () => () => {},
+		}),
 		Layer.succeed(MyCatalog, {
 			readEntitlementsFx: Effect.succeed([]),
 			readFx: Effect.die("Account entry must not read public catalogs."),

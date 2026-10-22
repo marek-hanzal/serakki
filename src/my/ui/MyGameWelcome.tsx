@@ -2,10 +2,18 @@ import { ArrowRight, Play } from "lucide-react";
 import { readWebsiteImageSourceFn } from "~/site-playground/fn/readWebsiteImageSourceFn";
 import { LinkButtonLink } from "~/ui/ui/LinkButtonLink";
 import { PrimaryButtonLink } from "~/ui/ui/PrimaryButtonLink";
+import type { PurchaseContractSummarySchema } from "~/purchase-contract/schema/PurchaseContractSummarySchema";
+import { PurchaseContracts } from "~/purchase-contract/ui/PurchaseContracts";
 import { MyGameLayout } from "./MyGameLayout";
 
 /** Product routes admit current access; this welcome remains available on repeat visits. */
-export function MyGameWelcome({ edition }: { readonly edition: "mini" | "serakki" }) {
+export function MyGameWelcome({
+	edition,
+	contracts,
+}: {
+	readonly edition: "mini" | "serakki";
+	readonly contracts: readonly PurchaseContractSummarySchema.Type[];
+}) {
 	const mini = edition === "mini";
 	return (
 		<MyGameLayout edition={edition}>
@@ -26,6 +34,10 @@ export function MyGameWelcome({ edition }: { readonly edition: "mini" | "serakki
 							? "Serakki Mini is ready whenever you are. Your first discovery is waiting on the other side."
 							: "Your worlds, your rules. Explore Serakki, discover Mini or make something of your own in Studio."}
 					</p>
+					<PurchaseContracts
+						contracts={contracts}
+						welcome
+					/>
 					<div className="mt-8 flex items-center justify-between gap-6">
 						<PrimaryButtonLink
 							className="h-16 w-72 shrink-0 justify-between rounded-raised-action px-6 text-xl font-extrabold shadow-raised-action transition-[background,transform,box-shadow] duration-180 active:translate-y-1 active:shadow-raised-action-pressed"

@@ -2,6 +2,8 @@ import { createHash } from "node:crypto";
 import { Effect } from "effect";
 import { z } from "zod";
 import { IdSchema } from "~/game-value/schema/IdSchema";
+import { PurchaseContractDocuments } from "~/purchase-contract/constant/PurchaseContractDocuments";
+import type { PurchaseContractDraftSchema } from "~/purchase-contract/schema/PurchaseContractDraftSchema";
 import { StripeError } from "../error/StripeError";
 import { postStripeFormFx } from "./postStripeFormFx";
 import { CheckoutRequestSchema } from "../schema/CheckoutRequestSchema";
@@ -17,6 +19,10 @@ export const createStripeCheckoutFx = Effect.fn("createStripeCheckoutFx")(functi
 	readonly environment: string;
 	readonly origin: string;
 	readonly offers: string | undefined;
+	readonly policy?: string;
+	readonly prepareContractFx?: (
+		draft: PurchaseContractDraftSchema.Type,
+	) => Effect.Effect<void, StripeError>;
 	readonly fetchFn?: typeof fetch;
 }) {
 	const fetchFn = props.fetchFn ?? fetch;
@@ -51,24 +57,53 @@ export const createStripeCheckoutFx = Effect.fn("createStripeCheckoutFx")(functi
 						reason: "product-unavailable",
 					}),
 				);
-			const { price, origin, amount, ui, publicKey } = yield* Effect.try({
-				try: () => {
-					const price = product.price;
-					if (price === null) throw configuration;
-					if (product.license === "serakki-mini" && price.amount !== 0)
-						throw configuration;
-					const amount = readPriceAmountFn(price, product.discount);
-					const publicKey = CheckoutSchema.shape.publicKey.parse(props.publicKey);
-					return {
-						price,
-						origin: new URL(z.url().parse(props.origin)).origin,
-						amount,
-						ui: amount === 0 ? "elements" : "embedded_page",
-						publicKey,
-					};
-				},
-				catch: () => configuration,
-			});
+			const { price, origin, amount, ui, publicKey, policy, consent, consentHash } =
+				yield* Effect.try({
+					try: () => {
+						const price = product.price;
+						if (price === null) throw configuration;
+						if (product.license === "serakki-mini" && price.amount !== 0)
+							throw configuration;
+						const amount = readPriceAmountFn(price, product.discount);
+						const publicKey = CheckoutSchema.shape.publicKey.parse(props.publicKey);
+						const policy =
+							props.policy === undefined && !props.prepareContractFx && amount === 0
+								? null
+								: z
+										.strictObject({
+											consent: z.string().min(1).max(1200),
+											termsUrl: z
+												.url()
+												.refine(
+													(url) => new URL(url).protocol === "https:",
+												),
+											licenseUrl: z
+												.url()
+												.refine(
+													(url) => new URL(url).protocol === "https:",
+												),
+										})
+										.parse(JSON.parse(props.policy ?? ""));
+						if (amount > 0 && (!policy || input.consent !== policy.consent))
+							throw configuration;
+						const consent = amount > 0 && policy ? policy.consent : null;
+						const consentHash =
+							consent === null
+								? null
+								: createHash("sha256").update(consent).digest("hex");
+						return {
+							price,
+							origin: new URL(z.url().parse(props.origin)).origin,
+							amount,
+							ui: amount === 0 ? "elements" : "embedded_page",
+							publicKey,
+							policy,
+							consent,
+							consentHash,
+						};
+					},
+					catch: () => configuration,
+				});
 			// The tag is random per attempt but stable across retries and repeated submission of that attempt.
 			const integration = Array.from(
 				createHash("sha256").update(input.attempt).digest().subarray(0, 8),
@@ -83,6 +118,8 @@ export const createStripeCheckoutFx = Effect.fn("createStripeCheckoutFx")(functi
 				ui_mode: ui,
 				"managed_payments[enabled]": String(amount > 0),
 				integration_identifier: `serakki_${integration}`,
+				"metadata[serakki_contract]": "prepared",
+				"metadata[serakki_contract_documents]": PurchaseContractDocuments.hash,
 			});
 			if (product.discount) fields.set("discounts[0][coupon]", product.discount.id);
 			if (amount === 0) {
@@ -96,6 +133,9 @@ export const createStripeCheckoutFx = Effect.fn("createStripeCheckoutFx")(functi
 				fields.set("branding_settings[button_color]", "#f05bb8");
 				fields.set("branding_settings[font_family]", "inter");
 				fields.set("branding_settings[border_style]", "rounded");
+				if (!consentHash) return yield* Effect.fail(configuration);
+				fields.set("metadata[serakki_consent]", "accepted");
+				fields.set("metadata[serakki_consent_hash]", consentHash);
 			}
 			const body = fields.toString();
 			const key = createHash("sha256")
@@ -109,6 +149,9 @@ export const createStripeCheckoutFx = Effect.fn("createStripeCheckoutFx")(functi
 						product.discount?.id ?? null,
 						amount,
 						ui,
+						policy,
+						consentHash,
+						PurchaseContractDocuments.hash,
 						input.attempt,
 					]),
 				)
@@ -120,7 +163,7 @@ export const createStripeCheckoutFx = Effect.fn("createStripeCheckoutFx")(functi
 				idempotencyKey: key,
 				fetchFn,
 			});
-			return yield* Effect.try({
+			const nativeSession = yield* Effect.try({
 				try: () => {
 					const session = z
 						.looseObject({
@@ -142,6 +185,13 @@ export const createStripeCheckoutFx = Effect.fn("createStripeCheckoutFx")(functi
 							client_secret: z.string().min(1),
 						})
 						.parse(value);
+					if (consentHash)
+						z.looseObject({
+							metadata: z.looseObject({
+								serakki_consent: z.literal("accepted"),
+								serakki_consent_hash: z.literal(consentHash),
+							}),
+						}).parse(value);
 					return CheckoutSchema.parse({
 						id: session.id,
 						clientSecret: session.client_secret,
@@ -151,6 +201,21 @@ export const createStripeCheckoutFx = Effect.fn("createStripeCheckoutFx")(functi
 				},
 				catch: () => source,
 			});
+			if (props.prepareContractFx && policy)
+				yield* props.prepareContractFx({
+					customer,
+					session: nativeSession.id,
+					license: product.license,
+					name: product.name,
+					description: product.description ?? "",
+					subtotal: price.amount,
+					discount: price.amount - amount,
+					promotion: product.discount?.name ?? null,
+					consent,
+					termsUrl: policy.termsUrl,
+					licenseUrl: policy.licenseUrl,
+				});
+			return nativeSession;
 		}),
 	};
 	return checkout;

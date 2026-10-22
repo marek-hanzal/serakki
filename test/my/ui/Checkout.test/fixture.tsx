@@ -225,6 +225,11 @@ export const mountFn = async (product: ProductSchema.Type | "mini-claim" | "sera
 		},
 		updateClaimedFn: (onClaimedFn: () => void) =>
 			act(() => renderFn("mini-claim", onClaimedFn)),
+		consentInputFn: () => {
+			const input = element.querySelector('[data-action^="accept immediate supply "]');
+			if (!(input instanceof HTMLInputElement)) throw new Error("Missing purchase consent");
+			return input;
+		},
 		buttonFn: (action: string) => {
 			const button = element.querySelector(`[data-action="${action}"]`);
 			if (!(button instanceof HTMLButtonElement))

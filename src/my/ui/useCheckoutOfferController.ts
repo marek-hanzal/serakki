@@ -14,21 +14,26 @@ export namespace useCheckoutOfferController {
 	export interface Output {
 		readonly price: PriceSchema.Type | null;
 		readonly available: boolean;
+		readonly consented: boolean;
 		readonly selection:
 			| {
 					readonly name: string;
 					readonly free: boolean;
+					readonly consent?: string;
 			  }
 			| undefined;
 		readonly checkoutFn: () => void;
+		readonly setConsentFn: (checked: boolean) => void;
 		readonly closeFn: () => void;
 	}
 }
 
 interface OfferState {
+	readonly consent?: string;
 	readonly accepted?: {
 		readonly name: string;
 		readonly free: boolean;
+		readonly consent?: string;
 	};
 }
 
@@ -67,24 +72,36 @@ export const useCheckoutOfferController = ({
 		view,
 	]);
 	const price = product.price;
-	const available = price !== null;
+	const amount = price === null ? undefined : readPriceAmountFn(price, product.discount);
+	const free = amount === 0;
+	const consented = free || (product.consent !== undefined && state.consent === product.consent);
+	const available = price !== null && (free || product.consent !== undefined);
 	return {
 		price,
 		available,
+		consented,
 		selection: accepted,
 		checkoutFn: () => {
-			if (
-				!view.active ||
-				accepted !== undefined ||
-				price === null ||
-				owner.value.accepted !== undefined
-			)
+			if (!view.active || accepted !== undefined || owner.value.accepted !== undefined)
+				return;
+			if (price === null) return;
+			if (!free && (product.consent === undefined || owner.value.consent !== product.consent))
 				return;
 			owner.set({
+				consent: free ? undefined : product.consent,
 				accepted: {
 					name: product.name,
-					free: readPriceAmountFn(price, product.discount) === 0,
+					free,
+					consent: free ? undefined : product.consent,
 				},
+			});
+		},
+		setConsentFn: (checked) => {
+			if (!view.active || accepted !== undefined || owner.value.accepted !== undefined)
+				return;
+			if (price === null || free || product.consent === undefined) return;
+			owner.set({
+				consent: checked ? product.consent : undefined,
 			});
 		},
 		closeFn: () => {

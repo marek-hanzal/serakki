@@ -16,6 +16,9 @@ const rpc = vi.hoisted(() => ({
 vi.mock("~/entitlement/serverfn/readEntitlementsFn", () => ({
 	readEntitlementsFn: rpc.readFn,
 }));
+vi.mock("~/purchase-contract/serverfn/readPurchaseContractsFn", () => ({
+	readPurchaseContractsFn: async () => [],
+}));
 
 vi.mock("~/entitlement/serverfn/requireStudioFn", () => ({
 	requireStudioFn: rpc.requireStudioFn,

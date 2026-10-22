@@ -5,6 +5,7 @@ import { IdSchema } from "~/game-value/schema/IdSchema";
 export const CheckoutRequestSchema = z.strictObject({
 	license: IdSchema,
 	attempt: z.uuid(),
+	consent: z.string().max(1200).optional(),
 });
 
 export type CheckoutRequestSchema = typeof CheckoutRequestSchema;

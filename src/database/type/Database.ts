@@ -3,6 +3,12 @@ import type { MailCategorySchema } from "~/mail-subscription/schema/MailCategory
 
 /** Better Auth owns accounts and roles; application references stay UUIDs and Stripe Customers stay text. */
 export interface Database {
+	user_notice: {
+		user: string;
+		document: string;
+		sha256: string;
+		at: ColumnType<Date | null, null | undefined, Date>;
+	};
 	mail_subscription: {
 		user: string;
 		category: MailCategorySchema.Type;

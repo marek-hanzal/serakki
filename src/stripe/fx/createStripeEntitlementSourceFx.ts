@@ -4,6 +4,7 @@ import { measureCloudOperationFx } from "~/application-backend/fx/measureCloudOp
 import { IdSchema } from "~/game-value/schema/IdSchema";
 import { StripeError } from "../error/StripeError";
 import { PurchasedProductSchema } from "../schema/PurchasedProductSchema";
+import { PurchaseContractOrderSchema } from "~/purchase-contract/schema/PurchaseContractOrderSchema";
 import type { StripeEntitlementSource } from "../service/StripeEntitlementSource";
 
 // Stripe owns additional native fields; these schemas admit only the fields used here.
@@ -60,6 +61,20 @@ const sessionSchema = z.looseObject({
 	amount_total: z.number().int().nonnegative().nullable(),
 	payment_intent: referenceSchema.nullable(),
 	line_items: pageSchema,
+	metadata: z.record(z.string(), z.string()).default({}),
+});
+const contractSessionSchema = z.looseObject({
+	created: z.number().int().nonnegative(),
+	currency: z.string(),
+	amount_subtotal: z.number().int().nonnegative(),
+	amount_total: z.number().int().nonnegative(),
+	total_details: z.looseObject({
+		amount_discount: z.number().int().nonnegative(),
+		amount_tax: z.number().int().nonnegative(),
+	}),
+	customer_details: z.looseObject({
+		email: z.email(),
+	}),
 });
 const itemSchema = z.looseObject({
 	id: IdSchema,
@@ -255,12 +270,26 @@ export const createStripeEntitlementSourceFx = Effect.fn("createStripeEntitlemen
 		const readPaymentFx = (
 			session: z.infer<typeof sessionSchema>,
 			customer: string,
-		): Effect.Effect<boolean, StripeError> =>
+		): Effect.Effect<
+			{
+				readonly granted: boolean;
+				readonly fulfilled: boolean;
+			},
+			StripeError
+		> =>
 			Effect.gen(function* () {
-				if (session.payment_status === "unpaid") return false;
+				if (session.payment_status === "unpaid")
+					return {
+						granted: false,
+						fulfilled: false,
+					};
 				// Zero-cost orders have no PaymentIntent; positive orders must retain their payment evidence.
 				if (session.payment_intent === null) {
-					if (session.amount_total === 0) return true;
+					if (session.amount_total === 0)
+						return {
+							granted: true,
+							fulfilled: true,
+						};
 					return yield* Effect.fail(source);
 				}
 				const value =
@@ -282,7 +311,11 @@ export const createStripeEntitlementSourceFx = Effect.fn("createStripeEntitlemen
 					readReferenceFn(payment.customer) !== customer
 				)
 					return yield* Effect.fail(source);
-				if (payment.status !== "succeeded") return false;
+				if (payment.status !== "succeeded")
+					return {
+						granted: false,
+						fulfilled: false,
+					};
 				if (payment.latest_charge === null) return yield* Effect.fail(source);
 				const chargeValue =
 					typeof payment.latest_charge === "string"
@@ -301,9 +334,16 @@ export const createStripeEntitlementSourceFx = Effect.fn("createStripeEntitlemen
 					readReferenceFn(charge.customer) !== customer
 				)
 					return yield* Effect.fail(source);
-				if (!charge.paid || !charge.captured || charge.status !== "succeeded") return false;
+				if (!charge.paid || !charge.captured || charge.status !== "succeeded")
+					return {
+						granted: false,
+						fulfilled: false,
+					};
 				// A chargeback outcome is not authority to terminate the software licence.
-				return yield* readRefundsFx(charge);
+				return {
+					granted: yield* readRefundsFx(charge),
+					fulfilled: true,
+				};
 			});
 		const readItemsFx = (session: z.infer<typeof sessionSchema>) =>
 			Effect.gen(function* () {
@@ -436,17 +476,45 @@ export const createStripeEntitlementSourceFx = Effect.fn("createStripeEntitlemen
 			});
 		const service: StripeEntitlementSource = {
 			readFx: Effect.fn("readStripeEntitlementsFx")(
-				function* (customer) {
+				function* (customer, confirmPurchaseFx) {
 					const sessions = yield* readSessionsFx(customer);
 					const productIds = new Set<string>();
 					const grantedProducts = new Set<string>();
 					for (const session of sessions) {
-						const granted = yield* readPaymentFx(session, customer);
+						const payment = yield* readPaymentFx(session, customer);
 						const ids = yield* readItemProductsFx(session);
+						// Only our prepared Sessions have a purchase-time legal copy. Historical/unrelated native orders stay observable without inventing acceptance.
+						if (
+							payment.fulfilled &&
+							session.metadata.serakki_contract === "prepared" &&
+							confirmPurchaseFx !== undefined
+						) {
+							const order = yield* Effect.try({
+								try: () => {
+									const native = contractSessionSchema.parse(session);
+									return PurchaseContractOrderSchema.parse({
+										id: session.id,
+										customer,
+										at: native.created,
+										email: native.customer_details.email,
+										currency: native.currency,
+										subtotal: native.amount_subtotal,
+										discount: native.total_details.amount_discount,
+										tax: native.total_details.amount_tax,
+										total: native.amount_total,
+										consent: session.metadata.serakki_consent ?? null,
+										consentHash: session.metadata.serakki_consent_hash ?? null,
+										documents: session.metadata.serakki_contract_documents,
+									});
+								},
+								catch: () => source,
+							});
+							yield* confirmPurchaseFx(order);
+						}
 						for (const id of ids) {
 							productIds.add(id);
 							// A valid second purchase preserves the right even if another purchase was fully refunded.
-							if (granted) grantedProducts.add(id);
+							if (payment.granted) grantedProducts.add(id);
 						}
 					}
 					const values = yield* readProductsFx([

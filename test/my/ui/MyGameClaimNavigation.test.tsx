@@ -18,6 +18,7 @@ import { MyCatalog } from "~/my/service/MyCatalog";
 import { MyAuthContext } from "~/my/ui/MyAuthContext";
 import type { BrowserAuth } from "~/authentication/type/BrowserAuth";
 import type { EntitlementSchema } from "~/entitlement/schema/EntitlementSchema";
+import { BackendConnection } from "~/backend-connection/service/BackendConnection";
 
 const rpc = vi.hoisted(() => ({
 	readFn: vi.fn(),
@@ -27,6 +28,9 @@ const rpc = vi.hoisted(() => ({
 }));
 vi.mock("~/entitlement/serverfn/readEntitlementsFn", () => ({
 	readEntitlementsFn: rpc.readFn,
+}));
+vi.mock("~/purchase-contract/serverfn/readPurchaseContractsFn", () => ({
+	readPurchaseContractsFn: async () => [],
 }));
 
 vi.mock("~/entitlement/serverfn/syncEntitlementsFn", () => ({
@@ -137,7 +141,15 @@ async function mountClaimFn(edition: "mini" | "serakki" = "mini") {
 			publicFetchFn,
 		}).pipe(Effect.provideService(Scope.Scope, scope)),
 	);
-	const context = Context.make(MyCatalog, catalog);
+	const context = Context.make(MyCatalog, catalog).pipe(
+		Context.add(BackendConnection, {
+			baseUrl: "https://api.example.test",
+			clientId: "fixture-client",
+			fetchFn,
+			readyFx: Effect.void,
+			subscribeSessionReplacedFn: () => () => {},
+		}),
+	);
 	const runtime = ManagedRuntime.make(
 		Layer.succeedContext(Context.makeUnsafe<unknown>(context.mapUnsafe)),
 	);

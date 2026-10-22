@@ -1,8 +1,10 @@
-import { randomUUID } from "node:crypto";
+import { createHash, randomUUID } from "node:crypto";
 import { it } from "@effect/vitest";
 import { Effect, Fiber, Result } from "effect";
 import { TestClock } from "effect/testing";
 import { expect } from "vitest";
+import type { PurchaseContractDraftSchema } from "~/purchase-contract/schema/PurchaseContractDraftSchema";
+import { StripeError } from "~/stripe/error/StripeError";
 import { createStripeCheckoutFx } from "~/stripe/fx/createStripeCheckoutFx";
 import {
 	createMiniStripeFixtureFn,
@@ -10,6 +12,13 @@ import {
 	publicKey,
 	serakki,
 } from "../http/MiniCheckout.test/fixture";
+
+const policy = {
+	consent:
+		"I request immediate delivery and acknowledge the applicable withdrawal exception. Link rights remain unaffected.",
+	termsUrl: "https://app.example.test/legal/terms",
+	licenseUrl: "https://app.example.test/legal/license",
+};
 
 it.effect("retries identical Checkout bytes and key, while isolating attempts and accounts", () =>
 	Effect.gen(function* () {
@@ -194,7 +203,7 @@ it.effect("rejects foreign Customers, unexpected amounts and a non-EUR integrati
 );
 
 it.effect(
-	"uses the trusted Coupon for paid embedded Checkout and switches every final zero to Elements without Managed Payments",
+	"uses the trusted Coupon with required paid consent and switches every final zero to Elements without Managed Payments",
 	() =>
 		Effect.gen(function* () {
 			for (const { percent, amount } of [
@@ -212,6 +221,8 @@ it.effect(
 				},
 			]) {
 				let fields = new URLSearchParams();
+				let providerCalls = 0;
+				const drafts: PurchaseContractDraftSchema.Type[] = [];
 				const product = {
 					...serakki,
 					discount:
@@ -231,7 +242,10 @@ it.effect(
 					offers: JSON.stringify([
 						product,
 					]),
+					policy: JSON.stringify(policy),
+					prepareContractFx: (draft) => Effect.sync(() => void drafts.push(draft)),
 					fetchFn: async (input, init) => {
+						providerCalls++;
 						fields = new URLSearchParams(await new Request(input, init).text());
 						return Response.json({
 							id: "cs_serakki",
@@ -260,13 +274,43 @@ it.effect(
 								enabled: amount > 0,
 							},
 							client_secret: "cs_serakki_secret_fixture",
+							metadata:
+								amount > 0
+									? {
+											serakki_consent: fields.get(
+												"metadata[serakki_consent]",
+											),
+											serakki_consent_hash: fields.get(
+												"metadata[serakki_consent_hash]",
+											),
+										}
+									: {},
 						});
 					},
 				});
+				if (amount > 0) {
+					for (const consent of [
+						undefined,
+						"outdated policy",
+					])
+						expect(
+							Result.isFailure(
+								yield* checkout
+									.createFx("cus_owner", {
+										license: "serakki",
+										attempt: randomUUID(),
+										consent,
+									})
+									.pipe(Effect.result),
+							),
+						).toBe(true);
+					expect(providerCalls).toBe(0);
+				}
 				expect(
 					yield* checkout.createFx("cus_owner", {
 						license: "serakki",
 						attempt: randomUUID(),
+						consent: amount > 0 ? policy.consent : undefined,
 					}),
 				).toMatchObject({
 					id: "cs_serakki",
@@ -280,6 +324,66 @@ it.effect(
 				expect(fields.get("managed_payments[enabled]")).toBe(String(amount > 0));
 				expect(fields.get("currency")).toBe("eur");
 				expect(fields.has("adaptive_pricing[enabled]")).toBe(false);
+				expect(
+					[
+						...fields.keys(),
+					].some(
+						(key) =>
+							key.startsWith("consent_collection[") || key.startsWith("custom_text["),
+					),
+				).toBe(false);
+				const consent = amount > 0 ? policy.consent : null;
+				expect(fields.get("metadata[serakki_consent]")).toBe(
+					amount > 0 ? "accepted" : null,
+				);
+				expect(fields.get("metadata[serakki_consent_hash]")).toBe(
+					consent === null ? null : createHash("sha256").update(consent).digest("hex"),
+				);
+				expect(fields.get("metadata[serakki_contract]")).toBe("prepared");
+				expect(drafts).toEqual([
+					{
+						customer: "cus_owner",
+						session: "cs_serakki",
+						license: "serakki",
+						name: product.name,
+						description: "",
+						subtotal: 2400,
+						discount: 2400 - amount,
+						promotion: product.discount?.name ?? null,
+						consent,
+						termsUrl: policy.termsUrl,
+						licenseUrl: policy.licenseUrl,
+					},
+				]);
 			}
 		}),
+);
+
+it.effect("never exposes Checkout credentials when the purchase contract cannot be prepared", () =>
+	Effect.gen(function* () {
+		const provider = createMiniStripeFixtureFn();
+		const failure = new StripeError({
+			reason: "source",
+		});
+		const checkout = yield* createStripeCheckoutFx({
+			key: "private-fixture",
+			publicKey,
+			environment: "dev",
+			origin: "https://app.example.test",
+			offers: JSON.stringify([
+				mini,
+			]),
+			policy: JSON.stringify(policy),
+			prepareContractFx: () => Effect.fail(failure),
+			fetchFn: provider.fetchFn,
+		});
+		const result = yield* Effect.result(
+			checkout.createFx("cus_owner", {
+				license: "serakki-mini",
+				attempt: randomUUID(),
+			}),
+		);
+		expect(Result.isFailure(result) && result.failure).toBe(failure);
+		expect(provider.requests).toHaveLength(1);
+	}),
 );

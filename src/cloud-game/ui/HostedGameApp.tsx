@@ -12,6 +12,7 @@ import { Canvas } from "~/ui/ui/Canvas";
 import { LoadingScreen } from "~/ui/ui/LoadingScreen";
 import { HostedGameNavigationContext } from "~/cloud-game/ui/HostedGameNavigationContext";
 import { useHostedGameController } from "~/cloud-game/ui/useHostedGameController";
+import { PurchaseContractGate } from "~/purchase-contract/ui/PurchaseContractGate";
 /** The browser target composes installed Game presentation without importing desktop routes. */
 export const HostedGameApp = () => {
 	const { packageId } = useParams({
@@ -22,15 +23,27 @@ export const HostedGameApp = () => {
 		from: "/my/game/$packageId",
 	});
 	const { returnToMyFn, reloadFn } = navigation;
+	const session = (
+		<HostedGameSession
+			key={packageId}
+			packageId={packageId}
+			newGame={entry.newGame}
+			returnToMyFn={returnToMyFn}
+			reloadFn={reloadFn}
+		/>
+	);
 	return (
 		<Canvas>
-			<HostedGameSession
-				key={packageId}
-				packageId={packageId}
-				newGame={entry.newGame}
-				returnToMyFn={returnToMyFn}
-				reloadFn={reloadFn}
-			/>
+			{packageId === "serakki-mini" ? (
+				session
+			) : (
+				<PurchaseContractGate
+					key={packageId}
+					purpose="play"
+				>
+					{session}
+				</PurchaseContractGate>
+			)}
 		</Canvas>
 	);
 };

@@ -7,6 +7,7 @@ import { runApplicationBackendFn } from "~/application-backend/runtime/runApplic
 import { GameIdentitySchema } from "~/game-catalog/schema/GameIdentitySchema";
 import { encodeRouteIdFn } from "~/application-shell/fn/encodeRouteIdFn";
 import { recordUserDownloadFx } from "~/user-download/fx/recordUserDownloadFx";
+import { cloudRuntime } from "~/application-backend/runtime/cloudRuntime";
 export const gamesReadFn = createServerFn({
 	method: "POST",
 })
@@ -14,8 +15,23 @@ export const gamesReadFn = createServerFn({
 	.middleware([
 		applicationRequestMiddleware,
 	])
-	.handler(({ data, context }) =>
-		runApplicationBackendFn(
+	.handler(async ({ data, context }) => {
+		const admitted = context.applicationRequest;
+		if (admitted.type === "cloud" && data.packageId !== "serakki-mini") {
+			const notice = await cloudRuntime.runPromise(
+				admitted.cloud.contracts
+					.requireNoticeFx(admitted.session.user.id)
+					.pipe(Effect.result),
+				{
+					signal: admitted.request.signal,
+				},
+			);
+			if (notice._tag === "Failure")
+				throw new Response(notice.failure.message, {
+					status: notice.failure.reason === "pending" ? 409 : 503,
+				});
+		}
+		return runApplicationBackendFn(
 			context.applicationRequest,
 			Effect.gen(function* () {
 				const games = yield* GameBackend;
@@ -54,5 +70,5 @@ export const gamesReadFn = createServerFn({
 			{
 				settle: false,
 			},
-		),
-	);
+		);
+	});

@@ -8,6 +8,7 @@ import type { EntitlementSchema } from "~/entitlement/schema/EntitlementSchema";
 import type { StripeCustomer } from "~/stripe/service/StripeCustomer";
 import type { StripeCheckout } from "~/stripe/service/StripeCheckout";
 import type { WelcomeMail } from "~/authentication-mail/service/WelcomeMail";
+import type { PurchaseContracts } from "~/purchase-contract/service/PurchaseContracts";
 import type { createRegistrationCapacityFx } from "~/registration/fx/createRegistrationCapacityFx";
 
 export interface CloudBackend {
@@ -23,6 +24,7 @@ export interface CloudBackend {
 	readonly customer: StripeCustomer;
 	readonly welcome: WelcomeMail;
 	readonly checkout: StripeCheckout;
+	readonly contracts: PurchaseContracts;
 	readonly stripeWebhookFx: (request: Request) => Effect.Effect<Response>;
 	readonly refreshPackCatalogFx: Effect.Effect<readonly string[], unknown>;
 	readonly createUserBackendFx: (

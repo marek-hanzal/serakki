@@ -48,16 +48,32 @@ it("records admitted files while repeated issuance still reads current entitleme
 		);
 	const { CloudBackend } = await import("~/application-backend/service/CloudBackend");
 	const cloud = await fixture.runtime.runPromise(CloudBackend);
+	const noticeFn = vi.spyOn(cloud.contracts, "requireNoticeFx").mockReturnValue(Effect.void);
+	const { PurchaseContractNoticeError } = await import(
+		"~/purchase-contract/error/PurchaseContractNoticeError"
+	);
 	const readFn = vi.mocked(cloud.readEntitlementsFx);
 	const auditFn = vi.spyOn(cloud.database.getExecutor(), "executeQuery").mockResolvedValue({
 		rows: [],
 	});
 	const fetchFn = vi.spyOn(globalThis, "fetch");
+	noticeFn.mockReturnValueOnce(
+		Effect.fail(
+			new PurchaseContractNoticeError({
+				reason: "pending",
+			}),
+		),
+	);
+	expect((await invokeFn("serakki-windows-x64.exe")).status).toBe(409);
+	expect(auditFn).not.toHaveBeenCalled();
+	expect(readFn).not.toHaveBeenCalled();
 
 	expect((await invokeFn("serakki-mini-windows-x64.exe")).status).toBe(403);
 	expect((await invokeFn("serakki-windows-x64.exe")).status).toBe(403);
 	features.push("desktop-mini");
+	const noticesBeforeMini = noticeFn.mock.calls.length;
 	const mini = await invokeFn("serakki-mini-windows-x64.exe");
+	expect(noticeFn).toHaveBeenCalledTimes(noticesBeforeMini);
 	expect(mini.status).toBe(200);
 	const miniData = await mini.json();
 	expect(miniData.url).toBe("https://public.example.test/download/serakki-mini-windows-x64.exe");
@@ -162,9 +178,10 @@ it("rejects unknown paths and fails closed on SQL or signer configuration errors
 	const unknown = await invokeFn("secret.txt");
 	expect(unknown.status).toBe(400);
 	expect(unknown.headers.has("Location")).toBe(false);
-	expect((await invokeFn("serakki-windows-x64.exe")).status).toBe(503);
 	const { CloudBackend } = await import("~/application-backend/service/CloudBackend");
 	const cloud = await fixture.runtime.runPromise(CloudBackend);
+	vi.spyOn(cloud.contracts, "requireNoticeFx").mockReturnValue(Effect.void);
+	expect((await invokeFn("serakki-windows-x64.exe")).status).toBe(503);
 	vi.mocked(cloud.readEntitlementsFx).mockReturnValue(Effect.fail(new Error("SQL unavailable")));
 	const unavailable = await invokeFn("serakki-mini-windows-x64.exe");
 	expect(unavailable.status).toBe(503);

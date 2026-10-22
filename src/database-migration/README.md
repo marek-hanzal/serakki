@@ -5,6 +5,7 @@ registry. The pre-release baseline contains `0001-user-terms` through
 `0004-entitlement` for Terms acceptance, request admission, billing identity and the
 current Product/entitlement projection; `0005-user-download` adds the download audit.
 `0006-mail-subscription` adds optional per-category email choices, with no backfill.
+`0007-user-notice` records availability notifications for immutable paid purchase confirmations.
 Projects, resources, saves, preferences and incidents
 live in private account-scoped S3 storage. Product definitions and purchase evidence
 belong to Stripe; PostgreSQL contains no product catalogue. The shared synchronizer
@@ -42,10 +43,24 @@ columns use camelCase. The configured application schema is PostgreSQL's current
 | `entitlement` | Current granted Feature keys, bound to the exact parent Product |
 | `user_download` | First admitted desktop download or browser Serapack acquisition per Auth user and canonical CDN or Board URL, with its DB-clock time; no signed token or transfer-completion claim |
 | `mail_subscription` | Active optional email categories and their opt-in time; `(user, category)` is the key, withdrawal removes the row and Auth deletion cascades |
+| `user_notice` | Paid confirmation availability per `(user, document)` and original HTML `sha256`; nullable `at` becomes its first DB-clock acknowledgment time |
 | `migration`, `migration_lock` | Kysely migration history and admission |
 
 Stripe Customer IDs are ordinary text. These rows contain account and admission
 metadata, never game definitions, storage catalogues or application payloads.
+
+`0007-user-notice` adds `user_notice(user, document, sha256, at)`, with an Auth UUID
+FK and cascading account deletion. Shared purchase synchronization registers a paid
+document only after immutable S3 receipt publication, in the same SQL transaction as
+its entitlement snapshot. A retry inserts with `ON CONFLICT DO NOTHING`, including
+reuse of an existing receipt; it never clears a prior acknowledgment. Free orders
+create no notice. A null `at` requires an availability notice before non-Mini cloud
+Game acquisition or desktop issuance. Acknowledgment checks the account and exact
+original HTML hash, then sets `clock_timestamp()` only while `at IS NULL`, retaining
+the first value under concurrent retries. It does not claim reading, downloading,
+new legal consent or a completed transfer. Ordinary gates query SQL only; pending
+document presentation and acknowledgment verify the existing private receipt and
+HTML. There is no automatic backfill or rewrite of stored contracts.
 
 Native Admin defines `root` with administrative permissions and `user` without
 them. New Auth accounts have no application role. Welcome adds `user` directly to

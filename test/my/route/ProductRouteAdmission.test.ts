@@ -8,6 +8,9 @@ import { EntitlementError } from "~/entitlement/error/EntitlementError";
 import type { EntitlementSchema } from "~/entitlement/schema/EntitlementSchema";
 import { createRouterFn, entries, grants, readFn } from "./ProductRouteAdmission.test/fixture";
 
+vi.mock("~/purchase-contract/serverfn/readPurchaseContractsFn", () => ({
+	readPurchaseContractsFn: async () => [],
+}));
 vi.mock("~/site-playground/config/websitePlayground", () => ({
 	websitePlayground: {},
 }));

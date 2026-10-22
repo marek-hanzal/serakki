@@ -11,8 +11,11 @@ export const Checkout = (
 		Pick<useCheckoutController.Props, "onCompleteFx" | "onConfirmedFx">,
 ) => {
 	const { catalog, product } = props;
-	const { price, available, selection, checkoutFn, closeFn } = useCheckoutOfferController(props);
+	const { price, available, consented, selection, checkoutFn, setConsentFn, closeFn } =
+		useCheckoutOfferController(props);
 	const amount = price === null ? undefined : readPriceAmountFn(price, product.discount);
+	const paid = selection === undefined ? amount !== undefined && amount > 0 : !selection.free;
+	const consent = selection === undefined ? product.consent : selection.consent;
 	const formatted =
 		amount === undefined
 			? undefined
@@ -20,7 +23,7 @@ export const Checkout = (
 					style: "currency",
 					currency: "EUR",
 				}).format(amount / 100);
-	const purchaseLabel = match(amount)
+	const purchaseLabel = match(available ? amount : undefined)
 		.with(undefined, () => "Currently unavailable")
 		.with(0, () => "Get for free")
 		.otherwise(() => `Buy for ${formatted} + tax`);
@@ -43,9 +46,22 @@ export const Checkout = (
 					{product.discount.name} · {product.discount.percent}% off
 				</span>
 			)}
+			{paid && consent !== undefined ? (
+				<label className="flex cursor-pointer items-start gap-3 rounded-2xl border border-line p-4 text-sm leading-relaxed">
+					<input
+						type="checkbox"
+						className="mt-1 size-5 shrink-0 cursor-pointer accent-accent disabled:cursor-default"
+						data-action={`accept immediate supply ${product.license}`}
+						checked={selection === undefined ? consented : true}
+						disabled={selection !== undefined}
+						onChange={(event) => setConsentFn(event.currentTarget.checked)}
+					/>
+					<span>{consent}</span>
+				</label>
+			) : null}
 			<PrimaryButton
 				data-action={`get ${product.license}`}
-				disabled={!available || selection !== undefined || price === null}
+				disabled={!available || !consented || selection !== undefined || price === null}
 				onClick={checkoutFn}
 			>
 				{purchaseLabel}
@@ -56,6 +72,7 @@ export const Checkout = (
 					license={product.license}
 					name={selection.name}
 					free={selection.free}
+					consent={selection.consent}
 					onCloseFn={closeFn}
 					onCompleteFx={props.onCompleteFx}
 					onConfirmedFx={props.onConfirmedFx}

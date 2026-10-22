@@ -21,6 +21,7 @@ import { MyAuthContext } from "~/my/ui/MyAuthContext";
 import { MyCatalog } from "~/my/service/MyCatalog";
 import { createMyCatalogFx } from "~/my/fx/createMyCatalogFx";
 import type { BrowserAuth } from "~/authentication/type/BrowserAuth";
+import { BackendConnection } from "~/backend-connection/service/BackendConnection";
 
 export async function mountEntryFn(path = "/my/hub") {
 	const scope = Scope.makeUnsafe();
@@ -66,6 +67,13 @@ export async function mountEntryFn(path = "/my/hub") {
 	const registry = AtomRegistry.make();
 	const context = Context.make(MyCatalog, catalog).pipe(
 		Context.add(AtomRegistry.AtomRegistry, registry),
+		Context.add(BackendConnection, {
+			baseUrl: "https://api.example.test",
+			clientId: "fixture-client",
+			fetchFn: auth.fetchFn,
+			readyFx: Effect.void,
+			subscribeSessionReplacedFn: () => () => {},
+		}),
 	);
 	const runtime = ManagedRuntime.make(
 		Layer.succeedContext(Context.makeUnsafe<unknown>(context.mapUnsafe)),
@@ -121,12 +129,16 @@ export async function mountEntryFn(path = "/my/hub") {
 	});
 	router.routesById["/my/profile"].update({
 		component: () => {
-			const { hasMini, hasSerakki, hasStudio } = ProfileRoute.useLoaderData();
+			const {
+				access: { hasMini, hasSerakki, hasStudio },
+				contracts,
+			} = ProfileRoute.useLoaderData();
 			return (
 				<MyProfile
 					hasMini={hasMini}
 					hasSerakki={hasSerakki}
 					hasStudio={hasStudio}
+					contracts={contracts}
 				/>
 			);
 		},

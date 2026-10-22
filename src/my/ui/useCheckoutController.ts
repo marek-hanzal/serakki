@@ -16,6 +16,7 @@ export namespace useCheckoutController {
 	export interface Props {
 		readonly catalog: MyCatalog;
 		readonly license: string;
+		readonly consent?: string;
 		readonly initialCommand?: "checkout" | "refresh";
 		readonly onConfirmedFx?: Effect.Effect<void>;
 		readonly onCompleteFx?: Effect.Effect<void, EntitlementError>;
@@ -32,6 +33,7 @@ export namespace useCheckoutController {
 export const useCheckoutController = ({
 	catalog,
 	license,
+	consent,
 	initialCommand = "checkout",
 	onConfirmedFx,
 	onCompleteFx,
@@ -43,6 +45,7 @@ export const useCheckoutController = ({
 		[
 			catalog,
 			license,
+			consent,
 			initialCommand,
 			element,
 			onCompleteFx,
@@ -61,6 +64,7 @@ export const useCheckoutController = ({
 						const attempt = yield* yield* RuntimeIdentityFx;
 						const checkout = yield* catalog.createCheckoutFx({
 							license,
+							consent,
 							attempt,
 						});
 						yield* Effect.sync(() => registry.set(stageAtom, "confirming"));
@@ -83,6 +87,7 @@ export const useCheckoutController = ({
 		[
 			catalog,
 			license,
+			consent,
 			element,
 			registry,
 			onCompleteFx,

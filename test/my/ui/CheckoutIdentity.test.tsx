@@ -50,7 +50,7 @@ it("retires account-bound purchase selection on catalog replacement without auto
 	});
 });
 
-it("keeps accepted purchase selection and payment settlement when the same Product becomes unpriced", async () => {
+it("requires the current consent for a new paid purchase and preserves accepted consent through same-Product refresh", async () => {
 	rpc.checkoutFn.mockResolvedValue(paid);
 	const embedded = {
 		mount: vi.fn(),
@@ -58,14 +58,38 @@ it("keeps accepted purchase selection and payment settlement when the same Produ
 		unmount: vi.fn(),
 	};
 	sdk.embeddedFn.mockResolvedValue(embedded);
-	const view = await mountFn(serakki);
+	const view = await mountFn({
+		...serakki,
+		consent: undefined,
+	});
+	expect(view.buttonFn("get serakki").disabled).toBe(true);
+	await act(() => view.buttonFn("get serakki").click());
+	expect(rpc.checkoutFn).not.toHaveBeenCalled();
+	await view.updateProductFn(serakki);
+	expect(view.consentInputFn().checked).toBe(false);
+	expect(view.buttonFn("get serakki").disabled).toBe(true);
+	await act(() => view.consentInputFn().click());
+	expect(view.buttonFn("get serakki").disabled).toBe(false);
+	const consent = "The replacement immediate-supply consent.";
+	await view.updateProductFn({
+		...serakki,
+		consent,
+	});
+	expect(view.consentInputFn().checked).toBe(false);
+	expect(view.buttonFn("get serakki").disabled).toBe(true);
+	await act(() => view.consentInputFn().click());
 	await act(async () => view.buttonFn("get serakki").click());
 	await vi.waitFor(() => expect(embedded.mount).toHaveBeenCalledOnce());
+	expect(rpc.checkoutFn.mock.calls[0]?.[0].data.consent).toBe(consent);
 	await view.updateProductFn({
 		...serakki,
 		name: "Updated offer",
+		consent: "A later consent cannot replace the accepted purchase.",
 		price: null,
 	});
+	expect(view.consentInputFn().checked).toBe(true);
+	expect(view.consentInputFn().disabled).toBe(true);
+	expect(view.consentInputFn().closest("label")?.textContent).toBe(consent);
 	expect(view.element.querySelector('[data-ui="CheckoutPayment"]')?.textContent).toContain(
 		"Serakki",
 	);

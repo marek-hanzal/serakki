@@ -164,6 +164,13 @@ welcome pages also offer a smaller direct-play link to the existing Game Board r
 with the exact `serakki-mini` or `serakki` package ID and no preloading; Game retains
 its live access admission and saved-session lifecycle. Both product welcome pages
 remain available on repeat visits; existing ownership never redirects away from them.
+Both welcomes load the account's original purchase confirmations through the
+existing private backend connection and show that edition's protected download
+before continuing to Home or Game. Downloading/reading is optional; no additional
+claim checkbox or paid-form interaction is added to zero acquisitions. Profile
+lists the same original documents without requiring current gameplay access.
+Routes propagate document-read failures rather than claiming a missing copy is
+ready. No additional purchase email is sent by this flow.
 [`MyMiniHome`](ui/MyMiniHome.tsx) links its whole Mini card to the exact
 `serakki-mini` Game without preloading it. Its Serakki invitation projects the same
 entitlements accepted by Mini admission: runtime `serakki` links to the Serakki
@@ -256,7 +263,9 @@ redirects existing runtime owners to Home. [`MySerakkiCheckout`](ui/MySerakkiChe
 uses MyGameLayout and the single published EUR offer. Its short
 purchase information distinguishes the desktop licence from supplementary hosting,
 links Terms and the Application Licence, and preserves provider terms and statutory
-rights. It adds no separate legal consent state.
+rights. Paid checkout requires an initially unchecked immediate-supply acknowledgment
+for the exact current published text. Changing that text does not silently accept
+a new version or alter an already running payment; zero claims omit this control.
 [`CheckoutPayment`](ui/CheckoutPayment.tsx) renders the existing provider mount and
 status directly in that page, without an Overlay or a second payment pipeline.
 The mounted Checkout Atom still owns creation, SDK confirmation, cancellation and
@@ -298,3 +307,28 @@ settlement on revisit, without writes or another welcome mail. Newly completed r
 URL; Continue opens `/my/hub` by default or the validated requested return. The landing’s exact same-origin Mini Claim intent skips this greeting after settlement and account-identity checks, using a typed route redirect. Other returns do not trigger automatic navigation. An expired session returns to login with this Welcome URL as its destination;
 setup failures leave My for the public retry document. No registration receipt, cookie, pending
 record, extra protocol route or new hosting rule is involved.
+
+## Purchase confirmation before first use
+
+[`PurchaseContractGate`](../purchase-contract/ui/PurchaseContractGate.tsx) presents
+an original paid purchase confirmation before the hosted Game session mounts or
+before the full edition's desktop download options become usable. A direct Game
+URL therefore follows the same notice path as the collection page. Mini skips
+this gate; free Serakki claims have no pending paid notification.
+
+The modal offers the original protected document and explains that it remains in
+the profile. Continue acknowledges availability, not reading, downloading, a new
+agreement or a second immediate-supply consent. Back to Hub leaves it pending;
+closing the browser is unrestricted. The gate waits for the server write and a
+fresh pending read before mounting protected content. Failure stays retryable.
+The exact account, entry purpose and Atom registry own the operation; retirement
+aborts transport and retained controls cannot acknowledge a successor.
+
+The shared `user_notice` record belongs to the original private document identity
+and hash. Its first acknowledgment applies across both entry paths and later
+sessions. The backend independently checks pending paid notifications before a
+non-Mini Game acquisition or full installer issuance; it does not issue content
+or download evidence while one remains pending. Document retrieval and profile
+access stay independent of game access. No extra purchase email or forced reading
+is introduced. Core engine state, saves, Studio authoring and native desktop
+startup retain their existing ownership.

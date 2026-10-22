@@ -104,6 +104,11 @@ async function mountPageFn(path: string) {
 		router,
 		element,
 		buttonFn,
+		consentInputFn: () => {
+			const input = element.querySelector('[data-action="accept immediate supply serakki"]');
+			if (!(input instanceof HTMLInputElement)) throw new Error("Missing purchase consent");
+			return input;
+		},
 	};
 }
 
@@ -125,6 +130,7 @@ it("reaches a paid account Checkout from the real offer and retires late provide
 	);
 	expect(rpc.checkoutFn).not.toHaveBeenCalled();
 
+	await act(() => f.consentInputFn().click());
 	await act(async () => {
 		f.buttonFn("get serakki").click();
 		f.buttonFn("get serakki").click();
@@ -219,6 +225,7 @@ it("switches free → paid → free → paid from the authored offer and retains
 		await vi.waitFor(() =>
 			expect(f.element.querySelector('[data-ui="MySerakkiCheckout"]')).not.toBeNull(),
 		);
+		await act(() => f.consentInputFn().click());
 		await act(async () => {
 			f.buttonFn("get serakki").click();
 			await flushFn();

@@ -269,6 +269,26 @@ sets that URL to its own CDN. Private licenses keep the authenticated API transp
 
 ## Private account data
 
+Private purchase confirmations use the same `my` bucket under the server-owned
+`contracts/<account-uuid>/<checkout-session>/` prefix, outside editable account
+files. Draft JSON freezes the offer, exact paid checkbox text and canonical legal
+documents before Checkout is exposed; successful shared purchase synchronization
+publishes a self-contained `contract.html` and finally its hashed receipt. A retry
+reuses those exact bytes. Profile/welcome list only completed receipts and renew
+five-minute signed GET downloads after owner admission, independently of game
+entitlement. No PUT/DELETE or account-wide contract CDN grant reaches the browser.
+Support handles original-copy retrieval and justified retention/erasure under
+[`SECURITY.md`](../SECURITY.md); deployment pruning never targets these objects.
+
+`stripe.json`'s `checkout.consent` is always configured, including during the free
+playtest. Terraform supplies the message and workspace Terms/EULA URLs as
+`SERAKKI_CHECKOUT_POLICY`. The public offer exposes the same text for an initially unchecked checkbox on
+our checkout page. A final-positive request must confirm that exact current text
+before the server creates Stripe Checkout. The acknowledgment and its hash are
+retained in Session metadata; zero Elements remain silent and omit this evidence.
+Managed Payments rejects native `custom_text`, so neither it nor native
+`consent_collection` is sent. Stripe/Link still owns its own payment terms.
+
 The logical `my` S3/Storage/Pull Zone uses physical names `serakki-dev-user` and
 `serakki-prod-user`, serving `user.dev.serakki.dev` and `user.serakki.dev`.
 Both its custom hostname and generated Bunny

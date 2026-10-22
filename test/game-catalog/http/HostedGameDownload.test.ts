@@ -88,6 +88,11 @@ it("records only admitted cloud pack acquisition for its account and canonical B
 		});
 		const { CloudBackend } = await import("~/application-backend/service/CloudBackend");
 		const cloud = await fixture.runtime.runPromise(CloudBackend);
+		const noticeFn = vi.spyOn(cloud.contracts, "requireNoticeFx").mockReturnValue(Effect.void);
+		const { PurchaseContractNoticeError } = await import(
+			"~/purchase-contract/error/PurchaseContractNoticeError"
+		);
+		const contentReadFn = vi.spyOn(storage, "readProjectFx");
 		const auditFn = vi.spyOn(cloud.database.getExecutor(), "executeQuery").mockResolvedValue({
 			rows: [],
 		});
@@ -95,6 +100,16 @@ it("records only admitted cloud pack acquisition for its account and canonical B
 			fixture.invokeFn(fixture.game.gamesReadFn, {
 				packageId,
 			});
+		noticeFn.mockReturnValueOnce(
+			Effect.fail(
+				new PurchaseContractNoticeError({
+					reason: "pending",
+				}),
+			),
+		);
+		expect((await readFn("serakki")).status).toBe(409);
+		expect(contentReadFn).not.toHaveBeenCalled();
+		expect(auditFn).not.toHaveBeenCalled();
 		expect((await fixture.invokeFn(fixture.game.gamesListFn)).status).toBe(200);
 		expect((await readFn("missing")).status).toBe(200);
 		expect(auditFn).not.toHaveBeenCalled();
@@ -104,7 +119,10 @@ it("records only admitted cloud pack acquisition for its account and canonical B
 			exactId,
 			"serakki",
 		]) {
+			const noticesBeforeRead = noticeFn.mock.calls.length;
 			const response = await readFn(packageId);
+			if (packageId === "serakki-mini")
+				expect(noticeFn).toHaveBeenCalledTimes(noticesBeforeRead);
 			expect(response.status).toBe(200);
 			expect(await response.json()).toEqual([
 				expect.objectContaining({

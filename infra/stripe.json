@@ -1,4 +1,7 @@
 {
+	"checkout": {
+		"consent": "I expressly request immediate delivery of the digital content before the 14-day withdrawal period ends. I acknowledge that, where the statutory digital-content exception applies, I lose my statutory right of withdrawal once delivery begins. Any broader withdrawal or refund rights provided by Stripe or Link remain unaffected and take precedence."
+	},
 	"products": {
 		"serakki-mini": {
 			"name": "Serakki Mini",
@@ -25,7 +28,7 @@
 			"description": "The full Serakki game with Studio, community serapacks and access to acquire additional DLC.",
 			"active": true,
 			"tax_code": "txcd_10201000",
-			"price": 0,
+			"price": 2400,
 			"discounts": {
 				"early-access": {
 					"name": "Early Access",

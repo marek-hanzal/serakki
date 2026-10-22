@@ -26,6 +26,12 @@ const probes = vi.hoisted<{
 vi.mock("~/entitlement/serverfn/requireStudioFn", () => ({
 	requireStudioFn: vi.fn(async () => null),
 }));
+vi.mock("~/purchase-contract/serverfn/readPurchaseContractsFn", () => ({
+	readPurchaseContractsFn: async () => [],
+}));
+vi.mock("~/purchase-contract/serverfn/readPendingPurchaseContractsFn", () => ({
+	readPendingPurchaseContractsFn: async () => [],
+}));
 
 vi.mock("~/cloud-runtime/layer/CloudRendererLayer", () => ({
 	CloudRendererLayer: () => {

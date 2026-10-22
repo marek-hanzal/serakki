@@ -18,6 +18,7 @@ it("owns one zero-price claim across repeated clicks and retries failed access r
 	);
 	rpc.refreshFn.mockRejectedValueOnce(new Error("Refresh failed"));
 	const view = await mountFn(mini);
+	expect(view.element.querySelector('[data-action^="accept immediate supply "]')).toBeNull();
 
 	await act(async () => {
 		view.buttonFn("get serakki-mini").click();
@@ -93,6 +94,7 @@ it("destroys late embedded initialization before mount and admits only the curre
 			}),
 	);
 	const view = await mountFn(serakki);
+	await act(() => view.consentInputFn().click());
 	await act(async () => {
 		view.buttonFn("get serakki").click();
 		await flushFn();
@@ -123,6 +125,7 @@ it("destroys late embedded initialization before mount and admits only the curre
 		unmount: vi.fn(),
 	};
 	sdk.embeddedFn.mockResolvedValue(current);
+	await act(() => view.consentInputFn().click());
 	await act(async () => {
 		view.buttonFn("get serakki").click();
 		await flushFn();
@@ -170,6 +173,7 @@ it("destroys an embedded instance when native mounting fails without refreshing 
 	};
 	sdk.embeddedFn.mockResolvedValue(embedded);
 	const view = await mountFn(serakki);
+	await act(() => view.consentInputFn().click());
 	await act(async () => {
 		view.buttonFn("get serakki").click();
 		await flushFn();

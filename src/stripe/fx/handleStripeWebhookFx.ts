@@ -9,6 +9,7 @@ import { RequestBodyError } from "~/application-backend/error/RequestBodyError";
 import { IdSchema } from "~/game-value/schema/IdSchema";
 import type { StripeEntitlementSource } from "../service/StripeEntitlementSource";
 import { syncStripeEntitlementsFx } from "./syncStripeEntitlementsFx";
+import type { PurchaseContracts } from "~/purchase-contract/service/PurchaseContracts";
 
 const headers = {
 	"Cache-Control": "no-store",
@@ -88,11 +89,13 @@ export const handleStripeWebhookFx = Effect.fn("handleStripeWebhookFx")(function
 	secret,
 	database,
 	source,
+	contracts,
 }: {
 	readonly request: Request;
 	readonly secret?: string;
 	readonly database: Kysely<Database>;
 	readonly source: StripeEntitlementSource;
+	readonly contracts?: Pick<PurchaseContracts, "confirmFx">;
 }) {
 	if (request.method !== "POST")
 		return new Response(null, {
@@ -269,6 +272,7 @@ export const handleStripeWebhookFx = Effect.fn("handleStripeWebhookFx")(function
 			database,
 			source,
 			customer,
+			contracts,
 		});
 	}).pipe(Effect.result);
 	if (refreshed._tag === "Failure")

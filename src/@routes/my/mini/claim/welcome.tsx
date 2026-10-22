@@ -1,7 +1,8 @@
-import { Exit, Option } from "effect";
+import { Effect, Exit, Option } from "effect";
 import { createFileRoute, lazyRouteComponent, redirect } from "@tanstack/react-router";
 import { createClientOnlyFn } from "@tanstack/react-start";
 import { miniRouteAdmissionFx } from "~/my/fx/miniRouteAdmissionFx";
+import { readHttpPurchaseContractsFx } from "~/purchase-contract/fx/readHttpPurchaseContractsFx";
 
 export const Route = createFileRoute("/my/mini/claim/welcome")({
 	codeSplitGroupings: [],
@@ -26,11 +27,32 @@ export const Route = createFileRoute("/my/mini/claim/welcome")({
 				});
 			return exit.value.value;
 		})(),
+	loader: ({ context, abortController }) =>
+		createClientOnlyFn(() =>
+			context.rendererRuntime.runPromise(
+				readHttpPurchaseContractsFx.pipe(
+					Effect.map((contracts) =>
+						contracts.filter(({ license }) => license === "serakki-mini"),
+					),
+				),
+				{
+					signal: abortController.signal,
+				},
+			),
+		)(),
 	component: lazyRouteComponent(
 		createClientOnlyFn(async () => {
 			const { MyGameWelcome } = await import("~/my/ui/MyGameWelcome");
 			return {
-				default: () => <MyGameWelcome edition="mini" />,
+				default: function MiniWelcomePage() {
+					const contracts = Route.useLoaderData();
+					return (
+						<MyGameWelcome
+							edition="mini"
+							contracts={contracts}
+						/>
+					);
+				},
 			};
 		}),
 	),

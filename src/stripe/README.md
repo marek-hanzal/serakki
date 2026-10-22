@@ -154,7 +154,13 @@ required `user` and `customer`, with composite FKs enforcing the mapping and par
 identity. Empty results clear the set. Readers see the old or new committed snapshot,
 never a cleared gap. Source or SQL failure rolls back the complete change.
 A second refresh waits before its own Stripe read; other Customers remain independent.
-There is no persisted state, history, timestamp, raw event archive or event-ID receipt table.
+There is no persisted payment-state mirror, raw event archive or event-ID receipt table.
+For prepared Checkouts, the native reader passes each verified completed order to
+[`PurchaseContracts`](../purchase-contract/service/PurchaseContracts.ts) before
+publishing its licence projection. This same path handles webhook and manual
+refresh, including zero claims. Private documents are original purchase evidence,
+not a second authority for current access. Existing unrelated/unprepared native
+orders remain observable without fabricating retrospective consent or contracts.
 
 Terraform declares native `stripe_entitlements_feature` resources and exact
 `stripe_product_feature` attachments. Mini grants `mini`, `serapack-mini` and
@@ -183,6 +189,21 @@ omit branding because that UI mode does not accept the parameter. Stripe owns th
 embedded iframe and Link appearance; host-page CSS does not style their internals.
 Managed Payments retains the Link payment panel's light surface and green action
 even when the surrounding Checkout uses the supplied branding.
+Terraform supplies `SERAKKI_CHECKOUT_POLICY` from `infra/stripe.json`'s `checkout`
+block and workspace legal URLs. The published offer carries the same text for
+an initially unchecked checkbox on our checkout page. Final-positive requests
+must confirm that exact current text before any Stripe creation call; acknowledgment
+and its SHA-256 are retained in Session metadata and checked against the frozen
+draft during shared synchronization. Final-zero Elements omit this step and
+complete silently. The text preserves any broader Stripe/Link rights. Managed
+Payments rejects native `custom_text`; our requests send neither that parameter
+nor native `consent_collection`. Stripe/Link retains its own checkout terms.
+Before a client secret is returned, the server prepares a private Session-keyed
+copy of the offer, checkbox text and canonical Terms/EULA (plus Playtest Terms for
+free claims). Policy and document hash join request idempotency, so changed terms
+cannot reuse differently worded creation bytes. A preparation failure permits
+retry of that attempt, never a second charge. Settlement reads those original
+bytes, not whichever legal documents happen to be deployed later.
 The Customer, environment, Product, Price, selected Coupon, amount, UI and
 attempt produce one idempotency key. Request bytes and the integration tag remain
 identical across bounded retries and repeated submission of the same attempt.

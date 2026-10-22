@@ -23,6 +23,7 @@ import { UserDataCdn } from "~/user-data/service/UserDataCdn";
 import { AuthMail } from "~/authentication-mail/service/AuthMail";
 import { createAuthMailFx } from "~/authentication-mail/fx/createAuthMailFx";
 import { createWelcomeMailFx } from "~/authentication-mail/fx/createWelcomeMailFx";
+import { createPurchaseContractsFx } from "~/purchase-contract/fx/createPurchaseContractsFx";
 import { createStripeEntitlementSourceFx } from "~/stripe/fx/createStripeEntitlementSourceFx";
 import { createStripeCustomerFx } from "~/stripe/fx/createStripeCustomerFx";
 import { createStripeCheckoutFx } from "~/stripe/fx/createStripeCheckoutFx";
@@ -53,6 +54,8 @@ export const CloudLayer = Layer.effectContext(
 			environment,
 			origin,
 			offers: env.SERAKKI_STRIPE_OFFERS,
+			policy: env.SERAKKI_CHECKOUT_POLICY,
+			prepareContractFx: (draft) => Effect.suspend(() => contracts.prepareFx(draft)),
 		});
 		const stripeWebhookSecret = env.STRIPE_WEBHOOK_SECRET;
 		const authMail = yield* createAuthMailFx({
@@ -123,6 +126,16 @@ export const CloudLayer = Layer.effectContext(
 						bucket: storage.bucket,
 					},
 		);
+		const contracts = yield* createPurchaseContractsFx({
+			database,
+			storage:
+				storageClient === undefined || storage === undefined
+					? undefined
+					: {
+							client: storageClient,
+							bucket: storage.bucket,
+						},
+		});
 		const registration = yield* createRegistrationCapacityFx({
 			database,
 			limit: env.SERAKKI_REGISTRATION_LIMIT,
@@ -215,6 +228,7 @@ export const CloudLayer = Layer.effectContext(
 			database,
 			registration,
 			welcome,
+			contracts,
 			checkout: {
 				createFx: (customer, request) =>
 					measureCloudOperationFx(
@@ -233,6 +247,7 @@ export const CloudLayer = Layer.effectContext(
 						secret: stripeWebhookSecret,
 						database,
 						source: stripe,
+						contracts,
 					}),
 					{
 						environment,
@@ -264,6 +279,7 @@ export const CloudLayer = Layer.effectContext(
 							yield* syncStripeEntitlementsFx({
 								database,
 								source: stripe,
+								contracts,
 								customer: binding.customer,
 							});
 					}),

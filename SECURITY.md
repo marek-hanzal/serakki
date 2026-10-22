@@ -170,9 +170,10 @@ export feature or a promise of playtest migration, recovery or compatibility.
    | Owner | Request scope |
    | --- | --- |
    | Neon `auth.user`, `auth.account`, `auth.session` | Account/provider linkage and session metadata. |
-   | Neon `user_terms`, `stripe`, `product`, `entitlement`, `user_download`, `mail_subscription`, `rate_limit` | Accepted-terms time, current Customer/product/feature bindings, first download requests, optional subscriptions and account request budget. |
+   | Neon `user_terms`, `stripe`, `product`, `entitlement`, `user_download`, `user_notice`, `mail_subscription`, `rate_limit` | Accepted-terms time, current Customer/product/feature bindings, first download requests, original paid document identifiers/hashes and availability-acknowledgment time, optional subscriptions and account request budget. |
    | Neon `auth.verification`, `auth.rate` | Email-keyed OTP records and `auth/mail/` plus SHA-256 of the normalized email. These have no account foreign key. Do not include shared unrelated budgets. |
    | Bunny private user zone | Every object beneath the exact `<account-uuid>/` prefix: saves, preferences, Studio projects, Notes, resources and unreferenced leftovers. |
+   | Bunny private contract records | Exact `contracts/<account-uuid>/` prefix: Checkout drafts and original purchase confirmations. This is separate from writable user files and remains accessible to the owner without a game licence. |
    | Stripe | The exact linked Customer and relevant purchase/transaction records, if any. |
    | Resend and support records | Relevant sent/received account and support messages, attachments, delivery information and any case material still held by Marek. |
    | Operational providers | Relevant identifiable request/security records actually held or available; obtain provider assistance where necessary. Do not invent records or match unrelated people merely by a shared IP. |
@@ -189,6 +190,11 @@ export feature or a promise of playtest migration, recovery or compatibility.
    their original paths/bytes and an inventory. List the entire exact Bunny
    prefix with pagination; a project's manifest omits orphaned files and other
    namespaces. Distinguish Bunny's directory entries from downloadable files.
+   Include the separately stored `contracts/<account-uuid>/` records when relevant.
+   Supply the original `contract.html`, not regenerated current terms. If account
+   access is banned, closed or otherwise unavailable, verify the requester and
+   provide the existing copy through the same private support channel. A game
+   licence is not required. Do not send another person's order or reusable token.
    Exclude reusable credentials, OTP values, secrets and other people's data,
    while supplying intelligible metadata and explaining necessary
    redactions. Check that the archive contains no unrelated account, active
@@ -237,6 +243,12 @@ export feature or a promise of playtest migration, recovery or compatibility.
    settle and verify a known former file is no longer retrievable through the
    affected delivery paths. Retry and record
    failures; do not declare completion while uploads can recreate objects.
+   Separately review `contracts/<account-uuid>/`: return any requested original
+   confirmations before closure, remove abandoned drafts when no longer needed,
+   and retain only precisely identified contract records still required for an
+   applicable legal obligation or claim. Record the purpose and review/deletion
+   criterion under step 2. Otherwise erase that exact prefix and verify absence.
+   Ordinary project/save deletion must not remove these contractual records.
 6. Review the recorded Stripe Customer in the correct account/mode. When it is no
    longer needed, delete that exact Customer and verify `deleted: true`.
    Stripe retains a retrievable deleted-Customer identity/history; this is not
@@ -247,7 +259,7 @@ export feature or a promise of playtest migration, recovery or compatibility.
 7. Delete the exact `auth.user` UUID after confirming its recorded identity and
    any required retained evidence. Current foreign keys cascade to
    `auth.account`, `auth.session`, `user_terms`, `stripe`, `product`,
-   `entitlement`, `user_download`, `mail_subscription` and `rate_limit`.
+   `entitlement`, `user_download`, `user_notice`, `mail_subscription` and `rate_limit`.
    **Verify zero matching rows**; the schema is the authority, not this list.
    Separately remove applicable email-keyed OTP verification and mail-budget
    rows, using exact identifiers from the current Auth implementation. Do not

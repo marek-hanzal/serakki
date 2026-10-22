@@ -5,12 +5,14 @@ import type { Database } from "~/database/type/Database";
 import { IdSchema } from "~/game-value/schema/IdSchema";
 import { StripeError } from "../error/StripeError";
 import type { StripeEntitlementSource } from "../service/StripeEntitlementSource";
+import type { PurchaseContracts } from "~/purchase-contract/service/PurchaseContracts";
 
 /** The Customer lock precedes Stripe I/O; readers see either complete committed snapshot, never a cleared gap. */
 export const syncStripeEntitlementsFx = Effect.fn("syncStripeEntitlementsFx")(function* ({
 	database,
 	source,
 	customer,
+	contracts,
 }: syncStripeEntitlementsFx.Props) {
 	const admittedCustomer = yield* Effect.try({
 		try: () => IdSchema.parse(customer),
@@ -40,7 +42,14 @@ export const syncStripeEntitlementsFx = Effect.fn("syncStripeEntitlementsFx")(fu
 							reason: "source",
 						}),
 					);
-				const products = yield* source.readFx(admittedCustomer).pipe(Effect.interruptible);
+				const products = yield* source
+					.readFx(
+						admittedCustomer,
+						contracts === undefined
+							? undefined
+							: (order) => contracts.confirmFx(binding.user, order, transaction),
+					)
+					.pipe(Effect.interruptible);
 				yield* Effect.tryPromise(() =>
 					transaction
 						.deleteFrom("product")
@@ -91,5 +100,6 @@ export namespace syncStripeEntitlementsFx {
 		readonly database: Kysely<Database>;
 		readonly source: Pick<StripeEntitlementSource, "readFx">;
 		readonly customer: string;
+		readonly contracts?: Pick<PurchaseContracts, "confirmFx">;
 	}
 }

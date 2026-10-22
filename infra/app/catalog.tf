@@ -5,6 +5,7 @@ locals {
     id      = product.id
     license = product.metadata.license
     name    = product.name
+    consent = jsondecode(file("${path.module}/../stripe.json")).checkout.consent
     type    = product.metadata.type
     kind    = product.metadata.kind
     pack    = product.metadata.pack

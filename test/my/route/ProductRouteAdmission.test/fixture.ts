@@ -6,6 +6,7 @@ import { afterEach, beforeEach, vi } from "vitest";
 import { createSerakkiRouterFx } from "~/application-shell/fx/createSerakkiRouterFx";
 import type { EntitlementSchema } from "~/entitlement/schema/EntitlementSchema";
 import { MyCatalog } from "~/my/service/MyCatalog";
+import { BackendConnection } from "~/backend-connection/service/BackendConnection";
 
 export const entries = [
 	{
@@ -60,7 +61,19 @@ export const createRouterFn = async () => {
 		createCheckoutFx: () => Effect.die("Product admission must not start Checkout."),
 	};
 	const runtime = ManagedRuntime.make(
-		Layer.merge(Layer.succeed(MyCatalog, catalog), AtomRegistry.layer),
+		Layer.mergeAll(
+			Layer.succeed(MyCatalog, catalog),
+			AtomRegistry.layer,
+			Layer.succeed(BackendConnection, {
+				baseUrl: "https://api.example.test",
+				clientId: "fixture-client",
+				fetchFn: vi.fn<typeof fetch>(async () => {
+					throw new Error("Unexpected protected request.");
+				}),
+				readyFx: Effect.void,
+				subscribeSessionReplacedFn: () => () => {},
+			}),
+		),
 	);
 	const router = Effect.runSync(
 		createSerakkiRouterFx({

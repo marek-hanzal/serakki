@@ -5,6 +5,8 @@ import { Canvas } from "~/ui/ui/Canvas";
 import { useMyAuth } from "~/my/ui/useMyAuth";
 import { PlaytestNotice } from "~/playtest/ui/PlaytestNotice";
 import { MailSubscriptions } from "~/mail-subscription/ui/MailSubscriptions";
+import type { PurchaseContractSummarySchema } from "~/purchase-contract/schema/PurchaseContractSummarySchema";
+import { PurchaseContracts } from "~/purchase-contract/ui/PurchaseContracts";
 
 const gameRowClassName =
 	"group grid grid-cols-[1fr_auto] items-center gap-8 border-t border-line px-4 py-8 text-foreground transition-colors hover:bg-accent/5 hover:text-accent";
@@ -14,10 +16,12 @@ export function MyProfile({
 	hasMini,
 	hasSerakki,
 	hasStudio,
+	contracts,
 }: {
 	readonly hasMini: boolean;
 	readonly hasSerakki: boolean;
 	readonly hasStudio: boolean;
+	readonly contracts: readonly PurchaseContractSummarySchema.Type[];
 }) {
 	const auth = useMyAuth();
 	return (
@@ -138,6 +142,7 @@ export function MyProfile({
 								</Link>
 							) : null}
 						</nav>
+						<PurchaseContracts contracts={contracts} />
 						<MailSubscriptions auth={auth} />
 					</div>
 				</div>

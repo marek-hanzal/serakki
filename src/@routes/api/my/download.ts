@@ -7,6 +7,7 @@ import { DesktopDownloadRequestSchema } from "~/desktop-download/schema/DesktopD
 import { issueDesktopDownloadFx } from "~/desktop-download/fx/issueDesktopDownloadFx";
 import { EntitlementError } from "~/entitlement/error/EntitlementError";
 import { RequestBodyError } from "~/application-backend/error/RequestBodyError";
+import { PurchaseContractNoticeError } from "~/purchase-contract/error/PurchaseContractNoticeError";
 
 /** Parent admission binds the live session, document account and ban before audit or signing. */
 export const Route = createFileRoute("/api/my/download")({
@@ -42,6 +43,8 @@ export const Route = createFileRoute("/api/my/download")({
 						const result = await cloudRuntime.runPromise(
 							Effect.gen(function* () {
 								const cloud = yield* CloudBackend;
+								if (!input.data.file.startsWith("serakki-mini-"))
+									yield* cloud.contracts.requireNoticeFx(user.id);
 								return yield* issueDesktopDownloadFx({
 									input: input.data,
 									user: user.id,
@@ -56,7 +59,14 @@ export const Route = createFileRoute("/api/my/download")({
 								signal: request.signal,
 							},
 						);
-						if (result._tag === "Failure")
+						if (result._tag === "Failure") {
+							if (
+								result.failure instanceof PurchaseContractNoticeError &&
+								result.failure.reason === "pending"
+							)
+								return new Response(result.failure.message, {
+									status: 409,
+								});
 							return new Response("Download is unavailable.", {
 								status:
 									result.failure instanceof EntitlementError &&
@@ -64,6 +74,7 @@ export const Route = createFileRoute("/api/my/download")({
 										? 403
 										: 503,
 							});
+						}
 						return Response.json(
 							{
 								url: result.success,
