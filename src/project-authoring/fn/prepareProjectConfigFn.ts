@@ -2,7 +2,7 @@ import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPay
 import { equalProjectValueFn } from "~/project-authoring/fn/equalProjectValueFn";
 import type { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 
-import { StudioProjectSizeSchema } from "~/project-authoring/schema/StudioProjectSizeSchema";
+import { SizeSchema } from "~/item-location/schema/SizeSchema";
 import { ProjectAvatarKeys } from "~/project-authoring/constant/ProjectAvatarKeys";
 
 export namespace prepareProjectConfigFn {
@@ -45,7 +45,7 @@ export const prepareProjectConfigFn = ({
 			: candidate;
 	const issues: prepareProjectConfigFn.Issue[] = [];
 	if (checkAll || metaChanged) {
-		const board = StudioProjectSizeSchema.safeParse(config.meta.board);
+		const board = SizeSchema.safeParse(config.meta.board);
 		if (!board.success)
 			for (const issue of board.error.issues)
 				issues.push({

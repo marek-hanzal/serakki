@@ -12,7 +12,7 @@ import { z } from "zod";
 import type { ProjectRepository } from "~/project-authoring/service/ProjectRepository";
 import { TitleSchema } from "~/game-value/schema/TitleSchema";
 import { IdSchema } from "~/game-value/schema/IdSchema";
-import { StudioProjectSizeSchema } from "~/project-authoring/schema/StudioProjectSizeSchema";
+import { SizeSchema } from "~/item-location/schema/SizeSchema";
 import { deleteItemFx } from "~/authoring-mcp/fx/deleteItemFx";
 import { EditProjectInputSchema } from "~/authoring-mcp/schema/EditProjectInputSchema";
 import { JsonToolInputSchema } from "~/authoring-mcp/schema/JsonToolInputSchema";
@@ -93,7 +93,7 @@ const DeleteItemInputSchema = z
 const EditProjectLayoutInputSchema = z
 	.object({
 		revision: McpProjectRevisionSchema,
-		board: StudioProjectSizeSchema.describe("The complete replacement board size."),
+		board: SizeSchema.describe("The complete replacement board size."),
 	})
 	.strict()
 	.meta({

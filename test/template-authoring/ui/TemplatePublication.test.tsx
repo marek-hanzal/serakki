@@ -156,24 +156,24 @@ it("confirms a template write against fresh config while preserving an externall
 	);
 });
 
-it("edits and saves an accepted 43-column board through its existing template form", async () => {
+it("edits and saves an accepted 64-column board through its existing template form", async () => {
 	fixture = await mountFormFn({
 		project: projectFn(1, [
 			{
 				...template,
-				width: 43,
+				width: 64,
 			},
 		]),
 	});
 	await fixture.sectionFn("board");
 	const board = controls.board;
-	if (board?.mode !== "edit") throw new Error("Missing editable 43-column Board.");
-	expect(board.width).toBe(43);
+	if (board?.mode !== "edit") throw new Error("Missing editable 64-column Board.");
+	expect(board.width).toBe(64);
 	await act(async () =>
 		board.onCellsChangeFn([
 			{
 				itemUid: "water",
-				x: 42,
+				x: 63,
 				y: 1,
 			},
 		]),
@@ -185,11 +185,11 @@ it("edits and saves an accepted 43-column board through its existing template fo
 				templates: [
 					{
 						...template,
-						width: 43,
+						width: 64,
 						board: [
 							{
 								itemUid: "water",
-								x: 42,
+								x: 63,
 								y: 1,
 							},
 						],

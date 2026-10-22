@@ -12,14 +12,14 @@ export const SizeSchema = z
 		/**
 		 * Number of grid cells arranged horizontally.
 		 */
-		width: PositiveIntegerSchema.describe(
-			"The positive number of grid cells arranged horizontally.",
+		width: PositiveIntegerSchema.max(64).describe(
+			"The number of grid cells arranged horizontally, from 1 through 64.",
 		),
 		/**
 		 * Number of grid cells arranged vertically.
 		 */
-		height: PositiveIntegerSchema.describe(
-			"The positive number of grid cells arranged vertically.",
+		height: PositiveIntegerSchema.max(64).describe(
+			"The number of grid cells arranged vertically, from 1 through 64.",
 		),
 	})
 	.strict()

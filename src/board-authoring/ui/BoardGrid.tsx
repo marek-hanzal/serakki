@@ -8,12 +8,13 @@ import { BoardItemPicker } from "~/board-authoring/ui/BoardItemPicker";
 import type { BoardGridCell } from "~/board-authoring/type/BoardGridCell";
 import type { BoardGridPosition } from "~/board-authoring/type/BoardGridPosition";
 import { useBoardGridEditController } from "~/board-authoring/ui/useBoardGridEditController";
-import { useBoardGridViewportController } from "~/board-authoring/ui/useBoardGridViewportController";
-import { StudioNumberControl } from "~/studio-control/ui/StudioNumberControl";
+import type { SizeSchema } from "~/item-location/schema/SizeSchema";
 import { readDataUiFn } from "~/ui/fn/readDataUiFn";
 import { ButtonLink } from "~/ui/ui/ButtonLink";
 
-interface BoardGridCommonProps extends useBoardGridViewportController.Props {}
+interface BoardGridCommonProps extends SizeSchema.Type {
+	readonly cells: readonly BoardGridCell[];
+}
 
 interface BoardGridDetailProps extends BoardGridCommonProps {
 	readonly items: ReadonlyMap<string, ItemSchema.Type>;
@@ -125,69 +126,37 @@ const BoardGridSurface = ({
 }) => {
 	const studioEntry = useStudioEntry();
 
-	const {
-		origin,
-		visibleWidth,
-		visibleHeight,
-		windowSize,
-		positions,
-		cellsByPosition,
-		changeXFn,
-		changeYFn,
-	} = useBoardGridViewportController({
-		cells,
-		width,
-		height,
-	});
+	const positions = Array.from(
+		{
+			length: width * height,
+		},
+		(_, index) => ({
+			x: index % width,
+			y: Math.floor(index / width),
+		}),
+	);
+	const cellsByPosition = new Map(
+		cells.map((cell) => [
+			positionKeyFn(cell),
+			cell,
+		]),
+	);
 	return (
 		<div
 			className="min-w-0 max-w-full overflow-x-auto"
 			data-ui="StudioBoardGrid"
 			data-mode={edit === undefined ? "detail" : "edit"}
 		>
-			{width > windowSize || height > windowSize ? (
-				<div
-					className="mb-3 grid gap-3"
-					data-ui="StudioBoardGridWindow"
-				>
-					<p className="text-sm text-subtle">
-						{width} × {height} · X {origin.x}–{origin.x + visibleWidth - 1} · Y{" "}
-						{origin.y}–{origin.y + visibleHeight - 1}
-					</p>
-					<div className="flex gap-3">
-						{width > windowSize ? (
-							<StudioNumberControl
-								label="X"
-								max={width - windowSize}
-								min={0}
-								name="board-window-x"
-								onChangeFn={changeXFn}
-								value={origin.x}
-							/>
-						) : null}
-						{height > windowSize ? (
-							<StudioNumberControl
-								label="Y"
-								max={height - windowSize}
-								min={0}
-								name="board-window-y"
-								onChangeFn={changeYFn}
-								value={origin.y}
-							/>
-						) : null}
-					</div>
-				</div>
-			) : null}
 			<div
 				className="mx-auto grid overflow-hidden border border-line bg-surface/78"
 				data-ui="StudioBoardGridSurface"
 				ref={edit?.gridRef}
 				style={{
-					gridTemplateColumns: `repeat(${Math.max(1, visibleWidth)}, minmax(0, 1fr))`,
+					gridTemplateColumns: `repeat(${width}, minmax(0, 1fr))`,
 					// Fit square cells to the panel width and a viewport-bounded preview height.
-					width: `min(100%, calc(70dvh / ${Math.max(1, visibleHeight)} * ${Math.max(1, visibleWidth)}))`,
+					width: `min(100%, calc(70dvh / ${height} * ${width}))`,
 					// Gameplay rounds the outer board by 16 px per 512 px world cell.
-					borderRadius: `${100 / (32 * Math.max(1, visibleWidth))}% / ${100 / (32 * Math.max(1, visibleHeight))}%`,
+					borderRadius: `${100 / (32 * width)}% / ${100 / (32 * height)}%`,
 				}}
 			>
 				{positions.map((position) => {

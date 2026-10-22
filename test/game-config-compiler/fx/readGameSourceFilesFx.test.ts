@@ -9,6 +9,77 @@ import { writeTestGameProjectFx } from "~test/game-directory-support/fx/writeTes
 import { studioTestPayload } from "~test/project-authoring/support/studioTestPayload";
 
 describe("readGameSourceFilesFx", () => {
+	it.effect("admits 64-cell axes and rejects oversized fallback and Template snapshots", () =>
+		Effect.gen(function* () {
+			const fileSystem = yield* FileSystem.FileSystem;
+			const path = yield* Path.Path;
+			const input = yield* fileSystem.makeTempDirectoryScoped();
+			const projectPath = path.join(input, "project.json");
+			const maximum = {
+				...studioTestPayload.config,
+				meta: {
+					...studioTestPayload.config.meta,
+					board: {
+						width: 64,
+						height: 64,
+					},
+				},
+				templates: [
+					{
+						uid: "initial",
+						title: "Initial",
+						width: 64,
+						height: 64,
+						board: [],
+					},
+				],
+			};
+			yield* writeTestGameProjectFx(input, maximum);
+			const accepted = yield* readGameSourceFilesFx({
+				input,
+			});
+			expect(accepted.diagnostics).toEqual([]);
+			expect(accepted.project?.config.meta.board).toEqual(maximum.meta.board);
+			expect(accepted.project?.config.templates).toEqual(maximum.templates);
+			const source = yield* fileSystem.readFileString(projectPath);
+			for (const dimension of [
+				65,
+				100000,
+			]) {
+				for (const target of [
+					"fallback",
+					"template",
+				]) {
+					const snapshot = JSON.parse(source);
+					const board =
+						target === "fallback"
+							? snapshot.config.meta.board
+							: snapshot.config.templates[0];
+					board.width = dimension;
+					board.height = dimension;
+					yield* fileSystem.writeFileString(projectPath, JSON.stringify(snapshot));
+					const rejected = yield* readGameSourceFilesFx({
+						input,
+					});
+					expect(rejected.project).toBeUndefined();
+					expect(rejected.sources).toEqual([]);
+					expect(rejected.diagnostics).toContainEqual(
+						expect.objectContaining({
+							code: DiagnosticCodeEnumSchema.enum.SourceSchemaInvalid,
+							source: projectPath,
+							path: [
+								"config",
+								target === "fallback" ? "meta" : "templates",
+								target === "fallback" ? "board" : 0,
+								"width",
+							],
+						}),
+					);
+				}
+			}
+		}).pipe(Effect.provide(NodeServices.layer)),
+	);
+
 	it.effect(
 		"checks snapshot resource inventory without opening bodies and ignores unlisted files",
 		() =>

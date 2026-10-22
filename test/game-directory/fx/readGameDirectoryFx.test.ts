@@ -14,8 +14,8 @@ const config = GameConfigSchema.parse({
 		id: "fixture",
 		title: "Fixture",
 		board: {
-			width: 1,
-			height: 1,
+			width: 64,
+			height: 64,
 		},
 	},
 	resources: {
@@ -25,8 +25,8 @@ const config = GameConfigSchema.parse({
 		{
 			uid: "initial",
 			title: "Initial",
-			width: 1,
-			height: 1,
+			width: 64,
+			height: 64,
 			board: [],
 		},
 	],
@@ -43,6 +43,63 @@ const config = GameConfigSchema.parse({
 });
 
 describe("compiled game admission", () => {
+	it.effect("admits 64-cell axes and rejects oversized fallback and Template boards", () =>
+		Effect.gen(function* () {
+			const fs = yield* FileSystem.FileSystem;
+			const path = yield* Path.Path;
+			const root = yield* fs.makeTempDirectoryScoped();
+
+			yield* writeTestGameDirectoryFx(root, config);
+			const loaded = yield* readGameDirectoryFx({
+				input: root,
+			});
+			expect(loaded.config.meta.board).toEqual(config.meta.board);
+			expect(loaded.config.templates).toEqual(config.templates);
+			const packPath = path.join(root, "pack.json");
+			const source = yield* fs.readFileString(packPath);
+			for (const dimension of [
+				65,
+				100000,
+			]) {
+				for (const target of [
+					"fallback",
+					"template",
+				]) {
+					const pack = JSON.parse(source);
+					const board =
+						target === "fallback" ? pack.config.meta.board : pack.config.templates[0];
+					board.width = dimension;
+					board.height = dimension;
+					yield* fs.writeFileString(packPath, JSON.stringify(pack));
+					expect(
+						yield* Effect.result(
+							readGameDirectoryFx({
+								input: root,
+							}),
+						),
+					).toMatchObject({
+						_tag: "Failure",
+						failure: {
+							name: "ZodError",
+							issues: expect.arrayContaining([
+								expect.objectContaining({
+									code: "too_big",
+									maximum: 64,
+									path: [
+										"config",
+										target === "fallback" ? "meta" : "templates",
+										target === "fallback" ? "board" : 0,
+										"width",
+									],
+								}),
+							]),
+						},
+					});
+				}
+			}
+		}).pipe(Effect.provide(NodeServices.layer)),
+	);
+
 	it.effect(
 		"rejects private Studio sources and never discovers them or opens media on Game load",
 		() =>

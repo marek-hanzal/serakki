@@ -46,8 +46,8 @@ const roots: Array<ReturnType<typeof createRoot>> = [];
 const largeTemplate = TemplateSchema.parse({
 	uid: "large-board",
 	title: "Large board",
-	width: Number.MAX_SAFE_INTEGER,
-	height: Number.MAX_SAFE_INTEGER,
+	width: 64,
+	height: 64,
 	board: [],
 });
 
@@ -58,22 +58,8 @@ afterEach(async () => {
 	document.body.replaceChildren();
 });
 
-const changeWindowOriginFn = async (container: HTMLElement, axis: "x" | "y", value: number) => {
-	const input = container.querySelector<HTMLInputElement>(`input[name="board-window-${axis}"]`);
-	const setValueFn = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")?.set;
-	if (input === null || setValueFn === undefined) throw new Error("Missing window origin input.");
-	await act(async () => {
-		setValueFn.call(input, String(value));
-		input.dispatchEvent(
-			new Event("input", {
-				bubbles: true,
-			}),
-		);
-	});
-};
-
-describe("BoardGrid presentation window", () => {
-	it("picks and drops at absolute high coordinates while preserving off-window placements", async () => {
+describe("BoardGrid maximum board", () => {
+	it("picks and drops at the 64-cell edge while preserving other placements", async () => {
 		const container = document.createElement("div");
 		document.body.append(container);
 		const root = createRoot(container);
@@ -100,15 +86,13 @@ describe("BoardGrid presentation window", () => {
 				/>,
 			);
 		await act(async () => renderFn());
-		await changeWindowOriginFn(container, "x", largeTemplate.width - 64);
-		await changeWindowOriginFn(container, "y", largeTemplate.height - 64);
 		const x = largeTemplate.width - 2;
 		const y = largeTemplate.height - 2;
 		const findCellFn = (cellX: number, cellY: number) => {
 			const cell = container.querySelector<HTMLButtonElement>(
 				`[data-board-grid-cell][data-x="${cellX}"][data-y="${cellY}"]`,
 			);
-			if (cell === null) throw new Error("Missing absolute window cell.");
+			if (cell === null) throw new Error("Missing edge board cell.");
 			return cell;
 		};
 		await act(async () => findCellFn(x, y).click());

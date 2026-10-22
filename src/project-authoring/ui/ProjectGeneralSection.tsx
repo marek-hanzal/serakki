@@ -1,4 +1,4 @@
-import { StudioProjectSizeMax } from "~/project-authoring/constant/StudioProjectSizeMax";
+import { SizeSchema } from "~/item-location/schema/SizeSchema";
 import { StudioFormCard } from "~/studio-control/ui/StudioFormCard";
 import { useTranslator } from "~/translation/ui/useTranslator";
 import { useProjectFormSession } from "~/project-authoring/ui/useProjectFormSession";
@@ -18,7 +18,7 @@ export const ProjectGeneralSection = () => {
 							<field.NumberField
 								label={translator.textFn("Default board width")}
 								min={1}
-								max={StudioProjectSizeMax}
+								max={SizeSchema.shape.width.maxValue ?? undefined}
 							/>
 						)}
 					</form.AppField>
@@ -27,7 +27,7 @@ export const ProjectGeneralSection = () => {
 							<field.NumberField
 								label={translator.textFn("Default board height")}
 								min={1}
-								max={StudioProjectSizeMax}
+								max={SizeSchema.shape.height.maxValue ?? undefined}
 							/>
 						)}
 					</form.AppField>

@@ -130,46 +130,38 @@ const readBoardTextFn = (
 		`Occupied: ${placements.length} / ${total}`,
 		`Free: ${total - placements.length}`,
 	];
-	// Dimensions are unbounded in canonical data. Never allocate an unbounded text grid or crop it silently.
-	const maxMapCells = 10000;
-	if (total > maxMapCells) {
-		text.push(
-			`Board map omitted: ${total} cells exceeds the ${maxMapCells}-cell rendering limit. No partial map is shown; all placements are listed below. Read template_read (format json) for canonical coordinates.`,
+	const cells = new Map(
+		placements.map((cell) => [
+			`${cell.x},${cell.y}`,
+			cell.symbol,
+		]),
+	);
+	const columnWidth = Math.max(
+		String(template.width - 1).length,
+		readPlacementSymbolFn(Math.max(0, placements.length - 1)).length,
+	);
+	const rowWidth = String(template.height - 1).length;
+	text.push(
+		"Coordinates: zero-based; X increases left to right; Y increases top to bottom.",
+		"```text",
+		`${"x".padStart(rowWidth)}  ${Array.from(
+			{
+				length: template.width,
+			},
+			(_, x) => String(x).padStart(columnWidth),
+		).join(" ")}`,
+		"y",
+	);
+	for (let y = 0; y < template.height; y++) {
+		const row = Array.from(
+			{
+				length: template.width,
+			},
+			(_, x) => (cells.get(`${x},${y}`) ?? ".").padStart(columnWidth),
 		);
-	} else {
-		const cells = new Map(
-			placements.map((cell) => [
-				`${cell.x},${cell.y}`,
-				cell.symbol,
-			]),
-		);
-		const columnWidth = Math.max(
-			String(template.width - 1).length,
-			readPlacementSymbolFn(Math.max(0, placements.length - 1)).length,
-		);
-		const rowWidth = String(template.height - 1).length;
-		text.push(
-			"Coordinates: zero-based; X increases left to right; Y increases top to bottom.",
-			"```text",
-			`${"x".padStart(rowWidth)}  ${Array.from(
-				{
-					length: template.width,
-				},
-				(_, x) => String(x).padStart(columnWidth),
-			).join(" ")}`,
-			"y",
-		);
-		for (let y = 0; y < template.height; y++) {
-			const row = Array.from(
-				{
-					length: template.width,
-				},
-				(_, x) => (cells.get(`${x},${y}`) ?? ".").padStart(columnWidth),
-			);
-			text.push(`${String(y).padStart(rowWidth)}  ${row.join(" ")}`);
-		}
-		text.push("```");
+		text.push(`${String(y).padStart(rowWidth)}  ${row.join(" ")}`);
 	}
+	text.push("```");
 	text.push("Legend: . = empty");
 	for (const cell of placements) {
 		const item = project.config.itemById.get(cell.itemUid);
@@ -247,7 +239,7 @@ export const registerTemplateToolsFx = Effect.fn("registerTemplateToolsFx")(func
 		{
 			annotations: StudioToolAnnotations.readOnly,
 			description:
-				"Read one Template and revision: text map, placements and deletion blockers; json for complete {revision,template}. Large maps are omitted; placements remain. Prefer edit_template_cells for local changes.",
+				"Read one Template and revision: text map, placements and deletion blockers; json for complete {revision,template}. Prefer edit_template_cells for local changes.",
 			inputSchema: yield* createCatalogInputSchemaFx(TemplateReadInputSchema),
 		},
 		async ({ templateUid, format }) =>

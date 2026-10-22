@@ -24,8 +24,8 @@ describe("writeGameProjectJsonSchemaFx", () => {
 			const template = {
 				uid: "initial",
 				title: "Initial",
-				width: 1,
-				height: 1,
+				width: 64,
+				height: 64,
 				board: [],
 			};
 			const game = {
@@ -43,8 +43,8 @@ describe("writeGameProjectJsonSchemaFx", () => {
 						id: "schema-test",
 						title: "Schema test",
 						board: {
-							width: 1,
-							height: 1,
+							width: 64,
+							height: 64,
 						},
 					},
 					resources: {
@@ -60,6 +60,11 @@ describe("writeGameProjectJsonSchemaFx", () => {
 				},
 			};
 			expect(validate(game), JSON.stringify(validate.errors)).toBe(true);
+			game.config.meta.board.width = 65;
+			expect(validate(game)).toBe(false);
+			game.config.meta.board.width = 64;
+			template.height = 65;
+			expect(validate(game)).toBe(false);
 		}).pipe(Effect.provide(NodeServices.layer)),
 	);
 });

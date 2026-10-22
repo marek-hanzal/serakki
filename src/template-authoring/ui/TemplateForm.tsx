@@ -11,6 +11,7 @@ import { useTranslator } from "~/translation/ui/useTranslator";
 import { useTemplateFormNavigation } from "~/template-authoring/ui/useTemplateFormNavigation";
 import { useTemplateFormController } from "~/template-authoring/ui/useTemplateFormController";
 import { useTemplateFormFocus } from "~/template-authoring/ui/useTemplateFormFocus";
+import { SizeSchema } from "~/item-location/schema/SizeSchema";
 
 interface TemplateFormProps extends useTemplateFormNavigation.Props {}
 
@@ -125,6 +126,7 @@ export const TemplateForm = ({ template, section }: TemplateFormProps) => {
 									label={translator.textFn("Width")}
 									value={value.width}
 									min={1}
+									max={SizeSchema.shape.width.maxValue ?? undefined}
 									error={fieldErrorFn("width")}
 									onChangeFn={(width) => {
 										touchFieldFn("width");
@@ -138,6 +140,7 @@ export const TemplateForm = ({ template, section }: TemplateFormProps) => {
 									label={translator.textFn("Height")}
 									value={value.height}
 									min={1}
+									max={SizeSchema.shape.height.maxValue ?? undefined}
 									error={fieldErrorFn("height")}
 									onChangeFn={(height) => {
 										touchFieldFn("height");
