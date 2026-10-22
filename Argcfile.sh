@@ -1027,8 +1027,8 @@ _infra_app_exec() {
 	sops exec-env "infra/secrets.$environment.enc.json" "export TF_VAR_stripe=\$STRIPE_API_KEY TF_VAR_stripe_public=\$STRIPE_PUBLIC_KEY; unset STRIPE_SECRET_KEY STRIPE_PUBLIC_KEY STRIPE_ACCOUNT TF_WORKSPACE; ${workspace:+export TF_WORKSPACE=$workspace;} $command"
 }
 
-_infra_setup() {
-	local _infra_secrets _infra_dir _infra_bucket _infra_region _infra_key _infra_zone_id
+_infra_preflight() (
+	local _infra_dir _infra_bucket _infra_region _infra_key _infra_zone_id
 	set +x
 	umask 077
 	_infra_prepare app || return $?
@@ -1039,6 +1039,14 @@ _infra_setup() {
 	if [[ -e "$_infra_dir/.terraform/terraform.tfstate" ]]; then _infra_require_backend || return $?; fi
 	_infra_prepare bootstrap || return $?
 	if [[ -e "$_infra_dir/.terraform/terraform.tfstate" ]]; then _infra_require_backend || return $?; fi
+)
+
+_infra_setup() {
+	local _infra_secrets _infra_dir _infra_bucket _infra_region _infra_key _infra_zone_id
+	set +x
+	umask 077
+	_infra_preflight || return $?
+	_infra_prepare bootstrap || return $?
 	if ! _infra_provider_config >/dev/null 2>&1 ||
 		{ [[ -d infra/app/.terraform/providers ]] && ! _infra_provider_config "$PWD/infra/app/.terraform/providers" >/dev/null 2>&1; }; then
 		infra-provider-install || return $?
@@ -1134,6 +1142,7 @@ deploy() (
 	local environment
 	_infra_target deploy "$@" || return $?
 	_infra_environment
+	_infra_preflight || return $?
 	build_release_artifacts || return $?
 	_infra_setup || return $?
 	# Resend returns API-owned DNS cardinality; prepare its existing resource identities first.
