@@ -168,7 +168,9 @@ Both welcomes load the account's original purchase confirmations through the
 existing private backend connection and show that edition's protected download
 before continuing to Home or Game. Downloading/reading is optional; no additional
 claim checkbox or paid-form interaction is added to zero acquisitions. Profile
-lists the same original documents without requiring current gameplay access.
+places the same original document downloads beside the corresponding product
+navigation: Mini documents under Mini and other purchases under Serakki, without
+requiring current gameplay access or repeating a separate document panel.
 Routes propagate document-read failures rather than claiming a missing copy is
 ready. No additional purchase email is sent by this flow.
 [`MyMiniHome`](ui/MyMiniHome.tsx) links its whole Mini card to the exact
@@ -256,8 +258,9 @@ Owned Play and Downloads remain entitlement-driven.
 explicit purchase selection for the exact catalog capability, Product ID and license.
 Replacing that identity requires a fresh click.
 Same-Product publication preserves the accepted selection even when current pricing
-is withdrawn. Changing selection retires the current payment before another starts;
-retired controls cannot affect a successor.
+is withdrawn. Retired controls cannot affect a successor. A failed creation or
+provider opening offers a fresh attempt with the exact accepted consent; confirmed
+orders only offer access refresh and never repeat payment.
 [`/my/serakki/checkout`](../@routes/my/serakki/checkout.tsx) admits the account and
 redirects existing runtime owners to Home. [`MySerakkiCheckout`](ui/MySerakkiCheckout.tsx)
 uses MyGameLayout and the single published EUR offer. Its short
@@ -268,6 +271,11 @@ for the exact current published text. Changing that text does not silently accep
 a new version or alter an already running payment; zero claims omit this control.
 [`CheckoutPayment`](ui/CheckoutPayment.tsx) renders the existing provider mount and
 status directly in that page, without an Overlay or a second payment pipeline.
+The offer and exact consent stay in the left column. The right column starts
+with a flat purchase Status and content-sized Buy action, then animates progress,
+the provider form or recovery in that same position. Its loader remains until
+Stripe populates the retained native mount. No card or repeated Product heading
+surrounds these statuses; accepted checkout has no selection-change action.
 The mounted Checkout Atom still owns creation, SDK confirmation, cancellation and
 refresh-only recovery. Route departure destroys late SDK instances; an old visit
 cannot navigate its successor. Price and payment fields remain provider-controlled.

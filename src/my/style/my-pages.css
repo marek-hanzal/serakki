@@ -88,3 +88,15 @@
 	--my-light-y: 40%;
 	--my-light-strength: 4%;
 }
+
+/* Checkout swaps its purchase invitation, progress and provider form in one retained column. */
+@keyframes my-checkout-enter {
+	from {
+		opacity: 0;
+		transform: translateY(0.375rem);
+	}
+	to {
+		opacity: 1;
+		transform: translateY(0);
+	}
+}

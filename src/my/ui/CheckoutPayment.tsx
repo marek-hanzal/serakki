@@ -1,56 +1,81 @@
 import { match } from "ts-pattern";
 import { readSettledAsyncResultErrorFx } from "~/ui/fx/readSettledAsyncResultErrorFx";
 import { Effect } from "effect";
-import { LinkButton } from "~/ui/ui/LinkButton";
+import { CircleAlert, CircleCheck, KeyRound, LoaderCircle, RotateCw } from "lucide-react";
+import { PrimaryButton } from "~/ui/ui/PrimaryButton";
+import { Status } from "~/ui/ui/Status";
 import { useCheckoutController } from "./useCheckoutController";
 
 /** The same payment Atom mounts in the account page and owns refresh-only recovery. */
 export const CheckoutPayment = ({
-	name,
 	free,
-	onCloseFn,
 	...props
 }: useCheckoutController.Props & {
-	readonly name: string;
 	readonly free: boolean;
-	readonly onCloseFn?: () => void;
 }) => {
 	const controller = useCheckoutController(props);
 	const error = Effect.runSync(readSettledAsyncResultErrorFx(controller.result));
+	const pendingTitle = match({
+		stage: controller.stage,
+		free,
+	})
+		.with(
+			{
+				stage: "refreshing",
+			},
+			() => "Checking your access…",
+		)
+		.with(
+			{
+				free: true,
+			},
+			() => "Getting your game…",
+		)
+		.otherwise(() => "Opening checkout…");
 	return (
 		<div
 			data-ui="CheckoutPayment"
-			className="w-full text-foreground"
+			className="group/payment grid min-h-80 w-full min-w-0 text-foreground [&>[data-ui=Status]]:col-start-1 [&>[data-ui=Status]]:row-start-1 [&>[data-ui=Status]]:animate-[my-checkout-enter_240ms_ease-out_both]"
 		>
-			<div className="mb-4 flex items-center justify-between gap-4">
-				<h2 className="text-lg font-semibold">{name}</h2>
-				{onCloseFn === undefined ? null : (
-					<LinkButton
-						data-action="close checkout"
-						onClick={onCloseFn}
-					>
-						Change selection
-					</LinkButton>
-				)}
-			</div>
 			<div
 				data-ui="StripeCheckoutMount"
+				className="col-start-1 row-start-1 min-w-0 [&:not(:empty)]:animate-[my-checkout-enter_240ms_ease-out_both]"
 				ref={controller.elementFn}
 			/>
-			{controller.result.waiting && free ? <p>Getting your game…</p> : null}
-			{controller.result.waiting && props.initialCommand === "refresh" ? (
-				<p className="text-muted">Checking your access…</p>
+			{/* Stripe owns the mount contents; keep the loader until its native form exists. */}
+			{controller.result.waiting ? (
+				<div className="col-start-1 row-start-1 animate-[my-checkout-enter_240ms_ease-out_both] group-has-[[data-ui=StripeCheckoutMount]:not(:empty)]/payment:hidden">
+					<Status
+						icon={LoaderCircle}
+						iconSpin
+						size="large"
+						variant="flat"
+						title={pendingTitle}
+						description={
+							controller.stage === "refreshing"
+								? "Checking the latest access on your account."
+								: "The next step will appear here."
+						}
+					/>
+				</div>
 			) : null}
 			{controller.result._tag === "Success" && !controller.result.waiting ? (
-				<div>
-					<p>Your order was submitted. Access updates after payment is confirmed.</p>
-					<LinkButton
-						data-action="refresh purchased access"
-						onClick={controller.refreshFn}
-					>
-						Refresh access
-					</LinkButton>
-				</div>
+				<Status
+					icon={CircleCheck}
+					size="large"
+					variant="flat"
+					title="Your order was submitted."
+					description="Access updates after payment is confirmed."
+					action={
+						<PrimaryButton
+							className="gap-2"
+							data-action="refresh purchased access"
+							onClick={controller.refreshFn}
+						>
+							<RotateCw className="size-4" /> Refresh access
+						</PrimaryButton>
+					}
+				/>
 			) : null}
 			{match(error)
 				.with(undefined, () => null)
@@ -59,18 +84,22 @@ export const CheckoutPayment = ({
 						_tag: "EntitlementError",
 					},
 					() => (
-						<div className="mt-4">
-							<p>
-								Your access couldn’t be refreshed. Try again without repeating
-								payment.
-							</p>
-							<LinkButton
-								data-action="refresh purchased access"
-								onClick={controller.refreshFn}
-							>
-								Refresh access
-							</LinkButton>
-						</div>
+						<Status
+							icon={KeyRound}
+							size="large"
+							variant="flat"
+							title="Your access couldn’t be refreshed."
+							description="Try again without repeating payment."
+							action={
+								<PrimaryButton
+									className="gap-2"
+									data-action="refresh purchased access"
+									onClick={controller.refreshFn}
+								>
+									<RotateCw className="size-4" /> Refresh access
+								</PrimaryButton>
+							}
+						/>
 					),
 				)
 				.with(
@@ -78,11 +107,30 @@ export const CheckoutPayment = ({
 						_tag: "StripeError",
 					},
 					(error) => (
-						<p className="mt-4 text-error">
-							{error.reason === "product-unavailable"
-								? "This game is currently unavailable. Please try again later."
-								: "Checkout couldn’t be completed. Return to the offer and try again."}
-						</p>
+						<Status
+							icon={CircleAlert}
+							size="large"
+							variant="flat"
+							title={
+								error.reason === "product-unavailable"
+									? "This game is currently unavailable."
+									: "Checkout couldn’t be opened."
+							}
+							description={
+								error.reason === "product-unavailable"
+									? "Please try again later."
+									: "The payment form didn’t load. Give it another try."
+							}
+							action={
+								<PrimaryButton
+									className="gap-2"
+									data-action="retry checkout"
+									onClick={controller.retryFn}
+								>
+									<RotateCw className="size-4" /> Try again
+								</PrimaryButton>
+							}
+						/>
 					),
 				)
 				.exhaustive()}

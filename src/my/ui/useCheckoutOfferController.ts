@@ -17,21 +17,18 @@ export namespace useCheckoutOfferController {
 		readonly consented: boolean;
 		readonly selection:
 			| {
-					readonly name: string;
 					readonly free: boolean;
 					readonly consent?: string;
 			  }
 			| undefined;
 		readonly checkoutFn: () => void;
 		readonly setConsentFn: (checked: boolean) => void;
-		readonly closeFn: () => void;
 	}
 }
 
 interface OfferState {
 	readonly consent?: string;
 	readonly accepted?: {
-		readonly name: string;
 		readonly free: boolean;
 		readonly consent?: string;
 	};
@@ -52,7 +49,7 @@ export const useCheckoutOfferController = ({
 	);
 	const state = useAtomRef(owner);
 	const accepted = state.accepted;
-	// A new Buy requires a committed choosing view, so Change selection retires its payment before another purchase mounts.
+	// Retired controls cannot accept a purchase for a replacement account or Product.
 	const view = useMemo(
 		() => ({
 			active: false,
@@ -90,7 +87,6 @@ export const useCheckoutOfferController = ({
 			owner.set({
 				consent: free ? undefined : product.consent,
 				accepted: {
-					name: product.name,
 					free,
 					consent: free ? undefined : product.consent,
 				},
@@ -103,10 +99,6 @@ export const useCheckoutOfferController = ({
 			owner.set({
 				consent: checked ? product.consent : undefined,
 			});
-		},
-		closeFn: () => {
-			if (!view.active || accepted === undefined || owner.value.accepted !== accepted) return;
-			owner.set({});
 		},
 	};
 };

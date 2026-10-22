@@ -90,9 +90,7 @@ it("requires the current consent for a new paid purchase and preserves accepted 
 	expect(view.consentInputFn().checked).toBe(true);
 	expect(view.consentInputFn().disabled).toBe(true);
 	expect(view.consentInputFn().closest("label")?.textContent).toBe(consent);
-	expect(view.element.querySelector('[data-ui="CheckoutPayment"]')?.textContent).toContain(
-		"Serakki",
-	);
+
 	expect(embedded.destroy).not.toHaveBeenCalled();
 	await act(async () => sdk.embeddedFn.mock.calls[0]?.[0].onComplete?.());
 	await vi.waitFor(() => expect(rpc.refreshFn).toHaveBeenCalledOnce());

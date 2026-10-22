@@ -25,6 +25,7 @@ export namespace useCheckoutController {
 		readonly elementFn: (element: HTMLDivElement | null) => void;
 		readonly result: AsyncResult.AsyncResult<void, StripeError | EntitlementError>;
 		readonly stage: Stage;
+		readonly retryFn: () => void;
 		readonly refreshFn: () => void;
 	}
 }
@@ -131,6 +132,15 @@ export const useCheckoutController = ({
 		elementFn,
 		result,
 		stage,
+		retryFn: () => {
+			if (!admission.active || initialCommand === "refresh") return;
+			const current = registry.get(atom);
+			if (current.waiting || current._tag !== "Failure") return;
+			if (Effect.runSync(readSettledAsyncResultErrorFx(current))?._tag !== "StripeError")
+				return;
+			// A failed opening gets a fresh attempt with this purchase's exact accepted consent.
+			submitFn("checkout");
+		},
 		refreshFn: () => {
 			if (!admission.active) return;
 			const current = registry.get(atom);

@@ -67,26 +67,32 @@ const mountFn = async () => {
 	};
 };
 
-it("rejects a retained Refresh before reading the retired Atom after continuation replacement", async () => {
+it("rejects retained recovery before reading the retired Atom after continuation replacement", async () => {
 	const f = await mountFn();
 	const retainedRefreshFn = f.readFn().refreshFn;
+	const retainedRetryFn = f.readFn().retryFn;
 	await f.renderFn(
 		f.registries[0],
 		Effect.sync(() => {}),
 	);
 	await vi.waitFor(() => expect(sdk.confirmFn).toHaveBeenCalledTimes(2));
 	const readFn = vi.spyOn(f.registries[0], "get");
-	await act(() => retainedRefreshFn());
+	await act(() => {
+		retainedRefreshFn();
+		retainedRetryFn();
+	});
 	expect(readFn).not.toHaveBeenCalled();
 	expect(f.refreshFn).toHaveBeenCalledTimes(2);
 });
 
-it("rejects a retained Refresh after registry replacement and disposal", async () => {
+it("rejects retained recovery after registry replacement and disposal", async () => {
 	const f = await mountFn();
 	const retainedRefreshFn = f.readFn().refreshFn;
+	const retainedRetryFn = f.readFn().retryFn;
 	await f.renderFn(f.registries[1]);
 	await vi.waitFor(() => expect(sdk.confirmFn).toHaveBeenCalledTimes(2));
 	f.registries[0].dispose();
 	expect(() => retainedRefreshFn()).not.toThrow();
+	expect(() => retainedRetryFn()).not.toThrow();
 	expect(f.refreshFn).toHaveBeenCalledTimes(2);
 });

@@ -6,10 +6,36 @@ import { useMyAuth } from "~/my/ui/useMyAuth";
 import { PlaytestNotice } from "~/playtest/ui/PlaytestNotice";
 import { MailSubscriptions } from "~/mail-subscription/ui/MailSubscriptions";
 import type { PurchaseContractSummarySchema } from "~/purchase-contract/schema/PurchaseContractSummarySchema";
-import { PurchaseContracts } from "~/purchase-contract/ui/PurchaseContracts";
+import { PurchaseContractDownload } from "~/purchase-contract/ui/PurchaseContractDownload";
 
 const gameRowClassName =
 	"group grid grid-cols-[1fr_auto] items-center gap-8 border-t border-line px-4 py-8 text-foreground transition-colors hover:bg-accent/5 hover:text-accent";
+
+function ProductContracts({
+	contracts,
+}: {
+	readonly contracts: readonly PurchaseContractSummarySchema.Type[];
+}) {
+	if (contracts.length === 0) return null;
+	return (
+		<div
+			className="-mt-4 flex flex-col items-end gap-3 px-4 pb-8 text-sm"
+			data-ui="MyProfileProductContracts"
+		>
+			{contracts.map((contract) => (
+				<PurchaseContractDownload
+					key={contract.id}
+					contract={contract}
+					label={
+						contract.license === "serakki" || contract.license === "serakki-mini"
+							? "Download contract"
+							: undefined
+					}
+				/>
+			))}
+		</div>
+	);
+}
 
 /** Profile borrows the admitted identity and the same runtime-access projection as Hub. */
 export function MyProfile({
@@ -24,6 +50,8 @@ export function MyProfile({
 	readonly contracts: readonly PurchaseContractSummarySchema.Type[];
 }) {
 	const auth = useMyAuth();
+	const miniContracts = contracts.filter(({ license }) => license === "serakki-mini");
+	const serakkiContracts = contracts.filter(({ license }) => license !== "serakki-mini");
 	return (
 		<Canvas>
 			<main
@@ -69,54 +97,62 @@ export function MyProfile({
 							className="border-b border-line"
 							data-ui="MyProfileGames"
 						>
-							<Link
-								className={gameRowClassName}
-								data-action={hasMini ? "open mini home" : "get mini"}
-								to={hasMini ? "/my/mini/home" : "/my/mini/claim"}
-								preload={false}
-							>
-								<div>
-									<h2 className="text-3xl font-bold tracking-[-0.055em]">
-										Serakki{" "}
-										<span className="italic text-accent transition-colors group-hover:text-foreground">
-											Mini.
-										</span>
-									</h2>
-									<p className="mt-2 text-base font-normal text-muted">
-										{hasMini
-											? "Your next discovery is waiting."
-											: "Your welcome adventure, ready to claim."}
-									</p>
-								</div>
-								<span className="flex items-center gap-4 text-base font-semibold text-accent">
-									{hasMini ? "Explore Mini" : "Claim Mini"}
-									<ArrowRight className="size-6 transition-transform group-hover:translate-x-1" />
-								</span>
-							</Link>
-							<Link
-								className={gameRowClassName}
-								data-action={hasSerakki ? "open serakki home" : "discover serakki"}
-								to={hasSerakki ? "/my/serakki/home" : "/my/serakki/claim"}
-								preload={false}
-							>
-								<div>
-									<h2 className="text-3xl font-bold tracking-[-0.055em]">
-										Serakki
-										<span className="text-accent transition-colors group-hover:text-foreground">
-											.
-										</span>
-									</h2>
-									<p className="mt-2 text-base font-normal text-muted">
-										{hasSerakki
-											? "Your worlds. Your rules."
-											: "See what’s taking shape."}
-									</p>
-								</div>
-								<span className="flex items-center gap-4 text-base font-semibold text-accent">
-									{hasSerakki ? "Explore Serakki" : "Discover"}
-									<ArrowRight className="size-6 transition-transform group-hover:translate-x-1" />
-								</span>
-							</Link>
+							<div>
+								<Link
+									className={gameRowClassName}
+									data-action={hasMini ? "open mini home" : "get mini"}
+									to={hasMini ? "/my/mini/home" : "/my/mini/claim"}
+									preload={false}
+								>
+									<div>
+										<h2 className="text-3xl font-bold tracking-[-0.055em]">
+											Serakki{" "}
+											<span className="italic text-accent transition-colors group-hover:text-foreground">
+												Mini.
+											</span>
+										</h2>
+										<p className="mt-2 text-base font-normal text-muted">
+											{hasMini
+												? "Your next discovery is waiting."
+												: "Your welcome adventure, ready to claim."}
+										</p>
+									</div>
+									<span className="flex items-center gap-4 text-base font-semibold text-accent">
+										{hasMini ? "Explore Mini" : "Claim Mini"}
+										<ArrowRight className="size-6 transition-transform group-hover:translate-x-1" />
+									</span>
+								</Link>
+								<ProductContracts contracts={miniContracts} />
+							</div>
+							<div>
+								<Link
+									className={gameRowClassName}
+									data-action={
+										hasSerakki ? "open serakki home" : "discover serakki"
+									}
+									to={hasSerakki ? "/my/serakki/home" : "/my/serakki/claim"}
+									preload={false}
+								>
+									<div>
+										<h2 className="text-3xl font-bold tracking-[-0.055em]">
+											Serakki
+											<span className="text-accent transition-colors group-hover:text-foreground">
+												.
+											</span>
+										</h2>
+										<p className="mt-2 text-base font-normal text-muted">
+											{hasSerakki
+												? "Your worlds. Your rules."
+												: "See what’s taking shape."}
+										</p>
+									</div>
+									<span className="flex items-center gap-4 text-base font-semibold text-accent">
+										{hasSerakki ? "Explore Serakki" : "Discover"}
+										<ArrowRight className="size-6 transition-transform group-hover:translate-x-1" />
+									</span>
+								</Link>
+								<ProductContracts contracts={serakkiContracts} />
+							</div>
 							{hasStudio ? (
 								<Link
 									className={gameRowClassName}
@@ -142,7 +178,6 @@ export function MyProfile({
 								</Link>
 							) : null}
 						</nav>
-						<PurchaseContracts contracts={contracts} />
 						<MailSubscriptions auth={auth} />
 					</div>
 				</div>
