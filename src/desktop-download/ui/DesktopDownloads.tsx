@@ -1,4 +1,4 @@
-import { ArrowRight, Download, MonitorCheck } from "lucide-react";
+import { Download, MonitorCheck } from "lucide-react";
 import { ArtworkCardContent } from "~/ui/ui/ArtworkCardContent";
 import { artworkCardClassName } from "~/ui/constant/artworkCardClassName";
 import { readDesktopDownloadPlatformsFn } from "../fn/readDesktopDownloadPlatformsFn";
@@ -91,17 +91,6 @@ function DownloadOptions({ edition }: { readonly edition: "mini" | "serakki" }) 
 								}
 							/>
 						</DesktopDownloadButton>
-						{"alternativeFile" in platform && (
-							<div className="mt-3 px-1">
-								<DesktopDownloadButton
-									file={platform.alternativeFile}
-									className="text-xs text-muted hover:text-accent"
-								>
-									{platform.alternativeLabel}{" "}
-									<ArrowRight className="ml-1 inline size-3" />
-								</DesktopDownloadButton>
-							</div>
-						)}
 					</div>
 				))}
 			</div>

@@ -64,9 +64,6 @@ mac:
     - target: dmg
       arch:
         - arm64
-    - target: zip
-      arch:
-        - arm64
   extraFiles:
     - from: electron/resources/serakki-cli
       to: MacOS/serakki-cli
@@ -79,7 +76,6 @@ win:
   icon: icon.png
   target:
     - nsis
-    - zip
 linux:
   category: Game
   icon: icon.png

@@ -40,7 +40,7 @@ The last build owns the bytes: do not build/deploy concurrently, and after a
 Terraform build run `argc build-web` again before local preview. Preview does not
 identify or repair a deployment-configured build.
 
-`argc deploy <workspace>` is the complete deployment entrypoint, including first setup. It first rebuilds and verifies all ten desktop installers from current source, then prepares that workspace's private age identity, requests missing/rejected account keys, saves them in `infra/secrets.<workspace>.enc.json`, prepares the shared state backend/providers and requested workspace, then runs Terraform mail registration followed by the complete application apply. No credentials fall back to dev, prod or a shared secret file. `argc infra-init <workspace>` performs only the preparation. The supplied `STRIPE_API_KEY` determines the Stripe account/mode independently of the Terraform workspace; setup also preserves and requests `STRIPE_PUBLIC_KEY` for the planned integrated checkout. The complete Terraform graph runs one credential-free compiler during plan, using explicit origins, mode and source projects. It prepares each official game and the authored website once, builds the root Start application and the standalone migration, then admits the exact output files. HCL maps original compiler paths to Site/CDN/Public/Premium/Community, creates the API ZIP and owns migration, upload, Function deployment, purge and cleanup. There is no intermediate deployment manifest to reuse and no separate web packaging command.
+`argc deploy <workspace>` is the complete deployment entrypoint, including first setup. It first rebuilds and verifies all six desktop installers from current source, then prepares that workspace's private age identity, requests missing/rejected account keys, saves them in `infra/secrets.<workspace>.enc.json`, prepares the shared state backend/providers and requested workspace, then runs Terraform mail registration followed by the complete application apply. No credentials fall back to dev, prod or a shared secret file. `argc infra-init <workspace>` performs only the preparation. The supplied `STRIPE_API_KEY` determines the Stripe account/mode independently of the Terraform workspace; setup also preserves and requests `STRIPE_PUBLIC_KEY` for the planned integrated checkout. The complete Terraform graph runs one credential-free compiler during plan, using explicit origins, mode and source projects. It prepares each official game and the authored website once, builds the root Start application and the standalone migration, then admits the exact output files. HCL maps original compiler paths to Site/CDN/Public/Premium/Community, creates the API ZIP and owns migration, upload, Function deployment, purge and cleanup. There is no intermediate deployment manifest to reuse and no separate web packaging command.
 
 Build may repeat on every plan. With deterministic output bytes, unchanged configuration and no remote drift, Terraform plans no deployment writes or purges. Content hashes drive uploads and API deployment; failed purges remain retryable. `argc infra-plan <workspace>` performs the same compilation on an initialized workspace with registered mail and saves a private plan/graph for inspection; it makes no cloud writes. Applying a saved plan needs its local artifacts to remain unchanged; `argc deploy` builds the complete desktop matrix before its own current interactive Terraform plan.
 
@@ -277,7 +277,7 @@ designates the default; additional directories are available through Your games.
 Build stops when preparation or admission fails. Preview never builds or stages content.
 
 `argc build-desktop --project game/serakki --project game/serakki-mini` produces
-macOS arm64 DMG/ZIP, Windows x64 EXE/ZIP and Linux x64 AppImage by default.
+macOS arm64 DMG, Windows x64 EXE and Linux x64 AppImage by default.
 `--mode mini --project game/serakki-mini` builds the standalone Mini edition.
 Use `--platform macos|windows|linux` to select one platform; `--arch arm64` selects
 optional Windows/Linux ARM output. macOS remains arm64. The full matrix needs an
@@ -327,10 +327,10 @@ argc build-desktop --mode mini --project game/serakki-mini
 
 The primary targets are macOS arm64, Windows x64 and Linux x64. For example,
 `--platform windows --arch arm64` selects optional Windows ARM packaging within
-the same build command. The verified installers and portable archives use fixed
+the same build command. The verified installers use fixed
 `serakki-<platform>-<arch>.<ext>` or `serakki-mini-<platform>-<arch>.<ext>` names in
 `.out/release/`. A selected build replaces only its own edition/platform files;
-release and deploy clear the directory before building the complete ten-file set.
+release and deploy clear the directory before building the complete six-file set.
 Internal unpacked applications and packager diagnostics stay in
 `.out/desktop/release/`.
 
@@ -388,20 +388,16 @@ artifacts.
 Release clears `.out/release/` and internally invokes `build-desktop` for full
 Serakki with both selected games, then standalone Mini. Each application mode
 compiles once and packages its prepared bytes natively for macOS arm64 and through
-Docker for Windows x64 and Linux x64. The successful command leaves exactly ten
+Docker for Windows x64 and Linux x64. The successful command leaves exactly six
 distribution files:
 
 ```text
 .out/release/
   serakki-macos-arm64.dmg
-  serakki-macos-arm64.zip
   serakki-windows-x64.exe
-  serakki-windows-x64.zip
   serakki-linux-x64.AppImage
   serakki-mini-macos-arm64.dmg
-  serakki-mini-macos-arm64.zip
   serakki-mini-windows-x64.exe
-  serakki-mini-windows-x64.zip
   serakki-mini-linux-x64.AppImage
 ```
 

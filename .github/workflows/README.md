@@ -21,7 +21,7 @@ Development branches own source/test/platform validation. macOS and Windows sele
 the Vitest `platform` project through `argc test --project platform`; Linux shards
 run every project once. `main` seeds caches. Desktop release is local-only through
 `argc release <version>` on an Apple Silicon Mac; no Release workflow remains.
-The command prepares the local version/commit/tag and produces ten final installers
+The command prepares the local version/commit/tag and produces six final installers
 in `.out/release/` using native macOS and Docker Windows/Linux packaging.
 [`DEVELOPMENT.md`](../../DEVELOPMENT.md#release) owns that recipe. Web publication
 runs locally through `argc deploy dev|prod`. GitHub Pages and the Website deployment

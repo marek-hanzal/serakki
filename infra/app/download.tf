@@ -2,8 +2,8 @@ locals {
   download_names = {
     for channel, edition in { public = "serakki-mini", premium = "serakki" } : channel => [
       "${edition}-linux-x64.AppImage",
-      "${edition}-macos-arm64.dmg", "${edition}-macos-arm64.zip",
-      "${edition}-windows-x64.exe", "${edition}-windows-x64.zip",
+      "${edition}-macos-arm64.dmg",
+      "${edition}-windows-x64.exe",
     ]
   }
   download_files = {

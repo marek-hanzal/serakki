@@ -40,8 +40,8 @@ Terraform takes ownership; do not replace the DNS zone.
 
 ## Desktop installers
 
-[`app/download.tf`](app/download.tf) consumes the ten fixed-name installers in
-`.out/release/`: macOS arm64 DMG/ZIP, Windows x64 EXE/ZIP and Linux x64 AppImage
+[`app/download.tf`](app/download.tf) consumes the six fixed-name installers in
+`.out/release/`: macOS arm64 DMG, Windows x64 EXE and Linux x64 AppImage
 for Serakki and Mini. Plan requires the complete nonempty matrix and hashes the
 actual local files. No GitHub Release, token, download cache or version lookup is
 involved. `argc build-desktop` prepares installers for its selected mode/projects.
@@ -65,7 +65,7 @@ Unrelated objects and optional old ARM installers are retained. Each edition use
 two upload workers; its existing provider allows one hour per request for large
 installers on local uplinks.
 
-Each edition purges its five exact URLs after successful reconciliation, including
+Each edition purges its three exact URLs after successful reconciliation, including
 remote drift repair. Fixed filenames make this non-atomic across installers: a
 failed apply can leave some complete newer installers until retry. Browser caches
 revalidate these mutable URLs. Premium retains its existing token requirement;

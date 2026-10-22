@@ -184,8 +184,8 @@ mkdir -p "$destination/licenses"
 case "$*" in
   *--dir*) ;;
   *--linux*) printf artifact > "$output/fixture.AppImage" ;;
-  *--win*) printf artifact > "$output/fixture.exe"; printf artifact > "$output/fixture.zip" ;;
-  *) printf artifact > "$output/fixture.dmg"; printf artifact > "$output/fixture.zip" ;;
+  *--win*) printf artifact > "$output/fixture.exe" ;;
+  *) printf artifact > "$output/fixture.dmg" ;;
 esac
 if [[ -f .out/desktop/game/default/pack.json ]]; then cp -R .out/desktop/game "$destination/"; fi
 cp .out/desktop/legal/*.md "$destination/licenses/"

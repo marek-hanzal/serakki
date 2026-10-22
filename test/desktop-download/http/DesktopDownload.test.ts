@@ -175,7 +175,7 @@ it("rejects unknown paths and fails closed on SQL or signer configuration errors
 				}),
 			}),
 		);
-	const unknown = await invokeFn("secret.txt");
+	const unknown = await invokeFn("serakki-windows-x64.zip");
 	expect(unknown.status).toBe(400);
 	expect(unknown.headers.has("Location")).toBe(false);
 	const { CloudBackend } = await import("~/application-backend/service/CloudBackend");

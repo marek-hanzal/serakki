@@ -52,7 +52,7 @@ describe("local release preparation", () => {
 			harness.headSha,
 		);
 		expect(await callsFn()).toEqual([]);
-		expect(await readdir(join(root, ".out/release"))).toHaveLength(10);
+		expect(await readdir(join(root, ".out/release"))).toHaveLength(6);
 	});
 
 	it.each([
@@ -199,9 +199,7 @@ describe("local release preparation", () => {
 				]
 					.flatMap((edition) => [
 						`${edition}-macos-arm64.dmg`,
-						`${edition}-macos-arm64.zip`,
 						`${edition}-windows-x64.exe`,
-						`${edition}-windows-x64.zip`,
 						`${edition}-linux-x64.AppImage`,
 					])
 					.sort(),
@@ -269,7 +267,7 @@ describe("local release preparation", () => {
 		expect((await gitFn("rev-parse", "v1.2.3-dev.1^{commit}")).stdout.trim()).toBe(released);
 		expect((await gitFn("rev-parse", "HEAD")).stdout.trim()).toBe(released);
 		expect(await callsFn()).toEqual([]);
-		expect(await readdir(join(root, ".out/release"))).toHaveLength(10);
+		expect(await readdir(join(root, ".out/release"))).toHaveLength(6);
 	});
 
 	it.each([

@@ -60,7 +60,7 @@ if (state.packageFails && args[0] === "build-desktop") {
 if (args[0] === "build-desktop") {
   const edition = args[2] === "mini" ? "serakki-mini" : "serakki";
   fs.mkdirSync(".out/release", { recursive: true });
-  for (const suffix of ["macos-arm64.dmg", "macos-arm64.zip", "windows-x64.exe", "windows-x64.zip", "linux-x64.AppImage"])
+  for (const suffix of ["macos-arm64.dmg", "windows-x64.exe", "linux-x64.AppImage"])
     fs.writeFileSync(".out/release/" + edition + "-" + suffix, "fixture installer");
 }
 `,

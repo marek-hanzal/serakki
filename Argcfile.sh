@@ -177,7 +177,7 @@ package_macos_artifacts() {
 		--arm64 \
 		--publish never || return $?
 	verify_macos_application .out/desktop/release/mac-arm64/Serakki.app || return $?
-	export_release_artifacts macos arm64 dmg zip
+	export_release_artifacts macos arm64 dmg
 }
 
 package_windows_artifacts() {
@@ -190,7 +190,7 @@ package_windows_artifacts() {
 		"--$architecture" \
 		--publish never || return $?
 	verify_packaged_games ".out/desktop/release/$unpacked/resources/game" || return $?
-	export_release_artifacts windows "$architecture" exe zip
+	export_release_artifacts windows "$architecture" exe
 }
 
 package_linux_artifacts() {
