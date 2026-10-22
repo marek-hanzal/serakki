@@ -1,6 +1,6 @@
 import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
 import { basename, isAbsolute, relative } from "node:path";
-import { FileSystem, Path } from "effect";
+import { Cause, FileSystem, Option, Path, Result } from "effect";
 import { Data, Effect, type Semaphore } from "effect";
 
 import type { LoadedProjectState } from "~/project-authoring/type/LoadedProjectState";
@@ -20,6 +20,7 @@ import { GameDiagnosticsSchema } from "~/game-config-diagnostic/schema/GameDiagn
 import { withProjectLockFx } from "~/project-authoring/fx/withProjectLockFx";
 import type { FilesystemWrite } from "~/filesystem-write/service/FilesystemWrite";
 import { VersionPartsSchema } from "~/game-version/schema/VersionPartsSchema";
+import { readExactCauseFailureFn } from "~/application-diagnostics/fn/readExactCauseFailureFn";
 
 class StudioProjectBuildOperationError extends Data.TaggedError(
 	"StudioProjectBuildOperationError",
@@ -200,6 +201,8 @@ export const createBuildOperationsFx = Effect.fn("createBuildOperationsFx")(func
 			Effect.gen(function* () {
 				yield* autosave.awaitIdleFx;
 				const state = yield* readStateFx(projectId);
+				// Lock preparation creates parents; reading an artifact never owns recreating its project root.
+				yield* fileSystem.access(state.paths.root);
 				return yield* withProjectLockFx(
 					filesystemWrite,
 					state.paths.root,
@@ -238,13 +241,22 @@ export const createBuildOperationsFx = Effect.fn("createBuildOperationsFx")(func
 					}),
 				);
 			}).pipe(
-				Effect.mapError((cause) =>
-					createBuildErrorFn(
-						"read-project-build",
-						`Studio project ${projectId} build could not be read.`,
-						cause,
-					),
-				),
+				Effect.catchCause((cause) => {
+					const failure = readExactCauseFailureFn(cause);
+					if (Option.isSome(failure))
+						return Effect.fail(
+							createBuildErrorFn(
+								"read-project-build",
+								`Studio project ${projectId} build could not be read.`,
+								failure.value,
+							),
+						);
+					const error = Cause.findError(cause);
+					// Mixed artifact or consumer failures stay fatal across typed transport recovery.
+					return Result.isFailure(error)
+						? Effect.failCause(error.failure)
+						: Effect.die(cause);
+				}),
 			),
 		);
 

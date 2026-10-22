@@ -1,7 +1,7 @@
 import * as NodeServices from "@effect/platform-node/NodeServices";
 import { readGameDirectoryFx } from "~/game-directory/fx/readGameDirectoryFx";
-import { Effect } from "effect";
-import { readFile, readdir, unlink, writeFile } from "node:fs/promises";
+import { Cause, Effect, Exit, FileSystem, PlatformError } from "effect";
+import { access, readFile, readdir, realpath, rename, unlink, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
@@ -133,10 +133,30 @@ describe("filesystem Studio project build", () => {
 		expect(content.contentHash).toBe(artifact.contentHash);
 	});
 
-	it("rejects changed artifact bytes without editing the project gitignore", async () => {
-		const root = await harness.createExternalProject("project-tamper");
+	it("rejects unavailable or changed external artifacts without recreating the root or editing gitignore", async () => {
+		const root = await realpath(await harness.createExternalProject("project-tamper"));
 		await writeFile(join(root, ".gitignore"), "custom-output/\n");
-		const repository = await harness.openRepository();
+		const native = await Effect.runPromise(
+			FileSystem.FileSystem.pipe(Effect.provide(NodeServices.layer)),
+		);
+		const failure = PlatformError.systemError({
+			_tag: "PermissionDenied",
+			module: "FileSystem",
+			method: "access",
+		});
+		const defect = new Error("Artifact access failed with a defect.");
+		const cause = Cause.combine(
+			Cause.combine(Cause.fail(failure), Cause.die(defect)),
+			Cause.interrupt(771),
+		);
+		let rejectAccess = false;
+		const repository = await harness.openRepository({
+			...native,
+			access: (target, options) =>
+				target === root && rejectAccess
+					? Effect.failCause(cause)
+					: native.access(target, options),
+		});
 		const project = await Effect.runPromise(
 			repository.openProjectFx({
 				root,
@@ -147,6 +167,56 @@ describe("filesystem Studio project build", () => {
 				projectId: project.projectId,
 			}),
 		);
+		const source = await readFile(join(root, "project.json"));
+		const registered = await readFile(harness.catalogPath);
+		const statusFx = repository.readPersistenceStatusFx;
+		if (statusFx === undefined) throw new Error("Missing persistence status.");
+		expect(await Effect.runPromise(statusFx(project.projectId))).toEqual({
+			pending: false,
+		});
+		let consumed = 0;
+		const readFx = repository.withProjectBuildPathFx(
+			{
+				projectId: project.projectId,
+				expectedRevision: artifact.revision,
+				contentHash: artifact.contentHash,
+				requireCurrentProject: true,
+			},
+			() =>
+				Effect.sync(() => {
+					consumed += 1;
+				}),
+		);
+		const offline = `${root}.offline`;
+		await rename(root, offline);
+		await expect(Effect.runPromise(readFx)).rejects.toMatchObject({
+			operation: "read-project-build",
+		});
+		expect(consumed).toBe(0);
+		await expect(access(root)).rejects.toMatchObject({
+			code: "ENOENT",
+		});
+		expect(await readFile(harness.catalogPath)).toEqual(registered);
+		expect(await Effect.runPromise(repository.readProjectFx(project.projectId))).toEqual(
+			project,
+		);
+		await rename(offline, root);
+		await Effect.runPromise(readFx);
+		expect(consumed).toBe(1);
+		expect(await readFile(join(root, "project.json"))).toEqual(source);
+		rejectAccess = true;
+		const failed = await Effect.runPromiseExit(readFx);
+		rejectAccess = false;
+		if (Exit.isSuccess(failed)) throw new Error("Mixed artifact access succeeded.");
+		const fatal = failed.cause.reasons.find(Cause.isDieReason);
+		if (fatal === undefined || !Cause.isCause(fatal.defect))
+			throw new Error("Artifact access Cause was flattened.");
+		expect(fatal.defect.reasons).toMatchObject(
+			cause.reasons.map(({ annotations: _, ...reason }) => reason),
+		);
+		expect(fatal.defect.reasons.find(Cause.isFailReason)?.error).toBe(failure);
+		expect(fatal.defect.reasons.find(Cause.isDieReason)?.defect).toBe(defect);
+		expect(consumed).toBe(1);
 		await writeFile(join(root, "build", "hero.avif"), "changed image bytes");
 
 		await expect(
