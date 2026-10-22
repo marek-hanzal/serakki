@@ -1,10 +1,11 @@
-import { FileSystem, Path } from "effect";
+import { Cause, FileSystem, Option, Path, Result } from "effect";
 import { Effect } from "effect";
 import { ProjectCatalogEntrySchema } from "~/project-authoring/schema/ProjectCatalogEntrySchema";
 import { ProjectCatalogSchema } from "~/project-authoring/schema/ProjectCatalogSchema";
 import { ProjectRepositoryError } from "~/project-authoring/error/ProjectRepositoryError";
 import { createFilesystemWriteFx } from "~/filesystem-write/fx/createFilesystemWriteFx";
 import type { ProjectCatalog } from "~/project-authoring/type/ProjectCatalog";
+import { readExactCauseFailureFn } from "~/application-diagnostics/fn/readExactCauseFailureFn";
 
 const encoder = new TextEncoder();
 
@@ -112,9 +113,21 @@ export const createProjectCatalogFx = Effect.fn("createProjectCatalogFx")(functi
 				}),
 			)
 			.pipe(
-				Effect.mapError((cause) =>
-					createErrorFn("The Studio project catalog could not be saved.", cause),
-				),
+				Effect.catchCause((cause) => {
+					const failure = readExactCauseFailureFn(cause);
+					if (Option.isSome(failure))
+						return Effect.fail(
+							createErrorFn(
+								"The Studio project catalog could not be saved.",
+								failure.value,
+							),
+						);
+					const error = Cause.findError(cause);
+					// Catalog callers may ignore ordinary failures; mixed causes must remain fatal.
+					return Result.isFailure(error)
+						? Effect.failCause(error.failure)
+						: Effect.die(cause);
+				}),
 			);
 
 	return {

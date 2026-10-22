@@ -44,15 +44,15 @@ const errorFn = (operation: ProjectRepositoryOperation, message: string, cause?:
 				cause,
 			});
 
-const failProjectReadFx = (
-	operation: "import-json-directory" | "refresh-project",
+const failLifecycleOperationFx = (
+	operation: "import-json-directory" | "refresh-project" | "delete-project",
 	message: string,
 	cause: Cause.Cause<unknown>,
 ) => {
 	const failure = readExactCauseFailureFn(cause);
 	if (Option.isSome(failure)) return Effect.fail(errorFn(operation, message, failure.value));
 	const error = Cause.findError(cause);
-	// A mixed read must stay fatal across the transport's typed recovery.
+	// A mixed failure must stay fatal across the transport's typed recovery.
 	return Result.isFailure(error) ? Effect.failCause(error.failure) : Effect.die(cause);
 };
 
@@ -485,7 +485,7 @@ export const createLifecycleOperationsFx = Effect.fn("createLifecycleOperationsF
 				return cloneProjectFn(accepted.project);
 			}).pipe(
 				Effect.catchCause((cause) =>
-					failProjectReadFx(
+					failLifecycleOperationFx(
 						"import-json-directory",
 						"The selected Studio project folder could not be opened.",
 						cause,
@@ -523,7 +523,7 @@ export const createLifecycleOperationsFx = Effect.fn("createLifecycleOperationsF
 				return cloneProjectFn(state.project);
 			}).pipe(
 				Effect.catchCause((cause) =>
-					failProjectReadFx(
+					failLifecycleOperationFx(
 						"refresh-project",
 						`Studio project ${projectId} could not be refreshed from disk.`,
 						cause,
@@ -536,45 +536,59 @@ export const createLifecycleOperationsFx = Effect.fn("createLifecycleOperationsF
 			Effect.gen(function* () {
 				yield* autosave.awaitIdleFx;
 				const state = yield* readStateFx(projectId);
+				const removeStateFx = Effect.gen(function* () {
+					yield* autosave.removeFx(projectId);
+					yield* core.removeProjectFx(projectId);
+					states.delete(projectId);
+				});
 				if (state.catalog.ownership === "managed")
-					yield* filesystemWrite.withLockFx(
+					return yield* filesystemWrite.withLockFx(
 						lifecycleLock,
 						Effect.uninterruptible(
-							fileSystem.realPath(state.paths.root).pipe(
-								Effect.flatMap((root) => {
-									const relative = path.relative(managedRoot, root);
-									return relative === "" ||
-										relative === ".." ||
-										relative.startsWith(`..${path.sep}`) ||
-										path.isAbsolute(relative)
-										? Effect.fail(
-												new Error(
-													"The managed project root is outside the projects directory.",
-												),
-											)
-										: fileSystem.remove(root, {
-												force: true,
-												recursive: true,
-											});
-								}),
-								Effect.catchIf(
-									(cause) =>
-										PlatformError.isPlatformError(cause) &&
-										cause.reason._tag === "NotFound",
-									() => Effect.void,
-								),
-							),
+							Effect.gen(function* () {
+								yield* fileSystem.realPath(state.paths.root).pipe(
+									Effect.flatMap((root) => {
+										const relative = path.relative(managedRoot, root);
+										return relative === "" ||
+											relative === ".." ||
+											relative.startsWith(`..${path.sep}`) ||
+											path.isAbsolute(relative)
+											? Effect.fail(
+													new Error(
+														"The managed project root is outside the projects directory.",
+													),
+												)
+											: fileSystem.remove(root, {
+													force: true,
+													recursive: true,
+												});
+									}),
+									Effect.catchCause((cause) => {
+										const failure = readExactCauseFailureFn(cause);
+										return Option.isSome(failure) &&
+											PlatformError.isPlatformError(failure.value) &&
+											failure.value.reason._tag === "NotFound"
+											? Effect.void
+											: Effect.failCause(cause);
+									}),
+								);
+								// Once the root is gone, retire memory even if catalog cleanup fails or the caller leaves.
+								yield* catalog.removeFx(state.catalog.root).pipe(
+									Effect.catchCause((cause) =>
+										Option.isSome(readExactCauseFailureFn(cause))
+											? Effect.void
+											: Effect.failCause(cause),
+									),
+									Effect.ensuring(removeStateFx),
+								);
+							}),
 						),
 					);
-				yield* state.catalog.ownership === "managed"
-					? catalog.removeFx(state.catalog.root).pipe(Effect.ignore)
-					: catalog.removeFx(state.catalog.root);
-				yield* autosave.removeFx(projectId);
-				yield* core.removeProjectFx(projectId);
-				states.delete(projectId);
+				yield* catalog.removeFx(state.catalog.root);
+				yield* removeStateFx;
 			}).pipe(
-				Effect.mapError((cause) =>
-					errorFn(
+				Effect.catchCause((cause) =>
+					failLifecycleOperationFx(
 						"delete-project",
 						`Studio project ${projectId} could not be deleted.`,
 						cause,
