@@ -1,7 +1,7 @@
 import { mkdtempSync, readFileSync, readdirSync, rmSync, statSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { Effect } from "effect";
+import { Effect, Fiber } from "effect";
 import * as NodeServices from "@effect/platform-node/NodeServices";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { DiagnosticRecordSchema } from "~/application-diagnostics/schema/DiagnosticRecordSchema";
@@ -203,14 +203,14 @@ describe("Diagnostic log", () => {
 			await Effect.runPromise(diagnostics.closeFx);
 		}
 	});
-	it("keeps human application history beside bounded gameplay JSONL", async () => {
+	it("freezes a coherent support snapshot before the live writer rotates", async () => {
 		const directory = mkdtempSync(join(tmpdir(), "serakki-log-rotation-"));
 		temporaryDirectories.push(directory);
 		const diagnostics = Effect.runSync(createDiagnosticLogFx(directory));
 		try {
 			// Exercise the real 5 MiB writer limit, independently of privacy and session readers.
 			const payload = "x".repeat(700_000);
-			for (let index = 0; index < 9; index += 1) {
+			const writeFn = () => {
 				Effect.runSync(
 					diagnostics.writeFx({
 						category: [
@@ -230,7 +230,22 @@ describe("Diagnostic log", () => {
 						body: payload,
 					}),
 				);
-			}
+			};
+			for (let index = 0; index < 7; index += 1) writeFn();
+			const beforeRotation = Uint8Array.from(readFileSync(join(directory, "support.jsonl")));
+			const snapshotting = Effect.runFork(diagnostics.snapshotFx);
+			writeFn();
+			writeFn();
+			const frozen = await Effect.runPromise(Fiber.join(snapshotting));
+			expect(frozen.map(({ name }) => name)).toEqual([
+				"support.jsonl",
+				"support.md",
+			]);
+			expect(
+				Buffer.from(
+					frozen.find(({ name }) => name === "support.jsonl")?.bytes ?? [],
+				).equals(beforeRotation),
+			).toBe(true);
 			const snapshot = await Effect.runPromise(diagnostics.snapshotFx);
 			expect(snapshot.map(({ name }) => name).sort()).toEqual([
 				"support.jsonl",
@@ -238,6 +253,11 @@ describe("Diagnostic log", () => {
 				"support.md",
 			]);
 			expect(snapshot.every(({ bytes }) => bytes.byteLength > 0)).toBe(true);
+			expect(
+				Buffer.from(
+					snapshot.find(({ name }) => name === "support.jsonl.1")?.bytes ?? [],
+				).equals(beforeRotation),
+			).toBe(true);
 			expect(
 				readdirSync(directory)
 					.filter(

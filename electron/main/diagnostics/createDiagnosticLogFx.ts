@@ -1,8 +1,7 @@
 import { getRotatingFileSink } from "@logtape/file";
 import { app, shell } from "electron";
 import { Effect } from "effect";
-import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
-import { readdir, readFile } from "node:fs/promises";
+import { mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { SerakkiAppVersion } from "~shared/SerakkiAppMetadata";
 import {
@@ -54,9 +53,10 @@ export const createDiagnosticLogFx = Effect.fn("createDiagnosticLogFx")(function
 				return null;
 			}
 		}),
-		snapshotFx: Effect.tryPromise({
-			try: async () => {
-				const entries = await readdir(directoryPath, {
+		snapshotFx: Effect.try({
+			try: () => {
+				// The process writer rotates synchronously; freeze names and bytes in the same turn.
+				const entries = readdirSync(directoryPath, {
 					withFileTypes: true,
 				});
 				const names = entries
@@ -67,12 +67,10 @@ export const createDiagnosticLogFx = Effect.fn("createDiagnosticLogFx")(function
 					)
 					.map((entry) => entry.name)
 					.sort();
-				return Promise.all(
-					names.map(async (name) => ({
-						name,
-						bytes: Uint8Array.from(await readFile(join(directoryPath, name))),
-					})),
-				);
+				return names.map((name) => ({
+					name,
+					bytes: Uint8Array.from(readFileSync(join(directoryPath, name))),
+				}));
 			},
 			catch: (cause) => cause,
 		}),
