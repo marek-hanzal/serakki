@@ -1,94 +1,16 @@
 import { match } from "ts-pattern";
 import { readPriceAmountFn } from "~/stripe/fn/readPriceAmountFn";
-import { readSettledAsyncResultErrorFx } from "~/ui/fx/readSettledAsyncResultErrorFx";
-import { Effect } from "effect";
 import { LinkButton } from "~/ui/ui/LinkButton";
 import { PrimaryButton } from "~/ui/ui/PrimaryButton";
-import { Overlay } from "~/ui/ui/Overlay";
-import { useCheckoutController } from "./useCheckoutController";
+import { CheckoutPayment } from "./CheckoutPayment";
+import type { useCheckoutController } from "./useCheckoutController";
 import { useCheckoutOfferController } from "./useCheckoutOfferController";
 
-const CheckoutDialog = ({
-	name,
-	free,
-	onCloseFn,
-	...props
-}: useCheckoutController.Props & {
-	readonly name: string;
-	readonly free: boolean;
-	readonly onCloseFn: () => void;
-}) => {
-	const controller = useCheckoutController(props);
-	const error = Effect.runSync(readSettledAsyncResultErrorFx(controller.result));
-	return (
-		<Overlay onCloseFn={onCloseFn}>
-			<div
-				data-ui="CheckoutDialog"
-				className="max-h-[calc(100vh-4rem)] w-[56rem] overflow-y-auto rounded-2xl border border-line-strong bg-modal p-6 text-foreground shadow-2xl"
-			>
-				<div className="mb-4 flex items-center justify-between gap-4">
-					<h2 className="text-lg font-semibold">{name}</h2>
-					<LinkButton
-						data-action="close checkout"
-						onClick={onCloseFn}
-					>
-						Close
-					</LinkButton>
-				</div>
-				<div
-					data-ui="StripeCheckoutMount"
-					ref={controller.elementFn}
-				/>
-				{controller.result.waiting && free ? <p>Getting your game…</p> : null}
-				{controller.result._tag === "Success" && !controller.result.waiting ? (
-					<div>
-						<p>Your order was submitted. Access updates after payment is confirmed.</p>
-						<LinkButton
-							data-action="refresh purchased access"
-							onClick={controller.refreshFn}
-						>
-							Refresh access
-						</LinkButton>
-					</div>
-				) : null}
-				{match(error)
-					.with(undefined, () => null)
-					.with(
-						{
-							_tag: "EntitlementError",
-						},
-						() => (
-							<div className="mt-4">
-								<p>Your order was submitted, but access couldn’t be refreshed.</p>
-								<LinkButton
-									data-action="refresh purchased access"
-									onClick={controller.refreshFn}
-								>
-									Refresh access
-								</LinkButton>
-							</div>
-						),
-					)
-					.with(
-						{
-							_tag: "StripeError",
-						},
-						(error) => (
-							<p className="mt-4 text-error">
-								{error.reason === "product-unavailable"
-									? "This game is currently unavailable. Please try again later."
-									: "Checkout couldn’t be completed. Close and try again."}
-							</p>
-						),
-					)
-					.exhaustive()}
-			</div>
-		</Overlay>
-	);
-};
-
 /** Explicit catalogue offers select currency; neither form accepts client-supplied prices or billing identities. */
-export const Checkout = (props: useCheckoutOfferController.Props) => {
+export const Checkout = (
+	props: useCheckoutOfferController.Props &
+		Pick<useCheckoutController.Props, "onCompleteFx" | "onConfirmedFx">,
+) => {
 	const { catalog, product } = props;
 	const { currency, price, available, selection, selectCurrencyFn, checkoutFn, closeFn } =
 		useCheckoutOfferController(props);
@@ -107,7 +29,7 @@ export const Checkout = (props: useCheckoutOfferController.Props) => {
 	return (
 		<div
 			data-ui="Checkout"
-			className="grid justify-items-end gap-2 text-sm"
+			className="grid gap-5 text-sm"
 		>
 			{available ? (
 				<div className="flex gap-3">
@@ -125,6 +47,15 @@ export const Checkout = (props: useCheckoutOfferController.Props) => {
 			) : null}
 			{!available || product.discount === null ? null : (
 				<span className="text-xs text-subtle">
+					<s>
+						{price === undefined
+							? null
+							: new Intl.NumberFormat("en", {
+									style: "currency",
+									currency,
+								}).format(price.amount / 100)}
+					</s>
+					{" · "}
 					{product.discount.name} · {product.discount.percent}% off
 				</span>
 			)}
@@ -136,13 +67,15 @@ export const Checkout = (props: useCheckoutOfferController.Props) => {
 				{purchaseLabel}
 			</PrimaryButton>
 			{selection === undefined ? null : (
-				<CheckoutDialog
+				<CheckoutPayment
 					catalog={catalog}
 					license={product.license}
 					currency={selection.currency}
 					name={selection.name}
 					free={selection.free}
 					onCloseFn={closeFn}
+					onCompleteFx={props.onCompleteFx}
+					onConfirmedFx={props.onConfirmedFx}
 				/>
 			)}
 		</div>

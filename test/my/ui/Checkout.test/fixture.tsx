@@ -1,4 +1,10 @@
 import { RegistryContext } from "@effect/atom-react";
+import {
+	createRouter,
+	createRootRoute,
+	createMemoryHistory,
+	RouterContextProvider,
+} from "@tanstack/react-router";
 import type { StripeEmbeddedCheckout, StripeEmbeddedCheckoutOptions } from "@stripe/stripe-js";
 import { Effect, Exit, Scope } from "effect";
 import * as AtomRegistry from "effect/reactivity/AtomRegistry";
@@ -35,6 +41,10 @@ const rpcState = vi.hoisted(() => ({
 		>(),
 	refreshFn: vi.fn(),
 }));
+const configuredOfferState = vi.hoisted(() => ({
+	amount: 0,
+}));
+export const configuredOffer = configuredOfferState;
 vi.mock("@stripe/stripe-js/pure", () => ({
 	loadStripe: sdkState.loadStripeFn,
 }));
@@ -60,6 +70,16 @@ vi.mock("~/my/ui/MyGameLayout", () => ({
 			{children}
 		</>
 	),
+}));
+vi.mock("~/stripe/fn/readConfiguredOfferFn", () => ({
+	readConfiguredOfferFn: (license: string) => ({
+		license,
+		name: "Fixture game",
+		currency: "eur",
+		regular: configuredOfferState.amount,
+		amount: configuredOfferState.amount,
+		discount: null,
+	}),
 }));
 vi.mock("~/site-playground/fn/readWebsiteImageSourceFn", () => ({
 	readWebsiteImageSourceFn: () => "/artwork.svg",
@@ -96,6 +116,7 @@ export const actionsFn = (amount = 0) => ({
 });
 const disposals: (() => Promise<void>)[] = [];
 beforeEach(() => {
+	configuredOffer.amount = 0;
 	rpc.checkoutFn.mockReset().mockResolvedValue(checkout);
 	rpc.refreshFn.mockReset().mockResolvedValue([]);
 	sdk.confirmFn.mockReset().mockResolvedValue({
@@ -120,6 +141,15 @@ afterEach(async () => {
 });
 
 export const mountFn = async (product: ProductSchema.Type | "mini-claim" | "serakki-claim") => {
+	const router = createRouter({
+		routeTree: createRootRoute(),
+		history: createMemoryHistory({
+			initialEntries: [
+				"/",
+			],
+		}),
+	});
+	await router.load();
 	const scope = Scope.makeUnsafe();
 	const registry = AtomRegistry.make();
 	const fetchFn = vi.fn<typeof fetch>();
@@ -145,27 +175,29 @@ export const mountFn = async (product: ProductSchema.Type | "mini-claim" | "sera
 		onClaimedFn: () => void = claimedFn,
 	) =>
 		root.render(
-			<RegistryContext value={registry}>
-				{match(product)
-					.with("mini-claim", () => (
-						<MyMiniClaim
-							catalog={currentCatalog}
-							onClaimedFn={onClaimedFn}
-						/>
-					))
-					.with("serakki-claim", () => (
-						<MySerakkiClaim
-							catalog={currentCatalog}
-							onClaimedFn={onClaimedFn}
-						/>
-					))
-					.otherwise((product) => (
-						<Checkout
-							catalog={currentCatalog}
-							product={product}
-						/>
-					))}
-			</RegistryContext>,
+			<RouterContextProvider router={router}>
+				<RegistryContext value={registry}>
+					{match(product)
+						.with("mini-claim", () => (
+							<MyMiniClaim
+								catalog={currentCatalog}
+								onClaimedFn={onClaimedFn}
+							/>
+						))
+						.with("serakki-claim", () => (
+							<MySerakkiClaim
+								catalog={currentCatalog}
+								onClaimedFn={onClaimedFn}
+							/>
+						))
+						.otherwise((product) => (
+							<Checkout
+								catalog={currentCatalog}
+								product={product}
+							/>
+						))}
+				</RegistryContext>
+			</RouterContextProvider>,
 		);
 	await act(() => renderFn(product));
 	disposals.push(async () => {

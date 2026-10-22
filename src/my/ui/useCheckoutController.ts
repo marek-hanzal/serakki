@@ -18,6 +18,8 @@ export namespace useCheckoutController {
 		readonly catalog: MyCatalog;
 		readonly license: string;
 		readonly currency: CheckoutRequestSchema.Type["currency"];
+		readonly initialCommand?: "checkout" | "refresh";
+		readonly onConfirmedFx?: Effect.Effect<void>;
 		readonly onCompleteFx?: Effect.Effect<void, EntitlementError>;
 	}
 	export interface Output {
@@ -33,6 +35,8 @@ export const useCheckoutController = ({
 	catalog,
 	license,
 	currency,
+	initialCommand = "checkout",
+	onConfirmedFx,
 	onCompleteFx,
 }: useCheckoutController.Props): useCheckoutController.Output => {
 	const registry = useContext(RegistryContext);
@@ -43,8 +47,10 @@ export const useCheckoutController = ({
 			catalog,
 			license,
 			currency,
+			initialCommand,
 			element,
 			onCompleteFx,
+			onConfirmedFx,
 		],
 	);
 	const stage = useAtomValue(stageAtom);
@@ -67,6 +73,11 @@ export const useCheckoutController = ({
 							checkout,
 							element,
 						});
+						if (onConfirmedFx !== undefined) {
+							// A routed completion publishes its reload-safe return state; that successor owns refresh.
+							yield* onConfirmedFx;
+							return;
+						}
 					}
 					yield* Effect.sync(() => registry.set(stageAtom, "refreshing"));
 					yield* catalog.refreshFx;
@@ -81,6 +92,7 @@ export const useCheckoutController = ({
 			element,
 			registry,
 			onCompleteFx,
+			onConfirmedFx,
 			stageAtom,
 		],
 	);
@@ -108,9 +120,10 @@ export const useCheckoutController = ({
 			registry.get(atom)._tag === "Initial" &&
 			!registry.get(atom).waiting
 		)
-			submitFn("checkout");
+			submitFn(initialCommand);
 	}, [
 		element,
+		initialCommand,
 		registry,
 		atom,
 		submitFn,

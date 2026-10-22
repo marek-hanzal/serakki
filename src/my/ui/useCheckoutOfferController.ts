@@ -36,7 +36,7 @@ interface OfferState {
 	};
 }
 
-/** Consent belongs to the exact account and Product; metadata refresh does not retire its accepted purchase. */
+/** Purchase selection belongs to the exact account and Product; metadata refresh does not retire it. */
 export const useCheckoutOfferController = ({
 	catalog,
 	product,
@@ -54,7 +54,7 @@ export const useCheckoutOfferController = ({
 	);
 	const state = useAtomRef(owner);
 	const accepted = state.accepted;
-	// A new Buy requires a committed choosing view, so Close retires its dialog before another purchase mounts.
+	// A new Buy requires a committed choosing view, so Change selection retires its payment before another purchase mounts.
 	const view = useMemo(
 		() => ({
 			active: false,

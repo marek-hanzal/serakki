@@ -15,6 +15,14 @@ export const Route = createFileRoute("/my/serakki/home")({
 	validateSearch: MyCheckoutSearchSchema,
 	beforeLoad: (input) =>
 		createClientOnlyFn(async () => {
+			if (input.search.checkout === "complete")
+				throw redirect({
+					to: "/my/serakki/checkout",
+					search: {
+						checkout: "complete",
+					},
+					replace: true,
+				});
 			const exit = await input.context.rendererRuntime.runPromiseExit(
 				reconcileMyCheckoutReturnFx(input.search.checkout).pipe(
 					Effect.andThen(serakkiRouteAdmissionFx),
@@ -27,11 +35,6 @@ export const Route = createFileRoute("/my/serakki/home")({
 			if (Option.isNone(exit.value))
 				throw redirect({
 					to: "/my/serakki/claim",
-					replace: true,
-				});
-			if (input.search.checkout === "complete")
-				throw redirect({
-					to: "/my/serakki/claim/welcome",
 					replace: true,
 				});
 			return exit.value.value;

@@ -16,7 +16,7 @@ it("requires fresh EUR consent for a replacement Product even when its license i
 		id: "prod_replacement",
 	};
 	await view.updateProductFn(replacement);
-	expect(view.element.querySelector('[data-ui="CheckoutDialog"]')).toBeNull();
+	expect(view.element.querySelector('[data-ui="CheckoutPayment"]')).toBeNull();
 	expect(view.buttonFn("select eur price").disabled).toBe(true);
 	expect(rpc.checkoutFn).toHaveBeenCalledOnce();
 	expect(rpc.checkoutFn.mock.calls[0]?.[0].signal.aborted).toBe(true);
@@ -38,7 +38,7 @@ it("retires account-bound consent on catalog replacement without auto-starting t
 	await act(async () => view.buttonFn("get serakki-mini").click());
 	const successorFetchFn = await view.replaceCatalogFn(mini);
 	expect(rpc.checkoutFn).toHaveBeenCalledOnce();
-	expect(view.element.querySelector('[data-ui="CheckoutDialog"]')).toBeNull();
+	expect(view.element.querySelector('[data-ui="CheckoutPayment"]')).toBeNull();
 	expect(view.buttonFn("select eur price").disabled).toBe(true);
 	expect(rpc.checkoutFn.mock.calls[0]?.[0].signal.aborted).toBe(true);
 	await act(async () => view.buttonFn("get serakki-mini").click());
@@ -52,7 +52,7 @@ it("retires account-bound consent on catalog replacement without auto-starting t
 	});
 });
 
-it("keeps accepted dialog terms and payment settlement when the same Product becomes unpriced", async () => {
+it("keeps accepted purchase selection and payment settlement when the same Product becomes unpriced", async () => {
 	rpc.checkoutFn.mockResolvedValue(paid);
 	const embedded = {
 		mount: vi.fn(),
@@ -68,7 +68,7 @@ it("keeps accepted dialog terms and payment settlement when the same Product bec
 		name: "Updated offer",
 		prices: [],
 	});
-	expect(view.element.querySelector('[data-ui="CheckoutDialog"]')?.textContent).toContain(
+	expect(view.element.querySelector('[data-ui="CheckoutPayment"]')?.textContent).toContain(
 		"Serakki",
 	);
 	expect(embedded.destroy).not.toHaveBeenCalled();

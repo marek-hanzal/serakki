@@ -128,6 +128,15 @@ it.each([
 				});
 				const calls = rpc.entitlementsFn.mock.calls.length;
 				const loading = router.load();
+				if (path === "/my/serakki/home" && checkout === "complete") {
+					await loading;
+					expect(router.state.location.pathname).toBe("/my/serakki/checkout");
+					expect(router.state.location.search).toEqual({
+						checkout: "complete",
+					});
+					expect(rpc.syncFn).not.toHaveBeenCalled();
+					continue;
+				}
 				if (checkout === "complete") {
 					await started;
 					expect(rpc.entitlementsFn.mock.calls).toHaveLength(calls);

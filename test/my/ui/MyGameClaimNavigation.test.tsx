@@ -55,6 +55,16 @@ vi.mock("@stripe/stripe-js/pure", () => ({
 		}),
 	}),
 }));
+vi.mock("~/stripe/fn/readConfiguredOfferFn", () => ({
+	readConfiguredOfferFn: (license: string) => ({
+		license,
+		name: "Fixture game",
+		currency: "eur",
+		regular: 0,
+		amount: 0,
+		discount: null,
+	}),
+}));
 vi.mock("~/site-playground/config/websitePlayground", () => ({
 	websitePlayground: {},
 }));

@@ -74,6 +74,7 @@ import { Route as DesktopStudioIndexRouteImport } from "./@routes/desktop/studio
 import { Route as DesktopStudioProjectIdRouteImport } from "./@routes/desktop/studio/$projectId"
 import { Route as MyGamePackageIdRouteImport } from "./@routes/my/game/$packageId"
 import { Route as MyMiniHomeRouteImport } from "./@routes/my/mini/home"
+import { Route as MySerakkiCheckoutRouteImport } from "./@routes/my/serakki/checkout"
 import { Route as MySerakkiHomeRouteImport } from "./@routes/my/serakki/home"
 import { Route as MyStudioIndexRouteImport } from "./@routes/my/studio/index"
 import { Route as MyStudioProjectIdRouteImport } from "./@routes/my/studio/$projectId"
@@ -607,6 +608,11 @@ const MyGamePackageIdRoute = MyGamePackageIdRouteImport.update({
 const MyMiniHomeRoute = MyMiniHomeRouteImport.update({
   id: "/mini/home",
   path: "/mini/home",
+  getParentRoute: () => MyRoute,
+} as any)
+const MySerakkiCheckoutRoute = MySerakkiCheckoutRouteImport.update({
+  id: "/serakki/checkout",
+  path: "/serakki/checkout",
   getParentRoute: () => MyRoute,
 } as any)
 const MySerakkiHomeRoute = MySerakkiHomeRouteImport.update({
@@ -1906,6 +1912,7 @@ export interface FileRoutesByFullPath {
   "/desktop/studio/$projectId": typeof DesktopStudioProjectIdRouteWithChildren
   "/my/game/$packageId": typeof MyGamePackageIdRouteWithChildren
   "/my/mini/home": typeof MyMiniHomeRoute
+  "/my/serakki/checkout": typeof MySerakkiCheckoutRoute
   "/my/serakki/home": typeof MySerakkiHomeRoute
   "/my/studio/$projectId": typeof MyStudioProjectIdRouteWithChildren
   "/my/studio/home": typeof MyStudioHomeRoute
@@ -2169,6 +2176,7 @@ export interface FileRoutesByTo {
   "/desktop/action/recover-game-save": typeof DesktopActionRecoverGameSaveRoute
   "/desktop/game/$packageId": typeof DesktopGamePackageIdRouteWithChildren
   "/my/mini/home": typeof MyMiniHomeRoute
+  "/my/serakki/checkout": typeof MySerakkiCheckoutRoute
   "/my/serakki/home": typeof MySerakkiHomeRoute
   "/my/studio/home": typeof MyStudioHomeRoute
   "/my/studio/new": typeof MyStudioNewRoute
@@ -2403,6 +2411,7 @@ export interface FileRoutesById {
   "/desktop/studio/$projectId": typeof DesktopStudioProjectIdRouteWithChildren
   "/my/game/$packageId": typeof MyGamePackageIdRouteWithChildren
   "/my/mini/home": typeof MyMiniHomeRoute
+  "/my/serakki/checkout": typeof MySerakkiCheckoutRoute
   "/my/serakki/home": typeof MySerakkiHomeRoute
   "/my/studio/$projectId": typeof MyStudioProjectIdRouteWithChildren
   "/my/studio/home": typeof MyStudioHomeRoute
@@ -2679,6 +2688,7 @@ export interface FileRouteTypes {
     | "/desktop/studio/$projectId"
     | "/my/game/$packageId"
     | "/my/mini/home"
+    | "/my/serakki/checkout"
     | "/my/serakki/home"
     | "/my/studio/$projectId"
     | "/my/studio/home"
@@ -2942,6 +2952,7 @@ export interface FileRouteTypes {
     | "/desktop/action/recover-game-save"
     | "/desktop/game/$packageId"
     | "/my/mini/home"
+    | "/my/serakki/checkout"
     | "/my/serakki/home"
     | "/my/studio/home"
     | "/my/studio/new"
@@ -3175,6 +3186,7 @@ export interface FileRouteTypes {
     | "/desktop/studio/$projectId"
     | "/my/game/$packageId"
     | "/my/mini/home"
+    | "/my/serakki/checkout"
     | "/my/serakki/home"
     | "/my/studio/$projectId"
     | "/my/studio/home"
@@ -3874,6 +3886,13 @@ declare module "@tanstack/react-router" {
       path: "/mini/home"
       fullPath: "/my/mini/home"
       preLoaderRoute: typeof MyMiniHomeRouteImport
+      parentRoute: typeof MyRoute
+    }
+    "/my/serakki/checkout": {
+      id: "/my/serakki/checkout"
+      path: "/serakki/checkout"
+      fullPath: "/my/serakki/checkout"
+      preLoaderRoute: typeof MySerakkiCheckoutRouteImport
       parentRoute: typeof MyRoute
     }
     "/my/serakki/home": {
@@ -6338,6 +6357,7 @@ interface MyRouteChildren {
   MyIndexRoute: typeof MyIndexRoute
   MyGamePackageIdRoute: typeof MyGamePackageIdRouteWithChildren
   MyMiniHomeRoute: typeof MyMiniHomeRoute
+  MySerakkiCheckoutRoute: typeof MySerakkiCheckoutRoute
   MySerakkiHomeRoute: typeof MySerakkiHomeRoute
   MyMiniClaimWelcomeRoute: typeof MyMiniClaimWelcomeRoute
   MySerakkiClaimWelcomeRoute: typeof MySerakkiClaimWelcomeRoute
@@ -6353,6 +6373,7 @@ const MyRouteChildren: MyRouteChildren = {
   MyIndexRoute: MyIndexRoute,
   MyGamePackageIdRoute: MyGamePackageIdRouteWithChildren,
   MyMiniHomeRoute: MyMiniHomeRoute,
+  MySerakkiCheckoutRoute: MySerakkiCheckoutRoute,
   MySerakkiHomeRoute: MySerakkiHomeRoute,
   MyMiniClaimWelcomeRoute: MyMiniClaimWelcomeRoute,
   MySerakkiClaimWelcomeRoute: MySerakkiClaimWelcomeRoute,

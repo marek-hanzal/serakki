@@ -212,8 +212,8 @@ completed synchronization. The shared verified-user request budget applies to ma
 Atom owns creation, [`completeBrowserCheckoutFx`](fx/completeBrowserCheckoutFx.ts)
 and reconciliation. Stripe.js loads lazily from its pure entrypoint. Elements
 verifies the exact Session and zero total before confirming without mounting a form.
-Paid Checkout mounts the native embedded page in the Hub dialog. SDK initialization
-is bounded to twenty seconds; paid form entry waits for native completion. Closing
+Paid Checkout mounts the native embedded page in the dedicated `/my/serakki/checkout` account page. SDK initialization
+is bounded to twenty seconds; paid form entry waits for native completion. Leaving or changing selection
 cancels the operation, destroys the embedded page and discards late instances and
 callbacks. A failed post-confirmation refresh can repeat reconciliation only.
 Completed return URLs also reconcile and accept the returned SQL projection; cancelled returns only

@@ -5,6 +5,7 @@ import { readConfiguredOfferFn } from "~/stripe/fn/readConfiguredOfferFn";
 import { useMyGameClaimController } from "./useMyGameClaimController";
 import { MyGameClaimProgress } from "./MyGameClaimProgress";
 import { PrimaryButton } from "~/ui/ui/PrimaryButton";
+import { PrimaryButtonLink } from "~/ui/ui/PrimaryButtonLink";
 import { LinkButton } from "~/ui/ui/LinkButton";
 import { MyGameLayout } from "./MyGameLayout";
 
@@ -33,15 +34,27 @@ function SerakkiPurchaseAction({
 			className="inline-flex flex-col items-start gap-3 text-left"
 			data-ui="MySerakkiOffer"
 		>
-			<PrimaryButton
-				className={purchaseActionClassName}
-				data-action={action}
-				disabled={!available || claiming}
-				onClick={onClickFn}
-			>
-				<span>{available ? label : "Currently unavailable"}</span>
-				<ActionIcon className="size-6 shrink-0" />
-			</PrimaryButton>
+			{offer !== undefined && offer.amount > 0 ? (
+				<PrimaryButtonLink
+					className={purchaseActionClassName}
+					data-action={action}
+					to="/my/serakki/checkout"
+					preload={false}
+				>
+					<span>{label}</span>
+					<ArrowRight className="size-6 shrink-0" />
+				</PrimaryButtonLink>
+			) : (
+				<PrimaryButton
+					className={purchaseActionClassName}
+					data-action={action}
+					disabled={!available || claiming}
+					onClick={onClickFn}
+				>
+					<span>{available ? label : "Currently unavailable"}</span>
+					<ActionIcon className="size-6 shrink-0" />
+				</PrimaryButton>
+			)}
 			{offer === undefined ? (
 				<p className="text-sm text-muted">Currently unavailable.</p>
 			) : null}
@@ -49,18 +62,30 @@ function SerakkiPurchaseAction({
 	);
 }
 
-/** @PLAYTEST Replace the free Serakki invitation with paid Checkout when this phase ends; Mini stays free. */
+/** Authored final price selects inline free claim or the paid Checkout route. */
 export function MySerakkiClaim(props: Omit<useMyGameClaimController.Props, "license">) {
 	const { catalog } = props;
-	const { storyRef, available, claim, claimFn, retryClaimFn, completeClaimFx, scrollToStoryFn } =
-		useMyGameClaimController({
-			...props,
-			license: "serakki",
-		});
+	const {
+		storyRef,
+		available: freeAvailable,
+		claim,
+		claimFn,
+		retryClaimFn,
+		completeClaimFx,
+		scrollToStoryFn,
+	} = useMyGameClaimController({
+		...props,
+		license: "serakki",
+	});
 	const offer = readConfiguredOfferFn("serakki");
-	const availabilityCaption = available
-		? "Free during the playtest. Studio included."
-		: "Currently unavailable.";
+	const available = offer !== undefined;
+	let availabilityCaption = "Currently unavailable.";
+	if (freeAvailable) availabilityCaption = "Free during the playtest. Studio included.";
+	else if (offer !== undefined && offer.amount > 0)
+		availabilityCaption = `${new Intl.NumberFormat("en", {
+			style: "currency",
+			currency: offer.currency,
+		}).format(offer.amount / 100)} + tax. Studio included.`;
 	return (
 		<MyGameLayout
 			edition="serakki"

@@ -185,7 +185,7 @@ errors, and the exact navigation signal cancels its waiter. Admission loads no p
 inline progress and Checkout owner as Mini, with `serakki` in EUR. Both actions
 read the same compiled availability through `readConfiguredOfferFn` and hide prices
 and discounts during playtest; neither imports infrastructure JSON nor offers a currency switch.
-Only a configured final-zero offer enables these claim actions. During playtest,
+A configured final-zero offer enables inline claim; a nonzero Serakki offer links both actions to `/my/serakki/checkout`, with its authored final EUR amount plus tax. During playtest,
 Mini and Serakki both have explicit zero prices and no selected discount. After refresh the shared controller
 requires the exact edition's runtime grant, then the still-current route visit may
 open its own Welcome. Mini access alone never completes a Serakki claim. Missing,
@@ -246,19 +246,30 @@ ownership evidence. [`Checkout`](ui/Checkout.tsx) offers explicit EUR/USD prices
 Explicit applied prices enable new Checkout actions; unpriced Products are unavailable.
 Owned Play and Downloads remain entitlement-driven.
 [`useCheckoutOfferController`](ui/useCheckoutOfferController.ts) owns currency and
-explicit consent for the exact catalog capability, Product ID and license. Replacing
-that identity requires a fresh click and starts currency at EUR. Same-Product
-publication preserves accepted dialog terms, even if the current offer becomes
-unpriced. Close retires the dialog before a freshly rendered offer can accept another
-purchase; retired offer controls and an old dialog's Close cannot admit or close a successor.
-One click confirms final-zero offers through Elements without a billing form or
-redirect. Paid offers mount native embedded Checkout in a Hub dialog. The mounted
-Atom owns creation, confirmation and access refresh; closing retires it and late
-SDK results cannot mount or refresh a successor. A failed post-confirmation refresh
-retries only reconciliation, preserving payment settlement.
-Refresh callbacks belong to the exact command Atom and registry and retire before
-touching a replaced or disposed owner.
-[`reconcileMyCheckoutReturnFx`](fx/reconcileMyCheckoutReturnFx.ts) reconciles completed Checkout returns before either Home’s runtime guard and accepts the returned SQL projection to cover webhook latency. Mini Checkout returns to Mini Home; a completed Serakki Home return opens the Serakki welcome only after reconciliation and runtime admission. Its query marker is consumed before Welcome, so continuing to Home does not repeat reconciliation or redirect back.
+explicit purchase selection for the exact catalog capability, Product ID and license.
+Replacing that identity requires a fresh click and starts currency at EUR.
+Same-Product publication preserves the accepted selection even when current pricing
+is withdrawn. Changing selection retires the current payment before another starts;
+retired controls cannot affect a successor.
+[`/my/serakki/checkout`](../@routes/my/serakki/checkout.tsx) admits the account and
+redirects existing runtime owners to Home. [`MySerakkiCheckout`](ui/MySerakkiCheckout.tsx)
+uses MyGameLayout, the published offer and the existing EUR/USD chooser. Its short
+purchase information distinguishes the desktop licence from supplementary hosting,
+links Terms and the Application Licence, and preserves provider terms and statutory
+rights. It adds no separate legal consent state.
+[`CheckoutPayment`](ui/CheckoutPayment.tsx) renders the existing provider mount and
+status directly in that page, without an Overlay or a second payment pipeline.
+The mounted Checkout Atom still owns creation, SDK confirmation, cancellation and
+refresh-only recovery. Route departure destroys late SDK instances; an old visit
+cannot navigate its successor. Price and payment fields remain provider-controlled.
+A provider confirmation first replaces the route with its reload-safe completion
+marker; that successor owns reconciliation, so the retired payment never refreshes twice.
+A completed Serakki Home return forwards to Checkout with the return marker.
+The existing Atom starts in refresh-only mode there, without requiring public offer
+availability or creating a Session. Only reconciled `serakki` ownership opens
+Welcome and consumes the marker. A pending or failed reconciliation remains
+refresh-only, including after reload. Mini retains its existing inline claim and
+[`reconcileMyCheckoutReturnFx`](fx/reconcileMyCheckoutReturnFx.ts) Home return path.
 Cancelled returns only invalidate presentation. Both refresh the exact document's
 [`MyCatalogAtom`](atom/MyCatalogAtom.ts); the query marker itself proves no payment. This projection grants no Game, Studio or media access.
 
