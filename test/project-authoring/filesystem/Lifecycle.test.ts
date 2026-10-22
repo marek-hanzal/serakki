@@ -125,7 +125,8 @@ describe("filesystem Studio project lifecycle", () => {
 		const rollback = rolledBack.cause.reasons.find(Cause.isDieReason);
 		if (rollback === undefined || !Cause.isCause(rollback.defect))
 			throw new Error("Create rollback Cause was flattened.");
-		expect(rollback.defect.reasons).toHaveLength(2);
+		expect(rollback.defect.reasons).toHaveLength(3);
+		expect(rollback.defect.reasons.find(Cause.isInterruptReason)?.fiberId).toBe(cancelling.id);
 		expect(rollback.defect.reasons.find(Cause.isFailReason)?.error).toBe(failure);
 		expect(rollback.defect.reasons.find(Cause.isDieReason)?.defect).toBe(defect);
 		expect(cleanupAttempts).toEqual([

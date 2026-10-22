@@ -1,4 +1,15 @@
-import { Cause, Context, Deferred, Effect, Exit, FileSystem, Option, Path, Result } from "effect";
+import {
+	Cause,
+	Context,
+	Deferred,
+	Effect,
+	Exit,
+	Fiber,
+	FileSystem,
+	Option,
+	Path,
+	Result,
+} from "effect";
 import { lock as acquireLock } from "proper-lockfile";
 
 import { FilesystemWriteError } from "../error/FilesystemWriteError";
@@ -110,30 +121,51 @@ const withFilesystemLockFx = <Value, Failure, Requirements>(
 		return yield* Effect.acquireUseRelease(
 			acquireFx(lock),
 			(owner) =>
-				Effect.raceFirst(
+				Effect.uninterruptibleMask((restoreFx) =>
 					Effect.gen(function* () {
-						const fiberId = yield* Effect.fiberId;
-						const nested = new Map(held);
-						// The joined race child continues the parent's held-lock operation; unrelated forks do not.
-						for (const [heldLock, entry] of held) {
-							if (entry.fiberId === parentFiberId)
-								nested.set(heldLock, {
-									...entry,
-									fiberId,
-								});
-						}
-						nested.set(lock, {
-							fiberId,
-							owner,
-						});
-						yield* assertLockHeldFx(owner);
-						return yield* effect.pipe(
-							Effect.provideService(HeldFilesystemWriteLocks, nested),
+						const work = yield* Effect.gen(function* () {
+							const fiberId = yield* Effect.fiberId;
+							const nested = new Map(held);
+							// This joined child continues the parent's locks; unrelated forks do not.
+							for (const [heldLock, entry] of held) {
+								if (entry.fiberId === parentFiberId)
+									nested.set(heldLock, {
+										...entry,
+										fiberId,
+									});
+							}
+							nested.set(lock, {
+								fiberId,
+								owner,
+							});
+							yield* assertLockHeldFx(owner);
+							return yield* effect.pipe(
+								Effect.provideService(HeldFilesystemWriteLocks, nested),
+							);
+						}).pipe(Effect.forkChild);
+						// Race only waiters: the lock owner must retain the work's final exit, including cleanup.
+						const winner = yield* restoreFx(
+							Effect.raceFirst(Fiber.await(work), Deferred.await(owner.compromised)),
+						).pipe(Effect.exit);
+						yield* Fiber.interrupt(work);
+						const settled = yield* Fiber.await(work);
+						if (Exit.isSuccess(winner)) return yield* winner.value;
+						if (Exit.isSuccess(settled)) return yield* Effect.failCause(winner.cause);
+						// Only our own cancellation is control flow; independent cleanup reasons survive.
+						const cleanup = settled.cause.reasons.filter(
+							(reason) =>
+								!Cause.isInterruptReason(reason) ||
+								reason.fiberId !== parentFiberId,
 						);
+						return yield* cleanup.length === 0
+							? Effect.failCause(winner.cause)
+							: failInternalFx(
+									"lock",
+									Cause.combine(winner.cause, Cause.fromReasons(cleanup)),
+								);
 					}),
-					Deferred.await(owner.compromised),
 				).pipe(Effect.tap(() => assertLockHeldFx(owner))),
-			// raceFirst joins the interrupted operation before releasing, including masked accepted writes.
+			// Work and its cleanup settle before releasing, including masked accepted writes.
 			(owner, exit) =>
 				releaseFx(lock, owner).pipe(
 					Effect.andThen(Exit.isSuccess(exit) ? assertLockHeldFx(owner) : Effect.void),

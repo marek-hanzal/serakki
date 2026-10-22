@@ -1,4 +1,4 @@
-import { Cause, Deferred, Exit, FileSystem, Option, Path, Result } from "effect";
+import { Cause, Exit, FileSystem, Option, Path, Result } from "effect";
 import { Effect } from "effect";
 import { ProjectCatalogEntrySchema } from "~/project-authoring/schema/ProjectCatalogEntrySchema";
 import { ProjectCatalogSchema } from "~/project-authoring/schema/ProjectCatalogSchema";
@@ -107,33 +107,19 @@ export const createProjectCatalogFx = Effect.fn("createProjectCatalogFx")(functi
 		) => ReadonlyArray<ProjectCatalogEntrySchema.Type>,
 	) =>
 		Effect.gen(function* () {
-			const settlement = yield* Deferred.make<void, unknown>();
-			return yield* filesystemWrite
-				.withLockFx(
-					lock,
-					Effect.gen(function* () {
-						const current = yield* readReconciledFx;
-						const next = ProjectCatalogSchema.parse({
-							projects: updateFn(current.projects),
-						});
-						yield* Effect.gen(function* () {
-							yield* writeJsonFx(next);
-							catalog = next;
-						}).pipe(
-							Effect.onExit((exit) => Deferred.done(settlement, exit)),
-							Effect.uninterruptible,
-						);
-					}),
-				)
-				.pipe(
-					// The joined lock race may report only interruption; retain the accepted publication's exact Cause.
-					Effect.onErrorIf(Cause.hasInterruptsOnly, () =>
-						Deferred.poll(settlement).pipe(
-							Effect.flatMap(Option.getOrElse(() => Effect.void)),
-							Effect.catchCause((cause) => Effect.die(cause)),
-						),
-					),
-				);
+			return yield* filesystemWrite.withLockFx(
+				lock,
+				Effect.gen(function* () {
+					const current = yield* readReconciledFx;
+					const next = ProjectCatalogSchema.parse({
+						projects: updateFn(current.projects),
+					});
+					yield* Effect.gen(function* () {
+						yield* writeJsonFx(next);
+						catalog = next;
+					}).pipe(Effect.uninterruptible);
+				}),
+			);
 		}).pipe(
 			Effect.catchCause((cause) => {
 				const failure = readExactCauseFailureFn(cause);

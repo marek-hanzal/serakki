@@ -1,6 +1,6 @@
 import * as NodePath from "@effect/platform-node/NodePath";
 import * as NodeServices from "@effect/platform-node/NodeServices";
-import { Deferred, Effect, Exit, Fiber, FileSystem, Option } from "effect";
+import { Cause, Deferred, Effect, Exit, Fiber, FileSystem, Option } from "effect";
 import { spawn } from "node:child_process";
 import { lstat, mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
@@ -49,7 +49,7 @@ afterEach(async () => {
 });
 
 describe("FilesystemWrite", () => {
-	it("joins an accepted write after compromise and rejects caught reentrant attempts before release", async () => {
+	it("joins accepted work and its failed cleanup after compromise, rejecting caught reentry before release", async () => {
 		let compromiseFn: ((cause: Error) => void) | undefined;
 		const releaseFn = vi.fn(async () => undefined);
 		vi.mocked(acquireLock).mockImplementationOnce(async (_lock, options) => {
@@ -60,6 +60,12 @@ describe("FilesystemWrite", () => {
 		const lock = join(root, ".compromised.lock");
 		const entered = Effect.runSync(Deferred.make<void>());
 		const finishWrite = Effect.runSync(Deferred.make<void>());
+		const cleanupFailure = new Error("Accepted cleanup rejection");
+		const cleanupDefect = new Error("Accepted cleanup defect");
+		const cleanupCause = Cause.combine(
+			Cause.combine(Cause.fail(cleanupFailure), Cause.die(cleanupDefect)),
+			Cause.interrupt(999_999),
+		);
 		const recovered: FilesystemWriteError[] = [];
 		let settled = false;
 		let published = false;
@@ -87,7 +93,10 @@ describe("FilesystemWrite", () => {
 									),
 								);
 						}
-					}).pipe(Effect.uninterruptible),
+					}).pipe(
+						Effect.uninterruptible,
+						Effect.onExit(() => Effect.failCause(cleanupCause)),
+					),
 				)
 				.pipe(
 					Effect.tap(() =>
@@ -108,12 +117,19 @@ describe("FilesystemWrite", () => {
 		expect(releaseFn).not.toHaveBeenCalled();
 		Effect.runSync(Deferred.succeed(finishWrite, undefined));
 		const exit = await result;
-		expect(Exit.isFailure(exit) && exit.cause.reasons).toEqual([
-			expect.objectContaining({
-				_tag: "Fail",
-				error: expect.any(FilesystemWriteError),
-			}),
+		if (Exit.isSuccess(exit)) throw new Error("Compromised work succeeded");
+		const fatal = exit.cause.reasons.find(Cause.isDieReason);
+		if (fatal === undefined || !Cause.isCause(fatal.defect))
+			throw new Error("Compromised lock lost its cleanup Cause");
+		const failures = fatal.defect.reasons.filter(Cause.isFailReason);
+		expect(failures.map(({ error }) => error)).toEqual([
+			recovered[0],
+			cleanupFailure,
 		]);
+		expect(failures[0]?.error).toBe(recovered[0]);
+		expect(failures[1]?.error).toBe(cleanupFailure);
+		expect(fatal.defect.reasons.find(Cause.isDieReason)?.defect).toBe(cleanupDefect);
+		expect(fatal.defect.reasons.find(Cause.isInterruptReason)?.fiberId).toBe(999_999);
 		expect(recovered).toHaveLength(2);
 		expect(reentered).toBe(false);
 		expect(published).toBe(false);
@@ -361,6 +377,59 @@ describe("FilesystemWrite", () => {
 		);
 		await Effect.runPromise(Deferred.await(entered));
 		await Effect.runPromise(Fiber.interrupt(held));
+		await expect(Effect.runPromise(two.withLockFx(lock, Effect.void))).resolves.toBeUndefined();
+
+		const cleanupEntered = Effect.runSync(Deferred.make<void>());
+		const finishCleanup = Effect.runSync(Deferred.make<void>());
+		const cleanupFailure = new Error("Interrupted cleanup rejection");
+		const cleanupDefect = new Error("Interrupted cleanup defect");
+		const cleanupCause = Cause.combine(
+			Cause.combine(Cause.fail(cleanupFailure), Cause.die(cleanupDefect)),
+			Cause.interrupt(999_999),
+		);
+		const closing = Effect.runFork(
+			one.withLockFx(
+				lock,
+				Effect.void.pipe(
+					Effect.onExit(() =>
+						Deferred.succeed(cleanupEntered, undefined).pipe(
+							Effect.andThen(Deferred.await(finishCleanup)),
+							Effect.andThen(Effect.failCause(cleanupCause)),
+						),
+					),
+				),
+			),
+		);
+		await Effect.runPromise(Deferred.await(cleanupEntered));
+		const interrupting = Effect.runFork(Fiber.interrupt(closing));
+		await new Promise<void>((resolveFn) => setTimeout(resolveFn, 0));
+		const closingPending = closing.pollUnsafe() === undefined;
+		const interruptionPending = interrupting.pollUnsafe() === undefined;
+		const lockHeld = await Effect.runPromise((await readNodeFileSystem()).exists(lock));
+		Effect.runSync(Deferred.succeed(finishCleanup, undefined));
+		await Effect.runPromise(Fiber.join(interrupting));
+		const closed = await Effect.runPromise(Fiber.await(closing));
+		expect(closingPending).toBe(true);
+		expect(interruptionPending).toBe(true);
+		expect(lockHeld).toBe(true);
+		if (Exit.isSuccess(closed)) throw new Error("Interrupted work succeeded");
+		const fatal = closed.cause.reasons.find(Cause.isDieReason);
+		if (fatal === undefined || !Cause.isCause(fatal.defect))
+			throw new Error("Interrupted lock lost its cleanup Cause");
+		expect(fatal.defect.reasons.find(Cause.isFailReason)?.error).toBe(cleanupFailure);
+		expect(fatal.defect.reasons.find(Cause.isDieReason)?.defect).toBe(cleanupDefect);
+		expect(fatal.defect.reasons.filter(Cause.isFailReason)).toHaveLength(1);
+		expect(fatal.defect.reasons.filter(Cause.isDieReason)).toHaveLength(1);
+		expect(
+			fatal.defect.reasons.some(
+				(reason) => Cause.isInterruptReason(reason) && reason.fiberId === 999_999,
+			),
+		).toBe(true);
+		expect(
+			fatal.defect.reasons.some(
+				(reason) => Cause.isInterruptReason(reason) && reason.fiberId === interrupting.id,
+			),
+		).toBe(true);
 		await expect(Effect.runPromise(two.withLockFx(lock, Effect.void))).resolves.toBeUndefined();
 
 		const nestedEntered = Effect.runSync(Deferred.make<void>());

@@ -2,7 +2,6 @@ import { match, P } from "ts-pattern";
 import { createId } from "@paralleldrive/cuid2";
 import {
 	Cause,
-	Deferred,
 	Effect,
 	Exit,
 	FileSystem,
@@ -376,115 +375,93 @@ export const createLifecycleOperationsFx = Effect.fn("createLifecycleOperationsF
 	yield* readCandidatesFx;
 	const createProjectFx: ProjectRepository.Service["createProjectFx"] = (props) =>
 		Effect.gen(function* () {
-			const settlement = yield* Deferred.make<void, unknown>();
-			return yield* operations
-				.withPermits(1)(
-					filesystemWrite
-						.withLockFx(
-							lifecycleLock,
-							Effect.uninterruptible(
-								Effect.gen(function* () {
-									const directoryName = `${encodeGameProjectFileStemFn(props.config.meta.id).replaceAll("%2E", ".")}-${createId()}`;
-									const pendingRoot = path.join(stagingRoot, directoryName);
-									const root = path.join(managedRoot, directoryName);
-									const entry = ProjectCatalogEntrySchema.parse({
-										root: pendingRoot,
-										ownership: "managed",
-										createdAtMs: 0,
+			return yield* operations.withPermits(1)(
+				filesystemWrite
+					.withLockFx(
+						lifecycleLock,
+						Effect.uninterruptible(
+							Effect.gen(function* () {
+								const directoryName = `${encodeGameProjectFileStemFn(props.config.meta.id).replaceAll("%2E", ".")}-${createId()}`;
+								const pendingRoot = path.join(stagingRoot, directoryName);
+								const root = path.join(managedRoot, directoryName);
+								const entry = ProjectCatalogEntrySchema.parse({
+									root: pendingRoot,
+									ownership: "managed",
+									createdAtMs: 0,
+								});
+								const paths = yield* providePlatformFx(
+									createProjectPathsFx(pendingRoot),
+								);
+								const project = yield* core.createProjectFx(props);
+								states.set(project.projectId, {
+									catalog: entry,
+									paths,
+									persistedResources: new Map(),
+								});
+								return yield* Effect.gen(function* () {
+									yield* fileSystem.makeDirectory(pendingRoot, {
+										recursive: true,
 									});
-									const paths = yield* providePlatformFx(
-										createProjectPathsFx(pendingRoot),
-									);
-									const project = yield* core.createProjectFx(props);
+									yield* autosave.awaitIdleFx;
+									yield* filesystemWrite.replaceFileFx({
+										lock: paths.lockFile,
+										target: paths.gitignoreFile,
+										bytes: new TextEncoder().encode(addGitignoreRulesFn("")),
+									});
+									yield* fileSystem.rename(pendingRoot, root);
+									const accepted = ProjectCatalogEntrySchema.parse({
+										...entry,
+										root: yield* fileSystem.realPath(root),
+										createdAtMs: project.createdAtMs,
+									});
 									states.set(project.projectId, {
-										catalog: entry,
-										paths,
-										persistedResources: new Map(),
+										catalog: accepted,
+										paths: yield* providePlatformFx(createProjectPathsFx(root)),
+										persistedResources:
+											states.get(project.projectId)?.persistedResources ??
+											new Map(),
 									});
-									return yield* Effect.gen(function* () {
-										yield* fileSystem.makeDirectory(pendingRoot, {
-											recursive: true,
-										});
-										yield* autosave.awaitIdleFx;
-										yield* filesystemWrite.replaceFileFx({
-											lock: paths.lockFile,
-											target: paths.gitignoreFile,
-											bytes: new TextEncoder().encode(
-												addGitignoreRulesFn(""),
-											),
-										});
-										yield* fileSystem.rename(pendingRoot, root);
-										const accepted = ProjectCatalogEntrySchema.parse({
-											...entry,
-											root: yield* fileSystem.realPath(root),
-											createdAtMs: project.createdAtMs,
-										});
-										states.set(project.projectId, {
-											catalog: accepted,
-											paths: yield* providePlatformFx(
-												createProjectPathsFx(root),
-											),
-											persistedResources:
-												states.get(project.projectId)?.persistedResources ??
-												new Map(),
-										});
-										yield* catalog.addFx(accepted);
-										const opened = yield* materializeFx(accepted);
-										yield* acceptFx(opened);
-										return cloneProjectFn(opened.project);
-									}).pipe(
-										Effect.onExitIf(Exit.isFailure, () =>
-											Effect.gen(function* () {
-												yield* autosave.removeFx(project.projectId);
-												yield* core.removeProjectFx(project.projectId);
-												states.delete(project.projectId);
-												// Each rollback owner runs even when an earlier cleanup fails; finalizers join their Causes.
-												yield* fileSystem
-													.remove(pendingRoot, {
-														force: true,
-														recursive: true,
-													})
-													.pipe(
-														Effect.onExit(() =>
-															fileSystem.remove(root, {
-																force: true,
-																recursive: true,
-															}),
-														),
-														Effect.onExit(() => catalog.removeFx(root)),
-													);
-											}),
-										),
-									);
+									yield* catalog.addFx(accepted);
+									const opened = yield* materializeFx(accepted);
+									yield* acceptFx(opened);
+									return cloneProjectFn(opened.project);
 								}).pipe(
-									Effect.onExit((exit) =>
-										Deferred.done(settlement, Exit.asVoid(exit)),
+									Effect.onExitIf(Exit.isFailure, () =>
+										Effect.gen(function* () {
+											yield* autosave.removeFx(project.projectId);
+											yield* core.removeProjectFx(project.projectId);
+											states.delete(project.projectId);
+											// Each rollback owner runs even when an earlier cleanup fails; finalizers join their Causes.
+											yield* fileSystem
+												.remove(pendingRoot, {
+													force: true,
+													recursive: true,
+												})
+												.pipe(
+													Effect.onExit(() =>
+														fileSystem.remove(root, {
+															force: true,
+															recursive: true,
+														}),
+													),
+													Effect.onExit(() => catalog.removeFx(root)),
+												);
+										}),
 									),
-								),
-							),
-						)
-						.pipe(
-							Effect.catchCause((cause) =>
-								failLifecycleOperationFx(
-									"create-project",
-									"The Studio project could not be created.",
-									cause,
-								),
-							),
+								);
+							}),
 						),
-				)
-				.pipe(
-					// The lock race joins accepted work on cancellation but can replace its failure with interruption.
-					// Its terminal receipt preserves that Cause after the lock and operation permit have retired.
-					Effect.onErrorIf(Cause.hasInterruptsOnly, () =>
-						Deferred.poll(settlement).pipe(
-							Effect.flatMap(Option.getOrElse(() => Effect.void)),
-							Effect.catchCause((cause) =>
-								Cause.hasInterruptsOnly(cause) ? Effect.void : Effect.die(cause),
+					)
+					.pipe(
+						Effect.catchCause((cause) =>
+							failLifecycleOperationFx(
+								"create-project",
+								"The Studio project could not be created.",
+								cause,
 							),
 						),
 					),
-				);
+			);
 		});
 	const openProjectFx: OwnedStudioProjectRepository["openProjectFx"] = ({
 		root: candidateRoot,
