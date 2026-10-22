@@ -4,7 +4,7 @@ export const readDesktopDownloadPlatformsFn = (edition: "mini" | "serakki") => {
 	return [
 		{
 			id: "windows",
-			name: "Windows",
+			name: "Windows · x64",
 			file: `${prefix}-windows-x64.exe`,
 			format: "EXE installer",
 			alternativeFile: `${prefix}-windows-x64.zip`,
@@ -12,15 +12,15 @@ export const readDesktopDownloadPlatformsFn = (edition: "mini" | "serakki") => {
 		},
 		{
 			id: "mac",
-			name: "Mac",
+			name: "Mac · Apple Silicon",
 			file: `${prefix}-macos-arm64.dmg`,
-			format: "DMG · Apple Silicon",
+			format: "DMG disk image",
 			alternativeFile: `${prefix}-macos-arm64.zip`,
 			alternativeLabel: "Get the ZIP instead",
 		},
 		{
 			id: "linux",
-			name: "Linux",
+			name: "Linux · x64",
 			file: `${prefix}-linux-x64.AppImage`,
 			format: "AppImage",
 			alternativeFile: `${prefix}-linux-arm64.AppImage`,
