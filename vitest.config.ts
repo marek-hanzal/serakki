@@ -24,7 +24,6 @@ const platformTests = [
 	"test/game-config-source/fx/collectSourceFilesFx.test.ts",
 	"test/resource-authoring/fx/withStudioResourceUploadsFx.test.ts",
 	"test/game-config-resource/fx/prepareVisualResourceFileFx.lifecycle.test.ts",
-	"test/scripts/desktopArchive.test.ts",
 ];
 
 export default defineConfig({

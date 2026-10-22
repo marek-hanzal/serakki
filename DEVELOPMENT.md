@@ -276,7 +276,7 @@ projects to include only the selected default. Only `default/`
 designates the default; additional directories are available through Your games.
 Build stops when preparation or admission fails. Preview never builds or stages content.
 
-Native packaging commands are `argc package-macos`, `argc package-windows`,
+Native packaging commands are `argc package-macos`, `argc package-windows` (x64 by default; `--arch arm64` is optional),
 `argc package-linux` (x64 by default), and `argc package-linux --arch arm64`.
 Run `argc build-desktop --project game/serakki --project game/serakki-mini` first, then the selected packaging command. Packaging consumes
 the prepared application and staged games without compiling or staging again;
@@ -286,20 +286,16 @@ export at `.out/desktop/build/main/build.js`. The `mode` field is compiled once
 from the explicit argument; packaging accepts no mode override. Start and Electron
 receive that same value through their programmatic compiler APIs, independently
 of Vite's development/production mode. Missing or invalid compiled mode metadata requires a new Build.
-The release workflow transports compiled output and canonical game directories
-using TAR, preserving file modes. Linux compiles each application mode once and
-builds each canonical game once into its project build directory. Prepare admits
-that directory before archiving its staged bytes. Full
-packaging reuses the transferred Mini directory; no platform job rebuilds game content. Native jobs explicitly stage those directories
-through `argc utils -- game-directory stage <source> --output .out/desktop/game`,
-with `--additional <mini-source>` for full Serakki; no authored project is needed.
+Local release builds both canonical game directories once and compiles each mode
+once. Full packaging reuses the same Mini tree as standalone Mini. The repository
+game-directory utility stages those explicit trees before packaging; no platform
+packager rebuilds application or game content.
 Packaging verifies entrypoints, the exact CLI version, bundle layout, package
 identities, distribution layout for that compiled mode and media integrity before
 invoking the native packager, then byte-compares the packaged games and legal documents.
 The build also copies
 the canonical `EULA.md` and `PRIVACY.md` unchanged into `.out/desktop/legal/`.
-The release archive transports both files; each native package includes
-them in its `licenses/` resources and verifies their bytes alongside the staged
+Each native package includes both files in its `licenses/` resources and verifies their bytes alongside the staged
 game directories. The website pre-renders these same Markdown documents as native HTML.
 [`writeThirdPartyNoticesFx`](src/application-build/fx/writeThirdPartyNoticesFx.ts)
 also generates `licenses/THIRD-PARTY-NOTICES.txt` during website preparation from
@@ -319,83 +315,117 @@ and verifies its bytes and inventory alongside EULA and Privacy.
 Mini has no first-run EULA dialog: the official website presents the notice before
 download.
 
+For local cross-platform artifacts on an Apple Silicon Mac, install Docker with a running Linux
+engine and support for `linux/amd64` containers. macOS packages remain native;
+Windows and Linux use the same pinned Docker/Wine image:
+
+```bash
+argc build-desktop --project game/serakki --project game/serakki-mini
+argc package-macos
+argc package-docker windows
+argc package-docker linux
+```
+
+The primary targets are macOS arm64, Windows x64 and Linux x64. Optional ARM
+packages use `argc package-docker windows --arch arm64` and
+`argc package-docker linux --arch arm64`. Every packaging command exports only
+verified installers and portable archives into the flat `.out/release/` directory,
+using `serakki-<platform>-<arch>.<ext>` or `serakki-mini-<platform>-<arch>.<ext>`.
+Internal unpacked applications and packager diagnostics stay in `.out/desktop/release/`. To prepare Mini, build again with
+`--mode mini --project game/serakki-mini`, then repeat the packaging commands.
+
+[`electron/builder/Dockerfile`](electron/builder/Dockerfile) pins the base and mise
+images by digest. Its Wine 10.0 base avoids the Wine 11.0 NSIS uninstaller crash
+under QEMU on Apple Silicon ([Wine bug 58084](https://list.winehq.org/hyperkitty/list/wine-gitlab%40list.winehq.org/thread/7B6VXZ5IUIGUOSORLUIYQT2FT6MAEWWJ/)).
+Its build stages install Node, npm and argc from `mise.toml` and narrow only the
+root dependency edges to electron-builder, the source-only repository verifier's
+imports/runner and the explicit JS/WASM application externals. `npm ci --ignore-scripts`
+uses the original lock's exact transitive versions, overrides, repository patches
+and vendored packages; no second dependency manifest or lock is maintained.
+Normalized application name/version metadata keeps this install layer reusable
+across releases. npm's download cache stays in a BuildKit cache mount. The final
+stage copies only the selected installed dependencies and runnable tools, without
+mise, its installation cache or the unused development Electron download. It restores
+the original application manifest before packaging. A system stage removes upstream
+compiler/Qt development packages, PowerShell, the old Node/Yarn installation and
+the precreated Wine prefix. APT preserves Wine 10 and its 32-bit/runtime dependencies:
+NSIS uses an x86 installer/helper even for the x64 Electron application.
+Git/LFS stay because their removal hooks fail under QEMU. The final stage copies
+that pruned filesystem into a fresh image so deleted files do not remain in inherited
+layers, and explicitly restores its runtime environment and Bash default command.
+Windows packaging creates a fresh disposable Wine prefix on first use; Linux packaging
+does not initialize Wine. There is no custom Wine build, package repository or
+per-library/DLL allowlist. The original pinned base remains in local build cache,
+so the final image size does not describe total cache or active-container disk use.
+Host `node_modules`, credentials and `.env` files are excluded from the Docker
+build context. Each invocation snapshots the prepared application,
+games, legal documents and packaging sources into the image; no checkout mount or
+Windows installation is needed. Docker caches dependency layers and the two named
+Electron/toolset download volumes. `docker run --rm` bind-mounts only the host
+`.out/release/` as its writable release output. After packaging and verification,
+the same export operation used by native packaging writes the final files there;
+each file replaces its predecessor through a temporary sibling and rename. Docker
+removes the container on exit. Builds and packaging share disposable inputs and
+must run sequentially. Packaging creates unsigned artifacts without launching the
+application or publishing them.
+
 ## Release
 
-Start from clean `main` containing `origin/main`. Existing `changelog/<ref>.md`
-files must be committed, using the full tag in the filename:
+Run from clean, committed `main` on an Apple Silicon Mac with Docker running:
 
 ```bash
 argc release 0.5.3
-argc release 0.5.3 --wait
 ```
 
-When the changelog is missing, the command copies `changelog/TEMPLATE.md`,
-opens `$EDITOR` (include any flag needed to wait), and asks `Y/n` after editing.
-Cancelling keeps the draft without starting the release or changing the version.
+Pass the version without `v`. The command prepares `changelog/v<version>.md`,
+updates package/lock versions and every tracked project's Serakki writer stamp,
+then creates the local release commit and immutable tag. A missing changelog opens
+its template in `$EDITOR` and asks `Y/n`; cancellation keeps that draft. Version
+preparation failure restores the original tracked checkout. An unchanged retry
+reuses its commit/tag. Release never fetches, pushes, dispatches Actions or uploads
+artifacts.
 
-Pass the version without `v`; the command derives the immutable tag and
-`changelog/v<version>.md` path. With either a new or existing changelog, it updates
-`package.json`, `package-lock.json` and the Serakki writer stamp in every tracked
-`game/*/project.json`, including the authored website project. Gameplay versions,
-project revisions, schemas, media and generated build directories remain unchanged.
-A missing tracked manifest stops before mutation. If versioning or stamping fails,
-release resets the complete tracked checkout to its original HEAD before commit/tag.
+Release then clears `.out/release/`, builds the Serakki and Mini game directories
+once each, and compiles each application mode once. Full Serakki stages both
+canonical games; standalone Mini stages the same Mini bytes as its sole default.
+Each mode is packaged natively for macOS arm64 and through Docker for Windows x64
+and Linux x64. The successful command leaves exactly ten distribution files:
 
-Release commits the version files, project manifests and any new changelog using
-the changelog's exact text as its commit message. An unchanged retry adds no commit;
-existing tags are never moved. It atomically pushes `main` and the tag, dispatches
-GHA and prints the exact run URL. `--wait` waits through builds and source publication
-and returns the hosted result. There is no standalone `version` or `bump` command.
+```text
+.out/release/
+  serakki-macos-arm64.dmg
+  serakki-macos-arm64.zip
+  serakki-windows-x64.exe
+  serakki-windows-x64.zip
+  serakki-linux-x64.AppImage
+  serakki-mini-macos-arm64.dmg
+  serakki-mini-macos-arm64.zip
+  serakki-mini-windows-x64.exe
+  serakki-mini-windows-x64.zip
+  serakki-mini-linux-x64.AppImage
+```
 
-GHA first verifies the tag against all three package/lock version fields and every
-tracked project writer stamp. This read-only check fails on inconsistent or missing
-metadata before creating a release draft. Hosted jobs never repair or rewrite
-versions. GHA still owns compilation, platform packaging and publication; the local
-command transfers no artifacts. Tag pushes alone do not start Release.
+These fixed filenames identify edition/platform; embedded metadata owns the release
+version. The command waits for all packages, verifies bundled game/legal bytes and
+rejects a changed checkout before reporting success. A failed run may leave a
+partial directory; retry the same version from its clean release commit. Distribute
+only a successful complete run. Keep source and prepared outputs unchanged while
+release runs. Individual `package-*` commands replace only their own edition and
+platform files. Optional ARM packages remain explicit commands outside the primary
+release matrix.
 
-The source release uses the unchanged tagged changelog as its body and the tag alone
-as its title. [`changelog/README.md`](changelog/README.md) owns
-release-note conventions. [`.github/workflows/release.yml`](.github/workflows/release.yml)
-owns the game/platform matrix; add a game there as one project/mode pair.
-The full application embeds the same canonical Mini game tree as the standalone
-Mini application. GitHub Releases publish only application installers and portable
-binaries; standard tar archives transport game directories between release jobs. The
-source repository publishes applications for every game.
+Actual installation, application launch and gameplay smoke are separate validation
+of the produced bytes; packaging success does not claim runtime proof. Signing and
+remote publication are separate operations. Terraform's existing downloads slice
+still reads GitHub Releases; switching it to `.out/release/` is not implemented by
+the local builder.
 
-Release creates or resumes its run's unpublished source draft before compilation. Native
-packaging jobs upload installers directly into that draft; the game/platform matrix
-also defines the exact expected asset names and extensions. Publication requires
-every packaging job to succeed and every expected asset to be fully uploaded and
-nonempty, with no extra assets.
-
-Compiled applications and canonical game-directory tar archives are temporary assets in the same unpublished
-source draft, with names scoped to its run ID. Native packaging downloads those exact
-assets. Actions artifacts
-are not used. Publication first admits the complete
-installer matrix, deletes only that run's named internal assets, and rechecks that exactly
-the installers remain before making the draft public.
-
-Failed uploads leave drafts unpublished with their handoffs available for retry.
-Rerun failed jobs rather than dispatching a new run.
-Uploads may replace only draft assets; publication retries verify an already
-published release without replacing its assets. A fresh dispatch refuses an already
-published source tag before building. A partially completed handoff deletion can be
-retried without rebuilding; already deleted internal assets are not required for
-publication.
-
-The source draft title includes its run ID until publication sets the tag alone.
-A new dispatch cannot take over another run's unfinished draft: retry the original
-run, or discard its unpublished draft before starting again.
-This prevents packages from different canonical build runs from being mixed.
-
-[`ARCHITECTURE.md`](ARCHITECTURE.md#hosted-validation-and-delivery) owns staging,
-hosted validation, caches, and distribution boundaries.
-[`VERSION.md`](VERSION.md) owns compatibility and portable project fields.
+[`changelog/README.md`](changelog/README.md) owns release notes;
+[`VERSION.md`](VERSION.md) owns compatibility and immutable tags.
 
 The **Media cache** workflow seeds authored media for Serakki, Mini and the web
 project on `main`. Exact seed hits are lookup-only and download no media,
-dependencies or toolchain. Only default-branch entries are shared across release
-tags. Custom projects use manual Game validation and populate the same cache when
+dependencies or toolchain. Only default-branch entries are shared across CI runs. Custom projects use manual Game validation and populate the same cache when
 used.
 
 Original AVIF/Ogg bodies and required visual `.pack.avif` siblings are cached
@@ -407,14 +437,8 @@ stale-source fallback exists.
 
 The shared dependency action uses OS/architecture, toolchain, normalized lock and
 manifest including install policy. Only root application versions are ignored.
-Dependency warmers seed all four native platforms on `main`; test shards and release
-jobs restore without duplicate uploads.
-
-Release restores that exact authored media snapshot before Build. It prepares no
-image derivatives and transports no derivative cache. Config compilation,
-directory preparation and verification still run on every release. Each release
-project builds its game on one prepare runner; native packaging reuses exact
-handoffs.
+Dependency warmers seed all four native platforms on `main`; test shards restore
+without duplicate uploads.
 
 ## Landing inputs and demos
 

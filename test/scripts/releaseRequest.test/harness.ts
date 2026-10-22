@@ -37,6 +37,50 @@ export const createReleaseRequestHarnessFn = async () => {
 	await copyFile(resolve("Argcfile.sh"), join(root, "Argcfile.sh"));
 	await copyFile(resolve("test/scripts/releaseRequest.test/gh.mjs"), join(root, "bin/gh"));
 	await chmod(join(root, "bin/gh"), 0o755);
+	const realArgc = (
+		await execFileFn("which", [
+			"argc",
+		])
+	).stdout.trim();
+	await writeFile(
+		join(root, "bin/argc"),
+		`#!/usr/bin/env node
+const fs = require("node:fs");
+const { spawnSync } = require("node:child_process");
+const args = process.argv.slice(2);
+if (args[0] === "--argc-eval") {
+  const result = spawnSync(${JSON.stringify(realArgc)}, args, { stdio: "inherit" });
+  process.exit(result.status ?? 1);
+}
+fs.appendFileSync(".mock/build-calls.jsonl", JSON.stringify(args) + "\\n");
+const state = JSON.parse(fs.readFileSync(".mock/state.json", "utf8"));
+if (state.packageFails && args[0] === "package-docker" && args[1] === "windows") {
+  console.error("Package failed"); process.exit(42);
+}
+if (args[0] === "build-desktop") fs.writeFileSync(".mock/mode", args[2]);
+if (args[0].startsWith("package-")) {
+  const edition = fs.readFileSync(".mock/mode", "utf8") === "mini" ? "serakki-mini" : "serakki";
+  const [platform, extensions] = args[0] === "package-macos" ? ["macos-arm64", ["dmg", "zip"]]
+    : args[1] === "windows" ? ["windows-x64", ["exe", "zip"]] : ["linux-x64", ["AppImage"]];
+  fs.mkdirSync(".out/release", { recursive: true });
+  for (const extension of extensions) fs.writeFileSync(".out/release/" + edition + "-" + platform + "." + extension, "fixture installer");
+}
+`,
+		{
+			mode: 0o755,
+		},
+	);
+	await writeFile(
+		join(root, "bin/uname"),
+		'#!/bin/sh\ncase "$1" in -s) echo Darwin ;; -m) echo arm64 ;; *) exit 1 ;; esac\n',
+		{
+			mode: 0o755,
+		},
+	);
+	await writeFile(join(root, "bin/docker"), '#!/bin/sh\n[ "$1" = info ]\n', {
+		mode: 0o755,
+	});
+
 	await copyFile(
 		resolve("test/scripts/releaseRequest.test/editor.mjs"),
 		join(root, "bin/release editor.mjs"),
@@ -47,6 +91,7 @@ export const createReleaseRequestHarnessFn = async () => {
 const { spawnSync } = require("node:child_process");
 const { appendFileSync } = require("node:fs");
 appendFileSync(".mock/utility-calls.jsonl", JSON.stringify(process.argv.slice(2)) + "\\n");
+if (process.argv.includes("game-directory")) process.exit(0);
 const result = spawnSync(process.execPath, [
   ${JSON.stringify(resolve("node_modules/tsx/dist/cli.mjs"))},
   "--tsconfig", ${JSON.stringify(resolve("tsconfig.json"))},
@@ -138,6 +183,7 @@ process.exit(result.status ?? 1);
 	])
 		await writeFile(join(root, "changelog", `${tag}.md`), changelog);
 	await writeFile(join(root, ".mock/calls.jsonl"), "");
+	await writeFile(join(root, ".mock/build-calls.jsonl"), "");
 	await writeFile(join(root, ".mock/utility-calls.jsonl"), "");
 	await writeFile(join(root, ".mock/state.json"), "{}");
 	await gitFn("init", "-q", "-b", "main");

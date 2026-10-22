@@ -1,4 +1,4 @@
-import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
+import { mkdir, readFile, readdir, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import {
@@ -26,8 +26,8 @@ afterEach(async () => {
 	});
 });
 
-describe("repository hosted release request", () => {
-	it("commits a new saved changelog together with the version before tagging and dispatch", async () => {
+describe("local release preparation", () => {
+	it("commits a new saved changelog together with the version before tagging and building", async () => {
 		harness.releaseInput = "\n";
 		await releaseFn("1.2.4");
 		expect(await readFile(join(root, ".mock/editor-template.md"), "utf8")).toBe(
@@ -48,8 +48,11 @@ describe("repository hosted release request", () => {
 			changelog.trimEnd(),
 		);
 		expect((await gitFn("rev-parse", "v1.2.4^{commit}")).stdout.trim()).toBe(released);
-		expect((await gitFn("ls-remote", "origin", "refs/heads/main")).stdout).toContain(released);
-		expect(await callsFn()).toHaveLength(1);
+		expect((await gitFn("ls-remote", "origin", "refs/heads/main")).stdout).toContain(
+			harness.headSha,
+		);
+		expect(await callsFn()).toEqual([]);
+		expect(await readdir(join(root, ".out/release"))).toHaveLength(10);
 	});
 
 	it.each([
@@ -61,7 +64,7 @@ describe("repository hosted release request", () => {
 			"unanswered",
 			"",
 		],
-	])("keeps a %s draft without commit, tag, push or dispatch", async (_, input) => {
+	])("keeps a %s draft without a commit, tag or build", async (_, input) => {
 		harness.releaseInput = input;
 		const before = await harness.filesFn();
 		const result = releaseFn("1.2.4");
@@ -98,7 +101,7 @@ describe("repository hosted release request", () => {
 			},
 			1,
 		],
-	])("stops on %s before committing or publishing", async (_, state, code) => {
+	])("stops on %s before committing or building", async (_, state, code) => {
 		harness.releaseInput = "Y\n";
 		await writeFile(join(root, ".mock/state.json"), JSON.stringify(state));
 		await expect(releaseFn("1.2.4")).rejects.toMatchObject({
@@ -109,7 +112,7 @@ describe("repository hosted release request", () => {
 		expect(await callsFn()).toEqual([]);
 	});
 
-	it("rejects a committed directory at the changelog path before tag, push or dispatch", async () => {
+	it("rejects a committed directory at the changelog path before tagging or building", async () => {
 		const path = join(root, "changelog/v1.2.3.md");
 		await rm(path);
 		await mkdir(path);
@@ -129,71 +132,98 @@ describe("repository hosted release request", () => {
 	it.each([
 		"v1.2.3",
 		"v1.2.3-dev.1",
-	])("commits the existing notes and version for %s before hosted publication", async (tag) => {
-		const projectsBefore = await harness.filesFn([
-			...projectPaths,
-			...untouchedProjects,
-		]);
-		const result = await releaseFn(tag.slice(1));
-		const released = (await gitFn("rev-parse", "HEAD")).stdout.trim();
-		expect(released).not.toBe(harness.headSha);
-		expect((await gitFn("rev-parse", `${tag}^{commit}`)).stdout.trim()).toBe(released);
-		const manifest = JSON.parse(await readFile(join(root, "package.json"), "utf8"));
-		const lock = JSON.parse(await readFile(join(root, "package-lock.json"), "utf8"));
-		expect([
-			manifest.version,
-			lock.version,
-			lock.packages[""].version,
-		]).toEqual([
-			tag.slice(1),
-			tag.slice(1),
-			tag.slice(1),
-		]);
-		expect((await gitFn("log", "-1", "--format=%B")).stdout.trimEnd()).toBe(
-			changelog.trimEnd(),
-		);
-		expect((await gitFn("ls-remote", "--tags", "origin", `refs/tags/${tag}`)).stdout).toContain(
-			released,
-		);
-		for (const project of projectPaths) {
-			const original = JSON.parse(projectsBefore[project]?.toString() ?? "null");
-			const stamped = JSON.parse(await readFile(join(root, project), "utf8"));
-			expect(stamped).toEqual({
-				...original,
-				serakki: tag.slice(1),
-			});
-			expect(JSON.parse((await gitFn("show", `${tag}:${project}`)).stdout)).toEqual(stamped);
-		}
-		for (const project of untouchedProjects)
-			expect(await readFile(join(root, project))).toEqual(projectsBefore[project]);
-		expect(await callsFn(".mock/utility-calls.jsonl")).toEqual([
-			[
-				"src/serakki-utils/serakki-utils.ts",
-				"repository",
-				"stamp-projects",
-				"--repository",
-				".",
-				...projectPaths.flatMap((project) => [
+	])(
+		"commits the existing notes and version for %s before local artifact production",
+		async (tag) => {
+			const projectsBefore = await harness.filesFn([
+				...projectPaths,
+				...untouchedProjects,
+			]);
+			const result = await releaseFn(tag.slice(1));
+			const released = (await gitFn("rev-parse", "HEAD")).stdout.trim();
+			expect(released).not.toBe(harness.headSha);
+			expect((await gitFn("rev-parse", `${tag}^{commit}`)).stdout.trim()).toBe(released);
+			const manifest = JSON.parse(await readFile(join(root, "package.json"), "utf8"));
+			const lock = JSON.parse(await readFile(join(root, "package-lock.json"), "utf8"));
+			expect([
+				manifest.version,
+				lock.version,
+				lock.packages[""].version,
+			]).toEqual([
+				tag.slice(1),
+				tag.slice(1),
+				tag.slice(1),
+			]);
+			expect((await gitFn("log", "-1", "--format=%B")).stdout.trimEnd()).toBe(
+				changelog.trimEnd(),
+			);
+			expect((await gitFn("ls-remote", "--tags", "origin", `refs/tags/${tag}`)).stdout).toBe(
+				"",
+			);
+			for (const project of projectPaths) {
+				const original = JSON.parse(projectsBefore[project]?.toString() ?? "null");
+				const stamped = JSON.parse(await readFile(join(root, project), "utf8"));
+				expect(stamped).toEqual({
+					...original,
+					serakki: tag.slice(1),
+				});
+				expect(JSON.parse((await gitFn("show", `${tag}:${project}`)).stdout)).toEqual(
+					stamped,
+				);
+			}
+			for (const project of untouchedProjects)
+				expect(await readFile(join(root, project))).toEqual(projectsBefore[project]);
+			expect(
+				(await callsFn(".mock/utility-calls.jsonl")).filter((call) =>
+					call.includes("stamp-projects"),
+				),
+			).toEqual([
+				[
+					"src/serakki-utils/serakki-utils.ts",
+					"repository",
+					"stamp-projects",
+					"--repository",
+					".",
+					...projectPaths.flatMap((project) => [
+						"--project",
+						project,
+					]),
+				],
+			]);
+			expect(await callsFn()).toEqual([]);
+			expect(result.stdout).toContain("ready in");
+			expect((await readdir(join(root, ".out/release"))).sort()).toEqual(
+				[
+					"serakki",
+					"serakki-mini",
+				]
+					.flatMap((edition) => [
+						`${edition}-macos-arm64.dmg`,
+						`${edition}-macos-arm64.zip`,
+						`${edition}-windows-x64.exe`,
+						`${edition}-windows-x64.zip`,
+						`${edition}-linux-x64.AppImage`,
+					])
+					.sort(),
+			);
+			expect(
+				(await callsFn(".mock/build-calls.jsonl")).filter(
+					(call) => call[0] === "build-game",
+				),
+			).toEqual([
+				[
+					"build-game",
 					"--project",
-					project,
-				]),
-			],
-		]);
-		const calls = await callsFn();
-		expect(calls).toHaveLength(1);
-		expect(calls[0]).toEqual(
-			expect.arrayContaining([
-				"api",
-				"POST",
-				"repos/marek-hanzal/serakki/actions/workflows/release.yml/dispatches",
-				"X-GitHub-Api-Version: 2026-03-10",
-				`ref=${tag}`,
-				`inputs[release_tag]=${tag}`,
-				".workflow_run_id",
-			]),
-		);
-		expect(result.stdout).toContain("https://github.com/marek-hanzal/serakki/actions/runs/999");
-	});
+					"game/serakki",
+				],
+				[
+					"build-game",
+					"--project",
+					"game/serakki-mini",
+				],
+			]);
+		},
+	);
 
 	it("refuses an existing immutable tag at another commit", async () => {
 		await gitFn("tag", "v1.2.3-dev.1");
@@ -222,54 +252,52 @@ describe("repository hosted release request", () => {
 		expect(await callsFn()).toEqual([]);
 	});
 
-	it("retries dispatch after failure without moving the already pushed tag", async () => {
+	it("retries failed packaging without moving the local release tag", async () => {
 		await writeFile(
 			join(root, ".mock/state.json"),
 			JSON.stringify({
-				dispatchFails: true,
+				packageFails: true,
 			}),
 		);
-		await expect(releaseFn()).rejects.toThrow("Workflow dispatch failed");
+		await expect(releaseFn()).rejects.toThrow("Package failed");
 		const released = (await gitFn("rev-parse", "HEAD")).stdout.trim();
 		expect((await gitFn("rev-parse", "v1.2.3-dev.1^{commit}")).stdout.trim()).toBe(released);
 		await writeFile(join(root, ".mock/state.json"), "{}");
 		await releaseFn();
 		expect((await gitFn("rev-parse", "v1.2.3-dev.1^{commit}")).stdout.trim()).toBe(released);
 		expect((await gitFn("rev-parse", "HEAD")).stdout.trim()).toBe(released);
-		expect(await callsFn()).toHaveLength(2);
+		expect(await callsFn()).toEqual([]);
+		expect(await readdir(join(root, ".out/release"))).toHaveLength(10);
 	});
 
 	it.each([
 		"malformed manifest",
 		"failed npm write",
-	])(
-		"restores every versioned file after a %s without tagging or dispatching",
-		async (failure) => {
-			if (failure === "malformed manifest") {
-				await writeFile(join(root, "game/third-game/project.json"), "{broken JSON");
-				await commitFn();
-			} else {
-				await writeFile(
-					join(root, ".mock/state.json"),
-					JSON.stringify({
-						npmVersionFails: true,
-					}),
-				);
-			}
-			const before = await harness.filesFn([
-				...projectPaths,
-				...untouchedProjects,
-				"package.json",
-				"package-lock.json",
-			]);
-			await expect(releaseFn()).rejects.toThrow();
-			expect(await harness.filesFn(Object.keys(before))).toEqual(before);
-			expect((await gitFn("rev-parse", "HEAD")).stdout.trim()).toBe(harness.headSha);
-			expect((await gitFn("status", "--porcelain")).stdout).toBe("");
-			expect((await gitFn("tag", "--list")).stdout).toBe("");
-			expect(await callsFn()).toEqual([]);
-		},
-	);
+	])("restores every versioned file after a %s without tagging or building", async (failure) => {
+		if (failure === "malformed manifest") {
+			await writeFile(join(root, "game/third-game/project.json"), "{broken JSON");
+			await commitFn();
+		} else {
+			await writeFile(
+				join(root, ".mock/state.json"),
+				JSON.stringify({
+					npmVersionFails: true,
+				}),
+			);
+		}
+		const before = await harness.filesFn([
+			...projectPaths,
+			...untouchedProjects,
+			"package.json",
+			"package-lock.json",
+		]);
+		await expect(releaseFn()).rejects.toThrow();
+		expect(await harness.filesFn(Object.keys(before))).toEqual(before);
+		expect((await gitFn("rev-parse", "HEAD")).stdout.trim()).toBe(harness.headSha);
+		expect((await gitFn("status", "--porcelain")).stdout).toBe("");
+		expect((await gitFn("tag", "--list")).stdout).toBe("");
+		expect(await callsFn()).toEqual([]);
+	});
 
 	it("refuses a missing tracked project manifest in a sparse checkout", async () => {
 		const missing = "game/third-game/project.json";
@@ -292,7 +320,7 @@ describe("repository hosted release request", () => {
 		"feature branch",
 		"dirty checkout",
 		"invalid version",
-	])("rejects a %s before changing release files or publishing", async (reason) => {
+	])("rejects a %s before changing release files or building", async (reason) => {
 		if (reason === "feature branch") await gitFn("switch", "-qc", "work-in-progress");
 		if (reason === "dirty checkout")
 			await writeFile(join(root, "game/third-game/project.json"), "unfinished user edit");

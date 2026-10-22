@@ -144,6 +144,32 @@ verify_macos_application() {
 	fi
 }
 
+export_release_artifacts() (
+	local platform="$1" architecture="$2" edition=serakki runtime extension artifact destination
+	local -a artifacts sources=()
+	shift 2
+	runtime=$(compiled_desktop_mode) || return $?
+	if [[ "$runtime" == mini ]]; then edition=serakki-mini; fi
+	shopt -s nullglob
+	for extension in "$@"; do
+		artifacts=(.out/desktop/release/*."$extension")
+		if [[ "${#artifacts[@]}" != 1 ]] || [[ ! -s "${artifacts[0]}" ]]; then
+			printf 'Expected exactly one nonempty %s installer.\n' "$extension" >&2
+			return 1
+		fi
+		sources+=("${artifacts[0]}")
+	done
+	mkdir -p .out/release
+	for artifact in "${sources[@]}"; do
+		destination=".out/release/$edition-$platform-$architecture.${artifact##*.}"
+		if ! { cp "$artifact" "$destination.tmp" && mv -f "$destination.tmp" "$destination"; }; then
+			rm -f "$destination.tmp"
+			return 1
+		fi
+		printf 'Prepared artifact: %s\n' "$destination"
+	done
+)
+
 package_macos_artifacts() {
 	electron-builder \
 		--config electron-builder.yml \
@@ -151,16 +177,20 @@ package_macos_artifacts() {
 		--arm64 \
 		--publish never
 	verify_macos_application .out/desktop/release/mac-arm64/Serakki.app
+	export_release_artifacts macos arm64 dmg zip
 }
 
 package_windows_artifacts() {
+	local architecture="${1:-x64}" unpacked=win-unpacked
+	if [[ "$architecture" == arm64 ]]; then unpacked=win-arm64-unpacked; fi
 	bundled_game_directory >/dev/null
 	electron-builder \
 		--config electron-builder.yml \
 		--win \
-		--x64 \
+		"--$architecture" \
 		--publish never
-	verify_packaged_games .out/desktop/release/win-unpacked/resources/game
+	verify_packaged_games ".out/desktop/release/$unpacked/resources/game"
+	export_release_artifacts windows "$architecture" exe zip
 }
 
 package_linux_artifacts() {
@@ -177,6 +207,7 @@ package_linux_artifacts() {
 		"--$architecture" \
 		--publish never
 	verify_packaged_games ".out/desktop/release/$unpacked/resources/game"
+	export_release_artifacts linux "$architecture" AppImage
 }
 
 # @cmd Install exact JavaScript dependencies and available host provider releases
@@ -242,19 +273,23 @@ translations_check() {
 	run_repo_utils translations check --repository . --source src/translation
 }
 
-# @cmd Prepare and tag a release, then request hosted builds and publication
-# @flag --wait Wait for the entire hosted release and return its result
+# @cmd Prepare a local version/commit/tag and build all release installers
 # @arg version! Release version without v, for example 0.5.3
 release() {
-	local version ref commit repo remote_tag run_id notes answer project
+	local version ref commit notes answer project mode
 	local -a release_files=(package.json package-lock.json)
+	local -a stage_arguments
 	version=$argc_version
 	ref="v$version"
-	repo=marek-hanzal/serakki
 	if [[ ! "$version" =~ ^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)(-[0-9A-Za-z-]+(\.[0-9A-Za-z-]+)*)?$ ]]; then
 		echo "Expected a release version without v, such as 0.5.3 or 0.5.3-dev.1." >&2
 		return 1
 	fi
+	if [[ "$(uname -s)_$(uname -m)" != Darwin_arm64 ]]; then
+		echo 'Local releases require an Apple Silicon Mac.' >&2
+		return 1
+	fi
+	docker info >/dev/null || return $?
 	commit=$(git rev-parse HEAD)
 	if [[ "$(git symbolic-ref --short HEAD)" != main || -n "$(git status --porcelain)" ]]; then
 		echo "Start a release from a clean main checkout." >&2
@@ -286,15 +321,6 @@ release() {
 		echo "Missing release changelog: $notes" >&2
 		return 1
 	fi
-	git fetch --no-tags origin main
-	if ! git merge-base --is-ancestor origin/main "$commit"; then
-		echo "Local main must include origin/main before releasing." >&2
-		return 1
-	fi
-	remote_tag=$(git ls-remote --refs origin "refs/tags/$ref")
-	if [[ -n "$remote_tag" ]]; then
-		git fetch --no-tags origin "refs/tags/$ref:refs/tags/$ref"
-	fi
 	if git show-ref --verify --quiet "refs/tags/$ref" && [[ "$(git rev-parse "$ref^{commit}")" != "$commit" ]]; then
 		echo "Existing tag $ref points to another commit; release tags are immutable." >&2
 		return 1
@@ -315,18 +341,25 @@ release() {
 	if ! git show-ref --verify --quiet "refs/tags/$ref"; then
 		git tag "$ref" "$commit"
 	fi
-	git push --atomic origin HEAD:refs/heads/main "refs/tags/$ref:refs/tags/$ref"
-	run_id=$(gh api --method POST "repos/$repo/actions/workflows/release.yml/dispatches" \
-		-H 'X-GitHub-Api-Version: 2026-03-10' \
-		-f "ref=$ref" -f "inputs[release_tag]=$ref" --jq '.workflow_run_id')
-	if [[ ! "$run_id" =~ ^[1-9][0-9]*$ ]]; then
-		echo "GitHub did not return a release run ID." >&2
+	rm -rf .out/release
+	argc build-game --project game/serakki || return $?
+	argc build-game --project game/serakki-mini || return $?
+	for mode in game mini; do
+		project=serakki
+		if [[ "$mode" == mini ]]; then project=serakki-mini; fi
+		argc build-desktop --mode "$mode" --skip-game || return $?
+		stage_arguments=(game-directory stage "$PWD/game/$project/build" --output .out/desktop/game)
+		if [[ "$mode" == game ]]; then stage_arguments+=(--additional "$PWD/game/serakki-mini/build"); fi
+		run_repo_utils "${stage_arguments[@]}" || return $?
+		argc package-macos || return $?
+		argc package-docker windows || return $?
+		argc package-docker linux || return $?
+	done
+	if [[ "$(git rev-parse HEAD)" != "$commit" || -n "$(git status --porcelain)" ]]; then
+		echo 'Checkout changed during release; discard the outputs and retry from the release commit.' >&2
 		return 1
 	fi
-	echo "Release requested: https://github.com/$repo/actions/runs/$run_id"
-	if [[ "${argc_wait:-0}" == 1 ]]; then
-		gh run watch "$run_id" --repo "$repo" --exit-status
-	fi
+	printf 'Release %s ready in %s/.out/release/\n' "$ref" "$PWD"
 }
 
 # Release starts clean; Git owns rollback of the version/stamp preparation.
@@ -541,10 +574,16 @@ package-macos() {
 	package_macos_artifacts
 }
 
-# @cmd Verify and package the prepared application as Windows x64 artifacts
+# @cmd Verify and package the prepared application as Windows artifacts
+# @option --arch <ARCH> Windows architecture: x64 or arm64 (defaults to x64)
 package-windows() {
+	local architecture="${argc_arch:-x64}"
+	case "$architecture" in
+		x64 | arm64) ;;
+		*) echo 'Expected Windows architecture: x64 or arm64.' >&2; return 2 ;;
+	esac
 	prepare_package
-	package_windows_artifacts
+	package_windows_artifacts "$architecture"
 }
 
 # @cmd Verify and package the prepared application as Linux AppImage artifacts
@@ -558,6 +597,33 @@ package-linux() {
 	prepare_package
 	package_linux_artifacts "$architecture"
 }
+
+# @cmd Package the prepared application for Windows or Linux in pinned Docker/Wine
+# @option --arch <ARCH> Target architecture: x64 or arm64 (defaults to x64)
+# @arg platform! <PLATFORM> Target platform: windows or linux
+package-docker() (
+	local platform="$argc_platform" architecture="${argc_arch:-x64}" runtime image
+	case "$platform" in
+		windows | linux) ;;
+		*) echo 'Expected Docker platform: windows or linux.' >&2; return 2 ;;
+	esac
+	case "$architecture" in
+		x64 | arm64) ;;
+		*) echo 'Expected target architecture: x64 or arm64.' >&2; return 2 ;;
+	esac
+	assert_desktop
+	runtime=$(compiled_desktop_mode) || return $?
+	bundled_game_directory >/dev/null
+	run_repo_utils game-directory verify .out/desktop/game --runtime "$runtime"
+	docker info >/dev/null
+	mkdir -p .out/release
+	image=$(docker build --quiet --platform linux/amd64 --file electron/builder/Dockerfile .)
+	docker run --rm --platform linux/amd64 \
+		--mount "type=bind,source=$PWD/.out/release,target=/project/.out/release" \
+		--volume serakki-electron-cache:/root/.cache/electron \
+		--volume serakki-builder-cache:/root/.cache/electron-builder \
+		"$image" argc "package-$platform" --arch "$architecture"
+)
 
 prepare_website() {
 	unset SERAKKI_PREMIUM_KEY SERAKKI_CATALOG_STORAGE SERAKKI_CATALOG_PUBLICATION_STORAGE

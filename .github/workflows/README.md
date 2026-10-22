@@ -16,34 +16,16 @@ commits and package compatibility. Keep current behavior separate from the dated
 | [Game](game.yml) | Development-branch pushes for bundled project or compiler inputs; manual dispatch | 1 Linux job. Push validates Serakki then Mini sequentially. Dispatch validates exactly the selected project. Current config and typed resource references are checked; no game output is built. |
 | [Dependencies](dependencies.yml) | Relevant dependency/toolchain changes on `main`; manual dispatch | 4 warmers: Linux x64/arm64, macOS arm64, Windows x64. Exact hits use lookup only. |
 | [Media cache](media-cache.yml) | Relevant media/source-action changes on `main`; manual dispatch | 3 Linux warmers: Serakki, Mini, Web. All seed exact authored media, including visual pack siblings; no image processing runs. Custom projects populate original-media cache when used. |
-| [Release](release.yml) | Explicit dispatch with an existing immutable tag, normally through `argc release` | 13: one plan, two compile/build prepare jobs, eight native packaging cells, source publication, public Mini publication. Development versions follow the complete release path. |
 
 Development branches own source/test/platform validation. macOS and Windows select
 the Vitest `platform` project through `argc test --project platform`; Linux shards
-run every project once. `main` seeds caches;
-Release verifies the immutable tag against package/lock versions and all tracked
-`game/*/project.json` writer stamps before creating its draft. This metadata check
-is read-only; hosted jobs never stamp or repair source versions. It then builds,
-packages and publishes without rerunning or waiting for branch gates. Tag pushes alone do not start Release.
-Web publication runs locally through `argc deploy dev|prod`, independently from
-game releases. GitHub Pages and the Website deployment workflow are retired.
-
-Release preparation restores the selected game and authored `game/serakki-web`
-source through the same original-media cache action. It compiles each application
-mode once and creates fresh canonical game directories. Native jobs consume exact compiled application and game directory handoffs from
-that run's unpublished release draft. They stage the transferred game directories
-through the repository utility and run `package-*` against the prepared inputs;
-packaging verifies the bundle and never invokes application or game compilation.
-Publication verifies the complete installer matrix,
-deletes internal handoffs, then publishes 12 installers in the source repository.
-Public Mini verifies and publishes the same six Mini installer bytes. Run ownership,
-integrity checks and immutable published assets remain mandatory.
-`build-desktop --mode <mode> --skip-game` compiles each application mode once;
-`build-game --project <path>` builds each canonical game once. Native packaging
-reuses these exact transferred trees, with an explicit runtime for staging and
-compiled metadata for packaging admission.
-Release uses no uploaded Actions artifacts; GitHub Releases own game delivery and
-Bunny owns static web delivery. Draft assets still carry real storage and transfer work.
+run every project once. `main` seeds caches. Desktop release is local-only through
+`argc release <version>` on an Apple Silicon Mac; no Release workflow remains.
+The command prepares the local version/commit/tag and produces ten final installers
+in `.out/release/` using native macOS and Docker Windows/Linux packaging.
+[`DEVELOPMENT.md`](../../DEVELOPMENT.md#release) owns that recipe. Web publication
+runs locally through `argc deploy dev|prod`. GitHub Pages and the Website deployment
+workflow are retired. The dated measurements below describe their original runs.
 
 ## Cache rules
 
@@ -58,7 +40,7 @@ gates do not install or run a separate Terraform validation pipeline.
 
 | Cache | Identity and invalidation | Restore and save policy |
 | --- | --- | --- |
-| [Installed dependencies](../actions/dependencies/action.yml) | `node-modules-<OS>-<arch>-<fingerprint>`. Fingerprint includes normalized manifest/lock, `mise.toml`, the setup action and [normalizer](../actions/dependencies/fingerprint.mjs). Only `package.json.version`, lock root version and lock root-package version are ignored. Dependency versions, install scripts/policy, sorted dependency patch paths/bytes and vendored package archives remain inputs. | Exact restore only. Miss runs `argc install`. Warmers probe without downloading. Test shards and release jobs use `save: false`, avoiding duplicate dependency/toolchain uploads. |
+| [Installed dependencies](../actions/dependencies/action.yml) | `node-modules-<OS>-<arch>-<fingerprint>`. Fingerprint includes normalized manifest/lock, `mise.toml`, the setup action and [normalizer](../actions/dependencies/fingerprint.mjs). Only `package.json.version`, lock root version and lock root-package version are ignored. Dependency versions, install scripts/policy, sorted dependency patch paths/bytes and vendored package archives remain inputs. | Exact restore only. Miss runs `argc install`. Warmers probe without downloading. Test shards use `save: false`, avoiding duplicate dependency/toolchain uploads. |
 | [Toolchain](../actions/dependencies/action.yml) | `mise-<OS>-<arch>-<hash>` binds root `mise.toml` and the setup action explicitly. | Consumers set up mise before restoring `node_modules`. A warm dependency warmer skips both. The explicit key and order prevent restored dependencies' mise files from affecting toolchain discovery/cache identity. |
 | [Original media](../actions/game-source/action.yml) | `source-media-<project>-<hash>` binds Git path, mode and blob identities of flat Artwork/Images originals and `.pack.avif` siblings plus Music/SFX Ogg bodies. Edit, rename or deletion invalidates the project snapshot. | Exact restore only. Small JSON, sidecars, Notes and other metadata always come from the selected Git checkout. Miss fetches/saves untouched bodies before generated output or version stamping. Warm lookup skips downloading cached bodies. |
 
