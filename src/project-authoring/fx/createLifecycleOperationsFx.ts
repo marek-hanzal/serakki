@@ -1,6 +1,15 @@
 import { match, P } from "ts-pattern";
 import { createId } from "@paralleldrive/cuid2";
-import { Effect, FileSystem, Path, PlatformError, type Semaphore } from "effect";
+import {
+	Cause,
+	Effect,
+	FileSystem,
+	Option,
+	Path,
+	PlatformError,
+	Result,
+	type Semaphore,
+} from "effect";
 
 import type { createMemoryProjectRepositoryFx } from "~/project-authoring/fx/createMemoryProjectRepositoryFx";
 import type { createProjectAutosaveFx } from "~/project-authoring/fx/createProjectAutosaveFx";
@@ -24,6 +33,7 @@ import { createProjectPathsFx } from "~/project-authoring/fx/createProjectPathsF
 import type { ProjectCatalog } from "~/project-authoring/type/ProjectCatalog";
 import { readProjectFilesFx } from "~/project-authoring/fx/readProjectFilesFx";
 import { withProjectLockFx } from "~/project-authoring/fx/withProjectLockFx";
+import { readExactCauseFailureFn } from "~/application-diagnostics/fn/readExactCauseFailureFn";
 
 const errorFn = (operation: ProjectRepositoryOperation, message: string, cause?: unknown) =>
 	cause instanceof ProjectRepositoryError && cause.operation === operation
@@ -182,7 +192,15 @@ export const createLifecycleOperationsFx = Effect.fn("createLifecycleOperationsF
 					? undefined
 					: yield* state.paths.artworkFileFx(iconUid).pipe(
 							Effect.flatMap(createVisualThumbnailFx),
-							Effect.catch(() => Effect.succeed(undefined)),
+							Effect.catchCause((cause) => {
+								if (Option.isSome(readExactCauseFailureFn(cause)))
+									return Effect.succeed(undefined);
+								const error = Cause.findError(cause);
+								// Mixed failures stay fatal across the catalog and transport's typed recovery.
+								return Result.isFailure(error)
+									? Effect.failCause(error.failure)
+									: Effect.die(cause);
+							}),
 						);
 			return {
 				type: "valid" as const,

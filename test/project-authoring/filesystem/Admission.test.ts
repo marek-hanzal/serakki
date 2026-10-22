@@ -1,7 +1,10 @@
 import { access, readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
-import { Effect } from "effect";
+import { Cause, Effect, Exit } from "effect";
 import { afterEach, describe, expect, it } from "vitest";
+import { ProjectSchema } from "~/game-config-source/schema/ProjectSchema";
+import { ImageProcessing } from "~/image-processing/service/ImageProcessing";
+import { ImageProcessingError } from "~/image-processing/error/ImageProcessingError";
 
 import {
 	createProjectTestHarness,
@@ -16,6 +19,64 @@ afterEach(async () => {
 });
 
 describe("filesystem Studio project admission", () => {
+	it("omits an ordinary icon rejection but retains its complete mixed Cause without changing the project", async () => {
+		harness = await createProjectTestHarness("serakki-project-icon-");
+		const root = await harness.createExternalProject();
+		const target = join(root, "project.json");
+		const source = ProjectSchema.parse(JSON.parse(await readFile(target, "utf8")));
+		source.config.resources.icon = "item-water";
+		await writeFile(target, JSON.stringify(source));
+		const repository = await harness.openRepository();
+		const opened = await Effect.runPromise(
+			repository.openProjectFx({
+				root,
+			}),
+		);
+		const before = await readFile(target, "utf8");
+		const catalogBefore = await readFile(harness.catalogPath, "utf8");
+		const failure = new ImageProcessingError({
+			message: "Icon could not be decoded.",
+		});
+		const defect = new Error("Icon worker cleanup failed.");
+		let cause = Cause.fail(failure);
+		const listFx = repository.listProjectsFx.pipe(
+			Effect.provideService(ImageProcessing, {
+				processFx: () => Effect.failCause(cause),
+			}),
+		);
+		const candidates = await Effect.runPromise(listFx);
+		expect(candidates).toEqual([
+			expect.objectContaining({
+				type: "valid",
+				project: expect.objectContaining({
+					projectId: opened.projectId,
+				}),
+			}),
+		]);
+		expect(candidates[0]).not.toHaveProperty("iconUrl");
+		cause = Cause.combine(Cause.combine(cause, Cause.die(defect)), Cause.interrupt(601));
+		const exit = await Effect.runPromiseExit(listFx);
+		if (Exit.isSuccess(exit)) throw new Error("Mixed icon failure was hidden.");
+		expect(exit.cause.reasons).toHaveLength(1);
+		const fatal = exit.cause.reasons[0];
+		if (!Cause.isDieReason(fatal) || !Cause.isCause(fatal.defect))
+			throw new Error("Mixed icon Cause was reduced to a typed failure.");
+		expect(fatal.defect.reasons).toMatchObject(
+			cause.reasons.map(({ annotations: _, ...reason }) => reason),
+		);
+		expect(fatal.defect.reasons.find(Cause.isFailReason)?.error).toBe(failure);
+		expect(fatal.defect.reasons.find(Cause.isDieReason)?.defect).toBe(defect);
+		expect(await readFile(target, "utf8")).toBe(before);
+		expect(await readFile(harness.catalogPath, "utf8")).toBe(catalogBefore);
+		expect(await Effect.runPromise(repository.readProjectFx(opened.projectId))).toEqual(opened);
+		expect(await Effect.runPromise(repository.listProjectsFx)).toEqual([
+			expect.objectContaining({
+				type: "valid",
+				iconUrl: expect.stringMatching(/^data:image\/png;base64,/),
+			}),
+		]);
+	});
+
 	it("keeps healthy projects available while a malformed catalog rebuild preserves an invalid root", async () => {
 		harness = await createProjectTestHarness("serakki-project-admission-");
 		const repository = await harness.openRepository();
