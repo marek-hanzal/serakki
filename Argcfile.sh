@@ -1091,7 +1091,7 @@ deploy-downloads() (
 	_infra_app_exec "$environment" "${arguments[@]}"
 )
 
-# @cmd Refresh public game catalog JSONs from current storage packs and purge their exact CDN URLs
+# @cmd Refresh public game catalogs outside deployment; Terraform already owns normal deployment publication
 # @arg environment! Workspace configured in infra/workspace.json
 game-catalog-refresh() (
 	local environment _infra_dir _infra_bucket _infra_region _infra_key _infra_zone_id command

@@ -1,6 +1,6 @@
 # Distribution catalog
 
-Explicit refresh and cloud Game read current Bunny manifests with a process-local
+Terraform, explicit maintenance refresh and cloud Game read current Bunny manifests with a process-local
 cache of root directories. Hub reads the explicitly published public snapshot;
 there is no SQL projection or background synchronization. A CDN URL identifies a configured storage
 source; its host spelling does not identify a channel.
@@ -13,6 +13,7 @@ source; its host spelling does not identify a channel.
 | [readStorageGamePackFx](fx/readStorageGamePackFx.ts) | Bounded decoding of one trusted current manifest with its actual byte hash, shared by discovery and exact Game reads. |
 | [createStoragePackCatalogFx](fx/createStoragePackCatalogFx.ts) | Exact trusted CDN-to-storage bindings, private read-only clients and one-hour successful directory caches shared by Hub projections and Game reads. Unconfigured roots fail before I/O. Exact project reads bypass listing. |
 | [readHttpPackCatalogFx](fx/readHttpPackCatalogFx.ts) | Credential-free browser read of `catalog/games.json`, bounded cancellation and exact-source DTO admission. |
+| [writePackCatalogArtifactFx](fx/writePackCatalogArtifactFx.ts) | Deployment-only read admission and deterministic local artifact; no cloud writes. |
 | [refreshStoragePackCatalogFx](fx/refreshStoragePackCatalogFx.ts) | Fresh per-call reads admit all configured sources before direct S3 snapshot publication. |
 | [purgePackCatalogFx](fx/purgePackCatalogFx.ts) | CLI-only account authority purges exact published snapshot URLs after uploads settle. |
 | [consumePackCatalogRefreshLimitFx](fx/consumePackCatalogRefreshLimitFx.ts) | One persisted anonymous request budget across all API instances: one attempt per five minutes. |
@@ -46,11 +47,20 @@ explicit refresh or document retirement invalidates that cache. Source identity
 must match the requested CDN root. No account cookie or authenticated fetch is
 sent to these public files.
 
-`argc game-catalog-refresh <workspace>` reads fresh storage with the existing
-reader, admits every source before any upload, writes one `catalog/games.json`
-per source, then requests exact URL purges. This is a manual snapshot: run it
-after deployment or other pack publication/removal. Failures exit; rerun the
-command. `POST /api/catalog/refresh` exposes the same fresh publication operation
+Terraform's [game-catalog graph](../../infra/app/game-catalog.tf) reads each
+actual storage channel after its managed manifests settle. The reader includes
+all current packs, including Community content outside the compiler inputs, and
+admits the expected channel before writing a disposable local card artifact.
+Producer/schema and API artifact revisions keep code changes in these inputs.
+Titles sort by code point with exact project ID as the tie-break, independent of
+listing order and host locale. All three admissions precede any S3 Sync upload;
+exact native retryable purges precede application HTML. Failed reads, uploads or
+purges fail deployment. Stable bytes/configuration and no remote drift request no
+writes or purges. No manual post-deploy refresh is required.
+
+`argc game-catalog-refresh <workspace>` remains an explicit maintenance operation
+for out-of-band pack publication/removal. It reads all sources before any upload,
+then requests exact URL purges. Failures exit; rerun the command. `POST /api/catalog/refresh` exposes the same fresh publication operation
 without account admission. It accepts no source, account or storage configuration
 from the request. One atomic PostgreSQL UPSERT in the existing pre-auth `auth.rate`
 table admits one global attempt per five minutes across callers and API instances.
@@ -64,7 +74,7 @@ CLI remains outside this public endpoint budget.
 Terraform supplies `SERAKKI_CATALOG_PUBLICATION_STORAGE` only to the API runtime.
 These write bindings exclude private user storage; the separate Game configuration
 remains read-only. The API publishes without purge and receives no Bunny management
-key. Only the CLI performs exact purges after uploads. Failure stops the request;
+key. Terraform and the maintenance CLI perform exact purges after uploads. Failure stops the request;
 rerun it. There is no automatic retry, rollback or background refresh. JSON uses
 five-minute edge and one-minute browser freshness; an open Hub also retains its
 existing five-minute document cache. Neither publication nor purge invalidates
@@ -82,7 +92,7 @@ The full current manifest owns the published game. There is one mutable
 Publication settles project-scoped `assets/<body-hash>.avif|ogg` and public covers
 before making current manifests discoverable, then invalidates metadata and
 removes obsolete project assets. Already acquired clients may need a refresh.
-Removing a current manifest removes that game on the next operator refresh. The landing
+Removing a current manifest removes that game on the next deployment or explicit maintenance refresh. The landing
 producer uses reserved `site/<project>/pack.json`, with no root game manifest.
 
 `catalog/` owns public cover art with flat delivered-body SHA-256 AVIF

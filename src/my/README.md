@@ -229,8 +229,8 @@ A synchronization failure remains visible and preserves the previous SQL snapsho
 A subsequent SQL read failure accepts no browser value and does not roll back the completed synchronization. Last-waiter cancellation interrupts
 the shared Effect read. There is no generic query client or query-options layer.
 
-Terraform publishes applied Stripe offers to CDN `catalog/stripe.json`; the
-manual game-catalog refresh publishes `catalog/games.json` at each source root.
+Terraform publishes applied Stripe offers to CDN `catalog/stripe.json` and
+current storage game cards to `catalog/games.json` at each source root.
 These static projections supply products, versions and covers using exact pack
 identity and channel. Personal ownership reads the current account-scoped SQL entitlement snapshot through the API. Pack discovery neither creates an offer nor starts Checkout. Expected provider/source
 failures remain independent, retain other available data, and never become empty

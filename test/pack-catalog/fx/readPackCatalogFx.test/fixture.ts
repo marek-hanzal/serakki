@@ -10,10 +10,13 @@ const escapeXmlFn = (value: string) =>
 export async function createFixtureFn() {
 	const files = new Map<string, string>();
 	const requests: string[] = [];
+	const methods: string[] = [];
 	const denied = new Set<string>();
+	let reverseListings = false;
 	const server = createServer((request, response) => {
 		const url = new URL(request.url ?? "/", "http://storage.test");
 		requests.push(url.pathname + url.search);
+		methods.push(request.method ?? "");
 		if (url.searchParams.get("list-type") === "2") {
 			const roots = [
 				...new Set(
@@ -24,6 +27,7 @@ export async function createFixtureFn() {
 						.map((key) => `${key.split("/")[0]}/`),
 				),
 			].sort();
+			if (reverseListings) roots.reverse();
 			const offset = Number(url.searchParams.get("continuation-token") ?? "0");
 			const root = roots[offset];
 			const more = offset + 1 < roots.length;
@@ -56,7 +60,11 @@ export async function createFixtureFn() {
 	return {
 		files,
 		requests,
+		methods,
 		denied,
+		reverseListingsFn: () => {
+			reverseListings = true;
+		},
 		endpoint: `http://127.0.0.1:${address.port}`,
 		closeFn: async () => {
 			server.closeAllConnections();

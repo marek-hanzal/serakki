@@ -46,11 +46,15 @@ Build may repeat on every plan. With deterministic output bytes, unchanged confi
 
 [`infra/README.md`](infra/README.md) owns Terraform, SOPS, pinned providers and workspace configuration. To add `beta`, first provide its complete `infra/workspace.json` entry with explicit origins, DNS, Neon organization and other deployment settings; `argc deploy beta` then requests its own keys and initializes the workspace. An unknown workspace fails before secret or cloud access and lists available configured names. Setup never clones another workspace's configuration or credentials. The dev deployment is the hosted verification environment. Cloud Game reads current admitted packs from trusted S3 sources; Hub reads public static catalogue snapshots. PostgreSQL has no game catalog, publication candidate or storage index. Game content changes require no compiled API catalog or SQL activation.
 
-Terraform publishes active Stripe offers to Bunny after applying Stripe Products.
-After the first deploy and whenever game packs change, run
-`argc game-catalog-refresh <workspace>` to read current storage, upload public
-per-source `catalog/games.json` and request exact purges. This command does not
-build or call Neon. It stops on failure; rerun it. Personal licenses remain live
+Terraform publishes active Stripe offers after applying Stripe Products and generates
+each `catalog/games.json` from all current packs in its actual storage channel,
+including Community. Changed managed manifests settle before generation; all three
+channels must admit before any card upload. S3 Sync owns exact artifact hashes and
+native retryable URL purges complete before application HTML publication. A failed
+read, upload or purge fails deployment; stable bytes and no remote drift request no
+writes or purges. No separate post-deploy command is required.
+`argc game-catalog-refresh <workspace>` remains an explicit maintenance operation
+for out-of-band pack changes, without building or calling Neon. Personal licenses remain live
 through the authenticated API. Open `POST /api/catalog/refresh` also publishes
 the same JSONs without purge. It admits one global attempt per five minutes,
 returns429 with `Retry-After: 300` for excess attempts and uses current CDN freshness. See [catalogue publication](infra/README.md#public-catalogue-publication).

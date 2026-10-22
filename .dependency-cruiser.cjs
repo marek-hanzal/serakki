@@ -41,7 +41,7 @@ module.exports = {
 					"^src/serakki-cli/serakki[.]ts$",
 					"^electron/(?:main|preload)/index[.]ts$",
 					"^electron/builder/beforeBuild[.]mjs$",
-					"^infra/(?:build|downloads|app/stripe-catalog)[.]mjs$",
+					"^infra/(?:build|downloads|app/(?:stripe-catalog|game-catalog))[.]mjs$",
 					"^[.]github/actions/dependencies/fingerprint[.]mjs$",
 					"^src/serakki-utils/serakki-utils[.]ts$",
 					"^src/database-migration/script/migrate[.]ts$",

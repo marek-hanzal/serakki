@@ -48,7 +48,7 @@ One-time purchases produce our current per-account entitlements from these nativ
 attachments. Open and won disputes retain access; a final lost dispute or any refund invalidates
 that purchase. Only currently granted Features are stored as entitlements. Another valid source may
 still grant the same Feature. This model does not require subscriptions.
-Hosted Game checks live SQL before protected manifest reads and directory-grant issuance or renewal. Studio checks before entry and private file/media grants. Save grants require the corresponding runtime; shared account preferences require only account admission. Already issued grants keep their existing expiry. Desktop downloads check the current `desktop-mini` or `desktop-serakki` SQL Feature before issuing a destination. The server records the user, canonical CDN URL, reported source page and database time before returning it. Mini uses its public CDN object; Serakki receives an exact-file one-hour signed URL.
+Hosted Game checks live SQL before protected manifest reads and directory-grant issuance or renewal. Studio checks before entry and private file/media grants. Save grants require the corresponding runtime; shared account preferences require only account admission. Already issued grants keep their existing expiry. Desktop downloads check the current `desktop-mini` or `desktop-serakki` SQL Feature before issuing a destination. The server records the user, canonical CDN URL and first request's database time once per account/file URL before returning a destination. Repeated requests retain that original record and recheck the current entitlement. Mini uses its public CDN object; Serakki receives an exact-file one-hour signed URL.
 
 ## Prices
 

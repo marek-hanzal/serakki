@@ -180,7 +180,12 @@ export const createStoragePackCatalogFx = Effect.fn("createStoragePackCatalogFx"
 													}),
 										};
 									})
-									.sort((left, right) => left.title.localeCompare(right.title)),
+									.sort((left, right) => {
+										if (left.title !== right.title)
+											return left.title < right.title ? -1 : 1;
+										if (left.projectId === right.projectId) return 0;
+										return left.projectId < right.projectId ? -1 : 1;
+									}),
 							}),
 						catch: (cause) =>
 							new PackCatalogError({

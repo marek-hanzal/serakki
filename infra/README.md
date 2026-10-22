@@ -22,6 +22,7 @@ deployment on successful execution. [`ARCHITECTURE.md`](../ARCHITECTURE.md) owns
 | [`workspace.json`](workspace.json), [`app/main.tf`](app/main.tf) | Complete settings for each named workspace and exact provider constraints; each consumer selects one configured entry. Environment policy, including `auth.origins`, is explicit configuration. Bootstrap and zone-wide audit require the same DNS zone across entries. |
 | [`app/storage.tf`](app/storage.tf), [`app/dns.tf`](app/dns.tf) | Storage, CDN, hostnames and DNS; resource IDs/targets come from Terraform rather than copied credentials or CDN names. |
 | [`app/publication.tf`](app/publication.tf) | Admitted static file sets, receipt/metadata/HTML dependency barriers, native Bunny purge actions and filtered project cleanup. |
+| [`app/game-catalog.tf`](app/game-catalog.tf), [`app/game-catalog.mjs`](app/game-catalog.mjs) | Fresh storage card artifacts, all-channel admission, S3 Sync publication and retryable exact purges before frontend HTML. |
 | [`app/mail.tf`](app/mail.tf), [`app/auth.tf`](app/auth.tf) | Resend registration, returned DNS, verification, restricted sending key and Auth signing secret. |
 | [`app/database.tf`](app/database.tf), [`app/functions.tf`](app/functions.tf), [`app/migration.tf`](app/migration.tf) | Database, self-hosted Better Auth API deployment/domain and migration ordering. |
 | [`stripe.json`](stripe.json), [`app/stripe.tf`](app/stripe.tf) | Product declarations and workspace-specific Stripe resources and native Feature attachments for `serakki-mini` and `serakki`. |
@@ -202,19 +203,35 @@ Premium has an exact public exception for this file and public covers; private
 manifests and media remain protected. The existing root `catalog.json` remains
 only channel metadata.
 
-After the first deployment and every pack publication/removal, refresh all three
-configured sources without rebuilding the app or invoking Neon:
+The complete Terraform deployment owns these game snapshots. Each channel's
+read-only Script data source reads its actual current S3 packs after that channel's
+managed discovery writes settle. Sources outside the compiler inputs, including
+Community packs, remain part of discovery. The reader admits the configured channel
+identity and strict DTO before writing a disposable `.out/game-catalog/<workspace>/`
+artifact. The API artifact hash and the catalog implementation/schema revision
+keep code changes in the generation inputs. JSON ordering is independent of host
+locale and breaks equal titles by exact project ID.
+
+All three read admissions precede any game-card S3 Sync write. Each fixed file
+resource owns only its channel's `catalog/games.json` and exact body checksum.
+Its native exact-URL purge has the existing failure-taint retry boundary; all three
+purges precede application HTML publication. Generation, upload or purge failure
+fails the deployment. An unchanged plan regenerates disposable files with identical
+bytes and requests no uploads or purges; S3 Sync also repairs observed remote drift.
+Catalog generation may defer until apply when its managed manifests change.
+
+No manual post-deployment refresh is required. For pack changes made outside a
+Terraform deployment, the explicit maintenance command remains available:
 
 ```sh
 argc game-catalog-refresh dev
 ```
 
-Use the intended workspace in place of `dev`. The command requires its existing
-initialized backend and SOPS credentials. It reads all current source projections,
-admits all of them before any PUT, uploads the JSONs directly to S3, then requests
-exact URL purges. A failure exits; rerun the same command. There is no queue,
-automatic retry or rollback. Deploy does not overwrite these manually refreshed
-files. Stripe refresh remains part of Terraform deployment.
+Use the intended workspace in place of `dev`. This command uses the initialized
+backend and SOPS credentials, reads all source projections before any PUT, then
+uploads directly and requests exact URL purges. A failure exits; rerun it. It does
+not build or invoke Neon. The next deployment reconciles the same snapshots from
+current storage; there is no queue, background refresh or rollback.
 
 `POST /api/catalog/refresh` also publishes all three configured sources with a
 fresh reader, without session or role admission. One fixed-key atomic UPSERT in
@@ -615,7 +632,7 @@ original values. The patch is applied by normal dependency installation.
 
 Cloud Nitro's standard Fetch preset emits the bundled `index.mjs`. Terraform's Archive provider creates a root-entry ZIP with normalized timestamps/mode; its size postcondition retains the 32 MiB compressed limit, also enforced by Neon. Original API and migration programs are hashed/admitted before publication. Neon does not compile source or install dependencies. The Script resource executes migrations only during apply; its data source never runs SQL or performs cloud writes.
 
-The repository compiler admits original `application`, `website`, `public`, `premium` and `community` file inventories, including exact hashes, pack identities, media lengths and cleanup prefixes. HCL partitions application documents/assets and merges the separately admitted website pack into Public. It uses original file paths without a second staging copy or `deployment.json`. Terraform owns assets → current channel/pack metadata → frontend HTML → native Bunny purge actions → cleanup. Failed prerequisites block every later publication step.
+The repository compiler admits original `application`, `website`, `public`, `premium` and `community` file inventories, including exact hashes, pack identities, media lengths and cleanup prefixes. HCL partitions application documents/assets and merges the separately admitted website pack into Public. It uses original file paths without a second staging copy or `deployment.json`. Terraform owns assets → current channel/pack metadata → game-card artifacts/uploads/purges → frontend HTML → remaining native Bunny purge actions → cleanup. Failed prerequisites block every later publication step.
 
 Each S3 Sync resource uses a bulk remote listing and its acknowledged Terraform
 inventory to upload only changed or missing files. AWS SDK for Go v2 owns bounded
@@ -659,7 +676,7 @@ its current keep set. Arbitrary files, nested keys, other projects and old front
 bundles are preserved. No pack snapshots are retained; older clients may require
 a refresh. Failed cleanup is retryable through the same Terraform graph.
 
-Publication is coordinated across hosts, not atomic. Cloud Game reads trusted current S3 packs; Hub reads manually published public card snapshots; PostgreSQL contains no game catalog, storage index or publication state. There is no `publication.json`, compiled API game list, readiness receipt or activation endpoint. Hub selection supplies the exact project identity for cloud entry; no runtime default is configured. Full Game admission verifies schema, writer, exact identity and actual pack hash; source ambiguity fails explicitly. Native installed games, private authoring projects and user persistence retain their independent owners.
+Publication is coordinated across hosts, not atomic. Cloud Game reads trusted current S3 packs; Hub reads deployment-published public card snapshots; PostgreSQL contains no game catalog, storage index or publication state. There is no `publication.json`, compiled API game list, readiness receipt or activation endpoint. Hub selection supplies the exact project identity for cloud entry; no runtime default is configured. Full Game admission verifies schema, writer, exact identity and actual pack hash; source ambiguity fails explicitly. Native installed games, private authoring projects and user persistence retain their independent owners.
 
 ## Credentials, state and recovery
 
@@ -756,7 +773,7 @@ hashing of content validated before publication. Storage reads do not repeat ful
 game validation. Channel metadata and pack manifests are fetched on every
 discovery, including directory-cache hits. This cache saves S3 listing calls and
 time inside Game invocations; those requests still perform live Auth and SQL
-admission. Operator snapshot refresh runs outside Neon.
+admission. Deployment and operator snapshot generation run outside Neon.
 `bunny.s3-sign` and `bunny.cdn-sign` measure local grant creation, never file transfer.
 Auth and database operation timings include connection acquisition as well as SQL;
 they do not separate pool wait, connection setup and query execution.
