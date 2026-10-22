@@ -72,6 +72,9 @@ mac:
       to: MacOS/serakki-cli
 dmg:
   title: ${productName} ${version}
+  writeUpdateInfo: false
+nsis:
+  differentialPackage: false
 win:
   icon: icon.png
   target:
