@@ -3,7 +3,7 @@ import { ProjectSchema } from "~/game-config-source/schema/ProjectSchema";
 import { access, mkdir, readFile, readdir, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import * as NodeServices from "@effect/platform-node/NodeServices";
-import { Cause, Effect, Exit, FileSystem, PlatformError } from "effect";
+import { Cause, Deferred, Effect, Exit, Fiber, FileSystem, PlatformError } from "effect";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
 import { studioTestPayload } from "~test/project-authoring/support/studioTestPayload";
@@ -32,38 +32,133 @@ describe("filesystem Studio project lifecycle", () => {
 		const nodeFileSystem = await Effect.runPromise(
 			FileSystem.FileSystem.pipe(Effect.provide(NodeServices.layer)),
 		);
+		const failure = PlatformError.systemError({
+			_tag: "PermissionDenied",
+			module: "FileSystem",
+			method: "rename",
+		});
+		const defect = new Error("Create rollback staging cleanup failed.");
+		const cleanupEntered = Effect.runSync(Deferred.make<void>()),
+			finishCleanup = Effect.runSync(Deferred.make<void>());
+		let publicationCause: Cause.Cause<PlatformError.PlatformError> | undefined =
+				Cause.fail(failure),
+			pending = "",
+			root = "",
+			rejectRead = false;
+		const cleanupAttempts: string[] = [];
 		const fileSystem: FileSystem.FileSystem = {
 			...nodeFileSystem,
-			rename: (from, to) =>
-				String(from).includes(".project-staging") &&
-				!String(to).includes(".project-staging")
-					? Effect.fail(
-							PlatformError.systemError({
-								_tag: "Unknown",
-								module: "FileSystem",
-								method: "rename",
-								description: "injected project publication failure",
-							}),
+			rename: (from, to) => {
+				if (
+					String(from).includes(".project-staging") &&
+					!String(to).includes(".project-staging")
+				) {
+					pending = String(from);
+					root = String(to);
+					if (publicationCause) return Effect.failCause(publicationCause);
+				}
+				return nodeFileSystem.rename(from, to);
+			},
+			readFileString: (path, encoding) =>
+				rejectRead && String(path) === join(root, "project.json")
+					? Effect.fail(failure)
+					: nodeFileSystem.readFileString(path, encoding),
+			remove: (path, options) => {
+				if (String(path) === pending || String(path) === root)
+					cleanupAttempts.push(String(path));
+				return rejectRead && String(path) === pending
+					? Deferred.succeed(cleanupEntered, undefined).pipe(
+							Effect.andThen(Deferred.await(finishCleanup)),
+							Effect.andThen(Effect.die(defect)),
 						)
-					: nodeFileSystem.rename(from, to),
+					: nodeFileSystem.remove(path, options);
+			},
 		};
 		const repository = await harness.openRepository(fileSystem);
-		await expect(
-			Effect.runPromise(
-				repository.createProjectFx({
-					version: {
-						major: 4,
-						minor: 2,
-					},
-					config: studioTestPayload.config,
-					resources: studioTestPayload.resources,
-				}),
-			),
-		).rejects.toBeDefined();
+		const createFx = repository.createProjectFx({
+			version: {
+				major: 4,
+				minor: 2,
+			},
+			config: studioTestPayload.config,
+			resources: studioTestPayload.resources,
+		});
+		const rejected = await Effect.runPromise(createFx.pipe(Effect.flip));
+		expect(rejected.operation).toBe("create-project");
+		expect(rejected.cause).toBe(failure);
+		publicationCause = Cause.combine(
+			Cause.combine(Cause.fail(failure), Cause.die(defect)),
+			Cause.interrupt(741),
+		);
+		const mixed = await Effect.runPromiseExit(createFx);
+		if (Exit.isSuccess(mixed)) throw new Error("Mixed Create publication was accepted.");
+		const fatal = mixed.cause.reasons[0];
+		if (!Cause.isDieReason(fatal) || !Cause.isCause(fatal.defect))
+			throw new Error("Create publication Cause was flattened.");
+		expect(fatal.defect.reasons).toMatchObject(
+			publicationCause.reasons.map(({ annotations: _, ...reason }) => reason),
+		);
+		expect(fatal.defect.reasons.find(Cause.isFailReason)?.error).toBe(failure);
+		expect(fatal.defect.reasons.find(Cause.isDieReason)?.defect).toBe(defect);
+		publicationCause = undefined;
+		rejectRead = true;
+		cleanupAttempts.length = 0;
+		const creating = Effect.runFork(createFx);
+		await Effect.runPromise(Deferred.await(cleanupEntered));
+		const cancelling = Effect.runFork(Fiber.interrupt(creating));
+		try {
+			await Effect.runPromise(Effect.yieldNow);
+			expect(creating.pollUnsafe()).toBeUndefined();
+			expect(cancelling.pollUnsafe()).toBeUndefined();
+			expect(
+				await Effect.runPromise(
+					nodeFileSystem.exists(join(harness.projectsRoot, ".projects.lock")),
+				),
+			).toBe(true);
+		} finally {
+			Effect.runSync(Deferred.succeed(finishCleanup, undefined));
+		}
+		await Effect.runPromise(Fiber.join(cancelling));
+		const rolledBack = await Effect.runPromise(Fiber.await(creating));
+		if (Exit.isSuccess(rolledBack)) throw new Error("Failed Create was accepted.");
+		expect(rolledBack.cause.reasons.some(Cause.isInterruptReason)).toBe(true);
+		const rollback = rolledBack.cause.reasons.find(Cause.isDieReason);
+		if (rollback === undefined || !Cause.isCause(rollback.defect))
+			throw new Error("Create rollback Cause was flattened.");
+		expect(rollback.defect.reasons).toHaveLength(2);
+		expect(rollback.defect.reasons.find(Cause.isFailReason)?.error).toBe(failure);
+		expect(rollback.defect.reasons.find(Cause.isDieReason)?.defect).toBe(defect);
+		expect(cleanupAttempts).toEqual([
+			pending,
+			root,
+		]);
+		expect(
+			await Effect.runPromise(repository.readProjectFx(studioTestPayload.config.meta.id)),
+		).toBeNull();
+		expect(
+			await Effect.runPromise(repository.readProjectRootFx(studioTestPayload.config.meta.id)),
+		).toBeNull();
+		const statusFx = repository.readPersistenceStatusFx?.(studioTestPayload.config.meta.id);
+		if (statusFx === undefined) throw new Error("Native persistence status missing.");
+		expect(await Effect.runPromise(statusFx)).toEqual({
+			pending: false,
+		});
+		expect(JSON.parse(await readFile(harness.catalogPath, "utf8")).projects).toEqual([]);
 		expect(await Effect.runPromise(repository.listProjectsFx)).toEqual([]);
 		expect(
 			(await readdir(harness.projectsRoot)).filter((name) => name !== ".projects.lock"),
 		).toEqual([]);
+		expect(await readdir(join(harness.projectsRoot, "..", ".project-staging"))).toEqual([]);
+		expect(
+			await Effect.runPromise(
+				nodeFileSystem.exists(join(harness.projectsRoot, ".projects.lock")),
+			),
+		).toBe(false);
+		rejectRead = false;
+		const created = await Effect.runPromise(createFx);
+		await harness.closeRepository(repository);
+		const reopened = await harness.openRepository();
+		expect(await Effect.runPromise(reopened.readProjectFx(created.projectId))).toEqual(created);
 	});
 
 	it("reopens the exact managed Project snapshot through its encoded surrogate directory", async () => {
