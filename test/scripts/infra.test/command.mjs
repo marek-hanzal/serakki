@@ -372,6 +372,15 @@ if (
 	(tool === "tsx" && args[0] === "src/application-build/script/build.ts" && args[1] === "start")
 ) {
 	if (process.env.FAIL_WEB_BUILD) process.exit(17);
+	if (process.env.SERAKKI_HOST === "local") {
+		mkdirSync(join(root, ".output/public/licenses"), {
+			recursive: true,
+		});
+		writeFileSync(
+			join(root, ".output/public/licenses/THIRD-PARTY-NOTICES.txt"),
+			"compiled dependency notices",
+		);
+	}
 	const output = join(root, ".out/web-build");
 	mkdirSync(join(output, "client"), {
 		recursive: true,

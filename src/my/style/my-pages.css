@@ -1,12 +1,12 @@
 /* Account pages opt into web presentation; mounted Game and Studio retain product styling. */
 [data-ui="MyLayout"]
-:is(
-	[data-ui="MyGameLayout"],
-	[data-ui="MyGames"],
-	[data-ui="MyProfile"],
-	[data-ui="MyWelcome"],
-	[data-ui="MyViewportNotice"]
-) {
+	:is(
+		[data-ui="MyGameLayout"],
+		[data-ui="MyGames"],
+		[data-ui="MyProfile"],
+		[data-ui="MyWelcome"],
+		[data-ui="MyViewportNotice"]
+	) {
 	--ak-primary-action-font-weight: 800;
 	--ak-primary-action-foreground: var(--ak-foreground);
 	--ak-primary-action-text-shadow: var(--text-shadow-raised-action);

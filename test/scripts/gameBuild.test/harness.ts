@@ -155,6 +155,7 @@ esac
 mkdir -p "$destination/licenses"
 if [[ -f .out/desktop/game/default/pack.json ]]; then cp -R .out/desktop/game "$destination/"; fi
 cp .out/desktop/legal/*.md "$destination/licenses/"
+cp -R .output/public/licenses/. "$destination/licenses/"
 cp -R .output "$destination/start"
 if [[ "$*" == *--mac* ]]; then
   mkdir -p "$destination/../MacOS"
@@ -183,6 +184,7 @@ if [[ -n "\${TAMPER_LEGAL:-}" ]]; then printf changed >> "$destination/licenses/
 	);
 	await writeFn(".out/desktop/build/preload/index.cjs", "");
 	await writeFn(".output/public/_shell.html", "");
+	await writeFn(".output/public/licenses/THIRD-PARTY-NOTICES.txt", "compiled dependency notices");
 	await writeFn(".out/desktop/legal/EULA.md", "license bytes");
 	await writeFn(".out/desktop/legal/PRIVACY.md", "privacy bytes");
 	await writeFn(".output/server/index.mjs", "");
