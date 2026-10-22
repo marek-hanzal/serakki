@@ -61,12 +61,10 @@ export const saveStudioProjectBuildFx = Effect.fn("saveStudioProjectBuildFx")(
 							(output, exit) =>
 								Exit.isSuccess(exit)
 									? Effect.void
-									: fs
-											.remove(output, {
-												recursive: true,
-												force: true,
-											})
-											.pipe(Effect.ignore),
+									: fs.remove(output, {
+											recursive: true,
+											force: true,
+										}),
 						);
 					}).pipe(Effect.provide(NodeServices.layer)),
 				),
