@@ -19,9 +19,12 @@ export namespace buildGameDirectoryFx {
 
 const hashFileFx = (source: string) =>
 	Effect.tryPromise({
-		try: async () => {
+		try: async (signal) => {
 			const hash = createHash("sha256");
-			for await (const chunk of createReadStream(source)) hash.update(chunk);
+			for await (const chunk of createReadStream(source, {
+				signal,
+			}))
+				hash.update(chunk);
 			return hash.digest("hex");
 		},
 		catch: (cause) => cause,
@@ -44,11 +47,12 @@ const writeBuildFileFx = Effect.fn("buildGameDirectoryFx.writeBuildFileFx")(func
 	yield* fileSystem.makeDirectory(path.dirname(target), {
 		recursive: true,
 	});
+	// Once the native write starts, cancellation must join it before retiring this Build.
 	yield* Effect.tryPromise({
 		try: () =>
 			typeof source === "string" ? copyFile(source, target) : writeFile(target, source),
 		catch: (cause) => cause,
-	});
+	}).pipe(Effect.uninterruptible);
 });
 
 /** Compiles private Studio sources into one configuration and flat media inventory. */
