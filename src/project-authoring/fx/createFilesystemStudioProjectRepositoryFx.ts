@@ -1,4 +1,4 @@
-import { Effect, FileSystem, Path, Semaphore } from "effect";
+import { Cause, Effect, Exit, FileSystem, Path, Semaphore } from "effect";
 
 import { createFilesystemWriteFx } from "~/filesystem-write/fx/createFilesystemWriteFx";
 import { createMemoryProjectRepositoryFx } from "~/project-authoring/fx/createMemoryProjectRepositoryFx";
@@ -30,202 +30,228 @@ export const createFilesystemStudioProjectRepositoryFx = Effect.fn(
 	const path = yield* Path.Path;
 	const operations = yield* Semaphore.make(1);
 	const filesystemWrite = yield* createFilesystemWriteFx();
-	const stagingRoot = yield* fileSystem.makeTempDirectory();
 	const states = new Map<string, ProjectState>();
 	const publicationTokens = new WeakMap<ProjectPayloadSchema.Type, symbol>();
-	const autosave = yield* createProjectAutosaveFx({
-		persistFx: (snapshot, previousProjectId) =>
-			Effect.gen(function* () {
-				const state =
-					states.get(snapshot.project.projectId) ?? states.get(previousProjectId);
-				if (state === undefined)
-					return yield* Effect.fail(
-						new Error(
-							`Studio project ${snapshot.project.projectId} has no filesystem target.`,
-						),
-					);
-				yield* persistFilesystemProjectSnapshotFx({
-					snapshot,
-					state,
-					filesystemWrite,
-				}).pipe(
-					Effect.provideService(FileSystem.FileSystem, fileSystem),
-					Effect.provideService(Path.Path, path),
-				);
-			}),
-	});
-	return yield* Effect.gen(function* () {
-		const core = yield* createMemoryProjectRepositoryFx({
-			projects: [],
-			onChangeFx: autosave.enqueueFx,
-		});
-		const readStateFx = (projectId: string) =>
-			Effect.gen(function* () {
-				const state = states.get(projectId);
-				const snapshot = yield* core.readSnapshotFx(projectId);
-				if (state === undefined || snapshot === null)
-					return yield* Effect.fail(
-						new ProjectRepositoryError({
-							operation: "read-project",
-							message: `Studio project ${projectId} does not exist.`,
+	const removeStagingFx = (stagingRoot: string) =>
+		fileSystem
+			.remove(stagingRoot, {
+				force: true,
+				recursive: true,
+			})
+			.pipe(
+				// Retirement has no recoverable error channel; preserve the complete cleanup Cause as fatal evidence.
+				Effect.catchCause(Effect.die),
+			);
+	// Failed construction retires both acquired owners; success hands them to repository.closeFx.
+	return yield* Effect.acquireUseRelease(
+		fileSystem.makeTempDirectory(),
+		(stagingRoot) =>
+			Effect.acquireUseRelease(
+				createProjectAutosaveFx({
+					persistFx: (snapshot, previousProjectId) =>
+						Effect.gen(function* () {
+							const state =
+								states.get(snapshot.project.projectId) ??
+								states.get(previousProjectId);
+							if (state === undefined)
+								return yield* Effect.fail(
+									new Error(
+										`Studio project ${snapshot.project.projectId} has no filesystem target.`,
+									),
+								);
+							yield* persistFilesystemProjectSnapshotFx({
+								snapshot,
+								state,
+								filesystemWrite,
+							}).pipe(
+								Effect.provideService(FileSystem.FileSystem, fileSystem),
+								Effect.provideService(Path.Path, path),
+							);
 						}),
-					);
-				return {
-					...state,
-					...snapshot,
-				} satisfies LoadedProjectState;
-			});
-		const catalog = yield* createProjectCatalogFx({
-			catalogPath,
-			projectsRoot,
-		});
-		const projects = yield* createLifecycleOperationsFx({
-			catalog,
-			filesystemWrite,
-			operations,
-			projectsRoot,
-			states,
-			core,
-			autosave,
-			readStateFx,
-		});
-		const commits = yield* createCommitOperationsFx({
-			operations,
-			readStateFx,
-			core,
-			stagingRoot,
-		});
-		const builds = yield* createBuildOperationsFx({
-			filesystemWrite,
-			operations,
-			readStateFx,
-			core,
-			autosave,
-		});
-		const repository: OwnedStudioProjectRepository = {
-			...core,
-			...projects,
-			...commits,
-			...builds,
-			awaitIdleFx: operations.withPermits(1)(
-				core.awaitIdleFx.pipe(Effect.andThen(autosave.awaitIdleFx)),
-			),
-			readPersistenceStatusFx: autosave.readStatusFx,
-			readProjectFx: (projectId) => operations.withPermits(1)(core.readProjectFx(projectId)),
-			listNotesFx: (projectId) => operations.withPermits(1)(core.listNotesFx(projectId)),
-			upsertItemFx: (props) => operations.withPermits(1)(core.upsertItemFx(props)),
-			deleteItemFx: (props) => operations.withPermits(1)(core.deleteItemFx(props)),
-			saveResourceMetadataFx: (props) =>
-				operations.withPermits(1)(core.saveResourceMetadataFx(props)),
-			deleteResourceFx: (props) => operations.withPermits(1)(core.deleteResourceFx(props)),
-			createNoteFx: (props) => operations.withPermits(1)(core.createNoteFx(props)),
-			updateNoteFx: (props) => operations.withPermits(1)(core.updateNoteFx(props)),
-			deleteNoteFx: (props) => operations.withPermits(1)(core.deleteNoteFx(props)),
-			replaceConfigFx: (props) =>
-				operations.withPermits(1)(
+				}),
+				(autosave) =>
 					Effect.gen(function* () {
-						if (props.config.meta.id !== props.projectId) yield* autosave.awaitIdleFx;
-						const state = states.get(props.projectId);
-						const commit = yield* core.replaceConfigFx(props);
-						if (commit.projectId !== props.projectId && state !== undefined) {
-							states.delete(props.projectId);
-							states.set(commit.projectId, state);
-						}
-						return commit;
-					}),
-				),
-			readProjectSnapshotFx: (projectId, knownToken) =>
-				operations.withPermits(1)(
-					Effect.gen(function* () {
-						const snapshot = yield* core.readSnapshotFx(projectId);
-						if (snapshot === null) return null;
-						let token = publicationTokens.get(snapshot.project);
-						if (token === undefined) {
-							token = Symbol();
-							publicationTokens.set(snapshot.project, token);
-						}
-						return token === knownToken
-							? {
-									status: "unchanged" as const,
-									token,
-								}
-							: {
-									status: "changed" as const,
-									token,
-									project: cloneProjectFn(snapshot.project),
-								};
-					}),
-				),
-			readResourceLocationFx: ({ projectId, resourceUid }) =>
-				operations.withPermits(1)(
-					Effect.gen(function* () {
-						const snapshot = yield* core.readSnapshotFx(projectId);
-						const state = states.get(projectId);
-						const resource = snapshot?.project.resources.find(
-							({ uid }) => uid === resourceUid,
-						);
-						if (snapshot === null || state === undefined || resource === undefined)
-							return null;
-						const admitted = snapshot.sources.find(
-							({ identity }) =>
-								identity.resourceUid === resourceUid &&
-								identity.version === resource.version,
-						)?.source;
-						const target =
-							admitted !== undefined && "path" in admitted
-								? admitted.path
-								: yield* state.paths.resourceFileFx(resource);
-						const stagingRelative = path.relative(stagingRoot, target);
-						const staged =
-							stagingRelative !== "" &&
-							stagingRelative !== ".." &&
-							!stagingRelative.startsWith(`..${path.sep}`) &&
-							!path.isAbsolute(stagingRelative);
-						return {
-							root: staged ? stagingRoot : state.paths.root,
-							path: target,
-							type: resource.type,
-							version: resource.version,
-							size: resource.size,
-						};
-					}).pipe(
-						Effect.mapError((cause) =>
-							cause instanceof ProjectRepositoryError
-								? cause
-								: new ProjectRepositoryError({
-										operation: "read-project",
-										message: "Studio resource location could not be resolved.",
-										cause,
+						const core = yield* createMemoryProjectRepositoryFx({
+							projects: [],
+							onChangeFx: autosave.enqueueFx,
+						});
+						const readStateFx = (projectId: string) =>
+							Effect.gen(function* () {
+								const state = states.get(projectId);
+								const snapshot = yield* core.readSnapshotFx(projectId);
+								if (state === undefined || snapshot === null)
+									return yield* Effect.fail(
+										new ProjectRepositoryError({
+											operation: "read-project",
+											message: `Studio project ${projectId} does not exist.`,
+										}),
+									);
+								return {
+									...state,
+									...snapshot,
+								} satisfies LoadedProjectState;
+							});
+						const catalog = yield* createProjectCatalogFx({
+							catalogPath,
+							projectsRoot,
+						});
+						const projects = yield* createLifecycleOperationsFx({
+							catalog,
+							filesystemWrite,
+							operations,
+							projectsRoot,
+							states,
+							core,
+							autosave,
+							readStateFx,
+						});
+						const commits = yield* createCommitOperationsFx({
+							operations,
+							readStateFx,
+							core,
+							stagingRoot,
+						});
+						const builds = yield* createBuildOperationsFx({
+							filesystemWrite,
+							operations,
+							readStateFx,
+							core,
+							autosave,
+						});
+						const repository: OwnedStudioProjectRepository = {
+							...core,
+							...projects,
+							...commits,
+							...builds,
+							awaitIdleFx: operations.withPermits(1)(
+								core.awaitIdleFx.pipe(Effect.andThen(autosave.awaitIdleFx)),
+							),
+							readPersistenceStatusFx: autosave.readStatusFx,
+							readProjectFx: (projectId) =>
+								operations.withPermits(1)(core.readProjectFx(projectId)),
+							listNotesFx: (projectId) =>
+								operations.withPermits(1)(core.listNotesFx(projectId)),
+							upsertItemFx: (props) =>
+								operations.withPermits(1)(core.upsertItemFx(props)),
+							deleteItemFx: (props) =>
+								operations.withPermits(1)(core.deleteItemFx(props)),
+							saveResourceMetadataFx: (props) =>
+								operations.withPermits(1)(core.saveResourceMetadataFx(props)),
+							deleteResourceFx: (props) =>
+								operations.withPermits(1)(core.deleteResourceFx(props)),
+							createNoteFx: (props) =>
+								operations.withPermits(1)(core.createNoteFx(props)),
+							updateNoteFx: (props) =>
+								operations.withPermits(1)(core.updateNoteFx(props)),
+							deleteNoteFx: (props) =>
+								operations.withPermits(1)(core.deleteNoteFx(props)),
+							replaceConfigFx: (props) =>
+								operations.withPermits(1)(
+									Effect.gen(function* () {
+										if (props.config.meta.id !== props.projectId)
+											yield* autosave.awaitIdleFx;
+										const state = states.get(props.projectId);
+										const commit = yield* core.replaceConfigFx(props);
+										if (
+											commit.projectId !== props.projectId &&
+											state !== undefined
+										) {
+											states.delete(props.projectId);
+											states.set(commit.projectId, state);
+										}
+										return commit;
 									}),
-						),
-					),
-				),
-			closeFx: operations.withPermits(1)(
-				autosave.closeFx.pipe(
-					Effect.andThen(
-						fileSystem
-							.remove(stagingRoot, {
-								force: true,
-								recursive: true,
-							})
-							.pipe(Effect.ignore),
-					),
-				),
+								),
+							readProjectSnapshotFx: (projectId, knownToken) =>
+								operations.withPermits(1)(
+									Effect.gen(function* () {
+										const snapshot = yield* core.readSnapshotFx(projectId);
+										if (snapshot === null) return null;
+										let token = publicationTokens.get(snapshot.project);
+										if (token === undefined) {
+											token = Symbol();
+											publicationTokens.set(snapshot.project, token);
+										}
+										return token === knownToken
+											? {
+													status: "unchanged" as const,
+													token,
+												}
+											: {
+													status: "changed" as const,
+													token,
+													project: cloneProjectFn(snapshot.project),
+												};
+									}),
+								),
+							readResourceLocationFx: ({ projectId, resourceUid }) =>
+								operations.withPermits(1)(
+									Effect.gen(function* () {
+										const snapshot = yield* core.readSnapshotFx(projectId);
+										const state = states.get(projectId);
+										const resource = snapshot?.project.resources.find(
+											({ uid }) => uid === resourceUid,
+										);
+										if (
+											snapshot === null ||
+											state === undefined ||
+											resource === undefined
+										)
+											return null;
+										const admitted = snapshot.sources.find(
+											({ identity }) =>
+												identity.resourceUid === resourceUid &&
+												identity.version === resource.version,
+										)?.source;
+										const target =
+											admitted !== undefined && "path" in admitted
+												? admitted.path
+												: yield* state.paths.resourceFileFx(resource);
+										const stagingRelative = path.relative(stagingRoot, target);
+										const staged =
+											stagingRelative !== "" &&
+											stagingRelative !== ".." &&
+											!stagingRelative.startsWith(`..${path.sep}`) &&
+											!path.isAbsolute(stagingRelative);
+										return {
+											root: staged ? stagingRoot : state.paths.root,
+											path: target,
+											type: resource.type,
+											version: resource.version,
+											size: resource.size,
+										};
+									}).pipe(
+										Effect.mapError((cause) =>
+											cause instanceof ProjectRepositoryError
+												? cause
+												: new ProjectRepositoryError({
+														operation: "read-project",
+														message:
+															"Studio resource location could not be resolved.",
+														cause,
+													}),
+										),
+									),
+								),
+							closeFx: operations.withPermits(1)(
+								// Accepted retirement drains autosave before removing its staged sources, even after cancellation.
+								autosave.closeFx.pipe(
+									Effect.ensuring(removeStagingFx(stagingRoot)),
+									Effect.uninterruptible,
+								),
+							),
+						};
+						return repository;
+					}),
+				(autosave, exit) => (Exit.isFailure(exit) ? autosave.closeFx : Effect.void),
 			),
-		};
-		return repository;
-	}).pipe(
-		Effect.onError(() =>
-			autosave.closeFx.pipe(
-				Effect.andThen(
-					fileSystem
-						.remove(stagingRoot, {
-							force: true,
-							recursive: true,
-						})
-						.pipe(Effect.ignore),
-				),
-			),
+		(stagingRoot, exit) => (Exit.isFailure(exit) ? removeStagingFx(stagingRoot) : Effect.void),
+	).pipe(
+		// Native startup may recover one typed failure; a cleanup sibling must survive that recovery.
+		Effect.catchCause((cause) =>
+			cause.reasons.length > 1 && Cause.hasFails(cause)
+				? Effect.die(cause)
+				: Effect.failCause(cause),
 		),
 	);
 });

@@ -3,7 +3,7 @@ import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
 import * as NodeServices from "@effect/platform-node/NodeServices";
 import { readFile, rm, writeFile } from "node:fs/promises";
 import { join, sep } from "node:path";
-import { Effect, FileSystem } from "effect";
+import { Cause, Deferred, Effect, Exit, Fiber, FileSystem, PlatformError } from "effect";
 import { createTestImage } from "~test/image-processing/testImage";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
@@ -234,8 +234,44 @@ describe("filesystem Studio project writes", () => {
 		});
 	});
 
-	it("writes and reopens Music under its canonical Ogg path", async () => {
-		const repository = await harness.openRepository();
+	it("drains staged Music before retirement and retains cleanup failure across cancelled Close", async () => {
+		const native = await Effect.runPromise(
+			FileSystem.FileSystem.pipe(Effect.provide(NodeServices.layer)),
+		);
+		const entered = Effect.runSync(Deferred.make<void>());
+		const release = Effect.runSync(Deferred.make<void>());
+		let stagingRoot = "",
+			rejectCleanup = true;
+		const denied = PlatformError.systemError({
+			_tag: "PermissionDenied",
+			module: "FileSystem",
+			method: "remove",
+		});
+		const defect = new Error("Temporary import cleanup failed.");
+		const cleanupCause = Cause.combine(
+			Cause.combine(Cause.fail(denied), Cause.die(defect)),
+			Cause.interrupt(741),
+		);
+		const repository = await harness.openRepository({
+			...native,
+			makeTempDirectory: (options) =>
+				native.makeTempDirectory(options).pipe(
+					Effect.tap((root) =>
+						Effect.sync(() => {
+							if (stagingRoot === "") stagingRoot = root;
+						}),
+					),
+				),
+			remove: (target, options) =>
+				Effect.suspend(() =>
+					target === stagingRoot && rejectCleanup
+						? Deferred.succeed(entered, undefined).pipe(
+								Effect.andThen(Deferred.await(release)),
+								Effect.andThen(Effect.failCause(cleanupCause)),
+							)
+						: native.remove(target, options),
+				),
+		});
 		const project = await harness.createProject(repository);
 		const source = join(harness.temporaryDirectory, "theme.ogg");
 		const bytes = createTestOggOpusBytesFn();
@@ -266,9 +302,36 @@ describe("filesystem Studio project writes", () => {
 		expect(await readFile(location.path)).toEqual(bytes);
 		const root = await Effect.runPromise(repository.readProjectRootFx(project.projectId));
 		if (root === null) throw new Error("Managed project root missing.");
-		await Effect.runPromise(repository.awaitIdleFx);
-		expect(await readFile(join(root, "music", "theme.ogg"))).toEqual(bytes);
+		const closing = Effect.runFork(repository.closeFx);
+		await Effect.runPromise(Deferred.await(entered));
+		const cancelling = Effect.runFork(Fiber.interrupt(closing));
+		try {
+			await Effect.runPromise(Effect.yieldNow);
+			expect(closing.pollUnsafe()).toBeUndefined();
+			expect(cancelling.pollUnsafe()).toBeUndefined();
+			expect(await readFile(location.path)).toEqual(bytes);
+			expect(await readFile(join(root, "music", "theme.ogg"))).toEqual(bytes);
+			expect(JSON.parse(await readFile(join(root, "project.json"), "utf8")).revision).toBe(
+				committed.revision,
+			);
+		} finally {
+			Effect.runSync(Deferred.succeed(release, undefined));
+		}
+		await Effect.runPromise(Fiber.join(cancelling));
+		const exit = await Effect.runPromise(Fiber.await(closing));
+		if (Exit.isSuccess(exit))
+			throw new Error("Temporary import cleanup failure was swallowed.");
+		const fatal = exit.cause.reasons.find(Cause.isDieReason);
+		if (fatal === undefined || !Cause.isCause(fatal.defect))
+			throw new Error("Temporary import cleanup Cause was flattened.");
+		expect(fatal.defect.reasons).toMatchObject(
+			cleanupCause.reasons.map(({ annotations: _, ...reason }) => reason),
+		);
+		expect(fatal.defect.reasons.find(Cause.isFailReason)?.error).toBe(denied);
+		expect(fatal.defect.reasons.find(Cause.isDieReason)?.defect).toBe(defect);
+		rejectCleanup = false;
 		await harness.closeRepository(repository);
+		expect(await Effect.runPromise(native.exists(stagingRoot))).toBe(false);
 
 		const reopened = await harness.openRepository();
 		expect(await Effect.runPromise(reopened.readProjectFx(project.projectId))).toMatchObject({
