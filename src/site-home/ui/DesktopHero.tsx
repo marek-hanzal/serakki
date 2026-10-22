@@ -3,6 +3,7 @@ import { HeroInvitation } from "~/site-home/ui/HeroInvitation";
 import { HeroWorld } from "~/site-home/ui/HeroWorld";
 import { HeroCats } from "./HeroCats";
 import { RegistrationAction } from "./RegistrationAction";
+import { RegistrationAvailability } from "~/registration/ui/RegistrationAvailability";
 import { Link } from "@tanstack/react-router";
 import { ArtworkImage } from "~/site-artwork/ui/ArtworkImage";
 import { readWebsiteImageSourceFn } from "~/site-playground/fn/readWebsiteImageSourceFn";
@@ -55,6 +56,7 @@ export function DesktopHero() {
 							{homeProductFacts.account.offer}
 						</p>
 						<RegistrationAction className="w-full" />
+						<RegistrationAvailability className="mt-4 text-center text-muted-paper" />
 						<p className="mt-5 mb-0 text-center text-[16px] text-muted-paper">
 							{homeProductFacts.account.steps}
 						</p>

@@ -29,6 +29,7 @@ import { Route as ApiEventsRouteImport } from "./@routes/api/events"
 import { Route as ApiHealthRouteImport } from "./@routes/api/health"
 import { Route as ApiMcpRouteImport } from "./@routes/api/mcp"
 import { Route as ApiMyRouteImport } from "./@routes/api/my"
+import { Route as ApiRegistrationRouteImport } from "./@routes/api/registration"
 import { Route as DesktopIndexRouteImport } from "./@routes/desktop/index"
 import { Route as DesktopLauncherRouteImport } from "./@routes/desktop/_launcher"
 import { Route as DesktopStudioRouteImport } from "./@routes/desktop/studio"
@@ -47,6 +48,7 @@ import { Route as MyWelcomeRouteImport } from "./@routes/my/welcome"
 import { Route as RegisterIndexRouteImport } from "./@routes/register/index"
 import { Route as RegisterCheckEmailRouteImport } from "./@routes/register/check-email"
 import { Route as RegisterExistsRouteImport } from "./@routes/register/exists"
+import { Route as RegisterOvercrowdedRouteImport } from "./@routes/register/overcrowded"
 import { Route as RegisterSetupFailedRouteImport } from "./@routes/register/setup-failed"
 import { Route as RegisterUnavailableRouteImport } from "./@routes/register/unavailable"
 import { Route as RegisterUnknownRouteImport } from "./@routes/register/unknown"
@@ -384,6 +386,11 @@ const ApiMyRoute = ApiMyRouteImport.update({
   path: "/api/my",
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiRegistrationRoute = ApiRegistrationRouteImport.update({
+  id: "/api/registration",
+  path: "/api/registration",
+  getParentRoute: () => rootRouteImport,
+} as any)
 const DesktopIndexRoute = DesktopIndexRouteImport.update({
   id: "/",
   path: "/",
@@ -471,6 +478,11 @@ const RegisterCheckEmailRoute = RegisterCheckEmailRouteImport.update({
 const RegisterExistsRoute = RegisterExistsRouteImport.update({
   id: "/exists",
   path: "/exists",
+  getParentRoute: () => RegisterRoute,
+} as any)
+const RegisterOvercrowdedRoute = RegisterOvercrowdedRouteImport.update({
+  id: "/overcrowded",
+  path: "/overcrowded",
   getParentRoute: () => RegisterRoute,
 } as any)
 const RegisterSetupFailedRoute = RegisterSetupFailedRouteImport.update({
@@ -1869,6 +1881,7 @@ export interface FileRoutesByFullPath {
   "/api/health": typeof ApiHealthRoute
   "/api/mcp": typeof ApiMcpRouteWithChildren
   "/api/my": typeof ApiMyRouteWithChildren
+  "/api/registration": typeof ApiRegistrationRoute
   "/desktop/studio": typeof DesktopStudioRouteWithChildren
   "/legal/license": typeof LegalLicenseRoute
   "/legal/playtest": typeof LegalPlaytestRoute
@@ -1882,6 +1895,7 @@ export interface FileRoutesByFullPath {
   "/my/welcome": typeof MyWelcomeRoute
   "/register/check-email": typeof RegisterCheckEmailRoute
   "/register/exists": typeof RegisterExistsRoute
+  "/register/overcrowded": typeof RegisterOvercrowdedRoute
   "/register/setup-failed": typeof RegisterSetupFailedRoute
   "/register/unavailable": typeof RegisterUnavailableRoute
   "/register/unknown": typeof RegisterUnknownRoute
@@ -2138,6 +2152,7 @@ export interface FileRoutesByTo {
   "/api/health": typeof ApiHealthRoute
   "/api/mcp": typeof ApiMcpRouteWithChildren
   "/api/my": typeof ApiMyRouteWithChildren
+  "/api/registration": typeof ApiRegistrationRoute
   "/desktop": typeof DesktopIndexRoute
   "/legal/license": typeof LegalLicenseRoute
   "/legal/playtest": typeof LegalPlaytestRoute
@@ -2150,6 +2165,7 @@ export interface FileRoutesByTo {
   "/my/welcome": typeof MyWelcomeRoute
   "/register/check-email": typeof RegisterCheckEmailRoute
   "/register/exists": typeof RegisterExistsRoute
+  "/register/overcrowded": typeof RegisterOvercrowdedRoute
   "/register/setup-failed": typeof RegisterSetupFailedRoute
   "/register/unavailable": typeof RegisterUnavailableRoute
   "/register/unknown": typeof RegisterUnknownRoute
@@ -2367,6 +2383,7 @@ export interface FileRoutesById {
   "/api/health": typeof ApiHealthRoute
   "/api/mcp": typeof ApiMcpRouteWithChildren
   "/api/my": typeof ApiMyRouteWithChildren
+  "/api/registration": typeof ApiRegistrationRoute
   "/desktop/_launcher": typeof DesktopLauncherRouteWithChildren
   "/desktop/studio": typeof DesktopStudioRouteWithChildren
   "/legal/license": typeof LegalLicenseRoute
@@ -2381,6 +2398,7 @@ export interface FileRoutesById {
   "/my/welcome": typeof MyWelcomeRoute
   "/register/check-email": typeof RegisterCheckEmailRoute
   "/register/exists": typeof RegisterExistsRoute
+  "/register/overcrowded": typeof RegisterOvercrowdedRoute
   "/register/setup-failed": typeof RegisterSetupFailedRoute
   "/register/unavailable": typeof RegisterUnavailableRoute
   "/register/unknown": typeof RegisterUnknownRoute
@@ -2645,6 +2663,7 @@ export interface FileRouteTypes {
     | "/api/health"
     | "/api/mcp"
     | "/api/my"
+    | "/api/registration"
     | "/desktop/studio"
     | "/legal/license"
     | "/legal/playtest"
@@ -2658,6 +2677,7 @@ export interface FileRouteTypes {
     | "/my/welcome"
     | "/register/check-email"
     | "/register/exists"
+    | "/register/overcrowded"
     | "/register/setup-failed"
     | "/register/unavailable"
     | "/register/unknown"
@@ -2914,6 +2934,7 @@ export interface FileRouteTypes {
     | "/api/health"
     | "/api/mcp"
     | "/api/my"
+    | "/api/registration"
     | "/desktop"
     | "/legal/license"
     | "/legal/playtest"
@@ -2926,6 +2947,7 @@ export interface FileRouteTypes {
     | "/my/welcome"
     | "/register/check-email"
     | "/register/exists"
+    | "/register/overcrowded"
     | "/register/setup-failed"
     | "/register/unavailable"
     | "/register/unknown"
@@ -3142,6 +3164,7 @@ export interface FileRouteTypes {
     | "/api/health"
     | "/api/mcp"
     | "/api/my"
+    | "/api/registration"
     | "/desktop/_launcher"
     | "/desktop/studio"
     | "/legal/license"
@@ -3156,6 +3179,7 @@ export interface FileRouteTypes {
     | "/my/welcome"
     | "/register/check-email"
     | "/register/exists"
+    | "/register/overcrowded"
     | "/register/setup-failed"
     | "/register/unavailable"
     | "/register/unknown"
@@ -3419,6 +3443,7 @@ export interface RootRouteChildren {
   ApiHealthRoute: typeof ApiHealthRoute
   ApiMcpRoute: typeof ApiMcpRouteWithChildren
   ApiMyRoute: typeof ApiMyRouteWithChildren
+  ApiRegistrationRoute: typeof ApiRegistrationRoute
   ApiArtworksAtlasRoute: typeof ApiArtworksAtlasRoute
   ApiCatalogRefreshRoute: typeof ApiCatalogRefreshRoute
   ApiMediaGameRoute: typeof ApiMediaGameRoute
@@ -3573,6 +3598,13 @@ declare module "@tanstack/react-router" {
       preLoaderRoute: typeof ApiMyRouteImport
       parentRoute: typeof rootRouteImport
     }
+    "/api/registration": {
+      id: "/api/registration"
+      path: "/api/registration"
+      fullPath: "/api/registration"
+      preLoaderRoute: typeof ApiRegistrationRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     "/desktop/": {
       id: "/desktop/"
       path: "/"
@@ -3697,6 +3729,13 @@ declare module "@tanstack/react-router" {
       path: "/exists"
       fullPath: "/register/exists"
       preLoaderRoute: typeof RegisterExistsRouteImport
+      parentRoute: typeof RegisterRoute
+    }
+    "/register/overcrowded": {
+      id: "/register/overcrowded"
+      path: "/overcrowded"
+      fullPath: "/register/overcrowded"
+      preLoaderRoute: typeof RegisterOvercrowdedRouteImport
       parentRoute: typeof RegisterRoute
     }
     "/register/setup-failed": {
@@ -6386,6 +6425,7 @@ const MyRouteWithChildren = MyRoute._addFileChildren(MyRouteChildren)
 interface RegisterRouteChildren {
   RegisterCheckEmailRoute: typeof RegisterCheckEmailRoute
   RegisterExistsRoute: typeof RegisterExistsRoute
+  RegisterOvercrowdedRoute: typeof RegisterOvercrowdedRoute
   RegisterSetupFailedRoute: typeof RegisterSetupFailedRoute
   RegisterUnavailableRoute: typeof RegisterUnavailableRoute
   RegisterUnknownRoute: typeof RegisterUnknownRoute
@@ -6395,6 +6435,7 @@ interface RegisterRouteChildren {
 const RegisterRouteChildren: RegisterRouteChildren = {
   RegisterCheckEmailRoute: RegisterCheckEmailRoute,
   RegisterExistsRoute: RegisterExistsRoute,
+  RegisterOvercrowdedRoute: RegisterOvercrowdedRoute,
   RegisterSetupFailedRoute: RegisterSetupFailedRoute,
   RegisterUnavailableRoute: RegisterUnavailableRoute,
   RegisterUnknownRoute: RegisterUnknownRoute,
@@ -6904,6 +6945,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiHealthRoute: ApiHealthRoute,
   ApiMcpRoute: ApiMcpRouteWithChildren,
   ApiMyRoute: ApiMyRouteWithChildren,
+  ApiRegistrationRoute: ApiRegistrationRoute,
   ApiArtworksAtlasRoute: ApiArtworksAtlasRoute,
   ApiCatalogRefreshRoute: ApiCatalogRefreshRoute,
   ApiMediaGameRoute: ApiMediaGameRoute,

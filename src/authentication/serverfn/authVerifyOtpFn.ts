@@ -27,6 +27,15 @@ export const authVerifyOtpFn = createServerFn({
 				signal: request.signal,
 			},
 		);
+		if (result._tag === "Failure" && result.failure.reason === "overcrowded")
+			return Response.json(
+				{
+					error: "Registrations are currently closed.",
+				},
+				{
+					status: 409,
+				},
+			);
 		if (result._tag === "Failure" || result.success.response.status >= 500)
 			return Response.json(
 				{

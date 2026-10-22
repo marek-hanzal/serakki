@@ -1,4 +1,6 @@
 import { expect, it } from "vitest";
+import { Effect } from "effect";
+import { HostedAuthError } from "~/authentication/error/HostedAuthError";
 import { createCloudFixtureFn, appOrigin } from "./CloudServerFns.test/fixture";
 
 it("lands a verified sign-in on Hub while retaining an explicit product return", async () => {
@@ -55,6 +57,20 @@ it("forwards only session cookies and preserves Mini's claim through registratio
 	});
 	expect(rejected.status).toBe(400);
 	expect(rejected.headers.getSetCookie()).toEqual([]);
+	fixture.authRequestFn.mockImplementationOnce(() =>
+		Effect.fail(
+			new HostedAuthError({
+				reason: "overcrowded",
+			}),
+		),
+	);
+	const full = await fixture.invokeFn(fixture.auth.authVerifyOtpFn, {
+		intent: "registration",
+		email: "player@example.test",
+		otp: "012345",
+	});
+	expect(full.status).toBe(409);
+	expect(full.headers.getSetCookie()).toEqual([]);
 });
 
 it("rejects identity injection and foreign-origin verification before native OTP consumption", async () => {

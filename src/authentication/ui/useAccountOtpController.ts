@@ -1,4 +1,5 @@
 import { useLayoutEffect, useMemo, useState, type SubmitEvent } from "react";
+import { match } from "ts-pattern";
 import { useNavigate } from "@tanstack/react-router";
 import { Cause, Effect, Exit, Option } from "effect";
 import { useExclusiveAction } from "~/ui/ui/useExclusiveAction";
@@ -77,7 +78,13 @@ export function useAccountOtpController({
 			const failure = readExactCauseFailureFn(exit.cause);
 			if (Option.isSome(failure) && failure.value instanceof HostedAuthError)
 				await navigateFn({
-					to: intent === "login" ? "/login/unavailable" : "/register/unavailable",
+					to: match(failure.value.reason)
+						.with("overcrowded", () => "/register/overcrowded" as const)
+						.otherwise(() =>
+							intent === "login"
+								? ("/login/unavailable" as const)
+								: ("/register/unavailable" as const),
+						),
 					search: {
 						return: search.return,
 					},

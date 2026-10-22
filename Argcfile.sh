@@ -731,6 +731,9 @@ _web_local_environment() {
 	export SERAKKI_HOST=cloud SERAKKI_WEB_ENVIRONMENT=local
 	export SERAKKI_APP_ORIGIN=https://serakki.localhost:1355
 	export SERAKKI_ASSET_ORIGIN="$SERAKKI_APP_ORIGIN"
+	# Local source uses the same workspace limit Terraform deploys into the API.
+	export SERAKKI_REGISTRATION_LIMIT
+	SERAKKI_REGISTRATION_LIMIT="$(jq -er '.dev.auth.limit | select(type == "number" and . >= 0 and floor == .)' infra/workspace.json)" || return $?
 	domain="$(jq -er '.dev.domain' infra/workspace.json)" || return $?
 	name="$(jq -er '.dev.dns.cdn.name' infra/workspace.json)" || return $?
 	export VITE_SERAKKI_STRIPE_CATALOG_URL="https://$name.$domain/catalog/stripe.json"

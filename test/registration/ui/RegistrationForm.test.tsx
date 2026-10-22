@@ -144,4 +144,23 @@ it("submits the edited handoff email with explicit Terms and adult declarations 
 	await act(() => leaveFn());
 	expect(submit?.disabled).toBe(false);
 	expect(rpc.completeFn).not.toHaveBeenCalled();
+	rpc.requestFn.mockResolvedValueOnce(
+		new Response(null, {
+			status: 423,
+		}),
+	);
+	await act(() => {
+		form.dispatchEvent(
+			new Event("submit", {
+				bubbles: true,
+				cancelable: true,
+			}),
+		);
+	});
+	expect(rpc.navigateFn).toHaveBeenLastCalledWith({
+		to: "/register/overcrowded",
+		search: {
+			return: "/my/serakki/home",
+		},
+	});
 });

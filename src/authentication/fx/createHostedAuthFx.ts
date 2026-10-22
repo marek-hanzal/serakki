@@ -10,6 +10,7 @@ import { HostedAuthError } from "../error/HostedAuthError";
 import { createAuthOptionsFn } from "../fn/createAuthOptionsFn";
 import { AuthenticatedUserSchema } from "../schema/AuthenticatedUserSchema";
 import type { HostedAuth } from "../type/HostedAuth";
+import type { createRegistrationCapacityFx } from "~/registration/fx/createRegistrationCapacityFx";
 
 // Auth owns additional fields; only a verified identity with an unexpired session crosses admission.
 const SessionSchema = z.object({
@@ -28,12 +29,14 @@ export const createHostedAuthFx = Effect.fn("createHostedAuthFx")(function* ({
 	secret,
 	origins,
 	sendFn,
+	registration,
 }: {
 	readonly database: Kysely<Database> | undefined;
 	readonly origin: string | undefined;
 	readonly secret: string | undefined;
 	readonly origins?: readonly string[];
 	readonly sendFn?: (message: AuthMail.Message) => Promise<void>;
+	readonly registration: createRegistrationCapacityFx.Output;
 }) {
 	const configured =
 		database !== undefined && z.url().safeParse(origin).success && (secret?.length ?? 0) >= 32;
@@ -277,6 +280,7 @@ export const createHostedAuthFx = Effect.fn("createHostedAuthFx")(function* ({
 							reason: "unavailable",
 						}),
 				});
+				yield* registration.admitFx(email);
 				return yield* withOtpTransactionFx(email, request, async (native, signal) => {
 					const url = new URL(`/api/auth/${path}`, origin);
 					url.search = new URL(request.url).search;

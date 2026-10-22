@@ -1,6 +1,7 @@
 import { OnlineInvitation } from "./OnlineInvitation";
 import { Link } from "@tanstack/react-router";
 import { RegistrationAction } from "./RegistrationAction";
+import { RegistrationAvailability } from "~/registration/ui/RegistrationAvailability";
 import { websiteDiscoverySlots } from "~/site-playground/constant/websiteDiscoverySlots";
 import { ItemArtwork } from "~/ui/ui/ItemArtwork";
 import { ArtworkImage } from "~/site-artwork/ui/ArtworkImage";
@@ -245,6 +246,7 @@ function MobileHero() {
 					{homeProductFacts.account.offer}
 				</p>
 				<RegistrationAction className="w-full" />
+				<RegistrationAvailability className="mt-4 text-center text-muted-paper" />
 				<p className="mt-5 mb-0 text-center text-[15px] text-muted-paper">
 					{homeProductFacts.account.steps}
 				</p>

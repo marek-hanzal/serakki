@@ -601,6 +601,8 @@ before clearing cookies. Existing S3/CDN grants keep their independent expiry.
 A database email budget permits five send attempts per 15-minute window without
 extending the window on rejection.
 
+Workspace `auth.limit` sets the soft maximum of verified native Auth accounts (initially 250), passed only to the API as `SERAKKI_REGISTRATION_LIMIT`. Existing verified/admin accounts count even before Welcome or after mail failure; actual deletion frees capacity. Raising the limit and deploying reopens registration. Missing/invalid limits stop new admissions without blocking already verified accounts. The public estimate caches for 30 minutes per API process; fresh registration admission accepts possible concurrent overshoot. Local `dev-web`/`preview-web` read the same `dev.auth.limit` from the current workspace file so source preview works before deploying a changed setting.
+
 The API mints codes with Better Auth's server-only API and directly awaits the
 existing four-second Resend transport. The plugin's public send operation is not
 used because it catches delivery errors. One fresh UUID identifies a logical mail

@@ -17,6 +17,9 @@ export const backend = {
 };
 const workspaces = {
 	dev: {
+		auth: {
+			limit: 250,
+		},
 		neon: {
 			org: "fixture-dev-org",
 		},

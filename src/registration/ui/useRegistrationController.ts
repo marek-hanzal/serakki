@@ -1,4 +1,5 @@
 import { useState, type SubmitEvent } from "react";
+import { match } from "ts-pattern";
 import { useNavigate } from "@tanstack/react-router";
 import { Cause, Effect, Exit, Option } from "effect";
 import { readExactCauseFailureFn } from "~/application-diagnostics/fn/readExactCauseFailureFn";
@@ -70,10 +71,11 @@ export function useRegistrationController({
 			const failure = readExactCauseFailureFn(exit.cause);
 			if (Option.isSome(failure) && failure.value instanceof RegistrationError)
 				await navigateFn({
-					to:
-						failure.value.reason === "exists"
-							? "/register/exists"
-							: "/register/unavailable",
+					to: match(failure.value.reason)
+						.with("exists", () => "/register/exists" as const)
+						.with("overcrowded", () => "/register/overcrowded" as const)
+						.with("session", "unavailable", () => "/register/unavailable" as const)
+						.exhaustive(),
 					search: {
 						return: search.return,
 					},

@@ -14,6 +14,7 @@
 		},
 		"auth": {
 			"name": "Serakki Dev",
+			"limit": 250,
 			"origins": [
 				"https://serakki.localhost:1355"
 			]
@@ -64,6 +65,7 @@
 		},
 		"auth": {
 			"name": "Serakki",
+			"limit": 250,
 			"origins": []
 		},
 		"dns": {

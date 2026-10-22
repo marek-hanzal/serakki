@@ -18,6 +18,10 @@ export const verifyBrowserAccountOtpFx = Effect.fn("verifyBrowserAccountOtpFx")(
 				signal: controller.signal,
 			});
 			if (!response.ok) {
+				if (response.status === 409)
+					throw new HostedAuthError({
+						reason: "overcrowded",
+					});
 				if (response.status === 400)
 					return {
 						valid: false,
@@ -34,7 +38,7 @@ export const verifyBrowserAccountOtpFx = Effect.fn("verifyBrowserAccountOtpFx")(
 				destination,
 			} as const;
 		},
-		catch: () => unavailable,
+		catch: (cause) => (cause instanceof HostedAuthError ? cause : unavailable),
 	}).pipe(
 		Effect.timeoutOrElse({
 			duration: 15_000,

@@ -10,6 +10,7 @@ import { UserDataStorageConfigurationSchema } from "~/user-data/schema/UserDataS
 import type { IdSchema } from "~/game-value/schema/IdSchema";
 import { createStorageGameDirectoryCatalogFx } from "~/game-catalog/fx/createStorageGameDirectoryCatalogFx";
 import { createHostedAuthFx } from "~/authentication/fx/createHostedAuthFx";
+import { createRegistrationCapacityFx } from "~/registration/fx/createRegistrationCapacityFx";
 import { createStoragePackCatalogFx } from "~/pack-catalog/fx/createStoragePackCatalogFx";
 import { refreshStoragePackCatalogFx } from "~/pack-catalog/fx/refreshStoragePackCatalogFx";
 import type { StoragePackCatalog } from "~/pack-catalog/service/StoragePackCatalog";
@@ -122,8 +123,13 @@ export const CloudLayer = Layer.effectContext(
 						bucket: storage.bucket,
 					},
 		);
+		const registration = yield* createRegistrationCapacityFx({
+			database,
+			limit: env.SERAKKI_REGISTRATION_LIMIT,
+		});
 		const auth = yield* createHostedAuthFx({
 			database,
+			registration,
 			secret: env.DATABASE_URL ? env.SERAKKI_AUTH_SECRET : undefined,
 			origin,
 			origins: z.array(z.url()).parse(JSON.parse(env.SERAKKI_AUTH_ORIGINS ?? "[]")),
@@ -207,6 +213,7 @@ export const CloudLayer = Layer.effectContext(
 		});
 		const cloud: CloudBackend = {
 			database,
+			registration,
 			welcome,
 			checkout: {
 				createFx: (customer, request) =>

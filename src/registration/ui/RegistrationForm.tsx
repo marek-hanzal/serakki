@@ -3,6 +3,7 @@ import { ArrowUpRight } from "lucide-react";
 import { useId, type ReactNode } from "react";
 import { useRegistrationController } from "~/registration/ui/useRegistrationController";
 import { Link, useHydrated } from "@tanstack/react-router";
+import { RegistrationAvailability } from "./RegistrationAvailability";
 export function RegistrationForm(props: RegistrationForm.Props) {
 	const id = useId();
 	const hydrated = useHydrated();
@@ -23,6 +24,7 @@ export function RegistrationForm(props: RegistrationForm.Props) {
 					</>
 				)}
 			</h2>
+			<RegistrationAvailability className="mt-3 text-muted-paper" />
 			<label
 				className={`${accountControlClassName.emailLabel} mt-7`}
 				htmlFor={`${id}-email`}

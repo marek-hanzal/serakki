@@ -4,6 +4,7 @@ import type { Database } from "~/database/type/Database";
 import type { HostedAuth } from "~/authentication/type/HostedAuth";
 import { RegistrationError } from "../error/RegistrationError";
 import type { RegistrationRequestSchema } from "../schema/RegistrationRequestSchema";
+import type { createRegistrationCapacityFx } from "./createRegistrationCapacityFx";
 
 /** The submitted Terms intent leads directly to verified account settlement on Welcome. */
 export const requestHostedRegistrationFx = Effect.fn("requestHostedRegistrationFx")(function* ({
@@ -13,6 +14,7 @@ export const requestHostedRegistrationFx = Effect.fn("requestHostedRegistrationF
 	myOrigin,
 	apiOrigin,
 	signal,
+	capacity,
 }: requestHostedRegistrationFx.Props) {
 	if (!myOrigin || !apiOrigin)
 		return yield* Effect.fail(
@@ -42,6 +44,14 @@ export const requestHostedRegistrationFx = Effect.fn("requestHostedRegistrationF
 				reason: "exists",
 			}),
 		);
+	yield* capacity.admitFx(input.email).pipe(
+		Effect.mapError(
+			(error) =>
+				new RegistrationError({
+					reason: error.reason === "overcrowded" ? "overcrowded" : "unavailable",
+				}),
+		),
+	);
 	return yield* auth.requestFx(
 		"email-otp/send-verification-otp",
 		new Request(new URL("/api/registration", apiOrigin), {
@@ -67,5 +77,6 @@ export namespace requestHostedRegistrationFx {
 		readonly myOrigin: string | undefined;
 		readonly apiOrigin: string | undefined;
 		readonly signal: AbortSignal;
+		readonly capacity: createRegistrationCapacityFx.Output;
 	}
 }

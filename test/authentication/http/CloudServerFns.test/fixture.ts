@@ -50,6 +50,7 @@ export const createCloudFixtureFn = async ({
 		DATABASE_URL: connectionString,
 		SERAKKI_APP_ORIGIN: appOrigin,
 		SERAKKI_AUTH_SECRET: "hosted-auth-test-secret-at-least-32-characters",
+		SERAKKI_REGISTRATION_LIMIT: "250",
 		SERAKKI_CATALOG_STORAGE: JSON.stringify(catalog),
 	}))
 		vi.stubEnv(key, value);
@@ -275,6 +276,8 @@ export const createCloudFixtureFn = async ({
 			rows: [
 				{
 					found: registrationRegistered,
+					verified: false,
+					count: 0,
 				},
 			],
 		});

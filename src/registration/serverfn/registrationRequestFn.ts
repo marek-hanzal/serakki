@@ -16,6 +16,7 @@ export const registrationRequestFn = createServerFn({
 		const result = await cloudRuntime.runPromise(
 			requestHostedRegistrationFx({
 				auth: cloud.auth,
+				capacity: cloud.registration,
 				database: cloud.database,
 				input: data,
 				myOrigin: cloud.origin,
@@ -35,7 +36,11 @@ export const registrationRequestFn = createServerFn({
 							: "Registration could not be completed.",
 				},
 				{
-					status: result.failure.reason === "exists" ? 409 : 503,
+					status: match(result.failure.reason)
+						.with("exists", () => 409)
+						.with("overcrowded", () => 423)
+						.with("session", "unavailable", () => 503)
+						.exhaustive(),
 				},
 			);
 		const response = result.success;

@@ -8,10 +8,12 @@ import type { EntitlementSchema } from "~/entitlement/schema/EntitlementSchema";
 import type { StripeCustomer } from "~/stripe/service/StripeCustomer";
 import type { StripeCheckout } from "~/stripe/service/StripeCheckout";
 import type { WelcomeMail } from "~/authentication-mail/service/WelcomeMail";
+import type { createRegistrationCapacityFx } from "~/registration/fx/createRegistrationCapacityFx";
 
 export interface CloudBackend {
 	readonly database: Kysely<Database>;
 	readonly auth: HostedAuth;
+	readonly registration: createRegistrationCapacityFx.Output;
 	readonly origin: string;
 	readonly databaseConfigured: boolean;
 	readonly readEntitlementsFx: (

@@ -43,6 +43,7 @@ export const Route = createFileRoute("/my")({
 				if (Option.isSome(failure) && failure.value instanceof HostedAuthError) {
 					const destination = match(failure.value.reason)
 						.with("session", () => "/login" as const)
+						.with("overcrowded", () => undefined)
 						.with("unavailable", () =>
 							welcome ? ("/register/setup-failed" as const) : undefined,
 						)

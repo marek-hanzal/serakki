@@ -27,5 +27,11 @@ export const requestBrowserRegistrationFx = Effect.fn("requestBrowserRegistratio
 				reason: "exists",
 			}),
 		);
+	if (response.status === 423)
+		return yield* Effect.fail(
+			new RegistrationError({
+				reason: "overcrowded",
+			}),
+		);
 	if (!response.ok) return yield* Effect.fail(unavailable);
 });

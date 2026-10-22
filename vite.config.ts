@@ -119,6 +119,7 @@ export default defineConfig(({ command }) => {
 					"/register/exists",
 					"/register/unknown",
 					"/register/unavailable",
+					"/register/overcrowded",
 					"/register/setup-failed",
 					"/board-demo",
 					"/studio-demo",

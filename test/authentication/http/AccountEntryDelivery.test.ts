@@ -109,4 +109,22 @@ it("rejects completed registration through the browser RPC before dispatching an
 		},
 	});
 	expect(fixture.authRequestFn).not.toHaveBeenCalled();
+	const { CloudBackend } = await import("~/application-backend/service/CloudBackend");
+	const cloud = await fixture.runtime.runPromise(CloudBackend);
+	vi.spyOn(cloud.database.getExecutor(), "executeQuery").mockResolvedValue({
+		rows: [
+			{
+				found: false,
+				verified: false,
+				count: 250,
+			},
+		],
+	});
+	expect(await Effect.runPromise(requestFx())).toMatchObject({
+		_tag: "Failure",
+		failure: {
+			reason: "overcrowded",
+		},
+	});
+	expect(fixture.authRequestFn).not.toHaveBeenCalled();
 });
