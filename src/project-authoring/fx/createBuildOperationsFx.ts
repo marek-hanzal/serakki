@@ -21,6 +21,7 @@ import { withProjectLockFx } from "~/project-authoring/fx/withProjectLockFx";
 import type { FilesystemWrite } from "~/filesystem-write/service/FilesystemWrite";
 import { VersionPartsSchema } from "~/game-version/schema/VersionPartsSchema";
 import { readExactCauseFailureFn } from "~/application-diagnostics/fn/readExactCauseFailureFn";
+import { GamePackSchema } from "~/game-pack/schema/GamePackSchema";
 
 class StudioProjectBuildOperationError extends Data.TaggedError(
 	"StudioProjectBuildOperationError",
@@ -167,12 +168,46 @@ export const createBuildOperationsFx = Effect.fn("createBuildOperationsFx")(func
 								message: `The built package identity ${build.packageId} does not match Studio project ${projectId}.`,
 							}),
 						);
+					const json = yield* fileSystem.readFileString(
+						path.join(build.build, "pack.json"),
+					);
+					const { resources: builtResources, ...pack } = yield* Effect.try(() =>
+						GamePackSchema.parse(JSON.parse(json)),
+					);
+					const sourceByUid = new Map(
+						state.project.resources.map((resource) => [
+							resource.uid,
+							resource,
+						]),
+					);
+					const resources = yield* Effect.forEach(builtResources, (builtResource) =>
+						Effect.gen(function* () {
+							const { uid, type, title, size } = builtResource;
+							const resource = sourceByUid.get(uid);
+							const body =
+								type === "artwork" || type === "image" ? resource?.pack : resource;
+							if (resource?.type !== type || body === undefined)
+								return yield* Effect.fail(
+									new Error(`Resource ${uid} has no build source identity.`),
+								);
+							return {
+								uid,
+								type,
+								title,
+								size,
+								version: body.version,
+								hash: builtResource.version,
+							};
+						}),
+					);
 					const artifact = StudioProjectBuildSchema.parse({
 						projectId,
 						revision: build.projectRevision,
 						contentHash: build.contentHash,
 						version: build.version,
 						size: build.bytes,
+						pack,
+						resources,
 						diagnostics: GameDiagnosticsSchema.parse(
 							build.diagnostics.map((diagnostic) =>
 								relativeDiagnosticProvenanceFn(state.paths.root, diagnostic),

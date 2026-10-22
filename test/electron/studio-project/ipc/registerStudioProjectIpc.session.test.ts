@@ -3,10 +3,7 @@ import { Deferred, Effect } from "effect";
 import { afterAll, afterEach, beforeEach, expect, it, vi } from "vitest";
 import { SerakkiElectronApi } from "~electron/contract/SerakkiElectronApi";
 import { ElectronMainRuntime } from "~electron/main/ElectronMainRuntime";
-import {
-	studioProjectIpcBuild,
-	studioProjectIpcProject,
-} from "./support/createStudioProjectIpcRepository";
+import { studioProjectIpcProject } from "./support/createStudioProjectIpcRepository";
 import { createNativeProjectSessionFn } from "./registerStudioProjectIpc.session.test/fixture";
 
 const native = vi.hoisted(() => {
@@ -93,15 +90,6 @@ const requests = [
 		name: "import",
 		channel: SerakkiElectronApi.channels.studioProjectImportJsonDirectory,
 		candidate: undefined,
-	},
-	{
-		name: "Build export",
-		channel: SerakkiElectronApi.channels.studioProjectBuildSave,
-		candidate: {
-			projectId: studioProjectIpcBuild.projectId,
-			expectedRevision: studioProjectIpcBuild.revision,
-			contentHash: studioProjectIpcBuild.contentHash,
-		},
 	},
 ] as const;
 

@@ -31,6 +31,9 @@ import { formatVersionFn } from "~/game-version/fn/formatVersionFn";
 import { serializeProjectFn } from "~/project-authoring/fn/serializeProjectFn";
 import { createProjectTestHarness } from "~test/project-authoring/filesystem/support/createProjectTestHarness";
 import type { TestStudioProjectTransport } from "~test/support/type/TestStudioProjectTransport";
+import type { GameDiagnosticSchema } from "~/game-config-diagnostic/schema/GameDiagnosticSchema";
+import { SerakkiAppVersion } from "~shared/SerakkiAppMetadata";
+import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
 
 import * as AsyncResult from "effect/reactivity/AsyncResult";
 
@@ -60,6 +63,7 @@ export const createFixtureFn = async (projectId: string) => {
 		value: await Effect.runPromise(repository.saveBuildVersionFx(request)),
 	});
 	const saveBuildVersionFn = vi.fn(saveVersionFn);
+	const diagnostics: ReadonlyArray<GameDiagnosticSchema.Type> = [];
 	const buildProjectFn = vi.fn(async (request: TestStudioProjectTransport.BuildRequest) => {
 		const source = await Effect.runPromise(repository.readProjectFx(request.projectId));
 		if (source === null) throw new Error("Missing Build source");
@@ -71,7 +75,19 @@ export const createFixtureFn = async (projectId: string) => {
 				version: formatVersionFn(source.version),
 				contentHash: "a".repeat(64),
 				size: 1,
-				diagnostics: [],
+				diagnostics,
+				pack: {
+					projectId: source.projectId,
+					version: formatVersionFn(source.version),
+					projectRevision: source.revision,
+					serakki: SerakkiAppVersion,
+					config: serializeGameConfigFn(source.config),
+				},
+				resources: source.resources.map(({ pack, ...resource }) => ({
+					...resource,
+					size: pack?.size ?? resource.size,
+					version: pack?.version ?? resource.version,
+				})),
 			},
 		};
 	});

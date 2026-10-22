@@ -37,14 +37,10 @@ All:
 All relationships:
   value: All relationships
   dynamic: true
-All yours!:
-  value: All yours!
 Alternative set:
   value: Alternative set
 Always produce this roll's outcomes.:
   value: Always produce this roll's outcomes.
-An unexpected error prevented the build. Try again.:
-  value: An unexpected error prevented the build. Try again.
 Any:
   value: Any
   dynamic: true
@@ -202,6 +198,8 @@ Available in full Serakki:
   value: Available in full Serakki
 Back:
   value: Back
+Back to creating:
+  value: Back to creating
 Base artwork:
   value: Base artwork
 Base tile scale:
@@ -227,6 +225,8 @@ Build:
   value: Build
 Build blocked by validation:
   value: Build blocked by validation
+Build completed description:
+  value: Your game is ready. Take it for a spin or send it out into the world.
 Build current project:
   value: Build current project
 Build failed:
@@ -237,19 +237,17 @@ Build help:
 
     1. Choose **Major**, **Minor** and an optional **Suffix**.
     2. Fix any errors that link back into the Studio.
-    3. Use **Install** or **Update** here. Use **Save as…** to save the built game to another folder. The **Export** workspace saves an editable Studio project.
+    3. Use **Install** or **Update**, or **Save as…** to save the built game to another folder. **Reset** clears the result and brings back the version controls. The **Export** workspace saves an editable Studio project.
 
     Increase **Major** only when older saves should stop working. Build settings do not change the live Studio Board.
 Build major update warning:
   value: Installing this update keeps the current save for now. **The next launch cannot load it** because the major versions differ. To continue playing, you will need to **permanently delete this package’s saved progress**.
-Build output:
-  value: Build output
 Build ready description:
-  value: Validate the **saved project** and create a game folder you can play or share.
+  value: Bring your project to life. We’ll check it over and turn it into a game you can **play and share**.
 Build stale description:
-  value: Your project has changed since the last build. **Build again** to update the game folder.
+  value: Your project has moved on. **Build again** to bring the game up to date.
 Build validation blocked description:
-  value: Fix the **errors below**, then try Build again.
+  value: Something needs fixing. Check the **errors below**, then give it another go.
 Byte size:
   value: Size
 Cancel:
@@ -322,6 +320,8 @@ Cost:
   value: Cost
 Could not load notes.:
   value: Could not load notes.
+Couldn’t save your game. Try again.:
+  value: Couldn’t save your game. Try again.
 Couldn’t save your project. Try again.:
   value: Couldn’t save your project. Try again.
 Count range:
@@ -487,6 +487,8 @@ Exploration limit:
   dynamic: true
 Export:
   value: Export
+Exported. Every last bit.:
+  value: Exported. Every last bit.
 Extra outcome:
   value: Extra outcome
 Far:
@@ -495,6 +497,8 @@ Far:
 Final item:
   value: Final item
   dynamic: true
+Finishing up…:
+  value: Finishing up…
 Fix the highlighted fields before saving.:
   value: Fix the highlighted fields before saving.
 Force delete:
@@ -1514,6 +1518,8 @@ Rolls help:
     - **Chance:** makes one probability check for all its drops.
 
     All drops in a Chance group share the same check. For example, a key and map in one 20% group appear together when the chance succeeds, subject to their individual drop rules.
+Rounding up your files…:
+  value: Rounding up your files…
 Route {routeId} can never yield {factId}.:
   value: Route {routeId} cannot create {factId}.
   dynamic: true
@@ -1562,6 +1568,10 @@ Save as…:
   value: Save as…
 Save your draft over the current version? Changes to the same settings or entry may be overwritten. Other entries will be kept.:
   value: Save your draft over the current version? Changes to the same settings or entry may be overwritten. Other entries will be kept.
+Saved. Now go show off.:
+  value: Saved. Now go show off.
+Saving your game…:
+  value: Saving your game…
 Saving your project…:
   value: Saving your project…
 Screen (light):
@@ -1771,6 +1781,8 @@ Termination mode:
   value: Termination mode
 That's everything you can make for now!:
   value: That's everything you can make for now!
+The build hit a snag. Reset and give it another go.:
+  value: The build hit a snag. Reset and give it another go.
 The project changed. Refresh and try again.:
   value: The project changed. Refresh and try again.
 This Item ID is already in use.:
@@ -1969,6 +1981,10 @@ Write a welcome in Markdown…:
   value: Write a welcome in Markdown…
 Yes:
   value: Yes
+Your game is in the folder you picked, ready to play and share. Send it to a friend, put it through its paces, or just admire your handiwork. We won’t judge.:
+  value: Your game is in the folder you picked, ready to play and share. Send it to a friend, put it through its paces, or just admire your handiwork. We won’t judge.
+Your project is in the folder you picked, with all its bits and pieces. Take it somewhere new, or hoard backups like a dragon. Your call.:
+  value: Your project is in the folder you picked, with all its bits and pieces. Take it somewhere new, or hoard backups like a dragon. Your call.
 Your project, to go.:
   value: Your project, to go.
 artwork:

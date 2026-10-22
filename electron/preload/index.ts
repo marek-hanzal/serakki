@@ -77,8 +77,6 @@ const api: SerakkiElectronApi.Api = {
 		},
 	},
 	studio: {
-		saveProjectBuildFn: (request) =>
-			ipcRenderer.invoke(SerakkiElectronApi.channels.studioProjectBuildSave, request),
 		importJsonDirectoryFn: () =>
 			ipcRenderer.invoke(SerakkiElectronApi.channels.studioProjectImportJsonDirectory),
 		openProjectDirectoryFn: (root) =>

@@ -22,8 +22,6 @@ import { StudioProjectTransfer } from "~/project-authoring/service/StudioProject
 import { createElectronStudioProjectTransferFx } from "~/project-authoring/fx/createElectronStudioProjectTransferFx";
 import { StudioProjectDirectoryHost } from "~/project-authoring/service/StudioProjectDirectoryHost";
 import { createElectronStudioProjectDirectoryHostFx } from "~/project-authoring/fx/createElectronStudioProjectDirectoryHostFx";
-import { StudioBuildExport } from "~/studio-build/service/StudioBuildExport";
-import { createElectronStudioBuildExportFx } from "~/studio-build/fx/createElectronStudioBuildExportFx";
 import { GameDirectorySelection } from "~/game-catalog/service/GameDirectorySelection";
 import { createElectronGameDirectorySelectionFx } from "~/game-catalog/fx/createElectronGameDirectorySelectionFx";
 import { DiagnosticsFiles } from "~/application-diagnostics/service/DiagnosticsFiles";
@@ -81,10 +79,6 @@ const NativeHostLayer = Layer.mergeAll(
 	Layer.effect(
 		StudioProjectDirectoryHost,
 		createElectronStudioProjectDirectoryHostFx(() => window.serakki.studio),
-	),
-	Layer.effect(
-		StudioBuildExport,
-		createElectronStudioBuildExportFx(() => window.serakki.studio),
 	),
 	Layer.effect(
 		GameDirectorySelection,

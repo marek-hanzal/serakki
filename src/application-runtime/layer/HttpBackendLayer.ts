@@ -11,6 +11,7 @@ import { StudioProjectDirectories } from "~/project-authoring/service/StudioProj
 import { createHttpStudioProjectDirectoriesFx } from "~/project-authoring/fx/createHttpStudioProjectDirectoriesFx";
 import { StudioBuildRepository } from "~/studio-build/service/StudioBuildRepository";
 import { createHttpStudioBuildRepositoryFx } from "~/studio-build/fx/createHttpStudioBuildRepositoryFx";
+import { createBrowserStudioBuildRepositoryFx } from "~/studio-build/fx/createBrowserStudioBuildRepositoryFx";
 import { StudioResourceFiles } from "~/resource-authoring/service/StudioResourceFiles";
 import { createBrowserStudioResourceFilesFx } from "~/resource-authoring/fx/createBrowserStudioResourceFilesFx";
 import { createHttpStudioResourceFilesFx } from "~/resource-authoring/fx/createHttpStudioResourceFilesFx";
@@ -94,6 +95,12 @@ export const HttpBackendLayer = Layer.unwrap(
 							});
 							return Layer.mergeAll(
 								Layer.succeed(ProjectRepository, repository),
+								Layer.succeed(
+									StudioBuildRepository,
+									yield* createBrowserStudioBuildRepositoryFx({
+										repository,
+									}),
+								),
 								Layer.effect(
 									StudioResourceFiles,
 									createBrowserStudioResourceFilesFx(repository),

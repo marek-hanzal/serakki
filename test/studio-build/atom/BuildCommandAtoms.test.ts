@@ -19,7 +19,6 @@ const state = vi.hoisted(() => {
 vi.mock("~/application-runtime/service/RendererRuntime", async () => {
 	const { Effect, Layer, ManagedRuntime, SubscriptionRef } = await import("effect");
 	const { StudioBuildRepository } = await import("~/studio-build/service/StudioBuildRepository");
-	const { StudioBuildExport } = await import("~/studio-build/service/StudioBuildExport");
 	const { ProjectRepository } = await import("~/project-authoring/service/ProjectRepository");
 	const { UnusedStudioProjectRepository } = await import(
 		"~test/support/UnusedStudioProjectRepository"
@@ -40,9 +39,6 @@ vi.mock("~/application-runtime/service/RendererRuntime", async () => {
 					Layer.succeed(StudioBuildRepository, {
 						buildProjectFx: state.buildProjectFx,
 						saveBuildVersionFx: state.saveBuildVersionFx,
-					}),
-					Layer.succeed(StudioBuildExport, {
-						saveArtifactFx: () => Effect.die("Unexpected Build export."),
 					}),
 					Layer.effect(ProjectWriteAdmission, createProjectWriteAdmissionFx),
 					Layer.succeed(ProjectRepository, {
@@ -95,6 +91,7 @@ import {
 import { BuildCommandAtoms } from "~/studio-build/atom/BuildCommandAtoms";
 import type { StudioProjectBuildSchema } from "~/studio-build/schema/StudioProjectBuildSchema";
 import { ProjectRepositoryError } from "~/project-authoring/error/ProjectRepositoryError";
+import { SerakkiAppVersion } from "~shared/SerakkiAppMetadata";
 
 const createProjectFn = (): ProjectPayloadSchema.Type => ({
 	projectId: "studio-test",
@@ -166,6 +163,18 @@ describe("BuildCommandAtoms", () => {
 				contentHash: "a".repeat(64),
 				size: 1,
 				diagnostics: [],
+				pack: {
+					projectId: "studio-test",
+					version: "1.0",
+					projectRevision: 3,
+					serakki: SerakkiAppVersion,
+					config: studioTestPayload.config,
+				},
+				resources: studioTestResources.map(({ pack, ...resource }) => ({
+					...resource,
+					size: pack.size,
+					version: pack.version,
+				})),
 			}),
 		);
 		await vi.waitFor(() => expect(AsyncResult.isSuccess(registry.get(buildAtom))).toBe(true));

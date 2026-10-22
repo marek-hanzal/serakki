@@ -15,6 +15,10 @@ import type { GameCompilationResultSchema } from "../schema/GameCompilationResul
 import type { GameSourceFileSchema } from "~/game-config-source/schema/GameSourceFileSchema";
 import type { GameSourceProvenanceSchema } from "~/game-config-source/schema/GameSourceProvenanceSchema";
 import type { GameDiagnosticsSchema } from "~/game-config-diagnostic/schema/GameDiagnosticsSchema";
+import type { ResourceDescriptorSchema } from "~/game-config-resource/schema/ResourceDescriptorSchema";
+import { validateGameResourcesFn } from "~/game-config-validation/fn/validateGameResourcesFn";
+import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
+import { prepareGameSourceProvenanceFn } from "~/game-config-source/fn/prepareGameSourceProvenanceFn";
 
 const resolveSourceReferenceFn = (sourcePath: string, reference: string) => {
 	const portableSource = sourcePath.replaceAll("\\", "/");
@@ -249,6 +253,7 @@ const readSourcePathFn = (
 export const compileGameSourcesFx = Effect.fn("compileGameSourcesFx")(function* (
 	sources: ReadonlyArray<GameSourceFileSchema.Type>,
 	skipValidation = false,
+	resources?: ReadonlyArray<ResourceDescriptorSchema.Type>,
 ) {
 	const assembly = assembleGameSourcesFn(sources);
 	const parsed = GameConfigSchema.safeParse(assembly.value);
@@ -280,13 +285,22 @@ export const compileGameSourcesFx = Effect.fn("compileGameSourcesFx")(function* 
 		} satisfies GameCompilationResultSchema.Type;
 	}
 
-	if (!skipValidation)
+	if (!skipValidation) {
 		diagnostics.push(
 			...(yield* validateGameConfigFx({
 				config: parsed.data,
 				provenance: assembly.provenance,
 			})),
 		);
+		if (resources !== undefined)
+			diagnostics.push(
+				...validateGameResourcesFn({
+					config: prepareGameConfigFn(parsed.data),
+					provenance: prepareGameSourceProvenanceFn(assembly.provenance),
+					resources,
+				}),
+			);
+	}
 
 	return {
 		config: parsed.data,

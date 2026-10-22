@@ -1,11 +1,9 @@
-import { Check, Download, LoaderCircle, TriangleAlert, X } from "lucide-react";
+import { Download, LoaderCircle, TriangleAlert, X } from "lucide-react";
 import { match, P } from "ts-pattern";
 import { useStudioProject } from "~/authoring-session/ui/useStudioProject";
-import { BrowserDirectoryPickerUnsupportedDialog } from "~/browser/ui/BrowserDirectoryPickerUnsupportedDialog";
+import { DirectorySaveFeedback } from "~/browser/ui/DirectorySaveFeedback";
 import { useProjectExportController } from "~/project-authoring/ui/useProjectExportController";
 import { Tx } from "~/translation/ui/Tx";
-import { Button } from "~/ui/ui/Button";
-import { Overlay } from "~/ui/ui/Overlay";
 import { PrimaryButton } from "~/ui/ui/PrimaryButton";
 import { Status } from "~/ui/ui/Status";
 
@@ -19,7 +17,7 @@ export const ProjectExport = () => {
 	const status = match(state)
 		.with(
 			{
-				type: P.union("idle", "unsupported", "picking", "running"),
+				type: P.union("idle", "unsupported", "picking", "running", "success"),
 			},
 			() => ({
 				icon: Download,
@@ -27,16 +25,6 @@ export const ProjectExport = () => {
 				description: (
 					<Tx label="Give your project a new home. Pick a folder and we’ll bring everything along." />
 				),
-			}),
-		)
-		.with(
-			{
-				type: "success",
-			},
-			({ result }) => ({
-				icon: Check,
-				title: <Tx label="All yours!" />,
-				description: <span className="break-all font-mono">{result.directory}</span>,
 			}),
 		)
 		.with(
@@ -92,45 +80,16 @@ export const ProjectExport = () => {
 					</PrimaryButton>
 				}
 			/>
-			{state.type === "unsupported" ? (
-				<BrowserDirectoryPickerUnsupportedDialog onCloseFn={controller.closeFn} />
-			) : null}
-			{state.type === "running" ? (
-				<Overlay onCloseFn={controller.cancelFn}>
-					<div
-						data-ui="ProjectExportProgress"
-						className="w-[32rem] rounded-2xl border border-line-strong bg-modal p-6 shadow-2xl"
-					>
-						<h2 className="flex items-center gap-2 text-lg font-semibold">
-							<LoaderCircle className="size-5 animate-spin" />
-							<Tx label="Saving your project…" />
-						</h2>
-						{state.progress.total === 0 ? null : (
-							<>
-								<progress
-									className="mt-4 h-2 w-full accent-primary"
-									max={state.progress.total}
-									value={state.progress.completed}
-								/>
-								<p className="mt-2 text-sm">
-									{state.progress.completed} / {state.progress.total}
-								</p>
-							</>
-						)}
-						<p className="mt-2 min-h-5 truncate font-mono text-xs text-muted">
-							{state.progress.file}
-						</p>
-						<div className="mt-6 flex justify-end">
-							<Button
-								data-action="cancel project export"
-								onClick={controller.cancelFn}
-							>
-								<Tx label="Cancel" />
-							</Button>
-						</div>
-					</div>
-				</Overlay>
-			) : null}
+			<DirectorySaveFeedback
+				state={state}
+				title={<Tx label="Saving your project…" />}
+				successTitle={<Tx label="Exported. Every last bit." />}
+				successDescription={
+					<Tx label="Your project is in the folder you picked, with all its bits and pieces. Take it somewhere new, or hoard backups like a dragon. Your call." />
+				}
+				onCloseFn={controller.closeFn}
+				onCancelFn={controller.cancelFn}
+			/>
 		</section>
 	);
 };

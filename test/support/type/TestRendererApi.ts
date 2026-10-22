@@ -124,9 +124,6 @@ export namespace TestRendererApi {
 			readonly buildProjectFn: (
 				request: TestStudioProjectTransport.BuildRequest,
 			) => Promise<StudioProjectTransport.Result<TestStudioProjectTransport.Build>>;
-			readonly saveProjectBuildFn: (
-				request: StudioProjectTransport.ReadBuildRequest,
-			) => Promise<StudioProjectTransport.Result<boolean>>;
 			readonly createProjectFn: (
 				projectId: string,
 			) => Promise<StudioProjectTransport.Result<TestStudioProjectTransport.Project>>;

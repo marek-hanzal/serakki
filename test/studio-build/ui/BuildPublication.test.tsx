@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 
-import { Cause, Deferred, Effect, Exit } from "effect";
+import { Cause, Deferred, Effect, Exit, SubscriptionRef } from "effect";
 import { act } from "react";
 import { afterAll, afterEach, beforeAll, expect, it, vi } from "vitest";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
@@ -12,6 +12,17 @@ import { RendererAtomRegistry } from "~/application-runtime/atom/RendererAtomReg
 import { BuildCommandAtoms } from "~/studio-build/atom/BuildCommandAtoms";
 import { refreshStudioProjectFx } from "~/authoring-session/fx/refreshStudioProjectFx";
 import { ProjectWriteAdmission } from "~/project-authoring/service/ProjectWriteAdmission";
+import { GameDirectoryCatalog } from "~/game-catalog/service/GameDirectoryCatalog";
+import { SerakkiAppVersion } from "~shared/SerakkiAppMetadata";
+import type { GameDiagnosticSchema } from "~/game-config-diagnostic/schema/GameDiagnosticSchema";
+import type { saveStudioBuildFx } from "~/studio-build/fx/saveStudioBuildFx";
+
+const saving = vi.hoisted(() => ({
+	saveFx: vi.fn(),
+}));
+vi.mock("~/studio-build/fx/saveStudioBuildFx", () => ({
+	saveStudioBuildFx: saving.saveFx,
+}));
 
 Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
 beforeAll(() => {
@@ -23,6 +34,7 @@ let fixture: Awaited<ReturnType<typeof createFixtureFn>> | undefined;
 afterEach(async () => {
 	await fixture?.closeFn();
 	fixture = undefined;
+	vi.unstubAllGlobals();
 });
 
 it("reads pristine output settings from canonical publication so the next Build cannot replay an old version", async () => {
@@ -189,3 +201,204 @@ it("drains the complete accepted Build before Refresh, even after its routed con
 		await refreshing;
 	}
 });
+
+it("resets settled output and failure across remount, allowing identical builds to show their warnings again", async () => {
+	fixture = await createFixtureFn("reset-build-result");
+	const f = fixture;
+	const buildFn = f.buildProjectFn.getMockImplementation();
+	if (buildFn === undefined) throw new Error("Missing Build transport");
+	const diagnostics: ReadonlyArray<GameDiagnosticSchema.Type> = [
+		{
+			code: "resource:unused",
+			severity: "warning",
+			path: [
+				"resources",
+				"unused",
+			],
+			resourceUid: "unused",
+			message: "Unused asset",
+		},
+	];
+	f.buildProjectFn.mockImplementation(async (request) => {
+		const response = await buildFn(request);
+		return {
+			...response,
+			value: {
+				...response.value,
+				diagnostics,
+			},
+		};
+	});
+	await f.buildFn();
+	const settled = f.readControllerFn();
+	const version = settled.project.version;
+	await act(async () => settled.dismissValidationFn());
+	expect(f.readControllerFn().validationVisible).toBe(false);
+	await act(async () => f.readControllerFn().resetFn());
+	await act(async () => settled.dismissValidationFn());
+	expect(
+		AsyncResult.isInitial(
+			RendererAtomRegistry.get(BuildCommandAtoms.build(f.project.projectId)),
+		),
+	).toBe(true);
+	expect(f.readControllerFn()).toMatchObject({
+		buildStatus: "not-built",
+		diagnostics: [],
+		artifact: undefined,
+		buildFailure: undefined,
+	});
+	expect(
+		(await Effect.runPromise(f.repository.readProjectFx(f.project.projectId)))?.version,
+	).toEqual(version);
+	await f.renderFn(false);
+	await f.renderFn();
+	expect(f.readControllerFn().artifact).toBeUndefined();
+	await f.buildFn();
+	expect(f.readControllerFn().diagnostics).toEqual(diagnostics);
+	expect(f.readControllerFn().validationVisible).toBe(true);
+	await act(async () => settled.resetFn());
+	expect(f.readControllerFn().artifact).toBeDefined();
+	f.buildProjectFn.mockRejectedValueOnce(new Error("Build storage failed"));
+	await act(async () => {
+		f.readControllerFn().buildFn();
+		await vi.waitFor(() => expect(f.readControllerFn().buildFailure).toBeDefined());
+	});
+	await act(async () => f.readControllerFn().resetFn());
+	expect(f.readControllerFn()).toMatchObject({
+		buildStatus: "not-built",
+		diagnostics: [],
+		buildFailure: undefined,
+	});
+});
+
+it.each([
+	"save",
+	"install",
+] as const)(
+	"refuses Reset while a same-tick %s is admitted without interrupting it",
+	async (operation) => {
+		fixture = await createFixtureFn(`reset-during-${operation}`);
+		const f = fixture;
+		const release = Deferred.makeUnsafe<void>();
+		const installRelease = Deferred.makeUnsafe<void>();
+		const choice = Promise.withResolvers<FileSystemDirectoryHandle>();
+		const directory = {
+			name: "selected",
+			// biome-ignore lint/nursery/noUnsafeTypeAssertion: Reset lifecycle tests pass only native handle identity to the mocked save operation; filesystem behavior has its own owning tests.
+		} as FileSystemDirectoryHandle;
+		const pickerFn = vi.fn(() => choice.promise);
+		vi.stubGlobal("showDirectoryPicker", pickerFn);
+		const catalog = RendererRuntime.runSync(GameDirectoryCatalog);
+		const originalState = Effect.runSync(SubscriptionRef.get(catalog.state));
+		saving.saveFx.mockReset().mockImplementation((request: saveStudioBuildFx.Props) =>
+			Effect.sync(() =>
+				request.onProgressFn({
+					completed: 0,
+					total: 3,
+					file: "hero.avif",
+				}),
+			).pipe(
+				Effect.andThen(Deferred.await(release)),
+				Effect.as({
+					directory: "saved",
+					files: 3,
+				}),
+			),
+		);
+		const install = vi.spyOn(catalog, "installFx").mockImplementation((request) =>
+			Deferred.await(installRelease).pipe(
+				Effect.as({
+					packageId: request.packageId,
+					contentHash: request.contentHash,
+					projectRevision: request.expectedRevision,
+					title: "Build",
+					version: "1.0",
+					source: "user",
+					serakki: SerakkiAppVersion,
+				}),
+			),
+		);
+		try {
+			await act(async () =>
+				Effect.runSync(
+					SubscriptionRef.set(catalog.state, {
+						type: "ready",
+						games: [],
+					}),
+				),
+			);
+			await f.buildFn();
+			const controller = f.readControllerFn();
+			const initial = RendererAtomRegistry.get(BuildCommandAtoms.build(f.project.projectId));
+			await act(async () => {
+				if (operation === "save") {
+					controller.saveArtifactFn();
+					controller.saveArtifactFn();
+					controller.installArtifactFn();
+					expect(pickerFn).toHaveBeenCalledOnce();
+					expect(saving.saveFx).not.toHaveBeenCalled();
+				} else controller.installArtifactFn();
+				controller.resetFn();
+				expect(RendererAtomRegistry.get(BuildCommandAtoms.build(f.project.projectId))).toBe(
+					initial,
+				);
+			});
+			if (operation === "save") {
+				expect(f.readControllerFn().saveState.type).toBe("picking");
+				await act(async () => choice.resolve(directory));
+			}
+			await vi.waitFor(() =>
+				expect(operation === "save" ? saving.saveFx : install).toHaveBeenCalledOnce(),
+			);
+			expect(f.readControllerFn().artifact).toBeDefined();
+			if (operation === "save") {
+				expect(f.readControllerFn().saveState.type).toBe("running");
+				await act(async () => f.readControllerFn().resetFn());
+				expect(RendererAtomRegistry.get(BuildCommandAtoms.build(f.project.projectId))).toBe(
+					initial,
+				);
+			}
+			await act(async () => {
+				Effect.runSync(
+					Deferred.succeed(operation === "save" ? release : installRelease, undefined),
+				);
+				await vi.waitFor(() =>
+					expect(
+						operation === "save"
+							? f.readControllerFn().savePending
+							: f.readControllerFn().installPending,
+					).toBe(false),
+				);
+			});
+			if (operation === "save") {
+				expect(f.readControllerFn().saveState.type).toBe("success");
+				expect(f.readControllerFn().installPending).toBe(true);
+				await act(async () => f.readControllerFn().closeSaveFn());
+				expect(f.readControllerFn().saveState.type).toBe("success");
+				expect(f.readControllerFn().artifact).toBeDefined();
+				await act(async () => {
+					Effect.runSync(Deferred.succeed(installRelease, undefined));
+					await vi.waitFor(() => expect(f.readControllerFn().installPending).toBe(false));
+				});
+				await act(async () => f.readControllerFn().closeSaveFn());
+			} else await act(async () => f.readControllerFn().resetFn());
+			expect(f.readControllerFn()).toMatchObject({
+				artifact: undefined,
+				buildStatus: "not-built",
+				diagnostics: [],
+				saveState: {
+					type: "idle",
+				},
+			});
+			expect(f.readControllerFn().version).toEqual(controller.version);
+		} finally {
+			choice.resolve(directory);
+			Effect.runSync(Deferred.succeed(release, undefined));
+			Effect.runSync(Deferred.succeed(installRelease, undefined));
+			install.mockRestore();
+			await act(async () =>
+				Effect.runSync(SubscriptionRef.set(catalog.state, originalState)),
+			);
+		}
+	},
+);

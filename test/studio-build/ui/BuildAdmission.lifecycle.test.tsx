@@ -13,17 +13,20 @@ const actions = vi.hoisted(() => ({
 	confirm: vi.fn(),
 	cancel: vi.fn(),
 	dismiss: vi.fn(),
+	reset: vi.fn(),
 }));
 // These concrete lower owners already prove artifact identity/settlement. This suite owns Shell intake wiring.
 vi.mock("~/studio-build/ui/useStudioBuildArtifactController", () => ({
 	useStudioBuildArtifactController: () => ({
 		buildFn: actions.build,
 		dismissValidationFn: actions.dismiss,
+		resetFn: actions.reset,
 	}),
 }));
 vi.mock("~/studio-build/ui/useStudioBuildSaveController", () => ({
 	useStudioBuildSaveController: () => ({
 		saveArtifactFn: actions.save,
+		savePendingFn: () => false,
 	}),
 }));
 vi.mock("~/studio-build/ui/useStudioBuildInstallController", () => ({
@@ -31,6 +34,7 @@ vi.mock("~/studio-build/ui/useStudioBuildInstallController", () => ({
 		installArtifactFn: actions.install,
 		confirmInstallFn: actions.confirm,
 		cancelInstallFn: actions.cancel,
+		installPendingFn: () => false,
 	}),
 }));
 Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
@@ -49,11 +53,12 @@ const invokeFn = (
 	c: ReturnType<Awaited<ReturnType<typeof createFixtureFn>>["readControllerFn"]>,
 ) => {
 	c.buildFn();
-	c.saveArtifactFn?.();
+	c.saveArtifactFn();
 	c.installArtifactFn();
 	c.confirmInstallFn();
 	c.cancelInstallFn();
 	c.dismissValidationFn();
+	c.resetFn();
 	c.setMajorFn(7);
 };
 it("rejects captured Build actions/version through Exit while admitting fresh actions afterward", async () => {

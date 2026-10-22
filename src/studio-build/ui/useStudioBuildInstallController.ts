@@ -9,6 +9,11 @@ import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import { readSettledAsyncResultErrorFx } from "~/ui/fx/readSettledAsyncResultErrorFx";
 import { BuildCommandAtoms } from "~/studio-build/atom/BuildCommandAtoms";
 
+import * as Atom from "effect/reactivity/Atom";
+import type { GameDirectoryCatalog } from "~/game-catalog/service/GameDirectoryCatalog";
+
+const noInstallCatalogAtom = Atom.make<undefined>(undefined);
+
 import * as AtomRef from "effect/reactivity/AtomRef";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
 
@@ -32,6 +37,7 @@ export namespace useStudioBuildInstallController {
 		readonly installConfirmation?: StudioBuildMajorUpdateConfirmation;
 		readonly installError?: string;
 		readonly installPending: boolean;
+		readonly installPendingFn: () => boolean;
 		readonly installedPackageId?: string;
 	}
 }
@@ -41,13 +47,19 @@ export const useStudioBuildInstallController = ({
 	artifact,
 }: useStudioBuildInstallController.Props): useStudioBuildInstallController.Output => {
 	const registry = use(RegistryContext);
-	const catalogState = useAtomValue(CatalogAtom);
-	if (catalogState.type === "fatal") throw catalogState.cause;
+	const catalogState = useAtomValue<GameDirectoryCatalog.State | undefined>(
+		artifact?.contentHash === undefined ? noInstallCatalogAtom : CatalogAtom,
+	);
+	if (catalogState?.type === "fatal") throw catalogState.cause;
 	const installPlan =
-		artifact !== undefined && catalogState.type === "ready"
+		artifact?.contentHash !== undefined && catalogState?.type === "ready"
 			? readStudioBuildInstallPlanFn({
 					games: catalogState.games,
-					artifact,
+					artifact: {
+						projectId: artifact.projectId,
+						version: artifact.version,
+						contentHash: artifact.contentHash,
+					},
 				})
 			: undefined;
 	const installAtom = BuildCommandAtoms.install(artifact?.contentHash ?? "unbuilt");
@@ -89,7 +101,7 @@ export const useStudioBuildInstallController = ({
 		owner.readConfirmationFn,
 	);
 	const canInstallFn = () =>
-		owner.active && artifact !== undefined && !registry.get(installAtom).waiting;
+		owner.active && artifact?.contentHash !== undefined && !registry.get(installAtom).waiting;
 
 	const runArtifactInstallFn = async (confirmation?: StudioBuildMajorUpdateConfirmation) => {
 		if (artifact === undefined || !canInstallFn()) return;
@@ -143,6 +155,7 @@ export const useStudioBuildInstallController = ({
 		installConfirmation,
 		installError: readErrorMessageFn(installError),
 		installPending: installResult.waiting,
+		installPendingFn: () => registry.get(installAtom).waiting,
 		installedPackageId,
 	};
 };

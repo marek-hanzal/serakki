@@ -37,8 +37,6 @@ import { StudioMcp } from "~/authoring-mcp/service/StudioMcp";
 import { createTestStudioMcpFx } from "~test/support/fx/createTestStudioMcpFx";
 import { StudioResourceFiles } from "~/resource-authoring/service/StudioResourceFiles";
 import { createTestStudioResourceFilesFx } from "~test/support/fx/createTestStudioResourceFilesFx";
-import { StudioBuildExport } from "~/studio-build/service/StudioBuildExport";
-import { createElectronStudioBuildExportFx } from "~/studio-build/fx/createElectronStudioBuildExportFx";
 import { StudioBoardGameResource } from "~/studio-board/service/StudioBoardGameResource";
 import { StudioBoardGameResourceOwnerAtom } from "~/studio-board/atom/StudioBoardGameResourceOwnerAtom";
 
@@ -106,7 +104,6 @@ export interface TestRendererRuntimeProps {
 	readonly studioProjectDirectoryHost?: StudioProjectDirectoryHost;
 	readonly studioMcp?: StudioMcp.Service | null;
 	readonly studioResourceFiles?: StudioResourceFiles.Service | null;
-	readonly studioBuildExport?: StudioBuildExport.Service | null;
 	readonly clearSaveFx?: Parameters<typeof GameEngineResourceLayer>[0]["clearSaveFx"];
 	readonly createResourceFx: (
 		packageId: string,
@@ -198,9 +195,6 @@ export const createTestRendererRuntime = ({
 	studioMcp = Effect.runSync(createTestStudioMcpFx(() => readTestRendererApiFn().studioMcp)),
 	studioResourceFiles = Effect.runSync(
 		createTestStudioResourceFilesFx(() => readTestRendererApiFn()),
-	),
-	studioBuildExport = Effect.runSync(
-		createElectronStudioBuildExportFx(() => readTestRendererApiFn().studio),
 	),
 	studioBuildRepository = UnavailableStudioBuildRepository,
 	studioProjectRepository = UnavailableStudioProjectRepository,
@@ -344,9 +338,6 @@ export const createTestRendererRuntime = ({
 									},
 								})),
 					}),
-			studioBuildExport === null
-				? Layer.empty
-				: Layer.succeed(StudioBuildExport, studioBuildExport),
 			Layer.succeed(ProjectRepository, studioProjectRepository),
 			Layer.succeed(ProjectResourceUrls, projectResourceUrls),
 			studioCoreLayer,

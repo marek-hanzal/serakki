@@ -186,11 +186,17 @@ it.each([
 				projectId: project.projectId,
 			}),
 		);
+		const contentHash = artifact.contentHash;
+		if (contentHash === undefined) throw new Error("Native Build has no content hash.");
 		const before = Effect.runSync(SubscriptionRef.get(catalog.state));
 		if (before.type !== "ready") throw new Error("Missing installed package.");
 		const plan = readStudioBuildInstallPlanFn({
 			games: before.games,
-			artifact,
+			artifact: {
+				projectId: artifact.projectId,
+				version: artifact.version,
+				contentHash,
+			},
 		});
 		if (plan.confirmation === undefined) throw new Error("Expected major confirmation.");
 		await match(change)
@@ -239,7 +245,7 @@ it.each([
 				repository.withProjectBuildPathFx(
 					{
 						projectId: project.projectId,
-						contentHash: artifact.contentHash,
+						contentHash,
 						expectedRevision: artifact.revision,
 					},
 					() => Effect.succeed("export"),

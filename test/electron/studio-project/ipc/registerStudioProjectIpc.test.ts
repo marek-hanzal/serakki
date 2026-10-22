@@ -113,7 +113,6 @@ const register = (
 	);
 
 const projectChannels = [
-	SerakkiElectronApi.channels.studioProjectBuildSave,
 	SerakkiElectronApi.channels.studioProjectImportJsonDirectory,
 	SerakkiElectronApi.channels.studioProjectOpenDirectory,
 ];

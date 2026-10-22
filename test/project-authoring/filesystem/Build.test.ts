@@ -14,6 +14,7 @@ import {
 	type ProjectTestHarness,
 } from "./support/createProjectTestHarness";
 import { DiagnosticCodeEnumSchema } from "~/game-config-diagnostic/schema/DiagnosticCodeEnumSchema";
+import { GamePackSchema } from "~/game-pack/schema/GamePackSchema";
 
 let harness: ProjectTestHarness;
 
@@ -106,6 +107,8 @@ describe("filesystem Studio project build", () => {
 				projectId: project.projectId,
 			}),
 		);
+		const contentHash = artifact.contentHash;
+		if (contentHash === undefined) throw new Error("Native Build has no content hash.");
 
 		expect(artifact).toMatchObject({
 			projectId: "project.build",
@@ -122,7 +125,7 @@ describe("filesystem Studio project build", () => {
 				{
 					projectId: project.projectId,
 					expectedRevision: artifact.revision,
-					contentHash: artifact.contentHash,
+					contentHash,
 				},
 				(path) =>
 					readGameDirectoryFx({
@@ -131,6 +134,26 @@ describe("filesystem Studio project build", () => {
 			),
 		);
 		expect(content.contentHash).toBe(artifact.contentHash);
+		const { resources, ...pack } = GamePackSchema.parse(
+			JSON.parse(await readFile(join(root, "build", "pack.json"), "utf8")),
+		);
+		const sourceVersions = new Map(
+			project.resources.map(({ uid, version, pack }) => [
+				uid,
+				pack?.version ?? version,
+			]),
+		);
+		expect(artifact.pack).toEqual(pack);
+		expect(artifact.resources).toEqual(
+			resources.map(({ uid, type, title, size, version }) => ({
+				uid,
+				type,
+				title,
+				size,
+				version: sourceVersions.get(uid),
+				hash: version,
+			})),
+		);
 	});
 
 	it("rejects unavailable or changed external artifacts without recreating the root or editing gitignore", async () => {
@@ -167,6 +190,8 @@ describe("filesystem Studio project build", () => {
 				projectId: project.projectId,
 			}),
 		);
+		const contentHash = artifact.contentHash;
+		if (contentHash === undefined) throw new Error("Native Build has no content hash.");
 		const source = await readFile(join(root, "project.json"));
 		const registered = await readFile(harness.catalogPath);
 		const statusFx = repository.readPersistenceStatusFx;
@@ -179,7 +204,7 @@ describe("filesystem Studio project build", () => {
 			{
 				projectId: project.projectId,
 				expectedRevision: artifact.revision,
-				contentHash: artifact.contentHash,
+				contentHash,
 				requireCurrentProject: true,
 			},
 			() =>
@@ -225,7 +250,7 @@ describe("filesystem Studio project build", () => {
 					{
 						projectId: project.projectId,
 						expectedRevision: artifact.revision,
-						contentHash: artifact.contentHash,
+						contentHash,
 					},
 					() => Effect.void,
 				),

@@ -1,4 +1,5 @@
 import type { ProjectDescriptorSchema } from "~/project-authoring/schema/ProjectDescriptorSchema";
+import type { StudioProjectBuildSchema } from "~/studio-build/schema/StudioProjectBuildSchema";
 
 /** Current payload fixtures used by isolated authoring and renderer lifecycle tests. */
 export namespace TestStudioProjectTransport {
@@ -55,14 +56,7 @@ export namespace TestStudioProjectTransport {
 		readonly resources: ReadonlyArray<Resource>;
 	}
 
-	export interface Build {
-		readonly version: string;
-		readonly projectId: string;
-		readonly revision: number;
-		readonly contentHash: string;
-		readonly size: number;
-		readonly diagnostics: ReadonlyArray<unknown>;
-	}
+	export type Build = StudioProjectBuildSchema.Type;
 
 	export interface BuildRequest {
 		readonly projectId: string;

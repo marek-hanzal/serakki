@@ -36,8 +36,6 @@ import { StudioMcp } from "~/authoring-mcp/service/StudioMcp";
 import { createTestStudioMcpFx } from "~test/support/fx/createTestStudioMcpFx";
 import { StudioResourceFiles } from "~/resource-authoring/service/StudioResourceFiles";
 import { createTestStudioResourceFilesFx } from "~test/support/fx/createTestStudioResourceFilesFx";
-import { StudioBuildExport } from "~/studio-build/service/StudioBuildExport";
-import { createElectronStudioBuildExportFx } from "~/studio-build/fx/createElectronStudioBuildExportFx";
 
 import { SoundPreferences } from "~/application-settings/service/SoundPreferences";
 import { CheatAvailabilityPreferences } from "~/application-settings/service/CheatAvailabilityPreferences";
@@ -113,10 +111,6 @@ const StudioCapabilitiesLayer = Layer.mergeAll(
 				replaceResourceFx: replacements.replaceResourceFx,
 			};
 		}),
-	),
-	Layer.effect(
-		StudioBuildExport,
-		createElectronStudioBuildExportFx(() => readTestRendererApiFn().studio),
 	),
 );
 

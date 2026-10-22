@@ -29,6 +29,7 @@
 		"@logtape/logtape": "2.4.2",
 		"@modelcontextprotocol/node": "2.1.1",
 		"@modelcontextprotocol/server": "2.3.1",
+		"@noble/hashes": "2.2.0",
 		"@paralleldrive/cuid2": "^3.3.0",
 		"@resvg/resvg-wasm": "2.6.2",
 		"@stripe/stripe-js": "10.1.0",

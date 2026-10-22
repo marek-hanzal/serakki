@@ -267,7 +267,9 @@ and audio without conversion. Import/replacement initializes pack siblings from
 originals and attempts optimization; Studio **Optimize** can overwrite a pack from
 its original independently. Both visual files must exist before Build; there is
 no compatibility fallback. Fresh config, snapshot metadata and references are
-validated on every build. Browser Studio has no Build capability.
+validated on every build. Browser Studio also prepares a validated Build without
+reading media; Save as streams each selected body once, computes SHA-256 during
+that stream and writes pack.json last. Install/Update remains desktop-only.
 
 Build stages the default at `.out/desktop/game/default/`; packaging embeds the
 complete tree in the application's `game/` resources. Every further explicit

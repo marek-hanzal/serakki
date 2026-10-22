@@ -6,7 +6,6 @@ import { StudioProjectReplacementEpochAtom } from "~/authoring-session/atom/Stud
 import { GameDirectoryCatalog } from "~/game-catalog/service/GameDirectoryCatalog";
 import type { StudioBuildMajorUpdateConfirmation } from "~/studio-build/type/StudioBuildMajorUpdateConfirmation";
 import { installBuiltStudioGameDirectoryFx } from "~/studio-build/fx/installBuiltStudioGameDirectoryFx";
-import { StudioBuildExport } from "~/studio-build/service/StudioBuildExport";
 import type { StudioProjectBuildSchema } from "~/studio-build/schema/StudioProjectBuildSchema";
 import { StudioBuildRepository } from "~/studio-build/service/StudioBuildRepository";
 import { RendererCommandRuntime } from "~/application-runtime/atom/RendererCommandRuntime";
@@ -83,27 +82,6 @@ export const BuildCommandAtoms = {
 					});
 				});
 			},
-		).pipe(Atom.setIdleTTL(0)),
-	),
-	save: Atom.family((contentHash: string) =>
-		RendererCommandRuntime.fn((artifact: StudioProjectBuildSchema.Type) =>
-			Effect.gen(function* () {
-				if (artifact.contentHash !== contentHash)
-					return yield* Effect.fail(
-						new Error("The selected Studio build artifact is stale."),
-					);
-				const buildExport = Option.getOrUndefined(
-					yield* Effect.serviceOption(StudioBuildExport),
-				);
-				if (buildExport === undefined)
-					return yield* Effect.fail(
-						new ProjectRepositoryError({
-							operation: "save-project-build",
-							message: "Build export is unavailable in this Studio.",
-						}),
-					);
-				return yield* buildExport.saveArtifactFx(artifact);
-			}),
 		).pipe(Atom.setIdleTTL(0)),
 	),
 };

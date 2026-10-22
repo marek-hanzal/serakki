@@ -45,9 +45,13 @@ export namespace useStudioBuildController {
 		readonly setMajorFn: (value: number) => void;
 		readonly setMinorFn: (value: number) => void;
 		readonly setSuffixFn: (value: string) => void;
-		readonly saveArtifactFn?: () => void;
+		readonly saveArtifactFn: () => void;
 		readonly saveError?: string;
 		readonly savePending: boolean;
+		readonly saveState: useStudioBuildSaveController.Output["saveState"];
+		readonly cancelSaveFn: () => void;
+		readonly closeSaveFn: () => void;
+		readonly resetFn: () => void;
 		readonly validationVisible: boolean;
 	}
 }
@@ -120,6 +124,14 @@ export const useStudioBuildController = (): useStudioBuildController.Output => {
 	const installController = useStudioBuildInstallController({
 		artifact: artifactController.artifact,
 	});
+	const canResetFn = () =>
+		owner.active &&
+		canActFn() &&
+		!saveController.savePendingFn() &&
+		!installController.installPendingFn();
+	const resetFn = () => {
+		if (canResetFn()) artifactController.resetFn();
+	};
 
 	return {
 		artifact: artifactController.artifact,
@@ -151,14 +163,21 @@ export const useStudioBuildController = (): useStudioBuildController.Output => {
 		installedPackageId: installController.installedPackageId,
 
 		project,
-		saveArtifactFn:
-			saveController.saveArtifactFn === undefined
-				? undefined
-				: () => {
-						if (canActFn()) saveController.saveArtifactFn?.();
-					},
+		saveArtifactFn: () => {
+			if (canActFn()) saveController.saveArtifactFn();
+		},
+		saveState: saveController.saveState,
+		cancelSaveFn: saveController.cancelSaveFn,
+		closeSaveFn: () => {
+			if (saveController.saveState.type === "success") {
+				if (!canResetFn()) return;
+				artifactController.resetFn();
+			}
+			saveController.closeSaveFn();
+		},
 		saveError: saveController.saveError,
 		savePending: saveController.savePending,
+		resetFn,
 		validationVisible: artifactController.validationVisible,
 		version,
 		versionError: validated.success

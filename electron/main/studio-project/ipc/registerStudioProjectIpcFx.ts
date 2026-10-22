@@ -10,24 +10,12 @@ import type { NativeClientAdmission } from "~electron/main/security/NativeClient
 import { ProjectRepositoryError } from "~/project-authoring/error/ProjectRepositoryError";
 import { executeStudioProjectRepositoryFx } from "~/project-authoring/fx/executeStudioProjectRepositoryFx";
 import { parseStudioProjectRequestFx } from "~/project-authoring/fx/parseStudioProjectRequestFx";
-import { IdSchema } from "~/game-value/schema/IdSchema";
 import type { DiagnosticLog } from "~/application-diagnostics/service/DiagnosticLog";
 import type { StudioProjectServiceOwnership } from "~/project-authoring/service/StudioProjectServiceOwnership";
 import { importStudioJsonDirectoryFx } from "../importStudioJsonDirectoryFx";
 import { openInvalidStudioProjectDirectoryFx } from "../openInvalidStudioProjectDirectoryFx";
-import { saveStudioProjectBuildFx } from "../saveStudioProjectBuildFx";
 
-const readBuildSchema = z
-	.object({
-		contentHash: z.string().regex(/^[a-f0-9]{64}$/),
-		expectedRevision: z.number().int().nonnegative(),
-		projectId: IdSchema,
-	})
-	.strict();
-const readStudioWindowFx = (
-	event: IpcMainInvokeEvent,
-	operation: "import-json-directory" | "save-project-build",
-) =>
+const readStudioWindowFx = (event: IpcMainInvokeEvent, operation: "import-json-directory") =>
 	Effect.sync(() => BrowserWindow.fromWebContents(event.sender)).pipe(
 		Effect.flatMap((window) =>
 			window === null
@@ -81,30 +69,6 @@ export const registerStudioProjectIpcFx = Effect.fn("registerStudioProjectIpcFx"
 					);
 				});
 			handleFn(
-				SerakkiElectronApi.channels.studioProjectBuildSave,
-				(event, candidate, client) =>
-					executeStudioProjectRepositoryFx(
-						"save-project-build",
-						ownership,
-						diagnostics,
-						Effect.all({
-							request: parseStudioProjectRequestFx(
-								"save-project-build",
-								readBuildSchema,
-								candidate,
-							),
-							window: readStudioWindowFx(event, "save-project-build"),
-						}),
-						(repository, { request, window }) =>
-							saveStudioProjectBuildFx({
-								client,
-								repository,
-								request,
-								window,
-							}),
-					),
-			);
-			handleFn(
 				SerakkiElectronApi.channels.studioProjectImportJsonDirectory,
 				(event, _candidate, client) =>
 					executeStudioProjectRepositoryFx(
@@ -138,7 +102,6 @@ export const registerStudioProjectIpcFx = Effect.fn("registerStudioProjectIpcFx"
 				),
 			);
 			const channels = [
-				SerakkiElectronApi.channels.studioProjectBuildSave,
 				SerakkiElectronApi.channels.studioProjectImportJsonDirectory,
 				SerakkiElectronApi.channels.studioProjectOpenDirectory,
 			];

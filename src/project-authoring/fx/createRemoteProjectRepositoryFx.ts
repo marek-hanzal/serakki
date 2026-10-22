@@ -10,6 +10,7 @@ import { ProjectRepositoryError } from "~/project-authoring/error/ProjectReposit
 import { type ProjectRepositoryOperation } from "~/project-authoring/type/ProjectRepositoryOperation";
 import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
 import type { ProjectRepository } from "~/project-authoring/service/ProjectRepository";
+import type { StudioBuildRepository } from "~/studio-build/service/StudioBuildRepository";
 import { ProjectWriteAdmission } from "~/project-authoring/service/ProjectWriteAdmission";
 import type { MemoryProjectResource } from "~/project-resource/type/MemoryProjectResource";
 import type { RemoteFileSystem } from "~/remote-filesystem/service/RemoteFileSystem";
@@ -20,6 +21,7 @@ import { withBrowserImageProcessingFx } from "~/image-processing/fx/withBrowserI
 export namespace createRemoteProjectRepositoryFx {
 	export interface Repository
 		extends ProjectRepository.Service,
+			Pick<StudioBuildRepository.Service, "saveBuildVersionFx">,
 			Pick<
 				createMemoryProjectRepositoryFx.Repository,
 				"upsertResourceSourcesFx" | "upsertResourcePackFx"
@@ -277,6 +279,12 @@ export const createRemoteProjectRepositoryFx = Effect.fn("createRemoteProjectRep
 				),
 			);
 		return {
+			saveBuildVersionFx: (props) =>
+				mutateFx(
+					"save-build-version",
+					props.projectId,
+					core.saveBuildVersionFx(props).pipe(Effect.map((project) => project.version)),
+				),
 			optimizeResourceFx: (props) =>
 				Effect.gen(function* () {
 					const current = yield* runFx(

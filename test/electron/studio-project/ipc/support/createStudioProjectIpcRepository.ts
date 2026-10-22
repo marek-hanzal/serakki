@@ -5,6 +5,7 @@ import { vi } from "vitest";
 
 import { formatVersionFn } from "~/game-version/fn/formatVersionFn";
 import type { OwnedStudioProjectRepository } from "~/project-authoring/type/OwnedStudioProjectRepository";
+import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
 import {
 	studioTestResources,
 	studioTestPayload,
@@ -39,6 +40,29 @@ export const studioProjectIpcBuild = {
 	contentHash: "a".repeat(64),
 	size: 3,
 	diagnostics: [],
+	pack: {
+		projectId: studioProjectIpcProject.projectId,
+		version: formatVersionFn(studioProjectIpcProject.version),
+		serakki: studioTestPayload.serakki,
+		projectRevision: studioProjectIpcProject.revision,
+		config: {
+			...serializeGameConfigFn(studioProjectIpcProject.config),
+			meta: {
+				...studioProjectIpcProject.config.meta,
+				id: studioProjectIpcProject.projectId,
+			},
+		},
+	},
+	resources: studioProjectIpcProject.resources.map(
+		({ uid, type, title, size, version, pack }) => ({
+			uid,
+			type,
+			title,
+			size: pack?.size ?? size,
+			version: pack?.version ?? version,
+			hash: "b".repeat(64),
+		}),
+	),
 };
 
 export const studioProjectIpcNote = {

@@ -6,6 +6,13 @@ import { act } from "react";
 import { afterAll, afterEach, beforeAll, beforeEach, expect, it, vi } from "vitest";
 
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
+
+const state = vi.hoisted(() => ({
+	saveFx: vi.fn(),
+}));
+vi.mock("~/studio-build/fx/saveStudioBuildFx", () => ({
+	saveStudioBuildFx: state.saveFx,
+}));
 import {
 	artifact,
 	createHostFn,
@@ -16,13 +23,23 @@ import {
 Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
 let host: Awaited<ReturnType<typeof createHostFn>>;
 let probe: Awaited<ReturnType<typeof mountActionsFn>> | undefined;
+const directory = {
+	name: "selected",
+	// biome-ignore lint/nursery/noUnsafeTypeAssertion: This lifecycle fixture passes native handle identity to a mocked save operation; no filesystem methods are used.
+} as FileSystemDirectoryHandle;
+const pickerFn = vi.fn(async () => directory);
 beforeAll(async () => {
 	host = await createHostFn();
 });
-beforeEach(async () => host.resetFn());
+beforeEach(async () => {
+	pickerFn.mockClear();
+	vi.stubGlobal("showDirectoryPicker", pickerFn);
+	await host.resetFn();
+});
 afterEach(async () => {
 	await probe?.closeFn();
 	probe = undefined;
+	vi.unstubAllGlobals();
 });
 afterAll(() => RendererRuntime.dispose());
 
@@ -35,6 +52,11 @@ it.each([
 		probe = await mountActionsFn();
 		const f = probe;
 		const old = f.readFn();
+		await act(async () => {
+			f.invalidateBuildFn();
+			old.save.saveArtifactFn();
+		});
+		expect(pickerFn).not.toHaveBeenCalled();
 		const next =
 			retirement === "artifact replacement"
 				? {
@@ -44,7 +66,7 @@ it.each([
 				: undefined;
 		await f.renderFn(next, retirement !== "unmount");
 		await act(async () => {
-			old.save.saveArtifactFn?.();
+			old.save.saveArtifactFn();
 			old.install.installArtifactFn();
 		});
 		expect({
@@ -54,18 +76,21 @@ it.each([
 			saves: 0,
 			installs: 0,
 		});
+		expect(pickerFn).not.toHaveBeenCalled();
 		await f.renderFn(artifact);
 		await act(async () => {
-			old.save.saveArtifactFn?.();
+			old.save.saveArtifactFn();
 			old.install.installArtifactFn();
 		});
 		expect(host.saveFx).not.toHaveBeenCalled();
 		expect(host.installFx).not.toHaveBeenCalled();
 		await act(async () => {
-			f.readFn().save.saveArtifactFn?.();
+			f.readFn().save.saveArtifactFn();
 			f.readFn().install.installArtifactFn();
 		});
-		expect(host.saveFx).toHaveBeenCalledExactlyOnceWith(artifact);
+		expect(pickerFn).toHaveBeenCalledTimes(1);
+		expect(host.saveFx).toHaveBeenCalledTimes(1);
+		expect(host.saveFx.mock.calls[0]?.[0].artifact).toBe(artifact);
 		expect(host.installFx).toHaveBeenCalledTimes(1);
 	},
 );
@@ -108,23 +133,34 @@ it("rejects retained confirm/cancel from an earlier dialog for the same artifact
 	await vi.waitFor(() => expect(host.installFx).toHaveBeenCalledTimes(1));
 });
 
-it("settles admitted export/install after retirement without publishing their result into the successor artifact", async () => {
+it("joins cancelled Save cleanup and admitted Install after retirement without publishing into the successor artifact", async () => {
 	await host.resetFn([
 		descriptorFn(),
 	]);
 	const release = Deferred.makeUnsafe<void>();
 	const exportSettled = vi.fn();
 	const installSettled = vi.fn();
-	host.saveFx.mockImplementation(() =>
-		Deferred.await(release).pipe(
-			Effect.andThen(
-				Effect.sync(() => {
-					exportSettled();
-					return true;
-				}),
-			),
-			Effect.uninterruptible,
-		),
+	host.saveFx.mockImplementation((request) =>
+		Effect.tryPromise(async () => {
+			request.onProgressFn({
+				completed: 0,
+				total: 3,
+				file: "media.avif",
+			});
+			await new Promise<void>((resolve) => {
+				if (request.signal.aborted) resolve();
+				else
+					request.signal.addEventListener("abort", () => resolve(), {
+						once: true,
+					});
+			});
+			await Effect.runPromise(Deferred.await(release));
+			exportSettled();
+			return {
+				directory: "retired-save",
+				files: 3,
+			};
+		}),
 	);
 	host.installFx.mockImplementation(() =>
 		Deferred.await(release).pipe(
@@ -141,8 +177,8 @@ it("settles admitted export/install after retirement without publishing their re
 	try {
 		const initial = f.readFn();
 		await act(async () => {
-			initial.save.saveArtifactFn?.();
-			initial.save.saveArtifactFn?.();
+			initial.save.saveArtifactFn();
+			initial.save.saveArtifactFn();
 			initial.install.installArtifactFn();
 		});
 		const confirmation = f.readFn().install;
@@ -152,9 +188,15 @@ it("settles admitted export/install after retirement without publishing their re
 			confirmation.cancelInstallFn();
 		});
 		expect(host.saveFx).toHaveBeenCalledTimes(1);
+		expect(pickerFn).toHaveBeenCalledTimes(1);
+		const request = host.saveFx.mock.calls[0]?.[0];
+		if (request === undefined) throw new Error("Missing Save request");
+		expect(request.signal.aborted).toBe(false);
 		expect(host.installFx).toHaveBeenCalledTimes(1);
 		expect(f.readFn().install.installConfirmation).toBe(confirmation.installConfirmation);
 		await f.renderFn(undefined, false);
+		expect(request.signal.aborted).toBe(true);
+		expect(initial.save.savePendingFn()).toBe(true);
 		await f.renderFn({
 			...artifact,
 			contentHash: "c".repeat(64),
@@ -164,11 +206,20 @@ it("settles admitted export/install after retirement without publishing their re
 		expect(exportSettled).not.toHaveBeenCalled();
 		expect(installSettled).not.toHaveBeenCalled();
 		await act(async () => {
+			request.onProgressFn({
+				completed: 3,
+				total: 3,
+				file: "retired",
+			});
 			Effect.runSync(Deferred.succeed(release, undefined));
 		});
 		await vi.waitFor(() => {
 			expect(exportSettled).toHaveBeenCalledTimes(1);
 			expect(installSettled).toHaveBeenCalledTimes(1);
+		});
+		expect(initial.save.savePendingFn()).toBe(false);
+		expect(f.readFn().save.saveState).toEqual({
+			type: "idle",
 		});
 		expect(f.readFn().install.installedPackageId).toBeUndefined();
 		expect(f.readFn().install.installConfirmation).toBeUndefined();

@@ -8,6 +8,7 @@ import type { NoteSchema } from "~/project-note/schema/NoteSchema";
 import { ProjectResourceUrls } from "~/project-resource/service/ProjectResourceUrls";
 import { studioTestConfig } from "~test/project-authoring/support/studioTestPayload";
 import { UnusedStudioProjectRepository } from "~test/support/UnusedStudioProjectRepository";
+import { createDirectoryHarnessFn } from "~test/browser/fx/saveDirectoryFx.test/createDirectoryHarnessFn";
 
 export const createExportHarnessFn = () => {
 	const bodies = new Map([
@@ -106,84 +107,13 @@ export const createExportHarnessFn = () => {
 			updatedAtMs: 1,
 		},
 	];
-	const state = {
+	const fs = createDirectoryHarnessFn();
+	const state = Object.assign(fs.state, {
 		current: project,
 		notes,
 		awaitIdleFx: Effect.void,
-		signFx: Effect.void,
-		onCreateWritableFn: () => {},
-		onWriteFn: (_file: string) => {},
-		onCloseFn: (_file: string) => {},
-		onRemoveFn: () => {},
-		onAbortFn: () => {},
 		released: false,
-	};
-	const events: string[] = [];
-	const files = new Map<string, Uint8Array>();
-	const children = new Map<string, FileSystemDirectoryHandle>();
-	const removals = vi.fn(async (name: string) => {
-		state.onRemoveFn();
-		children.delete(name);
 	});
-	const createDirectoryFn = (
-		name: string,
-		path: string | undefined,
-		entries = new Map<string, FileSystemDirectoryHandle>(),
-	): FileSystemDirectoryHandle => {
-		const handle = {
-			name,
-			getDirectoryHandle: async (child: string, options?: FileSystemGetDirectoryOptions) => {
-				const existing = entries.get(child);
-				if (existing !== undefined) return existing;
-				if (!options?.create) throw new DOMException("Missing directory", "NotFoundError");
-				let childPath = "";
-				if (path !== undefined) childPath = path === "" ? child : `${path}/${child}`;
-				const created = createDirectoryFn(child, childPath);
-				entries.set(child, created);
-				return created;
-			},
-			removeEntry: removals,
-			getFileHandle: async (name: string) => ({
-				createWritable: async () => {
-					state.onCreateWritableFn();
-					const file = path === "" ? name : `${path}/${name}`;
-					const chunks: number[] = [];
-					const stream = new WritableStream<Uint8Array>({
-						write(chunk) {
-							chunks.push(...chunk);
-							state.onWriteFn(file);
-						},
-						close() {
-							files.set(file, new Uint8Array(chunks));
-							events.push(`close ${file}`);
-							state.onCloseFn(file);
-						},
-						abort() {
-							events.push(`abort ${file}`);
-							state.onAbortFn();
-						},
-					});
-					return Object.assign(stream, {
-						write: async (data: FileSystemWriteChunkType) => {
-							if (!(data instanceof Uint8Array))
-								throw new Error("Expected export bytes");
-							const writer = stream.getWriter();
-							try {
-								await writer.write(data);
-							} finally {
-								writer.releaseLock();
-							}
-						},
-					});
-				},
-			}),
-		};
-		// biome-ignore lint/nursery/noUnsafeTypeAssertion: This native filesystem port implements the export's directory/file/writable methods with real Web Streams; unobserved native handle methods are unavailable headlessly.
-		return handle as unknown as FileSystemDirectoryHandle;
-	};
-	const directory = createDirectoryFn("selected", undefined, children);
-	const previous = createDirectoryFn("existing-export", "");
-	children.set(previous.name, previous);
 	const identities: ProjectResourceUrls.Identity[] = [];
 	const listNotesFx = vi.fn(() => Effect.sync(() => state.notes));
 	const awaitIdleFx = vi.fn(() => state.awaitIdleFx);
@@ -208,12 +138,8 @@ export const createExportHarnessFn = () => {
 						key: identity.resourceUid,
 						etag: `"${identity.version}"`,
 						useFx: <A, E, R>(consumeFx: (url: string) => Effect.Effect<A, E, R>) =>
-							Effect.andThen(
-								Effect.suspend(() => state.signFx),
-								() =>
-									consumeFx(
-										`https://private.invalid/${identity.version}?token=signed-token`,
-									),
+							consumeFx(
+								`https://private.invalid/${identity.version}?token=signed-token`,
 							),
 					};
 				},
@@ -238,7 +164,7 @@ export const createExportHarnessFn = () => {
 					stream.close();
 				},
 				cancel() {
-					events.push("cancel response");
+					fs.events.push("cancel response");
 				},
 			}),
 		);
@@ -247,11 +173,11 @@ export const createExportHarnessFn = () => {
 		bodies,
 		project,
 		state,
-		files,
-		events,
-		children,
-		previous,
-		removals,
+		files: fs.files,
+		events: fs.events,
+		children: fs.children,
+		previous: fs.previous,
+		removals: fs.removals,
 		identities,
 		listNotesFx,
 		awaitIdleFx,
@@ -260,7 +186,7 @@ export const createExportHarnessFn = () => {
 		fetchFn,
 		runFx: exportStudioProjectFx({
 			project,
-			directory,
+			directory: fs.directory,
 			signal: controller.signal,
 			isCurrentFn: () => true,
 			onProgressFn: (value) => {

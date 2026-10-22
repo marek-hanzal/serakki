@@ -142,6 +142,7 @@ it("rejects a retained Build callback while its already admitted intent is pendi
 		return f.saveVersionFn(request);
 	});
 	const buildFn = f.readControllerFn().buildFn;
+	let pendingResetFn: (() => void) | undefined;
 	try {
 		await act(async () => {
 			buildFn();
@@ -149,6 +150,9 @@ it("rejects a retained Build callback while its already admitted intent is pendi
 		});
 		await act(async () => buildFn());
 		expect(f.saveBuildVersionFn).toHaveBeenCalledTimes(1);
+		expect(f.readControllerFn().buildPending).toBe(true);
+		pendingResetFn = f.readControllerFn().resetFn;
+		await act(async () => pendingResetFn?.());
 		expect(f.readControllerFn().buildPending).toBe(true);
 	} finally {
 		await act(async () => {
@@ -158,4 +162,6 @@ it("rejects a retained Build callback while its already admitted intent is pendi
 	}
 	expect(f.saveBuildVersionFn).toHaveBeenCalledTimes(1);
 	expect(f.buildProjectFn).toHaveBeenCalledTimes(1);
+	await act(async () => pendingResetFn?.());
+	expect(f.readControllerFn().artifact).toBeDefined();
 });

@@ -18,7 +18,9 @@ export const readStudioBuildInstallPlanFn = ({
 	artifact,
 }: {
 	readonly games: ReadonlyArray<GameDirectoryDescriptor>;
-	readonly artifact: StudioProjectBuildSchema.Type;
+	readonly artifact: Pick<StudioProjectBuildSchema.Type, "projectId" | "version"> & {
+		readonly contentHash: string;
+	};
 }): StudioBuildInstallPlan => {
 	const installed = games.find(({ packageId }) => packageId === artifact.projectId);
 	if (installed === undefined) {

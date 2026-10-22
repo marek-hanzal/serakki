@@ -19,14 +19,9 @@ import { formatVersionFn } from "~/game-version/fn/formatVersionFn";
 
 type StudioBuildStatus = "building" | "not-built" | "stale" | "valid";
 
-interface DismissedStudioBuildValidation {
-	readonly contentHash: string;
-	readonly revision: number;
-}
-
 const emptyDiagnostics: ReadonlyArray<GameDiagnosticSchema.Type> = [];
 const DismissedStudioBuildValidationAtom = Atom.family((_projectId: string) =>
-	Atom.make<DismissedStudioBuildValidation | undefined>(undefined).pipe(Atom.keepAlive),
+	Atom.make<StudioProjectBuildSchema.Type | undefined>(undefined).pipe(Atom.keepAlive),
 );
 
 const readStudioBuildFailureFn = (
@@ -78,6 +73,7 @@ export namespace useStudioBuildArtifactController {
 		readonly buildPending: boolean;
 		readonly buildStatus: StudioBuildStatus;
 		readonly dismissValidationFn: () => void;
+		readonly resetFn: () => void;
 		readonly diagnostics: ReadonlyArray<GameDiagnosticSchema.Type>;
 		readonly validationVisible: boolean;
 	}
@@ -170,16 +166,23 @@ export const useStudioBuildArtifactController = ({
 		buildPending: buildResult.waiting,
 		buildStatus,
 		dismissValidationFn: () => {
-			if (!owner.active || artifact === undefined) return;
-			setDismissedValidationFn({
-				contentHash: artifact.contentHash,
-				revision: artifact.revision,
-			});
+			const current = registry.get(buildAtom);
+			if (
+				!owner.active ||
+				artifact === undefined ||
+				current !== buildResult ||
+				current.waiting
+			)
+				return;
+			setDismissedValidationFn(artifact);
 		},
 		diagnostics,
-		validationVisible:
-			artifact === undefined ||
-			dismissedValidation?.contentHash !== artifact.contentHash ||
-			dismissedValidation.revision !== artifact.revision,
+		resetFn: () => {
+			const current = registry.get(buildAtom);
+			if (!owner.active || current !== buildResult || current.waiting) return;
+			registry.set(buildAtom, Atom.Reset);
+			setDismissedValidationFn(undefined);
+		},
+		validationVisible: artifact === undefined || dismissedValidation !== artifact,
 	};
 };

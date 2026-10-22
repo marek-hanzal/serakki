@@ -1,10 +1,7 @@
-import { prepareGameSourceProvenanceFn } from "~/game-config-source/fn/prepareGameSourceProvenanceFn";
-import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { Effect } from "effect";
 
 import { compileGameSourcesFx } from "./compileGameSourcesFx";
 import { readGameSourceFilesFx } from "./readGameSourceFilesFx";
-import { validateGameResourcesFn } from "~/game-config-validation/fn/validateGameResourcesFn";
 
 export namespace compileGameDirectoryFx {
 	export interface Props {
@@ -29,37 +26,16 @@ export const compileGameDirectoryFx = Effect.fn("compileGameDirectoryFx")(functi
 		input,
 	});
 	const resources = sourceFiles.resources;
-	const compilation = yield* compileGameSourcesFx(sourceFiles.sources, skipValidation);
+	const compilation = yield* compileGameSourcesFx(sourceFiles.sources, skipValidation, resources);
 	const diagnostics = [
 		...sourceFiles.diagnostics,
 		...compilation.diagnostics,
 	];
-	if (compilation.config === undefined) {
-		return {
-			...compilation,
-			diagnostics,
-			projectIdentity: sourceFiles.projectIdentity,
-			project: sourceFiles.project,
-			resources,
-			json: sourceFiles.sources.length,
-		};
-	}
-	const resourceDiagnostics = skipValidation
-		? []
-		: validateGameResourcesFn({
-				config: prepareGameConfigFn(compilation.config),
-				provenance: prepareGameSourceProvenanceFn(compilation.provenance),
-				resources,
-			});
-
 	return {
 		...compilation,
 		projectIdentity: sourceFiles.projectIdentity,
 		project: sourceFiles.project,
-		diagnostics: [
-			...diagnostics,
-			...resourceDiagnostics,
-		],
+		diagnostics,
 		resources,
 		json: sourceFiles.sources.length,
 	};

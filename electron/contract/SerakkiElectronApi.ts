@@ -19,7 +19,6 @@ export namespace SerakkiElectronApi {
 		cliCompletionReplace: "serakki:cli:completion:replace",
 		cliCompletionUninstall: "serakki:cli:completion:uninstall",
 		localizationPreferredLanguagesRead: "serakki:localization:preferred-languages:read",
-		studioProjectBuildSave: "serakki:studio:project:build:save",
 		studioProjectImportJsonDirectory: "serakki:studio:project:import-json-directory",
 		studioProjectOpenDirectory: "serakki:studio:project:open-directory",
 		diagnosticsOpenDirectory: "serakki:diagnostics:open-directory",
@@ -59,9 +58,6 @@ export namespace SerakkiElectronApi {
 			};
 		};
 		readonly studio: {
-			readonly saveProjectBuildFn: (
-				request: StudioProjectTransport.ReadBuildRequest,
-			) => Promise<StudioProjectTransport.Result<boolean>>;
 			readonly importJsonDirectoryFn: () => Promise<
 				StudioProjectTransport.Result<ProjectDescriptorSchema.Type | null>
 			>;

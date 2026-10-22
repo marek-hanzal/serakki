@@ -9,15 +9,37 @@ import { createGameDirectoryCatalogFx } from "~/game-catalog/fx/createGameDirect
 import { installBuiltStudioGameDirectoryFx } from "~/studio-build/fx/installBuiltStudioGameDirectoryFx";
 import { readStudioBuildInstallPlanFn } from "~/studio-build/fn/readStudioBuildInstallPlanFn";
 import type { StudioProjectBuildSchema } from "~/studio-build/schema/StudioProjectBuildSchema";
+import {
+	studioTestConfig,
+	studioTestResources,
+} from "~test/project-authoring/support/studioTestPayload";
 
-const artifact: StudioProjectBuildSchema.Type = {
+const artifact = {
 	projectId: "project:build",
 	version: "1.0",
 	revision: 7,
 	contentHash: "b".repeat(64),
 	size: 1,
 	diagnostics: [],
-};
+	pack: {
+		projectId: "project:build",
+		version: "1.0",
+		projectRevision: 7,
+		serakki: SerakkiAppVersion,
+		config: {
+			...studioTestConfig,
+			meta: {
+				...studioTestConfig.meta,
+				id: "project:build",
+			},
+		},
+	},
+	resources: studioTestResources.map(({ pack, ...resource }) => ({
+		...resource,
+		size: pack.size,
+		version: pack.version,
+	})),
+} satisfies StudioProjectBuildSchema.Type;
 
 const descriptor = (
 	version: GameDirectoryDescriptor["version"],
