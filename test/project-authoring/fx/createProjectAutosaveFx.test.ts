@@ -1,5 +1,5 @@
 import { expect, it } from "@effect/vitest";
-import { Deferred, Effect, Fiber } from "effect";
+import { Cause, Deferred, Effect, Exit, Fiber } from "effect";
 import { TestClock } from "effect/testing";
 import { createProjectAutosaveFx } from "~/project-authoring/fx/createProjectAutosaveFx";
 import { createMemoryProjectRepositoryFx } from "~/project-authoring/fx/createMemoryProjectRepositoryFx";
@@ -172,22 +172,72 @@ it.effect(
 		}),
 );
 
-it.effect("drains the latest pending snapshot on close and retires periodic persistence", () =>
-	Effect.gen(function* () {
-		const initial = yield* snapshotFx;
-		const writes: number[] = [];
-		const owner = yield* createProjectAutosaveFx({
-			persistFx: (snapshot) =>
-				Effect.sync(() => {
-					writes.push(snapshot.project.revision);
-				}),
-		});
-		yield* owner.enqueueFx(withRevisionFn(initial, 1), initial.project.projectId);
-		yield* owner.enqueueFx(withRevisionFn(initial, 2), initial.project.projectId);
-		yield* owner.closeFx;
-		yield* TestClock.adjust(10000);
-		expect(writes).toEqual([
-			2,
-		]);
-	}),
+it.effect(
+	"retains background failure while cancelled close drains the latest accepted snapshot",
+	() =>
+		Effect.gen(function* () {
+			const initial = yield* snapshotFx;
+			const writes: number[] = [];
+			const failed = new Error("Storage rejected the snapshot.");
+			const defect = new Error("Persistence cleanup defect.");
+			const cause = Cause.combine(
+				Cause.combine(Cause.fail(failed), Cause.die(defect)),
+				Cause.interrupt(741),
+			);
+			const entered = yield* Deferred.make<void>();
+			const release = yield* Deferred.make<void>();
+			const owner = yield* createProjectAutosaveFx({
+				persistFx: (snapshot) =>
+					Effect.gen(function* () {
+						writes.push(snapshot.project.revision);
+						if (snapshot.project.revision === 1) return yield* Effect.failCause(cause);
+						yield* Deferred.succeed(entered, undefined);
+						yield* Deferred.await(release);
+					}),
+			});
+			return yield* Effect.gen(function* () {
+				yield* owner.enqueueFx(withRevisionFn(initial, 1), initial.project.projectId);
+				yield* TestClock.adjust(1000);
+				yield* TestClock.adjust(5000);
+				expect(writes).toEqual([
+					1,
+				]);
+				yield* owner.enqueueFx(withRevisionFn(initial, 2), initial.project.projectId);
+				yield* owner.enqueueFx(withRevisionFn(initial, 3), initial.project.projectId);
+				const closing = yield* Effect.forkChild(owner.closeFx);
+				yield* Deferred.await(entered);
+				const cancelling = yield* Effect.forkChild(Fiber.interrupt(closing));
+				yield* Effect.yieldNow;
+				expect(closing.pollUnsafe()).toBeUndefined();
+				expect(cancelling.pollUnsafe()).toBeUndefined();
+				yield* owner.enqueueFx(withRevisionFn(initial, 4), initial.project.projectId);
+				yield* Deferred.succeed(release, undefined);
+				yield* Fiber.join(cancelling);
+				const exit = yield* Fiber.await(closing);
+				if (Exit.isSuccess(exit))
+					return yield* Effect.die("Fatal persistence was swallowed.");
+				const fatal = exit.cause.reasons.find(Cause.isDieReason);
+				if (fatal === undefined || !Cause.isCause(fatal.defect))
+					return yield* Effect.die("Background persistence Cause was lost during close.");
+				expect(fatal.defect.reasons).toMatchObject(
+					cause.reasons.map(({ annotations: _, ...reason }) => reason),
+				);
+				expect(fatal.defect.reasons.find(Cause.isFailReason)?.error).toBe(failed);
+				expect(fatal.defect.reasons.find(Cause.isDieReason)?.defect).toBe(defect);
+				expect(yield* owner.readStatusFx(initial.project.projectId)).toEqual({
+					pending: false,
+				});
+				yield* TestClock.adjust(10000);
+				expect(writes).toEqual([
+					1,
+					3,
+				]);
+			}).pipe(
+				Effect.ensuring(
+					Deferred.succeed(release, undefined).pipe(
+						Effect.andThen(Effect.exit(owner.closeFx)),
+					),
+				),
+			);
+		}),
 );

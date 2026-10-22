@@ -1,6 +1,7 @@
 import type { ProjectPersistenceStatusSchema } from "~/project-authoring/schema/ProjectPersistenceStatusSchema";
-import { Cause, Effect, Exit, Scope, Semaphore } from "effect";
+import { Cause, Effect, Exit, Fiber, Scope, Semaphore } from "effect";
 import { ApplicationDiagnostics } from "~/application-diagnostics/service/ApplicationDiagnostics";
+import { readExactCauseFailureFn } from "~/application-diagnostics/fn/readExactCauseFailureFn";
 import { Option } from "effect";
 import { ProjectRepositoryError } from "~/project-authoring/error/ProjectRepositoryError";
 import type { createMemoryProjectRepositoryFx } from "~/project-authoring/fx/createMemoryProjectRepositoryFx";
@@ -57,6 +58,9 @@ export const createProjectAutosaveFx = Effect.fn("createProjectAutosaveFx")(func
 						errors.delete(projectId);
 						continue;
 					}
+					// Storage interruption is fatal evidence, distinct from the worker's ordinary scope retirement.
+					if (Option.isNone(readExactCauseFailureFn(result.cause)))
+						return yield* Effect.die(result.cause);
 					const error = new ProjectRepositoryError({
 						operation: "await-idle",
 						message: `Project ${projectId} could not be persisted.`,
@@ -82,7 +86,7 @@ export const createProjectAutosaveFx = Effect.fn("createProjectAutosaveFx")(func
 			yield* flushFx;
 		} while (pending.size > 0);
 	});
-	yield* Effect.forkIn(
+	const writer = yield* Effect.forkIn(
 		Effect.forever(
 			Effect.gen(function* () {
 				yield* Effect.sleep("1 second");
@@ -123,7 +127,13 @@ export const createProjectAutosaveFx = Effect.fn("createProjectAutosaveFx")(func
 		closeFx: Effect.gen(function* () {
 			closed = true;
 			yield* Scope.close(scope, Exit.void);
-			yield* awaitIdleFx.pipe(Effect.catch(() => Effect.void));
-		}),
+			const settled = yield* Fiber.await(writer);
+			// Final persistence cannot erase the joined worker's earlier fatal failure.
+			yield* (
+				Exit.isFailure(settled) && !Cause.hasInterruptsOnly(settled.cause)
+					? Effect.failCause(settled.cause)
+					: Effect.void
+			).pipe(Effect.ensuring(awaitIdleFx.pipe(Effect.catch(() => Effect.void))));
+		}).pipe(Effect.uninterruptible),
 	} satisfies createProjectAutosaveFx.Autosave;
 });
