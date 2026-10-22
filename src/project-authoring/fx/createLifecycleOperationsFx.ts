@@ -249,12 +249,19 @@ export const createLifecycleOperationsFx = Effect.fn("createLifecycleOperationsF
 					type: "success" as const,
 					state,
 				})),
-				Effect.catch((cause) =>
-					Effect.succeed({
-						type: "failure" as const,
-						cause,
-					}),
-				),
+				Effect.catchCause((cause) => {
+					const failure = readExactCauseFailureFn(cause);
+					if (Option.isSome(failure))
+						return Effect.succeed({
+							type: "failure" as const,
+							cause: failure.value,
+						});
+					const error = Cause.findError(cause);
+					// A mixed read failure must survive both invalid-card and typed transport recovery.
+					return Result.isFailure(error)
+						? Effect.failCause(error.failure)
+						: Effect.die(cause);
+				}),
 			);
 			if (result.type === "failure") {
 				candidates.push({

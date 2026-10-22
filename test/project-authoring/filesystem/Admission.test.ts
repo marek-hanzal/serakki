@@ -1,6 +1,7 @@
 import { access, readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
-import { Cause, Effect, Exit } from "effect";
+import * as NodeServices from "@effect/platform-node/NodeServices";
+import { Cause, Effect, Exit, FileSystem, PlatformError } from "effect";
 import { afterEach, describe, expect, it } from "vitest";
 import { ProjectSchema } from "~/game-config-source/schema/ProjectSchema";
 import { ImageProcessing } from "~/image-processing/service/ImageProcessing";
@@ -121,7 +122,7 @@ describe("filesystem Studio project admission", () => {
 		});
 		await expect(access(brokenRoot)).resolves.toBeUndefined();
 	});
-	it("admits a repaired invalid embedded Note on the next project-list refresh", async () => {
+	it("keeps mixed reads fatal and admits repaired invalid Notes on the next project-list refresh", async () => {
 		harness = await createProjectTestHarness("serakki-project-refresh-");
 		const repository = await harness.openRepository();
 		const project = await harness.createProject(repository, "repairable-project");
@@ -139,7 +140,17 @@ describe("filesystem Studio project admission", () => {
 				},
 			}),
 		);
-		const reopened = await harness.openRepository();
+		const native = await Effect.runPromise(
+			FileSystem.FileSystem.pipe(Effect.provide(NodeServices.layer)),
+		);
+		let readCause: Cause.Cause<PlatformError.PlatformError> | undefined;
+		const reopened = await harness.openRepository({
+			...native,
+			readFileString: (path, encoding) =>
+				String(path) === target && readCause !== undefined
+					? Effect.failCause(readCause)
+					: native.readFileString(path, encoding),
+		});
 		expect(await Effect.runPromise(reopened.listProjectsFx)).toEqual([
 			expect.objectContaining({
 				type: "invalid",
@@ -147,6 +158,41 @@ describe("filesystem Studio project admission", () => {
 				validationError: expect.stringContaining(target),
 			}),
 		]);
+		const before = await readFile(target, "utf8");
+		const catalogBefore = await readFile(harness.catalogPath, "utf8");
+		const failure = PlatformError.systemError({
+			_tag: "PermissionDenied",
+			module: "FileSystem",
+			method: "readFileString",
+		});
+		const defect = new Error("Project read cleanup failed.");
+		readCause = Cause.fail(failure);
+		expect(await Effect.runPromise(reopened.listProjectsFx)).toEqual([
+			expect.objectContaining({
+				type: "invalid",
+				root,
+			}),
+		]);
+		readCause = Cause.combine(
+			Cause.combine(readCause, Cause.die(defect)),
+			Cause.interrupt(621),
+		);
+		const exit = await Effect.runPromiseExit(reopened.listProjectsFx);
+		if (Exit.isSuccess(exit)) throw new Error("Mixed project read became an invalid card.");
+		expect(exit.cause.reasons).toHaveLength(1);
+		const fatal = exit.cause.reasons[0];
+		if (!Cause.isDieReason(fatal) || !Cause.isCause(fatal.defect))
+			throw new Error("Mixed materialization Cause was reduced to a typed failure.");
+		expect(fatal.defect.reasons).toMatchObject(
+			readCause.reasons.map(({ annotations: _, ...reason }) => reason),
+		);
+		expect(fatal.defect.reasons.find(Cause.isFailReason)?.error).toBe(failure);
+		expect(fatal.defect.reasons.find(Cause.isDieReason)?.defect).toBe(defect);
+		expect(await readFile(target, "utf8")).toBe(before);
+		expect(await readFile(harness.catalogPath, "utf8")).toBe(catalogBefore);
+		expect(await Effect.runPromise(native.exists(join(root, "studio.lock")))).toBe(false);
+		expect(await Effect.runPromise(reopened.readProjectFx(project.projectId))).toBeNull();
+		readCause = undefined;
 		await writeFile(target, JSON.stringify(source));
 		expect(await Effect.runPromise(reopened.listProjectsFx)).toEqual([
 			expect.objectContaining({
