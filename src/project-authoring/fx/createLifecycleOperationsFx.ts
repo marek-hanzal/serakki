@@ -248,21 +248,26 @@ export const createLifecycleOperationsFx = Effect.fn("createLifecycleOperationsF
 				candidates.push(yield* candidateFx(yield* readStateFx(mounted[0])));
 				continue;
 			}
-			if (!(yield* fileSystem.exists(path.resolve(entry.root)))) {
+			if (
+				entry.ownership === "managed" &&
+				!(yield* fileSystem.exists(path.resolve(entry.root)))
+			) {
 				yield* catalog.removeFx(entry.root).pipe(Effect.ignore);
 				continue;
 			}
-			const root = yield* fileSystem.realPath(path.resolve(entry.root));
-			if (roots.has(root)) {
-				yield* catalog.removeFx(entry.root).pipe(Effect.ignore);
-				continue;
-			}
-			roots.add(root);
-			const result = yield* materializeFx(entry).pipe(
-				Effect.map((state) => ({
+			const result = yield* Effect.gen(function* () {
+				// Missing external roots stay registered; their path read shares the project's exact-Cause boundary.
+				const root = yield* fileSystem.realPath(path.resolve(entry.root));
+				if (roots.has(root))
+					return {
+						type: "duplicate" as const,
+					};
+				roots.add(root);
+				return {
 					type: "success" as const,
-					state,
-				})),
+					state: yield* materializeFx(entry),
+				};
+			}).pipe(
 				Effect.catchCause((cause) => {
 					const failure = readExactCauseFailureFn(cause);
 					if (Option.isSome(failure))
@@ -277,6 +282,10 @@ export const createLifecycleOperationsFx = Effect.fn("createLifecycleOperationsF
 						: Effect.die(cause);
 				}),
 			);
+			if (result.type === "duplicate") {
+				yield* catalog.removeFx(entry.root).pipe(Effect.ignore);
+				continue;
+			}
 			if (result.type === "failure") {
 				candidates.push({
 					type: "invalid",

@@ -1,6 +1,6 @@
 import { ProjectSchema } from "~/game-config-source/schema/ProjectSchema";
 
-import { access, mkdir, readFile, readdir, writeFile } from "node:fs/promises";
+import { access, mkdir, readFile, readdir, rename, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import * as NodeServices from "@effect/platform-node/NodeServices";
 import { Cause, Deferred, Effect, Exit, Fiber, FileSystem, PlatformError } from "effect";
@@ -187,7 +187,8 @@ describe("filesystem Studio project lifecycle", () => {
 	});
 	it("opens an external folder in place and unregisters it without deleting its files", async () => {
 		const root = await harness.createExternalProject();
-		const target = join(await realPath(root), "project.json");
+		const canonicalRoot = await realPath(root);
+		const target = join(canonicalRoot, "project.json");
 		const before = await readFile(target, "utf8");
 		const native = await Effect.runPromise(
 			FileSystem.FileSystem.pipe(Effect.provide(NodeServices.layer)),
@@ -245,9 +246,41 @@ describe("filesystem Studio project lifecycle", () => {
 		);
 		await expect(access(join(root, ".gitignore"))).rejects.toBeDefined();
 
-		await Effect.runPromise(repository.deleteProjectFx(opened.projectId));
-		await expect(access(join(root, "project.json"))).resolves.toBeUndefined();
+		const registered = await readFile(harness.catalogPath, "utf8");
 		await harness.closeRepository(repository);
+		const offline = `${root}.offline`;
+		await rename(root, offline);
+		const unavailable = await harness.openRepository();
+		const blocked = await Effect.runPromise(unavailable.listProjectsFx);
+		expect(blocked).toEqual([
+			expect.objectContaining({
+				type: "invalid",
+				root: canonicalRoot,
+				validationError: expect.any(String),
+			}),
+		]);
+		expect(await Effect.runPromise(unavailable.listProjectsFx)).toEqual(blocked);
+		expect(await readFile(harness.catalogPath, "utf8")).toBe(registered);
+		await expect(access(root)).rejects.toMatchObject({
+			code: "ENOENT",
+		});
+		await harness.closeRepository(unavailable);
+		await rename(offline, root);
+		const returned = await harness.openRepository();
+		expect(await Effect.runPromise(returned.listProjectsFx)).toEqual([
+			expect.objectContaining({
+				type: "valid",
+				ownership: "external",
+				project: expect.objectContaining({
+					projectId: opened.projectId,
+				}),
+			}),
+		]);
+		expect(await readFile(harness.catalogPath, "utf8")).toBe(registered);
+		expect(await readFile(target, "utf8")).toBe(before);
+		await Effect.runPromise(returned.deleteProjectFx(opened.projectId));
+		await expect(access(join(root, "project.json"))).resolves.toBeUndefined();
+		await harness.closeRepository(returned);
 
 		const reopened = await harness.openRepository();
 		expect(await Effect.runPromise(reopened.listProjectsFx)).toEqual([]);
