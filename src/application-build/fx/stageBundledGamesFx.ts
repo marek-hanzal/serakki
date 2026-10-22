@@ -19,13 +19,18 @@ export const stageBundledGamesFx = Effect.fn("stageBundledGamesFx")(function* ({
 	outputDirectory,
 }: stageBundledGamesFx.Props) {
 	const fileSystem = yield* FileSystem.FileSystem;
-	yield* fileSystem.remove(outputDirectory, {
-		recursive: true,
-		force: true,
-	});
-	yield* fileSystem.makeDirectory(outputDirectory, {
-		recursive: true,
-	});
+	// Native reset I/O cannot abort; join each accepted mutation, then observe cancellation.
+	yield* fileSystem
+		.remove(outputDirectory, {
+			recursive: true,
+			force: true,
+		})
+		.pipe(Effect.uninterruptible);
+	yield* fileSystem
+		.makeDirectory(outputDirectory, {
+			recursive: true,
+		})
+		.pipe(Effect.uninterruptible);
 	const copyPendingFx = Effect.fn("stageBundledGamesFx.copyPendingFx")(function* (
 		input: string,
 		pending: string,
