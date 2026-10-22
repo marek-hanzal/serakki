@@ -1,7 +1,7 @@
 import { requireConfigItem } from "~test/game-config/support/requireConfigItem";
 import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
 import * as NodeServices from "@effect/platform-node/NodeServices";
-import { readFile, rm, writeFile } from "node:fs/promises";
+import { access, mkdir, readFile, rename, rm, writeFile } from "node:fs/promises";
 import { join, sep } from "node:path";
 import { Cause, Deferred, Effect, Exit, Fiber, FileSystem, PlatformError } from "effect";
 import { createTestImage } from "~test/image-processing/testImage";
@@ -55,13 +55,18 @@ describe("filesystem Studio project writes", () => {
 		});
 		expect(await Effect.runPromise(reopened.readProjectRootFx("project-renamed"))).toBe(root);
 	});
-	it("saves one Item edit without unchanged AVIF I/O or JSON readback before durability", async () => {
+	it("retains an external Item edit through source loss without unchanged media I/O or JSON readback", async () => {
 		const seedingRepository = await harness.openRepository();
-		const created = await harness.createProject(seedingRepository);
+		const externalRoot = await harness.createExternalProject();
+		const created = await Effect.runPromise(
+			seedingRepository.openProjectFx({
+				root: externalRoot,
+			}),
+		);
 		const root = await Effect.runPromise(
 			seedingRepository.readProjectRootFx(created.projectId),
 		);
-		if (root === null) throw new Error("Managed project root missing.");
+		if (root === null) throw new Error("External project root missing.");
 		await harness.closeRepository(seedingRepository);
 
 		const nodeFileSystem = await Effect.runPromise(
@@ -95,6 +100,8 @@ describe("filesystem Studio project writes", () => {
 			},
 		};
 		const repository = await harness.openRepository(fileSystem);
+		const statusFx = repository.readPersistenceStatusFx;
+		if (statusFx === undefined) throw new Error("Missing persistence status.");
 		publishedTargets.clear();
 		mediaOperations.length = 0;
 		jsonReads.clear();
@@ -117,7 +124,50 @@ describe("filesystem Studio project writes", () => {
 		expect([
 			...publishedTargets,
 		]).toEqual([]);
+		const registered = await readFile(harness.catalogPath, "utf8");
+		const offline = `${root}.offline`;
+		await rename(root, offline);
+		await expect(Effect.runPromise(repository.awaitIdleFx)).rejects.toMatchObject({
+			operation: "await-idle",
+		});
+		await expect(access(root)).rejects.toMatchObject({
+			code: "ENOENT",
+		});
+		expect(await Effect.runPromise(statusFx(created.projectId))).toMatchObject({
+			pending: true,
+			error: expect.any(String),
+		});
+		const accepted = await Effect.runPromise(repository.readProjectFx(created.projectId));
+		if (accepted === null) throw new Error("Accepted project disappeared with its folder.");
+		const latest = await Effect.runPromise(
+			repository.upsertItemFx({
+				projectId: accepted.projectId,
+				expectedRevision: accepted.revision,
+				item: {
+					...requireConfigItem(accepted.config, "water"),
+					title: "Newest Water",
+				},
+			}),
+		);
+		await mkdir(root);
+		await expect(Effect.runPromise(repository.awaitIdleFx)).rejects.toMatchObject({
+			operation: "await-idle",
+		});
+		await expect(access(join(root, "project.json"))).rejects.toMatchObject({
+			code: "ENOENT",
+		});
+		expect([
+			...publishedTargets,
+		]).toEqual([]);
+		expect(await readFile(harness.catalogPath, "utf8")).toBe(registered);
+		await rm(root, {
+			recursive: true,
+		});
+		await rename(offline, root);
 		await Effect.runPromise(repository.awaitIdleFx);
+		expect(await Effect.runPromise(statusFx(created.projectId))).toEqual({
+			pending: false,
+		});
 		expect([
 			...publishedTargets,
 		]).toEqual([
@@ -133,10 +183,13 @@ describe("filesystem Studio project writes", () => {
 			await Effect.runPromise(nodeFileSystem.readFileString(join(root, "project.json"))),
 		);
 		expect(savedItem.config.items.water.artwork.scale).toBe(0.65);
+		expect(savedItem.config.items.water.title).toBe("Newest Water");
+		expect(savedItem.revision).toBe(latest.revision);
 		await harness.closeRepository(repository);
 		const reopened = await harness.openRepository();
 		const project = await Effect.runPromise(reopened.readProjectFx(created.projectId));
 		expect(project?.config.itemById.get("water")?.artwork.scale).toBe(0.65);
+		expect(project?.config.itemById.get("water")?.title).toBe("Newest Water");
 	});
 	it("replaces rectangular Image bytes under the same Hero role and removes the obsolete file after reassignment", async () => {
 		const repository = await harness.openRepository();

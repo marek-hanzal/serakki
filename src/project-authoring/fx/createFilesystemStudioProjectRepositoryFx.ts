@@ -59,6 +59,9 @@ export const createFilesystemStudioProjectRepositoryFx = Effect.fn(
 										`Studio project ${snapshot.project.projectId} has no filesystem target.`,
 									),
 								);
+							// An admitted external source must return before autosave can create lock parents or acknowledge bytes.
+							if (state.catalog.ownership === "external")
+								yield* fileSystem.access(state.paths.projectFile);
 							yield* persistFilesystemProjectSnapshotFx({
 								snapshot,
 								state,
