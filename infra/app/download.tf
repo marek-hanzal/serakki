@@ -30,7 +30,7 @@ resource "s3sync_files" "download_public" {
   lifecycle {
     precondition {
       condition     = alltrue([for file in values(local.download_files.public) : file.sha256 != sha256("")])
-      error_message = "Mini installers must be nonempty; run argc build-release first."
+      error_message = "Mini installers must be nonempty; run argc deploy for the target workspace."
     }
   }
   depends_on = [bunnynet_pullzone_edgerule.downloads]
@@ -45,7 +45,7 @@ resource "s3sync_files" "download_premium" {
   lifecycle {
     precondition {
       condition     = alltrue([for file in values(local.download_files.premium) : file.sha256 != sha256("")])
-      error_message = "Serakki installers must be nonempty; run argc build-release first."
+      error_message = "Serakki installers must be nonempty; run argc deploy for the target workspace."
     }
   }
   depends_on = [bunnynet_pullzone_edgerule.downloads]

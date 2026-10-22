@@ -11,11 +11,18 @@ export const createBuildHarnessFn = async () => {
 	const runFn = (command: string, env: NodeJS.ProcessEnv = {}, args: string[] = []) =>
 		execFileFn(
 			"bash",
-			[
-				"Argcfile.sh",
-				command,
-				...args,
-			],
+			command.endsWith("_artifacts")
+				? [
+						"-c",
+						'source ./Argcfile.sh; prepare_package; "$1" x64',
+						"--",
+						command,
+					]
+				: [
+						"Argcfile.sh",
+						command,
+						...args,
+					],
 			{
 				cwd: root,
 				env: {
@@ -43,6 +50,27 @@ export const createBuildHarnessFn = async () => {
 	};
 
 	await copyFile(resolve("Argcfile.sh"), join(root, "Argcfile.sh"));
+	await writeFn(
+		"bin/uname",
+		'#!/bin/sh\ncase "$1" in -s) echo Darwin ;; -m) echo arm64 ;; *) exit 1 ;; esac\n',
+		true,
+	);
+	await writeFn(
+		"bin/docker",
+		`#!/usr/bin/env bash
+case "$1" in
+  info) exit 0 ;;
+  build) echo fixture-image ;;
+  run)
+    while [[ "$1" != fixture-image ]]; do shift; done
+    shift
+    "$@"
+    ;;
+  *) exit 1 ;;
+esac
+`,
+		true,
+	);
 	await writeFn("package.json", '{"version":"0.5.2-dev.1"}');
 	await writeFn("EULA.md", "license bytes");
 	await writeFn("PRIVACY.md", "privacy bytes");
@@ -153,6 +181,12 @@ case "$*" in
   *) destination="$output/mac-arm64/Serakki.app/Contents/Resources" ;;
 esac
 mkdir -p "$destination/licenses"
+case "$*" in
+  *--dir*) ;;
+  *--linux*) printf artifact > "$output/fixture.AppImage" ;;
+  *--win*) printf artifact > "$output/fixture.exe"; printf artifact > "$output/fixture.zip" ;;
+  *) printf artifact > "$output/fixture.dmg"; printf artifact > "$output/fixture.zip" ;;
+esac
 if [[ -f .out/desktop/game/default/pack.json ]]; then cp -R .out/desktop/game "$destination/"; fi
 cp .out/desktop/legal/*.md "$destination/licenses/"
 cp -R .output/public/licenses/. "$destination/licenses/"

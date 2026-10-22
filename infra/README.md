@@ -43,11 +43,11 @@ Terraform takes ownership; do not replace the DNS zone.
 `.out/release/`: macOS arm64 DMG/ZIP, Windows x64 EXE/ZIP and Linux x64 AppImage
 for Serakki and Mini. Plan requires the complete nonempty matrix and hashes the
 actual local files. No GitHub Release, token, download cache or version lookup is
-involved. `argc build-release` prepares these files from the current checkout
-without changing its version, commit or tags. `argc release <version>` first
-prepares the version and local commit/tag, then runs that same build.
+involved. `argc build-desktop` prepares installers for its selected mode/projects.
+`argc release <version>` prepares the version and local commit/tag, then builds
+full Serakki and Mini through that same desktop command.
 
-`argc deploy <workspace>` always runs `build-release` before infrastructure setup
+`argc deploy <workspace>` always builds both desktop editions before infrastructure setup
 and the complete hosted build/publication graph. It therefore publishes fresh
 Serakki and Mini installers together with current hosted content. A failed desktop
 build stops before any Terraform operation. Use an Apple Silicon Mac with Docker
@@ -73,11 +73,12 @@ fresh SQL admits the edition-specific desktop Feature before a public Mini
 redirect or exact-file one-hour Premium signature. The Hub offers only the primary
 matrix; optional ARM packaging remains an explicit local operation.
 
-`argc deploy-downloads dev` reconciles the already prepared local installers and
-CDN purges without rebuilding or replacing the app/DB. Normal refresh repairs
-drift; no `--repair` or forced replacement is needed. Saved plans pin local hashes;
-changing their source bytes before apply fails provider admission. No public
-manifest, release history table or new storage zone is involved.
+Every deploy rebuilds both editions, including when `.out/release/` is missing or
+contains older packages. Existing files never skip that build. Normal provider
+refresh repairs remote drift without a separate command or forced replacement.
+Saved plans pin local hashes; changing their source bytes before apply fails
+admission. No public manifest, release history table or new storage zone is
+involved.
 
 `argc infra-apply dev -- <Terraform arguments>` retains the same workspace,
 credentials and backend admission for explicit saved-plan or scoped maintenance

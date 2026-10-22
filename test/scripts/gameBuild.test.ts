@@ -38,15 +38,15 @@ describe("repository game directory preparation", () => {
 	});
 	it.each([
 		[
-			"package-macos",
+			"package_macos_artifacts",
 			"mac-arm64/Serakki.app/Contents/Resources",
 		],
 		[
-			"package-windows",
+			"package_windows_artifacts",
 			"win-unpacked/resources",
 		],
 		[
-			"package-linux",
+			"package_linux_artifacts",
 			"linux-unpacked/resources",
 		],
 	])(
@@ -80,7 +80,7 @@ describe("repository game directory preparation", () => {
 	])("rejects changed or extra packaged content: %s", async (flag) => {
 		await runFn("build-desktop", {}, fullProjects);
 		await expect(
-			runFn("package-linux", {
+			runFn("package_linux_artifacts", {
 				[flag]: "1",
 			}),
 		).rejects.toThrow();
@@ -97,6 +97,7 @@ describe("repository game directory preparation", () => {
 		async (failure) => {
 			await runFn("build-desktop", {}, fullProjects);
 			await writeFn(".out/desktop/release/previous.bin", "previous installer");
+			await rm(join(root, "package-arguments"));
 			if (failure === "missing desktop")
 				await rm(join(root, ".out/desktop/build/preload/index.cjs"));
 			if (failure === "missing mode")
@@ -111,7 +112,7 @@ describe("repository game directory preparation", () => {
 				await rm(join(root, ".out/desktop/game/default/pack.json"));
 			await expect(
 				runFn(
-					"package-linux",
+					"package_linux_artifacts",
 					failure === "invalid game"
 						? {
 								FAIL_VERIFY: "1",
@@ -154,7 +155,7 @@ describe("repository game directory preparation", () => {
 				],
 			);
 			const built = await callsFn();
-			await runFn("package-linux", {
+			await runFn("package_linux_artifacts", {
 				SERAKKI_MODE: inherited,
 			});
 			expect(await readFile(join(root, "verified-mode"), "utf8")).toBe(`${compiled}\n`);

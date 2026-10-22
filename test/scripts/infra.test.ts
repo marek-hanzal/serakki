@@ -98,9 +98,25 @@ describe("Bunny infrastructure command admission", () => {
 			},
 		);
 		const calls = await callsFn();
-		expect(calls[0]?.args).toEqual([
-			"argc",
-			"build-release",
+		expect(calls.slice(0, 2).map((call) => call.args)).toEqual([
+			[
+				"argc",
+				"build-desktop",
+				"--mode",
+				"game",
+				"--project",
+				"game/serakki",
+				"--project",
+				"game/serakki-mini",
+			],
+			[
+				"argc",
+				"build-desktop",
+				"--mode",
+				"mini",
+				"--project",
+				"game/serakki-mini",
+			],
 		]);
 		const apply = calls
 			.filter(
@@ -188,7 +204,13 @@ describe("Bunny infrastructure command admission", () => {
 		expect((await callsFn()).map((call) => call.args)).toEqual([
 			[
 				"argc",
-				"build-release",
+				"build-desktop",
+				"--mode",
+				"game",
+				"--project",
+				"game/serakki",
+				"--project",
+				"game/serakki-mini",
 			],
 		]);
 	});

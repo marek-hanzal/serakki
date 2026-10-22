@@ -54,16 +54,14 @@ if (args[0] === "--argc-eval") {
 }
 fs.appendFileSync(".mock/build-calls.jsonl", JSON.stringify(args) + "\\n");
 const state = JSON.parse(fs.readFileSync(".mock/state.json", "utf8"));
-if (state.packageFails && args[0] === "package-docker" && args[1] === "windows") {
+if (state.packageFails && args[0] === "build-desktop") {
   console.error("Package failed"); process.exit(42);
 }
-if (args[0] === "build-desktop") fs.writeFileSync(".mock/mode", args[2]);
-if (args[0].startsWith("package-")) {
-  const edition = fs.readFileSync(".mock/mode", "utf8") === "mini" ? "serakki-mini" : "serakki";
-  const [platform, extensions] = args[0] === "package-macos" ? ["macos-arm64", ["dmg", "zip"]]
-    : args[1] === "windows" ? ["windows-x64", ["exe", "zip"]] : ["linux-x64", ["AppImage"]];
+if (args[0] === "build-desktop") {
+  const edition = args[2] === "mini" ? "serakki-mini" : "serakki";
   fs.mkdirSync(".out/release", { recursive: true });
-  for (const extension of extensions) fs.writeFileSync(".out/release/" + edition + "-" + platform + "." + extension, "fixture installer");
+  for (const suffix of ["macos-arm64.dmg", "macos-arm64.zip", "windows-x64.exe", "windows-x64.zip", "linux-x64.AppImage"])
+    fs.writeFileSync(".out/release/" + edition + "-" + suffix, "fixture installer");
 }
 `,
 		{

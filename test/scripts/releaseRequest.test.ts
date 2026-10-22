@@ -206,18 +206,20 @@ describe("local release preparation", () => {
 					])
 					.sort(),
 			);
-			expect(
-				(await callsFn(".mock/build-calls.jsonl")).filter(
-					(call) => call[0] === "build-game",
-				),
-			).toEqual([
+			expect(await callsFn(".mock/build-calls.jsonl")).toEqual([
 				[
-					"build-game",
+					"build-desktop",
+					"--mode",
+					"game",
 					"--project",
 					"game/serakki",
+					"--project",
+					"game/serakki-mini",
 				],
 				[
-					"build-game",
+					"build-desktop",
+					"--mode",
+					"mini",
 					"--project",
 					"game/serakki-mini",
 				],

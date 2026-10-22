@@ -22,6 +22,8 @@ if (tool === "argc" && args[0] === "--argc-eval") {
 	process.exit(result.status ?? 1);
 }
 
+if (tool === "docker") process.exit(args[0] === "info" ? 0 : 1);
+
 if (tool === "uname") {
 	console.log(args[0] === "-m" ? "arm64" : "Darwin");
 	process.exit(0);
@@ -224,7 +226,7 @@ appendFileSync(
 	}) + "\n",
 );
 
-if (tool === "argc" && args[0] === "build-release" && process.env.FAIL_RELEASE_BUILD === "1")
+if (tool === "argc" && args[0] === "build-desktop" && process.env.FAIL_RELEASE_BUILD === "1")
 	process.exit(42);
 
 if (tool === "terraform" && args.includes("apply") && process.env.FAIL_TERRAFORM_APPLY === "1")

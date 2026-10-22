@@ -66,16 +66,16 @@ build_start() (
 	export SERAKKI_HOST=local SERAKKI_WEB_ENVIRONMENT=local
 	unset SERAKKI_ASSET_ORIGIN SERAKKI_APP_ORIGIN SERAKKI_PUBLIC_ORIGIN SERAKKI_PREMIUM_ORIGIN SERAKKI_COMMUNITY_ORIGIN VITE_SERAKKI_CATALOG_URLS
 	prepare_website || return $?
-	tsx src/application-build/script/build.ts start "$1"
+	tsx src/application-build/script/build.ts start "$1" || return $?
 	[[ -s .output/public/licenses/THIRD-PARTY-NOTICES.txt ]]
 )
 
 build_desktop() (
 	_infra_environment
 	unset BUNNYNET_API_KEY NEON_API_KEY RESEND_API_KEY DATABASE_URL
-	build_start "$1"
-	tsx src/application-build/script/build.ts desktop "$1"
-	node --check .out/desktop/build/main/index.js
+	build_start "$1" || return $?
+	tsx src/application-build/script/build.ts desktop "$1" || return $?
+	node --check .out/desktop/build/main/index.js || return $?
 	mkdir -p .out/desktop/legal
 	cp EULA.md PRIVACY.md .out/desktop/legal/
 )
@@ -136,8 +136,8 @@ verify_macos_application() {
 	version=$(desktop_version)
 	packaged_cli="$application/Contents/MacOS/serakki-cli"
 	packaged_asar="$application/Contents/Resources/app.asar"
-	"$packaged_cli" --version | grep -F "$version"
-	verify_packaged_games "$application/Contents/Resources/game"
+	"$packaged_cli" --version | grep -F "$version" || return $?
+	verify_packaged_games "$application/Contents/Resources/game" || return $?
 	if grep -aEq '"[^"]+\.js\.map"' "$packaged_asar"; then
 		echo "Packaged application contains JavaScript source maps." >&2
 		return 1
@@ -175,8 +175,8 @@ package_macos_artifacts() {
 		--config electron-builder.yml \
 		--mac \
 		--arm64 \
-		--publish never
-	verify_macos_application .out/desktop/release/mac-arm64/Serakki.app
+		--publish never || return $?
+	verify_macos_application .out/desktop/release/mac-arm64/Serakki.app || return $?
 	export_release_artifacts macos arm64 dmg zip
 }
 
@@ -188,8 +188,8 @@ package_windows_artifacts() {
 		--config electron-builder.yml \
 		--win \
 		"--$architecture" \
-		--publish never
-	verify_packaged_games ".out/desktop/release/$unpacked/resources/game"
+		--publish never || return $?
+	verify_packaged_games ".out/desktop/release/$unpacked/resources/game" || return $?
 	export_release_artifacts windows "$architecture" exe zip
 }
 
@@ -205,8 +205,8 @@ package_linux_artifacts() {
 		--config electron-builder.yml \
 		--linux AppImage \
 		"--$architecture" \
-		--publish never
-	verify_packaged_games ".out/desktop/release/$unpacked/resources/game"
+		--publish never || return $?
+	verify_packaged_games ".out/desktop/release/$unpacked/resources/game" || return $?
 	export_release_artifacts linux "$architecture" AppImage
 }
 
@@ -336,7 +336,7 @@ release() {
 	if ! git show-ref --verify --quiet "refs/tags/$ref"; then
 		git tag "$ref" "$commit"
 	fi
-	build-release || return $?
+	build_release_artifacts || return $?
 	if [[ "$(git rev-parse HEAD)" != "$commit" || -n "$(git status --porcelain)" ]]; then
 		echo 'Checkout changed during release; discard the outputs and retry from the release commit.' >&2
 		return 1
@@ -352,26 +352,11 @@ require_release_builder() {
 	docker info >/dev/null || return $?
 }
 
-# @cmd Build fresh Serakki and Mini installers from this checkout without changing its version
-build-release() {
-	local project mode
-	local -a stage_arguments
+build_release_artifacts() {
 	require_release_builder || return $?
-	rm -rf .out/release
-	argc build-game --project game/serakki || return $?
-	argc build-game --project game/serakki-mini || return $?
-	for mode in game mini; do
-		project=serakki
-		if [[ "$mode" == mini ]]; then project=serakki-mini; fi
-		argc build-desktop --mode "$mode" --skip-game || return $?
-		stage_arguments=(game-directory stage "$PWD/game/$project/build" --output .out/desktop/game)
-		if [[ "$mode" == game ]]; then stage_arguments+=(--additional "$PWD/game/serakki-mini/build"); fi
-		run_repo_utils "${stage_arguments[@]}" || return $?
-		argc package-macos || return $?
-		argc package-docker windows || return $?
-		argc package-docker linux || return $?
-	done
-	printf 'Installers ready in %s/.out/release/\n' "$PWD"
+	rm -rf .out/release || return $?
+	argc build-desktop --mode game --project game/serakki --project game/serakki-mini || return $?
+	argc build-desktop --mode mini --project game/serakki-mini || return $?
 }
 
 # Release starts clean; Git owns rollback of the version/stamp preparation.
@@ -438,22 +423,63 @@ build-game() {
 	tsx src/serakki-cli/serakki.ts game build "$argc_project"
 }
 
-# @cmd Build the desktop application and explicitly selected bundled games
+# @cmd Build and verify installers for one application mode and explicitly selected projects
 # @option --mode <MODE> Application mode: game or mini (defaults to game)
 # @option --project* <PATH> Portable projects: default first, then additional games (required unless --skip-game)
-# @flag --skip-game Prepare only the application without bundled game content
+# @option --platform <PLATFORM> Installer platform: all, macos, windows or linux (defaults to all)
+# @option --arch <ARCH> Windows/Linux architecture: x64 or arm64 (defaults to x64); macOS stays arm64
+# @flag --skip-game Compile only the application, without game content or installers
 build-desktop() (
-	local mode
+	local mode platform="${argc_platform:-all}" architecture="${argc_arch:-x64}"
 	mode=$(application_mode) || return $?
 	if [[ "${argc_skip_game:-0}" != 1 ]]; then require_projects "$mode" || return $?; fi
-	rm -rf .out/desktop/game
-	build_desktop "$mode"
-	if [[ "${argc_skip_game:-0}" == 1 ]]; then
+	case "$platform" in
+		all | macos | windows | linux) ;;
+		*) echo 'Expected installer platform: all, macos, windows or linux.' >&2; return 2 ;;
+	esac
+	case "$architecture" in
+		x64 | arm64) ;;
+		*) echo 'Expected Windows/Linux architecture: x64 or arm64.' >&2; return 2 ;;
+	esac
+	if [[ "${argc_skip_game:-0}" != 1 ]]; then
+		if [[ "$platform" == all || "$platform" == macos ]]; then
+			if [[ "$(uname -s)_$(uname -m)" != Darwin_arm64 ]]; then
+				echo 'macOS installers require an Apple Silicon Mac.' >&2
+				return 1
+			fi
+		fi
+		if [[ "$platform" != macos ]]; then docker info >/dev/null || return $?; fi
+	fi
+	prepare_desktop "$mode" "${argc_skip_game:-0}" || return $?
+	if [[ "${argc_skip_game:-0}" != 1 ]]; then
+		package_desktop "$platform" "$architecture"
+	fi
+)
+
+prepare_desktop() {
+	local mode="$1" skip_game="$2"
+	rm -rf .out/desktop/game || return $?
+	build_desktop "$mode" || return $?
+	if [[ "$skip_game" == 1 ]]; then
 		mkdir -p .out/desktop/game
 	else
 		stage_game_directories "$mode" compiled
 	fi
-)
+}
+
+package_desktop() {
+	local platform="$1" architecture="$2" target
+	local -a targets=("$platform")
+	if [[ "$platform" == all ]]; then targets=(macos windows linux); fi
+	for target in "${targets[@]}"; do
+		if [[ "$target" == macos ]]; then
+			prepare_package || return $?
+			package_macos_artifacts || return $?
+		else
+			package_docker "$target" "$architecture" || return $?
+		fi
+	done
+}
 
 assert_desktop() {
 	local file actual_version
@@ -485,10 +511,10 @@ NODE
 
 prepare_package() {
 	local runtime
-	assert_desktop
+	assert_desktop || return $?
 	runtime=$(compiled_desktop_mode) || return $?
-	bundled_game_directory >/dev/null
-	run_repo_utils game-directory verify .out/desktop/game --runtime "$runtime"
+	bundled_game_directory >/dev/null || return $?
+	run_repo_utils game-directory verify .out/desktop/game --runtime "$runtime" || return $?
 	rm -rf .out/desktop/release
 }
 
@@ -502,7 +528,7 @@ build-macos() (
 	mode=$(application_mode) || return $?
 	if [[ "${argc_skip_game:-0}" != 1 ]]; then require_projects "$mode" || return $?; fi
 	clean_desktop
-	build-desktop
+	prepare_desktop "$mode" "${argc_skip_game:-0}"
 	assert_desktop
 	runtime=$(compiled_desktop_mode) || return $?
 	if [[ "${argc_skip_game:-0}" != 1 ]]; then
@@ -580,61 +606,20 @@ preview-cli() {
 	node "$cli" "$@"
 }
 
-# @cmd Verify and package the prepared application as macOS arm64 artifacts
-package-macos() {
-	prepare_package
-	package_macos_artifacts
-}
-
-# @cmd Verify and package the prepared application as Windows artifacts
-# @option --arch <ARCH> Windows architecture: x64 or arm64 (defaults to x64)
-package-windows() {
-	local architecture="${argc_arch:-x64}"
-	case "$architecture" in
-		x64 | arm64) ;;
-		*) echo 'Expected Windows architecture: x64 or arm64.' >&2; return 2 ;;
-	esac
-	prepare_package
-	package_windows_artifacts "$architecture"
-}
-
-# @cmd Verify and package the prepared application as Linux AppImage artifacts
-# @option --arch <ARCH> Linux architecture: x64 or arm64 (defaults to x64)
-package-linux() {
-	local architecture="${argc_arch:-x64}"
-	case "$architecture" in
-		x64 | arm64) ;;
-		*) echo 'Expected Linux architecture: x64 or arm64.' >&2; return 2 ;;
-	esac
-	prepare_package
-	package_linux_artifacts "$architecture"
-}
-
-# @cmd Package the prepared application for Windows or Linux in pinned Docker/Wine
-# @option --arch <ARCH> Target architecture: x64 or arm64 (defaults to x64)
-# @arg platform! <PLATFORM> Target platform: windows or linux
-package-docker() (
-	local platform="$argc_platform" architecture="${argc_arch:-x64}" runtime image
-	case "$platform" in
-		windows | linux) ;;
-		*) echo 'Expected Docker platform: windows or linux.' >&2; return 2 ;;
-	esac
-	case "$architecture" in
-		x64 | arm64) ;;
-		*) echo 'Expected target architecture: x64 or arm64.' >&2; return 2 ;;
-	esac
-	assert_desktop
+package_docker() (
+	local platform="$1" architecture="$2" runtime image
+	assert_desktop || return $?
 	runtime=$(compiled_desktop_mode) || return $?
-	bundled_game_directory >/dev/null
-	run_repo_utils game-directory verify .out/desktop/game --runtime "$runtime"
-	docker info >/dev/null
-	mkdir -p .out/release
-	image=$(docker build --quiet --platform linux/amd64 --file electron/builder/Dockerfile .)
+	bundled_game_directory >/dev/null || return $?
+	run_repo_utils game-directory verify .out/desktop/game --runtime "$runtime" || return $?
+	docker info >/dev/null || return $?
+	mkdir -p .out/release || return $?
+	image=$(docker build --quiet --platform linux/amd64 --file electron/builder/Dockerfile .) || return $?
 	docker run --rm --platform linux/amd64 \
 		--mount "type=bind,source=$PWD/.out/release,target=/project/.out/release" \
 		--volume serakki-electron-cache:/root/.cache/electron \
 		--volume serakki-builder-cache:/root/.cache/electron-builder \
-		"$image" argc "package-$platform" --arch "$architecture"
+		"$image" bash -c 'source Argcfile.sh; prepare_package; case "$1" in windows) package_windows_artifacts "$2" ;; linux) package_linux_artifacts "$2" ;; esac' -- "$platform" "$architecture"
 )
 
 prepare_website() {
@@ -1146,25 +1131,12 @@ deploy() (
 	local environment
 	_infra_target deploy "$@" || return $?
 	_infra_environment
-	argc build-release || return $?
+	build_release_artifacts || return $?
 	_infra_setup || return $?
 	# Resend returns API-owned DNS cardinality; prepare its existing resource identities first.
 	# Both phases remain Terraform plans/applies. Only the complete graph compiles hosted content.
 	_infra_app_exec "$environment" apply -target=resend_domain.mail -target=resend_api_key.auth || return $?
 	_infra_app_exec "$environment" apply
-)
-
-# @cmd Publish prepared .out/release installers without rebuilding the application or changing its database
-# @arg environment! Workspace configured in infra/workspace.json
-deploy-downloads() (
-	local environment _infra_dir _infra_bucket _infra_region _infra_key _infra_zone_id
-	local -a arguments=(apply -target=terraform_data.download_public_purge -target=terraform_data.download_premium_purge)
-	_infra_target deploy-downloads "${argc_environment:-}" || return $?
-	_infra_prepare app || return $?
-	_infra_provider_config "$_infra_dir/.terraform/providers" || return $?
-	_infra_require_secrets || return $?
-	_infra_require_backend || return $?
-	_infra_app_exec "$environment" "${arguments[@]}"
 )
 
 # @cmd Refresh public game catalogs outside deployment; Terraform already owns normal deployment publication
@@ -1534,6 +1506,9 @@ _infra_no_arguments() {
 if [[ "$#" -eq 2 && "$1" == infra-* && ( "$2" == "--help" || "$2" == "-h" ) ]]; then
 	set -- help "$1"
 fi
+
+# Docker packaging sources these private operations without exposing extra CLI commands.
+if [[ "${BASH_SOURCE[0]}" != "$0" ]]; then return 0; fi
 
 # Parse exit with dispatch so edits during a long command cannot make Bash read a new tail.
 eval "$(argc --argc-eval "$0" "$@")"; exit "$?"

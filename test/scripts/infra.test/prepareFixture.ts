@@ -236,6 +236,7 @@ export const prepareFixtureFn = async (root: string) => {
 	}
 	for (const tool of [
 		"argc",
+		"docker",
 		"npm",
 		"sops",
 		"age-keygen",
