@@ -104,7 +104,7 @@
 	"desktopName": "dev.serakki.game.desktop",
 	"author": "Marek Hanzal",
 	"engines": {
-		"node": "24.19.0",
+		"node": "24.22.1",
 		"npm": "12.2.0"
 	},
 	"patchedDependencies": {
