@@ -6,7 +6,6 @@
 	},
 	"include": [
 		"infra/**/*.mjs",
-		".github/**/*.mjs",
 		"electron/builder/*.mjs",
 		"src/**/*.d.ts"
 	]

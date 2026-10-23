@@ -21,8 +21,25 @@ binaries on macOS arm64/amd64 and Linux amd64. Other hosts install JavaScript
 dependencies and report the unavailable provider distribution. No cloud
 credentials or infrastructure operations are involved. To repeat project
 installation directly, run `argc install`; mise reports failed hooks as warnings,
-while the direct command returns a failure. CI disables hooks during toolchain
-setup so its dependency cache is restored before installation.
+while the direct command returns a failure.
+
+## Local validation
+
+Validation, release and deployment run locally. GitHub Actions are retired; no
+repository workflow, Actions cache or uploaded artifact supplies product inputs.
+Run focused tests during implementation and the complete repository gate before
+delivery:
+
+```bash
+argc check --project game/serakki --project game/serakki-mini
+```
+
+For authored configuration and resource-reference validation without a Build, use
+`argc game-validate --project <path>`. `argc test --project platform` runs the
+selected native filesystem, subprocess and portable-I/O regressions on the current
+host. Run that subset on other supported operating systems when available and
+record unavailable platforms; a local Mac result does not establish Windows or
+Linux behavior. [`TESTING.md`](TESTING.md) owns test scope and evidence.
 
 ## Application builds and infrastructure
 
@@ -453,23 +470,6 @@ See [`infra/README.md`](infra/README.md#desktop-installers) for publication deta
 
 [`changelog/README.md`](changelog/README.md) owns release notes;
 [`VERSION.md`](VERSION.md) owns compatibility and immutable tags.
-
-The **Media cache** workflow seeds authored media for Serakki, Mini and the web
-project on `main`. Exact seed hits are lookup-only and download no media,
-dependencies or toolchain. Only default-branch entries are shared across CI runs. Custom projects use manual Game validation and populate the same cache when
-used.
-
-Original AVIF/Ogg bodies and required visual `.pack.avif` siblings are cached
-together per project by exact Git path/mode/blob identity. The authoring
-project.json, including resource titles and Notes, always comes from the selected
-checkout. JSON/title/version changes reuse the same binary snapshot. Media
-changes create a new whole snapshot; no per-resource transport cache or
-stale-source fallback exists.
-
-The shared dependency action uses OS/architecture, toolchain, normalized lock and
-manifest including install policy. Only root application versions are ignored.
-Dependency warmers seed all four native platforms on `main`; test shards restore
-without duplicate uploads.
 
 ## Landing inputs and demos
 

@@ -147,7 +147,7 @@ lint_check() {
 dependency_check() {
 	depcruise \
 		src electron shared test \
-		infra/*.mjs infra/app/*.mjs .github/actions/dependencies/fingerprint.mjs \
+		infra/*.mjs infra/app/*.mjs \
 		electron.vite.config.ts vite.config.ts vitest.config.ts \
 		--output-type err-long
 }
