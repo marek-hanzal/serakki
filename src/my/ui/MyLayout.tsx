@@ -29,6 +29,7 @@ export function MyLayout({ auth }: { readonly auth: BrowserAuth }) {
 							minWidth: MyViewportMinimumWidth,
 						}}
 						inert={!viewport.available}
+						onBlurCapture={viewport.onBlurCaptureFn}
 					>
 						<Outlet />
 					</div>
