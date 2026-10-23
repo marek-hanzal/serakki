@@ -1,7 +1,7 @@
 import { Effect, Exit, Option } from "effect";
 import { createFileRoute, lazyRouteComponent, redirect } from "@tanstack/react-router";
 import { createClientOnlyFn } from "@tanstack/react-start";
-import { miniRouteAdmissionFx } from "~/my/fx/miniRouteAdmissionFx";
+import { readProductRouteAdmissionFx } from "~/my/fx/readProductRouteAdmissionFx";
 import { MyCheckoutSearchSchema } from "~/my/schema/MyCheckoutSearchSchema";
 import { reconcileMyCheckoutReturnFx } from "~/my/fx/reconcileMyCheckoutReturnFx";
 
@@ -20,7 +20,9 @@ export const Route = createFileRoute("/my/mini/home")({
 		createClientOnlyFn(async () => {
 			const exit = await input.context.rendererRuntime.runPromiseExit(
 				reconcileMyCheckoutReturnFx(input.search.checkout).pipe(
-					Effect.andThen(miniRouteAdmissionFx),
+					Effect.andThen(
+						readProductRouteAdmissionFx("mini", input.context.cloudAuth.fetchFn),
+					),
 				),
 				{
 					signal: input.abortController.signal,

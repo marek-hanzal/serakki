@@ -1,7 +1,7 @@
 import { Effect, Exit, Option } from "effect";
 import { createFileRoute, lazyRouteComponent, redirect } from "@tanstack/react-router";
 import { createClientOnlyFn } from "@tanstack/react-start";
-import { miniRouteAdmissionFx } from "~/my/fx/miniRouteAdmissionFx";
+import { readProductRouteAdmissionFx } from "~/my/fx/readProductRouteAdmissionFx";
 import { readHttpPurchaseContractsFx } from "~/purchase-contract/fx/readHttpPurchaseContractsFx";
 
 export const Route = createFileRoute("/my/mini/claim/welcome")({
@@ -16,9 +16,12 @@ export const Route = createFileRoute("/my/mini/claim/welcome")({
 	}),
 	beforeLoad: (input) =>
 		createClientOnlyFn(async () => {
-			const exit = await input.context.rendererRuntime.runPromiseExit(miniRouteAdmissionFx, {
-				signal: input.abortController.signal,
-			});
+			const exit = await input.context.rendererRuntime.runPromiseExit(
+				readProductRouteAdmissionFx("mini", input.context.cloudAuth.fetchFn),
+				{
+					signal: input.abortController.signal,
+				},
+			);
 			if (Exit.isFailure(exit)) throw exit.cause;
 			if (Option.isNone(exit.value))
 				throw redirect({

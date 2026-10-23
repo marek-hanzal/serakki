@@ -294,29 +294,35 @@ it.each([
 ] as const)(
 	"opens %s Welcome after reconciliation, including Mini with Serakki",
 	async (edition) => {
-		if (edition === "serakki")
-			rpc.refreshFn.mockResolvedValue([
-				{
-					product: "serakki-product",
-					code: "serakki",
-					feature: "serakki",
-				},
-				{
-					product: "serakki-product",
-					code: "serakki",
-					feature: "mini",
-				},
-				{
-					product: "serakki-product",
-					code: "serakki",
-					feature: "serapack-mini",
-				},
-				{
-					product: "serakki-product",
-					code: "serakki",
-					feature: "studio",
-				},
-			]);
+		const owned =
+			edition === "mini"
+				? grants
+				: [
+						{
+							product: "serakki-product",
+							code: "serakki",
+							feature: "serakki",
+						},
+						{
+							product: "serakki-product",
+							code: "serakki",
+							feature: "mini",
+						},
+						{
+							product: "serakki-product",
+							code: "serakki",
+							feature: "serapack-mini",
+						},
+						{
+							product: "serakki-product",
+							code: "serakki",
+							feature: "studio",
+						},
+					];
+		rpc.refreshFn.mockImplementation(async () => {
+			rpc.readFn.mockResolvedValue(owned);
+			return owned;
+		});
 		const fixture = await mountClaimFn(edition);
 		try {
 			await fixture.clickFn(edition === "mini" ? "accept mini adventure" : "get serakki");
@@ -333,7 +339,7 @@ it.each([
 					fetch: fixture.fetchFn,
 				}),
 			);
-			expect(rpc.readFn).toHaveBeenCalledOnce();
+			expect(rpc.readFn).toHaveBeenCalledTimes(2);
 			expect(fixture.publicFetchFn).not.toHaveBeenCalled();
 			if (edition === "serakki") {
 				await act(async () => {
@@ -347,7 +353,7 @@ it.each([
 					).not.toBeNull(),
 				);
 				expect(rpc.checkoutFn).toHaveBeenCalledOnce();
-				expect(rpc.readFn).toHaveBeenCalledOnce();
+				expect(rpc.readFn).toHaveBeenCalledTimes(3);
 			}
 		} finally {
 			await fixture.closeFn();

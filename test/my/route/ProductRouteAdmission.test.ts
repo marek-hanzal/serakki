@@ -6,7 +6,13 @@ import { Cause, Effect, Exit } from "effect";
 import { expect, it, vi } from "vitest";
 import { EntitlementError } from "~/entitlement/error/EntitlementError";
 import type { EntitlementSchema } from "~/entitlement/schema/EntitlementSchema";
-import { createRouterFn, entries, grants, readFn } from "./ProductRouteAdmission.test/fixture";
+import {
+	cloudReadFn,
+	createRouterFn,
+	entries,
+	grants,
+	readFn,
+} from "./ProductRouteAdmission.test/fixture";
 
 vi.mock("~/purchase-contract/serverfn/readPurchaseContractsFn", () => ({
 	readPurchaseContractsFn: async () => [],
@@ -51,6 +57,45 @@ it.each(entries)(
 		});
 		expect(router.state.location.pathname).toBe(path);
 		expect(router.state.matches.at(-1)?.status).toBe("success");
+	},
+);
+
+it.each([
+	[
+		"/my/mini/claim",
+		"/my/mini/claim/welcome",
+		"mini",
+	],
+	[
+		"/my/serakki/claim",
+		"/my/serakki/home",
+		"serakki",
+	],
+	[
+		"/my/serakki/checkout",
+		"/my/serakki/home",
+		"serakki",
+	],
+] as const)(
+	"keeps %s's current owner out of a stale unowned Claim/Home loop",
+	async (path, destination, feature) => {
+		readFn.mockReturnValue(Effect.succeed([]));
+		cloudReadFn.mockReturnValue(
+			Effect.succeed([
+				{
+					product: "exact-product",
+					code: "bundle",
+					feature,
+				},
+			]),
+		);
+		const router = await createRouterFn();
+		await router.navigate({
+			to: path,
+		});
+		expect(router.state.location.pathname).toBe(destination);
+		expect(router.state.matches.at(-1)?.status).toBe("success");
+		expect(readFn).not.toHaveBeenCalled();
 	},
 );
 

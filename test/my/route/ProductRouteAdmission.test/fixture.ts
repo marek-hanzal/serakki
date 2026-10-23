@@ -7,6 +7,11 @@ import { createSerakkiRouterFx } from "~/application-shell/fx/createSerakkiRoute
 import type { EntitlementSchema } from "~/entitlement/schema/EntitlementSchema";
 import { MyCatalog } from "~/my/service/MyCatalog";
 import { BackendConnection } from "~/backend-connection/service/BackendConnection";
+import type { BrowserAuth } from "~/authentication/type/BrowserAuth";
+
+vi.mock("~/entitlement/fx/readHttpEntitlementsFx", () => ({
+	readHttpEntitlementsFx: (fetchFn: typeof fetch) => Effect.suspend(() => cloudReadFn(fetchFn)),
+}));
 
 export const entries = [
 	{
@@ -38,10 +43,15 @@ export const grants: readonly EntitlementSchema.Type[] = [
 	},
 ];
 export const readFn = vi.fn<() => MyCatalog["readEntitlementsFx"]>();
+export const cloudReadFn = vi.fn<(fetchFn: typeof fetch) => MyCatalog["readEntitlementsFx"]>();
 export const refreshFn = vi.fn<() => MyCatalog["refreshFx"]>();
+export const preferencesFn = vi.fn<() => void>();
+export const accountFetchFn = vi.fn<typeof fetch>();
 const disposals: (() => Promise<void>)[] = [];
 beforeEach(() => {
 	readFn.mockReset().mockReturnValue(Effect.succeed(grants));
+	cloudReadFn.mockReset().mockImplementation(() => readFn());
+	preferencesFn.mockReset();
 	refreshFn
 		.mockReset()
 		.mockReturnValue(Effect.die("Ordinary admission must not reconcile purchases."));
@@ -51,7 +61,7 @@ afterEach(async () => {
 });
 
 /** Execute the actual file-route guards; Auth is already admitted and no page needs mounting. */
-export const createRouterFn = async () => {
+export const createRouterFn = async (initialEntry = "/my/profile") => {
 	const scope = Scope.makeUnsafe();
 	const catalog: MyCatalog = {
 		readEntitlementsFx: Effect.suspend(readFn),
@@ -82,14 +92,29 @@ export const createRouterFn = async () => {
 			documentScope: scope,
 		}),
 	);
-	router.routesById["/my"].options.beforeLoad = undefined;
+	const cloudAuth: BrowserAuth = {
+		user: {
+			id: "account-a",
+			email: "a@example.test",
+		},
+		fetchFn: accountFetchFn,
+		isRevokedFn: () => false,
+		signOutFx: Effect.void,
+	};
 	// Profile is only the inert departure target in these product guard tests.
 	router.routesById["/my/profile"].options.loader = undefined;
 	router.update({
-		context: router.options.context,
+		context: {
+			...router.options.context,
+			cloudActivationFx: Effect.succeed({
+				cloudAuth,
+				rendererRuntime: runtime,
+				cloudPreferencesFx: Effect.sync(preferencesFn),
+			}),
+		},
 		history: createMemoryHistory({
 			initialEntries: [
-				"/my/profile",
+				initialEntry,
 			],
 		}),
 	});

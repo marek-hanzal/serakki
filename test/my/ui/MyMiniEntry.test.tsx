@@ -5,7 +5,6 @@ import type { EntitlementSchema } from "~/entitlement/schema/EntitlementSchema";
 import { mountEntryFn } from "./MyMiniEntry.test/fixture";
 
 const rpc = vi.hoisted(() => ({
-	requireStudioFn: vi.fn(),
 	readFn: vi.fn<
 		(input: {
 			fetch?: typeof fetch;
@@ -20,9 +19,6 @@ vi.mock("~/purchase-contract/serverfn/readPurchaseContractsFn", () => ({
 	readPurchaseContractsFn: async () => [],
 }));
 
-vi.mock("~/entitlement/serverfn/requireStudioFn", () => ({
-	requireStudioFn: rpc.requireStudioFn,
-}));
 vi.mock("~/site-playground/config/websitePlayground", () => ({
 	websitePlayground: {},
 }));
@@ -54,7 +50,6 @@ it.each([
 				feature: "serakki",
 			},
 		]);
-		rpc.requireStudioFn.mockReset().mockResolvedValue(null);
 		const fixture = await mountEntryFn(path);
 		try {
 			await vi.waitFor(() =>
@@ -65,6 +60,7 @@ it.each([
 			const link = fixture.container.querySelector('[data-action="open studio"]');
 			if (!(link instanceof HTMLAnchorElement)) throw new Error("Studio entry is missing.");
 			expect(new URL(link.href).pathname).toBe("/my/studio/home");
+			const readsBeforeHover = rpc.readFn.mock.calls.length;
 			await act(async () => {
 				link.dispatchEvent(
 					new MouseEvent("mouseover", {
@@ -72,17 +68,16 @@ it.each([
 					}),
 				);
 			});
-			expect(rpc.readFn).toHaveBeenCalledOnce();
-			expect(rpc.requireStudioFn).not.toHaveBeenCalled();
+			expect(rpc.readFn).toHaveBeenCalledTimes(readsBeforeHover);
 			await act(async () => link.click());
 			expect(fixture.router.state.location.pathname).toBe("/my/studio/home");
-			expect(rpc.requireStudioFn).toHaveBeenCalledExactlyOnceWith(
+			expect(rpc.readFn).toHaveBeenLastCalledWith(
 				expect.objectContaining({
 					fetch: fixture.auth.fetchFn,
 					signal: expect.any(AbortSignal),
 				}),
 			);
-			expect(rpc.readFn).toHaveBeenCalledOnce();
+			expect(rpc.readFn).toHaveBeenCalledTimes(readsBeforeHover + 1);
 			if (path !== "/my/serakki/home") expect(fixture.publicFetchFn).not.toHaveBeenCalled();
 		} finally {
 			await fixture.closeFn();

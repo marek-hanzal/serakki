@@ -5,7 +5,7 @@ import { Suspense } from "react";
 import { MyCatalog } from "~/my/service/MyCatalog";
 import { MyCheckoutSearchSchema } from "~/my/schema/MyCheckoutSearchSchema";
 import { reconcileMyCheckoutReturnFx } from "~/my/fx/reconcileMyCheckoutReturnFx";
-import { serakkiRouteAdmissionFx } from "~/my/fx/serakkiRouteAdmissionFx";
+import { readProductRouteAdmissionFx } from "~/my/fx/readProductRouteAdmissionFx";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import { LoadingScreen } from "~/ui/ui/LoadingScreen";
 
@@ -25,7 +25,9 @@ export const Route = createFileRoute("/my/serakki/home")({
 				});
 			const exit = await input.context.rendererRuntime.runPromiseExit(
 				reconcileMyCheckoutReturnFx(input.search.checkout).pipe(
-					Effect.andThen(serakkiRouteAdmissionFx),
+					Effect.andThen(
+						readProductRouteAdmissionFx("serakki", input.context.cloudAuth.fetchFn),
+					),
 				),
 				{
 					signal: input.abortController.signal,

@@ -1,7 +1,7 @@
 import { Effect, Exit, Option } from "effect";
 import { createFileRoute, lazyRouteComponent, redirect } from "@tanstack/react-router";
 import { createClientOnlyFn } from "@tanstack/react-start";
-import { serakkiRouteAdmissionFx } from "~/my/fx/serakkiRouteAdmissionFx";
+import { readProductRouteAdmissionFx } from "~/my/fx/readProductRouteAdmissionFx";
 import { readHttpPurchaseContractsFx } from "~/purchase-contract/fx/readHttpPurchaseContractsFx";
 
 export const Route = createFileRoute("/my/serakki/claim/welcome")({
@@ -17,7 +17,7 @@ export const Route = createFileRoute("/my/serakki/claim/welcome")({
 	beforeLoad: (input) =>
 		createClientOnlyFn(async () => {
 			const exit = await input.context.rendererRuntime.runPromiseExit(
-				serakkiRouteAdmissionFx,
+				readProductRouteAdmissionFx("serakki", input.context.cloudAuth.fetchFn),
 				{
 					signal: input.abortController.signal,
 				},

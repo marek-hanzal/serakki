@@ -41,7 +41,7 @@ it.each([
 	"/my/serakki/home",
 	"/my/mini/home",
 ])(
-	"accepts reconciled Checkout entitlements without another GET and preserves cancellation through %s",
+	"accepts the reconciled Checkout snapshot before fresh cloud admission and preserves cancellation through %s",
 	async (path) => {
 		const scope = Scope.makeUnsafe();
 		const registry = AtomRegistry.make();
@@ -78,9 +78,23 @@ it.each([
 						documentScope: scope,
 					}),
 				);
-				router.routesById["/my"].options.beforeLoad = undefined;
 				router.update({
-					context: router.options.context,
+					context: {
+						...router.options.context,
+						cloudActivationFx: Effect.succeed({
+							cloudAuth: {
+								user: {
+									id: "account-a",
+									email: "a@example.test",
+								},
+								fetchFn: fetch,
+								isRevokedFn: () => false,
+								signOutFx: Effect.void,
+							},
+							rendererRuntime: runtime,
+							cloudPreferencesFx: Effect.void,
+						}),
+					},
 					history: createMemoryHistory({
 						initialEntries: [
 							`${path}?checkout=${checkout}`,
@@ -130,10 +144,8 @@ it.each([
 				const loading = router.load();
 				if (path === "/my/serakki/home" && checkout === "complete") {
 					await loading;
-					expect(router.state.location.pathname).toBe("/my/serakki/checkout");
-					expect(router.state.location.search).toEqual({
-						checkout: "complete",
-					});
+					expect(router.state.location.pathname).toBe("/my/serakki/claim/welcome");
+					expect(router.state.location.search).toEqual({});
 					expect(rpc.syncFn).not.toHaveBeenCalled();
 					continue;
 				}
@@ -143,21 +155,16 @@ it.each([
 					releaseFn();
 				}
 				await loading;
-				if (path === "/my/serakki/home" && checkout === "complete") {
-					expect(router.state.location.pathname).toBe("/my/serakki/claim/welcome");
-					expect(router.state.location.search).toEqual({});
-				} else {
-					expect(router.state.location.pathname).toBe(path);
-					expect(router.state.matches.at(-1)?.search).toMatchObject({
-						checkout,
-					});
-				}
+				expect(router.state.location.pathname).toBe(path);
+				expect(router.state.matches.at(-1)?.search).toMatchObject({
+					checkout,
+				});
 				expect(rpc.syncFn).toHaveBeenCalledTimes(checkout === "complete" ? 1 : 0);
 				await Effect.runPromise(catalog.readFx);
 				await new Promise((resolveFn) => setTimeout(resolveFn, 0));
 				expect(router.state.matches.at(-1)?.status).toBe("success");
 				expect(rpc.entitlementsFn.mock.calls.length).toBe(
-					calls + (checkout === "complete" ? 0 : 1),
+					calls + (checkout === "complete" ? 1 : 2),
 				);
 				const current = registry.get(atom);
 				expect(current).not.toBe(cached);

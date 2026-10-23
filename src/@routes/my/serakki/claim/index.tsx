@@ -1,8 +1,9 @@
 import { createFileRoute, lazyRouteComponent, redirect, useRouter } from "@tanstack/react-router";
 import { createClientOnlyFn } from "@tanstack/react-start";
 import { useCallback, useState } from "react";
-import { Effect } from "effect";
+import { Effect, Exit, Option } from "effect";
 import { MyCatalog } from "~/my/service/MyCatalog";
+import { readProductRouteAdmissionFx } from "~/my/fx/readProductRouteAdmissionFx";
 
 // @PLAYTEST The zero-cost invitation stays inline; nonzero authored offers enter the dedicated Checkout page.
 export const Route = createFileRoute("/my/serakki/claim/")({
@@ -10,13 +11,14 @@ export const Route = createFileRoute("/my/serakki/claim/")({
 	preload: false,
 	beforeLoad: ({ context, abortController }) =>
 		createClientOnlyFn(async () => {
-			const grants = await context.rendererRuntime.runPromise(
-				Effect.flatMap(MyCatalog, (catalog) => catalog.readEntitlementsFx),
+			const exit = await Effect.runPromiseExit(
+				readProductRouteAdmissionFx("serakki", context.cloudAuth.fetchFn),
 				{
 					signal: abortController.signal,
 				},
 			);
-			if (grants.some(({ feature }) => feature === "serakki"))
+			if (Exit.isFailure(exit)) throw exit.cause;
+			if (Option.isSome(exit.value))
 				throw redirect({
 					to: "/my/serakki/home",
 					replace: true,

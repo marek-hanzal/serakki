@@ -32,8 +32,16 @@ const probes = vi.hoisted<{
 	studioDemoFn: vi.fn(),
 	installFn: vi.fn(),
 }));
-vi.mock("~/entitlement/serverfn/requireStudioFn", () => ({
-	requireStudioFn: vi.fn(async () => null),
+vi.mock("~/entitlement/serverfn/readEntitlementsFn", () => ({
+	readEntitlementsFn: async () =>
+		[
+			"studio",
+			"serakki",
+		].map((feature) => ({
+			product: "exact-product",
+			code: "fixture",
+			feature,
+		})),
 }));
 
 vi.mock("~/site-playground/config/websitePlayground", () => ({

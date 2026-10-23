@@ -105,6 +105,19 @@ navigation. Studio exit returns to `/my/studio/home`; project URLs remain under
 `/my/studio/$projectId`. MyLayout retains only admitted account context and the route
 outlet; the former My/MyDocument sidebar presentation is removed.
 
+The cloud Game and Studio parent routes read fresh account grants through
+[`readHttpEntitlementsFx`](../entitlement/fx/readHttpEntitlementsFx.ts) before
+preferences, private child loaders or product sessions start. Missing runtime
+access replaces the URL with that edition's Claim; missing Studio access without
+the Serakki runtime replaces it with Claim Serakki. An exact `studio` grant admits
+Studio independently of Product code or runtime grants. Base-game owners missing
+Studio or the exact Mini/base Serakki content grant instead stop at
+[`MyProductAccessFailure`](ui/MyProductAccessFailure.tsx), without a Claim/Home loop
+or another purchase. Other Serapack source/content admission stays with the backend.
+Only this local typed denial gets that status; failed reads, defects and
+interruptions retain their complete route failure. These cloud presentation checks
+grant no API access and do not change desktop Game/Studio admission.
+
 [`MyProfile`](ui/MyProfile.tsx) is a standalone fixed desktop page in the handwritten
 account style, without the Studio dashboard rail. It displays only the admitted
 email, sign-out and whole-row Mini/Serakki links. An exact `studio` grant adds a final Serakki Studio row linking to `/my/studio/home`; without it that row is absent. Its cancellable loader shares
@@ -126,8 +139,8 @@ width, with clearance around vertical separators. Its loader borrows the existin
 The same snapshot projects runtime `serakki` directly to its collection, so the
 current offer never hides an existing owner's entry. Each product is one whole-card link, with a raised hover treatment and an inset action label. Owned entries distinguish Explore Mini and Explore Serakki; Studio uses Open Studio. Feature `mini` links to the handwritten `/my/mini/home`;
 its absence presents Make it yours linking to `/my/mini/claim`. Feature `studio` adds a third, final Studio entry in the same product selection, linking to `/my/studio/home`. Without that exact grant, Studio is absent; Product codes and Serakki runtime ownership do not imply it. The same shared access read supplies Profile and Hub, without another request. None of these links preloads; Studio entry retains its independent protected admission.
-Mini Home checks the same projection, so immediate navigation reuses one
-read; expired ownership refreshes through the existing bounded HTTP reader.
+Mini Home admits current grants through the existing bounded HTTP reader rather
+than using that display projection as access truth.
 Missing runtime access redirects to Claim. Failed reads remain route errors,
 never missing-access evidence, and route or document retirement cancels the waiter.
 These presentation checks grant no protected API access. Live Stripe catalogs and preferences are not read;
@@ -140,7 +153,7 @@ the header back link with its guarded return to Workshop. Their hover
 changes only icon color, without tooltips or borders. Header navigation does not preload private data. The shared
 SignOutButton retains its existing admission, cancellation and retry owner.
 [`MyMiniClaim`](ui/MyMiniClaim.tsx) presents an invitation and illustrated story.
-Its route reads the existing account projection and redirects a current Mini owner
+Its route reads fresh protected SQL grants and redirects a current Mini owner
 to `/my/mini/claim/welcome`. No public catalogs or preferences are acquired.
 [`useMyGameClaimController`](ui/useMyGameClaimController.ts) owns one exact catalog and license's
 accepted intent and attempt-bound retry. The admitted attempt retains its completion
@@ -158,7 +171,7 @@ accepted `mini` grant before navigating to Welcome, only while the exact Claim
 visit still owns the Router location. An accepted departure revokes that navigation
 even while the retained Checkout finishes confirmation and reconciliation. Missing access remains a
 refresh-only retry and never starts another purchase. Welcome independently checks
-the same account projection and redirects missing access to Claim. It displays
+fresh account grants and redirects missing access to Claim. It displays
 [`MyGameWelcome`](ui/MyGameWelcome.tsx) for Mini and links to Mini Home. Both product
 welcome pages also offer a smaller direct-play link to the existing Game Board route
 with the exact `serakki-mini` or `serakki` package ID and no preloading; Game retains
@@ -187,8 +200,14 @@ platform matrix, artwork-card presentation and account-bound issuance; the same
 admitted snapshot's `desktop-mini` grant selects their visibility. A full Serakki
 Product alone includes Mini play, not Mini installers. No catalog read is needed.
 
-Handwritten `/my/serakki/claim`, `/my/serakki/claim/welcome` and `/my/serakki/home` borrow the same account
-projection. Welcome and Home share [`serakkiRouteAdmissionFx`](fx/serakkiRouteAdmissionFx.ts); Welcome displays the same product welcome composition with Serakki copy and a link to its Home. It admits only the Serakki runtime and redirects missing access to Claim. The offer redirects an existing runtime owner to the collection;
+Both editions' Claim, Welcome and Home guards, plus Serakki Checkout admission,
+read fresh protected SQL grants instead of the display cache. Neither stale owned
+nor stale missing ownership can override current entry or loop Claim and Home.
+Welcome and Home share [`readProductRouteAdmissionFx`](fx/readProductRouteAdmissionFx.ts)
+with the admitted cloud fetch capability; explicit Checkout-return reconciliation
+still precedes admission. Welcome displays the same product welcome composition
+with Serakki copy and a link to its Home. It admits only the Serakki runtime and
+redirects missing access to Claim. The offer redirects an existing runtime owner to the collection;
 the collection redirects missing runtime access to the offer. Failures stay route
 errors, and the exact navigation signal cancels its waiter. Admission loads no public catalogs or preferences; Serakki Home then mounts its CDN-backed collection. [`MySerakkiClaim`](ui/MySerakkiClaim.tsx) uses the same accepted-claim controller,
 inline progress and Checkout owner as Mini, with `serakki` in EUR. Both actions

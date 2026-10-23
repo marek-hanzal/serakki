@@ -3,6 +3,7 @@ import { createFileRoute, lazyRouteComponent, redirect, useRouter } from "@tanst
 import { Effect, Exit } from "effect";
 import { Suspense, useMemo, useState } from "react";
 import { EntitlementError } from "~/entitlement/error/EntitlementError";
+import { readHttpEntitlementsFx } from "~/entitlement/fx/readHttpEntitlementsFx";
 import { MyCatalog } from "~/my/service/MyCatalog";
 import { MyCheckoutSearchSchema } from "~/my/schema/MyCheckoutSearchSchema";
 import { reconcileMyCheckoutReturnFx } from "~/my/fx/reconcileMyCheckoutReturnFx";
@@ -19,8 +20,7 @@ export const Route = createFileRoute("/my/serakki/checkout")({
 				Effect.gen(function* () {
 					if (search.checkout === "cancelled")
 						yield* reconcileMyCheckoutReturnFx("cancelled");
-					const catalog = yield* MyCatalog;
-					return yield* catalog.readEntitlementsFx;
+					return yield* readHttpEntitlementsFx(context.cloudAuth.fetchFn);
 				}),
 				{
 					signal: abortController.signal,

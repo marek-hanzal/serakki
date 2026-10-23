@@ -65,7 +65,6 @@ async function mountPageFn(path: string) {
 		shellComponent: ({ children }) => children,
 	} satisfies RootRouteOptions;
 	router.routeTree.update(rootOptions);
-	router.routesById["/my"].options.beforeLoad = undefined;
 	router.routesById["/my"].update({
 		component: Outlet,
 	});
@@ -77,7 +76,22 @@ async function mountPageFn(path: string) {
 		component: () => null,
 	});
 	router.update({
-		context: router.options.context,
+		context: {
+			...router.options.context,
+			cloudActivationFx: Effect.succeed({
+				cloudAuth: {
+					user: {
+						id: "account-a",
+						email: "a@example.test",
+					},
+					fetchFn: fetch,
+					isRevokedFn: () => false,
+					signOutFx: Effect.void,
+				},
+				rendererRuntime: runtime,
+				cloudPreferencesFx: Effect.die("Checkout must not read preferences."),
+			}),
+		},
 		history: createMemoryHistory({
 			initialEntries: [
 				path,
@@ -176,13 +190,17 @@ it("keeps a completed return refresh-only through delayed access and navigates o
 	rpc.refreshFn
 		.mockRejectedValueOnce(new Error("Reconciliation unavailable"))
 		.mockResolvedValueOnce([])
-		.mockResolvedValue([
-			{
-				product: "prod_serakki",
-				code: "serakki",
-				feature: "serakki",
-			},
-		]);
+		.mockImplementation(async () => {
+			const grants = [
+				{
+					product: "prod_serakki",
+					code: "serakki",
+					feature: "serakki",
+				},
+			];
+			rpc.entitlementsFn.mockResolvedValue(grants);
+			return grants;
+		});
 	const f = await mountPageFn("/my/serakki/home?checkout=complete");
 	await vi.waitFor(() => expect(f.buttonFn("refresh purchased access")).toBeDefined());
 	expect(f.router.state.location.pathname).toBe("/my/serakki/checkout");

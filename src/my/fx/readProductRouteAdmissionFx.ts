@@ -1,14 +1,12 @@
 import { Effect, Option } from "effect";
-import { MyCatalog } from "../service/MyCatalog";
+import { readHttpEntitlementsFx } from "~/entitlement/fx/readHttpEntitlementsFx";
 
-/** Read the admitted account projection without acquiring catalogs or product runtimes. */
-export const readProductRouteAdmissionFx = (edition: "mini" | "serakki") =>
-	Effect.map(
-		Effect.flatMap(MyCatalog, (catalog) => catalog.readEntitlementsFx),
-		(entitlements) =>
-			entitlements.some(({ feature }) => feature === edition)
-				? Option.some({
-						entitlements,
-					})
-				: Option.none(),
+/** Cloud entry reads current SQL grants, independently of the account's display cache. */
+export const readProductRouteAdmissionFx = (edition: "mini" | "serakki", fetchFn: typeof fetch) =>
+	Effect.map(readHttpEntitlementsFx(fetchFn), (entitlements) =>
+		entitlements.some(({ feature }) => feature === edition)
+			? Option.some({
+					entitlements,
+				})
+			: Option.none(),
 	);

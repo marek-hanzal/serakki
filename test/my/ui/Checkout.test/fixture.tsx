@@ -32,6 +32,7 @@ const sdkState = vi.hoisted(() => ({
 		vi.fn<(options: StripeEmbeddedCheckoutOptions) => Promise<StripeEmbeddedCheckout>>(),
 }));
 const rpcState = vi.hoisted(() => ({
+	entitlementsFn: vi.fn(),
 	checkoutFn:
 		vi.fn<
 			(input: {
@@ -57,7 +58,7 @@ vi.mock("~/entitlement/serverfn/syncEntitlementsFn", () => ({
 }));
 
 vi.mock("~/entitlement/serverfn/readEntitlementsFn", () => ({
-	readEntitlementsFn: async () => [],
+	readEntitlementsFn: rpcState.entitlementsFn,
 }));
 vi.mock("~/my/ui/MyGameLayout", () => ({
 	MyGameLayout: ({
@@ -120,6 +121,7 @@ beforeEach(() => {
 	configuredOffer.amount = 0;
 	rpc.checkoutFn.mockReset().mockResolvedValue(checkout);
 	rpc.refreshFn.mockReset().mockResolvedValue([]);
+	rpc.entitlementsFn.mockReset().mockResolvedValue([]);
 	sdk.confirmFn.mockReset().mockResolvedValue({
 		type: "success",
 		session: {

@@ -8,7 +8,11 @@ navigation. [`GameSearchSchema`](schema/GameSearchSchema.ts) owns the one-shot
 session.
 
 Hub's Serapack selection links directly to the exact package Board. The package
-route owns search validation and awaits the document's preference bootstrap,
+route owns search validation and checks fresh cloud account grants before the
+document's preference bootstrap. Missing runtime access replaces entry with Claim;
+an existing runtime owner missing the fixed Mini/base Serakki content grant gets
+the cloud access status without mounting a session. Other source/content admission
+remains authoritative on the backend. After admission, the route
 then acquires its installed resource directly; there is no cloud default or full
 catalog scan. The `newGame` path retains a fresh exact-package metadata/save check
 before destructive confirmation; admission and the live installed resource remain

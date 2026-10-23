@@ -24,6 +24,13 @@ Both retain existing Origin, live-ban and request-budget admission. Reconciliati
 [`readHttpEntitlementsFx`](fx/readHttpEntitlementsFx.ts). Hub consumes these rows for
 ownership display. Hosted Game and Studio enforce current SQL grants independently of that display. Runtime Features (`mini`, `serakki`), official-content Features (`serapack-mini`, `serapack-serakki`), Studio and edition-specific desktop Features have separate responsibilities. Official Game reads and renewals require runtime plus content; community requires the full runtime. Studio entry and private Studio signing require `studio`. Missing grants return403; SQL failures return503 without protected work or Stripe fallback. Existing signed grants retain expiry. Desktop downloads independently require `desktop-mini` or `desktop-serakki` before issuing any destination; other runtime/content Features never substitute for them.
 
+Cloud Game and Studio parent routes borrow the existing protected SQL reader for
+fresh entry admission, independently of Hub's display cache. Explicit missing base
+access redirects to Claim; an existing owner missing another required Feature
+stops at the cloud access status before private child work. Claim index guards
+also read fresh grants, preventing stale owned display from overriding that entry.
+API/data/media checks above remain independent. Native desktop admission is unchanged.
+
 The [`Stripe synchronizer`](../stripe/fx/syncStripeEntitlementsFx.ts) exclusively owns
 replacement: Customer lock, complete fresh read, DELETE parents with cascaded
 children, INSERT parents and granted children, commit. Empty sets clear both tables

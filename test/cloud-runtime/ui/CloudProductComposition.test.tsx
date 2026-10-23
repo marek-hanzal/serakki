@@ -23,8 +23,16 @@ const probes = vi.hoisted<{
 	hostFn: vi.fn(),
 	authFn: vi.fn(),
 }));
-vi.mock("~/entitlement/serverfn/requireStudioFn", () => ({
-	requireStudioFn: vi.fn(async () => null),
+vi.mock("~/entitlement/serverfn/readEntitlementsFn", () => ({
+	readEntitlementsFn: async () =>
+		[
+			"studio",
+			"serakki",
+		].map((feature) => ({
+			product: "exact-product",
+			code: "fixture",
+			feature,
+		})),
 }));
 vi.mock("~/purchase-contract/serverfn/readPurchaseContractsFn", () => ({
 	readPurchaseContractsFn: async () => [],

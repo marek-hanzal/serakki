@@ -249,13 +249,11 @@ export const createCloudFixtureFn = async ({
 		Promise.all([
 			import("~/stripe/serverfn/stripeCheckoutFn"),
 			Promise.all([
-				import("~/entitlement/serverfn/requireStudioFn"),
 				import("~/entitlement/serverfn/readEntitlementsFn"),
 				import("~/entitlement/serverfn/syncEntitlementsFn"),
-			]).then(([owner0, owner1, owner2]) => ({
+			]).then(([owner0, owner1]) => ({
 				...owner0,
 				...owner1,
-				...owner2,
 			})),
 		]).then(([stripe, entitlements]) => ({
 			...stripe,
