@@ -1,6 +1,8 @@
 import { formatApplicationDiagnosticTextFn } from "~/application-diagnostics/fn/formatApplicationDiagnosticTextFn";
 import type { redactDiagnosticPathsFn } from "~/application-diagnostics/fn/redactDiagnosticPathsFn";
 import { toNodeHandler } from "srvx/node";
+import type { ServerRequest } from "srvx";
+import type {} from "~/application-backend/type/ServerRequestContext";
 import { installLocalServerAdmissionFx } from "~/application-backend/fx/installLocalServerAdmissionFx";
 import { readLocalBackendFx } from "~/application-backend/fx/readLocalBackendFx";
 import { createServer, type RequestListener } from "node:http";
@@ -78,15 +80,16 @@ export const startLocalStartServerFx = Effect.fn("startLocalStartServerFx")(func
 			)
 				throw new Error("The packaged Fetch entry is unavailable.");
 			const moduleFetchFn = module.default.fetch;
-			const nodeHandlerFn = toNodeHandler(async (request: Request) => {
-				const response: unknown = await moduleFetchFn(request, {
-					context: {
-						serverHost: {
-							type: "local",
-							local: Effect.runSync(readLocalBackendFx),
-						},
+			const nodeHandlerFn = toNodeHandler(async (request: ServerRequest) => {
+				// Nitro forwards the request itself, not Start's second-argument options.
+				request.context = {
+					...request.context,
+					serverHost: {
+						type: "local",
+						local: Effect.runSync(readLocalBackendFx),
 					},
-				});
+				};
+				const response: unknown = await moduleFetchFn(request);
 				if (!(response instanceof Response))
 					throw new Error("The packaged Fetch entry returned no Response.");
 				return response;

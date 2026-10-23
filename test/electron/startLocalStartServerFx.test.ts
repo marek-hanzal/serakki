@@ -96,7 +96,7 @@ describe("packaged local Start server", () => {
 		await mkdir(join(root, "server"));
 		await writeFile(
 			join(root, "server/index.mjs"),
-			'export default { fetch: (_request, { context: { serverHost } }) => Response.json({ host: serverHost.type, cloud: "cloudHost" in serverHost, backend: serverHost.local !== undefined }) };',
+			'export default { fetch: ({ context: { serverHost } }) => Response.json({ host: serverHost.type, cloud: "cloudHost" in serverHost, backend: serverHost.local !== undefined }) };',
 		);
 		const blockedParent = join(root, "blocked-studio");
 		await writeFile(blockedParent, "not a directory");

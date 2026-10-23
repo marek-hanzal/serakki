@@ -1,6 +1,7 @@
 import { once } from "node:events";
 import { createServer, request as createHttpRequestFn } from "node:http";
 import { NodeRequest } from "srvx/node";
+import type { ServerRequest } from "srvx";
 import { beforeEach, expect, it, vi } from "vitest";
 
 const boundary = vi.hoisted(() => ({
@@ -13,17 +14,20 @@ vi.mock("@tanstack/react-start/server", () => ({
 }));
 import app from "~/server";
 
-const fetchFn = (request: Parameters<typeof app.fetch>[0]) =>
-	app.fetch(request, {
-		context: {
-			serverHost: boundary.local
-				? {
-						type: "local",
-						local: undefined,
-					}
-				: undefined,
-		},
+// The packaged entry forwards request metadata without Start host options.
+const fetchFn = (request: ServerRequest) => {
+	request.context = {
+		serverHost: boundary.local
+			? {
+					type: "local",
+					local: undefined,
+				}
+			: undefined,
+	};
+	return app.fetch(request, {
+		context: undefined,
 	});
+};
 
 const listenFn = async () => {
 	const server = createServer(async (request, response) => {
@@ -101,7 +105,8 @@ it.each([
 			cookie: string | null;
 			body: string;
 		}[] = [];
-		boundary.handleFn.mockImplementation(async (request: Request) => {
+		boundary.handleFn.mockImplementation(async (request: Request, options) => {
+			expect(options?.context?.serverHost?.type).toBe(local ? "local" : "cloud");
 			// instanceof Request also accepts the incompatible NodeRequest prototype.
 			const copied = new Request(request);
 			observed.push({

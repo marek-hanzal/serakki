@@ -5,6 +5,12 @@ export interface ServerRequestContext {
 	readonly cloudRequestId?: string;
 }
 
+declare module "srvx" {
+	interface ServerRequestContext {
+		readonly serverHost?: ServerHost;
+	}
+}
+
 declare module "@tanstack/react-start" {
 	interface Register {
 		server: {

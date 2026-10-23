@@ -35,10 +35,19 @@ export default createServerEntry({
 			return new Response("Method not allowed.", {
 				status: 405,
 			});
+		// Nitro carries host identity on the outer request; _request has no such metadata.
+		const serverHost = options?.context?.serverHost ?? incoming.context?.serverHost;
 		// srvx's NodeRequest needs its native backing Request before SDKs can copy it.
 		const request = incoming._request ?? incoming;
 		// The native listener supplies this identity before backend installation and through close.
-		if (options?.context?.serverHost?.type === "local") return handleStartFn(request, options);
+		if (serverHost?.type === "local")
+			return handleStartFn(request, {
+				...options,
+				context: {
+					...options?.context,
+					serverHost,
+				},
+			});
 		cloudHost ??= Effect.runSync(createCloudHostFx);
 		const host: ServerHost = {
 			type: "cloud",
