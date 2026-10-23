@@ -47,9 +47,12 @@ export const writeHostedPackFx = Effect.fn("writeHostedPackFx")(function* ({
 	const prefix = encodeGameProjectFileStemFn(directory.packageId);
 	const relative = `${prefix}/pack.json`;
 	const project = path.dirname(path.join(outputDirectory, relative));
-	yield* fs.makeDirectory(outputDirectory, {
-		recursive: true,
-	});
+	// Join non-abortable root creation before cancellation releases the caller's output.
+	yield* fs
+		.makeDirectory(outputDirectory, {
+			recursive: true,
+		})
+		.pipe(Effect.uninterruptible);
 	return yield* Effect.acquireUseRelease(
 		fs.makeTempDirectory({
 			directory: outputDirectory,
