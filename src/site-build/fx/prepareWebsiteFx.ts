@@ -45,18 +45,31 @@ export const prepareWebsiteFx = Effect.fn("prepareWebsiteFx")(function* (prepare
 	const config = directory.config;
 	const compiled = yield* Clock.currentTimeMillis;
 	yield* Effect.log(`Website preparation: validation ${compiled - started} ms.`);
+	// Join each accepted mutation before cancellation can release this output to another build.
 	yield* Effect.tryPromise({
-		try: async () => {
-			await rm(outputRoot, {
+		try: () =>
+			rm(outputRoot, {
 				recursive: true,
 				force: true,
-			});
-			await mkdir(outputRoot, {
+			}),
+		catch: (cause) => cause,
+	}).pipe(Effect.uninterruptible);
+	yield* Effect.tryPromise({
+		try: () =>
+			mkdir(outputRoot, {
 				recursive: true,
-			});
-			await cp(resolve("public"), publicRoot, {
+			}),
+		catch: (cause) => cause,
+	}).pipe(Effect.uninterruptible);
+	yield* Effect.tryPromise({
+		try: () =>
+			cp(resolve("public"), publicRoot, {
 				recursive: true,
-			});
+			}),
+		catch: (cause) => cause,
+	}).pipe(Effect.uninterruptible);
+	yield* Effect.tryPromise({
+		try: async () => {
 			if (desktop) {
 				await Promise.all(
 					[
