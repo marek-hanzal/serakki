@@ -208,7 +208,7 @@ package_windows_artifacts() {
 	local architecture="${1:-x64}" unpacked=win-unpacked output=.out/desktop/release/windows
 	if [[ "$architecture" == arm64 ]]; then unpacked=win-arm64-unpacked; fi
 	bundled_game_directory >/dev/null
-	electron-builder \
+	ELECTRON_BUILDER_COMPRESSION_LEVEL=1 electron-builder \
 		--config electron-builder.yml \
 		--config.directories.output="$output" \
 		--win \

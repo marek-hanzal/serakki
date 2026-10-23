@@ -300,6 +300,11 @@ identities, distribution layout for that compiled mode and media integrity once
 on the host and once in the immutable Docker snapshot. Windows and Linux run
 concurrently in one container per edition, writing separate internal platform
 directories. Every target still byte-compares the packaged games and legal documents.
+Windows scopes 7z compression level 1 to its packager. Its per-user NSIS installer
+omits the unused updater elevation helper. Distributions use full
+downloads: DMG and NSIS blockmaps are disabled, and the version-pinned
+[`app-builder-lib` patch](patches/app-builder-lib@26.18.0.patch) omits embedded
+AppImage blockmaps while preserving the actual artifact size and streaming SHA-512.
 The build also copies
 the canonical `EULA.md` and `PRIVACY.md` unchanged into `.out/desktop/legal/`.
 Each native package includes both files in its `licenses/` resources and verifies their bytes alongside the staged

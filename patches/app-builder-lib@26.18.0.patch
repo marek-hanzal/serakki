@@ -1,0 +1,44 @@
+--- a/out/targets/appimage/appImageUtil.js
++++ b/out/targets/appimage/appImageUtil.js
+@@ -9,7 +9,7 @@
+ const path = require("path");
+ const linux_1 = require("../../toolsets/linux");
+ const appLauncher_1 = require("./appLauncher");
+-const differentialUpdateInfoBuilder_1 = require("../differentialUpdateInfoBuilder");
++const hash_1 = require("../../util/hash");
+ const AppImageTarget_1 = require("./AppImageTarget");
+ async function buildStaticRuntimeAppImage(appimageToolVersion, opts) {
+     const { stageDir, output, appDir, options, arch } = opts;
+@@ -35,8 +35,8 @@
+         await writeRuntimeData(output, runtimeData);
+         // Make executable
+         await fs.chmod(output, 0o755);
+-        // Append blockmap inside try block to ensure cleanup on failure
+-        const updateInfo = await (0, differentialUpdateInfoBuilder_1.appendBlockmap)(output);
++        // Keep metadata creation inside try so failures clean up the artifact
++        const updateInfo = await computeArtifactInfo(output);
+         return updateInfo;
+     }
+     catch (error) {
+@@ -69,13 +69,20 @@
+         await (0, builder_util_1.exec)(mksquashfs, args, { cwd: stageDir });
+         await writeRuntimeData(output, runtimeData);
+         await fs.chmod(output, 0o755);
+-        const updateInfo = await (0, differentialUpdateInfoBuilder_1.appendBlockmap)(output);
++        const updateInfo = await computeArtifactInfo(output);
+         return updateInfo;
+     }
+     catch (error) {
+         await fs.remove(output).catch(() => { });
+         throw error;
+     }
++}
++// Serakki distributes full downloads without differential AppImage updates.
++async function computeArtifactInfo(file) {
++    return {
++        size: (await fs.stat(file)).size,
++        sha512: await (0, hash_1.hashFile)(file),
++    };
+ }
+ async function writeRuntimeData(filePath, runtimeData) {
+     const fd = await fs.open(filePath, "r+");

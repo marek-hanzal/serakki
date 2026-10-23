@@ -72,6 +72,7 @@ dmg:
   writeUpdateInfo: false
 nsis:
   differentialPackage: false
+  packElevateHelper: false
 win:
   icon: icon.png
   target:
