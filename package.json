@@ -101,7 +101,7 @@
 	},
 	"main": "./.out/desktop/build/main/index.js",
 	"description": "Offline deterministic merge and production game.",
-	"desktopName": "dev.marekhanzal.serakki.desktop",
+	"desktopName": "dev.serakki.game.desktop",
 	"author": "Marek Hanzal",
 	"engines": {
 		"node": "24.19.0",

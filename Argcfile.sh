@@ -192,10 +192,23 @@ export_release_artifacts() (
 	done
 )
 
-package_macos_artifacts() {
-	local output=.out/desktop/release/macos
+run_desktop_packager() {
+	local runtime identity display_name=Serakki
+	runtime=$(compiled_desktop_mode) || return $?
+	identity="dev.serakki.$runtime"
+	if [[ "$runtime" == mini ]]; then display_name='Serakki Mini'; fi
 	electron-builder \
 		--config electron-builder.yml \
+		--config.appId="$identity" \
+		--config.extraMetadata.desktopName="$identity.desktop" \
+		--config.nsis.shortcutName="$display_name" \
+		--config.nsis.uninstallDisplayName="$display_name" \
+		"$@"
+}
+
+package_macos_artifacts() {
+	local output=.out/desktop/release/macos
+	run_desktop_packager \
 		--config.directories.output="$output" \
 		--mac \
 		--arm64 \
@@ -208,8 +221,7 @@ package_windows_artifacts() {
 	local architecture="${1:-x64}" unpacked=win-unpacked output=.out/desktop/release/windows
 	if [[ "$architecture" == arm64 ]]; then unpacked=win-arm64-unpacked; fi
 	bundled_game_directory >/dev/null
-	ELECTRON_BUILDER_COMPRESSION_LEVEL=1 electron-builder \
-		--config electron-builder.yml \
+	ELECTRON_BUILDER_COMPRESSION_LEVEL=1 run_desktop_packager \
 		--config.directories.output="$output" \
 		--win \
 		"--$architecture" \
@@ -226,8 +238,7 @@ package_linux_artifacts() {
 	if [[ "$architecture" == "arm64" ]]; then
 		unpacked=linux-arm64-unpacked
 	fi
-	electron-builder \
-		--config electron-builder.yml \
+	run_desktop_packager \
 		--config.directories.output="$output" \
 		--linux AppImage \
 		"--$architecture" \
@@ -599,8 +610,7 @@ build-macos() (
 	if [[ "$runtime" == mini ]]; then preview_name='Serakki Mini Preview'; fi
 	output=".out/preview/macos/$runtime"
 	application="$output/mac-arm64/Serakki.app"
-	electron-builder \
-		--config electron-builder.yml \
+	run_desktop_packager \
 		--config.directories.output="$output" \
 		--mac --arm64 --dir --publish never
 	# electron-builder omits empty resources; keep the explicit no-game build verifiable as an empty tree.

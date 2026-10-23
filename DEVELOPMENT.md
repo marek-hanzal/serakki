@@ -295,6 +295,12 @@ once, compiles each application mode once and shares the current Serakki/Mini
 Builds between editions, building each game once. Standalone
 `build-desktop` remains self-contained and prepares its own inputs. Keep sources
 and prepared outputs stable throughout the complete operation.
+Every installer and macOS preview derives its application ID from that compiled
+mode: `dev.serakki.game` for Serakki and `dev.serakki.mini` for Mini. The packaged
+`desktopName` adds `.desktop` to the same ID; Linux uses it for its launcher filename
+and window association. The NSIS include uses the application ID for its Windows
+installation directory, with edition-specific shortcut and uninstall names
+`Serakki` and `Serakki Mini`, while both editions retain the shared package name.
 Packaging verifies entrypoints, the exact CLI version, bundle layout, package
 identities, distribution layout for that compiled mode and media integrity once
 on the host and once in the immutable Docker snapshot. Windows and Linux run

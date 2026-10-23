@@ -9,7 +9,7 @@
 			"settings": {
 				"type": 1,
 				"window": 0,
-				"application": "dev.marekhanzal.serakki",
+				"application": "dev.serakki.game",
 				"show_cursor": true,
 				"show_hidden_windows": false
 			},
@@ -295,7 +295,7 @@
 			"versioned_id": "sck_audio_capture",
 			"settings": {
 				"type": 1,
-				"application": "dev.marekhanzal.serakki"
+				"application": "dev.serakki.game"
 			},
 			"mixers": 5,
 			"sync": 0,

@@ -1,4 +1,4 @@
-appId: dev.marekhanzal.serakki
+appId: dev.serakki.game
 productName: Serakki
 asar: true
 npmRebuild: true
@@ -73,6 +73,7 @@ dmg:
 nsis:
   differentialPackage: false
   packElevateHelper: false
+  include: electron/resources/installer.nsh
 win:
   icon: icon.png
   target:
