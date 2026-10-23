@@ -1,8 +1,7 @@
-import { join } from "node:path";
+import { dirname, join } from "node:path";
 import { setImmediate } from "node:timers/promises";
 import * as NodeServices from "@effect/platform-node/NodeServices";
 import { Cause, Effect, Exit, Fiber, FileSystem, PlatformError } from "effect";
-import { match } from "ts-pattern";
 import { expect, it } from "vitest";
 import { encodeGameProjectFileStemFn } from "~/game-config-source/fn/encodeGameProjectFileStemFn";
 import { prepareHostedPublicationFx } from "~/hosted-publication/fx/prepareHostedPublicationFx";
@@ -12,6 +11,10 @@ import { writeTestGameDirectoryFx } from "~test/game-directory-support/fx/writeT
 for (const phase of [
 	"reset",
 	"initialize",
+	"cover directory",
+	"cover copy",
+	"catalog directory",
+	"catalog write",
 	"replace",
 	"rename",
 ] as const) {
@@ -75,10 +78,22 @@ for (const phase of [
 		const failure = PlatformError.systemError({
 			_tag: "Unknown",
 			module: "FileSystem",
-			method: "rename",
+			method: phase === "catalog write" ? "writeFileString" : "rename",
 		});
-		const defect = new Error("Late output replacement defect.");
+		const defect = new Error("Late hosted preparation defect.");
 		const events: string[] = [];
+		const steps = [
+			"reset",
+			"initialize",
+			"cover directory",
+			"cover copy",
+			"catalog directory",
+			"catalog write",
+			"public catalog write",
+			"community catalog write",
+			"replace",
+			"rename",
+		];
 		let initialized = false;
 		const holdFx = (operation: Effect.Effect<void, PlatformError.PlatformError>) =>
 			Effect.callback<void, PlatformError.PlatformError>((resumeFn) => {
@@ -88,7 +103,7 @@ for (const phase of [
 					.then((exit) => {
 						events.push("native settled");
 						if (Exit.isFailure(exit)) resumeFn(Effect.failCause(exit.cause));
-						else if (phase === "rename")
+						else if (phase === "rename" || phase === "catalog write")
 							resumeFn(
 								Effect.failCause(
 									Cause.combine(
@@ -101,6 +116,14 @@ for (const phase of [
 					})
 					.finally(() => finished.resolve());
 			});
+		const stepFx = (
+			step: string,
+			operation: Effect.Effect<void, PlatformError.PlatformError>,
+		) =>
+			Effect.suspend(() => {
+				events.push(step);
+				return step === phase ? holdFx(operation) : operation;
+			});
 		const fiber = Effect.runFork(
 			prepareHostedPublicationFx(props).pipe(
 				Effect.provideService(FileSystem.FileSystem, {
@@ -110,23 +133,46 @@ for (const phase of [
 							const operation = fs.remove(target, options);
 							if (target !== pending && target !== outputDirectory) return operation;
 							const step = target === pending ? "reset" : "replace";
-							events.push(step);
-							return step === phase ? holdFx(operation) : operation;
+							return stepFx(step, operation);
 						}),
 					makeDirectory: (target, options) =>
 						Effect.suspend(() => {
 							const operation = fs.makeDirectory(target, options);
+							if (target === join(pending, "public", "catalog"))
+								return stepFx("cover directory", operation);
+							if (target === join(pending, "premium"))
+								return stepFx("catalog directory", operation);
 							if (target !== join(pending, "public") || initialized) return operation;
 							initialized = true;
-							events.push("initialize");
-							return phase === "initialize" ? holdFx(operation) : operation;
+							return stepFx("initialize", operation);
 						}),
+					copyFile: (from, to) => {
+						const operation = fs.copyFile(from, to);
+						return dirname(to) === join(pending, "public", "catalog")
+							? stepFx("cover copy", operation)
+							: operation;
+					},
+					writeFileString: (target, data, options) => {
+						const operation = fs.writeFileString(target, data, options);
+						for (const channel of [
+							"premium",
+							"public",
+							"community",
+						])
+							if (target === join(pending, channel, "catalog.json"))
+								return stepFx(
+									channel === "premium"
+										? "catalog write"
+										: `${channel} catalog write`,
+									operation,
+								);
+						return operation;
+					},
 					rename: (from, to) =>
 						Effect.suspend(() => {
 							const operation = fs.rename(from, to);
 							if (from !== pending || to !== outputDirectory) return operation;
-							events.push("rename");
-							return phase === "rename" ? holdFx(operation) : operation;
+							return stepFx("rename", operation);
 						}),
 				}),
 				Effect.provide(NodeServices.layer),
@@ -150,7 +196,7 @@ for (const phase of [
 					(reason) => Cause.isInterruptReason(reason) && reason.fiberId === 888,
 				),
 			).toBe(true);
-			if (phase === "rename") {
+			if (phase === "rename" || phase === "catalog write") {
 				const failures = exit.cause.reasons.filter(Cause.isFailReason);
 				const defects = exit.cause.reasons.filter(Cause.isDieReason);
 				expect(failures).toHaveLength(1);
@@ -163,54 +209,55 @@ for (const phase of [
 					),
 				).toBe(true);
 			} else expect(Cause.hasInterruptsOnly(exit.cause)).toBe(true);
-			const expected = match(phase)
-				.with("reset", () => ({
-					events: [
-						"reset",
-						"native settled",
-					],
-					pack: oldPack,
-					pending: false,
-				}))
-				.with("initialize", () => ({
-					events: [
-						"reset",
-						"initialize",
-						"native settled",
-					],
-					pack: oldPack,
-					pending: true,
-				}))
-				.with("replace", () => ({
-					events: [
-						"reset",
-						"initialize",
-						"replace",
-						"native settled",
-						"rename",
-					],
-					pack: newPack,
-					pending: false,
-				}))
-				.with("rename", () => ({
-					events: [
-						"reset",
-						"initialize",
-						"replace",
-						"rename",
-						"native settled",
-					],
-					pack: newPack,
-					pending: false,
-				}))
-				.exhaustive();
-			expect(events).toEqual(expected.events);
-			expect(await Effect.runPromise(fs.readFile(manifest))).toEqual(expected.pack);
-			expect(await Effect.runPromise(fs.exists(pending))).toBe(expected.pending);
+			const replaced = phase === "replace" || phase === "rename";
+			expect(events).toEqual([
+				...steps.slice(0, steps.indexOf(phase) + 1),
+				"native settled",
+				...(phase === "replace"
+					? [
+							"rename",
+						]
+					: []),
+			]);
+			expect(await Effect.runPromise(fs.readFile(manifest))).toEqual(
+				replaced ? newPack : oldPack,
+			);
+			expect(await Effect.runPromise(fs.exists(pending))).toBe(
+				phase !== "reset" && !replaced,
+			);
 			if (phase === "initialize")
 				expect(await Effect.runPromise(fs.readDirectory(pending))).toEqual([
 					"public",
 				]);
+			if (phase === "cover directory")
+				expect(
+					await Effect.runPromise(fs.readDirectory(join(pending, "public", "catalog"))),
+				).toEqual([]);
+			if (phase === "cover copy") {
+				const directory = join(pending, "public", "catalog");
+				const files = await Effect.runPromise(fs.readDirectory(directory));
+				expect(files).toHaveLength(1);
+				const cover = files[0];
+				if (cover === undefined) throw new Error("Missing accepted cover copy.");
+				expect(await Effect.runPromise(fs.readFileString(join(directory, cover)))).toBe(
+					"opaque media",
+				);
+			}
+			if (phase === "catalog directory")
+				expect(await Effect.runPromise(fs.readDirectory(join(pending, "premium")))).toEqual(
+					[],
+				);
+			if (phase === "catalog write") {
+				const metadata = await Effect.runPromise(
+					fs.readFileString(join(pending, "premium", "catalog.json")),
+				);
+				expect(JSON.parse(metadata)).toMatchObject({
+					channel: "premium",
+				});
+				expect(
+					await Effect.runPromise(fs.exists(join(pending, "public", "catalog.json"))),
+				).toBe(false);
+			}
 			expect(await Effect.runPromise(fs.readFile(join(input, "pack.json")))).toEqual(newPack);
 		} finally {
 			release.resolve();

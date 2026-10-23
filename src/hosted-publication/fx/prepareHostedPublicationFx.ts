@@ -150,13 +150,18 @@ export const prepareHostedPublicationFx = Effect.fn("prepareHostedPublicationFx"
 			);
 		const cover = readGamePackCoverFn(pack);
 		if (cover !== undefined) {
-			yield* fileSystem.makeDirectory(path.join(pending, channel, "catalog"), {
-				recursive: true,
-			});
-			yield* fileSystem.copyFile(
-				path.join(pending, channel, stem, "assets", `${cover.version}.avif`),
-				path.join(pending, channel, "catalog", `${cover.version}.avif`),
-			);
+			// Join each mutation before cancellation can release this tree to another reset.
+			yield* fileSystem
+				.makeDirectory(path.join(pending, channel, "catalog"), {
+					recursive: true,
+				})
+				.pipe(Effect.uninterruptible);
+			yield* fileSystem
+				.copyFile(
+					path.join(pending, channel, stem, "assets", `${cover.version}.avif`),
+					path.join(pending, channel, "catalog", `${cover.version}.avif`),
+				)
+				.pipe(Effect.uninterruptible);
 		}
 		if (projectIds.has(pack.projectId))
 			return yield* Effect.fail(new Error("Published game identities must be unique."));
@@ -173,13 +178,14 @@ export const prepareHostedPublicationFx = Effect.fn("prepareHostedPublicationFx"
 				channel,
 			}),
 		);
-		yield* fileSystem.makeDirectory(path.join(pending, channel), {
-			recursive: true,
-		});
-		yield* fileSystem.writeFileString(
-			path.join(pending, channel, "catalog.json"),
-			JSON.stringify(metadata),
-		);
+		yield* fileSystem
+			.makeDirectory(path.join(pending, channel), {
+				recursive: true,
+			})
+			.pipe(Effect.uninterruptible);
+		yield* fileSystem
+			.writeFileString(path.join(pending, channel, "catalog.json"), JSON.stringify(metadata))
+			.pipe(Effect.uninterruptible);
 	}
 	// Once replacement removes the old output, finish installing the admitted candidate.
 	yield* fileSystem
