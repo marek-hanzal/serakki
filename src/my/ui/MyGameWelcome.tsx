@@ -7,6 +7,7 @@ import { PurchaseContracts } from "~/purchase-contract/ui/PurchaseContracts";
 import { usePurchaseWelcomeController } from "~/purchase-contract/ui/usePurchaseWelcomeController";
 import { LinkButton } from "~/ui/ui/LinkButton";
 import { MyGameLayout } from "./MyGameLayout";
+import { useMyVisitNavigation } from "./useMyVisitNavigation";
 
 /** Product routes admit current access; this welcome remains available on repeat visits. */
 export function MyGameWelcome({
@@ -17,6 +18,7 @@ export function MyGameWelcome({
 	readonly edition: "mini" | "serakki";
 	readonly contracts: readonly PurchaseContractSummarySchema.Type[];
 } & usePurchaseWelcomeController.Props) {
+	const navigation = useMyVisitNavigation();
 	const mini = edition === "mini";
 	const controller = usePurchaseWelcomeController({
 		notices,
@@ -85,7 +87,10 @@ export function MyGameWelcome({
 							data-action={mini ? "open mini home" : "return to hub"}
 							to={mini ? "/my/mini/home" : "/my/hub"}
 							preload={false}
-							disabled={!controller.ready}
+							disabled={!controller.ready || navigation.blocked}
+							onClick={(event) => {
+								if (!navigation.readAdmittedFn()) event.preventDefault();
+							}}
 						>
 							{mini ? "Explore Mini" : "Go to Hub"}{" "}
 							<ArrowRight className="size-6 shrink-0" />
@@ -100,6 +105,10 @@ export function MyGameWelcome({
 								}}
 								search={{}}
 								preload={false}
+								disabled={navigation.blocked}
+								onClick={(event) => {
+									if (!navigation.readAdmittedFn()) event.preventDefault();
+								}}
 							>
 								<Play className="size-4" />
 								Jump straight in

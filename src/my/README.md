@@ -198,6 +198,9 @@ offers a smaller direct-play link to the existing Game Board route with the exac
 `serakki-mini` package ID and no preloading; Game retains its live access admission
 and saved-session lifecycle. Serakki Welcome continues to Hub. Both product welcome pages
 remain available on repeat visits; existing ownership never redirects away from them.
+The continuation and Mini direct-play controls borrow the mounted native visit
+guard: pending departure blocks another navigation, and Back restores the retained
+Welcome. Purchase notice readiness and accepted settlement keep their own owner.
 Both welcomes load the account's original purchase confirmations through the
 existing private backend connection and show that edition's protected download
 before continuing to Mini Home, Mini Game or Hub. Downloading/reading is optional; no additional
@@ -212,7 +215,7 @@ ready. No additional purchase email is sent by this flow.
 entitlements accepted by Mini admission: runtime `serakki` links to the Serakki
 collection, and its absence links to the Serakki offer. No second ownership read
 or public catalog acquisition is added. Both cards borrow
-[`useMyHomeNavigation`](ui/useMyHomeNavigation.ts): only their mounted native
+[`useMyVisitNavigation`](ui/useMyVisitNavigation.ts): only their mounted native
 history entry may navigate while the Router is idle. Native Back restores the
 retained Home; a retired frame cannot reclaim it. Catalog and Workshop admission
 compose this same guard without replacing their command settlement owners.

@@ -1,15 +1,15 @@
 import { useRouter, useRouterState } from "@tanstack/react-router";
 import { useCallback, useLayoutEffect, useState } from "react";
 
-export namespace useMyHomeNavigation {
+export namespace useMyVisitNavigation {
 	export interface Output {
 		readonly blocked: boolean;
 		readonly readAdmittedFn: () => boolean;
 	}
 }
 
-/** A Home borrows its native history entry; Back restores that visit without another navigation owner. */
-export const useMyHomeNavigation = (): useMyHomeNavigation.Output => {
+/** A mounted account page borrows its native history entry; Back restores that visit without another owner. */
+export const useMyVisitNavigation = (): useMyVisitNavigation.Output => {
 	const router = useRouter();
 	const [visit] = useState(() => ({
 		key: router.state.location.state.__TSR_key,

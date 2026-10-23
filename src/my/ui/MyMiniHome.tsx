@@ -7,7 +7,7 @@ import { MyGameLayout } from "./MyGameLayout";
 import { MyMiniGameCard } from "./MyMiniGameCard";
 import { readConfiguredOfferFn } from "~/stripe/fn/readConfiguredOfferFn";
 import { readDataUiFn } from "~/ui/fn/readDataUiFn";
-import { useMyHomeNavigation } from "./useMyHomeNavigation";
+import { useMyVisitNavigation } from "./useMyVisitNavigation";
 
 /** The handwritten Mini entry selects its exact Game; downloads retain fresh server admission. */
 export function MyMiniHome({
@@ -17,7 +17,7 @@ export function MyMiniHome({
 	readonly hasSerakki: boolean;
 	readonly hasDesktopAccess: boolean;
 }) {
-	const navigation = useMyHomeNavigation();
+	const navigation = useMyVisitNavigation();
 	const offer = readConfiguredOfferFn("serakki");
 	const offerCaption = offer === undefined ? "Currently unavailable" : "See what’s inside";
 	return (

@@ -1,9 +1,9 @@
 import { Play } from "lucide-react";
 import { ArtworkCardLink } from "~/ui/ui/ArtworkCardLink";
 import { readDataUiFn } from "~/ui/fn/readDataUiFn";
-import type { useMyHomeNavigation } from "./useMyHomeNavigation";
+import type { useMyVisitNavigation } from "./useMyVisitNavigation";
 
-export function MyMiniGameCard({ blocked, readAdmittedFn }: useMyHomeNavigation.Output) {
+export function MyMiniGameCard({ blocked, readAdmittedFn }: useMyVisitNavigation.Output) {
 	return (
 		<ArtworkCardLink
 			{...readDataUiFn({

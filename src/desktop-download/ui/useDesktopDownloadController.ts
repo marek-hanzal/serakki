@@ -4,7 +4,7 @@ import { Effect } from "effect";
 import { use, useLayoutEffect, useMemo, type MouseEventHandler } from "react";
 import { z } from "zod";
 import { useMyAuth } from "~/my/ui/useMyAuth";
-import { useMyHomeNavigation } from "~/my/ui/useMyHomeNavigation";
+import { useMyVisitNavigation } from "~/my/ui/useMyVisitNavigation";
 import type { DesktopDownloadSchema } from "../schema/DesktopDownloadSchema";
 
 const responseSchema = z.strictObject({
@@ -29,7 +29,7 @@ export const useDesktopDownloadController = ({
 	disabled = false,
 }: useDesktopDownloadController.Props): useDesktopDownloadController.Output => {
 	const auth = useMyAuth();
-	const navigation = useMyHomeNavigation();
+	const navigation = useMyVisitNavigation();
 	const registry = use(RegistryContext);
 	const { atom, lifetime } = useMemo(() => {
 		const lifetime = {

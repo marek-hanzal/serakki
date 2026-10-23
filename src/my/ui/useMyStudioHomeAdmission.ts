@@ -1,5 +1,5 @@
 import { useCallback } from "react";
-import { useMyHomeNavigation } from "./useMyHomeNavigation";
+import { useMyVisitNavigation } from "./useMyVisitNavigation";
 
 export namespace useMyStudioHomeAdmission {
 	export interface Props {
@@ -18,7 +18,7 @@ export const useMyStudioHomeAdmission = ({
 	blocked,
 	readBlockedFn,
 }: useMyStudioHomeAdmission.Props): useMyStudioHomeAdmission.Output => {
-	const navigation = useMyHomeNavigation();
+	const navigation = useMyVisitNavigation();
 	const readAdmissionBlockedFn = useCallback(
 		() => !navigation.readAdmittedFn() || readBlockedFn(),
 		[

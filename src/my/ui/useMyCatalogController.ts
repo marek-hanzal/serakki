@@ -7,7 +7,7 @@ import type { PackCatalogSchema } from "~/pack-catalog/schema/PackCatalogSchema"
 import type { MyCatalog } from "../service/MyCatalog";
 import type { EntitlementSchema } from "~/entitlement/schema/EntitlementSchema";
 import { MyCatalogAtom } from "../atom/MyCatalogAtom";
-import { useMyHomeNavigation } from "./useMyHomeNavigation";
+import { useMyVisitNavigation } from "./useMyVisitNavigation";
 
 export namespace useMyCatalogController {
 	export interface Props {
@@ -50,7 +50,7 @@ export const useMyCatalogController = ({
 }: useMyCatalogController.Props): useMyCatalogController.Output => {
 	const atom = MyCatalogAtom(catalog);
 	const registry = useContext(RegistryContext);
-	const navigation = useMyHomeNavigation();
+	const navigation = useMyVisitNavigation();
 	const admission = useMemo(
 		() => ({
 			active: false,

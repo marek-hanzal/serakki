@@ -342,7 +342,9 @@ it.each([
 			await vi.waitFor(() => expect(fixture.router.state.status).toBe("idle"));
 			expect(fixture.router.state.location).not.toBe(visit);
 			expect(fixture.router.state.location.state.__TSR_key).toBe(visit.state.__TSR_key);
-			expect(fixture.container.querySelector('[data-action="return to hub"]')).toBe(claimControl);
+			expect(fixture.container.querySelector('[data-action="return to hub"]')).toBe(
+				claimControl,
+			);
 			departingRead.resolve([]);
 			await fixture.clickFn(edition === "mini" ? "accept mini adventure" : "get serakki");
 			await vi.waitFor(() =>
@@ -360,6 +362,50 @@ it.each([
 			);
 			expect(rpc.readFn).toHaveBeenCalledTimes(4);
 			expect(fixture.publicFetchFn).not.toHaveBeenCalled();
+			if (edition === "mini") {
+				const welcome = fixture.container.querySelector('[data-ui="MyGameWelcome"]');
+				const explore = fixture.container.querySelector('[data-action="open mini home"]');
+				const play = fixture.container.querySelector('[data-action="play mini"]');
+				if (!(explore instanceof HTMLAnchorElement && play instanceof HTMLAnchorElement))
+					throw new Error("Mini Welcome entries are missing.");
+				expect(new URL(play.href).pathname).toBe("/my/game/serakki-mini/board");
+				const departure = Promise.withResolvers<void>();
+				const profile = fixture.router.routesById["/my/profile"];
+				const profileLoaderFn = profile.options.loader;
+				profile.options.loader = () => departure.promise;
+				try {
+					await act(() => {
+						void fixture.router.navigate({
+							to: "/my/profile",
+						});
+						explore.click();
+						play.click();
+					});
+					expect(fixture.router.state.location.pathname).toBe("/my/profile");
+					expect(fixture.router.state.status).toBe("pending");
+					expect(fixture.container.querySelector('[data-ui="MyGameWelcome"]')).toBe(
+						welcome,
+					);
+					expect(explore.dataset.uiDisabled).toBe("true");
+					expect(play.dataset.uiDisabled).toBe("true");
+					await act(() => fixture.router.history.back());
+					await vi.waitFor(() => expect(fixture.router.state.status).toBe("idle"));
+					expect(fixture.container.querySelector('[data-ui="MyGameWelcome"]')).toBe(
+						welcome,
+					);
+					expect(explore.dataset.uiDisabled).toBe("false");
+					expect(play.dataset.uiDisabled).toBe("false");
+					await fixture.clickFn("open mini home");
+					await vi.waitFor(() =>
+						expect(fixture.router.state.location.pathname).toBe("/my/mini/home"),
+					);
+					expect(rpc.checkoutFn).toHaveBeenCalledOnce();
+					expect(rpc.confirmFn).toHaveBeenCalledOnce();
+				} finally {
+					await act(() => departure.resolve());
+					profile.options.loader = profileLoaderFn;
+				}
+			}
 			if (edition === "serakki") {
 				await act(async () => {
 					await fixture.router.navigate({
