@@ -174,6 +174,7 @@ export function useMailSubscriptionsController({
 		},
 		retryFn: () => {
 			const current = owner.value;
+			if (current !== state) return;
 			if (current.kind === "read-error")
 				void executeFn({
 					kind: "loading",
@@ -188,7 +189,7 @@ export function useMailSubscriptionsController({
 				});
 		},
 		reloadFn: () => {
-			if (owner.value.kind === "save-error")
+			if (owner.value === state && state.kind === "save-error")
 				void executeFn({
 					kind: "loading",
 					controller: new AbortController(),

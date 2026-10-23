@@ -62,6 +62,7 @@ it("retains confirmed choices and retries only the failed category while retired
 		await act(() => root.render(<Probe auth={first} />));
 		expect(output?.status).toBe("read-error");
 		expect(requests.readFn.mock.calls[0]?.[0].signal.aborted).toBe(true);
+		const staleReadRetryFn = output?.retryFn;
 		await act(() => output?.retryFn());
 		expect(output?.subscriptions).toEqual([
 			"free-dlc",
@@ -94,9 +95,46 @@ it("retains confirmed choices and retries only the failed category while retired
 		expect(output?.subscriptions).toEqual([
 			"free-dlc",
 		]);
+		const staleRetryFn = output?.retryFn;
+		const staleReloadFn = output?.reloadFn;
 		await act(() => output?.retryFn());
 		expect(requests.changeFn.mock.calls[1]?.[0].data).toEqual({
 			category: "release",
+			subscribed: true,
+		});
+		expect(output?.status).toBe("saved");
+		requests.changeFn.mockRejectedValueOnce(
+			new Response(null, {
+				status: 503,
+			}),
+		);
+		await act(() =>
+			output?.changeFn({
+				category: "paid-dlc",
+				subscribed: true,
+			}),
+		);
+		expect(output?.status).toBe("save-error");
+		await act(() => staleReloadFn?.());
+		expect(requests.readFn).toHaveBeenCalledTimes(2);
+		await act(() => {
+			staleReadRetryFn?.();
+			staleRetryFn?.();
+		});
+		expect(requests.changeFn).toHaveBeenCalledTimes(3);
+		expect(output?.status).toBe("save-error");
+		requests.changeFn.mockResolvedValueOnce([
+			"free-dlc",
+			"release",
+			"paid-dlc",
+		]);
+		await act(() => {
+			output?.retryFn();
+			output?.retryFn();
+		});
+		expect(requests.changeFn).toHaveBeenCalledTimes(4);
+		expect(requests.changeFn.mock.calls[3]?.[0].data).toEqual({
+			category: "paid-dlc",
 			subscribed: true,
 		});
 		expect(output?.status).toBe("saved");
@@ -108,7 +146,7 @@ it("retains confirmed choices and retries only the failed category while retired
 				subscribed: false,
 			}),
 		);
-		const signal: AbortSignal = requests.changeFn.mock.calls[2]?.[0].signal;
+		const signal: AbortSignal = requests.changeFn.mock.calls[4]?.[0].signal;
 		requests.readFn.mockResolvedValueOnce([]);
 		await act(() => root.render(<Probe auth={second} />));
 		expect(signal.aborted).toBe(true);
@@ -121,7 +159,7 @@ it("retains confirmed choices and retries only the failed category while retired
 				"release",
 			]);
 		});
-		expect(requests.changeFn).toHaveBeenCalledTimes(3);
+		expect(requests.changeFn).toHaveBeenCalledTimes(5);
 		expect(output?.subscriptions).toEqual([]);
 	} finally {
 		await act(() => root.unmount());
