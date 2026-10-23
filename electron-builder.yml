@@ -80,4 +80,5 @@ win:
 linux:
   category: Game
   icon: icon.png
+  syncDesktopName: true
   target: AppImage
