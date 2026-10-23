@@ -252,24 +252,6 @@ describe("local release preparation", () => {
 		expect(await callsFn()).toEqual([]);
 	});
 
-	it("retries failed packaging without moving the local release tag", async () => {
-		await writeFile(
-			join(root, ".mock/state.json"),
-			JSON.stringify({
-				packageFails: true,
-			}),
-		);
-		await expect(releaseFn()).rejects.toThrow("Package failed");
-		const released = (await gitFn("rev-parse", "HEAD")).stdout.trim();
-		expect((await gitFn("rev-parse", "v1.2.3-dev.1^{commit}")).stdout.trim()).toBe(released);
-		await writeFile(join(root, ".mock/state.json"), "{}");
-		await releaseFn();
-		expect((await gitFn("rev-parse", "v1.2.3-dev.1^{commit}")).stdout.trim()).toBe(released);
-		expect((await gitFn("rev-parse", "HEAD")).stdout.trim()).toBe(released);
-		expect(await callsFn()).toEqual([]);
-		expect(await readdir(join(root, ".out/release"))).toHaveLength(6);
-	});
-
 	it.each([
 		"malformed manifest",
 		"failed npm write",

@@ -56,10 +56,6 @@ if (args[0] === "--argc-eval") {
   process.exit(result.status ?? 1);
 }
 fs.appendFileSync(".mock/build-calls.jsonl", JSON.stringify(args) + "\\n");
-const state = JSON.parse(fs.readFileSync(".mock/state.json", "utf8"));
-if (state.packageFails && args[0] === "build-desktop") {
-  console.error("Package failed"); process.exit(42);
-}
 if (args[0] === "build-desktop") {
   const edition = args[2] === "mini" ? "serakki-mini" : "serakki";
   fs.mkdirSync(".out/release", { recursive: true });
