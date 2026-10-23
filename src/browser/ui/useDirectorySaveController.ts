@@ -126,15 +126,8 @@ export const useDirectorySaveController = <Requirements>({
 							},
 						}),
 					);
-					if (!owner.active) return;
-					if (Exit.isSuccess(exit)) {
-						setStateFn({
-							type: "success",
-							result: exit.value,
-						});
-						return;
-					}
-					if (
+					const cancelled =
+						Exit.isFailure(exit) &&
 						request.signal.aborted &&
 						exit.cause.reasons.length > 0 &&
 						exit.cause.reasons.every(
@@ -143,8 +136,19 @@ export const useDirectorySaveController = <Requirements>({
 								(Cause.isFailReason(reason) &&
 									reason.error instanceof DOMException &&
 									reason.error.name === "AbortError"),
-						)
-					) {
+						);
+					// Local retry owns recovery, but even a retired save must retain cleanup diagnostics.
+					if (Exit.isFailure(exit) && !cancelled)
+						console.error("Directory save failed.", exit.cause);
+					if (!owner.active) return;
+					if (Exit.isSuccess(exit)) {
+						setStateFn({
+							type: "success",
+							result: exit.value,
+						});
+						return;
+					}
+					if (cancelled) {
 						setStateFn({
 							type: "cancelled",
 						});
@@ -156,6 +160,7 @@ export const useDirectorySaveController = <Requirements>({
 						message: failure instanceof Error ? failure.message : failureMessage,
 					});
 				} catch (cause) {
+					console.error("Directory save failed.", cause);
 					if (owner.active)
 						setStateFn({
 							type: "failure",

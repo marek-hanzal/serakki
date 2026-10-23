@@ -256,10 +256,12 @@ it.each([
 		const cleanup = new Error("Could not remove export directory");
 		if (outcome === "cleanup failure") reasons.push(Cause.makeFailReason(cleanup));
 		else if (outcome === "cleanup defect") reasons.push(Cause.makeDieReason(cleanup));
+		const cause = Cause.fromReasons(reasons);
+		const diagnosticFn = vi.spyOn(console, "error").mockImplementation(() => {});
 		state.exportFx.mockReturnValue(
 			Effect.andThen(
 				Effect.promise(() => completion.promise),
-				Effect.failCause(Cause.fromReasons(reasons)),
+				Effect.failCause(cause),
 			),
 		);
 		const fixture = await mountFn();
@@ -268,14 +270,16 @@ it.each([
 			fixture.readFn().cancelFn();
 			completion.resolve();
 		});
-		if (outcome === "cancelled")
+		if (outcome === "cancelled") {
 			expect(fixture.readFn().state).toEqual({
 				type: "cancelled",
 			});
-		else {
+			expect(diagnosticFn).not.toHaveBeenCalled();
+		} else {
 			const settled = fixture.readFn().state;
 			expect(settled.type).toBe("failure");
 			if (settled.type !== "failure") throw new Error("Missing cleanup failure");
+			expect(diagnosticFn).toHaveBeenCalledExactlyOnceWith("Directory save failed.", cause);
 		}
 	},
 );
