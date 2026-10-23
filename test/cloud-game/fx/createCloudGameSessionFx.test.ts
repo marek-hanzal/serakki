@@ -1,6 +1,7 @@
-import { Deferred, Effect, Exit, Scope } from "effect";
+import { Cause, Deferred, Effect, Exit, Scope } from "effect";
 import { expect, it, vi } from "vitest";
 import { createCloudGameSessionFx } from "~/cloud-game/fx/createCloudGameSessionFx";
+import { GameSaveBootstrapError } from "~/installed-game/error/GameSaveBootstrapError";
 import {
 	createHarness,
 	makeResource,
@@ -59,5 +60,51 @@ it("saves the exact departing Game before the same package can reopen and cancel
 		Effect.runSync(Deferred.succeed(gate, undefined));
 		await Effect.runPromise(Scope.close(departingScope, Exit.void));
 		await Effect.runPromise(Scope.close(returningScope, Exit.void));
+	}
+});
+
+it("retains the complete acquisition Cause and never recovers a mixed save failure", async () => {
+	const failure = new GameSaveBootstrapError({
+		cause: new Error("Invalid save"),
+		saveKey: {
+			packageId: "failed.package",
+		},
+	});
+	const defect = new Error("Bootstrap defect");
+	const cause = Cause.combine(
+		Cause.fail(failure),
+		Cause.combine(Cause.die(defect), Cause.interrupt(42)),
+	);
+	const clearSaveFn = vi.fn();
+	const createResourceFn = vi.fn(() => Effect.failCause(cause));
+	const harness = createHarness(createResourceFn, () => Effect.sync(clearSaveFn));
+	const scope = Effect.runSync(Scope.make());
+	try {
+		const session = await harness.runtime.runPromise(
+			Effect.provideService(createCloudGameSessionFx(), Scope.Scope, scope),
+		);
+		for (const newGame of [
+			false,
+			true,
+		]) {
+			const exit = await harness.runtime.runPromiseExit(
+				session.acquireFx("failed.package", newGame),
+			);
+			expect(Exit.isFailure(exit)).toBe(true);
+			if (Exit.isFailure(exit)) {
+				expect(exit.cause.reasons.map((reason) => reason._tag)).toEqual([
+					"Fail",
+					"Die",
+					"Interrupt",
+				]);
+				expect(exit.cause.reasons.filter(Cause.isFailReason)[0]?.error).toBe(failure);
+				expect(exit.cause.reasons.filter(Cause.isDieReason)[0]?.defect).toBe(defect);
+				expect(exit.cause.reasons.filter(Cause.isInterruptReason)[0]?.fiberId).toBe(42);
+			}
+		}
+		expect(createResourceFn).toHaveBeenCalledOnce();
+		expect(clearSaveFn).not.toHaveBeenCalled();
+	} finally {
+		await Effect.runPromise(Scope.close(scope, Exit.void));
 	}
 });

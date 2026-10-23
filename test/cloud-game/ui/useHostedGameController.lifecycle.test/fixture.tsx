@@ -26,7 +26,10 @@ vi.mock("~/registration/ui/Registration", () => ({
 import { useHostedGameController } from "../../../../src/cloud-game/ui/useHostedGameController";
 
 /** Real keyed package retirement and native navigation around the installed owner. */
-export const mountGameRouteFn = async (returnToMyFn: () => void = () => undefined) => {
+export const mountGameRouteFn = async (
+	returnToMyFn: () => void = () => undefined,
+	waitForInitialGame = true,
+) => {
 	const controllers = new Map<string, useHostedGameController.Output>();
 	const Session = ({ packageId }: { readonly packageId: string }) => {
 		const controller = useHostedGameController({
@@ -61,6 +64,9 @@ export const mountGameRouteFn = async (returnToMyFn: () => void = () => undefine
 	router.routesById["/my/game/$packageId"].update({
 		component: Package,
 	});
+	router.routesById["/my/hub"].update({
+		component: () => null,
+	});
 	const initial = router.buildLocation({
 		to: "/my/game/$packageId/board",
 		params: {
@@ -72,6 +78,7 @@ export const mountGameRouteFn = async (returnToMyFn: () => void = () => undefine
 		context: router.options.context,
 		history: createMemoryHistory({
 			initialEntries: [
+				"/my/hub",
 				initial.href,
 			],
 		}),
@@ -92,7 +99,7 @@ export const mountGameRouteFn = async (returnToMyFn: () => void = () => undefine
 			expect(readControllerFn(packageId).state.kind).toBe("playing");
 		});
 	};
-	await waitForPlayingFn("A");
+	if (waitForInitialGame) await waitForPlayingFn("A");
 	return {
 		router,
 		readControllerFn,

@@ -37,6 +37,7 @@ export namespace useHostedGameController {
 		readonly state: State;
 		readonly navigation: GameMenuNavigation;
 		readonly startFn: (newGame: boolean) => void;
+		readonly returnFromFailureFn: () => Promise<void>;
 	}
 }
 
@@ -83,27 +84,36 @@ export const useHostedGameController = ({
 				Effect.gen(function* () {
 					const session = yield* createCloudGameSessionFx();
 					sessionRef.current = session;
-					if (initialNewGame.current) {
-						const selected = yield* resolveHostedGameEntryFx({
-							packageId,
-						});
-						if (selected.confirmNewGame) {
-							setStateFn({
-								kind: "confirm-new",
-								packageId: selected.packageId,
-								title: selected.title,
+					yield* Effect.gen(function* () {
+						if (initialNewGame.current) {
+							const selected = yield* resolveHostedGameEntryFx({
+								packageId,
 							});
-							yield* Effect.never;
-							return;
+							if (selected.confirmNewGame) {
+								setStateFn({
+									kind: "confirm-new",
+									packageId: selected.packageId,
+									title: selected.title,
+								});
+								yield* Effect.never;
+								return;
+							}
+							yield* Effect.promise(consumeResetIntentFn);
 						}
-						yield* Effect.promise(consumeResetIntentFn);
-					}
-					const resource = yield* session.acquireFx(packageId);
-					if (!controller.signal.aborted)
-						setStateFn({
-							kind: "playing",
-							resource,
-						});
+						const resource = yield* session.acquireFx(packageId);
+						if (!controller.signal.aborted)
+							setStateFn({
+								kind: "playing",
+								resource,
+							});
+					}).pipe(
+						Effect.catchCause((cause) =>
+							Effect.sync(() => {
+								if (!controller.signal.aborted) publishFailureFn(cause);
+							}),
+						),
+					);
+					// A rendered bootstrap failure retains its exact session until actual route departure.
 					yield* Effect.never;
 				}),
 			),
@@ -161,6 +171,26 @@ export const useHostedGameController = ({
 			publishFailureFn,
 		],
 	);
+	const returnFromFailureFn = useCallback(async () => {
+		const controller = controllerRef.current;
+		const session = sessionRef.current;
+		const location = router.state.location;
+		if (controller === null || session === null) return;
+		const canReturnFn = () =>
+			!controller.signal.aborted &&
+			router.state.location === location &&
+			router.state.status !== "pending";
+		if (!canReturnFn()) return;
+		const exit = await RendererRuntime.runPromiseExit(session.discardFailedFx, {
+			signal: controller.signal,
+		});
+		if (!canReturnFn()) return;
+		if (Exit.isFailure(exit)) throw exit.cause;
+		await returnToMyFn();
+	}, [
+		router,
+		returnToMyFn,
+	]);
 
 	const resource = state.kind === "playing" ? state.resource : undefined;
 	const navigation = useMemo<GameMenuNavigation>(() => {
@@ -278,5 +308,6 @@ export const useHostedGameController = ({
 		state,
 		navigation,
 		startFn,
+		returnFromFailureFn,
 	};
 };

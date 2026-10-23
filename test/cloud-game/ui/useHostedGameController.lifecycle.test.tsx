@@ -28,6 +28,58 @@ vi.mock("../../../src/cloud-game/fx/resolveHostedGameEntryFx", () => ({
 Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
 
 it.each([
+	"return",
+	"back",
+	"replacement",
+] as const)("discards the exact failed bootstrap on %s before fresh B entry", async (departure) => {
+	const failure = new Error("A package read failed");
+	const navigationFailure = new Error("Hub navigation failed");
+	const returnToMyFn = vi
+		.fn()
+		.mockRejectedValueOnce(navigationFailure)
+		.mockResolvedValue(undefined);
+	const created: string[] = [];
+	const resourceB = makeResource({
+		packageId: "B",
+	});
+	const harness = createHarness((packageId) => {
+		created.push(packageId);
+		return packageId === "A" ? Effect.fail(failure) : Effect.succeed(resourceB);
+	});
+	runtimeEdge.runPromiseExitFn.mockImplementation(harness.runtime.runPromiseExit);
+	const route = await mountGameRouteFn(returnToMyFn, false);
+	try {
+		await vi.waitFor(async () => {
+			await act(async () => undefined);
+			expect(route.readControllerFn("A").state).toEqual({
+				kind: "failed",
+				error: failure,
+			});
+		});
+		if (departure === "return") {
+			await expect(route.readControllerFn("A").returnFromFailureFn()).rejects.toBe(
+				navigationFailure,
+			);
+			await route.readControllerFn("A").returnFromFailureFn();
+			expect(returnToMyFn).toHaveBeenCalledTimes(2);
+		} else if (departure === "back") {
+			await act(async () => route.router.history.back());
+			await vi.waitFor(() => expect(route.router.state.location.pathname).toBe("/my/hub"));
+			expect(returnToMyFn).not.toHaveBeenCalled();
+		}
+		await route.navigateToBFn();
+		await route.waitForPlayingFn("B");
+		expect(created).toEqual([
+			"A",
+			"B",
+		]);
+		expect(await harness.current()).toBe(resourceB);
+	} finally {
+		await route.unmountFn();
+	}
+});
+
+it.each([
 	[
 		"mixed failure",
 		Cause.combine(

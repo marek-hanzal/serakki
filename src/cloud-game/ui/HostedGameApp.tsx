@@ -51,7 +51,7 @@ const HostedGameSession = (props: useHostedGameController.Props & GameDocumentNa
 			({ error }) => (
 				<GameFailure
 					error={error}
-					returnToMyFn={props.returnToMyFn}
+					returnToMyFn={controller.returnFromFailureFn}
 					reloadFn={props.reloadFn}
 				/>
 			),

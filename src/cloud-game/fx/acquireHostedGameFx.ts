@@ -1,4 +1,5 @@
-import { Effect } from "effect";
+import { Effect, Option } from "effect";
+import { readExactCauseFailureFn } from "~/application-diagnostics/fn/readExactCauseFailureFn";
 import { GameEngineResourceFx } from "~/installed-game/service/GameEngineResourceFx";
 import { type InstalledGameEngineResource } from "~/installed-game/type/InstalledGameEngineResource";
 import { GameSaveBootstrapError } from "~/installed-game/error/GameSaveBootstrapError";
@@ -23,9 +24,14 @@ export const acquireHostedGameFx = Effect.fn("acquireHostedGameFx")(
 				}),
 			);
 			const resource = yield* acquireFx.pipe(
-				Effect.catch((error) => {
-					if (!newGame || !(error instanceof GameSaveBootstrapError))
-						return Effect.fail(error);
+				Effect.catchCause((cause) => {
+					const failure = readExactCauseFailureFn(cause);
+					if (
+						!newGame ||
+						Option.isNone(failure) ||
+						!(failure.value instanceof GameSaveBootstrapError)
+					)
+						return Effect.failCause(cause);
 					return service
 						.recoverFailedSaveFx({
 							packageId,
