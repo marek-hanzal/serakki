@@ -16,10 +16,12 @@ export const copyGameDirectoryFx = Effect.fn("copyGameDirectoryFx")(function* ({
 	const directory = yield* readGameDirectoryFx({
 		input,
 	});
-	yield* fileSystem.makeDirectory(output, {
-		recursive: true,
-	});
-	// Native copyFile cannot abort; join each accepted file before callers can clean up.
+	// Native mkdir/copyFile cannot abort; join each accepted mutation before callers clean up.
+	yield* fileSystem
+		.makeDirectory(output, {
+			recursive: true,
+		})
+		.pipe(Effect.uninterruptible);
 	for (const relative of [
 		"pack.json",
 		...directory.resources.map(readGameResourcePathFn),
