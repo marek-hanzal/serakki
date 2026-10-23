@@ -39,36 +39,52 @@ const canonicalLicenses = {
 } satisfies Readonly<Record<string, readonly string[]>>;
 
 const readPackageNoticeFilesFx = (root: string) =>
-	Effect.tryPromise({
-		try: async () => {
-			const files: string[] = [];
-			const directories = [
-				root,
-			];
-			while (directories.length > 0) {
-				const directory = directories.pop();
-				if (directory === undefined) break;
-				for (const entry of await readdir(directory, {
-					withFileTypes: true,
-				})) {
-					const path = join(directory, entry.name);
-					if (entry.isDirectory() && entry.name !== "node_modules")
-						directories.push(path);
-					if (
-						entry.isFile() &&
-						/^(?:licen[cs]e|copying|notice|patents)(?:[._-].*)?$/i.test(entry.name)
-					)
-						files.push(path);
-				}
+	Effect.gen(function* () {
+		const files: string[] = [];
+		const directories = [
+			root,
+		];
+		while (directories.length > 0) {
+			const directory = directories.pop();
+			if (directory === undefined) break;
+			// A cancelled discovery never queues the next directory or starts its file reads.
+			const entries = yield* Effect.tryPromise({
+				try: () =>
+					readdir(directory, {
+						withFileTypes: true,
+					}),
+				catch: (cause) => cause,
+			});
+			for (const entry of entries) {
+				const path = join(directory, entry.name);
+				if (entry.isDirectory() && entry.name !== "node_modules") directories.push(path);
+				if (
+					entry.isFile() &&
+					/^(?:licen[cs]e|copying|notice|patents)(?:[._-].*)?$/i.test(entry.name)
+				)
+					files.push(path);
 			}
-			return Promise.all(
-				files.sort().map(async (file) => ({
-					file,
-					text: await readFile(file, "utf8"),
-				})),
-			);
-		},
-		catch: (cause) => cause,
+		}
+		return yield* Effect.forEach(
+			files.sort(),
+			(file) =>
+				Effect.tryPromise({
+					try: (signal) =>
+						readFile(file, {
+							encoding: "utf8",
+							signal,
+						}),
+					catch: (cause) => cause,
+				}).pipe(
+					Effect.map((text) => ({
+						file,
+						text,
+					})),
+				),
+			{
+				concurrency: "unbounded",
+			},
+		);
 	});
 
 const readRootLicenseFallbackFx = (
@@ -76,59 +92,85 @@ const readRootLicenseFallbackFx = (
 	metadata: z.infer<typeof packageSchema>,
 	publicRoot: string,
 ) =>
-	Effect.tryPromise({
-		try: async () => {
-			const identity = `${metadata.name}@${metadata.version}`;
-			const canonical = Object.entries(canonicalLicenses).find(
-				([key]) => key === identity,
-			)?.[1];
-			if (canonical !== undefined)
-				return Promise.all(
-					canonical.map(async (name) => {
-						const text = await readFile(join(publicRoot, "licenses", name), "utf8");
-						if (!text.trim())
-							throw new Error(`Empty canonical license for ${identity}: ${name}.`);
-						return `--- public/licenses/${name} ---\n${text}`;
+	Effect.gen(function* () {
+		const identity = `${metadata.name}@${metadata.version}`;
+		const canonical = Object.entries(canonicalLicenses).find(([key]) => key === identity)?.[1];
+		if (canonical !== undefined)
+			return yield* Effect.forEach(
+				canonical,
+				(name) =>
+					Effect.tryPromise({
+						try: async (signal) => {
+							const text = await readFile(join(publicRoot, "licenses", name), {
+								encoding: "utf8",
+								signal,
+							});
+							if (!text.trim())
+								throw new Error(
+									`Empty canonical license for ${identity}: ${name}.`,
+								);
+							return `--- public/licenses/${name} ---\n${text}`;
+						},
+						catch: (cause) => cause,
 					}),
-				);
-			if (/^@(?:esbuild\/|rolldown\/binding-)/.test(metadata.name)) {
-				const owner = metadata.name.startsWith("@esbuild/") ? "esbuild" : "rolldown";
-				const ownerFile = createRequire(join(root, "package.json")).resolve(
-					`${owner}/package.json`,
-				);
-				const ownerMetadata = packageSchema.parse(
-					JSON.parse(await readFile(ownerFile, "utf8")),
-				);
-				if (ownerMetadata.version !== metadata.version)
-					throw new Error(
-						`License owner version mismatch for ${identity}: ${ownerMetadata.version}.`,
-					);
-				const file = join(
-					dirname(ownerFile),
-					owner === "esbuild" ? "LICENSE.md" : "LICENSE",
-				);
-				const text = await readFile(file, "utf8");
-				if (!text.trim())
-					throw new Error(`Empty license owner text for ${identity}: ${file}.`);
-				return [
-					`--- ${relative(resolve(), file).replaceAll("\\", "/")} (${owner}@${ownerMetadata.version}) ---\n${text}`,
-				];
-			}
-			throw new Error(
-				`Missing root license for ${identity}; supply public/licenses/dependency-supplements/${encodeURIComponent(metadata.name)}@${metadata.version}.txt.`,
+				{
+					concurrency: "unbounded",
+				},
 			);
-		},
-		catch: (cause) => cause,
+		return yield* Effect.tryPromise({
+			try: async (signal) => {
+				if (/^@(?:esbuild\/|rolldown\/binding-)/.test(metadata.name)) {
+					const owner = metadata.name.startsWith("@esbuild/") ? "esbuild" : "rolldown";
+					const ownerFile = createRequire(join(root, "package.json")).resolve(
+						`${owner}/package.json`,
+					);
+					const ownerMetadata = packageSchema.parse(
+						JSON.parse(
+							await readFile(ownerFile, {
+								encoding: "utf8",
+								signal,
+							}),
+						),
+					);
+					if (ownerMetadata.version !== metadata.version)
+						throw new Error(
+							`License owner version mismatch for ${identity}: ${ownerMetadata.version}.`,
+						);
+					const file = join(
+						dirname(ownerFile),
+						owner === "esbuild" ? "LICENSE.md" : "LICENSE",
+					);
+					const text = await readFile(file, {
+						encoding: "utf8",
+						signal,
+					});
+					if (!text.trim())
+						throw new Error(`Empty license owner text for ${identity}: ${file}.`);
+					return [
+						`--- ${relative(resolve(), file).replaceAll("\\", "/")} (${owner}@${ownerMetadata.version}) ---\n${text}`,
+					];
+				}
+				throw new Error(
+					`Missing root license for ${identity}; supply public/licenses/dependency-supplements/${encodeURIComponent(metadata.name)}@${metadata.version}.txt.`,
+				);
+			},
+			catch: (cause) => cause,
+		});
 	});
 
 const readPackageNoticesFx = (path: string, publicRoot: string, optional: boolean) =>
 	Effect.gen(function* () {
 		const root = resolve(path);
 		const metadata = yield* Effect.tryPromise({
-			try: async () => {
+			try: async (signal) => {
 				try {
 					return packageSchema.parse(
-						JSON.parse(await readFile(join(root, "package.json"), "utf8")),
+						JSON.parse(
+							await readFile(join(root, "package.json"), {
+								encoding: "utf8",
+								signal,
+							}),
+						),
 					);
 				} catch (cause) {
 					// Lockfiles retain optional packages for platforms not installed on this builder.
@@ -146,14 +188,15 @@ const readPackageNoticesFx = (path: string, publicRoot: string, optional: boolea
 		const sections: string[] = [];
 		const supplement = `dependency-supplements/${encodeURIComponent(metadata.name)}@${metadata.version}.txt`;
 		const supplementText = yield* Effect.tryPromise({
-			try: () =>
-				readFile(join(publicRoot, "licenses", supplement), "utf8").catch(
-					(cause: unknown) => {
-						if (cause instanceof Error && "code" in cause && cause.code === "ENOENT")
-							return undefined;
-						throw cause;
-					},
-				),
+			try: (signal) =>
+				readFile(join(publicRoot, "licenses", supplement), {
+					encoding: "utf8",
+					signal,
+				}).catch((cause: unknown) => {
+					if (cause instanceof Error && "code" in cause && cause.code === "ENOENT")
+						return undefined;
+					throw cause;
+				}),
 			catch: (cause) => cause,
 		});
 		const requiresSupplement = [
@@ -195,13 +238,27 @@ export const writeThirdPartyNoticesFx = Effect.fn("writeThirdPartyNoticesFx")(fu
 	publicRoot: string,
 ) {
 	const { lock, application } = yield* Effect.tryPromise({
-		try: async () => ({
-			lock: lockSchema.parse(JSON.parse(await readFile("package-lock.json", "utf8"))),
+		try: async (signal) => ({
+			lock: lockSchema.parse(
+				JSON.parse(
+					await readFile("package-lock.json", {
+						encoding: "utf8",
+						signal,
+					}),
+				),
+			),
 			application: z
 				.looseObject({
 					dependencies: z.record(z.string(), z.string()),
 				})
-				.parse(JSON.parse(await readFile("package.json", "utf8"))),
+				.parse(
+					JSON.parse(
+						await readFile("package.json", {
+							encoding: "utf8",
+							signal,
+						}),
+					),
+				),
 		}),
 		catch: (cause) => cause,
 	});
@@ -235,6 +292,7 @@ export const writeThirdPartyNoticesFx = Effect.fn("writeThirdPartyNoticesFx")(fu
 		if (leftKey === rightKey) return 0;
 		return leftKey < rightKey ? -1 : 1;
 	});
+	// The build retains this output until its accepted native write settles.
 	yield* Effect.tryPromise({
 		try: () =>
 			writeFile(
@@ -251,5 +309,5 @@ export const writeThirdPartyNoticesFx = Effect.fn("writeThirdPartyNoticesFx")(fu
 				].join("\n"),
 			),
 		catch: (cause) => cause,
-	});
+	}).pipe(Effect.uninterruptible);
 });
