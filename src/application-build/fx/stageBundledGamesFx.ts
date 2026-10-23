@@ -69,10 +69,14 @@ export const stageBundledGamesFx = Effect.fn("stageBundledGamesFx")(function* ({
 			});
 		}
 		const target = join(outputDirectory, "default");
-		yield* fileSystem.rename(pending, target);
+		// Join accepted publication I/O before cleanup; cancellation still stops the next slot.
+		yield* fileSystem.rename(pending, target).pipe(Effect.uninterruptible);
 		if (admitted.length > 0)
-			yield* fileSystem.makeDirectory(join(outputDirectory, "additional"));
-		for (const game of admitted) yield* fileSystem.rename(game.pending, game.target);
+			yield* fileSystem
+				.makeDirectory(join(outputDirectory, "additional"))
+				.pipe(Effect.uninterruptible);
+		for (const game of admitted)
+			yield* fileSystem.rename(game.pending, game.target).pipe(Effect.uninterruptible);
 		return target;
 	}).pipe(
 		Effect.onExit((exit) =>
