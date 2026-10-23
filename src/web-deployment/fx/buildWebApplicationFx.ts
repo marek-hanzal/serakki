@@ -1,6 +1,6 @@
 import { appendFile, mkdir, rm, writeFile } from "node:fs/promises";
 import { resolve } from "node:path";
-import { Console, Effect, Stream } from "effect";
+import { Console, Effect, Pull, Stream } from "effect";
 import * as ChildProcess from "effect/process/ChildProcess";
 import { prepareHostedPublicationFx } from "~/hosted-publication/fx/prepareHostedPublicationFx";
 import { prepareWebsiteFx } from "~/site-build/fx/prepareWebsiteFx";
@@ -16,12 +16,25 @@ const compileFx = (command: string, arguments_: readonly string[], logFile: stri
 				stdin: "ignore",
 				forceKillAfter: "2 seconds",
 			});
+			const pull = yield* Stream.toPull(child.all.pipe(Stream.decodeText));
 			const [, exitCode] = yield* Effect.all(
 				[
-					child.all.pipe(
-						Stream.decodeText,
-						Stream.tap((text) => Effect.tryPromise(() => appendFile(logFile, text))),
-						Stream.runForEach((text) => Console.error(text)),
+					// Keep append failures outside the stream's interruption-time recovery boundary.
+					Effect.uninterruptibleMask((restoreFx) =>
+						Effect.gen(function* () {
+							while (true) {
+								const texts = yield* Pull.catchDone(restoreFx(pull), () =>
+									Effect.succeed(undefined),
+								);
+								if (texts === undefined) return;
+								for (const text of texts) {
+									// Buffered text still needs admission before another append starts.
+									yield* restoreFx(Effect.void);
+									yield* Effect.tryPromise(() => appendFile(logFile, text));
+									yield* restoreFx(Console.error(text));
+								}
+							}
+						}),
 					),
 					child.exitCode,
 				],
