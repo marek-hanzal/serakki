@@ -25,7 +25,8 @@ export const SearchInput = forwardRef<HTMLInputElement, SearchInputProps>(
 				<button
 					data-action="clear search"
 					type="button"
-					className="absolute inset-y-0 right-0 grid w-12 cursor-pointer place-items-center rounded-r-lg border-y border-r border-transparent text-muted hover:border-line-strong hover:bg-surface-raised hover:text-foreground"
+					disabled={props.disabled}
+					className="absolute inset-y-0 right-0 grid w-12 cursor-pointer place-items-center rounded-r-lg border-y border-r border-transparent text-muted enabled:hover:border-line-strong enabled:hover:bg-surface-raised enabled:hover:text-foreground disabled:cursor-not-allowed"
 					title="Clear search"
 					onMouseDown={(event) => event.preventDefault()}
 					onClick={() => onValueChangeFn("")}
