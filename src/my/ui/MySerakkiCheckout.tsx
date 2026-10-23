@@ -1,5 +1,4 @@
 import { ArrowLeft } from "lucide-react";
-import { Link } from "@tanstack/react-router";
 import { useAtomSuspense } from "@effect/atom-react";
 import type { Effect } from "effect";
 import type { EntitlementError } from "~/entitlement/error/EntitlementError";
@@ -24,7 +23,7 @@ function CheckoutIntroduction() {
 	);
 }
 
-function PurchaseInfo() {
+function PurchaseInfo({ navigation }: { readonly navigation: useMyVisitNavigation.Output }) {
 	return (
 		<div
 			className="mt-5 space-y-3 border-t border-line pt-6 text-sm leading-relaxed text-muted"
@@ -40,19 +39,29 @@ function PurchaseInfo() {
 				under their applicable terms. Your statutory rights remain unchanged.
 			</p>
 			<p>
-				<Link
+				<LinkButtonLink
 					to="/legal/terms"
-					className="text-accent underline"
+					data-action="read checkout terms"
+					className="font-normal text-accent underline decoration-current underline-offset-auto hover:text-accent"
+					disabled={navigation.blocked}
+					onClick={(event) => {
+						if (!navigation.readAdmittedFn()) event.preventDefault();
+					}}
 				>
 					Terms of Service
-				</Link>
+				</LinkButtonLink>
 				{" · "}
-				<Link
+				<LinkButtonLink
 					to="/legal/license"
-					className="text-accent underline"
+					data-action="read checkout license"
+					className="font-normal text-accent underline decoration-current underline-offset-auto hover:text-accent"
+					disabled={navigation.blocked}
+					onClick={(event) => {
+						if (!navigation.readAdmittedFn()) event.preventDefault();
+					}}
 				>
 					EULA
-				</Link>
+				</LinkButtonLink>
 			</p>
 		</div>
 	);
@@ -94,13 +103,13 @@ function Offer({
 				>
 					Reload checkout
 				</LinkButtonLink>
-				<PurchaseInfo />
+				<PurchaseInfo navigation={navigation} />
 			</div>
 		);
 	return (
 		<Checkout
 			introduction={<CheckoutIntroduction />}
-			details={<PurchaseInfo />}
+			details={<PurchaseInfo navigation={navigation} />}
 			catalog={catalog}
 			product={product}
 			onCompleteFx={onCompleteFx}
@@ -155,7 +164,7 @@ export function MySerakkiCheckout({
 							initialCommand="refresh"
 							onCompleteFx={onCompleteFx}
 						/>
-						<PurchaseInfo />
+						<PurchaseInfo navigation={navigation} />
 					</div>
 				) : (
 					<Offer

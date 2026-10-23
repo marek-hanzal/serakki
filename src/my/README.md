@@ -321,8 +321,8 @@ orders only offer access refresh and never repeat payment.
 [`/my/serakki/checkout`](../@routes/my/serakki/checkout.tsx) admits the account and
 redirects existing runtime owners to Home. [`MySerakkiCheckout`](ui/MySerakkiCheckout.tsx)
 uses MyGameLayout and the single published EUR offer. Its
-custom Back and unavailable-offer Reload borrow the same Router visit guard:
-pending departure rejects them synchronously, and native Back restores the same
+custom Back, unavailable-offer Reload and Terms/License links borrow the same
+Router visit guard: pending departure rejects them synchronously, and native Back restores the same
 retained Checkout without recreating accepted payment or reconciliation work.
 Reload remains a native document navigation and is readmitted after Back. Its short
 purchase information distinguishes the desktop licence from supplementary hosting,
