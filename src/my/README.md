@@ -320,7 +320,10 @@ provider opening offers a fresh attempt with the exact accepted consent; confirm
 orders only offer access refresh and never repeat payment.
 [`/my/serakki/checkout`](../@routes/my/serakki/checkout.tsx) admits the account and
 redirects existing runtime owners to Home. [`MySerakkiCheckout`](ui/MySerakkiCheckout.tsx)
-uses MyGameLayout and the single published EUR offer. Its short
+uses MyGameLayout and the single published EUR offer. Its
+custom Back borrows the current Router visit guard: pending departure rejects it
+synchronously, and native Back restores the same retained Checkout without
+recreating accepted payment or reconciliation work. Its short
 purchase information distinguishes the desktop licence from supplementary hosting,
 links Terms and the Application Licence, and preserves provider terms and statutory
 rights. Paid checkout requires an initially unchecked immediate-supply acknowledgment

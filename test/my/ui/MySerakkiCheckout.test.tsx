@@ -141,6 +141,8 @@ async function returnFromPendingHubFn(fixture: Awaited<ReturnType<typeof mountPa
 	const departing = Promise.withResolvers<void>();
 	const visit = fixture.router.state.location;
 	const page = fixture.element.querySelector('[data-ui="MySerakkiCheckout"]');
+	const offer = fixture.element.querySelector('[data-action="return to serakki offer"]');
+	if (!(offer instanceof HTMLAnchorElement)) throw new Error("Missing Checkout Back");
 	expect(typeof visit.state.__TSR_key).toBe("string");
 	expect(page).not.toBeNull();
 	const hub = fixture.router.routesById["/my/hub"];
@@ -157,14 +159,20 @@ async function returnFromPendingHubFn(fixture: Awaited<ReturnType<typeof mountPa
 			void fixture.router.navigate({
 				to: "/my/hub",
 			});
+			offer.click();
 		});
 		await vi.waitFor(() => expect(fixture.router.state.status).toBe("pending"));
 		expect(fixture.router.state.location.pathname).toBe("/my/hub");
+		expect(offer.dataset.uiDisabled).toBe("true");
 		await act(async () => fixture.router.history.back());
 		await vi.waitFor(() => expect(fixture.router.state.status).toBe("idle"));
 		expect(fixture.router.state.location).not.toBe(visit);
 		expect(fixture.router.state.location.state.__TSR_key).toBe(visit.state.__TSR_key);
 		expect(fixture.element.querySelector('[data-ui="MySerakkiCheckout"]')).toBe(page);
+		expect(fixture.element.querySelector('[data-action="return to serakki offer"]')).toBe(
+			offer,
+		);
+		expect(offer.dataset.uiDisabled).toBe("false");
 	} finally {
 		departing.resolve();
 		hub.options.loader = undefined;

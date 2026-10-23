@@ -9,6 +9,7 @@ import type { MyCatalog } from "../service/MyCatalog";
 import { MyGameLayout } from "./MyGameLayout";
 import { Checkout } from "./Checkout";
 import { CheckoutPayment } from "./CheckoutPayment";
+import { useMyVisitNavigation } from "./useMyVisitNavigation";
 
 function CheckoutIntroduction() {
 	return (
@@ -114,6 +115,7 @@ export function MySerakkiCheckout({
 	readonly onCompleteFx: Effect.Effect<void, EntitlementError>;
 	readonly onConfirmedFx: Effect.Effect<void>;
 }) {
+	const navigation = useMyVisitNavigation();
 	return (
 		<MyGameLayout
 			edition="serakki"
@@ -124,6 +126,10 @@ export function MySerakkiCheckout({
 					preload={false}
 					data-action="return to serakki offer"
 					className="inline-flex items-center gap-2 justify-self-start text-sm"
+					disabled={navigation.blocked}
+					onClick={(event) => {
+						if (!navigation.readAdmittedFn()) event.preventDefault();
+					}}
 				>
 					<ArrowLeft className="size-4" /> Serakki
 				</LinkButtonLink>

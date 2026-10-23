@@ -64,10 +64,13 @@ vi.mock("~/my/ui/MyGameLayout", () => ({
 	MyGameLayout: ({
 		children,
 		intro,
+		back,
 	}: PropsWithChildren<{
 		readonly intro?: ReactNode;
+		readonly back?: ReactNode;
 	}>) => (
 		<>
+			{back}
 			{intro}
 			{children}
 		</>
