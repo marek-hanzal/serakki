@@ -4,7 +4,6 @@ import type { StudioProjectBuildSchema } from "~/studio-build/schema/StudioProje
 import { readMajorFn as readGameVersionMajorFn } from "~/game-version/fn/readMajorFn";
 
 interface StudioBuildInstallPlan {
-	readonly action: "install" | "update";
 	readonly confirmation?: StudioBuildMajorUpdateConfirmation;
 	readonly expectedCurrent: Pick<
 		GameDirectoryDescriptor,
@@ -25,7 +24,6 @@ export const readStudioBuildInstallPlanFn = ({
 	const installed = games.find(({ packageId }) => packageId === artifact.projectId);
 	if (installed === undefined) {
 		return {
-			action: "install",
 			confirmation: undefined,
 			expectedCurrent: null,
 		} satisfies StudioBuildInstallPlan;
@@ -33,7 +31,6 @@ export const readStudioBuildInstallPlanFn = ({
 	const installedVersion = readGameVersionMajorFn(installed.version);
 	const nextVersion = readGameVersionMajorFn(artifact.version);
 	return {
-		action: "update",
 		expectedCurrent: {
 			packageId: installed.packageId,
 			contentHash: installed.contentHash,

@@ -1,6 +1,5 @@
 import { useStudioFormNavigation } from "~/authoring-shell/ui/useStudioFormNavigation";
 import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
-import type { StudioBuildMajorUpdateConfirmation } from "~/studio-build/type/StudioBuildMajorUpdateConfirmation";
 import type { StudioProjectBuildSchema } from "~/studio-build/schema/StudioProjectBuildSchema";
 import { useStudioProject } from "~/authoring-session/ui/useStudioProject";
 import type { GameDiagnosticSchema } from "~/game-config-diagnostic/schema/GameDiagnosticSchema";
@@ -28,14 +27,10 @@ export namespace useStudioBuildController {
 		readonly buildPending: boolean;
 		readonly buildStatus: StudioBuildStatus;
 		readonly canBuild: boolean;
-		readonly cancelInstallFn: () => void;
-		readonly confirmInstallFn: () => void;
 		readonly dismissValidationFn: () => void;
 		readonly diagnostics: ReadonlyArray<GameDiagnosticSchema.Type>;
-		readonly installAction: "install" | "update";
 		readonly installArtifactFn: () => void;
 		readonly installAvailable: boolean;
-		readonly installConfirmation?: StudioBuildMajorUpdateConfirmation;
 		readonly installError?: string;
 		readonly installPending: boolean;
 		readonly installedPackageId?: string;
@@ -142,22 +137,14 @@ export const useStudioBuildController = (): useStudioBuildController.Output => {
 		buildPending: artifactController.buildPending,
 		buildStatus: artifactController.buildStatus,
 		canBuild,
-		cancelInstallFn: () => {
-			if (canActFn()) installController.cancelInstallFn();
-		},
-		confirmInstallFn: () => {
-			if (canActFn()) installController.confirmInstallFn();
-		},
 		dismissValidationFn: () => {
 			if (canActFn()) artifactController.dismissValidationFn();
 		},
 		diagnostics: artifactController.diagnostics,
-		installAction: installController.installAction,
 		installArtifactFn: () => {
 			if (canActFn()) installController.installArtifactFn();
 		},
 		installAvailable: installController.installAvailable,
-		installConfirmation: installController.installConfirmation,
 		installError: installController.installError,
 		installPending: installController.installPending,
 		installedPackageId: installController.installedPackageId,

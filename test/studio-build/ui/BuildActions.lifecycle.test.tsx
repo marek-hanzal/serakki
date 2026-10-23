@@ -95,48 +95,50 @@ it.each([
 	},
 );
 
-it("retires major confirmation with its artifact instead of reviving it after Refresh", async () => {
-	await host.resetFn([
-		descriptorFn(),
-	]);
+it("rereads availability on entry and focus, accepting an older copy and reoffering Install after removal", async () => {
 	probe = await mountActionsFn();
 	const f = probe;
-	await act(async () => f.readFn().install.installArtifactFn());
 	const old = f.readFn().install;
-	expect(old.installConfirmation).toBeDefined();
-	await f.renderFn();
+	expect(old.installAvailable).toBe(true);
+	host.setGamesFn([
+		descriptorFn(),
+	]);
+	await f.renderFn(undefined, false);
 	await f.renderFn(artifact);
-	expect(f.readFn().install.installConfirmation).toBeUndefined();
-	await act(async () => old.confirmInstallFn());
+	expect(f.readFn().install.installAvailable).toBe(false);
+	expect(f.readFn().install.installedPackageId).toBe(artifact.projectId);
+	await act(async () => old.installArtifactFn());
 	expect(host.installFx).not.toHaveBeenCalled();
-});
 
-it("rejects retained confirm/cancel from an earlier dialog for the same artifact", async () => {
-	await host.resetFn([
+	const present = f.readFn().install;
+	host.setGamesFn([]);
+	await act(async () => window.dispatchEvent(new Event("focus")));
+	expect(f.readFn().install.installedPackageId).toBeUndefined();
+	expect(f.readFn().install.installAvailable).toBe(true);
+	const missing = f.readFn().install;
+	host.setGamesFn([
 		descriptorFn(),
 	]);
-	probe = await mountActionsFn();
-	const f = probe;
-	await act(async () => f.readFn().install.installArtifactFn());
-	const first = f.readFn().install;
-	await act(async () => first.cancelInstallFn());
-	await act(async () => f.readFn().install.installArtifactFn());
-	const second = f.readFn().install;
-	expect(second.installConfirmation).toBeDefined();
-	await act(async () => {
-		first.cancelInstallFn();
-		first.confirmInstallFn();
-	});
-	expect(f.readFn().install.installConfirmation).toBe(second.installConfirmation);
+	await act(async () => window.dispatchEvent(new Event("focus")));
+	await act(async () => missing.installArtifactFn());
 	expect(host.installFx).not.toHaveBeenCalled();
-	await act(async () => second.confirmInstallFn());
-	await vi.waitFor(() => expect(host.installFx).toHaveBeenCalledTimes(1));
+	expect(f.readFn().install.installAvailable).toBe(false);
+	host.setGamesFn([]);
+	await act(async () => window.dispatchEvent(new Event("focus")));
+	await act(async () => f.readFn().install.installArtifactFn());
+	expect(host.installFx).toHaveBeenCalledOnce();
+	expect(f.readFn().install.installAvailable).toBe(false);
+	expect(f.readFn().install.installedPackageId).toBe(artifact.projectId);
+	await act(async () => present.installArtifactFn());
+	expect(host.installFx).toHaveBeenCalledOnce();
+
+	host.setGamesFn([]);
+	await act(async () => window.dispatchEvent(new Event("focus")));
+	expect(f.readFn().install.installAvailable).toBe(true);
+	expect(f.readFn().install.installedPackageId).toBeUndefined();
 });
 
-it("joins cancelled Save cleanup and admitted Install after retirement without publishing into the successor artifact", async () => {
-	await host.resetFn([
-		descriptorFn(),
-	]);
+it("joins retired Save/Install settlement while the successor observes only authoritative catalog availability", async () => {
 	const release = Deferred.makeUnsafe<void>();
 	const exportSettled = vi.fn();
 	const installSettled = vi.fn();
@@ -181,11 +183,8 @@ it("joins cancelled Save cleanup and admitted Install after retirement without p
 			initial.save.saveArtifactFn();
 			initial.install.installArtifactFn();
 		});
-		const confirmation = f.readFn().install;
 		await act(async () => {
-			confirmation.confirmInstallFn();
-			confirmation.confirmInstallFn();
-			confirmation.cancelInstallFn();
+			initial.install.installArtifactFn();
 		});
 		expect(host.saveFx).toHaveBeenCalledTimes(1);
 		expect(pickerFn).toHaveBeenCalledTimes(1);
@@ -193,7 +192,6 @@ it("joins cancelled Save cleanup and admitted Install after retirement without p
 		if (request === undefined) throw new Error("Missing Save request");
 		expect(request.signal.aborted).toBe(false);
 		expect(host.installFx).toHaveBeenCalledTimes(1);
-		expect(f.readFn().install.installConfirmation).toBe(confirmation.installConfirmation);
 		await f.renderFn(undefined, false);
 		expect(request.signal.aborted).toBe(true);
 		expect(initial.save.savePendingFn()).toBe(true);
@@ -221,8 +219,8 @@ it("joins cancelled Save cleanup and admitted Install after retirement without p
 		expect(f.readFn().save.saveState).toEqual({
 			type: "idle",
 		});
-		expect(f.readFn().install.installedPackageId).toBeUndefined();
-		expect(f.readFn().install.installConfirmation).toBeUndefined();
+		expect(f.readFn().install.installedPackageId).toBe(artifact.projectId);
+		expect(f.readFn().install.installAvailable).toBe(false);
 	} finally {
 		await act(async () => {
 			Effect.runSync(Deferred.succeed(release, undefined));

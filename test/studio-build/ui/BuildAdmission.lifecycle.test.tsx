@@ -10,8 +10,6 @@ const actions = vi.hoisted(() => ({
 	build: vi.fn(),
 	save: vi.fn(),
 	install: vi.fn(),
-	confirm: vi.fn(),
-	cancel: vi.fn(),
 	dismiss: vi.fn(),
 	reset: vi.fn(),
 }));
@@ -32,8 +30,6 @@ vi.mock("~/studio-build/ui/useStudioBuildSaveController", () => ({
 vi.mock("~/studio-build/ui/useStudioBuildInstallController", () => ({
 	useStudioBuildInstallController: () => ({
 		installArtifactFn: actions.install,
-		confirmInstallFn: actions.confirm,
-		cancelInstallFn: actions.cancel,
 		installPendingFn: () => false,
 	}),
 }));
@@ -55,8 +51,6 @@ const invokeFn = (
 	c.buildFn();
 	c.saveArtifactFn();
 	c.installArtifactFn();
-	c.confirmInstallFn();
-	c.cancelInstallFn();
 	c.dismissValidationFn();
 	c.resetFn();
 	c.setMajorFn(7);

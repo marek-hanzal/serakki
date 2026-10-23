@@ -73,7 +73,19 @@ export const createHostFn = async () => {
 	const catalog = Effect.runSync(
 		createGameDirectoryCatalogFx({
 			listFx: Effect.sync(() => games),
-			installFx: (request) => installFx(request),
+			installFx: (request) =>
+				installFx(request).pipe(
+					Effect.tap((installed) =>
+						Effect.sync(() => {
+							games = [
+								...games.filter(
+									({ packageId }) => packageId !== installed.packageId,
+								),
+								installed,
+							];
+						}),
+					),
+				),
 		}).pipe(Effect.provideService(GameDirectoryStorage, UnusedGameDirectoryStorage)),
 	);
 	Effect.runSync(RendererRuntime.installFx(Layer.succeed(GameDirectoryCatalog, catalog)));
@@ -81,6 +93,9 @@ export const createHostFn = async () => {
 	return {
 		saveFx,
 		installFx,
+		setGamesFn: (available: ReadonlyArray<GameDirectoryDescriptor>) => {
+			games = available;
+		},
 		resetFn: async (installed: ReadonlyArray<GameDirectoryDescriptor> = []) => {
 			games = installed;
 			saveFx.mockReset().mockReturnValue(

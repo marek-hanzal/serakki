@@ -328,6 +328,9 @@ it.each([
 				),
 			);
 			await f.buildFn();
+			await act(async () =>
+				vi.waitFor(() => expect(f.readControllerFn().installAvailable).toBe(true)),
+			);
 			const controller = f.readControllerFn();
 			const initial = RendererAtomRegistry.get(BuildCommandAtoms.build(f.project.projectId));
 			await act(async () => {

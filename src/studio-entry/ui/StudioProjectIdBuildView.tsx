@@ -4,13 +4,12 @@ import { useStudioEntry } from "~/studio-entry/ui/useStudioEntry";
 import { Effect, Option } from "effect";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import { StudioBuildRepository } from "~/studio-build/service/StudioBuildRepository";
-import { Download, PackageCheck, PackagePlus, RotateCcw } from "lucide-react";
+import { Download, PackagePlus, RotateCcw } from "lucide-react";
 import { SerakkiAppVersion } from "~shared/SerakkiAppMetadata";
 import { StudioHistoryBackButton } from "~/authoring-shell/ui/StudioHistoryBackButton";
 import { StudioPageHelp } from "~/authoring-shell/ui/StudioPageHelp";
 import { StudioSectionNavigation } from "~/authoring-shell/ui/StudioSectionNavigation";
 import { StudioSectionPage } from "~/authoring-shell/ui/StudioSectionPage";
-import { StudioBuildMajorUpdateDialog } from "~/studio-build/ui/StudioBuildMajorUpdateDialog";
 import { StudioBuildStatus } from "~/studio-build/ui/StudioBuildStatus";
 import { StudioBuildValidation } from "~/studio-build/ui/StudioBuildValidation";
 import { useStudioBuildController } from "~/studio-build/ui/useStudioBuildController";
@@ -28,7 +27,6 @@ const StudioBuildContent = () => {
 	const controller = useStudioBuildController();
 	const outputVersion =
 		controller.artifact?.version ?? formatVersionFn(controller.project.version);
-	const InstallIcon = controller.installAction === "update" ? PackageCheck : PackagePlus;
 	const artifactSummary =
 		controller.artifact === undefined
 			? undefined
@@ -47,27 +45,20 @@ const StudioBuildContent = () => {
 			<div className="flex items-center justify-center gap-8">
 				{controller.artifact === undefined ? null : (
 					<>
-						{controller.artifact.contentHash === undefined ? null : (
+						{controller.artifact.contentHash !== undefined &&
+						(controller.installAvailable || controller.installPending) ? (
 							<PrimaryButton
-								data-action={
-									controller.installAction === "update"
-										? "update game"
-										: "install game"
-								}
+								data-action="install game"
 								className="gap-2 whitespace-nowrap"
 								data-ui="StudioBuildInstall"
 								disabled={controller.installPending || !controller.installAvailable}
 								cursorIntent={controller.installPending ? "progress" : undefined}
 								onClick={controller.installArtifactFn}
 							>
-								<InstallIcon className="size-4" />
-								<Tx
-									label={
-										controller.installAction === "update" ? "Update" : "Install"
-									}
-								/>
+								<PackagePlus className="size-4" />
+								<Tx label="Install" />
 							</PrimaryButton>
-						)}
+						) : null}
 						{
 							<LinkButton
 								data-action="save game build as"
@@ -231,15 +222,6 @@ const StudioBuildContent = () => {
 					onCancelFn={controller.cancelSaveFn}
 					onCloseFn={controller.closeSaveFn}
 				/>
-				{controller.installConfirmation === undefined ? null : (
-					<StudioBuildMajorUpdateDialog
-						confirmation={controller.installConfirmation}
-						error={controller.installError}
-						pending={controller.installPending}
-						onCancelFn={controller.cancelInstallFn}
-						onConfirmFn={controller.confirmInstallFn}
-					/>
-				)}
 			</section>
 		</StudioSectionPage>
 	);

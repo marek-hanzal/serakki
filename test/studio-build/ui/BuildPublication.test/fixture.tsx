@@ -105,6 +105,9 @@ export const createFixtureFn = async (projectId: string) => {
 	Object.defineProperty(window, "serakki", {
 		configurable: true,
 		value: {
+			directory: {
+				listFn: async () => [],
+			},
 			lifecycle: {
 				readTickTimeFn: async () => 0,
 			},

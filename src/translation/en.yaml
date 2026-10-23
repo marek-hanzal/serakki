@@ -237,11 +237,9 @@ Build help:
 
     1. Choose **Major**, **Minor** and an optional **Suffix**.
     2. Fix any errors that link back into the Studio.
-    3. Use **Install** or **Update**, or **Save as…** to save the built game to another folder. **Reset** clears the result and brings back the version controls. The **Export** workspace saves an editable Studio project.
+    3. Use **Install** to make the game available in the launcher, or **Save as…** to save it to another folder. Install is hidden while a game with the same ID is available; later Builds update the project’s build folder directly. **Reset** clears the result and brings back the version controls. The **Export** workspace saves an editable Studio project.
 
     Increase **Major** only when older saves should stop working. Build settings do not change the live Studio Board.
-Build major update warning:
-  value: Installing this update keeps the current save for now. **The next launch cannot load it** because the major versions differ. To continue playing, you will need to **permanently delete this package’s saved progress**.
 Build ready description:
   value: Bring your project to life. We’ll check it over and turn it into a game you can **play and share**.
 Build stale description:
@@ -620,8 +618,6 @@ Install:
   value: Install
 Installed as:
   value: Installed as
-Installed version:
-  value: Installed version
 Intensity:
   value: Intensity
 Interval:
@@ -1099,8 +1095,6 @@ New item:
   value: New item
 New template:
   value: New template
-New version:
-  value: New version
 No:
   value: No
 No Interval configured:
@@ -1883,10 +1877,6 @@ Unused:
   value: Unused
 Update:
   value: Update
-Update across major versions?:
-  value: Update across major versions?
-Update package:
-  value: Update package
 Usage:
   value: Usage
 Use:
