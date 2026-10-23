@@ -1,13 +1,13 @@
 import { RegistryContext, useAtom } from "@effect/atom-react";
 import * as Atom from "effect/reactivity/Atom";
-import { useCallback, useContext, useLayoutEffect, useMemo, useState } from "react";
-import { useRouter, useRouterState } from "@tanstack/react-router";
+import { useCallback, useContext, useLayoutEffect, useMemo } from "react";
 import { useAtomSuspense } from "@effect/atom-react";
 import { Effect } from "effect";
 import type { PackCatalogSchema } from "~/pack-catalog/schema/PackCatalogSchema";
 import type { MyCatalog } from "../service/MyCatalog";
 import type { EntitlementSchema } from "~/entitlement/schema/EntitlementSchema";
 import { MyCatalogAtom } from "../atom/MyCatalogAtom";
+import { useMyHomeNavigation } from "./useMyHomeNavigation";
 
 export namespace useMyCatalogController {
 	export interface Props {
@@ -50,12 +50,7 @@ export const useMyCatalogController = ({
 }: useMyCatalogController.Props): useMyCatalogController.Output => {
 	const atom = MyCatalogAtom(catalog);
 	const registry = useContext(RegistryContext);
-	const router = useRouter();
-	const [visitKey] = useState(() => router.state.location.state.__TSR_key);
-	const navigationBlocked = useRouterState({
-		select: (state) =>
-			state.status === "pending" || state.location.state.__TSR_key !== visitKey,
-	});
+	const navigation = useMyHomeNavigation();
 	const admission = useMemo(
 		() => ({
 			active: false,
@@ -75,14 +70,10 @@ export const useMyCatalogController = ({
 	]);
 	// Admission reads the Router synchronously; its projection must not retire an accepted refresh.
 	const readAdmittedFn = useCallback(
-		() =>
-			admission.active &&
-			router.state.status !== "pending" &&
-			router.state.location.state.__TSR_key === visitKey,
+		() => admission.active && navigation.readAdmittedFn(),
 		[
 			admission,
-			router,
-			visitKey,
+			navigation.readAdmittedFn,
 		],
 	);
 	const refreshAtom = useMemo(
@@ -153,9 +144,9 @@ export const useMyCatalogController = ({
 	const errors = sources.filter((source) => source.status === "error");
 	return {
 		refreshing: refreshResult.waiting,
-		navigationBlocked,
+		navigationBlocked: navigation.blocked,
 		readNavigationAdmittedFn: readAdmittedFn,
-		retryBlocked: navigationBlocked || refreshResult.waiting,
+		retryBlocked: navigation.blocked || refreshResult.waiting,
 		refreshFailed: refreshResult._tag === "Failure" && !refreshResult.waiting,
 		games,
 		entitlements,

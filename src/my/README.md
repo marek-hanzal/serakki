@@ -211,7 +211,12 @@ ready. No additional purchase email is sent by this flow.
 `serakki-mini` Game without preloading it. Its Serakki invitation projects the same
 entitlements accepted by Mini admission: runtime `serakki` links to the Serakki
 collection, and its absence links to the Serakki offer. No second ownership read
-or public catalog acquisition is added. Both product homes share
+or public catalog acquisition is added. Both cards borrow
+[`useMyHomeNavigation`](ui/useMyHomeNavigation.ts): only their mounted native
+history entry may navigate while the Router is idle. Native Back restores the
+retained Home; a retired frame cannot reclaim it. Catalog and Workshop admission
+compose this same guard without replacing their command settlement owners.
+Both product homes share
 [`MyDiscordCard`](ui/MyDiscordCard.tsx), the public site's Discord invitation;
 Serakki places it after the published packs in the same three-column grid. An exact
 `studio` grant from the same mounted entitlement snapshot inserts a Studio card

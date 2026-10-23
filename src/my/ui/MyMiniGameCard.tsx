@@ -1,9 +1,17 @@
 import { Play } from "lucide-react";
 import { ArtworkCardLink } from "~/ui/ui/ArtworkCardLink";
+import { readDataUiFn } from "~/ui/fn/readDataUiFn";
+import type { useMyHomeNavigation } from "./useMyHomeNavigation";
 
-export function MyMiniGameCard() {
+export function MyMiniGameCard({ blocked, readAdmittedFn }: useMyHomeNavigation.Output) {
 	return (
 		<ArtworkCardLink
+			{...readDataUiFn({
+				dataUi: "MyMiniGameCard",
+				state: {
+					disabled: blocked,
+				},
+			})}
 			data-action="play mini"
 			to="/my/game/$packageId/board"
 			params={{
@@ -11,7 +19,10 @@ export function MyMiniGameCard() {
 			}}
 			search={{}}
 			preload={false}
-			className="hover:border-accent"
+			onClick={(event) => {
+				if (!readAdmittedFn()) event.preventDefault();
+			}}
+			className="hover:border-accent data-[ui-disabled=true]:cursor-not-allowed data-[ui-disabled=true]:opacity-60"
 			label="Serakki Mini"
 			description="Your next discovery is waiting."
 			artwork={

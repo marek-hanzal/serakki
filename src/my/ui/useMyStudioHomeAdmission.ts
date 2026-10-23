@@ -1,5 +1,5 @@
-import { useRouter, useRouterState } from "@tanstack/react-router";
-import { useCallback, useState } from "react";
+import { useCallback } from "react";
+import { useMyHomeNavigation } from "./useMyHomeNavigation";
 
 export namespace useMyStudioHomeAdmission {
 	export interface Props {
@@ -18,25 +18,16 @@ export const useMyStudioHomeAdmission = ({
 	blocked,
 	readBlockedFn,
 }: useMyStudioHomeAdmission.Props): useMyStudioHomeAdmission.Output => {
-	const router = useRouter();
-	const [visitKey] = useState(() => router.state.location.state.__TSR_key);
-	const navigationBlocked = useRouterState({
-		select: (state) =>
-			state.status === "pending" || state.location.state.__TSR_key !== visitKey,
-	});
+	const navigation = useMyHomeNavigation();
 	const readAdmissionBlockedFn = useCallback(
-		() =>
-			router.state.status === "pending" ||
-			router.state.location.state.__TSR_key !== visitKey ||
-			readBlockedFn(),
+		() => !navigation.readAdmittedFn() || readBlockedFn(),
 		[
-			router,
-			visitKey,
+			navigation.readAdmittedFn,
 			readBlockedFn,
 		],
 	);
 	return {
-		blocked: blocked || navigationBlocked,
+		blocked: blocked || navigation.blocked,
 		readBlockedFn: readAdmissionBlockedFn,
 	};
 };

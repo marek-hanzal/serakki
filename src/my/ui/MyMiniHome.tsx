@@ -6,6 +6,8 @@ import { MyDiscordCard } from "./MyDiscordCard";
 import { MyGameLayout } from "./MyGameLayout";
 import { MyMiniGameCard } from "./MyMiniGameCard";
 import { readConfiguredOfferFn } from "~/stripe/fn/readConfiguredOfferFn";
+import { readDataUiFn } from "~/ui/fn/readDataUiFn";
+import { useMyHomeNavigation } from "./useMyHomeNavigation";
 
 /** The handwritten Mini entry selects its exact Game; downloads retain fresh server admission. */
 export function MyMiniHome({
@@ -15,6 +17,7 @@ export function MyMiniHome({
 	readonly hasSerakki: boolean;
 	readonly hasDesktopAccess: boolean;
 }) {
+	const navigation = useMyHomeNavigation();
 	const offer = readConfiguredOfferFn("serakki");
 	const offerCaption = offer === undefined ? "Currently unavailable" : "See what’s inside";
 	return (
@@ -35,12 +38,24 @@ export function MyMiniHome({
 					</h1>
 				</header>
 				<div className="grid grid-cols-3 gap-5">
-					<MyMiniGameCard />
+					<MyMiniGameCard
+						blocked={navigation.blocked}
+						readAdmittedFn={navigation.readAdmittedFn}
+					/>
 					<ArtworkCardLink
+						{...readDataUiFn({
+							dataUi: "MyMiniSerakkiCard",
+							state: {
+								disabled: navigation.blocked,
+							},
+						})}
 						data-action={hasSerakki ? "open serakki home" : "get serakki"}
 						to={hasSerakki ? "/my/serakki/home" : "/my/serakki/claim"}
 						preload={false}
-						className="hover:border-accent"
+						onClick={(event) => {
+							if (!navigation.readAdmittedFn()) event.preventDefault();
+						}}
+						className="hover:border-accent data-[ui-disabled=true]:cursor-not-allowed data-[ui-disabled=true]:opacity-60"
 						label={hasSerakki ? "Your Serakki games" : "Go further"}
 						description={hasSerakki ? "Your next world is ready." : offerCaption}
 						artwork={

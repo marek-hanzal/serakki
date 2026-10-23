@@ -10,6 +10,8 @@ import { act, Suspense } from "react";
 import { RegistryContext } from "@effect/atom-react";
 import * as AtomRegistry from "effect/reactivity/AtomRegistry";
 import { MySerakkiHome } from "~/my/ui/MySerakkiHome";
+import { MyMiniHome } from "~/my/ui/MyMiniHome";
+import { Route as MiniHomeRoute } from "~/@routes/my/mini/home";
 import { createRoot } from "react-dom/client";
 import { vi } from "vitest";
 import { createSerakkiRouterFx } from "~/application-shell/fx/createSerakkiRouterFx";
@@ -149,6 +151,19 @@ export async function mountEntryFn(path = "/my/hub") {
 				<MySerakkiHome catalog={catalog} />
 			</Suspense>
 		),
+	});
+	router.routesById["/my/mini/home"].update({
+		component: () => {
+			const { entitlements } = MiniHomeRoute.useRouteContext();
+			return (
+				<MyMiniHome
+					hasSerakki={entitlements.some(({ feature }) => feature === "serakki")}
+					hasDesktopAccess={entitlements.some(
+						({ feature }) => feature === "desktop-mini",
+					)}
+				/>
+			);
+		},
 	});
 	router.update({
 		context: {

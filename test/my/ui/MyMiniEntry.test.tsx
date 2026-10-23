@@ -34,6 +34,55 @@ vi.mock("~/site-shell/ui/SiteShell", () => ({
 
 Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
 
+it("keeps Mini Home cards from replacing a pending departure and restores them after native Back", async () => {
+	for (const action of [
+		"play mini",
+		"get serakki",
+	]) {
+		rpc.readFn.mockReset().mockResolvedValue([
+			{
+				product: "mini",
+				code: "mini",
+				feature: "mini",
+			},
+		]);
+		const fixture = await mountEntryFn("/my/mini/home");
+		const departure = Promise.withResolvers<void>();
+		const profileLoaderFn = fixture.router.routesById["/my/profile"].options.loader;
+		fixture.router.routesById["/my/profile"].options.loader = () => departure.promise;
+		try {
+			const link = fixture.container.querySelector(`[data-action="${action}"]`);
+			if (!(link instanceof HTMLAnchorElement)) throw new Error("Mini Home card is missing.");
+			await act(() => {
+				void fixture.router.navigate({
+					to: "/my/profile",
+				});
+				link.click();
+			});
+			expect(fixture.router.state.location.pathname).toBe("/my/profile");
+			expect(fixture.router.state.status).toBe("pending");
+			expect(fixture.enterGameFn).not.toHaveBeenCalled();
+			expect(link.dataset.uiDisabled).toBe("true");
+			await act(() => fixture.router.history.back());
+			await vi.waitFor(() => expect(fixture.router.state.status).toBe("idle"));
+			expect(fixture.container.querySelector(`[data-action="${action}"]`)).toBe(link);
+			expect(link.dataset.uiDisabled).toBe("false");
+			await act(async () => link.click());
+			expect(fixture.router.state.location.pathname).toBe(
+				action === "play mini" ? "/my/game/serakki-mini/board" : "/my/serakki/claim",
+			);
+			if (action === "play mini") {
+				expect(fixture.enterGameFn).toHaveBeenCalledExactlyOnceWith("serakki-mini");
+			}
+			expect(fixture.publicFetchFn).not.toHaveBeenCalled();
+		} finally {
+			await act(() => departure.resolve());
+			fixture.router.routesById["/my/profile"].options.loader = profileLoaderFn;
+			await fixture.closeFn();
+		}
+	}
+});
+
 it.each([
 	"/my/hub",
 	"/my/profile",
