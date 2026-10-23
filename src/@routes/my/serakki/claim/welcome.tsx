@@ -1,7 +1,7 @@
-import { Effect, Exit, Option } from "effect";
+import { Effect, Exit } from "effect";
 import { createFileRoute, lazyRouteComponent, redirect } from "@tanstack/react-router";
 import { createClientOnlyFn } from "@tanstack/react-start";
-import { readProductRouteAdmissionFx } from "~/my/fx/readProductRouteAdmissionFx";
+import { readHttpEntitlementsFx } from "~/entitlement/fx/readHttpEntitlementsFx";
 import { readHttpPurchaseContractsFx } from "~/purchase-contract/fx/readHttpPurchaseContractsFx";
 import { readHttpPendingPurchaseContractsFx } from "~/purchase-contract/fx/readHttpPendingPurchaseContractsFx";
 
@@ -18,18 +18,20 @@ export const Route = createFileRoute("/my/serakki/claim/welcome")({
 	beforeLoad: (input) =>
 		createClientOnlyFn(async () => {
 			const exit = await input.context.rendererRuntime.runPromiseExit(
-				readProductRouteAdmissionFx("serakki", input.context.cloudAuth.fetchFn),
+				readHttpEntitlementsFx(input.context.cloudAuth.fetchFn),
 				{
 					signal: input.abortController.signal,
 				},
 			);
 			if (Exit.isFailure(exit)) throw exit.cause;
-			if (Option.isNone(exit.value))
+			if (!exit.value.some(({ feature }) => feature === "serakki" || feature === "studio"))
 				throw redirect({
 					to: "/my/serakki/claim",
 					replace: true,
 				});
-			return exit.value.value;
+			return {
+				entitlements: exit.value,
+			};
 		})(),
 	loader: ({ context, abortController }) =>
 		createClientOnlyFn(() =>

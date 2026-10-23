@@ -375,10 +375,14 @@ record, extra protocol route or new hosting rule is involved.
 
 ## Purchase confirmation before first use
 
-Only [`Serakki Home`](../@routes/my/serakki/home.tsx), after current product
-admission, checks pending paid document notices and redirects to the existing
-product Welcome. Hub, Game routes and download controls introduce no UI notice
-guard. Mini and free claims have no additional stop.
+[`Serakki Home`](../@routes/my/serakki/home.tsx) and
+[`Studio Home`](../@routes/my/studio/home.tsx), after their current access
+admission, check the same pending paid document notices and redirect to the
+existing Serakki product Welcome. Studio checks before loading its project
+catalog. Both entry paths share the original document's display record; the
+Welcome admits either current Serakki or Studio access without granting Game
+access. Studio introduces no separate welcome or acknowledgment. Hub, Game routes and download
+controls introduce no UI notice guard. Mini and free claims have no additional stop.
 
 [`MyGameWelcome`](ui/MyGameWelcome.tsx) offers the exact original protected
 documents and explains that they remain in the profile. Its
