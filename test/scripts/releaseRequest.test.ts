@@ -1,6 +1,6 @@
 import { mkdir, readFile, readdir, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { describe, expect, it as baseIt } from "vitest";
 import {
 	changelog,
 	createReleaseRequestHarnessFn,
@@ -8,26 +8,24 @@ import {
 	untouchedProjects,
 } from "./releaseRequest.test/harness";
 
-let harness: Awaited<ReturnType<typeof createReleaseRequestHarnessFn>>;
-let root: string;
-const gitFn = (...args: string[]) => harness.gitFn(...args);
-const releaseFn = (version?: string, ...args: string[]) => harness.releaseFn(version, ...args);
-const callsFn = (path?: string) => harness.callsFn(path);
-const commitFn = () => harness.commitFn();
-
-beforeEach(async () => {
-	harness = await createReleaseRequestHarnessFn();
-	root = harness.root;
-});
-afterEach(async () => {
-	await rm(root, {
-		recursive: true,
-		force: true,
-	});
+const it = baseIt.extend<{
+	harness: Awaited<ReturnType<typeof createReleaseRequestHarnessFn>>;
+}>({
+	harness: async ({ signal, onTestFinished }, useFn) => {
+		await useFn(
+			await createReleaseRequestHarnessFn({
+				signal,
+				onTestFinished,
+			}),
+		);
+	},
 });
 
 describe("local release preparation", () => {
-	it("commits a new saved changelog together with the version before tagging and building", async () => {
+	it("commits a new saved changelog together with the version before tagging and building", async ({
+		harness,
+	}) => {
+		const { root, gitFn, releaseFn, callsFn } = harness;
 		harness.releaseInput = "\n";
 		await releaseFn("1.2.4");
 		expect(await readFile(join(root, ".mock/editor-template.md"), "utf8")).toBe(
@@ -55,7 +53,7 @@ describe("local release preparation", () => {
 		expect(await readdir(join(root, ".out/release"))).toHaveLength(6);
 	});
 
-	it.each([
+	it.for([
 		[
 			"declined",
 			"n\n",
@@ -64,7 +62,8 @@ describe("local release preparation", () => {
 			"unanswered",
 			"",
 		],
-	])("keeps a %s draft without a commit, tag or build", async (_, input) => {
+	])("keeps a %s draft without a commit, tag or build", async ([_, input], { harness }) => {
+		const { root, gitFn, releaseFn, callsFn } = harness;
 		harness.releaseInput = input;
 		const before = await harness.filesFn();
 		const result = releaseFn("1.2.4");
@@ -86,7 +85,7 @@ describe("local release preparation", () => {
 		expect(await callsFn()).toEqual([]);
 	});
 
-	it.each([
+	it.for([
 		[
 			"editor failure",
 			{
@@ -101,7 +100,8 @@ describe("local release preparation", () => {
 			},
 			1,
 		],
-	])("stops on %s before committing or building", async (_, state, code) => {
+	])("stops on %s before committing or building", async ([_, state, code], { harness }) => {
+		const { root, gitFn, releaseFn, callsFn } = harness;
 		harness.releaseInput = "Y\n";
 		await writeFile(join(root, ".mock/state.json"), JSON.stringify(state));
 		await expect(releaseFn("1.2.4")).rejects.toMatchObject({
@@ -112,7 +112,10 @@ describe("local release preparation", () => {
 		expect(await callsFn()).toEqual([]);
 	});
 
-	it("rejects a committed directory at the changelog path before tagging or building", async () => {
+	it("rejects a committed directory at the changelog path before tagging or building", async ({
+		harness,
+	}) => {
+		const { root, gitFn, releaseFn, callsFn, commitFn } = harness;
 		const path = join(root, "changelog/v1.2.3.md");
 		await rm(path);
 		await mkdir(path);
@@ -129,12 +132,13 @@ describe("local release preparation", () => {
 		expect(await callsFn()).toEqual([]);
 	});
 
-	it.each([
+	it.for([
 		"v1.2.3",
 		"v1.2.3-dev.1",
 	])(
 		"commits the existing notes and version for %s before local artifact production",
-		async (tag) => {
+		async (tag, { harness }) => {
+			const { root, gitFn, releaseFn, callsFn } = harness;
 			const projectsBefore = await harness.filesFn([
 				...projectPaths,
 				...untouchedProjects,
@@ -225,7 +229,8 @@ describe("local release preparation", () => {
 		},
 	);
 
-	it("refuses an existing immutable tag at another commit", async () => {
+	it("refuses an existing immutable tag at another commit", async ({ harness }) => {
+		const { root, gitFn, releaseFn, callsFn, commitFn } = harness;
 		await gitFn("tag", "v1.2.3-dev.1");
 		await writeFile(join(root, "changelog/v1.2.3.md"), "Another release\n");
 		await commitFn();
@@ -238,7 +243,10 @@ describe("local release preparation", () => {
 		expect((await gitFn("ls-remote", "--tags", "origin")).stdout).toBe("");
 	});
 
-	it("refuses to repair version stamps behind an existing tag even at current HEAD", async () => {
+	it("refuses to repair version stamps behind an existing tag even at current HEAD", async ({
+		harness,
+	}) => {
+		const { gitFn, releaseFn, callsFn } = harness;
 		await gitFn("tag", "v1.2.3-dev.1");
 		const before = await harness.filesFn();
 		await expect(releaseFn()).rejects.toThrow(/immutable|cannot be updated/);
@@ -252,36 +260,41 @@ describe("local release preparation", () => {
 		expect(await callsFn()).toEqual([]);
 	});
 
-	it.each([
+	it.for([
 		"malformed manifest",
 		"failed npm write",
-	])("restores every versioned file after a %s without tagging or building", async (failure) => {
-		if (failure === "malformed manifest") {
-			await writeFile(join(root, "game/third-game/project.json"), "{broken JSON");
-			await commitFn();
-		} else {
-			await writeFile(
-				join(root, ".mock/state.json"),
-				JSON.stringify({
-					npmVersionFails: true,
-				}),
-			);
-		}
-		const before = await harness.filesFn([
-			...projectPaths,
-			...untouchedProjects,
-			"package.json",
-			"package-lock.json",
-		]);
-		await expect(releaseFn()).rejects.toThrow();
-		expect(await harness.filesFn(Object.keys(before))).toEqual(before);
-		expect((await gitFn("rev-parse", "HEAD")).stdout.trim()).toBe(harness.headSha);
-		expect((await gitFn("status", "--porcelain")).stdout).toBe("");
-		expect((await gitFn("tag", "--list")).stdout).toBe("");
-		expect(await callsFn()).toEqual([]);
-	});
+	])(
+		"restores every versioned file after a %s without tagging or building",
+		async (failure, { harness }) => {
+			const { root, gitFn, releaseFn, callsFn, commitFn } = harness;
+			if (failure === "malformed manifest") {
+				await writeFile(join(root, "game/third-game/project.json"), "{broken JSON");
+				await commitFn();
+			} else {
+				await writeFile(
+					join(root, ".mock/state.json"),
+					JSON.stringify({
+						npmVersionFails: true,
+					}),
+				);
+			}
+			const before = await harness.filesFn([
+				...projectPaths,
+				...untouchedProjects,
+				"package.json",
+				"package-lock.json",
+			]);
+			await expect(releaseFn()).rejects.toThrow();
+			expect(await harness.filesFn(Object.keys(before))).toEqual(before);
+			expect((await gitFn("rev-parse", "HEAD")).stdout.trim()).toBe(harness.headSha);
+			expect((await gitFn("status", "--porcelain")).stdout).toBe("");
+			expect((await gitFn("tag", "--list")).stdout).toBe("");
+			expect(await callsFn()).toEqual([]);
+		},
+	);
 
-	it("refuses a missing tracked project manifest in a sparse checkout", async () => {
+	it("refuses a missing tracked project manifest in a sparse checkout", async ({ harness }) => {
+		const { root, gitFn, releaseFn, callsFn } = harness;
 		const missing = "game/third-game/project.json";
 		await gitFn("update-index", "--skip-worktree", missing);
 		await rm(join(root, missing));
@@ -298,11 +311,12 @@ describe("local release preparation", () => {
 		expect(await callsFn()).toEqual([]);
 	});
 
-	it.each([
+	it.for([
 		"feature branch",
 		"dirty checkout",
 		"invalid version",
-	])("rejects a %s before changing release files or building", async (reason) => {
+	])("rejects a %s before changing release files or building", async (reason, { harness }) => {
+		const { root, gitFn, releaseFn, callsFn } = harness;
 		if (reason === "feature branch") await gitFn("switch", "-qc", "work-in-progress");
 		if (reason === "dirty checkout")
 			await writeFile(join(root, "game/third-game/project.json"), "unfinished user edit");
