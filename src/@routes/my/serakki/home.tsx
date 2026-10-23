@@ -8,6 +8,7 @@ import { reconcileMyCheckoutReturnFx } from "~/my/fx/reconcileMyCheckoutReturnFx
 import { readProductRouteAdmissionFx } from "~/my/fx/readProductRouteAdmissionFx";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import { LoadingScreen } from "~/ui/ui/LoadingScreen";
+import { readHttpPendingPurchaseContractsFx } from "~/purchase-contract/fx/readHttpPendingPurchaseContractsFx";
 
 export const Route = createFileRoute("/my/serakki/home")({
 	codeSplitGroupings: [],
@@ -37,6 +38,17 @@ export const Route = createFileRoute("/my/serakki/home")({
 			if (Option.isNone(exit.value))
 				throw redirect({
 					to: "/my/serakki/claim",
+					replace: true,
+				});
+			const notices = await input.context.rendererRuntime.runPromise(
+				readHttpPendingPurchaseContractsFx(input.context.cloudAuth.fetchFn),
+				{
+					signal: input.abortController.signal,
+				},
+			);
+			if (notices.length > 0)
+				throw redirect({
+					to: "/my/serakki/claim/welcome",
 					replace: true,
 				});
 			return exit.value.value;

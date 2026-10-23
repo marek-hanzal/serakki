@@ -8,6 +8,12 @@ import type { EntitlementSchema } from "~/entitlement/schema/EntitlementSchema";
 import { MyCatalog } from "~/my/service/MyCatalog";
 import { BackendConnection } from "~/backend-connection/service/BackendConnection";
 import type { BrowserAuth } from "~/authentication/type/BrowserAuth";
+import type { PurchaseContractNoticeSchema } from "~/purchase-contract/schema/PurchaseContractNoticeSchema";
+
+export const noticeReadFn = vi.fn<() => Promise<readonly PurchaseContractNoticeSchema.Type[]>>();
+vi.mock("~/purchase-contract/serverfn/readPendingPurchaseContractsFn", () => ({
+	readPendingPurchaseContractsFn: () => noticeReadFn(),
+}));
 
 vi.mock("~/entitlement/fx/readHttpEntitlementsFx", () => ({
 	readHttpEntitlementsFx: (fetchFn: typeof fetch) => Effect.suspend(() => cloudReadFn(fetchFn)),
@@ -49,6 +55,7 @@ export const preferencesFn = vi.fn<() => void>();
 export const accountFetchFn = vi.fn<typeof fetch>();
 const disposals: (() => Promise<void>)[] = [];
 beforeEach(() => {
+	noticeReadFn.mockReset().mockResolvedValue([]);
 	readFn.mockReset().mockReturnValue(Effect.succeed(grants));
 	cloudReadFn.mockReset().mockImplementation(() => readFn());
 	preferencesFn.mockReset();

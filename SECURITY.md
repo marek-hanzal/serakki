@@ -170,7 +170,7 @@ export feature or a promise of playtest migration, recovery or compatibility.
    | Owner | Request scope |
    | --- | --- |
    | Neon `auth.user`, `auth.account`, `auth.session` | Account/provider linkage and session metadata. |
-   | Neon `user_terms`, `stripe`, `product`, `entitlement`, `user_download`, `user_notice`, `mail_subscription`, `rate_limit` | Accepted-terms time, current Customer/product/feature bindings, first download requests, original paid document identifiers/hashes and availability-acknowledgment time, optional subscriptions and account request budget. |
+   | Neon `user_terms`, `stripe`, `product`, `entitlement`, `user_download`, `user_notice`, `mail_subscription`, `rate_limit` | Accepted-terms time, current Customer/product/feature bindings, first download requests, original paid document identifiers/hashes and first notice-display time, optional subscriptions and account request budget. |
    | Neon `auth.verification`, `auth.rate` | Email-keyed OTP records and `auth/mail/` plus SHA-256 of the normalized email. These have no account foreign key. Do not include shared unrelated budgets. |
    | Bunny private user zone | Every object beneath the exact `<account-uuid>/` prefix: saves, preferences, Studio projects, Notes, resources and unreferenced leftovers. |
    | Bunny private contract records | Exact `contracts/<account-uuid>/` prefix: Checkout drafts and original purchase confirmations. This is separate from writable user files and remains accessible to the owner without a game licence. |

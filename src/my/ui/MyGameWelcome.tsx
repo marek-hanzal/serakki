@@ -1,22 +1,47 @@
-import { ArrowRight, Play } from "lucide-react";
+import { ArrowLeft, ArrowRight, Play } from "lucide-react";
 import { readWebsiteImageSourceFn } from "~/site-playground/fn/readWebsiteImageSourceFn";
 import { LinkButtonLink } from "~/ui/ui/LinkButtonLink";
 import { PrimaryButtonLink } from "~/ui/ui/PrimaryButtonLink";
 import type { PurchaseContractSummarySchema } from "~/purchase-contract/schema/PurchaseContractSummarySchema";
 import { PurchaseContracts } from "~/purchase-contract/ui/PurchaseContracts";
+import { usePurchaseWelcomeController } from "~/purchase-contract/ui/usePurchaseWelcomeController";
+import { LinkButton } from "~/ui/ui/LinkButton";
 import { MyGameLayout } from "./MyGameLayout";
 
 /** Product routes admit current access; this welcome remains available on repeat visits. */
 export function MyGameWelcome({
 	edition,
 	contracts,
+	notices,
 }: {
 	readonly edition: "mini" | "serakki";
 	readonly contracts: readonly PurchaseContractSummarySchema.Type[];
-}) {
+} & usePurchaseWelcomeController.Props) {
 	const mini = edition === "mini";
+	const controller = usePurchaseWelcomeController({
+		notices,
+	});
+	const documents = [
+		...controller.notices,
+		...contracts.filter((contract) => !controller.notices.some(({ id }) => id === contract.id)),
+	];
 	return (
-		<MyGameLayout edition={edition}>
+		<MyGameLayout
+			edition={edition}
+			back={
+				mini ? undefined : (
+					<LinkButtonLink
+						className="inline-flex items-center gap-2 justify-self-start text-sm"
+						data-action="return to hub"
+						to="/my/hub"
+						preload={false}
+						disabled={!controller.ready}
+					>
+						<ArrowLeft className="size-4" /> Hub
+					</LinkButtonLink>
+				)
+			}
+		>
 			<section
 				className="grid w-full grid-cols-[1fr_22rem] items-center gap-16"
 				data-ui="MyGameWelcome"
@@ -34,33 +59,52 @@ export function MyGameWelcome({
 							? "Serakki Mini is ready whenever you are. Your first discovery is waiting on the other side."
 							: "Your worlds, your rules. Explore Serakki, discover Mini or make something of your own in Studio."}
 					</p>
-					<PurchaseContracts
-						contracts={contracts}
-						welcome
-					/>
+					<div
+						ref={controller.noticeElementFn}
+						data-ui="PurchaseWelcomeNotice"
+					>
+						<PurchaseContracts
+							contracts={documents}
+							welcome
+						/>
+					</div>
+					{controller.failed ? (
+						<p className="mt-3 text-sm text-muted">
+							Your document notice couldn’t be saved.{" "}
+							<LinkButton
+								data-action="retry purchase notice"
+								onClick={controller.retryFn}
+							>
+								Try again
+							</LinkButton>
+						</p>
+					) : null}
 					<div className="mt-8 flex items-center justify-between gap-6">
 						<PrimaryButtonLink
 							className="h-16 w-72 shrink-0 justify-between rounded-raised-action px-6 text-xl font-extrabold shadow-raised-action transition-[background,transform,box-shadow] duration-180 active:translate-y-1 active:shadow-raised-action-pressed"
-							data-action={`open ${edition} home`}
-							to={mini ? "/my/mini/home" : "/my/serakki/home"}
+							data-action={mini ? "open mini home" : "return to hub"}
+							to={mini ? "/my/mini/home" : "/my/hub"}
 							preload={false}
+							disabled={!controller.ready}
 						>
-							{mini ? "Explore Mini" : "Explore Serakki"}{" "}
+							{mini ? "Explore Mini" : "Go to Hub"}{" "}
 							<ArrowRight className="size-6 shrink-0" />
 						</PrimaryButtonLink>
-						<LinkButtonLink
-							className="inline-flex shrink-0 items-center gap-2 text-sm"
-							data-action={`play ${edition}`}
-							to="/my/game/$packageId/board"
-							params={{
-								packageId: mini ? "serakki-mini" : "serakki",
-							}}
-							search={{}}
-							preload={false}
-						>
-							<Play className="size-4" />
-							Jump straight in
-						</LinkButtonLink>
+						{mini ? (
+							<LinkButtonLink
+								className="inline-flex shrink-0 items-center gap-2 text-sm"
+								data-action={`play ${edition}`}
+								to="/my/game/$packageId/board"
+								params={{
+									packageId: mini ? "serakki-mini" : "serakki",
+								}}
+								search={{}}
+								preload={false}
+							>
+								<Play className="size-4" />
+								Jump straight in
+							</LinkButtonLink>
+						) : null}
 					</div>
 				</div>
 				<img

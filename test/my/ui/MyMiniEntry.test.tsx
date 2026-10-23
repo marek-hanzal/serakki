@@ -18,6 +18,9 @@ vi.mock("~/entitlement/serverfn/readEntitlementsFn", () => ({
 vi.mock("~/purchase-contract/serverfn/readPurchaseContractsFn", () => ({
 	readPurchaseContractsFn: async () => [],
 }));
+vi.mock("~/purchase-contract/serverfn/readPendingPurchaseContractsFn", () => ({
+	readPendingPurchaseContractsFn: async () => [],
+}));
 
 vi.mock("~/site-playground/config/websitePlayground", () => ({
 	websitePlayground: {},

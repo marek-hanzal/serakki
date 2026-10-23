@@ -3,6 +3,7 @@ import { createFileRoute, lazyRouteComponent, redirect } from "@tanstack/react-r
 import { createClientOnlyFn } from "@tanstack/react-start";
 import { readProductRouteAdmissionFx } from "~/my/fx/readProductRouteAdmissionFx";
 import { readHttpPurchaseContractsFx } from "~/purchase-contract/fx/readHttpPurchaseContractsFx";
+import { readHttpPendingPurchaseContractsFx } from "~/purchase-contract/fx/readHttpPendingPurchaseContractsFx";
 
 export const Route = createFileRoute("/my/serakki/claim/welcome")({
 	codeSplitGroupings: [],
@@ -33,11 +34,23 @@ export const Route = createFileRoute("/my/serakki/claim/welcome")({
 	loader: ({ context, abortController }) =>
 		createClientOnlyFn(() =>
 			context.rendererRuntime.runPromise(
-				readHttpPurchaseContractsFx.pipe(
-					Effect.map((contracts) =>
-						contracts.filter(({ license }) => license === "serakki"),
-					),
-				),
+				Effect.gen(function* () {
+					const contracts = yield* readHttpPurchaseContractsFx;
+					const notices = yield* readHttpPendingPurchaseContractsFx(
+						context.cloudAuth.fetchFn,
+					);
+					return {
+						contracts: [
+							...notices,
+							...contracts.filter(
+								({ id, license }) =>
+									license === "serakki" &&
+									!notices.some((notice) => notice.id === id),
+							),
+						],
+						notices,
+					};
+				}),
 				{
 					signal: abortController.signal,
 				},
@@ -48,11 +61,12 @@ export const Route = createFileRoute("/my/serakki/claim/welcome")({
 			const { MyGameWelcome } = await import("~/my/ui/MyGameWelcome");
 			return {
 				default: function SerakkiWelcomePage() {
-					const contracts = Route.useLoaderData();
+					const { contracts, notices } = Route.useLoaderData();
 					return (
 						<MyGameWelcome
 							edition="serakki"
 							contracts={contracts}
+							notices={notices}
 						/>
 					);
 				},

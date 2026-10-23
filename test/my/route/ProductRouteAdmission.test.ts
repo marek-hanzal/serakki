@@ -11,6 +11,7 @@ import {
 	createRouterFn,
 	entries,
 	grants,
+	noticeReadFn,
 	readFn,
 } from "./ProductRouteAdmission.test/fixture";
 
@@ -26,6 +27,52 @@ vi.mock("~/site-playground/fn/readWebsiteImageSourceFn", () => ({
 vi.mock("~/site-playground/fn/readWebsiteResourceUrlFn", () => ({
 	readWebsiteResourceUrlFn: () => "",
 }));
+
+it("redirects an admitted Serakki Home to the original-document Welcome without recording display", async () => {
+	const notice = {
+		id: "cs_paid",
+		license: "another-paid-license",
+		name: "Original purchase",
+		at: "2026-10-23T00:00:00.000Z",
+		sha256: "a".repeat(64),
+	};
+	readFn.mockReturnValue(
+		Effect.succeed([
+			{
+				product: "paid",
+				code: "bundle",
+				feature: "serakki",
+			},
+		]),
+	);
+	noticeReadFn.mockResolvedValue([
+		notice,
+	]);
+	const router = await createRouterFn();
+	await router.navigate({
+		to: "/my/serakki/home",
+	});
+	expect(router.state.location.pathname).toBe("/my/serakki/claim/welcome");
+	expect(router.state.matches.at(-1)?.loaderData).toEqual({
+		contracts: [
+			notice,
+		],
+		notices: [
+			notice,
+		],
+	});
+	expect(noticeReadFn).toHaveBeenCalledTimes(2);
+	// A loader only reads. Only the visible Welcome operation may record display.
+	expect(router.state.matches.at(-1)?.status).toBe("success");
+	await router.navigate({
+		to: "/my/profile",
+	});
+	noticeReadFn.mockResolvedValue([]);
+	await router.navigate({
+		to: "/my/serakki/home",
+	});
+	expect(router.state.location.pathname).toBe("/my/serakki/home");
+});
 
 it.each(entries)(
 	"admits $path from the exact document's $feature grant on repeat visits",

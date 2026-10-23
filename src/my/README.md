@@ -193,14 +193,14 @@ Back restores the original entry's navigation authority without restarting the
 accepted purchase; a newly parsed location object is not a new entry. Missing access remains a
 refresh-only retry and never starts another purchase. Welcome independently checks
 fresh account grants and redirects missing access to Claim. It displays
-[`MyGameWelcome`](ui/MyGameWelcome.tsx) for Mini and links to Mini Home. Both product
-welcome pages also offer a smaller direct-play link to the existing Game Board route
-with the exact `serakki-mini` or `serakki` package ID and no preloading; Game retains
-its live access admission and saved-session lifecycle. Both product welcome pages
+[`MyGameWelcome`](ui/MyGameWelcome.tsx) for Mini and links to Mini Home. Mini also
+offers a smaller direct-play link to the existing Game Board route with the exact
+`serakki-mini` package ID and no preloading; Game retains its live access admission
+and saved-session lifecycle. Serakki Welcome continues to Hub. Both product welcome pages
 remain available on repeat visits; existing ownership never redirects away from them.
 Both welcomes load the account's original purchase confirmations through the
 existing private backend connection and show that edition's protected download
-before continuing to Home or Game. Downloading/reading is optional; no additional
+before continuing to Mini Home, Mini Game or Hub. Downloading/reading is optional; no additional
 claim checkbox or paid-form interaction is added to zero acquisitions. Profile
 places the same original document downloads beside the corresponding product
 navigation: Mini documents under Mini and other purchases under Serakki, without
@@ -374,25 +374,29 @@ record, extra protocol route or new hosting rule is involved.
 
 ## Purchase confirmation before first use
 
-[`PurchaseContractGate`](../purchase-contract/ui/PurchaseContractGate.tsx) presents
-an original paid purchase confirmation before the hosted Game session mounts or
-before the full edition's desktop download options become usable. A direct Game
-URL therefore follows the same notice path as the collection page. Mini skips
-this gate; free Serakki claims have no pending paid notification.
+Only [`Serakki Home`](../@routes/my/serakki/home.tsx), after current product
+admission, checks pending paid document notices and redirects to the existing
+product Welcome. Hub, Game routes and download controls introduce no UI notice
+guard. Mini and free claims have no additional stop.
 
-The modal offers the original protected document and explains that it remains in
-the profile. Continue acknowledges availability, not reading, downloading, a new
-agreement or a second immediate-supply consent. Back to Hub leaves it pending;
-closing the browser is unrestricted. The gate waits for the server write and a
-fresh pending read before mounting protected content. Failure stays retryable.
-The exact account, entry purpose and Atom registry own the operation; retirement
-aborts transport and retained controls cannot acknowledge a successor.
+[`MyGameWelcome`](ui/MyGameWelcome.tsx) offers the exact original protected
+documents and explains that they remain in the profile. Its
+[`display controller`](../purchase-contract/ui/usePurchaseWelcomeController.ts)
+automatically records the visible, rendered notice; loaders, preloads, hidden
+documents and offscreen notices do not record display. This is availability
+information, not reading, downloading, a new agreement or a second
+immediate-supply consent. There is no modal or confirmation control. The Serakki
+Welcome continues to Hub after the write and a fresh pending read; failure stays
+retryable. The exact account, Welcome input and Atom registry own the operation;
+retirement aborts transport and retained controls cannot write for a successor.
 
 The shared `user_notice` record belongs to the original private document identity
-and hash. Its first acknowledgment applies across both entry paths and later
+and hash. Its first recorded display applies across both entry paths and later
 sessions. The backend independently checks pending paid notifications before a
 non-Mini Game acquisition or full installer issuance; it does not issue content
-or download evidence while one remains pending. Document retrieval and profile
+or download evidence while one remains pending. Direct Game entry retains its
+existing failure screen; direct installer issuance returns 409. They do not
+redirect through Welcome themselves. Document retrieval and profile
 access stay independent of game access. No extra purchase email or forced reading
 is introduced. Core engine state, saves, Studio authoring and native desktop
 startup retain their existing ownership.

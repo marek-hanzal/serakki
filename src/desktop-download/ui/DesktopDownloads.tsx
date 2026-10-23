@@ -3,7 +3,6 @@ import { ArtworkCardContent } from "~/ui/ui/ArtworkCardContent";
 import { artworkCardClassName } from "~/ui/constant/artworkCardClassName";
 import { readDesktopDownloadPlatformsFn } from "../fn/readDesktopDownloadPlatformsFn";
 import { DesktopDownloadButton } from "./DesktopDownloadButton";
-import { PurchaseContractGate } from "~/purchase-contract/ui/PurchaseContractGate";
 
 /** Keep this baseline aligned with pinned Electron; Ubuntu testing does not certify other distros. */
 function SystemRequirements() {
@@ -53,16 +52,6 @@ function SystemRequirements() {
 
 /** Edition pages share installer presentation; every click retains fresh account-bound issuance. */
 export function DesktopDownloads({ edition }: { readonly edition: "mini" | "serakki" }) {
-	return edition === "mini" ? (
-		<DownloadOptions edition={edition} />
-	) : (
-		<PurchaseContractGate purpose="download">
-			<DownloadOptions edition={edition} />
-		</PurchaseContractGate>
-	);
-}
-
-function DownloadOptions({ edition }: { readonly edition: "mini" | "serakki" }) {
 	return (
 		<div data-ui="DesktopDownloads">
 			<div className="grid grid-cols-3 gap-5">

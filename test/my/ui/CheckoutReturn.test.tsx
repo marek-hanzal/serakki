@@ -21,6 +21,9 @@ vi.mock("~/entitlement/serverfn/syncEntitlementsFn", () => ({
 vi.mock("~/entitlement/serverfn/readEntitlementsFn", () => ({
 	readEntitlementsFn: rpc.entitlementsFn,
 }));
+vi.mock("~/purchase-contract/serverfn/readPendingPurchaseContractsFn", () => ({
+	readPendingPurchaseContractsFn: async () => [],
+}));
 vi.mock("~/site-playground/config/websitePlayground", () => ({
 	websitePlayground: {},
 }));
