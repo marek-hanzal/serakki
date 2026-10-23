@@ -3,8 +3,17 @@ import { Effect } from "effect";
 import { act } from "react";
 import { afterAll, beforeAll, expect, it, vi } from "vitest";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
+import { ProjectCatalogAtom } from "~/project-authoring/atom/ProjectCatalogAtom";
+import type { buildAndSaveStudioProjectFx } from "~/studio-build/fx/buildAndSaveStudioProjectFx";
+import { createDirectoryHarnessFn } from "~test/browser/fx/saveDirectoryFx.test/createDirectoryHarnessFn";
 import { mountStudioFn, studioFixtureLayer } from "./MyStudioNew.test/fixture";
 
+const downloads = vi.hoisted(() => ({
+	saveFx: vi.fn<typeof buildAndSaveStudioProjectFx>(),
+}));
+vi.mock("~/studio-build/fx/buildAndSaveStudioProjectFx", () => ({
+	buildAndSaveStudioProjectFx: downloads.saveFx,
+}));
 vi.mock("~/site-playground/fn/readWebsiteImageSourceFn", () => ({
 	readWebsiteImageSourceFn: () => "/workshop.svg",
 }));
@@ -67,5 +76,98 @@ it("confirms the Workshop's exact project and keeps its accepted deletion final 
 	} finally {
 		await act(async () => deletion.resolve());
 		await fixture.closeFn();
+	}
+});
+
+it("pins Workshop downloads to the clicked catalog receipt and retires stale picker and transfer completions", async () => {
+	const directory = createDirectoryHarnessFn().directory;
+	const selection = Promise.withResolvers<FileSystemDirectoryHandle>();
+	const completion = Promise.withResolvers<{
+		readonly directory: string;
+		readonly files: number;
+	}>();
+	const pickerFn = vi.fn(() => selection.promise);
+	vi.stubGlobal("showDirectoryPicker", pickerFn);
+	downloads.saveFx.mockReset().mockImplementation((request) =>
+		Effect.andThen(
+			Effect.sync(() =>
+				request.onProgressFn({
+					completed: 0,
+					total: 2,
+				}),
+			),
+			Effect.promise(() => completion.promise),
+		),
+	);
+	const fixture = await mountStudioFn("/my/studio/home", [
+		"keep",
+		"download",
+	]);
+	const downloadFn = () => {
+		const button = fixture.container.querySelector(
+			'[data-action="download serapack download"]',
+		);
+		if (!(button instanceof HTMLButtonElement)) throw new Error("Missing download action.");
+		return button;
+	};
+	try {
+		const original = downloadFn();
+		expect(original.closest("a")).toBeNull();
+		await act(async () => {
+			original.click();
+			expect(pickerFn).toHaveBeenCalledExactlyOnceWith({
+				mode: "readwrite",
+			});
+			original.click();
+		});
+		expect(downloads.saveFx).not.toHaveBeenCalled();
+		expect(fixture.router.state.location.pathname).toBe("/my/studio/home");
+		await act(async () =>
+			fixture.registry.set(ProjectCatalogAtom, {
+				action: "refresh",
+			}),
+		);
+		await act(async () => selection.resolve(directory));
+		expect(downloads.saveFx).not.toHaveBeenCalled();
+
+		await act(async () => downloadFn().click());
+		expect(pickerFn).toHaveBeenCalledTimes(2);
+		expect(downloads.saveFx).toHaveBeenCalledOnce();
+		const request = downloads.saveFx.mock.calls[0]?.[0];
+		if (request === undefined) throw new Error("Missing download request.");
+		expect(request.projectId).toBe("download");
+		expect(request.directory).toBe(directory);
+		expect(request.isCurrentFn()).toBe(true);
+		expect(downloadFn().disabled).toBe(true);
+		expect(fixture.container.querySelector('[data-ui="DirectorySaveProgress"]')).not.toBeNull();
+		await act(async () =>
+			fixture.router.navigate({
+				to: "/my/hub",
+			}),
+		);
+		expect(request.signal.aborted).toBe(true);
+		await act(async () => {
+			request.onProgressFn({
+				completed: 2,
+				total: 2,
+			});
+			completion.resolve({
+				directory: "download-game",
+				files: 2,
+			});
+		});
+		expect(fixture.container.querySelector('[data-ui="DirectorySaveSuccess"]')).toBeNull();
+		expect(fixture.router.state.location.pathname).toBe("/my/hub");
+		expect(fixture.creates).not.toHaveBeenCalled();
+		expect(fixture.deletes).not.toHaveBeenCalled();
+	} finally {
+		await act(async () =>
+			completion.resolve({
+				directory: "download-game",
+				files: 2,
+			}),
+		);
+		await fixture.closeFn();
+		vi.unstubAllGlobals();
 	}
 });

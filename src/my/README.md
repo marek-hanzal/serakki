@@ -72,7 +72,15 @@ showing only their title and configured icon, followed by the shared
 [`MyDiscordCard`](ui/MyDiscordCard.tsx) invitation. Projects without icons use a folder
 placeholder; invalid projects retain their validation error and cannot open.
 The page reuses ProjectCatalogAtom and catalog commands for Open/Refresh. Project
-cards expose a separate delete button outside their open link. The shared
+cards expose separate download and delete buttons outside their open link.
+[`MyStudioProjectDownload`](ui/MyStudioProjectDownload.tsx) starts the directory picker
+in the originating click, then uses
+[`buildAndSaveStudioProjectFx`](../studio-build/fx/buildAndSaveStudioProjectFx.ts) to
+prepare the selected project's existing output version and run Studio's shared
+Build Save-as writer. It saves a playable Serapack, not an editable source export,
+with the same streamed media, hashing, freshness checks and cleanup. The catalog
+receipt owns progress and cancellation; Refresh or leaving the workshop retires it.
+No Studio session, version mutation or second compiler is introduced. The shared
 [`useProjectCatalogDialogsController`](../project-authoring/ui/useProjectCatalogDialogsController.ts)
 and [`ProjectDeleteDialog`](../project-authoring/ui/ProjectDeleteDialog.tsx) capture
 the exact project confirmation, block duplicate commands and show pending deletion.

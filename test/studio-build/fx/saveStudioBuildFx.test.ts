@@ -7,7 +7,9 @@ import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPay
 import { ProjectRepository } from "~/project-authoring/service/ProjectRepository";
 import { ProjectResourceUrls } from "~/project-resource/service/ProjectResourceUrls";
 import { createBrowserStudioBuildRepositoryFx } from "~/studio-build/fx/createBrowserStudioBuildRepositoryFx";
+import { buildAndSaveStudioProjectFx } from "~/studio-build/fx/buildAndSaveStudioProjectFx";
 import { saveStudioBuildFx } from "~/studio-build/fx/saveStudioBuildFx";
+import { StudioBuildRepository } from "~/studio-build/service/StudioBuildRepository";
 import type { StudioProjectBuildSchema } from "~/studio-build/schema/StudioProjectBuildSchema";
 import { createDirectoryHarnessFn } from "~test/browser/fx/saveDirectoryFx.test/createDirectoryHarnessFn";
 import { studioTestConfig } from "~test/project-authoring/support/studioTestPayload";
@@ -90,16 +92,17 @@ it("saves opaque cloud plans and known native builds as the same hashed game in 
 		if (body === undefined) throw new Error("Unexpected media request");
 		return new Response(Uint8Array.from(body));
 	});
+	const builds = await Effect.runPromise(
+		createBrowserStudioBuildRepositoryFx({
+			repository,
+		}),
+	);
+	const saveVersionFn = vi.spyOn(builds, "saveBuildVersionFx");
+	const buildFn = vi.spyOn(builds, "buildProjectFx");
 	const artifact = await Effect.runPromise(
-		Effect.flatMap(
-			createBrowserStudioBuildRepositoryFx({
-				repository,
-			}),
-			(builds) =>
-				builds.buildProjectFx({
-					projectId: project.projectId,
-				}),
-		),
+		builds.buildProjectFx({
+			projectId: project.projectId,
+		}),
 	);
 	const saveFn = (
 		selected: StudioProjectBuildSchema.Type,
@@ -124,7 +127,29 @@ it("saves opaque cloud plans and known native builds as the same hashed game in 
 		);
 
 	const cloud = createDirectoryHarnessFn();
-	await saveFn(artifact, cloud.directory);
+	buildFn.mockClear();
+	await Effect.runPromise(
+		buildAndSaveStudioProjectFx({
+			projectId: project.projectId,
+			directory: cloud.directory,
+			signal: new AbortController().signal,
+			isCurrentFn: () => true,
+			onProgressFn: () => {},
+			fetchFn,
+		}).pipe(
+			Effect.provideService(StudioBuildRepository, builds),
+			Effect.provideService(ProjectRepository, repository),
+			Effect.provideService(ProjectResourceUrls, {
+				openSessionFx: Effect.succeed({
+					readUrlFn,
+				}),
+			}),
+		),
+	);
+	expect(buildFn).toHaveBeenCalledExactlyOnceWith({
+		projectId: project.projectId,
+	});
+	expect(saveVersionFn).not.toHaveBeenCalled();
 	const manifest = cloud.files.get("pack.json");
 	if (manifest === undefined) throw new Error("Missing saved game");
 	const pack = GamePackSchema.parse(JSON.parse(new TextDecoder().decode(manifest)));

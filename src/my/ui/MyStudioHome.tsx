@@ -18,6 +18,7 @@ import { readSettledAsyncResultErrorFx } from "~/ui/fx/readSettledAsyncResultErr
 import { createMyStudioProjectIconAtomFn } from "../atom/createMyStudioProjectIconAtomFn";
 import { MyDiscordCard } from "./MyDiscordCard";
 import { MyGameLayout } from "./MyGameLayout";
+import { MyStudioProjectDownload } from "./MyStudioProjectDownload";
 
 function NewProjectArtwork() {
 	return (
@@ -182,26 +183,35 @@ export const MyStudioHome = () => {
 										<ArrowRight className="mb-1 size-5 shrink-0 text-accent" />
 									}
 								/>
-								<LinkButton
-									data-action={`delete project ${candidate.project.projectId}`}
-									title="Delete project"
-									disabled={blocked}
-									cursorIntent={
-										actions.active === "delete-project" ? "progress" : undefined
-									}
-									className="absolute right-3 top-3 grid size-9 place-items-center rounded-lg bg-surface/80 text-muted hover:bg-surface hover:text-accent"
-									onClick={() =>
-										dialogs.openDeleteFn(candidate, actions.readBlockedFn)
-									}
-								>
-									{dialogs.deleteDialog?.candidate.project.projectId ===
-										candidate.project.projectId &&
-									dialogs.deleteDialog.pending ? (
-										<LoaderCircle className="size-4 animate-spin" />
-									) : (
-										<Trash2 className="size-4" />
-									)}
-								</LinkButton>
+								<div className="absolute right-3 top-3 flex gap-1">
+									<MyStudioProjectDownload
+										candidate={candidate}
+										disabled={blocked}
+										readBlockedFn={dialogs.readBlockedFn}
+									/>
+									<LinkButton
+										data-action={`delete project ${candidate.project.projectId}`}
+										title="Delete project"
+										disabled={blocked}
+										cursorIntent={
+											actions.active === "delete-project"
+												? "progress"
+												: undefined
+										}
+										className="grid size-9 place-items-center rounded-lg bg-surface/80 text-muted hover:bg-surface hover:text-accent"
+										onClick={() =>
+											dialogs.openDeleteFn(candidate, actions.readBlockedFn)
+										}
+									>
+										{dialogs.deleteDialog?.candidate.project.projectId ===
+											candidate.project.projectId &&
+										dialogs.deleteDialog.pending ? (
+											<LoaderCircle className="size-4 animate-spin" />
+										) : (
+											<Trash2 className="size-4" />
+										)}
+									</LinkButton>
+								</div>
 							</div>
 						),
 					)}
