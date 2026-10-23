@@ -1,5 +1,12 @@
 import { RegistryContext, useAtomValue } from "@effect/atom-react";
 import * as AtomRegistry from "effect/reactivity/AtomRegistry";
+import {
+	createMemoryHistory,
+	createRootRoute,
+	createRoute,
+	createRouter,
+	RouterContextProvider,
+} from "@tanstack/react-router";
 import { Effect, Result } from "effect";
 import { act, Suspense } from "react";
 import { createRoot } from "react-dom/client";
@@ -36,6 +43,27 @@ export const createCatalogFn = (account: string) => {
 };
 
 export const createFixtureFn = () => {
+	const parent = createRootRoute();
+	const home = createRoute({
+		getParentRoute: () => parent,
+		path: "/my/serakki/home",
+	});
+	const hub = createRoute({
+		getParentRoute: () => parent,
+		path: "/my/hub",
+	});
+	const router = createRouter({
+		routeTree: parent.addChildren([
+			home,
+			hub,
+		]),
+		history: createMemoryHistory({
+			initialEntries: [
+				"/my/serakki/home",
+			],
+		}),
+	});
+	const loaded = router.load();
 	const registries = [
 		AtomRegistry.make(),
 	];
@@ -50,7 +78,7 @@ export const createFixtureFn = () => {
 		output = current;
 		return (
 			<button
-				disabled={current.refreshing}
+				disabled={current.retryBlocked}
 				onClick={current.retryFn}
 			>
 				Refresh
@@ -79,19 +107,23 @@ export const createFixtureFn = () => {
 		readonly registry?: AtomRegistry.AtomRegistry;
 	}) => {
 		if (!registries.includes(registry)) registries.push(registry);
+		await loaded;
 		await act(() =>
 			root.render(
-				<RegistryContext value={registry}>
-					<Suspense fallback="Reading catalog">
-						{show && <Probe catalog={catalog} />}
-						{shared && <SharedProjection catalog={shared} />}
-					</Suspense>
-				</RegistryContext>,
+				<RouterContextProvider router={router}>
+					<RegistryContext value={registry}>
+						<Suspense fallback="Reading catalog">
+							{show && <Probe catalog={catalog} />}
+							{shared && <SharedProjection catalog={shared} />}
+						</Suspense>
+					</RegistryContext>
+				</RouterContextProvider>,
 			),
 		);
 	};
 	return {
 		container,
+		router,
 		registry: registries[0],
 		renderFn,
 		readOutputFn: () => {
@@ -101,6 +133,7 @@ export const createFixtureFn = () => {
 		closeFn: async () => {
 			await act(() => root.unmount());
 			for (const registry of registries) registry.dispose();
+			router.history.destroy();
 			container.remove();
 		},
 	};

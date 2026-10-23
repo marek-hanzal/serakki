@@ -65,14 +65,57 @@ it("keeps one native pending admission and retries failed reconciliation without
 		catalog: account.catalog,
 	});
 	const retryFn = fixture.readOutputFn().retryFn;
+	const departure = Promise.withResolvers<void>();
+	fixture.router.routesById["/my/hub"].options.loader = () => departure.promise;
+	try {
+		await act(() => {
+			void fixture.router.navigate({
+				to: "/my/hub",
+			});
+			retryFn();
+		});
+		expect(fixture.router.state.status).toBe("pending");
+		expect(account.refreshFn).not.toHaveBeenCalled();
+		expect(account.readFn).toHaveBeenCalledOnce();
+		expect(fixture.readOutputFn().refreshing).toBe(false);
+		expect(fixture.readOutputFn().retryBlocked).toBe(true);
+		await act(async () => {
+			fixture.router.history.back();
+			await fixture.router.load();
+		});
+		expect(fixture.router.state.location.pathname).toBe("/my/serakki/home");
+		expect(fixture.router.state.status).toBe("idle");
+	} finally {
+		await act(() => departure.resolve());
+	}
 	await act(() => {
 		retryFn();
 		retryFn();
 	});
 	expect(account.refreshFn).toHaveBeenCalledOnce();
 	expect(fixture.readOutputFn().refreshing).toBe(true);
-	await act(() => response.resolve());
+	const leaving = Promise.withResolvers<void>();
+	fixture.router.routesById["/my/hub"].options.loader = () => leaving.promise;
+	try {
+		await act(() => {
+			void fixture.router.navigate({
+				to: "/my/hub",
+			});
+		});
+		await act(() => response.resolve());
+		expect(account.refreshFn).toHaveBeenCalledOnce();
+		expect(fixture.router.state.status).toBe("pending");
+		expect(fixture.readOutputFn().refreshing).toBe(false);
+		expect(fixture.readOutputFn().retryBlocked).toBe(true);
+		await act(async () => {
+			fixture.router.history.back();
+			await fixture.router.load();
+		});
+	} finally {
+		await act(() => leaving.resolve());
+	}
 	expect(fixture.readOutputFn().refreshing).toBe(false);
+	expect(fixture.readOutputFn().retryBlocked).toBe(false);
 	expect(account.readFn).toHaveBeenCalledTimes(2);
 	account.refreshFn.mockReturnValueOnce(
 		Effect.fail(

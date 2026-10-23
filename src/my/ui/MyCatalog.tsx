@@ -37,7 +37,7 @@ export function MyCatalog({
 				<LinkButton
 					data-action="retry loading game catalog"
 					onClick={controller.retryFn}
-					disabled={controller.refreshing}
+					disabled={controller.retryBlocked}
 					className="mb-4"
 				>
 					Try again

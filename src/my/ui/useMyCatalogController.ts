@@ -1,6 +1,7 @@
 import { RegistryContext, useAtom } from "@effect/atom-react";
 import * as Atom from "effect/reactivity/Atom";
-import { useContext, useLayoutEffect, useMemo } from "react";
+import { useCallback, useContext, useLayoutEffect, useMemo, useState } from "react";
+import { useRouter, useRouterState } from "@tanstack/react-router";
 import { useAtomSuspense } from "@effect/atom-react";
 import { Effect } from "effect";
 import type { PackCatalogSchema } from "~/pack-catalog/schema/PackCatalogSchema";
@@ -35,6 +36,7 @@ export namespace useMyCatalogController {
 			>
 		>;
 		readonly refreshing: boolean;
+		readonly retryBlocked: boolean;
 		readonly refreshFailed: boolean;
 		readonly retryFn: () => void;
 	}
@@ -46,6 +48,12 @@ export const useMyCatalogController = ({
 }: useMyCatalogController.Props): useMyCatalogController.Output => {
 	const atom = MyCatalogAtom(catalog);
 	const registry = useContext(RegistryContext);
+	const router = useRouter();
+	const [visitKey] = useState(() => router.state.location.state.__TSR_key);
+	const navigationBlocked = useRouterState({
+		select: (state) =>
+			state.status === "pending" || state.location.state.__TSR_key !== visitKey,
+	});
 	const admission = useMemo(
 		() => ({
 			active: false,
@@ -63,11 +71,23 @@ export const useMyCatalogController = ({
 	}, [
 		admission,
 	]);
+	// Admission reads the Router synchronously; its projection must not retire an accepted refresh.
+	const readAdmittedFn = useCallback(
+		() =>
+			admission.active &&
+			router.state.status !== "pending" &&
+			router.state.location.state.__TSR_key === visitKey,
+		[
+			admission,
+			router,
+			visitKey,
+		],
+	);
 	const refreshAtom = useMemo(
 		() =>
 			Atom.fn((_: void) =>
 				Effect.suspend(() => {
-					if (!admission.active) return Effect.void;
+					if (!readAdmittedFn()) return Effect.void;
 					return catalog.refreshFx.pipe(
 						Effect.ensuring(
 							Effect.sync(() => {
@@ -82,7 +102,7 @@ export const useMyCatalogController = ({
 			catalog,
 			registry,
 			atom,
-			admission,
+			readAdmittedFn,
 		],
 	);
 	const [refreshResult, refreshFn] = useAtom(refreshAtom);
@@ -95,7 +115,7 @@ export const useMyCatalogController = ({
 	const entitlements = purchases._tag === "Success" ? purchases.success : [];
 	const features = new Set(entitlements.map(({ feature }) => feature));
 	const retryFn = () => {
-		if (admission.active && !registry.get(refreshAtom).waiting) refreshFn();
+		if (readAdmittedFn() && !registry.get(refreshAtom).waiting) refreshFn();
 	};
 
 	const packs = sources.flatMap((source) =>
@@ -131,6 +151,7 @@ export const useMyCatalogController = ({
 	const errors = sources.filter((source) => source.status === "error");
 	return {
 		refreshing: refreshResult.waiting,
+		retryBlocked: navigationBlocked || refreshResult.waiting,
 		refreshFailed: refreshResult._tag === "Failure" && !refreshResult.waiting,
 		games,
 		entitlements,
