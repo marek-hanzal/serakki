@@ -66,10 +66,19 @@ export function MyProfile({
 				<div className="mx-auto flex w-264 shrink-0 flex-1 flex-col px-12 py-8">
 					<header className="flex items-center justify-between border-b border-line pb-6">
 						<Link
-							className="text-xl font-bold tracking-[-0.055em]"
+							className="text-xl font-bold tracking-[-0.055em] data-[ui-disabled=true]:cursor-not-allowed data-[ui-disabled=true]:opacity-60"
 							data-action="return to hub"
 							to="/my/hub"
 							preload={false}
+							{...readDataUiFn({
+								dataUi: "MyProfileBack",
+								state: {
+									disabled: navigation.blocked,
+								},
+							})}
+							onClick={(event) => {
+								if (!navigation.readAdmittedFn()) event.preventDefault();
+							}}
 						>
 							Serakki<span className="text-accent">.</span>
 						</Link>

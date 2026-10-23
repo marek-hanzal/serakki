@@ -132,7 +132,9 @@ the Serakki runtime replaces it with Claim Serakki. An exact `studio` grant admi
 Studio independently of Product code or runtime grants. Base-game owners missing
 Studio or the exact Mini/base Serakki content grant instead stop at
 [`MyProductAccessFailure`](ui/MyProductAccessFailure.tsx), without a Claim/Home loop
-or another purchase. Other Serapack source/content admission stays with the backend.
+or another purchase. Its Back to Hub action borrows native visit admission;
+pending departure blocks another return, and native Back restores the
+failure screen. Other Serapack source/content admission stays with the backend.
 Only this local typed denial gets that status; failed reads, defects and
 interruptions retain their complete route failure. These cloud presentation checks
 grant no API access and do not change desktop Game/Studio admission.
@@ -150,6 +152,8 @@ only the current native history entry may open Mini, Serakki or Studio while the
 Router is idle, including before React projects a pending departure. Native Back
 readmits the retained cards and rows. The guard neither rereads access nor retires
 accepted mail, contract-download or sign-out operations.
+Profile's header return to Hub borrows that same page guard, including before the
+disabled projection renders; Back restores the same header and account controls.
 
 Profile also mounts [`MailSubscriptions`](../mail-subscription/ui/MailSubscriptions.tsx)
 for separate release, paid DLC and free DLC choices. Their own protected SQL read
