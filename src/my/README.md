@@ -71,8 +71,13 @@ rail. Its three-column grid starts with New project, then whole-card project lin
 showing only their title and configured icon, followed by the shared
 [`MyDiscordCard`](ui/MyDiscordCard.tsx) invitation. Projects without icons use a folder
 placeholder; invalid projects retain their validation error and cannot open.
-The page reuses ProjectCatalogAtom and catalog commands for Open/Refresh. Project
-cards expose separate download and delete buttons outside their open link.
+The page reuses ProjectCatalogAtom and catalog commands for Open/Refresh.
+[`useMyStudioHomeAdmission`](ui/useMyStudioHomeAdmission.ts) combines the native
+Router's current history entry and pending state with catalog admission. New, Open,
+Refresh and the card controls cannot compete with an accepted departure, including
+before React renders its pending projection. Native Back restores the retained
+Workshop's admission; accepted catalog work still settles in its existing Atom.
+Project cards expose separate download and delete buttons outside their open link.
 [`MyStudioProjectDownload`](ui/MyStudioProjectDownload.tsx) starts the directory picker
 in the originating click, then uses
 [`buildAndSaveStudioProjectFx`](../studio-build/fx/buildAndSaveStudioProjectFx.ts) to

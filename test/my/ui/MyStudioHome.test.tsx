@@ -21,6 +21,60 @@ Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
 beforeAll(() => Effect.runPromise(RendererRuntime.installFx(studioFixtureLayer)));
 afterAll(() => RendererRuntime.dispose());
 
+it("keeps Workshop actions behind a pending departure and restores them on native Back", async () => {
+	const fixture = await mountStudioFn("/my/studio/home", [
+		"keep",
+	]);
+	const departure = Promise.withResolvers<void>();
+	const hub = fixture.router.routesById["/my/hub"];
+	hub.options.loader = () => departure.promise;
+	fixture.router.update({
+		defaultPendingMs: 1000,
+	});
+	const home = fixture.container.querySelector('[data-ui="MyStudioHome"]');
+	const catalog = fixture.registry.get(ProjectCatalogAtom);
+	const actionFn = (action: string) => {
+		const control = fixture.container.querySelector(`[data-action="${action}"]`);
+		if (!(control instanceof HTMLElement)) throw new Error(`Missing ${action}.`);
+		return control;
+	};
+	try {
+		await act(async () => {
+			void fixture.router.navigate({
+				to: "/my/hub",
+			});
+			// Invoke the still-visible controls before React has projected the pending state.
+			actionFn("create project").click();
+			actionFn("open project keep").click();
+			actionFn("refresh projects").click();
+		});
+		expect(fixture.router.state.location.pathname).toBe("/my/hub");
+		expect(fixture.router.state.status).toBe("pending");
+		expect(fixture.registry.get(ProjectCatalogAtom)).toBe(catalog);
+		expect(fixture.container.querySelector('[data-ui="MyStudioHome"]')).toBe(home);
+		expect(actionFn("refresh projects")).toHaveProperty("disabled", true);
+		expect(actionFn("create project").dataset.uiDisabled).toBe("true");
+		expect(actionFn("open project keep").dataset.uiDisabled).toBe("true");
+
+		await act(async () => fixture.router.history.back());
+		await vi.waitFor(() => expect(fixture.router.state.status).toBe("idle"));
+		expect(fixture.container.querySelector('[data-ui="MyStudioHome"]')).toBe(home);
+		expect(actionFn("refresh projects")).toHaveProperty("disabled", false);
+		await act(async () => actionFn("refresh projects").click());
+		await vi.waitFor(() =>
+			expect(actionFn("refresh projects")).toHaveProperty("disabled", false),
+		);
+		expect(fixture.registry.get(ProjectCatalogAtom)).not.toBe(catalog);
+		await act(async () => actionFn("create project").click());
+		await vi.waitFor(() => expect(fixture.readFormFn()).not.toBeNull());
+		expect(fixture.creates).not.toHaveBeenCalled();
+		expect(fixture.deletes).not.toHaveBeenCalled();
+	} finally {
+		await act(async () => departure.resolve());
+		await fixture.closeFn();
+	}
+});
+
 it("confirms the Workshop's exact project and keeps its accepted deletion final after a failed listing", async () => {
 	const fixture = await mountStudioFn("/my/studio/home", [
 		"keep",

@@ -19,6 +19,7 @@ import { createMyStudioProjectIconAtomFn } from "../atom/createMyStudioProjectIc
 import { MyDiscordCard } from "./MyDiscordCard";
 import { MyGameLayout } from "./MyGameLayout";
 import { MyStudioProjectDownload } from "./MyStudioProjectDownload";
+import { useMyStudioHomeAdmission } from "./useMyStudioHomeAdmission";
 
 function NewProjectArtwork() {
 	return (
@@ -73,13 +74,17 @@ function ProjectArtwork({ candidate }: { readonly candidate: ProjectCandidateSch
 /** Cloud selection binds the existing catalog commands; card media owns only mounted URL leases. */
 export const MyStudioHome = () => {
 	const actions = useProjectCatalogActions();
+	const admission = useMyStudioHomeAdmission({
+		blocked: actions.blocked,
+		readBlockedFn: actions.readBlockedFn,
+	});
 	const dialogs = useProjectCatalogDialogsController({
 		error: actions.error,
-		readProjectBlockedFn: actions.readBlockedFn,
+		readProjectBlockedFn: admission.readBlockedFn,
 		createProjectFn: actions.createProjectFn,
 		deleteProjectFn: actions.deleteProjectFn,
 	});
-	const blocked = actions.blocked || dialogs.open;
+	const blocked = admission.blocked || dialogs.open;
 	const projects = actions.projects.filter(
 		(candidate) =>
 			candidate.type !== "valid" ||
