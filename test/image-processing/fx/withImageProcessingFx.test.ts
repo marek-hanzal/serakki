@@ -1,6 +1,6 @@
 import { Worker } from "node:worker_threads";
 import * as NodeWorker from "@effect/platform-node/NodeWorker";
-import { Effect } from "effect";
+import { Cause, Effect, Exit, Layer } from "effect";
 import { expect, it } from "vitest";
 import { ImageProcessing } from "~/image-processing/service/ImageProcessing";
 import { withImageProcessingFx } from "~/image-processing/fx/withImageProcessingFx";
@@ -68,27 +68,33 @@ it("retains the caller's exact subview across repeated real-worker transfers", a
 	expect(bytes.byteLength).toBe(4);
 });
 
-it("returns constructor failure and closes a successfully started sibling before settling", async () => {
-	const workers: Worker[] = [];
-	let exited = 0;
-	let spawned = 0;
-	const operation = Effect.gen(function* () {
-		const processing = yield* ImageProcessing;
-		return yield* processing.processFx({
-			bytes: new Uint8Array([
-				1,
-				2,
-				3,
-				255,
-			]),
-			format: "rgba",
-			inputWidth: 1,
-			inputHeight: 1,
-			output: "avif",
+it.each([
+	false,
+	true,
+])(
+	"retains constructor failure and closes its sibling even if cleanup fails (%s)",
+	async (cleanupFails) => {
+		const workers: Worker[] = [];
+		let exited = 0;
+		let spawned = 0;
+		let platformClosed = false;
+		const cleanupError = new Error("Worker termination acknowledgement failed.");
+		const operation = Effect.gen(function* () {
+			const processing = yield* ImageProcessing;
+			return yield* processing.processFx({
+				bytes: new Uint8Array([
+					1,
+					2,
+					3,
+					255,
+				]),
+				format: "rgba",
+				inputWidth: 1,
+				inputHeight: 1,
+				output: "avif",
+			});
 		});
-	});
-	await expect(
-		Effect.runPromise(
+		const exit = await Effect.runPromiseExit(
 			withImageProcessingFx(
 				operation,
 				NodeWorker.layer(() => {
@@ -101,16 +107,38 @@ it("returns constructor failure and closes a successfully started sibling before
 						exited++;
 					});
 					return worker;
-				}),
+				}).pipe(
+					Layer.provideMerge(
+						Layer.effectDiscard(
+							Effect.addFinalizer(() =>
+								Effect.sync(() => {
+									platformClosed = true;
+								}),
+							),
+						),
+					),
+				),
 				Effect.promise(async () => {
 					await Promise.all(workers.map((worker) => worker.terminate()));
+					if (cleanupFails) throw cleanupError;
 				}),
 			).pipe(Effect.timeout("2 seconds")),
-		),
-	).rejects.toMatchObject({
-		_tag: "ImageProcessingError",
-	});
-	expect(spawned).toBe(2);
-	expect(workers).toHaveLength(1);
-	expect(exited).toBe(1);
-});
+		);
+		if (Exit.isSuccess(exit)) throw new Error("Worker construction failure was hidden.");
+		if (cleanupFails) {
+			const reason = exit.cause.reasons[0];
+			if (!Cause.isDieReason(reason) || !Cause.isCause(reason.defect))
+				throw new Error("Worker cleanup Cause was not kept fatal.");
+			expect(Cause.hasFails(reason.defect)).toBe(true);
+			expect(reason.defect.reasons.find(Cause.isDieReason)?.defect).toBe(cleanupError);
+		} else {
+			expect(exit.cause.reasons.find(Cause.isFailReason)?.error).toMatchObject({
+				_tag: "ImageProcessingError",
+			});
+		}
+		expect(spawned).toBe(2);
+		expect(workers).toHaveLength(1);
+		expect(exited).toBe(1);
+		expect(platformClosed).toBe(true);
+	},
+);

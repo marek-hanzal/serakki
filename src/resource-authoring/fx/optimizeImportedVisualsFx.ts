@@ -1,4 +1,5 @@
-import { Effect } from "effect";
+import { Cause, Effect, Option } from "effect";
+import { readExactCauseFailureFn } from "~/application-diagnostics/fn/readExactCauseFailureFn";
 import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
 import type { ProjectRepository } from "~/project-authoring/service/ProjectRepository";
 
@@ -26,11 +27,14 @@ export const optimizeImportedVisualsFx = Effect.fn("optimizeImportedVisualsFx")(
 			resourceUid: resource.uid,
 			expectedVersion: resource.version,
 		}).pipe(
-			Effect.catch((cause) =>
-				Effect.logWarning(
-					`Image optimization failed; source and pack copy remain available: ${cause.message}`,
-				),
-			),
+			Effect.catchCause((cause) => {
+				const failure = readExactCauseFailureFn(cause);
+				if (Option.isNone(failure))
+					return Cause.hasFails(cause) ? Effect.die(cause) : Effect.failCause(cause);
+				return Effect.logWarning(
+					`Image optimization failed; source and pack copy remain available: ${failure.value.message}`,
+				);
+			}),
 		);
 	}
 	return (yield* readProjectFx(project.projectId)) ?? project;

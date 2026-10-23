@@ -1,4 +1,4 @@
-import { Context, Deferred, Effect, Exit, Layer, Scope } from "effect";
+import { Cause, Context, Deferred, Effect, Exit, Layer, Scope } from "effect";
 import * as RpcClient from "effect/rpc/RpcClient";
 import * as Worker from "effect/workers/Worker";
 
@@ -89,6 +89,13 @@ export const withWorkerRpcFx = <Client, WorkerFailure, Value, Failure, Requireme
 			}),
 		(scope, exit) =>
 			props.terminateFx.pipe(
-				Effect.andThen(Scope.close(scope, Exit.isSuccess(exit) ? Exit.void : exit)),
+				Effect.ensuring(Scope.close(scope, Exit.isSuccess(exit) ? Exit.void : exit)),
 			),
+	).pipe(
+		// Typed callers must not select away a worker cleanup sibling from the combined exit.
+		Effect.catchCause((cause) =>
+			cause.reasons.length > 1 && Cause.hasFails(cause)
+				? Effect.die(cause)
+				: Effect.failCause(cause),
+		),
 	);
