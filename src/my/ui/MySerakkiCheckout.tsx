@@ -60,10 +60,12 @@ function PurchaseInfo() {
 
 function Offer({
 	catalog,
+	navigation,
 	onCompleteFx,
 	onConfirmedFx,
 }: {
 	readonly catalog: MyCatalog;
+	readonly navigation: useMyVisitNavigation.Output;
 	readonly onCompleteFx: Effect.Effect<void, EntitlementError>;
 	readonly onConfirmedFx: Effect.Effect<void>;
 }) {
@@ -85,6 +87,10 @@ function Offer({
 					to="/my/serakki/checkout"
 					reloadDocument
 					data-action="reload checkout"
+					disabled={navigation.blocked}
+					onClick={(event) => {
+						if (!navigation.readAdmittedFn()) event.preventDefault();
+					}}
 				>
 					Reload checkout
 				</LinkButtonLink>
@@ -154,6 +160,7 @@ export function MySerakkiCheckout({
 				) : (
 					<Offer
 						catalog={catalog}
+						navigation={navigation}
 						onCompleteFx={onCompleteFx}
 						onConfirmedFx={onConfirmedFx}
 					/>
