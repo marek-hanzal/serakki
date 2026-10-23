@@ -76,6 +76,7 @@ export function MyMiniClaim(props: Omit<useMyGameClaimController.Props, "license
 									catalog={catalog}
 									license="serakki-mini"
 									onCompleteFx={completeClaimFx}
+									retryDisabled={navigation.blocked}
 									onRetryFn={retryClaimFn}
 								/>
 							) : null}
@@ -230,6 +231,7 @@ export function MyMiniClaim(props: Omit<useMyGameClaimController.Props, "license
 									catalog={catalog}
 									license="serakki-mini"
 									onCompleteFx={completeClaimFx}
+									retryDisabled={navigation.blocked}
 									onRetryFn={retryClaimFn}
 								/>
 							) : null}

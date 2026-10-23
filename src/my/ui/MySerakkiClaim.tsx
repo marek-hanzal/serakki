@@ -144,6 +144,7 @@ export function MySerakkiClaim(props: Omit<useMyGameClaimController.Props, "lice
 									catalog={catalog}
 									license="serakki"
 									onCompleteFx={completeClaimFx}
+									retryDisabled={navigation.blocked}
 									onRetryFn={retryClaimFn}
 								/>
 							) : null}
@@ -339,6 +340,7 @@ export function MySerakkiClaim(props: Omit<useMyGameClaimController.Props, "lice
 								catalog={catalog}
 								license="serakki"
 								onCompleteFx={completeClaimFx}
+								retryDisabled={navigation.blocked}
 								onRetryFn={retryClaimFn}
 							/>
 						) : null}

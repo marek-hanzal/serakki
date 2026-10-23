@@ -182,6 +182,9 @@ accepted intent and attempt-bound retry. Its native visit guard admits new hero/
 claims only while the Router is idle on that exact entry; the paid Serakki links
 borrow the same guard. Native Back readmits the retained invitation. This admission
 does not retire an accepted claim or replace its settlement owner.
+Explicit Retry after a failed claim borrows the same guard; pending departure
+keeps the failed attempt intact, and Back readmits Retry. Post-confirmation
+Refresh access stays with the accepted Checkout owner.
 The admitted attempt retains its completion
 continuation, so callback-only rerenders preserve confirmation and refresh-only retry.
 Catalog replacement or unmount retires that acceptance; old callbacks cannot start,

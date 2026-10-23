@@ -33,8 +33,10 @@ export function MyGameClaimProgress({
 	catalog,
 	license,
 	onCompleteFx,
+	retryDisabled,
 	onRetryFn,
 }: Pick<useCheckoutController.Props, "catalog" | "license" | "onCompleteFx"> & {
+	readonly retryDisabled: boolean;
 	readonly onRetryFn: () => void;
 }) {
 	const controller = useCheckoutController({
@@ -135,6 +137,7 @@ export function MyGameClaimProgress({
 									<LinkButton
 										className="mt-1"
 										data-action={`retry ${license} claim`}
+										disabled={retryDisabled}
 										onClick={onRetryFn}
 									>
 										Try claim again

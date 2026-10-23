@@ -110,7 +110,13 @@ export const useMyGameClaimController = ({
 			});
 		},
 		retryClaimFn: () => {
-			if (!owner.active || claim === undefined || owner.claim.value !== claim) return;
+			if (
+				!owner.active ||
+				!navigation.readAdmittedFn() ||
+				claim === undefined ||
+				owner.claim.value !== claim
+			)
+				return;
 			owner.claim.set({
 				...claim,
 				attempt: claim.attempt + 1,
