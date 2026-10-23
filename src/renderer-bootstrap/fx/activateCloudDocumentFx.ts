@@ -40,13 +40,11 @@ export const activateCloudDocumentFx = Effect.fn("activateCloudDocumentFx")(func
 			cloudPreferencesFx,
 		};
 	const scope = yield* Scope.fork(context.documentScope);
-	const flushProjectsFx = Effect.tryPromise({
-		try: () =>
-			RendererRuntime.runPromise(
-				Effect.flatMap(ProjectRepository, (repository) => repository.awaitIdleFx),
-			),
-		catch: (cause) => cause,
-	});
+	const flushProjectsFx = Effect.promise(() =>
+		RendererRuntime.runPromiseExit(
+			Effect.flatMap(ProjectRepository, (repository) => repository.awaitIdleFx),
+		),
+	).pipe(Effect.flatMap((exit) => exit));
 	const auth = yield* createBrowserAuthFx({
 		beforeSignOutFx: flushProjectsFx,
 		requestLoginFn: ({ returnToCurrent }) => {

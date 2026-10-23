@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { LoadingScreen } from "~/ui/ui/LoadingScreen";
 import { createMemoryHistory } from "@tanstack/react-router";
-import { Deferred, Effect, Exit, Layer, Scope } from "effect";
+import { Cause, Deferred, Effect, Exit, Layer, Scope } from "effect";
 import { beforeEach, expect, it, vi } from "vitest";
 import { createSerakkiRouterFx } from "~/application-shell/fx/createSerakkiRouterFx";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
@@ -140,7 +140,17 @@ vi.mock("~/application-runtime/service/RendererRuntime", () => ({
 			);
 		},
 		runSync: Effect.runSync,
-		runPromiseExit: Effect.runPromiseExit,
+		runPromiseExit: (
+			effect: Effect.Effect<unknown, unknown, ProjectRepository>,
+			options?: Effect.RunOptions,
+		) => {
+			const repository = probes.repository;
+			if (repository === undefined) throw new Error("Missing document repository fixture.");
+			return Effect.runPromiseExit(
+				effect.pipe(Effect.provideService(ProjectRepository, repository)),
+				options,
+			);
+		},
 	},
 }));
 
@@ -614,9 +624,14 @@ it("retains a public page after a late 401 and rejects cached cloud reentry with
 	}
 });
 
-it("retires cloud route producers and flushes accepted project changes before aborting account requests", async () => {
+it("preserves fatal project flush evidence on sign-out and retires producers before the final account-bound flush", async () => {
 	const scope = Scope.makeUnsafe();
 	const events: string[] = [];
+	const persistenceCause = Cause.combine(
+		Cause.combine(Cause.fail("storage rejection"), Cause.die(new Error("storage defect"))),
+		Cause.interrupt(741),
+	);
+	let fatal = true;
 	const { createBrowserAuthFx } = await vi.importActual<
 		typeof import("~/authentication/fx/createBrowserAuthFx")
 	>("~/authentication/fx/createBrowserAuthFx");
@@ -646,12 +661,17 @@ it("retires cloud route producers and flushes accepted project changes before ab
 	if (repository === undefined) throw new Error("Missing fixture repository.");
 	probes.repository = {
 		...repository,
-		awaitIdleFx: Effect.promise(async () => {
-			if (admitted === undefined) throw new Error("Cloud account was not admitted.");
-			await admitted.fetchFn("/_serverFn/persist", {
-				method: "POST",
-			});
-		}),
+		awaitIdleFx: Effect.suspend(() =>
+			fatal
+				? Effect.die(persistenceCause)
+				: Effect.promise(async () => {
+						if (admitted === undefined)
+							throw new Error("Cloud account was not admitted.");
+						await admitted.fetchFn("/_serverFn/persist", {
+							method: "POST",
+						});
+					}),
+		),
 	};
 	const router = Effect.runSync(
 		createSerakkiRouterFx({
@@ -668,6 +688,13 @@ it("retires cloud route producers and flushes accepted project changes before ab
 			}),
 		);
 		admitted = activation.cloudAuth;
+		const signOut = await Effect.runPromiseExit(admitted.signOutFx);
+		expect(Exit.isFailure(signOut)).toBe(true);
+		if (Exit.isSuccess(signOut)) throw new Error("Fatal flush unexpectedly signed out.");
+		expect(signOut.cause.reasons.find(Cause.isDieReason)?.defect).toBe(persistenceCause);
+		expect(admitted.isRevokedFn()).toBe(false);
+		expect(events).toEqual([]);
+		fatal = false;
 		await Effect.runPromise(Scope.close(scope, Exit.void));
 		expect(events).toEqual([
 			"routes",
@@ -676,6 +703,7 @@ it("retires cloud route producers and flushes accepted project changes before ab
 		expect(persistenceSignal?.aborted).toBe(true);
 		expect(admitted.isRevokedFn()).toBe(true);
 	} finally {
+		fatal = false;
 		await Effect.runPromise(Scope.close(scope, Exit.void));
 		router.history.destroy();
 		vi.unstubAllGlobals();
