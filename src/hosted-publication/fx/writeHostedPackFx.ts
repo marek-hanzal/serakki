@@ -68,19 +68,24 @@ export const writeHostedPackFx = Effect.fn("writeHostedPackFx")(function* ({
 				const pack = yield* Effect.try(() => GamePackSchema.parse(JSON.parse(source)));
 				const destination = path.join(project, "pack.json");
 				const assets = path.join(project, "assets");
-				yield* fs.makeDirectory(assets, {
-					recursive: true,
-				});
+				// Join each accepted native mutation before releasing its private source tree.
+				yield* fs
+					.makeDirectory(assets, {
+						recursive: true,
+					})
+					.pipe(Effect.uninterruptible);
 				// The private copy has verified every body. Move those exact bytes before
 				// publishing the manifest; unchanged resources retain their URL across publications.
 				for (const resource of copied.resources) {
 					const source = path.join(temporary, path.basename(resource.path));
-					yield* fs.rename(
-						source,
-						path.join(assets, `${resource.version}${path.extname(resource.path)}`),
-					);
+					yield* fs
+						.rename(
+							source,
+							path.join(assets, `${resource.version}${path.extname(resource.path)}`),
+						)
+						.pipe(Effect.uninterruptible);
 				}
-				yield* fs.rename(manifest, destination);
+				yield* fs.rename(manifest, destination).pipe(Effect.uninterruptible);
 				const url = yield* Effect.try(
 					() => new URL(relative.split("/").map(encodeURIComponent).join("/"), base).href,
 				);
