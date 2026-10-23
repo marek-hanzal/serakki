@@ -1,4 +1,4 @@
-import { Cache, Effect, Exit, Fiber, Option } from "effect";
+import { Cache, Effect, Exit, Fiber, Option, Semaphore } from "effect";
 import { readHttpPackCatalogFx } from "~/pack-catalog/fx/readHttpPackCatalogFx";
 import { readHttpStripeCatalogFx } from "~/stripe/fx/readHttpStripeCatalogFx";
 import { readHttpEntitlementsFx } from "~/entitlement/fx/readHttpEntitlementsFx";
@@ -33,7 +33,14 @@ export const createMyCatalogFx = Effect.fn("createMyCatalogFx")(function* ({
 			timeToLive: (exit) => (Exit.isSuccess(exit) ? "30 seconds" : 0),
 		},
 	);
-	const readEntitlementsFx = Cache.get(entitlements, undefined);
+	const readEntitlementsFx = Effect.gen(function* () {
+		const result = yield* Effect.result(Cache.get(entitlements, undefined));
+		// Refresh can replace the entry while this reader still awaits its previous producer.
+		const current = yield* Cache.getSuccess(entitlements, undefined);
+		return yield* Option.isSome(current)
+			? Effect.succeed(current.value)
+			: Effect.fromResult(result);
+	});
 	// Like the other projections, invalidation clears settled values and keeps shared pending reads.
 	const invalidateEntitlementsFx = Cache.getSuccess(entitlements, undefined).pipe(
 		Effect.flatMap((current) =>
@@ -62,22 +69,27 @@ export const createMyCatalogFx = Effect.fn("createMyCatalogFx")(function* ({
 				}),
 			),
 	);
-	const invalidateFx = Effect.all(
+	const invalidatePublicFx = Effect.all(
 		[
 			invalidateProductsFx,
-			invalidateEntitlementsFx,
 			...sources.map((source) => source.invalidateFx),
 		],
 		{
 			discard: true,
 		},
 	);
+	const invalidateFx = invalidatePublicFx.pipe(Effect.andThen(invalidateEntitlementsFx));
+	const refreshes = yield* Semaphore.make(1);
 	yield* Effect.addFinalizer(() => invalidateFx);
 	return {
 		readEntitlementsFx,
-		refreshFx: readInScopeFx(syncHttpEntitlementsFx(fetchFn)).pipe(
-			Effect.ensuring(invalidateFx),
-			Effect.flatMap((rows) => Cache.set(entitlements, undefined, rows)),
+		refreshFx: readInScopeFx(
+			refreshes.withPermits(1)(
+				syncHttpEntitlementsFx(fetchFn).pipe(
+					Effect.ensuring(invalidatePublicFx),
+					Effect.flatMap((rows) => Cache.set(entitlements, undefined, rows)),
+				),
+			),
 		),
 		createCheckoutFx: (input) => readInScopeFx(createHttpStripeCheckoutFx(fetchFn, input)),
 		readFx: Effect.all(

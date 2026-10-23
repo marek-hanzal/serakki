@@ -10,9 +10,9 @@ import type { CheckoutSchema } from "~/stripe/schema/CheckoutSchema";
 /** One admitted document's presentation reads; this capability grants no product access. */
 export interface MyCatalog {
 	readonly readFx: Effect.Effect<MyCatalog.Snapshot>;
-	/** Shares the existing account projection without acquiring public catalogs. */
+	/** Shares the account projection; a pending reader yields any newer accepted refresh. */
 	readonly readEntitlementsFx: Effect.Effect<readonly EntitlementSchema.Type[], EntitlementError>;
-	/** Reconciles ownership and clears public projections; the reader/Atom owns pending cancellation. */
+	/** Orders reconciliations and accepts successful SQL rows, retaining ownership on failure. */
 	readonly refreshFx: Effect.Effect<void, EntitlementError>;
 	readonly invalidateFx: Effect.Effect<void>;
 	readonly createCheckoutFx: (

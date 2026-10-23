@@ -309,8 +309,8 @@ it.effect("keeps account-bound factories and exact configured sources isolated",
 			);
 			expect(Result.isFailure(yield* Effect.result(alice.refreshFx))).toBe(true);
 			expect(rpc.syncFn.mock.calls[1]?.[0].signal.aborted).toBe(true);
-			expect((yield* alice.readFx).entitlements).toEqual(aliceSnapshot.entitlements);
-			expect(rpc.entitlementsFn).toHaveBeenCalledTimes(4);
+			expect((yield* alice.readFx).entitlements).toEqual(Result.succeed(refreshed));
+			expect(rpc.entitlementsFn).toHaveBeenCalledTimes(3);
 			expect(yield* bob.readFx).toEqual(bobSnapshot);
 		}),
 	),
@@ -371,6 +371,7 @@ it.effect(
 			}).pipe(Effect.provideService(Scope.Scope, documentScope));
 			const pending = yield* catalog.readFx.pipe(Effect.forkChild);
 			const refreshing = yield* catalog.refreshFx.pipe(Effect.forkChild);
+			const queued = yield* catalog.refreshFx.pipe(Effect.forkChild);
 			yield* TestClock.adjust(0);
 			yield* Scope.close(documentScope, Exit.void);
 			const exit = yield* Fiber.await(pending);
@@ -379,6 +380,11 @@ it.effect(
 			expect(Exit.isFailure(refreshExit) && Cause.hasInterruptsOnly(refreshExit.cause)).toBe(
 				true,
 			);
+			const queuedExit = yield* Fiber.await(queued);
+			expect(Exit.isFailure(queuedExit) && Cause.hasInterruptsOnly(queuedExit.cause)).toBe(
+				true,
+			);
+			expect(rpc.syncFn).toHaveBeenCalledOnce();
 			for (const signal of [
 				rpc.productsFn.mock.calls[0]?.[0].signal,
 				rpc.entitlementsFn.mock.calls[0]?.[0].signal,
@@ -390,7 +396,7 @@ it.effect(
 );
 
 it.effect(
-	"late transport completion after refresh retires its waiter cannot replace a newer cached snapshot",
+	"late shared transport completion cannot return or replace ownership accepted by refresh",
 	() =>
 		Effect.scoped(
 			Effect.gen(function* () {
@@ -420,6 +426,7 @@ it.effect(
 					fetchFn: fetch,
 				});
 				const previous = yield* catalog.readFx.pipe(Effect.forkChild);
+				const ownership = yield* catalog.readEntitlementsFx.pipe(Effect.forkChild);
 				yield* TestClock.adjust(0);
 				yield* catalog.refreshFx;
 				yield* Fiber.interrupt(previous);
@@ -439,6 +446,7 @@ it.effect(
 				yield* Deferred.succeed(previousEntitlements, []);
 				yield* Effect.promise(() => previousOwnership);
 				yield* TestClock.adjust(0);
+				expect(yield* Fiber.join(ownership)).toEqual(refreshed);
 				expect(yield* catalog.readFx).toEqual(current);
 				expect(rpc.productsFn).toHaveBeenCalledTimes(2);
 				yield* TestClock.adjust(29_999);
@@ -449,4 +457,38 @@ it.effect(
 				expect(rpc.entitlementsFn).toHaveBeenCalledTimes(2);
 			}),
 		),
+);
+
+it.effect("orders separate reconciliations before accepting their account projections", () =>
+	Effect.scoped(
+		Effect.gen(function* () {
+			const previous = yield* Deferred.make<readonly EntitlementSchema.Type[]>();
+			const runPromiseFn = Effect.runPromiseWith(yield* Effect.context<never>());
+			rpc.syncFn.mockImplementationOnce(() => runPromiseFn(Deferred.await(previous)));
+			const current = [
+				{
+					product: "current",
+					code: "current",
+					feature: "mini",
+				},
+			];
+			rpc.syncFn.mockResolvedValueOnce(current);
+			const catalog = yield* createMyCatalogFx({
+				catalogUrls: [],
+				fetchFn: fetch,
+			});
+			const first = yield* catalog.refreshFx.pipe(Effect.forkChild);
+			yield* TestClock.adjust(0);
+			const second = yield* catalog.refreshFx.pipe(Effect.forkChild);
+			yield* TestClock.adjust(0);
+			const started = rpc.syncFn.mock.calls.length;
+			yield* Deferred.succeed(previous, []);
+			yield* Fiber.join(first);
+			yield* Fiber.join(second);
+			expect(started).toBe(1);
+			expect(rpc.syncFn).toHaveBeenCalledTimes(2);
+			expect(yield* catalog.readEntitlementsFx).toEqual(current);
+			expect(rpc.entitlementsFn).not.toHaveBeenCalled();
+		}),
+	),
 );
