@@ -7,7 +7,7 @@ import { RegistrationAvailability } from "./RegistrationAvailability";
 export function RegistrationForm(props: RegistrationForm.Props) {
 	const id = useId();
 	const hydrated = useHydrated();
-	const { pending, submitFn } = useRegistrationController(props);
+	const { pending, submitFn, readNavigationAdmittedFn } = useRegistrationController(props);
 	return (
 		<form
 			className={accountControlClassName.form}
@@ -120,6 +120,9 @@ export function RegistrationForm(props: RegistrationForm.Props) {
 					to="/login"
 					search={{
 						return: props.search?.return,
+					}}
+					onClick={(event) => {
+						if (!readNavigationAdmittedFn()) event.preventDefault();
 					}}
 				>
 					Sign in

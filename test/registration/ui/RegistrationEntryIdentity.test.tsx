@@ -1,6 +1,12 @@
 // @vitest-environment jsdom
 import { act } from "react";
 import { createRoot } from "react-dom/client";
+import {
+	createMemoryHistory,
+	createRootRoute,
+	createRouter,
+	RouterContextProvider,
+} from "@tanstack/react-router";
 import { expect, it, vi } from "vitest";
 import { useRegistrationController } from "~/registration/ui/useRegistrationController";
 
@@ -14,7 +20,8 @@ vi.mock("~/authentication/serverfn/authLoginFn", () => ({
 vi.mock("~/registration/serverfn/registrationRequestFn", () => ({
 	registrationRequestFn: rpc.requestFn,
 }));
-vi.mock("@tanstack/react-router", () => ({
+vi.mock("@tanstack/react-router", async (importOriginalFn) => ({
+	...(await importOriginalFn<typeof import("@tanstack/react-router")>()),
 	useNavigate: () => rpc.navigateFn,
 }));
 Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
@@ -23,6 +30,10 @@ const mountFn = async () => {
 	const element = document.createElement("div");
 	document.body.append(element);
 	const root = createRoot(element);
+	const router = createRouter({
+		routeTree: createRootRoute(),
+		history: createMemoryHistory(),
+	});
 	let output: useRegistrationController.Output | undefined;
 	let override: useRegistrationController.Output["submitFn"] | undefined;
 	function Probe(props: useRegistrationController.Props) {
@@ -51,12 +62,14 @@ const mountFn = async () => {
 	const renderFn = async (destination: string, replacement = false) => {
 		await act(() =>
 			root.render(
-				<Probe
-					key={replacement ? "replacement" : "original"}
-					search={{
-						return: destination,
-					}}
-				/>,
+				<RouterContextProvider router={router}>
+					<Probe
+						key={replacement ? "replacement" : "original"}
+						search={{
+							return: destination,
+						}}
+					/>
+				</RouterContextProvider>,
 			),
 		);
 	};

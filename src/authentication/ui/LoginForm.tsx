@@ -6,7 +6,7 @@ import { Link, useHydrated } from "@tanstack/react-router";
 export function LoginForm(props: useLoginController.Props) {
 	const id = useId();
 	const hydrated = useHydrated();
-	const { pending, submitFn } = useLoginController(props);
+	const { pending, submitFn, readNavigationAdmittedFn } = useLoginController(props);
 	return (
 		<form
 			className={accountControlClassName.form}
@@ -51,6 +51,9 @@ export function LoginForm(props: useLoginController.Props) {
 					to="/register"
 					search={{
 						return: props.search?.return,
+					}}
+					onClick={(event) => {
+						if (!readNavigationAdmittedFn()) event.preventDefault();
 					}}
 				>
 					Create your free account

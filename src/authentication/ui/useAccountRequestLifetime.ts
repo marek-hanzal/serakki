@@ -1,15 +1,16 @@
 import { useLayoutEffect, useMemo } from "react";
+import { useRouter, useRouterState } from "@tanstack/react-router";
+import { useExclusiveAction } from "~/ui/ui/useExclusiveAction";
 
-/** Login and registration observe a code request only for their current return target and mounted visit. */
+/** Login and registration own one code request for their mounted return target and native navigation. */
 export const useAccountRequestLifetime = ({
 	returnTo,
-	readActiveFn,
-	releaseFn,
-}: {
-	readonly returnTo: string | undefined;
-	readonly readActiveFn: () => AbortController | null;
-	readonly releaseFn: (request: AbortController) => void;
-}) => {
+}: useAccountRequestLifetime.Props): useAccountRequestLifetime.Output => {
+	const router = useRouter();
+	const routePending = useRouterState({
+		select: (state) => state.status === "pending",
+	});
+	const { active, readActiveFn, claimFn, releaseFn } = useExclusiveAction<AbortController>();
 	const owner = useMemo(
 		() => ({
 			active: false,
@@ -33,5 +34,29 @@ export const useAccountRequestLifetime = ({
 		readActiveFn,
 		releaseFn,
 	]);
-	return owner;
+	const readNavigationAdmittedFn = () => owner.active && router.state.status !== "pending";
+	return {
+		owner,
+		pending: active !== null || routePending,
+		readActiveFn,
+		claimFn,
+		releaseFn,
+		readNavigationAdmittedFn,
+	};
 };
+
+export namespace useAccountRequestLifetime {
+	export interface Props {
+		readonly returnTo: string | undefined;
+	}
+	export interface Output {
+		readonly owner: {
+			readonly active: boolean;
+		};
+		readonly pending: boolean;
+		readonly readActiveFn: () => AbortController | null;
+		readonly claimFn: (request: AbortController) => boolean;
+		readonly releaseFn: (request: AbortController) => void;
+		readonly readNavigationAdmittedFn: () => boolean;
+	}
+}

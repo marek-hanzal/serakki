@@ -7,31 +7,23 @@ import { UnknownAccountError } from "~/authentication/error/UnknownAccountError"
 import { requestBrowserLoginFx } from "~/authentication/fx/requestBrowserLoginFx";
 import { LoginRequestSchema } from "~/authentication/schema/LoginRequestSchema";
 import type { LoginSearchSchema } from "~/authentication/schema/LoginSearchSchema";
-import { useExclusiveAction } from "~/ui/ui/useExclusiveAction";
 import { useAccountRequestLifetime } from "./useAccountRequestLifetime";
 
 export function useLoginController({
 	search = {},
 }: useLoginController.Props): useLoginController.Output {
 	const navigateFn = useNavigate();
-	const {
-		active: currentRequest,
-		readActiveFn,
-		claimFn,
-		releaseFn,
-	} = useExclusiveAction<AbortController>();
-	const owner = useAccountRequestLifetime({
-		returnTo: search.return,
-		readActiveFn,
-		releaseFn,
-	});
+	const { owner, pending, readActiveFn, claimFn, releaseFn, readNavigationAdmittedFn } =
+		useAccountRequestLifetime({
+			returnTo: search.return,
+		});
 	const [failure, setFailureFn] = useState<{
 		readonly owner: typeof owner;
 		readonly cause: Cause.Cause<HostedAuthError | UnknownAccountError>;
 	}>();
 	const submitFn = async (event: SubmitEvent<HTMLFormElement>) => {
 		event.preventDefault();
-		if (!owner.active || readActiveFn() !== null) return;
+		if (!readNavigationAdmittedFn() || readActiveFn() !== null) return;
 		const parsed = LoginRequestSchema.safeParse({
 			email: new FormData(event.currentTarget).get("email"),
 			return: search.return,
@@ -55,29 +47,33 @@ export function useLoginController({
 		);
 		if (!owner.active || readActiveFn() !== controller) return;
 		if (Exit.isSuccess(exit)) {
-			await navigateFn({
-				to: "/login/check-email",
-				search: {
-					...search,
-					email: parsed.data.email,
-				},
-			});
-		} else {
-			const failure = readExactCauseFailureFn(exit.cause);
-			if (Option.isSome(failure) && failure.value instanceof UnknownAccountError)
+			if (readNavigationAdmittedFn())
 				await navigateFn({
-					to: "/register/unknown",
+					to: "/login/check-email",
 					search: {
-						return: search.return,
+						...search,
 						email: parsed.data.email,
 					},
 				});
-			else if (Option.isSome(failure) && failure.value instanceof HostedAuthError)
-				await navigateFn({
-					to: "/login/unavailable",
-					search,
-				});
-			else
+		} else {
+			// A pending departure cannot swallow an owned defect or mixed Cause.
+			const failure = readExactCauseFailureFn(exit.cause);
+			if (Option.isSome(failure) && failure.value instanceof UnknownAccountError) {
+				if (readNavigationAdmittedFn())
+					await navigateFn({
+						to: "/register/unknown",
+						search: {
+							return: search.return,
+							email: parsed.data.email,
+						},
+					});
+			} else if (Option.isSome(failure) && failure.value instanceof HostedAuthError) {
+				if (readNavigationAdmittedFn())
+					await navigateFn({
+						to: "/login/unavailable",
+						search,
+					});
+			} else
 				setFailureFn({
 					owner,
 					cause: exit.cause,
@@ -87,8 +83,9 @@ export function useLoginController({
 	};
 	if (failure?.owner === owner) throw failure.cause;
 	return {
-		pending: currentRequest !== null,
+		pending,
 		submitFn,
+		readNavigationAdmittedFn,
 	};
 }
 export namespace useLoginController {
@@ -97,6 +94,7 @@ export namespace useLoginController {
 	}
 	export interface Output {
 		readonly pending: boolean;
+		readonly readNavigationAdmittedFn: () => boolean;
 		readonly submitFn: (event: SubmitEvent<HTMLFormElement>) => Promise<void>;
 	}
 }

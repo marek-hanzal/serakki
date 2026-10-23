@@ -1,6 +1,6 @@
 import { useLayoutEffect, useMemo, useState, type SubmitEvent } from "react";
 import { match } from "ts-pattern";
-import { useNavigate } from "@tanstack/react-router";
+import { useNavigate, useRouter, useRouterState } from "@tanstack/react-router";
 import { Cause, Effect, Exit, Option } from "effect";
 import { useExclusiveAction } from "~/ui/ui/useExclusiveAction";
 import { readExactCauseFailureFn } from "~/application-diagnostics/fn/readExactCauseFailureFn";
@@ -14,6 +14,10 @@ export function useAccountOtpController({
 	search,
 }: useAccountOtpController.Props): useAccountOtpController.Output {
 	const navigateFn = useNavigate();
+	const router = useRouter();
+	const routePending = useRouterState({
+		select: (state) => state.status === "pending",
+	});
 	const { active, readActiveFn, claimFn, releaseFn } = useExclusiveAction<AbortController>();
 	const owner = useMemo(
 		() => ({
@@ -45,9 +49,10 @@ export function useAccountOtpController({
 		readonly owner: typeof owner;
 		readonly cause: Cause.Cause<HostedAuthError>;
 	}>();
+	const readNavigationAdmittedFn = () => owner.active && router.state.status !== "pending";
 	const submitFn = async (event: SubmitEvent<HTMLFormElement>) => {
 		event.preventDefault();
-		if (!owner.active || readActiveFn() !== null) return;
+		if (!readNavigationAdmittedFn() || readActiveFn() !== null) return;
 		const form = new FormData(event.currentTarget);
 		const parsed = AccountOtpRequestSchema.safeParse({
 			intent,
@@ -67,29 +72,33 @@ export function useAccountOtpController({
 		});
 		if (!owner.active || readActiveFn() !== controller) return;
 		if (Exit.isSuccess(exit)) {
-			if (exit.value.valid)
-				await navigateFn({
-					href: exit.value.destination,
-					reloadDocument: true,
-					replace: true,
-				});
-			else setInvalidFn(owner);
+			if (readNavigationAdmittedFn()) {
+				if (exit.value.valid)
+					await navigateFn({
+						href: exit.value.destination,
+						reloadDocument: true,
+						replace: true,
+					});
+				else setInvalidFn(owner);
+			}
 		} else {
+			// A pending departure cannot swallow an owned defect or mixed Cause.
 			const failure = readExactCauseFailureFn(exit.cause);
-			if (Option.isSome(failure) && failure.value instanceof HostedAuthError)
-				await navigateFn({
-					to: match(failure.value.reason)
-						.with("overcrowded", () => "/register/overcrowded" as const)
-						.otherwise(() =>
-							intent === "login"
-								? ("/login/unavailable" as const)
-								: ("/register/unavailable" as const),
-						),
-					search: {
-						return: search.return,
-					},
-				});
-			else
+			if (Option.isSome(failure) && failure.value instanceof HostedAuthError) {
+				if (readNavigationAdmittedFn())
+					await navigateFn({
+						to: match(failure.value.reason)
+							.with("overcrowded", () => "/register/overcrowded" as const)
+							.otherwise(() =>
+								intent === "login"
+									? ("/login/unavailable" as const)
+									: ("/register/unavailable" as const),
+							),
+						search: {
+							return: search.return,
+						},
+					});
+			} else
 				setFailureFn({
 					owner,
 					cause: exit.cause,
@@ -99,9 +108,10 @@ export function useAccountOtpController({
 	};
 	if (failure?.owner === owner) throw failure.cause;
 	return {
-		pending: active !== null,
+		pending: active !== null || routePending,
 		invalid: invalidOwner === owner,
 		submitFn,
+		readNavigationAdmittedFn,
 	};
 }
 export namespace useAccountOtpController {
@@ -111,6 +121,7 @@ export namespace useAccountOtpController {
 	}
 	export interface Output {
 		readonly pending: boolean;
+		readonly readNavigationAdmittedFn: () => boolean;
 		readonly invalid: boolean;
 		readonly submitFn: (event: SubmitEvent<HTMLFormElement>) => Promise<void>;
 	}

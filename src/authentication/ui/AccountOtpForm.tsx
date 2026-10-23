@@ -8,7 +8,7 @@ import { useAccountOtpInput } from "~/authentication/ui/useAccountOtpInput";
 export function AccountOtpForm(props: useAccountOtpController.Props) {
 	const id = useId();
 	const hydrated = useHydrated();
-	const { pending, invalid, submitFn } = useAccountOtpController(props);
+	const { pending, invalid, submitFn, readNavigationAdmittedFn } = useAccountOtpController(props);
 	// Different credentials get a fresh native draft; a return-only change retains the entered code.
 	const credentials = JSON.stringify([
 		props.intent,
@@ -78,6 +78,9 @@ export function AccountOtpForm(props: useAccountOtpController.Props) {
 					to={props.intent === "login" ? "/login" : "/register"}
 					search={{
 						return: hydrated ? props.search.return : undefined,
+					}}
+					onClick={(event) => {
+						if (!readNavigationAdmittedFn()) event.preventDefault();
 					}}
 				>
 					Request a new code or use another email

@@ -1,6 +1,12 @@
 // @vitest-environment jsdom
 import { act } from "react";
 import { createRoot } from "react-dom/client";
+import {
+	createMemoryHistory,
+	createRootRoute,
+	createRouter,
+	RouterContextProvider,
+} from "@tanstack/react-router";
 import { expect, it, vi } from "vitest";
 import { useLoginController } from "~/authentication/ui/useLoginController";
 import { useAccountOtpController } from "~/authentication/ui/useAccountOtpController";
@@ -19,7 +25,8 @@ vi.mock("~/authentication/serverfn/authVerifyOtpFn", () => ({
 vi.mock("~/registration/serverfn/registrationRequestFn", () => ({
 	registrationRequestFn: vi.fn(),
 }));
-vi.mock("@tanstack/react-router", () => ({
+vi.mock("@tanstack/react-router", async (importOriginalFn) => ({
+	...(await importOriginalFn<typeof import("@tanstack/react-router")>()),
 	useNavigate: () => rpc.navigateFn,
 }));
 Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
@@ -38,6 +45,10 @@ const mountFn = async (initial: Entry) => {
 	const element = document.createElement("div");
 	document.body.append(element);
 	const root = createRoot(element);
+	const router = createRouter({
+		routeTree: createRootRoute(),
+		history: createMemoryHistory(),
+	});
 	let current: Output | undefined;
 	let override: Output["submitFn"] | undefined;
 	const contentFn = (value: Output) => {
@@ -65,7 +76,9 @@ const mountFn = async (initial: Entry) => {
 	const renderFn = async (entry: Entry) => {
 		await act(() =>
 			root.render(
-				entry.type === "login" ? <Login search={entry.search} /> : <Otp {...entry} />,
+				<RouterContextProvider router={router}>
+					{entry.type === "login" ? <Login search={entry.search} /> : <Otp {...entry} />}
+				</RouterContextProvider>,
 			),
 		);
 	};
