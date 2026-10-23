@@ -8,14 +8,19 @@ export function useRegistrationAvailability() {
 	useEffect(() => {
 		const controller = new AbortController();
 		let pending = false;
-		const readFx = Effect.tryPromise(async (signal) => {
-			const response = await fetch("/api/registration", {
-				signal,
-				credentials: "omit",
-			});
-			if (!response.ok) throw new Error("Registration availability is unavailable.");
-			return RegistrationAvailabilitySchema.parse(await response.json());
-		}).pipe(
+		const readFx = Effect.abortSignal.pipe(
+			Effect.flatMap((signal) =>
+				Effect.tryPromise(async () => {
+					const response = await fetch("/api/registration", {
+						signal,
+						credentials: "omit",
+					});
+					if (!response.ok) throw new Error("Registration availability is unavailable.");
+					return RegistrationAvailabilitySchema.parse(await response.json());
+				}),
+			),
+			// The read scope also aborts unread error bodies on ordinary failure.
+			Effect.scoped,
 			Effect.timeout("8 seconds"),
 			Effect.orElseSucceed(
 				() =>
