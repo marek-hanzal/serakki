@@ -36,6 +36,8 @@ export namespace useMyCatalogController {
 			>
 		>;
 		readonly refreshing: boolean;
+		readonly navigationBlocked: boolean;
+		readonly readNavigationAdmittedFn: () => boolean;
 		readonly retryBlocked: boolean;
 		readonly refreshFailed: boolean;
 		readonly retryFn: () => void;
@@ -151,6 +153,8 @@ export const useMyCatalogController = ({
 	const errors = sources.filter((source) => source.status === "error");
 	return {
 		refreshing: refreshResult.waiting,
+		navigationBlocked,
+		readNavigationAdmittedFn: readAdmittedFn,
 		retryBlocked: navigationBlocked || refreshResult.waiting,
 		refreshFailed: refreshResult._tag === "Failure" && !refreshResult.waiting,
 		games,

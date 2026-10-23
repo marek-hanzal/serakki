@@ -137,6 +137,7 @@ it.each([
 		router.routeTree.update(rootOptions);
 		router.update({
 			context: router.options.context,
+			defaultPendingMs: 1000,
 			history: createMemoryHistory({
 				initialEntries: [
 					"/my/serakki/home",
@@ -169,6 +170,28 @@ it.each([
 					search: {},
 				}).href,
 			);
+			const departure = Promise.withResolvers<void>();
+			router.routesById["/my/hub"].options.loader = () => departure.promise;
+			try {
+				await act(() => {
+					void router.navigate({
+						to: "/my/hub",
+					});
+					play.click();
+				});
+				expect(enterFn).not.toHaveBeenCalled();
+				expect(router.state.location.pathname).toBe("/my/hub");
+				expect(router.state.status).toBe("pending");
+				expect(element.querySelector('[data-action^="play serapack"]')).toBe(play);
+				expect(play.dataset.uiDisabled).toBe("true");
+				await act(() => router.history.back());
+				await vi.waitFor(() => expect(router.state.status).toBe("idle"));
+				expect(router.state.location.pathname).toBe("/my/serakki/home");
+				expect(element.querySelector('[data-action^="play serapack"]')).toBe(play);
+				expect(play.dataset.uiDisabled).toBe("false");
+			} finally {
+				await act(() => departure.resolve());
+			}
 			await act(async () => {
 				play.dispatchEvent(
 					new MouseEvent("mouseover", {

@@ -285,7 +285,8 @@ then accepts its returned SQL projection into the same thirty-second ownership c
 A synchronization failure remains visible and preserves the previous SQL snapshot.
 A catalog retry is admitted only by its current history entry while no navigation
 is pending, including before React renders the disabled control. Native Back
-restores the retained view's retry admission. This gate does not replace the
+restores the retained view's retry admission. Play borrows this same navigation
+guard without blocking on an ongoing catalog refresh. This gate does not replace the
 refresh Atom or cancel an already accepted refresh; its settlement still refreshes
 any surviving shared projection.
 A subsequent SQL read failure accepts no browser value and does not roll back the completed synchronization. Last-waiter cancellation interrupts

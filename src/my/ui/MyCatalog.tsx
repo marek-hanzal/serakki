@@ -56,6 +56,7 @@ export function MyCatalog({
 							dataUi: "MySerapackCard",
 							state: {
 								playable,
+								disabled: controller.navigationBlocked,
 							},
 						}),
 						cornerEnd: playable ? undefined : (
@@ -100,7 +101,10 @@ export function MyCatalog({
 							}}
 							search={{}}
 							preload={false}
-							className="hover:border-accent"
+							onClick={(event) => {
+								if (!controller.readNavigationAdmittedFn()) event.preventDefault();
+							}}
+							className="hover:border-accent data-[ui-disabled=true]:cursor-not-allowed data-[ui-disabled=true]:opacity-60"
 						/>
 					) : (
 						<ArtworkCard
