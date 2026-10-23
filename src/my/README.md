@@ -180,8 +180,10 @@ reconciling stages from the shared Checkout Atom. No modal or timed progress is
 involved. The shared Checkout owner retains confirmation, reconciliation,
 refresh-only retry and cancellation on route retirement. After reconciliation, Mini verifies the
 accepted `mini` grant before navigating to Welcome, only while the exact Claim
-visit still owns the Router location. An accepted departure revokes that navigation
-even while the retained Checkout finishes confirmation and reconciliation. Missing access remains a
+history entry is current. A different current entry blocks completion navigation
+even while the retained Checkout finishes confirmation and reconciliation. Native
+Back restores the original entry's navigation authority without restarting the
+accepted purchase; a newly parsed location object is not a new entry. Missing access remains a
 refresh-only retry and never starts another purchase. Welcome independently checks
 fresh account grants and redirects missing access to Claim. It displays
 [`MyGameWelcome`](ui/MyGameWelcome.tsx) for Mini and links to Mini Home. Both product

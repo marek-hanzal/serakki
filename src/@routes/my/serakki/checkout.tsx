@@ -49,13 +49,13 @@ export const Route = createFileRoute("/my/serakki/checkout")({
 			return {
 				default: function CheckoutPage() {
 					const router = useRouter();
-					const [visit] = useState(() => router.state.location);
+					const [visitKey] = useState(() => router.state.location.state.__TSR_key);
 					const catalog = Route.useRouteContext().rendererRuntime.runSync(MyCatalog);
 					const search = Route.useSearch();
 					const onConfirmedFx = useMemo(
 						() =>
 							Effect.suspend(() =>
-								router.state.location !== visit
+								router.state.location.state.__TSR_key !== visitKey
 									? Effect.void
 									: Effect.promise(() =>
 											router.navigate({
@@ -69,15 +69,15 @@ export const Route = createFileRoute("/my/serakki/checkout")({
 							),
 						[
 							router,
-							visit,
+							visitKey,
 						],
 					);
 					const onCompleteFx = useMemo(
 						() =>
 							Effect.gen(function* () {
-								if (router.state.location !== visit) return;
+								if (router.state.location.state.__TSR_key !== visitKey) return;
 								const grants = yield* catalog.readEntitlementsFx;
-								if (router.state.location !== visit) return;
+								if (router.state.location.state.__TSR_key !== visitKey) return;
 								if (!grants.some(({ feature }) => feature === "serakki"))
 									return yield* Effect.fail(
 										new EntitlementError({
@@ -93,7 +93,7 @@ export const Route = createFileRoute("/my/serakki/checkout")({
 							}),
 						[
 							router,
-							visit,
+							visitKey,
 							catalog,
 						],
 					);

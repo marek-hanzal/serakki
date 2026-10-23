@@ -292,7 +292,7 @@ it.each([
 	"mini",
 	"serakki",
 ] as const)(
-	"opens %s Welcome after reconciliation, including Mini with Serakki",
+	"opens %s Welcome after native Back and reconciliation, including Mini with Serakki",
 	async (edition) => {
 		const owned =
 			edition === "mini"
@@ -323,8 +323,24 @@ it.each([
 			rpc.readFn.mockResolvedValue(owned);
 			return owned;
 		});
+		const departingRead = Promise.withResolvers<EntitlementSchema.Type[]>();
+		rpc.readFn.mockResolvedValueOnce([]).mockReturnValueOnce(departingRead.promise);
 		const fixture = await mountClaimFn(edition);
 		try {
+			const visit = fixture.router.state.location;
+			const claimControl = fixture.container.querySelector('[data-action="return to hub"]');
+			expect(typeof visit.state.__TSR_key).toBe("string");
+			expect(claimControl).not.toBeNull();
+			await fixture.clickFn("return to hub");
+			await vi.waitFor(() => expect(rpc.readFn).toHaveBeenCalledTimes(2));
+			expect(fixture.router.state.status).toBe("pending");
+			expect(fixture.router.state.location.pathname).toBe("/my/hub");
+			await act(async () => fixture.router.history.back());
+			await vi.waitFor(() => expect(fixture.router.state.status).toBe("idle"));
+			expect(fixture.router.state.location).not.toBe(visit);
+			expect(fixture.router.state.location.state.__TSR_key).toBe(visit.state.__TSR_key);
+			expect(fixture.container.querySelector('[data-action="return to hub"]')).toBe(claimControl);
+			departingRead.resolve([]);
 			await fixture.clickFn(edition === "mini" ? "accept mini adventure" : "get serakki");
 			await vi.waitFor(() =>
 				expect(fixture.router.state.location.pathname).toBe(`/my/${edition}/claim/welcome`),
@@ -339,7 +355,7 @@ it.each([
 					fetch: fixture.fetchFn,
 				}),
 			);
-			expect(rpc.readFn).toHaveBeenCalledTimes(2);
+			expect(rpc.readFn).toHaveBeenCalledTimes(4);
 			expect(fixture.publicFetchFn).not.toHaveBeenCalled();
 			if (edition === "serakki") {
 				await act(async () => {
@@ -353,9 +369,10 @@ it.each([
 					).not.toBeNull(),
 				);
 				expect(rpc.checkoutFn).toHaveBeenCalledOnce();
-				expect(rpc.readFn).toHaveBeenCalledTimes(3);
+				expect(rpc.readFn).toHaveBeenCalledTimes(5);
 			}
 		} finally {
+			departingRead.resolve([]);
 			await fixture.closeFn();
 		}
 	},

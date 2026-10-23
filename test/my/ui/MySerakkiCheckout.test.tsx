@@ -137,6 +137,40 @@ async function mountPageFn(path: string) {
 	};
 }
 
+async function returnFromPendingHubFn(fixture: Awaited<ReturnType<typeof mountPageFn>>) {
+	const departing = Promise.withResolvers<void>();
+	const visit = fixture.router.state.location;
+	const page = fixture.element.querySelector('[data-ui="MySerakkiCheckout"]');
+	expect(typeof visit.state.__TSR_key).toBe("string");
+	expect(page).not.toBeNull();
+	const hub = fixture.router.routesById["/my/hub"];
+	hub.options.loader = async () => {
+		await departing.promise;
+		return {
+			hasMini: false,
+			hasSerakki: false,
+			hasStudio: false,
+		};
+	};
+	try {
+		await act(async () => {
+			void fixture.router.navigate({
+				to: "/my/hub",
+			});
+		});
+		await vi.waitFor(() => expect(fixture.router.state.status).toBe("pending"));
+		expect(fixture.router.state.location.pathname).toBe("/my/hub");
+		await act(async () => fixture.router.history.back());
+		await vi.waitFor(() => expect(fixture.router.state.status).toBe("idle"));
+		expect(fixture.router.state.location).not.toBe(visit);
+		expect(fixture.router.state.location.state.__TSR_key).toBe(visit.state.__TSR_key);
+		expect(fixture.element.querySelector('[data-ui="MySerakkiCheckout"]')).toBe(page);
+	} finally {
+		departing.resolve();
+		hub.options.loader = undefined;
+	}
+}
+
 it("reaches a paid account Checkout from the real offer and retires late provider initialization on departure", async () => {
 	configuredOffer.amount = 2400;
 	rpc.checkoutFn.mockResolvedValue(paid);
@@ -205,6 +239,7 @@ it("keeps a completed return refresh-only through delayed access and navigates o
 	await vi.waitFor(() => expect(f.buttonFn("refresh purchased access")).toBeDefined());
 	expect(f.router.state.location.pathname).toBe("/my/serakki/checkout");
 	expect(rpc.checkoutFn).not.toHaveBeenCalled();
+	await returnFromPendingHubFn(f);
 	await act(async () => {
 		f.buttonFn("refresh purchased access").click();
 		await flushFn();
@@ -255,6 +290,7 @@ it("switches free → paid → free → paid from the authored offer and retains
 		await vi.waitFor(() =>
 			expect(f.element.querySelector('[data-ui="MySerakkiCheckout"]')).not.toBeNull(),
 		);
+		await returnFromPendingHubFn(f);
 		await f.selectCountryFn();
 		await act(() => f.consentInputFn().click());
 		await act(async () => {

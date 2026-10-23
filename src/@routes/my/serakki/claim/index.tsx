@@ -37,11 +37,11 @@ export const Route = createFileRoute("/my/serakki/claim/")({
 			return {
 				default: function ClaimPage() {
 					const router = useRouter();
-					const [visit] = useState(() => router.state.location);
+					const [visitKey] = useState(() => router.state.location.state.__TSR_key);
 					const navigateFn = Route.useNavigate();
 					const onClaimedFn = useCallback(() => {
-						// Accepted departure retires this visit's navigation before its retained checkout unmounts.
-						if (router.state.location !== visit) return;
+						// Parsed locations are disposable; native Back restores this exact history entry.
+						if (router.state.location.state.__TSR_key !== visitKey) return;
 						void navigateFn({
 							to: "/my/serakki/claim/welcome",
 							replace: true,
@@ -49,7 +49,7 @@ export const Route = createFileRoute("/my/serakki/claim/")({
 					}, [
 						navigateFn,
 						router,
-						visit,
+						visitKey,
 					]);
 					return (
 						<MySerakkiClaim
