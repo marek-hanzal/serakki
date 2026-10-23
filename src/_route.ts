@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from "./@routes/__root"
 import { Route as IndexRouteImport } from "./@routes/index"
 import { Route as AppShellRouteImport } from "./@routes/app-shell"
 import { Route as BoardDemoRouteImport } from "./@routes/board-demo"
+import { Route as ChangelogRouteImport } from "./@routes/changelog"
 import { Route as CreditsRouteImport } from "./@routes/credits"
 import { Route as DesktopRouteImport } from "./@routes/desktop"
 import { Route as HealthRouteImport } from "./@routes/health"
@@ -302,6 +303,11 @@ const AppShellRoute = AppShellRouteImport.update({
 const BoardDemoRoute = BoardDemoRouteImport.update({
   id: "/board-demo",
   path: "/board-demo",
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ChangelogRoute = ChangelogRouteImport.update({
+  id: "/changelog",
+  path: "/changelog",
   getParentRoute: () => rootRouteImport,
 } as any)
 const CreditsRoute = CreditsRouteImport.update({
@@ -1884,6 +1890,7 @@ export interface FileRoutesByFullPath {
   "/": typeof IndexRoute
   "/app-shell": typeof AppShellRoute
   "/board-demo": typeof BoardDemoRoute
+  "/changelog": typeof ChangelogRoute
   "/credits": typeof CreditsRoute
   "/desktop": typeof DesktopRouteWithChildren
   "/health": typeof HealthRoute
@@ -2163,6 +2170,7 @@ export interface FileRoutesByTo {
   "/": typeof IndexRoute
   "/app-shell": typeof AppShellRoute
   "/board-demo": typeof BoardDemoRoute
+  "/changelog": typeof ChangelogRoute
   "/credits": typeof CreditsRoute
   "/health": typeof HealthRoute
   "/legal": typeof LegalRouteWithChildren
@@ -2392,6 +2400,7 @@ export interface FileRoutesById {
   "/": typeof IndexRoute
   "/app-shell": typeof AppShellRoute
   "/board-demo": typeof BoardDemoRoute
+  "/changelog": typeof ChangelogRoute
   "/credits": typeof CreditsRoute
   "/desktop": typeof DesktopRouteWithChildren
   "/health": typeof HealthRoute
@@ -2675,6 +2684,7 @@ export interface FileRouteTypes {
     | "/"
     | "/app-shell"
     | "/board-demo"
+    | "/changelog"
     | "/credits"
     | "/desktop"
     | "/health"
@@ -2954,6 +2964,7 @@ export interface FileRouteTypes {
     | "/"
     | "/app-shell"
     | "/board-demo"
+    | "/changelog"
     | "/credits"
     | "/health"
     | "/legal"
@@ -3182,6 +3193,7 @@ export interface FileRouteTypes {
     | "/"
     | "/app-shell"
     | "/board-demo"
+    | "/changelog"
     | "/credits"
     | "/desktop"
     | "/health"
@@ -3464,6 +3476,7 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AppShellRoute: typeof AppShellRoute
   BoardDemoRoute: typeof BoardDemoRoute
+  ChangelogRoute: typeof ChangelogRoute
   CreditsRoute: typeof CreditsRoute
   DesktopRoute: typeof DesktopRouteWithChildren
   HealthRoute: typeof HealthRoute
@@ -3515,6 +3528,13 @@ declare module "@tanstack/react-router" {
       path: "/board-demo"
       fullPath: "/board-demo"
       preLoaderRoute: typeof BoardDemoRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    "/changelog": {
+      id: "/changelog"
+      path: "/changelog"
+      fullPath: "/changelog"
+      preLoaderRoute: typeof ChangelogRouteImport
       parentRoute: typeof rootRouteImport
     }
     "/credits": {
@@ -6993,6 +7013,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AppShellRoute: AppShellRoute,
   BoardDemoRoute: BoardDemoRoute,
+  ChangelogRoute: ChangelogRoute,
   CreditsRoute: CreditsRoute,
   DesktopRoute: DesktopRouteWithChildren,
   HealthRoute: HealthRoute,

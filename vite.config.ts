@@ -113,6 +113,7 @@ export default defineConfig(({ command }) => {
 					"/legal/playtest",
 					"/credits",
 					"/timeline",
+					"/changelog",
 					"/login/check-email",
 					"/login/unavailable",
 					"/register/check-email",

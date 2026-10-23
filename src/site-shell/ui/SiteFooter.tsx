@@ -20,6 +20,7 @@ export function SiteFooter() {
 				<Link to="/register">Create an account</Link>
 				<Link to="/login">Sign in</Link>
 				<Link to="/timeline">Timeline</Link>
+				<Link to="/changelog">Changelog</Link>
 				<Link to="/legal/license">License</Link>
 				<Link to="/legal/terms">Terms of Service</Link>
 				{/* @PLAYTEST Review this public link when archiving the phase terms. */}
