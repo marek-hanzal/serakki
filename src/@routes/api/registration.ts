@@ -1,13 +1,16 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { Effect } from "effect";
-import { cloudRuntime } from "~/application-backend/runtime/cloudRuntime";
 import { CloudBackend } from "~/application-backend/service/CloudBackend";
+import { cloudHostMiddleware } from "~/application-backend/middleware/cloudHostMiddleware";
 
 export const Route = createFileRoute("/api/registration")({
 	server: {
+		middleware: [
+			cloudHostMiddleware,
+		],
 		handlers: {
-			GET: async ({ request }) => {
-				const availability = await cloudRuntime.runPromise(
+			GET: async ({ request, context: { cloudHost } }) => {
+				const availability = await cloudHost.runPromiseFn(
 					Effect.flatMap(CloudBackend, (cloud) => cloud.registration.readFx),
 					{
 						signal: request.signal,

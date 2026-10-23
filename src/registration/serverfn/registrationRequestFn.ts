@@ -1,7 +1,6 @@
 import { match } from "ts-pattern";
 import { createServerFn } from "@tanstack/react-start";
 import { Effect } from "effect";
-import { cloudRuntime } from "~/application-backend/runtime/cloudRuntime";
 import { cloudAccountMiddleware } from "~/authentication/middleware/cloudAccountMiddleware";
 import { RegistrationRequestSchema } from "~/registration/schema/RegistrationRequestSchema";
 import { requestHostedRegistrationFx } from "~/registration/fx/requestHostedRegistrationFx";
@@ -12,8 +11,8 @@ export const registrationRequestFn = createServerFn({
 		cloudAccountMiddleware,
 	])
 	.validator(RegistrationRequestSchema)
-	.handler(async ({ data, context: { cloud, request } }) => {
-		const result = await cloudRuntime.runPromise(
+	.handler(async ({ data, context: { cloud, cloudHost, request } }) => {
+		const result = await cloudHost.runPromiseFn(
 			requestHostedRegistrationFx({
 				auth: cloud.auth,
 				capacity: cloud.registration,

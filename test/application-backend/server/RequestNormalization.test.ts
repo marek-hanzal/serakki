@@ -1,4 +1,3 @@
-import { Effect } from "effect";
 import { once } from "node:events";
 import { createServer, request as createHttpRequestFn } from "node:http";
 import { NodeRequest } from "srvx/node";
@@ -8,19 +7,28 @@ const boundary = vi.hoisted(() => ({
 	local: false,
 	handleFn: vi.fn(),
 }));
-vi.mock("~/application-backend/fx/readLocalBackendFx", () => ({
-	readLocalBackendFx: Effect.sync(() => (boundary.local ? {} : undefined)),
-}));
 vi.mock("@tanstack/react-start/server", () => ({
 	createStartHandler: () => boundary.handleFn,
 	defaultStreamHandler: vi.fn(),
 }));
 import app from "~/server";
 
+const fetchFn = (request: Parameters<typeof app.fetch>[0]) =>
+	app.fetch(request, {
+		context: {
+			serverHost: boundary.local
+				? {
+						type: "local",
+						local: undefined,
+					}
+				: undefined,
+		},
+	});
+
 const listenFn = async () => {
 	const server = createServer(async (request, response) => {
 		try {
-			const result = await app.fetch(
+			const result = await fetchFn(
 				new NodeRequest({
 					req: request,
 					res: response,

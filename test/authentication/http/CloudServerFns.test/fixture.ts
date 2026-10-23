@@ -4,6 +4,7 @@ import { afterEach, vi } from "vitest";
 import { HostedAuthError } from "~/authentication/error/HostedAuthError";
 import { DocumentAccountHeader } from "~/authentication/constant/DocumentAccountHeader";
 import { type HostedAuth } from "~/authentication/type/HostedAuth";
+import type { ServerHost } from "~/application-backend/type/ServerHost";
 import {
 	invokeServerFunctionTestFn,
 	invokeServerRouteTestFn,
@@ -42,10 +43,6 @@ export const createCloudFixtureFn = async ({
 } = {}) => {
 	vi.resetModules();
 	vi.doUnmock("~/application-backend/fx/admitCloudUserRequestFx");
-	if (mockUserAdmission)
-		vi.doMock("~/application-backend/fx/admitCloudUserRequestFx", () => ({
-			admitCloudUserRequestFx: () => Effect.void,
-		}));
 	for (const [key, value] of Object.entries({
 		DATABASE_URL: connectionString,
 		SERAKKI_APP_ORIGIN: appOrigin,
@@ -155,7 +152,19 @@ export const createCloudFixtureFn = async ({
 		stripe,
 		health,
 	] = await Promise.all([
-		import("~/application-backend/runtime/cloudRuntime"),
+		import("~/application-backend/fx/createCloudHostFx").then(({ createCloudHostFx }) => {
+			const host = Effect.runSync(createCloudHostFx);
+			return {
+				cloudRuntime: {
+					runPromise: host.cloudHost.runPromiseFn,
+					dispose: host.disposeFn,
+				},
+				serverHost: {
+					type: "cloud",
+					cloudHost: host.cloudHost,
+				} satisfies ServerHost,
+			};
+		}),
 		Promise.all([
 			import("~/authentication/serverfn/authSessionFn"),
 			import("~/authentication/serverfn/authLoginFn"),
@@ -255,6 +264,11 @@ export const createCloudFixtureFn = async ({
 		import("~/@routes/health"),
 	]);
 	runtimes.push(runtime.cloudRuntime);
+	if (mockUserAdmission)
+		vi.spyOn(
+			await import("~/application-backend/fx/admitCloudUserRequestFx"),
+			"admitCloudUserRequestFx",
+		).mockReturnValue(Effect.void);
 	if (features !== undefined) {
 		const { CloudBackend } = await import("~/application-backend/service/CloudBackend");
 		const cloud = await runtime.cloudRuntime.runPromise(CloudBackend);
@@ -301,7 +315,9 @@ export const createCloudFixtureFn = async ({
 			signal,
 		});
 	const invokeFn = (serverFnFn: unknown, data?: unknown, request = requestFn()) =>
-		invokeServerFunctionTestFn(serverFnFn, request, data);
+		invokeServerFunctionTestFn(serverFnFn, request, data, runtime.serverHost);
+	const invokeRouteFn = (route: unknown, request: Request) =>
+		invokeServerRouteTestFn(route, request, runtime.serverHost);
 	const healthFn = () =>
 		invokeServerRouteTestFn(health.Route, new Request(`${appOrigin}/health`));
 
@@ -312,6 +328,8 @@ export const createCloudFixtureFn = async ({
 		sessionFn,
 		requestFn,
 		invokeFn,
+		invokeRouteFn,
+		serverHost: runtime.serverHost,
 		auth,
 		registration,
 		game,

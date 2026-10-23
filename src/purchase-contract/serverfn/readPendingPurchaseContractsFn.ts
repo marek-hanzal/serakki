@@ -1,6 +1,5 @@
 import { createServerFn } from "@tanstack/react-start";
 import { Effect } from "effect";
-import { cloudRuntime } from "~/application-backend/runtime/cloudRuntime";
 import { cloudUserRequestMiddleware } from "~/authentication/middleware/cloudUserRequestMiddleware";
 
 export const readPendingPurchaseContractsFn = createServerFn({
@@ -9,8 +8,8 @@ export const readPendingPurchaseContractsFn = createServerFn({
 	.middleware([
 		cloudUserRequestMiddleware,
 	])
-	.handler(async ({ context: { cloud, session, request } }) => {
-		const result = await cloudRuntime.runPromise(
+	.handler(async ({ context: { cloud, cloudHost, session, request } }) => {
+		const result = await cloudHost.runPromiseFn(
 			cloud.contracts.pendingFx(session.user.id).pipe(Effect.result),
 			{
 				signal: request.signal,

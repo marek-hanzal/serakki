@@ -1,4 +1,5 @@
 import { Pool } from "pg";
+import { Effect } from "effect";
 import { expect, it, vi } from "vitest";
 it("keeps native Auth endpoints closed: product ServerFns alone own OTP and session transport", async () => {
 	vi.resetModules();
@@ -11,21 +12,26 @@ it("keeps native Auth endpoints closed: product ServerFns alone own OTP and sess
 	}))
 		vi.stubEnv(key, value);
 	const connectFn = vi.spyOn(Pool.prototype, "connect");
-	const [{ default: app }, { cloudRuntime }] = await Promise.all([
-		import("~/server"),
-		import("~/application-backend/runtime/cloudRuntime"),
-	]);
+	const { createCloudHostFx } = await import("~/application-backend/fx/createCloudHostFx");
+	const host = Effect.runSync(createCloudHostFx);
+	vi.doMock("~/application-backend/fx/createCloudHostFx", () => ({
+		createCloudHostFx: Effect.succeed(host),
+	}));
+	const { default: app } = await import("~/server");
 	try {
 		const response = await app.fetch(
 			new Request("https://dev.serakki.test/api/auth/sign-in/email-otp", {
 				method: "POST",
 			}),
+			{
+				context: undefined,
+			},
 		);
 		expect(response.status).toBe(404);
 		expect(response.headers.getSetCookie()).toEqual([]);
 
 		expect(connectFn).not.toHaveBeenCalled();
 	} finally {
-		await cloudRuntime.dispose();
+		await host.disposeFn();
 	}
 });

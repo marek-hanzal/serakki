@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { Effect } from "effect";
-import { cloudRuntime } from "~/application-backend/runtime/cloudRuntime";
 import { CloudBackend } from "~/application-backend/service/CloudBackend";
+import { cloudHostMiddleware } from "~/application-backend/middleware/cloudHostMiddleware";
 import { consumePackCatalogRefreshLimitFx } from "~/pack-catalog/fx/consumePackCatalogRefreshLimitFx";
 import { packCatalogRefreshIntervalSeconds } from "~/pack-catalog/constant/packCatalogRefreshIntervalSeconds";
 
@@ -14,6 +14,9 @@ const responseHeaders = {
 /** Anonymous requests share one persisted refresh budget; the request selects no source or account. */
 export const Route = createFileRoute("/api/catalog/refresh")({
 	server: {
+		middleware: [
+			cloudHostMiddleware,
+		],
 		handlers: ({ createHandlers }) =>
 			createHandlers({
 				ANY: () =>
@@ -25,8 +28,8 @@ export const Route = createFileRoute("/api/catalog/refresh")({
 						},
 					}),
 				POST: {
-					handler: async ({ request }) => {
-						const result = await cloudRuntime.runPromise(
+					handler: async ({ request, context: { cloudHost } }) => {
+						const result = await cloudHost.runPromiseFn(
 							Effect.gen(function* () {
 								const cloud = yield* CloudBackend;
 								if (!cloud.databaseConfigured)

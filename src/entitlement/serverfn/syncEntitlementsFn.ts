@@ -1,7 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { Effect } from "effect";
 import { applicationRequestMiddleware } from "~/application-backend/middleware/applicationRequestMiddleware";
-import { cloudRuntime } from "~/application-backend/runtime/cloudRuntime";
 /** A bounded, authenticated reconciliation shares exactly the webhook's locked fresh Stripe read. */
 export const syncEntitlementsFn = createServerFn({
 	method: "POST",
@@ -15,7 +14,7 @@ export const syncEntitlementsFn = createServerFn({
 				status: 503,
 			});
 		const { cloud, session, request } = applicationRequest;
-		const result = await cloudRuntime.runPromise(
+		const result = await applicationRequest.cloudHost.runPromiseFn(
 			cloud
 				.syncEntitlementsFx(session.user.id)
 				.pipe(Effect.andThen(cloud.readEntitlementsFx(session.user.id)), Effect.result),

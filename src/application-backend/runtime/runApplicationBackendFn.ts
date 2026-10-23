@@ -3,7 +3,6 @@ import { Effect } from "effect";
 import { BackendRequest } from "~/application-backend/service/BackendRequest";
 import { GameBackend } from "~/game-catalog/service/GameBackend";
 import { DiagnosticDelivery } from "~/application-diagnostics/service/DiagnosticDelivery";
-import { cloudRuntime } from "~/application-backend/runtime/cloudRuntime";
 import { runLocalRequestFn } from "~/application-backend/runtime/runLocalRequestFn";
 import { EntitlementError } from "~/entitlement/error/EntitlementError";
 /** The framework has admitted identity; the Effect runtime owns execution and settlement. */
@@ -42,7 +41,7 @@ export const runApplicationBackendFn = async <A, E>(
 			}),
 		),
 	);
-	const result = await cloudRuntime.runPromise(
+	const result = await admitted.cloudHost.runPromiseFn(
 		(options.settle ? Effect.uninterruptible(bound) : bound).pipe(Effect.result),
 		{
 			signal: request.signal,

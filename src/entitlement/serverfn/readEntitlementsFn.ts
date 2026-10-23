@@ -1,7 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { Effect } from "effect";
 import { applicationRequestMiddleware } from "~/application-backend/middleware/applicationRequestMiddleware";
-import { cloudRuntime } from "~/application-backend/runtime/cloudRuntime";
 /** Reads only the admitted account's SQL projection; no browser input selects another account. */
 export const readEntitlementsFn = createServerFn({
 	method: "GET",
@@ -15,7 +14,7 @@ export const readEntitlementsFn = createServerFn({
 				status: 503,
 			});
 		const { cloud, session, request } = applicationRequest;
-		const result = await cloudRuntime.runPromise(
+		const result = await applicationRequest.cloudHost.runPromiseFn(
 			cloud.readEntitlementsFx(session.user.id).pipe(Effect.result),
 			{
 				signal: request.signal,

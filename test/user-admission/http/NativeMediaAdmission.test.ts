@@ -11,10 +11,8 @@ const state = vi.hoisted(() => ({
 vi.mock("~/application-backend/fx/readLocalBackendFx", async () => ({
 	readLocalBackendFx: (await import("effect")).Effect.sync(() => state.readLocalFn()),
 }));
-vi.mock("~/application-backend/runtime/cloudRuntime", () => ({
-	cloudRuntime: {
-		runPromise: state.runCloudFn,
-	},
+vi.mock("~/application-backend/fx/createCloudHostFx", async () => ({
+	createCloudHostFx: (await import("effect")).Effect.sync(() => state.runCloudFn()),
 }));
 
 it("admits native Studio media without a product client header or a cloud budget", async () => {

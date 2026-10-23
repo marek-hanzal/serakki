@@ -1,6 +1,5 @@
 import { expect, it, vi } from "vitest";
 import { createCloudFixtureFn } from "~test/authentication/http/CloudServerFns.test/fixture";
-import { invokeServerRouteTestFn } from "~test/application-backend/serverfn/mockStartServerFunctions";
 import { secret, webhookRequestFn } from "./MiniCheckout.test/fixture";
 
 it("rejects invalid signatures, expired timestamps and changed raw bytes before Customer lookup or synchronization", async () => {
@@ -33,10 +32,10 @@ it("rejects invalid signatures, expired timestamps and changed raw bytes before 
 		}),
 		tampered,
 	]) {
-		const response = await invokeServerRouteTestFn(Route, request);
+		const response = await fixture.invokeRouteFn(Route, request);
 		expect(response.status).toBe(400);
 	}
-	const ignored = await invokeServerRouteTestFn(
+	const ignored = await fixture.invokeRouteFn(
 		Route,
 		webhookRequestFn({
 			type: "fixture.ignored",

@@ -1,4 +1,5 @@
 import { afterAll, expect, it, vi } from "vitest";
+import { Effect } from "effect";
 
 const { renewal } = vi.hoisted(() => ({
 	renewal: "renewed=session; Path=/; HttpOnly; Secure",
@@ -13,7 +14,9 @@ vi.mock("~/authentication/middleware/cloudUserRequestMiddleware", async (importO
 	const { setResponseHeader } = await import("@tanstack/react-start/server");
 	return {
 		...actual,
-		cloudUserRequestMiddleware: createMiddleware().server(({ next: nextFn }) => {
+		cloudUserRequestMiddleware: createMiddleware().server(({ context, next: nextFn }) => {
+			const host = context?.serverHost;
+			if (host?.type !== "cloud") throw new Error("Missing test cloud host.");
 			setResponseHeader("Cache-Control", "no-store");
 			setResponseHeader("Referrer-Policy", "no-referrer");
 			setResponseHeader("Set-Cookie", [
@@ -21,6 +24,7 @@ vi.mock("~/authentication/middleware/cloudUserRequestMiddleware", async (importO
 			]);
 			return nextFn({
 				context: {
+					cloudHost: host.cloudHost,
 					user: {
 						id: "alice",
 					},
@@ -37,8 +41,8 @@ vi.mock("~/user-data/fx/requireUserFileEntitlementsFx", async () => {
 	};
 });
 
-vi.mock("~/application-backend/runtime/cloudRuntime", async () => {
-	const { ManagedRuntime, Layer } = await import("effect");
+vi.mock("~/application-backend/fx/createCloudHostFx", async () => {
+	const { ManagedRuntime, Layer, Effect } = await import("effect");
 	const { S3Client } = await import("@aws-sdk/client-s3");
 	const { createUserDataFileSignerFx } = await import(
 		"~/user-data/fx/createUserDataFileSignerFx"
@@ -53,22 +57,29 @@ vi.mock("~/application-backend/runtime/cloudRuntime", async () => {
 			secretAccessKey: "synthetic",
 		},
 	});
-	return {
-		cloudRuntime: ManagedRuntime.make(
-			Layer.effect(
-				UserDataFileSigner,
-				createUserDataFileSignerFx({
-					client,
-					bucket: "users",
-				}),
-			),
+	const runtime = ManagedRuntime.make(
+		Layer.effect(
+			UserDataFileSigner,
+			createUserDataFileSignerFx({
+				client,
+				bucket: "users",
+			}),
 		),
+	);
+	return {
+		createCloudHostFx: Effect.succeed({
+			cloudHost: {
+				runPromiseFn: runtime.runPromise,
+			},
+			disposeFn: () => runtime.dispose(),
+		}),
 	};
 });
 
-import { cloudRuntime } from "~/application-backend/runtime/cloudRuntime";
+import { createCloudHostFx } from "~/application-backend/fx/createCloudHostFx";
+const host = Effect.runSync(createCloudHostFx);
 
-afterAll(() => cloudRuntime.dispose());
+afterAll(() => host.disposeFn());
 
 it.each([
 	{
@@ -94,6 +105,14 @@ it.each([
 					method,
 				},
 			),
+			{
+				context: {
+					serverHost: {
+						type: "cloud",
+						cloudHost: host.cloudHost,
+					},
+				},
+			},
 		);
 		expect(response.status).toBe(307);
 		expect(await response.text()).toBe("");

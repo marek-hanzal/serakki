@@ -1,6 +1,5 @@
 import { createServerFn } from "@tanstack/react-start";
 import { Effect } from "effect";
-import { cloudRuntime } from "~/application-backend/runtime/cloudRuntime";
 import { cloudUserRequestMiddleware } from "~/authentication/middleware/cloudUserRequestMiddleware";
 import { PurchaseContractAcknowledgmentSchema } from "../schema/PurchaseContractAcknowledgmentSchema";
 
@@ -12,8 +11,8 @@ export const acknowledgePurchaseContractFn = createServerFn({
 		cloudUserRequestMiddleware,
 	])
 	.validator(PurchaseContractAcknowledgmentSchema)
-	.handler(async ({ data, context: { cloud, session, request } }) => {
-		const result = await cloudRuntime.runPromise(
+	.handler(async ({ data, context: { cloud, cloudHost, session, request } }) => {
+		const result = await cloudHost.runPromiseFn(
 			cloud.contracts.acknowledgeFx(session.user.id, data).pipe(Effect.result),
 			{
 				signal: request.signal,

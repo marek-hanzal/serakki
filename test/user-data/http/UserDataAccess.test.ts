@@ -1,6 +1,5 @@
 import "~test/application-backend/serverfn/mockStartServerFunctions";
 import { expect, it, vi } from "vitest";
-import { invokeServerRouteTestFn } from "~test/application-backend/serverfn/mockStartServerFunctions";
 import {
 	appOrigin,
 	createCloudFixtureFn,
@@ -21,7 +20,7 @@ it("grants only the live account directory after admission without caller-select
 	});
 	await import("~/_route");
 	const { Route } = await import("~/@routes/api/my/storage");
-	const response = await invokeServerRouteTestFn(
+	const response = await fixture.invokeRouteFn(
 		Route,
 		new Request(`${appOrigin}/api/my/storage?user=player-b&prefix=/player-b/`, {
 			headers: fixture.requestFn("GET").headers,
@@ -34,5 +33,5 @@ it("grants only the live account directory after admission without caller-select
 	expect(access.baseUrl).not.toContain("player-b");
 
 	fixture.state.mode = "none";
-	expect((await invokeServerRouteTestFn(Route, fixture.requestFn("GET"))).status).toBe(401);
+	expect((await fixture.invokeRouteFn(Route, fixture.requestFn("GET"))).status).toBe(401);
 });

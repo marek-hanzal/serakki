@@ -2,7 +2,6 @@ import "~test/application-backend/serverfn/mockStartServerFunctions";
 import { createHmac } from "node:crypto";
 import { Effect } from "effect";
 import { expect, it, vi } from "vitest";
-import { invokeServerRouteTestFn } from "~test/application-backend/serverfn/mockStartServerFunctions";
 import {
 	appOrigin,
 	createCloudFixtureFn,
@@ -30,7 +29,7 @@ it("records admitted files while repeated issuance still reads current entitleme
 	await import("~/_route");
 	const { Route } = await import("~/@routes/api/my/download");
 	const invokeFn = (file: string, method = "POST") =>
-		invokeServerRouteTestFn(
+		fixture.invokeRouteFn(
 			Route,
 			new Request(`${appOrigin}/api/my/download`, {
 				method,
@@ -162,7 +161,7 @@ it("rejects unknown paths and fails closed on SQL or signer configuration errors
 	await import("~/_route");
 	const { Route } = await import("~/@routes/api/my/download");
 	const invokeFn = (file: string) =>
-		invokeServerRouteTestFn(
+		fixture.invokeRouteFn(
 			Route,
 			new Request(`${appOrigin}/api/my/download`, {
 				method: "POST",

@@ -1,10 +1,7 @@
 import { Clock, Effect, Exit, Scope } from "effect";
 import { vi } from "vitest";
 import { createCloudFixtureFn, appOrigin, sessionCookie } from "../CloudServerFns.test/fixture";
-import {
-	fetchServerFunctionTestFn,
-	invokeServerRouteTestFn,
-} from "~test/application-backend/serverfn/mockStartServerFunctions";
+import { fetchServerFunctionTestFn } from "~test/application-backend/serverfn/mockStartServerFunctions";
 
 /** Real BrowserAuth, Start declarations, account middleware, signer and filesystem; only transport/session are synthetic. */
 export const createBrowserAccountFixtureFn = async (user = "account-A") => {
@@ -66,9 +63,9 @@ export const createBrowserAccountFixtureFn = async (user = "account-A") => {
 		});
 		requests.push(incoming);
 		if (new URL(incoming.url).pathname === "/api/my/files")
-			return invokeServerRouteTestFn(Route, incoming);
+			return cloud.invokeRouteFn(Route, incoming);
 		if (new URL(incoming.url).pathname === "/api/my/storage")
-			return invokeServerRouteTestFn(storageRoute, incoming);
+			return cloud.invokeRouteFn(storageRoute, incoming);
 		if (holdSession) {
 			holdSession = false;
 			sessionStartedFn();
@@ -76,7 +73,7 @@ export const createBrowserAccountFixtureFn = async (user = "account-A") => {
 				releaseSessionFn = resolveFn;
 			});
 		}
-		return fetchServerFunctionTestFn(incoming);
+		return fetchServerFunctionTestFn(incoming, cloud.serverHost);
 	});
 	const auth = await Effect.runPromise(
 		createBrowserAuthFx({

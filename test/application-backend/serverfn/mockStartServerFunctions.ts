@@ -4,12 +4,16 @@ import { fromJSON, toJSONAsync } from "seroval";
 import { vi } from "vitest";
 import type { RegisteredRouter } from "@tanstack/react-router";
 import type { z } from "zod";
+import { Effect } from "effect";
+import { readLocalBackendFx } from "~/application-backend/fx/readLocalBackendFx";
+import type { ServerHost } from "~/application-backend/type/ServerHost";
 
 type Handler = (input: {
 	readonly data: unknown;
 	readonly context: Record<string, unknown>;
 }) => unknown;
 interface RequestState {
+	readonly serverHost?: ServerHost;
 	readonly request: Request;
 	readonly headers: Headers;
 	status?: number;
@@ -83,7 +87,12 @@ const executeHandlerFn = async (entry: Entry, input: unknown) => {
 					next: nextFn,
 				});
 	};
-	return runFn(0, {});
+	return runFn(0, {
+		serverHost: state.storage?.getStore()?.serverHost ?? {
+			type: "local",
+			local: Effect.runSync(readLocalBackendFx),
+		},
+	});
 };
 
 vi.mock("@tanstack/react-start", async (importOriginal) => ({
@@ -256,6 +265,7 @@ export const invokeServerFunctionTestFn = async (
 	serverFnFn: unknown,
 	request: Request,
 	data?: unknown,
+	serverHost?: ServerHost,
 ) => {
 	const storage = state.storage;
 	if (storage === undefined || typeof serverFnFn !== "function")
@@ -266,6 +276,7 @@ export const invokeServerFunctionTestFn = async (
 			{
 				request,
 				headers,
+				serverHost,
 			},
 			() =>
 				serverFnFn({
@@ -296,7 +307,7 @@ export const invokeServerFunctionTestFn = async (
 	}
 };
 
-export const fetchServerFunctionTestFn = async (request: Request) => {
+export const fetchServerFunctionTestFn = async (request: Request, serverHost?: ServerHost) => {
 	const entry = state.handlers.get(request.headers.get("x-serakki-test-function") ?? "");
 	const storage = state.storage;
 	if (entry === undefined || storage === undefined)
@@ -312,6 +323,7 @@ export const fetchServerFunctionTestFn = async (request: Request) => {
 			{
 				request,
 				headers,
+				serverHost,
 			},
 			() => executeHandlerFn(entry, body),
 		);
@@ -347,7 +359,11 @@ const readPropertyFn = (value: unknown, key: string): unknown =>
 const readMiddlewareFn = (value: unknown): Middleware[] => (Array.isArray(value) ? value : []);
 
 /** Invokes a registered native route with inherited and method-scoped middleware. */
-export const invokeServerRouteTestFn = (route: unknown, request: Request): Promise<Response> => {
+export const invokeServerRouteTestFn = (
+	route: unknown,
+	request: Request,
+	serverHost?: ServerHost,
+): Promise<Response> => {
 	const middleware: Middleware[] = [];
 	let currentRoute = route;
 	while (currentRoute !== undefined) {
@@ -398,5 +414,7 @@ export const invokeServerRouteTestFn = (route: unknown, request: Request): Promi
 				undefined,
 			),
 		request,
+		undefined,
+		serverHost,
 	);
 };

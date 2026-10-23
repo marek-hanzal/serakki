@@ -1,11 +1,14 @@
 import { createMiddleware } from "@tanstack/react-start";
 import { setResponseHeader } from "@tanstack/react-start/server";
-import { cloudRuntime } from "~/application-backend/runtime/cloudRuntime";
 import { CloudBackend } from "~/application-backend/service/CloudBackend";
+import { cloudHostMiddleware } from "~/application-backend/middleware/cloudHostMiddleware";
 /** Public account entry admits origin and Auth availability without requiring a signed-in user. */
-export const cloudAccountMiddleware = createMiddleware().server(
-	async ({ request, next: nextFn }) => {
-		const cloud = await cloudRuntime.runPromise(CloudBackend);
+export const cloudAccountMiddleware = createMiddleware()
+	.middleware([
+		cloudHostMiddleware,
+	])
+	.server(async ({ request, context: { cloudHost }, next: nextFn }) => {
+		const cloud = await cloudHost.runPromiseFn(CloudBackend);
 		setResponseHeader("Cache-Control", "no-store");
 		setResponseHeader("Referrer-Policy", "no-referrer");
 		const origin = request.headers.get("origin");
@@ -26,5 +29,4 @@ export const cloudAccountMiddleware = createMiddleware().server(
 				request,
 			},
 		});
-	},
-);
+	});

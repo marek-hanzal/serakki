@@ -2,7 +2,6 @@ import { createServerFn } from "@tanstack/react-start";
 import { Effect } from "effect";
 import { z } from "zod";
 import { IdSchema } from "~/game-value/schema/IdSchema";
-import { cloudRuntime } from "~/application-backend/runtime/cloudRuntime";
 import { cloudUserRequestMiddleware } from "~/authentication/middleware/cloudUserRequestMiddleware";
 
 /** Exact owner admission precedes private object lookup and every renewed signed download. */
@@ -17,8 +16,8 @@ export const downloadPurchaseContractFn = createServerFn({
 			id: IdSchema,
 		}),
 	)
-	.handler(async ({ data, context: { cloud, session, request } }) => {
-		const result = await cloudRuntime.runPromise(
+	.handler(async ({ data, context: { cloud, cloudHost, session, request } }) => {
+		const result = await cloudHost.runPromiseFn(
 			cloud.contracts.downloadFx(session.user.id, data.id).pipe(Effect.result),
 			{
 				signal: request.signal,

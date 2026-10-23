@@ -96,7 +96,7 @@ describe("packaged local Start server", () => {
 		await mkdir(join(root, "server"));
 		await writeFile(
 			join(root, "server/index.mjs"),
-			'export default { fetch: () => new Response("ok") };',
+			'export default { fetch: (_request, { context: { serverHost } }) => Response.json({ host: serverHost.type, cloud: "cloudHost" in serverHost, backend: serverHost.local !== undefined }) };',
 		);
 		const blockedParent = join(root, "blocked-studio");
 		await writeFile(blockedParent, "not a directory");
@@ -118,7 +118,13 @@ describe("packaged local Start server", () => {
 					],
 				}),
 			);
-			expect((await fetch(`${server.origin}/api/health`)).status).toBe(200);
+			const health = await fetch(`${server.origin}/api/health`);
+			expect(health.status).toBe(200);
+			expect(await health.json()).toEqual({
+				host: "local",
+				cloud: false,
+				backend: false,
+			});
 			const evidence = report.mock.calls.map((call) => call.join("\n")).join("\n");
 			expect(evidence).not.toContain(root);
 			expect(evidence).toContain("<data-root>");

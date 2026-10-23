@@ -67,15 +67,23 @@ const createFixtureFn = async () => {
 				},
 			} satisfies HostedAuth),
 	}));
-	const [{ default: app }, { cloudRuntime }] = await Promise.all([
-		import("~/server"),
-		import("~/application-backend/runtime/cloudRuntime"),
-	]);
+	vi.doUnmock("~/application-backend/fx/createCloudHostFx");
+	const { createCloudHostFx } = await import("~/application-backend/fx/createCloudHostFx");
+	const host = Effect.runSync(createCloudHostFx);
+	vi.doMock("~/application-backend/fx/createCloudHostFx", () => ({
+		createCloudHostFx: Effect.succeed(host),
+	}));
+	const { default: app } = await import("~/server");
 	return {
-		app,
+		app: {
+			fetch: (request: Parameters<typeof app.fetch>[0]) =>
+				app.fetch(request, {
+					context: undefined,
+				}),
+		},
 		state: sessionState,
 		sessionFn,
-		disposeFn: () => cloudRuntime.dispose(),
+		disposeFn: () => host.disposeFn(),
 	};
 };
 

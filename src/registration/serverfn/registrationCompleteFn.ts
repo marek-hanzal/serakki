@@ -2,7 +2,6 @@ import { z } from "zod";
 import { createServerFn, createMiddleware } from "@tanstack/react-start";
 import { setResponseHeader, setResponseStatus } from "@tanstack/react-start/server";
 import { Effect } from "effect";
-import { cloudRuntime } from "~/application-backend/runtime/cloudRuntime";
 import { cloudUserRequestMiddleware } from "~/authentication/middleware/cloudUserRequestMiddleware";
 import { completeHostedRegistrationFx } from "~/registration/fx/completeHostedRegistrationFx";
 const RegistrationCompletionRequestSchema = z.strictObject({}).optional();
@@ -33,12 +32,12 @@ export const registrationCompleteFn = createServerFn({
 		registrationCompletionInputMiddleware,
 		cloudUserRequestMiddleware,
 	])
-	.handler(async ({ context: { cloud, request, session } }) => {
+	.handler(async ({ context: { cloud, cloudHost, request, session } }) => {
 		if (!cloud.databaseConfigured)
 			throw new Response("Registration persistence is unavailable.", {
 				status: 503,
 			});
-		const result = await cloudRuntime.runPromise(
+		const result = await cloudHost.runPromiseFn(
 			completeHostedRegistrationFx({
 				database: cloud.database,
 				session,

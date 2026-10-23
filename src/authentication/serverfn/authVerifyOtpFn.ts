@@ -2,7 +2,6 @@ import { Effect } from "effect";
 import { createServerFn, getRouterInstance } from "@tanstack/react-start";
 import { setResponseHeader } from "@tanstack/react-start/server";
 import { cloudAccountMiddleware } from "~/authentication/middleware/cloudAccountMiddleware";
-import { cloudRuntime } from "~/application-backend/runtime/cloudRuntime";
 import { AccountOtpRequestSchema } from "~/authentication/schema/AccountOtpRequestSchema";
 import { verifyHostedAccountOtpFx } from "~/authentication/fx/verifyHostedAccountOtpFx";
 export const authVerifyOtpFn = createServerFn({
@@ -12,9 +11,9 @@ export const authVerifyOtpFn = createServerFn({
 	.middleware([
 		cloudAccountMiddleware,
 	])
-	.handler(async ({ data, context: { cloud, request } }) => {
+	.handler(async ({ data, context: { cloud, cloudHost, request } }) => {
 		const router = await getRouterInstance();
-		const result = await cloudRuntime.runPromise(
+		const result = await cloudHost.runPromiseFn(
 			verifyHostedAccountOtpFx({
 				auth: cloud.auth,
 				database: cloud.database,

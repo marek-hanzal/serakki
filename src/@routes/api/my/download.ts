@@ -1,6 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { Effect } from "effect";
-import { cloudRuntime } from "~/application-backend/runtime/cloudRuntime";
 import { CloudBackend } from "~/application-backend/service/CloudBackend";
 import { withBoundedCloudRequestFx } from "~/application-backend/fx/withBoundedCloudRequestFx";
 import { DesktopDownloadRequestSchema } from "~/desktop-download/schema/DesktopDownloadRequestSchema";
@@ -15,8 +14,8 @@ export const Route = createFileRoute("/api/my/download")({
 		handlers: ({ createHandlers }) =>
 			createHandlers({
 				POST: {
-					handler: async ({ request, context: { user } }) => {
-						const body = await cloudRuntime.runPromise(
+					handler: async ({ request, context: { user, cloudHost } }) => {
+						const body = await cloudHost.runPromiseFn(
 							withBoundedCloudRequestFx({
 								request,
 								maxBytes: 8192,
@@ -40,7 +39,7 @@ export const Route = createFileRoute("/api/my/download")({
 							return new Response("Invalid download request.", {
 								status: 400,
 							});
-						const result = await cloudRuntime.runPromise(
+						const result = await cloudHost.runPromiseFn(
 							Effect.gen(function* () {
 								const cloud = yield* CloudBackend;
 								if (!input.data.file.startsWith("serakki-mini-"))

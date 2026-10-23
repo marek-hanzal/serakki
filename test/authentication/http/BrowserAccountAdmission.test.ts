@@ -4,7 +4,6 @@ import { Effect } from "effect";
 import { expect, it, vi } from "vitest";
 import { createBrowserAccountFixtureFn } from "./BrowserAccountAdmission.test/fixture";
 import { DocumentAccountHeader } from "~/authentication/constant/DocumentAccountHeader";
-import { invokeServerRouteTestFn } from "~test/application-backend/serverfn/mockStartServerFunctions";
 import { appOrigin } from "./CloudServerFns.test/fixture";
 import { useMediaUrlFx } from "~/resource-delivery/fx/useMediaUrlFx";
 
@@ -191,7 +190,7 @@ it("rejects missing or malformed constraints after session/origin but before bud
 			const headers = fixture.cloud.requestFn().headers;
 			headers.delete(DocumentAccountHeader);
 			if (expected !== undefined) headers.set(DocumentAccountHeader, expected);
-			const response = await invokeServerRouteTestFn(
+			const response = await fixture.cloud.invokeRouteFn(
 				fixture.Route,
 				new Request(`${appOrigin}/api/my/files`, {
 					method: "POST",

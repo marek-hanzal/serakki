@@ -3,11 +3,14 @@ import { createServerEntry } from "@tanstack/react-start/server-entry";
 import { Effect } from "effect";
 import type { ServerRequest } from "srvx";
 import { RequestBodyError } from "~/application-backend/error/RequestBodyError";
-import { readLocalBackendFx } from "~/application-backend/fx/readLocalBackendFx";
+import { createCloudHostFx } from "~/application-backend/fx/createCloudHostFx";
+import type { ServerHost } from "~/application-backend/type/ServerHost";
+import type { ServerRequestContext } from "~/application-backend/type/ServerRequestContext";
 import { withBoundedCloudRequestFx } from "~/application-backend/fx/withBoundedCloudRequestFx";
 import { measureCloudOperationFx } from "~/application-backend/fx/measureCloudOperationFx";
 
 const handleStartFn = createStartHandler(defaultStreamHandler);
+let cloudHost: createCloudHostFx.Output | undefined;
 
 const readRouteGroupFn = (pathname: string): string => {
 	if (pathname.startsWith("/_server")) return "/_server/*";
@@ -34,8 +37,13 @@ export default createServerEntry({
 			});
 		// srvx's NodeRequest needs its native backing Request before SDKs can copy it.
 		const request = incoming._request ?? incoming;
-		if (Effect.runSync(readLocalBackendFx) !== undefined)
-			return handleStartFn(request, options);
+		// The native listener supplies this identity before backend installation and through close.
+		if (options?.context?.serverHost?.type === "local") return handleStartFn(request, options);
+		cloudHost ??= Effect.runSync(createCloudHostFx);
+		const host: ServerHost = {
+			type: "cloud",
+			cloudHost: cloudHost.cloudHost,
+		};
 		const result = await Effect.runPromise(
 			Effect.useSpan("cloud.request", (span) =>
 				measureCloudOperationFx(
@@ -47,7 +55,8 @@ export default createServerEntry({
 							const context = {
 								...options?.context,
 								cloudRequestId: span.traceId,
-							};
+								serverHost: host,
+							} satisfies ServerRequestContext;
 							return handleStartFn(incoming, {
 								...options,
 								context,

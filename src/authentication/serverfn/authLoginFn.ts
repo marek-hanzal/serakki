@@ -4,7 +4,6 @@ import { LoginRequestSchema } from "~/authentication/schema/LoginRequestSchema";
 import { cloudAccountMiddleware } from "~/authentication/middleware/cloudAccountMiddleware";
 import { requestHostedLoginFx } from "~/authentication/fx/requestHostedLoginFx";
 import { UnknownAccountError } from "~/authentication/error/UnknownAccountError";
-import { cloudRuntime } from "~/application-backend/runtime/cloudRuntime";
 export const authLoginFn = createServerFn({
 	method: "POST",
 })
@@ -12,12 +11,12 @@ export const authLoginFn = createServerFn({
 	.middleware([
 		cloudAccountMiddleware,
 	])
-	.handler(async ({ data, context: { cloud, request } }) => {
+	.handler(async ({ data, context: { cloud, cloudHost, request } }) => {
 		if (!cloud.databaseConfigured)
 			throw new Response("Authentication is currently unavailable.", {
 				status: 503,
 			});
-		const result = await cloudRuntime.runPromise(
+		const result = await cloudHost.runPromiseFn(
 			requestHostedLoginFx({
 				auth: cloud.auth,
 				database: cloud.database,

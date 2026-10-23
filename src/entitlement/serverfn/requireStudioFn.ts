@@ -1,7 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { Effect } from "effect";
 import { applicationRequestMiddleware } from "~/application-backend/middleware/applicationRequestMiddleware";
-import { cloudRuntime } from "~/application-backend/runtime/cloudRuntime";
 import { requireEntitlementFx } from "~/entitlement/fx/requireEntitlementFx";
 import { EntitlementError } from "~/entitlement/error/EntitlementError";
 /** UI entry checks are supplementary; all storage and renewal endpoints admit independently. */
@@ -17,7 +16,7 @@ export const requireStudioFn = createServerFn({
 				status: 503,
 			});
 		const { cloud, session, request } = applicationRequest;
-		const result = await cloudRuntime.runPromise(
+		const result = await applicationRequest.cloudHost.runPromiseFn(
 			requireEntitlementFx(cloud.readEntitlementsFx(session.user.id), "studio").pipe(
 				Effect.result,
 			),

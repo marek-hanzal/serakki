@@ -2,7 +2,6 @@ import { z } from "zod";
 import { createServerFn } from "@tanstack/react-start";
 import { setResponseHeader } from "@tanstack/react-start/server";
 import { cloudDocumentSessionMiddleware } from "~/authentication/middleware/cloudDocumentSessionMiddleware";
-import { cloudRuntime } from "~/application-backend/runtime/cloudRuntime";
 const LogoutRequestSchema = z.strictObject({}).optional();
 
 export const authLogoutFn = createServerFn({
@@ -12,8 +11,8 @@ export const authLogoutFn = createServerFn({
 	.middleware([
 		cloudDocumentSessionMiddleware,
 	])
-	.handler(async ({ context: { cloud, request } }) => {
-		const response = await cloudRuntime.runPromise(
+	.handler(async ({ context: { cloud, cloudHost, request } }) => {
+		const response = await cloudHost.runPromiseFn(
 			cloud.auth.requestFx(
 				"sign-out",
 				new Request(new URL("/api/auth/logout", cloud.origin), {

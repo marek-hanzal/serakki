@@ -1,7 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { Effect } from "effect";
 import { applicationRequestMiddleware } from "~/application-backend/middleware/applicationRequestMiddleware";
-import { cloudRuntime } from "~/application-backend/runtime/cloudRuntime";
 import { CheckoutRequestSchema } from "~/stripe/schema/CheckoutRequestSchema";
 import { StripeError } from "~/stripe/error/StripeError";
 /** Account admission owns Customer identity; the trusted deployment offer owns its Price. */
@@ -18,7 +17,7 @@ export const stripeCheckoutFn = createServerFn({
 				status: 503,
 			});
 		const { cloud, session, request } = applicationRequest;
-		const result = await cloudRuntime.runPromise(
+		const result = await applicationRequest.cloudHost.runPromiseFn(
 			Effect.gen(function* () {
 				const mapping = yield* Effect.tryPromise(() =>
 					cloud.database

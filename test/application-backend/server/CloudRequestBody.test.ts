@@ -10,14 +10,23 @@ const boundary = vi.hoisted(() => ({
 	local: false,
 	decodeFn: vi.fn(),
 }));
-vi.mock("~/application-backend/fx/readLocalBackendFx", () => ({
-	readLocalBackendFx: Effect.sync(() => (boundary.local ? {} : undefined)),
-}));
 vi.mock("@tanstack/react-start/server", () => ({
 	createStartHandler: () => boundary.decodeFn,
 	defaultStreamHandler: vi.fn(),
 }));
 import app from "~/server";
+
+const fetchFn = (request: Parameters<typeof app.fetch>[0]) =>
+	app.fetch(request, {
+		context: {
+			serverHost: boundary.local
+				? {
+						type: "local",
+						local: undefined,
+					}
+				: undefined,
+		},
+	});
 
 beforeEach(() => {
 	boundary.local = false;
@@ -47,14 +56,14 @@ it("enforces the cloud body budget before Start while preserving native import a
 		duplex: "half",
 	};
 	const oversized = new Request("https://app.example.test/api/my/files", oversizedOptions);
-	expect((await app.fetch(oversized)).status).toBe(413);
+	expect((await fetchFn(oversized)).status).toBe(413);
 	expect(pullFn).not.toHaveBeenCalled();
 	expect(boundary.decodeFn).not.toHaveBeenCalled();
 	const metadata = new Request("https://app.example.test/api/my/files", {
 		method: "POST",
 		body: "{}",
 	});
-	expect(await (await app.fetch(metadata)).json()).toEqual({
+	expect(await (await fetchFn(metadata)).json()).toEqual({
 		body: "{}",
 	});
 	boundary.local = true;
@@ -65,7 +74,7 @@ it("enforces the cloud body budget before Start while preserving native import a
 		},
 		body: "native import",
 	});
-	expect(await (await app.fetch(native)).json()).toEqual({
+	expect(await (await fetchFn(native)).json()).toEqual({
 		body: "native import",
 	});
 	expect(boundary.decodeFn).toHaveBeenCalledTimes(2);
@@ -74,7 +83,7 @@ it("enforces the cloud body budget before Start while preserving native import a
 
 it("preserves chunked metadata and early-response lifetimes through the actual srvx Node adapter", async () => {
 	const server = createServer(async (request, response) => {
-		const result = await app.fetch(
+		const result = await fetchFn(
 			new NodeRequest({
 				req: request,
 				res: response,
@@ -165,5 +174,5 @@ it("preserves a narrower route's 413 when its limiter cancels the outer body str
 			metadata: "bigger than the route limit",
 		}),
 	});
-	expect((await app.fetch(request)).status).toBe(413);
+	expect((await fetchFn(request)).status).toBe(413);
 });

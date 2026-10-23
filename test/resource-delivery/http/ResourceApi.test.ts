@@ -13,10 +13,8 @@ const backendState = vi.hoisted(() => ({
 vi.mock("~/application-backend/fx/readLocalBackendFx", async () => ({
 	readLocalBackendFx: (await import("effect")).Effect.sync(() => backendState.readLocalFn()),
 }));
-vi.mock("~/application-backend/runtime/cloudRuntime", () => ({
-	cloudRuntime: {
-		runPromise: backendState.runCloudFn,
-	},
+vi.mock("~/application-backend/fx/createCloudHostFx", async () => ({
+	createCloudHostFx: (await import("effect")).Effect.sync(() => backendState.runCloudFn()),
 }));
 
 let root = "";

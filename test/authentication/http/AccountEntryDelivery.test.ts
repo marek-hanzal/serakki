@@ -19,6 +19,7 @@ it("distinguishes unknown login accounts from delivery failures through the decl
 					Origin: appOrigin,
 				},
 			}),
+			fixture.serverHost,
 		);
 		responses.push(response.clone());
 		return response;
@@ -91,6 +92,7 @@ it("rejects completed registration through the browser RPC before dispatching an
 					Origin: appOrigin,
 				},
 			}),
+			fixture.serverHost,
 		);
 	};
 	const requestFx = () =>

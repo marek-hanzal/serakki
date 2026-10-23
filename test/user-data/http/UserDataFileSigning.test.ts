@@ -1,6 +1,5 @@
 import "~test/application-backend/serverfn/mockStartServerFunctions";
 import { expect, it, vi } from "vitest";
-import { invokeServerRouteTestFn } from "~test/application-backend/serverfn/mockStartServerFunctions";
 import {
 	appOrigin,
 	createCloudFixtureFn,
@@ -36,7 +35,7 @@ it("signs only live account operations after inherited admission and rejects fil
 			headers: fixture.requestFn("POST").headers,
 			body: JSON.stringify(data),
 		});
-	const response = await invokeServerRouteTestFn(
+	const response = await fixture.invokeRouteFn(
 		Route,
 		requestFn({
 			action: "write",
@@ -66,10 +65,10 @@ it("signs only live account operations after inherited admission and rejects fil
 			userId: "bob",
 		},
 	])
-		expect((await invokeServerRouteTestFn(Route, requestFn(data))).status).toBe(400);
+		expect((await fixture.invokeRouteFn(Route, requestFn(data))).status).toBe(400);
 	expect(
 		(
-			await invokeServerRouteTestFn(
+			await fixture.invokeRouteFn(
 				Route,
 				requestFn({
 					action: "write",
@@ -79,7 +78,7 @@ it("signs only live account operations after inherited admission and rejects fil
 			)
 		).status,
 	).toBe(413);
-	const batch = await invokeServerRouteTestFn(
+	const batch = await fixture.invokeRouteFn(
 		Route,
 		requestFn([
 			{
@@ -102,7 +101,7 @@ it("signs only live account operations after inherited admission and rejects fil
 	fixture.state.mode = "none";
 	expect(
 		(
-			await invokeServerRouteTestFn(
+			await fixture.invokeRouteFn(
 				Route,
 				requestFn({
 					action: "list",

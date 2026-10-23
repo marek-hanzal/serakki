@@ -1,7 +1,6 @@
 import { createMiddleware } from "@tanstack/react-start";
 import { setResponseHeader } from "@tanstack/react-start/server";
 import { Effect } from "effect";
-import { cloudRuntime } from "~/application-backend/runtime/cloudRuntime";
 import { cloudAccountMiddleware } from "~/authentication/middleware/cloudAccountMiddleware";
 /** Renewal cookies belong to this request and survive subsequent domain rejection. */
 export const cloudSessionMiddleware = createMiddleware()
@@ -9,8 +8,8 @@ export const cloudSessionMiddleware = createMiddleware()
 		cloudAccountMiddleware,
 	])
 	.server(async ({ context, next: nextFn }) => {
-		const { cloud, request } = context;
-		const result = await cloudRuntime.runPromise(
+		const { cloud, cloudHost, request } = context;
+		const result = await cloudHost.runPromiseFn(
 			cloud.auth.readSessionFx(request).pipe(Effect.result),
 			{
 				signal: request.signal,

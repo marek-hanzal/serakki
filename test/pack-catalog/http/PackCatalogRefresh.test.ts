@@ -1,7 +1,6 @@
 import "~test/application-backend/serverfn/mockStartServerFunctions";
 import { Effect, type Scope } from "effect";
 import { expect, it, vi } from "vitest";
-import { invokeServerRouteTestFn } from "~test/application-backend/serverfn/mockStartServerFunctions";
 import {
 	appOrigin,
 	createCloudFixtureFn,
@@ -78,7 +77,7 @@ const prepareFn = async () => {
 		refreshFn,
 		queryFn,
 		requestFn,
-		invokeFn: (request = requestFn()) => invokeServerRouteTestFn(Route, request),
+		invokeFn: (request = requestFn()) => fixture.invokeRouteFn(Route, request),
 	};
 };
 

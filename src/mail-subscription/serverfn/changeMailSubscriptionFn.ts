@@ -1,6 +1,5 @@
 import { createServerFn } from "@tanstack/react-start";
 import { Effect } from "effect";
-import { cloudRuntime } from "~/application-backend/runtime/cloudRuntime";
 import { cloudUserRequestMiddleware } from "~/authentication/middleware/cloudUserRequestMiddleware";
 import { MailSubscriptionChangeSchema } from "../schema/MailSubscriptionChangeSchema";
 import { changeMailSubscriptionFx } from "../fx/changeMailSubscriptionFx";
@@ -12,8 +11,8 @@ export const changeMailSubscriptionFn = createServerFn({
 	.middleware([
 		cloudUserRequestMiddleware,
 	])
-	.handler(async ({ data, context: { cloud, session, request } }) => {
-		const result = await cloudRuntime.runPromise(
+	.handler(async ({ data, context: { cloud, cloudHost, session, request } }) => {
+		const result = await cloudHost.runPromiseFn(
 			changeMailSubscriptionFx({
 				database: cloud.database,
 				user: session.user.id,

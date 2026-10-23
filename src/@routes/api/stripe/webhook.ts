@@ -1,11 +1,14 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { Effect } from "effect";
-import { cloudRuntime } from "~/application-backend/runtime/cloudRuntime";
 import { CloudBackend } from "~/application-backend/service/CloudBackend";
+import { cloudHostMiddleware } from "~/application-backend/middleware/cloudHostMiddleware";
 
 /** Stripe's signature admits this protocol request independently of browser sessions and Origin. */
 export const Route = createFileRoute("/api/stripe/webhook")({
 	server: {
+		middleware: [
+			cloudHostMiddleware,
+		],
 		handlers: ({ createHandlers }) =>
 			createHandlers({
 				ANY: () =>
@@ -17,8 +20,8 @@ export const Route = createFileRoute("/api/stripe/webhook")({
 						},
 					}),
 				POST: {
-					handler: ({ request }) =>
-						cloudRuntime.runPromise(
+					handler: ({ request, context: { cloudHost } }) =>
+						cloudHost.runPromiseFn(
 							Effect.gen(function* () {
 								const cloud = yield* CloudBackend;
 								return yield* cloud.stripeWebhookFx(request);

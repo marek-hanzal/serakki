@@ -1,6 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { Effect } from "effect";
-import { cloudRuntime } from "~/application-backend/runtime/cloudRuntime";
 import { withBoundedCloudRequestFx } from "~/application-backend/fx/withBoundedCloudRequestFx";
 import { RequestBodyError } from "~/application-backend/error/RequestBodyError";
 import { RemoteFileRequestSchema } from "~/remote-filesystem/schema/RemoteFileRequestSchema";
@@ -17,14 +16,14 @@ export const Route = createFileRoute("/api/my/files")({
 		handlers: ({ createHandlers }) =>
 			createHandlers({
 				GET: {
-					handler: ({ request, context: { user } }) =>
-						cloudRuntime.runPromise(redirectUserFileFx(user.id, request, "read"), {
+					handler: ({ request, context: { user, cloudHost } }) =>
+						cloudHost.runPromiseFn(redirectUserFileFx(user.id, request, "read"), {
 							signal: request.signal,
 						}),
 				},
 				HEAD: {
-					handler: ({ request, context: { user } }) =>
-						cloudRuntime.runPromise(redirectUserFileFx(user.id, request, "stat"), {
+					handler: ({ request, context: { user, cloudHost } }) =>
+						cloudHost.runPromiseFn(redirectUserFileFx(user.id, request, "stat"), {
 							signal: request.signal,
 						}),
 				},
@@ -36,8 +35,8 @@ export const Route = createFileRoute("/api/my/files")({
 						},
 					}),
 				POST: {
-					handler: async ({ request, context: { user } }) => {
-						const body = await cloudRuntime.runPromise(
+					handler: async ({ request, context: { user, cloudHost } }) => {
+						const body = await cloudHost.runPromiseFn(
 							withBoundedCloudRequestFx({
 								request,
 								maxBytes: 131_072,
@@ -66,7 +65,7 @@ export const Route = createFileRoute("/api/my/files")({
 							: [
 									input.data,
 								];
-						const result = await cloudRuntime.runPromise(
+						const result = await cloudHost.runPromiseFn(
 							requireUserFileEntitlementsFx(user.id, operations).pipe(
 								Effect.andThen(
 									Effect.flatMap(UserDataFileSigner, (signer) =>

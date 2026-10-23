@@ -2,6 +2,7 @@ import { formatApplicationDiagnosticTextFn } from "~/application-diagnostics/fn/
 import type { redactDiagnosticPathsFn } from "~/application-diagnostics/fn/redactDiagnosticPathsFn";
 import { toNodeHandler } from "srvx/node";
 import { installLocalServerAdmissionFx } from "~/application-backend/fx/installLocalServerAdmissionFx";
+import { readLocalBackendFx } from "~/application-backend/fx/readLocalBackendFx";
 import { createServer, type RequestListener } from "node:http";
 import { randomBytes } from "node:crypto";
 import { unlinkSync } from "node:fs";
@@ -78,7 +79,14 @@ export const startLocalStartServerFx = Effect.fn("startLocalStartServerFx")(func
 				throw new Error("The packaged Fetch entry is unavailable.");
 			const moduleFetchFn = module.default.fetch;
 			const nodeHandlerFn = toNodeHandler(async (request: Request) => {
-				const response: unknown = await moduleFetchFn(request);
+				const response: unknown = await moduleFetchFn(request, {
+					context: {
+						serverHost: {
+							type: "local",
+							local: Effect.runSync(readLocalBackendFx),
+						},
+					},
+				});
 				if (!(response instanceof Response))
 					throw new Error("The packaged Fetch entry returned no Response.");
 				return response;

@@ -3,24 +3,33 @@ import { createMiddleware } from "@tanstack/react-start";
 import { setResponseHeader } from "@tanstack/react-start/server";
 import { Effect } from "effect";
 import { CloudBackend } from "~/application-backend/service/CloudBackend";
-import { readLocalBackendFx } from "~/application-backend/fx/readLocalBackendFx";
-import { cloudRuntime } from "~/application-backend/runtime/cloudRuntime";
 import { assertDocumentAccountFx } from "~/authentication/fx/assertDocumentAccountFx";
+import type {} from "~/application-backend/type/ServerRequestContext";
 /** Host selection is process-owned. Account identity is admitted anew for every request. */
 export const applicationHostMiddleware = createMiddleware().server(
-	async ({ request, next: nextFn }) => {
+	async ({ request, context, next: nextFn }) => {
 		setResponseHeader("Cache-Control", "no-store");
 		setResponseHeader("Referrer-Policy", "no-referrer");
-		const local = Effect.runSync(readLocalBackendFx);
+		const host = context?.serverHost;
+		if (host === undefined)
+			throw new Response("Application host is unavailable.", {
+				status: 503,
+			});
 		let applicationRequest: ApplicationRequest;
-		if (local !== undefined) {
+		if (host.type === "local") {
+			if (host.local === undefined)
+				throw new Response("Native application is starting or retiring.", {
+					status: 503,
+				});
+			const local = host.local;
 			applicationRequest = {
 				type: "local",
 				local,
 				request,
 			};
 		} else {
-			const cloud = await cloudRuntime.runPromise(CloudBackend);
+			const { cloudHost } = host;
+			const cloud = await cloudHost.runPromiseFn(CloudBackend);
 			const origin = request.headers.get("origin");
 			if (
 				(origin !== null && origin !== cloud.origin) ||
@@ -29,7 +38,7 @@ export const applicationHostMiddleware = createMiddleware().server(
 				throw new Response("Request origin is not allowed.", {
 					status: 403,
 				});
-			const admission = await cloudRuntime.runPromise(
+			const admission = await cloudHost.runPromiseFn(
 				cloud.auth.readSessionFx(request).pipe(Effect.result),
 				{
 					signal: request.signal,
@@ -43,7 +52,7 @@ export const applicationHostMiddleware = createMiddleware().server(
 				setResponseHeader("Set-Cookie", [
 					...admission.success.cookies,
 				]);
-			const document = await cloudRuntime.runPromise(
+			const document = await cloudHost.runPromiseFn(
 				assertDocumentAccountFx(request, admission.success.user).pipe(Effect.result),
 				{
 					signal: request.signal,
@@ -53,6 +62,7 @@ export const applicationHostMiddleware = createMiddleware().server(
 			applicationRequest = {
 				type: "cloud",
 				cloud,
+				cloudHost,
 				request,
 				session: admission.success,
 			};
