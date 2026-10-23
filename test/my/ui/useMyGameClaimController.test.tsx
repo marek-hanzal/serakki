@@ -3,6 +3,12 @@
 import { Effect } from "effect";
 import { act } from "react";
 import { createRoot } from "react-dom/client";
+import {
+	createMemoryHistory,
+	createRootRoute,
+	createRouter,
+	RouterContextProvider,
+} from "@tanstack/react-router";
 import { afterEach, expect, it, vi } from "vitest";
 
 import type { MyCatalog } from "~/my/service/MyCatalog";
@@ -35,14 +41,29 @@ afterEach(async () => {
 	for (const cleanupFn of cleanups.splice(0)) await cleanupFn();
 });
 const mountFn = async (props: useMyGameClaimController.Props) => {
+	const router = createRouter({
+		routeTree: createRootRoute(),
+		history: createMemoryHistory(),
+	});
+	await router.load();
 	const root = createRoot(document.createElement("div"));
 	let controller: useMyGameClaimController.Output | undefined;
 	const Probe = (input: useMyGameClaimController.Props) => {
 		controller = useMyGameClaimController(input);
 		return null;
 	};
-	const renderFn = (input = props) => act(async () => root.render(<Probe {...input} />));
-	cleanups.push(() => act(async () => root.unmount()));
+	const renderFn = (input = props) =>
+		act(async () =>
+			root.render(
+				<RouterContextProvider router={router}>
+					<Probe {...input} />
+				</RouterContextProvider>,
+			),
+		);
+	cleanups.push(async () => {
+		await act(async () => root.unmount());
+		router.history.destroy();
+	});
 	await renderFn();
 	return {
 		renderFn,

@@ -178,7 +178,11 @@ control keeps its own admission; Serakki Welcome composes its Hub guard with not
 Its route reads fresh protected SQL grants and redirects a current Mini owner
 to `/my/mini/claim/welcome`. No public catalogs or preferences are acquired.
 [`useMyGameClaimController`](ui/useMyGameClaimController.ts) owns one exact catalog and license's
-accepted intent and attempt-bound retry. The admitted attempt retains its completion
+accepted intent and attempt-bound retry. Its native visit guard admits new hero/footer
+claims only while the Router is idle on that exact entry; the paid Serakki links
+borrow the same guard. Native Back readmits the retained invitation. This admission
+does not retire an accepted claim or replace its settlement owner.
+The admitted attempt retains its completion
 continuation, so callback-only rerenders preserve confirmation and refresh-only retry.
 Catalog replacement or unmount retires that acceptance; old callbacks cannot start,
 retry or complete its successor. Claim Mini and Claim your adventure mount inline

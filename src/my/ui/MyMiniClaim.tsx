@@ -14,6 +14,7 @@ const claimActionClassName =
 export function MyMiniClaim(props: Omit<useMyGameClaimController.Props, "license">) {
 	const { catalog } = props;
 	const {
+		navigation,
 		storyRef,
 		available,
 		unavailableLabel,
@@ -46,7 +47,7 @@ export function MyMiniClaim(props: Omit<useMyGameClaimController.Props, "license
 							<PrimaryButton
 								className={`mt-8 w-66 ${claimActionClassName}`}
 								data-action="claim mini"
-								disabled={!available || claim !== undefined}
+								disabled={navigation.blocked || !available || claim !== undefined}
 								onClick={() => claimFn("hero")}
 							>
 								{available ? "Claim Mini" : unavailableLabel}{" "}
@@ -216,7 +217,7 @@ export function MyMiniClaim(props: Omit<useMyGameClaimController.Props, "license
 						<PrimaryButton
 							className={`mt-8 w-84 ${claimActionClassName}`}
 							data-action="accept mini adventure"
-							disabled={!available || claim !== undefined}
+							disabled={navigation.blocked || !available || claim !== undefined}
 							onClick={() => claimFn("footer")}
 						>
 							{available ? "Claim your adventure" : unavailableLabel}{" "}

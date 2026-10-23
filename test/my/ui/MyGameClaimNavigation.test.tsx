@@ -332,12 +332,33 @@ it.each([
 		try {
 			const visit = fixture.router.state.location;
 			const claimControl = fixture.container.querySelector('[data-action="return to hub"]');
+			if (!(claimControl instanceof HTMLAnchorElement)) throw new Error("Missing Claim Back");
+			const starts = (
+				edition === "mini"
+					? [
+							"claim mini",
+							"accept mini adventure",
+						]
+					: [
+							"get serakki",
+							"get full serakki game",
+						]
+			).map((action) => {
+				const button = fixture.container.querySelector(`[data-action="${action}"]`);
+				if (!(button instanceof HTMLButtonElement)) throw new Error(`Missing ${action}`);
+				return button;
+			});
 			expect(typeof visit.state.__TSR_key).toBe("string");
 			expect(claimControl).not.toBeNull();
-			await fixture.clickFn("return to hub");
+			await act(() => {
+				claimControl.click();
+				for (const start of starts) start.click();
+			});
 			await vi.waitFor(() => expect(rpc.readFn).toHaveBeenCalledTimes(2));
 			expect(fixture.router.state.status).toBe("pending");
 			expect(fixture.router.state.location.pathname).toBe("/my/hub");
+			expect(rpc.checkoutFn).not.toHaveBeenCalled();
+			for (const start of starts) expect(start.disabled).toBe(true);
 			await act(async () => fixture.router.history.back());
 			await vi.waitFor(() => expect(fixture.router.state.status).toBe("idle"));
 			expect(fixture.router.state.location).not.toBe(visit);
@@ -345,6 +366,10 @@ it.each([
 			expect(fixture.container.querySelector('[data-action="return to hub"]')).toBe(
 				claimControl,
 			);
+			for (const start of starts) {
+				expect(start.isConnected).toBe(true);
+				expect(start.disabled).toBe(false);
+			}
 			departingRead.resolve([]);
 			await fixture.clickFn(edition === "mini" ? "accept mini adventure" : "get serakki");
 			await vi.waitFor(() =>

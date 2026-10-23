@@ -6,6 +6,7 @@ import { type RefObject, useLayoutEffect, useMemo, useRef } from "react";
 import { EntitlementError } from "~/entitlement/error/EntitlementError";
 import type { MyCatalog } from "~/my/service/MyCatalog";
 import { readConfiguredOfferFn } from "~/stripe/fn/readConfiguredOfferFn";
+import { useMyVisitNavigation } from "./useMyVisitNavigation";
 
 export namespace useMyGameClaimController {
 	export interface Props {
@@ -18,6 +19,7 @@ export namespace useMyGameClaimController {
 		readonly attempt: number;
 	}
 	export interface Output {
+		readonly navigation: useMyVisitNavigation.Output;
 		readonly storyRef: RefObject<HTMLElement | null>;
 		readonly available: boolean;
 		readonly unavailableLabel: string;
@@ -39,6 +41,7 @@ export const useMyGameClaimController = ({
 	license,
 	onClaimedFn,
 }: useMyGameClaimController.Props): useMyGameClaimController.Output => {
+	const navigation = useMyVisitNavigation();
 	const storyRef = useRef<HTMLElement>(null);
 	const offer = readConfiguredOfferFn(license);
 	const available = offer?.amount === 0;
@@ -86,13 +89,20 @@ export const useMyGameClaimController = ({
 		],
 	);
 	return {
+		navigation,
 		storyRef,
 		available,
 		unavailableLabel,
 		claim,
 		completeClaimFx,
 		claimFn: (origin) => {
-			if (!owner.active || !available || owner.claim.value !== undefined) return;
+			if (
+				!owner.active ||
+				!navigation.readAdmittedFn() ||
+				!available ||
+				owner.claim.value !== undefined
+			)
+				return;
 			owner.claim.set({
 				origin,
 				attempt: 0,

@@ -8,12 +8,14 @@ import { PrimaryButton } from "~/ui/ui/PrimaryButton";
 import { PrimaryButtonLink } from "~/ui/ui/PrimaryButtonLink";
 import { LinkButton } from "~/ui/ui/LinkButton";
 import { MyGameLayout } from "./MyGameLayout";
+import type { useMyVisitNavigation } from "./useMyVisitNavigation";
 
 const purchaseActionClassName =
 	"h-20 w-100 justify-between gap-6 rounded-raised-action px-6 text-xl font-extrabold shadow-raised-action transition-[background,transform,box-shadow] duration-180 active:translate-y-1 active:shadow-raised-action-pressed";
 
 function SerakkiPurchaseAction({
 	offer,
+	navigation,
 	available,
 	claiming,
 	onClickFn,
@@ -21,6 +23,7 @@ function SerakkiPurchaseAction({
 	"data-action": action,
 }: {
 	readonly offer: readConfiguredOfferFn.Offer | undefined;
+	readonly navigation: useMyVisitNavigation.Output;
 	readonly available: boolean;
 	readonly claiming: boolean;
 	readonly onClickFn: () => void;
@@ -40,6 +43,10 @@ function SerakkiPurchaseAction({
 					data-action={action}
 					to="/my/serakki/checkout"
 					preload={false}
+					disabled={navigation.blocked}
+					onClick={(event) => {
+						if (!navigation.readAdmittedFn()) event.preventDefault();
+					}}
 				>
 					<span>{label}</span>
 					<ArrowRight className="size-6 shrink-0" />
@@ -48,7 +55,7 @@ function SerakkiPurchaseAction({
 				<PrimaryButton
 					className={purchaseActionClassName}
 					data-action={action}
-					disabled={!available || claiming}
+					disabled={navigation.blocked || !available || claiming}
 					onClick={onClickFn}
 				>
 					<span>{available ? label : "Currently unavailable"}</span>
@@ -66,6 +73,7 @@ function SerakkiPurchaseAction({
 export function MySerakkiClaim(props: Omit<useMyGameClaimController.Props, "license">) {
 	const { catalog } = props;
 	const {
+		navigation,
 		storyRef,
 		available: freeAvailable,
 		claim,
@@ -106,6 +114,7 @@ export function MySerakkiClaim(props: Omit<useMyGameClaimController.Props, "lice
 							<div className="mt-8">
 								<SerakkiPurchaseAction
 									offer={offer}
+									navigation={navigation}
 									available={available}
 									claiming={claim !== undefined}
 									onClickFn={() => claimFn("hero")}
@@ -315,6 +324,7 @@ export function MySerakkiClaim(props: Omit<useMyGameClaimController.Props, "lice
 					<div className="mt-8">
 						<SerakkiPurchaseAction
 							offer={offer}
+							navigation={navigation}
 							available={available}
 							claiming={claim !== undefined}
 							onClickFn={() => claimFn("footer")}
