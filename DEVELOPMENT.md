@@ -128,6 +128,8 @@ its commands with `argc preview-cli -- <command> --help`. The CLI defaults to
 the current directory; authoring and resource import are documented in
 [`CONFIG.md`](CONFIG.md). Repository utilities run from source and are excluded
 from shipped applications.
+Mini retains the functional bundled CLI. Its Settings hide command installation
+and shell completion controls.
 
 `studio import` works standalone. A running desktop application takes
 over the import through its local API so an open Studio sees the new resources

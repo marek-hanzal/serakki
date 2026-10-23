@@ -14,6 +14,7 @@ import { SettingsOpenActionRow } from "~/application-settings/ui/SettingsOpenAct
 import { useSettingsDirectoryController } from "~/application-settings/ui/useSettingsDirectoryController";
 import { useCliModel } from "~/application-settings/ui/useCliModel";
 import { useCliCompletionModel } from "~/application-settings/ui/useCliCompletionModel";
+import { SerakkiBuild } from "~/application-build/constant/SerakkiBuild";
 
 const SettingsCliControls = () => {
 	const cli = useCliModel();
@@ -107,6 +108,7 @@ export const Route = createFileRoute("/desktop/_launcher/settings/dev")({
 		const canOpenDiagnostics =
 			AsyncResult.isSuccess(diagnosticsFiles) && diagnosticsFiles.value.canOpen;
 		const canInstallCli =
+			SerakkiBuild.mode === "game" &&
 			Option.isSome(RendererRuntime.runSync(Effect.serviceOption(CliInstallation))) &&
 			Option.isSome(
 				RendererRuntime.runSync(Effect.serviceOption(ShellCompletionInstallation)),

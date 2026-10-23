@@ -10,6 +10,8 @@ describes the current technical implementation.
 Serakki Mini includes the Mini application and the official Serakki Mini game
 content. The application runs only that content. It does not run community games,
 other serapacks or DLC, and does not provide Studio functionality.
+The bundled CLI remains functional when invoked directly. Its installation and
+shell completion controls are hidden from Mini Settings.
 
 Mini is a complete game. Internally we call it the demo; its player-facing name
 is **Serakki Mini**.
