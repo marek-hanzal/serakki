@@ -158,7 +158,7 @@ export const prepareWebsiteFx = Effect.fn("prepareWebsiteFx")(function* (prepare
 					recursive: true,
 				}),
 			catch: (cause) => cause,
-		});
+		}).pipe(Effect.uninterruptible);
 	}
 	const mediaFinished = yield* Clock.currentTimeMillis;
 	yield* Effect.log(`Website preparation: media ${mediaFinished - mediaStarted} ms.`);
@@ -197,7 +197,7 @@ export const prepareWebsiteFx = Effect.fn("prepareWebsiteFx")(function* (prepare
 	yield* Effect.tryPromise({
 		try: () => writeFile(join(outputRoot, "data.json"), `${JSON.stringify(data)}\n`),
 		catch: (cause) => cause,
-	});
+	}).pipe(Effect.uninterruptible);
 	yield* Effect.log(
 		`Website playground: ${publication.pack.resources.length} pack resources, ${publication.pack.resources.reduce((total, resource) => total + resource.size, 0)} bytes.`,
 	);
