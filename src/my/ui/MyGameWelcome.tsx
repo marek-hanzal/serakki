@@ -37,7 +37,10 @@ export function MyGameWelcome({
 						data-action="return to hub"
 						to="/my/hub"
 						preload={false}
-						disabled={!controller.ready}
+						disabled={!controller.ready || navigation.blocked}
+						onClick={(event) => {
+							if (!navigation.readAdmittedFn()) event.preventDefault();
+						}}
 					>
 						<ArrowLeft className="size-4" /> Hub
 					</LinkButtonLink>

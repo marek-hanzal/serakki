@@ -171,6 +171,9 @@ and Profile plus Sign out icons borrow the exact document account. Studio New re
 the header back link with its guarded return to Workshop. Their hover
 changes only icon color, without tooltips or borders. Header navigation does not preload private data. The shared
 SignOutButton retains its existing admission, cancellation and retry owner.
+The shared Hub/Profile links borrow native visit admission, including before React
+projects a pending departure. Back restores the retained header. A custom back
+control keeps its own admission; Serakki Welcome composes its Hub guard with notice readiness.
 [`MyMiniClaim`](ui/MyMiniClaim.tsx) presents an invitation and illustrated story.
 Its route reads fresh protected SQL grants and redirects a current Mini owner
 to `/my/mini/claim/welcome`. No public catalogs or preferences are acquired.

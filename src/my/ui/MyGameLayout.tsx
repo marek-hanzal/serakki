@@ -6,6 +6,7 @@ import { LinkButtonLink } from "~/ui/ui/LinkButtonLink";
 import { SignOutButton } from "~/authentication/ui/SignOutButton";
 import { useMyAuth } from "~/my/ui/useMyAuth";
 import { PlaytestNotice } from "~/playtest/ui/PlaytestNotice";
+import { useMyVisitNavigation } from "./useMyVisitNavigation";
 
 /** Product zones share account chrome; an optional intro fills its first viewport before the story. */
 export function MyGameLayout({
@@ -21,6 +22,7 @@ export function MyGameLayout({
 	readonly back?: ReactNode;
 }>) {
 	const auth = useMyAuth();
+	const navigation = useMyVisitNavigation();
 	return (
 		<Canvas>
 			<main
@@ -38,6 +40,10 @@ export function MyGameLayout({
 									data-action="return to hub"
 									to="/my/hub"
 									preload={false}
+									disabled={navigation.blocked}
+									onClick={(event) => {
+										if (!navigation.readAdmittedFn()) event.preventDefault();
+									}}
 								>
 									<ArrowLeft className="size-4" /> Hub
 								</LinkButtonLink>
@@ -61,6 +67,10 @@ export function MyGameLayout({
 									data-action="open profile"
 									to="/my/profile"
 									preload={false}
+									disabled={navigation.blocked}
+									onClick={(event) => {
+										if (!navigation.readAdmittedFn()) event.preventDefault();
+									}}
 								>
 									<UserRound className="size-5" />
 								</LinkButtonLink>

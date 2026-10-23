@@ -34,7 +34,7 @@ vi.mock("~/site-shell/ui/SiteShell", () => ({
 
 Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
 
-it("keeps Mini Home cards from replacing a pending departure and restores them after native Back", async () => {
+it("keeps Mini Home cards and account header from replacing a pending departure and restores them after native Back", async () => {
 	for (const action of [
 		"play mini",
 		"get serakki",
@@ -48,25 +48,35 @@ it("keeps Mini Home cards from replacing a pending departure and restores them a
 		]);
 		const fixture = await mountEntryFn("/my/mini/home");
 		const departure = Promise.withResolvers<void>();
-		const profileLoaderFn = fixture.router.routesById["/my/profile"].options.loader;
-		fixture.router.routesById["/my/profile"].options.loader = () => departure.promise;
+		const destination = action === "play mini" ? "/my/profile" : "/my/hub";
+		const route = fixture.router.routesById[destination];
+		const destinationLoaderFn = route.options.loader;
+		route.options.loader = () => departure.promise;
 		try {
 			const link = fixture.container.querySelector(`[data-action="${action}"]`);
 			if (!(link instanceof HTMLAnchorElement)) throw new Error("Mini Home card is missing.");
+			const header = fixture.container.querySelector(
+				`[data-action="${destination === "/my/profile" ? "return to hub" : "open profile"}"]`,
+			);
+			if (!(header instanceof HTMLAnchorElement))
+				throw new Error("Account header link is missing.");
 			await act(() => {
 				void fixture.router.navigate({
-					to: "/my/profile",
+					to: destination,
 				});
 				link.click();
+				header.click();
 			});
-			expect(fixture.router.state.location.pathname).toBe("/my/profile");
+			expect(fixture.router.state.location.pathname).toBe(destination);
 			expect(fixture.router.state.status).toBe("pending");
 			expect(fixture.enterGameFn).not.toHaveBeenCalled();
 			expect(link.dataset.uiDisabled).toBe("true");
+			expect(header.dataset.uiDisabled).toBe("true");
 			await act(() => fixture.router.history.back());
 			await vi.waitFor(() => expect(fixture.router.state.status).toBe("idle"));
 			expect(fixture.container.querySelector(`[data-action="${action}"]`)).toBe(link);
 			expect(link.dataset.uiDisabled).toBe("false");
+			expect(header.dataset.uiDisabled).toBe("false");
 			await act(async () => link.click());
 			expect(fixture.router.state.location.pathname).toBe(
 				action === "play mini" ? "/my/game/serakki-mini/board" : "/my/serakki/claim",
@@ -77,7 +87,7 @@ it("keeps Mini Home cards from replacing a pending departure and restores them a
 			expect(fixture.publicFetchFn).not.toHaveBeenCalled();
 		} finally {
 			await act(() => departure.resolve());
-			fixture.router.routesById["/my/profile"].options.loader = profileLoaderFn;
+			route.options.loader = destinationLoaderFn;
 			await fixture.closeFn();
 		}
 	}
