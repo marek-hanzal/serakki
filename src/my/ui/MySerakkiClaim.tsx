@@ -1,5 +1,4 @@
 import { ArrowDown, ArrowRight, Clock3, Sparkles } from "lucide-react";
-import { Link } from "@tanstack/react-router";
 import { readWebsiteImageSourceFn } from "~/site-playground/fn/readWebsiteImageSourceFn";
 import { readConfiguredOfferFn } from "~/stripe/fn/readConfiguredOfferFn";
 import { useMyGameClaimController } from "./useMyGameClaimController";
@@ -7,6 +6,7 @@ import { MyGameClaimProgress } from "./MyGameClaimProgress";
 import { PrimaryButton } from "~/ui/ui/PrimaryButton";
 import { PrimaryButtonLink } from "~/ui/ui/PrimaryButtonLink";
 import { LinkButton } from "~/ui/ui/LinkButton";
+import { LinkButtonLink } from "~/ui/ui/LinkButtonLink";
 import { MyGameLayout } from "./MyGameLayout";
 import type { useMyVisitNavigation } from "./useMyVisitNavigation";
 
@@ -232,12 +232,17 @@ export function MySerakkiClaim(props: Omit<useMyGameClaimController.Props, "lice
 							</p>
 							<p className="mt-4 text-base leading-relaxed text-muted">
 								Hosting may be limited, suspended or retired under the{" "}
-								<Link
+								<LinkButtonLink
 									to="/legal/terms"
-									className="text-accent underline"
+									data-action="read serakki claim terms"
+									className="font-normal text-accent underline decoration-current underline-offset-auto hover:text-accent"
+									disabled={navigation.blocked}
+									onClick={(event) => {
+										if (!navigation.readAdmittedFn()) event.preventDefault();
+									}}
 								>
 									Terms of Service
-								</Link>
+								</LinkButtonLink>
 								. Ending hosting alone does not end lawful use of desktop copies you
 								have obtained.
 							</p>

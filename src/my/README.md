@@ -180,7 +180,9 @@ to `/my/mini/claim/welcome`. No public catalogs or preferences are acquired.
 [`useMyGameClaimController`](ui/useMyGameClaimController.ts) owns one exact catalog and license's
 accepted intent and attempt-bound retry. Its native visit guard admits new hero/footer
 claims only while the Router is idle on that exact entry; the paid Serakki links
-borrow the same guard. Native Back readmits the retained invitation. This admission
+borrow the same guard. Both Claim pages' Terms links also reject pending departures
+synchronously and project that guard without another owner. Native Back readmits
+the retained invitation and its Terms link. This admission
 does not retire an accepted claim or replace its settlement owner.
 Explicit Retry after a failed claim borrows the same guard; pending departure
 keeps the failed attempt intact, and Back readmits Retry. Post-confirmation
@@ -250,10 +252,10 @@ redirects missing access to Claim. The offer redirects an existing runtime owner
 the collection redirects missing runtime access to the offer. Failures stay route
 errors, and the exact navigation signal cancels its waiter. Admission loads no public catalogs or preferences; Serakki Home then mounts its CDN-backed collection. [`MySerakkiClaim`](ui/MySerakkiClaim.tsx) uses the same accepted-claim controller,
 inline progress and Checkout owner as Mini, with `serakki` in EUR. Both actions
-read the same compiled availability through `readConfiguredOfferFn` and hide prices
-and discounts during playtest; neither imports infrastructure JSON nor offers a currency switch.
+read the same compiled availability and final offer through `readConfiguredOfferFn`;
+neither imports infrastructure JSON nor offers a currency switch.
 A configured final-zero offer enables inline claim; a nonzero Serakki offer links both actions to `/my/serakki/checkout`, with its authored final EUR amount plus tax. During playtest,
-Mini and Serakki both have explicit zero prices and no selected discount. After refresh the shared controller
+Mini keeps its explicit zero price; Serakki follows its authored final offer. After refresh the shared controller
 requires the exact edition's runtime grant, then the still-current route visit may
 open its own Welcome. Mini access alone never completes a Serakki claim. Missing,
 inactive and unpriced offers remain unavailable. No catalog request or new cache

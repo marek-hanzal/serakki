@@ -1,8 +1,8 @@
 import { ArrowDown, ArrowRight, MousePointer2, Sparkle, Sparkles } from "lucide-react";
-import { Link } from "@tanstack/react-router";
 import { readWebsiteImageSourceFn } from "~/site-playground/fn/readWebsiteImageSourceFn";
 import { PrimaryButton } from "~/ui/ui/PrimaryButton";
 import { LinkButton } from "~/ui/ui/LinkButton";
+import { LinkButtonLink } from "~/ui/ui/LinkButtonLink";
 import { MyGameClaimProgress } from "./MyGameClaimProgress";
 import { MyGameLayout } from "./MyGameLayout";
 import { useMyGameClaimController } from "./useMyGameClaimController";
@@ -206,12 +206,17 @@ export function MyMiniClaim(props: Omit<useMyGameClaimController.Props, "license
 							Mini is free, including its desktop edition. Browser play and remote
 							saves are supplementary services at no additional fee; they may be
 							limited, suspended or retired under the{" "}
-							<Link
+							<LinkButtonLink
 								to="/legal/terms"
-								className="text-accent underline"
+								data-action="read mini claim terms"
+								className="font-normal text-accent underline decoration-current underline-offset-auto hover:text-accent"
+								disabled={navigation.blocked}
+								onClick={(event) => {
+									if (!navigation.readAdmittedFn()) event.preventDefault();
+								}}
 							>
 								Terms of Service
-							</Link>
+							</LinkButtonLink>
 							. Ending hosting alone does not end lawful use of Mini you have
 							downloaded.
 						</p>
