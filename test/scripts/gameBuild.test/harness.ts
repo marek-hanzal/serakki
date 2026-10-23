@@ -21,6 +21,13 @@ export const createBuildHarnessFn = async () => {
 				: [
 						"Argcfile.sh",
 						command,
+						// This fixture does not simulate Docker's separate image filesystem.
+						...(command === "build-desktop"
+							? [
+									"--platform",
+									"macos",
+								]
+							: []),
 						...args,
 					],
 			{

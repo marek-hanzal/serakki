@@ -40,7 +40,7 @@ The last build owns the bytes: do not build/deploy concurrently, and after a
 Terraform build run `argc build-web` again before local preview. Preview does not
 identify or repair a deployment-configured build.
 
-`argc deploy <workspace>` is the complete deployment entrypoint, including first setup. It first rebuilds and verifies all six desktop installers from current source, then prepares that workspace's private age identity, requests missing/rejected account keys, saves them in `infra/secrets.<workspace>.enc.json`, prepares the shared state backend/providers and requested workspace, then runs Terraform mail registration followed by the complete application apply. No credentials fall back to dev, prod or a shared secret file. `argc infra-init <workspace>` performs only the preparation. The supplied `STRIPE_API_KEY` determines the Stripe account/mode independently of the Terraform workspace; setup also preserves and requests `STRIPE_PUBLIC_KEY` for the planned integrated checkout. The complete Terraform graph runs one credential-free compiler during plan, using explicit origins, mode and source projects. It prepares each official game and the authored website once, builds the root Start application and the standalone migration, then admits the exact output files. HCL maps original compiler paths to Site/CDN/Public/Premium/Community, creates the API ZIP and owns migration, upload, Function deployment, purge and cleanup. There is no intermediate deployment manifest to reuse and no separate web packaging command.
+`argc deploy <workspace>` is the complete deployment entrypoint, including first setup. It first rebuilds and verifies all six desktop installers from current source, then prepares that workspace's private age identity, requests missing/rejected account keys, saves them in `infra/secrets.<workspace>.enc.json`, prepares the shared state backend/providers and requested workspace, then runs Terraform mail registration followed by the complete application apply. No credentials fall back to dev, prod or a shared secret file. `argc infra-init <workspace>` performs only the preparation. The supplied `STRIPE_API_KEY` determines the Stripe account/mode independently of the Terraform workspace; setup also preserves and requests `STRIPE_PUBLIC_KEY` for the planned integrated checkout. The complete Terraform graph runs one credential-free compiler during plan, using explicit origins, mode and source projects. It builds unprepared official games or admits the current Builds handed off by this deploy, projects the authored website for cloud delivery, builds the root Start application and the standalone migration, then admits the exact output files. HCL maps original compiler paths to Site/CDN/Public/Premium/Community, creates the API ZIP and owns migration, upload, Function deployment, purge and cleanup. There is no intermediate deployment manifest to reuse and no separate web packaging command.
 
 Build may repeat on every plan. With deterministic output bytes, unchanged configuration and no remote drift, Terraform plans no deployment writes or purges. Content hashes drive uploads and API deployment; failed purges remain retryable. `argc infra-plan <workspace>` performs the same compilation on an initialized workspace with registered mail and saves a private plan/graph for inspection; it makes no cloud writes. Applying a saved plan needs its local artifacts to remain unchanged; `argc deploy` builds the complete desktop matrix before its own current interactive Terraform plan.
 
@@ -290,12 +290,16 @@ Private packaging operations reuse the prepared application and staged games
 without compilation. They read the runtime from its compiled `SerakkiBuild`
 export at `.out/desktop/build/main/build.js`, independently of ambient mode or
 Vite's development/production mode. Missing or invalid compiled metadata requires
-a new build. Release and deploy use the same two ordinary desktop builds: full
-Serakki with Mini as an additional game, then standalone Mini. Keep sources stable
-throughout both builds.
+a new build. Release and deploy share one private recipe. It prepares native website inputs
+once, compiles each application mode once and shares the current Serakki/Mini
+Builds between editions, building each game once. Standalone
+`build-desktop` remains self-contained and prepares its own inputs. Keep sources
+and prepared outputs stable throughout the complete operation.
 Packaging verifies entrypoints, the exact CLI version, bundle layout, package
-identities, distribution layout for that compiled mode and media integrity before
-invoking the native packager, then byte-compares the packaged games and legal documents.
+identities, distribution layout for that compiled mode and media integrity once
+on the host and once in the immutable Docker snapshot. Windows and Linux run
+concurrently in one container per edition, writing separate internal platform
+directories. Every target still byte-compares the packaged games and legal documents.
 The build also copies
 the canonical `EULA.md` and `PRIVACY.md` unchanged into `.out/desktop/legal/`.
 Each native package includes both files in its `licenses/` resources and verifies their bytes alongside the staged
@@ -334,7 +338,7 @@ the same build command. The verified installers use fixed
 `.out/release/`. A selected build replaces only its own edition/platform files;
 release and deploy clear the directory before building the complete six-file set.
 Internal unpacked applications and packager diagnostics stay in
-`.out/desktop/release/`.
+`.out/desktop/release/{macos,windows,linux}/`.
 
 [`electron/builder/Dockerfile`](electron/builder/Dockerfile) pins the base and mise
 images by digest. Its Wine 10.0 base avoids the Wine 11.0 NSIS uninstaller crash
@@ -367,9 +371,13 @@ Electron/toolset download volumes. `docker run --rm` bind-mounts only the host
 `.out/release/` as its writable release output. After packaging and verification,
 the same export operation used by native packaging writes the final files there;
 each file replaces its predecessor through a temporary sibling and rename. Docker
-removes the container on exit. Builds and packaging share disposable inputs and
-must run sequentially. Packaging creates unsigned artifacts without launching the
-application or publishing them.
+removes the container on exit. Within one edition, native macOS packaging runs
+alongside Docker, and Windows and Linux package concurrently inside that one
+container. Each platform has a separate internal output directory. All accepted
+packagers settle, including after failure or interruption, before the next mode
+can replace their shared prepared inputs. Separate builds still run sequentially.
+Packaging creates unsigned artifacts without launching the application or
+publishing them.
 
 ## Release
 
@@ -387,10 +395,11 @@ preparation failure restores the original tracked checkout. An unchanged retry
 reuses its commit/tag. Release never fetches, pushes, dispatches Actions or uploads
 artifacts.
 
-Release clears `.out/release/` and internally invokes `build-desktop` for full
-Serakki with both selected games, then standalone Mini. Each application mode
-compiles once and packages its prepared bytes natively for macOS arm64 and through
-Docker for Windows x64 and Linux x64. The successful command leaves exactly six
+Release clears `.out/release/` and prepares native website inputs once. It
+compiles full Serakki, builds both selected games once and packages that edition;
+then it compiles Mini and stages its existing current Build without rebuilding
+the game. Each application mode compiles once and packages its prepared bytes
+natively for macOS arm64 and through one Docker run for Windows x64 and Linux x64. The successful command leaves exactly six
 distribution files:
 
 ```text

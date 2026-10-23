@@ -60,19 +60,26 @@ clean_desktop() {
 	rm -rf .out/desktop
 }
 
-build_start() (
+native_build_environment() {
 	_infra_environment
-	unset BUNNYNET_API_KEY NEON_API_KEY RESEND_API_KEY DATABASE_URL
+	unset DATABASE_URL
 	export SERAKKI_HOST=local SERAKKI_WEB_ENVIRONMENT=local
 	unset SERAKKI_ASSET_ORIGIN SERAKKI_APP_ORIGIN SERAKKI_PUBLIC_ORIGIN SERAKKI_PREMIUM_ORIGIN SERAKKI_COMMUNITY_ORIGIN VITE_SERAKKI_CATALOG_URLS
-	prepare_website || return $?
+}
+
+prepare_native_website() (
+	native_build_environment
+	prepare_website
+)
+
+build_start() (
+	native_build_environment
 	tsx src/application-build/script/build.ts start "$1" || return $?
 	[[ -s .output/public/licenses/THIRD-PARTY-NOTICES.txt ]]
 )
 
-build_desktop() (
-	_infra_environment
-	unset BUNNYNET_API_KEY NEON_API_KEY RESEND_API_KEY DATABASE_URL
+compile_desktop() (
+	native_build_environment
 	build_start "$1" || return $?
 	tsx src/application-build/script/build.ts desktop "$1" || return $?
 	node --check .out/desktop/build/main/index.js || return $?
@@ -80,9 +87,14 @@ build_desktop() (
 	cp EULA.md PRIVACY.md .out/desktop/legal/
 )
 
+build_desktop() {
+	prepare_native_website || return $?
+	compile_desktop "$1"
+}
+
 stage_game_directories() (
-	local mode="$1" runner="$2" silent="${3:-0}" project source previous
-	local -a build_arguments build_command sources stage_arguments selected
+	local runner="$1" silent="${2:-0}" project source previous
+	local -a build_arguments build_command selected
 	build_command=(node .out/desktop/build/main/cli/serakki.js)
 	if [[ "$runner" == source ]]; then build_command=(tsx src/serakki-cli/serakki.ts); fi
 	# Preparation failure must not leave a previous distribution ready for packaging.
@@ -101,6 +113,16 @@ stage_game_directories() (
 		build_arguments=(game build "$project")
 		if [[ "$silent" == 1 ]]; then build_arguments+=(--silent); fi
 		"${build_command[@]}" "${build_arguments[@]}" || return $?
+	done
+	stage_built_game_directories "${argc_project[@]}"
+)
+
+# Only the current release recipe passes already built projects between its editions.
+stage_built_game_directories() (
+	local project source
+	local -a sources=() stage_arguments
+	rm -rf .out/desktop/game || return $?
+	for project in "$@"; do
 		source="$project/build"
 		if [[ ! -f "$source/pack.json" ]]; then
 			echo "Expected a built game directory at $source." >&2
@@ -145,14 +167,14 @@ verify_macos_application() {
 }
 
 export_release_artifacts() (
-	local platform="$1" architecture="$2" edition=serakki runtime extension artifact destination
+	local platform="$1" architecture="$2" output="$3" edition=serakki runtime extension artifact destination
 	local -a artifacts sources=()
-	shift 2
+	shift 3
 	runtime=$(compiled_desktop_mode) || return $?
 	if [[ "$runtime" == mini ]]; then edition=serakki-mini; fi
 	shopt -s nullglob
 	for extension in "$@"; do
-		artifacts=(.out/desktop/release/*."$extension")
+		artifacts=("$output"/*."$extension")
 		if [[ "${#artifacts[@]}" != 1 ]] || [[ ! -s "${artifacts[0]}" ]]; then
 			printf 'Expected exactly one nonempty %s installer.\n' "$extension" >&2
 			return 1
@@ -171,30 +193,33 @@ export_release_artifacts() (
 )
 
 package_macos_artifacts() {
+	local output=.out/desktop/release/macos
 	electron-builder \
 		--config electron-builder.yml \
+		--config.directories.output="$output" \
 		--mac \
 		--arm64 \
 		--publish never || return $?
-	verify_macos_application .out/desktop/release/mac-arm64/Serakki.app || return $?
-	export_release_artifacts macos arm64 dmg
+	verify_macos_application "$output/mac-arm64/Serakki.app" || return $?
+	export_release_artifacts macos arm64 "$output" dmg
 }
 
 package_windows_artifacts() {
-	local architecture="${1:-x64}" unpacked=win-unpacked
+	local architecture="${1:-x64}" unpacked=win-unpacked output=.out/desktop/release/windows
 	if [[ "$architecture" == arm64 ]]; then unpacked=win-arm64-unpacked; fi
 	bundled_game_directory >/dev/null
 	electron-builder \
 		--config electron-builder.yml \
+		--config.directories.output="$output" \
 		--win \
 		"--$architecture" \
 		--publish never || return $?
-	verify_packaged_games ".out/desktop/release/$unpacked/resources/game" || return $?
-	export_release_artifacts windows "$architecture" exe
+	verify_packaged_games "$output/$unpacked/resources/game" || return $?
+	export_release_artifacts windows "$architecture" "$output" exe
 }
 
 package_linux_artifacts() {
-	local architecture unpacked
+	local architecture unpacked output=.out/desktop/release/linux
 	bundled_game_directory >/dev/null
 	architecture=$1
 	unpacked=linux-unpacked
@@ -203,11 +228,12 @@ package_linux_artifacts() {
 	fi
 	electron-builder \
 		--config electron-builder.yml \
+		--config.directories.output="$output" \
 		--linux AppImage \
 		"--$architecture" \
 		--publish never || return $?
-	verify_packaged_games ".out/desktop/release/$unpacked/resources/game" || return $?
-	export_release_artifacts linux "$architecture" AppImage
+	verify_packaged_games "$output/$unpacked/resources/game" || return $?
+	export_release_artifacts linux "$architecture" "$output" AppImage
 }
 
 # @cmd Install exact JavaScript dependencies and available host provider releases
@@ -352,12 +378,18 @@ require_release_builder() {
 	docker info >/dev/null || return $?
 }
 
-build_release_artifacts() {
+build_release_artifacts() (
+	local -a argc_project=(game/serakki game/serakki-mini)
 	require_release_builder || return $?
-	rm -rf .out/release || return $?
-	argc build-desktop --mode game --project game/serakki --project game/serakki-mini || return $?
-	argc build-desktop --mode mini --project game/serakki-mini || return $?
-}
+	rm -rf .out/release .out/desktop/game || return $?
+	prepare_native_website || return $?
+	compile_desktop game || return $?
+	stage_game_directories compiled || return $?
+	package_desktop all x64 || return $?
+	compile_desktop mini || return $?
+	stage_built_game_directories game/serakki-mini || return $?
+	package_desktop all x64
+)
 
 # Release starts clean; Git owns rollback of the version/stamp preparation.
 _release_version() (
@@ -392,8 +424,9 @@ dev() {
 	local mode
 	mode=$(application_mode) || return $?
 	require_projects "$mode" || return $?
+	prepare_native_website || return $?
 	build_start "$mode"
-	stage_game_directories "$mode" source
+	stage_game_directories source
 	SERAKKI_DEV_CONTROL="${argc_control:-0}" tsx src/application-build/script/build.ts dev "$mode"
 }
 
@@ -463,23 +496,51 @@ prepare_desktop() {
 	if [[ "$skip_game" == 1 ]]; then
 		mkdir -p .out/desktop/game
 	else
-		stage_game_directories "$mode" compiled
+		stage_game_directories compiled
 	fi
 }
 
-package_desktop() {
-	local platform="$1" architecture="$2" target
-	local -a targets=("$platform")
-	if [[ "$platform" == all ]]; then targets=(macos windows linux); fi
-	for target in "${targets[@]}"; do
-		if [[ "$target" == macos ]]; then
-			prepare_package || return $?
-			package_macos_artifacts || return $?
-		else
-			package_docker "$target" "$architecture" || return $?
-		fi
+# A failed platform must not let the next edition replace another platform's inputs.
+join_packaging_jobs() {
+	local platform pid failure status=0
+	while [[ "$#" -gt 0 ]]; do
+		platform="$1" pid="$2"
+		shift 2
+		if wait "$pid"; then continue; else failure=$?; fi
+		printf 'Packaging failed for %s (exit %s).\n' "$platform" "$failure" >&2
+		if [[ "$status" == 0 ]]; then status="$failure"; fi
 	done
+	return "$status"
 }
+
+package_desktop() (
+	local platform="$1" architecture="$2"
+	local -a jobs=()
+	case "$platform" in
+		all | macos | windows | linux) ;;
+		*) echo 'Expected installer platform: all, macos, windows or linux.' >&2; return 2 ;;
+	esac
+	case "$architecture" in
+		x64 | arm64) ;;
+		*) echo 'Expected Windows/Linux architecture: x64 or arm64.' >&2; return 2 ;;
+	esac
+	# Cancellation drains accepted packagers before the caller can replace their inputs.
+	trap 'trap "" INT TERM; wait; exit 130' INT
+	trap 'trap "" INT TERM; wait; exit 143' TERM
+	prepare_package || return $?
+	if [[ "$platform" == all || "$platform" == macos ]]; then
+		package_macos_artifacts &
+		jobs+=(macos "$!")
+	fi
+	if [[ "$platform" == all ]]; then
+		package_docker "$architecture" windows linux &
+		jobs+=(docker "$!")
+	elif [[ "$platform" != macos ]]; then
+		package_docker "$architecture" "$platform" &
+		jobs+=(docker "$!")
+	fi
+	join_packaging_jobs "${jobs[@]}"
+)
 
 assert_desktop() {
 	local file actual_version
@@ -607,11 +668,8 @@ preview-cli() {
 }
 
 package_docker() (
-	local platform="$1" architecture="$2" runtime image
-	assert_desktop || return $?
-	runtime=$(compiled_desktop_mode) || return $?
-	bundled_game_directory >/dev/null || return $?
-	run_repo_utils game-directory verify .out/desktop/game --runtime "$runtime" || return $?
+	local architecture="$1" image
+	shift
 	docker info >/dev/null || return $?
 	mkdir -p .out/release || return $?
 	image=$(docker build --quiet --platform linux/amd64 --file electron/builder/Dockerfile .) || return $?
@@ -619,7 +677,33 @@ package_docker() (
 		--mount "type=bind,source=$PWD/.out/release,target=/project/.out/release" \
 		--volume serakki-electron-cache:/root/.cache/electron \
 		--volume serakki-builder-cache:/root/.cache/electron-builder \
-		"$image" bash -c 'source Argcfile.sh; prepare_package; case "$1" in windows) package_windows_artifacts "$2" ;; linux) package_linux_artifacts "$2" ;; esac' -- "$platform" "$architecture"
+		"$image" bash -c 'source Argcfile.sh; package_docker_platforms "$@"' -- "$architecture" "$@"
+)
+
+package_docker_platforms() (
+	local architecture="$1" platform
+	local -a jobs=()
+	shift
+	case "$architecture" in
+		x64 | arm64) ;;
+		*) echo 'Expected Windows/Linux architecture: x64 or arm64.' >&2; return 2 ;;
+	esac
+	case "$#:$*" in
+		"1:windows" | "1:linux" | "2:windows linux" | "2:linux windows") ;;
+		*) echo 'Select Windows, Linux or both exactly once for Docker packaging.' >&2; return 2 ;;
+	esac
+	trap 'trap "" INT TERM; wait; exit 130' INT
+	trap 'trap "" INT TERM; wait; exit 143' TERM
+	# One immutable image supplies both targets; each packaged tree is still checked in full.
+	prepare_package || return $?
+	for platform in "$@"; do
+		case "$platform" in
+			windows) package_windows_artifacts "$architecture" & ;;
+			linux) package_linux_artifacts "$architecture" & ;;
+		esac
+		jobs+=("$platform" "$!")
+	done
+	join_packaging_jobs "${jobs[@]}"
 )
 
 prepare_website() {
@@ -715,9 +799,9 @@ check() {
 	if [[ "${argc_skip_game:-0}" == 1 ]]; then
 		echo "Skipping bundled game preparation and verification (--skip-game)."
 	elif [[ "${argc_silent:-0}" == 1 ]]; then
-		stage_game_directories "$mode" compiled 1
+		stage_game_directories compiled 1
 	else
-		stage_game_directories "$mode" compiled
+		stage_game_directories compiled
 	fi
 	dependency_check
 	jscpd
@@ -1145,6 +1229,13 @@ deploy() (
 	_infra_preflight || return $?
 	build_release_artifacts || return $?
 	_infra_setup || return $?
+	# These directories were freshly built by this deploy; standalone plans admit source instead.
+	export TF_VAR_prepared
+	TF_VAR_prepared="$(jq -cn --arg root "$PWD" '
+		["serakki", "serakki-mini", "serakki-web"]
+		| map({key: ($root + "/game/" + .), value: ($root + "/game/" + . + "/build")})
+		| from_entries
+	')" || return $?
 	# Resend returns API-owned DNS cardinality; prepare its existing resource identities first.
 	# Both phases remain Terraform plans/applies. Only the complete graph compiles hosted content.
 	_infra_app_exec "$environment" apply -target=resend_domain.mail -target=resend_api_key.auth || return $?
@@ -1465,7 +1556,7 @@ _infra_environment() {
 	local name
 	for name in ${!AWS_@} ${!TF_LOG@} ${!TF_CLI_ARGS@}; do unset "$name"; done
 	unset SOPS_AGE_KEY SOPS_AGE_KEY_CMD BUNNYNET_API_KEY NEON_API_KEY RESEND_API_KEY
-	unset TF_DATA_DIR TF_WORKSPACE TF_CLI_CONFIG_FILE TF_VAR_build_environment TF_VAR_state_zone_id TF_VAR_github RESEND_BASE_URL SERAKKI_AUTH_SECRET SERAKKI_PREMIUM_KEY SERAKKI_CATALOG_STORAGE SERAKKI_CATALOG_PUBLICATION_STORAGE
+	unset TF_DATA_DIR TF_WORKSPACE TF_CLI_CONFIG_FILE TF_VAR_prepared TF_VAR_build_environment TF_VAR_state_zone_id TF_VAR_github RESEND_BASE_URL SERAKKI_AUTH_SECRET SERAKKI_PREMIUM_KEY SERAKKI_CATALOG_STORAGE SERAKKI_CATALOG_PUBLICATION_STORAGE
 	unset SERAKKI_USER_DATA_KEY SERAKKI_USER_DATA_STORAGE SERAKKI_AUTH_MAIL_KEY
 	unset S3SYNC_ACCESS_KEY S3SYNC_SECRET_KEY
 	unset STRIPE_SECRET_KEY STRIPE_PUBLIC_KEY STRIPE_API_KEY STRIPE_ACCOUNT TF_VAR_stripe TF_VAR_stripe_public SERAKKI_STRIPE_OFFERS

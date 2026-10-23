@@ -49,7 +49,10 @@ const fs = require("node:fs");
 const { spawnSync } = require("node:child_process");
 const args = process.argv.slice(2);
 if (args[0] === "--argc-eval") {
-  const result = spawnSync(${JSON.stringify(realArgc)}, args, { stdio: "inherit" });
+  const result = spawnSync(${JSON.stringify(realArgc)}, args, { stdio: ["inherit", "pipe", "inherit"], encoding: "utf8" });
+  // Version and tag scenarios isolate release preparation from platform packaging.
+  process.stdout.write('build_release_artifacts() { argc build-desktop --mode game --project game/serakki --project game/serakki-mini || return $?; argc build-desktop --mode mini --project game/serakki-mini; }\\n');
+  process.stdout.write(result.stdout ?? "");
   process.exit(result.status ?? 1);
 }
 fs.appendFileSync(".mock/build-calls.jsonl", JSON.stringify(args) + "\\n");

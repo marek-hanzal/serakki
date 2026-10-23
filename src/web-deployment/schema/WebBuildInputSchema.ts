@@ -16,6 +16,7 @@ const originSchema = z.url().refine((value) => {
 export const WebBuildInputSchema = z.strictObject({
 	environment: WebDeploymentSchema.shape.environment,
 	mode: SerakkiBuildSchema.shape.mode,
+	prepared: z.record(z.string().min(1), z.string().min(1)).optional(),
 	origins: z.strictObject({
 		site: originSchema,
 		cdn: originSchema,

@@ -8,6 +8,13 @@ variable "build_environment" {
   }
 }
 
+variable "prepared" {
+  description = "Explicit compiled game directories prepared by this invocation, keyed by absolute authored project path."
+  type        = map(string)
+  default     = {}
+  nullable    = false
+}
+
 locals {
   build_script     = abspath("${path.module}/../build.mjs")
   source_directory = abspath("${path.module}/../..")
@@ -24,6 +31,7 @@ data "script_output" "build" {
   stdin = jsonencode({
     environment = terraform.workspace
     mode        = "game"
+    prepared    = var.prepared
     origins     = { for target in ["site", "cdn", "public", "premium", "community"] : target => "https://${local.hosts[target]}" }
     sources = [
       { input = abspath("${path.module}/../../game/serakki"), channel = "premium" },

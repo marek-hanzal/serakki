@@ -39,15 +39,15 @@ describe("repository game directory preparation", () => {
 	it.each([
 		[
 			"package_macos_artifacts",
-			"mac-arm64/Serakki.app/Contents/Resources",
+			"macos/mac-arm64/Serakki.app/Contents/Resources",
 		],
 		[
 			"package_windows_artifacts",
-			"win-unpacked/resources",
+			"windows/win-unpacked/resources",
 		],
 		[
 			"package_linux_artifacts",
-			"linux-unpacked/resources",
+			"linux/linux-unpacked/resources",
 		],
 	])(
 		"%s packages prepared trees without authored projects or invoking a build",

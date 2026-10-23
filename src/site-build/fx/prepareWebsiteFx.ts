@@ -17,7 +17,7 @@ import { writeThirdPartyNoticesFx } from "~/application-build/fx/writeThirdParty
 
 /** One admitted game directory supplies both SSR metadata and the common hosted pack. */
 // @PLAYTEST Review publication of PLAYTEST.md at closure without discarding the accepted historical agreement.
-export const prepareWebsiteFx = Effect.fn("prepareWebsiteFx")(function* () {
+export const prepareWebsiteFx = Effect.fn("prepareWebsiteFx")(function* (prepared?: string) {
 	const started = yield* Clock.currentTimeMillis;
 	const projectRoot = resolve("game/serakki-web");
 	const outputRoot = resolve(".out/website-playground");
@@ -29,11 +29,18 @@ export const prepareWebsiteFx = Effect.fn("prepareWebsiteFx")(function* () {
 	const packBaseUrl = localPack
 		? new URL("/__packs", process.env.SERAKKI_APP_ORIGIN ?? "http://127.0.0.1:4173").href
 		: process.env.SERAKKI_PUBLIC_ORIGIN;
-	const built = yield* buildGameDirectoryFx({
-		input: projectRoot,
-	});
+	// Prepared input is only this invocation's canonical Build, outside the replaced website output.
+	if (prepared !== undefined && resolve(prepared) !== join(projectRoot, "build"))
+		return yield* Effect.fail(
+			new Error("Prepared website input must be the Serakki Web build."),
+		);
+	const compiledInput =
+		prepared ??
+		(yield* buildGameDirectoryFx({
+			input: projectRoot,
+		})).build;
 	const directory = yield* readGameDirectoryFx({
-		input: built.build,
+		input: compiledInput,
 	});
 	const config = directory.config;
 	const compiled = yield* Clock.currentTimeMillis;

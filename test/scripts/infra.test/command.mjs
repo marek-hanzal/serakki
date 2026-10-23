@@ -17,8 +17,18 @@ const root = process.env.SERAKKI_INFRA_FIXTURE;
 
 if (tool === "argc" && args[0] === "--argc-eval") {
 	const result = spawnSync(readFileSync(join(root, "real-argc"), "utf8"), args, {
-		stdio: "inherit",
+		stdio: [
+			"inherit",
+			"pipe",
+			"inherit",
+		],
+		encoding: "utf8",
 	});
+	// Infrastructure scenarios isolate setup and publication from platform packaging.
+	process.stdout.write(
+		"build_release_artifacts() { argc build-desktop --mode game --project game/serakki --project game/serakki-mini || return $?; argc build-desktop --mode mini --project game/serakki-mini; }\n",
+	);
+	process.stdout.write(result.stdout ?? "");
 	process.exit(result.status ?? 1);
 }
 

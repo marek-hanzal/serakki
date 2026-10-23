@@ -13,6 +13,7 @@ export namespace prepareHostedPublicationFx {
 			readonly input: string;
 			readonly channel: PackChannelSchema.Type["channel"];
 		}[];
+		readonly prepared?: Readonly<Record<string, string>>;
 		readonly origins: {
 			readonly public: string;
 			readonly premium: string;
@@ -62,7 +63,7 @@ const assertDisjointOutputFx = Effect.fn("assertDisjointOutputFx")(function* (
 				)
 					return yield* Effect.fail(
 						new Error(
-							"Hosted publication output and pending directories must not overlap a source project.",
+							"Hosted publication output and pending directories must not overlap a source project or prepared game.",
 						),
 					);
 			}
@@ -73,9 +74,10 @@ const assertDisjointOutputFx = Effect.fn("assertDisjointOutputFx")(function* (
 	}
 });
 
-/** Builds exact portable games and channel files; discovery reads these current packs directly. */
+/** Prepares exact portable games and channel files from current builds or explicit prepared inputs. */
 export const prepareHostedPublicationFx = Effect.fn("prepareHostedPublicationFx")(function* ({
 	sources,
+	prepared,
 	origins,
 	outputDirectory,
 }: prepareHostedPublicationFx.Props) {
@@ -102,6 +104,12 @@ export const prepareHostedPublicationFx = Effect.fn("prepareHostedPublicationFx"
 			output,
 			pending,
 		]);
+		const compiled = prepared?.[path.resolve(input)];
+		if (compiled !== undefined)
+			yield* assertDisjointOutputFx(path.resolve(compiled), [
+				output,
+				pending,
+			]);
 	}
 	yield* fileSystem.remove(pending, {
 		recursive: true,
@@ -112,11 +120,13 @@ export const prepareHostedPublicationFx = Effect.fn("prepareHostedPublicationFx"
 	});
 	const projectIds = new Set<string>();
 	for (const { input, channel } of sources) {
-		const built = yield* buildGameDirectoryFx({
-			input,
-		});
+		const compiled =
+			prepared?.[path.resolve(input)] ??
+			(yield* buildGameDirectoryFx({
+				input,
+			})).build;
 		const directory = yield* readGameDirectoryFx({
-			input: built.build,
+			input: compiled,
 		});
 		const { pack } = yield* writeHostedPackFx({
 			directory,

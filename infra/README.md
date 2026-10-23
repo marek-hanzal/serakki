@@ -46,13 +46,20 @@ for Serakki and Mini. Plan requires the complete nonempty matrix and hashes the
 actual local files. No GitHub Release, token, download cache or version lookup is
 involved. `argc build-desktop` prepares installers for its selected mode/projects.
 `argc release <version>` prepares the version and local commit/tag, then builds
-full Serakki and Mini through that same desktop command.
+full Serakki and Mini through the same private desktop recipe, sharing current
+game Builds and native website inputs between editions.
 
 `argc deploy <workspace>` always builds both desktop editions before infrastructure setup
 and the complete hosted build/publication graph. It therefore publishes fresh
 Serakki and Mini installers together with current hosted content. A failed desktop
-build stops before any Terraform operation. Use an Apple Silicon Mac with Docker
-running; keep source and generated output stable until publication finishes.
+build stops before any Terraform operation. After setup, deploy passes an
+explicit `prepared` map of the three freshly built official project directories
+to the hosted compiler. It admits these Builds without recompiling their games;
+cloud website URLs and public files are prepared separately. Standalone plans
+clear ambient maps and build sources normally. Explicit missing or invalid
+prepared inputs fail without fallback. This is a handoff within one invocation,
+not a persistent cache. Use an Apple Silicon Mac with Docker running; keep source
+and generated output stable until publication finishes.
 
 Mini goes to `public/download/`, Serakki to `premium/download/`. Two `s3sync_files`
 resources use the existing storage providers and checkout-relative sources. The
