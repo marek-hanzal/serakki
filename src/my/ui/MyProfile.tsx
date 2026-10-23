@@ -7,9 +7,11 @@ import { PlaytestNotice } from "~/playtest/ui/PlaytestNotice";
 import { MailSubscriptions } from "~/mail-subscription/ui/MailSubscriptions";
 import type { PurchaseContractSummarySchema } from "~/purchase-contract/schema/PurchaseContractSummarySchema";
 import { PurchaseContractDownload } from "~/purchase-contract/ui/PurchaseContractDownload";
+import { readDataUiFn } from "~/ui/fn/readDataUiFn";
+import { useMyVisitNavigation } from "./useMyVisitNavigation";
 
 const gameRowClassName =
-	"group grid grid-cols-[1fr_auto] items-center gap-8 border-t border-line px-4 py-8 text-foreground transition-colors hover:bg-accent/5 hover:text-accent";
+	"group grid grid-cols-[1fr_auto] items-center gap-8 border-t border-line px-4 py-8 text-foreground transition-colors hover:bg-accent/5 hover:text-accent data-[ui-disabled=true]:cursor-not-allowed data-[ui-disabled=true]:opacity-60";
 
 function ProductContracts({
 	contracts,
@@ -50,6 +52,7 @@ export function MyProfile({
 	readonly contracts: readonly PurchaseContractSummarySchema.Type[];
 }) {
 	const auth = useMyAuth();
+	const navigation = useMyVisitNavigation();
 	const miniContracts = contracts.filter(({ license }) => license === "serakki-mini");
 	const serakkiContracts = contracts.filter(({ license }) => license !== "serakki-mini");
 	return (
@@ -103,6 +106,15 @@ export function MyProfile({
 									data-action={hasMini ? "open mini home" : "get mini"}
 									to={hasMini ? "/my/mini/home" : "/my/mini/claim"}
 									preload={false}
+									{...readDataUiFn({
+										dataUi: "MyProfileGame",
+										state: {
+											disabled: navigation.blocked,
+										},
+									})}
+									onClick={(event) => {
+										if (!navigation.readAdmittedFn()) event.preventDefault();
+									}}
 								>
 									<div>
 										<h2 className="text-3xl font-bold tracking-[-0.055em]">
@@ -132,6 +144,15 @@ export function MyProfile({
 									}
 									to={hasSerakki ? "/my/serakki/home" : "/my/serakki/claim"}
 									preload={false}
+									{...readDataUiFn({
+										dataUi: "MyProfileGame",
+										state: {
+											disabled: navigation.blocked,
+										},
+									})}
+									onClick={(event) => {
+										if (!navigation.readAdmittedFn()) event.preventDefault();
+									}}
 								>
 									<div>
 										<h2 className="text-3xl font-bold tracking-[-0.055em]">
@@ -159,6 +180,15 @@ export function MyProfile({
 									data-action="open studio"
 									to="/my/studio/home"
 									preload={false}
+									{...readDataUiFn({
+										dataUi: "MyProfileGame",
+										state: {
+											disabled: navigation.blocked,
+										},
+									})}
+									onClick={(event) => {
+										if (!navigation.readAdmittedFn()) event.preventDefault();
+									}}
 								>
 									<div>
 										<h2 className="text-3xl font-bold tracking-[-0.055em]">

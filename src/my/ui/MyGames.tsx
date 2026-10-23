@@ -4,12 +4,13 @@ import { Canvas } from "~/ui/ui/Canvas";
 import { readDataUiFn } from "~/ui/fn/readDataUiFn";
 import { MyStudioArtwork } from "./MyStudioArtwork";
 import { PlaytestNotice } from "~/playtest/ui/PlaytestNotice";
+import { useMyVisitNavigation } from "./useMyVisitNavigation";
 
 const entryActionClassName =
 	"mt-8 inline-flex h-16 w-full max-w-66 shrink-0 items-center justify-between rounded-raised-action bg-accent px-6 text-xl font-[number:var(--ak-primary-action-font-weight)] text-primary-action-foreground text-shadow-primary-action shadow-raised-action transition-[background-color,translate,box-shadow] duration-180 group-hover/entry:bg-accent-hover group-active/entry:translate-y-1 group-active/entry:shadow-raised-action-pressed";
 
 const entryCardClassName =
-	"group/entry relative isolate flex w-full cursor-pointer flex-col items-center rounded-2xl px-8 py-6 text-center text-foreground transition-[background-color,scale,box-shadow] duration-200 ease-out hover:z-10 hover:scale-[1.02] hover:bg-surface-raised/60 hover:shadow-xl";
+	"group/entry relative isolate flex w-full cursor-pointer flex-col items-center rounded-2xl px-8 py-6 text-center text-foreground transition-[background-color,scale,box-shadow] duration-200 ease-out hover:z-10 hover:scale-[1.02] hover:bg-surface-raised/60 hover:shadow-xl data-[ui-disabled=true]:cursor-not-allowed data-[ui-disabled=true]:opacity-60";
 
 const entrySectionClassName = "flex min-w-0 px-4";
 
@@ -23,6 +24,7 @@ export function MyGames({
 	readonly hasSerakki: boolean;
 	readonly hasStudio: boolean;
 }) {
+	const navigation = useMyVisitNavigation();
 	return (
 		<Canvas>
 			<main
@@ -56,6 +58,15 @@ export function MyGames({
 									data-action={hasMini ? "open mini home" : "get mini"}
 									to={hasMini ? "/my/mini/home" : "/my/mini/claim"}
 									preload={false}
+									{...readDataUiFn({
+										dataUi: "MyGamesEntry",
+										state: {
+											disabled: navigation.blocked,
+										},
+									})}
+									onClick={(event) => {
+										if (!navigation.readAdmittedFn()) event.preventDefault();
+									}}
 								>
 									<div className="pointer-events-none absolute top-6 -z-1 size-64 rounded-full bg-accent/8 blur-3xl" />
 									<div className="relative flex h-64 w-full flex-col items-center justify-center">
@@ -92,6 +103,15 @@ export function MyGames({
 									}
 									to={hasSerakki ? "/my/serakki/home" : "/my/serakki/claim"}
 									preload={false}
+									{...readDataUiFn({
+										dataUi: "MyGamesEntry",
+										state: {
+											disabled: navigation.blocked,
+										},
+									})}
+									onClick={(event) => {
+										if (!navigation.readAdmittedFn()) event.preventDefault();
+									}}
 								>
 									<div className="pointer-events-none absolute top-6 -z-1 size-72 rounded-full bg-surface-raised/80 blur-3xl" />
 									<div className="relative flex h-64 w-full items-center justify-center">
@@ -127,6 +147,16 @@ export function MyGames({
 										data-action="open studio"
 										to="/my/studio/home"
 										preload={false}
+										{...readDataUiFn({
+											dataUi: "MyGamesEntry",
+											state: {
+												disabled: navigation.blocked,
+											},
+										})}
+										onClick={(event) => {
+											if (!navigation.readAdmittedFn())
+												event.preventDefault();
+										}}
 									>
 										<MyStudioArtwork />
 										<p className="mb-3 text-xs font-semibold uppercase tracking-[0.2em] text-accent">

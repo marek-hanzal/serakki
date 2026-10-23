@@ -145,6 +145,12 @@ select each collection; absent grants select its claim page. Failed ownership re
 remain route errors. Links do not preload, and no public catalogs, preferences or
 product runtime are acquired.
 
+Hub and Profile product links borrow [`useMyVisitNavigation`](ui/useMyVisitNavigation.ts):
+only the current native history entry may open Mini, Serakki or Studio while the
+Router is idle, including before React projects a pending departure. Native Back
+readmits the retained cards and rows. The guard neither rereads access nor retires
+accepted mail, contract-download or sign-out operations.
+
 Profile also mounts [`MailSubscriptions`](../mail-subscription/ui/MailSubscriptions.tsx)
 for separate release, paid DLC and free DLC choices. Their own protected SQL read
 and immediate transactional updates remain independent of runtime grants and
