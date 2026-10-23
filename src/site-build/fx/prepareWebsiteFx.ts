@@ -68,36 +68,52 @@ export const prepareWebsiteFx = Effect.fn("prepareWebsiteFx")(function* (prepare
 			}),
 		catch: (cause) => cause,
 	}).pipe(Effect.uninterruptible);
+	// Join every accepted copy and retain sibling failures before releasing the output.
+	if (desktop)
+		yield* Effect.forEach(
+			[
+				"hero.png",
+				"icon-512.png",
+			],
+			(name) =>
+				Effect.tryPromise({
+					try: () => copyFile(resolve("assets", name), join(publicRoot, name)),
+					catch: (cause) => cause,
+				}).pipe(Effect.uninterruptible),
+			{
+				concurrency: "unbounded",
+				discard: true,
+			},
+		);
+	const legalRoot = join(publicRoot, "legal");
 	yield* Effect.tryPromise({
-		try: async () => {
-			if (desktop) {
-				await Promise.all(
-					[
-						"hero.png",
-						"icon-512.png",
-					].map((name) => copyFile(resolve("assets", name), join(publicRoot, name))),
-				);
-			}
-			const legalRoot = join(publicRoot, "legal");
-			await mkdir(legalRoot, {
+		try: () =>
+			mkdir(legalRoot, {
 				recursive: true,
-			});
-			await Promise.all(
-				[
-					"EULA.md",
-					"TERMS.md",
-					"PRIVACY.md",
-					"PLAYTEST.md",
-				].map((name) =>
+			}),
+		catch: (cause) => cause,
+	}).pipe(Effect.uninterruptible);
+	yield* Effect.forEach(
+		[
+			"EULA.md",
+			"TERMS.md",
+			"PRIVACY.md",
+			"PLAYTEST.md",
+		],
+		(name) =>
+			Effect.tryPromise({
+				try: () =>
 					copyFile(
 						fileURLToPath(new URL(`../../../${name}`, import.meta.url)),
 						join(legalRoot, name),
 					),
-				),
-			);
+				catch: (cause) => cause,
+			}).pipe(Effect.uninterruptible),
+		{
+			concurrency: "unbounded",
+			discard: true,
 		},
-		catch: (cause) => cause,
-	});
+	);
 	yield* writeThirdPartyNoticesFx(publicRoot);
 	yield* writeWebsiteAgentDocumentsFx(publicRoot);
 	const sourceResources = directory.resources.map((resource) => ({
