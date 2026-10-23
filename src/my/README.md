@@ -302,6 +302,9 @@ for the exact current published text. Changing that text does not silently accep
 a new version or alter an already running payment; zero claims omit this control.
 Paid offers also require a billing country from the published applied market list.
 The existing Studio Floating UI/Fuse picker supplies selection and search.
+[`useBillingCountrySearch`](ui/useBillingCountrySearch.ts) owns the native language
+subscription and derives the country options and search index. It keeps no locale
+or selection copy; `languagechange` updates only the search vocabulary.
 `Intl.DisplayNames` supplies English labels and English, Czech and browser-locale
 search terms, including short forms; there is no authored country-name dictionary.
 An explicit supported region in the browser locale is an optional initial hint;
