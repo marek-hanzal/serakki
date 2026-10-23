@@ -63,7 +63,17 @@ export function MySerakkiHome({ catalog }: { readonly catalog: Catalog }) {
 					play. Hosting may be limited, suspended or retired under the{" "}
 					<Link
 						to="/legal/terms"
-						className="text-accent underline"
+						data-action="read serakki home terms"
+						className="text-accent underline data-[ui-disabled=true]:cursor-not-allowed data-[ui-disabled=true]:text-muted"
+						{...readDataUiFn({
+							dataUi: "MySerakkiHomeTerms",
+							state: {
+								disabled: controller.navigationBlocked,
+							},
+						})}
+						onClick={(event) => {
+							if (!controller.readNavigationAdmittedFn()) event.preventDefault();
+						}}
 					>
 						Terms of Service
 					</Link>

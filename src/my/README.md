@@ -241,6 +241,8 @@ or public catalog acquisition is added. Both cards borrow
 history entry may navigate while the Router is idle. Native Back restores the
 retained Home; a retired frame cannot reclaim it. Catalog and Workshop admission
 compose this same guard without replacing their command settlement owners.
+Both Home Terms links borrow that same navigation guard and its disabled projection;
+pending departure cannot be replaced, and native Back readmits the retained link.
 Both product homes share
 [`MyDiscordCard`](ui/MyDiscordCard.tsx), the public site's Discord invitation;
 Serakki places it after the published packs in the same three-column grid. An exact

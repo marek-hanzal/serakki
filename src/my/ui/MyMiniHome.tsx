@@ -76,7 +76,17 @@ export function MyMiniHome({
 					retired under the{" "}
 					<Link
 						to="/legal/terms"
-						className="text-accent underline"
+						data-action="read mini home terms"
+						className="text-accent underline data-[ui-disabled=true]:cursor-not-allowed data-[ui-disabled=true]:text-muted"
+						{...readDataUiFn({
+							dataUi: "MyMiniHomeTerms",
+							state: {
+								disabled: navigation.blocked,
+							},
+						})}
+						onClick={(event) => {
+							if (!navigation.readAdmittedFn()) event.preventDefault();
+						}}
 					>
 						Terms of Service
 					</Link>
