@@ -102,6 +102,10 @@ created project's Studio. The existing
 ProjectCatalogCommandAtom owns creation, canonical reread and settlement independently
 of route retirement. A completed creation never repeats after a failed listing; Home
 retains its listing retry. A departure retires only that visit's completion navigation.
+One visit-bound Atom owns opening the exact completed project and its navigation
+settlement. A blocked or failed opening leaves the created ID intact and offers
+Open Studio or Workshop; retry repeats only navigation, never Create. A pending
+departure or retired visit cannot start another opening.
 Both entry loaders join accepted work before refreshing. The desktop Create dialog
 retains its existing presentation and lifecycle.
 [`createMyStudioProjectIconAtomFn`](atom/createMyStudioProjectIconAtomFn.ts) reads the admitted

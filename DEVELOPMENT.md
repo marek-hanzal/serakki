@@ -6,6 +6,12 @@ pins the toolchain. npm applies `patchedDependencies` during installation, inclu
 `--ignore-scripts`, and aborts when a pinned patch cannot apply. `postinstall` only
 prepares Electron; repository tasks use argc.
 
+The pinned History/Router patches settle a rejected push or replace navigation
+without settling an older accepted load. History reports its existing blocker
+decision to that exact Router commit; blockers and later requests retain their
+own admission. Keep the source, ESM/CJS outputs and History types together when
+upgrading these packages.
+
 Electron Builder 26.x uses scoped npm overrides for current ASAR/Universal and
 proxy dependencies, keeping obsolete glob and logging packages out of the tree.
 ASAR 4 and Universal 3 move together because Universal 2 expects ASAR's removed

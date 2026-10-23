@@ -43,3 +43,42 @@ diff --git a/dist/cjs/ssr/ssr-server.cjs b/dist/cjs/ssr/ssr-server.cjs
  			let manifestToDehydrate = void 0;
  			if (manifest) {
  				const cacheKey = getMatchedRoutesCacheKey(matchesToDehydrate);
+diff --git a/src/router.ts b/src/router.ts
+--- a/src/router.ts
++++ b/src/router.ts
+@@ -2316,1 +2316,10 @@
+-        { ignoreBlocker },
++        {
++          ignoreBlocker,
++          onBlocked: () => {
++            // Rejection settles only this request, never an older accepted load.
++            if (this._commitPromise === commitPromise) {
++              this._commitPromise = previousCommitPromise
++            }
++            resolve()
++          },
++        },
+diff --git a/dist/esm/router.js b/dist/esm/router.js
+--- a/dist/esm/router.js
++++ b/dist/esm/router.js
+@@ -436,1 +436,7 @@
+-				this.history[historyAction === "REPLACE" ? "replace" : "push"](nextHistory.publicHref, nextHistory.state, { ignoreBlocker });
++				this.history[historyAction === "REPLACE" ? "replace" : "push"](nextHistory.publicHref, nextHistory.state, {
++                ignoreBlocker,
++                onBlocked: () => {
++                  if (this._commitPromise === commitPromise) this._commitPromise = previousCommitPromise;
++                  resolve();
++                }
++              });
+diff --git a/dist/cjs/router.cjs b/dist/cjs/router.cjs
+--- a/dist/cjs/router.cjs
++++ b/dist/cjs/router.cjs
+@@ -436,1 +436,7 @@
+-				this.history[historyAction === "REPLACE" ? "replace" : "push"](nextHistory.publicHref, nextHistory.state, { ignoreBlocker });
++				this.history[historyAction === "REPLACE" ? "replace" : "push"](nextHistory.publicHref, nextHistory.state, {
++                ignoreBlocker,
++                onBlocked: () => {
++                  if (this._commitPromise === commitPromise) this._commitPromise = previousCommitPromise;
++                  resolve();
++                }
++              });

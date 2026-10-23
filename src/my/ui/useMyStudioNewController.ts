@@ -1,13 +1,27 @@
-import { type FormEvent, type MouseEvent, useEffect, useRef, useState } from "react";
-import { useRouter } from "@tanstack/react-router";
+import {
+	type FormEvent,
+	type MouseEvent,
+	useContext,
+	useLayoutEffect,
+	useMemo,
+	useState,
+} from "react";
+import { useRouter, useRouterState } from "@tanstack/react-router";
+import { RegistryContext, useAtomValue } from "@effect/atom-react";
+import { Cause, Effect } from "effect";
+import * as Atom from "effect/reactivity/Atom";
+import * as AsyncResult from "effect/reactivity/AsyncResult";
 import { IdSchema } from "~/game-value/schema/IdSchema";
 import { readProjectIdCollisionErrorFn } from "~/project-authoring/fn/readProjectIdCollisionErrorFn";
+import { ProjectCatalogCommandAtom } from "~/project-authoring/atom/ProjectCatalogCommandAtom";
 import { useProjectCatalogActions } from "~/project-authoring/ui/useProjectCatalogActions";
 import { useExclusiveAction } from "~/ui/ui/useExclusiveAction";
+import { readSettledAsyncResultErrorFx } from "~/ui/fx/readSettledAsyncResultErrorFx";
 
 export namespace useMyStudioNewController {
 	export interface Output {
 		readonly projectId: string;
+		readonly created: boolean;
 		readonly pending: boolean;
 		readonly fieldError: string | undefined;
 		readonly error: string | undefined;
@@ -20,69 +34,140 @@ export namespace useMyStudioNewController {
 /** One creation page owns its draft and completion navigation; the shared command owns the write. */
 export const useMyStudioNewController = (): useMyStudioNewController.Output => {
 	const router = useRouter();
+	const registry = useContext(RegistryContext);
+	const navigationPending = useRouterState({
+		select: (state) => state.status === "pending",
+	});
 	const [visit] = useState(() => router.state.location);
 	const [projectId, setProjectId] = useState("");
 	const [submitted, setSubmitted] = useState(false);
 	const actions = useProjectCatalogActions();
 	const attempt = useExclusiveAction<object>();
-	const delivered = useRef<object | null>(null);
 	const completed = attempt.active !== null && actions.completedIdentity === attempt.active;
-	const pending = actions.blocked || completed;
-	const error =
+	const command = actions.request?.command;
+	const createdProjectId =
+		completed && command?.action === "create" ? command.projectId : undefined;
+	const createError =
 		attempt.active !== null && actions.request?.identity === attempt.active
 			? actions.error
 			: undefined;
-	const collision = readProjectIdCollisionErrorFn(error);
+	const owner = useMemo(
+		() => ({
+			active: false,
+		}),
+		[
+			registry,
+			router,
+			visit,
+		],
+	);
+	useLayoutEffect(() => {
+		owner.active = true;
+		return () => {
+			owner.active = false;
+		};
+	}, [
+		owner,
+	]);
+	// The completed command remains canonical; this Atom owns only opening that exact project.
+	const navigationAtom = useMemo(
+		() =>
+			Atom.make(
+				// Atom reads can flush Effect yields during render; a microtask defers navigation.
+				Effect.promise(() => Promise.resolve()).pipe(
+					Effect.andThen(
+						Effect.suspend(() => {
+							if (
+								createdProjectId === undefined ||
+								!owner.active ||
+								router.state.location !== visit ||
+								router.state.status === "pending"
+							)
+								return Effect.void;
+							const current = registry.get(ProjectCatalogCommandAtom);
+							if (
+								current.request?.identity !== attempt.active ||
+								current.request.command.action !== "create" ||
+								current.request.command.projectId !== createdProjectId ||
+								current.result.waiting ||
+								!AsyncResult.isSuccess(current.result) ||
+								current.result.value !== attempt.active
+							)
+								return Effect.void;
+							return Effect.tryPromise({
+								try: () =>
+									router.navigate({
+										to: "/my/studio/$projectId/items/list",
+										params: {
+											projectId: createdProjectId,
+										},
+										replace: true,
+									}),
+								catch: (cause) => cause,
+							}).pipe(
+								Effect.catch((cause) =>
+									Cause.isCause(cause)
+										? Effect.failCause(cause)
+										: Effect.fail(cause),
+								),
+							);
+						}),
+					),
+				),
+			).pipe(Atom.setIdleTTL(0)),
+		[
+			attempt.active,
+			createdProjectId,
+			owner,
+			registry,
+			router,
+			visit,
+		],
+	);
+	const navigation = useAtomValue(navigationAtom);
+	const readOpeningFn = () => {
+		const current = registry.get(navigationAtom);
+		return (
+			createdProjectId !== undefined && (current.waiting || AsyncResult.isInitial(current))
+		);
+	};
+	const opening =
+		createdProjectId !== undefined && (navigation.waiting || AsyncResult.isInitial(navigation));
+	const pending = actions.blocked || opening || navigationPending;
+	const error = createError ?? Effect.runSync(readSettledAsyncResultErrorFx(navigation));
+	const collision = readProjectIdCollisionErrorFn(createError);
 	const parsed = IdSchema.safeParse(projectId);
 	const fieldError = !parsed.success ? "Give your project an ID." : collision;
 	const errorMessage = error instanceof Error ? error.message : String(error);
-
-	useEffect(() => {
-		const identity = attempt.active;
-		const command = actions.request?.command;
-		if (
-			!completed ||
-			identity === null ||
-			delivered.current === identity ||
-			command?.action !== "create"
-		)
-			return;
-		delivered.current = identity;
-		// A retained write may settle after another navigation has already been accepted.
-		if (router.state.location !== visit) return;
-		void router.navigate({
-			to: "/my/studio/$projectId/items/list",
-			params: {
-				projectId: command.projectId,
-			},
-			replace: true,
-		});
-	}, [
-		actions.request,
-		attempt.active,
-		completed,
-		router,
-		visit,
-	]);
+	const canActFn = () =>
+		owner.active &&
+		router.state.location === visit &&
+		router.state.status !== "pending" &&
+		!actions.readBlockedFn();
 
 	return {
 		projectId,
+		created: createdProjectId !== undefined,
 		pending,
 		fieldError: submitted ? fieldError : undefined,
 		error: collision === undefined && error !== undefined ? errorMessage : undefined,
 		changeProjectIdFn: (value) => {
-			if (actions.readBlockedFn()) return;
+			if (!canActFn() || createdProjectId !== undefined) return;
 			const active = attempt.readActiveFn();
-			if (active !== attempt.active || (active !== null && error === undefined)) return;
+			if (active !== attempt.active || (active !== null && createError === undefined)) return;
 			if (active !== null) attempt.releaseFn(active);
 			setProjectId(value);
 			setSubmitted(false);
 		},
 		submitFn: (event) => {
 			event.preventDefault();
-			if (actions.readBlockedFn()) return;
+			if (!canActFn()) return;
+			if (createdProjectId !== undefined) {
+				if (!readOpeningFn()) registry.refresh(navigationAtom);
+				return;
+			}
 			const active = attempt.readActiveFn();
-			if (active !== attempt.active || (active !== null && error === undefined)) return;
+			if (active !== attempt.active || (active !== null && createError === undefined)) return;
 			setSubmitted(true);
 			if (!parsed.success) return;
 			if (active !== null) attempt.releaseFn(active);
@@ -90,7 +175,13 @@ export const useMyStudioNewController = (): useMyStudioNewController.Output => {
 			if (attempt.claimFn(identity)) actions.createProjectFn(parsed.data, identity);
 		},
 		cancelFn: (event) => {
-			if (actions.readBlockedFn() || (attempt.readActiveFn() !== null && error === undefined))
+			if (
+				!canActFn() ||
+				readOpeningFn() ||
+				(attempt.readActiveFn() !== null &&
+					createdProjectId === undefined &&
+					createError === undefined)
+			)
 				event.preventDefault();
 		},
 	};

@@ -16,8 +16,17 @@ Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
 beforeAll(() => Effect.runPromise(RendererRuntime.installFx(studioFixtureLayer)));
 afterAll(() => RendererRuntime.dispose());
 
-it("opens creation as a route, admits only one write and retries only listing after accepted creation", async () => {
+it("creates once, retries canceled Studio opening and retries only listing after accepted creation", async () => {
 	const fixture = await mountStudioFn("/my/studio/home");
+	const blockedFn = vi.fn();
+	const stopFn = fixture.router.history.block({
+		enableBeforeUnload: false,
+		blockerFn: ({ nextLocation }) => {
+			if (nextLocation.pathname !== "/my/studio/new-workshop/items/list") return false;
+			blockedFn();
+			return true;
+		},
+	});
 	try {
 		const link = fixture.container.querySelector('[data-ui="StudioProjectCreate"]');
 		if (!(link instanceof HTMLAnchorElement)) throw new Error("Create link missing.");
@@ -46,6 +55,21 @@ it("opens creation as a route, admits only one write and retries only listing af
 		expect(fixture.router.state.location.pathname).toBe("/my/studio/new");
 		expect(fixture.readInputFn().disabled).toBe(true);
 		await act(async () => releaseFn());
+		await vi.waitFor(() => expect(blockedFn).toHaveBeenCalledOnce());
+		const retry = form.querySelector('button[type="submit"]');
+		if (!(retry instanceof HTMLButtonElement)) throw new Error("Submit missing.");
+		await vi.waitFor(() => expect(retry.disabled).toBe(false));
+		expect(fixture.router.state.location.pathname).toBe("/my/studio/new");
+		expect(fixture.readInputFn().value).toBe("new-workshop");
+		expect(fixture.readInputFn().disabled).toBe(true);
+		expect(
+			await Effect.runPromise(fixture.memory.readProjectFx("new-workshop")),
+		).not.toBeNull();
+		stopFn();
+		await act(async () => {
+			retry.click();
+			retry.click();
+		});
 		await vi.waitFor(() =>
 			expect(fixture.router.state.location.pathname).toBe(
 				"/my/studio/new-workshop/items/list",
@@ -69,6 +93,7 @@ it("opens creation as a route, admits only one write and retries only listing af
 		);
 		expect(fixture.creates).toHaveBeenCalledOnce();
 	} finally {
+		stopFn();
 		await fixture.closeFn();
 	}
 });

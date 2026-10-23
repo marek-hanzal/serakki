@@ -1,5 +1,6 @@
 import { ArrowLeft, ArrowRight, LoaderCircle, PencilRuler, Sparkles } from "lucide-react";
 import { useId } from "react";
+import { match } from "ts-pattern";
 import { readWebsiteImageSourceFn } from "~/site-playground/fn/readWebsiteImageSourceFn";
 import { useGamePreviewController } from "~/game-selector/ui/useGamePreviewController";
 import { MediaImage } from "~/resource-delivery/ui/MediaImage";
@@ -92,7 +93,7 @@ export function MyStudioNew() {
 							placeholder="my-fantasy-game"
 							autoComplete="off"
 							spellCheck={false}
-							disabled={controller.pending}
+							disabled={controller.pending || controller.created}
 							{...readDataUiFn({
 								dataUi: "StudioProjectId",
 								state: {
@@ -114,14 +115,41 @@ export function MyStudioNew() {
 								{controller.error}
 							</p>
 						)}
+						{controller.created && !controller.pending ? (
+							<p className="mt-3 text-sm font-semibold text-ink">
+								Project created. Open Studio to continue.
+							</p>
+						) : null}
 						<PrimaryButton
-							data-action="create project"
+							data-action={
+								controller.created ? "open created project" : "create project"
+							}
 							type="submit"
 							disabled={controller.pending}
 							cursorIntent={controller.pending ? "progress" : undefined}
 							className="mt-8 h-16 w-full justify-between rounded-raised-action px-6 text-lg font-extrabold shadow-raised-action"
 						>
-							{controller.pending ? "Making room…" : "Create project"}
+							{match(controller)
+								.with(
+									{
+										pending: true,
+										created: true,
+									},
+									() => "Opening Studio…",
+								)
+								.with(
+									{
+										pending: true,
+									},
+									() => "Making room…",
+								)
+								.with(
+									{
+										created: true,
+									},
+									() => "Open Studio",
+								)
+								.otherwise(() => "Create project")}
 							{controller.pending ? (
 								<LoaderCircle className="size-6 animate-spin" />
 							) : (
