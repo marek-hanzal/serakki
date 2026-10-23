@@ -34,10 +34,6 @@ if (tool === "argc" && args[0] === "--argc-eval") {
 
 if (tool === "docker") process.exit(args[0] === "info" ? 0 : 1);
 
-if (tool === "uname") {
-	console.log(args[0] === "-m" ? "arm64" : "Darwin");
-	process.exit(0);
-}
 if (tool === "mise" && args.includes("which")) {
 	console.log(join(root, "bin/portless"));
 	process.exit(0);

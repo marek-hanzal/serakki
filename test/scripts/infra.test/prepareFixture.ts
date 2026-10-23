@@ -259,7 +259,12 @@ export const prepareFixtureFn = async (root: string) => {
 		"osascript",
 	]) {
 		const destination = join(root, "bin", tool);
-		await copyFile(resolve("test/scripts/infra.test/command.mjs"), destination);
+		if (tool === "uname")
+			await writeFile(
+				destination,
+				'#!/bin/sh\ncase "$1" in -m) printf "arm64\\n" ;; *) printf "Darwin\\n" ;; esac\n',
+			);
+		else await copyFile(resolve("test/scripts/infra.test/command.mjs"), destination);
 		await chmod(destination, 0o755);
 	}
 };

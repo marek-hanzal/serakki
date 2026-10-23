@@ -13,17 +13,22 @@ const CallSchema = z.object({
 	env: z.record(z.string(), z.string()),
 });
 let root: string;
+let currentCommand: ReturnType<typeof execFileFn> | undefined;
 beforeEach(async () => {
+	currentCommand = undefined;
 	root = await mkdtemp(join(tmpdir(), "serakki-infra-setup-"));
 	await prepareFixtureFn(root);
 	await writeFile(fixtureIdentityFn(root), "AGE-SECRET-KEY-FIXTURE\n");
 });
 afterEach(async () => {
-	await rm(root, {
+	const directory = root;
+	// A timed-out test still owns its writing subprocess until the command settles.
+	await currentCommand?.catch(() => undefined);
+	await rm(directory, {
 		recursive: true,
 		force: true,
 	});
-	await rm(`${root}-config`, {
+	await rm(`${directory}-config`, {
 		recursive: true,
 		force: true,
 	});
@@ -50,6 +55,7 @@ const runFn = (command: string, environment = "dev", input = "", env: NodeJS.Pro
 			},
 		},
 	);
+	currentCommand = child;
 	child.child.stdin?.end(input);
 	return child;
 };
