@@ -301,6 +301,8 @@ mode: `dev.serakki.game` for Serakki and `dev.serakki.mini` for Mini. The packag
 and window association. The NSIS include uses the application ID for its Windows
 installation directory, with edition-specific shortcut and uninstall names
 `Serakki` and `Serakki Mini`, while both editions retain the shared package name.
+Windows product metadata and executables use the edition name: `Serakki.exe` and
+`Serakki Mini.exe`. Both editions keep the canonical shared `~/.serakki` data root.
 Packaging verifies entrypoints, the exact CLI version, bundle layout, package
 identities, distribution layout for that compiled mode and media integrity once
 on the host and once in the immutable Docker snapshot. Windows and Linux run

@@ -192,11 +192,15 @@ export_release_artifacts() (
 	done
 )
 
+desktop_display_name() {
+	if [[ "$1" == mini ]]; then printf '%s\n' 'Serakki Mini'; else printf '%s\n' Serakki; fi
+}
+
 run_desktop_packager() {
-	local runtime identity display_name=Serakki
+	local runtime identity display_name
 	runtime=$(compiled_desktop_mode) || return $?
 	identity="dev.serakki.$runtime"
-	if [[ "$runtime" == mini ]]; then display_name='Serakki Mini'; fi
+	display_name=$(desktop_display_name "$runtime") || return $?
 	electron-builder \
 		--config electron-builder.yml \
 		--config.appId="$identity" \
@@ -218,10 +222,13 @@ package_macos_artifacts() {
 }
 
 package_windows_artifacts() {
-	local architecture="${1:-x64}" unpacked=win-unpacked output=.out/desktop/release/windows
+	local architecture="${1:-x64}" unpacked=win-unpacked output=.out/desktop/release/windows runtime display_name
 	if [[ "$architecture" == arm64 ]]; then unpacked=win-arm64-unpacked; fi
+	runtime=$(compiled_desktop_mode) || return $?
+	display_name=$(desktop_display_name "$runtime") || return $?
 	bundled_game_directory >/dev/null
 	ELECTRON_BUILDER_COMPRESSION_LEVEL=1 run_desktop_packager \
+		--config.productName="$display_name" \
 		--config.directories.output="$output" \
 		--win \
 		"--$architecture" \
