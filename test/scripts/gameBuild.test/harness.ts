@@ -176,16 +176,18 @@ else exit 1; fi
 		`#!/usr/bin/env bash
 printf '%s\\n' "$@" > package-arguments
 output=.out/desktop/release
+product_name=Serakki
 for argument in "$@"; do
   case "$argument" in
     --config.directories.output=*) output="\${argument#--config.directories.output=}" ;;
+    --config.productName=*) product_name="\${argument#--config.productName=}" ;;
   esac
 done
 case "$*" in
   *--linux*--arm64*) destination="$output/linux-arm64-unpacked/resources" ;;
   *--linux*) destination="$output/linux-unpacked/resources" ;;
   *--win*) destination="$output/win-unpacked/resources" ;;
-  *) destination="$output/mac-arm64/Serakki.app/Contents/Resources" ;;
+  *) destination="$output/mac-arm64/$product_name.app/Contents/Resources" ;;
 esac
 mkdir -p "$destination/licenses"
 case "$*" in
@@ -203,8 +205,8 @@ if [[ "$*" == *--mac* ]]; then
   printf '#!/usr/bin/env node\\n' > "$destination/../MacOS/serakki-cli"
   cat bin/compiled-serakki.js >> "$destination/../MacOS/serakki-cli"
   chmod +x "$destination/../MacOS/serakki-cli"
-  printf executable > "$destination/../MacOS/Serakki"
-  chmod +x "$destination/../MacOS/Serakki"
+  printf executable > "$destination/../MacOS/$product_name"
+  chmod +x "$destination/../MacOS/$product_name"
   touch "$destination/app.asar"
 fi
 if [[ -n "\${TAMPER_GAME:-}" ]]; then printf changed >> "$destination/game/additional/serakki-mini/a.avif"; fi

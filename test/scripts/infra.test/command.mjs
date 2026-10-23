@@ -180,6 +180,7 @@ const names = [
 	"STRIPE_PUBLIC_KEY",
 	"STRIPE_API_KEY",
 	"SERAKKI_STRIPE_OFFERS",
+	"SERAKKI_CHECKOUT_POLICY",
 	"STRIPE_ACCOUNT",
 	...([
 		"vite",
@@ -313,6 +314,7 @@ if (tool === "terraform" && args.includes("show")) {
 									STRIPE_API_KEY: "fixture-runtime-stripe-key",
 									STRIPE_PUBLIC_KEY: "pk_test_fixture",
 									SERAKKI_STRIPE_OFFERS: "fixture-checkout-offers",
+									SERAKKI_CHECKOUT_POLICY: "fixture-checkout-policy",
 									SERAKKI_USER_DATA_ORIGIN: "https://user.dev.example.test",
 									SERAKKI_USER_DATA_KEY: "fixture-user-data-key",
 									SERAKKI_USER_DATA_STORAGE:

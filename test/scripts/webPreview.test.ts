@@ -77,6 +77,7 @@ const runtimeCredentialNames = [
 	"STRIPE_API_KEY",
 	"STRIPE_PUBLIC_KEY",
 	"SERAKKI_STRIPE_OFFERS",
+	"SERAKKI_CHECKOUT_POLICY",
 ];
 const providerCredentialNames = [
 	"S3_SECRET_ACCESS_KEY",
@@ -163,6 +164,7 @@ it("runs the prepared application without building or migrating and confines cre
 	expect(listener.env.STRIPE_API_KEY).toBe("fixture-runtime-stripe-key");
 	expect(listener.env.STRIPE_PUBLIC_KEY).toBe("pk_test_fixture");
 	expect(listener.env.SERAKKI_STRIPE_OFFERS).toBe("fixture-checkout-offers");
+	expect(listener.env.SERAKKI_CHECKOUT_POLICY).toBe("fixture-checkout-policy");
 	expect(listener.env.SERAKKI_PREMIUM_KEY).toBe("fixture-premium-key");
 	expect(listener.env.SERAKKI_CATALOG_PUBLICATION_STORAGE).toBe("fixture-catalog-write-bindings");
 	expect(listener.env.APP_ENV).toBe("dev");
@@ -260,6 +262,7 @@ it("serves current source without an application build and keeps runtime credent
 	expect(listener.env.SERAKKI_AUTH_MAIL_KEY).toBe("synthetic-mail-key");
 	expect(listener.env.STRIPE_API_KEY).toBe("fixture-runtime-stripe-key");
 	expect(listener.env.SERAKKI_HOST).toBe("cloud");
+	expect(listener.env.SERAKKI_CHECKOUT_POLICY).toBe("fixture-checkout-policy");
 	expect(listener.env.SERAKKI_APP_ORIGIN).toBe("https://serakki.localhost:1355");
 	for (const call of [
 		preparation,
