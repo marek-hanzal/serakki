@@ -1,5 +1,6 @@
 import "~test/application-backend/serverfn/mockStartServerFunctions";
 import { Effect } from "effect";
+import { Pool } from "pg";
 import { afterEach, expect, it, vi } from "vitest";
 import { installLocalBackendFx } from "~/application-backend/fx/installLocalBackendFx";
 import type { ServerRequestContext } from "~/application-backend/type/ServerRequestContext";
@@ -18,6 +19,9 @@ import {
 afterEach(cleanupMcpHarnesses);
 
 it("lends no cloud capabilities throughout native startup, operation and retirement", async () => {
+	const connectFn = vi
+		.spyOn(Pool.prototype, "connect")
+		.mockRejectedValue(new Error("Synthetic database outage"));
 	const fixture = await createCloudFixtureFn();
 	const { ownership, repository } = await createMcpHarness();
 	const api = Effect.runSync(
@@ -184,6 +188,7 @@ it("lends no cloud capabilities throughout native startup, operation and retirem
 		expect(runCloudFn).not.toHaveBeenCalled();
 		expect(fixture.sessionFn).not.toHaveBeenCalled();
 		expect(fixture.authRequestFn).not.toHaveBeenCalled();
+		expect(connectFn).not.toHaveBeenCalled();
 		const available = await app.fetch(
 			new Request("https://dev.serakki.test/api/registration"),
 			{
@@ -196,6 +201,7 @@ it("lends no cloud capabilities throughout native startup, operation and retirem
 		});
 		expect(createHostFn).toHaveBeenCalledOnce();
 		expect(acquireAuthFn).toHaveBeenCalledOnce();
+		expect(connectFn).toHaveBeenCalledOnce();
 	} finally {
 		retireFn();
 		api.backend.clients.closeFn();

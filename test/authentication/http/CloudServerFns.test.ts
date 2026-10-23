@@ -9,7 +9,9 @@ import {
 	createCloudFixtureFn,
 } from "~test/authentication/http/CloudServerFns.test/fixture";
 it("keeps public startup database-free and applies session admission before unavailable persistence", async () => {
-	const connectFn = vi.spyOn(Pool.prototype, "connect");
+	const connectFn = vi
+		.spyOn(Pool.prototype, "connect")
+		.mockRejectedValue(new Error("Synthetic database outage"));
 	const fixture = await createCloudFixtureFn();
 	const {
 		healthFn,
@@ -34,6 +36,7 @@ it("keeps public startup database-free and applies session admission before unav
 	expect(sent.status).toBe(503);
 	expect(sent.headers.getSetCookie()).toEqual([]);
 	expect(authRequestFn).not.toHaveBeenCalled();
+	expect(connectFn).toHaveBeenCalledOnce();
 	connectFn.mockClear();
 	expect((await invokeFn(game.gamesListFn)).status).toBe(503);
 	const { handleStudioMediaFn } = await import("~/resource-delivery/handler/handleStudioMediaFn");

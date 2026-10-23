@@ -1,0 +1,2 @@
+#!/bin/sh
+case "$1" in -m) printf "arm64\n" ;; *) printf "Darwin\n" ;; esac

@@ -98,7 +98,6 @@ export const fixtureIdentityFn = (root: string, environment = "dev") =>
 	`${root}-config/sops/age/serakki.${environment}.agekey`;
 
 export const prepareFixtureFn = async (root: string) => {
-	await mkdir(join(root, "bin"));
 	await mkdir(join(root, "infra/app/.terraform"), {
 		recursive: true,
 	});
@@ -236,35 +235,5 @@ export const prepareFixtureFn = async (root: string) => {
 				AWS_REGION: "de",
 			}),
 		);
-	}
-	for (const tool of [
-		"argc",
-		"docker",
-		"npm",
-		"sops",
-		"age-keygen",
-		"terraform",
-		"vite",
-		"tsx",
-		"tsc",
-		"depcruise",
-		"bunny",
-		"curl",
-		"git",
-		"gh",
-		"mise",
-		"srvx",
-		"portless",
-		"uname",
-		"osascript",
-	]) {
-		const destination = join(root, "bin", tool);
-		if (tool === "uname")
-			await writeFile(
-				destination,
-				'#!/bin/sh\ncase "$1" in -m) printf "arm64\\n" ;; *) printf "Darwin\\n" ;; esac\n',
-			);
-		else await copyFile(resolve("test/scripts/infra.test/command.mjs"), destination);
-		await chmod(destination, 0o755);
 	}
 };

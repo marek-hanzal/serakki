@@ -1,4 +1,3 @@
-#!/usr/bin/env node
 import {
 	appendFileSync,
 	cpSync,
@@ -10,9 +9,11 @@ import {
 import { spawnSync } from "node:child_process";
 import { randomUUID } from "node:crypto";
 import { basename, join } from "node:path";
+import { fileURLToPath } from "node:url";
 
-const tool = basename(process.argv[1]);
-const args = process.argv.slice(2);
+// Stable PATH launchers invoke Node explicitly; mutable state stays in this test's root.
+const tool = process.argv[2];
+const args = process.argv.slice(3);
 const root = process.env.SERAKKI_INFRA_FIXTURE;
 
 if (tool === "argc" && args[0] === "--argc-eval") {
@@ -35,7 +36,7 @@ if (tool === "argc" && args[0] === "--argc-eval") {
 if (tool === "docker") process.exit(args[0] === "info" ? 0 : 1);
 
 if (tool === "mise" && args.includes("which")) {
-	console.log(join(root, "bin/portless"));
+	console.log(fileURLToPath(new URL("./bin/portless", import.meta.url)));
 	process.exit(0);
 }
 

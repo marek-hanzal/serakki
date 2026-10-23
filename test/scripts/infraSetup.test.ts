@@ -1,7 +1,7 @@
 import { execFile } from "node:child_process";
 import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
-import { delimiter, join } from "node:path";
+import { delimiter, join, resolve } from "node:path";
 import { promisify } from "node:util";
 import { afterEach, beforeEach, expect, it } from "vitest";
 import { z } from "zod";
@@ -51,7 +51,7 @@ const runFn = (command: string, environment = "dev", input = "", env: NodeJS.Pro
 				SERAKKI_INFRA_FIXTURE: root,
 				SOPS_AGE_KEY_FILE: env.SOPS_AGE_KEY_FILE,
 				XDG_CONFIG_HOME: `${root}-config`,
-				PATH: `${join(root, "bin")}${delimiter}${process.env.PATH}`,
+				PATH: `${resolve("test/scripts/infra.test/bin")}${delimiter}${process.env.PATH}`,
 			},
 		},
 	);
