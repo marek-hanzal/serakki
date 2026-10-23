@@ -32,7 +32,7 @@ it("creates once, retries canceled Studio opening and retries only listing after
 		if (!(link instanceof HTMLAnchorElement)) throw new Error("Create link missing.");
 		await act(async () => link.click());
 		expect(fixture.router.state.location.pathname).toBe("/my/studio/new");
-		const form = fixture.readFormFn();
+		const form = await vi.waitFor(() => fixture.readFormFn());
 		await act(async () => form.requestSubmit());
 		expect(fixture.creates).not.toHaveBeenCalled();
 		await fixture.fillProjectIdFn("new-workshop");
