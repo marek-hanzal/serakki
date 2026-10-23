@@ -111,13 +111,18 @@ export const prepareHostedPublicationFx = Effect.fn("prepareHostedPublicationFx"
 				pending,
 			]);
 	}
-	yield* fileSystem.remove(pending, {
-		recursive: true,
-		force: true,
-	});
-	yield* fileSystem.makeDirectory(path.join(pending, "public"), {
-		recursive: true,
-	});
+	// Join each accepted reset mutation, observing cancellation before preparing any games.
+	yield* fileSystem
+		.remove(pending, {
+			recursive: true,
+			force: true,
+		})
+		.pipe(Effect.uninterruptible);
+	yield* fileSystem
+		.makeDirectory(path.join(pending, "public"), {
+			recursive: true,
+		})
+		.pipe(Effect.uninterruptible);
 	const projectIds = new Set<string>();
 	for (const { input, channel } of sources) {
 		const compiled =
@@ -176,11 +181,13 @@ export const prepareHostedPublicationFx = Effect.fn("prepareHostedPublicationFx"
 			JSON.stringify(metadata),
 		);
 	}
-	yield* fileSystem.remove(output, {
-		recursive: true,
-		force: true,
-	});
-	yield* fileSystem.rename(pending, output);
+	// Once replacement removes the old output, finish installing the admitted candidate.
+	yield* fileSystem
+		.remove(output, {
+			recursive: true,
+			force: true,
+		})
+		.pipe(Effect.andThen(fileSystem.rename(pending, output)), Effect.uninterruptible);
 	return {
 		games: projectIds.size,
 		output,
