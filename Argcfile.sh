@@ -197,38 +197,40 @@ desktop_display_name() {
 }
 
 run_desktop_packager() {
-	local runtime identity display_name
+	local runtime identity display_name linux_executable=serakki
 	runtime=$(compiled_desktop_mode) || return $?
 	identity="dev.serakki.$runtime"
 	display_name=$(desktop_display_name "$runtime") || return $?
+	if [[ "$runtime" == mini ]]; then linux_executable=serakki-mini; fi
 	electron-builder \
 		--config electron-builder.yml \
 		--config.appId="$identity" \
+		--config.productName="$display_name" \
 		--config.extraMetadata.desktopName="$identity.desktop" \
+		--config.linux.executableName="$linux_executable" \
 		--config.nsis.shortcutName="$display_name" \
 		--config.nsis.uninstallDisplayName="$display_name" \
 		"$@"
 }
 
 package_macos_artifacts() {
-	local output=.out/desktop/release/macos
+	local output=.out/desktop/release/macos runtime display_name
+	runtime=$(compiled_desktop_mode) || return $?
+	display_name=$(desktop_display_name "$runtime") || return $?
 	run_desktop_packager \
 		--config.directories.output="$output" \
 		--mac \
 		--arm64 \
 		--publish never || return $?
-	verify_macos_application "$output/mac-arm64/Serakki.app" || return $?
+	verify_macos_application "$output/mac-arm64/$display_name.app" || return $?
 	export_release_artifacts macos arm64 "$output" dmg
 }
 
 package_windows_artifacts() {
-	local architecture="${1:-x64}" unpacked=win-unpacked output=.out/desktop/release/windows runtime display_name
+	local architecture="${1:-x64}" unpacked=win-unpacked output=.out/desktop/release/windows
 	if [[ "$architecture" == arm64 ]]; then unpacked=win-arm64-unpacked; fi
-	runtime=$(compiled_desktop_mode) || return $?
-	display_name=$(desktop_display_name "$runtime") || return $?
 	bundled_game_directory >/dev/null
 	ELECTRON_BUILDER_COMPRESSION_LEVEL=1 run_desktop_packager \
-		--config.productName="$display_name" \
 		--config.directories.output="$output" \
 		--win \
 		"--$architecture" \
@@ -603,7 +605,7 @@ prepare_package() {
 # @option --mode <MODE> Application mode: game or mini (defaults to game)
 # @option --project* <PATH> Portable projects: default first, then additional games (required unless --skip-game)
 build-macos() (
-	local mode runtime preview_name output application install_directory output_directory
+	local mode runtime display_name preview_name output application install_directory output_directory
 	mode=$(application_mode) || return $?
 	if [[ "${argc_skip_game:-0}" != 1 ]]; then require_projects "$mode" || return $?; fi
 	clean_desktop
@@ -613,10 +615,10 @@ build-macos() (
 	if [[ "${argc_skip_game:-0}" != 1 ]]; then
 		run_repo_utils game-directory verify .out/desktop/game --runtime "$runtime"
 	fi
-	preview_name='Serakki Preview'
-	if [[ "$runtime" == mini ]]; then preview_name='Serakki Mini Preview'; fi
+	display_name=$(desktop_display_name "$runtime") || return $?
+	preview_name="$display_name Preview"
 	output=".out/preview/macos/$runtime"
-	application="$output/mac-arm64/Serakki.app"
+	application="$output/mac-arm64/$display_name.app"
 	run_desktop_packager \
 		--config.directories.output="$output" \
 		--mac --arm64 --dir --publish never

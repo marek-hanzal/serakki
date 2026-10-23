@@ -229,8 +229,8 @@ Electron opens `/desktop` and installs the launch-scoped trusted cookie. Ordinar
 
 `build-macos --install [DIR]` copies the verified complete application to
 `/Applications` by default, replacing only that mode's preview. The regular
-`Serakki.app` and the other preview mode remain intact. Relative installation
-directories resolve from the current checkout. Installation inside `.out` is
+`Serakki.app`, `Serakki Mini.app` and the other preview mode remain intact.
+Relative installation directories resolve from the current checkout. Installation inside `.out` is
 rejected. The command does not launch the installed copy; select it explicitly
 with `preview-macos --app <path>`. Installed previews retain their server modules,
 client assets and bundled games when later builds replace disposable output.
@@ -301,8 +301,12 @@ mode: `dev.serakki.game` for Serakki and `dev.serakki.mini` for Mini. The packag
 and window association. The NSIS include uses the application ID for its Windows
 installation directory, with edition-specific shortcut and uninstall names
 `Serakki` and `Serakki Mini`, while both editions retain the shared package name.
-Windows product metadata and executables use the edition name: `Serakki.exe` and
-`Serakki Mini.exe`. Both editions keep the canonical shared `~/.serakki` data root.
+Product metadata uses `Serakki` and `Serakki Mini` on every platform. macOS bundles
+are `Serakki.app` and `Serakki Mini.app`, with matching executable names; the bundled
+CLI launcher reads the executable from `Info.plist`. Windows executables are
+`Serakki.exe` and `Serakki Mini.exe`. Linux launchers use the edition display name
+and distinct executable names `serakki` and `serakki-mini`. Both editions keep the
+canonical shared `~/.serakki` data root.
 Packaging verifies entrypoints, the exact CLI version, bundle layout, package
 identities, distribution layout for that compiled mode and media integrity once
 on the host and once in the immutable Docker snapshot. Windows and Linux run

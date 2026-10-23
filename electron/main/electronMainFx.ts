@@ -447,7 +447,7 @@ export const electronMainFx = Effect.fn("electronMainFx")(function* () {
 				transientMacAppPath: true,
 			},
 			() =>
-				"Move Serakki.app from the disk image to Applications before installing serakki-cli.",
+				"Move the application from the disk image to Applications before installing serakki-cli.",
 		)
 		.with(
 			{
