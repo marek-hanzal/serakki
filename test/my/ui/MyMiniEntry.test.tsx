@@ -63,6 +63,33 @@ it.each([
 			const link = fixture.container.querySelector('[data-action="open studio"]');
 			if (!(link instanceof HTMLAnchorElement)) throw new Error("Studio entry is missing.");
 			expect(new URL(link.href).pathname).toBe("/my/studio/home");
+			if (path === "/my/serakki/home") {
+				const departure = Promise.withResolvers<void>();
+				fixture.router.routesById["/my/profile"].options.loader = () => departure.promise;
+				try {
+					await act(() => {
+						void fixture.router.navigate({
+							to: "/my/profile",
+						});
+						link.click();
+					});
+					expect(fixture.router.state.location.pathname).toBe("/my/profile");
+					expect(fixture.router.state.status).toBe("pending");
+					expect(fixture.container.querySelector('[data-action="open studio"]')).toBe(
+						link,
+					);
+					expect(link.dataset.uiDisabled).toBe("true");
+					await act(() => fixture.router.history.back());
+					await vi.waitFor(() => expect(fixture.router.state.status).toBe("idle"));
+					expect(fixture.router.state.location.pathname).toBe(path);
+					expect(fixture.container.querySelector('[data-action="open studio"]')).toBe(
+						link,
+					);
+					expect(link.dataset.uiDisabled).toBe("false");
+				} finally {
+					await act(() => departure.resolve());
+				}
+			}
 			const readsBeforeHover = rpc.readFn.mock.calls.length;
 			await act(async () => {
 				link.dispatchEvent(

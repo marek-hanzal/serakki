@@ -2,6 +2,7 @@ import { ArrowRight } from "lucide-react";
 import { Link } from "@tanstack/react-router";
 import { DesktopDownloads } from "~/desktop-download/ui/DesktopDownloads";
 import { ArtworkCardLink } from "~/ui/ui/ArtworkCardLink";
+import { readDataUiFn } from "~/ui/fn/readDataUiFn";
 import type { MyCatalog as Catalog } from "../service/MyCatalog";
 import { MyCatalog } from "./MyCatalog";
 import { MyDiscordCard } from "./MyDiscordCard";
@@ -35,10 +36,19 @@ export function MySerakkiHome({ catalog }: { readonly catalog: Catalog }) {
 				<MyCatalog controller={controller}>
 					{hasStudio ? (
 						<ArtworkCardLink
+							{...readDataUiFn({
+								dataUi: "MyStudioCard",
+								state: {
+									disabled: controller.navigationBlocked,
+								},
+							})}
 							data-action="open studio"
 							to="/my/studio/home"
 							preload={false}
-							className="hover:border-accent"
+							onClick={(event) => {
+								if (!controller.readNavigationAdmittedFn()) event.preventDefault();
+							}}
+							className="hover:border-accent data-[ui-disabled=true]:cursor-not-allowed data-[ui-disabled=true]:opacity-60"
 							label="Studio"
 							artwork={<MyStudioArtwork className="h-48" />}
 							details={<ArrowRight className="mb-1 size-5 shrink-0 text-accent" />}
