@@ -537,7 +537,9 @@ through the existing Script provider, without credentials or a cached fallback.
 [`readStripeTaxCountriesFn`](../src/stripe/fn/readStripeTaxCountriesFn.ts) extracts
 the published country bullets. Country membership may change
 automatically; changed document prose or headings, malformed/duplicate lists, missing CZ or
-HTTP failures stop the plan for review. The prose digest pins the reviewed domestic
+HTTP/transport failures or the reader's 20-second timeout stop the plan for review;
+the Script provider also enforces a 30-second process deadline.
+The prose digest pins the reviewed domestic
 CZ coverage and conditional Serbia note, not the country list. Serbia is excluded
 until its seller VAT condition is explicitly resolved. Other seller countries need
 their own reviewed policy before admission.
@@ -546,6 +548,9 @@ Terraform maintains the `country` list `@serakki_tax_countries` and its individu
 items. Only successful apply changes Radar; saved plans retain their read snapshot,
 and a failed refresh leaves the previously applied restriction in force. This is
 plan/apply freshness, not a scheduled feed. Never manually edit this managed list.
+An errored saved plan cannot be applied. A failed refresh does not invalidate an
+earlier successful saved plan, which does not re-fetch at apply; prepare a new plan
+when current coverage is required.
 
 The pinned Stripe provider/API cannot configure custom rules. In the matching
 sandbox Dashboard create a **Block** rule at 100%:
