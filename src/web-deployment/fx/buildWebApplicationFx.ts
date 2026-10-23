@@ -46,17 +46,20 @@ export const buildWebApplicationFx = Effect.fn("buildWebApplicationFx")(function
 	const applicationDirectory = resolve(".out/web-build");
 	const outputDirectory = resolve(`.out/web/${props.environment}`);
 	const logFile = `${outputDirectory}/build.log`;
-	yield* Effect.tryPromise(async () => {
-		await mkdir(outputDirectory, {
+	// Join each accepted native mutation; cancellation still gates the next one.
+	yield* Effect.tryPromise(() =>
+		mkdir(outputDirectory, {
 			recursive: true,
-		});
-		await writeFile(logFile, "");
-		// Local and Terraform builds deliberately overwrite the same application output.
-		await rm(applicationDirectory, {
+		}),
+	).pipe(Effect.uninterruptible);
+	yield* Effect.tryPromise(() => writeFile(logFile, "")).pipe(Effect.uninterruptible);
+	// Local and Terraform builds deliberately overwrite the same application output.
+	yield* Effect.tryPromise(() =>
+		rm(applicationDirectory, {
 			recursive: true,
 			force: true,
-		});
-	});
+		}),
+	).pipe(Effect.uninterruptible);
 	yield* prepareHostedPublicationFx({
 		sources: props.sources,
 		prepared: props.prepared,
