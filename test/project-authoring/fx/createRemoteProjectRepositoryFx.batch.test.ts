@@ -98,4 +98,8 @@ it("loads 65 signable projects in two batches and isolates read, snapshot and di
 		"project-63",
 	);
 	expect(dataFetchFn).toHaveBeenCalledTimes(before);
+	const direct = await Effect.runPromise(createRepositoryFx(fileSystem));
+	expect((await Effect.runPromise(direct.readProjectFx("project-63")))?.projectId).toBe(
+		"project-63",
+	);
 });

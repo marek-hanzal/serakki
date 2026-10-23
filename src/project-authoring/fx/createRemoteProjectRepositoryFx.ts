@@ -232,10 +232,10 @@ export const createRemoteProjectRepositoryFx = Effect.fn("createRemoteProjectRep
 				}[] = [];
 				for (const path of paths) {
 					const read = files?.get(path);
-					const bytes = read === undefined ? null : yield* Effect.fromResult(read);
-					const parsed = yield* parseSnapshotFx(path, bytes).pipe(
-						Effect.catch(() => Effect.succeed(null)),
-					);
+					const parsed = yield* Effect.gen(function* () {
+						const bytes = read === undefined ? null : yield* Effect.fromResult(read);
+						return yield* parseSnapshotFx(path, bytes);
+					}).pipe(Effect.catch(() => Effect.succeed(null)));
 					if (parsed?.config.meta.id === projectId)
 						candidates.push({
 							root: path.slice(0, -"project.json".length),
