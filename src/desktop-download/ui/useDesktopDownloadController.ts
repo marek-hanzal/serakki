@@ -4,6 +4,7 @@ import { Effect } from "effect";
 import { use, useLayoutEffect, useMemo, type MouseEventHandler } from "react";
 import { z } from "zod";
 import { useMyAuth } from "~/my/ui/useMyAuth";
+import { useMyHomeNavigation } from "~/my/ui/useMyHomeNavigation";
 import type { DesktopDownloadSchema } from "../schema/DesktopDownloadSchema";
 
 const responseSchema = z.strictObject({
@@ -28,6 +29,7 @@ export const useDesktopDownloadController = ({
 	disabled = false,
 }: useDesktopDownloadController.Props): useDesktopDownloadController.Output => {
 	const auth = useMyAuth();
+	const navigation = useMyHomeNavigation();
 	const registry = use(RegistryContext);
 	const { atom, lifetime } = useMemo(() => {
 		const lifetime = {
@@ -37,7 +39,8 @@ export const useDesktopDownloadController = ({
 			lifetime,
 			atom: Atom.fn((_: void) =>
 				Effect.tryPromise(async (signal) => {
-					if (!lifetime.active || auth.isRevokedFn()) return;
+					if (!lifetime.active || !navigation.readAdmittedFn() || auth.isRevokedFn())
+						return;
 					const response = await auth.fetchFn("/api/my/download", {
 						method: "POST",
 						headers: {
@@ -51,7 +54,8 @@ export const useDesktopDownloadController = ({
 					if (!response.ok) throw new Error("Download is unavailable.");
 					const { url } = responseSchema.parse(await response.json());
 					signal.throwIfAborted();
-					if (lifetime.active && !auth.isRevokedFn()) window.location.assign(url);
+					if (lifetime.active && navigation.readAdmittedFn() && !auth.isRevokedFn())
+						window.location.assign(url);
 				}),
 			).pipe(Atom.setIdleTTL(0)),
 		};
@@ -59,6 +63,7 @@ export const useDesktopDownloadController = ({
 		auth,
 		file,
 		registry,
+		navigation.readAdmittedFn,
 	]);
 	useLayoutEffect(() => {
 		lifetime.active = true;
@@ -71,11 +76,12 @@ export const useDesktopDownloadController = ({
 	]);
 	const [result, downloadFn] = useAtom(atom);
 	return {
-		disabled: disabled || result.waiting,
+		disabled: disabled || result.waiting || navigation.blocked,
 		failed: result._tag === "Failure",
 		downloadFn: (event) => {
 			if (
 				!lifetime.active ||
+				!navigation.readAdmittedFn() ||
 				event.currentTarget.disabled ||
 				auth.isRevokedFn() ||
 				registry.get(atom).waiting

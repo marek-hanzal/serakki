@@ -57,6 +57,58 @@ it("admits one issuance before React commits pending, then retries with a fresh 
 	expect(fixture.account.fetchFn).toHaveBeenCalledTimes(2);
 	expect(assignFn).toHaveBeenCalledExactlyOnceWith("https://download.example.test/fresh");
 	expect(fixture.container.textContent).not.toContain("The download couldn’t start.");
+	const body = Promise.withResolvers<unknown>();
+	const delayed = new Response(null);
+	vi.spyOn(delayed, "json").mockReturnValue(body.promise);
+	fixture.account.fetchFn.mockResolvedValueOnce(delayed);
+	await fixture.clickFn();
+	expect(delayed.json).toHaveBeenCalledOnce();
+	const signal = fixture.account.fetchFn.mock.lastCall?.[1]?.signal;
+	const departure = Promise.withResolvers<void>();
+	fixture.router.routesById["/my/profile"].options.loader = () => departure.promise;
+	try {
+		await act(() => {
+			void fixture.router.navigate({
+				to: "/my/profile",
+			});
+			body.resolve({
+				url: "https://download.example.test/late",
+			});
+		});
+		expect(fixture.router.state.status).toBe("pending");
+		expect(signal?.aborted).toBe(false);
+		expect(assignFn).toHaveBeenCalledTimes(1);
+		const button = fixture.container.querySelector('[data-ui="DesktopDownloadButton"] button');
+		if (!(button instanceof HTMLButtonElement)) throw new Error("Download button is missing.");
+		expect(button.disabled).toBe(true);
+		await act(async () => {
+			fixture.router.history.back();
+			await fixture.router.load();
+		});
+		expect(button.disabled).toBe(false);
+		expect(assignFn).toHaveBeenCalledTimes(1);
+		await act(() => {
+			void fixture.router.navigate({
+				to: "/my/profile",
+			});
+			button.click();
+		});
+		expect(fixture.account.fetchFn).toHaveBeenCalledTimes(3);
+		await act(async () => {
+			fixture.router.history.back();
+			await fixture.router.load();
+		});
+		fixture.account.fetchFn.mockResolvedValueOnce(
+			Response.json({
+				url: "https://download.example.test/returned",
+			}),
+		);
+		await fixture.clickFn();
+		expect(fixture.account.fetchFn).toHaveBeenCalledTimes(4);
+		expect(assignFn).toHaveBeenLastCalledWith("https://download.example.test/returned");
+	} finally {
+		await act(() => departure.resolve());
+	}
 });
 
 const ownerBoundaries = [

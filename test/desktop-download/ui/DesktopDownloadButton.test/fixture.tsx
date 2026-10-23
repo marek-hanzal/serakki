@@ -8,6 +8,13 @@ import type { BrowserAuth } from "~/authentication/type/BrowserAuth";
 import type { DesktopDownloadSchema } from "~/desktop-download/schema/DesktopDownloadSchema";
 import { DesktopDownloadButton } from "~/desktop-download/ui/DesktopDownloadButton";
 import { MyAuthContext } from "~/my/ui/MyAuthContext";
+import {
+	createMemoryHistory,
+	createRootRoute,
+	createRoute,
+	createRouter,
+	RouterContextProvider,
+} from "@tanstack/react-router";
 
 const capture = vi.hoisted(() => ({
 	callbacks: new Array<MouseEventHandler<HTMLButtonElement>>(),
@@ -44,6 +51,27 @@ export const createAuthFn = (id = "account-A") => ({
 });
 
 export const createFixtureFn = async () => {
+	const parent = createRootRoute();
+	const home = createRoute({
+		getParentRoute: () => parent,
+		path: "/my/mini/home",
+	});
+	const profile = createRoute({
+		getParentRoute: () => parent,
+		path: "/my/profile",
+	});
+	const router = createRouter({
+		routeTree: parent.addChildren([
+			home,
+			profile,
+		]),
+		history: createMemoryHistory({
+			initialEntries: [
+				"/my/mini/home",
+			],
+		}),
+	});
+	await router.load();
 	const account = createAuthFn();
 	const registry = AtomRegistry.make();
 	const registries = [
@@ -75,7 +103,7 @@ export const createFixtureFn = async () => {
 		};
 		await act(() =>
 			root.render(
-				<>
+				<RouterContextProvider router={router}>
 					<RegistryContext value={props.registry}>
 						<MyAuthContext value={props.auth}>
 							{props.show && (
@@ -93,7 +121,7 @@ export const createFixtureFn = async () => {
 						data-action="replay"
 						onClick={(event) => replayFn?.(event)}
 					/>
-				</>,
+				</RouterContextProvider>,
 			),
 		);
 	};
@@ -104,6 +132,7 @@ export const createFixtureFn = async () => {
 	};
 	await renderFn();
 	return {
+		router,
 		account,
 		registry,
 		container,
@@ -123,6 +152,7 @@ export const createFixtureFn = async () => {
 		closeFn: async () => {
 			await act(() => root.unmount());
 			for (const entry of registries) entry.dispose();
+			router.history.destroy();
 			container.remove();
 		},
 	};
