@@ -1,5 +1,5 @@
 import { mkdir, writeFile } from "node:fs/promises";
-import { dirname, join } from "node:path";
+import { join } from "node:path";
 import { Effect } from "effect";
 import { homeProductFacts } from "~/site-home/constant/homeProductFacts";
 import { serakkiIdentity } from "~/serakki-brand/constant/serakkiIdentity";
@@ -9,35 +9,41 @@ import { serakkiIdentity } from "~/serakki-brand/constant/serakkiIdentity";
 export const writeWebsiteAgentDocumentsFx = Effect.fn("writeWebsiteAgentDocumentsFx")(function* (
 	publicRoot: string,
 ) {
-	return yield* Effect.tryPromise({
-		try: async () => {
-			const home = readHomeMarkdownFn(process.env.SERAKKI_APP_ORIGIN);
-			const documents = [
-				[
-					"llms.txt",
-					readLlmsIndexFn(process.env.SERAKKI_APP_ORIGIN),
-				],
-				[
-					"index.md",
-					home,
-				],
-				[
-					"llms-full.txt",
-					home,
-				],
-			] as const;
-			await Promise.all(
-				documents.map(async ([path, content]) => {
-					const target = join(publicRoot, path);
-					await mkdir(dirname(target), {
-						recursive: true,
-					});
-					await writeFile(target, `${content.trim()}\n`, "utf8");
-				}),
-			);
-		},
+	const home = readHomeMarkdownFn(process.env.SERAKKI_APP_ORIGIN);
+	const documents = [
+		[
+			"llms.txt",
+			readLlmsIndexFn(process.env.SERAKKI_APP_ORIGIN),
+		],
+		[
+			"index.md",
+			home,
+		],
+		[
+			"llms-full.txt",
+			home,
+		],
+	] as const;
+	// All documents share one directory; cancellation after its settlement admits no writes.
+	yield* Effect.tryPromise({
+		try: () =>
+			mkdir(publicRoot, {
+				recursive: true,
+			}),
 		catch: (cause) => cause,
-	});
+	}).pipe(Effect.uninterruptible);
+	return yield* Effect.forEach(
+		documents,
+		([path, content]) =>
+			Effect.tryPromise({
+				try: () => writeFile(join(publicRoot, path), `${content.trim()}\n`, "utf8"),
+				catch: (cause) => cause,
+			}).pipe(Effect.uninterruptible),
+		{
+			concurrency: "unbounded",
+			discard: true,
+		},
+	);
 });
 
 function readHomeMarkdownFn(origin?: string) {
