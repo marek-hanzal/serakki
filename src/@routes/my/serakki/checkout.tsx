@@ -1,10 +1,12 @@
 import { createClientOnlyFn } from "@tanstack/react-start";
 import { createFileRoute, lazyRouteComponent, redirect, useRouter } from "@tanstack/react-router";
 import { Effect, Exit } from "effect";
+import * as AtomRegistry from "effect/reactivity/AtomRegistry";
 import { Suspense, useMemo, useState } from "react";
 import { EntitlementError } from "~/entitlement/error/EntitlementError";
 import { readHttpEntitlementsFx } from "~/entitlement/fx/readHttpEntitlementsFx";
 import { MyCatalog } from "~/my/service/MyCatalog";
+import { MyCatalogAtom } from "~/my/atom/MyCatalogAtom";
 import { MyCheckoutSearchSchema } from "~/my/schema/MyCheckoutSearchSchema";
 import { reconcileMyCheckoutReturnFx } from "~/my/fx/reconcileMyCheckoutReturnFx";
 import { LoadingScreen } from "~/ui/ui/LoadingScreen";
@@ -20,14 +22,24 @@ export const Route = createFileRoute("/my/serakki/checkout")({
 				Effect.gen(function* () {
 					if (search.checkout === "cancelled")
 						yield* reconcileMyCheckoutReturnFx("cancelled");
-					return yield* readHttpEntitlementsFx(context.cloudAuth.fetchFn);
+					const hasSerakki = (yield* readHttpEntitlementsFx(context.cloudAuth.fetchFn)).some(
+						({ feature }) => feature === "serakki",
+					);
+					if (search.checkout === "complete" && hasSerakki) {
+						const catalog = yield* MyCatalog;
+						const registry = yield* AtomRegistry.AtomRegistry;
+						// This SQL-owned shortcut skips the mounted reconciler, so retire its old presentation too.
+						yield* catalog.invalidateFx;
+						yield* Effect.sync(() => registry.refresh(MyCatalogAtom(catalog)));
+					}
+					return hasSerakki;
 				}),
 				{
 					signal: abortController.signal,
 				},
 			);
 			if (Exit.isFailure(exit)) throw exit.cause;
-			if (exit.value.some(({ feature }) => feature === "serakki"))
+			if (exit.value)
 				throw redirect({
 					to:
 						search.checkout === "complete"

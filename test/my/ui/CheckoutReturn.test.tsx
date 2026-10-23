@@ -150,6 +150,18 @@ it.each([
 					expect(router.state.location.pathname).toBe("/my/serakki/claim/welcome");
 					expect(router.state.location.search).toEqual({});
 					expect(rpc.syncFn).not.toHaveBeenCalled();
+					expect(await Effect.runPromise(catalog.readEntitlementsFx)).toEqual(expected);
+					await Effect.runPromise(catalog.readFx);
+					await new Promise((resolveFn) => setTimeout(resolveFn, 0));
+					expect(registry.get(atom)).toMatchObject({
+						_tag: "Success",
+						value: {
+							entitlements: {
+								_tag: "Success",
+								success: expected,
+							},
+						},
+					});
 					continue;
 				}
 				if (checkout === "complete") {
