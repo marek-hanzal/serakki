@@ -1,4 +1,4 @@
-import { getRouteApi, useRouter } from "@tanstack/react-router";
+import { getRouteApi, useRouter, useRouterState } from "@tanstack/react-router";
 import { Effect } from "effect";
 import { resolveAuthReturnFx } from "~/authentication/fx/resolveAuthReturnFx";
 import { ArrowRight, Check, Sparkle, Sparkles } from "lucide-react";
@@ -8,9 +8,10 @@ import { Canvas } from "~/ui/ui/Canvas";
 import { PrimaryButtonLink } from "~/ui/ui/PrimaryButtonLink";
 import "~/site-artwork/style/artwork-image.css";
 import { PlaytestNotice } from "~/playtest/ui/PlaytestNotice";
+import { useMyVisitNavigation } from "./useMyVisitNavigation";
 
-/** Completion belongs to route admission; this hidden Hub page only welcomes the settled account. */
-export function MyWelcome() {
+function MyWelcomeContinue() {
+	const navigation = useMyVisitNavigation();
 	const router = useRouter();
 	const search = getRouteApi("/my/welcome").useSearch();
 	const continueHref = Effect.runSync(
@@ -28,6 +29,28 @@ export function MyWelcome() {
 			).href,
 		}),
 	);
+	return (
+		<PrimaryButtonLink
+			className="h-16 w-72 justify-between rounded-raised-action px-6 text-xl font-extrabold shadow-raised-action transition-[background,transform,box-shadow] duration-180 active:translate-y-1 active:shadow-raised-action-pressed"
+			data-action="continue to app"
+			to={continueHref}
+			preload={false}
+			disabled={navigation.blocked}
+			onClick={(event) => {
+				if (!navigation.readAdmittedFn()) event.preventDefault();
+			}}
+		>
+			Continue <ArrowRight className="size-6 shrink-0" />
+		</PrimaryButtonLink>
+	);
+}
+
+/** Completion belongs to route admission; this hidden Hub page only welcomes the settled account. */
+export function MyWelcome() {
+	// Rebind Continue only after a native visit settles, including a changed return on this route.
+	const visit = useRouterState({
+		select: (state) => state.resolvedLocation?.state.__TSR_key,
+	});
 	return (
 		<Canvas>
 			<div
@@ -108,14 +131,7 @@ export function MyWelcome() {
 								world to explore.
 							</p>
 							<div className="mt-8">
-								<PrimaryButtonLink
-									className="h-16 w-72 justify-between rounded-raised-action px-6 text-xl font-extrabold shadow-raised-action transition-[background,transform,box-shadow] duration-180 active:translate-y-1 active:shadow-raised-action-pressed"
-									data-action="continue to app"
-									to={continueHref}
-									preload={false}
-								>
-									Continue <ArrowRight className="size-6 shrink-0" />
-								</PrimaryButtonLink>
+								<MyWelcomeContinue key={visit} />
 							</div>
 						</section>
 					</main>
