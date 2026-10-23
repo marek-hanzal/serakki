@@ -38,7 +38,8 @@ export const useMyStudioNewController = (): useMyStudioNewController.Output => {
 	const navigationPending = useRouterState({
 		select: (state) => state.status === "pending",
 	});
-	const [visit] = useState(() => router.state.location);
+	// Native Back restores the entry; its newly parsed location is only a projection.
+	const [visitKey] = useState(() => router.state.location.state.__TSR_key);
 	const [projectId, setProjectId] = useState("");
 	const [submitted, setSubmitted] = useState(false);
 	const actions = useProjectCatalogActions();
@@ -58,7 +59,7 @@ export const useMyStudioNewController = (): useMyStudioNewController.Output => {
 		[
 			registry,
 			router,
-			visit,
+			visitKey,
 		],
 	);
 	useLayoutEffect(() => {
@@ -80,7 +81,7 @@ export const useMyStudioNewController = (): useMyStudioNewController.Output => {
 							if (
 								createdProjectId === undefined ||
 								!owner.active ||
-								router.state.location !== visit ||
+								router.state.location.state.__TSR_key !== visitKey ||
 								router.state.status === "pending"
 							)
 								return Effect.void;
@@ -121,7 +122,7 @@ export const useMyStudioNewController = (): useMyStudioNewController.Output => {
 			owner,
 			registry,
 			router,
-			visit,
+			visitKey,
 		],
 	);
 	const navigation = useAtomValue(navigationAtom);
@@ -141,7 +142,7 @@ export const useMyStudioNewController = (): useMyStudioNewController.Output => {
 	const errorMessage = error instanceof Error ? error.message : String(error);
 	const canActFn = () =>
 		owner.active &&
-		router.state.location === visit &&
+		router.state.location.state.__TSR_key === visitKey &&
 		router.state.status !== "pending" &&
 		!actions.readBlockedFn();
 

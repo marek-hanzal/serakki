@@ -16,6 +16,42 @@ Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
 beforeAll(() => Effect.runPromise(RendererRuntime.installFx(studioFixtureLayer)));
 afterAll(() => RendererRuntime.dispose());
 
+async function returnFromPendingHubFn(fixture: Awaited<ReturnType<typeof mountStudioFn>>) {
+	const departing = Promise.withResolvers<void>();
+	const visit = fixture.router.state.location;
+	const form = fixture.readFormFn();
+	const count = fixture.creates.mock.calls.length;
+	const hub = fixture.router.routesById["/my/hub"];
+	const pendingMs = fixture.router.options.defaultPendingMs;
+	expect(typeof visit.state.__TSR_key).toBe("string");
+	hub.options.loader = () => departing.promise;
+	fixture.router.update({
+		defaultPendingMs: 1_000,
+	});
+	try {
+		await act(async () => {
+			void fixture.router.navigate({
+				to: "/my/hub",
+			});
+		});
+		expect(fixture.router.state.status).toBe("pending");
+		expect(fixture.router.state.location.pathname).toBe("/my/hub");
+		await act(async () => form.requestSubmit());
+		expect(fixture.creates).toHaveBeenCalledTimes(count);
+		await act(async () => fixture.router.history.back());
+		await vi.waitFor(() => expect(fixture.router.state.status).toBe("idle"));
+		expect(fixture.router.state.location).not.toBe(visit);
+		expect(fixture.router.state.location.state.__TSR_key).toBe(visit.state.__TSR_key);
+		expect(fixture.readFormFn()).toBe(form);
+	} finally {
+		departing.resolve();
+		hub.options.loader = undefined;
+		fixture.router.update({
+			defaultPendingMs: pendingMs,
+		});
+	}
+}
+
 it("creates once, retries canceled Studio opening and retries only listing after accepted creation", async () => {
 	const fixture = await mountStudioFn("/my/studio/home");
 	const blockedFn = vi.fn();
@@ -35,7 +71,11 @@ it("creates once, retries canceled Studio opening and retries only listing after
 		const form = await vi.waitFor(() => fixture.readFormFn());
 		await act(async () => form.requestSubmit());
 		expect(fixture.creates).not.toHaveBeenCalled();
+		await fixture.fillProjectIdFn("draft-workshop");
+		await returnFromPendingHubFn(fixture);
+		expect(fixture.readInputFn().value).toBe("draft-workshop");
 		await fixture.fillProjectIdFn("new-workshop");
+		expect(fixture.readInputFn().value).toBe("new-workshop");
 		let releaseFn = () => {};
 		fixture.control.beforeCreateFx = Effect.promise(
 			() =>
@@ -65,6 +105,8 @@ it("creates once, retries canceled Studio opening and retries only listing after
 		expect(
 			await Effect.runPromise(fixture.memory.readProjectFx("new-workshop")),
 		).not.toBeNull();
+		await returnFromPendingHubFn(fixture);
+		expect(fixture.readInputFn().value).toBe("new-workshop");
 		stopFn();
 		await act(async () => {
 			retry.click();

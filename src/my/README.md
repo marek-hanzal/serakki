@@ -101,7 +101,9 @@ owns only the draft, submission identity and visit-bound navigation into the new
 created project's Studio. The existing
 ProjectCatalogCommandAtom owns creation, canonical reread and settlement independently
 of route retirement. A completed creation never repeats after a failed listing; Home
-retains its listing retry. A departure retires only that visit's completion navigation.
+retains its listing retry. A different current history entry blocks that visit's
+completion navigation. While the form remains mounted, native Back restores the
+original entry's draft and navigation admission without repeating an accepted Create.
 One visit-bound Atom owns opening the exact completed project and its navigation
 settlement. A blocked or failed opening leaves the created ID intact and offers
 Open Studio or Workshop; retry repeats only navigation, never Create. A pending
