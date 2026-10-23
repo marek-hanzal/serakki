@@ -52,6 +52,7 @@ const fixtureFn = () => {
 		notice,
 	];
 	const frames = new Map<number, FrameRequestCallback>();
+	const observers: (() => void)[] = [];
 	let frame = 0;
 	let visibility: DocumentVisibilityState = "visible";
 	let bounds = new DOMRect(0, 0, 400, 100);
@@ -67,6 +68,9 @@ const fixtureFn = () => {
 	vi.stubGlobal(
 		"IntersectionObserver",
 		class {
+			constructor(callbackFn: () => void) {
+				observers.push(callbackFn);
+			}
 			observe() {}
 			disconnect() {}
 		},
@@ -86,6 +90,10 @@ const fixtureFn = () => {
 		) : null;
 	}
 	return {
+		observerFn: () => {
+			const callbackFn = observers.at(-1);
+			return () => act(() => callbackFn?.());
+		},
 		get current() {
 			return current;
 		},
@@ -170,6 +178,11 @@ it("records only a painted visible document notice and keeps a failed or unsettl
 		await fixture.frameFn();
 		expect(fixture.current?.failed).toBe(true);
 		expect(fixture.current?.ready).toBe(false);
+		const retiredObserverFn = fixture.observerFn();
+		await retiredObserverFn();
+		await fixture.frameFn();
+		await fixture.frameFn();
+		expect(calls.acknowledgeFn).toHaveBeenCalledTimes(1);
 		expect(calls.acknowledgeFn.mock.lastCall?.[0]).toMatchObject({
 			data: {
 				id: notice.id,
@@ -182,6 +195,10 @@ it("records only a painted visible document notice and keeps a failed or unsettl
 		expect(fixture.current?.ready).toBe(false);
 		await act(() => read.resolve([]));
 		expect(fixture.current?.ready).toBe(true);
+		expect(calls.acknowledgeFn).toHaveBeenCalledTimes(2);
+		await retiredObserverFn();
+		await fixture.frameFn();
+		await fixture.frameFn();
 		expect(calls.acknowledgeFn).toHaveBeenCalledTimes(2);
 	} finally {
 		await fixture.disposeFn();
@@ -200,11 +217,22 @@ it("retires the exact account's write, frames and retained retry without publish
 		},
 	];
 	const write = Promise.withResolvers<null>();
-	calls.acknowledgeFn.mockRejectedValueOnce(new Error("Unavailable"));
+	const displayed = [
+		notice,
+		{
+			...notice,
+			id: "cs_second",
+		},
+	];
+	calls.acknowledgeFn
+		.mockResolvedValueOnce(null)
+		.mockRejectedValueOnce(new Error("Unavailable"));
 	try {
-		await fixture.renderFn(a);
+		await fixture.renderFn(a, displayed);
 		await fixture.frameFn();
 		await fixture.frameFn();
+		expect(calls.acknowledgeFn).toHaveBeenCalledTimes(2);
+		expect(fixture.current?.failed).toBe(true);
 		const retiredFn = fixture.current?.retryFn;
 		calls.acknowledgeFn.mockReturnValueOnce(write.promise);
 		await act(() => fixture.current?.retryFn());
@@ -217,7 +245,7 @@ it("retires the exact account's write, frames and retained retry without publish
 		});
 		expect(fixture.current?.notices).toEqual(next);
 		expect(fixture.current?.ready).toBe(false);
-		expect(calls.acknowledgeFn).toHaveBeenCalledTimes(2);
+		expect(calls.acknowledgeFn).toHaveBeenCalledTimes(3);
 		expect(calls.readFn).not.toHaveBeenCalled();
 		await fixture.frameFn();
 		await fixture.frameFn();

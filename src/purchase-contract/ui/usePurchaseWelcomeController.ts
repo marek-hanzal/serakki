@@ -2,7 +2,7 @@ import { RegistryContext, useAtom } from "@effect/atom-react";
 import { Effect, Option } from "effect";
 import * as Atom from "effect/reactivity/Atom";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
-import { use, useEffect, useLayoutEffect, useMemo, useState } from "react";
+import { use, useLayoutEffect, useMemo, useState } from "react";
 import { useMyAuth } from "~/my/ui/useMyAuth";
 import { PurchaseContractNoticeSchema } from "../schema/PurchaseContractNoticeSchema";
 import { acknowledgePurchaseContractFn } from "../serverfn/acknowledgePurchaseContractFn";
@@ -81,16 +81,20 @@ export const usePurchaseWelcomeController = ({
 	}, [
 		owner,
 	]);
-	useEffect(() => {
+	useLayoutEffect(() => {
 		if (element === null || ready || result.waiting || result._tag === "Failure") return;
+		let active = true;
 		let frame = 0;
 		const scheduleFn = () => {
+			if (!active) return;
 			cancelAnimationFrame(frame);
 			// A frame must paint before the second callback. Hidden documents do not produce display evidence.
 			frame = requestAnimationFrame(() => {
+				if (!active) return;
 				frame = requestAnimationFrame(() => {
 					const bounds = element.getBoundingClientRect();
 					if (
+						!active ||
 						!owner.lifetime.active ||
 						auth.isRevokedFn() ||
 						!element.isConnected ||
@@ -115,6 +119,8 @@ export const usePurchaseWelcomeController = ({
 		document.addEventListener("visibilitychange", scheduleFn);
 		scheduleFn();
 		return () => {
+			// Disconnection/cancellation cannot revoke an already queued native callback.
+			active = false;
 			cancelAnimationFrame(frame);
 			observer.disconnect();
 			window.removeEventListener("resize", scheduleFn);
