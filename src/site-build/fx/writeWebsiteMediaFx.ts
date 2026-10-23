@@ -41,13 +41,14 @@ export const writeWebsiteMediaFx = Effect.fn("writeWebsiteMediaFx")(function* ({
 	if (socialArtwork === undefined || icon === undefined)
 		return yield* Effect.fail(new Error("Website requires its Unicorn and Icon roles."));
 	const mediaRoot = join(publicRoot, "media");
+	// Accepted output mutations settle before this batch releases its image workers and output.
 	yield* Effect.tryPromise({
 		try: () =>
 			mkdir(mediaRoot, {
 				recursive: true,
 			}),
 		catch: (cause) => cause,
-	});
+	}).pipe(Effect.uninterruptible);
 	const processing = yield* ImageProcessing;
 	for (const media of [
 		{
@@ -67,7 +68,10 @@ export const writeWebsiteMediaFx = Effect.fn("writeWebsiteMediaFx")(function* ({
 		if (artwork === undefined)
 			return yield* Effect.fail(new Error(`Website requires its ${media.role} image.`));
 		const source = yield* Effect.tryPromise({
-			try: () => readFile(artwork.path),
+			try: (signal) =>
+				readFile(artwork.path, {
+					signal,
+				}),
 			catch: (cause) => cause,
 		});
 		const image = yield* processing.processFx({
@@ -81,10 +85,13 @@ export const writeWebsiteMediaFx = Effect.fn("writeWebsiteMediaFx")(function* ({
 		yield* Effect.tryPromise({
 			try: () => writeFile(join(publicRoot, media.path.slice(1)), image.bytes),
 			catch: (cause) => cause,
-		});
+		}).pipe(Effect.uninterruptible);
 	}
 	const socialSource = yield* Effect.tryPromise({
-		try: () => readFile(socialArtwork.path),
+		try: (signal) =>
+			readFile(socialArtwork.path, {
+				signal,
+			}),
 		catch: (cause) => cause,
 	});
 	const socialImage = yield* processing.processFx({
@@ -105,9 +112,12 @@ export const writeWebsiteMediaFx = Effect.fn("writeWebsiteMediaFx")(function* ({
 		try: () =>
 			writeFile(join(publicRoot, siteImages.miniImagePath.slice(1)), socialImage.bytes),
 		catch: (cause) => cause,
-	});
+	}).pipe(Effect.uninterruptible);
 	const iconSource = yield* Effect.tryPromise({
-		try: () => readFile(icon.path),
+		try: (signal) =>
+			readFile(icon.path, {
+				signal,
+			}),
 		catch: (cause) => cause,
 	});
 	const iconImage = yield* processing.processFx({
@@ -138,5 +148,5 @@ export const writeWebsiteMediaFx = Effect.fn("writeWebsiteMediaFx")(function* ({
 				]),
 			),
 		catch: (cause) => cause,
-	});
+	}).pipe(Effect.uninterruptible);
 }, withNodeImageProcessingFx);
