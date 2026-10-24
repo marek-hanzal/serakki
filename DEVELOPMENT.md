@@ -452,7 +452,7 @@ argc build-desktop --mode mini --project game/serakki-mini
 The primary targets are macOS arm64, Windows x64 and Linux x64. For example,
 `--platform windows --arch arm64` selects optional Windows ARM packaging within
 the same build command. The verified installers use fixed
-`serakki-<platform>-<arch>.<ext>` or `serakki-mini-<platform>-<arch>.<ext>` names in
+`serakki-<arch>.<ext>` or `serakki-mini-<arch>.<ext>` names in
 `.out/release/`. A selected build replaces only its own edition/platform files;
 release and deploy clear the directory before building the complete six-file set.
 Internal unpacked applications and packager diagnostics stay in
@@ -494,8 +494,68 @@ alongside Docker, and Windows and Linux package concurrently inside that one
 container. Each platform has a separate internal output directory. All accepted
 packagers settle, including after failure or interruption, before the next mode
 can replace their shared prepared inputs. Separate builds still run sequentially.
-Packaging creates unsigned artifacts without launching the application or
-publishing them.
+Packaging creates signed and notarized macOS DMGs and unsigned Windows/Linux
+artifacts, without launching the application or publishing them. The
+[`afterPack` hook](electron/builder/afterPack.mjs) invokes the canonical
+`verify_packaged_steam` operation before signing can change Koffi or Steam native
+bytes. Game and legal payload checks still run against the completed application.
+
+### macOS signing and notarization
+
+The local macOS distribution path requires a valid `Developer ID Application:
+Marek Hanzal (4PC33M37YA)` identity in the user's keychain and Xcode's `codesign`,
+`notarytool` and `stapler` tools. The same identity signs Serakki and Mini; their
+application IDs remain `dev.serakki.game` and `dev.serakki.mini`. Local
+`build-macos` Preview applications retain the unsigned path and do not contact
+Apple's notary service.
+
+Create the Developer ID Application certificate through Apple Developer using a
+CSR generated on the signing Mac, and import its `.cer` into the same login
+keychain as the private key. Keep private keys, certificate backups and passwords
+outside the repository. To prepare notarization credentials, create an
+app-specific password for the Apple account and store it interactively:
+
+```bash
+xcrun notarytool store-credentials serakki-notary \
+  --apple-id <apple-account-email> --team-id 4PC33M37YA
+```
+
+Enter the password only at the tool's hidden prompt. Packaging defaults to the
+`serakki-notary` keychain profile; `APPLE_KEYCHAIN_PROFILE` selects another stored
+profile. It verifies the signing identity and notarization authentication before
+starting the macOS packager. No signing or notarization secret is read from the
+application configuration or copied into the package.
+
+The distribution-specific packager options require Developer ID signing and
+hardened runtime. The explicit [main-process entitlements](electron/resources/entitlements.mac.plist)
+grant V8 JIT execution and allow the installed Valve-signed `steamclient.dylib`
+to load despite its different Team ID. [Nested-process entitlements](electron/resources/entitlements.mac.inherit.plist)
+grant only V8 JIT execution. The signed app's nested Electron code, Koffi native
+module and bundled macOS Steam libraries are verified with the expected Team ID
+and secure timestamps. The packaged shell CLI is protected by the application's
+signature and its version is executed during package verification. This script
+lives at `Contents/Resources/serakki-cli`, outside macOS's native-code directories;
+Settings installs a user command shim targeting that resource.
+Game, Start and legal resource trees contain JS/WASM/media or documents; they are
+sealed by the app signature rather than individually code-signed as native code.
+
+The packager's app-only notarization is disabled. The completed DMG is signed
+with the same Developer ID identity and a secure timestamp, then submitted once
+as the outer container. Apple acceptance, notarization log retrieval, DMG stapling,
+staple validation and Gatekeeper assessments of the DMG and app must all succeed
+before the atomic export to `.out/release/`. Results and Apple's diagnostic log
+remain under `.out/notarization/game/` and `.out/notarization/mini/`, together with
+the final stapled DMG's SHA-256. They survive packaging the next edition and are
+not distribution files.
+Any failure rejects the new artifact instead of exporting an unsigned fallback.
+
+Use `argc build-desktop --platform macos --project game/serakki --project
+game/serakki-mini` and `argc build-desktop --platform macos --mode mini --project
+game/serakki-mini` for the two macOS distributions. Release and deploy reuse this
+same path. Prepared artifact verification does not replace downloading the final
+published DMG through a browser and testing a normal Finder installation and
+Game/Studio/CLI launch on a clean macOS account, including offline Gatekeeper
+behavior. Record that final download's checksum, version, publisher and results.
 
 ## Release
 
@@ -522,16 +582,17 @@ distribution files:
 
 ```text
 .out/release/
-  serakki-macos-arm64.dmg
-  serakki-windows-x64.exe
-  serakki-linux-x64.AppImage
-  serakki-mini-macos-arm64.dmg
-  serakki-mini-windows-x64.exe
-  serakki-mini-linux-x64.AppImage
+  serakki-arm64.dmg
+  serakki-x64.exe
+  serakki-x64.AppImage
+  serakki-mini-arm64.dmg
+  serakki-mini-x64.exe
+  serakki-mini-x64.AppImage
 ```
 
-These fixed filenames identify edition/platform; embedded metadata owns the release
-version. The command waits for all packages, verifies bundled game/legal bytes and
+These fixed filenames identify edition/architecture; the extension identifies the
+platform and embedded metadata owns the release version. The command waits for all
+packages, verifies bundled game/legal bytes and
 rejects a changed checkout before reporting success. A failed run may leave a
 partial directory; retry the same version from its clean release commit. Distribute
 only a successful complete run. Keep source and prepared outputs unchanged while
@@ -540,8 +601,8 @@ platform files. Optional ARM packages remain explicit commands outside the prima
 release matrix.
 
 Actual installation, application launch and gameplay smoke are separate validation
-of the produced bytes; packaging success does not claim runtime proof. Signing
-remains separate. `argc deploy dev` always runs the same complete desktop build
+of the produced bytes; packaging success does not claim runtime proof. macOS
+signing and notarization are part of packaging. `argc deploy dev` always runs the same complete desktop build
 recipe before Terraform builds/publishes current hosted content and these fresh
 installers for both editions. Existing local files never replace this fresh build.
 Terraform compares their SHA-256 and acknowledged remote identity, replaces

@@ -57,7 +57,7 @@ afterEach(async () => {
 });
 
 const createLauncher = async (directory: string) => {
-	const launcherPath = join(directory, "Serakki.app", "Contents", "MacOS", "serakki-cli");
+	const launcherPath = join(directory, "Serakki.app", "Contents", "Resources", "serakki-cli");
 	await mkdir(dirname(launcherPath), {
 		recursive: true,
 	});

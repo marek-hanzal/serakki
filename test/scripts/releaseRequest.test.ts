@@ -202,9 +202,9 @@ describe("local release preparation", () => {
 					"serakki-mini",
 				]
 					.flatMap((edition) => [
-						`${edition}-macos-arm64.dmg`,
-						`${edition}-windows-x64.exe`,
-						`${edition}-linux-x64.AppImage`,
+						`${edition}-arm64.dmg`,
+						`${edition}-x64.exe`,
+						`${edition}-x64.AppImage`,
 					])
 					.sort(),
 			);

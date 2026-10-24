@@ -161,11 +161,10 @@ verify_macos_application() {
 	local application packaged_asar packaged_cli version
 	application=$1
 	version=$(desktop_version)
-	packaged_cli="$application/Contents/MacOS/serakki-cli"
+	packaged_cli="$application/Contents/Resources/serakki-cli"
 	packaged_asar="$application/Contents/Resources/app.asar"
 	"$packaged_cli" --version | grep -F "$version" || return $?
 	verify_packaged_games "$application/Contents/Resources/game" || return $?
-	verify_packaged_steam "$application/Contents/Resources" darwin arm64 || return $?
 	if grep -aEq '"[^"]+\.js\.map"' "$packaged_asar"; then
 		echo "Packaged application contains JavaScript source maps." >&2
 		return 1
@@ -184,9 +183,9 @@ verify_packaged_steam() {
 }
 
 export_release_artifacts() (
-	local platform="$1" architecture="$2" output="$3" edition=serakki runtime extension artifact destination
+	local architecture="$1" output="$2" edition=serakki runtime extension artifact destination
 	local -a artifacts sources=()
-	shift 3
+	shift 2
 	runtime=$(compiled_desktop_mode) || return $?
 	if [[ "$runtime" == mini ]]; then edition=serakki-mini; fi
 	shopt -s nullglob
@@ -200,7 +199,7 @@ export_release_artifacts() (
 	done
 	mkdir -p .out/release
 	for artifact in "${sources[@]}"; do
-		destination=".out/release/$edition-$platform-$architecture.${artifact##*.}"
+		destination=".out/release/$edition-$architecture.${artifact##*.}"
 		if ! { cp "$artifact" "$destination.tmp" && mv -f "$destination.tmp" "$destination"; }; then
 			rm -f "$destination.tmp"
 			return 1
@@ -238,17 +237,72 @@ run_desktop_packager() {
 		"$@"
 }
 
+verify_macos_signature() {
+	local code="$1" team="$2" hardened="${3:-0}" signature
+	codesign --verify --deep --strict "$code" || return $?
+	signature=$(codesign --display --verbose=4 "$code" 2>&1) || return $?
+	if ! grep -Fxq "TeamIdentifier=$team" <<<"$signature" || ! grep -Eq '^Timestamp=.' <<<"$signature"; then
+		echo "Wrong signing team or missing secure timestamp: $code" >&2
+		return 1
+	fi
+	if [[ "$hardened" == 1 ]] && ! grep -Fq '(runtime)' <<<"$signature"; then
+		echo "Missing hardened runtime: $code" >&2
+		return 1
+	fi
+}
+
 package_macos_artifacts() {
-	local output=.out/desktop/release/macos runtime display_name
+	local output=.out/desktop/release/macos runtime display_name application artifact native evidence
+	local team=4PC33M37YA identity='Marek Hanzal (4PC33M37YA)'
+	local profile="${APPLE_KEYCHAIN_PROFILE:-serakki-notary}"
+	local -a artifacts
+	if ! security find-identity -v -p codesigning | grep -Fq "\"Developer ID Application: $identity\""; then
+		echo "Missing valid Developer ID Application signing identity: $identity" >&2
+		return 1
+	fi
+	xcrun notarytool history --keychain-profile "$profile" --output-format json >/dev/null || return $?
 	runtime=$(compiled_desktop_mode) || return $?
 	display_name=$(desktop_display_name "$runtime") || return $?
+	application="$output/mac-arm64/$display_name.app"
+	evidence=".out/notarization/$runtime"
+	mkdir -p "$evidence" || return $?
 	run_desktop_packager \
 		--config.directories.output="$output" \
+		--config.mac.identity="$identity" \
+		--config.mac.hardenedRuntime=true \
+		--config.mac.entitlements=electron/resources/entitlements.mac.plist \
+		--config.mac.entitlementsInherit=electron/resources/entitlements.mac.inherit.plist \
+		--config.mac.notarize=false \
+		--config.forceCodeSigning=true \
 		--mac \
 		--arm64 \
 		--publish never || return $?
-	verify_macos_application "$output/mac-arm64/$display_name.app" || return $?
-	export_release_artifacts macos arm64 "$output" dmg
+	verify_macos_application "$application" || return $?
+	verify_macos_signature "$application" "$team" 1 || return $?
+	for native in "$application/Contents/Resources/app.asar.unpacked/node_modules/koffi/build/koffi/darwin_arm64/koffi.node" \
+		"$application/Contents/Resources/steam"/*/*.dylib; do
+		[[ -f "$native" ]] || continue
+		verify_macos_signature "$native" "$team" || return $?
+	done
+	shopt -s nullglob
+	artifacts=("$output"/*.dmg)
+	if [[ "${#artifacts[@]}" != 1 ]]; then echo 'Expected exactly one macOS DMG.' >&2; return 1; fi
+	artifact=${artifacts[0]}
+	codesign --sign "Developer ID Application: $identity" --timestamp --identifier "dev.serakki.$runtime.dmg" "$artifact" || return $?
+	verify_macos_signature "$artifact" "$team" || return $?
+	# The DMG is the distributed outer container; one ticket also covers its nested application.
+	xcrun notarytool submit "$artifact" --keychain-profile "$profile" --wait --output-format json >"$evidence/submission.json" || return $?
+	xcrun notarytool log "$(jq -er '.id' "$evidence/submission.json")" --keychain-profile "$profile" "$evidence/log.json" || return $?
+	if ! jq -e '.status == "Accepted"' "$evidence/submission.json" >/dev/null; then
+		echo "Apple rejected the DMG; inspect $evidence/log.json." >&2
+		return 1
+	fi
+	xcrun stapler staple "$artifact" || return $?
+	xcrun stapler validate "$artifact" || return $?
+	spctl --assess --type open --context context:primary-signature --verbose=2 "$artifact" || return $?
+	spctl --assess --type execute --verbose=2 "$application" || return $?
+	shasum -a 256 "$artifact" >"$evidence/artifact.sha256" || return $?
+	export_release_artifacts arm64 "$output" dmg
 }
 
 package_windows_artifacts() {
@@ -261,8 +315,7 @@ package_windows_artifacts() {
 		"--$architecture" \
 		--publish never || return $?
 	verify_packaged_games "$output/$unpacked/resources/game" || return $?
-	verify_packaged_steam "$output/$unpacked/resources" win32 "$architecture" || return $?
-	export_release_artifacts windows "$architecture" "$output" exe
+	export_release_artifacts "$architecture" "$output" exe
 }
 
 package_linux_artifacts() {
@@ -279,8 +332,7 @@ package_linux_artifacts() {
 		"--$architecture" \
 		--publish never || return $?
 	verify_packaged_games "$output/$unpacked/resources/game" || return $?
-	verify_packaged_steam "$output/$unpacked/resources" linux "$architecture" || return $?
-	export_release_artifacts linux "$architecture" "$output" AppImage
+	export_release_artifacts "$architecture" "$output" AppImage
 }
 
 # @cmd Install exact JavaScript dependencies and available host provider releases

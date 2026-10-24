@@ -5,6 +5,7 @@ asarUnpack:
   - node_modules/koffi/build/**/*
 npmRebuild: true
 beforeBuild: ./electron/builder/beforeBuild.mjs
+afterPack: ./electron/builder/afterPack.mjs
 electronLanguages:
   - cs-CZ
   - en-US
@@ -75,13 +76,15 @@ mac:
   icon: icon.png
   identity: null
   hardenedRuntime: false
+  signIgnore:
+    - Contents/Resources/(game|start|licenses)/
   target:
     - target: dmg
       arch:
         - arm64
-  extraFiles:
+  extraResources:
     - from: electron/resources/serakki-cli
-      to: MacOS/serakki-cli
+      to: serakki-cli
 dmg:
   title: ${productName} ${version}
   writeUpdateInfo: false

@@ -88,7 +88,7 @@ export const createFixtureFn = async () => {
 		variant: "card" | "link";
 		registry: AtomRegistry.AtomRegistry;
 	} = {
-		file: "serakki-mini-macos-arm64.dmg",
+		file: "serakki-mini-arm64.dmg",
 		auth: account,
 		disabled: false,
 		show: true,

@@ -78,7 +78,7 @@ COPY --from=dependencies /project/node_modules/ node_modules/
 # Packaging reads the original app metadata, including its pinned Electron version.
 COPY package.json ./
 COPY Argcfile.sh electron-builder.yml tsconfig.json ./
-COPY electron/builder/beforeBuild.mjs electron/builder/beforeBuild.mjs
+COPY electron/builder/beforeBuild.mjs electron/builder/afterPack.mjs electron/builder/
 COPY electron/resources/ electron/resources/
 COPY src/ src/
 COPY shared/ shared/

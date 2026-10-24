@@ -14,6 +14,7 @@
 !electron/builder/Dockerfile
 !electron/builder/Dockerfile.dockerignore
 !electron/builder/beforeBuild.mjs
+!electron/builder/afterPack.mjs
 !electron/resources/
 !electron/resources/**
 !src/

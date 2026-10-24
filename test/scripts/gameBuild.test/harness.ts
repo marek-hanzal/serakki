@@ -79,6 +79,33 @@ esac
 		true,
 	);
 	await writeFn("package.json", '{"version":"0.5.2-dev.1"}');
+	await writeFn(
+		"bin/security",
+		"#!/bin/sh\necho '1) 0000 \"Developer ID Application: Marek Hanzal (4PC33M37YA)\"'\n",
+		true,
+	);
+	await writeFn(
+		"bin/codesign",
+		`#!/bin/sh
+case "$*" in
+  *--display*) printf 'TeamIdentifier=4PC33M37YA\\nTimestamp=fixture\\nflags=0x10000(runtime)\\n' >&2 ;;
+esac
+`,
+		true,
+	);
+	await writeFn("bin/spctl", "#!/bin/sh\nexit 0\n", true);
+	await writeFn(
+		"bin/xcrun",
+		`#!/usr/bin/env bash
+case "$1 $2" in
+  'notarytool history'|'stapler staple'|'stapler validate') exit 0 ;;
+  'notarytool submit') printf '{"id":"fixture-submission","status":"%s"}\\n' "\${NOTARY_STATUS:-Accepted}" ;;
+  'notarytool log') printf '{"issues":null}\\n' > "\${!#}" ;;
+  *) exit 1 ;;
+esac
+`,
+		true,
+	);
 	for (const target of [
 		"darwin_arm64",
 		"win32_x64",
@@ -215,9 +242,9 @@ cp -R .output/public/licenses/. "$destination/licenses/"
 cp -R .output "$destination/start"
 if [[ "$*" == *--mac* ]]; then
   mkdir -p "$destination/../MacOS"
-  printf '#!/usr/bin/env node\\n' > "$destination/../MacOS/serakki-cli"
-  cat bin/compiled-serakki.js >> "$destination/../MacOS/serakki-cli"
-  chmod +x "$destination/../MacOS/serakki-cli"
+  printf '#!/usr/bin/env node\\n' > "$destination/serakki-cli"
+  cat bin/compiled-serakki.js >> "$destination/serakki-cli"
+  chmod +x "$destination/serakki-cli"
   printf executable > "$destination/../MacOS/$product_name"
   chmod +x "$destination/../MacOS/$product_name"
   touch "$destination/app.asar"
@@ -225,6 +252,11 @@ fi
 if [[ -n "\${TAMPER_GAME:-}" ]]; then printf changed >> "$destination/game/additional/serakki-mini/a.avif"; fi
 if [[ -n "\${EXTRA_GAME:-}" ]]; then printf stale > "$destination/game/stale.json"; fi
 if [[ -n "\${TAMPER_LEGAL:-}" ]]; then printf changed >> "$destination/licenses/EULA.md"; fi
+# Model afterPack admission before codesigning changes the native payload.
+source ./Argcfile.sh
+native_target="\${native%/koffi.node}"
+verify_packaged_steam "$destination" "$SERAKKI_PACKAGE_PLATFORM" "\${native_target##*_}"
+if [[ "$*" == *--mac* && "$*" != *--dir* ]]; then printf 'signature' >> "$destination/app.asar.unpacked/$native"; fi
 `,
 		true,
 	);

@@ -22,7 +22,7 @@ afterEach(async () => {
 const createFixture = async () => {
 	const directory = await mkdtemp(join(tmpdir(), "serakki CLI completion-"));
 	temporaryDirectories.push(directory);
-	const launcherPath = join(directory, "Serakki.app", "Contents", "MacOS", "serakki-cli");
+	const launcherPath = join(directory, "Serakki.app", "Contents", "Resources", "serakki-cli");
 	const completionPath = join(directory, "home", ".zsh", "completions", "_serakki-cli");
 	await mkdir(dirname(launcherPath), {
 		recursive: true,

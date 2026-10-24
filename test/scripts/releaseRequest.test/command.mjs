@@ -32,9 +32,9 @@ if (tool === "argc") {
 			recursive: true,
 		});
 		for (const suffix of [
-			"macos-arm64.dmg",
-			"windows-x64.exe",
-			"linux-x64.AppImage",
+			"arm64.dmg",
+			"x64.exe",
+			"x64.AppImage",
 		])
 			writeFileSync(`.out/release/${edition}-${suffix}`, "fixture installer");
 	}

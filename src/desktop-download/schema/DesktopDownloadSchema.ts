@@ -8,9 +8,9 @@ export const DesktopDownloadSchema = z.templateLiteral([
 	]),
 	"-",
 	z.enum([
-		"windows-x64.exe",
-		"macos-arm64.dmg",
-		"linux-x64.AppImage",
+		"x64.exe",
+		"arm64.dmg",
+		"x64.AppImage",
 	]),
 ]);
 

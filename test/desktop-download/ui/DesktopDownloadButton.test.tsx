@@ -121,7 +121,7 @@ const replaceOwnerFn = (boundary: (typeof ownerBoundaries)[number], replacement:
 	match(boundary)
 		.with("file", () =>
 			fixture.renderFn({
-				file: "serakki-macos-arm64.dmg",
+				file: "serakki-arm64.dmg",
 			}),
 		)
 		.with("account", () =>
@@ -182,10 +182,7 @@ it.each(ownerBoundaries)(
 				"https://download.example.test/current",
 			);
 			expect(JSON.parse(String(fetchFn.mock.lastCall?.[1]?.body))).toEqual({
-				file:
-					boundary === "file"
-						? "serakki-macos-arm64.dmg"
-						: "serakki-mini-macos-arm64.dmg",
+				file: boundary === "file" ? "serakki-arm64.dmg" : "serakki-mini-arm64.dmg",
 			});
 		}
 	},

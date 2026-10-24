@@ -12,7 +12,7 @@ import { registerBackendClientIpcFx } from "./registerBackendClientIpcFx";
 import { match } from "ts-pattern";
 import { app, BrowserWindow, dialog, nativeTheme } from "electron";
 import type { IncomingMessage, ServerResponse } from "node:http";
-import { basename, dirname, join, resolve } from "node:path";
+import { basename, join, resolve } from "node:path";
 import { Effect, Semaphore, FiberSet, Scope, Exit, FileSystem, Path } from "effect";
 import { toFetchHandler } from "srvx/node";
 import { formatApplicationDiagnosticTextFn } from "~/application-diagnostics/fn/formatApplicationDiagnosticTextFn";
@@ -503,7 +503,7 @@ export const electronMainFx = Effect.fn("electronMainFx")(function* () {
 	const trustedRenderer = yield* createTrustedRendererFx({
 		rendererUrl: `${localServer.origin}/desktop`,
 	});
-	const packagedCliLauncherPath = join(dirname(process.execPath), "serakki-cli");
+	const packagedCliLauncherPath = join(process.resourcesPath, "serakki-cli");
 	const transientMacAppPath =
 		process.execPath.startsWith("/Volumes/") || process.execPath.includes("/AppTranslocation/");
 	const cliUnavailableMessage = match({

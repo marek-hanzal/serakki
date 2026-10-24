@@ -1,7 +1,7 @@
 const activeCodePattern = "^(?:src|electron|shared)(?:/|$)";
 const activeCodeAndTestsPattern = "^(?:src|electron|shared|test)(?:/|$)";
 const repositoryToolingPattern =
-	"^src/(?:serakki-utils|translation-tooling|database-migration|web-deployment|site-build|authentication-mail-build|application-build/(?:plugin|config|script))(?:/|$)|^src/hosted-publication/fx/(?:prepareHostedPublicationFx|writeHostedPackFx)[.]ts$|^infra/.*[.]mjs$|^electron/builder/beforeBuild[.]mjs$";
+	"^src/(?:serakki-utils|translation-tooling|database-migration|web-deployment|site-build|authentication-mail-build|application-build/(?:plugin|config|script))(?:/|$)|^src/hosted-publication/fx/(?:prepareHostedPublicationFx|writeHostedPackFx)[.]ts$|^infra/.*[.]mjs$|^electron/builder/(?:beforeBuild|afterPack)[.]mjs$";
 const applicationEntrypointPattern =
 	"^src/(?:client|router|server|start|_route)[.]tsx?$|^src/application-shell/fx/createSerakkiRouterFx[.]tsx$";
 const fnOperationPattern = "^src/[^\\n]*(?:/fn/|Fn[.]tsx?$)";
@@ -40,7 +40,7 @@ module.exports = {
 					applicationEntrypointPattern,
 					"^src/serakki-cli/serakki[.]ts$",
 					"^electron/(?:main|preload)/index[.]ts$",
-					"^electron/builder/beforeBuild[.]mjs$",
+					"^electron/builder/(?:beforeBuild|afterPack)[.]mjs$",
 					"^infra/(?:build|downloads|app/(?:stripe-catalog|game-catalog))[.]mjs$",
 					"^src/serakki-utils/serakki-utils[.]ts$",
 					"^src/database-migration/script/migrate[.]ts$",

@@ -25,7 +25,7 @@ afterEach(async () => {
 const createFixture = async () => {
 	const directory = await mkdtemp(join(tmpdir(), "serakki cli's installation-"));
 	temporaryDirectories.push(directory);
-	const launcherPath = join(directory, "Serakki.app", "Contents", "MacOS", "serakki-cli");
+	const launcherPath = join(directory, "Serakki.app", "Contents", "Resources", "serakki-cli");
 	const commandPath = join(directory, "home", ".local", "bin", "serakki-cli");
 	await mkdir(dirname(launcherPath), {
 		recursive: true,
@@ -78,7 +78,7 @@ describe.skipIf(process.platform === "win32")("filesystem CLI installation", () 
 		});
 		await writeFile(
 			fixture.commandPath,
-			"#!/bin/sh\n# serakki-cli managed launcher\nexec '/Volumes/Serakki/Serakki.app/Contents/MacOS/serakki-cli' \"$@\"\n",
+			"#!/bin/sh\n# serakki-cli managed launcher\nexec '/Volumes/Serakki/Serakki.app/Contents/Resources/serakki-cli' \"$@\"\n",
 		);
 
 		await expect(Effect.runPromise(fixture.installation.readStatusFx)).resolves.toMatchObject({

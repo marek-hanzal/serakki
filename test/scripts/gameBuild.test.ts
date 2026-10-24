@@ -40,18 +40,21 @@ describe("repository game directory preparation", () => {
 		[
 			"package_macos_artifacts",
 			"macos/mac-arm64/Serakki.app/Contents/Resources",
+			"serakki-arm64.dmg",
 		],
 		[
 			"package_windows_artifacts",
 			"windows/win-unpacked/resources",
+			"serakki-x64.exe",
 		],
 		[
 			"package_linux_artifacts",
 			"linux/linux-unpacked/resources",
+			"serakki-x64.AppImage",
 		],
 	])(
 		"%s packages prepared trees without authored projects or invoking a build",
-		async (command, output) => {
+		async (command, output, artifact) => {
 			await writeFn(".out/desktop/game/default/pack.json", '{"meta":{"id":"main"}}');
 			await writeFn(".out/desktop/game/default/a.avif", "exact source bytes");
 			await writeFn(
@@ -69,6 +72,7 @@ describe("repository game directory preparation", () => {
 					"utf8",
 				),
 			).toBe("exact source bytes");
+			expect(await readFile(join(root, ".out/release", artifact), "utf8")).toBe("artifact");
 			await expect(readFile(join(root, "build-invocations.jsonl"))).rejects.toThrow();
 			await expect(readFile(join(root, "compiled-mode"))).rejects.toThrow();
 		},
@@ -84,6 +88,17 @@ describe("repository game directory preparation", () => {
 				[flag]: "1",
 			}),
 		).rejects.toThrow();
+	});
+	it("keeps the previous distributed DMG when Apple returns Invalid with exit code zero", async () => {
+		const artifact = ".out/release/serakki-arm64.dmg";
+		await writeFn(".out/desktop/game/default/pack.json", '{"meta":{"id":"main"}}');
+		await writeFn(artifact, "previous trusted installer");
+		await expect(
+			runFn("package_macos_artifacts", {
+				NOTARY_STATUS: "Invalid",
+			}),
+		).rejects.toThrow("Apple rejected the DMG");
+		expect(await readFile(join(root, artifact), "utf8")).toBe("previous trusted installer");
 	});
 	it.each([
 		"missing desktop",

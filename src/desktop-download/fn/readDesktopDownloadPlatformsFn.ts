@@ -5,19 +5,19 @@ export const readDesktopDownloadPlatformsFn = (edition: "mini" | "serakki") => {
 		{
 			id: "windows",
 			name: "Windows · x64",
-			file: `${prefix}-windows-x64.exe`,
+			file: `${prefix}-x64.exe`,
 			format: "EXE installer",
 		},
 		{
 			id: "mac",
 			name: "Mac · Apple Silicon",
-			file: `${prefix}-macos-arm64.dmg`,
+			file: `${prefix}-arm64.dmg`,
 			format: "DMG disk image",
 		},
 		{
 			id: "linux",
 			name: "Linux · x64",
-			file: `${prefix}-linux-x64.AppImage`,
+			file: `${prefix}-x64.AppImage`,
 			format: "AppImage",
 		},
 	] as const;

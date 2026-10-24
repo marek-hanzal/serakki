@@ -42,8 +42,10 @@ Terraform takes ownership; do not replace the DNS zone.
 
 [`app/download.tf`](app/download.tf) consumes the six fixed-name installers in
 `.out/release/`: macOS arm64 DMG, Windows x64 EXE and Linux x64 AppImage
-for Serakki and Mini. Plan requires the complete nonempty matrix and hashes the
-actual local files. No GitHub Release, token, download cache or version lookup is
+for Serakki and Mini. Names use `serakki[-mini]-<arch>.<ext>`; the extension
+identifies the platform and embedded metadata owns the version. Plan requires
+the complete nonempty matrix and hashes the actual local files. No GitHub
+Release, token, download cache or version lookup is
 involved. `argc build-desktop` prepares installers for its selected mode/projects.
 `argc release <version>` prepares the version and local commit/tag, then builds
 full Serakki and Mini through the same private desktop recipe, sharing current
