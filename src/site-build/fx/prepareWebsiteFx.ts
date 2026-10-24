@@ -73,6 +73,7 @@ export const prepareWebsiteFx = Effect.fn("prepareWebsiteFx")(function* (prepare
 		yield* Effect.forEach(
 			[
 				"hero.png",
+				"mini-hero.png",
 				"icon-512.png",
 			],
 			(name) =>

@@ -86,7 +86,7 @@ for (const { phase, trigger } of [
 		const accepted: string[] = [];
 		const settled: string[] = [];
 		const count = {
-			desktop: 2,
+			desktop: 3,
 			legal: 4,
 			"legal mkdir": 1,
 		}[phase];
@@ -159,13 +159,16 @@ for (const { phase, trigger } of [
 					.with("desktop", () => [
 						"desktop",
 						"desktop",
+						"desktop",
 					])
 					.with("legal mkdir", () => [
+						"desktop",
 						"desktop",
 						"desktop",
 						"legal mkdir",
 					])
 					.with("legal", () => [
+						"desktop",
 						"desktop",
 						"desktop",
 						"legal mkdir",
