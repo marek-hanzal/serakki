@@ -89,6 +89,14 @@ function DesktopHomeContent() {
 			<section
 				className="relative isolate z-[1] py-[72px] px-0 [&_[data-ui=ProductionDemo]]:relative [&_[data-ui=ProductionDemo]]:z-[2] [&_[data-ui=ProductionDemo]]:m-0 [&_[data-ui=ProductionDemoFrame]]:h-[744px] [&_[data-ui=ProductionDemoFrame]]:border [&_[data-ui=ProductionDemoFrame]]:border-border-dark [&_[data-ui=ProductionDemoFrame]]:shadow-[0_25px_60px_var(--color-media)]"
 				data-ui="HomeMaking"
+				onLoadCapture={(event) => {
+					// The landing lets wheel scrolling leave the otherwise sealed product document.
+					if (event.target instanceof HTMLIFrameElement)
+						event.target.contentDocument?.body.style.setProperty(
+							"overscroll-behavior-y",
+							"auto",
+						);
+				}}
 			>
 				<div className="w-[1120px] relative z-[1] [&_h2]:text-[60px] mx-auto">
 					<HomeStory story="making" />
