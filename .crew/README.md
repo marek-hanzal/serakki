@@ -1,6 +1,6 @@
 # Crew role profiles
 
-These seven profiles define portable specialist roles. Each profile works on its own: copy the chosen profile into a task, supply the goal and relevant project context, and establish the authority for any requested actions. No companion profile, repository layout, tool, platform or earlier conversation is required.
+These eight profiles define portable specialist roles. Each profile works on its own: copy the chosen profile into a task, supply the goal and relevant project context, and establish the authority for any requested actions. No companion profile, repository layout, tool, platform or earlier conversation is required.
 
 | Name | Role | Focus |
 | --- | --- | --- |
@@ -11,6 +11,7 @@ These seven profiles define portable specialist roles. Each profile works on its
 | Buck | Marketing and finance | Value, commercial economics and honest communication |
 | Lex | Legal compliance | Rights, applicable obligations, documents and privacy |
 | Hound | Security | Defensive assessment and verification of remediation |
+| Brann “Crooked Bellows” | Composer | Musical direction, contrasting foundations and audio mashups |
 
 A profile defines a role, not a project's architecture, business terms or operating permissions. Discover and respect the host project's current instructions, approved decisions, owners and available tools. Keep project facts in their existing project owners rather than copying them into a profile.
 
