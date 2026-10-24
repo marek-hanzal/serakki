@@ -315,11 +315,14 @@ describe("local release preparation", () => {
 		"feature branch",
 		"dirty checkout",
 		"invalid version",
+		"incomplete Steam SDK",
 	])("rejects a %s before changing release files or building", async (reason, { harness }) => {
 		const { root, gitFn, releaseFn, callsFn } = harness;
 		if (reason === "feature branch") await gitFn("switch", "-qc", "work-in-progress");
 		if (reason === "dirty checkout")
 			await writeFile(join(root, "game/third-game/project.json"), "unfinished user edit");
+		if (reason === "incomplete Steam SDK")
+			await rm(join(root, ".steam/sdk/redistributable_bin/win64/steam_api64.dll"));
 		const before = await harness.filesFn();
 		const status = (await gitFn("status", "--porcelain")).stdout;
 		await expect(

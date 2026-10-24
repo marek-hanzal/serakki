@@ -53,7 +53,7 @@ notarization and stapling.
 full Serakki and Mini through the same private desktop recipe, sharing current
 game Builds and native website inputs between editions.
 
-`argc deploy <workspace>` always builds both desktop editions with mandatory
+By default, `argc deploy <workspace>` builds both desktop editions with mandatory
 macOS signing and notarization before infrastructure setup
 and the complete hosted build/publication graph. It therefore publishes fresh
 Serakki and Mini installers together with current hosted content. A failed desktop
@@ -86,12 +86,14 @@ fresh SQL admits the edition-specific desktop Feature before a public Mini
 redirect or exact-file one-hour Premium signature. The Hub offers only the primary
 matrix; optional ARM packaging remains an explicit local operation.
 
-Every deploy rebuilds both editions, including when `.out/release/` is missing or
+Default deployment rebuilds both editions, including when `.out/release/` is missing or
 contains older packages. Existing files never skip that build. Normal provider
 refresh repairs remote drift without a separate command or forced replacement.
 Saved plans pin local hashes; changing their source bytes before apply fails
 admission. No public manifest, release history table or new storage zone is
 involved.
+
+`argc deploy <workspace> --skip-binaries` skips desktop compilation, signing/notarization, installer uploads and installer purges. It compiles current hosted sources without a `prepared` handoff and selects the hosted publication/purge/cleanup terminal resources plus the independent user-data and HEAD policies. Their dependencies include current API, migration, mail, catalogues and hosting. Installer resources remain in configuration and state, and remote installer files remain untouched. `publish_binaries=false` suppresses eager local file hashing; both upload resources reject that value if accidentally included in a plan, so a full or installer-targeted apply fails before writes. This targeted deployment deliberately does not reconcile installer drift.
 
 `argc infra-apply dev -- <Terraform arguments>` retains the same workspace,
 credentials and backend admission for explicit saved-plan or scoped maintenance

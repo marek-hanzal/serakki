@@ -12,6 +12,9 @@ afterEach(async () => harness.closeFn());
 describe("explicit build and preview boundaries", () => {
 	it("opens the selected application without requiring any build tool or authored source", async () => {
 		const { root, runFn } = harness;
+		await rm(join(root, ".steam/sdk"), {
+			recursive: true,
+		});
 		await runFn("build-macos", {}, [
 			"--mode",
 			"mini",

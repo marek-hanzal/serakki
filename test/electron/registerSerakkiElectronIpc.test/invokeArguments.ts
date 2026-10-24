@@ -2,6 +2,16 @@ import { SerakkiElectronApi } from "~electron/contract/SerakkiElectronApi";
 
 export const invokeArguments = new Map<string, ReadonlyArray<unknown>>([
 	[
+		SerakkiElectronApi.channels.overlayRead,
+		[],
+	],
+	[
+		SerakkiElectronApi.channels.overlayOpen,
+		[
+			"friends",
+		],
+	],
+	[
 		SerakkiElectronApi.channels.platformRead,
 		[],
 	],

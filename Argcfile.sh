@@ -78,6 +78,25 @@ build_start() (
 	[[ -s .output/public/licenses/THIRD-PARTY-NOTICES.txt ]]
 )
 
+build_steam_overlay_surface() {
+    if [[ "$(uname -s)" != Darwin ]]; then return 0; fi
+    mkdir -p .out/desktop/steam/osx || return $?
+    xcrun clang -dynamiclib -fobjc-arc -Wall -Wextra -Werror \
+        -arch arm64 -mmacosx-version-min=12.0 \
+        -framework Cocoa -framework MetalKit -framework Metal \
+        electron/main/SteamOverlayView.m -o .out/desktop/steam/osx/libserakki_overlay.dylib
+}
+
+assert_steam_sdk() {
+	local root="$1" file
+	for file in osx/libsteam_api.dylib win64/steam_api64.dll linux64/libsteam_api.so; do
+		if [[ ! -f "$root/$file" || ! -s "$root/$file" ]]; then
+			printf 'Missing or empty Steam SDK library: %s/%s. Prepare SDK 1.65 with argc steam-sdk.\n' "$root" "$file" >&2
+			return 1
+		fi
+	done
+}
+
 compile_desktop() (
 	native_build_environment
 	build_start "$1" || return $?
@@ -88,8 +107,9 @@ compile_desktop() (
 	rm -rf .out/desktop/steam
 	mkdir -p .out/desktop/steam
 	if [[ -d .steam/sdk/redistributable_bin ]]; then
-		cp -R .steam/sdk/redistributable_bin/. .out/desktop/steam/
+		cp -R .steam/sdk/redistributable_bin/. .out/desktop/steam/ || return $?
 	fi
+    build_steam_overlay_surface
 )
 
 build_desktop() {
@@ -208,6 +228,37 @@ export_release_artifacts() (
 	done
 )
 
+export_steam_payload() (
+	local platform="$1" source="$2" runtime destination pending application
+	case "$platform" in
+		macos | windows | linux) ;;
+		*) echo 'Expected Steam payload platform: macos, windows or linux.' >&2; return 2 ;;
+	esac
+	runtime=$(compiled_desktop_mode) || return $?
+	destination=".out/steam/$runtime/$platform"
+	pending="$destination.pending"
+	rm -rf "$pending" || return $?
+	mkdir -p "$pending" || return $?
+	trap 'rm -rf "$pending"' EXIT
+	if [[ "$platform" == macos ]]; then
+		application="$pending/$(basename -- "$source")"
+		cp -a "$source" "$application" || return $?
+		# Framework links make recursive diff unreliable; the signed resource seal plus strict verification covers the bundle.
+		cmp "$source/Contents/_CodeSignature/CodeResources" "$application/Contents/_CodeSignature/CodeResources" || return $?
+		# The accepted DMG submission also notarized this app; Steam needs its own attached ticket.
+		xcrun stapler staple "$application" || return $?
+		xcrun stapler validate "$application" || return $?
+		codesign --verify --deep --strict "$application" || return $?
+		spctl --assess --type execute --verbose=2 "$application" || return $?
+	else
+		cp -a "$source/." "$pending/" || return $?
+		diff -rq "$source" "$pending" || return $?
+	fi
+	rm -rf "$destination" || return $?
+	mv "$pending" "$destination" || return $?
+	printf 'Prepared Steam payload: %s\n' "$destination"
+)
+
 desktop_display_name() {
 	if [[ "$1" == mini ]]; then printf '%s\n' 'Serakki Mini'; else printf '%s\n' Serakki; fi
 }
@@ -316,11 +367,13 @@ package_macos_artifacts() {
 	spctl --assess --type open --context context:primary-signature --verbose=2 "$artifact" || return $?
 	spctl --assess --type execute --verbose=2 "$application" || return $?
 	shasum -a 256 "$artifact" >"$evidence/artifact.sha256" || return $?
+	export_steam_payload macos "$application" || return $?
 	export_release_artifacts arm64 "$output" dmg
 }
 
 package_windows_artifacts() {
 	local architecture="${1:-x64}" unpacked=win-unpacked output=.out/desktop/release/windows
+	local purpose="${2:-build}"
 	if [[ "$architecture" == arm64 ]]; then unpacked=win-arm64-unpacked; fi
 	bundled_game_directory >/dev/null
 	ELECTRON_BUILDER_COMPRESSION_LEVEL=1 run_desktop_packager \
@@ -329,11 +382,13 @@ package_windows_artifacts() {
 		"--$architecture" \
 		--publish never || return $?
 	verify_packaged_games "$output/$unpacked/resources/game" || return $?
+	if [[ "$purpose" == release ]]; then export_steam_payload windows "$output/$unpacked" || return $?; fi
 	export_release_artifacts "$architecture" "$output" exe
 }
 
 package_linux_artifacts() {
 	local architecture unpacked output=.out/desktop/release/linux
+	local purpose="${2:-build}"
 	bundled_game_directory >/dev/null
 	architecture=$1
 	unpacked=linux-unpacked
@@ -346,6 +401,7 @@ package_linux_artifacts() {
 		"--$architecture" \
 		--publish never || return $?
 	verify_packaged_games "$output/$unpacked/resources/game" || return $?
+	if [[ "$purpose" == release ]]; then export_steam_payload linux "$output/$unpacked" || return $?; fi
 	export_release_artifacts "$architecture" "$output" AppImage
 }
 
@@ -488,13 +544,14 @@ require_release_builder() {
 		echo 'Local releases require an Apple Silicon Mac.' >&2
 		return 1
 	fi
+	assert_steam_sdk .steam/sdk/redistributable_bin || return $?
 	docker info >/dev/null || return $?
 }
 
 build_release_artifacts() (
 	local -a argc_project=(game/serakki game/serakki-mini)
 	require_release_builder || return $?
-	rm -rf .out/release .out/desktop/game || return $?
+	rm -rf .out/release .out/desktop/game .out/steam/game .out/steam/mini || return $?
 	prepare_native_website || return $?
 	compile_desktop game || return $?
 	stage_game_directories compiled || return $?
@@ -538,7 +595,8 @@ dev() {
 	mode=$(application_mode) || return $?
 	require_projects "$mode" || return $?
 	prepare_native_website || return $?
-	build_start "$mode"
+	build_start "$mode" || return $?
+    build_steam_overlay_surface || return $?
 	stage_game_directories source
 	SERAKKI_DEV_CONTROL="${argc_control:-0}" tsx src/application-build/script/build.ts dev "$mode"
 }
@@ -637,6 +695,13 @@ package_desktop() (
 		x64 | arm64) ;;
 		*) echo 'Expected Windows/Linux architecture: x64 or arm64.' >&2; return 2 ;;
 	esac
+	if [[ "$purpose" == release ]]; then
+		assert_steam_sdk .out/desktop/steam || return $?
+		if [[ ! -f .out/desktop/steam/osx/libserakki_overlay.dylib || ! -s .out/desktop/steam/osx/libserakki_overlay.dylib ]]; then
+			echo 'Missing or empty compiled macOS Steam overlay binding.' >&2
+			return 1
+		fi
+	fi
 	# Cancellation drains accepted packagers before the caller can replace their inputs.
 	trap 'trap "" INT TERM; wait; exit 130' INT
 	trap 'trap "" INT TERM; wait; exit 143' TERM
@@ -646,10 +711,10 @@ package_desktop() (
 		jobs+=(macos "$!")
 	fi
 	if [[ "$platform" == all ]]; then
-		package_docker "$architecture" windows linux &
+		package_docker "$architecture" "$purpose" windows linux &
 		jobs+=(docker "$!")
 	elif [[ "$platform" != macos ]]; then
-		package_docker "$architecture" "$platform" &
+		package_docker "$architecture" "$purpose" "$platform" &
 		jobs+=(docker "$!")
 	fi
 	join_packaging_jobs "${jobs[@]}"
@@ -990,25 +1055,30 @@ steam-graphics() {
 }
 
 package_docker() (
-	local architecture="$1" image
-	shift
+	local architecture="$1" purpose="$2" image
+	shift 2
 	docker info >/dev/null || return $?
-	mkdir -p .out/release || return $?
+	mkdir -p .out/release .out/steam || return $?
 	image=$(docker build --quiet --platform linux/amd64 --file electron/builder/Dockerfile .) || return $?
 	docker run --rm --platform linux/amd64 \
 		--mount "type=bind,source=$PWD/.out/release,target=/project/.out/release" \
+		--mount "type=bind,source=$PWD/.out/steam,target=/project/.out/steam" \
 		--volume serakki-electron-cache:/root/.cache/electron \
 		--volume serakki-builder-cache:/root/.cache/electron-builder \
-		"$image" bash -c 'source Argcfile.sh; package_docker_platforms "$@"' -- "$architecture" "$@"
+		"$image" bash -c 'source Argcfile.sh; package_docker_platforms "$@"' -- "$architecture" "$purpose" "$@"
 )
 
 package_docker_platforms() (
-	local architecture="$1" platform
+	local architecture="$1" purpose="$2" platform
 	local -a jobs=()
-	shift
+	shift 2
 	case "$architecture" in
 		x64 | arm64) ;;
 		*) echo 'Expected Windows/Linux architecture: x64 or arm64.' >&2; return 2 ;;
+	esac
+	case "$purpose" in
+		build | release) ;;
+		*) echo 'Expected packaging purpose: build or release.' >&2; return 2 ;;
 	esac
 	case "$#:$*" in
 		"1:windows" | "1:linux" | "2:windows linux" | "2:linux windows") ;;
@@ -1020,8 +1090,8 @@ package_docker_platforms() (
 	prepare_package || return $?
 	for platform in "$@"; do
 		case "$platform" in
-			windows) package_windows_artifacts "$architecture" & ;;
-			linux) package_linux_artifacts "$architecture" & ;;
+			windows) package_windows_artifacts "$architecture" "$purpose" & ;;
+			linux) package_linux_artifacts "$architecture" "$purpose" & ;;
 		esac
 		jobs+=("$platform" "$!")
 	done
@@ -1544,24 +1614,46 @@ infra-dns-import() (
 
 # @cmd Guide setup, build, plan and publication of one environment through Terraform
 # @arg environment! Workspace configured in infra/workspace.json
+# @flag --skip-binaries Publish hosted content while retaining existing desktop installers
 deploy() (
 	local environment
-	_infra_target deploy "$@" || return $?
+	local -a publication_arguments
+	_infra_target deploy "${argc_environment:-}" || return $?
 	_infra_environment
 	_infra_preflight || return $?
-	build_release_artifacts || return $?
+	if [[ "${argc_skip_binaries:-0}" != 1 ]]; then build_release_artifacts || return $?; fi
 	_infra_setup || return $?
-	# These directories were freshly built by this deploy; standalone plans admit source instead.
-	export TF_VAR_prepared
-	TF_VAR_prepared="$(jq -cn --arg root "$PWD" '
-		["serakki", "serakki-mini", "serakki-web"]
-		| map({key: ($root + "/game/" + .), value: ($root + "/game/" + . + "/build")})
-		| from_entries
-	')" || return $?
+	if [[ "${argc_skip_binaries:-0}" == 1 ]]; then
+		# Hosted terminal owners include their publication dependencies, never installer uploads/purges.
+		publication_arguments=(
+			-target=terraform_data.frontend_purge
+			-target=terraform_data.cdn_purge
+			-target=terraform_data.discovery_purge
+			-target=s3sync_prune.public
+			-target=s3sync_prune.premium
+			-target=s3sync_prune.community
+			-target=bunnynet_pullzone_edgerule.user_data_headers
+			-target=bunnynet_pullzone_edgerule.user_data_read_only
+			-target=bunnynet_pullzone_edgerule.file_head
+		)
+	else
+		# Only the fresh desktop recipe may hand prepared game directories to the hosted compiler.
+		export TF_VAR_prepared
+		TF_VAR_prepared="$(jq -cn --arg root "$PWD" '
+			["serakki", "serakki-mini", "serakki-web"]
+			| map({key: ($root + "/game/" + .), value: ($root + "/game/" + . + "/build")})
+			| from_entries
+		')" || return $?
+	fi
 	# Resend returns API-owned DNS cardinality; prepare its existing resource identities first.
 	# Both phases remain Terraform plans/applies. Only the complete graph compiles hosted content.
-	_infra_app_exec "$environment" apply -target=resend_domain.mail -target=resend_api_key.auth || return $?
-	_infra_app_exec "$environment" apply
+	if [[ "${argc_skip_binaries:-0}" == 1 ]]; then
+		_infra_app_exec "$environment" apply -var=publish_binaries=false -target=resend_domain.mail -target=resend_api_key.auth || return $?
+		_infra_app_exec "$environment" apply -var=publish_binaries=false "${publication_arguments[@]}"
+	else
+		_infra_app_exec "$environment" apply -target=resend_domain.mail -target=resend_api_key.auth || return $?
+		_infra_app_exec "$environment" apply
+	fi
 )
 
 # @cmd Refresh public game catalogs outside deployment; Terraform already owns normal deployment publication
@@ -1878,7 +1970,7 @@ _infra_environment() {
 	local name
 	for name in ${!AWS_@} ${!TF_LOG@} ${!TF_CLI_ARGS@}; do unset "$name"; done
 	unset SOPS_AGE_KEY SOPS_AGE_KEY_CMD BUNNYNET_API_KEY NEON_API_KEY RESEND_API_KEY
-	unset TF_DATA_DIR TF_WORKSPACE TF_CLI_CONFIG_FILE TF_VAR_prepared TF_VAR_build_environment TF_VAR_state_zone_id TF_VAR_github RESEND_BASE_URL SERAKKI_AUTH_SECRET SERAKKI_PREMIUM_KEY SERAKKI_CATALOG_STORAGE SERAKKI_CATALOG_PUBLICATION_STORAGE
+	unset TF_DATA_DIR TF_WORKSPACE TF_CLI_CONFIG_FILE TF_VAR_prepared TF_VAR_build_environment TF_VAR_publish_binaries TF_VAR_state_zone_id TF_VAR_github RESEND_BASE_URL SERAKKI_AUTH_SECRET SERAKKI_PREMIUM_KEY SERAKKI_CATALOG_STORAGE SERAKKI_CATALOG_PUBLICATION_STORAGE
 	unset SERAKKI_USER_DATA_KEY SERAKKI_USER_DATA_STORAGE SERAKKI_AUTH_MAIL_KEY
 	unset S3SYNC_ACCESS_KEY S3SYNC_SECRET_KEY
 	unset STRIPE_SECRET_KEY STRIPE_PUBLIC_KEY STRIPE_API_KEY STRIPE_ACCOUNT TF_VAR_stripe TF_VAR_stripe_public SERAKKI_STRIPE_OFFERS

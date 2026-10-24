@@ -1,3 +1,4 @@
+import { NoPlatformOverlayLayer } from "~/platform-overlay/layer/NoPlatformOverlayLayer";
 import { InstalledGameLayer } from "~/installed-game/layer/InstalledGameLayer";
 import { createTestStudioResourceReplacementFx } from "~test/support/fx/createTestStudioResourceReplacementFx";
 import { readTestRendererApiFn } from "~test/support/readTestRendererApiFn";
@@ -71,6 +72,7 @@ const RendererAtomRegistryLayer = Layer.succeed(AtomRegistry.AtomRegistry, Rende
 // Native groups are resolved at invocation: command Atom construction must not
 // require a mounted preload bridge during SSR or renderer-module admission.
 const StudioCapabilitiesLayer = Layer.mergeAll(
+	NoPlatformOverlayLayer,
 	Layer.effect(
 		StudioBuildRepository,
 		createTestStudioBuildRepositoryFx(() => readTestRendererApiFn().studio),

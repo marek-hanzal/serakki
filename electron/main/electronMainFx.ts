@@ -43,8 +43,8 @@ import { registerCliIpcFx } from "./cli/registerCliIpcFx";
 import { startLocalStartServerFx } from "./startLocalStartServerFx";
 import { importStudioSelectedResourceFilesFx } from "~/resource-authoring/fx/importStudioSelectedResourceFilesFx";
 import { registerPersistenceQuitFx } from "./registerPersistenceQuitFx";
-import { createSteamPlatformIdentityFx } from "./createSteamPlatformIdentityFx";
-import type { PlatformIdentity } from "~/platform-identity/service/PlatformIdentity";
+import { createSteamPlatformFx } from "./createSteamPlatformFx";
+import { PlatformOverlayError } from "~/platform-overlay/error/PlatformOverlayError";
 
 export const electronMainFx = Effect.fn("electronMainFx")(function* () {
 	const parallelPreview =
@@ -255,10 +255,6 @@ export const electronMainFx = Effect.fn("electronMainFx")(function* () {
 				platform: "darwin",
 				arch: "arm64",
 			},
-			{
-				platform: "darwin",
-				arch: "x64",
-			},
 			() => "osx/libsteam_api.dylib",
 		)
 		.with(
@@ -283,8 +279,8 @@ export const electronMainFx = Effect.fn("electronMainFx")(function* () {
 			() => "linuxarm64/libsteam_api.so",
 		)
 		.otherwise(() => undefined);
-	const platformIdentity: PlatformIdentity = process.argv.includes("--steam")
-		? yield* createSteamPlatformIdentityFx({
+	const platform: createSteamPlatformFx.Output = process.argv.includes("--steam")
+		? yield* createSteamPlatformFx({
 				appId: SerakkiBuild.mode === "mini" ? 5475010 : 5475020,
 				libraryPath:
 					steamLibrary === undefined
@@ -297,11 +293,25 @@ export const electronMainFx = Effect.fn("electronMainFx")(function* () {
 							),
 			}).pipe(Scope.provide(backendScope))
 		: {
-				readFx: Effect.succeed({
-					type: "absent",
-				}),
+				identity: {
+					readFx: Effect.succeed({
+						type: "absent",
+					}),
+				},
+				overlay: {
+					readFx: Effect.succeed({
+						type: "absent",
+					}),
+					openFx: () =>
+						Effect.fail(
+							new PlatformOverlayError({
+								message: "No platform overlay is selected.",
+							}),
+						),
+				},
+				attachWindowFx: () => Effect.void,
 			};
-	yield* platformIdentity.readFx.pipe(
+	yield* platform.identity.readFx.pipe(
 		Effect.flatMap((state) =>
 			writeApplicationSafelyFx({
 				level: state.type === "unavailable" ? "warning" : "info",
@@ -572,7 +582,8 @@ export const electronMainFx = Effect.fn("electronMainFx")(function* () {
 		releaseClientFn,
 	});
 	yield* registerSerakkiElectronIpcFx({
-		platformIdentity,
+		platformIdentity: platform.identity,
+		platformOverlay: platform.overlay,
 		captureClientFn: nativeClients.captureFn,
 		trustedRenderer,
 		windowModeControllerOwnership,
@@ -600,7 +611,7 @@ export const electronMainFx = Effect.fn("electronMainFx")(function* () {
 				windowMode,
 				windowModeControllerOwnership,
 				windowPreferences,
-			}),
+			}).pipe(Effect.tap((window) => platform.attachWindowFx(window))),
 		),
 	);
 	yield* createWindowFx;

@@ -81,6 +81,7 @@ describe("Bunny infrastructure command admission", () => {
 			],
 			{
 				TF_WORKSPACE: "dev",
+				TF_VAR_publish_binaries: "false",
 				TF_VAR_build_environment: JSON.stringify({
 					NEON_API_KEY: "wrong-build-secret",
 				}),
@@ -151,6 +152,7 @@ describe("Bunny infrastructure command admission", () => {
 				"TF_LOG",
 				"TF_CLI_ARGS_apply",
 				"TF_DATA_DIR",
+				"TF_VAR_publish_binaries",
 				"AWS_PROFILE",
 				"AWS_ENDPOINT_URL",
 				"STRIPE_ACCOUNT",
@@ -189,7 +191,7 @@ describe("Bunny infrastructure command admission", () => {
 		expect(result.stdout + result.stderr).not.toContain("fixture-stripe-key");
 	});
 
-	it("stops dev deployment before Terraform if the fresh installer build fails", async () => {
+	it("requires fresh installers unless deployment explicitly skips their publication", async () => {
 		await expect(
 			runFn(
 				"deploy",
@@ -215,6 +217,29 @@ describe("Bunny infrastructure command admission", () => {
 				"game/serakki-mini",
 			],
 		]);
+		const previousCalls = (await callsFn()).length;
+		await runFn(
+			"deploy",
+			[
+				"dev",
+				"--skip-binaries",
+			],
+			{
+				FAIL_RELEASE_BUILD: "1",
+				TF_VAR_prepared: '{"/stale/project":"/stale/build"}',
+			},
+		);
+		const hostedCalls = (await callsFn()).slice(previousCalls);
+		expect(hostedCalls.some((call) => call.args.includes("build-desktop"))).toBe(false);
+		const applies = hostedCalls.filter(
+			(call) => call.args[0] === "-chdir=infra/app" && call.args.includes("apply"),
+		);
+		expect(applies.length).toBeGreaterThan(0);
+		for (const call of applies) {
+			expect(call.args).toContain("-var=publish_binaries=false");
+			expect(call.env.TF_VAR_prepared).toBeUndefined();
+		}
+		expect(applies.at(-1)?.args).toContain("-target=terraform_data.frontend_purge");
 	});
 
 	it("edits only production credentials and private identity despite the inherited workspace", async () => {

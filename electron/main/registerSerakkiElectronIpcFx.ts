@@ -1,3 +1,5 @@
+import type { PlatformOverlay } from "~/platform-overlay/service/PlatformOverlay";
+import { PlatformOverlayDestinationSchema } from "~/platform-overlay/schema/PlatformOverlayDestinationSchema";
 import {
 	app,
 	BrowserWindow,
@@ -32,6 +34,7 @@ const maxClipboardTextLength = 65_536;
 export namespace registerSerakkiElectronIpcFx {
 	export interface Props {
 		readonly platformIdentity: PlatformIdentity;
+		readonly platformOverlay: PlatformOverlay;
 		readonly captureClientFn: (sender: WebContents) => NativeClientAdmission;
 		readonly saves: FilesystemGameSaveFiles;
 		readonly trustedRenderer: TrustedRenderer;
@@ -46,6 +49,7 @@ export namespace registerSerakkiElectronIpcFx {
 export const registerSerakkiElectronIpcFx = Effect.fn("registerSerakkiElectronIpcFx")(
 	({
 		platformIdentity,
+		platformOverlay,
 		captureClientFn,
 		saves,
 		trustedRenderer,
@@ -78,6 +82,23 @@ export const registerSerakkiElectronIpcFx = Effect.fn("registerSerakkiElectronIp
 							.pipe(Effect.andThen(operation)),
 					);
 
+				ipcMain.handle(SerakkiElectronApi.channels.overlayRead, (event) =>
+					runAuthorizedFn(event, platformOverlay.readFx),
+				);
+				ipcMain.handle(SerakkiElectronApi.channels.overlayOpen, (event, candidate) =>
+					runAuthorizedFn(
+						event,
+						captureClientFn(event.sender).withActiveFx(
+							Effect.try(() =>
+								PlatformOverlayDestinationSchema.parse(candidate),
+							).pipe(
+								Effect.flatMap((destination) =>
+									platformOverlay.openFx(destination),
+								),
+							),
+						),
+					),
+				);
 				ipcMain.handle(SerakkiElectronApi.channels.platformRead, (event) =>
 					runAuthorizedFn(event, platformIdentity.readFx),
 				);
@@ -211,6 +232,8 @@ export const registerSerakkiElectronIpcFx = Effect.fn("registerSerakkiElectronIp
 				const cleanupFn = () => {
 					for (const channel of [
 						SerakkiElectronApi.channels.platformRead,
+						SerakkiElectronApi.channels.overlayRead,
+						SerakkiElectronApi.channels.overlayOpen,
 						SerakkiElectronApi.channels.clipboardWriteText,
 						SerakkiElectronApi.channels.localizationPreferredLanguagesRead,
 						SerakkiElectronApi.channels.directorySelectImportFile,

@@ -1,4 +1,4 @@
-import { readFile, rm } from "node:fs/promises";
+import { access, readFile, rm } from "node:fs/promises";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { createBuildHarnessFn, type BuildHarness } from "./gameBuild.test/harness";
@@ -41,20 +41,26 @@ describe("repository game directory preparation", () => {
 			"package_macos_artifacts",
 			"macos/mac-arm64/Serakki.app/Contents/Resources",
 			"serakki-arm64.dmg",
+			"macos/Serakki.app/Contents/Resources",
+			"macos/Serakki.app/Contents/MacOS/Serakki",
 		],
 		[
 			"package_windows_artifacts",
 			"windows/win-unpacked/resources",
 			"serakki-x64.exe",
+			"windows/resources",
+			"windows/Serakki.exe",
 		],
 		[
 			"package_linux_artifacts",
 			"linux/linux-unpacked/resources",
 			"serakki-x64.AppImage",
+			"linux/resources",
+			"linux/serakki",
 		],
 	])(
 		"%s packages prepared trees without authored projects or invoking a build",
-		async (command, output, artifact) => {
+		async (command, output, artifact, steamResources, steamExecutable) => {
 			await writeFn(".out/desktop/game/default/pack.json", '{"meta":{"id":"main"}}');
 			await writeFn(".out/desktop/game/default/a.avif", "exact source bytes");
 			await writeFn(
@@ -65,7 +71,18 @@ describe("repository game directory preparation", () => {
 			await rm(join(root, "game"), {
 				recursive: true,
 			});
-			await runFn(command);
+			await runFn(
+				command,
+				{},
+				command === "package_macos_artifacts"
+					? [
+							"release",
+						]
+					: [
+							"x64",
+							"release",
+						],
+			);
 			expect(
 				await readFile(
 					join(root, ".out/desktop/release", output, "game/default/a.avif"),
@@ -73,6 +90,40 @@ describe("repository game directory preparation", () => {
 				),
 			).toBe("exact source bytes");
 			expect(await readFile(join(root, ".out/release", artifact), "utf8")).toBe("artifact");
+			expect(await readFile(join(root, ".out/steam/game", steamExecutable), "utf8")).toBe(
+				"executable",
+			);
+			expect(
+				await readFile(
+					join(root, ".out/steam/game", steamResources, "game/default/a.avif"),
+					"utf8",
+				),
+			).toBe("exact source bytes");
+			expect(
+				await readFile(
+					join(root, ".out/steam/game", steamResources, "licenses/EULA.md"),
+					"utf8",
+				),
+			).toBe("license bytes");
+			if (command === "package_macos_artifacts") {
+				expect(
+					await readFile(
+						join(
+							root,
+							".out/steam/game/macos/Serakki.app/Contents/fixture-notary-ticket",
+						),
+						"utf8",
+					),
+				).toBe("ticket");
+				await expect(
+					access(
+						join(
+							root,
+							".out/desktop/release/macos/mac-arm64/Serakki.app/Contents/fixture-notary-ticket",
+						),
+					),
+				).rejects.toThrow();
+			}
 			await expect(readFile(join(root, "build-invocations.jsonl"))).rejects.toThrow();
 			await expect(readFile(join(root, "compiled-mode"))).rejects.toThrow();
 		},
@@ -84,27 +135,72 @@ describe("repository game directory preparation", () => {
 	])("rejects changed or extra packaged content: %s", async (flag) => {
 		await runFn("build-desktop", {}, fullProjects);
 		await expect(
-			runFn("package_linux_artifacts", {
-				[flag]: "1",
-			}),
-		).rejects.toThrow();
-	});
-	it("keeps the previous distributed DMG when Apple returns Invalid with exit code zero", async () => {
-		const artifact = ".out/release/serakki-arm64.dmg";
-		await writeFn(".out/desktop/game/default/pack.json", '{"meta":{"id":"main"}}');
-		await writeFn(artifact, "previous trusted installer");
-		await expect(
 			runFn(
-				"package_macos_artifacts",
+				"package_linux_artifacts",
 				{
-					NOTARY_STATUS: "Invalid",
+					[flag]: "1",
 				},
 				[
+					"x64",
 					"release",
 				],
 			),
-		).rejects.toThrow("Apple rejected the DMG");
+		).rejects.toThrow();
+		await expect(access(join(root, ".out/steam/game/linux"))).rejects.toThrow();
+	});
+	it.each([
+		[
+			"Apple returns Invalid with exit code zero",
+			{
+				NOTARY_STATUS: "Invalid",
+			},
+			"Apple rejected the DMG",
+		],
+		[
+			"app ticket attachment fails",
+			{
+				FAIL_APP_STAPLE: "1",
+			},
+			"App ticket attachment failed",
+		],
+	] as const)("keeps previous distributed files when %s", async (_, environment, message) => {
+		const artifact = ".out/release/serakki-arm64.dmg";
+		await writeFn(".out/desktop/game/default/pack.json", '{"meta":{"id":"main"}}');
+		await writeFn(artifact, "previous trusted installer");
+		await writeFn(".out/steam/game/macos/previous.bin", "previous trusted payload");
+		await expect(
+			runFn("package_macos_artifacts", environment, [
+				"release",
+			]),
+		).rejects.toThrow(message);
 		expect(await readFile(join(root, artifact), "utf8")).toBe("previous trusted installer");
+		expect(await readFile(join(root, ".out/steam/game/macos/previous.bin"), "utf8")).toBe(
+			"previous trusted payload",
+		);
+		await expect(access(join(root, ".out/steam/game/macos.pending"))).rejects.toThrow();
+	});
+	it("rejects an incomplete staged Steam payload before starting release packagers or removing previous installers", async () => {
+		await writeFn(".out/desktop/game/default/pack.json", '{"meta":{"id":"main"}}');
+		await writeFn(".out/desktop/release/previous.bin", "previous installer");
+		for (const file of [
+			".out/desktop/steam/win64/steam_api64.dll",
+			".out/desktop/steam/osx/libserakki_overlay.dylib",
+		]) {
+			const content = await readFile(join(root, file), "utf8");
+			await writeFn(file, "");
+			await expect(
+				runFn("package_desktop", {}, [
+					"all",
+					"x64",
+					"release",
+				]),
+			).rejects.toThrow(/Missing or empty/);
+			await expect(readFile(join(root, "package-arguments"))).rejects.toThrow();
+			expect(await readFile(join(root, ".out/desktop/release/previous.bin"), "utf8")).toBe(
+				"previous installer",
+			);
+			await writeFn(file, content);
+		}
 	});
 	it.each([
 		"missing desktop",
@@ -176,10 +272,26 @@ describe("repository game directory preparation", () => {
 				],
 			);
 			const built = await callsFn();
-			await runFn("package_linux_artifacts", {
-				SERAKKI_MODE: inherited,
-			});
+			await runFn(
+				"package_linux_artifacts",
+				{
+					SERAKKI_MODE: inherited,
+				},
+				[
+					"x64",
+					"release",
+				],
+			);
 			expect(await readFile(join(root, "verified-mode"), "utf8")).toBe(`${compiled}\n`);
+			expect(
+				await readFile(
+					join(
+						root,
+						`.out/steam/${compiled}/linux/${compiled === "mini" ? "serakki-mini" : "serakki"}`,
+					),
+					"utf8",
+				),
+			).toBe("executable");
 			expect(await callsFn()).toEqual(built);
 		},
 	);

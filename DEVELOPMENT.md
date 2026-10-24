@@ -63,7 +63,9 @@ The last build owns the bytes: do not build/deploy concurrently, and after a
 Terraform build run `argc build-web` again before local preview. Preview does not
 identify or repair a deployment-configured build.
 
-`argc deploy <workspace>` is the complete deployment entrypoint, including first setup. It first rebuilds and verifies all six desktop installers from current source, then prepares that workspace's private age identity, requests missing/rejected account keys, saves them in `infra/secrets.<workspace>.enc.json`, prepares the shared state backend/providers and requested workspace, then runs Terraform mail registration followed by the complete application apply. No credentials fall back to dev, prod or a shared secret file. `argc infra-init <workspace>` performs only the preparation. The supplied `STRIPE_API_KEY` determines the Stripe account/mode independently of the Terraform workspace; setup also preserves and requests `STRIPE_PUBLIC_KEY` for the planned integrated checkout. The complete Terraform graph runs one credential-free compiler during plan, using explicit origins, mode and source projects. It builds unprepared official games or admits the current Builds handed off by this deploy, projects the authored website for cloud delivery, builds the root Start application and the standalone migration, then admits the exact output files. HCL maps original compiler paths to Site/CDN/Public/Premium/Community, creates the API ZIP and owns migration, upload, Function deployment, purge and cleanup. There is no intermediate deployment manifest to reuse and no separate web packaging command.
+`argc deploy <workspace>` is the complete deployment entrypoint, including first setup. By default it first rebuilds and verifies all six desktop installers from current source, then prepares that workspace's private age identity, requests missing/rejected account keys, saves them in `infra/secrets.<workspace>.enc.json`, prepares the shared state backend/providers and requested workspace, then runs Terraform mail registration followed by the complete application apply. No credentials fall back to dev, prod or a shared secret file. `argc infra-init <workspace>` performs only the preparation. The supplied `STRIPE_API_KEY` determines the Stripe account/mode independently of the Terraform workspace; setup also preserves and requests `STRIPE_PUBLIC_KEY` for the planned integrated checkout. The complete Terraform graph runs one credential-free compiler during plan, using explicit origins, mode and source projects. It builds unprepared official games or admits the current Builds handed off by this deploy, projects the authored website for cloud delivery, builds the root Start application and the standalone migration, then admits the exact output files. HCL maps original compiler paths to Site/CDN/Public/Premium/Community, creates the API ZIP and owns migration, upload, Function deployment, purge and cleanup. There is no intermediate deployment manifest to reuse and no separate web packaging command.
+
+`argc deploy dev --skip-binaries` deploys current hosted sources without building, uploading or purging desktop installers. Existing installer objects and Terraform identities remain untouched. The command selects the hosted publication dependency graph and does not reuse a desktop `prepared` map; the compiler builds current sources. Its explicit `publish_binaries=false` guard rejects any accidental installer reconciliation.
 
 Build may repeat on every plan. With deterministic output bytes, unchanged configuration and no remote drift, Terraform plans no deployment writes or purges. Content hashes drive uploads and API deployment; failed purges remain retryable. `argc infra-plan <workspace>` performs the same compilation on an initialized workspace with registered mail and saves a private plan/graph for inspection; it makes no cloud writes. Applying a saved plan needs its local artifacts to remain unchanged; `argc deploy` builds the complete desktop matrix before its own current interactive Terraform plan.
 
@@ -209,13 +211,13 @@ Start/Nitro separately in the current macOS Preview when changing that boundary.
 
 ## Project selection and previews
 
-## Steam identity
+## Steam identity and overlay
 
-Desktop Steam identity is optional and enabled only by the process argument
+Desktop Steam integration is optional and enabled only by the process argument
 `--steam`. Steam launch options must include that argument. Application mode
 selects Mini App ID **5475010** or Game App ID **5475020**. Ordinary standalone
 launches do not load Koffi or Steam; cloud and demo compositions have no provider.
-There is no Steam login button or Serakki-account binding in this initial slice.
+There is no Steam login button or Serakki-account binding. Shift+Tab opens Steam's own overlay. The trusted native bridge also exposes exact overlay, Store and Community commands; the Game Menu contains no Steam buttons or availability polling. Activation pauses through the existing Game Menu, which stays open after the overlay closes.
 
 Download **Steamworks SDK 1.65** from the authenticated
 [Valve download page](https://partner.steamgames.com/downloads/list), then run:
@@ -234,8 +236,13 @@ The setup command checks the pinned archive hash and extracts redistributables
 into ignored `.steam/sdk/`. Builds copy prepared SDK bytes into
 `.out/desktop/steam/`, then package them outside ASAR under `resources/steam/`.
 SDK files are optional for ordinary builds; missing files yield an unavailable
-Steam integration when requested. The SDK ABI/interface names in the native
-owner are pinned to this version. No `steam_appid.txt` is generated or shipped:
+Steam integration when requested. Release and deploy with binaries require
+nonempty SDK libraries for macOS, Windows x64 and Linux x64 before changing
+release metadata or clearing previous release outputs. Packaging rechecks those
+staged libraries and the compiled macOS overlay binding before starting any
+release packager; the existing byte comparison verifies their bundled copies.
+The SDK ABI/interface names in the native owner are pinned to this version.
+No `steam_appid.txt` is generated or shipped:
 the host supplies `SteamAppId` for its SDK lifetime and restores it on closure.
 A contradictory inherited App ID is rejected without changing it.
 
@@ -247,16 +254,25 @@ disconnection or closure. Operation failures reject the read as
 `PlatformIdentityError` in the renderer. Offline Steam may still supply a local
 identity; availability is not online authentication or proof of ownership.
 Initialization failure does not block Game/Studio. Callback processing belongs
-to one scoped fiber, stopped before `SteamAPI_Shutdown` and library unload;
+to one scoped manual-dispatch fiber, stopped before `SteamAPI_Shutdown` and library unload;
 normal Electron persistence settlement closes that same process Scope.
 
 Koffi **2.16.3** is deliberately pinned: its npm package contains all target
 N-API prebuilds, including Windows while packaging on Linux. The packager copies
 only its target `.node` outside ASAR, using the selected target platform rather
 than the packaging host. No custom C/C++ addon or per-Electron compilation is
-needed. Supported Steam hosts: macOS arm64/x64, Windows x64, Linux x64/arm64.
-Windows arm64 is explicitly unsupported by this slice. Packaged bytes and actual
-execution on each OS are separate validation evidence.
+needed for the SDK. macOS additionally compiles the narrow Cocoa/Metal surface
+from `electron/main/SteamOverlayView.m` using Xcode Command Line Tools; the
+arm64 dylib is packaged alongside the macOS SDK outside ASAR.
+It is a C ABI graphics binding, not a Node/Electron addon. Supported SDK hosts: macOS arm64, Windows x64, Linux x64/arm64.
+Windows arm64 is explicitly unsupported by the SDK selection; Windows x64 under ARM Windows emulation is still an x64 runtime. Packaged bytes and actual
+execution on each OS are separate validation evidence. Overlay availability is
+read from `IsOverlayEnabled`, which can remain false for several seconds or when
+the user's Steam setting/launch context does not attach the renderer. An SDK
+identity alone does not establish overlay support. Steam launch configuration
+must target the `.app` bundle on macOS; signed/hardened distributions additionally
+need Valve's documented overlay entitlements. Do not ship or hardcode a developer's
+Steam-client library path.
 
 ## Steam marketing capture
 
@@ -486,7 +502,7 @@ build context. Each invocation snapshots the prepared application,
 games, legal documents and packaging sources into the image; no checkout mount or
 Windows installation is needed. Docker caches dependency layers and the two named
 Electron/toolset download volumes. `docker run --rm` bind-mounts only the host
-`.out/release/` as its writable release output. After packaging and verification,
+`.out/release/` and `.out/steam/` as writable distribution outputs. After packaging and verification,
 the same export operation used by native packaging writes the final files there;
 each file replaces its predecessor through a temporary sibling and rename. Docker
 removes the container on exit. Within one edition, native macOS packaging runs
@@ -495,9 +511,9 @@ container. Each platform has a separate internal output directory. All accepted
 packagers settle, including after failure or interruption, before the next mode
 can replace their shared prepared inputs. Separate builds still run sequentially.
 Ordinary `build-desktop` creates unsigned installers without contacting Apple.
-`release` and deploy explicitly select signed and notarized macOS DMGs;
-Windows/Linux artifacts remain unsigned. Packaging does not launch or publish
-applications. The
+`release` and deploy with binaries explicitly select signed and notarized macOS
+DMGs; Windows/Linux artifacts remain unsigned. `deploy --skip-binaries` skips
+desktop packaging entirely. Packaging does not launch or publish applications. The
 [`afterPack` hook](electron/builder/afterPack.mjs) invokes the canonical
 `verify_packaged_steam` operation before signing can change Koffi or Steam native
 bytes. Game and legal payload checks still run against the completed application.
@@ -551,6 +567,13 @@ the final stapled DMG's SHA-256. They survive packaging the next edition and are
 not distribution files.
 Any failure rejects the new artifact instead of exporting an unsigned fallback.
 
+The same accepted DMG submission also supplies a ticket for its nested application.
+Release packaging copies the complete signed `.app` into its separate Steam payload,
+then staples and validates the ticket on that copy and repeats code-signature and
+Gatekeeper verification. The DMG and its source application stay unchanged;
+Steam does not require another build, signature or notarization submission.
+See [Apple's custom notarization workflow](https://developer.apple.com/documentation/security/customizing-the-notarization-workflow).
+
 Use `argc build-desktop --platform macos --project game/serakki --project
 game/serakki-mini` and `argc build-desktop --platform macos --mode mini --project
 game/serakki-mini` for unsigned local macOS installers. `argc release <version>`
@@ -603,15 +626,46 @@ release runs. Individual `build-desktop` runs replace only their selected editio
 platform files. Optional ARM packages remain explicit commands outside the primary
 release matrix.
 
+The same release and deploy-with-binaries run also exports complete verified Steam
+payloads, before the disposable Windows/Linux packaging container exits:
+
+```text
+.out/steam/
+  mini/
+    windows/Serakki Mini.exe
+    macos/Serakki Mini.app/
+    linux/serakki-mini
+  game/
+    windows/Serakki.exe
+    macos/Serakki.app/
+    linux/serakki
+```
+
+These are launch targets inside complete application trees, not a list of files to
+copy alone. Windows/Linux roots contain all unpacked dependencies and resources;
+macOS roots contain the entire signed, notarized and stapled bundle. All Steam
+launch options pass `--steam`. The compiled application mode selects the export
+edition and App ID; installed environment values do not select them.
+
+Release clears only `.out/steam/game/` and `.out/steam/mini/`, preserving unrelated
+diagnostics beside them. Each payload is copied into a pending directory before
+publication. Windows/Linux compare the complete tree; macOS preserves the exact
+signed resource seal and verifies the complete bundle after ticket attachment.
+Failure removes that pending
+copy and stops release. As with installers, a failed matrix may leave partial output:
+use only a fully successful run. Ordinary unsigned builds and previews do not export
+Steam payloads. Export does not upload to Steam, activate a build or start Valve review;
+the SteamPipe configuration owns that separate operation.
+
 Actual installation, application launch and gameplay smoke are separate validation
 of the produced bytes; packaging success does not claim runtime proof. macOS
-release packaging requires signing and notarization. `argc deploy dev` always runs the same complete signed desktop build
+release packaging requires signing and notarization. By default `argc deploy dev` runs the same complete signed desktop build
 recipe before Terraform builds/publishes current hosted content and these fresh
 installers for both editions. Existing local files never replace this fresh build.
 Terraform compares their SHA-256 and acknowledged remote identity, replaces
 changed files at the same URLs without requiring a version bump, repairs remote
 drift and requests exact CDN purges. Any build/admission failure stops deployment.
-Keep the local files unchanged through apply.
+Keep the local files unchanged through apply. Use `--skip-binaries` for a hosted-only deployment that retains existing installers.
 See [`infra/README.md`](infra/README.md#desktop-installers) for publication details.
 
 [`changelog/README.md`](changelog/README.md) owns release notes;

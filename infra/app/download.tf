@@ -1,3 +1,10 @@
+variable "publish_binaries" {
+  description = "Require local installers for normal deployment; false is valid only with hosted publication targets."
+  type        = bool
+  default     = true
+  nullable    = false
+}
+
 locals {
   download_names = {
     for channel, edition in { public = "serakki-mini", premium = "serakki" } : channel => [
@@ -10,7 +17,7 @@ locals {
     for channel, names in local.download_names : channel => {
       for name in names : name => {
         source = ".out/release/${name}"
-        sha256 = filesha256("${local.source_directory}/.out/release/${name}")
+        sha256 = var.publish_binaries ? filesha256("${local.source_directory}/.out/release/${name}") : sha256("")
       }
     }
   }
@@ -29,6 +36,10 @@ resource "s3sync_files" "download_public" {
   concurrency = 2
   lifecycle {
     precondition {
+      condition     = var.publish_binaries
+      error_message = "Skipping binaries requires the hosted-only targets selected by argc deploy --skip-binaries."
+    }
+    precondition {
       condition     = alltrue([for file in values(local.download_files.public) : file.sha256 != sha256("")])
       error_message = "Mini installers must be nonempty; run argc deploy for the target workspace."
     }
@@ -43,6 +54,10 @@ resource "s3sync_files" "download_premium" {
   files       = local.download_files.premium
   concurrency = 2
   lifecycle {
+    precondition {
+      condition     = var.publish_binaries
+      error_message = "Skipping binaries requires the hosted-only targets selected by argc deploy --skip-binaries."
+    }
     precondition {
       condition     = alltrue([for file in values(local.download_files.premium) : file.sha256 != sha256("")])
       error_message = "Serakki installers must be nonempty; run argc deploy for the target workspace."

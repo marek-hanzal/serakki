@@ -11,13 +11,17 @@ export const createBuildHarnessFn = async () => {
 	const runFn = (command: string, env: NodeJS.ProcessEnv = {}, args: string[] = []) =>
 		execFileFn(
 			"bash",
-			command.endsWith("_artifacts")
+			command.endsWith("_artifacts") || command === "package_desktop"
 				? [
 						"-c",
-						'source ./Argcfile.sh; prepare_package; "$@"',
+						command === "package_desktop"
+							? 'source ./Argcfile.sh; "$@"'
+							: 'source ./Argcfile.sh; prepare_package; "$@"',
 						"--",
 						command,
-						...(command === "package_macos_artifacts"
+						...(args.length ||
+						command === "package_macos_artifacts" ||
+						command === "package_desktop"
 							? args
 							: [
 									"x64",
@@ -102,8 +106,14 @@ esac
 	await writeFn(
 		"bin/xcrun",
 		`#!/usr/bin/env bash
+if [[ "$1" == clang ]]; then printf 'overlay surface fixture' > "\${!#}"; exit 0; fi
 case "$1 $2" in
-  'notarytool history'|'stapler staple'|'stapler validate') exit 0 ;;
+  'notarytool history'|'stapler validate') exit 0 ;;
+  'stapler staple')
+    if [[ "$3" == *.app ]]; then
+      if [[ -n "\${FAIL_APP_STAPLE:-}" ]]; then echo 'App ticket attachment failed' >&2; exit 9; fi
+      printf ticket > "$3/Contents/fixture-notary-ticket"
+    fi ;;
   'notarytool submit') printf '{"id":"fixture-submission","status":"%s"}\\n' "\${NOTARY_STATUS:-Accepted}" ;;
   'notarytool log') printf '{"issues":null}\\n' > "\${!#}" ;;
   *) exit 1 ;;
@@ -120,6 +130,15 @@ esac
 			`node_modules/koffi/build/koffi/${target}/koffi.node`,
 			`native fixture ${target}`,
 		);
+	for (const library of [
+		"osx/libsteam_api.dylib",
+		"win64/steam_api64.dll",
+		"linux64/libsteam_api.so",
+	]) {
+		await writeFn(`.steam/sdk/redistributable_bin/${library}`, "Steam SDK fixture");
+		await writeFn(`.out/desktop/steam/${library}`, "Steam SDK fixture");
+	}
+	await writeFn(".out/desktop/steam/osx/libserakki_overlay.dylib", "overlay surface fixture");
 	await writeFn("EULA.md", "license bytes");
 	await writeFn("PRIVACY.md", "privacy bytes");
 	await writeFn("game/serakki/game.json", '{"meta":{"id":"serakki"}}');
@@ -218,10 +237,12 @@ else exit 1; fi
 printf '%s\\n' "$@" > package-arguments
 output=.out/desktop/release
 product_name=Serakki
+linux_executable=serakki
 for argument in "$@"; do
   case "$argument" in
     --config.directories.output=*) output="\${argument#--config.directories.output=}" ;;
     --config.productName=*) product_name="\${argument#--config.productName=}" ;;
+    --config.linux.executableName=*) linux_executable="\${argument#--config.linux.executableName=}" ;;
   esac
 done
 case "$*" in
@@ -231,14 +252,20 @@ case "$*" in
   *) destination="$output/mac-arm64/$product_name.app/Contents/Resources" ;;
 esac
 mkdir -p "$destination/licenses"
+if [[ -d .out/desktop/steam ]]; then cp -R .out/desktop/steam "$destination/steam"; fi
 native="node_modules/koffi/build/koffi/\${SERAKKI_PACKAGE_PLATFORM}_x64/koffi.node"
 if [[ "$*" == *--mac* ]]; then native=node_modules/koffi/build/koffi/darwin_arm64/koffi.node; fi
 mkdir -p "$destination/app.asar.unpacked/$(dirname "$native")"
 cp "$native" "$destination/app.asar.unpacked/$native"
 case "$*" in
   *--dir*) ;;
-  *--linux*) printf artifact > "$output/fixture.AppImage" ;;
-  *--win*) printf artifact > "$output/fixture.exe" ;;
+  *--linux*)
+    printf artifact > "$output/fixture.AppImage"
+    printf executable > "$destination/../$linux_executable"
+    chmod +x "$destination/../$linux_executable" ;;
+  *--win*)
+    printf artifact > "$output/fixture.exe"
+    printf executable > "$destination/../$product_name.exe" ;;
   *) printf artifact > "$output/fixture.dmg" ;;
 esac
 if [[ -f .out/desktop/game/default/pack.json ]]; then cp -R .out/desktop/game "$destination/"; fi
@@ -253,6 +280,8 @@ if [[ "$*" == *--mac* ]]; then
   printf executable > "$destination/../MacOS/$product_name"
   chmod +x "$destination/../MacOS/$product_name"
   touch "$destination/app.asar"
+  mkdir -p "$destination/../_CodeSignature"
+  printf 'signed resource seal' > "$destination/../_CodeSignature/CodeResources"
 fi
 if [[ -n "\${TAMPER_GAME:-}" ]]; then printf changed >> "$destination/game/additional/serakki-mini/a.avif"; fi
 if [[ -n "\${EXTRA_GAME:-}" ]]; then printf stale > "$destination/game/stale.json"; fi

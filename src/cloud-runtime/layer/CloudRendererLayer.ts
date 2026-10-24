@@ -1,3 +1,4 @@
+import { NoPlatformOverlayLayer } from "~/platform-overlay/layer/NoPlatformOverlayLayer";
 import { Effect, Layer } from "effect";
 import * as AtomRegistry from "effect/reactivity/AtomRegistry";
 import { RendererAtomRegistry } from "~/application-runtime/atom/RendererAtomRegistry";
@@ -19,6 +20,7 @@ import { NoPlatformIdentityLayer } from "~/platform-identity/layer/NoPlatformIde
 
 const BrowserHostLayer = Layer.mergeAll(
 	NoPlatformIdentityLayer,
+	NoPlatformOverlayLayer,
 	Layer.succeed(ApplicationDiagnostics, {
 		writeApplicationLogFx: () => Effect.void,
 		writeDiagnosticRecordFx: () => Effect.void,

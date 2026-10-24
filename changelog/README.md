@@ -25,7 +25,7 @@ without version/tag changes. Existing changelogs must already be committed.
 Release writes package/lock versions and every tracked project's Serakki writer
 stamp, then commits those files and the changelog using its unchanged text. An
 unchanged retry adds no commit. It creates or verifies the local immutable tag,
-then builds all ten primary Serakki/Mini installers and archives into `.out/release/`.
+then builds all six primary Serakki/Mini installers into `.out/release/`.
 The command performs no push, Actions dispatch or remote publication. Its success
 means the complete artifact set is ready; failed builds retain the local commit/tag
 for retry. Do not repeat the product name/version as a Markdown headline.

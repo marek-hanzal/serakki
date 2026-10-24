@@ -524,7 +524,7 @@ module.exports = {
 			severity: "error",
 			from: {
 				path: "^(?:src|electron)(?:/|$)",
-				pathNot: "^electron/main/createSteamPlatformIdentityFx[.]ts$",
+				pathNot: "^electron/main/(createSteamPlatformFx|attachSteamOverlaySurfaceFx)[.]ts$",
 			},
 			to: {
 				path: "^node_modules/koffi(?:/|$)",

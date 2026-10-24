@@ -40,7 +40,7 @@ beforeEach(async () => {
 	await writeFile(
 		join(repository, "package-lock.json"),
 		JSON.stringify({
-			version: packageVersion,
+			lockfileVersion: 4,
 			packages: {
 				"": {
 					version: packageVersion,

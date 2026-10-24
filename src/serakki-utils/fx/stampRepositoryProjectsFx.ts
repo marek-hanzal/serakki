@@ -8,7 +8,7 @@ const PackageVersionSchema = z.looseObject({
 	version: SerakkiVersionSchema,
 });
 const PackageLockVersionSchema = z.looseObject({
-	version: SerakkiVersionSchema,
+	version: SerakkiVersionSchema.optional(),
 	packages: z.looseObject({
 		"": PackageVersionSchema,
 	}),
@@ -41,7 +41,7 @@ export const stampRepositoryProjectsFx = Effect.fn("stampRepositoryProjectsFx")(
 		PackageLockVersionSchema.parse(JSON.parse(lockSource)),
 	);
 	if (
-		packageLock.version !== packageManifest.version ||
+		(packageLock.version !== undefined && packageLock.version !== packageManifest.version) ||
 		packageLock.packages[""].version !== packageManifest.version
 	) {
 		return yield* Effect.fail(

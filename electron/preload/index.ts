@@ -55,6 +55,11 @@ ipcRenderer.on(SerakkiElectronApi.channels.beforeClose, async () => {
 });
 
 const api: SerakkiElectronApi.Api = {
+	overlay: {
+		readFn: () => ipcRenderer.invoke(SerakkiElectronApi.channels.overlayRead),
+		openFn: (destination) =>
+			ipcRenderer.invoke(SerakkiElectronApi.channels.overlayOpen, destination),
+	},
 	platform: {
 		readFn: () => ipcRenderer.invoke(SerakkiElectronApi.channels.platformRead),
 	},

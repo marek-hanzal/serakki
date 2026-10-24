@@ -247,8 +247,19 @@ export const createReleaseRequestHarnessFn = (
 		}
 		await writeFile(
 			join(root, ".gitignore"),
-			"bin/\n.mock/\n.out/\norigin.git/\ngame/local-only/\n",
+			"bin/\n.mock/\n.out/\n.steam/sdk/\norigin.git/\ngame/local-only/\n",
 		);
+		for (const library of [
+			"osx/libsteam_api.dylib",
+			"win64/steam_api64.dll",
+			"linux64/libsteam_api.so",
+		]) {
+			const path = join(root, ".steam/sdk/redistributable_bin", library);
+			await mkdir(join(path, ".."), {
+				recursive: true,
+			});
+			await writeFile(path, "Steam SDK fixture");
+		}
 		for (const tag of [
 			"v1.2.3",
 			"v1.2.3-dev.1",

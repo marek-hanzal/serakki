@@ -27,6 +27,9 @@ if (tool === "argc" && args[0] === "--argc-eval") {
 	});
 	// Infrastructure scenarios isolate setup and publication from platform packaging.
 	process.stdout.write(
+		"build_steam_overlay_surface() { mkdir -p .out/desktop/steam/osx; printf fixture > .out/desktop/steam/osx/libserakki_overlay.dylib; }\n",
+	);
+	process.stdout.write(
 		"build_release_artifacts() { argc build-desktop --mode game --project game/serakki --project game/serakki-mini || return $?; argc build-desktop --mode mini --project game/serakki-mini; }\n",
 	);
 	process.stdout.write(result.stdout ?? "");
@@ -151,6 +154,8 @@ const names = [
 	"TF_CLI_ARGS_apply",
 	"TF_DATA_DIR",
 	"TF_VAR_build_environment",
+	"TF_VAR_publish_binaries",
+	"TF_VAR_prepared",
 	"TF_VAR_state_zone_id",
 	"TF_VAR_stripe",
 	"TF_VAR_stripe_public",
