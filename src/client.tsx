@@ -10,6 +10,8 @@ import { RendererAtomRegistry } from "~/application-runtime/atom/RendererAtomReg
 void Effect.runPromise(
 	mountBrowserDocumentFx(
 		Effect.gen(function* () {
+			document.documentElement.dataset.host =
+				window.serakki === undefined ? "browser" : "desktop";
 			yield* Effect.addFinalizer(() =>
 				Effect.gen(function* () {
 					const router = yield* Effect.promise(async () => getRouterInstance());

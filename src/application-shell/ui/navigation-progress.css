@@ -47,3 +47,11 @@
 ::view-transition-new(serakki-navigation-progress) {
 	animation: none;
 }
+
+/* Hide both live progress and captured progress outside the native Studio surface. */
+:root[data-host="desktop"]:not(:has([data-ui="StudioShell"])) [data-ui="NavigationProgress"],
+:root[data-host="desktop"]:not(:has([data-ui="StudioShell"]))::view-transition-group(
+	serakki-navigation-progress
+) {
+	display: none;
+}
