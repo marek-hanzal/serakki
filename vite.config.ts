@@ -21,6 +21,8 @@ export default defineConfig(({ command }) => {
 	);
 	const clientOutput = `${output}/${cloud ? "client" : "public"}`;
 	return {
+		// Other Vite entrypoints may run alongside Start without replacing its optimized dependencies.
+		cacheDir: fileURLToPath(new URL("./.out/cache/vite-start", import.meta.url)),
 		base:
 			command === "serve"
 				? "/"

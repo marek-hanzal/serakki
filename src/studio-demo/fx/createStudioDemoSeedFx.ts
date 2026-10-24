@@ -16,6 +16,18 @@ export const createStudioDemoSeedFx = Effect.fn("createStudioDemoSeedFx")(functi
 		expectedProjectId: websitePlayground.projectId,
 	});
 	const config = pack.config;
+	// The compiled demo has one visual body; both temporary authoring roles use those exact bytes.
+	const resources = pack.resources.map((resource) =>
+		resource.type === "artwork" || resource.type === "image"
+			? {
+					...resource,
+					pack: {
+						size: resource.size,
+						version: resource.version,
+					},
+				}
+			: resource,
+	);
 	const project = yield* Effect.try({
 		try: () =>
 			ProjectPayloadSchema.parse({
@@ -26,7 +38,7 @@ export const createStudioDemoSeedFx = Effect.fn("createStudioDemoSeedFx")(functi
 				updatedAtMs: 0,
 				revision: pack.projectRevision,
 				config,
-				resources: pack.resources,
+				resources,
 			}),
 		catch: (cause) =>
 			new ProjectRepositoryError({
@@ -39,15 +51,23 @@ export const createStudioDemoSeedFx = Effect.fn("createStudioDemoSeedFx")(functi
 		projects: [
 			project,
 		],
-		resources: pack.resources.map((resource) => ({
-			identity: {
-				projectId: project.projectId,
-				resourceUid: resource.uid,
-				version: resource.version,
-			},
-			source: {
+		resources: resources.map((resource) => {
+			const source = {
 				url: readHostedResourceUrlFn(websitePlayground.packUrl, resource),
-			},
-		})),
+			};
+			return {
+				identity: {
+					projectId: project.projectId,
+					resourceUid: resource.uid,
+					version: resource.version,
+				},
+				source,
+				...(resource.pack === undefined
+					? {}
+					: {
+							pack: source,
+						}),
+			};
+		}),
 	} satisfies createMemoryProjectRepositoryFx.Props;
 });

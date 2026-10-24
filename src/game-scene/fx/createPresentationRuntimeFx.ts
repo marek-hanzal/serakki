@@ -78,6 +78,9 @@ export const createPresentationRuntimeFx = Effect.fn("createPresentationRuntimeF
 				for (const previous of new Set(slots.map((slot) => activeBySlot.get(slot)))) {
 					if (previous !== undefined) yield* retireFx(previous, slots);
 				}
+				// Retirement can synchronously destroy a claimed actor or close this owner.
+				// Never publish requests whose animator can no longer complete them.
+				if (closed || claims.some(({ actor }) => actor.container.destroyed)) return null;
 				const generation = ++nextGeneration;
 				const request: ActiveActorRequest = {
 					actors: claims.map(({ actor }) => actor),

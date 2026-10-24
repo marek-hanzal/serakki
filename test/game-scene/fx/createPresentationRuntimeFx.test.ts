@@ -211,11 +211,11 @@ describe("scene presentation requests", () => {
 		expect(actor.lifecycleLayer.scale.x).toBe(1);
 	});
 
-	it("restores a canceled crossfade before an autofill flight", () => {
+	it("retires an outgoing actor during lifecycle takeover and leaves its replacement usable", () => {
 		const scene = harness();
 		const actor = scene.createActor("runtime:autofill");
-		const completed = vi.fn();
 		const outgoing = scene.createActor("runtime:outgoing");
+		const completed = vi.fn(() => outgoing.container.destroy());
 		Effect.runSync(
 			scene.presentation.crossfadeFx({
 				incoming: actor,
@@ -225,7 +225,13 @@ describe("scene presentation requests", () => {
 		);
 		scene.tweens[0]?.updateFn(0.4);
 		scene.tweens[1]?.updateFn(0.4);
-		Effect.runSync(scene.presentation.cancelActorFx(actor));
+		Effect.runSync(
+			scene.presentation.disappearFx({
+				actor: outgoing,
+			}),
+		);
+		expect(outgoing.container.destroyed).toBe(true);
+		expect(Effect.runSync(scene.presentation.isSettledFx)).toBe(true);
 		const target = {
 			x: 100,
 			y: 0,

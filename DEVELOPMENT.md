@@ -93,7 +93,9 @@ Vite development server at https://serakki.localhost:1355. Source and stylesheet
 edits update through HMR without compiling the production application. Auth and
 protected pages use the same deployed dev runtime configuration as `preview-web`.
 The dev server uses same-origin module URLs and its own `.out/web-dev` output,
-so prepared application documents cannot shadow source routes. Generated `.out`
+so prepared application documents cannot shadow source routes. Its isolated
+`.out/cache/vite-start` dependency cache keeps concurrent Vite tools from replacing
+the application's optimized dependencies. Generated `.out`
 and `.output` files do not trigger source-page reloads.
 Website preparation and the HTTPS proxy receive no runtime credentials; only the
 application child loads them. Restart this command after changing authored
@@ -206,6 +208,29 @@ small test entry delegates directly to the public MCP handler; verify compiled
 Start/Nitro separately in the current macOS Preview when changing that boundary.
 
 ## Project selection and previews
+
+Local Steam Mini marketing capture uses `argc steam-capture`,
+`argc steam-capture-check` and `argc steam-export <recording.webm>` for the About
+sequence. Trailer source clips use `argc steam-stock-export <recording.webm>`;
+`argc steam-stock-review` exports the latest verified takes and rebuilds their
+local review gallery. `argc steam-trailer [timeline]` renders the reusable opening
+trailer edit; the default is `.steam/serakki-mini/capture/intro-v05.json`, the
+current single cut with complete interaction payoffs and alternating environments.
+`argc steam-trailer-audio [mix]` adds the selected full Serakki music and
+frame-anchored SFX from `.steam/serakki-mini/capture/intro-v05-audio.json`,
+keeping that admitted visual master's video stream unchanged. Audio diagnostics
+and intermediate PCM stay in `.out/steam-mini/audio/`; the review MP4 is separate.
+Earlier timelines remain available for comparison.
+`argc steam-graphics` rebuilds Mini's layered garden/mine/observatory Store/Library set
+and native icons from SHA256-bound source art and `capture/capsules.json`.
+The local gallery is `assets/graphics.html`; intermediate SVGs, size/crop previews
+and export receipts stay under `.out/steam-mini/capsules/mini-v02/`.
+For native gallery shots, build the Mini Mac Preview, then use `argc steam-preview`
+and `argc steam-gallery` for room presets, then `argc steam-gallery-export` for
+the selected 16:9 exports, as documented in the same guide.
+See [the recorder guide](.steam/serakki-mini/capture/README.md) for the staged three-part sequence,
+canonical runtime boundary, output formats and proof. It is separate from the
+shipped application and never publishes Steam content.
 
 Application builds, `dev` and `check` select their immutable mode with
 `--mode game|mini` (default `game`). Mode never selects a project. Native content
