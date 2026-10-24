@@ -24,12 +24,14 @@ import type { WindowModeControllerOwnership } from "./window/createWindowModeCon
 import { requestApplicationHardResetFx } from "./requestApplicationHardResetFx";
 import { exportDiagnosticsBundleFx } from "./diagnostics/exportDiagnosticsBundleFx";
 import { createSystemTickClockFx } from "./createSystemTickClockFx";
+import type { PlatformIdentity } from "~/platform-identity/service/PlatformIdentity";
 
 let registered = false;
 const maxClipboardTextLength = 65_536;
 
 export namespace registerSerakkiElectronIpcFx {
 	export interface Props {
+		readonly platformIdentity: PlatformIdentity;
 		readonly captureClientFn: (sender: WebContents) => NativeClientAdmission;
 		readonly saves: FilesystemGameSaveFiles;
 		readonly trustedRenderer: TrustedRenderer;
@@ -43,6 +45,7 @@ export namespace registerSerakkiElectronIpcFx {
 /** Registers the narrow Serakki Electron capabilities exposed through preload. */
 export const registerSerakkiElectronIpcFx = Effect.fn("registerSerakkiElectronIpcFx")(
 	({
+		platformIdentity,
 		captureClientFn,
 		saves,
 		trustedRenderer,
@@ -75,6 +78,9 @@ export const registerSerakkiElectronIpcFx = Effect.fn("registerSerakkiElectronIp
 							.pipe(Effect.andThen(operation)),
 					);
 
+				ipcMain.handle(SerakkiElectronApi.channels.platformRead, (event) =>
+					runAuthorizedFn(event, platformIdentity.readFx),
+				);
 				ipcMain.handle(SerakkiElectronApi.channels.tickTimeRead, (event) =>
 					runAuthorizedFn(event, tickClock.readTimeFx),
 				);
@@ -204,6 +210,7 @@ export const registerSerakkiElectronIpcFx = Effect.fn("registerSerakkiElectronIp
 
 				const cleanupFn = () => {
 					for (const channel of [
+						SerakkiElectronApi.channels.platformRead,
 						SerakkiElectronApi.channels.clipboardWriteText,
 						SerakkiElectronApi.channels.localizationPreferredLanguagesRead,
 						SerakkiElectronApi.channels.directorySelectImportFile,

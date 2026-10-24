@@ -520,6 +520,17 @@ module.exports = {
 			},
 		},
 		{
+			name: "steam-ffi-belongs-to-native-host",
+			severity: "error",
+			from: {
+				path: "^(?:src|electron)(?:/|$)",
+				pathNot: "^electron/main/createSteamPlatformIdentityFx[.]ts$",
+			},
+			to: {
+				path: "^node_modules/koffi(?:/|$)",
+			},
+		},
+		{
 			name: "electron-preload-is-transport-only",
 			comment:
 				"Preload exposes the IPC bridge; application and backend capabilities are composed by their process owners instead of executing inside that privileged bridge.",

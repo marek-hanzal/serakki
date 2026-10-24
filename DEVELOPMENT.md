@@ -209,6 +209,57 @@ Start/Nitro separately in the current macOS Preview when changing that boundary.
 
 ## Project selection and previews
 
+## Steam identity
+
+Desktop Steam identity is optional and enabled only by the process argument
+`--steam`. Steam launch options must include that argument. Application mode
+selects Mini App ID **5475010** or Game App ID **5475020**. Ordinary standalone
+launches do not load Koffi or Steam; cloud and demo compositions have no provider.
+There is no Steam login button or Serakki-account binding in this initial slice.
+
+Download **Steamworks SDK 1.65** from the authenticated
+[Valve download page](https://partner.steamgames.com/downloads/list), then run:
+
+```sh
+argc steam-sdk /absolute/path/steamworks_sdk_165.zip
+argc build-macos --mode mini --project game/serakki-mini
+argc preview-macos --app '.out/preview/macos/mini/mac-arm64/Serakki Mini Preview.app' --steam
+```
+
+For an isolated preview, add `--data-root /absolute/test/data --port 32342`;
+the explicit port also selects a separate process and bypasses the normal
+single-instance handoff.
+
+The setup command checks the pinned archive hash and extracts redistributables
+into ignored `.steam/sdk/`. Builds copy prepared SDK bytes into
+`.out/desktop/steam/`, then package them outside ASAR under `resources/steam/`.
+SDK files are optional for ordinary builds; missing files yield an unavailable
+Steam integration when requested. The SDK ABI/interface names in the native
+owner are pinned to this version. No `steam_appid.txt` is generated or shipped:
+the host supplies `SteamAppId` for its SDK lifetime and restores it on closure.
+A contradictory inherited App ID is rejected without changing it.
+
+[`PlatformIdentity`](src/platform-identity/service/PlatformIdentity.ts) provides
+`readFx`; the trusted native bridge exposes `window.serakki.platform.readFn()`.
+`ready` carries the provider and exact decimal user ID/name; `absent` means no
+provider selected; `unavailable` records unsupported platform, initialization,
+disconnection or closure. Operation failures reject the read as
+`PlatformIdentityError` in the renderer. Offline Steam may still supply a local
+identity; availability is not online authentication or proof of ownership.
+Initialization failure does not block Game/Studio. Callback processing belongs
+to one scoped fiber, stopped before `SteamAPI_Shutdown` and library unload;
+normal Electron persistence settlement closes that same process Scope.
+
+Koffi **2.16.3** is deliberately pinned: its npm package contains all target
+N-API prebuilds, including Windows while packaging on Linux. The packager copies
+only its target `.node` outside ASAR, using the selected target platform rather
+than the packaging host. No custom C/C++ addon or per-Electron compilation is
+needed. Supported Steam hosts: macOS arm64/x64, Windows x64, Linux x64/arm64.
+Windows arm64 is explicitly unsupported by this slice. Packaged bytes and actual
+execution on each OS are separate validation evidence.
+
+## Steam marketing capture
+
 Local Steam Mini marketing capture uses `argc steam-capture`,
 `argc steam-capture-check` and `argc steam-export <recording.webm>` for the About
 sequence. Trailer source clips use `argc steam-stock-export <recording.webm>`;

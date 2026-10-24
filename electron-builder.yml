@@ -1,6 +1,8 @@
 appId: dev.serakki.game
 productName: Serakki
 asar: true
+asarUnpack:
+  - node_modules/koffi/build/**/*
 npmRebuild: true
 beforeBuild: ./electron/builder/beforeBuild.mjs
 electronLanguages:
@@ -17,6 +19,13 @@ directories:
 files:
   - '!node_modules/**/*'
   - package.json
+  - from: node_modules/koffi
+    to: node_modules/koffi
+    filter:
+      - index.js
+      - package.json
+      - LICENSE.txt
+      - build/koffi/${env.SERAKKI_PACKAGE_PLATFORM}_${arch}/koffi.node
   - from: node_modules/fflate
     to: node_modules/fflate
     filter:
@@ -38,6 +47,12 @@ files:
     filter:
       - '**/*'
 extraResources:
+  - from: .out/desktop/steam
+    to: steam
+    filter:
+      - '**/*.dll'
+      - '**/*.dylib'
+      - '**/*.so'
   - from: .output/public/licenses
     to: licenses
     filter:

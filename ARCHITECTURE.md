@@ -54,6 +54,24 @@ The executable details are in [`.dependency-cruiser.cjs`](.dependency-cruiser.cj
 
 ## Process and runtime roots
 
+Optional storefront identity belongs to [`PlatformIdentity`](src/platform-identity/service/PlatformIdentity.ts).
+The Electron host selects Steam only with `--steam`; its application mode selects
+App ID 5475010 (Mini) or 5475020 (Game). [`createSteamPlatformIdentityFx`](electron/main/createSteamPlatformIdentityFx.ts)
+owns the SDK library, initialization, callback fiber and shutdown in the existing
+process Scope. Renderer documents borrow only validated identity reads through
+the trusted preload bridge. Cloud and public/demo renderer Layers explicitly
+provide [`NoPlatformIdentityLayer`](src/platform-identity/layer/NoPlatformIdentityLayer.ts).
+No provider means `absent`; unsupported, initialization, disconnected and closed
+states mean `unavailable`; a read or callback failure is `PlatformIdentityError`.
+Identity is read from the SDK on demand, never persisted or cached as an account.
+Closing the Scope stops callbacks before shutdown/unload, and retired reads cannot
+call the library. One native host owns one SDK Scope; any later initialization
+must follow its closure. A replacement provider implements this same read
+capability and changes host composition, without engine/provider conditionals.
+This boundary grants no account access and changes no saves, entitlements, DRM,
+overlay, achievements or synchronization policy. SDK setup and target packaging
+belong to [`DEVELOPMENT.md`](DEVELOPMENT.md#steam-identity).
+
 Each physical process has one Effect execution root:
 
 ```text

@@ -2,6 +2,7 @@ import { Effect, Layer } from "effect";
 import { ApplicationDiagnostics } from "~/application-diagnostics/service/ApplicationDiagnostics";
 import type { ApplicationLogRecordSchema } from "~/application-diagnostics/schema/ApplicationLogRecordSchema";
 import type { DiagnosticRecordSchema } from "~/application-diagnostics/schema/DiagnosticRecordSchema";
+import { NoPlatformIdentityLayer } from "~/platform-identity/layer/NoPlatformIdentityLayer";
 
 const writeBrowserDiagnosticFx = (
 	record: ApplicationLogRecordSchema.Type | DiagnosticRecordSchema.Type,
@@ -12,7 +13,10 @@ const writeBrowserDiagnosticFx = (
 	});
 
 /** Every public/demo document installs this browser diagnostics capability in its own renderer. */
-export const WebsiteRendererLayer = Layer.succeed(ApplicationDiagnostics, {
-	writeApplicationLogFx: writeBrowserDiagnosticFx,
-	writeDiagnosticRecordFx: writeBrowserDiagnosticFx,
-});
+export const WebsiteRendererLayer = Layer.merge(
+	NoPlatformIdentityLayer,
+	Layer.succeed(ApplicationDiagnostics, {
+		writeApplicationLogFx: writeBrowserDiagnosticFx,
+		writeDiagnosticRecordFx: writeBrowserDiagnosticFx,
+	}),
+);

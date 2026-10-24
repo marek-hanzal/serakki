@@ -30,6 +30,8 @@ import { ApplicationDiagnostics } from "~/application-diagnostics/service/Applic
 import { createHttpApplicationDiagnosticsFx } from "~/application-diagnostics/fx/createHttpApplicationDiagnosticsFx";
 import { GameIncidentStorage } from "~/installed-game/service/GameIncidentStorage";
 import { createHttpGameIncidentStorageFx } from "~/installed-game/fx/createHttpGameIncidentStorageFx";
+import { PlatformIdentity } from "~/platform-identity/service/PlatformIdentity";
+import { createElectronPlatformIdentityFx } from "~/platform-identity/fx/createElectronPlatformIdentityFx";
 
 const DesktopDiagnosticsLayer = Layer.unwrap(
 	Effect.gen(function* () {
@@ -43,6 +45,10 @@ const DesktopDiagnosticsLayer = Layer.unwrap(
 
 // Every native getter runs after host acquisition, never while modules or command Atoms load.
 const NativeHostLayer = Layer.mergeAll(
+	Layer.effect(
+		PlatformIdentity,
+		createElectronPlatformIdentityFx(() => window.serakki.platform),
+	),
 	Layer.succeed(AtomRegistry.AtomRegistry, RendererAtomRegistry),
 	Layer.effect(
 		TickClockFx,

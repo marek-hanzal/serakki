@@ -28,5 +28,7 @@
 !.out/desktop/legal/**
 !.out/desktop/game/
 !.out/desktop/game/**
+!.out/desktop/steam/
+!.out/desktop/steam/**
 !.output/
 !.output/**

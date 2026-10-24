@@ -24,6 +24,7 @@ export default defineConfig({
 			rollupOptions: {
 				preserveEntrySignatures: "strict",
 				external: [
+					"koffi",
 					"fflate",
 					/^@jsquash\//,
 					"@resvg/resvg-wasm",

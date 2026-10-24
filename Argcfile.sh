@@ -85,6 +85,11 @@ compile_desktop() (
 	node --check .out/desktop/build/main/index.js || return $?
 	mkdir -p .out/desktop/legal
 	cp EULA.md PRIVACY.md .out/desktop/legal/
+	rm -rf .out/desktop/steam
+	mkdir -p .out/desktop/steam
+	if [[ -d .steam/sdk/redistributable_bin ]]; then
+		cp -R .steam/sdk/redistributable_bin/. .out/desktop/steam/
+	fi
 )
 
 build_desktop() {
@@ -160,10 +165,22 @@ verify_macos_application() {
 	packaged_asar="$application/Contents/Resources/app.asar"
 	"$packaged_cli" --version | grep -F "$version" || return $?
 	verify_packaged_games "$application/Contents/Resources/game" || return $?
+	verify_packaged_steam "$application/Contents/Resources" darwin arm64 || return $?
 	if grep -aEq '"[^"]+\.js\.map"' "$packaged_asar"; then
 		echo "Packaged application contains JavaScript source maps." >&2
 		return 1
 	fi
+}
+
+verify_packaged_steam() {
+	local resources="$1" platform="$2" architecture="$3" file native
+	native="node_modules/koffi/build/koffi/${platform}_${architecture}/koffi.node"
+	cmp "$native" "$resources/app.asar.unpacked/$native" || return $?
+	for file in .out/desktop/steam/*.dll .out/desktop/steam/*/*.dll \
+		.out/desktop/steam/*/*.dylib .out/desktop/steam/*/*.so; do
+		[[ -f "$file" ]] || continue
+		cmp "$file" "$resources/steam/${file#.out/desktop/steam/}" || return $?
+	done
 }
 
 export_release_artifacts() (
@@ -197,12 +214,20 @@ desktop_display_name() {
 }
 
 run_desktop_packager() {
-	local runtime identity display_name linux_executable=serakki
+	local runtime identity display_name argument package_platform linux_executable=serakki
+	for argument in "$@"; do
+		case "$argument" in
+			--mac) package_platform=darwin ;;
+			--win) package_platform=win32 ;;
+			--linux) package_platform=linux ;;
+		esac
+	done
+	[[ -n "${package_platform:-}" ]] || { echo 'Select one packaging platform.' >&2; return 2; }
 	runtime=$(compiled_desktop_mode) || return $?
 	identity="dev.serakki.$runtime"
 	display_name=$(desktop_display_name "$runtime") || return $?
 	if [[ "$runtime" == mini ]]; then linux_executable=serakki-mini; fi
-	electron-builder \
+	SERAKKI_PACKAGE_PLATFORM="$package_platform" electron-builder \
 		--config electron-builder.yml \
 		--config.appId="$identity" \
 		--config.productName="$display_name" \
@@ -236,6 +261,7 @@ package_windows_artifacts() {
 		"--$architecture" \
 		--publish never || return $?
 	verify_packaged_games "$output/$unpacked/resources/game" || return $?
+	verify_packaged_steam "$output/$unpacked/resources" win32 "$architecture" || return $?
 	export_release_artifacts windows "$architecture" "$output" exe
 }
 
@@ -253,6 +279,7 @@ package_linux_artifacts() {
 		"--$architecture" \
 		--publish never || return $?
 	verify_packaged_games "$output/$unpacked/resources/game" || return $?
+	verify_packaged_steam "$output/$unpacked/resources" linux "$architecture" || return $?
 	export_release_artifacts linux "$architecture" "$output" AppImage
 }
 
@@ -648,6 +675,8 @@ build-macos() (
 )
 
 # @cmd Open a prepared macOS preview application without building or installing
+# @flag --steam Enable optional Steam identity for this process
+# @option --data-root <PATH> Isolate application data for this preview (requires --port)
 # @option --app <PATH> Application bundle (defaults to .out/preview/macos/game/mac-arm64/Serakki Preview.app)
 # @option --port Port for the local app server (defaults to 32310)
 preview-macos() {
@@ -657,14 +686,32 @@ preview-macos() {
 		return 1
 	fi
 	local launch_arguments=()
+	local launch_options=(open)
+	if [[ -n "${argc_data_root:-}" ]]; then
+		[[ -n "${argc_port:-}" ]] || { echo '--data-root requires an explicit --port for a separate preview process.' >&2; return 2; }
+		launch_options+=(--env "SERAKKI_DATA_ROOT=$argc_data_root")
+	fi
+	if [[ "${argc_steam:-0}" == 1 ]]; then launch_arguments+=(--steam); fi
 	if [[ -n "${argc_port:-}" ]]; then
 		launch_arguments+=(--port "$argc_port" --serakki-parallel-preview)
 	fi
 	if [[ ${#launch_arguments[@]} -gt 0 ]]; then
-		open -n "$application" --args "${launch_arguments[@]}"
+		"${launch_options[@]}" -n "$application" --args "${launch_arguments[@]}"
 	else
-		open "$application"
+		"${launch_options[@]}" "$application"
 	fi
+}
+
+# @cmd Prepare Valve SDK 1.65 redistributables for optional desktop Steam integration
+# @arg archive! Official steamworks_sdk_165.zip downloaded from Steamworks
+steam-sdk() {
+	local checksum
+	checksum=$(shasum -a 256 "$argc_archive") || return $?
+	[[ "${checksum%% *}" == 8c42792e09100988e31e3dc069de2eb1bc60702a0445bb37298ba0c54067c202 ]] || {
+		echo 'Expected the unmodified official Steamworks SDK 1.65 archive.' >&2
+		return 1
+	}
+	unzip -oq "$argc_archive" 'sdk/redistributable_bin/*' -d .steam
 }
 
 # @cmd Build only the standalone product CLI

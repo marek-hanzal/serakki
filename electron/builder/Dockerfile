@@ -36,7 +36,7 @@ const packages = new Set([
     'electron-builder', 'tsx',
     '@effect/platform-node', '@tanstack/router-generator',
     'effect', 'ts-pattern', 'typescript', 'yaml', 'zod',
-    'fflate', '@resvg/resvg-wasm',
+    'fflate', '@resvg/resvg-wasm', 'koffi',
     ...Object.keys(manifest.dependencies).filter((name) => name.startsWith('@jsquash/')),
 ]);
 manifest.name = 'serakki-builder';
@@ -85,4 +85,5 @@ COPY shared/ shared/
 COPY .out/desktop/build/ .out/desktop/build/
 COPY .out/desktop/legal/ .out/desktop/legal/
 COPY .out/desktop/game/ .out/desktop/game/
+COPY .out/desktop/steam/ .out/desktop/steam/
 COPY .output/ .output/

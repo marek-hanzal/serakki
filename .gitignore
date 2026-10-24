@@ -10,6 +10,7 @@ bun.lock
 bun.lockb
 game/schema.json
 node_modules
+.steam/sdk/
 npm-debug.log*
 pnpm-debug.log*
 pnpm-lock.yaml

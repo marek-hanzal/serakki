@@ -15,8 +15,10 @@ import { createMyViewportTickClockFx } from "~/my/fx/createMyViewportTickClockFx
 import { ApplicationDiagnostics } from "~/application-diagnostics/service/ApplicationDiagnostics";
 import { GameIncidentStorage } from "~/installed-game/service/GameIncidentStorage";
 import type { IdSchema } from "~/game-value/schema/IdSchema";
+import { NoPlatformIdentityLayer } from "~/platform-identity/layer/NoPlatformIdentityLayer";
 
 const BrowserHostLayer = Layer.mergeAll(
+	NoPlatformIdentityLayer,
 	Layer.succeed(ApplicationDiagnostics, {
 		writeApplicationLogFx: () => Effect.void,
 		writeDiagnosticRecordFx: () => Effect.void,

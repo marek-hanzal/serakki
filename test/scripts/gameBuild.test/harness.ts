@@ -79,6 +79,15 @@ esac
 		true,
 	);
 	await writeFn("package.json", '{"version":"0.5.2-dev.1"}');
+	for (const target of [
+		"darwin_arm64",
+		"win32_x64",
+		"linux_x64",
+	])
+		await writeFn(
+			`node_modules/koffi/build/koffi/${target}/koffi.node`,
+			`native fixture ${target}`,
+		);
 	await writeFn("EULA.md", "license bytes");
 	await writeFn("PRIVACY.md", "privacy bytes");
 	await writeFn("game/serakki/game.json", '{"meta":{"id":"serakki"}}');
@@ -190,6 +199,10 @@ case "$*" in
   *) destination="$output/mac-arm64/$product_name.app/Contents/Resources" ;;
 esac
 mkdir -p "$destination/licenses"
+native="node_modules/koffi/build/koffi/\${SERAKKI_PACKAGE_PLATFORM}_x64/koffi.node"
+if [[ "$*" == *--mac* ]]; then native=node_modules/koffi/build/koffi/darwin_arm64/koffi.node; fi
+mkdir -p "$destination/app.asar.unpacked/$(dirname "$native")"
+cp "$native" "$destination/app.asar.unpacked/$native"
 case "$*" in
   *--dir*) ;;
   *--linux*) printf artifact > "$output/fixture.AppImage" ;;

@@ -55,6 +55,9 @@ ipcRenderer.on(SerakkiElectronApi.channels.beforeClose, async () => {
 });
 
 const api: SerakkiElectronApi.Api = {
+	platform: {
+		readFn: () => ipcRenderer.invoke(SerakkiElectronApi.channels.platformRead),
+	},
 	backend: {
 		bindClientFn: (clientId) =>
 			ipcRenderer.invoke(SerakkiElectronApi.channels.backendClientBind, clientId),

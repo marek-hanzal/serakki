@@ -43,6 +43,8 @@ import { registerCliIpcFx } from "./cli/registerCliIpcFx";
 import { startLocalStartServerFx } from "./startLocalStartServerFx";
 import { importStudioSelectedResourceFilesFx } from "~/resource-authoring/fx/importStudioSelectedResourceFilesFx";
 import { registerPersistenceQuitFx } from "./registerPersistenceQuitFx";
+import { createSteamPlatformIdentityFx } from "./createSteamPlatformIdentityFx";
+import type { PlatformIdentity } from "~/platform-identity/service/PlatformIdentity";
 
 export const electronMainFx = Effect.fn("electronMainFx")(function* () {
 	const parallelPreview =
@@ -243,6 +245,80 @@ export const electronMainFx = Effect.fn("electronMainFx")(function* () {
 			: Effect.void
 		).pipe(Effect.ensuring(Scope.close(backendScope, Exit.void))),
 		pathRoots,
+	);
+	const steamLibrary = match({
+		platform: process.platform,
+		arch: process.arch,
+	})
+		.with(
+			{
+				platform: "darwin",
+				arch: "arm64",
+			},
+			{
+				platform: "darwin",
+				arch: "x64",
+			},
+			() => "osx/libsteam_api.dylib",
+		)
+		.with(
+			{
+				platform: "win32",
+				arch: "x64",
+			},
+			() => "win64/steam_api64.dll",
+		)
+		.with(
+			{
+				platform: "linux",
+				arch: "x64",
+			},
+			() => "linux64/libsteam_api.so",
+		)
+		.with(
+			{
+				platform: "linux",
+				arch: "arm64",
+			},
+			() => "linuxarm64/libsteam_api.so",
+		)
+		.otherwise(() => undefined);
+	const platformIdentity: PlatformIdentity = process.argv.includes("--steam")
+		? yield* createSteamPlatformIdentityFx({
+				appId: SerakkiBuild.mode === "mini" ? 5475010 : 5475020,
+				libraryPath:
+					steamLibrary === undefined
+						? undefined
+						: join(
+								app.isPackaged
+									? join(process.resourcesPath, "steam")
+									: resolve(".steam/sdk/redistributable_bin"),
+								steamLibrary,
+							),
+			}).pipe(Scope.provide(backendScope))
+		: {
+				readFx: Effect.succeed({
+					type: "absent",
+				}),
+			};
+	yield* platformIdentity.readFx.pipe(
+		Effect.flatMap((state) =>
+			writeApplicationSafelyFx({
+				level: state.type === "unavailable" ? "warning" : "info",
+				message: `Platform integration ${state.type}`,
+				body:
+					state.type === "unavailable"
+						? state.message
+						: "Platform identity does not grant account access.",
+			}),
+		),
+		Effect.catch((cause) =>
+			writeApplicationSafelyFx({
+				level: "warning",
+				message: "Platform identity read failed",
+				body: formatCauseTextFn(cause),
+			}),
+		),
 	);
 	const windowPreferences = yield* createFilesystemWindowPreferencesFx({
 		root: userDataPaths.game.preferences,
@@ -496,6 +572,7 @@ export const electronMainFx = Effect.fn("electronMainFx")(function* () {
 		releaseClientFn,
 	});
 	yield* registerSerakkiElectronIpcFx({
+		platformIdentity,
 		captureClientFn: nativeClients.captureFn,
 		trustedRenderer,
 		windowModeControllerOwnership,

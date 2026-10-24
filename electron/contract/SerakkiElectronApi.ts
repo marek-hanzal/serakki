@@ -4,9 +4,11 @@ import type { CompletionStatus } from "./cli/CompletionStatus";
 import type { readPreferredLanguagesFn } from "./localization/readPreferredLanguagesFn";
 import type { StudioProjectTransport } from "~/project-authoring/type/StudioProjectTransport";
 import type { WindowModeSchema } from "./window/WindowModeSchema";
+import type { PlatformIdentitySchema } from "~/platform-identity/schema/PlatformIdentitySchema";
 
 export namespace SerakkiElectronApi {
 	export const channels = {
+		platformRead: "serakki:platform:read",
 		backendClientBind: "serakki:backend:client:bind",
 		directorySelectImportFile: "serakki:directory:select-import-file",
 		clipboardWriteText: "serakki:clipboard:write-text",
@@ -39,6 +41,9 @@ export namespace SerakkiElectronApi {
 	} as const;
 
 	export interface Api {
+		readonly platform: {
+			readonly readFn: () => Promise<PlatformIdentitySchema.Type>;
+		};
 		readonly backend: {
 			readonly bindClientFn: (clientId: string) => Promise<void>;
 		};
