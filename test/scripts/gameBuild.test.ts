@@ -71,18 +71,9 @@ describe("repository game directory preparation", () => {
 			await rm(join(root, "game"), {
 				recursive: true,
 			});
-			await runFn(
-				command,
-				{},
-				command === "package_macos_artifacts"
-					? [
-							"release",
-						]
-					: [
-							"x64",
-							"release",
-						],
-			);
+			await runFn(command, {}, [
+				"release",
+			]);
 			expect(
 				await readFile(
 					join(root, ".out/desktop/release", output, "game/default/a.avif"),
@@ -141,7 +132,6 @@ describe("repository game directory preparation", () => {
 					[flag]: "1",
 				},
 				[
-					"x64",
 					"release",
 				],
 			),
@@ -191,7 +181,6 @@ describe("repository game directory preparation", () => {
 			await expect(
 				runFn("package_desktop", {}, [
 					"all",
-					"x64",
 					"release",
 				]),
 			).rejects.toThrow(/Missing or empty/);
@@ -278,7 +267,6 @@ describe("repository game directory preparation", () => {
 					SERAKKI_MODE: inherited,
 				},
 				[
-					"x64",
 					"release",
 				],
 			);

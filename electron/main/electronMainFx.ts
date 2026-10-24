@@ -271,13 +271,6 @@ export const electronMainFx = Effect.fn("electronMainFx")(function* () {
 			},
 			() => "linux64/libsteam_api.so",
 		)
-		.with(
-			{
-				platform: "linux",
-				arch: "arm64",
-			},
-			() => "linuxarm64/libsteam_api.so",
-		)
 		.otherwise(() => undefined);
 	const platform: createSteamPlatformFx.Output = process.argv.includes("--steam")
 		? yield* createSteamPlatformFx({

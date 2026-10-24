@@ -73,7 +73,7 @@ identity and detects missing or changed remote files on refresh. Changed local
 hashes replace the fixed-name objects even when the application version is
 unchanged; identical acknowledged files need no upload. The first adoption from
 the former Script publisher uploads each file once to establish provider inventory.
-Unrelated objects and optional old ARM installers are retained. Each edition uses
+Unrelated objects are retained. Each edition uses
 two upload workers; its existing provider allows one hour per request for large
 installers on local uplinks.
 
@@ -83,8 +83,8 @@ failed apply can leave some complete newer installers until retry. Browser cache
 revalidate these mutable URLs. Premium retains its existing token requirement;
 Public remains public. Hub links go through protected `POST /api/my/download`:
 fresh SQL admits the edition-specific desktop Feature before a public Mini
-redirect or exact-file one-hour Premium signature. The Hub offers only the primary
-matrix; optional ARM packaging remains an explicit local operation.
+redirect or exact-file one-hour Premium signature. The Hub and local packaging
+support only macOS arm64 (Apple Silicon), Windows x64 and Linux x64 for both editions.
 
 Default deployment rebuilds both editions, including when `.out/release/` is missing or
 contains older packages. Existing files never skip that build. Normal provider

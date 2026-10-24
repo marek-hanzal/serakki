@@ -264,8 +264,8 @@ than the packaging host. No custom C/C++ addon or per-Electron compilation is
 needed for the SDK. macOS additionally compiles the narrow Cocoa/Metal surface
 from `electron/main/SteamOverlayView.m` using Xcode Command Line Tools; the
 arm64 dylib is packaged alongside the macOS SDK outside ASAR.
-It is a C ABI graphics binding, not a Node/Electron addon. Supported SDK hosts: macOS arm64, Windows x64, Linux x64/arm64.
-Windows arm64 is explicitly unsupported by the SDK selection; Windows x64 under ARM Windows emulation is still an x64 runtime. Packaged bytes and actual
+It is a C ABI graphics binding, not a Node/Electron addon. Supported SDK targets: macOS arm64, Windows x64 and Linux x64.
+Windows x64 under ARM Windows emulation is still an x64 runtime. Packaged bytes and actual
 execution on each OS are separate validation evidence. Overlay availability is
 read from `IsOverlayEnabled`, which can remain false for several seconds or when
 the user's Steam setting/launch context does not attach the renderer. An SDK
@@ -369,7 +369,7 @@ The public build commands name their output:
 
 | Command | Output and responsibility |
 | --- | --- |
-| `build-desktop --project PATH [--project PATH ...]` | Compile Start/Electron and selected games, then verify and export unsigned local installers to `.out/release/`; optional `--platform` and Windows/Linux `--arch`. |
+| `build-desktop --project PATH [--project PATH ...]` | Compile Start/Electron and selected games, then verify and export unsigned local installers to `.out/release/`; optional `--platform`, with a fixed architecture for each platform. |
 | `build-macos --project PATH [--project PATH ...]` | The same preparation plus the verified macOS Preview.app; optional `--install [DIR]`. |
 | `build-cli` | Standalone `.out/cli/serakki.mjs`, independent of desktop and bundled games. |
 | `build-game --project PATH` | Compile `<PATH>/build` from current source, independent of any compiled CLI or desktop staging. |
@@ -396,10 +396,11 @@ designates the default; additional directories are available through Your games.
 Build stops when preparation or admission fails. Preview never builds or stages content.
 
 `argc build-desktop --project game/serakki --project game/serakki-mini` produces
-macOS arm64 DMG, Windows x64 EXE and Linux x64 AppImage by default.
+macOS arm64 DMG, Windows x64 EXE and Linux x64 AppImage. These are the only
+supported desktop targets for both Serakki and Mini.
 `--mode mini --project game/serakki-mini` builds the standalone Mini edition.
-Use `--platform macos|windows|linux` to select one platform; `--arch arm64` selects
-optional Windows/Linux ARM output. macOS remains arm64. The full matrix needs an
+Use `--platform macos|windows|linux` to select one platform. Architecture is fixed:
+macOS requires Apple Silicon; Windows and Linux target x64. The full matrix needs an
 Apple Silicon Mac with Docker running. Compilation, staging and packaging are
 one command; there are no standalone packaging commands.
 
@@ -465,9 +466,9 @@ argc build-desktop --project game/serakki --project game/serakki-mini
 argc build-desktop --mode mini --project game/serakki-mini
 ```
 
-The primary targets are macOS arm64, Windows x64 and Linux x64. For example,
-`--platform windows --arch arm64` selects optional Windows ARM packaging within
-the same build command. The verified installers use fixed
+The supported targets are macOS arm64 (Apple Silicon), Windows x64 and Linux x64.
+Intel macOS, Windows ARM64, Linux ARM64 and 32-bit builds are unsupported.
+The verified installers use fixed
 `serakki-<arch>.<ext>` or `serakki-mini-<arch>.<ext>` names in
 `.out/release/`. A selected build replaces only its own edition/platform files;
 release and deploy clear the directory before building the complete six-file set.
@@ -673,8 +674,7 @@ rejects a changed checkout before reporting success. A failed run may leave a
 partial directory; retry the same version from its clean release commit. Distribute
 only a successful complete run. Keep source and prepared outputs unchanged while
 release runs. Individual `build-desktop` runs replace only their selected edition and
-platform files. Optional ARM packages remain explicit commands outside the primary
-release matrix.
+platform files.
 
 The same release and deploy-with-binaries run also exports complete verified Steam
 payloads, before the disposable Windows/Linux packaging container exits:

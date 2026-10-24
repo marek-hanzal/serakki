@@ -372,37 +372,29 @@ package_macos_artifacts() {
 }
 
 package_windows_artifacts() {
-	local architecture="${1:-x64}" unpacked=win-unpacked output=.out/desktop/release/windows
-	local purpose="${2:-build}"
-	if [[ "$architecture" == arm64 ]]; then unpacked=win-arm64-unpacked; fi
+	local purpose="${1:-build}" output=.out/desktop/release/windows
 	bundled_game_directory >/dev/null
 	ELECTRON_BUILDER_COMPRESSION_LEVEL=1 run_desktop_packager \
 		--config.directories.output="$output" \
 		--win \
-		"--$architecture" \
+		--x64 \
 		--publish never || return $?
-	verify_packaged_games "$output/$unpacked/resources/game" || return $?
-	if [[ "$purpose" == release ]]; then export_steam_payload windows "$output/$unpacked" || return $?; fi
-	export_release_artifacts "$architecture" "$output" exe
+	verify_packaged_games "$output/win-unpacked/resources/game" || return $?
+	if [[ "$purpose" == release ]]; then export_steam_payload windows "$output/win-unpacked" || return $?; fi
+	export_release_artifacts x64 "$output" exe
 }
 
 package_linux_artifacts() {
-	local architecture unpacked output=.out/desktop/release/linux
-	local purpose="${2:-build}"
+	local purpose="${1:-build}" output=.out/desktop/release/linux
 	bundled_game_directory >/dev/null
-	architecture=$1
-	unpacked=linux-unpacked
-	if [[ "$architecture" == "arm64" ]]; then
-		unpacked=linux-arm64-unpacked
-	fi
 	run_desktop_packager \
 		--config.directories.output="$output" \
 		--linux AppImage \
-		"--$architecture" \
+		--x64 \
 		--publish never || return $?
-	verify_packaged_games "$output/$unpacked/resources/game" || return $?
-	if [[ "$purpose" == release ]]; then export_steam_payload linux "$output/$unpacked" || return $?; fi
-	export_release_artifacts "$architecture" "$output" AppImage
+	verify_packaged_games "$output/linux-unpacked/resources/game" || return $?
+	if [[ "$purpose" == release ]]; then export_steam_payload linux "$output/linux-unpacked" || return $?; fi
+	export_release_artifacts x64 "$output" AppImage
 }
 
 # @cmd Install exact JavaScript dependencies and available host provider releases
@@ -714,10 +706,10 @@ build_release_artifacts() (
 	prepare_native_website || return $?
 	compile_desktop game || return $?
 	stage_game_directories compiled || return $?
-	package_desktop all x64 release || return $?
+	package_desktop all release || return $?
 	compile_desktop mini || return $?
 	stage_built_game_directories game/serakki-mini || return $?
-	package_desktop all x64 release
+	package_desktop all release
 )
 
 # Release starts clean; Git owns rollback of the version/stamp preparation.
@@ -789,20 +781,15 @@ build-game() {
 # @cmd Build and verify unsigned local installers for one mode and selected projects
 # @option --mode <MODE> Application mode: game or mini (defaults to game)
 # @option --project* <PATH> Portable projects: default first, then additional games (required unless --skip-game)
-# @option --platform <PLATFORM> Installer platform: all, macos, windows or linux (defaults to all)
-# @option --arch <ARCH> Windows/Linux architecture: x64 or arm64 (defaults to x64); macOS stays arm64
+# @option --platform <PLATFORM> Installer platform: all, macos (arm64), windows (x64) or linux (x64); defaults to all
 # @flag --skip-game Compile only the application, without game content or installers
 build-desktop() (
-	local mode platform="${argc_platform:-all}" architecture="${argc_arch:-x64}"
+	local mode platform="${argc_platform:-all}"
 	mode=$(application_mode) || return $?
 	if [[ "${argc_skip_game:-0}" != 1 ]]; then require_projects "$mode" || return $?; fi
 	case "$platform" in
 		all | macos | windows | linux) ;;
 		*) echo 'Expected installer platform: all, macos, windows or linux.' >&2; return 2 ;;
-	esac
-	case "$architecture" in
-		x64 | arm64) ;;
-		*) echo 'Expected Windows/Linux architecture: x64 or arm64.' >&2; return 2 ;;
 	esac
 	if [[ "${argc_skip_game:-0}" != 1 ]]; then
 		if [[ "$platform" == all || "$platform" == macos ]]; then
@@ -815,7 +802,7 @@ build-desktop() (
 	fi
 	prepare_desktop "$mode" "${argc_skip_game:-0}" || return $?
 	if [[ "${argc_skip_game:-0}" != 1 ]]; then
-		package_desktop "$platform" "$architecture"
+		package_desktop "$platform"
 	fi
 )
 
@@ -844,15 +831,11 @@ join_packaging_jobs() {
 }
 
 package_desktop() (
-	local platform="$1" architecture="$2" purpose="${3:-build}"
+	local platform="$1" purpose="${2:-build}"
 	local -a jobs=()
 	case "$platform" in
 		all | macos | windows | linux) ;;
 		*) echo 'Expected installer platform: all, macos, windows or linux.' >&2; return 2 ;;
-	esac
-	case "$architecture" in
-		x64 | arm64) ;;
-		*) echo 'Expected Windows/Linux architecture: x64 or arm64.' >&2; return 2 ;;
 	esac
 	if [[ "$purpose" == release ]]; then
 		assert_steam_sdk .out/desktop/steam || return $?
@@ -870,10 +853,10 @@ package_desktop() (
 		jobs+=(macos "$!")
 	fi
 	if [[ "$platform" == all ]]; then
-		package_docker "$architecture" "$purpose" windows linux &
+		package_docker "$purpose" windows linux &
 		jobs+=(docker "$!")
 	elif [[ "$platform" != macos ]]; then
-		package_docker "$architecture" "$purpose" "$platform" &
+		package_docker "$purpose" "$platform" &
 		jobs+=(docker "$!")
 	fi
 	join_packaging_jobs "${jobs[@]}"
@@ -1215,8 +1198,8 @@ steam-graphics() {
 }
 
 package_docker() (
-	local architecture="$1" purpose="$2" image
-	shift 2
+	local purpose="$1" image
+	shift
 	docker info >/dev/null || return $?
 	mkdir -p .out/release .out/steam || return $?
 	image=$(docker build --quiet --platform linux/amd64 --file electron/builder/Dockerfile .) || return $?
@@ -1225,17 +1208,13 @@ package_docker() (
 		--mount "type=bind,source=$PWD/.out/steam,target=/project/.out/steam" \
 		--volume serakki-electron-cache:/root/.cache/electron \
 		--volume serakki-builder-cache:/root/.cache/electron-builder \
-		"$image" bash -c 'source Argcfile.sh; package_docker_platforms "$@"' -- "$architecture" "$purpose" "$@"
+		"$image" bash -c 'source Argcfile.sh; package_docker_platforms "$@"' -- "$purpose" "$@"
 )
 
 package_docker_platforms() (
-	local architecture="$1" purpose="$2" platform
+	local purpose="$1" platform
 	local -a jobs=()
-	shift 2
-	case "$architecture" in
-		x64 | arm64) ;;
-		*) echo 'Expected Windows/Linux architecture: x64 or arm64.' >&2; return 2 ;;
-	esac
+	shift
 	case "$purpose" in
 		build | release) ;;
 		*) echo 'Expected packaging purpose: build or release.' >&2; return 2 ;;
@@ -1250,8 +1229,8 @@ package_docker_platforms() (
 	prepare_package || return $?
 	for platform in "$@"; do
 		case "$platform" in
-			windows) package_windows_artifacts "$architecture" "$purpose" & ;;
-			linux) package_linux_artifacts "$architecture" "$purpose" & ;;
+			windows) package_windows_artifacts "$purpose" & ;;
+			linux) package_linux_artifacts "$purpose" & ;;
 		esac
 		jobs+=("$platform" "$!")
 	done

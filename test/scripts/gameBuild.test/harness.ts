@@ -19,13 +19,7 @@ export const createBuildHarnessFn = async () => {
 							: 'source ./Argcfile.sh; prepare_package; "$@"',
 						"--",
 						command,
-						...(args.length ||
-						command === "package_macos_artifacts" ||
-						command === "package_desktop"
-							? args
-							: [
-									"x64",
-								]),
+						...args,
 					]
 				: [
 						"Argcfile.sh",
@@ -246,7 +240,6 @@ for argument in "$@"; do
   esac
 done
 case "$*" in
-  *--linux*--arm64*) destination="$output/linux-arm64-unpacked/resources" ;;
   *--linux*) destination="$output/linux-unpacked/resources" ;;
   *--win*) destination="$output/win-unpacked/resources" ;;
   *) destination="$output/mac-arm64/$product_name.app/Contents/Resources" ;;
