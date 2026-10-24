@@ -14,9 +14,14 @@ export const createBuildHarnessFn = async () => {
 			command.endsWith("_artifacts")
 				? [
 						"-c",
-						'source ./Argcfile.sh; prepare_package; "$1" x64',
+						'source ./Argcfile.sh; prepare_package; "$@"',
 						"--",
 						command,
+						...(command === "package_macos_artifacts"
+							? args
+							: [
+									"x64",
+								]),
 					]
 				: [
 						"Argcfile.sh",

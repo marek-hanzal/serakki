@@ -46,12 +46,15 @@ for Serakki and Mini. Names use `serakki[-mini]-<arch>.<ext>`; the extension
 identifies the platform and embedded metadata owns the version. Plan requires
 the complete nonempty matrix and hashes the actual local files. No GitHub
 Release, token, download cache or version lookup is
-involved. `argc build-desktop` prepares installers for its selected mode/projects.
+involved. `argc build-desktop` prepares unsigned local installers for its selected
+mode/projects. Public release/deploy packaging explicitly requires macOS signing,
+notarization and stapling.
 `argc release <version>` prepares the version and local commit/tag, then builds
 full Serakki and Mini through the same private desktop recipe, sharing current
 game Builds and native website inputs between editions.
 
-`argc deploy <workspace>` always builds both desktop editions before infrastructure setup
+`argc deploy <workspace>` always builds both desktop editions with mandatory
+macOS signing and notarization before infrastructure setup
 and the complete hosted build/publication graph. It therefore publishes fresh
 Serakki and Mini installers together with current hosted content. A failed desktop
 build stops before any Terraform operation. After setup, deploy passes an

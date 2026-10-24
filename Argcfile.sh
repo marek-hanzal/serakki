@@ -252,32 +252,46 @@ verify_macos_signature() {
 }
 
 package_macos_artifacts() {
+	local purpose="${1:-build}"
 	local output=.out/desktop/release/macos runtime display_name application artifact native evidence
 	local team=4PC33M37YA identity='Marek Hanzal (4PC33M37YA)'
 	local profile="${APPLE_KEYCHAIN_PROFILE:-serakki-notary}"
-	local -a artifacts
-	if ! security find-identity -v -p codesigning | grep -Fq "\"Developer ID Application: $identity\""; then
-		echo "Missing valid Developer ID Application signing identity: $identity" >&2
-		return 1
-	fi
-	xcrun notarytool history --keychain-profile "$profile" --output-format json >/dev/null || return $?
+	local -a artifacts signing_options=(--config.mac.hardenedRuntime=false --config.forceCodeSigning=false)
+	case "$purpose" in
+		build) ;;
+		release)
+			if ! security find-identity -v -p codesigning | grep -Fq "\"Developer ID Application: $identity\""; then
+				echo "Missing valid Developer ID Application signing identity: $identity" >&2
+				return 1
+			fi
+			xcrun notarytool history --keychain-profile "$profile" --output-format json >/dev/null || return $?
+			signing_options=(
+				--config.mac.identity="$identity"
+				--config.mac.hardenedRuntime=true
+				--config.mac.entitlements=electron/resources/entitlements.mac.plist
+				--config.mac.entitlementsInherit=electron/resources/entitlements.mac.inherit.plist
+				--config.forceCodeSigning=true
+			)
+			;;
+		*) echo 'Expected macOS packaging purpose: build or release.' >&2; return 2 ;;
+	esac
 	runtime=$(compiled_desktop_mode) || return $?
 	display_name=$(desktop_display_name "$runtime") || return $?
 	application="$output/mac-arm64/$display_name.app"
-	evidence=".out/notarization/$runtime"
-	mkdir -p "$evidence" || return $?
-	run_desktop_packager \
+	CSC_IDENTITY_AUTO_DISCOVERY=false run_desktop_packager \
 		--config.directories.output="$output" \
-		--config.mac.identity="$identity" \
-		--config.mac.hardenedRuntime=true \
-		--config.mac.entitlements=electron/resources/entitlements.mac.plist \
-		--config.mac.entitlementsInherit=electron/resources/entitlements.mac.inherit.plist \
 		--config.mac.notarize=false \
-		--config.forceCodeSigning=true \
+		"${signing_options[@]}" \
 		--mac \
 		--arm64 \
 		--publish never || return $?
 	verify_macos_application "$application" || return $?
+	if [[ "$purpose" == build ]]; then
+		export_release_artifacts arm64 "$output" dmg
+		return $?
+	fi
+	evidence=".out/notarization/$runtime"
+	mkdir -p "$evidence" || return $?
 	verify_macos_signature "$application" "$team" 1 || return $?
 	for native in "$application/Contents/Resources/app.asar.unpacked/node_modules/koffi/build/koffi/darwin_arm64/koffi.node" \
 		"$application/Contents/Resources/steam"/*/*.dylib; do
@@ -484,10 +498,10 @@ build_release_artifacts() (
 	prepare_native_website || return $?
 	compile_desktop game || return $?
 	stage_game_directories compiled || return $?
-	package_desktop all x64 || return $?
+	package_desktop all x64 release || return $?
 	compile_desktop mini || return $?
 	stage_built_game_directories game/serakki-mini || return $?
-	package_desktop all x64
+	package_desktop all x64 release
 )
 
 # Release starts clean; Git owns rollback of the version/stamp preparation.
@@ -555,7 +569,7 @@ build-game() {
 	tsx src/serakki-cli/serakki.ts game build "$argc_project"
 }
 
-# @cmd Build and verify installers for one application mode and explicitly selected projects
+# @cmd Build and verify unsigned local installers for one mode and selected projects
 # @option --mode <MODE> Application mode: game or mini (defaults to game)
 # @option --project* <PATH> Portable projects: default first, then additional games (required unless --skip-game)
 # @option --platform <PLATFORM> Installer platform: all, macos, windows or linux (defaults to all)
@@ -613,7 +627,7 @@ join_packaging_jobs() {
 }
 
 package_desktop() (
-	local platform="$1" architecture="$2"
+	local platform="$1" architecture="$2" purpose="${3:-build}"
 	local -a jobs=()
 	case "$platform" in
 		all | macos | windows | linux) ;;
@@ -628,7 +642,7 @@ package_desktop() (
 	trap 'trap "" INT TERM; wait; exit 143' TERM
 	prepare_package || return $?
 	if [[ "$platform" == all || "$platform" == macos ]]; then
-		package_macos_artifacts &
+		package_macos_artifacts "$purpose" &
 		jobs+=(macos "$!")
 	fi
 	if [[ "$platform" == all ]]; then

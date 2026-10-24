@@ -94,9 +94,15 @@ describe("repository game directory preparation", () => {
 		await writeFn(".out/desktop/game/default/pack.json", '{"meta":{"id":"main"}}');
 		await writeFn(artifact, "previous trusted installer");
 		await expect(
-			runFn("package_macos_artifacts", {
-				NOTARY_STATUS: "Invalid",
-			}),
+			runFn(
+				"package_macos_artifacts",
+				{
+					NOTARY_STATUS: "Invalid",
+				},
+				[
+					"release",
+				],
+			),
 		).rejects.toThrow("Apple rejected the DMG");
 		expect(await readFile(join(root, artifact), "utf8")).toBe("previous trusted installer");
 	});
