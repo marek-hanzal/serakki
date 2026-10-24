@@ -468,11 +468,13 @@ translations_check() {
 	run_repo_utils translations check --repository . --source src/translation
 }
 
-# @cmd Prepare a local version/commit/tag and build all release installers
+# @cmd Prepare the release, build all installers and deliver Mini to Steam test
+# @flag --live Activate Mini on Steam default instead of test
 # @arg version! Release version without v, for example 0.5.3
 release() {
-	local version ref commit notes answer project
+	local version ref commit notes answer project steam_user steam_build steam_branch=test
 	local -a release_files=(package.json package-lock.json)
+	local -a admitted_paths=(.)
 	version=$argc_version
 	ref="v$version"
 	if [[ ! "$version" =~ ^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)(-[0-9A-Za-z-]+(\.[0-9A-Za-z-]+)*)?$ ]]; then
@@ -492,6 +494,7 @@ release() {
 			return 1
 		fi
 		cp changelog/TEMPLATE.md "$notes"
+		admitted_paths+=(":(exclude)$notes")
 		bash -c "exec $EDITOR \"\$1\"" -- "$notes"
 		printf 'Continue with release %s? [Y/n] ' "$ref" >&2
 		if ! read -r answer; then
@@ -515,6 +518,40 @@ release() {
 		echo "Existing tag $ref points to another commit; release tags are immutable." >&2
 		return 1
 	fi
+	if [[ ! -s .steam/sdk/tools/ContentBuilder/builder_osx/steamcmd.sh || ! -s .steam/serakki-mini/steampipe/app_build_5475010.vdf ]]; then
+		echo 'Prepare the Steam uploader with argc steam-sdk and retain the Mini SteamPipe input.' >&2
+		return 1
+	fi
+	if [[ "${argc_live:-0}" == 1 ]]; then
+		steam_branch=default
+		if ! jq -e 'type == "object" and (.key | type == "string" and test("^[A-Za-z0-9]+$")) and (.steamId | type == "string" and test("^[0-9]{17}$"))' .steam/publisher.local >/dev/null 2>&1; then
+			echo 'Steam --live requires key and steamId in ignored .steam/publisher.local; see DEVELOPMENT.md.' >&2
+			return 1
+		fi
+		mini_steam_public_build >/dev/null || return $?
+	fi
+	if [[ -f .steam/user.local ]]; then
+		steam_user=$(cat .steam/user.local) || return $?
+	else
+		printf 'Steam builder account: ' >&2
+		if ! IFS= read -r steam_user; then
+			echo 'Release cancelled; no Steam account supplied.' >&2
+			return 1
+		fi
+	fi
+	if [[ ! "$steam_user" =~ ^[A-Za-z0-9_]+$ ]]; then
+		echo 'Expected one Steam account name (letters, digits or underscore) in .steam/user.local.' >&2
+		return 1
+	fi
+	# SteamCMD owns password/Guard prompts and cached tokens; admit login before any release mutation.
+	run_steamcmd "$steam_user" 0 || return $?
+	if [[ "$(git symbolic-ref --short HEAD)" != main || "$(git rev-parse HEAD)" != "$commit" || -n "$(git status --porcelain -- "${admitted_paths[@]}")" ]]; then
+		echo 'Checkout changed during Steam login; keep local edits and retry from clean main.' >&2
+		return 1
+	fi
+	if [[ ! -e .steam/user.local ]]; then
+		printf '%s\n' "$steam_user" > .steam/user.local || return $?
+	fi
 	while IFS= read -r -d '' project; do
 		release_files+=("$project")
 	done < <(git ls-files -z -- ':(glob)game/*/project.json')
@@ -536,8 +573,130 @@ release() {
 		echo 'Checkout changed during release; discard the outputs and retry from the release commit.' >&2
 		return 1
 	fi
-	printf 'Release %s ready in %s/.out/release/\n' "$ref" "$PWD"
+	steam_build=$(upload_mini_release "$version" "$commit" "$steam_user" "$steam_branch") || return $?
+	if [[ "$(git rev-parse HEAD)" != "$commit" || -n "$(git status --porcelain)" ]]; then
+		echo 'Mini was uploaded, but the checkout changed during delivery; inspect the Steam receipt before continuing.' >&2
+		return 1
+	fi
+	if [[ "$steam_branch" == default ]]; then
+		activate_mini_steam_default "$steam_build" || return $?
+		if [[ "$(git rev-parse HEAD)" != "$commit" || -n "$(git status --porcelain)" ]]; then
+			echo 'Mini is active on default, but the checkout changed during activation; inspect the Steam receipt.' >&2
+			return 1
+		fi
+	fi
+	printf 'Release %s ready in %s/.out/release/; Mini Build %s delivered to Steam %s.\n' "$ref" "$PWD" "$steam_build" "$steam_branch"
 }
+
+run_steamcmd() {
+	local user="$1" no_password_prompt="$2"
+	shift 2
+	bash .steam/sdk/tools/ContentBuilder/builder_osx/steamcmd.sh \
+		+@ShutdownOnFailedCommand 1 +@NoPromptForPassword "$no_password_prompt" \
+		+login "$user" "$@" +quit
+}
+
+upload_mini_release() {
+	local version="$1" commit="$2" user="$3" branch="$4" file build
+	local input="$PWD/.steam/serakki-mini/steampipe/app_build_5475010.vdf"
+	local output=.out/steam/steampipe/mini log=.out/steam/steampipe/mini/app_build_5475010.log
+	local description="Serakki Mini $version - $commit"
+	for file in 'windows/Serakki Mini.exe' 'macos/Serakki Mini.app/Contents/MacOS/Serakki Mini' linux/serakki-mini; do
+		if [[ ! -s ".out/steam/mini/$file" ]]; then
+			printf 'Missing Mini Steam payload: %s\n' "$file" >&2
+			return 1
+		fi
+	done
+	mkdir -p "$output" || return $?
+	if [[ "$branch" == default ]]; then
+		# SteamCMD cannot activate default; the derived input must also leave test untouched.
+		sed -E -e 's/"SetLive"[[:space:]]+"[^"]*"/"SetLive" ""/' \
+			-e 's|"ContentRoot" "../../../.out/steam/mini"|"ContentRoot" "../../mini"|' \
+			-e 's|"BuildOutput" "../../../.out/steam/steampipe/mini"|"BuildOutput" "."|' \
+			"$input" > "$output/app_build_5475010.vdf" || return $?
+		input="$PWD/$output/app_build_5475010.vdf"
+	fi
+	rm -f "$log" || return $?
+	run_steamcmd "$user" 1 +run_app_build -preview -desc "$description" "$input" >&2 || return $?
+	if ! grep -Fq 'Successfully finished AppID 5475010 build preview.' "$log"; then
+		echo 'Mini SteamPipe Preview did not finish successfully.' >&2
+		return 1
+	fi
+	# The actual upload must produce its own receipt, never reuse a preview or an older success.
+	rm -f "$log" || return $?
+	run_steamcmd "$user" 1 +run_app_build -desc "$description" "$input" >&2 || return $?
+	build=$(sed -nE 's/^.*Successfully finished AppID 5475010 build \(BuildID ([0-9]+)\)\.$/\1/p' "$log") || return $?
+	if [[ ! "$build" =~ ^[0-9]+$ ]]; then
+		echo 'Mini Steam upload did not finish successfully; inspect .out/steam/steampipe/mini/.' >&2
+		return 1
+	fi
+	printf '%s\n' "$build"
+}
+
+steam_publisher_request() {
+	local method="$1" endpoint="$2" output="$3"
+	shift 3
+	# Keep the publisher key out of process arguments, URLs and saved receipts.
+	jq -r '"header = \"x-webapi-key: " + .key + "\""' .steam/publisher.local |
+		curl -q --silent --show-error --proto '=https' --connect-timeout 10 --max-time 10 \
+			--config - --request "$method" --output "$output" --write-out '%{http_code}' \
+			"https://partner.steam-api.com/ISteamApps/$endpoint/" "$@"
+}
+
+mini_steam_public_build() (
+	local response status
+	umask 077
+	mkdir -p .out/steam/steampipe/mini || return $?
+	response=$(mktemp .out/steam/steampipe/mini/betas.XXXXXX) || return $?
+	trap 'rm -f "$response"' EXIT
+	status=$(steam_publisher_request GET GetAppBetas/v1 "$response" --get --data-urlencode appid=5475010) || return $?
+	if [[ "$status" != 200 ]]; then
+		printf 'Cannot read Mini Steam branches (HTTP %s); check publisher permissions.\n' "$status" >&2
+		return 1
+	fi
+	if ! jq -er 'select(.response.result == 1) | .response.betas.public.BuildID | tostring | select(test("^[0-9]+$"))' "$response"; then
+		echo 'Mini Steam response has no valid default BuildID.' >&2
+		return 1
+	fi
+)
+
+activate_mini_steam_default() (
+	local build="$1" response status current attempt
+	local receipt=.out/steam/steampipe/mini/default-activation.json
+	umask 077
+	response=$(mktemp .out/steam/steampipe/mini/activation.XXXXXX) || return $?
+	trap 'rm -f "$response"' EXIT
+	rm -f "$receipt" || return $?
+	if ! status=$(steam_publisher_request POST SetAppBuildLive/v2 "$response" \
+		--data-urlencode appid=5475010 --data-urlencode "buildid=$build" \
+		--data-urlencode betakey=public --data-urlencode "steamid=$(jq -er '.steamId' .steam/publisher.local)"); then
+		printf 'Mini Build %s uploaded; default activation request failed.\n' "$build" >&2
+		return 1
+	fi
+	if [[ "$status" != 200 && "$status" != 201 ]]; then
+		printf 'Mini Build %s uploaded; default activation failed (HTTP %s).\n' "$build" "$status" >&2
+		return 1
+	fi
+	jq -n --arg build "$build" --arg status "$status" '{appId:5475010, buildId:$build, branch:"default", httpStatus:$status, active:false}' > "$receipt" || return $?
+	if [[ "$status" == 201 ]]; then
+		printf 'Confirm Mini Build %s in Steam Mobile; waiting for default activation.\n' "$build" >&2
+	fi
+	# A successful request is not activation. Only the branch's observed BuildID closes release.
+	for ((attempt=0; attempt<24; attempt++)); do
+		if ! current=$(mini_steam_public_build); then
+			printf 'Mini Build %s uploaded; default activation could not be verified.\n' "$build" >&2
+			return 1
+		fi
+		if [[ "$current" == "$build" ]]; then
+			jq '.active = true' "$receipt" > "$response" || return $?
+			mv "$response" "$receipt" || return $?
+			return 0
+		fi
+		if ((attempt < 23)); then sleep 5; fi
+	done
+	printf 'Mini Build %s uploaded; default activation is still pending. See https://partner.steamgames.com/apps/builds/5475010\n' "$build" >&2
+	return 1
+)
 
 require_release_builder() {
 	if [[ "$(uname -s)_$(uname -m)" != Darwin_arm64 ]]; then
@@ -833,7 +992,7 @@ preview-macos() {
 	fi
 }
 
-# @cmd Prepare Valve SDK 1.65 redistributables for optional desktop Steam integration
+# @cmd Prepare Valve SDK 1.65 desktop libraries and the macOS Steam uploader
 # @arg archive! Official steamworks_sdk_165.zip downloaded from Steamworks
 steam-sdk() {
 	local checksum
@@ -842,7 +1001,8 @@ steam-sdk() {
 		echo 'Expected the unmodified official Steamworks SDK 1.65 archive.' >&2
 		return 1
 	}
-	unzip -oq "$argc_archive" 'sdk/redistributable_bin/*' -d .steam
+	unzip -oq "$argc_archive" 'sdk/redistributable_bin/*' 'sdk/tools/ContentBuilder/builder_osx/*' -d .steam || return $?
+	chmod u+x .steam/sdk/tools/ContentBuilder/builder_osx/steamcmd .steam/sdk/tools/ContentBuilder/builder_osx/steamcmd.sh
 }
 
 # @cmd Build only the standalone product CLI

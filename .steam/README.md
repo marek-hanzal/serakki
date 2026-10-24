@@ -1,7 +1,10 @@
 # Steam content
 
-Working content for the two Steam pages. **Save drafts only. Do not publish,
-prepare for publishing, submit for review, release, or change pricing.**
+Working content for the two Steam pages. **Store content stays in draft; do not
+publish it, submit for review, enable Coming Soon, release the game or change
+pricing without explicit owner approval.** Mini build delivery to Steam **test**
+is separately authorized and integrated into [`argc release`](../DEVELOPMENT.md#release);
+its explicit `--live` flag selects `default` through Publisher API instead.
 
 The goal is a complete, polished presentation, including useful optional assets.
 The tables below are a production brief, not a claim that the files exist.

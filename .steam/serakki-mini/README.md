@@ -17,6 +17,41 @@ Sources: [product scope](../../PRODUCT.md),
 [current public story](../../src/site-home/constant/homeProductFacts.ts),
 [authored Mini project](../../game/serakki-mini/project.json).
 
+## Initial Steam delivery configuration — 2026-10-24
+
+The owner authorized preparing Mini's Steam infrastructure for the coordinated
+0.6.0 build. [SteamPipe input and handoff](steampipe/README.md) record the exact
+three platform roots and launch paths. The OS-specific depots **5475011 / 5475012 /
+5475013** are included in all four existing packages **1888982–1888985**. Default
+Windows, macOS and Linux launch options pass **--steam**, with no branch or DLC
+restriction. macOS launches the full `.app` bundle. The installation directory
+remains **Serakki Mini**.
+
+The depot/launch configuration is published and verified after reload. It does
+not publish the Store draft or activate a build. Mini **0.6.0**, source
+**42007c8bbb8ec38469c9f61c35e00f652ca12135**, is now uploaded as Steam Build
+**26187150** with all three depots. Full payload bytes, modes and bundle links
+matched the producing build's frozen manifest; SteamPipe Preview and actual
+upload succeeded. With explicit owner approval, the first build was assigned to
+`default` to unlock branch creation, then the same build was activated on `test`
+(**Internal Mini 0.6.0 testing**). Both assignments persisted after reload. The
+test branch has no separate password; pre-release application ownership still
+controls access. Receipt: `.out/steam-mini/upload-060/receipt.json`.
+
+Actual Steam-installed 0.6.0 gameplay and Windows/Linux runtime QA remain open.
+Steam's configured-build and five-minute app-playtime checklist rows are now
+checked; this aggregate app playtime is not proof of this build's installation
+or runtime behavior. The actual Windows payload's static dependency scan identified no
+required VC++, .NET or legacy DirectX redistributable; installation/runtime proof
+is still separate. The source/export/build and signing work is owned by the
+integration and signing chats. Subsequent `argc release` runs now preview/upload
+Mini to **test** using the same packaging outputs; the canonical AppBuild fixes
+SetLive test. Explicit `--live` instead uploads a derived input with SetLive empty
+and uses Publisher API to activate/verify the fresh BuildID on `default`, leaving
+`test` unchanged. Both modes package identically; only live mode needs the local
+publisher credential. The first 0.6.0 upload used a separate frozen input under `.out/`.
+No Coming Soon, review submission or game release was performed.
+
 ## Art and capture brief
 
 Put final exports in `assets/`; [shared dimensions and filenames](../README.md#graphics-per-product).

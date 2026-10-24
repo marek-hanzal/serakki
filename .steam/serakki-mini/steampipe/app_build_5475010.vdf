@@ -1,0 +1,38 @@
+"AppBuild"
+{
+    "AppID" "5475010"
+    "Desc" "Serakki Mini release"
+    "SetLive" "test"
+    "ContentRoot" "../../../.out/steam/mini"
+    "BuildOutput" "../../../.out/steam/steampipe/mini"
+    "Depots"
+    {
+        "5475011"
+        {
+            "FileMapping"
+            {
+                "LocalPath" "windows/*"
+                "DepotPath" "."
+                "Recursive" "1"
+            }
+        }
+        "5475012"
+        {
+            "FileMapping"
+            {
+                "LocalPath" "macos/*"
+                "DepotPath" "."
+                "Recursive" "1"
+            }
+        }
+        "5475013"
+        {
+            "FileMapping"
+            {
+                "LocalPath" "linux/*"
+                "DepotPath" "."
+                "Recursive" "1"
+            }
+        }
+    }
+}

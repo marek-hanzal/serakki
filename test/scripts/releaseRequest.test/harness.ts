@@ -247,7 +247,7 @@ export const createReleaseRequestHarnessFn = (
 		}
 		await writeFile(
 			join(root, ".gitignore"),
-			"bin/\n.mock/\n.out/\n.steam/sdk/\norigin.git/\ngame/local-only/\n",
+			"bin/\n.mock/\n.out/\n*.local\n.steam/sdk/\norigin.git/\ngame/local-only/\n",
 		);
 		for (const library of [
 			"osx/libsteam_api.dylib",
@@ -260,6 +260,21 @@ export const createReleaseRequestHarnessFn = (
 			});
 			await writeFile(path, "Steam SDK fixture");
 		}
+		await mkdir(join(root, ".steam/serakki-mini/steampipe"), {
+			recursive: true,
+		});
+		await writeFile(join(root, ".steam/user.local"), "release_fixture\n");
+		await copyFile(
+			resolve(".steam/serakki-mini/steampipe/app_build_5475010.vdf"),
+			join(root, ".steam/serakki-mini/steampipe/app_build_5475010.vdf"),
+		);
+		await mkdir(join(root, ".steam/sdk/tools/ContentBuilder/builder_osx"), {
+			recursive: true,
+		});
+		await writeFile(
+			join(root, ".steam/sdk/tools/ContentBuilder/builder_osx/steamcmd.sh"),
+			'exec node "$SERAKKI_RELEASE_STEAM_FIXTURE" steamcmd "$@"\n',
+		);
 		for (const tag of [
 			"v1.2.3",
 			"v1.2.3-dev.1",
@@ -268,6 +283,8 @@ export const createReleaseRequestHarnessFn = (
 		await writeFile(join(root, ".mock/calls.jsonl"), "");
 		await writeFile(join(root, ".mock/build-calls.jsonl"), "");
 		await writeFile(join(root, ".mock/utility-calls.jsonl"), "");
+		await writeFile(join(root, ".mock/steam-calls.jsonl"), "");
+		await writeFile(join(root, ".mock/publisher-calls.jsonl"), "");
 		await writeFile(join(root, ".mock/state.json"), "{}");
 		await gitFn("init", "-q", "-b", "main");
 		await gitFn("config", "user.email", "fixture@example.invalid");
@@ -298,6 +315,9 @@ export const createReleaseRequestHarnessFn = (
 						...process.env,
 						SERAKKI_MISE_ACTIVE: "1",
 						SERAKKI_RELEASE_ARGC: realArgc,
+						SERAKKI_RELEASE_STEAM_FIXTURE: resolve(
+							"test/scripts/releaseRequest.test/command.mjs",
+						),
 						EDITOR: `node "${join(root, "bin/release editor.mjs")}" --wait`,
 						EDITED_CHANGELOG: changelog,
 						PATH: `${resolve("test/scripts/releaseRequest.test/bin")}${delimiter}${process.env.PATH}`,

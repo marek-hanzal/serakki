@@ -588,7 +588,8 @@ behavior. Record that final download's checksum, version, publisher and results.
 Run from clean, committed `main` on an Apple Silicon Mac with Docker running:
 
 ```bash
-argc release 0.5.3
+argc release 0.6.1          # Steam test
+argc release 0.6.1 --live   # Steam default
 ```
 
 Pass the version without `v`. The command prepares `changelog/v<version>.md`,
@@ -596,8 +597,57 @@ updates package/lock versions and every tracked project's Serakki writer stamp,
 then creates the local release commit and immutable tag. A missing changelog opens
 its template in `$EDITOR` and asks `Y/n`; cancellation keeps that draft. Version
 preparation failure restores the original tracked checkout. An unchanged retry
-reuses its commit/tag. Release never fetches, pushes, dispatches Actions or uploads
-artifacts.
+reuses its commit/tag. Release never fetches, pushes or dispatches Actions. It
+builds both editions' installers, then uploads **Mini only** to its Steam **test**
+branch by default. `--live` selects `default` instead, delivering an update to
+its owners; it leaves `test` unchanged. Both modes use the same packaging matrix
+and exact Mini payloads. Full Serakki Steam delivery is not configured by this
+flow. The Steam account name is remembered in `.steam/user.local`, which Git ignores. If absent,
+release asks for it and saves it only after successful login. This file contains
+only the username; no password or Steam Guard code is accepted as a flag.
+
+Prepare the official SDK once before releasing:
+
+```bash
+argc steam-sdk "$HOME/Downloads/steamworks_sdk_165.zip"
+```
+
+Release lets SteamCMD request the password and Steam Guard challenge directly
+in the terminal before changing versions or starting packaging. SteamCMD owns
+its cached tokens under the ignored SDK/client directories; our local account
+file never stores them. Failed authentication stops the release before metadata
+mutations. Later Preview/upload calls require that cached login and disable
+password prompts. Edit or remove `.steam/user.local` to select another account.
+
+For `--live` only, prepare Git-ignored `.steam/publisher.local` with this shape
+and restrict its file permissions to the owner (`chmod 600 .steam/publisher.local`):
+
+```json
+{ "key": "YOUR_PUBLISHER_WEB_API_KEY", "steamId": "YOUR_17_DIGIT_STEAM_ID64" }
+```
+
+Create a [Publisher Web API key](https://partner.steamgames.com/doc/webapi_overview/auth#publisher-keys)
+with General permission in a Steamworks group limited to Mini (5475010). The
+SteamID identifies the account with Edit App and Publish permissions that will
+confirm default updates. This credential stays local and is never bundled,
+passed in a process argument, or copied into receipts. The key reaches Valve
+only through an HTTPS request header. Missing/invalid configuration or failed
+branch access stops `--live` before version writes or packaging. Ordinary
+`release` does not read or require this file.
+
+SteamCMD cannot activate `default` through `SetLive`. Live release therefore
+previews/uploads a derived input under `.out/` with `SetLive` empty, checks the
+source again, then calls [SetAppBuildLive](https://partner.steamgames.com/doc/webapi/ISteamApps#SetAppBuildLive)
+for exactly the newly uploaded BuildID and API branch `public` (Steam `default`).
+For a released game Valve may require Steam Mobile confirmation: HTTP 201 means
+pending, not active. Release sends the activation request once and polls the
+branch up to 24 times, with five-second intervals and ten-second request limits.
+It succeeds only after observing the exact BuildID on `public`; rejection, read
+failure or timeout fails release and reports the uploaded BuildID. A sanitized
+activation receipt remains at `.out/steam/steampipe/mini/default-activation.json`.
+An unchanged retry retains its source commit/tag but performs a fresh packaging
+and upload. Neither mode starts Coming Soon, Store review or the initial game
+release.
 
 Release clears `.out/release/` and prepares native website inputs once. It
 compiles full Serakki, builds both selected games once and packages that edition;
@@ -654,8 +704,26 @@ signed resource seal and verifies the complete bundle after ticket attachment.
 Failure removes that pending
 copy and stops release. As with installers, a failed matrix may leave partial output:
 use only a fully successful run. Ordinary unsigned builds and previews do not export
-Steam payloads. Export does not upload to Steam, activate a build or start Valve review;
-the SteamPipe configuration owns that separate operation.
+Steam payloads. Export alone does not upload or activate a build. After the
+complete release matrix succeeds and the source checkout still matches the
+release commit, `release` uses those exact Mini trees for SteamPipe Preview, then
+upload and automatic activation on **test** by default. Explicit `--live` uses the
+same trees and a derived upload input with SetLive empty, then activates and
+verifies the new BuildID on **default** through Publisher API. The tracked
+[Mini AppBuild](.steam/serakki-mini/steampipe/app_build_5475010.vdf) fixes App ID
+**5475010**, the three platform depots and `SetLive test`. Its description is
+overridden with the release version and source SHA. This creates no second build
+or notarization run. A failed preview/upload or a missing fresh success receipt
+fails the release; the local commit/tag and artifacts remain available for
+inspection. Logs, depot manifest IDs and the new Steam Build ID are under
+`.out/steam/steampipe/mini/`.
+
+An already tested Steam Build ID can still be promoted to `default` separately
+after owner approval without rebuilding. `release --live` instead packages and
+uploads a fresh BuildID. Release does not publish the Store page, enable
+Coming Soon, submit a Valve review, perform the initial game release or publish web
+installers through Bunny. Deploy-with-binaries continues to build/export only;
+it does not trigger Steam delivery.
 
 Actual installation, application launch and gameplay smoke are separate validation
 of the produced bytes; packaging success does not claim runtime proof. macOS
