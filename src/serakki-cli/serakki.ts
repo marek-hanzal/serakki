@@ -1,7 +1,7 @@
 import * as NodeRuntime from "@effect/platform-node/NodeRuntime";
 import * as NodeServices from "@effect/platform-node/NodeServices";
 import { Effect } from "effect";
-import { Command } from "effect/cli";
+import { Command, Flag } from "effect/cli";
 
 import { DiagnosticsCommand } from "~/serakki-cli/command/DiagnosticsCommand";
 import { StudioImportCommand } from "~/serakki-cli/command/StudioImportCommand";
@@ -38,6 +38,16 @@ const StudioCommand = Command.make("studio")
 	.pipe(Command.withDescription("Studio project commands."));
 
 const SerakkiCommand = Command.make("serakki-cli")
+	.pipe(
+		Command.withSharedFlags({
+			data: Flag.String("data").pipe(
+				Flag.optional,
+				Flag.withDescription(
+					"User data directory for saves, settings, Studio projects and diagnostics.",
+				),
+			),
+		}),
+	)
 	.pipe(
 		Command.withSubcommands([
 			DiagnosticsCommand,

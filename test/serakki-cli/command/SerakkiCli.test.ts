@@ -4,6 +4,11 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { promisify } from "node:util";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import * as NodeServices from "@effect/platform-node/NodeServices";
+import { Effect } from "effect";
+import { createFilesystemStudioProjectRepositoryFx } from "~/project-authoring/fx/createFilesystemStudioProjectRepositoryFx";
+import { parseVersionFn } from "~/game-version/fn/parseVersionFn";
+import { studioTestPayload } from "~test/project-authoring/support/studioTestPayload";
 
 const readRejectedOutputFn = (
 	cause: unknown,
@@ -47,6 +52,38 @@ afterEach(async () => {
 });
 
 describe("game incident CLI", () => {
+	it("discovers Studio projects only in the explicitly selected user data directory", async () => {
+		const data = join(root, "selected profile");
+		const repository = await Effect.runPromise(
+			createFilesystemStudioProjectRepositoryFx({
+				catalogPath: join(data, "studio", "projects.json"),
+				projectsRoot: join(data, "studio", "projects"),
+			}).pipe(Effect.provide(NodeServices.layer)),
+		);
+		try {
+			const project = await Effect.runPromise(
+				repository.createProjectFx({
+					version: parseVersionFn(studioTestPayload.version),
+					config: studioTestPayload.config,
+					resources: studioTestPayload.resources,
+				}),
+			);
+			await Effect.runPromise(repository.closeFx);
+			const output = await execFileAsync(process.execPath, [
+				"node_modules/tsx/dist/cli.mjs",
+				"src/serakki-cli/serakki.ts",
+				"project",
+				"list",
+				"--data",
+				data,
+			]);
+			expect(output.stdout).toBe(
+				`=== Projects\nProject: ${project.title}\nProject ID: ${project.projectId}\n`,
+			);
+		} finally {
+			await Effect.runPromise(repository.closeFx);
+		}
+	}, 15_000);
 	it("reports invalid replay requests without framework stacks or physical paths", async () => {
 		const missingIncident = join(root, "missing-incident");
 		const runRejectedReplayFn = async (args: readonly string[]) =>

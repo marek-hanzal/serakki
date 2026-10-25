@@ -23,7 +23,7 @@ describe("registerSerakkiElectronIpcFx native presentation", () => {
 		expect(harness.relaunch).toHaveBeenCalledWith({
 			args: [
 				...process.argv.slice(1),
-				"--serakki-hard-reset",
+				`--serakki-hard-reset=${harness.userDataPaths.root}`,
 			],
 		});
 		expect(harness.exit).toHaveBeenCalledWith(0);

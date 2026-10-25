@@ -949,7 +949,7 @@ build-macos() (
 
 # @cmd Open a prepared macOS preview application without building or installing
 # @flag --steam Enable optional Steam identity for this process
-# @option --data-root <PATH> Isolate application data for this preview (requires --port)
+# @option --data <PATH> Isolate application data for this preview (requires --port)
 # @option --app <PATH> Application bundle (defaults to .out/preview/macos/game/mac-arm64/Serakki Preview.app)
 # @option --port Port for the local app server (defaults to 32310)
 preview-macos() {
@@ -960,9 +960,9 @@ preview-macos() {
 	fi
 	local launch_arguments=()
 	local launch_options=(open)
-	if [[ -n "${argc_data_root:-}" ]]; then
-		[[ -n "${argc_port:-}" ]] || { echo '--data-root requires an explicit --port for a separate preview process.' >&2; return 2; }
-		launch_options+=(--env "SERAKKI_DATA_ROOT=$argc_data_root")
+	if [[ -n "${argc_data:-}" ]]; then
+		[[ -n "${argc_port:-}" ]] || { echo '--data requires an explicit --port for a separate preview process.' >&2; return 2; }
+		launch_arguments+=(--data "$argc_data")
 	fi
 	if [[ "${argc_steam:-0}" == 1 ]]; then launch_arguments+=(--steam); fi
 	if [[ -n "${argc_port:-}" ]]; then
@@ -1026,7 +1026,7 @@ steam-preview() {
 		echo 'Build the current Mac Preview with Mini first.' >&2
 		return 1
 	fi
-	SERAKKI_DATA_ROOT="$PWD/.out/steam-mini/native-data" "$application" --port 32310 --serakki-parallel-preview
+	"$application" --data "$PWD/.out/steam-mini/native-data" --port 32310 --serakki-parallel-preview
 }
 
 # @cmd Prepare native Mini gallery saves from the currently open MCP Board

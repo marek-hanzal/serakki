@@ -162,7 +162,9 @@ export const registerSerakkiElectronIpcFx = Effect.fn("registerSerakkiElectronIp
 				ipcMain.handle(SerakkiElectronApi.channels.userDataHardReset, (event) =>
 					runAuthorizedFn(
 						event,
-						captureClientFn(event.sender).withActiveFx(requestApplicationHardResetFx),
+						captureClientFn(event.sender).withActiveFx(
+							requestApplicationHardResetFx(userDataPaths.root),
+						),
 					),
 				);
 				ipcMain.handle(SerakkiElectronApi.channels.userDataOpenDirectory, (event) =>

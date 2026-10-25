@@ -165,21 +165,21 @@ automatically. No MCP connection or manual Refresh is needed. The private
 token; it is removed on normal shutdown. A failed dispatched import is reported
 without retrying, since it may already have committed.
 
-Set `SERAKKI_DATA_ROOT` before launching desktop or CLI to replace the default
-`~/.serakki` root, including Game data, Studio catalog and runtime metadata,
-preferences, and diagnostics:
+Use `--data <directory>` on desktop or CLI to select the exact user-data root,
+including Game data, Studio catalog and runtime metadata, preferences, and diagnostics:
 
 ```bash
 argc build-macos --project game/serakki --project game/serakki-mini
-SERAKKI_DATA_ROOT="$HOME/serakki-sandbox" argc preview-macos
-SERAKKI_DATA_ROOT="$HOME/serakki-sandbox" argc preview-cli -- project list
+argc preview-macos --data "$HOME/serakki-sandbox" --port 32342
+argc preview-cli -- --data "$HOME/serakki-sandbox" project list
 ```
 
-The value is the data root itself; `.serakki` is not appended. Relative paths
-resolve against the process working directory; use an absolute path when sharing
-the root between desktop and CLI. Empty values fail. Existing data is not moved.
-Hard reset clears the selected root. This setting leaves Chromium storage and
-Electron's single-instance admission unchanged.
+The path is the root itself; no suffix is appended. Relative paths resolve against
+the process working directory; use an absolute path when sharing desktop and CLI
+storage. Empty or repeated `--data` values fail. There is no environment override.
+Existing data is not moved. Hard reset clears only the selected root and refuses
+a different root after relaunch. External Studio projects and private Chromium
+storage retain their own locations.
 
 For local MCP, open a Studio project, enable **Local MCP**, and connect Codex
 to `http://127.0.0.1:32310/api/mcp` (or the selected launch port). MCP has no
@@ -219,6 +219,28 @@ selects Mini App ID **5475010** or Game App ID **5475020**. Ordinary standalone
 launches do not load Koffi or Steam; cloud and demo compositions have no provider.
 There is no Steam login button or Serakki-account binding. Shift+Tab opens Steam's own overlay. The trusted native bridge also exposes exact overlay, Store and Community commands; the Game Menu contains no Steam buttons or availability polling. Activation pauses through the existing Game Menu, which stays open after the overlay closes.
 
+Without `--data`, Steam launches select a separate `.serakki-steam-<AppID>-<SteamID>`
+root below the system user's home on macOS/Linux and roaming AppData on Windows.
+The desktop host gets the account from the initialized SDK before opening data.
+An unavailable Steam account refuses automatic storage selection; explicitly
+select `--data` for an isolated diagnostic run, or launch without `--steam` for
+ordinary local data. No local save is copied into a Steam account automatically.
+A second instance may focus an existing window only when provider mode and the
+resolved root match; otherwise close the running application first.
+
+Steam Auto-Cloud syncs only `game/saves/**/*.serasave` in those automatic roots.
+Settings, Studio projects, runtime metadata, diagnostics and pending/lock files
+stay local. Custom `--data` paths are not automatically registered with Steam.
+The exact per-app provider configuration is [`.steam/auto-cloud.json`](.steam/auto-cloud.json).
+Cross-platform rules use WinAppDataRoaming with MacHome/LinuxHome overrides;
+dynamic in-session sync and shared cloud AppIDs stay disabled. Cloud sync does
+not install the game content required to load a save. Use two Steam clients to
+verify upload/download, slot timestamps, deletion/reset, offline conflicts and
+account isolation before declaring a release's Cloud support verified.
+Keep developer-only mode enabled during that QA. After it passes, disable it for
+both AppIDs, update the checked-in configuration, and publish the Cloud metadata
+before admitting a player release.
+
 Download **Steamworks SDK 1.65** from the authenticated
 [Valve download page](https://partner.steamgames.com/downloads/list), then run:
 
@@ -228,7 +250,7 @@ argc build-macos --mode mini --project game/serakki-mini
 argc preview-macos --app '.out/preview/macos/mini/mac-arm64/Serakki Mini Preview.app' --steam
 ```
 
-For an isolated preview, add `--data-root /absolute/test/data --port 32342`;
+For an isolated preview, add `--data /absolute/test/data --port 32342`;
 the explicit port also selects a separate process and bypasses the normal
 single-instance handoff.
 
@@ -342,7 +364,7 @@ retaining application, legal and packaged-byte checks. The root Start build stil
 prepares authored landing inputs from `game/serakki-web`; this flag skips only
 native game preparation and admission.
 
-Electron opens `/desktop` and installs the launch-scoped trusted cookie. Ordinary browser navigation grants no filesystem access. One local backend admits one active native application session; replacement discards unsaved state and leaves the terminal `/session-replaced` view. Continue opens a new `/desktop` document. Only one process should own a data root; isolated parallel native runs require distinct SERAKKI_DATA_ROOT and ports. Packaged applications retain launch-time `--port` selection.
+Electron opens `/desktop` and installs the launch-scoped trusted cookie. Ordinary browser navigation grants no filesystem access. One local backend admits one active native application session; replacement discards unsaved state and leaves the terminal `/session-replaced` view. Continue opens a new `/desktop` document. Only one process should own a data root; isolated parallel native runs require distinct `--data` directories and ports. Packaged applications retain launch-time `--port` selection.
 
 `build-macos --install [DIR]` copies the verified complete application to
 `/Applications` by default, replacing only that mode's preview. The regular

@@ -1,0 +1,62 @@
+{
+	"5475010": {
+		"byteQuota": 104857600,
+		"fileQuota": 10,
+		"developerOnly": true,
+		"dynamicSync": false,
+		"sharedCloudAppId": 0,
+		"root": {
+			"directory": "WinAppDataRoaming",
+			"subdirectory": ".serakki-steam-5475010-{64BitSteamID}/game/saves",
+			"pattern": "*.serasave",
+			"recursive": true,
+			"platforms": "All"
+		},
+		"overrides": [
+			{
+				"root": "WinAppDataRoaming",
+				"platform": "macOS",
+				"directory": "MacHome",
+				"path": "",
+				"replacePath": false
+			},
+			{
+				"root": "WinAppDataRoaming",
+				"platform": "Linux",
+				"directory": "LinuxHome",
+				"path": "",
+				"replacePath": false
+			}
+		]
+	},
+	"5475020": {
+		"byteQuota": 524288000,
+		"fileQuota": 1000,
+		"developerOnly": true,
+		"dynamicSync": false,
+		"sharedCloudAppId": 0,
+		"root": {
+			"directory": "WinAppDataRoaming",
+			"subdirectory": ".serakki-steam-5475020-{64BitSteamID}/game/saves",
+			"pattern": "*.serasave",
+			"recursive": true,
+			"platforms": "All"
+		},
+		"overrides": [
+			{
+				"root": "WinAppDataRoaming",
+				"platform": "macOS",
+				"directory": "MacHome",
+				"path": "",
+				"replacePath": false
+			},
+			{
+				"root": "WinAppDataRoaming",
+				"platform": "Linux",
+				"directory": "LinuxHome",
+				"path": "",
+				"replacePath": false
+			}
+		]
+	}
+}

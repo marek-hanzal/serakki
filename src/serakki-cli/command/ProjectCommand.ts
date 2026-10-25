@@ -6,7 +6,7 @@ import { createFilesystemStudioProjectRepositoryFx } from "~/project-authoring/f
 
 const listProjectsFx = Effect.scoped(
 	Effect.gen(function* () {
-		const paths = yield* resolveSerakkiUserDataPathsFx;
+		const paths = yield* resolveSerakkiUserDataPathsFx();
 		const repository = yield* Effect.acquireRelease(
 			createFilesystemStudioProjectRepositoryFx({
 				catalogPath: paths.studio.catalog,

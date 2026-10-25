@@ -1,8 +1,9 @@
-import { app } from "electron";
+import { app, dialog } from "electron";
 import { electronMainFx } from "./electronMainFx";
 import { ElectronMainRuntime } from "./ElectronMainRuntime";
+import { Effect, Exit, Scope } from "effect";
 import { writeFatalApplicationLogFx } from "./diagnostics/writeFatalApplicationLogFx";
-import { resolveSerakkiUserDataPathsFx } from "~/application-data/fx/resolveSerakkiUserDataPathsFx";
+import type { SerakkiUserDataPaths } from "~/application-data/type/SerakkiUserDataPaths";
 import { readDiagnosticPathRootsFx } from "./diagnostics/readDiagnosticPathRootsFx";
 import { formatApplicationDiagnosticTextFn } from "~/application-diagnostics/fn/formatApplicationDiagnosticTextFn";
 
@@ -19,9 +20,17 @@ if (!app.isPackaged && process.env.SERAKKI_DEV_CONTROL === "1") {
 	app.commandLine.appendSwitch("remote-debugging-port", "9222");
 }
 
-void ElectronMainRuntime.runPromise(electronMainFx()).catch(async (error) => {
+let userDataPaths: SerakkiUserDataPaths | undefined;
+void ElectronMainRuntime.runPromise(
+	Effect.gen(function* () {
+		const scope = yield* Scope.make();
+		yield* electronMainFx(scope, (paths) => {
+			userDataPaths = paths;
+		}).pipe(Effect.onError((cause) => Scope.close(scope, Exit.failCause(cause))));
+	}),
+).catch(async (error) => {
 	try {
-		const userDataPaths = await ElectronMainRuntime.runPromise(resolveSerakkiUserDataPathsFx);
+		if (userDataPaths === undefined) throw error;
 		const pathRoots = await ElectronMainRuntime.runPromise(
 			readDiagnosticPathRootsFx(userDataPaths.root),
 		);
@@ -42,5 +51,9 @@ void ElectronMainRuntime.runPromise(electronMainFx()).catch(async (error) => {
 	} catch {
 		console.error("Serakki could not record the fatal application error.");
 	}
+	dialog.showErrorBox(
+		"Serakki could not start",
+		error instanceof Error ? error.message : "Application startup failed.",
+	);
 	app.quit();
 });

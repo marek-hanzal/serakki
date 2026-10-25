@@ -45,27 +45,16 @@ import { importStudioSelectedResourceFilesFx } from "~/resource-authoring/fx/imp
 import { registerPersistenceQuitFx } from "./registerPersistenceQuitFx";
 import { createSteamPlatformFx } from "./createSteamPlatformFx";
 import { PlatformOverlayError } from "~/platform-overlay/error/PlatformOverlayError";
+import type { SerakkiUserDataPaths } from "~/application-data/type/SerakkiUserDataPaths";
+import { admitApplicationInstanceFx } from "./admitApplicationInstanceFx";
 
-export const electronMainFx = Effect.fn("electronMainFx")(function* () {
+export const electronMainFx = Effect.fn("electronMainFx")(function* (
+	backendScope: Scope.Closeable,
+	onDataPathsFn: (paths: SerakkiUserDataPaths) => void,
+) {
 	const parallelPreview =
 		process.argv.includes("--serakki-parallel-preview") &&
-		!process.argv.includes(applicationHardResetArgument);
-	if (!parallelPreview) {
-		const hasSingleInstanceLock = app.requestSingleInstanceLock();
-		if (!hasSingleInstanceLock) {
-			app.quit();
-			return;
-		}
-
-		yield* Effect.sync(() => {
-			app.on("second-instance", () => {
-				const window = BrowserWindow.getAllWindows()[0];
-				if (!window) return;
-				if (window.isMinimized()) window.restore();
-				window.focus();
-			});
-		});
-	}
+		!process.argv.some((argument) => argument.startsWith(`${applicationHardResetArgument}=`));
 	yield* Effect.sync(() => {
 		app.on("window-all-closed", () => {
 			app.quit();
@@ -73,19 +62,106 @@ export const electronMainFx = Effect.fn("electronMainFx")(function* () {
 	});
 	yield* Effect.promise(() => app.whenReady());
 
-	const resetSucceeded = yield* consumeApplicationHardResetFx.pipe(
+	const steamAppId = SerakkiBuild.mode === "mini" ? 5475010 : 5475020;
+	const steamLibrary = match({
+		platform: process.platform,
+		arch: process.arch,
+	})
+		.with(
+			{
+				platform: "darwin",
+				arch: "arm64",
+			},
+			() => "osx/libsteam_api.dylib",
+		)
+		.with(
+			{
+				platform: "win32",
+				arch: "x64",
+			},
+			() => "win64/steam_api64.dll",
+		)
+		.with(
+			{
+				platform: "linux",
+				arch: "x64",
+			},
+			() => "linux64/libsteam_api.so",
+		)
+		.otherwise(() => undefined);
+	const platform: createSteamPlatformFx.Output = process.argv.includes("--steam")
+		? yield* createSteamPlatformFx({
+				appId: steamAppId,
+				libraryPath:
+					steamLibrary === undefined
+						? undefined
+						: join(
+								app.isPackaged
+									? join(process.resourcesPath, "steam")
+									: resolve(".steam/sdk/redistributable_bin"),
+								steamLibrary,
+							),
+			}).pipe(Scope.provide(backendScope))
+		: {
+				identity: {
+					readFx: Effect.succeed({
+						type: "absent",
+					}),
+				},
+				overlay: {
+					readFx: Effect.succeed({
+						type: "absent",
+					}),
+					openFx: () =>
+						Effect.fail(
+							new PlatformOverlayError({
+								message: "No platform overlay is selected.",
+							}),
+						),
+				},
+				attachWindowFx: () => Effect.void,
+			};
+	const userDataPaths = yield* Effect.gen(function* () {
+		const identity = yield* platform.identity.readFx;
+		return yield* resolveSerakkiUserDataPathsFx({
+			steam:
+				identity.type === "ready"
+					? {
+							appId: steamAppId,
+							userId: identity.user.id,
+							dataHome:
+								process.platform === "win32" ? app.getPath("appData") : undefined,
+						}
+					: undefined,
+		});
+	}).pipe(Effect.onError((cause) => Scope.close(backendScope, Exit.failCause(cause))));
+	if (
+		!(yield* admitApplicationInstanceFx(
+			userDataPaths.root,
+			process.argv.includes("--steam"),
+			parallelPreview,
+		))
+	) {
+		yield* Scope.close(backendScope, Exit.void);
+		app.quit();
+		return;
+	}
+	yield* Effect.sync(() => onDataPathsFn(userDataPaths));
+	const resetSucceeded = yield* consumeApplicationHardResetFx(userDataPaths).pipe(
 		Effect.match({
 			onSuccess: () => true,
 			onFailure: (cause) => {
 				dialog.showErrorBox("Serakki could not reset its data", String(cause));
-				app.exit(1);
 				return false;
 			},
 		}),
 	);
-	if (!resetSucceeded) return;
+	if (!resetSucceeded) {
+		yield* Scope.close(backendScope, Exit.void);
+		app.exit(1);
+		return;
+	}
 
-	const userDataPaths = yield* resolveSerakkiUserDataPathsFx;
 	const pathRoots = yield* readDiagnosticPathRootsFx(userDataPaths.root);
 	const diagnostics = yield* createDiagnosticLogFx(userDataPaths.diagnostics, pathRoots).pipe(
 		Effect.catch((cause) =>
@@ -235,10 +311,6 @@ export const electronMainFx = Effect.fn("electronMainFx")(function* () {
 			body: `Projects: ${userDataPaths.studio.projects}\nCatalog: ${userDataPaths.studio.catalog}`,
 		});
 	}
-	const backendScope = yield* Scope.make();
-	const preferences = yield* createFilesystemPreferencesFx({
-		root: userDataPaths.game.root,
-	}).pipe(Scope.provide(backendScope));
 	yield* registerPersistenceQuitFx(
 		(studioProjectServiceOwnership.type === "ready"
 			? studioProjectServiceOwnership.repository.closeFx
@@ -246,64 +318,9 @@ export const electronMainFx = Effect.fn("electronMainFx")(function* () {
 		).pipe(Effect.ensuring(Scope.close(backendScope, Exit.void))),
 		pathRoots,
 	);
-	const steamLibrary = match({
-		platform: process.platform,
-		arch: process.arch,
-	})
-		.with(
-			{
-				platform: "darwin",
-				arch: "arm64",
-			},
-			() => "osx/libsteam_api.dylib",
-		)
-		.with(
-			{
-				platform: "win32",
-				arch: "x64",
-			},
-			() => "win64/steam_api64.dll",
-		)
-		.with(
-			{
-				platform: "linux",
-				arch: "x64",
-			},
-			() => "linux64/libsteam_api.so",
-		)
-		.otherwise(() => undefined);
-	const platform: createSteamPlatformFx.Output = process.argv.includes("--steam")
-		? yield* createSteamPlatformFx({
-				appId: SerakkiBuild.mode === "mini" ? 5475010 : 5475020,
-				libraryPath:
-					steamLibrary === undefined
-						? undefined
-						: join(
-								app.isPackaged
-									? join(process.resourcesPath, "steam")
-									: resolve(".steam/sdk/redistributable_bin"),
-								steamLibrary,
-							),
-			}).pipe(Scope.provide(backendScope))
-		: {
-				identity: {
-					readFx: Effect.succeed({
-						type: "absent",
-					}),
-				},
-				overlay: {
-					readFx: Effect.succeed({
-						type: "absent",
-					}),
-					openFx: () =>
-						Effect.fail(
-							new PlatformOverlayError({
-								message: "No platform overlay is selected.",
-							}),
-						),
-				},
-				attachWindowFx: () => Effect.void,
-			};
+	const preferences = yield* createFilesystemPreferencesFx({
+		root: userDataPaths.game.root,
+	}).pipe(Scope.provide(backendScope));
 	yield* platform.identity.readFx.pipe(
 		Effect.flatMap((state) =>
 			writeApplicationSafelyFx({

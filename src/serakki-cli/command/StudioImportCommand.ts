@@ -33,7 +33,7 @@ const importFilesFx = Effect.fn("importStudioFilesCliFx")(function* ({
 		try: () => IdSchema.parse(candidate),
 		catch: (cause) => cause,
 	});
-	const paths = yield* resolveSerakkiUserDataPathsFx;
+	const paths = yield* resolveSerakkiUserDataPathsFx();
 	const request = {
 		files: files.map((file) => ({
 			name: basename(file),

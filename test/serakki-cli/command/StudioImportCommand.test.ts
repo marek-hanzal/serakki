@@ -22,9 +22,10 @@ const paths = vi.hoisted(() => ({
 	runtime: "",
 }));
 vi.mock("~/application-data/fx/resolveSerakkiUserDataPathsFx", () => ({
-	resolveSerakkiUserDataPathsFx: Effect.sync(() => ({
-		studio: paths,
-	})),
+	resolveSerakkiUserDataPathsFx: () =>
+		Effect.sync(() => ({
+			studio: paths,
+		})),
 }));
 
 let harness: ProjectTestHarness;

@@ -2,7 +2,7 @@ import { mkdtemp, mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { Effect } from "effect";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 const harness = vi.hoisted(
 	(): {
@@ -31,23 +31,14 @@ vi.mock("node:fs/promises", async (importOriginal) => {
 			harness.removalFailure ? Promise.reject(harness.removalFailure) : original.rm(...args),
 	};
 });
-vi.mock("node:os", async (importOriginal) => {
-	const original = await importOriginal<typeof import("node:os")>();
-	return {
-		...original,
-		userInfo: () => ({
-			homedir: harness.home,
-		}),
-	};
-});
 
 import { consumeApplicationHardResetFx } from "~electron/main/consumeApplicationHardResetFx";
 import { requestApplicationHardResetFx } from "~electron/main/requestApplicationHardResetFx";
 
+import { createSerakkiUserDataPathsFn } from "~/application-data/fn/createSerakkiUserDataPathsFn";
+
 const originalArgv = process.argv;
-beforeEach(() => vi.stubEnv("SERAKKI_DATA_ROOT", undefined));
 afterEach(async () => {
-	vi.unstubAllEnvs();
 	process.argv = originalArgv;
 	harness.removalFailure = undefined;
 	vi.clearAllMocks();
@@ -68,13 +59,14 @@ describe("application hard reset", () => {
 		await mkdir(selectedRoot);
 		await writeFile(join(defaultRoot, "save"), "keep default data");
 		await writeFile(join(selectedRoot, "save"), "remove selected data");
-		vi.stubEnv("SERAKKI_DATA_ROOT", selectedRoot);
 		process.argv = [
 			"electron",
-			"--serakki-hard-reset",
+			`--serakki-hard-reset=${selectedRoot}`,
 		];
 
-		await Effect.runPromise(consumeApplicationHardResetFx);
+		await Effect.runPromise(
+			consumeApplicationHardResetFx(createSerakkiUserDataPathsFn(selectedRoot)),
+		);
 
 		await expect(readFile(join(selectedRoot, "save"))).rejects.toThrow();
 		expect(await readFile(join(defaultRoot, "save"), "utf8")).toBe("keep default data");
@@ -96,12 +88,12 @@ describe("application hard reset", () => {
 			"--some-option",
 		];
 
-		await Effect.runPromise(requestApplicationHardResetFx);
+		await Effect.runPromise(requestApplicationHardResetFx(root));
 		expect(harness.relaunch).toHaveBeenCalledWith({
 			args: [
 				"app.js",
 				"--some-option",
-				"--serakki-hard-reset",
+				`--serakki-hard-reset=${root}`,
 			],
 		});
 		expect(harness.exit).toHaveBeenCalledWith(0);
@@ -109,8 +101,8 @@ describe("application hard reset", () => {
 			"old save",
 		);
 
-		process.argv.push("--serakki-hard-reset");
-		await Effect.runPromise(consumeApplicationHardResetFx);
+		process.argv.push(`--serakki-hard-reset=${root}`);
+		await Effect.runPromise(consumeApplicationHardResetFx(createSerakkiUserDataPathsFn(root)));
 		expect(process.argv).toEqual([
 			"electron",
 			"app.js",
@@ -121,7 +113,7 @@ describe("application hard reset", () => {
 
 		await mkdir(root);
 		await writeFile(join(root, "new-save"), "keep new data");
-		await Effect.runPromise(consumeApplicationHardResetFx);
+		await Effect.runPromise(consumeApplicationHardResetFx(createSerakkiUserDataPathsFn(root)));
 		expect(await readFile(join(root, "new-save"), "utf8")).toBe("keep new data");
 	});
 
@@ -132,27 +124,48 @@ describe("application hard reset", () => {
 		await writeFile(join(root, "save"), "keep");
 		process.argv = [
 			"electron",
-			"--serakki-hard-reset",
+			`--serakki-hard-reset=${root}`,
 		];
 		harness.removalFailure = new Error("access denied");
-		await expect(Effect.runPromise(consumeApplicationHardResetFx)).rejects.toThrow(
-			"access denied",
-		);
+		await expect(
+			Effect.runPromise(consumeApplicationHardResetFx(createSerakkiUserDataPathsFn(root))),
+		).rejects.toThrow("access denied");
 		expect(process.argv).toEqual([
 			"electron",
 		]);
 		harness.removalFailure = undefined;
-		await Effect.runPromise(consumeApplicationHardResetFx);
+		await Effect.runPromise(consumeApplicationHardResetFx(createSerakkiUserDataPathsFn(root)));
 		expect(await readFile(join(root, "save"), "utf8")).toBe("keep");
+	});
+
+	it("refuses to delete another account after the selected Steam profile changes during restart", async () => {
+		harness.home = await mkdtemp(join(tmpdir(), "serakki-reset-"));
+		const requested = join(harness.home, "steam-account-a");
+		const selected = join(harness.home, "steam-account-b");
+		await mkdir(selected);
+		await writeFile(join(selected, "save"), "keep account B");
+		process.argv = [
+			"electron",
+			`--serakki-hard-reset=${requested}`,
+		];
+		await expect(
+			Effect.runPromise(
+				consumeApplicationHardResetFx(createSerakkiUserDataPathsFn(selected)),
+			),
+		).rejects.toThrow("refused to reset another profile");
+		expect(await readFile(join(selected, "save"), "utf8")).toBe("keep account B");
+		expect(process.argv).toEqual([
+			"electron",
+		]);
 	});
 
 	it("does not exit if scheduling the restart fails", async () => {
 		harness.relaunch.mockImplementationOnce(() => {
 			throw new Error("cannot restart");
 		});
-		await expect(Effect.runPromise(requestApplicationHardResetFx)).rejects.toThrow(
-			"cannot restart",
-		);
+		await expect(
+			Effect.runPromise(requestApplicationHardResetFx("unused-profile")),
+		).rejects.toThrow("cannot restart");
 		expect(harness.exit).not.toHaveBeenCalled();
 	});
 });
