@@ -533,9 +533,12 @@ code stays out of the public catalogue DTO.
 
 ### Managed Payments market restriction
 
-Workspace `radar: { seller: "CZ", live: false }` opts dev into the reviewed Czech
-seller policy. Prod has no Radar configuration and must be enabled separately at
-commercial launch ([#886](https://github.com/marek-hanzal/serakki/issues/886)).
+Workspace `radar: { seller: "CZ", live: false }` opts dev and prod into the reviewed
+Czech seller policy. Prod SOPS credentials select the independent **Serakki Playtest**
+sandbox (`acct_1UU9btGgAVur61cX`). Preparing its Radar resources does not deploy the
+application; the runtime connects to this sandbox when prod is deployed for playtest.
+At commercial launch, review the live-account credentials, mode and manual Radar
+rule separately ([#886](https://github.com/marek-hanzal/serakki/issues/886)).
 Verify the actual credential account/mode before applying; a list postcondition
 also checks its reported mode, but is not a credential isolation mechanism.
 
