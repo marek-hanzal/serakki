@@ -1,6 +1,6 @@
 {
 	"serakki": "0.6.1-dev.0",
-	"revision": 1792890877108,
+	"revision": 1792895085385,
 	"version": {
 		"major": 1,
 		"minor": 0
@@ -51,12 +51,7 @@
 				"zvnt1jnd0omvn1wg42rkqdbk",
 				"k3whowb594fbtwshrw9c4mx4"
 			],
-			"playlists": {
-				"5eeabd1b-249b-45a6-bed5-b15836260a5b": {
-					"title": "mrdka",
-					"tracks": []
-				}
-			}
+			"playlists": {}
 		},
 		"sfx": {
 			"events": {
