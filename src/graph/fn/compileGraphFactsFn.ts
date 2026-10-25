@@ -52,7 +52,11 @@ export const compileGraphFactsFn = (config: GameConfig): GraphFacts => {
 			.returnType<GraphNode>()
 			.with("playlist", () => {
 				const uid = key === "global" ? undefined : key.slice("named:".length);
-				const playlist = uid === undefined ? undefined : config.music?.playlists?.[uid];
+				const playlists = config.music?.playlists;
+				const playlist =
+					uid !== undefined && playlists !== undefined && Object.hasOwn(playlists, uid)
+						? playlists[uid]
+						: undefined;
 				return {
 					...base,
 					title:

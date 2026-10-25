@@ -120,6 +120,28 @@ it.effect(
 				yield* audio.setPlaylistFx(undefined);
 				yield* Effect.yieldNow;
 				expect(first.src).toMatch(/global-[ab]$/);
+				first.currentTime = 119;
+				first.dispatchEvent(new Event("timeupdate"));
+				yield* Effect.yieldNow;
+				yield* audio.setPlaylistFx("forest");
+				incoming.duration = 1;
+				incoming.currentTime = 1;
+				yield* TestClock.adjust(1_000);
+				incoming.dispatchEvent(new Event("ended"));
+				yield* Effect.yieldNow;
+				expect(first.src).toBe("serakki://resource/forest-theme");
+				first.currentTime = 41;
+				const loadsAfterEnded = harness.audios.map(({ load }) => load.mock.calls.length);
+				const playsAfterEnded = harness.audios.map(({ play }) => play.mock.calls.length);
+				yield* audio.unlockFx;
+				yield* Effect.yieldNow;
+				expect(harness.audios.map(({ load }) => load.mock.calls.length)).toEqual(
+					loadsAfterEnded,
+				);
+				expect(harness.audios.map(({ play }) => play.mock.calls.length)).toEqual(
+					playsAfterEnded,
+				);
+				expect(first.currentTime).toBe(41);
 			}),
 		),
 );

@@ -53,7 +53,11 @@ export const GraphNodeReference = ({
 				playlistUid: P.string,
 			},
 			({ playlistUid }) => {
-				const playlist = project.config.music?.playlists?.[playlistUid];
+				const playlists = project.config.music?.playlists;
+				const playlist =
+					playlists !== undefined && Object.hasOwn(playlists, playlistUid)
+						? playlists[playlistUid]
+						: undefined;
 				return playlist === undefined ? (
 					<span className="break-words text-sm">
 						{translator.textFn("Playlist not found.")}

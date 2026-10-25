@@ -215,7 +215,7 @@ export const createGameAudioRuntimeFx = Effect.fn("createGameAudioRuntimeFx")(fu
 				activeMusicSlot = undefined;
 				pendingMusicSlot = undefined;
 				for (const candidate of musicSlots) clearSlotFn(candidate);
-				startRandomMusicFn();
+				applyPlaylistChangeFn();
 			});
 
 			return slot;
@@ -301,7 +301,7 @@ export const createGameAudioRuntimeFx = Effect.fn("createGameAudioRuntimeFx")(fu
 				failedMusic.add(resourceUid);
 				pendingMusicSlot = undefined;
 				transitioning = false;
-				startRandomMusicFn();
+				applyPlaylistChangeFn();
 			});
 			next.gain.gain.cancelScheduledValues(activeContext.currentTime);
 			next.gain.gain.setValueAtTime(
@@ -360,7 +360,7 @@ export const createGameAudioRuntimeFx = Effect.fn("createGameAudioRuntimeFx")(fu
 						if (pendingMusicSlot === next) {
 							pendingMusicSlot = undefined;
 							transitioning = false;
-							startRandomMusicFn();
+							applyPlaylistChangeFn();
 						}
 					},
 				);
