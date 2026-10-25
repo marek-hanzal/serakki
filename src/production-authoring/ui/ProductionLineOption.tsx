@@ -3,7 +3,7 @@ import { readSpaceDestinationLabelFn } from "~/space/fn/readSpaceDestinationLabe
 import type { SpaceDestinationSchema } from "~/space/schema/SpaceDestinationSchema";
 import { match } from "ts-pattern";
 import { useStudioProject } from "~/authoring-session/ui/useStudioProject";
-import { ArrowRight, PanelsTopLeft } from "lucide-react";
+import { ArrowRight, ListMusic, PanelsTopLeft } from "lucide-react";
 import { StudioCollectionOption } from "~/studio-control/ui/StudioCollectionOption";
 import { StudioItemThumbnail } from "~/authoring-form/ui/StudioItemThumbnail";
 import type { GameConfig } from "~/game-config/type/GameConfig";
@@ -16,6 +16,7 @@ const readItemSidesFn = (line: ProductionDraft.Line) => {
 	const outputs = new Set<string>();
 	const spaces = new Map<string, SpaceDestinationSchema.Type>();
 	const templates = new Set<string>();
+	const playlists = new Set<string | undefined>();
 	for (const input of line.input) inputs.add(input.query.selector.itemUid);
 	for (const rule of line.rules)
 		for (const when of rule.when) inputs.add(when.query.selector.itemUid);
@@ -25,6 +26,14 @@ const readItemSidesFn = (line: ProductionDraft.Line) => {
 		for (const roll of set.roll) {
 			for (const outcome of roll.outcome) {
 				match(outcome)
+					.with(
+						{
+							type: "playlist",
+						},
+						({ playlistUid }) => {
+							playlists.add(playlistUid);
+						},
+					)
 					.with(
 						{
 							type: "move",
@@ -69,6 +78,9 @@ const readItemSidesFn = (line: ProductionDraft.Line) => {
 		}
 	}
 	return {
+		playlists: [
+			...playlists,
+		],
 		templates: [
 			...templates,
 		],
@@ -124,7 +136,7 @@ export const ProductionLineOption = ({
 }) => {
 	const translator = useTranslator();
 	const project = useStudioProject();
-	const { inputs, outputs, spaces, templates } = readItemSidesFn(line);
+	const { inputs, outputs, spaces, templates, playlists } = readItemSidesFn(line);
 	return (
 		<StudioCollectionOption
 			label={label}
@@ -141,6 +153,18 @@ export const ProductionLineOption = ({
 				/>
 				<ArrowRight className="size-4 shrink-0 text-subtle" />
 				<span className="flex min-w-0 items-center justify-end gap-2">
+					{playlists.map((uid) => (
+						<span
+							key={uid ?? ""}
+							className="flex items-center gap-1 text-xs text-subtle"
+						>
+							<ListMusic className="size-4" />
+							{uid === undefined
+								? translator.textFn("Global playlist")
+								: (project.config.music?.playlists?.[uid]?.title ??
+									translator.textFn("Playlist not found."))}
+						</span>
+					))}
 					{templates.map((uid) => (
 						<span
 							key={uid}
@@ -169,7 +193,7 @@ export const ProductionLineOption = ({
 						ids={outputs}
 						items={items}
 						emptyLabel={
-							spaces.length === 0 && templates.length === 0
+							spaces.length === 0 && templates.length === 0 && playlists.length === 0
 								? translator.textFn("No outcomes")
 								: ""
 						}

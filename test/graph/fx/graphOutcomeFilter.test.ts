@@ -12,6 +12,15 @@ it("filters authored Outcome objects across alternatives without treating Merge 
 		...projectFn([]),
 		config: prepareGameConfigFn(adversarialConfigFn()),
 	};
+	project.config.music = {
+		playlist: [],
+		playlists: {
+			global: {
+				title: "Forest",
+				tracks: [],
+			},
+		},
+	};
 	project.config.itemById.get("A")!.lines.push(
 		LineSchema.parse(
 			lineFn("A-move", {
@@ -28,6 +37,15 @@ it("filters authored Outcome objects across alternatives without treating Merge 
 										distance: "near-close",
 										rules: [],
 									},
+									{
+										type: "playlist",
+										playlistUid: "global",
+										rules: [],
+									},
+									{
+										type: "playlist",
+										rules: [],
+									},
 								],
 							},
 						],
@@ -36,7 +54,7 @@ it("filters authored Outcome objects across alternatives without treating Merge 
 			}),
 		),
 	);
-	const listFn = async (outcomeType: "item" | "move" | "space" | "template") =>
+	const listFn = async (outcomeType: "item" | "move" | "space" | "template" | "playlist") =>
 		Effect.runPromise(
 			graph.publishFx(project).pipe(
 				Effect.flatMap((publishedGraph) =>
@@ -62,6 +80,38 @@ it("filters authored Outcome objects across alternatives without treating Merge 
 	expect((await listFn("move")).operations.map((operation) => operation.title)).toEqual([
 		"A-move",
 	]);
+	expect((await listFn("playlist")).operations.map((operation) => operation.title)).toEqual([
+		"A-move",
+	]);
+	const snapshot = await Effect.runPromise(graph.publishFx(project));
+	const playlistNodes = await Effect.runPromise(
+		snapshot.discoveryFx({
+			kind: "search",
+			query: "playlist",
+			nodeKinds: [
+				"playlist",
+			],
+		}),
+	);
+	expect(playlistNodes.nodes.some(({ id }) => id === "playlist:global")).toBe(true);
+	const named = await Effect.runPromise(
+		snapshot.discoveryFx({
+			kind: "connections",
+			from: "playlist:named:global",
+			direction: "in",
+		}),
+	);
+	expect(named.nodes.find(({ id }) => id === "playlist:named:global")?.title).toBe("Forest");
+	expect(named.edges).toHaveLength(1);
+	expect(named.edges[0]?.kind).toBe("playlist-outcome");
+	const flow = await Effect.runPromise(
+		snapshot.discoveryFx({
+			kind: "flow",
+			from: "item:A",
+			to: "playlist:named:global",
+		}),
+	);
+	expect(flow.status).toBe("no");
 	expect((await listFn("space")).operations.map((operation) => operation.title)).toEqual([
 		"A-L",
 	]);

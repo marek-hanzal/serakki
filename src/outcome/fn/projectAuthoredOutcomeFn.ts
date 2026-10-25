@@ -1,6 +1,7 @@
 import { match } from "ts-pattern";
 
 import type { TemplateSchema } from "~/board-template/schema/TemplateSchema";
+import type { MusicSchema } from "~/game-config/schema/MusicSchema";
 import type { OutcomeTableSchema } from "~/outcome/schema/OutcomeTableSchema";
 import type { OutcomeSchema } from "~/outcome/schema/OutcomeSchema";
 import type { OutcomeProjection } from "~/outcome/type/OutcomeProjection";
@@ -16,18 +17,36 @@ const projectOutcomeFn = (
 	outcome: OutcomeSchema.Type,
 	items: ItemTitles,
 	templates: readonly TemplateSchema.Type[] = [],
+	playlists?: MusicSchema.Type["playlists"],
 ):
 	| OutcomeProjection.AuthoredItem
 	| OutcomeProjection.Move
 	| OutcomeProjection.Space
-	| OutcomeProjection.Template =>
+	| OutcomeProjection.Template
+	| OutcomeProjection.Playlist =>
 	match(outcome)
 		.returnType<
 			| OutcomeProjection.AuthoredItem
 			| OutcomeProjection.Move
 			| OutcomeProjection.Space
 			| OutcomeProjection.Template
+			| OutcomeProjection.Playlist
 		>()
+		.with(
+			{
+				type: "playlist",
+			},
+			(outcome) => ({
+				type: "playlist",
+				playlistUid: outcome.playlistUid,
+				title:
+					outcome.playlistUid === undefined
+						? undefined
+						: playlists?.[outcome.playlistUid]?.title,
+				rules: outcome.rules,
+				activeRuleHints: [],
+			}),
+		)
 		.with(
 			{
 				type: "move",
@@ -105,13 +124,14 @@ export const projectAuthoredOutcomeFn = (
 	table: OutcomeTableSchema.Type | undefined,
 	items: ItemTitles,
 	templates: readonly TemplateSchema.Type[] = [],
+	playlists?: MusicSchema.Type["playlists"],
 ): readonly OutcomeProjection.Set<OutcomeProjection.AuthoredItem>[] =>
 	table?.map((set) => ({
 		activeRuleHints: [],
 		rules: set.rules,
 		roll: set.roll.map((roll): OutcomeProjection.Roll<OutcomeProjection.AuthoredItem> => {
 			const outcome = roll.outcome.map((outcome) =>
-				projectOutcomeFn(outcome, items, templates),
+				projectOutcomeFn(outcome, items, templates, playlists),
 			);
 			return match(roll)
 				.returnType<OutcomeProjection.Roll<OutcomeProjection.AuthoredItem>>()

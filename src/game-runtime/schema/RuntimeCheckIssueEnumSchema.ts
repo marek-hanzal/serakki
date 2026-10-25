@@ -29,6 +29,7 @@ export const RuntimeCheckIssueEnumSchema = z
 		LineInputClosed: "line:input-closed",
 		DeliveryTarget: "delivery:target",
 		LocationOccupied: "location:occupied",
+		CurrentPlaylistMissing: "music:playlist-missing",
 	})
 	.meta({
 		id: "RuntimeCheckIssueEnumSchema",

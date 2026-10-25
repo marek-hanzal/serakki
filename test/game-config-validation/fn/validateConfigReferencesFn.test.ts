@@ -91,6 +91,17 @@ describe("completed config reference validation", () => {
 				]),
 			}),
 		};
+		producer.lines[0]?.outcome?.[0]?.roll[0]?.outcome.push(
+			{
+				type: "playlist",
+				playlistUid: "playlist:missing",
+				rules: [],
+			},
+			{
+				type: "playlist",
+				rules: [],
+			},
+		);
 		const result = await compileItems(
 			{
 				[producer.uid]: producer,
@@ -108,9 +119,28 @@ describe("completed config reference validation", () => {
 		const missing = result.diagnostics.filter(
 			({ code }) => code === DiagnosticCodeEnumSchema.enum.ConfigMissingReference,
 		);
+		expect(missing).toHaveLength(4);
 
 		expect(missing).toEqual(
 			expect.arrayContaining([
+				expect.objectContaining({
+					reference: DiagnosticRecordEntityEnumSchema.enum.Playlist,
+					referenceId: "playlist:missing",
+					source: "/game/game.json",
+					path: [
+						"items",
+						producer.uid,
+						"lines",
+						0,
+						"outcome",
+						0,
+						"roll",
+						0,
+						"outcome",
+						1,
+						"playlistUid",
+					],
+				}),
 				expect.objectContaining({
 					reference: DiagnosticRecordEntityEnumSchema.enum.Template,
 					referenceId: "template:missing",

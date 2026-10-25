@@ -12,6 +12,9 @@ import type { ItemOutcomeSchema } from "~/outcome/schema/ItemOutcomeSchema";
 import type { SpaceOutcomeSchema } from "~/outcome/schema/SpaceOutcomeSchema";
 import type { TemplateOutcomeSchema } from "~/outcome/schema/TemplateOutcomeSchema";
 import type { MoveOutcomeSchema } from "~/outcome/schema/MoveOutcomeSchema";
+import type { PlaylistOutcomeSchema } from "~/outcome/schema/PlaylistOutcomeSchema";
+import { StudioSearchCombobox } from "~/studio-control/ui/StudioSearchCombobox";
+import { ListMusic } from "lucide-react";
 import { BoardDistancePresentation } from "~/item-query/ui/BoardDistancePresentation";
 import { StudioChoiceControl } from "~/studio-control/ui/StudioChoiceControl";
 import { QuantityControl } from "~/production-authoring/ui/QuantityControl";
@@ -263,6 +266,52 @@ const TemplateOutcomeFields = ({
 	);
 };
 
+const PlaylistOutcomeFields = ({
+	onChangeFn,
+	value,
+}: OutcomeFieldProps<ProductionDraft.Outcome<PlaylistOutcomeSchema.Type>>) => {
+	const project = useStudioProject();
+	const translator = useTranslator();
+	const validationIssues = useFormValidationIssues(value);
+	return (
+		<StudioSearchCombobox
+			label={translator.textFn("Playlist")}
+			placeholder={translator.textFn("Search playlists…")}
+			emptyLabel={translator.textFn("No matching playlists")}
+			displaySelectedLabel
+			value={value.playlistUid ?? ""}
+			error={readStudioFormValidationErrorFn(validationIssues, "playlistUid")}
+			options={[
+				{
+					id: "",
+					label: translator.textFn("Global playlist"),
+					terms: [
+						"global",
+					],
+				},
+				...Object.entries(project.config.music?.playlists ?? {}).map(([id, playlist]) => ({
+					id,
+					label: playlist.title,
+					terms: [
+						playlist.title,
+					],
+				})),
+			]}
+			onChangeFn={(playlistUid) => {
+				if (playlistUid === "") {
+					const { playlistUid: _playlistUid, ...next } = value;
+					onChangeFn(next);
+				} else
+					onChangeFn({
+						...value,
+						playlistUid,
+					});
+			}}
+			renderPreviewFn={() => <ListMusic className="size-5 text-accent" />}
+		/>
+	);
+};
+
 export const OutcomeFields = ({
 	initialRuleIndex,
 	initialWhenIndex,
@@ -276,6 +325,17 @@ export const OutcomeFields = ({
 }) => (
 	<div className="grid gap-3">
 		{match(value)
+			.with(
+				{
+					type: "playlist",
+				},
+				(outcome) => (
+					<PlaylistOutcomeFields
+						value={outcome}
+						onChangeFn={onChangeFn}
+					/>
+				),
+			)
 			.with(
 				{
 					type: "move",

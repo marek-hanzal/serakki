@@ -1,5 +1,5 @@
 import { createClientOnlyFn } from "@tanstack/react-start";
-import { ListMusic, Save, ShieldCheck, Undo2 } from "lucide-react";
+import { ListMusic, Save, ShieldCheck, ShieldAlert, Undo2 } from "lucide-react";
 import { useMemo, useState } from "react";
 import { match } from "ts-pattern";
 import { StudioAudioResourceManager } from "~/audio-authoring/ui/StudioAudioResourceManager";
@@ -13,6 +13,11 @@ import { useStudioShellNavigation } from "~/authoring-shell/ui/useStudioShellNav
 import { readGameResourceUsagesFn } from "~/game-config-resource/fn/readGameResourceUsagesFn";
 import type { useStudioMusicManagerController } from "~/music-authoring/ui/useStudioMusicManagerController";
 import { useStudioPlaylistFormController } from "~/music-authoring/ui/useStudioPlaylistFormController";
+import { readPlaylistDeleteBlockersFn } from "~/music-authoring/fn/readPlaylistDeleteBlockersFn";
+import { readSectionForPathFn } from "~/item-authoring/fn/readSectionForPathFn";
+import { readSectionsFn } from "~/item-authoring/fn/readSectionsFn";
+import { useStudioEntry } from "~/studio-entry/ui/useStudioEntry";
+import { ButtonLink } from "~/ui/ui/ButtonLink";
 import { StudioFormCard } from "~/studio-control/ui/StudioFormCard";
 import { StudioFormSection } from "~/studio-control/ui/StudioFormSection";
 import { StudioTextControl } from "~/studio-control/ui/StudioTextControl";
@@ -26,6 +31,59 @@ import { LinkButton } from "~/ui/ui/LinkButton";
 import { PrimaryButton } from "~/ui/ui/PrimaryButton";
 import { Status } from "~/ui/ui/Status";
 import { Tooltip } from "~/ui/ui/Tooltip";
+
+const PlaylistReferenceLink = ({ path }: { readonly path: ReadonlyArray<PropertyKey> }) => {
+	const project = useStudioProject();
+	const studioEntry = useStudioEntry();
+	const translator = useTranslator();
+	const item = typeof path[1] === "string" ? project.config.itemById.get(path[1]) : undefined;
+	if (item === undefined) return null;
+	const suffix = path.slice(2);
+	const sectionId = readSectionForPathFn(suffix, item.lines);
+	const line =
+		suffix[0] === "lines" && typeof suffix[1] === "number" ? item.lines[suffix[1]] : undefined;
+	const outcomeSet = suffix[suffix.indexOf("outcome") + 1];
+	const outcomeRoll = suffix[suffix.indexOf("roll") + 1];
+	const outcomeIndex = suffix[suffix.lastIndexOf("outcome") + 1];
+	return (
+		<ButtonLink
+			data-action={`edit playlist reference ${item.uid} ${sectionId}`}
+			data-ui="StudioPlaylistDeleteBlocker"
+			from={studioEntry}
+			to="./items/$itemUid/form/$sectionId"
+			params={{
+				projectId: project.projectId,
+				itemUid: item.uid,
+				sectionId,
+			}}
+			search={{
+				lineUid: line?.uid,
+				outcomeSet: typeof outcomeSet === "number" ? outcomeSet : undefined,
+				outcomeRoll: typeof outcomeRoll === "number" ? outcomeRoll : undefined,
+				outcomeIndex: typeof outcomeIndex === "number" ? outcomeIndex : undefined,
+				merge:
+					suffix[0] === "merge" && typeof suffix[1] === "number" ? suffix[1] : undefined,
+			}}
+			className="ak-list-row ak-list-row-interactive flex min-h-0 min-w-0 items-center justify-start gap-4 p-4 text-left"
+		>
+			<ListMusic className="size-5 shrink-0 text-accent" />
+			<span className="grid min-w-0 gap-1">
+				<span className="truncate font-semibold">
+					{item.title} ·{" "}
+					{translator.textFn(
+						readSectionsFn("form").find(({ id }) => id === sectionId)?.label ?? "Item",
+					)}
+				</span>
+				<span className="truncate text-xs text-muted">
+					{line?.title ?? translator.textFn("Outcome")}
+					{typeof outcomeIndex === "number"
+						? ` · ${translator.textFn("Outcome")} ${outcomeIndex + 1}`
+						: ""}
+				</span>
+			</span>
+		</ButtonLink>
+	);
+};
 
 /** Named playlist drafts use the same complete audio-library surface as Music. */
 export const StudioPlaylistForm = createClientOnlyFn(
@@ -47,6 +105,13 @@ export const StudioPlaylistForm = createClientOnlyFn(
 			useStudioMusicManagerController.View | "detail" | "delete"
 		>(controller.isNew ? "detail" : "all");
 		const disabled = controller.pending || controller.missing || !navigation.enabled;
+		const blockers = useMemo(
+			() => readPlaylistDeleteBlockersFn(project.config, controller.playlistUid),
+			[
+				project.config,
+				controller.playlistUid,
+			],
+		);
 		const saveEnabled = controller.dirty && controller.canSave && !disabled;
 		const discardEnabled = controller.dirty && !controller.pending && navigation.enabled;
 		useStudioSaveShortcut({
@@ -252,26 +317,46 @@ export const StudioPlaylistForm = createClientOnlyFn(
 											dataUi="StudioPlaylistDeleteState"
 											size="large"
 											variant="flat"
-											icon={ShieldCheck}
+											icon={blockers.length > 0 ? ShieldAlert : ShieldCheck}
 											title={translator.textFn(
-												"This playlist can be deleted",
+												blockers.length > 0
+													? "This playlist cannot be deleted yet"
+													: "This playlist can be deleted",
 											)}
-											description={translator.textFn(
-												"The playlist will be removed. Its songs stay in your Music library.",
-											)}
+											description={
+												blockers.length > 0
+													? `${blockers.length} ${translator.textFn(blockers.length === 1 ? "reference must be removed first." : "references must be removed first.")}`
+													: translator.textFn(
+															"The playlist will be removed. Its songs stay in your Music library.",
+														)
+											}
 											action={
-												<DangerButton
-													data-action="delete playlist"
-													disabled={disabled}
-													cursorIntent={
-														controller.pending ? "progress" : undefined
-													}
-													onClick={() => void controller.deleteFn()}
-												>
-													{translator.textFn("Delete")}
-												</DangerButton>
+												blockers.length > 0 ? undefined : (
+													<DangerButton
+														data-action="delete playlist"
+														disabled={disabled}
+														cursorIntent={
+															controller.pending
+																? "progress"
+																: undefined
+														}
+														onClick={() => void controller.deleteFn()}
+													>
+														{translator.textFn("Delete")}
+													</DangerButton>
+												)
 											}
 										/>
+										{blockers.length === 0 ? null : (
+											<div className="ak-list grid gap-2">
+												{blockers.map((blocker) => (
+													<PlaylistReferenceLink
+														key={JSON.stringify(blocker.path)}
+														path={blocker.path}
+													/>
+												))}
+											</div>
+										)}
 									</StudioFormSection>
 								</div>
 							))

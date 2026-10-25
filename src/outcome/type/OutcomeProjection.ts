@@ -46,15 +46,23 @@ export namespace OutcomeProjection {
 		readonly rules?: readonly OutcomeRuleSchema.Type[];
 	}
 
+	export interface Playlist {
+		readonly type: "playlist";
+		readonly playlistUid?: IdSchema.Type;
+		readonly title?: string;
+		readonly activeRuleHints: readonly string[];
+		readonly rules?: readonly OutcomeRuleSchema.Type[];
+	}
+
 	export type Roll<Item> =
 		| {
 				readonly kind: "guaranteed";
-				readonly outcome: readonly (Item | Move | Space | Template)[];
+				readonly outcome: readonly (Item | Move | Space | Template | Playlist)[];
 		  }
 		| {
 				readonly kind: "chance";
 				readonly chance: number;
-				readonly outcome: readonly (Item | Move | Space | Template)[];
+				readonly outcome: readonly (Item | Move | Space | Template | Playlist)[];
 		  };
 
 	export interface Set<Item> {

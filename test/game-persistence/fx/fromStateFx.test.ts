@@ -28,6 +28,15 @@ const config = GameConfigSchema.parse({
 		currentSpace: 0,
 		spaces: [],
 	},
+	music: {
+		playlist: [],
+		playlists: {
+			ambient: {
+				title: "Ambient",
+				tracks: [],
+			},
+		},
+	},
 	items: {
 		tree: {
 			maxQueueSize: 1,
@@ -53,6 +62,7 @@ const state = StateSchema.parse({
 		speedUpGameplay: false,
 	},
 	currentSpace: 0,
+	currentPlaylistUid: "ambient",
 	templateUidBySpace: {},
 	items: [
 		{
@@ -117,7 +127,7 @@ describe("fromStateFx", () => {
 		);
 	});
 
-	it("fails when state references an unknown canonical item", () => {
+	it("fails when state references an unknown canonical item or active playlist", () => {
 		const invalidState = StateSchema.parse({
 			cheats: {
 				enabled: false,
@@ -156,6 +166,33 @@ describe("fromStateFx", () => {
 			expect(result.failure).toMatchObject({
 				_tag: "ItemNotFoundError",
 				itemUid: "missing",
+			});
+		}
+		const missingPlaylist = Effect.runSync(
+			fromStateFx({
+				state: {
+					...state,
+					currentPlaylistUid: "missing",
+				},
+			}).pipe(
+				useGameFx({
+					config,
+				}),
+				Effect.result,
+			),
+		);
+		expect(Result.isFailure(missingPlaylist)).toBe(true);
+		if (Result.isFailure(missingPlaylist)) {
+			expect(missingPlaylist.failure).toMatchObject({
+				_tag: "RuntimeInvalidError",
+				result: {
+					issues: [
+						{
+							type: "music:playlist-missing",
+							playlistUid: "missing",
+						},
+					],
+				},
 			});
 		}
 	});

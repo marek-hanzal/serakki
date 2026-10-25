@@ -10,8 +10,13 @@ export type ResolvedOutcome =
 	| ResolvedOutcome.Move
 	| ResolvedOutcome.Inventory
 	| ResolvedOutcome.Space
-	| ResolvedOutcome.Template;
+	| ResolvedOutcome.Template
+	| ResolvedOutcome.Playlist;
 export namespace ResolvedOutcome {
+	export interface Playlist {
+		readonly type: "playlist";
+		readonly playlistUid?: IdSchema.Type;
+	}
 	export interface Move {
 		readonly type: "move";
 		readonly ownerItemId: IdSchema.Type;

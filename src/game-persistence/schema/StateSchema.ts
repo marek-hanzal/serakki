@@ -2,6 +2,7 @@ import { TemplateUidBySpaceSchema } from "~/game-runtime/schema/TemplateUidBySpa
 import { z } from "zod";
 import { CheatStateSchema } from "~/game-runtime/schema/CheatStateSchema";
 import { NonNegativeIntegerSchema } from "~/game-value/schema/NonNegativeIntegerSchema";
+import { IdSchema } from "~/game-value/schema/IdSchema";
 import { JobQueueRequestSchema } from "~/production-job/schema/JobQueueRequestSchema";
 import { JobSchema } from "~/production-job/schema/JobSchema";
 import { DefaultLineByOwnerItemIdSchema } from "~/production-line/schema/DefaultLineByOwnerItemIdSchema";
@@ -14,6 +15,9 @@ export const StateSchema = z
 		),
 		previousSpace: NonNegativeIntegerSchema.optional().describe(
 			"The space last left by a committed navigation; absent before the first transition.",
+		),
+		currentPlaylistUid: IdSchema.optional().describe(
+			"The active named background playlist; absence selects the global Music playlist.",
 		),
 		templateUidBySpace: TemplateUidBySpaceSchema,
 		items: z.array(StateItemSchema),

@@ -3,6 +3,7 @@ import type { createTranslatorFn } from "~/translation/fn/createTranslatorFn";
 import { match } from "ts-pattern";
 
 import type { TemplateSchema } from "~/board-template/schema/TemplateSchema";
+import type { MusicSchema } from "~/game-config/schema/MusicSchema";
 import { readSpaceDestinationLabelFn } from "~/space/fn/readSpaceDestinationLabelFn";
 
 export namespace readOutcomePresentationFn {
@@ -18,11 +19,13 @@ export namespace readOutcomePresentationFn {
 export const readOutcomePresentationFn = ({
 	outcome,
 	templates,
+	playlists,
 	readItemLabelFn,
 	translator,
 }: {
 	readonly outcome: ProductionDraft.Outcome;
 	readonly templates: readonly TemplateSchema.Type[] | undefined;
+	readonly playlists?: MusicSchema.Type["playlists"];
 	readonly readItemLabelFn: (itemUid: string, fallback: string) => string;
 	readonly translator: createTranslatorFn.Translator;
 }): readOutcomePresentationFn.Output => {
@@ -30,6 +33,25 @@ export const readOutcomePresentationFn = ({
 		outcome.rules.length === 1 ? translator.textFn("rule") : translator.textFn("rules");
 	const ruleSummary = outcome.rules.length === 0 ? "" : ` · ${outcome.rules.length} ${ruleLabel}`;
 	const presentation = match(outcome)
+		.with(
+			{
+				type: "playlist",
+			},
+			(value) => {
+				const label =
+					value.playlistUid === undefined
+						? translator.textFn("Global playlist")
+						: (playlists?.[value.playlistUid]?.title ??
+							translator.textFn("Playlist not found."));
+				return {
+					label,
+					searchTerms: [
+						label,
+					],
+					summary: `${translator.textFn("Playlist")}${ruleSummary}`,
+				};
+			},
+		)
 		.with(
 			{
 				type: "move",

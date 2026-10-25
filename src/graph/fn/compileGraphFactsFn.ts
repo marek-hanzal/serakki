@@ -50,6 +50,29 @@ export const compileGraphFactsFn = (config: GameConfig): GraphFacts => {
 		};
 		const node = match(kind)
 			.returnType<GraphNode>()
+			.with("playlist", () => {
+				const uid = key === "global" ? undefined : key.slice("named:".length);
+				const playlist = uid === undefined ? undefined : config.music?.playlists?.[uid];
+				return {
+					...base,
+					title:
+						uid === undefined
+							? "Global playlist"
+							: (playlist?.title ?? "Playlist not found."),
+					missing: uid !== undefined && playlist === undefined,
+					source:
+						uid === undefined
+							? [
+									"music",
+									"playlist",
+								]
+							: [
+									"music",
+									"playlists",
+									uid,
+								],
+				};
+			})
 			.with("item", () => {
 				const item = config.itemById.get(key);
 				return {
@@ -274,6 +297,17 @@ export const compileGraphFactsFn = (config: GameConfig): GraphFacts => {
 							(outcome.type === "template" && outcome.space === undefined),
 					};
 					const target = match(outcome)
+						.with(
+							{
+								type: "playlist",
+							},
+							({ playlistUid }) => ({
+								kind: "playlist" as const,
+								key: playlistUid === undefined ? "global" : `named:${playlistUid}`,
+								field: "playlistUid",
+								edgeKind: "playlist-outcome" as const,
+							}),
+						)
 						.with(
 							{
 								type: "move",
@@ -625,6 +659,12 @@ export const compileGraphFactsFn = (config: GameConfig): GraphFacts => {
 		nodeFn("template", template.uid, [
 			"templates",
 			index,
+		]);
+	for (const uid of Object.keys(config.music?.playlists ?? {}).sort())
+		nodeFn("playlist", `named:${uid}`, [
+			"music",
+			"playlists",
+			uid,
 		]);
 	for (const [key, item] of Array.from(config.itemById.entries()).sort(([left], [right]) => {
 		if (left < right) return -1;

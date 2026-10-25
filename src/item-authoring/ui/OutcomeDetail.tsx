@@ -41,7 +41,12 @@ export const OutcomeDetail = ({
 			{outcome?.length === 1 ? <div className="mb-3 border-t border-line" /> : null}
 			<Outcomes
 				emptyLabel={emptyLabel ?? translator.textFn("No outcome configured.")}
-				outcome={projectAuthoredOutcomeFn(outcome, items, project.config.templates)}
+				outcome={projectAuthoredOutcomeFn(
+					outcome,
+					items,
+					project.config.templates,
+					project.config.music?.playlists,
+				)}
 				renderItemDetailFn={(item) =>
 					item.rules.length === 0 ? null : (
 						<div className="ml-24">

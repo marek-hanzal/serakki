@@ -6,6 +6,7 @@ import {
 	Footprints,
 	History,
 	MapPin,
+	ListMusic,
 	PanelsTopLeft,
 	Shuffle,
 	Sparkles,
@@ -120,6 +121,19 @@ const readOutcomeAddOptionsFn = (
 				rules: [],
 			}),
 	},
+	{
+		id: "playlist",
+		label: translator.textFn("Playlist"),
+		description: translator.textFn(
+			"Change the game's background playlist with a smooth crossfade.",
+		),
+		icon: <ListMusic className="size-5" />,
+		onSelectFn: () =>
+			onSelectFn({
+				type: "playlist",
+				rules: [],
+			}),
+	},
 ];
 
 export const OutcomeList = ({
@@ -145,6 +159,7 @@ export const OutcomeList = ({
 		readOutcomePresentationFn({
 			outcome,
 			templates: project.config.templates,
+			playlists: project.config.music?.playlists,
 			readItemLabelFn,
 			translator,
 		}),

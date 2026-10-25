@@ -21,12 +21,22 @@ import { settleTerminalItemRuntimeFx } from "~/item-terminal/fx/settleTerminalIt
 describe("Outcome settlement", () => {
 	it("retains the complete mixed roll and owner origin while only publishing the last Space", () => {
 		const outcome = tableFn([
+			{
+				type: "playlist",
+				playlistUid: "ambient",
+				rules: [],
+			},
 			spaceFn(1),
 			{
 				...itemOutcome,
 				rules: [],
 			},
 			spaceFn(2),
+			{
+				type: "playlist",
+				playlistUid: "night",
+				rules: [],
+			},
 		]);
 		const result = Effect.runSync(
 			Effect.gen(function* () {
@@ -37,9 +47,30 @@ describe("Outcome settlement", () => {
 					outcome,
 				});
 				yield* settleFx(outcome);
+				const transition = yield* (yield* CommittedTransitionsFx).read;
+				yield* settleFx(
+					tableFn([
+						{
+							type: "playlist",
+							playlistUid: "night",
+							rules: [],
+						},
+					]),
+				);
+				const repeated = yield* (yield* CommittedTransitionsFx).read;
+				yield* settleFx(
+					tableFn([
+						{
+							type: "playlist",
+							rules: [],
+						},
+					]),
+				);
 				return {
 					resolved,
-					transition: yield* (yield* CommittedTransitionsFx).read,
+					transition,
+					repeated,
+					global: yield* readRuntimeFx(),
 				};
 			}).pipe(
 				useGameFx({
@@ -51,6 +82,10 @@ describe("Outcome settlement", () => {
 			{
 				origin,
 				outcome: [
+					{
+						type: "playlist",
+						playlistUid: "ambient",
+					},
 					{
 						type: "space",
 						space: 1,
@@ -65,10 +100,17 @@ describe("Outcome settlement", () => {
 						type: "space",
 						space: 2,
 					},
+					{
+						type: "playlist",
+						playlistUid: "night",
+					},
 				],
 			},
 		]);
 		expect(result.transition.runtime.currentSpace).toBe(2);
+		expect(result.transition.runtime.currentPlaylistUid).toBe("night");
+		expect(result.repeated).toBe(result.transition);
+		expect(result.global).not.toHaveProperty("currentPlaylistUid");
 		expect(result.transition.runtime.previousSpace).toBe(0);
 		expect(
 			result.transition.runtime.items.find((item) => item.item.uid === "reward")?.location,
@@ -87,6 +129,11 @@ describe("Outcome settlement", () => {
 
 	it("rolls navigation back with failed item placement, including repeated retries", () => {
 		const outcome = tableFn([
+			{
+				type: "playlist",
+				playlistUid: "ambient",
+				rules: [],
+			},
 			spaceFn(1),
 			{
 				...itemOutcome,
@@ -119,6 +166,11 @@ describe("Outcome settlement", () => {
 
 	it("uses the ordinary default queue and completes Space from a non-current Board", () => {
 		const outcome = tableFn([
+			{
+				type: "playlist",
+				playlistUid: "ambient",
+				rules: [],
+			},
 			spaceFn(2),
 		]);
 		const result = Effect.runSync(
@@ -152,9 +204,11 @@ describe("Outcome settlement", () => {
 			),
 		);
 		expect(result.queued.currentSpace).toBe(0);
+		expect(result.queued.currentPlaylistUid).toBeUndefined();
 		expect(result.queued.jobQueue).toHaveLength(1);
 		expect(result.queued.jobs).toHaveLength(0);
 		expect(result.after.currentSpace).toBe(2);
+		expect(result.after.currentPlaylistUid).toBe("ambient");
 		expect(result.after.jobQueue).toHaveLength(0);
 		expect(result.after.jobs).toHaveLength(0);
 		expect(

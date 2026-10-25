@@ -73,6 +73,29 @@ const useGameAudioAtoms = (game: GameEngine) =>
 							unsubscribeFn();
 						}),
 				);
+				// The replay selects saved music before unlock; event-free commits can change it later.
+				yield* Effect.acquireRelease(
+					Effect.sync(() =>
+						game.subscribeTransitionsFn((transition) => {
+							if (!active) return;
+							runSyncFn(
+								audio
+									.setPlaylistFx(transition.runtime.currentPlaylistUid)
+									.pipe(
+										Effect.catchCause((cause) =>
+											Cause.hasInterruptsOnly(cause)
+												? Effect.void
+												: logGameAudioFailureFx(
+														"Serakki playlist update failed; gameplay continues.",
+														cause,
+													),
+										),
+									),
+							);
+						}),
+					),
+					(unsubscribeFn) => Effect.sync(unsubscribeFn),
+				);
 				// Observe before reading the latest mix; acquisition may have outlived several changes.
 				applySoundFn();
 				return audio;

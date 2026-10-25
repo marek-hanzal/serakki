@@ -185,6 +185,15 @@ export const checkRuntimeFx = Effect.fn("checkRuntimeFx")(function* ({
 
 	return {
 		issues: [
+			...(runtime.currentPlaylistUid !== undefined &&
+			!Object.hasOwn(config.music?.playlists ?? {}, runtime.currentPlaylistUid)
+				? [
+						{
+							type: RuntimeCheckIssueEnumSchema.enum.CurrentPlaylistMissing,
+							playlistUid: runtime.currentPlaylistUid,
+						},
+					]
+				: []),
 			...checkInventoriesFn({
 				runtime,
 				config,

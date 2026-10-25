@@ -193,6 +193,24 @@ const validateOutcomeFn = ({
 	source?: string;
 }) => {
 	const diagnostics: GameDiagnosticsSchema.Type = [];
+	if (
+		drop.type === "playlist" &&
+		drop.playlistUid !== undefined &&
+		!Object.hasOwn(config.music?.playlists ?? {}, drop.playlistUid)
+	) {
+		diagnostics.push({
+			code: DiagnosticCodeEnumSchema.enum.ConfigMissingReference,
+			severity: DiagnosticSeverityEnumSchema.enum.Error,
+			path: [
+				...path,
+				"playlistUid",
+			],
+			source,
+			message: `Playlist outcome references missing playlist ${drop.playlistUid}.`,
+			reference: DiagnosticRecordEntityEnumSchema.enum.Playlist,
+			referenceId: drop.playlistUid,
+		});
+	}
 	if (drop.type === "item" && config.itemById.get(drop.itemUid) === undefined) {
 		diagnostics.push({
 			code: DiagnosticCodeEnumSchema.enum.ConfigMissingReference,

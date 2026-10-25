@@ -254,6 +254,7 @@ describe("createGameAudioRuntimeFx", () => {
 		await Effect.runPromise(runtime.unlockFx);
 		const first = harness.audios.find(({ play }) => play.mock.calls.length === 1);
 		if (first === undefined) throw new Error("Expected the first Music slot.");
+		await Promise.resolve();
 		first.currentTime = 119;
 		first.dispatchEvent(new Event("timeupdate"));
 		await Promise.resolve();
@@ -306,6 +307,7 @@ describe("createGameAudioRuntimeFx", () => {
 				}),
 			);
 			await Effect.runPromise(runtime.unlockFx);
+			await vi.advanceTimersByTimeAsync(0);
 			const first = harness.audios[0]!;
 			const incoming = harness.audios[1]!;
 			let resolveOldFn: () => void = () => undefined;
@@ -325,6 +327,11 @@ describe("createGameAudioRuntimeFx", () => {
 			first.dispatchEvent(new Event("error"));
 			await vi.advanceTimersByTimeAsync(0);
 			const currentSrc = incoming.src;
+			expect(currentSrc).not.toBe("");
+			const playCount = harness.audios.reduce(
+				(sum, { play }) => sum + play.mock.calls.length,
+				0,
+			);
 			const rampCounts = harness.gains.map(
 				({ gain }) => gain.linearRampToValueAtTime.mock.calls.length,
 			);
@@ -332,7 +339,7 @@ describe("createGameAudioRuntimeFx", () => {
 			else rejectOldFn(new Error("Old playback rejected"));
 			await Promise.resolve();
 			expect(harness.audios.reduce((sum, { play }) => sum + play.mock.calls.length, 0)).toBe(
-				4,
+				playCount,
 			);
 			expect(
 				harness.gains.map(({ gain }) => gain.linearRampToValueAtTime.mock.calls.length),
@@ -357,10 +364,19 @@ describe("item detail music", () => {
 							playlist: [
 								"global",
 							],
+							playlists: {
+								forest: {
+									title: "Forest",
+									tracks: [
+										"forest-theme",
+									],
+								},
+							},
 						},
 					},
 					resources: [
 						"global",
+						"forest-theme",
 						"detail-b",
 						"detail-c",
 					].map((uid) => ({
@@ -420,6 +436,40 @@ describe("item detail music", () => {
 		expect(harness.audios.filter((audio) => !audio.paused)).toEqual([
 			global,
 		]);
+		for (const rejection of [
+			false,
+			true,
+		]) {
+			Effect.runSync(runtime.setPlaylistFx(undefined));
+			await vi.advanceTimersByTimeAsync(2_000);
+			Effect.runSync(runtime.requestDetailMusicFx("detail-b"));
+			await vi.advanceTimersByTimeAsync(2_000);
+			const previous = harness.audios.find(({ src }) => src.endsWith("/global"))!;
+			let settleFn: () => void = () => undefined;
+			previous.play.mockImplementationOnce(
+				() =>
+					new Promise<void>((resolve, reject) => {
+						settleFn = () =>
+							rejection ? reject(new Error("Retired resume")) : resolve();
+					}),
+			);
+			Effect.runSync(runtime.requestDetailMusicFx(undefined));
+			Effect.runSync(runtime.setPlaylistFx("forest"));
+			await vi.advanceTimersByTimeAsync(2_000);
+			const ramps = harness.gains.map(
+				({ gain }) => gain.linearRampToValueAtTime.mock.calls.length,
+			);
+			const plays = harness.audios.map(({ play }) => play.mock.calls.length);
+			settleFn();
+			await vi.advanceTimersByTimeAsync(0);
+			expect(
+				harness.gains.map(({ gain }) => gain.linearRampToValueAtTime.mock.calls.length),
+			).toEqual(ramps);
+			expect(harness.audios.map(({ play }) => play.mock.calls.length)).toEqual(plays);
+			expect(
+				harness.audios.some(({ src, paused }) => src.endsWith("forest-theme") && !paused),
+			).toBe(true);
+		}
 		await Effect.runPromise(runtime.closeFx);
 	});
 

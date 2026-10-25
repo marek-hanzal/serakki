@@ -223,6 +223,12 @@ export const readGraphFlowEvidenceFn = (
 			match(outcome)
 				.with(
 					{
+						type: "playlist",
+					},
+					() => `Command: change background playlist to ${labelFn(nodes, output.to)}`,
+				)
+				.with(
+					{
 						type: "move",
 					},
 					(value) => `Outcome: move the existing item within ${value.distance} range`,

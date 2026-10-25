@@ -68,6 +68,7 @@ export const RollList = ({
 		readOutcomeCollectionSummaryFn({
 			outcomes: roll.outcome,
 			templates: project.config.templates,
+			playlists: project.config.music?.playlists,
 			readItemLabelFn,
 			translator,
 		}),

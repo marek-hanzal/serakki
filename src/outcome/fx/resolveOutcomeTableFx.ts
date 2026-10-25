@@ -89,6 +89,29 @@ export const resolveOutcomeTableFx = Effect.fn("resolveOutcomeTableFx")(function
 					)
 					.with(
 						{
+							type: "playlist",
+						},
+						(outcome) =>
+							Effect.gen(function* () {
+								if (
+									!(yield* resolveOutcomeRulesEnabledFx({
+										origin,
+										rules: outcome.rules,
+									}))
+								)
+									return undefined;
+								return {
+									type: "playlist",
+									...(outcome.playlistUid === undefined
+										? {}
+										: {
+												playlistUid: outcome.playlistUid,
+											}),
+								} satisfies ResolvedOutcome.Playlist;
+							}),
+					)
+					.with(
+						{
 							type: "template",
 						},
 						(outcome) =>

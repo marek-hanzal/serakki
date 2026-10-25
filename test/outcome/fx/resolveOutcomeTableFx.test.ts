@@ -4,6 +4,7 @@ import { describe, expect, it } from "vitest";
 
 import { useGameFx } from "~test/support/useGameFx";
 import type { ItemOutcomeSchema as OutcomeSchema } from "~/outcome/schema/ItemOutcomeSchema";
+import type { OutcomeSchema as AnyOutcomeSchema } from "~/outcome/schema/OutcomeSchema";
 import type { RollSchema } from "~/outcome/schema/RollSchema";
 import type { RollSetSchema } from "~/outcome/schema/RollSetSchema";
 import { spawnItemFx } from "~test/support/spawnItemFx";
@@ -83,8 +84,8 @@ const createDrop = ({
 };
 
 const guaranteedRoll = (
-	first: OutcomeSchema.Type,
-	...outcome: OutcomeSchema.Type[]
+	first: AnyOutcomeSchema.Type,
+	...outcome: AnyOutcomeSchema.Type[]
 ): RollSchema.Type => {
 	return {
 		type: "guaranteed",
@@ -251,6 +252,18 @@ describe("resolveOutcomeTableFx", () => {
 										max: 4,
 									},
 								}),
+								{
+									type: "playlist",
+									playlistUid: "blocked",
+									rules: [
+										{
+											type: "enable",
+											when: [
+												missingPermitWhen,
+											],
+										},
+									],
+								},
 							),
 						}),
 					],

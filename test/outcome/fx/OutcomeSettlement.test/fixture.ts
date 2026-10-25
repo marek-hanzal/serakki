@@ -73,6 +73,19 @@ export const configFn = (outcome: OutcomeTableSchema.Type, width = 3) =>
 			currentSpace: 0,
 			spaces: [],
 		},
+		music: {
+			playlist: [],
+			playlists: {
+				ambient: {
+					title: "Ambient",
+					tracks: [],
+				},
+				night: {
+					title: "Night",
+					tracks: [],
+				},
+			},
+		},
 		items: {
 			owner: {
 				...definitionFn("owner"),

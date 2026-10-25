@@ -14,7 +14,7 @@ export const MusicSchema = z
 			.record(IdSchema, MusicPlaylistSchema)
 			.optional()
 			.describe(
-				"Named playlists keyed by immutable playlist UID. They do not select background playback.",
+				"Named playlists keyed by immutable playlist UID, selected for background playback by Playlist outcomes.",
 			),
 	})
 	.strict()

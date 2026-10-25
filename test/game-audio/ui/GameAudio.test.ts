@@ -15,6 +15,7 @@ import type { GameAudioControl } from "~/game-audio/type/GameAudioControl";
 import type { GameEventBatchSchema } from "~/game-event/schema/GameEventBatchSchema";
 import { GameEventEnumSchema } from "~/game-event/schema/GameEventEnumSchema";
 import type { CommittedTransitionSchema } from "~/game-runtime/schema/CommittedTransitionSchema";
+import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
 import { testGameRuntime } from "~test/support/testGameRuntime";
 
 const createSessionAtomFn = () =>
@@ -26,15 +27,34 @@ const createSessionAtomFn = () =>
 	});
 
 const eventState = (() => {
-	let listener: ((batch: GameEventBatchSchema.Type) => void | PromiseLike<void>) | null = null;
+	const listeners = new Set<
+		(transition: CommittedTransitionSchema.Type) => void | PromiseLike<void>
+	>();
+	let snapshot: RuntimeSchema.Type = testGameRuntime;
+	const transitionFn = (events: GameEventBatchSchema.Type["events"]) => ({
+		sequence: 1,
+		previousRuntime: snapshot,
+		runtime: snapshot,
+		events,
+	});
 	const state = {
 		get listener(): ((batch: GameEventBatchSchema.Type) => void | PromiseLike<void>) | null {
-			return listener;
+			const captured = [
+				...listeners,
+			];
+			return captured.length === 0
+				? null
+				: (batch) => {
+						for (const listenerFn of captured) listenerFn(transitionFn(batch.events));
+					};
 		},
-		set listener(next:
-			| ((batch: GameEventBatchSchema.Type) => void | PromiseLike<void>)
-			| null) {
-			listener = next;
+		resetFn: () => {
+			listeners.clear();
+			snapshot = testGameRuntime;
+		},
+		publishFn: (runtime: RuntimeSchema.Type) => {
+			snapshot = runtime;
+			for (const listenerFn of listeners) listenerFn(transitionFn([]));
 		},
 		game: {
 			id: "game:first",
@@ -53,11 +73,10 @@ const eventState = (() => {
 		},
 	};
 	state.game.subscribeTransitionsFn = (listenerFn) => {
-		const runtime = testGameRuntime;
 		listenerFn({
 			sequence: 0,
 			previousRuntime: null,
-			runtime,
+			runtime: snapshot,
 			events: [
 				{
 					type: "job:started",
@@ -69,15 +88,9 @@ const eventState = (() => {
 				},
 			],
 		});
-		state.listener = (batch) =>
-			listenerFn({
-				sequence: 1,
-				previousRuntime: runtime,
-				runtime,
-				events: batch.events,
-			});
+		listeners.add(listenerFn);
 		return () => {
-			state.listener = null;
+			listeners.delete(listenerFn);
 		};
 	};
 	return state;
@@ -122,12 +135,14 @@ const createAudioHarness = ({
 	const play = vi.fn();
 	const setSound = vi.fn();
 	const requestDetailMusic = vi.fn();
+	const setPlaylist = vi.fn();
 	const close = vi.fn();
 	const audio = {
 		prepareFx: prepareFx ?? Effect.sync(() => prepare()),
 		unlockFx: unlockFx ?? Effect.sync(() => unlock()),
 		playFx: playFx ?? ((cues) => Effect.sync(() => play(cues))),
 		requestDetailMusicFx: (resourceUid) => Effect.sync(() => requestDetailMusic(resourceUid)),
+		setPlaylistFx: (playlistUid) => Effect.sync(() => setPlaylist(playlistUid)),
 		setSoundFx: setSoundFx ?? ((sound) => Effect.sync(() => setSound(sound))),
 		closeFx: closeFx ?? Effect.sync(() => close()),
 	} satisfies createGameAudioRuntimeFx.Result;
@@ -138,6 +153,7 @@ const createAudioHarness = ({
 		prepare,
 		setSound,
 		requestDetailMusic,
+		setPlaylist,
 		audio,
 		unlock,
 	};
@@ -235,7 +251,7 @@ afterEach(async () => {
 			itemById: new Map(),
 		},
 	};
-	eventState.listener = null;
+	eventState.resetFn();
 	document.body.replaceChildren();
 	createGameAudioRuntimeFxMock.mockReset();
 	vi.restoreAllMocks();
@@ -302,12 +318,26 @@ describe("GameAudio", () => {
 	});
 
 	it("optimistically unlocks on mount, retries from local input, and plays transient event batches", async () => {
+		eventState.publishFn({
+			...testGameRuntime,
+			currentPlaylistUid: "forest",
+		});
 		const harness = createAudioHarness();
 		createGameAudioRuntimeFxMock.mockImplementation(() => Effect.succeed(harness.audio));
 		await renderAudio();
 		expect(createGameAudioRuntimeFxMock).toHaveBeenCalledOnce();
 		await vi.waitFor(() => expect(harness.prepare).toHaveBeenCalledOnce());
 		await vi.waitFor(() => expect(harness.unlock).toHaveBeenCalledOnce());
+		expect(harness.setPlaylist).toHaveBeenCalledWith("forest");
+		expect(harness.setPlaylist.mock.invocationCallOrder[0]!).toBeLessThan(
+			harness.unlock.mock.invocationCallOrder[0]!,
+		);
+		expect(harness.play).not.toHaveBeenCalled();
+		eventState.publishFn({
+			...testGameRuntime,
+			currentPlaylistUid: "cave",
+		});
+		expect(harness.setPlaylist).toHaveBeenLastCalledWith("cave");
 		expect(harness.play).not.toHaveBeenCalled();
 
 		window.dispatchEvent(new Event("pointerdown"));

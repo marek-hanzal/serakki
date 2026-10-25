@@ -18,6 +18,24 @@ const setupFx = Effect.gen(function* () {
 							"global-a",
 							"global-b",
 						],
+						playlists: {
+							forest: {
+								title: "Forest",
+								tracks: [
+									"forest-theme",
+								],
+							},
+							cave: {
+								title: "Cave",
+								tracks: [
+									"cave-theme",
+								],
+							},
+							quiet: {
+								title: "Quiet",
+								tracks: [],
+							},
+						},
 					},
 				},
 				resources: [
@@ -25,6 +43,8 @@ const setupFx = Effect.gen(function* () {
 					"global-b",
 					"detail-b",
 					"detail-c",
+					"forest-theme",
+					"cave-theme",
 				].map((uid) => ({
 					uid,
 					type: "music",
@@ -58,7 +78,7 @@ it.effect(
 	() =>
 		Effect.scoped(
 			Effect.gen(function* () {
-				const { harness } = yield* setupFx;
+				const { harness, audio } = yield* setupFx;
 				const first = harness.audios[0]!;
 				const incoming = harness.audios[1]!;
 				first.currentTime = 119;
@@ -80,6 +100,26 @@ it.effect(
 				expect(first.paused).toBe(true);
 				expect(incoming.paused).toBe(false);
 				expect(harness.context.currentTime).toBe(2);
+				yield* audio.setPlaylistFx("forest");
+				yield* Effect.yieldNow;
+				expect(first.src).toBe("serakki://resource/forest-theme");
+				expect(incoming.paused).toBe(false);
+				yield* audio.setPlaylistFx("cave");
+				yield* TestClock.adjust(2_000);
+				expect(incoming.src).toBe("serakki://resource/cave-theme");
+				yield* TestClock.adjust(2_000);
+				incoming.currentTime = 37;
+				const plays = incoming.play.mock.calls.length;
+				yield* audio.setPlaylistFx("cave");
+				expect(incoming.play).toHaveBeenCalledTimes(plays);
+				expect(incoming.currentTime).toBe(37);
+				yield* audio.setPlaylistFx("quiet");
+				expect(incoming.paused).toBe(false);
+				yield* TestClock.adjust(2_000);
+				expect(incoming.src).toBe("");
+				yield* audio.setPlaylistFx(undefined);
+				yield* Effect.yieldNow;
+				expect(first.src).toMatch(/global-[ab]$/);
 			}),
 		),
 );
@@ -142,6 +182,14 @@ it.effect("an interrupted detail fade cannot clear a slot reused by a newer requ
 			expect(b.src).toBe("serakki://resource/detail-b");
 			expect(b.paused).toBe(false);
 			expect(global.paused).toBe(true);
+			yield* audio.setPlaylistFx("forest");
+			expect(harness.audios.some(({ src }) => src.endsWith("forest-theme"))).toBe(false);
+			yield* audio.requestDetailMusicFx(undefined);
+			yield* Effect.yieldNow;
+			expect(b.paused).toBe(false);
+			expect(harness.audios.some(({ src }) => src.endsWith("forest-theme"))).toBe(true);
+			yield* TestClock.adjust(2_000);
+			expect(b.src).toBe("");
 		}),
 	),
 );

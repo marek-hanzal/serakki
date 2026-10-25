@@ -69,7 +69,7 @@ const participantsFn = (facts: GraphFacts): readonly GraphOperationParticipant[]
 					role: "output" as const,
 				}),
 			)
-			.with("rule-reference", () => ({
+			.with("rule-reference", "playlist-outcome", () => ({
 				nodeId: edge.to,
 				role: "reference" as const,
 			}))

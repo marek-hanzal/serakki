@@ -117,6 +117,12 @@ Hint: Interval, Lifetime
 
 `interval.intervalMs` pulses select eligible `clock-interval` Lines by weight; `lifetime.durationMs` gives an Item a finite lifetime. Lifetime may pause through its own `enable` and rules; Interval always advances, while each interval line controls its own availability. Time continues even when the Item is stored or its Space is not visible, but interval pulses outside the Board cannot start production or queue catch-up work. Lifetime expiry uses the shared termination behavior under Lines; Units depletion can trigger it without Lifetime configured.
 
+## Background playlists
+
+Hint: Playlist Outcome, Music
+
+`PlaylistOutcomeSchema` authors `{ type: 'playlist', playlistUid, rules: [] }`. `playlistUid` selects an exact named entry from `music.playlists`; omit it to return to the global `music.playlist`. The outcome changes one global, save-backed playlist selection when it settles. Audio smoothly crossfades to a random song from the new pool and continues ordinary shuffled playback. It is not a temporary Item-detail request. Selecting the current pool does not restart it. Referenced playlists must exist and cannot be deleted until their outcome references are removed.
+
 # Cookbook: concrete compound behavior
 
 The JavaScript fragments below are authoring values, rather than tool calls. Bind symbolic UIDs from current project reads, then insert the values with a revision-guarded `edit_item` or UID-free Line mutation. For saved write examples, request `knowledge({ topic: 'authoring' })`. Read each named schema through `schema({ format: "json" })` before adapting a fragment.

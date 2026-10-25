@@ -28,108 +28,160 @@ export const GraphNodeReference = ({
 			: project.config.templates?.find((entry) => entry.uid === templateUid);
 	const className =
 		"min-h-0 min-w-0 justify-start gap-2 border-0 bg-transparent p-0 text-left text-sm shadow-none hover:bg-transparent hover:text-accent";
-	if (item !== undefined)
-		return (
-			<ButtonLink
-				data-action={`open item ${item.uid}`}
-				from={studioEntry}
-				className={className}
-				to="./items/$itemUid/detail/$sectionId"
-				params={{
-					projectId: project.projectId,
-					itemUid: item.uid,
-					sectionId: "identity",
-				}}
-				search={{}}
-			>
-				<StudioItemThumbnail
-					resourceUids={item.artwork.default}
-					size="input"
-				/>
-				<span className="break-words">{item.title}</span>
-			</ButtonLink>
-		);
-	if (template !== undefined)
-		return (
-			<ButtonLink
-				data-action={`open template ${template.uid}`}
-				from={studioEntry}
-				className={className}
-				to="./templates/$templateUid/detail/$sectionId"
-				params={{
-					projectId: project.projectId,
-					templateUid: template.uid,
-					sectionId: "general",
-				}}
-			>
-				<span>
-					{translator.textFn(
-						inventoryTemplateUid === undefined ? "Template" : "Inventory",
-					)}{" "}
-					· {template.title}
-				</span>
-			</ButtonLink>
-		);
-	if (inventoryTemplateUid !== undefined)
-		return (
-			<span className="break-words text-sm">
-				{translator.textFn("Inventory")} · {inventoryTemplateUid} ·{" "}
-				{translator.textFn("Missing reference")}
-			</span>
-		);
-	if (id === "space:previous")
-		return <span className="break-words text-sm">{translator.textFn("Previous Space")}</span>;
+	const playlistUid = id.startsWith("playlist:named:")
+		? id.slice("playlist:named:".length)
+		: undefined;
 	const space = id.startsWith("space:") ? Number(id.slice(6)) : undefined;
-	if (
-		id === "start" ||
-		(space !== undefined &&
-			(project.config.start.currentSpace === space ||
-				project.config.start.spaces.some((entry) => entry.space === space)))
-	)
-		return (
-			<ButtonLink
-				data-action={id === "start" ? "open starting configuration" : `open space ${space}`}
-				from={studioEntry}
-				className={className}
-				to="./project/detail/$sectionId"
-				params={{
-					projectId: project.projectId,
-					sectionId: "board",
-				}}
-				search={{
-					space,
-				}}
+	return match({
+		id,
+		item,
+		template,
+		inventoryTemplateUid,
+		playlistUid,
+		space,
+	})
+		.with(
+			{
+				id: "playlist:global",
+			},
+			() => (
+				<span className="break-words text-sm">{translator.textFn("Global playlist")}</span>
+			),
+		)
+		.with(
+			{
+				playlistUid: P.string,
+			},
+			({ playlistUid }) => {
+				const playlist = project.config.music?.playlists?.[playlistUid];
+				return playlist === undefined ? (
+					<span className="break-words text-sm">
+						{translator.textFn("Playlist not found.")}
+					</span>
+				) : (
+					<ButtonLink
+						data-action={`open playlist ${playlistUid}`}
+						from={studioEntry}
+						className={className}
+						to="./playlists/$playlistUid/detail"
+						params={{
+							projectId: project.projectId,
+							playlistUid,
+						}}
+					>
+						{playlist.title}
+					</ButtonLink>
+				);
+			},
+		)
+		.with(
+			{
+				item: P.nonNullable,
+			},
+			({ item }) => (
+				<ButtonLink
+					data-action={`open item ${item.uid}`}
+					from={studioEntry}
+					className={className}
+					to="./items/$itemUid/detail/$sectionId"
+					params={{
+						projectId: project.projectId,
+						itemUid: item.uid,
+						sectionId: "identity",
+					}}
+					search={{}}
+				>
+					<StudioItemThumbnail
+						resourceUids={item.artwork.default}
+						size="input"
+					/>
+					<span className="break-words">{item.title}</span>
+				</ButtonLink>
+			),
+		)
+		.with(
+			{
+				template: P.nonNullable,
+			},
+			({ template }) => (
+				<ButtonLink
+					data-action={`open template ${template.uid}`}
+					from={studioEntry}
+					className={className}
+					to="./templates/$templateUid/detail/$sectionId"
+					params={{
+						projectId: project.projectId,
+						templateUid: template.uid,
+						sectionId: "general",
+					}}
+				>
+					<span>
+						{translator.textFn(
+							inventoryTemplateUid === undefined ? "Template" : "Inventory",
+						)}{" "}
+						· {template.title}
+					</span>
+				</ButtonLink>
+			),
+		)
+		.with(
+			{
+				inventoryTemplateUid: P.string,
+			},
+			({ inventoryTemplateUid }) => (
+				<span className="break-words text-sm">
+					{translator.textFn("Inventory")} · {inventoryTemplateUid} ·{" "}
+					{translator.textFn("Missing reference")}
+				</span>
+			),
+		)
+		.with(
+			{
+				id: "space:previous",
+			},
+			() => (
+				<span className="break-words text-sm">{translator.textFn("Previous Space")}</span>
+			),
+		)
+		.when(
+			({ id, space }) =>
+				id === "start" ||
+				(space !== undefined &&
+					(project.config.start.currentSpace === space ||
+						project.config.start.spaces.some((entry) => entry.space === space))),
+			({ id, space }) => (
+				<ButtonLink
+					data-action={
+						id === "start" ? "open starting configuration" : `open space ${space}`
+					}
+					from={studioEntry}
+					className={className}
+					to="./project/detail/$sectionId"
+					params={{
+						projectId: project.projectId,
+						sectionId: "board",
+					}}
+					search={{
+						space,
+					}}
+				>
+					{id === "start"
+						? translator.textFn("Starting configuration")
+						: `${translator.textFn("Space")} ${space}`}
+				</ButtonLink>
+			),
+		)
+		.otherwise(({ space, id }) => (
+			<span
+				className="break-words text-sm"
+				title={id}
 			>
-				{id === "start"
-					? translator.textFn("Starting configuration")
-					: `${translator.textFn("Space")} ${space}`}
-			</ButtonLink>
-		);
-	return (
-		<span
-			className="break-words text-sm"
-			title={id}
-		>
-			{match({
-				space,
-				id,
-			})
-				.with(
-					{
-						space: P.nonNullable,
-					},
-					() => `${translator.textFn("Space")} ${id.slice(6)}`,
-				)
-				.with(
-					{
-						id: "start",
-					},
-					() => translator.textFn("Starting configuration"),
-				)
-				.otherwise(() => node?.title ?? id)}
-			{node?.missing || id.startsWith("item:") || id.startsWith("template:")
-				? ` · ${translator.textFn("Missing reference")}`
-				: ""}
-		</span>
-	);
+				{space !== undefined
+					? `${translator.textFn("Space")} ${id.slice(6)}`
+					: (node?.title ?? id)}
+				{node?.missing || id.startsWith("item:") || id.startsWith("template:")
+					? ` · ${translator.textFn("Missing reference")}`
+					: ""}
+			</span>
+		));
 };

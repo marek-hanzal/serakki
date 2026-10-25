@@ -11,7 +11,7 @@ const diagnosticTitles = {
 	"start:invalid": "Invalid game start",
 	"resource:unused": "Unused resource",
 	"source:duplicate-provider": "Duplicate source provider",
-	"config:missing-reference": "Missing item reference",
+	"config:missing-reference": "Missing configuration reference",
 	"source:schema-invalid": "Invalid source value",
 	"input:units-invalid": "Invalid input unit contract",
 	"merge:invalid": "Invalid merge",

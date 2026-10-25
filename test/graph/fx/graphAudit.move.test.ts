@@ -28,6 +28,28 @@ it("counts Move-only lines as behavior without inventing producers", async () =>
 		...projectFn([]),
 		config: prepareGameConfigFn(
 			configFn({
+				dj: itemFn("dj", {
+					lines: [
+						lineFn("switch-music", {
+							outcome: [
+								{
+									rules: [],
+									roll: [
+										{
+											type: "guaranteed",
+											outcome: [
+												{
+													type: "playlist",
+													rules: [],
+												},
+											],
+										},
+									],
+								},
+							],
+						}),
+					],
+				}),
 				mover: itemFn("mover", {
 					interval: {
 						intervalMs: 1000,
@@ -111,11 +133,13 @@ it("counts Move-only lines as behavior without inventing producers", async () =>
 	for (const uid of [
 		"mover",
 		"mixed",
+		"dj",
 	])
 		expect(behavior.matches.map((match) => match.nodeId)).not.toContain(`item:${uid}`);
 	expect(behavior.matches.map((match) => match.nodeId)).toContain("item:passive");
 	for (const uid of [
 		"mover",
+		"dj",
 	])
 		expect(unproduced.matches.map((match) => match.nodeId)).toContain(`item:${uid}`);
 	const mover = unproduced.matches.find((match) => match.nodeId === "item:mover")!;

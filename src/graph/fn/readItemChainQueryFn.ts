@@ -18,6 +18,7 @@ export const readItemChainQueryFn = (
 		"merge-space",
 		"space-outcome",
 		"template-outcome",
+		"playlist-outcome",
 		"start-template",
 		"inventory-template",
 		"template-item",

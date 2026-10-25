@@ -38,6 +38,7 @@ export const readItemConnectionQueryFn = (
 			"depletion-item-outcome",
 			"space-outcome",
 			"template-outcome",
+			"playlist-outcome",
 		])
 		.exhaustive(),
 	maxDepth: 1,

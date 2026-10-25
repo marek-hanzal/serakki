@@ -57,6 +57,23 @@ export const applyOutcomeRollFx = Effect.fn("applyOutcomeRollFx")(function* ({
 		yield* match(outcome)
 			.with(
 				{
+					type: "playlist",
+				},
+				(outcome) =>
+					Effect.sync(() => {
+						if (draft.currentPlaylistUid === outcome.playlistUid) return;
+						const { currentPlaylistUid: _, ...rest } = draft;
+						draft =
+							outcome.playlistUid === undefined
+								? rest
+								: {
+										...rest,
+										currentPlaylistUid: outcome.playlistUid,
+									};
+					}),
+			)
+			.with(
+				{
 					type: "move",
 				},
 				(move) =>

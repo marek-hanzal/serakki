@@ -51,6 +51,11 @@ export const fromRuntimeFn = ({ runtime }: Props) => {
 			...runtime.cheats,
 		},
 		currentSpace: runtime.currentSpace,
+		...(runtime.currentPlaylistUid === undefined
+			? {}
+			: {
+					currentPlaylistUid: runtime.currentPlaylistUid,
+				}),
 		...(runtime.previousSpace === undefined
 			? {}
 			: {

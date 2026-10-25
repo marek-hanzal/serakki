@@ -6,6 +6,7 @@ export const OutcomeEnumSchema = z
 		Move: "move",
 		Space: "space",
 		Template: "template",
+		Playlist: "playlist",
 	})
 	.meta({
 		id: "OutcomeEnumSchema",

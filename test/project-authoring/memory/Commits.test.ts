@@ -169,6 +169,15 @@ it("rejects global line collisions and changed broken template references while 
 			...creation,
 			config: {
 				...creation.config,
+				music: {
+					playlist: [],
+					playlists: {
+						ambient: {
+							title: "Ambient",
+							tracks: [],
+						},
+					},
+				},
 				items: {
 					...creation.config.items,
 					unfinished: missingTemplateItem,
@@ -196,6 +205,11 @@ it("rejects global line collisions and changed broken template references while 
 											{
 												type: "template",
 												templateUid: "initial",
+												rules: [],
+											},
+											{
+												type: "playlist",
+												playlistUid: "ambient",
 												rules: [],
 											},
 										],
@@ -245,6 +259,56 @@ it("rejects global line collisions and changed broken template references while 
 			}),
 		),
 	).rejects.toThrow("template initial does not exist");
+	await expect(
+		Effect.runPromise(
+			repository.replaceConfigFx({
+				projectId: project.projectId,
+				expectedRevision: first.revision,
+				config: {
+					...serializeGameConfigFn(first.config),
+					music: {
+						playlist: [],
+						playlists: {},
+					},
+				},
+			}),
+		),
+	).rejects.toThrow("playlist ambient does not exist");
+	await expect(
+		Effect.runPromise(
+			repository.upsertItemFx({
+				projectId: project.projectId,
+				expectedRevision: first.revision,
+				item: {
+					...requireConfigItem(first.config, "water"),
+					uid: "bad-playlist",
+					lines: [
+						createLine({
+							uid: "bad-playlist-line",
+							outcome: [
+								{
+									rules: [],
+									weight: 1,
+									roll: [
+										{
+											type: "guaranteed",
+											outcome: [
+												{
+													type: "playlist",
+													playlistUid: "missing",
+													rules: [],
+												},
+											],
+										},
+									],
+								},
+							],
+						}),
+					],
+				},
+			}),
+		),
+	).rejects.toThrow("playlist missing does not exist");
 	expect(await Effect.runPromise(repository.readProjectFx(project.projectId))).toEqual(current);
 });
 

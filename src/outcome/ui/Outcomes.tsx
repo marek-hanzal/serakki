@@ -84,9 +84,28 @@ const OutcomeRoll = <Item extends OutcomeProjection.Item>({
 	const renderTemplateFn = (templateUid: string, label: ReactNode) =>
 		renderTemplateReferenceFn?.(templateUid, label) ?? label;
 	const renderNonItemFn = (
-		item: OutcomeProjection.Move | OutcomeProjection.Space | OutcomeProjection.Template,
+		item:
+			| OutcomeProjection.Move
+			| OutcomeProjection.Space
+			| OutcomeProjection.Template
+			| OutcomeProjection.Playlist,
 	): ReactNode =>
 		match(item)
+			.with(
+				{
+					type: "playlist",
+				},
+				({ playlistUid, title }) => (
+					<>
+						<Tx label="Playlist" /> ·{" "}
+						{playlistUid === undefined ? (
+							<Tx label="Global playlist" />
+						) : (
+							(title ?? <Tx label="Playlist not found." />)
+						)}
+					</>
+				),
+			)
 			.with(
 				{
 					type: "move",

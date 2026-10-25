@@ -1,6 +1,6 @@
 export interface GraphNode {
 	readonly id: string;
-	readonly kind: "item" | "template" | "space" | "start";
+	readonly kind: "item" | "template" | "space" | "start" | "playlist";
 	readonly title: string;
 	readonly missing: boolean;
 	readonly source: readonly (string | number)[];

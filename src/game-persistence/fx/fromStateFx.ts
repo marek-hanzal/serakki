@@ -43,6 +43,11 @@ export const fromStateFx = Effect.fn("fromStateFx")(function* ({ state }: FromSt
 				...state.cheats,
 			},
 			currentSpace: state.currentSpace,
+			...(state.currentPlaylistUid === undefined
+				? {}
+				: {
+						currentPlaylistUid: state.currentPlaylistUid,
+					}),
 			...(state.previousSpace === undefined
 				? {}
 				: {

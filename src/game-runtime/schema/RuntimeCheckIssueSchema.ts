@@ -26,6 +26,7 @@ import { ItemUnitsIssueSchema } from "./ItemUnitsIssueSchema";
 import { LocationOccupiedIssueSchema } from "./LocationOccupiedIssueSchema";
 import { DefaultLineIssueSchema } from "~/production-line/schema/DefaultLineIssueSchema";
 import { LineInputClosedIssueSchema } from "~/production-line/schema/LineInputClosedIssueSchema";
+import { CurrentPlaylistMissingIssueSchema } from "./CurrentPlaylistMissingIssueSchema";
 
 /**
  * One explicitly reported runtime invariant violation.
@@ -58,6 +59,7 @@ export const RuntimeCheckIssueSchema = z
 		LineInputClosedIssueSchema,
 		DeliveryTargetIssueSchema,
 		LocationOccupiedIssueSchema,
+		CurrentPlaylistMissingIssueSchema,
 	])
 	.meta({
 		id: "RuntimeCheckIssueSchema",

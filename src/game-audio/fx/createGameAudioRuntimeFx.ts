@@ -34,6 +34,9 @@ export namespace createGameAudioRuntimeFx {
 		readonly requestDetailMusicFx: (
 			resourceUid: string | undefined,
 		) => Effect.Effect<void, never, never>;
+		readonly setPlaylistFx: (
+			playlistUid: string | undefined,
+		) => Effect.Effect<void, never, never>;
 		readonly setSoundFx: (sound: SoundSettings) => Effect.Effect<void, never, never>;
 		readonly closeFx: Effect.Effect<void, unknown, never>;
 	}
@@ -57,9 +60,7 @@ export const createGameAudioRuntimeFx = Effect.fn("createGameAudioRuntimeFx")(fu
 		const packagedMusicIds = new Set(
 			game.resources.filter(({ type }) => type === "music").map(({ uid }) => uid),
 		);
-		const musicIds = (game.config.music?.playlist ?? []).filter((id) =>
-			packagedMusicIds.has(id),
-		);
+		let musicIds = (game.config.music?.playlist ?? []).filter((id) => packagedMusicIds.has(id));
 		const sfxIds = new Set(
 			game.resources.filter(({ type }) => type === "sfx").map(({ uid }) => uid),
 		);
@@ -73,6 +74,9 @@ export const createGameAudioRuntimeFx = Effect.fn("createGameAudioRuntimeFx")(fu
 		let musicSlots: ReadonlyArray<MusicSlot> = [];
 		let sfxSlots: ReadonlyArray<SfxSlot> = [];
 		let activeMusicSlot: MusicSlot | undefined;
+		let pendingMusicSlot: MusicSlot | undefined;
+		let playlistUid: string | undefined;
+		let playlistChangePending = false;
 		let lastMusicId: string | undefined;
 		let musicBag: Array<string> = [];
 		let transitioning = false;
@@ -117,11 +121,60 @@ export const createGameAudioRuntimeFx = Effect.fn("createGameAudioRuntimeFx")(fu
 			slot.audio.load();
 			slot.resourceUid = undefined;
 		};
+		const rampSlotFn = (slot: MusicSlot, value: number) => {
+			if (context === null) return;
+			slot.gain.gain.cancelScheduledValues(context.currentTime);
+			slot.gain.gain.setValueAtTime(slot.gain.gain.value, context.currentTime);
+			slot.gain.gain.linearRampToValueAtTime(value, context.currentTime + crossfadeSeconds);
+		};
+		const fadeDetailOutFn = () => {
+			if (activeDetailSlot === undefined || detailMusicId !== undefined) return;
+			const generation = detailGeneration;
+			for (const slot of detailSlots) rampSlotFn(slot, 0);
+			runWaitFn(
+				"detail",
+				Effect.gen(function* () {
+					yield* Effect.sleep(crossfadeSeconds * 1000);
+					if (disposed || generation !== detailGeneration) return;
+					for (const slot of detailSlots) clearSlotFn(slot);
+					activeDetailSlot = undefined;
+					detailTransitioning = false;
+				}),
+			);
+		};
+		const stopMusicFn = () => {
+			const generation = ++musicGeneration;
+			runWaitFn("music", Effect.void);
+			if (pendingMusicSlot !== undefined) clearSlotFn(pendingMusicSlot);
+			pendingMusicSlot = undefined;
+			fadeDetailOutFn();
+			if (activeMusicSlot === undefined) return;
+			transitioning = true;
+			for (const slot of musicSlots) rampSlotFn(slot, 0);
+			runWaitFn(
+				"music",
+				Effect.gen(function* () {
+					yield* Effect.sleep(crossfadeSeconds * 1000);
+					if (disposed || generation !== musicGeneration) return;
+					for (const slot of musicSlots) clearSlotFn(slot);
+					activeMusicSlot = undefined;
+					transitioning = false;
+					if (playlistChangePending && detailMusicId === undefined)
+						applyPlaylistChangeFn();
+				}),
+			);
+		};
 
 		let startMusicFn: (resourceUid: string) => void = () => undefined;
 		const startRandomMusicFn = () => {
 			const resourceUid = nextRandomMusicIdFn();
 			if (resourceUid !== undefined) startMusicFn(resourceUid);
+			else stopMusicFn();
+		};
+		const applyPlaylistChangeFn = () => {
+			if (disposed || !unlocked || detailMusicId !== undefined || transitioning) return;
+			playlistChangePending = false;
+			startRandomMusicFn();
 		};
 
 		const createSlotFn = (activeContext: AudioContext, detail = false): MusicSlot => {
@@ -140,7 +193,8 @@ export const createGameAudioRuntimeFx = Effect.fn("createGameAudioRuntimeFx")(fu
 			if (detail) return slot;
 			audio.addEventListener("timeupdate", () => {
 				if (disposed || activeMusicSlot !== slot) return;
-				if (detailMusicId !== undefined || transitioning) return;
+				if (detailMusicId !== undefined || transitioning || pendingMusicSlot !== undefined)
+					return;
 				if (
 					!Number.isFinite(audio.duration) ||
 					audio.duration - audio.currentTime > crossfadeSeconds
@@ -149,11 +203,17 @@ export const createGameAudioRuntimeFx = Effect.fn("createGameAudioRuntimeFx")(fu
 				startRandomMusicFn();
 			});
 			audio.addEventListener("ended", () => {
-				if (disposed || activeMusicSlot !== slot || detailMusicId !== undefined) return;
+				if (
+					disposed ||
+					(activeMusicSlot !== slot && pendingMusicSlot !== slot) ||
+					detailMusicId !== undefined
+				)
+					return;
 				musicGeneration += 1;
 				runWaitFn("music", Effect.void);
 				transitioning = false;
 				activeMusicSlot = undefined;
+				pendingMusicSlot = undefined;
 				for (const candidate of musicSlots) clearSlotFn(candidate);
 				startRandomMusicFn();
 			});
@@ -229,15 +289,17 @@ export const createGameAudioRuntimeFx = Effect.fn("createGameAudioRuntimeFx")(fu
 			runWaitFn("music", Effect.void);
 			clearSlotFn(next);
 			next.resourceUid = resourceUid;
+			pendingMusicSlot = next;
 			const loading = media.loadFn(next.audio, game.getResourceUrlFn(resourceUid), () => {
-				if (next.resourceUid !== undefined) failedMusic.add(next.resourceUid);
 				if (
 					disposed ||
 					generation !== musicGeneration ||
-					activeMusicSlot !== next ||
+					(activeMusicSlot !== next && pendingMusicSlot !== next) ||
 					detailMusicId !== undefined
 				)
 					return;
+				failedMusic.add(resourceUid);
+				pendingMusicSlot = undefined;
 				transitioning = false;
 				startRandomMusicFn();
 			});
@@ -246,12 +308,14 @@ export const createGameAudioRuntimeFx = Effect.fn("createGameAudioRuntimeFx")(fu
 				previous === undefined ? 1 : 0,
 				activeContext.currentTime,
 			);
-			activeMusicSlot = next;
-			lastMusicId = resourceUid;
-			transitioning = previous !== undefined;
 			void loading
 				.then(() => {
-					if (disposed || generation !== musicGeneration || activeMusicSlot !== next)
+					if (
+						disposed ||
+						generation !== musicGeneration ||
+						pendingMusicSlot !== next ||
+						detailMusicId !== undefined
+					)
 						return;
 					return media.playFn(next.audio);
 				})
@@ -261,10 +325,15 @@ export const createGameAudioRuntimeFx = Effect.fn("createGameAudioRuntimeFx")(fu
 							disposed ||
 							generation !== musicGeneration ||
 							detailMusicId !== undefined ||
-							activeMusicSlot !== next
+							pendingMusicSlot !== next
 						)
 							return;
+						pendingMusicSlot = undefined;
+						activeMusicSlot = next;
+						lastMusicId = resourceUid;
+						fadeDetailOutFn();
 						if (previous === undefined) return;
+						transitioning = true;
 						const endAt = activeContext.currentTime + crossfadeSeconds;
 						next.gain.gain.linearRampToValueAtTime(1, endAt);
 						previous.gain.gain.cancelScheduledValues(activeContext.currentTime);
@@ -280,25 +349,21 @@ export const createGameAudioRuntimeFx = Effect.fn("createGameAudioRuntimeFx")(fu
 								if (disposed || generation !== musicGeneration) return;
 								clearSlotFn(previous);
 								transitioning = false;
+								if (playlistChangePending && detailMusicId === undefined)
+									applyPlaylistChangeFn();
 							}),
 						);
 					},
 					() => {
 						if (disposed || generation !== musicGeneration) return;
 						failedMusic.add(resourceUid);
-						if (activeMusicSlot === next) {
+						if (pendingMusicSlot === next) {
+							pendingMusicSlot = undefined;
 							transitioning = false;
 							startRandomMusicFn();
 						}
 					},
 				);
-		};
-
-		const rampSlotFn = (slot: MusicSlot, value: number) => {
-			if (context === null) return;
-			slot.gain.gain.cancelScheduledValues(context.currentTime);
-			slot.gain.gain.setValueAtTime(slot.gain.gain.value, context.currentTime);
-			slot.gain.gain.linearRampToValueAtTime(value, context.currentTime + crossfadeSeconds);
 		};
 
 		// The global voices retain their media and position while the detail owns the mixer.
@@ -309,32 +374,31 @@ export const createGameAudioRuntimeFx = Effect.fn("createGameAudioRuntimeFx")(fu
 			runWaitFn("detail", Effect.void);
 			detailTransitioning = true;
 			if (resourceUid === undefined) {
-				for (const slot of detailSlots) rampSlotFn(slot, 0);
-				if (activeMusicSlot === undefined) startRandomMusicFn();
+				if (playlistChangePending) applyPlaylistChangeFn();
+				else if (activeMusicSlot === undefined) startRandomMusicFn();
 				else {
 					const global = activeMusicSlot;
+					const musicRequest = musicGeneration;
+					const ownsResumeFn = () =>
+						!disposed &&
+						generation === detailGeneration &&
+						musicRequest === musicGeneration &&
+						activeMusicSlot === global;
 					void media.playFn(global.audio).then(
 						() => {
-							if (generation === detailGeneration && !disposed) rampSlotFn(global, 1);
+							if (ownsResumeFn()) {
+								rampSlotFn(global, 1);
+								fadeDetailOutFn();
+							}
 						},
 						() => {
-							if (generation === detailGeneration && !disposed) {
+							if (ownsResumeFn()) {
 								failedMusic.add(global.resourceUid!);
 								startRandomMusicFn();
 							}
 						},
 					);
 				}
-				runWaitFn(
-					"detail",
-					Effect.gen(function* () {
-						yield* Effect.sleep(crossfadeSeconds * 1000);
-						if (disposed || generation !== detailGeneration) return;
-						for (const slot of detailSlots) clearSlotFn(slot);
-						activeDetailSlot = undefined;
-						detailTransitioning = false;
-					}),
-				);
 				return;
 			}
 			if (detailSlots.length === 0) {
@@ -404,6 +468,8 @@ export const createGameAudioRuntimeFx = Effect.fn("createGameAudioRuntimeFx")(fu
 					yield* Effect.tryPromise(() => media.playFn(next.audio));
 					if (disposed || generation !== detailGeneration) return;
 					// Cancel any global handoff before suspending its surviving track.
+					musicGeneration += 1;
+					pendingMusicSlot = undefined;
 					runWaitFn("music", Effect.void);
 					transitioning = false;
 					rampSlotFn(next, 1);
@@ -475,7 +541,9 @@ export const createGameAudioRuntimeFx = Effect.fn("createGameAudioRuntimeFx")(fu
 					unlocked = true;
 					if (detailMusicId !== undefined) {
 						if (activeDetailSlot === undefined) transitionDetailFn(detailMusicId);
-					} else if (activeMusicSlot === undefined) {
+					} else if (playlistChangePending) {
+						applyPlaylistChangeFn();
+					} else if (activeMusicSlot === undefined && pendingMusicSlot === undefined) {
 						startRandomMusicFn();
 					}
 				},
@@ -494,6 +562,19 @@ export const createGameAudioRuntimeFx = Effect.fn("createGameAudioRuntimeFx")(fu
 					if (disposed || nextId === detailMusicId) return;
 					detailMusicId = nextId;
 					transitionDetailFn(nextId);
+				}),
+			setPlaylistFx: (nextUid) =>
+				Effect.sync(() => {
+					if (disposed || nextUid === playlistUid) return;
+					playlistUid = nextUid;
+					const tracks =
+						nextUid === undefined
+							? game.config.music?.playlist
+							: game.config.music?.playlists?.[nextUid]?.tracks;
+					musicIds = (tracks ?? []).filter((uid) => packagedMusicIds.has(uid));
+					musicBag = [];
+					playlistChangePending = true;
+					applyPlaylistChangeFn();
 				}),
 			setSoundFx: (nextSound) =>
 				Effect.sync(() => {

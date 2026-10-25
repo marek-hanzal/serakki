@@ -29,6 +29,8 @@ const edgeKinds: Record<GraphEdgeKindSchema.Type, string> = {
 		"Rule owner → referenced item; a condition reference is not a production or consumption relation.",
 	"space-outcome": "Outcome owner → affected space.",
 	"template-outcome": "Outcome owner → selected Board template.",
+	"playlist-outcome":
+		"Outcome owner → selected global or named background playlist; a command reference, never a material-production flow.",
 	"inventory-template":
 		"Item-owned Inventory destination recipe → its initialization template; one structural occurrence per authored Space reference, never a produced room or shared live Inventory.",
 	"template-item":
@@ -100,10 +102,10 @@ export const readGraphSchemaTextFn = () =>
 			purpose:
 				"Unsuffixed discovery tools return compact formatted text. graph_schema_json and graph_operations_json return one JSON document. Discovery never returns authored configuration bodies; hydrate selected operations only after discovering their references.",
 			audit: {
-				input: "graph_audit requires audit, with optional mode list/count, itemUids, limit, cursor, revision, snapshotId, maxExpansions and timeoutMs. itemUids accepts 1–50 exact authored Item UIDs; omit for the whole project, empty scope is invalid, duplicates are ignored, and unknown UIDs fail. Scope limits audited Items, not relationship context. Cursor binds the normalized UID set. Reports facts, never design correctness or gameplay feasibility. Authored production outputs count regardless of enable flags, chance, weight, quantity, rules or missing participants; Move counts as behavior, not production.",
+				input: "graph_audit requires audit, with optional mode list/count, itemUids, limit, cursor, revision, snapshotId, maxExpansions and timeoutMs. itemUids accepts 1–50 exact authored Item UIDs; omit for the whole project, empty scope is invalid, duplicates are ignored, and unknown UIDs fail. Scope limits audited Items, not relationship context. Cursor binds the normalized UID set. Reports facts, never design correctness or gameplay feasibility. Authored production outputs count regardless of enable flags, chance, weight, quantity, rules or missing participants; Move and Playlist commands count as behavior, not production.",
 				kinds: {
 					dangling:
-						"No authored relationship of any kind and no configured behavior. Bare Lifetime/Interval/units configuration or a line without inputs, produced outputs or Move does not prevent this match.",
+						"No authored relationship of any kind and no configured behavior. Bare Lifetime/Interval/units configuration or a line without inputs, produced outputs, Move or Playlist commands does not prevent this match.",
 					"no-producer":
 						"No authored operation produces a new instance of this Item. Move of an existing instance and Template placement never suppress this match.",
 					"no-usage":
@@ -120,7 +122,7 @@ export const readGraphSchemaTextFn = () =>
 				pagination:
 					"Audit scans the snapshot item index and pages a frozen result in exact node-ID order. Cursor binds snapshot, audit kind and mode. Continuation does not recompute the analysis. Interrupted scans report lower bounds; retry without cursor and with larger safety bounds for a new scan. limit bounds returned rows, never the analyzed scope; count mode returns no rows. Completed scans have exact totals even while their result pages are truncated.",
 			},
-			search: "graph_search requires query and optionally nodeKinds (item, template, space, start). It searches human titles and node identities with the canonical Studio exact-first Fuse logic; authored Item nodes also use the same title, UID, description and keywords/alias corpus as item_collection. Other node kinds retain title and identity only. Results are relevance-ordered titled identities, including missing referenced nodes. No item_collection lookup is needed before graph navigation.",
+			search: "graph_search requires query and optionally nodeKinds (item, template, playlist, space, start). It searches human titles and node identities with the canonical Studio exact-first Fuse logic; authored Item nodes also use the same title, UID, description and keywords/alias corpus as item_collection. Other node kinds retain title and identity only. Results are relevance-ordered titled identities, including missing referenced nodes. No item_collection lookup is needed before graph navigation.",
 			connections:
 				"graph_connections requires from, optionally to as an exact direct counterpart. direction defaults both; kinds restricts relationship occurrences. Results are relationship-oriented and may group occurrences belonging to the same authored operation without losing distinct facts. limit counts relationship occurrences, not visual groups. Pages may return Cursor for remaining relationships.",
 			operations:

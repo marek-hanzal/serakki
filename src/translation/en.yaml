@@ -277,6 +277,8 @@ Chance percentage help:
     Chance that this roll creates all its drops.
 
     **0%** never does. **100%** always does. One percentage check covers the whole roll.
+Change the game's background playlist with a smooth crossfade.:
+  value: Change the game's background playlist with a smooth crossfade.
 Changes were saved while you were editing:
   value: Changes were saved while you were editing
 Choose a counterpart to inspect its relationships…:
@@ -1314,7 +1316,7 @@ Playlists help:
     - **Save** keeps your playlist changes. **Discard** returns to the saved version.
     - Each song can belong to more than one playlist.
     - Open **Delete** to remove a saved playlist. Its songs stay in the Music library.
-    - The global background playlist is still selected in **Music**. Named playlists do not change what is currently playing.
+    - **Music** selects the initial global playlist. **Playlist** outcomes switch the game's background playlist with a smooth crossfade.
 Preparing Studio game…:
   value: Preparing Studio game…
 Preparing image preview…:
@@ -1850,6 +1852,8 @@ This item produces nothing:
   dynamic: true
 This playlist can be deleted:
   value: This playlist can be deleted
+This playlist cannot be deleted yet:
+  value: This playlist cannot be deleted yet
 This template can be deleted:
   value: This template can be deleted
 This template cannot be deleted yet:
@@ -2041,6 +2045,8 @@ failure:
 far:
   value: far
   dynamic: true
+form:
+  value: form
 from:
   value: from
 from the game.:

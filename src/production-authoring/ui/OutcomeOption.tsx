@@ -1,4 +1,4 @@
-import { PanelsTopLeft } from "lucide-react";
+import { ListMusic, PanelsTopLeft } from "lucide-react";
 import { match } from "ts-pattern";
 import { StudioItemThumbnail } from "~/authoring-form/ui/StudioItemThumbnail";
 import { StudioCollectionOption } from "~/studio-control/ui/StudioCollectionOption";
@@ -11,8 +11,17 @@ const readOutcomePreviewsFn = (entries: readonly readOutcomePresentationFn.Outpu
 	const itemUids = new Set<IdSchema.Type>();
 	const spaces: string[] = [];
 	const templates: string[] = [];
+	const playlists: string[] = [];
 	for (const { outcome, label } of entries) {
 		match(outcome)
+			.with(
+				{
+					type: "playlist",
+				},
+				() => {
+					playlists.push(label);
+				},
+			)
 			.with(
 				{
 					type: "move",
@@ -53,6 +62,7 @@ const readOutcomePreviewsFn = (entries: readonly readOutcomePresentationFn.Outpu
 		],
 		spaces,
 		templates,
+		playlists,
 	};
 };
 
@@ -105,6 +115,15 @@ export const OutcomeOption = ({
 				>
 					<PanelsTopLeft className="size-4" />
 					{template}
+				</span>
+			))}
+			{previews.playlists.map((playlist, index) => (
+				<span
+					key={`playlist:${index}`}
+					className="flex items-center gap-1 text-xs"
+				>
+					<ListMusic className="size-4" />
+					{playlist}
 				</span>
 			))}
 		</StudioCollectionOption>
