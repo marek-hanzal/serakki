@@ -61,7 +61,7 @@ describe("Serakki data root selection", () => {
 		).rejects.toThrow("Supply --data once with a non-empty user data directory.");
 		expect(harness.userInfo).not.toHaveBeenCalled();
 	});
-	it("isolates Steam accounts and applications while keeping local data and explicit overrides independent", async () => {
+	it("shares a Steam account across editions while isolating other accounts, local data and explicit overrides", async () => {
 		const home = resolve("system-user-home");
 		harness.userInfo.mockReturnValue({
 			homedir: home,
@@ -100,15 +100,10 @@ describe("Serakki data root selection", () => {
 				},
 			}),
 		);
-		expect(
-			new Set([
-				first.root,
-				otherAccount.root,
-				otherApp.root,
-			]).size,
-		).toBe(3);
+		expect(otherApp).toEqual(first);
+		expect(otherAccount.root).not.toBe(first.root);
 		expect(first.game.saves).toBe(
-			join(home, ".serakki-steam-5475010-76561198000000001", "game", "saves"),
+			join(home, ".serakki-steam-76561198000000001", "game", "saves"),
 		);
 		const local = await Effect.runPromise(
 			resolveSerakkiUserDataPathsFx({
@@ -129,7 +124,7 @@ describe("Serakki data root selection", () => {
 				},
 			}),
 		);
-		expect(redirected.root).toBe(join(dataHome, ".serakki-steam-5475010-76561198000000001"));
+		expect(redirected.root).toBe(join(dataHome, ".serakki-steam-76561198000000001"));
 		const override = await Effect.runPromise(
 			resolveSerakkiUserDataPathsFx({
 				argv: [

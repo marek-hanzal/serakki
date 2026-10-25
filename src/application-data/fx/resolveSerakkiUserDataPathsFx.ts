@@ -64,7 +64,7 @@ export const resolveSerakkiUserDataPathsFx = Effect.fn("resolveSerakkiUserDataPa
 					return createSerakkiUserDataPathsFn(
 						join(
 							steam.dataHome ?? userInfo().homedir,
-							`.serakki-steam-${steam.appId}-${steam.userId}`,
+							`.serakki-steam-${steam.userId}`,
 						),
 					);
 				}

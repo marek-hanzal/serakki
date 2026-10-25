@@ -219,21 +219,26 @@ selects Mini App ID **5475010** or Game App ID **5475020**. Ordinary standalone
 launches do not load Koffi or Steam; cloud and demo compositions have no provider.
 There is no Steam login button or Serakki-account binding. Shift+Tab opens Steam's own overlay. The trusted native bridge also exposes exact overlay, Store and Community commands; the Game Menu contains no Steam buttons or availability polling. Activation pauses through the existing Game Menu, which stays open after the overlay closes.
 
-Without `--data`, Steam launches select a separate `.serakki-steam-<AppID>-<SteamID>`
+Without `--data`, both Steam editions select the same `.serakki-steam-<SteamID>`
 root below the system user's home on macOS/Linux and roaming AppData on Windows.
+Steam accounts remain isolated. Mini and full Serakki share this complete tree,
+including settings, Studio and diagnostics. Saves remain keyed by `packageId`:
+the `serakki-mini` serapack continues the same slots in either edition, while
+`serakki` has its own slots. AppID still selects the actual SDK application.
 The desktop host gets the account from the initialized SDK before opening data.
 An unavailable Steam account refuses automatic storage selection; explicitly
 select `--data` for an isolated diagnostic run, or launch without `--steam` for
-ordinary local data. No local save is copied into a Steam account automatically.
+ordinary local data. Previous roots are neither read nor migrated automatically.
 A second instance may focus an existing window only when provider mode and the
 resolved root match; otherwise close the running application first.
 
-Steam Auto-Cloud syncs only `game/saves/**/*.serasave` in those automatic roots.
+Steam Auto-Cloud syncs only `game/saves/**/*.serasave` in that automatic root.
 Settings, Studio projects, runtime metadata, diagnostics and pending/lock files
 stay local. Custom `--data` paths are not automatically registered with Steam.
 The exact per-app provider configuration is [`.steam/auto-cloud.json`](.steam/auto-cloud.json).
+Mini redirects its Cloud to **5475020** and inherits full Serakki's one rule.
 Cross-platform rules use WinAppDataRoaming with MacHome/LinuxHome overrides;
-dynamic in-session sync and shared cloud AppIDs stay disabled. Cloud sync does
+dynamic in-session sync stays disabled. Cloud sync does
 not install the game content required to load a save. Use two Steam clients to
 verify upload/download, slot timestamps, deletion/reset, offline conflicts and
 account isolation before declaring a release's Cloud support verified.
