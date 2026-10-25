@@ -324,6 +324,8 @@ A merge replacement may transform a target with partially spent units. When the 
 
 `game.json.music.playlist` is the **only global random Music pool**. Its entries are exact Music resource UIDs, each selected track is packaged, and the Game streams them through the two-slot crossfade mixer without treating other Music resources as playlist members. An empty or absent playlist produces no background Music.
 
+`game.json.music.playlists` retains named authored playlists and their exact Music references. They do not join the global random pool or select playback; editing or saving one leaves the active Music policy unchanged. Their selected tracks are packaged alongside global and item-detail Music.
+
 An optional item `music` resource UID temporarily requests its own track while its detail is open, without altering the global pool. The global track pauses with its position retained; opening another detail crossfades directly to its requested track, or returns to the paused global track when no music is requested. Closing the detail also restores that global track. Requests for the same track continue without restarting. Detail tracks begin at a fresh random position between 10–90% of their duration and crossfade to another random start after reaching the end; the global playlist retains its normal playback policy.
 
 SFX use their independent bounded voice mixer. Zero master or SFX volume skips new SFX loads and playback without queuing them for unmute. Music continues at zero gain so unmuting does not restart it. Each event retains one assigned SFX; per-cue variation is intentionally excluded. Sound-preference read failure logs a diagnostic and uses the default application mix without blocking startup or writing that fallback to storage.

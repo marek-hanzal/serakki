@@ -17,6 +17,15 @@ it("retains every authored resource identity and field path without inventing op
 			playlist: [
 				"theme",
 			],
+			playlists: {
+				night: {
+					title: "Night",
+					tracks: [
+						"theme",
+						"night-track",
+					],
+				},
+			},
 		},
 		sfx: {
 			events: {
@@ -105,6 +114,18 @@ it("retains every authored resource identity and field path without inventing op
 				],
 			],
 			[
+				"night-track",
+				"music",
+				"project",
+				[
+					"music",
+					"playlists",
+					"night",
+					"tracks",
+					1,
+				],
+			],
+			[
 				"job-start",
 				"sfx",
 				"project",
@@ -184,7 +205,7 @@ it("retains every authored resource identity and field path without inventing op
 			],
 		]),
 	);
-	expect(references).toHaveLength(11);
+	expect(references).toHaveLength(13);
 	expect(usages.filter(({ owner }) => owner === "item")).toEqual(
 		expect.arrayContaining([
 			expect.objectContaining({

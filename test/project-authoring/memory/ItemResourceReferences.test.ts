@@ -159,6 +159,35 @@ it.each([
 		expect(await Effect.runPromise(repository.readProjectFx(project.projectId))).toEqual(
 			project,
 		);
+		if (kind === "music") {
+			await expect(
+				Effect.runPromise(
+					repository.replaceConfigFx({
+						projectId: project.projectId,
+						expectedRevision: project.revision,
+						config: {
+							...serializeGameConfigFn(project.config),
+							music: {
+								playlist: [],
+								playlists: {
+									night: {
+										title: "Night",
+										tracks: [
+											"hero",
+										],
+									},
+								},
+							},
+						},
+					}),
+				),
+			).rejects.toThrow(
+				"music.playlists.night.tracks.0: resource hero must be music, but its type is image",
+			);
+			expect(await Effect.runPromise(repository.readProjectFx(project.projectId))).toEqual(
+				project,
+			);
+		}
 		expect(repository.readResourcesFn()).toEqual(resources);
 	},
 );
@@ -181,6 +210,14 @@ it("preserves unchanged unfinished audio sections while admitting typed repairs 
 					playlist: [
 						"missing-track",
 					],
+					playlists: {
+						unfinished: {
+							title: "Unfinished",
+							tracks: [
+								"missing-named-track",
+							],
+						},
+					},
 				},
 				sfx: {
 					events: {
@@ -219,13 +256,49 @@ it("preserves unchanged unfinished audio sections while admitting typed repairs 
 	);
 	expect(unrelated.config.music).toEqual(project.config.music);
 	expect(unrelated.config.sfx).toEqual(project.config.sfx);
-	const music = await Effect.runPromise(
+	const named = await Effect.runPromise(
 		repository.replaceConfigFx({
 			projectId: project.projectId,
 			expectedRevision: unrelated.revision,
 			config: {
 				...serializeGameConfigFn(unrelated.config),
 				music: {
+					playlist: unrelated.config.music?.playlist ?? [],
+					playlists: {
+						unfinished: {
+							title: "Unfinished renamed",
+							tracks: [
+								"missing-named-track",
+							],
+						},
+						garden: {
+							title: "Garden",
+							tracks: [
+								"track",
+							],
+						},
+					},
+				},
+			},
+		}),
+	);
+	expect(named.config.music?.playlist).toEqual([
+		"missing-track",
+	]);
+	expect(named.config.music?.playlists?.unfinished).toEqual({
+		title: "Unfinished renamed",
+		tracks: [
+			"missing-named-track",
+		],
+	});
+	const music = await Effect.runPromise(
+		repository.replaceConfigFx({
+			projectId: project.projectId,
+			expectedRevision: named.revision,
+			config: {
+				...serializeGameConfigFn(named.config),
+				music: {
+					...named.config.music,
 					playlist: [
 						"track",
 					],
@@ -237,6 +310,7 @@ it("preserves unchanged unfinished audio sections while admitting typed repairs 
 		"track",
 	]);
 	expect(music.config.sfx).toEqual(project.config.sfx);
+	expect(music.config.music?.playlists).toEqual(named.config.music?.playlists);
 	const sfx = await Effect.runPromise(
 		repository.replaceConfigFx({
 			projectId: project.projectId,

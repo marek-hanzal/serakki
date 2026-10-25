@@ -19,6 +19,7 @@ describe("directory game build", () => {
 					"artwork/item-water.avif",
 					"image/hero.avif",
 					"music/theme.ogg",
+					"music/night-theme.ogg",
 					"sfx/job-start.ogg",
 				];
 				const original = yield* Effect.forEach(sources, (source) =>
@@ -32,11 +33,23 @@ describe("directory game build", () => {
 					input: result.build,
 				});
 				expect(admitted.config.items.water?.artwork.scale).toBe(0.65);
+				expect(admitted.config.music?.playlist).toEqual([
+					"theme",
+				]);
+				expect(admitted.config.music?.playlists).toEqual({
+					night: {
+						title: "Night",
+						tracks: [
+							"night-theme",
+						],
+					},
+				});
 				expect(admitted.contentHash).toBe(result.contentHash);
 				expect((yield* fs.readDirectory(result.build)).sort()).toEqual([
 					"hero.avif",
 					"item-water.avif",
 					"job-start.ogg",
+					"night-theme.ogg",
 					"pack.json",
 					"theme.ogg",
 				]);
@@ -51,7 +64,7 @@ describe("directory game build", () => {
 					packageId: "project-game",
 					version: "2.3",
 					json: 1,
-					resources: 4,
+					resources: 5,
 				});
 				expect(
 					yield* Effect.forEach(sources, (source) =>

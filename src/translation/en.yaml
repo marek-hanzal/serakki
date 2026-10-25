@@ -326,6 +326,8 @@ Count range:
   value: Count range
 Counterpart:
   value: Counterpart
+Create a playlist and choose songs from your Music library.:
+  value: Create a playlist and choose songs from your Music library.
 Create a template to prepare a reusable board.:
   value: Create a template to prepare a reusable board.
 Create item:
@@ -371,6 +373,8 @@ Delete item irreversible warning:
   value: "**This cannot be undone.**"
 Delete item?:
   value: Delete item?
+Delete playlist:
+  value: Delete playlist
 Deleted item artwork help:
   value: Artwork files stay in the project. Remove unused entries separately in **Artwork**.
 Deleting audio removes its file, metadata and assignments. This cannot be undone.:
@@ -388,6 +392,8 @@ Description:
   value: Description
 Destination:
   value: Destination
+Detail:
+  value: Detail
 Details:
   value: Details
 Dimensions:
@@ -582,6 +588,8 @@ Import images:
   value: Import images
 Import music:
   value: Import music
+Import songs in Music, then return here to select them.:
+  value: Import songs in Music, then return here to select them.
 Imported artwork:
   value: Imported artwork
 Imported image count:
@@ -1060,7 +1068,7 @@ Music help:
 
     - **Playlist** is the game's default background music. Songs added to it are shuffled and keep playing during gameplay.
     - Songs outside the playlist stay in the project library and do not play automatically.
-    - **Unused** shows songs that are not currently part of the playlist.
+    - **Unused** shows songs that are not assigned to the global playlist, a named playlist or an item detail.
     - Song names come from the imported filenames.
     - **Play** previews one song at a time.
     - **Volume** changes only the preview volume on this page.
@@ -1093,6 +1101,8 @@ New games start immediately.:
   value: New games start immediately.
 New item:
   value: New item
+New playlist:
+  value: New playlist
 New template:
   value: New template
 No:
@@ -1148,6 +1158,8 @@ No matching items:
   value: No matching items
 No matching music:
   value: No matching music
+No matching playlists:
+  value: No matching playlists
 No matching relationships:
   value: No matching relationships
 No matching sound effects:
@@ -1167,6 +1179,8 @@ No outcome configured.:
   value: No outcome configured.
 No outcomes:
   value: No outcomes
+No playlists yet:
+  value: No playlists yet
 No relationship found within these limits:
   value: No relationship found within these limits
 No resources match this search.:
@@ -1285,6 +1299,22 @@ Player hint:
   value: Player hint
 Playlist:
   value: Playlist
+Playlist not found.:
+  value: Playlist not found.
+Playlists:
+  value: Playlists
+Playlists help:
+  value: |
+    Give a group of songs a name and save it as a playlist.
+
+    - Import songs in **Music**. Playlists select from the existing library.
+    - Create a playlist to open **Detail** and enter its name. Return to **Detail** whenever you want to rename it.
+    - Use **All**, **Playlist**, or **Unused** and click song rows to add or remove them.
+    - **Play** previews a song without changing its selection.
+    - **Save** keeps your playlist changes. **Discard** returns to the saved version.
+    - Each song can belong to more than one playlist.
+    - Open **Delete** to remove a saved playlist. Its songs stay in the Music library.
+    - The global background playlist is still selected in **Music**. Named playlists do not change what is currently playing.
 Preparing Studio game…:
   value: Preparing Studio game…
 Preparing image preview…:
@@ -1586,6 +1616,8 @@ Search items…:
   value: Search items…
 Search music…:
   value: Search music…
+Search playlists…:
+  value: Search playlists…
 Search templates...:
   value: Search templates...
 Select a template for this Space. Unassigned spaces start empty.:
@@ -1777,6 +1809,8 @@ That's everything you can make for now!:
   value: That's everything you can make for now!
 The build hit a snag. Reset and give it another go.:
   value: The build hit a snag. Reset and give it another go.
+The playlist will be removed. Its songs stay in your Music library.:
+  value: The playlist will be removed. Its songs stay in your Music library.
 The project changed. Refresh and try again.:
   value: The project changed. Refresh and try again.
 This Item ID is already in use.:
@@ -1814,6 +1848,8 @@ This item has no inputs:
 This item produces nothing:
   value: This item produces nothing
   dynamic: true
+This playlist can be deleted:
+  value: This playlist can be deleted
 This template can be deleted:
   value: This template can be deleted
 This template cannot be deleted yet:
@@ -1831,6 +1867,8 @@ Tint:
   value: Tint
 Title:
   value: Title
+Tracks:
+  value: Tracks
 Transport incoming item:
   value: Transport incoming item
 Trigger:
@@ -1875,8 +1913,6 @@ Unsaved changes:
   value: Unsaved changes
 Unused:
   value: Unused
-Update:
-  value: Update
 Usage:
   value: Usage
 Use:
@@ -2055,8 +2091,6 @@ units from owner:
   value: units from this item
 units from target:
   value: units from target
-update:
-  value: update
 warning:
   value: warning
 warnings:

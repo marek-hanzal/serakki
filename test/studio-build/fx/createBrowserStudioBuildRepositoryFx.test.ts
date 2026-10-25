@@ -82,6 +82,13 @@ describe("browser Studio Build preparation", () => {
 				version: "detail-source",
 			},
 			{
+				uid: "night-theme",
+				type: "music",
+				title: "Night theme",
+				size: 6,
+				version: "night-theme-source",
+			},
+			{
 				uid: "unassigned",
 				type: "sfx",
 				title: "Unassigned",

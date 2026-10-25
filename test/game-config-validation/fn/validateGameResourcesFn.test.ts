@@ -11,6 +11,15 @@ const config = prepareGameConfigFn({
 		playlist: [
 			"theme",
 		],
+		playlists: {
+			night: {
+				title: "Night",
+				tracks: [
+					"named-wrong",
+					"named-missing",
+				],
+			},
+		},
 	},
 	sfx: {
 		events: {
@@ -43,6 +52,11 @@ describe("resource reference admission", () => {
 					type: "music",
 					path: "music/click.ogg",
 				},
+				{
+					uid: "named-wrong",
+					type: "image",
+					path: "image/named-wrong.avif",
+				},
 			],
 		});
 		expect(diagnostics).toEqual(
@@ -54,6 +68,32 @@ describe("resource reference admission", () => {
 					path: [
 						"resources",
 						"hero",
+					],
+				}),
+				expect.objectContaining({
+					code: "resource:type-mismatch",
+					resourceUid: "named-wrong",
+					expectedType: "music",
+					actualType: "image",
+					source: "playlist.json",
+					path: [
+						"music",
+						"playlists",
+						"night",
+						"tracks",
+						0,
+					],
+				}),
+				expect.objectContaining({
+					code: "resource:missing",
+					resourceUid: "named-missing",
+					source: "playlist.json",
+					path: [
+						"music",
+						"playlists",
+						"night",
+						"tracks",
+						1,
 					],
 				}),
 				expect.objectContaining({
@@ -94,7 +134,7 @@ describe("resource reference admission", () => {
 				}),
 			]),
 		);
-		expect(diagnostics).toHaveLength(4);
+		expect(diagnostics).toHaveLength(6);
 	});
 
 	it("reports duplicate exact resource providers before reference diagnostics", () => {

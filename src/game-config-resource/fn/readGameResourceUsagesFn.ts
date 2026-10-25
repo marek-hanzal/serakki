@@ -109,6 +109,26 @@ export const readGameResourceUsagesFn = (config: GameConfig): readGameResourceUs
 			],
 		});
 	});
+	for (const [playlistUid, playlist] of Object.entries(config.music?.playlists ?? {}).sort(
+		([left], [right]) => Order.String(left, right),
+	)) {
+		playlist.tracks.forEach((resourceUid, index) => {
+			usages.push({
+				resourceUid,
+				resourceType: "music",
+				owner: "project",
+				ownerLabel: "Project",
+				roleLabel: `Playlist ${playlist.title} track ${index + 1}`,
+				path: [
+					"music",
+					"playlists",
+					playlistUid,
+					"tracks",
+					index,
+				],
+			});
+		});
+	}
 	for (const event of SfxEventEnumSchema.options) {
 		const resourceUid = config.sfx?.events[event];
 		if (resourceUid === undefined) continue;

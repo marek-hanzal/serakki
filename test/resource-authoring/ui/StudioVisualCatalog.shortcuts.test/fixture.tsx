@@ -76,6 +76,7 @@ export const createFixtureFn = async ({
 	deleteViewFn,
 	editViewFn,
 	boardViewFn,
+	playlistViewFn,
 }: {
 	readonly family: "artwork" | "images" | "music" | "sfx";
 	readonly initialPath?: string;
@@ -86,6 +87,7 @@ export const createFixtureFn = async ({
 	readonly deleteViewFn?: () => ReactNode;
 	readonly editViewFn?: () => ReactNode;
 	readonly boardViewFn?: () => ReactNode;
+	readonly playlistViewFn?: () => ReactNode;
 }) => {
 	const project = {
 		projectId: "visual-a",
@@ -322,9 +324,27 @@ export const createFixtureFn = async ({
 		path: "$resourceUid/edit",
 		component: () => editViewFn?.(),
 	});
+	const playlists = createRoute({
+		getParentRoute: () => studio,
+		path: "playlists",
+	});
+	const playlist = createRoute({
+		getParentRoute: () => playlists,
+		path: "$playlistUid",
+	});
+	const playlistDetail = createRoute({
+		getParentRoute: () => playlist,
+		path: "detail",
+		component: () => playlistViewFn?.(),
+	});
 	const router = createRouter({
 		routeTree: rootRoute.addChildren([
 			studio.addChildren([
+				playlists.addChildren([
+					playlist.addChildren([
+						playlistDetail,
+					]),
+				]),
 				createRoute({
 					getParentRoute: () => studio,
 					path: "board",

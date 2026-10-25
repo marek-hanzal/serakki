@@ -36,10 +36,10 @@ export const GameSourceSchema = z
 			"The optional named non-item resources contributed by this source fragment.",
 		),
 		/**
-		 * Optional global Music behavior contributed by this source fragment.
+		 * Optional global Music pool and named playlists contributed by this source fragment.
 		 */
 		music: MusicSchema.optional().describe(
-			"The optional global Music behavior contributed by this source fragment.",
+			"The optional global Music pool and named playlists contributed by this source fragment.",
 		),
 		/**
 		 * Optional SFX event assignments contributed by this source fragment.

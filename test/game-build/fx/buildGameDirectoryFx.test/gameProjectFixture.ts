@@ -24,6 +24,14 @@ export const writeGameProjectFixtureFx = Effect.fn("writeGameProjectFixtureFx")(
 			playlist: [
 				"theme",
 			],
+			playlists: {
+				night: {
+					title: "Night",
+					tracks: [
+						"night-theme",
+					],
+				},
+			},
 		},
 		sfx: {
 			events: {

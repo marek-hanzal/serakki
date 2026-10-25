@@ -16,6 +16,14 @@ export const createBuildFixtureFn = () => {
 			playlist: [
 				"theme",
 			],
+			playlists: {
+				night: {
+					title: "Night",
+					tracks: [
+						"night-theme",
+					],
+				},
+			},
 		},
 		items: {
 			water: {
@@ -71,6 +79,13 @@ export const createBuildFixtureFn = () => {
 				title: "Detail",
 				size: 4,
 				version: "detail-source",
+			},
+			{
+				uid: "night-theme",
+				type: "music",
+				title: "Night theme",
+				size: 6,
+				version: "night-theme-source",
 			},
 			{
 				uid: "unused",

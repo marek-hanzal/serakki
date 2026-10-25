@@ -7,6 +7,7 @@ import {
 	Images,
 	LayoutGrid,
 	Music2,
+	ListMusic,
 	NotebookPen,
 	PackageCheck,
 	Download,
@@ -61,6 +62,14 @@ export const StudioWorkspaceRoutes = [
 		matchTo: "./music",
 		shortcut: "Mod+Shift+S",
 		to: "./music",
+	},
+	{
+		id: "playlists",
+		icon: ListMusic,
+		label: "Playlists",
+		matchTo: "./playlists",
+		shortcut: "Mod+Shift+L",
+		to: "./playlists",
 	},
 	{
 		id: "sfx",

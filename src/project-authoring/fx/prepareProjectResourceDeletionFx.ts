@@ -3,8 +3,27 @@ import { Effect } from "effect";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
+import type { MusicSchema } from "~/game-config/schema/MusicSchema";
 import { readGameResourceUsagesFn } from "~/game-config-resource/fn/readGameResourceUsagesFn";
 import { ProjectRepositoryError } from "~/project-authoring/error/ProjectRepositoryError";
+
+const removeMusicResourceFn = (music: MusicSchema.Type, resourceUid: string): MusicSchema.Type => ({
+	...music,
+	playlist: music.playlist.filter((uid) => uid !== resourceUid),
+	...(music.playlists === undefined
+		? {}
+		: {
+				playlists: Object.fromEntries(
+					Object.entries(music.playlists).map(([uid, playlist]) => [
+						uid,
+						{
+							...playlist,
+							tracks: playlist.tracks.filter((uid) => uid !== resourceUid),
+						},
+					]),
+				),
+			}),
+});
 
 /** Remove supported audio assignments, then reject remaining resource references before publication. */
 export const prepareProjectResourceDeletionFx = Effect.fn("prepareProjectResourceDeletionFx")(
@@ -39,12 +58,10 @@ export const prepareProjectResourceDeletionFx = Effect.fn("prepareProjectResourc
 							...(project.config.music === undefined
 								? {}
 								: {
-										music: {
-											...project.config.music,
-											playlist: project.config.music.playlist.filter(
-												(uid) => uid !== resourceUid,
-											),
-										},
+										music: removeMusicResourceFn(
+											project.config.music,
+											resourceUid,
+										),
 									}),
 						}),
 					)

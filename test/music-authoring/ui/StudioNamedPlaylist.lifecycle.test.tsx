@@ -1,0 +1,312 @@
+// @vitest-environment jsdom
+
+import { act } from "react";
+import { afterEach, expect, it, vi } from "vitest";
+import { RendererAtomRegistry } from "~/application-runtime/atom/RendererAtomRegistry";
+import { StudioProjectAtom } from "~/authoring-session/atom/StudioProjectAtom";
+import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
+import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
+import type { MusicSchema } from "~/game-config/schema/MusicSchema";
+import type { useStudioPlaylistFormController } from "~/music-authoring/ui/useStudioPlaylistFormController";
+import { createFixtureFn } from "~test/resource-authoring/ui/StudioVisualCatalog.shortcuts.test/fixture";
+import { createStudioProjectIdPlaylistsPlaylistUidDetailViewFn } from "~/studio-entry/ui/createStudioProjectIdPlaylistsPlaylistUidDetailViewFn";
+
+const observed = vi.hoisted(
+	(): {
+		current?: useStudioPlaylistFormController.Output;
+	} => ({}),
+);
+vi.mock("~/music-authoring/ui/useStudioPlaylistFormController", async (original) => {
+	const actual =
+		await original<typeof import("~/music-authoring/ui/useStudioPlaylistFormController")>();
+	return {
+		useStudioPlaylistFormController: (props: useStudioPlaylistFormController.Props) => {
+			observed.current = actual.useStudioPlaylistFormController(props);
+			return observed.current;
+		},
+	};
+});
+let fixture: Awaited<ReturnType<typeof createFixtureFn>> | undefined;
+const readFn = () => {
+	if (observed.current === undefined) throw new Error("Missing playlist draft.");
+	return observed.current;
+};
+const projectFn = () => {
+	const project = RendererAtomRegistry.get(StudioProjectAtom("visual-a"));
+	if (project === undefined) throw new Error("Missing project.");
+	return project;
+};
+const publishMusicFn = (music: MusicSchema.Type, revision: number) => {
+	const project = projectFn();
+	RendererAtomRegistry.set(StudioProjectAtom(project.projectId), {
+		replacement: {
+			...project,
+			revision,
+			config: prepareGameConfigFn({
+				...serializeGameConfigFn(project.config),
+				music,
+			}),
+		},
+	});
+};
+const mountFn = async () => {
+	fixture = await createFixtureFn({
+		family: "music",
+		initialPath: "/desktop/studio/visual-a/playlists/first/detail",
+		playlistViewFn: createStudioProjectIdPlaylistsPlaylistUidDetailViewFn(
+			"/desktop/studio/$projectId/playlists/$playlistUid",
+		).component,
+	});
+	await act(async () =>
+		publishMusicFn(
+			{
+				playlist: [
+					"sample-music",
+				],
+				playlists: {
+					first: {
+						title: "First",
+						tracks: [],
+					},
+					second: {
+						title: "Second",
+						tracks: [
+							"sample-music",
+						],
+					},
+				},
+			},
+			1,
+		),
+	);
+	return fixture;
+};
+afterEach(async () => {
+	await fixture?.closeFn();
+	fixture = undefined;
+	delete observed.current;
+	vi.restoreAllMocks();
+});
+
+it("keeps a named draft local and saves only its exact entry over a confirmed peer publication", async () => {
+	vi.spyOn(navigator, "platform", "get").mockReturnValue("MacIntel");
+	const f = await mountFn();
+	await act(async () => {
+		f.host.querySelector<HTMLButtonElement>('[data-action="open section detail"]')?.click();
+	});
+	expect(f.host.querySelector('[data-ui="StudioPlaylistDetail"]')).not.toBeNull();
+	await act(async () =>
+		publishMusicFn(
+			{
+				playlist: [
+					"sample-music",
+				],
+				playlists: {
+					first: {
+						title: "Published first",
+						tracks: [],
+					},
+					second: {
+						title: "Second",
+						tracks: [
+							"sample-music",
+						],
+					},
+				},
+			},
+			2,
+		),
+	);
+	expect(readFn().dirty).toBe(false);
+	expect(readFn().value.title).toBe("Published first");
+	const title = f.host.querySelector<HTMLInputElement>('[name="playlist-title"]');
+	if (title === null) throw new Error("Missing playlist title field.");
+	expect(title.value).toBe("Published first");
+	await act(async () =>
+		readFn().setValueFn({
+			title: "Discard me",
+			tracks: [],
+		}),
+	);
+	await act(async () => {
+		f.host
+			.querySelector<HTMLButtonElement>('[data-action="discard playlist changes"]')
+			?.dispatchEvent(
+				new KeyboardEvent("keydown", {
+					key: "d",
+					bubbles: true,
+					cancelable: true,
+				}),
+			);
+	});
+	expect(readFn().dirty).toBe(false);
+	expect(readFn().value.title).toBe("Published first");
+	await act(async () => {
+		Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")?.set?.call(
+			title,
+			"Edited",
+		);
+		title.dispatchEvent(
+			new Event("input", {
+				bubbles: true,
+			}),
+		);
+	});
+	await act(async () => {
+		f.host.querySelector<HTMLButtonElement>('[data-action="open section all"]')?.click();
+	});
+	await act(async () => {
+		f.host
+			.querySelector<HTMLButtonElement>('[data-action="toggle playlist track sample-music"]')
+			?.click();
+	});
+	await act(async () => {
+		f.host.querySelector<HTMLButtonElement>('[data-action="open section detail"]')?.click();
+	});
+	expect(f.host.querySelector<HTMLInputElement>('[name="playlist-title"]')?.value).toBe("Edited");
+	expect(readFn().value.tracks).toEqual([
+		"sample-music",
+	]);
+	expect(projectFn().config.music?.playlists?.first?.title).toBe("Published first");
+	expect(f.replaceConfigFn).not.toHaveBeenCalled();
+	await act(async () =>
+		publishMusicFn(
+			{
+				playlist: [],
+				playlists: {
+					first: {
+						title: "Published first",
+						tracks: [],
+					},
+					second: {
+						title: "Peer edit",
+						tracks: [],
+					},
+				},
+			},
+			3,
+		),
+	);
+	expect(readFn().value).toEqual({
+		title: "Edited",
+		tracks: [
+			"sample-music",
+		],
+	});
+	const saveTarget = f.host.querySelector<HTMLInputElement>('[name="playlist-title"]');
+	if (saveTarget === null) throw new Error("Missing playlist title field.");
+	const saveKey = new KeyboardEvent("keydown", {
+		key: "s",
+		code: "KeyS",
+		metaKey: true,
+		bubbles: true,
+		cancelable: true,
+	});
+	await act(async () => {
+		saveTarget.focus();
+		saveTarget.dispatchEvent(saveKey);
+	});
+	expect(saveKey.defaultPrevented).toBe(true);
+	await vi.waitFor(() => expect(readFn().confirmation).toBeDefined());
+	expect(f.replaceConfigFn).not.toHaveBeenCalled();
+	await act(async () => {
+		readFn().confirmation?.saveFn();
+	});
+	await vi.waitFor(() => expect(readFn().pending).toBe(false));
+	expect(f.replaceConfigFn).toHaveBeenCalledOnce();
+	expect(projectFn().config.music).toEqual({
+		playlist: [],
+		playlists: {
+			first: {
+				title: "Edited",
+				tracks: [
+					"sample-music",
+				],
+			},
+			second: {
+				title: "Peer edit",
+				tracks: [],
+			},
+		},
+	});
+	const oldSaveFn = readFn().saveFn;
+	await f.navigateFn("/desktop/studio/visual-a/playlists/second/detail");
+	await act(async () => {
+		await oldSaveFn();
+	});
+	expect(f.replaceConfigFn).toHaveBeenCalledOnce();
+	expect(readFn().value.title).toBe("Peer edit");
+	await act(async () => {
+		f.host.querySelector<HTMLButtonElement>('[data-action="open section delete"]')?.click();
+	});
+	await act(async () => {
+		f.host.querySelector<HTMLButtonElement>('[data-action="delete playlist"]')?.click();
+	});
+	await vi.waitFor(() => expect(f.replaceConfigFn).toHaveBeenCalledTimes(2));
+	expect(projectFn().config.music).toEqual({
+		playlist: [],
+		playlists: {
+			first: {
+				title: "Edited",
+				tracks: [
+					"sample-music",
+				],
+			},
+		},
+	});
+	expect(f.router.state.location.pathname).toBe("/desktop/studio/visual-a/playlists");
+});
+
+it("retains an edited deleted playlist without resurrecting its identity", async () => {
+	const f = await mountFn();
+	await act(async () =>
+		readFn().setValueFn({
+			title: "Unsaved",
+			tracks: [
+				"sample-music",
+			],
+		}),
+	);
+	const oldSaveFn = readFn().saveFn;
+	await act(async () =>
+		publishMusicFn(
+			{
+				playlist: [
+					"sample-music",
+				],
+				playlists: {
+					second: {
+						title: "Second",
+						tracks: [],
+					},
+				},
+			},
+			2,
+		),
+	);
+	expect(readFn().missing).toBe(true);
+	expect(readFn().value).toEqual({
+		title: "Unsaved",
+		tracks: [
+			"sample-music",
+		],
+	});
+	await act(async () => {
+		await readFn().saveFn();
+		await oldSaveFn();
+	});
+	expect(f.replaceConfigFn).not.toHaveBeenCalled();
+	expect(projectFn().config.music?.playlists).not.toHaveProperty("first");
+	await act(async () => {
+		window.dispatchEvent(
+			new KeyboardEvent("keydown", {
+				key: "Escape",
+				cancelable: true,
+			}),
+		);
+	});
+	await vi.waitFor(() =>
+		expect(f.router.state.location.pathname).toBe("/desktop/studio/visual-a/playlists"),
+	);
+	expect(f.host.querySelector('[data-ui="StudioPlaylistForm"]')).toBeNull();
+});

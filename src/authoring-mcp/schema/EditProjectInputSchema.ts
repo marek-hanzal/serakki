@@ -31,7 +31,7 @@ export const EditProjectInputSchema = z
 				music: GameConfigSchema.shape.music
 					.nullable()
 					.describe(
-						"Complete Music playlist replacement using audio_collection (type music) UIDs; null removes the playlist configuration.",
+						"Complete Music configuration replacement: global playlist and named playlists with exact audio_collection (type music) UIDs. Omitted named entries are removed; null removes the whole Music configuration.",
 					),
 				sfx: GameConfigSchema.shape.sfx
 					.nullable()

@@ -192,6 +192,18 @@ it("uses the newest canonical snapshot, rejects removed/non-Music UIDs and consu
 			replacement: {
 				...before,
 				resources: before.resources.filter(({ uid }) => uid !== "sample-music"),
+				config: {
+					...before.config,
+					music: {
+						playlist: [],
+						playlists: {
+							ambient: {
+								title: "Ambient",
+								tracks: [],
+							},
+						},
+					},
+				},
 			},
 		});
 		oldFn("sample-music");
@@ -236,6 +248,12 @@ it("uses the newest canonical snapshot, rejects removed/non-Music UIDs and consu
 	await vi.waitFor(() => expect(f.replaceConfigFn).toHaveBeenCalledTimes(2));
 	await act(drainFn);
 	expect(projectFn().config.music?.playlist).toEqual([]);
+	expect(projectFn().config.music?.playlists).toEqual({
+		ambient: {
+			title: "Ambient",
+			tracks: [],
+		},
+	});
 });
 
 it.each([

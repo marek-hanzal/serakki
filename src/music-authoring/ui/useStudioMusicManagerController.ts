@@ -152,6 +152,7 @@ export const useStudioMusicManagerController = (): useStudioMusicManagerControll
 			config: {
 				...serializeGameConfigFn(project.config),
 				music: {
+					...project.config.music,
 					playlist,
 				},
 			},

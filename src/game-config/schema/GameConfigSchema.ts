@@ -33,9 +33,11 @@ export const GameConfigSchema = z
 		 */
 		resources: RolesSchema.describe("Explicit non-item resource roles used by the game shell."),
 		/**
-		 * Optional global Music behavior. Its absence means that no random playlist is authored.
+		 * Optional global Music pool and named authoring playlists.
 		 */
-		music: MusicSchema.optional().describe("Optional global Music behavior for this game."),
+		music: MusicSchema.optional().describe(
+			"Optional global Music pool and named playlists for this game.",
+		),
 		/**
 		 * Optional SFX event assignments. Missing assignments remain silent.
 		 */

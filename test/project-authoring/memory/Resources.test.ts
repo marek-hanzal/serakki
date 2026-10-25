@@ -228,6 +228,20 @@ it("cleans supported audio assignments, resource bodies and Note links in the sa
 					playlist: [
 						"music",
 					],
+					playlists: {
+						garden: {
+							title: "Garden",
+							tracks: [
+								"music",
+							],
+						},
+						night: {
+							title: "Night",
+							tracks: [
+								"music",
+							],
+						},
+					},
 				},
 				sfx: {
 					events: {
@@ -264,6 +278,16 @@ it("cleans supported audio assignments, resource bodies and Note links in the sa
 		}),
 	);
 	expect(silentMusic.config.music?.playlist).toEqual([]);
+	expect(silentMusic.config.music?.playlists).toEqual({
+		garden: {
+			title: "Garden",
+			tracks: [],
+		},
+		night: {
+			title: "Night",
+			tracks: [],
+		},
+	});
 	expect(requireConfigItem(silentMusic.config, "water").music).toBeUndefined();
 	const silent = await Effect.runPromise(
 		repository.deleteResourceFx({

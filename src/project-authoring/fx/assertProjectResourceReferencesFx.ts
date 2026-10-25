@@ -6,7 +6,7 @@ import { readGameResourceUsagesFn } from "~/game-config-resource/fn/readGameReso
 import { ProjectRepositoryError } from "~/project-authoring/error/ProjectRepositoryError";
 import { equalProjectValueFn } from "~/project-authoring/fn/equalProjectValueFn";
 
-/** Admit changed Items and root audio sections against the inventory held by the repository write guard. */
+/** Admit changed Item/audio references against the inventory held by the repository write guard. */
 export const assertProjectResourceReferencesFx = Effect.fn("assertProjectResourceReferencesFx")(
 	function* (
 		config: GameConfig,
@@ -20,7 +20,19 @@ export const assertProjectResourceReferencesFx = Effect.fn("assertProjectResourc
 				)
 				.map(([uid]) => uid),
 		);
-		const musicChanged = !equalProjectValueFn(config.music, previous.config.music);
+		const globalMusicChanged = !equalProjectValueFn(
+			config.music?.playlist,
+			previous.config.music?.playlist,
+		);
+		const previousPlaylists = new Map(Object.entries(previous.config.music?.playlists ?? {}));
+		const changedPlaylistUids = new Set(
+			Object.entries(config.music?.playlists ?? {})
+				.filter(
+					([uid, playlist]) =>
+						!equalProjectValueFn(playlist.tracks, previousPlaylists.get(uid)?.tracks),
+				)
+				.map(([uid]) => uid),
+		);
 		const sfxChanged = !equalProjectValueFn(config.sfx, previous.config.sfx);
 		const resourceByUid = new Map(
 			previous.resources.map((resource) => [
@@ -29,6 +41,10 @@ export const assertProjectResourceReferencesFx = Effect.fn("assertProjectResourc
 			]),
 		);
 		for (const usage of readGameResourceUsagesFn(config)) {
+			const musicChanged =
+				usage.path[1] === "playlist"
+					? globalMusicChanged
+					: typeof usage.path[2] === "string" && changedPlaylistUids.has(usage.path[2]);
 			const changed =
 				usage.owner === "item"
 					? changedItemUids.has(usage.ownerId)
