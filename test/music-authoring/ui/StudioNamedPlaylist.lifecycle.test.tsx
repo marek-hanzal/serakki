@@ -49,9 +49,10 @@ const publishMusicFn = (music: MusicSchema.Type, revision: number) => {
 		},
 	});
 };
-const mountFn = async () => {
+const mountFn = async (playlistListLoaderFn?: () => Promise<void>) => {
 	fixture = await createFixtureFn({
 		family: "music",
+		playlistListLoaderFn,
 		initialPath: "/desktop/studio/visual-a/playlists/first/detail",
 		playlistViewFn: createStudioProjectIdPlaylistsPlaylistUidDetailViewFn(
 			"/desktop/studio/$projectId/playlists/$playlistUid",
@@ -90,7 +91,9 @@ afterEach(async () => {
 
 it("keeps a named draft local and saves only its exact entry over a confirmed peer publication", async () => {
 	vi.spyOn(navigator, "platform", "get").mockReturnValue("MacIntel");
-	const f = await mountFn();
+	const returnGate = Promise.withResolvers<void>();
+	const playlistListLoaderFn = vi.fn(() => returnGate.promise);
+	const f = await mountFn(playlistListLoaderFn);
 	await act(async () => {
 		f.host.querySelector<HTMLButtonElement>('[data-action="open section detail"]')?.click();
 	});
@@ -119,9 +122,6 @@ it("keeps a named draft local and saves only its exact entry over a confirmed pe
 	);
 	expect(readFn().dirty).toBe(false);
 	expect(readFn().value.title).toBe("Published first");
-	const title = f.host.querySelector<HTMLInputElement>('[name="playlist-title"]');
-	if (title === null) throw new Error("Missing playlist title field.");
-	expect(title.value).toBe("Published first");
 	await act(async () =>
 		readFn().setValueFn({
 			title: "Discard me",
@@ -139,8 +139,33 @@ it("keeps a named draft local and saves only its exact entry over a confirmed pe
 				}),
 			);
 	});
+	expect(readFn().dirty).toBe(true);
+	expect(readFn().value.title).toBe("Discard me");
+	expect(f.host.querySelector('[data-ui="StudioPlaylistDeleteState"]')).not.toBeNull();
+	expect(f.replaceConfigFn).not.toHaveBeenCalled();
+	await act(async () => {
+		window.dispatchEvent(
+			new KeyboardEvent("keydown", {
+				key: "Escape",
+				cancelable: true,
+			}),
+		);
+	});
 	expect(readFn().dirty).toBe(false);
 	expect(readFn().value.title).toBe("Published first");
+	await act(async () => {
+		f.host.dispatchEvent(
+			new KeyboardEvent("keydown", {
+				key: "i",
+				code: "KeyI",
+				bubbles: true,
+				cancelable: true,
+			}),
+		);
+	});
+	const title = f.host.querySelector<HTMLInputElement>('[name="playlist-title"]');
+	if (title === null) throw new Error("Missing playlist title field.");
+	expect(title.value).toBe("Published first");
 	await act(async () => {
 		Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")?.set?.call(
 			title,
@@ -239,10 +264,23 @@ it("keeps a named draft local and saves only its exact entry over a confirmed pe
 	await act(async () => {
 		f.host.querySelector<HTMLButtonElement>('[data-action="open section delete"]')?.click();
 	});
-	await act(async () => {
-		f.host.querySelector<HTMLButtonElement>('[data-action="delete playlist"]')?.click();
-	});
-	await vi.waitFor(() => expect(f.replaceConfigFn).toHaveBeenCalledTimes(2));
+	try {
+		await act(async () => {
+			f.host.querySelector<HTMLButtonElement>('[data-action="delete playlist"]')?.click();
+		});
+		await vi.waitFor(() => expect(playlistListLoaderFn).toHaveBeenCalledOnce());
+		expect(f.replaceConfigFn).toHaveBeenCalledTimes(2);
+		expect(projectFn().config.music?.playlists).not.toHaveProperty("second");
+		expect(f.host.querySelector('[data-ui="StudioPlaylistForm"]')).not.toBeNull();
+		expect(readFn().pending).toBe(true);
+		expect(readFn().missing).toBe(false);
+		expect(f.host.querySelector('[data-ui="StudioDraftUnavailable"]')).toBeNull();
+	} finally {
+		await act(async () => returnGate.resolve());
+	}
+	await vi.waitFor(() =>
+		expect(f.host.querySelector('[data-ui="StudioPlaylistForm"]')).toBeNull(),
+	);
 	expect(projectFn().config.music).toEqual({
 		playlist: [],
 		playlists: {

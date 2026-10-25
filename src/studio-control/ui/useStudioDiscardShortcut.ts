@@ -6,10 +6,12 @@ import { hasModifierKeyFn } from "~/ui/fn/hasModifierKeyFn";
 export const useStudioDiscardShortcut = ({
 	discardEnabled,
 	discardFn,
+	letterEnabled = true,
 	scope = "page",
 }: {
 	readonly discardEnabled: boolean;
 	readonly discardFn: () => void | Promise<unknown>;
+	readonly letterEnabled?: boolean;
 	readonly scope?: "page" | "overlay" | "dialog";
 }) => {
 	const pending = useRef(false);
@@ -59,7 +61,7 @@ export const useStudioDiscardShortcut = ({
 			if (event.key !== "Escape" || scope !== "page") return;
 			discardOnKeyDownFn(event);
 		};
-		window.addEventListener("keydown", onDiscardLetterFn, true);
+		if (letterEnabled) window.addEventListener("keydown", onDiscardLetterFn, true);
 		window.addEventListener("keydown", onEscapeKeyDownFn);
 		return () => {
 			window.removeEventListener("keydown", onDiscardLetterFn, true);
@@ -67,6 +69,7 @@ export const useStudioDiscardShortcut = ({
 		};
 	}, [
 		discardEnabled,
+		letterEnabled,
 		scope,
 	]);
 };

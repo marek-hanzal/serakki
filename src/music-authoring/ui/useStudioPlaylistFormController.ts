@@ -235,6 +235,7 @@ export const useStudioPlaylistFormController = ({
 				if (!attempt.saved || !isCurrentFn()) return false;
 				session.settleFn(session.expectedTokenRef.current);
 				setDraftFn(undefined);
+				if (kind === "delete") await returnToListFn();
 				return true;
 			} catch (cause) {
 				if (
@@ -260,6 +261,7 @@ export const useStudioPlaylistFormController = ({
 			session.expectedTokenRef,
 			project,
 			initial,
+			returnToListFn,
 		],
 	);
 	const saveDraftFn = useCallback(
@@ -297,15 +299,11 @@ export const useStudioPlaylistFormController = ({
 	]);
 	const deleteFn = useCallback(async () => {
 		if (initial.isNew || !canActFn()) return false;
-		const deleted = await runCommandFn("delete", canActFn);
-		if (deleted && isCurrentFn()) await returnToListFn();
-		return deleted;
+		return runCommandFn("delete", canActFn);
 	}, [
 		initial.isNew,
 		canActFn,
 		runCommandFn,
-		isCurrentFn,
-		returnToListFn,
 	]);
 	useStudioUnsavedChangesRegistration({
 		id: `playlist:${project.projectId}:${initial.uid}`,
@@ -333,7 +331,8 @@ export const useStudioPlaylistFormController = ({
 		isNew: initial.isNew,
 		dirty,
 		pending,
-		missing,
+		// Own deletion keeps the last view until the list navigation commits.
+		missing: missing && active?.kind !== "delete",
 		canSave: session.canSave && valid,
 		error,
 		confirmation: session.confirmation,

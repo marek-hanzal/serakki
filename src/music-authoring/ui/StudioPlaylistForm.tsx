@@ -56,6 +56,8 @@ export const StudioPlaylistForm = createClientOnlyFn(
 		useStudioDiscardShortcut({
 			discardEnabled,
 			discardFn: controller.discardFn,
+			// Saved playlists reserve D for the Delete tab; Escape still discards.
+			letterEnabled: controller.isNew,
 		});
 		const usedElsewhere = useMemo(
 			() =>
@@ -175,7 +177,7 @@ export const StudioPlaylistForm = createClientOnlyFn(
 												{
 													label: translator.textFn("Delete"),
 													value: "delete" as const,
-													shortcut: "x",
+													shortcut: "d",
 												},
 											]),
 								]}

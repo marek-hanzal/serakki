@@ -82,7 +82,7 @@ export const StudioPlaylists = createClientOnlyFn(() => {
 		>
 			<div
 				data-ui="StudioPlaylists"
-				className="mx-auto grid max-w-[90rem] gap-3"
+				className="grid w-full min-w-0 gap-3"
 			>
 				{playlists.length === 0 ? (
 					<Status
@@ -124,8 +124,7 @@ export const StudioPlaylists = createClientOnlyFn(() => {
 										<span className="truncate">{playlist.title}</span>
 									</ButtonLink>
 									<p className="text-sm text-muted">
-										{playlist.tracks.length} {translator.textFn("Tracks")} ·{" "}
-										{uid}
+										{playlist.tracks.length} {translator.textFn("Tracks")}
 									</p>
 								</div>
 								<ArrowRight className="size-4 text-muted" />

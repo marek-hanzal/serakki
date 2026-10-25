@@ -77,6 +77,7 @@ export const createFixtureFn = async ({
 	editViewFn,
 	boardViewFn,
 	playlistViewFn,
+	playlistListLoaderFn,
 }: {
 	readonly family: "artwork" | "images" | "music" | "sfx";
 	readonly initialPath?: string;
@@ -88,6 +89,7 @@ export const createFixtureFn = async ({
 	readonly editViewFn?: () => ReactNode;
 	readonly boardViewFn?: () => ReactNode;
 	readonly playlistViewFn?: () => ReactNode;
+	readonly playlistListLoaderFn?: () => Promise<void>;
 }) => {
 	const project = {
 		projectId: "visual-a",
@@ -341,6 +343,11 @@ export const createFixtureFn = async ({
 		routeTree: rootRoute.addChildren([
 			studio.addChildren([
 				playlists.addChildren([
+					createRoute({
+						getParentRoute: () => playlists,
+						path: "/",
+						loader: () => playlistListLoaderFn?.(),
+					}),
 					playlist.addChildren([
 						playlistDetail,
 					]),
