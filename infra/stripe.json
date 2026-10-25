@@ -28,7 +28,7 @@
 			"description": "The full Serakki game with Studio, community serapacks and access to acquire additional DLC.",
 			"active": true,
 			"tax_code": "txcd_10201000",
-			"price": 2400,
+			"price": 0,
 			"discounts": {
 				"early-access": {
 					"name": "Early Access",

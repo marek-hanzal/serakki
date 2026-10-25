@@ -1,6 +1,6 @@
 {
 	"name": "serakki",
-	"version": "0.6.1-dev.0",
+	"version": "0.6.1-dev.1",
 	"private": true,
 	"type": "module",
 	"packageManager": "npm@12.2.0",
