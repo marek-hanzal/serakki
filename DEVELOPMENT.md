@@ -237,9 +237,10 @@ dynamic in-session sync and shared cloud AppIDs stay disabled. Cloud sync does
 not install the game content required to load a save. Use two Steam clients to
 verify upload/download, slot timestamps, deletion/reset, offline conflicts and
 account isolation before declaring a release's Cloud support verified.
-Keep developer-only mode enabled during that QA. After it passes, disable it for
-both AppIDs, update the checked-in configuration, and publish the Cloud metadata
-before admitting a player release.
+Both AppIDs expose Cloud to all entitled Steam accounts (`developerOnly: false`),
+as approved by the owner ahead of the remaining release QA. Cloud availability
+does not mark that QA complete. Keep provider settings and the checked-in
+configuration aligned, and publish updated Cloud metadata in Steamworks.
 
 Download **Steamworks SDK 1.65** from the authenticated
 [Valve download page](https://partner.steamgames.com/downloads/list), then run:

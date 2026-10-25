@@ -2,7 +2,7 @@
 	"5475010": {
 		"byteQuota": 104857600,
 		"fileQuota": 10,
-		"developerOnly": true,
+		"developerOnly": false,
 		"dynamicSync": false,
 		"sharedCloudAppId": 0,
 		"root": {
@@ -32,7 +32,7 @@
 	"5475020": {
 		"byteQuota": 524288000,
 		"fileQuota": 1000,
-		"developerOnly": true,
+		"developerOnly": false,
 		"dynamicSync": false,
 		"sharedCloudAppId": 0,
 		"root": {
