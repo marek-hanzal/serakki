@@ -146,10 +146,10 @@ it("records admitted files while repeated issuance still reads current entitleme
 	expect((await invokeFn("serakki-mini-x64.exe")).status).toBe(401);
 });
 
-it("rejects unknown paths and fails closed on SQL or signer configuration errors without a destination", async () => {
+it("rejects unknown or unavailable files and fails closed on SQL or signer errors without a destination", async () => {
 	vi.stubEnv("SERAKKI_PUBLIC_ORIGIN", "https://public.example.test");
 	vi.stubEnv("SERAKKI_PREMIUM_ORIGIN", "https://premium.example.test");
-	vi.stubEnv("SERAKKI_PREMIUM_KEY", "");
+	vi.stubEnv("SERAKKI_PREMIUM_KEY", "download-test-key");
 	const fixture = await createCloudFixtureFn({
 		user: "player-a",
 		mockUserAdmission: true,
@@ -180,6 +180,20 @@ it("rejects unknown paths and fails closed on SQL or signer configuration errors
 	const { CloudBackend } = await import("~/application-backend/service/CloudBackend");
 	const cloud = await fixture.runtime.runPromise(CloudBackend);
 	vi.spyOn(cloud.contracts, "requireNoticeFx").mockReturnValue(Effect.void);
+	const auditFn = vi.spyOn(cloud.database.getExecutor(), "executeQuery").mockResolvedValue({
+		rows: [],
+	});
+	for (const file of [
+		"serakki-mini-x64.AppImage",
+		"serakki-x64.AppImage",
+	]) {
+		const blocked = await invokeFn(file);
+		expect(blocked.status).toBe(503);
+		expect(blocked.headers.has("Location")).toBe(false);
+		expect(await blocked.text()).not.toContain("https://");
+	}
+	expect(auditFn).not.toHaveBeenCalled();
+	vi.stubEnv("SERAKKI_PREMIUM_KEY", "");
 	expect((await invokeFn("serakki-x64.exe")).status).toBe(503);
 	vi.mocked(cloud.readEntitlementsFx).mockReturnValue(Effect.fail(new Error("SQL unavailable")));
 	const unavailable = await invokeFn("serakki-mini-x64.exe");
@@ -194,9 +208,7 @@ it("rejects unknown paths and fails closed on SQL or signer configuration errors
 			},
 		]),
 	);
-	vi.spyOn(cloud.database.getExecutor(), "executeQuery").mockRejectedValue(
-		new Error("Audit failed"),
-	);
+	auditFn.mockRejectedValue(new Error("Audit failed"));
 	const auditFailed = await invokeFn("serakki-mini-x64.exe");
 	expect(auditFailed.status).toBe(503);
 	expect(await auditFailed.text()).not.toContain("https://public.example.test");

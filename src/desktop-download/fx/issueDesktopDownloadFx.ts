@@ -7,6 +7,8 @@ import { requireEntitlementFx } from "~/entitlement/fx/requireEntitlementFx";
 import type { EntitlementSchema } from "~/entitlement/schema/EntitlementSchema";
 import type { DesktopDownloadRequestSchema } from "../schema/DesktopDownloadRequestSchema";
 import { recordUserDownloadFx } from "~/user-download/fx/recordUserDownloadFx";
+import { DesktopDownloadUnavailableError } from "../error/DesktopDownloadUnavailableError";
+import { readDesktopDownloadUnavailableReasonFn } from "../fn/readDesktopDownloadUnavailableReasonFn";
 
 const originSchema = z.url().refine((value) => {
 	const url = new URL(value);
@@ -35,6 +37,13 @@ export const issueDesktopDownloadFx = Effect.fn("issueDesktopDownloadFx")(functi
 		props.readEntitlementsFx,
 		mini ? "desktop-mini" : "desktop-serakki",
 	);
+	const unavailableReason = readDesktopDownloadUnavailableReasonFn(props.input.file);
+	if (unavailableReason !== undefined)
+		return yield* Effect.fail(
+			new DesktopDownloadUnavailableError({
+				message: unavailableReason,
+			}),
+		);
 	const origin = yield* Effect.try(() =>
 		originSchema.parse(mini ? props.publicOrigin : props.premiumOrigin),
 	);

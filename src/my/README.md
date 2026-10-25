@@ -393,6 +393,13 @@ Cancelled returns only invalidate presentation. Both refresh the exact document'
 
 [`DesktopDownloads`](../desktop-download/ui/DesktopDownloads.tsx) shares the Windows EXE, macOS DMG and Linux AppImage cards between the Mini and Serakki collection pages. ZIP alternatives are not offered or admitted by the download API. Cards name only the offered platform/architecture and format; one always-visible System requirements section immediately below them owns the repeated OS and graphics copy. Its Windows 10+ and macOS 13 Ventura+ baseline follows the pinned [Electron 45.0.0 platform support](https://github.com/electron/electron/blob/v45.0.0/README.md#platform-support). Ubuntu testing is owner-confirmed; other Linux distributions retain the upstream supported-release condition without a testing claim. Graphics follows the existing WebGL-or-WebGPU startup admission. No unmeasured CPU, RAM or performance minimum is published. Missing desktop access starts no purchase. The shared DesktopDownloadButton binds the document account and requested file and enters `POST /api/my/download`; that server route reads current SQL after live-session, ban and budget admission. Only `desktop-mini` or `desktop-serakki` admits its respective edition. Mini uses public CDN bytes; Serakki receives an exact-file one-hour signature. The server records the canonical unsigned CDN URL, admitted user and first request's DB time in `user_download` before returning a destination. A unique `(user, url)` constraint and conflict-ignore insert preserve that first record under repeated or concurrent requests; repeats still recheck entitlement and issue a current destination. The request carries no source-page path. Failed evidence writes prevent issuance. This records the first request per account/file URL, not completed transfers. No signed destination is retained by the UI or its catalog cache. Desktop downloads remain behind My admission; the public landing offers registration.
 
+Linux downloads for both editions are temporarily paused while the Steam overlay
+crash is investigated. [`readDesktopDownloadUnavailableReasonFn`](../desktop-download/fn/readDesktopDownloadUnavailableReasonFn.ts)
+owns the shared website availability and short unavailable notice. Linux cards stay
+visible and disabled; the issuer rejects these files after entitlement admission,
+before recording a download or issuing a public or signed destination. Windows and
+macOS downloads, installer packaging and existing CDN objects are unchanged.
+
 Download admission and URL launch also borrow the mounted Home's native visit
 guard. A pending departure blocks new issuance and late URL launch without
 replacing the accepted request's Atom. Back restores admission but never replays

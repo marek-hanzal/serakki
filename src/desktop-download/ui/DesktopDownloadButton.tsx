@@ -18,6 +18,7 @@ export const DesktopDownloadButton = ({
 }: PropsWithChildren<DesktopDownloadButtonProps>) => {
 	const {
 		disabled: downloadDisabled,
+		unavailableReason,
 		failed,
 		downloadFn,
 	} = useDesktopDownloadController({
@@ -38,6 +39,9 @@ export const DesktopDownloadButton = ({
 			>
 				{children}
 			</Control>
+			{unavailableReason !== undefined ? (
+				<span className="mt-2 text-xs text-muted">{unavailableReason}</span>
+			) : null}
 			{failed ? (
 				<span className="mt-1 text-xs text-error">
 					The download couldn’t start. Try again.
