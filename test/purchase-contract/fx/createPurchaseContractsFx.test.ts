@@ -203,6 +203,9 @@ it("recovers a failed receipt publication without replacing the original contrac
 		);
 		expect(objects.has(`contracts/${user}/cs_free/receipt.json`)).toBe(true);
 		expect(noticeQueryFn).toHaveBeenCalledTimes(2);
+		expect((await Effect.runPromise(contracts.listFx(user))).map(({ id }) => id)).toEqual([
+			order.id,
+		]);
 	} finally {
 		client.destroy();
 		await database.destroy();

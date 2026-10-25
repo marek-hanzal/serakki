@@ -302,6 +302,12 @@ export const createPurchaseContractsFx = Effect.fn("createPurchaseContractsFx")(
 						});
 						if (key !== `${prefix}${receipt.id}/receipt.json`)
 							return yield* Effect.fail(unavailable);
+						const draft = yield* readFx(`${prefix}${receipt.id}/draft.json`);
+						const stored = yield* Effect.try({
+							try: () => storedDraftSchema.parse(JSON.parse(draft ?? "")),
+							catch: () => unavailable,
+						});
+						if (stored.draft.subtotal <= stored.draft.discount) continue;
 						summaries.push({
 							id: receipt.id,
 							license: receipt.license,

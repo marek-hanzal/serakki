@@ -223,13 +223,16 @@ remain available on repeat visits; existing ownership never redirects away from 
 The continuation and Mini direct-play controls borrow the mounted native visit
 guard: pending departure blocks another navigation, and Back restores the retained
 Welcome. Purchase notice readiness and accepted settlement keep their own owner.
-Both welcomes load the account's original purchase confirmations through the
+Both welcomes load the account's original paid purchase confirmations through the
 existing private backend connection and show that edition's protected download
 before continuing to Mini Home, Mini Game or Hub. Downloading/reading is optional; no additional
 claim checkbox or paid-form interaction is added to zero acquisitions. Profile
 places the same original document downloads beside the corresponding product
 navigation: Mini documents under Mini and other purchases under Serakki, without
 requiring current gameplay access or repeating a separate document panel.
+The private document list omits acquisitions whose frozen offer has a final zero
+price, including fully discounted offers. Current catalogue prices never hide a
+paid purchase's original document; zero-claim evidence remains stored privately.
 Routes propagate document-read failures rather than claiming a missing copy is
 ready. No additional purchase email is sent by this flow.
 [`MyMiniHome`](ui/MyMiniHome.tsx) links its whole Mini card to the exact
