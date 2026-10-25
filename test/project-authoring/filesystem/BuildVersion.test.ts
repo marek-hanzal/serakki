@@ -151,7 +151,9 @@ describe("filesystem build version metadata", () => {
 		expect(failures[0]?.error).toBe(publicationError);
 		expect(failures[1]?.error).toBe(cleanupError);
 		expect(await readFile(join(root, "project.json"))).toEqual(before);
-		expect(JSON.parse(await readFile(join(root, "project.json.pending"), "utf8"))).toMatchObject({
+		expect(
+			JSON.parse(await readFile(join(root, "project.json.pending"), "utf8")),
+		).toMatchObject({
 			version: {
 				major: 2,
 				minor: 0,
