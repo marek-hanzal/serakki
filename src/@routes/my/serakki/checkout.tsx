@@ -22,9 +22,9 @@ export const Route = createFileRoute("/my/serakki/checkout")({
 				Effect.gen(function* () {
 					if (search.checkout === "cancelled")
 						yield* reconcileMyCheckoutReturnFx("cancelled");
-					const hasSerakki = (yield* readHttpEntitlementsFx(context.cloudAuth.fetchFn)).some(
-						({ feature }) => feature === "serakki",
-					);
+					const hasSerakki = (yield* readHttpEntitlementsFx(
+						context.cloudAuth.fetchFn,
+					)).some(({ feature }) => feature === "serakki");
 					if (search.checkout === "complete" && hasSerakki) {
 						const catalog = yield* MyCatalog;
 						const registry = yield* AtomRegistry.AtomRegistry;

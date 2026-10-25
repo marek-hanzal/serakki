@@ -224,9 +224,7 @@ it("retires the exact account's write, frames and retained retry without publish
 			id: "cs_second",
 		},
 	];
-	calls.acknowledgeFn
-		.mockResolvedValueOnce(null)
-		.mockRejectedValueOnce(new Error("Unavailable"));
+	calls.acknowledgeFn.mockResolvedValueOnce(null).mockRejectedValueOnce(new Error("Unavailable"));
 	try {
 		await fixture.renderFn(a, displayed);
 		await fixture.frameFn();
