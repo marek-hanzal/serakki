@@ -4,7 +4,30 @@
 		"fileQuota": 20,
 		"developerOnly": false,
 		"dynamicSync": false,
-		"sharedCloudAppId": 5475020
+		"sharedCloudAppId": 0,
+		"root": {
+			"directory": "WinAppDataRoaming",
+			"subdirectory": ".serakki-steam-{64BitSteamID}/game/saves/serakki-mini",
+			"pattern": "*.serasave",
+			"recursive": true,
+			"platforms": "All"
+		},
+		"overrides": [
+			{
+				"root": "WinAppDataRoaming",
+				"platform": "macOS",
+				"directory": "MacHome",
+				"path": "",
+				"replacePath": false
+			},
+			{
+				"root": "WinAppDataRoaming",
+				"platform": "Linux",
+				"directory": "LinuxHome",
+				"path": "",
+				"replacePath": false
+			}
+		]
 	},
 	"5475020": {
 		"byteQuota": 524288000,
@@ -14,7 +37,7 @@
 		"sharedCloudAppId": 0,
 		"root": {
 			"directory": "WinAppDataRoaming",
-			"subdirectory": ".serakki-steam-{64BitSteamID}/game/saves",
+			"subdirectory": ".serakki-steam-{64BitSteamID}/game/saves/serakki",
 			"pattern": "*.serasave",
 			"recursive": true,
 			"platforms": "All"

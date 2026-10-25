@@ -234,11 +234,15 @@ ordinary local data. Previous roots are neither read nor migrated automatically.
 A second instance may focus an existing window only when provider mode and the
 resolved root match; otherwise close the running application first.
 
-Steam Auto-Cloud syncs only `game/saves/**/*.serasave` in that automatic root.
-Settings, Studio projects, runtime metadata, diagnostics and pending/lock files
-stay local. Custom `--data` paths are not automatically registered with Steam.
-The exact per-app provider configuration is [`.steam/auto-cloud.json`](.steam/auto-cloud.json).
-Mini redirects its Cloud to **5475020** and inherits full Serakki's one rule.
+Steam Auto-Cloud has independent per-app namespaces with no redirect. The target
+in [`.steam/auto-cloud.json`](.steam/auto-cloud.json) assigns recursive
+`game/saves/serakki-mini/*.serasave` to Mini **5475010** and
+`game/saves/serakki/*.serasave` to full Serakki **5475020**, below the shared local
+SteamID root. Only one Cloud namespace owns each package's files; local
+cross-edition access to Mini saves is unchanged. Full Cloud does not yet include
+custom Serapacks. Settings, Studio projects, other package namespaces, runtime
+metadata, diagnostics and pending/lock files stay local. Custom `--data` paths
+are not automatically registered with Steam.
 Cross-platform rules use WinAppDataRoaming with MacHome/LinuxHome overrides;
 dynamic in-session sync stays disabled. Cloud sync does
 not install the game content required to load a save. Use two Steam clients to
@@ -247,7 +251,12 @@ account isolation before declaring a release's Cloud support verified.
 Both AppIDs expose Cloud to all entitled Steam accounts (`developerOnly: false`),
 as approved by the owner ahead of the remaining release QA. Cloud availability
 does not mark that QA complete. Keep provider settings and the checked-in
-configuration aligned, and publish updated Cloud metadata in Steamworks.
+configuration aligned. Before publishing the target, verify the exact Steam
+BuildID writes the shared SteamID root. An older AppID-root build needs a new
+candidate; do not add legacy roots or move players' saves to make the test pass.
+Save provider drafts first, activate the matching Cloud metadata with that
+candidate, and verify an isolated save upload/download between real clients.
+Future shared Cloud after full Serakki's public release remains [#910](https://github.com/marek-hanzal/serakki/issues/910).
 
 Download **Steamworks SDK 1.65** from the authenticated
 [Valve download page](https://partner.steamgames.com/downloads/list), then run:
