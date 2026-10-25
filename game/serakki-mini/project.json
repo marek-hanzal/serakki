@@ -1,6 +1,6 @@
 {
 	"serakki": "0.6.0",
-	"revision": 1792845914002,
+	"revision": 1792891480895,
 	"version": {
 		"major": 1,
 		"minor": 0
@@ -6284,7 +6284,7 @@
 			"aijobhx5er2fsg26d2sdsfk2": {
 				"uid": "aijobhx5er2fsg26d2sdsfk2",
 				"title": "A Note For The Road",
-				"description": "# Welcome to Serakki Mini\n\nA clearing, a backpack, a suspicious bird… and a boarded gateway. **Find your own way through.**\n\n> **You're the god here.** Move things around, try unlikely combinations, and take things with you. Yes, you can put a whole tree in your backpack. Even dungeon entrances can be picked up, packed, and moved wherever you like. The world is yours to rearrange.\n\n## Start with your backpack\n\nYour axe, hand saw, pickaxe and chisel are packed inside.\n\n1. Use **Open Backpack** to look inside.\n2. Drag a tool onto the **Inventory Window** to throw it onto the board you came from.\n3. Use **Return Outside** to follow it.\n\nDrop items onto the backpack to pack them again. For a trip, send the backpack through a doorway before entering yourself: its contents travel with it.\n\n## Try things together\n\n**Drag one item onto another** to try a combination. Tools can gather materials; those materials can become something else. A saw and an axe may give different results.\n\nClick things, too: some have their own actions. A tree might have an apple to pick; a creature might have something to offer. Read item descriptions for small hints.\n\n## The world keeps the consequences\n\nSupplies run out, food spoils, creatures wander, and whatever you leave lying around may attract attention. Breaking something can reveal a shortcut—or ruin what was inside. The mess stays until you find a use for it or clean it up.\n\nThere is more than one solution. **A clever shortcut counts.**\n\n## Beyond the gateway\n\nOpening the gateway and travelling through it are separate actions. Once it is open, use its action to enter the courtyard. You can return to this clearing and bring your things along.\n\nBeyond it: ruins to restore, curious rooms to explore, and discoveries that unlock more of the world. Start small. Experiment.",
+				"description": "# Welcome to Serakki Mini\n\nA clearing, a backpack, a suspicious bird… and a boarded gateway. **Find your own way through.**\n\n> **You're the god here.** Move things around, try unlikely combinations, and take things with you. Yes, you can put a whole tree in your backpack. Even dungeon entrances can be picked up, packed, and moved wherever you like. The world is yours to rearrange.\n\n## Start with your backpack\n\nYour axe, hand saw, pickaxe and chisel are packed inside.\n\n1. Use **Open Backpack** to look inside.\n2. Drag a tool onto the **Inventory Door** to throw it onto the board you came from.\n3. Use **Return Outside** to follow it.\n\nDrop items onto the backpack to pack them again. For a trip, send the backpack through a doorway before entering yourself: its contents travel with it.\n\n## Try things together\n\n**Drag one item onto another** to try a combination. Tools can gather materials; those materials can become something else. A saw and an axe may give different results.\n\nClick things, too: some have their own actions. A tree might have an apple to pick; a creature might have something to offer. Read item descriptions for small hints.\n\n## The world keeps the consequences\n\nSupplies run out, food spoils, creatures wander, and whatever you leave lying around may attract attention. Breaking something can reveal a shortcut—or ruin what was inside. The mess stays until you find a use for it or clean it up.\n\nThere is more than one solution. **A clever shortcut counts.**\n\n## Beyond the gateway\n\nOpening the gateway and travelling through it are separate actions. Once it is open, use its action to enter the courtyard. You can return to this clearing and bring your things along.\n\nBeyond it: ruins to restore, curious rooms to explore, and discoveries that unlock more of the world. Start small. Experiment.",
 				"ui": "simple",
 				"artwork": {
 					"scale": 1,
@@ -19122,13 +19122,13 @@
 			},
 			"fgiqj2lpusuajmymdanyree3": {
 				"uid": "fgiqj2lpusuajmymdanyree3",
-				"title": "Inventory Window",
-				"description": "Drop something through the open window to put it back on the board you entered from. Step through to return yourself.",
+				"title": "Inventory Door",
+				"description": "Drop something onto the door to put it back on the board you entered from. Step through to return yourself.",
 				"ui": "simple",
 				"artwork": {
 					"scale": 1,
 					"default": [
-						"kdvr3vw0zf4uexaudzf63xd0"
+						"ptmlszumvi6k7fsgfosvnb07"
 					]
 				},
 				"merge": [
@@ -19143,7 +19143,7 @@
 					{
 						"uid": "sy7godv7tz9e6esv25j699o6",
 						"title": "Return Outside",
-						"artwork": "kdvr3vw0zf4uexaudzf63xd0",
+						"artwork": "ptmlszumvi6k7fsgfosvnb07",
 						"trigger": "manual",
 						"weight": 1,
 						"default": true,
@@ -33102,7 +33102,7 @@
 			"ixv4v4myln8bktpyo6h8nt3p": {
 				"uid": "ixv4v4myln8bktpyo6h8nt3p",
 				"title": "Inventory",
-				"description": "Your axe, hand saw, pickaxe and chisel are packed inside. The note beside this backpack explains how to get started.\n\nUse **Open Backpack** to look inside. Drag an item onto the **Inventory Window** to put it on the board you came from, then use **Return Outside** to follow it.\n\nDrop items onto this backpack to pack them again. Toss the backpack through a doorway before stepping through yourself — everything inside travels with it.",
+				"description": "Your axe, hand saw, pickaxe and chisel are packed inside. The note beside this backpack explains how to get started.\n\nUse **Open Backpack** to look inside. Drag an item onto the **Inventory Door** to put it on the board you came from, then use **Return Outside** to follow it.\n\nDrop items onto this backpack to pack them again. Toss the backpack through a doorway before stepping through yourself — everything inside travels with it.",
 				"keywords": "backpack bag travel storage batoh inventar",
 				"ui": "simple",
 				"artwork": {
@@ -79720,6 +79720,11 @@
 			"uid": "piyj6540hyfj9lzbjwwfxlma",
 			"type": "artwork",
 			"title": "Abandoned Ore Cart"
+		},
+		{
+			"uid": "ptmlszumvi6k7fsgfosvnb07",
+			"type": "artwork",
+			"title": "Door - Tier 1"
 		},
 		{
 			"uid": "ptnqiqjidp35ho8dp7k8l2uy",
