@@ -4,8 +4,9 @@
 
 Run commands from the repository root through [`Argcfile.sh`](../Argcfile.sh).
 [`mise.toml`](../mise.toml) pins the tools; `argc <command> --help` owns arguments.
-The provider distribution supports macOS arm64/amd64 and Linux amd64 for the
-existing hosted repository gate. Linux arm64 and Windows binaries are not distributed.
+The provider distribution supports macOS arm64/amd64 and Linux amd64 for local
+infrastructure tooling and setup. Linux arm64 and Windows binaries are not distributed.
+This provider-tool host matrix is independent of the [desktop installer targets](../DEVELOPMENT.md#checks-and-packaging).
 
 Terraform owns Bunny hosting/storage/DNS, static publication through S3 Sync,
 Neon PostgreSQL/Auth/Functions, Resend mail and Stripe products. The CLI only

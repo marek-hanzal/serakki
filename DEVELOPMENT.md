@@ -33,12 +33,14 @@ while the direct command returns a failure.
 
 Validation, release and deployment run locally. GitHub Actions are retired; no
 repository workflow, Actions cache or uploaded artifact supplies product inputs.
-Run focused tests during implementation and the complete repository gate before
-delivery:
+Run focused tests during implementation and the complete repository gate as an
+explicit local workflow step before release or deployment:
 
 ```bash
 argc check --project game/serakki --project game/serakki-mini
 ```
+
+The `release` and `deploy` commands do not invoke this complete gate automatically.
 
 For authored configuration and resource-reference validation without a Build, use
 `argc game-validate --project <path>`. `argc test --project platform` runs the
