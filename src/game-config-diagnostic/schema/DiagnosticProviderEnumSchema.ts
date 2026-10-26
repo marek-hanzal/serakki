@@ -10,6 +10,7 @@ export const DiagnosticProviderEnumSchema = z
 		Cursors: "cursors",
 		Templates: "templates",
 		Start: "start",
+		Translations: "translations",
 	})
 	.meta({
 		id: "DiagnosticProviderEnumSchema",

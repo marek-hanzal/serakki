@@ -10,6 +10,7 @@ import { issueBunnyDirectoryAccessFx } from "~/resource-delivery/fx/issueBunnyDi
 import { encodeGameProjectFileStemFn } from "~/game-config-source/fn/encodeGameProjectFileStemFn";
 import { EntitlementError } from "~/entitlement/error/EntitlementError";
 import type { EntitlementSchema } from "~/entitlement/schema/EntitlementSchema";
+import { readPackTitleTranslationsFn } from "~/pack-translation/fn/readPackTitleTranslationsFn";
 
 const miniGameSchema = z.strictObject({
 	source: z.url(),
@@ -37,6 +38,7 @@ const describeGameFn = (
 	access?: BunnyDirectoryAccessSchema.Type,
 ) => {
 	const { pack, hash, packUrl } = entry;
+	const titleTranslations = readPackTitleTranslationsFn(pack.config);
 	const icon = pack.resources.find(
 		({ uid, type }) => uid === pack.config.resources.icon && type === "artwork",
 	);
@@ -47,6 +49,11 @@ const describeGameFn = (
 		overridesBundled: false,
 		contentHash: hash,
 		title: pack.config.meta.title,
+		...(Object.keys(titleTranslations).length === 0
+			? {}
+			: {
+					titleTranslations,
+				}),
 		...(icon === undefined
 			? {}
 			: {

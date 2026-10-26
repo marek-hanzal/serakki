@@ -43,6 +43,9 @@ vi.mock("~/entitlement/serverfn/readEntitlementsFn", () => ({
 			feature,
 		})),
 }));
+vi.mock("~/purchase-contract/serverfn/readPendingPurchaseContractsFn", () => ({
+	readPendingPurchaseContractsFn: async () => [],
+}));
 
 vi.mock("~/site-playground/config/websitePlayground", () => ({
 	websitePlayground: {},
@@ -282,6 +285,10 @@ it("document retirement interrupts pending activation and never installs its lat
 });
 
 it.each([
+	{
+		pathname: "/my/serakki/home",
+		routeId: "/my/serakki/home",
+	},
 	{
 		pathname: "/my/game/cloud-game/settings",
 		routeId: "/my/game/$packageId",

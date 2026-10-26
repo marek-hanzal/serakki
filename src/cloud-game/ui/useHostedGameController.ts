@@ -10,6 +10,7 @@ import { readExactCauseFailureFn } from "~/application-diagnostics/fn/readExactC
 import { createCloudGameSessionFx } from "~/cloud-game/fx/createCloudGameSessionFx";
 import { resolveHostedGameEntryFx } from "~/cloud-game/fx/resolveHostedGameEntryFx";
 import { type IdSchema } from "~/game-value/schema/IdSchema";
+import type { PackTitleTranslationsSchema } from "~/pack-translation/schema/PackTitleTranslationsSchema";
 export namespace useHostedGameController {
 	export interface Props {
 		readonly packageId: IdSchema.Type;
@@ -24,6 +25,7 @@ export namespace useHostedGameController {
 				readonly kind: "confirm-new";
 				readonly packageId: string;
 				readonly title: string;
+				readonly titleTranslations?: PackTitleTranslationsSchema.Type;
 		  }
 		| {
 				readonly kind: "playing";
@@ -94,6 +96,7 @@ export const useHostedGameController = ({
 									kind: "confirm-new",
 									packageId: selected.packageId,
 									title: selected.title,
+									titleTranslations: selected.titleTranslations,
 								});
 								yield* Effect.never;
 								return;

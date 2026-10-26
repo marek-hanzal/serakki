@@ -3,7 +3,11 @@ import { createClientOnlyFn } from "@tanstack/react-start";
 import { match } from "ts-pattern";
 import { useAtomValue } from "@effect/atom-react";
 import { Outlet } from "@tanstack/react-router";
-import { useSyncExternalStore, type ReactNode } from "react";
+import { useState, useSyncExternalStore, type ReactNode } from "react";
+import type { GameLanguageSchema } from "~/game-language/schema/GameLanguageSchema";
+import { GameLanguageContext } from "~/game-language/ui/GameLanguageContext";
+import { GamePackTranslationProvider } from "~/game-presentation/ui/GamePackTranslationProvider";
+import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
 import type { StudioBoardGame } from "~/studio-board/type/StudioBoardGame";
 import { StudioBoardGameAtom } from "~/studio-board/atom/StudioBoardGameAtom";
 import { useStudioProject } from "~/authoring-session/ui/useStudioProject";
@@ -33,7 +37,13 @@ const StudioBoardStatus = ({
 		</div>
 	</section>
 );
-const StudioBoardReady = ({ resource }: { readonly resource: StudioGameResource }) => {
+const StudioBoardReady = ({
+	resource,
+	language,
+}: {
+	readonly resource: StudioGameResource;
+	readonly language: GameLanguageSchema.Type;
+}) => {
 	const failure = useSyncExternalStore(
 		resource.subscribeCriticalFailureFn,
 		resource.getCriticalFailureFn,
@@ -50,83 +60,100 @@ const StudioBoardReady = ({ resource }: { readonly resource: StudioGameResource 
 	}
 	return (
 		<GameEngineProvider game={resource.game}>
-			<PlayableGameResources>
-				<PlayableGameShell routePresentation="embedded-transition">
-					<Outlet />
-				</PlayableGameShell>
-			</PlayableGameResources>
+			<GamePackTranslationProvider config={resource.game.config}>
+				<GameLanguageContext value={language}>
+					<PlayableGameResources>
+						<PlayableGameShell routePresentation="embedded-transition">
+							<Outlet />
+						</PlayableGameShell>
+					</PlayableGameResources>
+				</GameLanguageContext>
+			</GamePackTranslationProvider>
 		</GameEngineProvider>
 	);
 };
+
+/** A preview language belongs to this Board visit, independently of project writes and Game resets. */
+const StudioBoardProjectView = ({ project }: { readonly project: ProjectPayloadSchema.Type }) => {
+	const [previewLanguage, setPreviewLanguageFn] = useState<GameLanguageSchema.Type>("en");
+	const state = useAtomValue(StudioBoardGameAtom);
+	if (state.type === "fatal") throw state.cause;
+	const ready =
+		state.type === "ready" &&
+		state.resource.game.projectId === project.projectId &&
+		state.resource.game.projectRevision === project.revision;
+	return (
+		<StudioSectionPage
+			contentMode="viewport"
+			header={
+				<StudioBoardToolbar
+					game={ready ? state.resource.game : undefined}
+					project={project}
+					previewLanguage={previewLanguage}
+					onPreviewLanguageChangeFn={setPreviewLanguageFn}
+				/>
+			}
+		>
+			<section
+				className="size-full min-h-0"
+				data-ui="StudioBoard"
+			>
+				{match(state)
+					.with(
+						{
+							type: "ready",
+							resource: {
+								game: {
+									projectId: project.projectId,
+									projectRevision: project.revision,
+								},
+							},
+						},
+						(state) => (
+							<StudioBoardReady
+								key={state.resource.game.diagnosticSessionId}
+								resource={state.resource}
+								language={previewLanguage}
+							/>
+						),
+					)
+					.with(
+						{
+							type: "failed",
+							projectId: project.projectId,
+							projectRevision: project.revision,
+						},
+						() => (
+							<FailureScreen
+								dataUi="StudioBoardStatus"
+								description="This project could not be prepared for the Board. Review your changes before trying again."
+								title="Studio game could not synchronize"
+							/>
+						),
+					)
+					.otherwise(() => (
+						<StudioBoardStatus
+							detail={
+								<Markdown>
+									{"Starting a fresh game from your **latest saved project**."}
+								</Markdown>
+							}
+							title="Preparing Studio game…"
+						/>
+					))}
+			</section>
+		</StudioSectionPage>
+	);
+};
+
 export const StudioProjectIdBoardView = {
 	component: createClientOnlyFn(() => {
 		const project = useStudioProject();
-		const state = useAtomValue(StudioBoardGameAtom);
-		if (state.type === "fatal") throw state.cause;
-		const ready =
-			state.type === "ready" &&
-			state.resource.game.projectId === project.projectId &&
-			state.resource.game.projectRevision === project.revision;
 		return (
-			<StudioSectionPage
-				contentMode="viewport"
-				header={
-					<StudioBoardToolbar
-						game={ready ? state.resource.game : undefined}
-						project={project}
-					/>
-				}
-			>
-				<section
-					className="size-full min-h-0"
-					data-ui="StudioBoard"
-				>
-					{match(state)
-						.with(
-							{
-								type: "ready",
-								resource: {
-									game: {
-										projectId: project.projectId,
-										projectRevision: project.revision,
-									},
-								},
-							},
-							(state) => (
-								<StudioBoardReady
-									key={state.resource.game.diagnosticSessionId}
-									resource={state.resource}
-								/>
-							),
-						)
-						.with(
-							{
-								type: "failed",
-								projectId: project.projectId,
-								projectRevision: project.revision,
-							},
-							() => (
-								<FailureScreen
-									dataUi="StudioBoardStatus"
-									description="This project could not be prepared for the Board. Review your changes before trying again."
-									title="Studio game could not synchronize"
-								/>
-							),
-						)
-						.otherwise(() => (
-							<StudioBoardStatus
-								detail={
-									<Markdown>
-										{
-											"Starting a fresh game from your **latest saved project**."
-										}
-									</Markdown>
-								}
-								title="Preparing Studio game…"
-							/>
-						))}
-				</section>
-			</StudioSectionPage>
+			<StudioBoardProjectView
+				key={project.projectId}
+				project={project}
+			/>
 		);
 	}),
 };

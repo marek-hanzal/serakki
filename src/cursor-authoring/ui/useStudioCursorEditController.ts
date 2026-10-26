@@ -1,8 +1,7 @@
 import { resolvePath, useRouter } from "@tanstack/react-router";
-import { Cause, Effect, Exit, Option } from "effect";
+import { Cause } from "effect";
 import { useCallback, useState } from "react";
-import { readExactCauseFailureFn } from "~/application-diagnostics/fn/readExactCauseFailureFn";
-import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
+import { useStudioDraftWrite } from "~/authoring-session/ui/useStudioDraftWrite";
 import { readStudioProjectSourceFx } from "~/authoring-session/fx/readStudioProjectSourceFx";
 import { useStudioDraftSession } from "~/authoring-session/ui/useStudioDraftSession";
 import { useStudioProject } from "~/authoring-session/ui/useStudioProject";
@@ -93,6 +92,10 @@ export const useStudioCursorEditController = ({
 		pending,
 	});
 	const isCurrentFn = session.captureFn();
+	const runWriteFn = useStudioDraftWrite({
+		commandName: "cursor",
+		isCurrentFn,
+	});
 	const changeFn = (next: CursorSchema.Type | undefined) => {
 		if (!canActFn() || readActiveFn() !== null) return;
 		setErrorFn(undefined);
@@ -122,20 +125,7 @@ export const useStudioCursorEditController = ({
 			};
 			if (!claimFn(action)) return false;
 			setErrorFn(undefined);
-			const runWriteFn = async <A, E>(fx: Effect.Effect<A, E, unknown>): Promise<A> => {
-				const exit = await RendererRuntime.runPromiseExit(fx);
-				if (Exit.isSuccess(exit)) return exit.value;
-				const exact = readExactCauseFailureFn(exit.cause);
-				if (
-					Option.isSome(exact) &&
-					(exact.value instanceof ProjectRepositoryError ||
-						exact.value instanceof ProjectOperationError)
-				)
-					throw exact.value;
-				if (!isCurrentFn() && !Cause.hasInterruptsOnly(exit.cause))
-					console.error("Retired cursor command failed.", exit.cause);
-				throw exit.cause;
-			};
+
 			try {
 				const attempt = await session.saveWithConfirmationFn({
 					canAdmitFn,
@@ -191,6 +181,7 @@ export const useStudioCursorEditController = ({
 			dirty,
 			valid,
 			isCurrentFn,
+			runWriteFn,
 			claimFn,
 			releaseFn,
 			value,

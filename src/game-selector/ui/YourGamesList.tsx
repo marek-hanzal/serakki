@@ -1,4 +1,6 @@
 import { useGameTranslation } from "~/game-language/ui/useGameTranslation";
+import { useAtomValue } from "@effect/atom-react";
+import { GameLanguageAtom } from "~/game-language/atom/GameLanguageAtom";
 import { MediaImage } from "~/resource-delivery/ui/MediaImage";
 import { match } from "ts-pattern";
 import { useMemo, type MouseEvent, type ReactNode } from "react";
@@ -206,6 +208,10 @@ const GameDirectoryCardContent = ({
 	readonly navigation?: YourGamesList.Navigation;
 }) => {
 	const { translate } = useGameTranslation();
+	const language = useAtomValue(GameLanguageAtom);
+	const title =
+		(language === "en" ? undefined : directory.titleTranslations?.[language]) ??
+		directory.title;
 	return (
 		<>
 			<CatalogOpenLink
@@ -222,9 +228,9 @@ const GameDirectoryCardContent = ({
 				<div className="absolute inset-x-4 top-4 z-1 flex items-baseline gap-3 text-shadow-caption">
 					<h2
 						className="min-w-0 flex-1 truncate text-lg font-semibold"
-						title={directory.title}
+						title={title}
 					>
-						{directory.title}
+						{title}
 					</h2>
 					<span className="shrink-0 text-xs text-subtle">v{directory.version}</span>
 				</div>

@@ -31,6 +31,8 @@ const Board = () => {
 		<StudioBoardToolbar
 			project={project}
 			game={state.type === "ready" ? state.resource.game : undefined}
+			previewLanguage="en"
+			onPreviewLanguageChangeFn={() => undefined}
 		/>
 	);
 };

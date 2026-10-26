@@ -1,4 +1,8 @@
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
+import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
+import type { GameLanguageSchema } from "~/game-language/schema/GameLanguageSchema";
+import { GameLanguageContext } from "~/game-language/ui/GameLanguageContext";
+import { GamePackTranslationProvider } from "~/game-presentation/ui/GamePackTranslationProvider";
 import { RegistryContext, scheduleTask } from "@effect/atom-react";
 import { Effect } from "effect";
 import * as AtomRegistry from "effect/reactivity/AtomRegistry";
@@ -107,7 +111,49 @@ let registry: AtomRegistry.AtomRegistry;
 const sessions: GameSession[] = [];
 
 export const createGame = async (): Promise<GameEngine> => {
-	const config = createJobTestConfig();
+	const base = createJobTestConfig();
+	const config = GameConfigSchema.parse({
+		...base,
+		items: {
+			...base.items,
+			"item:alpha": {
+				...base.items.water,
+				uid: "item:alpha",
+				title: "Alpha",
+				lines: [],
+			},
+			"item:beta": {
+				...base.items.water,
+				uid: "item:beta",
+				title: "Beta",
+				lines: [],
+			},
+		},
+		translations: {
+			cs: [
+				{
+					target: {
+						type: "item",
+						itemUid: "item:beta",
+						field: "title",
+					},
+					value: "Beta",
+					translation: "Hruška",
+				},
+			],
+			"zh-Hans": [
+				{
+					target: {
+						type: "item",
+						itemUid: "item:beta",
+						field: "title",
+					},
+					value: "Beta",
+					translation: "梨",
+				},
+			],
+		},
+	});
 	const session = await createTestGameSession({
 		config: prepareGameConfigFn(config),
 		tickIntervalMs: 60_000,
@@ -163,15 +209,18 @@ export const setCheatAvailability = (available: boolean) => {
 export interface RenderSpotlightProps {
 	readonly alwaysAvailable?: boolean;
 	readonly game?: GameEngine;
+	readonly language?: GameLanguageSchema.Type;
 	readonly onBeforeOpenFn?: () => void;
 }
 
 export const renderSpotlight = async ({
 	alwaysAvailable,
 	game,
+	language = "en",
 	onBeforeOpenFn,
 }: RenderSpotlightProps = {}) => {
 	let mountedGame = game ?? (await createGame());
+	let mountedLanguage = language;
 	let menu: GameMenuControl | undefined;
 	let detail: ItemDetailControl | undefined;
 	const DetailProbe = () => {
@@ -199,8 +248,13 @@ export const renderSpotlight = async ({
 	document.body.append(container);
 	const root = createRoot(container);
 	roots.push(root);
-	const render = async (showSpotlight = true, nextGame = mountedGame) => {
+	const render = async (
+		showSpotlight = true,
+		nextGame = mountedGame,
+		nextLanguage = mountedLanguage,
+	) => {
 		mountedGame = nextGame;
+		mountedLanguage = nextLanguage;
 		await act(async () => {
 			root.render(
 				createElement(
@@ -225,17 +279,29 @@ export const renderSpotlight = async ({
 									game: mountedGame,
 								},
 								createElement(
-									CheatItemSpawnProvider,
+									GameLanguageContext,
 									{
-										game: mountedGame,
+										value: mountedLanguage,
 									},
-									showSpotlight
-										? createElement(CheatItemSpotlight, {
-												alwaysAvailable,
+									createElement(
+										GamePackTranslationProvider,
+										{
+											config: mountedGame.config,
+										},
+										createElement(
+											CheatItemSpawnProvider,
+											{
 												game: mountedGame,
-												onBeforeOpenFn,
-											})
-										: null,
+											},
+											showSpotlight
+												? createElement(CheatItemSpotlight, {
+														alwaysAvailable,
+														game: mountedGame,
+														onBeforeOpenFn,
+													})
+												: null,
+										),
+									),
 								),
 							),
 						),

@@ -119,6 +119,8 @@ it("applies the selected template only to the live viewed Space", async () => {
 			<StudioBoardToolbar
 				game={state.resource.game}
 				project={project}
+				previewLanguage="en"
+				onPreviewLanguageChangeFn={() => undefined}
 			/>
 		) : null;
 	};

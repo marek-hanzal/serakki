@@ -12,6 +12,7 @@ import { readGamePackCoverFn } from "~/game-pack/fn/readGamePackCoverFn";
 import { measureCloudOperationFx } from "~/application-backend/fx/measureCloudOperationFx";
 import { readStoragePackPrefixesFx } from "./readStoragePackPrefixesFx";
 import { createPackStorageClientFx } from "./createPackStorageClientFx";
+import { readPackTitleTranslationsFn } from "~/pack-translation/fn/readPackTitleTranslationsFn";
 
 /** Owns scoped private, read-only storage clients for operator-configured CDN roots. */
 export const createStoragePackCatalogFx = Effect.fn("createStoragePackCatalogFx")(function* (
@@ -164,9 +165,17 @@ export const createStoragePackCatalogFx = Effect.fn("createStoragePackCatalogFx"
 								games: source.packs
 									.map(({ pack, hash, packUrl }) => {
 										const cover = readGamePackCoverFn(pack);
+										const titleTranslations = readPackTitleTranslationsFn(
+											pack.config,
+										);
 										return {
 											projectId: pack.projectId,
 											title: pack.config.meta.title,
+											...(Object.keys(titleTranslations).length === 0
+												? {}
+												: {
+														titleTranslations,
+													}),
 											version: pack.version,
 											hash,
 											packUrl,

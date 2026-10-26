@@ -1,4 +1,5 @@
 import { useGameTranslation } from "~/game-language/ui/useGameTranslation";
+import { useGamePackTranslation } from "~/game-presentation/ui/useGamePackTranslation";
 import { AnimatePresence, motion, useIsPresent } from "motion/react";
 import { SectionEnd } from "~/ui/ui/SectionEnd";
 import { Info, Star } from "lucide-react";
@@ -91,6 +92,7 @@ const ItemLine = ({
 	...props
 }: ItemLineProps) => {
 	const { translate } = useGameTranslation();
+	const { translateHintFn } = useGamePackTranslation();
 
 	const present = useIsPresent();
 	const disabled = props.disabled || !present;
@@ -213,7 +215,9 @@ const ItemLine = ({
 							>
 								<p className="flex max-w-3xl items-center gap-4 rounded-xl bg-surface/90 px-6 py-4 text-center text-2xl leading-relaxed font-semibold text-accent">
 									<Info className="size-8 shrink-0" />
-									<span className="whitespace-pre-wrap">{blockingHint}</span>
+									<span className="whitespace-pre-wrap">
+										{translateHintFn(line.uid, blockingHint)}
+									</span>
 								</p>
 							</motion.div>
 						) : null}

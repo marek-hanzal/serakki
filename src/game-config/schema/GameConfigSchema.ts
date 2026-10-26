@@ -1,3 +1,4 @@
+import { PackTranslationsSchema } from "~/pack-translation/schema/PackTranslationsSchema";
 import { TemplateSchema } from "~/board-template/schema/TemplateSchema";
 import { z } from "zod";
 
@@ -66,6 +67,7 @@ export const GameConfigSchema = z
 					"unique-template-uids",
 				],
 			}),
+		translations: PackTranslationsSchema.optional(),
 		start: StartSchema.describe("The initial Board contents created for a new game."),
 		/**
 		 * Canonical game items keyed by their unique identifier.

@@ -40,7 +40,7 @@ export const HostedGameApp = () => {
 };
 
 const HostedGameSession = (props: useHostedGameController.Props & GameDocumentNavigation) => {
-	const { translate } = useGameTranslation();
+	const { translate, language } = useGameTranslation();
 
 	const controller = useHostedGameController(props);
 	return match(controller.state)
@@ -66,14 +66,16 @@ const HostedGameSession = (props: useHostedGameController.Props & GameDocumentNa
 			{
 				kind: "confirm-new",
 			},
-			({ title }) => (
+			({ title, titleTranslations }) => (
 				<main
 					className="grid size-full place-items-center bg-canvas text-foreground"
 					data-ui="HostedGameNewConfirmation"
 				>
 					<section className="grid w-[34rem] gap-4 rounded-2xl border border-line bg-modal p-6">
 						<h1 className="text-xl font-semibold">
-							{title}: {translate("Start over?")}
+							{(language === "en" ? undefined : titleTranslations?.[language]) ??
+								title}
+							: {translate("Start over?")}
 						</h1>
 						<p className="text-sm text-muted">
 							{translate("All saves for this game will be permanently lost.")}

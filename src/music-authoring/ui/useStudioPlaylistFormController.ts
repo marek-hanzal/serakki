@@ -1,7 +1,7 @@
 import { resolvePath, useRouter } from "@tanstack/react-router";
-import { Cause, Effect, Exit, Option } from "effect";
+import { Cause, Effect } from "effect";
 import { useCallback, useState, type Dispatch, type SetStateAction } from "react";
-import { readExactCauseFailureFn } from "~/application-diagnostics/fn/readExactCauseFailureFn";
+import { useStudioDraftWrite } from "~/authoring-session/ui/useStudioDraftWrite";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import { readStudioProjectSourceFx } from "~/authoring-session/fx/readStudioProjectSourceFx";
 import { useStudioDraftSession } from "~/authoring-session/ui/useStudioDraftSession";
@@ -110,6 +110,10 @@ export const useStudioPlaylistFormController = ({
 		missing,
 	});
 	const isCurrentFn = session.captureFn();
+	const runWriteFn = useStudioDraftWrite({
+		commandName: "playlist",
+		isCurrentFn,
+	});
 	const setValueFn = useCallback<Dispatch<SetStateAction<MusicPlaylistSchema.Type>>>(
 		(next) => {
 			if (!canActFn() || readActiveFn() !== null) return;
@@ -156,22 +160,7 @@ export const useStudioPlaylistFormController = ({
 			};
 			if (!claimFn(action)) return false;
 			setErrorFn(undefined);
-			// Unwrap only isolated expected rejections so the shared draft owner can recognize CAS conflicts.
-			const runWriteFn = async <A, E>(fx: Effect.Effect<A, E, unknown>): Promise<A> => {
-				const exit = await RendererRuntime.runPromiseExit(fx);
-				if (Exit.isSuccess(exit)) return exit.value;
-				const exact = readExactCauseFailureFn(exit.cause);
-				if (
-					Option.isSome(exact) &&
-					(exact.value instanceof ProjectRepositoryError ||
-						exact.value instanceof ProjectOperationError)
-				) {
-					throw exact.value;
-				}
-				if (!isCurrentFn() && !Cause.hasInterruptsOnly(exit.cause))
-					console.error("Retired playlist command failed.", exit.cause);
-				throw exit.cause;
-			};
+
 			try {
 				const attempt = await session.saveWithConfirmationFn({
 					canAdmitFn,
@@ -253,6 +242,7 @@ export const useStudioPlaylistFormController = ({
 		},
 		[
 			isCurrentFn,
+			runWriteFn,
 			value,
 			claimFn,
 			releaseFn,

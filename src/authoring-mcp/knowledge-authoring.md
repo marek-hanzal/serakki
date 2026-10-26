@@ -22,7 +22,7 @@ For unavoidable external file edits, stop all Studio/MCP/CLI writes and finish t
 
 Hint: project_json edit_project edit_project_layout audio_collection music sfx set_start_space remove_start_space playlist sfx events fallback dimensions revision
 
-`project_json` returns the current revision and complete non-item config: metadata, resource roles, Music, SFX, Templates and start assignments. Items and the file-schema reference are excluded; unconfigured optional audio sections are absent. Read complete Items through `item_read({ format: "json" })` and individual Templates through `template_read({ format: "json" })`.
+`project_json` returns the current revision and non-item config: metadata, resource roles, Music, SFX, Templates and start assignments. Items, translation dictionaries and the file-schema reference are excluded; unconfigured optional audio sections are absent. Read complete Items through `item_read({ format: "json" })`, individual Templates through `template_read({ format: "json" })`, and translations through `export_translations`.
 
 `edit_project` accepts serialized input matching `urn:serakki:schema:mcp:edit-project-input`. Copy the revision from `project_json`. Supplied top-level sections replace their complete values; omitted sections stay unchanged. Preserve every unchanged value within a replaced section. There is no nested merge; `null` clears optional Music/SFX. The stable `meta.id` cannot change. Prefer focused Template and initial-Space tools to replacing whole `templates` or `start` sections.
 
@@ -31,6 +31,14 @@ Find exact audio UIDs with `audio_collection({ type: "music" })` or `audio_colle
 `edit_project_layout` changes only fallback/new-Template dimensions, never existing Templates. `set_start_space` assigns an existing Template to one initial Space; reusing it creates independent runtime Items. `remove_start_space` removes the assignment without changing the Template; the unmapped Space starts empty with fallback dimensions. These tools require the current revision from project or Template reads.
 
 `validate_project` checks accepted gameplay semantics and resource references using Studio Build rules, returning readable diagnostics; `includeWarnings: false` returns only errors. It does not re-decode stored AVIF bytes. Authoring commits validate and publish canonical memory under the revision guard. Autosave writes the complete project snapshot in the background; desktop atomically replaces the JSON, while media operations have no aggregate rollback.
+
+## Serapack translation exchange
+
+Hint: export_translations import_translations JSON English cs zh-Hans translation language source fields
+
+Studio authoring remains English. `export_translations({ language: "cs", format: "json" })` exports a complete translation document for Czech or Simplified Chinese (`zh-Hans`). `format: "text"` presents the same full sources for reading. Each entry addresses a Game field, Item UID or globally unique Line UID; `ref` is human-readable context, `value` is the complete English source, and `translation` is the externally editable value. Line hints use their exact English value within that Line, not an array position. Missing or stale translations export as blank.
+
+Translate the complete document externally, read the current revision from `project_json`, then call `import_translations({ input: JSON.stringify({ revision, document }) })`. Resolve `urn:serakki:schema:mcp:import-translations-input` for the exact shape. Import validates project identity, exact source values and duplicate targets before replacing the entire imported language; other languages are preserved. Blank translations use English. Omitted rows remove previous translations, so never import a partial batch as a complete language. A fresh export omits deleted source fields; importing it removes those dead translations. Invalid or stale-source documents reject without a write. Large projects can use the same JSON file import/export on Project General in Studio; there is no translation editor, extraction pipeline or automatic catalog synchronization.
 
 ## Chaining committed Item and Line writes
 

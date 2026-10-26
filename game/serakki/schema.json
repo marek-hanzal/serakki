@@ -57,6 +57,9 @@
 						"$ref": "urn:serakki:schema:project#/$defs/TemplateSchema"
 					}
 				},
+				"translations": {
+					"$ref": "urn:serakki:schema:project#/$defs/PackTranslationsSchema"
+				},
 				"start": {
 					"description": "The initial Board contents created for a new game.",
 					"$ref": "urn:serakki:schema:project#/$defs/StartSchema"
@@ -490,6 +493,127 @@
 			"minimum": 0,
 			"maximum": 9007199254740991,
 			"description": "A whole number greater than or equal to zero."
+		},
+		"PackTranslationsSchema": {
+			"type": "object",
+			"propertyNames": {
+				"$ref": "urn:serakki:schema:project#/$defs/PackTranslationLanguageSchema"
+			},
+			"additionalProperties": {
+				"type": "array",
+				"items": {
+					"$ref": "urn:serakki:schema:project#/$defs/PackTranslationEntrySchema"
+				}
+			},
+			"description": "Optional per-language Serapack text. English authored definitions remain canonical and missing translations display that source."
+		},
+		"PackTranslationLanguageSchema": {
+			"type": "string",
+			"enum": [
+				"cs",
+				"zh-Hans"
+			],
+			"description": "A translated Serapack language; English remains the authored source."
+		},
+		"PackTranslationEntrySchema": {
+			"type": "object",
+			"properties": {
+				"target": {
+					"$ref": "urn:serakki:schema:project#/$defs/PackTranslationTargetSchema"
+				},
+				"value": {
+					"type": "string",
+					"description": "The exact English source captured while translating this slot."
+				},
+				"translation": {
+					"type": "string",
+					"description": "The translated text; an empty value retains English."
+				}
+			},
+			"required": [
+				"target",
+				"value",
+				"translation"
+			],
+			"additionalProperties": false,
+			"description": "A source-pinned translation. Stale or removed source slots remain inert until the language is replaced by import."
+		},
+		"PackTranslationTargetSchema": {
+			"oneOf": [
+				{
+					"type": "object",
+					"properties": {
+						"type": {
+							"type": "string",
+							"const": "game"
+						},
+						"field": {
+							"type": "string",
+							"enum": [
+								"title",
+								"introduction"
+							]
+						}
+					},
+					"required": [
+						"type",
+						"field"
+					],
+					"additionalProperties": false
+				},
+				{
+					"type": "object",
+					"properties": {
+						"type": {
+							"type": "string",
+							"const": "item"
+						},
+						"itemUid": {
+							"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
+						},
+						"field": {
+							"type": "string",
+							"enum": [
+								"title",
+								"description"
+							]
+						}
+					},
+					"required": [
+						"type",
+						"itemUid",
+						"field"
+					],
+					"additionalProperties": false
+				},
+				{
+					"type": "object",
+					"properties": {
+						"type": {
+							"type": "string",
+							"const": "line"
+						},
+						"lineUid": {
+							"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
+						},
+						"field": {
+							"type": "string",
+							"enum": [
+								"title",
+								"description",
+								"hint"
+							]
+						}
+					},
+					"required": [
+						"type",
+						"lineUid",
+						"field"
+					],
+					"additionalProperties": false
+				}
+			],
+			"description": "An authored Game text slot. A Line hint is additionally identified by its exact English value, never its rule position."
 		},
 		"AuthoredSpaceSchema": {
 			"type": "integer",
