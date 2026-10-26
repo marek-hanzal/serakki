@@ -36,6 +36,13 @@ export const homeProductFacts = {
 	identity:
 		"Objects, animals, strange creatures: pick them up, move them around and try them together.",
 	personality: "Cute creatures. Dark humour. Questionable ideas welcome.",
+	story: {
+		title: "A silver coin. A name that travelled the world.",
+		description:
+			"Build a town, mine silver and mint a thaler. Follow a story inspired by Jáchymov, near where Serakki is made: the town whose coins gave the dollar its name.",
+		hint: "Start by clicking the mountains. Then try dragging your discoveries onto something else.",
+		connections: "One discovery leads to another. What could you set in motion?",
+	},
 	autonomy: {
 		introduction: "A world with a life of its own.",
 		title: "Not every interaction starts with you.",

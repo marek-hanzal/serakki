@@ -514,10 +514,10 @@ function MobileExperience() {
 				<ArtworkImage
 					className="w-full h-auto rounded-media border border-border-dark"
 					src={readWebsiteImageSourceFn("mobile-gameplay-preview")}
-					width="1280"
+					width="1400"
 					height="820"
 					loading="lazy"
-					alt="The actual Serakki Board, with resources, tools and creatures."
+					alt="The Jáchymov story on a real Serakki Board, with a silver town, mint and thaler."
 				/>
 				<figcaption className="pt-3 text-[15px] text-panel-text">
 					A real Serakki Board. Play on a computer; this is a preview.
@@ -525,9 +525,9 @@ function MobileExperience() {
 			</figure>
 			<p className="mb-6 text-[16px] leading-[1.6] text-paper">
 				<strong className="mb-2 block text-[22px] leading-[1.3] text-accent">
-					{homeProductFacts.autonomy.title}
+					{homeProductFacts.story.title}
 				</strong>
-				{homeProductFacts.autonomy.description}
+				{homeProductFacts.story.description}
 			</p>
 			<ul className="list-none m-0 p-0 grid gap-[24px]">
 				{mobileExperienceFeatures.map((feature) => (
@@ -554,6 +554,13 @@ function MobileExperience() {
 					</li>
 				))}
 			</ul>
+			<p className="mt-6 mb-6 text-[16px] leading-[1.6] text-panel-text">
+				<strong className="mb-2 block text-paper">{homeProductFacts.autonomy.title}</strong>
+				{homeProductFacts.autonomy.description}
+			</p>
+			<p className="mb-4 text-[16px] leading-[1.6] text-panel-text">
+				{homeProductFacts.story.connections}
+			</p>
 			<MobileDiscoveryChain />
 		</section>
 	);

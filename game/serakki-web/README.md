@@ -1,6 +1,6 @@
 # Serakki Web
 
-This standalone Mini project owns the website's authored gameplay, Images,
+This single portable project owns the website's authored gameplay, Images,
 Artwork and Music. The website uses the canonical config compiler and reference
 validation directly, then publishes its own hosted pack using the same producer,
 manifest and reader as the real browser Game. The site selects quality-60 AVIF
@@ -30,9 +30,12 @@ The website selects exactly one Template with each title:
   Pillow on the Puppy. The puppy tears it for two seconds of Board time, then
   returns to its normal state and drops two tufts of cotton wool and two coins.
   This compact adaptation uses Serakki's original hidden-coins pillow artwork.
-- `gameplay`: the larger experience. The page reserves a 700 × 500px frame for
-  the Ghost Inn's eight columns and six rows. The owner resizes and fills the actual Template;
-  the website preserves authored dimensions and content.
+- `gameplay`: the six-column, four-row Jáchymov story in a 700px-wide, 3:2 frame.
+  Click the mountains, bring Štěpán Šlik to the village, then put the growing town
+  onto the mountains. Gather wood and stone to build the mint, refine silver and
+  mint a thaler. Build and load a ship, cross the ocean and bring it to the harbour.
+  The final Template replaces Space 0 with modern Jáchymov, the thaler and a green
+  dollar banknote. It retires old jobs and materials and stops further production.
 - `line`: the production Template. Place Item UID `line` exactly once alongside
   its supplies. That Item owns the real production Lines; successful job start
   for Line UID `line-start` triggers the healthy bear. Display titles remain
@@ -49,7 +52,15 @@ and visible diagnostics at the affected surface, which starts no session.
 
 Large illustrations are Images; smaller gameplay compositions use Artwork.
 The original lossless AVIF bodies, two Ogg/Opus Music examples, Hero and author
-portrait remain project resources. No screenshots replace live Boards.
+portrait remain project resources. Jáchymov art lives here too; identical wood,
+stone, tree and Hero bodies reuse existing resource identities. The mobile
+`mobile-gameplay-preview` Image shows the actual Jáchymov Board; the previous
+capture remains as `Ghost Inn Mobile Preview`. Desktop Boards remain live.
+
+Jáchymov is the website's example world, not Mini's adventure. The story compresses
+centuries of trade to explain the origin of the name dollar, not a direct voyage
+that founded the American currency. Studio Notes hold the walkthrough and historical
+references. There is no separate Jáchymov source project.
 
 See [website ownership](../../src/site-home/README.md)
 and [development commands](../../DEVELOPMENT.md#landing-inputs-and-demos).
@@ -57,7 +68,7 @@ Website output never becomes a new source project.
 
 ## Ghost Inn
 
-The `gameplay` start owns a workshop and two Inventory portals. Woodland supplies
+The retained `Ghost Inn Workshop` Template owns a workshop and two Inventory portals. Woodland supplies
 renewable wood, wool and wax; Guestrooms keep their state when revisited. Drag
 cargo onto a portal to send it through, then activate the portal to follow it.
 The return portal leads to the workshop. The two construction plans consume
@@ -77,5 +88,6 @@ the yarn per wool and faster production. Coins on the beehive buy one of two
 supply bundles; toys on settled guests earn wool.
 
 All 38 Ghost Inn Items are separate from the existing website slot Items.
-Their descriptions contain discovery hints. Start opens `gameplay`; the
-additional rooms are initialized lazily by their owning portals.
+Their descriptions contain discovery hints. Loading `Ghost Inn Workshop` in Studio
+starts this older example; its additional rooms initialize lazily through their
+owning portals. The project and browser Studio start with Jáchymov.

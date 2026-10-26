@@ -65,14 +65,17 @@ export function SerakkiExperience() {
 					id="gameplay"
 				>
 					<BoardDemo
-						frameClassName="aspect-[7/5] rounded-[16px] border border-border-dark shadow-[0_30px_65px_-25px_color-mix(in_srgb,var(--color-media)_73.333%,transparent),0_0_45px_-15px_color-mix(in_srgb,var(--color-portal-glow)_25.098%,transparent)]"
+						frameClassName="aspect-[3/2] rounded-[16px] border border-border-dark shadow-[0_30px_65px_-25px_color-mix(in_srgb,var(--color-media)_73.333%,transparent),0_0_45px_-15px_color-mix(in_srgb,var(--color-portal-glow)_25.098%,transparent)]"
 						demo="gameplay"
 					/>
 					<p className="mt-6 mb-0 text-[18px] leading-[1.6] text-paper">
 						<strong className="mb-2 block text-[26px] leading-[1.3] text-accent">
-							{homeProductFacts.autonomy.title}
+							{homeProductFacts.story.title}
 						</strong>
-						{homeProductFacts.autonomy.description}
+						{homeProductFacts.story.description}
+					</p>
+					<p className="mt-3 mb-0 text-[17px] leading-[1.6] text-panel-text">
+						{homeProductFacts.story.hint}
 					</p>
 				</div>
 				<div className="flex flex-col">
@@ -99,11 +102,17 @@ export function SerakkiExperience() {
 							</li>
 						))}
 					</ul>
+					<p className="mt-6 mb-0 text-[17px] leading-[1.55] text-panel-text">
+						<strong className="mb-2 block text-paper">
+							{homeProductFacts.autonomy.title}
+						</strong>
+						{homeProductFacts.autonomy.description}
+					</p>
 				</div>
 			</div>
 			<div className="relative z-[1] mx-auto mt-8 w-[1120px] border-t border-border-dark pt-7">
 				<p className="mb-0 text-[19px] text-panel-text">
-					From a handful of grain to lunch. Your economy has to start somewhere.
+					{homeProductFacts.story.connections}
 				</p>
 				<WorldDiscoveries />
 			</div>

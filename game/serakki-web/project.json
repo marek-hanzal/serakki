@@ -1,24 +1,25 @@
 {
 	"serakki": "0.6.1-dev.1",
-	"revision": 1793046171148,
+	"revision": 1793057983138,
 	"version": {
 		"major": 1,
 		"minor": 0
 	},
 	"config": {
-		"cursors": {},
 		"meta": {
 			"id": "serakki-web",
 			"title": "Serakki Web",
+			"introduction": "# A quiet valley\n\nThere may be more to these mountains than meets the eye.\n\nClick to explore. Drag things onto other things to see what they can become.",
 			"board": {
-				"width": 8,
-				"height": 6
+				"width": 6,
+				"height": 4
 			}
 		},
 		"resources": {
 			"hero": "hero-image",
 			"icon": "fawn"
 		},
+		"cursors": {},
 		"music": {
 			"playlist": [
 				"apkai01c677b0y8mq57avdaw",
@@ -176,7 +177,7 @@
 					}
 				],
 				"uid": "gameplay-playground",
-				"title": "gameplay"
+				"title": "Ghost Inn Workshop"
 			},
 			{
 				"width": 8,
@@ -238,6 +239,157 @@
 				],
 				"uid": "ng1z600etliyugp5d98dfioq",
 				"title": "Ghost Inn Guestrooms"
+			},
+			{
+				"width": 6,
+				"height": 4,
+				"board": [
+					{
+						"x": 0,
+						"y": 2,
+						"itemUid": "evspala2zraae3pkvcxyxg49"
+					},
+					{
+						"x": 1,
+						"y": 3,
+						"itemUid": "kjtc423gk7luxgj3vj19n25j"
+					},
+					{
+						"x": 1,
+						"y": 1,
+						"itemUid": "rhgop3z9we0xkflhclq9jmig"
+					},
+					{
+						"x": 2,
+						"y": 1,
+						"itemUid": "bicib6p7s0zeovwyp5ogmqtb"
+					},
+					{
+						"x": 4,
+						"y": 1,
+						"itemUid": "hcv9m0kr675npgyrtoi71yl0"
+					},
+					{
+						"x": 0,
+						"y": 0,
+						"itemUid": "g88enaubut44rnb5tjg0pikw"
+					},
+					{
+						"x": 2,
+						"y": 0,
+						"itemUid": "kt68v6q4t3a8ovu0esges43f"
+					},
+					{
+						"x": 5,
+						"y": 2,
+						"itemUid": "g88enaubut44rnb5tjg0pikw"
+					},
+					{
+						"x": 0,
+						"y": 3,
+						"itemUid": "fumg6x0z163qut7oi67n8f0n"
+					},
+					{
+						"x": 3,
+						"y": 3,
+						"itemUid": "kt68v6q4t3a8ovu0esges43f"
+					},
+					{
+						"x": 5,
+						"y": 3,
+						"itemUid": "fumg6x0z163qut7oi67n8f0n"
+					},
+					{
+						"x": 2,
+						"y": 3,
+						"itemUid": "fumg6x0z163qut7oi67n8f0n"
+					}
+				],
+				"uid": "jachymov-opening",
+				"title": "gameplay"
+			},
+			{
+				"width": 6,
+				"height": 4,
+				"board": [
+					{
+						"x": 0,
+						"y": 2,
+						"itemUid": "evspala2zraae3pkvcxyxg49"
+					},
+					{
+						"x": 1,
+						"y": 3,
+						"itemUid": "kjtc423gk7luxgj3vj19n25j"
+					},
+					{
+						"x": 1,
+						"y": 1,
+						"itemUid": "pau2i4qsecpourc1e1n01j6k"
+					},
+					{
+						"x": 3,
+						"y": 1,
+						"itemUid": "ycl5tl7hroo0nqmyy5owevsz"
+					},
+					{
+						"x": 4,
+						"y": 1,
+						"itemUid": "mdknfes2en5a2ajatbfs8atz"
+					},
+					{
+						"x": 5,
+						"y": 0,
+						"itemUid": "p33k2uyh7x18nnc9z876ofys"
+					},
+					{
+						"x": 3,
+						"y": 2,
+						"itemUid": "tqpznayz7wxhikc5ktn3woj8"
+					},
+					{
+						"x": 4,
+						"y": 2,
+						"itemUid": "lteeqsxh4ner37d6wu10hj1g"
+					},
+					{
+						"x": 0,
+						"y": 0,
+						"itemUid": "g88enaubut44rnb5tjg0pikw"
+					},
+					{
+						"x": 2,
+						"y": 0,
+						"itemUid": "kt68v6q4t3a8ovu0esges43f"
+					},
+					{
+						"x": 5,
+						"y": 2,
+						"itemUid": "g88enaubut44rnb5tjg0pikw"
+					},
+					{
+						"x": 0,
+						"y": 3,
+						"itemUid": "fumg6x0z163qut7oi67n8f0n"
+					},
+					{
+						"x": 3,
+						"y": 3,
+						"itemUid": "kt68v6q4t3a8ovu0esges43f"
+					},
+					{
+						"x": 5,
+						"y": 3,
+						"itemUid": "fumg6x0z163qut7oi67n8f0n"
+					},
+					{
+						"x": 2,
+						"y": 3,
+						"itemUid": "fumg6x0z163qut7oi67n8f0n"
+					}
+				],
+				"uid": "kzn0o06qrz6x45zgldgxxthl",
+				"title": "The name that travelled the world"
 			}
 		],
 		"start": {
@@ -245,7 +397,7 @@
 			"spaces": [
 				{
 					"space": 0,
-					"templateUid": "gameplay-playground"
+					"templateUid": "jachymov-opening"
 				}
 			]
 		},
@@ -347,7 +499,7 @@
 			"bkfdzuejije3s3w2zebli81g": {
 				"uid": "bkfdzuejije3s3w2zebli81g",
 				"title": "Illuminated Treasury Chest",
-				"description": "Open with the Inn Treasury Key for enchanted Loom plans, coins and a little surprise.",
+				"description": "Open with the Inn Treasury Key for enchanted Loom plans, coins and a surprise.",
 				"keywords": "ghost inn gameplay",
 				"ui": "simple",
 				"artwork": {
@@ -2651,7 +2803,7 @@
 			"r71h9hunog2bxw9yh1frfmcd": {
 				"uid": "r71h9hunog2bxw9yh1frfmcd",
 				"title": "Warm Campfire",
-				"description": "A warm little campfire. Burns for three seconds, then leaves ash and an extinguished fire ring.",
+				"description": "A warm campfire. Burns for three seconds, then leaves ash and an extinguished fire ring.",
 				"keywords": "homepage home demo campfire puppy secret",
 				"ui": "simple",
 				"artwork": {
@@ -3170,7 +3322,7 @@
 			"ud0z5g5c8cda6wsl9tk9o9mk": {
 				"uid": "ud0z5g5c8cda6wsl9tk9o9mk",
 				"title": "Campfire Ash",
-				"description": "The fire is out. A little ash is all that is left of the wood.",
+				"description": "The fire is out. Ash is all that is left of the wood.",
 				"keywords": "homepage home demo campfire",
 				"ui": "simple",
 				"artwork": {
@@ -3817,6 +3969,1082 @@
 				},
 				"maxQueueSize": 1,
 				"lines": []
+			},
+			"evspala2zraae3pkvcxyxg49": {
+				"uid": "evspala2zraae3pkvcxyxg49",
+				"title": "Forest",
+				"description": "A renewable source of timber. Click to gather wood.",
+				"ui": "direct",
+				"artwork": {
+					"scale": 1,
+					"default": [
+						"xx0cuauhcb24ircbz45748x3"
+					]
+				},
+				"maxQueueSize": 1,
+				"lines": [
+					{
+						"uid": "llk2h1knmv8odxp90rps73v8",
+						"title": "Gather wood",
+						"trigger": "manual",
+						"weight": 1,
+						"default": true,
+						"show": true,
+						"enable": true,
+						"runtimeMs": 700,
+						"input": [],
+						"outcome": [
+							{
+								"weight": 1,
+								"rules": [],
+								"roll": [
+									{
+										"type": "guaranteed",
+										"outcome": [
+											{
+												"type": "item",
+												"itemUid": "vx30zo9tn3xq258f2ota02m2",
+												"quantity": {
+													"min": 1,
+													"max": 1
+												},
+												"placement": "drop",
+												"rules": []
+											}
+										]
+									}
+								]
+							}
+						],
+						"rules": [
+							{
+								"hint": "There is enough loose timber for now.",
+								"when": [
+									{
+										"query": {
+											"selector": {
+												"type": "item",
+												"itemUid": "vx30zo9tn3xq258f2ota02m2"
+											},
+											"distance": "spaces"
+										},
+										"type": "range",
+										"max": 2
+									}
+								],
+								"type": "enable"
+							},
+							{
+								"hint": "Your journey is complete.",
+								"when": [
+									{
+										"query": {
+											"selector": {
+												"type": "item",
+												"itemUid": "lteeqsxh4ner37d6wu10hj1g"
+											},
+											"distance": "spaces"
+										},
+										"type": "count",
+										"count": 0
+									}
+								],
+								"type": "enable"
+							}
+						]
+					}
+				]
+			},
+			"vx30zo9tn3xq258f2ota02m2": {
+				"uid": "vx30zo9tn3xq258f2ota02m2",
+				"title": "Wood",
+				"description": "Timber for the mint and the shipyard. Drag it onto foundations or a shipyard.",
+				"ui": "simple",
+				"artwork": {
+					"scale": 1,
+					"default": [
+						"wood"
+					]
+				},
+				"merge": [
+					{
+						"target": {
+							"type": "item",
+							"itemUid": "tmh5e9x414mts48wb9xbt29u"
+						},
+						"action": "consume",
+						"effect": "replace",
+						"result": "aegjbjttr0h2gylp6l52lowu"
+					},
+					{
+						"target": {
+							"type": "item",
+							"itemUid": "vv8x88ahiux2uq0mvkhd1chz"
+						},
+						"action": "consume",
+						"effect": "replace",
+						"result": "g18kbci7lcixpzoe42rmczxf"
+					}
+				],
+				"maxQueueSize": 1,
+				"lines": []
+			},
+			"kjtc423gk7luxgj3vj19n25j": {
+				"uid": "kjtc423gk7luxgj3vj19n25j",
+				"title": "Stone Deposit",
+				"description": "A renewable source of stone. Click to gather building stone.",
+				"ui": "direct",
+				"artwork": {
+					"scale": 1,
+					"default": [
+						"ccb4888d221d4777a9f7ad62"
+					]
+				},
+				"maxQueueSize": 1,
+				"lines": [
+					{
+						"uid": "f67reaqqidieoo462ky5iemd",
+						"title": "Gather stone",
+						"trigger": "manual",
+						"weight": 1,
+						"default": true,
+						"show": true,
+						"enable": true,
+						"runtimeMs": 700,
+						"input": [],
+						"outcome": [
+							{
+								"weight": 1,
+								"rules": [],
+								"roll": [
+									{
+										"type": "guaranteed",
+										"outcome": [
+											{
+												"type": "item",
+												"itemUid": "hw8np1ssdcbeotg4d2adm06a",
+												"quantity": {
+													"min": 1,
+													"max": 1
+												},
+												"placement": "drop",
+												"rules": []
+											}
+										]
+									}
+								]
+							}
+						],
+						"rules": [
+							{
+								"hint": "There is enough loose stone for now.",
+								"when": [
+									{
+										"query": {
+											"selector": {
+												"type": "item",
+												"itemUid": "hw8np1ssdcbeotg4d2adm06a"
+											},
+											"distance": "spaces"
+										},
+										"type": "range",
+										"max": 1
+									}
+								],
+								"type": "enable"
+							},
+							{
+								"hint": "Your journey is complete.",
+								"when": [
+									{
+										"query": {
+											"selector": {
+												"type": "item",
+												"itemUid": "lteeqsxh4ner37d6wu10hj1g"
+											},
+											"distance": "spaces"
+										},
+										"type": "count",
+										"count": 0
+									}
+								],
+								"type": "enable"
+							}
+						]
+					}
+				]
+			},
+			"hw8np1ssdcbeotg4d2adm06a": {
+				"uid": "hw8np1ssdcbeotg4d2adm06a",
+				"title": "Stone",
+				"description": "Building stone. A timber frame needs solid walls.",
+				"ui": "simple",
+				"artwork": {
+					"scale": 1,
+					"default": [
+						"stone"
+					]
+				},
+				"merge": [
+					{
+						"target": {
+							"type": "item",
+							"itemUid": "aegjbjttr0h2gylp6l52lowu"
+						},
+						"action": "consume",
+						"effect": "replace",
+						"result": "ycl5tl7hroo0nqmyy5owevsz"
+					}
+				],
+				"maxQueueSize": 1,
+				"lines": []
+			},
+			"rhgop3z9we0xkflhclq9jmig": {
+				"uid": "rhgop3z9we0xkflhclq9jmig",
+				"title": "Krušné hory",
+				"description": "A quiet forested valley in the Ore Mountains. Click to look for something valuable.",
+				"ui": "direct",
+				"artwork": {
+					"scale": 1,
+					"default": [
+						"jbbm2nd9hi3zeahysc81f72i"
+					]
+				},
+				"maxQueueSize": 1,
+				"lines": [
+					{
+						"uid": "oss1d6ya6hp0guxvox7nxlth",
+						"title": "Explore the silver seam",
+						"trigger": "manual",
+						"weight": 1,
+						"default": true,
+						"show": true,
+						"enable": true,
+						"runtimeMs": 1200,
+						"input": [],
+						"outcome": [
+							{
+								"weight": 1,
+								"rules": [],
+								"roll": [
+									{
+										"type": "guaranteed",
+										"outcome": [
+											{
+												"type": "item",
+												"itemUid": "dsxhi03t9worja0cneczpf29",
+												"quantity": {
+													"min": 1,
+													"max": 1
+												},
+												"placement": "drop",
+												"rules": []
+											},
+											{
+												"type": "item",
+												"itemUid": "hj6quq65z4hqngyciqowyt7g",
+												"quantity": {
+													"min": 1,
+													"max": 1
+												},
+												"placement": "drop",
+												"rules": []
+											}
+										]
+									}
+								]
+							}
+						],
+						"rules": [
+							{
+								"hint": "The founder is already here. Establish the town in this valley.",
+								"when": [
+									{
+										"query": {
+											"selector": {
+												"type": "item",
+												"itemUid": "hj6quq65z4hqngyciqowyt7g"
+											},
+											"distance": "spaces"
+										},
+										"type": "range",
+										"max": 0
+									},
+									{
+										"query": {
+											"selector": {
+												"type": "item",
+												"itemUid": "sr2x2xttp2e9wbxkodwsn957"
+											},
+											"distance": "spaces"
+										},
+										"type": "range",
+										"max": 0
+									}
+								],
+								"type": "enable"
+							}
+						]
+					}
+				]
+			},
+			"bicib6p7s0zeovwyp5ogmqtb": {
+				"uid": "bicib6p7s0zeovwyp5ogmqtb",
+				"title": "Village",
+				"description": "A small unnamed settlement. A silver discovery could bring someone with bigger plans.",
+				"ui": "simple",
+				"artwork": {
+					"scale": 1,
+					"default": [
+						"boxn93r2kzct7bxmn8hxvdie"
+					]
+				},
+				"maxQueueSize": 1,
+				"lines": []
+			},
+			"hj6quq65z4hqngyciqowyt7g": {
+				"uid": "hj6quq65z4hqngyciqowyt7g",
+				"title": "Štěpán Šlik",
+				"description": "Silver has attracted a founder. Drag Štěpán onto the village to establish the mining town.",
+				"ui": "simple",
+				"artwork": {
+					"scale": 1,
+					"default": [
+						"v5acqyshuhvqwuho9ikve4ce"
+					]
+				},
+				"merge": [
+					{
+						"target": {
+							"type": "item",
+							"itemUid": "bicib6p7s0zeovwyp5ogmqtb"
+						},
+						"action": "consume",
+						"effect": "replace",
+						"result": "sr2x2xttp2e9wbxkodwsn957"
+					}
+				],
+				"maxQueueSize": 1,
+				"lines": []
+			},
+			"sr2x2xttp2e9wbxkodwsn957": {
+				"uid": "sr2x2xttp2e9wbxkodwsn957",
+				"title": "Joachimsthal",
+				"description": "The valley of Saint Joachim has a name. Drag the town onto the mountains to open its silver mines.",
+				"ui": "simple",
+				"artwork": {
+					"scale": 1,
+					"default": [
+						"g0wqss8ch53xqgeutim3lvo1"
+					]
+				},
+				"merge": [
+					{
+						"target": {
+							"type": "item",
+							"itemUid": "rhgop3z9we0xkflhclq9jmig"
+						},
+						"action": "consume",
+						"outcome": [
+							{
+								"weight": 1,
+								"rules": [],
+								"roll": [
+									{
+										"type": "guaranteed",
+										"outcome": [
+											{
+												"type": "item",
+												"itemUid": "tmh5e9x414mts48wb9xbt29u",
+												"quantity": {
+													"min": 1,
+													"max": 1
+												},
+												"placement": "drop",
+												"space": 0,
+												"rules": [],
+												"position": {
+													"x": 3,
+													"y": 1
+												}
+											}
+										]
+									}
+								]
+							}
+						],
+						"effect": "replace",
+						"result": "vuwo8nhlf0z53nofbd8usxmi"
+					}
+				],
+				"maxQueueSize": 1,
+				"lines": []
+			},
+			"vuwo8nhlf0z53nofbd8usxmi": {
+				"uid": "vuwo8nhlf0z53nofbd8usxmi",
+				"title": "Joachimsthal Silver Mines",
+				"description": "A town has grown around the silver seams. Click to mine another piece of silver ore.",
+				"ui": "direct",
+				"artwork": {
+					"scale": 1,
+					"default": [
+						"j0r7o5jema70ymwl1wj284dj"
+					]
+				},
+				"maxQueueSize": 1,
+				"lines": [
+					{
+						"uid": "ju80c5zcsfl2ojfa67li8pwb",
+						"title": "Mine silver ore",
+						"trigger": "manual",
+						"weight": 1,
+						"default": true,
+						"show": true,
+						"enable": true,
+						"runtimeMs": 1500,
+						"input": [],
+						"outcome": [
+							{
+								"weight": 1,
+								"rules": [],
+								"roll": [
+									{
+										"type": "guaranteed",
+										"outcome": [
+											{
+												"type": "item",
+												"itemUid": "dsxhi03t9worja0cneczpf29",
+												"quantity": {
+													"min": 1,
+													"max": 1
+												},
+												"placement": "drop",
+												"rules": []
+											}
+										]
+									}
+								]
+							}
+						],
+						"rules": [
+							{
+								"hint": "Smelt the ore already waiting on the Board.",
+								"when": [
+									{
+										"query": {
+											"selector": {
+												"type": "item",
+												"itemUid": "dsxhi03t9worja0cneczpf29"
+											},
+											"distance": "spaces"
+										},
+										"type": "range",
+										"max": 1
+									}
+								],
+								"type": "enable"
+							}
+						]
+					}
+				]
+			},
+			"dsxhi03t9worja0cneczpf29": {
+				"uid": "dsxhi03t9worja0cneczpf29",
+				"title": "Silver Ore",
+				"description": "Silver still locked in stone. A completed mint can smelt it.",
+				"ui": "simple",
+				"artwork": {
+					"scale": 1,
+					"default": [
+						"u9nbrqrqnsw0i99beydpe39w"
+					]
+				},
+				"maxQueueSize": 1,
+				"lines": []
+			},
+			"inid28dy9jvxhabt910clc03": {
+				"uid": "inid28dy9jvxhabt910clc03",
+				"title": "Silver Ingot",
+				"description": "Silver ready for the coin press. Drag it onto the mint to strike a Joachimsthaler.",
+				"ui": "simple",
+				"artwork": {
+					"scale": 1,
+					"default": [
+						"memstuexeivvkg7u7fx0psx3"
+					]
+				},
+				"merge": [
+					{
+						"target": {
+							"type": "item",
+							"itemUid": "ycl5tl7hroo0nqmyy5owevsz"
+						},
+						"action": "consume",
+						"outcome": [
+							{
+								"weight": 1,
+								"rules": [],
+								"roll": [
+									{
+										"type": "guaranteed",
+										"outcome": [
+											{
+												"type": "item",
+												"itemUid": "b3jjfitl405m7l1wtwoxju4t",
+												"quantity": {
+													"min": 1,
+													"max": 1
+												},
+												"placement": "drop",
+												"space": 0,
+												"rules": [],
+												"position": {
+													"x": 3,
+													"y": 2
+												}
+											},
+											{
+												"type": "item",
+												"itemUid": "vv8x88ahiux2uq0mvkhd1chz",
+												"quantity": {
+													"min": 1,
+													"max": 1
+												},
+												"placement": "drop",
+												"space": 0,
+												"rules": [],
+												"position": {
+													"x": 4,
+													"y": 2
+												}
+											}
+										]
+									}
+								]
+							}
+						],
+						"effect": "keep"
+					}
+				],
+				"maxQueueSize": 1,
+				"lines": []
+			},
+			"tmh5e9x414mts48wb9xbt29u": {
+				"uid": "tmh5e9x414mts48wb9xbt29u",
+				"title": "Mint Foundations",
+				"description": "The new mining town needs a mint. Drag Wood onto these foundations.",
+				"ui": "simple",
+				"artwork": {
+					"scale": 1,
+					"default": [
+						"gluef406715ihw7ejj0s0zgs"
+					]
+				},
+				"maxQueueSize": 1,
+				"lines": []
+			},
+			"aegjbjttr0h2gylp6l52lowu": {
+				"uid": "aegjbjttr0h2gylp6l52lowu",
+				"title": "Mint Timber Frame",
+				"description": "The timber is ready. Drag Stone onto the frame to finish the mint.",
+				"ui": "simple",
+				"artwork": {
+					"scale": 1,
+					"default": [
+						"qv9jbu8aoojvi5w46bh7oxrc"
+					]
+				},
+				"maxQueueSize": 1,
+				"lines": []
+			},
+			"ycl5tl7hroo0nqmyy5owevsz": {
+				"uid": "ycl5tl7hroo0nqmyy5owevsz",
+				"title": "Mint",
+				"description": "Click to smelt nearby Silver Ore into an ingot. Drag the ingot back onto the mint to strike a coin.",
+				"ui": "direct",
+				"artwork": {
+					"scale": 1,
+					"default": [
+						"cf37tnj121srbe0yblke8n3p"
+					]
+				},
+				"maxQueueSize": 1,
+				"lines": [
+					{
+						"uid": "aet9s4v98ikifb5nw5iox2i0",
+						"title": "Smelt silver",
+						"trigger": "manual",
+						"weight": 1,
+						"default": true,
+						"show": true,
+						"enable": true,
+						"runtimeMs": 1600,
+						"input": [
+							{
+								"type": "materials",
+								"query": {
+									"selector": {
+										"type": "item",
+										"itemUid": "dsxhi03t9worja0cneczpf29"
+									},
+									"distance": "any"
+								},
+								"mode": "consume",
+								"quantity": {
+									"min": 1,
+									"max": 1
+								}
+							}
+						],
+						"outcome": [
+							{
+								"weight": 1,
+								"rules": [],
+								"roll": [
+									{
+										"type": "guaranteed",
+										"outcome": [
+											{
+												"type": "item",
+												"itemUid": "inid28dy9jvxhabt910clc03",
+												"quantity": {
+													"min": 1,
+													"max": 1
+												},
+												"placement": "drop",
+												"rules": []
+											}
+										]
+									}
+								]
+							}
+						],
+						"rules": [
+							{
+								"hint": "Strike the waiting silver ingot, then follow the coin overseas.",
+								"when": [
+									{
+										"query": {
+											"selector": {
+												"type": "item",
+												"itemUid": "inid28dy9jvxhabt910clc03"
+											},
+											"distance": "spaces"
+										},
+										"type": "range",
+										"max": 0
+									},
+									{
+										"query": {
+											"selector": {
+												"type": "item",
+												"itemUid": "b3jjfitl405m7l1wtwoxju4t"
+											},
+											"distance": "spaces"
+										},
+										"type": "range",
+										"max": 0
+									},
+									{
+										"query": {
+											"selector": {
+												"type": "item",
+												"itemUid": "y7ewsb47rx0i4xjqd826oocw"
+											},
+											"distance": "spaces"
+										},
+										"type": "range",
+										"max": 0
+									},
+									{
+										"query": {
+											"selector": {
+												"type": "item",
+												"itemUid": "d0r61m5nhqt4g4zgna2xww18"
+											},
+											"distance": "spaces"
+										},
+										"type": "range",
+										"max": 0
+									},
+									{
+										"query": {
+											"selector": {
+												"type": "item",
+												"itemUid": "qvshp0ar5y9jfqw6rgosvftb"
+											},
+											"distance": "spaces"
+										},
+										"type": "range",
+										"max": 0
+									},
+									{
+										"query": {
+											"selector": {
+												"type": "item",
+												"itemUid": "lteeqsxh4ner37d6wu10hj1g"
+											},
+											"distance": "spaces"
+										},
+										"type": "range",
+										"max": 0
+									},
+									{
+										"query": {
+											"selector": {
+												"type": "item",
+												"itemUid": "tqpznayz7wxhikc5ktn3woj8"
+											},
+											"distance": "spaces"
+										},
+										"type": "range",
+										"max": 0
+									}
+								],
+								"type": "enable"
+							}
+						]
+					}
+				]
+			},
+			"b3jjfitl405m7l1wtwoxju4t": {
+				"uid": "b3jjfitl405m7l1wtwoxju4t",
+				"title": "Joachimsthaler",
+				"description": "A silver coin named after Joachimsthal, often shortened to Thaler. A merchant ship can carry it farther.",
+				"ui": "simple",
+				"artwork": {
+					"scale": 1,
+					"default": [
+						"ejg70o0irgtprn9r6eb2hta2"
+					]
+				},
+				"merge": [
+					{
+						"target": {
+							"type": "item",
+							"itemUid": "g18kbci7lcixpzoe42rmczxf"
+						},
+						"action": "consume",
+						"effect": "replace",
+						"result": "y7ewsb47rx0i4xjqd826oocw"
+					}
+				],
+				"maxQueueSize": 1,
+				"lines": []
+			},
+			"tqpznayz7wxhikc5ktn3woj8": {
+				"uid": "tqpznayz7wxhikc5ktn3woj8",
+				"title": "Thaler",
+				"description": "Joachimsthaler became Thaler. Its name travelled through Europe and eventually into English as dollar.",
+				"ui": "simple",
+				"artwork": {
+					"scale": 1,
+					"default": [
+						"ejg70o0irgtprn9r6eb2hta2"
+					]
+				},
+				"maxQueueSize": 1,
+				"lines": []
+			},
+			"vv8x88ahiux2uq0mvkhd1chz": {
+				"uid": "vv8x88ahiux2uq0mvkhd1chz",
+				"title": "Shipyard",
+				"description": "Silver attracts trade. Drag Wood onto the shipyard to prepare a merchant ship.",
+				"ui": "simple",
+				"artwork": {
+					"scale": 1,
+					"default": [
+						"s3jo0dmngtj7p0aa92gxvi9x"
+					]
+				},
+				"maxQueueSize": 1,
+				"lines": []
+			},
+			"g18kbci7lcixpzoe42rmczxf": {
+				"uid": "g18kbci7lcixpzoe42rmczxf",
+				"title": "Merchant Ship",
+				"description": "A ship ready for trade. Drag a Joachimsthaler onto it to load the silver cargo.",
+				"ui": "simple",
+				"artwork": {
+					"scale": 0.9,
+					"default": [
+						"uwvuwzjxeorpf451k51di1ta"
+					]
+				},
+				"maxQueueSize": 1,
+				"lines": []
+			},
+			"y7ewsb47rx0i4xjqd826oocw": {
+				"uid": "y7ewsb47rx0i4xjqd826oocw",
+				"title": "Silver-Laden Ship",
+				"description": "The silver cargo is aboard. Drag this ship onto the Atlantic to set sail.",
+				"ui": "simple",
+				"artwork": {
+					"scale": 0.9,
+					"default": [
+						"zs1krv3qowzgxv1oubb56zzg"
+					]
+				},
+				"merge": [
+					{
+						"target": {
+							"type": "item",
+							"itemUid": "hcv9m0kr675npgyrtoi71yl0"
+						},
+						"action": "consume",
+						"effect": "replace",
+						"result": "d0r61m5nhqt4g4zgna2xww18"
+					}
+				],
+				"maxQueueSize": 1,
+				"lines": []
+			},
+			"hcv9m0kr675npgyrtoi71yl0": {
+				"uid": "hcv9m0kr675npgyrtoi71yl0",
+				"title": "Uncharted Atlantic",
+				"description": "A very large ocean represented by a very small patch of water. A loaded merchant ship can cross it.",
+				"ui": "simple",
+				"artwork": {
+					"scale": 1,
+					"default": [
+						"rzzs65vcuea6a6avvg70zcms"
+					]
+				},
+				"maxQueueSize": 1,
+				"lines": []
+			},
+			"d0r61m5nhqt4g4zgna2xww18": {
+				"uid": "d0r61m5nhqt4g4zgna2xww18",
+				"title": "Across the Atlantic",
+				"description": "The cargo is on its way. The miniature crossing compresses several centuries of trade.",
+				"ui": "simple",
+				"artwork": {
+					"scale": 1,
+					"default": [
+						"rzzs65vcuea6a6avvg70zcms",
+						"zs1krv3qowzgxv1oubb56zzg"
+					]
+				},
+				"lifetime": {
+					"durationMs": 4500,
+					"enable": true,
+					"rules": []
+				},
+				"maxQueueSize": 1,
+				"lines": [
+					{
+						"uid": "vzyc7mphzup1bl84r3u999qh",
+						"title": "Land on the far shore",
+						"trigger": "item-termination",
+						"terminationCause": "expired",
+						"weight": 1,
+						"default": false,
+						"show": false,
+						"enable": true,
+						"runtimeMs": 0,
+						"input": [],
+						"outcome": [
+							{
+								"weight": 1,
+								"rules": [],
+								"roll": [
+									{
+										"type": "guaranteed",
+										"outcome": [
+											{
+												"type": "item",
+												"itemUid": "mdknfes2en5a2ajatbfs8atz",
+												"quantity": {
+													"min": 1,
+													"max": 1
+												},
+												"placement": "drop",
+												"space": 0,
+												"rules": [],
+												"position": {
+													"x": 4,
+													"y": 1
+												}
+											},
+											{
+												"type": "item",
+												"itemUid": "p33k2uyh7x18nnc9z876ofys",
+												"quantity": {
+													"min": 1,
+													"max": 1
+												},
+												"placement": "drop",
+												"space": 0,
+												"rules": [],
+												"position": {
+													"x": 5,
+													"y": 0
+												}
+											},
+											{
+												"type": "item",
+												"itemUid": "qvshp0ar5y9jfqw6rgosvftb",
+												"quantity": {
+													"min": 1,
+													"max": 1
+												},
+												"placement": "drop",
+												"space": 0,
+												"rules": [],
+												"position": {
+													"x": 4,
+													"y": 0
+												}
+											}
+										]
+									}
+								]
+							}
+						],
+						"rules": []
+					}
+				]
+			},
+			"mdknfes2en5a2ajatbfs8atz": {
+				"uid": "mdknfes2en5a2ajatbfs8atz",
+				"title": "Atlantic Trade Route",
+				"description": "The valley and the far shore are connected by trade. The ocean remains open between them.",
+				"ui": "simple",
+				"artwork": {
+					"scale": 1,
+					"default": [
+						"rzzs65vcuea6a6avvg70zcms"
+					]
+				},
+				"maxQueueSize": 1,
+				"lines": []
+			},
+			"p33k2uyh7x18nnc9z876ofys": {
+				"uid": "p33k2uyh7x18nnc9z876ofys",
+				"title": "American Harbor",
+				"description": "The far shore is ready to trade. Drag the arriving merchant ship onto this harbor.",
+				"ui": "simple",
+				"artwork": {
+					"scale": 1,
+					"default": [
+						"ml8zycsp67nt81mjbyj20zs9"
+					]
+				},
+				"maxQueueSize": 1,
+				"lines": []
+			},
+			"qvshp0ar5y9jfqw6rgosvftb": {
+				"uid": "qvshp0ar5y9jfqw6rgosvftb",
+				"title": "Arriving Merchant Ship",
+				"description": "The silver has reached another shore. Drag this ship onto the American Harbor to trade.",
+				"ui": "simple",
+				"artwork": {
+					"scale": 0.9,
+					"default": [
+						"zs1krv3qowzgxv1oubb56zzg"
+					]
+				},
+				"merge": [
+					{
+						"target": {
+							"type": "item",
+							"itemUid": "p33k2uyh7x18nnc9z876ofys"
+						},
+						"action": "consume",
+						"outcome": [
+							{
+								"weight": 1,
+								"rules": [],
+								"roll": [
+									{
+										"type": "guaranteed",
+										"outcome": [
+											{
+												"type": "template",
+												"templateUid": "kzn0o06qrz6x45zgldgxxthl",
+												"space": 0,
+												"rules": []
+											}
+										]
+									}
+								]
+							}
+						],
+						"effect": "keep"
+					}
+				],
+				"maxQueueSize": 1,
+				"lines": []
+			},
+			"lteeqsxh4ner37d6wu10hj1g": {
+				"uid": "lteeqsxh4ner37d6wu10hj1g",
+				"title": "Dollar",
+				"description": "You have your dollar! Your journey is complete. Joachimsthal → Joachimsthaler → Thaler → Dollar: a name from this Bohemian valley travelled around the world. The later US dollar followed the widely traded Spanish silver dollar.",
+				"ui": "simple",
+				"artwork": {
+					"scale": 1,
+					"default": [
+						"l2lei23n4dkig2ymp4evbek1"
+					]
+				},
+				"maxQueueSize": 1,
+				"lines": []
+			},
+			"pau2i4qsecpourc1e1n01j6k": {
+				"uid": "pau2i4qsecpourc1e1n01j6k",
+				"title": "Jáchymov",
+				"description": "Your dollar is here, and your journey is complete. Joachimsthal is now Jáchymov: a later chapter of the same town whose name travelled around the world.",
+				"ui": "simple",
+				"artwork": {
+					"scale": 1,
+					"default": [
+						"tw5rwmevv32sfzjfa7lstr9x"
+					]
+				},
+				"maxQueueSize": 1,
+				"lines": []
+			},
+			"kt68v6q4t3a8ovu0esges43f": {
+				"uid": "kt68v6q4t3a8ovu0esges43f",
+				"title": "Quiet Foothills",
+				"description": "Quiet scenery around the silver valley. It has no recipes or production.",
+				"ui": "direct",
+				"artwork": {
+					"scale": 1,
+					"default": [
+						"vqlw6dfzn8qpse8sk7jrb2ea"
+					]
+				},
+				"maxQueueSize": 1,
+				"lines": []
+			},
+			"g88enaubut44rnb5tjg0pikw": {
+				"uid": "g88enaubut44rnb5tjg0pikw",
+				"title": "Distant Ridge",
+				"description": "Quiet scenery around the silver valley. It has no recipes or production.",
+				"ui": "direct",
+				"artwork": {
+					"scale": 1,
+					"default": [
+						"tlx9lgap3bqbytpi7mmdzjcb"
+					]
+				},
+				"maxQueueSize": 1,
+				"lines": []
+			},
+			"fumg6x0z163qut7oi67n8f0n": {
+				"uid": "fumg6x0z163qut7oi67n8f0n",
+				"title": "Meadow",
+				"description": "Quiet scenery around the silver valley. It has no recipes or production.",
+				"ui": "direct",
+				"artwork": {
+					"scale": 1,
+					"default": [
+						"pu5fk33onxtuwznfz0659tmt"
+					]
+				},
+				"maxQueueSize": 1,
+				"lines": []
 			}
 		}
 	},
@@ -3912,6 +5140,16 @@
 			"title": "Blueprint"
 		},
 		{
+			"uid": "boxn93r2kzct7bxmn8hxvdie",
+			"type": "artwork",
+			"title": "Village"
+		},
+		{
+			"uid": "bqixkjn33y2fhapcr7oe9krz",
+			"type": "image",
+			"title": "mobile-gameplay-preview"
+		},
+		{
 			"uid": "bqszid0gqi6eibro4rxbjp3l",
 			"type": "artwork",
 			"title": "world-goose"
@@ -3962,6 +5200,11 @@
 			"title": "world-stone-deposit"
 		},
 		{
+			"uid": "cf37tnj121srbe0yblke8n3p",
+			"type": "artwork",
+			"title": "Mint"
+		},
+		{
 			"uid": "cgstb9cjdhsexkntx84eo38o",
 			"type": "artwork",
 			"title": "Sewn Pillow With Coins"
@@ -4000,6 +5243,11 @@
 			"uid": "eh7x6l2z4jpc43wzxig4zsc0",
 			"type": "artwork",
 			"title": "Beagle Puppy Tearing Pillow With Coins"
+		},
+		{
+			"uid": "ejg70o0irgtprn9r6eb2hta2",
+			"type": "artwork",
+			"title": "Joachimsthaler"
 		},
 		{
 			"uid": "embers",
@@ -4062,9 +5310,19 @@
 			"title": "Flint And Steel"
 		},
 		{
+			"uid": "g0wqss8ch53xqgeutim3lvo1",
+			"type": "artwork",
+			"title": "Joachimsthal"
+		},
+		{
 			"uid": "gkvdtd3ihxqm96a5qy9v1tyt",
 			"type": "artwork",
 			"title": "world-sheep"
+		},
+		{
+			"uid": "gluef406715ihw7ejj0s0zgs",
+			"type": "artwork",
+			"title": "Mint Foundations"
 		},
 		{
 			"uid": "h2wm2og3o31bsbj1khaltu8m",
@@ -4132,6 +5390,11 @@
 			"title": "world-sunflowers"
 		},
 		{
+			"uid": "j0r7o5jema70ymwl1wj284dj",
+			"type": "artwork",
+			"title": "Joachimsthal Silver Boom"
+		},
+		{
 			"uid": "j3ywlmae16dntd8eorwe4hx0",
 			"type": "artwork",
 			"title": "world-puppy-with-fawn"
@@ -4140,6 +5403,11 @@
 			"uid": "j8sq5r8nw0o1phxxundp9zyt",
 			"type": "artwork",
 			"title": "world-unicorn"
+		},
+		{
+			"uid": "jbbm2nd9hi3zeahysc81f72i",
+			"type": "artwork",
+			"title": "Ore Mountains"
 		},
 		{
 			"uid": "jluxatxidyrx8d9ghvc6q4z2",
@@ -4165,6 +5433,11 @@
 			"uid": "kisl2z6ylp60ao5ygnizzch3",
 			"type": "artwork",
 			"title": "animal-corrupted"
+		},
+		{
+			"uid": "l2lei23n4dkig2ymp4evbek1",
+			"type": "artwork",
+			"title": "Dollar Banknote"
 		},
 		{
 			"uid": "l6og7znbj6ajccytlsqq5inm",
@@ -4210,6 +5483,16 @@
 			"uid": "medicine-jar",
 			"type": "artwork",
 			"title": "Medicine Jar"
+		},
+		{
+			"uid": "memstuexeivvkg7u7fx0psx3",
+			"type": "artwork",
+			"title": "Silver Ingot"
+		},
+		{
+			"uid": "ml8zycsp67nt81mjbyj20zs9",
+			"type": "artwork",
+			"title": "American Harbor"
 		},
 		{
 			"uid": "moawlkbazpdtbr6wbx2m9pn0",
@@ -4269,7 +5552,7 @@
 		{
 			"uid": "nvyvynh8g1utfi46jr2grh7m",
 			"type": "image",
-			"title": "mobile-gameplay-preview"
+			"title": "Ghost Inn Mobile Preview"
 		},
 		{
 			"uid": "o113ms6anbhn14xsk96qjngb",
@@ -4302,6 +5585,11 @@
 			"title": "Website Studio Preview"
 		},
 		{
+			"uid": "pu5fk33onxtuwznfz0659tmt",
+			"type": "artwork",
+			"title": "Meadow Patch"
+		},
+		{
 			"uid": "puppy",
 			"type": "artwork",
 			"title": "Beagle Puppy"
@@ -4332,6 +5620,11 @@
 			"title": "Planks"
 		},
 		{
+			"uid": "qv9jbu8aoojvi5w46bh7oxrc",
+			"type": "artwork",
+			"title": "Mint Timber Frame"
+		},
+		{
 			"uid": "rq4w315fmv5fypqls9r7pwkg",
 			"type": "artwork",
 			"title": "Teddy Bear"
@@ -4345,6 +5638,16 @@
 			"uid": "rqnaxq061p1er16aa7e8hpgx",
 			"type": "music",
 			"title": "Open Vowels"
+		},
+		{
+			"uid": "rzzs65vcuea6a6avvg70zcms",
+			"type": "artwork",
+			"title": "Atlantic Ocean"
+		},
+		{
+			"uid": "s3jo0dmngtj7p0aa92gxvi9x",
+			"type": "artwork",
+			"title": "Shipyard"
 		},
 		{
 			"uid": "s54cc2j8ebidupr75mx3cebi",
@@ -4397,6 +5700,11 @@
 			"title": "Weaver"
 		},
 		{
+			"uid": "tlx9lgap3bqbytpi7mmdzjcb",
+			"type": "artwork",
+			"title": "Distant Ridge"
+		},
+		{
 			"uid": "tniwm277gse7lucm50zuz1t6",
 			"type": "artwork",
 			"title": "Honeyed Fruit Pancake With Cream"
@@ -4422,6 +5730,11 @@
 			"title": "world-fighting-british-shorthairs"
 		},
 		{
+			"uid": "tw5rwmevv32sfzjfa7lstr9x",
+			"type": "artwork",
+			"title": "Jáchymov"
+		},
+		{
 			"uid": "tzoce5ms6fh9imt0ue69dx5x",
 			"type": "artwork",
 			"title": "world-amethyst"
@@ -4430,6 +5743,11 @@
 			"uid": "u3ududdau6mv644frasrj78m",
 			"type": "artwork",
 			"title": "world-lit-base-camp"
+		},
+		{
+			"uid": "u9nbrqrqnsw0i99beydpe39w",
+			"type": "artwork",
+			"title": "Silver Ore"
 		},
 		{
 			"uid": "ujvtbs1hqq32mebs8mwxfhw1",
@@ -4447,6 +5765,11 @@
 			"title": "Key T2"
 		},
 		{
+			"uid": "uwvuwzjxeorpf451k51di1ta",
+			"type": "artwork",
+			"title": "Merchant Ship"
+		},
+		{
 			"uid": "uxaz9eg7nvckhiyqmwbip29g",
 			"type": "artwork",
 			"title": "Forest Portal"
@@ -4455,6 +5778,11 @@
 			"uid": "uymwgfdazsz3wc2xwmo9k2e0",
 			"type": "artwork",
 			"title": "world-british-shorthair-shorn"
+		},
+		{
+			"uid": "v5acqyshuhvqwuho9ikve4ce",
+			"type": "artwork",
+			"title": "Stepan Schlik"
 		},
 		{
 			"uid": "vbda6m9wc6pgs4jql26wwd2r",
@@ -4475,6 +5803,11 @@
 			"uid": "vlo9a4rd2kixiwbzcgonasfc",
 			"type": "image",
 			"title": "mobile-studio-preview"
+		},
+		{
+			"uid": "vqlw6dfzn8qpse8sk7jrb2ea",
+			"type": "artwork",
+			"title": "Quiet Foothills"
 		},
 		{
 			"uid": "vtuybvgkyxlfbgo7w6otxhe9",
@@ -4602,6 +5935,11 @@
 			"title": "Wool Cloth"
 		},
 		{
+			"uid": "zs1krv3qowzgxv1oubb56zzg",
+			"type": "artwork",
+			"title": "Loaded Merchant Ship"
+		},
+		{
 			"uid": "ztbonhywedoqgmicl8cs9s17",
 			"type": "artwork",
 			"title": "Pillow"
@@ -4612,5 +5950,34 @@
 			"title": "Flint And Steel"
 		}
 	],
-	"notes": {}
+	"notes": {
+		"memory--o221ba08tb-49": {
+			"content": "# Jáchymov — záměr prototypu\n\nHlavní landing Board a počáteční scéna browser Studia v jediném projektu Serakki Web. Původní Ghost Inn a ostatní ukázky zůstávají jako samostatné Templates. Jeden Board: nález stříbra → Štěpán Šlik založí Joachimsthal → město otevře doly → stavba mincovny → tolar → loď a obchod → dolar. Pouze současné merge, Lines, Rules, Lifetime a Templates, bez změny enginu.\n\nDřevo, kámen a ruda jsou obnovitelné, volné zásoby mají limity 3 / 2 / 2. Šlik přichází jednou. Získání dolaru atomicky přepne Space 0 na koncový Template: modernější Jáchymov, původní tolar, bankovka a připomínky celé cesty. Staré identity, materiál a práce se zahodí; další výroba je vypnutá.",
+			"itemUids": [],
+			"resourceUids": [],
+			"createdAtMs": 1793052145167,
+			"updatedAtMs": 1793056170577
+		},
+		"memory--o221ba08tb-50": {
+			"content": "# Průchod k dolaru\n\n1. Klikni na hory: ruda a Šlik.\n2. Šlik → vesnice; Joachimsthal → hory.\n3. Strom vydá dřevo, ložisko kámen.\n4. Dřevo → základy mincovny; kámen → dřevěná konstrukce.\n5. Klikni na mincovnu: sama si vezme rudu a vyrobí slitek.\n6. Slitek → mincovna: tolar a loděnice.\n7. Dřevo → loděnice: loď.\n8. Tolar → loď; naložená loď → oceán.\n9. Po přistání dej připlouvající loď do amerického přístavu.\n10. Koncový obraz: Jáchymov, původní tolar a zelený doláč. Výroba už neběží.\n\nVe Studiu použij Default, nebo v Manual posouvej Tick. Reset vrací původní stav.",
+			"itemUids": [],
+			"resourceUids": [],
+			"createdAtMs": 1793052145707,
+			"updatedAtMs": 1793053093950
+		},
+		"memory--o221ba08tb-52": {
+			"content": "# Ověření prototypu\n\nNativní Studio, vlastní port 32419 a oddělená data .out/jachymov/native. Engine sestaven z b1f7babbf. Přes MCP prošel celý řetězec od čistého startu do dolaru, opačný směr merge bez spotřeby, jednorázový nález a limity zásob. Ověřeno i zrušení skutečně běžícího tavení: spotřebovaná ruda se nevrátí, důl dodá novou a další pokus normálně uspěje. Nezávislá strukturální revize nenašla P1/P2 ani softlock.\n\nNejde o napojení na landing, produkční publikaci ani ověření finální landing kompozice. Notes jsou pouze pro Studio a do Build se nepřibalují.",
+			"itemUids": [],
+			"resourceUids": [],
+			"createdAtMs": 1793052208780,
+			"updatedAtMs": 1793052208780
+		},
+		"memory--o221ba08tb-51": {
+			"content": "# Historie a záměrná zkratka\n\nMěsto je Joachimsthal; Joachimsthaler označuje minci. Těžiště je původ jména: Joachimsthaler → Thaler/Taler → nizozemské daalder a anglické dollar. Pozdější americký dolar navazuje bezprostředně na španělský stříbrný dolar. Plavba zhušťuje několik staletí obchodu; neprohlašuje, že konkrétní jáchymovská mince přímo založila americkou měnu. Finální zelená bankovka je úmyslné vizuální rozlišení od stříbrného tolaru. Uran je mimo rozsah.\n\nZdroje: https://www.mestojachymov.cz/mesto/historie-mesta/ ; https://www.cnb.cz/cs/cnb-news/tiskove-zpravy/Stribrna-mince-k-500.-vyroci-jachymovskych-tolaru ; https://www.bankofcanadamuseum.ca/collection/artefact/view/1966.0098.00973.000/german-states-joseph-ii-holy-roman-emperor-1-thaler-1768 ; https://www.usmint.gov/learn/coins-and-medals/circulating-coins/dollar-coins",
+			"itemUids": [],
+			"resourceUids": [],
+			"createdAtMs": 1793052146271,
+			"updatedAtMs": 1793052146271
+		}
+	}
 }
