@@ -140,11 +140,11 @@ const mountFn = (
 		});
 		canvas.dispatchEvent(event);
 	};
-	const wheelFn = () =>
+	const wheelFn = (clientX = 320, clientY = 240) =>
 		canvas.dispatchEvent(
 			new WheelEvent("wheel", {
-				clientX: 320,
-				clientY: 240,
+				clientX,
+				clientY,
 				deltaY: -200,
 				cancelable: true,
 			}),
@@ -407,7 +407,7 @@ it("retargets size fitting from the live camera and retires callbacks on close",
 	expect(mounted.stage.scale.x).toBe(liveScale);
 });
 
-it("uses the application's native mapping for rotated pan, zoom, hover and edge navigation", () => {
+it("uses the application's native mapping for combined rotated pan/zoom, hover and edge navigation", () => {
 	const mounted = mountFn(
 		[
 			mainLayout,
@@ -428,18 +428,68 @@ it("uses the application's native mapping for rotated pan, zoom, hover and edge 
 	});
 	expect(zoomed.x).toBeCloseTo(anchor.x);
 	expect(zoomed.y).toBeCloseTo(anchor.y);
-	const before = {
+	const panStates: unknown[] = [];
+	mounted.canvas.addEventListener(BoardPanEvent, (event) => {
+		if (event instanceof CustomEvent) panStates.push(event.detail);
+	});
+	mounted.pointerFn("pointerdown", 100, 100, 2, 2);
+	const pressedPointer = {
+		x: 60,
+		y: 920,
+	};
+	const pressedAnchor = mounted.stage.toLocal(pressedPointer);
+	const pressedScale = mounted.stage.scale.x;
+	mounted.wheelFn(100, 100);
+	expect(mounted.stage.scale.x).toBeGreaterThan(pressedScale);
+	const pressedZoomed = mounted.stage.toLocal(pressedPointer);
+	expect(pressedZoomed.x).toBeCloseTo(pressedAnchor.x);
+	expect(pressedZoomed.y).toBeCloseTo(pressedAnchor.y);
+	expect(mounted.canvas.hasPointerCapture(1)).toBe(true);
+	expect(mounted.blockFn).toHaveBeenLastCalledWith(false);
+	expect(panStates).toEqual([]);
+	const beforePan = {
 		x: mounted.stage.x,
 		y: mounted.stage.y,
 	};
-	mounted.pointerFn("pointerdown", 100, 100);
-	mounted.pointerFn("pointermove", 150, 120);
-	mounted.pointerFn("pointerup", 170, 120);
-	expect(mounted.stage.x).toBeCloseTo(before.x + 20);
-	expect(mounted.stage.y).toBeCloseTo(before.y - 70);
-	expect(mounted.refreshHoverAtFn).toHaveBeenLastCalledWith({
+	mounted.pointerFn("pointermove", 150, 120, 2, 2);
+	expect(mounted.stage.x).toBeCloseTo(beforePan.x + 20);
+	expect(mounted.stage.y).toBeCloseTo(beforePan.y - 50);
+	const panPointer = {
 		x: 80,
-		y: 850,
+		y: 870,
+	};
+	const panAnchor = mounted.stage.toLocal(panPointer);
+	const panScale = mounted.stage.scale.x;
+	mounted.wheelFn(150, 120);
+	expect(mounted.stage.scale.x).toBeGreaterThan(panScale);
+	const panZoomed = mounted.stage.toLocal(panPointer);
+	expect(panZoomed.x).toBeCloseTo(panAnchor.x);
+	expect(panZoomed.y).toBeCloseTo(panAnchor.y);
+	expect(mounted.canvas.hasPointerCapture(1)).toBe(true);
+	expect(mounted.blockFn).toHaveBeenLastCalledWith(true);
+	expect(panStates).toEqual([
+		true,
+	]);
+	const afterZoom = {
+		x: mounted.stage.x,
+		y: mounted.stage.y,
+	};
+	mounted.pointerFn("pointermove", 170, 140, 2, 2);
+	expect(mounted.stage.x).toBeCloseTo(afterZoom.x + 20);
+	expect(mounted.stage.y).toBeCloseTo(afterZoom.y - 20);
+	expect(mounted.canvas.hasPointerCapture(1)).toBe(true);
+	mounted.pointerFn("pointerup", 190, 160, 2, 0);
+	expect(mounted.stage.x).toBeCloseTo(afterZoom.x + 40);
+	expect(mounted.stage.y).toBeCloseTo(afterZoom.y - 40);
+	expect(mounted.canvas.hasPointerCapture(1)).toBe(false);
+	expect(mounted.blockFn).toHaveBeenLastCalledWith(false);
+	expect(panStates).toEqual([
+		true,
+		false,
+	]);
+	expect(mounted.refreshHoverAtFn).toHaveBeenLastCalledWith({
+		x: 120,
+		y: 830,
 	});
 	mounted.stage.scale.set(1);
 	mounted.stage.position.set(0, 0);

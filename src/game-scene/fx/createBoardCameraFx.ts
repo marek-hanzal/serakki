@@ -336,7 +336,6 @@ export const createBoardCameraFx = Effect.fn("createBoardCameraFx")(function* ({
 		stopFitFn();
 		stopEdgePanFn();
 		event.preventDefault();
-		if (pan !== null) return;
 		const pointer = readCanvasPointFn(event.clientX, event.clientY);
 		if (pointer === null) return;
 		const { x, y } = pointer;
