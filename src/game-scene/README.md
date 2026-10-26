@@ -114,18 +114,59 @@ Pointer visibility uses shell viewport bounds. Inside those bounds, native `elem
 
 The Wait image alone uses a placement wrapper: its translation preserves the click hotspot while the image rotates around that authored point. The wrapper owns the shared shadow so its offset remains downward. CSS holds and flips the whole artwork by 180 degrees in a 2.4-second cycle; selection and anchor visibility control play/pause. Opacity remains on the image, preserving its current angle during the ordinary cursor crossfade.
 
-The Board uses fixed 512 px world cells. The camera supports wheel and pinch zoom anchored at the
-pointer, right drag pan, WASD pan and edge pan while dragging,
-`0` to fit, and resize that preserves the viewed center. Wheel and pinch zoom remain anchored at
-the pointer during a right drag. Engine preview owns drop validity; Pixi hit testing supplies
-coordinates and the exact canonical target. Hover feedback never changes
-hit geometry or admission. Hover grows only the tile art and yields smoothly to drag,
-blocked interaction and canonical travel. Pointer-anchored zoom preserves both hover and
-an active item drag. WASD moves at 1200 screen pixels per second with normalized diagonals,
-independently of zoom, and takes priority over edge navigation through the same demand-frame
-owner. It remains available while holding an Item and zooming. Key release removes that direction;
-opposite directions cancel. Text focus, Ctrl/Alt/Meta, overlay blocking, cancellation and teardown
-retire held keys. Repeated keydown cannot restart a retired key without a fresh press.
+The Board uses fixed 512 px world cells. The camera supports pointer-anchored wheel/pinch zoom,
+right drag, WASD, edge navigation, `0` to fit, and resize that preserves the viewed center.
+Wheel zoom remains available during a right drag. Engine preview owns drop validity; camera
+changes reproject hover and the held Item through the existing pointer owner after applying the
+complete transform. Hover feedback never changes hit geometry or command admission.
+
+WASD and external direction share one current camera intent and one demand-frame owner. Pan
+intensity retains its magnitude below one and is radially limited above one without changing
+direction; full speed is 1200 canvas pixels per second, independently of zoom. Positive `x`
+looks right and positive `y` looks down. WASD supplies full-speed digital directions with
+normalized diagonals. Opposing held keys retain keyboard ownership at rest. Text focus,
+Ctrl/Alt/Meta, blocking, cancellation and teardown retire all movement and zoom intent. Key
+repeat cannot restart a retired key without a fresh press.
+
+External directing dispatches [`CameraEvent`](constant/CameraEvent.ts), named **`camera`**, on
+the exact live `[data-ui="PixiBoardSurface"] canvas. Its detail is a strict
+[`CameraCommandSchema`](schema/CameraCommandSchema.ts) command or `null`:
+
+| Detail | Meaning |
+| --- | --- |
+| `{ kind: "move", x, y, zoom, anchor }` | Continuous pan and zoom rates. Omitted rates become zero; omitted anchor is the canvas center. Every command replaces the complete previous intent. |
+| `{ kind: "pose", x, y, zoom }` | Immediately put the selected Board-relative point at the center of the viewport, at the exact absolute scale. Both position axes are `0..1`: `0.5` is 50% of the combined Board bounds. Scale must be `0.08..1.65`; invalid framing is ignored atomically. |
+| `{ kind: "fit" }` | Immediately fit the complete Board using the ordinary camera fit. |
+| `null` | Release external ownership to ordinary navigation. |
+
+Continuous zoom is independently limited to `-1..1`: full positive input doubles scale per
+second, full negative input halves it. Wheel and continuous zoom use the same anchor-preserving
+geometry and scale limits `0.08..1.65`. The optional anchor is in normalized canvas coordinates
+`0..1` and does not move the mouse. Each frame applies anchored zoom first, then pan in canvas
+pixels, and refreshes the held pointer once. Zoom-only motion still runs when translation is
+unchanged. A zoom intent at its limit sleeps; wheel movement back inside the range restarts it.
+
+`{ kind: "move" }` holds the camera completely still, suppressing edge pan without keeping a
+frame loop alive. Pose and fit also retain external ownership at rest. Held WASD takes priority;
+external samples received during that time are discarded, and releasing keys never resumes an
+old external command. A fresh command may take control again. Right-button camera press also
+retires external intent; wheel zoom can accompany an external movement. The external port
+admits new commands only in a focused, visible document with no text editor focused or manual
+camera gesture active. The ordinary camera blocker also covers menus and Board transitions.
+Invalid commands leave the current view and intent unchanged.
+
+```js
+const canvas = document.querySelector('[data-ui="PixiBoardSurface"] canvas');
+const cameraFn = (detail) => canvas.dispatchEvent(new CustomEvent("camera", { detail }));
+cameraFn({ kind: "pose", x: 0.7, y: 0.3, zoom: 0.8 }); // Center on 70% across, 30% down.
+cameraFn({ kind: "move", x: 0.3, y: -0.4, zoom: 0.2, anchor: { x: 0.6, y: 0.4 } });
+cameraFn({ kind: "move" }); // Hold the complete view still.
+cameraFn({ kind: "fit" }); // Restore whole-Board framing.
+cameraFn(null); // Release in the directing caller's finally/stop path.
+```
+
+The director supplies the per-frame direction/speed envelope for easing and curves. The camera
+adds no inertia, recording, global control object, gamepad polling or Engine state.
 
 With cheats enabled, Backspace or Delete removes the actively dragged Item through the Cheat
 command. Text editing, Ctrl/Alt/Meta, key repeat and an ordinary press never admit removal.

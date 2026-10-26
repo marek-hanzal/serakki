@@ -1,5 +1,6 @@
 import { BoardPanEvent } from "~/game-scene/constant/BoardPanEvent";
 import { BoardEdgePanEvent } from "~/game-scene/constant/BoardEdgePanEvent";
+import { CameraEvent } from "~/game-scene/constant/CameraEvent";
 // @vitest-environment jsdom
 
 import { Cause, Clock, Effect, Exit } from "effect";
@@ -40,6 +41,7 @@ const mountFn = (
 ) => {
 	const canvas = document.createElement("canvas");
 	document.body.append(canvas);
+	const focusFn = vi.spyOn(document, "hasFocus").mockReturnValue(true);
 	let captured: number | null = null;
 	canvas.setPointerCapture = (id) => {
 		captured = id;
@@ -161,16 +163,23 @@ const mountFn = (
 		});
 		canvas.dispatchEvent(event);
 	};
-	const wheelFn = (clientX = 320, clientY = 240) =>
+	const wheelFn = (clientX = 320, clientY = 240, deltaY = -200) =>
 		canvas.dispatchEvent(
 			new WheelEvent("wheel", {
 				clientX,
 				clientY,
-				deltaY: -200,
+				deltaY,
 				cancelable: true,
 			}),
 		);
 	return {
+		focusFn,
+		inputFn: (detail: unknown) =>
+			canvas.dispatchEvent(
+				new CustomEvent<unknown>(CameraEvent, {
+					detail,
+				}),
+			),
 		tweens,
 		stopTweenFn,
 		camera,
@@ -465,6 +474,11 @@ it("retires held camera keys on overlays, blur, text focus and close without rep
 	keyFn("keydown", "w");
 	expect(mounted.edgeFrames.size).toBe(1);
 	Effect.runSync(mounted.camera.setInteractionBlockedFx(true));
+	mounted.inputFn({
+		kind: "move",
+		x: 0.5,
+		y: 0,
+	});
 	expect(mounted.edgeFrames.size).toBe(0);
 	expect(keyFn("keydown", "d").defaultPrevented).toBe(false);
 	Effect.runSync(mounted.camera.setInteractionBlockedFx(false));
@@ -474,14 +488,26 @@ it("retires held camera keys on overlays, blur, text focus and close without rep
 	expect(mounted.edgeFrames.size).toBe(0);
 	keyFn("keydown", "w");
 	window.dispatchEvent(new Event("blur"));
+	mounted.focusFn.mockReturnValue(false);
+	mounted.inputFn({
+		kind: "move",
+		x: 0.5,
+		y: 0,
+	});
 	keyFn("keydown", "w", {
 		repeat: true,
 	});
 	expect(mounted.edgeFrames.size).toBe(0);
+	mounted.focusFn.mockReturnValue(true);
 	keyFn("keydown", "w");
 	const input = document.createElement("input");
 	document.body.append(input);
 	input.focus();
+	mounted.inputFn({
+		kind: "move",
+		x: 0.5,
+		y: 0,
+	});
 	expect(mounted.edgeFrames.size).toBe(0);
 	const typing = new KeyboardEvent("keydown", {
 		key: "d",
@@ -509,12 +535,360 @@ it("retires held camera keys on overlays, blur, text focus and close without rep
 		y: mounted.stage.y,
 	};
 	pendingFrameFn();
+	mounted.inputFn({
+		kind: "move",
+		x: 0.5,
+		y: 0,
+	});
 	keyFn("keydown", "w");
 	expect(mounted.edgeFrames.size).toBe(0);
 	expect({
 		x: mounted.stage.x,
 		y: mounted.stage.y,
 	}).toEqual(position);
+});
+
+it("preserves analog intensity and arbitrary direction while capping speed and refreshing a held item through zoom", () => {
+	const mounted = mountFn([
+		mainLayout,
+	]);
+	mounted.stage.scale.set(1);
+	mounted.stage.position.set(0, 0);
+	mounted.pointerFn("pointerdown", 520, 440, 0, 1);
+	mounted.pointerFn("pointermove", 540, 440, 0, 1);
+	mounted.inputFn({
+		kind: "move",
+		x: 0.3,
+		y: -0.4,
+	});
+	mounted.frameFn(10);
+	expect(mounted.stage.x).toBeCloseTo(-3.6);
+	expect(mounted.stage.y).toBeCloseTo(4.8);
+	mounted.inputFn({
+		kind: "move",
+		x: 0.05,
+		y: -0.2,
+	});
+	mounted.frameFn(20);
+	expect(mounted.stage.x).toBeCloseTo(-4.8);
+	expect(mounted.stage.y).toBeCloseTo(9.6);
+	const beforeClamp = {
+		x: mounted.stage.x,
+		y: mounted.stage.y,
+	};
+	mounted.inputFn({
+		kind: "move",
+		x: 1,
+		y: 1,
+	});
+	mounted.frameFn(10);
+	expect(mounted.stage.x).toBeCloseTo(beforeClamp.x - 12 / Math.SQRT2);
+	expect(mounted.stage.y).toBeCloseTo(beforeClamp.y - 12 / Math.SQRT2);
+	mounted.inputFn({
+		kind: "move",
+		x: Number.MAX_VALUE,
+		y: Number.MAX_VALUE,
+	});
+	mounted.frameFn(10);
+	expect(mounted.stage.x).toBeCloseTo(beforeClamp.x - 24 / Math.SQRT2);
+	expect(mounted.stage.y).toBeCloseTo(beforeClamp.y - 24 / Math.SQRT2);
+	mounted.inputFn({
+		kind: "move",
+		x: 0.5,
+		y: -0.25,
+	});
+	const anchor = mounted.stage.toLocal({
+		x: 600,
+		y: 400,
+	});
+	mounted.wheelFn(620, 440);
+	const zoomed = mounted.stage.toLocal({
+		x: 600,
+		y: 400,
+	});
+	expect(zoomed.x).toBeCloseTo(anchor.x);
+	expect(zoomed.y).toBeCloseTo(anchor.y);
+	const afterZoom = {
+		x: mounted.stage.x,
+		y: mounted.stage.y,
+	};
+	mounted.frameFn(10);
+	expect(mounted.stage.x).toBeCloseTo(afterZoom.x - 6);
+	expect(mounted.stage.y).toBeCloseTo(afterZoom.y + 3);
+	expect(mounted.refreshPointerFn).toHaveBeenLastCalledWith({
+		pointerId: 1,
+		x: 600,
+		y: 400,
+	});
+	const origin = {
+		x: 250,
+		y: 600,
+	};
+	const worldAnchor = mounted.stage.toLocal(origin);
+	const beforeZoom = {
+		x: mounted.stage.x,
+		y: mounted.stage.y,
+		scale: mounted.stage.scale.x,
+	};
+	mounted.inputFn({
+		kind: "move",
+		x: 0.2,
+		zoom: -0.5,
+		anchor: {
+			x: 0.25,
+			y: 0.75,
+		},
+	});
+	mounted.frameFn(40);
+	const ratio = 2 ** -0.02;
+	expect(mounted.stage.scale.x).toBeCloseTo(beforeZoom.scale * ratio);
+	expect(mounted.stage.x).toBeCloseTo(origin.x - (origin.x - beforeZoom.x) * ratio - 9.6);
+	expect(mounted.stage.y).toBeCloseTo(origin.y - (origin.y - beforeZoom.y) * ratio);
+	const anchored = mounted.stage.toLocal({
+		x: origin.x - 9.6,
+		y: origin.y,
+	});
+	expect(anchored.x).toBeCloseTo(worldAnchor.x);
+	expect(anchored.y).toBeCloseTo(worldAnchor.y);
+	expect(mounted.refreshPointerFn).toHaveBeenLastCalledWith({
+		pointerId: 1,
+		x: 600,
+		y: 400,
+	});
+	mounted.stage.position.set(0, 0);
+	mounted.inputFn({
+		kind: "move",
+		zoom: -1,
+		anchor: {
+			x: 0,
+			y: 0,
+		},
+	});
+	const scaleOnly = mounted.stage.scale.x;
+	mounted.frameFn(40);
+	expect(mounted.stage.x).toBe(0);
+	expect(mounted.stage.y).toBe(0);
+	expect(mounted.stage.scale.x).toBeCloseTo(scaleOnly * 2 ** -0.04);
+	mounted.inputFn({
+		kind: "move",
+		x: 0,
+		y: 0,
+	});
+	expect(mounted.edgeFrames.size).toBe(0);
+	expect(mounted.cancelFn).not.toHaveBeenCalled();
+	expect(mounted.blockFn).not.toHaveBeenCalledWith(true);
+});
+
+it("arbitrates external, keyboard and edge input without stale motion or invalid samples claiming the camera", () => {
+	const mounted = mountFn([
+		mainLayout,
+	]);
+	mounted.stage.scale.set(1);
+	mounted.stage.position.set(0, 0);
+	mounted.pointerFn("pointermove", 1010, 440, 0);
+	expect(mounted.edgeFrames.size).toBe(1);
+	mounted.inputFn({
+		kind: "move",
+		x: 0,
+		y: 0,
+	});
+	mounted.pointerFn("pointermove", 1010, 440, 0);
+	mounted.frameFn(10);
+	expect(mounted.stage.x).toBe(0);
+	expect(mounted.edgeFrames.size).toBe(0);
+	mounted.inputFn(null);
+	mounted.frameFn(10);
+	expect(mounted.stage.x).toBeLessThan(0);
+	mounted.inputFn({
+		kind: "move",
+		x: 0.1,
+		y: 0,
+	});
+	mounted.inputFn({
+		kind: "move",
+		x: Number.NaN,
+		y: 0,
+	});
+	mounted.inputFn({
+		kind: "move",
+		x: 0,
+		y: Number.POSITIVE_INFINITY,
+	});
+	mounted.inputFn({
+		kind: "move",
+		x: 0,
+		y: 0,
+		extra: true,
+	});
+	mounted.canvas.dispatchEvent(new Event(CameraEvent));
+	const beforeInvalid = mounted.stage.x;
+	mounted.frameFn(10);
+	expect(mounted.stage.x).toBeCloseTo(beforeInvalid - 1.2);
+	mounted.pointerFn("pointermove", 540, 440, 0);
+	keyFn("keydown", "w");
+	keyFn("keydown", "s");
+	mounted.inputFn({
+		kind: "move",
+		x: 1,
+		y: 0,
+	});
+	expect(mounted.edgeFrames.size).toBe(0);
+	keyFn("keyup", "w");
+	const beforeKeyboard = {
+		x: mounted.stage.x,
+		y: mounted.stage.y,
+	};
+	mounted.frameFn(10);
+	expect(mounted.stage.x).toBeCloseTo(beforeKeyboard.x);
+	expect(mounted.stage.y).toBeCloseTo(beforeKeyboard.y - 12);
+	keyFn("keyup", "s");
+	expect(mounted.edgeFrames.size).toBe(0);
+	mounted.inputFn({
+		kind: "move",
+		x: 0.5,
+		y: 0,
+	});
+	Effect.runSync(mounted.camera.setInteractionBlockedFx(true));
+	mounted.inputFn({
+		kind: "move",
+		x: 1,
+		y: 0,
+	});
+	Effect.runSync(mounted.camera.setInteractionBlockedFx(false));
+	expect(mounted.edgeFrames.size).toBe(0);
+	mounted.inputFn({
+		kind: "move",
+		x: 0.5,
+		y: 0,
+	});
+	window.dispatchEvent(new Event("blur"));
+	expect(mounted.edgeFrames.size).toBe(0);
+	mounted.inputFn({
+		kind: "move",
+		x: 0.5,
+		y: 0,
+	});
+	mounted.pointerFn("pointerdown", 100, 100, 2, 2);
+	mounted.inputFn({
+		kind: "move",
+		x: 1,
+		y: 0,
+	});
+	mounted.pointerFn("pointermove", 150, 120, 2, 2);
+	mounted.pointerFn("pointerup", 150, 120, 2, 0);
+	expect(mounted.edgeFrames.size).toBe(0);
+	mounted.stage.scale.set(1.65);
+	mounted.inputFn({
+		kind: "move",
+		zoom: 1,
+	});
+	expect(mounted.edgeFrames.size).toBe(0);
+	mounted.wheelFn(520, 440, 200);
+	const insideLimit = mounted.stage.scale.x;
+	expect(insideLimit).toBeLessThan(1.65);
+	expect(mounted.edgeFrames.size).toBe(1);
+	mounted.frameFn(10);
+	expect(mounted.stage.scale.x).toBeGreaterThan(insideLimit);
+	mounted.stage.scale.set(0.08);
+	mounted.inputFn({
+		kind: "move",
+		zoom: -1,
+	});
+	expect(mounted.edgeFrames.size).toBe(0);
+});
+
+it("sets a Board-relative absolute view and fits while preserving the held Item and rejecting invalid framing atomically", () => {
+	const mounted = mountFn([
+		mainLayout,
+	]);
+	const fitted = {
+		x: mounted.stage.x,
+		y: mounted.stage.y,
+		scale: mounted.stage.scale.x,
+	};
+	mounted.pointerFn("pointerdown", 520, 440, 0, 1);
+	mounted.pointerFn("pointermove", 540, 440, 0, 1);
+	mounted.inputFn({
+		kind: "move",
+		x: 0.5,
+		zoom: 0.5,
+	});
+	mounted.inputFn({
+		kind: "pose",
+		x: 0.7,
+		y: 0.3,
+		zoom: 0.8,
+	});
+	expect(mounted.edgeFrames.size).toBe(0);
+	const center = mounted.stage.toLocal({
+		x: 500,
+		y: 400,
+	});
+	expect(center.x).toBeCloseTo(mainLayout.x + mainLayout.width * 0.7);
+	expect(center.y).toBeCloseTo(mainLayout.y + mainLayout.height * 0.3);
+	expect(mounted.stage.scale.x).toBe(0.8);
+	expect(mounted.refreshPointerFn).toHaveBeenLastCalledWith({
+		pointerId: 1,
+		x: 520,
+		y: 400,
+	});
+	const posed = {
+		x: mounted.stage.x,
+		y: mounted.stage.y,
+		scale: mounted.stage.scale.x,
+	};
+	mounted.inputFn({
+		kind: "pose",
+		x: 0.9,
+		y: 0.9,
+		zoom: 99,
+	});
+	expect({
+		x: mounted.stage.x,
+		y: mounted.stage.y,
+		scale: mounted.stage.scale.x,
+	}).toEqual(posed);
+	keyFn("keydown", "w");
+	mounted.inputFn({
+		kind: "pose",
+		x: 0.1,
+		y: 0.1,
+		zoom: 1,
+	});
+	mounted.inputFn({
+		kind: "fit",
+	});
+	expect({
+		x: mounted.stage.x,
+		y: mounted.stage.y,
+		scale: mounted.stage.scale.x,
+	}).toEqual(posed);
+	keyFn("keyup", "w");
+	mounted.inputFn({
+		kind: "fit",
+	});
+	expect({
+		x: mounted.stage.x,
+		y: mounted.stage.y,
+		scale: mounted.stage.scale.x,
+	}).toEqual(fitted);
+	expect(mounted.edgeFrames.size).toBe(0);
+	expect(mounted.cancelFn).not.toHaveBeenCalled();
+	mounted.screen.width = 1200;
+	mounted.screen.height = 900;
+	mounted.resizeFn();
+	mounted.inputFn({
+		kind: "pose",
+		x: 0.7,
+		y: 0.3,
+		zoom: 0.8,
+	});
+	const resizedCenter = mounted.stage.toLocal({
+		x: 600,
+		y: 450,
+	});
+	expect(resizedCenter.x).toBeCloseTo(center.x);
+	expect(resizedCenter.y).toBeCloseTo(center.y);
 });
 
 it("retargets size fitting from the live camera and retires callbacks on close", () => {
