@@ -1,3 +1,4 @@
+import { ModalStyle } from "~/ui/constant/ModalStyle";
 import type { ReactNode } from "react";
 
 export namespace StudioPageHelp {
@@ -43,7 +44,7 @@ const StudioPageHelpDialog = ({
 			animate={{
 				opacity: 1,
 			}}
-			className="fixed inset-0 z-[100] grid place-items-center bg-overlay/95 p-[var(--ak-viewport-padding)]"
+			className={`fixed inset-0 z-[100] grid place-items-center ${ModalStyle.backdrop} p-[var(--ak-viewport-padding)]`}
 			data-ui="StudioPageHelpBackdrop"
 			data-ui-overlay-layer="modal"
 			ref={focus.overlayRef}
@@ -64,7 +65,7 @@ const StudioPageHelpDialog = ({
 				animate={{
 					opacity: 1,
 				}}
-				className="grid max-h-[calc(100dvh-3rem)] w-full max-w-3xl grid-rows-[auto_minmax(0,1fr)] rounded-2xl border border-line-strong bg-modal p-6 text-foreground shadow-2xl"
+				className={`${ModalStyle.panel} grid max-h-[calc(100dvh-3rem)] w-full max-w-3xl grid-rows-[auto_minmax(0,1fr)] p-[var(--ak-modal-padding)]`}
 				data-ui="StudioPageHelpDialog"
 				exit={{
 					opacity: 0,

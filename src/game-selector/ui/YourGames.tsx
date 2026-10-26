@@ -1,4 +1,5 @@
 import { useGameTranslation } from "~/game-language/ui/useGameTranslation";
+import { ModalStyle } from "~/ui/constant/ModalStyle";
 import { Markdown } from "~/ui/ui/Markdown";
 import { useMatchRoute } from "@tanstack/react-router";
 import {
@@ -45,7 +46,7 @@ const GameCatalogPanel = ({
 	const { translate } = useGameTranslation();
 	return (
 		<section
-			className="absolute inset-x-0 top-0 bottom-14 flex min-h-0 flex-col rounded-4xl border border-line bg-surface p-[var(--ak-panel-padding)] shadow-panel transition-[translate,scale,background-color] duration-[300ms,300ms,180ms] ease-[ease] data-[ui-active=true]:z-2 data-[ui-active=false]:z-1 data-[ui-active=false]:translate-y-14 data-[ui-active=false]:scale-x-96 data-[ui-active=false]:p-0 data-[ui-active=false]:hover:translate-y-13 data-[ui-active=false]:hover:scale-x-97 data-[ui-active=false]:hover:bg-surface-raised"
+			className={`${ModalStyle.panel} absolute inset-x-0 top-0 bottom-14 flex min-h-0 flex-col p-[var(--ak-panel-padding)] transition-[translate,scale,background-color] duration-[300ms,300ms,180ms] ease-[ease] data-[ui-active=true]:z-2 data-[ui-active=false]:z-1 data-[ui-active=false]:translate-y-14 data-[ui-active=false]:scale-x-96 data-[ui-active=false]:p-0 data-[ui-active=false]:hover:translate-y-13 data-[ui-active=false]:hover:scale-x-97 data-[ui-active=false]:hover:bg-surface-raised`}
 			{...readDataUiFn({
 				dataUi: "YourGamesPanel",
 				state: {

@@ -5,6 +5,8 @@
 	--color-surface: var(--ak-surface);
 	--color-surface-raised: var(--ak-surface-raised);
 	--color-modal: var(--ak-modal);
+	--color-modal-frame: var(--ak-modal-frame);
+	--color-modal-backdrop: var(--ak-modal-backdrop);
 	--color-selection: var(--ak-selection);
 	--color-selection-hover: var(--ak-selection-hover);
 	--color-foreground: var(--ak-foreground);
@@ -57,6 +59,7 @@
 		0 8px 10px -6px color-mix(in srgb, var(--ak-shadow-color) 10%, transparent);
 	--shadow-2xl: 0 25px 50px -12px color-mix(in srgb, var(--ak-shadow-color) 25%, transparent);
 	--shadow-panel: 0 1.5rem 3rem color-mix(in srgb, var(--ak-overlay) 33%, transparent);
+	--shadow-modal: var(--ak-modal-shadow);
 	--shadow-raised-action:
 		0 0.375rem 0 color-mix(in srgb, var(--ak-accent) 65%, var(--ak-canvas)),
 		0 1rem 1.5rem -1rem color-mix(in srgb, var(--ak-accent) 20%, transparent);
@@ -73,6 +76,7 @@
 	--radius-2xl: var(--ak-radius-2xl);
 	--radius-3xl: var(--ak-radius-3xl);
 	--radius-4xl: var(--ak-radius-4xl);
+	--radius-modal: var(--ak-modal-radius);
 	--radius-raised-action: var(--ak-radius-4xl) var(--ak-radius-4xl) calc(var(--ak-radius-4xl) * 2)
 		var(--ak-radius-4xl);
 }
@@ -117,6 +121,17 @@
 	--ak-overlay: #090611;
 	--ak-shadow-color: var(--ak-overlay);
 	--ak-overlay-foreground: #fff9ff;
+
+	--ak-modal-border-width: 2px;
+	--ak-modal-frame: color-mix(in srgb, var(--ak-overlay) 85%, black);
+	--ak-modal-radius: 1rem;
+	--ak-modal-padding: 1.5rem;
+	--ak-menu-action-gap: 1.25rem;
+	--ak-modal-backdrop: color-mix(in srgb, var(--ak-overlay) 72%, transparent);
+	--ak-modal-shadow:
+		0 2rem 5rem -1rem color-mix(in srgb, var(--ak-overlay) 82%, transparent),
+		0 0.75rem 1.5rem -0.5rem color-mix(in srgb, var(--ak-overlay) 90%, transparent),
+		inset 0 1px 0 color-mix(in srgb, var(--ak-foreground) 5%, transparent);
 
 	--ak-radius-xs: 0.0625rem;
 	--ak-radius-sm: 0.125rem;

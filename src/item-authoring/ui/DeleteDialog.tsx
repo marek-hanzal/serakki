@@ -1,3 +1,4 @@
+import { ModalStyle } from "~/ui/constant/ModalStyle";
 import { Markdown } from "~/ui/ui/Markdown";
 import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
 import { Overlay } from "~/ui/ui/Overlay";
@@ -80,7 +81,7 @@ export const DeleteDialog = ({
 			}}
 		>
 			<div
-				className="w-full max-w-2xl rounded-2xl border border-line-strong bg-modal p-6 text-foreground shadow-2xl"
+				className={`${ModalStyle.panel} w-full max-w-2xl p-[var(--ak-modal-padding)]`}
 				data-ui="StudioItemDeleteDialog"
 			>
 				<h2 className="text-lg font-semibold">

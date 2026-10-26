@@ -1,3 +1,4 @@
+import { ModalStyle } from "~/ui/constant/ModalStyle";
 import { useStudioAudioResourceDetailController } from "~/audio-authoring/ui/useStudioAudioResourceDetailController";
 import { useStudioEntry } from "~/studio-entry/ui/useStudioEntry";
 import type { ProjectResourceSchema } from "~/project-authoring/schema/ProjectResourceSchema";
@@ -256,7 +257,7 @@ const StudioAudioResourceDelete = ({
 				<Overlay onCloseFn={controller.cancelFn}>
 					<div
 						data-ui="StudioAudioDeleteDialog"
-						className="grid w-full max-w-2xl gap-4 rounded-2xl border border-line-strong bg-modal p-6 text-foreground shadow-2xl"
+						className={`${ModalStyle.panel} grid w-full max-w-2xl gap-4 p-[var(--ak-modal-padding)]`}
 					>
 						<h2 className="text-lg font-semibold">
 							{assigned ? "Force delete audio?" : "Delete audio?"}

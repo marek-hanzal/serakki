@@ -1,3 +1,4 @@
+import { ModalStyle } from "~/ui/constant/ModalStyle";
 import { Markdown } from "~/ui/ui/Markdown";
 import { FilePlus2, Pencil, X } from "lucide-react";
 
@@ -19,7 +20,7 @@ export const ProjectIdDialogForm = (props: ProjectIdDialogFormProps) => {
 		<Overlay onCloseFn={controller.cancelFn}>
 			<form
 				ref={controller.formRef}
-				className="w-full max-w-md rounded-2xl border border-line-strong bg-modal p-6 text-foreground shadow-2xl"
+				className={`${ModalStyle.panel} w-full max-w-md p-[var(--ak-modal-padding)]`}
 				data-ui={
 					creating ? "StudioProjectCreateDialog" : "StudioProjectIdentityRenameDialog"
 				}

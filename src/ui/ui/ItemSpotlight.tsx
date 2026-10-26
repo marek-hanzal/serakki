@@ -1,3 +1,4 @@
+import { ModalStyle } from "~/ui/constant/ModalStyle";
 import { useMemo, type ReactNode } from "react";
 
 import { readDataUiFn } from "~/ui/fn/readDataUiFn";
@@ -87,7 +88,7 @@ export const ItemSpotlight = (props: ItemSpotlightProps) => {
 
 	return (
 		<div
-			className={`${backdropPositionClassName[props.placement]} inset-0 z-[80] grid cursor-default place-items-start overflow-hidden bg-overlay/75 p-[var(--ak-viewport-padding)] pt-[12vh] text-overlay-foreground`}
+			className={`${backdropPositionClassName[props.placement]} inset-0 z-[80] grid cursor-default place-items-start overflow-hidden ${ModalStyle.backdrop} p-[var(--ak-viewport-padding)] pt-[12vh] text-overlay-foreground`}
 			data-ui={`${props.dataUi}Backdrop`}
 			data-ui-cursor="back"
 			data-ui-cursor-scope={props.pending || controller.searchPending ? "wait" : undefined}
@@ -100,7 +101,7 @@ export const ItemSpotlight = (props: ItemSpotlightProps) => {
 			}}
 		>
 			<div
-				className="mx-auto grid w-[57rem] max-w-full gap-3 rounded-2xl border border-line-strong bg-modal p-4 text-foreground shadow-2xl"
+				className={`${ModalStyle.panel} mx-auto grid w-[57rem] max-w-full gap-3 p-4`}
 				data-ui={props.dataUi}
 				ref={controller.pickerRef}
 				onKeyDown={controller.onKeyDownFn}

@@ -1,3 +1,4 @@
+import { ModalStyle } from "~/ui/constant/ModalStyle";
 import { useGameTranslation } from "~/game-language/ui/useGameTranslation";
 import { match } from "ts-pattern";
 
@@ -35,7 +36,7 @@ export const Cheats = ({
 				dataUi="GameSceneBackdrop"
 			/>
 			<section
-				className="relative z-10 grid w-[34rem] max-w-full gap-6 rounded-2xl border border-line-strong bg-modal p-[var(--ak-panel-padding)] shadow-2xl"
+				className={`${ModalStyle.panel} relative z-10 grid w-[34rem] max-w-full gap-6 p-[var(--ak-panel-padding)]`}
 				data-ui="Cheats"
 			>
 				<header className="grid gap-2">

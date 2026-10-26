@@ -38,7 +38,7 @@ export const MainMenu = ({
 	});
 	return (
 		<nav
-			className="grid w-full gap-4 has-[.main-menu-continue]:mx-auto has-[.main-menu-continue]:max-w-84 [&_button]:border-line/30 [&_a]:border-line/30"
+			className="grid w-full gap-[var(--ak-menu-action-gap)] has-[.main-menu-continue]:mx-auto has-[.main-menu-continue]:max-w-84 [&_button]:border-line/30 [&_a]:border-line/30"
 			data-ui="MainMenu"
 		>
 			{controller.gameAvailable ? (

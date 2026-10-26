@@ -1,3 +1,4 @@
+import { ModalStyle } from "~/ui/constant/ModalStyle";
 import { Overlay } from "~/ui/ui/Overlay";
 import { PrimaryButton } from "~/ui/ui/PrimaryButton";
 
@@ -9,7 +10,7 @@ export const BrowserDirectoryPickerUnsupportedDialog = ({
 	<Overlay onCloseFn={onCloseFn}>
 		<div
 			data-ui="BrowserDirectoryPickerUnsupportedDialog"
-			className="w-full max-w-md rounded-2xl border border-line-strong bg-modal p-6 text-foreground shadow-2xl"
+			className={`${ModalStyle.panel} w-full max-w-md p-[var(--ak-modal-padding)]`}
 		>
 			<h2 className="text-lg font-semibold">This browser can’t save folders.</h2>
 			<p className="mt-2 text-sm leading-6 text-muted">Give it a go in Chrome or Edge.</p>

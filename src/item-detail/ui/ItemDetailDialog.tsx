@@ -1,3 +1,4 @@
+import { ModalStyle } from "~/ui/constant/ModalStyle";
 import { motion } from "motion/react";
 import { X } from "lucide-react";
 
@@ -37,7 +38,7 @@ export const ItemDetailDialog = ({ state }: useItemDetailMotion.Props) => {
 			: itemDetailTransition;
 	return (
 		<motion.div
-			className="absolute inset-0 z-[70] grid cursor-default place-items-center overflow-hidden bg-overlay/70 p-[var(--ak-viewport-padding)] text-overlay-foreground"
+			className={`absolute inset-0 z-[70] grid cursor-default place-items-center overflow-hidden ${ModalStyle.backdrop} p-[var(--ak-viewport-padding)] text-overlay-foreground`}
 			data-ui="ItemDetailBackdrop"
 			data-phase={state.phase}
 			data-ui-cursor={disabled ? "default" : "back"}
@@ -55,7 +56,7 @@ export const ItemDetailDialog = ({ state }: useItemDetailMotion.Props) => {
 		>
 			<motion.div
 				ref={focus.overlayRef}
-				className="relative flex h-[90%] max-h-full w-[90%] max-w-full cursor-default flex-col overflow-hidden rounded-2xl border border-line/50 bg-modal text-foreground shadow-[0_2rem_5rem_color-mix(in_srgb,var(--ak-overlay)_58%,transparent)]"
+				className={`${ModalStyle.panel} relative flex h-[90%] max-h-full w-[90%] max-w-full cursor-default flex-col overflow-hidden`}
 				data-ui="ItemDetailModal"
 				onContextMenu={(event) => {
 					event.preventDefault();

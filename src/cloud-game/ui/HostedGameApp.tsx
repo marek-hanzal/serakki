@@ -1,3 +1,4 @@
+import { ModalStyle } from "~/ui/constant/ModalStyle";
 import { useGameTranslation } from "~/game-language/ui/useGameTranslation";
 import { GameLanguageProvider } from "~/game-language/ui/GameLanguageProvider";
 import { GameFailure } from "~/cloud-game/ui/GameFailure";
@@ -71,7 +72,9 @@ const HostedGameSession = (props: useHostedGameController.Props & GameDocumentNa
 					className="grid size-full place-items-center bg-canvas text-foreground"
 					data-ui="HostedGameNewConfirmation"
 				>
-					<section className="grid w-[34rem] gap-4 rounded-2xl border border-line bg-modal p-6">
+					<section
+						className={`${ModalStyle.panel} grid w-[34rem] gap-4 p-[var(--ak-modal-padding)]`}
+					>
 						<h1 className="text-xl font-semibold">
 							{(language === "en" ? undefined : titleTranslations?.[language]) ??
 								title}

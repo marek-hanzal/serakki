@@ -12,6 +12,7 @@ import { LinkButton } from "~/ui/ui/LinkButton";
 import { Overlay } from "~/ui/ui/Overlay";
 import { PrimaryButton } from "~/ui/ui/PrimaryButton";
 import { Status } from "~/ui/ui/Status";
+import { ModalStyle } from "~/ui/constant/ModalStyle";
 
 interface MyStudioProjectDownloadProps {
 	readonly candidate: Extract<
@@ -78,31 +79,33 @@ export const MyStudioProjectDownload = ({
 			/>
 			{saver.state.type !== "failure" ? null : (
 				<Overlay onCloseFn={saver.closeFn}>
-					<Status
-						dataUi="MyStudioProjectDownloadFailure"
-						variant="flat"
-						size="large"
-						icon={TriangleAlert}
-						title="Your Serapack couldn’t be saved."
-						description={saver.state.message}
-						action={
-							<div className="flex items-center justify-center gap-5">
-								<PrimaryButton
-									data-action={`retry serapack download ${candidate.project.projectId}`}
-									className="gap-2"
-									onClick={saver.saveFn}
-								>
-									<RefreshCw className="size-4" /> Try again
-								</PrimaryButton>
-								<LinkButton
-									data-action="close serapack download"
-									onClick={saver.closeFn}
-								>
-									Back to workshop
-								</LinkButton>
-							</div>
-						}
-					/>
+					<div className={`${ModalStyle.panel} w-full max-w-xl`}>
+						<Status
+							dataUi="MyStudioProjectDownloadFailure"
+							variant="flat"
+							size="large"
+							icon={TriangleAlert}
+							title="Your Serapack couldn’t be saved."
+							description={saver.state.message}
+							action={
+								<div className="flex items-center justify-center gap-5">
+									<PrimaryButton
+										data-action={`retry serapack download ${candidate.project.projectId}`}
+										className="gap-2"
+										onClick={saver.saveFn}
+									>
+										<RefreshCw className="size-4" /> Try again
+									</PrimaryButton>
+									<LinkButton
+										data-action="close serapack download"
+										onClick={saver.closeFn}
+									>
+										Back to workshop
+									</LinkButton>
+								</div>
+							}
+						/>
+					</div>
 				</Overlay>
 			)}
 		</>

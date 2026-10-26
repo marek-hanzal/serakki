@@ -1,3 +1,4 @@
+import { ModalStyle } from "~/ui/constant/ModalStyle";
 import { FloatingPortal } from "@floating-ui/react";
 import { Check } from "lucide-react";
 import type { ButtonHTMLAttributes, ReactNode, Ref } from "react";
@@ -36,7 +37,7 @@ export const ActionMenu = ({ options, renderTriggerFn }: ActionMenuProps) => {
 				<FloatingPortal>
 					<div
 						ref={menuRefFn}
-						className="z-50 grid w-80 max-w-[calc(100vw-1rem)] gap-1 overflow-y-auto rounded-xl border border-control-border bg-surface p-1.5 shadow-2xl"
+						className={`${ModalStyle.panel} z-50 grid w-80 max-w-[calc(100vw-1rem)] gap-1 overflow-y-auto p-1.5`}
 						style={floatingStyles}
 						data-ui="ActionMenu"
 						{...getFloatingPropsFn()}

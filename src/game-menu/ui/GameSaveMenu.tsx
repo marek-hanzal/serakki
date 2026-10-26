@@ -9,6 +9,7 @@ import { artworkCardClassName } from "~/ui/constant/artworkCardClassName";
 import { readDataUiFn } from "~/ui/fn/readDataUiFn";
 import { ArtworkCardContent } from "~/ui/ui/ArtworkCardContent";
 import { Button } from "~/ui/ui/Button";
+import { ModalStyle } from "~/ui/constant/ModalStyle";
 import { useOverlayFocus } from "~/ui/ui/useOverlayFocus";
 
 const slots = [
@@ -73,7 +74,7 @@ export const GameSaveMenu = ({ game, onLoadFn, onCloseFn }: GameSaveMenuProps) =
 			}}
 		>
 			<motion.div
-				className="flex max-h-full w-full max-w-5xl flex-col overflow-hidden rounded-2xl border border-line-strong bg-modal text-foreground shadow-2xl"
+				className={`${ModalStyle.panel} flex max-h-full w-full max-w-5xl flex-col overflow-hidden`}
 				data-ui="GameSavePanel"
 				data-ui-cursor="default"
 				initial={{

@@ -1,3 +1,4 @@
+import { ModalStyle } from "~/ui/constant/ModalStyle";
 import { Save, X } from "lucide-react";
 
 import type { useStudioDraftSession } from "~/authoring-session/ui/useStudioDraftSession";
@@ -18,7 +19,7 @@ export const StudioDraftConflictDialog = ({
 		>
 			<div
 				data-ui="StudioDraftConflictDialog"
-				className="w-full max-w-md rounded-2xl border border-line-strong bg-modal p-6 text-foreground shadow-2xl"
+				className={`${ModalStyle.panel} w-full max-w-md p-[var(--ak-modal-padding)]`}
 			>
 				<h2 className="text-lg font-semibold">Changes were saved while you were editing</h2>
 				<p className="mt-2 text-sm leading-6 text-muted">

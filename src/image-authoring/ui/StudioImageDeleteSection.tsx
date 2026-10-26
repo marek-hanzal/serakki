@@ -1,3 +1,4 @@
+import { ModalStyle } from "~/ui/constant/ModalStyle";
 import { Markdown } from "~/ui/ui/Markdown";
 import { ShieldAlert, ShieldCheck } from "lucide-react";
 
@@ -85,7 +86,7 @@ export const StudioImageDeleteSection = ({
 			{controller.confirming ? (
 				<Overlay onCloseFn={controller.cancelFn}>
 					<div
-						className="w-full max-w-md rounded-2xl border border-line-strong bg-modal p-6 text-foreground shadow-2xl"
+						className={`${ModalStyle.panel} w-full max-w-md p-[var(--ak-modal-padding)]`}
 						data-ui="StudioImageDeleteDialog"
 					>
 						<h2 className="text-lg font-semibold">Delete image?</h2>

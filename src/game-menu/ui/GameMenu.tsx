@@ -2,6 +2,7 @@ import { useGameMenuActions } from "~/game-menu/ui/useGameMenuActions";
 import { match } from "ts-pattern";
 
 import type { Game } from "~/installed-game/type/Game";
+import { ModalStyle } from "~/ui/constant/ModalStyle";
 import { GameMenuDialog } from "~/game-menu/ui/GameMenuDialog";
 import { useGameMenuControl } from "~/game-menu/ui/useGameMenuControl";
 import type { GameMenuNavigation } from "~/game-menu/type/GameMenuNavigation";
@@ -25,7 +26,7 @@ export const GameMenu = ({
 			actions.notice === null ? null : (
 				<div
 					data-ui="GameSaveNotice"
-					className="pointer-events-none absolute bottom-6 left-1/2 z-[90] -translate-x-1/2 rounded-lg border border-line bg-modal px-4 py-2 text-sm text-foreground shadow-lg"
+					className={`${ModalStyle.panel} pointer-events-none absolute bottom-6 left-1/2 z-[90] -translate-x-1/2 px-4 py-2 text-sm`}
 				>
 					{actions.notice}
 				</div>

@@ -1,3 +1,4 @@
+import { ModalStyle } from "~/ui/constant/ModalStyle";
 import { ChevronDown } from "lucide-react";
 import { FloatingPortal } from "@floating-ui/react";
 
@@ -66,7 +67,7 @@ export const StudioSelect = <Value extends string>({
 				<FloatingPortal>
 					<div
 						ref={menuRefFn}
-						className="z-50 grid gap-1 rounded-xl border border-control-border bg-[var(--ak-studio-background)] p-1.5 shadow-2xl"
+						className={`${ModalStyle.panel} z-50 grid gap-1 p-1.5`}
 						data-ui="StudioSelectMenu"
 						style={floatingStyles}
 						{...getFloatingPropsFn()}

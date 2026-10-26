@@ -7,6 +7,7 @@ import { Overlay } from "~/ui/ui/Overlay";
 import { LinkButton } from "~/ui/ui/LinkButton";
 import { PrimaryButton } from "~/ui/ui/PrimaryButton";
 import { Status } from "~/ui/ui/Status";
+import { ModalStyle } from "~/ui/constant/ModalStyle";
 
 interface DirectorySaveFeedbackProps {
 	readonly state: useDirectorySaveController.State;
@@ -34,7 +35,7 @@ export const DirectorySaveFeedback = ({
 		return (
 			<Overlay onCloseFn={onCloseFn}>
 				<motion.div
-					className="w-full"
+					className={`${ModalStyle.panel} w-full max-w-xl`}
 					initial={{
 						opacity: 0,
 						y: 8,
@@ -76,52 +77,55 @@ export const DirectorySaveFeedback = ({
 	if (state.type !== "running") return null;
 	return (
 		<Overlay onCloseFn={onCancelFn}>
-			<Status
-				dataUi="DirectorySaveProgress"
-				variant="flat"
-				size="large"
-				icon={LoaderCircle}
-				iconSpin
-				iconTone="primary"
-				title={title}
-				description={
-					<div className="mt-2 grid w-96 max-w-full gap-3">
-						{state.progress.total === 0 ? null : (
-							<>
-								<div className="h-2 w-full overflow-hidden rounded-full border border-line bg-surface-raised/60">
-									<motion.div
-										className="size-full origin-left rounded-full bg-accent"
-										initial={false}
-										animate={{
-											scaleX: state.progress.completed / state.progress.total,
-										}}
-										transition={{
-											duration: 0.2,
-											ease: "easeOut",
-										}}
-									/>
-								</div>
-								<p className="font-semibold tabular-nums text-accent">
-									{state.progress.completed} / {state.progress.total}
-								</p>
-							</>
-						)}
-						<p className="min-h-5 truncate font-mono text-xs text-muted">
-							{state.progress.file ?? "Rounding up your files…"}
-						</p>
-					</div>
-				}
-				action={
-					<LinkButton
-						data-action="cancel directory save"
-						className="inline-flex items-center gap-2"
-						onClick={onCancelFn}
-					>
-						<X className="size-4" />
-						Cancel
-					</LinkButton>
-				}
-			/>
+			<div className={`${ModalStyle.panel} w-full max-w-xl`}>
+				<Status
+					dataUi="DirectorySaveProgress"
+					variant="flat"
+					size="large"
+					icon={LoaderCircle}
+					iconSpin
+					iconTone="primary"
+					title={title}
+					description={
+						<div className="mt-2 grid w-96 max-w-full gap-3">
+							{state.progress.total === 0 ? null : (
+								<>
+									<div className="h-2 w-full overflow-hidden rounded-full border border-line bg-surface-raised/60">
+										<motion.div
+											className="size-full origin-left rounded-full bg-accent"
+											initial={false}
+											animate={{
+												scaleX:
+													state.progress.completed / state.progress.total,
+											}}
+											transition={{
+												duration: 0.2,
+												ease: "easeOut",
+											}}
+										/>
+									</div>
+									<p className="font-semibold tabular-nums text-accent">
+										{state.progress.completed} / {state.progress.total}
+									</p>
+								</>
+							)}
+							<p className="min-h-5 truncate font-mono text-xs text-muted">
+								{state.progress.file ?? "Rounding up your files…"}
+							</p>
+						</div>
+					}
+					action={
+						<LinkButton
+							data-action="cancel directory save"
+							className="inline-flex items-center gap-2"
+							onClick={onCancelFn}
+						>
+							<X className="size-4" />
+							Cancel
+						</LinkButton>
+					}
+				/>
+			</div>
 		</Overlay>
 	);
 };

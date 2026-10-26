@@ -1,3 +1,4 @@
+import { ModalStyle } from "~/ui/constant/ModalStyle";
 import { Markdown } from "~/ui/ui/Markdown";
 
 import { LoaderCircle, Trash2, X } from "lucide-react";
@@ -25,9 +26,11 @@ export const ProjectDeleteDialog = ({
 	onCancelFn,
 	onConfirmFn,
 }: ProjectDeleteDialogProps) => (
-	<div className="fixed inset-0 z-[100] grid place-items-center bg-overlay/95 p-[var(--ak-viewport-padding)]">
+	<div
+		className={`fixed inset-0 z-[100] grid place-items-center ${ModalStyle.backdrop} p-[var(--ak-viewport-padding)]`}
+	>
 		<div
-			className="w-full max-w-md rounded-2xl border border-line-strong bg-modal p-6 text-foreground shadow-2xl"
+			className={`${ModalStyle.panel} w-full max-w-md p-[var(--ak-modal-padding)]`}
 			data-project-ownership={ownership}
 			data-ui="StudioProjectDeleteDialog"
 		>

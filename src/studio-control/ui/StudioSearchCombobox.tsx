@@ -1,3 +1,4 @@
+import { ModalStyle } from "~/ui/constant/ModalStyle";
 import { FloatingPortal } from "@floating-ui/react";
 import { Search } from "lucide-react";
 import { useMemo, type ReactNode } from "react";
@@ -227,7 +228,7 @@ export const StudioSearchCombobox = ({
 					<span
 						ref={menuRefFn}
 						style={floatingStyles}
-						className="z-50 grid min-w-0 grid-cols-[minmax(0,1fr)] gap-1 overflow-y-auto rounded-xl border border-control-border bg-[var(--ak-studio-background)] p-1.5 shadow-2xl data-[ui-virtual=true]:block data-[ui-virtual=true]:p-0"
+						className={`${ModalStyle.panel} z-50 grid min-w-0 grid-cols-[minmax(0,1fr)] gap-1 overflow-y-auto p-1.5 data-[ui-virtual=true]:block data-[ui-virtual=true]:p-0`}
 						{...readDataUiFn({
 							dataUi: "StudioSearchComboboxMenu",
 							state: {

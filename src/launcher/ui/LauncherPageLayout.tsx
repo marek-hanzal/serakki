@@ -1,11 +1,12 @@
 import type { PropsWithChildren, ReactNode } from "react";
 import { LauncherScene } from "~/launcher/ui/LauncherScene";
+import { ModalStyle } from "~/ui/constant/ModalStyle";
 
 const launcherPagePresentation = {
 	about: {
 		content: "max-h-full overflow-y-auto p-[var(--ak-panel-padding)]",
 		layout: "fixed-hero",
-		panel: "max-h-full w-full max-w-xl overflow-hidden border border-line bg-surface shadow-2xl",
+		panel: `${ModalStyle.panel} max-h-full w-full max-w-xl overflow-hidden`,
 		viewTransitionName: "serakki-panel-about",
 	},
 	games: {
@@ -17,13 +18,13 @@ const launcherPagePresentation = {
 	"main-menu": {
 		content: "max-h-full overflow-y-auto p-[var(--ak-panel-padding)]",
 		layout: "fixed-hero",
-		panel: "-mt-[5cqh] z-10 max-h-[calc(100%+5cqh)] w-full max-w-sm overflow-hidden has-[.main-menu-continue]:max-w-120",
+		panel: `${ModalStyle.panel} -mt-[5cqh] z-10 max-h-[calc(100%+5cqh)] w-full max-w-sm overflow-hidden has-[.main-menu-continue]:max-w-120`,
 		viewTransitionName: "serakki-panel-main-menu",
 	},
 	settings: {
 		content: "h-full max-h-full overflow-y-auto p-[var(--ak-panel-padding)]",
 		layout: "overlaid-hero",
-		panel: "h-full max-h-full w-full max-w-xl overflow-hidden border border-line bg-surface shadow-2xl",
+		panel: `${ModalStyle.panel} h-full max-h-full w-full max-w-xl overflow-hidden`,
 		viewTransitionName: "serakki-panel-settings",
 	},
 } as const;
@@ -53,7 +54,7 @@ export const LauncherPageLayout = ({
 			overlay={overlay}
 		>
 			<section
-				className={`relative min-h-0 min-w-0 rounded-2xl text-foreground outline-none ${presentation.panel}`}
+				className={`relative min-h-0 min-w-0 outline-none ${presentation.panel}`}
 				data-page={page}
 				data-ui="LauncherPagePanel"
 				style={{
