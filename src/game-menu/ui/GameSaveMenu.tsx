@@ -33,10 +33,11 @@ const slots = [
 
 interface GameSaveMenuProps extends useGameSaveMenuController.Props {
 	readonly game: Game;
+	readonly pending: boolean;
 }
 
 /** The installed game's save picker reads fresh slot timestamps each time it opens. */
-export const GameSaveMenu = ({ game, disabled, onLoadFn }: GameSaveMenuProps) => {
+export const GameSaveMenu = ({ game, disabled, pending, onLoadFn }: GameSaveMenuProps) => {
 	const { translate } = useGameTranslation();
 
 	const controller = useGameSaveMenuController({
@@ -50,6 +51,7 @@ export const GameSaveMenu = ({ game, disabled, onLoadFn }: GameSaveMenuProps) =>
 				ref={controller.referenceRefFn}
 				className="w-full gap-2 shadow-none"
 				disabled={disabled}
+				cursorIntent={pending ? "wait" : undefined}
 				{...controller.getReferencePropsFn()}
 			>
 				{translate("Load")} <ChevronDown className="size-4" />
@@ -66,6 +68,7 @@ export const GameSaveMenu = ({ game, disabled, onLoadFn }: GameSaveMenuProps) =>
 						<GameSaveSlots
 							game={game}
 							disabled={disabled}
+							pending={pending}
 							onLoadFn={controller.loadFn}
 						/>
 					</div>
@@ -76,10 +79,14 @@ export const GameSaveMenu = ({ game, disabled, onLoadFn }: GameSaveMenuProps) =>
 };
 
 /** Each open picker owns its read; closing or replacing Game retires pending work. */
-const GameSaveSlots = ({ game, disabled, onLoadFn }: GameSaveMenuProps) => {
+const GameSaveSlots = ({ game, disabled, pending, onLoadFn }: GameSaveMenuProps) => {
 	const { translate, language } = useGameTranslation();
 
-	const { saves, error } = useGameSaveSlots({
+	const {
+		saves,
+		error,
+		pending: checking,
+	} = useGameSaveSlots({
 		game,
 	});
 	return (
@@ -92,6 +99,7 @@ const GameSaveSlots = ({ game, disabled, onLoadFn }: GameSaveMenuProps) => {
 						key={slot}
 						className="h-auto w-full flex-col items-start gap-1 px-3 py-2 text-left shadow-none"
 						disabled={disabled || savedAt == null}
+						cursorIntent={pending || checking ? "wait" : undefined}
 						onClick={() => onLoadFn(slot)}
 					>
 						<span>

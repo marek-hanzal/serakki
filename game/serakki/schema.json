@@ -284,6 +284,7 @@
 				"default",
 				"grab",
 				"action",
+				"wait",
 				"pan",
 				"drag",
 				"drag-merge",

@@ -20,6 +20,7 @@ export namespace useItemLineWorkController {
 		readonly disabled: boolean;
 	}
 	export interface Output {
+		readonly pending: boolean;
 		readonly clearDisabled: boolean;
 		readonly cancelJobDisabled: boolean;
 		readonly clearFn: () => void;
@@ -120,6 +121,7 @@ export const useItemLineWorkController = ({
 	const clearDisabled = unavailable || !state.queued;
 	const cancelJobDisabled = unavailable || !state.present;
 	return {
+		pending: result.waiting,
 		clearDisabled,
 		cancelJobDisabled,
 		clearFn: () => {

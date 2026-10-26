@@ -48,7 +48,7 @@ const readEdgeSlotFn = (detail: unknown): CursorSlotEnumSchema.Type | null | und
 
 const readHoverSlotFn = (detail: unknown): CursorSlotEnumSchema.Type | null | undefined =>
 	match(detail)
-		.with("grab", "action", (slot) => slot)
+		.with("grab", "action", "wait", (slot) => slot)
 		.with(null, () => null)
 		.otherwise(() => undefined);
 
@@ -62,26 +62,33 @@ export const createGameCursorFx = Effect.fn("createGameCursorFx")(function* ({
 	return yield* Effect.gen(function* () {
 		const root = document.documentElement;
 		const size = 48;
-		const inset = size + 24;
-		// Capture padding contains every admitted hotspot and its blurred shadow.
+		const inset = size * 2;
+		// A rotating corner hotspot can sweep the image's diagonal, plus its blurred shadow.
 		const anchor = document.createElement("div");
 		anchor.dataset.ui = "GameCursor";
 		anchor.className =
-			"pointer-events-none fixed left-0 top-0 z-[1000] size-36 [view-transition-name:serakki-board-cursor]";
+			"pointer-events-none fixed left-0 top-0 z-[1000] size-48 [view-transition-name:serakki-board-cursor]";
 		anchor.hidden = true;
 		const cursors = CursorSlotEnumSchema.options.map((slot) => {
 			const builtin = BuiltinGameCursors[slot];
 			const cursor = game.config.cursors[slot];
 			const hotspot = cursor ?? builtin;
 			const image = document.createElement("img");
+			const placement = slot === "wait" ? document.createElement("div") : image;
 			image.dataset.ui = "GameCursorImage";
 			image.dataset.cursorSlot = slot;
 			image.className =
-				"pointer-events-none absolute left-0 top-0 size-12 select-none object-contain drop-shadow-cursor transition-opacity duration-75 ease-linear";
+				"pointer-events-none absolute left-0 top-0 size-12 select-none object-contain transition-opacity duration-75 ease-linear";
 			image.style.opacity = "0";
-			image.style.transform = `translate3d(${inset - (size * hotspot.hotspotX) / 100}px, ${inset - (size * hotspot.hotspotY) / 100}px, 0)`;
+			placement.style.transform = `translate3d(${inset - (size * hotspot.hotspotX) / 100}px, ${inset - (size * hotspot.hotspotY) / 100}px, 0)`;
+			if (placement !== image) {
+				placement.className =
+					"pointer-events-none absolute left-0 top-0 size-12 drop-shadow-cursor";
+				image.style.transformOrigin = `${hotspot.hotspotX}% ${hotspot.hotspotY}%`;
+				placement.append(image);
+			} else image.classList.add("drop-shadow-cursor");
 			image.draggable = false;
-			anchor.append(image);
+			anchor.append(placement);
 			return {
 				slot,
 				image,
@@ -110,9 +117,11 @@ export const createGameCursorFx = Effect.fn("createGameCursorFx")(function* ({
 			if (target instanceof HTMLCanvasElement) return null;
 			const control = target.closest("button, a[href], [data-ui-cursor]");
 			if (control === null || !host.contains(control)) return "default";
-			if (control.matches(":disabled, [data-ui-disabled=true]") || control.closest("[inert]"))
-				return "blocked";
-			return match(control.getAttribute("data-ui-cursor"))
+			if (control.closest("[inert]")) return "blocked";
+			const intent = control.getAttribute("data-ui-cursor");
+			if (intent === "wait" || intent === "progress") return "wait";
+			if (control.matches(":disabled, [data-ui-disabled=true]")) return "blocked";
+			return match(intent)
 				.with("not-allowed", () => "blocked" as const)
 				.with("pointer", null, () => "action" as const)
 				.otherwise(() => "default");

@@ -9,6 +9,7 @@ import { readControlCursorSemanticFn } from "~/ui/fn/readControlCursorSemanticFn
 interface ItemProductionRowProps {
 	readonly activateFn?: () => void;
 	readonly disabled: boolean;
+	readonly pending: boolean;
 	readonly line: LineSchema.Type;
 	readonly colorAvailable: boolean;
 	readonly actions: ReactNode;
@@ -25,6 +26,7 @@ export const ItemProductionRow = ({
 	colorAvailable,
 	activateFn,
 	disabled,
+	pending,
 	actions,
 	leadingControl,
 	inputs,
@@ -45,6 +47,7 @@ export const ItemProductionRow = ({
 							? undefined
 							: readControlCursorSemanticFn({
 									disabled,
+									intent: pending ? "wait" : undefined,
 								}),
 					colorAvailable,
 					ruleDisabled,

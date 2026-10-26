@@ -16,6 +16,7 @@ export namespace useGameSaveSlots {
 	export interface Output {
 		readonly saves: readonly GameSaveStorage.Slot[] | undefined;
 		readonly error: string | undefined;
+		readonly pending: boolean;
 	}
 }
 
@@ -53,5 +54,6 @@ export const useGameSaveSlots = ({ game }: useGameSaveSlots.Props): useGameSaveS
 	return {
 		saves,
 		error,
+		pending: AsyncResult.isInitial(lookup) || lookup.waiting,
 	};
 };

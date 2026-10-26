@@ -38,6 +38,7 @@ export const createButtonAnchorFn = (
 						dataUi: props["data-ui"] ?? displayName,
 						state: {
 							disabled: linkDisabled,
+							cursor,
 						},
 					})}
 				/>

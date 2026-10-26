@@ -39,7 +39,7 @@ describe("directory game build", () => {
 						hotspotX: 33,
 						hotspotY: 24,
 					},
-					grab: {
+					wait: {
 						artwork: "item-water",
 						hotspotX: 50,
 						hotspotY: 50,

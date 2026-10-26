@@ -90,8 +90,8 @@ it("anchors cursor hotspots through pan and Item drag signals, captured gestures
 	try {
 		moveFn(100, 120);
 		expect(image.hidden).toBe(false);
-		expect(image.style.transform).toBe("translate3d(28px, 48px, 0)");
-		expect(normal.style.transform).toBe("translate3d(60px, 48px, 0)");
+		expect(image.style.transform).toBe("translate3d(4px, 24px, 0)");
+		expect(normal.style.transform).toBe("translate3d(84px, 72px, 0)");
 		canvas.dispatchEvent(
 			new CustomEvent(ItemHoverEvent, {
 				bubbles: true,
@@ -99,6 +99,13 @@ it("anchors cursor hotspots through pan and Item drag signals, captured gestures
 			}),
 		);
 		expect(image.dataset.cursorSlot).toBe("grab");
+		canvas.dispatchEvent(
+			new CustomEvent(ItemHoverEvent, {
+				bubbles: true,
+				detail: "wait",
+			}),
+		);
+		expect(image.dataset.cursorSlot).toBe("wait");
 		canvas.dispatchEvent(
 			new CustomEvent(ItemHoverEvent, {
 				bubbles: true,
@@ -120,7 +127,7 @@ it("anchors cursor hotspots through pan and Item drag signals, captured gestures
 			}),
 		);
 		expect(image.dataset.cursorSlot).toBe("drag");
-		expect(drag.style.transform).toBe("translate3d(57.6px, 62.4px, 0)");
+		expect(drag.style.transform).toBe("translate3d(81.6px, 86.4px, 0)");
 		canvas.dispatchEvent(
 			new CustomEvent(BoardPanEvent, {
 				bubbles: true,
@@ -128,9 +135,9 @@ it("anchors cursor hotspots through pan and Item drag signals, captured gestures
 			}),
 		);
 		expect(image.dataset.cursorSlot).toBe("pan");
-		expect(pan.style.transform).toBe("translate3d(48px, 48px, 0)");
+		expect(pan.style.transform).toBe("translate3d(72px, 72px, 0)");
 		moveFn(180, 190);
-		expect(image.style.transform).toBe("translate3d(108px, 118px, 0)");
+		expect(image.style.transform).toBe("translate3d(84px, 94px, 0)");
 		canvas.dispatchEvent(
 			new CustomEvent(BoardPanEvent, {
 				bubbles: true,
@@ -190,8 +197,12 @@ it("anchors cursor hotspots through pan and Item drag signals, captured gestures
 		moveFn(200, 220, button);
 		expect(image.dataset.cursorSlot).toBe("action");
 		expect(image.hidden).toBe(false);
-		expect(image.style.transform).toBe("translate3d(128px, 148px, 0)");
+		expect(image.style.transform).toBe("translate3d(104px, 124px, 0)");
 		button.disabled = true;
+		button.dataset.uiCursor = "wait";
+		await Promise.resolve();
+		expect(image.dataset.cursorSlot).toBe("wait");
+		button.removeAttribute("data-ui-cursor");
 		await Promise.resolve();
 		expect(image.dataset.cursorSlot).toBe("blocked");
 		button.disabled = false;

@@ -127,6 +127,7 @@ const ItemLine = ({
 				line={line}
 				activateFn={props.ownerItemId === undefined ? undefined : controller.makeFn}
 				disabled={!canActivate}
+				pending={controller.pending}
 				colorAvailable={colorAvailable}
 				ruleDisabled={ruleDisabled}
 				backdrop={
@@ -157,6 +158,7 @@ const ItemLine = ({
 							data-action="toggle default production line"
 							className="grid size-14 shrink-0 place-items-center rounded-lg text-muted transition-[color,background-color,opacity] duration-300 hover:bg-surface-raised/50 data-[ui-selected=false]:opacity-60 data-[ui-selected=true]:text-accent"
 							disabled={defaultController.disabled}
+							cursorIntent={defaultController.pending ? "wait" : undefined}
 							onClick={defaultController.toggleFn}
 							{...readDataUiFn({
 								dataUi: "ItemLineDefault",

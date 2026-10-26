@@ -24,9 +24,11 @@ interface ItemDetailSimpleProps {
 const ItemSimplePendingCancel = ({
 	clearFn,
 	disabled,
+	pending,
 }: {
 	readonly clearFn: () => void;
 	readonly disabled: boolean;
+	readonly pending: boolean;
 }) => {
 	const { translate } = useGameTranslation();
 
@@ -76,6 +78,7 @@ const ItemSimplePendingCancel = ({
 					data-action="cancel queued production"
 					className="flex min-h-8 items-center gap-1.5 text-sm text-foreground/65 decoration-foreground/50 hover:text-foreground disabled:hover:text-foreground/65"
 					disabled={disabled || !present}
+					cursorIntent={pending ? "wait" : undefined}
 					onClick={clearFn}
 					data-ui="ItemSimplePendingCancel"
 				>
@@ -111,6 +114,7 @@ const ItemSimpleQueueCancel = ({
 					key={key}
 					clearFn={controller.clearFn}
 					disabled={controller.clearDisabled}
+					pending={controller.pending}
 				/>
 			) : null}
 		</AnimatePresence>
@@ -197,6 +201,7 @@ export const ItemDetailSimple = ({
 										data-action={`start production ${line.title}`}
 										className="flex min-h-16 w-fit max-w-full min-w-0 items-center justify-self-end gap-2 px-2 py-1 text-left text-lg leading-tight font-semibold disabled:hover:text-muted data-[ui-visual-ready=true]:disabled:text-accent data-[ui-visual-ready=true]:disabled:hover:text-accent"
 										disabled={actionDisabled}
+										cursorIntent={controller.pending ? "wait" : undefined}
 										onClick={controller.startFn}
 										{...readDataUiFn({
 											dataUi: "ItemSimpleDefaultAction",
@@ -214,6 +219,7 @@ export const ItemDetailSimple = ({
 									data-action={`start production ${line.title}`}
 									className="flex min-h-14 w-full gap-2 px-4 py-2 text-xl leading-tight data-[ui-visual-ready=true]:disabled:opacity-100"
 									disabled={actionDisabled}
+									cursorIntent={controller.pending ? "wait" : undefined}
 									onClick={controller.startFn}
 									{...readDataUiFn({
 										dataUi: "ItemSimpleDefaultAction",

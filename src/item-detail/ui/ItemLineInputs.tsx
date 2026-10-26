@@ -8,6 +8,7 @@ import { useItemLineInputs } from "~/item-detail/ui/useItemLineInputs";
 
 import { useGameEngine } from "~/game-presentation/ui/useGameEngine";
 import { readDataUiFn } from "~/ui/fn/readDataUiFn";
+import { readControlCursorSemanticFn } from "~/ui/fn/readControlCursorSemanticFn";
 import { ItemArtwork } from "~/ui/ui/ItemArtwork";
 import { Tooltip } from "~/ui/ui/Tooltip";
 import { BoardDistancePresentation } from "~/item-query/ui/BoardDistancePresentation";
@@ -56,6 +57,8 @@ export const ItemLineInputs = ({
 						itemUid: input.itemUid,
 					});
 				const total = input.quantity.max;
+				const actionDisabled =
+					disabled || controller.pending || (!input.canWithdraw && !input.canAutofill);
 				const showDistance =
 					input.type === "materials"
 						? input.distance !== "far"
@@ -149,11 +152,16 @@ export const ItemLineInputs = ({
 						<button
 							data-action={`autofill input ${input.inputIndex + 1}`}
 							type="button"
-							disabled={
-								disabled ||
-								controller.pending ||
-								(!input.canWithdraw && !input.canAutofill)
-							}
+							disabled={actionDisabled}
+							{...readDataUiFn({
+								dataUi: "ItemLineInputControl",
+								state: {
+									cursor: readControlCursorSemanticFn({
+										disabled: actionDisabled,
+										intent: controller.pending ? "wait" : undefined,
+									}),
+								},
+							})}
 							onClick={() => {
 								if (input.canAutofill)
 									controller.activateFn(input.inputIndex, "autofill");

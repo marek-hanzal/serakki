@@ -1,3 +1,27 @@
+@keyframes serakki-cursor-wait {
+	0%,
+	35% {
+		rotate: 0deg;
+	}
+	50%,
+	85% {
+		rotate: 180deg;
+	}
+	100% {
+		rotate: 360deg;
+	}
+}
+
+[data-ui="GameCursorImage"][data-cursor-slot="wait"] {
+	animation: serakki-cursor-wait 2.4s ease-in-out infinite;
+	animation-play-state: paused;
+}
+
+[data-ui="GameCursor"][data-cursor-slot="wait"]:not([hidden])
+	[data-ui="GameCursorImage"][data-cursor-slot="wait"] {
+	animation-play-state: running;
+}
+
 @container (max-height: 36rem) {
 	[data-ui="GameMenu"] > .grid {
 		gap: clamp(0.25rem, 1cqh, 0.5rem);

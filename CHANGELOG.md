@@ -19,7 +19,9 @@ New content, game mechanics and tools for making your own worlds.
   Cursors blend directly between interactions, including when an Item settles
   after a drag. Item Detail and menu controls show a pointing hand when available
   and a prohibition symbol when disabled, updating even while the pointer is still.
-  Soft shadows follow every cursor, including custom artwork.
+  Soft shadows follow every cursor, including custom artwork. A turning hourglass
+  marks running jobs on the Board and pending actions in Item Detail and menus,
+  with its own Artwork override.
 - **Play and create in your browser.** Mini and Serakki now have browser play,
   account saves and a browser Studio for working on your own projects.
 - **Take your creations with you.** Studio can save a complete editable project

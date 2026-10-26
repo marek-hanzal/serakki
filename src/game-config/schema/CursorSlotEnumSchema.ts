@@ -5,6 +5,7 @@ export const CursorSlotEnumSchema = z
 		"default",
 		"grab",
 		"action",
+		"wait",
 		"pan",
 		"drag",
 		"drag-merge",

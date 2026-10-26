@@ -18,7 +18,7 @@ it("refreshes stationary hover from live action readiness and retires it with in
 	const direct = {
 		...item,
 		ui: "direct",
-		running: true,
+		running: false,
 		primaryAction: {
 			kind: "enqueue-default-line",
 			lineUid: "line:default",
@@ -44,6 +44,19 @@ it("refreshes stationary hover from live action readiness and retires it with in
 			detail: "action",
 		}),
 	);
+	mounted.setItem({
+		...direct,
+		running: true,
+	});
+	Effect.runSync(mounted.controller.refreshHoverFx);
+	expect(mounted.dispatchCanvasEvent).toHaveBeenLastCalledWith(
+		expect.objectContaining({
+			type: ItemHoverEvent,
+			detail: "wait",
+		}),
+	);
+	mounted.setItem(direct);
+	Effect.runSync(mounted.controller.refreshHoverFx);
 	mounted.actorEvents.emit("pointerdown", pointer(10, 20));
 	expect(mounted.dispatchCanvasEvent).toHaveBeenLastCalledWith(
 		expect.objectContaining({

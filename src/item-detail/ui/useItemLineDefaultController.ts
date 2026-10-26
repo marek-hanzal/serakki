@@ -19,6 +19,7 @@ export namespace useItemLineDefaultController {
 		readonly disabled: boolean;
 	}
 	export interface Output {
+		readonly pending: boolean;
 		readonly selected: boolean;
 		readonly disabled: boolean;
 		readonly toggleFn: () => void;
@@ -89,6 +90,7 @@ export const useItemLineDefaultController = ({
 	]);
 	const unavailable = disabled || !state.controllable || result.waiting;
 	return {
+		pending: result.waiting,
 		selected: state.selected,
 		disabled: unavailable,
 		toggleFn: () => {

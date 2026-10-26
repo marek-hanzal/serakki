@@ -3,8 +3,10 @@ import { twMerge } from "tailwind-merge";
 import { CursorClassName } from "~/ui/constant/CursorClassName";
 import { ButtonStyle } from "~/ui/constant/ButtonStyle";
 import { readControlCursorSemanticFn } from "~/ui/fn/readControlCursorSemanticFn";
+import { readDataUiFn } from "~/ui/fn/readDataUiFn";
 
 type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
+	readonly "data-ui"?: string;
 	readonly cursorIntent?: readControlCursorSemanticFn.Intent;
 };
 
@@ -27,6 +29,12 @@ export const createButtonFn = (displayName: string, variant: keyof typeof Button
 						className,
 					)}
 					{...props}
+					{...readDataUiFn({
+						dataUi: props["data-ui"] ?? displayName,
+						state: {
+							cursor,
+						},
+					})}
 				/>
 			);
 		},

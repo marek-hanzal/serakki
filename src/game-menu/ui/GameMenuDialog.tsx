@@ -38,7 +38,7 @@ export const GameMenuDialog = ({ game, phase, actions }: GameMenuDialogProps) =>
 		game,
 		phase,
 	});
-	const actionCursorIntent = actions.pending ? "progress" : undefined;
+	const actionCursorIntent = actions.pending ? "wait" : undefined;
 
 	return (
 		<motion.div
@@ -131,6 +131,7 @@ export const GameMenuDialog = ({ game, phase, actions }: GameMenuDialogProps) =>
 					</Button>
 					<GameSaveMenu
 						game={game}
+						pending={actions.pending}
 						disabled={actions.actionDisabled}
 						onLoadFn={actions.requestLoadFn}
 					/>

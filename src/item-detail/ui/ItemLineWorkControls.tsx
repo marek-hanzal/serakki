@@ -86,6 +86,7 @@ export const ItemLineWorkControls = ({
 								data-action="clear production queue"
 								className={workButtonClassName}
 								disabled={controller.clearDisabled}
+								cursorIntent={controller.pending ? "wait" : undefined}
 								onClick={controller.clearFn}
 								data-ui="ItemLineClear"
 							>
@@ -142,6 +143,7 @@ export const ItemLineWorkControls = ({
 								data-action="abort production"
 								className={workButtonClassName}
 								disabled={controller.cancelJobDisabled}
+								cursorIntent={controller.pending ? "wait" : undefined}
 								onClick={controller.cancelJobFn}
 								data-ui="ItemLineAbort"
 							>
