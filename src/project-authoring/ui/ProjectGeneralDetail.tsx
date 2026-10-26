@@ -14,6 +14,7 @@ import { LinkButtonLink } from "~/ui/ui/LinkButtonLink";
 import { ProjectIdentityRenameDialog } from "~/project-authoring/ui/ProjectIdentityRenameDialog";
 import { useProjectIdentityRenameController } from "~/project-authoring/ui/useProjectIdentityRenameController";
 import { StudioResourceThumbnail } from "~/authoring-form/ui/StudioResourceThumbnail";
+import { ProjectTranslations } from "~/project-authoring/ui/ProjectTranslations";
 
 const ProjectSectionValueLink = ({
 	children,
@@ -101,6 +102,7 @@ export const ProjectGeneralDetail = ({
 						</DetailFacts>
 					</DetailSection>
 				</StudioRootCard>
+				<ProjectTranslations project={project} />
 				<ProjectOverview project={project} />
 			</div>
 			{identityRename.confirming ? (

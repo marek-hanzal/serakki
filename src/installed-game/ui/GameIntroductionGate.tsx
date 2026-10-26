@@ -1,4 +1,5 @@
 import { useGameTranslation } from "~/game-language/ui/useGameTranslation";
+import { useGamePackTranslation } from "~/game-presentation/ui/useGamePackTranslation";
 import { ArrowRight } from "lucide-react";
 import type { PropsWithChildren } from "react";
 
@@ -14,6 +15,7 @@ interface GameIntroductionGateProps
 /** Keeps the playable scene unmounted until the author welcome has been acknowledged. */
 export const GameIntroductionGate = ({ game, children }: GameIntroductionGateProps) => {
 	const { translate } = useGameTranslation();
+	const { translateGameFn } = useGamePackTranslation();
 
 	const { content, pending, continueFn } = useGameIntroductionController({
 		game,
@@ -26,7 +28,7 @@ export const GameIntroductionGate = ({ game, children }: GameIntroductionGatePro
 				data-ui="GameIntroduction"
 			>
 				<div className="min-h-0 flex-1 overflow-y-auto pr-3">
-					<Markdown>{content}</Markdown>
+					<Markdown>{translateGameFn("introduction", content)}</Markdown>
 				</div>
 				<footer className="flex shrink-0 justify-end border-t border-line pt-4">
 					<PrimaryButton

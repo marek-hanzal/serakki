@@ -1,0 +1,45 @@
+import { z } from "zod";
+import { IdSchema } from "~/game-value/schema/IdSchema";
+
+export const PackTranslationTargetSchema = z
+	.discriminatedUnion("type", [
+		z
+			.object({
+				type: z.literal("game"),
+				field: z.enum([
+					"title",
+					"introduction",
+				]),
+			})
+			.strict(),
+		z
+			.object({
+				type: z.literal("item"),
+				itemUid: IdSchema,
+				field: z.enum([
+					"title",
+					"description",
+				]),
+			})
+			.strict(),
+		z
+			.object({
+				type: z.literal("line"),
+				lineUid: IdSchema,
+				field: z.enum([
+					"title",
+					"description",
+					"hint",
+				]),
+			})
+			.strict(),
+	])
+	.meta({
+		id: "PackTranslationTargetSchema",
+		description:
+			"An authored Game text slot. A Line hint is additionally identified by its exact English value, never its rule position.",
+	});
+export type PackTranslationTargetSchema = typeof PackTranslationTargetSchema;
+export namespace PackTranslationTargetSchema {
+	export type Type = z.infer<PackTranslationTargetSchema>;
+}

@@ -34,7 +34,10 @@ vi.mock("~/ui/ui/ItemSpotlight", async (importOriginal) => {
 });
 
 beforeEach(beforeEachSpotlightTest);
-afterEach(afterEachSpotlightTest);
+afterEach(async () => {
+	await afterEachSpotlightTest();
+	vi.useRealTimers();
+});
 
 it.each([
 	"menu",
@@ -87,18 +90,33 @@ it.each([
 	},
 );
 
-it("preserves the draft across a metadata wrapper but retires it and retained callbacks on session replacement", async () => {
-	const { container, game, render } = await renderSpotlight();
+it("preserves localized search and exact selection across language and metadata changes, but retires them on session replacement", async () => {
+	const { container, game, render } = await renderSpotlight({
+		language: "cs",
+	});
+	vi.useFakeTimers();
 	const origin = document.createElement("button");
 	document.body.append(origin);
 	origin.focus();
 	const restoreFn = vi.spyOn(origin, "focus");
 	await toggleSpotlight();
-	await changeSearchQuery(readSearchInput(container), "beta");
+	await changeSearchQuery(readSearchInput(container), "Hruška");
+	await act(async () => vi.advanceTimersByTime(250));
 	await render(true, {
 		...game,
 	});
-	expect(readSearchInput(container).value).toBe("beta");
+	expect(readSearchInput(container).value).toBe("Hruška");
+	expect(
+		container.querySelector('[data-ui="ItemSpotlightOption"]')?.getAttribute("data-item-uid"),
+	).toBe("item:beta");
+	await render(true, game, "zh-Hans");
+	await changeSearchQuery(readSearchInput(container), "梨");
+	await act(async () => vi.advanceTimersByTime(250));
+	const selected = container.querySelector<HTMLButtonElement>('[data-ui="ItemSpotlightOption"]');
+	if (selected === null) throw new Error("Missing localized result.");
+	await act(async () => selected.click());
+	expect(spotlightState.spawn).toHaveBeenCalledExactlyOnceWith("item:beta");
+	spotlightState.spawn.mockClear();
 	const oldSelectFn = retained.selectFn;
 	const oldCloseFn = retained.closeFn;
 	const oldQueryFn = retained.queryFn;

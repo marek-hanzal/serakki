@@ -1,4 +1,6 @@
 import { useGameTranslation } from "~/game-language/ui/useGameTranslation";
+import { useMemo } from "react";
+import { useGamePackTranslation } from "~/game-presentation/ui/useGamePackTranslation";
 import { useCheatItemSpotlightController } from "~/game-cheat/ui/useCheatItemSpotlightController";
 import { readDataUiFn } from "~/ui/fn/readDataUiFn";
 import { ItemArtwork } from "~/ui/ui/ItemArtwork";
@@ -8,8 +10,35 @@ interface CheatItemSpotlightProps extends useCheatItemSpotlightController.Props 
 
 export const CheatItemSpotlight = (props: CheatItemSpotlightProps) => {
 	const { translate } = useGameTranslation();
+	const { translateItemFn } = useGamePackTranslation();
 
 	const controller = useCheatItemSpotlightController(props);
+	const options = useMemo(
+		() =>
+			controller.items.map((item) => {
+				const title = translateItemFn(item.itemUid, "title", item.title);
+				return {
+					artwork: (
+						<ItemArtwork
+							compositeUrl={item.compositeUrl}
+							sourceUrl={item.sourceUrl}
+						/>
+					),
+					itemUid: item.itemUid,
+					label: title,
+					secondary: item.itemUid,
+					terms: [
+						item.itemUid,
+						item.title,
+						title,
+					],
+				};
+			}),
+		[
+			controller.items,
+			translateItemFn,
+		],
+	);
 	if (!controller.open) return null;
 
 	return (
@@ -37,21 +66,7 @@ export const CheatItemSpotlight = (props: CheatItemSpotlightProps) => {
 			onCloseFn={controller.closeFn}
 			onQueryChangeFn={controller.resetSpawnStatusFn}
 			onSelectItemFn={controller.selectItemFn}
-			options={controller.items.map((item) => ({
-				artwork: (
-					<ItemArtwork
-						compositeUrl={item.compositeUrl}
-						sourceUrl={item.sourceUrl}
-					/>
-				),
-				itemUid: item.itemUid,
-				label: item.title,
-				secondary: item.itemUid,
-				terms: [
-					item.itemUid,
-					item.title,
-				],
-			}))}
+			options={options}
 			placement="owner"
 			resultLimit={10}
 		/>

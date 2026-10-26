@@ -79,6 +79,10 @@ vi.mock("~/application-backend/fx/createCloudHostFx", async () => {
 import { createCloudHostFx } from "~/application-backend/fx/createCloudHostFx";
 const host = Effect.runSync(createCloudHostFx);
 
+// Native Start receives a built route graph in production; compile the source graph before request assertions.
+vi.stubEnv("TSS_DEV_SERVER", "true");
+await import("~/router");
+
 afterAll(() => host.disposeFn());
 
 it.each([

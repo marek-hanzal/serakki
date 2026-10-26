@@ -1,6 +1,7 @@
 import type { MediaUrl } from "~/resource-delivery/type/MediaUrl";
 import type { SerakkiVersionSchema } from "~/application-version/schema/SerakkiVersionSchema";
 import type { VersionSchema as GameVersionSchema } from "~/game-version/schema/VersionSchema";
+import type { PackTitleTranslationsSchema } from "~/pack-translation/schema/PackTitleTranslationsSchema";
 
 type GameDirectorySource = "bundled" | "user";
 
@@ -9,6 +10,7 @@ export interface GameDirectoryDescriptor {
 	readonly packageId: string;
 	readonly contentHash: string;
 	readonly title: string;
+	readonly titleTranslations?: PackTitleTranslationsSchema.Type;
 	readonly iconUrl?: MediaUrl;
 	readonly version: GameVersionSchema.Type;
 	readonly serakki: SerakkiVersionSchema.Type;

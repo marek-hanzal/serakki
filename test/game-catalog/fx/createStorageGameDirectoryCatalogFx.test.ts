@@ -54,6 +54,18 @@ it("loads current Premium packs through private S3 without CDN fetch, retaining 
 	const id = "Game / % A\0\ud800";
 	const stem = encodeGameProjectFileStemFn(id);
 	const pack = packFn(id);
+	pack.config.translations = {
+		cs: [
+			{
+				target: {
+					type: "game",
+					field: "title",
+				},
+				value: id,
+				translation: "Přesná hra",
+			},
+		],
+	};
 	const body = JSON.stringify(pack);
 	fixture.files.set(`${stem}/pack.json`, body);
 	const fetchFn = vi.fn(() => {
@@ -84,12 +96,21 @@ it("loads current Premium packs through private S3 without CDN fetch, retaining 
 	expect(first[0]).toMatchObject({
 		packageId: id,
 		contentHash: createHash("sha256").update(body).digest("hex"),
+		title: id,
+		titleTranslations: {
+			cs: "Přesná hra",
+		},
 	});
 	const installed = (await Effect.runPromise(games.readFx(id)))[0];
 	expect(installed).toMatchObject({
 		packageId: id,
 		contentHash: createHash("sha256").update(body).digest("hex"),
+		title: id,
+		titleTranslations: {
+			cs: "Přesná hra",
+		},
 	});
+	expect(installed?.config).toEqual(pack.config);
 	const mediaUrl = new URL(installed!.resourceAccess!.baseUrl);
 	const prefix = `/${encodeURIComponent(stem)}/`;
 	const parameters = new URLSearchParams(mediaUrl.pathname.split("/")[1]);

@@ -26,6 +26,19 @@ export const writeGameProjectFixtureFx = Effect.fn("writeGameProjectFixtureFx")(
 				hotspotY: 34,
 			},
 		},
+		translations: {
+			cs: [
+				{
+					target: {
+						type: "item",
+						itemUid: "water",
+						field: "title",
+					},
+					value: "Water",
+					translation: "Voda",
+				},
+			],
+		},
 		meta: {
 			id: "project-game",
 			title: "Project game",

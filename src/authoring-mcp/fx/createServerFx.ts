@@ -66,6 +66,7 @@ import { readArtworkCollectionTextFn } from "~/authoring-mcp/fn/readArtworkColle
 import { readItemCollectionTextFn } from "~/authoring-mcp/fn/readItemCollectionTextFn";
 import { readSchemaDetailTextFx } from "~/authoring-mcp/fx/readSchemaDetailTextFx";
 import { registerGameplayDesignToolsFx } from "~/authoring-mcp/fx/registerGameplayDesignToolsFx";
+import { registerTranslationToolsFx } from "~/authoring-mcp/fx/registerTranslationToolsFx";
 import { registerNoteToolsFx } from "~/authoring-mcp/fx/registerNoteToolsFx";
 import { registerTemplateToolsFx } from "~/authoring-mcp/fx/registerTemplateToolsFx";
 import { resolveSchemaIdFx } from "~/authoring-mcp/fx/resolveSchemaIdFx";
@@ -1351,6 +1352,15 @@ export const createServerFx = Effect.fn("createServerFx")(
 
 							yield* restoreFx(
 								registerGameplayDesignToolsFx({
+									notifyProjectChangedFn,
+									readProjectFx,
+									repository,
+									runToolFn,
+									server,
+								}),
+							);
+							yield* restoreFx(
+								registerTranslationToolsFx({
 									notifyProjectChangedFn,
 									readProjectFx,
 									repository,

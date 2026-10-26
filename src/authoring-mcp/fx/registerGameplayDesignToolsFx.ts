@@ -129,7 +129,12 @@ const RemoveStartSpaceInputSchema = z
 	});
 
 const readProjectConfigTextFn = (project: ProjectPayloadSchema.Type) => {
-	const { itemById: _items, $schema: _schema, ...config } = project.config;
+	const {
+		itemById: _items,
+		$schema: _schema,
+		translations: _translations,
+		...config
+	} = project.config;
 	return JSON.stringify({
 		projectId: project.projectId,
 		revision: project.revision,
@@ -213,7 +218,7 @@ export const registerGameplayDesignToolsFx = Effect.fn("registerGameplayDesignTo
 		{
 			annotations: StudioToolAnnotations.readOnly,
 			description:
-				"Read complete non-item project config and revision as JSON; use item_read (format json) or template_read (format json) for focused documents.",
+				"Read non-item project config and revision as JSON, excluding translation dictionaries. Use export_translations for translated content, item_read (format json) or template_read (format json) for focused documents.",
 			inputSchema: yield* createCatalogInputSchemaFx(ProjectConfigInputSchema),
 		},
 		async () => runToolFn(readProjectFx().pipe(Effect.map(readProjectConfigTextFn))),

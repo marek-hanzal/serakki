@@ -3,6 +3,7 @@ import { z } from "zod";
 import { IdSchema } from "~/game-value/schema/IdSchema";
 import { VersionSchema } from "~/game-version/schema/VersionSchema";
 import { SerakkiVersionSchema } from "~/application-version/schema/SerakkiVersionSchema";
+import { PackTitleTranslationsSchema } from "~/pack-translation/schema/PackTitleTranslationsSchema";
 
 /** One admitted compiled Game directory's native or hosted descriptor. */
 export const GameDirectoryFileSchema = z.strictObject({
@@ -17,6 +18,7 @@ export const GameDirectoryFileSchema = z.strictObject({
 	overridesBundled: z.boolean(),
 	contentHash: z.string().regex(/^[a-f0-9]{64}$/),
 	title: z.string(),
+	titleTranslations: PackTitleTranslationsSchema.optional(),
 	iconUrl: z.url().optional(),
 	resourceAccess: BunnyDirectoryAccessSchema.optional(),
 	version: VersionSchema,

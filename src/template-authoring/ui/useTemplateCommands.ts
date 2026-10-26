@@ -9,7 +9,7 @@ import { StudioProjectAtom } from "~/authoring-session/atom/StudioProjectAtom";
 import { useStudioShellNavigation } from "~/authoring-shell/ui/useStudioShellNavigation";
 import { useStudioReturnNavigation } from "~/authoring-shell/ui/useStudioReturnNavigation";
 import { useStudioEntry } from "~/studio-entry/ui/useStudioEntry";
-import { readTemplateCommandFailureFn } from "~/template-authoring/fn/readTemplateCommandFailureFn";
+import { readProjectCommandFailureFn } from "~/project-authoring/fn/readProjectCommandFailureFn";
 import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
 import { copyTemplateFx } from "~/template-authoring/fx/copyTemplateFx";
 import { deleteTemplateFx } from "~/template-authoring/fx/deleteTemplateFx";
@@ -122,7 +122,7 @@ export const useTemplateCommands = ({
 			const failFn = (cause: Cause.Cause<unknown>) => {
 				if (controller.signal.aborted && Cause.hasInterruptsOnly(cause)) return;
 				if (!isCurrentFn()) {
-					if (Option.isNone(readTemplateCommandFailureFn(cause)))
+					if (Option.isNone(readProjectCommandFailureFn(cause)))
 						console.error("Retired template command failed.", cause);
 					return;
 				}
@@ -199,7 +199,7 @@ export const useTemplateCommands = ({
 		],
 	);
 	const error = AsyncResult.isFailure(state.result)
-		? readTemplateCommandFailureFn(state.result.cause)
+		? readProjectCommandFailureFn(state.result.cause)
 		: Option.none();
 	if (AsyncResult.isFailure(state.result) && Option.isNone(error)) throw state.result.cause;
 	return {

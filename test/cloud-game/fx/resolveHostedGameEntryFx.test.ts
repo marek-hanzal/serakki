@@ -14,6 +14,9 @@ it("admits explicit Game entry through its exact package read without full disco
 						{
 							packageId: id,
 							title: "Current title",
+							titleTranslations: {
+								cs: "Současný název",
+							},
 							filename: "pack.json",
 							source: "bundled",
 							overridesBundled: false,
@@ -60,6 +63,10 @@ it("admits explicit Game entry through its exact package read without full disco
 	expect(await runEntryFn(id)).toMatchObject({
 		packageId: id,
 		confirmNewGame: true,
+		title: "Current title",
+		titleTranslations: {
+			cs: "Současný název",
+		},
 	});
 	expect(readFx).toHaveBeenCalledExactlyOnceWith(id);
 	expect(listSavesFx).toHaveBeenCalledExactlyOnceWith({

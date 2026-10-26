@@ -1,4 +1,6 @@
 import { Gamepad2, LockKeyhole, Play } from "lucide-react";
+import { useAtomValue } from "@effect/atom-react";
+import { GameLanguageAtom } from "~/game-language/atom/GameLanguageAtom";
 import type { PropsWithChildren } from "react";
 import { ArtworkCard } from "~/ui/ui/ArtworkCard";
 import { ArtworkCardLink } from "~/ui/ui/ArtworkCardLink";
@@ -13,6 +15,7 @@ export function MyCatalog({
 }: PropsWithChildren<{
 	readonly controller: useMyCatalogController.Output;
 }>) {
+	const language = useAtomValue(GameLanguageAtom);
 	return (
 		<div data-ui="MyGameCatalog">
 			{controller.ownership === "error" ? (
@@ -49,7 +52,9 @@ export function MyCatalog({
 			>
 				{controller.games.map(({ pack, playable }) => {
 					const content = {
-						label: pack.title,
+						label:
+							(language === "en" ? undefined : pack.titleTranslations?.[language]) ??
+							pack.title,
 						"data-ui-catalog-url": pack.catalogUrl,
 						"data-ui-project-id": pack.projectId,
 						...readDataUiFn({

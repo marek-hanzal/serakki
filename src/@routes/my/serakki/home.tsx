@@ -51,6 +51,9 @@ export const Route = createFileRoute("/my/serakki/home")({
 					to: "/my/serakki/claim/welcome",
 					replace: true,
 				});
+			await Effect.runPromise(input.context.cloudPreferencesFx, {
+				signal: input.abortController.signal,
+			});
 			return exit.value.value;
 		})(),
 	head: () => ({

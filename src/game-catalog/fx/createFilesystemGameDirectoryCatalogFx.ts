@@ -13,6 +13,7 @@ import { readExactCauseFailureFn } from "~/application-diagnostics/fn/readExactC
 import { type FilesystemGameDirectoryCatalog } from "~/game-catalog/service/FilesystemGameDirectoryCatalog";
 import { type FilesystemGameResourceLocation } from "~/game-catalog/type/FilesystemGameResourceLocation";
 import type { SerakkiBuildSchema } from "~/application-build/schema/SerakkiBuildSchema";
+import { readPackTitleTranslationsFn } from "~/pack-translation/fn/readPackTitleTranslationsFn";
 interface Candidate {
 	readonly root: string;
 	readonly source: "bundled" | "user";
@@ -156,6 +157,7 @@ export const createFilesystemGameDirectoryCatalogFx = Effect.fn(
 		includeIcon = false,
 	) {
 		const { directory, source } = entry;
+		const titleTranslations = readPackTitleTranslationsFn(directory.config);
 		const icon = includeIcon
 			? directory.resources.find(
 					(resource) =>
@@ -178,6 +180,11 @@ export const createFilesystemGameDirectoryCatalogFx = Effect.fn(
 			filename: basename(directory.root),
 			contentHash: directory.contentHash,
 			title: directory.config.meta.title,
+			...(Object.keys(titleTranslations).length === 0
+				? {}
+				: {
+						titleTranslations,
+					}),
 			version: directory.version,
 			serakki: directory.serakki,
 			projectRevision: directory.projectRevision,

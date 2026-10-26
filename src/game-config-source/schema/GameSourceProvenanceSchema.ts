@@ -12,6 +12,7 @@ export const GameSourceProvenanceSchema = z
 		resources: z.string().min(1).optional(),
 		cursors: z.string().min(1).optional(),
 		templates: z.string().min(1).optional(),
+		translations: z.string().min(1).optional(),
 		start: z.string().min(1).optional(),
 		items: z.record(IdSchema, z.string().min(1)),
 	})

@@ -33,6 +33,17 @@ describe("directory game build", () => {
 					input: result.build,
 				});
 				expect(admitted.config.items.water?.artwork.scale).toBe(0.65);
+				expect(admitted.config.translations?.cs).toEqual([
+					{
+						target: {
+							type: "item",
+							itemUid: "water",
+							field: "title",
+						},
+						value: "Water",
+						translation: "Voda",
+					},
+				]);
 				expect(admitted.config.cursors).toEqual({
 					action: {
 						artwork: "item-water",
