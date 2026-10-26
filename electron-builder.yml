@@ -98,11 +98,3 @@ win:
     - target: nsis
       arch:
         - x64
-linux:
-  category: Game
-  icon: icon.png
-  syncDesktopName: true
-  target:
-    - target: AppImage
-      arch:
-        - x64

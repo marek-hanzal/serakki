@@ -65,7 +65,7 @@ The last build owns the bytes: do not build/deploy concurrently, and after a
 Terraform build run `argc build-web` again before local preview. Preview does not
 identify or repair a deployment-configured build.
 
-`argc deploy <workspace>` is the complete deployment entrypoint, including first setup. By default it first rebuilds and verifies all six desktop installers from current source, then prepares that workspace's private age identity, requests missing/rejected account keys, saves them in `infra/secrets.<workspace>.enc.json`, prepares the shared state backend/providers and requested workspace, then runs Terraform mail registration followed by the complete application apply. No credentials fall back to dev, prod or a shared secret file. `argc infra-init <workspace>` performs only the preparation. The supplied `STRIPE_API_KEY` determines the Stripe account/mode independently of the Terraform workspace; setup also preserves and requests `STRIPE_PUBLIC_KEY` for the planned integrated checkout. The complete Terraform graph runs one credential-free compiler during plan, using explicit origins, mode and source projects. It builds unprepared official games or admits the current Builds handed off by this deploy, projects the authored website for cloud delivery, builds the root Start application and the standalone migration, then admits the exact output files. HCL maps original compiler paths to Site/CDN/Public/Premium/Community, creates the API ZIP and owns migration, upload, Function deployment, purge and cleanup. There is no intermediate deployment manifest to reuse and no separate web packaging command.
+`argc deploy <workspace>` is the complete deployment entrypoint, including first setup. By default it first rebuilds and verifies all four desktop installers from current source, then prepares that workspace's private age identity, requests missing/rejected account keys, saves them in `infra/secrets.<workspace>.enc.json`, prepares the shared state backend/providers and requested workspace, then runs Terraform mail registration followed by the complete application apply. No credentials fall back to dev, prod or a shared secret file. `argc infra-init <workspace>` performs only the preparation. The supplied `STRIPE_API_KEY` determines the Stripe account/mode independently of the Terraform workspace; setup also preserves and requests `STRIPE_PUBLIC_KEY` for the planned integrated checkout. The complete Terraform graph runs one credential-free compiler during plan, using explicit origins, mode and source projects. It builds unprepared official games or admits the current Builds handed off by this deploy, projects the authored website for cloud delivery, builds the root Start application and the standalone migration, then admits the exact output files. HCL maps original compiler paths to Site/CDN/Public/Premium/Community, creates the API ZIP and owns migration, upload, Function deployment, purge and cleanup. There is no intermediate deployment manifest to reuse and no separate web packaging command.
 
 `argc deploy dev --skip-binaries` deploys current hosted sources without building, uploading or purging desktop installers. Existing installer objects and Terraform identities remain untouched. The command selects the hosted publication dependency graph and does not reuse a desktop `prepared` map; the compiler builds current sources. Its explicit `publish_binaries=false` guard rejects any accidental installer reconciliation.
 
@@ -276,7 +276,7 @@ into ignored `.steam/sdk/`. Builds copy prepared SDK bytes into
 `.out/desktop/steam/`, then package them outside ASAR under `resources/steam/`.
 SDK files are optional for ordinary builds; missing files yield an unavailable
 Steam integration when requested. Release and deploy with binaries require
-nonempty SDK libraries for macOS, Windows x64 and Linux x64 before changing
+nonempty SDK libraries for macOS and Windows x64 before changing
 release metadata or clearing previous release outputs. Packaging rechecks those
 staged libraries and the compiled macOS overlay binding before starting any
 release packager; the existing byte comparison verifies their bundled copies.
@@ -303,7 +303,7 @@ than the packaging host. No custom C/C++ addon or per-Electron compilation is
 needed for the SDK. macOS additionally compiles the narrow Cocoa/Metal surface
 from `electron/main/SteamOverlayView.m` using Xcode Command Line Tools; the
 arm64 dylib is packaged alongside the macOS SDK outside ASAR.
-It is a C ABI graphics binding, not a Node/Electron addon. Supported SDK targets: macOS arm64, Windows x64 and Linux x64.
+It is a C ABI graphics binding, not a Node/Electron addon. Supported distribution targets: macOS arm64 and Windows x64; Linux uses Windows through Proton.
 Windows x64 under ARM Windows emulation is still an x64 runtime. Packaged bytes and actual
 execution on each OS are separate validation evidence. Overlay availability is
 read from `IsOverlayEnabled`, which can remain false for several seconds or when
@@ -435,11 +435,12 @@ designates the default; additional directories are available through Your games.
 Build stops when preparation or admission fails. Preview never builds or stages content.
 
 `argc build-desktop --project game/serakki --project game/serakki-mini` produces
-macOS arm64 DMG, Windows x64 EXE and Linux x64 AppImage. These are the only
+macOS arm64 DMG and Windows x64 EXE. These are the only
 supported desktop targets for both Serakki and Mini.
 `--mode mini --project game/serakki-mini` builds the standalone Mini edition.
-Use `--platform macos|windows|linux` to select one platform. Architecture is fixed:
-macOS requires Apple Silicon; Windows and Linux target x64. The full matrix needs an
+Use `--platform macos|windows` to select one platform. Architecture is fixed:
+macOS requires Apple Silicon; Windows targets x64. Linux runs the Windows build
+through Proton; native Linux packaging and distribution are retired for both editions. The full matrix needs an
 Apple Silicon Mac with Docker running. Compilation, staging and packaging are
 one command; there are no standalone packaging commands.
 
@@ -453,27 +454,21 @@ Builds between editions, building each game once. Standalone
 `build-desktop` remains self-contained and prepares its own inputs. Keep sources
 and prepared outputs stable throughout the complete operation.
 Every installer and macOS preview derives its application ID from that compiled
-mode: `dev.serakki.game` for Serakki and `dev.serakki.mini` for Mini. The packaged
-`desktopName` adds `.desktop` to the same ID; Linux uses it for its launcher filename
-and window association. The NSIS include uses the application ID for its Windows
+mode: `dev.serakki.game` for Serakki and `dev.serakki.mini` for Mini. The NSIS include uses the application ID for its Windows
 installation directory, with edition-specific shortcut and uninstall names
 `Serakki` and `Serakki Mini`, while both editions retain the shared package name.
 Product metadata uses `Serakki` and `Serakki Mini` on every platform. macOS bundles
 are `Serakki.app` and `Serakki Mini.app`, with matching executable names; the bundled
 CLI launcher reads the executable from `Info.plist`. Windows executables are
-`Serakki.exe` and `Serakki Mini.exe`. Linux launchers use the edition display name
-and distinct executable names `serakki` and `serakki-mini`. Both editions keep the
+`Serakki.exe` and `Serakki Mini.exe`. Both editions keep the
 canonical shared `~/.serakki` data root.
 Packaging verifies entrypoints, the exact CLI version, bundle layout, package
 identities, distribution layout for that compiled mode and media integrity once
-on the host and once in the immutable Docker snapshot. Windows and Linux run
-concurrently in one container per edition, writing separate internal platform
-directories. Every target still byte-compares the packaged games and legal documents.
+on the host and once in the immutable Docker snapshot. Windows runs
+in one container per edition. Every target still byte-compares the packaged games and legal documents.
 Windows scopes 7z compression level 1 to its packager. Its per-user NSIS installer
 omits the unused updater elevation helper. Distributions use full
-downloads: DMG and NSIS blockmaps are disabled, and the version-pinned
-[`app-builder-lib` patch](patches/app-builder-lib@26.18.0.patch) omits embedded
-AppImage blockmaps while preserving the actual artifact size and streaming SHA-512.
+downloads: DMG and NSIS blockmaps are disabled.
 The build also copies
 the canonical `EULA.md` and `PRIVACY.md` unchanged into `.out/desktop/legal/`.
 Each native package includes both files in its `licenses/` resources and verifies their bytes alongside the staged
@@ -498,21 +493,22 @@ download.
 
 For local cross-platform artifacts on an Apple Silicon Mac, install Docker with a running Linux
 engine and support for `linux/amd64` containers. macOS packages remain native;
-Windows and Linux use the same pinned Docker/Wine image:
+Windows uses the pinned Docker/Wine image:
 
 ```bash
 argc build-desktop --project game/serakki --project game/serakki-mini
 argc build-desktop --mode mini --project game/serakki-mini
 ```
 
-The supported targets are macOS arm64 (Apple Silicon), Windows x64 and Linux x64.
-Intel macOS, Windows ARM64, Linux ARM64 and 32-bit builds are unsupported.
+The supported native targets are macOS arm64 (Apple Silicon) and Windows x64.
+Linux uses the Windows build through Proton. Intel macOS, Windows ARM64 and
+32-bit builds are unsupported; no native Linux artifacts are produced.
 The verified installers use fixed
 `serakki-<arch>.<ext>` or `serakki-mini-<arch>.<ext>` names in
 `.out/release/`. A selected build replaces only its own edition/platform files;
-release and deploy clear the directory before building the complete six-file set.
+release and deploy clear the directory before building the complete four-file set.
 Internal unpacked applications and packager diagnostics stay in
-`.out/desktop/release/{macos,windows,linux}/`.
+`.out/desktop/release/{macos,windows}/`.
 
 [`electron/builder/Dockerfile`](electron/builder/Dockerfile) pins the base and mise
 images by digest. Its Wine 10.0 base avoids the Wine 11.0 NSIS uninstaller crash
@@ -533,8 +529,7 @@ NSIS uses an x86 installer/helper even for the x64 Electron application.
 Git/LFS stay because their removal hooks fail under QEMU. The final stage copies
 that pruned filesystem into a fresh image so deleted files do not remain in inherited
 layers, and explicitly restores its runtime environment and Bash default command.
-Windows packaging creates a fresh disposable Wine prefix on first use; Linux packaging
-does not initialize Wine. There is no custom Wine build, package repository or
+Windows packaging creates a fresh disposable Wine prefix on first use. There is no custom Wine build, package repository or
 per-library/DLL allowlist. The original pinned base remains in local build cache,
 so the final image size does not describe total cache or active-container disk use.
 Host `node_modules`, credentials and `.env` files are excluded from the Docker
@@ -546,13 +541,13 @@ Electron/toolset download volumes. `docker run --rm` bind-mounts only the host
 the same export operation used by native packaging writes the final files there;
 each file replaces its predecessor through a temporary sibling and rename. Docker
 removes the container on exit. Within one edition, native macOS packaging runs
-alongside Docker, and Windows and Linux package concurrently inside that one
-container. Each platform has a separate internal output directory. All accepted
+alongside the Windows Docker packager. Each platform has a separate internal
+output directory. All accepted
 packagers settle, including after failure or interruption, before the next mode
 can replace their shared prepared inputs. Separate builds still run sequentially.
 Ordinary `build-desktop` creates unsigned installers without contacting Apple.
 `release` and deploy with binaries explicitly select signed and notarized macOS
-DMGs; Windows/Linux artifacts remain unsigned. `deploy --skip-binaries` skips
+DMGs; Windows artifacts remain unsigned. `deploy --skip-binaries` skips
 desktop packaging entirely. Packaging does not launch or publish applications. The
 [`afterPack` hook](electron/builder/afterPack.mjs) invokes the canonical
 `verify_packaged_steam` operation before signing can change Koffi or Steam native
@@ -693,17 +688,15 @@ Release clears `.out/release/` and prepares native website inputs once. It
 compiles full Serakki, builds both selected games once and packages that edition;
 then it compiles Mini and stages its existing current Build without rebuilding
 the game. Each application mode compiles once and packages its prepared bytes
-natively for macOS arm64 and through one Docker run for Windows x64 and Linux x64. The successful command leaves exactly six
+natively for macOS arm64 and through one Docker run for Windows x64. The successful command leaves exactly four
 distribution files:
 
 ```text
 .out/release/
   serakki-arm64.dmg
   serakki-x64.exe
-  serakki-x64.AppImage
   serakki-mini-arm64.dmg
   serakki-mini-x64.exe
-  serakki-mini-x64.AppImage
 ```
 
 These fixed filenames identify edition/architecture; the extension identifies the
@@ -716,29 +709,27 @@ release runs. Individual `build-desktop` runs replace only their selected editio
 platform files.
 
 The same release and deploy-with-binaries run also exports complete verified Steam
-payloads, before the disposable Windows/Linux packaging container exits:
+payloads, before the disposable Windows packaging container exits:
 
 ```text
 .out/steam/
   mini/
     windows/Serakki Mini.exe
     macos/Serakki Mini.app/
-    linux/serakki-mini
   game/
     windows/Serakki.exe
     macos/Serakki.app/
-    linux/serakki
 ```
 
 These are launch targets inside complete application trees, not a list of files to
-copy alone. Windows/Linux roots contain all unpacked dependencies and resources;
+copy alone. Windows roots contain all unpacked dependencies and resources;
 macOS roots contain the entire signed, notarized and stapled bundle. All Steam
 launch options pass `--steam`. The compiled application mode selects the export
 edition and App ID; installed environment values do not select them.
 
 Release clears only `.out/steam/game/` and `.out/steam/mini/`, preserving unrelated
 diagnostics beside them. Each payload is copied into a pending directory before
-publication. Windows/Linux compare the complete tree; macOS preserves the exact
+publication. Windows compares the complete tree; macOS preserves the exact
 signed resource seal and verifies the complete bundle after ticket attachment.
 Failure removes that pending
 copy and stops release. As with installers, a failed matrix may leave partial output:
@@ -750,7 +741,7 @@ upload and automatic activation on **test** by default. Explicit `--live` uses t
 same trees and a derived upload input with SetLive empty, then activates and
 verifies the new BuildID on **default** through Publisher API. The tracked
 [Mini AppBuild](.steam/serakki-mini/steampipe/app_build_5475010.vdf) fixes App ID
-**5475010**, the three platform depots and `SetLive test`. Its description is
+**5475010**, the two platform depots and `SetLive test`. Its description is
 overridden with the release version and source SHA. This creates no second build
 or notarization run. A failed preview/upload or a missing fresh success receipt
 fails the release; the local commit/tag and artifacts remain available for

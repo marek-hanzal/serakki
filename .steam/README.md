@@ -22,6 +22,12 @@ Product inclusions follow [PRODUCT.md](../PRODUCT.md); gameplay and voice also
 draw on the current [public copy](../src/site-home/constant/homeProductFacts.ts).
 This directory owns Steam presentation, not product scope or a release schedule.
 
+Platform policy since **2026-10-26**: both editions ship native Windows x64 and
+macOS Apple Silicon builds only. On Linux, use the Windows version through Proton.
+Do not advertise a native Linux depot/download or self-assign Valve's SteamOS/Deck
+compatibility rating. Proton text is saved in both Store drafts; technical Linux
+platform/depot retirement is separately authorized.
+
 ## Files
 
 Each product has `short-description.en.txt` (plain text, at most 300 characters),

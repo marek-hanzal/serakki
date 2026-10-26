@@ -6,7 +6,6 @@ import { z } from "zod";
 import { useMyAuth } from "~/my/ui/useMyAuth";
 import { useMyVisitNavigation } from "~/my/ui/useMyVisitNavigation";
 import type { DesktopDownloadSchema } from "../schema/DesktopDownloadSchema";
-import { readDesktopDownloadUnavailableReasonFn } from "../fn/readDesktopDownloadUnavailableReasonFn";
 
 const responseSchema = z.strictObject({
 	url: z.url(),
@@ -19,7 +18,6 @@ export namespace useDesktopDownloadController {
 	}
 	export interface Output {
 		readonly disabled: boolean;
-		readonly unavailableReason: string | undefined;
 		readonly failed: boolean;
 		readonly downloadFn: MouseEventHandler<HTMLButtonElement>;
 	}
@@ -33,7 +31,6 @@ export const useDesktopDownloadController = ({
 	const auth = useMyAuth();
 	const navigation = useMyVisitNavigation();
 	const registry = use(RegistryContext);
-	const unavailableReason = readDesktopDownloadUnavailableReasonFn(file);
 	const { atom, lifetime } = useMemo(() => {
 		const lifetime = {
 			active: false,
@@ -79,13 +76,10 @@ export const useDesktopDownloadController = ({
 	]);
 	const [result, downloadFn] = useAtom(atom);
 	return {
-		disabled:
-			disabled || unavailableReason !== undefined || result.waiting || navigation.blocked,
-		unavailableReason,
+		disabled: disabled || result.waiting || navigation.blocked,
 		failed: result._tag === "Failure",
 		downloadFn: (event) => {
 			if (
-				unavailableReason !== undefined ||
 				!lifetime.active ||
 				!navigation.readAdmittedFn() ||
 				event.currentTarget.disabled ||

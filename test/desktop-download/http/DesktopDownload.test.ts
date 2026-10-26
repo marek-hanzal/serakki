@@ -188,7 +188,7 @@ it("rejects unknown or unavailable files and fails closed on SQL or signer error
 		"serakki-x64.AppImage",
 	]) {
 		const blocked = await invokeFn(file);
-		expect(blocked.status).toBe(503);
+		expect(blocked.status).toBe(400);
 		expect(blocked.headers.has("Location")).toBe(false);
 		expect(await blocked.text()).not.toContain("https://");
 	}

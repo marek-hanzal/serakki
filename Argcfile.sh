@@ -89,7 +89,7 @@ build_steam_overlay_surface() {
 
 assert_steam_sdk() {
 	local root="$1" file
-	for file in osx/libsteam_api.dylib win64/steam_api64.dll linux64/libsteam_api.so; do
+	for file in osx/libsteam_api.dylib win64/steam_api64.dll; do
 		if [[ ! -f "$root/$file" || ! -s "$root/$file" ]]; then
 			printf 'Missing or empty Steam SDK library: %s/%s. Prepare SDK 1.65 with argc steam-sdk.\n' "$root" "$file" >&2
 			return 1
@@ -231,8 +231,8 @@ export_release_artifacts() (
 export_steam_payload() (
 	local platform="$1" source="$2" runtime destination pending application
 	case "$platform" in
-		macos | windows | linux) ;;
-		*) echo 'Expected Steam payload platform: macos, windows or linux.' >&2; return 2 ;;
+		macos | windows) ;;
+		*) echo 'Expected Steam payload platform: macos or windows.' >&2; return 2 ;;
 	esac
 	runtime=$(compiled_desktop_mode) || return $?
 	destination=".out/steam/$runtime/$platform"
@@ -264,25 +264,21 @@ desktop_display_name() {
 }
 
 run_desktop_packager() {
-	local runtime identity display_name argument package_platform linux_executable=serakki
+	local runtime identity display_name argument package_platform
 	for argument in "$@"; do
 		case "$argument" in
 			--mac) package_platform=darwin ;;
 			--win) package_platform=win32 ;;
-			--linux) package_platform=linux ;;
 		esac
 	done
 	[[ -n "${package_platform:-}" ]] || { echo 'Select one packaging platform.' >&2; return 2; }
 	runtime=$(compiled_desktop_mode) || return $?
 	identity="dev.serakki.$runtime"
 	display_name=$(desktop_display_name "$runtime") || return $?
-	if [[ "$runtime" == mini ]]; then linux_executable=serakki-mini; fi
 	SERAKKI_PACKAGE_PLATFORM="$package_platform" electron-builder \
 		--config electron-builder.yml \
 		--config.appId="$identity" \
 		--config.productName="$display_name" \
-		--config.extraMetadata.desktopName="$identity.desktop" \
-		--config.linux.executableName="$linux_executable" \
 		--config.nsis.shortcutName="$display_name" \
 		--config.nsis.uninstallDisplayName="$display_name" \
 		"$@"
@@ -382,19 +378,6 @@ package_windows_artifacts() {
 	verify_packaged_games "$output/win-unpacked/resources/game" || return $?
 	if [[ "$purpose" == release ]]; then export_steam_payload windows "$output/win-unpacked" || return $?; fi
 	export_release_artifacts x64 "$output" exe
-}
-
-package_linux_artifacts() {
-	local purpose="${1:-build}" output=.out/desktop/release/linux
-	bundled_game_directory >/dev/null
-	run_desktop_packager \
-		--config.directories.output="$output" \
-		--linux AppImage \
-		--x64 \
-		--publish never || return $?
-	verify_packaged_games "$output/linux-unpacked/resources/game" || return $?
-	if [[ "$purpose" == release ]]; then export_steam_payload linux "$output/linux-unpacked" || return $?; fi
-	export_release_artifacts x64 "$output" AppImage
 }
 
 # @cmd Install exact JavaScript dependencies and available host provider releases
@@ -593,7 +576,7 @@ upload_mini_release() {
 	local input="$PWD/.steam/serakki-mini/steampipe/app_build_5475010.vdf"
 	local output=.out/steam/steampipe/mini log=.out/steam/steampipe/mini/app_build_5475010.log
 	local description="Serakki Mini $version - $commit"
-	for file in 'windows/Serakki Mini.exe' 'macos/Serakki Mini.app/Contents/MacOS/Serakki Mini' linux/serakki-mini; do
+	for file in 'windows/Serakki Mini.exe' 'macos/Serakki Mini.app/Contents/MacOS/Serakki Mini'; do
 		if [[ ! -s ".out/steam/mini/$file" ]]; then
 			printf 'Missing Mini Steam payload: %s\n' "$file" >&2
 			return 1
@@ -781,15 +764,15 @@ build-game() {
 # @cmd Build and verify unsigned local installers for one mode and selected projects
 # @option --mode <MODE> Application mode: game or mini (defaults to game)
 # @option --project* <PATH> Portable projects: default first, then additional games (required unless --skip-game)
-# @option --platform <PLATFORM> Installer platform: all, macos (arm64), windows (x64) or linux (x64); defaults to all
+# @option --platform <PLATFORM> Installer platform: all, macos (arm64) or windows (x64); defaults to all
 # @flag --skip-game Compile only the application, without game content or installers
 build-desktop() (
 	local mode platform="${argc_platform:-all}"
 	mode=$(application_mode) || return $?
 	if [[ "${argc_skip_game:-0}" != 1 ]]; then require_projects "$mode" || return $?; fi
 	case "$platform" in
-		all | macos | windows | linux) ;;
-		*) echo 'Expected installer platform: all, macos, windows or linux.' >&2; return 2 ;;
+		all | macos | windows) ;;
+		*) echo 'Expected installer platform: all, macos or windows.' >&2; return 2 ;;
 	esac
 	if [[ "${argc_skip_game:-0}" != 1 ]]; then
 		if [[ "$platform" == all || "$platform" == macos ]]; then
@@ -834,8 +817,8 @@ package_desktop() (
 	local platform="$1" purpose="${2:-build}"
 	local -a jobs=()
 	case "$platform" in
-		all | macos | windows | linux) ;;
-		*) echo 'Expected installer platform: all, macos, windows or linux.' >&2; return 2 ;;
+		all | macos | windows) ;;
+		*) echo 'Expected installer platform: all, macos or windows.' >&2; return 2 ;;
 	esac
 	if [[ "$purpose" == release ]]; then
 		assert_steam_sdk .out/desktop/steam || return $?
@@ -852,11 +835,8 @@ package_desktop() (
 		package_macos_artifacts "$purpose" &
 		jobs+=(macos "$!")
 	fi
-	if [[ "$platform" == all ]]; then
-		package_docker "$purpose" windows linux &
-		jobs+=(docker "$!")
-	elif [[ "$platform" != macos ]]; then
-		package_docker "$purpose" "$platform" &
+	if [[ "$platform" != macos ]]; then
+		package_docker "$purpose" &
 		jobs+=(docker "$!")
 	fi
 	join_packaging_jobs "${jobs[@]}"
@@ -1199,7 +1179,6 @@ steam-graphics() {
 
 package_docker() (
 	local purpose="$1" image
-	shift
 	docker info >/dev/null || return $?
 	mkdir -p .out/release .out/steam || return $?
 	image=$(docker build --quiet --platform linux/amd64 --file electron/builder/Dockerfile .) || return $?
@@ -1208,33 +1187,20 @@ package_docker() (
 		--mount "type=bind,source=$PWD/.out/steam,target=/project/.out/steam" \
 		--volume serakki-electron-cache:/root/.cache/electron \
 		--volume serakki-builder-cache:/root/.cache/electron-builder \
-		"$image" bash -c 'source Argcfile.sh; package_docker_platforms "$@"' -- "$purpose" "$@"
+		"$image" bash -c 'source Argcfile.sh; package_docker_windows "$1"' -- "$purpose"
 )
 
-package_docker_platforms() (
-	local purpose="$1" platform
-	local -a jobs=()
-	shift
+package_docker_windows() (
+	local purpose="$1"
 	case "$purpose" in
 		build | release) ;;
 		*) echo 'Expected packaging purpose: build or release.' >&2; return 2 ;;
 	esac
-	case "$#:$*" in
-		"1:windows" | "1:linux" | "2:windows linux" | "2:linux windows") ;;
-		*) echo 'Select Windows, Linux or both exactly once for Docker packaging.' >&2; return 2 ;;
-	esac
 	trap 'trap "" INT TERM; wait; exit 130' INT
 	trap 'trap "" INT TERM; wait; exit 143' TERM
-	# One immutable image supplies both targets; each packaged tree is still checked in full.
 	prepare_package || return $?
-	for platform in "$@"; do
-		case "$platform" in
-			windows) package_windows_artifacts "$purpose" & ;;
-			linux) package_linux_artifacts "$purpose" & ;;
-		esac
-		jobs+=("$platform" "$!")
-	done
-	join_packaging_jobs "${jobs[@]}"
+	package_windows_artifacts "$purpose" &
+	join_packaging_jobs windows "$!"
 )
 
 prepare_website() {

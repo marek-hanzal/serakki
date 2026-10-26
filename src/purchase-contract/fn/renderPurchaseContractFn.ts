@@ -46,7 +46,7 @@ export const renderPurchaseContractFn = (
 		],
 		[
 			"System requirements",
-			"Windows 10 or newer, x64. macOS 13 Ventura or newer, Apple Silicon. Ubuntu is tested; use a release supported by both Chromium and the distribution vendor. Other Linux distributions have not been tested. Graphics require WebGL or WebGPU, hardware acceleration enabled and up-to-date drivers. Larger Serapacks and Studio projects can be more demanding. Browser functions require an internet connection; downloaded desktop play can operate offline.",
+			"Windows 10 or newer, x64. macOS 13 Ventura or newer, Apple Silicon. On Linux, use the Windows build through Proton; native Linux builds are not provided. Graphics require WebGL or WebGPU, hardware acceleration enabled and up-to-date drivers. Larger Serapacks and Studio projects can be more demanding. Browser functions require an internet connection; downloaded desktop play can operate offline.",
 		],
 		[
 			"Immediate supply and withdrawal",

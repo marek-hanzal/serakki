@@ -25,14 +25,5 @@
                 "Recursive" "1"
             }
         }
-        "5475013"
-        {
-            "FileMapping"
-            {
-                "LocalPath" "linux/*"
-                "DepotPath" "."
-                "Recursive" "1"
-            }
-        }
     }
 }

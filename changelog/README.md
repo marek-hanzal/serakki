@@ -26,7 +26,7 @@ without version/tag changes. Existing changelogs must already be committed.
 Release writes package/lock versions and every tracked project's Serakki writer
 stamp, then commits those files and the changelog using its unchanged text. An
 unchanged retry adds no commit. It creates or verifies the local immutable tag,
-then builds all six primary Serakki/Mini installers into `.out/release/`. It
+then builds all four primary Serakki/Mini installers into `.out/release/`. It
 previews and uploads the same Mini payloads to Steam `test` by default, or to
 `default` with `--live`, with the version and
 source SHA attached to the build description. Its success means both the complete

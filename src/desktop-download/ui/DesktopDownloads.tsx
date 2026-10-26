@@ -4,7 +4,7 @@ import { artworkCardClassName } from "~/ui/constant/artworkCardClassName";
 import { readDesktopDownloadPlatformsFn } from "../fn/readDesktopDownloadPlatformsFn";
 import { DesktopDownloadButton } from "./DesktopDownloadButton";
 
-/** Keep this baseline aligned with pinned Electron; Ubuntu testing does not certify other distros. */
+/** Native requirements follow pinned Electron; Linux uses the Windows build through Proton. */
 function SystemRequirements() {
 	return (
 		<section
@@ -28,12 +28,9 @@ function SystemRequirements() {
 					<dd className="mt-1 text-muted">macOS 13 Ventura or newer · Apple Silicon</dd>
 				</div>
 				<div>
-					<dt className="font-semibold">Linux</dt>
-					<dd className="mt-1 text-muted">Ubuntu is tested.</dd>
-					<dd className="mt-2 text-muted">
-						Use a release supported by both Chromium and the distribution vendor. Other
-						distributions haven’t been tested.
-					</dd>
+					<dt className="font-semibold">Linux · Proton</dt>
+					<dd className="mt-1 text-muted">Run the Windows build through Proton.</dd>
+					<dd className="mt-2 text-muted">Native Linux builds are not provided.</dd>
 				</div>
 			</dl>
 			<div className="mt-5 border-t border-line pt-5 text-sm leading-relaxed">
@@ -54,7 +51,7 @@ function SystemRequirements() {
 export function DesktopDownloads({ edition }: { readonly edition: "mini" | "serakki" }) {
 	return (
 		<div data-ui="DesktopDownloads">
-			<div className="grid grid-cols-3 gap-5">
+			<div className="grid grid-cols-2 gap-5">
 				{readDesktopDownloadPlatformsFn(edition).map((platform) => (
 					<div
 						key={platform.id}
@@ -63,10 +60,10 @@ export function DesktopDownloads({ edition }: { readonly edition: "mini" | "sera
 						<DesktopDownloadButton
 							file={platform.file}
 							variant="card"
-							className={`${artworkCardClassName} h-32 w-full grid-cols-1 grid-rows-[minmax(0,1fr)_auto] items-stretch justify-stretch border-0 border-l-2 p-0 font-normal shadow-none hover:border-accent disabled:hover:border-line-strong`}
+							className={`${artworkCardClassName} h-32 w-full grid-cols-1 grid-rows-1 items-stretch justify-stretch border-0 border-l-2 p-0 font-normal shadow-none hover:border-accent disabled:hover:border-line-strong`}
 						>
 							<ArtworkCardContent
-								artworkClassName="pointer-events-none min-h-0 p-2"
+								artworkClassName="pointer-events-none absolute inset-0 min-h-0 p-0"
 								label={platform.name}
 								description={platform.format}
 								artwork={

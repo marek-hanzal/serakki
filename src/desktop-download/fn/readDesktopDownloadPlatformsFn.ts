@@ -14,11 +14,5 @@ export const readDesktopDownloadPlatformsFn = (edition: "mini" | "serakki") => {
 			file: `${prefix}-arm64.dmg`,
 			format: "DMG disk image",
 		},
-		{
-			id: "linux",
-			name: "Linux · x64",
-			file: `${prefix}-x64.AppImage`,
-			format: "AppImage",
-		},
 	] as const;
 };

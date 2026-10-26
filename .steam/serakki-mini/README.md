@@ -6,6 +6,25 @@ A complete, self-contained discovery adventure. Lead with curiosity, creatures,
 objects and the story; do not present Mini as a restricted merge game or advertise
 the full game from its description. Mini plays its own adventure and has no Studio.
 
+## Native platform policy — 2026-10-26
+
+On 2026-10-26 the owner retired native Linux for **both Mini and full Serakki**.
+Native distribution is Windows x64 and macOS Apple Silicon; Linux uses the
+Windows build through Proton. Mini depot **5475013**, its Linux launch option
+and the test-only native Steam Linux Runtime mapping have been removed and the
+technical metadata published. Full Serakki's native Linux platform declaration
+is also removed; its shared content depot is not a Linux depot and stays intact.
+The owner verified the Windows build through Proton on Obsidian on 2026-10-26.
+Proton notes are saved in both Store drafts. This is a publisher support policy,
+not a self-assigned Valve Steam Deck/SteamOS compatibility badge.
+
+Web Linux downloads, future native Linux release packaging and the two production
+AppImages are retired. Win/Mac installers stay unchanged. Existing Steam build
+**26199817** remains the candidate; historical manifests are not erased by depot
+configuration removal. No new upload, Coming Soon or review submission accompanies
+this change. Evidence: `.out/linux-retirement-20261026/`.
+
+
 ## Copy
 
 - [Short description](short-description.en.txt): English, plain text.

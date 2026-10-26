@@ -80,7 +80,7 @@ export function readHomeStructuredDataFn() {
 				image: new URL(siteImages.miniImagePath.slice(1), siteImages.assetBaseUrl).href,
 				creator,
 				applicationCategory: "GameApplication",
-				operatingSystem: "Windows, macOS, Linux, desktop web browser",
+				operatingSystem: "Windows, macOS, desktop web browser",
 				isAccessibleForFree: true,
 				offers: {
 					"@type": "Offer",

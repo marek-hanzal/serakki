@@ -4,22 +4,37 @@ App **5475010**, installation directory **Serakki Mini**. This is application
 delivery configuration, separate from the unpublished Store page. It does not
 enable Coming Soon, submit a Valve review or release the game.
 
+## Current candidate — 2026-10-26
+
+Existing **0.6.1-dev.1 / Build 26199817** remains on `default` and `test`.
+The owner retired native Linux for both editions. Mini's Linux depot **5475013**,
+its OS-specific launch option and the test-only native Linux Runtime mapping are
+removed from published application configuration. Linux uses the Windows build
+through Proton; no native Linux payload is prepared by future releases. Store
+platform declarations remain Windows/macOS. This change does not assign a Valve
+SteamOS/Deck rating, rebuild the candidate or start a review/Coming Soon.
+
+The owner verified the Windows build through Proton on **Obsidian** on
+2026-10-26. Current evidence: `.out/linux-retirement-20261026/`. The dated 25 October Store
+and build review receipts remain in `.out/steam-mini/build-submission-20261025/`.
+Historical BuildIDs may still contain Linux manifests; those are not active depot
+configuration and are not inputs to the next upload.
+
 ## Platform contract
 
 | Depot | Platform | Prepared content root | Steam executable | Arguments |
 | --- | --- | --- | --- | --- |
 | 5475011 | Windows x64 | `.out/steam/mini/windows/` | `Serakki Mini.exe` | `--steam` |
 | 5475012 | macOS Apple Silicon | `.out/steam/mini/macos/` | `Serakki Mini.app` | `--steam` |
-| 5475013 | Linux x64 | `.out/steam/mini/linux/` | `serakki-mini` | `--steam` |
 
 Each depot contains the complete application for that platform. All languages
 remain selected so that a non-English Steam client can still download the
-English game. Windows/Linux launch options select 64-bit; the macOS editor
+English game. The Windows launch option selects 64-bit; the macOS editor
 disables that selector, and the application's Apple Silicon declaration owns its
 supported Mac CPU. Working directories, DLC requirements and branch restrictions
 remain empty. Each platform has one default launch option.
 
-All three depots are included in the four existing packages: **1888982** Developer
+Both active depots are included in the four existing packages: **1888982** Developer
 Comp, **1888983** Beta Testing, **1888984** the hidden free Store package, and
 **1888985** the existing key package. No new package, release-state override or
 price change is required.
@@ -46,8 +61,7 @@ this configuration does not rebuild or repackage anything.
 [Canonical delivery flow and SDK/login setup](../../../DEVELOPMENT.md#release).
 
 For macOS, upload the entire signed, notarized and independently stapled `.app`
-bundle. Launch the bundle, preserving its layout and signatures. For Windows and
-Linux, upload complete unpacked trees. The web NSIS installer, DMG and AppImage
+bundle. Launch the bundle, preserving its layout and signatures. For Windows, upload the complete unpacked tree. The web NSIS installer and DMG
 are separate distribution containers and are not these depot payloads. Do not
 upload local saves, test profiles, developer credentials or `steam_appid.txt`.
 
@@ -57,7 +71,7 @@ Before actual upload:
   relevant signature/notarization receipts from the producing build.
 - Check the Windows prerequisite DLLs before declaring common redistributables
   unnecessary. The native payloads and their actual installation remain QA work.
-- Release requires all three Mini launch targets, then runs Preview against the
+- Release requires both Mini launch targets, then runs Preview against the
   exact prepared roots. No payload files means no valid upload, regardless of IDs.
 - Release uploads with the exact version/SHA description and SetLive test, or
   SetLive empty for explicit `--live` delivery followed by API activation. A

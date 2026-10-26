@@ -207,7 +207,7 @@ it("blocks revoked account admission and an already issued result without relyin
 	expect(assignFn).not.toHaveBeenCalled();
 });
 
-it("keeps accepted issuance alive while rejecting new disabled or unavailable downloads", async () => {
+it("keeps accepted issuance alive while rejecting new disabled downloads", async () => {
 	await fixture.renderFn({
 		variant: "card",
 		disabled: true,
@@ -233,13 +233,5 @@ it("keeps accepted issuance alive while rejecting new disabled or unavailable do
 	);
 	expect(assignFn).toHaveBeenCalledExactlyOnceWith("https://download.example.test/accepted");
 	await fixture.clickFn();
-	expect(fixture.account.fetchFn).toHaveBeenCalledOnce();
-	await fixture.renderFn({
-		file: "serakki-mini-x64.AppImage",
-		disabled: false,
-		variant: "link",
-	});
-	await fixture.clickFn();
-	await fixture.replayFn(captureCallbackFn());
 	expect(fixture.account.fetchFn).toHaveBeenCalledOnce();
 });
