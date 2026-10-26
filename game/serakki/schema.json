@@ -31,12 +31,12 @@
 				},
 				"cursors": {
 					"type": "object",
-					"properties": {
-						"default": {
-							"$ref": "urn:serakki:schema:project#/$defs/game.CursorSchema"
-						}
+					"propertyNames": {
+						"$ref": "urn:serakki:schema:project#/$defs/game.CursorSlotEnumSchema"
 					},
-					"additionalProperties": false,
+					"additionalProperties": {
+						"$ref": "urn:serakki:schema:project#/$defs/game.CursorSchema"
+					},
 					"description": "Cursor overrides. Unassigned slots use the application's built-in artwork."
 				},
 				"music": {
@@ -277,6 +277,15 @@
 			],
 			"additionalProperties": false,
 			"description": "Named non-item resource references required by the game."
+		},
+		"game.CursorSlotEnumSchema": {
+			"type": "string",
+			"enum": [
+				"default",
+				"pan",
+				"drag"
+			],
+			"description": "Default pointer, active right-button Board pan or Item drag."
 		},
 		"game.CursorSchema": {
 			"type": "object",

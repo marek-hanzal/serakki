@@ -2,6 +2,7 @@ import { Effect } from "effect";
 import { describe, expect, it } from "vitest";
 
 import type { TileActorItem } from "~/tile-presentation/type/TileActorItem";
+import { ItemDragEvent } from "~/tile-interaction/constant/ItemDragEvent";
 import {
 	item,
 	mountController,
@@ -55,10 +56,24 @@ describe("main drag controller: pointer", () => {
 		mounted.stage.emit("globalpointermove", pointer(107, 210));
 		mounted.flushFrame();
 		expect(mounted.actor.dragging).toBe(false);
+		expect(mounted.dispatchCanvasEvent).not.toHaveBeenCalled();
 		mounted.stage.emit("globalpointermove", pointer(135, 210));
 		mounted.flushFrame();
 		expect(mounted.actor.container.x).toBe(70);
+		expect(mounted.dispatchCanvasEvent).toHaveBeenLastCalledWith(
+			expect.objectContaining({
+				type: ItemDragEvent,
+				detail: true,
+				bubbles: true,
+			}),
+		);
 		mounted.stage.emit("pointerup", pointer(140, 215));
+		expect(mounted.dispatchCanvasEvent).toHaveBeenLastCalledWith(
+			expect.objectContaining({
+				type: ItemDragEvent,
+				detail: false,
+			}),
+		);
 		expect(mounted.dropTargetReads.at(-1)).toEqual({
 			x: 80,
 			y: 30,
@@ -79,6 +94,12 @@ describe("main drag controller: pointer", () => {
 		expect(mounted.beginOriginGhost).toHaveBeenCalledExactlyOnceWith(mounted.actor);
 
 		mounted.stage.emit("pointercancel", pointer(30, 20));
+		expect(mounted.dispatchCanvasEvent).toHaveBeenLastCalledWith(
+			expect.objectContaining({
+				type: ItemDragEvent,
+				detail: false,
+			}),
+		);
 		expect(mounted.settleOriginGhost).not.toHaveBeenCalled();
 		const returnAnimation = mounted.animations.at(-1);
 		if (returnAnimation === undefined) throw new Error("Expected a return animation.");
@@ -94,6 +115,12 @@ describe("main drag controller: pointer", () => {
 		expect(mounted.actor.dragging).toBe(true);
 
 		mounted.reportCriticalFailureFn.mockImplementationOnce(() => {
+			expect(mounted.dispatchCanvasEvent).toHaveBeenLastCalledWith(
+				expect.objectContaining({
+					type: ItemDragEvent,
+					detail: false,
+				}),
+			);
 			expect(mounted.actor.dragging).toBe(false);
 			expect(mounted.finishCursorGrab).toHaveBeenCalledOnce();
 		});

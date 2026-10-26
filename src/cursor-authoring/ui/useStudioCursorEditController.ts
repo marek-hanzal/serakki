@@ -9,8 +9,9 @@ import { useStudioProject } from "~/authoring-session/ui/useStudioProject";
 import { useStudioUnsavedChangesRegistration } from "~/authoring-session/ui/useStudioUnsavedChangesRegistration";
 import { useStudioFormNavigation } from "~/authoring-shell/ui/useStudioFormNavigation";
 import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
-import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
-import { DefaultGameCursor } from "~/game-scene/constant/DefaultGameCursor";
+import { CursorSchema } from "~/game-config/schema/CursorSchema";
+import type { CursorSlotEnumSchema } from "~/game-config/schema/CursorSlotEnumSchema";
+import { BuiltinGameCursors } from "~/game-scene/constant/BuiltinGameCursors";
 import { ProjectOperationError } from "~/project-authoring/error/ProjectOperationError";
 import { ProjectRepositoryError } from "~/project-authoring/error/ProjectRepositoryError";
 import { equalProjectValueFn } from "~/project-authoring/fn/equalProjectValueFn";
@@ -19,8 +20,11 @@ import { useStudioEntry } from "~/studio-entry/ui/useStudioEntry";
 import { useExclusiveAction } from "~/ui/ui/useExclusiveAction";
 
 export namespace useStudioCursorEditController {
+	export interface Props {
+		readonly cursorId: CursorSlotEnumSchema.Type;
+	}
 	export interface Output {
-		readonly value: GameConfigSchema.Type["cursors"];
+		readonly value: CursorSchema.Type | undefined;
 		readonly dirty: boolean;
 		readonly pending: boolean;
 		readonly canSave: boolean;
@@ -34,13 +38,15 @@ export namespace useStudioCursorEditController {
 }
 
 /** One cursor draft borrows the shared revision/conflict and unsaved-navigation owners. */
-export const useStudioCursorEditController = (): useStudioCursorEditController.Output => {
+export const useStudioCursorEditController = ({
+	cursorId,
+}: useStudioCursorEditController.Props): useStudioCursorEditController.Output => {
 	const project = useStudioProject();
 	const studioEntry = useStudioEntry();
 	const router = useRouter();
 	const { canActFn, navigateFn } = useStudioFormNavigation({
 		projectId: project.projectId,
-		identity: "cursors",
+		identity: `cursor:${cursorId}`,
 	});
 	const returnToListFn = useCallback(
 		() =>
@@ -61,34 +67,37 @@ export const useStudioCursorEditController = (): useStudioCursorEditController.O
 			project.projectId,
 		],
 	);
-	const source = project.config.cursors;
+	const source = project.config.cursors[cursorId];
 	const [draft, setDraftFn] = useState<{
-		readonly source: GameConfigSchema.Type["cursors"];
-		readonly value: GameConfigSchema.Type["cursors"];
+		readonly source: CursorSchema.Type | undefined;
+		readonly value: CursorSchema.Type | undefined;
 	}>();
 	const [error, setErrorFn] = useState<unknown>();
 	const [failure, setFailureFn] = useState<Cause.Cause<unknown>>();
-	const { active, claimFn, releaseFn, readActiveFn } =
-		useExclusiveAction<GameConfigSchema.Type["cursors"]>();
+	const { active, claimFn, releaseFn, readActiveFn } = useExclusiveAction<{
+		readonly value: CursorSchema.Type | undefined;
+	}>();
 	const pending = active !== null;
-	const value = draft?.value ?? active ?? source;
+	const retained = draft ?? active;
+	const value = retained === null ? source : retained.value;
 	const dirty = draft !== undefined;
-	const valid = GameConfigSchema.shape.cursors.safeParse(value).success;
+	const valid = CursorSchema.optional().safeParse(value).success;
 	const session = useStudioDraftSession({
 		identity: JSON.stringify([
 			project.projectId,
-			"cursors",
+			"cursor",
+			cursorId,
 		]),
 		token: project.revision,
 		dirty,
 		pending,
 	});
 	const isCurrentFn = session.captureFn();
-	const changeFn = (next: GameConfigSchema.Type["cursors"]) => {
+	const changeFn = (next: CursorSchema.Type | undefined) => {
 		if (!canActFn() || readActiveFn() !== null) return;
 		setErrorFn(undefined);
 		setDraftFn((current) => {
-			const baseline = current?.source ?? source;
+			const baseline = current === undefined ? source : current.source;
 			return equalProjectValueFn(next, baseline)
 				? undefined
 				: {
@@ -108,7 +117,10 @@ export const useStudioCursorEditController = (): useStudioCursorEditController.O
 		async (canAdmitFn?: () => boolean) => {
 			if (!dirty || !valid || !isCurrentFn() || (canAdmitFn !== undefined && !canAdmitFn()))
 				return false;
-			if (!claimFn(value)) return false;
+			const action = {
+				value,
+			};
+			if (!claimFn(action)) return false;
 			setErrorFn(undefined);
 			const runWriteFn = async <A, E>(fx: Effect.Effect<A, E, unknown>): Promise<A> => {
 				const exit = await RendererRuntime.runPromiseExit(fx);
@@ -140,17 +152,23 @@ export const useStudioCursorEditController = (): useStudioCursorEditController.O
 							value: fresh,
 						};
 					},
-					writeFn: ({ token, value: fresh }) =>
-						runWriteFn(
+					writeFn: ({ token, value: fresh }) => {
+						const cursors = {
+							...fresh.config.cursors,
+						};
+						if (value === undefined) delete cursors[cursorId];
+						else cursors[cursorId] = value;
+						return runWriteFn(
 							saveProjectConfigFx({
 								projectId: project.projectId,
 								expectedRevision: token,
 								config: {
 									...serializeGameConfigFn(fresh.config),
-									cursors: value,
+									cursors,
 								},
 							}),
-						),
+						);
+					},
 				});
 				if (!attempt.saved || !isCurrentFn()) return false;
 				session.settleFn(session.expectedTokenRef.current);
@@ -166,7 +184,7 @@ export const useStudioCursorEditController = (): useStudioCursorEditController.O
 					setFailureFn(Cause.isCause(cause) ? cause : Cause.die(cause));
 				return false;
 			} finally {
-				releaseFn(value);
+				releaseFn(action);
 			}
 		},
 		[
@@ -180,6 +198,7 @@ export const useStudioCursorEditController = (): useStudioCursorEditController.O
 			session.settleFn,
 			session.expectedTokenRef,
 			project,
+			cursorId,
 		],
 	);
 	const saveFn = useCallback(async () => {
@@ -200,14 +219,16 @@ export const useStudioCursorEditController = (): useStudioCursorEditController.O
 		],
 	);
 	useStudioUnsavedChangesRegistration({
-		id: `cursors:${project.projectId}`,
+		id: `cursor:${project.projectId}:${cursorId}`,
 		discardFn: discardDraftFn,
 		isDirtyFn: session.isDirtyFn,
 		isValidFn: () => valid,
 		ownsRouteFn: (location) =>
-			location.routeId === resolvePath(studioEntry, "./cursors/default/edit", "preserve") &&
+			location.routeId === resolvePath(studioEntry, "./cursors/$cursorId/edit", "preserve") &&
 			"projectId" in location.params &&
-			location.params.projectId === project.projectId,
+			location.params.projectId === project.projectId &&
+			"cursorId" in location.params &&
+			location.params.cursorId === cursorId,
 		saveFn: saveDraftFn,
 	});
 	if (failure !== undefined) throw failure;
@@ -221,23 +242,19 @@ export const useStudioCursorEditController = (): useStudioCursorEditController.O
 		setArtworkFn: (artwork) =>
 			changeFn(
 				artwork === ""
-					? {}
+					? undefined
 					: {
-							default: {
-								artwork,
-								hotspotX: value.default?.hotspotX ?? DefaultGameCursor.hotspotX,
-								hotspotY: value.default?.hotspotY ?? DefaultGameCursor.hotspotY,
-							},
+							artwork,
+							hotspotX: value?.hotspotX ?? BuiltinGameCursors[cursorId].hotspotX,
+							hotspotY: value?.hotspotY ?? BuiltinGameCursors[cursorId].hotspotY,
 						},
 			),
 		setHotspotFn: (hotspotX, hotspotY) => {
-			if (value.default !== undefined)
+			if (value !== undefined)
 				changeFn({
-					default: {
-						...value.default,
-						hotspotX,
-						hotspotY,
-					},
+					...value,
+					hotspotX,
+					hotspotY,
 				});
 		},
 		saveFn,

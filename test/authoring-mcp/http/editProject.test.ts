@@ -67,6 +67,16 @@ describe("Studio MCP project configuration", () => {
 				revision: config.revision,
 				patch: {
 					cursors: {
+						drag: {
+							artwork: "item-water",
+							hotspotX: 33,
+							hotspotY: 24,
+						},
+						pan: {
+							artwork: "item-water",
+							hotspotX: 50,
+							hotspotY: 50,
+						},
 						default: {
 							artwork: "item-water",
 							hotspotX: 8,
@@ -97,6 +107,16 @@ describe("Studio MCP project configuration", () => {
 		});
 		expect(project?.config.start).toEqual(studioTestPayload.config.start);
 		expect(project.config.cursors).toEqual({
+			drag: {
+				artwork: "item-water",
+				hotspotX: 33,
+				hotspotY: 24,
+			},
+			pan: {
+				artwork: "item-water",
+				hotspotX: 50,
+				hotspotY: 50,
+			},
 			default: {
 				artwork: "item-water",
 				hotspotX: 8,

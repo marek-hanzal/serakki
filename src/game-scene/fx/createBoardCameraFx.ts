@@ -1,3 +1,4 @@
+import { BoardPanEvent } from "~/game-scene/constant/BoardPanEvent";
 import { Clock, Effect } from "effect";
 import { match } from "ts-pattern";
 import { Rectangle } from "pixi.js";
@@ -219,6 +220,13 @@ export const createBoardCameraFx = Effect.fn("createBoardCameraFx")(function* ({
 	const finishPanFx = Effect.sync(() => {
 		const previous = pan;
 		pan = null;
+		if (previous?.phase === "dragging")
+			canvas.dispatchEvent(
+				new CustomEvent(BoardPanEvent, {
+					bubbles: true,
+					detail: false,
+				}),
+			);
 		if (previous !== null && canvas.hasPointerCapture(previous.pointerId)) {
 			canvas.releasePointerCapture(previous.pointerId);
 		}
@@ -265,6 +273,12 @@ export const createBoardCameraFx = Effect.fn("createBoardCameraFx")(function* ({
 			if (Math.hypot(event.clientX - pan.x, event.clientY - pan.y) < dragThreshold) return;
 			// Claim the right button only after the pan threshold; a short click stays inert.
 			pan.phase = "dragging";
+			canvas.dispatchEvent(
+				new CustomEvent(BoardPanEvent, {
+					bubbles: true,
+					detail: true,
+				}),
+			);
 			updateInteractionFn();
 			canvas.setPointerCapture(event.pointerId);
 		}

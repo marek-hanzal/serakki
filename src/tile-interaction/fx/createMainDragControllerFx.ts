@@ -24,6 +24,7 @@ import { settleDraggedActorFx } from "~/tile-interaction/fx/settleDraggedActorFx
 import type { PixiApplicationOwner } from "~/tile-rendering/service/PixiApplicationOwner";
 import type { MainActivationIntent } from "~/tile-interaction/type/MainActivationIntent";
 import type { DragOriginGhosts } from "~/tile-interaction/type/DragOriginGhosts";
+import { ItemDragEvent } from "~/tile-interaction/constant/ItemDragEvent";
 
 interface Props {
 	readonly application: PixiApplicationOwner;
@@ -83,6 +84,17 @@ export const createMainDragControllerFx = Effect.fn("createMainDragControllerFx"
 	const runSyncFn = Effect.runSyncWith(context);
 	const runPromiseFn = Effect.runPromiseWith(context);
 	let activeDrag: ActiveDrag | null = null;
+	const clearActiveDragFx = Effect.sync(() => {
+		const dragging = activeDrag?.phase === "dragging";
+		activeDrag = null;
+		if (dragging)
+			application.app.canvas.dispatchEvent(
+				new CustomEvent(ItemDragEvent, {
+					bubbles: true,
+					detail: false,
+				}),
+			);
+	});
 	const movementHolds = new Set<DragMovementHold>();
 	let closed = false;
 	let interactionBlocked = false;
@@ -195,10 +207,10 @@ export const createMainDragControllerFx = Effect.fn("createMainDragControllerFx"
 	};
 
 	const cancelDragFn = (drag: ActiveDrag) => {
+		runSyncFn(clearActiveDragFx);
 		releaseMovementHoldFn(drag);
 		runSyncFn(dragPreview.clearTargetFx);
 		runSyncFn(pointerSampler.cancelFx);
-		activeDrag = null;
 		releaseDragPointerFn(drag.pointerId);
 		runSyncFn(surface.renderDropFeedbackFx(null, null));
 		runSyncFn(cursorGrab.finishFx(drag.actor));
@@ -253,8 +265,8 @@ export const createMainDragControllerFx = Effect.fn("createMainDragControllerFx"
 		}
 		runSyncFn(pointerSampler.cancelFx);
 		const drag = activeDrag;
+		runSyncFn(clearActiveDragFx);
 		releaseMovementHoldFn(drag);
-		activeDrag = null;
 		runSyncFn(dragPreview.clearTargetFx);
 		releaseDragPointerFn(drag.pointerId);
 		runSyncFn(surface.renderDropFeedbackFx(null, null));
@@ -281,7 +293,7 @@ export const createMainDragControllerFx = Effect.fn("createMainDragControllerFx"
 			y: drag.pressY,
 		};
 		if (drag.phase === "pressed" && isMovingFn(drag.actor)) {
-			activeDrag = null;
+			runSyncFn(clearActiveDragFx);
 			releaseDragPointerFn(drag.pointerId);
 			return;
 		}
@@ -330,6 +342,12 @@ export const createMainDragControllerFx = Effect.fn("createMainDragControllerFx"
 			drag.actor.container.zIndex = 10_000;
 			runSyncFn(animator.cancelChannelFx(drag.actor, "pose"));
 			runSyncFn(cursorGrab.startFx(drag.actor, cursorGrabPointer));
+			application.app.canvas.dispatchEvent(
+				new CustomEvent(ItemDragEvent, {
+					bubbles: true,
+					detail: true,
+				}),
+			);
 		}
 		runSyncFn(
 			setDraggedActorPoseFx({
@@ -387,7 +405,7 @@ export const createMainDragControllerFx = Effect.fn("createMainDragControllerFx"
 				cancelDragFn(drag);
 			} catch {
 				runSyncFn(pointerSampler.cancelFx);
-				activeDrag = null;
+				runSyncFn(clearActiveDragFx);
 				drag.actor.dragging = false;
 				drag.actor.container.cursor = "default";
 			}
@@ -443,7 +461,7 @@ export const createMainDragControllerFx = Effect.fn("createMainDragControllerFx"
 		if (drag === null || event.pointerId !== drag.pointerId) return;
 		releaseDragPointerFn(event.pointerId);
 		if (drag.phase === "pressed") {
-			activeDrag = null;
+			runSyncFn(clearActiveDragFx);
 			const currentActor = actorStore.actors.get(drag.sourceItem.id);
 			if (currentActor !== drag.actor || currentActor.container.destroyed) return;
 			void Promise.resolve()
@@ -484,7 +502,7 @@ export const createMainDragControllerFx = Effect.fn("createMainDragControllerFx"
 				cancelDragFn(drag);
 				return;
 			}
-			activeDrag = null;
+			runSyncFn(clearActiveDragFx);
 			runSyncFn(dragPreview.clearTargetFx);
 			runSyncFn(
 				dropSubmission.submitFx({
@@ -557,7 +575,7 @@ export const createMainDragControllerFx = Effect.fn("createMainDragControllerFx"
 		Effect.suspend(() => {
 			closed = true;
 			const drag = activeDrag;
-			activeDrag = null;
+			runSyncFn(clearActiveDragFx);
 			hoveredActor = null;
 			hoverPointer = null;
 			// Retire callbacks before joining holds; accepted drops keep their own settlement owner.

@@ -1,3 +1,4 @@
+import type { CursorSlotEnumSchema } from "~/game-config/schema/CursorSlotEnumSchema";
 import { useRouter } from "@tanstack/react-router";
 import { useStudioProject } from "~/authoring-session/ui/useStudioProject";
 import { StudioSectionBar } from "~/authoring-shell/ui/StudioSectionBar";
@@ -13,24 +14,30 @@ const sections = [
 	{
 		label: "Edit",
 		shortcut: "e",
-		to: "./cursors/default/edit",
+		to: "./cursors/$cursorId/edit",
 	},
 	{
 		label: "Delete",
 		shortcut: "d",
-		to: "./cursors/default/delete",
+		to: "./cursors/$cursorId/delete",
 	},
 ] as const;
 
 /** Cursor tabs share native routes and local section keys, including the ordinary dirty-leave decision. */
-export const StudioCursorSections = ({ disabled = false }: { readonly disabled?: boolean }) => {
+export const StudioCursorSections = ({
+	cursorId,
+	disabled = false,
+}: {
+	readonly cursorId: CursorSlotEnumSchema.Type;
+	readonly disabled?: boolean;
+}) => {
 	const project = useStudioProject();
 	const studioEntry = useStudioEntry();
 	const router = useRouter();
 	const navigation = useStudioShellNavigation();
 	const { canActFn, navigateFn } = useStudioFormNavigation({
 		projectId: project.projectId,
-		identity: "cursor-sections",
+		identity: `cursor-sections:${cursorId}`,
 	});
 	useSectionShortcuts({
 		enabled: !disabled && navigation.enabled,
@@ -43,6 +50,7 @@ export const StudioCursorSections = ({ disabled = false }: { readonly disabled?:
 					to: section.to,
 					params: {
 						projectId: project.projectId,
+						cursorId,
 					},
 				}),
 			);
@@ -58,6 +66,7 @@ export const StudioCursorSections = ({ disabled = false }: { readonly disabled?:
 					to={section.to}
 					params={{
 						projectId: project.projectId,
+						cursorId,
 					}}
 					disabled={disabled || !navigation.enabled}
 					activeOptions={{

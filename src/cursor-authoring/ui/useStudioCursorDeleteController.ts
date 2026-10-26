@@ -1,4 +1,5 @@
 import { RegistryContext, useAtomSet, useAtomValue } from "@effect/atom-react";
+import type { CursorSlotEnumSchema } from "~/game-config/schema/CursorSlotEnumSchema";
 import { useRouter } from "@tanstack/react-router";
 import * as Atom from "effect/reactivity/Atom";
 import { use, useMemo } from "react";
@@ -12,6 +13,9 @@ import { useStudioEntry } from "~/studio-entry/ui/useStudioEntry";
 import { readSettledAsyncResultErrorFx } from "~/ui/fx/readSettledAsyncResultErrorFx";
 
 export namespace useStudioCursorDeleteController {
+	export interface Props {
+		readonly cursorId: CursorSlotEnumSchema.Type;
+	}
 	export interface Output {
 		readonly assigned: boolean;
 		readonly pending: boolean;
@@ -21,39 +25,46 @@ export namespace useStudioCursorDeleteController {
 }
 
 /** Removes only the cursor override under project CAS; no resource deletion is involved. */
-export const useStudioCursorDeleteController = (): useStudioCursorDeleteController.Output => {
+export const useStudioCursorDeleteController = ({
+	cursorId,
+}: useStudioCursorDeleteController.Props): useStudioCursorDeleteController.Output => {
 	const project = useStudioProject();
 	const studioEntry = useStudioEntry();
 	const router = useRouter();
 	const registry = use(RegistryContext);
 	const { canActFn, navigateFn } = useStudioFormNavigation({
 		projectId: project.projectId,
-		identity: "cursor-delete",
+		identity: `cursor-delete:${cursorId}`,
 	});
 	const commandAtom = useMemo(
 		() => RendererCommandRuntime.fn(saveProjectConfigFx).pipe(Atom.setIdleTTL(0)),
 		[
 			project.projectId,
+			cursorId,
 		],
 	);
 	const result = useAtomValue(commandAtom);
 	const saveConfigFn = useAtomSet(commandAtom, {
 		mode: "promise",
 	});
-	const assigned = project.config.cursors.default !== undefined;
+	const assigned = project.config.cursors[cursorId] !== undefined;
 	return {
 		assigned,
 		pending: result.waiting,
 		error: RendererRuntime.runSync(readSettledAsyncResultErrorFx(result)),
 		clearFn: async () => {
 			if (!assigned || !canActFn() || registry.get(commandAtom).waiting) return;
+			const cursors = {
+				...project.config.cursors,
+			};
+			delete cursors[cursorId];
 			try {
 				await saveConfigFn({
 					projectId: project.projectId,
 					expectedRevision: project.revision,
 					config: {
 						...serializeGameConfigFn(project.config),
-						cursors: {},
+						cursors,
 					},
 				});
 			} catch {

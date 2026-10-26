@@ -5,23 +5,57 @@ import { useStudioProject } from "~/authoring-session/ui/useStudioProject";
 import { StudioHistoryBackButton } from "~/authoring-shell/ui/StudioHistoryBackButton";
 import { StudioSectionNavigation } from "~/authoring-shell/ui/StudioSectionNavigation";
 import { StudioSectionPage } from "~/authoring-shell/ui/StudioSectionPage";
-import { DefaultGameCursor } from "~/game-scene/constant/DefaultGameCursor";
+import { BuiltinGameCursors } from "~/game-scene/constant/BuiltinGameCursors";
+import { CursorSlotEnumSchema } from "~/game-config/schema/CursorSlotEnumSchema";
+import { CursorSlotLabels } from "~/game-config/constant/CursorSlotLabels";
 import { MediaImage } from "~/resource-delivery/ui/MediaImage";
 import { useStudioEntry } from "~/studio-entry/ui/useStudioEntry";
 import { ArtworkCardLink } from "~/ui/ui/ArtworkCardLink";
 
-/** Cursor slots use the same artwork-first catalog and routed editor as other Studio resources. */
-export const StudioCursors = createClientOnlyFn(() => {
+const StudioCursorCard = ({ cursorId }: { readonly cursorId: CursorSlotEnumSchema.Type }) => {
 	const project = useStudioProject();
 	const studioEntry = useStudioEntry();
-	const cursor = project.config.cursors.default;
+	const cursor = project.config.cursors[cursorId];
 	const resourceUrl = useResourceUrl(cursor?.artwork);
-	const url = cursor === undefined ? DefaultGameCursor.url : resourceUrl;
+	const url = cursor === undefined ? BuiltinGameCursors[cursorId].url : resourceUrl;
 	const artworkTitle =
 		cursor === undefined
 			? "Built-in artwork"
 			: (project.resources.find(({ uid }) => uid === cursor.artwork)?.title ??
 				cursor.artwork);
+	return (
+		<ArtworkCardLink
+			data-action={`edit ${cursorId} cursor`}
+			data-ui="StudioCursorCard"
+			data-cursor-slot={cursorId}
+			from={studioEntry}
+			to="./cursors/$cursorId/edit"
+			params={{
+				projectId: project.projectId,
+				cursorId,
+			}}
+			label={CursorSlotLabels[cursorId]}
+			description={artworkTitle}
+			artwork={
+				<span className="relative grid aspect-square w-66 max-w-full place-items-center">
+					{url === undefined ? null : (
+						<MediaImage
+							src={url}
+							alt=""
+							draggable={false}
+							className="absolute inset-0 size-full object-contain"
+						/>
+					)}
+				</span>
+			}
+		/>
+	);
+};
+
+/** Cursor slots use the same artwork-first catalog and routed editor as other Studio resources. */
+export const StudioCursors = createClientOnlyFn(() => {
+	const project = useStudioProject();
+	const studioEntry = useStudioEntry();
 	return (
 		<StudioSectionPage
 			scrollRestorationId="studio-cursors"
@@ -49,29 +83,12 @@ export const StudioCursors = createClientOnlyFn(() => {
 				data-ui="StudioCursors"
 				className="grid grid-cols-[repeat(auto-fill,minmax(19rem,1fr))] gap-3"
 			>
-				<ArtworkCardLink
-					data-action="edit default cursor"
-					data-ui="StudioCursorCard"
-					from={studioEntry}
-					to="./cursors/default/edit"
-					params={{
-						projectId: project.projectId,
-					}}
-					label="Default cursor"
-					description={artworkTitle}
-					artwork={
-						<span className="relative grid aspect-square w-66 max-w-full place-items-center">
-							{url === undefined ? null : (
-								<MediaImage
-									src={url}
-									alt=""
-									draggable={false}
-									className="absolute inset-0 size-full object-contain"
-								/>
-							)}
-						</span>
-					}
-				/>
+				{CursorSlotEnumSchema.options.map((cursorId) => (
+					<StudioCursorCard
+						key={cursorId}
+						cursorId={cursorId}
+					/>
+				))}
 			</div>
 		</StudioSectionPage>
 	);

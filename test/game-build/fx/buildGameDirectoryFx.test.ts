@@ -34,6 +34,16 @@ describe("directory game build", () => {
 				});
 				expect(admitted.config.items.water?.artwork.scale).toBe(0.65);
 				expect(admitted.config.cursors).toEqual({
+					drag: {
+						artwork: "item-water",
+						hotspotX: 33,
+						hotspotY: 24,
+					},
+					pan: {
+						artwork: "item-water",
+						hotspotX: 50,
+						hotspotY: 50,
+					},
 					default: {
 						artwork: "item-water",
 						hotspotX: 12,

@@ -1,3 +1,5 @@
+import { CursorSlotEnumSchema } from "~/game-config/schema/CursorSlotEnumSchema";
+import { CursorSlotLabels } from "~/game-config/constant/CursorSlotLabels";
 import { Order } from "effect";
 
 import type { GameConfig } from "~/game-config/type/GameConfig";
@@ -68,19 +70,22 @@ const projectRoles = [
 /** Projects every canonical config-to-resource reference in deterministic presentation order. */
 export const readGameResourceUsagesFn = (config: GameConfig): readGameResourceUsagesFn.Usage[] => {
 	const usages: readGameResourceUsagesFn.Usage[] = [];
-	if (config.cursors.default !== undefined)
+	for (const slot of CursorSlotEnumSchema.options) {
+		const cursor = config.cursors[slot];
+		if (cursor === undefined) continue;
 		usages.push({
-			resourceUid: config.cursors.default.artwork,
+			resourceUid: cursor.artwork,
 			resourceType: "artwork",
 			owner: "project",
 			ownerLabel: "Project",
-			roleLabel: "Default cursor",
+			roleLabel: CursorSlotLabels[slot],
 			path: [
 				"cursors",
-				"default",
+				slot,
 				"artwork",
 			],
 		});
+	}
 	if (config.resources.icon !== undefined)
 		usages.push({
 			resourceUid: config.resources.icon,

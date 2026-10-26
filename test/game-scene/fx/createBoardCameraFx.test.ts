@@ -1,3 +1,4 @@
+import { BoardPanEvent } from "~/game-scene/constant/BoardPanEvent";
 // @vitest-environment jsdom
 
 import { Cause, Effect, Exit } from "effect";
@@ -237,6 +238,10 @@ describe.each(cases)("$name camera", ({ surfaces }) => {
 
 	it("leaves a short right click inert and claims a right drag for camera pan", () => {
 		const mounted = mountFn(surfaces);
+		const panStates: unknown[] = [];
+		mounted.canvas.addEventListener(BoardPanEvent, (event) => {
+			if (event instanceof CustomEvent) panStates.push(event.detail);
+		});
 		const tileDownFn = vi.fn();
 		const tileUpFn = vi.fn();
 		mounted.canvas.addEventListener("pointerdown", tileDownFn);
@@ -249,9 +254,13 @@ describe.each(cases)("$name camera", ({ surfaces }) => {
 		expect(tileUpFn).toHaveBeenCalledOnce();
 		expect(mounted.refreshHoverAtFn).not.toHaveBeenCalled();
 		expect(mounted.stage.x).toBe(x);
+		expect(panStates).toEqual([]);
 		mounted.pointerFn("pointerdown", 100, 100, 2);
 		mounted.pointerFn("pointermove", 150, 120, 2);
 		expect(mounted.blockFn).toHaveBeenLastCalledWith(true);
+		expect(panStates).toEqual([
+			true,
+		]);
 		mounted.pointerFn("pointerup", 170, 120, 2);
 		expect(mounted.stage.x).toBe(x + 70);
 		expect(tileUpFn).toHaveBeenCalledOnce();
@@ -260,6 +269,31 @@ describe.each(cases)("$name camera", ({ surfaces }) => {
 			x: 150,
 			y: 80,
 		});
+		expect(panStates).toEqual([
+			true,
+			false,
+		]);
+		mounted.pointerFn("pointerdown", 100, 100, 2);
+		mounted.pointerFn("pointermove", 150, 120, 2);
+		Effect.runSync(mounted.camera.setInteractionBlockedFx(true));
+		expect(panStates).toEqual([
+			true,
+			false,
+			true,
+			false,
+		]);
+		Effect.runSync(mounted.camera.setInteractionBlockedFx(false));
+		mounted.pointerFn("pointerdown", 100, 100, 2);
+		mounted.pointerFn("pointermove", 150, 120, 2);
+		Effect.runSync(mounted.camera.closeFx);
+		expect(panStates).toEqual([
+			true,
+			false,
+			true,
+			false,
+			true,
+			false,
+		]);
 	});
 });
 

@@ -1,3 +1,4 @@
+import { CursorSlotLabels } from "~/game-config/constant/CursorSlotLabels";
 import { createClientOnlyFn } from "@tanstack/react-start";
 import { ResourceReferenceControl } from "~/authoring-form/ui/ResourceReferenceControl";
 import { useResourceUrl } from "~/authoring-session/ui/useResourceUrl";
@@ -5,7 +6,7 @@ import { useStudioProject } from "~/authoring-session/ui/useStudioProject";
 import { StudioHistoryBackButton } from "~/authoring-shell/ui/StudioHistoryBackButton";
 import { StudioCursorSections } from "~/cursor-authoring/ui/StudioCursorSections";
 import { useStudioCursorEditController } from "~/cursor-authoring/ui/useStudioCursorEditController";
-import { DefaultGameCursor } from "~/game-scene/constant/DefaultGameCursor";
+import { BuiltinGameCursors } from "~/game-scene/constant/BuiltinGameCursors";
 import { MediaImage } from "~/resource-delivery/ui/MediaImage";
 import { StudioFormSectionPage } from "~/studio-control/ui/StudioFormSectionPage";
 import { useStudioEntry } from "~/studio-entry/ui/useStudioEntry";
@@ -14,14 +15,15 @@ const readHotspotPercentFn = (pointer: number, start: number, size: number) =>
 	Math.round(Math.max(0, Math.min(100, ((pointer - start) / size) * 100)) * 100) / 100;
 
 /** The routed form borrows Studio's Save, Discard, locked controls and conflict presentation. */
-export const StudioCursorEdit = createClientOnlyFn(() => {
+export const StudioCursorEdit = createClientOnlyFn((props: useStudioCursorEditController.Props) => {
 	const project = useStudioProject();
 	const studioEntry = useStudioEntry();
-	const controller = useStudioCursorEditController();
-	const cursor = controller.value.default;
+	const controller = useStudioCursorEditController(props);
+	const cursor = controller.value;
+	const builtin = BuiltinGameCursors[props.cursorId];
 	const resourceUrl = useResourceUrl(cursor?.artwork);
-	const url = cursor === undefined ? DefaultGameCursor.url : resourceUrl;
-	const hotspot = cursor ?? DefaultGameCursor;
+	const url = cursor === undefined ? builtin.url : resourceUrl;
+	const hotspot = cursor ?? builtin;
 	const builtIn = cursor === undefined;
 	return (
 		<StudioFormSectionPage
@@ -32,7 +34,11 @@ export const StudioCursorEdit = createClientOnlyFn(() => {
 			saveEnabled={controller.dirty && controller.canSave}
 			saveFn={controller.saveFn}
 			saving={controller.pending}
-			title={<h1 className="truncate text-xl font-semibold">Default cursor</h1>}
+			title={
+				<h1 className="truncate text-xl font-semibold">
+					{CursorSlotLabels[props.cursorId]}
+				</h1>
+			}
 			leading={
 				<StudioHistoryBackButton
 					from={studioEntry}
@@ -42,7 +48,12 @@ export const StudioCursorEdit = createClientOnlyFn(() => {
 					}}
 				/>
 			}
-			secondaryNavigation={<StudioCursorSections disabled={controller.pending} />}
+			secondaryNavigation={
+				<StudioCursorSections
+					cursorId={props.cursorId}
+					disabled={controller.pending}
+				/>
+			}
 		>
 			<div
 				data-ui="StudioCursorEdit"

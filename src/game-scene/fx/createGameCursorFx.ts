@@ -1,6 +1,9 @@
 import { Effect, Exit, Scope } from "effect";
 
-import { DefaultGameCursor } from "~/game-scene/constant/DefaultGameCursor";
+import { BoardPanEvent } from "~/game-scene/constant/BoardPanEvent";
+import { BuiltinGameCursors } from "~/game-scene/constant/BuiltinGameCursors";
+import { CursorSlotEnumSchema } from "~/game-config/schema/CursorSlotEnumSchema";
+import { ItemDragEvent } from "~/tile-interaction/constant/ItemDragEvent";
 import type { GameEngine } from "~/playable-game/type/GameEngine";
 import { useMediaUrlFx } from "~/resource-delivery/fx/useMediaUrlFx";
 
@@ -11,7 +14,13 @@ export namespace createGameCursorFx {
 	}
 }
 
-/** One screen-space cursor covers the playable shell, including Detail, menus and their portals. */
+const readCursorSlotFn = (panning: boolean, dragging: boolean): CursorSlotEnumSchema.Type => {
+	if (panning) return "pan";
+	if (dragging) return "drag";
+	return "default";
+};
+
+/** One screen-space anchor keeps every cursor hotspot under the pointer, including during crossfade. */
 export const createGameCursorFx = Effect.fn("createGameCursorFx")(function* ({
 	host,
 	game,
@@ -19,26 +28,68 @@ export const createGameCursorFx = Effect.fn("createGameCursorFx")(function* ({
 	const scope = yield* Scope.make();
 	const closeFx = Scope.close(scope, Exit.void).pipe(Effect.uninterruptible);
 	return yield* Effect.gen(function* () {
-		const cursor = game.config.cursors.default;
-		const size = 48;
-		const hotspotX = (size * (cursor?.hotspotX ?? DefaultGameCursor.hotspotX)) / 100;
-		const hotspotY = (size * (cursor?.hotspotY ?? DefaultGameCursor.hotspotY)) / 100;
 		const root = document.documentElement;
-		const image = document.createElement("img");
-		image.dataset.ui = "GameCursor";
-		image.className =
-			"pointer-events-none fixed left-0 top-0 z-[1000] size-12 select-none object-contain [view-transition-name:serakki-board-cursor]";
-		image.draggable = false;
-		image.hidden = true;
+		const size = 48;
+		// A padded capture box contains every 48px image for every admitted hotspot.
+		const anchor = document.createElement("div");
+		anchor.dataset.ui = "GameCursor";
+		anchor.className =
+			"pointer-events-none fixed left-0 top-0 z-[1000] size-24 [view-transition-name:serakki-board-cursor]";
+		anchor.hidden = true;
+		const cursors = CursorSlotEnumSchema.options.map((slot) => {
+			const builtin = BuiltinGameCursors[slot];
+			const cursor = game.config.cursors[slot];
+			const hotspot = cursor ?? builtin;
+			const image = document.createElement("img");
+			image.dataset.ui = "GameCursorImage";
+			image.dataset.cursorSlot = slot;
+			image.className =
+				"pointer-events-none absolute left-0 top-0 size-12 select-none object-contain transition-opacity duration-75 ease-linear";
+			image.style.opacity = "0";
+			image.style.transform = `translate3d(${size - (size * hotspot.hotspotX) / 100}px, ${size - (size * hotspot.hotspotY) / 100}px, 0)`;
+			image.draggable = false;
+			anchor.append(image);
+			return {
+				slot,
+				image,
+				source: cursor === undefined ? builtin.url : game.getResourceUrlFn(cursor.artwork),
+			};
+		});
 		let closed = false;
+		let panCanvas: HTMLCanvasElement | null = null;
+		let dragCanvas: HTMLCanvasElement | null = null;
 		let pointer: Pick<PointerEvent, "pointerType" | "clientX" | "clientY"> | null = null;
+		const paintFn = () => {
+			if (pointer === null || closed) return;
+			const slot = readCursorSlotFn(
+				panCanvas !== null && host.contains(panCanvas),
+				dragCanvas !== null && host.contains(dragCanvas),
+			);
+			const selected =
+				cursors.find((cursor) => cursor.slot === slot && cursor.image.naturalWidth > 0) ??
+				cursors[0];
+			if (selected === undefined) return;
+			if (anchor.dataset.cursorSlot !== selected.slot) {
+				anchor.dataset.cursorSlot = selected.slot;
+				for (const cursor of cursors)
+					cursor.image.style.opacity = cursor === selected ? "1" : "0";
+			}
+			const x = `${pointer.clientX - size}px`;
+			const y = `${pointer.clientY - size}px`;
+			anchor.style.transform = `translate3d(${x}, ${y}, 0)`;
+			root.style.setProperty("--ak-board-cursor-x", x);
+			root.style.setProperty("--ak-board-cursor-y", y);
+			anchor.hidden = selected.image.naturalWidth === 0;
+			root.style.setProperty("--ak-board-cursor-visible", anchor.hidden ? "0" : "1");
+			root.setAttribute("data-game-cursor", "");
+		};
 		const hideFn = () => {
 			if (pointer !== null) {
 				root.style.setProperty("--ak-board-cursor-visible", "0");
 				root.removeAttribute("data-game-cursor");
 			}
 			pointer = null;
-			image.hidden = true;
+			anchor.hidden = true;
 		};
 		const moveFn = (event: Pick<PointerEvent, "pointerType" | "clientX" | "clientY">) => {
 			if (closed) return;
@@ -58,15 +109,21 @@ export const createGameCursorFx = Effect.fn("createGameCursorFx")(function* ({
 				clientX: event.clientX,
 				clientY: event.clientY,
 			};
-			const x = `${event.clientX - hotspotX}px`;
-			const y = `${event.clientY - hotspotY}px`;
-			image.style.transform = `translate3d(${x}, ${y}, 0)`;
-			root.style.setProperty("--ak-board-cursor-x", x);
-			root.style.setProperty("--ak-board-cursor-y", y);
-			image.hidden = image.naturalWidth === 0;
-			root.style.setProperty("--ak-board-cursor-visible", image.hidden ? "0" : "1");
-			// A portal or native snapshot can be the hit target; the shell still owns this viewport.
-			root.setAttribute("data-game-cursor", "");
+			paintFn();
+		};
+		const gestureFn = (event: Event) => {
+			if (!(event instanceof CustomEvent) || !(event.target instanceof HTMLCanvasElement))
+				return;
+			const active: unknown = event.detail;
+			if (typeof active !== "boolean") return;
+			if (event.type === BoardPanEvent) {
+				if (!active && panCanvas !== event.target) return;
+				panCanvas = active ? event.target : null;
+			} else {
+				if (!active && dragCanvas !== event.target) return;
+				dragCanvas = active ? event.target : null;
+			}
+			paintFn();
 		};
 		const visibilityFn = () => {
 			if (document.hidden) hideFn();
@@ -77,13 +134,16 @@ export const createGameCursorFx = Effect.fn("createGameCursorFx")(function* ({
 				hideFn();
 				window.removeEventListener("pointermove", moveFn, true);
 				window.removeEventListener("pointerdown", moveFn, true);
+				window.removeEventListener("pointerup", moveFn, true);
 				host.removeEventListener("pointerenter", moveFn);
 				host.removeEventListener("pointerleave", moveFn);
 				host.removeEventListener("pointercancel", hideFn);
+				host.removeEventListener(BoardPanEvent, gestureFn);
+				host.removeEventListener(ItemDragEvent, gestureFn);
 				window.removeEventListener("blur", hideFn);
 				document.removeEventListener("visibilitychange", visibilityFn);
-				image.removeAttribute("src");
-				image.remove();
+				for (const { image } of cursors) image.removeAttribute("src");
+				anchor.remove();
 				if (document.querySelector('[data-ui="GameCursor"]') === null) {
 					root.removeAttribute("data-game-cursor");
 					for (const key of [
@@ -95,34 +155,48 @@ export const createGameCursorFx = Effect.fn("createGameCursorFx")(function* ({
 				}
 			}),
 		);
-		document.body.append(image);
-		// Subscribe before image I/O, while the child Pixi application is still initializing.
+		document.body.append(anchor);
+		// Subscribe before image I/O and before the child camera's capture listeners.
 		window.addEventListener("pointermove", moveFn, true);
 		window.addEventListener("pointerdown", moveFn, true);
+		window.addEventListener("pointerup", moveFn, true);
 		host.addEventListener("pointerenter", moveFn);
 		host.addEventListener("pointerleave", moveFn);
 		host.addEventListener("pointercancel", hideFn);
+		host.addEventListener(BoardPanEvent, gestureFn);
+		host.addEventListener(ItemDragEvent, gestureFn);
 		window.addEventListener("blur", hideFn);
 		document.addEventListener("visibilitychange", visibilityFn);
-		yield* useMediaUrlFx(
-			cursor === undefined ? DefaultGameCursor.url : game.getResourceUrlFn(cursor.artwork),
-			(url) =>
-				Effect.callback<void, Error>((resumeFn) => {
-					const loadedFn = () => resumeFn(Effect.void);
-					const failedFn = () =>
-						resumeFn(
-							Effect.fail(new Error("The game cursor Artwork could not be loaded.")),
-						);
-					image.addEventListener("load", loadedFn);
-					image.addEventListener("error", failedFn);
-					image.src = url;
-					return Effect.sync(() => {
-						image.removeEventListener("load", loadedFn);
-						image.removeEventListener("error", failedFn);
-					});
-				}),
+		yield* Effect.forEach(
+			cursors,
+			({ image, source }) =>
+				useMediaUrlFx(source, (url) =>
+					Effect.callback<void, Error>((resumeFn) => {
+						const loadedFn = () => {
+							paintFn();
+							resumeFn(Effect.void);
+						};
+						const failedFn = () =>
+							resumeFn(
+								Effect.fail(
+									new Error("The game cursor Artwork could not be loaded."),
+								),
+							);
+						image.addEventListener("load", loadedFn);
+						image.addEventListener("error", failedFn);
+						image.src = url;
+						return Effect.sync(() => {
+							image.removeEventListener("load", loadedFn);
+							image.removeEventListener("error", failedFn);
+						});
+					}),
+				),
+			{
+				concurrency: "unbounded",
+				discard: true,
+			},
 		);
-		if (pointer !== null) moveFn(pointer);
+		paintFn();
 		return {
 			closeFx,
 		};

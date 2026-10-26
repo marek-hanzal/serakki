@@ -9,6 +9,11 @@ it("retains every authored resource identity and field path without inventing op
 	const config = GameConfigSchema.parse({
 		...studioTestConfig,
 		cursors: {
+			drag: {
+				artwork: "drag-artwork",
+				hotspotX: 50,
+				hotspotY: 50,
+			},
 			default: {
 				artwork: "cursor",
 				hotspotX: 8,
@@ -83,6 +88,16 @@ it("retains every authored resource identity and field path without inventing op
 	// These are the exact reference facts used for deletion safety and diagnostics.
 	expect(references).toEqual(
 		expect.arrayContaining([
+			[
+				"drag-artwork",
+				"artwork",
+				"project",
+				[
+					"cursors",
+					"drag",
+					"artwork",
+				],
+			],
 			[
 				"cursor",
 				"artwork",
@@ -222,7 +237,7 @@ it("retains every authored resource identity and field path without inventing op
 			],
 		]),
 	);
-	expect(references).toHaveLength(14);
+	expect(references).toHaveLength(15);
 	expect(usages.filter(({ owner }) => owner === "item")).toEqual(
 		expect.arrayContaining([
 			expect.objectContaining({

@@ -1,3 +1,4 @@
+import { CursorSlotEnumSchema } from "~/game-config/schema/CursorSlotEnumSchema";
 import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
 import { equalProjectValueFn } from "~/project-authoring/fn/equalProjectValueFn";
 import type { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
@@ -108,20 +109,25 @@ export const prepareProjectConfigFn = ({
 		}
 	}
 	if (checkAll || cursorsChanged) {
-		const cursor = config.cursors.default;
-		if (
-			cursor !== undefined &&
-			!project.resources.some(({ uid, type }) => uid === cursor.artwork && type === "artwork")
-		)
-			issues.push({
-				path: [
-					"cursors",
-					"default",
-					"artwork",
-				],
-				message: `Cursor Artwork ${cursor.artwork} does not exist in this project.`,
-			});
+		for (const slot of CursorSlotEnumSchema.options) {
+			const cursor = config.cursors[slot];
+			if (
+				cursor !== undefined &&
+				!project.resources.some(
+					({ uid, type }) => uid === cursor.artwork && type === "artwork",
+				)
+			)
+				issues.push({
+					path: [
+						"cursors",
+						slot,
+						"artwork",
+					],
+					message: `Cursor Artwork ${cursor.artwork} does not exist in this project.`,
+				});
+		}
 	}
+
 	if (checkAll || startChanged || templatesChanged) {
 		const templateUids = new Set(config.templates?.map(({ uid }) => uid) ?? []);
 		const previousTemplateUids = new Set(project.config.templates?.map(({ uid }) => uid) ?? []);

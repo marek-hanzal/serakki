@@ -1,8 +1,10 @@
+import { BoardPanEvent } from "~/game-scene/constant/BoardPanEvent";
 // @vitest-environment jsdom
 import { Effect } from "effect";
 import { afterEach, expect, it, vi } from "vitest";
 
 import { createGameCursorFx } from "~/game-scene/fx/createGameCursorFx";
+import { ItemDragEvent } from "~/tile-interaction/constant/ItemDragEvent";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { studioTestConfig } from "~test/project-authoring/support/studioTestPayload";
 
@@ -11,7 +13,7 @@ afterEach(() => {
 	document.body.replaceChildren();
 });
 
-it("keeps one hotspot across shell controls and captured gestures, then retires all ownership", async () => {
+it("anchors cursor hotspots through pan and Item drag signals, captured gestures and shell retirement", async () => {
 	const host = document.createElement("main");
 	const canvas = document.createElement("canvas");
 	const button = document.createElement("button");
@@ -31,6 +33,16 @@ it("keeps one hotspot across shell controls and captured gestures, then retires 
 				config: prepareGameConfigFn({
 					...studioTestConfig,
 					cursors: {
+						drag: {
+							artwork: "drag-artwork",
+							hotspotX: 30,
+							hotspotY: 20,
+						},
+						pan: {
+							artwork: "pan-artwork",
+							hotspotX: 50,
+							hotspotY: 50,
+						},
 						default: {
 							artwork: "item-water",
 							hotspotX: 25,
@@ -43,7 +55,16 @@ it("keeps one hotspot across shell controls and captured gestures, then retires 
 		}),
 	);
 	const image = document.querySelector('[data-ui="GameCursor"]');
-	if (!(image instanceof HTMLImageElement)) throw new Error("The cursor image did not mount.");
+	if (!(image instanceof HTMLElement)) throw new Error("The cursor anchor did not mount.");
+	const normal = image.querySelector('[data-cursor-slot="default"]');
+	const pan = image.querySelector('[data-cursor-slot="pan"]');
+	const drag = image.querySelector('[data-cursor-slot="drag"]');
+	if (
+		!(normal instanceof HTMLImageElement) ||
+		!(pan instanceof HTMLImageElement) ||
+		!(drag instanceof HTMLImageElement)
+	)
+		throw new Error("Cursor artwork did not mount.");
 	const stopGestureFn = (event: Event) => event.stopImmediatePropagation();
 	window.addEventListener("pointermove", stopGestureFn, true);
 	const moveFn = (x: number, y: number, target: HTMLElement = canvas, type = "pointermove") => {
@@ -60,10 +81,43 @@ it("keeps one hotspot across shell controls and captured gestures, then retires 
 	try {
 		moveFn(100, 120);
 		expect(image.hidden).toBe(false);
-		expect(image.style.transform).toBe("translate3d(88px, 96px, 0)");
+		expect(image.style.transform).toBe("translate3d(52px, 72px, 0)");
+		expect(normal.style.transform).toBe("translate3d(36px, 24px, 0)");
+		canvas.dispatchEvent(
+			new CustomEvent(ItemDragEvent, {
+				bubbles: true,
+				detail: true,
+			}),
+		);
+		expect(image.dataset.cursorSlot).toBe("drag");
+		expect(drag.style.transform).toBe("translate3d(33.6px, 38.4px, 0)");
+		canvas.dispatchEvent(
+			new CustomEvent(BoardPanEvent, {
+				bubbles: true,
+				detail: true,
+			}),
+		);
+		expect(image.dataset.cursorSlot).toBe("pan");
+		expect(pan.style.transform).toBe("translate3d(24px, 24px, 0)");
+		moveFn(180, 190);
+		expect(image.style.transform).toBe("translate3d(132px, 142px, 0)");
+		canvas.dispatchEvent(
+			new CustomEvent(BoardPanEvent, {
+				bubbles: true,
+				detail: false,
+			}),
+		);
+		expect(image.dataset.cursorSlot).toBe("drag");
+		canvas.dispatchEvent(
+			new CustomEvent(ItemDragEvent, {
+				bubbles: true,
+				detail: false,
+			}),
+		);
+		expect(image.dataset.cursorSlot).toBe("default");
 		moveFn(200, 220, button);
 		expect(image.hidden).toBe(false);
-		expect(image.style.transform).toBe("translate3d(188px, 196px, 0)");
+		expect(image.style.transform).toBe("translate3d(152px, 172px, 0)");
 		moveFn(250, 270, host, "pointerleave");
 		expect(image.hidden).toBe(false);
 		moveFn(700, 900);

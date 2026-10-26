@@ -1,4 +1,5 @@
 import { Effect } from "effect";
+import { match } from "ts-pattern";
 import { expect, it } from "vitest";
 
 import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
@@ -121,32 +122,31 @@ it.each([
 		);
 		const resources = repository.readResourcesFn();
 		const uid = kind === "music" ? "missing-audio" : "hero";
-		const patch =
-			kind === "music"
-				? {
-						music: {
-							playlist: [
-								uid,
-							],
-						},
-					}
-				: kind === "cursor"
-					? {
-							cursors: {
-								default: {
-									artwork: uid,
-									hotspotX: 0,
-									hotspotY: 0,
-								},
-							},
-						}
-					: {
-							sfx: {
-								events: {
-									"item:moved": uid,
-								},
-							},
-						};
+		const patch = match(kind)
+			.with("music", () => ({
+				music: {
+					playlist: [
+						uid,
+					],
+				},
+			}))
+			.with("cursor", () => ({
+				cursors: {
+					drag: {
+						artwork: uid,
+						hotspotX: 0,
+						hotspotY: 0,
+					},
+				},
+			}))
+			.with("sfx", () => ({
+				sfx: {
+					events: {
+						"item:moved": uid,
+					},
+				},
+			}))
+			.exhaustive();
 		const rejected = await Effect.runPromise(
 			repository
 				.replaceConfigFx({
@@ -163,11 +163,11 @@ it.each([
 			throw new Error("Invalid root resource reference was saved.");
 		expect(rejected.failure.operation).toBe("replace-config");
 		expect(rejected.failure.message).toContain(
-			kind === "music"
-				? "music.playlist.0"
-				: kind === "cursor"
-					? "cursors.default.artwork"
-					: "sfx.events.item:moved",
+			match(kind)
+				.with("music", () => "music.playlist.0")
+				.with("cursor", () => "cursors.drag.artwork")
+				.with("sfx", () => "sfx.events.item:moved")
+				.exhaustive(),
 		);
 		expect(rejected.failure.message).toContain(
 			uid === "hero" ? "but its type is image" : "but does not exist",
