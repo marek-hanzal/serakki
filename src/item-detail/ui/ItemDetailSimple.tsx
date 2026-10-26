@@ -1,4 +1,5 @@
 import { useGameTranslation } from "~/game-language/ui/useGameTranslation";
+import { useGamePackTranslation } from "~/game-presentation/ui/useGamePackTranslation";
 import { Info, ListX, Play } from "lucide-react";
 import { AnimatePresence, motion, useIsPresent } from "motion/react";
 
@@ -124,6 +125,7 @@ export const ItemDetailSimple = ({
 	ownerItemId,
 	stale,
 }: ItemDetailSimpleProps) => {
+	const { translateLineFn, translateHintFn } = useGamePackTranslation();
 	const line = detail.defaultLine;
 	const controller = useItemSimpleDefaultController({
 		ownerItemId,
@@ -206,7 +208,9 @@ export const ItemDetailSimple = ({
 										})}
 									>
 										<Play className="size-5 shrink-0 fill-current" />
-										<span>{line.title}</span>
+										<span>
+											{translateLineFn(line.uid, "title", line.title)}
+										</span>
 									</LinkButton>
 								</div>
 							) : (
@@ -224,7 +228,7 @@ export const ItemDetailSimple = ({
 								>
 									<Play className="size-6 shrink-0 fill-current" />
 									<span className="min-w-0 text-center whitespace-normal">
-										{line.title}
+										{translateLineFn(line.uid, "title", line.title)}
 									</span>
 								</PrimaryButton>
 							)}
@@ -238,7 +242,7 @@ export const ItemDetailSimple = ({
 							>
 								<Info className="size-6 shrink-0" />
 								<span className="whitespace-pre-wrap">
-									{detail.defaultLineBlockingHint}
+									{translateHintFn(line.uid, detail.defaultLineBlockingHint)}
 								</span>
 							</p>
 						) : null}

@@ -42,6 +42,18 @@ it("plays bundled directories in place and resolves the exact external override"
 	await writeGame(join(root, "bundled", "default"), "main");
 	const main = await writeGame(join(root, "external-main"), "main", "1.1", {
 		...testGameDirectoryConfig,
+		translations: {
+			cs: [
+				{
+					target: {
+						type: "game",
+						field: "title",
+					},
+					value: "Test game",
+					translation: "Zkušební hra",
+				},
+			],
+		},
 		resources: {
 			...testGameDirectoryConfig.resources,
 			icon: "asset-water",
@@ -51,6 +63,14 @@ it("plays bundled directories in place and resolves the exact external override"
 	await run(catalog.importFx(main));
 	const loaded = await run(catalog.readFx("main", "renderer"));
 	expect(loaded).toHaveLength(2);
+	expect(loaded[0]?.titleTranslations).toBeUndefined();
+	expect(loaded[1]).toMatchObject({
+		title: "Test game",
+		titleTranslations: {
+			cs: "Zkušební hra",
+		},
+	});
+	expect(loaded[1]?.config.meta.title).toBe("Test game");
 	const session = loaded[1]?.resourceSessionId;
 	if (session === undefined) throw new Error("Missing resource session");
 	expect(catalog.readResourceFn(session, "asset-water")?.root).toBe(main);

@@ -52,6 +52,7 @@ export const GameSourceSchema = z
 		 * Optional reusable templates contributed by this source fragment.
 		 */
 		templates: GameConfigSchema.shape.templates,
+		translations: GameConfigSchema.shape.translations,
 		start: StartSchema.optional().describe(
 			"The optional initial Board state contributed by this source fragment.",
 		),

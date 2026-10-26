@@ -2,6 +2,7 @@ import { z } from "zod";
 import { PackChannelSchema } from "./PackChannelSchema";
 import { IdSchema } from "~/game-value/schema/IdSchema";
 import { VersionSchema } from "~/game-version/schema/VersionSchema";
+import { PackTitleTranslationsSchema } from "~/pack-translation/schema/PackTitleTranslationsSchema";
 
 const hashSchema = z.string().regex(/^[a-f0-9]{64}$/);
 
@@ -21,6 +22,7 @@ export const PackCatalogSchema = z
 					"This namespace is reserved for channel metadata.",
 				),
 				title: z.string().min(1),
+				titleTranslations: PackTitleTranslationsSchema.optional(),
 				version: VersionSchema,
 				hash: hashSchema,
 				packUrl: z.url(),

@@ -1,4 +1,5 @@
 import { useGameTranslation } from "~/game-language/ui/useGameTranslation";
+import { useGamePackTranslation } from "~/game-presentation/ui/useGamePackTranslation";
 import { ItemClockProgress } from "~/item-detail/ui/ItemClockProgress";
 import { ItemNotFoundError } from "~/item-resolution/error/ItemNotFoundError";
 import { match, P } from "ts-pattern";
@@ -27,6 +28,7 @@ export const ItemLineInputs = ({
 	disabled,
 }: ItemLineInputsProps) => {
 	const { translate } = useGameTranslation();
+	const { translateItemFn } = useGamePackTranslation();
 
 	const game = useGameEngine();
 	const controller = useItemLineInputController({
@@ -111,7 +113,9 @@ export const ItemLineInputs = ({
 						key={input.inputIndex}
 						content={
 							<span className="block max-w-64">
-								<strong className="block font-bold">{item.title}</strong>
+								<strong className="block font-bold">
+									{translateItemFn(item.uid, "title", item.title)}
+								</strong>
 								{showDistance ? (
 									<span className="block">
 										{input.type === "materials"

@@ -1,9 +1,9 @@
 // @vitest-environment jsdom
 
-import { RegistryContext, scheduleTask } from "@effect/atom-react";
+import { RegistryContext, scheduleTask, useAtomValue } from "@effect/atom-react";
 import { Effect, Layer, SubscriptionRef } from "effect";
 import * as AtomRegistry from "effect/reactivity/AtomRegistry";
-import { act, useLayoutEffect, type PropsWithChildren } from "react";
+import { act, useContext, useLayoutEffect, type PropsWithChildren, type ReactNode } from "react";
 import { createRoot } from "react-dom/client";
 import { expect, it, vi } from "vitest";
 
@@ -21,6 +21,9 @@ import { useItemDetailControl } from "~/item-detail-frame/ui/useItemDetailContro
 import { ProjectResourceUrls } from "~/project-resource/service/ProjectResourceUrls";
 import { RuntimeIdentityFx } from "~/runtime-identity/context/RuntimeIdentityFx";
 import { failedCreationProject } from "../fx/createStudioBoardGameResourceFx.release.test/failedCreationProject";
+import { GameLanguageAtom } from "~/game-language/atom/GameLanguageAtom";
+import { GameLanguageContext } from "~/game-language/ui/GameLanguageContext";
+import type { GameLanguageSchema } from "~/game-language/schema/GameLanguageSchema";
 
 let project = {
 	...failedCreationProject,
@@ -34,25 +37,49 @@ let project = {
 };
 let control: ItemDetailControl | undefined;
 let providerMounts = 0;
+let previewLanguage: GameLanguageSchema.Type = "en";
+let toolbarLanguage: GameLanguageSchema.Type = "en";
+let selectedPreviewLanguage: GameLanguageSchema.Type = "en";
+let changePreviewLanguageFn: ((language: GameLanguageSchema.Type) => void) | undefined;
 const readControlFn = () => {
 	if (control === undefined) throw new Error("Detail control is missing.");
 	return control;
 };
 const DetailProbe = () => {
 	control = useItemDetailControl();
+	previewLanguage = useContext(GameLanguageContext);
 	useLayoutEffect(() => {
 		providerMounts += 1;
 	}, []);
 	return null;
 };
 vi.mock("~/authoring-session/ui/useStudioProject", () => ({
-	useStudioProject: () => project,
+	useStudioProject: () => useAtomValue(StudioProjectAtom(project.projectId)) ?? project,
 }));
 vi.mock("~/authoring-shell/ui/StudioSectionPage", () => ({
-	StudioSectionPage: ({ children }: PropsWithChildren) => children,
+	StudioSectionPage: ({
+		children,
+		header,
+	}: PropsWithChildren<{
+		readonly header: ReactNode;
+	}>) => (
+		<>
+			{header}
+			{children}
+		</>
+	),
 }));
 vi.mock("~/studio-board/ui/StudioBoardToolbar", () => ({
-	StudioBoardToolbar: () => null,
+	StudioBoardToolbar: (
+		props: Parameters<
+			typeof import("~/studio-board/ui/StudioBoardToolbar").StudioBoardToolbar
+		>[0],
+	) => {
+		changePreviewLanguageFn = props.onPreviewLanguageChangeFn;
+		selectedPreviewLanguage = props.previewLanguage;
+		toolbarLanguage = useContext(GameLanguageContext);
+		return null;
+	},
 }));
 vi.mock("~/game-shell/ui/PlayableGameResources", () => {
 	const control = {
@@ -115,6 +142,7 @@ it("settles Detail close when publication replaces the Board and retires the nex
 		scheduleTask,
 	});
 	registry.set(StudioBoardGameResourceOwnerAtom, owner);
+	registry.set(GameLanguageAtom, "zh-Hans");
 	registry.mount(StudioProjectAtom(project.projectId));
 	const root = createRoot(document.createElement("div"));
 	const Board = StudioProjectIdBoardView.component;
@@ -137,6 +165,23 @@ it("settles Detail close when publication replaces the Board and retires the nex
 		const opened = readControlFn().state;
 		if (opened.phase !== "entering") throw new Error("Detail did not enter.");
 		await act(async () => Effect.runSync(readControlFn().completeEnterFx(opened.generation)));
+		const detailOwner = readControlFn();
+		const runtime = first.resource.game.getSnapshotFn();
+		const sourceProject = project;
+		expect(previewLanguage).toBe("en");
+		await act(async () => {
+			if (changePreviewLanguageFn === undefined)
+				throw new Error("Preview language control is missing.");
+			changePreviewLanguageFn("cs");
+		});
+		expect(previewLanguage).toBe("cs");
+		expect(toolbarLanguage).toBe("en");
+		expect(registry.get(GameLanguageAtom)).toBe("zh-Hans");
+		expect(Effect.runSync(SubscriptionRef.get(owner.state))).toBe(first);
+		expect(first.resource.game.getSnapshotFn()).toBe(runtime);
+		expect(project).toBe(sourceProject);
+		expect(readControlFn()).toBe(detailOwner);
+		expect(providerMounts).toBe(1);
 		await act(async () => {
 			await Effect.runPromise(
 				first.resource.game.runFx(
@@ -190,6 +235,8 @@ it("settles Detail close when publication replaces the Board and retires the nex
 		expect(published.resource.game.projectRevision).toBe(project.revision);
 		expect(published.resource.game.config.meta.title).toBe("Renamed Board");
 		expect(providerMounts).toBe(2);
+		expect(previewLanguage).toBe("cs");
+		expect(selectedPreviewLanguage).toBe("cs");
 		expect(readControlFn().state).toEqual({
 			phase: "closed",
 		});
@@ -213,6 +260,9 @@ it("settles Detail close when publication replaces the Board and retires the nex
 			published.resource.game.diagnosticSessionId,
 		);
 		expect(providerMounts).toBe(3);
+		expect(previewLanguage).toBe("cs");
+		expect(selectedPreviewLanguage).toBe("cs");
+		expect(registry.get(GameLanguageAtom)).toBe("zh-Hans");
 		expect(readControlFn().state).toEqual({
 			phase: "closed",
 		});

@@ -53,14 +53,17 @@ playback intent. Clock reads never wait for width: accepted saves, project autos
 and resource release can settle while the notice is visible. Unsubmitted form
 values remain in their mounted owners; this notice makes no extra save promise.
 
-Hub admission publishes the document lifecycle without reading private sound or
-cheat preferences. Game and opened Studio projects await one lazy, document-owned preference
-bootstrap before their routes load or mount. The Studio project list does not start it. Navigation interrupts only the
-waiter; the shared read settles for later product entries and retires with the
+Hub admission publishes the document lifecycle without reading private preferences.
+Admitted Serakki catalog Home, Game and opened Studio projects await one lazy,
+document-owned preference bootstrap before their routes load or mount. Catalog
+Home restores the selected Game language before rendering authored pack titles;
+surrounding account interface text stays English. The Hub account selector,
+Profile and Studio project list do not start this read. Navigation interrupts only
+the waiter; the shared read settles for later product entries and retires with the
 document.
 
-The preference owner admits the complete JSON before bootstrap publishes sound and
-cheat projections together. A transport failure prevents product entry instead of
+The preference owner admits the complete JSON before bootstrap publishes language,
+sound and cheat projections. A transport failure prevents product entry instead of
 publishing independent defaults; reloading the document starts a fresh attempt.
 Missing or malformed content retains the owner's shared default-snapshot policy.
 

@@ -1,4 +1,5 @@
 import { useGameTranslation } from "~/game-language/ui/useGameTranslation";
+import { useGamePackTranslation } from "~/game-presentation/ui/useGamePackTranslation";
 import type { ReactNode } from "react";
 import { Clock } from "lucide-react";
 import type { LineSchema } from "~/production-line/schema/LineSchema";
@@ -33,6 +34,7 @@ export const ItemProductionRow = ({
 	ruleDisabled = false,
 }: ItemProductionRowProps) => {
 	const { translate } = useGameTranslation();
+	const { translateLineFn } = useGamePackTranslation();
 	return (
 		<article
 			className="group/production-row relative isolate px-3 transition-colors duration-300 ease-out data-[ui-clickable=true]:cursor-pointer data-[ui-clickable=true]:hover:bg-surface-raised/35"
@@ -65,7 +67,7 @@ export const ItemProductionRow = ({
 				<div className="flex items-center gap-3 self-start">
 					{leadingControl}
 					<h3 className="min-w-0 text-xl font-semibold transition-colors duration-300 ease-out group-hover/production-row:group-data-[ui-color-available=true]/production-row:text-accent">
-						{line.title}
+						{translateLineFn(line.uid, "title", line.title)}
 					</h3>
 					<span className="inline-flex shrink-0 items-center gap-2 text-xl text-muted">
 						<Clock className="size-8 shrink-0" />
@@ -75,7 +77,7 @@ export const ItemProductionRow = ({
 				</div>
 				{line.description ? (
 					<p className="absolute bottom-3 left-0 w-fit max-w-[70%] rounded-lg bg-surface/50 px-3 py-2 text-left whitespace-pre-wrap text-muted">
-						{line.description}
+						{translateLineFn(line.uid, "description", line.description)}
 					</p>
 				) : null}
 				{inputs}

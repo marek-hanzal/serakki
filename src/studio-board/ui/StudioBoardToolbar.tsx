@@ -10,6 +10,9 @@ import { StudioPageHelp } from "~/authoring-shell/ui/StudioPageHelp";
 import { TemplateSelector } from "~/template-authoring/ui/TemplateSelector";
 import { SegmentedControl } from "~/ui/ui/SegmentedControl";
 import { useStudioBoardGameplayControlsController } from "~/studio-board/ui/useStudioBoardGameplayControlsController";
+import { StudioSelect } from "~/studio-control/ui/StudioSelect";
+import { GameLanguageOptions } from "~/game-language/constant/GameLanguageOptions";
+import type { GameLanguageSchema } from "~/game-language/schema/GameLanguageSchema";
 
 interface BoardGameplayControlsProps extends useStudioBoardGameplayControlsController.Props {}
 
@@ -42,7 +45,7 @@ const BoardGameplayControls = ({ game, project }: BoardGameplayControlsProps) =>
 				Reset
 			</LinkButton>
 			<div
-				className="mr-2 w-128 shrink-0"
+				className="mr-2 w-80 shrink-0"
 				data-ui="StudioBoardTemplate"
 			>
 				<TemplateSelector
@@ -95,9 +98,13 @@ const BoardGameplayControls = ({ game, project }: BoardGameplayControlsProps) =>
 export const StudioBoardToolbar = ({
 	game,
 	project,
+	previewLanguage,
+	onPreviewLanguageChangeFn,
 }: {
 	readonly game?: StudioBoardGame;
 	readonly project: ProjectPayloadSchema.Type;
+	readonly previewLanguage: GameLanguageSchema.Type;
+	readonly onPreviewLanguageChangeFn: (language: GameLanguageSchema.Type) => void;
 }) => {
 	const studioEntry = useStudioEntry();
 	return (
@@ -119,11 +126,23 @@ export const StudioBoardToolbar = ({
 					project={project}
 				/>
 			)}
+			<div
+				className="ml-2 shrink-0"
+				data-ui="StudioBoardPreviewLanguage"
+			>
+				<StudioSelect
+					label="Preview language"
+					size="control"
+					options={GameLanguageOptions}
+					value={previewLanguage}
+					onChangeFn={onPreviewLanguageChangeFn}
+				/>
+			</div>
 			<StudioPageHelp
 				content={
 					<Markdown>
 						{
-							"Studio Board runs the **saved project** as a real game. Use it to try production, merges, Units and placement together. Nothing you do here edits the project.\n\n- `Cmd+P` (`Ctrl+P` on Windows and Linux) finds and spawns Board items.\n- **Default** uses normal timing; **Speed up** accelerates the simulation.\n- **Template** immediately replaces the current Space with the selected template. Select it again to try that layout from scratch; the gameplay mode stays unchanged.\n- **Reset** throws away this play session and starts again from the saved layout.\n\nThe live Board is temporary and has no saved scenarios.\n"
+							"Studio Board runs the **saved project** as a real game. Use it to try production, merges, Units and placement together. Nothing you do here edits the project.\n\n- `Cmd+P` (`Ctrl+P` on Windows and Linux) finds and spawns Board items.\n- **Default** uses normal timing; **Speed up** accelerates the simulation.\n- **Template** immediately replaces the current Space with the selected template. Select it again to try that layout from scratch; the gameplay mode stays unchanged.\n- **Reset** throws away this play session and starts again from the saved layout.\n- **Preview language** changes only this Board's simulated Game text. It does not edit the project or change your Game language setting.\n\nThe live Board is temporary and has no saved scenarios.\n"
 						}
 					</Markdown>
 				}

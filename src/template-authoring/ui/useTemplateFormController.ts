@@ -4,7 +4,7 @@ import { useStudioEntry } from "~/studio-entry/ui/useStudioEntry";
 import { readStudioProjectSourceFx } from "~/authoring-session/fx/readStudioProjectSourceFx";
 import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
 import { Cause, Effect, Exit, Option } from "effect";
-import { readTemplateCommandFailureFn } from "~/template-authoring/fn/readTemplateCommandFailureFn";
+import { readProjectCommandFailureFn } from "~/project-authoring/fn/readProjectCommandFailureFn";
 import { ProjectRepositoryError } from "~/project-authoring/error/ProjectRepositoryError";
 import { useCallback, useState, type Dispatch, type SetStateAction } from "react";
 import { useExclusiveAction } from "~/ui/ui/useExclusiveAction";
@@ -191,7 +191,7 @@ export const useTemplateFormController = ({
 						);
 						if (Exit.isFailure(exit))
 							throw Option.getOrElse(
-								readTemplateCommandFailureFn(exit.cause),
+								readProjectCommandFailureFn(exit.cause),
 								() => exit.cause,
 							);
 						const fresh = exit.value;
@@ -228,7 +228,7 @@ export const useTemplateFormController = ({
 							}),
 						);
 						if (Exit.isFailure(exit)) {
-							const expected = readTemplateCommandFailureFn(exit.cause);
+							const expected = readProjectCommandFailureFn(exit.cause);
 							// The draft owner suppresses retired write rejections, so diagnostics must settle here.
 							if (
 								!isCurrentFn() &&

@@ -26,6 +26,7 @@ export const resolveHostedGameEntryFx = Effect.fn("resolveHostedGameEntryFx")(
 			return {
 				packageId: selected.packageId,
 				title: selected.title,
+				titleTranslations: selected.titleTranslations,
 				confirmNewGame: slots.some((slot) => slot.savedAt !== null),
 			};
 		}),

@@ -21,6 +21,10 @@ vi.mock("~/entitlement/fx/readEntitlementsFx", () => ({
 vi.mock("~/application-backend/fx/admitCloudUserRequestFx", () => ({
 	admitCloudUserRequestFx: () => Effect.void,
 }));
+// Native Start receives a built route graph in production; compile the source graph before request assertions.
+vi.stubEnv("TSS_DEV_SERVER", "true");
+await import("~/router");
+
 const origin = "https://dev.serakki.test";
 const accountHeaders = {
 	Cookie: "__Secure-serakki.session_token=synthetic-session",

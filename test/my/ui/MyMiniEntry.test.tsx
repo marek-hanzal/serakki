@@ -85,6 +85,7 @@ it("keeps Mini Home cards and account header from replacing a pending departure 
 				expect(fixture.enterGameFn).toHaveBeenCalledExactlyOnceWith("serakki-mini");
 			}
 			expect(fixture.publicFetchFn).not.toHaveBeenCalled();
+			expect(fixture.preferencesReadFn).not.toHaveBeenCalled();
 		} finally {
 			await act(() => departure.resolve());
 			route.options.loader = destinationLoaderFn;
@@ -121,6 +122,9 @@ it.each([
 			);
 			const link = fixture.container.querySelector('[data-action="open studio"]');
 			if (!(link instanceof HTMLAnchorElement)) throw new Error("Studio entry is missing.");
+			expect(fixture.preferencesReadFn).toHaveBeenCalledTimes(
+				path === "/my/serakki/home" ? 1 : 0,
+			);
 			expect(new URL(link.href).pathname).toBe("/my/studio/home");
 			if (path === "/my/serakki/home") {
 				const departure = Promise.withResolvers<void>();
@@ -167,6 +171,9 @@ it.each([
 				}),
 			);
 			expect(rpc.readFn).toHaveBeenCalledTimes(readsBeforeHover + 1);
+			expect(fixture.preferencesReadFn).toHaveBeenCalledTimes(
+				path === "/my/serakki/home" ? 1 : 0,
+			);
 			if (path !== "/my/serakki/home") expect(fixture.publicFetchFn).not.toHaveBeenCalled();
 		} finally {
 			await fixture.closeFn();

@@ -31,7 +31,30 @@ it("excludes reserved website and cover namespaces from game discovery", async (
 	fixture = await createFixtureFn();
 	const id = "Project %A";
 	const stem = encodeGameProjectFileStemFn(id);
-	const body = JSON.stringify(packFn(id, "First"));
+	const pack = packFn(id, "First");
+	pack.config.translations = {
+		cs: [
+			{
+				target: {
+					type: "game",
+					field: "title",
+				},
+				value: "First",
+				translation: "První",
+			},
+		],
+		"zh-Hans": [
+			{
+				target: {
+					type: "game",
+					field: "title",
+				},
+				value: "Previous title",
+				translation: "旧标题",
+			},
+		],
+	};
+	const body = JSON.stringify(pack);
 	fixture.files.set(
 		"catalog.json",
 		JSON.stringify({
@@ -47,6 +70,13 @@ it("excludes reserved website and cover namespaces from game discovery", async (
 	expect(first.games.map(({ projectId }) => projectId)).toEqual([
 		id,
 	]);
+	expect(first.games[0]).toMatchObject({
+		title: "First",
+		titleTranslations: {
+			cs: "První",
+		},
+	});
+	expect(first.games[0]).not.toHaveProperty("config");
 	expect(
 		fixture.requests.some(
 			(request) => request.includes("/site/landing/") || request.endsWith(".avif"),

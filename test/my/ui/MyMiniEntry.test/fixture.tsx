@@ -104,6 +104,14 @@ export async function mountEntryFn(path = "/my/hub") {
 		),
 	});
 	const enterGameFn = vi.fn();
+	const preferencesReadFn = vi.fn();
+	const cloudPreferencesFx = Effect.runSync(
+		Effect.cached(
+			path === "/my/serakki/home"
+				? Effect.sync(preferencesReadFn)
+				: Effect.die("Mini, Hub and Profile entry must not read preferences."),
+		),
+	);
 	// Keep the actual Mini link and route identity; Game lifecycle has its own boundary tests.
 	router.routesById["/my/game/$packageId"].options.beforeLoad = ({ params }) => {
 		enterGameFn(params.packageId);
@@ -171,7 +179,7 @@ export async function mountEntryFn(path = "/my/hub") {
 			cloudActivationFx: Effect.succeed({
 				cloudAuth: auth,
 				rendererRuntime: runtime,
-				cloudPreferencesFx: Effect.die("Mini entry must not read preferences."),
+				cloudPreferencesFx,
 			}),
 		},
 		history: createMemoryHistory({
@@ -194,6 +202,7 @@ export async function mountEntryFn(path = "/my/hub") {
 		router,
 		container,
 		enterGameFn,
+		preferencesReadFn,
 		signOutFn,
 		async closeFn() {
 			await act(async () => root.unmount());
