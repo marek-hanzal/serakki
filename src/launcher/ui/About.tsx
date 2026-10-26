@@ -17,7 +17,7 @@ export const About = () => {
 				<h1 className="text-2xl font-semibold">{translate("About Serakki")}</h1>
 				<p className="leading-7 text-muted">
 					{translate(
-						"Serakki is a merge-economy game about building production chains, discovering recipes and shaping a living board-sized world.",
+						"Serakki is about how things interact, what they can produce and what you discover along the way. A little world where “what if?” tends to get out of hand.",
 					)}
 				</p>
 				<section className="border-t border-line pt-4 text-left">
@@ -26,7 +26,17 @@ export const About = () => {
 					</p>
 					<p className="mt-2 text-sm leading-6 text-muted">
 						{translate(
-							"Serakki is being forged through the hard work of ChatGPT-5.6, standing on the the blood-soaked work of ChatGPT-5.4 and ChatGPT-5.5, whose heroic suffering produced the original v0; Marek Hanzal, serving as chief mega-nag, relentless tormentor, and supreme authority on whether anything is actually good enough; and with inspiration from his wife, Šárka Hanušová.",
+							"I’m Marek Hanzal. I make Serakki with plenty of AI in the code, artwork and music. The ideas, direction and “just one more thing” are mine.",
+						)}
+					</p>
+					<p className="mt-2 text-sm leading-6 text-muted">
+						{translate(
+							"The digital crew: GPT-5.4, GPT-5.5, GPT-5.6, GPT-6 Sol, GPT-6.1 Sol and Astra.",
+						)}
+					</p>
+					<p className="mt-3 text-sm leading-6 text-muted">
+						{translate(
+							"With love and thanks to my wife, Šárka Hanušová, for the inspiration. And to you, for giving this little world a bit of your time.",
 						)}
 					</p>
 				</section>
