@@ -1,20 +1,26 @@
-# Serakki: Choose the Path assets
+# Serakki assets
 
 Final filenames and sizes are in the [shared specification](../../README.md#graphics-per-product).
-Only files listed as ready below are intended for upload.
+The single editorial wordmark master is
+[`.pr/brand/serakki-logo.png`](../../../.pr/brand/serakki-logo.png), approved on
+2026-10-26: standalone Serakki, one unicorn, no subtitle. Preserve its proportions
+and native alpha; resize and position it in compositions only. Do not recreate a
+master under this directory or derive branding from a Serapack.
 
 | File | Status | Provenance |
 | --- | --- | --- |
-| `shortcut.png` | Ready, 512 × 512 PNG; online upload pending | Unmodified copy of `assets/icon-512.png` |
-| `source/existing-banner.png` | Reference, 2560 × 1440; not a Steam export | Unmodified copy of `assets/banner.png` |
-| `source/icon-original.png` | Approved source, 1254 × 1254 | Unmodified copy of `assets/icon-original.png` |
-| `source/library-logo-draft.png` | Generated concept, transparent; not upload-ready | Image generation from the existing banner and hero on 2026-10-21 |
+| `shortcut.png` | Ready, 512 × 512 PNG; online upload pending | Existing export from the separate [application icon master](../../../assets/icon-original.png) |
+| `library-logo.png` | Local draft, transparent 1280 × 720 PNG; composition review and upload pending | Approved `.pr/brand/serakki-logo.png`, proportionally fitted within 1152 × 672 and centred on a transparent canvas |
 
-The existing banner establishes the title/subtitle treatment. Recompose the title
-for Steam without adding a second expansion-pack promise. The library hero and
-page background need separate artwork without lettering.
+The old banner, copied icon master and generated Choose the Path logo have been
+retired from `source/`. They are not inputs to new compositions. The canonical
+application icon remains separate from the wordmark; this update does not replace
+it with the unicorn logo.
 
-The generated logo is a design draft. Review mascot/title balance and transparent
-edge clearance (especially the horn), then export the approved composition at the
-required library-logo dimensions. Approval of the existing brand does not make a
-newly generated variation final. No generated logo has been uploaded.
+The complete Store/Library composition set is still pending. Library hero and
+page background need separate artwork without lettering. Do not add a subtitle
+or expansion-pack promise to the approved wordmark. Existing English product copy
+and the Steam application name still need their separate consistency review.
+
+These are local files only. No artwork has been uploaded or published by this
+brand update.

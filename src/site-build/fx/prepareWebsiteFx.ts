@@ -72,13 +72,22 @@ export const prepareWebsiteFx = Effect.fn("prepareWebsiteFx")(function* (prepare
 	if (desktop)
 		yield* Effect.forEach(
 			[
-				"hero.png",
-				"mini-hero.png",
-				"icon-512.png",
+				{
+					source: ".pr/brand/serakki-logo.png",
+					name: "hero.png",
+				},
+				{
+					source: ".pr/brand/serakki-mini-logo.png",
+					name: "mini-hero.png",
+				},
+				{
+					source: "assets/icon-512.png",
+					name: "icon-512.png",
+				},
 			],
-			(name) =>
+			({ source, name }) =>
 				Effect.tryPromise({
-					try: () => copyFile(resolve("assets", name), join(publicRoot, name)),
+					try: () => copyFile(resolve(source), join(publicRoot, name)),
 					catch: (cause) => cause,
 				}).pipe(Effect.uninterruptible),
 			{

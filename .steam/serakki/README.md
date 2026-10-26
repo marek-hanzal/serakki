@@ -1,13 +1,15 @@
-# Serakki: Choose the Path
+# Serakki
 
 [Steamworks](https://partner.steamgames.com/apps/landing/5475020) · App ID **5475020**.
 
-This page presents the specific game **Serakki: Choose the Path**. Public website
-branding uses Serakki for the wider ecosystem. The owner confirmed on 2026-10-21
-that Choose the Path is included gameplay: choosing a path among three civilizations.
+The approved visual wordmark is **Serakki**, with one unicorn and no subtitle.
+Its single editorial master is [`.pr/brand/serakki-logo.png`](../../.pr/brand/serakki-logo.png).
+
+The existing English copy retains the **Choose the Path** framing from 2026-10-21:
+the owner confirmed choosing a path among three civilizations as included gameplay.
 Do not invent civilization names, bonuses, exclusivity rules or branching outcomes.
-The app was previously listed simply as Serakki; review store/library title
-consistency before changing the canonical Steam application name.
+Review the copy and store/library title together before changing the canonical
+Steam application name; the new wordmark does not itself change those fields.
 
 ## Copy
 
@@ -29,16 +31,18 @@ offer into this Steam page or imply that Steam grants hosted access.
 ## Art and capture brief
 
 Put final exports in `assets/`; [shared dimensions and filenames](../README.md#graphics-per-product).
-Keep the established pink/gold/purple machinery and expressive creature style.
-Use **Serakki** with **Choose the Path** as the official subtitle in title-bearing
-artwork. Build a distinct composition for each aspect ratio. Show the relationship
-between a living world, player choices and production without implying a 3D game.
+Keep the established pink/gold/purple palette and expressive creature style.
+Use the approved standalone **Serakki** wordmark without adding Choose the Path
+or expansion-pack lettering. Build a distinct composition for each aspect ratio.
+Show the relationship between a living world, player choices and production
+without implying a 3D game.
 
-Existing sources:
+Current sources:
 
-- [Game hero](../../game/serakki/image/t7gotajnzi1aokgvtn405yng.avif): 1518 × 993; title/illustration reference. Its expansion-pack wording needs reconciliation with the current included-game presentation before reuse.
-- [Wide banner](../../assets/banner.png): 2560 × 1440; existing Serakki / Choose the Path treatment, a reference rather than a dimension-correct Steam export.
-- [Approved icon master](../../assets/icon-original.png): 1254 × 1254; [existing 512 px PNG](../../assets/icon-512.png) can supply the shortcut field.
+- [Approved wordmark](../../.pr/brand/serakki-logo.png): 1550 × 1015, native transparency; read it directly for compositions. [Brand ownership](../../.pr/brand/README.md) distinguishes the master from derived exports.
+- [Portable Game Hero](../../game/serakki/image/t7gotajnzi1aokgvtn405yng.avif): derived game data with its existing Hero UID; not an editorial logo source.
+- [Local library-logo draft](assets/library-logo.png): 1280 × 720 transparent fit of the approved master, ready for composition review; not uploaded.
+- [Application icon master](../../assets/icon-original.png): separate icon artwork; [existing 512 px PNG](../../assets/icon-512.png) supplies the shortcut field.
 
 Capture targets, in page order:
 
