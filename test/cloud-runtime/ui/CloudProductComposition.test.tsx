@@ -4,6 +4,7 @@ import { RegistryContext } from "@effect/atom-react";
 import { createMemoryHistory, RouterProvider } from "@tanstack/react-router";
 import { Effect, Layer, Scope } from "effect";
 import { GameLanguagePreferences } from "~/game-language/service/GameLanguagePreferences";
+import { CursorSizePreferences } from "~/application-settings/service/CursorSizePreferences";
 import { act } from "react";
 import { createRoot } from "react-dom/client";
 import { expect, it, vi } from "vitest";
@@ -48,6 +49,10 @@ vi.mock("~/cloud-runtime/layer/CloudRendererLayer", () => ({
 		if (!probes.hostLayer) throw new Error("Missing deterministic cloud host.");
 		return Layer.mergeAll(
 			probes.hostLayer,
+			Layer.succeed(CursorSizePreferences, {
+				readFx: Effect.succeed(48),
+				writeFx: () => Effect.die("Product navigation must not change cursor size."),
+			}),
 			Layer.succeed(GameLanguagePreferences, {
 				readFx: Effect.succeed("en" as const),
 				writeFx: () => Effect.die("Product navigation must not change the language."),

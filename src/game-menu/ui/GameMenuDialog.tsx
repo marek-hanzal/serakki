@@ -10,6 +10,7 @@ import { DangerButton } from "~/ui/ui/DangerButton";
 import { PrimaryButton } from "~/ui/ui/PrimaryButton";
 import type { useGameMenuActions } from "~/game-menu/ui/useGameMenuActions";
 import { useGameMenuDialogController } from "~/game-menu/ui/useGameMenuDialogController";
+import { useGameSaveMenuController } from "~/game-menu/ui/useGameSaveMenuController";
 
 const gameMenuBackdropViewTransitionName = "serakki-game-menu-backdrop";
 const gameMenuDialogViewTransitionName = "serakki-game-menu-dialog";
@@ -39,6 +40,10 @@ export const GameMenuDialog = ({ game, phase, actions }: GameMenuDialogProps) =>
 		phase,
 	});
 	const actionCursorIntent = actions.pending ? "wait" : undefined;
+	const saveMenu = useGameSaveMenuController({
+		disabled: actions.actionDisabled,
+		onLoadFn: actions.requestLoadFn,
+	});
 
 	return (
 		<motion.div
@@ -60,6 +65,8 @@ export const GameMenuDialog = ({ game, phase, actions }: GameMenuDialogProps) =>
 				ref={controller.overlayRef}
 				className="max-h-full w-full max-w-sm cursor-default overflow-y-auto rounded-2xl border border-line-strong bg-modal p-[var(--ak-panel-padding)] text-foreground shadow-2xl outline-none"
 				data-ui="GameMenu"
+				hidden={saveMenu.open}
+				inert={saveMenu.open}
 				style={{
 					viewTransitionName: gameMenuDialogViewTransitionName,
 				}}
@@ -129,12 +136,16 @@ export const GameMenuDialog = ({ game, phase, actions }: GameMenuDialogProps) =>
 					>
 						{translate("Save")}
 					</Button>
-					<GameSaveMenu
-						game={game}
-						pending={actions.pending}
+					<Button
+						data-action="open save slots"
+						ref={saveMenu.triggerRef}
+						className="w-full shadow-none"
+						cursorIntent={actionCursorIntent}
 						disabled={actions.actionDisabled}
-						onLoadFn={actions.requestLoadFn}
-					/>
+						onClick={saveMenu.openFn}
+					>
+						{translate("Load")}
+					</Button>
 					{actions.requestSaveAndExitFn === undefined ? null : (
 						<Button
 							data-action="save and exit"
@@ -200,6 +211,13 @@ export const GameMenuDialog = ({ game, phase, actions }: GameMenuDialogProps) =>
 					{actions.status}
 				</div>
 			</motion.div>
+			{saveMenu.open ? (
+				<GameSaveMenu
+					game={game}
+					onLoadFn={saveMenu.loadFn}
+					onCloseFn={saveMenu.closeFn}
+				/>
+			) : null}
 		</motion.div>
 	);
 };

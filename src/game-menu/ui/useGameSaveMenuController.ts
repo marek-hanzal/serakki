@@ -1,15 +1,4 @@
-import {
-	autoUpdate,
-	flip,
-	offset,
-	shift,
-	useClick,
-	useDismiss,
-	useFloating,
-	useInteractions,
-	type UseInteractionsReturn,
-} from "@floating-ui/react";
-import { useState, type CSSProperties } from "react";
+import { useCallback, useLayoutEffect, useRef, useState, type RefObject } from "react";
 import type { GameSaveSlotSchema } from "~/game-persistence/schema/GameSaveSlotSchema";
 
 export namespace useGameSaveMenuController {
@@ -17,15 +6,11 @@ export namespace useGameSaveMenuController {
 		readonly disabled: boolean;
 		readonly onLoadFn: (slot: GameSaveSlotSchema.Type) => void;
 	}
-
 	export interface Output {
 		readonly open: boolean;
-		readonly floatingStyles: CSSProperties;
-		readonly referenceRefFn: (node: HTMLElement | null) => void;
-		readonly menuRefFn: (node: HTMLElement | null) => void;
-		readonly portalRoot: HTMLElement | undefined;
-		readonly getReferencePropsFn: UseInteractionsReturn["getReferenceProps"];
-		readonly getFloatingPropsFn: UseInteractionsReturn["getFloatingProps"];
+		readonly triggerRef: RefObject<HTMLButtonElement | null>;
+		readonly openFn: () => void;
+		readonly closeFn: () => void;
 		readonly loadFn: (slot: GameSaveSlotSchema.Type) => void;
 	}
 }
@@ -36,41 +21,28 @@ export const useGameSaveMenuController = ({
 	onLoadFn,
 }: useGameSaveMenuController.Props): useGameSaveMenuController.Output => {
 	const [requestedOpen, setOpenFn] = useState(false);
+	const triggerRef = useRef<HTMLButtonElement>(null);
+	const previousOpen = useRef(false);
 	const open = requestedOpen && !disabled;
 	if (requestedOpen && !open) setOpenFn(false);
-	const { context, floatingStyles, refs, elements } = useFloating({
+	const closeFn = useCallback(() => setOpenFn(false), []);
+	useLayoutEffect(() => {
+		// Picker cleanup precedes revealing the hidden/inert menu; return focus after that DOM commit.
+		if (previousOpen.current && !open) triggerRef.current?.focus();
+		previousOpen.current = open;
+	}, [
 		open,
-		onOpenChange: setOpenFn,
-		placement: "right-start",
-		middleware: [
-			offset(8),
-			flip(),
-			shift({
-				padding: 12,
-			}),
-		],
-		whileElementsMounted: autoUpdate,
-	});
-	const { getReferenceProps: getReferencePropsFn, getFloatingProps: getFloatingPropsFn } =
-		useInteractions([
-			useClick(context, {
-				enabled: !disabled,
-			}),
-			useDismiss(context),
-		]);
-	const loadFn = (slot: GameSaveSlotSchema.Type) => {
-		setOpenFn(false);
-		onLoadFn(slot);
-	};
+	]);
 	return {
 		open,
-		floatingStyles,
-		referenceRefFn: refs.setReference,
-		menuRefFn: refs.setFloating,
-		portalRoot:
-			elements.domReference?.closest<HTMLElement>('[data-ui="GameShell"]') ?? undefined,
-		getReferencePropsFn,
-		getFloatingPropsFn,
-		loadFn,
+		triggerRef,
+		openFn: () => {
+			if (!disabled) setOpenFn(true);
+		},
+		closeFn,
+		loadFn: (slot) => {
+			setOpenFn(false);
+			onLoadFn(slot);
+		},
 	};
 };

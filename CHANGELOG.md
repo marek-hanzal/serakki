@@ -4,6 +4,11 @@ New content, game mechanics and tools for making your own worlds.
 
 *October 2026*
 
+- **Find the right save at a glance.** Load opens a dedicated card view for your
+  manual save, autosave and checkpoints, with exact timestamps and clear
+  availability. Return to the paused menu or retry a failed lookup without
+  leaving your current game.
+
 - **Watch new items fly into place.** Items produced at chosen positions on the
   same Board now travel visibly from their source, even when the source disappears
   during the action.

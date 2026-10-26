@@ -1,145 +1,206 @@
-import { useGameTranslation } from "~/game-language/ui/useGameTranslation";
-import { match, P } from "ts-pattern";
-import { FloatingPortal } from "@floating-ui/react";
+import { ArrowLeft, ArrowRight, Clock3, History, Save } from "lucide-react";
 import { DateTime } from "luxon";
-import { ChevronDown } from "lucide-react";
+import { motion } from "motion/react";
+import { useGameTranslation } from "~/game-language/ui/useGameTranslation";
+import type { GameSaveSlotSchema } from "~/game-persistence/schema/GameSaveSlotSchema";
 import type { Game } from "~/installed-game/type/Game";
+import { useGameSaveSlots } from "~/game-menu/ui/useGameSaveSlots";
+import { artworkCardClassName } from "~/ui/constant/artworkCardClassName";
+import { readDataUiFn } from "~/ui/fn/readDataUiFn";
+import { ArtworkCardContent } from "~/ui/ui/ArtworkCardContent";
 import { Button } from "~/ui/ui/Button";
-import { useGameSaveMenuController } from "./useGameSaveMenuController";
-import { useGameSaveSlots } from "./useGameSaveSlots";
+import { useOverlayFocus } from "~/ui/ui/useOverlayFocus";
 
 const slots = [
 	{
 		slot: "manual",
 		label: "Manual",
+		Icon: Save,
 	},
 	{
 		slot: "current",
 		label: "Current autosave",
+		Icon: Clock3,
 	},
 	{
 		slot: "5-min",
 		label: "5-minute checkpoint",
+		Icon: History,
 	},
 	{
 		slot: "30-min",
 		label: "30-minute checkpoint",
+		Icon: History,
 	},
 	{
 		slot: "4-hour",
 		label: "4-hour checkpoint",
+		Icon: History,
 	},
 ] as const;
 
-interface GameSaveMenuProps extends useGameSaveMenuController.Props {
+interface GameSaveMenuProps {
 	readonly game: Game;
-	readonly pending: boolean;
+	readonly onLoadFn: (slot: GameSaveSlotSchema.Type) => void;
+	readonly onCloseFn: () => void;
 }
 
-/** The installed game's save picker reads fresh slot timestamps each time it opens. */
-export const GameSaveMenu = ({ game, disabled, pending, onLoadFn }: GameSaveMenuProps) => {
-	const { translate } = useGameTranslation();
-
-	const controller = useGameSaveMenuController({
-		disabled,
-		onLoadFn,
-	});
-	return (
-		<>
-			<Button
-				data-action="open save slots"
-				ref={controller.referenceRefFn}
-				className="w-full gap-2 shadow-none"
-				disabled={disabled}
-				cursorIntent={pending ? "wait" : undefined}
-				{...controller.getReferencePropsFn()}
-			>
-				{translate("Load")} <ChevronDown className="size-4" />
-			</Button>
-			{controller.open ? (
-				<FloatingPortal root={controller.portalRoot}>
-					<div
-						ref={controller.menuRefFn}
-						style={controller.floatingStyles}
-						className="z-[100] w-80 max-h-[80vh] overflow-y-auto rounded-xl border border-line-strong bg-modal p-2 text-foreground shadow-2xl"
-						data-ui="GameSaveMenu"
-						{...controller.getFloatingPropsFn()}
-					>
-						<GameSaveSlots
-							game={game}
-							disabled={disabled}
-							pending={pending}
-							onLoadFn={controller.loadFn}
-						/>
-					</div>
-				</FloatingPortal>
-			) : null}
-		</>
-	);
-};
-
-/** Each open picker owns its read; closing or replacing Game retires pending work. */
-const GameSaveSlots = ({ game, disabled, pending, onLoadFn }: GameSaveMenuProps) => {
+/** A dedicated paused-menu view; each mount owns one fresh, cancellable slot read. */
+export const GameSaveMenu = ({ game, onLoadFn, onCloseFn }: GameSaveMenuProps) => {
 	const { translate, language } = useGameTranslation();
-
-	const {
-		saves,
-		error,
-		pending: checking,
-	} = useGameSaveSlots({
+	const focus = useOverlayFocus({
+		onCloseFn,
+	});
+	const { saves, error, pending, refreshFn } = useGameSaveSlots({
 		game,
 	});
+	const empty = saves !== undefined && !saves.some((save) => save.savedAt !== null);
 	return (
-		<>
-			{slots.map(({ slot, label }) => {
-				const savedAt = saves?.find((save) => save.slot === slot)?.savedAt;
-				return (
+		<div
+			ref={focus.overlayRef}
+			className="absolute inset-0 grid place-items-center overflow-hidden p-[var(--ak-viewport-padding)]"
+			data-ui="GameSaveMenu"
+			data-ui-overlay-layer="modal"
+			data-ui-cursor="back"
+			tabIndex={-1}
+			onPointerDown={(event) => {
+				if (event.target === event.currentTarget) onCloseFn();
+			}}
+			onKeyDown={(event) => {
+				// Save/quick-load retain the existing Menu command owner, including native F5 suppression.
+				if (event.key === "F5" || event.key === "F9") return;
+				focus.onKeyDownFn(event);
+			}}
+		>
+			<motion.div
+				className="flex max-h-full w-full max-w-5xl flex-col overflow-hidden rounded-2xl border border-line-strong bg-modal text-foreground shadow-2xl"
+				data-ui="GameSavePanel"
+				data-ui-cursor="default"
+				initial={{
+					opacity: 0,
+					y: 8,
+					scale: 0.985,
+				}}
+				animate={{
+					opacity: 1,
+					y: 0,
+					scale: 1,
+				}}
+				transition={{
+					duration: 0.18,
+				}}
+			>
+				<header className="flex shrink-0 items-center justify-between gap-6 border-b border-line px-6 py-5">
+					<h2 className="min-w-0 text-2xl font-semibold">{translate("Load game")}</h2>
 					<Button
-						data-action={`load ${slot} save`}
-						key={slot}
-						className="h-auto w-full flex-col items-start gap-1 px-3 py-2 text-left shadow-none"
-						disabled={disabled || savedAt == null}
-						cursorIntent={pending || checking ? "wait" : undefined}
-						onClick={() => onLoadFn(slot)}
+						data-action="return to game menu"
+						className="shrink-0 gap-2 shadow-none"
+						onClick={onCloseFn}
 					>
-						<span>
-							{translate(label)}
-							{slot === "manual" ? " · F9" : ""}
-						</span>
-						<span className="text-xs text-muted">
-							{match({
-								savedAt,
-								error,
-								saves,
-							})
-								.with(
-									{
-										savedAt: P.number,
-									},
-									({ savedAt }) =>
-										DateTime.fromMillis(savedAt).toRelative({
-											locale: language,
-											style: "short",
-										}),
-								)
-								.with(
-									{
-										error: P.nonNullable,
-									},
-									() => translate("Could not check availability"),
-								)
-								.with(
-									{
-										saves: undefined,
-									},
-									() => translate("Checking…"),
-								)
-								.otherwise(() => translate("Not available"))}
-						</span>
+						<ArrowLeft className="size-4" />
+						{translate("Back to menu")}
 					</Button>
-				);
-			})}
-			{error !== undefined ? <p className="px-3 pt-2 text-xs text-danger">{error}</p> : null}
-		</>
+				</header>
+				<div className="min-h-0 overflow-y-auto px-6 py-5">
+					{error !== undefined ? (
+						<div
+							className="mb-5 flex items-center justify-between gap-5 rounded-xl bg-danger/10 px-4 py-3 text-sm"
+							data-ui="GameSaveReadFailure"
+						>
+							<p>
+								{translate(
+									"Could not check saved games. Your current game is still open.",
+								)}
+							</p>
+							<Button
+								data-action="retry save slots"
+								className="shrink-0 shadow-none"
+								onClick={refreshFn}
+							>
+								{translate("Try again")}
+							</Button>
+						</div>
+					) : null}
+					{empty ? (
+						<p className="mb-5 text-sm text-muted">
+							{translate(
+								"No saved games yet. Return to the game and use Save to create one.",
+							)}
+						</p>
+					) : null}
+					<div
+						className="grid grid-cols-3 gap-4"
+						data-ui="GameSaveSlots"
+						data-ui-cursor-scope={pending ? "wait" : undefined}
+					>
+						{slots.map(({ slot, label, Icon }) => {
+							const savedAt = saves?.find((save) => save.slot === slot)?.savedAt;
+							const available = savedAt != null;
+							const saved = available
+								? DateTime.fromMillis(savedAt).setLocale(language)
+								: undefined;
+							return (
+								<Button
+									key={slot}
+									data-action={`load ${slot} save`}
+									className={`${artworkCardClassName} grid grid-rows-[minmax(6rem,1fr)_auto_auto] items-stretch justify-stretch p-0 text-left font-normal shadow-none transition-[background-color,border-color,translate] duration-150 enabled:hover:-translate-y-0.5 enabled:hover:border-accent disabled:opacity-50`}
+									disabled={!available || pending}
+									cursorIntent={pending ? "wait" : undefined}
+									onClick={() => onLoadFn(slot)}
+									{...readDataUiFn({
+										dataUi: "GameSaveSlot",
+										state: {
+											available,
+											slot,
+										},
+									})}
+								>
+									<ArtworkCardContent
+										artworkClassName="min-h-24 py-3"
+										artwork={
+											<Icon
+												className="size-12 text-subtle group-data-[ui-available=true]:text-accent"
+												strokeWidth={1.5}
+											/>
+										}
+										label={translate(label)}
+										description={
+											saved === undefined
+												? translate(pending ? "Checking…" : "Not available")
+												: saved.toRelative({
+														style: "short",
+													})
+										}
+										details={
+											slot === "manual" ? (
+												<span className="shrink-0 text-xs text-subtle">
+													F9
+												</span>
+											) : undefined
+										}
+									/>
+									<div className="border-t border-line/60 px-3 py-3">
+										{saved === undefined ? (
+											<span className="text-xs text-subtle">—</span>
+										) : (
+											<time
+												className="block text-xs text-muted"
+												dateTime={saved.toISO() ?? undefined}
+											>
+												{saved.toLocaleString(DateTime.DATETIME_MED)}
+											</time>
+										)}
+										<span className="mt-2 flex items-center justify-between text-sm font-semibold text-muted group-data-[ui-available=true]:text-accent">
+											{translate("Load this save")}
+											<ArrowRight className="size-4" />
+										</span>
+									</div>
+								</Button>
+							);
+						})}
+					</div>
+				</div>
+			</motion.div>
+		</div>
 	);
 };

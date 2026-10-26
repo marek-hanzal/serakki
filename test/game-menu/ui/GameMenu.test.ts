@@ -658,13 +658,33 @@ describe("GameMenu", () => {
 		expect(router.state.location.pathname).toBe("/desktop/game/package:menu/board");
 	});
 
-	it("keeps a sole typed lookup failure recoverable in the mounted save picker", async () => {
-		const game = await createLiveGameFn(Effect.fail(new Error("Save storage unavailable")));
+	it("recovers a typed lookup failure by refreshing the mounted save picker", async () => {
+		let reads = 0;
+		const game = await createLiveGameFn(
+			Effect.suspend(() =>
+				++reads === 1
+					? Effect.fail(new Error("Save storage unavailable"))
+					: Effect.succeed([
+							{
+								slot: "manual" as const,
+								savedAt: 1_700_000_000_000,
+							},
+						]),
+			),
+		);
 		const { container, caughtFn } = await renderMenu({
 			game,
 		});
 		await openMenu(container);
 		await act(async () => buttonByText(container, "Load").click());
+		await act(async () => buttonByText(container, "Try again").click());
+		await vi.waitFor(() =>
+			expect(
+				container.querySelector<HTMLButtonElement>('[data-action="load manual save"]')
+					?.disabled,
+			).toBe(false),
+		);
+		expect(reads).toBe(2);
 		expect(caughtFn).not.toHaveBeenCalled();
 		expect(game.getFatalErrorFn()).toBeNull();
 		expect(await Effect.runPromise(game.runFx(Effect.succeed("running")))).toBe("running");
@@ -758,7 +778,7 @@ describe("GameMenu", () => {
 			await act(async () => buttonByText(container, "Load").click());
 			if (retirement === "replace Game") await act(async () => setGameFn(nextGame));
 			else {
-				await act(async () => buttonByText(container, "Load").click());
+				await act(async () => buttonByText(container, "Back to menu").click());
 				if (retirement === "reopen")
 					await act(async () => buttonByText(container, "Load").click());
 			}
@@ -813,9 +833,11 @@ describe("GameMenu", () => {
 		expect(router.state.location.search).toEqual({});
 	});
 
-	it("loads only an available exact slot from the floating picker", async () => {
+	it("returns to the paused menu, preserves save shortcuts and loads only an available exact card", async () => {
+		const manualSaveFn = vi.fn();
 		const game = {
 			...createGame(),
+			manualSaveFx: Effect.sync(manualSaveFn),
 			listSavesFx: Effect.succeed([
 				{
 					slot: "manual" as const,
@@ -831,16 +853,43 @@ describe("GameMenu", () => {
 			game,
 		});
 		await openMenu(container);
-		await act(async () => buttonByText(container, "Load").click());
+		const trigger = buttonByText(container, "Load");
+		await act(async () => trigger.click());
+		await act(async () =>
+			buttonByText(container, "Back to menu").dispatchEvent(
+				new KeyboardEvent("keydown", {
+					key: "Escape",
+					bubbles: true,
+					cancelable: true,
+				}),
+			),
+		);
+		expect(document.querySelector('[data-ui="GameSaveMenu"]')).toBeNull();
+		expect(container.querySelector('[data-phase="open"]')).not.toBeNull();
+		expect(document.activeElement).toBe(trigger);
+		await act(async () => trigger.click());
+		const saveKey = new KeyboardEvent("keydown", {
+			key: "F5",
+			bubbles: true,
+			cancelable: true,
+		});
+		await act(async () => document.activeElement?.dispatchEvent(saveKey));
+		expect(saveKey.defaultPrevented).toBe(true);
+		expect(manualSaveFn).toHaveBeenCalledOnce();
+		await vi.waitFor(() => expect(trigger.disabled).toBe(false));
+		await act(async () => trigger.click());
 		await vi.waitFor(() =>
 			expect(document.querySelector('[data-ui="GameSaveMenu"]')).not.toBeNull(),
 		);
-		const buttons = () => [
-			...document.querySelectorAll<HTMLButtonElement>('[data-ui="GameSaveMenu"] button'),
-		];
-		await vi.waitFor(() => expect(buttons()[0]?.disabled).toBe(false));
-		expect(buttons()[1]?.disabled).toBe(true);
-		await act(async () => buttons()[0]!.click());
+		const manual = container.querySelector<HTMLButtonElement>(
+			'[data-action="load manual save"]',
+		);
+		const current = container.querySelector<HTMLButtonElement>(
+			'[data-action="load current save"]',
+		);
+		await vi.waitFor(() => expect(manual?.disabled).toBe(false));
+		expect(current?.disabled).toBe(true);
+		await act(async () => manual!.click());
 		await vi.waitFor(() =>
 			expect(router.state.location.pathname).toBe("/desktop/game/package%3Amenu/action/load"),
 		);

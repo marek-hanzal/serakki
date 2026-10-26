@@ -1,5 +1,5 @@
 import { useMemo } from "react";
-import { useAtomValue } from "@effect/atom-react";
+import { useAtomRefresh, useAtomValue } from "@effect/atom-react";
 import { Cause, Effect, Exit, Option } from "effect";
 import * as Atom from "effect/reactivity/Atom";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
@@ -17,6 +17,7 @@ export namespace useGameSaveSlots {
 		readonly saves: readonly GameSaveStorage.Slot[] | undefined;
 		readonly error: string | undefined;
 		readonly pending: boolean;
+		readonly refreshFn: () => void;
 	}
 }
 
@@ -44,6 +45,7 @@ export const useGameSaveSlots = ({ game }: useGameSaveSlots.Props): useGameSaveS
 		],
 	);
 	const lookup = useAtomValue(lookupAtom);
+	const refreshFn = useAtomRefresh(lookupAtom);
 	const saves = AsyncResult.isSuccess(lookup) && !lookup.waiting ? lookup.value : undefined;
 	let error: string | undefined;
 	if (AsyncResult.isFailure(lookup) && !lookup.waiting) {
@@ -55,5 +57,6 @@ export const useGameSaveSlots = ({ game }: useGameSaveSlots.Props): useGameSaveS
 		saves,
 		error,
 		pending: AsyncResult.isInitial(lookup) || lookup.waiting,
+		refreshFn,
 	};
 };
