@@ -1,3 +1,4 @@
+import { useGameTranslation } from "~/game-language/ui/useGameTranslation";
 import { match } from "ts-pattern";
 
 import { Button } from "~/ui/ui/Button";
@@ -20,6 +21,8 @@ export const Cheats = ({
 	readonly model: useCheatsModel.Model;
 	readonly onBackFn: () => void;
 }) => {
+	const { translate } = useGameTranslation();
+
 	const errorMessageFn = (error: unknown) =>
 		error instanceof Error ? error.message : String(error);
 	return (
@@ -36,9 +39,9 @@ export const Cheats = ({
 				data-ui="Cheats"
 			>
 				<header className="grid gap-2">
-					<h1 className="text-xl font-semibold">Cheats</h1>
+					<h1 className="text-xl font-semibold">{translate("Cheats")}</h1>
 					<p className="text-sm leading-6 text-muted">
-						These options belong only to this saved game.
+						{translate("These options belong only to this saved game.")}
 					</p>
 				</header>
 
@@ -54,10 +57,12 @@ export const Cheats = ({
 					>
 						<span className="grid gap-1">
 							<span className="text-sm font-semibold">
-								Enable cheats for this game
+								{translate("Enable cheats for this game")}
 							</span>
 							<span className="text-sm leading-5 text-muted">
-								Permanently marks this save as having used cheats once enabled.
+								{translate(
+									"Permanently marks this save as having used cheats once enabled.",
+								)}
 							</span>
 						</span>
 						<input
@@ -80,10 +85,11 @@ export const Cheats = ({
 						})}
 					>
 						<span className="grid gap-1">
-							<span className="text-sm font-semibold">Speed up</span>
+							<span className="text-sm font-semibold">{translate("Speed up")}</span>
 							<span className="text-sm leading-5 text-muted">
-								Speeds up gameplay while preserving normal requirements, placement,
-								units and lifecycle rules.
+								{translate(
+									"Speeds up gameplay while preserving normal requirements, placement, units and lifecycle rules.",
+								)}
 							</span>
 						</span>
 						<input
@@ -115,7 +121,9 @@ export const Cheats = ({
 								kind: "pending",
 							},
 							({ action }) => (
-								<p className="text-accent">Saving {actionLabelFn(action)}…</p>
+								<p className="text-accent">
+									{translate(`Saving ${actionLabelFn(action)}…`)}
+								</p>
 							),
 						)
 						.with(
@@ -125,7 +133,7 @@ export const Cheats = ({
 							},
 							({ error }) => (
 								<p className="text-danger">
-									Navigation failed: {errorMessageFn(error)}
+									{translate("Navigation failed:")} {errorMessageFn(error)}
 								</p>
 							),
 						)
@@ -135,7 +143,8 @@ export const Cheats = ({
 							},
 							({ action, error }) => (
 								<p className="text-danger">
-									{actionLabelFn(action)} update failed: {errorMessageFn(error)}
+									{translate(`${actionLabelFn(action)} update failed:`)}{" "}
+									{errorMessageFn(error)}
 								</p>
 							),
 						)
@@ -144,7 +153,9 @@ export const Cheats = ({
 								kind: "saved",
 							},
 							({ action }) => (
-								<p className="text-muted">{actionLabelFn(action)} saved.</p>
+								<p className="text-muted">
+									{translate(`${actionLabelFn(action)} saved.`)}
+								</p>
 							),
 						)
 						.with(
@@ -162,7 +173,7 @@ export const Cheats = ({
 					disabled={model.blocked}
 					onClick={onBackFn}
 				>
-					Back to game
+					{translate("Back to game")}
 				</Button>
 			</section>
 		</main>

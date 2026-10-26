@@ -1,3 +1,4 @@
+import { useGameTranslation } from "~/game-language/ui/useGameTranslation";
 import { useCliMutationAdmission } from "~/application-settings/ui/useCliMutationAdmission";
 import { match, P } from "ts-pattern";
 import { RegistryContext, useAtom, useAtomValue } from "@effect/atom-react";
@@ -34,28 +35,6 @@ const shellLabelFn = (status: CompletionStatus) =>
 		)
 		.exhaustive();
 
-const describeCompletionFn = (status: CompletionStatus | undefined) =>
-	match(status)
-		.with(undefined, () => "Checking shell completion support…")
-		.with(
-			{
-				type: P.union("unavailable", "repairable", "conflict"),
-			},
-			({ message }) => message,
-		)
-		.with(
-			{
-				type: P.union("installed", "not-installed"),
-			},
-			(status) => {
-				const location = `${shellLabelFn(status)} completion ${status.type === "installed" ? "is installed" : "can be installed"} at ${status.completionPath}.`;
-				return status.shell === "zsh"
-					? `${location} Add ~/.zsh/completions to fpath and run compinit once if that directory is not already loaded.`
-					: location;
-			},
-		)
-		.exhaustive();
-
 export namespace useCliCompletionModel {
 	export interface Output {
 		readonly completionStatus: CliState<CompletionStatus>;
@@ -68,6 +47,29 @@ export namespace useCliCompletionModel {
 }
 
 export const useCliCompletionModel = (): useCliCompletionModel.Output => {
+	const { translate } = useGameTranslation();
+	const describeCompletionFn = (status: CompletionStatus | undefined) =>
+		match(status)
+			.with(undefined, () => translate("Checking shell completion support…"))
+			.with(
+				{
+					type: P.union("unavailable", "repairable", "conflict"),
+				},
+				({ message }) => message,
+			)
+			.with(
+				{
+					type: P.union("installed", "not-installed"),
+				},
+				(status) => {
+					const location = `${shellLabelFn(status)}: ${translate(status.type === "installed" ? "Shell completion is installed." : "Shell completion can be installed.")} ${status.completionPath}`;
+					return status.shell === "zsh"
+						? `${location} ${translate("Add ~/.zsh/completions to fpath and run compinit once if that directory is not already loaded.")}`
+						: location;
+				},
+			)
+			.exhaustive();
+
 	const registry = useContext(RegistryContext);
 	const admission = useCliMutationAdmission();
 	const installation = useAtomValue(CliCommandAtom);

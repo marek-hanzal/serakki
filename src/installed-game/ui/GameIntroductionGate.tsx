@@ -1,3 +1,4 @@
+import { useGameTranslation } from "~/game-language/ui/useGameTranslation";
 import { ArrowRight } from "lucide-react";
 import type { PropsWithChildren } from "react";
 
@@ -12,6 +13,8 @@ interface GameIntroductionGateProps
 
 /** Keeps the playable scene unmounted until the author welcome has been acknowledged. */
 export const GameIntroductionGate = ({ game, children }: GameIntroductionGateProps) => {
+	const { translate } = useGameTranslation();
+
 	const { content, pending, continueFn } = useGameIntroductionController({
 		game,
 	});
@@ -32,7 +35,7 @@ export const GameIntroductionGate = ({ game, children }: GameIntroductionGatePro
 						disabled={pending}
 						onClick={continueFn}
 					>
-						Continue
+						{translate("Continue")}
 						<ArrowRight className="size-5" />
 					</PrimaryButton>
 				</footer>

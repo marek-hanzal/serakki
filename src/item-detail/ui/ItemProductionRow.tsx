@@ -1,3 +1,4 @@
+import { useGameTranslation } from "~/game-language/ui/useGameTranslation";
 import type { ReactNode } from "react";
 import { Clock } from "lucide-react";
 import type { LineSchema } from "~/production-line/schema/LineSchema";
@@ -28,6 +29,7 @@ export const ItemProductionRow = ({
 	overlay,
 	ruleDisabled = false,
 }: ItemProductionRowProps) => {
+	const { translate } = useGameTranslation();
 	return (
 		<article
 			className="group/production-row relative isolate px-3 transition-colors duration-300 ease-out data-[ui-clickable=true]:cursor-pointer data-[ui-clickable=true]:hover:bg-surface-raised/35"
@@ -57,7 +59,7 @@ export const ItemProductionRow = ({
 					</h3>
 					<span className="inline-flex shrink-0 items-center gap-2 text-xl text-muted">
 						<Clock className="size-8 shrink-0" />
-						{formatDurationFn(line.runtimeMs)}
+						{translate(formatDurationFn(line.runtimeMs))}
 					</span>
 					<div className="ml-auto flex shrink-0 items-center gap-8">{actions}</div>
 				</div>

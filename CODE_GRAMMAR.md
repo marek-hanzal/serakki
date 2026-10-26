@@ -33,6 +33,7 @@ These exact owners retain their existing placement and invocation form for the p
 
 | Exact owner | Reason and permitted contents |
 | --- | --- |
+| [`useGameTranslation`](src/game-language/ui/useGameTranslation.ts) | Owner-approved #916 Game interface lookup keeps the exact public callable name `translate(key)` without a suffix or params. It reads only the bundled dictionary and the read-only player-language projection. This exception applies to that returned lookup and consumer bindings named `translate`, not ordinary domain operations. |
 | [`SteamOverlayView.m`](electron/main/SteamOverlayView.m) | Owner-approved 2026-10-24 Cocoa/Metal binding: MTKView subclass/delegate plus exactly the `serakki_overlay_attach` and `serakki_overlay_detach` C ABI inputs. It only presents Valve's transparent overlay child; SDK and policy remain in TypeScript, and `attachSteamOverlaySurfaceFx` owns scoped lifetime. No general native-code or project-class exception. |
 | [`StandaloneNodeViteConfig`](src/application-build/config/StandaloneNodeViteConfig.ts) | The shared native Vite `UserConfig` object for the two standalone Node builds below: disabled env-file loading and public-directory handling, source aliases, Node target, bundling and output options only. |
 | [`CliViteConfig`](src/application-build/config/CliViteConfig.ts) | The default `defineConfig` entry selected by [`build-cli`](Argcfile.sh): compose the shared Node config, CLI entry/output, exact build plugins and runtime externals. Describing a build does not execute the product CLI. |

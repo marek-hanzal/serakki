@@ -1,3 +1,4 @@
+import { useGameTranslation } from "~/game-language/ui/useGameTranslation";
 import { ItemClockProgress } from "~/item-detail/ui/ItemClockProgress";
 import { ItemNotFoundError } from "~/item-resolution/error/ItemNotFoundError";
 import { match, P } from "ts-pattern";
@@ -25,6 +26,8 @@ export const ItemLineInputs = ({
 	compact = false,
 	disabled,
 }: ItemLineInputsProps) => {
+	const { translate } = useGameTranslation();
+
 	const game = useGameEngine();
 	const controller = useItemLineInputController({
 		ownerItemId,
@@ -71,38 +74,38 @@ export const ItemLineInputs = ({
 							committed: true,
 							type: "units",
 						},
-						() => "Units already spent for this job.",
+						() => translate("Units already spent for this job."),
 					)
 					.with(
 						{
 							committed: true,
 						},
-						() => "In use for this job.",
+						() => translate("In use for this job."),
 					)
 					.when(
 						({ filled, quantity }) => filled >= quantity.min,
-						() => "Ready for this job.",
+						() => translate("Ready for this job."),
 					)
 					.with(
 						{
 							filled: P.number.gt(0),
 							available: true,
 						},
-						() => "Partly ready. More is available.",
+						() => translate("Partly ready. More is available."),
 					)
 					.with(
 						{
 							filled: P.number.gt(0),
 						},
-						() => "Partly ready. You'll need to find more.",
+						() => translate("Partly ready. You'll need to find more."),
 					)
 					.with(
 						{
 							available: true,
 						},
-						() => "Available for this job.",
+						() => translate("Available for this job."),
 					)
-					.otherwise(() => "None available right now.");
+					.otherwise(() => translate("None available right now."));
 				return (
 					<Tooltip
 						key={input.inputIndex}
@@ -111,21 +114,30 @@ export const ItemLineInputs = ({
 								<strong className="block font-bold">{item.title}</strong>
 								{showDistance ? (
 									<span className="block">
-										{input.type === "materials" ? "Autofill search · " : null}
-										{BoardDistancePresentation[input.distance].label}:{" "}
-										{BoardDistancePresentation[input.distance].description}
+										{input.type === "materials"
+											? translate("Autofill search · ")
+											: null}
+										{translate(BoardDistancePresentation[input.distance].label)}
+										:{" "}
+										{translate(
+											BoardDistancePresentation[input.distance].description,
+										)}
 									</span>
 								) : null}
 								<span className="block">{status}</span>
 								{input.canWithdraw && !disabled ? (
-									<span className="block">Right click to take one back.</span>
+									<span className="block">
+										{translate("Right click to take one back.")}
+									</span>
 								) : null}
 								{input.canAutofill && !disabled ? (
-									<span className="block">Left click to bring this here.</span>
+									<span className="block">
+										{translate("Left click to bring this here.")}
+									</span>
 								) : null}
 								{input.availableQuantity > 0 ? (
 									<span className="block">
-										Available:{" "}
+										{translate("Available:")}{" "}
 										<strong className="font-bold">
 											{input.availableQuantity}
 										</strong>
@@ -193,7 +205,7 @@ export const ItemLineInputs = ({
 									className="pointer-events-none absolute -bottom-2 left-1/2 z-30 -translate-x-1/2 rounded-full bg-accent px-2 py-0.5 text-xs font-semibold whitespace-nowrap text-accent-contrast"
 									data-ui="ItemLineInputDistance"
 								>
-									{BoardDistancePresentation[input.distance].label}
+									{translate(BoardDistancePresentation[input.distance].label)}
 								</span>
 							) : null}
 							<span

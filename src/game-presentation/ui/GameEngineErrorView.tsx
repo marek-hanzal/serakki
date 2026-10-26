@@ -1,3 +1,4 @@
+import { useGameTranslation } from "~/game-language/ui/useGameTranslation";
 import { CriticalGameLifecycleError } from "~/playable-game/error/CriticalGameLifecycleError";
 import { GameSaveBootstrapError } from "~/installed-game/error/GameSaveBootstrapError";
 import { ActionErrorPage } from "~/launcher/ui/ActionErrorPage";
@@ -8,6 +9,8 @@ interface GameEngineErrorViewProps extends useGameEngineErrorController.Props {}
 
 /** Presents one bootstrap failure with an explicit safe exit instead of replaying the same load. */
 export const GameEngineErrorView = ({ error, packageId }: GameEngineErrorViewProps) => {
+	const { translate } = useGameTranslation();
+
 	const controller = useGameEngineErrorController({
 		error,
 		packageId,
@@ -16,9 +19,11 @@ export const GameEngineErrorView = ({ error, packageId }: GameEngineErrorViewPro
 	if (!(error instanceof GameSaveBootstrapError)) {
 		return (
 			<ActionErrorPage
-				description="The selected package could not create a playable Game Engine."
+				description={translate(
+					"The selected package could not create a playable Game Engine.",
+				)}
 				error={error}
-				title="Game failed to load"
+				title={translate("Game failed to load")}
 			>
 				<PrimaryButtonLink
 					data-action="exit to main menu"
@@ -33,7 +38,7 @@ export const GameEngineErrorView = ({ error, packageId }: GameEngineErrorViewPro
 					preload={false}
 					replace
 				>
-					Exit to Main Menu
+					{translate("Exit to Main Menu")}
 				</PrimaryButtonLink>
 			</ActionErrorPage>
 		);
@@ -41,9 +46,11 @@ export const GameEngineErrorView = ({ error, packageId }: GameEngineErrorViewPro
 
 	return (
 		<ActionErrorPage
-			description="This package save is incompatible or corrupted. Cleaning it will permanently delete its progress and return to the Main Menu."
+			description={translate(
+				"This package save is incompatible or corrupted. Cleaning it will permanently delete its progress and return to the Main Menu.",
+			)}
 			error={error.cause}
-			title="Saved game could not be restored"
+			title={translate("Saved game could not be restored")}
 		>
 			<PrimaryButtonLink
 				data-action="clear failed save and exit"
@@ -58,7 +65,7 @@ export const GameEngineErrorView = ({ error, packageId }: GameEngineErrorViewPro
 				preload={false}
 				replace
 			>
-				Clean &amp; Exit
+				{translate("Clean & Exit")}
 			</PrimaryButtonLink>
 		</ActionErrorPage>
 	);

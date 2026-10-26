@@ -1,3 +1,4 @@
+import type { GameLanguagePreferences } from "~/game-language/service/GameLanguagePreferences";
 import { type Effect } from "effect";
 import type { AppearancePreferences } from "~/application-settings/service/AppearancePreferences";
 import type { CheatAvailabilityPreferences } from "~/application-settings/service/CheatAvailabilityPreferences";
@@ -19,6 +20,7 @@ export interface ApplicationBackend {
 	readonly appearancePreferences: AppearancePreferences;
 	readonly cheatPreferences: CheatAvailabilityPreferences;
 	readonly soundPreferences: SoundPreferences;
+	readonly gameLanguagePreferences: GameLanguagePreferences;
 	readonly launcherPreferences: LauncherPreferences;
 	readonly diagnostics: Pick<DiagnosticLog, "writeFx" | "writeApplicationFx">;
 	readonly writeIncidentFx: (

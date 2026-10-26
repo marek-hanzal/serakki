@@ -1,3 +1,4 @@
+import { useGameTranslation } from "~/game-language/ui/useGameTranslation";
 import { GameSaveMenu } from "~/game-menu/ui/GameSaveMenu";
 import { RotateCcw } from "lucide-react";
 import { motion } from "motion/react";
@@ -30,6 +31,8 @@ interface GameMenuDialogProps extends useGameMenuDialogController.Props {
 
 /** Composes menu actions, focus, and motion into the active overlay presentation. */
 export const GameMenuDialog = ({ game, phase, actions }: GameMenuDialogProps) => {
+	const { translate } = useGameTranslation();
+
 	const cheatAvailability = useCheatAvailability();
 	const controller = useGameMenuDialogController({
 		game,
@@ -70,7 +73,7 @@ export const GameMenuDialog = ({ game, phase, actions }: GameMenuDialogProps) =>
 				transition={gameMenuTransition}
 				onAnimationComplete={controller.completeMotionPhaseFn}
 			>
-				<h2 className="mb-4 text-center text-lg font-semibold">Game menu</h2>
+				<h2 className="mb-4 text-center text-lg font-semibold">{translate("Game menu")}</h2>
 
 				<div className="grid gap-2">
 					<PrimaryButton
@@ -80,7 +83,7 @@ export const GameMenuDialog = ({ game, phase, actions }: GameMenuDialogProps) =>
 						disabled={actions.actionDisabled}
 						onClick={() => void actions.closeFn()}
 					>
-						Return to game
+						{translate("Return to game")}
 					</PrimaryButton>
 					{actions.requestSettingsFn === undefined ? null : (
 						<Button
@@ -90,7 +93,7 @@ export const GameMenuDialog = ({ game, phase, actions }: GameMenuDialogProps) =>
 							disabled={actions.actionDisabled}
 							onClick={actions.requestSettingsFn}
 						>
-							Settings
+							{translate("Settings")}
 						</Button>
 					)}
 					{cheatAvailability.available && actions.requestCheatsFn !== undefined ? (
@@ -101,7 +104,7 @@ export const GameMenuDialog = ({ game, phase, actions }: GameMenuDialogProps) =>
 							disabled={actions.actionDisabled}
 							onClick={actions.requestCheatsFn}
 						>
-							Cheats
+							{translate("Cheats")}
 						</Button>
 					) : null}
 					<Button
@@ -111,7 +114,7 @@ export const GameMenuDialog = ({ game, phase, actions }: GameMenuDialogProps) =>
 						disabled={actions.actionDisabled}
 						onClick={actions.requestMainMenuFn}
 					>
-						Main Menu
+						{translate("Main Menu")}
 					</Button>
 
 					<div className="my-2 border-t border-line" />
@@ -122,9 +125,9 @@ export const GameMenuDialog = ({ game, phase, actions }: GameMenuDialogProps) =>
 						cursorIntent={actionCursorIntent}
 						disabled={actions.actionDisabled}
 						onClick={actions.requestSaveFn}
-						title="Save · F5"
+						title={translate("Save · F5")}
 					>
-						Save
+						{translate("Save")}
 					</Button>
 					<GameSaveMenu
 						game={game}
@@ -139,7 +142,7 @@ export const GameMenuDialog = ({ game, phase, actions }: GameMenuDialogProps) =>
 							disabled={actions.actionDisabled}
 							onClick={actions.requestSaveAndExitFn}
 						>
-							Save and exit
+							{translate("Save and exit")}
 						</Button>
 					)}
 
@@ -149,8 +152,9 @@ export const GameMenuDialog = ({ game, phase, actions }: GameMenuDialogProps) =>
 						{actions.confirmingReset ? (
 							<div className="grid gap-2 rounded-xl border border-danger/35 bg-danger/5 p-3">
 								<p className="text-sm text-muted">
-									Start a new game from the beginning? All saves for this game
-									will be permanently lost.
+									{translate(
+										"Start a new game from the beginning? All saves for this game will be permanently lost.",
+									)}
 								</p>
 								<div className="grid grid-cols-2 gap-2">
 									<Button
@@ -160,7 +164,7 @@ export const GameMenuDialog = ({ game, phase, actions }: GameMenuDialogProps) =>
 										disabled={actions.actionDisabled}
 										onClick={() => actions.setConfirmingResetFn(false)}
 									>
-										Cancel
+										{translate("Cancel")}
 									</Button>
 									<DangerButton
 										data-action="confirm game reset"
@@ -169,7 +173,7 @@ export const GameMenuDialog = ({ game, phase, actions }: GameMenuDialogProps) =>
 										disabled={actions.actionDisabled}
 										onClick={actions.requestHardResetFn}
 									>
-										Start over
+										{translate("Start over")}
 									</DangerButton>
 								</div>
 							</div>
@@ -182,7 +186,7 @@ export const GameMenuDialog = ({ game, phase, actions }: GameMenuDialogProps) =>
 								onClick={() => actions.setConfirmingResetFn(true)}
 							>
 								<RotateCcw className="size-5" />
-								Start over
+								{translate("Start over")}
 							</Button>
 						)}
 					</section>

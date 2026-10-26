@@ -1,3 +1,4 @@
+import { GameLanguageSchema } from "~/game-language/schema/GameLanguageSchema";
 import { z } from "zod";
 import { SoundVolumeSchema } from "~/application-settings/schema/SoundVolumeSchema";
 import { CheatAvailabilitySchema } from "~/application-settings/schema/CheatAvailabilitySchema";
@@ -14,6 +15,7 @@ export const PreferencesSchema = z.strictObject({
 	cheats: CheatAvailabilitySchema,
 	accent: AppearanceAccentSchema,
 	lastPackageId: IdSchema.nullable(),
+	language: GameLanguageSchema.default("en"),
 });
 
 export type PreferencesSchema = typeof PreferencesSchema;

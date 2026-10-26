@@ -1,3 +1,4 @@
+import { useGameTranslation } from "~/game-language/ui/useGameTranslation";
 import { AnimatePresence, motion } from "motion/react";
 import { ArrowRight } from "lucide-react";
 import { type PropsWithChildren, type ReactNode } from "react";
@@ -29,6 +30,8 @@ export const MainMenu = ({
 	saves,
 	renderGameLinkFn,
 }: MainMenuProps) => {
+	const { translate } = useGameTranslation();
+
 	const controller = useMainMenuController({
 		packageId,
 		saves,
@@ -50,7 +53,8 @@ export const MainMenu = ({
 								admitFn: controller.playFn,
 								children: (
 									<>
-										Continue <ArrowRight className="ml-2.5 size-[1.5625rem]" />
+										{translate("Continue")}{" "}
+										<ArrowRight className="ml-2.5 size-[1.5625rem]" />
 									</>
 								),
 							})
@@ -64,7 +68,7 @@ export const MainMenu = ({
 									primary: false,
 									disabled: controller.pending,
 									admitFn: controller.newGameFn,
-									children: "New Game",
+									children: translate("New Game"),
 								})
 							) : (
 								<Button
@@ -73,7 +77,7 @@ export const MainMenu = ({
 									disabled={controller.pending}
 									onClick={controller.confirmNewGameFn}
 								>
-									New Game
+									{translate("New Game")}
 								</Button>
 							)}
 							<AnimatePresence initial={false}>
@@ -105,7 +109,7 @@ export const MainMenu = ({
 												disabled={controller.pending}
 												onClick={controller.cancelNewGameFn}
 											>
-												Cancel
+												{translate("Cancel")}
 											</Button>
 										</div>
 									</motion.div>
@@ -119,7 +123,7 @@ export const MainMenu = ({
 							primary: true,
 							disabled: controller.pending,
 							admitFn: controller.playFn,
-							children: "New Game",
+							children: translate("New Game"),
 						})
 					)}
 				</>
@@ -130,7 +134,7 @@ export const MainMenu = ({
 					cursorIntent={catalogPending ? "progress" : "not-allowed"}
 					disabled
 				>
-					{catalogPending ? "Preparing Play…" : "Play unavailable"}
+					{catalogPending ? translate("Preparing Play…") : translate("Play unavailable")}
 				</PrimaryButton>
 			)}
 			{children}

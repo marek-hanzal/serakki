@@ -2,7 +2,8 @@
 import { LoadingScreen } from "~/ui/ui/LoadingScreen";
 import { RegistryContext } from "@effect/atom-react";
 import { createMemoryHistory, RouterProvider } from "@tanstack/react-router";
-import { Effect, Scope } from "effect";
+import { Effect, Layer, Scope } from "effect";
+import { GameLanguagePreferences } from "~/game-language/service/GameLanguagePreferences";
 import { act } from "react";
 import { createRoot } from "react-dom/client";
 import { expect, it, vi } from "vitest";
@@ -45,7 +46,13 @@ vi.mock("~/cloud-runtime/layer/CloudRendererLayer", () => ({
 	CloudRendererLayer: () => {
 		probes.hostFn();
 		if (!probes.hostLayer) throw new Error("Missing deterministic cloud host.");
-		return probes.hostLayer;
+		return Layer.mergeAll(
+			probes.hostLayer,
+			Layer.succeed(GameLanguagePreferences, {
+				readFx: Effect.succeed("en" as const),
+				writeFx: () => Effect.die("Product navigation must not change the language."),
+			}),
+		);
 	},
 }));
 vi.mock("~/authentication/fx/createBrowserAuthFx", () => ({

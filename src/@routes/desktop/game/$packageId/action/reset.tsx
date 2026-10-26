@@ -1,3 +1,4 @@
+import { useGameTranslation } from "~/game-language/ui/useGameTranslation";
 import { createClientOnlyFn } from "@tanstack/react-start";
 import { createFileRoute, redirect } from "@tanstack/react-router";
 import { Effect } from "effect";
@@ -31,7 +32,8 @@ export const Route = createFileRoute("/desktop/game/$packageId/action/reset")({
 	},
 	pendingMs: 0,
 	pendingMinMs: 2_500,
-	pendingComponent: createClientOnlyFn(() => (
-		<ActionLoadingScreen label="Starting a new game…" />
-	)),
+	pendingComponent: createClientOnlyFn(() => {
+		const { translate } = useGameTranslation();
+		return <ActionLoadingScreen label={translate("Starting a new game…")} />;
+	}),
 });

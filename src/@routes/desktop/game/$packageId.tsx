@@ -1,3 +1,4 @@
+import { GameLanguageProvider } from "~/game-language/ui/GameLanguageProvider";
 import { createClientOnlyFn } from "@tanstack/react-start";
 import { Result } from "effect";
 import { encodeRouteIdFn } from "~/application-shell/fn/encodeRouteIdFn";
@@ -69,14 +70,16 @@ export const Route = createFileRoute("/desktop/game/$packageId")({
 				select: () => true,
 			}) ?? false;
 		return (
-			<GameCriticalFailureBoundary
-				resource={gameEngineResource}
-				controlledClose={controlledClose}
-			>
-				<PackageGameEngineProvider game={gameEngine}>
-					<Outlet />
-				</PackageGameEngineProvider>
-			</GameCriticalFailureBoundary>
+			<GameLanguageProvider>
+				<GameCriticalFailureBoundary
+					resource={gameEngineResource}
+					controlledClose={controlledClose}
+				>
+					<PackageGameEngineProvider game={gameEngine}>
+						<Outlet />
+					</PackageGameEngineProvider>
+				</GameCriticalFailureBoundary>
+			</GameLanguageProvider>
 		);
 	}),
 });

@@ -1,13 +1,18 @@
+import { useGameTranslation } from "~/game-language/ui/useGameTranslation";
+import { SettingsLanguage } from "~/application-settings/ui/SettingsLanguage";
 import { useModelContext } from "~/application-settings/ui/useModelContext";
 import { readDataUiFn } from "~/ui/fn/readDataUiFn";
 /** Shared game preferences rendered from the canonical settings model. */
 export const SettingsGame = () => {
+	const { translate } = useGameTranslation();
+
 	const model = useModelContext();
 	return (
 		<section
 			className="grid"
 			data-ui="SettingsGame"
 		>
+			<SettingsLanguage />
 			<label
 				className="ak-list-row ak-list-row-interactive flex cursor-pointer items-center justify-between gap-4 px-4 py-3 data-[ui-pending=true]:cursor-progress"
 				{...readDataUiFn({
@@ -18,10 +23,13 @@ export const SettingsGame = () => {
 				})}
 			>
 				<span className="grid gap-1">
-					<span className="text-sm font-semibold text-foreground">Cheat tools</span>
+					<span className="text-sm font-semibold text-foreground">
+						{translate("Cheat tools")}
+					</span>
 					<span className="text-sm leading-5 text-muted">
-						Make the optional Cheats page available in each Game menu. Cheat mode is
-						enabled separately for every save.
+						{translate(
+							"Make the optional Cheats page available in each Game menu. Cheat mode is enabled separately for every save.",
+						)}
 					</span>
 				</span>
 				<input

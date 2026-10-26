@@ -12,6 +12,7 @@ interface SegmentedControlOption<Value extends string> {
 	readonly description?: ReactNode;
 	readonly disabled?: boolean;
 	readonly label: ReactNode;
+	readonly actionLabel?: string;
 	readonly menuOptions?: readonly ActionMenuOption[];
 	readonly value: Value;
 }
@@ -59,7 +60,7 @@ export const SegmentedControl = <Value extends string>({
 			const edgeClassName = `${optionIndex === 0 ? "rounded-l-md" : ""} ${optionIndex === options.length - 1 ? "rounded-r-md" : ""}`;
 			const button = (
 				<button
-					data-action={`${option.menuOptions === undefined ? "select" : "open options for"} ${typeof option.label === "string" ? option.label.toLowerCase() : option.value}`}
+					data-action={`${option.menuOptions === undefined ? "select" : "open options for"} ${option.actionLabel?.toLowerCase() ?? (typeof option.label === "string" ? option.label.toLowerCase() : option.value)}`}
 					key={option.value}
 					type="button"
 					className={`group/shortcut ${segmentedControlClassName.option} ${disabledTooltipReference ? "w-full pointer-events-none" : overlapClassName} ${edgeClassName} ${fill ? "flex-1" : ""} ${segmentedControlClassName.optionSize[size]}`}

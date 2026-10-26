@@ -1,3 +1,4 @@
+import { bootstrapGameLanguageFx } from "~/game-language/fx/bootstrapGameLanguageFx";
 import { SerakkiWindowTitle } from "~/application-build/constant/SerakkiWindowTitle";
 import { RendererGraphicsUnavailableError } from "~/application-shell/error/RendererGraphicsUnavailableError";
 import { createHttpStudioMcpRequestTransportFx } from "~/authoring-mcp/fx/createHttpStudioMcpRequestTransportFx";
@@ -84,6 +85,7 @@ export const bootstrapRendererFx = Effect.fn("bootstrapRendererFx")((router: Ser
 				);
 			yield* bootstrapRendererLifecycleFx();
 			if (native !== undefined) yield* bootstrapWindowModeSyncFx();
+			yield* bootstrapGameLanguageFx();
 			yield* bootstrapLauncherFx();
 
 			if (connection.localEvents !== undefined) {

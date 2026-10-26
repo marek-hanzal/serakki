@@ -1,3 +1,4 @@
+import { useGameTranslation } from "~/game-language/ui/useGameTranslation";
 import { createClientOnlyFn } from "@tanstack/react-start";
 import { createFileRoute } from "@tanstack/react-router";
 import { Effect } from "effect";
@@ -32,13 +33,17 @@ export const Route = createFileRoute("/desktop/game/$packageId/action/exit")({
 	pendingMs: 0,
 	// runActionRouteFx owns the visible hold; a second router timer would delay hidden shutdown.
 	pendingMinMs: 0,
-	pendingComponent: createClientOnlyFn(() => (
-		<ActionLoadingScreen label="Saving and exiting Serakki…" />
-	)),
-	component: createClientOnlyFn(() => (
-		<ActionLoadingScreen
-			completed
-			label="Saving and exiting Serakki…"
-		/>
-	)),
+	pendingComponent: createClientOnlyFn(() => {
+		const { translate } = useGameTranslation();
+		return <ActionLoadingScreen label={translate("Saving and exiting Serakki…")} />;
+	}),
+	component: createClientOnlyFn(() => {
+		const { translate } = useGameTranslation();
+		return (
+			<ActionLoadingScreen
+				completed
+				label={translate("Saving and exiting Serakki…")}
+			/>
+		);
+	}),
 });

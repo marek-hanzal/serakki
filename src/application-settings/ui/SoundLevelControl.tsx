@@ -1,4 +1,5 @@
 import type { MouseEvent, MouseEventHandler } from "react";
+import { useGameTranslation } from "~/game-language/ui/useGameTranslation";
 
 import { readDataUiFn } from "~/ui/fn/readDataUiFn";
 
@@ -11,6 +12,7 @@ export const SoundLevelControl = ({
 	readonly value: number;
 	readonly onChangeFn: (value: number) => void;
 }) => {
+	const { translate } = useGameTranslation();
 	const updateVolumeFn = (event: MouseEvent<HTMLButtonElement>) => {
 		const bounds = event.currentTarget.getBoundingClientRect();
 		const progress = Math.min(1, Math.max(0, (event.clientX - bounds.left) / bounds.width));
@@ -41,7 +43,9 @@ export const SoundLevelControl = ({
 					width: `${value}%`,
 				}}
 			/>
-			<span className="relative z-10 text-sm font-medium text-foreground">{label}</span>
+			<span className="relative z-10 text-sm font-medium text-foreground">
+				{translate(label)}
+			</span>
 			<output className="relative z-10 text-right text-sm tabular-nums text-muted">
 				{value}
 			</output>

@@ -33,6 +33,7 @@ import { Route as ApiMyRouteImport } from "./@routes/api/my"
 import { Route as ApiRegistrationRouteImport } from "./@routes/api/registration"
 import { Route as DesktopIndexRouteImport } from "./@routes/desktop/index"
 import { Route as DesktopLauncherRouteImport } from "./@routes/desktop/_launcher"
+import { Route as DesktopActionRouteImport } from "./@routes/desktop/action"
 import { Route as DesktopStudioRouteImport } from "./@routes/desktop/studio"
 import { Route as LegalLicenseRouteImport } from "./@routes/legal/license"
 import { Route as LegalPlaytestRouteImport } from "./@routes/legal/playtest"
@@ -439,6 +440,11 @@ const DesktopLauncherRoute = DesktopLauncherRouteImport.update({
   id: "/_launcher",
   getParentRoute: () => DesktopRoute,
 } as any)
+const DesktopActionRoute = DesktopActionRouteImport.update({
+  id: "/action",
+  path: "/action",
+  getParentRoute: () => DesktopRoute,
+} as any)
 const DesktopStudioRoute = DesktopStudioRouteImport.update({
   id: "/studio",
   path: "/studio",
@@ -626,15 +632,15 @@ const DesktopLauncherSettingsRoute = DesktopLauncherSettingsRouteImport.update({
 } as any)
 const DesktopActionDiscardFailedGameRoute =
   DesktopActionDiscardFailedGameRouteImport.update({
-    id: "/action/discard-failed-game",
-    path: "/action/discard-failed-game",
-    getParentRoute: () => DesktopRoute,
+    id: "/discard-failed-game",
+    path: "/discard-failed-game",
+    getParentRoute: () => DesktopActionRoute,
   } as any)
 const DesktopActionRecoverGameSaveRoute =
   DesktopActionRecoverGameSaveRouteImport.update({
-    id: "/action/recover-game-save",
-    path: "/action/recover-game-save",
-    getParentRoute: () => DesktopRoute,
+    id: "/recover-game-save",
+    path: "/recover-game-save",
+    getParentRoute: () => DesktopActionRoute,
   } as any)
 const DesktopGamePackageIdRoute = DesktopGamePackageIdRouteImport.update({
   id: "/game/$packageId",
@@ -752,9 +758,9 @@ const DesktopLauncherSettingsSoundRoute =
   } as any)
 const DesktopActionLoadGamePackageIdRoute =
   DesktopActionLoadGamePackageIdRouteImport.update({
-    id: "/action/load-game/$packageId",
-    path: "/action/load-game/$packageId",
-    getParentRoute: () => DesktopRoute,
+    id: "/load-game/$packageId",
+    path: "/load-game/$packageId",
+    getParentRoute: () => DesktopActionRoute,
   } as any)
 const DesktopGamePackageIdSceneRoute =
   DesktopGamePackageIdSceneRouteImport.update({
@@ -2119,6 +2125,7 @@ export interface FileRoutesByFullPath {
   "/api/mcp": typeof ApiMcpRouteWithChildren
   "/api/my": typeof ApiMyRouteWithChildren
   "/api/registration": typeof ApiRegistrationRoute
+  "/desktop/action": typeof DesktopActionRouteWithChildren
   "/desktop/studio": typeof DesktopStudioRouteWithChildren
   "/legal/license": typeof LegalLicenseRoute
   "/legal/playtest": typeof LegalPlaytestRoute
@@ -2425,6 +2432,7 @@ export interface FileRoutesByTo {
   "/api/my": typeof ApiMyRouteWithChildren
   "/api/registration": typeof ApiRegistrationRoute
   "/desktop": typeof DesktopIndexRoute
+  "/desktop/action": typeof DesktopActionRouteWithChildren
   "/legal/license": typeof LegalLicenseRoute
   "/legal/playtest": typeof LegalPlaytestRoute
   "/legal/privacy": typeof LegalPrivacyRoute
@@ -2684,6 +2692,7 @@ export interface FileRoutesById {
   "/api/my": typeof ApiMyRouteWithChildren
   "/api/registration": typeof ApiRegistrationRoute
   "/desktop/_launcher": typeof DesktopLauncherRouteWithChildren
+  "/desktop/action": typeof DesktopActionRouteWithChildren
   "/desktop/studio": typeof DesktopStudioRouteWithChildren
   "/legal/license": typeof LegalLicenseRoute
   "/legal/playtest": typeof LegalPlaytestRoute
@@ -2997,6 +3006,7 @@ export interface FileRouteTypes {
     | "/api/mcp"
     | "/api/my"
     | "/api/registration"
+    | "/desktop/action"
     | "/desktop/studio"
     | "/legal/license"
     | "/legal/playtest"
@@ -3303,6 +3313,7 @@ export interface FileRouteTypes {
     | "/api/my"
     | "/api/registration"
     | "/desktop"
+    | "/desktop/action"
     | "/legal/license"
     | "/legal/playtest"
     | "/legal/privacy"
@@ -3561,6 +3572,7 @@ export interface FileRouteTypes {
     | "/api/my"
     | "/api/registration"
     | "/desktop/_launcher"
+    | "/desktop/action"
     | "/desktop/studio"
     | "/legal/license"
     | "/legal/playtest"
@@ -4055,6 +4067,13 @@ declare module "@tanstack/react-router" {
       preLoaderRoute: typeof DesktopLauncherRouteImport
       parentRoute: typeof DesktopRoute
     }
+    "/desktop/action": {
+      id: "/desktop/action"
+      path: "/action"
+      fullPath: "/desktop/action"
+      preLoaderRoute: typeof DesktopActionRouteImport
+      parentRoute: typeof DesktopRoute
+    }
     "/desktop/studio": {
       id: "/desktop/studio"
       path: "/studio"
@@ -4316,17 +4335,17 @@ declare module "@tanstack/react-router" {
     }
     "/desktop/action/discard-failed-game": {
       id: "/desktop/action/discard-failed-game"
-      path: "/action/discard-failed-game"
+      path: "/discard-failed-game"
       fullPath: "/desktop/action/discard-failed-game"
       preLoaderRoute: typeof DesktopActionDiscardFailedGameRouteImport
-      parentRoute: typeof DesktopRoute
+      parentRoute: typeof DesktopActionRoute
     }
     "/desktop/action/recover-game-save": {
       id: "/desktop/action/recover-game-save"
-      path: "/action/recover-game-save"
+      path: "/recover-game-save"
       fullPath: "/desktop/action/recover-game-save"
       preLoaderRoute: typeof DesktopActionRecoverGameSaveRouteImport
-      parentRoute: typeof DesktopRoute
+      parentRoute: typeof DesktopActionRoute
     }
     "/desktop/game/$packageId": {
       id: "/desktop/game/$packageId"
@@ -4477,10 +4496,10 @@ declare module "@tanstack/react-router" {
     }
     "/desktop/action/load-game/$packageId": {
       id: "/desktop/action/load-game/$packageId"
-      path: "/action/load-game/$packageId"
+      path: "/load-game/$packageId"
       fullPath: "/desktop/action/load-game/$packageId"
       preLoaderRoute: typeof DesktopActionLoadGamePackageIdRouteImport
-      parentRoute: typeof DesktopRoute
+      parentRoute: typeof DesktopActionRoute
     }
     "/desktop/game/$packageId/_scene": {
       id: "/desktop/game/$packageId/_scene"
@@ -6100,6 +6119,22 @@ const DesktopLauncherRouteWithChildren = DesktopLauncherRoute._addFileChildren(
   DesktopLauncherRouteChildren,
 )
 
+interface DesktopActionRouteChildren {
+  DesktopActionDiscardFailedGameRoute: typeof DesktopActionDiscardFailedGameRoute
+  DesktopActionRecoverGameSaveRoute: typeof DesktopActionRecoverGameSaveRoute
+  DesktopActionLoadGamePackageIdRoute: typeof DesktopActionLoadGamePackageIdRoute
+}
+
+const DesktopActionRouteChildren: DesktopActionRouteChildren = {
+  DesktopActionDiscardFailedGameRoute: DesktopActionDiscardFailedGameRoute,
+  DesktopActionRecoverGameSaveRoute: DesktopActionRecoverGameSaveRoute,
+  DesktopActionLoadGamePackageIdRoute: DesktopActionLoadGamePackageIdRoute,
+}
+
+const DesktopActionRouteWithChildren = DesktopActionRoute._addFileChildren(
+  DesktopActionRouteChildren,
+)
+
 interface DesktopStudioProjectIdArtworkResourceUidDetailRouteChildren {
   DesktopStudioProjectIdArtworkResourceUidDetailDeleteRoute: typeof DesktopStudioProjectIdArtworkResourceUidDetailDeleteRoute
   DesktopStudioProjectIdArtworkResourceUidDetailNotesRoute: typeof DesktopStudioProjectIdArtworkResourceUidDetailNotesRoute
@@ -6651,22 +6686,18 @@ const DesktopGamePackageIdRouteWithChildren =
 
 interface DesktopRouteChildren {
   DesktopLauncherRoute: typeof DesktopLauncherRouteWithChildren
+  DesktopActionRoute: typeof DesktopActionRouteWithChildren
   DesktopStudioRoute: typeof DesktopStudioRouteWithChildren
   DesktopIndexRoute: typeof DesktopIndexRoute
-  DesktopActionDiscardFailedGameRoute: typeof DesktopActionDiscardFailedGameRoute
-  DesktopActionRecoverGameSaveRoute: typeof DesktopActionRecoverGameSaveRoute
   DesktopGamePackageIdRoute: typeof DesktopGamePackageIdRouteWithChildren
-  DesktopActionLoadGamePackageIdRoute: typeof DesktopActionLoadGamePackageIdRoute
 }
 
 const DesktopRouteChildren: DesktopRouteChildren = {
   DesktopLauncherRoute: DesktopLauncherRouteWithChildren,
+  DesktopActionRoute: DesktopActionRouteWithChildren,
   DesktopStudioRoute: DesktopStudioRouteWithChildren,
   DesktopIndexRoute: DesktopIndexRoute,
-  DesktopActionDiscardFailedGameRoute: DesktopActionDiscardFailedGameRoute,
-  DesktopActionRecoverGameSaveRoute: DesktopActionRecoverGameSaveRoute,
   DesktopGamePackageIdRoute: DesktopGamePackageIdRouteWithChildren,
-  DesktopActionLoadGamePackageIdRoute: DesktopActionLoadGamePackageIdRoute,
 }
 
 const DesktopRouteWithChildren =

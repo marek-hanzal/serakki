@@ -1,3 +1,4 @@
+import { useGameTranslation } from "~/game-language/ui/useGameTranslation";
 import { ItemDetailDefault } from "~/item-detail/ui/ItemDetailDefault";
 import { ItemDetailSimple } from "~/item-detail/ui/ItemDetailSimple";
 import { useItemDetailSceneController } from "~/item-detail/ui/useItemDetailSceneController";
@@ -20,6 +21,8 @@ const ItemDetailContent = ({
 }: useItemDetailPresentation.Props & {
 	readonly disabled: boolean;
 }) => {
+	const { translate } = useGameTranslation();
+
 	const controller = useItemDetailContentController({
 		ui: detail?.ui,
 		disabled,
@@ -51,7 +54,9 @@ const ItemDetailContent = ({
 				/>
 			),
 		)
-		.otherwise(() => <h2 className="p-6 text-2xl font-semibold">Item unavailable</h2>);
+		.otherwise(() => (
+			<h2 className="p-6 text-2xl font-semibold">{translate("Item unavailable")}</h2>
+		));
 	return (
 		<motion.div
 			ref={controller.contentRef}

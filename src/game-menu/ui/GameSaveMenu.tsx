@@ -1,3 +1,4 @@
+import { useGameTranslation } from "~/game-language/ui/useGameTranslation";
 import { match, P } from "ts-pattern";
 import { FloatingPortal } from "@floating-ui/react";
 import { DateTime } from "luxon";
@@ -36,6 +37,8 @@ interface GameSaveMenuProps extends useGameSaveMenuController.Props {
 
 /** The installed game's save picker reads fresh slot timestamps each time it opens. */
 export const GameSaveMenu = ({ game, disabled, onLoadFn }: GameSaveMenuProps) => {
+	const { translate } = useGameTranslation();
+
 	const controller = useGameSaveMenuController({
 		disabled,
 		onLoadFn,
@@ -49,7 +52,7 @@ export const GameSaveMenu = ({ game, disabled, onLoadFn }: GameSaveMenuProps) =>
 				disabled={disabled}
 				{...controller.getReferencePropsFn()}
 			>
-				Load <ChevronDown className="size-4" />
+				{translate("Load")} <ChevronDown className="size-4" />
 			</Button>
 			{controller.open ? (
 				<FloatingPortal>
@@ -74,6 +77,8 @@ export const GameSaveMenu = ({ game, disabled, onLoadFn }: GameSaveMenuProps) =>
 
 /** Each open picker owns its read; closing or replacing Game retires pending work. */
 const GameSaveSlots = ({ game, disabled, onLoadFn }: GameSaveMenuProps) => {
+	const { translate, language } = useGameTranslation();
+
 	const { saves, error } = useGameSaveSlots({
 		game,
 	});
@@ -90,7 +95,7 @@ const GameSaveSlots = ({ game, disabled, onLoadFn }: GameSaveMenuProps) => {
 						onClick={() => onLoadFn(slot)}
 					>
 						<span>
-							{label}
+							{translate(label)}
 							{slot === "manual" ? " · F9" : ""}
 						</span>
 						<span className="text-xs text-muted">
@@ -105,7 +110,7 @@ const GameSaveSlots = ({ game, disabled, onLoadFn }: GameSaveMenuProps) => {
 									},
 									({ savedAt }) =>
 										DateTime.fromMillis(savedAt).toRelative({
-											locale: "en",
+											locale: language,
 											style: "short",
 										}),
 								)
@@ -113,15 +118,15 @@ const GameSaveSlots = ({ game, disabled, onLoadFn }: GameSaveMenuProps) => {
 									{
 										error: P.nonNullable,
 									},
-									() => "Could not check availability",
+									() => translate("Could not check availability"),
 								)
 								.with(
 									{
 										saves: undefined,
 									},
-									() => "Checking…",
+									() => translate("Checking…"),
 								)
-								.otherwise(() => "Not available")}
+								.otherwise(() => translate("Not available"))}
 						</span>
 					</Button>
 				);

@@ -1,3 +1,5 @@
+import { useGameTranslation } from "~/game-language/ui/useGameTranslation";
+import { GameLanguageProvider } from "~/game-language/ui/GameLanguageProvider";
 import { GameFailure } from "~/cloud-game/ui/GameFailure";
 import { useCloudGameNavigation } from "~/cloud-game/ui/useCloudGameNavigation";
 import { type GameDocumentNavigation } from "~/cloud-game/type/GameDocumentNavigation";
@@ -23,19 +25,23 @@ export const HostedGameApp = () => {
 	});
 	const { returnToMyFn, reloadFn } = navigation;
 	return (
-		<Canvas>
-			<HostedGameSession
-				key={packageId}
-				packageId={packageId}
-				newGame={entry.newGame}
-				returnToMyFn={returnToMyFn}
-				reloadFn={reloadFn}
-			/>
-		</Canvas>
+		<GameLanguageProvider>
+			<Canvas>
+				<HostedGameSession
+					key={packageId}
+					packageId={packageId}
+					newGame={entry.newGame}
+					returnToMyFn={returnToMyFn}
+					reloadFn={reloadFn}
+				/>
+			</Canvas>
+		</GameLanguageProvider>
 	);
 };
 
 const HostedGameSession = (props: useHostedGameController.Props & GameDocumentNavigation) => {
+	const { translate } = useGameTranslation();
+
 	const controller = useHostedGameController(props);
 	return match(controller.state)
 		.with(
@@ -66,21 +72,23 @@ const HostedGameSession = (props: useHostedGameController.Props & GameDocumentNa
 					data-ui="HostedGameNewConfirmation"
 				>
 					<section className="grid w-[34rem] gap-4 rounded-2xl border border-line bg-modal p-6">
-						<h1 className="text-xl font-semibold">Start {title} over?</h1>
+						<h1 className="text-xl font-semibold">
+							{title}: {translate("Start over?")}
+						</h1>
 						<p className="text-sm text-muted">
-							All saves for this game will be permanently lost.
+							{translate("All saves for this game will be permanently lost.")}
 						</p>
 						<DangerButton
 							data-action="start new game"
 							onClick={() => controller.startFn(true)}
 						>
-							Start new game
+							{translate("Start new game")}
 						</DangerButton>
 						<PrimaryButton
 							data-action="continue saved game"
 							onClick={() => controller.startFn(false)}
 						>
-							Continue saved game
+							{translate("Continue saved game")}
 						</PrimaryButton>
 					</section>
 				</main>

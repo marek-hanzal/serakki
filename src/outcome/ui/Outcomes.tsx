@@ -1,3 +1,4 @@
+import { useGameTranslation } from "~/game-language/ui/useGameTranslation";
 import { Info } from "lucide-react";
 import { twMerge } from "tailwind-merge";
 import { match, P } from "ts-pattern";
@@ -13,7 +14,7 @@ const moveDistanceLabels = {
 	"near-close": "Near-Close",
 	near: "Near",
 	far: "Far",
-} satisfies Record<OutcomeProjection.Move["distance"], ReactNode>;
+} satisfies Record<OutcomeProjection.Move["distance"], string>;
 
 const OutcomeItem = <Item extends OutcomeProjection.Item>({
 	item,
@@ -27,43 +28,49 @@ const OutcomeItem = <Item extends OutcomeProjection.Item>({
 	readonly renderItemFn: (item: Item, eyebrow?: ReactNode) => ReactNode;
 	readonly variant: OutcomesVariant;
 	readonly eyebrow?: ReactNode;
-}) => (
-	<div
-		className="grid gap-1.5"
-		data-ui="TileLineOutcomeItem"
-	>
+}) => {
+	const { translate } = useGameTranslation();
+	return (
 		<div
-			className={twMerge(
-				"flex min-w-0 items-center justify-between gap-4 text-sm",
-				variant === "studio-tree" && "border-l-2 border-accent",
-			)}
+			className="grid gap-1.5"
+			data-ui="TileLineOutcomeItem"
 		>
-			{renderItemFn(item, eyebrow)}
-			<span className="shrink-0 text-lg font-bold tabular-nums text-foreground">
-				×<QuantityValue quantity={item.quantity} />
-			</span>
-		</div>
-		{item.space === undefined ? null : (
-			<p className="text-xs text-muted">Target space: {item.space}</p>
-		)}
-		{item.position === undefined ? null : (
-			<p className="text-xs text-muted">
-				Drop origin: ({item.position.x}, {item.position.y})
-			</p>
-		)}
-		{item.activeRuleHints.map((hint, index) => (
-			<p
-				className="flex items-start gap-1.5 text-xs text-muted"
-				data-ui="TileLineOutcomeRuleHint"
-				key={`${hint}-${index}`}
+			<div
+				className={twMerge(
+					"flex min-w-0 items-center justify-between gap-4 text-sm",
+					variant === "studio-tree" && "border-l-2 border-accent",
+				)}
 			>
-				<Info className="mt-px size-3.5 shrink-0 text-secondary-foreground" />
-				<span>{hint}</span>
-			</p>
-		))}
-		{renderItemDetailFn?.(item)}
-	</div>
-);
+				{renderItemFn(item, eyebrow)}
+				<span className="shrink-0 text-lg font-bold tabular-nums text-foreground">
+					×<QuantityValue quantity={item.quantity} />
+				</span>
+			</div>
+			{item.space === undefined ? null : (
+				<p className="text-xs text-muted">
+					{translate("Target space:")} {item.space}
+				</p>
+			)}
+			{item.position === undefined ? null : (
+				<p className="text-xs text-muted">
+					{translate("Drop origin: (")}
+					{item.position.x}, {item.position.y})
+				</p>
+			)}
+			{item.activeRuleHints.map((hint, index) => (
+				<p
+					className="flex items-start gap-1.5 text-xs text-muted"
+					data-ui="TileLineOutcomeRuleHint"
+					key={`${hint}-${index}`}
+				>
+					<Info className="mt-px size-3.5 shrink-0 text-secondary-foreground" />
+					<span>{hint}</span>
+				</p>
+			))}
+			{renderItemDetailFn?.(item)}
+		</div>
+	);
+};
 
 const OutcomeRoll = <Item extends OutcomeProjection.Item>({
 	roll,
@@ -78,6 +85,8 @@ const OutcomeRoll = <Item extends OutcomeProjection.Item>({
 	readonly renderTemplateReferenceFn?: (templateUid: string, label: ReactNode) => ReactNode;
 	readonly variant: OutcomesVariant;
 }) => {
+	const { translate } = useGameTranslation();
+
 	const renderTemplateFn = (templateUid: string, label: ReactNode) =>
 		renderTemplateReferenceFn?.(templateUid, label) ?? label;
 	const renderNonItemFn = (
@@ -94,10 +103,10 @@ const OutcomeRoll = <Item extends OutcomeProjection.Item>({
 				},
 				({ playlistUid, title }) => (
 					<>
-						Playlist ·{" "}
+						{translate("Playlist ·")}{" "}
 						{playlistUid === undefined
-							? "Global playlist"
-							: (title ?? "Playlist not found.")}
+							? translate("Global playlist")
+							: (title ?? translate("Playlist not found."))}
 					</>
 				),
 			)
@@ -105,7 +114,11 @@ const OutcomeRoll = <Item extends OutcomeProjection.Item>({
 				{
 					type: "move",
 				},
-				({ distance }) => <>Move · {moveDistanceLabels[distance]}</>,
+				({ distance }) => (
+					<>
+						{translate("Move ·")} {translate(moveDistanceLabels[distance])}
+					</>
+				),
 			)
 			.with(
 				{
@@ -120,11 +133,17 @@ const OutcomeRoll = <Item extends OutcomeProjection.Item>({
 							({ templateUid }) =>
 								renderTemplateFn(
 									templateUid,
-									<>Inventory · {templateTitle ?? templateUid}</>,
+									<>
+										{translate("Inventory ·")} {templateTitle ?? templateUid}
+									</>,
 								),
 						)
-						.with("previous", () => "Previous Space")
-						.with(P.number, (spaceNumber) => <>Space {spaceNumber}</>)
+						.with("previous", () => translate("Previous Space"))
+						.with(P.number, (spaceNumber) => (
+							<>
+								{translate("Space")} {spaceNumber}
+							</>
+						))
 						.exhaustive(),
 			)
 			.with(
@@ -133,11 +152,16 @@ const OutcomeRoll = <Item extends OutcomeProjection.Item>({
 				},
 				({ templateUid, title, space }) => (
 					<>
-						{renderTemplateFn(templateUid, <>Template {title ?? templateUid}</>)}
+						{renderTemplateFn(
+							templateUid,
+							<>
+								{translate("Template")} {title ?? templateUid}
+							</>,
+						)}
 						{space === undefined ? null : (
 							<>
 								{" · "}
-								Space {space}
+								{translate("Space")} {space}
 							</>
 						)}
 					</>
@@ -151,13 +175,18 @@ const OutcomeRoll = <Item extends OutcomeProjection.Item>({
 					{
 						kind: "guaranteed",
 					},
-					() => "Guaranteed",
+					() => translate("Guaranteed"),
 				)
 				.with(
 					{
 						kind: "chance",
 					},
-					({ chance }) => <>{Math.round(chance * 100)}% chance</>,
+					({ chance }) => (
+						<>
+							{Math.round(chance * 100)}
+							{translate("% chance")}
+						</>
+					),
 				)
 				.exhaustive()}
 		</span>
@@ -205,7 +234,7 @@ const OutcomeRoll = <Item extends OutcomeProjection.Item>({
 
 /** Renders every authored outcome alternative and roll for one visible product line. */
 export const Outcomes = <Item extends OutcomeProjection.Item>({
-	emptyLabel = "No outcome",
+	emptyLabel,
 	outcome,
 	renderItemDetailFn,
 	renderItemFn,
@@ -221,6 +250,8 @@ export const Outcomes = <Item extends OutcomeProjection.Item>({
 	readonly renderTemplateReferenceFn?: (templateUid: string, label: ReactNode) => ReactNode;
 	readonly variant?: OutcomesVariant;
 }) => {
+	const { translate } = useGameTranslation();
+
 	const totalWeight = outcome.reduce((total, set) => total + set.weight, 0);
 	return (
 		<section
@@ -229,7 +260,7 @@ export const Outcomes = <Item extends OutcomeProjection.Item>({
 			data-variant={variant}
 		>
 			{outcome.length === 0 ? (
-				<p className="py-3 text-sm text-muted">{emptyLabel}</p>
+				<p className="py-3 text-sm text-muted">{emptyLabel ?? translate("No outcome")}</p>
 			) : (
 				<div className="flex flex-col gap-6">
 					{outcome.map((set, setIndex) => (
@@ -243,11 +274,11 @@ export const Outcomes = <Item extends OutcomeProjection.Item>({
 									data-ui="OutcomeSetHeading"
 								>
 									<h5 className="shrink-0 text-lg font-semibold text-foreground">
-										Outcome set {setIndex + 1}
+										{translate("Outcome set")} {setIndex + 1}
 									</h5>
 									<span className="min-w-0 flex-1 border-t border-line-strong" />
 									<span className="shrink-0 text-lg font-bold tabular-nums text-foreground">
-										Weight {set.weight} ·{" "}
+										{translate("Weight")} {set.weight} ·{" "}
 										{Number(((set.weight / totalWeight) * 100).toFixed(1))} %
 									</span>
 								</header>

@@ -1,3 +1,4 @@
+import { useGameTranslation } from "~/game-language/ui/useGameTranslation";
 import { createClientOnlyFn } from "@tanstack/react-start";
 import { createFileRoute, redirect } from "@tanstack/react-router";
 import { Effect, Exit, Option } from "effect";
@@ -45,16 +46,23 @@ export const Route = createFileRoute("/desktop/game/$packageId/action/load")({
 	},
 	pendingMs: 0,
 	pendingMinMs: 2_500,
-	pendingComponent: createClientOnlyFn(() => <ActionLoadingScreen label="Loading your save…" />),
+	pendingComponent: createClientOnlyFn(() => {
+		const { translate } = useGameTranslation();
+		return <ActionLoadingScreen label={translate("Loading your save…")} />;
+	}),
 	errorComponent: createClientOnlyFn(({ error }) => {
+		const { translate } = useGameTranslation();
+
 		const controller = useGameSaveReturnController({
 			error,
 		});
 		return (
 			<ActionErrorPage
 				error={error}
-				title="This save could not be loaded"
-				description="Your current game is unchanged. You can return to it and try another save."
+				title={translate("This save could not be loaded")}
+				description={translate(
+					"Your current game is unchanged. You can return to it and try another save.",
+				)}
 			>
 				<PrimaryButtonLink
 					data-action="return to game"
@@ -69,7 +77,7 @@ export const Route = createFileRoute("/desktop/game/$packageId/action/load")({
 						if (!controller.canReturnFn()) event.preventDefault();
 					}}
 				>
-					Return to game
+					{translate("Return to game")}
 				</PrimaryButtonLink>
 			</ActionErrorPage>
 		);

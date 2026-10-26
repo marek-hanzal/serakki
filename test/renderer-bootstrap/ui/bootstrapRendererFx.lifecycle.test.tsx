@@ -45,6 +45,9 @@ vi.mock("~/window-mode/fx/bootstrapWindowModeSyncFx", () => ({
 vi.mock("~/launcher/fx/bootstrapLauncherFx", () => ({
 	bootstrapLauncherFx: probes.launcherFx,
 }));
+vi.mock("~/game-language/fx/bootstrapGameLanguageFx", () => ({
+	bootstrapGameLanguageFx: () => Effect.void,
+}));
 
 beforeEach(() => {
 	vi.resetModules();

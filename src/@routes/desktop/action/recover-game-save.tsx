@@ -1,3 +1,4 @@
+import { useGameTranslation } from "~/game-language/ui/useGameTranslation";
 import { createClientOnlyFn } from "@tanstack/react-start";
 import { createFileRoute, redirect, type ErrorComponentProps } from "@tanstack/react-router";
 import { Effect, Exit, Option } from "effect";
@@ -44,10 +45,13 @@ export const Route = createFileRoute("/desktop/action/recover-game-save")({
 	},
 	pendingMs: 0,
 	pendingMinMs: 2_500,
-	pendingComponent: createClientOnlyFn(() => (
-		<ActionLoadingScreen label="Clearing failed save…" />
-	)),
+	pendingComponent: createClientOnlyFn(() => {
+		const { translate } = useGameTranslation();
+		return <ActionLoadingScreen label={translate("Clearing failed save…")} />;
+	}),
 	errorComponent: createClientOnlyFn((props: ErrorComponentProps) => {
+		const { translate } = useGameTranslation();
+
 		const controller = useFailedGameActionController({
 			error: props.error,
 			from: "/desktop/action/recover-game-save",
@@ -55,11 +59,13 @@ export const Route = createFileRoute("/desktop/action/recover-game-save")({
 		return (
 			<ActionErrorPage
 				{...props}
-				description="Serakki could not delete the exact verified save. No other save was changed, and automatic Game loading will not resume."
+				description={translate(
+					"Serakki could not delete the exact verified save. No other save was changed, and automatic Game loading will not resume.",
+				)}
 				resetDisabled={controller.blocked}
 				resetFn={controller.retryFn}
 				resetLabel="Retry cleanup"
-				title="Save recovery failed"
+				title={translate("Save recovery failed")}
 			/>
 		);
 	}),

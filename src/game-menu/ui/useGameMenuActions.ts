@@ -1,3 +1,4 @@
+import { useGameTranslation } from "~/game-language/ui/useGameTranslation";
 import { match, P } from "ts-pattern";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import type { GameSaveSlotSchema } from "~/game-persistence/schema/GameSaveSlotSchema";
@@ -93,6 +94,7 @@ export const useGameMenuActions = ({
 	readonly phase: GameMenuControl.Phase;
 	readonly navigation: GameMenuNavigation;
 }): useGameMenuActions.Output => {
+	const { translate } = useGameTranslation();
 	const menu = useGameMenuControl();
 	const lifecycle = useAtomValue(RendererLifecycleOwnerAtom);
 	const owner = useMemo(() => {
@@ -317,7 +319,7 @@ export const useGameMenuActions = ({
 				saveAndExitPending: true,
 			},
 			() => ({
-				status: "Saving and exiting Serakki…",
+				status: translate("Saving and exiting Serakki…"),
 			}),
 		)
 		.with(
@@ -325,7 +327,7 @@ export const useGameMenuActions = ({
 				savePending: true,
 			},
 			() => ({
-				status: "Saving…",
+				status: translate("Saving…"),
 			}),
 		)
 		.with(
@@ -335,7 +337,7 @@ export const useGameMenuActions = ({
 			({ commandFailure }) => {
 				const label = commandFailure.command === "save-and-exit" ? "Save and exit" : "Save";
 				return {
-					status: `${label} failed: ${errorMessageFn(commandFailure.error)}`,
+					status: `${translate(`${label} failed:`)} ${errorMessageFn(commandFailure.error)}`,
 					noticeExpiresAt: commandFailure.noticeExpiresAt,
 				};
 			},
@@ -345,7 +347,7 @@ export const useGameMenuActions = ({
 				navigationError: P.not(undefined),
 			},
 			({ navigationError }) => ({
-				status: `Navigation failed: ${errorMessageFn(navigationError.error)}`,
+				status: `${translate("Navigation failed:")} ${translate(errorMessageFn(navigationError.error))}`,
 				noticeExpiresAt: navigationError.noticeExpiresAt,
 			}),
 		)
@@ -360,7 +362,7 @@ export const useGameMenuActions = ({
 				activeAction: P.union("settings", "cheats", "main-menu", "hard-reset"),
 			},
 			() => ({
-				status: "Opening action page…",
+				status: translate("Opening action page…"),
 			}),
 		)
 		.with(
@@ -370,7 +372,7 @@ export const useGameMenuActions = ({
 				},
 			},
 			({ successfulCommand }) => ({
-				status: "Save and exit requested.",
+				status: translate("Save and exit requested."),
 				noticeExpiresAt: successfulCommand.noticeExpiresAt,
 			}),
 		)
@@ -381,7 +383,7 @@ export const useGameMenuActions = ({
 				},
 			},
 			({ successfulCommand }) => ({
-				status: "Saved.",
+				status: translate("Saved."),
 				noticeExpiresAt: successfulCommand.noticeExpiresAt,
 			}),
 		)

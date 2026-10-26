@@ -1,3 +1,5 @@
+import type { GameLanguageSchema } from "~/game-language/schema/GameLanguageSchema";
+import { GameLanguageAtom } from "~/game-language/atom/GameLanguageAtom";
 import { useRouter, useRouterState } from "@tanstack/react-router";
 import { RegistryContext, useAtom, useAtomSet, useAtomValue } from "@effect/atom-react";
 import { Effect, Option } from "effect";
@@ -23,6 +25,8 @@ import { setSoundVolumeAtom } from "~/application-settings/atom/setSoundVolumeAt
 export namespace useSettingsModel {
 	export interface Output {
 		readonly blocked: boolean;
+		readonly gameLanguage: GameLanguageSchema.Type;
+		readonly setGameLanguageFn: (language: GameLanguageSchema.Type) => void;
 		readonly cheatToolsAvailable: boolean;
 		readonly status: SettingsCommandState;
 		readonly sound: SoundSettings;
@@ -52,6 +56,7 @@ export const useSettingsModel = ({
 	);
 	const windowMode = useAtomValue(WindowModeAtom);
 	const sound = useAtomValue(SoundSettingsAtom);
+	const gameLanguage = useAtomValue(GameLanguageAtom);
 	const setSoundVolumeFn = useAtomSet(setSoundVolumeAtom);
 	const [commandState, runCommandFn] = useAtom(SettingsCommandAtom);
 	const blocked = commandState.kind === "pending" || navigationPending;
@@ -109,6 +114,14 @@ export const useSettingsModel = ({
 
 	return {
 		blocked,
+		gameLanguage,
+		setGameLanguageFn: (language) => {
+			if (!canActFn()) return;
+			runCommandFn({
+				action: "game-language",
+				language,
+			});
+		},
 		cheatToolsAvailable: cheatAvailability.available,
 		status: commandState,
 		sound,

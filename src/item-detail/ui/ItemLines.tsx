@@ -1,3 +1,4 @@
+import { useGameTranslation } from "~/game-language/ui/useGameTranslation";
 import { AnimatePresence, motion, useIsPresent } from "motion/react";
 import { SectionEnd } from "~/ui/ui/SectionEnd";
 import { Info, Star } from "lucide-react";
@@ -89,6 +90,8 @@ const ItemLine = ({
 	status,
 	...props
 }: ItemLineProps) => {
+	const { translate } = useGameTranslation();
+
 	const present = useIsPresent();
 	const disabled = props.disabled || !present;
 	const controller = useItemLineMakeController({
@@ -141,8 +144,12 @@ const ItemLine = ({
 					<Tooltip
 						content={
 							defaultController.selected
-								? "Stop making this recipe when you click the item on the board."
-								: "Make this recipe when you click the item on the board."
+								? translate(
+										"Stop making this recipe when you click the item on the board.",
+									)
+								: translate(
+										"Make this recipe when you click the item on the board.",
+									)
 						}
 					>
 						<LinkButton
@@ -236,6 +243,8 @@ export const ItemLines = ({
 	readonly disabled: boolean;
 	readonly makeDisabled: boolean;
 }) => {
+	const { translate } = useGameTranslation();
+
 	const statuses = useItemLinesStatus(ownerItemId);
 	return (
 		<section data-ui="ItemLines">
@@ -262,7 +271,9 @@ export const ItemLines = ({
 						className="overflow-hidden"
 					>
 						<div className="p-6">
-							<SectionEnd>That's everything you can make for now!</SectionEnd>
+							<SectionEnd>
+								{translate("That's everything you can make for now!")}
+							</SectionEnd>
 						</div>
 					</motion.div>
 				) : null}

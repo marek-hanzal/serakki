@@ -1,3 +1,4 @@
+import { useGameTranslation } from "~/game-language/ui/useGameTranslation";
 import { useCheatItemSpotlightController } from "~/game-cheat/ui/useCheatItemSpotlightController";
 import { readDataUiFn } from "~/ui/fn/readDataUiFn";
 import { ItemArtwork } from "~/ui/ui/ItemArtwork";
@@ -6,6 +7,8 @@ import { ItemSpotlight } from "~/ui/ui/ItemSpotlight";
 interface CheatItemSpotlightProps extends useCheatItemSpotlightController.Props {}
 
 export const CheatItemSpotlight = (props: CheatItemSpotlightProps) => {
+	const { translate } = useGameTranslation();
+
 	const controller = useCheatItemSpotlightController(props);
 	if (!controller.open) return null;
 
@@ -13,7 +16,8 @@ export const CheatItemSpotlight = (props: CheatItemSpotlightProps) => {
 		<ItemSpotlight
 			canRestoreFocusFn={controller.canRestoreFocusFn}
 			dataUi="CheatItemSpotlight"
-			emptyMessage="No spawnable items."
+			emptyMessage={translate("No spawnable items.")}
+			placeholder={translate("Search items…")}
 			footer={
 				<div className="min-h-5 text-center text-sm">
 					<p

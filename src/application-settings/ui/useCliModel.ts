@@ -1,3 +1,4 @@
+import { useGameTranslation } from "~/game-language/ui/useGameTranslation";
 import { useCliMutationAdmission } from "~/application-settings/ui/useCliMutationAdmission";
 import { match, P } from "ts-pattern";
 import { RegistryContext, useAtom } from "@effect/atom-react";
@@ -16,31 +17,32 @@ export namespace useCliModel {
 	}
 }
 
-const describeInstallationFn = (status: InstallationStatus | undefined) =>
-	match(status)
-		.with(undefined, () => "Checking whether serakki-cli can be installed…")
-		.with(
-			{
-				type: "installed",
-			},
-			({ commandPath }) => `serakki-cli is installed at ${commandPath}.`,
-		)
-		.with(
-			{
-				type: "not-installed",
-			},
-			({ commandPath }) =>
-				`Install serakki-cli at ${commandPath}. Its directory must be on your shell PATH.`,
-		)
-		.with(
-			{
-				type: P.union("repairable", "conflict", "unavailable"),
-			},
-			({ message }) => message,
-		)
-		.exhaustive();
-
 export const useCliModel = (): useCliModel.Output => {
+	const { translate } = useGameTranslation();
+	const describeInstallationFn = (status: InstallationStatus | undefined) =>
+		match(status)
+			.with(undefined, () => translate("Checking whether serakki-cli can be installed…"))
+			.with(
+				{
+					type: "installed",
+				},
+				({ commandPath }) => `${translate("serakki-cli is installed.")} ${commandPath}`,
+			)
+			.with(
+				{
+					type: "not-installed",
+				},
+				({ commandPath }) =>
+					`${translate("Install serakki-cli. Its directory must be on your shell PATH.")} ${commandPath}`,
+			)
+			.with(
+				{
+					type: P.union("repairable", "conflict", "unavailable"),
+				},
+				({ message }) => message,
+			)
+			.exhaustive();
+
 	const registry = useContext(RegistryContext);
 	const admission = useCliMutationAdmission();
 	const [state, runCommandFn] = useAtom(CliCommandAtom);

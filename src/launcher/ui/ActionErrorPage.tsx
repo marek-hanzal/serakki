@@ -1,3 +1,4 @@
+import { useGameTranslation } from "~/game-language/ui/useGameTranslation";
 import type { PropsWithChildren } from "react";
 import { PrimaryButton } from "~/ui/ui/PrimaryButton";
 import { FailureScreen } from "~/ui/ui/FailureScreen";
@@ -22,6 +23,8 @@ export const ActionErrorPage = ({
 	title,
 	children,
 }: ActionErrorPageProps) => {
+	const { translate } = useGameTranslation();
+
 	return (
 		<FailureScreen
 			dataUi="ActionErrorPage"
@@ -37,7 +40,7 @@ export const ActionErrorPage = ({
 							disabled={resetDisabled}
 							onClick={resetFn}
 						>
-							{resetLabel}
+							{translate(resetLabel)}
 						</PrimaryButton>
 					)}
 					{onBackFn === undefined ? null : (
@@ -45,7 +48,7 @@ export const ActionErrorPage = ({
 							data-action="go back"
 							onClick={onBackFn}
 						>
-							Back
+							{translate("Back")}
 						</PrimaryButton>
 					)}
 				</div>

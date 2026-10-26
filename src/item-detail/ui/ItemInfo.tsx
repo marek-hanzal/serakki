@@ -1,3 +1,4 @@
+import { useGameTranslation } from "~/game-language/ui/useGameTranslation";
 import { ItemClockProgress } from "~/item-detail/ui/ItemClockProgress";
 import type { ReactNode } from "react";
 import { AnimatePresence, motion } from "motion/react";
@@ -53,6 +54,8 @@ const ItemInfoProgress = ({
 
 /** The player's basic item facts, without authoring controls or resource identifiers. */
 export const ItemInfo = ({ detail, stale, children }: ItemInfoProps) => {
+	const { translate } = useGameTranslation();
+
 	const colorFraction =
 		detail.units === undefined ||
 		(detail.units.remaining === 0 && detail.activeJob !== undefined)
@@ -178,7 +181,7 @@ export const ItemInfo = ({ detail, stale, children }: ItemInfoProps) => {
 				>
 					<h2 className="text-3xl font-semibold leading-tight">
 						{detail.title}
-						{stale ? " · Gone" : null}
+						{stale ? translate(" · Gone") : null}
 					</h2>
 					{detail.description ? (
 						<Scrollable

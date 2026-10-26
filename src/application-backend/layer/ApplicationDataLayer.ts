@@ -1,3 +1,4 @@
+import { GameLanguagePreferences } from "~/game-language/service/GameLanguagePreferences";
 import { Context, Layer } from "effect";
 import type { ApplicationBackend } from "~/application-backend/service/ApplicationBackend";
 import { GameBackend } from "~/game-catalog/service/GameBackend";
@@ -17,6 +18,7 @@ export const ApplicationDataLayer = (backend: ApplicationBackend) =>
 			Context.add(AppearancePreferences, backend.appearancePreferences),
 			Context.add(CheatAvailabilityPreferences, backend.cheatPreferences),
 			Context.add(SoundPreferences, backend.soundPreferences),
+			Context.add(GameLanguagePreferences, backend.gameLanguagePreferences),
 			Context.add(LauncherPreferences, backend.launcherPreferences),
 			Context.add(DiagnosticDelivery, {
 				diagnostics: backend.diagnostics,

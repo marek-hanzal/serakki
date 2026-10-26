@@ -1,3 +1,4 @@
+import { useGameTranslation } from "~/game-language/ui/useGameTranslation";
 import { createFileRoute } from "@tanstack/react-router";
 import { createClientOnlyFn } from "@tanstack/react-start";
 
@@ -26,6 +27,8 @@ const WindowModeOptions: ReadonlyArray<{
 
 export const Route = createFileRoute("/desktop/_launcher/settings/common")({
 	component: createClientOnlyFn(() => {
+		const { translate } = useGameTranslation();
+
 		const model = useModelContext();
 		return (
 			<section
@@ -37,9 +40,13 @@ export const Route = createFileRoute("/desktop/_launcher/settings/common")({
 						className="grid gap-3"
 						disabled={model.blocked}
 					>
-						<StudioFormSectionDivider title="Window" />
+						<StudioFormSectionDivider title={translate("Window")} />
 						<SegmentedControl
-							options={WindowModeOptions}
+							options={WindowModeOptions.map((option) => ({
+								...option,
+								actionLabel: option.label,
+								label: translate(option.label),
+							}))}
 							value={model.windowMode}
 							pending={model.blocked}
 							fill
@@ -48,8 +55,9 @@ export const Route = createFileRoute("/desktop/_launcher/settings/common")({
 							onChangeFn={model.selectWindowModeFn}
 						/>
 						<p className="text-sm leading-6 text-muted">
-							Default uses the standard window size. Bordered fills the screen with
-							its title bar. Fullscreen uses the native fullscreen space.
+							{translate(
+								"Default uses the standard window size. Bordered fills the screen with its title bar. Fullscreen uses the native fullscreen space.",
+							)}
 						</p>
 					</fieldset>
 				)}

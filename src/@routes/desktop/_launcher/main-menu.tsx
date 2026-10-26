@@ -1,3 +1,4 @@
+import { useGameTranslation } from "~/game-language/ui/useGameTranslation";
 import { match } from "ts-pattern";
 import { useAtomValue } from "@effect/atom-react";
 import { createFileRoute } from "@tanstack/react-router";
@@ -47,6 +48,8 @@ export const Route = createFileRoute("/desktop/_launcher/main-menu")({
 			},
 		),
 	component: createClientOnlyFn(() => {
+		const { translate } = useGameTranslation();
+
 		const diagnosticsFiles = useAtomValue(DiagnosticsFilesAvailabilityAtom);
 		const canExportDiagnostics =
 			AsyncResult.isSuccess(diagnosticsFiles) && diagnosticsFiles.value.canExport;
@@ -190,7 +193,7 @@ export const Route = createFileRoute("/desktop/_launcher/main-menu")({
 							to="/desktop/games"
 							className="main-menu-tinted-action rounded-xl"
 						>
-							My Games
+							{translate("My Games")}
 						</ButtonLink>
 					) : null}
 					<ButtonLink
@@ -202,7 +205,7 @@ export const Route = createFileRoute("/desktop/_launcher/main-menu")({
 						to="/desktop/settings"
 						className="main-menu-tinted-action rounded-xl"
 					>
-						Settings
+						{translate("Settings")}
 					</ButtonLink>
 					<ButtonLink
 						data-action="open about"
@@ -213,7 +216,7 @@ export const Route = createFileRoute("/desktop/_launcher/main-menu")({
 						to="/desktop/about"
 						className="main-menu-tinted-action rounded-xl"
 					>
-						About
+						{translate("About")}
 					</ButtonLink>
 					{canExit ? (
 						<Button
@@ -223,7 +226,7 @@ export const Route = createFileRoute("/desktop/_launcher/main-menu")({
 							disabled={navigation.blocked}
 							onClick={navigation.requestExitFn}
 						>
-							Exit
+							{translate("Exit")}
 						</Button>
 					) : null}
 					<div className="flex items-center justify-center gap-4 pt-1">
@@ -245,7 +248,7 @@ export const Route = createFileRoute("/desktop/_launcher/main-menu")({
 								{diagnosticsExportPending ? (
 									<LoaderCircle className="size-4 animate-spin" />
 								) : null}
-								Export diagnostics
+								{translate("Export diagnostics")}
 							</button>
 						) : null}
 					</div>
@@ -254,7 +257,7 @@ export const Route = createFileRoute("/desktop/_launcher/main-menu")({
 							data-ui="MainMenuNavigationError"
 							className="text-center text-sm text-danger"
 						>
-							Navigation failed: {navigation.error}
+							{translate("Navigation failed:")} {translate(navigation.error)}
 						</p>
 					)}
 					{match({
@@ -270,7 +273,7 @@ export const Route = createFileRoute("/desktop/_launcher/main-menu")({
 							},
 							({ catalogState }) => (
 								<p className="text-center text-sm text-danger">
-									Catalog failed: {String(catalogState.error)}
+									{translate("Catalog failed:")} {String(catalogState.error)}
 								</p>
 							),
 						)
@@ -282,7 +285,7 @@ export const Route = createFileRoute("/desktop/_launcher/main-menu")({
 							},
 							({ exitState }) => (
 								<p className="text-center text-sm text-danger">
-									Exit failed: {String(exitState.error)}
+									{translate("Exit failed:")} {String(exitState.error)}
 								</p>
 							),
 						)
@@ -294,7 +297,8 @@ export const Route = createFileRoute("/desktop/_launcher/main-menu")({
 							},
 							({ diagnosticsExportState }) => (
 								<p className="text-center text-sm text-danger">
-									Export failed: {String(diagnosticsExportState.error)}
+									{translate("Export failed:")}{" "}
+									{String(diagnosticsExportState.error)}
 								</p>
 							),
 						)
@@ -304,7 +308,11 @@ export const Route = createFileRoute("/desktop/_launcher/main-menu")({
 									kind: "requested",
 								},
 							},
-							() => <p className="text-center text-sm text-muted">Exit requested.</p>,
+							() => (
+								<p className="text-center text-sm text-muted">
+									{translate("Exit requested.")}
+								</p>
+							),
 						)
 						.otherwise(() => null)}
 				</MainMenu>

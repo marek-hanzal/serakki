@@ -1,3 +1,4 @@
+import { useGameTranslation } from "~/game-language/ui/useGameTranslation";
 import { Info, ListX, Play } from "lucide-react";
 import { AnimatePresence, motion, useIsPresent } from "motion/react";
 
@@ -27,6 +28,8 @@ const ItemSimplePendingCancel = ({
 	readonly clearFn: () => void;
 	readonly disabled: boolean;
 }) => {
+	const { translate } = useGameTranslation();
+
 	const present = useIsPresent();
 	return (
 		<motion.div
@@ -64,7 +67,11 @@ const ItemSimplePendingCancel = ({
 			}}
 			inert={!present}
 		>
-			<Tooltip content="Cancel the planned batches of this recipe. Anything already cooking keeps going.">
+			<Tooltip
+				content={translate(
+					"Cancel the planned batches of this recipe. Anything already cooking keeps going.",
+				)}
+			>
 				<LinkButton
 					data-action="cancel queued production"
 					className="flex min-h-8 items-center gap-1.5 text-sm text-foreground/65 decoration-foreground/50 hover:text-foreground disabled:hover:text-foreground/65"
@@ -73,7 +80,7 @@ const ItemSimplePendingCancel = ({
 					data-ui="ItemSimplePendingCancel"
 				>
 					<ListX className="size-4 shrink-0" />
-					Cancel
+					{translate("Cancel")}
 				</LinkButton>
 			</Tooltip>
 		</motion.div>

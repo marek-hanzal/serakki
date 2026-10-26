@@ -20,6 +20,8 @@ import { SoundPreferences } from "~/application-settings/service/SoundPreference
 import { defaultSoundSettings } from "~/application-settings/constant/defaultSoundSettings";
 import { SettingsCommandAtom } from "~/application-settings/atom/SettingsCommandAtom";
 import { SoundSettingsAtom } from "~/application-settings/atom/SoundSettingsAtom";
+import { GameLanguagePreferences } from "~/game-language/service/GameLanguagePreferences";
+import { GameLanguageAtom } from "~/game-language/atom/GameLanguageAtom";
 import { HostedGamePreferences } from "~/cloud-game/ui/HostedGamePreferences";
 import type { useSettingsModel } from "~/application-settings/ui/useSettingsModel";
 
@@ -45,12 +47,17 @@ const readModelFn = () => {
 	return model;
 };
 const soundWriteFn = vi.fn<SoundPreferences["writeVolumeFx"]>(() => Effect.void);
+const languageWriteFn = vi.fn<GameLanguagePreferences["writeFx"]>(() => Effect.void);
 const cheatWriteFn = vi.fn<CheatAvailabilityPreferences["writeFx"]>(() => Effect.void);
 Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
 beforeAll(() =>
 	Effect.runPromise(
 		RendererRuntime.installFx(
 			Layer.mergeAll(
+				Layer.succeed(GameLanguagePreferences, {
+					readFx: Effect.succeed("en" as const),
+					writeFx: (language) => Effect.suspend(() => languageWriteFn(language)),
+				}),
 				Layer.succeed(SoundPreferences, {
 					readFx: Effect.succeed(defaultSoundSettings),
 					writeVolumeFx: (channel, volume) =>
@@ -69,6 +76,7 @@ afterEach(async () => {
 	for (const cleanupFn of cleanups.splice(0)) await cleanupFn();
 	soundWriteFn.mockReset().mockReturnValue(Effect.void);
 	cheatWriteFn.mockReset().mockReturnValue(Effect.void);
+	languageWriteFn.mockReset().mockReturnValue(Effect.void);
 });
 afterAll(async () => {
 	await RendererRuntime.dispose();
@@ -192,28 +200,37 @@ it.each([
 	expect(f.router.state.resolvedLocation?.pathname).toBe("/my/mini/home");
 });
 
-it("refuses sound and Cheat tools input and retained callbacks while another navigation waits", async () => {
+it("refuses sound, language and Cheat tools input and retained callbacks while another navigation waits", async () => {
 	const f = await renderSettingsFn();
 	const retained = readModelFn();
 	const before = f.registry.get(SoundSettingsAtom);
+	const languageBefore = f.registry.get(GameLanguageAtom);
 	const departure = await f.departFn();
 	try {
 		const fieldset = f.container.querySelector<HTMLFieldSetElement>("fieldset");
 		const cheat = f.container.querySelector<HTMLInputElement>(
 			'[data-ui="SettingsCheatAvailability"] input',
 		);
+		const language = f.container.querySelector<HTMLButtonElement>(
+			'[data-action="choose language"]',
+		);
 		const back = f.container.querySelector<HTMLButtonElement>('[data-action="return to game"]');
-		if (!fieldset || !cheat || !back) throw new Error("Expected retained Settings controls.");
+		if (!fieldset || !cheat || !language || !back)
+			throw new Error("Expected retained Settings controls.");
 		expect(fieldset.disabled).toBe(true);
 		expect(cheat.disabled).toBe(true);
+		expect(language.disabled).toBe(true);
 		expect(back.disabled).toBe(true);
 		await act(async () => {
 			cheat.click();
 			retained.setCheatToolsAvailableFn(true);
 			retained.setSoundVolumeFn("master", 35);
+			retained.setGameLanguageFn("cs");
 		});
 		expect(cheatWriteFn).not.toHaveBeenCalled();
 		expect(soundWriteFn).not.toHaveBeenCalled();
+		expect(languageWriteFn).not.toHaveBeenCalled();
+		expect(f.registry.get(GameLanguageAtom)).toBe(languageBefore);
 		expect(f.registry.get(SoundSettingsAtom)).toBe(before);
 	} finally {
 		f.gate.resolve();

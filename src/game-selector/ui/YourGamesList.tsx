@@ -1,6 +1,7 @@
+import { useGameTranslation } from "~/game-language/ui/useGameTranslation";
 import { MediaImage } from "~/resource-delivery/ui/MediaImage";
 import { match } from "ts-pattern";
-import type { MouseEvent, ReactNode } from "react";
+import { useMemo, type MouseEvent, type ReactNode } from "react";
 import { useGamePreviewController } from "~/game-selector/ui/useGamePreviewController";
 import { AnimatePresence, motion } from "motion/react";
 import type { useGameDirectorySelectorActions } from "~/game-selector/ui/useGameDirectorySelectorActions";
@@ -14,12 +15,18 @@ import type { GameDirectoryCatalog } from "~/game-catalog/service/GameDirectoryC
 import { LinkButton } from "~/ui/ui/LinkButton";
 import { LinkButtonLink } from "~/ui/ui/LinkButtonLink";
 
-const formatter = new Intl.DateTimeFormat("en", {
-	dateStyle: "medium",
-	timeStyle: "short",
-});
-
 const ProjectUpdatedAt = ({ updatedAtMs }: { readonly updatedAtMs: number }) => {
+	const { language } = useGameTranslation();
+	const formatter = useMemo(
+		() =>
+			new Intl.DateTimeFormat(language, {
+				dateStyle: "medium",
+				timeStyle: "short",
+			}),
+		[
+			language,
+		],
+	);
 	const date = new Date(updatedAtMs);
 	// Accepted project revisions may outlive Date's range; display limits cannot block the project.
 	return Number.isFinite(date.getTime()) ? (
@@ -197,47 +204,50 @@ const GameDirectoryCardContent = ({
 	readonly readBlockedFn?: () => boolean;
 	readonly onRemoveFn?: (packageId: string) => void;
 	readonly navigation?: YourGamesList.Navigation;
-}) => (
-	<>
-		<CatalogOpenLink
-			id={directory.packageId}
-			kind="game"
-			blocked={blocked}
-			readBlockedFn={readBlockedFn}
-			navigation={navigation}
-		>
-			<GamePreview
-				iconUrl={directory.iconUrl}
-				kind="directory"
-			/>
-			<div className="absolute inset-x-4 top-4 z-1 flex items-baseline gap-3 text-shadow-caption">
-				<h2
-					className="min-w-0 flex-1 truncate text-lg font-semibold"
-					title={directory.title}
-				>
-					{directory.title}
-				</h2>
-				<span className="shrink-0 text-xs text-subtle">v{directory.version}</span>
-			</div>
-			{directory.overridesBundled ? (
-				<div className="absolute bottom-4 left-4 right-24 z-1 flex flex-col gap-1.5 text-shadow-caption">
-					<p className="text-xs text-accent">User override</p>
-				</div>
-			) : null}
-		</CatalogOpenLink>
-		{directory.source === "user" && onRemoveFn !== undefined ? (
-			<LinkButton
-				data-action={`remove game ${directory.packageId}`}
-				disabled={blocked}
-				className="absolute bottom-4 right-4 z-2 inline-flex items-center gap-1.5 text-xs"
-				onClick={() => onRemoveFn(directory.packageId)}
+}) => {
+	const { translate } = useGameTranslation();
+	return (
+		<>
+			<CatalogOpenLink
+				id={directory.packageId}
+				kind="game"
+				blocked={blocked}
+				readBlockedFn={readBlockedFn}
+				navigation={navigation}
 			>
-				<Trash2 className="size-4" />
-				Remove
-			</LinkButton>
-		) : null}
-	</>
-);
+				<GamePreview
+					iconUrl={directory.iconUrl}
+					kind="directory"
+				/>
+				<div className="absolute inset-x-4 top-4 z-1 flex items-baseline gap-3 text-shadow-caption">
+					<h2
+						className="min-w-0 flex-1 truncate text-lg font-semibold"
+						title={directory.title}
+					>
+						{directory.title}
+					</h2>
+					<span className="shrink-0 text-xs text-subtle">v{directory.version}</span>
+				</div>
+				{directory.overridesBundled ? (
+					<div className="absolute bottom-4 left-4 right-24 z-1 flex flex-col gap-1.5 text-shadow-caption">
+						<p className="text-xs text-accent">{translate("User override")}</p>
+					</div>
+				) : null}
+			</CatalogOpenLink>
+			{directory.source === "user" && onRemoveFn !== undefined ? (
+				<LinkButton
+					data-action={`remove game ${directory.packageId}`}
+					disabled={blocked}
+					className="absolute bottom-4 right-4 z-2 inline-flex items-center gap-1.5 text-xs"
+					onClick={() => onRemoveFn(directory.packageId)}
+				>
+					<Trash2 className="size-4" />
+					{translate("Remove")}
+				</LinkButton>
+			) : null}
+		</>
+	);
+};
 
 /** Keeps installed packages and authored projects independent, even when their IDs match. */
 export const YourGamesList = ({
@@ -255,6 +265,8 @@ export const YourGamesList = ({
 	navigation,
 	openingProjectId,
 }: YourGamesListProps) => {
+	const { translate } = useGameTranslation();
+
 	if (state.type === "fatal") throw state.cause;
 	const games =
 		state.type === "ready"
@@ -316,7 +328,7 @@ export const YourGamesList = ({
 					) : null}
 					{state.type === "failed" ? (
 						<p className="col-span-2 text-sm text-danger">
-							Package catalog failed. {String(state.error)}
+							{translate("Package catalog failed.")} {String(state.error)}
 						</p>
 					) : null}
 
@@ -427,14 +439,14 @@ export const YourGamesList = ({
 										onClick={() => onOpenProjectFolderFn(candidate.root)}
 									>
 										<FolderOpen className="size-4" />
-										Open folder
+										{translate("Open folder")}
 									</LinkButton>
 								)}
 								{onDismissInvalidProjectFn === undefined ? null : (
 									<LinkButton
 										data-action="remove project from recent"
 										disabled={blocked}
-										title="Remove from Recent"
+										title={translate("Remove from Recent")}
 										onClick={() => onDismissInvalidProjectFn(candidate.root)}
 									>
 										<Trash2 className="size-4" />
@@ -475,7 +487,9 @@ export const YourGamesList = ({
 								<div className="absolute bottom-4 left-4 right-24 z-1 flex flex-col gap-1.5 text-shadow-caption">
 									<ProjectUpdatedAt updatedAtMs={candidate.project.updatedAtMs} />
 									<p className="text-xs text-muted">
-										{candidate.ownership === "managed" ? "Managed" : "Custom"}
+										{candidate.ownership === "managed"
+											? translate("Managed")
+											: translate("Custom")}
 									</p>
 								</div>
 							</CatalogOpenLink>
@@ -485,7 +499,7 @@ export const YourGamesList = ({
 									disabled={blocked}
 									className="absolute bottom-4 right-4 z-2"
 									data-ui="YourGamesProjectDelete"
-									title="Remove project"
+									title={translate("Remove project")}
 									onClick={() => onDeleteProjectFn(candidate)}
 								>
 									<Trash2 className="size-4" />

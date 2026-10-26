@@ -1,3 +1,4 @@
+import { useGameTranslation } from "~/game-language/ui/useGameTranslation";
 import { DiagnosticsFilesAvailabilityAtom } from "~/application-diagnostics/atom/DiagnosticsFilesAvailabilityAtom";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
 import { Effect, Option } from "effect";
@@ -17,6 +18,8 @@ import { useCliCompletionModel } from "~/application-settings/ui/useCliCompletio
 import { SerakkiBuild } from "~/application-build/constant/SerakkiBuild";
 
 const SettingsCliControls = () => {
+	const { translate } = useGameTranslation();
+
 	const cli = useCliModel();
 	const completion = useCliCompletionModel();
 	return (
@@ -41,12 +44,12 @@ const SettingsCliControls = () => {
 			/>
 			{cli.installationStatus.kind === "error" ? (
 				<p className="text-center text-sm text-danger">
-					CLI installation failed: {cli.installationStatus.message}
+					{translate("CLI installation failed:")} {cli.installationStatus.message}
 				</p>
 			) : null}
 			{completion.completionStatus.kind === "error" ? (
 				<p className="text-center text-sm text-danger">
-					Shell completion failed: {completion.completionStatus.message}
+					{translate("Shell completion failed:")} {completion.completionStatus.message}
 				</p>
 			) : null}
 		</>
@@ -54,6 +57,8 @@ const SettingsCliControls = () => {
 };
 
 const SettingsDiagnostics = () => {
+	const { translate } = useGameTranslation();
+
 	const controller = useSettingsDirectoryController({
 		directory: "diagnostics",
 	});
@@ -70,7 +75,7 @@ const SettingsDiagnostics = () => {
 			/>
 			{controller.error === undefined ? null : (
 				<p className="text-center text-sm text-danger">
-					Diagnostics failed: {controller.error}
+					{translate("Diagnostics failed:")} {controller.error}
 				</p>
 			)}
 		</>
@@ -78,6 +83,8 @@ const SettingsDiagnostics = () => {
 };
 
 const SettingsUserDataControls = () => {
+	const { translate } = useGameTranslation();
+
 	const controller = useSettingsDirectoryController({
 		directory: "user-data",
 	});
@@ -95,7 +102,7 @@ const SettingsUserDataControls = () => {
 			<SettingsHardReset />
 			{controller.error === undefined ? null : (
 				<p className="text-center text-sm text-danger">
-					Opening data folder failed: {controller.error}
+					{translate("Opening data folder failed:")} {controller.error}
 				</p>
 			)}
 		</>

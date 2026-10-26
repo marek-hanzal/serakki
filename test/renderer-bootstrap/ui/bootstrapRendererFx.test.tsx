@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 import { LoadingScreen } from "~/ui/ui/LoadingScreen";
+import { GameLanguagePreferences } from "~/game-language/service/GameLanguagePreferences";
 import { Effect, SubscriptionRef } from "effect";
 import { beforeEach, expect, it, vi } from "vitest";
 import { BackendConnection } from "~/backend-connection/service/BackendConnection";
@@ -133,6 +134,10 @@ const runBootstrapFn = (
 				readFx: Effect.succeed("default" as const),
 				writeFx: () => Effect.die("This browser bootstrap has no native window."),
 				subscribeFx: () => Effect.die("This browser bootstrap has no native window."),
+			}),
+			Effect.provideService(GameLanguagePreferences, {
+				readFx: Effect.succeed("en" as const),
+				writeFx: () => Effect.die("This bootstrap proof does not change language."),
 			}),
 			Effect.provideService(StudioProjectHost, {
 				readServiceStatusFx: Effect.succeed({

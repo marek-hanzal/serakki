@@ -1,3 +1,4 @@
+import type { GameLanguagePreferences } from "~/game-language/service/GameLanguagePreferences";
 import { Cause, Effect, Exit, Fiber, Option, Semaphore } from "effect";
 import { readExactCauseFailureFn } from "~/application-diagnostics/fn/readExactCauseFailureFn";
 import { PreferencesSchema } from "~/application-settings/schema/PreferencesSchema";
@@ -18,6 +19,7 @@ export namespace createPreferencesFx {
 		readonly cheatPreferences: CheatAvailabilityPreferences;
 		readonly soundPreferences: SoundPreferences;
 		readonly launcherPreferences: LauncherPreferences;
+		readonly gameLanguagePreferences: GameLanguagePreferences;
 	}
 }
 
@@ -35,6 +37,7 @@ export const createPreferencesFx = Effect.fn("createPreferencesFx")(function* ({
 		cheats: false,
 		accent: "rose",
 		lastPackageId: null,
+		language: "en",
 	});
 	let current: PreferencesSchema.Type | undefined;
 	let pending: PreferencesSchema.Type | undefined;
@@ -131,6 +134,14 @@ export const createPreferencesFx = Effect.fn("createPreferencesFx")(function* ({
 			)
 			.pipe(Effect.catchCause((cause) => failPreferenceFx("write preferences", cause)));
 	return {
+		gameLanguagePreferences: {
+			readFx: readValueFx((snapshot) => snapshot.language),
+			writeFx: (language) =>
+				updateFx((snapshot) => ({
+					...snapshot,
+					language,
+				})),
+		},
 		appearancePreferences: {
 			readAccentFx: readValueFx((snapshot) => snapshot.accent),
 			writeAccentFx: (accent) =>

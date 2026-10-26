@@ -1,3 +1,4 @@
+import { useGameTranslation } from "~/game-language/ui/useGameTranslation";
 import { createClientOnlyFn } from "@tanstack/react-start";
 import { createFileRoute, redirect, type ErrorComponentProps } from "@tanstack/react-router";
 import { Effect, Exit } from "effect";
@@ -39,10 +40,13 @@ export const Route = createFileRoute("/desktop/action/discard-failed-game")({
 	},
 	pendingMs: 0,
 	pendingMinMs: 2_500,
-	pendingComponent: createClientOnlyFn(() => (
-		<ActionLoadingScreen label="Leaving failed game…" />
-	)),
+	pendingComponent: createClientOnlyFn(() => {
+		const { translate } = useGameTranslation();
+		return <ActionLoadingScreen label={translate("Leaving failed game…")} />;
+	}),
 	errorComponent: createClientOnlyFn((props: ErrorComponentProps) => {
+		const { translate } = useGameTranslation();
+
 		const controller = useFailedGameActionController({
 			error: props.error,
 			from: "/desktop/action/discard-failed-game",
@@ -50,11 +54,13 @@ export const Route = createFileRoute("/desktop/action/discard-failed-game")({
 		return (
 			<ActionErrorPage
 				{...props}
-				description="Serakki could not discard the exact failed Game bootstrap state. No save was deleted and no replacement Game was removed."
+				description={translate(
+					"Serakki could not discard the exact failed Game bootstrap state. No save was deleted and no replacement Game was removed.",
+				)}
 				resetDisabled={controller.blocked}
 				resetFn={controller.retryFn}
 				resetLabel="Retry exit"
-				title="Game exit failed"
+				title={translate("Game exit failed")}
 			/>
 		);
 	}),

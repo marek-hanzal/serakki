@@ -1,3 +1,4 @@
+import { GameLanguagePreferences } from "~/game-language/service/GameLanguagePreferences";
 import { GameBackend } from "~/game-catalog/service/GameBackend";
 import { GameSaveStorage } from "~/game-persistence/service/GameSaveStorage";
 import { ProjectDataBackend } from "~/project-authoring/service/ProjectDataBackend";
@@ -14,5 +15,6 @@ export type ApplicationServices =
 	| AppearancePreferences
 	| CheatAvailabilityPreferences
 	| SoundPreferences
+	| GameLanguagePreferences
 	| LauncherPreferences
 	| DiagnosticDelivery;

@@ -1,3 +1,4 @@
+import { useGameTranslation } from "~/game-language/ui/useGameTranslation";
 import { Clock, ListX, PackageSearch, Trash2 } from "lucide-react";
 import { AnimatePresence, motion, useIsPresent } from "motion/react";
 import type { ReactNode } from "react";
@@ -64,6 +65,8 @@ export const ItemLineWorkControls = ({
 	waitingMaterials,
 	...props
 }: ItemLineWorkControlsProps) => {
+	const { translate } = useGameTranslation();
+
 	const controller = useItemLineWorkController(props);
 	const active = props.jobId !== undefined;
 	return (
@@ -74,7 +77,11 @@ export const ItemLineWorkControls = ({
 			<AnimatePresence initial={false}>
 				{queued > 0 ? (
 					<WorkGroup key="queued">
-						<Tooltip content="Cancel the planned batches of this recipe. Anything already cooking keeps going.">
+						<Tooltip
+							content={translate(
+								"Cancel the planned batches of this recipe. Anything already cooking keeps going.",
+							)}
+						>
 							<LinkButton
 								data-action="clear production queue"
 								className={workButtonClassName}
@@ -92,7 +99,11 @@ export const ItemLineWorkControls = ({
 				) : null}
 				{waitingMaterials ? (
 					<WorkGroup key="waiting-materials">
-						<Tooltip content="Still missing a few ingredients. Bring them over to get things moving.">
+						<Tooltip
+							content={translate(
+								"Still missing a few ingredients. Bring them over to get things moving.",
+							)}
+						>
 							<span
 								className={workButtonClassName}
 								data-ui="ItemLineWaitingMaterials"
@@ -104,7 +115,11 @@ export const ItemLineWorkControls = ({
 				) : null}
 				{active ? (
 					<WorkGroup key="active">
-						<Tooltip content="One batch is in progress. This is how long it has left.">
+						<Tooltip
+							content={translate(
+								"One batch is in progress. This is how long it has left.",
+							)}
+						>
 							<span
 								className="flex h-14 items-center gap-3 pl-3 text-xl text-muted tabular-nums transition-colors duration-300 data-[ui-running=true]:text-accent"
 								{...readDataUiFn({
@@ -118,7 +133,11 @@ export const ItemLineWorkControls = ({
 								<ItemLineCountdown jobId={props.jobId} />
 							</span>
 						</Tooltip>
-						<Tooltip content="Stop this batch and throw it away. Materials already used are lost.">
+						<Tooltip
+							content={translate(
+								"Stop this batch and throw it away. Materials already used are lost.",
+							)}
+						>
 							<LinkButton
 								data-action="abort production"
 								className={workButtonClassName}

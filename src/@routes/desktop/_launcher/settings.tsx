@@ -1,3 +1,4 @@
+import { useGameTranslation } from "~/game-language/ui/useGameTranslation";
 import { SettingsStatus } from "~/application-settings/ui/SettingsStatus";
 import { createFileRoute, Outlet, useNavigate, useRouter } from "@tanstack/react-router";
 import { createClientOnlyFn } from "@tanstack/react-start";
@@ -35,6 +36,8 @@ const tabClassName =
 export const Route = createFileRoute("/desktop/_launcher/settings")({
 	/** Composes standalone Settings with history-aware route navigation. */
 	component: createClientOnlyFn(() => {
+		const { translate } = useGameTranslation();
+
 		const router = useRouter();
 		const navigateFn = useNavigate();
 		const onBackFx = useMemo(() => {
@@ -89,7 +92,7 @@ export const Route = createFileRoute("/desktop/_launcher/settings")({
 						data-ui="Settings"
 					>
 						<header className="text-center">
-							<h1 className="text-2xl font-semibold">Settings</h1>
+							<h1 className="text-2xl font-semibold">{translate("Settings")}</h1>
 						</header>
 
 						<nav
@@ -113,7 +116,7 @@ export const Route = createFileRoute("/desktop/_launcher/settings")({
 										}}
 										className={tabClassName}
 									>
-										{section.label}
+										{translate(section.label)}
 									</ButtonLink>
 								))}
 							</div>

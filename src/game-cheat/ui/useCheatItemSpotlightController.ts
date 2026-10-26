@@ -1,3 +1,4 @@
+import { useGameTranslation } from "~/game-language/ui/useGameTranslation";
 import type { MediaUrl } from "~/resource-delivery/type/MediaUrl";
 import { useHotkey } from "@tanstack/react-hotkeys";
 import { Exit } from "effect";
@@ -57,6 +58,7 @@ export const useCheatItemSpotlightController = ({
 	game,
 	onBeforeOpenFn,
 }: useCheatItemSpotlightController.Props): useCheatItemSpotlightController.Output => {
+	const { translate } = useGameTranslation();
 	const registry = use(RegistryContext);
 	const { readPhaseFn: readMenuPhaseFn, subscribeFn: subscribeMenuFn } = useGameMenuControl();
 	const {
@@ -228,25 +230,25 @@ export const useCheatItemSpotlightController = ({
 			{
 				kind: "pending",
 			},
-			() => "Spawning…",
+			() => translate("Spawning…"),
 		)
 		.with(
 			{
 				kind: "error",
 			},
-			({ error }) => `Spawn failed: ${errorMessageFn(error)}`,
+			({ error }) => `${translate("Spawn failed:")} ${translate(errorMessageFn(error))}`,
 		)
 		.with(
 			{
 				kind: "success",
 			},
-			() => "Item spawned.",
+			() => translate("Item spawned."),
 		)
 		.with(
 			{
 				kind: "idle",
 			},
-			() => "↑↓ select · Enter spawn · Esc close",
+			() => translate("↑↓ select · Enter spawn · Esc close"),
 		)
 		.exhaustive();
 

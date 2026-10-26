@@ -1,3 +1,4 @@
+import { useGameTranslation } from "~/game-language/ui/useGameTranslation";
 import { Markdown } from "~/ui/ui/Markdown";
 import { useMatchRoute } from "@tanstack/react-router";
 import {
@@ -40,40 +41,49 @@ const GameCatalogPanel = ({
 	readonly blocked: boolean;
 	readonly onSelectFn: () => void;
 	readonly children: ReactNode;
-}) => (
-	<section
-		className="absolute inset-x-0 top-0 bottom-14 flex min-h-0 flex-col rounded-4xl border border-line bg-surface p-[var(--ak-panel-padding)] shadow-panel transition-[translate,scale,background-color] duration-[300ms,300ms,180ms] ease-[ease] data-[ui-active=true]:z-2 data-[ui-active=false]:z-1 data-[ui-active=false]:translate-y-14 data-[ui-active=false]:scale-x-96 data-[ui-active=false]:p-0 data-[ui-active=false]:hover:translate-y-13 data-[ui-active=false]:hover:scale-x-97 data-[ui-active=false]:hover:bg-surface-raised"
-		{...readDataUiFn({
-			dataUi: "YourGamesPanel",
-			state: {
-				active,
-				collection,
-			},
-		})}
-	>
-		{active ? (
-			children
-		) : (
-			<button
-				data-action={collection === "projects" ? "show studio projects" : "show my games"}
-				type="button"
-				disabled={blocked}
-				className="absolute inset-x-0 bottom-0 flex h-14 cursor-pointer items-center justify-center gap-2.5 rounded-[inherit] border-0 bg-transparent p-0 text-sm font-semibold text-accent"
-				data-ui="YourGamesPanelSwitch"
-				onClick={onSelectFn}
-			>
-				{collection === "projects" ? (
-					<FolderKanban className="size-5" />
-				) : (
-					<PackageOpen className="size-5" />
-				)}
-				{collection === "projects" ? "Studio projects" : "My Games"}
-				<span className="text-xs text-subtle">{collection === "projects" ? "E" : "G"}</span>
-				<ArrowUp className="size-4" />
-			</button>
-		)}
-	</section>
-);
+}) => {
+	const { translate } = useGameTranslation();
+	return (
+		<section
+			className="absolute inset-x-0 top-0 bottom-14 flex min-h-0 flex-col rounded-4xl border border-line bg-surface p-[var(--ak-panel-padding)] shadow-panel transition-[translate,scale,background-color] duration-[300ms,300ms,180ms] ease-[ease] data-[ui-active=true]:z-2 data-[ui-active=false]:z-1 data-[ui-active=false]:translate-y-14 data-[ui-active=false]:scale-x-96 data-[ui-active=false]:p-0 data-[ui-active=false]:hover:translate-y-13 data-[ui-active=false]:hover:scale-x-97 data-[ui-active=false]:hover:bg-surface-raised"
+			{...readDataUiFn({
+				dataUi: "YourGamesPanel",
+				state: {
+					active,
+					collection,
+				},
+			})}
+		>
+			{active ? (
+				children
+			) : (
+				<button
+					data-action={
+						collection === "projects" ? "show studio projects" : "show my games"
+					}
+					type="button"
+					disabled={blocked}
+					className="absolute inset-x-0 bottom-0 flex h-14 cursor-pointer items-center justify-center gap-2.5 rounded-[inherit] border-0 bg-transparent p-0 text-sm font-semibold text-accent"
+					data-ui="YourGamesPanelSwitch"
+					onClick={onSelectFn}
+				>
+					{collection === "projects" ? (
+						<FolderKanban className="size-5" />
+					) : (
+						<PackageOpen className="size-5" />
+					)}
+					{collection === "projects"
+						? translate("Studio projects")
+						: translate("My Games")}
+					<span className="text-xs text-subtle">
+						{collection === "projects" ? "E" : "G"}
+					</span>
+					<ArrowUp className="size-4" />
+				</button>
+			)}
+		</section>
+	);
+};
 
 const CatalogActionCard = ({
 	action,
@@ -129,6 +139,8 @@ const CatalogActionCard = ({
 
 /** Owns launcher actions around independent installed-game and Studio-project panels. */
 export const YourGames = () => {
+	const { translate } = useGameTranslation();
+
 	const matchRouteFn = useMatchRoute();
 	const openingProject = matchRouteFn({
 		to: "/desktop/studio/$projectId",
@@ -171,7 +183,7 @@ export const YourGames = () => {
 		<>
 			<header className="mb-5 flex shrink-0 items-center justify-between gap-4">
 				<h1 className="text-2xl font-semibold">
-					{collection === "games" ? "My Games" : "Studio projects"}
+					{collection === "games" ? translate("My Games") : translate("Studio projects")}
 				</h1>
 				{collection === "games" || studioAvailable ? (
 					<div className="flex items-center gap-4 text-sm">
@@ -183,7 +195,7 @@ export const YourGames = () => {
 							onClick={controls.refreshFn}
 						>
 							<RefreshCw className="size-4" />
-							Refresh
+							{translate("Refresh")}
 						</LinkButton>
 					</div>
 				) : null}
@@ -198,12 +210,12 @@ export const YourGames = () => {
 					)}
 					{projectActions.projectRefreshError === undefined ? null : (
 						<p className="mb-3 text-sm text-danger">
-							Recent projects could not be refreshed.
+							{translate("Recent projects could not be refreshed.")}
 						</p>
 					)}
 					{projectActions.projectCatalogError === undefined ? null : (
 						<p className="mb-3 text-sm text-danger">
-							Studio projects could not be loaded.{" "}
+							{translate("Studio projects could not be loaded.")}{" "}
 							{String(projectActions.projectCatalogError)}
 						</p>
 					)}
@@ -215,12 +227,12 @@ export const YourGames = () => {
 					icon={FolderKanban}
 					size="large"
 					variant="flat"
-					title="Available in full Serakki"
+					title={translate("Available in full Serakki")}
 					description={
 						<Markdown>
-							{
-								"Make your own games, shape their economies, and share them as **Games**.\n"
-							}
+							{translate(
+								"Make your own games, shape their economies, and share them as **Games**.\n",
+							)}
 						</Markdown>
 					}
 				/>
@@ -243,8 +255,10 @@ export const YourGames = () => {
 									<CatalogActionCard
 										action="import game"
 										icon={PackageOpen}
-										title="Add a game"
-										description="Choose a game project folder to play"
+										title={translate("Add a game")}
+										description={translate(
+											"Choose a game project folder to play",
+										)}
 										blocked={blocked}
 										dataUi="YourGamesGameDirectoryImport"
 										onClickFn={controls.uploadFn}
@@ -255,8 +269,10 @@ export const YourGames = () => {
 									<CatalogActionCard
 										action="create project"
 										icon={FilePlus2}
-										title="Make a new game"
-										description="Start from scratch and make it yours"
+										title={translate("Make a new game")}
+										description={translate(
+											"Start from scratch and make it yours",
+										)}
 										blocked={blocked}
 										dataUi="YourGamesProjectCreateOpen"
 										onClickFn={() =>
@@ -267,8 +283,10 @@ export const YourGames = () => {
 										<CatalogActionCard
 											action="open project folder"
 											icon={FileJson2}
-											title="Open your project"
-											description="Jump back into a game you're making"
+											title={translate("Open your project")}
+											description={translate(
+												"Jump back into a game you're making",
+											)}
 											blocked={blocked}
 											dataUi="YourGamesOpenProjectFolder"
 											onClickFn={controls.importJsonDirectoryFn}
@@ -322,7 +340,7 @@ export const YourGames = () => {
 						disabled={blocked}
 						onClick={actions.requestMainMenuFn}
 					>
-						Back
+						{translate("Back")}
 					</BackButton>
 				</footer>
 			</div>

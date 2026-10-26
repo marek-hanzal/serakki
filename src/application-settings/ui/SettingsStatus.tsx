@@ -1,9 +1,12 @@
-import { match } from "ts-pattern";
+import { useGameTranslation } from "~/game-language/ui/useGameTranslation";
+import { match, P } from "ts-pattern";
 import { useModelContext } from "~/application-settings/ui/useModelContext";
 const errorMessageFn = (error: unknown) => (error instanceof Error ? error.message : String(error));
 
 /** Presents the canonical settings command settlement in either host frame. */
 export const SettingsStatus = () => {
+	const { translate } = useGameTranslation();
+
 	const { status } = useModelContext();
 	return (
 		<div
@@ -16,20 +19,22 @@ export const SettingsStatus = () => {
 						kind: "pending",
 						action: "window-mode",
 					},
-					() => <p className="text-accent">Applying window mode…</p>,
+					() => <p className="text-accent">{translate("Applying window mode…")}</p>,
 				)
 				.with(
 					{
 						kind: "navigation-error",
 					},
 					({ error }) => (
-						<p className="text-danger">Navigation failed: {errorMessageFn(error)}</p>
+						<p className="text-danger">
+							{translate("Navigation failed:")} {errorMessageFn(error)}
+						</p>
 					),
 				)
 				.with(
 					{
 						kind: "pending",
-						action: "cheat-tools",
+						action: P.union("cheat-tools", "game-language"),
 					},
 					() => null,
 				)
@@ -46,7 +51,7 @@ export const SettingsStatus = () => {
 					},
 					({ error, label }) => (
 						<p className="text-danger">
-							{label} update failed: {errorMessageFn(error)}
+							{translate(`${label} update failed:`)} {errorMessageFn(error)}
 						</p>
 					),
 				)
@@ -54,7 +59,7 @@ export const SettingsStatus = () => {
 					{
 						kind: "saved",
 					},
-					({ label }) => <p className="text-muted">{label} saved.</p>,
+					({ label }) => <p className="text-muted">{translate(`${label} saved.`)}</p>,
 				)
 				.with(
 					{

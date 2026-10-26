@@ -1,3 +1,5 @@
+import type { GameLanguageSchema } from "~/game-language/schema/GameLanguageSchema";
+import { setGameLanguageAtom } from "~/game-language/atom/setGameLanguageAtom";
 import { Cause, Effect, Option } from "effect";
 import * as Atom from "effect/reactivity/Atom";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
@@ -9,6 +11,10 @@ import { setWindowModeAtom } from "~/window-mode/atom/setWindowModeAtom";
 import type { SettingsCommandState } from "~/application-settings/type/SettingsCommandState";
 
 type SettingsCommand =
+	| {
+			readonly action: "game-language";
+			readonly language: GameLanguageSchema.Type;
+	  }
 	| {
 			readonly action: "cheat-tools";
 			readonly available: boolean;
@@ -38,6 +44,12 @@ const SettingsCommandRunnerAtom = Atom.make((get) => {
 	if (request === undefined) return Effect.never;
 	return Effect.gen(function* () {
 		return yield* match(request.command)
+			.with(
+				{
+					action: "game-language",
+				},
+				({ language }) => get.setResult(setGameLanguageAtom, language),
+			)
 			.with(
 				{
 					action: "cheat-tools",
@@ -74,6 +86,12 @@ export const SettingsCommandAtom = Atom.writable(
 			return {
 				kind: "idle",
 			};
+		const label = match(command.action)
+			.with("cheat-tools", () => "Cheat tools" as const)
+			.with("window-mode", () => "Window" as const)
+			.with("game-language", () => "Language" as const)
+			.with("exit", () => undefined)
+			.exhaustive();
 		const result = get(SettingsCommandRunnerAtom);
 		const unresolved = AsyncResult.isInitial(result) || result.waiting;
 		const interrupted = AsyncResult.isFailure(result) && Cause.hasInterruptsOnly(result.cause);
@@ -85,24 +103,24 @@ export const SettingsCommandAtom = Atom.writable(
 		if (AsyncResult.isFailure(result)) {
 			const failure = readExactCauseFailureFn(result.cause);
 			if (Option.isNone(failure)) throw result.cause;
-			return command.action === "exit"
+			return label === undefined
 				? {
 						kind: "navigation-error",
 						error: failure.value,
 					}
 				: {
 						kind: "save-error",
-						label: command.action === "cheat-tools" ? "Cheat tools" : "Window",
+						label,
 						error: failure.value,
 					};
 		}
-		return command.action !== "window-mode"
+		return label === undefined || label === "Cheat tools"
 			? {
 					kind: "idle",
 				}
 			: {
 					kind: "saved",
-					label: "Window",
+					label,
 				};
 	},
 	(context, command: SettingsCommand) => {
