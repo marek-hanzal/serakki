@@ -10,7 +10,7 @@ interface StudioSelectProps<Value extends string> extends useStudioSelectControl
 	readonly label: string;
 	readonly actionLabel?: string;
 	readonly disabled?: boolean;
-	readonly size?: "control" | "large";
+	readonly size?: "compact" | "control" | "large";
 }
 
 /** Replaces visually inconsistent native selects with the Studio's Floating UI menu. */
@@ -44,7 +44,7 @@ export const StudioSelect = <Value extends string>({
 				disabled={disabled}
 				data-action={`choose ${actionLabel.toLowerCase()}`}
 				ref={referenceRefFn}
-				className="h-[var(--ak-control-min-height)] min-h-[var(--ak-control-min-height)] min-w-56 justify-between gap-3 border-control-border bg-[var(--ak-studio-background)] px-4 text-sm shadow-none data-[ui-size=large]:h-12 data-[ui-size=large]:min-h-12"
+				className="h-[var(--ak-control-min-height)] min-h-[var(--ak-control-min-height)] min-w-56 justify-between gap-3 border-control-border bg-[var(--ak-studio-background)] px-4 text-sm shadow-none data-[ui-size=compact]:h-9 data-[ui-size=compact]:min-h-9 data-[ui-size=compact]:py-1 data-[ui-size=large]:h-12 data-[ui-size=large]:min-h-12"
 				title={label}
 				{...getReferencePropsFn()}
 				{...readDataUiFn({

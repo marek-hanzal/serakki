@@ -132,7 +132,7 @@ export const StudioBoardToolbar = ({
 			>
 				<StudioSelect
 					label="Preview language"
-					size="control"
+					size="compact"
 					options={GameLanguageOptions}
 					value={previewLanguage}
 					onChangeFn={onPreviewLanguageChangeFn}
