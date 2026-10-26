@@ -13,8 +13,11 @@ New content, game mechanics and tools for making your own worlds.
   on the Board.
 - **Customize your game's cursor.** Choose Artwork in Studio and click its
   preview to set the hotspot for every Board cursor, or restore Serakki's
-  built-in artwork. Large symbols distinguish combining, swapping and blocked
-  drops, while directional arrows guide scrolling at the Board edges.
+  built-in artwork. An open hand marks grabbable Items, and a pointing hand
+  marks available direct actions. Large symbols distinguish combining, swapping
+  and blocked drops, while directional arrows guide scrolling at the Board edges.
+  Cursors blend directly between interactions, including when an Item settles
+  after a drag.
 - **Play and create in your browser.** Mini and Serakki now have browser play,
   account saves and a browser Studio for working on your own projects.
 - **Take your creations with you.** Studio can save a complete editable project

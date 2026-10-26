@@ -1,4 +1,5 @@
 import type { TileActorItem } from "~/tile-presentation/type/TileActorItem";
+import { readItemHoverKindFn } from "~/tile-interaction/fn/readItemHoverKindFn";
 
 export namespace readActorCursorFn {
 	export interface Props {
@@ -12,9 +13,5 @@ export namespace readActorCursorFn {
 export const readActorCursorFn = ({ hasDropTarget, phase, item }: readActorCursorFn.Props) => {
 	if (phase === "dragging") return hasDropTarget === false ? "not-allowed" : "grabbing";
 	if (item.running) return "progress";
-	return item.ui === "direct" &&
-		item.primaryAction.kind === "enqueue-default-line" &&
-		item.primaryAction.canEnqueue
-		? "pointer"
-		: "grab";
+	return readItemHoverKindFn(item) === "action" ? "pointer" : "grab";
 };

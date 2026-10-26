@@ -6,6 +6,7 @@ import { BoardEdgePanEvent } from "~/game-scene/constant/BoardEdgePanEvent";
 import { BuiltinGameCursors } from "~/game-scene/constant/BuiltinGameCursors";
 import { CursorSlotEnumSchema } from "~/game-config/schema/CursorSlotEnumSchema";
 import { ItemDragEvent } from "~/tile-interaction/constant/ItemDragEvent";
+import { ItemHoverEvent } from "~/tile-interaction/constant/ItemHoverEvent";
 import type { GameEngine } from "~/playable-game/type/GameEngine";
 import { useMediaUrlFx } from "~/resource-delivery/fx/useMediaUrlFx";
 
@@ -20,9 +21,10 @@ const readCursorSlotFn = (
 	panning: boolean,
 	drag: CursorSlotEnumSchema.Type | null,
 	edge: CursorSlotEnumSchema.Type | null,
+	hover: CursorSlotEnumSchema.Type | null,
 ): CursorSlotEnumSchema.Type => {
 	if (panning) return "pan";
-	return drag ?? edge ?? "default";
+	return drag ?? edge ?? hover ?? "default";
 };
 
 const readDragSlotFn = (detail: unknown): CursorSlotEnumSchema.Type | null | undefined =>
@@ -40,6 +42,12 @@ const readEdgeSlotFn = (detail: unknown): CursorSlotEnumSchema.Type | null | und
 		.with("right", () => "edge-right" as const)
 		.with("up", () => "edge-up" as const)
 		.with("down", () => "edge-down" as const)
+		.with(null, () => null)
+		.otherwise(() => undefined);
+
+const readHoverSlotFn = (detail: unknown): CursorSlotEnumSchema.Type | null | undefined =>
+	match(detail)
+		.with("grab", "action", (slot) => slot)
 		.with(null, () => null)
 		.otherwise(() => undefined);
 
@@ -88,6 +96,10 @@ export const createGameCursorFx = Effect.fn("createGameCursorFx")(function* ({
 			readonly canvas: HTMLCanvasElement;
 			readonly slot: CursorSlotEnumSchema.Type;
 		} | null = null;
+		let hover: {
+			readonly canvas: HTMLCanvasElement;
+			readonly slot: CursorSlotEnumSchema.Type;
+		} | null = null;
 		let pointer: Pick<PointerEvent, "pointerType" | "clientX" | "clientY"> | null = null;
 		const paintFn = () => {
 			if (pointer === null || closed) return;
@@ -95,6 +107,7 @@ export const createGameCursorFx = Effect.fn("createGameCursorFx")(function* ({
 				panCanvas !== null && host.contains(panCanvas),
 				drag !== null && host.contains(drag.canvas) ? drag.slot : null,
 				edge !== null && host.contains(edge.canvas) ? edge.slot : null,
+				hover !== null && host.contains(hover.canvas) ? hover.slot : null,
 			);
 			const selected =
 				cursors.find((cursor) => cursor.slot === slot && cursor.image.naturalWidth > 0) ??
@@ -174,6 +187,17 @@ export const createGameCursorFx = Effect.fn("createGameCursorFx")(function* ({
 									slot,
 								};
 				})
+				.with(ItemHoverEvent, () => {
+					const slot = readHoverSlotFn(detail);
+					if (slot === undefined || (slot === null && hover?.canvas !== canvas)) return;
+					hover =
+						slot === null
+							? null
+							: {
+									canvas,
+									slot,
+								};
+				})
 				.otherwise(() => {});
 			paintFn();
 		};
@@ -193,6 +217,7 @@ export const createGameCursorFx = Effect.fn("createGameCursorFx")(function* ({
 				host.removeEventListener(BoardPanEvent, gestureFn);
 				host.removeEventListener(ItemDragEvent, gestureFn);
 				host.removeEventListener(BoardEdgePanEvent, gestureFn);
+				host.removeEventListener(ItemHoverEvent, gestureFn);
 				window.removeEventListener("blur", hideFn);
 				document.removeEventListener("visibilitychange", visibilityFn);
 				for (const { image } of cursors) image.removeAttribute("src");
@@ -219,6 +244,7 @@ export const createGameCursorFx = Effect.fn("createGameCursorFx")(function* ({
 		host.addEventListener(BoardPanEvent, gestureFn);
 		host.addEventListener(ItemDragEvent, gestureFn);
 		host.addEventListener(BoardEdgePanEvent, gestureFn);
+		host.addEventListener(ItemHoverEvent, gestureFn);
 		window.addEventListener("blur", hideFn);
 		document.addEventListener("visibilitychange", visibilityFn);
 		yield* Effect.forEach(

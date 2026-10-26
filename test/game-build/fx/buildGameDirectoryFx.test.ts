@@ -34,12 +34,12 @@ describe("directory game build", () => {
 				});
 				expect(admitted.config.items.water?.artwork.scale).toBe(0.65);
 				expect(admitted.config.cursors).toEqual({
-					"drag-merge": {
+					action: {
 						artwork: "item-water",
 						hotspotX: 33,
 						hotspotY: 24,
 					},
-					"edge-left": {
+					grab: {
 						artwork: "item-water",
 						hotspotX: 50,
 						hotspotY: 50,

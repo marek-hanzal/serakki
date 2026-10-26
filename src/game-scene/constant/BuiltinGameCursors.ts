@@ -1,4 +1,6 @@
 import defaultUrl from "~/game-scene/asset/default-cursor.png?url";
+import grabUrl from "~/game-scene/asset/grab-cursor.png?url";
+import actionUrl from "~/game-scene/asset/action-cursor.png?url";
 import panUrl from "~/game-scene/asset/pan-cursor.png?url";
 import dragUrl from "~/game-scene/asset/drag-cursor.png?url";
 import mergeUrl from "~/game-scene/asset/merge-cursor.png?url";
@@ -17,6 +19,16 @@ export const BuiltinGameCursors = {
 		url: defaultUrl,
 		hotspotX: 8,
 		hotspotY: 4,
+	},
+	grab: {
+		url: grabUrl,
+		hotspotX: 50,
+		hotspotY: 56,
+	},
+	action: {
+		url: actionUrl,
+		hotspotX: 44.5,
+		hotspotY: 5,
 	},
 	pan: {
 		url: panUrl,

@@ -25,6 +25,8 @@ import type { PixiApplicationOwner } from "~/tile-rendering/service/PixiApplicat
 import type { MainActivationIntent } from "~/tile-interaction/type/MainActivationIntent";
 import type { DragOriginGhosts } from "~/tile-interaction/type/DragOriginGhosts";
 import { ItemDragEvent } from "~/tile-interaction/constant/ItemDragEvent";
+import { ItemHoverEvent } from "~/tile-interaction/constant/ItemHoverEvent";
+import { readItemHoverKindFn } from "~/tile-interaction/fn/readItemHoverKindFn";
 
 interface Props {
 	readonly application: PixiApplicationOwner;
@@ -87,19 +89,38 @@ export const createMainDragControllerFx = Effect.fn("createMainDragControllerFx"
 	const clearActiveDragFx = Effect.sync(() => {
 		const dragging = activeDrag?.phase === "dragging";
 		activeDrag = null;
-		if (dragging)
-			application.app.canvas.dispatchEvent(
-				new CustomEvent<ItemDragEvent.Detail>(ItemDragEvent, {
-					bubbles: true,
-					detail: null,
-				}),
-			);
+		if (dragging) {
+			// Publish the release target before retiring the gesture that masks it.
+			try {
+				refreshHoverAtPointerFn();
+			} finally {
+				application.app.canvas.dispatchEvent(
+					new CustomEvent<ItemDragEvent.Detail>(ItemDragEvent, {
+						bubbles: true,
+						detail: null,
+					}),
+				);
+			}
+		}
 	});
 	const movementHolds = new Set<DragMovementHold>();
 	let closed = false;
 	let interactionBlocked = false;
 	let thresholdCrossed = false;
 	let hoveredActor: PixiTileActor | null = null;
+	let hoverKind: ItemHoverEvent.Detail = null;
+	const publishHoverFx = (actor: PixiTileActor | null) =>
+		Effect.sync(() => {
+			const kind = actor === null ? null : readItemHoverKindFn(actor.item);
+			if (hoverKind === kind) return;
+			hoverKind = kind;
+			application.app.canvas.dispatchEvent(
+				new CustomEvent<ItemHoverEvent.Detail>(ItemHoverEvent, {
+					bubbles: true,
+					detail: kind,
+				}),
+			);
+		});
 	let hoverPointer: {
 		x: number;
 		y: number;
@@ -132,10 +153,11 @@ export const createMainDragControllerFx = Effect.fn("createMainDragControllerFx"
 		);
 	};
 
-	const setHoveredActorFn = (actor: PixiTileActor | null) => {
-		if (hoveredActor === actor) return;
+	const setHoveredActorFn = (actor: PixiTileActor | null, cursorActor = actor) => {
 		const previous = hoveredActor;
 		hoveredActor = actor;
+		runSyncFn(publishHoverFx(cursorActor));
+		if (previous === actor) return;
 		for (const [target, scale] of [
 			[
 				previous,
@@ -164,8 +186,10 @@ export const createMainDragControllerFx = Effect.fn("createMainDragControllerFx"
 			pointer.y < 0 ||
 			pointer.x > application.app.screen.width ||
 			pointer.y > application.app.screen.height
-		)
+		) {
+			setHoveredActorFn(null);
 			return;
+		}
 		const point = application.stage.toLocal(pointer);
 		const facts = runSyncFn(surface.readTargetFactsFx(point.x, point.y));
 		const actor =
@@ -177,6 +201,9 @@ export const createMainDragControllerFx = Effect.fn("createMainDragControllerFx"
 				!runSyncFn(dropSubmission.isPendingActorFx(actor.item.id))
 				? actor
 				: null,
+			// The canonical target selects the cursor while its artwork is still settling.
+			// Scale feedback and input admission continue to wait for the physical actor.
+			actor,
 		);
 	};
 
@@ -207,6 +234,7 @@ export const createMainDragControllerFx = Effect.fn("createMainDragControllerFx"
 	};
 
 	const cancelDragFn = (drag: ActiveDrag) => {
+		setHoveredActorFn(null);
 		runSyncFn(clearActiveDragFx);
 		releaseMovementHoldFn(drag);
 		runSyncFn(dragPreview.clearTargetFx);
@@ -295,6 +323,7 @@ export const createMainDragControllerFx = Effect.fn("createMainDragControllerFx"
 			y: drag.pressY,
 		};
 		if (drag.phase === "pressed" && isMovingFn(drag.actor)) {
+			setHoveredActorFn(null);
 			runSyncFn(clearActiveDragFx);
 			releaseDragPointerFn(drag.pointerId);
 			return;
@@ -381,6 +410,7 @@ export const createMainDragControllerFx = Effect.fn("createMainDragControllerFx"
 					detail: drag.previewKind,
 				}),
 			);
+		if (previousPhase === "pressed") setHoveredActorFn(null);
 		drag.lastPointerX = sample.x;
 		drag.lastPointerY = sample.y;
 	};
@@ -402,6 +432,8 @@ export const createMainDragControllerFx = Effect.fn("createMainDragControllerFx"
 	};
 
 	const recoverPointerFailureFn = (cause: unknown, fallbackDrag?: ActiveDrag) => {
+		// Retirement must not retry the target read that may have failed.
+		hoverPointer = null;
 		const drag = activeDrag ?? fallbackDrag ?? null;
 		if (drag !== null) {
 			try {
@@ -432,7 +464,11 @@ export const createMainDragControllerFx = Effect.fn("createMainDragControllerFx"
 			y: event.global.y,
 		};
 		const drag = activeDrag;
-		if (drag === null || event.pointerId !== drag.pointerId) return;
+		if (drag === null) {
+			refreshHoverAtPointerFn();
+			return;
+		}
+		if (event.pointerId !== drag.pointerId) return;
 		const point = application.stage.toLocal(event.global);
 		const sample = {
 			pointerId: event.pointerId,
@@ -519,6 +555,7 @@ export const createMainDragControllerFx = Effect.fn("createMainDragControllerFx"
 					sourceItem,
 				}),
 			);
+			refreshHoverAtPointerFn();
 		} catch (cause) {
 			recoverPointerFailureFn(cause, drag);
 		}
@@ -568,6 +605,7 @@ export const createMainDragControllerFx = Effect.fn("createMainDragControllerFx"
 	application.stage.on("pointercancel", cancelPointerFn);
 	const clearHoverPointerFn = () => {
 		hoverPointer = null;
+		setHoveredActorFn(null);
 	};
 	application.app.canvas.addEventListener("pointerleave", clearHoverPointerFn);
 	const keyboardTarget = typeof window === "undefined" ? null : window;
@@ -580,6 +618,7 @@ export const createMainDragControllerFx = Effect.fn("createMainDragControllerFx"
 			const drag = activeDrag;
 			runSyncFn(clearActiveDragFx);
 			hoveredActor = null;
+			runSyncFn(publishHoverFx(null));
 			hoverPointer = null;
 			// Retire callbacks before joining holds; accepted drops keep their own settlement owner.
 			const cleanupEffects = [
@@ -639,7 +678,6 @@ export const createMainDragControllerFx = Effect.fn("createMainDragControllerFx"
 					if (!event.isPrimary || (event.button !== 0 && event.button !== 1)) return;
 					if (event.button === 1) event.preventDefault();
 					event.stopPropagation();
-					setHoveredActorFn(null);
 					try {
 						application.app.canvas.setPointerCapture(event.pointerId);
 					} catch {
@@ -747,7 +785,12 @@ export const createMainDragControllerFx = Effect.fn("createMainDragControllerFx"
 		refreshPointerFx: Effect.fn("MainDragController.refreshPointerFx")((pointer) =>
 			Effect.gen(function* () {
 				const drag = activeDrag;
-				if (drag === null || drag.phase !== "dragging") return;
+				if (drag === null) {
+					hoverPointer = pointer;
+					refreshHoverAtPointerFn();
+					return;
+				}
+				if (drag.phase !== "dragging") return;
 				if (pointer.pointerId !== undefined && drag.pointerId !== pointer.pointerId) return;
 				const point = application.stage.toLocal(pointer);
 				// Replace queued world coordinates captured before the camera moved.

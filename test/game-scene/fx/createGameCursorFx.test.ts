@@ -6,6 +6,7 @@ import { afterEach, expect, it, vi } from "vitest";
 
 import { createGameCursorFx } from "~/game-scene/fx/createGameCursorFx";
 import { ItemDragEvent } from "~/tile-interaction/constant/ItemDragEvent";
+import { ItemHoverEvent } from "~/tile-interaction/constant/ItemHoverEvent";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { studioTestConfig } from "~test/project-authoring/support/studioTestPayload";
 
@@ -85,6 +86,20 @@ it("anchors cursor hotspots through pan and Item drag signals, captured gestures
 		expect(image.style.transform).toBe("translate3d(52px, 72px, 0)");
 		expect(normal.style.transform).toBe("translate3d(36px, 24px, 0)");
 		canvas.dispatchEvent(
+			new CustomEvent(ItemHoverEvent, {
+				bubbles: true,
+				detail: "grab",
+			}),
+		);
+		expect(image.dataset.cursorSlot).toBe("grab");
+		canvas.dispatchEvent(
+			new CustomEvent(ItemHoverEvent, {
+				bubbles: true,
+				detail: "action",
+			}),
+		);
+		expect(image.dataset.cursorSlot).toBe("action");
+		canvas.dispatchEvent(
 			new CustomEvent(BoardEdgePanEvent, {
 				bubbles: true,
 				detail: "right",
@@ -153,6 +168,13 @@ it("anchors cursor hotspots through pan and Item drag signals, captured gestures
 		expect(image.dataset.cursorSlot).toBe("edge-right");
 		canvas.dispatchEvent(
 			new CustomEvent(BoardEdgePanEvent, {
+				bubbles: true,
+				detail: null,
+			}),
+		);
+		expect(image.dataset.cursorSlot).toBe("action");
+		canvas.dispatchEvent(
+			new CustomEvent(ItemHoverEvent, {
 				bubbles: true,
 				detail: null,
 			}),

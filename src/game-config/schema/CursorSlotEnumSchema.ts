@@ -3,6 +3,8 @@ import { z } from "zod";
 export const CursorSlotEnumSchema = z
 	.enum([
 		"default",
+		"grab",
+		"action",
 		"pan",
 		"drag",
 		"drag-merge",
@@ -15,7 +17,8 @@ export const CursorSlotEnumSchema = z
 	])
 	.meta({
 		id: "game.CursorSlotEnumSchema",
-		description: "Default pointer, Board pan, Item drop preview or active edge navigation.",
+		description:
+			"Default pointer, Item hover/action, Board pan, drop preview or edge navigation.",
 	});
 export type CursorSlotEnumSchema = typeof CursorSlotEnumSchema;
 export namespace CursorSlotEnumSchema {

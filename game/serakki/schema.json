@@ -282,6 +282,8 @@
 			"type": "string",
 			"enum": [
 				"default",
+				"grab",
+				"action",
 				"pan",
 				"drag",
 				"drag-merge",
@@ -292,7 +294,7 @@
 				"edge-up",
 				"edge-down"
 			],
-			"description": "Default pointer, Board pan, Item drop preview or active edge navigation."
+			"description": "Default pointer, Item hover/action, Board pan, drop preview or edge navigation."
 		},
 		"game.CursorSchema": {
 			"type": "object",
