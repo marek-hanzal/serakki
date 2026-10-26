@@ -4,11 +4,13 @@ import { expect, it } from "vitest";
 import { createHttpAppearanceAccentPreferencesFx } from "~/application-settings/fx/createHttpAppearanceAccentPreferencesFx";
 import { createHttpCheatAvailabilityPreferencesFx } from "~/application-settings/fx/createHttpCheatAvailabilityPreferencesFx";
 import { createHttpSoundPreferencesFx } from "~/application-settings/fx/createHttpSoundPreferencesFx";
+import { createHttpCursorSizePreferencesFx } from "~/application-settings/fx/createHttpCursorSizePreferencesFx";
 import { createHttpLastPlayedPackageFx } from "~/installed-game/fx/createHttpLastPlayedPackageFx";
 
 it("retires all departed preference reads before the next write acquires backend admission", async () => {
 	for (const operation of [
 		"sound",
+		"cursorSize",
 		"cheats",
 		"accent",
 		"lastPlayed",
@@ -21,6 +23,10 @@ it("retires all departed preference reads before the next write acquires backend
 		);
 		const writes: string[] = [];
 		const app = createDataApiTestFn({
+			cursorSizePreferences: {
+				readFx: pendingFx,
+				writeFx: () => Effect.void,
+			},
 			soundPreferences: {
 				readFx: pendingFx,
 				writeVolumeFx: () => Effect.void,
@@ -67,6 +73,7 @@ it("retires all departed preference reads before the next write acquires backend
 			},
 		};
 		const sound = await Effect.runPromise(createHttpSoundPreferencesFx(connection));
+		const cursorSize = await Effect.runPromise(createHttpCursorSizePreferencesFx(connection));
 		const cheats = await Effect.runPromise(
 			createHttpCheatAvailabilityPreferencesFx(connection),
 		);
@@ -74,6 +81,7 @@ it("retires all departed preference reads before the next write acquires backend
 		const lastPlayed = await Effect.runPromise(createHttpLastPlayedPackageFx(connection));
 		const reads: Record<typeof operation, Effect.Effect<unknown, unknown>> = {
 			sound: sound.readFx,
+			cursorSize: cursorSize.readFx,
 			cheats: cheats.readFx,
 			accent: accent.readFx,
 			lastPlayed: lastPlayed.readFx,

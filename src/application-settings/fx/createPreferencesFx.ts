@@ -1,4 +1,6 @@
 import type { GameLanguagePreferences } from "~/game-language/service/GameLanguagePreferences";
+import type { CursorSizePreferences } from "~/application-settings/service/CursorSizePreferences";
+import { CursorSize } from "~/application-settings/constant/CursorSize";
 import { Cause, Effect, Exit, Fiber, Option, Semaphore } from "effect";
 import { readExactCauseFailureFn } from "~/application-diagnostics/fn/readExactCauseFailureFn";
 import { PreferencesSchema } from "~/application-settings/schema/PreferencesSchema";
@@ -20,6 +22,7 @@ export namespace createPreferencesFx {
 		readonly soundPreferences: SoundPreferences;
 		readonly launcherPreferences: LauncherPreferences;
 		readonly gameLanguagePreferences: GameLanguagePreferences;
+		readonly cursorSizePreferences: CursorSizePreferences;
 	}
 }
 
@@ -38,6 +41,7 @@ export const createPreferencesFx = Effect.fn("createPreferencesFx")(function* ({
 		accent: "rose",
 		lastPackageId: null,
 		language: "en",
+		cursorSize: CursorSize.default,
 	});
 	let current: PreferencesSchema.Type | undefined;
 	let pending: PreferencesSchema.Type | undefined;
@@ -134,6 +138,14 @@ export const createPreferencesFx = Effect.fn("createPreferencesFx")(function* ({
 			)
 			.pipe(Effect.catchCause((cause) => failPreferenceFx("write preferences", cause)));
 	return {
+		cursorSizePreferences: {
+			readFx: readValueFx((snapshot) => snapshot.cursorSize),
+			writeFx: (cursorSize) =>
+				updateFx((snapshot) => ({
+					...snapshot,
+					cursorSize,
+				})),
+		},
 		gameLanguagePreferences: {
 			readFx: readValueFx((snapshot) => snapshot.language),
 			writeFx: (language) =>

@@ -34,7 +34,10 @@ New content, game mechanics and tools for making your own worlds.
   the queue, including while another batch is running, updating even without
   moving the mouse. Released items show the hourglass while their drop is being
   confirmed. A return arrow marks where clicking outside Item Detail or the
-  Board item picker takes you back to the Board.
+  Board item picker takes you back to the Board. A single Settings slider lets
+  you shrink or enlarge every Board cursor from 50 to 200%, with an immediate
+  preview and a saved preference shared across your games. Artwork hotspots,
+  shadows and animations scale together, including custom cursor artwork.
 
 ## 0.6.0
 

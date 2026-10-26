@@ -10,6 +10,9 @@ import { ItemHoverEvent } from "~/tile-interaction/constant/ItemHoverEvent";
 import { ItemDropPendingEvent } from "~/tile-interaction/constant/ItemDropPendingEvent";
 import type { GameEngine } from "~/playable-game/type/GameEngine";
 import { useMediaUrlFx } from "~/resource-delivery/fx/useMediaUrlFx";
+import * as AtomRegistry from "effect/reactivity/AtomRegistry";
+import { CursorSize } from "~/application-settings/constant/CursorSize";
+import { CursorSizeAtom } from "~/application-settings/atom/CursorSizeAtom";
 
 export namespace createGameCursorFx {
 	export interface Props {
@@ -61,15 +64,33 @@ export const createGameCursorFx = Effect.fn("createGameCursorFx")(function* ({
 	const scope = yield* Scope.make();
 	const closeFx = Scope.close(scope, Exit.void).pipe(Effect.uninterruptible);
 	return yield* Effect.gen(function* () {
+		const registry = yield* AtomRegistry.AtomRegistry;
 		const root = document.documentElement;
-		const size = 48;
-		const inset = size * 2;
+		const size = CursorSize.default;
+		const artworkInset = size * 2;
+		const inset = CursorSize.max * 2;
 		// A rotating corner hotspot can sweep the image's diagonal, plus its blurred shadow.
 		const anchor = document.createElement("div");
 		anchor.dataset.ui = "GameCursor";
 		anchor.className =
-			"pointer-events-none fixed left-0 top-0 z-[1000] size-48 [view-transition-name:serakki-board-cursor]";
+			"pointer-events-none fixed left-0 top-0 z-[1000] [view-transition-name:serakki-board-cursor]";
+		anchor.style.width = `${inset * 2}px`;
+		anchor.style.height = `${inset * 2}px`;
 		anchor.hidden = true;
+		// This base-size layer scales around the click point, preserving every authored hotspot.
+		const artwork = document.createElement("div");
+		artwork.dataset.ui = "GameCursorArtwork";
+		artwork.className = "pointer-events-none absolute size-48";
+		artwork.style.left = `${inset - artworkInset}px`;
+		artwork.style.top = `${inset - artworkInset}px`;
+		artwork.style.transformOrigin = `${artworkInset}px ${artworkInset}px`;
+		const applySizeFn = (pixels: number) => {
+			artwork.style.transform = `scale(${pixels / size})`;
+		};
+		applySizeFn(registry.get(CursorSizeAtom));
+		anchor.append(artwork);
+		const unsubscribeSizeFn = registry.subscribe(CursorSizeAtom, applySizeFn);
+		yield* Effect.addFinalizer(() => Effect.sync(unsubscribeSizeFn));
 		const cursors = CursorSlotEnumSchema.options.map((slot) => {
 			const builtin = BuiltinGameCursors[slot];
 			const cursor = game.config.cursors[slot];
@@ -81,7 +102,7 @@ export const createGameCursorFx = Effect.fn("createGameCursorFx")(function* ({
 			image.className =
 				"pointer-events-none absolute left-0 top-0 size-12 select-none object-contain transition-opacity duration-75 ease-linear";
 			image.style.opacity = "0";
-			placement.style.transform = `translate3d(${inset - (size * hotspot.hotspotX) / 100}px, ${inset - (size * hotspot.hotspotY) / 100}px, 0)`;
+			placement.style.transform = `translate3d(${artworkInset - (size * hotspot.hotspotX) / 100}px, ${artworkInset - (size * hotspot.hotspotY) / 100}px, 0)`;
 			if (placement !== image) {
 				placement.className =
 					"pointer-events-none absolute left-0 top-0 size-12 drop-shadow-cursor";
@@ -89,7 +110,7 @@ export const createGameCursorFx = Effect.fn("createGameCursorFx")(function* ({
 				placement.append(image);
 			} else image.classList.add("drop-shadow-cursor");
 			image.draggable = false;
-			anchor.append(placement);
+			artwork.append(placement);
 			return {
 				slot,
 				image,

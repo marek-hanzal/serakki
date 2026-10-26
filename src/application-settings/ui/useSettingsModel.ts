@@ -1,5 +1,7 @@
 import type { GameLanguageSchema } from "~/game-language/schema/GameLanguageSchema";
 import { GameLanguageAtom } from "~/game-language/atom/GameLanguageAtom";
+import { CursorSizeAtom } from "~/application-settings/atom/CursorSizeAtom";
+import { setCursorSizeAtom } from "~/application-settings/atom/setCursorSizeAtom";
 import { useRouter, useRouterState } from "@tanstack/react-router";
 import { RegistryContext, useAtom, useAtomSet, useAtomValue } from "@effect/atom-react";
 import { Effect, Option } from "effect";
@@ -26,6 +28,8 @@ export namespace useSettingsModel {
 	export interface Output {
 		readonly blocked: boolean;
 		readonly gameLanguage: GameLanguageSchema.Type;
+		readonly cursorSize: number;
+		readonly setCursorSizeFn: (size: number) => void;
 		readonly setGameLanguageFn: (language: GameLanguageSchema.Type) => void;
 		readonly cheatToolsAvailable: boolean;
 		readonly status: SettingsCommandState;
@@ -57,6 +61,8 @@ export const useSettingsModel = ({
 	const windowMode = useAtomValue(WindowModeAtom);
 	const sound = useAtomValue(SoundSettingsAtom);
 	const gameLanguage = useAtomValue(GameLanguageAtom);
+	const cursorSize = useAtomValue(CursorSizeAtom);
+	const setCursorSizeFn = useAtomSet(setCursorSizeAtom);
 	const setSoundVolumeFn = useAtomSet(setSoundVolumeAtom);
 	const [commandState, runCommandFn] = useAtom(SettingsCommandAtom);
 	const blocked = commandState.kind === "pending" || navigationPending;
@@ -114,6 +120,11 @@ export const useSettingsModel = ({
 
 	return {
 		blocked,
+		cursorSize,
+		setCursorSizeFn: (size) => {
+			if (!canActFn() || registry.get(SettingsCommandAtom).kind === "pending") return;
+			setCursorSizeFn(size);
+		},
 		gameLanguage,
 		setGameLanguageFn: (language) => {
 			if (!canActFn()) return;

@@ -7,13 +7,16 @@ import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import { SettingsCommandAtom } from "~/application-settings/atom/SettingsCommandAtom";
 import { SoundSettingsAtom } from "~/application-settings/atom/SoundSettingsAtom";
 import { setSoundVolumeAtom } from "~/application-settings/atom/setSoundVolumeAtom";
+import { CursorSizePreferences } from "~/application-settings/service/CursorSizePreferences";
+import { CursorSizeAtom } from "~/application-settings/atom/CursorSizeAtom";
+import { setCursorSizeAtom } from "~/application-settings/atom/setCursorSizeAtom";
 import { createPreferencesFx } from "~/application-settings/fx/createPreferencesFx";
 import { SoundPreferences } from "~/application-settings/service/SoundPreferences";
 import { defaultSoundSettings } from "~/application-settings/constant/defaultSoundSettings";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
 
 it.effect(
-	"projects only accepted sound changes, retains them through failed persistence and settles retired slider intents",
+	"projects only accepted sound and cursor changes, retains them through failed persistence and settles retired slider intents",
 	() =>
 		Effect.gen(function* () {
 			let admitted = false;
@@ -32,11 +35,15 @@ it.effect(
 				writeFx: () => Effect.fail(new Error("Storage offline")),
 			});
 			yield* RendererRuntime.installFx(
-				Layer.succeed(SoundPreferences, preferences.soundPreferences),
+				Layer.merge(
+					Layer.succeed(SoundPreferences, preferences.soundPreferences),
+					Layer.succeed(CursorSizePreferences, preferences.cursorSizePreferences),
+				),
 			);
 			RendererRuntime.runSync(Effect.void);
 			const registry = RendererAtomRegistry;
 			const unmountFn = registry.mount(setSoundVolumeAtom);
+			const unmountCursorFn = registry.mount(setCursorSizeAtom);
 			return yield* Effect.gen(function* () {
 				registry.set(setSoundVolumeAtom, {
 					channel: "music",
@@ -49,6 +56,10 @@ it.effect(
 				);
 				expect(registry.get(SoundSettingsAtom)).toEqual(defaultSoundSettings);
 				admitted = true;
+				registry.set(setCursorSizeAtom, 32);
+				yield* Effect.promise(() =>
+					vi.waitFor(() => expect(registry.get(CursorSizeAtom)).toBe(32)),
+				);
 				registry.set(setSoundVolumeAtom, {
 					channel: "music",
 					volume: 25,
@@ -78,8 +89,12 @@ it.effect(
 					channel: "sfx",
 					volume: 40,
 				});
+				registry.set(setCursorSizeAtom, 64);
+				registry.set(setCursorSizeAtom, 32);
+				registry.set(setCursorSizeAtom, 96);
 				yield* Effect.yieldNow;
 				unmountFn();
+				unmountCursorFn();
 				blocked = false;
 				yield* Deferred.succeed(release, undefined);
 				yield* Effect.promise(() =>
@@ -94,12 +109,17 @@ it.effect(
 				expect(yield* preferences.soundPreferences.readFx).toEqual(
 					registry.get(SoundSettingsAtom),
 				);
+				yield* Effect.promise(() =>
+					vi.waitFor(() => expect(registry.get(CursorSizeAtom)).toBe(96)),
+				);
+				expect(yield* preferences.cursorSizePreferences.readFx).toBe(96);
 			}).pipe(
 				Effect.ensuring(
 					Effect.gen(function* () {
 						blocked = false;
 						yield* Deferred.succeed(release, undefined);
 						unmountFn();
+						unmountCursorFn();
 						yield* Effect.promise(() => RendererRuntime.dispose());
 						registry.dispose();
 					}),

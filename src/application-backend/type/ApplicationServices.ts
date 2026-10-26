@@ -1,4 +1,5 @@
 import { GameLanguagePreferences } from "~/game-language/service/GameLanguagePreferences";
+import { CursorSizePreferences } from "~/application-settings/service/CursorSizePreferences";
 import { GameBackend } from "~/game-catalog/service/GameBackend";
 import { GameSaveStorage } from "~/game-persistence/service/GameSaveStorage";
 import { ProjectDataBackend } from "~/project-authoring/service/ProjectDataBackend";
@@ -16,5 +17,6 @@ export type ApplicationServices =
 	| CheatAvailabilityPreferences
 	| SoundPreferences
 	| GameLanguagePreferences
+	| CursorSizePreferences
 	| LauncherPreferences
 	| DiagnosticDelivery;

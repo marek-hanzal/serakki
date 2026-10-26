@@ -60,6 +60,7 @@ it("preserves accepted memory and the stable file after failed atomic replacemen
 		});
 		rejectRename = false;
 		await Effect.runPromise(preferences.appearancePreferences.writeAccentFx("blue"));
+		await Effect.runPromise(preferences.cursorSizePreferences.writeFx(64));
 		await Effect.runPromise(Scope.close(scope, Exit.void));
 		expect(PreferencesSchema.parse(JSON.parse(await readFile(target, "utf8")))).toMatchObject({
 			sound: {
@@ -68,7 +69,23 @@ it("preserves accepted memory and the stable file after failed atomic replacemen
 			},
 			cheats: true,
 			accent: "blue",
+			cursorSize: 64,
 		});
+		await Effect.runPromise(
+			Effect.scoped(
+				createFilesystemPreferencesFx({
+					root,
+				}).pipe(
+					Effect.flatMap((reopened) =>
+						Effect.gen(function* () {
+							expect(yield* reopened.cursorSizePreferences.readFx).toBe(64);
+							expect((yield* reopened.soundPreferences.readFx).music).toBe(25);
+						}),
+					),
+					Effect.provide(NodeServices.layer),
+				),
+			),
+		);
 	} finally {
 		await Effect.runPromise(Scope.close(scope, Exit.void));
 		await rm(root, {

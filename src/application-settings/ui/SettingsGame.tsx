@@ -1,5 +1,6 @@
 import { useGameTranslation } from "~/game-language/ui/useGameTranslation";
 import { SettingsLanguage } from "~/application-settings/ui/SettingsLanguage";
+import { SettingsCursorSize } from "~/application-settings/ui/SettingsCursorSize";
 import { useModelContext } from "~/application-settings/ui/useModelContext";
 import { readDataUiFn } from "~/ui/fn/readDataUiFn";
 /** Shared game preferences rendered from the canonical settings model. */
@@ -13,6 +14,7 @@ export const SettingsGame = () => {
 			data-ui="SettingsGame"
 		>
 			<SettingsLanguage />
+			<SettingsCursorSize />
 			<label
 				className="ak-list-row ak-list-row-interactive flex cursor-pointer items-center justify-between gap-4 px-4 py-3 data-[ui-pending=true]:cursor-progress"
 				{...readDataUiFn({

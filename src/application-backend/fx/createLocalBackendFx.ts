@@ -18,6 +18,7 @@ export const createLocalBackendFx = Effect.fn("createLocalBackendFx")(
 			| "cheatPreferences"
 			| "soundPreferences"
 			| "gameLanguagePreferences"
+			| "cursorSizePreferences"
 			| "launcherPreferences"
 		>;
 		readonly diagnosticsBackend: Pick<ApplicationBackend, "diagnostics" | "writeIncidentFx">;

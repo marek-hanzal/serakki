@@ -27,6 +27,7 @@ it.effect(
 					preferences.soundPreferences.writeVolumeFx("music", 37),
 					preferences.cheatPreferences.writeFx(true),
 					preferences.gameLanguagePreferences.writeFx("cs"),
+					preferences.cursorSizePreferences.writeFx(64),
 					preferences.appearancePreferences.writeAccentFx("amber"),
 					preferences.launcherPreferences.writeLastPackageIdFx(" exact/\u0000\ud800 "),
 				],
@@ -48,6 +49,7 @@ it.effect(
 					},
 					cheats: true,
 					language: "cs",
+					cursorSize: 64,
 					accent: "amber",
 					lastPackageId: " exact/\u0000\ud800 ",
 				},
@@ -55,6 +57,7 @@ it.effect(
 			yield* preferences.soundPreferences.writeVolumeFx("music", 37);
 			yield* preferences.cheatPreferences.writeFx(true);
 			yield* preferences.gameLanguagePreferences.writeFx("cs");
+			yield* preferences.cursorSizePreferences.writeFx(64);
 			yield* TestClock.adjust(1000);
 			expect(saved).toHaveLength(1);
 			expect(readFn).toHaveBeenCalledTimes(1);

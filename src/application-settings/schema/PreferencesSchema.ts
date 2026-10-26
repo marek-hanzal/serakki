@@ -4,6 +4,8 @@ import { SoundVolumeSchema } from "~/application-settings/schema/SoundVolumeSche
 import { CheatAvailabilitySchema } from "~/application-settings/schema/CheatAvailabilitySchema";
 import { AppearanceAccentSchema } from "~/application-settings/schema/AppearanceAccentSchema";
 import { IdSchema } from "~/game-value/schema/IdSchema";
+import { CursorSizeSchema } from "~/application-settings/schema/CursorSizeSchema";
+import { CursorSize } from "~/application-settings/constant/CursorSize";
 
 /** The shared user snapshot; native window state has its own owner. */
 export const PreferencesSchema = z.strictObject({
@@ -16,6 +18,7 @@ export const PreferencesSchema = z.strictObject({
 	accent: AppearanceAccentSchema,
 	lastPackageId: IdSchema.nullable(),
 	language: GameLanguageSchema.default("en"),
+	cursorSize: CursorSizeSchema.default(CursorSize.default),
 });
 
 export type PreferencesSchema = typeof PreferencesSchema;

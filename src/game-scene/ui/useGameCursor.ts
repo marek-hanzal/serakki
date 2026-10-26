@@ -5,7 +5,7 @@ import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import type { GameEngine } from "~/playable-game/type/GameEngine";
 import { createGameCursorFx } from "~/game-scene/fx/createGameCursorFx";
 
-/** Keeps cursor ownership alive across Board, Introduction, Item Detail and Game Menu. */
+/** Keeps cursor ownership alive across Board, Item Detail and Game Menu. */
 export const useGameCursor = (game: GameEngine) => {
 	const hostRef = useRef<HTMLElement>(null);
 	useLayoutEffect(() => {

@@ -1,26 +1,43 @@
-import { SoundLevelControl } from "~/application-settings/ui/SoundLevelControl";
+import { RangeControl } from "~/ui/ui/RangeControl";
+import { useGameTranslation } from "~/game-language/ui/useGameTranslation";
 import { useModelContext } from "~/application-settings/ui/useModelContext";
 /** Shared sound preferences rendered from the canonical settings model. */
 export const SettingsSound = () => {
 	const model = useModelContext();
+	const { translate } = useGameTranslation();
 	return (
 		<fieldset
 			className="ak-list grid gap-2"
 			data-ui="SettingsSound"
 			disabled={model.blocked}
 		>
-			<SoundLevelControl
-				label="Master"
+			<RangeControl
+				data-action="set master volume"
+				dataUi="SoundLevelControl"
+				dataUiLabel="Master"
+				min={0}
+				max={100}
+				label={translate("Master")}
 				value={model.sound.master}
 				onChangeFn={(volume) => model.setSoundVolumeFn("master", volume)}
 			/>
-			<SoundLevelControl
-				label="Music"
+			<RangeControl
+				data-action="set music volume"
+				dataUi="SoundLevelControl"
+				dataUiLabel="Music"
+				min={0}
+				max={100}
+				label={translate("Music")}
 				value={model.sound.music}
 				onChangeFn={(volume) => model.setSoundVolumeFn("music", volume)}
 			/>
-			<SoundLevelControl
-				label="Sound effects"
+			<RangeControl
+				data-action="set sound effects volume"
+				dataUi="SoundLevelControl"
+				dataUiLabel="Sound effects"
+				min={0}
+				max={100}
+				label={translate("Sound effects")}
 				value={model.sound.sfx}
 				onChangeFn={(volume) => model.setSoundVolumeFn("sfx", volume)}
 			/>

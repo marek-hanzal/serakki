@@ -2,6 +2,7 @@ import { BoardEdgePanEvent } from "~/game-scene/constant/BoardEdgePanEvent";
 import { BoardPanEvent } from "~/game-scene/constant/BoardPanEvent";
 // @vitest-environment jsdom
 import { Effect } from "effect";
+import * as AtomRegistry from "effect/reactivity/AtomRegistry";
 import { afterEach, expect, it, vi } from "vitest";
 
 import { createGameCursorFx } from "~/game-scene/fx/createGameCursorFx";
@@ -18,6 +19,7 @@ afterEach(() => {
 });
 
 it("anchors cursor hotspots through pan and Item drag signals, captured gestures and shell retirement", async () => {
+	const registry = AtomRegistry.make();
 	const host = document.createElement("main");
 	const canvas = document.createElement("canvas");
 	const button = document.createElement("button");
@@ -61,7 +63,7 @@ it("anchors cursor hotspots through pan and Item drag signals, captured gestures
 				}),
 				getResourceUrlFn: () => "/cursor.avif",
 			},
-		}),
+		}).pipe(Effect.provideService(AtomRegistry.AtomRegistry, registry)),
 	);
 	const image = document.querySelector('[data-ui="GameCursor"]');
 	if (!(image instanceof HTMLElement)) throw new Error("The cursor anchor did not mount.");
@@ -91,7 +93,7 @@ it("anchors cursor hotspots through pan and Item drag signals, captured gestures
 	try {
 		moveFn(100, 120);
 		expect(image.hidden).toBe(false);
-		expect(image.style.transform).toBe("translate3d(4px, 24px, 0)");
+		expect(image.style.transform).toBe("translate3d(-92px, -72px, 0)");
 		expect(normal.style.transform).toBe("translate3d(84px, 72px, 0)");
 		canvas.dispatchEvent(
 			new CustomEvent(ItemHoverEvent, {
@@ -145,7 +147,7 @@ it("anchors cursor hotspots through pan and Item drag signals, captured gestures
 		expect(image.dataset.cursorSlot).toBe("pan");
 		expect(pan.style.transform).toBe("translate3d(72px, 72px, 0)");
 		moveFn(180, 190);
-		expect(image.style.transform).toBe("translate3d(84px, 94px, 0)");
+		expect(image.style.transform).toBe("translate3d(-12px, -2px, 0)");
 		canvas.dispatchEvent(
 			new CustomEvent(BoardPanEvent, {
 				bubbles: true,
@@ -229,7 +231,7 @@ it("anchors cursor hotspots through pan and Item drag signals, captured gestures
 		expect(image.dataset.cursorSlot).toBe("action");
 		pendingDropFn(false);
 		expect(image.hidden).toBe(false);
-		expect(image.style.transform).toBe("translate3d(104px, 124px, 0)");
+		expect(image.style.transform).toBe("translate3d(8px, 28px, 0)");
 		host.dataset.uiCursorScope = "wait";
 		await Promise.resolve();
 		expect(image.dataset.cursorSlot).toBe("wait");
@@ -296,6 +298,7 @@ it("anchors cursor hotspots through pan and Item drag signals, captured gestures
 		expect(image.hidden).toBe(true);
 	} finally {
 		await Effect.runPromise(cursor.closeFx);
+		registry.dispose();
 		window.removeEventListener("pointermove", stopGestureFn, true);
 	}
 });
