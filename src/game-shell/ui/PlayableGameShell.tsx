@@ -73,7 +73,13 @@ const GameShellLayers = ({
 }>) => {
 	const gameMenu = useGameMenuControl();
 	return (
-		<>
+		<div
+			className="contents"
+			data-ui="GameShellLayers"
+			data-ui-cursor-scope={
+				gameMenu.phase === "closed" && gameMenu.activeAction !== null ? "wait" : undefined
+			}
+		>
 			<ItemDetailProvider
 				game={game}
 				gameMenu={gameMenu}
@@ -84,7 +90,7 @@ const GameShellLayers = ({
 				</PixiGameProvider>
 			</ItemDetailProvider>
 			{menu}
-		</>
+		</div>
 	);
 };
 

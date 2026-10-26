@@ -198,6 +198,12 @@ it("anchors cursor hotspots through pan and Item drag signals, captured gestures
 		expect(image.dataset.cursorSlot).toBe("action");
 		expect(image.hidden).toBe(false);
 		expect(image.style.transform).toBe("translate3d(104px, 124px, 0)");
+		host.dataset.uiCursorScope = "wait";
+		await Promise.resolve();
+		expect(image.dataset.cursorSlot).toBe("wait");
+		delete host.dataset.uiCursorScope;
+		await Promise.resolve();
+		expect(image.dataset.cursorSlot).toBe("action");
 		button.disabled = true;
 		button.dataset.uiCursor = "wait";
 		await Promise.resolve();

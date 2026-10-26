@@ -18,6 +18,7 @@ export const CheatItemSpotlight = (props: CheatItemSpotlightProps) => {
 			dataUi="CheatItemSpotlight"
 			emptyMessage={translate("No spawnable items.")}
 			placeholder={translate("Search items…")}
+			pending={controller.spawnStatus === "pending"}
 			footer={
 				<div className="min-h-5 text-center text-sm">
 					<p

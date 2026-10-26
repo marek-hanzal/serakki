@@ -114,9 +114,11 @@ export const createGameCursorFx = Effect.fn("createGameCursorFx")(function* ({
 			if (pointer === null) return null;
 			const target = document.elementFromPoint(pointer.clientX, pointer.clientY);
 			if (target === null || !host.contains(target)) return "default";
-			if (target instanceof HTMLCanvasElement) return null;
+			if (target.closest("[inert]")) return "blocked";
+			if (target.closest('[data-ui-cursor-scope="wait"]')) return "wait";
 			const control = target.closest("button, a[href], [data-ui-cursor]");
-			if (control === null || !host.contains(control)) return "default";
+			if (control === null || !host.contains(control))
+				return target instanceof HTMLCanvasElement ? null : "default";
 			if (control.closest("[inert]")) return "blocked";
 			const intent = control.getAttribute("data-ui-cursor");
 			if (intent === "wait" || intent === "progress") return "wait";
@@ -240,6 +242,7 @@ export const createGameCursorFx = Effect.fn("createGameCursorFx")(function* ({
 				"disabled",
 				"data-ui-disabled",
 				"data-ui-cursor",
+				"data-ui-cursor-scope",
 				"inert",
 				"href",
 				"hidden",

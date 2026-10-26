@@ -24,6 +24,7 @@ export namespace usePixiBoardSurfaceController {
 
 	export interface Output {
 		readonly hostRef: RefObject<HTMLDivElement | null>;
+		readonly pending: boolean;
 	}
 }
 
@@ -41,7 +42,7 @@ export const usePixiBoardSurfaceController = ({
 	);
 	const { openItemDetailFx } = useItemDetailControl();
 	const { textures } = usePixiGameRuntime();
-	const [, enqueueLineFn] = useAtom(TileDefaultLineCommandAtom(game));
+	const [pendingOwners, enqueueLineFn] = useAtom(TileDefaultLineCommandAtom(game));
 	const activateFn = useCallback(
 		(item: TileActorItem, intent: MainActivationIntent, origin: HTMLElement) => {
 			const direct = item.ui === "direct";
@@ -107,5 +108,6 @@ export const usePixiBoardSurfaceController = ({
 	});
 	return {
 		hostRef,
+		pending: pendingOwners.size > 0,
 	};
 };

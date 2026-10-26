@@ -1,6 +1,5 @@
 import { scheduleTask } from "@effect/atom-react";
 import { Cause, Deferred, Effect } from "effect";
-import * as AsyncResult from "effect/reactivity/AsyncResult";
 import * as AtomRegistry from "effect/reactivity/AtomRegistry";
 import { afterAll, beforeAll, afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -77,6 +76,11 @@ describe("TileDefaultLineCommandAtom", () => {
 
 		registry.set(atom, command);
 		await vi.waitFor(() => expect(engineCommands.enqueue).toHaveBeenCalledOnce());
+		expect([
+			...registry.get(atom),
+		]).toEqual([
+			command.ownerItemId,
+		]);
 		for (let click = 0; click < 3; click += 1) registry.set(atom, command);
 		await Promise.resolve();
 		expect(engineCommands.enqueue).toHaveBeenCalledOnce();
@@ -85,8 +89,15 @@ describe("TileDefaultLineCommandAtom", () => {
 			ownerItemId: "runtime:other-producer",
 		});
 		await vi.waitFor(() => expect(engineCommands.enqueue).toHaveBeenCalledTimes(2));
+		await vi.waitFor(() =>
+			expect([
+				...registry.get(atom),
+			]).toEqual([
+				command.ownerItemId,
+			]),
+		);
 		Effect.runSync(Deferred.fail(firstGate, staleFailure));
-		await vi.waitFor(() => expect(AsyncResult.isWaiting(registry.get(atom))).toBe(false));
+		await vi.waitFor(() => expect(registry.get(atom).size > 0).toBe(false));
 		registry.set(atom, command);
 		await vi.waitFor(() => expect(engineCommands.enqueue).toHaveBeenCalledTimes(3));
 		unmount();
@@ -118,10 +129,10 @@ describe("TileDefaultLineCommandAtom", () => {
 		expect(engineCommands.fill).not.toHaveBeenCalled();
 		registry.set(newAtom, command);
 		await vi.waitFor(() => expect(engineCommands.enqueue).toHaveBeenCalledTimes(2));
-		await vi.waitFor(() => expect(AsyncResult.isWaiting(registry.get(newAtom))).toBe(false));
-		expect(AsyncResult.isWaiting(registry.get(oldAtom))).toBe(true);
+		await vi.waitFor(() => expect(registry.get(newAtom).size > 0).toBe(false));
+		expect(registry.get(oldAtom).size > 0).toBe(true);
 		Effect.runSync(Deferred.succeed(gate, undefined));
-		await vi.waitFor(() => expect(AsyncResult.isWaiting(registry.get(oldAtom))).toBe(false));
+		await vi.waitFor(() => expect(registry.get(oldAtom).size > 0).toBe(false));
 		registry.set(newAtom, command);
 		registry.set(oldAtom, command);
 		await vi.waitFor(() => expect(engineCommands.enqueue).toHaveBeenCalledTimes(4));

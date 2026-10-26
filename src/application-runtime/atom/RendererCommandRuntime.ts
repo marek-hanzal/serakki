@@ -48,11 +48,11 @@ const commandFn = <A, E, Arg = void>(
 	commandFx: (arg: Arg, get: Atom.FnContext) => Effect.Effect<A, E, unknown>,
 	options?: RendererCommandRuntime.Options<A>,
 ) =>
-	runtime.fn(
-		(arg: Arg, get) =>
-			RendererRuntime.runAtomCommandFx(Effect.suspend(() => commandFx(arg, get))),
-		options,
-	);
+	runtime.fn((arg: Arg, get) => {
+		const command = RendererRuntime.runAtomCommandFx(Effect.suspend(() => commandFx(arg, get)));
+		// Detached concurrent commands cannot borrow the replaced runner's Scope.
+		return options?.concurrent ? Effect.scoped(command) : command;
+	}, options);
 
 /**
  * Atom owns registry, scheduling and command Scope; the selected process host

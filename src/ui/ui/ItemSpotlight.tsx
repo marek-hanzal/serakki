@@ -15,6 +15,7 @@ interface ItemSpotlightProps extends useItemSpotlightController.Props {
 	readonly footer?: ReactNode;
 	readonly placement: keyof typeof backdropPositionClassName;
 	readonly placeholder?: string;
+	readonly pending?: boolean;
 }
 
 /** Presents one shared searchable item chooser inside its owning overlay boundary. */
@@ -88,6 +89,7 @@ export const ItemSpotlight = (props: ItemSpotlightProps) => {
 		<div
 			className={`${backdropPositionClassName[props.placement]} inset-0 z-[80] grid cursor-default place-items-start overflow-hidden bg-overlay/75 p-[var(--ak-viewport-padding)] pt-[12vh] text-overlay-foreground`}
 			data-ui={`${props.dataUi}Backdrop`}
+			data-ui-cursor-scope={props.pending || controller.searchPending ? "wait" : undefined}
 			onPointerDown={(event) => {
 				if (event.currentTarget === event.target) {
 					// This pointer's native focus default must not undo the opener restoration.

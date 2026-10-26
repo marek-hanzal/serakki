@@ -10,7 +10,7 @@ interface PixiBoardSurfaceProps extends usePixiBoardSurfaceController.Props {}
  * owns Autofill and start; the scene owns pointer and display lifecycle.
  */
 export const PixiBoardSurface = ({ onRuntimeReadyFn }: PixiBoardSurfaceProps) => {
-	const { hostRef } = usePixiBoardSurfaceController({
+	const { hostRef, pending } = usePixiBoardSurfaceController({
 		onRuntimeReadyFn,
 	});
 
@@ -19,6 +19,7 @@ export const PixiBoardSurface = ({ onRuntimeReadyFn }: PixiBoardSurfaceProps) =>
 			ref={hostRef}
 			className="size-full min-h-0 min-w-0"
 			data-ui="PixiBoardSurface"
+			data-ui-cursor-scope={pending ? "wait" : undefined}
 			onContextMenu={(event) => event.preventDefault()}
 		/>
 	);

@@ -1,6 +1,7 @@
 import { RendererCommandRuntime } from "~/application-runtime/atom/RendererCommandRuntime";
 import { Cause, Effect, Exit } from "effect";
 import * as Atom from "effect/reactivity/Atom";
+import * as AtomRef from "effect/reactivity/AtomRef";
 
 import { makeExactGameAtomFamilyFx } from "~/game-presentation/fx/makeExactGameAtomFamilyFx";
 import { settleRendererCommandFailureFx } from "~/game-presentation/fx/settleRendererCommandFailureFx";
@@ -28,7 +29,7 @@ interface AdmittedCommand extends Command {
  */
 export const TileDefaultLineCommandAtom = Effect.runSync(
 	makeExactGameAtomFamilyFx((game) => {
-		const activeOwners = new Set<string>();
+		const activeOwners = AtomRef.make<ReadonlySet<string>>(new Set<string>());
 		let commandGeneration = 0;
 		const fatalCauseAtom = Atom.make<Cause.Cause<unknown> | undefined>(undefined).pipe(
 			Atom.setIdleTTL(0),
@@ -104,7 +105,10 @@ export const TileDefaultLineCommandAtom = Effect.runSync(
 				}).pipe(
 					Effect.ensuring(
 						Effect.sync(() => {
-							activeOwners.delete(command.ownerItemId);
+							// Admission outlives individual concurrent runners and their UI subscriptions.
+							const next = new Set(activeOwners.value);
+							next.delete(command.ownerItemId);
+							activeOwners.set(next);
 						}),
 					),
 				),
@@ -115,14 +119,20 @@ export const TileDefaultLineCommandAtom = Effect.runSync(
 
 		return Atom.writable(
 			(get) => {
-				const result = get(runnerAtom);
+				get(runnerAtom);
 				const fatalCause = get(fatalCauseAtom);
 				if (fatalCause !== undefined) throw fatalCause;
-				return result;
+				get.addFinalizer(activeOwners.subscribe((owners) => get.setSelf(owners)));
+				return activeOwners.value;
 			},
 			(context, command: Command) => {
-				if (activeOwners.has(command.ownerItemId)) return;
-				activeOwners.add(command.ownerItemId);
+				if (activeOwners.value.has(command.ownerItemId)) return;
+				activeOwners.set(
+					new Set([
+						...activeOwners.value,
+						command.ownerItemId,
+					]),
+				);
 				const generation = ++commandGeneration;
 				RendererRuntime.runSync(
 					writeDiagnosticRecordFx({

@@ -55,7 +55,7 @@ vi.mock("~/game-audio/ui/useGameAudioControl", () => {
 vi.mock("@effect/atom-react", async (importOriginal) => ({
 	...(await importOriginal<typeof import("@effect/atom-react")>()),
 	useAtom: () => [
-		undefined,
+		new Set<string>(),
 		boardState.enqueueLine,
 	],
 }));
