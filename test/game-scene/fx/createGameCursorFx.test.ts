@@ -12,6 +12,7 @@ import { studioTestConfig } from "~test/project-authoring/support/studioTestPayl
 
 afterEach(() => {
 	vi.restoreAllMocks();
+	Reflect.deleteProperty(document, "elementFromPoint");
 	document.body.replaceChildren();
 });
 
@@ -21,6 +22,11 @@ it("anchors cursor hotspots through pan and Item drag signals, captured gestures
 	const button = document.createElement("button");
 	host.append(canvas, button);
 	document.body.append(host);
+	let hit: Element = canvas;
+	Object.defineProperty(document, "elementFromPoint", {
+		configurable: true,
+		value: () => hit,
+	});
 	vi.spyOn(host, "getBoundingClientRect").mockReturnValue(new DOMRect(0, 0, 600, 800));
 	vi.spyOn(HTMLImageElement.prototype, "naturalWidth", "get").mockReturnValue(64);
 	vi.spyOn(HTMLImageElement.prototype, "src", "set").mockImplementation(function (
@@ -70,6 +76,7 @@ it("anchors cursor hotspots through pan and Item drag signals, captured gestures
 	const stopGestureFn = (event: Event) => event.stopImmediatePropagation();
 	window.addEventListener("pointermove", stopGestureFn, true);
 	const moveFn = (x: number, y: number, target: HTMLElement = canvas, type = "pointermove") => {
+		hit = target;
 		const event = new MouseEvent(type, {
 			bubbles: true,
 			clientX: x,
@@ -83,8 +90,8 @@ it("anchors cursor hotspots through pan and Item drag signals, captured gestures
 	try {
 		moveFn(100, 120);
 		expect(image.hidden).toBe(false);
-		expect(image.style.transform).toBe("translate3d(52px, 72px, 0)");
-		expect(normal.style.transform).toBe("translate3d(36px, 24px, 0)");
+		expect(image.style.transform).toBe("translate3d(28px, 48px, 0)");
+		expect(normal.style.transform).toBe("translate3d(60px, 48px, 0)");
 		canvas.dispatchEvent(
 			new CustomEvent(ItemHoverEvent, {
 				bubbles: true,
@@ -113,7 +120,7 @@ it("anchors cursor hotspots through pan and Item drag signals, captured gestures
 			}),
 		);
 		expect(image.dataset.cursorSlot).toBe("drag");
-		expect(drag.style.transform).toBe("translate3d(33.6px, 38.4px, 0)");
+		expect(drag.style.transform).toBe("translate3d(57.6px, 62.4px, 0)");
 		canvas.dispatchEvent(
 			new CustomEvent(BoardPanEvent, {
 				bubbles: true,
@@ -121,9 +128,9 @@ it("anchors cursor hotspots through pan and Item drag signals, captured gestures
 			}),
 		);
 		expect(image.dataset.cursorSlot).toBe("pan");
-		expect(pan.style.transform).toBe("translate3d(24px, 24px, 0)");
+		expect(pan.style.transform).toBe("translate3d(48px, 48px, 0)");
 		moveFn(180, 190);
-		expect(image.style.transform).toBe("translate3d(132px, 142px, 0)");
+		expect(image.style.transform).toBe("translate3d(108px, 118px, 0)");
 		canvas.dispatchEvent(
 			new CustomEvent(BoardPanEvent, {
 				bubbles: true,
@@ -158,7 +165,7 @@ it("anchors cursor hotspots through pan and Item drag signals, captured gestures
 				detail: "reject",
 			}),
 		);
-		expect(image.dataset.cursorSlot).toBe("drag-blocked");
+		expect(image.dataset.cursorSlot).toBe("blocked");
 		canvas.dispatchEvent(
 			new CustomEvent(ItemDragEvent, {
 				bubbles: true,
@@ -181,14 +188,40 @@ it("anchors cursor hotspots through pan and Item drag signals, captured gestures
 		);
 		expect(image.dataset.cursorSlot).toBe("default");
 		moveFn(200, 220, button);
+		expect(image.dataset.cursorSlot).toBe("action");
 		expect(image.hidden).toBe(false);
-		expect(image.style.transform).toBe("translate3d(152px, 172px, 0)");
+		expect(image.style.transform).toBe("translate3d(128px, 148px, 0)");
+		button.disabled = true;
+		await Promise.resolve();
+		expect(image.dataset.cursorSlot).toBe("blocked");
+		button.disabled = false;
+		await Promise.resolve();
+		expect(image.dataset.cursorSlot).toBe("action");
+		const row = document.createElement("article");
+		row.dataset.uiCursor = "not-allowed";
+		row.append(button);
+		host.append(row);
+		moveFn(200, 220, row);
+		expect(image.dataset.cursorSlot).toBe("blocked");
+		moveFn(200, 220, button);
+		expect(image.dataset.cursorSlot).toBe("action");
+		row.setAttribute("inert", "");
+		await Promise.resolve();
+		expect(image.dataset.cursorSlot).toBe("blocked");
+		row.removeAttribute("inert");
+		row.dataset.uiCursor = "pointer";
+		moveFn(200, 220, row);
+		expect(image.dataset.cursorSlot).toBe("action");
+		hit = canvas;
+		row.remove();
+		await Promise.resolve();
+		expect(image.dataset.cursorSlot).toBe("default");
 		moveFn(250, 270, host, "pointerleave");
 		expect(image.hidden).toBe(false);
 		moveFn(700, 900);
 		expect(image.hidden).toBe(true);
 		expect(document.documentElement.hasAttribute("data-game-cursor")).toBe(false);
-		moveFn(400, 420, button);
+		moveFn(400, 420);
 		expect(image.hidden).toBe(false);
 		await Effect.runPromise(cursor.closeFx);
 		expect(image.isConnected).toBe(false);

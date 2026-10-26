@@ -45,6 +45,7 @@
 	--color-overlay-foreground: var(--ak-overlay-foreground);
 	--drop-shadow-portrait-glow: 0 0 3rem color-mix(in srgb, var(--ak-foreground) 78%, transparent);
 	--drop-shadow-artwork: 0 0.3rem 0.5rem color-mix(in srgb, var(--ak-overlay) 28%, transparent);
+	--drop-shadow-cursor: 0 4px 5px color-mix(in srgb, var(--serakki-plum) 90%, transparent);
 	--shadow-sm:
 		0 1px 3px color-mix(in srgb, var(--ak-shadow-color) 10%, transparent),
 		0 1px 2px -1px color-mix(in srgb, var(--ak-shadow-color) 10%, transparent);

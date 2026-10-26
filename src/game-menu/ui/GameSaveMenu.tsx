@@ -55,7 +55,7 @@ export const GameSaveMenu = ({ game, disabled, onLoadFn }: GameSaveMenuProps) =>
 				{translate("Load")} <ChevronDown className="size-4" />
 			</Button>
 			{controller.open ? (
-				<FloatingPortal>
+				<FloatingPortal root={controller.portalRoot}>
 					<div
 						ref={controller.menuRefFn}
 						style={controller.floatingStyles}

@@ -23,6 +23,7 @@ export namespace useGameSaveMenuController {
 		readonly floatingStyles: CSSProperties;
 		readonly referenceRefFn: (node: HTMLElement | null) => void;
 		readonly menuRefFn: (node: HTMLElement | null) => void;
+		readonly portalRoot: HTMLElement | undefined;
 		readonly getReferencePropsFn: UseInteractionsReturn["getReferenceProps"];
 		readonly getFloatingPropsFn: UseInteractionsReturn["getFloatingProps"];
 		readonly loadFn: (slot: GameSaveSlotSchema.Type) => void;
@@ -37,7 +38,7 @@ export const useGameSaveMenuController = ({
 	const [requestedOpen, setOpenFn] = useState(false);
 	const open = requestedOpen && !disabled;
 	if (requestedOpen && !open) setOpenFn(false);
-	const { context, floatingStyles, refs } = useFloating({
+	const { context, floatingStyles, refs, elements } = useFloating({
 		open,
 		onOpenChange: setOpenFn,
 		placement: "right-start",
@@ -66,6 +67,8 @@ export const useGameSaveMenuController = ({
 		floatingStyles,
 		referenceRefFn: refs.setReference,
 		menuRefFn: refs.setFloating,
+		portalRoot:
+			elements.domReference?.closest<HTMLElement>('[data-ui="GameShell"]') ?? undefined,
 		getReferencePropsFn,
 		getFloatingPropsFn,
 		loadFn,

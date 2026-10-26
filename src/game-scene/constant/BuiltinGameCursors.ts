@@ -50,7 +50,7 @@ export const BuiltinGameCursors = {
 		hotspotX: 50,
 		hotspotY: 50,
 	},
-	"drag-blocked": {
+	blocked: {
 		url: blockedUrl,
 		hotspotX: 50,
 		hotspotY: 50,

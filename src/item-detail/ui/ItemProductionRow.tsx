@@ -4,9 +4,11 @@ import { Clock } from "lucide-react";
 import type { LineSchema } from "~/production-line/schema/LineSchema";
 import { readDataUiFn } from "~/ui/fn/readDataUiFn";
 import { formatDurationFn } from "~/ui/fn/formatDurationFn";
+import { readControlCursorSemanticFn } from "~/ui/fn/readControlCursorSemanticFn";
 
 interface ItemProductionRowProps {
 	readonly activateFn?: () => void;
+	readonly disabled: boolean;
 	readonly line: LineSchema.Type;
 	readonly colorAvailable: boolean;
 	readonly actions: ReactNode;
@@ -22,6 +24,7 @@ export const ItemProductionRow = ({
 	line,
 	colorAvailable,
 	activateFn,
+	disabled,
 	actions,
 	leadingControl,
 	inputs,
@@ -36,12 +39,19 @@ export const ItemProductionRow = ({
 			{...readDataUiFn({
 				dataUi: "ItemProductionRow",
 				state: {
-					clickable: activateFn !== undefined,
+					clickable: activateFn !== undefined && !disabled,
+					cursor:
+						activateFn === undefined
+							? undefined
+							: readControlCursorSemanticFn({
+									disabled,
+								}),
 					colorAvailable,
 					ruleDisabled,
 				},
 			})}
 			onClick={(event) => {
+				if (disabled) return;
 				if (event.defaultPrevented || !(event.target instanceof Element)) return;
 				// Nested controls own their clicks, including disabled buttons and their artwork.
 				if (event.target.closest("button, a, input, select, textarea, [contenteditable]"))

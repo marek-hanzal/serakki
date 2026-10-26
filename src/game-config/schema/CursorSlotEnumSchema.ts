@@ -9,7 +9,7 @@ export const CursorSlotEnumSchema = z
 		"drag",
 		"drag-merge",
 		"drag-swap",
-		"drag-blocked",
+		"blocked",
 		"edge-left",
 		"edge-right",
 		"edge-up",

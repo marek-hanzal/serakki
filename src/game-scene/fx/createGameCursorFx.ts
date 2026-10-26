@@ -20,11 +20,12 @@ export namespace createGameCursorFx {
 const readCursorSlotFn = (
 	panning: boolean,
 	drag: CursorSlotEnumSchema.Type | null,
+	control: CursorSlotEnumSchema.Type | null,
 	edge: CursorSlotEnumSchema.Type | null,
 	hover: CursorSlotEnumSchema.Type | null,
 ): CursorSlotEnumSchema.Type => {
 	if (panning) return "pan";
-	return drag ?? edge ?? hover ?? "default";
+	return drag ?? control ?? edge ?? hover ?? "default";
 };
 
 const readDragSlotFn = (detail: unknown): CursorSlotEnumSchema.Type | null | undefined =>
@@ -32,7 +33,7 @@ const readDragSlotFn = (detail: unknown): CursorSlotEnumSchema.Type | null | und
 		.with("move", "ignored", () => "drag" as const)
 		.with("merge", () => "drag-merge" as const)
 		.with("swap", () => "drag-swap" as const)
-		.with("reject", () => "drag-blocked" as const)
+		.with("reject", () => "blocked" as const)
 		.with(null, () => null)
 		.otherwise(() => undefined);
 
@@ -61,11 +62,12 @@ export const createGameCursorFx = Effect.fn("createGameCursorFx")(function* ({
 	return yield* Effect.gen(function* () {
 		const root = document.documentElement;
 		const size = 48;
-		// A padded capture box contains every 48px image for every admitted hotspot.
+		const inset = size + 24;
+		// Capture padding contains every admitted hotspot and its blurred shadow.
 		const anchor = document.createElement("div");
 		anchor.dataset.ui = "GameCursor";
 		anchor.className =
-			"pointer-events-none fixed left-0 top-0 z-[1000] size-24 [view-transition-name:serakki-board-cursor]";
+			"pointer-events-none fixed left-0 top-0 z-[1000] size-36 [view-transition-name:serakki-board-cursor]";
 		anchor.hidden = true;
 		const cursors = CursorSlotEnumSchema.options.map((slot) => {
 			const builtin = BuiltinGameCursors[slot];
@@ -75,9 +77,9 @@ export const createGameCursorFx = Effect.fn("createGameCursorFx")(function* ({
 			image.dataset.ui = "GameCursorImage";
 			image.dataset.cursorSlot = slot;
 			image.className =
-				"pointer-events-none absolute left-0 top-0 size-12 select-none object-contain transition-opacity duration-75 ease-linear";
+				"pointer-events-none absolute left-0 top-0 size-12 select-none object-contain drop-shadow-cursor transition-opacity duration-75 ease-linear";
 			image.style.opacity = "0";
-			image.style.transform = `translate3d(${size - (size * hotspot.hotspotX) / 100}px, ${size - (size * hotspot.hotspotY) / 100}px, 0)`;
+			image.style.transform = `translate3d(${inset - (size * hotspot.hotspotX) / 100}px, ${inset - (size * hotspot.hotspotY) / 100}px, 0)`;
 			image.draggable = false;
 			anchor.append(image);
 			return {
@@ -101,11 +103,26 @@ export const createGameCursorFx = Effect.fn("createGameCursorFx")(function* ({
 			readonly slot: CursorSlotEnumSchema.Type;
 		} | null = null;
 		let pointer: Pick<PointerEvent, "pointerType" | "clientX" | "clientY"> | null = null;
+		const readControlCursorFn = (): CursorSlotEnumSchema.Type | null => {
+			if (pointer === null) return null;
+			const target = document.elementFromPoint(pointer.clientX, pointer.clientY);
+			if (target === null || !host.contains(target)) return "default";
+			if (target instanceof HTMLCanvasElement) return null;
+			const control = target.closest("button, a[href], [data-ui-cursor]");
+			if (control === null || !host.contains(control)) return "default";
+			if (control.matches(":disabled, [data-ui-disabled=true]") || control.closest("[inert]"))
+				return "blocked";
+			return match(control.getAttribute("data-ui-cursor"))
+				.with("not-allowed", () => "blocked" as const)
+				.with("pointer", null, () => "action" as const)
+				.otherwise(() => "default");
+		};
 		const paintFn = () => {
 			if (pointer === null || closed) return;
 			const slot = readCursorSlotFn(
 				panCanvas !== null && host.contains(panCanvas),
 				drag !== null && host.contains(drag.canvas) ? drag.slot : null,
+				readControlCursorFn(),
 				edge !== null && host.contains(edge.canvas) ? edge.slot : null,
 				hover !== null && host.contains(hover.canvas) ? hover.slot : null,
 			);
@@ -118,8 +135,8 @@ export const createGameCursorFx = Effect.fn("createGameCursorFx")(function* ({
 				for (const cursor of cursors)
 					cursor.image.style.opacity = cursor === selected ? "1" : "0";
 			}
-			const x = `${pointer.clientX - size}px`;
-			const y = `${pointer.clientY - size}px`;
+			const x = `${pointer.clientX - inset}px`;
+			const y = `${pointer.clientY - inset}px`;
 			anchor.style.transform = `translate3d(${x}, ${y}, 0)`;
 			root.style.setProperty("--ak-board-cursor-x", x);
 			root.style.setProperty("--ak-board-cursor-y", y);
@@ -204,9 +221,27 @@ export const createGameCursorFx = Effect.fn("createGameCursorFx")(function* ({
 		const visibilityFn = () => {
 			if (document.hidden) hideFn();
 		};
+		// React retains control admission. Observe its DOM projection for a stationary pointer.
+		const controls = new MutationObserver(paintFn);
+		controls.observe(host, {
+			subtree: true,
+			childList: true,
+			attributes: true,
+			attributeFilter: [
+				"disabled",
+				"data-ui-disabled",
+				"data-ui-cursor",
+				"inert",
+				"href",
+				"hidden",
+				"style",
+				"class",
+			],
+		});
 		yield* Effect.addFinalizer(() =>
 			Effect.sync(() => {
 				closed = true;
+				controls.disconnect();
 				hideFn();
 				window.removeEventListener("pointermove", moveFn, true);
 				window.removeEventListener("pointerdown", moveFn, true);
@@ -214,6 +249,7 @@ export const createGameCursorFx = Effect.fn("createGameCursorFx")(function* ({
 				host.removeEventListener("pointerenter", moveFn);
 				host.removeEventListener("pointerleave", moveFn);
 				host.removeEventListener("pointercancel", hideFn);
+				host.removeEventListener("scroll", paintFn, true);
 				host.removeEventListener(BoardPanEvent, gestureFn);
 				host.removeEventListener(ItemDragEvent, gestureFn);
 				host.removeEventListener(BoardEdgePanEvent, gestureFn);
@@ -241,6 +277,7 @@ export const createGameCursorFx = Effect.fn("createGameCursorFx")(function* ({
 		host.addEventListener("pointerenter", moveFn);
 		host.addEventListener("pointerleave", moveFn);
 		host.addEventListener("pointercancel", hideFn);
+		host.addEventListener("scroll", paintFn, true);
 		host.addEventListener(BoardPanEvent, gestureFn);
 		host.addEventListener(ItemDragEvent, gestureFn);
 		host.addEventListener(BoardEdgePanEvent, gestureFn);

@@ -125,7 +125,8 @@ const ItemLine = ({
 		>
 			<ItemProductionRow
 				line={line}
-				activateFn={canActivate ? controller.makeFn : undefined}
+				activateFn={props.ownerItemId === undefined ? undefined : controller.makeFn}
+				disabled={!canActivate}
 				colorAvailable={colorAvailable}
 				ruleDisabled={ruleDisabled}
 				backdrop={
