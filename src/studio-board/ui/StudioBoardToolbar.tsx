@@ -127,10 +127,9 @@ export const StudioBoardToolbar = ({
 				/>
 			)}
 			<div
-				className="ml-2 grid shrink-0 gap-0.5"
+				className="ml-2 shrink-0"
 				data-ui="StudioBoardPreviewLanguage"
 			>
-				<span className="text-xs leading-none text-muted">Preview language</span>
 				<StudioSelect
 					label="Preview language"
 					size="control"
