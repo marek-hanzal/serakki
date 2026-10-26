@@ -4,13 +4,8 @@ import type { GameAudioControl } from "~/game-audio/type/GameAudioControl";
 import { PlayableGameShell } from "~/game-shell/ui/PlayableGameShell";
 import { PixiBoardSurface } from "~/game-scene/ui/PixiBoardSurface";
 import { Canvas } from "~/ui/ui/Canvas";
-import { createTranslatorFn } from "~/translation/fn/createTranslatorFn";
-import { TranslationContext } from "~/translation/ui/TranslationContext";
 import { useNativeBoardController } from "~/board-demo/ui/useNativeBoardController";
 
-const translator = createTranslatorFn({
-	translations: {},
-});
 // Website demos allow gameplay controls without requesting audio playback.
 const silentAudio: GameAudioControl = {
 	requestDetailMusicFn: () => undefined,
@@ -35,17 +30,15 @@ export function NativeBoard(props: useNativeBoardController.Props) {
 			className="size-full"
 			data-ui="NativeBoard"
 		>
-			<TranslationContext value={translator}>
-				<GameAudioContext value={silentAudio}>
-					<GameEngineProvider game={session.game}>
-						<Canvas>
-							<PlayableGameShell routePresentation="embedded">
-								<PixiBoardSurface />
-							</PlayableGameShell>
-						</Canvas>
-					</GameEngineProvider>
-				</GameAudioContext>
-			</TranslationContext>
+			<GameAudioContext value={silentAudio}>
+				<GameEngineProvider game={session.game}>
+					<Canvas>
+						<PlayableGameShell routePresentation="embedded">
+							<PixiBoardSurface />
+						</PlayableGameShell>
+					</Canvas>
+				</GameEngineProvider>
+			</GameAudioContext>
 		</div>
 	);
 }

@@ -7,7 +7,6 @@ npmRebuild: true
 beforeBuild: ./electron/builder/beforeBuild.mjs
 afterPack: ./electron/builder/afterPack.mjs
 electronLanguages:
-  - cs-CZ
   - en-US
   - en-GB
   - en_GB

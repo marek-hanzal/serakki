@@ -1,11 +1,10 @@
+import { Markdown } from "~/ui/ui/Markdown";
 import type { ProductionDraft } from "~/production-authoring/type/ProductionDraft";
 import { readStudioFormValidationErrorFn } from "~/studio-control/fn/readStudioFormValidationErrorFn";
 import { StudioNumberControl } from "~/studio-control/ui/StudioNumberControl";
 import { useFormValidationIssues } from "~/item-authoring/ui/useFormValidationIssues";
 import { RollList } from "~/production-authoring/ui/RollList";
 import { RulesControl } from "~/production-authoring/ui/RulesControl";
-import { Mx } from "~/translation/ui/Mx";
-import { useTranslator } from "~/translation/ui/useTranslator";
 
 export const RollSetControl = ({
 	initialRuleIndex,
@@ -26,15 +25,14 @@ export const RollSetControl = ({
 	readonly initialWhenIndex?: number;
 	readonly value: ProductionDraft.RollSet;
 }) => {
-	const translator = useTranslator();
 	const validationIssues = useFormValidationIssues(value);
 	return (
 		<section className="grid gap-3">
 			{showWeight ? (
 				<StudioNumberControl
-					description={<Mx label="Outcome set weight help" />}
+					description={<Markdown>Outcome set weight help</Markdown>}
 					error={readStudioFormValidationErrorFn(validationIssues, "weight")}
-					label={translator.textFn("Relative set weight")}
+					label="Set weight"
 					value={value.weight}
 					min={1}
 					onChangeFn={(weight) =>
@@ -50,8 +48,8 @@ export const RollSetControl = ({
 				initialWhenIndex={initialRollIndex === undefined ? initialWhenIndex : undefined}
 				rules={value.rules}
 				showBranchEnd={false}
-				label={translator.textFn("Set rules")}
-				description={<Mx label="Outcome set rules help" />}
+				label="Set rules"
+				description={<Markdown>Outcome set rules help</Markdown>}
 				allowedTypes={[
 					"enable",
 					"disable",

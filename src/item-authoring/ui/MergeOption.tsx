@@ -3,7 +3,6 @@ import { DoorOpen } from "lucide-react";
 import { StudioItemThumbnail } from "~/authoring-form/ui/StudioItemThumbnail";
 import { StudioCollectionOption } from "~/studio-control/ui/StudioCollectionOption";
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
-import { useTranslator } from "~/translation/ui/useTranslator";
 
 /** Identifies a merge by its receiving item and separate target/source behavior. */
 export const MergeOption = ({
@@ -15,29 +14,28 @@ export const MergeOption = ({
 	readonly merge: ProductionDraft.Merge;
 	readonly items: ReadonlyMap<string, ItemSchema.Type>;
 }) => {
-	const translator = useTranslator();
 	const target = merge.action === "space" ? undefined : items.get(merge.target.itemUid);
 	const effects = {
-		keep: translator.textFn("Keep"),
-		remove: translator.textFn("Remove"),
-		spend: translator.textFn("Spend"),
-		replace: translator.textFn("Replace"),
+		keep: "Keep",
+		remove: "Remove",
+		spend: "Spend",
+		replace: "Replace",
 	};
 	const actions = {
-		space: translator.textFn("Space"),
-		use: translator.textFn("Use"),
-		consume: translator.textFn("Consume"),
-		spend: translator.textFn("Spend"),
+		space: "Space",
+		use: "Use",
+		consume: "Consume",
+		spend: "Spend",
 	};
 	return (
 		<StudioCollectionOption
 			label={label}
 			details={
 				<span className="text-xs text-subtle">
-					{translator.textFn("Target effect")}:{" "}
+					Target item:{" "}
 					<strong className="font-bold text-foreground">{effects[merge.effect]}</strong>
 					{" · "}
-					{translator.textFn("Source action")}:{" "}
+					Dragged item:{" "}
 					<strong className="font-bold text-foreground">{actions[merge.action]}</strong>
 				</span>
 			}

@@ -1,4 +1,3 @@
-import { Tx } from "~/translation/ui/Tx";
 import { match } from "ts-pattern";
 import { useAtomValue } from "@effect/atom-react";
 import { createFileRoute } from "@tanstack/react-router";
@@ -191,7 +190,7 @@ export const Route = createFileRoute("/desktop/_launcher/main-menu")({
 							to="/desktop/games"
 							className="main-menu-tinted-action rounded-xl"
 						>
-							<Tx label="My Games" />
+							My Games
 						</ButtonLink>
 					) : null}
 					<ButtonLink

@@ -1,11 +1,11 @@
+import { Markdown } from "~/ui/ui/Markdown";
 import type { ProductionDraft } from "~/production-authoring/type/ProductionDraft";
 import { useStudioProject } from "~/authoring-session/ui/useStudioProject";
 import { readSpaceDestinationLabelFn } from "~/space/fn/readSpaceDestinationLabelFn";
 import { match, P } from "ts-pattern";
 import { MergeOption } from "~/item-authoring/ui/MergeOption";
 import { readCapabilityRelatedTermsFn } from "~/item-authoring/fn/readCapabilityRelatedTermsFn";
-import { useTranslator } from "~/translation/ui/useTranslator";
-import { Mx } from "~/translation/ui/Mx";
+
 import { Combine } from "lucide-react";
 import { useStore } from "@tanstack/react-form";
 import { StudioCapabilityStatus } from "~/studio-control/ui/StudioCapabilityStatus";
@@ -36,7 +36,6 @@ const MergeFields = ({
 	readonly targetItems: GameConfig["itemById"];
 	readonly value: ProductionDraft.Merge[] | undefined;
 }) => {
-	const translator = useTranslator();
 	const readItemLabelFn = useStudioItemOptionLabel();
 	const project = useStudioProject();
 	const merges = value ?? [];
@@ -51,22 +50,28 @@ const MergeFields = ({
 		<div className="grid gap-[var(--ak-viewport-gap)]">
 			{merges.length === 0 ? (
 				<StudioCapabilityStatus
-					actionLabel={translator.textFn("Enable")}
+					actionLabel="Enable"
 					icon={Combine}
 					onEnableFn={() =>
 						onChangeFn([
 							structuredClone(MergeDraftDefault),
 						])
 					}
-					title={translator.textFn("No merges for this item")}
-					summary={translator.textFn("Item merges empty title")}
+					title="No merges for this item"
+					summary="Define what happens when this item is dropped onto another."
 					size="large"
 				/>
 			) : (
 				<>
 					<StudioFormSectionDivider
-						description={<Mx label="Item merges help" />}
-						title={translator.textFn("Merges")}
+						description={
+							<Markdown>
+								{
+									"A merge starts when you drop this item onto the selected **Merge with** item.\n\n- **Dragged item** decides what happens to the item you moved.\n- **Target item** decides what happens to the item receiving it.\n- **Merge output** may create extra items afterward.\n\nDirection matters: A onto B is not B onto A. Changes start working after **Save**.\n"
+								}
+							</Markdown>
+						}
+						title="Merges"
 					/>
 					<StudioCollectionSelector
 						count={merges.length}
@@ -76,13 +81,12 @@ const MergeFields = ({
 							if (merge.action === "space")
 								return readSpaceDestinationLabelFn(
 									merge.space,
-									translator.textFn,
 									project.config.templates,
 								);
 							const itemUid = merge.target.itemUid;
-							return `${translator.textFn("Merge")} ${index + 1} — ${readItemLabelFn(
+							return `Merge ${index + 1} — ${readItemLabelFn(
 								itemUid,
-								translator.textFn("No item selected"),
+								"No item selected",
 							)}`;
 						}}
 						renderItemContentFn={(index, label) => (
@@ -95,17 +99,14 @@ const MergeFields = ({
 						itemSearchTermsFn={(index) => [
 							"target" in merges[index]
 								? merges[index].target.itemUid
-								: readSpaceDestinationLabelFn(
-										merges[index].space,
-										translator.textFn,
-									),
+								: readSpaceDestinationLabelFn(merges[index].space),
 							merges[index].action,
 							merges[index].effect,
 						]}
 						itemRelatedSearchTermsFn={(index) =>
 							readCapabilityRelatedTermsFn(merges[index], targetItems)
 						}
-						label={translator.textFn("Merges")}
+						label="Merges"
 						key={initialSelectedIndex}
 						navigationCard
 						onAddFn={() =>

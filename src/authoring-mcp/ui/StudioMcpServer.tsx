@@ -1,5 +1,4 @@
 import { match } from "ts-pattern";
-import { Tx } from "~/translation/ui/Tx";
 import { StudioRootCard } from "~/authoring-shell/ui/StudioRootCard";
 import { Laptop } from "lucide-react";
 import type { StudioMcpOverviewSchema } from "~/authoring-mcp/schema/StudioMcpOverviewSchema";
@@ -7,7 +6,6 @@ import type { StudioMcpOverviewSchema } from "~/authoring-mcp/schema/StudioMcpOv
 import { PrimaryButton } from "~/ui/ui/PrimaryButton";
 import { Status } from "~/ui/ui/Status";
 import { CopyButton } from "~/ui/ui/CopyButton";
-import { useTranslator } from "~/translation/ui/useTranslator";
 import { StudioMcpStatus } from "./StudioMcpStatus";
 
 interface StudioMcpServerProps {
@@ -26,7 +24,6 @@ export const StudioMcpServer = ({
 	startingLocal,
 }: StudioMcpServerProps) => {
 	const localUrl = `http://127.0.0.1:${overview.port}/api/mcp`;
-	const translator = useTranslator();
 	return (
 		<div
 			className="mx-auto w-full max-w-xl"
@@ -54,14 +51,14 @@ export const StudioMcpServer = ({
 							() => "warning" as const,
 						)
 						.otherwise(() => "muted" as const)}
-					title={<Tx label="Local MCP" />}
+					title="Local MCP"
 					action={
 						<div className="grid justify-items-center gap-4">
 							<div className="flex w-full min-w-0 items-center justify-center gap-2 text-sm text-muted">
 								<span className="min-w-0 truncate">{localUrl}</span>
 								<CopyButton
 									value={localUrl}
-									title={translator.textFn("Copy URL")}
+									title="Copy URL"
 								/>
 							</div>
 							{overview.local.type === "unavailable" ? (
@@ -76,7 +73,7 @@ export const StudioMcpServer = ({
 									disabled={pending}
 									onClick={onStopLocalFn}
 								>
-									<Tx label="Stop Local MCP" />
+									Stop Local MCP
 								</PrimaryButton>
 							) : (
 								<PrimaryButton
@@ -84,7 +81,7 @@ export const StudioMcpServer = ({
 									disabled={pending}
 									onClick={onStartLocalFn}
 								>
-									<Tx label="Start Local MCP" />
+									Start Local MCP
 								</PrimaryButton>
 							)}
 						</div>

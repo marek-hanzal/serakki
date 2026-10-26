@@ -1,17 +1,16 @@
+import { Markdown } from "~/ui/ui/Markdown";
 import { ArrowUpRight, Factory } from "lucide-react";
 
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import { StudioRootCard } from "~/authoring-shell/ui/StudioRootCard";
 import { DisabledCapabilityDetail } from "~/item-authoring/ui/DisabledCapabilityDetail";
 import { OutcomeDetail } from "~/item-authoring/ui/OutcomeDetail";
-import { useTranslator } from "~/translation/ui/useTranslator";
+
 import { ProductionLineBadges } from "~/production-authoring/ui/ProductionLineBadges";
 import { LineEditLink } from "~/production-authoring/ui/LineEditLink";
-import { Mx } from "~/translation/ui/Mx";
 
 /** Keeps the item overview to two authored lines, with full outcome semantics. */
 export const ProductionSummaryDetail = ({ item }: { readonly item: ItemSchema.Type }) => {
-	const translator = useTranslator();
 	const lines = item.lines.filter((line) => line.trigger === "manual");
 	return (
 		<div className="grid">
@@ -20,8 +19,8 @@ export const ProductionSummaryDetail = ({ item }: { readonly item: ItemSchema.Ty
 					<DisabledCapabilityDetail
 						capability="production"
 						itemUid={item.uid}
-						title={translator.textFn("Item production empty title")}
-						actionLabel={translator.textFn("Enable")}
+						title="Let this item produce other items."
+						actionLabel="Enable"
 						icon={Factory}
 					/>
 				</StudioRootCard>
@@ -50,9 +49,11 @@ export const ProductionSummaryDetail = ({ item }: { readonly item: ItemSchema.Ty
 										<ProductionLineBadges line={line} />
 									</span>
 								}
-								emptyLabel={translator.textFn("No outcome")}
+								emptyLabel="No outcome"
 								description={
-									<Mx label="Authored production line outcome summary help" />
+									<Markdown>
+										Authored production line outcome summary help
+									</Markdown>
 								}
 							/>
 						</StudioRootCard>

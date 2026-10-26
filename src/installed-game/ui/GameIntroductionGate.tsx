@@ -5,7 +5,6 @@ import { useGameIntroductionController } from "~/installed-game/ui/useGameIntrod
 import { PrimaryButton } from "~/ui/ui/PrimaryButton";
 import { Markdown } from "~/ui/ui/Markdown";
 import { Overlay } from "~/ui/ui/Overlay";
-import { Tx } from "~/translation/ui/Tx";
 
 interface GameIntroductionGateProps
 	extends useGameIntroductionController.Props,
@@ -33,7 +32,7 @@ export const GameIntroductionGate = ({ game, children }: GameIntroductionGatePro
 						disabled={pending}
 						onClick={continueFn}
 					>
-						<Tx label="Continue" />
+						Continue
 						<ArrowRight className="size-5" />
 					</PrimaryButton>
 				</footer>

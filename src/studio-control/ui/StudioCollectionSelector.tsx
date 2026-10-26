@@ -1,4 +1,3 @@
-import { useTranslator } from "~/translation/ui/useTranslator";
 import { CopyPlus, Plus, Trash2 } from "lucide-react";
 import type { ReactNode } from "react";
 
@@ -44,7 +43,6 @@ export const StudioCollectionSelector = ({
 	renderSelectedItemPreviewFn,
 	focusRequest,
 }: StudioCollectionSelectorProps) => {
-	const translator = useTranslator();
 	const {
 		activeIndex,
 		searchOptions,
@@ -75,7 +73,7 @@ export const StudioCollectionSelector = ({
 					<StudioSearchCombobox
 						disabled={activeIndex === undefined}
 						displaySelectedLabel
-						emptyLabel={translator.textFn("No matches found.")}
+						emptyLabel="No matches found."
 						error={error}
 						label={label}
 						labelVisible={false}

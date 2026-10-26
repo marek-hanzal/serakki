@@ -7,14 +7,7 @@ import { ChanceRollSchema } from "~/outcome/schema/ChanceRollSchema";
 vi.mock("~/item-authoring/ui/useFormValidationIssues", () => ({
 	useFormValidationIssues: () => [],
 }));
-vi.mock("~/translation/ui/useTranslator", () => ({
-	useTranslator: () => ({
-		textFn: (text: string) => text,
-	}),
-}));
-vi.mock("~/translation/ui/Mx", () => ({
-	Mx: () => null,
-}));
+
 vi.mock("~/production-authoring/ui/OutcomeList", () => ({
 	OutcomeList: () => null,
 }));

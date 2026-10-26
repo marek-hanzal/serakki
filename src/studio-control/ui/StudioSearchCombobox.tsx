@@ -1,7 +1,6 @@
 import { FloatingPortal } from "@floating-ui/react";
 import { Search } from "lucide-react";
 import { useMemo, type ReactNode } from "react";
-import { useTranslator } from "~/translation/ui/useTranslator";
 import type { StudioSearchOption } from "~/studio-control/type/StudioSearchOption";
 import { StudioValueField } from "~/studio-control/ui/StudioValueField";
 import { useStudioSearchComboboxController } from "~/studio-control/ui/useStudioSearchComboboxController";
@@ -80,7 +79,6 @@ export const StudioSearchCombobox = ({
 		onInputChangeFn,
 	});
 	const selectedPreview = renderSelectedPreviewFn?.(selectedOption);
-	const translator = useTranslator();
 
 	const resultOptions = useMemo(
 		() =>
@@ -208,10 +206,7 @@ export const StudioSearchCombobox = ({
 						autoComplete="off"
 						disabled={disabled}
 						className={`min-h-[var(--ak-control-min-height)] w-full rounded-lg border border-control-border bg-[var(--ak-studio-background)] py-2 pl-9 text-sm text-foreground outline-none transition-colors placeholder:text-subtle data-[ui-invalid=true]:border-control-invalid data-[ui-density=compact]:h-9 data-[ui-density=compact]:min-h-9 data-[ui-density=compact]:py-1 ${StudioDisabledInputClassName}`}
-						placeholder={
-							placeholder ??
-							`${translator.textFn("Search")} ${label.toLocaleLowerCase()}…`
-						}
+						placeholder={placeholder ?? `Search ${label.toLocaleLowerCase()}…`}
 						onBlur={blurFn}
 						onValueChangeFn={updateQueryFn}
 						onClick={beginSearchFn}

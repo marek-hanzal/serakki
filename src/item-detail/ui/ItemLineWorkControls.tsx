@@ -3,7 +3,6 @@ import { AnimatePresence, motion, useIsPresent } from "motion/react";
 import type { ReactNode } from "react";
 import { useItemLineCountdown } from "~/item-detail/ui/useItemLineCountdown";
 import { useItemLineWorkController } from "~/item-detail/ui/useItemLineWorkController";
-import { useTranslator } from "~/translation/ui/useTranslator";
 import { readDataUiFn } from "~/ui/fn/readDataUiFn";
 import { Tooltip } from "~/ui/ui/Tooltip";
 import { LinkButton } from "~/ui/ui/LinkButton";
@@ -66,7 +65,6 @@ export const ItemLineWorkControls = ({
 	...props
 }: ItemLineWorkControlsProps) => {
 	const controller = useItemLineWorkController(props);
-	const translator = useTranslator();
 	const active = props.jobId !== undefined;
 	return (
 		<div
@@ -76,11 +74,7 @@ export const ItemLineWorkControls = ({
 			<AnimatePresence initial={false}>
 				{queued > 0 ? (
 					<WorkGroup key="queued">
-						<Tooltip
-							content={translator.textFn(
-								"Cancel the planned batches of this recipe. Anything already cooking keeps going.",
-							)}
-						>
+						<Tooltip content="Cancel the planned batches of this recipe. Anything already cooking keeps going.">
 							<LinkButton
 								data-action="clear production queue"
 								className={workButtonClassName}
@@ -98,11 +92,7 @@ export const ItemLineWorkControls = ({
 				) : null}
 				{waitingMaterials ? (
 					<WorkGroup key="waiting-materials">
-						<Tooltip
-							content={translator.textFn(
-								"Still missing a few ingredients. Bring them over to get things moving.",
-							)}
-						>
+						<Tooltip content="Still missing a few ingredients. Bring them over to get things moving.">
 							<span
 								className={workButtonClassName}
 								data-ui="ItemLineWaitingMaterials"
@@ -114,11 +104,7 @@ export const ItemLineWorkControls = ({
 				) : null}
 				{active ? (
 					<WorkGroup key="active">
-						<Tooltip
-							content={translator.textFn(
-								"One batch is in progress. This is how long it has left.",
-							)}
-						>
+						<Tooltip content="One batch is in progress. This is how long it has left.">
 							<span
 								className="flex h-14 items-center gap-3 pl-3 text-xl text-muted tabular-nums transition-colors duration-300 data-[ui-running=true]:text-accent"
 								{...readDataUiFn({
@@ -132,11 +118,7 @@ export const ItemLineWorkControls = ({
 								<ItemLineCountdown jobId={props.jobId} />
 							</span>
 						</Tooltip>
-						<Tooltip
-							content={translator.textFn(
-								"Stop this batch and throw it away. Materials already used are lost.",
-							)}
-						>
+						<Tooltip content="Stop this batch and throw it away. Materials already used are lost.">
 							<LinkButton
 								data-action="abort production"
 								className={workButtonClassName}

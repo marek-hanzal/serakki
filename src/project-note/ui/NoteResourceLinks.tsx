@@ -1,6 +1,5 @@
 import { useStudioEntry } from "~/studio-entry/ui/useStudioEntry";
 import { match, P } from "ts-pattern";
-import { Tx } from "~/translation/ui/Tx";
 import { Trash2 } from "lucide-react";
 
 import { StudioResourceThumbnail } from "~/authoring-form/ui/StudioResourceThumbnail";
@@ -39,9 +38,7 @@ export const NoteResourceLinks = ({
 			className="grid min-w-0 gap-3"
 			data-ui="StudioNoteResourceLinks"
 		>
-			<span className="text-sm font-semibold">
-				<Tx label="Resources" />:
-			</span>
+			<span className="text-sm font-semibold">Resources:</span>
 			<div className="flex flex-wrap gap-2">
 				{resourceUids.map((resourceUid) => {
 					const resource = project.resources.find(
@@ -130,7 +127,7 @@ export const NoteResourceLinks = ({
 										className="px-2 text-sm text-muted"
 										data-ui="StudioNoteMissingResource"
 									>
-										<Tx label="Unavailable resource" /> · {resourceUid}
+										Unavailable resource · {resourceUid}
 									</span>
 								))
 								.exhaustive()}

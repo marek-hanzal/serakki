@@ -7,11 +7,6 @@ import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import { StudioVisualDropZone } from "~/resource-authoring/ui/StudioVisualDropZone";
 import type { MediaUrl } from "~/resource-delivery/type/MediaUrl";
 
-vi.mock("~/translation/ui/useTranslator", () => ({
-	useTranslator: () => ({
-		textFn: (label: string) => label,
-	}),
-}));
 Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
 beforeAll(() => Effect.runSync(RendererRuntime.installFx(Layer.empty)));
 afterAll(() => RendererRuntime.dispose());

@@ -1,10 +1,9 @@
+import { Markdown } from "~/ui/ui/Markdown";
 import { FilePlus2, Pencil, X } from "lucide-react";
 
 import { StudioTextControl } from "~/studio-control/ui/StudioTextControl";
 import { useProjectIdDialogFormController } from "~/project-authoring/ui/useProjectIdDialogFormController";
-import { Mx } from "~/translation/ui/Mx";
-import { Tx } from "~/translation/ui/Tx";
-import { useTranslator } from "~/translation/ui/useTranslator";
+
 import { PrimaryButton } from "~/ui/ui/PrimaryButton";
 import { LinkButton } from "~/ui/ui/LinkButton";
 import { Overlay } from "~/ui/ui/Overlay";
@@ -13,7 +12,6 @@ interface ProjectIdDialogFormProps extends useProjectIdDialogFormController.Prop
 
 export const ProjectIdDialogForm = (props: ProjectIdDialogFormProps) => {
 	const { error, mode, pending } = props;
-	const translator = useTranslator();
 	const controller = useProjectIdDialogFormController(props);
 	const creating = mode === "create";
 	const ActionIcon = creating ? FilePlus2 : Pencil;
@@ -28,18 +26,22 @@ export const ProjectIdDialogForm = (props: ProjectIdDialogFormProps) => {
 				onSubmit={controller.submitFn}
 			>
 				<h2 className="text-lg font-semibold">
-					<Tx label={creating ? "Create project" : "Rename project ID"} />
+					{creating ? "Create project" : "Rename project ID"}
 				</h2>
 				<div className="mt-2">
-					<Mx label={creating ? "Create project help" : "Rename project ID help"} />
+					<Markdown>
+						{creating
+							? "Choose the **Project ID** used by builds and saved games.\n\nExample: `my-fantasy-game`. Renaming it later creates a different game for existing saves.\n"
+							: "Changes the name used by saved games.\n\nExisting saves will see this as a different game. Project content and build settings stay unchanged.\n"}
+					</Markdown>
 				</div>
 				<div className="mt-4">
 					<StudioTextControl
 						error={controller.fieldError}
-						label={translator.textFn("Project ID")}
+						label="Project ID"
 						name="projectId"
 						onChangeFn={controller.changeProjectIdFn}
-						placeholder={creating ? translator.textFn("Project ID example") : undefined}
+						placeholder={creating ? "project:example" : undefined}
 						value={controller.projectId}
 					/>
 				</div>
@@ -56,7 +58,7 @@ export const ProjectIdDialogForm = (props: ProjectIdDialogFormProps) => {
 						onClick={controller.cancelFn}
 					>
 						<X className="size-4" />
-						<Tx label="Cancel" />
+						Cancel
 					</LinkButton>
 					<PrimaryButton
 						data-action={creating ? "create project" : "rename project"}
@@ -66,7 +68,7 @@ export const ProjectIdDialogForm = (props: ProjectIdDialogFormProps) => {
 						type="submit"
 					>
 						<ActionIcon className="size-4" />
-						<Tx label={creating ? "Create project" : "Rename project"} />
+						{creating ? "Create project" : "Rename project"}
 					</PrimaryButton>
 				</div>
 			</form>

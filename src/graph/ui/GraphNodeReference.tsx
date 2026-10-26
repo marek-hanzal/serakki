@@ -3,7 +3,6 @@ import { match, P } from "ts-pattern";
 import { useStudioProject } from "~/authoring-session/ui/useStudioProject";
 import { StudioItemThumbnail } from "~/authoring-form/ui/StudioItemThumbnail";
 import type { GraphNode } from "~/graph/type/GraphNode";
-import { useTranslator } from "~/translation/ui/useTranslator";
 import { ButtonLink } from "~/ui/ui/ButtonLink";
 
 /** Navigates canonical entities; missing references and spaces remain visible graph nodes. */
@@ -17,7 +16,6 @@ export const GraphNodeReference = ({
 	const studioEntry = useStudioEntry();
 
 	const project = useStudioProject();
-	const translator = useTranslator();
 	const item = id.startsWith("item:") ? project.config.itemById.get(id.slice(5)) : undefined;
 	const inventoryTemplateUid = id.startsWith("space:inventory:") ? id.slice(16) : undefined;
 	const templateUid =
@@ -44,9 +42,7 @@ export const GraphNodeReference = ({
 			{
 				id: "playlist:global",
 			},
-			() => (
-				<span className="break-words text-sm">{translator.textFn("Global playlist")}</span>
-			),
+			() => <span className="break-words text-sm">Global playlist</span>,
 		)
 		.with(
 			{
@@ -59,9 +55,7 @@ export const GraphNodeReference = ({
 						? playlists[playlistUid]
 						: undefined;
 				return playlist === undefined ? (
-					<span className="break-words text-sm">
-						{translator.textFn("Playlist not found.")}
-					</span>
+					<span className="break-words text-sm">Playlist not found.</span>
 				) : (
 					<ButtonLink
 						data-action={`open playlist ${playlistUid}`}
@@ -120,10 +114,8 @@ export const GraphNodeReference = ({
 					}}
 				>
 					<span>
-						{translator.textFn(
-							inventoryTemplateUid === undefined ? "Template" : "Inventory",
-						)}{" "}
-						· {template.title}
+						{inventoryTemplateUid === undefined ? "Template" : "Inventory"} ·{" "}
+						{template.title}
 					</span>
 				</ButtonLink>
 			),
@@ -134,8 +126,7 @@ export const GraphNodeReference = ({
 			},
 			({ inventoryTemplateUid }) => (
 				<span className="break-words text-sm">
-					{translator.textFn("Inventory")} · {inventoryTemplateUid} ·{" "}
-					{translator.textFn("Missing reference")}
+					Inventory · {inventoryTemplateUid} · Missing reference
 				</span>
 			),
 		)
@@ -143,9 +134,7 @@ export const GraphNodeReference = ({
 			{
 				id: "space:previous",
 			},
-			() => (
-				<span className="break-words text-sm">{translator.textFn("Previous Space")}</span>
-			),
+			() => <span className="break-words text-sm">Previous Space</span>,
 		)
 		.when(
 			({ id, space }) =>
@@ -169,9 +158,7 @@ export const GraphNodeReference = ({
 						space,
 					}}
 				>
-					{id === "start"
-						? translator.textFn("Starting configuration")
-						: `${translator.textFn("Space")} ${space}`}
+					{id === "start" ? "Starting configuration" : `Space ${space}`}
 				</ButtonLink>
 			),
 		)
@@ -180,11 +167,9 @@ export const GraphNodeReference = ({
 				className="break-words text-sm"
 				title={id}
 			>
-				{space !== undefined
-					? `${translator.textFn("Space")} ${id.slice(6)}`
-					: (node?.title ?? id)}
+				{space !== undefined ? `Space ${id.slice(6)}` : (node?.title ?? id)}
 				{node?.missing || id.startsWith("item:") || id.startsWith("template:")
-					? ` · ${translator.textFn("Missing reference")}`
+					? " · Missing reference"
 					: ""}
 			</span>
 		));

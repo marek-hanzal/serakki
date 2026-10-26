@@ -2,7 +2,6 @@ import { fileURLToPath } from "node:url";
 import { Effect } from "effect";
 import { markdownHtmlPlugin } from "./src/application-build/plugin/markdownHtmlPlugin.ts";
 import { configDefaults, defineConfig } from "vitest/config";
-import { viteYamlPluginFn } from "./src/application-build/plugin/viteYamlPluginFn.ts";
 import { registrationArtworkPlugin } from "./src/application-build/plugin/registrationArtworkPlugin.ts";
 import { compileAccountMailTemplatesFx } from "./src/authentication-mail-build/fx/compileAccountMailTemplatesFx.ts";
 
@@ -32,7 +31,6 @@ export default defineConfig({
 	},
 	plugins: [
 		markdownHtmlPlugin,
-		viteYamlPluginFn(),
 		registrationArtworkPlugin,
 	],
 	resolve: {

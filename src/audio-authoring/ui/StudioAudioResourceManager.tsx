@@ -1,3 +1,4 @@
+import { Markdown } from "~/ui/ui/Markdown";
 import { useStudioEntry } from "~/studio-entry/ui/useStudioEntry";
 import type { ProjectResourceSchema } from "~/project-authoring/schema/ProjectResourceSchema";
 import { Effect, Option } from "effect";
@@ -16,8 +17,6 @@ import type { useStudioAudioResourceManagerController } from "~/audio-authoring/
 import type { useStudioAudioResourceListController } from "~/audio-authoring/ui/useStudioAudioResourceListController";
 import { StudioAudioResourceList } from "~/audio-authoring/ui/StudioAudioResourceList";
 
-import { Mx } from "~/translation/ui/Mx";
-import { useTranslator } from "~/translation/ui/useTranslator";
 import { PrimaryButton } from "~/ui/ui/PrimaryButton";
 import { SearchInput } from "~/ui/ui/SearchInput";
 import { Status } from "~/ui/ui/Status";
@@ -63,19 +62,14 @@ export const StudioAudioResourceManager = ({
 	const studioEntry = useStudioEntry();
 
 	const project = useStudioProject();
-	const translator = useTranslator();
 	const music = controller.type === "music";
 	const Icon = music ? Music2 : AudioLines;
-	const title = music ? translator.textFn("Music") : translator.textFn("SFX");
+	const title = music ? "Music" : "SFX";
 	const libraryEmptyDescription = music
-		? translator.textFn("Import audio files to create the project music library.")
-		: translator.textFn("Import audio files to create the project sound effects library.");
-	const emptyTitle = music
-		? translator.textFn("No music yet")
-		: translator.textFn("No sound effects yet");
-	const noMatchTitle = music
-		? translator.textFn("No matching music")
-		: translator.textFn("No matching sound effects");
+		? "Import audio files to create the project music library."
+		: "Import audio files to create the project sound effects library.";
+	const emptyTitle = music ? "No music yet" : "No sound effects yet";
+	const noMatchTitle = music ? "No matching music" : "No matching sound effects";
 	const dataUiPrefix = music ? "StudioMusic" : "StudioSfx";
 	const importCapability = Option.getOrUndefined(
 		RendererRuntime.runSync(Effect.serviceOption(StudioResourceFiles)),
@@ -109,28 +103,28 @@ export const StudioAudioResourceManager = ({
 							pending: true,
 							type: "music",
 						},
-						() => translator.textFn("Importing music…"),
+						() => "Importing music…",
 					)
 					.with(
 						{
 							pending: true,
 							type: "sfx",
 						},
-						() => translator.textFn("Importing SFX…"),
+						() => "Importing SFX…",
 					)
 					.with(
 						{
 							pending: false,
 							type: "music",
 						},
-						() => translator.textFn("Import music"),
+						() => "Import music",
 					)
 					.with(
 						{
 							pending: false,
 							type: "sfx",
 						},
-						() => translator.textFn("Import SFX"),
+						() => "Import SFX",
 					)
 					.exhaustive()}
 			</PrimaryButton>
@@ -153,11 +147,11 @@ export const StudioAudioResourceManager = ({
 						containerClassName="min-w-64 flex-1"
 						className="h-10 min-h-10 w-full rounded-lg border border-control-border bg-[var(--ak-studio-background)] px-3 text-sm text-foreground outline-none placeholder:text-muted"
 						data-ui={`${dataUiPrefix}Search`}
-						placeholder={`${music ? translator.textFn("Search music…") : translator.textFn("Search SFX…")} (${controller.totalResourceCount})`}
+						placeholder={`${music ? "Search music…" : "Search SFX…"} (${controller.totalResourceCount})`}
 						onValueChangeFn={controller.setQueryFn}
 					/>
 					<label className="flex h-10 shrink-0 items-center gap-2 rounded-lg border border-control-border bg-[var(--ak-studio-background)] px-3 text-sm text-muted">
-						{translator.textFn("Volume")}
+						Volume
 						<input
 							type="number"
 							className="w-16 bg-transparent text-right text-foreground outline-none"
@@ -181,7 +175,19 @@ export const StudioAudioResourceManager = ({
 						help ?? (
 							<StudioPageHelp
 								content={
-									music ? <Mx label="Music help" /> : <Mx label="SFX help" />
+									music ? (
+										<Markdown>
+											{
+												"Build the music library for your game. Import songs, find them quickly, and preview how they sound before using them in the game.\n\n- **Playlist** is the game's default background music. Songs added to it are shuffled and keep playing during gameplay.\n- Songs outside the playlist stay in the project library and do not play automatically.\n- **Unused** shows songs that are not assigned to the global playlist, a named playlist or an item detail.\n- Song names come from the imported filenames.\n- **Play** previews one song at a time.\n- **Volume** changes only the preview volume on this page.\n"
+											}
+										</Markdown>
+									) : (
+										<Markdown>
+											{
+												"Build the sound effects library for your game. Import sounds, find them quickly, and preview how they sound before assigning them to gameplay events.\n\n- Sound effect names come from the imported filenames.\n- Drag a sound from the left library onto an event slot on the right to assign it or replace its current sound.\n- Assigned sounds carry a check badge. Empty slots remain visible while filtering the library.\n- Click an assigned sound in a slot to reveal and highlight it in the library. This clears the library filters.\n- **Play** previews one sound effect at a time, from either the library or an assigned slot.\n- Use the slot's remove button to clear its assignment.\n- **Volume** changes only the preview volume on this page.\n- Imported sounds automatically trim silence from the beginning and end.\n"
+											}
+										</Markdown>
+									)
 								}
 								title={title}
 							/>
@@ -229,7 +235,7 @@ export const StudioAudioResourceManager = ({
 								description={
 									controller.totalResourceCount === 0
 										? (emptyDescription ?? libraryEmptyDescription)
-										: translator.textFn("No audio matches the current filters.")
+										: "No audio matches the current filters."
 								}
 								icon={Icon}
 								size="large"

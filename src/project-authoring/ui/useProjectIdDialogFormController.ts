@@ -14,7 +14,6 @@ import { match } from "ts-pattern";
 import { useStudioSaveShortcut } from "~/studio-control/ui/useStudioSaveShortcut";
 import { IdSchema } from "~/game-value/schema/IdSchema";
 import { readProjectIdCollisionErrorFn } from "~/project-authoring/fn/readProjectIdCollisionErrorFn";
-import { useTranslator } from "~/translation/ui/useTranslator";
 import { readTopOverlayFx } from "~/ui/fx/readTopOverlayFx";
 
 export namespace useProjectIdDialogFormController {
@@ -49,7 +48,6 @@ export const useProjectIdDialogFormController = ({
 	pending,
 	unchangedProjectId,
 }: useProjectIdDialogFormController.Props): useProjectIdDialogFormController.Output => {
-	const translator = useTranslator();
 	const formRef = useRef<HTMLFormElement>(null);
 	const draftOwner = useMemo(
 		() =>
@@ -113,13 +111,13 @@ export const useProjectIdDialogFormController = ({
 			{
 				valid: false,
 			},
-			() => translator.textFn("Project ID is required."),
+			() => "Project ID is required.",
 		)
 		.with(
 			{
 				unchanged: true,
 			},
-			() => translator.textFn("Choose a different Project ID."),
+			() => "Choose a different Project ID.",
 		)
 		.otherwise(() => projectIdCollisionError);
 	useLayoutEffect(() => {

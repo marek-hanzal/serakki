@@ -6,7 +6,6 @@ import { useItemLineInputController } from "~/item-detail/ui/useItemLineInputCon
 import { useItemLineInputs } from "~/item-detail/ui/useItemLineInputs";
 
 import { useGameEngine } from "~/game-presentation/ui/useGameEngine";
-import { useTranslator } from "~/translation/ui/useTranslator";
 import { readDataUiFn } from "~/ui/fn/readDataUiFn";
 import { ItemArtwork } from "~/ui/ui/ItemArtwork";
 import { Tooltip } from "~/ui/ui/Tooltip";
@@ -27,7 +26,6 @@ export const ItemLineInputs = ({
 	disabled,
 }: ItemLineInputsProps) => {
 	const game = useGameEngine();
-	const translator = useTranslator();
 	const controller = useItemLineInputController({
 		ownerItemId,
 		lineUid: line.uid,
@@ -73,38 +71,38 @@ export const ItemLineInputs = ({
 							committed: true,
 							type: "units",
 						},
-						() => translator.textFn("Units already spent for this job."),
+						() => "Units already spent for this job.",
 					)
 					.with(
 						{
 							committed: true,
 						},
-						() => translator.textFn("In use for this job."),
+						() => "In use for this job.",
 					)
 					.when(
 						({ filled, quantity }) => filled >= quantity.min,
-						() => translator.textFn("Ready for this job."),
+						() => "Ready for this job.",
 					)
 					.with(
 						{
 							filled: P.number.gt(0),
 							available: true,
 						},
-						() => translator.textFn("Partly ready. More is available."),
+						() => "Partly ready. More is available.",
 					)
 					.with(
 						{
 							filled: P.number.gt(0),
 						},
-						() => translator.textFn("Partly ready. You'll need to find more."),
+						() => "Partly ready. You'll need to find more.",
 					)
 					.with(
 						{
 							available: true,
 						},
-						() => translator.textFn("Available for this job."),
+						() => "Available for this job.",
 					)
-					.otherwise(() => translator.textFn("None available right now."));
+					.otherwise(() => "None available right now.");
 				return (
 					<Tooltip
 						key={input.inputIndex}
@@ -113,32 +111,21 @@ export const ItemLineInputs = ({
 								<strong className="block font-bold">{item.title}</strong>
 								{showDistance ? (
 									<span className="block">
-										{input.type === "materials"
-											? `${translator.textFn("Autofill search")} · `
-											: null}
-										{translator.textFn(
-											BoardDistancePresentation[input.distance].label,
-										)}
-										:{" "}
-										{translator.textFn(
-											BoardDistancePresentation[input.distance].description,
-										)}
+										{input.type === "materials" ? "Autofill search · " : null}
+										{BoardDistancePresentation[input.distance].label}:{" "}
+										{BoardDistancePresentation[input.distance].description}
 									</span>
 								) : null}
 								<span className="block">{status}</span>
 								{input.canWithdraw && !disabled ? (
-									<span className="block">
-										{translator.textFn("Right click to take one back.")}
-									</span>
+									<span className="block">Right click to take one back.</span>
 								) : null}
 								{input.canAutofill && !disabled ? (
-									<span className="block">
-										{translator.textFn("Left click to bring this here.")}
-									</span>
+									<span className="block">Left click to bring this here.</span>
 								) : null}
 								{input.availableQuantity > 0 ? (
 									<span className="block">
-										{translator.textFn("Available")}:{" "}
+										Available:{" "}
 										<strong className="font-bold">
 											{input.availableQuantity}
 										</strong>
@@ -206,9 +193,7 @@ export const ItemLineInputs = ({
 									className="pointer-events-none absolute -bottom-2 left-1/2 z-30 -translate-x-1/2 rounded-full bg-accent px-2 py-0.5 text-xs font-semibold whitespace-nowrap text-accent-contrast"
 									data-ui="ItemLineInputDistance"
 								>
-									{translator.textFn(
-										BoardDistancePresentation[input.distance].label,
-									)}
+									{BoardDistancePresentation[input.distance].label}
 								</span>
 							) : null}
 							<span

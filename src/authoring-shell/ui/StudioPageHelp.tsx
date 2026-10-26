@@ -13,7 +13,6 @@ import { createPortal } from "react-dom";
 
 import { LinkButton } from "~/ui/ui/LinkButton";
 import { useOverlayFocus } from "~/ui/ui/useOverlayFocus";
-import { useTranslator } from "~/translation/ui/useTranslator";
 import { useStudioPageHelpController } from "~/authoring-shell/ui/useStudioPageHelpController";
 
 const StudioPageHelpTransition = {
@@ -39,7 +38,6 @@ const StudioPageHelpDialog = ({
 		onCloseFn,
 		restoreFocusFn,
 	});
-	const translator = useTranslator();
 	return (
 		<motion.div
 			animate={{
@@ -84,7 +82,7 @@ const StudioPageHelpDialog = ({
 						className="ml-auto inline-flex size-8 shrink-0 items-center justify-center no-underline"
 						data-ui="StudioPageHelpClose"
 						onClick={onCloseFn}
-						title={translator.textFn("Close")}
+						title="Close"
 					>
 						<X className="size-5" />
 					</LinkButton>
@@ -100,14 +98,13 @@ const StudioPageHelpDialog = ({
 /** Presents optional page-owned guidance from the shared Studio header. */
 export const StudioPageHelp = ({ content, title }: StudioPageHelp.Content) => {
 	const controller = useStudioPageHelpController();
-	const translator = useTranslator();
 	return (
 		<>
 			<LinkButton
 				data-action="open page help"
 				className="inline-flex size-9 items-center justify-center text-foreground no-underline hover:text-accent"
 				data-ui="StudioPageHelpOpen"
-				title={translator.textFn("Page help")}
+				title="Page help"
 				ref={controller.triggerRef}
 				onClick={controller.openFn}
 			>

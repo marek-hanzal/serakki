@@ -1,3 +1,4 @@
+import { Markdown } from "~/ui/ui/Markdown";
 import { useStudioEntry } from "~/studio-entry/ui/useStudioEntry";
 import { Effect, Option } from "effect";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
@@ -5,15 +6,12 @@ import { StudioMcp as StudioMcpCapability } from "~/authoring-mcp/service/Studio
 import { ShortcutLabel } from "~/ui/ui/ShortcutLabel";
 import { formatForDisplay } from "@tanstack/react-hotkeys";
 import { Tooltip } from "~/ui/ui/Tooltip";
-import { useTranslator } from "~/translation/ui/useTranslator";
 
 import { StudioHistoryBackButton } from "~/authoring-shell/ui/StudioHistoryBackButton";
 import { StudioPageHelp } from "~/authoring-shell/ui/StudioPageHelp";
 import { StudioSectionNavigation } from "~/authoring-shell/ui/StudioSectionNavigation";
 import { StudioSectionPage } from "~/authoring-shell/ui/StudioSectionPage";
 import { StudioSectionBar } from "~/authoring-shell/ui/StudioSectionBar";
-import { Mx } from "~/translation/ui/Mx";
-import { Tx } from "~/translation/ui/Tx";
 import { LinkButtonLink } from "~/ui/ui/LinkButtonLink";
 import { sectionLinkClassName } from "~/ui/constant/sectionLinkClassName";
 import { StudioMcpSections } from "./StudioMcpSections";
@@ -25,7 +23,6 @@ import { useStudioMcpControlsController } from "./useStudioMcpControlsController
 const StudioMcpContent = ({ section }: { readonly section: StudioMcpSections.Id }) => {
 	const studioEntry = useStudioEntry();
 
-	const translator = useTranslator();
 	const overviewController = useStudioMcpOverviewController();
 	const controls = useStudioMcpControlsController({
 		section,
@@ -58,19 +55,23 @@ const StudioMcpContent = ({ section }: { readonly section: StudioMcpSections.Id 
 					<StudioSectionBar
 						help={
 							<StudioPageHelp
-								content={<Mx label="Studio MCP help" />}
-								title={<Tx label="Studio MCP" />}
+								content={
+									<Markdown>
+										{
+											"MCP lets Codex and other AI tools read and edit the project currently open in Serakki.\n\nStart **Local MCP** and copy its address into Codex. The endpoint uses the application's launch port and runs without authentication.\n\nYou can expose it through an HTTP tunnel started separately in your terminal. Serakki does not configure or manage that tunnel.\n"
+										}
+									</Markdown>
+								}
+								title="Studio MCP"
 							/>
 						}
 					>
 						{StudioMcpSections.map((candidate) => (
 							<Tooltip
 								key={candidate.id}
-								content={`${translator.textFn(candidate.label)} · ${formatForDisplay(
-									{
-										key: candidate.shortcut,
-									},
-								)}`}
+								content={`${candidate.label} · ${formatForDisplay({
+									key: candidate.shortcut,
+								})}`}
 								placement="bottom"
 							>
 								<LinkButtonLink
@@ -90,7 +91,7 @@ const StudioMcpContent = ({ section }: { readonly section: StudioMcpSections.Id 
 									className={sectionLinkClassName}
 								>
 									<ShortcutLabel
-										label={translator.textFn(candidate.label)}
+										label={candidate.label}
 										shortcut={candidate.shortcut}
 									/>
 								</LinkButtonLink>
@@ -107,9 +108,7 @@ const StudioMcpContent = ({ section }: { readonly section: StudioMcpSections.Id 
 						/>
 					)}
 					{overview === undefined ? (
-						<StudioMcpStatus
-							message={translator.textFn("Loading MCP settings\u2026")}
-						/>
+						<StudioMcpStatus message="Loading MCP settings…" />
 					) : (
 						<StudioMcpServer
 							startingLocal={overviewController.startingLocal}

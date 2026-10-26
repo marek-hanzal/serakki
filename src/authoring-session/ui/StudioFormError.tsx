@@ -5,7 +5,6 @@ import { useStudioProjectRefreshController } from "~/authoring-session/ui/useStu
 import { ProjectRepositoryError } from "~/project-authoring/error/ProjectRepositoryError";
 import { Button } from "~/ui/ui/Button";
 import { Tooltip } from "~/ui/ui/Tooltip";
-import { Tx } from "~/translation/ui/Tx";
 
 const ProjectConflictRecovery = () => {
 	const project = useStudioProject();
@@ -16,7 +15,7 @@ const ProjectConflictRecovery = () => {
 	return (
 		<>
 			<div className="min-w-0 flex-1">
-				<Tx label="The project changed. Refresh and try again." />
+				The project changed. Refresh and try again.
 				{refresh.error === undefined ? null : <p className="mt-2">{refresh.tooltip}</p>}
 			</div>
 			<Tooltip content={refresh.tooltip}>

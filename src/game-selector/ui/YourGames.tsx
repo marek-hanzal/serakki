@@ -1,3 +1,4 @@
+import { Markdown } from "~/ui/ui/Markdown";
 import { useMatchRoute } from "@tanstack/react-router";
 import {
 	FileJson2,
@@ -24,9 +25,7 @@ import { Scrollable } from "~/ui/ui/Scrollable";
 import { LauncherPageLayout } from "~/launcher/ui/LauncherPageLayout";
 import { ProjectCreateDialog } from "~/project-authoring/ui/ProjectCreateDialog";
 import { useProjectCatalogActions } from "~/project-authoring/ui/useProjectCatalogActions";
-import { Mx } from "~/translation/ui/Mx";
 import { Status } from "~/ui/ui/Status";
-import { Tx } from "~/translation/ui/Tx";
 import { useYourGamesCollectionController } from "~/game-selector/ui/useYourGamesCollectionController";
 
 const GameCatalogPanel = ({
@@ -68,7 +67,7 @@ const GameCatalogPanel = ({
 				) : (
 					<PackageOpen className="size-5" />
 				)}
-				<Tx label={collection === "projects" ? "Studio projects" : "My Games"} />
+				{collection === "projects" ? "Studio projects" : "My Games"}
 				<span className="text-xs text-subtle">{collection === "projects" ? "E" : "G"}</span>
 				<ArrowUp className="size-4" />
 			</button>
@@ -172,7 +171,7 @@ export const YourGames = () => {
 		<>
 			<header className="mb-5 flex shrink-0 items-center justify-between gap-4">
 				<h1 className="text-2xl font-semibold">
-					<Tx label={collection === "games" ? "My Games" : "Studio projects"} />
+					{collection === "games" ? "My Games" : "Studio projects"}
 				</h1>
 				{collection === "games" || studioAvailable ? (
 					<div className="flex items-center gap-4 text-sm">
@@ -184,7 +183,7 @@ export const YourGames = () => {
 							onClick={controls.refreshFn}
 						>
 							<RefreshCw className="size-4" />
-							<Tx label="Refresh" />
+							Refresh
 						</LinkButton>
 					</div>
 				) : null}
@@ -199,12 +198,12 @@ export const YourGames = () => {
 					)}
 					{projectActions.projectRefreshError === undefined ? null : (
 						<p className="mb-3 text-sm text-danger">
-							<Tx label="Recent projects could not be refreshed." />
+							Recent projects could not be refreshed.
 						</p>
 					)}
 					{projectActions.projectCatalogError === undefined ? null : (
 						<p className="mb-3 text-sm text-danger">
-							<Tx label="Studio projects could not be loaded." />{" "}
+							Studio projects could not be loaded.{" "}
 							{String(projectActions.projectCatalogError)}
 						</p>
 					)}
@@ -216,8 +215,14 @@ export const YourGames = () => {
 					icon={FolderKanban}
 					size="large"
 					variant="flat"
-					title={<Tx label="Available in full Serakki" />}
-					description={<Mx label="My Games Studio description" />}
+					title="Available in full Serakki"
+					description={
+						<Markdown>
+							{
+								"Make your own games, shape their economies, and share them as **Games**.\n"
+							}
+						</Markdown>
+					}
 				/>
 			) : (
 				<Scrollable
@@ -238,8 +243,8 @@ export const YourGames = () => {
 									<CatalogActionCard
 										action="import game"
 										icon={PackageOpen}
-										title={<Tx label="Add a game" />}
-										description={<Tx label="My Games import description" />}
+										title="Add a game"
+										description="Choose a game project folder to play"
 										blocked={blocked}
 										dataUi="YourGamesGameDirectoryImport"
 										onClickFn={controls.uploadFn}
@@ -250,8 +255,8 @@ export const YourGames = () => {
 									<CatalogActionCard
 										action="create project"
 										icon={FilePlus2}
-										title={<Tx label="Make a new game" />}
-										description={<Tx label="My Games create description" />}
+										title="Make a new game"
+										description="Start from scratch and make it yours"
 										blocked={blocked}
 										dataUi="YourGamesProjectCreateOpen"
 										onClickFn={() =>
@@ -262,8 +267,8 @@ export const YourGames = () => {
 										<CatalogActionCard
 											action="open project folder"
 											icon={FileJson2}
-											title={<Tx label="Open your project" />}
-											description={<Tx label="My Games open description" />}
+											title="Open your project"
+											description="Jump back into a game you're making"
 											blocked={blocked}
 											dataUi="YourGamesOpenProjectFolder"
 											onClickFn={controls.importJsonDirectoryFn}
@@ -317,7 +322,7 @@ export const YourGames = () => {
 						disabled={blocked}
 						onClick={actions.requestMainMenuFn}
 					>
-						<Tx label="Back" />
+						Back
 					</BackButton>
 				</footer>
 			</div>

@@ -1,6 +1,5 @@
 import { useStudioEntry } from "~/studio-entry/ui/useStudioEntry";
 import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
-import { useTranslator } from "~/translation/ui/useTranslator";
 import type { ReactNode } from "react";
 
 import { StudioRootCard } from "~/authoring-shell/ui/StudioRootCard";
@@ -46,7 +45,6 @@ export const ProjectGeneralDetail = ({
 }: {
 	readonly project: ProjectPayloadSchema.Type;
 }) => {
-	const translator = useTranslator();
 	const { board } = project.config.meta;
 	const identityRename = useProjectIdentityRenameController({
 		project,
@@ -55,14 +53,14 @@ export const ProjectGeneralDetail = ({
 		<>
 			<div className="grid gap-[var(--ak-viewport-gap)]">
 				<StudioRootCard dataUi="StudioProjectGeneralDetailCard">
-					<DetailSection title={translator.textFn("General")}>
+					<DetailSection title="General">
 						<DetailFacts columns={3}>
 							<DetailFact
-								label={translator.textFn("Title")}
+								label="Title"
 								value={project.config.meta.title}
 							/>
 							<DetailFact
-								label={translator.textFn("Project ID")}
+								label="Project ID"
 								value={
 									<span className="flex min-w-0 flex-wrap items-center gap-2">
 										<code className="break-all">{project.projectId}</code>
@@ -70,13 +68,13 @@ export const ProjectGeneralDetail = ({
 											data-action="rename project"
 											onClick={identityRename.openFn}
 										>
-											{translator.textFn("Rename")}
+											Rename
 										</LinkButton>
 									</span>
 								}
 							/>
 							<DetailFact
-								label={translator.textFn("Board")}
+								label="Board"
 								value={
 									<ProjectSectionValueLink
 										projectId={project.projectId}
@@ -88,10 +86,10 @@ export const ProjectGeneralDetail = ({
 								}
 							/>
 							<DetailFact
-								label={translator.textFn("Preview icon")}
+								label="Preview icon"
 								value={
 									project.config.resources.icon === undefined ? (
-										translator.textFn("No artwork selected")
+										"No artwork selected"
 									) : (
 										<StudioResourceThumbnail
 											resourceUid={project.config.resources.icon}

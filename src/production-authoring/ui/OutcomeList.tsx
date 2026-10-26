@@ -1,6 +1,7 @@
+import { Markdown } from "~/ui/ui/Markdown";
 import type { ProductionDraft } from "~/production-authoring/type/ProductionDraft";
 import { editStudioCollectionFn } from "~/studio-control/fn/editStudioCollectionFn";
-import type { createTranslatorFn } from "~/translation/fn/createTranslatorFn";
+
 import {
 	DoorOpen,
 	Footprints,
@@ -23,21 +24,17 @@ import { DraftDefaults } from "~/production-authoring/ui/DraftDefaults";
 import { readOutcomePresentationFn } from "~/production-authoring/fn/readOutcomePresentationFn";
 import { OutcomeFields } from "~/production-authoring/ui/OutcomeFields";
 import { OutcomeOption } from "~/production-authoring/ui/OutcomeOption";
-import { Mx } from "~/translation/ui/Mx";
+
 import type { ActionMenuOption } from "~/ui/type/ActionMenuOption";
-import { useTranslator } from "~/translation/ui/useTranslator";
 
 const readOutcomeAddOptionsFn = (
-	translator: createTranslatorFn.Translator,
 	inventoryTemplateUid: string | undefined,
 	onSelectFn: (outcome: ProductionDraft.Outcome) => void,
 ): readonly ActionMenuOption[] => [
 	{
 		id: "move",
-		label: translator.textFn("Move"),
-		description: translator.textFn(
-			"Move this item to a random nearby cell, merging with eligible occupants.",
-		),
+		label: "Move",
+		description: "Move this item to a random nearby cell, merging with eligible occupants.",
 		icon: <Footprints className="size-5" />,
 		onSelectFn: () =>
 			onSelectFn({
@@ -48,15 +45,15 @@ const readOutcomeAddOptionsFn = (
 	},
 	{
 		id: "drop-local",
-		label: translator.textFn("Drop - Local"),
-		description: translator.textFn("Place items in nearby empty cells beside the producer."),
+		label: "Drop - Local",
+		description: "Place items in nearby empty cells beside the producer.",
 		icon: <MapPin className="size-5" />,
 		onSelectFn: () => onSelectFn(structuredClone(DraftDefaults.itemOutcome)),
 	},
 	{
 		id: "drop-random",
-		label: translator.textFn("Drop - Random"),
-		description: translator.textFn("Place items near random cells on the current Board."),
+		label: "Drop - Random",
+		description: "Place items near random cells on the current Board.",
 		icon: <Shuffle className="size-5" />,
 		onSelectFn: () =>
 			onSelectFn({
@@ -66,8 +63,8 @@ const readOutcomeAddOptionsFn = (
 	},
 	{
 		id: "space",
-		label: translator.textFn("Space"),
-		description: translator.textFn("Move to an exact space number."),
+		label: "Space",
+		description: "Move to an exact space number.",
 		icon: <DoorOpen className="size-5" />,
 		onSelectFn: () =>
 			onSelectFn({
@@ -78,10 +75,8 @@ const readOutcomeAddOptionsFn = (
 	},
 	{
 		id: "space-previous",
-		label: translator.textFn("Previous Space"),
-		description: translator.textFn(
-			"Return to the last space left. Without history, this outcome does nothing.",
-		),
+		label: "Previous Space",
+		description: "Return to the last space left. Without history, this outcome does nothing.",
 		icon: <History className="size-5" />,
 		onSelectFn: () =>
 			onSelectFn({
@@ -92,10 +87,9 @@ const readOutcomeAddOptionsFn = (
 	},
 	{
 		id: "space-inventory",
-		label: translator.textFn("Inventory"),
-		description: translator.textFn(
+		label: "Inventory",
+		description:
 			"Open this item's Inventory, an item-owned Space initialized from a template on first use.",
-		),
 		icon: <Sparkles className="size-5" />,
 		onSelectFn: () =>
 			onSelectFn({
@@ -109,10 +103,9 @@ const readOutcomeAddOptionsFn = (
 	},
 	{
 		id: "template",
-		label: translator.textFn("Template"),
-		description: translator.textFn(
+		label: "Template",
+		description:
 			"Replaces the outcome origin space with this template, or an explicit target space when configured.",
-		),
 		icon: <PanelsTopLeft className="size-5" />,
 		onSelectFn: () =>
 			onSelectFn({
@@ -123,10 +116,8 @@ const readOutcomeAddOptionsFn = (
 	},
 	{
 		id: "playlist",
-		label: translator.textFn("Playlist"),
-		description: translator.textFn(
-			"Change the game's background playlist with a smooth crossfade.",
-		),
+		label: "Playlist",
+		description: "Change the game's background playlist with a smooth crossfade.",
 		icon: <ListMusic className="size-5" />,
 		onSelectFn: () =>
 			onSelectFn({
@@ -152,7 +143,7 @@ export const OutcomeList = ({
 	const readItemLabelFn = useStudioItemOptionLabel();
 	const project = useStudioProject();
 	const items = project.config.itemById ?? {};
-	const translator = useTranslator();
+
 	const validationIssues = useFormValidationIssues(value);
 	const invalidOutcomeFocus = useFormValidationFocus(value);
 	const presentations = value.map((outcome) =>
@@ -161,25 +152,21 @@ export const OutcomeList = ({
 			templates: project.config.templates,
 			playlists: project.config.music?.playlists,
 			readItemLabelFn,
-			translator,
 		}),
 	);
 	const onEditFn = (edit: editStudioCollectionFn.Edit<ProductionDraft.Outcome>) =>
 		onChangeFn(editStudioCollectionFn(value, edit));
-	const addOptions = readOutcomeAddOptionsFn(
-		translator,
-		project.config.templates?.[0]?.uid,
-		(outcome) =>
-			onEditFn({
-				type: "append",
-				value: outcome,
-			}),
+	const addOptions = readOutcomeAddOptionsFn(project.config.templates?.[0]?.uid, (outcome) =>
+		onEditFn({
+			type: "append",
+			value: outcome,
+		}),
 	);
 	return (
 		<section className="grid gap-3">
 			<StudioFormSectionDivider
-				description={<Mx label="Outcomes help" />}
-				title={translator.textFn("Outcomes")}
+				description={<Markdown>Outcomes help</Markdown>}
+				title="Outcomes"
 				variant="secondary"
 			/>
 			<StudioCollectionSelector
@@ -189,16 +176,16 @@ export const OutcomeList = ({
 					validationIssues,
 					value.length,
 					1,
-					translator.textFn("Add at least one outcome."),
+					"Add at least one outcome.",
 				)}
 				initialSelectedIndex={initialOutcomeIndex}
 				key={initialOutcomeIndex}
 				itemLabelFn={(index) => {
 					const { label } = presentations[index];
-					return `${translator.textFn("Outcome")} ${index + 1} — ${label}`;
+					return `Outcome ${index + 1} — ${label}`;
 				}}
 				itemSearchTermsFn={(index) => presentations[index].searchTerms}
-				label={translator.textFn("Outcomes")}
+				label="Outcomes"
 				itemMetaFn={(index) => presentations[index].summary}
 				renderItemContentFn={(index, label) => (
 					<OutcomeOption

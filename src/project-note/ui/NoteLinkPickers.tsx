@@ -1,5 +1,3 @@
-import { useTranslator } from "~/translation/ui/useTranslator";
-
 import { StudioItemReferenceControl } from "~/authoring-form/ui/StudioItemReferenceControl";
 import { ResourceReferenceControl } from "~/authoring-form/ui/ResourceReferenceControl";
 import { useNoteLinkPickersController } from "~/project-note/ui/useNoteLinkPickersController";
@@ -14,7 +12,6 @@ export const NoteLinkPickers = ({
 	onItemUidsChangeFn,
 	onResourceUidsChangeFn,
 }: NoteLinkPickersProps) => {
-	const translator = useTranslator();
 	const { includeItemFn, includeResourceFn, addItemFn, addResourceFn } =
 		useNoteLinkPickersController({
 			itemUids,
@@ -33,16 +30,16 @@ export const NoteLinkPickers = ({
 			<StudioItemReferenceControl
 				showSelectedPreview={false}
 				key={`items:${itemUids.length}`}
-				label={translator.textFn("Link item")}
+				label="Link item"
 				value=""
 				includeItemFn={includeItemFn}
 				onChangeFn={addItemFn}
 			/>
 			<ResourceReferenceControl
 				showSelectedPreview={false}
-				emptyLabel={translator.textFn("No resources match this search.")}
+				emptyLabel="No resources match this search."
 				key={`resources:${resourceUids.length}`}
-				label={translator.textFn("Link resource")}
+				label="Link resource"
 				value=""
 				includeResourceFn={includeResourceFn}
 				onChangeFn={addResourceFn}

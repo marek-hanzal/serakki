@@ -2,8 +2,6 @@ import { createClientOnlyFn } from "@tanstack/react-start";
 import { createFileRoute, Outlet } from "@tanstack/react-router";
 import { Effect } from "effect";
 import { Canvas } from "~/ui/ui/Canvas";
-import { TranslationContext } from "~/translation/ui/TranslationContext";
-import { translator } from "~/translation/service/translator";
 import { AccentDataset } from "~/application-settings/ui/AccentDataset";
 import { LauncherStartupHydrator } from "~/launcher/ui/LauncherStartupHydrator";
 import { GraphicsUnavailablePage } from "~/application-shell/ui/GraphicsUnavailablePage";
@@ -43,13 +41,11 @@ export const Route = createFileRoute("/desktop")({
 			className="h-dvh min-h-0"
 			data-ui="DesktopLayout"
 		>
-			<TranslationContext.Provider value={translator}>
-				<AccentDataset />
-				<LauncherStartupHydrator />
-				<Canvas>
-					<Outlet />
-				</Canvas>
-			</TranslationContext.Provider>
+			<AccentDataset />
+			<LauncherStartupHydrator />
+			<Canvas>
+				<Outlet />
+			</Canvas>
 		</div>
 	)),
 	errorComponent: createClientOnlyFn(({ error }) =>

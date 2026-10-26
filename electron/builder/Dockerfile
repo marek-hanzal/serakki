@@ -35,7 +35,7 @@ const lock = JSON.parse(readFileSync('package-lock.json', 'utf8'));
 const packages = new Set([
     'electron-builder', 'tsx',
     '@effect/platform-node', '@tanstack/router-generator',
-    'effect', 'ts-pattern', 'typescript', 'yaml', 'zod',
+    'effect', 'ts-pattern', 'zod',
     'fflate', '@resvg/resvg-wasm', 'koffi',
     ...Object.keys(manifest.dependencies).filter((name) => name.startsWith('@jsquash/')),
 ]);

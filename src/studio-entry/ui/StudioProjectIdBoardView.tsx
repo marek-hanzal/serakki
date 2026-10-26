@@ -1,7 +1,6 @@
+import { Markdown } from "~/ui/ui/Markdown";
 import { createClientOnlyFn } from "@tanstack/react-start";
 import { match } from "ts-pattern";
-import { Mx } from "~/translation/ui/Mx";
-import { Tx } from "~/translation/ui/Tx";
 import { useAtomValue } from "@effect/atom-react";
 import { Outlet } from "@tanstack/react-router";
 import { useSyncExternalStore, type ReactNode } from "react";
@@ -45,7 +44,7 @@ const StudioBoardReady = ({ resource }: { readonly resource: StudioGameResource 
 			<FailureScreen
 				dataUi="StudioBoardStatus"
 				description="An unexpected error stopped the Board. Your project is still open, but this game session cannot continue."
-				title={<Tx label="Studio game stopped" />}
+				title="Studio game stopped"
 			/>
 		);
 	}
@@ -110,14 +109,20 @@ export const StudioProjectIdBoardView = {
 								<FailureScreen
 									dataUi="StudioBoardStatus"
 									description="This project could not be prepared for the Board. Review your changes before trying again."
-									title={<Tx label="Studio game could not synchronize" />}
+									title="Studio game could not synchronize"
 								/>
 							),
 						)
 						.otherwise(() => (
 							<StudioBoardStatus
-								detail={<Mx label="Studio Board preparing description" />}
-								title={<Tx label="Preparing Studio game…" />}
+								detail={
+									<Markdown>
+										{
+											"Starting a fresh game from your **latest saved project**."
+										}
+									</Markdown>
+								}
+								title="Preparing Studio game…"
 							/>
 						))}
 				</section>

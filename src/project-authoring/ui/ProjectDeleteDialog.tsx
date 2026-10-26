@@ -1,5 +1,5 @@
-import { Tx } from "~/translation/ui/Tx";
-import { Mx } from "~/translation/ui/Mx";
+import { Markdown } from "~/ui/ui/Markdown";
+
 import { LoaderCircle, Trash2, X } from "lucide-react";
 
 import type { ProjectDescriptorSchema } from "~/project-authoring/schema/ProjectDescriptorSchema";
@@ -31,22 +31,16 @@ export const ProjectDeleteDialog = ({
 			data-project-ownership={ownership}
 			data-ui="StudioProjectDeleteDialog"
 		>
-			<h2 className="text-lg font-semibold">
-				<Tx label="Remove project?" />
-			</h2>
+			<h2 className="text-lg font-semibold">Remove project?</h2>
 			<p className="mt-2 font-semibold text-foreground">{project.title}</p>
 			<div className="mt-2 text-sm leading-6 text-muted">
-				<Mx
-					label={
-						ownership === "managed"
-							? "Remove managed project help"
-							: "Remove folder project help"
-					}
-				/>
+				<Markdown>
+					{ownership === "managed"
+						? "Permanently deletes this project and **all of its files**.\n\nExport a copy first if you may want it back.\n"
+						: "Removes the project from Recents.\n\n**Its folder and files stay on disk.** You can open it again later.\n"}
+				</Markdown>
 			</div>
-			<p className="mt-2 text-xs text-subtle">
-				<Tx label="Project ID" />: {project.projectId}
-			</p>
+			<p className="mt-2 text-xs text-subtle">Project ID: {project.projectId}</p>
 			{error === undefined ? null : (
 				<p className="mt-3 rounded-lg border border-error-border bg-error-surface p-3 text-sm text-error-foreground">
 					{error instanceof Error ? error.message : String(error)}
@@ -60,7 +54,7 @@ export const ProjectDeleteDialog = ({
 					onClick={onCancelFn}
 				>
 					<X className="size-4" />
-					<Tx label="Cancel" />
+					Cancel
 				</LinkButton>
 				<DangerButton
 					data-action="confirm project deletion"
@@ -75,7 +69,7 @@ export const ProjectDeleteDialog = ({
 					) : (
 						<Trash2 className="size-4" />
 					)}
-					<Tx label="Remove project" />
+					Remove project
 				</DangerButton>
 			</div>
 		</div>

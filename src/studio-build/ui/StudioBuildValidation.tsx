@@ -1,6 +1,4 @@
 import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
-import { useTranslator } from "~/translation/ui/useTranslator";
-import { Tx } from "~/translation/ui/Tx";
 import { StudioRootCard } from "~/authoring-shell/ui/StudioRootCard";
 import type { GameDiagnosticSchema } from "~/game-config-diagnostic/schema/GameDiagnosticSchema";
 
@@ -48,7 +46,6 @@ export const StudioBuildValidation = ({
 	version,
 	onDismissFn,
 }: StudioBuildValidationProps) => {
-	const translator = useTranslator();
 	return (
 		<StudioRootCard
 			className="flex min-h-0 flex-1 flex-col gap-0 overflow-hidden"
@@ -56,18 +53,16 @@ export const StudioBuildValidation = ({
 		>
 			<header className="flex shrink-0 items-start justify-between gap-4">
 				<div className="min-w-0">
-					<h2 className="text-lg font-semibold">
-						<Tx label="Validation findings" />
-					</h2>
+					<h2 className="text-lg font-semibold">Validation findings</h2>
 					<p className="mt-1 text-sm text-muted">
-						<Tx label="Version" />{" "}
+						Version{" "}
 						<strong className="font-semibold text-foreground">v{version}</strong>
 						{" · "}
 						{readValidationSummaryFn(diagnostics, {
-							error: translator.textFn("blocking error"),
-							errors: translator.textFn("blocking errors"),
-							warning: translator.textFn("warning"),
-							warnings: translator.textFn("warnings"),
+							error: "error",
+							errors: "errors",
+							warning: "warning",
+							warnings: "warnings",
 						})}
 					</p>
 				</div>
@@ -78,7 +73,7 @@ export const StudioBuildValidation = ({
 						data-ui="StudioBuildValidationDismiss"
 						onClick={onDismissFn}
 					>
-						<Tx label="Dismiss" />
+						Dismiss
 					</LinkButton>
 				)}
 			</header>

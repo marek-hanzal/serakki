@@ -6,7 +6,6 @@ import viteReact from "@vitejs/plugin-react";
 import { Effect } from "effect";
 import { nitro } from "nitro/vite";
 import { defineConfig } from "vite";
-import { viteYamlPluginFn } from "./src/application-build/plugin/viteYamlPluginFn.ts";
 import { registrationArtworkPlugin } from "./src/application-build/plugin/registrationArtworkPlugin.ts";
 import { compileAccountMailTemplatesFx } from "./src/authentication-mail-build/fx/compileAccountMailTemplatesFx.ts";
 import { markdownHtmlPlugin } from "./src/application-build/plugin/markdownHtmlPlugin.ts";
@@ -76,7 +75,6 @@ export default defineConfig(({ command }) => {
 			},
 		},
 		plugins: [
-			viteYamlPluginFn(),
 			markdownHtmlPlugin,
 			registrationArtworkPlugin,
 			tanstackStart({

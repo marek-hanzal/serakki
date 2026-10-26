@@ -4,7 +4,6 @@ import { afterEach, vi } from "vitest";
 
 import { StudioSearchCombobox } from "~/studio-control/ui/StudioSearchCombobox";
 import type { StudioSearchOption } from "~/studio-control/type/StudioSearchOption";
-import { TranslationTestProvider } from "~test/support/TranslationTestProvider";
 
 Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
 const roots: Array<ReturnType<typeof createRoot>> = [];
@@ -60,11 +59,7 @@ export const mountFn = async (initial: Partial<PickerProps> = {}) => {
 			...props,
 			...next,
 		};
-		root.render(
-			<TranslationTestProvider>
-				<StudioSearchCombobox {...props} />
-			</TranslationTestProvider>,
-		);
+		root.render(<StudioSearchCombobox {...props} />);
 	};
 	await act(async () => renderFn());
 	const input = container.querySelector<HTMLInputElement>('input[type="search"]');

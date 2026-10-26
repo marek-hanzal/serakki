@@ -1,3 +1,4 @@
+import { Markdown } from "~/ui/ui/Markdown";
 import { useStudioEntry } from "~/studio-entry/ui/useStudioEntry";
 import { Pause, Play, Trash2 } from "lucide-react";
 import { StudioAudioPreviewPlayer } from "~/audio-authoring/ui/StudioAudioPreviewPlayer";
@@ -6,11 +7,12 @@ import { LinkButton } from "~/ui/ui/LinkButton";
 import { LinkButtonLink } from "~/ui/ui/LinkButtonLink";
 import { Fact } from "~/ui/ui/Fact";
 import { FactList } from "~/ui/ui/FactList";
-import { useTranslator } from "~/translation/ui/useTranslator";
-import { Mx } from "~/translation/ui/Mx";
 import { StudioInfoTooltip } from "~/studio-control/ui/StudioInfoTooltip";
 import { readDataUiFn } from "~/ui/fn/readDataUiFn";
 import { useStudioMusicSelectionController } from "~/music-authoring/ui/useStudioMusicSelectionController";
+
+const musicHelp =
+	"Choose music to set the mood while the player explores this item's detail. Use **Play** to listen before choosing.\n\nThe music fades in gently and keeps playing while the detail is open. Each repeat starts somewhere different in the track, so it doesn't always sound the same.\n\nWhen the player closes the detail, the previous music picks up where it left off. Opening another item switches to that item's music, or returns to the regular playlist if none is set.\n\nLeave **Music** empty to keep the regular playlist playing.\n";
 
 interface StudioMusicSelectionProps extends useStudioMusicSelectionController.Props {
 	readonly error?: string;
@@ -24,7 +26,6 @@ export const StudioMusicSelection = ({
 }: StudioMusicSelectionProps) => {
 	const studioEntry = useStudioEntry();
 
-	const translator = useTranslator();
 	const {
 		projectId,
 		options,
@@ -53,13 +54,13 @@ export const StudioMusicSelection = ({
 			{onChangeFn === undefined ? (
 				<FactList columns={1}>
 					<Fact
-						label={translator.textFn("Music")}
+						label="Music"
 						labelSuffix={
-							<StudioInfoTooltip content={<Mx label="Item detail music help" />} />
+							<StudioInfoTooltip content={<Markdown>{musicHelp}</Markdown>} />
 						}
 						value={
 							selected === undefined ? (
-								translator.textFn("Global playlist")
+								"Global playlist"
 							) : (
 								<LinkButtonLink
 									data-action={`open music ${selected.uid}`}
@@ -81,10 +82,10 @@ export const StudioMusicSelection = ({
 				<div className="flex items-end gap-2">
 					<div className="min-w-0 flex-1">
 						<StudioSearchCombobox
-							label={translator.textFn("Music")}
-							description={<Mx label="Item detail music help" />}
-							placeholder={translator.textFn("Global playlist")}
-							emptyLabel={translator.textFn("No matching music")}
+							label="Music"
+							description={<Markdown>{musicHelp}</Markdown>}
+							placeholder="Global playlist"
+							emptyLabel="No matching music"
 							displaySelectedLabel
 							value={resourceUid ?? ""}
 							options={options}
@@ -120,7 +121,7 @@ export const StudioMusicSelection = ({
 						<LinkButton
 							data-action="clear music selection"
 							className="grid size-10 shrink-0 place-items-center"
-							title={translator.textFn("Clear")}
+							title="Clear"
 							onClick={clearMusicFn}
 						>
 							<Trash2 className="size-4" />
@@ -133,9 +134,7 @@ export const StudioMusicSelection = ({
 				trackName={selected?.title ?? selected?.uid}
 				disabled={selected === undefined}
 				placeholder={
-					selected === undefined
-						? translator.textFn("Choose a track to listen to it here.")
-						: undefined
+					selected === undefined ? "Choose a track to listen to it here." : undefined
 				}
 				error={preview.playbackError}
 				progress={selected !== undefined && selectedActive ? preview.playbackProgress : 0}

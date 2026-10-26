@@ -110,9 +110,7 @@ vi.mock("~/authentication/fx/createBrowserAuthFx", () => ({
 vi.mock("~/cloud-runtime/layer/CloudRendererLayer", () => ({
 	CloudRendererLayer: () => Layer.empty,
 }));
-vi.mock("~/translation/fx/bootstrapTranslationFx", () => ({
-	bootstrapTranslationFx: () => Effect.void,
-}));
+
 vi.mock("~/application-shell/fx/createDocumentRouteSessionFx", () => ({
 	createDocumentRouteSessionFx: ({ context }: { readonly context: RootContext }) =>
 		Effect.addFinalizer(() => probes.retireRoutesFx ?? Effect.void).pipe(

@@ -17,7 +17,7 @@ import {
 	studioTestConfig,
 	studioTestResources,
 } from "~test/project-authoring/support/studioTestPayload";
-import { TranslationTestProvider } from "~test/support/TranslationTestProvider";
+
 import type { StudioProjectBuildSchema } from "~/studio-build/schema/StudioProjectBuildSchema";
 import { useStudioBuildSaveController } from "~/studio-build/ui/useStudioBuildSaveController";
 import { useStudioBuildInstallController } from "~/studio-build/ui/useStudioBuildInstallController";
@@ -168,9 +168,7 @@ export const mountActionsFn = async (initial = artifact) => {
 			}
 			root.render(
 				<RegistryContext.Provider value={registry}>
-					<TranslationTestProvider>
-						{visible ? <Probe value={value} /> : null}
-					</TranslationTestProvider>
+					<>{visible ? <Probe value={value} /> : null}</>
 				</RegistryContext.Provider>,
 			);
 		});

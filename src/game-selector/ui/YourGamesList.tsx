@@ -1,6 +1,5 @@
 import { MediaImage } from "~/resource-delivery/ui/MediaImage";
 import { match } from "ts-pattern";
-import { Tx } from "~/translation/ui/Tx";
 import type { MouseEvent, ReactNode } from "react";
 import { useGamePreviewController } from "~/game-selector/ui/useGamePreviewController";
 import { AnimatePresence, motion } from "motion/react";
@@ -12,11 +11,10 @@ import { formatVersionFn } from "~/game-version/fn/formatVersionFn";
 import type { ProjectCandidateSchema } from "~/project-authoring/schema/ProjectCandidateSchema";
 import type { GameDirectoryDescriptor } from "~/game-catalog/type/GameDirectoryDescriptor";
 import type { GameDirectoryCatalog } from "~/game-catalog/service/GameDirectoryCatalog";
-import { useTranslator } from "~/translation/ui/useTranslator";
 import { LinkButton } from "~/ui/ui/LinkButton";
 import { LinkButtonLink } from "~/ui/ui/LinkButtonLink";
 
-const formatter = new Intl.DateTimeFormat(undefined, {
+const formatter = new Intl.DateTimeFormat("en", {
 	dateStyle: "medium",
 	timeStyle: "short",
 });
@@ -223,9 +221,7 @@ const GameDirectoryCardContent = ({
 			</div>
 			{directory.overridesBundled ? (
 				<div className="absolute bottom-4 left-4 right-24 z-1 flex flex-col gap-1.5 text-shadow-caption">
-					<p className="text-xs text-accent">
-						<Tx label="User override" />
-					</p>
+					<p className="text-xs text-accent">User override</p>
 				</div>
 			) : null}
 		</CatalogOpenLink>
@@ -237,7 +233,7 @@ const GameDirectoryCardContent = ({
 				onClick={() => onRemoveFn(directory.packageId)}
 			>
 				<Trash2 className="size-4" />
-				<Tx label="Remove" />
+				Remove
 			</LinkButton>
 		) : null}
 	</>
@@ -259,7 +255,6 @@ export const YourGamesList = ({
 	navigation,
 	openingProjectId,
 }: YourGamesListProps) => {
-	const translator = useTranslator();
 	if (state.type === "fatal") throw state.cause;
 	const games =
 		state.type === "ready"
@@ -321,7 +316,7 @@ export const YourGamesList = ({
 					) : null}
 					{state.type === "failed" ? (
 						<p className="col-span-2 text-sm text-danger">
-							<Tx label="Package catalog failed." /> {String(state.error)}
+							Package catalog failed. {String(state.error)}
 						</p>
 					) : null}
 
@@ -432,14 +427,14 @@ export const YourGamesList = ({
 										onClick={() => onOpenProjectFolderFn(candidate.root)}
 									>
 										<FolderOpen className="size-4" />
-										<Tx label="Open folder" />
+										Open folder
 									</LinkButton>
 								)}
 								{onDismissInvalidProjectFn === undefined ? null : (
 									<LinkButton
 										data-action="remove project from recent"
 										disabled={blocked}
-										title={translator.textFn("Remove from Recent")}
+										title="Remove from Recent"
 										onClick={() => onDismissInvalidProjectFn(candidate.root)}
 									>
 										<Trash2 className="size-4" />
@@ -480,9 +475,7 @@ export const YourGamesList = ({
 								<div className="absolute bottom-4 left-4 right-24 z-1 flex flex-col gap-1.5 text-shadow-caption">
 									<ProjectUpdatedAt updatedAtMs={candidate.project.updatedAtMs} />
 									<p className="text-xs text-muted">
-										{candidate.ownership === "managed"
-											? translator.textFn("Managed")
-											: translator.textFn("Custom")}
+										{candidate.ownership === "managed" ? "Managed" : "Custom"}
 									</p>
 								</div>
 							</CatalogOpenLink>
@@ -492,7 +485,7 @@ export const YourGamesList = ({
 									disabled={blocked}
 									className="absolute bottom-4 right-4 z-2"
 									data-ui="YourGamesProjectDelete"
-									title={translator.textFn("Remove project")}
+									title="Remove project"
 									onClick={() => onDeleteProjectFn(candidate)}
 								>
 									<Trash2 className="size-4" />

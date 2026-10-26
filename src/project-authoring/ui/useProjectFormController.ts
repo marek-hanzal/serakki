@@ -5,7 +5,6 @@ import { RendererCommandRuntime } from "~/application-runtime/atom/RendererComma
 import { readStudioProjectSourceFx } from "~/authoring-session/fx/readStudioProjectSourceFx";
 import { isStudioWriteConflictFn } from "~/authoring-session/fn/isStudioWriteConflictFn";
 import { readStudioFormIssuesFn } from "~/studio-control/fn/readStudioFormIssuesFn";
-import { useTranslator } from "~/translation/ui/useTranslator";
 import { useAtomSet, useAtomValue } from "@effect/atom-react";
 import { revalidateLogic, useStore } from "@tanstack/react-form";
 import * as Atom from "effect/reactivity/Atom";
@@ -44,16 +43,15 @@ const ProjectFormPathLabelBySegment = {
 const readProjectFormValidationLocationFn = (
 	path: ReadonlyArray<PropertyKey>,
 	values: ProjectFormSchema.Type,
-	textFn: (key: string) => string,
 ) => {
 	const [head, second, third] = path;
 	if (head === "avatars" && typeof second === "string") return second;
 	if (head === "start" && second === "spaces" && typeof third === "number") {
 		const entry = values.start.spaces[third];
-		return entry === undefined ? textFn("Board") : `${textFn("Space")} · ${entry.space}`;
+		return entry === undefined ? "Board" : `Space · ${entry.space}`;
 	}
 	if (head === "templates" && typeof second === "number")
-		return values.templates[second]?.title ?? textFn("Templates");
+		return values.templates[second]?.title ?? "Templates";
 
 	const labels = path.flatMap((segment) => {
 		if (typeof segment !== "string") return [];
@@ -61,10 +59,10 @@ const readProjectFormValidationLocationFn = (
 		return typeof label !== "string"
 			? []
 			: [
-					textFn(label),
+					label,
 				];
 	});
-	return labels.length === 0 ? textFn("Project") : labels.join(" → ");
+	return labels.length === 0 ? "Project" : labels.join(" → ");
 };
 
 const createSaveProjectConfigCommandAtomFn = (projectId: string) =>
@@ -96,7 +94,6 @@ export const useProjectFormController = ({
 	const studioEntry = useStudioEntry();
 	const navigation = useStudioShellNavigation();
 
-	const translator = useTranslator();
 	const project = useStudioProject();
 	const rootRef = useRef<HTMLElement>(null);
 	const canonicalValues = useMemo(
@@ -409,7 +406,7 @@ export const useProjectFormController = ({
 		(isStudioWriteConflictFn(commandError) ? undefined : commandError) ??
 		(firstValidationIssue === undefined
 			? undefined
-			: `${readProjectFormValidationLocationFn(firstValidationIssue.path, currentValues, translator.textFn)}: ${firstValidationIssue.message}`);
+			: `${readProjectFormValidationLocationFn(firstValidationIssue.path, currentValues)}: ${firstValidationIssue.message}`);
 	return useMemo(
 		() => ({
 			boardReveal: boardReveal?.form === form ? boardReveal : undefined,

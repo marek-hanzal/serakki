@@ -3,7 +3,6 @@ import type { useStudioSelectController } from "~/studio-control/ui/useStudioSel
 import { readItemChainQueryFn } from "~/graph/fn/readItemChainQueryFn";
 import { useStudioGraphQuery } from "~/graph/ui/useStudioGraphQuery";
 import { type StudioGraphQueryState } from "~/graph/type/StudioGraphQueryState";
-import { useTranslator } from "~/translation/ui/useTranslator";
 
 export namespace useItemChainController {
 	export interface Props {
@@ -21,7 +20,6 @@ export namespace useItemChainController {
 export const useItemChainController = ({
 	itemUid,
 }: useItemChainController.Props): useItemChainController.Output => {
-	const translator = useTranslator();
 	const [depth, setDepthFn] = useState("5");
 	const query = useMemo(
 		() => readItemChainQueryFn(itemUid, Number(depth)),
@@ -39,7 +37,7 @@ export const useItemChainController = ({
 			},
 			(_, index) => ({
 				value: String(index + 1),
-				label: `${translator.textFn("Depth")} ${index + 1}`,
+				label: `Depth ${index + 1}`,
 			}),
 		),
 		state,

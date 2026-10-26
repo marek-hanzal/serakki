@@ -1,5 +1,4 @@
 import { useStudioEntry } from "~/studio-entry/ui/useStudioEntry";
-import { Tx } from "~/translation/ui/Tx";
 import { Link } from "@tanstack/react-router";
 import { Trash2 } from "lucide-react";
 
@@ -33,9 +32,7 @@ export const NoteItemLinks = ({
 			className="grid min-w-0 gap-3"
 			data-ui="StudioNoteItemLinks"
 		>
-			<span className="text-sm font-semibold">
-				<Tx label="Items" />:
-			</span>
+			<span className="text-sm font-semibold">Items:</span>
 			<div className="flex flex-wrap gap-2">
 				{itemUids.map((itemUid) => {
 					const item = items.find((candidate) => candidate.uid === itemUid);
@@ -49,7 +46,7 @@ export const NoteItemLinks = ({
 									className="px-2 text-sm text-muted"
 									data-ui="StudioNoteMissingItem"
 								>
-									<Tx label="Unavailable item" /> · {itemUid}
+									Unavailable item · {itemUid}
 								</span>
 							) : (
 								<Link

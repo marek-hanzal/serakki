@@ -1,3 +1,4 @@
+import { Markdown } from "~/ui/ui/Markdown";
 import { createId } from "@paralleldrive/cuid2";
 import { useStore } from "@tanstack/react-form";
 import { createLineFn } from "~/production-authoring/fn/createLineFn";
@@ -10,8 +11,7 @@ import { StudioFormSection } from "~/studio-control/ui/StudioFormSection";
 import { readCapabilityRelatedTermsFn } from "~/item-authoring/fn/readCapabilityRelatedTermsFn";
 import { useFormSession } from "~/item-authoring/ui/useFormSession";
 import { useFormValidationFocus } from "~/item-authoring/ui/useFormValidationFocus";
-import { Mx } from "~/translation/ui/Mx";
-import { useTranslator } from "~/translation/ui/useTranslator";
+
 import { readLineSectionFn } from "~/item-authoring/fn/readLineSectionFn";
 
 const LineSections = {
@@ -46,7 +46,7 @@ export const ProductionLinesSection = ({
 	readonly kind: "manual" | "lifetime" | "interval" | "units";
 }) => {
 	const { form, project, productionLineUid } = useFormSession();
-	const translator = useTranslator();
+
 	const allLines = useStore(form.store, (state) => state.values.lines) ?? [];
 	const invalidLineFocus = useFormValidationFocus(allLines);
 	const section = LineSections[kind];
@@ -59,16 +59,37 @@ export const ProductionLinesSection = ({
 	);
 	const lines = indices.map((index) => allLines[index]);
 	const title = {
-		manual: translator.textFn("Product lines"),
-		interval: translator.textFn("Interval lines"),
-		lifetime: translator.textFn("Lifetime lines"),
-		units: translator.textFn("Unit lines"),
+		manual: "Production lines",
+		interval: "Interval lines",
+		lifetime: "Lifetime lines",
+		units: "Unit lines",
 	}[kind];
 	const description = {
-		manual: <Mx label="Product lines help" />,
-		interval: <Mx label="Interval lines help" />,
-		lifetime: <Mx label="Lifetime lines help" />,
-		units: <Mx label="Unit lines help" />,
+		manual: (
+			<Markdown>
+				{
+					"Each line is one job this item can perform, with its own time, requirements, rules and output. Its UID is assigned automatically and stays the same when you rename or reorder it. Duplicating a line or copying Production creates fresh UIDs.\n\nThe first line enables Production and removes Action. Removing every line disables Production.\n"
+				}
+			</Markdown>
+		),
+		interval: (
+			<Markdown>
+				Lines selected by weight on each eligible Interval pulse. The plus button creates an
+				Interval line directly.
+			</Markdown>
+		),
+		lifetime: (
+			<Markdown>
+				Lines selected by weight when this item's Lifetime expires. The plus button creates
+				a Lifetime line directly.
+			</Markdown>
+		),
+		units: (
+			<Markdown>
+				Lines selected by weight when this item's Units run out. The plus button creates a
+				Unit line directly.
+			</Markdown>
+		),
 	}[kind];
 	const addLineFn = () => {
 		const currentLines = form.state.values.lines ?? [];
@@ -104,8 +125,7 @@ export const ProductionLinesSection = ({
 						dataUi={section.dataUi}
 						count={lines.length}
 						itemLabelFn={(index) =>
-							lines[index].title ||
-							`${translator.textFn("Production line")} ${index + 1}`
+							lines[index].title || `Production line ${index + 1}`
 						}
 						itemSearchTermsFn={(index) => [
 							lines[index].uid,

@@ -1,3 +1,4 @@
+import { Markdown } from "~/ui/ui/Markdown";
 import { RulesDetail } from "~/item-authoring/ui/RulesDetail";
 import { Hourglass } from "lucide-react";
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
@@ -7,12 +8,9 @@ import { DetailFacts } from "~/item-authoring/ui/DetailFacts";
 import { ProductionDetail } from "~/item-authoring/ui/ProductionDetail";
 import { formatDurationFn } from "~/ui/fn/formatDurationFn";
 import { DisabledCapabilityDetail } from "~/item-authoring/ui/DisabledCapabilityDetail";
-import { useTranslator } from "~/translation/ui/useTranslator";
-import { Mx } from "~/translation/ui/Mx";
 
 /** Presents authored lifetime timing, rules and owned lines. */
 export const LifetimeDetail = ({ item }: { readonly item: ItemSchema.Type }) => {
-	const translator = useTranslator();
 	const timer = item.lifetime;
 	return (
 		<div
@@ -24,10 +22,10 @@ export const LifetimeDetail = ({ item }: { readonly item: ItemSchema.Type }) => 
 					<DisabledCapabilityDetail
 						capability="lifetime"
 						itemUid={item.uid}
-						actionLabel={translator.textFn("Enable")}
+						actionLabel="Enable"
 						icon={Hourglass}
-						title={translator.textFn("No Lifetime configured")}
-						summary={translator.textFn("Item lifetime empty title")}
+						title="No Lifetime configured"
+						summary="Give this item a finite Lifetime."
 						size="large"
 					/>
 				</StudioRootCard>
@@ -35,14 +33,24 @@ export const LifetimeDetail = ({ item }: { readonly item: ItemSchema.Type }) => 
 				<StudioRootCard dataUi="StudioLifetimeScheduleCard">
 					<DetailFacts>
 						<DetailFact
-							label={translator.textFn("Lifetime")}
-							description={<Mx label="Authored Lifetime summary help" />}
+							label="Lifetime"
+							description={
+								<Markdown>
+									Time before this item ends. Its rules can pause the countdown
+									independently of Interval.
+								</Markdown>
+							}
 							value={formatDurationFn(timer.durationMs)}
 						/>
 						<DetailFact
-							label={translator.textFn("Timer")}
-							description={<Mx label="Lifetime status help" />}
-							value={translator.textFn(timer.enable ? "Enabled" : "Disabled")}
+							label="Timer"
+							description={
+								<Markdown>
+									Initial Lifetime status. Its own rules can enable or disable it
+									during play.
+								</Markdown>
+							}
+							value={timer.enable ? "Enabled" : "Disabled"}
 						/>
 					</DetailFacts>
 					<RulesDetail rules={timer.rules} />

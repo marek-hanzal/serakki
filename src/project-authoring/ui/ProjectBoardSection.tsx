@@ -1,5 +1,4 @@
 import { AuthoredSpaceSchema } from "~/space/schema/AuthoredSpaceSchema";
-import { useTranslator } from "~/translation/ui/useTranslator";
 import { BoardGrid } from "~/board-authoring/ui/BoardGrid";
 import { useProjectBoardController } from "~/project-authoring/ui/useProjectBoardController";
 import { TemplateSelector } from "~/template-authoring/ui/TemplateSelector";
@@ -10,7 +9,6 @@ import { PanelsTopLeft } from "lucide-react";
 interface ProjectBoardSectionProps extends useProjectBoardController.Props {}
 
 export const ProjectBoardSection = (props: ProjectBoardSectionProps) => {
-	const translator = useTranslator();
 	const {
 		selectedSpace,
 		templateUid,
@@ -28,7 +26,7 @@ export const ProjectBoardSection = (props: ProjectBoardSectionProps) => {
 		>
 			<div className="grid grid-cols-2 items-start gap-4">
 				<StudioNumberControl
-					label={translator.textFn("Space")}
+					label="Space"
 					min={0}
 					max={AuthoredSpaceSchema.maxValue ?? undefined}
 					value={selectedSpace}
@@ -45,10 +43,8 @@ export const ProjectBoardSection = (props: ProjectBoardSectionProps) => {
 				<Status
 					icon={PanelsTopLeft}
 					variant="flat"
-					title={translator.textFn("No template selected")}
-					description={translator.textFn(
-						"Select a template for this Space. Unassigned spaces start empty.",
-					)}
+					title="No template selected"
+					description="Select a template for this Space. Unassigned spaces start empty."
 				/>
 			) : (
 				<BoardGrid

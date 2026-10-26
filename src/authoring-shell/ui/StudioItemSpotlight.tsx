@@ -1,5 +1,3 @@
-import { useTranslator } from "~/translation/ui/useTranslator";
-import { Tx } from "~/translation/ui/Tx";
 import { StudioItemSearchThumbnail } from "~/authoring-form/ui/StudioItemSearchThumbnail";
 import type { useStudioItemSpotlightController } from "~/authoring-shell/ui/useStudioItemSpotlightController";
 import { ItemSpotlight } from "~/ui/ui/ItemSpotlight";
@@ -14,15 +12,12 @@ export const StudioItemSpotlight = ({
 	selectItemFn,
 	searchFn,
 }: StudioItemSpotlightProps) => {
-	const translator = useTranslator();
 	return (
 		<ItemSpotlight
 			dataUi="StudioItemSpotlight"
-			emptyMessage={translator.textFn("No items match this search.")}
+			emptyMessage="No items match this search."
 			footer={
-				<p className="text-center text-xs text-muted">
-					<Tx label="Item search shortcuts" />
-				</p>
+				<p className="text-center text-xs text-muted">↑↓ Select · Enter Open · Esc Close</p>
 			}
 			onCloseFn={closeFn}
 			onSelectItemFn={selectItemFn}
@@ -37,7 +32,7 @@ export const StudioItemSpotlight = ({
 				keywordTerms: option.keywordTerms,
 			}))}
 			placement="viewport"
-			placeholder={translator.textFn("Search item title, ID or type\u2026")}
+			placeholder="Search item title, ID or type…"
 		/>
 	);
 };

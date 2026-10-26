@@ -39,7 +39,6 @@ import { GameDirectoryCatalogOwnerAtom } from "~/game-catalog/atom/GameDirectory
 import { YourGames } from "~/game-selector/ui/YourGames";
 import { Route as StudioProjectRoute } from "~/@routes/desktop/studio/$projectId";
 import { Route as LoadGameRoute } from "~/@routes/desktop/action/load-game/$packageId";
-import { TranslationTestProvider } from "~test/support/TranslationTestProvider";
 
 Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
 
@@ -190,15 +189,11 @@ export const renderGameDirectorySelector = async ({
 			),
 		component: () =>
 			createElement(
-				TranslationTestProvider,
-				undefined,
-				createElement(
-					RegistryContext.Provider,
-					{
-						value: registry,
-					},
-					createElement(SelectorFailureBoundary, null, createElement(YourGames)),
-				),
+				RegistryContext.Provider,
+				{
+					value: registry,
+				},
+				createElement(SelectorFailureBoundary, null, createElement(YourGames)),
 			),
 	});
 	const mainMenuRoute = createRoute({

@@ -33,7 +33,6 @@ import { StudioArtworkSectionHelp } from "~/artwork-authoring/ui/StudioArtworkSe
 import { DeleteSection } from "~/item-authoring/ui/DeleteSection";
 import { Detail } from "~/item-authoring/ui/Detail";
 
-import { TranslationTestProvider } from "~test/support/TranslationTestProvider";
 import {
 	studioTestPayload,
 	studioTestResources,
@@ -216,17 +215,15 @@ it.each([
 		await act(async () =>
 			root.render(
 				<RegistryContext.Provider value={RendererAtomRegistry}>
-					<TranslationTestProvider>
-						<StudioHostNavigationProvider
-							value={{
-								leaveFn: async () => {
-									throw new Error("Unexpected host exit.");
-								},
-							}}
-						>
-							<RouterProvider router={router} />
-						</StudioHostNavigationProvider>
-					</TranslationTestProvider>
+					<StudioHostNavigationProvider
+						value={{
+							leaveFn: async () => {
+								throw new Error("Unexpected host exit.");
+							},
+						}}
+					>
+						<RouterProvider router={router} />
+					</StudioHostNavigationProvider>
 				</RegistryContext.Provider>,
 			),
 		);

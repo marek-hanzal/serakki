@@ -3,7 +3,6 @@ import { useLayoutEffect, useMemo } from "react";
 import { match } from "ts-pattern";
 import { useStudioShellNavigation } from "~/authoring-shell/ui/useStudioShellNavigation";
 import { useStudioEntry } from "~/studio-entry/ui/useStudioEntry";
-import { useTranslator } from "~/translation/ui/useTranslator";
 import { useSectionShortcuts } from "~/ui/ui/useSectionShortcuts";
 
 export namespace useTemplateSectionBarController {
@@ -51,7 +50,6 @@ export const useTemplateSectionBarController = (
 ): useTemplateSectionBarController.Output => {
 	const studioEntry = useStudioEntry();
 	const { projectId, destination } = props;
-	const translator = useTranslator();
 	const router = useRouter();
 	const shellNavigation = useStudioShellNavigation();
 	const owner = useMemo(
@@ -78,19 +76,19 @@ export const useTemplateSectionBarController = (
 	const options = [
 		{
 			value: "general",
-			label: translator.textFn("General"),
+			label: "General",
 			shortcut: "g",
 		},
 		{
 			value: "board",
-			label: translator.textFn("Board"),
+			label: "Board",
 			shortcut: "b",
 		},
 		...(destination === "detail"
 			? [
 					{
 						value: "delete",
-						label: translator.textFn("Delete"),
+						label: "Delete",
 						shortcut: "d",
 					},
 				]

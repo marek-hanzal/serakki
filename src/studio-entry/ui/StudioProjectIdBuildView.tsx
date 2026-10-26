@@ -1,3 +1,4 @@
+import { Markdown } from "~/ui/ui/Markdown";
 import { createClientOnlyFn } from "@tanstack/react-start";
 import { AnimatePresence, motion } from "motion/react";
 import { useStudioEntry } from "~/studio-entry/ui/useStudioEntry";
@@ -13,8 +14,6 @@ import { StudioSectionPage } from "~/authoring-shell/ui/StudioSectionPage";
 import { StudioBuildStatus } from "~/studio-build/ui/StudioBuildStatus";
 import { StudioBuildValidation } from "~/studio-build/ui/StudioBuildValidation";
 import { useStudioBuildController } from "~/studio-build/ui/useStudioBuildController";
-import { Mx } from "~/translation/ui/Mx";
-import { Tx } from "~/translation/ui/Tx";
 import { LinkButton } from "~/ui/ui/LinkButton";
 import { PrimaryButton } from "~/ui/ui/PrimaryButton";
 import { formatByteSizeFn } from "~/ui/fn/formatByteSizeFn";
@@ -56,7 +55,7 @@ const StudioBuildContent = () => {
 								onClick={controller.installArtifactFn}
 							>
 								<PackagePlus className="size-4" />
-								<Tx label="Install" />
+								Install
 							</PrimaryButton>
 						) : null}
 						{
@@ -69,7 +68,7 @@ const StudioBuildContent = () => {
 								onClick={controller.saveArtifactFn}
 							>
 								<Download className="size-4" />
-								<Tx label="Save as…" />
+								Save as…
 							</LinkButton>
 						}
 					</>
@@ -86,12 +85,12 @@ const StudioBuildContent = () => {
 					onClick={controller.resetFn}
 				>
 					<RotateCcw className="size-4" />
-					<Tx label="Reset" />
+					Reset
 				</LinkButton>
 			</div>
 			{controller.installedPackageId === undefined ? null : (
 				<p className="text-sm text-success">
-					<Tx label="Installed as" /> <strong>{controller.installedPackageId}</strong>.
+					Installed as <strong>{controller.installedPackageId}</strong>.
 				</p>
 			)}
 			{controller.saveError === undefined ? null : (
@@ -109,8 +108,14 @@ const StudioBuildContent = () => {
 				<StudioSectionNavigation
 					action={
 						<StudioPageHelp
-							content={<Mx label="Build help" />}
-							title={<Tx label="Build" />}
+							content={
+								<Markdown>
+									{
+										"Build checks the saved project and creates a playable game folder.\n\n1. Choose **Major**, **Minor** and an optional **Suffix**.\n2. Fix any errors that link back into the Studio.\n3. Use **Install** to make the game available in the launcher, or **Save as…** to save it to another folder. Install is hidden while a game with the same ID is available; later Builds update the project’s build folder directly. **Reset** clears the result and brings back the version controls. The **Export** workspace saves an editable Studio project.\n\nIncrease **Major** only when older saves should stop working. Build settings do not change the live Studio Board.\n"
+									}
+								</Markdown>
+							}
+							title="Build"
 						/>
 					}
 					leading={
@@ -122,11 +127,7 @@ const StudioBuildContent = () => {
 							to="./items/list"
 						/>
 					}
-					title={
-						<h1 className="text-xl font-semibold">
-							<Tx label="Build" />
-						</h1>
-					}
+					title={<h1 className="text-xl font-semibold">Build</h1>}
 				/>
 			}
 		>
@@ -213,12 +214,10 @@ const StudioBuildContent = () => {
 				</AnimatePresence>
 				<DirectorySaveFeedback
 					state={controller.saveState}
-					title={<Tx label="Saving your game…" />}
-					successTitle={<Tx label="Saved. Now go show off." />}
+					title="Saving your game…"
+					successTitle="Saved. Now go show off."
 					successPending={controller.installPending}
-					successDescription={
-						<Tx label="Your game is in the folder you picked, ready to play and share. Send it to a friend, put it through its paces, or just admire your handiwork. We won’t judge." />
-					}
+					successDescription="Your game is in the folder you picked, ready to play and share. Send it to a friend, put it through its paces, or just admire your handiwork. We won’t judge."
 					onCancelFn={controller.cancelSaveFn}
 					onCloseFn={controller.closeSaveFn}
 				/>

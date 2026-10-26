@@ -11,7 +11,6 @@ import { createStudioUnsavedChangesOwnerFx } from "~/authoring-session/fx/create
 import { StudioUnsavedChangesOwnerAtom } from "~/authoring-session/atom/StudioUnsavedChangesOwnerAtom";
 import { StudioUnsavedChangesDialog } from "~/authoring-shell/ui/StudioUnsavedChangesDialog";
 import type { useStudioUnsavedChangesDialogController } from "~/authoring-shell/ui/useStudioUnsavedChangesDialogController";
-import { TranslationTestProvider } from "~test/support/TranslationTestProvider";
 
 const observed = vi.hoisted<{
 	current?: useStudioUnsavedChangesDialogController.Output;
@@ -73,9 +72,7 @@ const mountFn = async () => {
 	await act(async () =>
 		root.render(
 			<RegistryContext.Provider value={registry}>
-				<TranslationTestProvider>
-					<StudioUnsavedChangesDialog />
-				</TranslationTestProvider>
+				<StudioUnsavedChangesDialog />
 			</RegistryContext.Provider>,
 		),
 	);

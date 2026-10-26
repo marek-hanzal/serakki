@@ -12,7 +12,6 @@ import { useStudioItemOptionLabel } from "~/authoring-form/ui/useStudioItemOptio
 import { useFormValidationFocus } from "~/item-authoring/ui/useFormValidationFocus";
 import { useFormValidationIssues } from "~/item-authoring/ui/useFormValidationIssues";
 import { readRequiredStudioCollectionErrorFn } from "~/studio-control/fn/readRequiredStudioCollectionErrorFn";
-import { useTranslator } from "~/translation/ui/useTranslator";
 
 /** Removing the last set removes the optional outcome table from its owner. */
 const editOutcomeSetsFn = (
@@ -41,7 +40,7 @@ interface OutcomeControlProps {
 /** Edits weighted outcome sets through their concrete RollSet domain. */
 export const OutcomeControl = ({ onChangeFn, value }: OutcomeControlProps) => {
 	const project = useStudioProject();
-	const translator = useTranslator();
+
 	const { outcomeSetIndex, outcomeRollIndex, outcomeIndex, ruleIndex, whenIndex } =
 		useFormSession();
 	const readItemLabelFn = useStudioItemOptionLabel();
@@ -54,7 +53,6 @@ export const OutcomeControl = ({ onChangeFn, value }: OutcomeControlProps) => {
 			templates: project.config.templates,
 			playlists: project.config.music?.playlists,
 			readItemLabelFn,
-			translator,
 		}),
 	);
 	const onEditFn = (edit: editStudioCollectionFn.Edit<ProductionDraft.RollSet>) =>
@@ -68,13 +66,13 @@ export const OutcomeControl = ({ onChangeFn, value }: OutcomeControlProps) => {
 					validationIssues,
 					sets.length,
 					1,
-					translator.textFn("Add at least one outcome set."),
+					"Add at least one outcome set.",
 				)}
 				initialSelectedIndex={outcomeSetIndex}
 				key={outcomeSetIndex}
 				itemLabelFn={(index) => {
 					const label = readLeadingRollLabelFn(sets[index], collections[index].entries);
-					return `${translator.textFn("Outcome set")} ${index + 1} — ${label || translator.textFn("No outcome configured.")}`;
+					return `Outcome set ${index + 1} — ${label || "No outcome configured."}`;
 				}}
 				itemSearchTermsFn={(index) => collections[index].searchTerms}
 				renderItemContentFn={(index, label) => (
@@ -84,7 +82,7 @@ export const OutcomeControl = ({ onChangeFn, value }: OutcomeControlProps) => {
 						items={project.config.itemById}
 					/>
 				)}
-				label={translator.textFn("Outcome sets")}
+				label="Outcome sets"
 				onAddFn={() =>
 					onEditFn({
 						type: "append",

@@ -5,8 +5,6 @@ import { MediaImage } from "~/resource-delivery/ui/MediaImage";
 import type { MediaUrl } from "~/resource-delivery/type/MediaUrl";
 import { useStudioVisualOverviewController } from "~/resource-authoring/ui/useStudioVisualOverviewController";
 import { StudioRootCard } from "~/authoring-shell/ui/StudioRootCard";
-import { Tx } from "~/translation/ui/Tx";
-import { useTranslator } from "~/translation/ui/useTranslator";
 import { formatByteSizeFn } from "~/ui/fn/formatByteSizeFn";
 import { Fact } from "~/ui/ui/Fact";
 import { FactList } from "~/ui/ui/FactList";
@@ -34,7 +32,6 @@ const VisualPreview = ({
 	readonly title: string;
 	readonly url: MediaUrl | undefined;
 }) => {
-	const translator = useTranslator();
 	return (
 		<div
 			className="flex min-h-0 min-w-0 flex-col gap-3"
@@ -46,7 +43,7 @@ const VisualPreview = ({
 			</div>
 			<FactList columns={2}>
 				<Fact
-					label={translator.textFn("Dimensions")}
+					label="Dimensions"
 					value={
 						preview.dimensions === undefined
 							? "—"
@@ -54,15 +51,13 @@ const VisualPreview = ({
 					}
 				/>
 				<Fact
-					label={translator.textFn("Byte size")}
+					label="Size"
 					value={size === undefined ? "—" : formatByteSizeFn(size)}
 				/>
 			</FactList>
 			<div className="grid min-h-48 min-w-0 flex-1 place-items-center [container-type:size]">
 				{url === undefined ? (
-					<p className="text-sm text-muted">
-						<Tx label="Preparing image preview…" />
-					</p>
+					<p className="text-sm text-muted">Preparing image preview…</p>
 				) : (
 					<div className="grid size-[min(80cqh,100cqw)] place-items-center overflow-hidden rounded-2xl border-2 border-accent bg-canvas/70">
 						<MediaImage
@@ -89,7 +84,6 @@ export const StudioVisualOverview = ({
 	url,
 	packUrl,
 }: StudioVisualOverviewProps) => {
-	const translator = useTranslator();
 	const { original, pack, optimizeAvailable, optimizing, optimizeError, optimizeFn } =
 		useStudioVisualOverviewController({
 			resource,
@@ -103,7 +97,7 @@ export const StudioVisualOverview = ({
 		>
 			<StudioRootCard dataUi={detailsDataUi}>
 				<Fact
-					label={translator.textFn("Resource UID")}
+					label="Resource UID"
 					mono
 					value={resource.uid}
 				/>
@@ -113,14 +107,14 @@ export const StudioVisualOverview = ({
 					dataUi={previewDataUi}
 					preview={original}
 					size={resource.size}
-					title={translator.textFn("Original")}
+					title="Original"
 					url={url}
 				/>
 				<VisualPreview
 					dataUi={`${previewDataUi}Pack`}
 					preview={pack}
 					size={resource.pack?.size}
-					title={translator.textFn("Game image")}
+					title="Game image"
 					url={packUrl}
 					actions={
 						optimizeAvailable ? (
@@ -133,7 +127,7 @@ export const StudioVisualOverview = ({
 								onClick={optimizeFn}
 							>
 								<WandSparkles className="size-4" />
-								<Tx label="Optimize" />
+								Optimize
 							</LinkButton>
 						) : undefined
 					}

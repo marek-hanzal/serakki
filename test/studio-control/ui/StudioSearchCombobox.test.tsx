@@ -1,8 +1,6 @@
 // @vitest-environment jsdom
 
-import { TranslationTestProvider } from "~test/support/TranslationTestProvider";
-
-import { act, createElement } from "react";
+import { act } from "react";
 import { createRoot } from "react-dom/client";
 import { afterEach, expect, it, vi } from "vitest";
 
@@ -43,33 +41,29 @@ it("rejects stale keyboard and pointer selection while the new query is pending"
 	const renderPreviewFn = () => null;
 	await act(async () =>
 		root.render(
-			createElement(
-				TranslationTestProvider,
-				null,
-				<StudioSearchCombobox
-					label="Item"
-					emptyLabel="No items"
-					value="alpha"
-					onChangeFn={onChangeFn}
-					renderPreviewFn={renderPreviewFn}
-					options={[
-						{
-							id: "alpha",
-							label: "Alpha",
-							terms: [
-								"alpha",
-							],
-						},
-						{
-							id: "beta",
-							label: "Beta",
-							terms: [
-								"beta",
-							],
-						},
-					]}
-				/>,
-			),
+			<StudioSearchCombobox
+				label="Item"
+				emptyLabel="No items"
+				value="alpha"
+				onChangeFn={onChangeFn}
+				renderPreviewFn={renderPreviewFn}
+				options={[
+					{
+						id: "alpha",
+						label: "Alpha",
+						terms: [
+							"alpha",
+						],
+					},
+					{
+						id: "beta",
+						label: "Beta",
+						terms: [
+							"beta",
+						],
+					},
+				]}
+			/>,
 		),
 	);
 	const input = container.querySelector<HTMLInputElement>('input[type="search"]');

@@ -5,14 +5,12 @@ import { ArrowRight } from "lucide-react";
 import { StudioOverviewCard } from "~/authoring-shell/ui/StudioOverviewCard";
 
 import { ProjectNotesOverview } from "~/project-note/ui/ProjectNotesOverview";
-import { useTranslator } from "~/translation/ui/useTranslator";
 import { LinkButtonLink } from "~/ui/ui/LinkButtonLink";
 
 /** Presents project-wide content and artwork summaries. */
 export const ProjectOverview = ({ project }: { readonly project: ProjectPayloadSchema.Type }) => {
 	const studioEntry = useStudioEntry();
 
-	const translator = useTranslator();
 	const items = Array.from(project.config.itemById.values());
 	const itemCount = items.length;
 	const artworkCount = project.resources.filter(({ type }) => type === "artwork").length;
@@ -24,9 +22,7 @@ export const ProjectOverview = ({ project }: { readonly project: ProjectPayloadS
 		>
 			<ProjectNotesOverview projectId={project.projectId} />
 			<StudioOverviewCard
-				body={translator
-					.textFn(itemCount === 1 ? "Project item count" : "Project items count")
-					.replace("{count}", String(itemCount))}
+				body={`${itemCount} ${itemCount === 1 ? "item" : "items"}`}
 				action={
 					<LinkButtonLink
 						data-action="open project items"
@@ -39,16 +35,14 @@ export const ProjectOverview = ({ project }: { readonly project: ProjectPayloadS
 						}}
 						to="./items/list"
 					>
-						{translator.textFn("Open")}
+						Open
 						<ArrowRight className="size-4" />
 					</LinkButtonLink>
 				}
-				title={translator.textFn("Items")}
+				title="Items"
 			/>
 			<StudioOverviewCard
-				body={translator
-					.textFn("Project artwork count")
-					.replace("{count}", String(artworkCount))}
+				body={`${artworkCount} artwork`}
 				action={
 					<LinkButtonLink
 						data-action="open project artwork"
@@ -61,11 +55,11 @@ export const ProjectOverview = ({ project }: { readonly project: ProjectPayloadS
 						}}
 						to="./artwork"
 					>
-						{translator.textFn("Open")}
+						Open
 						<ArrowRight className="size-4" />
 					</LinkButtonLink>
 				}
-				title={translator.textFn("Artwork")}
+				title="Artwork"
 			/>
 		</section>
 	);

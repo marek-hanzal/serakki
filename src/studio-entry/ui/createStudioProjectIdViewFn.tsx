@@ -1,7 +1,6 @@
 import { createClientOnlyFn } from "@tanstack/react-start";
 import { useLayoutEffect, useMemo, useSyncExternalStore } from "react";
 import { StudioGraphProvider } from "~/graph/ui/StudioGraphProvider";
-import { Tx } from "~/translation/ui/Tx";
 import { getRouteApi, Outlet } from "@tanstack/react-router";
 import { StudioProjectProvider } from "~/authoring-session/ui/StudioProjectProvider";
 import { PrimaryButton } from "~/ui/ui/PrimaryButton";
@@ -71,7 +70,7 @@ export const createStudioProjectIdViewFn = createClientOnlyFn(
 			return (
 				<FailureScreen
 					dataUi="StudioProjectErrorPage"
-					title={<Tx label="Studio project could not be opened" />}
+					title="Studio project could not be opened"
 					description="Something went wrong while opening this project. Return to your workshop and try again."
 					action={
 						<PrimaryButton
@@ -80,7 +79,7 @@ export const createStudioProjectIdViewFn = createClientOnlyFn(
 							cursorIntent={navigation.pending ? "progress" : undefined}
 							onClick={navigation.backFn}
 						>
-							<Tx label="Back" />
+							Back
 						</PrimaryButton>
 					}
 				/>

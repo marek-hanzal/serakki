@@ -1,29 +1,57 @@
+import { Markdown } from "~/ui/ui/Markdown";
 import { match } from "ts-pattern";
 import { useStore } from "@tanstack/react-form";
 import { PowerOff } from "lucide-react";
 import type { OptionalCapability } from "~/item-authoring/type/OptionalCapability";
 import { useFormSession } from "~/item-authoring/ui/useFormSession";
-import { useTranslator } from "~/translation/ui/useTranslator";
+
 import { LinkButton } from "~/ui/ui/LinkButton";
 import { Tooltip } from "~/ui/ui/Tooltip";
-import { Mx } from "~/translation/ui/Mx";
 
 const CapabilityHelp = ({ capability }: { readonly capability: OptionalCapability }) => {
 	return match(capability)
 		.with("production", () => {
-			return <Mx label="Disable production help" />;
+			return (
+				<Markdown>
+					{
+						"Removes manual production lines with their requirements, rules and output. Lifetime and Interval lines stay in their own tabs.\n\nThe queue size stays ready for future lines. **Discard** restores the saved Production.\n"
+					}
+				</Markdown>
+			);
 		})
 		.with("merges", () => {
-			return <Mx label="Disable merges help" />;
+			return (
+				<Markdown>
+					{
+						"Removes every merge started by this item, including extra outputs.\n\n**Save** keeps the removal. **Discard** restores the saved merges.\n"
+					}
+				</Markdown>
+			);
 		})
 		.with("lifetime", () => {
-			return <Mx label="Disable Lifetime help" />;
+			return (
+				<Markdown>
+					Removes the lifetime timer, its rules and Lifetime lines. Unit lines stay in
+					Units. Save keeps the removal; Discard restores them.
+				</Markdown>
+			);
 		})
 		.with("units", () => {
-			return <Mx label="Item units help" />;
+			return (
+				<Markdown>
+					{
+						"Units are a spendable amount inside each item: health, fuel, charges, whatever fits your game.\n\n**Units** sets the amount for every new item. Spending the last Unit ends the item and can start one weighted line from this tab.\n"
+					}
+				</Markdown>
+			);
 		})
 		.with("interval", () => {
-			return <Mx label="Disable Interval help" />;
+			return (
+				<Markdown>
+					Removes the interval timer and its lines. Save keeps the removal; Discard
+					restores them.
+				</Markdown>
+			);
 		})
 		.exhaustive();
 };
@@ -35,7 +63,7 @@ export const ItemSectionDisableControl = ({
 	readonly capability: OptionalCapability;
 }) => {
 	const { form, isSaving } = useFormSession();
-	const translator = useTranslator();
+
 	const configured = useStore(form.store, ({ values }) => {
 		return match(capability)
 			.with("production", () => {
@@ -116,7 +144,7 @@ export const ItemSectionDisableControl = ({
 				}}
 			>
 				<PowerOff className="size-4" />
-				{translator.textFn("Disable")}
+				Disable
 			</LinkButton>
 		</Tooltip>
 	);

@@ -1,3 +1,4 @@
+import { Markdown } from "~/ui/ui/Markdown";
 import { useStudioEntry } from "~/studio-entry/ui/useStudioEntry";
 import type { ProjectResourceSchema } from "~/project-authoring/schema/ProjectResourceSchema";
 import { Effect, Option } from "effect";
@@ -23,8 +24,6 @@ import { StudioSectionPage } from "~/authoring-shell/ui/StudioSectionPage";
 import { StudioVirtualCollection } from "~/studio-control/ui/StudioVirtualCollection";
 import type { ImageCatalogFilterSchema } from "~/image-authoring/schema/ImageCatalogFilterSchema";
 import { useStudioImageManagerController } from "~/image-authoring/ui/useStudioImageManagerController";
-import { Mx } from "~/translation/ui/Mx";
-import { useTranslator } from "~/translation/ui/useTranslator";
 import { PrimaryButton } from "~/ui/ui/PrimaryButton";
 import { SearchInput } from "~/ui/ui/SearchInput";
 import { Status } from "~/ui/ui/Status";
@@ -107,7 +106,6 @@ export const StudioImageManager = (props: StudioImageManagerProps) => {
 	const studioEntry = useStudioEntry();
 
 	const project = useStudioProject();
-	const translator = useTranslator();
 	const controller = useStudioImageManagerController({
 		filter: props.filter,
 		query: props.query,
@@ -140,7 +138,7 @@ export const StudioImageManager = (props: StudioImageManagerProps) => {
 			emptyState = {
 				icon: SearchX,
 				title: "No matching images",
-				description: "Try a different search or change the active filters.",
+				description: "Try another search or change the **active filters**.",
 			};
 		}
 	}
@@ -158,7 +156,7 @@ export const StudioImageManager = (props: StudioImageManagerProps) => {
 				onClick={controller.openImportFn}
 			>
 				<ImagePlus className="size-4" />
-				{translator.textFn("Import images")}
+				Import images
 			</PrimaryButton>
 		);
 	return (
@@ -188,7 +186,7 @@ export const StudioImageManager = (props: StudioImageManagerProps) => {
 						containerClassName="min-w-64 flex-1"
 						className="h-10 min-h-10 w-full rounded-lg border border-control-border bg-[var(--ak-studio-background)] px-3 text-sm text-foreground outline-none placeholder:text-muted"
 						data-ui="StudioImageSearch"
-						placeholder={`${translator.textFn("Search images...")} (${controller.resources.length})`}
+						placeholder={`Search images... (${controller.resources.length})`}
 						onValueChangeFn={props.onQueryChangeFn}
 					/>
 					{controller.empty ? null : importButton}
@@ -198,8 +196,14 @@ export const StudioImageManager = (props: StudioImageManagerProps) => {
 				<StudioSectionBar
 					help={
 						<StudioPageHelp
-							title={translator.textFn("Images")}
-							content={<Mx label="Images catalog help" />}
+							title="Images"
+							content={
+								<Markdown>
+									{
+										"Browse AVIF Images independently of their Project roles. Import, inspect, rename, replace, annotate, or safely delete them here. Unused shows Images with no Hero or About avatar assignment; With note shows Images linked to an authoring Note."
+									}
+								</Markdown>
+							}
 						/>
 					}
 				>
@@ -207,10 +211,7 @@ export const StudioImageManager = (props: StudioImageManagerProps) => {
 						dataUi="StudioImageFilter"
 						enabled={props.filterEnabled}
 						onChangeFn={props.onFilterChangeFn}
-						options={imageFilters.map((option) => ({
-							...option,
-							label: translator.textFn(option.label),
-						}))}
+						options={imageFilters}
 						value={props.filter}
 					/>
 				</StudioSectionBar>
@@ -227,28 +228,24 @@ export const StudioImageManager = (props: StudioImageManagerProps) => {
 					</p>
 				)}
 				{controller.notesLoading ? (
-					<p className="mb-3 text-sm text-muted">{translator.textFn("Loading notes…")}</p>
+					<p className="mb-3 text-sm text-muted">Loading notes…</p>
 				) : null}
 				{controller.notesError === undefined ? null : (
-					<p className="mb-3 text-sm text-error-foreground">
-						{translator.textFn("Could not load notes.")}
-					</p>
+					<p className="mb-3 text-sm text-error-foreground">Could not load notes.</p>
 				)}
 				{controller.importedCount === undefined ? null : (
 					<p className="mb-3 text-sm text-success">
-						{translator
-							.textFn("Imported image count")
-							.replace("{count}", String(controller.importedCount))}
+						{`Imported ${controller.importedCount} image resources.`}
 					</p>
 				)}
 				{emptyState === undefined ? null : (
 					<Status
 						dataUi="StudioImageEmpty"
-						description={<Mx label={emptyState.description} />}
+						description={<Markdown>{emptyState.description}</Markdown>}
 						size="large"
 						variant="flat"
 						icon={emptyState.icon}
-						title={translator.textFn(emptyState.title)}
+						title={emptyState.title}
 						action={controller.empty ? importButton : undefined}
 					/>
 				)}

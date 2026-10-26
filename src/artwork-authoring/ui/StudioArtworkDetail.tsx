@@ -6,7 +6,6 @@ import { useStudioProject } from "~/authoring-session/ui/useStudioProject";
 import { useStudioArtworkByUid } from "~/artwork-authoring/ui/useStudioArtworkByUid";
 import { CreateItemLink } from "~/item-authoring/ui/CreateItemLink";
 import { StudioVisualDetail } from "~/resource-authoring/ui/StudioVisualDetail";
-import { useTranslator } from "~/translation/ui/useTranslator";
 import { ShortcutLabel } from "~/ui/ui/ShortcutLabel";
 import { Tooltip } from "~/ui/ui/Tooltip";
 
@@ -20,12 +19,11 @@ export const StudioArtworkDetail = ({
 	resourceUid,
 }: PropsWithChildren<Omit<StudioVisualDetail.Props, "type" | "extraActions">>) => {
 	const project = useStudioProject();
-	const translator = useTranslator();
 	const resource = useStudioArtworkByUid(resourceUid);
 	const extraActions =
 		resource === undefined ? undefined : (
 			<Tooltip
-				content={`${translator.textFn("Create item")} · ${formatForDisplay({
+				content={`Create item · ${formatForDisplay({
 					key: "c",
 				})}`}
 				placement="bottom"
@@ -41,7 +39,7 @@ export const StudioArtworkDetail = ({
 				>
 					<PackagePlus className="size-4" />
 					<ShortcutLabel
-						label={translator.textFn("Create item")}
+						label="Create item"
 						shortcut="c"
 					/>
 				</CreateItemLink>

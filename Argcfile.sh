@@ -429,18 +429,9 @@ game-schema() {
 	tsx src/serakki-cli/serakki.ts game schema --output "$argc_project/schema.json"
 }
 
-# @cmd Synchronize application translations and remove dead static keys
-translations-sync() {
-	run_repo_utils translations sync --repository . --source src/translation
-}
-
 # @cmd Regenerate the renderer route tree without building the application
 routes() {
 	run_repo_utils repository routes --repository .
-}
-
-translations_check() {
-	run_repo_utils translations check --repository . --source src/translation
 }
 
 # @cmd Prepare the release, build all installers and deliver Mini to Steam test
@@ -1289,7 +1280,6 @@ check() {
 	format_check
 	lint_check
 	build-web
-	translations_check
 	typecheck
 	rm -rf .out/desktop/game
 	build_desktop "$mode"

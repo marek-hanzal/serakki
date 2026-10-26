@@ -4,12 +4,6 @@ import { createRoot } from "react-dom/client";
 import { expect, it, vi } from "vitest";
 import { RangeSchema } from "~/production-condition/schema/RangeSchema";
 
-vi.mock("~/translation/ui/useTranslator", () => ({
-	useTranslator: () => ({
-		textFn: (text: string) => text,
-	}),
-}));
-
 import { ConditionRangeControl } from "~/production-authoring/ui/ConditionRangeControl";
 
 Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);

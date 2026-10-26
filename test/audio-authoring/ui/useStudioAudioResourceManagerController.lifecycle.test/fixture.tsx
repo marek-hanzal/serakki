@@ -21,7 +21,7 @@ import { useStudioAudioResourceManagerController } from "~/audio-authoring/ui/us
 import { StudioProjectAtom } from "~/authoring-session/atom/StudioProjectAtom";
 import { StudioShell } from "~/authoring-shell/ui/StudioShell";
 import { StudioHostNavigationProvider } from "~/authoring-shell/ui/StudioHostNavigationProvider";
-import { TranslationTestProvider } from "~test/support/TranslationTestProvider";
+
 import { HotkeysProvider } from "@tanstack/react-hotkeys";
 import { ProjectResourceUrlProvider } from "~/authoring-session/ui/ProjectResourceUrlProvider";
 import { StudioProjectProvider } from "~/authoring-session/ui/StudioProjectProvider";
@@ -198,17 +198,15 @@ export const mountFn = async (type: "music" | "sfx") => {
 	await act(async () =>
 		root.render(
 			<RegistryContext.Provider value={RendererAtomRegistry}>
-				<TranslationTestProvider>
-					<StudioHostNavigationProvider
-						value={{
-							leaveFn: async () => undefined,
-						}}
-					>
-						<HotkeysProvider>
-							<RouterProvider router={router} />
-						</HotkeysProvider>
-					</StudioHostNavigationProvider>
-				</TranslationTestProvider>
+				<StudioHostNavigationProvider
+					value={{
+						leaveFn: async () => undefined,
+					}}
+				>
+					<HotkeysProvider>
+						<RouterProvider router={router} />
+					</HotkeysProvider>
+				</StudioHostNavigationProvider>
 			</RegistryContext.Provider>,
 		),
 	);

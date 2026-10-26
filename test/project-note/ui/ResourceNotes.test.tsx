@@ -105,8 +105,6 @@ vi.mock("motion/react", async () => import("~test/ui/support/motionReactMock"));
 import { createStudioProjectIdArtworkResourceUidDetailNotesViewFn } from "~/studio-entry/ui/createStudioProjectIdArtworkResourceUidDetailNotesViewFn";
 import { StudioProjectIdNotesView as GlobalNotes } from "~/studio-entry/ui/StudioProjectIdNotesView";
 
-import { TranslationTestProvider } from "~test/support/TranslationTestProvider";
-
 Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
 const ArtworkNotesRoute = createStudioProjectIdArtworkResourceUidDetailNotesViewFn(
 	"/desktop/studio/$projectId/artwork/$resourceUid/detail/notes",
@@ -159,15 +157,11 @@ const renderNotes = async (global = false) => {
 	await act(async () =>
 		root.render(
 			createElement(
-				TranslationTestProvider,
-				null,
-				createElement(
-					RegistryContext.Provider,
-					{
-						value: registry,
-					},
-					createElement(component),
-				),
+				RegistryContext.Provider,
+				{
+					value: registry,
+				},
+				createElement(component),
 			),
 		),
 	);

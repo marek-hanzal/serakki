@@ -20,7 +20,7 @@ import { StudioUnsavedChanges } from "~/authoring-session/service/StudioUnsavedC
 import { useStudioNavigationBlocker } from "~/authoring-shell/ui/useStudioNavigationBlocker";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { useFormController } from "~/item-authoring/ui/useFormController";
-import { TranslationContext } from "~/translation/ui/TranslationContext";
+
 import {
 	studioTestConfig,
 	studioTestResources,
@@ -158,13 +158,7 @@ const createFixture = async (
 	await act(async () => {
 		root.render(
 			<RegistryContext.Provider value={RendererAtomRegistry}>
-				<TranslationContext
-					value={{
-						textFn: (key) => key,
-					}}
-				>
-					<RouterProvider router={router} />
-				</TranslationContext>
+				<RouterProvider router={router} />
 			</RegistryContext.Provider>,
 		);
 	});

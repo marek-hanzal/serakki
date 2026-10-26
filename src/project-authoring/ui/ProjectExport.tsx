@@ -3,7 +3,6 @@ import { match, P } from "ts-pattern";
 import { useStudioProject } from "~/authoring-session/ui/useStudioProject";
 import { DirectorySaveFeedback } from "~/browser/ui/DirectorySaveFeedback";
 import { useProjectExportController } from "~/project-authoring/ui/useProjectExportController";
-import { Tx } from "~/translation/ui/Tx";
 import { PrimaryButton } from "~/ui/ui/PrimaryButton";
 import { Status } from "~/ui/ui/Status";
 
@@ -21,10 +20,9 @@ export const ProjectExport = () => {
 			},
 			() => ({
 				icon: Download,
-				title: <Tx label="Your project, to go." />,
-				description: (
-					<Tx label="Give your project a new home. Pick a folder and we’ll bring everything along." />
-				),
+				title: "Your project, to go.",
+				description:
+					"Give your project a new home. Pick a folder and we’ll bring everything along.",
 			}),
 		)
 		.with(
@@ -33,8 +31,8 @@ export const ProjectExport = () => {
 			},
 			() => ({
 				icon: X,
-				title: <Tx label="Maybe next time." />,
-				description: <Tx label="No rush. Your project will be here when you’re ready." />,
+				title: "Maybe next time.",
+				description: "No rush. Your project will be here when you’re ready.",
 			}),
 		)
 		.with(
@@ -43,7 +41,7 @@ export const ProjectExport = () => {
 			},
 			({ message }) => ({
 				icon: TriangleAlert,
-				title: <Tx label="Well, that didn’t work." />,
+				title: "Well, that didn’t work.",
 				description: message,
 			}),
 		)
@@ -76,17 +74,15 @@ export const ProjectExport = () => {
 						) : (
 							<Download className="size-4" />
 						)}
-						<Tx label={state.type === "failure" ? "Try again" : "Export"} />
+						{state.type === "failure" ? "Try again" : "Export"}
 					</PrimaryButton>
 				}
 			/>
 			<DirectorySaveFeedback
 				state={state}
-				title={<Tx label="Saving your project…" />}
-				successTitle={<Tx label="Exported. Every last bit." />}
-				successDescription={
-					<Tx label="Your project is in the folder you picked, with all its bits and pieces. Take it somewhere new, or hoard backups like a dragon. Your call." />
-				}
+				title="Saving your project…"
+				successTitle="Exported. Every last bit."
+				successDescription="Your project is in the folder you picked, with all its bits and pieces. Take it somewhere new, or hoard backups like a dragon. Your call."
 				onCloseFn={controller.closeFn}
 				onCancelFn={controller.cancelFn}
 			/>

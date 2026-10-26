@@ -1,4 +1,3 @@
-import { useTranslator } from "~/translation/ui/useTranslator";
 import { StudioSearchCombobox } from "~/studio-control/ui/StudioSearchCombobox";
 import { StudioItemSearchThumbnail } from "~/authoring-form/ui/StudioItemSearchThumbnail";
 import { useStudioItemSearchOptions } from "~/authoring-form/ui/useStudioItemSearchOptions";
@@ -29,7 +28,6 @@ export const StudioItemReferenceControl = ({
 	showSelectedPreview = true,
 	value,
 }: StudioItemReferenceControlProps) => {
-	const translator = useTranslator();
 	const { items, options, searchFn } = useStudioItemSearchOptions(includeItemFn);
 	return (
 		<StudioSearchCombobox
@@ -37,7 +35,7 @@ export const StudioItemReferenceControl = ({
 			description={description}
 			label={label}
 			labelVisible={labelVisible}
-			emptyLabel={emptyLabel ?? translator.textFn("No items match this search.")}
+			emptyLabel={emptyLabel ?? "No items match this search."}
 			error={error}
 			options={options}
 			searchFn={searchFn}

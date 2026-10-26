@@ -2,13 +2,9 @@ import { expect, it } from "vitest";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { readTemplateDeleteBlockerLocationFn } from "~/template-authoring/fn/readTemplateDeleteBlockerLocationFn";
 
-import { createTranslatorFn } from "~/translation/fn/createTranslatorFn";
 import { createLine } from "~test/game-config-validation/support/gameValidationTestSource";
 import { studioTestConfig } from "~test/project-authoring/support/studioTestPayload";
 
-const translator = createTranslatorFn({
-	translations: {},
-});
 const item = studioTestConfig.items.water;
 if (item === undefined) throw new Error("Missing fixture Item.");
 const config = prepareGameConfigFn({
@@ -73,7 +69,6 @@ it.each([
 				4,
 				...suffix,
 			],
-			translator,
 		});
 		expect(target).toMatchObject({
 			kind: "item",
@@ -103,7 +98,6 @@ it("keeps a merge receiver destination separate from a nested outcome destinatio
 				"space",
 				"templateUid",
 			],
-			translator,
 		}),
 	).toMatchObject({
 		kind: "item",
@@ -129,7 +123,6 @@ it("resolves a retained diagnostic against the current starting assignment and c
 		readTemplateDeleteBlockerLocationFn({
 			config,
 			path,
-			translator,
 		}),
 	).toEqual({
 		kind: "board",
@@ -152,7 +145,6 @@ it("resolves a retained diagnostic against the current starting assignment and c
 		readTemplateDeleteBlockerLocationFn({
 			config: replacement,
 			path,
-			translator,
 		}),
 	).toEqual({
 		kind: "board",
@@ -169,7 +161,6 @@ it("resolves a retained diagnostic against the current starting assignment and c
 				"outcome",
 				0,
 			],
-			translator,
 		}),
 	).toBeUndefined();
 	expect(
@@ -181,7 +172,6 @@ it("resolves a retained diagnostic against the current starting assignment and c
 				1,
 				"templateUid",
 			],
-			translator,
 		}),
 	).toBeUndefined();
 });

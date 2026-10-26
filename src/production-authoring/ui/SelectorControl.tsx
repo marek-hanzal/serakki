@@ -2,7 +2,6 @@ import type { SelectorSchema } from "~/item-definition/schema/SelectorSchema";
 import { StudioItemReferenceControl } from "~/authoring-form/ui/StudioItemReferenceControl";
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import type { ReactNode } from "react";
-import { useTranslator } from "~/translation/ui/useTranslator";
 
 interface SelectorControlProps {
 	readonly description?: ReactNode;
@@ -26,14 +25,13 @@ export const SelectorControl = ({
 	onChangeFn,
 	value,
 }: SelectorControlProps) => {
-	const translator = useTranslator();
 	return (
 		<StudioItemReferenceControl
 			description={description}
 			emptyLabel={emptyLabel}
 			error={error}
 			includeItemFn={includeItemFn}
-			label={label ?? translator.textFn("Selected item")}
+			label={label ?? "Selected item"}
 			labelVisible={labelVisible}
 			value={value.itemUid}
 			onChangeFn={(itemUid) =>

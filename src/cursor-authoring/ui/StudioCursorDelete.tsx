@@ -9,7 +9,6 @@ import { useStudioShellNavigation } from "~/authoring-shell/ui/useStudioShellNav
 import { StudioCursorSections } from "~/cursor-authoring/ui/StudioCursorSections";
 import { useStudioCursorDeleteController } from "~/cursor-authoring/ui/useStudioCursorDeleteController";
 import { useStudioEntry } from "~/studio-entry/ui/useStudioEntry";
-import { useTranslator } from "~/translation/ui/useTranslator";
 import { DangerButton } from "~/ui/ui/DangerButton";
 import { Status } from "~/ui/ui/Status";
 
@@ -17,7 +16,6 @@ import { Status } from "~/ui/ui/Status";
 export const StudioCursorDelete = createClientOnlyFn(() => {
 	const project = useStudioProject();
 	const studioEntry = useStudioEntry();
-	const translator = useTranslator();
 	const navigation = useStudioShellNavigation();
 	const controller = useStudioCursorDeleteController();
 	return (
@@ -33,11 +31,7 @@ export const StudioCursorDelete = createClientOnlyFn(() => {
 							}}
 						/>
 					}
-					title={
-						<h1 className="truncate text-xl font-semibold">
-							{translator.textFn("Default cursor")}
-						</h1>
-					}
+					title={<h1 className="truncate text-xl font-semibold">Default cursor</h1>}
 				/>
 			}
 			secondaryNavigation={<StudioCursorSections disabled={controller.pending} />}
@@ -52,12 +46,12 @@ export const StudioCursorDelete = createClientOnlyFn(() => {
 					size="large"
 					variant="flat"
 					icon={RotateCcw}
-					title={translator.textFn("Restore the built-in cursor")}
-					description={translator.textFn(
+					title="Restore the built-in cursor"
+					description={
 						controller.assigned
 							? "This clears the assigned Artwork and custom hotspot. The built-in cursor will be used. The Artwork stays in your library."
-							: "The built-in cursor is already in use.",
-					)}
+							: "The built-in cursor is already in use."
+					}
 					action={
 						controller.assigned ? (
 							<DangerButton
@@ -67,7 +61,7 @@ export const StudioCursorDelete = createClientOnlyFn(() => {
 								cursorIntent={controller.pending ? "progress" : undefined}
 								onClick={() => void controller.clearFn()}
 							>
-								{translator.textFn("Delete custom cursor")}
+								Delete custom cursor
 							</DangerButton>
 						) : undefined
 					}

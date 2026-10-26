@@ -26,10 +26,6 @@ export const invokeArguments = new Map<string, ReadonlyArray<unknown>>([
 		],
 	],
 	[
-		SerakkiElectronApi.channels.localizationPreferredLanguagesRead,
-		[],
-	],
-	[
 		SerakkiElectronApi.channels.windowModeRead,
 		[],
 	],

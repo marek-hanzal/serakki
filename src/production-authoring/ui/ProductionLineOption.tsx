@@ -8,7 +8,6 @@ import { StudioCollectionOption } from "~/studio-control/ui/StudioCollectionOpti
 import { StudioItemThumbnail } from "~/authoring-form/ui/StudioItemThumbnail";
 import type { GameConfig } from "~/game-config/type/GameConfig";
 import { ProductionLineBadges } from "~/production-authoring/ui/ProductionLineBadges";
-import { useTranslator } from "~/translation/ui/useTranslator";
 
 /** Keeps authored order and deduplicates references independently on each side. */
 const readItemSidesFn = (line: ProductionDraft.Line) => {
@@ -134,7 +133,6 @@ export const ProductionLineOption = ({
 	readonly label: string;
 	readonly items: GameConfig["itemById"];
 }) => {
-	const translator = useTranslator();
 	const project = useStudioProject();
 	const { inputs, outputs, spaces, templates, playlists } = readItemSidesFn(line);
 	return (
@@ -149,7 +147,7 @@ export const ProductionLineOption = ({
 				<ItemImages
 					ids={inputs}
 					items={items}
-					emptyLabel={translator.textFn("No inputs")}
+					emptyLabel="No inputs"
 				/>
 				<ArrowRight className="size-4 shrink-0 text-subtle" />
 				<span className="flex min-w-0 items-center justify-end gap-2">
@@ -160,9 +158,9 @@ export const ProductionLineOption = ({
 						>
 							<ListMusic className="size-4" />
 							{uid === undefined
-								? translator.textFn("Global playlist")
+								? "Global playlist"
 								: (project.config.music?.playlists?.[uid]?.title ??
-									translator.textFn("Playlist not found."))}
+									"Playlist not found.")}
 						</span>
 					))}
 					{templates.map((uid) => (
@@ -182,11 +180,7 @@ export const ProductionLineOption = ({
 							}
 							className="text-xs text-subtle"
 						>
-							{readSpaceDestinationLabelFn(
-								space,
-								translator.textFn,
-								project.config.templates,
-							)}
+							{readSpaceDestinationLabelFn(space, project.config.templates)}
 						</span>
 					))}
 					<ItemImages
@@ -194,7 +188,7 @@ export const ProductionLineOption = ({
 						items={items}
 						emptyLabel={
 							spaces.length === 0 && templates.length === 0 && playlists.length === 0
-								? translator.textFn("No outcomes")
+								? "No outcomes"
 								: ""
 						}
 					/>

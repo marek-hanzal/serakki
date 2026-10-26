@@ -1,8 +1,8 @@
+import { Markdown } from "~/ui/ui/Markdown";
 import { useStudioEntry } from "~/studio-entry/ui/useStudioEntry";
 import { readSpaceDestinationLabelFn } from "~/space/fn/readSpaceDestinationLabelFn";
 import { match } from "ts-pattern";
-import { Tx } from "~/translation/ui/Tx";
-import { useTranslator } from "~/translation/ui/useTranslator";
+
 import { ArrowUpRight } from "lucide-react";
 import type { MergeSchema } from "~/item-merge/schema/MergeSchema";
 import { useStudioProject } from "~/authoring-session/ui/useStudioProject";
@@ -13,7 +13,7 @@ import { DetailFacts } from "~/item-authoring/ui/DetailFacts";
 import { OutcomeDetail } from "~/item-authoring/ui/OutcomeDetail";
 import { SelectorDetail } from "~/item-authoring/ui/SelectorDetail";
 import { DetailReference } from "~/item-authoring/ui/DetailReference";
-import { Mx } from "~/translation/ui/Mx";
+
 import { TemplateDetailReference } from "~/template-authoring/ui/TemplateDetailReference";
 
 export const MergeDetail = ({
@@ -27,7 +27,6 @@ export const MergeDetail = ({
 }) => {
 	const studioEntry = useStudioEntry();
 
-	const translator = useTranslator();
 	const project = useStudioProject();
 	const target = match(merge)
 		.with(
@@ -39,11 +38,7 @@ export const MergeDetail = ({
 			},
 			({ space }) => (
 				<TemplateDetailReference templateUid={space.templateUid}>
-					{readSpaceDestinationLabelFn(
-						space,
-						translator.textFn,
-						project.config.templates,
-					)}
+					{readSpaceDestinationLabelFn(space, project.config.templates)}
 				</TemplateDetailReference>
 			),
 		)
@@ -51,8 +46,7 @@ export const MergeDetail = ({
 			{
 				action: "space",
 			},
-			({ space }) =>
-				readSpaceDestinationLabelFn(space, translator.textFn, project.config.templates),
+			({ space }) => readSpaceDestinationLabelFn(space, project.config.templates),
 		)
 		.otherwise(({ target }) => <SelectorDetail selector={target} />);
 	return (
@@ -73,48 +67,72 @@ export const MergeDetail = ({
 					className="group inline-flex min-h-0 w-fit max-w-full flex-none items-center justify-start gap-1.5 rounded-none border-0 bg-transparent p-0 text-left text-[inherit] font-[inherit] decoration-accent/55 underline-offset-4 shadow-none hover:border-transparent hover:bg-transparent hover:text-accent hover:underline active:bg-transparent"
 					data-ui="StudioItemMergeDetailEditLink"
 				>
-					<Tx label="Merge" /> {index + 1}
+					Merge {index + 1}
 					<ArrowUpRight className="size-4 shrink-0 text-muted transition-colors group-hover:text-accent" />
 				</ButtonLink>
 			</h3>
 			<DetailFacts>
 				<DetailFact
-					label={translator.textFn("Target")}
-					description={<Mx label="Authored merge target summary help" />}
+					label="Target"
+					description={
+						<Markdown>
+							{
+								"The item you drop this item **onto**.\n\nDirection matters: A onto B is different from B onto A.\n"
+							}
+						</Markdown>
+					}
 					value={target}
 				/>
 				<DetailFact
-					label={translator.textFn("Source action")}
-					description={<Mx label="Authored merge source action summary help" />}
+					label="Dragged item"
+					description={
+						<Markdown>
+							{
+								"What happens to the item you drag:\n\n- **Use:** keep it and drop it near the target.\n- **Consume:** remove one item.\n- **Spend:** remove one Unit.\n- **Space:** receive any dragged item and send that same instance to the configured space.\n"
+							}
+						</Markdown>
+					}
 					value={match(merge.action)
-						.with("space", () => translator.textFn("Space"))
-						.with("spend", () => translator.textFn("Spend"))
-						.with("use", () => translator.textFn("Use"))
-						.with("consume", () => translator.textFn("Consume"))
+						.with("space", () => "Space")
+						.with("spend", () => "Spend")
+						.with("use", () => "Use")
+						.with("consume", () => "Consume")
 						.exhaustive()}
 				/>
 				{"result" in merge ? (
 					<DetailFact
-						label={translator.textFn("Replacement item")}
+						label="Replacement item"
 						value={<DetailReference itemUid={merge.result} />}
 					/>
 				) : null}
 				<DetailFact
-					label={translator.textFn("Target effect")}
-					description={<Mx label="Authored merge target effect summary help" />}
+					label="Target item"
+					description={
+						<Markdown>
+							{
+								"What happens to the item receiving the drop:\n\n- **Keep:** leave it.\n- **Remove:** remove one item.\n- **Replace:** swap one item.\n- **Spend:** remove one Unit.\n"
+							}
+						</Markdown>
+					}
 					value={match(merge.effect)
-						.with("spend", () => translator.textFn("Spend"))
-						.with("keep", () => translator.textFn("Keep"))
-						.with("remove", () => translator.textFn("Remove"))
-						.with("replace", () => translator.textFn("Replace"))
+						.with("spend", () => "Spend")
+						.with("keep", () => "Keep")
+						.with("remove", () => "Remove")
+						.with("replace", () => "Replace")
 						.exhaustive()}
 				/>
 			</DetailFacts>
 			<OutcomeDetail
-				emptyLabel={translator.textFn("No extra outcome configured.")}
+				emptyLabel="No extra outcome configured."
 				outcome={merge.outcome}
-				title={translator.textFn("Extra outcome")}
-				description={<Mx label="Authored merge outcome summary help" />}
+				title="Extra outcome"
+				description={
+					<Markdown>
+						{
+							"Extra results this merge can create after it changes the dragged and target items.\n\nFor example, opening a chest can remove the chest and drop treasure. If there is no extra outcome, the changes to the two items are the whole result.\n"
+						}
+					</Markdown>
+				}
 			/>
 		</StudioRootCard>
 	);

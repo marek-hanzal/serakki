@@ -4,7 +4,6 @@ import { StudioSectionBar } from "~/authoring-shell/ui/StudioSectionBar";
 import { useStudioFormNavigation } from "~/authoring-shell/ui/useStudioFormNavigation";
 import { useStudioShellNavigation } from "~/authoring-shell/ui/useStudioShellNavigation";
 import { useStudioEntry } from "~/studio-entry/ui/useStudioEntry";
-import { useTranslator } from "~/translation/ui/useTranslator";
 import { sectionLinkClassName } from "~/ui/constant/sectionLinkClassName";
 import { LinkButtonLink } from "~/ui/ui/LinkButtonLink";
 import { ShortcutLabel } from "~/ui/ui/ShortcutLabel";
@@ -27,7 +26,6 @@ const sections = [
 export const StudioCursorSections = ({ disabled = false }: { readonly disabled?: boolean }) => {
 	const project = useStudioProject();
 	const studioEntry = useStudioEntry();
-	const translator = useTranslator();
 	const router = useRouter();
 	const navigation = useStudioShellNavigation();
 	const { canActFn, navigateFn } = useStudioFormNavigation({
@@ -74,7 +72,7 @@ export const StudioCursorSections = ({ disabled = false }: { readonly disabled?:
 					className={sectionLinkClassName}
 				>
 					<ShortcutLabel
-						label={translator.textFn(section.label)}
+						label={section.label}
 						shortcut={section.shortcut}
 					/>
 				</LinkButtonLink>

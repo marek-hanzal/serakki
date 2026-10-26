@@ -99,10 +99,6 @@ const api: SerakkiElectronApi.Api = {
 			ipcRenderer.invoke(SerakkiElectronApi.channels.diagnosticsOpenDirectory),
 		exportFn: () => ipcRenderer.invoke(SerakkiElectronApi.channels.diagnosticsExport),
 	},
-	localization: {
-		readPreferredLanguagesFn: () =>
-			ipcRenderer.invoke(SerakkiElectronApi.channels.localizationPreferredLanguagesRead),
-	},
 	userData: {
 		hardResetFn: () => ipcRenderer.invoke(SerakkiElectronApi.channels.userDataHardReset),
 		openDirectoryFn: () =>

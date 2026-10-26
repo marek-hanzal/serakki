@@ -3,7 +3,6 @@ import { GraphNodeReference } from "~/graph/ui/GraphNodeReference";
 import { ArrowRight, GitBranch, LoaderCircle, TriangleAlert } from "lucide-react";
 import type { StudioGraphQueryState } from "~/graph/type/StudioGraphQueryState";
 import { GraphEdgeRow } from "~/graph/ui/GraphEdgeRow";
-import { useTranslator } from "~/translation/ui/useTranslator";
 import { Status } from "~/ui/ui/Status";
 
 /** Shared graph results preserve bounded answers and explicit empty/error/loading states. */
@@ -14,7 +13,6 @@ export const GraphQueryResult = ({
 	readonly state: StudioGraphQueryState;
 	readonly showPaths?: boolean;
 }) => {
-	const translator = useTranslator();
 	return match(state)
 		.with(
 			{
@@ -23,7 +21,7 @@ export const GraphQueryResult = ({
 			() => (
 				<Status
 					icon={LoaderCircle}
-					title={translator.textFn("Loading relationships…")}
+					title="Loading relationships…"
 					variant="flat"
 				/>
 			),
@@ -35,7 +33,7 @@ export const GraphQueryResult = ({
 			({ message }) => (
 				<Status
 					icon={TriangleAlert}
-					title={translator.textFn("Relationships could not be loaded")}
+					title="Relationships could not be loaded"
 					description={message}
 					variant="flat"
 				/>
@@ -55,19 +53,18 @@ export const GraphQueryResult = ({
 							className="text-sm text-muted"
 							data-ui="StudioGraphTruncated"
 						>
-							{translator.textFn("Only part of the graph is shown.")}{" "}
+							Only part of the graph is shown.{" "}
 							{result.reasons
-								.map((reason) =>
-									translator.textFn(
+								.map(
+									(reason) =>
 										(
-											{
-												depth: "Depth limit",
+											({
+												depth: "More steps follow",
 												limit: "Result limit",
 												expansions: "Exploration limit",
 												timeout: "Time limit",
-											} as const
+											}) as const
 										)[reason],
-									),
 								)
 								.join(" · ")}
 						</p>
@@ -75,11 +72,11 @@ export const GraphQueryResult = ({
 					{result.edges.length === 0 ? (
 						<Status
 							icon={GitBranch}
-							title={translator.textFn(
+							title={
 								result.truncated
 									? "No relationship found within these limits"
-									: "No matching relationships",
-							)}
+									: "No matching relationships"
+							}
 							variant="flat"
 						/>
 					) : null}
@@ -90,7 +87,7 @@ export const GraphQueryResult = ({
 							open
 						>
 							<summary className="cursor-pointer text-sm font-semibold">
-								{translator.textFn("Paths")}
+								Paths
 							</summary>
 							<div className="mt-3 grid gap-2">
 								{result.paths.map((path) => (

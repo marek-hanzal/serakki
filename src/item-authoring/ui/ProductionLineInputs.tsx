@@ -1,13 +1,11 @@
 import { match } from "ts-pattern";
-import { Tx } from "~/translation/ui/Tx";
-import { useTranslator } from "~/translation/ui/useTranslator";
+
 import type { InputSchema as LineInputSchema } from "~/production-input/schema/InputSchema";
 import { QuantityValue } from "~/item-definition/ui/QuantityValue";
 import { QueryDetail } from "~/item-authoring/ui/QueryDetail";
 import { UnitCostValue } from "~/production-input/ui/UnitCostValue";
 
 const LineInput = ({ input }: { readonly input: LineInputSchema.Type }) => {
-	const translator = useTranslator();
 	const rowClassName =
 		"flex min-w-0 items-center justify-between gap-4 border-l-2 border-accent text-sm";
 	const eyebrow = (
@@ -18,20 +16,20 @@ const LineInput = ({ input }: { readonly input: LineInputSchema.Type }) => {
 						type: "materials",
 						mode: "consume",
 					},
-					() => translator.textFn("Consumed"),
+					() => "Consumed",
 				)
 				.with(
 					{
 						type: "materials",
 						mode: "reserve",
 					},
-					() => translator.textFn("Reserved"),
+					() => "Reserved",
 				)
 				.with(
 					{
 						type: "units",
 					},
-					() => translator.textFn("Required units"),
+					() => "Required units",
 				)
 				.exhaustive()}
 		</span>
@@ -55,10 +53,10 @@ const LineInput = ({ input }: { readonly input: LineInputSchema.Type }) => {
 			<p className="shrink-0 text-right text-lg font-bold tabular-nums text-foreground">
 				{input.type === "materials" ? (
 					<>
-						×<QuantityValue quantity={input.quantity} /> <Tx label="Required" />
+						×<QuantityValue quantity={input.quantity} /> Required
 					</>
 				) : (
-					<Tx label="Required" />
+					"Required"
 				)}
 			</p>
 		</div>
@@ -73,16 +71,13 @@ export const ProductionLineInputs = ({
 	readonly emptyLabel?: string;
 	readonly input: readonly LineInputSchema.Type[];
 }) => {
-	const translator = useTranslator();
 	return (
 		<section
 			className="min-w-0"
 			data-ui="StudioProductionLineInputs"
 		>
 			{input.length === 0 ? (
-				<p className="py-3 text-sm text-muted">
-					{emptyLabel ?? translator.textFn("No inputs")}
-				</p>
+				<p className="py-3 text-sm text-muted">{emptyLabel ?? "No inputs"}</p>
 			) : (
 				<div className="flex flex-col gap-3">
 					{input.map((entry, index) => (

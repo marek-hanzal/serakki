@@ -4,7 +4,6 @@ import { match } from "ts-pattern";
 import type { GraphEdge } from "~/graph/type/GraphEdge";
 import type { GraphOperation } from "~/graph/type/GraphOperation";
 import { useStudioProject } from "~/authoring-session/ui/useStudioProject";
-import { useTranslator } from "~/translation/ui/useTranslator";
 import { ButtonLink } from "~/ui/ui/ButtonLink";
 import { readLineSectionFn } from "~/item-authoring/fn/readLineSectionFn";
 
@@ -19,7 +18,6 @@ export const GraphOriginLink = ({
 	const studioEntry = useStudioEntry();
 
 	const project = useStudioProject();
-	const translator = useTranslator();
 	const annotations = edge.annotations;
 	const className =
 		"min-h-0 min-w-0 justify-start border-0 bg-transparent p-0 text-left text-xs text-muted shadow-none hover:bg-transparent hover:text-accent";
@@ -72,25 +70,25 @@ export const GraphOriginLink = ({
 					{
 						kind: "merge",
 					},
-					({ source }) => `${translator.textFn("Merge")} ${Number(source[3]) + 1}`,
+					({ source }) => `Merge ${Number(source[3]) + 1}`,
 				)
 				.with(
 					{
 						kind: "lifetime",
 					},
-					() => translator.textFn("Lifetime"),
+					() => "Lifetime",
 				)
 				.with(
 					{
 						kind: "interval",
 					},
-					() => translator.textFn("Interval"),
+					() => "Interval",
 				)
 				.with(
 					{
 						kind: "depletion",
 					},
-					() => translator.textFn("Units"),
+					() => "Units",
 				)
 				.exhaustive(),
 		];
@@ -120,7 +118,7 @@ export const GraphOriginLink = ({
 				annotations.whenIndex,
 			],
 		] as const)
-			if (index !== undefined) location.push(`${translator.textFn(label)} ${index + 1}`);
+			if (index !== undefined) location.push(`${label} ${index + 1}`);
 		return (
 			<ButtonLink
 				data-action={`edit item ${owner.uid} ${sectionId}`}
@@ -168,7 +166,7 @@ export const GraphOriginLink = ({
 				}}
 			>
 				<span>
-					{template.title} › {translator.textFn("Board")}
+					{template.title} › Board
 					{annotations.position === undefined
 						? ""
 						: ` · (${annotations.position.x}, ${annotations.position.y})`}
@@ -191,10 +189,8 @@ export const GraphOriginLink = ({
 				}}
 			>
 				<span>
-					{translator.textFn("Starting configuration")} ›{" "}
-					{translator.textFn(
-						edge.source[1] === "currentSpace" ? "Current space" : "Spaces",
-					)}
+					Starting configuration ›{" "}
+					{edge.source[1] === "currentSpace" ? "Current space" : "Spaces"}
 				</span>
 				<ArrowUpRight className="size-3 shrink-0" />
 			</ButtonLink>

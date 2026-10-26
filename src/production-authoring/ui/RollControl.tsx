@@ -1,10 +1,9 @@
+import { Markdown } from "~/ui/ui/Markdown";
 import type { ProductionDraft } from "~/production-authoring/type/ProductionDraft";
 import { readStudioFormValidationErrorFn } from "~/studio-control/fn/readStudioFormValidationErrorFn";
 import { StudioNumberControl } from "~/studio-control/ui/StudioNumberControl";
 import { useFormValidationIssues } from "~/item-authoring/ui/useFormValidationIssues";
 import { OutcomeList } from "~/production-authoring/ui/OutcomeList";
-import { Mx } from "~/translation/ui/Mx";
-import { useTranslator } from "~/translation/ui/useTranslator";
 
 const readChancePercentFn = (chance: number) => Number((chance * 100).toFixed(6));
 const readChanceFn = (chancePercent: number) => chancePercent / 100;
@@ -23,14 +22,20 @@ export const RollControl = ({
 	readonly value: ProductionDraft.Roll;
 }) => {
 	const validationIssues = useFormValidationIssues(roll);
-	const translator = useTranslator();
+
 	return (
 		<div className="grid gap-4">
 			{roll.type === "chance" ? (
 				<StudioNumberControl
 					error={readStudioFormValidationErrorFn(validationIssues, "chance")}
-					description={<Mx label="Chance percentage help" />}
-					label={translator.textFn("Chance (%)")}
+					description={
+						<Markdown>
+							{
+								"Chance that this roll creates all its drops.\n\n**0%** never does. **100%** always does. One percentage check covers the whole roll.\n"
+							}
+						</Markdown>
+					}
+					label="Chance (%)"
 					value={readChancePercentFn(roll.chance)}
 					min={0}
 					max={100}

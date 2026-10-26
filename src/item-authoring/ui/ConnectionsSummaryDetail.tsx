@@ -5,7 +5,6 @@ import { readItemConnectionQueryFn } from "~/graph/fn/readItemConnectionQueryFn"
 import { useStudioGraphQuery } from "~/graph/ui/useStudioGraphQuery";
 import { GraphQueryResult } from "~/graph/ui/GraphQueryResult";
 import { ItemDetailSectionHeader } from "~/item-authoring/ui/ItemDetailSectionHeader";
-import { useTranslator } from "~/translation/ui/useTranslator";
 
 const Views = [
 	{
@@ -48,7 +47,6 @@ const ConnectionPreview = ({
 	readonly filter: ItemConnectionFilterSchema.Type;
 	readonly title: string;
 }) => {
-	const translator = useTranslator();
 	const query = useMemo(
 		() => ({
 			...readItemConnectionQueryFn(itemUid, filter),
@@ -69,7 +67,7 @@ const ConnectionPreview = ({
 				itemUid={itemUid}
 				sectionId="connections"
 				filter={filter}
-				title={translator.textFn(title)}
+				title={title}
 			/>
 			<GraphQueryResult state={state} />
 		</section>

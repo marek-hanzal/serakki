@@ -11,10 +11,9 @@ export namespace readStudioFormValidationMessageFn {
 	}
 }
 
-/** Rewrites generic schema diagnostics into translated, concise correction instructions. */
+/** Rewrites generic schema diagnostics into concise correction instructions. */
 export const readStudioFormValidationMessageFn = (
 	issue: readStudioFormValidationMessageFn.Issue,
-	textFn: (key: string) => string,
 ) => {
 	return match(issue)
 		.with(
@@ -22,13 +21,13 @@ export const readStudioFormValidationMessageFn = (
 				code: "invalid_type",
 				expected: "number",
 			},
-			() => textFn("Enter a valid number."),
+			() => "Enter a valid number.",
 		)
 		.with(
 			{
 				code: "invalid_type",
 			},
-			() => textFn("Enter a valid value."),
+			() => "Enter a valid value.",
 		)
 		.with(
 			{
@@ -36,7 +35,7 @@ export const readStudioFormValidationMessageFn = (
 				origin: "string",
 				minimum: 1,
 			},
-			() => textFn("Enter a value."),
+			() => "Enter a value.",
 		)
 		.with(
 			{
@@ -44,8 +43,7 @@ export const readStudioFormValidationMessageFn = (
 				origin: "number",
 				minimum: P.nonNullable,
 			},
-			({ minimum }) =>
-				textFn("Must be at least {minimum}.").replace("{minimum}", String(minimum)),
+			({ minimum }) => `Must be at least ${minimum}.`,
 		)
 		.with(
 			{
@@ -53,7 +51,7 @@ export const readStudioFormValidationMessageFn = (
 				origin: "array",
 				minimum: 1,
 			},
-			() => textFn("Add at least one item."),
+			() => "Add at least one item.",
 		)
 		.with(
 			{
@@ -61,8 +59,7 @@ export const readStudioFormValidationMessageFn = (
 				origin: "array",
 				minimum: P.nonNullable,
 			},
-			({ minimum }) =>
-				textFn("Add at least {minimum} items.").replace("{minimum}", String(minimum)),
+			({ minimum }) => `Add at least ${minimum} items.`,
 		)
 		.with(
 			{
@@ -70,8 +67,7 @@ export const readStudioFormValidationMessageFn = (
 				origin: "number",
 				maximum: P.nonNullable,
 			},
-			({ maximum }) =>
-				textFn("Must be at most {maximum}.").replace("{maximum}", String(maximum)),
+			({ maximum }) => `Must be at most ${maximum}.`,
 		)
 		.with(
 			{
@@ -79,7 +75,7 @@ export const readStudioFormValidationMessageFn = (
 				origin: "array",
 				maximum: 1,
 			},
-			() => textFn("Keep at most one item."),
+			() => "Keep at most one item.",
 		)
 		.with(
 			{
@@ -87,14 +83,13 @@ export const readStudioFormValidationMessageFn = (
 				origin: "array",
 				maximum: P.nonNullable,
 			},
-			({ maximum }) =>
-				textFn("Keep at most {maximum} items.").replace("{maximum}", String(maximum)),
+			({ maximum }) => `Keep at most ${maximum} items.`,
 		)
 		.with(
 			{
 				code: "invalid_value",
 			},
-			() => textFn("Choose a valid value."),
+			() => "Choose a valid value.",
 		)
-		.otherwise(({ message }) => textFn(message));
+		.otherwise(({ message }) => message);
 };

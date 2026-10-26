@@ -1,7 +1,5 @@
 import { Outlet } from "@tanstack/react-router";
 import type { BrowserAuth } from "~/authentication/type/BrowserAuth";
-import { TranslationContext } from "~/translation/ui/TranslationContext";
-import { translator } from "~/translation/service/translator";
 import { MyAuthContext } from "./MyAuthContext";
 import { MyViewportMinimumWidth } from "~/my/constant/MyViewportMinimumWidth";
 import { readDataUiFn } from "~/ui/fn/readDataUiFn";
@@ -12,30 +10,28 @@ import { useMyViewportController } from "./useMyViewportController";
 export function MyLayout({ auth }: { readonly auth: BrowserAuth }) {
 	const viewport = useMyViewportController();
 	return (
-		<TranslationContext.Provider value={translator}>
-			<MyAuthContext value={auth}>
+		<MyAuthContext value={auth}>
+			<div
+				{...readDataUiFn({
+					dataUi: "MyLayout",
+					state: {
+						available: viewport.available,
+					},
+				})}
+				className="group/my relative size-full min-h-0 min-w-0 overflow-hidden"
+			>
 				<div
-					{...readDataUiFn({
-						dataUi: "MyLayout",
-						state: {
-							available: viewport.available,
-						},
-					})}
-					className="group/my relative size-full min-h-0 min-w-0 overflow-hidden"
+					className="size-full group-data-[ui-available=false]/my:invisible"
+					style={{
+						minWidth: MyViewportMinimumWidth,
+					}}
+					inert={!viewport.available}
+					onBlurCapture={viewport.onBlurCaptureFn}
 				>
-					<div
-						className="size-full group-data-[ui-available=false]/my:invisible"
-						style={{
-							minWidth: MyViewportMinimumWidth,
-						}}
-						inert={!viewport.available}
-						onBlurCapture={viewport.onBlurCaptureFn}
-					>
-						<Outlet />
-					</div>
-					{viewport.available ? null : <MyViewportNotice />}
+					<Outlet />
 				</div>
-			</MyAuthContext>
-		</TranslationContext.Provider>
+				{viewport.available ? null : <MyViewportNotice />}
+			</div>
+		</MyAuthContext>
 	);
 }

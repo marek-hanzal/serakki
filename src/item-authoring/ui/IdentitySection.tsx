@@ -1,17 +1,18 @@
+import { Markdown } from "~/ui/ui/Markdown";
 import { ItemInterfaceField } from "~/item-authoring/ui/ItemInterfaceField";
 import { StudioChoiceControl } from "~/studio-control/ui/StudioChoiceControl";
 import { StudioTextControl } from "~/studio-control/ui/StudioTextControl";
 import { readStudioFieldErrorFn } from "~/studio-control/fn/readStudioFieldErrorFn";
-import { useTranslator } from "~/translation/ui/useTranslator";
+
 import { useFormSession } from "~/item-authoring/ui/useFormSession";
 import { StudioFormSectionDivider } from "~/studio-control/ui/StudioFormSectionDivider";
 import { StudioMusicSelection } from "~/music-authoring/ui/StudioMusicSelection";
-import { Mx } from "~/translation/ui/Mx";
+
 import { useIdentitySectionFocus } from "~/item-authoring/ui/useIdentitySectionFocus";
 
 export const IdentitySection = () => {
 	const { form } = useFormSession();
-	const translator = useTranslator();
+
 	const rootRef = useIdentitySectionFocus();
 	return (
 		<div
@@ -19,7 +20,7 @@ export const IdentitySection = () => {
 			data-ui="ItemIdentitySection"
 			ref={rootRef}
 		>
-			<StudioFormSectionDivider title={translator.textFn("Item details")} />
+			<StudioFormSectionDivider title="Item details" />
 			<div className="grid grid-cols-2 items-stretch gap-4">
 				<div className="grid content-start gap-4">
 					<div className="grid min-w-0 items-start gap-3">
@@ -27,7 +28,7 @@ export const IdentitySection = () => {
 							{(field) => (
 								<StudioTextControl
 									autoComplete="off"
-									label={translator.textFn("Title")}
+									label="Title"
 									name={field.name}
 									value={field.state.value}
 									error={readStudioFieldErrorFn(field.state.meta.errors)}
@@ -42,19 +43,29 @@ export const IdentitySection = () => {
 						<form.AppField name="terminationMode">
 							{(field) => (
 								<StudioChoiceControl
-									label={translator.textFn("Termination mode")}
+									label="Termination mode"
 									value={field.state.value ?? "loose-kill"}
 									options={[
 										{
 											value: "loose-kill",
-											label: translator.textFn("Loose-kill"),
-											description: <Mx label="Termination loose-kill help" />,
+											label: "Wait for output",
+											description: (
+												<Markdown>
+													{
+														"Lets already accepted work finish before the item ends. Then one eligible termination line can run as a Job. If its output has nowhere to go, the completed Job waits for space.\n"
+													}
+												</Markdown>
+											),
 										},
 										{
 											value: "kill-switch",
-											label: translator.textFn("Kill switch"),
+											label: "Stop immediately",
 											description: (
-												<Mx label="Termination kill-switch help" />
+												<Markdown>
+													{
+														"Cancels earlier jobs and queued work when the item runs out of lifetime or units. One eligible termination line can still run as a Job. Its completed output and the item removal settle together.\n"
+													}
+												</Markdown>
 											),
 										},
 									]}
@@ -75,7 +86,7 @@ export const IdentitySection = () => {
 					<form.AppField name="keywords">
 						{(field) => (
 							<field.TextAreaField
-								label={translator.textFn("Keywords")}
+								label="Keywords"
 								optional
 								resizable={false}
 								rows={2}
@@ -87,7 +98,7 @@ export const IdentitySection = () => {
 					{(field) => (
 						<field.TextAreaField
 							fill
-							label={translator.textFn("Description")}
+							label="Description"
 							optional
 						/>
 					)}

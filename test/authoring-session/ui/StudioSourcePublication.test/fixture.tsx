@@ -6,7 +6,7 @@ import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { act } from "react";
 import { createRoot } from "react-dom/client";
-import { TranslationTestProvider } from "~test/support/TranslationTestProvider";
+
 import { expect, vi } from "vitest";
 
 import { RendererAtomRegistry } from "~/application-runtime/atom/RendererAtomRegistry";
@@ -114,16 +114,14 @@ export const createFixture = async (projectId: string) => {
 		const previousReads = readProjectFn.mock.calls.length;
 		await act(async () => {
 			root.render(
-				<TranslationTestProvider>
-					<RegistryContext.Provider value={RendererAtomRegistry}>
-						<StudioProjectProvider
-							key={generation++}
-							loaded={project}
-						>
-							<Probe />
-						</StudioProjectProvider>
-					</RegistryContext.Provider>
-				</TranslationTestProvider>,
+				<RegistryContext.Provider value={RendererAtomRegistry}>
+					<StudioProjectProvider
+						key={generation++}
+						loaded={project}
+					>
+						<Probe />
+					</StudioProjectProvider>
+				</RegistryContext.Provider>,
 			);
 		});
 		await act(async () => {

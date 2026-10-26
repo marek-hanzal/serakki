@@ -1,3 +1,4 @@
+import { Markdown } from "~/ui/ui/Markdown";
 import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
 import { Overlay } from "~/ui/ui/Overlay";
 import { Trash2, X } from "lucide-react";
@@ -7,8 +8,6 @@ import type { forceDeleteFx } from "~/item-authoring/fx/forceDeleteFx";
 
 import { Button } from "~/ui/ui/Button";
 import { LinkButton } from "~/ui/ui/LinkButton";
-import { useTranslator } from "~/translation/ui/useTranslator";
-import { Mx } from "~/translation/ui/Mx";
 
 const DeleteError = ({ error }: { readonly error: unknown }) =>
 	error === undefined ? null : (
@@ -27,28 +26,25 @@ const ForceDeleteImpactList = ({
 	readonly impact: forceDeleteFx.Impact;
 	readonly project: ProjectPayloadSchema.Type;
 }) => {
-	const translator = useTranslator();
 	const entries: string[] = [];
 	for (const { title, count } of impact.removedTemplateEntries)
-		entries.push(
-			`${translator.textFn("Remove")} ${count} ${translator.textFn("entries")} · ${translator.textFn("Template")} ${title}`,
-		);
+		entries.push(`Remove ${count} entries · Template ${title}`);
 	for (const { ownerItemUid, ruleNumber } of impact.removedMergeRules)
 		entries.push(
-			`${translator.textFn("Remove merge rule")} ${ruleNumber} ${translator.textFn("from")} ${readItemTitleFn(project, ownerItemUid)}`,
+			`Remove merge rule ${ruleNumber} from ${readItemTitleFn(project, ownerItemUid)}`,
 		);
 	for (const { ownerItemUid, ruleNumber } of impact.removedLifetimeRules)
 		entries.push(
-			`${translator.textFn("Remove Lifetime rule")} ${ruleNumber} ${translator.textFn("from")} ${readItemTitleFn(project, ownerItemUid)}`,
+			`Remove Lifetime rule ${ruleNumber} from ${readItemTitleFn(project, ownerItemUid)}`,
 		);
 	for (const { ownerItemUid, title } of impact.removedLines)
 		entries.push(
-			`${translator.textFn("Remove production line")} “${title}” ${translator.textFn("from")} ${readItemTitleFn(project, ownerItemUid)}`,
+			`Remove production line “${title}” from ${readItemTitleFn(project, ownerItemUid)}`,
 		);
 
 	return (
 		<div className="mt-4 rounded-xl border border-line bg-surface/70 p-4">
-			<p className="text-sm font-semibold">{translator.textFn("This will also:")}</p>
+			<p className="text-sm font-semibold">This will also:</p>
 			<ul className="mt-2 grid max-h-52 list-disc gap-1.5 overflow-y-auto pl-5 text-sm leading-5 text-muted">
 				{entries.map((entry, index) => (
 					<li key={`${entry}:${index}`}>{entry}</li>
@@ -77,7 +73,6 @@ export const DeleteDialog = ({
 	readonly onCancelFn: () => void;
 	readonly onConfirmFn: () => void;
 }) => {
-	const translator = useTranslator();
 	return (
 		<Overlay
 			onCloseFn={() => {
@@ -89,14 +84,19 @@ export const DeleteDialog = ({
 				data-ui="StudioItemDeleteDialog"
 			>
 				<h2 className="text-lg font-semibold">
-					{translator.textFn(force ? "Force delete item?" : "Delete item?")}
+					{force ? "Force delete item?" : "Delete item?"}
 				</h2>
 				<p className="mt-2 text-sm leading-6 text-muted">
-					{translator.textFn("Delete")}{" "}
-					<strong className="text-foreground">{item.title || item.uid}</strong>{" "}
-					{translator.textFn("from the game.")}
+					Delete <strong className="text-foreground">{item.title || item.uid}</strong>{" "}
+					from the game.
 				</p>
-				{force ? <Mx label="Force delete reference removal help" /> : null}
+				{force ? (
+					<Markdown>
+						{
+							"Other saved data still uses this item. Force delete removes those links and then deletes the item.\n"
+						}
+					</Markdown>
+				) : null}
 				{force ? (
 					<ForceDeleteImpactList
 						impact={impact}
@@ -104,11 +104,19 @@ export const DeleteDialog = ({
 					/>
 				) : null}
 				<div className="mt-2 text-sm text-muted">
-					<Mx label="Deleted item artwork help" />
+					<Markdown>
+						Artwork files stay in the project. Remove unused entries separately in
+						**Artwork**.
+					</Markdown>
 				</div>
 				<div className="mt-3 grid gap-2 rounded-lg border border-error-border bg-error-surface p-3 text-sm leading-6 text-error-foreground">
-					<Mx label="Delete item irreversible warning" />
-					{force ? <Mx label="Force delete item integrity warning" /> : null}
+					<Markdown>**This cannot be undone.**</Markdown>
+					{force ? (
+						<Markdown>
+							Force delete removes every use listed below. Check the damage before you
+							continue.
+						</Markdown>
+					) : null}
 				</div>
 				<DeleteError error={error} />
 				<div className="mt-6 flex items-center justify-between gap-4">
@@ -119,7 +127,7 @@ export const DeleteDialog = ({
 						onClick={onCancelFn}
 					>
 						<X className="size-4" />
-						{translator.textFn("Cancel")}
+						Cancel
 					</LinkButton>
 					<div className="flex shrink-0 items-center gap-2">
 						<Button
@@ -133,7 +141,7 @@ export const DeleteDialog = ({
 							onClick={onConfirmFn}
 						>
 							<Trash2 className="size-4" />
-							{translator.textFn(force ? "Force delete" : "Delete")}
+							{force ? "Force delete" : "Delete"}
 						</Button>
 					</div>
 				</div>

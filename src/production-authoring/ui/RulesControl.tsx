@@ -28,8 +28,7 @@ import { useFormValidationFocus } from "~/item-authoring/ui/useFormValidationFoc
 import { useFormValidationIssues } from "~/item-authoring/ui/useFormValidationIssues";
 import { readStudioFormValidationErrorFn } from "~/studio-control/fn/readStudioFormValidationErrorFn";
 import { readRequiredStudioCollectionErrorFn } from "~/studio-control/fn/readRequiredStudioCollectionErrorFn";
-import { useTranslator } from "~/translation/ui/useTranslator";
-import type { createTranslatorFn } from "~/translation/fn/createTranslatorFn";
+
 import type { ReactNode } from "react";
 import type { ActionMenuOption } from "~/ui/type/ActionMenuOption";
 import { ConditionRangeControl } from "~/production-authoring/ui/ConditionRangeControl";
@@ -40,13 +39,12 @@ import { useStudioProject } from "~/authoring-session/ui/useStudioProject";
 import { useStudioItemOptionLabel } from "~/authoring-form/ui/useStudioItemOptionLabel";
 
 const readConditionAddOptionsFn = (
-	translator: createTranslatorFn.Translator,
 	onSelectFn: (when: WhenSchema.Type) => void,
 ): readonly ActionMenuOption[] => [
 	{
 		id: "exists",
-		label: translator.textFn("Exists"),
-		description: translator.textFn("Match when the selected item exists in the search area."),
+		label: "Exists",
+		description: "Match when the selected item exists in the search area.",
 		icon: <SearchCheck className="size-5" />,
 		onSelectFn: () =>
 			onSelectFn({
@@ -56,8 +54,8 @@ const readConditionAddOptionsFn = (
 	},
 	{
 		id: "count",
-		label: translator.textFn("Exact count"),
-		description: translator.textFn("Match an exact number of selected items."),
+		label: "Exact count",
+		description: "Match an exact number of selected items.",
 		icon: <Hash className="size-5" />,
 		onSelectFn: () =>
 			onSelectFn({
@@ -68,8 +66,8 @@ const readConditionAddOptionsFn = (
 	},
 	{
 		id: "range",
-		label: translator.textFn("Count range"),
-		description: translator.textFn("Match a range of selected item counts."),
+		label: "Count range",
+		description: "Match a range of selected item counts.",
 		icon: <MoveHorizontal className="size-5" />,
 		onSelectFn: () =>
 			onSelectFn({
@@ -81,51 +79,46 @@ const readConditionAddOptionsFn = (
 	},
 ];
 
-/** Literal translations stay at the presentation owner so catalog sync can discover them. */
-const readRulePresentationFn = (
-	type: RuleTypeSchema.Type,
-	translator: createTranslatorFn.Translator,
-) =>
+const readRulePresentationFn = (type: RuleTypeSchema.Type) =>
 	match(type)
 		.with("enable", () => ({
-			label: translator.textFn("Enable"),
-			description: translator.textFn("Enable this when its conditions match."),
+			label: "Enable",
+			description: "Enable this when its conditions match.",
 			icon: <CircleCheck className="size-4 shrink-0" />,
 		}))
 		.with("disable", () => ({
-			label: translator.textFn("Disable"),
-			description: translator.textFn("Disable this when its conditions match."),
+			label: "Disable",
+			description: "Disable this when its conditions match.",
 			icon: <CircleOff className="size-4 shrink-0" />,
 		}))
 		.with("show", () => ({
-			label: translator.textFn("Show"),
-			description: translator.textFn("Show this production line when its conditions match."),
+			label: "Show",
+			description: "Show this production line when its conditions match.",
 			icon: <Eye className="size-4 shrink-0" />,
 		}))
 		.with("hide", () => ({
-			label: translator.textFn("Hide"),
-			description: translator.textFn("Hide this production line when its conditions match."),
+			label: "Hide",
+			description: "Hide this production line when its conditions match.",
 			icon: <EyeOff className="size-4 shrink-0" />,
 		}))
 		.with("runtime:adjust", () => ({
-			label: translator.textFn("Runtime adjustment"),
-			description: translator.textFn("Adjust this production line's running time."),
+			label: "Time adjustment",
+			description: "Adjust this production line's running time.",
 			icon: <Timer className="size-4 shrink-0" />,
 		}))
 		.with("runtime:multiplier", () => ({
-			label: translator.textFn("Runtime multiplier"),
-			description: translator.textFn("Multiply this production line's running time."),
+			label: "Time multiplier",
+			description: "Multiply this production line's running time.",
 			icon: <Gauge className="size-4 shrink-0" />,
 		}))
 		.exhaustive();
 
 const readRuleAddOptionsFn = <Type extends RuleTypeSchema.Type>(
 	allowedTypes: readonly Type[],
-	translator: createTranslatorFn.Translator,
 	onSelectFn: (rule: ProductionDraft.Rule<Type>) => void,
 ): readonly ActionMenuOption[] =>
 	allowedTypes.map((type) => {
-		const { label, description, icon } = readRulePresentationFn(type, translator);
+		const { label, description, icon } = readRulePresentationFn(type);
 		return {
 			id: type,
 			label,
@@ -135,28 +128,25 @@ const readRuleAddOptionsFn = <Type extends RuleTypeSchema.Type>(
 		};
 	});
 
-const readConditionLabelFn = (
-	when: WhenSchema.Type,
-	translator: createTranslatorFn.Translator,
-): string =>
+const readConditionLabelFn = (when: WhenSchema.Type): string =>
 	match(when)
 		.with(
 			{
 				type: "exists",
 			},
-			() => translator.textFn("Exists"),
+			() => "Exists",
 		)
 		.with(
 			{
 				type: "count",
 			},
-			() => translator.textFn("Exact count"),
+			() => "Exact count",
 		)
 		.with(
 			{
 				type: "range",
 			},
-			() => translator.textFn("Count range"),
+			() => "Count range",
 		)
 		.exhaustive();
 
@@ -168,12 +158,8 @@ const readRuleItemUidsFn = (rule: ProductionDraft.Rule): ReadonlyArray<string> =
 	),
 ];
 
-const readRuleSummaryFn = (
-	rule: ProductionDraft.Rule,
-	translator: createTranslatorFn.Translator,
-): string => {
-	const conditionLabel =
-		rule.when.length === 1 ? translator.textFn("condition") : translator.textFn("conditions");
+const readRuleSummaryFn = (rule: ProductionDraft.Rule): string => {
+	const conditionLabel = rule.when.length === 1 ? "condition" : "conditions";
 	const conditionSummary = `${rule.when.length} ${conditionLabel}`;
 	return match(rule)
 		.with(
@@ -214,14 +200,12 @@ const RuleOption = ({
 	readonly rule: ProductionDraft.Rule;
 }) => {
 	const project = useStudioProject();
-	const translator = useTranslator();
+
 	const itemUids = readRuleItemUidsFn(rule);
 	return (
 		<StudioCollectionOption
 			label={label}
-			details={
-				<span className="text-xs text-subtle">{readRuleSummaryFn(rule, translator)}</span>
-			}
+			details={<span className="text-xs text-subtle">{readRuleSummaryFn(rule)}</span>}
 		>
 			{itemUids.map((itemUid) => (
 				<StudioItemThumbnail
@@ -239,13 +223,8 @@ const RuleOption = ({
 	);
 };
 
-const readConditionSummaryFn = (
-	when: WhenSchema.Type,
-	translator: createTranslatorFn.Translator,
-): string => {
-	const querySummary = translator.textFn(
-		ConditionDistancePresentation[when.query.distance].label,
-	);
+const readConditionSummaryFn = (when: WhenSchema.Type): string => {
+	const querySummary = ConditionDistancePresentation[when.query.distance].label;
 	return match(when)
 		.with(
 			{
@@ -276,16 +255,12 @@ const ConditionOption = ({
 	readonly when: WhenSchema.Type;
 }) => {
 	const project = useStudioProject();
-	const translator = useTranslator();
+
 	const itemUid = when.query.selector.itemUid;
 	return (
 		<StudioCollectionOption
 			label={label}
-			details={
-				<span className="text-xs text-subtle">
-					{readConditionSummaryFn(when, translator)}
-				</span>
-			}
+			details={<span className="text-xs text-subtle">{readConditionSummaryFn(when)}</span>}
 		>
 			{itemUid.length === 0 ? null : (
 				<StudioItemThumbnail
@@ -312,7 +287,7 @@ const WhenControl = ({
 	readonly value: WhenSchema.Type;
 }) => {
 	const validationIssues = useFormValidationIssues(value);
-	const translator = useTranslator();
+
 	return (
 		<div className="grid min-w-0 gap-3">
 			<div className="grid min-w-0 grid-cols-2 items-start gap-3">
@@ -361,7 +336,7 @@ const WhenControl = ({
 					(when) => (
 						<StudioNumberControl
 							error={readStudioFormValidationErrorFn(validationIssues, "count")}
-							label={translator.textFn("Exact count")}
+							label="Exact count"
 							value={when.count}
 							min={0}
 							onChangeFn={(count) =>
@@ -408,7 +383,7 @@ const RuleControl = <Rule extends ProductionDraft.Rule>({
 	const validationIssues = useFormValidationIssues(rule);
 	const invalidWhenFocus = useFormValidationFocus(rule, "when");
 	const readItemLabelFn = useStudioItemOptionLabel();
-	const translator = useTranslator();
+
 	const onEditWhenFn = (edit: editStudioCollectionFn.Edit<WhenSchema.Type>) =>
 		onChangeFn({
 			...rule,
@@ -418,10 +393,8 @@ const RuleControl = <Rule extends ProductionDraft.Rule>({
 		<article className="grid gap-3">
 			<StudioTextControl
 				error={readStudioFormValidationErrorFn(validationIssues, "hint")}
-				label={translator.textFn("Hint")}
-				placeholder={translator.textFn(
-					"Optional explanation shown while this rule applies",
-				)}
+				label="Hint"
+				placeholder="Optional explanation shown while this rule applies"
 				required={false}
 				value={rule.hint ?? ""}
 				onChangeFn={(hint) =>
@@ -440,7 +413,7 @@ const RuleControl = <Rule extends ProductionDraft.Rule>({
 			{rule.type !== "runtime:multiplier" ? null : (
 				<StudioNumberControl
 					error={readStudioFormValidationErrorFn(validationIssues, "multiplier")}
-					label={translator.textFn("Runtime multiplier")}
+					label="Time multiplier"
 					value={rule.multiplier}
 					min={0.01}
 					step={0.01}
@@ -455,7 +428,7 @@ const RuleControl = <Rule extends ProductionDraft.Rule>({
 			{rule.type !== "runtime:adjust" ? null : (
 				<StudioSecondsControl
 					error={readStudioFormValidationErrorFn(validationIssues, "adjustMs")}
-					label={translator.textFn("Runtime adjustment (seconds)")}
+					label="Time adjustment (seconds)"
 					step={5}
 					value={rule.adjustMs / 1_000}
 					onChangeFn={(adjustSeconds) =>
@@ -475,11 +448,11 @@ const RuleControl = <Rule extends ProductionDraft.Rule>({
 					validationIssues,
 					rule.when.length,
 					1,
-					translator.textFn("Add at least one condition."),
+					"Add at least one condition.",
 					"when",
 				)}
 				itemLabelFn={(whenIndex) =>
-					`${translator.textFn("Condition")} ${whenIndex + 1} — ${readConditionLabelFn(rule.when[whenIndex], translator)}`
+					`Condition ${whenIndex + 1} — ${readConditionLabelFn(rule.when[whenIndex])}`
 				}
 				itemSearchTermsFn={(whenIndex) => {
 					const itemUid = rule.when[whenIndex].query.selector.itemUid;
@@ -490,8 +463,8 @@ const RuleControl = <Rule extends ProductionDraft.Rule>({
 								readItemLabelFn(itemUid, ""),
 							];
 				}}
-				label={`${translator.textFn("Rule")} ${ruleIndex + 1} ${translator.textFn("conditions")}`}
-				addOptions={readConditionAddOptionsFn(translator, (when) =>
+				label={`Rule ${ruleIndex + 1} conditions`}
+				addOptions={readConditionAddOptionsFn((when) =>
 					onEditWhenFn({
 						type: "append",
 						value: when,
@@ -554,8 +527,8 @@ export const RulesControl = <Type extends RuleTypeSchema.Type>({
 	const draftRules = rules;
 	const invalidRuleFocus = useFormValidationFocus(rules);
 	const readItemLabelFn = useStudioItemOptionLabel();
-	const translator = useTranslator();
-	const collectionLabel = label ?? translator.textFn("Rules");
+
+	const collectionLabel = label ?? "Rules";
 	// The Studio permits an empty condition list until save validation runs.
 	const onEditRuleFn = (edit: editStudioCollectionFn.Edit<ProductionDraft.Rule<Type>>) =>
 		onChangeFn(editStudioCollectionFn(draftRules, edit));
@@ -574,7 +547,7 @@ export const RulesControl = <Type extends RuleTypeSchema.Type>({
 				key={initialRuleIndex}
 				count={draftRules.length}
 				itemLabelFn={(ruleIndex) =>
-					`${translator.textFn("Rule")} ${ruleIndex + 1} — ${readRulePresentationFn(draftRules[ruleIndex].type, translator).label}`
+					`Rule ${ruleIndex + 1} — ${readRulePresentationFn(draftRules[ruleIndex].type).label}`
 				}
 				itemSearchTermsFn={(ruleIndex) =>
 					readRuleItemUidsFn(draftRules[ruleIndex]).flatMap((itemUid) => [
@@ -583,7 +556,7 @@ export const RulesControl = <Type extends RuleTypeSchema.Type>({
 					])
 				}
 				label={collectionLabel}
-				addOptions={readRuleAddOptionsFn(allowedTypes, translator, (rule) =>
+				addOptions={readRuleAddOptionsFn(allowedTypes, (rule) =>
 					onEditRuleFn({
 						type: "append",
 						value: rule,

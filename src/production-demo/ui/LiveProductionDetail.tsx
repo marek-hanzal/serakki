@@ -2,15 +2,9 @@ import { GameEngineProvider } from "~/game-presentation/ui/GameEngineProvider";
 import { useItemDetailSceneController } from "~/item-detail/ui/useItemDetailSceneController";
 import { ItemLines } from "~/item-detail/ui/ItemLines";
 import { ItemArtwork } from "~/ui/ui/ItemArtwork";
-import { TranslationContext } from "~/translation/ui/TranslationContext";
-import { createTranslatorFn } from "~/translation/fn/createTranslatorFn";
 import { useProductionDemoController } from "~/production-demo/ui/useProductionDemoController";
 import { readWebsiteResourceUrlFn } from "~/site-playground/fn/readWebsiteResourceUrlFn";
 import { websitePlayground } from "~/site-playground/config/websitePlayground";
-
-const translator = createTranslatorFn({
-	translations: {},
-});
 
 /** Mounts the exact production section used by Item Detail, with the same engine commands. */
 const ProductionLines = ({ ownerItemId }: { readonly ownerItemId: string }) => {
@@ -58,9 +52,7 @@ export default function LiveProductionDetail(props: useProductionDemoController.
 	else if (session !== undefined && ownerItemId !== undefined)
 		content = (
 			<GameEngineProvider game={session.game}>
-				<TranslationContext value={translator}>
-					<ProductionLines ownerItemId={ownerItemId} />
-				</TranslationContext>
+				<ProductionLines ownerItemId={ownerItemId} />
 			</GameEngineProvider>
 		);
 	return (

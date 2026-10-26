@@ -41,7 +41,6 @@ import {
 	studioTestResources,
 } from "~test/project-authoring/support/studioTestPayload";
 import { TestRendererLayer } from "~test/support/layer/TestRendererLayer";
-import { TranslationTestProvider } from "~test/support/TranslationTestProvider";
 
 const useFixtureProject = () => {
 	const { projectId } = useParams({
@@ -421,17 +420,15 @@ export const createFixtureFn = async ({
 	await act(async () =>
 		root.render(
 			<RegistryContext.Provider value={RendererAtomRegistry}>
-				<TranslationTestProvider>
-					<StudioHostNavigationProvider
-						value={{
-							leaveFn,
-						}}
-					>
-						<HotkeysProvider>
-							<RouterProvider router={router} />
-						</HotkeysProvider>
-					</StudioHostNavigationProvider>
-				</TranslationTestProvider>
+				<StudioHostNavigationProvider
+					value={{
+						leaveFn,
+					}}
+				>
+					<HotkeysProvider>
+						<RouterProvider router={router} />
+					</HotkeysProvider>
+				</StudioHostNavigationProvider>
 			</RegistryContext.Provider>,
 		),
 	);

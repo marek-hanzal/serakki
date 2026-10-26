@@ -1,4 +1,3 @@
-import { Tx } from "~/translation/ui/Tx";
 import { Check } from "lucide-react";
 import type { ReactNode } from "react";
 
@@ -9,6 +8,6 @@ export const SectionEnd = ({ children }: { readonly children?: ReactNode }) => (
 		data-ui="SectionEnd"
 	>
 		<Check className="size-3.5" />
-		<span>{children ?? <Tx label="End of section" />}</span>
+		<span>{children ?? "End of section"}</span>
 	</div>
 );

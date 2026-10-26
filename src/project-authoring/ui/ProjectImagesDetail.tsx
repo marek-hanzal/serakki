@@ -7,15 +7,12 @@ import { useResourceUrl } from "~/authoring-session/ui/useResourceUrl";
 import { StudioRootCard } from "~/authoring-shell/ui/StudioRootCard";
 import { ProjectAvatarKeys } from "~/project-authoring/constant/ProjectAvatarKeys";
 
-import { useTranslator } from "~/translation/ui/useTranslator";
-
 /** Presents the project-wide launcher hero and About portraits. */
 export const ProjectImagesDetail = ({
 	project,
 }: {
 	readonly project: ProjectPayloadSchema.Type;
 }) => {
-	const translator = useTranslator();
 	const heroResourceUid = project.config.resources.hero;
 	const heroUrl = useResourceUrl(heroResourceUid);
 	return (
@@ -64,7 +61,7 @@ export const ProjectImagesDetail = ({
 									)}
 									<span className="font-mono text-sm font-semibold">{slot}</span>
 									<span className="max-w-full truncate text-xs text-muted">
-										{resourceUid ?? translator.textFn("No image selected")}
+										{resourceUid ?? "No image selected"}
 									</span>
 								</div>
 							</li>

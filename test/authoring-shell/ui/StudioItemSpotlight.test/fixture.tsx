@@ -26,7 +26,6 @@ import {
 	studioTestPayload,
 	studioTestResources,
 } from "~test/project-authoring/support/studioTestPayload";
-import { TranslationTestProvider } from "~test/support/TranslationTestProvider";
 
 export const createFixtureFn = async ({
 	workspaceShortcuts = false,
@@ -172,15 +171,13 @@ export const createFixtureFn = async ({
 	await act(async () =>
 		root.render(
 			<RegistryContext.Provider value={RendererAtomRegistry}>
-				<TranslationTestProvider>
-					<StudioHostNavigationProvider
-						value={{
-							leaveFn,
-						}}
-					>
-						<RouterProvider router={router} />
-					</StudioHostNavigationProvider>
-				</TranslationTestProvider>
+				<StudioHostNavigationProvider
+					value={{
+						leaveFn,
+					}}
+				>
+					<RouterProvider router={router} />
+				</StudioHostNavigationProvider>
 			</RegistryContext.Provider>,
 		),
 	);

@@ -5,7 +5,6 @@ import { Image as ImageIcon } from "lucide-react";
 import { useStudioProject } from "~/authoring-session/ui/useStudioProject";
 import { useResourceUrl } from "~/authoring-session/ui/useResourceUrl";
 
-import { useTranslator } from "~/translation/ui/useTranslator";
 import { readDataUiFn } from "~/ui/fn/readDataUiFn";
 import { ArtworkCardLink } from "~/ui/ui/ArtworkCardLink";
 
@@ -24,7 +23,6 @@ export const StudioVisualCard = ({
 }) => {
 	const studioEntry = useStudioEntry();
 
-	const translator = useTranslator();
 	const project = useStudioProject();
 	const url = useResourceUrl(resource.uid);
 	return (
@@ -61,7 +59,7 @@ export const StudioVisualCard = ({
 							type === "artwork" ? "StudioArtworkUsageBadge" : "StudioImageUsageBadge"
 						}
 					>
-						{translator.textFn("Unused")}
+						Unused
 					</span>
 				) : undefined
 			}

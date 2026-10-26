@@ -1,3 +1,4 @@
+import { Markdown } from "~/ui/ui/Markdown";
 import type { ProductionDraft } from "~/production-authoring/type/ProductionDraft";
 import { SpaceDestinationControl } from "~/authoring-form/ui/SpaceDestinationControl";
 import {
@@ -11,7 +12,7 @@ import {
 	Trash2,
 	Replace,
 } from "lucide-react";
-import { useTranslator } from "~/translation/ui/useTranslator";
+
 import type { SpaceDestinationSchema } from "~/space/schema/SpaceDestinationSchema";
 import { useStudioProject } from "~/authoring-session/ui/useStudioProject";
 import { StudioFormCard } from "~/studio-control/ui/StudioFormCard";
@@ -23,7 +24,7 @@ import { SelectorControl } from "~/production-authoring/ui/SelectorControl";
 import { StudioItemReferenceControl } from "~/authoring-form/ui/StudioItemReferenceControl";
 import { useFormValidationIssues } from "~/item-authoring/ui/useFormValidationIssues";
 import { readStudioFormValidationErrorFn } from "~/studio-control/fn/readStudioFormValidationErrorFn";
-import { Mx } from "~/translation/ui/Mx";
+
 import { match, P } from "ts-pattern";
 
 /** Edits the target, effects, replacement, and optional outcome of one merge definition. */
@@ -38,7 +39,6 @@ export const MergeField = ({
 	readonly sourceUnitsEnabled: boolean;
 	readonly targetUnitsEnabled: boolean;
 }) => {
-	const translator = useTranslator();
 	const project = useStudioProject();
 	const validationIssues = useFormValidationIssues(merge);
 	const sourceError = readStudioFormValidationErrorFn(validationIssues, "action");
@@ -69,9 +69,9 @@ export const MergeField = ({
 		)
 		.otherwise(() => undefined);
 	const spaceActionLabels = {
-		exact: translator.textFn("Space"),
-		previous: translator.textFn("Previous Space"),
-		inventory: translator.textFn("Inventory"),
+		exact: "Space",
+		previous: "Previous Space",
+		inventory: "Inventory",
 	};
 	const spaceActionLabel = spaceActionLabels[selectedSpaceKind ?? "exact"];
 	const selectSpaceFn = (space: SpaceDestinationSchema.Type) => {
@@ -120,9 +120,15 @@ export const MergeField = ({
 		)
 		.otherwise((itemMerge) => (
 			<SelectorControl
-				description={<Mx label="Merge with help" />}
+				description={
+					<Markdown>
+						{
+							"Choose which item this one can be dropped **onto**. This merge rule belongs to the item you are editing: dragging it onto the chosen item triggers the rule.\n\nThis item is the dragged item. **Source action** decides whether it stays, disappears, or spends a Unit. **Target effect** decides what happens to the item receiving it.\n\nExtra **Merge outcome** rules use the dragged item's Board position, and local results appear near it. If the target runs out of Units, its terminal line uses the target's own position.\n\nDragging the chosen item back onto this one does not trigger the same rule. That direction needs its own merge rule on the other item.\n"
+						}
+					</Markdown>
+				}
 				error={readStudioFormValidationErrorFn(validationIssues, "target")}
-				label={translator.textFn("Merge with")}
+				label="Merge with"
 				value={itemMerge.target}
 				onChangeFn={(target) =>
 					onChangeFn({
@@ -141,30 +147,46 @@ export const MergeField = ({
 							sourceError !== undefined &&
 							merge.action === "spend" &&
 							!sourceUnitsEnabled
-								? translator.textFn(
-										"Enable Units on this item before selecting Spend.",
-									)
+								? "Enable Units on this item before selecting Spend."
 								: sourceError
 						}
-						label={translator.textFn("Source action")}
+						label="Dragged item"
 						value={merge.action}
 						options={[
 							{
-								description: <Mx label="Merge source use help" />,
-								label: translator.textFn("Use"),
+								description: (
+									<Markdown>
+										{
+											"**Use** keeps the dragged item and drops it into the nearest free cell around the target after the interaction.\n\nItems with Units, Lifetime or Interval state, stored inputs or production work cannot be reused this way. A plain reusable tool works well.\n"
+										}
+									</Markdown>
+								),
+								label: "Use",
 								icon: <MousePointer2 className="size-4" />,
 								value: "use",
 							},
 							{
-								description: <Mx label="Merge source consume help" />,
-								label: translator.textFn("Consume"),
+								description: (
+									<Markdown>
+										{
+											"**Consume** removes one dragged item, not one Unit.\n\nExample: **Match + Unlit Candle → Candle** consumes one Match.\n"
+										}
+									</Markdown>
+								),
+								label: "Consume",
 								icon: <Flame className="size-4" />,
 								value: "consume",
 							},
 							{
-								description: <Mx label="Merge source spend help" />,
+								description: (
+									<Markdown>
+										{
+											"**Spend** removes one Unit from the dragged item and keeps it in place.\n\nAt zero Units, that item ends and may run one weighted line from Units.\n"
+										}
+									</Markdown>
+								),
 								disabled: !sourceUnitsEnabled,
-								label: translator.textFn("Spend"),
+								label: "Spend",
 								icon: <Coins className="size-4" />,
 								value: "spend",
 							},
@@ -175,10 +197,9 @@ export const MergeField = ({
 									{
 										id: "exact",
 										selected: selectedSpaceKind === "exact",
-										label: translator.textFn("Space"),
-										description: translator.textFn(
+										label: "Space",
+										description:
 											"Move the dropped item to an exact space number.",
-										),
 										icon: <DoorOpen className="size-5" />,
 										onSelectFn: () =>
 											selectSpaceFn(
@@ -191,20 +212,18 @@ export const MergeField = ({
 									{
 										id: "previous",
 										selected: selectedSpaceKind === "previous",
-										label: translator.textFn("Previous Space"),
-										description: translator.textFn(
+										label: "Previous Space",
+										description:
 											"Move the dropped item to the last space left. Without history, the merge is rejected.",
-										),
 										icon: <History className="size-5" />,
 										onSelectFn: () => selectSpaceFn("previous"),
 									},
 									{
 										id: "inventory",
 										selected: selectedSpaceKind === "inventory",
-										label: translator.textFn("Inventory"),
-										description: translator.textFn(
+										label: "Inventory",
+										description:
 											"Move the dropped item into the receiver's Inventory, an item-owned Space.",
-										),
 										icon: <Sparkles className="size-5" />,
 										onSelectFn: () =>
 											selectSpaceFn(
@@ -255,36 +274,54 @@ export const MergeField = ({
 							targetError !== undefined &&
 							merge.effect === "spend" &&
 							!targetUnitsEnabled
-								? translator.textFn(
-										"Selected target must have Units enabled before choosing Spend.",
-									)
+								? "Selected target must have Units enabled before choosing Spend."
 								: targetError
 						}
-						label={translator.textFn("Target effect")}
+						label="Target item"
 						value={merge.effect}
 						options={[
 							{
-								description: <Mx label="Merge target keep help" />,
-								label: translator.textFn("Keep"),
+								description: (
+									<Markdown>
+										{
+											"**Keep** leaves the target item unchanged.\n\nThe dragged item and optional merge output still do their part. Useful for keys, tools or payments.\n"
+										}
+									</Markdown>
+								),
+								label: "Keep",
 								icon: <ShieldCheck className="size-4" />,
 								value: "keep",
 							},
 							{
-								description: <Mx label="Merge target remove help" />,
-								label: translator.textFn("Remove"),
+								description: (
+									<Markdown>{"**Remove** deletes one target item.\n"}</Markdown>
+								),
+								label: "Remove",
 								icon: <Trash2 className="size-4" />,
 								value: "remove",
 							},
 							{
-								description: <Mx label="Merge target replace help" />,
-								label: translator.textFn("Replace"),
+								description: (
+									<Markdown>
+										{
+											"**Replace** swaps one target item for **Replace by** in the same cell.\n\nUnits transfer only to a compatible replacement.\n"
+										}
+									</Markdown>
+								),
+								label: "Replace",
 								icon: <Replace className="size-4" />,
 								value: "replace",
 							},
 							{
-								description: <Mx label="Merge target spend help" />,
+								description: (
+									<Markdown>
+										{
+											"**Spend** removes one Unit from the target and leaves it in place.\n\nAt zero Units, that item ends and may run one weighted line from Units.\n"
+										}
+									</Markdown>
+								),
 								disabled: !targetUnitsEnabled,
-								label: translator.textFn("Spend"),
+								label: "Spend",
 								icon: <Coins className="size-4" />,
 								value: "spend",
 							},
@@ -315,9 +352,15 @@ export const MergeField = ({
 					/>
 					{merge.effect !== "replace" ? null : (
 						<StudioItemReferenceControl
-							description={<Mx label="Replace by help" />}
+							description={
+								<Markdown>
+									{
+										"Choose the item used when **Target item** is **Replace**.\n\nIt appears in the target's cell with its normal starting values.\n"
+									}
+								</Markdown>
+							}
 							error={readStudioFormValidationErrorFn(validationIssues, "result")}
-							label={translator.textFn("Replace by")}
+							label="Replace by"
 							value={merge.result}
 							onChangeFn={(result) =>
 								onChangeFn({
@@ -331,8 +374,14 @@ export const MergeField = ({
 				<SectionEnd />
 			</StudioFormCard>
 			<StudioFormSection
-				description={<Mx label="Merge outcome help" />}
-				title={translator.textFn("Merge outcome")}
+				description={
+					<Markdown>
+						{
+							"Choose what else happens after the dragged item and receiver are handled. For example, using a key on a chest can remove the chest and drop treasure. Leave this empty if changing the two items is the whole result.\n\nAdd outcome sets for different possible results. Rules decide which sets are available; if several qualify, their weights choose one. Every roll in the chosen set is then checked; chance and individual rules can still prevent some results. If there is no eligible set, the merge creates nothing extra.\n"
+						}
+					</Markdown>
+				}
+				title="Merge outcome"
 			>
 				<StudioFormCard>
 					<OutcomeControl

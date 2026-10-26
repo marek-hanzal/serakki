@@ -10,7 +10,6 @@ import { CloudAccount } from "~/cloud-runtime/service/CloudAccount";
 import { createBrowserAuthFx } from "~/authentication/fx/createBrowserAuthFx";
 import { CloudRendererLayer } from "~/cloud-runtime/layer/CloudRendererLayer";
 import { bootstrapHostedGameFx } from "~/cloud-game/fx/bootstrapHostedGameFx";
-import { bootstrapTranslationFx } from "~/translation/fx/bootstrapTranslationFx";
 import { bootstrapRendererLifecycleFx } from "~/application-runtime/fx/bootstrapRendererLifecycleFx";
 import { createDocumentRouteSessionFx } from "~/application-shell/fx/createDocumentRouteSessionFx";
 
@@ -91,19 +90,9 @@ export const activateCloudDocumentFx = Effect.fn("activateCloudDocumentFx")(func
 		),
 	);
 	yield* Effect.promise((signal) =>
-		RendererRuntime.runPromise(
-			Effect.gen(function* () {
-				yield* bootstrapTranslationFx({
-					readPreferredLanguagesFn: async () => [
-						...navigator.languages,
-					],
-				});
-				yield* bootstrapRendererLifecycleFx();
-			}),
-			{
-				signal,
-			},
-		),
+		RendererRuntime.runPromise(bootstrapRendererLifecycleFx(), {
+			signal,
+		}),
 	);
 	const rendererRuntime = yield* createDocumentRouteSessionFx({
 		context,

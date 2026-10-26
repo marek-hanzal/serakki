@@ -9,7 +9,6 @@ import { DefaultGameCursor } from "~/game-scene/constant/DefaultGameCursor";
 import { MediaImage } from "~/resource-delivery/ui/MediaImage";
 import { StudioFormSectionPage } from "~/studio-control/ui/StudioFormSectionPage";
 import { useStudioEntry } from "~/studio-entry/ui/useStudioEntry";
-import { useTranslator } from "~/translation/ui/useTranslator";
 
 const readHotspotPercentFn = (pointer: number, start: number, size: number) =>
 	Math.round(Math.max(0, Math.min(100, ((pointer - start) / size) * 100)) * 100) / 100;
@@ -18,7 +17,6 @@ const readHotspotPercentFn = (pointer: number, start: number, size: number) =>
 export const StudioCursorEdit = createClientOnlyFn(() => {
 	const project = useStudioProject();
 	const studioEntry = useStudioEntry();
-	const translator = useTranslator();
 	const controller = useStudioCursorEditController();
 	const cursor = controller.value.default;
 	const resourceUrl = useResourceUrl(cursor?.artwork);
@@ -34,11 +32,7 @@ export const StudioCursorEdit = createClientOnlyFn(() => {
 			saveEnabled={controller.dirty && controller.canSave}
 			saveFn={controller.saveFn}
 			saving={controller.pending}
-			title={
-				<h1 className="truncate text-xl font-semibold">
-					{translator.textFn("Default cursor")}
-				</h1>
-			}
+			title={<h1 className="truncate text-xl font-semibold">Default cursor</h1>}
 			leading={
 				<StudioHistoryBackButton
 					from={studioEntry}
@@ -55,20 +49,18 @@ export const StudioCursorEdit = createClientOnlyFn(() => {
 				className="grid w-full max-w-3xl gap-4"
 			>
 				<ResourceReferenceControl
-					label={translator.textFn("Artwork")}
-					description={translator.textFn("Unassigned artwork uses the built-in cursor.")}
-					emptyLabel={translator.textFn("No artwork matches this search.")}
+					label="Artwork"
+					description="Unassigned artwork uses the built-in cursor."
+					emptyLabel="No artwork matches this search."
 					resourceType="artwork"
 					value={cursor?.artwork ?? ""}
 					onChangeFn={controller.setArtworkFn}
 					showSelectedPreview={false}
 				/>
 				<p className="text-sm text-muted">
-					{translator.textFn(
-						builtIn
-							? "Choose artwork to edit the cursor hotspot."
-							: "Click the preview to set the cursor hotspot.",
-					)}
+					{builtIn
+						? "Choose artwork to edit the cursor hotspot."
+						: "Click the preview to set the cursor hotspot."}
 				</p>
 				<button
 					type="button"
@@ -106,7 +98,7 @@ export const StudioCursorEdit = createClientOnlyFn(() => {
 					data-ui="StudioCursorHotspotCoordinates"
 					className="font-mono text-sm text-muted"
 				>
-					{translator.textFn("Hotspot")} · X {hotspot.hotspotX}% · Y {hotspot.hotspotY}%
+					Hotspot · X {hotspot.hotspotX}% · Y {hotspot.hotspotY}%
 				</p>
 			</div>
 		</StudioFormSectionPage>

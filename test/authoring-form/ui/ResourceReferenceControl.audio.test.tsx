@@ -6,7 +6,6 @@ import { act, useMemo, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { expect, it, vi } from "vitest";
 import { ResourceReferenceControl } from "~/authoring-form/ui/ResourceReferenceControl";
-import { TranslationTestProvider } from "~test/support/TranslationTestProvider";
 
 const state = vi.hoisted(() => ({
 	useResourceUrlFn: vi.fn((_resourceUid?: string) => undefined),
@@ -94,13 +93,7 @@ it("selects the exact audio identity among duplicate names without requesting au
 		);
 	};
 	try {
-		await act(async () =>
-			root.render(
-				<TranslationTestProvider>
-					<Form />
-				</TranslationTestProvider>,
-			),
-		);
+		await act(async () => root.render(<Form />));
 		const input = container.querySelector<HTMLInputElement>(
 			'[data-ui="StudioSearchComboboxInput"]',
 		);

@@ -22,7 +22,6 @@ import { ButtonLink } from "~/ui/ui/ButtonLink";
 import { DangerButton } from "~/ui/ui/DangerButton";
 import { PrimaryButtonLink } from "~/ui/ui/PrimaryButtonLink";
 import { LinkButton } from "~/ui/ui/LinkButton";
-import { useTranslator } from "~/translation/ui/useTranslator";
 
 import type { GameDiagnosticSchema } from "~/game-config-diagnostic/schema/GameDiagnosticSchema";
 
@@ -35,11 +34,9 @@ const TemplateDeleteBlockerLink = ({
 }) => {
 	const studioEntry = useStudioEntry();
 
-	const translator = useTranslator();
 	const target = readTemplateDeleteBlockerLocationFn({
 		config: project.config,
 		path: blocker.path,
-		translator,
 	});
 	if (target === undefined) return null;
 	const className =
@@ -64,11 +61,9 @@ const TemplateDeleteBlockerLink = ({
 					<PanelsTopLeft className="size-5" />
 				</span>
 				<span className="min-w-0 flex-1">
-					<span className="block truncate text-sm font-semibold">
-						{translator.textFn("Project")} · {translator.textFn("Board")}
-					</span>
+					<span className="block truncate text-sm font-semibold">Project · Board</span>
 					<span className="mt-1 block text-xs leading-5 text-muted">
-						{translator.textFn("Space")} {target.space}
+						Space {target.space}
 					</span>
 				</span>
 				<ChevronRight className="size-5 shrink-0 text-subtle" />
@@ -116,7 +111,6 @@ export const TemplateDetail = ({
 
 	const project = useStudioProject();
 	const template = project.config.templates?.find((entry) => entry.uid === templateUid);
-	const translator = useTranslator();
 	const references = readTemplateDeleteBlockersFn(project.config, templateUid);
 	const { pendingUid, error, copyFn, deleteFn } = useTemplateCommands({
 		project,
@@ -124,8 +118,7 @@ export const TemplateDetail = ({
 	const pending = pendingUid !== undefined;
 	const editActionRef = useStudioEditShortcut();
 
-	if (template === undefined)
-		return <p className="p-6">{translator.textFn("Template not found.")}</p>;
+	if (template === undefined) return <p className="p-6">Template not found.</p>;
 	return (
 		<StudioSectionPage
 			contentClassName={section === "delete" ? "mx-auto w-full" : "mx-auto w-3/4"}
@@ -142,7 +135,7 @@ export const TemplateDetail = ({
 								onClick={() => void copyFn(templateUid)}
 							>
 								<Copy className="size-4" />
-								{translator.textFn("Copy")}
+								Copy
 							</LinkButton>
 						)
 					}
@@ -180,7 +173,7 @@ export const TemplateDetail = ({
 									}}
 								>
 									<Pencil className="mr-2 size-4" />
-									{translator.textFn("Edit")}
+									Edit
 								</PrimaryButtonLink>
 							</div>
 						)
@@ -203,21 +196,15 @@ export const TemplateDetail = ({
 							size="large"
 							variant="flat"
 							icon={references.length > 0 ? ShieldAlert : ShieldCheck}
-							title={translator.textFn(
+							title={
 								references.length > 0
 									? "This template cannot be deleted yet"
-									: "This template can be deleted",
-							)}
+									: "This template can be deleted"
+							}
 							description={
 								references.length > 0
-									? `${references.length} ${translator.textFn(
-											references.length === 1
-												? "reference must be removed first."
-												: "references must be removed first.",
-										)}`
-									: translator.textFn(
-											"Deleting this template removes its saved board layout from the project.",
-										)
+									? `${references.length} ${references.length === 1 ? "use must be removed first." : "uses must be removed first."}`
+									: "Deleting this template removes its saved board layout from the project."
 							}
 							action={
 								references.length > 0 ? undefined : (
@@ -226,7 +213,7 @@ export const TemplateDetail = ({
 										disabled={pending}
 										onClick={() => void deleteFn(templateUid)}
 									>
-										{translator.textFn("Delete")}
+										Delete
 									</DangerButton>
 								)
 							}
@@ -250,10 +237,10 @@ export const TemplateDetail = ({
 				{match(section)
 					.with("general", () => (
 						<StudioRootCard dataUi="TemplateGeneralDetail">
-							<DetailSection title={translator.textFn("General")}>
+							<DetailSection title="General">
 								<DetailFacts columns={2}>
 									<DetailFact
-										label={translator.textFn("Title")}
+										label="Title"
 										value={template.title}
 									/>
 									<DetailFact
@@ -261,11 +248,11 @@ export const TemplateDetail = ({
 										value={<code>{template.uid}</code>}
 									/>
 									<DetailFact
-										label={translator.textFn("Capacity")}
+										label="Capacity"
 										value={`${template.width} × ${template.height} = ${template.width * template.height}`}
 									/>
 									<DetailFact
-										label={translator.textFn("Items")}
+										label="Items"
 										value={template.board.length}
 									/>
 								</DetailFacts>

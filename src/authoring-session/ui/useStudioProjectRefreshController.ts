@@ -2,7 +2,6 @@ import { useStudioEntry } from "~/studio-entry/ui/useStudioEntry";
 import { Effect, Option } from "effect";
 import { StudioProjectHost } from "~/project-authoring/service/StudioProjectHost";
 import { RendererCommandRuntime } from "~/application-runtime/atom/RendererCommandRuntime";
-import { useTranslator } from "~/translation/ui/useTranslator";
 import { RegistryContext, useAtomSet, useAtomValue } from "@effect/atom-react";
 import { use, useCallback, useLayoutEffect, useMemo } from "react";
 import { useRouter } from "@tanstack/react-router";
@@ -57,7 +56,6 @@ export const useStudioProjectRefreshController = ({
 	const refreshProjectFx = Option.getOrUndefined(
 		RendererRuntime.runSync(Effect.serviceOption(StudioProjectHost)),
 	)?.refreshProjectFx;
-	const translator = useTranslator();
 	const router = useRouter();
 	const commandAtom = refreshStudioProjectCommandAtom(projectId);
 	const result = useAtomValue(commandAtom);
@@ -136,7 +134,7 @@ export const useStudioProjectRefreshController = ({
 		refreshFn: refreshProjectFx === undefined ? undefined : refreshFn,
 		tooltip:
 			error === undefined
-				? translator.textFn("Refresh from disk")
-				: `${translator.textFn("Refresh failed")}: ${readErrorMessageFn(error)}`,
+				? "Refresh from disk"
+				: `Refresh failed: ${readErrorMessageFn(error)}`,
 	};
 };

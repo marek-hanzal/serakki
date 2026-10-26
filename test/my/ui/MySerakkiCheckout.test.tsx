@@ -17,7 +17,6 @@ import { LoadingScreen } from "~/ui/ui/LoadingScreen";
 import { createMyCatalogFx } from "~/my/fx/createMyCatalogFx";
 import { MyCatalog } from "~/my/service/MyCatalog";
 import { serakki } from "../../stripe/http/MiniCheckout.test/fixture";
-import { TranslationTestProvider } from "~test/support/TranslationTestProvider";
 
 const cleanups: Array<() => Promise<void>> = [];
 afterEach(async () => {
@@ -56,11 +55,9 @@ async function mountPageFn(path: string) {
 	);
 	const rootOptions = {
 		component: () => (
-			<TranslationTestProvider>
-				<RegistryContext value={registry}>
-					<Outlet />
-				</RegistryContext>
-			</TranslationTestProvider>
+			<RegistryContext value={registry}>
+				<Outlet />
+			</RegistryContext>
 		),
 		shellComponent: ({ children }) => children,
 	} satisfies RootRouteOptions;

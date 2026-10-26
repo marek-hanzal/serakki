@@ -12,7 +12,7 @@ import { StudioSectionNavigation } from "~/authoring-shell/ui/StudioSectionNavig
 import { StudioSectionPage } from "~/authoring-shell/ui/StudioSectionPage";
 import { StudioSectionBar } from "~/authoring-shell/ui/StudioSectionBar";
 import { StudioFormSectionDivider } from "~/studio-control/ui/StudioFormSectionDivider";
-import { useTranslator } from "~/translation/ui/useTranslator";
+
 import { useStudioEditShortcut } from "~/authoring-shell/ui/useStudioEditShortcut";
 import { NotFound } from "~/item-authoring/ui/NotFound";
 import { SectionLink } from "~/item-authoring/ui/SectionLink";
@@ -55,7 +55,7 @@ export const Detail = ({
 	const studioEntry = useStudioEntry();
 
 	const project = useStudioProject();
-	const translator = useTranslator();
+
 	const editActionRef = useStudioEditShortcut();
 	const canonicalItem = useItemByUid(uid);
 	const retainedItem = useStudioRetainedSource(
@@ -86,9 +86,9 @@ export const Detail = ({
 	const help = ItemSectionHelp[sectionId];
 	const section = sections.find((candidate) => candidate.id === sectionId);
 	const sectionTitle = match(sectionId)
-		.with("identity", () => translator.textFn("Item details"))
-		.with("delete", () => translator.textFn("Delete item"))
-		.otherwise(() => translator.textFn(section?.label ?? "Item details"));
+		.with("identity", () => "Item details")
+		.with("delete", () => "Delete item")
+		.otherwise(() => section?.label ?? "Item details");
 	const sectionHeading = !showSectionHeadingFn(sectionId) ? null : (
 		<StudioFormSectionDivider title={sectionTitle} />
 	);
@@ -128,7 +128,7 @@ export const Detail = ({
 							className="h-10 min-h-10 gap-2 px-3 py-2 text-sm"
 						>
 							<Pencil className="size-4" />
-							{translator.textFn("Edit")}
+							Edit
 						</PrimaryButtonLink>
 					}
 				/>

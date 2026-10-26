@@ -6,7 +6,6 @@ import { StudioHistoryBackButton } from "~/authoring-shell/ui/StudioHistoryBackB
 import { StudioSectionPage } from "~/authoring-shell/ui/StudioSectionPage";
 import { StudioPlaylistForm } from "~/music-authoring/ui/StudioPlaylistForm";
 import { useStudioEntry } from "~/studio-entry/ui/useStudioEntry";
-import { Tx } from "~/translation/ui/Tx";
 
 export const createStudioProjectIdPlaylistsPlaylistUidDetailViewFn = createClientOnlyFn(
 	(
@@ -43,9 +42,7 @@ export const createStudioProjectIdPlaylistsPlaylistUidDetailViewFn = createClien
 							/>
 						}
 					>
-						<p>
-							<Tx label="Playlist not found." />
-						</p>
+						<p>Playlist not found.</p>
 					</StudioSectionPage>
 				);
 			return (

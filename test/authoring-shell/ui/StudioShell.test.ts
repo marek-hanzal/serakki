@@ -16,7 +16,7 @@ import { Effect, Exit } from "effect";
 import { act, createElement } from "react";
 import { createRoot } from "react-dom/client";
 import { afterAll, beforeAll, afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { TranslationTestProvider } from "~test/support/TranslationTestProvider";
+
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import { refreshStudioProjectFx } from "~/authoring-session/fx/refreshStudioProjectFx";
 import { ProjectRepository } from "~/project-authoring/service/ProjectRepository";
@@ -232,25 +232,18 @@ const renderRouter = async (router: ReturnType<typeof createTestRouter>) => {
 					value: registry,
 				},
 				createElement(
-					TranslationTestProvider,
-					null,
-					createElement(
-						StudioHostNavigationProvider,
-						{
-							value: {
-								leaveFn: (reason) =>
-									router.navigate({
-										to:
-											reason === "back"
-												? "/desktop/games"
-												: "/desktop/main-menu",
-									}),
-							},
+					StudioHostNavigationProvider,
+					{
+						value: {
+							leaveFn: (reason) =>
+								router.navigate({
+									to: reason === "back" ? "/desktop/games" : "/desktop/main-menu",
+								}),
 						},
-						createElement(RouterProvider, {
-							router,
-						}),
-					),
+					},
+					createElement(RouterProvider, {
+						router,
+					}),
 				),
 			),
 		);

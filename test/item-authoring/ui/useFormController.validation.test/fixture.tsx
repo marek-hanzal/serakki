@@ -17,7 +17,7 @@ import { useStudioProject } from "~/authoring-session/ui/useStudioProject";
 import type { OptionalCapability } from "~/item-authoring/type/OptionalCapability";
 import { useFormController } from "~/item-authoring/ui/useFormController";
 import { serializeProjectFn } from "~/project-authoring/fn/serializeProjectFn";
-import { TranslationContext } from "~/translation/ui/TranslationContext";
+
 import {
 	studioTestConfig,
 	studioTestResources,
@@ -130,15 +130,10 @@ export const createFixture = async (enableCapability?: OptionalCapability) => {
 	const host = document.createElement("div");
 	document.body.append(host);
 	const root = createRoot(host);
-	const translator = {
-		textFn: (key: string) => key,
-	};
 	await act(async () =>
 		root.render(
 			<RegistryContext.Provider value={RendererAtomRegistry}>
-				<TranslationContext value={translator}>
-					<Probe />
-				</TranslationContext>
+				<Probe />
 			</RegistryContext.Provider>,
 		),
 	);

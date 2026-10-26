@@ -1,5 +1,5 @@
-import { Mx } from "~/translation/ui/Mx";
-import { useTranslator } from "~/translation/ui/useTranslator";
+import { Markdown } from "~/ui/ui/Markdown";
+
 import { Save, Trash2, X } from "lucide-react";
 import { useSyncExternalStore } from "react";
 
@@ -12,7 +12,6 @@ import { useStudioUnsavedChangesDialogController } from "./useStudioUnsavedChang
 interface StudioUnsavedChangesPromptProps extends useStudioUnsavedChangesDialogController.Props {}
 
 const StudioUnsavedChangesPrompt = ({ state }: StudioUnsavedChangesPromptProps) => {
-	const translator = useTranslator();
 	const controller = useStudioUnsavedChangesDialogController({
 		state,
 	});
@@ -29,9 +28,13 @@ const StudioUnsavedChangesPrompt = ({ state }: StudioUnsavedChangesPromptProps) 
 				className="w-full max-w-md rounded-2xl border border-line-strong bg-modal p-6 text-foreground shadow-2xl"
 				data-ui="StudioUnsavedChangesDialog"
 			>
-				<h2 className="text-lg font-semibold">{translator.textFn("Unsaved changes")}</h2>
+				<h2 className="text-lg font-semibold">Unsaved changes</h2>
 				<div className="mt-2 text-sm leading-6 text-muted">
-					<Mx label="Studio unsaved changes description" />
+					<Markdown>
+						{
+							"**Save** your changes before leaving, or **Discard** them to return to the saved version. Choose **Cancel** to keep editing."
+						}
+					</Markdown>
 				</div>
 				{state.error === undefined ? null : (
 					<p className="mt-3 rounded-lg border border-error-border bg-error-surface p-3 text-sm text-error-foreground">
@@ -46,7 +49,7 @@ const StudioUnsavedChangesPrompt = ({ state }: StudioUnsavedChangesPromptProps) 
 						onClick={controller.discardFn}
 					>
 						<Trash2 className="size-4" />
-						{translator.textFn("Discard")}
+						Discard
 					</LinkButton>
 					<div className="flex items-center gap-2">
 						<Button
@@ -56,7 +59,7 @@ const StudioUnsavedChangesPrompt = ({ state }: StudioUnsavedChangesPromptProps) 
 							onClick={controller.cancelFn}
 						>
 							<X className="size-4" />
-							{translator.textFn("Cancel")}
+							Cancel
 						</Button>
 						<PrimaryButton
 							data-action="save changes"
@@ -65,13 +68,13 @@ const StudioUnsavedChangesPrompt = ({ state }: StudioUnsavedChangesPromptProps) 
 							title={
 								state.canSave
 									? undefined
-									: translator.textFn("Fix the highlighted fields before saving.")
+									: "Fix the highlighted fields before saving."
 							}
 							cursorIntent={state.saving ? "progress" : undefined}
 							onClick={controller.saveFn}
 						>
 							<Save className="size-4" />
-							{translator.textFn("Save")}
+							Save
 						</PrimaryButton>
 					</div>
 				</div>

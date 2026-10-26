@@ -37,7 +37,6 @@ import {
 	studioTestConfig,
 	studioTestResources,
 } from "~test/project-authoring/support/studioTestPayload";
-import { TranslationTestProvider } from "~test/support/TranslationTestProvider";
 
 Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
 
@@ -140,11 +139,9 @@ it.each([
 		await act(async () => {
 			root.render(
 				<RegistryContext.Provider value={RendererAtomRegistry}>
-					<TranslationTestProvider>
-						<StudioEntryProvider value={entry}>
-							<RouterProvider router={router} />
-						</StudioEntryProvider>
-					</TranslationTestProvider>
+					<StudioEntryProvider value={entry}>
+						<RouterProvider router={router} />
+					</StudioEntryProvider>
 				</RegistryContext.Provider>,
 			);
 		});

@@ -1,6 +1,6 @@
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import { DetailFact } from "~/item-authoring/ui/DetailFact";
-import { useTranslator } from "~/translation/ui/useTranslator";
+
 import { ArtworkTilePreview } from "~/item-authoring/ui/ArtworkTilePreview";
 import { StudioArtworkDetailLink } from "~/artwork-authoring/ui/StudioArtworkDetailLink";
 import { readDataUiFn } from "~/ui/fn/readDataUiFn";
@@ -14,7 +14,6 @@ export const ArtworkDetail = ({
 	readonly item: ItemSchema.Type;
 	readonly layout?: "summary" | "detail";
 }) => {
-	const translator = useTranslator();
 	const { resources } = useStudioProject();
 	return (
 		<div
@@ -37,7 +36,7 @@ export const ArtworkDetail = ({
 			>
 				<figure className="grid min-w-0 justify-items-center gap-2">
 					<figcaption className="text-sm font-semibold text-muted">
-						{translator.textFn("Item render")}
+						Item render
 					</figcaption>
 					<ArtworkTilePreview
 						className="group-data-[ui-layout=detail]/artwork:aspect-square group-data-[ui-layout=detail]/artwork:size-auto group-data-[ui-layout=detail]/artwork:w-full group-data-[ui-layout=detail]/artwork:rounded-2xl group-data-[ui-layout=detail]/artwork:border-2 group-data-[ui-layout=detail]/artwork:border-accent"
@@ -49,7 +48,7 @@ export const ArtworkDetail = ({
 				{item.artwork.effect === undefined ? null : (
 					<figure className="grid min-w-0 justify-items-center gap-2">
 						<figcaption className="text-sm font-semibold text-muted">
-							{translator.textFn("Effect only")}
+							Effect only
 						</figcaption>
 						<ArtworkTilePreview
 							className="group-data-[ui-layout=detail]/artwork:aspect-square group-data-[ui-layout=detail]/artwork:size-auto group-data-[ui-layout=detail]/artwork:w-full group-data-[ui-layout=detail]/artwork:rounded-2xl"
@@ -73,9 +72,7 @@ export const ArtworkDetail = ({
 					{item.artwork.default.map((resourceUid, index) => (
 						<DetailFact
 							key={resourceUid}
-							label={translator.textFn(
-								index === 0 ? "Base artwork" : "Overlay artwork",
-							)}
+							label={index === 0 ? "Base artwork" : "Overlay artwork"}
 							value={
 								<StudioArtworkDetailLink
 									className="font-mono text-sm"
@@ -92,7 +89,7 @@ export const ArtworkDetail = ({
 					))}
 					{item.artwork.effect === undefined ? null : (
 						<DetailFact
-							label={translator.textFn("Effect artwork")}
+							label="Effect artwork"
 							value={
 								<StudioArtworkDetailLink
 									className="font-mono text-sm"
@@ -111,7 +108,7 @@ export const ArtworkDetail = ({
 				{item.artwork.effect === undefined ? null : (
 					<div className="grid min-w-0 content-start gap-4">
 						<DetailFact
-							label={translator.textFn("Tint")}
+							label="Tint"
 							value={
 								<span className="flex items-center gap-2 font-mono text-sm">
 									<span
@@ -125,27 +122,27 @@ export const ArtworkDetail = ({
 							}
 						/>
 						<DetailFact
-							label={translator.textFn("Blend")}
+							label="Blend"
 							value={
 								item.artwork.effect.blend === "screen"
-									? translator.textFn("Screen (light)")
-									: translator.textFn("Multiply (shadow)")
+									? "Screen (light)"
+									: "Multiply (shadow)"
 							}
 						/>
 						<DetailFact
-							label={translator.textFn("Intensity")}
+							label="Intensity"
 							value={item.artwork.effect.intensity}
 						/>
 					</div>
 				)}
 				<div className="grid min-w-0 content-start gap-4">
 					<DetailFact
-						label={translator.textFn("Base tile scale")}
+						label="Base tile scale"
 						value={item.artwork.scale}
 					/>
 					{item.artwork.effect === undefined ? null : (
 						<DetailFact
-							label={translator.textFn("Effect tile scale")}
+							label="Effect tile scale"
 							value={item.artwork.effect.scale}
 						/>
 					)}
@@ -153,11 +150,11 @@ export const ArtworkDetail = ({
 				{item.artwork.effect === undefined ? null : (
 					<div className="grid min-w-0 content-start gap-4">
 						<DetailFact
-							label={translator.textFn("Offset X (%)")}
+							label="Offset X (%)"
 							value={`${item.artwork.effect.offsetX} %`}
 						/>
 						<DetailFact
-							label={translator.textFn("Offset Y (%)")}
+							label="Offset Y (%)"
 							value={`${item.artwork.effect.offsetY} %`}
 						/>
 					</div>

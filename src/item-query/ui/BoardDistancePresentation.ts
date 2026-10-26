@@ -6,7 +6,7 @@ export const BoardDistancePresentation = {
 		label: "Any",
 	},
 	self: {
-		description: "Matches the origin cell at board distance 0.",
+		description: "Matches the origin cell, including matching material held there.",
 		label: "Self",
 	},
 	close: {
@@ -22,7 +22,7 @@ export const BoardDistancePresentation = {
 		label: "Near",
 	},
 	far: {
-		description: "Matches any positive board distance and excludes only Self.",
+		description: "Matches every other cell in the origin Board. The origin cell is excluded.",
 		label: "Far",
 	},
 } as const satisfies Record<DistanceSchema.Type, Presentation>;

@@ -5,7 +5,6 @@ import { StudioSectionNavigation } from "~/authoring-shell/ui/StudioSectionNavig
 import { StudioSectionPage } from "~/authoring-shell/ui/StudioSectionPage";
 import { useStudioEntry } from "~/studio-entry/ui/useStudioEntry";
 import { ProjectExport } from "~/project-authoring/ui/ProjectExport";
-import { Tx } from "~/translation/ui/Tx";
 
 export const StudioProjectIdExportView = createClientOnlyFn(() => {
 	const project = useStudioProject();
@@ -24,11 +23,7 @@ export const StudioProjectIdExportView = createClientOnlyFn(() => {
 							}}
 						/>
 					}
-					title={
-						<h1 className="text-xl font-semibold">
-							<Tx label="Export" />
-						</h1>
-					}
+					title={<h1 className="text-xl font-semibold">Export</h1>}
 				/>
 			}
 		>

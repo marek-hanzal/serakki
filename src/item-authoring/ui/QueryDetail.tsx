@@ -1,7 +1,7 @@
+import { Markdown } from "~/ui/ui/Markdown";
 import type { ReactNode } from "react";
 import { ArrowRight } from "lucide-react";
-import { Tx } from "~/translation/ui/Tx";
-import { Mx } from "~/translation/ui/Mx";
+
 import { StudioInfoTooltip } from "~/studio-control/ui/StudioInfoTooltip";
 import type { ConditionQuerySchema } from "~/item-query/schema/ConditionQuerySchema";
 import { ConditionDistancePresentation } from "~/item-query/ui/ConditionDistancePresentation";
@@ -32,10 +32,12 @@ export const QueryDetail = ({
 							<ArrowRight className="mx-1 size-4 shrink-0" />
 						</>
 					)}
-					<Tx label={ConditionDistancePresentation[query.distance].label} />
+					{ConditionDistancePresentation[query.distance].label}
 					<StudioInfoTooltip
 						content={
-							<Mx label={ConditionDistancePresentation[query.distance].description} />
+							<Markdown>
+								{ConditionDistancePresentation[query.distance].description}
+							</Markdown>
 						}
 					/>
 				</span>

@@ -2,7 +2,6 @@ import { useCallback, useState } from "react";
 import type { TemplateSchema } from "~/board-template/schema/TemplateSchema";
 import type { StudioSearchOption } from "~/studio-control/type/StudioSearchOption";
 import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
-import { useTranslator } from "~/translation/ui/useTranslator";
 
 export namespace useProjectBoardDetailController {
 	export interface Props {
@@ -24,7 +23,6 @@ export const useProjectBoardDetailController = ({
 	project,
 	initialSpace,
 }: useProjectBoardDetailController.Props): useProjectBoardDetailController.Output => {
-	const translator = useTranslator();
 	const spaces = [
 		...new Set([
 			project.config.start.currentSpace,
@@ -45,7 +43,7 @@ export const useProjectBoardDetailController = ({
 		selectedSpace,
 		options: spaces.map((space) => ({
 			id: String(space),
-			label: `${translator.textFn("Space")} · ${space}`,
+			label: `Space · ${space}`,
 			terms: [
 				String(space),
 			],

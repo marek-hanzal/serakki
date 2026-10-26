@@ -20,7 +20,7 @@ import { createGameDirectoryCatalogFx } from "~/game-catalog/fx/createGameDirect
 import { GameDirectoryCatalog } from "~/game-catalog/service/GameDirectoryCatalog";
 import { GameDirectoryStorage } from "~/game-catalog/service/GameDirectoryStorage";
 import { createTestRootContextFn } from "~test/application-shell/fn/createTestRootContextFn";
-import { TranslationTestProvider } from "~test/support/TranslationTestProvider";
+
 import { UnusedGameDirectoryStorage } from "~test/support/UnusedGameDirectoryStorage";
 
 const captured = vi.hoisted(
@@ -144,11 +144,9 @@ export const renderFn = async ({
 		navigation = next;
 		await act(async () =>
 			root.render(
-				<TranslationTestProvider>
-					<StudioHostNavigationProvider value={navigation}>
-						<RouterProvider router={router} />
-					</StudioHostNavigationProvider>
-				</TranslationTestProvider>,
+				<StudioHostNavigationProvider value={navigation}>
+					<RouterProvider router={router} />
+				</StudioHostNavigationProvider>,
 			),
 		);
 	};

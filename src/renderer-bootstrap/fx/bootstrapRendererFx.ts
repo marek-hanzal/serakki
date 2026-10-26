@@ -19,7 +19,6 @@ import { GameEngineResourceFx } from "~/installed-game/service/GameEngineResourc
 import type { SerakkiRouter } from "~/application-shell/type/SerakkiRouter";
 import { bootstrapLauncherFx } from "~/launcher/fx/bootstrapLauncherFx";
 import { refreshStudioServiceStatusFx } from "~/project-authoring/fx/refreshStudioServiceStatusFx";
-import { bootstrapTranslationFx } from "~/translation/fx/bootstrapTranslationFx";
 import { bootstrapWindowModeSyncFx } from "~/window-mode/fx/bootstrapWindowModeSyncFx";
 import { readGraphicsAvailabilityFx } from "~/tile-rendering/fx/readGraphicsAvailabilityFx";
 
@@ -70,16 +69,7 @@ export const bootstrapRendererFx = Effect.fn("bootstrapRendererFx")((router: Ser
 		);
 
 		return yield* Effect.gen(function* () {
-			const translation = yield* bootstrapTranslationFx({
-				readPreferredLanguagesFn:
-					native?.localization.readPreferredLanguagesFn ??
-					(() =>
-						Promise.resolve([
-							...navigator.languages,
-						])),
-			});
 			document.title = SerakkiWindowTitle;
-			document.documentElement.lang = translation.locale;
 			if (!(yield* readGraphicsAvailabilityFx()))
 				return yield* Effect.fail(new RendererGraphicsUnavailableError());
 
@@ -135,8 +125,6 @@ export const bootstrapRendererFx = Effect.fn("bootstrapRendererFx")((router: Ser
 					rendererRuntime: RendererRuntime,
 					router,
 				});
-
-			return translation;
 		}).pipe(
 			Effect.provideService(Scope.Scope, bootstrapScope),
 			Effect.onError((cause) => Scope.close(bootstrapScope, Exit.failCause(cause))),

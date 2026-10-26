@@ -2,7 +2,6 @@ import type { GameConfig } from "~/game-config/type/GameConfig";
 import { readSectionForPathFn } from "~/item-authoring/fn/readSectionForPathFn";
 import type { SectionId } from "~/item-authoring/type/SectionId";
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
-import type { createTranslatorFn } from "~/translation/fn/createTranslatorFn";
 
 const sectionLabelById: Partial<Record<SectionId, string>> = {
 	production: "Production",
@@ -16,7 +15,6 @@ export namespace readTemplateDeleteBlockerLocationFn {
 	export interface Props {
 		readonly config: GameConfig;
 		readonly path: ReadonlyArray<PropertyKey>;
-		readonly translator: createTranslatorFn.Translator;
 	}
 	export type Output =
 		| {
@@ -44,7 +42,6 @@ export namespace readTemplateDeleteBlockerLocationFn {
 export const readTemplateDeleteBlockerLocationFn = ({
 	config,
 	path,
-	translator,
 }: readTemplateDeleteBlockerLocationFn.Props): readTemplateDeleteBlockerLocationFn.Output => {
 	if (path[0] === "start" && path[1] === "spaces" && typeof path[2] === "number") {
 		const assignment = config.start.spaces[path[2]];
@@ -82,36 +79,35 @@ export const readTemplateDeleteBlockerLocationFn = ({
 		...(lineIndex === undefined
 			? []
 			: [
-					item.lines[lineIndex]?.title ||
-						`${translator.textFn("Production line")} ${lineIndex + 1}`,
+					item.lines[lineIndex]?.title || `Production line ${lineIndex + 1}`,
 				]),
 		...(mergeIndex === undefined
 			? []
 			: [
-					`${translator.textFn("Merge")} ${mergeIndex + 1}`,
+					`Merge ${mergeIndex + 1}`,
 				]),
 		...(outcomeSet === undefined
 			? []
 			: [
-					`${translator.textFn("Outcome set")} ${outcomeSet + 1}`,
+					`Outcome set ${outcomeSet + 1}`,
 				]),
 		...(outcomeRoll === undefined
 			? []
 			: [
-					`${translator.textFn("Roll")} ${outcomeRoll + 1}`,
+					`Roll ${outcomeRoll + 1}`,
 				]),
 		...(outcomeIndex === undefined
 			? []
 			: [
-					`${translator.textFn("Outcome")} ${outcomeIndex + 1}`,
+					`Outcome ${outcomeIndex + 1}`,
 				]),
-		translator.textFn(itemPath.includes("space") ? "Inventory" : "Template"),
+		itemPath.includes("space") ? "Inventory" : "Template",
 	];
 	return {
 		kind: "item",
 		item,
 		sectionId,
-		sectionLabel: translator.textFn(sectionLabelById[sectionId] ?? "Item"),
+		sectionLabel: sectionLabelById[sectionId] ?? "Item",
 		location: location.join(" › "),
 		search: {
 			lineUid: lineIndex === undefined ? undefined : item.lines[lineIndex]?.uid,

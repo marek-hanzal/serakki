@@ -3,7 +3,7 @@ import { useItemSectionShortcuts } from "~/item-authoring/ui/useItemSectionShort
 import { ItemSectionDisableControl } from "~/item-authoring/ui/ItemSectionDisableControl";
 import { ItemHeaderTitle } from "~/item-authoring/ui/ItemHeaderTitle";
 import { readCanonicalItemArtworkFn } from "~/item-authoring/fn/readCanonicalItemArtworkFn";
-import { useTranslator } from "~/translation/ui/useTranslator";
+
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import { useMemo, type PropsWithChildren } from "react";
 import { match } from "ts-pattern";
@@ -60,7 +60,6 @@ export const FormSession = ({
 }>) => {
 	const studioEntry = useStudioEntry();
 
-	const translator = useTranslator();
 	const project = useStudioProject();
 	useItemSectionShortcuts({
 		enabled: true,
@@ -179,10 +178,7 @@ export const FormSession = ({
 							{([title, artwork]) => (
 								<ItemHeaderTitle
 									resourceUids={readCanonicalItemArtworkFn(artwork).default}
-									title={
-										title.trim() ||
-										(isNew ? translator.textFn("New item") : initialItem.uid)
-									}
+									title={title.trim() || (isNew ? "New item" : initialItem.uid)}
 								/>
 							)}
 						</controller.form.Subscribe>

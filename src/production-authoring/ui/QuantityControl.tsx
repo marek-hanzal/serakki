@@ -1,7 +1,6 @@
 import type { QuantitySchema } from "~/item-definition/schema/QuantitySchema";
 import type { ReactNode } from "react";
 import { StudioNumberControl } from "~/studio-control/ui/StudioNumberControl";
-import { useTranslator } from "~/translation/ui/useTranslator";
 
 interface QuantityControlProps {
 	readonly maximumError?: string;
@@ -27,13 +26,12 @@ const QuantityFields = ({
 	onChangeFn,
 	value,
 }: QuantityControlProps) => {
-	const translator = useTranslator();
 	return (
 		<>
 			<StudioNumberControl
 				description={minimumDescription}
 				error={minimumError}
-				label={minimumLabel ?? translator.textFn("Minimum")}
+				label={minimumLabel ?? "Minimum"}
 				value={value.min}
 				min={minimumValue}
 				onChangeFn={(min) =>
@@ -47,7 +45,7 @@ const QuantityFields = ({
 			<StudioNumberControl
 				description={maximumDescription}
 				error={maximumError}
-				label={maximumLabel ?? translator.textFn("Maximum")}
+				label={maximumLabel ?? "Maximum"}
 				value={value.max}
 				min={minimumValue}
 				onChangeFn={(max) =>

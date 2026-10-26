@@ -1,3 +1,5 @@
+import { TemplateHelp } from "~/template-authoring/ui/TemplateHelp";
+
 import { useStudioEntry } from "~/studio-entry/ui/useStudioEntry";
 import { createClientOnlyFn } from "@tanstack/react-start";
 import { useTemplatesController } from "~/template-authoring/ui/useTemplatesController";
@@ -6,14 +8,12 @@ import { StudioSectionPage } from "~/authoring-shell/ui/StudioSectionPage";
 import { StudioHistoryBackButton } from "~/authoring-shell/ui/StudioHistoryBackButton";
 import { StudioSectionBar } from "~/authoring-shell/ui/StudioSectionBar";
 import { StudioSectionShortcutNavigation } from "~/authoring-shell/ui/StudioSectionShortcutNavigation";
-import { StudioPageHelp } from "~/authoring-shell/ui/StudioPageHelp";
-import { Mx } from "~/translation/ui/Mx";
+
 import { ButtonLink } from "~/ui/ui/ButtonLink";
 import { PrimaryButtonLink } from "~/ui/ui/PrimaryButtonLink";
 import { LinkButton } from "~/ui/ui/LinkButton";
 import { SearchInput } from "~/ui/ui/SearchInput";
 import { Status } from "~/ui/ui/Status";
-import { useTranslator } from "~/translation/ui/useTranslator";
 import { match } from "ts-pattern";
 
 const templateFilters = [
@@ -34,7 +34,6 @@ const templateFilters = [
 export const Templates = createClientOnlyFn(() => {
 	const studioEntry = useStudioEntry();
 
-	const translator = useTranslator();
 	const {
 		projectId,
 		query,
@@ -57,8 +56,8 @@ export const Templates = createClientOnlyFn(() => {
 			},
 			() => ({
 				icon: PanelsTopLeft,
-				title: translator.textFn("No templates yet"),
-				description: translator.textFn("Create a template to prepare a reusable board."),
+				title: "No templates yet",
+				description: "Create a template to prepare a reusable board.",
 				canCreate: true,
 			}),
 		)
@@ -68,15 +67,15 @@ export const Templates = createClientOnlyFn(() => {
 			},
 			() => ({
 				icon: SearchX,
-				title: translator.textFn("No unused templates"),
-				description: translator.textFn("Every template is in use."),
+				title: "No unused templates",
+				description: "Every template is in use.",
 				canCreate: false,
 			}),
 		)
 		.otherwise(() => ({
 			icon: SearchX,
-			title: translator.textFn("No matching templates"),
-			description: translator.textFn("Try a different search."),
+			title: "No matching templates",
+			description: "Try a different search.",
 			canCreate: false,
 		}));
 	return (
@@ -96,7 +95,7 @@ export const Templates = createClientOnlyFn(() => {
 						containerClassName="min-w-64 flex-1"
 						className="h-10 min-h-10 w-full rounded-lg border border-control-border bg-[var(--ak-studio-background)] px-3 text-sm text-foreground outline-none placeholder:text-muted"
 						data-ui="TemplateSearch"
-						placeholder={`${translator.textFn("Search templates...")} (${templateCount})`}
+						placeholder={`Search templates... (${templateCount})`}
 					/>
 					<PrimaryButtonLink
 						data-action="create template"
@@ -109,26 +108,16 @@ export const Templates = createClientOnlyFn(() => {
 						}}
 					>
 						<Plus className="size-4" />
-						{translator.textFn("New template")}
+						New template
 					</PrimaryButtonLink>
 				</header>
 			}
 			secondaryNavigation={
-				<StudioSectionBar
-					help={
-						<StudioPageHelp
-							title={translator.textFn("Templates")}
-							content={<Mx label="Templates help" />}
-						/>
-					}
-				>
+				<StudioSectionBar help={<TemplateHelp />}>
 					<StudioSectionShortcutNavigation
 						dataUi="TemplateFilter"
 						onChangeFn={changeFilterFn}
-						options={templateFilters.map((option) => ({
-							...option,
-							label: translator.textFn(option.label),
-						}))}
+						options={templateFilters}
 						value={filter}
 					/>
 				</StudioSectionBar>
@@ -158,7 +147,7 @@ export const Templates = createClientOnlyFn(() => {
 									}}
 								>
 									<Plus className="mr-2 size-4" />
-									{translator.textFn("New template")}
+									New template
 								</PrimaryButtonLink>
 							) : undefined
 						}
@@ -202,16 +191,14 @@ export const Templates = createClientOnlyFn(() => {
 											onClick={() => void copyFn(template.uid)}
 										>
 											<Copy className="size-3.5" />
-											{translator.textFn("Copy")}
+											Copy
 										</LinkButton>
 										<span>·</span>
 										<span>
 											{template.width} × {template.height}
 										</span>
 										<span>·</span>
-										<span>
-											{template.board.length} {translator.textFn("Items")}
-										</span>
+										<span>{template.board.length} Items</span>
 									</span>
 								</span>
 								<ArrowRight className="size-4 text-muted" />

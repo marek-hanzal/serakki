@@ -3,7 +3,6 @@ import type { PlatformOverlayDestinationSchema } from "~/platform-overlay/schema
 import type { ProjectDescriptorSchema } from "~/project-authoring/schema/ProjectDescriptorSchema";
 import type { InstallationStatus } from "./cli/InstallationStatus";
 import type { CompletionStatus } from "./cli/CompletionStatus";
-import type { readPreferredLanguagesFn } from "./localization/readPreferredLanguagesFn";
 import type { StudioProjectTransport } from "~/project-authoring/type/StudioProjectTransport";
 import type { WindowModeSchema } from "./window/WindowModeSchema";
 import type { PlatformIdentitySchema } from "~/platform-identity/schema/PlatformIdentitySchema";
@@ -24,7 +23,6 @@ export namespace SerakkiElectronApi {
 		cliCompletionInstall: "serakki:cli:completion:install",
 		cliCompletionReplace: "serakki:cli:completion:replace",
 		cliCompletionUninstall: "serakki:cli:completion:uninstall",
-		localizationPreferredLanguagesRead: "serakki:localization:preferred-languages:read",
 		studioProjectImportJsonDirectory: "serakki:studio:project:import-json-directory",
 		studioProjectOpenDirectory: "serakki:studio:project:open-directory",
 		diagnosticsOpenDirectory: "serakki:diagnostics:open-directory",
@@ -84,9 +82,6 @@ export namespace SerakkiElectronApi {
 		readonly diagnostics: {
 			readonly openDirectoryFn: () => Promise<void>;
 			readonly exportFn: () => Promise<boolean>;
-		};
-		readonly localization: {
-			readonly readPreferredLanguagesFn: readPreferredLanguagesFn;
 		};
 		readonly userData: {
 			readonly hardResetFn: () => Promise<void>;

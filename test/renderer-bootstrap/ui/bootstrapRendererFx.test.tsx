@@ -56,13 +56,7 @@ vi.mock("~/game-catalog/fx/bootstrapGameDirectoryCatalogFx", () => ({
 vi.mock("~/authoring-mcp/fx/createClientStudioMcpRequestBridgeFx", () => ({
 	createClientStudioMcpRequestBridgeFx: probes.bridgeFx,
 }));
-vi.mock("~/translation/fx/bootstrapTranslationFx", () => ({
-	bootstrapTranslationFx: () =>
-		Effect.succeed({
-			locale: "en",
-			translator: {},
-		}),
-}));
+
 vi.mock("~/launcher/fx/bootstrapLauncherFx", () => ({
 	bootstrapLauncherFx: () => Effect.void,
 }));

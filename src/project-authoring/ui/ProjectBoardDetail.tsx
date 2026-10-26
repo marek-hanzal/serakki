@@ -1,5 +1,4 @@
 import { useStudioEntry } from "~/studio-entry/ui/useStudioEntry";
-import { useTranslator } from "~/translation/ui/useTranslator";
 import { StudioRootCard } from "~/authoring-shell/ui/StudioRootCard";
 import { StudioSearchCombobox } from "~/studio-control/ui/StudioSearchCombobox";
 
@@ -13,7 +12,6 @@ interface ProjectBoardDetailProps extends useProjectBoardDetailController.Props 
 export const ProjectBoardDetail = ({ project, initialSpace }: ProjectBoardDetailProps) => {
 	const studioEntry = useStudioEntry();
 
-	const translator = useTranslator();
 	const { selectedSpace, options, template, width, height, selectSpaceFn } =
 		useProjectBoardDetailController({
 			project,
@@ -27,8 +25,8 @@ export const ProjectBoardDetail = ({ project, initialSpace }: ProjectBoardDetail
 			>
 				<StudioSearchCombobox
 					displaySelectedLabel
-					emptyLabel={translator.textFn("No configured Space matches this search.")}
-					label={translator.textFn("Space")}
+					emptyLabel="No configured Space matches this search."
+					label="Space"
 					options={options}
 					renderPreviewFn={() => null}
 					value={String(selectedSpace)}
@@ -36,11 +34,11 @@ export const ProjectBoardDetail = ({ project, initialSpace }: ProjectBoardDetail
 				/>
 				<StudioValueField
 					as="div"
-					label={translator.textFn("Template")}
+					label="Template"
 				>
 					{template === undefined ? (
 						<p className="flex min-h-[var(--ak-control-min-height)] items-center text-muted">
-							{translator.textFn("No template selected")}
+							No template selected
 						</p>
 					) : (
 						<div className="flex min-h-[var(--ak-control-min-height)] items-center gap-3">
@@ -58,8 +56,7 @@ export const ProjectBoardDetail = ({ project, initialSpace }: ProjectBoardDetail
 							</LinkButtonLink>
 							<p className="text-sm text-muted">
 								{template.width} × {template.height} ={" "}
-								{template.width * template.height} · {template.board.length}{" "}
-								{translator.textFn("Items")}
+								{template.width * template.height} · {template.board.length} Items
 							</p>
 						</div>
 					)}

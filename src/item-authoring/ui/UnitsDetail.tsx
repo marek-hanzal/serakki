@@ -1,3 +1,4 @@
+import { Markdown } from "~/ui/ui/Markdown";
 import { BatteryMedium } from "lucide-react";
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import { StudioRootCard } from "~/authoring-shell/ui/StudioRootCard";
@@ -5,12 +6,9 @@ import { DetailFact } from "~/item-authoring/ui/DetailFact";
 import { DetailFacts } from "~/item-authoring/ui/DetailFacts";
 import { DisabledCapabilityDetail } from "~/item-authoring/ui/DisabledCapabilityDetail";
 import { ProductionDetail } from "~/item-authoring/ui/ProductionDetail";
-import { useTranslator } from "~/translation/ui/useTranslator";
-import { Mx } from "~/translation/ui/Mx";
 
 /** Shows the authored unit supply and its own depletion lines. */
 export const UnitsDetail = ({ item }: { readonly item: ItemSchema.Type }) => {
-	const translator = useTranslator();
 	return (
 		<div
 			className="grid gap-[var(--ak-viewport-gap)]"
@@ -21,10 +19,10 @@ export const UnitsDetail = ({ item }: { readonly item: ItemSchema.Type }) => {
 					<DisabledCapabilityDetail
 						capability="units"
 						itemUid={item.uid}
-						actionLabel={translator.textFn("Enable")}
+						actionLabel="Enable"
 						icon={BatteryMedium}
-						title={translator.textFn("No Units configured")}
-						summary={translator.textFn("Item units empty title")}
+						title="No Units configured"
+						summary="Give this item a finite supply of Units."
 						size="large"
 					/>
 				</StudioRootCard>
@@ -33,8 +31,14 @@ export const UnitsDetail = ({ item }: { readonly item: ItemSchema.Type }) => {
 					<StudioRootCard dataUi="StudioUnitsSupplyCard">
 						<DetailFacts>
 							<DetailFact
-								label={translator.textFn("Units")}
-								description={<Mx label="Authored Units amount summary help" />}
+								label="Units"
+								description={
+									<Markdown>
+										{
+											"Units stored inside each new item.\n\nEach item keeps its own supply.\n"
+										}
+									</Markdown>
+								}
 								value={item.units.amount}
 							/>
 						</DetailFacts>

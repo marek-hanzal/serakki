@@ -1,8 +1,6 @@
 import { MediaImage } from "~/resource-delivery/ui/MediaImage";
 import { useStudioVisualDropZoneController } from "./useStudioVisualDropZoneController";
 
-import { Tx } from "~/translation/ui/Tx";
-import { useTranslator } from "~/translation/ui/useTranslator";
 import { readDataUiFn } from "~/ui/fn/readDataUiFn";
 
 interface Props extends useStudioVisualDropZoneController.Props {
@@ -12,7 +10,6 @@ interface Props extends useStudioVisualDropZoneController.Props {
 
 /** The Artwork and Image workspaces share one visual selection and draft-preview control. */
 export const StudioVisualDropZone = ({ currentUrl, dataUi, error, file, onFileFn }: Props) => {
-	const translator = useTranslator();
 	const {
 		inputRef,
 		previewUrl,
@@ -55,9 +52,7 @@ export const StudioVisualDropZone = ({ currentUrl, dataUi, error, file, onFileFn
 			>
 				<span className="pointer-events-none grid w-full justify-items-center gap-3">
 					{previewUrl === undefined ? (
-						<span className="text-sm text-muted">
-							<Tx label="Preparing image preview…" />
-						</span>
+						<span className="text-sm text-muted">Preparing image preview…</span>
 					) : (
 						<MediaImage
 							src={previewUrl}
@@ -66,9 +61,7 @@ export const StudioVisualDropZone = ({ currentUrl, dataUi, error, file, onFileFn
 							draggable={false}
 						/>
 					)}
-					<span className="font-semibold">
-						{file?.name ?? translator.textFn("Replace image")}
-					</span>
+					<span className="font-semibold">{file?.name ?? "Replace image"}</span>
 				</span>
 			</button>
 		</>

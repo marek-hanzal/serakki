@@ -6,7 +6,6 @@ import { afterEach, expect, it, vi } from "vitest";
 
 import { ProjectRepositoryError } from "~/project-authoring/error/ProjectRepositoryError";
 import { ProjectIdDialogForm } from "~/project-authoring/ui/ProjectIdDialogForm";
-import { TranslationTestProvider } from "~test/support/TranslationTestProvider";
 
 Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
 const shortcut = vi.hoisted(() => ({
@@ -36,19 +35,15 @@ const renderDialog = async () => {
 	const renderFn = async (props: Partial<Parameters<typeof ProjectIdDialogForm>[0]> = {}) => {
 		await act(async () => {
 			root.render(
-				createElement(
-					TranslationTestProvider,
-					undefined,
-					createElement(ProjectIdDialogForm, {
-						initialProjectId: "original",
-						unchangedProjectId: "original",
-						mode: "rename",
-						onCancelFn: cancelFn,
-						onSubmitFn: submitFn,
-						pending: false,
-						...props,
-					}),
-				),
+				createElement(ProjectIdDialogForm, {
+					initialProjectId: "original",
+					unchangedProjectId: "original",
+					mode: "rename",
+					onCancelFn: cancelFn,
+					onSubmitFn: submitFn,
+					pending: false,
+					...props,
+				}),
 			);
 		});
 	};

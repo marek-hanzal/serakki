@@ -25,7 +25,6 @@ import {
 	studioTestPayload,
 	studioTestResources,
 } from "~test/project-authoring/support/studioTestPayload";
-import { TranslationTestProvider } from "~test/support/TranslationTestProvider";
 
 interface Settings {
 	readonly blocked: boolean;
@@ -137,11 +136,9 @@ export const createFixtureFn = async () => {
 		act(async () => {
 			root.render(
 				<RegistryContext.Provider value={RendererAtomRegistry}>
-					<TranslationTestProvider>
-						<SettingsContext.Provider value={settings}>
-							<RouterProvider router={router} />
-						</SettingsContext.Provider>
-					</TranslationTestProvider>
+					<SettingsContext.Provider value={settings}>
+						<RouterProvider router={router} />
+					</SettingsContext.Provider>
 				</RegistryContext.Provider>,
 			);
 		});

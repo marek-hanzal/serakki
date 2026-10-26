@@ -1,26 +1,47 @@
+import { Markdown } from "~/ui/ui/Markdown";
 import type { StudioPageHelp } from "~/authoring-shell/ui/StudioPageHelp";
-import { Mx } from "~/translation/ui/Mx";
-import { Tx } from "~/translation/ui/Tx";
 
 export const StudioImageSectionHelp = {
 	overview: {
-		title: <Tx label="Images" />,
-		content: <Mx label="Image overview help" />,
+		title: "Images",
+		content: (
+			<Markdown>
+				{
+					"Compare the original Image with the image used in the built game. Inspect their dimensions and file sizes, and use Optimize to regenerate the game image from the original."
+				}
+			</Markdown>
+		),
 	},
 	usage: {
-		title: <Tx label="Usage" />,
-		content: <Mx label="Image usage help" />,
+		title: "Usage",
+		content: (
+			<Markdown>
+				{"Shows every saved Hero or About avatar assignment that uses this Image."}
+			</Markdown>
+		),
 	},
 	notes: {
-		title: <Tx label="Notes" />,
-		content: <Mx label="Notes help" />,
+		title: "Notes",
+		content: (
+			<Markdown>
+				{
+					"Keep ideas, reminders and decisions in **Markdown**.\n\nA note may link to several Items or Resources. Their Notes tabs show the same shared note, already filtered for that entry.\n\nRemoving a link keeps the note. Deleting a note removes it everywhere. Notes travel with the Studio project but are left out of built game folders.\n"
+				}
+			</Markdown>
+		),
 	},
 	delete: {
-		title: <Tx label="Delete image" />,
-		content: <Mx label="Image delete help" />,
+		title: "Delete image",
+		content: (
+			<Markdown>
+				{"Images can be deleted only after every saved Project assignment is removed."}
+			</Markdown>
+		),
 	},
 	edit: {
-		title: <Tx label="Edit image" />,
-		content: <Mx label="Image editing help" />,
+		title: "Edit image",
+		content: (
+			<Markdown>{"Rename the Image, replace its image, or do both in one save."}</Markdown>
+		),
 	},
 } satisfies Record<string, StudioPageHelp.Content>;

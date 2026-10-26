@@ -5,7 +5,7 @@ import type { RuleSchema } from "~/production-line/schema/RuleSchema";
 import type { WhenSchema } from "~/production-condition/schema/WhenSchema";
 import { StudioInfoTooltip } from "~/studio-control/ui/StudioInfoTooltip";
 import { QueryDetail } from "~/item-authoring/ui/QueryDetail";
-import { Tx } from "~/translation/ui/Tx";
+
 import { formatDurationFn } from "~/ui/fn/formatDurationFn";
 import type { ReactNode } from "react";
 
@@ -17,35 +17,31 @@ const RuleLabel = ({ rule }: { readonly rule: RuleSchema.Type }) => (
 				{
 					type: "enable",
 				},
-				() => <Tx label="Enable" />,
+				() => "Enable",
 			)
 			.with(
 				{
 					type: "disable",
 				},
-				() => <Tx label="Disable" />,
+				() => "Disable",
 			)
 			.with(
 				{
 					type: "show",
 				},
-				() => <Tx label="Show" />,
+				() => "Show",
 			)
 			.with(
 				{
 					type: "hide",
 				},
-				() => <Tx label="Hide" />,
+				() => "Hide",
 			)
 			.with(
 				{
 					type: "runtime:multiplier",
 				},
-				(value) => (
-					<>
-						<Tx label="Runtime multiplier" /> × {value.multiplier}
-					</>
-				),
+				(value) => <>Time multiplier × {value.multiplier}</>,
 			)
 			.with(
 				{
@@ -53,20 +49,14 @@ const RuleLabel = ({ rule }: { readonly rule: RuleSchema.Type }) => (
 				},
 				(value) => (
 					<>
-						<Tx label="Runtime adjustment" /> · {value.adjustMs < 0 ? "−" : "+"}
+						Time adjustment · {value.adjustMs < 0 ? "−" : "+"}
 						{formatDurationFn(Math.abs(value.adjustMs))}
 					</>
 				),
 			)
 			.exhaustive()}
 		{rule.hint === undefined ? null : (
-			<StudioInfoTooltip
-				content={
-					<>
-						<Tx label="Player hint" />: {rule.hint}
-					</>
-				}
-			/>
+			<StudioInfoTooltip content={<>Player hint: {rule.hint}</>} />
 		)}
 	</span>
 );
@@ -83,27 +73,19 @@ const WhenDetail = ({
 			{
 				type: "exists",
 			},
-			() => <Tx label="Exists" />,
+			() => "Exists",
 		)
 		.with(
 			{
 				type: "count",
 			},
-			(condition) => (
-				<>
-					<Tx label="Exact count" /> · {condition.count}
-				</>
-			),
+			(condition) => <>Exact count · {condition.count}</>,
 		)
 		.with(
 			{
 				type: "range",
 			},
-			(condition) => (
-				<>
-					<Tx label="Count range" /> · {formatConditionRangeFn(condition)}
-				</>
-			),
+			(condition) => <>Count range · {formatConditionRangeFn(condition)}</>,
 		)
 		.exhaustive();
 	return (
@@ -125,9 +107,7 @@ export const RulesDetail = ({ rules }: { readonly rules: readonly RuleSchema.Typ
 			data-ui="StudioRulesDetail"
 		>
 			{rules.length === 0 ? (
-				<p className="text-sm text-muted">
-					<Tx label="No rules" />
-				</p>
+				<p className="text-sm text-muted">No rules</p>
 			) : (
 				<ul className="grid gap-1.5 text-sm">
 					{rules.map((rule, index) => (

@@ -3,7 +3,6 @@ import { BookOpen } from "lucide-react";
 import { StudioRootCard } from "~/authoring-shell/ui/StudioRootCard";
 
 import { Markdown } from "~/ui/ui/Markdown";
-import { Tx } from "~/translation/ui/Tx";
 import { Status } from "~/ui/ui/Status";
 
 export const ProjectIntroductionDetail = ({
@@ -20,8 +19,8 @@ export const ProjectIntroductionDetail = ({
 				icon={BookOpen}
 				size="large"
 				variant="flat"
-				title={<Tx label="No introduction yet" />}
-				description={<Tx label="New games start immediately." />}
+				title="No introduction yet"
+				description="New games start immediately."
 			/>
 		)}
 	</StudioRootCard>

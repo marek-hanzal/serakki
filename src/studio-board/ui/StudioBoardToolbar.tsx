@@ -1,3 +1,4 @@
+import { Markdown } from "~/ui/ui/Markdown";
 import { useStudioEntry } from "~/studio-entry/ui/useStudioEntry";
 import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
 import { RotateCcw, StepForward } from "lucide-react";
@@ -7,10 +8,7 @@ import type { StudioBoardGame } from "~/studio-board/type/StudioBoardGame";
 import { StudioHistoryBackButton } from "~/authoring-shell/ui/StudioHistoryBackButton";
 import { StudioPageHelp } from "~/authoring-shell/ui/StudioPageHelp";
 import { TemplateSelector } from "~/template-authoring/ui/TemplateSelector";
-import { Mx } from "~/translation/ui/Mx";
-import { Tx } from "~/translation/ui/Tx";
 import { SegmentedControl } from "~/ui/ui/SegmentedControl";
-import { useTranslator } from "~/translation/ui/useTranslator";
 import { useStudioBoardGameplayControlsController } from "~/studio-board/ui/useStudioBoardGameplayControlsController";
 
 interface BoardGameplayControlsProps extends useStudioBoardGameplayControlsController.Props {}
@@ -31,7 +29,6 @@ const BoardGameplayControls = ({ game, project }: BoardGameplayControlsProps) =>
 		game,
 		project,
 	});
-	const translator = useTranslator();
 	return (
 		<>
 			<LinkButton
@@ -42,7 +39,7 @@ const BoardGameplayControls = ({ game, project }: BoardGameplayControlsProps) =>
 				onClick={resetFn}
 			>
 				<RotateCcw className="size-4" />
-				<Tx label="Reset" />
+				Reset
 			</LinkButton>
 			<div
 				className="mr-2 w-128 shrink-0"
@@ -62,15 +59,15 @@ const BoardGameplayControls = ({ game, project }: BoardGameplayControlsProps) =>
 				optionDataUi="StudioBoardGameplayModeOption"
 				options={[
 					{
-						label: translator.textFn("Default"),
+						label: "Default",
 						value: "default",
 					},
 					{
-						label: translator.textFn("Speed up"),
+						label: "Speed up",
 						value: "speed_up",
 					},
 					{
-						label: translator.textFn("Manual"),
+						label: "Manual",
 						value: "manual",
 					},
 				]}
@@ -87,7 +84,7 @@ const BoardGameplayControls = ({ game, project }: BoardGameplayControlsProps) =>
 					onClick={tickFn}
 				>
 					<StepForward className="size-4" />
-					<Tx label="Tick" />
+					Tick
 				</LinkButton>
 			) : null}
 		</>
@@ -115,9 +112,7 @@ export const StudioBoardToolbar = ({
 				}}
 				to="./items/list"
 			/>
-			<h1 className="min-w-0 flex-1 truncate text-xl font-semibold">
-				<Tx label="Board" />
-			</h1>
+			<h1 className="min-w-0 flex-1 truncate text-xl font-semibold">Board</h1>
 			{game === undefined ? null : (
 				<BoardGameplayControls
 					game={game}
@@ -125,8 +120,14 @@ export const StudioBoardToolbar = ({
 				/>
 			)}
 			<StudioPageHelp
-				content={<Mx label="Studio Board help" />}
-				title={<Tx label="Studio Board" />}
+				content={
+					<Markdown>
+						{
+							"Studio Board runs the **saved project** as a real game. Use it to try production, merges, Units and placement together. Nothing you do here edits the project.\n\n- `Cmd+P` (`Ctrl+P` on Windows and Linux) finds and spawns Board items.\n- **Default** uses normal timing; **Speed up** accelerates the simulation.\n- **Template** immediately replaces the current Space with the selected template. Select it again to try that layout from scratch; the gameplay mode stays unchanged.\n- **Reset** throws away this play session and starts again from the saved layout.\n\nThe live Board is temporary and has no saved scenarios.\n"
+						}
+					</Markdown>
+				}
+				title="Studio Board"
 			/>
 		</header>
 	);

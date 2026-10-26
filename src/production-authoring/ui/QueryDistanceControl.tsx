@@ -1,11 +1,10 @@
+import { Markdown } from "~/ui/ui/Markdown";
 import { LocateFixed, Focus, Scan, Radar, Telescope, Globe, Orbit } from "lucide-react";
 import type { QuerySchema } from "~/item-query/schema/QuerySchema";
 import type { ConditionQuerySchema } from "~/item-query/schema/ConditionQuerySchema";
 import { StudioChoiceControl } from "~/studio-control/ui/StudioChoiceControl";
 import { BoardDistancePresentation } from "~/item-query/ui/BoardDistancePresentation";
 import { ConditionDistancePresentation } from "~/item-query/ui/ConditionDistancePresentation";
-import { Mx } from "~/translation/ui/Mx";
-import { useTranslator } from "~/translation/ui/useTranslator";
 
 const boardDistanceOptions = [
 	{
@@ -57,7 +56,6 @@ type Props = {
 
 /** Only rule authoring can select Spaces; input controls retain the Board query contract. */
 export const QueryDistanceControl = (props: Props) => {
-	const translator = useTranslator();
 	const options = props.allowSpaces
 		? [
 				{
@@ -71,12 +69,11 @@ export const QueryDistanceControl = (props: Props) => {
 	return (
 		<StudioChoiceControl
 			error={props.error}
-			label={translator.textFn("Search area")}
+			label="Search area"
 			value={props.value.distance}
 			options={options.map((option) => ({
 				...option,
-				label: translator.textFn(option.label),
-				description: <Mx label={option.description} />,
+				description: <Markdown>{option.description}</Markdown>,
 			}))}
 			onChangeFn={(distance) => {
 				if (props.allowSpaces) {

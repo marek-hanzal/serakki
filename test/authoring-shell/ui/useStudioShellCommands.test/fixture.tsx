@@ -23,7 +23,7 @@ import { useStudioNavigationBlocker } from "~/authoring-shell/ui/useStudioNaviga
 import { createProjectWriteAdmissionFx } from "~/project-authoring/fx/createProjectWriteAdmissionFx";
 import { ProjectRepository } from "~/project-authoring/service/ProjectRepository";
 import { ProjectWriteAdmission } from "~/project-authoring/service/ProjectWriteAdmission";
-import { TranslationTestProvider } from "~test/support/TranslationTestProvider";
+
 import { UnavailableStudioProjectRepository } from "~test/support/createTestRendererRuntime";
 import type { RootContext } from "~/application-shell/context/RootContext";
 import { Route as DesktopStudioRoute } from "~/@routes/desktop/studio";
@@ -190,19 +190,15 @@ export const renderFn = async ({
 					value: registry,
 				},
 				createElement(
-					TranslationTestProvider,
-					null,
-					createElement(
-						StudioHostNavigationProvider,
-						{
-							value: {
-								leaveFn: leaveFn ?? (async () => undefined),
-							},
+					StudioHostNavigationProvider,
+					{
+						value: {
+							leaveFn: leaveFn ?? (async () => undefined),
 						},
-						createElement(RouterProvider, {
-							router,
-						}),
-					),
+					},
+					createElement(RouterProvider, {
+						router,
+					}),
 				),
 			),
 		);

@@ -1,7 +1,6 @@
 import { useStudioEntry } from "~/studio-entry/ui/useStudioEntry";
 import { StudioPersistenceStatus } from "~/authoring-shell/ui/StudioPersistenceStatus";
 import { useStudioAvailableWorkspaces } from "~/authoring-shell/ui/useStudioAvailableWorkspaces";
-import { useTranslator } from "~/translation/ui/useTranslator";
 import { formatForDisplay } from "@tanstack/react-hotkeys";
 import { LogOut, RefreshCw } from "lucide-react";
 import type { StudioWorkspaceRoutes } from "~/authoring-shell/constant/StudioWorkspaceRoutes";
@@ -39,7 +38,6 @@ export const StudioWorkspaceNavigation = ({
 	transitioningWorkspace,
 }: StudioWorkspaceNavigationProps) => {
 	const studioEntry = useStudioEntry();
-	const translator = useTranslator();
 	const workspaces = useStudioAvailableWorkspaces();
 	return (
 		<WorkspaceNavigation
@@ -68,7 +66,7 @@ export const StudioWorkspaceNavigation = ({
 						</Tooltip>
 					)}
 					<Tooltip
-						content={translator.textFn("Exit")}
+						content="Exit"
 						placement="right"
 					>
 						<Button
@@ -90,7 +88,7 @@ export const StudioWorkspaceNavigation = ({
 				return (
 					<Tooltip
 						key={id}
-						content={`${translator.textFn(label)} · ${formatForDisplay(shortcut)}`}
+						content={`${label} · ${formatForDisplay(shortcut)}`}
 						placement="right"
 					>
 						<ButtonLink

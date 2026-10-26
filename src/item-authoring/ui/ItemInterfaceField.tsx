@@ -1,28 +1,33 @@
+import { Markdown } from "~/ui/ui/Markdown";
 import { useFormSession } from "~/item-authoring/ui/useFormSession";
-import { useTranslator } from "~/translation/ui/useTranslator";
-import { Mx } from "~/translation/ui/Mx";
 
 /** Authors the item interface on the Item page. */
 export const ItemInterfaceField = () => {
 	const { form } = useFormSession();
-	const translator = useTranslator();
+
 	return (
 		<form.AppField name="ui">
 			{(field) => (
 				<field.ChoiceField
-					label={translator.textFn("Item interface")}
-					description={<Mx label="Item interface help" />}
+					label="Item interface"
+					description={
+						<Markdown>
+							{
+								"**Direct** keeps the item visible on the Board. A plain click runs its effective Default line without opening Item Detail. Missing or unavailable actions do nothing; Board clicks never fall back to Detail. References from recipes, inputs and outputs still open compact Detail.\n\n**Simple** shows item information and controls for the effective Default line. **Default** shows all visible manual lines and their controls. A plain Board click opens Item Detail in both modes.\n\nShift+left click or middle click runs the Default line and Ctrl+click fills its queue. Simple and Default fall back to Detail when the action is unavailable; Direct never does. Without a Default line, no click starts production.\n\nLifetime, interval lines, Actions, movement and merges keep their own rules.\n"
+							}
+						</Markdown>
+					}
 					options={[
 						{
-							label: translator.textFn("Direct"),
+							label: "Direct",
 							value: "direct",
 						},
 						{
-							label: translator.textFn("Simple"),
+							label: "Simple",
 							value: "simple",
 						},
 						{
-							label: translator.textFn("Default"),
+							label: "Default",
 							value: "default",
 						},
 					]}

@@ -1,6 +1,5 @@
 import { StudioDraftConflictDialog } from "~/authoring-session/ui/StudioDraftConflictDialog";
 import { match, P } from "ts-pattern";
-import { Mx } from "~/translation/ui/Mx";
 import { StudioRootCard } from "~/authoring-shell/ui/StudioRootCard";
 import { NoteForm } from "~/project-note/ui/NoteForm";
 import { NotebookPen, Pencil, Trash2 } from "lucide-react";
@@ -10,8 +9,7 @@ import { Button } from "~/ui/ui/Button";
 import { useNotesController } from "~/project-note/ui/useNotesController";
 import { StudioDraftUnavailableNotice } from "~/authoring-session/ui/StudioDraftUnavailableNotice";
 import { Status } from "~/ui/ui/Status";
-import { Tx } from "~/translation/ui/Tx";
-import { useTranslator } from "~/translation/ui/useTranslator";
+
 import { Markdown } from "~/ui/ui/Markdown";
 
 import { NoteResourceLinks } from "~/project-note/ui/NoteResourceLinks";
@@ -20,7 +18,7 @@ import { NoteItemLinks } from "~/project-note/ui/NoteItemLinks";
 
 const MotionStudioRootCard = motion.create(StudioRootCard);
 
-const dateFormatter = new Intl.DateTimeFormat(undefined, {
+const dateFormatter = new Intl.DateTimeFormat("en", {
 	dateStyle: "medium",
 	timeStyle: "short",
 });
@@ -62,7 +60,6 @@ interface ProjectNotesProps extends useNotesController.Props {
 /** Shared two-column Notes workspace; the list and composer own independent scroll areas. */
 export const ProjectNotes = (props: ProjectNotesProps) => {
 	const controller = useNotesController(props);
-	const translator = useTranslator();
 	return (
 		<div
 			className="flex h-full min-h-0 min-w-0 flex-col gap-6 overflow-y-auto p-3 lg:grid lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] lg:grid-rows-[minmax(0,1fr)] lg:overflow-hidden"
@@ -79,11 +76,7 @@ export const ProjectNotes = (props: ProjectNotesProps) => {
 						{
 							loading: true,
 						},
-						() => (
-							<p className="text-sm text-muted">
-								<Tx label="Loading notes…" />
-							</p>
-						),
+						() => <p className="text-sm text-muted">Loading notes…</p>,
 					)
 					.with(
 						{
@@ -95,7 +88,7 @@ export const ProjectNotes = (props: ProjectNotesProps) => {
 									data-action="retry loading notes"
 									onClick={controller.retryFn}
 								>
-									<Tx label="Retry loading notes" />
+									Retry loading notes
 								</Button>
 							</div>
 						),
@@ -116,58 +109,59 @@ export const ProjectNotes = (props: ProjectNotesProps) => {
 										size="large"
 										variant="flat"
 										description={
-											<Mx
-												label={match(props)
+											<Markdown>
+												{match(props)
 													.with(
 														{
 															requiredCurrentResourceUid: P.string,
 															resourceType: "image",
 														},
-														() => "Image notes empty description",
+														() =>
+															"Create a note here to keep decisions linked to this Image.",
 													)
 													.with(
 														{
 															requiredCurrentResourceUid: P.string,
 														},
-														() => "Artwork notes empty description",
+														() =>
+															"Create a note here to keep art direction and decisions linked to this Artwork.",
 													)
 													.with(
 														{
 															requiredCurrentItemUid:
 																P.optional(undefined),
 														},
-														() => "Notes empty description",
+														() =>
+															"Capture an idea, reminder, rough plan, or any other project note above.",
 													)
 													.otherwise(
-														() => "Item notes empty description",
+														() =>
+															"Create a note here to keep ideas and decisions linked to this item.",
 													)}
-											/>
+											</Markdown>
 										}
 										icon={NotebookPen}
-										title={translator.textFn(
-											match(props)
-												.with(
-													{
-														requiredCurrentResourceUid: P.string,
-														resourceType: "image",
-													},
-													() => "Image notes empty title",
-												)
-												.with(
-													{
-														requiredCurrentResourceUid: P.string,
-													},
-													() => "Artwork notes empty title",
-												)
-												.with(
-													{
-														requiredCurrentItemUid:
-															P.optional(undefined),
-													},
-													() => "Notes empty title",
-												)
-												.otherwise(() => "Item notes empty title"),
-										)}
+										title={match(props)
+											.with(
+												{
+													requiredCurrentResourceUid: P.string,
+													resourceType: "image",
+												},
+												() => "No notes for this Image yet",
+											)
+											.with(
+												{
+													requiredCurrentResourceUid: P.string,
+												},
+												() => "No notes for this Artwork yet",
+											)
+											.with(
+												{
+													requiredCurrentItemUid: P.optional(undefined),
+												},
+												() => "Your notes will live here",
+											)
+											.otherwise(() => "No notes for this item yet")}
 									/>
 								</motion.div>
 							) : (

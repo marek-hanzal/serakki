@@ -1,5 +1,5 @@
 import type { ProductionDraft } from "~/production-authoring/type/ProductionDraft";
-import type { createTranslatorFn } from "~/translation/fn/createTranslatorFn";
+
 import { match } from "ts-pattern";
 
 import type { TemplateSchema } from "~/board-template/schema/TemplateSchema";
@@ -21,16 +21,13 @@ export const readOutcomePresentationFn = ({
 	templates,
 	playlists,
 	readItemLabelFn,
-	translator,
 }: {
 	readonly outcome: ProductionDraft.Outcome;
 	readonly templates: readonly TemplateSchema.Type[] | undefined;
 	readonly playlists?: MusicSchema.Type["playlists"];
 	readonly readItemLabelFn: (itemUid: string, fallback: string) => string;
-	readonly translator: createTranslatorFn.Translator;
 }): readOutcomePresentationFn.Output => {
-	const ruleLabel =
-		outcome.rules.length === 1 ? translator.textFn("rule") : translator.textFn("rules");
+	const ruleLabel = outcome.rules.length === 1 ? "rule" : "rules";
 	const ruleSummary = outcome.rules.length === 0 ? "" : ` · ${outcome.rules.length} ${ruleLabel}`;
 	const presentation = match(outcome)
 		.with(
@@ -40,15 +37,14 @@ export const readOutcomePresentationFn = ({
 			(value) => {
 				const label =
 					value.playlistUid === undefined
-						? translator.textFn("Global playlist")
-						: (playlists?.[value.playlistUid]?.title ??
-							translator.textFn("Playlist not found."));
+						? "Global playlist"
+						: (playlists?.[value.playlistUid]?.title ?? "Playlist not found.");
 				return {
 					label,
 					searchTerms: [
 						label,
 					],
-					summary: `${translator.textFn("Playlist")}${ruleSummary}`,
+					summary: `Playlist${ruleSummary}`,
 				};
 			},
 		)
@@ -57,12 +53,12 @@ export const readOutcomePresentationFn = ({
 				type: "move",
 			},
 			(value) => ({
-				label: translator.textFn("Move"),
+				label: "Move",
 				searchTerms: [
 					"move",
 					value.distance,
 				],
-				summary: `${translator.textFn("Move")} · ${translator.textFn(value.distance)}${ruleSummary}`,
+				summary: `Move · ${value.distance}${ruleSummary}`,
 			}),
 		)
 		.with(
@@ -72,21 +68,18 @@ export const readOutcomePresentationFn = ({
 			(value) => {
 				const { min, max } = value.quantity;
 				const quantity = min === max ? `×${min}` : `×${min}–${max}`;
-				const placement =
-					value.placement === "drop"
-						? translator.textFn("Local drop")
-						: translator.textFn("Random");
+				const placement = value.placement === "drop" ? "Local drop" : "Random";
 				const position =
 					value.position === undefined
 						? ""
 						: ` · (${Number.isNaN(value.position.x) ? "?" : value.position.x}, ${Number.isNaN(value.position.y) ? "?" : value.position.y})`;
 				return {
-					label: readItemLabelFn(value.itemUid, translator.textFn("No item selected")),
+					label: readItemLabelFn(value.itemUid, "No item selected"),
 					searchTerms: [
 						value.itemUid,
 						readItemLabelFn(value.itemUid, ""),
 					],
-					summary: `${quantity} · ${placement}${value.space === undefined ? "" : ` · ${translator.textFn("Space")} ${value.space}`}${position}${ruleSummary}`,
+					summary: `${quantity} · ${placement}${value.space === undefined ? "" : ` · Space ${value.space}`}${position}${ruleSummary}`,
 				};
 			},
 		)
@@ -95,15 +88,11 @@ export const readOutcomePresentationFn = ({
 				type: "space",
 			},
 			(value) => {
-				const label = readSpaceDestinationLabelFn(
-					value.space,
-					translator.textFn,
-					templates,
-				);
+				const label = readSpaceDestinationLabelFn(value.space, templates);
 				return {
 					label,
 					searchTerms: [
-						readSpaceDestinationLabelFn(value.space, (key) => key, templates),
+						label,
 						...(typeof value.space === "object"
 							? [
 									value.space.templateUid,
@@ -120,11 +109,8 @@ export const readOutcomePresentationFn = ({
 			},
 			(value) => {
 				const title = templates?.find(({ uid }) => uid === value.templateUid)?.title;
-				const label = title ?? translator.textFn("No template selected");
-				const target =
-					value.space === undefined
-						? ""
-						: ` · ${translator.textFn("Space")} ${value.space}`;
+				const label = title ?? "No template selected";
+				const target = value.space === undefined ? "" : ` · Space ${value.space}`;
 				return {
 					label: `${label}${target}`,
 					searchTerms: [
@@ -136,7 +122,7 @@ export const readOutcomePresentationFn = ({
 									`Space ${value.space}`,
 								]),
 					],
-					summary: `${translator.textFn("Template")}${target}${ruleSummary}`,
+					summary: `Template${target}${ruleSummary}`,
 				};
 			},
 		)

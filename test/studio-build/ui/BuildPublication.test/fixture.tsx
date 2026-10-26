@@ -9,7 +9,7 @@ import {
 import { HotkeysProvider } from "@tanstack/react-hotkeys";
 import { StudioShell } from "~/authoring-shell/ui/StudioShell";
 import { StudioHostNavigationProvider } from "~/authoring-shell/ui/StudioHostNavigationProvider";
-import { TranslationTestProvider } from "~test/support/TranslationTestProvider";
+
 import { RegistryContext } from "@effect/atom-react";
 import { Cause, Effect } from "effect";
 import { act, createContext, use } from "react";
@@ -194,23 +194,21 @@ export const createFixtureFn = async (projectId: string) => {
 				});
 			root.render(
 				<RegistryContext.Provider value={RendererAtomRegistry}>
-					<TranslationTestProvider>
-						<StudioProjectProvider loaded={selected}>
-							<StudioProjectReplacementBoundary>
-								<StudioHostNavigationProvider
-									value={{
-										leaveFn,
-									}}
-								>
-									<HotkeysProvider>
-										<VisibilityContext value={visible}>
-											<RouterProvider router={router} />
-										</VisibilityContext>
-									</HotkeysProvider>
-								</StudioHostNavigationProvider>
-							</StudioProjectReplacementBoundary>
-						</StudioProjectProvider>
-					</TranslationTestProvider>
+					<StudioProjectProvider loaded={selected}>
+						<StudioProjectReplacementBoundary>
+							<StudioHostNavigationProvider
+								value={{
+									leaveFn,
+								}}
+							>
+								<HotkeysProvider>
+									<VisibilityContext value={visible}>
+										<RouterProvider router={router} />
+									</VisibilityContext>
+								</HotkeysProvider>
+							</StudioHostNavigationProvider>
+						</StudioProjectReplacementBoundary>
+					</StudioProjectProvider>
 				</RegistryContext.Provider>,
 			);
 		});

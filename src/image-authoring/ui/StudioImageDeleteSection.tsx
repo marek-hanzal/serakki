@@ -1,11 +1,9 @@
+import { Markdown } from "~/ui/ui/Markdown";
 import { ShieldAlert, ShieldCheck } from "lucide-react";
 
 import type { ImageCatalogFilterSchema } from "~/image-authoring/schema/ImageCatalogFilterSchema";
 import { useStudioImageDeleteController } from "~/image-authoring/ui/useStudioImageDeleteController";
 import { StudioResourceUsageRow } from "~/resource-authoring/ui/StudioResourceUsageRow";
-import { Mx } from "~/translation/ui/Mx";
-import { Tx } from "~/translation/ui/Tx";
-import { useTranslator } from "~/translation/ui/useTranslator";
 import { Button } from "~/ui/ui/Button";
 import { DangerButton } from "~/ui/ui/DangerButton";
 import { Overlay } from "~/ui/ui/Overlay";
@@ -21,7 +19,6 @@ export const StudioImageDeleteSection = ({
 	readonly query: string;
 	readonly resourceUid: string;
 }) => {
-	const translator = useTranslator();
 	const controller = useStudioImageDeleteController({
 		filter,
 		query,
@@ -45,23 +42,27 @@ export const StudioImageDeleteSection = ({
 								data-ui="StudioImageDeleteOpen"
 								onClick={controller.openFn}
 							>
-								<Tx label="Delete image" />
+								Delete image
 							</DangerButton>
 						)
 					}
 					dataUi="StudioImageDeleteState"
 					description={
 						blocked ? (
-							`${controller.blockers.length} ${translator.textFn(controller.blockers.length === 1 ? "reference must be removed first." : "references must be removed first.")}`
+							`${controller.blockers.length} ${controller.blockers.length === 1 ? "use must be removed first." : "uses must be removed first."}`
 						) : (
-							<Mx label="Image delete available description" />
+							<Markdown>
+								{
+									"This Image has no Hero or About avatar assignments. Deleting it removes its AVIF and title metadata."
+								}
+							</Markdown>
 						)
 					}
 					icon={blocked ? ShieldAlert : ShieldCheck}
 					size="large"
-					title={translator.textFn(
-						blocked ? "This image cannot be deleted yet" : "This image can be deleted",
-					)}
+					title={
+						blocked ? "This image cannot be deleted yet" : "This image can be deleted"
+					}
 					variant="flat"
 				/>
 				{blocked ? (
@@ -74,7 +75,7 @@ export const StudioImageDeleteSection = ({
 								dataUi="StudioImageDeleteBlocker"
 								key={blocker.path.join(".")}
 								project={controller.project}
-								title={`${translator.textFn("Project")} · ${translator.textFn("Image")}`}
+								title="Project · Image"
 								usage={blocker}
 							/>
 						))}
@@ -87,19 +88,18 @@ export const StudioImageDeleteSection = ({
 						className="w-full max-w-md rounded-2xl border border-line-strong bg-modal p-6 text-foreground shadow-2xl"
 						data-ui="StudioImageDeleteDialog"
 					>
-						<h2 className="text-lg font-semibold">
-							<Tx label="Delete image?" />
-						</h2>
+						<h2 className="text-lg font-semibold">Delete image?</h2>
 						<p className="mt-2 text-sm leading-6 text-muted">
-							<Tx label="Delete image" />:{" "}
-							<strong className="text-foreground">{title}</strong>
+							Delete image: <strong className="text-foreground">{title}</strong>
 						</p>
 						<div className="mt-3 rounded-lg border border-error-border bg-error-surface p-3 text-sm leading-6 text-error-foreground">
-							<Mx label="Image delete confirmation warning" />
+							<Markdown>
+								{
+									"The AVIF and title metadata will be permanently deleted. This cannot be undone."
+								}
+							</Markdown>
 						</div>
-						<p className="mt-2 text-xs text-subtle">
-							<Tx label="Resource UID" />: {resourceUid}
-						</p>
+						<p className="mt-2 text-xs text-subtle">Resource UID: {resourceUid}</p>
 						{controller.error === undefined ? null : (
 							<p className="mt-3 rounded-lg border border-error-border bg-error-surface p-3 text-sm text-error-foreground">
 								{controller.error instanceof Error
@@ -113,7 +113,7 @@ export const StudioImageDeleteSection = ({
 								disabled={controller.deleting}
 								onClick={controller.cancelFn}
 							>
-								<Tx label="Cancel" />
+								Cancel
 							</Button>
 							<DangerButton
 								data-action="confirm image deletion"
@@ -122,7 +122,7 @@ export const StudioImageDeleteSection = ({
 								data-ui="StudioImageDeleteConfirm"
 								onClick={() => void controller.confirmFn()}
 							>
-								<Tx label="Delete image" />
+								Delete image
 							</DangerButton>
 						</div>
 					</div>

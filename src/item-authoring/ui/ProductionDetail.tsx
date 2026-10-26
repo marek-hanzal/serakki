@@ -7,7 +7,7 @@ import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import { ProductionLineDetail } from "~/item-authoring/ui/ProductionLineDetail";
 import { DisabledCapabilityDetail } from "~/item-authoring/ui/DisabledCapabilityDetail";
 import { StudioRootCard } from "~/authoring-shell/ui/StudioRootCard";
-import { useTranslator } from "~/translation/ui/useTranslator";
+
 import { readLineSectionFn } from "~/item-authoring/fn/readLineSectionFn";
 
 const DetailSections = {
@@ -33,14 +33,13 @@ export const ProductionDetail = ({
 	readonly item: ItemSchema.Type;
 	readonly kind?: "manual" | "lifetime" | "interval" | "units";
 }) => {
-	const translator = useTranslator();
 	const project = useStudioProject();
 	const section = DetailSections[kind];
 	const title = {
-		manual: translator.textFn("Product lines"),
-		interval: translator.textFn("Interval lines"),
-		lifetime: translator.textFn("Lifetime lines"),
-		units: translator.textFn("Unit lines"),
+		manual: "Production lines",
+		interval: "Interval lines",
+		lifetime: "Lifetime lines",
+		units: "Unit lines",
 	}[kind];
 	const lines = item.lines.filter((line) => readLineSectionFn(line) === section.section);
 	if (kind !== "manual" && lines.length === 0) return null;
@@ -83,8 +82,8 @@ export const ProductionDetail = ({
 					<DisabledCapabilityDetail
 						capability="production"
 						itemUid={item.uid}
-						title={translator.textFn("Item production empty title")}
-						actionLabel={translator.textFn("Enable")}
+						title="Let this item produce other items."
+						actionLabel="Enable"
 						icon={Factory}
 						size="large"
 					/>

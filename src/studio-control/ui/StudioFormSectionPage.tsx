@@ -4,7 +4,6 @@ import type { useStudioDraftSession } from "~/authoring-session/ui/useStudioDraf
 import { useStudioSaveShortcut } from "~/studio-control/ui/useStudioSaveShortcut";
 import { useStudioDiscardShortcut } from "~/studio-control/ui/useStudioDiscardShortcut";
 import { readDataUiFn } from "~/ui/fn/readDataUiFn";
-import { Tx } from "~/translation/ui/Tx";
 import { Save, Trash2 } from "lucide-react";
 import type { PropsWithChildren, ReactNode, SyntheticEvent } from "react";
 import { StudioSectionNavigation } from "~/authoring-shell/ui/StudioSectionNavigation";
@@ -39,7 +38,7 @@ const StudioFormActions = ({
 				}}
 			>
 				<Trash2 className="size-4" />
-				<Tx label="Discard" />
+				Discard
 			</LinkButton>
 			<PrimaryButton
 				data-action="save changes"
@@ -52,7 +51,7 @@ const StudioFormActions = ({
 				}}
 			>
 				<Save className="size-4" />
-				<Tx label="Save" />
+				Save
 			</PrimaryButton>
 		</div>
 	);

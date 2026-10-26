@@ -53,12 +53,6 @@ import { MergeField } from "~/item-authoring/ui/MergeField";
 
 Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
 
-vi.mock("~/translation/ui/useTranslator", () => ({
-	useTranslator: () => ({
-		textFn: (key: string) => key,
-	}),
-}));
-
 const roots: Array<ReturnType<typeof createRoot>> = [];
 
 afterEach(async () => {

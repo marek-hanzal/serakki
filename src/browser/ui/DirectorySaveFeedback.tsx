@@ -5,7 +5,6 @@ import { BrowserDirectoryPickerUnsupportedDialog } from "./BrowserDirectoryPicke
 import type { useDirectorySaveController } from "./useDirectorySaveController";
 import { Overlay } from "~/ui/ui/Overlay";
 import { LinkButton } from "~/ui/ui/LinkButton";
-import { Tx } from "~/translation/ui/Tx";
 import { PrimaryButton } from "~/ui/ui/PrimaryButton";
 import { Status } from "~/ui/ui/Status";
 
@@ -67,7 +66,7 @@ export const DirectorySaveFeedback = ({
 								) : (
 									<ArrowRight className="size-4" />
 								)}
-								<Tx label={successPending ? "Finishing up…" : "Back to creating"} />
+								{successPending ? "Finishing up…" : "Back to creating"}
 							</PrimaryButton>
 						}
 					/>
@@ -108,7 +107,7 @@ export const DirectorySaveFeedback = ({
 							</>
 						)}
 						<p className="min-h-5 truncate font-mono text-xs text-muted">
-							{state.progress.file ?? <Tx label="Rounding up your files…" />}
+							{state.progress.file ?? "Rounding up your files…"}
 						</p>
 					</div>
 				}
@@ -119,7 +118,7 @@ export const DirectorySaveFeedback = ({
 						onClick={onCancelFn}
 					>
 						<X className="size-4" />
-						<Tx label="Cancel" />
+						Cancel
 					</LinkButton>
 				}
 			/>

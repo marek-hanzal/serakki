@@ -9,14 +9,7 @@ import type { ItemOutcomeSchema } from "~/outcome/schema/ItemOutcomeSchema";
 vi.mock("~/item-authoring/ui/useFormValidationIssues", () => ({
 	useFormValidationIssues: () => [],
 }));
-vi.mock("~/translation/ui/useTranslator", () => ({
-	useTranslator: () => ({
-		textFn: (key: string) => key,
-	}),
-}));
-vi.mock("~/translation/ui/Mx", () => ({
-	Mx: () => null,
-}));
+
 vi.mock("~/authoring-session/ui/useStudioProject", () => ({
 	useStudioProject: () => ({
 		config: {

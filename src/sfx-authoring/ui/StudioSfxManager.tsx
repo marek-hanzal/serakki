@@ -17,28 +17,26 @@ import { StudioFormSectionDivider } from "~/studio-control/ui/StudioFormSectionD
 
 import { SfxEventPresentation } from "~/sfx-authoring/constant/SfxEventPresentation";
 import { useStudioSfxManagerController } from "~/sfx-authoring/ui/useStudioSfxManagerController";
-import { useTranslator } from "~/translation/ui/useTranslator";
 import { readDataUiFn } from "~/ui/fn/readDataUiFn";
 import { LinkButton } from "~/ui/ui/LinkButton";
 import { Status } from "~/ui/ui/Status";
 
 /** Renders the project SFX library over the shared audio authoring surface. */
 export const StudioSfxManager = createClientOnlyFn(() => {
-	const translator = useTranslator();
 	const controller = useStudioSfxManagerController();
 	const viewOptions = [
 		{
-			label: translator.textFn("All"),
+			label: "All",
 			value: "all",
 			shortcut: "a",
 		},
 		{
-			label: translator.textFn("Assigned"),
+			label: "Assigned",
 			value: "assigned",
 			shortcut: "s",
 		},
 		{
-			label: translator.textFn("Unused"),
+			label: "Unused",
 			value: "unused",
 			shortcut: "u",
 		},
@@ -55,7 +53,7 @@ export const StudioSfxManager = createClientOnlyFn(() => {
 			<span
 				className="inline-flex shrink-0 items-center gap-1 text-xs font-medium text-accent"
 				data-ui="StudioSfxAssignmentBadge"
-				title={assignedEvents.map(({ label }) => translator.textFn(label)).join(", ")}
+				title={assignedEvents.map(({ label }) => label).join(", ")}
 			>
 				<CircleCheck className="size-4" />
 				{assignedEvents.length}
@@ -99,7 +97,6 @@ const StudioSfxSlots = ({
 }: {
 	readonly controller: useStudioSfxManagerController.Output;
 }) => {
-	const translator = useTranslator();
 	const blocked = controller.mutationDisabled;
 	const canDrop = !blocked && controller.draggedResourceUid !== undefined;
 	const visibleSlots = SfxEventPresentation.filter((option) => {
@@ -117,14 +114,12 @@ const StudioSfxSlots = ({
 				icon={SearchX}
 				size="large"
 				variant="flat"
-				title={translator.textFn(
-					controller.view === "assigned" ? "No assigned slots" : "No unassigned slots",
-				)}
-				description={translator.textFn(
+				title={controller.view === "assigned" ? "No assigned slots" : "No unassigned slots"}
+				description={
 					controller.view === "assigned"
 						? "No slots have a sound assigned. Switch to All and drag a sound onto a slot."
-						: "Every slot has a sound assigned. Switch to All to see them.",
-				)}
+						: "Every slot has a sound assigned. Switch to All to see them."
+				}
 			/>
 		);
 	return (
@@ -145,7 +140,7 @@ const StudioSfxSlots = ({
 						className="grid gap-3"
 						key={group}
 					>
-						<StudioFormSectionDivider title={translator.textFn(group)} />
+						<StudioFormSectionDivider title={group} />
 						<div className="ak-list grid gap-2">
 							{visibleSlots
 								.filter((option) => option.group === group)
@@ -196,15 +191,13 @@ const StudioSfxSlots = ({
 											}}
 										>
 											<div className="min-w-0">
-												<p className="font-semibold">
-													{translator.textFn(option.label)}
-												</p>
+												<p className="font-semibold">{option.label}</p>
 												<p className="mt-0.5 text-xs text-muted">
-													{translator.textFn(option.description)}
+													{option.description}
 												</p>
 												{resourceUid === undefined ? (
 													<p className="mt-2 h-5 text-sm leading-5 text-muted">
-														{translator.textFn("Unassigned")}
+														Unassigned
 													</p>
 												) : (
 													<LinkButton
@@ -248,7 +241,7 @@ const StudioSfxSlots = ({
 															data-action={`clear sfx event ${option.event}`}
 															disabled={blocked}
 															data-ui="StudioSfxUnassign"
-															title={translator.textFn("Remove")}
+															title="Remove"
 															onClick={() =>
 																controller.assignResourceFn(
 																	option.event,

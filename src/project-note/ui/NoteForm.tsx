@@ -10,7 +10,6 @@ import { NoteItemLinks } from "~/project-note/ui/NoteItemLinks";
 import { NoteResourceLinks } from "~/project-note/ui/NoteResourceLinks";
 import { PrimaryButton } from "~/ui/ui/PrimaryButton";
 import { LinkButton } from "~/ui/ui/LinkButton";
-import { useTranslator } from "~/translation/ui/useTranslator";
 
 /** One draft editor for note creation and inline edits; callers own persistence and draft state. */
 export const NoteForm = ({
@@ -46,7 +45,6 @@ export const NoteForm = ({
 	readonly onSaveFn: () => void;
 	readonly onCancelFn?: () => void;
 }) => {
-	const translator = useTranslator();
 	const formRef = useRef<HTMLElement>(null);
 	useStudioSaveShortcut({
 		target: formRef,
@@ -63,7 +61,7 @@ export const NoteForm = ({
 				maxLength={NoteContentMaxLength}
 				maxRows={12}
 				minRows={6}
-				placeholder={translator.textFn("Write a note…")}
+				placeholder="Write a note…"
 				disabled={pending}
 				value={content}
 				onChange={(event) => onContentChangeFn(event.currentTarget.value)}
@@ -98,7 +96,7 @@ export const NoteForm = ({
 						onClick={onCancelFn}
 					>
 						<Undo2 className="size-4" />
-						{translator.textFn("Cancel edit")}
+						Cancel edit
 					</LinkButton>
 				)}
 				<PrimaryButton
@@ -109,9 +107,7 @@ export const NoteForm = ({
 					onClick={onSaveFn}
 				>
 					<Save className="size-4" />
-					{saveLabel === "Create note"
-						? translator.textFn("Create note")
-						: translator.textFn("Save")}
+					{saveLabel}
 				</PrimaryButton>
 			</div>
 		</section>

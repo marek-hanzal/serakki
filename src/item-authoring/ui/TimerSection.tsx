@@ -1,3 +1,4 @@
+import { Markdown } from "~/ui/ui/Markdown";
 import { Clock, Hourglass } from "lucide-react";
 import { StudioChoiceControl } from "~/studio-control/ui/StudioChoiceControl";
 import { useFormSession } from "~/item-authoring/ui/useFormSession";
@@ -8,17 +9,19 @@ import { StudioFormCard } from "~/studio-control/ui/StudioFormCard";
 import { SectionEnd } from "~/ui/ui/SectionEnd";
 import { StudioFormSection } from "~/studio-control/ui/StudioFormSection";
 import { StudioFormSectionDivider } from "~/studio-control/ui/StudioFormSectionDivider";
-import { useTranslator } from "~/translation/ui/useTranslator";
-import { Mx } from "~/translation/ui/Mx";
 
 /** Shared timer timing, with Lifetime-only status and rules. */
 export const TimerSection = ({ kind }: { readonly kind: "lifetime" | "interval" }) => {
 	const { form, enableLifetimeFn, enableIntervalFn, ruleIndex, whenIndex, outcomeIndex } =
 		useFormSession();
-	const translator = useTranslator();
+
 	const lifetime = kind === "lifetime";
 	const title = lifetime ? "Lifetime" : "Interval";
-	const rulesDescription = <Mx label="Lifetime rules help" />;
+	const rulesDescription = (
+		<Markdown>
+			Enable and Disable rules control this countdown without changing Interval.
+		</Markdown>
+	);
 	return (
 		<div
 			className="grid gap-[var(--ak-viewport-gap)]"
@@ -29,29 +32,33 @@ export const TimerSection = ({ kind }: { readonly kind: "lifetime" | "interval" 
 					timer === undefined ? (
 						<StudioCapabilityStatus
 							icon={lifetime ? Hourglass : Clock}
-							title={translator.textFn(
-								lifetime ? "No Lifetime configured" : "No Interval configured",
-							)}
-							summary={translator.textFn(
+							title={lifetime ? "No Lifetime configured" : "No Interval configured"}
+							summary={
 								lifetime
-									? "Item lifetime empty title"
-									: "Item interval empty title",
-							)}
+									? "Give this item a finite Lifetime."
+									: "Add a recurring Interval to this item."
+							}
 							size="large"
-							actionLabel={translator.textFn("Enable")}
+							actionLabel="Enable"
 							onEnableFn={lifetime ? enableLifetimeFn : enableIntervalFn}
 						/>
 					) : (
 						<div className="grid gap-[var(--ak-viewport-gap)]">
 							<StudioFormCard>
-								<StudioFormSectionDivider title={translator.textFn(title)} />
+								<StudioFormSectionDivider title={title} />
 								<div className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-4">
 									{lifetime ? (
 										<form.AppField name="lifetime.durationMs">
 											{(field) => (
 												<field.SecondsField
-													label={translator.textFn("Lifetime (seconds)")}
-													description={<Mx label="Lifetime timer help" />}
+													label="Lifetime (seconds)"
+													description={
+														<Markdown>
+															Time until the item ends while this
+															timer is enabled. Its countdown
+															continues in storage.
+														</Markdown>
+													}
 													min={5}
 													step={5}
 												/>
@@ -61,8 +68,14 @@ export const TimerSection = ({ kind }: { readonly kind: "lifetime" | "interval" 
 										<form.AppField name="interval.intervalMs">
 											{(field) => (
 												<field.SecondsField
-													label={translator.textFn("Interval (seconds)")}
-													description={<Mx label="Interval timer help" />}
+													label="Interval (seconds)"
+													description={
+														<Markdown>
+															Time between pulses. A pulse outside the
+															Board cannot start production or build
+															up missed work.
+														</Markdown>
+													}
 													min={5}
 													step={5}
 												/>
@@ -74,16 +87,19 @@ export const TimerSection = ({ kind }: { readonly kind: "lifetime" | "interval" 
 											{(field) => (
 												<StudioChoiceControl
 													description={
-														<Mx label="Lifetime status help" />
+														<Markdown>
+															Initial Lifetime status. Its own rules
+															can enable or disable it during play.
+														</Markdown>
 													}
-													label={translator.textFn("Status")}
+													label="Status"
 													options={[
 														{
-															label: translator.textFn("Enabled"),
+															label: "Enabled",
 															value: "enabled",
 														},
 														{
-															label: translator.textFn("Disabled"),
+															label: "Disabled",
 															value: "disabled",
 														},
 													]}
@@ -103,7 +119,7 @@ export const TimerSection = ({ kind }: { readonly kind: "lifetime" | "interval" 
 							</StudioFormCard>
 							{lifetime ? (
 								<StudioFormSection
-									title={translator.textFn("Rules")}
+									title="Rules"
 									description={rulesDescription}
 								>
 									<StudioFormCard>

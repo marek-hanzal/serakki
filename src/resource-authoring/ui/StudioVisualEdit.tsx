@@ -1,3 +1,4 @@
+import { Markdown } from "~/ui/ui/Markdown";
 import { MediaImage } from "~/resource-delivery/ui/MediaImage";
 import { useStudioEntry } from "~/studio-entry/ui/useStudioEntry";
 import { Effect, Option } from "effect";
@@ -9,9 +10,6 @@ import { StudioFormSectionPage } from "~/studio-control/ui/StudioFormSectionPage
 import { StudioArtworkSectionHelp } from "~/artwork-authoring/ui/StudioArtworkSectionHelp";
 import { StudioImageSectionHelp } from "~/image-authoring/ui/StudioImageSectionHelp";
 import { StudioValueField } from "~/studio-control/ui/StudioValueField";
-import { Mx } from "~/translation/ui/Mx";
-import { Tx } from "~/translation/ui/Tx";
-import { useTranslator } from "~/translation/ui/useTranslator";
 import { StudioHistoryBackButton } from "~/authoring-shell/ui/StudioHistoryBackButton";
 import { StudioSectionNavigation } from "~/authoring-shell/ui/StudioSectionNavigation";
 import { StudioSectionPage } from "~/authoring-shell/ui/StudioSectionPage";
@@ -34,7 +32,6 @@ export const StudioVisualEdit = ({
 	const replacementCapability = Option.getOrUndefined(
 		RendererRuntime.runSync(Effect.serviceOption(StudioResourceFiles)),
 	);
-	const translator = useTranslator();
 	const controller = useStudioVisualEditController({
 		filter,
 		query,
@@ -60,9 +57,7 @@ export const StudioVisualEdit = ({
 							/>
 						}
 						title={
-							<h1 className="truncate text-xl font-semibold">
-								<Tx label="Edit" /> {resourceUid}
-							</h1>
+							<h1 className="truncate text-xl font-semibold">Edit {resourceUid}</h1>
 						}
 					/>
 				}
@@ -70,16 +65,14 @@ export const StudioVisualEdit = ({
 				<Status
 					dataUi={artwork ? "StudioArtworkNotFound" : "StudioImageNotFound"}
 					description={
-						<Mx
-							label={
-								artwork
-									? "Artwork missing description"
-									: "Image missing description"
-							}
-						/>
+						<Markdown>
+							{artwork
+								? "This Artwork is not present in the project. Return to Artwork and choose an available entry."
+								: "This Image is not present in the project. Return to Images and choose an available entry."}
+						</Markdown>
 					}
 					icon={FileQuestion}
-					title={translator.textFn(artwork ? "Artwork not found" : "Image not found")}
+					title={artwork ? "Artwork not found" : "Image not found"}
 				/>
 			</StudioSectionPage>
 		);
@@ -129,21 +122,19 @@ export const StudioVisualEdit = ({
 				<StudioTextControl
 					name="title"
 					error={controller.titleError}
-					label={translator.textFn("Title")}
+					label="Title"
 					onChangeFn={controller.setTitleFn}
 					value={controller.title}
 				/>
 				<StudioValueField
 					as="div"
-					label={translator.textFn("Image")}
+					label="Image"
 					description={
-						<Mx
-							label={
-								artwork
-									? "Artwork image replacement help"
-									: "Image editing replacement help"
-							}
-						/>
+						<Markdown>
+							{artwork
+								? "Choose a square image to replace the current Artwork bytes."
+								: "Choose an image of any aspect ratio to replace the current Image bytes."}
+						</Markdown>
 					}
 				>
 					{replacementCapability?.replaceResourceFx === undefined ? (

@@ -28,7 +28,6 @@ import {
 	studioTestConfig,
 	studioTestResources,
 } from "~test/project-authoring/support/studioTestPayload";
-import { TranslationTestProvider } from "~test/support/TranslationTestProvider";
 
 const state = vi.hoisted(
 	(): {
@@ -135,9 +134,7 @@ it("retains an encoded project's dirty draft when its form index redirects to Ge
 		await act(async () => {
 			root.render(
 				<RegistryContext.Provider value={RendererAtomRegistry}>
-					<TranslationTestProvider>
-						<RouterProvider router={router} />
-					</TranslationTestProvider>
+					<RouterProvider router={router} />
 				</RegistryContext.Provider>,
 			);
 		});

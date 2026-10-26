@@ -1,8 +1,6 @@
+import { Markdown } from "~/ui/ui/Markdown";
 import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
 import { Overlay } from "~/ui/ui/Overlay";
-import { useTranslator } from "~/translation/ui/useTranslator";
-import { Tx } from "~/translation/ui/Tx";
-import { Mx } from "~/translation/ui/Mx";
 import { ShieldAlert, ShieldCheck } from "lucide-react";
 
 import type { readGameResourceUsagesFn } from "~/game-config-resource/fn/readGameResourceUsagesFn";
@@ -44,18 +42,14 @@ const StudioArtworkDeleteDialog = ({
 			className="w-full max-w-md rounded-2xl border border-line-strong bg-modal p-6 text-foreground shadow-2xl"
 			data-ui="StudioArtworkDeleteDialog"
 		>
-			<h2 className="text-lg font-semibold">
-				<Tx label="Delete artwork?" />
-			</h2>
+			<h2 className="text-lg font-semibold">Delete artwork?</h2>
 			<p className="mt-2 text-sm leading-6 text-muted">
-				<Tx label="Delete artwork" />: <strong className="text-foreground">{title}</strong>
+				Delete artwork: <strong className="text-foreground">{title}</strong>
 			</p>
 			<div className="mt-3 rounded-lg border border-error-border bg-error-surface p-3 text-sm leading-6 text-error-foreground">
-				<Mx label="Artwork delete confirmation warning" />
+				<Markdown>{"The AVIF is removed from the project."}</Markdown>
 			</div>
-			<p className="mt-2 text-xs text-subtle">
-				<Tx label="Resource UID" />: {resourceUid}
-			</p>
+			<p className="mt-2 text-xs text-subtle">Resource UID: {resourceUid}</p>
 			<StudioArtworkDeleteError error={error} />
 			<div className="mt-6 flex flex-wrap justify-end gap-2">
 				<Button
@@ -63,7 +57,7 @@ const StudioArtworkDeleteDialog = ({
 					disabled={pending}
 					onClick={onCancelFn}
 				>
-					<Tx label="Cancel" />
+					Cancel
 				</Button>
 				<DangerButton
 					data-action="confirm artwork deletion"
@@ -72,7 +66,7 @@ const StudioArtworkDeleteDialog = ({
 					data-ui="StudioArtworkDeleteConfirm"
 					onClick={onConfirmFn}
 				>
-					<Tx label="Delete artwork" />
+					Delete artwork
 				</DangerButton>
 			</div>
 		</div>
@@ -86,7 +80,6 @@ const StudioArtworkDeleteBlockerLink = ({
 	readonly blocker: readGameResourceUsagesFn.Usage;
 	readonly project: ProjectPayloadSchema.Type;
 }) => {
-	const translator = useTranslator();
 	if (blocker.owner === "item") {
 		const owner = project.config.itemById.get(blocker.ownerId);
 		if (owner !== undefined)
@@ -100,7 +93,7 @@ const StudioArtworkDeleteBlockerLink = ({
 						/>
 					}
 					project={project}
-					title={`${blocker.ownerLabel || blocker.ownerId} · ${translator.textFn("Artwork")}`}
+					title={`${blocker.ownerLabel || blocker.ownerId} · Artwork`}
 					usage={blocker}
 				/>
 			);
@@ -109,7 +102,7 @@ const StudioArtworkDeleteBlockerLink = ({
 		<StudioResourceUsageRow
 			dataUi="StudioArtworkDeleteBlocker"
 			project={project}
-			title={`${translator.textFn("Project")} · ${translator.textFn("Artwork")}`}
+			title="Project · Artwork"
 			usage={blocker}
 		/>
 	);
@@ -123,7 +116,6 @@ export const StudioArtworkDeleteSection = ({
 	query,
 	resourceUid,
 }: StudioArtworkDeleteSectionProps) => {
-	const translator = useTranslator();
 	const controller = useStudioArtworkDeleteController({
 		filter,
 		query,
@@ -144,29 +136,33 @@ export const StudioArtworkDeleteSection = ({
 								data-ui="StudioArtworkDeleteOpen"
 								onClick={controller.openFn}
 							>
-								<Tx label="Delete artwork" />
+								Delete artwork
 							</DangerButton>
 						)
 					}
 					dataUi="StudioArtworkDeleteState"
 					description={
 						blocked ? (
-							`${controller.blockers.length} ${translator.textFn(
+							`${controller.blockers.length} ${
 								controller.blockers.length === 1
-									? "reference must be removed first."
-									: "references must be removed first.",
-							)}`
+									? "use must be removed first."
+									: "uses must be removed first."
+							}`
 						) : (
-							<Mx label="Artwork delete available description" />
+							<Markdown>
+								{
+									"Nothing in the saved project uses this Artwork. It can be deleted."
+								}
+							</Markdown>
 						)
 					}
 					icon={blocked ? ShieldAlert : ShieldCheck}
 					size="large"
-					title={translator.textFn(
+					title={
 						blocked
 							? "This artwork cannot be deleted yet"
-							: "This artwork can be deleted",
-					)}
+							: "This artwork can be deleted"
+					}
 					variant="flat"
 				/>
 

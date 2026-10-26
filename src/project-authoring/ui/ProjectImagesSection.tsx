@@ -1,3 +1,4 @@
+import { Markdown } from "~/ui/ui/Markdown";
 import { ImagePlus, X } from "lucide-react";
 import { StudioResourceThumbnail } from "~/authoring-form/ui/StudioResourceThumbnail";
 import { StudioFormCard } from "~/studio-control/ui/StudioFormCard";
@@ -5,15 +6,13 @@ import { StudioFormSection } from "~/studio-control/ui/StudioFormSection";
 import { ProjectAvatarKeys } from "~/project-authoring/constant/ProjectAvatarKeys";
 import { useProjectFormSession } from "~/project-authoring/ui/useProjectFormSession";
 import { useProjectImagesSectionController } from "~/project-authoring/ui/useProjectImagesSectionController";
-import { Mx } from "~/translation/ui/Mx";
-import { useTranslator } from "~/translation/ui/useTranslator";
+
 import { ItemSpotlight } from "~/ui/ui/ItemSpotlight";
 
 interface ProjectImagesSectionProps extends useProjectImagesSectionController.Props {}
 
 /** Edits eight stable About image roles through one project Image picker. */
 export const ProjectImagesSection = (props: ProjectImagesSectionProps) => {
-	const translator = useTranslator();
 	const { form } = useProjectFormSession();
 	const {
 		avatarGridRef,
@@ -29,15 +28,21 @@ export const ProjectImagesSection = (props: ProjectImagesSectionProps) => {
 	return (
 		<div className="grid gap-6">
 			<StudioFormSection
-				title={translator.textFn("Hero image")}
-				description={<Mx label="Project hero image help" />}
+				title="Hero image"
+				description={
+					<Markdown>
+						{
+							"The Image shown by the launcher and game shell. Choose one from this project.\n"
+						}
+					</Markdown>
+				}
 			>
 				<StudioFormCard>
 					<form.AppField name="hero">
 						{(field) => (
 							<field.ResourceField
-								emptyLabel={translator.textFn("No images match this search.")}
-								label={translator.textFn("Hero image")}
+								emptyLabel="No images match this search."
+								label="Hero image"
 								resourceType="image"
 							/>
 						)}
@@ -45,8 +50,14 @@ export const ProjectImagesSection = (props: ProjectImagesSectionProps) => {
 				</StudioFormCard>
 			</StudioFormSection>
 			<StudioFormSection
-				title={translator.textFn("About avatars")}
-				description={<Mx label="Project About avatars help" />}
+				title="About avatars"
+				description={
+					<Markdown>
+						{
+							"Portraits revealed on the **About** page as a small easter egg.\n\nChoose project Images for any of the **eight** named slots. Empty slots stay unused; portraits appear on the **About** page in slot order.\n"
+						}
+					</Markdown>
+				}
 			>
 				<StudioFormCard>
 					<div
@@ -85,8 +96,7 @@ export const ProjectImagesSection = (props: ProjectImagesSectionProps) => {
 												{slot}
 											</span>
 											<span className="max-w-full truncate text-xs text-muted">
-												{field.state.value ||
-													translator.textFn("No image selected")}
+												{field.state.value || "No image selected"}
 											</span>
 										</button>
 										{field.state.value === "" ? null : (
@@ -99,7 +109,7 @@ export const ProjectImagesSection = (props: ProjectImagesSectionProps) => {
 												type="button"
 											>
 												<X className="size-3" />
-												{translator.textFn("Clear")}
+												Clear
 											</button>
 										)}
 									</div>
@@ -112,7 +122,7 @@ export const ProjectImagesSection = (props: ProjectImagesSectionProps) => {
 			{pickerOpen ? (
 				<ItemSpotlight
 					dataUi="StudioProjectAvatarPicker"
-					emptyMessage={translator.textFn("No images match this search.")}
+					emptyMessage="No images match this search."
 					canRestoreFocusFn={canRestoreFocusFn}
 					onCloseFn={closePickerFn}
 					searchFn={searchFn}
@@ -133,7 +143,7 @@ export const ProjectImagesSection = (props: ProjectImagesSectionProps) => {
 						],
 					}))}
 					placement="viewport"
-					placeholder={translator.textFn("Search images...")}
+					placeholder="Search images..."
 				/>
 			) : null}
 		</div>

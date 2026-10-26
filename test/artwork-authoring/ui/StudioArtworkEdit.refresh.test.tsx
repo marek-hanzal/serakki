@@ -25,7 +25,7 @@ import { StudioProjectReplacementEpochAtom } from "~/authoring-session/atom/Stud
 import { StudioShell } from "~/authoring-shell/ui/StudioShell";
 import { StudioHostNavigationProvider } from "~/authoring-shell/ui/StudioHostNavigationProvider";
 import { useStudioVisualEditController } from "~/resource-authoring/ui/useStudioVisualEditController";
-import { TranslationTestProvider } from "~test/support/TranslationTestProvider";
+
 import {
 	studioTestPayload,
 	studioTestResources,
@@ -184,21 +184,17 @@ it("drains admitted artwork commit and publication before hard Refresh", async (
 						value: RendererAtomRegistry,
 					},
 					createElement(
-						TranslationTestProvider,
-						null,
-						createElement(
-							StudioHostNavigationProvider,
-							{
-								value: {
-									leaveFn: async () => {
-										throw new Error("Unexpected host exit.");
-									},
+						StudioHostNavigationProvider,
+						{
+							value: {
+								leaveFn: async () => {
+									throw new Error("Unexpected host exit.");
 								},
 							},
-							createElement(RouterProvider, {
-								router,
-							}),
-						),
+						},
+						createElement(RouterProvider, {
+							router,
+						}),
 					),
 				),
 			),

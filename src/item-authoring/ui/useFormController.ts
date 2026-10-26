@@ -29,7 +29,7 @@ import { MergeDraftDefault } from "~/item-authoring/ui/MergeDraftDefault";
 import { readSettledAsyncResultErrorFx } from "~/ui/fx/readSettledAsyncResultErrorFx";
 import { useStudioUnsavedChangesRegistration } from "~/authoring-session/ui/useStudioUnsavedChangesRegistration";
 import { readStudioFormValidationMessageFn as readSharedValidationMessageFn } from "~/studio-control/fn/readStudioFormValidationMessageFn";
-import { useTranslator } from "~/translation/ui/useTranslator";
+
 import { focusStudioFieldFx } from "~/studio-control/fx/focusStudioFieldFx";
 
 import * as Atom from "effect/reactivity/Atom";
@@ -86,28 +86,25 @@ const readFormValuesFn = (item: ItemSchema.Type): FormValues => ({
 				],
 });
 
-const readFormValidationMessageFn = (
-	issue: readSharedValidationMessageFn.Issue,
-	textFn: (key: string) => string,
-) => {
+const readFormValidationMessageFn = (issue: readSharedValidationMessageFn.Issue) => {
 	const last = issue.path?.at(-1);
 	const field = typeof last === "object" ? last.key : last;
-	if (field === "itemUid" && issue.code === "too_small") return textFn("Select an item.");
+	if (field === "itemUid" && issue.code === "too_small") return "Select an item.";
 	return match(issue.message)
 		.with("Enable Units on this item before selecting Spend.", () => {
-			return textFn("Enable Units on this item before selecting Spend.");
+			return "Enable Units on this item before selecting Spend.";
 		})
 		.with("Selected target must have Units enabled before choosing Spend.", () => {
-			return textFn("Selected target must have Units enabled before choosing Spend.");
+			return "Selected target must have Units enabled before choosing Spend.";
 		})
 		.with("Enable Units on this item before selecting Self.", () => {
-			return textFn("Enable Units on this item before selecting Self.");
+			return "Enable Units on this item before selecting Self.";
 		})
 		.with("Selected target must have Units enabled.", () => {
-			return textFn("Selected target must have Units enabled.");
+			return "Selected target must have Units enabled.";
 		})
 		.otherwise(() => {
-			return readSharedValidationMessageFn(issue, textFn);
+			return readSharedValidationMessageFn(issue);
 		});
 };
 
@@ -127,7 +124,7 @@ export const useFormController = ({
 	const missing = !isNew && project.config.itemById.get(initialItem.uid) === undefined;
 	const missingRef = useRef(missing);
 	missingRef.current = missing;
-	const translator = useTranslator();
+
 	const canonicalValues = useMemo<FormValues>(
 		() => readFormValuesFn(initialItem),
 		[
@@ -362,15 +359,8 @@ export const useFormController = ({
 	});
 	const submissionAttempts = useStore(form.store, (state) => state.submissionAttempts);
 	const validationErrors = useStore(form.store, (state) => state.errorMap.onDynamic);
-	const readValidationMessageFn = useCallback(
-		(issue: readSharedValidationMessageFn.Issue) =>
-			readFormValidationMessageFn(issue, translator.textFn),
-		[
-			translator.textFn,
-		],
-	);
 	const validationIssues = useAuthoringFormValidation({
-		readMessageFn: readValidationMessageFn,
+		readMessageFn: readFormValidationMessageFn,
 		errors: validationErrors,
 		submissionAttempts,
 	});

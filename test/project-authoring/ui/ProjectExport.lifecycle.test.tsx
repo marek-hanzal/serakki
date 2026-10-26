@@ -10,8 +10,7 @@ import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import type { exportStudioProjectFx } from "~/project-authoring/fx/exportStudioProjectFx";
 import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
 import { useProjectExportController } from "~/project-authoring/ui/useProjectExportController";
-import { createTranslatorFn } from "~/translation/fn/createTranslatorFn";
-import { TranslationContext } from "~/translation/ui/TranslationContext";
+
 import {
 	studioTestConfig,
 	studioTestResources,
@@ -66,9 +65,6 @@ const result: exportStudioProjectFx.Result = {
 	revision: 3,
 };
 const disposers: Array<() => Promise<void>> = [];
-const translator = createTranslatorFn({
-	translations: {},
-});
 const mountFn = async () => {
 	const registry = AtomRegistry.make();
 	const releaseFn = registry.mount(StudioProjectAtom(project.projectId));
@@ -89,11 +85,9 @@ const mountFn = async () => {
 					project: next,
 				});
 			root.render(
-				<TranslationContext.Provider value={translator}>
-					<RegistryContext.Provider value={registry}>
-						{next === undefined ? null : <Probe project={next} />}
-					</RegistryContext.Provider>
-				</TranslationContext.Provider>,
+				<RegistryContext.Provider value={registry}>
+					{next === undefined ? null : <Probe project={next} />}
+				</RegistryContext.Provider>,
 			);
 		});
 	await renderFn(project);

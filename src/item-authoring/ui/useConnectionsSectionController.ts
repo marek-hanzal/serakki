@@ -8,7 +8,6 @@ import type { ItemConnectionFilterSchema } from "~/graph/schema/ItemConnectionFi
 import { useStudioGraphQuery } from "~/graph/ui/useStudioGraphQuery";
 import { type StudioGraphQueryState } from "~/graph/type/StudioGraphQueryState";
 import { readItemSearchTermsFn } from "~/item-definition/fn/readItemSearchTermsFn";
-import { useTranslator } from "~/translation/ui/useTranslator";
 
 export namespace useConnectionsSectionController {
 	export interface Props {
@@ -71,7 +70,7 @@ export const useConnectionsSectionController = ({
 	itemUid,
 }: useConnectionsSectionController.Props): useConnectionsSectionController.Output => {
 	const project = useStudioProject();
-	const translator = useTranslator();
+
 	const [selection, setSelectionFn] = useState({
 		itemUid,
 		nodeId: "",
@@ -133,7 +132,7 @@ export const useConnectionsSectionController = ({
 		for (const template of project.config.templates ?? [])
 			options.set(`template:${template.uid}`, {
 				id: `template:${template.uid}`,
-				label: `${translator.textFn("Template")} · ${template.title}`,
+				label: `Template · ${template.title}`,
 				terms: [
 					template.uid,
 					template.title,
@@ -157,7 +156,6 @@ export const useConnectionsSectionController = ({
 		project.config.itemById,
 		project.config.templates,
 		state,
-		translator,
 	]);
 	const chooseCounterpartFn = useCallback(
 		(nodeId: string) =>
@@ -183,7 +181,7 @@ export const useConnectionsSectionController = ({
 		searchOptions,
 		filterOptions: Filters.map((option) => ({
 			value: option.value,
-			label: translator.textFn(option.label),
+			label: option.label,
 			trailingLabel: countLabelFn(option.value),
 		})),
 		state,

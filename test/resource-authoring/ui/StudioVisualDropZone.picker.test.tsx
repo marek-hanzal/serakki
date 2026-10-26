@@ -4,11 +4,6 @@ import { createRoot } from "react-dom/client";
 import { expect, it, vi } from "vitest";
 import { StudioVisualDropZone } from "~/resource-authoring/ui/StudioVisualDropZone";
 
-vi.mock("~/translation/ui/useTranslator", () => ({
-	useTranslator: () => ({
-		textFn: (label: string) => label,
-	}),
-}));
 Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
 
 it("rejects a picked file delivered to a reused input after its owning edit callback retires", async () => {

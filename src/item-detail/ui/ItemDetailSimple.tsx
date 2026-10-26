@@ -8,7 +8,6 @@ import { useItemLinesStatus } from "~/item-detail/ui/useItemLinesStatus";
 import { useItemSimpleDefaultController } from "~/item-detail/ui/useItemSimpleDefaultController";
 import type { useItemDetailSceneController } from "~/item-detail/ui/useItemDetailSceneController";
 import type { IdSchema } from "~/game-value/schema/IdSchema";
-import { useTranslator } from "~/translation/ui/useTranslator";
 import { LinkButton } from "~/ui/ui/LinkButton";
 import { PrimaryButton } from "~/ui/ui/PrimaryButton";
 import { readDataUiFn } from "~/ui/fn/readDataUiFn";
@@ -29,7 +28,6 @@ const ItemSimplePendingCancel = ({
 	readonly disabled: boolean;
 }) => {
 	const present = useIsPresent();
-	const translator = useTranslator();
 	return (
 		<motion.div
 			className="w-max"
@@ -66,11 +64,7 @@ const ItemSimplePendingCancel = ({
 			}}
 			inert={!present}
 		>
-			<Tooltip
-				content={translator.textFn(
-					"Cancel the planned batches of this recipe. Anything already cooking keeps going.",
-				)}
-			>
+			<Tooltip content="Cancel the planned batches of this recipe. Anything already cooking keeps going.">
 				<LinkButton
 					data-action="cancel queued production"
 					className="flex min-h-8 items-center gap-1.5 text-sm text-foreground/65 decoration-foreground/50 hover:text-foreground disabled:hover:text-foreground/65"
@@ -79,7 +73,7 @@ const ItemSimplePendingCancel = ({
 					data-ui="ItemSimplePendingCancel"
 				>
 					<ListX className="size-4 shrink-0" />
-					{translator.textFn("Cancel")}
+					Cancel
 				</LinkButton>
 			</Tooltip>
 		</motion.div>

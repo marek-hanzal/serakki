@@ -6,7 +6,6 @@ import { useStudioProject } from "~/authoring-session/ui/useStudioProject";
 import { useStudioAudioResourceListController } from "~/audio-authoring/ui/useStudioAudioResourceListController";
 import type { useStudioAudioPreview } from "~/audio-authoring/ui/useStudioAudioPreview";
 import type { ProjectResourceSchema } from "~/project-authoring/schema/ProjectResourceSchema";
-import { useTranslator } from "~/translation/ui/useTranslator";
 import { formatByteSizeFn } from "~/ui/fn/formatByteSizeFn";
 import { readDataUiFn } from "~/ui/fn/readDataUiFn";
 import { LinkButton } from "~/ui/ui/LinkButton";
@@ -39,7 +38,6 @@ export const StudioAudioResourceList = ({
 }: StudioAudioResourceListProps) => {
 	const studioEntry = useStudioEntry();
 	const project = useStudioProject();
-	const translator = useTranslator();
 	const { selectedRowRef, dragStartFn, dragEndFn } = useStudioAudioResourceListController({
 		revealedResource,
 		resources,
@@ -154,7 +152,7 @@ export const StudioAudioResourceList = ({
 									from={studioEntry}
 									className="grid size-10 shrink-0 place-items-center"
 									data-ui="StudioSfxDeleteLink"
-									title={translator.textFn("Delete")}
+									title="Delete"
 									draggable={false}
 									to="./sfx/$resourceUid/$sectionId"
 									params={{

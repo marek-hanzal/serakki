@@ -23,7 +23,6 @@ import type { MediaUrl } from "~/resource-delivery/type/MediaUrl";
 import { StudioVisualOverview } from "~/resource-authoring/ui/StudioVisualOverview";
 import { studioTestConfig } from "~test/project-authoring/support/studioTestPayload";
 import { UnavailableStudioProjectRepository } from "~test/support/createTestRendererRuntime";
-import { TranslationTestProvider } from "~test/support/TranslationTestProvider";
 
 Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
 beforeAll(() =>
@@ -89,15 +88,13 @@ const mountFn = () => {
 						}}
 					>
 						<StudioShellNavigationContext.Provider value={navigation}>
-							<TranslationTestProvider>
-								<StudioVisualOverview
-									dataUi="VisualOverview"
-									detailsDataUi="VisualFacts"
-									previewDataUi="VisualPreview"
-									resource={current}
-									url={url}
-								/>
-							</TranslationTestProvider>
+							<StudioVisualOverview
+								dataUi="VisualOverview"
+								detailsDataUi="VisualFacts"
+								previewDataUi="VisualPreview"
+								resource={current}
+								url={url}
+							/>
 						</StudioShellNavigationContext.Provider>
 					</StudioProjectContext.Provider>
 				</RouterContextProvider>

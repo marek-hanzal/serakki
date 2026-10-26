@@ -6,28 +6,26 @@ import { StudioAudioResourceManager } from "~/audio-authoring/ui/StudioAudioReso
 import { StudioSectionShortcutNavigation } from "~/authoring-shell/ui/StudioSectionShortcutNavigation";
 import { useStudioMusicManagerController } from "~/music-authoring/ui/useStudioMusicManagerController";
 
-import { useTranslator } from "~/translation/ui/useTranslator";
 import { readDataUiFn } from "~/ui/fn/readDataUiFn";
 import { LinkButton } from "~/ui/ui/LinkButton";
 import { Tooltip } from "~/ui/ui/Tooltip";
 
 /** Renders Music-specific playlist selection over the shared audio library. */
 export const StudioMusicManager = createClientOnlyFn(() => {
-	const translator = useTranslator();
 	const controller = useStudioMusicManagerController();
 	const viewOptions = [
 		{
-			label: translator.textFn("All"),
+			label: "All",
 			value: "all",
 			shortcut: "a",
 		},
 		{
-			label: translator.textFn("Playlist"),
+			label: "Playlist",
 			value: "playlist",
 			shortcut: "p",
 		},
 		{
-			label: translator.textFn("Unused"),
+			label: "Unused",
 			value: "unused",
 			shortcut: "u",
 		},
@@ -42,7 +40,7 @@ export const StudioMusicManager = createClientOnlyFn(() => {
 			controller.playlistPending && controller.togglingPlaylistResourceUid === resource.uid;
 		return (
 			<Tooltip
-				content={translator.textFn(inPlaylist ? "Remove from playlist" : "Add to playlist")}
+				content={inPlaylist ? "Remove from playlist" : "Add to playlist"}
 				placement="left"
 			>
 				<LinkButton

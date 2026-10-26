@@ -22,7 +22,6 @@ import { loadProjectCatalogFx } from "~/project-authoring/fx/loadProjectCatalogF
 import { ProjectRepositoryError } from "~/project-authoring/error/ProjectRepositoryError";
 import { ProjectRepository } from "~/project-authoring/service/ProjectRepository";
 import { UnavailableStudioProjectRepository } from "~test/support/createTestRendererRuntime";
-import { TranslationTestProvider } from "~test/support/TranslationTestProvider";
 
 let repository: ProjectRepository.Service = UnavailableStudioProjectRepository;
 
@@ -165,9 +164,7 @@ export async function mountStudioFn(path = "/my/studio/new", projectIds: readonl
 						signOutFx: Effect.void,
 					}}
 				>
-					<TranslationTestProvider>
-						<RouterProvider router={router} />
-					</TranslationTestProvider>
+					<RouterProvider router={router} />
 				</MyAuthContext>
 			</RegistryContext>,
 		);

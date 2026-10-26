@@ -1,6 +1,5 @@
 import type { TemplateSchema } from "~/board-template/schema/TemplateSchema";
 import { StudioSearchCombobox } from "~/studio-control/ui/StudioSearchCombobox";
-import { useTranslator } from "~/translation/ui/useTranslator";
 import { PanelsTopLeft } from "lucide-react";
 
 /** Selects a reusable template identity without claiming exclusive use of its layout. */
@@ -19,11 +18,10 @@ export const TemplateSelector = ({
 	readonly density?: "default" | "compact";
 	readonly disabled?: boolean;
 }) => {
-	const translator = useTranslator();
 	const options = templates.map((template) => ({
 		id: template.uid,
 		label: template.title,
-		meta: `${template.width} × ${template.height} = ${template.width * template.height} · ${template.board.length} ${translator.textFn("Items")}`,
+		meta: `${template.width} × ${template.height} = ${template.width * template.height} · ${template.board.length} Items`,
 		terms: [
 			template.title,
 			template.uid,
@@ -34,14 +32,10 @@ export const TemplateSelector = ({
 		<StudioSearchCombobox
 			density={density}
 			disabled={disabled}
-			label={translator.textFn("Template")}
+			label="Template"
 			labelVisible={density !== "compact"}
-			placeholder={
-				density === "compact"
-					? translator.textFn("Template")
-					: translator.textFn("Search templates...")
-			}
-			emptyLabel={translator.textFn("No matching templates")}
+			placeholder={density === "compact" ? "Template" : "Search templates..."}
+			emptyLabel="No matching templates"
 			displaySelectedLabel
 			value={value}
 			error={error}

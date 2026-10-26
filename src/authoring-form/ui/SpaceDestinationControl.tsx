@@ -1,11 +1,10 @@
+import { Markdown } from "~/ui/ui/Markdown";
 import { AuthoredSpaceSchema } from "~/space/schema/AuthoredSpaceSchema";
 import { useSpaceDestinationController } from "~/authoring-form/ui/useSpaceDestinationController";
 import { TemplateSelector } from "~/template-authoring/ui/TemplateSelector";
 import type { ReactNode } from "react";
 import { StudioChoiceControl } from "~/studio-control/ui/StudioChoiceControl";
 import { StudioNumberControl } from "~/studio-control/ui/StudioNumberControl";
-import { useTranslator } from "~/translation/ui/useTranslator";
-import { Mx } from "~/translation/ui/Mx";
 import { readDataUiFn } from "~/ui/fn/readDataUiFn";
 import { match, P } from "ts-pattern";
 
@@ -27,7 +26,6 @@ export const SpaceDestinationControl = ({
 	trailing,
 	layout = "stacked",
 }: SpaceDestinationControlProps) => {
-	const translator = useTranslator();
 	const { kind, templates, changeKindFn, changeTemplateFn } = useSpaceDestinationController({
 		value,
 		onChangeFn,
@@ -35,8 +33,14 @@ export const SpaceDestinationControl = ({
 	const destination = match(value)
 		.with(P.number, (space) => (
 			<StudioNumberControl
-				label={translator.textFn("Space number")}
-				description={<Mx label="Space number help" />}
+				label="Space number"
+				description={
+					<Markdown>
+						{
+							"World Space numbers range from 0 to 9999. For item transport, this is the space the dropped item moves to. A Space outcome navigates the player to its own destination.\n\nUsually, use the same number here and in the related Space outcome so the item and the player arrive in the same space.\n"
+						}
+					</Markdown>
+				}
 				min={0}
 				max={AuthoredSpaceSchema.maxValue ?? undefined}
 				value={space}
@@ -72,22 +76,22 @@ export const SpaceDestinationControl = ({
 		>
 			{kindEditable ? (
 				<StudioChoiceControl
-					label={translator.textFn("Target space")}
+					label="Target space"
 					description={description}
 					error={value === "previous" ? error : undefined}
 					value={kind}
 					options={[
 						{
 							value: "exact",
-							label: translator.textFn("Space"),
+							label: "Space",
 						},
 						{
 							value: "previous",
-							label: translator.textFn("Previous Space"),
+							label: "Previous Space",
 						},
 						{
 							value: "inventory",
-							label: translator.textFn("Inventory"),
+							label: "Inventory",
 						},
 					]}
 					onChangeFn={changeKindFn}

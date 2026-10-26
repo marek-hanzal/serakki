@@ -252,7 +252,6 @@ import { useProjectFormSession } from "~/project-authoring/ui/useProjectFormSess
 import { useProjectFormController } from "~/project-authoring/ui/useProjectFormController";
 
 import { boardSpaceProject } from "~test/project-authoring/support/BoardSpaceProject";
-import { TranslationTestProvider } from "~test/support/TranslationTestProvider";
 
 Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
 
@@ -333,11 +332,7 @@ describe("project section form session", () => {
 		const root = createRoot(container);
 		roots.push(root);
 		await act(async () => {
-			root.render(
-				<TranslationTestProvider>
-					{createElement(StudioProjectForm)}
-				</TranslationTestProvider>,
-			);
+			root.render(<>{createElement(StudioProjectForm)}</>);
 		});
 		expect(session?.form.state.values.avatars["avatar-03"]).toBe("avatar-three");
 		expect(session?.form.state.values.avatars["avatar-01"]).toBe("");
@@ -393,9 +388,7 @@ describe("project section form session", () => {
 
 		state.section = <ProjectBoardSection />;
 		await act(async () => {
-			root.render(
-				createElement(TranslationTestProvider, null, createElement(StudioProjectForm)),
-			);
+			root.render(createElement(StudioProjectForm));
 		});
 
 		const spaceInput = container.querySelector<HTMLInputElement>(
@@ -475,12 +468,7 @@ describe("project section form session", () => {
 		};
 		const root = createRoot(document.createElement("div"));
 		roots.push(root);
-		const renderFn = () =>
-			root.render(
-				<TranslationTestProvider>
-					<Probe />
-				</TranslationTestProvider>,
-			);
+		const renderFn = () => root.render(<Probe />);
 		const readFn = () => {
 			if (controller === undefined) throw new Error("Missing normalized save controller.");
 			return controller;
@@ -534,10 +522,7 @@ describe("project section form session", () => {
 		document.body.append(container);
 		const root = createRoot(container);
 		roots.push(root);
-		const renderFn = () =>
-			root.render(
-				createElement(TranslationTestProvider, null, createElement(StudioProjectForm)),
-			);
+		const renderFn = () => root.render(createElement(StudioProjectForm));
 		const readSessionFn = () => {
 			if (session === undefined) throw new Error("Missing Board form session.");
 			return session;

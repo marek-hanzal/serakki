@@ -7,7 +7,6 @@ import type { CheatAvailabilitySchema } from "~/application-settings/schema/Chea
 import type { InstallationStatus } from "~electron/contract/cli/InstallationStatus";
 import type { CompletionStatus } from "~electron/contract/cli/CompletionStatus";
 import type { IdSchema } from "~/game-value/schema/IdSchema";
-import type { readPreferredLanguagesFn } from "~electron/contract/localization/readPreferredLanguagesFn";
 import type { DiagnosticRecordSchema } from "~/application-diagnostics/schema/DiagnosticRecordSchema";
 import type { ApplicationLogRecordSchema } from "~/application-diagnostics/schema/ApplicationLogRecordSchema";
 import type { GameIncidentWriteSchema } from "~/game-incident/schema/GameIncidentWriteSchema";
@@ -111,9 +110,6 @@ export namespace TestRendererApi {
 		readonly launcher: {
 			readonly readLastPackageIdFn: () => Promise<IdSchema.Type | null>;
 			readonly writeLastPackageIdFn: (packageId: IdSchema.Type) => Promise<void>;
-		};
-		readonly localization: {
-			readonly readPreferredLanguagesFn: readPreferredLanguagesFn;
 		};
 		readonly studio: {
 			readonly statusFn: () => Promise<TestStudioProjectTransport.ServiceStatus>;

@@ -26,13 +26,7 @@ vi.mock("~/site-home/ui/Home", () => ({
 vi.mock("~/registration/ui/Registration", () => ({
 	Registration: () => null,
 }));
-vi.mock("~/translation/fx/bootstrapTranslationFx", () => ({
-	bootstrapTranslationFx: () =>
-		Effect.succeed({
-			locale: "en",
-			translator: {},
-		}),
-}));
+
 vi.mock("~/tile-rendering/fx/readGraphicsAvailabilityFx", () => ({
 	readGraphicsAvailabilityFx: () => Effect.succeed(true),
 }));
@@ -59,7 +53,6 @@ beforeEach(() => {
 	Object.defineProperty(window, "serakki", {
 		configurable: true,
 		value: {
-			localization: {},
 			lifecycle: {
 				forceCloseFn: vi.fn(),
 			},

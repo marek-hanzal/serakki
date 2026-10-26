@@ -33,7 +33,6 @@ import {
 	studioTestResources,
 	studioTestPayload,
 } from "~test/project-authoring/support/studioTestPayload";
-import { TranslationTestProvider } from "~test/support/TranslationTestProvider";
 
 const useFixtureProject = () => {
 	const { projectId } = useParams({
@@ -235,15 +234,13 @@ export const mountIdentityRenameFn = async (
 	await act(async () =>
 		root.render(
 			<RegistryContext.Provider value={RendererAtomRegistry}>
-				<TranslationTestProvider>
-					<StudioHostNavigationProvider
-						value={{
-							leaveFn: async () => undefined,
-						}}
-					>
-						<RouterProvider router={router} />
-					</StudioHostNavigationProvider>
-				</TranslationTestProvider>
+				<StudioHostNavigationProvider
+					value={{
+						leaveFn: async () => undefined,
+					}}
+				>
+					<RouterProvider router={router} />
+				</StudioHostNavigationProvider>
 			</RegistryContext.Provider>,
 		),
 	);

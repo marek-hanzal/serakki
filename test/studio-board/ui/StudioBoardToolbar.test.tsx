@@ -16,7 +16,7 @@ import { createStudioBoardGameResourceFx } from "~/studio-board/fx/createStudioB
 import { StudioBoardToolbar } from "~/studio-board/ui/StudioBoardToolbar";
 
 import { ProjectResourceUrls } from "~/project-resource/service/ProjectResourceUrls";
-import { TranslationTestProvider } from "~test/support/TranslationTestProvider";
+
 import { failedCreationProject } from "../fx/createStudioBoardGameResourceFx.release.test/failedCreationProject";
 
 vi.mock("~/authoring-shell/ui/StudioHistoryBackButton", () => ({
@@ -151,9 +151,7 @@ it("applies the selected template only to the live viewed Space", async () => {
 		await act(async () =>
 			root.render(
 				<RegistryContext.Provider value={registry}>
-					<TranslationTestProvider>
-						<Toolbar />
-					</TranslationTestProvider>
+					<Toolbar />
 				</RegistryContext.Provider>,
 			),
 		);

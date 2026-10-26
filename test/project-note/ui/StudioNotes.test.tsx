@@ -100,8 +100,6 @@ import { StudioProjectIdNotesView as StudioNotes } from "~/studio-entry/ui/Studi
 import { ProjectNotes } from "~/project-note/ui/ProjectNotes";
 import { useProjectNotes } from "~/project-note/ui/useProjectNotes";
 
-import { TranslationTestProvider } from "~test/support/TranslationTestProvider";
-
 Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
 
 const roots: Array<ReturnType<typeof createRoot>> = [];
@@ -173,19 +171,15 @@ const renderNotes = async (itemUid?: string) => {
 	await act(async () =>
 		root.render(
 			createElement(
-				TranslationTestProvider,
-				null,
-				createElement(
-					RegistryContext.Provider,
-					{
-						value: registry,
-					},
-					itemUid === undefined
-						? createElement(StudioNotes)
-						: createElement(ItemNotes, {
-								itemUid,
-							}),
-				),
+				RegistryContext.Provider,
+				{
+					value: registry,
+				},
+				itemUid === undefined
+					? createElement(StudioNotes)
+					: createElement(ItemNotes, {
+							itemUid,
+						}),
 			),
 		),
 	);

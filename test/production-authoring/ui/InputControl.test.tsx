@@ -65,12 +65,6 @@ import { InputControl } from "~/production-authoring/ui/InputControl";
 
 Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
 
-vi.mock("~/translation/ui/useTranslator", () => ({
-	useTranslator: () => ({
-		textFn: (key: string) => key,
-	}),
-}));
-
 const roots: Array<ReturnType<typeof createRoot>> = [];
 
 beforeEach(() => {

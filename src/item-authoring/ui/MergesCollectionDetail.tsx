@@ -7,12 +7,11 @@ import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import { readCapabilityRelatedTermsFn } from "~/item-authoring/fn/readCapabilityRelatedTermsFn";
 import { MergeDetail } from "~/item-authoring/ui/MergeDetail";
 import { DisabledCapabilityDetail } from "~/item-authoring/ui/DisabledCapabilityDetail";
-import { useTranslator } from "~/translation/ui/useTranslator";
 
 /** Shows one authored merge selected from the complete collection. */
 export const MergesCollectionDetail = ({ item }: { readonly item: ItemSchema.Type }) => {
 	const project = useStudioProject();
-	const translator = useTranslator();
+
 	const merges = item.merge ?? [];
 	return (
 		<div
@@ -23,10 +22,10 @@ export const MergesCollectionDetail = ({ item }: { readonly item: ItemSchema.Typ
 				<DisabledCapabilityDetail
 					capability="merges"
 					itemUid={item.uid}
-					title={translator.textFn("No merges for this item")}
-					summary={translator.textFn("Item merges empty title")}
+					title="No merges for this item"
+					summary="Define what happens when this item is dropped onto another."
 					size="large"
-					actionLabel={translator.textFn("Enable")}
+					actionLabel="Enable"
 					icon={Combine}
 				/>
 			) : (
@@ -38,11 +37,10 @@ export const MergesCollectionDetail = ({ item }: { readonly item: ItemSchema.Typ
 						if (merge.action === "space")
 							return readSpaceDestinationLabelFn(
 								merge.space,
-								translator.textFn,
 								project.config.templates,
 							);
 						const targetId = merge.target.itemUid;
-						return `${translator.textFn("Merge")} ${index + 1} — ${project.config.itemById.get(targetId)?.title || targetId}`;
+						return `Merge ${index + 1} — ${project.config.itemById.get(targetId)?.title || targetId}`;
 					}}
 					renderItemContentFn={(index, label) => (
 						<MergeOption
@@ -54,14 +52,14 @@ export const MergesCollectionDetail = ({ item }: { readonly item: ItemSchema.Typ
 					itemSearchTermsFn={(index) => [
 						"target" in merges[index]
 							? merges[index].target.itemUid
-							: readSpaceDestinationLabelFn(merges[index].space, translator.textFn),
+							: readSpaceDestinationLabelFn(merges[index].space),
 						merges[index].action,
 						merges[index].effect,
 					]}
 					itemRelatedSearchTermsFn={(index) =>
 						readCapabilityRelatedTermsFn(merges[index], project.config.itemById)
 					}
-					label={translator.textFn("Merges")}
+					label="Merges"
 					navigationCard
 				>
 					{(index) => (

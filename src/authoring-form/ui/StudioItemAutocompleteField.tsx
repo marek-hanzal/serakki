@@ -1,4 +1,3 @@
-import { useTranslator } from "~/translation/ui/useTranslator";
 import { StudioFormContexts } from "~/studio-control/ui/StudioFormContexts";
 import { readStudioFieldErrorFn } from "~/studio-control/fn/readStudioFieldErrorFn";
 import { StudioSearchCombobox } from "~/studio-control/ui/StudioSearchCombobox";
@@ -16,7 +15,6 @@ export const StudioItemAutocompleteField = ({
 	description,
 	label,
 }: StudioItemAutocompleteFieldProps) => {
-	const translator = useTranslator();
 	const field = StudioFormContexts.useFieldContext<string>();
 	const error = readStudioFieldErrorFn(field.state.meta.errors);
 	const { items, options, searchFn } = useStudioItemSearchOptions();
@@ -25,7 +23,7 @@ export const StudioItemAutocompleteField = ({
 			displaySelectedLabel
 			label={label}
 			description={description}
-			emptyLabel={translator.textFn("No items match this search.")}
+			emptyLabel="No items match this search."
 			error={error}
 			options={options}
 			searchFn={searchFn}

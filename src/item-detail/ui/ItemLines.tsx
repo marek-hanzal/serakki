@@ -12,7 +12,6 @@ import { useItemLineDefaultController } from "~/item-detail/ui/useItemLineDefaul
 import { useItemLinesStatus } from "~/item-detail/ui/useItemLinesStatus";
 import type { readItemLineStatusesFn } from "~/item-detail-read/fn/readItemLineStatusesFn";
 import { readDataUiFn } from "~/ui/fn/readDataUiFn";
-import { useTranslator } from "~/translation/ui/useTranslator";
 import { Tooltip } from "~/ui/ui/Tooltip";
 import { LinkButton } from "~/ui/ui/LinkButton";
 import { ItemLineWorkControls } from "~/item-detail/ui/ItemLineWorkControls";
@@ -103,7 +102,6 @@ const ItemLine = ({
 		authoredDefault: line.default,
 		disabled,
 	});
-	const translator = useTranslator();
 	const state = status?.state ?? "idle";
 	const canActivate =
 		!disabled &&
@@ -143,12 +141,8 @@ const ItemLine = ({
 					<Tooltip
 						content={
 							defaultController.selected
-								? translator.textFn(
-										"Stop making this recipe when you click the item on the board.",
-									)
-								: translator.textFn(
-										"Make this recipe when you click the item on the board.",
-									)
+								? "Stop making this recipe when you click the item on the board."
+								: "Make this recipe when you click the item on the board."
 						}
 					>
 						<LinkButton
@@ -242,7 +236,6 @@ export const ItemLines = ({
 	readonly disabled: boolean;
 	readonly makeDisabled: boolean;
 }) => {
-	const translator = useTranslator();
 	const statuses = useItemLinesStatus(ownerItemId);
 	return (
 		<section data-ui="ItemLines">
@@ -269,9 +262,7 @@ export const ItemLines = ({
 						className="overflow-hidden"
 					>
 						<div className="p-6">
-							<SectionEnd>
-								{translator.textFn("That's everything you can make for now!")}
-							</SectionEnd>
+							<SectionEnd>That's everything you can make for now!</SectionEnd>
 						</div>
 					</motion.div>
 				) : null}

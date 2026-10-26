@@ -1,4 +1,3 @@
-import { Tx } from "~/translation/ui/Tx";
 import { Info } from "lucide-react";
 import { twMerge } from "tailwind-merge";
 import { match, P } from "ts-pattern";
@@ -10,10 +9,10 @@ import { QuantityValue } from "~/item-definition/ui/QuantityValue";
 type OutcomesVariant = "compact" | "studio-tree";
 
 const moveDistanceLabels = {
-	close: <Tx label="Close" />,
-	"near-close": <Tx label="Near-Close" />,
-	near: <Tx label="Near" />,
-	far: <Tx label="Far" />,
+	close: "Close",
+	"near-close": "Near-Close",
+	near: "Near",
+	far: "Far",
 } satisfies Record<OutcomeProjection.Move["distance"], ReactNode>;
 
 const OutcomeItem = <Item extends OutcomeProjection.Item>({
@@ -45,13 +44,11 @@ const OutcomeItem = <Item extends OutcomeProjection.Item>({
 			</span>
 		</div>
 		{item.space === undefined ? null : (
-			<p className="text-xs text-muted">
-				<Tx label="Target space" />: {item.space}
-			</p>
+			<p className="text-xs text-muted">Target space: {item.space}</p>
 		)}
 		{item.position === undefined ? null : (
 			<p className="text-xs text-muted">
-				<Tx label="Drop origin" />: ({item.position.x}, {item.position.y})
+				Drop origin: ({item.position.x}, {item.position.y})
 			</p>
 		)}
 		{item.activeRuleHints.map((hint, index) => (
@@ -97,12 +94,10 @@ const OutcomeRoll = <Item extends OutcomeProjection.Item>({
 				},
 				({ playlistUid, title }) => (
 					<>
-						<Tx label="Playlist" /> ·{" "}
-						{playlistUid === undefined ? (
-							<Tx label="Global playlist" />
-						) : (
-							(title ?? <Tx label="Playlist not found." />)
-						)}
+						Playlist ·{" "}
+						{playlistUid === undefined
+							? "Global playlist"
+							: (title ?? "Playlist not found.")}
 					</>
 				),
 			)
@@ -110,11 +105,7 @@ const OutcomeRoll = <Item extends OutcomeProjection.Item>({
 				{
 					type: "move",
 				},
-				({ distance }) => (
-					<>
-						<Tx label="Move" /> · {moveDistanceLabels[distance]}
-					</>
-				),
+				({ distance }) => <>Move · {moveDistanceLabels[distance]}</>,
 			)
 			.with(
 				{
@@ -129,17 +120,11 @@ const OutcomeRoll = <Item extends OutcomeProjection.Item>({
 							({ templateUid }) =>
 								renderTemplateFn(
 									templateUid,
-									<>
-										<Tx label="Inventory" /> · {templateTitle ?? templateUid}
-									</>,
+									<>Inventory · {templateTitle ?? templateUid}</>,
 								),
 						)
-						.with("previous", () => <Tx label="Previous Space" />)
-						.with(P.number, (spaceNumber) => (
-							<>
-								<Tx label="Space" /> {spaceNumber}
-							</>
-						))
+						.with("previous", () => "Previous Space")
+						.with(P.number, (spaceNumber) => <>Space {spaceNumber}</>)
 						.exhaustive(),
 			)
 			.with(
@@ -148,16 +133,11 @@ const OutcomeRoll = <Item extends OutcomeProjection.Item>({
 				},
 				({ templateUid, title, space }) => (
 					<>
-						{renderTemplateFn(
-							templateUid,
-							<>
-								<Tx label="Template" /> {title ?? templateUid}
-							</>,
-						)}
+						{renderTemplateFn(templateUid, <>Template {title ?? templateUid}</>)}
 						{space === undefined ? null : (
 							<>
 								{" · "}
-								<Tx label="Space" /> {space}
+								Space {space}
 							</>
 						)}
 					</>
@@ -171,17 +151,13 @@ const OutcomeRoll = <Item extends OutcomeProjection.Item>({
 					{
 						kind: "guaranteed",
 					},
-					() => <Tx label="Guaranteed" />,
+					() => "Guaranteed",
 				)
 				.with(
 					{
 						kind: "chance",
 					},
-					({ chance }) => (
-						<>
-							{Math.round(chance * 100)}% <Tx label="chance" />
-						</>
-					),
+					({ chance }) => <>{Math.round(chance * 100)}% chance</>,
 				)
 				.exhaustive()}
 		</span>
@@ -229,7 +205,7 @@ const OutcomeRoll = <Item extends OutcomeProjection.Item>({
 
 /** Renders every authored outcome alternative and roll for one visible product line. */
 export const Outcomes = <Item extends OutcomeProjection.Item>({
-	emptyLabel = <Tx label="No outcome" />,
+	emptyLabel = "No outcome",
 	outcome,
 	renderItemDetailFn,
 	renderItemFn,
@@ -267,11 +243,11 @@ export const Outcomes = <Item extends OutcomeProjection.Item>({
 									data-ui="OutcomeSetHeading"
 								>
 									<h5 className="shrink-0 text-lg font-semibold text-foreground">
-										<Tx label="Outcome set" /> {setIndex + 1}
+										Outcome set {setIndex + 1}
 									</h5>
 									<span className="min-w-0 flex-1 border-t border-line-strong" />
 									<span className="shrink-0 text-lg font-bold tabular-nums text-foreground">
-										<Tx label="Weight" /> {set.weight} ·{" "}
+										Weight {set.weight} ·{" "}
 										{Number(((set.weight / totalWeight) * 100).toFixed(1))} %
 									</span>
 								</header>

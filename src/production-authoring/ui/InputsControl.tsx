@@ -1,7 +1,8 @@
+import { Markdown } from "~/ui/ui/Markdown";
 import { match } from "ts-pattern";
 import { Flame, LockKeyhole, Crosshair, LocateFixed } from "lucide-react";
 import type { ActionMenuOption } from "~/ui/type/ActionMenuOption";
-import { useTranslator } from "~/translation/ui/useTranslator";
+
 import { useStudioProject } from "~/authoring-session/ui/useStudioProject";
 import { StudioItemThumbnail } from "~/authoring-form/ui/StudioItemThumbnail";
 import { StudioCollectionOption } from "~/studio-control/ui/StudioCollectionOption";
@@ -16,7 +17,7 @@ import { useStore } from "@tanstack/react-form";
 import { useFormValidationFocus } from "~/item-authoring/ui/useFormValidationFocus";
 import { useFormValidationIssues } from "~/item-authoring/ui/useFormValidationIssues";
 import { readStudioFormValidationIssuesFn } from "~/studio-control/fn/readStudioFormValidationIssuesFn";
-import { Mx } from "~/translation/ui/Mx";
+
 import { BoardDistancePresentation } from "~/item-query/ui/BoardDistancePresentation";
 
 interface InputsControlProps {
@@ -27,7 +28,6 @@ interface InputsControlProps {
 
 /** Assembles immediate input requirements, optionally including Line-owned materials. */
 export const InputsControl = ({ allowMaterials = true, onChangeFn, value }: InputsControlProps) => {
-	const translator = useTranslator();
 	const project = useStudioProject();
 	const readItemLabelFn = useStudioItemOptionLabel();
 	const { form, itemUid, inputIndex } = useFormSession();
@@ -55,17 +55,15 @@ export const InputsControl = ({ allowMaterials = true, onChangeFn, value }: Inpu
 			? [
 					{
 						id: "materials-consume",
-						label: `${translator.textFn("Materials")} — ${translator.textFn("Consume")}`,
-						description: translator.textFn(
-							"Consume delivered items when production finishes.",
-						),
+						label: `Materials — Consume`,
+						description: "Consume delivered items when production finishes.",
 						icon: <Flame className="size-5" />,
 						onSelectFn: () => addInputFn(DraftDefaults.inputs.materials),
 					},
 					{
 						id: "materials-reserve",
-						label: `${translator.textFn("Materials")} — ${translator.textFn("Reserve")}`,
-						description: translator.textFn("Hold delivered items, then return them."),
+						label: `Materials — Reserve`,
+						description: "Hold delivered items, then return them.",
 						icon: <LockKeyhole className="size-5" />,
 						onSelectFn: () =>
 							addInputFn({
@@ -77,19 +75,17 @@ export const InputsControl = ({ allowMaterials = true, onChangeFn, value }: Inpu
 			: []),
 		{
 			id: "units-target",
-			label: `${translator.textFn("Units")} — ${translator.textFn("Target")}`,
-			description: translator.textFn("Spend units from a matching Board item."),
+			label: `Units — Target`,
+			description: "Spend units from a matching Board item.",
 			icon: <Crosshair className="size-5" />,
 			onSelectFn: () => addInputFn(DraftDefaults.inputs.units),
 		},
 		{
 			id: "units-self",
-			label: `${translator.textFn("Units")} — ${translator.textFn("Self")}`,
-			description: translator.textFn(
-				selfUnitsEnabled
-					? "Spend this item's own units."
-					: "Enable Units on this item before selecting Self.",
-			),
+			label: `Units — Self`,
+			description: selfUnitsEnabled
+				? "Spend this item's own units."
+				: "Enable Units on this item before selecting Self.",
 			icon: <LocateFixed className="size-5" />,
 			disabled: !selfUnitsEnabled,
 			onSelectFn: () =>
@@ -114,12 +110,20 @@ export const InputsControl = ({ allowMaterials = true, onChangeFn, value }: Inpu
 			<StudioFormSectionDivider
 				description={
 					allowMaterials ? (
-						<Mx label="Production inputs help" />
+						<Markdown>
+							{
+								"**Every input must be ready before the line starts.**\n\nAt least one input is required. Use **Simple** when the line intentionally needs nothing; Materials and Units add real costs.\n"
+							}
+						</Markdown>
 					) : (
-						<Mx label="Action inputs help" />
+						<Markdown>
+							{
+								"**Every requirement must be ready when the action is used.**\n\n**Simple** needs nothing. **Units** spends Units from this item or a matching Board item. Actions cannot collect delivered Materials.\n"
+							}
+						</Markdown>
 					)
 				}
-				title={translator.textFn("Inputs")}
+				title="Inputs"
 				variant="secondary"
 			/>
 			<StudioCollectionSelector
@@ -134,9 +138,9 @@ export const InputsControl = ({ allowMaterials = true, onChangeFn, value }: Inpu
 								type: "materials",
 							},
 							(input) =>
-								`${translator.textFn("Material input")} ${index + 1} · ${translator.textFn(input.mode === "consume" ? "Consume" : "Reserve")} — ${readItemLabelFn(
+								`Material input ${index + 1} · ${input.mode === "consume" ? "Consume" : "Reserve"} — ${readItemLabelFn(
 									input.query.selector.itemUid,
-									translator.textFn("No item selected"),
+									"No item selected",
 								)}`,
 						)
 						.with(
@@ -146,16 +150,16 @@ export const InputsControl = ({ allowMaterials = true, onChangeFn, value }: Inpu
 									from: "self",
 								},
 							},
-							() => `${translator.textFn("Self-paid units input")} ${index + 1}`,
+							() => `Self-paid units input ${index + 1}`,
 						)
 						.with(
 							{
 								type: "units",
 							},
 							(input) =>
-								`${translator.textFn("Units input")} ${index + 1} — ${readItemLabelFn(
+								`Units input ${index + 1} — ${readItemLabelFn(
 									input.query.selector.itemUid,
-									translator.textFn("No item selected"),
+									"No item selected",
 								)}`,
 						)
 						.exhaustive()
@@ -176,7 +180,7 @@ export const InputsControl = ({ allowMaterials = true, onChangeFn, value }: Inpu
 					}
 					return [];
 				}}
-				label={translator.textFn(allowMaterials ? "Line inputs" : "Action inputs")}
+				label={allowMaterials ? "Line inputs" : "Action inputs"}
 				renderItemContentFn={(index, label) => {
 					const input = value[index];
 					if (input.type === "materials") {
@@ -188,9 +192,7 @@ export const InputsControl = ({ allowMaterials = true, onChangeFn, value }: Inpu
 									<span className="text-xs text-subtle">
 										{min === max ? `×${min}` : `×${min}–${max}`}
 										{" · "}
-										{translator.textFn(
-											input.mode === "consume" ? "Consume" : "Reserve",
-										)}
+										{input.mode === "consume" ? "Consume" : "Reserve"}
 									</span>
 								}
 							>
@@ -215,14 +217,12 @@ export const InputsControl = ({ allowMaterials = true, onChangeFn, value }: Inpu
 								label={label}
 								details={
 									<span className="text-xs text-subtle">
-										{translator.textFn(
-											units.from === "self" ? "Self" : "Target",
-										)}
+										{units.from === "self" ? "Self" : "Target"}
 										{units.from === "target"
-											? ` · ${translator.textFn(BoardDistancePresentation[input.query.distance].label)}`
+											? ` · ${BoardDistancePresentation[input.query.distance].label}`
 											: null}
 										{" · "}
-										{translator.textFn("Cost")}: {units.cost}
+										Cost: {units.cost}
 									</span>
 								}
 							>

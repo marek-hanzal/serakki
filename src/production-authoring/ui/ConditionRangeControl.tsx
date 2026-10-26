@@ -1,6 +1,5 @@
 import type { RangeSchema } from "~/production-condition/schema/RangeSchema";
 import { StudioNumberControl } from "~/studio-control/ui/StudioNumberControl";
-import { useTranslator } from "~/translation/ui/useTranslator";
 
 /** Clears either count bound independently; canonical form admission rejects an empty range. */
 export const ConditionRangeControl = ({
@@ -14,15 +13,14 @@ export const ConditionRangeControl = ({
 	readonly minimumError?: string;
 	readonly maximumError?: string;
 }) => {
-	const translator = useTranslator();
 	return (
 		<div className="grid grid-cols-2 gap-3">
 			<StudioNumberControl
-				label={translator.textFn("Minimum count")}
+				label="Minimum count"
 				required={false}
 				min={0}
 				value={value.min ?? Number.NaN}
-				clearLabel={translator.textFn("Clear")}
+				clearLabel="Clear"
 				error={minimumError}
 				onChangeFn={(min) => {
 					if (Number.isNaN(min)) {
@@ -38,11 +36,11 @@ export const ConditionRangeControl = ({
 				}}
 			/>
 			<StudioNumberControl
-				label={translator.textFn("Maximum count")}
+				label="Maximum count"
 				required={false}
 				min={0}
 				value={value.max ?? Number.NaN}
-				clearLabel={translator.textFn("Clear")}
+				clearLabel="Clear"
 				error={maximumError}
 				onChangeFn={(max) => {
 					if (Number.isNaN(max)) {

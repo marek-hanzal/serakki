@@ -1,16 +1,17 @@
+import { Markdown } from "~/ui/ui/Markdown";
 import type { ProductionDraft } from "~/production-authoring/type/ProductionDraft";
 import { Star, Eye, Power, Trash2 } from "lucide-react";
 import { StudioRootCard } from "~/authoring-shell/ui/StudioRootCard";
 import { useFormSession } from "~/item-authoring/ui/useFormSession";
 import { StudioTextControl } from "~/studio-control/ui/StudioTextControl";
 import { readStudioFieldErrorFn } from "~/studio-control/fn/readStudioFieldErrorFn";
-import { useTranslator } from "~/translation/ui/useTranslator";
+
 import { LineTriggerEnumSchema } from "~/production-line/schema/LineTriggerEnumSchema";
 import { StudioForm } from "~/authoring-form/ui/StudioForm";
 import { StudioValueField } from "~/studio-control/ui/StudioValueField";
 import { StudioFormCard } from "~/studio-control/ui/StudioFormCard";
 import { StudioFormSectionDivider } from "~/studio-control/ui/StudioFormSectionDivider";
-import { Mx } from "~/translation/ui/Mx";
+
 import { InputsControl } from "~/production-authoring/ui/InputsControl";
 import { OutcomeControl } from "~/production-authoring/ui/OutcomeControl";
 import { RulesControl } from "~/production-authoring/ui/RulesControl";
@@ -46,14 +47,13 @@ export const LineFields = StudioForm.withFieldGroup({
 	defaultValues: defaultLine,
 	props: defaultLineFieldsProps,
 	render: ({ group, label, onMarkerChangeFn }) => {
-		const translator = useTranslator();
 		const { ruleIndex, whenIndex, outcomeIndex } = useFormSession();
 		return (
 			<div className="grid gap-[var(--ak-viewport-gap)]">
 				<StudioFormCard>
 					{label === null ? null : (
 						<StudioFormSectionDivider
-							title={label ?? translator.textFn("Product line")}
+							title={label ?? "Product line"}
 							variant="secondary"
 						/>
 					)}
@@ -63,7 +63,7 @@ export const LineFields = StudioForm.withFieldGroup({
 								<group.AppField name="title">
 									{(field) => (
 										<StudioTextControl
-											label={translator.textFn("Line title")}
+											label="Line title"
 											name={field.name}
 											value={field.state.value}
 											error={readStudioFieldErrorFn(field.state.meta.errors)}
@@ -77,8 +77,14 @@ export const LineFields = StudioForm.withFieldGroup({
 								{(field) => (
 									<field.SecondsField
 										step={5}
-										label={translator.textFn("Runtime (seconds)")}
-										description={<Mx label="Production line runtime help" />}
+										label="Production time (seconds)"
+										description={
+											<Markdown>
+												{
+													"How long one job normally takes.\n\nTime multipliers apply first, then adjustments. A result of zero finishes on the next game update.\n"
+												}
+											</Markdown>
+										}
 									/>
 								)}
 							</group.AppField>
@@ -94,7 +100,7 @@ export const LineFields = StudioForm.withFieldGroup({
 									{(markers) => (
 										<StudioValueField
 											as="div"
-											label={translator.textFn("Line behavior")}
+											label="Line behavior"
 										>
 											<StudioBooleanToggleGroup
 												options={[
@@ -104,14 +110,16 @@ export const LineFields = StudioForm.withFieldGroup({
 														: [
 																{
 																	description: (
-																		<Mx label="Production line default help" />
+																		<Markdown>
+																			{
+																				"The initial line selected for manual production.\n\nOnly one line may hold this role. It is separate from the **Interval** pool.\n"
+																			}
+																		</Markdown>
 																	),
 																	icon: (
 																		<Star className="size-4 shrink-0" />
 																	),
-																	label: translator.textFn(
-																		"Default",
-																	),
+																	label: "Default",
 																	onChangeFn: (value: boolean) =>
 																		onMarkerChangeFn(value),
 																	selected: markers.default,
@@ -120,10 +128,14 @@ export const LineFields = StudioForm.withFieldGroup({
 															]),
 													{
 														description: (
-															<Mx label="Production line visibility help" />
+															<Markdown>
+																{
+																	"Whether players see this line at the start.\n\nShow and Hide rules may change it. Visibility does not decide whether the line may run.\n"
+																}
+															</Markdown>
 														),
 														icon: <Eye className="size-4 shrink-0" />,
-														label: translator.textFn("Visible"),
+														label: "Visible",
 														onChangeFn: (value) =>
 															group.setFieldValue("show", value),
 														selected: markers.show,
@@ -131,10 +143,14 @@ export const LineFields = StudioForm.withFieldGroup({
 													},
 													{
 														description: (
-															<Mx label="Production line enabled help" />
+															<Markdown>
+																{
+																	"Whether this line starts enabled.\n\nEnable and Disable rules may change it during play. Visibility is separate.\n"
+																}
+															</Markdown>
 														),
 														icon: <Power className="size-4 shrink-0" />,
-														label: translator.textFn("Enabled"),
+														label: "Enabled",
 														onChangeFn: (value) =>
 															group.setFieldValue("enable", value),
 														selected: markers.enable,
@@ -156,8 +172,14 @@ export const LineFields = StudioForm.withFieldGroup({
 												<group.AppField name="weight">
 													{(field) => (
 														<field.NumberField
-															label={translator.textFn("Weight")}
-															description={<Mx label="Weight help" />}
+															label="Weight"
+															description={
+																<Markdown>
+																	{
+																		"Relative chance of selecting this line among eligible lines with the same trigger after their rules are evaluated.\n\nUse a whole number from 1 to 999. A weight of 3 is three times as likely as a weight of 1. If no line is eligible, the trigger has no output; a failed queue attempt does not select another line.\n"
+																	}
+																</Markdown>
+															}
 															min={1}
 															max={999}
 														/>
@@ -172,10 +194,8 @@ export const LineFields = StudioForm.withFieldGroup({
 								<group.AppField name="artwork">
 									{(field) => (
 										<ResourceReferenceControl
-											label={translator.textFn("Artwork")}
-											emptyLabel={translator.textFn(
-												"No artwork matches this search.",
-											)}
+											label="Artwork"
+											emptyLabel="No artwork matches this search."
 											resourceType="artwork"
 											optional
 											value={field.state.value ?? ""}
@@ -191,7 +211,7 @@ export const LineFields = StudioForm.withFieldGroup({
 									data-action="clear line artwork"
 									type="button"
 									data-ui="StudioLineArtworkClear"
-									title={translator.textFn("Clear")}
+									title="Clear"
 									onClick={() => group.setFieldValue("artwork", undefined)}
 								>
 									<Trash2 className="size-4" />
@@ -202,7 +222,7 @@ export const LineFields = StudioForm.withFieldGroup({
 							{(field) => (
 								<field.TextAreaField
 									fill
-									label={translator.textFn("Line description")}
+									label="Line description"
 									optional
 								/>
 							)}
@@ -220,7 +240,13 @@ export const LineFields = StudioForm.withFieldGroup({
 									outcomeIndex === undefined ? whenIndex : undefined
 								}
 								rules={rules}
-								description={<Mx label="Production line rules help" />}
+								description={
+									<Markdown>
+										{
+											"These rules affect only this line.\n\n- **Show/Hide** controls whether players see it; Hide wins.\n- **Enable/Disable** controls whether it may start; every Enable must pass and Disable wins.\n- **Time** rules multiply the duration first, then add or subtract seconds.\n\nOther lines and queued work keep their own settings.\n"
+										}
+									</Markdown>
+								}
 								allowedTypes={[
 									"show",
 									"hide",
@@ -239,7 +265,7 @@ export const LineFields = StudioForm.withFieldGroup({
 					dataUi="StudioFormCard"
 				>
 					<div>
-						<StudioFormSectionDivider title={translator.textFn("Production")} />
+						<StudioFormSectionDivider title="Production" />
 					</div>
 					<div className="min-w-0">
 						<group.Subscribe selector={(state) => state.values.input}>
@@ -256,8 +282,8 @@ export const LineFields = StudioForm.withFieldGroup({
 							{(outcome) => (
 								<section className="grid min-w-0 content-start gap-3">
 									<StudioFormSectionDivider
-										description={<Mx label="Production outcome help" />}
-										title={translator.textFn("Outcomes")}
+										description={<Markdown>Production outcome help</Markdown>}
+										title="Outcomes"
 										variant="secondary"
 									/>
 									<OutcomeControl

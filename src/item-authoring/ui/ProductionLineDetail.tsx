@@ -1,3 +1,4 @@
+import { Markdown } from "~/ui/ui/Markdown";
 import { StudioRootCard } from "~/authoring-shell/ui/StudioRootCard";
 import type { ReactNode } from "react";
 import { readDataUiFn } from "~/ui/fn/readDataUiFn";
@@ -5,14 +6,13 @@ import { ArrowUpRight, ChevronRight } from "lucide-react";
 
 import { StudioInfoTooltip } from "~/studio-control/ui/StudioInfoTooltip";
 import { RulesDetail } from "~/item-authoring/ui/RulesDetail";
-import { useTranslator } from "~/translation/ui/useTranslator";
-import { Tx } from "~/translation/ui/Tx";
+
 import type { LineSchema } from "~/production-line/schema/LineSchema";
 import { formatDurationFn } from "~/ui/fn/formatDurationFn";
 import { LineEditLink } from "~/production-authoring/ui/LineEditLink";
 import { OutcomeDetail } from "~/item-authoring/ui/OutcomeDetail";
 import { ProductionLineInputs } from "~/item-authoring/ui/ProductionLineInputs";
-import { Mx } from "~/translation/ui/Mx";
+
 import { StudioResourceThumbnail } from "~/authoring-form/ui/StudioResourceThumbnail";
 import { LineTriggerEnumSchema } from "~/production-line/schema/LineTriggerEnumSchema";
 import { readLineSectionFn } from "~/item-authoring/fn/readLineSectionFn";
@@ -45,8 +45,16 @@ const LineFlag = ({
 const LineRuntime = ({ runtimeMs }: { readonly runtimeMs: number }) => (
 	<div className="grid min-w-32 gap-1 text-right">
 		<p className="flex items-center justify-end gap-1 text-xs font-medium uppercase tracking-[0.08em] text-muted">
-			<Tx label="Runtime" />
-			<StudioInfoTooltip content={<Mx label="Authored production runtime summary help" />} />
+			Production time
+			<StudioInfoTooltip
+				content={
+					<Markdown>
+						{
+							"How long one run normally takes.\n\nMatching time rules may add, subtract or multiply this value.\n"
+						}
+					</Markdown>
+				}
+			/>
 		</p>
 		<div className="grid">
 			<p className="self-center font-semibold tabular-nums text-foreground">
@@ -64,7 +72,6 @@ export const ProductionLineDetail = ({
 	readonly itemUid: string;
 	readonly line: LineSchema.Type;
 }) => {
-	const translator = useTranslator();
 	return (
 		<StudioRootCard
 			dataUi="StudioProductionLineDetail"
@@ -93,8 +100,12 @@ export const ProductionLineDetail = ({
 						{line.trigger === LineTriggerEnumSchema.enum.manual && (
 							<LineFlag
 								checked={line.default}
-								label={<Tx label="Default" />}
-								description={<Mx label="Authored production Default marker help" />}
+								label="Default"
+								description={
+									<Markdown>
+										{"The line initially selected for manual production.\n"}
+									</Markdown>
+								}
 							/>
 						)}
 						{line.trigger !== LineTriggerEnumSchema.enum.manual && (
@@ -102,38 +113,44 @@ export const ProductionLineDetail = ({
 								checked
 								label={
 									<>
-										<Tx
-											label={
-												line.trigger ===
-												LineTriggerEnumSchema.enum["item-termination"]
-													? "Item ending"
-													: "Interval"
-											}
-										/>{" "}
+										{line.trigger ===
+										LineTriggerEnumSchema.enum["item-termination"]
+											? "Item ending"
+											: "Interval"}{" "}
 										· {line.weight}
 									</>
 								}
 								description={
-									<Mx
-										label={
-											line.trigger ===
-											LineTriggerEnumSchema.enum["item-termination"]
-												? "Authored production Item ending marker help"
-												: "Authored production Interval marker help"
-										}
-									/>
+									<Markdown>
+										{line.trigger ===
+										LineTriggerEnumSchema.enum["item-termination"]
+											? "This line participates in weighted selection for its authored termination cause, after its availability rules pass.\n"
+											: "This line joins weighted selection on each eligible Interval pulse."}
+									</Markdown>
 								}
 							/>
 						)}
 						<LineFlag
 							checked={line.show}
-							label={<Tx label="Visible" />}
-							description={<Mx label="Authored production Visible marker help" />}
+							label="Visible"
+							description={
+								<Markdown>
+									{
+										"Whether players see this line at the start.\n\nShow and Hide rules may change that during play.\n"
+									}
+								</Markdown>
+							}
 						/>
 						<LineFlag
 							checked={line.enable}
-							label={<Tx label="Enabled" />}
-							description={<Mx label="Authored production Enabled marker help" />}
+							label="Enabled"
+							description={
+								<Markdown>
+									{
+										"Whether this line starts enabled.\n\nEnable and Disable rules may change that during play.\n"
+									}
+								</Markdown>
+							}
 						/>
 					</div>
 					{line.description === undefined ? null : (
@@ -147,9 +164,15 @@ export const ProductionLineDetail = ({
 			<div className="grid min-w-0 grid-cols-[minmax(0,1fr)_2rem_minmax(0,1fr)] gap-x-4">
 				<section className="min-w-0">
 					<h4 className="flex items-center gap-1 border-b border-line pb-2 text-xs font-semibold uppercase tracking-[0.08em] text-muted">
-						{translator.textFn("Inputs")}
+						Inputs
 						<StudioInfoTooltip
-							content={<Mx label="Authored production inputs summary help" />}
+							content={
+								<Markdown>
+									{
+										"Every requirement must be ready before the line starts.\n\n- **Consumed materials** disappear.\n- **Reserved materials** return afterward.\n- **Self Units** come from this item.\n- **Target Units** come from a matching Board item.\n"
+									}
+								</Markdown>
+							}
 						/>
 					</h4>
 					<div className="pt-3">
@@ -163,8 +186,8 @@ export const ProductionLineDetail = ({
 					<ChevronRight className="size-5" />
 				</div>
 				<OutcomeDetail
-					emptyLabel={translator.textFn("No outcome")}
-					description={<Mx label="Authored production outcome summary help" />}
+					emptyLabel="No outcome"
+					description={<Markdown>Authored production outcome summary help</Markdown>}
 					outcome={line.outcome}
 				/>
 			</div>

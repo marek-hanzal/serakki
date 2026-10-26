@@ -32,7 +32,6 @@ import {
 	studioTestConfig,
 	studioTestResources,
 } from "~test/project-authoring/support/studioTestPayload";
-import { TranslationTestProvider } from "~test/support/TranslationTestProvider";
 
 export const template: TemplateSchema.Type = {
 	uid: "template",
@@ -237,16 +236,14 @@ export const mountFormFn = async ({
 	await act(async () =>
 		root.render(
 			<RegistryContext.Provider value={RendererAtomRegistry}>
-				<TranslationTestProvider>
-					<StudioHostNavigationProvider
-						value={{
-							leaveFn: async () => undefined,
-						}}
-					>
-						<RouterProvider router={router} />
-						{children}
-					</StudioHostNavigationProvider>
-				</TranslationTestProvider>
+				<StudioHostNavigationProvider
+					value={{
+						leaveFn: async () => undefined,
+					}}
+				>
+					<RouterProvider router={router} />
+					{children}
+				</StudioHostNavigationProvider>
 			</RegistryContext.Provider>,
 		),
 	);

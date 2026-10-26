@@ -1,11 +1,10 @@
+import { Markdown } from "~/ui/ui/Markdown";
 import { Unlink } from "lucide-react";
 import { useMemo } from "react";
 
 import { useStudioProject } from "~/authoring-session/ui/useStudioProject";
 import { readGameResourceUsagesFn } from "~/game-config-resource/fn/readGameResourceUsagesFn";
 import { StudioResourceUsageRow } from "~/resource-authoring/ui/StudioResourceUsageRow";
-import { Mx } from "~/translation/ui/Mx";
-import { useTranslator } from "~/translation/ui/useTranslator";
 import { Status } from "~/ui/ui/Status";
 
 /** UID matching keeps even wrongly typed references visible in either visual library. */
@@ -17,7 +16,6 @@ export const StudioVisualUsage = ({
 	readonly type: "artwork" | "image";
 }) => {
 	const project = useStudioProject();
-	const translator = useTranslator();
 	const artwork = type === "artwork";
 	const usages = useMemo(
 		() =>
@@ -34,19 +32,15 @@ export const StudioVisualUsage = ({
 			<Status
 				dataUi={artwork ? "StudioArtworkUnused" : "StudioImageUnused"}
 				description={
-					<Mx
-						label={
-							artwork
-								? "Artwork usage empty description"
-								: "Image usage empty description"
-						}
-					/>
+					<Markdown>
+						{artwork
+							? "No saved Item uses this Artwork."
+							: "No saved Project role uses this Image."}
+					</Markdown>
 				}
 				icon={Unlink}
 				size="large"
-				title={translator.textFn(
-					artwork ? "This artwork is not used" : "This image is not used",
-				)}
+				title={artwork ? "This artwork is not used" : "This image is not used"}
 				variant="flat"
 			/>
 		);

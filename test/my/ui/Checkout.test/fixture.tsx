@@ -20,7 +20,6 @@ import type { CheckoutRequestSchema } from "~/stripe/schema/CheckoutRequestSchem
 import type { CheckoutSchema } from "~/stripe/schema/CheckoutSchema";
 import type { ProductSchema } from "~/stripe/schema/ProductSchema";
 import { publicKey } from "../../../stripe/http/MiniCheckout.test/fixture";
-import { TranslationTestProvider } from "~test/support/TranslationTestProvider";
 
 Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
 
@@ -182,29 +181,27 @@ export const mountFn = async (product: ProductSchema.Type | "mini-claim" | "sera
 	) =>
 		root.render(
 			<RouterContextProvider router={router}>
-				<TranslationTestProvider>
-					<RegistryContext value={registry}>
-						{match(product)
-							.with("mini-claim", () => (
-								<MyMiniClaim
-									catalog={currentCatalog}
-									onClaimedFn={onClaimedFn}
-								/>
-							))
-							.with("serakki-claim", () => (
-								<MySerakkiClaim
-									catalog={currentCatalog}
-									onClaimedFn={onClaimedFn}
-								/>
-							))
-							.otherwise((product) => (
-								<Checkout
-									catalog={currentCatalog}
-									product={product}
-								/>
-							))}
-					</RegistryContext>
-				</TranslationTestProvider>
+				<RegistryContext value={registry}>
+					{match(product)
+						.with("mini-claim", () => (
+							<MyMiniClaim
+								catalog={currentCatalog}
+								onClaimedFn={onClaimedFn}
+							/>
+						))
+						.with("serakki-claim", () => (
+							<MySerakkiClaim
+								catalog={currentCatalog}
+								onClaimedFn={onClaimedFn}
+							/>
+						))
+						.otherwise((product) => (
+							<Checkout
+								catalog={currentCatalog}
+								product={product}
+							/>
+						))}
+				</RegistryContext>
 			</RouterContextProvider>,
 		);
 	await act(() => renderFn(product));

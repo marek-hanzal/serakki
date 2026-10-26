@@ -1,3 +1,4 @@
+import { Markdown } from "~/ui/ui/Markdown";
 import { useStudioEntry } from "~/studio-entry/ui/useStudioEntry";
 import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
 import { Effect, Option } from "effect";
@@ -5,13 +6,11 @@ import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import { StudioResourceFiles } from "~/resource-authoring/service/StudioResourceFiles";
 import { StudioVisualCard } from "~/resource-authoring/ui/StudioVisualCard";
 import { match, P } from "ts-pattern";
-import { Tx } from "~/translation/ui/Tx";
 import type { ArtworkCatalogFilterSchema } from "~/artwork-authoring/schema/ArtworkCatalogFilterSchema";
 import { readGameResourceUsagesFn } from "~/game-config-resource/fn/readGameResourceUsagesFn";
 import { StudioPageHelp } from "~/authoring-shell/ui/StudioPageHelp";
 import { StudioSectionBar } from "~/authoring-shell/ui/StudioSectionBar";
 import { StudioSectionShortcutNavigation } from "~/authoring-shell/ui/StudioSectionShortcutNavigation";
-import { Mx } from "~/translation/ui/Mx";
 import { BadgeCheck, ImageOff, Images, type LucideIcon, NotebookPen, SearchX } from "lucide-react";
 import { memo, useCallback, useMemo } from "react";
 import { StudioVirtualCollection } from "~/studio-control/ui/StudioVirtualCollection";
@@ -22,7 +21,6 @@ import { PrimaryButton } from "~/ui/ui/PrimaryButton";
 import { useStudioArtworkManagerController } from "~/artwork-authoring/ui/useStudioArtworkManagerController";
 import { Status } from "~/ui/ui/Status";
 import { SearchInput } from "~/ui/ui/SearchInput";
-import { useTranslator } from "~/translation/ui/useTranslator";
 
 interface StudioArtworkManagerProps extends useStudioArtworkManagerController.Props {
 	readonly filterEnabled?: boolean;
@@ -66,7 +64,7 @@ const artworkCatalogStatuses = {
 	},
 	"no-matches": {
 		dataUi: "StudioArtworkFilteredEmpty",
-		description: "Try a different search or change the active filters.",
+		description: "Try another search or change the **active filters**.",
 		icon: SearchX,
 		title: "No matching artwork",
 	},
@@ -135,7 +133,6 @@ export const StudioArtworkManager = (props: StudioArtworkManagerProps) => {
 	const studioEntry = useStudioEntry();
 
 	const project = useStudioProject();
-	const translator = useTranslator();
 	const controller = useStudioArtworkManagerController({
 		filter: props.filter,
 		query: props.query,
@@ -151,7 +148,7 @@ export const StudioArtworkManager = (props: StudioArtworkManagerProps) => {
 	const importSuccess =
 		controller.importedCount === undefined
 			? undefined
-			: `${translator.textFn("Imported artwork")}: ${controller.importedCount}`;
+			: `Imported artwork: ${controller.importedCount}`;
 	const busy = controller.importPending;
 	const importCapability = Option.getOrUndefined(
 		RendererRuntime.runSync(Effect.serviceOption(StudioResourceFiles)),
@@ -167,7 +164,7 @@ export const StudioArtworkManager = (props: StudioArtworkManagerProps) => {
 				onClick={controller.openFilesImportFn}
 			>
 				<Images className="size-4" />
-				<Tx label="Import artwork" />
+				Import artwork
 			</PrimaryButton>
 		);
 
@@ -198,7 +195,7 @@ export const StudioArtworkManager = (props: StudioArtworkManagerProps) => {
 						containerClassName="min-w-64 flex-1"
 						className="h-10 min-h-10 w-full rounded-lg border border-control-border bg-[var(--ak-studio-background)] px-3 text-sm text-foreground outline-none placeholder:text-muted"
 						data-ui="StudioArtworkSearch"
-						placeholder={`${translator.textFn("Search artwork…")} (${controller.resources.length})`}
+						placeholder={`Search artwork… (${controller.resources.length})`}
 						onValueChangeFn={props.onQueryChangeFn}
 					/>
 					{controller.catalogState === "empty" ? null : importButton}
@@ -208,8 +205,14 @@ export const StudioArtworkManager = (props: StudioArtworkManagerProps) => {
 				<StudioSectionBar
 					help={
 						<StudioPageHelp
-							title={translator.textFn("Artwork")}
-							content={<Mx label="Artwork catalog help" />}
+							title="Artwork"
+							content={
+								<Markdown>
+									{
+										"Browse square AVIF Artwork used by Items. Import, inspect, rename, replace, or remove it here."
+									}
+								</Markdown>
+							}
 						/>
 					}
 				>
@@ -217,10 +220,7 @@ export const StudioArtworkManager = (props: StudioArtworkManagerProps) => {
 						dataUi="StudioArtworkFilter"
 						enabled={props.filterEnabled}
 						onChangeFn={props.onFilterChangeFn}
-						options={artworkFilters.map((option) => ({
-							...option,
-							label: translator.textFn(option.label),
-						}))}
+						options={artworkFilters}
 						value={props.filter}
 					/>
 				</StudioSectionBar>
@@ -248,21 +248,19 @@ export const StudioArtworkManager = (props: StudioArtworkManagerProps) => {
 					</p>
 				)}
 				{controller.notesLoading ? (
-					<p className="mb-3 text-sm text-muted">{translator.textFn("Loading notes…")}</p>
+					<p className="mb-3 text-sm text-muted">Loading notes…</p>
 				) : null}
 				{controller.notesError === undefined ? null : (
-					<p className="mb-3 text-sm text-error-foreground">
-						{translator.textFn("Could not load notes.")}
-					</p>
+					<p className="mb-3 text-sm text-error-foreground">Could not load notes.</p>
 				)}
 				{catalogStatus === undefined ? null : (
 					<Status
 						dataUi={catalogStatus.dataUi}
-						description={<Mx label={catalogStatus.description} />}
+						description={<Markdown>{catalogStatus.description}</Markdown>}
 						size="large"
 						variant="flat"
 						icon={catalogStatus.icon}
-						title={translator.textFn(catalogStatus.title)}
+						title={catalogStatus.title}
 						action={controller.catalogState === "empty" ? importButton : undefined}
 					/>
 				)}

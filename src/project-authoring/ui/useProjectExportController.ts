@@ -5,7 +5,6 @@ import { useStudioFormNavigation } from "~/authoring-shell/ui/useStudioFormNavig
 import { useDirectorySaveController } from "~/browser/ui/useDirectorySaveController";
 import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
 import { exportStudioProjectFx } from "~/project-authoring/fx/exportStudioProjectFx";
-import { useTranslator } from "~/translation/ui/useTranslator";
 
 export namespace useProjectExportController {
 	export interface Props {
@@ -24,7 +23,6 @@ export const useProjectExportController = ({
 	project,
 }: useProjectExportController.Props): useProjectExportController.Output => {
 	const registry = use(RegistryContext);
-	const translator = useTranslator();
 	const { canActFn } = useStudioFormNavigation({
 		projectId: project.projectId,
 		identity: "export",
@@ -33,7 +31,7 @@ export const useProjectExportController = ({
 	const saver = useDirectorySaveController({
 		identity: project,
 		canStartFn: () => canActFn() && isCurrentFn(),
-		failureMessage: translator.textFn("Couldn’t save your project. Try again."),
+		failureMessage: "Couldn’t save your project. Try again.",
 		saveFx: (request) =>
 			exportStudioProjectFx({
 				...request,

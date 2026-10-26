@@ -1,7 +1,8 @@
+import { Markdown } from "~/ui/ui/Markdown";
 import { ArtworkTilePreview } from "~/item-authoring/ui/ArtworkTilePreview";
 import { Plus, Trash2 } from "lucide-react";
 import { StudioIconButton } from "~/studio-control/ui/StudioIconButton";
-import { useTranslator } from "~/translation/ui/useTranslator";
+
 import { StudioFormCard } from "~/studio-control/ui/StudioFormCard";
 import { StudioFormSectionDivider } from "~/studio-control/ui/StudioFormSectionDivider";
 import { StudioChoiceControl } from "~/studio-control/ui/StudioChoiceControl";
@@ -14,7 +15,6 @@ import { readStudioFieldErrorFn } from "~/studio-control/fn/readStudioFieldError
 import { StudioForm } from "~/authoring-form/ui/StudioForm";
 import { useFormSession } from "~/item-authoring/ui/useFormSession";
 import type { FormValues } from "~/item-authoring/type/FormValues";
-import { Mx } from "~/translation/ui/Mx";
 
 const defaultArtwork: FormValues["artwork"] = {
 	scale: 1,
@@ -27,16 +27,15 @@ const defaultArtwork: FormValues["artwork"] = {
 const ArtworkFields = StudioForm.withFieldGroup({
 	defaultValues: defaultArtwork,
 	render: ({ group }) => {
-		const translator = useTranslator();
 		return (
 			<>
-				<StudioFormSectionDivider title={translator.textFn("Artwork")} />
+				<StudioFormSectionDivider title="Artwork" />
 				<div className="grid grid-cols-[minmax(0,1fr)_12rem] items-start gap-4">
 					<group.AppField name="default[0]">
 						{(field) => (
 							<field.ResourceField
-								emptyLabel={translator.textFn("No artwork matches this search.")}
-								label={translator.textFn("Base artwork")}
+								emptyLabel="No artwork matches this search."
+								label="Base artwork"
 								resourceType="artwork"
 							/>
 						)}
@@ -44,8 +43,14 @@ const ArtworkFields = StudioForm.withFieldGroup({
 					<group.AppField name="scale">
 						{(field) => (
 							<StudioNumberControl
-								label={translator.textFn("Base tile scale")}
-								description={<Mx label="Base tile scale help" />}
+								label="Base tile scale"
+								description={
+									<Markdown>
+										{
+											"Sizes the base image and overlay inside one Board tile.\n\n**1** uses the full image canvas; **0.5** uses half. It never changes occupied cells.\n"
+										}
+									</Markdown>
+								}
 								error={readStudioFieldErrorFn(field.state.meta.errors)}
 								min={0.25}
 								max={1}
@@ -62,8 +67,8 @@ const ArtworkFields = StudioForm.withFieldGroup({
 					<group.AppField name="default[1]">
 						{(field) => (
 							<field.ResourceField
-								emptyLabel={translator.textFn("No artwork matches this search.")}
-								label={translator.textFn("Overlay artwork")}
+								emptyLabel="No artwork matches this search."
+								label="Overlay artwork"
 								optional
 								resourceType="artwork"
 							/>
@@ -84,14 +89,20 @@ const ArtworkFields = StudioForm.withFieldGroup({
 /** One optional authored effect keeps its texture, tint and blend controls together. */
 const ArtworkEffectFields = () => {
 	const { form } = useFormSession();
-	const translator = useTranslator();
+
 	return (
 		<form.Subscribe selector={(state) => state.values.artwork.effect}>
 			{(effect) => (
 				<>
 					<StudioFormSectionDivider
-						title={translator.textFn("Artwork effect")}
-						description={<Mx label="Artwork effect help" />}
+						title="Artwork effect"
+						description={
+							<Markdown>
+								{
+									"Choose a custom **Artwork** for the effect. Its image controls the shape and soft edges; no effect texture is generated.\n\n**Tint** multiplies the image's RGB colors. White artwork with transparent edges gives direct control over the selected color. **Screen** adds a light glow; **Multiply** darkens the Board for a shadow.\n\n**Effect tile scale** sizes the effect against the full tile, independently of the base artwork. Values above `1` extend into neighboring tiles. **Intensity** controls opacity from `0` to `1`.\n\n**Offset X (%)** and **Offset Y (%)** move the effect from the tile center by a percentage of the full tile, independently of artwork and effect scale. Positive X moves right; positive Y moves down. Negative values move left or up.\n\nCompare the tinted effect on its own with the complete Item render. The effect follows the Item's movement, appearance transitions, and disappearance.\n"
+								}
+							</Markdown>
+						}
 						action={
 							effect === undefined ? (
 								<Button
@@ -110,12 +121,12 @@ const ArtworkEffectFields = () => {
 									}
 								>
 									<Plus className="size-3.5" />
-									{translator.textFn("Add effect")}
+									Add effect
 								</Button>
 							) : (
 								<StudioIconButton
 									data-action="remove artwork effect"
-									title={translator.textFn("Remove effect")}
+									title="Remove effect"
 									onClick={() => form.setFieldValue("artwork.effect", undefined)}
 								>
 									<Trash2 className="size-4" />
@@ -131,10 +142,8 @@ const ArtworkEffectFields = () => {
 							<form.AppField name="artwork.effect.artworkUid">
 								{(field) => (
 									<field.ResourceField
-										emptyLabel={translator.textFn(
-											"No artwork matches this search.",
-										)}
-										label={translator.textFn("Effect artwork")}
+										emptyLabel="No artwork matches this search."
+										label="Effect artwork"
 										resourceType="artwork"
 									/>
 								)}
@@ -146,7 +155,7 @@ const ArtworkEffectFields = () => {
 									return (
 										<StudioValueField
 											as="div"
-											label={translator.textFn("Tint")}
+											label="Tint"
 											error={error}
 											required
 										>
@@ -154,7 +163,7 @@ const ArtworkEffectFields = () => {
 												<input
 													type="color"
 													className="h-[var(--ak-control-min-height)] w-11 shrink-0 cursor-pointer rounded-lg border border-control-border bg-[var(--ak-studio-background)] p-1"
-													title={translator.textFn("Choose tint color")}
+													title="Choose tint color"
 													value={
 														/^#[0-9a-f]{6}$/i.test(color)
 															? color
@@ -193,17 +202,17 @@ const ArtworkEffectFields = () => {
 							<form.AppField name="artwork.effect.blend">
 								{(field) => (
 									<StudioChoiceControl
-										label={translator.textFn("Blend")}
+										label="Blend"
 										error={readStudioFieldErrorFn(field.state.meta.errors)}
 										value={field.state.value}
 										onChangeFn={field.handleChange}
 										options={[
 											{
-												label: translator.textFn("Screen (light)"),
+												label: "Screen (light)",
 												value: "screen",
 											},
 											{
-												label: translator.textFn("Multiply (shadow)"),
+												label: "Multiply (shadow)",
 												value: "multiply",
 											},
 										]}
@@ -214,7 +223,7 @@ const ArtworkEffectFields = () => {
 								<form.AppField name="artwork.effect.scale">
 									{(field) => (
 										<StudioNumberControl
-											label={translator.textFn("Effect tile scale")}
+											label="Effect tile scale"
 											error={readStudioFieldErrorFn(field.state.meta.errors)}
 											min={0.25}
 											max={3}
@@ -229,7 +238,7 @@ const ArtworkEffectFields = () => {
 								<form.AppField name="artwork.effect.intensity">
 									{(field) => (
 										<StudioNumberControl
-											label={translator.textFn("Intensity")}
+											label="Intensity"
 											error={readStudioFieldErrorFn(field.state.meta.errors)}
 											min={0}
 											max={1}
@@ -246,7 +255,7 @@ const ArtworkEffectFields = () => {
 								<form.AppField name="artwork.effect.offsetX">
 									{(field) => (
 										<StudioNumberControl
-											label={translator.textFn("Offset X (%)")}
+											label="Offset X (%)"
 											error={readStudioFieldErrorFn(field.state.meta.errors)}
 											step={1}
 											name={field.name}
@@ -259,7 +268,7 @@ const ArtworkEffectFields = () => {
 								<form.AppField name="artwork.effect.offsetY">
 									{(field) => (
 										<StudioNumberControl
-											label={translator.textFn("Offset Y (%)")}
+											label="Offset Y (%)"
 											error={readStudioFieldErrorFn(field.state.meta.errors)}
 											step={1}
 											name={field.name}
@@ -280,7 +289,7 @@ const ArtworkEffectFields = () => {
 
 export const ArtworkSection = () => {
 	const { form } = useFormSession();
-	const translator = useTranslator();
+
 	return (
 		<section
 			className="grid min-h-0 flex-1 grid-rows-[auto_minmax(0,1fr)] gap-3"
@@ -310,7 +319,7 @@ export const ArtworkSection = () => {
 						>
 							<figure className="grid min-h-0 min-w-0 justify-items-center gap-2">
 								<figcaption className="text-sm font-semibold text-muted">
-									{translator.textFn("Item render")}
+									Item render
 								</figcaption>
 								<ArtworkTilePreview
 									className="aspect-square size-[min(72cqh,44cqw)] rounded-2xl border-2 border-accent group-data-[ui-effect=false]/previews:size-[min(72cqh,90cqw)]"
@@ -331,7 +340,7 @@ export const ArtworkSection = () => {
 							{artwork.effect === undefined ? null : (
 								<figure className="grid min-h-0 min-w-0 justify-items-center gap-2">
 									<figcaption className="text-sm font-semibold text-muted">
-										{translator.textFn("Effect only")}
+										Effect only
 									</figcaption>
 									<ArtworkTilePreview
 										className="aspect-square size-[min(72cqh,44cqw)] rounded-2xl"

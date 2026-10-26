@@ -162,7 +162,6 @@ The filesystem Project Repository and HTTP/SSE composition are mapped in [`elect
 | --- | --- | --- |
 | `application-data` | Canonical system-user Serakki data root and complete path tree | [`src/application-data/fn/createSerakkiUserDataPathsFn.ts`](src/application-data/fn/createSerakkiUserDataPathsFn.ts) |
 | `serakki-utils` | Repository-only Effect CLI for build, authoring and maintenance utilities | [`src/serakki-utils/serakki-utils.ts`](src/serakki-utils/serakki-utils.ts) |
-| `translation-tooling` | Source discovery and offline catalog check/synchronization | [`src/translation-tooling/fx/syncTranslationCatalogsFx.ts`](src/translation-tooling/fx/syncTranslationCatalogsFx.ts) |
 | `application-build` | Validated distribution inputs, immutable compiled metadata, bundled game staging and packaging admission | [`compiler entrypoint`](src/application-build/script/build.ts), [`SerakkiBuild`](src/application-build/constant/SerakkiBuild.ts), [`SerakkiBuildSchema`](src/application-build/schema/SerakkiBuildSchema.ts), [`stageBundledGamesFx`](src/application-build/fx/stageBundledGamesFx.ts), [`verifyBundledGamesFx`](src/application-build/fx/verifyBundledGamesFx.ts) |
 | `serakki-brand` | Immutable public Serakki identity, palette and typography shared by public documents and Hub account pages; no landing copy, pricing, product layout or behavior | [`serakkiIdentity`](src/serakki-brand/constant/serakkiIdentity.ts), [`style/tokens.css`](src/serakki-brand/style/tokens.css) |
 | `hosted-publication` | Exact hosted pack/media preparation and resource URL derivation | [`prepareHostedPublicationFx`](src/hosted-publication/fx/prepareHostedPublicationFx.ts), [`readHostedResourceUrlFn`](src/hosted-publication/fn/readHostedResourceUrlFn.ts) |
@@ -190,7 +189,6 @@ The filesystem Project Repository and HTTP/SSE composition are mapped in [`elect
 | `renderer-bootstrap` | Document-scoped cloud/native/demo admission and ordered native startup | [`src/renderer-bootstrap/fx/bootstrapRendererFx.ts`](src/renderer-bootstrap/fx/bootstrapRendererFx.ts) |
 | `launcher` | Session startup, Hero/About resources and shell surfaces | [`src/launcher/ui/LauncherScene.tsx`](src/launcher/ui/LauncherScene.tsx) |
 | `window-mode` | Saved window-mode preference and native synchronization | [`src/window-mode/fx/bootstrapWindowModeSyncFx.ts`](src/window-mode/fx/bootstrapWindowModeSyncFx.ts) |
-| `translation` | Locale catalogs, negotiation, translator and Markdown | [`src/translation/fx/bootstrapTranslationFx.ts`](src/translation/fx/bootstrapTranslationFx.ts) |
 | `fuzzy-search` | App-wide exact-first Fuse search over explicit domain terms | [`src/fuzzy-search/fn/createFuzzySearchFn.ts`](src/fuzzy-search/fn/createFuzzySearchFn.ts) |
 | `ui` | Cross-product presentation primitives only | [`src/ui/ui`](src/ui/ui) |
 | `application-backend` | Process-selected Layers, native Start admission and connected-client generations | [`applicationRequestMiddleware`](src/application-backend/middleware/applicationRequestMiddleware.ts), [`LocalLayer`](src/application-backend/layer/LocalLayer.ts), [`CloudLayer`](src/application-backend/layer/CloudLayer.ts) |

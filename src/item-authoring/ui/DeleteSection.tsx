@@ -1,3 +1,4 @@
+import { Markdown } from "~/ui/ui/Markdown";
 import { useStudioEntry } from "~/studio-entry/ui/useStudioEntry";
 import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
 import { ArrowRight, ShieldAlert, ShieldCheck } from "lucide-react";
@@ -10,8 +11,6 @@ import { StudioItemThumbnail } from "~/authoring-form/ui/StudioItemThumbnail";
 import { useDeleteController } from "~/item-authoring/ui/useDeleteController";
 import { ProjectSections } from "~/project-authoring/constant/ProjectSections";
 import { readProjectSectionForPathFn } from "~/project-authoring/fn/readProjectSectionForPathFn";
-import { useTranslator } from "~/translation/ui/useTranslator";
-import { Mx } from "~/translation/ui/Mx";
 
 const DeleteBlockerLink = ({
 	blocker,
@@ -22,7 +21,6 @@ const DeleteBlockerLink = ({
 }) => {
 	const studioEntry = useStudioEntry();
 
-	const translator = useTranslator();
 	const owner =
 		blocker.path[0] === "items" && typeof blocker.path[1] === "string"
 			? project.config.itemById.get(blocker.path[1])
@@ -46,7 +44,7 @@ const DeleteBlockerLink = ({
 				/>
 				<span className="min-w-0">
 					<span className="block truncate text-sm font-semibold">
-						{owner.title || owner.uid} · {translator.textFn("Delete")}
+						{owner.title || owner.uid} · Delete
 					</span>
 					<span className="mt-1 block text-xs font-normal leading-5 text-muted">
 						{blocker.message}
@@ -96,8 +94,7 @@ const DeleteBlockerLink = ({
 		>
 			<span className="min-w-0">
 				<span className="block truncate text-sm font-semibold">
-					{translator.textFn("Project")} ·{" "}
-					{translator.textFn(section?.label ?? "Settings")}
+					Project · {section?.label ?? "Settings"}
 				</span>
 				<span className="mt-1 block text-xs font-normal leading-5 text-muted">
 					{blocker.message}
@@ -112,7 +109,6 @@ interface DeleteSectionProps extends useDeleteController.Props {}
 
 /** Explains item-delete eligibility and exposes the guarded destructive action. */
 export const DeleteSection = ({ item }: DeleteSectionProps) => {
-	const translator = useTranslator();
 	const controller = useDeleteController({
 		item,
 	});
@@ -127,18 +123,16 @@ export const DeleteSection = ({ item }: DeleteSectionProps) => {
 					dataUi="StudioItemDeleteState"
 					size="large"
 					icon={blocked ? ShieldAlert : ShieldCheck}
-					title={translator.textFn(
-						blocked ? "This item cannot be deleted yet" : "This item can be deleted",
-					)}
+					title={blocked ? "This item cannot be deleted yet" : "This item can be deleted"}
 					description={
 						blocked ? (
-							`${controller.blockers.length} ${translator.textFn(
-								controller.blockers.length === 1
-									? "reference must be removed first."
-									: "references must be removed first.",
-							)}`
+							`${controller.blockers.length} ${controller.blockers.length === 1 ? "use must be removed first." : "uses must be removed first."}`
 						) : (
-							<Mx label="Safe item deletion help" />
+							<Markdown>
+								{
+									"Nothing in the saved project uses this item. It can be deleted without changing anything else.\n"
+								}
+							</Markdown>
 						)
 					}
 					action={
@@ -148,7 +142,7 @@ export const DeleteSection = ({ item }: DeleteSectionProps) => {
 								data-ui="StudioItemForceDeleteOpen"
 								onClick={() => controller.openFn(true)}
 							>
-								{translator.textFn("Force delete…")}
+								Force delete…
 							</DangerButton>
 						) : (
 							<DangerButton
@@ -156,7 +150,7 @@ export const DeleteSection = ({ item }: DeleteSectionProps) => {
 								data-ui="StudioItemDeleteOpen"
 								onClick={() => controller.openFn(false)}
 							>
-								{translator.textFn("Delete")}
+								Delete
 							</DangerButton>
 						)
 					}

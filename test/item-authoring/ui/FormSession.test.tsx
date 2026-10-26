@@ -518,15 +518,6 @@ describe("item section form session", () => {
 	});
 });
 
-vi.mock("~/translation/ui/useTranslator", () => {
-	const translator = {
-		textFn: (key: string) => key,
-	};
-	return {
-		useTranslator: () => translator,
-	};
-});
-
 it("generates a fresh UID when duplicating a production line", async () => {
 	let session: ReturnType<typeof useFormSession> | undefined;
 	const Probe = () => {

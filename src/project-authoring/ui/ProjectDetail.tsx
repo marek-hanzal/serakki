@@ -6,7 +6,6 @@ import { useStudioProject } from "~/authoring-session/ui/useStudioProject";
 import { StudioHistoryBackButton } from "~/authoring-shell/ui/StudioHistoryBackButton";
 import { StudioPageHelp } from "~/authoring-shell/ui/StudioPageHelp";
 import { ProjectSectionHelp } from "~/project-authoring/ui/ProjectSectionHelp";
-import { Tx } from "~/translation/ui/Tx";
 import { StudioSectionNavigation } from "~/authoring-shell/ui/StudioSectionNavigation";
 import { StudioSectionPage } from "~/authoring-shell/ui/StudioSectionPage";
 import { StudioSectionBar } from "~/authoring-shell/ui/StudioSectionBar";
@@ -48,7 +47,7 @@ export const ProjectDetail = ({
 							}}
 						>
 							<Pencil className="size-4" />
-							<Tx label="Edit" />
+							Edit
 						</PrimaryButtonLink>
 					}
 					leading={

@@ -1,22 +1,19 @@
-import { useTranslator } from "~/translation/ui/useTranslator";
 import { StudioItemSearchThumbnail } from "~/authoring-form/ui/StudioItemSearchThumbnail";
 import { useBoardItemPickerController } from "~/board-authoring/ui/useBoardItemPickerController";
 import { ItemSpotlight } from "~/ui/ui/ItemSpotlight";
-import { Tx } from "~/translation/ui/Tx";
 
 interface BoardItemPickerProps extends useBoardItemPickerController.Props {}
 
 /** Selects one canonical item for an authored board. */
 export const BoardItemPicker = (props: BoardItemPickerProps) => {
-	const translator = useTranslator();
 	const controller = useBoardItemPickerController(props);
 	return (
 		<ItemSpotlight
 			dataUi="StudioBoardItemPicker"
-			emptyMessage={translator.textFn("No items can be placed here.")}
+			emptyMessage="No items can be placed here."
 			footer={
 				<p className="text-center text-xs text-muted">
-					<Tx label="Item picker keyboard hint" />
+					↑↓ select · Enter choose · Esc close
 				</p>
 			}
 			onCloseFn={props.onCloseFn}

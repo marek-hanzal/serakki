@@ -1,7 +1,7 @@
 import { useStudioEntry } from "~/studio-entry/ui/useStudioEntry";
 import { ShortcutLabel } from "~/ui/ui/ShortcutLabel";
 import { formatForDisplay } from "@tanstack/react-hotkeys";
-import { useTranslator } from "~/translation/ui/useTranslator";
+
 import { sectionLinkClassName } from "~/ui/constant/sectionLinkClassName";
 import { LinkButtonLink } from "~/ui/ui/LinkButtonLink";
 import { Tooltip } from "~/ui/ui/Tooltip";
@@ -33,8 +33,7 @@ export const SectionLink = ({
 }) => {
 	const studioEntry = useStudioEntry();
 
-	const translator = useTranslator();
-	const label = translator.textFn(section.label);
+	const label = section.label;
 	const link = (
 		<LinkButtonLink
 			data-action={`${destination === "form" ? "edit" : "open"} item ${itemUid} ${section.id}`}

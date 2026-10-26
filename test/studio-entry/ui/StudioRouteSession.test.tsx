@@ -10,7 +10,7 @@ import { Cause, Deferred, Effect, Exit, Layer, Result, Scope, SubscriptionRef } 
 import { act } from "react";
 import { createRoot } from "react-dom/client";
 import { RegistryContext } from "@effect/atom-react";
-import { TranslationContext } from "~/translation/ui/TranslationContext";
+
 import { createStudioTestRouterFx } from "./StudioRouteSession.test/createStudioTestRouterFx";
 import type { StudioHostNavigation } from "~/authoring-shell/type/StudioHostNavigation";
 import { afterAll, afterEach, beforeAll, beforeEach, expect, it, vi } from "vitest";
@@ -24,7 +24,7 @@ import { StudioBoardGameResource } from "~/studio-board/service/StudioBoardGameR
 import { ProjectRepository } from "~/project-authoring/service/ProjectRepository";
 import { ProjectResourceUrls } from "~/project-resource/service/ProjectResourceUrls";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
-import { bootstrapTranslationFx } from "~/translation/fx/bootstrapTranslationFx";
+
 import { UnavailableStudioProjectRepository } from "~test/support/createTestRendererRuntime";
 import {
 	studioTestPayload,
@@ -111,7 +111,6 @@ const readProjectFn = vi.fn((projectId: string) =>
 				].find((entry) => entry.projectId === projectId) ?? null,
 			),
 );
-let translator: bootstrapTranslationFx.Result["translator"];
 const scopes: Scope.Closeable[] = [];
 
 beforeAll(async () => {
@@ -142,15 +141,6 @@ beforeAll(async () => {
 			),
 		),
 	);
-	translator = (
-		await Effect.runPromise(
-			bootstrapTranslationFx({
-				readPreferredLanguagesFn: async () => [
-					"en",
-				],
-			}),
-		)
-	).translator;
 });
 afterEach(async () => {
 	await act(async () => {
@@ -167,12 +157,10 @@ afterAll(async () => {
 const mountStudioRouteSessionFx = Effect.fn("mountStudioRouteSessionFx")(function* ({
 	history,
 	navigation,
-	translator,
 }: {
 	readonly element: HTMLElement;
 	readonly history: RouterHistory;
 	readonly navigation: StudioHostNavigation;
-	readonly translator: bootstrapTranslationFx.Result["translator"];
 }) {
 	const router = yield* createStudioTestRouterFx({
 		context: createTestRootContextFn({
@@ -187,11 +175,9 @@ const mountStudioRouteSessionFx = Effect.fn("mountStudioRouteSessionFx")(functio
 	);
 	yield* Effect.sync(() =>
 		root.render(
-			<TranslationContext.Provider value={translator}>
-				<RegistryContext.Provider value={RendererAtomRegistry}>
-					<RouterProvider router={router} />
-				</RegistryContext.Provider>
-			</TranslationContext.Provider>,
+			<RegistryContext.Provider value={RendererAtomRegistry}>
+				<RouterProvider router={router} />
+			</RegistryContext.Provider>,
 		),
 	);
 	return router;
@@ -219,7 +205,6 @@ const mountFn = async (path: string | RouterHistory) => {
 				navigation: {
 					leaveFn,
 				},
-				translator,
 			}).pipe(Effect.provideService(Scope.Scope, scope)),
 		);
 	});
@@ -250,7 +235,6 @@ it("cold mounts the real Item form through exact route identity before any deskt
 					navigation: {
 						leaveFn: async () => undefined,
 					},
-					translator,
 				}).pipe(
 					Effect.provideService(Scope.Scope, scope),
 					Effect.provideService(AtomRegistry.AtomRegistry, decoy),

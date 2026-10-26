@@ -2,7 +2,6 @@ import { ItemClockProgress } from "~/item-detail/ui/ItemClockProgress";
 import type { ReactNode } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import type { useItemDetailSceneController } from "~/item-detail/ui/useItemDetailSceneController";
-import { useTranslator } from "~/translation/ui/useTranslator";
 import { readDataUiFn } from "~/ui/fn/readDataUiFn";
 import { formatDurationFn } from "~/ui/fn/formatDurationFn";
 import { ItemArtwork } from "~/ui/ui/ItemArtwork";
@@ -54,7 +53,6 @@ const ItemInfoProgress = ({
 
 /** The player's basic item facts, without authoring controls or resource identifiers. */
 export const ItemInfo = ({ detail, stale, children }: ItemInfoProps) => {
-	const translator = useTranslator();
 	const colorFraction =
 		detail.units === undefined ||
 		(detail.units.remaining === 0 && detail.activeJob !== undefined)
@@ -180,7 +178,7 @@ export const ItemInfo = ({ detail, stale, children }: ItemInfoProps) => {
 				>
 					<h2 className="text-3xl font-semibold leading-tight">
 						{detail.title}
-						{stale ? ` · ${translator.textFn("Gone")}` : null}
+						{stale ? " · Gone" : null}
 					</h2>
 					{detail.description ? (
 						<Scrollable

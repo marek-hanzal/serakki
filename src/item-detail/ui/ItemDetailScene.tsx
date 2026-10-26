@@ -3,7 +3,6 @@ import { ItemDetailSimple } from "~/item-detail/ui/ItemDetailSimple";
 import { useItemDetailSceneController } from "~/item-detail/ui/useItemDetailSceneController";
 import { useItemDetailPresentation } from "~/item-detail/ui/useItemDetailPresentation";
 import { useItemDetailContentController } from "~/item-detail/ui/useItemDetailContentController";
-import { Tx } from "~/translation/ui/Tx";
 import { readDataUiFn } from "~/ui/fn/readDataUiFn";
 import { match, P } from "ts-pattern";
 import { AnimatePresence, motion } from "motion/react";
@@ -52,11 +51,7 @@ const ItemDetailContent = ({
 				/>
 			),
 		)
-		.otherwise(() => (
-			<h2 className="p-6 text-2xl font-semibold">
-				<Tx label="Item unavailable" />
-			</h2>
-		));
+		.otherwise(() => <h2 className="p-6 text-2xl font-semibold">Item unavailable</h2>);
 	return (
 		<motion.div
 			ref={controller.contentRef}

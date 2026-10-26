@@ -51,11 +51,7 @@ vi.mock("~/authoring-form/ui/useStudioItemSearchOptions", () => ({
 		options: [],
 	}),
 }));
-vi.mock("~/translation/ui/useTranslator", () => ({
-	useTranslator: () => ({
-		textFn: (text: string) => text,
-	}),
-}));
+
 vi.mock("~/studio-control/ui/StudioSearchCombobox", () => ({
 	StudioSearchCombobox: ({ label, value }: { label: string; value: string }) =>
 		createElement(

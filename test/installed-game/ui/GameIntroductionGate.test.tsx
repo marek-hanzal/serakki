@@ -4,7 +4,7 @@ import { createRoot } from "react-dom/client";
 import { Effect } from "effect";
 import { expect, it, vi } from "vitest";
 import { type PackageGameEngine } from "~/installed-game/type/PackageGameEngine";
-import { TranslationTestProvider } from "~test/support/TranslationTestProvider";
+
 import { GameIntroductionGate } from "~/installed-game/ui/GameIntroductionGate";
 
 vi.mock("~/application-runtime/service/RendererRuntime", () => ({
@@ -41,14 +41,12 @@ it("admits the scene only after Continue completes, and does not repeat the welc
 	const root = createRoot(host);
 	const renderFn = (key: string) =>
 		root.render(
-			<TranslationTestProvider>
-				<GameIntroductionGate
-					key={key}
-					game={game}
-				>
-					<Scene />
-				</GameIntroductionGate>
-			</TranslationTestProvider>,
+			<GameIntroductionGate
+				key={key}
+				game={game}
+			>
+				<Scene />
+			</GameIntroductionGate>,
 		);
 	try {
 		await act(async () => renderFn("first"));

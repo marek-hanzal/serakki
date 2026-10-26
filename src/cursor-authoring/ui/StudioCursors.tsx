@@ -8,20 +8,18 @@ import { StudioSectionPage } from "~/authoring-shell/ui/StudioSectionPage";
 import { DefaultGameCursor } from "~/game-scene/constant/DefaultGameCursor";
 import { MediaImage } from "~/resource-delivery/ui/MediaImage";
 import { useStudioEntry } from "~/studio-entry/ui/useStudioEntry";
-import { useTranslator } from "~/translation/ui/useTranslator";
 import { ArtworkCardLink } from "~/ui/ui/ArtworkCardLink";
 
 /** Cursor slots use the same artwork-first catalog and routed editor as other Studio resources. */
 export const StudioCursors = createClientOnlyFn(() => {
 	const project = useStudioProject();
 	const studioEntry = useStudioEntry();
-	const translator = useTranslator();
 	const cursor = project.config.cursors.default;
 	const resourceUrl = useResourceUrl(cursor?.artwork);
 	const url = cursor === undefined ? DefaultGameCursor.url : resourceUrl;
 	const artworkTitle =
 		cursor === undefined
-			? translator.textFn("Built-in artwork")
+			? "Built-in artwork"
 			: (project.resources.find(({ uid }) => uid === cursor.artwork)?.title ??
 				cursor.artwork);
 	return (
@@ -41,7 +39,7 @@ export const StudioCursors = createClientOnlyFn(() => {
 					title={
 						<h1 className="flex items-center gap-2 text-xl font-semibold">
 							<MousePointer2 className="size-5 text-accent" />
-							{translator.textFn("Cursors")}
+							Cursors
 						</h1>
 					}
 				/>
@@ -59,7 +57,7 @@ export const StudioCursors = createClientOnlyFn(() => {
 					params={{
 						projectId: project.projectId,
 					}}
-					label={translator.textFn("Default cursor")}
+					label="Default cursor"
 					description={artworkTitle}
 					artwork={
 						<span className="relative grid aspect-square w-66 max-w-full place-items-center">

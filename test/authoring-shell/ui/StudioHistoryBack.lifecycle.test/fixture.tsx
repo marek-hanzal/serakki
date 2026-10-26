@@ -29,7 +29,6 @@ import {
 	studioTestResources,
 } from "~test/project-authoring/support/studioTestPayload";
 import { TestRendererLayer } from "~test/support/layer/TestRendererLayer";
-import { TranslationTestProvider } from "~test/support/TranslationTestProvider";
 
 vi.mock("~/authoring-session/ui/useStudioProject", () => ({
 	useStudioProject: () => ({
@@ -164,15 +163,13 @@ export const createFixtureFn = async ({
 	await act(async () =>
 		root.render(
 			<RegistryContext.Provider value={RendererAtomRegistry}>
-				<TranslationTestProvider>
-					<StudioHostNavigationProvider
-						value={{
-							leaveFn,
-						}}
-					>
-						<RouterProvider router={router} />
-					</StudioHostNavigationProvider>
-				</TranslationTestProvider>
+				<StudioHostNavigationProvider
+					value={{
+						leaveFn,
+					}}
+				>
+					<RouterProvider router={router} />
+				</StudioHostNavigationProvider>
 			</RegistryContext.Provider>,
 		),
 	);

@@ -1,3 +1,4 @@
+import { Markdown } from "~/ui/ui/Markdown";
 import { BatteryMedium } from "lucide-react";
 import { StudioCapabilityStatus } from "~/studio-control/ui/StudioCapabilityStatus";
 import { StudioFormCard } from "~/studio-control/ui/StudioFormCard";
@@ -7,13 +8,11 @@ import { readStudioFieldErrorFn } from "~/studio-control/fn/readStudioFieldError
 import { ProductionLinesSection } from "~/item-authoring/ui/ProductionLinesSection";
 import { useFormSession } from "~/item-authoring/ui/useFormSession";
 import { SectionEnd } from "~/ui/ui/SectionEnd";
-import { useTranslator } from "~/translation/ui/useTranslator";
-import { Mx } from "~/translation/ui/Mx";
 
 /** Units owns its supply and depletion lines without another capability status or rule gate. */
 export const UnitsSection = () => {
 	const { form } = useFormSession();
-	const translator = useTranslator();
+
 	return (
 		<div
 			className="grid gap-[var(--ak-viewport-gap)]"
@@ -24,10 +23,10 @@ export const UnitsSection = () => {
 					units === undefined ? (
 						<StudioCapabilityStatus
 							icon={BatteryMedium}
-							title={translator.textFn("No Units configured")}
-							summary={translator.textFn("Item units empty title")}
+							title="No Units configured"
+							summary="Give this item a finite supply of Units."
 							size="large"
-							actionLabel={translator.textFn("Enable")}
+							actionLabel="Enable"
 							onEnableFn={() =>
 								form.setFieldValue("units", {
 									amount: 1,
@@ -37,12 +36,18 @@ export const UnitsSection = () => {
 					) : (
 						<div className="grid gap-[var(--ak-viewport-gap)]">
 							<StudioFormCard>
-								<StudioFormSectionDivider title={translator.textFn("Units")} />
+								<StudioFormSectionDivider title="Units" />
 								<form.AppField name="units.amount">
 									{(field) => (
 										<StudioNumberControl
-											label={translator.textFn("Units")}
-											description={<Mx label="Initial units help" />}
+											label="Units"
+											description={
+												<Markdown>
+													{
+														"Units given to each new item.\n\nUnit costs and **Spend** merges reduce them. At zero, the item ends and may run one weighted line from Units.\n"
+													}
+												</Markdown>
+											}
 											name={field.name}
 											value={field.state.value ?? Number.NaN}
 											min={1}

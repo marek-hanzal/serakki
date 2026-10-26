@@ -5,7 +5,6 @@ import { saveStudioBuildFx } from "~/studio-build/fx/saveStudioBuildFx";
 import type { StudioProjectBuildSchema } from "~/studio-build/schema/StudioProjectBuildSchema";
 import { BuildCommandAtoms } from "~/studio-build/atom/BuildCommandAtoms";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
-import { useTranslator } from "~/translation/ui/useTranslator";
 import { StudioProjectAtom } from "~/authoring-session/atom/StudioProjectAtom";
 import { formatVersionFn } from "~/game-version/fn/formatVersionFn";
 import { Effect } from "effect";
@@ -30,7 +29,6 @@ export const useStudioBuildSaveController = ({
 	artifact,
 }: useStudioBuildSaveController.Props): useStudioBuildSaveController.Output => {
 	const registry = use(RegistryContext);
-	const translator = useTranslator();
 	const isCurrentFn = () => {
 		if (artifact === undefined) return false;
 		const current = registry.get(BuildCommandAtoms.build(artifact.projectId));
@@ -47,7 +45,7 @@ export const useStudioBuildSaveController = ({
 	const saver = useDirectorySaveController({
 		identity: artifact,
 		canStartFn: isCurrentFn,
-		failureMessage: translator.textFn("Couldn’t save your game. Try again."),
+		failureMessage: "Couldn’t save your game. Try again.",
 		saveFx: (request) =>
 			artifact === undefined
 				? Effect.fail(new Error("Build your game before saving."))

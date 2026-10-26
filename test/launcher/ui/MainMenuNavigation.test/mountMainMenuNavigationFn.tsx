@@ -24,7 +24,7 @@ import { LauncherStartupConfigAtom } from "~/launcher/atom/LauncherStartupConfig
 import { ApplicationDiagnostics } from "~/application-diagnostics/service/ApplicationDiagnostics";
 import { createTestApplicationDiagnosticsFx } from "~test/support/fx/createTestApplicationDiagnosticsFx";
 import { DiagnosticsFiles } from "~/application-diagnostics/service/DiagnosticsFiles";
-import { TranslationTestProvider } from "~test/support/TranslationTestProvider";
+
 import * as NavigationController from "~/launcher/ui/useMainMenuNavigationController";
 
 const cleanups: Array<() => Promise<void>> = [];
@@ -202,9 +202,7 @@ export const mountMainMenuNavigationFn = async ({
 		act(async () =>
 			root.render(
 				<RegistryContext.Provider value={registry}>
-					<TranslationTestProvider>
-						<RouterProvider router={router} />
-					</TranslationTestProvider>
+					<RouterProvider router={router} />
 				</RegistryContext.Provider>,
 			),
 		);

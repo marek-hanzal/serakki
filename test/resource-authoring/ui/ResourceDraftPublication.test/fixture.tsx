@@ -32,7 +32,6 @@ import {
 	studioTestConfig,
 	studioTestResources,
 } from "~test/project-authoring/support/studioTestPayload";
-import { TranslationTestProvider } from "~test/support/TranslationTestProvider";
 
 export const mountResourceFn = async (type: "artwork" | "image" | "music" | "sfx") => {
 	const resourceUid = match(type)
@@ -199,17 +198,15 @@ export const mountResourceFn = async (type: "artwork" | "image" | "music" | "sfx
 	await act(async () =>
 		root.render(
 			<RegistryContext.Provider value={RendererAtomRegistry}>
-				<TranslationTestProvider>
-					<HotkeysProvider>
-						<StudioHostNavigationProvider
-							value={{
-								leaveFn: async () => undefined,
-							}}
-						>
-							<RouterProvider router={router} />
-						</StudioHostNavigationProvider>
-					</HotkeysProvider>
-				</TranslationTestProvider>
+				<HotkeysProvider>
+					<StudioHostNavigationProvider
+						value={{
+							leaveFn: async () => undefined,
+						}}
+					>
+						<RouterProvider router={router} />
+					</StudioHostNavigationProvider>
+				</HotkeysProvider>
 			</RegistryContext.Provider>,
 		),
 	);

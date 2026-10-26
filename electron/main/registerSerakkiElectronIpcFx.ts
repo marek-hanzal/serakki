@@ -122,14 +122,6 @@ export const registerSerakkiElectronIpcFx = Effect.fn("registerSerakkiElectronIp
 						}),
 					),
 				);
-				ipcMain.handle(
-					SerakkiElectronApi.channels.localizationPreferredLanguagesRead,
-					(event) =>
-						runAuthorizedFn(
-							event,
-							Effect.sync(() => app.getPreferredSystemLanguages()),
-						),
-				);
 				ipcMain.handle(SerakkiElectronApi.channels.diagnosticsOpenDirectory, (event) =>
 					runAuthorizedFn(event, diagnostics.openDirectoryFx),
 				);
@@ -237,7 +229,6 @@ export const registerSerakkiElectronIpcFx = Effect.fn("registerSerakkiElectronIp
 						SerakkiElectronApi.channels.overlayRead,
 						SerakkiElectronApi.channels.overlayOpen,
 						SerakkiElectronApi.channels.clipboardWriteText,
-						SerakkiElectronApi.channels.localizationPreferredLanguagesRead,
 						SerakkiElectronApi.channels.directorySelectImportFile,
 						SerakkiElectronApi.channels.diagnosticsOpenDirectory,
 						SerakkiElectronApi.channels.diagnosticsExport,

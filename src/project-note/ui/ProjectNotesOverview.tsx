@@ -4,12 +4,11 @@ import { ArrowRight } from "lucide-react";
 
 import { StudioOverviewCard } from "~/authoring-shell/ui/StudioOverviewCard";
 import { useProjectNotes } from "~/project-note/ui/useProjectNotes";
-import { useTranslator } from "~/translation/ui/useTranslator";
-import { Tx } from "~/translation/ui/Tx";
+
 import { LinkButtonLink } from "~/ui/ui/LinkButtonLink";
 import { Markdown } from "~/ui/ui/Markdown";
 
-const dateFormatter = new Intl.DateTimeFormat(undefined, {
+const dateFormatter = new Intl.DateTimeFormat("en", {
 	dateStyle: "medium",
 	timeStyle: "short",
 });
@@ -18,29 +17,26 @@ const dateFormatter = new Intl.DateTimeFormat(undefined, {
 export const ProjectNotesOverview = ({ projectId }: { readonly projectId: string }) => {
 	const studioEntry = useStudioEntry();
 
-	const translator = useTranslator();
 	const notes = useProjectNotes(projectId);
 	const latest = notes.notes[0];
 	return (
 		<StudioOverviewCard
 			body={
 				latest === undefined ? (
-					<Tx
-						label={match(notes)
-							.with(
-								{
-									loaded: true,
-								},
-								() => "Notes empty title",
-							)
-							.with(
-								{
-									error: P.optional(undefined),
-								},
-								() => "Loading notes…",
-							)
-							.otherwise(() => "Notes unavailable")}
-					/>
+					match(notes)
+						.with(
+							{
+								loaded: true,
+							},
+							() => "Your notes will live here",
+						)
+						.with(
+							{
+								error: P.optional(undefined),
+							},
+							() => "Loading notes…",
+						)
+						.otherwise(() => "Notes are unavailable.")
 				) : (
 					<div className="grid gap-3">
 						<time
@@ -68,11 +64,11 @@ export const ProjectNotesOverview = ({ projectId }: { readonly projectId: string
 					}}
 					to="./notes"
 				>
-					<Tx label="Open" />
+					Open
 					<ArrowRight className="size-4" />
 				</LinkButtonLink>
 			}
-			title={translator.textFn("Notes")}
+			title="Notes"
 		/>
 	);
 };

@@ -1,3 +1,4 @@
+import { Markdown } from "~/ui/ui/Markdown";
 import { createClientOnlyFn } from "@tanstack/react-start";
 import { ArrowRight, ListMusic, Plus } from "lucide-react";
 import { useState } from "react";
@@ -7,8 +8,6 @@ import { StudioPageHelp } from "~/authoring-shell/ui/StudioPageHelp";
 import { StudioSectionBar } from "~/authoring-shell/ui/StudioSectionBar";
 import { StudioSectionPage } from "~/authoring-shell/ui/StudioSectionPage";
 import { useStudioEntry } from "~/studio-entry/ui/useStudioEntry";
-import { useTranslator } from "~/translation/ui/useTranslator";
-import { Mx } from "~/translation/ui/Mx";
 import { ButtonLink } from "~/ui/ui/ButtonLink";
 import { PrimaryButtonLink } from "~/ui/ui/PrimaryButtonLink";
 import { SearchInput } from "~/ui/ui/SearchInput";
@@ -18,7 +17,6 @@ import { Status } from "~/ui/ui/Status";
 export const StudioPlaylists = createClientOnlyFn(() => {
 	const project = useStudioProject();
 	const studioEntry = useStudioEntry();
-	const translator = useTranslator();
 	const [query, setQueryFn] = useState("");
 	const all = Object.entries(project.config.music?.playlists ?? {});
 	const playlists = all
@@ -42,7 +40,7 @@ export const StudioPlaylists = createClientOnlyFn(() => {
 			className="h-10 min-h-10 gap-2 px-3 py-2 text-sm"
 		>
 			<Plus className="size-4" />
-			{translator.textFn("New playlist")}
+			New playlist
 		</PrimaryButtonLink>
 	);
 	return (
@@ -62,7 +60,7 @@ export const StudioPlaylists = createClientOnlyFn(() => {
 						containerClassName="min-w-64 flex-1"
 						className="h-10 min-h-10 w-full rounded-lg border border-control-border bg-[var(--ak-studio-background)] px-3 text-sm text-foreground outline-none placeholder:text-muted"
 						data-ui="StudioPlaylistSearch"
-						placeholder={`${translator.textFn("Search playlists…")} (${all.length})`}
+						placeholder={`Search playlists… (${all.length})`}
 					/>
 					{createButton}
 				</header>
@@ -71,12 +69,18 @@ export const StudioPlaylists = createClientOnlyFn(() => {
 				<StudioSectionBar
 					help={
 						<StudioPageHelp
-							title={translator.textFn("Playlists")}
-							content={<Mx label="Playlists help" />}
+							title="Playlists"
+							content={
+								<Markdown>
+									{
+										"Give a group of songs a name and save it as a playlist.\n\n- Import songs in **Music**. Playlists select from the existing library.\n- Create a playlist to open **Detail** and enter its name. Return to **Detail** whenever you want to rename it.\n- Use **All**, **Playlist**, or **Unused** and click song rows to add or remove them.\n- **Play** previews a song without changing its selection.\n- **Save** keeps your playlist changes. **Discard** returns to the saved version.\n- Each song can belong to more than one playlist.\n- Open **Delete** to remove a saved playlist. Its songs stay in the Music library.\n- **Music** selects the initial global playlist. **Playlist** outcomes switch the game's background playlist with a smooth crossfade.\n"
+									}
+								</Markdown>
+							}
 						/>
 					}
 				>
-					<h1 className="text-sm font-semibold">{translator.textFn("Playlists")}</h1>
+					<h1 className="text-sm font-semibold">Playlists</h1>
 				</StudioSectionBar>
 			}
 		>
@@ -89,14 +93,12 @@ export const StudioPlaylists = createClientOnlyFn(() => {
 						icon={ListMusic}
 						size="large"
 						variant="flat"
-						title={translator.textFn(
-							all.length === 0 ? "No playlists yet" : "No matching playlists",
-						)}
-						description={translator.textFn(
+						title={all.length === 0 ? "No playlists yet" : "No matching playlists"}
+						description={
 							all.length === 0
 								? "Create a playlist and choose songs from your Music library."
-								: "Try a different search.",
-						)}
+								: "Try a different search."
+						}
 						action={all.length === 0 ? createButton : undefined}
 					/>
 				) : (
@@ -124,7 +126,7 @@ export const StudioPlaylists = createClientOnlyFn(() => {
 										<span className="truncate">{playlist.title}</span>
 									</ButtonLink>
 									<p className="text-sm text-muted">
-										{playlist.tracks.length} {translator.textFn("Tracks")}
+										{playlist.tracks.length} Tracks
 									</p>
 								</div>
 								<ArrowRight className="size-4 text-muted" />

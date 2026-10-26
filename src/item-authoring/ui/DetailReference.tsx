@@ -5,7 +5,6 @@ import { StudioItemThumbnail } from "~/authoring-form/ui/StudioItemThumbnail";
 import type { SectionId } from "~/item-authoring/type/SectionId";
 import { useStudioProject } from "~/authoring-session/ui/useStudioProject";
 import type { ItemConnectionFilterSchema } from "~/graph/schema/ItemConnectionFilterSchema";
-import { Tx } from "~/translation/ui/Tx";
 
 /** Links one known item reference to the requested detail section. */
 export const DetailReference = ({
@@ -33,7 +32,7 @@ export const DetailReference = ({
 		return (
 			<span className="min-w-0 break-all font-mono text-sm font-medium text-muted">
 				{eyebrow}
-				{itemUid} <Tx label="Missing item marker" />
+				{itemUid} Missing item marker
 			</span>
 		);
 	return (

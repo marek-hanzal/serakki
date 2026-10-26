@@ -7,7 +7,6 @@ import { StudioFormSectionPage } from "~/studio-control/ui/StudioFormSectionPage
 import { StudioHistoryBackButton } from "~/authoring-shell/ui/StudioHistoryBackButton";
 import { StudioTextControl } from "~/studio-control/ui/StudioTextControl";
 import { StudioNumberControl } from "~/studio-control/ui/StudioNumberControl";
-import { useTranslator } from "~/translation/ui/useTranslator";
 import { useTemplateFormNavigation } from "~/template-authoring/ui/useTemplateFormNavigation";
 import { useTemplateFormController } from "~/template-authoring/ui/useTemplateFormController";
 import { useTemplateFormFocus } from "~/template-authoring/ui/useTemplateFormFocus";
@@ -18,7 +17,6 @@ interface TemplateFormProps extends useTemplateFormNavigation.Props {}
 export const TemplateForm = ({ template, section }: TemplateFormProps) => {
 	const studioEntry = useStudioEntry();
 
-	const translator = useTranslator();
 	const rootRef = useTemplateFormFocus({
 		section,
 	});
@@ -43,8 +41,7 @@ export const TemplateForm = ({ template, section }: TemplateFormProps) => {
 		issues,
 	} = controller;
 	const fieldErrorFn = (name: string) => issues.find((issue) => issue.path[0] === name)?.message;
-	if (controller.missing && !controller.retainDraft)
-		return <p>{translator.textFn("Template not found.")}</p>;
+	if (controller.missing && !controller.retainDraft) return <p>Template not found.</p>;
 	return (
 		<StudioFormSectionPage
 			confirmation={controller.confirmation}
@@ -83,11 +80,7 @@ export const TemplateForm = ({ template, section }: TemplateFormProps) => {
 					/>
 				)
 			}
-			title={
-				<h1 className="text-xl font-semibold">
-					{template?.title ?? translator.textFn("New template")}
-				</h1>
-			}
+			title={<h1 className="text-xl font-semibold">{template?.title ?? "New template"}</h1>}
 			discardFn={() => discardFn(controller.missing)}
 			saveEnabled={controller.canSave && (dirty || template === undefined)}
 			saveFn={saveFn}
@@ -110,7 +103,7 @@ export const TemplateForm = ({ template, section }: TemplateFormProps) => {
 						<StudioFormCard>
 							<StudioTextControl
 								name="title"
-								label={translator.textFn("Title")}
+								label="Title"
 								value={value.title}
 								error={fieldErrorFn("title")}
 								onChangeFn={(title) => {
@@ -123,7 +116,7 @@ export const TemplateForm = ({ template, section }: TemplateFormProps) => {
 							/>
 							<div className="grid grid-cols-2 gap-4">
 								<StudioNumberControl
-									label={translator.textFn("Width")}
+									label="Width"
 									value={value.width}
 									min={1}
 									max={SizeSchema.shape.width.maxValue ?? undefined}
@@ -137,7 +130,7 @@ export const TemplateForm = ({ template, section }: TemplateFormProps) => {
 									}}
 								/>
 								<StudioNumberControl
-									label={translator.textFn("Height")}
+									label="Height"
 									value={value.height}
 									min={1}
 									max={SizeSchema.shape.height.maxValue ?? undefined}

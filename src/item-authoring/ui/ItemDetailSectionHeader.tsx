@@ -4,7 +4,7 @@ import { ArrowRight, Pencil } from "lucide-react";
 import { useStudioProject } from "~/authoring-session/ui/useStudioProject";
 import { StudioFormSectionDivider } from "~/studio-control/ui/StudioFormSectionDivider";
 import { LinkButtonLink } from "~/ui/ui/LinkButtonLink";
-import { useTranslator } from "~/translation/ui/useTranslator";
+
 import type { SectionId } from "~/item-authoring/type/SectionId";
 import { readDataUiFn } from "~/ui/fn/readDataUiFn";
 import type { ReactNode } from "react";
@@ -26,7 +26,7 @@ export const ItemDetailSectionHeader = ({
 	const studioEntry = useStudioEntry();
 
 	const project = useStudioProject();
-	const translator = useTranslator();
+
 	return (
 		<div data-ui="StudioItemDetailSectionHeader">
 			<StudioFormSectionDivider
@@ -63,9 +63,7 @@ export const ItemDetailSectionHeader = ({
 							}}
 						>
 							{sectionId === "identity" ? <Pencil className="size-4" /> : null}
-							{sectionId === "identity"
-								? translator.textFn("Edit")
-								: translator.textFn("Show all")}
+							{sectionId === "identity" ? "Edit" : "Show all"}
 							{sectionId === "identity" ? null : <ArrowRight className="size-4" />}
 						</LinkButtonLink>
 					)

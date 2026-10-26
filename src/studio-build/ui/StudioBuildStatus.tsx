@@ -1,8 +1,6 @@
+import { Markdown } from "~/ui/ui/Markdown";
 import type { ReactNode } from "react";
 import { AnimatePresence, motion } from "motion/react";
-import { Mx } from "~/translation/ui/Mx";
-import { Tx } from "~/translation/ui/Tx";
-import { useTranslator } from "~/translation/ui/useTranslator";
 import { LoaderCircle, PackageCheck, TriangleAlert } from "lucide-react";
 import type { useStudioBuildArtifactController } from "~/studio-build/ui/useStudioBuildArtifactController";
 import { StudioFormCard } from "~/studio-control/ui/StudioFormCard";
@@ -41,23 +39,33 @@ export const StudioBuildStatus = ({
 	onMinorChangeFn,
 	onSuffixChangeFn,
 }: StudioBuildStatusProps) => {
-	const translator = useTranslator();
 	const requestedVersion = canBuild ? formatVersionFn(version) : "…";
-	let title = `${translator.textFn(stale ? "Build current project" : "Build")} v${requestedVersion}`;
+	let title = `${stale ? "Build current project" : "Build"} v${requestedVersion}`;
 	let description: ReactNode = (
-		<Mx label={stale ? "Build stale description" : "Build ready description"} />
+		<Markdown>
+			{stale
+				? "Your project has moved on. **Build again** to bring the game up to date."
+				: "Bring your project to life. We’ll check it over and turn it into a game you can **play and share**."}
+		</Markdown>
 	);
-	if (result !== undefined) description = <Mx label="Build completed description" />;
+	if (result !== undefined)
+		description = (
+			<Markdown>
+				{"Your game is ready. Take it for a spin or send it out into the world."}
+			</Markdown>
+		);
 	let icon = PackageCheck;
 	if (!pending && buildFailure?.type === "validation") {
-		title = translator.textFn("Build blocked by validation");
-		description = <Mx label="Build validation blocked description" />;
+		title = "Build blocked by validation";
+		description = (
+			<Markdown>
+				{"Something needs fixing. Check the **errors below**, then give it another go."}
+			</Markdown>
+		);
 		icon = TriangleAlert;
 	} else if (!pending && buildFailure?.type === "operational") {
-		title = translator.textFn("Build failed");
-		description =
-			buildFailure.detail ??
-			translator.textFn("The build hit a snag. Reset and give it another go.");
+		title = "Build failed";
+		description = buildFailure.detail ?? "The build hit a snag. Reset and give it another go.";
 		icon = TriangleAlert;
 	}
 
@@ -97,7 +105,7 @@ export const StudioBuildStatus = ({
 										data-ui="StudioBuildVersion"
 									>
 										<StudioNumberControl
-											label={translator.textFn("Major")}
+											label="Major"
 											min={0}
 											max={Number.MAX_SAFE_INTEGER}
 											value={version.major}
@@ -105,7 +113,7 @@ export const StudioBuildStatus = ({
 										/>
 										<span className="pb-2">.</span>
 										<StudioNumberControl
-											label={translator.textFn("Minor")}
+											label="Minor"
 											min={0}
 											max={Number.MAX_SAFE_INTEGER}
 											value={version.minor}
@@ -113,9 +121,9 @@ export const StudioBuildStatus = ({
 										/>
 										<span className="pb-2">-</span>
 										<StudioTextControl
-											label={translator.textFn("Suffix")}
+											label="Suffix"
 											required={false}
-											placeholder={translator.textFn("Optional")}
+											placeholder="Optional"
 											value={version.suffix ?? ""}
 											onChangeFn={onSuffixChangeFn}
 										/>
@@ -137,7 +145,7 @@ export const StudioBuildStatus = ({
 									) : (
 										<PackageCheck className="size-4" />
 									)}
-									<Tx label="Build" />
+									Build
 								</PrimaryButton>
 							</>
 						)}

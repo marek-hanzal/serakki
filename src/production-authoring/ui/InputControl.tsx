@@ -1,4 +1,5 @@
-import { useTranslator } from "~/translation/ui/useTranslator";
+import { Markdown } from "~/ui/ui/Markdown";
+
 import type { InputSchema as LineInputSchema } from "~/production-input/schema/InputSchema";
 import type { MaterialSchema } from "~/production-input/schema/MaterialSchema";
 import type { UnitsSchema } from "~/production-input/schema/UnitsSchema";
@@ -11,7 +12,6 @@ import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import { useStudioProject } from "~/authoring-session/ui/useStudioProject";
 import type { StudioFormValidationIssue } from "~/studio-control/type/StudioFormValidationIssue";
 import { readStudioFormValidationErrorFn } from "~/studio-control/fn/readStudioFormValidationErrorFn";
-import { Mx } from "~/translation/ui/Mx";
 
 const hasUnitsFn = (item: ItemSchema.Type) => item.units !== undefined;
 
@@ -24,7 +24,6 @@ const UnitsSelfUnitCostControl = ({
 	readonly input: UnitsSchema.Type;
 	readonly onChangeFn: (input: UnitsSchema.Type) => void;
 }) => {
-	const translator = useTranslator();
 	const units = input.units;
 	return (
 		<div
@@ -32,9 +31,15 @@ const UnitsSelfUnitCostControl = ({
 			data-ui="StudioInputUnitCost"
 		>
 			<StudioNumberControl
-				description={<Mx label="Self unit cost help" />}
+				description={
+					<Markdown>
+						{
+							"Units spent from this item when the action or production starts.\n\nThe item stays in place until its Units run out. Then it ends and may run one weighted line from Units.\n"
+						}
+					</Markdown>
+				}
 				error={error}
-				label={translator.textFn("Unit cost")}
+				label="Unit cost"
 				value={units.cost}
 				min={1}
 				onChangeFn={(cost) =>
@@ -60,13 +65,18 @@ const MaterialInputControl = ({
 	readonly issues: ReadonlyArray<StudioFormValidationIssue>;
 	readonly onChangeFn: (input: MaterialSchema.Type) => void;
 }) => {
-	const translator = useTranslator();
 	return (
 		<div className="grid gap-3">
 			<SelectorControl
-				description={<Mx label="Material required item help" />}
+				description={
+					<Markdown>
+						{
+							"The item delivered into this input.\n\nProduction waits for **Minimum**, then takes up to **Maximum**. **Consume** removes them when production finishes; **Reserve** returns them afterward.\n"
+						}
+					</Markdown>
+				}
 				error={readStudioFormValidationErrorFn(issues, "query", "selector")}
-				label={translator.textFn("Required item")}
+				label="Required item"
 				value={input.query.selector}
 				onChangeFn={(selector) =>
 					onChangeFn({
@@ -82,8 +92,14 @@ const MaterialInputControl = ({
 				<div className="grid min-w-0 grid-cols-2 gap-3">
 					<StudioNumberControl
 						error={readStudioFormValidationErrorFn(issues, "quantity", "min")}
-						description={<Mx label="Material minimum quantity help" />}
-						label={translator.textFn("Minimum")}
+						description={
+							<Markdown>
+								{
+									"Fewest matching items needed before the line may start.\n\nSet **0** to allow a run without this material. The run may take up to **Maximum**, or all available matches when Maximum is empty.\n"
+								}
+							</Markdown>
+						}
+						label="Minimum"
 						min={0}
 						value={input.quantity.min}
 						onChangeFn={(min) =>
@@ -102,8 +118,14 @@ const MaterialInputControl = ({
 					/>
 					<StudioNumberControl
 						error={readStudioFormValidationErrorFn(issues, "quantity", "max")}
-						description={<Mx label="Material maximum quantity help" />}
-						label={translator.textFn("Maximum")}
+						description={
+							<Markdown>
+								{
+									"Most items one run may consume or reserve.\n\nLeave empty to collect every available matching item. Material is selected once for each run; items appearing during delivery wait for the next run.\n"
+								}
+							</Markdown>
+						}
+						label="Maximum"
 						required={false}
 						min={0}
 						value={input.quantity.max ?? Number.NaN}
@@ -147,7 +169,7 @@ const UnitsTargetUnitCostControl = ({
 	readonly onChangeFn: (input: UnitsSchema.Type) => void;
 }) => {
 	const project = useStudioProject();
-	const translator = useTranslator();
+
 	const units = input.units;
 	const selectedItem = project.config.itemById.get(input.query.selector.itemUid);
 	const selectedItemUnitAmount = selectedItem?.units?.amount;
@@ -159,8 +181,14 @@ const UnitsTargetUnitCostControl = ({
 			data-ui="StudioInputUnitCost"
 		>
 			<SelectorControl
-				description={<Mx label="Target unit cost help" />}
-				emptyLabel={translator.textFn("No item with Units enabled matches this search.")}
+				description={
+					<Markdown>
+						{
+							"Choose a Board item that pays the Unit cost.\n\n- **Selected item:** which kind may pay.\n- **Board distance:** how far away Serakki may look.\n- **Cost:** Units removed each time the action or job starts.\n\nThe payer stays in place. At zero Units, it depletes normally.\n"
+						}
+					</Markdown>
+				}
+				emptyLabel="No item with Units enabled matches this search."
 				error={match({
 					targetMissingUnits,
 					itemUid: input.query.selector.itemUid,
@@ -170,18 +198,18 @@ const UnitsTargetUnitCostControl = ({
 						{
 							targetMissingUnits: true,
 						},
-						() => translator.textFn("Selected target must have Units enabled."),
+						() => "Selected target must have Units enabled.",
 					)
 					.with(
 						{
 							itemUid: "",
 							selectedItemError: P.string,
 						},
-						() => translator.textFn("Select an item with Units enabled."),
+						() => "Select an item with Units enabled.",
 					)
 					.otherwise(() => selectedItemError)}
 				includeItemFn={hasUnitsFn}
-				label={translator.textFn("Unit cost")}
+				label="Unit cost"
 				value={input.query.selector}
 				onChangeFn={(selector) => {
 					const selectedUnitAmount = project.config.itemById.get(selector.itemUid)?.units
@@ -206,7 +234,7 @@ const UnitsTargetUnitCostControl = ({
 				<StudioNumberControl
 					disabled={selectedItemUnitAmount === undefined}
 					error={readStudioFormValidationErrorFn(issues, "units", "cost")}
-					label={translator.textFn("Cost")}
+					label="Cost"
 					value={units.cost}
 					max={selectedItemUnitAmount}
 					min={1}
@@ -250,8 +278,6 @@ export const InputControl = ({
 	readonly onChangeFn: (input: LineInputSchema.Type) => void;
 	readonly selfUnitsEnabled: boolean;
 }) => {
-	const translator = useTranslator();
-
 	return (
 		<article className="grid gap-4">
 			{match(input)
@@ -283,9 +309,7 @@ export const InputControl = ({
 							<UnitsSelfUnitCostControl
 								error={
 									!selfUnitsEnabled
-										? translator.textFn(
-												"Enable Units on this item before selecting Self.",
-											)
+										? "Enable Units on this item before selecting Self."
 										: (readStudioFormValidationErrorFn(
 												issues,
 												"units",

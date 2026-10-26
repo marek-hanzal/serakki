@@ -1,3 +1,4 @@
+import { Markdown } from "~/ui/ui/Markdown";
 import { formatForDisplay } from "@tanstack/react-hotkeys";
 import { FileQuestion, Pencil } from "lucide-react";
 import type { PropsWithChildren, ReactNode } from "react";
@@ -10,9 +11,6 @@ import { StudioSectionPage } from "~/authoring-shell/ui/StudioSectionPage";
 import { useStudioEntry } from "~/studio-entry/ui/useStudioEntry";
 import { useStudioVisualDetailController } from "~/resource-authoring/ui/useStudioVisualDetailController";
 import { ItemHeaderTitle } from "~/item-authoring/ui/ItemHeaderTitle";
-import { Mx } from "~/translation/ui/Mx";
-import { Tx } from "~/translation/ui/Tx";
-import { useTranslator } from "~/translation/ui/useTranslator";
 import { sectionLinkClassName } from "~/ui/constant/sectionLinkClassName";
 import { PrimaryButtonLink } from "~/ui/ui/PrimaryButtonLink";
 import { LinkButtonLink } from "~/ui/ui/LinkButtonLink";
@@ -40,7 +38,6 @@ export const StudioVisualDetail = ({
 	type,
 }: PropsWithChildren<StudioVisualDetail.Props>) => {
 	const studioEntry = useStudioEntry();
-	const translator = useTranslator();
 	const { projectId, resource, canEdit, editActionRef, sections } =
 		useStudioVisualDetailController({
 			filter,
@@ -74,18 +71,14 @@ export const StudioVisualDetail = ({
 				<Status
 					dataUi={type === "artwork" ? "StudioArtworkNotFound" : "StudioImageNotFound"}
 					description={
-						<Mx
-							label={
-								type === "artwork"
-									? "Artwork missing description"
-									: "Image missing description"
-							}
-						/>
+						<Markdown>
+							{type === "artwork"
+								? "This Artwork is not present in the project. Return to Artwork and choose an available entry."
+								: "This Image is not present in the project. Return to Images and choose an available entry."}
+						</Markdown>
 					}
 					icon={FileQuestion}
-					title={translator.textFn(
-						type === "artwork" ? "Artwork not found" : "Image not found",
-					)}
+					title={type === "artwork" ? "Artwork not found" : "Image not found"}
 				/>
 			</StudioSectionPage>
 		);
@@ -125,7 +118,7 @@ export const StudioVisualDetail = ({
 							className="h-10 min-h-10 gap-2 px-3 py-2 text-sm"
 						>
 							<Pencil className="size-4" />
-							<Tx label="Edit" />
+							Edit
 						</PrimaryButtonLink>
 					}
 				/>
@@ -137,7 +130,7 @@ export const StudioVisualDetail = ({
 						help={<StudioPageHelp {...help} />}
 					>
 						{sections.map((section) => {
-							const label = translator.textFn(section.label);
+							const label = section.label;
 							return (
 								<Tooltip
 									key={section.id}

@@ -1,9 +1,10 @@
+import { Markdown } from "~/ui/ui/Markdown";
 import { useStudioEntry } from "~/studio-entry/ui/useStudioEntry";
 import { StudioPageHelp } from "~/authoring-shell/ui/StudioPageHelp";
 import { formatForDisplay } from "@tanstack/react-hotkeys";
 import { StudioSectionBar } from "~/authoring-shell/ui/StudioSectionBar";
 import { StudioSectionShortcutNavigation } from "~/authoring-shell/ui/StudioSectionShortcutNavigation";
-import { Mx } from "~/translation/ui/Mx";
+
 import { ArrowDownAZ, NotebookPen, PackageOpen, Plus, SearchX } from "lucide-react";
 import { useCallback, useMemo } from "react";
 import { StudioVirtualCollection } from "~/studio-control/ui/StudioVirtualCollection";
@@ -20,7 +21,7 @@ import { StudioItemThumbnail } from "~/authoring-form/ui/StudioItemThumbnail";
 import { ArtworkCardLink } from "~/ui/ui/ArtworkCardLink";
 import { Status } from "~/ui/ui/Status";
 import { SearchInput } from "~/ui/ui/SearchInput";
-import { useTranslator } from "~/translation/ui/useTranslator";
+
 import { Tooltip } from "~/ui/ui/Tooltip";
 
 const readItemKeyFn = (item: ItemSchema.Type) => item.uid;
@@ -46,7 +47,7 @@ export const List = ({
 	const project = useStudioProject();
 	const search = useStudioProjectSearch();
 	const exit = useStudioShellExit();
-	const translator = useTranslator();
+
 	const notes = useProjectNotes(project.projectId);
 	const notedItemUids = useMemo(
 		() => new Set(notes.notes.flatMap((note) => note.itemUids)),
@@ -57,13 +58,13 @@ export const List = ({
 	const itemViewOptions = [
 		{
 			icon: ArrowDownAZ,
-			label: translator.textFn("Name"),
+			label: "Name",
 			value: "name",
 			shortcut: "a",
 		},
 		{
 			icon: NotebookPen,
-			label: translator.textFn("With note"),
+			label: "With note",
 			value: "with-note",
 			shortcut: "w",
 		},
@@ -112,7 +113,7 @@ export const List = ({
 				label={item.title}
 				corner={
 					notedItemUids.has(item.uid) ? (
-						<span title={translator.textFn("Notes")}>
+						<span title="Notes">
 							<NotebookPen className="size-5 text-accent" />
 						</span>
 					) : undefined
@@ -129,12 +130,11 @@ export const List = ({
 			studioEntry,
 			project.projectId,
 			notedItemUids,
-			translator,
 		],
 	);
 	const newItemMenu = (
 		<Tooltip
-			content={`${translator.textFn("New item")} · ${formatForDisplay({
+			content={`New item · ${formatForDisplay({
 				key: "n",
 			})}`}
 			placement="bottom"
@@ -147,7 +147,7 @@ export const List = ({
 				variant="primary"
 			>
 				<Plus className="size-4" />
-				{translator.textFn("New item")}
+				New item
 			</CreateItemLink>
 		</Tooltip>
 	);
@@ -165,7 +165,7 @@ export const List = ({
 						value={inputQuery ?? query}
 						containerClassName="min-w-64 flex-1"
 						className="h-10 min-h-10 w-full rounded-lg border border-control-border bg-[var(--ak-studio-background)] px-3 text-sm text-foreground outline-none placeholder:text-muted"
-						placeholder={`${translator.textFn("Search items…")} (${filteredItems.length})`}
+						placeholder={`Search items… (${filteredItems.length})`}
 						onValueChangeFn={onQueryChangeFn}
 					/>
 					{empty ? null : newItemMenu}
@@ -175,8 +175,14 @@ export const List = ({
 				<StudioSectionBar
 					help={
 						<StudioPageHelp
-							title={translator.textFn("Items")}
-							content={<Mx label="Item list help" />}
+							title="Items"
+							content={
+								<Markdown>
+									{
+										"Browse saved items by title or ID. Cards show artwork and linked Notes.\n\nItems are ordered by **Name**. **With note** combines with search.\n\n**New item** opens an unsaved draft. Creating from Artwork fills its first title and artwork for you.\n"
+									}
+								</Markdown>
+							}
 						/>
 					}
 				>
@@ -199,26 +205,22 @@ export const List = ({
 					<Status
 						dataUi="ItemsEmpty"
 						icon={PackageOpen}
-						title={translator.textFn("No items yet")}
-						description={translator.textFn(
-							"Create the first item to start authoring this game.",
-						)}
+						title="No items yet"
+						description="Create the first item to start authoring this game."
 						size="large"
 						variant="flat"
 						action={newItemMenu}
 					/>
 				) : null}
 				{view === "with-note" && notes.loading ? (
-					<p className="text-sm text-muted">{translator.textFn("Loading notes…")}</p>
+					<p className="text-sm text-muted">Loading notes…</p>
 				) : null}
 				{!empty && filteredItems.length === 0 && (view !== "with-note" || notes.loaded) ? (
 					<Status
 						dataUi="StudioItemSearchEmpty"
 						icon={SearchX}
-						title={translator.textFn("No matching items")}
-						description={translator.textFn(
-							"Try a different search or change the active filters.",
-						)}
+						title="No matching items"
+						description="Try another search or change the **active filters**."
 						size="large"
 						variant="flat"
 					/>

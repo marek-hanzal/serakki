@@ -24,8 +24,6 @@ import { StudioTextControl } from "~/studio-control/ui/StudioTextControl";
 import { readGameResourceUsagesFn } from "~/game-config-resource/fn/readGameResourceUsagesFn";
 
 import { SfxEventPresentation } from "~/sfx-authoring/constant/SfxEventPresentation";
-import { Tx } from "~/translation/ui/Tx";
-import { useTranslator } from "~/translation/ui/useTranslator";
 import { formatByteSizeFn } from "~/ui/fn/formatByteSizeFn";
 import { sectionLinkClassName } from "~/ui/constant/sectionLinkClassName";
 import { Button } from "~/ui/ui/Button";
@@ -77,7 +75,6 @@ const StudioAudioResourceUsage = ({
 	readonly asFact?: boolean;
 }) => {
 	const project = useStudioProject();
-	const translator = useTranslator();
 	const usages = readGameResourceUsagesFn(project.config).filter(
 		(usage) => usage.resourceUid === resourceUid,
 	);
@@ -94,20 +91,16 @@ const StudioAudioResourceUsage = ({
 					resourceType: "sfx",
 				},
 				(usage) =>
-					translator.textFn(
-						SfxEventPresentation.find(({ event }) => event === usage.roleLabel)
-							?.label ?? usage.roleLabel,
-					),
+					SfxEventPresentation.find(({ event }) => event === usage.roleLabel)?.label ??
+					usage.roleLabel,
 			)
-			.otherwise(() => translator.textFn("Playlist")),
+			.otherwise(() => "Playlist"),
 	);
 	if (asFact)
 		return (
 			<Fact
-				label={translator.textFn("Usage")}
-				value={
-					usageLabels.length === 0 ? translator.textFn("Unused") : usageLabels.join(", ")
-				}
+				label="Usage"
+				value={usageLabels.length === 0 ? "Unused" : usageLabels.join(", ")}
 			/>
 		);
 	return (
@@ -115,11 +108,9 @@ const StudioAudioResourceUsage = ({
 			data-ui="StudioAudioResourceUsage"
 			className="grid gap-3"
 		>
-			<StudioFormSectionDivider title={translator.textFn("Usage")} />
+			<StudioFormSectionDivider title="Usage" />
 			{usages.length === 0 ? (
-				<p className="text-sm text-muted">
-					<Tx label="Unused" />
-				</p>
+				<p className="text-sm text-muted">Unused</p>
 			) : (
 				<ul className="ak-list grid">
 					{usages.map((usage, index) => (
@@ -146,7 +137,6 @@ const StudioAudioResourceEdit = ({
 	const studioEntry = useStudioEntry();
 
 	const project = useStudioProject();
-	const translator = useTranslator();
 	const controller = useStudioResourceMetadataEditController({
 		resource,
 		type,
@@ -172,7 +162,7 @@ const StudioAudioResourceEdit = ({
 				<Status
 					dataUi="StudioAudioResourceNotFound"
 					icon={FileQuestion}
-					title={translator.textFn("Audio not found")}
+					title="Audio not found"
 				/>
 			</StudioSectionPage>
 		);
@@ -209,7 +199,7 @@ const StudioAudioResourceEdit = ({
 				{controller.missing ? <StudioDraftUnavailableNotice /> : null}
 				<StudioTextControl
 					name="title"
-					label={translator.textFn("Name")}
+					label="Name"
 					value={controller.title}
 					onChangeFn={controller.setTitleFn}
 					error={controller.titleError}
@@ -227,7 +217,6 @@ const StudioAudioResourceDelete = ({
 	readonly type: "music" | "sfx";
 }) => {
 	const project = useStudioProject();
-	const translator = useTranslator();
 	const assigned = readGameResourceUsagesFn(project.config).some(
 		(usage) => usage.resourceUid === resource.uid,
 	);
@@ -240,27 +229,25 @@ const StudioAudioResourceDelete = ({
 			data-ui="StudioAudioResourceDelete"
 			className="grid gap-6"
 		>
-			<StudioFormSectionDivider title={translator.textFn("Delete audio")} />
+			<StudioFormSectionDivider title="Delete audio" />
 			<Status
 				dataUi="StudioAudioDeleteState"
 				size="large"
 				variant="flat"
 				icon={assigned ? ShieldAlert : ShieldCheck}
-				title={translator.textFn(
-					assigned ? "This audio is still in use" : "This audio can be deleted",
-				)}
-				description={translator.textFn(
+				title={assigned ? "This audio is still in use" : "This audio can be deleted"}
+				description={
 					assigned
 						? "Deleting this audio also removes the assignments listed below."
-						: "This audio is unused. Deleting it removes its file and metadata.",
-				)}
+						: "This audio is unused. Deleting it removes its file and metadata."
+				}
 				action={
 					<DangerButton
 						data-action={assigned ? "force delete audio" : "delete audio"}
 						data-ui="StudioAudioDeleteOpen"
 						onClick={controller.openFn}
 					>
-						{translator.textFn(assigned ? "Force delete…" : "Delete")}
+						{assigned ? "Force delete…" : "Delete"}
 					</DangerButton>
 				}
 			/>
@@ -272,11 +259,10 @@ const StudioAudioResourceDelete = ({
 						className="grid w-full max-w-2xl gap-4 rounded-2xl border border-line-strong bg-modal p-6 text-foreground shadow-2xl"
 					>
 						<h2 className="text-lg font-semibold">
-							{translator.textFn(assigned ? "Force delete audio?" : "Delete audio?")}
+							{assigned ? "Force delete audio?" : "Delete audio?"}
 						</h2>
 						<p className="text-sm leading-6 text-muted">
-							<Tx label="Delete" />{" "}
-							<strong className="text-foreground">{resource.title}</strong>
+							Delete <strong className="text-foreground">{resource.title}</strong>
 						</p>
 						{assigned ? (
 							<div className="max-h-52 overflow-y-auto overscroll-contain">
@@ -284,7 +270,8 @@ const StudioAudioResourceDelete = ({
 							</div>
 						) : null}
 						<p className="rounded-lg border border-error-border bg-error-surface p-3 text-sm leading-6 text-error-foreground">
-							<Tx label="Deleting audio removes its file, metadata and assignments. This cannot be undone." />
+							Deleting audio removes its file, metadata and assignments. This cannot
+							be undone.
 						</p>
 						{controller.error === undefined ? null : (
 							<p className="text-sm text-error-foreground">
@@ -301,7 +288,7 @@ const StudioAudioResourceDelete = ({
 								onClick={controller.cancelFn}
 							>
 								<X className="size-4" />
-								<Tx label="Cancel" />
+								Cancel
 							</LinkButton>
 							<Button
 								data-action={
@@ -316,7 +303,7 @@ const StudioAudioResourceDelete = ({
 								onClick={() => void controller.confirmFn()}
 							>
 								<Trash2 className="size-4" />
-								{translator.textFn(assigned ? "Force delete" : "Delete")}
+								{assigned ? "Force delete" : "Delete"}
 							</Button>
 						</div>
 					</div>
@@ -333,7 +320,6 @@ export const StudioAudioResourceDetail = ({
 	section,
 }: useStudioAudioResourceDetailController.Props) => {
 	const studioEntry = useStudioEntry();
-	const translator = useTranslator();
 	const { projectId, resource, retainedResource, editActionRef, to, sections } =
 		useStudioAudioResourceDetailController({
 			resourceUid,
@@ -385,7 +371,7 @@ export const StudioAudioResourceDetail = ({
 								className="h-10 min-h-10 gap-2 px-3 py-2 text-sm"
 							>
 								<Pencil className="size-4" />
-								<Tx label="Edit" />
+								Edit
 							</PrimaryButtonLink>
 						)
 					}
@@ -405,7 +391,7 @@ export const StudioAudioResourceDetail = ({
 						{sections.map((tab) => (
 							<Tooltip
 								key={tab.id}
-								content={`${translator.textFn(tab.label)} · ${formatForDisplay({
+								content={`${tab.label} · ${formatForDisplay({
 									key: tab.shortcut,
 								})}`}
 								placement="bottom"
@@ -428,7 +414,7 @@ export const StudioAudioResourceDetail = ({
 									}}
 								>
 									<ShortcutLabel
-										label={translator.textFn(tab.label)}
+										label={tab.label}
 										shortcut={tab.shortcut}
 									/>
 								</LinkButtonLink>
@@ -450,7 +436,7 @@ export const StudioAudioResourceDetail = ({
 						<Status
 							dataUi="StudioAudioResourceNotFound"
 							icon={FileQuestion}
-							title={translator.textFn("Audio not found")}
+							title="Audio not found"
 						/>
 					),
 				)
@@ -477,9 +463,7 @@ export const StudioAudioResourceDetail = ({
 							className="grid min-w-0 gap-[var(--ak-viewport-gap)]"
 						>
 							<StudioFormSectionDivider
-								title={translator.textFn(
-									type === "music" ? "Music details" : "SFX details",
-								)}
+								title={type === "music" ? "Music details" : "SFX details"}
 							/>
 							<div className="grid grid-cols-2 items-start gap-[var(--ak-viewport-gap)]">
 								<section
@@ -487,9 +471,7 @@ export const StudioAudioResourceDetail = ({
 									data-ui="StudioAudioResourceMetadata"
 								>
 									<StudioFormSectionDivider
-										title={translator.textFn(
-											type === "music" ? "Music" : "SFX",
-										)}
+										title={type === "music" ? "Music" : "SFX"}
 										action={
 											<LinkButtonLink
 												data-action={`edit ${type} ${resourceUid}`}
@@ -503,18 +485,18 @@ export const StudioAudioResourceDetail = ({
 												}}
 											>
 												<Pencil className="size-4" />
-												<Tx label="Edit" />
+												Edit
 											</LinkButtonLink>
 										}
 									/>
 									<StudioRootCard dataUi="StudioAudioResourceMetadataCard">
 										<FactList>
 											<Fact
-												label={translator.textFn("Name")}
+												label="Name"
 												value={resource.title}
 											/>
 											<Fact
-												label={translator.textFn("Size")}
+												label="Size"
 												value={formatByteSizeFn(resource.size)}
 											/>
 											<Fact

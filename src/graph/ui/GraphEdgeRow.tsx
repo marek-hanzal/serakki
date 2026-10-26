@@ -10,7 +10,6 @@ import { DetailFact } from "~/item-authoring/ui/DetailFact";
 import { DetailFacts } from "~/item-authoring/ui/DetailFacts";
 import { RulesDetail } from "~/item-authoring/ui/RulesDetail";
 import { QueryDetail } from "~/item-authoring/ui/QueryDetail";
-import { useTranslator } from "~/translation/ui/useTranslator";
 import { formatDurationFn } from "~/ui/fn/formatDurationFn";
 
 const KindLabels = {
@@ -44,7 +43,6 @@ const GraphOperationDetails = ({
 	readonly operation: GraphOperation;
 	readonly nodes: readonly GraphNode[];
 }) => {
-	const translator = useTranslator();
 	return match(operation)
 		.with(
 			{
@@ -53,36 +51,36 @@ const GraphOperationDetails = ({
 			(operation) => (
 				<DetailFacts columns={3}>
 					<DetailFact
-						label={translator.textFn("Line duration")}
+						label="Line duration"
 						value={formatDurationFn(operation.data.runtimeMs)}
 					/>
 					<DetailFact
-						label={translator.textFn("Trigger")}
+						label="Trigger"
 						value={operation.data.trigger}
 					/>
 					{operation.data.terminationCause === undefined ? null : (
 						<DetailFact
-							label={translator.textFn("Termination cause")}
+							label="Termination cause"
 							value={operation.data.terminationCause}
 						/>
 					)}
 					{operation.data.trigger !== "manual" ? (
 						<DetailFact
-							label={translator.textFn("Weight")}
+							label="Weight"
 							value={operation.data.weight}
 						/>
 					) : null}
 					<DetailFact
-						label={translator.textFn("Default")}
-						value={translator.textFn(operation.data.default ? "Yes" : "No")}
+						label="Default"
+						value={operation.data.default ? "Yes" : "No"}
 					/>
 					<DetailFact
-						label={translator.textFn("Availability")}
-						value={translator.textFn(operation.data.enable ? "Enabled" : "Disabled")}
+						label="Availability"
+						value={operation.data.enable ? "Enabled" : "Disabled"}
 					/>
 					<DetailFact
-						label={translator.textFn("Visibility")}
-						value={translator.textFn(operation.data.show ? "Visible" : "Hidden")}
+						label="Visibility"
+						value={operation.data.show ? "Visible" : "Hidden"}
 					/>
 				</DetailFacts>
 			),
@@ -99,9 +97,7 @@ const GraphOperationDetails = ({
 					>
 						<div>
 							<dt className="mb-1 text-muted">
-								{translator.textFn(
-									operation.data.action === "space" ? "Receiver" : "Source",
-								)}
+								{operation.data.action === "space" ? "Receiver" : "Source"}
 							</dt>
 							<dd>
 								<GraphNodeReference
@@ -118,17 +114,11 @@ const GraphOperationDetails = ({
 								(merge) => (
 									<>
 										<div>
-											<dt className="mb-1 text-muted">
-												{translator.textFn("Incoming item")}
-											</dt>
-											<dd>
-												{translator.textFn("Any transported incoming item")}
-											</dd>
+											<dt className="mb-1 text-muted">Incoming item</dt>
+											<dd>Any transported incoming item</dd>
 										</div>
 										<div>
-											<dt className="mb-1 text-muted">
-												{translator.textFn("Destination")}
-											</dt>
+											<dt className="mb-1 text-muted">Destination</dt>
 											<dd>
 												<GraphNodeReference
 													id={readGraphSpaceDestinationIdFn(merge.space)}
@@ -144,9 +134,7 @@ const GraphOperationDetails = ({
 								},
 								(merge) => (
 									<div>
-										<dt className="mb-1 text-muted">
-											{translator.textFn("Target")}
-										</dt>
+										<dt className="mb-1 text-muted">Target</dt>
 										<dd>
 											<GraphNodeReference
 												id={`item:${merge.target.itemUid}`}
@@ -167,9 +155,7 @@ const GraphOperationDetails = ({
 								},
 								(merge) => (
 									<div>
-										<dt className="mb-1 text-muted">
-											{translator.textFn("Replacement")}
-										</dt>
+										<dt className="mb-1 text-muted">Replacement</dt>
 										<dd>
 											<GraphNodeReference
 												id={`item:${merge.result}`}
@@ -191,30 +177,30 @@ const GraphOperationDetails = ({
 					</dl>
 					<DetailFacts>
 						<DetailFact
-							label={translator.textFn("Source action")}
-							value={translator.textFn(
+							label="Dragged item"
+							value={
 								{
 									use: "Use",
 									consume: "Consume",
 									spend: "Spend one unit",
 									space: "Transport incoming item",
-								}[operation.data.action],
-							)}
+								}[operation.data.action]
+							}
 						/>
 						<DetailFact
-							label={translator.textFn(
+							label={
 								operation.data.action === "space"
 									? "Receiver effect"
-									: "Target effect",
-							)}
-							value={translator.textFn(
+									: "Target item"
+							}
+							value={
 								{
 									keep: "Keep",
 									remove: "Remove",
 									replace: "Replace",
 									spend: "Spend one unit",
-								}[operation.data.effect],
-							)}
+								}[operation.data.effect]
+							}
 						/>
 					</DetailFacts>
 				</div>
@@ -227,12 +213,12 @@ const GraphOperationDetails = ({
 			(operation) => (
 				<DetailFacts columns={3}>
 					<DetailFact
-						label={translator.textFn("Lifetime")}
+						label="Lifetime"
 						value={formatDurationFn(operation.data.durationMs)}
 					/>
 					<DetailFact
-						label={translator.textFn("Timer")}
-						value={translator.textFn(operation.data.enable ? "Enabled" : "Disabled")}
+						label="Timer"
+						value={operation.data.enable ? "Enabled" : "Disabled"}
 					/>
 				</DetailFacts>
 			),
@@ -244,7 +230,7 @@ const GraphOperationDetails = ({
 			(operation) => (
 				<DetailFacts columns={3}>
 					<DetailFact
-						label={translator.textFn("Interval")}
+						label="Interval"
 						value={formatDurationFn(operation.data.intervalMs)}
 					/>
 				</DetailFacts>
@@ -257,7 +243,7 @@ const GraphOperationDetails = ({
 			(operation) => (
 				<DetailFacts>
 					<DetailFact
-						label={translator.textFn("Units")}
+						label="Units"
 						value={operation.data.amount}
 					/>
 				</DetailFacts>
@@ -276,7 +262,6 @@ export const GraphEdgeRow = ({
 	readonly nodes: readonly GraphNode[];
 	readonly operation?: GraphOperation;
 }) => {
-	const translator = useTranslator();
 	const annotations = edge.annotations;
 	const table =
 		operation?.kind === "line" || operation?.kind === "merge"
@@ -337,7 +322,7 @@ export const GraphEdgeRow = ({
 					node={nodes.find((node) => node.id === edge.to)}
 				/>
 				<span className="ml-auto text-xs font-semibold text-accent">
-					{translator.textFn(KindLabels[edge.kind])}
+					{KindLabels[edge.kind]}
 				</span>
 			</div>
 			<div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted">
@@ -354,32 +339,23 @@ export const GraphEdgeRow = ({
 					</span>
 				)}
 				{annotations.input?.units === undefined ? null : (
-					<span>
-						{translator.textFn("Unit cost")}: {annotations.input.units.cost}
-					</span>
+					<span>Unit cost: {annotations.input.units.cost}</span>
 				)}
 				{annotations.input?.type !== "materials" ? null : (
-					<span>
-						{translator.textFn(
-							annotations.input.mode === "consume" ? "Consume" : "Reserve",
-						)}
-					</span>
+					<span>{annotations.input.mode === "consume" ? "Consume" : "Reserve"}</span>
 				)}
 				{annotations.setIndex === undefined ? null : (
 					<span>
-						{translator.textFn(
-							annotations.alternative ? "Alternative set" : "Output set",
-						)}{" "}
-						{annotations.setIndex + 1} · {translator.textFn("Weight")}{" "}
-						{annotations.setWeight}
+						{annotations.alternative ? "Alternative set" : "Output set"}{" "}
+						{annotations.setIndex + 1} · Weight {annotations.setWeight}
 					</span>
 				)}
 				{annotations.rollIndex === undefined ? null : (
 					<span>
-						{translator.textFn("Roll")} {annotations.rollIndex + 1} ·{" "}
+						Roll {annotations.rollIndex + 1} ·{" "}
 						{annotations.rollType === "chance"
-							? `${translator.textFn("Chance")} ${(annotations.chance ?? 0) * 100}%`
-							: translator.textFn("Guaranteed")}
+							? `Chance ${(annotations.chance ?? 0) * 100}%`
+							: "Guaranteed"}
 					</span>
 				)}
 				{annotations.position === undefined ? null : (
@@ -393,9 +369,7 @@ export const GraphEdgeRow = ({
 					className="mt-2 text-xs"
 					data-ui="StudioGraphEdgeDetails"
 				>
-					<summary className="cursor-pointer text-muted">
-						{translator.textFn("Details")}
-					</summary>
+					<summary className="cursor-pointer text-muted">Details</summary>
 					<div className="mt-2 grid gap-3">
 						<GraphOperationDetails
 							operation={operation}
@@ -404,7 +378,7 @@ export const GraphEdgeRow = ({
 						{unitPayer === undefined ? null : (
 							<DetailFacts>
 								<DetailFact
-									label={translator.textFn("Unit payer")}
+									label="Unit payer"
 									value={
 										<GraphNodeReference
 											id={unitPayer}
@@ -421,23 +395,23 @@ export const GraphEdgeRow = ({
 							<DetailFacts>
 								{annotations.outcome.space === undefined ? null : (
 									<DetailFact
-										label={translator.textFn("Target space")}
+										label="Target space"
 										value={annotations.outcome.space}
 									/>
 								)}
 								{annotations.outcome.position === undefined ? null : (
 									<DetailFact
-										label={translator.textFn("Drop origin")}
+										label="Drop origin"
 										value={`(${annotations.outcome.position.x}, ${annotations.outcome.position.y})`}
 									/>
 								)}
 								<DetailFact
-									label={translator.textFn("Board placement")}
-									value={translator.textFn(
+									label="Where to place"
+									value={
 										annotations.outcome.placement === "random"
 											? "Random"
-											: "Drop",
-									)}
+											: "Drop"
+									}
 								/>
 							</DetailFacts>
 						) : null}
@@ -447,16 +421,14 @@ export const GraphEdgeRow = ({
 						) : null}
 						{set === undefined || set.rules.length === 0 ? null : (
 							<div>
-								<p className="mb-1 font-semibold">
-									{translator.textFn("Output set")}
-								</p>
+								<p className="mb-1 font-semibold">Output set</p>
 								<RulesDetail rules={set.rules} />
 							</div>
 						)}
 						{annotations.outcome === undefined ||
 						annotations.outcome.rules.length === 0 ? null : (
 							<div>
-								<p className="mb-1 font-semibold">{translator.textFn("Outcome")}</p>
+								<p className="mb-1 font-semibold">Outcome</p>
 								<RulesDetail rules={annotations.outcome.rules} />
 							</div>
 						)}

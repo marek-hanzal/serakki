@@ -1,3 +1,4 @@
+import { Markdown } from "~/ui/ui/Markdown";
 import { createClientOnlyFn } from "@tanstack/react-start";
 import { ListMusic, Save, ShieldCheck, ShieldAlert, Undo2 } from "lucide-react";
 import { useMemo, useState } from "react";
@@ -23,8 +24,6 @@ import { StudioFormSection } from "~/studio-control/ui/StudioFormSection";
 import { StudioTextControl } from "~/studio-control/ui/StudioTextControl";
 import { useStudioDiscardShortcut } from "~/studio-control/ui/useStudioDiscardShortcut";
 import { useStudioSaveShortcut } from "~/studio-control/ui/useStudioSaveShortcut";
-import { Mx } from "~/translation/ui/Mx";
-import { useTranslator } from "~/translation/ui/useTranslator";
 import { readDataUiFn } from "~/ui/fn/readDataUiFn";
 import { DangerButton } from "~/ui/ui/DangerButton";
 import { LinkButton } from "~/ui/ui/LinkButton";
@@ -35,7 +34,6 @@ import { Tooltip } from "~/ui/ui/Tooltip";
 const PlaylistReferenceLink = ({ path }: { readonly path: ReadonlyArray<PropertyKey> }) => {
 	const project = useStudioProject();
 	const studioEntry = useStudioEntry();
-	const translator = useTranslator();
 	const item = typeof path[1] === "string" ? project.config.itemById.get(path[1]) : undefined;
 	if (item === undefined) return null;
 	const suffix = path.slice(2);
@@ -70,15 +68,11 @@ const PlaylistReferenceLink = ({ path }: { readonly path: ReadonlyArray<Property
 			<span className="grid min-w-0 gap-1">
 				<span className="truncate font-semibold">
 					{item.title} ·{" "}
-					{translator.textFn(
-						readSectionsFn("form").find(({ id }) => id === sectionId)?.label ?? "Item",
-					)}
+					{readSectionsFn("form").find(({ id }) => id === sectionId)?.label ?? "Item"}
 				</span>
 				<span className="truncate text-xs text-muted">
-					{line?.title ?? translator.textFn("Outcome")}
-					{typeof outcomeIndex === "number"
-						? ` · ${translator.textFn("Outcome")} ${outcomeIndex + 1}`
-						: ""}
+					{line?.title ?? "Outcome"}
+					{typeof outcomeIndex === "number" ? ` · Outcome ${outcomeIndex + 1}` : ""}
 				</span>
 			</span>
 		</ButtonLink>
@@ -89,7 +83,6 @@ const PlaylistReferenceLink = ({ path }: { readonly path: ReadonlyArray<Property
 export const StudioPlaylistForm = createClientOnlyFn(
 	(props: useStudioPlaylistFormController.Props) => {
 		const project = useStudioProject();
-		const translator = useTranslator();
 		const navigation = useStudioShellNavigation();
 		const controller = useStudioPlaylistFormController(props);
 		const audio = useStudioAudioResourceManagerController({
@@ -173,16 +166,20 @@ export const StudioPlaylistForm = createClientOnlyFn(
 						controller={audio}
 						resources={resources}
 						importEnabled={false}
-						emptyDescription={translator.textFn(
-							"Import songs in Music, then return here to select them.",
-						)}
+						emptyDescription="Import songs in Music, then return here to select them."
 						backTo="./playlists"
 						extraError={controller.error}
 						notice={controller.missing ? <StudioDraftUnavailableNotice /> : undefined}
 						help={
 							<StudioPageHelp
-								title={translator.textFn("Playlists")}
-								content={<Mx label="Playlists help" />}
+								title="Playlists"
+								content={
+									<Markdown>
+										{
+											"Give a group of songs a name and save it as a playlist.\n\n- Import songs in **Music**. Playlists select from the existing library.\n- Create a playlist to open **Detail** and enter its name. Return to **Detail** whenever you want to rename it.\n- Use **All**, **Playlist**, or **Unused** and click song rows to add or remove them.\n- **Play** previews a song without changing its selection.\n- **Save** keeps your playlist changes. **Discard** returns to the saved version.\n- Each song can belong to more than one playlist.\n- Open **Delete** to remove a saved playlist. Its songs stay in the Music library.\n- **Music** selects the initial global playlist. **Playlist** outcomes switch the game's background playlist with a smooth crossfade.\n"
+										}
+									</Markdown>
+								}
 							/>
 						}
 						headerActions={
@@ -194,7 +191,7 @@ export const StudioPlaylistForm = createClientOnlyFn(
 									className="inline-flex h-10 items-center gap-1.5 text-sm"
 								>
 									<Undo2 className="size-4" />
-									{translator.textFn("Discard")}
+									Discard
 								</LinkButton>
 								<PrimaryButton
 									data-action="save playlist"
@@ -205,7 +202,7 @@ export const StudioPlaylistForm = createClientOnlyFn(
 									className="h-10 min-h-10 gap-2 px-3 py-2 text-sm"
 								>
 									<Save className="size-4" />
-									{translator.textFn("Save")}
+									Save
 								</PrimaryButton>
 							</>
 						}
@@ -217,22 +214,22 @@ export const StudioPlaylistForm = createClientOnlyFn(
 								value={view}
 								options={[
 									{
-										label: translator.textFn("All"),
+										label: "All",
 										value: "all",
 										shortcut: "a",
 									},
 									{
-										label: translator.textFn("Playlist"),
+										label: "Playlist",
 										value: "playlist",
 										shortcut: "p",
 									},
 									{
-										label: translator.textFn("Unused"),
+										label: "Unused",
 										value: "unused",
 										shortcut: "u",
 									},
 									{
-										label: translator.textFn("Detail"),
+										label: "Detail",
 										value: "detail",
 										shortcut: "i",
 									},
@@ -240,7 +237,7 @@ export const StudioPlaylistForm = createClientOnlyFn(
 										? []
 										: [
 												{
-													label: translator.textFn("Delete"),
+													label: "Delete",
 													value: "delete" as const,
 													shortcut: "d",
 												},
@@ -256,9 +253,7 @@ export const StudioPlaylistForm = createClientOnlyFn(
 							const assigned = selected.has(resource.uid);
 							return (
 								<Tooltip
-									content={translator.textFn(
-										assigned ? "Remove from playlist" : "Add to playlist",
-									)}
+									content={assigned ? "Remove from playlist" : "Add to playlist"}
 									placement="left"
 								>
 									<LinkButton
@@ -288,11 +283,11 @@ export const StudioPlaylistForm = createClientOnlyFn(
 									className="mx-auto grid w-3/4 min-w-0 gap-6"
 									data-ui="StudioPlaylistDetail"
 								>
-									<StudioFormSection title={translator.textFn("Detail")}>
+									<StudioFormSection title="Detail">
 										<StudioFormCard>
 											<StudioTextControl
 												name="playlist-title"
-												label={translator.textFn("Name")}
+												label="Name"
 												autoFocus={controller.isNew}
 												readOnly={disabled}
 												value={controller.value.title}
@@ -312,23 +307,21 @@ export const StudioPlaylistForm = createClientOnlyFn(
 									className="mx-auto grid w-3/4 min-w-0 gap-6"
 									data-ui="StudioPlaylistDelete"
 								>
-									<StudioFormSection title={translator.textFn("Delete playlist")}>
+									<StudioFormSection title="Delete playlist">
 										<Status
 											dataUi="StudioPlaylistDeleteState"
 											size="large"
 											variant="flat"
 											icon={blockers.length > 0 ? ShieldAlert : ShieldCheck}
-											title={translator.textFn(
+											title={
 												blockers.length > 0
 													? "This playlist cannot be deleted yet"
-													: "This playlist can be deleted",
-											)}
+													: "This playlist can be deleted"
+											}
 											description={
 												blockers.length > 0
-													? `${blockers.length} ${translator.textFn(blockers.length === 1 ? "reference must be removed first." : "references must be removed first.")}`
-													: translator.textFn(
-															"The playlist will be removed. Its songs stay in your Music library.",
-														)
+													? `${blockers.length} ${blockers.length === 1 ? "use must be removed first." : "uses must be removed first."}`
+													: "The playlist will be removed. Its songs stay in your Music library."
 											}
 											action={
 												blockers.length > 0 ? undefined : (
@@ -342,7 +335,7 @@ export const StudioPlaylistForm = createClientOnlyFn(
 														}
 														onClick={() => void controller.deleteFn()}
 													>
-														{translator.textFn("Delete")}
+														Delete
 													</DangerButton>
 												)
 											}

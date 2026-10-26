@@ -1,3 +1,4 @@
+import { Markdown } from "~/ui/ui/Markdown";
 import type { ReactNode } from "react";
 import { AuthoredSpaceSchema } from "~/space/schema/AuthoredSpaceSchema";
 import type { ProductionDraft } from "~/production-authoring/type/ProductionDraft";
@@ -20,8 +21,7 @@ import { StudioChoiceControl } from "~/studio-control/ui/StudioChoiceControl";
 import { QuantityControl } from "~/production-authoring/ui/QuantityControl";
 import { RulesControl } from "~/production-authoring/ui/RulesControl";
 import { TemplateSelector } from "~/template-authoring/ui/TemplateSelector";
-import { Mx } from "~/translation/ui/Mx";
-import { useTranslator } from "~/translation/ui/useTranslator";
+
 import { LinkButton } from "~/ui/ui/LinkButton";
 import { SectionEnd } from "~/ui/ui/SectionEnd";
 
@@ -39,17 +39,16 @@ const OutcomeTargetSpaceControl = ({
 > & {
 	readonly description: ReactNode;
 }) => {
-	const translator = useTranslator();
 	const validationIssues = useFormValidationIssues(value);
 	return (
 		<StudioNumberControl
-			label={translator.textFn("Target space")}
+			label="Target space"
 			description={description}
 			required={false}
 			min={0}
 			max={AuthoredSpaceSchema.maxValue ?? undefined}
 			value={value.space ?? Number.NaN}
-			clearLabel={translator.textFn("Clear")}
+			clearLabel="Clear"
 			error={readStudioFormValidationErrorFn(validationIssues, "space")}
 			onChangeFn={(space) => {
 				if (Number.isNaN(space)) {
@@ -75,7 +74,6 @@ const ItemOutcomeFields = ({
 	onChangeFn,
 	value,
 }: OutcomeFieldProps<ProductionDraft.Outcome<ItemOutcomeSchema.Type>>) => {
-	const translator = useTranslator();
 	const validationIssues = useFormValidationIssues(value);
 	const onChangePositionFn = (axis: "x" | "y", coordinate: number) => {
 		if (value.space === undefined || value.placement !== "drop") return;
@@ -100,7 +98,7 @@ const ItemOutcomeFields = ({
 		<>
 			<StudioItemReferenceControl
 				error={readStudioFormValidationErrorFn(validationIssues, "itemUid")}
-				label={translator.textFn("Item")}
+				label="Item"
 				value={value.itemUid}
 				onChangeFn={(itemUid) =>
 					onChangeFn({
@@ -123,7 +121,13 @@ const ItemOutcomeFields = ({
 			<OutcomeTargetSpaceControl
 				value={value}
 				onChangeFn={onChangeFn}
-				description={<Mx label="Item target space help" />}
+				description={
+					<Markdown>
+						{
+							"Leave empty to place output around its origin. Set a world Space from 0 to 9999 to place output on that Board without navigating the player. Local drops use a return portal or the Board's center unless you set a drop origin.\n\nIf the complete output cannot fit, ordinary job completion waits and retries. Terminal discard rules still apply.\n"
+						}
+					</Markdown>
+				}
 			/>
 			{value.space === undefined || value.placement !== "drop" ? null : (
 				<div
@@ -132,11 +136,11 @@ const ItemOutcomeFields = ({
 				>
 					<div className="grid grid-cols-2 gap-x-[var(--ak-panel-padding)]">
 						<StudioNumberControl
-							label={translator.textFn("Drop origin X")}
+							label="Drop origin X"
 							required={value.position !== undefined}
 							min={0}
 							value={value.position?.x ?? Number.NaN}
-							clearLabel={translator.textFn("Clear")}
+							clearLabel="Clear"
 							error={readStudioFormValidationErrorFn(
 								validationIssues,
 								"position",
@@ -145,11 +149,11 @@ const ItemOutcomeFields = ({
 							onChangeFn={(coordinate) => onChangePositionFn("x", coordinate)}
 						/>
 						<StudioNumberControl
-							label={translator.textFn("Drop origin Y")}
+							label="Drop origin Y"
 							required={value.position !== undefined}
 							min={0}
 							value={value.position?.y ?? Number.NaN}
-							clearLabel={translator.textFn("Clear")}
+							clearLabel="Clear"
 							error={readStudioFormValidationErrorFn(
 								validationIssues,
 								"position",
@@ -158,7 +162,11 @@ const ItemOutcomeFields = ({
 							onChangeFn={(coordinate) => onChangePositionFn("y", coordinate)}
 						/>
 					</div>
-					<Mx label="Item drop origin help" />
+					<Markdown>
+						{
+							"Leave both coordinates empty to use a return portal or the target Board's center. Set both X and Y to choose a zero-based drop origin.\n\nSaving checks the target Board's dimensions, never whether the cell is occupied. Items use ordinary nearby placement, including after the target Board changes. Capacity and terminal discard rules still apply.\n"
+						}
+					</Markdown>
 				</div>
 			)}
 		</>
@@ -169,7 +177,6 @@ const SpaceOutcomeFields = ({
 	onChangeFn,
 	value,
 }: OutcomeFieldProps<ProductionDraft.Outcome<SpaceOutcomeSchema.Type>>) => {
-	const translator = useTranslator();
 	const validationIssues = useFormValidationIssues(value);
 	if (value.space === "previous") return null;
 	const onPickRandomSpaceFn = () =>
@@ -194,7 +201,7 @@ const SpaceOutcomeFields = ({
 					className="whitespace-nowrap"
 					onClick={onPickRandomSpaceFn}
 				>
-					{translator.textFn("Pick random space")}
+					Pick random space
 				</LinkButton>
 			}
 		/>
@@ -205,7 +212,6 @@ const MoveOutcomeFields = ({
 	onChangeFn,
 	value,
 }: OutcomeFieldProps<ProductionDraft.Outcome<MoveOutcomeSchema.Type>>) => {
-	const translator = useTranslator();
 	const descriptions = {
 		close: "Choose a cell exactly 1 step away, including diagonals.",
 		"near-close": "Choose a cell 1 or 2 steps away, including diagonals.",
@@ -214,7 +220,7 @@ const MoveOutcomeFields = ({
 	} as const;
 	return (
 		<StudioChoiceControl
-			label={translator.textFn("Move range")}
+			label="Move range"
 			value={value.distance}
 			options={(
 				[
@@ -225,8 +231,8 @@ const MoveOutcomeFields = ({
 				] as const
 			).map((distance) => ({
 				value: distance,
-				label: translator.textFn(BoardDistancePresentation[distance].label),
-				description: <Mx label={descriptions[distance]} />,
+				label: BoardDistancePresentation[distance].label,
+				description: <Markdown>{descriptions[distance]}</Markdown>,
 			}))}
 			onChangeFn={(distance) =>
 				onChangeFn({
@@ -260,7 +266,13 @@ const TemplateOutcomeFields = ({
 			<OutcomeTargetSpaceControl
 				value={value}
 				onChangeFn={onChangeFn}
-				description={<Mx label="Template target space help" />}
+				description={
+					<Markdown>
+						{
+							"Leave empty to replace the outcome origin space. Set a number to replace or create that exact space instead.\n"
+						}
+					</Markdown>
+				}
 			/>
 		</div>
 	);
@@ -271,20 +283,20 @@ const PlaylistOutcomeFields = ({
 	value,
 }: OutcomeFieldProps<ProductionDraft.Outcome<PlaylistOutcomeSchema.Type>>) => {
 	const project = useStudioProject();
-	const translator = useTranslator();
+
 	const validationIssues = useFormValidationIssues(value);
 	return (
 		<StudioSearchCombobox
-			label={translator.textFn("Playlist")}
-			placeholder={translator.textFn("Search playlists…")}
-			emptyLabel={translator.textFn("No matching playlists")}
+			label="Playlist"
+			placeholder="Search playlists…"
+			emptyLabel="No matching playlists"
 			displaySelectedLabel
 			value={value.playlistUid ?? ""}
 			error={readStudioFormValidationErrorFn(validationIssues, "playlistUid")}
 			options={[
 				{
 					id: "",
-					label: translator.textFn("Global playlist"),
+					label: "Global playlist",
 					terms: [
 						"global",
 					],
@@ -386,7 +398,7 @@ export const OutcomeFields = ({
 			initialRuleIndex={initialRuleIndex}
 			initialWhenIndex={initialWhenIndex}
 			rules={value.rules}
-			description={<Mx label="Outcome rules help" />}
+			description={<Markdown>Outcome rules help</Markdown>}
 			allowedTypes={[
 				"enable",
 				"disable",
