@@ -21,10 +21,37 @@
 			"icon": "droxjgcidk1lnnvodlwuog11"
 		},
 		"music": {
-			"playlist": []
+			"playlist": [
+				"r33e6qz6tw7ve4ax5qy0c09a",
+				"kr8raonltrqcvhudezaoiwtr",
+				"cu6w67e586wei4dm6a0pwj9h",
+				"k3whowb594fbtwshrw9c4mx4",
+				"bp0ykvo85zavadjjjkdkiodl"
+			]
 		},
 		"sfx": {
-			"events": {}
+			"events": {
+				"current-space:changed": "ngbb07df7gs9w9ma69itu40b",
+				"job:completed": "y1qjga9zph6pnrcr3mzffp4v",
+				"item:merged": "vl75fu7cnkiv0tmprga9t3cx",
+				"item:placed": "tuijuys1uhuwv04yoswv7c23",
+				"job:started": "ijw32mlemae12vdyp0kz9lo7",
+				"job:aborted": "avaxbsa7uaxoo01y9lfnc4qx",
+				"item:spawned": "elimu23r1lj7128bampftj0s",
+				"item:unit-spent": "ba8yybck1l5zjee9j4i5et9e",
+				"item:input-stored": "uoimkyf8dxad8q4fvjoznz0j",
+				"item:consumed": "uoimkyf8dxad8q4fvjoznz0j",
+				"item:depleted": "l5ofxpvd9lywzbss6q2cb6tq",
+				"item-detail:closed": "jds2ufexkrwsd8d971fr167p",
+				"item-detail:opened": "v84lteiusbdwrd3f14lm94q8",
+				"job-queue:cleared": "avaxbsa7uaxoo01y9lfnc4qx",
+				"item:expired": "huor6bfv03ctq6aj3xs7sudw",
+				"item:discarded": "b681gtair0i22okcvoweaviz",
+				"item:disappeared": "w1v289htioc7lwo96p2rw2gd",
+				"job:queued": "t4ps0gbfy3c4ybc1vkr1ij31",
+				"item:swapped": "hp5epo5hznpiearnat1ufe96",
+				"line-input:autofill-started": "r8j85m4ar8fhx0ialyk6f1u4"
+			}
 		},
 		"templates": [
 			{
@@ -119554,6 +119581,11 @@
 			"title": "Copper-Framed Water Level Gauge"
 		},
 		{
+			"uid": "aqj4rwstt72o95s9z209654v",
+			"type": "sfx",
+			"title": "switch33"
+		},
+		{
 			"uid": "arwhbtnxyh3jljw284s5vqd7",
 			"type": "artwork",
 			"title": "Mossy Root Altar"
@@ -119562,6 +119594,11 @@
 			"uid": "atc69ams58v4ejh30i9qn11i",
 			"type": "artwork",
 			"title": "Cyan Pigment Jar"
+		},
+		{
+			"uid": "avaxbsa7uaxoo01y9lfnc4qx",
+			"type": "sfx",
+			"title": "Aborted/Cleared"
 		},
 		{
 			"uid": "avkutgc6efuqei08cyy2teyg",
@@ -119594,6 +119631,11 @@
 			"title": "Blooming Blossom Sapling"
 		},
 		{
+			"uid": "b681gtair0i22okcvoweaviz",
+			"type": "sfx",
+			"title": "switch21"
+		},
+		{
 			"uid": "b8cpmye8okw92t3rokj5831u",
 			"type": "artwork",
 			"title": "Abstract Colour Sculpture"
@@ -119602,6 +119644,21 @@
 			"uid": "b9e4cwpvf90fllwep386l5t7",
 			"type": "artwork",
 			"title": "Campfire Extinguished"
+		},
+		{
+			"uid": "ba8yybck1l5zjee9j4i5et9e",
+			"type": "sfx",
+			"title": "Unit spent"
+		},
+		{
+			"uid": "bcramkqgajme5cfxk42s434p",
+			"type": "sfx",
+			"title": "switch28"
+		},
+		{
+			"uid": "bd4kctq376n9sif0g2r725ai",
+			"type": "sfx",
+			"title": "switch18"
 		},
 		{
 			"uid": "bfd8c053181esxw3yl87gl1u",
@@ -119652,6 +119709,11 @@
 			"uid": "bntqdxoe4tc4qorxq4dpmqxc",
 			"type": "artwork",
 			"title": "Blooming Root Altar"
+		},
+		{
+			"uid": "bp0ykvo85zavadjjjkdkiodl",
+			"type": "music",
+			"title": "Serakki The Long Road Home 09 B"
 		},
 		{
 			"uid": "bqtwf2ojr27cou4vyd1u72a6",
@@ -119759,6 +119821,11 @@
 			"title": "Stoneworkers Workbench With Stone Slab"
 		},
 		{
+			"uid": "cu6w67e586wei4dm6a0pwj9h",
+			"type": "music",
+			"title": "Serakki Moonlit Grove 02 B"
+		},
+		{
 			"uid": "cvf8umyyv5jtzfzufiq9mknw",
 			"type": "artwork",
 			"title": "Stone Tile with Book Inlay"
@@ -119777,6 +119844,11 @@
 			"uid": "cxd0v15mtd6oedtc4xvgogje",
 			"type": "artwork",
 			"title": "Yellow Pigment Jar"
+		},
+		{
+			"uid": "cy0rrbgwzvu2hshx7r09mtua",
+			"type": "sfx",
+			"title": "switch25"
 		},
 		{
 			"uid": "cyc4o5crm5gpue94yuohlsc5",
@@ -119924,6 +119996,11 @@
 			"title": "Chest Key"
 		},
 		{
+			"uid": "eg3x7avoz2ms3m5w2cdwl60z",
+			"type": "sfx",
+			"title": "rollover2"
+		},
+		{
 			"uid": "egje8n6qu8arwfjc9c5xt80n",
 			"type": "artwork",
 			"title": "Optical Lens Rack"
@@ -119937,6 +120014,11 @@
 			"uid": "el5yw2og1b35uls9dt1whodp",
 			"type": "artwork",
 			"title": "Blue Lens"
+		},
+		{
+			"uid": "elimu23r1lj7128bampftj0s",
+			"type": "sfx",
+			"title": "Item Spawned"
 		},
 		{
 			"uid": "eln5b7aqborv1dpz477b2zoh",
@@ -120064,6 +120146,11 @@
 			"title": "Mossy Drain Grate"
 		},
 		{
+			"uid": "ff2cs148wpexosp4i5awmrq1",
+			"type": "sfx",
+			"title": "switch2"
+		},
+		{
 			"uid": "fghdnzt1ks4k2macx71fis5v",
 			"type": "artwork",
 			"title": "Blueprint"
@@ -120129,14 +120216,29 @@
 			"title": "Walnut Bookbinding Press Folded Papers"
 		},
 		{
+			"uid": "ft9miisrz8q9mmsy9ss30t70",
+			"type": "sfx",
+			"title": "switch8"
+		},
+		{
 			"uid": "ftjyf8s4gtthrln3tizl22fj",
 			"type": "artwork",
 			"title": "Star Chart"
 		},
 		{
+			"uid": "ftlvx59l426nd2mmp6s6b5lt",
+			"type": "sfx",
+			"title": "Mixkit Melodic Church Bell 617"
+		},
+		{
 			"uid": "fur13idrx5626lj16fb483w4",
 			"type": "artwork",
 			"title": "Flint And Steel"
+		},
+		{
+			"uid": "fv6lctnpo06x43a2sysiy9l1",
+			"type": "sfx",
+			"title": "Mixkit Wood Hard Hit 2182"
 		},
 		{
 			"uid": "fvrf9oqymghhkati8kakndt4",
@@ -120184,9 +120286,19 @@
 			"title": "Quill Inlay Parquet Tile"
 		},
 		{
+			"uid": "g75tgio859fbmvptdpaf6ptt",
+			"type": "sfx",
+			"title": "switch16"
+		},
+		{
 			"uid": "g77kxiijkwcfw6f3fskdyf91",
 			"type": "artwork",
 			"title": "Purple Orb"
+		},
+		{
+			"uid": "g8v8efom9v33h1rui6y6nhpt",
+			"type": "sfx",
+			"title": "switch7"
 		},
 		{
 			"uid": "g9hu0bfsgyzvdxn20y5c5x07",
@@ -120232,6 +120344,16 @@
 			"uid": "gkfjj8zv9kuzkxw7k7a3yb3m",
 			"type": "artwork",
 			"title": "Walnut Bookbinding Press Empty"
+		},
+		{
+			"uid": "gooc22af46udmusqtwf49vhp",
+			"type": "sfx",
+			"title": "click2"
+		},
+		{
+			"uid": "grcbv999xepecsiemf3163w4",
+			"type": "sfx",
+			"title": "switch27"
 		},
 		{
 			"uid": "grol7qjhhsllafrqzg981kho",
@@ -120359,6 +120481,11 @@
 			"title": "Finale Footbridge Active"
 		},
 		{
+			"uid": "hp5epo5hznpiearnat1ufe96",
+			"type": "sfx",
+			"title": "switch34"
+		},
+		{
 			"uid": "hpgu383zuoj1sybtsg0ydrcm",
 			"type": "artwork",
 			"title": "Ancient Architect Restoration III"
@@ -120367,6 +120494,11 @@
 			"uid": "hpz7xovvt7awgogep3vv6460",
 			"type": "artwork",
 			"title": "Dry Root Arch"
+		},
+		{
+			"uid": "huor6bfv03ctq6aj3xs7sudw",
+			"type": "sfx",
+			"title": "Mixkit Deep Water Bubbles 1321"
 		},
 		{
 			"uid": "hyz9s5cnvhzrg0fcrqt7asb3",
@@ -120452,6 +120584,16 @@
 			"uid": "ii8ut59kn4w2dfqqauhzyb1r",
 			"type": "artwork",
 			"title": "Charred Grass Stone"
+		},
+		{
+			"uid": "ijw32mlemae12vdyp0kz9lo7",
+			"type": "sfx",
+			"title": "Job started"
+		},
+		{
+			"uid": "ikfhtmzev0fww9wd8ht4wg01",
+			"type": "sfx",
+			"title": "switch10"
 		},
 		{
 			"uid": "ikv2wwr668vxz8l4wcifqdl0",
@@ -120569,6 +120711,11 @@
 			"title": "Upper Left Lantern Glow Mask"
 		},
 		{
+			"uid": "jds2ufexkrwsd8d971fr167p",
+			"type": "sfx",
+			"title": "Item Detail Closed"
+		},
+		{
 			"uid": "jfn6sqmlbo7ouq75ssk49eh1",
 			"type": "artwork",
 			"title": "Grass Stepping Stone"
@@ -120582,6 +120729,11 @@
 			"uid": "jhihke97kjdi4838bf5n390w",
 			"type": "artwork",
 			"title": "Plum Urn With Purple Sock"
+		},
+		{
+			"uid": "ji4kl415l9ayk3v9285uvtdi",
+			"type": "sfx",
+			"title": "switch23"
 		},
 		{
 			"uid": "jk7424mhrij4u755jnoqzya8",
@@ -120609,6 +120761,11 @@
 			"title": "Sealed Parchment Note — Weathered"
 		},
 		{
+			"uid": "jp5zh1crt26j0jqdstjobp1d",
+			"type": "sfx",
+			"title": "switch36"
+		},
+		{
 			"uid": "jr9rhb9jax62ox5y4y0l1b4t",
 			"type": "artwork",
 			"title": "Laughing Suit Of Armour"
@@ -120617,6 +120774,16 @@
 			"uid": "jtb4vs48dt42r0yqt3ofo77d",
 			"type": "artwork",
 			"title": "Shutter Lantern Narrow Glow Mask"
+		},
+		{
+			"uid": "jwf8cip2g3rv74mnh4zv9w18",
+			"type": "sfx",
+			"title": "switch15"
+		},
+		{
+			"uid": "jwk1l5d9kw52e64ueyby9vye",
+			"type": "sfx",
+			"title": "switch35"
 		},
 		{
 			"uid": "k02q40pegstul372ianauk03",
@@ -120632,6 +120799,11 @@
 			"uid": "k3cxj7nvtytcf9lltcyum63y",
 			"type": "artwork",
 			"title": "Dusty Book Pile"
+		},
+		{
+			"uid": "k3whowb594fbtwshrw9c4mx4",
+			"type": "music",
+			"title": "Serakki Silverwood Sugar Circuit B"
 		},
 		{
 			"uid": "k4aia58b7gcwkprqss14yh1n",
@@ -120714,6 +120886,16 @@
 			"title": "Filled Stone Sump"
 		},
 		{
+			"uid": "kqml9gwn745jkpmhgw53sj6c",
+			"type": "sfx",
+			"title": "switch5"
+		},
+		{
+			"uid": "kr8raonltrqcvhudezaoiwtr",
+			"type": "music",
+			"title": "Serakki Sunlit Workshop 01 B"
+		},
+		{
 			"uid": "ks9kwxlpoeic2fhiwpx2ft01",
 			"type": "artwork",
 			"title": "Bronze Valve Handle"
@@ -120779,6 +120961,11 @@
 			"title": "Damp Stain"
 		},
 		{
+			"uid": "l5ofxpvd9lywzbss6q2cb6tq",
+			"type": "sfx",
+			"title": "Item Deplated"
+		},
+		{
 			"uid": "l7lea65gfw1049j94yrmlst8",
 			"type": "artwork",
 			"title": "Finale Footbridge Activation 3"
@@ -120827,6 +121014,11 @@
 			"uid": "lbuqyjumwq1pszsewitcpjp9",
 			"type": "artwork",
 			"title": "Purple Receptionist Cap"
+		},
+		{
+			"uid": "lgnz4cd1jarfg89aimqbksnm",
+			"type": "sfx",
+			"title": "switch30"
 		},
 		{
 			"uid": "li11l7e89p9ef2badsj8payp",
@@ -120897,6 +121089,11 @@
 			"uid": "lt0mavhmy1vlqwdtshd9vcl8",
 			"type": "artwork",
 			"title": "Sandstone Cap Sprout"
+		},
+		{
+			"uid": "lt5fhjjqou1uymk5eq7v5wpd",
+			"type": "sfx",
+			"title": "switch31"
 		},
 		{
 			"uid": "lula4qfkfa4l9ipapdewuk9h",
@@ -121062,6 +121259,11 @@
 			"uid": "ndrboq6t51h05avj27c3735q",
 			"type": "artwork",
 			"title": "Ghost Seal Floor Tiles"
+		},
+		{
+			"uid": "ngbb07df7gs9w9ma69itu40b",
+			"type": "sfx",
+			"title": "Mixkit Space Impact 774"
 		},
 		{
 			"uid": "nhqrtgqxjoxzcuvml516vf1g",
@@ -121259,6 +121461,11 @@
 			"title": "Copyist Writing Desk"
 		},
 		{
+			"uid": "pfq5tqnku5qzvef85xvbvgtb",
+			"type": "sfx",
+			"title": "switch9"
+		},
+		{
 			"uid": "pi1hibdad3ay8o6hvd7dmg18",
 			"type": "artwork",
 			"title": "Blooming Garden Token"
@@ -121289,9 +121496,19 @@
 			"title": "Neglected Root Altar"
 		},
 		{
+			"uid": "pugdhipxqkqcxgvsefkk2c73",
+			"type": "sfx",
+			"title": "switch1"
+		},
+		{
 			"uid": "puudremg8yai4cgd2n17xdbz",
 			"type": "artwork",
 			"title": "Walnut Two Position Lever Off"
+		},
+		{
+			"uid": "pvaumlos7zd3w6t5rxnw3ec9",
+			"type": "sfx",
+			"title": "switch11"
 		},
 		{
 			"uid": "pvhd2c32gyqvqmd1g4uj951t",
@@ -121312,6 +121529,11 @@
 			"uid": "pyre1i4euijunbt938qesk7s",
 			"type": "artwork",
 			"title": "Empty Plum Urn With Detached Lid"
+		},
+		{
+			"uid": "q0v6zxc6em0hm9unwsmm6ynn",
+			"type": "sfx",
+			"title": "switch22"
 		},
 		{
 			"uid": "q10bp37ghhflyz46n1f9jaan",
@@ -121439,9 +121661,19 @@
 			"title": "Brass Telescope With Dirty Lens"
 		},
 		{
+			"uid": "qzl3dr9d7nymtf5h72or00l4",
+			"type": "sfx",
+			"title": "rollover1"
+		},
+		{
 			"uid": "r0wlpjgdokhhwxhdx3qliqwb",
 			"type": "artwork",
 			"title": "Leafstone Cap Sprout With A Magpie"
+		},
+		{
+			"uid": "r33e6qz6tw7ve4ax5qy0c09a",
+			"type": "music",
+			"title": "Mystic Waltz"
 		},
 		{
 			"uid": "r3tw2iqglkavnqto9yxh66xh",
@@ -121467,6 +121699,11 @@
 			"uid": "r5eg6ox067nuthm3f6vk11af",
 			"type": "artwork",
 			"title": "Ancient Architect Restoration I"
+		},
+		{
+			"uid": "r8j85m4ar8fhx0ialyk6f1u4",
+			"type": "sfx",
+			"title": "mixkit soap dispenser press squish 1883"
 		},
 		{
 			"uid": "r9mqwlr1e9w2asx282p3b6o6",
@@ -121559,6 +121796,16 @@
 			"title": "Corruption"
 		},
 		{
+			"uid": "s2qbu4arhj9ay0fzfw6be7sj",
+			"type": "sfx",
+			"title": "click3"
+		},
+		{
+			"uid": "s2u0hdb71y3l6x4wzugx68yc",
+			"type": "sfx",
+			"title": "click4"
+		},
+		{
 			"uid": "s3af4ft7tnb8dj9zjptq59lw",
 			"type": "artwork",
 			"title": "Ancient Architect Restored"
@@ -121649,6 +121896,11 @@
 			"title": "Cleared Braced Mine Passage"
 		},
 		{
+			"uid": "sno3o9ixapkjxm1i8k7vc9dv",
+			"type": "sfx",
+			"title": "switch26"
+		},
+		{
 			"uid": "snqwrqs42fydou1i4da1a6uo",
 			"type": "artwork",
 			"title": "Dynamite"
@@ -121729,6 +121981,16 @@
 			"title": "Blue Orb"
 		},
 		{
+			"uid": "t4ps0gbfy3c4ybc1vkr1ij31",
+			"type": "sfx",
+			"title": "switch38"
+		},
+		{
+			"uid": "t79tpgn98wsnphybxgxhpxuc",
+			"type": "sfx",
+			"title": "rollover6"
+		},
+		{
 			"uid": "t7enfz0ha3qih28clkq1rxju",
 			"type": "artwork",
 			"title": "Small Pendulum Clock Case Pendulum Removed"
@@ -121799,6 +122061,11 @@
 			"title": "Ember Imp"
 		},
 		{
+			"uid": "to1ml958d8z785yo7mysb17z",
+			"type": "sfx",
+			"title": "switch20"
+		},
+		{
 			"uid": "tp7rzo2kgjgt27tlqlv5x4zr",
 			"type": "artwork",
 			"title": "Celestial Staircase"
@@ -121817,6 +122084,16 @@
 			"uid": "tteve43jeib1mryo5o9v6tlu",
 			"type": "artwork",
 			"title": "Yellow Orb"
+		},
+		{
+			"uid": "tuijuys1uhuwv04yoswv7c23",
+			"type": "sfx",
+			"title": "Mixkit Quest Game Heavy Stomp V 3049"
+		},
+		{
+			"uid": "tzw63iey8b7fj9q8vzg69pzw",
+			"type": "sfx",
+			"title": "switch4"
 		},
 		{
 			"uid": "u1ctpwcx8pkxpd7ddxek62vd",
@@ -121914,6 +122191,11 @@
 			"title": "Wood"
 		},
 		{
+			"uid": "uoimkyf8dxad8q4fvjoznz0j",
+			"type": "sfx",
+			"title": "Mixkit Train Door Open 1637"
+		},
+		{
 			"uid": "uqsz6qpy5cb1ktjwgyfmap3g",
 			"type": "artwork",
 			"title": "Gallery Colour Swatch Folio"
@@ -121964,6 +122246,16 @@
 			"title": "Stone Maintenance Stair"
 		},
 		{
+			"uid": "v84lteiusbdwrd3f14lm94q8",
+			"type": "sfx",
+			"title": "Mixkit Single Classic Click 1116"
+		},
+		{
+			"uid": "v8rsenp3n2oohmc6av07lpk0",
+			"type": "sfx",
+			"title": "switch12"
+		},
+		{
 			"uid": "va0h4dcflf17ui0fc2d8arr8",
 			"type": "artwork",
 			"title": "Brass Propped Reading Armchair"
@@ -121992,6 +122284,11 @@
 			"uid": "vl2bkdma9bf2jwlpko1jej9c",
 			"type": "artwork",
 			"title": "Teddy Bear"
+		},
+		{
+			"uid": "vl75fu7cnkiv0tmprga9t3cx",
+			"type": "sfx",
+			"title": "Mixkit Impact Of A Blow 2150"
 		},
 		{
 			"uid": "vlr0rl1dwlv0e94rvork18ka",
@@ -122044,6 +122341,11 @@
 			"title": "Pebble Cap Sprout"
 		},
 		{
+			"uid": "w1v289htioc7lwo96p2rw2gd",
+			"type": "sfx",
+			"title": "Mixkit Heavy Sliding Door 1523"
+		},
+		{
 			"uid": "w8cuy3dak2u2pbd4zlte14vh",
 			"type": "artwork",
 			"title": "Roasted Magpie"
@@ -122067,6 +122369,11 @@
 			"uid": "web5xinvipx3w3wqm92291w8",
 			"type": "artwork",
 			"title": "Leaf Rosette Stone"
+		},
+		{
+			"uid": "wfyl3nqizlz5bznudv98b3uh",
+			"type": "sfx",
+			"title": "switch19"
 		},
 		{
 			"uid": "wjm8rwaxcc8gflbc9ouhpyqr",
@@ -122259,6 +122566,11 @@
 			"title": "Partly Exposed Chest"
 		},
 		{
+			"uid": "xh3uizm89c26i5775v8jasi6",
+			"type": "sfx",
+			"title": "switch32"
+		},
+		{
 			"uid": "xj8xfph11scq159uhl5elpgd",
 			"type": "artwork",
 			"title": "Fresh Cut Flowers"
@@ -122269,6 +122581,11 @@
 			"title": "Well Fed Magpie"
 		},
 		{
+			"uid": "xlly1j5a3sv4riy2wq2p9y7n",
+			"type": "sfx",
+			"title": "click1"
+		},
+		{
 			"uid": "xpzdqle2hdy5fmcalodss76g",
 			"type": "artwork",
 			"title": "Empty Pumpkin Field"
@@ -122277,6 +122594,11 @@
 			"uid": "xr4z1guk28cwm8ggfltrk7x7",
 			"type": "artwork",
 			"title": "Occupied Canary Cage"
+		},
+		{
+			"uid": "xr54myupdktz5mzrt2vpu2xg",
+			"type": "sfx",
+			"title": "switch6"
 		},
 		{
 			"uid": "xuuc4oqeb8qkpk0ey307vw4g",
@@ -122319,6 +122641,11 @@
 			"title": "Lower Right Lantern Glow Mask"
 		},
 		{
+			"uid": "y1qjga9zph6pnrcr3mzffp4v",
+			"type": "sfx",
+			"title": "Mixkit Metal Tool Drop 835"
+		},
+		{
 			"uid": "y3aew2l2wokj1ihz6nh2hohn",
 			"type": "artwork",
 			"title": "Planks"
@@ -122352,6 +122679,11 @@
 			"uid": "yd1a40o5wqz4k8vtqp2cyx9b",
 			"type": "artwork",
 			"title": "Unlit Astral Lantern"
+		},
+		{
+			"uid": "yd2o4dc1qtnisx3oiqzugsem",
+			"type": "sfx",
+			"title": "rollover4"
 		},
 		{
 			"uid": "ydiaeo3v71e0hh7phn6ohzpl",
@@ -122394,6 +122726,11 @@
 			"title": "Painter's Easel"
 		},
 		{
+			"uid": "ysgpbf1zn2nvgastv74wi0c0",
+			"type": "sfx",
+			"title": "switch3"
+		},
+		{
 			"uid": "ysyvsgj1m6lk32vmk8hgac9y",
 			"type": "artwork",
 			"title": "Low Bookshelf Empty Book Slot"
@@ -122414,6 +122751,11 @@
 			"title": "Charred Bonsai Planter"
 		},
 		{
+			"uid": "z0cp3eaja4bm9zugb4rbw0qc",
+			"type": "sfx",
+			"title": "switch29"
+		},
+		{
 			"uid": "z1xozyguqsuiyppxc5l8h7g5",
 			"type": "artwork",
 			"title": "Wooden Suspended Hourglass — Pristine"
@@ -122422,6 +122764,11 @@
 			"uid": "z2a3uyirdf5dfk7joob7f2e9",
 			"type": "artwork",
 			"title": "Campfire"
+		},
+		{
+			"uid": "z4meqyk32iy2mivhfrr00h2s",
+			"type": "image",
+			"title": "Serakki Mini Hero"
 		},
 		{
 			"uid": "z5p01n7ijuszxld082x183wb",
@@ -122474,9 +122821,19 @@
 			"title": "Stoneworkers Workbench With Dusty Carving"
 		},
 		{
+			"uid": "zdtvgkbga2p0jbx32jhl8e33",
+			"type": "sfx",
+			"title": "switch24"
+		},
+		{
 			"uid": "zecu7lifj5pwmtup7j3if7se",
 			"type": "artwork",
 			"title": "Sunless Oculus"
+		},
+		{
+			"uid": "zfjitsflp97tt1u17owgr14u",
+			"type": "sfx",
+			"title": "switch17"
 		},
 		{
 			"uid": "zfsfvf8itvsjbrgeaat6epu1",
@@ -122559,6 +122916,11 @@
 			"title": "Potted Fern Dry"
 		},
 		{
+			"uid": "zxlxtqbi9dksdaqcko6cyw4n",
+			"type": "sfx",
+			"title": "switch37"
+		},
+		{
 			"uid": "zxozd02u8rz4an6t07hz7t2a",
 			"type": "artwork",
 			"title": "Cyan Painter's Brush"
@@ -122567,11 +122929,6 @@
 			"uid": "zyh6gudjq1gzqtejokvv42cz",
 			"type": "artwork",
 			"title": "Lamp Rack Unlit"
-		},
-		{
-			"uid": "z4meqyk32iy2mivhfrr00h2s",
-			"type": "image",
-			"title": "Serakki Mini Hero"
 		}
 	],
 	"notes": {
