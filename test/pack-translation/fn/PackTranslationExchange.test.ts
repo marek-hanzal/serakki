@@ -275,10 +275,15 @@ describe("Serapack translation exchange", () => {
 				],
 			},
 		]) {
-			const result = importPackTranslationsFn(config, exchange);
-			expect(result.success).toBe(false);
-			expect("translations" in result).toBe(false);
-			expect(serializeGameConfigFn(config)).toEqual(before);
+			for (const mode of [
+				"replace",
+				"patch",
+			] as const) {
+				const result = importPackTranslationsFn(config, exchange, mode);
+				expect(result.success).toBe(false);
+				expect("translations" in result).toBe(false);
+				expect(serializeGameConfigFn(config)).toEqual(before);
+			}
 		}
 	});
 });
