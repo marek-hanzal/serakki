@@ -72,7 +72,7 @@ describe("Studio MCP project configuration", () => {
 							hotspotX: 33,
 							hotspotY: 24,
 						},
-						wait: {
+						queue: {
 							artwork: "item-water",
 							hotspotX: 50,
 							hotspotY: 50,
@@ -112,7 +112,7 @@ describe("Studio MCP project configuration", () => {
 				hotspotX: 33,
 				hotspotY: 24,
 			},
-			wait: {
+			queue: {
 				artwork: "item-water",
 				hotspotX: 50,
 				hotspotY: 50,

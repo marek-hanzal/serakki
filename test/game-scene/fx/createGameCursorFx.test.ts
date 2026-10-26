@@ -102,6 +102,13 @@ it("anchors cursor hotspots through pan and Item drag signals, captured gestures
 		canvas.dispatchEvent(
 			new CustomEvent(ItemHoverEvent, {
 				bubbles: true,
+				detail: "queue",
+			}),
+		);
+		expect(image.dataset.cursorSlot).toBe("queue");
+		canvas.dispatchEvent(
+			new CustomEvent(ItemHoverEvent, {
+				bubbles: true,
 				detail: "wait",
 			}),
 		);

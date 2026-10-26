@@ -22,7 +22,9 @@ New content, game mechanics and tools for making your own worlds.
   Soft shadows follow every cursor, including custom artwork. A turning hourglass
   marks running jobs and pending commands on the Board, Item Detail and menu
   actions, save/load shortcuts, and searching or spawning in the Board’s cheat
-  picker, with its own Artwork override.
+  picker, with its own Artwork override. Holding Shift previews an available
+  recipe action; Ctrl shows a dedicated production-queue cursor before filling
+  the queue, updating even without moving the mouse.
 - **Play and create in your browser.** Mini and Serakki now have browser play,
   account saves and a browser Studio for working on your own projects.
 - **Take your creations with you.** Studio can save a complete editable project

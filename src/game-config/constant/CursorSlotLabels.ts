@@ -4,6 +4,7 @@ export const CursorSlotLabels = {
 	default: "Default cursor",
 	grab: "Grab cursor",
 	action: "Action cursor",
+	queue: "Fill queue cursor",
 	wait: "Wait cursor",
 	pan: "Pan cursor",
 	drag: "Drag cursor",

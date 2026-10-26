@@ -59,6 +59,46 @@ interface ActiveDrag extends createMainDragPreviewFx.State {
 	movementHold: DragMovementHold | null;
 }
 
+/** Hover previews a left press using the same modifier precedence as actual activation. */
+const readActivationIntentFn = (
+	event: Pick<KeyboardEvent, "ctrlKey" | "shiftKey" | "altKey" | "metaKey">,
+	button = 0,
+): MainActivationIntent =>
+	match({
+		button,
+		ctrlKey: event.ctrlKey,
+		shiftKey: event.shiftKey,
+		altKey: event.altKey,
+		metaKey: event.metaKey,
+	})
+		.returnType<MainActivationIntent>()
+		.with(
+			{
+				button: 1,
+			},
+			() => "primary",
+		)
+		.with(
+			{
+				button: 0,
+				ctrlKey: true,
+				altKey: false,
+				metaKey: false,
+			},
+			() => "fill-default-line-queue",
+		)
+		.with(
+			{
+				button: 0,
+				shiftKey: true,
+				ctrlKey: false,
+				altKey: false,
+				metaKey: false,
+			},
+			() => "primary",
+		)
+		.otherwise(() => "detail");
+
 /**
  * Owns one main-scene pointer gesture from press through activation or drop release.
  *
@@ -109,9 +149,10 @@ export const createMainDragControllerFx = Effect.fn("createMainDragControllerFx"
 	let thresholdCrossed = false;
 	let hoveredActor: PixiTileActor | null = null;
 	let hoverKind: ItemHoverEvent.Detail = null;
+	let hoverIntent: MainActivationIntent = "detail";
 	const publishHoverFx = (actor: PixiTileActor | null) =>
 		Effect.sync(() => {
-			const kind = actor === null ? null : readItemHoverKindFn(actor.item);
+			const kind = actor === null ? null : readItemHoverKindFn(actor.item, hoverIntent);
 			if (hoverKind === kind) return;
 			hoverKind = kind;
 			application.app.canvas.dispatchEvent(
@@ -459,6 +500,7 @@ export const createMainDragControllerFx = Effect.fn("createMainDragControllerFx"
 	};
 
 	const onPointerMoveFn = (event: FederatedPointerEvent) => {
+		hoverIntent = readActivationIntentFn(event);
 		hoverPointer = {
 			x: event.global.x,
 			y: event.global.y,
@@ -480,6 +522,7 @@ export const createMainDragControllerFx = Effect.fn("createMainDragControllerFx"
 	};
 
 	const finishPointerFn = (event: FederatedPointerEvent) => {
+		hoverIntent = readActivationIntentFn(event);
 		hoverPointer = {
 			x: event.global.x,
 			y: event.global.y,
@@ -501,6 +544,7 @@ export const createMainDragControllerFx = Effect.fn("createMainDragControllerFx"
 		releaseDragPointerFn(event.pointerId);
 		if (drag.phase === "pressed") {
 			runSyncFn(clearActiveDragFx);
+			refreshHoverAtPointerFn();
 			const currentActor = actorStore.actors.get(drag.sourceItem.id);
 			if (currentActor !== drag.actor || currentActor.container.destroyed) return;
 			void Promise.resolve()
@@ -609,9 +653,22 @@ export const createMainDragControllerFx = Effect.fn("createMainDragControllerFx"
 	};
 	application.app.canvas.addEventListener("pointerleave", clearHoverPointerFn);
 	const keyboardTarget = typeof window === "undefined" ? null : window;
+	const onModifiersFn = (event: KeyboardEvent) => {
+		const intent = readActivationIntentFn(event);
+		if (intent === hoverIntent) return;
+		hoverIntent = intent;
+		refreshHoverAtPointerFn();
+	};
+	const resetModifiersFn = () => {
+		hoverIntent = "detail";
+		refreshHoverAtPointerFn();
+	};
 	keyboardTarget?.addEventListener("keydown", removeDraggedItemFn, {
 		capture: true,
 	});
+	keyboardTarget?.addEventListener("keydown", onModifiersFn, true);
+	keyboardTarget?.addEventListener("keyup", onModifiersFn, true);
+	keyboardTarget?.addEventListener("blur", resetModifiersFn);
 	const closeExitFx = yield* Effect.cached(
 		Effect.suspend(() => {
 			closed = true;
@@ -641,6 +698,11 @@ export const createMainDragControllerFx = Effect.fn("createMainDragControllerFx"
 						capture: true,
 					}),
 				),
+				Effect.sync(() => {
+					keyboardTarget?.removeEventListener("keydown", onModifiersFn, true);
+					keyboardTarget?.removeEventListener("keyup", onModifiersFn, true);
+					keyboardTarget?.removeEventListener("blur", resetModifiersFn);
+				}),
 				...Array.from(actorStore.actors.values(), (actor) =>
 					detachActorListenersFx(actor).pipe(
 						Effect.ensuring(
@@ -684,35 +746,9 @@ export const createMainDragControllerFx = Effect.fn("createMainDragControllerFx"
 						// Pixi still receives in-canvas pointer events without DOM capture.
 					}
 					const point = application.stage.toLocal(event.global);
+					hoverIntent = readActivationIntentFn(event);
 					activeDrag = {
-						activationIntent: match(event)
-							.returnType<MainActivationIntent>()
-							.with(
-								{
-									button: 1,
-								},
-								() => "primary",
-							)
-							.with(
-								{
-									button: 0,
-									ctrlKey: true,
-									altKey: false,
-									metaKey: false,
-								},
-								() => "fill-default-line-queue",
-							)
-							.with(
-								{
-									button: 0,
-									shiftKey: true,
-									ctrlKey: false,
-									altKey: false,
-									metaKey: false,
-								},
-								() => "primary",
-							)
-							.otherwise(() => "detail"),
+						activationIntent: readActivationIntentFn(event, event.button),
 						actor,
 						pointerId: event.pointerId,
 						pressScreenX: event.global.x,
@@ -736,7 +772,8 @@ export const createMainDragControllerFx = Effect.fn("createMainDragControllerFx"
 				};
 				actor.onPointerDownFn = onPointerDownFn;
 				actor.container.on("pointerdown", onPointerDownFn);
-				const onPointerEnterFn = () => {
+				const onPointerEnterFn = (event: FederatedPointerEvent) => {
+					hoverIntent = readActivationIntentFn(event);
 					if (closed || interactionBlocked || activeDrag !== null || actor.dragging)
 						return;
 					if (isMovingFn(actor)) return;

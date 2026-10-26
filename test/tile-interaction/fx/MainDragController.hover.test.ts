@@ -4,7 +4,7 @@ import { expect, it } from "vitest";
 import { ItemHoverEvent } from "~/tile-interaction/constant/ItemHoverEvent";
 import { ItemDragEvent } from "~/tile-interaction/constant/ItemDragEvent";
 import type { TileActorItem } from "~/tile-presentation/type/TileActorItem";
-import { item, mountController, pointer } from "./MainDragController.test/fixture";
+import { item, keyboard, mountController, pointer } from "./MainDragController.test/fixture";
 
 it("refreshes stationary hover from live action readiness and retires it with interaction ownership", () => {
 	const mounted = mountController();
@@ -56,6 +56,68 @@ it("refreshes stationary hover from live action readiness and retires it with in
 		}),
 	);
 	mounted.setItem(direct);
+	Effect.runSync(mounted.controller.refreshHoverFx);
+	const normal = {
+		...direct,
+		ui: "default",
+	} satisfies TileActorItem;
+	mounted.setItem(normal);
+	mounted.setOccupant(normal);
+	Effect.runSync(mounted.controller.refreshHoverFx);
+	const hoverKindFn = () => mounted.dispatchCanvasEvent.mock.lastCall?.[0].detail;
+	expect(hoverKindFn()).toBe("grab");
+	const shift = {
+		...keyboard("Shift"),
+		shiftKey: true,
+	};
+	const ctrl = {
+		...keyboard("Control"),
+		ctrlKey: true,
+		shiftKey: true,
+	};
+	mounted.keyboardTarget.emit(shift);
+	expect(hoverKindFn()).toBe("action");
+	mounted.keyboardTarget.emit(ctrl);
+	expect(hoverKindFn()).toBe("queue");
+	mounted.keyboardTarget.emit({
+		...ctrl,
+		altKey: true,
+		key: "Alt",
+	});
+	expect(hoverKindFn()).toBe("grab");
+	mounted.keyboardTarget.emit(ctrl, "keyup");
+	expect(hoverKindFn()).toBe("queue");
+	mounted.setItem({
+		...normal,
+		primaryAction: {
+			...normal.primaryAction,
+			canEnqueue: false,
+		},
+	});
+	Effect.runSync(mounted.controller.refreshHoverFx);
+	expect(hoverKindFn()).toBe("grab");
+	mounted.setItem(normal);
+	Effect.runSync(mounted.controller.refreshHoverFx);
+	expect(hoverKindFn()).toBe("queue");
+	mounted.keyboardTarget.emit(keyboard("blur"), "blur");
+	expect(hoverKindFn()).toBe("grab");
+	mounted.stage.emit("globalpointermove", {
+		...pointer(10, 20),
+		ctrlKey: true,
+	});
+	expect(hoverKindFn()).toBe("queue");
+	mounted.actorEvents.emit("pointerdown", {
+		...pointer(10, 20),
+		ctrlKey: true,
+	});
+	mounted.keyboardTarget.emit(keyboard("Control"), "keyup");
+	expect(hoverKindFn()).toBe("queue");
+	mounted.stage.emit("pointerup", pointer(10, 20));
+	expect(hoverKindFn()).toBe("grab");
+	mounted.stage.emit("globalpointermove", pointer(10, 20));
+	expect(hoverKindFn()).toBe("grab");
+	mounted.setItem(direct);
+	mounted.setOccupant(direct);
 	Effect.runSync(mounted.controller.refreshHoverFx);
 	mounted.actorEvents.emit("pointerdown", pointer(10, 20));
 	expect(mounted.dispatchCanvasEvent).toHaveBeenLastCalledWith(
@@ -181,6 +243,7 @@ it("refreshes stationary hover from live action readiness and retires it with in
 		}),
 	);
 	const retiredCalls = mounted.dispatchCanvasEvent.mock.calls.length;
+	mounted.keyboardTarget.emit(ctrl);
 	mounted.actorEvents.emit("pointerenter", pointer(10, 20));
 	expect(mounted.dispatchCanvasEvent).toHaveBeenCalledTimes(retiredCalls);
 });

@@ -153,24 +153,27 @@ interface FakeKeyboardEvent {
 	ctrlKey: boolean;
 	key: string;
 	metaKey: boolean;
+	shiftKey: boolean;
 	preventDefault: () => void;
 	repeat: boolean;
 	stopImmediatePropagation: () => void;
 }
 
 class FakeKeyboardTarget {
-	private readonly listeners = new Set<(event: FakeKeyboardEvent) => void>();
+	private readonly listeners = new Map<string, Set<(event: FakeKeyboardEvent) => void>>();
 
-	addEventListener(_name: string, listener: (event: FakeKeyboardEvent) => void) {
-		this.listeners.add(listener);
+	addEventListener(name: string, listener: (event: FakeKeyboardEvent) => void) {
+		const listeners = this.listeners.get(name) ?? new Set();
+		listeners.add(listener);
+		this.listeners.set(name, listeners);
 	}
 
-	removeEventListener(_name: string, listener: (event: FakeKeyboardEvent) => void) {
-		this.listeners.delete(listener);
+	removeEventListener(name: string, listener: (event: FakeKeyboardEvent) => void) {
+		this.listeners.get(name)?.delete(listener);
 	}
 
-	emit(event: FakeKeyboardEvent) {
-		for (const listener of this.listeners) listener(event);
+	emit(event: FakeKeyboardEvent, name = "keydown") {
+		for (const listener of this.listeners.get(name) ?? []) listener(event);
 	}
 }
 
@@ -179,6 +182,7 @@ export const keyboard = (key: string): FakeKeyboardEvent => ({
 	ctrlKey: false,
 	key,
 	metaKey: false,
+	shiftKey: false,
 	preventDefault: vi.fn(),
 	repeat: false,
 	stopImmediatePropagation: vi.fn(),
