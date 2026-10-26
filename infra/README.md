@@ -895,5 +895,6 @@ without another telemetry service or deployment artifact.
 `argc format` includes Terraform formatting; file/directory filters retain their
 scope. `argc infra-plan <workspace>` prepares the reviewable infrastructure and
 publication plan. The dev deployment owns verification of actual provider, TLS,
-CDN, self-hosted Auth and application behavior. Command/install admission regressions
-remain ordinary TypeScript tests under `test/scripts/`.
+CDN, self-hosted Auth and application behavior. Repository tooling has no permanent
+test suites; validate changes through the actual commands under the
+[testing contract](../TESTING.md).

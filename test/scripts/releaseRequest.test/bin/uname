@@ -1,2 +1,0 @@
-#!/bin/sh
-case "$1" in -s) echo Darwin ;; -m) echo arm64 ;; *) exit 1 ;; esac
