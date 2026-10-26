@@ -244,8 +244,6 @@ or public catalog acquisition is added. Both cards borrow
 history entry may navigate while the Router is idle. Native Back restores the
 retained Home; a retired frame cannot reclaim it. Catalog and Workshop admission
 compose this same guard without replacing their command settlement owners.
-Both Home Terms links borrow that same navigation guard and its disabled projection;
-pending departure cannot be replaced, and native Back readmits the retained link.
 Both product homes share
 [`MyDiscordCard`](ui/MyDiscordCard.tsx), the public site's Discord invitation;
 Serakki places it after the published packs in the same three-column grid. An exact
@@ -277,12 +275,12 @@ inactive and unpriced offers remain unavailable. No catalog request or new cache
 is involved. The offer presents the
 base economy game, base Serapack, Studio and desktop access separately from possible
 future free additions, separately purchased DLC and creator-dependent community
-content. Claim and Home copy distinguish the full desktop Game, included Studio and
+content. Claim copy distinguishes the full desktop Game, included Studio and
 acquired content from supplementary browser play, remote saves and hosted Studio
 storage at no additional fee. Paid content requires the same licence in either
 runtime. Their Terms links explain hosting limits, suspension and retirement;
 ending hosting alone does not end lawful use of obtained desktop copies. Mini's
-Claim and Home retain Mini's own free desktop licence and explain the same
+Claim retains Mini's own free desktop licence and explains the same
 supplementary status for its browser play and remote saves. These statements add no
 future-content promise and leave the free playtest and its account reset unchanged.
 [`MySerakkiHome`](ui/MySerakkiHome.tsx) integrates the official collection:

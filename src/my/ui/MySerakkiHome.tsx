@@ -1,5 +1,4 @@
 import { ArrowRight } from "lucide-react";
-import { Link } from "@tanstack/react-router";
 import { DesktopDownloads } from "~/desktop-download/ui/DesktopDownloads";
 import { ArtworkCardLink } from "~/ui/ui/ArtworkCardLink";
 import { readDataUiFn } from "~/ui/fn/readDataUiFn";
@@ -56,30 +55,6 @@ export function MySerakkiHome({ catalog }: { readonly catalog: Catalog }) {
 					) : null}
 					<MyDiscordCard />
 				</MyCatalog>
-				<p className="mt-8 text-sm leading-relaxed text-muted">
-					Your Serakki licence covers the full desktop Game, Studio and your acquired
-					content. Browser play, remote saves and online Studio storage are supplementary
-					services at no additional fee. Paid content needs the same licence wherever you
-					play. Hosting may be limited, suspended or retired under the{" "}
-					<Link
-						to="/legal/terms"
-						data-action="read serakki home terms"
-						className="text-accent underline data-[ui-disabled=true]:cursor-not-allowed data-[ui-disabled=true]:text-muted"
-						{...readDataUiFn({
-							dataUi: "MySerakkiHomeTerms",
-							state: {
-								disabled: controller.navigationBlocked,
-							},
-						})}
-						onClick={(event) => {
-							if (!controller.readNavigationAdmittedFn()) event.preventDefault();
-						}}
-					>
-						Terms of Service
-					</Link>
-					; ending hosting alone does not end lawful use of desktop copies you have
-					obtained.
-				</p>
 				{hasDesktopAccess ? (
 					<section
 						className="mt-12 border-t border-line pt-8"
