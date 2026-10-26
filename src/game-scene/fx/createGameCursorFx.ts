@@ -7,6 +7,7 @@ import { BuiltinGameCursors } from "~/game-scene/constant/BuiltinGameCursors";
 import { CursorSlotEnumSchema } from "~/game-config/schema/CursorSlotEnumSchema";
 import { ItemDragEvent } from "~/tile-interaction/constant/ItemDragEvent";
 import { ItemHoverEvent } from "~/tile-interaction/constant/ItemHoverEvent";
+import { ItemDropPendingEvent } from "~/tile-interaction/constant/ItemDropPendingEvent";
 import type { GameEngine } from "~/playable-game/type/GameEngine";
 import { useMediaUrlFx } from "~/resource-delivery/fx/useMediaUrlFx";
 
@@ -97,6 +98,7 @@ export const createGameCursorFx = Effect.fn("createGameCursorFx")(function* ({
 		});
 		let closed = false;
 		let panCanvas: HTMLCanvasElement | null = null;
+		let pendingDropCanvas: HTMLCanvasElement | null = null;
 		let drag: {
 			readonly canvas: HTMLCanvasElement;
 			readonly slot: CursorSlotEnumSchema.Type;
@@ -115,7 +117,10 @@ export const createGameCursorFx = Effect.fn("createGameCursorFx")(function* ({
 			const target = document.elementFromPoint(pointer.clientX, pointer.clientY);
 			if (target === null || !host.contains(target)) return "default";
 			if (target.closest("[inert]")) return "blocked";
+			// Only the backdrop itself closes; its descendants retain their own interaction.
+			if (target.getAttribute("data-ui-cursor") === "back") return "back";
 			if (target.closest('[data-ui-cursor-scope="wait"]')) return "wait";
+			if (target instanceof HTMLCanvasElement && pendingDropCanvas === target) return "wait";
 			const control = target.closest("button, a[href], [data-ui-cursor]");
 			if (control === null || !host.contains(control))
 				return target instanceof HTMLCanvasElement ? null : "default";
@@ -189,6 +194,11 @@ export const createGameCursorFx = Effect.fn("createGameCursorFx")(function* ({
 			const canvas = event.target;
 			const detail: unknown = event.detail;
 			match(event.type)
+				.with(ItemDropPendingEvent, () => {
+					if (typeof detail !== "boolean" || (!detail && pendingDropCanvas !== canvas))
+						return;
+					pendingDropCanvas = detail ? canvas : null;
+				})
 				.with(BoardPanEvent, () => {
 					if (typeof detail !== "boolean" || (!detail && panCanvas !== canvas)) return;
 					panCanvas = detail ? canvas : null;
@@ -266,6 +276,7 @@ export const createGameCursorFx = Effect.fn("createGameCursorFx")(function* ({
 				host.removeEventListener(ItemDragEvent, gestureFn);
 				host.removeEventListener(BoardEdgePanEvent, gestureFn);
 				host.removeEventListener(ItemHoverEvent, gestureFn);
+				host.removeEventListener(ItemDropPendingEvent, gestureFn);
 				window.removeEventListener("blur", hideFn);
 				document.removeEventListener("visibilitychange", visibilityFn);
 				for (const { image } of cursors) image.removeAttribute("src");
@@ -294,6 +305,7 @@ export const createGameCursorFx = Effect.fn("createGameCursorFx")(function* ({
 		host.addEventListener(ItemDragEvent, gestureFn);
 		host.addEventListener(BoardEdgePanEvent, gestureFn);
 		host.addEventListener(ItemHoverEvent, gestureFn);
+		host.addEventListener(ItemDropPendingEvent, gestureFn);
 		window.addEventListener("blur", hideFn);
 		document.addEventListener("visibilitychange", visibilityFn);
 		yield* Effect.forEach(

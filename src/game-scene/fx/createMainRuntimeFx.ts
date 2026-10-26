@@ -15,6 +15,7 @@ import { readScenePaletteFx } from "~/tile-rendering/fx/readScenePaletteFx";
 import { createCursorGrabMotionFx } from "~/tile-interaction/fx/createCursorGrabMotionFx";
 import { createMainDragControllerFx } from "~/tile-interaction/fx/createMainDragControllerFx";
 import { createDropPresentationFx } from "~/tile-interaction/fx/createDropPresentationFx";
+import { ItemDropPendingEvent } from "~/tile-interaction/constant/ItemDropPendingEvent";
 import { createDropSubmissionFx } from "~/tile-interaction/fx/createDropSubmissionFx";
 import { createApplicationOwnerFx } from "~/tile-rendering/fx/createApplicationOwnerFx";
 import type { TextureStore } from "~/tile-rendering/type/TextureStore";
@@ -176,7 +177,17 @@ export const createMainRuntimeFx = Effect.fn("createMainRuntimeFx")(function* ({
 		const cursorGrab = yield* acquireOwnerFx(
 			createCursorGrabMotionFx().pipe(Effect.provideContext(surfaceContext)),
 		);
-		const dropPresentation = yield* acquireOwnerFx(createDropPresentationFx());
+		const dropPresentation = yield* acquireOwnerFx(
+			createDropPresentationFx({
+				onPendingChangeFn: (pending) =>
+					application.app.canvas.dispatchEvent(
+						new CustomEvent(ItemDropPendingEvent, {
+							bubbles: true,
+							detail: pending,
+						}),
+					),
+			}),
+		);
 		let replayCurrentTransitionFn: () => void = () => undefined;
 		const dropSubmission = yield* acquireOwnerFx(
 			createDropSubmissionFx({

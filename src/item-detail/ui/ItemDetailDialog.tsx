@@ -40,6 +40,7 @@ export const ItemDetailDialog = ({ state }: useItemDetailMotion.Props) => {
 			className="absolute inset-0 z-[70] grid cursor-default place-items-center overflow-hidden bg-overlay/70 p-[var(--ak-viewport-padding)] text-overlay-foreground"
 			data-ui="ItemDetailBackdrop"
 			data-phase={state.phase}
+			data-ui-cursor={disabled ? "default" : "back"}
 			initial={{
 				opacity: 0,
 			}}

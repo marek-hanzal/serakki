@@ -224,6 +224,11 @@ it("keeps overlapping drops isolated when the later command settles before the e
 	if (secondActor === undefined) throw new Error("Missing second actor");
 	Effect.runSync(submitFx(mounted));
 	Effect.runSync(submitFx(mounted, Effect.void, secondActor));
+	expect(mounted.onPendingDropChange.mock.calls).toEqual([
+		[
+			true,
+		],
+	]);
 	Effect.runSync(Deferred.succeed(secondGate, undefined));
 	await flushMicrotasks();
 	expect(Effect.runSync(mounted.dropSubmission.isPendingActorFx(secondItem.id))).toBe(false);
@@ -232,6 +237,11 @@ it("keeps overlapping drops isolated when the later command settles before the e
 	);
 	expect(mounted.onRejectedDrop).toHaveBeenCalledOnce();
 	expect(mounted.onSettledDrop).toHaveBeenCalledOnce();
+	expect(mounted.onPendingDropChange.mock.calls).toEqual([
+		[
+			true,
+		],
+	]);
 	Effect.runSync(Deferred.succeed(firstGate, undefined));
 	await flushMicrotasks();
 	expect(Effect.runSync(mounted.dropSubmission.isPendingActorFx(mounted.actor.item.id))).toBe(
@@ -240,6 +250,14 @@ it("keeps overlapping drops isolated when the later command settles before the e
 	expect(mounted.onRejectedDrop).toHaveBeenCalledOnce();
 	expect(mounted.onSettledDrop).toHaveBeenCalledOnce();
 	expect(mounted.reportCriticalFailureFn).toHaveBeenCalledOnce();
+	expect(mounted.onPendingDropChange.mock.calls).toEqual([
+		[
+			true,
+		],
+		[
+			false,
+		],
+	]);
 	expectCauseFn(mounted.reportCriticalFailureFn.mock.calls[0]?.[1], cause);
 	await Effect.runPromise(mounted.controller.closeFx);
 });

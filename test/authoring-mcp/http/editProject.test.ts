@@ -67,7 +67,7 @@ describe("Studio MCP project configuration", () => {
 				revision: config.revision,
 				patch: {
 					cursors: {
-						action: {
+						back: {
 							artwork: "item-water",
 							hotspotX: 33,
 							hotspotY: 24,
@@ -107,7 +107,7 @@ describe("Studio MCP project configuration", () => {
 		});
 		expect(project?.config.start).toEqual(studioTestPayload.config.start);
 		expect(project.config.cursors).toEqual({
-			action: {
+			back: {
 				artwork: "item-water",
 				hotspotX: 33,
 				hotspotY: 24,

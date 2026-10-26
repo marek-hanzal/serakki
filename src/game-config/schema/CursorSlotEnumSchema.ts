@@ -6,6 +6,7 @@ export const CursorSlotEnumSchema = z
 		"grab",
 		"action",
 		"queue",
+		"back",
 		"wait",
 		"pan",
 		"drag",

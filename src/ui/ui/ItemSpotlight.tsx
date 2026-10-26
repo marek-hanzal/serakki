@@ -89,6 +89,7 @@ export const ItemSpotlight = (props: ItemSpotlightProps) => {
 		<div
 			className={`${backdropPositionClassName[props.placement]} inset-0 z-[80] grid cursor-default place-items-start overflow-hidden bg-overlay/75 p-[var(--ak-viewport-padding)] pt-[12vh] text-overlay-foreground`}
 			data-ui={`${props.dataUi}Backdrop`}
+			data-ui-cursor="back"
 			data-ui-cursor-scope={props.pending || controller.searchPending ? "wait" : undefined}
 			onPointerDown={(event) => {
 				if (event.currentTarget === event.target) {

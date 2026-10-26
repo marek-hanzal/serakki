@@ -7,6 +7,7 @@ import { afterEach, expect, it, vi } from "vitest";
 import { createGameCursorFx } from "~/game-scene/fx/createGameCursorFx";
 import { ItemDragEvent } from "~/tile-interaction/constant/ItemDragEvent";
 import { ItemHoverEvent } from "~/tile-interaction/constant/ItemHoverEvent";
+import { ItemDropPendingEvent } from "~/tile-interaction/constant/ItemDropPendingEvent";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { studioTestConfig } from "~test/project-authoring/support/studioTestPayload";
 
@@ -201,8 +202,32 @@ it("anchors cursor hotspots through pan and Item drag signals, captured gestures
 			}),
 		);
 		expect(image.dataset.cursorSlot).toBe("default");
+		const pendingDropFn = (pending: boolean) =>
+			canvas.dispatchEvent(
+				new CustomEvent(ItemDropPendingEvent, {
+					bubbles: true,
+					detail: pending,
+				}),
+			);
+		pendingDropFn(true);
+		expect(image.dataset.cursorSlot).toBe("wait");
+		canvas.dispatchEvent(
+			new CustomEvent(ItemDragEvent, {
+				bubbles: true,
+				detail: "move",
+			}),
+		);
+		expect(image.dataset.cursorSlot).toBe("drag");
+		canvas.dispatchEvent(
+			new CustomEvent(ItemDragEvent, {
+				bubbles: true,
+				detail: null,
+			}),
+		);
+		expect(image.dataset.cursorSlot).toBe("wait");
 		moveFn(200, 220, button);
 		expect(image.dataset.cursorSlot).toBe("action");
+		pendingDropFn(false);
 		expect(image.hidden).toBe(false);
 		expect(image.style.transform).toBe("translate3d(104px, 124px, 0)");
 		host.dataset.uiCursorScope = "wait";
@@ -236,6 +261,23 @@ it("anchors cursor hotspots through pan and Item drag signals, captured gestures
 		row.dataset.uiCursor = "pointer";
 		moveFn(200, 220, row);
 		expect(image.dataset.cursorSlot).toBe("action");
+		row.dataset.uiCursor = "back";
+		row.dataset.uiCursorScope = "wait";
+		await Promise.resolve();
+		expect(image.dataset.cursorSlot).toBe("back");
+		moveFn(200, 220, button);
+		expect(image.dataset.cursorSlot).toBe("wait");
+		delete row.dataset.uiCursorScope;
+		await Promise.resolve();
+		expect(image.dataset.cursorSlot).toBe("action");
+		const padding = document.createElement("div");
+		row.append(padding);
+		moveFn(200, 220, padding);
+		expect(image.dataset.cursorSlot).toBe("default");
+		moveFn(200, 220, row);
+		row.dataset.uiCursor = "default";
+		await Promise.resolve();
+		expect(image.dataset.cursorSlot).toBe("default");
 		hit = canvas;
 		row.remove();
 		await Promise.resolve();

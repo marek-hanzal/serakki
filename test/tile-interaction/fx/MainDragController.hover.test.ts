@@ -79,6 +79,29 @@ it("refreshes stationary hover from live action readiness and retires it with in
 	expect(hoverKindFn()).toBe("action");
 	mounted.keyboardTarget.emit(ctrl);
 	expect(hoverKindFn()).toBe("queue");
+	mounted.setItem({
+		...normal,
+		running: true,
+	});
+	Effect.runSync(mounted.controller.refreshHoverFx);
+	expect(hoverKindFn()).toBe("queue");
+	mounted.keyboardTarget.emit(shift, "keyup");
+	expect(hoverKindFn()).toBe("action");
+	mounted.keyboardTarget.emit(keyboard("Shift"), "keyup");
+	expect(hoverKindFn()).toBe("wait");
+	mounted.setItem({
+		...normal,
+		running: true,
+		primaryAction: {
+			...normal.primaryAction,
+			canEnqueue: false,
+		},
+	});
+	mounted.keyboardTarget.emit(ctrl);
+	expect(hoverKindFn()).toBe("wait");
+	mounted.setItem(normal);
+	Effect.runSync(mounted.controller.refreshHoverFx);
+	expect(hoverKindFn()).toBe("queue");
 	mounted.keyboardTarget.emit({
 		...ctrl,
 		altKey: true,

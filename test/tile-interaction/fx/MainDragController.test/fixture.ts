@@ -317,7 +317,12 @@ export const mountController = ({
 	const isTraveling = vi.fn(() => false);
 	const releasePointerCapture = vi.fn();
 	const dispatchCanvasEvent = vi.fn();
-	const dropPresentation = Effect.runSync(createDropPresentationFx());
+	const onPendingDropChange = vi.fn();
+	const dropPresentation = Effect.runSync(
+		createDropPresentationFx({
+			onPendingChangeFn: onPendingDropChange,
+		}),
+	);
 	const onDrop = vi.fn<(command: DropItemCommand) => Promise<DropItemResult>>(async (command) =>
 		command.target.kind === "slot"
 			? {
@@ -564,6 +569,7 @@ export const mountController = ({
 		keyboardTarget,
 		onActivate,
 		onSettledDrop,
+		onPendingDropChange,
 		onDrop,
 		onRejectedDrop,
 		presentationWrites,
