@@ -7,19 +7,21 @@ import { ProjectOperationError } from "~/project-authoring/error/ProjectOperatio
 import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
 import type { ProjectRepository } from "~/project-authoring/service/ProjectRepository";
 
-/** The shared importer validates source identity before one revision-guarded language replacement. */
+/** Source admission precedes one revision-guarded replacement or explicit partial merge. */
 export const importTranslationsFx = Effect.fn("importTranslationsFx")(function* ({
 	input,
 	project,
 	repository,
 	notifyProjectChangedFn,
+	mode = "replace",
 }: {
 	readonly input: ImportTranslationsInputSchema.Type;
 	readonly project: ProjectPayloadSchema.Type;
 	readonly repository: ProjectRepository.Service;
 	readonly notifyProjectChangedFn: (projectId: string) => void;
+	readonly mode?: "replace" | "patch";
 }) {
-	const imported = importPackTranslationsFn(project.config, input.document);
+	const imported = importPackTranslationsFn(project.config, input.document, mode);
 	if (!imported.success)
 		return yield* Effect.fail(
 			new ProjectOperationError({
@@ -38,11 +40,18 @@ export const importTranslationsFx = Effect.fn("importTranslationsFx")(function* 
 		revision: input.revision,
 	});
 	return [
-		"Imported translations.",
+		mode === "patch" ? "Patched translations." : "Imported translations.",
 		`Project ID: ${project.projectId}`,
 		`Revision: ${commit.revision}`,
 		`Language: ${input.document.language}`,
+		...(mode === "patch"
+			? [
+					`Patched: ${input.document.entries.length}`,
+				]
+			: []),
 		`Translations: ${imported.translations[input.document.language]?.length ?? 0}`,
-		"The imported language was replaced. Other languages were preserved.",
+		mode === "patch"
+			? "Only supplied slots were replaced. Omitted translations and other languages were preserved."
+			: "The imported language was replaced. Other languages were preserved.",
 	].join("\n");
 });

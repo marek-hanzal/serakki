@@ -1,5 +1,6 @@
 import type { GameConfig } from "~/game-config/type/GameConfig";
 import { PackTranslationExchangeSchema } from "~/pack-translation/schema/PackTranslationExchangeSchema";
+import { PackTranslationPatchSchema } from "~/pack-translation/schema/PackTranslationPatchSchema";
 import type { PackTranslationsSchema } from "~/pack-translation/schema/PackTranslationsSchema";
 import type { PackTranslationEntrySchema } from "~/pack-translation/schema/PackTranslationEntrySchema";
 import { readPackTranslationSlotKeyFn } from "~/pack-translation/fn/readPackTranslationSlotKeyFn";
@@ -17,12 +18,16 @@ export namespace importPackTranslationsFn {
 		  };
 }
 
-/** Validates the whole exchange before replacing exactly one language; no partial acceptance or chunk merge. */
+/** Validates every submitted slot before either replacing a language or merging an explicit patch. */
 export const importPackTranslationsFn = (
 	config: GameConfig,
 	input: unknown,
+	mode: "replace" | "patch" = "replace",
 ): importPackTranslationsFn.Result => {
-	const parsed = PackTranslationExchangeSchema.safeParse(input);
+	const parsed =
+		mode === "patch"
+			? PackTranslationPatchSchema.safeParse(input)
+			: PackTranslationExchangeSchema.safeParse(input);
 	if (!parsed.success)
 		return {
 			success: false,
@@ -70,11 +75,19 @@ export const importPackTranslationsFn = (
 			success: false,
 			issues,
 		};
+	const translations = structuredClone(config.translations ?? {});
+	translations[exchange.language] =
+		mode === "patch"
+			? [
+					...(translations[exchange.language] ?? []).filter(
+						(entry) =>
+							!seen.has(readPackTranslationSlotKeyFn(entry.target, entry.value)),
+					),
+					...entries,
+				]
+			: entries;
 	return {
 		success: true,
-		translations: {
-			...structuredClone(config.translations ?? {}),
-			[exchange.language]: entries,
-		},
+		translations,
 	};
 };
