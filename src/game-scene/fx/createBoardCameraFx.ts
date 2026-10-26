@@ -65,13 +65,15 @@ export const createBoardCameraFx = Effect.fn("createBoardCameraFx")(function* ({
 	const { app, stage, frames, readCanvasPointFn } = application;
 	const canvas = app.canvas;
 	const clock = yield* Clock.Clock;
-	let edgePointer: {
-		pointerId: number;
+	let navigationPointer: {
+		pointerId?: number;
 		clientX: number;
 		clientY: number;
 	} | null = null;
-	let cancelEdgeFrameFn: (() => void) | null = null;
-	let edgeFrameTime = 0;
+	const panKeys = new Set<string>();
+	let edgePanAllowed = false;
+	let cancelNavigationFrameFn: (() => void) | null = null;
+	let navigationFrameTime = 0;
 	let edgeDirection: BoardEdgePanEvent.Detail = null;
 	const setEdgeDirectionFx = (direction: BoardEdgePanEvent.Detail) =>
 		Effect.sync(() => {
@@ -126,16 +128,38 @@ export const createBoardCameraFx = Effect.fn("createBoardCameraFx")(function* ({
 		);
 		runSyncFn(frames.invalidateFx);
 	};
-	const stopEdgePanFn = () => {
-		const cancelFn = cancelEdgeFrameFn;
-		cancelEdgeFrameFn = null;
-		edgePointer = null;
+	const stopNavigationFrameFn = () => {
+		const cancelFn = cancelNavigationFrameFn;
+		cancelNavigationFrameFn = null;
 		runSyncFn(setEdgeDirectionFx(null));
 		cancelFn?.();
 	};
-	const readEdgePositionFn = (deltaMs: number) => {
-		if (edgePointer === null || closed || blocked || pan !== null) return null;
-		const pointer = readCanvasPointFn(edgePointer.clientX, edgePointer.clientY);
+	const stopEdgePanFn = () => {
+		edgePanAllowed = false;
+		runSyncFn(setEdgeDirectionFx(null));
+		if (panKeys.size === 0) stopNavigationFrameFn();
+	};
+	const stopNavigationFn = () => {
+		panKeys.clear();
+		navigationPointer = null;
+		edgePanAllowed = false;
+		stopNavigationFrameFn();
+	};
+	const readNavigationPositionFn = (deltaMs: number) => {
+		if (closed || blocked) return null;
+		if (panKeys.size > 0) {
+			const x = Number(panKeys.has("a")) - Number(panKeys.has("d"));
+			const y = Number(panKeys.has("w")) - Number(panKeys.has("s"));
+			const length = Math.hypot(x, y);
+			if (length === 0) return null;
+			const distance = (1200 * deltaMs) / (1000 * length);
+			return {
+				x: stage.x + x * distance,
+				y: stage.y + y * distance,
+			};
+		}
+		if (!edgePanAllowed || navigationPointer === null || pan !== null) return null;
+		const pointer = readCanvasPointFn(navigationPointer.clientX, navigationPointer.clientY);
 		if (pointer === null) return null;
 		return readBoardEdgePanFn({
 			board: cameraSurface,
@@ -149,53 +173,70 @@ export const createBoardCameraFx = Effect.fn("createBoardCameraFx")(function* ({
 			deltaMs,
 		});
 	};
-	const edgeFrameFn = () => {
-		cancelEdgeFrameFn = null;
-		const now = clock.currentTimeMillisUnsafe();
-		const next = readEdgePositionFn(Math.max(1, Math.min(50, now - edgeFrameTime)));
-		edgeFrameTime = now;
+	const navigationFrameFn = () => {
+		cancelNavigationFrameFn = null;
+		const now = Number(clock.monotonicTimeNanosUnsafe()) / 1_000_000;
+		const next = readNavigationPositionFn(Math.max(1, Math.min(50, now - navigationFrameTime)));
+		navigationFrameTime = now;
 		if (next === null || (next.x === stage.x && next.y === stage.y)) {
-			stopEdgePanFn();
+			stopNavigationFrameFn();
 			return;
 		}
-		runSyncFn(setEdgeDirectionFx(readEdgeDirectionFn(next.x - stage.x, next.y - stage.y)));
+		runSyncFn(
+			setEdgeDirectionFx(
+				panKeys.size > 0 ? null : readEdgeDirectionFn(next.x - stage.x, next.y - stage.y),
+			),
+		);
 		stage.position.set(next.x, next.y);
-		if (edgePointer !== null && drag.refreshPointerFx !== undefined) {
-			const pointer = readCanvasPointFn(edgePointer.clientX, edgePointer.clientY);
+		if (navigationPointer !== null && drag.refreshPointerFx !== undefined) {
+			const pointer = readCanvasPointFn(navigationPointer.clientX, navigationPointer.clientY);
 			if (pointer !== null)
 				runSyncFn(
 					drag.refreshPointerFx({
-						pointerId: edgePointer.pointerId,
+						pointerId: navigationPointer.pointerId,
 						...pointer,
 					}),
 				);
 		}
 		invalidateFn();
-		cancelEdgeFrameFn = runSyncFn(frames.scheduleFx(edgeFrameFn));
+		cancelNavigationFrameFn = runSyncFn(frames.scheduleFx(navigationFrameFn));
+	};
+	const startNavigationFn = () => {
+		const next = readNavigationPositionFn(1);
+		if (next === null || (next.x === stage.x && next.y === stage.y)) {
+			stopNavigationFrameFn();
+			return;
+		}
+		runSyncFn(
+			setEdgeDirectionFx(
+				panKeys.size > 0 ? null : readEdgeDirectionFn(next.x - stage.x, next.y - stage.y),
+			),
+		);
+		if (cancelNavigationFrameFn !== null) return;
+		navigationFrameTime = Number(clock.monotonicTimeNanosUnsafe()) / 1_000_000;
+		cancelNavigationFrameFn = runSyncFn(frames.scheduleFx(navigationFrameFn));
 	};
 	const trackEdgePointerFn = (event: PointerEvent) => {
 		const interactionUnavailable = blocked || closed || pan !== null;
 		const pointerUnavailable =
 			event.target !== canvas || (event.buttons & ~1) !== 0 || !event.isPrimary;
 		if (interactionUnavailable || pointerUnavailable) {
+			navigationPointer = null;
 			stopEdgePanFn();
 			return;
 		}
 		if (fitAnimation !== null) return;
-		edgePointer = {
+		navigationPointer = {
 			pointerId: event.pointerId,
 			clientX: event.clientX,
 			clientY: event.clientY,
 		};
-		const next = readEdgePositionFn(1);
-		if (next === null || (next.x === stage.x && next.y === stage.y)) {
-			stopEdgePanFn();
-			return;
-		}
-		runSyncFn(setEdgeDirectionFx(readEdgeDirectionFn(next.x - stage.x, next.y - stage.y)));
-		if (cancelEdgeFrameFn !== null) return;
-		edgeFrameTime = clock.currentTimeMillisUnsafe();
-		cancelEdgeFrameFn = runSyncFn(frames.scheduleFx(edgeFrameFn));
+		edgePanAllowed = true;
+		startNavigationFn();
+	};
+	const pointerLeaveFn = () => {
+		navigationPointer = null;
+		stopEdgePanFn();
 	};
 	const fitFn = (animate = false) => {
 		stopFitFn();
@@ -258,22 +299,55 @@ export const createBoardCameraFx = Effect.fn("createBoardCameraFx")(function* ({
 	}).pipe(Effect.ensuring(updateInteractionFx));
 	const finishPanFn = () => runSyncFn(finishPanFx);
 	const cancelFx = stopFitFx.pipe(
-		Effect.ensuring(Effect.sync(stopEdgePanFn)),
+		Effect.ensuring(Effect.sync(stopNavigationFn)),
 		Effect.ensuring(finishPanFx),
 		Effect.ensuring(drag.cancelInteractionFx),
 	);
 	const cancelFn = () => runSyncFn(cancelFx);
-	const resetKeyFn = (event: KeyboardEvent) => {
-		const isResetKey = event.key === "0" && !event.altKey && !event.ctrlKey && !event.metaKey;
-		if (closed || blocked || event.defaultPrevented || !isResetKey) return;
+	const keyDownFn = (event: KeyboardEvent) => {
+		if (closed || blocked || event.defaultPrevented) return;
+		if (event.altKey || event.ctrlKey || event.metaKey) {
+			stopNavigationFn();
+			return;
+		}
+		if (
+			event.target instanceof Element &&
+			event.target.closest("input, textarea, select, [contenteditable]")
+		) {
+			stopNavigationFn();
+			return;
+		}
+		if (event.key === "0") {
+			event.preventDefault();
+			cancelFn();
+			fitFn();
+			return;
+		}
+		const key = event.key.toLowerCase();
+		if (
+			![
+				"w",
+				"a",
+				"s",
+				"d",
+			].includes(key) ||
+			(event.repeat && !panKeys.has(key))
+		)
+			return;
+		event.preventDefault();
+		stopFitFn();
+		panKeys.add(key);
+		startNavigationFn();
+	};
+	const keyUpFn = (event: KeyboardEvent) => {
+		if (panKeys.delete(event.key.toLowerCase())) startNavigationFn();
+	};
+	const focusInFn = (event: FocusEvent) => {
 		if (
 			event.target instanceof Element &&
 			event.target.closest("input, textarea, select, [contenteditable]")
 		)
-			return;
-		event.preventDefault();
-		cancelFn();
-		fitFn();
+			stopNavigationFn();
 	};
 	const pointerDownFn = (event: PointerEvent) => {
 		stopEdgePanFn();
@@ -338,6 +412,11 @@ export const createBoardCameraFx = Effect.fn("createBoardCameraFx")(function* ({
 		event.preventDefault();
 		const pointer = readCanvasPointFn(event.clientX, event.clientY);
 		if (pointer === null) return;
+		navigationPointer = {
+			pointerId: navigationPointer?.pointerId,
+			clientX: event.clientX,
+			clientY: event.clientY,
+		};
 		const { x, y } = pointer;
 		const delta =
 			event.deltaY *
@@ -373,13 +452,15 @@ export const createBoardCameraFx = Effect.fn("createBoardCameraFx")(function* ({
 		height = app.screen.height;
 		invalidateFn();
 	});
-	window.addEventListener("keydown", resetKeyFn);
+	window.addEventListener("keydown", keyDownFn);
+	window.addEventListener("keyup", keyUpFn, true);
+	window.addEventListener("focusin", focusInFn, true);
 	window.addEventListener("blur", cancelFn);
 	window.addEventListener("pointerdown", pointerDownFn, true);
 	window.addEventListener("pointermove", pointerMoveFn, true);
 	window.addEventListener("pointerup", pointerUpFn, true);
 	window.addEventListener("pointercancel", pointerUpFn, true);
-	canvas.addEventListener("pointerleave", stopEdgePanFn);
+	canvas.addEventListener("pointerleave", pointerLeaveFn);
 	canvas.addEventListener("lostpointercapture", pointerUpFn);
 	canvas.addEventListener("wheel", wheelFn, {
 		passive: false,
@@ -417,13 +498,15 @@ export const createBoardCameraFx = Effect.fn("createBoardCameraFx")(function* ({
 			closed = true;
 			return [
 				removeResizeFn,
-				() => window.removeEventListener("keydown", resetKeyFn),
+				() => window.removeEventListener("keydown", keyDownFn),
+				() => window.removeEventListener("keyup", keyUpFn, true),
+				() => window.removeEventListener("focusin", focusInFn, true),
 				() => window.removeEventListener("blur", cancelFn),
 				() => window.removeEventListener("pointerdown", pointerDownFn, true),
 				() => window.removeEventListener("pointermove", pointerMoveFn, true),
 				() => window.removeEventListener("pointerup", pointerUpFn, true),
 				() => window.removeEventListener("pointercancel", pointerUpFn, true),
-				() => canvas.removeEventListener("pointerleave", stopEdgePanFn),
+				() => canvas.removeEventListener("pointerleave", pointerLeaveFn),
 				() => canvas.removeEventListener("lostpointercapture", pointerUpFn),
 				() => canvas.removeEventListener("wheel", wheelFn),
 				() => document.removeEventListener("visibilitychange", visibilityFn),

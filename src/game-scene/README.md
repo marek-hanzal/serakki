@@ -43,7 +43,7 @@ The optional capture diagnostic callback observes the exact visible frame before
 | Replaceable item and Board feedback requests | [createPresentationRuntimeFx.ts](fx/createPresentationRuntimeFx.ts) |
 | Playable-shell cursor and native suppression across Board and overlays | [useGameCursor.ts](ui/useGameCursor.ts), [createGameCursorFx.ts](fx/createGameCursorFx.ts) |
 | Built-in cursor artwork and hotspot shared with Studio preview | [BuiltinGameCursors.ts](constant/BuiltinGameCursors.ts) |
-| Camera fit, pan, zoom and edge navigation | [createBoardCameraFx.ts](fx/createBoardCameraFx.ts) |
+| Camera fit, pan, zoom, WASD and edge navigation | [createBoardCameraFx.ts](fx/createBoardCameraFx.ts) |
 | Semantic visible actors | [readTileActorsFx.ts](../tile-presentation/fx/readTileActorsFx.ts) |
 | Native actors, texture readiness, interpolation | [createTileActorFx.ts](../tile-rendering/fx/createTileActorFx.ts), [createAnimationDriverFx.ts](../tile-rendering/fx/createAnimationDriverFx.ts) |
 | Pointer gestures, preview and drop submission | [createMainDragControllerFx.ts](../tile-interaction/fx/createMainDragControllerFx.ts), [createDropSubmissionFx.ts](../tile-interaction/fx/createDropSubmissionFx.ts) |
@@ -115,13 +115,20 @@ Pointer visibility uses shell viewport bounds. Inside those bounds, native `elem
 The Wait image alone uses a placement wrapper: its translation preserves the click hotspot while the image rotates around that authored point. The wrapper owns the shared shadow so its offset remains downward. CSS holds and flips the whole artwork by 180 degrees in a 2.4-second cycle; selection and anchor visibility control play/pause. Opacity remains on the image, preserving its current angle during the ordinary cursor crossfade.
 
 The Board uses fixed 512 px world cells. The camera supports wheel and pinch zoom anchored at the
-pointer, right drag pan, edge pan while dragging,
+pointer, right drag pan, WASD pan and edge pan while dragging,
 `0` to fit, and resize that preserves the viewed center. Wheel and pinch zoom remain anchored at
 the pointer during a right drag. Engine preview owns drop validity; Pixi hit testing supplies
 coordinates and the exact canonical target. Hover feedback never changes
 hit geometry or admission. Hover grows only the tile art and yields smoothly to drag,
 blocked interaction and canonical travel. Pointer-anchored zoom preserves both hover and
-an active item drag.
+an active item drag. WASD moves at 1200 screen pixels per second with normalized diagonals,
+independently of zoom, and takes priority over edge navigation through the same demand-frame
+owner. It remains available while holding an Item and zooming. Key release removes that direction;
+opposite directions cancel. Text focus, Ctrl/Alt/Meta, overlay blocking, cancellation and teardown
+retire held keys. Repeated keydown cannot restart a retired key without a fresh press.
+
+With cheats enabled, Backspace or Delete removes the actively dragged Item through the Cheat
+command. Text editing, Ctrl/Alt/Meta, key repeat and an ordinary press never admit removal.
 
 Pixi hit testing and camera gestures share Tile Rendering's live client-to-canvas mapping,
 including ancestor 2D CSS rotation and scale; the canvas is borderless and scroll stays in client space.

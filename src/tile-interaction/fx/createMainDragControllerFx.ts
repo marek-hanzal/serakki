@@ -614,8 +614,14 @@ export const createMainDragControllerFx = Effect.fn("createMainDragControllerFx"
 	};
 
 	const removeDraggedItemFn = (event: KeyboardEvent) => {
-		if (closed || event.repeat || event.key.toLowerCase() !== "d") return;
+		if (closed || event.repeat) return;
+		if (event.key !== "Backspace" && event.key !== "Delete") return;
 		if (event.altKey || event.ctrlKey || event.metaKey) return;
+		if (
+			event.target instanceof Element &&
+			event.target.closest("input, textarea, select, [contenteditable]")
+		)
+			return;
 		if (!game.getSnapshotFn().cheats.enabled) return;
 		runSyncFn(pointerSampler.flushFx());
 		const drag = activeDrag;

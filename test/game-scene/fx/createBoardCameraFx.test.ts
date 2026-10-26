@@ -2,7 +2,7 @@ import { BoardPanEvent } from "~/game-scene/constant/BoardPanEvent";
 import { BoardEdgePanEvent } from "~/game-scene/constant/BoardEdgePanEvent";
 // @vitest-environment jsdom
 
-import { Cause, Effect, Exit } from "effect";
+import { Cause, Clock, Effect, Exit } from "effect";
 import { Container } from "pixi.js";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
@@ -18,6 +18,17 @@ const cleanup: Array<() => void> = [];
 afterEach(() => {
 	for (const closeFn of cleanup.splice(0)) closeFn();
 });
+
+const keyFn = (type: "keydown" | "keyup", key: string, options: KeyboardEventInit = {}) => {
+	const event = new KeyboardEvent(type, {
+		key,
+		bubbles: true,
+		cancelable: true,
+		...options,
+	});
+	window.dispatchEvent(event);
+	return event;
+};
 
 const mountFn = (
 	surfaces: readonly [
@@ -48,6 +59,7 @@ const mountFn = (
 		height: 800,
 	};
 	let resizeFn = () => {};
+	let frameTime = 0;
 	const edgeFrames = new Set<() => void>();
 	const tweens: Array<Parameters<AnimationDriver["startTweenFx"]>[0]> = [];
 	const stopTweenFn = vi.fn();
@@ -99,6 +111,15 @@ const mountFn = (
 			},
 			surfaces,
 		}).pipe(
+			Effect.provideService(Clock.Clock, {
+				currentTimeMillisUnsafe: () => frameTime,
+				currentTimeMillis: Effect.sync(() => frameTime),
+				currentTimeNanosUnsafe: () => BigInt(frameTime) * 1_000_000n,
+				currentTimeNanos: Effect.sync(() => BigInt(frameTime) * 1_000_000n),
+				monotonicTimeNanosUnsafe: () => BigInt(frameTime) * 1_000_000n,
+				monotonicTimeNanos: Effect.sync(() => BigInt(frameTime) * 1_000_000n),
+				sleep: Effect.runSync(Clock.Clock).sleep,
+			}),
 			Effect.provideService(AnimationDriver, {
 				createSpringFx: () =>
 					Effect.succeed({
@@ -154,7 +175,8 @@ const mountFn = (
 		stopTweenFn,
 		camera,
 		edgeFrames,
-		frameFn: () => {
+		frameFn: (deltaMs = 16) => {
+			frameTime += deltaMs;
 			const callbacks = [
 				...edgeFrames,
 			];
@@ -364,6 +386,135 @@ describe("Board edge navigation", () => {
 		mounted.pointerFn("pointerup", 1010, 440, 0);
 		expect(mounted.edgeFrames.size).toBe(0);
 	});
+});
+
+it("moves a held item's camera by elapsed time with normalized WASD diagonals and anchored zoom", () => {
+	const mounted = mountFn([
+		mainLayout,
+	]);
+	mounted.stage.scale.set(1);
+	mounted.stage.position.set(0, 0);
+	mounted.pointerFn("pointerdown", 520, 440, 0, 1);
+	mounted.pointerFn("pointermove", 540, 440, 0, 1);
+	expect(
+		keyFn("keydown", "W", {
+			shiftKey: true,
+		}).defaultPrevented,
+	).toBe(true);
+	mounted.frameFn(10);
+	expect(mounted.stage.x).toBe(0);
+	expect(mounted.stage.y).toBeCloseTo(12);
+	expect(mounted.refreshPointerFn).toHaveBeenLastCalledWith({
+		pointerId: 1,
+		x: 520,
+		y: 400,
+	});
+	keyFn("keydown", "W", {
+		repeat: true,
+	});
+	keyFn("keydown", "d");
+	expect(mounted.edgeFrames.size).toBe(1);
+	mounted.frameFn(30);
+	expect(mounted.stage.x).toBeCloseTo(-36 / Math.SQRT2);
+	expect(mounted.stage.y).toBeCloseTo(12 + 36 / Math.SQRT2);
+	keyFn("keyup", "w");
+	const beforeRight = mounted.stage.x;
+	mounted.frameFn(10);
+	expect(mounted.stage.x).toBeCloseTo(beforeRight - 12);
+	const anchor = mounted.stage.toLocal({
+		x: 600,
+		y: 400,
+	});
+	mounted.wheelFn(620, 440);
+	const zoomed = mounted.stage.toLocal({
+		x: 600,
+		y: 400,
+	});
+	expect(zoomed.x).toBeCloseTo(anchor.x);
+	expect(zoomed.y).toBeCloseTo(anchor.y);
+	const afterZoom = mounted.stage.x;
+	mounted.frameFn(20);
+	expect(mounted.stage.x).toBeCloseTo(afterZoom - 24);
+	expect(mounted.refreshPointerFn).toHaveBeenLastCalledWith({
+		pointerId: 1,
+		x: 600,
+		y: 400,
+	});
+	keyFn("keydown", "a");
+	expect(mounted.edgeFrames.size).toBe(0);
+	const beforeLeft = mounted.stage.x;
+	keyFn("keyup", "d");
+	mounted.frameFn(10);
+	expect(mounted.stage.x).toBeCloseTo(beforeLeft + 12);
+	keyFn("keyup", "a");
+	const beforeDown = mounted.stage.y;
+	keyFn("keydown", "s");
+	mounted.frameFn(10);
+	expect(mounted.stage.y).toBeCloseTo(beforeDown - 12);
+	keyFn("keyup", "s");
+	mounted.pointerFn("pointerup", 620, 440, 0);
+	expect(mounted.edgeFrames.size).toBe(0);
+	expect(mounted.cancelFn).not.toHaveBeenCalled();
+	expect(mounted.blockFn).not.toHaveBeenCalledWith(true);
+});
+
+it("retires held camera keys on overlays, blur, text focus and close without repeat restarting them", () => {
+	const mounted = mountFn([
+		mainLayout,
+	]);
+	keyFn("keydown", "w");
+	expect(mounted.edgeFrames.size).toBe(1);
+	Effect.runSync(mounted.camera.setInteractionBlockedFx(true));
+	expect(mounted.edgeFrames.size).toBe(0);
+	expect(keyFn("keydown", "d").defaultPrevented).toBe(false);
+	Effect.runSync(mounted.camera.setInteractionBlockedFx(false));
+	keyFn("keydown", "w", {
+		repeat: true,
+	});
+	expect(mounted.edgeFrames.size).toBe(0);
+	keyFn("keydown", "w");
+	window.dispatchEvent(new Event("blur"));
+	keyFn("keydown", "w", {
+		repeat: true,
+	});
+	expect(mounted.edgeFrames.size).toBe(0);
+	keyFn("keydown", "w");
+	const input = document.createElement("input");
+	document.body.append(input);
+	input.focus();
+	expect(mounted.edgeFrames.size).toBe(0);
+	const typing = new KeyboardEvent("keydown", {
+		key: "d",
+		bubbles: true,
+		cancelable: true,
+	});
+	input.dispatchEvent(typing);
+	expect(typing.defaultPrevented).toBe(false);
+	expect(mounted.edgeFrames.size).toBe(0);
+	input.remove();
+	expect(
+		keyFn("keydown", "d", {
+			ctrlKey: true,
+		}).defaultPrevented,
+	).toBe(false);
+	expect(mounted.edgeFrames.size).toBe(0);
+	keyFn("keydown", "w");
+	const pendingFrameFn = [
+		...mounted.edgeFrames,
+	][0]!;
+	Effect.runSync(mounted.camera.closeFx);
+	expect(mounted.edgeFrames.size).toBe(0);
+	const position = {
+		x: mounted.stage.x,
+		y: mounted.stage.y,
+	};
+	pendingFrameFn();
+	keyFn("keydown", "w");
+	expect(mounted.edgeFrames.size).toBe(0);
+	expect({
+		x: mounted.stage.x,
+		y: mounted.stage.y,
+	}).toEqual(position);
 });
 
 it("retargets size fitting from the live camera and retires callbacks on close", () => {
