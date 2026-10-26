@@ -34,11 +34,13 @@ Find exact audio UIDs with `audio_collection({ type: "music" })` or `audio_colle
 
 ## Serapack translation exchange
 
-Hint: export_translations import_translations JSON English cs zh-Hans translation language source fields
+Hint: export_translations import_translations delete_translations JSON English cs zh-Hans translation language source fields
 
 Studio authoring remains English. `export_translations({ language: "cs", format: "json" })` exports a complete translation document for Czech or Simplified Chinese (`zh-Hans`). `format: "text"` presents the same full sources for reading. Each entry addresses a Game field, Item UID or globally unique Line UID; `ref` is human-readable context, `value` is the complete English source, and `translation` is the externally editable value. Line hints use their exact English value within that Line, not an array position. Missing or stale translations export as blank.
 
 Translate the complete document externally, read the current revision from `project_json`, then call `import_translations({ input: JSON.stringify({ revision, document }) })`. Resolve `urn:serakki:schema:mcp:import-translations-input` for the exact shape. Import validates project identity, exact source values and duplicate targets before replacing the entire imported language; other languages are preserved. Blank translations use English. Omitted rows remove previous translations, so never import a partial batch as a complete language. A fresh export omits deleted source fields; importing it removes those dead translations. Invalid or stale-source documents reject without a write. Large projects can use the same JSON file import/export on Project General in Studio; there is no translation editor, extraction pipeline or automatic catalog synchronization.
+
+`delete_translations({ language: "cs", revision })` removes that entire translated language through one guarded project commit. Other languages and English source fields are preserved. English cannot be deleted; missing languages and stale revisions reject without a write. Removing the last language also removes the optional translations section. Success reports the new revision and publishes the usual authoring change, including Board reset.
 
 ## Chaining committed Item and Line writes
 

@@ -13,7 +13,7 @@ import {
 
 afterEach(cleanupMcpHarnesses);
 
-it("exchanges a complete language through MCP without leaking dictionaries or accepting stale source writes", async () => {
+it("exchanges and deletes one complete language through MCP without accepting stale source writes", async () => {
 	const notifyProjectChangedFn = vi.fn();
 	const { ownership, port, repository } = await createMcpHarness(
 		Effect.runPromise,
@@ -173,4 +173,62 @@ it("exchanges a complete language through MCP without leaking dictionaries or ac
 		sourceChange.revision,
 	);
 	expect(notifyProjectChangedFn).toHaveBeenCalledOnce();
+	for (const input of [
+		{
+			language: "cs",
+			revision: created.revision,
+		},
+		{
+			language: "en",
+			revision: sourceChange.revision,
+		},
+	]) {
+		const rejected = await client.callTool({
+			name: "delete_translations",
+			arguments: input,
+		});
+		expect(rejected.isError).toBe(true);
+	}
+	expect((await Effect.runPromise(repository.readProjectFx(project.projectId)))?.revision).toBe(
+		sourceChange.revision,
+	);
+	expect(notifyProjectChangedFn).toHaveBeenCalledOnce();
+	const deleted = await client.callTool({
+		name: "delete_translations",
+		arguments: {
+			language: "cs",
+			revision: sourceChange.revision,
+		},
+	});
+	expect(deleted.isError).not.toBe(true);
+	const remaining = await Effect.runPromise(repository.readProjectFx(project.projectId));
+	if (remaining === null) throw new Error("Expected project after language deletion.");
+	expect(remaining.config.translations).toEqual({
+		"zh-Hans": project.config.translations?.["zh-Hans"],
+	});
+	expect(project.config.translations?.cs).toHaveLength(1);
+	expect(remaining.config.itemById.get("water")?.title).toBe("Fresh water");
+	expect(notifyProjectChangedFn).toHaveBeenCalledTimes(2);
+	const missing = await client.callTool({
+		name: "delete_translations",
+		arguments: {
+			language: "cs",
+			revision: remaining.revision,
+		},
+	});
+	expect(missing.isError).toBe(true);
+	expect(notifyProjectChangedFn).toHaveBeenCalledTimes(2);
+	const lastLanguage = await client.callTool({
+		name: "delete_translations",
+		arguments: {
+			language: "zh-Hans",
+			revision: remaining.revision,
+		},
+	});
+	expect(lastLanguage.isError).not.toBe(true);
+	const cleared = await Effect.runPromise(repository.readProjectFx(project.projectId));
+	if (cleared === null) throw new Error("Expected project after last language deletion.");
+	expect(Object.hasOwn(cleared.config, "translations")).toBe(false);
+	expect(cleared.config.itemById.get("water")?.title).toBe("Fresh water");
+	expect(notifyProjectChangedFn).toHaveBeenCalledTimes(3);
 });
