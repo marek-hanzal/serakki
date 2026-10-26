@@ -8,7 +8,7 @@ import { DesktopDownloadButton } from "./DesktopDownloadButton";
 function SystemRequirements() {
 	return (
 		<section
-			className="mt-8 rounded-xl border border-line bg-surface-raised/35 p-6"
+			className="mt-10"
 			data-ui="DesktopSystemRequirements"
 		>
 			<h2 className="flex items-center gap-3 text-xl font-semibold">
