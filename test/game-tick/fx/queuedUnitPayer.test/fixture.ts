@@ -12,6 +12,7 @@ const line = (id: string, input: InputSchema.Type[]) => ({
 });
 export const createConfig = (amount = 1, inputCount = 1) =>
 	GameConfigSchema.parse({
+		cursors: {},
 		resources: {
 			hero: "hero",
 		},

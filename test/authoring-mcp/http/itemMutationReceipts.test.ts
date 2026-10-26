@@ -46,6 +46,7 @@ it("chains every Item/Line write using only committed receipts and canonical gen
 	};
 	let receipt = await callFn("create_item", {
 		title: "Receipt fixture",
+		ui: "direct",
 		lines: [
 			line,
 		],
@@ -55,18 +56,25 @@ it("chains every Item/Line write using only committed receipts and canonical gen
 	if (firstLineUid === undefined) throw new Error("Missing generated Line UID.");
 	const created = await Effect.runPromise(repository.readProjectFx(project.projectId));
 	expect(created?.config.itemById.get(itemUid)?.lines[0]?.uid).toBe(firstLineUid);
+	expect(created?.config.itemById.get(itemUid)?.ui).toBe("direct");
 
 	receipt = await callFn("edit_item", {
 		revision: receipt.revision,
 		itemUid,
 		patch: {
 			title: "Edited",
+			ui: "simple",
 		},
 	});
 	expect(receipt.itemUids).toEqual([
 		itemUid,
 	]);
 	expect(receipt.lineUids).toBeUndefined();
+	expect(
+		(await Effect.runPromise(repository.readProjectFx(project.projectId)))?.config.itemById.get(
+			itemUid,
+		)?.ui,
+	).toBe("simple");
 	receipt = await callFn("edit_items", {
 		revision: receipt.revision,
 		items: [
@@ -74,6 +82,7 @@ it("chains every Item/Line write using only committed receipts and canonical gen
 				itemUid,
 				patch: {
 					description: "Batch change",
+					ui: "direct",
 				},
 			},
 			{
@@ -89,6 +98,11 @@ it("chains every Item/Line write using only committed receipts and canonical gen
 		"water",
 	]);
 
+	expect(
+		(await Effect.runPromise(repository.readProjectFx(project.projectId)))?.config.itemById.get(
+			itemUid,
+		)?.ui,
+	).toBe("direct");
 	receipt = await callFn("create_item_line", {
 		revision: receipt.revision,
 		itemUid,

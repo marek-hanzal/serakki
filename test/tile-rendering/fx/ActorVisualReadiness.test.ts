@@ -83,6 +83,7 @@ const createItem = ({
 				y: 0,
 			},
 		},
+		ui: "simple",
 		primaryAction: {
 			kind: "none",
 		},

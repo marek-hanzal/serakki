@@ -17,6 +17,7 @@ const baseItem = ({ id }: { id: string }) => {
 };
 
 export const inputRuntimeTestConfig = GameConfigSchema.parse({
+	cursors: {},
 	resources: {
 		hero: "hero",
 	},

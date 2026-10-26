@@ -13,7 +13,7 @@ beforeEach(() => {
 	vi.spyOn(Text.prototype, "height", "get").mockReturnValue(20);
 });
 
-it("preserves a pending face through metadata and resize until readiness and crossfade settle", async () => {
+it("preserves pending artwork and live action cursor feedback through actor updates", async () => {
 	const item = createItemFn(0.8);
 	const ready = Effect.runSync(Deferred.make<Texture>());
 	const completions: Array<() => void> = [];
@@ -49,5 +49,55 @@ it("preserves a pending face through metadata and resize until readiness and cro
 	expect(outgoing.container.destroyed).toBe(false);
 	completions[0]?.();
 	expect(outgoing.container.destroyed).toBe(true);
+	const direct = {
+		...latest,
+		ui: "direct" as const,
+		running: false,
+		primaryAction: {
+			kind: "enqueue-default-line" as const,
+			lineUid: "line:enter",
+			canEnqueue: true,
+			queue: {
+				available: true,
+				capacity: 1,
+				used: 0,
+			},
+		},
+	};
+	updateFn(direct, 300);
+	expect(actor.container.cursor).toBe("pointer");
+	updateFn(
+		{
+			...direct,
+			primaryAction: {
+				...direct.primaryAction,
+				canEnqueue: false,
+			},
+		},
+		300,
+	);
+	expect(actor.container.cursor).toBe("grab");
+	updateFn(
+		{
+			...direct,
+			primaryAction: {
+				kind: "none",
+			},
+		},
+		300,
+	);
+	expect(actor.container.cursor).toBe("grab");
+	updateFn(
+		{
+			...direct,
+			running: true,
+		},
+		300,
+	);
+	expect(actor.container.cursor).toBe("progress");
+	actor.dragging = true;
+	actor.container.cursor = "grabbing";
+	updateFn(direct, 300);
+	expect(actor.container.cursor).toBe("grabbing");
 	Effect.runSync(destroyTileActorFx(actor));
 });

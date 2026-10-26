@@ -77,7 +77,7 @@ export const ItemInfo = ({ detail, stale, children }: ItemInfoProps) => {
 				value={`${formatDurationFn(detail.activeJob.durationMs - detail.activeJob.remainingMs, "countdown")} / ${formatDurationFn(detail.activeJob.durationMs)}`}
 			/>
 		);
-	const simple = detail.ui === "simple";
+	const simple = detail.ui !== "default";
 	const unitsProgress =
 		detail.units !== undefined && detail.units.total > 1 ? (
 			<ItemInfoProgress

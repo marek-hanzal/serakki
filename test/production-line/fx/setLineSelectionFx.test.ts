@@ -27,6 +27,7 @@ const line = (id: string, title: string, isDefault = false) => ({
 });
 
 const config = GameConfigSchema.parse({
+	cursors: {},
 	resources: {
 		hero: "hero",
 	},

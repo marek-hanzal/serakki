@@ -58,6 +58,7 @@ export const outputFn = (itemUid: string) => [
 ];
 export const configFn = (items: Record<string, unknown>, extra: Record<string, unknown> = {}) =>
 	GameConfigSchema.parse({
+		cursors: {},
 		resources: {
 			hero: "hero",
 		},

@@ -66,6 +66,13 @@ describe("Studio MCP project configuration", () => {
 			arguments: jsonToolInputFn({
 				revision: config.revision,
 				patch: {
+					cursors: {
+						default: {
+							artwork: "item-water",
+							hotspotX: 8,
+							hotspotY: 4,
+						},
+					},
 					meta: {
 						title: "Renamed game",
 						board: {
@@ -89,6 +96,13 @@ describe("Studio MCP project configuration", () => {
 			},
 		});
 		expect(project?.config.start).toEqual(studioTestPayload.config.start);
+		expect(project.config.cursors).toEqual({
+			default: {
+				artwork: "item-water",
+				hotspotX: 8,
+				hotspotY: 4,
+			},
+		});
 		expect(project?.config.itemById).toEqual(
 			new Map(Object.entries(studioTestPayload.config.items)),
 		);
@@ -129,6 +143,7 @@ describe("Studio MCP project configuration", () => {
 			arguments: jsonToolInputFn({
 				revision: unfinished.revision,
 				patch: {
+					cursors: {},
 					meta: {
 						title: "Keep working",
 						board: project.config.meta.board,
@@ -137,6 +152,9 @@ describe("Studio MCP project configuration", () => {
 			}),
 		});
 		expect(unrelatedEdit.isError).not.toBe(true);
+		expect(
+			(await Effect.runPromise(repository.readProjectFx("project-json")))?.config.cursors,
+		).toEqual({});
 		expect(
 			(await Effect.runPromise(repository.readProjectFx("project-json")))?.config.meta.title,
 		).toBe("Keep working");

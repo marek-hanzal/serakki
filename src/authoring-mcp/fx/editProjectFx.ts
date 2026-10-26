@@ -18,7 +18,7 @@ export const editProjectFx = Effect.fn("editProjectFx")(function* ({
 	readonly project: ProjectPayloadSchema.Type;
 	readonly repository: ProjectRepository.Service;
 }) {
-	const { music, sfx, ...patch } = input.patch;
+	const { music, sfx, cursors, ...patch } = input.patch;
 	const config = {
 		...serializeGameConfigFn(project.config),
 		...patch,
@@ -34,6 +34,7 @@ export const editProjectFx = Effect.fn("editProjectFx")(function* ({
 	else if (music !== undefined) config.music = music;
 	if (sfx === null) delete config.sfx;
 	else if (sfx !== undefined) config.sfx = sfx;
+	if (cursors !== undefined) config.cursors = cursors;
 	const commit = yield* commitProjectConfigFx({
 		config,
 		notifyProjectChangedFn,

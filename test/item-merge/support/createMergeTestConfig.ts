@@ -79,6 +79,7 @@ export const createMergeTestConfig = ({
 	targetTerminationOutcome?: OutcomeTableSchema.Type;
 }) =>
 	GameConfigSchema.parse({
+		cursors: {},
 		resources: {
 			hero: "hero",
 		},

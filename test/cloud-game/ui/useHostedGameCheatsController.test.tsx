@@ -40,6 +40,7 @@ Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
 const createHarnessFn = async (available: boolean) => {
 	const packageId = "exact.game";
 	const config = prepareGameConfigFn({
+		cursors: {},
 		meta: {
 			id: "game:cheats",
 			title: "Cheats",

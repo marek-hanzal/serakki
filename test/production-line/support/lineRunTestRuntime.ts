@@ -32,6 +32,7 @@ const existsWhen = (itemId: string) => {
 };
 
 export const lineRunTestConfig = GameConfigSchema.parse({
+	cursors: {},
 	resources: {
 		hero: "hero",
 	},

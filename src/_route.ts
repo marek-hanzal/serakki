@@ -100,6 +100,7 @@ import { Route as DesktopStudioProjectIdIndexRouteImport } from "./@routes/deskt
 import { Route as DesktopStudioProjectIdArtworkRouteImport } from "./@routes/desktop/studio/$projectId/artwork"
 import { Route as DesktopStudioProjectIdBoardRouteImport } from "./@routes/desktop/studio/$projectId/board"
 import { Route as DesktopStudioProjectIdBuildRouteImport } from "./@routes/desktop/studio/$projectId/build"
+import { Route as DesktopStudioProjectIdCursorsRouteImport } from "./@routes/desktop/studio/$projectId/cursors"
 import { Route as DesktopStudioProjectIdExportRouteImport } from "./@routes/desktop/studio/$projectId/export"
 import { Route as DesktopStudioProjectIdImagesRouteImport } from "./@routes/desktop/studio/$projectId/images"
 import { Route as DesktopStudioProjectIdItemsRouteImport } from "./@routes/desktop/studio/$projectId/items"
@@ -122,6 +123,7 @@ import { Route as MyStudioProjectIdIndexRouteImport } from "./@routes/my/studio/
 import { Route as MyStudioProjectIdArtworkRouteImport } from "./@routes/my/studio/$projectId/artwork"
 import { Route as MyStudioProjectIdBoardRouteImport } from "./@routes/my/studio/$projectId/board"
 import { Route as MyStudioProjectIdBuildRouteImport } from "./@routes/my/studio/$projectId/build"
+import { Route as MyStudioProjectIdCursorsRouteImport } from "./@routes/my/studio/$projectId/cursors"
 import { Route as MyStudioProjectIdExportRouteImport } from "./@routes/my/studio/$projectId/export"
 import { Route as MyStudioProjectIdImagesRouteImport } from "./@routes/my/studio/$projectId/images"
 import { Route as MyStudioProjectIdItemsRouteImport } from "./@routes/my/studio/$projectId/items"
@@ -136,6 +138,7 @@ import { Route as StudioDemoStudioProjectIdIndexRouteImport } from "./@routes/st
 import { Route as StudioDemoStudioProjectIdArtworkRouteImport } from "./@routes/studio-demo/studio/$projectId/artwork"
 import { Route as StudioDemoStudioProjectIdBoardRouteImport } from "./@routes/studio-demo/studio/$projectId/board"
 import { Route as StudioDemoStudioProjectIdBuildRouteImport } from "./@routes/studio-demo/studio/$projectId/build"
+import { Route as StudioDemoStudioProjectIdCursorsRouteImport } from "./@routes/studio-demo/studio/$projectId/cursors"
 import { Route as StudioDemoStudioProjectIdExportRouteImport } from "./@routes/studio-demo/studio/$projectId/export"
 import { Route as StudioDemoStudioProjectIdImagesRouteImport } from "./@routes/studio-demo/studio/$projectId/images"
 import { Route as StudioDemoStudioProjectIdItemsRouteImport } from "./@routes/studio-demo/studio/$projectId/items"
@@ -154,6 +157,7 @@ import { Route as DesktopGamePackageIdActionResetRouteImport } from "./@routes/d
 import { Route as DesktopStudioProjectIdArtworkIndexRouteImport } from "./@routes/desktop/studio/$projectId/artwork/index"
 import { Route as DesktopStudioProjectIdArtworkResourceUidRouteImport } from "./@routes/desktop/studio/$projectId/artwork/$resourceUid"
 import { Route as DesktopStudioProjectIdBoardIndexRouteImport } from "./@routes/desktop/studio/$projectId/board/index"
+import { Route as DesktopStudioProjectIdCursorsIndexRouteImport } from "./@routes/desktop/studio/$projectId/cursors/index"
 import { Route as DesktopStudioProjectIdImagesIndexRouteImport } from "./@routes/desktop/studio/$projectId/images/index"
 import { Route as DesktopStudioProjectIdImagesResourceUidRouteImport } from "./@routes/desktop/studio/$projectId/images/$resourceUid"
 import { Route as DesktopStudioProjectIdItemsItemUidRouteImport } from "./@routes/desktop/studio/$projectId/items/$itemUid"
@@ -175,6 +179,7 @@ import { Route as DesktopStudioProjectIdTemplatesNewRouteImport } from "./@route
 import { Route as MyStudioProjectIdArtworkIndexRouteImport } from "./@routes/my/studio/$projectId/artwork/index"
 import { Route as MyStudioProjectIdArtworkResourceUidRouteImport } from "./@routes/my/studio/$projectId/artwork/$resourceUid"
 import { Route as MyStudioProjectIdBoardIndexRouteImport } from "./@routes/my/studio/$projectId/board/index"
+import { Route as MyStudioProjectIdCursorsIndexRouteImport } from "./@routes/my/studio/$projectId/cursors/index"
 import { Route as MyStudioProjectIdImagesIndexRouteImport } from "./@routes/my/studio/$projectId/images/index"
 import { Route as MyStudioProjectIdImagesResourceUidRouteImport } from "./@routes/my/studio/$projectId/images/$resourceUid"
 import { Route as MyStudioProjectIdItemsItemUidRouteImport } from "./@routes/my/studio/$projectId/items/$itemUid"
@@ -196,6 +201,7 @@ import { Route as MyStudioProjectIdTemplatesNewRouteImport } from "./@routes/my/
 import { Route as StudioDemoStudioProjectIdArtworkIndexRouteImport } from "./@routes/studio-demo/studio/$projectId/artwork/index"
 import { Route as StudioDemoStudioProjectIdArtworkResourceUidRouteImport } from "./@routes/studio-demo/studio/$projectId/artwork/$resourceUid"
 import { Route as StudioDemoStudioProjectIdBoardIndexRouteImport } from "./@routes/studio-demo/studio/$projectId/board/index"
+import { Route as StudioDemoStudioProjectIdCursorsIndexRouteImport } from "./@routes/studio-demo/studio/$projectId/cursors/index"
 import { Route as StudioDemoStudioProjectIdImagesIndexRouteImport } from "./@routes/studio-demo/studio/$projectId/images/index"
 import { Route as StudioDemoStudioProjectIdImagesResourceUidRouteImport } from "./@routes/studio-demo/studio/$projectId/images/$resourceUid"
 import { Route as StudioDemoStudioProjectIdItemsItemUidRouteImport } from "./@routes/studio-demo/studio/$projectId/items/$itemUid"
@@ -216,6 +222,8 @@ import { Route as StudioDemoStudioProjectIdTemplatesIndexRouteImport } from "./@
 import { Route as StudioDemoStudioProjectIdTemplatesNewRouteImport } from "./@routes/studio-demo/studio/$projectId/templates/new"
 import { Route as DesktopStudioProjectIdArtworkResourceUidDetailRouteImport } from "./@routes/desktop/studio/$projectId/artwork/$resourceUid/detail"
 import { Route as DesktopStudioProjectIdArtworkResourceUidEditRouteImport } from "./@routes/desktop/studio/$projectId/artwork/$resourceUid/edit"
+import { Route as DesktopStudioProjectIdCursorsDefaultDeleteRouteImport } from "./@routes/desktop/studio/$projectId/cursors/default/delete"
+import { Route as DesktopStudioProjectIdCursorsDefaultEditRouteImport } from "./@routes/desktop/studio/$projectId/cursors/default/edit"
 import { Route as DesktopStudioProjectIdImagesResourceUidDetailRouteImport } from "./@routes/desktop/studio/$projectId/images/$resourceUid/detail"
 import { Route as DesktopStudioProjectIdImagesResourceUidEditRouteImport } from "./@routes/desktop/studio/$projectId/images/$resourceUid/edit"
 import { Route as DesktopStudioProjectIdItemsItemUidDetailRouteImport } from "./@routes/desktop/studio/$projectId/items/$itemUid/detail"
@@ -231,6 +239,8 @@ import { Route as DesktopStudioProjectIdTemplatesTemplateUidFormRouteImport } fr
 import { Route as DesktopStudioProjectIdTemplatesNewSectionIdRouteImport } from "./@routes/desktop/studio/$projectId/templates/new/$sectionId"
 import { Route as MyStudioProjectIdArtworkResourceUidDetailRouteImport } from "./@routes/my/studio/$projectId/artwork/$resourceUid/detail"
 import { Route as MyStudioProjectIdArtworkResourceUidEditRouteImport } from "./@routes/my/studio/$projectId/artwork/$resourceUid/edit"
+import { Route as MyStudioProjectIdCursorsDefaultDeleteRouteImport } from "./@routes/my/studio/$projectId/cursors/default/delete"
+import { Route as MyStudioProjectIdCursorsDefaultEditRouteImport } from "./@routes/my/studio/$projectId/cursors/default/edit"
 import { Route as MyStudioProjectIdImagesResourceUidDetailRouteImport } from "./@routes/my/studio/$projectId/images/$resourceUid/detail"
 import { Route as MyStudioProjectIdImagesResourceUidEditRouteImport } from "./@routes/my/studio/$projectId/images/$resourceUid/edit"
 import { Route as MyStudioProjectIdItemsItemUidDetailRouteImport } from "./@routes/my/studio/$projectId/items/$itemUid/detail"
@@ -246,6 +256,8 @@ import { Route as MyStudioProjectIdTemplatesTemplateUidFormRouteImport } from ".
 import { Route as MyStudioProjectIdTemplatesNewSectionIdRouteImport } from "./@routes/my/studio/$projectId/templates/new/$sectionId"
 import { Route as StudioDemoStudioProjectIdArtworkResourceUidDetailRouteImport } from "./@routes/studio-demo/studio/$projectId/artwork/$resourceUid/detail"
 import { Route as StudioDemoStudioProjectIdArtworkResourceUidEditRouteImport } from "./@routes/studio-demo/studio/$projectId/artwork/$resourceUid/edit"
+import { Route as StudioDemoStudioProjectIdCursorsDefaultDeleteRouteImport } from "./@routes/studio-demo/studio/$projectId/cursors/default/delete"
+import { Route as StudioDemoStudioProjectIdCursorsDefaultEditRouteImport } from "./@routes/studio-demo/studio/$projectId/cursors/default/edit"
 import { Route as StudioDemoStudioProjectIdImagesResourceUidDetailRouteImport } from "./@routes/studio-demo/studio/$projectId/images/$resourceUid/detail"
 import { Route as StudioDemoStudioProjectIdImagesResourceUidEditRouteImport } from "./@routes/studio-demo/studio/$projectId/images/$resourceUid/edit"
 import { Route as StudioDemoStudioProjectIdItemsItemUidDetailRouteImport } from "./@routes/studio-demo/studio/$projectId/items/$itemUid/detail"
@@ -776,6 +788,12 @@ const DesktopStudioProjectIdBuildRoute =
     path: "/build",
     getParentRoute: () => DesktopStudioProjectIdRoute,
   } as any)
+const DesktopStudioProjectIdCursorsRoute =
+  DesktopStudioProjectIdCursorsRouteImport.update({
+    id: "/cursors",
+    path: "/cursors",
+    getParentRoute: () => DesktopStudioProjectIdRoute,
+  } as any)
 const DesktopStudioProjectIdExportRoute =
   DesktopStudioProjectIdExportRouteImport.update({
     id: "/export",
@@ -897,6 +915,12 @@ const MyStudioProjectIdBuildRoute = MyStudioProjectIdBuildRouteImport.update({
   path: "/build",
   getParentRoute: () => MyStudioProjectIdRoute,
 } as any)
+const MyStudioProjectIdCursorsRoute =
+  MyStudioProjectIdCursorsRouteImport.update({
+    id: "/cursors",
+    path: "/cursors",
+    getParentRoute: () => MyStudioProjectIdRoute,
+  } as any)
 const MyStudioProjectIdExportRoute = MyStudioProjectIdExportRouteImport.update({
   id: "/export",
   path: "/export",
@@ -972,6 +996,12 @@ const StudioDemoStudioProjectIdBuildRoute =
   StudioDemoStudioProjectIdBuildRouteImport.update({
     id: "/build",
     path: "/build",
+    getParentRoute: () => StudioDemoStudioProjectIdRoute,
+  } as any)
+const StudioDemoStudioProjectIdCursorsRoute =
+  StudioDemoStudioProjectIdCursorsRouteImport.update({
+    id: "/cursors",
+    path: "/cursors",
     getParentRoute: () => StudioDemoStudioProjectIdRoute,
   } as any)
 const StudioDemoStudioProjectIdExportRoute =
@@ -1081,6 +1111,12 @@ const DesktopStudioProjectIdBoardIndexRoute =
     id: "/",
     path: "/",
     getParentRoute: () => DesktopStudioProjectIdBoardRoute,
+  } as any)
+const DesktopStudioProjectIdCursorsIndexRoute =
+  DesktopStudioProjectIdCursorsIndexRouteImport.update({
+    id: "/",
+    path: "/",
+    getParentRoute: () => DesktopStudioProjectIdCursorsRoute,
   } as any)
 const DesktopStudioProjectIdImagesIndexRoute =
   DesktopStudioProjectIdImagesIndexRouteImport.update({
@@ -1208,6 +1244,12 @@ const MyStudioProjectIdBoardIndexRoute =
     path: "/",
     getParentRoute: () => MyStudioProjectIdBoardRoute,
   } as any)
+const MyStudioProjectIdCursorsIndexRoute =
+  MyStudioProjectIdCursorsIndexRouteImport.update({
+    id: "/",
+    path: "/",
+    getParentRoute: () => MyStudioProjectIdCursorsRoute,
+  } as any)
 const MyStudioProjectIdImagesIndexRoute =
   MyStudioProjectIdImagesIndexRouteImport.update({
     id: "/",
@@ -1334,6 +1376,12 @@ const StudioDemoStudioProjectIdBoardIndexRoute =
     path: "/",
     getParentRoute: () => StudioDemoStudioProjectIdBoardRoute,
   } as any)
+const StudioDemoStudioProjectIdCursorsIndexRoute =
+  StudioDemoStudioProjectIdCursorsIndexRouteImport.update({
+    id: "/",
+    path: "/",
+    getParentRoute: () => StudioDemoStudioProjectIdCursorsRoute,
+  } as any)
 const StudioDemoStudioProjectIdImagesIndexRoute =
   StudioDemoStudioProjectIdImagesIndexRouteImport.update({
     id: "/",
@@ -1454,6 +1502,18 @@ const DesktopStudioProjectIdArtworkResourceUidEditRoute =
     path: "/edit",
     getParentRoute: () => DesktopStudioProjectIdArtworkResourceUidRoute,
   } as any)
+const DesktopStudioProjectIdCursorsDefaultDeleteRoute =
+  DesktopStudioProjectIdCursorsDefaultDeleteRouteImport.update({
+    id: "/default/delete",
+    path: "/default/delete",
+    getParentRoute: () => DesktopStudioProjectIdCursorsRoute,
+  } as any)
+const DesktopStudioProjectIdCursorsDefaultEditRoute =
+  DesktopStudioProjectIdCursorsDefaultEditRouteImport.update({
+    id: "/default/edit",
+    path: "/default/edit",
+    getParentRoute: () => DesktopStudioProjectIdCursorsRoute,
+  } as any)
 const DesktopStudioProjectIdImagesResourceUidDetailRoute =
   DesktopStudioProjectIdImagesResourceUidDetailRouteImport.update({
     id: "/detail",
@@ -1544,6 +1604,18 @@ const MyStudioProjectIdArtworkResourceUidEditRoute =
     path: "/edit",
     getParentRoute: () => MyStudioProjectIdArtworkResourceUidRoute,
   } as any)
+const MyStudioProjectIdCursorsDefaultDeleteRoute =
+  MyStudioProjectIdCursorsDefaultDeleteRouteImport.update({
+    id: "/default/delete",
+    path: "/default/delete",
+    getParentRoute: () => MyStudioProjectIdCursorsRoute,
+  } as any)
+const MyStudioProjectIdCursorsDefaultEditRoute =
+  MyStudioProjectIdCursorsDefaultEditRouteImport.update({
+    id: "/default/edit",
+    path: "/default/edit",
+    getParentRoute: () => MyStudioProjectIdCursorsRoute,
+  } as any)
 const MyStudioProjectIdImagesResourceUidDetailRoute =
   MyStudioProjectIdImagesResourceUidDetailRouteImport.update({
     id: "/detail",
@@ -1633,6 +1705,18 @@ const StudioDemoStudioProjectIdArtworkResourceUidEditRoute =
     id: "/edit",
     path: "/edit",
     getParentRoute: () => StudioDemoStudioProjectIdArtworkResourceUidRoute,
+  } as any)
+const StudioDemoStudioProjectIdCursorsDefaultDeleteRoute =
+  StudioDemoStudioProjectIdCursorsDefaultDeleteRouteImport.update({
+    id: "/default/delete",
+    path: "/default/delete",
+    getParentRoute: () => StudioDemoStudioProjectIdCursorsRoute,
+  } as any)
+const StudioDemoStudioProjectIdCursorsDefaultEditRoute =
+  StudioDemoStudioProjectIdCursorsDefaultEditRouteImport.update({
+    id: "/default/edit",
+    path: "/default/edit",
+    getParentRoute: () => StudioDemoStudioProjectIdCursorsRoute,
   } as any)
 const StudioDemoStudioProjectIdImagesResourceUidDetailRoute =
   StudioDemoStudioProjectIdImagesResourceUidDetailRouteImport.update({
@@ -2079,6 +2163,7 @@ export interface FileRoutesByFullPath {
   "/desktop/studio/$projectId/artwork": typeof DesktopStudioProjectIdArtworkRouteWithChildren
   "/desktop/studio/$projectId/board": typeof DesktopStudioProjectIdBoardRouteWithChildren
   "/desktop/studio/$projectId/build": typeof DesktopStudioProjectIdBuildRoute
+  "/desktop/studio/$projectId/cursors": typeof DesktopStudioProjectIdCursorsRouteWithChildren
   "/desktop/studio/$projectId/export": typeof DesktopStudioProjectIdExportRoute
   "/desktop/studio/$projectId/images": typeof DesktopStudioProjectIdImagesRouteWithChildren
   "/desktop/studio/$projectId/items": typeof DesktopStudioProjectIdItemsRouteWithChildren
@@ -2097,6 +2182,7 @@ export interface FileRoutesByFullPath {
   "/my/studio/$projectId/artwork": typeof MyStudioProjectIdArtworkRouteWithChildren
   "/my/studio/$projectId/board": typeof MyStudioProjectIdBoardRouteWithChildren
   "/my/studio/$projectId/build": typeof MyStudioProjectIdBuildRoute
+  "/my/studio/$projectId/cursors": typeof MyStudioProjectIdCursorsRouteWithChildren
   "/my/studio/$projectId/export": typeof MyStudioProjectIdExportRoute
   "/my/studio/$projectId/images": typeof MyStudioProjectIdImagesRouteWithChildren
   "/my/studio/$projectId/items": typeof MyStudioProjectIdItemsRouteWithChildren
@@ -2110,6 +2196,7 @@ export interface FileRoutesByFullPath {
   "/studio-demo/studio/$projectId/artwork": typeof StudioDemoStudioProjectIdArtworkRouteWithChildren
   "/studio-demo/studio/$projectId/board": typeof StudioDemoStudioProjectIdBoardRouteWithChildren
   "/studio-demo/studio/$projectId/build": typeof StudioDemoStudioProjectIdBuildRoute
+  "/studio-demo/studio/$projectId/cursors": typeof StudioDemoStudioProjectIdCursorsRouteWithChildren
   "/studio-demo/studio/$projectId/export": typeof StudioDemoStudioProjectIdExportRoute
   "/studio-demo/studio/$projectId/images": typeof StudioDemoStudioProjectIdImagesRouteWithChildren
   "/studio-demo/studio/$projectId/items": typeof StudioDemoStudioProjectIdItemsRouteWithChildren
@@ -2170,6 +2257,7 @@ export interface FileRoutesByFullPath {
   "/studio-demo/studio/$projectId/templates/new": typeof StudioDemoStudioProjectIdTemplatesNewRouteWithChildren
   "/desktop/studio/$projectId/artwork/": typeof DesktopStudioProjectIdArtworkIndexRoute
   "/desktop/studio/$projectId/board/": typeof DesktopStudioProjectIdBoardIndexRoute
+  "/desktop/studio/$projectId/cursors/": typeof DesktopStudioProjectIdCursorsIndexRoute
   "/desktop/studio/$projectId/images/": typeof DesktopStudioProjectIdImagesIndexRoute
   "/desktop/studio/$projectId/mcp/": typeof DesktopStudioProjectIdMcpIndexRoute
   "/desktop/studio/$projectId/music/": typeof DesktopStudioProjectIdMusicIndexRoute
@@ -2179,6 +2267,7 @@ export interface FileRoutesByFullPath {
   "/desktop/studio/$projectId/templates/": typeof DesktopStudioProjectIdTemplatesIndexRoute
   "/my/studio/$projectId/artwork/": typeof MyStudioProjectIdArtworkIndexRoute
   "/my/studio/$projectId/board/": typeof MyStudioProjectIdBoardIndexRoute
+  "/my/studio/$projectId/cursors/": typeof MyStudioProjectIdCursorsIndexRoute
   "/my/studio/$projectId/images/": typeof MyStudioProjectIdImagesIndexRoute
   "/my/studio/$projectId/mcp/": typeof MyStudioProjectIdMcpIndexRoute
   "/my/studio/$projectId/music/": typeof MyStudioProjectIdMusicIndexRoute
@@ -2188,6 +2277,7 @@ export interface FileRoutesByFullPath {
   "/my/studio/$projectId/templates/": typeof MyStudioProjectIdTemplatesIndexRoute
   "/studio-demo/studio/$projectId/artwork/": typeof StudioDemoStudioProjectIdArtworkIndexRoute
   "/studio-demo/studio/$projectId/board/": typeof StudioDemoStudioProjectIdBoardIndexRoute
+  "/studio-demo/studio/$projectId/cursors/": typeof StudioDemoStudioProjectIdCursorsIndexRoute
   "/studio-demo/studio/$projectId/images/": typeof StudioDemoStudioProjectIdImagesIndexRoute
   "/studio-demo/studio/$projectId/mcp/": typeof StudioDemoStudioProjectIdMcpIndexRoute
   "/studio-demo/studio/$projectId/music/": typeof StudioDemoStudioProjectIdMusicIndexRoute
@@ -2197,6 +2287,8 @@ export interface FileRoutesByFullPath {
   "/studio-demo/studio/$projectId/templates/": typeof StudioDemoStudioProjectIdTemplatesIndexRoute
   "/desktop/studio/$projectId/artwork/$resourceUid/detail": typeof DesktopStudioProjectIdArtworkResourceUidDetailRouteWithChildren
   "/desktop/studio/$projectId/artwork/$resourceUid/edit": typeof DesktopStudioProjectIdArtworkResourceUidEditRoute
+  "/desktop/studio/$projectId/cursors/default/delete": typeof DesktopStudioProjectIdCursorsDefaultDeleteRoute
+  "/desktop/studio/$projectId/cursors/default/edit": typeof DesktopStudioProjectIdCursorsDefaultEditRoute
   "/desktop/studio/$projectId/images/$resourceUid/detail": typeof DesktopStudioProjectIdImagesResourceUidDetailRouteWithChildren
   "/desktop/studio/$projectId/images/$resourceUid/edit": typeof DesktopStudioProjectIdImagesResourceUidEditRoute
   "/desktop/studio/$projectId/items/$itemUid/detail": typeof DesktopStudioProjectIdItemsItemUidDetailRouteWithChildren
@@ -2210,6 +2302,8 @@ export interface FileRoutesByFullPath {
   "/desktop/studio/$projectId/templates/new/$sectionId": typeof DesktopStudioProjectIdTemplatesNewSectionIdRoute
   "/my/studio/$projectId/artwork/$resourceUid/detail": typeof MyStudioProjectIdArtworkResourceUidDetailRouteWithChildren
   "/my/studio/$projectId/artwork/$resourceUid/edit": typeof MyStudioProjectIdArtworkResourceUidEditRoute
+  "/my/studio/$projectId/cursors/default/delete": typeof MyStudioProjectIdCursorsDefaultDeleteRoute
+  "/my/studio/$projectId/cursors/default/edit": typeof MyStudioProjectIdCursorsDefaultEditRoute
   "/my/studio/$projectId/images/$resourceUid/detail": typeof MyStudioProjectIdImagesResourceUidDetailRouteWithChildren
   "/my/studio/$projectId/images/$resourceUid/edit": typeof MyStudioProjectIdImagesResourceUidEditRoute
   "/my/studio/$projectId/items/$itemUid/detail": typeof MyStudioProjectIdItemsItemUidDetailRouteWithChildren
@@ -2223,6 +2317,8 @@ export interface FileRoutesByFullPath {
   "/my/studio/$projectId/templates/new/$sectionId": typeof MyStudioProjectIdTemplatesNewSectionIdRoute
   "/studio-demo/studio/$projectId/artwork/$resourceUid/detail": typeof StudioDemoStudioProjectIdArtworkResourceUidDetailRouteWithChildren
   "/studio-demo/studio/$projectId/artwork/$resourceUid/edit": typeof StudioDemoStudioProjectIdArtworkResourceUidEditRoute
+  "/studio-demo/studio/$projectId/cursors/default/delete": typeof StudioDemoStudioProjectIdCursorsDefaultDeleteRoute
+  "/studio-demo/studio/$projectId/cursors/default/edit": typeof StudioDemoStudioProjectIdCursorsDefaultEditRoute
   "/studio-demo/studio/$projectId/images/$resourceUid/detail": typeof StudioDemoStudioProjectIdImagesResourceUidDetailRouteWithChildren
   "/studio-demo/studio/$projectId/images/$resourceUid/edit": typeof StudioDemoStudioProjectIdImagesResourceUidEditRoute
   "/studio-demo/studio/$projectId/items/$itemUid/detail": typeof StudioDemoStudioProjectIdItemsItemUidDetailRouteWithChildren
@@ -2420,6 +2516,7 @@ export interface FileRoutesByTo {
   "/studio-demo/studio/$projectId/templates/new": typeof StudioDemoStudioProjectIdTemplatesNewRouteWithChildren
   "/desktop/studio/$projectId/artwork": typeof DesktopStudioProjectIdArtworkIndexRoute
   "/desktop/studio/$projectId/board": typeof DesktopStudioProjectIdBoardIndexRoute
+  "/desktop/studio/$projectId/cursors": typeof DesktopStudioProjectIdCursorsIndexRoute
   "/desktop/studio/$projectId/images": typeof DesktopStudioProjectIdImagesIndexRoute
   "/desktop/studio/$projectId/mcp": typeof DesktopStudioProjectIdMcpIndexRoute
   "/desktop/studio/$projectId/music": typeof DesktopStudioProjectIdMusicIndexRoute
@@ -2429,6 +2526,7 @@ export interface FileRoutesByTo {
   "/desktop/studio/$projectId/templates": typeof DesktopStudioProjectIdTemplatesIndexRoute
   "/my/studio/$projectId/artwork": typeof MyStudioProjectIdArtworkIndexRoute
   "/my/studio/$projectId/board": typeof MyStudioProjectIdBoardIndexRoute
+  "/my/studio/$projectId/cursors": typeof MyStudioProjectIdCursorsIndexRoute
   "/my/studio/$projectId/images": typeof MyStudioProjectIdImagesIndexRoute
   "/my/studio/$projectId/mcp": typeof MyStudioProjectIdMcpIndexRoute
   "/my/studio/$projectId/music": typeof MyStudioProjectIdMusicIndexRoute
@@ -2438,6 +2536,7 @@ export interface FileRoutesByTo {
   "/my/studio/$projectId/templates": typeof MyStudioProjectIdTemplatesIndexRoute
   "/studio-demo/studio/$projectId/artwork": typeof StudioDemoStudioProjectIdArtworkIndexRoute
   "/studio-demo/studio/$projectId/board": typeof StudioDemoStudioProjectIdBoardIndexRoute
+  "/studio-demo/studio/$projectId/cursors": typeof StudioDemoStudioProjectIdCursorsIndexRoute
   "/studio-demo/studio/$projectId/images": typeof StudioDemoStudioProjectIdImagesIndexRoute
   "/studio-demo/studio/$projectId/mcp": typeof StudioDemoStudioProjectIdMcpIndexRoute
   "/studio-demo/studio/$projectId/music": typeof StudioDemoStudioProjectIdMusicIndexRoute
@@ -2446,6 +2545,8 @@ export interface FileRoutesByTo {
   "/studio-demo/studio/$projectId/sfx": typeof StudioDemoStudioProjectIdSfxIndexRoute
   "/studio-demo/studio/$projectId/templates": typeof StudioDemoStudioProjectIdTemplatesIndexRoute
   "/desktop/studio/$projectId/artwork/$resourceUid/edit": typeof DesktopStudioProjectIdArtworkResourceUidEditRoute
+  "/desktop/studio/$projectId/cursors/default/delete": typeof DesktopStudioProjectIdCursorsDefaultDeleteRoute
+  "/desktop/studio/$projectId/cursors/default/edit": typeof DesktopStudioProjectIdCursorsDefaultEditRoute
   "/desktop/studio/$projectId/images/$resourceUid/edit": typeof DesktopStudioProjectIdImagesResourceUidEditRoute
   "/desktop/studio/$projectId/items/$itemUid/form": typeof DesktopStudioProjectIdItemsItemUidFormRouteWithChildren
   "/desktop/studio/$projectId/music/$resourceUid/$sectionId": typeof DesktopStudioProjectIdMusicResourceUidSectionIdRoute
@@ -2456,6 +2557,8 @@ export interface FileRoutesByTo {
   "/desktop/studio/$projectId/templates/$templateUid/form": typeof DesktopStudioProjectIdTemplatesTemplateUidFormRouteWithChildren
   "/desktop/studio/$projectId/templates/new/$sectionId": typeof DesktopStudioProjectIdTemplatesNewSectionIdRoute
   "/my/studio/$projectId/artwork/$resourceUid/edit": typeof MyStudioProjectIdArtworkResourceUidEditRoute
+  "/my/studio/$projectId/cursors/default/delete": typeof MyStudioProjectIdCursorsDefaultDeleteRoute
+  "/my/studio/$projectId/cursors/default/edit": typeof MyStudioProjectIdCursorsDefaultEditRoute
   "/my/studio/$projectId/images/$resourceUid/edit": typeof MyStudioProjectIdImagesResourceUidEditRoute
   "/my/studio/$projectId/items/$itemUid/form": typeof MyStudioProjectIdItemsItemUidFormRouteWithChildren
   "/my/studio/$projectId/music/$resourceUid/$sectionId": typeof MyStudioProjectIdMusicResourceUidSectionIdRoute
@@ -2466,6 +2569,8 @@ export interface FileRoutesByTo {
   "/my/studio/$projectId/templates/$templateUid/form": typeof MyStudioProjectIdTemplatesTemplateUidFormRouteWithChildren
   "/my/studio/$projectId/templates/new/$sectionId": typeof MyStudioProjectIdTemplatesNewSectionIdRoute
   "/studio-demo/studio/$projectId/artwork/$resourceUid/edit": typeof StudioDemoStudioProjectIdArtworkResourceUidEditRoute
+  "/studio-demo/studio/$projectId/cursors/default/delete": typeof StudioDemoStudioProjectIdCursorsDefaultDeleteRoute
+  "/studio-demo/studio/$projectId/cursors/default/edit": typeof StudioDemoStudioProjectIdCursorsDefaultEditRoute
   "/studio-demo/studio/$projectId/images/$resourceUid/edit": typeof StudioDemoStudioProjectIdImagesResourceUidEditRoute
   "/studio-demo/studio/$projectId/items/$itemUid/form": typeof StudioDemoStudioProjectIdItemsItemUidFormRouteWithChildren
   "/studio-demo/studio/$projectId/music/$resourceUid/$sectionId": typeof StudioDemoStudioProjectIdMusicResourceUidSectionIdRoute
@@ -2618,6 +2723,7 @@ export interface FileRoutesById {
   "/desktop/studio/$projectId/artwork": typeof DesktopStudioProjectIdArtworkRouteWithChildren
   "/desktop/studio/$projectId/board": typeof DesktopStudioProjectIdBoardRouteWithChildren
   "/desktop/studio/$projectId/build": typeof DesktopStudioProjectIdBuildRoute
+  "/desktop/studio/$projectId/cursors": typeof DesktopStudioProjectIdCursorsRouteWithChildren
   "/desktop/studio/$projectId/export": typeof DesktopStudioProjectIdExportRoute
   "/desktop/studio/$projectId/images": typeof DesktopStudioProjectIdImagesRouteWithChildren
   "/desktop/studio/$projectId/items": typeof DesktopStudioProjectIdItemsRouteWithChildren
@@ -2636,6 +2742,7 @@ export interface FileRoutesById {
   "/my/studio/$projectId/artwork": typeof MyStudioProjectIdArtworkRouteWithChildren
   "/my/studio/$projectId/board": typeof MyStudioProjectIdBoardRouteWithChildren
   "/my/studio/$projectId/build": typeof MyStudioProjectIdBuildRoute
+  "/my/studio/$projectId/cursors": typeof MyStudioProjectIdCursorsRouteWithChildren
   "/my/studio/$projectId/export": typeof MyStudioProjectIdExportRoute
   "/my/studio/$projectId/images": typeof MyStudioProjectIdImagesRouteWithChildren
   "/my/studio/$projectId/items": typeof MyStudioProjectIdItemsRouteWithChildren
@@ -2649,6 +2756,7 @@ export interface FileRoutesById {
   "/studio-demo/studio/$projectId/artwork": typeof StudioDemoStudioProjectIdArtworkRouteWithChildren
   "/studio-demo/studio/$projectId/board": typeof StudioDemoStudioProjectIdBoardRouteWithChildren
   "/studio-demo/studio/$projectId/build": typeof StudioDemoStudioProjectIdBuildRoute
+  "/studio-demo/studio/$projectId/cursors": typeof StudioDemoStudioProjectIdCursorsRouteWithChildren
   "/studio-demo/studio/$projectId/export": typeof StudioDemoStudioProjectIdExportRoute
   "/studio-demo/studio/$projectId/images": typeof StudioDemoStudioProjectIdImagesRouteWithChildren
   "/studio-demo/studio/$projectId/items": typeof StudioDemoStudioProjectIdItemsRouteWithChildren
@@ -2709,6 +2817,7 @@ export interface FileRoutesById {
   "/studio-demo/studio/$projectId/templates/new": typeof StudioDemoStudioProjectIdTemplatesNewRouteWithChildren
   "/desktop/studio/$projectId/artwork/": typeof DesktopStudioProjectIdArtworkIndexRoute
   "/desktop/studio/$projectId/board/": typeof DesktopStudioProjectIdBoardIndexRoute
+  "/desktop/studio/$projectId/cursors/": typeof DesktopStudioProjectIdCursorsIndexRoute
   "/desktop/studio/$projectId/images/": typeof DesktopStudioProjectIdImagesIndexRoute
   "/desktop/studio/$projectId/mcp/": typeof DesktopStudioProjectIdMcpIndexRoute
   "/desktop/studio/$projectId/music/": typeof DesktopStudioProjectIdMusicIndexRoute
@@ -2718,6 +2827,7 @@ export interface FileRoutesById {
   "/desktop/studio/$projectId/templates/": typeof DesktopStudioProjectIdTemplatesIndexRoute
   "/my/studio/$projectId/artwork/": typeof MyStudioProjectIdArtworkIndexRoute
   "/my/studio/$projectId/board/": typeof MyStudioProjectIdBoardIndexRoute
+  "/my/studio/$projectId/cursors/": typeof MyStudioProjectIdCursorsIndexRoute
   "/my/studio/$projectId/images/": typeof MyStudioProjectIdImagesIndexRoute
   "/my/studio/$projectId/mcp/": typeof MyStudioProjectIdMcpIndexRoute
   "/my/studio/$projectId/music/": typeof MyStudioProjectIdMusicIndexRoute
@@ -2727,6 +2837,7 @@ export interface FileRoutesById {
   "/my/studio/$projectId/templates/": typeof MyStudioProjectIdTemplatesIndexRoute
   "/studio-demo/studio/$projectId/artwork/": typeof StudioDemoStudioProjectIdArtworkIndexRoute
   "/studio-demo/studio/$projectId/board/": typeof StudioDemoStudioProjectIdBoardIndexRoute
+  "/studio-demo/studio/$projectId/cursors/": typeof StudioDemoStudioProjectIdCursorsIndexRoute
   "/studio-demo/studio/$projectId/images/": typeof StudioDemoStudioProjectIdImagesIndexRoute
   "/studio-demo/studio/$projectId/mcp/": typeof StudioDemoStudioProjectIdMcpIndexRoute
   "/studio-demo/studio/$projectId/music/": typeof StudioDemoStudioProjectIdMusicIndexRoute
@@ -2736,6 +2847,8 @@ export interface FileRoutesById {
   "/studio-demo/studio/$projectId/templates/": typeof StudioDemoStudioProjectIdTemplatesIndexRoute
   "/desktop/studio/$projectId/artwork/$resourceUid/detail": typeof DesktopStudioProjectIdArtworkResourceUidDetailRouteWithChildren
   "/desktop/studio/$projectId/artwork/$resourceUid/edit": typeof DesktopStudioProjectIdArtworkResourceUidEditRoute
+  "/desktop/studio/$projectId/cursors/default/delete": typeof DesktopStudioProjectIdCursorsDefaultDeleteRoute
+  "/desktop/studio/$projectId/cursors/default/edit": typeof DesktopStudioProjectIdCursorsDefaultEditRoute
   "/desktop/studio/$projectId/images/$resourceUid/detail": typeof DesktopStudioProjectIdImagesResourceUidDetailRouteWithChildren
   "/desktop/studio/$projectId/images/$resourceUid/edit": typeof DesktopStudioProjectIdImagesResourceUidEditRoute
   "/desktop/studio/$projectId/items/$itemUid/detail": typeof DesktopStudioProjectIdItemsItemUidDetailRouteWithChildren
@@ -2749,6 +2862,8 @@ export interface FileRoutesById {
   "/desktop/studio/$projectId/templates/new/$sectionId": typeof DesktopStudioProjectIdTemplatesNewSectionIdRoute
   "/my/studio/$projectId/artwork/$resourceUid/detail": typeof MyStudioProjectIdArtworkResourceUidDetailRouteWithChildren
   "/my/studio/$projectId/artwork/$resourceUid/edit": typeof MyStudioProjectIdArtworkResourceUidEditRoute
+  "/my/studio/$projectId/cursors/default/delete": typeof MyStudioProjectIdCursorsDefaultDeleteRoute
+  "/my/studio/$projectId/cursors/default/edit": typeof MyStudioProjectIdCursorsDefaultEditRoute
   "/my/studio/$projectId/images/$resourceUid/detail": typeof MyStudioProjectIdImagesResourceUidDetailRouteWithChildren
   "/my/studio/$projectId/images/$resourceUid/edit": typeof MyStudioProjectIdImagesResourceUidEditRoute
   "/my/studio/$projectId/items/$itemUid/detail": typeof MyStudioProjectIdItemsItemUidDetailRouteWithChildren
@@ -2762,6 +2877,8 @@ export interface FileRoutesById {
   "/my/studio/$projectId/templates/new/$sectionId": typeof MyStudioProjectIdTemplatesNewSectionIdRoute
   "/studio-demo/studio/$projectId/artwork/$resourceUid/detail": typeof StudioDemoStudioProjectIdArtworkResourceUidDetailRouteWithChildren
   "/studio-demo/studio/$projectId/artwork/$resourceUid/edit": typeof StudioDemoStudioProjectIdArtworkResourceUidEditRoute
+  "/studio-demo/studio/$projectId/cursors/default/delete": typeof StudioDemoStudioProjectIdCursorsDefaultDeleteRoute
+  "/studio-demo/studio/$projectId/cursors/default/edit": typeof StudioDemoStudioProjectIdCursorsDefaultEditRoute
   "/studio-demo/studio/$projectId/images/$resourceUid/detail": typeof StudioDemoStudioProjectIdImagesResourceUidDetailRouteWithChildren
   "/studio-demo/studio/$projectId/images/$resourceUid/edit": typeof StudioDemoStudioProjectIdImagesResourceUidEditRoute
   "/studio-demo/studio/$projectId/items/$itemUid/detail": typeof StudioDemoStudioProjectIdItemsItemUidDetailRouteWithChildren
@@ -2915,6 +3032,7 @@ export interface FileRouteTypes {
     | "/desktop/studio/$projectId/artwork"
     | "/desktop/studio/$projectId/board"
     | "/desktop/studio/$projectId/build"
+    | "/desktop/studio/$projectId/cursors"
     | "/desktop/studio/$projectId/export"
     | "/desktop/studio/$projectId/images"
     | "/desktop/studio/$projectId/items"
@@ -2933,6 +3051,7 @@ export interface FileRouteTypes {
     | "/my/studio/$projectId/artwork"
     | "/my/studio/$projectId/board"
     | "/my/studio/$projectId/build"
+    | "/my/studio/$projectId/cursors"
     | "/my/studio/$projectId/export"
     | "/my/studio/$projectId/images"
     | "/my/studio/$projectId/items"
@@ -2946,6 +3065,7 @@ export interface FileRouteTypes {
     | "/studio-demo/studio/$projectId/artwork"
     | "/studio-demo/studio/$projectId/board"
     | "/studio-demo/studio/$projectId/build"
+    | "/studio-demo/studio/$projectId/cursors"
     | "/studio-demo/studio/$projectId/export"
     | "/studio-demo/studio/$projectId/images"
     | "/studio-demo/studio/$projectId/items"
@@ -3006,6 +3126,7 @@ export interface FileRouteTypes {
     | "/studio-demo/studio/$projectId/templates/new"
     | "/desktop/studio/$projectId/artwork/"
     | "/desktop/studio/$projectId/board/"
+    | "/desktop/studio/$projectId/cursors/"
     | "/desktop/studio/$projectId/images/"
     | "/desktop/studio/$projectId/mcp/"
     | "/desktop/studio/$projectId/music/"
@@ -3015,6 +3136,7 @@ export interface FileRouteTypes {
     | "/desktop/studio/$projectId/templates/"
     | "/my/studio/$projectId/artwork/"
     | "/my/studio/$projectId/board/"
+    | "/my/studio/$projectId/cursors/"
     | "/my/studio/$projectId/images/"
     | "/my/studio/$projectId/mcp/"
     | "/my/studio/$projectId/music/"
@@ -3024,6 +3146,7 @@ export interface FileRouteTypes {
     | "/my/studio/$projectId/templates/"
     | "/studio-demo/studio/$projectId/artwork/"
     | "/studio-demo/studio/$projectId/board/"
+    | "/studio-demo/studio/$projectId/cursors/"
     | "/studio-demo/studio/$projectId/images/"
     | "/studio-demo/studio/$projectId/mcp/"
     | "/studio-demo/studio/$projectId/music/"
@@ -3033,6 +3156,8 @@ export interface FileRouteTypes {
     | "/studio-demo/studio/$projectId/templates/"
     | "/desktop/studio/$projectId/artwork/$resourceUid/detail"
     | "/desktop/studio/$projectId/artwork/$resourceUid/edit"
+    | "/desktop/studio/$projectId/cursors/default/delete"
+    | "/desktop/studio/$projectId/cursors/default/edit"
     | "/desktop/studio/$projectId/images/$resourceUid/detail"
     | "/desktop/studio/$projectId/images/$resourceUid/edit"
     | "/desktop/studio/$projectId/items/$itemUid/detail"
@@ -3046,6 +3171,8 @@ export interface FileRouteTypes {
     | "/desktop/studio/$projectId/templates/new/$sectionId"
     | "/my/studio/$projectId/artwork/$resourceUid/detail"
     | "/my/studio/$projectId/artwork/$resourceUid/edit"
+    | "/my/studio/$projectId/cursors/default/delete"
+    | "/my/studio/$projectId/cursors/default/edit"
     | "/my/studio/$projectId/images/$resourceUid/detail"
     | "/my/studio/$projectId/images/$resourceUid/edit"
     | "/my/studio/$projectId/items/$itemUid/detail"
@@ -3059,6 +3186,8 @@ export interface FileRouteTypes {
     | "/my/studio/$projectId/templates/new/$sectionId"
     | "/studio-demo/studio/$projectId/artwork/$resourceUid/detail"
     | "/studio-demo/studio/$projectId/artwork/$resourceUid/edit"
+    | "/studio-demo/studio/$projectId/cursors/default/delete"
+    | "/studio-demo/studio/$projectId/cursors/default/edit"
     | "/studio-demo/studio/$projectId/images/$resourceUid/detail"
     | "/studio-demo/studio/$projectId/images/$resourceUid/edit"
     | "/studio-demo/studio/$projectId/items/$itemUid/detail"
@@ -3256,6 +3385,7 @@ export interface FileRouteTypes {
     | "/studio-demo/studio/$projectId/templates/new"
     | "/desktop/studio/$projectId/artwork"
     | "/desktop/studio/$projectId/board"
+    | "/desktop/studio/$projectId/cursors"
     | "/desktop/studio/$projectId/images"
     | "/desktop/studio/$projectId/mcp"
     | "/desktop/studio/$projectId/music"
@@ -3265,6 +3395,7 @@ export interface FileRouteTypes {
     | "/desktop/studio/$projectId/templates"
     | "/my/studio/$projectId/artwork"
     | "/my/studio/$projectId/board"
+    | "/my/studio/$projectId/cursors"
     | "/my/studio/$projectId/images"
     | "/my/studio/$projectId/mcp"
     | "/my/studio/$projectId/music"
@@ -3274,6 +3405,7 @@ export interface FileRouteTypes {
     | "/my/studio/$projectId/templates"
     | "/studio-demo/studio/$projectId/artwork"
     | "/studio-demo/studio/$projectId/board"
+    | "/studio-demo/studio/$projectId/cursors"
     | "/studio-demo/studio/$projectId/images"
     | "/studio-demo/studio/$projectId/mcp"
     | "/studio-demo/studio/$projectId/music"
@@ -3282,6 +3414,8 @@ export interface FileRouteTypes {
     | "/studio-demo/studio/$projectId/sfx"
     | "/studio-demo/studio/$projectId/templates"
     | "/desktop/studio/$projectId/artwork/$resourceUid/edit"
+    | "/desktop/studio/$projectId/cursors/default/delete"
+    | "/desktop/studio/$projectId/cursors/default/edit"
     | "/desktop/studio/$projectId/images/$resourceUid/edit"
     | "/desktop/studio/$projectId/items/$itemUid/form"
     | "/desktop/studio/$projectId/music/$resourceUid/$sectionId"
@@ -3292,6 +3426,8 @@ export interface FileRouteTypes {
     | "/desktop/studio/$projectId/templates/$templateUid/form"
     | "/desktop/studio/$projectId/templates/new/$sectionId"
     | "/my/studio/$projectId/artwork/$resourceUid/edit"
+    | "/my/studio/$projectId/cursors/default/delete"
+    | "/my/studio/$projectId/cursors/default/edit"
     | "/my/studio/$projectId/images/$resourceUid/edit"
     | "/my/studio/$projectId/items/$itemUid/form"
     | "/my/studio/$projectId/music/$resourceUid/$sectionId"
@@ -3302,6 +3438,8 @@ export interface FileRouteTypes {
     | "/my/studio/$projectId/templates/$templateUid/form"
     | "/my/studio/$projectId/templates/new/$sectionId"
     | "/studio-demo/studio/$projectId/artwork/$resourceUid/edit"
+    | "/studio-demo/studio/$projectId/cursors/default/delete"
+    | "/studio-demo/studio/$projectId/cursors/default/edit"
     | "/studio-demo/studio/$projectId/images/$resourceUid/edit"
     | "/studio-demo/studio/$projectId/items/$itemUid/form"
     | "/studio-demo/studio/$projectId/music/$resourceUid/$sectionId"
@@ -3453,6 +3591,7 @@ export interface FileRouteTypes {
     | "/desktop/studio/$projectId/artwork"
     | "/desktop/studio/$projectId/board"
     | "/desktop/studio/$projectId/build"
+    | "/desktop/studio/$projectId/cursors"
     | "/desktop/studio/$projectId/export"
     | "/desktop/studio/$projectId/images"
     | "/desktop/studio/$projectId/items"
@@ -3471,6 +3610,7 @@ export interface FileRouteTypes {
     | "/my/studio/$projectId/artwork"
     | "/my/studio/$projectId/board"
     | "/my/studio/$projectId/build"
+    | "/my/studio/$projectId/cursors"
     | "/my/studio/$projectId/export"
     | "/my/studio/$projectId/images"
     | "/my/studio/$projectId/items"
@@ -3484,6 +3624,7 @@ export interface FileRouteTypes {
     | "/studio-demo/studio/$projectId/artwork"
     | "/studio-demo/studio/$projectId/board"
     | "/studio-demo/studio/$projectId/build"
+    | "/studio-demo/studio/$projectId/cursors"
     | "/studio-demo/studio/$projectId/export"
     | "/studio-demo/studio/$projectId/images"
     | "/studio-demo/studio/$projectId/items"
@@ -3544,6 +3685,7 @@ export interface FileRouteTypes {
     | "/studio-demo/studio/$projectId/templates/new"
     | "/desktop/studio/$projectId/artwork/"
     | "/desktop/studio/$projectId/board/"
+    | "/desktop/studio/$projectId/cursors/"
     | "/desktop/studio/$projectId/images/"
     | "/desktop/studio/$projectId/mcp/"
     | "/desktop/studio/$projectId/music/"
@@ -3553,6 +3695,7 @@ export interface FileRouteTypes {
     | "/desktop/studio/$projectId/templates/"
     | "/my/studio/$projectId/artwork/"
     | "/my/studio/$projectId/board/"
+    | "/my/studio/$projectId/cursors/"
     | "/my/studio/$projectId/images/"
     | "/my/studio/$projectId/mcp/"
     | "/my/studio/$projectId/music/"
@@ -3562,6 +3705,7 @@ export interface FileRouteTypes {
     | "/my/studio/$projectId/templates/"
     | "/studio-demo/studio/$projectId/artwork/"
     | "/studio-demo/studio/$projectId/board/"
+    | "/studio-demo/studio/$projectId/cursors/"
     | "/studio-demo/studio/$projectId/images/"
     | "/studio-demo/studio/$projectId/mcp/"
     | "/studio-demo/studio/$projectId/music/"
@@ -3571,6 +3715,8 @@ export interface FileRouteTypes {
     | "/studio-demo/studio/$projectId/templates/"
     | "/desktop/studio/$projectId/artwork/$resourceUid/detail"
     | "/desktop/studio/$projectId/artwork/$resourceUid/edit"
+    | "/desktop/studio/$projectId/cursors/default/delete"
+    | "/desktop/studio/$projectId/cursors/default/edit"
     | "/desktop/studio/$projectId/images/$resourceUid/detail"
     | "/desktop/studio/$projectId/images/$resourceUid/edit"
     | "/desktop/studio/$projectId/items/$itemUid/detail"
@@ -3584,6 +3730,8 @@ export interface FileRouteTypes {
     | "/desktop/studio/$projectId/templates/new/$sectionId"
     | "/my/studio/$projectId/artwork/$resourceUid/detail"
     | "/my/studio/$projectId/artwork/$resourceUid/edit"
+    | "/my/studio/$projectId/cursors/default/delete"
+    | "/my/studio/$projectId/cursors/default/edit"
     | "/my/studio/$projectId/images/$resourceUid/detail"
     | "/my/studio/$projectId/images/$resourceUid/edit"
     | "/my/studio/$projectId/items/$itemUid/detail"
@@ -3597,6 +3745,8 @@ export interface FileRouteTypes {
     | "/my/studio/$projectId/templates/new/$sectionId"
     | "/studio-demo/studio/$projectId/artwork/$resourceUid/detail"
     | "/studio-demo/studio/$projectId/artwork/$resourceUid/edit"
+    | "/studio-demo/studio/$projectId/cursors/default/delete"
+    | "/studio-demo/studio/$projectId/cursors/default/edit"
     | "/studio-demo/studio/$projectId/images/$resourceUid/detail"
     | "/studio-demo/studio/$projectId/images/$resourceUid/edit"
     | "/studio-demo/studio/$projectId/items/$itemUid/detail"
@@ -4335,6 +4485,13 @@ declare module "@tanstack/react-router" {
       preLoaderRoute: typeof DesktopStudioProjectIdBuildRouteImport
       parentRoute: typeof DesktopStudioProjectIdRoute
     }
+    "/desktop/studio/$projectId/cursors": {
+      id: "/desktop/studio/$projectId/cursors"
+      path: "/cursors"
+      fullPath: "/desktop/studio/$projectId/cursors"
+      preLoaderRoute: typeof DesktopStudioProjectIdCursorsRouteImport
+      parentRoute: typeof DesktopStudioProjectIdRoute
+    }
     "/desktop/studio/$projectId/export": {
       id: "/desktop/studio/$projectId/export"
       path: "/export"
@@ -4489,6 +4646,13 @@ declare module "@tanstack/react-router" {
       preLoaderRoute: typeof MyStudioProjectIdBuildRouteImport
       parentRoute: typeof MyStudioProjectIdRoute
     }
+    "/my/studio/$projectId/cursors": {
+      id: "/my/studio/$projectId/cursors"
+      path: "/cursors"
+      fullPath: "/my/studio/$projectId/cursors"
+      preLoaderRoute: typeof MyStudioProjectIdCursorsRouteImport
+      parentRoute: typeof MyStudioProjectIdRoute
+    }
     "/my/studio/$projectId/export": {
       id: "/my/studio/$projectId/export"
       path: "/export"
@@ -4585,6 +4749,13 @@ declare module "@tanstack/react-router" {
       path: "/build"
       fullPath: "/studio-demo/studio/$projectId/build"
       preLoaderRoute: typeof StudioDemoStudioProjectIdBuildRouteImport
+      parentRoute: typeof StudioDemoStudioProjectIdRoute
+    }
+    "/studio-demo/studio/$projectId/cursors": {
+      id: "/studio-demo/studio/$projectId/cursors"
+      path: "/cursors"
+      fullPath: "/studio-demo/studio/$projectId/cursors"
+      preLoaderRoute: typeof StudioDemoStudioProjectIdCursorsRouteImport
       parentRoute: typeof StudioDemoStudioProjectIdRoute
     }
     "/studio-demo/studio/$projectId/export": {
@@ -4712,6 +4883,13 @@ declare module "@tanstack/react-router" {
       fullPath: "/desktop/studio/$projectId/board/"
       preLoaderRoute: typeof DesktopStudioProjectIdBoardIndexRouteImport
       parentRoute: typeof DesktopStudioProjectIdBoardRoute
+    }
+    "/desktop/studio/$projectId/cursors/": {
+      id: "/desktop/studio/$projectId/cursors/"
+      path: "/"
+      fullPath: "/desktop/studio/$projectId/cursors/"
+      preLoaderRoute: typeof DesktopStudioProjectIdCursorsIndexRouteImport
+      parentRoute: typeof DesktopStudioProjectIdCursorsRoute
     }
     "/desktop/studio/$projectId/images/": {
       id: "/desktop/studio/$projectId/images/"
@@ -4860,6 +5038,13 @@ declare module "@tanstack/react-router" {
       preLoaderRoute: typeof MyStudioProjectIdBoardIndexRouteImport
       parentRoute: typeof MyStudioProjectIdBoardRoute
     }
+    "/my/studio/$projectId/cursors/": {
+      id: "/my/studio/$projectId/cursors/"
+      path: "/"
+      fullPath: "/my/studio/$projectId/cursors/"
+      preLoaderRoute: typeof MyStudioProjectIdCursorsIndexRouteImport
+      parentRoute: typeof MyStudioProjectIdCursorsRoute
+    }
     "/my/studio/$projectId/images/": {
       id: "/my/studio/$projectId/images/"
       path: "/"
@@ -5007,6 +5192,13 @@ declare module "@tanstack/react-router" {
       preLoaderRoute: typeof StudioDemoStudioProjectIdBoardIndexRouteImport
       parentRoute: typeof StudioDemoStudioProjectIdBoardRoute
     }
+    "/studio-demo/studio/$projectId/cursors/": {
+      id: "/studio-demo/studio/$projectId/cursors/"
+      path: "/"
+      fullPath: "/studio-demo/studio/$projectId/cursors/"
+      preLoaderRoute: typeof StudioDemoStudioProjectIdCursorsIndexRouteImport
+      parentRoute: typeof StudioDemoStudioProjectIdCursorsRoute
+    }
     "/studio-demo/studio/$projectId/images/": {
       id: "/studio-demo/studio/$projectId/images/"
       path: "/"
@@ -5147,6 +5339,20 @@ declare module "@tanstack/react-router" {
       preLoaderRoute: typeof DesktopStudioProjectIdArtworkResourceUidEditRouteImport
       parentRoute: typeof DesktopStudioProjectIdArtworkResourceUidRoute
     }
+    "/desktop/studio/$projectId/cursors/default/delete": {
+      id: "/desktop/studio/$projectId/cursors/default/delete"
+      path: "/default/delete"
+      fullPath: "/desktop/studio/$projectId/cursors/default/delete"
+      preLoaderRoute: typeof DesktopStudioProjectIdCursorsDefaultDeleteRouteImport
+      parentRoute: typeof DesktopStudioProjectIdCursorsRoute
+    }
+    "/desktop/studio/$projectId/cursors/default/edit": {
+      id: "/desktop/studio/$projectId/cursors/default/edit"
+      path: "/default/edit"
+      fullPath: "/desktop/studio/$projectId/cursors/default/edit"
+      preLoaderRoute: typeof DesktopStudioProjectIdCursorsDefaultEditRouteImport
+      parentRoute: typeof DesktopStudioProjectIdCursorsRoute
+    }
     "/desktop/studio/$projectId/images/$resourceUid/detail": {
       id: "/desktop/studio/$projectId/images/$resourceUid/detail"
       path: "/detail"
@@ -5252,6 +5458,20 @@ declare module "@tanstack/react-router" {
       preLoaderRoute: typeof MyStudioProjectIdArtworkResourceUidEditRouteImport
       parentRoute: typeof MyStudioProjectIdArtworkResourceUidRoute
     }
+    "/my/studio/$projectId/cursors/default/delete": {
+      id: "/my/studio/$projectId/cursors/default/delete"
+      path: "/default/delete"
+      fullPath: "/my/studio/$projectId/cursors/default/delete"
+      preLoaderRoute: typeof MyStudioProjectIdCursorsDefaultDeleteRouteImport
+      parentRoute: typeof MyStudioProjectIdCursorsRoute
+    }
+    "/my/studio/$projectId/cursors/default/edit": {
+      id: "/my/studio/$projectId/cursors/default/edit"
+      path: "/default/edit"
+      fullPath: "/my/studio/$projectId/cursors/default/edit"
+      preLoaderRoute: typeof MyStudioProjectIdCursorsDefaultEditRouteImport
+      parentRoute: typeof MyStudioProjectIdCursorsRoute
+    }
     "/my/studio/$projectId/images/$resourceUid/detail": {
       id: "/my/studio/$projectId/images/$resourceUid/detail"
       path: "/detail"
@@ -5356,6 +5576,20 @@ declare module "@tanstack/react-router" {
       fullPath: "/studio-demo/studio/$projectId/artwork/$resourceUid/edit"
       preLoaderRoute: typeof StudioDemoStudioProjectIdArtworkResourceUidEditRouteImport
       parentRoute: typeof StudioDemoStudioProjectIdArtworkResourceUidRoute
+    }
+    "/studio-demo/studio/$projectId/cursors/default/delete": {
+      id: "/studio-demo/studio/$projectId/cursors/default/delete"
+      path: "/default/delete"
+      fullPath: "/studio-demo/studio/$projectId/cursors/default/delete"
+      preLoaderRoute: typeof StudioDemoStudioProjectIdCursorsDefaultDeleteRouteImport
+      parentRoute: typeof StudioDemoStudioProjectIdCursorsRoute
+    }
+    "/studio-demo/studio/$projectId/cursors/default/edit": {
+      id: "/studio-demo/studio/$projectId/cursors/default/edit"
+      path: "/default/edit"
+      fullPath: "/studio-demo/studio/$projectId/cursors/default/edit"
+      preLoaderRoute: typeof StudioDemoStudioProjectIdCursorsDefaultEditRouteImport
+      parentRoute: typeof StudioDemoStudioProjectIdCursorsRoute
     }
     "/studio-demo/studio/$projectId/images/$resourceUid/detail": {
       id: "/studio-demo/studio/$projectId/images/$resourceUid/detail"
@@ -5884,6 +6118,27 @@ const DesktopStudioProjectIdBoardRouteWithChildren =
     DesktopStudioProjectIdBoardRouteChildren,
   )
 
+interface DesktopStudioProjectIdCursorsRouteChildren {
+  DesktopStudioProjectIdCursorsIndexRoute: typeof DesktopStudioProjectIdCursorsIndexRoute
+  DesktopStudioProjectIdCursorsDefaultDeleteRoute: typeof DesktopStudioProjectIdCursorsDefaultDeleteRoute
+  DesktopStudioProjectIdCursorsDefaultEditRoute: typeof DesktopStudioProjectIdCursorsDefaultEditRoute
+}
+
+const DesktopStudioProjectIdCursorsRouteChildren: DesktopStudioProjectIdCursorsRouteChildren =
+  {
+    DesktopStudioProjectIdCursorsIndexRoute:
+      DesktopStudioProjectIdCursorsIndexRoute,
+    DesktopStudioProjectIdCursorsDefaultDeleteRoute:
+      DesktopStudioProjectIdCursorsDefaultDeleteRoute,
+    DesktopStudioProjectIdCursorsDefaultEditRoute:
+      DesktopStudioProjectIdCursorsDefaultEditRoute,
+  }
+
+const DesktopStudioProjectIdCursorsRouteWithChildren =
+  DesktopStudioProjectIdCursorsRoute._addFileChildren(
+    DesktopStudioProjectIdCursorsRouteChildren,
+  )
+
 interface DesktopStudioProjectIdImagesResourceUidDetailRouteChildren {
   DesktopStudioProjectIdImagesResourceUidDetailDeleteRoute: typeof DesktopStudioProjectIdImagesResourceUidDetailDeleteRoute
   DesktopStudioProjectIdImagesResourceUidDetailNotesRoute: typeof DesktopStudioProjectIdImagesResourceUidDetailNotesRoute
@@ -6223,6 +6478,7 @@ interface DesktopStudioProjectIdRouteChildren {
   DesktopStudioProjectIdArtworkRoute: typeof DesktopStudioProjectIdArtworkRouteWithChildren
   DesktopStudioProjectIdBoardRoute: typeof DesktopStudioProjectIdBoardRouteWithChildren
   DesktopStudioProjectIdBuildRoute: typeof DesktopStudioProjectIdBuildRoute
+  DesktopStudioProjectIdCursorsRoute: typeof DesktopStudioProjectIdCursorsRouteWithChildren
   DesktopStudioProjectIdExportRoute: typeof DesktopStudioProjectIdExportRoute
   DesktopStudioProjectIdImagesRoute: typeof DesktopStudioProjectIdImagesRouteWithChildren
   DesktopStudioProjectIdItemsRoute: typeof DesktopStudioProjectIdItemsRouteWithChildren
@@ -6243,6 +6499,8 @@ const DesktopStudioProjectIdRouteChildren: DesktopStudioProjectIdRouteChildren =
     DesktopStudioProjectIdBoardRoute:
       DesktopStudioProjectIdBoardRouteWithChildren,
     DesktopStudioProjectIdBuildRoute: DesktopStudioProjectIdBuildRoute,
+    DesktopStudioProjectIdCursorsRoute:
+      DesktopStudioProjectIdCursorsRouteWithChildren,
     DesktopStudioProjectIdExportRoute: DesktopStudioProjectIdExportRoute,
     DesktopStudioProjectIdImagesRoute:
       DesktopStudioProjectIdImagesRouteWithChildren,
@@ -6443,6 +6701,26 @@ const MyStudioProjectIdBoardRouteChildren: MyStudioProjectIdBoardRouteChildren =
 const MyStudioProjectIdBoardRouteWithChildren =
   MyStudioProjectIdBoardRoute._addFileChildren(
     MyStudioProjectIdBoardRouteChildren,
+  )
+
+interface MyStudioProjectIdCursorsRouteChildren {
+  MyStudioProjectIdCursorsIndexRoute: typeof MyStudioProjectIdCursorsIndexRoute
+  MyStudioProjectIdCursorsDefaultDeleteRoute: typeof MyStudioProjectIdCursorsDefaultDeleteRoute
+  MyStudioProjectIdCursorsDefaultEditRoute: typeof MyStudioProjectIdCursorsDefaultEditRoute
+}
+
+const MyStudioProjectIdCursorsRouteChildren: MyStudioProjectIdCursorsRouteChildren =
+  {
+    MyStudioProjectIdCursorsIndexRoute: MyStudioProjectIdCursorsIndexRoute,
+    MyStudioProjectIdCursorsDefaultDeleteRoute:
+      MyStudioProjectIdCursorsDefaultDeleteRoute,
+    MyStudioProjectIdCursorsDefaultEditRoute:
+      MyStudioProjectIdCursorsDefaultEditRoute,
+  }
+
+const MyStudioProjectIdCursorsRouteWithChildren =
+  MyStudioProjectIdCursorsRoute._addFileChildren(
+    MyStudioProjectIdCursorsRouteChildren,
   )
 
 interface MyStudioProjectIdImagesResourceUidDetailRouteChildren {
@@ -6771,6 +7049,7 @@ interface MyStudioProjectIdRouteChildren {
   MyStudioProjectIdArtworkRoute: typeof MyStudioProjectIdArtworkRouteWithChildren
   MyStudioProjectIdBoardRoute: typeof MyStudioProjectIdBoardRouteWithChildren
   MyStudioProjectIdBuildRoute: typeof MyStudioProjectIdBuildRoute
+  MyStudioProjectIdCursorsRoute: typeof MyStudioProjectIdCursorsRouteWithChildren
   MyStudioProjectIdExportRoute: typeof MyStudioProjectIdExportRoute
   MyStudioProjectIdImagesRoute: typeof MyStudioProjectIdImagesRouteWithChildren
   MyStudioProjectIdItemsRoute: typeof MyStudioProjectIdItemsRouteWithChildren
@@ -6788,6 +7067,7 @@ const MyStudioProjectIdRouteChildren: MyStudioProjectIdRouteChildren = {
   MyStudioProjectIdArtworkRoute: MyStudioProjectIdArtworkRouteWithChildren,
   MyStudioProjectIdBoardRoute: MyStudioProjectIdBoardRouteWithChildren,
   MyStudioProjectIdBuildRoute: MyStudioProjectIdBuildRoute,
+  MyStudioProjectIdCursorsRoute: MyStudioProjectIdCursorsRouteWithChildren,
   MyStudioProjectIdExportRoute: MyStudioProjectIdExportRoute,
   MyStudioProjectIdImagesRoute: MyStudioProjectIdImagesRouteWithChildren,
   MyStudioProjectIdItemsRoute: MyStudioProjectIdItemsRouteWithChildren,
@@ -6974,6 +7254,27 @@ const StudioDemoStudioProjectIdBoardRouteChildren: StudioDemoStudioProjectIdBoar
 const StudioDemoStudioProjectIdBoardRouteWithChildren =
   StudioDemoStudioProjectIdBoardRoute._addFileChildren(
     StudioDemoStudioProjectIdBoardRouteChildren,
+  )
+
+interface StudioDemoStudioProjectIdCursorsRouteChildren {
+  StudioDemoStudioProjectIdCursorsIndexRoute: typeof StudioDemoStudioProjectIdCursorsIndexRoute
+  StudioDemoStudioProjectIdCursorsDefaultDeleteRoute: typeof StudioDemoStudioProjectIdCursorsDefaultDeleteRoute
+  StudioDemoStudioProjectIdCursorsDefaultEditRoute: typeof StudioDemoStudioProjectIdCursorsDefaultEditRoute
+}
+
+const StudioDemoStudioProjectIdCursorsRouteChildren: StudioDemoStudioProjectIdCursorsRouteChildren =
+  {
+    StudioDemoStudioProjectIdCursorsIndexRoute:
+      StudioDemoStudioProjectIdCursorsIndexRoute,
+    StudioDemoStudioProjectIdCursorsDefaultDeleteRoute:
+      StudioDemoStudioProjectIdCursorsDefaultDeleteRoute,
+    StudioDemoStudioProjectIdCursorsDefaultEditRoute:
+      StudioDemoStudioProjectIdCursorsDefaultEditRoute,
+  }
+
+const StudioDemoStudioProjectIdCursorsRouteWithChildren =
+  StudioDemoStudioProjectIdCursorsRoute._addFileChildren(
+    StudioDemoStudioProjectIdCursorsRouteChildren,
   )
 
 interface StudioDemoStudioProjectIdImagesResourceUidDetailRouteChildren {
@@ -7319,6 +7620,7 @@ interface StudioDemoStudioProjectIdRouteChildren {
   StudioDemoStudioProjectIdArtworkRoute: typeof StudioDemoStudioProjectIdArtworkRouteWithChildren
   StudioDemoStudioProjectIdBoardRoute: typeof StudioDemoStudioProjectIdBoardRouteWithChildren
   StudioDemoStudioProjectIdBuildRoute: typeof StudioDemoStudioProjectIdBuildRoute
+  StudioDemoStudioProjectIdCursorsRoute: typeof StudioDemoStudioProjectIdCursorsRouteWithChildren
   StudioDemoStudioProjectIdExportRoute: typeof StudioDemoStudioProjectIdExportRoute
   StudioDemoStudioProjectIdImagesRoute: typeof StudioDemoStudioProjectIdImagesRouteWithChildren
   StudioDemoStudioProjectIdItemsRoute: typeof StudioDemoStudioProjectIdItemsRouteWithChildren
@@ -7339,6 +7641,8 @@ const StudioDemoStudioProjectIdRouteChildren: StudioDemoStudioProjectIdRouteChil
     StudioDemoStudioProjectIdBoardRoute:
       StudioDemoStudioProjectIdBoardRouteWithChildren,
     StudioDemoStudioProjectIdBuildRoute: StudioDemoStudioProjectIdBuildRoute,
+    StudioDemoStudioProjectIdCursorsRoute:
+      StudioDemoStudioProjectIdCursorsRouteWithChildren,
     StudioDemoStudioProjectIdExportRoute: StudioDemoStudioProjectIdExportRoute,
     StudioDemoStudioProjectIdImagesRoute:
       StudioDemoStudioProjectIdImagesRouteWithChildren,

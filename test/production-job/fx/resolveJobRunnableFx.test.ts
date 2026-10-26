@@ -31,6 +31,7 @@ const when = [
 	},
 ];
 const config = GameConfigSchema.parse({
+	cursors: {},
 	resources: {
 		hero: "hero",
 	},

@@ -48,6 +48,7 @@ export const createConfigFn = (
 					],
 	});
 	return GameConfigSchema.parse({
+		cursors: {},
 		resources: {
 			hero: "hero",
 		},

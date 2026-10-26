@@ -33,7 +33,7 @@ export const settleDraggedActorFx = Effect.fn("settleDraggedActorFx")(function* 
 	actor.container.zIndex = 0;
 	actor.container.cursor = readActorCursorFn({
 		phase: "idle",
-		running: actor.item.running,
+		item: actor.item,
 	});
 	const durationMs = readSettleDurationMsFn({
 		fromX: actor.container.x,

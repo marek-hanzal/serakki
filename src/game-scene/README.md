@@ -41,6 +41,8 @@ The optional capture diagnostic callback observes the exact visible frame before
 | Current-space actor identity and visual reconciliation | [createMainReconcilerFx.ts](fx/createMainReconcilerFx.ts) |
 | Space and Template native image transition and admission | [createBoardTransitionPresenterFx.ts](fx/createBoardTransitionPresenterFx.ts) |
 | Replaceable item and Board feedback requests | [createPresentationRuntimeFx.ts](fx/createPresentationRuntimeFx.ts) |
+| Playable-shell cursor and native suppression across Board and overlays | [useGameCursor.ts](ui/useGameCursor.ts), [createGameCursorFx.ts](fx/createGameCursorFx.ts) |
+| Built-in cursor artwork and hotspot shared with Studio preview | [DefaultGameCursor.ts](constant/DefaultGameCursor.ts) |
 | Camera fit, pan, zoom and edge navigation | [createBoardCameraFx.ts](fx/createBoardCameraFx.ts) |
 | Semantic visible actors | [readTileActorsFx.ts](../tile-presentation/fx/readTileActorsFx.ts) |
 | Native actors, texture readiness, interpolation | [createTileActorFx.ts](../tile-rendering/fx/createTileActorFx.ts), [createAnimationDriverFx.ts](../tile-rendering/fx/createAnimationDriverFx.ts) |
@@ -104,6 +106,10 @@ The optional capture diagnostic callback observes the exact visible frame before
 
 ## Interaction and lifetime
 
+`useGameCursor` binds `createGameCursorFx` to `PlayableGameShell`, independently of the Pixi canvas lifetime. One pointer-transparent DOM image covers the entire playable viewport, including Introduction, Item Detail, Game Menu and portalled controls inside that viewport. It loads either the application asset or the exact `cursors.default` Artwork through the Game’s media URL capability. The shell and its descendants permanently suppress native cursors; the active root mask also covers portals and native View Transition pseudo-elements. This experiment deliberately uses the same arrow everywhere in that viewport.
+
+Pointer movement uses shell viewport bounds, never gameplay or DOM hit tests. It writes screen coordinates directly without React state or a second animation clock. The named native transition group follows the same coordinates above snapshots. Capture listeners attach before image I/O, while the child Pixi application is still initializing; camera propagation cannot starve pointer motion. After loading, the image replays the latest pointer position. A scoped lifetime cleans up image, listeners and root mask on failed/interrupted acquisition or shell retirement. Leaving the viewport, pointer cancellation, window blur and document hiding hide the image; permanent shell suppression remains until the shell unmounts. Cursor presentation owns no gesture or command admission.
+
 The Board uses fixed 512 px world cells. The camera supports wheel and pinch zoom anchored at the
 pointer, right drag pan, edge pan while dragging,
 `0` to fit, and resize that preserves the viewed center. Engine preview owns drop validity;
@@ -115,9 +121,12 @@ an active item drag.
 Pixi hit testing and camera gestures share Tile Rendering's live client-to-canvas mapping,
 including ancestor 2D CSS rotation and scale; the canvas is borderless and scroll stays in client space.
 
-A short left click opens Item Detail. Shift+left click or middle click admits the effective
+A short left click opens Item Detail for `simple` and `default` items. A `direct` item instead
+admits one run of its effective Default line; unavailable or missing actions never open Detail. References outside Board clicks still open compact Detail.
+Shift+left click or middle click admits the effective
 Default line when available, and Ctrl+left click fills its queue; these shortcuts fall back
-to Detail when the line cannot be admitted or no Default line exists. Right drag remains camera pan.
+to Detail when the line cannot be admitted or no Default line exists, except for `direct` items.
+Right drag remains camera pan.
 Queue playback owns Autofill and job start after admission.
 
 Actor projection groups visible owners' jobs and requests once with [`readJobQueueIndexFn`](../production-job/fn/readJobQueueIndexFn.ts) for its exact immutable Runtime. Activity, badges and primary-action queue reads share that pass-local index. Badge and Default admission probes also share one lazy [`createLineAdmissionSnapshotFx`](../production-line/fx/createLineAdmissionSnapshotFx.ts) for exact owner/line reads, outbound delivery claims and expired input roots. Active-job status shares one lazy [`createJobRunnableSnapshotFx`](../production-job/fx/createJobRunnableSnapshotFx.ts) for owner, terminal and expired held-material lookups. These contexts belong to this exact Runtime projection; live rules still read its complete contents, and input plans and unit budgets remain uncached. Standalone production and status calls retain ordinary authoritative reads.

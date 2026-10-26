@@ -28,6 +28,11 @@ export const EditProjectInputSchema = z
 				resources: RolesSchema.optional().describe(
 					"Complete replacement of every named non-item resource role.",
 				),
+				cursors: GameConfigSchema.shape.cursors
+					.optional()
+					.describe(
+						"Complete cursor override replacement using Artwork UIDs and image-relative hotspot percentages; an empty object restores application defaults.",
+					),
 				music: GameConfigSchema.shape.music
 					.nullable()
 					.describe(

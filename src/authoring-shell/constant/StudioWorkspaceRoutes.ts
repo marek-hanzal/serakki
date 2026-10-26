@@ -12,6 +12,7 @@ import {
 	PackageCheck,
 	Download,
 	RadioTower,
+	MousePointer2,
 } from "lucide-react";
 
 export const StudioWorkspaceRoutes = [
@@ -46,6 +47,14 @@ export const StudioWorkspaceRoutes = [
 		matchTo: "./images",
 		shortcut: "Mod+Shift+G",
 		to: "./images",
+	},
+	{
+		id: "cursors",
+		icon: MousePointer2,
+		label: "Cursors",
+		matchTo: "./cursors",
+		shortcut: "Mod+Shift+C",
+		to: "./cursors",
 	},
 	{
 		id: "templates",

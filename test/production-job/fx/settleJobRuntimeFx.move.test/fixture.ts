@@ -39,6 +39,7 @@ const lineFn = (uid: string, fields: Partial<LineSchema.Type> = {}) =>
 	});
 
 export const config = GameConfigSchema.parse({
+	cursors: {},
 	resources: {
 		hero: "hero",
 	},

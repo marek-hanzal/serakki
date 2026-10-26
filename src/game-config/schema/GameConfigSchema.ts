@@ -8,6 +8,7 @@ import { IdSchema } from "~/game-value/schema/IdSchema";
 import { RolesSchema } from "~/game-config/schema/RolesSchema";
 import { MusicSchema } from "~/game-config/schema/MusicSchema";
 import { SfxSchema } from "~/game-config/schema/SfxSchema";
+import { CursorSchema } from "~/game-config/schema/CursorSchema";
 
 /**
  * The root schema for a game's configuration.
@@ -32,6 +33,12 @@ export const GameConfigSchema = z
 		 * Explicit non-item resource roles used by the game shell.
 		 */
 		resources: RolesSchema.describe("Explicit non-item resource roles used by the game shell."),
+		cursors: z
+			.object({
+				default: CursorSchema.optional(),
+			})
+			.strict()
+			.describe("Cursor overrides. Unassigned slots use the application's built-in artwork."),
 		/**
 		 * Optional global Music pool and named authoring playlists.
 		 */

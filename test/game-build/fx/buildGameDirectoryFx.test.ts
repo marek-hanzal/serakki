@@ -33,6 +33,13 @@ describe("directory game build", () => {
 					input: result.build,
 				});
 				expect(admitted.config.items.water?.artwork.scale).toBe(0.65);
+				expect(admitted.config.cursors).toEqual({
+					default: {
+						artwork: "item-water",
+						hotspotX: 12,
+						hotspotY: 34,
+					},
+				});
 				expect(admitted.config.music?.playlist).toEqual([
 					"theme",
 				]);

@@ -102,6 +102,36 @@
 	animation: none;
 }
 
+/* Keep the Board pointer live above native snapshots; its owner supplies viewport coordinates. */
+::view-transition-group(serakki-board-cursor) {
+	animation: none;
+	z-index: 1000;
+	transform: translate3d(var(--ak-board-cursor-x, 0px), var(--ak-board-cursor-y, 0px), 0);
+	opacity: var(--ak-board-cursor-visible, 0);
+}
+
+::view-transition-old(serakki-board-cursor) {
+	animation: none;
+	opacity: 0;
+}
+
+::view-transition-new(serakki-board-cursor) {
+	animation: none;
+	mix-blend-mode: normal;
+	opacity: 1;
+}
+
+/* The active game owns native cursor suppression across portalled controls and snapshots. */
+:root[data-game-cursor],
+:root[data-game-cursor] *,
+:root[data-game-cursor]::view-transition,
+:root[data-game-cursor]::view-transition-group(*),
+:root[data-game-cursor]::view-transition-image-pair(*),
+:root[data-game-cursor]::view-transition-old(*),
+:root[data-game-cursor]::view-transition-new(*) {
+	cursor: none !important;
+}
+
 :root:active-view-transition-type(serakki-route)::view-transition-old(root),
 :root:active-view-transition-type(serakki-route)::view-transition-new(root) {
 	animation: none;

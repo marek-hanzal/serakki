@@ -25,6 +25,7 @@ const base = (uid: string) => ({
 });
 const configFn = (terminalLine: "absent" | "blocked" | "retained") =>
 	GameConfigSchema.parse({
+		cursors: {},
 		resources: {
 			hero: "hero",
 		},

@@ -8,6 +8,8 @@ An Item definition sets behavior and presentation; each placed copy is an indepe
 
 Item `ui` changes presentation only. Use `default` when players should see all Lines, and check whether titles reveal spoilers or jokes. Use `simple` for compact details; it still shows the effective Default Line's title and required materials, plus facts such as remaining Units.
 
+Use `ui: "direct"` for a visible Item whose plain Board click should enqueue its effective Default manual Line without opening Item Detail, such as a free portal or backpack. No Default or blocked admission means no action and no Detail fallback. Rules, inputs, queue capacity, Inventory and Space outcomes keep their ordinary engine semantics. Direct changes only Board click policy; the cursor experiment currently draws one arrow for every Board interaction. References from recipes, inputs or outputs still open compact Detail, and Studio/MCP can still inspect and edit the Item. Author it through `create_item`, `edit_item` or `edit_items`; their canonical schemas expose the same `ui` enum.
+
 ## Item Artwork
 
 Hint: Artwork, Item State, Base and Overlay

@@ -42,6 +42,7 @@ const reserveInput = (itemId: string) => ({
 });
 
 const config = GameConfigSchema.parse({
+	cursors: {},
 	resources: {
 		hero: "hero",
 	},

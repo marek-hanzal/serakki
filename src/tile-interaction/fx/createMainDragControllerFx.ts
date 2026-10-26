@@ -609,7 +609,7 @@ export const createMainDragControllerFx = Effect.fn("createMainDragControllerFx"
 				actor.container.eventMode = "static";
 				actor.container.cursor = readActorCursorFn({
 					phase: "idle",
-					running: actor.item.running,
+					item: actor.item,
 				});
 				const onPointerDownFn = (event: FederatedPointerEvent) => {
 					if (closed || interactionBlocked || isMovingFn(actor) || activeDrag !== null)

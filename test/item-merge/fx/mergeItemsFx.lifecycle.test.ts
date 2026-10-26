@@ -175,6 +175,7 @@ const createLifecycleConfig = ({
 		}));
 
 	return GameConfigSchema.parse({
+		cursors: {},
 		resources: {
 			hero: "hero",
 		},

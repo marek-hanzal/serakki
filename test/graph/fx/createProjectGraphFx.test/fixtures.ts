@@ -16,6 +16,7 @@ export const projectFn = (
 		]),
 	];
 	const config = GameConfigSchema.parse({
+		cursors: {},
 		meta: {
 			id: "graph",
 			title: "Graph",

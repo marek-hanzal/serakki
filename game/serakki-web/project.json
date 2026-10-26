@@ -1,11 +1,12 @@
 {
 	"serakki": "0.6.1-dev.1",
-	"revision": 1792445538890,
+	"revision": 1793020829669,
 	"version": {
 		"major": 1,
 		"minor": 0
 	},
 	"config": {
+		"cursors": {},
 		"meta": {
 			"id": "serakki-web",
 			"title": "Serakki Web",

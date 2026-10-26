@@ -18,6 +18,7 @@ export const createReserveFixtureFn = (quantity = 3, population = quantity + 2) 
 	});
 	const config = prepareGameConfigFn(
 		GameConfigSchema.parse({
+			cursors: {},
 			resources: {
 				hero: "hero",
 			},

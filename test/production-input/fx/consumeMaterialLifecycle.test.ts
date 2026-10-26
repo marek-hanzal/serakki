@@ -77,6 +77,7 @@ const line = (id: string, itemId: string, outputItemId?: string) => ({
 });
 
 const config = GameConfigSchema.parse({
+	cursors: {},
 	resources: {
 		hero: "hero",
 	},

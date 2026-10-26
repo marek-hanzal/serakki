@@ -222,13 +222,17 @@ describe("PixiBoardSurface", () => {
 		expect(boardState.registerInteraction).not.toHaveBeenCalled();
 		expect(boardState.close).not.toHaveBeenCalled();
 	});
-	it("opens Item Detail for unavailable Default actions", async () => {
+	it.each([
+		"simple",
+		"direct",
+	] as const)("handles a %s item with no Default action", async (ui) => {
 		await renderSurface();
 		const createProps = boardState.createProps;
 		if (createProps === null) throw new Error("Board scene did not create its runtime.");
 		const owner = {
 			id: "runtime:producer",
 			itemUid: "producer",
+			ui,
 
 			location: {
 				scope: "board",
@@ -252,20 +256,26 @@ describe("PixiBoardSurface", () => {
 		await createProps.onActivateFn(owner, "primary", canvas);
 
 		expect(boardState.enqueueLine).not.toHaveBeenCalled();
-		expect(boardState.openItemDetail).toHaveBeenCalledWith({
-			itemId: owner.id,
-			origin: canvas,
-		});
+		if (ui === "direct") expect(boardState.openItemDetail).not.toHaveBeenCalled();
+		else
+			expect(boardState.openItemDetail).toHaveBeenCalledWith({
+				itemId: owner.id,
+				origin: canvas,
+			});
 		expect(boardState.navigate).not.toHaveBeenCalled();
 	});
 
-	it("opens Detail on plain click and admits the Default line for modifier clicks", async () => {
+	it.each([
+		"simple",
+		"direct",
+	] as const)("uses %s Board click policy while preserving modifier intents", async (ui) => {
 		await renderSurface();
 		const createProps = boardState.createProps;
 		if (createProps === null) throw new Error("Board scene did not create its runtime.");
 		const producer = {
 			id: "runtime:producer",
 			itemUid: "producer",
+			ui,
 
 			location: {
 				scope: "board",
@@ -294,11 +304,20 @@ describe("PixiBoardSurface", () => {
 
 		const canvas = document.createElement("canvas");
 		await createProps.onActivateFn(producer, "detail", canvas);
-		expect(boardState.openItemDetail).toHaveBeenCalledWith({
-			itemId: producer.id,
-			origin: canvas,
-		});
-		expect(boardState.enqueueLine).not.toHaveBeenCalled();
+		if (ui === "direct") {
+			expect(boardState.openItemDetail).not.toHaveBeenCalled();
+			expect(boardState.enqueueLine).toHaveBeenCalledWith({
+				kind: "enqueue",
+				ownerItemId: producer.id,
+			});
+		} else {
+			expect(boardState.openItemDetail).toHaveBeenCalledWith({
+				itemId: producer.id,
+				origin: canvas,
+			});
+			expect(boardState.enqueueLine).not.toHaveBeenCalled();
+		}
+		boardState.enqueueLine.mockClear();
 		boardState.openItemDetail.mockClear();
 
 		await createProps.onActivateFn(producer, "primary", canvas);
@@ -328,9 +347,11 @@ describe("PixiBoardSurface", () => {
 			canvas,
 		);
 		expect(boardState.enqueueLine).toHaveBeenCalledTimes(2);
-		expect(boardState.openItemDetail).toHaveBeenCalledWith({
-			itemId: producer.id,
-			origin: canvas,
-		});
+		if (ui === "direct") expect(boardState.openItemDetail).not.toHaveBeenCalled();
+		else
+			expect(boardState.openItemDetail).toHaveBeenCalledWith({
+				itemId: producer.id,
+				origin: canvas,
+			});
 	});
 });

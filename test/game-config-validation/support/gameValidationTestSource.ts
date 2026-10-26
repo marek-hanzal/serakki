@@ -150,6 +150,7 @@ export const createRootSource = ({
 	GameSourceFileSchema.parse({
 		path,
 		value: {
+			cursors: {},
 			$schema: "schema.json",
 			resources: {
 				hero: "hero",

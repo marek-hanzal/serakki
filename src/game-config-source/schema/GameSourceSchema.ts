@@ -35,6 +35,7 @@ export const GameSourceSchema = z
 		resources: RolesSchema.optional().describe(
 			"The optional named non-item resources contributed by this source fragment.",
 		),
+		cursors: GameConfigSchema.shape.cursors.optional(),
 		/**
 		 * Optional global Music pool and named playlists contributed by this source fragment.
 		 */

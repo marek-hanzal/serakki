@@ -19,6 +19,7 @@ const simpleItem = ({ id }: { id: string }) => {
 };
 
 export const startTestConfig = GameConfigSchema.parse({
+	cursors: {},
 	resources: {
 		hero: "hero",
 	},

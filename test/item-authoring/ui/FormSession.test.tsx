@@ -277,6 +277,7 @@ beforeEach(() => {
 	vi.clearAllMocks();
 	state.canonical = {
 		config: prepareGameConfigFn({
+			cursors: {},
 			meta: {
 				id: "studio-test",
 				title: "Studio test",

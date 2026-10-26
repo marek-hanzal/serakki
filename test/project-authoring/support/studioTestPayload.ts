@@ -7,6 +7,7 @@ import { SerakkiAppVersion } from "~shared/SerakkiAppMetadata";
 import type { ResourceSchema } from "~/game-config-resource/schema/ResourceSchema";
 
 export const studioTestConfig = GameConfigSchema.parse({
+	cursors: {},
 	resources: {
 		hero: "hero",
 	},

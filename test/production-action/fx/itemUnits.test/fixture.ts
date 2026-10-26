@@ -125,6 +125,7 @@ const terminationLineFn = (uid: string, result: ReturnType<typeof outcome>) => (
 });
 
 export const unitsConfig = GameConfigSchema.parse({
+	cursors: {},
 	resources: {
 		hero: "hero",
 	},

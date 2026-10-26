@@ -57,7 +57,7 @@ export const updateTileActorFx = Effect.fn("updateTileActorFx")(function* ({
 	if (!actor.dragging) {
 		const cursor = readActorCursorFn({
 			phase: "idle",
-			running: item.running,
+			item,
 		});
 		if (actor.container.cursor !== cursor) actor.container.cursor = cursor;
 	}

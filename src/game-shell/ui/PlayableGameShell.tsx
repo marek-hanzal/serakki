@@ -7,6 +7,7 @@ import { ItemDetailProvider } from "~/item-detail-frame/ui/ItemDetailProvider";
 import { RouteBackdrop } from "~/application-shell/ui/RouteBackdrop";
 import { PixiGameProvider } from "~/game-scene/ui/PixiGameProvider";
 import type { GameEngine } from "~/playable-game/type/GameEngine";
+import { useGameCursor } from "~/game-scene/ui/useGameCursor";
 
 type GameShellRoutePresentation = "embedded" | "embedded-transition" | "fullscreen";
 
@@ -109,9 +110,11 @@ export const PlayableGameShell = ({
 	readonly routePresentation: GameShellRoutePresentation;
 }>) => {
 	const game = useGameEngine();
+	const cursorRef = useGameCursor(game);
 	return (
 		<main
-			className="relative isolate size-full min-h-0 min-w-0 overflow-hidden bg-[var(--ak-game-shell-background)] text-foreground outline-none"
+			ref={cursorRef}
+			className="relative isolate size-full min-h-0 min-w-0 cursor-none! [&_*]:cursor-none! overflow-hidden bg-[var(--ak-game-shell-background)] text-foreground outline-none"
 			data-ui="GameShell"
 			tabIndex={-1}
 		>

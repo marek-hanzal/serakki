@@ -1,11 +1,12 @@
 {
 	"serakki": "0.6.1-dev.1",
-	"revision": 1792891480895,
+	"revision": 1793020829648,
 	"version": {
 		"major": 1,
 		"minor": 0
 	},
 	"config": {
+		"cursors": {},
 		"meta": {
 			"id": "serakki-mini",
 			"title": "Serakki Mini",
@@ -4543,7 +4544,7 @@
 				"title": "Passage To The Survey Chamber",
 				"description": "The boulders are cleared and the brace holds. Continue to the Survey Chamber. Drag the recovered trilobite and equipment onto the opening to send them through first.",
 				"keywords": "Abandoned Mine Survey Chamber",
-				"ui": "simple",
+				"ui": "direct",
 				"artwork": {
 					"scale": 1,
 					"default": [
@@ -6139,7 +6140,7 @@
 				"uid": "afx3fekuzqjcsdgd31ze4q0j",
 				"title": "Stair Down To Vestibule",
 				"description": "Return one chamber down. The shy spirit cannot cross this threshold.",
-				"ui": "simple",
+				"ui": "direct",
 				"artwork": {
 					"scale": 1,
 					"default": [
@@ -6284,7 +6285,7 @@
 			"aijobhx5er2fsg26d2sdsfk2": {
 				"uid": "aijobhx5er2fsg26d2sdsfk2",
 				"title": "A Note For The Road",
-				"description": "# Welcome to Serakki Mini\n\nA clearing, a backpack, a suspicious bird… and a boarded gateway. **Find your own way through.**\n\n> **You're the god here.** Move things around, try unlikely combinations, and take things with you. Yes, you can put a whole tree in your backpack. Even dungeon entrances can be picked up, packed, and moved wherever you like. The world is yours to rearrange.\n\n## Start with your backpack\n\nYour axe, hand saw, pickaxe and chisel are packed inside.\n\n1. Use **Open Backpack** to look inside.\n2. Drag a tool onto the **Inventory Door** to throw it onto the board you came from.\n3. Use **Return Outside** to follow it.\n\nDrop items onto the backpack to pack them again. For a trip, send the backpack through a doorway before entering yourself: its contents travel with it.\n\n## Try things together\n\n**Drag one item onto another** to try a combination. Tools can gather materials; those materials can become something else. A saw and an axe may give different results.\n\nClick things, too: some have their own actions. A tree might have an apple to pick; a creature might have something to offer. Read item descriptions for small hints.\n\n## The world keeps the consequences\n\nSupplies run out, food spoils, creatures wander, and whatever you leave lying around may attract attention. Breaking something can reveal a shortcut—or ruin what was inside. The mess stays until you find a use for it or clean it up.\n\nThere is more than one solution. **A clever shortcut counts.**\n\n## Beyond the gateway\n\nOpening the gateway and travelling through it are separate actions. Once it is open, use its action to enter the courtyard. You can return to this clearing and bring your things along.\n\nBeyond it: ruins to restore, curious rooms to explore, and discoveries that unlock more of the world. Start small. Experiment.",
+				"description": "# Welcome to Serakki Mini\n\nA clearing, a backpack, a suspicious bird… and a boarded gateway. **Find your own way through.**\n\n> **You're the god here.** Move things around, try unlikely combinations, and take things with you. Yes, you can put a whole tree in your backpack. Even dungeon entrances can be picked up, packed, and moved wherever you like. The world is yours to rearrange.\n\n## Start with your backpack\n\nYour axe, hand saw, pickaxe and chisel are packed inside.\n\n1. Click the **backpack** to look inside.\n2. Drag a tool onto the **Inventory Door** to throw it onto the board you came from.\n3. Click the **Inventory Door** to follow it.\n\nDrop items onto the backpack to pack them again. For a trip, send the backpack through a doorway before entering yourself: its contents travel with it.\n\n## Try things together\n\n**Drag one item onto another** to try a combination. Tools can gather materials; those materials can become something else. A saw and an axe may give different results.\n\nClick things, too: some have their own actions. A tree might have an apple to pick; a creature might have something to offer. Read item descriptions for small hints.\n\n## The world keeps the consequences\n\nSupplies run out, food spoils, creatures wander, and whatever you leave lying around may attract attention. Breaking something can reveal a shortcut—or ruin what was inside. The mess stays until you find a use for it or clean it up.\n\nThere is more than one solution. **A clever shortcut counts.**\n\n## Beyond the gateway\n\nOpening the gateway and travelling through it are separate actions. Once it is open, click it to enter the courtyard. You can return to this clearing and bring your things along.\n\nBeyond it: ruins to restore, curious rooms to explore, and discoveries that unlock more of the world. Start small. Experiment.",
 				"ui": "simple",
 				"artwork": {
 					"scale": 1,
@@ -7604,7 +7605,7 @@
 				"uid": "atnsimb4lfgfj5jx1buf3i1t",
 				"title": "Shrine Courtyard Exit",
 				"description": "The heart chamber has a quiet side exit to the courtyard. Send the crystal heart and garden token through before leaving.",
-				"ui": "simple",
+				"ui": "direct",
 				"artwork": {
 					"scale": 1,
 					"default": [
@@ -7788,7 +7789,7 @@
 				"uid": "azmpkp73cenxbd99mk0ti31s",
 				"title": "Back To The Workroom",
 				"description": "Return to the binding workroom. To leave the library with your finds, use the courtyard portal on the opposite side of this room.",
-				"ui": "simple",
+				"ui": "direct",
 				"artwork": {
 					"scale": 1,
 					"default": [
@@ -8975,7 +8976,7 @@
 				"uid": "bm58jst70kkbs7zjs5h0e784",
 				"title": "Copyists' Workroom",
 				"description": "The workroom is open. Write at the desk in the entrance hall, then bring the folded sheets through for binding. A spare quill and inkwell wait inside for your archive record. The little clock with a loose pendulum is beside the archive passage.",
-				"ui": "simple",
+				"ui": "direct",
 				"artwork": {
 					"scale": 1,
 					"default": [
@@ -10048,7 +10049,7 @@
 				"uid": "bv3u53bvqn41d9idttjtjl6a",
 				"title": "Living Root Arch",
 				"description": "The roots bend aside. A first bloom remembers the way back to the shrine heart.",
-				"ui": "simple",
+				"ui": "direct",
 				"artwork": {
 					"scale": 1,
 					"default": [
@@ -12564,7 +12565,7 @@
 				"uid": "clbgw2l30pu62mysfvfu1qud",
 				"title": "Open Portal",
 				"description": "The barricade is gone. Step through to Homeland, or toss something through first. This clearing will still be here when you return.",
-				"ui": "simple",
+				"ui": "direct",
 				"artwork": {
 					"scale": 1,
 					"default": [
@@ -12844,7 +12845,7 @@
 				"uid": "cvvrhmlb921bo6oglyru8eis",
 				"title": "Scorched Return To The Ritual Garden",
 				"description": "The scorched arch still leads back to the ritual garden. Loose items can be sent through separately.",
-				"ui": "simple",
+				"ui": "direct",
 				"artwork": {
 					"scale": 1,
 					"default": [
@@ -14372,7 +14373,7 @@
 				"uid": "dqtrtx2cbjqub56fwnxwx4uw",
 				"title": "Stairs To The Mirror Archive",
 				"description": "Stardust has released the gate to the mirror archive. Bring the chart upstairs; the telescope's lens can be removed if you need it. Drop items here to send them ahead.",
-				"ui": "simple",
+				"ui": "direct",
 				"artwork": {
 					"scale": 1,
 					"default": [
@@ -15399,7 +15400,7 @@
 				"uid": "e5q441m1zarxzufguenz2tzk",
 				"title": "Return Portal",
 				"description": "A familiar clearing lies on the other side. Step back whenever you like, or toss an item through. Everything you left there is still there.",
-				"ui": "simple",
+				"ui": "direct",
 				"artwork": {
 					"scale": 1,
 					"default": [
@@ -16948,7 +16949,7 @@
 				"uid": "eh8yucuunc4175bhh4sd04oe",
 				"title": "Back To The Reading Hall",
 				"description": "Carry your binding, tools and clock parts back through separately.",
-				"ui": "simple",
+				"ui": "direct",
 				"artwork": {
 					"scale": 1,
 					"default": [
@@ -17001,7 +17002,7 @@
 				"uid": "ei0hrunlod4sq3a6rvwdyoxq",
 				"title": "Scorched Shrine Courtyard Exit",
 				"description": "The scorched side exit still leads to the courtyard. Send the crystal heart and garden token through before leaving.",
-				"ui": "simple",
+				"ui": "direct",
 				"artwork": {
 					"scale": 1,
 					"default": [
@@ -17481,7 +17482,7 @@
 				"uid": "ew6w5wyygh95u8520d25vv0v",
 				"title": "Back To Perfectly Ordinary Problems",
 				"description": "Leave the Underworld for the main workshop. The tutorial remains reachable from there. Drag belongings here to send them home.",
-				"ui": "simple",
+				"ui": "direct",
 				"artwork": {
 					"scale": 1,
 					"default": [
@@ -19124,7 +19125,7 @@
 				"uid": "fgiqj2lpusuajmymdanyree3",
 				"title": "Inventory Door",
 				"description": "Drop something onto the door to put it back on the board you entered from. Step through to return yourself.",
-				"ui": "simple",
+				"ui": "direct",
 				"artwork": {
 					"scale": 1,
 					"default": [
@@ -19634,7 +19635,7 @@
 				"uid": "ft2ckp86ge2ovoiq2ungof86",
 				"title": "Back To The Waiting Room",
 				"description": "Return to the pumpkin waiting room. Drag belongings here to send them to the same place.",
-				"ui": "simple",
+				"ui": "direct",
 				"artwork": {
 					"scale": 1,
 					"default": [
@@ -24260,7 +24261,7 @@
 				"uid": "h2ah3zogepoazd3snjagmprf",
 				"title": "Return To The Courtyard",
 				"description": "Leave the gallery whenever you like. Loose items can be sent through separately.",
-				"ui": "simple",
+				"ui": "direct",
 				"artwork": {
 					"scale": 1,
 					"default": [
@@ -26101,7 +26102,7 @@
 				"uid": "h4po6mra8eairpng5bqj2wan",
 				"title": "Active Gallery Portal",
 				"description": "The ancient arch is awake. The way to the next chamber is open.",
-				"ui": "simple",
+				"ui": "direct",
 				"artwork": {
 					"scale": 1,
 					"default": [
@@ -27727,7 +27728,7 @@
 				"uid": "htk8xica59w90amiec3mfbwh",
 				"title": "Royal Nursery Stair",
 				"description": "Upstairs: the family nursery. Send your nightlight ahead, then follow.",
-				"ui": "simple",
+				"ui": "direct",
 				"artwork": {
 					"scale": 1,
 					"default": [
@@ -27780,7 +27781,7 @@
 				"uid": "hufyv1275mulor3w4f2fevop",
 				"title": "Servants' Stair To Homeland",
 				"description": "A narrow servants' stair leads safely home. Send the family seal ahead, then follow.",
-				"ui": "simple",
+				"ui": "direct",
 				"artwork": {
 					"scale": 1,
 					"default": [
@@ -28859,7 +28860,7 @@
 				"uid": "if8kl5l9twa2hxs40afxeqb9",
 				"title": "Repaired Mine Support",
 				"description": "A preserved passage. Send your equipment through by dragging it onto the opening.",
-				"ui": "simple",
+				"ui": "direct",
 				"artwork": {
 					"scale": 1,
 					"default": [
@@ -30775,7 +30776,7 @@
 				"uid": "ij5brdu61npdgux8z8zfyyj3",
 				"title": "Castle Gate To Homeland",
 				"description": "Return to Homeland. The porter cannot cross this threshold.",
-				"ui": "simple",
+				"ui": "direct",
 				"artwork": {
 					"scale": 1,
 					"default": [
@@ -33102,9 +33103,9 @@
 			"ixv4v4myln8bktpyo6h8nt3p": {
 				"uid": "ixv4v4myln8bktpyo6h8nt3p",
 				"title": "Inventory",
-				"description": "Your axe, hand saw, pickaxe and chisel are packed inside. The note beside this backpack explains how to get started.\n\nUse **Open Backpack** to look inside. Drag an item onto the **Inventory Door** to put it on the board you came from, then use **Return Outside** to follow it.\n\nDrop items onto this backpack to pack them again. Toss the backpack through a doorway before stepping through yourself — everything inside travels with it.",
+				"description": "Your axe, hand saw, pickaxe and chisel are packed inside. The note beside this backpack explains how to get started.\n\nClick the **backpack** to look inside. Drag an item onto the **Inventory Door** to put it on the board you came from, then click the **Inventory Door** to follow it.\n\nDrop items onto this backpack to pack them again. Toss the backpack through a doorway before stepping through yourself — everything inside travels with it.",
 				"keywords": "backpack bag travel storage batoh inventar",
-				"ui": "simple",
+				"ui": "direct",
 				"artwork": {
 					"scale": 1,
 					"default": [
@@ -36752,7 +36753,7 @@
 				"uid": "kqvmlurf1rvr5s476uwa1jma",
 				"title": "The Courtyard Cistern",
 				"description": "A stone stair descends beneath the old reservoir. Send supplies ahead by dropping them onto the entrance.",
-				"ui": "simple",
+				"ui": "direct",
 				"artwork": {
 					"scale": 1,
 					"default": [
@@ -38815,7 +38816,7 @@
 				"uid": "ldx2konnq24dppoa4ky20nyv",
 				"title": "Return To The Lens Workshop",
 				"description": "Return to the previous chamber. Items follow this same fixed route.",
-				"ui": "simple",
+				"ui": "direct",
 				"artwork": {
 					"scale": 1,
 					"default": [
@@ -38896,7 +38897,7 @@
 				"uid": "lk88j58zk31n8pyty3k9rpv8",
 				"title": "Return To The Previous Chamber",
 				"description": "Step back into the second gallery chamber. Loose items can be sent through separately.",
-				"ui": "simple",
+				"ui": "direct",
 				"artwork": {
 					"scale": 1,
 					"default": [
@@ -39167,7 +39168,7 @@
 				"uid": "lnlmfg4l71xyu09fksbmd6mq",
 				"title": "Return To The Previous Chamber",
 				"description": "Step back into the first gallery chamber. Loose items can be sent through separately.",
-				"ui": "simple",
+				"ui": "direct",
 				"artwork": {
 					"scale": 1,
 					"default": [
@@ -39278,7 +39279,7 @@
 				"uid": "lqnvzfelxc1cbnc7h7a4noce",
 				"title": "Scorched Root Gate",
 				"description": "The passage remains open. The fire you carried through it has already reached the heart chamber.",
-				"ui": "simple",
+				"ui": "direct",
 				"artwork": {
 					"scale": 1,
 					"default": [
@@ -39331,7 +39332,7 @@
 				"uid": "lw6nmpv0fi4o4hdc7k7zmwh9",
 				"title": "Observatory Courtyard Exit",
 				"description": "Carry your recovered instruments back to the ancient workshop in the courtyard.",
-				"ui": "simple",
+				"ui": "direct",
 				"artwork": {
 					"scale": 1,
 					"default": [
@@ -40030,7 +40031,7 @@
 				"uid": "md50gvczxy3so5mb1a7b3gl1",
 				"title": "Old Maintenance Stair",
 				"description": "The keeper's dry maintenance stair returns to the Homeland. Drop recovered objects here before leaving.",
-				"ui": "simple",
+				"ui": "direct",
 				"artwork": {
 					"scale": 1,
 					"default": [
@@ -40819,7 +40820,7 @@
 				"uid": "mmo87xbzcpkn15vsxmpqapqi",
 				"title": "The Living Shrine",
 				"description": "Living roots cradle the awakened shrine. Its heart has already been claimed.",
-				"ui": "simple",
+				"ui": "direct",
 				"artwork": {
 					"scale": 1,
 					"default": [
@@ -41444,7 +41445,7 @@
 				"uid": "mtyuq85i17t0shg3p933mt63",
 				"title": "Return To The Root Antechamber",
 				"description": "Return one chamber, with a separate route for loose supplies.",
-				"ui": "simple",
+				"ui": "direct",
 				"artwork": {
 					"scale": 1,
 					"default": [
@@ -41565,7 +41566,7 @@
 				"uid": "my0wlzwwkva8v7gpqraeho0e",
 				"title": "Return From The Mine",
 				"description": "The boulders are cleared and the timber brace keeps the passage open. Return to the courtyard. Drag equipment onto the opening to send it out first.",
-				"ui": "simple",
+				"ui": "direct",
 				"artwork": {
 					"scale": 1,
 					"default": [
@@ -41646,7 +41647,7 @@
 				"uid": "n0e8pyna7d5t6weve4gd8ces",
 				"title": "Tess's Colour Galleries",
 				"description": "Three small chambers guard a piece of the ancient workshop.",
-				"ui": "simple",
+				"ui": "direct",
 				"artwork": {
 					"scale": 1,
 					"default": [
@@ -41839,7 +41840,7 @@
 				"uid": "n6ipdpcoz3wsze9ksjjgr9im",
 				"title": "Flowering Root Gate",
 				"description": "The altar has unfolded into a flowering stone gateway. Step through the open arch to reach the heart chamber.",
-				"ui": "simple",
+				"ui": "direct",
 				"artwork": {
 					"scale": 1,
 					"default": [
@@ -43514,7 +43515,7 @@
 				"uid": "njlpjy4rrbdxi07ersu508b0",
 				"title": "Haunted Castle",
 				"description": "The porter dislikes darkness. The family upstairs dislikes an audience.",
-				"ui": "simple",
+				"ui": "direct",
 				"artwork": {
 					"scale": 1,
 					"default": [
@@ -43680,7 +43681,7 @@
 				"uid": "nky5jpiph8yf7skjqssgojuw",
 				"title": "Return To The Ritual Garden",
 				"description": "Return one chamber. Loose items can be sent through separately.",
-				"ui": "simple",
+				"ui": "direct",
 				"artwork": {
 					"scale": 1,
 					"default": [
@@ -45146,7 +45147,7 @@
 				"uid": "np2t7p9gytmwfdw0hn4kow2u",
 				"title": "Reservoir Stair",
 				"description": "Return to the Homeland. Drop items here to carry them out.",
-				"ui": "simple",
+				"ui": "direct",
 				"artwork": {
 					"scale": 1,
 					"default": [
@@ -46507,7 +46508,7 @@
 				"uid": "nunmdj48qdgpvzi7cz6076l6",
 				"title": "Return From The Shrine",
 				"description": "Return to the courtyard. Loose items can be sent through separately.",
-				"ui": "simple",
+				"ui": "direct",
 				"artwork": {
 					"scale": 1,
 					"default": [
@@ -50979,7 +50980,7 @@
 				"uid": "pajqk8h3a7ormf8no4dnie3d",
 				"title": "The Little Western Observatory",
 				"description": "A broken dome hides two chambers: a lens workshop and a mirror archive. Follow the sky's image through glass and silver, then recover the astronomer's compass.",
-				"ui": "simple",
+				"ui": "direct",
 				"artwork": {
 					"scale": 1,
 					"default": [
@@ -51032,7 +51033,7 @@
 				"title": "Blast-Cleared Passage To The Survey Chamber",
 				"description": "The charge has cleared the rocks. Dust drifts into the Survey Chamber beyond. Drag the recovered trilobite and equipment onto the opening before following them.",
 				"keywords": "Abandoned Mine Survey Chamber",
-				"ui": "simple",
+				"ui": "direct",
 				"artwork": {
 					"scale": 1,
 					"default": [
@@ -51156,7 +51157,7 @@
 				"uid": "pd6f6wfsd9z4zw0g1ozfxmp2",
 				"title": "Cleared Sluice",
 				"description": "The maintenance walk is clear. Take your bucket to the chamber below.",
-				"ui": "simple",
+				"ui": "direct",
 				"artwork": {
 					"scale": 1,
 					"default": [
@@ -51573,7 +51574,7 @@
 				"uid": "plgjni83gnqer2cq08obhj0k",
 				"title": "Back To The Courtyard",
 				"description": "Send your finds through, then follow. The library keeps the rooms you leave behind.",
-				"ui": "simple",
+				"ui": "direct",
 				"artwork": {
 					"scale": 1,
 					"default": [
@@ -51688,7 +51689,7 @@
 				"uid": "pnwcu8v3xilh1eajdyeehr4t",
 				"title": "The Slightly Inconvenient Underworld",
 				"description": "A ghost and a magpie have opened a very small administrative inconvenience. Enter the waiting room; dragged items follow the same route.",
-				"ui": "simple",
+				"ui": "direct",
 				"artwork": {
 					"scale": 1,
 					"default": [
@@ -52036,7 +52037,7 @@
 				"uid": "q0lku9x86y32q801n8cm8mwj",
 				"title": "The Overgrown Shrine",
 				"description": "A forgotten shrine waits beneath tangled roots. Send supplies through before stepping inside.",
-				"ui": "simple",
+				"ui": "direct",
 				"artwork": {
 					"scale": 1,
 					"default": [
@@ -55041,7 +55042,7 @@
 				"title": "Return To The Fossil Gallery",
 				"description": "The way back to the Fossil Gallery remains open. Drag equipment onto the passage to send it back first.",
 				"keywords": "Abandoned Mine Survey Chamber",
-				"ui": "simple",
+				"ui": "direct",
 				"artwork": {
 					"scale": 1,
 					"default": [
@@ -55823,7 +55824,7 @@
 				"uid": "rx4x9yzqe5tnzjj2wfuqsz8z",
 				"title": "Active Gallery Portal",
 				"description": "The gallery has yielded its secret. This arch leads back to the courtyard.",
-				"ui": "simple",
+				"ui": "direct",
 				"artwork": {
 					"scale": 1,
 					"default": [
@@ -56030,7 +56031,7 @@
 				"uid": "rxy73azhl5r8fsw2tdtndc06",
 				"title": "Open Sliding Bookcase",
 				"description": "The bookcase has slid aside. Bring the clock parts, handbound journal, quill and inkwell through separately.",
-				"ui": "simple",
+				"ui": "direct",
 				"artwork": {
 					"scale": 1,
 					"default": [
@@ -56258,7 +56259,7 @@
 				"uid": "s6u1jukw513u6xkdtb243y2e",
 				"title": "Lit Enchanted Jack-o-Lantern",
 				"description": "At last, a light at the end of the paperwork. This pumpkin opens the souvenir lounge. It also carries dragged items there.",
-				"ui": "simple",
+				"ui": "direct",
 				"artwork": {
 					"scale": 1,
 					"default": [
@@ -56377,7 +56378,7 @@
 				"uid": "setbrvbon1or2va5on3fnbzq",
 				"title": "Scorched Root Arch",
 				"description": "The dead roots are gone. Ash carries the memory of the fire rite.",
-				"ui": "simple",
+				"ui": "direct",
 				"artwork": {
 					"scale": 1,
 					"default": [
@@ -57658,7 +57659,7 @@
 				"uid": "t9qj3bg2aky76vrg6lcg84nn",
 				"title": "The Ember Shrine",
 				"description": "The fire rite has opened the shrine. Its heart has already been claimed.",
-				"ui": "simple",
+				"ui": "direct",
 				"artwork": {
 					"scale": 1,
 					"default": [
@@ -61091,7 +61092,7 @@
 				"uid": "u3m5n0fo0s8cs0jintsn1t34",
 				"title": "Gardeners Root Passage",
 				"description": "Apparently roots do not require a completed ritual form. The passage leads straight to the heart chamber.",
-				"ui": "simple",
+				"ui": "direct",
 				"artwork": {
 					"scale": 1,
 					"default": [
@@ -65504,7 +65505,7 @@
 				"uid": "v1zbov0a9j5nyaslk3o7tkb4",
 				"title": "Breach In The Wall",
 				"description": "A passage through the old wall. It leads to another chamber.",
-				"ui": "simple",
+				"ui": "direct",
 				"artwork": {
 					"scale": 1,
 					"default": [
@@ -66901,7 +66902,7 @@
 				"uid": "vjqeyewbljsxrjutdia90lor",
 				"title": "Breach In The Wall",
 				"description": "A passage through the old wall. It leads to another chamber.",
-				"ui": "simple",
+				"ui": "direct",
 				"artwork": {
 					"scale": 1,
 					"default": [
@@ -69141,7 +69142,7 @@
 				"uid": "x275aan79uwga3rdknvyo044",
 				"title": "Observatory Courtyard Return",
 				"description": "Leave the lens workshop for the courtyard. Drop an item here to send it to the courtyard; it will wait there.",
-				"ui": "simple",
+				"ui": "direct",
 				"artwork": {
 					"scale": 1,
 					"default": [
@@ -69895,7 +69896,7 @@
 				"uid": "xpyhxvuzl9qydi2aebpnldw8",
 				"title": "The Forgotten Library",
 				"description": "Bring things through one at a time. The copyists left more than books to be mended.",
-				"ui": "simple",
+				"ui": "direct",
 				"artwork": {
 					"scale": 1,
 					"default": [
@@ -71110,7 +71111,7 @@
 				"uid": "xt0kdq8l14ychslboxgxwtvf",
 				"title": "Active Gallery Portal",
 				"description": "The ancient arch is awake. The way to the next chamber is open.",
-				"ui": "simple",
+				"ui": "direct",
 				"artwork": {
 					"scale": 1,
 					"default": [
@@ -71950,7 +71951,7 @@
 				"uid": "ycuqaf293iv6qwew6uvap9hw",
 				"title": "Upper Sluice Stair",
 				"description": "Return to the inlet chamber. Drop items here to send them upstairs.",
-				"ui": "simple",
+				"ui": "direct",
 				"artwork": {
 					"scale": 1,
 					"default": [
@@ -72422,7 +72423,7 @@
 				"uid": "yiajypo51akghh2ju6f3cjqf",
 				"title": "Homeward Bridge — A Way Home",
 				"description": "A warm path leads to a small fire and familiar company. Step across when you are ready, or send your belongings ahead. The courtyard will still be here when you return.",
-				"ui": "simple",
+				"ui": "direct",
 				"artwork": {
 					"scale": 1,
 					"default": [
@@ -72563,7 +72564,7 @@
 				"uid": "yjldbs3rmls7dm0zc22qg0tl",
 				"title": "Homeward Bridge — Return To The Courtyard",
 				"description": "The same warm crossing leads back to the courtyard. You can return without putting out the fire or leaving your belongings behind.",
-				"ui": "simple",
+				"ui": "direct",
 				"artwork": {
 					"scale": 1,
 					"default": [
@@ -72928,7 +72929,7 @@
 				"uid": "ymow8emor1k0x0ch1pknoaz8",
 				"title": "Library Courtyard Portal",
 				"description": "This portal leads straight from the clock archive to the courtyard. Send your journal, library token and belongings through, then follow whenever you like.",
-				"ui": "simple",
+				"ui": "direct",
 				"artwork": {
 					"scale": 1,
 					"default": [
@@ -74580,7 +74581,7 @@
 				"uid": "ywziiy4sh7ip9z6mili7phqt",
 				"title": "Return To The Pithead",
 				"description": "A preserved passage. Send your equipment through by dragging it onto the opening.",
-				"ui": "simple",
+				"ui": "direct",
 				"artwork": {
 					"scale": 1,
 					"default": [
@@ -77013,7 +77014,7 @@
 				"uid": "zsphlpeasn7zdjijechhq66l",
 				"title": "Abandoned Mine",
 				"description": "Repair the timber before you touch the rock. An abandoned seam hides something older than the mine.",
-				"ui": "simple",
+				"ui": "direct",
 				"artwork": {
 					"scale": 1,
 					"default": [

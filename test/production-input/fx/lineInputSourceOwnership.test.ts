@@ -39,6 +39,7 @@ const workerRunRequestId = "job:worker:run";
 const upgradeRequestId = "job:upgrade";
 
 const config = GameConfigSchema.parse({
+	cursors: {},
 	resources: {
 		hero: "hero",
 	},

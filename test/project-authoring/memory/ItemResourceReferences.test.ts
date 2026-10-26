@@ -101,6 +101,7 @@ it("rejects Item resource admission in both memory write paths without mutating 
 it.each([
 	"music",
 	"sfx",
+	"cursor",
 ] as const)(
 	"rejects an invalid root %s reference without publishing memory state",
 	async (kind) => {
@@ -129,13 +130,23 @@ it.each([
 							],
 						},
 					}
-				: {
-						sfx: {
-							events: {
-								"item:moved": uid,
+				: kind === "cursor"
+					? {
+							cursors: {
+								default: {
+									artwork: uid,
+									hotspotX: 0,
+									hotspotY: 0,
+								},
 							},
-						},
-					};
+						}
+					: {
+							sfx: {
+								events: {
+									"item:moved": uid,
+								},
+							},
+						};
 		const rejected = await Effect.runPromise(
 			repository
 				.replaceConfigFx({
@@ -148,10 +159,15 @@ it.each([
 				})
 				.pipe(Effect.result),
 		);
-		if (rejected._tag !== "Failure") throw new Error("Invalid root audio reference was saved.");
+		if (rejected._tag !== "Failure")
+			throw new Error("Invalid root resource reference was saved.");
 		expect(rejected.failure.operation).toBe("replace-config");
 		expect(rejected.failure.message).toContain(
-			kind === "music" ? "music.playlist.0" : "sfx.events.item:moved",
+			kind === "music"
+				? "music.playlist.0"
+				: kind === "cursor"
+					? "cursors.default.artwork"
+					: "sfx.events.item:moved",
 		);
 		expect(rejected.failure.message).toContain(
 			uid === "hero" ? "but its type is image" : "but does not exist",

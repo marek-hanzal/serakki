@@ -68,6 +68,19 @@ const projectRoles = [
 /** Projects every canonical config-to-resource reference in deterministic presentation order. */
 export const readGameResourceUsagesFn = (config: GameConfig): readGameResourceUsagesFn.Usage[] => {
 	const usages: readGameResourceUsagesFn.Usage[] = [];
+	if (config.cursors.default !== undefined)
+		usages.push({
+			resourceUid: config.cursors.default.artwork,
+			resourceType: "artwork",
+			owner: "project",
+			ownerLabel: "Project",
+			roleLabel: "Default cursor",
+			path: [
+				"cursors",
+				"default",
+				"artwork",
+			],
+		});
 	if (config.resources.icon !== undefined)
 		usages.push({
 			resourceUid: config.resources.icon,

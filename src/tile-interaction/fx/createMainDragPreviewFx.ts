@@ -191,7 +191,7 @@ export const createMainDragPreviewFx = Effect.fn("createMainDragPreviewFx")(func
 		drag.actor.container.cursor = readActorCursorFn({
 			hasDropTarget: targetFacts.target !== null,
 			phase: "dragging",
-			running: sourceItem.running,
+			item: sourceItem,
 		});
 		yield* projectTargetFx(drag);
 		yield* surface.renderDropFeedbackFx(targetFacts.target, kind);

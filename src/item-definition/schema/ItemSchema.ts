@@ -39,12 +39,13 @@ export const ItemSchema = z
 			.describe("Optional free-text search keywords and aliases for this item."),
 		ui: z
 			.enum([
+				"direct",
 				"simple",
 				"default",
 			])
 			.default("simple")
 			.describe(
-				"Item Detail presentation: simple shows information and direct controls for the effective Default line; default shows every production line and item information. Engine production behavior is independent of this setting.",
+				"Player interface: direct keeps the item visible and a Board click only enqueues its effective Default manual line, with no Detail fallback; other entry paths show compact Detail; simple shows information and Default-line controls; default shows every production line and item information. Engine production admission is independent of this setting.",
 			),
 		music: IdSchema.optional().describe(
 			"Music resource requested while this item detail is open; omission keeps the global playlist.",

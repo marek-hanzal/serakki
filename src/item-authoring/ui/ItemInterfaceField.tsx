@@ -14,6 +14,10 @@ export const ItemInterfaceField = () => {
 					description={<Mx label="Item interface help" />}
 					options={[
 						{
+							label: translator.textFn("Direct"),
+							value: "direct",
+						},
+						{
 							label: translator.textFn("Simple"),
 							value: "simple",
 						},

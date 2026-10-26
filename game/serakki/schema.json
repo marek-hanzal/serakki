@@ -29,6 +29,16 @@
 					"description": "Explicit non-item resource roles used by the game shell.",
 					"$ref": "urn:serakki:schema:project#/$defs/resource.RolesSchema"
 				},
+				"cursors": {
+					"type": "object",
+					"properties": {
+						"default": {
+							"$ref": "urn:serakki:schema:project#/$defs/game.CursorSchema"
+						}
+					},
+					"additionalProperties": false,
+					"description": "Cursor overrides. Unassigned slots use the application's built-in artwork."
+				},
 				"music": {
 					"description": "Optional global Music pool and named playlists for this game.",
 					"$ref": "urn:serakki:schema:project#/$defs/music.MusicSchema"
@@ -65,6 +75,7 @@
 			"required": [
 				"meta",
 				"resources",
+				"cursors",
 				"start",
 				"items"
 			],
@@ -267,6 +278,34 @@
 			"additionalProperties": false,
 			"description": "Named non-item resource references required by the game."
 		},
+		"game.CursorSchema": {
+			"type": "object",
+			"properties": {
+				"artwork": {
+					"description": "The square Artwork resource UID used by this cursor.",
+					"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
+				},
+				"hotspotX": {
+					"type": "number",
+					"minimum": 0,
+					"maximum": 100,
+					"description": "Click point X as a percentage from the left edge."
+				},
+				"hotspotY": {
+					"type": "number",
+					"minimum": 0,
+					"maximum": 100,
+					"description": "Click point Y as a percentage from the top edge."
+				}
+			},
+			"required": [
+				"artwork",
+				"hotspotX",
+				"hotspotY"
+			],
+			"additionalProperties": false,
+			"description": "A custom cursor Artwork and its image-relative click point."
+		},
 		"music.MusicSchema": {
 			"type": "object",
 			"properties": {
@@ -275,7 +314,7 @@
 					"$ref": "urn:serakki:schema:project#/$defs/music.MusicPlaylistTracksSchema"
 				},
 				"playlists": {
-					"description": "Named playlists keyed by immutable playlist UID. They do not select background playback.",
+					"description": "Named playlists keyed by immutable playlist UID, selected for background playback by Playlist outcomes.",
 					"type": "object",
 					"propertyNames": {
 						"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
@@ -501,9 +540,10 @@
 				},
 				"ui": {
 					"default": "simple",
-					"description": "Item Detail presentation: simple shows information and direct controls for the effective Default line; default shows every production line and item information. Engine production behavior is independent of this setting.",
+					"description": "Player interface: direct keeps the item visible and a Board click only enqueues its effective Default manual line, with no Detail fallback; other entry paths show compact Detail; simple shows information and Default-line controls; default shows every production line and item information. Engine production admission is independent of this setting.",
 					"type": "string",
 					"enum": [
+						"direct",
 						"simple",
 						"default"
 					]
@@ -1265,9 +1305,12 @@
 				},
 				{
 					"$ref": "urn:serakki:schema:project#/$defs/TemplateOutcomeSchema"
+				},
+				{
+					"$ref": "urn:serakki:schema:project#/$defs/PlaylistOutcomeSchema"
 				}
 			],
-			"description": "One authored item, move, space or template outcome."
+			"description": "One authored item, move, space, template or playlist outcome."
 		},
 		"ItemOutcomeSchema": {
 			"anyOf": [
@@ -1538,6 +1581,33 @@
 			],
 			"additionalProperties": false,
 			"description": "Replaces an explicit Board space, or the outcome origin space when omitted, and its entire owned runtime state with a template."
+		},
+		"PlaylistOutcomeSchema": {
+			"type": "object",
+			"properties": {
+				"type": {
+					"type": "string",
+					"enum": [
+						"playlist"
+					]
+				},
+				"playlistUid": {
+					"description": "The named playlist selected for the whole Game; omission restores the global Music playlist.",
+					"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
+				},
+				"rules": {
+					"type": "array",
+					"items": {
+						"$ref": "urn:serakki:schema:project#/$defs/outcome.RuleSchema"
+					}
+				}
+			},
+			"required": [
+				"type",
+				"rules"
+			],
+			"additionalProperties": false,
+			"description": "Changes the Game's persistent background playlist when this outcome settles."
 		},
 		"roll.ChanceSchema": {
 			"type": "object",

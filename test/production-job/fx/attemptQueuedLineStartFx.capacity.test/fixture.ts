@@ -22,6 +22,7 @@ const base = (uid: string) => ({
 	},
 });
 export const config = GameConfigSchema.parse({
+	cursors: {},
 	resources: {
 		hero: "hero",
 	},

@@ -8,6 +8,7 @@ import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import { resolveItemOutcomeFx } from "~/outcome/fx/resolveItemOutcomeFx";
 
 const config = GameConfigSchema.parse({
+	cursors: {},
 	resources: {
 		hero: "hero",
 	},

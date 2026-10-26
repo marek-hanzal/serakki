@@ -27,6 +27,7 @@ export const boardFn = (x: number): BoardLocationSchema.Type => ({
 });
 
 export const config = GameConfigSchema.parse({
+	cursors: {},
 	resources: {
 		hero: "hero",
 	},

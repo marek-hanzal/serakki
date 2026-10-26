@@ -38,6 +38,7 @@ describe("writeGameProjectJsonSchemaFx", () => {
 					minor: 0,
 				},
 				config: {
+					cursors: {},
 					items: {},
 					meta: {
 						id: "schema-test",

@@ -5,7 +5,7 @@ import { useItemDetailPresentation } from "~/item-detail/ui/useItemDetailPresent
 import { useItemDetailContentController } from "~/item-detail/ui/useItemDetailContentController";
 import { Tx } from "~/translation/ui/Tx";
 import { readDataUiFn } from "~/ui/fn/readDataUiFn";
-import { match } from "ts-pattern";
+import { match, P } from "ts-pattern";
 import { AnimatePresence, motion } from "motion/react";
 
 interface ItemDetailSceneProps extends useItemDetailSceneController.Props {
@@ -41,7 +41,7 @@ const ItemDetailContent = ({
 		)
 		.with(
 			{
-				ui: "simple",
+				ui: P.union("simple", "direct"),
 			},
 			(detail) => (
 				<ItemDetailSimple

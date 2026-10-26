@@ -1,6 +1,7 @@
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 
 export const testGameDirectoryConfig = GameConfigSchema.parse({
+	cursors: {},
 	resources: {
 		hero: "hero",
 	},

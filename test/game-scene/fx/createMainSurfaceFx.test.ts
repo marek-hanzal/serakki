@@ -112,6 +112,7 @@ const palette = {
 };
 
 const config = GameConfigSchema.parse({
+	cursors: {},
 	resources: {
 		hero: "tile",
 	},
@@ -212,6 +213,7 @@ const item = (
 	itemUid: id,
 
 	location,
+	ui: "simple",
 	primaryAction: {
 		kind: "none",
 	},

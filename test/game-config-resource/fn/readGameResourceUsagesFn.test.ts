@@ -8,6 +8,13 @@ import { studioTestConfig } from "~test/project-authoring/support/studioTestPayl
 it("retains every authored resource identity and field path without inventing optional references", () => {
 	const config = GameConfigSchema.parse({
 		...studioTestConfig,
+		cursors: {
+			default: {
+				artwork: "cursor",
+				hotspotX: 8,
+				hotspotY: 4,
+			},
+		},
 		resources: {
 			hero: "hero",
 			icon: "icon",
@@ -76,6 +83,16 @@ it("retains every authored resource identity and field path without inventing op
 	// These are the exact reference facts used for deletion safety and diagnostics.
 	expect(references).toEqual(
 		expect.arrayContaining([
+			[
+				"cursor",
+				"artwork",
+				"project",
+				[
+					"cursors",
+					"default",
+					"artwork",
+				],
+			],
 			[
 				"hero",
 				"image",
@@ -205,7 +222,7 @@ it("retains every authored resource identity and field path without inventing op
 			],
 		]),
 	);
-	expect(references).toHaveLength(13);
+	expect(references).toHaveLength(14);
 	expect(usages.filter(({ owner }) => owner === "item")).toEqual(
 		expect.arrayContaining([
 			expect.objectContaining({

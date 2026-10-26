@@ -47,6 +47,7 @@ const line = (uid: string, runtimeMs: number, space: number | "previous") => ({
 });
 const createConfigFn = (destination: number | "previous") =>
 	GameConfigSchema.parse({
+		cursors: {},
 		resources: {
 			hero: "hero",
 		},

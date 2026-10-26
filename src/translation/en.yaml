@@ -246,6 +246,8 @@ Build stale description:
   value: Your project has moved on. **Build again** to bring the game up to date.
 Build validation blocked description:
   value: Something needs fixing. Check the **errors below**, then give it another go.
+Built-in artwork:
+  value: Built-in artwork
 Byte size:
   value: Size
 Cancel:
@@ -290,10 +292,14 @@ Choose a track to listen to it here.:
 Choose a valid value.:
   value: Choose a valid value.
   dynamic: true
+Choose artwork to edit the cursor hotspot.:
+  value: Choose artwork to edit the cursor hotspot.
 Choose tint color:
   value: Choose tint color
 Clear:
   value: Clear
+Click the preview to set the cursor hotspot.:
+  value: Click the preview to set the cursor hotspot.
 Close:
   value: Close
   dynamic: true
@@ -347,6 +353,8 @@ Create the first item to start authoring this game.:
   value: Create the first item to start authoring this game.
 Current space:
   value: Current space
+Cursors:
+  value: Cursors
 Custom:
   value: Custom
 Default:
@@ -355,6 +363,8 @@ Default board height:
   value: Default board height
 Default board width:
   value: Default board width
+Default cursor:
+  value: Default cursor
 Delete:
   value: Delete
 Delete artwork:
@@ -365,6 +375,8 @@ Delete audio:
   value: Delete audio
 Delete audio?:
   value: Delete audio?
+Delete custom cursor:
+  value: Delete custom cursor
 Delete image:
   value: Delete image
 Delete image?:
@@ -400,6 +412,8 @@ Details:
   value: Details
 Dimensions:
   value: Dimensions
+Direct:
+  value: Direct
 Disable:
   value: Disable
 Disable Interval help:
@@ -548,6 +562,8 @@ Hint:
   value: Hint
 Hold delivered items, then return them.:
   value: Hold delivered items, then return them.
+Hotspot:
+  value: Hotspot
 Image:
   value: Image
 Image delete available description:
@@ -726,9 +742,11 @@ Item interface:
   value: Item interface
 Item interface help:
   value: |
-    **Simple** shows only item information. A plain Board click opens Item Detail. Shift+left click or middle click runs the Default line and Ctrl+click fills its queue; these shortcuts open Detail when the line is unavailable. Without a Default line, these shortcuts do not start production. Players cannot directly select other production lines, manage inputs or queues, or change Default and Interval selections.
+    **Direct** keeps the item visible on the Board. A plain click runs its effective Default line without opening Item Detail. Missing or unavailable actions do nothing; Board clicks never fall back to Detail. References from recipes, inputs and outputs still open compact Detail.
 
-    **Default** shows all sections, even without production lines, and enables ordinary manual production.
+    **Simple** shows item information and controls for the effective Default line. **Default** shows all visible manual lines and their controls. A plain Board click opens Item Detail in both modes.
+
+    Shift+left click or middle click runs the Default line and Ctrl+click fills its queue. Simple and Default fall back to Detail when the action is unavailable; Direct never does. Without a Default line, no click starts production.
 
     Lifetime, interval lines, Actions, movement and merges keep their own rules.
 Item interval empty title:
@@ -1523,6 +1541,8 @@ Resource UID:
   value: Resource UID
 Resources:
   value: Resources
+Restore the built-in cursor:
+  value: Restore the built-in cursor
 Result limit:
   value: Result limit
   dynamic: true
@@ -1811,6 +1831,8 @@ That's everything you can make for now!:
   value: That's everything you can make for now!
 The build hit a snag. Reset and give it another go.:
   value: The build hit a snag. Reset and give it another go.
+The built-in cursor is already in use.:
+  value: The built-in cursor is already in use.
 The playlist will be removed. Its songs stay in your Music library.:
   value: The playlist will be removed. Its songs stay in your Music library.
 The project changed. Refresh and try again.:
@@ -1832,6 +1854,8 @@ This audio is unused. Deleting it removes its file and metadata.:
   value: This audio is unused. Deleting it removes its file and metadata.
 This browser can’t save folders.:
   value: This browser can’t save folders.
+This clears the assigned Artwork and custom hotspot. The built-in cursor will be used. The Artwork stays in your library.:
+  value: This clears the assigned Artwork and custom hotspot. The built-in cursor will be used. The Artwork stays in your library.
 This entry is no longer available here. Your unsaved changes are still here. Copy what you need before discarding. Saving will not recreate a deleted entry.:
   value: This entry is no longer available here. Your unsaved changes are still here. Copy what you need before discarding. Saving will not recreate a deleted entry.
 This image can be deleted:
@@ -1885,6 +1909,8 @@ Try again:
   value: Try again
 Unassigned:
   value: Unassigned
+Unassigned artwork uses the built-in cursor.:
+  value: Unassigned artwork uses the built-in cursor.
 Unavailable item:
   value: Unavailable item
 Unavailable resource:
@@ -2085,8 +2111,6 @@ rules:
   value: rules
 self:
   value: self
-simple:
-  value: simple
 space:
   value: space
 unit from owner:

@@ -9,6 +9,7 @@ import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
 import { startFx } from "~/game-start/fx/startFx";
 
 const config = GameConfigSchema.parse({
+	cursors: {},
 	resources: {
 		hero: "hero",
 	},
@@ -54,6 +55,7 @@ const config = GameConfigSchema.parse({
 			uid: "producer",
 
 			title: "Producer",
+			ui: "direct",
 			description: "Produces resources.",
 			artwork: {
 				scale: 0.8,

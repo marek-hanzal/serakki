@@ -60,6 +60,8 @@ Hint: create_item edit_item edit_items rename_item create_item_line replace_item
 
 `create_item` generates the immutable Item UID and fresh UIDs for every supplied Line. Omitted values use Studio draft defaults; Artwork defaults to the first project Artwork, `maxQueueSize` to one, and omitted/empty Lines create a passive Item. Supplied Lines must satisfy complete Item admission, including at most one Default. Read `urn:serakki:schema:mcp:create-item-input` through `schema` with the required `format`. Item UID identifies a definition; runtime `itemId` identifies a live instance.
 
+Item `ui` accepts `direct`, `simple` and `default` in creation and edit patches. `direct` keeps the Board Item visible but replaces a plain click with its effective Default manual Line without a Detail fallback from that Board click. Recipe/input/output references still open compact Detail. Leave portals with requirements on `simple` when players need to inspect those requirements. MCP Item reads retain the exact authored `ui` value.
+
 `edit_item` replaces complete supplied top-level values, retaining omitted values; `null` clears optional fields. Read `item_read({ format: "json" })` first and copy its revision. Use focused Line tools to preserve unrelated behavior. `rename_item` changes only title, preserving UID; its optional revision rejects stale reads when supplied, and the repository still guards the commit.
 
 `edit_items` batches 1–20 distinct existing Items under one required `revision`. Read `items_json` for the Items you will change, then send a JSON string in `input` matching `urn:serakki:schema:mcp:edit-items-input`:
@@ -204,3 +206,5 @@ await edit_note({
 ```
 
 **Pitfall:** Markdown and both link lists are complete replacements. A previous UID missing from its list is unlinked. A stale timestamp requires a fresh read before merging the intended update. Notes live in the authoring snapshot and are excluded from compiled game directories; editing a Note does not reset Board runtime.
+
+Cursor overrides use the required config `cursors` section. Call `edit_project` with a revision-pinned replacement such as `patch: { cursors: { default: { artwork: "<Artwork UID>", hotspotX: 8, hotspotY: 4 } } }`. Hotspot values are percentages from the square image’s left/top edge. Replace with `cursors: {}` to use the application’s built-in arrow. The cursor is ordinary Artwork: use the existing catalog/import tools and clear the assignment before deleting it. The Board experiment displays one appearance for every interaction.

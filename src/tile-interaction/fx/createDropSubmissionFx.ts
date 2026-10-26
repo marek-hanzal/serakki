@@ -118,7 +118,7 @@ export const createDropSubmissionFx = Effect.fn("createDropSubmissionFx")(functi
 					runSyncFn(surface.renderDropFeedbackFx(null, null));
 					actor.container.cursor = readActorCursorFn({
 						phase: "pending",
-						running: sourceItem.running,
+						item: sourceItem,
 					});
 					const drop = runSyncFn(
 						beginDropFx({
@@ -141,7 +141,7 @@ export const createDropSubmissionFx = Effect.fn("createDropSubmissionFx")(functi
 								retainedSource.container.zIndex = 0;
 								retainedSource.container.cursor = readActorCursorFn({
 									phase: "idle",
-									running: retainedSource.item.running,
+									item: retainedSource.item,
 								});
 							}
 							if (

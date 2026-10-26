@@ -104,6 +104,7 @@ const producer = ({
 });
 
 const config = GameConfigSchema.parse({
+	cursors: {},
 	resources: {
 		hero: "hero",
 	},

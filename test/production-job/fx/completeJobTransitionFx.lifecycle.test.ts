@@ -52,6 +52,7 @@ const base = (id: string) => ({
 });
 
 const lifecycleConfig = GameConfigSchema.parse({
+	cursors: {},
 	resources: {
 		hero: "hero",
 	},

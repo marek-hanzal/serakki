@@ -34,7 +34,7 @@ export const createTileActorFx = Effect.fn("createTileActorFx")(
 			});
 			container.cursor = readActorCursorFn({
 				phase: "idle",
-				running: item.running,
+				item: item,
 			});
 			const lifecycleLayer = new Container({
 				eventMode: "none",

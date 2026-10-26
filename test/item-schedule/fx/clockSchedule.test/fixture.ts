@@ -19,6 +19,7 @@ export const createClockConfig = (
 	} = {},
 ) =>
 	GameConfigSchema.parse({
+		cursors: {},
 		resources: {
 			hero: "hero",
 		},

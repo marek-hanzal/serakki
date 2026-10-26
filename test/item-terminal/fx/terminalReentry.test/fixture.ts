@@ -73,6 +73,7 @@ export const createConfigFn = ({
 	readonly durationMs?: number;
 } = {}) =>
 	GameConfigSchema.parse({
+		cursors: {},
 		resources: {
 			hero: "hero",
 		},

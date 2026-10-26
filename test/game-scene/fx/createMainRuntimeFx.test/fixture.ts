@@ -270,6 +270,7 @@ const unavailable = () => {
 const game = {
 	config: prepareGameConfigFn(
 		GameConfigSchema.parse({
+			cursors: {},
 			meta: {
 				id: "scene",
 				title: "Scene",

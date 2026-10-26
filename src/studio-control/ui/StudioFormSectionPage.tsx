@@ -64,6 +64,7 @@ export const StudioFormSectionPage = ({
 	confirmation,
 	contentMode = "scroll",
 	discardFn,
+	discardLetterEnabled = true,
 	error,
 	help,
 	leading,
@@ -79,6 +80,7 @@ export const StudioFormSectionPage = ({
 	readonly confirmation?: useStudioDraftSession.Confirmation;
 	readonly contentMode?: "scroll" | "viewport";
 	readonly discardFn: () => Promise<void>;
+	readonly discardLetterEnabled?: boolean;
 	readonly error: unknown;
 	readonly help?: StudioPageHelp.Content;
 	readonly leading?: ReactNode;
@@ -96,6 +98,7 @@ export const StudioFormSectionPage = ({
 	useStudioDiscardShortcut({
 		discardEnabled: !locked,
 		discardFn,
+		letterEnabled: discardLetterEnabled,
 	});
 	useStudioSaveShortcut({
 		saveEnabled: saveEnabled && !locked,

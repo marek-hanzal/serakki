@@ -55,8 +55,10 @@ const readJobAudioCueFn = (
 	},
 	items: GameConfig["itemById"],
 	strength: number,
-): GameEventAudioCue | undefined =>
-	items.get(event.itemUid)?.ui === "simple" ? undefined : cueFn(event.type, strength);
+): GameEventAudioCue | undefined => {
+	const ui = items.get(event.itemUid)?.ui;
+	return ui === "simple" || ui === "direct" ? undefined : cueFn(event.type, strength);
+};
 
 const readGameAudioCueFn = (
 	event: GameEventSchema.Type,

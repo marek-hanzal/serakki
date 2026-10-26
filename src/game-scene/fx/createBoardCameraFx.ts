@@ -213,8 +213,6 @@ export const createBoardCameraFx = Effect.fn("createBoardCameraFx")(function* ({
 	};
 	const updateInteractionFx = Effect.suspend(() => {
 		const panning = pan?.phase === "dragging";
-		canvas.style.setProperty("cursor", panning ? "grabbing" : "grab", "important");
-		if (!panning) canvas.style.removeProperty("cursor");
 		return drag.setInteractionBlockedFx(blocked || panning);
 	});
 	const updateInteractionFn = () => runSyncFn(updateInteractionFx);

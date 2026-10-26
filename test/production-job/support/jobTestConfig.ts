@@ -38,6 +38,7 @@ const baseItem = ({ id }: { id: string }) => ({
 
 export const createJobTestConfig = (maxQueueSize = 2, runtimeMs = 1_000) =>
 	GameConfigSchema.parse({
+		cursors: {},
 		resources: {
 			hero: "hero",
 		},

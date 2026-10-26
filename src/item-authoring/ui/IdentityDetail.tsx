@@ -12,6 +12,7 @@ import { ItemDetailSectionHeader } from "~/item-authoring/ui/ItemDetailSectionHe
 import { DetailFact } from "~/item-authoring/ui/DetailFact";
 import { ConnectionsSummaryDetail } from "~/item-authoring/ui/ConnectionsSummaryDetail";
 import { Mx } from "~/translation/ui/Mx";
+import { match } from "ts-pattern";
 
 /** Presents the authored identity and storage contract of one item. */
 export const IdentityDetail = ({ item }: { readonly item: ItemSchema.Type }) => {
@@ -50,9 +51,11 @@ export const IdentityDetail = ({ item }: { readonly item: ItemSchema.Type }) => 
 							<DetailFact
 								label={translator.textFn("Item interface")}
 								description={<Mx label="Item interface help" />}
-								value={translator.textFn(
-									item.ui === "simple" ? "Simple" : "Default",
-								)}
+								value={match(item.ui)
+									.with("direct", () => translator.textFn("Direct"))
+									.with("simple", () => translator.textFn("Simple"))
+									.with("default", () => translator.textFn("Default"))
+									.exhaustive()}
 							/>
 							<DetailFact
 								label={translator.textFn("Queue capacity")}

@@ -39,6 +39,7 @@ const guaranteedOutput = (itemId: string) => [
 
 export const createTemporaryMaterialLifecycleTestConfig = (runtimeMs = 1_000) =>
 	GameConfigSchema.parse({
+		cursors: {},
 		resources: {
 			hero: "hero",
 		},

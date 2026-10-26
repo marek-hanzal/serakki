@@ -31,6 +31,7 @@ export const prepareProjectConfigFn = ({
 	const checkAll = scope === "all";
 	const metaChanged = !equalProjectValueFn(candidate.meta, project.config.meta);
 	const resourcesChanged = !equalProjectValueFn(candidate.resources, project.config.resources);
+	const cursorsChanged = !equalProjectValueFn(candidate.cursors, project.config.cursors);
 	const templatesChanged = !equalProjectValueFn(candidate.templates, project.config.templates);
 	const startChanged = !equalProjectValueFn(candidate.start, project.config.start);
 	const config =
@@ -105,6 +106,21 @@ export const prepareProjectConfigFn = ({
 				});
 			seenAvatars.add(uid);
 		}
+	}
+	if (checkAll || cursorsChanged) {
+		const cursor = config.cursors.default;
+		if (
+			cursor !== undefined &&
+			!project.resources.some(({ uid, type }) => uid === cursor.artwork && type === "artwork")
+		)
+			issues.push({
+				path: [
+					"cursors",
+					"default",
+					"artwork",
+				],
+				message: `Cursor Artwork ${cursor.artwork} does not exist in this project.`,
+			});
 	}
 	if (checkAll || startChanged || templatesChanged) {
 		const templateUids = new Set(config.templates?.map(({ uid }) => uid) ?? []);

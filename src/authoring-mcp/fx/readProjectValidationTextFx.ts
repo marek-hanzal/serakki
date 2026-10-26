@@ -15,6 +15,7 @@ export const readProjectValidationTextFx = Effect.fn("readProjectValidationTextF
 	const provenance = {
 		meta: source,
 		resources: source,
+		cursors: source,
 		templates: source,
 		start: source,
 		items: Object.fromEntries(

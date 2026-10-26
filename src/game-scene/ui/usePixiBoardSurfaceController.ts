@@ -44,8 +44,9 @@ export const usePixiBoardSurfaceController = ({
 	const [, enqueueLineFn] = useAtom(TileDefaultLineCommandAtom(game));
 	const activateFn = useCallback(
 		(item: TileActorItem, intent: MainActivationIntent, origin: HTMLElement) => {
+			const direct = item.ui === "direct";
 			if (
-				intent !== "detail" &&
+				(direct || intent !== "detail") &&
 				item.location.scope === "board" &&
 				item.primaryAction.kind === "enqueue-default-line" &&
 				item.primaryAction.canEnqueue
@@ -56,6 +57,7 @@ export const usePixiBoardSurfaceController = ({
 				});
 				return;
 			}
+			if (direct) return;
 			RendererRuntime.runSync(
 				openItemDetailFx({
 					itemId: item.id,

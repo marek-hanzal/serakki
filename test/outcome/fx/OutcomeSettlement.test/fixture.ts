@@ -58,6 +58,7 @@ const definitionFn = (id: string) => ({
 });
 export const configFn = (outcome: OutcomeTableSchema.Type, width = 3) =>
 	GameConfigSchema.parse({
+		cursors: {},
 		resources: {
 			hero: "hero",
 		},

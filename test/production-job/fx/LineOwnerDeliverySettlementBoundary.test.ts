@@ -49,6 +49,7 @@ const makeLine = (lineUid: string) => ({
 });
 
 const config = GameConfigSchema.parse({
+	cursors: {},
 	resources: {
 		hero: "hero",
 	},

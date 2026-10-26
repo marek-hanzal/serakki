@@ -129,6 +129,7 @@ export const createItem = (
 	itemUid: "water",
 
 	location,
+	ui: "simple",
 	primaryAction: {
 		kind: "none",
 	},
