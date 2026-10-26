@@ -409,14 +409,19 @@ export const createMainReconcilerFx = Effect.fn("createMainReconcilerFx")(functi
 						actorStore.actors.has(item.id)
 					)
 						continue;
-					if (!nextById.has(event.originItemId) || origin === undefined) {
-						if (
-							origin === undefined ||
-							!isSameTileActorLocationFn(origin.item.location, item.location)
-						)
-							popAtDestination.add(item.id);
+					if (
+						origin === undefined ||
+						origin.item.location.space !== item.location.space
+					) {
+						popAtDestination.add(item.id);
 						continue;
 					}
+					// A departing owner still anchors its outputs; its own slot keeps the replacement crossfade.
+					if (
+						!nextById.has(event.originItemId) &&
+						isSameTileActorLocationFn(origin.item.location, item.location)
+					)
+						continue;
 					spawnOriginByItem.set(item.id, {
 						actor: origin,
 						pose: readContactPoseFn({

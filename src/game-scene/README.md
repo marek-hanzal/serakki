@@ -58,12 +58,15 @@ The optional capture diagnostic callback observes the exact visible frame before
   badges and progress only when their rendered values change. Applied values belong to each
   physical face or actor; retained and loading faces still receive resize and palette updates.
   Texture readiness and animated pose, alpha and units color keep their existing owners.
-- Committed `item:spawned` and `item:placed` facts give new Board items a visible origin while that
-  origin remains on the Board with a live actor. They pop while moving away from it, fly to their
-  live destination, then settle. If the origin leaves the Board in that commit, an output in its
+- Committed `item:spawned` and `item:placed` facts give new Board items a visible origin when that
+  origin has a live actor in the same Space at commit admission. They pop while moving away from
+  its captured pose, fly to their live destination, then settle, even when that commit removes
+  the origin. If the origin leaves the Board in that commit, an output in its
   exact former cell crossfades with the retained origin actor without changing size, including
-  Lifetime expiry and Unit depletion. Outputs in other cells pop at their destinations, and an
-  origin without a live actor likewise uses destination pops. A same-slot replacement without
+  Lifetime expiry and Unit depletion. Missing or different-Space origin actors use destination
+  pops. Only surviving committed identities animate; immediate placement merges do not recreate
+  consumed outputs. Canonical placement, merge order and availability never wait for travel.
+  A same-slot replacement without
   that birth relationship also crossfades. Newly
   admitted outbound deliveries pull their existing Board actor toward
   the live input owner, using the exact previous and final Runtime identities; missing visuals simply

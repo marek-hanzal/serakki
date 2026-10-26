@@ -6,6 +6,9 @@ New content, game mechanics and tools for making your own worlds.
 
 - **More to discover in Mini.** Added new places to explore and new interactions
   to try.
+- **Watch new items fly into place.** Items produced at chosen positions on the
+  same Board now travel visibly from their source, even when the source disappears
+  during the action.
 - **Play and create in your browser.** Mini and Serakki now have browser play,
   account saves and a browser Studio for working on your own projects.
 - **Take your creations with you.** Studio can save a complete editable project

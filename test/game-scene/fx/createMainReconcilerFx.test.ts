@@ -490,15 +490,24 @@ describe("main reconciliation / snapshot ownership", () => {
 		harness.travels[0]?.onCompleteFn?.();
 		expect(harness.disappears).toEqual([]);
 	});
-	it("crossfades a depleted identity into its own output in the same slot", () => {
+	it("crossfades a depleted owner in place while its other output flies from the captured pose", () => {
 		const consumed = createItem("runtime:producer", boardLocation);
 		const output = createItem("runtime:output", boardLocation);
+		const distant = createItem("runtime:distant", {
+			...boardLocation,
+			position: {
+				x: 2,
+				y: 1,
+			},
+		});
 		const outgoing = createActor(consumed);
+		outgoing.container.position.set(240, 130);
 		const harness = createReconcilerHarness({
 			actor: outgoing,
 		});
 		projectionState.main = [
 			output,
+			distant,
 		];
 
 		Effect.runSync(
@@ -517,6 +526,13 @@ describe("main reconciliation / snapshot ownership", () => {
 						originItemId: consumed.id,
 						location: output.location,
 					},
+					{
+						type: GameEventEnumSchema.enum.ItemSpawned,
+						itemId: distant.id,
+						itemUid: distant.itemUid,
+						originItemId: consumed.id,
+						location: distant.location,
+					},
 				]),
 			),
 		);
@@ -529,11 +545,22 @@ describe("main reconciliation / snapshot ownership", () => {
 		});
 		expect(harness.disappears).toEqual([]);
 		expect(harness.appears).toEqual([]);
-		expect(harness.arrivals).toEqual([]);
+		expect(harness.arrivals).toHaveLength(1);
+		expect(harness.arrivals[0]).toMatchObject({
+			actor: harness.actors.get(distant.id),
+			origin: {
+				x: 240,
+				y: 130,
+			},
+		});
+		expect(harness.actors.has(consumed.id)).toBe(false);
 		expect(outgoing.container.destroyed).toBe(false);
 		harness.crossfades[0]?.onCompleteFn?.();
 		expect(outgoing.container.destroyed).toBe(true);
 		expect(incoming?.container.destroyed).toBe(false);
+		expect(harness.arrivals[0]?.readTargetFn()).not.toBeNull();
+		harness.arrivals[0]?.onCompleteFn?.();
+		expect(harness.actors.get(distant.id)?.container.parent).toBe(harness.layer);
 	});
 	it("replaces an active presentation travel when its canonical destination changes", () => {
 		const source = createItem("runtime:source", boardLocation);
