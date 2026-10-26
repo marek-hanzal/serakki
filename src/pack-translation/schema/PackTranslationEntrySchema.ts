@@ -13,7 +13,7 @@ export const PackTranslationEntrySchema = z
 	.meta({
 		id: "PackTranslationEntrySchema",
 		description:
-			"A source-pinned translation. Stale or removed source slots remain inert until the language is replaced by import.",
+			"A source-pinned translation. Stale or removed source slots never override current English.",
 	});
 export type PackTranslationEntrySchema = typeof PackTranslationEntrySchema;
 export namespace PackTranslationEntrySchema {

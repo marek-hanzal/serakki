@@ -8,6 +8,7 @@ import { importTranslationsFx } from "~/authoring-mcp/fx/importTranslationsFx";
 import { parseToolInputJsonFx } from "~/authoring-mcp/fx/parseToolInputJsonFx";
 import { resolveSchemaIdFx } from "~/authoring-mcp/fx/resolveSchemaIdFx";
 import { ImportTranslationsInputSchema } from "~/authoring-mcp/schema/ImportTranslationsInputSchema";
+import { PatchTranslationsInputSchema } from "~/authoring-mcp/schema/PatchTranslationsInputSchema";
 import { JsonToolInputSchema } from "~/authoring-mcp/schema/JsonToolInputSchema";
 import { exportPackTranslationsFn } from "~/pack-translation/fn/exportPackTranslationsFn";
 import { PackTranslationLanguageSchema } from "~/pack-translation/schema/PackTranslationLanguageSchema";
@@ -20,6 +21,17 @@ import type { ProjectRepository } from "~/project-authoring/service/ProjectRepos
 const ExportTranslationsInputSchema = z
 	.strictObject({
 		language: PackTranslationLanguageSchema,
+		missing: z
+			.boolean()
+			.default(false)
+			.describe("Return only untranslated or stale-source slots."),
+		limit: z
+			.number()
+			.int()
+			.min(1)
+			.max(20)
+			.optional()
+			.describe("Missing-mode batch size; defaults to 20. Only valid with missing: true."),
 		format: z
 			.enum([
 				"json",
@@ -27,12 +39,22 @@ const ExportTranslationsInputSchema = z
 			])
 			.default("json"),
 	})
+	.refine((input) => input.missing || input.limit === undefined, {
+		message:
+			"limit requires missing: true; ordinary exports always contain the complete language.",
+		path: [
+			"limit",
+		],
+	})
 	.meta({
 		id: "urn:serakki:schema:mcp:export-translations-input",
 		$id: "urn:serakki:schema:mcp:export-translations-input",
 		title: "Export translations tool input",
 		description:
-			"Export every live English source field and its current translation for one language.",
+			"Export a complete language or a bounded batch of missing translations from current English source.",
+		"x-serakki-canonical-validation": [
+			"limit requires missing: true",
+		],
 	});
 
 const DeleteTranslationsInputSchema = z
@@ -47,7 +69,7 @@ const DeleteTranslationsInputSchema = z
 			"One translated language and the current project revision for guarded deletion.",
 	});
 
-/** Translation files are whole-language exchanges, never per-page or per-row replacement patches. */
+/** Full files replace a language; missing batches have an explicit revision-guarded patch path. */
 export const registerTranslationToolsFx = Effect.fn("registerTranslationToolsFx")(function* ({
 	server,
 	readProjectFx,
@@ -68,25 +90,54 @@ export const registerTranslationToolsFx = Effect.fn("registerTranslationToolsFx"
 	readonly notifyProjectChangedFn: (projectId: string) => void;
 }) {
 	const importSchemaId = yield* resolveSchemaIdFx(ImportTranslationsInputSchema);
+	const patchSchemaId = yield* resolveSchemaIdFx(PatchTranslationsInputSchema);
 	server.registerTool(
 		"export_translations",
 		{
 			annotations: StudioToolAnnotations.readOnly,
 			description:
-				"Export one complete language from current English source fields, with existing valid translations. JSON is the exact Studio file format; text is a human-readable view. Read project_json for the current revision before import. This returns the complete document, including full Markdown; prefer Studio file export for large projects.",
+				"Export current English sources with valid translations. Default JSON is the complete Studio file format. With missing: true, JSON returns {revision,total,missing,returned,document} containing the first missing/stale slots (limit defaults to 20, max 20). Translate that batch and use patch_translations, then export missing again until missing is zero. Never send a missing batch to import_translations. Full Markdown is preserved.",
 			inputSchema: yield* createCatalogInputSchemaFx(ExportTranslationsInputSchema),
 		},
-		async ({ language, format }) =>
+		async ({ language, format, missing, limit }) =>
 			runToolFn(
 				readProjectFx().pipe(
 					Effect.map((project) => {
-						const document = exportPackTranslationsFn(project.config, language);
-						if (format === "json") return JSON.stringify(document, undefined, "\t");
+						const exported = exportPackTranslationsFn(project.config, language);
+						const untranslated = exported.entries.filter(
+							(entry) => entry.translation.trim().length === 0,
+						);
+						const document = missing
+							? {
+									...exported,
+									entries: untranslated.slice(0, limit ?? 20),
+								}
+							: exported;
+						if (format === "json")
+							return JSON.stringify(
+								missing
+									? {
+											revision: project.revision,
+											total: exported.entries.length,
+											missing: untranslated.length,
+											returned: document.entries.length,
+											document,
+										}
+									: document,
+								undefined,
+								"\t",
+							);
 						return [
 							`Project ID: ${document.projectId}`,
 							`Revision: ${project.revision}`,
 							`Language: ${document.language}`,
 							`Fields: ${document.entries.length}`,
+							`Total: ${exported.entries.length}; missing: ${untranslated.length}`,
+							...(missing
+								? [
+										"Partial batch: use patch_translations, never import_translations.",
+									]
+								: []),
 							...document.entries.map((entry) =>
 								[
 									entry.ref,
@@ -118,6 +169,32 @@ export const registerTranslationToolsFx = Effect.fn("registerTranslationToolsFx"
 									project,
 									repository,
 									notifyProjectChangedFn,
+								}),
+							),
+						),
+					),
+				),
+			),
+	);
+	server.registerTool(
+		"patch_translations",
+		{
+			annotations: StudioToolAnnotations.guardedReplace,
+			description: `Merge 1–20 translated entries at the exact revision returned by export_translations (missing: true). Input is {revision,document}, retaining the batch projectId, language, targets, refs and exact English values. Only supplied slots are replaced; omitted translations and other languages stay unchanged. Blank, duplicate, removed or stale-source entries reject the entire batch. Repeat missing export after each successful patch. Input schema: ${JSON.stringify(patchSchemaId)}.`,
+			inputSchema: yield* createCatalogInputSchemaFx(JsonToolInputSchema),
+		},
+		async ({ input }) =>
+			runToolFn(
+				parseToolInputJsonFx(input, PatchTranslationsInputSchema).pipe(
+					Effect.flatMap((decodedInput) =>
+						readProjectFx().pipe(
+							Effect.flatMap((project) =>
+								importTranslationsFx({
+									input: decodedInput,
+									project,
+									repository,
+									notifyProjectChangedFn,
+									mode: "patch",
 								}),
 							),
 						),
