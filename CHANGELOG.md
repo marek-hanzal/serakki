@@ -4,13 +4,20 @@ New content, game mechanics and tools for making your own worlds.
 
 *October 2026*
 
-- **More to discover in Mini.** Added new places to explore and new interactions
-  to try.
 - **Watch new items fly into place.** Items produced at chosen positions on the
   same Board now travel visibly from their source, even when the source disappears
   during the action.
 - **Click to enter.** Open your backpack and use unrestricted doorways directly
   on the Board.
+- **Choose your interface language.** Play with English, Czech or Simplified
+  Chinese menus and controls.
+- **Translate your worlds.** Export game text from Studio, fill in Czech or
+  Simplified Chinese translations and import it back. Preview each language on
+  the Board; translations travel with exported projects and playable builds.
+  Missing translations use the original English text.
+- **Give your game its own playlists.** Create named playlists from your Music
+  library in Studio, then set game actions to switch between them with a smooth
+  crossfade. Your current playlist is kept when you save and load.
 - **Customize your game's cursor.** Choose Artwork in Studio and click its
   preview to set the hotspot for every Board cursor, or restore Serakki's
   built-in artwork. An open hand marks grabbable Items, and a pointing hand
@@ -28,11 +35,20 @@ New content, game mechanics and tools for making your own worlds.
   moving the mouse. Released items show the hourglass while their drop is being
   confirmed. A return arrow marks where clicking outside Item Detail or the
   Board item picker takes you back to the Board.
+
+## 0.6.0
+
+*October 2026*
+
+- **More to discover in Mini.** Added new places to explore and new interactions
+  to try.
 - **Play and create in your browser.** Mini and Serakki now have browser play,
   account saves and a browser Studio for working on your own projects.
 - **Take your creations with you.** Studio can save a complete editable project
   or a playable build to a folder from both browser and desktop. Open exported
   projects in desktop Studio, or play your builds in the desktop game.
+- **Connect with Steam.** Steam-enabled desktop builds use your Steam identity
+  and pause the game when you open the Steam overlay.
 
 ## 0.5.2
 
