@@ -1,4 +1,5 @@
 import { BoardPanEvent } from "~/game-scene/constant/BoardPanEvent";
+import { BoardEdgePanEvent } from "~/game-scene/constant/BoardEdgePanEvent";
 import { Clock, Effect } from "effect";
 import { match } from "ts-pattern";
 import { Rectangle } from "pixi.js";
@@ -45,6 +46,12 @@ export namespace createBoardCameraFx {
 	}
 }
 
+const readEdgeDirectionFn = (x: number, y: number): BoardEdgePanEvent.Detail => {
+	if (x === 0 && y === 0) return null;
+	if (Math.abs(x) >= Math.abs(y)) return x > 0 ? "left" : "right";
+	return y > 0 ? "up" : "down";
+};
+
 /** One camera transforms every canvas layer; actor and drop coordinates remain world-local. */
 export const createBoardCameraFx = Effect.fn("createBoardCameraFx")(function* ({
 	application,
@@ -65,6 +72,18 @@ export const createBoardCameraFx = Effect.fn("createBoardCameraFx")(function* ({
 	} | null = null;
 	let cancelEdgeFrameFn: (() => void) | null = null;
 	let edgeFrameTime = 0;
+	let edgeDirection: BoardEdgePanEvent.Detail = null;
+	const setEdgeDirectionFx = (direction: BoardEdgePanEvent.Detail) =>
+		Effect.sync(() => {
+			if (edgeDirection === direction) return;
+			edgeDirection = direction;
+			canvas.dispatchEvent(
+				new CustomEvent<BoardEdgePanEvent.Detail>(BoardEdgePanEvent, {
+					bubbles: true,
+					detail: direction,
+				}),
+			);
+		});
 	let width = app.screen.width;
 	let height = app.screen.height;
 	let blocked = false;
@@ -111,6 +130,7 @@ export const createBoardCameraFx = Effect.fn("createBoardCameraFx")(function* ({
 		const cancelFn = cancelEdgeFrameFn;
 		cancelEdgeFrameFn = null;
 		edgePointer = null;
+		runSyncFn(setEdgeDirectionFx(null));
 		cancelFn?.();
 	};
 	const readEdgePositionFn = (deltaMs: number) => {
@@ -134,7 +154,11 @@ export const createBoardCameraFx = Effect.fn("createBoardCameraFx")(function* ({
 		const now = clock.currentTimeMillisUnsafe();
 		const next = readEdgePositionFn(Math.max(1, Math.min(50, now - edgeFrameTime)));
 		edgeFrameTime = now;
-		if (next === null || (next.x === stage.x && next.y === stage.y)) return;
+		if (next === null || (next.x === stage.x && next.y === stage.y)) {
+			stopEdgePanFn();
+			return;
+		}
+		runSyncFn(setEdgeDirectionFx(readEdgeDirectionFn(next.x - stage.x, next.y - stage.y)));
 		stage.position.set(next.x, next.y);
 		if (edgePointer !== null && drag.refreshPointerFx !== undefined) {
 			const pointer = readCanvasPointFn(edgePointer.clientX, edgePointer.clientY);
@@ -168,6 +192,7 @@ export const createBoardCameraFx = Effect.fn("createBoardCameraFx")(function* ({
 			stopEdgePanFn();
 			return;
 		}
+		runSyncFn(setEdgeDirectionFx(readEdgeDirectionFn(next.x - stage.x, next.y - stage.y)));
 		if (cancelEdgeFrameFn !== null) return;
 		edgeFrameTime = clock.currentTimeMillisUnsafe();
 		cancelEdgeFrameFn = runSyncFn(frames.scheduleFx(edgeFrameFn));

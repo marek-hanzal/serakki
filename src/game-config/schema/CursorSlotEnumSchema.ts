@@ -5,10 +5,17 @@ export const CursorSlotEnumSchema = z
 		"default",
 		"pan",
 		"drag",
+		"drag-merge",
+		"drag-swap",
+		"drag-blocked",
+		"edge-left",
+		"edge-right",
+		"edge-up",
+		"edge-down",
 	])
 	.meta({
 		id: "game.CursorSlotEnumSchema",
-		description: "Default pointer, active right-button Board pan or Item drag.",
+		description: "Default pointer, Board pan, Item drop preview or active edge navigation.",
 	});
 export type CursorSlotEnumSchema = typeof CursorSlotEnumSchema;
 export namespace CursorSlotEnumSchema {

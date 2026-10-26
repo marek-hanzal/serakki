@@ -89,9 +89,9 @@ export const createMainDragControllerFx = Effect.fn("createMainDragControllerFx"
 		activeDrag = null;
 		if (dragging)
 			application.app.canvas.dispatchEvent(
-				new CustomEvent(ItemDragEvent, {
+				new CustomEvent<ItemDragEvent.Detail>(ItemDragEvent, {
 					bubbles: true,
-					detail: false,
+					detail: null,
 				}),
 			);
 	});
@@ -287,6 +287,8 @@ export const createMainDragControllerFx = Effect.fn("createMainDragControllerFx"
 		const pointer = readPointerOffsetFn(event, activeDrag);
 		if (pointer === null) return;
 		const { drag } = pointer;
+		const previousPhase = drag.phase;
+		const previousKind = drag.previewKind;
 		const { offsetX, offsetY } = pointer;
 		const cursorGrabPointer = {
 			x: drag.pressX,
@@ -342,12 +344,6 @@ export const createMainDragControllerFx = Effect.fn("createMainDragControllerFx"
 			drag.actor.container.zIndex = 10_000;
 			runSyncFn(animator.cancelChannelFx(drag.actor, "pose"));
 			runSyncFn(cursorGrab.startFx(drag.actor, cursorGrabPointer));
-			application.app.canvas.dispatchEvent(
-				new CustomEvent(ItemDragEvent, {
-					bubbles: true,
-					detail: true,
-				}),
-			);
 		}
 		runSyncFn(
 			setDraggedActorPoseFx({
@@ -378,6 +374,13 @@ export const createMainDragControllerFx = Effect.fn("createMainDragControllerFx"
 			cancelDragFn(drag);
 			return;
 		}
+		if (previousPhase === "pressed" || previousKind !== drag.previewKind)
+			application.app.canvas.dispatchEvent(
+				new CustomEvent<ItemDragEvent.Detail>(ItemDragEvent, {
+					bubbles: true,
+					detail: drag.previewKind,
+				}),
+			);
 		drag.lastPointerX = sample.x;
 		drag.lastPointerY = sample.y;
 	};

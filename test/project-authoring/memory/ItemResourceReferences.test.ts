@@ -132,7 +132,7 @@ it.each([
 			}))
 			.with("cursor", () => ({
 				cursors: {
-					drag: {
+					"edge-up": {
 						artwork: uid,
 						hotspotX: 0,
 						hotspotY: 0,
@@ -165,7 +165,7 @@ it.each([
 		expect(rejected.failure.message).toContain(
 			match(kind)
 				.with("music", () => "music.playlist.0")
-				.with("cursor", () => "cursors.drag.artwork")
+				.with("cursor", () => "cursors.edge-up.artwork")
 				.with("sfx", () => "sfx.events.item:moved")
 				.exhaustive(),
 		);

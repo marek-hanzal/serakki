@@ -1,4 +1,5 @@
 import { BoardPanEvent } from "~/game-scene/constant/BoardPanEvent";
+import { BoardEdgePanEvent } from "~/game-scene/constant/BoardEdgePanEvent";
 // @vitest-environment jsdom
 
 import { Cause, Effect, Exit } from "effect";
@@ -302,27 +303,44 @@ describe("Board edge navigation", () => {
 		const mounted = mountFn([
 			mainLayout,
 		]);
+		const directions: unknown[] = [];
+		mounted.canvas.addEventListener(BoardEdgePanEvent, (event) => {
+			if (event instanceof CustomEvent) directions.push(event.detail);
+		});
 		mounted.stage.scale.set(1);
 		mounted.stage.position.set(0, 0);
 		mounted.pointerFn("pointermove", 1010, 440, 0);
 		expect(mounted.edgeFrames.size).toBe(1);
+		expect(directions).toEqual([
+			"right",
+		]);
 		mounted.frameFn();
 		const first = mounted.stage.x;
 		expect(first).toBeLessThan(0);
 		mounted.frameFn();
 		expect(mounted.stage.x).toBeLessThan(first);
+		mounted.stage.x = -100_000;
+		mounted.frameFn();
+		expect(mounted.edgeFrames.size).toBe(0);
+		expect(directions.at(-1)).toBe(null);
+		mounted.stage.x = 0;
+		mounted.pointerFn("pointermove", 1010, 440, 0);
 		Effect.runSync(mounted.camera.setInteractionBlockedFx(true));
 		expect(mounted.edgeFrames.size).toBe(0);
+		expect(directions.at(-1)).toBe(null);
 		Effect.runSync(mounted.camera.setInteractionBlockedFx(false));
 		mounted.pointerFn("pointermove", 1010, 440, 0);
 		mounted.canvas.dispatchEvent(new Event("pointerleave"));
 		expect(mounted.edgeFrames.size).toBe(0);
+		expect(directions.at(-1)).toBe(null);
 		mounted.pointerFn("pointermove", 1010, 440, 0);
 		window.dispatchEvent(new Event("blur"));
 		expect(mounted.edgeFrames.size).toBe(0);
+		expect(directions.at(-1)).toBe(null);
 		mounted.pointerFn("pointermove", 1010, 440, 0);
 		Effect.runSync(mounted.camera.closeFx);
 		expect(mounted.edgeFrames.size).toBe(0);
+		expect(directions.at(-1)).toBe(null);
 	});
 
 	it("keeps edge navigation active with a held item and refreshes its stationary pointer", () => {

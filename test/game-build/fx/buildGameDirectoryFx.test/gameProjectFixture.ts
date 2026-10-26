@@ -10,12 +10,12 @@ export const writeGameProjectFixtureFx = Effect.fn("writeGameProjectFixtureFx")(
 	const input = yield* fileSystem.makeTempDirectoryScoped();
 	const config = GameConfigSchema.parse({
 		cursors: {
-			drag: {
+			"drag-merge": {
 				artwork: "item-water",
 				hotspotX: 33,
 				hotspotY: 24,
 			},
-			pan: {
+			"edge-left": {
 				artwork: "item-water",
 				hotspotX: 50,
 				hotspotY: 50,

@@ -1,3 +1,4 @@
+import { ItemDragEvent } from "~/tile-interaction/constant/ItemDragEvent";
 import { Effect } from "effect";
 import { describe, expect, it } from "vitest";
 
@@ -62,6 +63,12 @@ describe("main drag controller: preview", () => {
 				mounted.stage.emit("globalpointermove", pointer(30, 20));
 				mounted.flushFrame();
 				expect(mounted.dropFeedback.mock.calls.at(-1)?.[1]).toBe("reject");
+				expect(mounted.dispatchCanvasEvent).toHaveBeenLastCalledWith(
+					expect.objectContaining({
+						type: ItemDragEvent,
+						detail: "reject",
+					}),
+				);
 				mounted.stage.emit("globalpointermove", pointer(31, 20));
 				mounted.flushFrame();
 				expect(previewState.reads).toBe(1);
@@ -90,6 +97,12 @@ describe("main drag controller: preview", () => {
 				mounted.flushFrame();
 				expect(previewState.reads).toBe(2);
 				expect(mounted.dropFeedback.mock.calls.at(-1)?.[1]).toBe("move");
+				expect(mounted.dispatchCanvasEvent).toHaveBeenLastCalledWith(
+					expect.objectContaining({
+						type: ItemDragEvent,
+						detail: "move",
+					}),
+				);
 				mounted.stage.emit("globalpointermove", pointer(32, 20));
 				mounted.flushFrame();
 				expect(previewState.reads).toBe(2);

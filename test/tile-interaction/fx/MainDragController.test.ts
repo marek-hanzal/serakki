@@ -63,7 +63,7 @@ describe("main drag controller: pointer", () => {
 		expect(mounted.dispatchCanvasEvent).toHaveBeenLastCalledWith(
 			expect.objectContaining({
 				type: ItemDragEvent,
-				detail: true,
+				detail: "move",
 				bubbles: true,
 			}),
 		);
@@ -71,7 +71,7 @@ describe("main drag controller: pointer", () => {
 		expect(mounted.dispatchCanvasEvent).toHaveBeenLastCalledWith(
 			expect.objectContaining({
 				type: ItemDragEvent,
-				detail: false,
+				detail: null,
 			}),
 		);
 		expect(mounted.dropTargetReads.at(-1)).toEqual({
@@ -97,7 +97,7 @@ describe("main drag controller: pointer", () => {
 		expect(mounted.dispatchCanvasEvent).toHaveBeenLastCalledWith(
 			expect.objectContaining({
 				type: ItemDragEvent,
-				detail: false,
+				detail: null,
 			}),
 		);
 		expect(mounted.settleOriginGhost).not.toHaveBeenCalled();
@@ -118,7 +118,7 @@ describe("main drag controller: pointer", () => {
 			expect(mounted.dispatchCanvasEvent).toHaveBeenLastCalledWith(
 				expect.objectContaining({
 					type: ItemDragEvent,
-					detail: false,
+					detail: null,
 				}),
 			);
 			expect(mounted.actor.dragging).toBe(false);
@@ -137,10 +137,18 @@ describe("main drag controller: pointer", () => {
 
 	it("refreshes a stable target preview when exact source facts change", () => {
 		const mounted = mountController();
+		previewState.kind = "merge";
 		mounted.actorEvents.emit("pointerdown", pointer(10, 20));
 		mounted.stage.emit("globalpointermove", pointer(30, 20));
 		mounted.flushFrame();
 		expect(previewState.reads).toBe(1);
+		expect(mounted.dispatchCanvasEvent).toHaveBeenLastCalledWith(
+			expect.objectContaining({
+				type: ItemDragEvent,
+				detail: "merge",
+			}),
+		);
+		previewState.kind = "swap";
 
 		const nextItem = {
 			...item,
@@ -152,6 +160,12 @@ describe("main drag controller: pointer", () => {
 		mounted.flushFrame();
 
 		expect(previewState.reads).toBe(2);
+		expect(mounted.dispatchCanvasEvent).toHaveBeenLastCalledWith(
+			expect.objectContaining({
+				type: ItemDragEvent,
+				detail: "swap",
+			}),
+		);
 	});
 
 	it("cancels a held drag when its canonical source disappears", () => {

@@ -1,6 +1,13 @@
 import defaultUrl from "~/game-scene/asset/default-cursor.png?url";
 import panUrl from "~/game-scene/asset/pan-cursor.png?url";
 import dragUrl from "~/game-scene/asset/drag-cursor.png?url";
+import mergeUrl from "~/game-scene/asset/merge-cursor.png?url";
+import swapUrl from "~/game-scene/asset/swap-cursor.png?url";
+import blockedUrl from "~/game-scene/asset/blocked-cursor.png?url";
+import leftUrl from "~/game-scene/asset/edge-left-cursor.png?url";
+import rightUrl from "~/game-scene/asset/edge-right-cursor.png?url";
+import upUrl from "~/game-scene/asset/edge-up-cursor.png?url";
+import downUrl from "~/game-scene/asset/edge-down-cursor.png?url";
 import type { CursorSchema } from "~/game-config/schema/CursorSchema";
 import type { CursorSlotEnumSchema } from "~/game-config/schema/CursorSlotEnumSchema";
 
@@ -20,6 +27,41 @@ export const BuiltinGameCursors = {
 		url: dragUrl,
 		hotspotX: 33,
 		hotspotY: 24,
+	},
+	"drag-merge": {
+		url: mergeUrl,
+		hotspotX: 50,
+		hotspotY: 50,
+	},
+	"drag-swap": {
+		url: swapUrl,
+		hotspotX: 50,
+		hotspotY: 50,
+	},
+	"drag-blocked": {
+		url: blockedUrl,
+		hotspotX: 50,
+		hotspotY: 50,
+	},
+	"edge-left": {
+		url: leftUrl,
+		hotspotX: 50,
+		hotspotY: 50,
+	},
+	"edge-right": {
+		url: rightUrl,
+		hotspotX: 50,
+		hotspotY: 50,
+	},
+	"edge-up": {
+		url: upUrl,
+		hotspotX: 50,
+		hotspotY: 50,
+	},
+	"edge-down": {
+		url: downUrl,
+		hotspotX: 50,
+		hotspotY: 50,
 	},
 } as const satisfies Record<
 	CursorSlotEnumSchema.Type,

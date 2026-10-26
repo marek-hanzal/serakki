@@ -1,3 +1,4 @@
+import { BoardEdgePanEvent } from "~/game-scene/constant/BoardEdgePanEvent";
 import { BoardPanEvent } from "~/game-scene/constant/BoardPanEvent";
 // @vitest-environment jsdom
 import { Effect } from "effect";
@@ -84,9 +85,16 @@ it("anchors cursor hotspots through pan and Item drag signals, captured gestures
 		expect(image.style.transform).toBe("translate3d(52px, 72px, 0)");
 		expect(normal.style.transform).toBe("translate3d(36px, 24px, 0)");
 		canvas.dispatchEvent(
+			new CustomEvent(BoardEdgePanEvent, {
+				bubbles: true,
+				detail: "right",
+			}),
+		);
+		expect(image.dataset.cursorSlot).toBe("edge-right");
+		canvas.dispatchEvent(
 			new CustomEvent(ItemDragEvent, {
 				bubbles: true,
-				detail: true,
+				detail: "move",
 			}),
 		);
 		expect(image.dataset.cursorSlot).toBe("drag");
@@ -111,7 +119,42 @@ it("anchors cursor hotspots through pan and Item drag signals, captured gestures
 		canvas.dispatchEvent(
 			new CustomEvent(ItemDragEvent, {
 				bubbles: true,
-				detail: false,
+				detail: null,
+			}),
+		);
+		expect(image.dataset.cursorSlot).toBe("edge-right");
+		canvas.dispatchEvent(
+			new CustomEvent(ItemDragEvent, {
+				bubbles: true,
+				detail: "merge",
+			}),
+		);
+		expect(image.dataset.cursorSlot).toBe("drag-merge");
+		canvas.dispatchEvent(
+			new CustomEvent(ItemDragEvent, {
+				bubbles: true,
+				detail: "swap",
+			}),
+		);
+		expect(image.dataset.cursorSlot).toBe("drag-swap");
+		canvas.dispatchEvent(
+			new CustomEvent(ItemDragEvent, {
+				bubbles: true,
+				detail: "reject",
+			}),
+		);
+		expect(image.dataset.cursorSlot).toBe("drag-blocked");
+		canvas.dispatchEvent(
+			new CustomEvent(ItemDragEvent, {
+				bubbles: true,
+				detail: null,
+			}),
+		);
+		expect(image.dataset.cursorSlot).toBe("edge-right");
+		canvas.dispatchEvent(
+			new CustomEvent(BoardEdgePanEvent, {
+				bubbles: true,
+				detail: null,
 			}),
 		);
 		expect(image.dataset.cursorSlot).toBe("default");

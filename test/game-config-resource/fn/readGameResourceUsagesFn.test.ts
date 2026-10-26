@@ -9,7 +9,7 @@ it("retains every authored resource identity and field path without inventing op
 	const config = GameConfigSchema.parse({
 		...studioTestConfig,
 		cursors: {
-			drag: {
+			"drag-merge": {
 				artwork: "drag-artwork",
 				hotspotX: 50,
 				hotspotY: 50,
@@ -94,7 +94,7 @@ it("retains every authored resource identity and field path without inventing op
 				"project",
 				[
 					"cursors",
-					"drag",
+					"drag-merge",
 					"artwork",
 				],
 			],

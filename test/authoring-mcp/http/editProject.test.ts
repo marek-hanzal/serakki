@@ -67,12 +67,12 @@ describe("Studio MCP project configuration", () => {
 				revision: config.revision,
 				patch: {
 					cursors: {
-						drag: {
+						"drag-merge": {
 							artwork: "item-water",
 							hotspotX: 33,
 							hotspotY: 24,
 						},
-						pan: {
+						"edge-left": {
 							artwork: "item-water",
 							hotspotX: 50,
 							hotspotY: 50,
@@ -107,12 +107,12 @@ describe("Studio MCP project configuration", () => {
 		});
 		expect(project?.config.start).toEqual(studioTestPayload.config.start);
 		expect(project.config.cursors).toEqual({
-			drag: {
+			"drag-merge": {
 				artwork: "item-water",
 				hotspotX: 33,
 				hotspotY: 24,
 			},
-			pan: {
+			"edge-left": {
 				artwork: "item-water",
 				hotspotX: 50,
 				hotspotY: 50,

@@ -283,9 +283,16 @@
 			"enum": [
 				"default",
 				"pan",
-				"drag"
+				"drag",
+				"drag-merge",
+				"drag-swap",
+				"drag-blocked",
+				"edge-left",
+				"edge-right",
+				"edge-up",
+				"edge-down"
 			],
-			"description": "Default pointer, active right-button Board pan or Item drag."
+			"description": "Default pointer, Board pan, Item drop preview or active edge navigation."
 		},
 		"game.CursorSchema": {
 			"type": "object",
