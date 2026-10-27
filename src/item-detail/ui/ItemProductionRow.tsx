@@ -11,6 +11,7 @@ interface ItemProductionRowProps {
 	readonly activateFn?: () => void;
 	readonly disabled: boolean;
 	readonly pending: boolean;
+	readonly active: boolean;
 	readonly line: LineSchema.Type;
 	readonly colorAvailable: boolean;
 	readonly actions: ReactNode;
@@ -28,6 +29,7 @@ export const ItemProductionRow = ({
 	activateFn,
 	disabled,
 	pending,
+	active,
 	actions,
 	leadingControl,
 	inputs,
@@ -75,11 +77,19 @@ export const ItemProductionRow = ({
 					<h3 className="min-w-0 text-xl font-semibold transition-colors duration-300 ease-out group-hover/production-row:group-data-[ui-color-available=true]/production-row:text-accent">
 						{translateLineFn(line.uid, "title", line.title)}
 					</h3>
-					<span className="inline-flex shrink-0 items-center gap-2 text-xl text-muted">
-						<Clock className="size-8 shrink-0" />
-						{translate(formatDurationFn(line.runtimeMs))}
-					</span>
-					<div className="ml-auto flex shrink-0 items-center gap-8">{actions}</div>
+					<div className="ml-auto flex shrink-0 items-center gap-8">
+						<span
+							className="inline-flex shrink-0 items-center gap-2 text-xl text-muted tabular-nums transition-opacity duration-300 ease-in-out data-[ui-active=true]:opacity-0"
+							{...readDataUiFn({
+								dataUi: "ItemLineDuration",
+								state: { active },
+							})}
+						>
+							<Clock className="size-8 shrink-0" />
+							{translate(formatDurationFn(line.runtimeMs))}
+						</span>
+						{actions}
+					</div>
 				</div>
 				{line.description ? (
 					<p className="absolute bottom-3 left-0 w-fit max-w-[70%] rounded-lg bg-surface/50 px-3 py-2 text-left whitespace-pre-wrap text-muted">

@@ -130,6 +130,7 @@ const ItemLine = ({
 				activateFn={props.ownerItemId === undefined ? undefined : controller.makeFn}
 				disabled={!canActivate}
 				pending={controller.pending}
+				active={status?.jobId !== undefined}
 				colorAvailable={colorAvailable}
 				ruleDisabled={ruleDisabled}
 				backdrop={

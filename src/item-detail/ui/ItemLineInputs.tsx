@@ -31,8 +31,6 @@ const ItemLineInputAmount = ({
 		input.filled === 0 &&
 		input.availableQuantity === 0 &&
 		!input.committed;
-	const singleRequired = total === 1 && input.quantity.min === 1;
-	if (singleRequired && !full && !unavailable) return null;
 	const amount = input.filled === 0 ? `×${total ?? "∞"}` : `${input.filled}/${total ?? "∞"}`;
 	const available = input.filled === 0 && total !== undefined && input.availableQuantity >= total;
 	const indicator = match({
@@ -43,18 +41,18 @@ const ItemLineInputAmount = ({
 			{
 				full: true,
 			},
-			() => <Check className="size-5 text-accent" />,
+			() => <Check className="size-7 text-accent" />,
 		)
 		.with(
 			{
 				unavailable: true,
 			},
-			() => <X className="size-4 text-danger" />,
+			() => <X className="size-6 text-danger" />,
 		)
 		.otherwise(() => amount);
 	return (
 		<span
-			className="pointer-events-none absolute right-2 bottom-2 z-30 grid min-h-6 min-w-8 place-items-center rounded-full bg-surface px-1.5 py-0.5 text-xs font-semibold text-foreground shadow-sm transition-colors duration-300 data-[ui-available=true]:text-accent"
+			className="pointer-events-none absolute right-2.5 bottom-2.5 z-30 grid min-h-8.5 min-w-11 place-items-center rounded-full bg-surface px-2.5 py-0.5 text-xl font-semibold text-foreground shadow-sm transition-colors duration-300 data-[ui-available=true]:text-accent"
 			{...readDataUiFn({
 				dataUi: "ItemLineInputAmount",
 				state: {
@@ -98,7 +96,7 @@ export const ItemLineInputs = ({
 	if (inputs.length === 0) return null;
 	return (
 		<div
-			className="flex flex-wrap items-center gap-3 data-[ui-compact=true]:w-full"
+			className="group/line-inputs flex flex-wrap items-center gap-3.5 data-[ui-compact=true]:w-full"
 			{...readDataUiFn({
 				dataUi: "ItemLineInputs",
 				state: {
@@ -242,7 +240,7 @@ export const ItemLineInputs = ({
 								})}
 							>
 								<ItemArtwork
-									className={compact ? "size-16" : "size-20"}
+									className="size-29 group-data-[ui-compact=true]/line-inputs:size-23"
 									sourceUrl={game.getResourceUrlFn(item.artwork.default[0])}
 									compositeUrl={
 										item.artwork.default[1] === undefined

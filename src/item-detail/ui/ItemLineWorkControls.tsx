@@ -71,7 +71,7 @@ export const ItemLineWorkControls = ({
 	const active = props.jobId !== undefined;
 	return (
 		<div
-			className="flex items-center rounded-lg bg-surface/50 p-1.5 empty:p-0"
+			className="flex items-center rounded-lg bg-surface/50 p-1.5 empty:hidden"
 			data-ui="ItemLineWorkControls"
 		>
 			<AnimatePresence initial={false}>
