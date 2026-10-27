@@ -17,7 +17,7 @@ import { PlayableGameResources } from "~/game-shell/ui/PlayableGameResources";
 import { StudioBoardToolbar } from "~/studio-board/ui/StudioBoardToolbar";
 import { PlayableGameShell } from "~/game-shell/ui/PlayableGameShell";
 import { FailureScreen } from "~/ui/ui/FailureScreen";
-import { StudioSectionPage } from "~/authoring-shell/ui/StudioSectionPage";
+import { StudioBoardViewport } from "~/studio-board/ui/StudioBoardViewport";
 
 type StudioGameResource = GameEngineResource<StudioBoardGame>;
 const StudioBoardStatus = ({
@@ -83,8 +83,8 @@ const StudioBoardProjectView = ({ project }: { readonly project: ProjectPayloadS
 		state.resource.game.projectId === project.projectId &&
 		state.resource.game.projectRevision === project.revision;
 	return (
-		<StudioSectionPage
-			contentMode="viewport"
+		<StudioBoardViewport
+			projectId={project.projectId}
 			header={
 				<StudioBoardToolbar
 					game={ready ? state.resource.game : undefined}
@@ -142,7 +142,7 @@ const StudioBoardProjectView = ({ project }: { readonly project: ProjectPayloadS
 						/>
 					))}
 			</section>
-		</StudioSectionPage>
+		</StudioBoardViewport>
 	);
 };
 

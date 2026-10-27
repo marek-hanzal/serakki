@@ -49,7 +49,7 @@ export const StudioShell = ({ children }: PropsWithChildren) => {
 		<StudioShellNavigationContext value={navigation}>
 			<StudioShellExitContext.Provider value={commands.exit}>
 				<div
-					className="grid h-full min-h-0 grid-cols-[auto_minmax(0,1fr)] overflow-hidden bg-[var(--ak-studio-background)] text-foreground"
+					className="grid h-full min-h-0 grid-cols-[auto_minmax(0,1fr)] has-[[data-ui=StudioBoardViewport][data-ui-fullscreen=true]]:grid-cols-[minmax(0,1fr)] [&:has([data-ui=StudioBoardViewport][data-ui-fullscreen=true])>[data-ui=StudioNavigation]]:hidden overflow-hidden bg-[var(--ak-studio-background)] text-foreground"
 					data-ui="StudioShell"
 					style={{
 						viewTransitionName: "serakki-studio-shell",

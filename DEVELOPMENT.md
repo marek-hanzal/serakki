@@ -349,6 +349,12 @@ QuickRecorder. This captures the application-owned cursors as well as gameplay;
 recording only the Pixi canvas omits the cursor layer. A Template stores a layout,
 not pointer gestures, camera movement or a recording.
 
+In Studio Board, unmodified **F** expands the Board across
+the editor window; **F** restores the surrounding tools. The same game session,
+canvas, cursor and overlays stay mounted. Text editing, modified/repeated keys
+and blocked Studio commands do not toggle this view. This is a Board-visit
+presentation mode, independent of the native window fullscreen setting.
+
 The project owns its copied Items and media independently; no Mini/full project
 sync runs. Ordinary Studio Build prepares the playable `game/serakki-press/build/`.
 The existing command offers the same flow without preparing the application:

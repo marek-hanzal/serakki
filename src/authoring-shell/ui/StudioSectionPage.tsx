@@ -12,6 +12,7 @@ export const StudioSectionPage = ({
 	contentMode = "scroll",
 	fillContent = false,
 	header,
+	headerHidden = false,
 	secondaryNavigation,
 	scrollRestorationId = "studio-section-page",
 }: PropsWithChildren<{
@@ -19,21 +20,24 @@ export const StudioSectionPage = ({
 	readonly contentMode?: StudioSectionPageContentMode;
 	readonly fillContent?: boolean;
 	readonly header: ReactNode;
+	readonly headerHidden?: boolean;
 	readonly secondaryNavigation?: ReactNode;
 	readonly scrollRestorationId?: string;
 }>) => (
 	<div
-		className="h-full min-h-0 min-w-0 data-[ui-fill-content=true]:flex data-[ui-fill-content=true]:flex-col data-[ui-content-mode=scroll]:overflow-y-auto data-[ui-content-mode=scroll]:overscroll-contain data-[ui-content-mode=viewport]:grid data-[ui-content-mode=viewport]:grid-rows-[auto_minmax(0,1fr)] data-[ui-content-mode=viewport]:overflow-hidden"
+		className="h-full min-h-0 min-w-0 data-[ui-fill-content=true]:flex data-[ui-fill-content=true]:flex-col data-[ui-content-mode=scroll]:overflow-y-auto data-[ui-content-mode=scroll]:overscroll-contain data-[ui-content-mode=viewport]:grid data-[ui-content-mode=viewport]:grid-rows-[auto_minmax(0,1fr)] data-[ui-header-hidden=true]:grid-rows-[minmax(0,1fr)] data-[ui-content-mode=viewport]:overflow-hidden"
 		data-scroll-restoration-id={contentMode === "scroll" ? scrollRestorationId : undefined}
 		{...readDataUiFn({
 			dataUi: "StudioSectionPage",
 			state: {
 				contentMode,
+				headerHidden,
 				fillContent,
 			},
 		})}
 	>
 		<div
+			hidden={headerHidden}
 			className="sticky top-0 z-20 grid shrink-0 items-center border-b border-line bg-[var(--ak-studio-background)] after:pointer-events-none after:absolute after:inset-x-0 after:top-full after:h-2 after:bg-linear-to-b after:from-overlay/10 after:to-transparent"
 			style={{
 				viewTransitionName: "serakki-studio-section-navigation",
