@@ -53,8 +53,22 @@ export const samplePointerFn = ({ from, to, time, pixelsPerCell, seed }: Props) 
 	// Knots include button contacts: every grip/drop is exact, with quiet settling around it.
 	const settle = Math.max(0, Math.min(1, (time - from.atMs) / 150, (to.atMs - time) / 150));
 	const envelope = settle * settle * (3 - 2 * settle);
-	const driftX = noiseFn(seed, time / 240) * 1.25 + noiseFn(seed + 1, time / 75) * 0.3;
-	const driftY = noiseFn(seed + 2, time / 280) * 1.25 + noiseFn(seed + 3, time / 85) * 0.3;
+	let driftX: number;
+	let driftY: number;
+	if (distance === 0) {
+		// A resting hand may bump once, then stays put until the next authored action.
+		const delay = 1800 + (phase + 1) * 800;
+		const progress =
+			to.atMs - from.atMs - delay < 700
+				? 0
+				: Math.max(0, Math.min(1, (time - from.atMs - delay) / 350));
+		const nudge = progress * progress * (3 - 2 * progress) * 0.45;
+		driftX = noiseValueFn(seed + 4, Math.round(from.atMs * 1000)) * nudge;
+		driftY = noiseValueFn(seed + 5, Math.round(from.atMs * 1000)) * nudge;
+	} else {
+		driftX = noiseFn(seed, time / 240) * 1.25 + noiseFn(seed + 1, time / 75) * 0.3;
+		driftY = noiseFn(seed + 2, time / 280) * 1.25 + noiseFn(seed + 3, time / 85) * 0.3;
+	}
 	return {
 		x:
 			from.x +

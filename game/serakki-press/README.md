@@ -172,7 +172,9 @@ the existing Board layout operation, not `meta.board` or private Pixi state.
 Playback targets 60 Hz from elapsed time and skips missed deadlines rather than
 bursting through overdue frames. [`production/motion.ts`](production/motion.ts)
 owns the pointer path: gently curved approaches, asymmetric acceleration and
-small, smooth irregular hand drift measured in CSS pixels. The timeline's hash
+small, smooth irregular drift while moving. A stationary hold stays still, with
+at most one subpixel nudge after a longer pause, then settles before the next
+action. Drift is measured in CSS pixels. The timeline's hash
 seeds the motion so repeated takes follow the same path. Button contacts are
 exact authored anchors; drift settles around each grip/drop.
 
