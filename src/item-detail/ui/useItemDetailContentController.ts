@@ -2,11 +2,14 @@ import { useIsPresent } from "motion/react";
 import { useLayoutEffect, useRef, type RefObject } from "react";
 
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
+import type { ItemDetailControl } from "~/item-detail-frame/type/ItemDetailControl";
 
 export namespace useItemDetailContentController {
 	export interface Props {
 		readonly ui: ItemSchema.Type["ui"] | undefined;
 		readonly disabled: boolean;
+		readonly target: ItemDetailControl.Target;
+		readonly presentedTargetRef: RefObject<string | undefined>;
 	}
 
 	export interface Output {
@@ -16,23 +19,28 @@ export namespace useItemDetailContentController {
 	}
 }
 
-/** The keyed content owns initial alignment; closing or retained outgoing DOM cannot move its panel. */
+/** Fresh navigation aligns to Lines; automatic target/definition changes keep the native scroll. */
 export const useItemDetailContentController = ({
 	ui,
 	disabled,
+	target,
+	presentedTargetRef,
 }: useItemDetailContentController.Props): useItemDetailContentController.Output => {
 	const present = useIsPresent();
 	const active = present && !disabled;
 	const contentRef = useRef<HTMLDivElement>(null);
 	// Abandoning a replacement can re-enable this same DOM; preserve its manually chosen scroll.
-	const alignedRef = useRef(false);
+	const initializedRef = useRef(false);
+	const targetKey = `${target.kind}:${target.kind === "runtime" ? target.itemId : target.itemUid}`;
+	const preserveScroll = target.kind === "runtime" && target.preserveScroll === true;
 	useLayoutEffect(() => {
-		if (ui !== "default") {
-			alignedRef.current = false;
+		if (!active || ui === undefined || initializedRef.current) return;
+		initializedRef.current = true;
+		const previousTargetKey = presentedTargetRef.current;
+		presentedTargetRef.current = targetKey;
+		if (ui !== "default") return;
+		if (previousTargetKey !== undefined && (preserveScroll || previousTargetKey === targetKey))
 			return;
-		}
-		if (!active || alignedRef.current) return;
-		alignedRef.current = true;
 		const content = contentRef.current;
 		const panel = content?.parentElement;
 		const lines = content?.querySelector<HTMLElement>('[data-ui="ItemLines"]');
@@ -41,6 +49,9 @@ export const useItemDetailContentController = ({
 	}, [
 		active,
 		ui,
+		targetKey,
+		preserveScroll,
+		presentedTargetRef,
 	]);
 	return {
 		contentRef,

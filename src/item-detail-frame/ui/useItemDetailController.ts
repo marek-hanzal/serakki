@@ -193,6 +193,7 @@ export const useItemDetailController = ({
 				controller.openTargetFx({
 					...current.target,
 					itemId: successorItemId ?? current.target.itemId,
+					preserveScroll: true,
 					removal: successorItemId === undefined ? removal : undefined,
 				}),
 			);

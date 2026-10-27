@@ -8,6 +8,8 @@ export namespace ItemDetailControl {
 				readonly kind: "runtime";
 				readonly itemId: string;
 				readonly origin: HTMLElement | null;
+				/** Automatic following keeps the open Detail's scroll instead of realigning to Lines. */
+				readonly preserveScroll?: boolean;
 				/** Terminal facts retained for presentation, never a live gameplay owner. */
 				readonly removal?: readItemDetailRemovalFn.Snapshot;
 		  }

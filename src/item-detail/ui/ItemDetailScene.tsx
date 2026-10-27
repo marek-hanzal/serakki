@@ -7,6 +7,7 @@ import { useItemDetailContentController } from "~/item-detail/ui/useItemDetailCo
 import { readDataUiFn } from "~/ui/fn/readDataUiFn";
 import { match, P } from "ts-pattern";
 import { AnimatePresence, motion } from "motion/react";
+import { useRef, type RefObject } from "react";
 
 interface ItemDetailSceneProps extends useItemDetailSceneController.Props {
 	readonly disabled: boolean;
@@ -18,14 +19,18 @@ const ItemDetailContent = ({
 	target,
 	stale,
 	disabled,
+	presentedTargetRef,
 }: useItemDetailPresentation.Props & {
 	readonly disabled: boolean;
+	readonly presentedTargetRef: RefObject<string | undefined>;
 }) => {
 	const { translate } = useGameTranslation();
 
 	const controller = useItemDetailContentController({
 		ui: detail?.ui,
 		disabled,
+		target,
+		presentedTargetRef,
 	});
 	const content = match(detail)
 		.with(
@@ -89,6 +94,8 @@ const ItemDetailContent = ({
 
 /** Composes the shared item frame and its player-facing sections. */
 export const ItemDetailScene = ({ disabled, target }: ItemDetailSceneProps) => {
+	// The visible Detail retains this history across its keyed content transitions.
+	const presentedTargetRef = useRef<string | undefined>(undefined);
 	const controller = useItemDetailSceneController({
 		target,
 	});
@@ -119,6 +126,7 @@ export const ItemDetailScene = ({ disabled, target }: ItemDetailSceneProps) => {
 				>
 					<ItemDetailContent
 						key={presentation.key}
+						presentedTargetRef={presentedTargetRef}
 						target={presentation.target}
 						detail={presentation.detail}
 						stale={presentation.stale}

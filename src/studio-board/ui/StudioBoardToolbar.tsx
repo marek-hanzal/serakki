@@ -45,7 +45,7 @@ const BoardGameplayControls = ({ game, project }: BoardGameplayControlsProps) =>
 				Reset
 			</LinkButton>
 			<div
-				className="mr-2 w-80 shrink-0"
+				className="mr-2 w-120 shrink-0"
 				data-ui="StudioBoardTemplate"
 			>
 				<TemplateSelector

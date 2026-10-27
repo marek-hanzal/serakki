@@ -216,9 +216,21 @@ it("keeps tracking a moved live identity and follows only its own Space and cell
 	expect(readControl().state).toMatchObject({
 		target: {
 			itemId: successor.id,
+			preserveScroll: true,
 			removal: undefined,
 		},
 	});
+	await act(async () =>
+		openItemDetail(readControl(), {
+			itemId: oldCellOccupant.id,
+		}),
+	);
+	const manuallyOpened = readControl().state;
+	if (manuallyOpened.phase === "closed") throw new Error("Expected a manually opened detail.");
+	expect(manuallyOpened.target).toMatchObject({
+		itemId: oldCellOccupant.id,
+	});
+	expect(manuallyOpened.target).not.toHaveProperty("preserveScroll");
 });
 
 it("closes on Board reset and never revives an exiting detail through replacement", async () => {
