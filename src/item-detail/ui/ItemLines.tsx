@@ -152,10 +152,10 @@ const ItemLine = ({
 							content={
 								defaultController.selected
 									? translate(
-											"Stop making this recipe when you click the item on the board.",
+											"Stop using this as the item's default recipe.",
 										)
 									: translate(
-											"Make this recipe when you click the item on the board.",
+											"Make this the item's default recipe.",
 										)
 							}
 						>

@@ -305,7 +305,7 @@ export const YourGames = () => {
 							description={
 								<Markdown>
 									{translate(
-										"Make your own games, shape their economies, and share them as **Games**.\n",
+										"Make your own games, shape their economies, and share them with others.\n",
 									)}
 								</Markdown>
 							}

@@ -54,7 +54,7 @@ export const Route = createFileRoute("/desktop/action/recover-game-save")({
 			<ActionErrorPage
 				{...props}
 				description={translate(
-					"Serakki could not delete the exact verified save. No other save was changed, and automatic Game loading will not resume.",
+					"Couldn't delete this save. Your other saves are unchanged. The game won't load automatically.",
 				)}
 				resetDisabled={controller.blocked}
 				resetFn={controller.retryFn}

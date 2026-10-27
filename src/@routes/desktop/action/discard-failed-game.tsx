@@ -49,7 +49,7 @@ export const Route = createFileRoute("/desktop/action/discard-failed-game")({
 			<ActionErrorPage
 				{...props}
 				description={translate(
-					"Serakki could not discard the exact failed Game bootstrap state. No save was deleted and no replacement Game was removed.",
+					"Couldn't clean up after the game failed to start. No saves were deleted, and any game opened since then is unchanged.",
 				)}
 				resetDisabled={controller.blocked}
 				resetFn={controller.retryFn}

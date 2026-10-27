@@ -20,7 +20,7 @@ export const GameEngineErrorView = ({ error, packageId }: GameEngineErrorViewPro
 		return (
 			<ActionErrorPage
 				description={translate(
-					"The selected package could not create a playable Game Engine.",
+					"The selected game could not be started.",
 				)}
 				error={error}
 				title={translate("Game failed to load")}
@@ -47,7 +47,7 @@ export const GameEngineErrorView = ({ error, packageId }: GameEngineErrorViewPro
 	return (
 		<ActionErrorPage
 			description={translate(
-				"This package save is incompatible or corrupted. Cleaning it will permanently delete its progress and return to the Main Menu.",
+				"This save is incompatible or damaged. Deleting it will permanently erase your progress and return you to the Main Menu.",
 			)}
 			error={error.cause}
 			title={translate("Saved game could not be restored")}
@@ -65,7 +65,7 @@ export const GameEngineErrorView = ({ error, packageId }: GameEngineErrorViewPro
 				preload={false}
 				replace
 			>
-				{translate("Clean & Exit")}
+				{translate("Delete save and exit")}
 			</PrimaryButtonLink>
 		</ActionErrorPage>
 	);

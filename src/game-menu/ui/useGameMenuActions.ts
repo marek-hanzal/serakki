@@ -414,7 +414,7 @@ export const useGameMenuActions = ({
 				activeAction: P.union("main-menu", "hard-reset"),
 			},
 			() => ({
-				status: translate("Opening action page…"),
+				status: translate("One moment…"),
 			}),
 		)
 		.with(

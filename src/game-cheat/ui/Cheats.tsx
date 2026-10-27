@@ -85,7 +85,7 @@ export const Cheats = ({
 							<span className="text-sm font-semibold">{translate("Speed up")}</span>
 							<span className="text-sm leading-5 text-muted">
 								{translate(
-									"Speeds up gameplay while preserving normal requirements, placement, units and lifecycle rules.",
+									"Speeds up the game without changing what actions require or how items behave.",
 								)}
 							</span>
 						</span>
