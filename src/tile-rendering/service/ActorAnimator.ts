@@ -5,6 +5,7 @@ import type { AnimationDriver } from "~/tile-rendering/service/AnimationDriver";
 
 export namespace ActorAnimator {
 	export type Channel =
+		| "assistance-opacity"
 		| "artwork-color"
 		| "artwork-opacity"
 		| "drop-target"
@@ -55,7 +56,7 @@ export namespace ActorAnimator {
 				readonly toY?: number;
 		  })
 		| (AnimationBase & {
-				readonly channel: "lifecycle-opacity";
+				readonly channel: "lifecycle-opacity" | "assistance-opacity";
 				readonly toAlpha: number;
 		  })
 		| (AnimationBase & {
@@ -72,7 +73,7 @@ export namespace ActorAnimator {
 		| {
 				readonly actor: PixiTileActor;
 				readonly alpha: number;
-				readonly channel: "lifecycle-opacity";
+				readonly channel: "lifecycle-opacity" | "assistance-opacity";
 		  }
 		| {
 				readonly actor: PixiTileActor;

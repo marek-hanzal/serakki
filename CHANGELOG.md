@@ -9,7 +9,8 @@ New content, game mechanics and tools for making your own worlds.
   the old Board before closing its game, preventing renderer failures.
 
 - **See where an item can merge.** Optional Simple mode keeps merge targets clear
-  while dimming unrelated items during a drag, including newly arriving items.
+  while smoothly dimming unrelated items during a drag, including newly arriving
+  items. Quick grabs and releases reverse the fade without a jump.
   Enable it independently for each saved game in Settings → Game.
 
 - **Find the right save at a glance.** Load opens a dedicated card view for your

@@ -106,6 +106,48 @@ const createAnimator = () => {
 };
 
 describe("actor animator", () => {
+	it("reverses assistance from the visible opacity independently of lifecycle fades", () => {
+		const actor = createActor();
+		const { animator, tweens } = createAnimator();
+		Effect.runSync(
+			animator.animateFx({
+				actor,
+				channel: "assistance-opacity",
+				durationMs: 180,
+				toAlpha: 0.5,
+			}),
+		);
+		tweens[0]?.update(0.4);
+		expect(actor.lifecycleLayer.alpha).toBeCloseTo(0.8);
+		Effect.runSync(
+			animator.animateFx({
+				actor,
+				channel: "lifecycle-opacity",
+				durationMs: 220,
+				toAlpha: 0,
+			}),
+		);
+		tweens[1]?.update(0.5);
+		expect(actor.container.alpha).toBeCloseTo(0.41);
+		Effect.runSync(
+			animator.animateFx({
+				actor,
+				channel: "assistance-opacity",
+				durationMs: 180,
+				toAlpha: 1,
+			}),
+		);
+		expect(tweens[0]?.stop).toHaveBeenCalledOnce();
+		expect(tweens[1]?.stop).not.toHaveBeenCalled();
+		tweens[2]?.update(0);
+		expect(actor.lifecycleLayer.alpha).toBeCloseTo(0.8);
+		tweens[2]?.update(0.5);
+		expect(actor.lifecycleLayer.alpha).toBeCloseTo(0.9);
+		tweens[2]?.update(1);
+		expect(actor.lifecycleLayer.alpha).toBe(1);
+		expect(actor.container.alpha).toBeCloseTo(0.41);
+	});
+
 	it("settles cancellation separately from natural completion", () => {
 		const actor = createActor();
 		const { animator, tweens } = createAnimator();

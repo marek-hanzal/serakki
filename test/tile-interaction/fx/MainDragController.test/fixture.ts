@@ -383,6 +383,8 @@ export const mountController = ({
 		animateFx: (animation) =>
 			Effect.sync(() => {
 				animations.push(animation);
+				if (animation.channel === "assistance-opacity")
+					animation.actor.lifecycleLayer.alpha = animation.toAlpha;
 				animateActor(animation);
 			}),
 		cancelActorFx: () => Effect.void,
@@ -400,6 +402,8 @@ export const mountController = ({
 		setFx: (write) =>
 			Effect.sync(() => {
 				presentationWrites.push(write);
+				if (write.channel === "assistance-opacity")
+					write.actor.lifecycleLayer.alpha = write.alpha;
 				if (write.channel !== "pose") return;
 				write.actor.container.position.set(write.x, write.y);
 				if (write.scale !== undefined) {

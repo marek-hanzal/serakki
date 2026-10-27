@@ -107,6 +107,9 @@ describe("main drag controller: preview", () => {
 		expect(alphaFn(target.id)).toBe(1);
 		expect(alphaFn(reverse.id)).toBe(0.5);
 		expect(alphaFn(portal.id)).toBe(0.5);
+		const admittedAnimations = mounted.animations.length;
+		refreshFn();
+		expect(mounted.animations).toHaveLength(admittedAnimations);
 
 		const bornItem = createItem("newborn", 4);
 		const born = createDragActor(bornItem);

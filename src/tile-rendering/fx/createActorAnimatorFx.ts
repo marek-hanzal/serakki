@@ -97,6 +97,14 @@ export const createActorAnimatorFx = Effect.fn("createActorAnimatorFx")(() =>
 					)
 					.with(
 						{
+							channel: "assistance-opacity",
+						},
+						(write) => {
+							write.actor.lifecycleLayer.alpha = write.alpha;
+						},
+					)
+					.with(
+						{
 							channel: "lifecycle-scale",
 						},
 						(write) => {
@@ -141,6 +149,7 @@ export const createActorAnimatorFx = Effect.fn("createActorAnimatorFx")(() =>
 						const fromY = actor.container.y;
 						const fromScale = actor.container.scale.x;
 						const fromAlpha = actor.container.alpha;
+						const fromAssistanceAlpha = actor.lifecycleLayer.alpha;
 						const fromLifecycleScale = actor.lifecycleLayer.scale.x;
 						const fromHoverScale = actor.hoverLayer.scale.x;
 						const colorVisual =
@@ -279,6 +288,17 @@ export const createActorAnimatorFx = Effect.fn("createActorAnimatorFx")(() =>
 													actor.container.alpha =
 														fromAlpha +
 														(animation.toAlpha - fromAlpha) * progress;
+												},
+											)
+											.with(
+												{
+													channel: "assistance-opacity",
+												},
+												(animation) => {
+													actor.lifecycleLayer.alpha =
+														fromAssistanceAlpha +
+														(animation.toAlpha - fromAssistanceAlpha) *
+															progress;
 												},
 											)
 											.with(

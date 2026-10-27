@@ -3,7 +3,7 @@ import type { GameEngine } from "~/playable-game/type/GameEngine";
 import type { TileActorItem } from "~/tile-presentation/type/TileActorItem";
 import type { PixiTileActor } from "~/tile-rendering/type/PixiTileActor";
 import { MainActorStore } from "~/tile-rendering/service/MainActorStore";
-import { DemandFrameLoop } from "~/tile-rendering/service/DemandFrameLoop";
+import { ActorAnimator } from "~/tile-rendering/service/ActorAnimator";
 
 interface Hint {
 	readonly sourceId: string;
@@ -19,7 +19,8 @@ export const createMainDragAssistanceFx = Effect.fn("createMainDragAssistanceFx"
 	readonly readDraggedItemFn: () => TileActorItem | null;
 }) {
 	const actors = yield* MainActorStore;
-	const frames = yield* DemandFrameLoop;
+	const animator = yield* ActorAnimator;
+	const targetAlphaByActor = new WeakMap<PixiTileActor, number>();
 	const readHintFx = Effect.sync((): Hint | null => {
 		const source = readDraggedItemFn();
 		if (source === null || game.getSnapshotFn().simpleMode !== true) return null;
@@ -32,7 +33,7 @@ export const createMainDragAssistanceFx = Effect.fn("createMainDragAssistanceFx"
 			targets,
 		};
 	});
-	const applyFx = (actor: PixiTileActor, hint: Hint | null) =>
+	const applyFx = (actor: PixiTileActor, hint: Hint | null, animated: boolean) =>
 		Effect.gen(function* () {
 			if (actor.container.destroyed) return;
 			const item = actors.canonicalItems.get(actor.item.id) ?? actor.item;
@@ -40,20 +41,36 @@ export const createMainDragAssistanceFx = Effect.fn("createMainDragAssistanceFx"
 				hint === null || hint.sourceId === item.id || hint.targets.has(item.itemUid)
 					? 1
 					: 0.5;
-			if (actor.lifecycleLayer.alpha === alpha) return;
-			actor.lifecycleLayer.alpha = alpha;
-			yield* frames.invalidateFx;
+			// Canonical refreshes must not restart a transition already headed to this target.
+			if (targetAlphaByActor.get(actor) === alpha) return;
+			if (!animated || actor.lifecycleLayer.alpha === alpha) {
+				yield* animator.setFx({
+					actor,
+					channel: "assistance-opacity",
+					alpha,
+				});
+			} else {
+				yield* animator.animateFx({
+					actor,
+					channel: "assistance-opacity",
+					durationMs: 180,
+					toAlpha: alpha,
+					onCancelFn: () => targetAlphaByActor.delete(actor),
+				});
+			}
+			// Superseding an animation cancels its old target before the new one is admitted.
+			targetAlphaByActor.set(actor, alpha);
 		});
 	return {
 		refreshFx: Effect.gen(function* () {
 			const hint = yield* readHintFx;
-			for (const actor of actors.actors.values()) yield* applyFx(actor, hint);
-			for (const actor of actors.exitingActors) yield* applyFx(actor, hint);
+			for (const actor of actors.actors.values()) yield* applyFx(actor, hint, true);
+			for (const actor of actors.exitingActors) yield* applyFx(actor, hint, true);
 		}),
 		/** Reconciliation calls this before publishing a newborn actor to either scene layer. */
 		prepareActorFx: (actor: PixiTileActor) =>
 			Effect.gen(function* () {
-				yield* applyFx(actor, yield* readHintFx);
+				yield* applyFx(actor, yield* readHintFx, false);
 			}),
 	};
 });
