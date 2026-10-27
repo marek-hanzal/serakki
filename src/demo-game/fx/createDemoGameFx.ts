@@ -4,6 +4,7 @@ import { Effect, Exit, Scope } from "effect";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { createGameSessionFx } from "~/game-session/fx/createGameSessionFx";
 import { startFx } from "~/game-start/fx/startFx";
+import { setSimpleModeFx } from "~/game-runtime/fx/setSimpleModeFx";
 import { createGameEngineResourceFx } from "~/playable-game/fx/createGameEngineResourceFx";
 import type { PlayableGame } from "~/playable-game/type/PlayableGame";
 import { readGamePackFx } from "~/game-pack/fx/readGamePackFx";
@@ -15,9 +16,11 @@ export const createDemoGameFx = Effect.fn("createDemoGameFx")(
 	({
 		templateUid,
 		onFailureFn,
+		simpleMode = false,
 	}: {
 		readonly templateUid: string;
 		readonly onFailureFn: () => void;
+		readonly simpleMode?: boolean;
 	}) =>
 		Effect.gen(function* () {
 			const pack = yield* readGamePackFx({
@@ -49,6 +52,7 @@ export const createDemoGameFx = Effect.fn("createDemoGameFx")(
 					(game) => game.disposeWithoutSaveFx.pipe(Effect.orDie),
 				);
 				yield* session.runFx(startFx());
+				if (simpleMode) yield* session.runFx(setSimpleModeFx(true));
 				const playable = {
 					...session,
 					config,

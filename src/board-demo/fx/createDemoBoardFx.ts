@@ -19,6 +19,7 @@ export const createDemoBoardFx = Effect.fn("createDemoBoardFx")(
 			return yield* createDemoGameFx({
 				templateUid,
 				onFailureFn,
+				simpleMode: demo === "gameplay",
 			});
 		}),
 );
