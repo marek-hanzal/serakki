@@ -1,6 +1,7 @@
 import { useNavigate, useRouter } from "@tanstack/react-router";
 import { Cause, Effect, Exit, Option } from "effect";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { flushSync } from "react-dom";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import { GameEngineResourceFx } from "~/installed-game/service/GameEngineResourceFx";
 import { type InstalledGameEngineResource } from "~/installed-game/type/InstalledGameEngineResource";
@@ -9,6 +10,7 @@ import { type GameMenuNavigation } from "~/game-menu/type/GameMenuNavigation";
 import { readExactCauseFailureFn } from "~/application-diagnostics/fn/readExactCauseFailureFn";
 import { createCloudGameSessionFx } from "~/cloud-game/fx/createCloudGameSessionFx";
 import { resolveHostedGameEntryFx } from "~/cloud-game/fx/resolveHostedGameEntryFx";
+import { transitionGameEntryFx } from "~/game-onboarding/fx/transitionGameEntryFx";
 import { type IdSchema } from "~/game-value/schema/IdSchema";
 import type { PackTitleTranslationsSchema } from "~/pack-translation/schema/PackTitleTranslationsSchema";
 export namespace useHostedGameController {
@@ -190,19 +192,29 @@ export const useHostedGameController = ({
 		)
 			return;
 		entryIntentRef.current = undefined;
-		setStateFn({
-			kind: "loading",
-		});
-		const exit = await RendererRuntime.runPromiseExit(session.acquireFx(packageId, intent), {
-			signal: controller.signal,
-		});
+		const exit = await RendererRuntime.runPromiseExit(
+			Effect.gen(function* () {
+				setStateFn({
+					kind: "loading",
+				});
+				if (controller.signal.aborted) return yield* Effect.interrupt;
+				const resource = yield* session.acquireFx(packageId, intent);
+				yield* transitionGameEntryFx(() => {
+					if (controller.signal.aborted || controllerRef.current !== controller) return;
+					flushSync(() =>
+						setStateFn({
+							kind: "playing",
+							resource,
+						}),
+					);
+				});
+			}),
+			{
+				signal: controller.signal,
+			},
+		);
 		if (controller.signal.aborted) return;
 		if (Exit.isFailure(exit)) publishFailureFn(exit.cause);
-		else
-			setStateFn({
-				kind: "playing",
-				resource: exit.value,
-			});
 	}, [
 		packageId,
 		publishFailureFn,

@@ -139,6 +139,41 @@
 	opacity: 0;
 }
 
+/* Entry crosses between a launcher/Hub, real embedded Boards and loading. Capture
+   their existing full composition once; nested page/scene identities belong only
+   to navigation inside those surfaces. The body-portalled cursor stays independent. */
+:root:active-view-transition-type(serakki-entry)
+	:is([data-ui="DesktopLayout"], [data-ui="MyLayout"]) {
+	view-transition-name: serakki-entry-scene;
+}
+
+:root:active-view-transition-type(serakki-entry)
+	:is([data-ui="DesktopLayout"], [data-ui="MyLayout"])
+	* {
+	view-transition-name: none !important;
+}
+
+:root:active-view-transition-type(serakki-entry)::view-transition-old(root),
+:root:active-view-transition-type(serakki-entry)::view-transition-new(root) {
+	animation: none;
+	opacity: 0;
+}
+
+::view-transition-group(serakki-entry-scene) {
+	animation: none;
+	z-index: 100;
+}
+
+::view-transition-old(serakki-entry-scene) {
+	animation: serakki-vt-fade-out 260ms ease-in-out both;
+	mix-blend-mode: plus-lighter;
+}
+
+::view-transition-new(serakki-entry-scene) {
+	animation: serakki-vt-fade-in 260ms ease-in-out both;
+	mix-blend-mode: plus-lighter;
+}
+
 ::view-transition-group(serakki-launcher-backdrop),
 ::view-transition-group(serakki-launcher-hero-shadow),
 ::view-transition-group(serakki-launcher-hero-artwork),

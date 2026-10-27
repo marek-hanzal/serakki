@@ -8,6 +8,7 @@ type VisualRouteId =
 	| "games"
 	| "board"
 	| "cheats"
+	| "entry"
 	| "studio"
 	| "main-menu"
 	| "settings"
@@ -25,6 +26,7 @@ const resolveVisualRouteIdFn = (
 		.with("/desktop/studio/$projectId", () => "studio" as const)
 		.with("/desktop/game/$packageId/_scene/board", () => "board" as const)
 		.with("/desktop/game/$packageId/cheats", () => "cheats" as const)
+		.with("/desktop/enter-game/$packageId", () => "entry" as const)
 		.with(
 			"/desktop/action/discard-failed-game",
 			"/desktop/action/load-game/$packageId",
@@ -93,6 +95,13 @@ const isSameStudioArtworkDetailTransitionFn = (
 const isHeroRouteFn = (route: VisualRouteId) =>
 	route !== "board" && route !== "cheats" && route !== "studio";
 
+const readHostedPackageIdFn = (matches: ReadonlyArray<MakeRouteMatchUnion>) => {
+	for (const route of matches) {
+		if (route.routeId === "/my/game/$packageId") return route.params.packageId;
+	}
+	return undefined;
+};
+
 /** Selects one explicit pair plus one broad scene relationship for every visible route change. */
 export const resolveRouteViewTransitionTypesFx = Effect.fn("resolveRouteViewTransitionTypesFx")(
 	({
@@ -118,11 +127,24 @@ export const resolveRouteViewTransitionTypesFx = Effect.fn("resolveRouteViewTran
 				];
 			}
 			if (isSameStudioArtworkDetailTransitionFn(fromMatches, toMatches)) return false;
+			if (
+				fromMatches.some((route) => route.routeId === "/my") &&
+				toMatches.some((route) => route.routeId === "/my") &&
+				readHostedPackageIdFn(fromMatches) !== readHostedPackageIdFn(toMatches)
+			)
+				return [
+					"serakki-entry",
+				];
 			const from = readVisualRouteIdFn(fromMatches);
 			const to = readVisualRouteIdFn(toMatches);
 			if (from === undefined || to === undefined) {
 				return false;
 			}
+			if (from === "entry" || to === "entry")
+				return [
+					"serakki-entry",
+					`${from}-to-${to}`,
+				];
 			const sceneRelationship = match({
 				fromHero: isHeroRouteFn(from),
 				toHero: isHeroRouteFn(to),

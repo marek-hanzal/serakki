@@ -5,7 +5,7 @@ import { flushSync } from "react-dom";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import { readExactCauseFailureFn } from "~/application-diagnostics/fn/readExactCauseFailureFn";
 import { prepareGameEntryFx } from "~/game-onboarding/fx/prepareGameEntryFx";
-import { GameOnboardingPreferences } from "~/game-onboarding/service/GameOnboardingPreferences";
+import { transitionGameEntryFx } from "~/game-onboarding/fx/transitionGameEntryFx";
 import type { GameEntry } from "~/game-onboarding/type/GameEntry";
 
 export namespace useGameEntryController {
@@ -18,6 +18,9 @@ export namespace useGameEntryController {
 	export type State =
 		| {
 				readonly kind: "loading";
+		  }
+		| {
+				readonly kind: "entering";
 		  }
 		| {
 				readonly kind: "ready";
@@ -38,7 +41,7 @@ export namespace useGameEntryController {
 	}
 }
 
-/** Preparation owns media, page acknowledgment owns preferences, and the host alone admits the actual Game. */
+/** Preparation owns media and the host alone admits the actual Game; pages never acknowledge entry. */
 export const useGameEntryController = ({
 	packageId,
 	onEnterFn,
@@ -74,11 +77,16 @@ export const useGameEntryController = ({
 						pendingRef.current = true;
 						yield* Effect.promise(onEnterFn);
 					} else {
-						setStateFn({
-							kind: "ready",
-							entry,
-							page: entry.tutorialSeen ? "letter" : 0,
-							pending: false,
+						yield* transitionGameEntryFx(() => {
+							if (owner.signal.aborted || ownerRef.current !== owner) return;
+							flushSync(() =>
+								setStateFn({
+									kind: "ready",
+									entry,
+									page: entry.tutorialSeen ? "letter" : 0,
+									pending: false,
+								}),
+							);
 						});
 					}
 					yield* Effect.never;
@@ -168,13 +176,19 @@ export const useGameEntryController = ({
 		});
 		void RendererRuntime.runPromiseExit(
 			Effect.gen(function* () {
-				if (state.page !== "letter") {
-					const preferences = yield* GameOnboardingPreferences;
-					yield* preferences.markSeenFx;
-				}
 				if (owner.signal.aborted) return;
-				if (enter) yield* Effect.promise(onEnterFn);
-				else {
+				if (enter) {
+					yield* transitionGameEntryFx(() => {
+						if (owner.signal.aborted || ownerRef.current !== owner) return;
+						flushSync(() =>
+							setStateFn({
+								kind: "entering",
+							}),
+						);
+					});
+					if (owner.signal.aborted || ownerRef.current !== owner) return;
+					yield* Effect.promise(onEnterFn);
+				} else {
 					pendingRef.current = false;
 					changePageFn("letter");
 				}

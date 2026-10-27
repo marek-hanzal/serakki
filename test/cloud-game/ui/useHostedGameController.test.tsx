@@ -36,12 +36,16 @@ import { useHostedGameController } from "../../../src/cloud-game/ui/useHostedGam
 const probes = vi.hoisted(() => ({
 	acquireFx: vi.fn(),
 	resolveFn: vi.fn(),
+	closedFn: vi.fn(),
 }));
 vi.mock("../../../src/cloud-game/fx/createCloudGameSessionFx", () => ({
 	createCloudGameSessionFx: () =>
-		Effect.succeed({
-			acquireFx: probes.acquireFx,
-			runFx: (effect: Effect.Effect<unknown, unknown>) => effect,
+		Effect.gen(function* () {
+			yield* Effect.addFinalizer(() => Effect.sync(probes.closedFn));
+			return {
+				acquireFx: probes.acquireFx,
+				runFx: (effect: Effect.Effect<unknown, unknown>) => effect,
+			};
 		}),
 }));
 vi.mock("../../../src/cloud-game/fx/resolveHostedGameEntryFx", () => ({
@@ -61,7 +65,38 @@ vi.mock("~/application-runtime/service/RendererRuntime", () => ({
 }));
 Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
 
-it("consumes New Game intent and retains one installed session across child routes", async () => {
+it("retires animated New Game publication and retains its successor across child routes", async () => {
+	const originalTransition = Object.getOwnPropertyDescriptor(document, "startViewTransition");
+	const finished = Promise.withResolvers<void>();
+	const updated = Promise.withResolvers<void>();
+	const skippedFn = vi.fn();
+	let updateFirstFn = async () => {};
+	let first = true;
+	const startFn: Document["startViewTransition"] = (options) => {
+		const updateFn = typeof options === "function" ? options : options?.update;
+		if (first) {
+			first = false;
+			updateFirstFn = async () => {
+				await updateFn?.();
+				updated.resolve();
+			};
+			return {
+				finished: finished.promise,
+				ready: updated.promise,
+				updateCallbackDone: updated.promise,
+				skipTransition: skippedFn,
+				types: new Set<string>(),
+			} satisfies ViewTransition;
+		}
+		const completion = Promise.resolve().then(() => updateFn?.());
+		return {
+			finished: completion,
+			ready: completion,
+			updateCallbackDone: completion,
+			skipTransition: () => {},
+			types: new Set<string>(),
+		} satisfies ViewTransition;
+	};
 	const retainedResource = {
 		session: "same exact resource",
 	};
@@ -87,6 +122,9 @@ it("consumes New Game intent and retains one installed session across child rout
 		component: Outlet,
 	});
 	router.routesById["/my/game/$packageId"].options.beforeLoad = undefined;
+	router.routesById["/my/hub"].update({
+		component: () => null,
+	});
 	const rootOptions = {
 		component: () => <Outlet />,
 		shellComponent: ({ children }) => children,
@@ -129,8 +167,49 @@ it("consumes New Game intent and retains one installed session across child rout
 		expect(
 			new URL(router.state.location.href, "https://game.test").searchParams.has("newGame"),
 		).toBe(false);
+		Object.defineProperty(document, "startViewTransition", {
+			configurable: true,
+			value: startFn,
+		});
+		const hidden = vi.spyOn(document, "hidden", "get").mockReturnValue(false);
+		let pendingEntry: Promise<void> | undefined;
 		await act(async () => {
-			await controller?.enterFn();
+			pendingEntry = controller?.enterFn();
+			void controller?.enterFn();
+		});
+		expect(probes.acquireFx).toHaveBeenCalledOnce();
+		await act(async () => {
+			await router.navigate({
+				to: "/my/hub",
+			});
+		});
+		expect(probes.closedFn).toHaveBeenCalledOnce();
+		expect(skippedFn).toHaveBeenCalledOnce();
+		await act(async () => {
+			await updateFirstFn();
+			finished.resolve();
+			await pendingEntry;
+		});
+		expect(probes.acquireFx).toHaveBeenCalledOnce();
+		expect(router.state.location.pathname).toBe("/my/hub");
+		await act(async () => {
+			await router.navigate({
+				to: "/my/game/$packageId/settings",
+				params: {
+					packageId: "~exact.game",
+				},
+				search: {
+					newGame: true,
+				},
+			});
+		});
+		expect(controller?.state.kind).toBe("confirm-new");
+		await act(async () => controller?.startFn(true));
+		expect(controller?.state.kind).toBe("welcome");
+		await act(async () => {
+			const entering = controller?.enterFn();
+			void controller?.enterFn();
+			await entering;
 		});
 		expect(controller?.state).toEqual({
 			kind: "playing",
@@ -149,10 +228,15 @@ it("consumes New Game intent and retains one installed session across child rout
 			kind: "playing",
 			resource: retainedResource,
 		});
-		expect(probes.resolveFn).toHaveBeenCalledOnce();
-		expect(probes.acquireFx).toHaveBeenCalledTimes(1);
+		expect(probes.resolveFn).toHaveBeenCalledTimes(2);
+		expect(probes.acquireFx).toHaveBeenCalledTimes(2);
 		expect(probes.acquireFx).toHaveBeenCalledWith("~exact.game", true);
+		hidden.mockRestore();
 	} finally {
 		await act(async () => root.unmount());
+		if (originalTransition === undefined)
+			Reflect.deleteProperty(document, "startViewTransition");
+		else Object.defineProperty(document, "startViewTransition", originalTransition);
+		vi.restoreAllMocks();
 	}
 });

@@ -32,10 +32,5 @@ export const prepareGameEntryFx = Effect.fn("prepareGameEntryFx")(function* (pac
 			resourceTypes.get(reference.resourceUid) === reference.resourceType
 				? urls.getFn(reference.resourceUid)
 				: undefined,
-		...(config.resources.hero === undefined
-			? {}
-			: {
-					hero: urls.getFn(config.resources.hero),
-				}),
 	} satisfies GameEntry;
 });

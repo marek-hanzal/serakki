@@ -11,9 +11,15 @@ import { useGameTranslation } from "~/game-language/ui/useGameTranslation";
 import { GameEntry } from "~/game-onboarding/ui/GameEntry";
 import { GameEngineResourceFx } from "~/installed-game/service/GameEngineResourceFx";
 import { ActionErrorPage } from "~/launcher/ui/ActionErrorPage";
+import { ActionLoadingScreen } from "~/launcher/ui/ActionLoadingScreen";
 import { CriticalGameLifecycleError } from "~/playable-game/error/CriticalGameLifecycleError";
 import { releaseCurrentStudioBoardGameFx } from "~/studio-board/fx/releaseCurrentStudioBoardGameFx";
 import { PrimaryButtonLink } from "~/ui/ui/PrimaryButtonLink";
+
+const EnteringGame = () => {
+	const { translate } = useGameTranslation();
+	return <ActionLoadingScreen label={translate("Loading game…")} />;
+};
 
 const EntryError = ({ error }: { readonly error: unknown }) => {
 	const { translate } = useGameTranslation();
@@ -170,6 +176,7 @@ export const Route = createFileRoute("/desktop/enter-game/$packageId")({
 				<GameEntry
 					key={packageId}
 					packageId={packageId}
+					entering={<EnteringGame />}
 					onEnterFn={enterFn}
 					onReturnFn={returnFn}
 				/>

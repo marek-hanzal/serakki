@@ -1,4 +1,5 @@
 import { match } from "ts-pattern";
+import type { ReactNode } from "react";
 import { ArrowLeft, ArrowRight, Sparkles, House } from "lucide-react";
 import { useGameEntryController } from "~/game-onboarding/ui/useGameEntryController";
 import { TutorialExample } from "~/game-onboarding/ui/TutorialExample";
@@ -13,7 +14,6 @@ import { PrimaryButton } from "~/ui/ui/PrimaryButton";
 import { ResourceMarkdown } from "~/resource-delivery/ui/ResourceMarkdown";
 import { MarkdownResourceImage } from "~/resource-delivery/ui/MarkdownResourceImage";
 import { LoadingScreen } from "~/ui/ui/LoadingScreen";
-import { MediaImage } from "~/resource-delivery/ui/MediaImage";
 import type { GameEntry as PreparedGameEntry } from "~/game-onboarding/type/GameEntry";
 import "./onboarding.css";
 
@@ -21,11 +21,11 @@ const Letter = ({ entry }: { readonly entry: PreparedGameEntry }) => {
 	const { translateGameFn } = useGamePackTranslation();
 	return (
 		<div
-			className="mt-4 flex max-h-[50vh] items-start gap-12 overflow-y-auto pr-2"
+			className="mt-4 max-h-[50vh] overflow-y-auto pr-2"
 			data-ui="SerapackLetter"
 		>
 			<ResourceMarkdown
-				className="min-w-0 flex-1 text-base leading-7"
+				className="text-base leading-7"
 				renderResourceFn={(reference, props) => (
 					<MarkdownResourceImage
 						reference={reference}
@@ -36,23 +36,21 @@ const Letter = ({ entry }: { readonly entry: PreparedGameEntry }) => {
 			>
 				{translateGameFn("introduction", entry.config.meta.introduction ?? "")}
 			</ResourceMarkdown>
-			{entry.hero === undefined ? null : (
-				<MediaImage
-					src={entry.hero}
-					className="sticky top-0 mt-3 size-48 shrink-0 object-contain"
-					draggable={false}
-				/>
-			)}
 		</div>
 	);
 };
 
+interface GameEntryProps extends useGameEntryController.Props {
+	readonly entering?: ReactNode;
+}
+
 /** The host's post-Enter action is the only path from this static welcome to the installed Game. */
-export const GameEntry = (props: useGameEntryController.Props) => {
+export const GameEntry = ({ entering, ...props }: GameEntryProps) => {
 	const { state, previousFn, nextFn, skipFn, returnFn } = useGameEntryController(props);
 	const { translate } = useGameTranslation();
 	if (state.kind === "failed") throw state.error;
-	if (state.kind === "loading")
+	if (state.kind === "entering" && entering !== undefined) return entering;
+	if (state.kind === "loading" || state.kind === "entering")
 		return (
 			<div className="size-full [background:var(--ak-game-entry-background)]">
 				<LoadingScreen delayMs={500} />

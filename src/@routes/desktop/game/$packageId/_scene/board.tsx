@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { PlayableBoard } from "~/game-shell/ui/PlayableBoard";
+import { EnteredGameBoard } from "~/game-onboarding/ui/EnteredGameBoard";
 
 export const Route = createFileRoute("/desktop/game/$packageId/_scene/board")({
-	component: () => <PlayableBoard />,
+	component: () => <EnteredGameBoard />,
 });

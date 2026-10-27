@@ -9,11 +9,11 @@ owns player behavior; [CONFIG.md](../../CONFIG.md) owns authored letter content.
 | Owner | Responsibility |
 | --- | --- |
 | [`GameEntry`](ui/GameEntry.tsx), [`useGameEntryController`](ui/useGameEntryController.ts) | Shared entry presentation, page transitions, one accepted Enter/Skip and exact mounted-entry continuation. |
-| [`prepareGameEntryFx`](fx/prepareGameEntryFx.ts), [`GameEntry`](type/GameEntry.ts) | Scoped static package config, player tutorial preference and optional Hero URL; no selected-game Runtime or save capability. |
+| [`prepareGameEntryFx`](fx/prepareGameEntryFx.ts), [`GameEntry`](type/GameEntry.ts) | Scoped static package config, player tutorial preference and typed letter media resolver; no selected-game Runtime or save capability. |
 | [`TutorialConfig`](constant/TutorialConfig.ts), [`TutorialMedia`](constant/TutorialMedia.ts) | Bundled practice definitions and artwork. Config and Item literals satisfy canonical completed output types, so schema drift fails TypeScript. |
 | [`createTutorialGameFx`](fx/createTutorialGameFx.ts) | Independent scoped engine session, initial world creation and discard-only release for each practice example. |
 | [`TutorialExample`](ui/TutorialExample.tsx), [`TutorialControls`](ui/TutorialControls.tsx) | Real embedded Pixi Boards, ordinary Item details/jobs, default cursors and visible control hints. |
-| [`GameOnboardingPreferences`](service/GameOnboardingPreferences.ts) | Reads tutorial seen state and marks deliberate completion/Skip through the shared preferences owner. |
+| [`EnteredGameBoard`](ui/EnteredGameBoard.tsx), [`GameOnboardingPreferences`](service/GameOnboardingPreferences.ts) | Acknowledges tutorial seen through shared preferences only when the installed player's real Pixi Board is ready. |
 
 The desktop [`enter-game` route](../@routes/desktop/enter-game/$packageId.tsx)
 releases Studio Board ownership before mounting entry; Enter navigates to the
@@ -31,6 +31,13 @@ it paused behind the letter. Installed bootstrap and finalization remain with
   prepared config index; application copy uses the existing `game-language` lookup.
   The letter borrows `resource-delivery/ResourceMarkdown` and its typed visual
   resolver; missing decorative resources do not reject entry or acquire a Game.
+- **Behavior:** `transitionGameEntryFx` owns only a synchronous presentation commit
+  and its native View Transition; it waits for an active transition and retires a
+  delayed update on interruption. Installed acquisition remains outside the native
+  update callback. `serakki-entry` captures the existing desktop/account layout as
+  one composition; `serakki-tutorial` retains page-level animation. Accepted Enter
+  first fades to the host's existing pending surface, then invokes the host outside
+  the native callback; Router's later pending publication does not animate itself.
 - **Behavior:** practice borrows `game-session`, `game-start`, `playable-game`,
   `game-shell` and `game-scene`. Every example has its own Runtime and owns no
   installed singleton or save writer. Page change, reset, Skip and departure retire
@@ -40,8 +47,11 @@ it paused behind the letter. Installed bootstrap and finalization remain with
   `StartSchema.Type` check authored practice literals. Runtime parsing is not their
   type admission boundary.
 - **Behavior:** `application-settings/createPreferencesFx` owns the persisted
-  `tutorialSeen` field and existing write/shutdown policy. Completion or Skip marks
-  it; merely opening entry does not. Native editions share it within the same
+  `tutorialSeen` field and existing write/shutdown policy. `EnteredGameBoard`
+  acknowledges it only after the real installed Board becomes ready; tutorial
+  pages, Skip, the letter, failed loading and departure before readiness do not.
+  A failed preference receipt is diagnosed without invalidating the playable Game.
+  Native editions share it within the same
   system/Steam player preferences, while hosted uses its account preferences.
   There is no added cross-host synchronization.
 

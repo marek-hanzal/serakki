@@ -2,7 +2,7 @@ import { GameMenu } from "~/game-menu/ui/GameMenu";
 import { usePackageGameEngine } from "~/game-presentation/ui/usePackageGameEngine";
 import { useContext } from "react";
 import { GameShell } from "~/game-shell/ui/GameShell";
-import { PlayableBoard } from "~/game-shell/ui/PlayableBoard";
+import { EnteredGameBoard } from "~/game-onboarding/ui/EnteredGameBoard";
 import { PlayableGameResources } from "~/game-shell/ui/PlayableGameResources";
 import { HostedGameNavigationContext } from "~/cloud-game/ui/HostedGameNavigationContext";
 import { useHostedBoardPlayback } from "~/cloud-game/ui/useHostedBoardPlayback";
@@ -21,7 +21,7 @@ export const HostedGameBoard = () => {
 					/>
 				}
 			>
-				<PlayableBoard />
+				<EnteredGameBoard />
 			</GameShell>
 		</PlayableGameResources>
 	);

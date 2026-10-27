@@ -6,7 +6,6 @@ import type { readMarkdownResourceFn } from "~/game-config-resource/fn/readMarkd
 export interface GameEntry {
 	readonly config: GameConfig;
 	readonly tutorialSeen: boolean;
-	readonly hero?: MediaUrl;
 	readonly resolveResourceFn: (
 		reference: readMarkdownResourceFn.Reference,
 	) => MediaUrl | undefined;

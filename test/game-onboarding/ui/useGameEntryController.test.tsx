@@ -37,6 +37,53 @@ vi.mock("~/application-runtime/service/RendererRuntime", () => ({
 	},
 }));
 Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
+const originalStartViewTransition = Object.getOwnPropertyDescriptor(
+	document,
+	"startViewTransition",
+);
+
+const holdFirstTransitionFn = () => {
+	const finished = Promise.withResolvers<void>();
+	const updated = Promise.withResolvers<void>();
+	const skippedFn = vi.fn();
+	let updateFirstFn = async () => {};
+	let first = true;
+	const startFn: Document["startViewTransition"] = (options) => {
+		const updateFn = typeof options === "function" ? options : options?.update;
+		if (first) {
+			first = false;
+			updateFirstFn = async () => {
+				await updateFn?.();
+				updated.resolve();
+			};
+			return {
+				finished: finished.promise,
+				ready: updated.promise,
+				updateCallbackDone: updated.promise,
+				skipTransition: skippedFn,
+				types: new Set<string>(),
+			} satisfies ViewTransition;
+		}
+		const completion = Promise.resolve().then(() => updateFn?.());
+		return {
+			finished: completion,
+			ready: completion,
+			updateCallbackDone: completion,
+			skipTransition: () => {},
+			types: new Set<string>(),
+		} satisfies ViewTransition;
+	};
+	Object.defineProperty(document, "startViewTransition", {
+		configurable: true,
+		value: startFn,
+	});
+	vi.spyOn(document, "hidden", "get").mockReturnValue(false);
+	return {
+		updateFn: () => updateFirstFn(),
+		finishFn: () => finished.resolve(),
+		skippedFn,
+	};
+};
 
 const entryFn = (tutorialSeen: boolean, introduction = "An authored letter."): GameEntry => ({
 	tutorialSeen,
@@ -100,9 +147,15 @@ beforeEach(() => {
 	probes.markSeenFn.mockReset();
 	probes.prepareFx.mockReset().mockImplementation(() => Effect.succeed(entryFn(probes.seen)));
 });
-afterEach(() => act(async () => root.unmount()));
+afterEach(async () => {
+	await act(async () => root.unmount());
+	if (originalStartViewTransition === undefined)
+		Reflect.deleteProperty(document, "startViewTransition");
+	else Object.defineProperty(document, "startViewTransition", originalStartViewTransition);
+	vi.restoreAllMocks();
+});
 
-it("keeps the actual Game unopened, remembers only Skip, and still shows the letter on reentry", async () => {
+it("keeps tutorial completion uncommitted through Skip, the letter and Main Menu", async () => {
 	const enterFn = vi.fn(async () => {});
 	const leaving = Promise.withResolvers<void>();
 	const returnFn = vi.fn(() => leaving.promise);
@@ -130,14 +183,19 @@ it("keeps the actual Game unopened, remembers only Skip, and still shows the let
 	expect(probes.seen).toBe(false);
 	await renderFn("pack", enterFn);
 	await act(async () => controllerFn().skipFn());
-	expect(probes.markSeenFn).toHaveBeenCalledOnce();
+	expect(probes.markSeenFn).not.toHaveBeenCalled();
 	expect(readyFn().page).toBe("letter");
 	expect(enterFn).not.toHaveBeenCalled();
+	await act(async () => controllerFn().returnFn());
 	await act(async () => root.render(null));
 	await renderFn("another-pack", enterFn);
-	expect(readyFn().page).toBe("letter");
+	expect(readyFn().page).toBe(0);
 	expect(enterFn).not.toHaveBeenCalled();
-	expect(probes.markSeenFn).toHaveBeenCalledOnce();
+	expect(probes.markSeenFn).not.toHaveBeenCalled();
+	probes.seen = true;
+	await act(async () => root.render(null));
+	await renderFn("pack", enterFn);
+	expect(readyFn().page).toBe("letter");
 });
 
 it("admits one Enter from same-turn callbacks and keeps admission closed until its host settles", async () => {
@@ -146,18 +204,36 @@ it("admits one Enter from same-turn callbacks and keeps admission closed until i
 	const enterFn = vi.fn(() => entering.promise);
 	const returnFn = vi.fn(async () => {});
 	await renderFn("pack", enterFn, returnFn);
+	const transition = holdFirstTransitionFn();
 	const beforeEnter = controllerFn();
 	await act(async () => {
 		beforeEnter.nextFn();
 		beforeEnter.nextFn();
 		beforeEnter.returnFn();
 	});
-	expect(enterFn).toHaveBeenCalledOnce();
+	expect(enterFn).not.toHaveBeenCalled();
 	expect(returnFn).not.toHaveBeenCalled();
 	expect(readyFn().pending).toBe(true);
 	expect(probes.markSeenFn).not.toHaveBeenCalled();
+	await act(async () => transition.updateFn());
+	expect(controllerFn().state.kind).toBe("entering");
+	expect(enterFn).not.toHaveBeenCalled();
+	await act(async () => transition.finishFn());
+	expect(enterFn).toHaveBeenCalledOnce();
 	await act(async () => entering.resolve());
 	await act(async () => controllerFn().nextFn());
+	expect(enterFn).toHaveBeenCalledOnce();
+	await renderFn("departing", enterFn);
+	const retiredTransition = holdFirstTransitionFn();
+	await act(async () => controllerFn().nextFn());
+	await renderFn("successor", enterFn);
+	const successor = readyFn();
+	expect(retiredTransition.skippedFn).toHaveBeenCalledOnce();
+	await act(async () => {
+		await retiredTransition.updateFn();
+		retiredTransition.finishFn();
+	});
+	expect(readyFn()).toBe(successor);
 	expect(enterFn).toHaveBeenCalledOnce();
 });
 
@@ -173,12 +249,17 @@ it("completes the last practice page before entering a pack without an authored 
 	expect(probes.markSeenFn).not.toHaveBeenCalled();
 	await act(async () => controllerFn().nextFn());
 	expect(enterFn).toHaveBeenCalledOnce();
-	expect(probes.markSeenFn).toHaveBeenCalledOnce();
+	expect(probes.markSeenFn).not.toHaveBeenCalled();
+	await act(async () => root.render(null));
+	await renderFn("pack", enterFn);
+	expect(readyFn().page).toBe(0);
+	expect(enterFn).toHaveBeenCalledOnce();
+	probes.seen = true;
 	await act(async () => root.render(null));
 	await renderFn("pack", enterFn);
 	expect(enterFn).toHaveBeenCalledTimes(2);
 	expect(controllerFn().state.kind).toBe("loading");
-	expect(probes.markSeenFn).toHaveBeenCalledOnce();
+	expect(probes.markSeenFn).not.toHaveBeenCalled();
 });
 
 it.each([
@@ -189,6 +270,7 @@ it.each([
 	async (outcome) => {
 		const preparation = Deferred.makeUnsafe<GameEntry, unknown>();
 		const releasedFn = vi.fn();
+		const transition = outcome === "success" ? holdFirstTransitionFn() : undefined;
 		const consoleError = vi.spyOn(console, "error").mockImplementation(() => {});
 		probes.prepareFx.mockImplementationOnce(() =>
 			Effect.gen(function* () {
@@ -201,19 +283,28 @@ it.each([
 		try {
 			await renderFn("old", oldEnterFn);
 			expect(controllerFn().state.kind).toBe("loading");
+			if (transition !== undefined) {
+				await act(async () => {
+					Effect.runSync(Deferred.succeed(preparation, entryFn(true)));
+				});
+				expect(controllerFn().state.kind).toBe("loading");
+			}
 			if (outcome === "failure") await act(async () => root.render(null));
 			await renderFn("current", currentEnterFn);
 			const successor = readyFn();
-			expect(releasedFn).not.toHaveBeenCalled();
+			expect(releasedFn).toHaveBeenCalledTimes(transition === undefined ? 0 : 1);
 			await act(async () => {
-				Effect.runSync(
-					Deferred.done(
-						preparation,
-						outcome === "success"
-							? Exit.succeed(entryFn(true))
-							: Exit.fail(new Error("Retired preparation failed.")),
-					),
-				);
+				if (transition !== undefined) {
+					expect(transition.skippedFn).toHaveBeenCalledOnce();
+					await transition.updateFn();
+					transition.finishFn();
+				} else
+					Effect.runSync(
+						Deferred.done(
+							preparation,
+							Exit.fail(new Error("Retired preparation failed.")),
+						),
+					);
 			});
 			expect(releasedFn).toHaveBeenCalledOnce();
 			expect(readyFn()).toBe(successor);

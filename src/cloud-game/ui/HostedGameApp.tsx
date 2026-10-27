@@ -116,6 +116,7 @@ const HostedGameSession = (props: useHostedGameController.Props & GameDocumentNa
 				>
 					<GameEntry
 						packageId={props.packageId}
+						entering={<LoadingScreen delayMs={1_000} />}
 						onEnterFn={controller.enterFn}
 						onReturnFn={controller.returnToMyFn}
 					/>
