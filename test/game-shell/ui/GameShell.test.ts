@@ -58,16 +58,13 @@ const ItemDetailProbe = ({
 	readonly onControl: (control: ItemDetailControl | undefined) => void;
 }) => {
 	const control = useItemDetailControl();
-	useLayoutEffect(
-		() => {
-			onControl(control);
-			return () => onControl(undefined);
-		},
-		[
-			control,
-			onControl,
-		],
-	);
+	useLayoutEffect(() => {
+		onControl(control);
+		return () => onControl(undefined);
+	}, [
+		control,
+		onControl,
+	]);
 	return null;
 };
 

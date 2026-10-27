@@ -90,7 +90,9 @@ const GameShellLayers = ({
 					gameMenu={gameMenu}
 				>
 					<PixiGameProvider>
-						<GameTileScene routePresentation={routePresentation}>{children}</GameTileScene>
+						<GameTileScene routePresentation={routePresentation}>
+							{children}
+						</GameTileScene>
 						<ItemDetailModal />
 					</PixiGameProvider>
 				</ItemDetailProvider>
