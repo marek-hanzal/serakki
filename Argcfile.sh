@@ -978,194 +978,23 @@ preview-cli() {
 	node "$cli" "$@"
 }
 
-# @cmd Prepare current Mini content and open the local Steam shot recorder server
-# @flag --build-only Verify the recorder bundle without starting its server
-steam-capture() {
-	build-cli
-	node .out/cli/serakki.mjs game build game/serakki-mini --silent
-	if [[ "${argc_build_only:-0}" == 1 ]]; then
-		vite build --config .steam/serakki-mini/capture/vite.config.ts
-	else
-		vite --config .steam/serakki-mini/capture/vite.config.ts
+# @cmd Run a repository tool with the configured TypeScript runtime
+# @arg entrypoint! Tool entrypoint
+# @arg arguments~ Arguments passed to the tool
+tool() {
+	tsx "$@"
+}
+
+# @cmd Start Serakki Press, list scenes or play one
+# @arg arguments~ start | list | play <scene> [--port <PORT>]
+press() {
+	if [[ "${1:-}" == -- ]]; then shift; fi
+	if [[ "${1:-}" == start ]]; then
+		if [[ $# != 1 ]]; then echo 'Usage: argc press start' >&2; return 2; fi
+		argc dev --control --project game/serakki-press
+		return $?
 	fi
-}
-
-# @cmd Open the prepared Mini gallery Preview with isolated local saves and Studio data
-steam-preview() {
-	local application='.out/preview/macos/game/mac-arm64/Serakki Preview.app/Contents/MacOS/Serakki'
-	if [[ ! -x "$application" ]]; then
-		echo 'Build the current Mac Preview with Mini first.' >&2
-		return 1
-	fi
-	"$application" --data "$PWD/.out/steam-mini/native-data" --port 32310 --serakki-parallel-preview
-}
-
-# @cmd Prepare native Mini gallery saves from the currently open MCP Board
-steam-gallery() {
-	tsx .steam/serakki-mini/capture/gallery.ts
-}
-
-# @cmd Frame the selected native Game screenshots at 16:9 for the Steam gallery
-steam-gallery-export() {
-	local shot index=0 filename expected actual donor_y filter
-	local framing='crop=trunc(iw/16)*16:trunc(iw/16)*9,scale=2560:1440:flags=lanczos'
-	local -a shots=(03-colour-galleries 09-haunted-castle 10-royal-nursery 06-shrine-garden 04-observatory 05-mirror-archive 08-clock-archive 01-clearing)
-	for shot in "${shots[@]}"; do
-		[[ -f ".out/steam-mini/gallery/raw/$shot.jpg" ]] || { echo "Missing native capture: $shot" >&2; return 1; }
-		# The two cursor repairs belong to these exact captures, never a future scene.
-		expected=''
-		case "$shot" in
-			03-colour-galleries) expected=f5921d6e9411b1895df14045f7867337c68080504426ab4d31fab1acff64395c ;;
-			05-mirror-archive) expected=d79be5b2b11fab43851db5c8e5a3f4369219387f564573db26a24a77b6bbd91f ;;
-		esac
-		if [[ -n "$expected" ]]; then
-			actual=$(shasum -a 256 ".out/steam-mini/gallery/raw/$shot.jpg") || return $?
-			[[ "${actual%% *}" == "$expected" ]] || { echo "Reinspect cursor repair for changed capture: $shot" >&2; return 1; }
-		fi
-	done
-	mkdir -p .steam/serakki-mini/assets/screenshots || return $?
-	for shot in "${shots[@]}"; do
-		index=$((index + 1))
-		printf -v filename '%02d-%s.jpg' "$index" "${shot#*-}"
-		donor_y=''
-		case "$shot" in
-			03-colour-galleries) donor_y=246 ;;
-			05-mirror-archive) donor_y=370 ;;
-		esac
-		filter="[0:v]${framing}[gallery]"
-		if [[ -n "$donor_y" ]]; then
-			# Copy a clean, identical-colour tile interior over cursor and halo only.
-			filter="[0:v]split[board][donor];[donor]crop=256:256:1600:${donor_y}[patch];[board][patch]overlay=1600:956:format=auto,${framing}[gallery]"
-		fi
-		ffmpeg -hide_banner -loglevel error -y -i ".out/steam-mini/gallery/raw/$shot.jpg" \
-			-filter_complex "$filter" -map '[gallery]' \
-			-frames:v 1 -q:v 2 ".steam/serakki-mini/assets/screenshots/$filename" || return $?
-	done
-}
-
-# @cmd Typecheck the non-shipping Steam capture tool and its exact imports
-steam-capture-check() {
-	tsc --project .steam/serakki-mini/capture/tsconfig.json --noUnusedLocals --noUnusedParameters
-}
-
-# @cmd Export one verified chapter of the Mini magpie sequence
-# @arg recording! Raw WebM chapter produced by steam-capture
-steam-export() {
-	local output=.steam/serakki-mini/assets details part background prefix duration fade clip_start cut_start cut_end dissolve_start
-	details=$(node --input-type=module - "$argc_recording" <<'NODE'
-import { readFileSync } from 'node:fs';
-import { createHash } from 'node:crypto';
-const path = process.argv[2];
-if (!path.endsWith('.webm')) throw new Error('Select the raw WebM recording.');
-const proof = JSON.parse(readFileSync(path.replace(/\.webm$/, '.json'), 'utf8'));
-const hash = createHash('sha256').update(readFileSync(path)).digest('hex');
-if (proof.stock !== undefined || proof.verified !== true || proof.masterHash !== hash || proof.cursor !== true || ![1, 2, 3].includes(proof.part) || !/^#[0-9a-f]{6}$/.test(proof.background ?? '')) throw new Error('Recording has no matching verified About chapter and cursor proof.');
-let start = 0, cutStart = 0, cutEnd = 0, dissolveStart = 0;
-if (proof.aboutVersion === 2 && proof.part === 3) {
-  const marker = (type) => proof.events.find((event) => event.type === type)?.atMs / 1000;
-  start = marker('about-story-start');
-  cutStart = marker('about-wait-cut-start');
-  cutEnd = marker('about-wait-cut-end');
-  if (![start,cutStart,cutEnd].every(Number.isFinite) || start < 0 || cutStart < start + 1 || cutEnd <= cutStart) throw new Error('Missing About v02 editorial markers.');
-  dissolveStart = cutStart - start - 0.25;
-}
-console.log([proof.part,proof.background.slice(1),start,cutStart,cutEnd,dissolveStart].join(':'));
-NODE
-	) || return $?
-	IFS=: read -r part background clip_start cut_start cut_end dissolve_start <<< "$details"
-	case "$part" in
-		1) prefix=magpie-01-stick; duration=6; fade=5.65 ;;
-		2) prefix=magpie-02-fire; duration=6; fade=5.65 ;;
-		3) prefix=magpie-03-apple; duration=12; fade=11.65 ;;
-	esac
-	mkdir -p "$output"
-	if [[ "$cut_end" != 0 ]]; then
-		ffmpeg -y -i "$argc_recording" -f lavfi -i anullsrc=channel_layout=stereo:sample_rate=48000 \
-			-filter_complex "[0:v]fps=30,settb=AVTB,format=yuv420p,split[head][tail];[head]trim=start=$clip_start:end=$cut_start,setpts=PTS-STARTPTS[a];[tail]trim=start=$cut_end,setpts=PTS-STARTPTS[b];[a][b]xfade=transition=fade:duration=0.25:offset=$dissolve_start,format=yuv420p[edited]" \
-			-map '[edited]' -map 1:a -c:v libx264 -crf 18 -preset medium -c:a aac -b:a 192k -shortest -movflags +faststart "$output/$prefix.en.mp4" || return $?
-	else
-		ffmpeg -y -i "$argc_recording" -f lavfi -i anullsrc=channel_layout=stereo:sample_rate=48000 \
-			-vf 'scale=1920:1080:flags=lanczos,fps=30,format=yuv420p' -c:v libx264 -crf 18 -preset medium \
-			-c:a aac -b:a 192k -shortest -movflags +faststart "$output/$prefix.en.mp4" || return $?
-	fi
-	ffmpeg -y -i "$output/$prefix.en.mp4" -t "$duration" \
-		-vf "scale=1170:658:flags=lanczos,fps=30,format=yuv420p,tpad=stop_mode=clone:stop_duration=3,fade=t=in:st=0:d=0.2:color=0x$background,fade=t=out:st=$fade:d=0.35:color=0x$background,format=yuv420p" \
-		-c:v libx264 -crf 19 -preset medium -an -movflags +faststart "$output/$prefix.mp4" || return $?
-	ffmpeg -y -i "$output/$prefix.mp4" \
-		-vf 'fps=15,scale=780:-1:flags=lanczos,split[a][b];[a]palettegen=stats_mode=diff[p];[b][p]paletteuse=dither=sierra2_4a' \
-		-loop 0 "$output/$prefix.gif" || return $?
-	ffmpeg -y -ss 4 -i "$output/$prefix.en.mp4" -frames:v 1 "$output/$prefix.png"
-}
-
-# @cmd Export one verified trailer stock shot without changing About-page assets
-# @arg recording! Raw WebM shot produced by steam-capture
-steam-stock-export() {
-	local prefix output=.steam/serakki-mini/assets/trailer
-	prefix=$(node --input-type=module - "$argc_recording" <<'NODE'
-import { readFileSync } from 'node:fs';
-import { createHash } from 'node:crypto';
-const path = process.argv[2];
-if (!path.endsWith('.webm')) throw new Error('Select a raw WebM recording.');
-const proof = JSON.parse(readFileSync(path.replace(/\.webm$/, '.json'), 'utf8'));
-const hash = createHash('sha256').update(readFileSync(path)).digest('hex');
-if (proof.verified !== true || proof.masterHash !== hash || proof.cursor !== true || !/^\d{2}-[a-z-]+$/.test(proof.stock ?? '') || !proof.checkpoints?.length) throw new Error('Stock shot has no matching verified checkpoints and master hash.');
-console.log(proof.stock);
-NODE
-	) || return $?
-	mkdir -p "$output" || return $?
-	ffmpeg -hide_banner -loglevel error -y -i "$argc_recording" \
-		-vf 'fps=30,format=yuv420p' -c:v libx264 -crf 17 -preset medium -an \
-		-movflags +faststart "$output/$prefix.mp4" || return $?
-	ffmpeg -hide_banner -loglevel error -y -sseof -1 -i "$output/$prefix.mp4" \
-		-frames:v 1 "$output/$prefix.jpg"
-}
-
-# @cmd Export the latest verified take per trailer shot and rebuild its local review gallery
-steam-stock-review() {
-	node --input-type=module <<'NODE'
-import { readFileSync, readdirSync, writeFileSync, mkdirSync } from 'node:fs';
-import { createHash } from 'node:crypto';
-import { execFileSync } from 'node:child_process';
-const directory = '.out/steam-mini/recordings';
-const output = '.steam/serakki-mini/assets/trailer';
-const selected = new Map();
-for (const name of readdirSync(directory).filter(name => /^take-\d+\.json$/.test(name)).sort()) {
-  const proof = JSON.parse(readFileSync(`${directory}/${name}`, 'utf8'));
-  if (proof.stock && proof.verified) selected.set(proof.stock, { proof, recording: `${directory}/${name.replace(/\.json$/, '.webm')}` });
-}
-if (selected.size === 0) throw new Error('No verified stock takes.');
-mkdirSync(output, { recursive: true });
-const selectedShots = [...selected.values()].sort((a, b) => a.proof.stock.localeCompare(b.proof.stock));
-for (const shot of selectedShots) {
-  execFileSync('argc', ['steam-stock-export', shot.recording], { stdio: 'inherit' });
-  const video = `${output}/${shot.proof.stock}.mp4`;
-  shot.duration = Number(execFileSync('ffprobe', ['-v', 'error', '-show_entries', 'format=duration', '-of', 'default=nw=1:nk=1', video], { encoding: 'utf8' }).trim());
-  shot.exportHash = createHash('sha256').update(readFileSync(video)).digest('hex');
-}
-mkdirSync('.out/steam-mini/stock', { recursive: true });
-writeFileSync('.out/steam-mini/stock/selected.json', JSON.stringify(selectedShots, null, 2) + '\n');
-const escape = text => String(text).replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char]);
-const cards = selectedShots.map(({ proof, duration }) => `<article><h2>${escape(proof.stock)} · ${duration.toFixed(1)} s</h2><p>${escape(proof.title)}</p><video controls loop preload="none" poster="${proof.stock}.jpg" src="${proof.stock}.mp4"></video><p>${proof.checkpoints.length} verified gameplay checkpoints · <a href="${proof.stock}.mp4">1080p master</a></p></article>`).join('\n');
-writeFileSync(`${output}/index.html`, `<!doctype html><html lang="en"><meta charset="utf-8"><title>Serakki Mini — trailer shot bank</title><style>body{margin:0;padding:40px;background:#1c1223;color:#f7f0e4;font:17px/1.5 system-ui}h1{font-size:42px;margin:0}h2{font-size:20px;margin:0}a{color:#f05bb8}main{display:grid;grid-template-columns:1fr 1fr;gap:32px;margin-top:32px}article{padding:20px;background:#271c2f;border-radius:14px}video{display:block;width:100%;aspect-ratio:16/9;background:#1c1428}p{color:#c9b9c9;margin:8px 0 14px}</style><h1>What if…?</h1><p>Serakki Mini · ${selectedShots.length} real gameplay source shots · silent, staged, repeatable · not a finished trailer</p><p>Close-ups and camera reveals over the actual Mini renderer. Each shot starts independently. The existing apple/magpie About sequence is excluded.</p><main>${cards}</main></html>`);
-console.log(`Prepared ${selectedShots.length} shots: ${output}/index.html`);
-NODE
-}
-
-# @cmd Render the current local Mini trailer cut from its reusable editorial timeline
-# @arg timeline Editorial JSON (defaults to .steam/serakki-mini/capture/intro-v05.json)
-steam-trailer() {
-	tsx .steam/serakki-mini/capture/montage.ts "${argc_timeline:-.steam/serakki-mini/capture/intro-v05.json}"
-}
-
-# @cmd Mix selected Serakki music and synchronized SFX over the unchanged Mini trailer picture
-# @arg mix Audio JSON (defaults to .steam/serakki-mini/capture/intro-v05-audio.json)
-steam-trailer-audio() {
-	tsx .steam/serakki-mini/capture/audio.ts "${argc_mix:-.steam/serakki-mini/capture/intro-v05-audio.json}"
-}
-
-# @cmd Export the selected layered Mini Store/Library artwork and native icons for local review
-steam-graphics() {
-	tsx .steam/serakki-mini/capture/capsules.ts
+	tsx game/serakki-press/production/press.ts "$@"
 }
 
 package_docker() (

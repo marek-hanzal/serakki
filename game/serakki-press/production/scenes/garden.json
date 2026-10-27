@@ -1,0 +1,72 @@
+{
+	"template": "press-garden-magpie-shower",
+	"space": 41,
+	"durationMs": 7000,
+	"camera": [
+		{
+			"atMs": 0,
+			"pose": {
+				"kind": "pose",
+				"x": 0.44,
+				"y": 0.55,
+				"zoom": 0.17
+			}
+		},
+		{
+			"atMs": 7000,
+			"pose": {
+				"kind": "pose",
+				"x": 0.62,
+				"y": 0.43,
+				"zoom": 0.25
+			}
+		}
+	],
+	"pointer": [
+		{
+			"atMs": 0,
+			"x": 6.3,
+			"y": 5.1
+		},
+		{
+			"atMs": 700,
+			"x": 7.5,
+			"y": 3.5
+		},
+		{
+			"atMs": 1100,
+			"x": 7.5,
+			"y": 3.5
+		},
+		{
+			"atMs": 2100,
+			"x": 8.5,
+			"y": 3.5
+		},
+		{
+			"atMs": 2500,
+			"x": 8.5,
+			"y": 3.5
+		},
+		{
+			"atMs": 3700,
+			"x": 8.9,
+			"y": 4.4
+		},
+		{
+			"atMs": 7000,
+			"x": 8.9,
+			"y": 4.4
+		}
+	],
+	"buttons": [
+		{
+			"atMs": 900,
+			"down": true
+		},
+		{
+			"atMs": 2350,
+			"down": false
+		}
+	]
+}

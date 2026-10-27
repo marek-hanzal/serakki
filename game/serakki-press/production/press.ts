@@ -1,0 +1,502 @@
+import { createHash } from "node:crypto";
+import { readdir, readFile } from "node:fs/promises";
+import { dirname, join, resolve } from "node:path";
+import { parseArgs } from "node:util";
+import { setTimeout as delayFn } from "node:timers/promises";
+import { z } from "zod";
+import { ProjectSchema } from "~/game-config-source/schema/ProjectSchema";
+import { readMainLayoutFn } from "~/game-scene/fn/readMainLayoutFn";
+import { CameraCommandSchema } from "~/game-scene/schema/CameraCommandSchema";
+import { CameraEvent } from "~/game-scene/constant/CameraEvent";
+import { IdSchema } from "~/game-value/schema/IdSchema";
+import { samplePointerFn } from "./motion";
+
+const PoseSchema = CameraCommandSchema.transform((command, context) => {
+	if (command.kind === "pose") return command;
+	context.addIssue({
+		code: "custom",
+		message: "Camera keyframes require an absolute pose.",
+	});
+	return z.NEVER;
+});
+const SceneSchema = z.strictObject({
+	template: IdSchema,
+	space: z.int().nonnegative(),
+	durationMs: z.number().positive().max(60_000),
+	camera: z
+		.array(
+			z.strictObject({
+				atMs: z.number().nonnegative(),
+				pose: PoseSchema,
+			}),
+		)
+		.min(2),
+	pointer: z
+		.array(
+			z.strictObject({
+				atMs: z.number().nonnegative(),
+				x: z.number(),
+				y: z.number(),
+			}),
+		)
+		.min(2),
+	buttons: z.array(
+		z.strictObject({
+			atMs: z.number().nonnegative(),
+			down: z.boolean(),
+		}),
+	),
+});
+const { values, positionals } = parseArgs({
+	allowPositionals: true,
+	options: {
+		help: {
+			type: "boolean",
+			short: "h",
+		},
+		port: {
+			type: "string",
+			default: "9222",
+		},
+	},
+});
+const usage = `Usage:
+  argc press start
+  argc press list
+  argc press play <scene> [--port <Chromium control port>]`;
+if (values.help || positionals.length === 0 || positionals[0] === "help") {
+	console.log(usage);
+	process.exit(0);
+}
+const [command, sceneName] = positionals;
+if (
+	!(
+		(command === "list" && positionals.length === 1) ||
+		(command === "play" && positionals.length === 2)
+	)
+) {
+	console.error(usage);
+	process.exit(2);
+}
+const sceneDirectory = resolve(dirname(import.meta.filename), "scenes");
+const names = (
+	await readdir(sceneDirectory, {
+		withFileTypes: true,
+	})
+)
+	.filter((entry) => entry.isFile() && /^[a-z0-9]+(?:-[a-z0-9]+)*\.json$/.test(entry.name))
+	.map((entry) => entry.name.slice(0, -5))
+	.sort();
+if (command === "list") {
+	console.log(names.length ? names.join("\n") : "No playable scenes.");
+	process.exit(0);
+}
+if (!sceneName || !names.includes(sceneName)) {
+	console.error(`Unknown scene: ${sceneName}. Run argc press list for available names.`);
+	process.exit(2);
+}
+const sceneBytes = await readFile(join(sceneDirectory, `${sceneName}.json`));
+const scene = SceneSchema.parse(JSON.parse(sceneBytes.toString()));
+const seed = createHash("sha256").update(sceneBytes).digest().readUInt32LE();
+const project = ProjectSchema.parse(
+	JSON.parse(await readFile(resolve(dirname(import.meta.filename), "../project.json"), "utf8")),
+);
+const template = project.config.templates?.find((entry) => entry.uid === scene.template);
+if (!template) throw new Error("The scene Template is absent from Serakki Press.");
+const layout = readMainLayoutFn({
+	boardWidth: template.width,
+	boardHeight: template.height,
+});
+for (const track of [
+	scene.camera,
+	scene.pointer,
+	scene.buttons,
+]) {
+	if (
+		track.some(
+			(entry, index) =>
+				entry.atMs > scene.durationMs ||
+				(index > 0 && entry.atMs <= track[index - 1]!.atMs),
+		)
+	)
+		throw new Error("Scene tracks must be strictly ordered within the scene duration.");
+}
+for (const track of [
+	scene.camera,
+	scene.pointer,
+]) {
+	if (track[0]!.atMs !== 0 || track.at(-1)!.atMs !== scene.durationMs)
+		throw new Error("Camera and pointer tracks must cover the whole scene.");
+}
+if (
+	scene.buttons.length % 2 !== 0 ||
+	scene.buttons.some((event, index) => event.down !== (index % 2 === 0))
+)
+	throw new Error("Mouse events must alternate down/up and finish released.");
+
+const segmentFn = <
+	T extends {
+		atMs: number;
+	},
+>(
+	track: readonly T[],
+	time: number,
+) => {
+	const index = track.findIndex((entry) => entry.atMs >= time);
+	const to = track[index < 0 ? track.length - 1 : index]!;
+	const from = track[Math.max(0, index < 0 ? track.length - 1 : index - 1)]!;
+	const raw = from === to ? 1 : (time - from.atMs) / (to.atMs - from.atMs);
+	return {
+		from,
+		to,
+		blend: raw * raw * (3 - 2 * raw),
+	};
+};
+const lerpFn = (from: number, to: number, blend: number) => from + (to - from) * blend;
+const pointerTrack = [
+	...scene.pointer,
+	...scene.buttons
+		.filter((event) => !scene.pointer.some((point) => point.atMs === event.atMs))
+		.map((event) => {
+			const { from, to, blend } = segmentFn(scene.pointer, event.atMs);
+			return {
+				atMs: event.atMs,
+				x: lerpFn(from.x, to.x, blend),
+				y: lerpFn(from.y, to.y, blend),
+			};
+		}),
+].sort((a, b) => a.atMs - b.atMs);
+const port = z.coerce.number().int().min(1).max(65535).parse(values.port);
+const targets = z
+	.array(
+		z.object({
+			type: z.string(),
+			url: z.string(),
+			webSocketDebuggerUrl: z.string().optional(),
+		}),
+	)
+	.parse(
+		await (
+			await fetch(`http://127.0.0.1:${port}/json/list`, {
+				signal: AbortSignal.timeout(8000),
+			})
+		).json(),
+	);
+const candidates = targets.filter((target) => {
+	if (target.type !== "page" || !URL.canParse(target.url)) return false;
+	const url = new URL(target.url);
+	return (
+		url.protocol === "http:" &&
+		url.hostname === "127.0.0.1" &&
+		url.pathname === "/desktop/game/serakki-press/board"
+	);
+});
+if (candidates.length !== 1 || !candidates[0]!.webSocketDebuggerUrl)
+	throw new Error(
+		"Run one Serakki instance with --control and open its prepared Serakki Press Game Board.",
+	);
+const socket = new WebSocket(candidates[0]!.webSocketDebuggerUrl!);
+const pending = new Map<
+	number,
+	{
+		resolveFn: (value: unknown) => void;
+		rejectFn: (error: Error) => void;
+		timer: ReturnType<typeof setTimeout>;
+	}
+>();
+let sequence = 0;
+await new Promise<void>((resolveFn, rejectFn) => {
+	const timeout = setTimeout(() => {
+		socket.close();
+		rejectFn(new Error("Renderer connection timed out."));
+	}, 8000);
+	socket.addEventListener(
+		"open",
+		() => {
+			clearTimeout(timeout);
+			resolveFn();
+		},
+		{
+			once: true,
+		},
+	);
+	socket.addEventListener(
+		"error",
+		() => {
+			clearTimeout(timeout);
+			rejectFn(new Error("Could not connect to Serakki."));
+		},
+		{
+			once: true,
+		},
+	);
+});
+const rejectPendingFn = () => {
+	for (const request of pending.values()) {
+		clearTimeout(request.timer);
+		request.rejectFn(new Error("Renderer connection closed."));
+	}
+	pending.clear();
+};
+socket.addEventListener("close", rejectPendingFn);
+socket.addEventListener("message", (message) => {
+	const reply = z
+		.object({
+			id: z.number().optional(),
+			result: z.unknown().optional(),
+			error: z
+				.object({
+					message: z.string(),
+				})
+				.optional(),
+		})
+		.parse(JSON.parse(String(message.data)));
+	if (reply.id === undefined) return;
+	const request = pending.get(reply.id);
+	if (!request) return;
+	pending.delete(reply.id);
+	clearTimeout(request.timer);
+	if (reply.error) request.rejectFn(new Error(reply.error.message));
+	else request.resolveFn(reply.result);
+});
+const sendFn = (method: string, params: object = {}): Promise<unknown> =>
+	new Promise((resolveFn, rejectFn) => {
+		const id = ++sequence;
+		const timer = setTimeout(() => {
+			pending.delete(id);
+			rejectFn(new Error(`Renderer command timed out: ${method}`));
+		}, 8000);
+		pending.set(id, {
+			resolveFn,
+			rejectFn,
+			timer,
+		});
+		socket.send(
+			JSON.stringify({
+				id,
+				method,
+				params,
+			}),
+		);
+	});
+const evaluateFn = async (expression: string) => {
+	const reply = z
+		.object({
+			result: z.object({
+				objectId: z.string().optional(),
+			}),
+			exceptionDetails: z.unknown().optional(),
+		})
+		.parse(
+			await sendFn("Runtime.evaluate", {
+				expression,
+				awaitPromise: true,
+			}),
+		);
+	if (reply.exceptionDetails) throw new Error("Could not acquire the prepared Board canvas.");
+	return reply.result.objectId;
+};
+const controller = new AbortController();
+const stopFn = () => controller.abort(new Error("Animation interrupted."));
+process.once("SIGINT", stopFn);
+process.once("SIGTERM", stopFn);
+let held = false;
+let boardId: string | undefined;
+let lastPoint = {
+	x: 0,
+	y: 0,
+};
+try {
+	await sendFn("Emulation.setFocusEmulationEnabled", {
+		enabled: true,
+	});
+	await sendFn("Page.bringToFront");
+	boardId = await evaluateFn(`(() => {
+		const canvas=document.querySelector('[data-ui="PixiBoardSurface"] canvas');
+		if(!canvas)throw Error('Open the prepared Press Board first.');
+		return {
+			frame(pose){
+				if(!canvas.isConnected||document.hidden||!document.hasFocus()||document.querySelector('[data-ui="GameMenuBackdrop"],[data-ui="GameMenuStatus"],[data-ui="GameIntroduction"]'))throw Error('The prepared Board is no longer active.');
+				canvas.dispatchEvent(new CustomEvent(${JSON.stringify(CameraEvent)},{detail:pose}));
+				const rect=canvas.getBoundingClientRect();
+				return {x:rect.x,y:rect.y,width:rect.width,height:rect.height};
+			},
+			hit(x,y){return document.elementFromPoint(x,y)===canvas;},
+			release(){canvas.dispatchEvent(new CustomEvent(${JSON.stringify(CameraEvent)},{detail:null}));}
+		};
+	})()`);
+	if (!boardId) throw new Error("Could not acquire the prepared Board canvas.");
+	const callBoardFn = async (method: "frame" | "hit", args: readonly unknown[] = []) => {
+		const reply = z
+			.object({
+				result: z.object({
+					value: z.unknown().optional(),
+				}),
+				exceptionDetails: z.unknown().optional(),
+			})
+			.parse(
+				await sendFn("Runtime.callFunctionOn", {
+					objectId: boardId,
+					functionDeclaration: `function(...args){return this.${method}(...args);}`,
+					arguments: args.map((value) => ({
+						value,
+					})),
+					returnByValue: true,
+				}),
+			);
+		if (reply.exceptionDetails) throw new Error("The prepared Board is no longer active.");
+		return reply.result.value;
+	};
+	const stepFn = async (time: number, down?: boolean) => {
+		controller.signal.throwIfAborted();
+		const camera = segmentFn(scene.camera, time);
+		const pose = PoseSchema.parse({
+			kind: "pose",
+			x: lerpFn(camera.from.pose.x, camera.to.pose.x, camera.blend),
+			y: lerpFn(camera.from.pose.y, camera.to.pose.y, camera.blend),
+			zoom: Math.exp(
+				lerpFn(
+					Math.log(camera.from.pose.zoom),
+					Math.log(camera.to.pose.zoom),
+					camera.blend,
+				),
+			),
+		});
+		const rect = z
+			.object({
+				x: z.number(),
+				y: z.number(),
+				width: z.number().positive(),
+				height: z.number().positive(),
+			})
+			.parse(
+				await callBoardFn("frame", [
+					pose,
+				]),
+			);
+		const { from, to } = segmentFn(pointerTrack, time);
+		const point = samplePointerFn({
+			from,
+			to,
+			time,
+			pixelsPerCell: layout.cellSize * pose.zoom,
+			seed,
+		});
+		lastPoint = {
+			x:
+				rect.x +
+				rect.width / 2 +
+				(point.x * layout.cellSize - pose.x * layout.width) * pose.zoom,
+			y:
+				rect.y +
+				rect.height / 2 +
+				(point.y * layout.cellSize - pose.y * layout.height) * pose.zoom,
+		};
+		if (
+			lastPoint.x < rect.x ||
+			lastPoint.x >= rect.x + rect.width ||
+			lastPoint.y < rect.y ||
+			lastPoint.y >= rect.y + rect.height
+		)
+			throw new Error("A directed pointer point left the Board canvas.");
+		controller.signal.throwIfAborted();
+		await sendFn("Input.dispatchMouseEvent", {
+			type: "mouseMoved",
+			...lastPoint,
+			buttons: held ? 1 : 0,
+			pointerType: "mouse",
+		});
+		if (down === undefined) return;
+		if (
+			down &&
+			(await callBoardFn("hit", [
+				lastPoint.x,
+				lastPoint.y,
+			])) !== true
+		)
+			throw new Error("A UI surface covers the directed Board press.");
+		controller.signal.throwIfAborted();
+		if (down) held = true;
+		await sendFn("Input.dispatchMouseEvent", {
+			type: down ? "mousePressed" : "mouseReleased",
+			...lastPoint,
+			button: "left",
+			buttons: down ? 1 : 0,
+			clickCount: 1,
+			pointerType: "mouse",
+		});
+		held = down;
+	};
+	let eventIndex = 0;
+	const started = performance.now();
+	console.log(`Playing ${sceneName} (${scene.durationMs / 1000}s).`);
+	while (true) {
+		const time = Math.min(scene.durationMs, performance.now() - started);
+		while (scene.buttons[eventIndex] && scene.buttons[eventIndex]!.atMs <= time) {
+			const event = scene.buttons[eventIndex++]!;
+			await stepFn(event.atMs, event.down);
+		}
+		await stepFn(time);
+		if (time === scene.durationMs) break;
+		// Skip missed deadlines; a slow frame must not create a burst of catch-up inputs.
+		const next =
+			started + (Math.floor((performance.now() - started) / (1000 / 60)) + 1) * (1000 / 60);
+		await delayFn(Math.max(0, next - performance.now()), undefined, {
+			signal: controller.signal,
+		});
+	}
+	console.log(`Finished ${sceneName}.`);
+} finally {
+	if (held) {
+		const menuOpen = await sendFn("Runtime.evaluate", {
+			expression: `!!document.querySelector('[data-ui="GameMenuBackdrop"],[data-ui="GameMenuStatus"]')`,
+			returnByValue: true,
+		})
+			.then(
+				(reply) =>
+					z
+						.object({
+							result: z.object({
+								value: z.boolean(),
+							}),
+						})
+						.parse(reply).result.value,
+			)
+			.catch(() => true);
+		if (!menuOpen)
+			for (const type of [
+				"rawKeyDown",
+				"keyUp",
+			])
+				await sendFn("Input.dispatchKeyEvent", {
+					type,
+					key: "Escape",
+					code: "Escape",
+					windowsVirtualKeyCode: 27,
+				}).catch(() => {});
+		await sendFn("Runtime.evaluate", {
+			expression:
+				"new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve(null))))",
+			awaitPromise: true,
+		}).catch(() => {});
+		await sendFn("Input.dispatchMouseEvent", {
+			type: "mouseReleased",
+			...lastPoint,
+			button: "left",
+			buttons: 0,
+			pointerType: "mouse",
+		}).catch(() => {});
+	}
+	if (boardId)
+		await sendFn("Runtime.callFunctionOn", {
+			objectId: boardId,
+			functionDeclaration: "function(){this.release();}",
+		}).catch(() => {});
+	await sendFn("Emulation.setFocusEmulationEnabled", {
+		enabled: false,
+	}).catch(() => {});
+	socket.close();
+	rejectPendingFn();
+	process.removeListener("SIGINT", stopFn);
+	process.removeListener("SIGTERM", stopFn);
+}

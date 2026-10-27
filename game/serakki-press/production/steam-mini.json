@@ -1,0 +1,428 @@
+{
+	"id": "mini-v04",
+	"selectedConcept": "Approved Mini world compositions with the canonical Serakki Mini wordmark; garden, mine, observatory and bouquet-knight portraits",
+	"sources": {
+		"logo": {
+			"path": ".pr/brand/serakki-mini-logo.png",
+			"sha256": "6b7d8ccf91897666438d806af1839b1f7f1fb40da815ab0f9a5d58fb7bff0ea7"
+		},
+		"knights": {
+			"path": "game/serakki-press/artwork/mpgan8c8zahp1b9q9qdtf4i4.avif",
+			"sha256": "650bd9b6ba71883e8df822d27cbf42fc5b0a1a5027945a053802c5ae14a15922"
+		},
+		"icon": {
+			"path": "game/serakki-press/artwork/dc4szcfad8jr6fvfym8pcwkv.avif",
+			"sha256": "9c5c89e7fa6afe3b247a2560e5ebfa599347e69c937cedc1173d829e9ad2fb48"
+		},
+		"landscape": {
+			"path": "game/serakki-press/image/zhipt16sqcilq3wdvc08m7e0.avif",
+			"sha256": "1925935803ad24c4cb53da9befd9797928163ecaeb5f71b5b69ef8197758372d"
+		},
+		"portrait": {
+			"path": "game/serakki-press/image/hs9qavz1gmg27nndtj5e41cq.avif",
+			"sha256": "a16ed50434e6e74ce91e862c9a20e8a7836c9b5f5331e614a6d8eef32e28eda3"
+		},
+		"hero": {
+			"path": "game/serakki-press/image/fv1f1izsg47ko3f3weh1gaof.avif",
+			"sha256": "63b44d43c1b0c562c6d97848b62e5c3c72eaf36a0c888d10e6fbe691beb40902"
+		}
+	},
+	"heroSafeArea": [
+		1490,
+		430,
+		860,
+		380
+	],
+	"assets": [
+		{
+			"file": "main.png",
+			"width": 1232,
+			"height": 706,
+			"fill": "plum",
+			"layers": [
+				{
+					"source": "landscape",
+					"rect": [
+						0,
+						0,
+						1232,
+						706
+					],
+					"fit": "cover",
+					"opacity": 1,
+					"rotate": 0
+				},
+				{
+					"source": "logo",
+					"rect": [
+						24,
+						42,
+						750,
+						491
+					],
+					"fit": "contain",
+					"opacity": 1,
+					"rotate": 0
+				}
+			],
+			"note": "Garden paths, mine and observatory; approved canonical Mini wordmark, no dominant ghost/castle cast."
+		},
+		{
+			"file": "header.png",
+			"width": 920,
+			"height": 430,
+			"fill": "plum",
+			"layers": [
+				{
+					"source": "landscape",
+					"rect": [
+						0,
+						0,
+						920,
+						430
+					],
+					"fit": "cover",
+					"opacity": 1,
+					"rotate": 0
+				},
+				{
+					"source": "logo",
+					"rect": [
+						20,
+						16,
+						555,
+						363
+					],
+					"fit": "contain",
+					"opacity": 1,
+					"rotate": 0
+				}
+			],
+			"note": "Approved canonical Mini wordmark over colourful garden, mine and observatory illustration; no ghost/gargoyle/feather."
+		},
+		{
+			"file": "small.png",
+			"width": 462,
+			"height": 174,
+			"fill": "plum",
+			"layers": [
+				{
+					"source": "landscape",
+					"rect": [
+						0,
+						0,
+						462,
+						174
+					],
+					"fit": "cover",
+					"opacity": 1,
+					"rotate": 0
+				},
+				{
+					"source": "logo",
+					"rect": [
+						8,
+						1,
+						256,
+						168
+					],
+					"fit": "contain",
+					"opacity": 1,
+					"rotate": 0
+				}
+			],
+			"note": "Approved canonical Mini wordmark over colourful garden, mine and observatory illustration; no ghost/gargoyle/feather."
+		},
+		{
+			"file": "vertical.png",
+			"width": 748,
+			"height": 896,
+			"fill": "plum",
+			"layers": [
+				{
+					"source": "portrait",
+					"rect": [
+						0,
+						0,
+						748,
+						896
+					],
+					"fit": "cover",
+					"opacity": 1,
+					"rotate": 0
+				},
+				{
+					"source": "logo",
+					"rect": [
+						44,
+						12,
+						660,
+						432
+					],
+					"fit": "contain",
+					"opacity": 1,
+					"rotate": 0
+				},
+				{
+					"source": "knights",
+					"rect": [
+						24,
+						300,
+						700,
+						700
+					],
+					"fit": "contain",
+					"opacity": 1,
+					"rotate": 0
+				}
+			],
+			"note": "Original Mini knights fencing with flower bouquets in a garden courtyard; mine and observatory beyond."
+		},
+		{
+			"file": "background.png",
+			"width": 1438,
+			"height": 810,
+			"fill": "plum",
+			"layers": [
+				{
+					"source": "landscape",
+					"rect": [
+						0,
+						0,
+						1438,
+						810
+					],
+					"fit": "cover",
+					"opacity": 0.8,
+					"rotate": 0
+				}
+			],
+			"note": "Quiet text-free atmosphere; Steam applies its own blue edge mask."
+		},
+		{
+			"file": "library-capsule.png",
+			"width": 600,
+			"height": 900,
+			"fill": "plum",
+			"layers": [
+				{
+					"source": "portrait",
+					"rect": [
+						0,
+						0,
+						600,
+						900
+					],
+					"fit": "cover",
+					"opacity": 1,
+					"rotate": 0
+				},
+				{
+					"source": "logo",
+					"rect": [
+						25,
+						24,
+						550,
+						360
+					],
+					"fit": "contain",
+					"opacity": 1,
+					"rotate": 0
+				},
+				{
+					"source": "knights",
+					"rect": [
+						-25,
+						350,
+						650,
+						650
+					],
+					"fit": "contain",
+					"opacity": 1,
+					"rotate": 0
+				}
+			],
+			"note": "Original Mini knights fencing with flower bouquets in a garden courtyard; mine and observatory beyond."
+		},
+		{
+			"file": "library-header.png",
+			"width": 920,
+			"height": 430,
+			"fill": "plum",
+			"layers": [
+				{
+					"source": "landscape",
+					"rect": [
+						0,
+						0,
+						920,
+						430
+					],
+					"fit": "cover",
+					"opacity": 1,
+					"rotate": 0
+				},
+				{
+					"source": "logo",
+					"rect": [
+						20,
+						16,
+						555,
+						363
+					],
+					"fit": "contain",
+					"opacity": 1,
+					"rotate": 0
+				}
+			],
+			"note": "Approved canonical Mini wordmark over colourful garden, mine and observatory illustration; no ghost/gargoyle/feather."
+		},
+		{
+			"file": "library-hero.png",
+			"width": 3840,
+			"height": 1240,
+			"fill": "plum",
+			"layers": [
+				{
+					"source": "hero",
+					"rect": [
+						0,
+						0,
+						3840,
+						1240
+					],
+					"fit": "cover",
+					"opacity": 1,
+					"rotate": 0
+				}
+			],
+			"note": "Text-free Mini garden, mine and observatory environment; no foreground characters. Library Logo remains separate."
+		},
+		{
+			"file": "library-logo.png",
+			"width": 1280,
+			"height": 590,
+			"fill": "transparent",
+			"layers": [
+				{
+					"source": "logo",
+					"rect": [
+						0,
+						0,
+						615,
+						403
+					],
+					"fit": "contain",
+					"opacity": 1,
+					"rotate": 0
+				}
+			],
+			"note": "Owner-approved native-client composition: 1280x590 transparent frame, title fit 615x403 at upper left; Center anchor with 63% width / 100% height keeps the larger mark in the quiet space left of the mine."
+		},
+		{
+			"file": "app-icon.jpg",
+			"width": 184,
+			"height": 184,
+			"fill": "plum",
+			"layers": [
+				{
+					"source": "icon",
+					"rect": [
+						0,
+						0,
+						184,
+						184
+					],
+					"fit": "contain",
+					"opacity": 1,
+					"rotate": 0
+				}
+			],
+			"note": "Original Mini magpie artwork on the shared plum matte."
+		},
+		{
+			"file": "shortcut.png",
+			"width": 512,
+			"height": 512,
+			"fill": "transparent",
+			"layers": [
+				{
+					"source": "icon",
+					"rect": [
+						0,
+						0,
+						512,
+						512
+					],
+					"fit": "contain",
+					"opacity": 1,
+					"rotate": 0
+				}
+			],
+			"note": "Original Mini magpie artwork, retaining transparency."
+		},
+		{
+			"file": "shortcut.ico",
+			"width": 512,
+			"height": 512,
+			"fill": "transparent",
+			"layers": [
+				{
+					"source": "icon",
+					"rect": [
+						0,
+						0,
+						512,
+						512
+					],
+					"fit": "contain",
+					"opacity": 1,
+					"rotate": 0
+				}
+			],
+			"note": "Windows ICO with 256/128/64/48/32/16 pixel entries."
+		},
+		{
+			"file": "mac-icon.icns",
+			"width": 1024,
+			"height": 1024,
+			"fill": "transparent",
+			"layers": [
+				{
+					"source": "icon",
+					"rect": [
+						0,
+						0,
+						1024,
+						1024
+					],
+					"fit": "contain",
+					"opacity": 1,
+					"rotate": 0
+				}
+			],
+			"note": "Native ICNS with 16 through 1024 pixel representations."
+		},
+		{
+			"file": "linux-icons.zip",
+			"width": 512,
+			"height": 512,
+			"fill": "transparent",
+			"layers": [
+				{
+					"source": "icon",
+					"rect": [
+						0,
+						0,
+						512,
+						512
+					],
+					"fit": "contain",
+					"opacity": 1,
+					"rotate": 0
+				}
+			],
+			"note": "Transparent original Mini magpie at 16/24/32/48/64/96/128/256/512 pixels in a deterministic ZIP."
+		}
+	]
+}

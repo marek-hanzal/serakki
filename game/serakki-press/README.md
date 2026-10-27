@@ -1,0 +1,207 @@
+# Serakki Press
+
+Standalone Studio authoring project for PR sets and press-kit resources. Open
+`game/serakki-press` in Studio. It owns a one-time copy of Mini gameplay
+definitions and the physical media those definitions use; it has no source links,
+inheritance or synchronization with the other projects.
+
+The PR sets are independently arranged adaptations, **not a current real Mini
+playthrough**. Original Item rules and original authored Template UIDs remain
+unchanged so cross-space outcomes keep their destinations.
+
+## Scenes
+
+| Scene | Template UID | Space |
+| --- | --- | --- |
+| PR 01 — Garden — an unwelcome gift | `press-garden-magpie-shower` | 41 |
+| PR 02 — Mine — bring a brighter idea | `press-mine-light-reveal` | 30 |
+| PR 03 — Castle — tickled gargoyle | `press-gargoyle-tickle` | 0 |
+| PR 04 — Galleries — try another colour | `press-gallery-colours` | 3 |
+| PR 05 — Observatory — a slightly dirty star | `press-observatory-star` | 10 |
+| PR 06 — Library — even through time | `press-archive-time-travel` | 52 |
+| PR 07 — Castle — borrow some armour | `press-castle-possession` | 0 |
+| PR 08 — Castle — a room with company | `press-castle-overview` | 60 |
+| PR 09 — Castle — a rather bright nightlight | `press-castle-nightlight` | 60 |
+| PR 10 — Homeland — open a new path | `press-hub-discovery` | 1 |
+| PR 11 — Homeland — a way home | `press-homeward-portal` | 1 |
+| PR 12 — Garden — lunch over the hedge | `press-garden-hedge-lunch` | 0 |
+| PR 13 — Underworld — lost property | `press-underworld-socks` | 0 |
+| PR 14 — Underworld — reception is open | `press-underworld-reception` | 0 |
+| PR 15 — Underworld — a little comfort | `press-underworld-slippers` | 0 |
+| PR 16 — Forest — an unexpected visitor | `press-forest-grim` | 0 |
+| PR 17 — Garden — ask for a feather | `press-magpie-feather` | 0 |
+| PR 18 — Castle — a very civil duel | `press-bouquet-duel` | 0 |
+
+Each scene has a Studio Note with action → result instructions, exact gesture
+coordinates, Default-line choices and camera advice. The production-desk Note
+links the whole workflow. The 26 original Mini Templates remain available because
+authored rules and supporting Spaces refer to them.
+
+The default Board starts in the Garden (Space 41). Before another take, reset
+and select Manual mode. In Project start settings assign the chosen PR Template
+to its listed Space and select that Space as current; then reset the Board or
+Build. Keep the other authored start Spaces. The Board Template dropdown applies
+only to the current Space. MCP `apply_template` can remake an explicit Space
+but does not navigate to it. In particular, the Archive needs Space 52 and
+Underworld-related results may need Spaces 1 and 90.
+
+Templates store dimensions and placements. They do not record camera paths,
+gestures or timing. Original clocks, random movement, job duration and Lifetime
+bars remain; the old recorder’s per-take overrides were not imported. Observe
+the actual result rather than reusing its old timeout assumptions.
+
+## About chapters
+
+The three existing magpie loops now have their own resettable Templates and
+directing Notes. They use normal Item rules; old recorder overrides are gone.
+
+| Template | Space | Action and result |
+| --- | --- | --- |
+| `press-about-01-stick` | 0 | Stick → Magpie → Magpie On Stick |
+| `press-about-02-fire` | 0 | Magpie On Stick → Fire → roasted bird and Corruption |
+| `press-about-03-apple` | 0 | Stone reaction, then Apple → ordinary Magpie |
+
+## Screenshot sets
+
+Eight additional Templates match the subjects and order of the selected Steam
+gallery. They are editable starting layouts, not pixel-exact recreations of old
+screenshots. Each has a dedicated Studio Note with framing and UI instructions.
+
+| Template | Space | Subject |
+| --- | --- | --- |
+| `screenshot-colour-galleries` | 3 | Colour Galleries |
+| `screenshot-haunted-castle` | 60 | Haunted Castle |
+| `screenshot-backpack-ui` | 0, then enter the backpack | Inventory Door detail and Return Outside |
+| `screenshot-royal-nursery` | 61 | Royal Nursery |
+| `screenshot-shrine-garden` | 41 | Shrine Garden |
+| `screenshot-observatory` | 10 | Observatory |
+| `screenshot-mirror-archive` | 11 | Mirror Archive |
+| `screenshot-clearing` | 0 | Clearing |
+
+The backpack set starts with the actual Inventory Item in the clearing. Activate
+Open Backpack, then open the Inventory Door's detail in the actual Game/Board.
+An open panel, camera and runtime progression cannot be saved in a Template.
+Use a real window capture for UI shots; a Pixi-only capture omits UI panels.
+
+## Media and capture
+
+`artwork/`, `image/`, `music/` and `sfx/` contain ordinary portable resource
+bodies. The project uses `cursors: {}` so current application-owned cursors are
+used without a copied pointer implementation. Wordmark PNG masters remain under
+[`.pr/brand`](../../.pr/brand/README.md); imported logo Images here are derivatives.
+The library includes both official wordmarks as portable AVIF derivatives and the
+canonical **Silverwood Sugar Circuit B** Music source already used by Mini. Full
+Serakki’s logo is unassigned; the copied Mini global playlist remains unchanged.
+The three illustration plates are Images owned here and used directly by Steam
+composition recipes:
+
+| Image | Resource UID |
+| --- | --- |
+| Press World Landscape | `zhipt16sqcilq3wdvc08m7e0` |
+| Press World Portrait | `hs9qavz1gmg27nndtj5e41cq` |
+| Press World Library Hero | `fv1f1izsg47ko3f3weh1gaof` |
+
+These generated illustrations are not gameplay screenshots. Their original PNGs
+were imported once through the supported CLI; decoded RGBA pixels match exactly.
+Author future plate changes here. Steam uses this project's knight and magpie
+Artwork too;
+[`production/steam-mini.json`](production/steam-mini.json) owns their composition.
+
+The two complete About illustration sources are also portable Images:
+`e4bl6b6l0f6p0nxs7hisaohb` (Magpie What If) and
+`xtshszugujftrbq9zpdh9p0o` (Your Next What If). Their PNGs under Steam assets
+remain channel exports. Both imports preserve decoded RGBA pixels exactly.
+
+## Static channel exports
+
+[`production/graphics.ts`](production/graphics.ts) and its manifest own static
+composition and format conversion. Run from the repository root:
+
+```sh
+argc tool game/serakki-press/production/graphics.ts
+```
+
+The root command file forwards tool entrypoints and arguments; it owns no scene
+names, crops, hashes or screenshot repairs. The 14 Mini Store/Library/icon exports
+remain unchanged. Working files stay under `.out/press/graphics/`.
+
+## External scene playback
+
+[`production/press.ts`](production/press.ts) animates camera and native mouse
+input in an actual Serakki Game window. It does not record, capture screenshots,
+request saves, reset gameplay or write evidence. Record the application externally.
+[`garden`](production/scenes/garden.json) is a seven-second scene: camera pan and
+zoom, a visible game cursor, and Painted Water Pitcher from cell (7, 3) onto the
+stone at (8, 3).
+
+Use one ordinary Serakki instance with Chromium control enabled. From the
+repository root:
+
+```sh
+argc press start
+```
+
+`start` delegates to the ordinary `dev --control --project game/serakki-press`
+command. Open New Game, finish the introduction, and leave the Press Board visible. For
+another take use Start over, then Continue. Prepare the scene's Space, Template
+and starting Items before playback; the animator does not inspect or restore
+gameplay state. It controls the one open Press Game Board.
+
+In a second terminal:
+
+```sh
+argc press play garden
+```
+
+List available playable scenes with `argc press list`; this works without a
+running application. A scene's name is its filename without `.json` under
+[`production/scenes/`](production/scenes/), using lower-case words separated by
+hyphens. Add a timeline there and it becomes available automatically. Studio
+Templates become playable after their timeline is authored; `list` shows timelines.
+
+The animator connects to Chromium control on port 9222 and discovers the one
+loopback Press Game Board among its pages. Optional `--port` selects another
+Chromium control port. It needs no application data directory or application
+address. It emulates renderer focus through CDP and restores it on exit. Keep
+the window visible, not minimized or hidden.
+
+Camera keyframes carry the ordinary `camera` pose command: Board-relative center
+and absolute zoom. Pointer keyframes use continuous **cell coordinates**, so
+cell (7, 3)'s center is (7.5, 3.5). Geometry comes from the selected Template and
+the existing Board layout operation, not `meta.board` or private Pixi state.
+Playback targets 60 Hz from elapsed time and skips missed deadlines rather than
+bursting through overdue frames. [`production/motion.ts`](production/motion.ts)
+owns the pointer path: gently curved approaches, asymmetric acceleration and
+small, smooth irregular hand drift measured in CSS pixels. The timeline's hash
+seeds the motion so repeated takes follow the same path. Button contacts are
+exact authored anchors; drift settles around each grip/drop.
+
+Mouse press/move/release uses native Chromium input and the current game cursor.
+Ordinary hit testing, merge rules and clocks remain active. A retired canvas,
+hidden window or open menu stops animation. Interruption cancels a held drag
+through the real menu blocker before release; camera and focus ownership are
+released on exit.
+
+```sh
+argc tool node_modules/typescript/lib/tsc.js \
+  -p game/serakki-press/production/tsconfig.json --noEmit
+```
+
+**Trailer work remains paused.** Future recording must use the newly created
+game cursors and the owner’s revised workflow. Capture the actual Game/Board
+window: a Pixi-only screenshot omits the DOM cursor. This project does not
+publish, render a trailer or alter the real Mini/full game saves.
+
+The old custom recorder, replay/gallery-save helpers, screenshot retouches and
+trailer-rendering scripts have been removed. New footage comes from this project
+in the actual Game/Board. Necessary frozen trailer metadata and selected exports
+remain for reference, and superseded material has a recovery archive outside Git.
+
+Keep channel copy and delivery records under `.pr/` / `.steam/`. Keep raw footage
+in a persistent archive outside Git and generated exports/evidence under `.out/`.
+Studio Build writes the existing ignored `build/` output. See
+[development commands](../../DEVELOPMENT.md) for validation, Build and Preview.
+
+```sh
+argc build-game --project game/serakki-press
+```

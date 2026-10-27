@@ -313,30 +313,55 @@ must target the `.app` bundle on macOS; signed/hardened distributions additional
 need Valve's documented overlay entitlements. Do not ship or hardcode a developer's
 Steam-client library path.
 
-## Steam marketing capture
+## PR scenes and recording
 
-Local Steam Mini marketing capture uses `argc steam-capture`,
-`argc steam-capture-check` and `argc steam-export <recording.webm>` for the About
-sequence. Trailer source clips use `argc steam-stock-export <recording.webm>`;
-`argc steam-stock-review` exports the latest verified takes and rebuilds their
-local review gallery. `argc steam-trailer [timeline]` renders the reusable opening
-trailer edit; the default is `.steam/serakki-mini/capture/intro-v05.json`, the
-current single cut with complete interaction payoffs and alternating environments.
-`argc steam-trailer-audio [mix]` adds the selected full Serakki music and
-frame-anchored SFX from `.steam/serakki-mini/capture/intro-v05-audio.json`,
-keeping that admitted visual master's video stream unchanged. Audio diagnostics
-and intermediate PCM stay in `.out/steam-mini/audio/`; the review MP4 is separate.
-Earlier timelines remain available for comparison.
-`argc steam-graphics` rebuilds Mini's layered garden/mine/observatory Store/Library set
-and native icons from SHA256-bound source art and `capture/capsules.json`.
-The local gallery is `assets/graphics.html`; intermediate SVGs, size/crop previews
-and export receipts stay under `.out/steam-mini/capsules/mini-v02/`.
-For native gallery shots, build the Mini Mac Preview, then use `argc steam-preview`
-and `argc steam-gallery` for room presets, then `argc steam-gallery-export` for
-the selected 16:9 exports, as documented in the same guide.
-See [the recorder guide](.steam/serakki-mini/capture/README.md) for the staged three-part sequence,
-canonical runtime boundary, output formats and proof. It is separate from the
-shipped application and never publishes Steam content.
+[`game/serakki-press`](game/serakki-press/README.md) is the standalone Studio source
+for staged PR footage and media. Open its directory in Studio, use the curated
+Templates and directing Notes, and record the actual Game or Studio window with
+QuickRecorder. This captures the application-owned cursors as well as gameplay;
+recording only the Pixi canvas omits the cursor layer. A Template stores a layout,
+not pointer gestures, camera movement or a recording.
+
+The project owns its copied Items and media independently; no Mini/full project
+sync runs. Ordinary Studio Build prepares the playable `game/serakki-press/build/`.
+The existing command offers the same flow without preparing the application:
+
+```sh
+argc build-game --project game/serakki-press
+```
+
+Keep raw recordings in a durable archive outside Git. Generated exports and
+diagnostics belong under `.out/`; neither replaces the authored Studio source.
+Editorial logo PNGs remain in [`.pr/brand`](.pr/brand/README.md); portable AVIF
+Images are derivatives. Trailer production is paused pending the revised workflow.
+
+Static channel composition lives with the Press project, outside the root command
+file. The root `tool` entrypoint only forwards a tool path and arguments:
+
+```sh
+argc tool game/serakki-press/production/graphics.ts
+```
+
+Scene playback has a dedicated `press` entrypoint. It lists authored timelines
+and selects them by name:
+
+```sh
+argc press start
+argc press list
+argc press play garden
+```
+
+`start` launches ordinary development Serakki with the Press project and control
+enabled. Playback requires its prepared Press Game Board open. The Press project
+owns scene discovery, timelines and playback; see its
+[playback contract](game/serakki-press/README.md#external-scene-playback).
+
+Screenshot subjects, Item gestures and framing guidance belong in Press Templates
+and Notes. Old recorder/replay/gallery-save/retouch/trailer scripts and their
+specific root commands were removed. Frozen approved media remains a reference,
+not an executable legacy workflow.
+
+## Application modes
 
 Application builds, `dev` and `check` select their immutable mode with
 `--mode game|mini` (default `game`). Mode never selects a project. Native content
