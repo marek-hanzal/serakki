@@ -40,18 +40,22 @@ const ItemLineInputAmount = ({
 			{
 				full: true,
 			},
-			() => <Check className="size-7 text-accent" />,
+			() => (
+				<Check className="size-7 text-accent group-data-[ui-compact=false]/line-inputs:size-5" />
+			),
 		)
 		.with(
 			{
 				unavailable: true,
 			},
-			() => <X className="size-6 text-danger" />,
+			() => (
+				<X className="size-6 text-danger group-data-[ui-compact=false]/line-inputs:size-4.5" />
+			),
 		)
 		.otherwise(() => amount);
 	return (
 		<span
-			className="pointer-events-none absolute right-2.5 bottom-2.5 z-30 grid min-h-8.5 min-w-11 place-items-center rounded-full bg-surface px-2.5 py-0.5 text-xl font-semibold text-foreground shadow-sm"
+			className="pointer-events-none absolute right-2.5 bottom-2.5 z-30 grid min-h-8.5 min-w-11 place-items-center rounded-full bg-surface px-2.5 py-0.5 text-xl font-semibold text-foreground shadow-sm group-data-[ui-compact=false]/line-inputs:right-1 group-data-[ui-compact=false]/line-inputs:bottom-1 group-data-[ui-compact=false]/line-inputs:min-h-6 group-data-[ui-compact=false]/line-inputs:min-w-8 group-data-[ui-compact=false]/line-inputs:px-1.5 group-data-[ui-compact=false]/line-inputs:text-sm"
 			data-ui="ItemLineInputAmount"
 		>
 			{indicator}
@@ -234,7 +238,7 @@ export const ItemLineInputs = ({
 								})}
 							>
 								<ItemArtwork
-									className="size-29 group-data-[ui-compact=true]/line-inputs:size-23"
+									className="size-[var(--ak-item-detail-line-input-size)] group-data-[ui-compact=true]/line-inputs:size-23"
 									sourceUrl={game.getResourceUrlFn(item.artwork.default[0])}
 									compositeUrl={
 										item.artwork.default[1] === undefined

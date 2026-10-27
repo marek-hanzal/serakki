@@ -45,7 +45,7 @@ export const ItemSchema = z
 			])
 			.default("simple")
 			.describe(
-				"Player interface: direct keeps the item visible and a Board click only enqueues its effective Default manual line, with no Detail fallback; other entry paths show compact Detail; simple shows information and Default-line controls; default shows every production line and item information. Engine production admission is independent of this setting.",
+				"Player interface: default shows item information and all visible manual lines; simple uses the same layout with only the visible effective Default manual line and no line-selection toggle; direct uses that single-line Detail for references, while a Board click only enqueues its effective Default manual line without a Detail fallback. A missing or hidden Default leaves single-line Detail with item information only. Engine production admission is independent of this setting.",
 			),
 		music: IdSchema.optional().describe(
 			"Music resource requested while this item detail is open; omission keeps the global playlist.",

@@ -26,11 +26,12 @@ export const ItemDetailDefault = ({ detail, disabled, stale, target }: ItemDetai
 	return (
 		<div
 			ref={header.hostRef}
-			className="[--ak-item-detail-info-width:min(var(--ak-item-detail-info-max-width),calc(100cqw-2.5rem))] [--ak-item-detail-intro-height:max(6rem,calc(100cqh-var(--ak-item-detail-line-space)-2.5rem))] [--ak-item-detail-artwork-size:min(var(--ak-item-detail-intro-height),calc((var(--ak-item-detail-info-width)-3rem)/2))] relative flex min-h-full flex-col before:grow-0 before:transition-[flex-grow] before:duration-300 before:ease-in-out after:grow-0 after:transition-[flex-grow] after:duration-300 after:ease-in-out data-[ui-has-lines=false]:before:grow-[0.5] data-[ui-has-lines=false]:after:grow-[0.5]"
+			className="group/item-detail-layout [--ak-item-detail-info-width:min(var(--ak-item-detail-info-max-width),calc(100cqw-2.5rem))] [--ak-item-detail-intro-height:max(6rem,calc(100cqh-var(--ak-item-detail-line-space)-2.5rem))] [--ak-item-detail-artwork-size:min(var(--ak-item-detail-intro-height),calc((var(--ak-item-detail-info-width)-3rem)/2))] relative flex min-h-full flex-col before:grow-0 before:transition-[flex-grow] before:duration-300 before:ease-in-out after:grow-0 after:transition-[flex-grow] after:duration-300 after:ease-in-out data-[ui-has-lines=false]:before:grow-[0.5] data-[ui-has-lines=false]:after:grow-[0.5]"
 			{...readDataUiFn({
 				dataUi: "ItemDetailDefault",
 				state: {
 					hasLines: !stale && detail.lines.length > 0,
+					measured: header.measured,
 				},
 			})}
 		>
@@ -55,14 +56,17 @@ export const ItemDetailDefault = ({ detail, disabled, stale, target }: ItemDetai
 			<ItemInfo
 				detail={detail}
 				stale={stale}
+				layout="default"
 			/>
 			{stale ? null : (
 				<ItemLines
 					key={`${target.kind}:${target.kind === "runtime" ? target.itemId : target.itemUid}`}
 					lines={detail.lines}
+					allowDefaultSelection={detail.ui === "default"}
 					disabledLineUids={detail.disabledLineUids}
 					lineBlockingHints={detail.lineBlockingHints}
 					materialVisualAvailableLineUids={detail.materialVisualAvailableLineUids}
+					queueReadyLineUids={detail.queueReadyLineUids}
 					playReadyLineUids={detail.playReadyLineUids}
 					ownerItemId={target.kind === "runtime" ? target.itemId : undefined}
 					disabled={disabled}

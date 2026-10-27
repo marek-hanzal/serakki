@@ -19,9 +19,11 @@ const ProductionLines = ({ ownerItemId }: { readonly ownerItemId: string }) => {
 	return detail === undefined ? null : (
 		<ItemLines
 			lines={detail.lines}
+			allowDefaultSelection={detail.ui === "default"}
 			disabledLineUids={detail.disabledLineUids}
 			lineBlockingHints={detail.lineBlockingHints}
 			materialVisualAvailableLineUids={detail.materialVisualAvailableLineUids}
+			queueReadyLineUids={detail.queueReadyLineUids}
 			playReadyLineUids={detail.playReadyLineUids}
 			ownerItemId={ownerItemId}
 			disabled={stale}

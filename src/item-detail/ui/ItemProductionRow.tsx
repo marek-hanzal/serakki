@@ -35,7 +35,7 @@ export const ItemProductionRow = ({
 	const { translateLineFn } = useGamePackTranslation();
 	return (
 		<article
-			className="group/production-row relative isolate px-3 transition-colors duration-300 ease-out data-[ui-clickable=true]:cursor-pointer data-[ui-clickable=true]:hover:bg-surface-raised/35 data-[ui-rule-disabled=true]:cursor-not-allowed"
+			className="group/production-row relative isolate px-3 py-2 transition-colors duration-300 ease-out data-[ui-clickable=true]:cursor-pointer data-[ui-clickable=true]:hover:bg-surface-raised/35 data-[ui-rule-disabled=true]:cursor-not-allowed"
 			{...readDataUiFn({
 				dataUi: "ItemProductionRow",
 				state: {
@@ -49,6 +49,9 @@ export const ItemProductionRow = ({
 								}),
 					colorAvailable,
 					ruleDisabled,
+					simple: line.ui === "simple",
+					hasArtwork: line.artwork !== undefined,
+					descriptionCentered: line.ui === "simple" && line.artwork === undefined,
 				},
 			})}
 			onClick={(event) => {
@@ -62,7 +65,7 @@ export const ItemProductionRow = ({
 			data-line-uid={line.uid}
 		>
 			<div
-				className="relative isolate grid min-h-[var(--ak-item-detail-line-min-height)] grid-rows-[minmax(3.5rem,1fr)_auto_minmax(3.5rem,1fr)] py-3"
+				className="relative isolate grid min-h-[var(--ak-item-detail-line-min-height)] grid-rows-[auto_auto_minmax(2.5rem,1fr)] py-1 group-data-[ui-simple=true]/production-row:grid-rows-[minmax(min-content,1fr)_auto_minmax(0,1fr)]"
 				inert={ruleDisabled}
 			>
 				{backdrop}
@@ -73,12 +76,12 @@ export const ItemProductionRow = ({
 					</h3>
 					<div className="ml-auto shrink-0">{actions}</div>
 				</div>
+				{inputs}
 				{line.description ? (
-					<p className="absolute bottom-3 left-0 w-fit max-w-[70%] rounded-lg bg-surface/50 px-3 py-2 text-left whitespace-pre-wrap text-muted">
+					<p className="row-start-3 mt-4 w-fit max-w-[70%] self-end rounded-lg bg-surface/50 px-3 py-1 text-left text-base whitespace-pre-wrap text-muted group-data-[ui-has-artwork=true]/production-row:max-w-[60%] group-data-[ui-simple=true]/production-row:row-start-2 group-data-[ui-simple=true]/production-row:mt-0 group-data-[ui-simple=true]/production-row:self-center group-data-[ui-description-centered=true]/production-row:max-w-full group-data-[ui-description-centered=true]/production-row:justify-self-center group-data-[ui-description-centered=true]/production-row:text-center">
 						{translateLineFn(line.uid, "description", line.description)}
 					</p>
 				) : null}
-				{inputs}
 			</div>
 			{overlay}
 		</article>

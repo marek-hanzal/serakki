@@ -209,7 +209,7 @@ Pixi hit testing and camera gestures share Tile Rendering's live client-to-canva
 including ancestor 2D CSS rotation and scale; the canvas is borderless and scroll stays in client space.
 
 A short left click opens Item Detail for `simple` and `default` items. A `direct` item instead
-admits one run of its effective Default line; unavailable or missing actions never open Detail. References outside Board clicks still open compact Detail.
+admits one run of its effective Default line; unavailable or missing actions never open Detail. References outside Board clicks open standard Detail restricted to the visible effective Default manual Line.
 Shift+left click or middle click admits the effective
 Default line when available, and Ctrl+left click fills its queue; these shortcuts fall back
 to Detail when the line cannot be admitted or no Default line exists, except for `direct` items.

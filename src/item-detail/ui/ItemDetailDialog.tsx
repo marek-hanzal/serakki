@@ -56,7 +56,7 @@ export const ItemDetailDialog = ({ state }: useItemDetailMotion.Props) => {
 		>
 			<motion.div
 				ref={focus.overlayRef}
-				className={`${ModalStyle.panel} relative flex h-[90%] max-h-full w-[90%] max-w-full cursor-default flex-col overflow-hidden`}
+				className={`${ModalStyle.panel} relative flex h-[90%] max-h-full w-[90%] max-w-full cursor-default flex-col overflow-hidden has-[[data-ui=ItemDetailPanel][data-ui-interface=default]]:w-[var(--ak-item-detail-default-modal-width)]`}
 				data-ui="ItemDetailModal"
 				onContextMenu={(event) => {
 					event.preventDefault();

@@ -9,22 +9,25 @@ import { base, runtime, state, renderController } from "./useItemLineWorkControl
 
 it.each([
 	"clear",
+	"one",
 	"abort",
 ] as const)(
 	"excludes duplicate and opposite commands in the same stack after %s",
 	async (first) => {
 		const ready = Effect.runSync(Deferred.make<void>());
 		const interruptedFn = vi.fn();
-		const firstFx = first === "clear" ? state.clearFx : state.cancelFx;
-		const otherFx = first === "clear" ? state.cancelFx : state.clearFx;
+		const firstFx = first === "abort" ? state.cancelFx : state.clearFx;
+		const otherFx = first === "abort" ? state.clearFx : state.cancelFx;
 		firstFx.mockReturnValue(
 			Deferred.await(ready).pipe(Effect.onInterrupt(() => Effect.sync(interruptedFn))),
 		);
 		const { readFn } = await renderController();
 		await act(async () => {
 			const output = readFn();
-			(first === "clear" ? output.clearFn : output.cancelJobFn)();
+			if (first === "one") output.removeOneFn();
+			else (first === "clear" ? output.clearFn : output.cancelJobFn)();
 			output.clearFn();
+			output.removeOneFn();
 			output.cancelJobFn();
 		});
 		expect(firstFx).toHaveBeenCalledTimes(1);
@@ -35,13 +38,45 @@ it.each([
 		await act(async () => {
 			Effect.runSync(Deferred.succeed(ready, undefined));
 		});
-		await act(async () => (first === "clear" ? readFn().cancelJobFn : readFn().clearFn)());
+		await act(async () => (first === "abort" ? readFn().clearFn : readFn().cancelJobFn)());
 		expect(otherFx).toHaveBeenCalledTimes(1);
 	},
 );
 
 it("reads canonical eligibility before React catches up and keeps Clear-only Simple controls", async () => {
 	const { readFn, publishFn, renderFn } = await renderController();
+	await act(async () => {
+		const old = readFn();
+		publishFn({
+			...runtime,
+			jobQueue: [
+				...runtime.jobQueue,
+				{
+					id: "latest",
+					ownerItemId: "owner:a",
+					lineUid: "line:a",
+				},
+				{
+					id: "foreign-owner",
+					ownerItemId: "owner:b",
+					lineUid: "line:a",
+				},
+				{
+					id: "other-line",
+					ownerItemId: "owner:a",
+					lineUid: "line:b",
+				},
+			],
+		});
+		old.removeOneFn();
+	});
+	expect(state.clearFx).toHaveBeenCalledExactlyOnceWith({
+		ownerItemId: "owner:a",
+		lineUid: "line:a",
+		requestId: "latest",
+	});
+	state.clearFx.mockClear();
+	await act(async () => publishFn(runtime));
 	await act(async () => readFn().cancelJobFn());
 	expect(state.cancelFx).toHaveBeenCalledExactlyOnceWith({
 		ownerItemId: "owner:a",
@@ -60,6 +95,7 @@ it("reads canonical eligibility before React catches up and keeps Clear-only Sim
 			jobQueue: [],
 		});
 		old.clearFn();
+		old.removeOneFn();
 		old.cancelJobFn();
 	});
 	expect(state.clearFx).not.toHaveBeenCalled();
@@ -79,6 +115,7 @@ it("reads canonical eligibility before React catches up and keeps Clear-only Sim
 			})),
 		});
 		old.clearFn();
+		old.removeOneFn();
 		old.cancelJobFn();
 	});
 	expect(state.clearFx).not.toHaveBeenCalled();
@@ -98,6 +135,7 @@ it("reads canonical eligibility before React catches up and keeps Clear-only Sim
 			],
 		});
 		old.clearFn();
+		old.removeOneFn();
 		old.cancelJobFn();
 	});
 	expect(state.clearFx).not.toHaveBeenCalled();
@@ -213,6 +251,7 @@ it("retires stored callbacks on owner, line, job, disabled and session replaceme
 		await renderFn(props);
 		await act(async () => {
 			retired.clearFn();
+			retired.removeOneFn();
 			retired.cancelJobFn();
 		});
 		expect(state.clearFx).not.toHaveBeenCalled();
@@ -227,6 +266,7 @@ it("retires stored callbacks on owner, line, job, disabled and session replaceme
 	});
 	await act(async () => {
 		retired.clearFn();
+		retired.removeOneFn();
 		retired.cancelJobFn();
 	});
 	expect(game.getSnapshotFn).not.toHaveBeenCalled();
@@ -238,6 +278,7 @@ it("retires stored callbacks on owner, line, job, disabled and session replaceme
 	await unmountFn();
 	await act(async () => {
 		last.clearFn();
+		last.removeOneFn();
 		last.cancelJobFn();
 	});
 	expect(state.clearFx).toHaveBeenCalledTimes(1);
@@ -269,6 +310,7 @@ it("does not let late old-session settlement unlock a successor command", async 
 	await act(async () => {
 		readFn().cancelJobFn();
 		readFn().clearFn();
+		readFn().removeOneFn();
 	});
 	expect(state.cancelFx).toHaveBeenCalledTimes(1);
 	expect(state.clearFx).toHaveBeenCalledTimes(1);

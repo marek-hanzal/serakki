@@ -13,6 +13,7 @@ import { Scrollable } from "~/ui/ui/Scrollable";
 interface ItemInfoProps {
 	readonly detail: useItemDetailSceneController.Detail;
 	readonly stale: boolean;
+	readonly layout?: "default" | "simple";
 	readonly children?: ReactNode;
 }
 
@@ -54,7 +55,12 @@ const ItemInfoProgress = ({
 };
 
 /** The player's basic item facts, without authoring controls or resource identifiers. */
-export const ItemInfo = ({ detail, stale, children }: ItemInfoProps) => {
+export const ItemInfo = ({
+	detail,
+	stale,
+	layout = detail.ui === "default" ? "default" : "simple",
+	children,
+}: ItemInfoProps) => {
 	const { translate } = useGameTranslation();
 	const { translateItemFn } = useGamePackTranslation();
 
@@ -80,7 +86,7 @@ export const ItemInfo = ({ detail, stale, children }: ItemInfoProps) => {
 				value={`${formatDurationFn(detail.activeJob.durationMs - detail.activeJob.remainingMs, "countdown")} / ${formatDurationFn(detail.activeJob.durationMs)}`}
 			/>
 		);
-	const simple = detail.ui !== "default";
+	const simple = layout === "simple";
 	const unitsProgress =
 		detail.units !== undefined && detail.units.total > 1 ? (
 			<ItemInfoProgress
@@ -110,17 +116,17 @@ export const ItemInfo = ({ detail, stale, children }: ItemInfoProps) => {
 		].find(({ content }) => content !== null) ?? null;
 	return (
 		<section
-			className="group/item-info flex items-center justify-center p-6 data-[ui-interface=default]:p-5 data-[ui-interface=default]:h-[calc(var(--ak-item-detail-intro-height)+2.5rem)] data-[ui-interface=default]:shrink-0 data-[ui-interface=default]:transition-[height] data-[ui-interface=default]:duration-300 data-[ui-interface=default]:ease-in-out"
+			className="group/item-info flex items-center justify-center p-6 data-[ui-interface=default]:p-5 data-[ui-interface=default]:h-[calc(var(--ak-item-detail-intro-height)+2.5rem)] data-[ui-interface=default]:shrink-0 data-[ui-interface=default]:transition-none group-data-[ui-measured=true]/item-detail-layout:data-[ui-interface=default]:transition-[height] data-[ui-interface=default]:duration-300 data-[ui-interface=default]:ease-in-out"
 			{...readDataUiFn({
 				dataUi: "ItemInfo",
 				state: {
-					interface: detail.ui,
+					interface: layout,
 				},
 			})}
 		>
 			<div className="grid w-full max-w-5xl grid-cols-2 items-center gap-12 group-data-[ui-interface=default]/item-info:max-w-[var(--ak-item-detail-info-width)]">
 				<div
-					className="group relative isolate aspect-square w-full max-w-md justify-self-center group-data-[ui-interface=default]/item-info:w-[var(--ak-item-detail-artwork-size)] group-data-[ui-interface=default]/item-info:max-w-none group-data-[ui-interface=default]/item-info:transition-[width] group-data-[ui-interface=default]/item-info:duration-300 group-data-[ui-interface=default]/item-info:ease-in-out"
+					className="group relative isolate aspect-square w-full max-w-md justify-self-center group-data-[ui-interface=default]/item-info:w-[var(--ak-item-detail-artwork-size)] group-data-[ui-interface=default]/item-info:max-w-none group-data-[ui-interface=default]/item-info:transition-none group-data-[ui-measured=true]/item-detail-layout:group-data-[ui-interface=default]/item-info:transition-[width] group-data-[ui-interface=default]/item-info:duration-300 group-data-[ui-interface=default]/item-info:ease-in-out"
 					data-ui="ItemInfoArtwork"
 				>
 					<ItemArtwork

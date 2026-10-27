@@ -35,6 +35,7 @@ export namespace useItemDetailSceneController {
 		readonly disabledLineUids: readonly string[];
 		readonly lineBlockingHints: Readonly<Record<string, string | undefined>>;
 		readonly materialVisualAvailableLineUids: readonly string[];
+		readonly queueReadyLineUids: readonly string[];
 		readonly playReadyLineUids: readonly string[];
 		readonly defaultLine?: LineSchema.Type;
 		readonly defaultLineDisabled: boolean;
@@ -107,6 +108,7 @@ export const useItemDetailSceneController = ({
 							materialsAvailable: false,
 							materialVisualAvailable: false,
 							autofillCovered: false,
+							queueReady: false,
 							playReady: false,
 						});
 					return Effect.gen(function* () {
@@ -144,26 +146,21 @@ export const useItemDetailSceneController = ({
 									})).remainingMissingQuantity === 0
 								: false);
 						const autofillCovered = !materialsAvailable && materialVisualAvailable;
+						let queueReady = false;
 						let playReady = false;
 						const productionAdmissionOpen =
 							visible &&
 							enabled &&
 							runtimeItem !== undefined &&
 							isItemProductionAdmissionOpenFn(runtimeItem);
-						if (productionAdmissionOpen && (!hasMaterialInput || materialsAvailable)) {
+						if (productionAdmissionOpen) {
 							const start = yield* resolveLineStartFx({
 								ownerItemId: boardOwnerItemId,
 								lineUid: line.uid,
 								runtime,
 							});
-							if (
-								start.queue.available &&
-								start.run.input.every(
-									({ resolution }) =>
-										resolution.type === "materials" || resolution.ready,
-								)
-							) {
-								playReady = Result.isSuccess(
+							if (start.queue.available) {
+								queueReady = Result.isSuccess(
 									yield* Effect.result(
 										assertLineEnqueueConditionsFx({
 											resolution: start,
@@ -172,6 +169,7 @@ export const useItemDetailSceneController = ({
 									),
 								);
 							}
+							playReady = queueReady && (!hasMaterialInput || materialsAvailable);
 						}
 						return {
 							line,
@@ -184,6 +182,7 @@ export const useItemDetailSceneController = ({
 							materialsAvailable,
 							materialVisualAvailable,
 							autofillCovered,
+							queueReady,
 							playReady,
 						};
 					});
@@ -208,12 +207,15 @@ export const useItemDetailSceneController = ({
 			const defaultLineState = lineStates.value.find(
 				(state) => state.line.uid === defaultLine?.uid,
 			);
+			const displayedLines =
+				item.ui === "default"
+					? visibleLines
+					: visibleLines.filter((state) => state.line.uid === defaultLine?.uid);
 			let canMake = false;
 			if (
 				runtimeItem?.location.scope === "board" &&
 				finalSnapshot === undefined &&
-				item.ui === "default" &&
-				productionLines.length > 0
+				displayedLines.length > 0
 			) {
 				const queue = game.readFn(
 					resolveJobQueueFx({
@@ -236,20 +238,23 @@ export const useItemDetailSceneController = ({
 				defaultLineBlockingHint: defaultLineState?.blockingHint,
 				defaultLinePlayReady: defaultLineState?.playReady ?? false,
 				defaultLineAutofillCovered: defaultLineState?.autofillCovered ?? false,
-				lines: visibleLines.map((state) => state.line),
+				lines: displayedLines.map((state) => state.line),
 				lineBlockingHints: Object.fromEntries(
-					visibleLines.map((state) => [
+					displayedLines.map((state) => [
 						state.line.uid,
 						state.blockingHint,
 					]),
 				),
-				materialVisualAvailableLineUids: visibleLines
+				materialVisualAvailableLineUids: displayedLines
 					.filter((state) => state.materialVisualAvailable)
 					.map((state) => state.line.uid),
-				playReadyLineUids: visibleLines
-					.filter((state) => state.playReady)
+				queueReadyLineUids: displayedLines
+					.filter((state) => state.queueReady)
 					.map((state) => state.line.uid),
-				disabledLineUids: visibleLines
+				playReadyLineUids: displayedLines
+					.filter((state) => state.playReady && activeJob === undefined)
+					.map((state) => state.line.uid),
+				disabledLineUids: displayedLines
 					.filter((state) => !state.enabled)
 					.map((state) => state.line.uid),
 				canMake,

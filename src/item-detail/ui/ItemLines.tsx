@@ -41,8 +41,10 @@ const linePresenceMotion = {
 
 interface ItemLineProps extends useItemLineMakeController.Props {
 	readonly line: LineSchema.Type;
+	readonly allowDefaultSelection: boolean;
 	readonly makeDisabled: boolean;
 	readonly materialVisualAvailable: boolean;
+	readonly queueReady: boolean;
 	readonly playReady: boolean;
 	readonly ruleDisabled: boolean;
 	readonly blockingHint?: string;
@@ -53,7 +55,6 @@ interface ItemLineProgressBackdropProps extends useItemLineProgress.Props {
 	readonly artworkId: IdSchema.Type;
 	readonly colorAvailable: boolean;
 	readonly ruleDisabled: boolean;
-	readonly playCue: boolean;
 }
 
 /** Keeps ticking progress separate from the line's work identity and availability. */
@@ -63,10 +64,9 @@ const ItemLineProgressBackdrop = ({
 	artworkId,
 	colorAvailable,
 	ruleDisabled,
-	playCue,
 }: ItemLineProgressBackdropProps) => {
 	const game = useGameEngine();
-	const { progress, queued } = useItemLineProgress({
+	const { progress } = useItemLineProgress({
 		ownerItemId,
 		lineUid,
 	});
@@ -76,15 +76,16 @@ const ItemLineProgressBackdrop = ({
 			progress={progress}
 			colorAvailable={colorAvailable}
 			ruleDisabled={ruleDisabled}
-			playCue={playCue && !queued}
 		/>
 	);
 };
 
 const ItemLine = ({
 	line,
+	allowDefaultSelection,
 	makeDisabled,
 	materialVisualAvailable,
+	queueReady,
 	playReady,
 	ruleDisabled,
 	blockingHint,
@@ -111,6 +112,7 @@ const ItemLine = ({
 	const canActivate =
 		!disabled &&
 		!makeDisabled &&
+		queueReady &&
 		!controller.pending &&
 		props.ownerItemId !== undefined &&
 		!ruleDisabled;
@@ -140,49 +142,51 @@ const ItemLine = ({
 							artworkId={line.artwork}
 							colorAvailable={colorAvailable}
 							ruleDisabled={ruleDisabled}
-							playCue={canActivate && playReady && state === "idle"}
 						/>
 					)
 				}
 				leadingControl={
-					<Tooltip
-						disabled={ruleDisabled}
-						content={
-							defaultController.selected
-								? translate(
-										"Stop making this recipe when you click the item on the board.",
-									)
-								: translate(
-										"Make this recipe when you click the item on the board.",
-									)
-						}
-					>
-						<LinkButton
-							data-action="toggle default production line"
-							className="grid size-14 shrink-0 place-items-center rounded-lg text-muted transition-[color,background-color,opacity] duration-300 hover:bg-surface-raised/50 data-[ui-selected=false]:opacity-60 data-[ui-selected=true]:text-accent"
-							disabled={defaultController.disabled}
-							cursorIntent={defaultController.pending ? "wait" : undefined}
-							onClick={defaultController.toggleFn}
-							{...readDataUiFn({
-								dataUi: "ItemLineDefault",
-								state: {
-									selected: defaultController.selected,
-								},
-							})}
+					allowDefaultSelection ? (
+						<Tooltip
+							disabled={ruleDisabled}
+							content={
+								defaultController.selected
+									? translate(
+											"Stop making this recipe when you click the item on the board.",
+										)
+									: translate(
+											"Make this recipe when you click the item on the board.",
+										)
+							}
 						>
-							<Star className="size-8" />
-						</LinkButton>
-					</Tooltip>
+							<LinkButton
+								data-action="toggle default production line"
+								className="grid size-14 shrink-0 place-items-center rounded-lg text-muted transition-[color,background-color,opacity] duration-300 hover:bg-surface-raised/50 data-[ui-selected=false]:opacity-60 data-[ui-selected=true]:text-accent"
+								disabled={defaultController.disabled}
+								cursorIntent={defaultController.pending ? "wait" : undefined}
+								onClick={defaultController.toggleFn}
+								{...readDataUiFn({
+									dataUi: "ItemLineDefault",
+									state: {
+										selected: defaultController.selected,
+									},
+								})}
+							>
+								<Star className="size-8" />
+							</LinkButton>
+						</Tooltip>
+					) : null
 				}
 				actions={
 					<ItemLineWorkControls
+						canActivate={canActivate}
+						playReady={playReady && state === "idle"}
 						runtimeMs={line.runtimeMs}
 						ownerItemId={props.ownerItemId}
 						lineUid={line.uid}
 						jobId={status?.jobId}
 						queued={status?.queued ?? 0}
 						running={state === "running"}
-						waitingMaterials={state === "waiting-inputs"}
 						disabled={disabled}
 					/>
 				}
@@ -217,7 +221,7 @@ const ItemLine = ({
 									duration: 0.25,
 									ease: "easeInOut",
 								}}
-								className="pointer-events-none absolute inset-0 z-10 flex items-center justify-center px-16 py-20"
+								className="pointer-events-none absolute inset-0 z-10 flex items-center justify-center px-16 py-6"
 								data-ui="ItemLineBlockingHints"
 							>
 								<p className="flex max-w-3xl items-center gap-4 rounded-xl bg-surface/90 px-6 py-4 text-center text-2xl leading-relaxed font-semibold text-accent">
@@ -237,18 +241,22 @@ const ItemLine = ({
 
 export const ItemLines = ({
 	lines,
+	allowDefaultSelection,
 	disabledLineUids,
 	lineBlockingHints,
 	materialVisualAvailableLineUids,
+	queueReadyLineUids,
 	playReadyLineUids,
 	ownerItemId,
 	disabled,
 	makeDisabled,
 }: {
 	readonly lines: readonly LineSchema.Type[];
+	readonly allowDefaultSelection: boolean;
 	readonly disabledLineUids: readonly string[];
 	readonly lineBlockingHints: Readonly<Record<string, string | undefined>>;
 	readonly materialVisualAvailableLineUids: readonly string[];
+	readonly queueReadyLineUids: readonly string[];
 	readonly playReadyLineUids: readonly string[];
 	readonly ownerItemId?: IdSchema.Type;
 	readonly disabled: boolean;
@@ -264,8 +272,10 @@ export const ItemLines = ({
 					<ItemLine
 						key={`line:${line.uid}`}
 						line={line}
+						allowDefaultSelection={allowDefaultSelection}
 						ruleDisabled={disabledLineUids.includes(line.uid)}
 						materialVisualAvailable={materialVisualAvailableLineUids.includes(line.uid)}
+						queueReady={queueReadyLineUids.includes(line.uid)}
 						playReady={playReadyLineUids.includes(line.uid)}
 						blockingHint={lineBlockingHints[line.uid]}
 						lineUid={line.uid}
@@ -285,9 +295,7 @@ export const ItemLines = ({
 							className="p-6"
 							data-ui="ItemLinesEnd"
 						>
-							<SectionEnd>
-								{translate("That's everything you can make for now!")}
-							</SectionEnd>
+							<SectionEnd>{translate("That's all for now.")}</SectionEnd>
 						</div>
 					</motion.div>
 				) : null}

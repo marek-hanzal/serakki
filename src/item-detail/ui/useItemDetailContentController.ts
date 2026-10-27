@@ -19,7 +19,7 @@ export namespace useItemDetailContentController {
 	}
 }
 
-/** Fresh navigation begins with the introduction; automatic changes keep the native scroll. */
+/** Fresh navigation aligns to Lines below the header; automatic changes keep the native scroll. */
 export const useItemDetailContentController = ({
 	ui,
 	disabled,
@@ -38,13 +38,15 @@ export const useItemDetailContentController = ({
 		initializedRef.current = true;
 		const previousTargetKey = presentedTargetRef.current;
 		presentedTargetRef.current = targetKey;
-		if (ui !== "default") return;
 		if (previousTargetKey !== undefined && (preserveScroll || previousTargetKey === targetKey))
 			return;
 		const content = contentRef.current;
 		const panel = content?.parentElement;
-		if (panel === null || panel === undefined) return;
-		panel.scrollTop = 0;
+		const lines = content?.querySelector<HTMLElement>('[data-ui="ItemLines"]');
+		if (!panel || !lines?.querySelector('[data-ui="ItemProductionRow"]')) return;
+		const header = content.querySelector<HTMLElement>('[data-ui="ItemDetailHeader"]');
+		// Lines share the positioned Default host; native offsets exclude transient row layout transforms.
+		panel.scrollTop = lines.offsetTop - (header?.offsetHeight ?? 0);
 	}, [
 		active,
 		ui,

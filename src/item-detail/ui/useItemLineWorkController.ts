@@ -24,6 +24,7 @@ export namespace useItemLineWorkController {
 		readonly clearDisabled: boolean;
 		readonly cancelJobDisabled: boolean;
 		readonly clearFn: () => void;
+		readonly removeOneFn: () => void;
 		readonly cancelJobFn: () => void;
 	}
 }
@@ -51,9 +52,9 @@ export const useItemLineWorkController = ({
 		(runtime: RuntimeSchema.Type) => {
 			const owner = runtime.items.find((item) => item.id === ownerItemId);
 			return {
-				queued: runtime.jobQueue.some(
+				lastRequestId: runtime.jobQueue.findLast(
 					(request) => request.ownerItemId === ownerItemId && request.lineUid === lineUid,
-				),
+				)?.id,
 				present: runtime.jobs.some(
 					(job) =>
 						job.id === jobId &&
@@ -118,25 +119,32 @@ export const useItemLineWorkController = ({
 		admission,
 	]);
 	const unavailable = disabled || !state.controllable || result.waiting;
-	const clearDisabled = unavailable || !state.queued;
+	const clearDisabled = unavailable || state.lastRequestId === undefined;
 	const cancelJobDisabled = unavailable || !state.present;
+	const clearQueueFn = (one: boolean) => {
+		if (!admission.active || disabled || ownerItemId === undefined) return;
+		if (registry.get(commandAtom).waiting) return;
+		const current = selectorFn(game.getSnapshotFn());
+		if (!current.controllable || current.lastRequestId === undefined) return;
+		submitFn({
+			type: "clear",
+			target: {
+				ownerItemId,
+				lineUid,
+				...(one
+					? {
+							requestId: current.lastRequestId,
+						}
+					: {}),
+			},
+		});
+	};
 	return {
 		pending: result.waiting,
 		clearDisabled,
 		cancelJobDisabled,
-		clearFn: () => {
-			if (!admission.active || disabled || ownerItemId === undefined) return;
-			if (registry.get(commandAtom).waiting) return;
-			const current = selectorFn(game.getSnapshotFn());
-			if (!current.controllable || !current.queued) return;
-			submitFn({
-				type: "clear",
-				target: {
-					ownerItemId,
-					lineUid,
-				},
-			});
-		},
+		clearFn: () => clearQueueFn(false),
+		removeOneFn: () => clearQueueFn(true),
 		cancelJobFn: () => {
 			if (!admission.active || disabled || ownerItemId === undefined || jobId === undefined)
 				return;

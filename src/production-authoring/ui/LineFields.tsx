@@ -81,7 +81,7 @@ export const LineFields = StudioForm.withFieldGroup({
 										description={
 											<Markdown>
 												{
-													"**Default** shows the inputs. **Simple** hides them while keeping the line and its work controls visible.\n\nInputs are still required and consumed normally. This setting applies in both full and compact Item Detail."
+													"**Default** shows the inputs. **Simple** hides them while keeping the line and its work controls visible.\n\nInputs are still required and consumed normally. This setting applies in both full and single-line Item Detail."
 												}
 											</Markdown>
 										}

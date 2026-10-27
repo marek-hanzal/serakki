@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, type RefObject } from "react";
+import { useLayoutEffect, useRef, useState, type RefObject } from "react";
 import { useMotionValue, useTransform, type MotionValue } from "motion/react";
 
 export namespace useItemDetailLayoutController {
@@ -8,6 +8,7 @@ export namespace useItemDetailLayoutController {
 
 	export interface Output {
 		readonly hostRef: RefObject<HTMLDivElement | null>;
+		readonly measured: boolean;
 		readonly opacity: MotionValue<number>;
 		readonly y: MotionValue<number>;
 	}
@@ -18,6 +19,7 @@ export const useItemDetailLayoutController = ({
 	firstLineUid,
 }: useItemDetailLayoutController.Props): useItemDetailLayoutController.Output => {
 	const hostRef = useRef<HTMLDivElement>(null);
+	const [measured, setMeasuredFn] = useState(false);
 	const progress = useMotionValue(0);
 	const opacity = useTransform(
 		progress,
@@ -75,6 +77,8 @@ export const useItemDetailLayoutController = ({
 			passive: true,
 		});
 		measureFn();
+		// Establish native bounds before enabling transitions or the parent's initial alignment drifts.
+		setMeasuredFn(true);
 		return () => {
 			observer.disconnect();
 			panel.removeEventListener("scroll", projectScrollFn);
@@ -85,6 +89,7 @@ export const useItemDetailLayoutController = ({
 	]);
 	return {
 		hostRef,
+		measured,
 		opacity,
 		y,
 	};

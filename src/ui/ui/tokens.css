@@ -181,8 +181,25 @@
 			transparent 52%
 		),
 		linear-gradient(145deg, var(--ak-surface-raised), var(--ak-surface) 58%);
+	--ak-item-detail-default-modal-width: 77.625%;
 	--ak-item-detail-header-height: 4rem;
-	--ak-item-detail-line-min-height: 17.6rem;
+	--ak-item-detail-line-min-height: 13.5rem;
+	--ak-item-detail-line-input-size: 4.5rem;
+	--ak-item-detail-line-artwork-width: 22%;
+	--ak-item-detail-line-artwork-height: 100%;
+	--ak-item-detail-line-artwork-fade: linear-gradient(
+		to bottom,
+		transparent 0% 5%,
+		rgb(0 0 0 / 8%) 12%,
+		rgb(0 0 0 / 40%) 25%,
+		rgb(0 0 0 / 85%) 38%,
+		black 45% 55%,
+		rgb(0 0 0 / 85%) 62%,
+		rgb(0 0 0 / 40%) 75%,
+		rgb(0 0 0 / 8%) 88%,
+		transparent 95% 100%
+	);
+	--ak-item-detail-line-work-height: 2.25rem;
 	--ak-item-detail-line-space: calc(var(--ak-item-detail-line-min-height) + 4.5rem);
 	--ak-item-detail-info-max-width: 80rem;
 	--ak-preview-shadow:

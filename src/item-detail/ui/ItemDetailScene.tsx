@@ -1,7 +1,6 @@
 import { Scrollable } from "~/ui/ui/Scrollable";
 import { useGameTranslation } from "~/game-language/ui/useGameTranslation";
 import { ItemDetailDefault } from "~/item-detail/ui/ItemDetailDefault";
-import { ItemDetailSimple } from "~/item-detail/ui/ItemDetailSimple";
 import { useItemDetailSceneController } from "~/item-detail/ui/useItemDetailSceneController";
 import { useItemDetailPresentation } from "~/item-detail/ui/useItemDetailPresentation";
 import { useItemDetailContentController } from "~/item-detail/ui/useItemDetailContentController";
@@ -36,7 +35,7 @@ const ItemDetailContent = ({
 	const content = match(detail)
 		.with(
 			{
-				ui: "default",
+				ui: P.union("default", "simple", "direct"),
 			},
 			(detail) => (
 				<ItemDetailDefault
@@ -44,19 +43,6 @@ const ItemDetailContent = ({
 					disabled={controller.disabled}
 					stale={stale}
 					target={target}
-				/>
-			),
-		)
-		.with(
-			{
-				ui: P.union("simple", "direct"),
-			},
-			(detail) => (
-				<ItemDetailSimple
-					detail={detail}
-					disabled={controller.disabled}
-					ownerItemId={target.kind === "runtime" ? target.itemId : undefined}
-					stale={stale}
 				/>
 			),
 		)
@@ -93,7 +79,7 @@ const ItemDetailContent = ({
 	);
 };
 
-/** Composes the shared item frame and its player-facing sections. */
+/** Default retains a native scroll offset; browser anchoring must not follow animated outgoing rows. */
 export const ItemDetailScene = ({ disabled, target }: ItemDetailSceneProps) => {
 	// The visible Detail retains this history across its keyed content transitions.
 	const presentedTargetRef = useRef<string | undefined>(undefined);
@@ -111,12 +97,13 @@ export const ItemDetailScene = ({ disabled, target }: ItemDetailSceneProps) => {
 			data-ui="ItemDetailScene"
 		>
 			<Scrollable
-				fade={presentation.detail?.ui === "default" ? "bottom" : "both"}
-				className="grid min-h-0 flex-1 [container-type:size] data-[ui-interface=default]:[background:var(--ak-default-detail-background)]"
+				fade="bottom"
+				className="grid min-h-0 flex-1 [container-type:size] data-[ui-interface=default]:[background:var(--ak-default-detail-background)] data-[ui-interface=default]:[overflow-anchor:none]"
 				{...readDataUiFn({
 					dataUi: "ItemDetailPanel",
 					state: {
-						interface: presentation.detail?.ui,
+						interface: "default",
+						itemUi: presentation.detail?.ui,
 						stale: presentation.stale,
 						pending: presentation.pending,
 					},
