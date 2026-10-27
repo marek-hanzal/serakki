@@ -49,7 +49,8 @@ vi.mock("../../../src/cloud-game/fx/resolveHostedGameEntryFx", () => ({
 		probes.resolveFn(entry);
 		return Effect.succeed({
 			packageId: "~exact.game",
-			confirmNewGame: false,
+			title: "Exact game",
+			confirmNewGame: true,
 		});
 	},
 }));
@@ -118,12 +119,19 @@ it("consumes New Game intent and retains one installed session across child rout
 			root.render(<RouterProvider router={router} />);
 		});
 		await act(async () => {
-			await vi.waitFor(() => expect(controller?.state.kind).toBe("playing"));
+			await vi.waitFor(() => expect(controller?.state.kind).toBe("confirm-new"));
 		});
+		expect(probes.acquireFx).not.toHaveBeenCalled();
+		await act(async () => controller?.startFn(true));
+		expect(controller?.state.kind).toBe("welcome");
+		expect(probes.acquireFx).not.toHaveBeenCalled();
 		expect(router.state.location.pathname).toBe(entryLocation.pathname);
 		expect(
 			new URL(router.state.location.href, "https://game.test").searchParams.has("newGame"),
 		).toBe(false);
+		await act(async () => {
+			await controller?.enterFn();
+		});
 		expect(controller?.state).toEqual({
 			kind: "playing",
 			resource: retainedResource,
@@ -143,7 +151,7 @@ it("consumes New Game intent and retains one installed session across child rout
 		});
 		expect(probes.resolveFn).toHaveBeenCalledOnce();
 		expect(probes.acquireFx).toHaveBeenCalledTimes(1);
-		expect(probes.acquireFx).toHaveBeenCalledWith("~exact.game");
+		expect(probes.acquireFx).toHaveBeenCalledWith("~exact.game", true);
 	} finally {
 		await act(async () => root.unmount());
 	}

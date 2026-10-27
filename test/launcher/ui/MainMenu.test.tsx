@@ -79,7 +79,7 @@ it("consumes one destructive intent before the real Link starts its loader and l
 		});
 		await vi.waitFor(() => expect(loadFn).toHaveBeenCalledOnce());
 		expect(f.navigation).toHaveBeenCalledOnce();
-		expect(f.router.state.location.pathname).toBe("/desktop/action/load-game/alpha");
+		expect(f.router.state.location.pathname).toBe("/desktop/enter-game/alpha");
 		expect(f.router.state.location.search).toEqual({
 			newGame: true,
 		});

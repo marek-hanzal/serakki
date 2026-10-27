@@ -15,7 +15,7 @@ import { GameEngineResourceFx } from "~/installed-game/service/GameEngineResourc
 import { GameEngineErrorView } from "~/game-presentation/ui/GameEngineErrorView";
 import { ActionLoadingScreen } from "~/launcher/ui/ActionLoadingScreen";
 
-const loadGameRouteFx = Effect.fn("loadGameRouteFx")((packageId: string) =>
+const loadGameRouteFx = Effect.fn("loadGameRouteFx")((packageId: string, newGame = false) =>
 	Effect.scoped(
 		Effect.gen(function* () {
 			const resourceService = yield* GameEngineResourceFx;
@@ -25,7 +25,22 @@ const loadGameRouteFx = Effect.fn("loadGameRouteFx")((packageId: string) =>
 					packageId,
 				}),
 			);
-			return yield* resourceService.adoptLeaseFx(lease);
+			const resource = yield* resourceService.adoptLeaseFx(lease);
+			if (!newGame) return resource;
+			// Enter already acknowledged this package; reset stays inside the accepted load flow.
+			yield* resourceService
+				.resetFx({
+					resource,
+				})
+				.pipe(
+					Effect.catchCause((cause) =>
+						Effect.fail(resource.markCriticalFailureFn("game-reset", cause)),
+					),
+				);
+			const freshLease = yield* resourceService.acquireLeaseFx({
+				packageId,
+			});
+			return yield* resourceService.adoptLeaseFx(freshLease);
 		}),
 	),
 );
@@ -53,7 +68,7 @@ export const Route = createFileRoute("/desktop/action/load-game/$packageId")({
 		newGame: z.boolean().optional(),
 	}),
 	loaderDeps: ({ search }) => search,
-	beforeLoad: ({ context, params }) => {
+	beforeLoad: ({ context, params, search }) => {
 		const resource = context.rendererRuntime.runSync(
 			GameEngineResourceFx.pipe(Effect.flatMap((service) => service.currentFx)),
 		);
@@ -68,13 +83,14 @@ export const Route = createFileRoute("/desktop/action/load-game/$packageId")({
 			search: {
 				destination: "game",
 				packageId: params.packageId,
+				newGame: search.newGame,
 			},
 			replace: true,
 		});
 	},
 	loader: async ({ abortController, context, params, deps }) => {
 		const completed = await context.rendererRuntime.runPromiseExit(
-			loadGameRouteFx(params.packageId),
+			loadGameRouteFx(params.packageId, deps.newGame),
 			{
 				signal: abortController.signal,
 			},
@@ -129,15 +145,14 @@ export const Route = createFileRoute("/desktop/action/load-game/$packageId")({
 				search: {
 					destination: "game",
 					packageId: params.packageId,
+					newGame: deps.newGame,
 				},
 				replace: true,
 			});
 		}
 		resource.assertUsableFn();
 		throw redirect({
-			to: deps.newGame
-				? "/desktop/game/$packageId/action/reset"
-				: "/desktop/game/$packageId/board",
+			to: "/desktop/game/$packageId/board",
 			params,
 			replace: true,
 		});

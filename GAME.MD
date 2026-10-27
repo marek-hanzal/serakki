@@ -22,7 +22,7 @@ This document owns implemented gameplay meaning. [`CONFIG.md`](CONFIG.md) owns a
 - [Placement and merge](#placement-and-merge)
   - [Directional merge](#directional-merge)
 - [Audio](#audio)
-- [New-game introduction](#new-game-introduction)
+- [Game entry and tutorial](#game-entry-and-tutorial)
 - [Cheats, save, and presentation](#cheats-save-and-presentation)
 
 ## World and item locations
@@ -356,13 +356,15 @@ Committed gameplay SFX play only for facts rooted in the currently presented Spa
 
 Committed lifecycle events remain composable audio facts. Expiry and full unit depletion keep their own events. When the final visible item identity vanishes and its expiry, depletion, or authored removal outcome places no replacement, the same transaction additionally emits `item:disappeared`; configured outcome that rolls nothing or is fully discarded is not a replacement. An actually spawned lifecycle Item outcome suppresses only this additional event. A Space outcome is never an item replacement. Ordinary line outcome and released stored inputs are not lifecycle replacements. Merge source consumption and internal consumed production material do not emit disappearance because they are inputs to another surviving or replacement result.
 
-## New-game introduction
+## Game entry and tutorial
 
-An installed package with nonblank `meta.introduction` shows its Markdown in a scrollable modal occupying 37.5% of viewport width and 75% of viewport height before a new game starts. Continue acknowledges it and initializes the authored world exactly once. The playable scene is not mounted before acknowledgment.
+Serakki and Mini share a four-page player tutorial: directional Item interactions, an independently moving character, production through the ordinary Item detail, and travel between Boards through portals. Its embedded Boards use real gameplay sessions, Items, controls and default cursors. The practice configuration is checked by TypeScript against the canonical completed config types; it is not untyped data admitted only by a runtime parse. These disposable sessions cannot read or write the selected Serapack's saves and never acquire its installed Game resource.
 
-While the introduction is pending, the session contains no initial items and writes no save, including during application close; elapsed reading time is drained before initial placement. Closing before Continue therefore shows the introduction again next time.
+Completing or deliberately skipping the tutorial marks it seen in the player's application preferences, independently of Serapack identity, Runtime and saves. Merely opening or interrupting it does not. Main Menu remains available throughout the tutorial and letter; returning through it does not acknowledge either screen or start the selected game. A new save, hard reset or another Serapack does not force the tutorial again. Serakki and Mini share this preference when they use the same player-preferences store; native system/Steam player roots and a hosted account remain their existing separate scopes, without additional synchronization.
 
-A valid existing save bypasses it, and an absent or blank introduction preserves immediate startup. Hard reset removes the save and shows the introduction again. The Studio's live Board does not show this player introduction.
+The selected Serapack's nonblank `meta.introduction` is the final entry screen, rendered as scrollable Markdown with its authored translations and optional Hero. It appears on every Serapack entry, including entry with an existing save and after hard reset. Skip goes to this letter rather than acknowledging it. Ordinary scene remounts, Space changes and restoring a selected save within the same entry do not repeat it. An absent or whitespace-only introduction adds no empty letter screen.
+
+Before **Enter world**, entry owns only static package presentation and isolated practice sessions. It creates no selected-game session, Board or save writer, so reading time cannot advance that game. Enter admits the ordinary installed-game load once; a fresh state initializes its world during bootstrap, while an existing save hydrates its saved state. Without a letter, finishing or skipping the tutorial enters directly; when the tutorial is already seen, a package without a letter starts directly. Leaving entry retires its media leases and practice sessions. The Studio's live Board does not mount this player entry flow.
 
 ## Cheats, save, and presentation
 

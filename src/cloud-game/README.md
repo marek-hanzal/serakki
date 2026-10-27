@@ -12,11 +12,14 @@ route owns search validation and checks fresh cloud account grants before the
 document's preference bootstrap. Missing runtime access replaces entry with Claim;
 an existing runtime owner missing the fixed Mini/base Serakki content grant gets
 the cloud access status without mounting a session. Other source/content admission
-remains authoritative on the backend. After admission, the route
-then acquires its installed resource directly; there is no cloud default or full
-catalog scan. The `newGame` path retains a fresh exact-package metadata/save check
-before destructive confirmation; admission and the live installed resource remain
-owned by their Effect lifecycle.
+remains authoritative on the backend. After admission, the package view mounts
+the shared [`GameEntry`](../game-onboarding/ui/GameEntry.tsx) in its welcome state.
+That owner prepares only the exact package's static presentation, isolated tutorial
+and authored letter; the selected Installed Game is acquired only when entry calls
+the host's Enter continuation. There is no cloud default or full catalog scan.
+The `newGame` path retains a fresh exact-package metadata/save check before
+destructive confirmation, then retains the confirmed intent through welcome.
+Confirmation alone does not acquire or reset a Game.
 
 [`useCloudGameNavigation`](ui/useCloudGameNavigation.ts) supplies typed return
 navigation to `/my/mini/home` for the exact Mini package and `/my/serakki/home` for other packages directly to the cloud package view.
@@ -42,12 +45,17 @@ fail-stop the exact Game, while pure interruption stays a lifecycle result.
 producers, then closes its exact last adopted resource on departure. Returning
 to the same package waits for the accepted save and acquires a fresh resource.
 
-[`HostedGameApp`](ui/HostedGameApp.tsx) composes canonical Installed Game,
-introduction, resources, Game Menu and Pixi Board. Its child routes retain the
-same installed resource. Board departure pauses that exact Game; only the
-returned Board with a closed menu resumes it. Settings retains command ownership
-until navigation settles. Cheats rechecks availability after admission and
-settles commands before revocation returns to Board.
+[`HostedGameApp`](ui/HostedGameApp.tsx) first composes the shared welcome without a
+Package Game provider. After Enter, it composes canonical Installed Game, resources,
+Game Menu and Pixi Board. Its child routes retain the same installed resource.
+An existing save still receives the authored letter on a new package entry.
+Accepted hard reset disposes and clears the current game before returning to
+welcome; selected-save restore reacquires directly within the same entry and does
+not repeat the letter. Tutorial seen state belongs to the existing account
+preferences, independently of either operation. Board departure pauses that exact
+Game; only the returned Board with a closed menu resumes it. Settings retains
+command ownership until navigation settles. Cheats rechecks availability after
+admission and settles commands before revocation returns to Board.
 
 The physical Start document selects
 [`CloudRendererLayer`](../cloud-runtime/layer/CloudRendererLayer.ts) once.

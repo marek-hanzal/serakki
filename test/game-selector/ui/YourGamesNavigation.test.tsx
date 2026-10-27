@@ -124,7 +124,7 @@ it("blocks catalog commands and Back in the same tick as opening a Game and whil
 		expect(remove.disabled).toBe(true);
 		expect(picker.disabled).toBe(true);
 		expect(refresh.disabled).toBe(true);
-		expect(f.router.state.location.pathname).toBe("/desktop/action/load-game/game");
+		expect(f.router.state.location.pathname).toBe("/desktop/enter-game/game");
 		expect(f.container.querySelector('[data-action="refresh games"]')).not.toBeNull();
 	} finally {
 		await act(async () => {

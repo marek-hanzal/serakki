@@ -77,11 +77,14 @@ export const Route = createFileRoute("/desktop/game/$packageId/action/leave")({
 				{
 					destination: "game",
 				},
-				({ packageId }) => {
+				({ packageId, newGame }) => {
 					throw redirect({
-						to: "/desktop/action/load-game/$packageId",
+						to: "/desktop/enter-game/$packageId",
 						params: {
 							packageId,
+						},
+						search: {
+							newGame,
 						},
 						replace: true,
 					});

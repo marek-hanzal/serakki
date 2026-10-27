@@ -25,7 +25,7 @@ export const Route = createFileRoute("/desktop/game/$packageId/action/reset")({
 			throw context.gameEngineResource.markCriticalFailureFn("game-reset", cause);
 		}
 		throw redirect({
-			to: "/desktop/action/load-game/$packageId",
+			to: "/desktop/enter-game/$packageId",
 			params,
 			replace: true,
 		});

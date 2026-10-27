@@ -26,6 +26,7 @@ export const GameLeaveDestinationSchema = z.discriminatedUnion("destination", [
 		.object({
 			destination: z.literal("game"),
 			packageId: IdSchema,
+			newGame: z.boolean().optional(),
 		})
 		.strict(),
 ]);

@@ -43,7 +43,7 @@ export const mountMainMenuFn = async (beforeLoadFn = () => Promise.resolve()) =>
 					return (
 						<ButtonLink
 							data-action={link.newGame ? "start new game" : "continue game"}
-							to="/desktop/action/load-game/$packageId"
+							to="/desktop/enter-game/$packageId"
 							params={{
 								packageId: input.packageId ?? "unavailable",
 							}}
@@ -94,7 +94,7 @@ export const mountMainMenuFn = async (beforeLoadFn = () => Promise.resolve()) =>
 	});
 	const target = createRoute({
 		getParentRoute: () => desktop,
-		path: "action/load-game/$packageId",
+		path: "enter-game/$packageId",
 		beforeLoad: beforeLoadFn,
 		component: () => <div data-ui="AcceptedGame" />,
 	});

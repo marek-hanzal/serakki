@@ -38,6 +38,7 @@ const mountFn = (
 	],
 	readPointFn?: PixiApplicationOwner["readCanvasPointFn"],
 	cancelInteractionFx?: Effect.Effect<void>,
+	edgePan?: boolean,
 ) => {
 	const canvas = document.createElement("canvas");
 	document.body.append(canvas);
@@ -68,6 +69,7 @@ const mountFn = (
 	const camera = Effect.runSync(
 		createBoardCameraFx({
 			dragThreshold: 5,
+			edgePan,
 			application: {
 				app: {
 					canvas,
@@ -330,6 +332,40 @@ describe.each(cases)("$name camera", ({ surfaces }) => {
 });
 
 describe("Board edge navigation", () => {
+	it("keeps embedded cameras still at edges while retaining keyboard navigation and pointer refresh", () => {
+		const mounted = mountFn(
+			[
+				mainLayout,
+			],
+			undefined,
+			undefined,
+			false,
+		);
+		const directionFn = vi.fn();
+		mounted.canvas.addEventListener(BoardEdgePanEvent, directionFn);
+		mounted.stage.scale.set(1);
+		mounted.stage.position.set(0, 0);
+		mounted.pointerFn("pointermove", 1010, 440, 0);
+		mounted.frameFn();
+		expect(mounted.stage.x).toBe(0);
+		expect(mounted.edgeFrames.size).toBe(0);
+		expect(directionFn).not.toHaveBeenCalled();
+
+		keyFn("keydown", "d");
+		mounted.frameFn(10);
+		expect(mounted.stage.x).toBeLessThan(0);
+		expect(mounted.stage.x).toBeGreaterThan(-12);
+		expect(mounted.refreshPointerFn).toHaveBeenLastCalledWith({
+			pointerId: 1,
+			x: 990,
+			y: 400,
+		});
+		keyFn("keyup", "d");
+		for (let frame = 0; frame < 30; frame += 1) mounted.frameFn(50);
+		expect(mounted.edgeFrames.size).toBe(0);
+		expect(directionFn).not.toHaveBeenCalled();
+	});
+
 	it("continues without pointer movement and stops on overlays, pointer exit, blur and teardown", () => {
 		const mounted = mountFn([
 			mainLayout,

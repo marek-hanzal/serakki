@@ -69,6 +69,10 @@ export const createApplicationApiTestHarnessFx = Effect.fn("createApplicationApi
 				clearFx: () => unusedFx,
 			},
 			preferences: {
+				gameOnboardingPreferences: {
+					readFx: unusedFx,
+					markSeenFx: unusedFx,
+				},
 				cursorSizePreferences: {
 					readFx: unusedFx,
 					writeFx: () => unusedFx,

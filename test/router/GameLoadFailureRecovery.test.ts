@@ -48,7 +48,7 @@ describe("game load failure recovery", () => {
 		expect(router.state.location.pathname).toBe(`/desktop/game/${packageId}/board`);
 		expect(router.state.location.search).toEqual({});
 	});
-	it("uses the existing reset lifecycle once for confirmed New Game", async () => {
+	it("preserves confirmed New Game when entry already owns that package", async () => {
 		const discarded = vi.fn();
 		createGameFxMock
 			.mockReturnValueOnce(
@@ -59,9 +59,17 @@ describe("game load failure recovery", () => {
 				),
 			)
 			.mockReturnValue(Effect.succeed(createGame()));
-		const { router } = createHarness(`/desktop/action/load-game/${packageId}?newGame=true`);
-		const loading = router.load();
-		await vi.waitFor(() => expect(createGameFxMock).toHaveBeenCalled());
+		const { router } = createHarness(`/desktop/action/load-game/${packageId}`);
+		await loadRoute(router);
+		const loading = router.navigate({
+			to: "/desktop/enter-game/$packageId",
+			params: {
+				packageId,
+			},
+			search: {
+				newGame: true,
+			},
+		});
 		await vi.advanceTimersByTimeAsync(10_000);
 		await loading;
 		expect(discarded).toHaveBeenCalledOnce();

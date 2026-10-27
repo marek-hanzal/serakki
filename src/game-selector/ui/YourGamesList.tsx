@@ -114,7 +114,7 @@ const CatalogOpenLink = ({
 	return kind === "game" ? (
 		<LinkButtonLink
 			data-action={`open game ${id}`}
-			to="/desktop/action/load-game/$packageId"
+			to="/desktop/enter-game/$packageId"
 			params={{
 				packageId: id,
 			}}

@@ -39,6 +39,7 @@ import type { DiagnosticRecordSchema } from "~/application-diagnostics/schema/Di
 
 interface CreateMainRuntimeProps {
 	readonly dragThreshold: number;
+	readonly edgePan?: boolean;
 	readonly game: GameEngine;
 	readonly host: HTMLElement;
 	readonly onActivateFn: (
@@ -61,6 +62,7 @@ interface CreateMainRuntimeProps {
  */
 export const createMainRuntimeFx = Effect.fn("createMainRuntimeFx")(function* ({
 	dragThreshold,
+	edgePan,
 	game,
 	host,
 	onActivateFn,
@@ -233,6 +235,7 @@ export const createMainRuntimeFx = Effect.fn("createMainRuntimeFx")(function* ({
 				application,
 				drag,
 				dragThreshold,
+				edgePan,
 				surfaces: [
 					layout,
 				],

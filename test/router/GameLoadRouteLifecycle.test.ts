@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 
 import { Effect } from "effect";
-import { act } from "react";
+import { act, createElement } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { GameEngineResourceFx } from "~/installed-game/service/GameEngineResourceFx";
@@ -9,23 +9,86 @@ import {
 	createGame,
 	createGameFxMock,
 	createHarness,
-	loadRoute,
 	packageId,
+	renderRouter,
+	clickControl,
+	clearSaveMock,
 	setUpGameLoadRouteTest,
 	tearDownGameLoadRouteTest,
 	waitForEffectSettlement,
 } from "~test/router/GameLoadRouteLifecycle.test/fixture";
 
-beforeEach(setUpGameLoadRouteTest);
+const entryFailure = vi.hoisted(
+	(): {
+		error: unknown;
+	} => ({
+		error: undefined,
+	}),
+);
+vi.mock("~/game-onboarding/ui/GameEntry", () => ({
+	GameEntry: ({
+		onEnterFn,
+		onReturnFn,
+	}: {
+		readonly onEnterFn: () => Promise<void>;
+		readonly onReturnFn: () => Promise<void>;
+	}) => {
+		if (entryFailure.error !== undefined) throw entryFailure.error;
+		return createElement(
+			"div",
+			null,
+			createElement(
+				"button",
+				{
+					onClick: onEnterFn,
+				},
+				"Enter world",
+			),
+			createElement(
+				"button",
+				{
+					onClick: onReturnFn,
+				},
+				"Main menu",
+			),
+		);
+	},
+}));
+
+beforeEach(() => {
+	entryFailure.error = undefined;
+	setUpGameLoadRouteTest();
+});
 afterEach(tearDownGameLoadRouteTest);
 
 describe("game load action lifecycle", () => {
-	it("repairs a direct Board entry through the same explicit load action", async () => {
+	it("repairs a direct Board entry through onboarding before acquiring its Game", async () => {
 		const game = createGame();
 		createGameFxMock.mockReturnValue(Effect.succeed(game));
 		const { rendererRuntime, router } = createHarness(`/desktop/game/${packageId}/board`);
 
-		await loadRoute(router);
+		await router.load();
+		expect(router.state.location.pathname).toBe(`/desktop/enter-game/${packageId}`);
+		expect(createGameFxMock).not.toHaveBeenCalled();
+		expect(
+			rendererRuntime.runSync(
+				GameEngineResourceFx.pipe(Effect.flatMap((service) => service.currentFx)),
+			),
+		).toBeNull();
+		const container = await renderRouter(router);
+		await clickControl(container, "Main menu");
+		expect(router.state.location.pathname).toBe("/desktop/main-menu");
+		expect(createGameFxMock).not.toHaveBeenCalled();
+		expect(clearSaveMock).not.toHaveBeenCalled();
+		await act(async () => {
+			await router.navigate({
+				to: "/desktop/game/$packageId/board",
+				params: {
+					packageId,
+				},
+			});
+		});
+		await clickControl(container, "Enter world");
 
 		expect(createGameFxMock).toHaveBeenCalledOnce();
 		expect(router.state.location.pathname).toBe(`/desktop/game/${packageId}/board`);
@@ -34,6 +97,24 @@ describe("game load action lifecycle", () => {
 				GameEngineResourceFx.pipe(Effect.flatMap((service) => service.currentFx)),
 			)?.game.directory,
 		).toBe(game.directory);
+	});
+
+	it("returns from a sessionless entry failure without acquiring or clearing a Game", async () => {
+		entryFailure.error = new Error("The selected external package is unavailable.");
+		const { rendererRuntime, router } = createHarness(`/desktop/enter-game/${packageId}`);
+		await router.load();
+		const container = await renderRouter(router);
+		expect(container.querySelector('[data-ui="ActionErrorPage"]')).not.toBeNull();
+		expect(container.querySelector('[data-ui="RootFatalErrorPage"]')).toBeNull();
+		await clickControl(container, "Main menu");
+		expect(router.state.location.pathname).toBe("/desktop/main-menu");
+		expect(createGameFxMock).not.toHaveBeenCalled();
+		expect(clearSaveMock).not.toHaveBeenCalled();
+		expect(
+			rendererRuntime.runSync(
+				GameEngineResourceFx.pipe(Effect.flatMap((service) => service.currentFx)),
+			),
+		).toBeNull();
 	});
 
 	it("cancels an unfinished route-owned creation when navigation leaves the load action", async () => {

@@ -162,7 +162,7 @@ export const mountMainMenuNavigationFn = async ({
 	});
 	const game = createRoute({
 		getParentRoute: () => desktop,
-		path: "action/load-game/$packageId",
+		path: "enter-game/$packageId",
 		beforeLoad: beforeLoadFn,
 		component: () => <div data-ui="AcceptedGame" />,
 	});

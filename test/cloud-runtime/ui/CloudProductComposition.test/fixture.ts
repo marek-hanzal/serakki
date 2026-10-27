@@ -18,6 +18,7 @@ import { GameEngineResourceLayer } from "~/installed-game/layer/GameEngineResour
 import { makeResource } from "../../../installed-game/service/GameEngineResourceFx.test/fixture";
 import { SoundPreferences } from "~/application-settings/service/SoundPreferences";
 import { CheatAvailabilityPreferences } from "~/application-settings/service/CheatAvailabilityPreferences";
+import { GameOnboardingPreferences } from "~/game-onboarding/service/GameOnboardingPreferences";
 import { TickClockFx } from "~/game-tick/context/TickClockFx";
 import type { BrowserAuth } from "~/authentication/type/BrowserAuth";
 import { MyCatalog } from "~/my/service/MyCatalog";
@@ -99,6 +100,11 @@ export const createCloudHostFixtureFn = () => {
 			readFx: Effect.sync(cheatReadFn).pipe(Effect.as(true)),
 			writeFx: () => Effect.void,
 		}),
+		// This player has finished the tutorial; the fixture pack has no letter to acknowledge.
+		Layer.succeed(GameOnboardingPreferences, {
+			readFx: Effect.succeed(true),
+			markSeenFx: Effect.die("Product navigation must not acknowledge the tutorial."),
+		}),
 		Layer.succeed(GameDirectoryStorage, {
 			listFx: Effect.succeed([
 				{
@@ -109,7 +115,7 @@ export const createCloudHostFixtureFn = () => {
 					contentHash: "cloud-hash",
 					title: "Cloud game",
 					version: "1.0",
-					serakki: "1.0",
+					serakki: studioTestPayload.serakki,
 					projectRevision: 1,
 				},
 			]),
@@ -126,10 +132,20 @@ export const createCloudHostFixtureFn = () => {
 									contentHash: "cloud-hash",
 									title: "Cloud game",
 									version: "1.0",
-									serakki: "1.0",
+									serakki: studioTestPayload.serakki,
 									projectRevision: 1,
-									config: studioTestPayload.config,
-									resources: [],
+									config: {
+										...studioTestPayload.config,
+										meta: {
+											...studioTestPayload.config.meta,
+											id: "cloud-game",
+										},
+									},
+									resources: studioTestResources.map(({ uid, type }) => ({
+										uid,
+										type,
+										url: `https://media.example.test/${uid}.avif`,
+									})),
 								},
 							],
 				),

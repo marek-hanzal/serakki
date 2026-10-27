@@ -21,6 +21,7 @@ The densest islands have local maps:
 | Runtime and session | Runtime, events, Tick, persistence, playable and installed Game | [`src/game-runtime/README.md`](src/game-runtime/README.md) |
 | Production | Condition, input, line, job, delivery and outcomes | [`src/production-line/README.md`](src/production-line/README.md) |
 | Retained scene | Game Scene, Tile Presentation, Rendering and Interaction | [`src/game-scene/README.md`](src/game-scene/README.md) |
+| Player entry | Tutorial, practice sessions, authored letter and entry preference | [`src/game-onboarding/README.md`](src/game-onboarding/README.md) |
 | Authored config | Foundational values, completed Config, source, resources, diagnostics, validation and compiler | [`src/game-config/README.md`](src/game-config/README.md) |
 | Authored relationships | Typed graph facts and bounded relationship queries | [`src/graph/README.md`](src/graph/README.md) |
 | Studio persistence | Project Authoring portable filesystem repositories, direct signed cloud I/O, renderer projection, MCP and local HTTP/SSE | [`electron/main/studio-project/README.md`](electron/main/studio-project/README.md) |
@@ -189,6 +190,7 @@ The filesystem Project Repository and HTTP/SSE composition are mapped in [`elect
 | `application-shell` | Root route context, fatal surface and product transitions | [`RootContext`](src/application-shell/context/RootContext.ts), [`createDocumentRouteSessionFx`](src/application-shell/fx/createDocumentRouteSessionFx.ts), [`src/application-shell/fx/createSerakkiRouterFx.tsx`](src/application-shell/fx/createSerakkiRouterFx.tsx) |
 | `renderer-bootstrap` | Document-scoped cloud/native/demo admission and ordered native startup | [`src/renderer-bootstrap/fx/bootstrapRendererFx.ts`](src/renderer-bootstrap/fx/bootstrapRendererFx.ts) |
 | `game-language` | Bundled player UI text and the selected Game language; Studio UI and pack content dictionaries have separate owners | [`GameLanguageAtom`](src/game-language/atom/GameLanguageAtom.ts), [`useGameTranslation`](src/game-language/ui/useGameTranslation.ts) |
+| `game-onboarding` | Shared pre-session tutorial, isolated practice Boards and each Serapack's authored letter | [`src/game-onboarding/README.md`](src/game-onboarding/README.md) |
 | `launcher` | Session startup, Hero/About resources and shell surfaces | [`src/launcher/ui/LauncherScene.tsx`](src/launcher/ui/LauncherScene.tsx) |
 | `window-mode` | Saved window-mode preference and native synchronization | [`src/window-mode/fx/bootstrapWindowModeSyncFx.ts`](src/window-mode/fx/bootstrapWindowModeSyncFx.ts) |
 | `fuzzy-search` | App-wide exact-first Fuse search over explicit domain terms | [`src/fuzzy-search/fn/createFuzzySearchFn.ts`](src/fuzzy-search/fn/createFuzzySearchFn.ts) |

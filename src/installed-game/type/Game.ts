@@ -17,9 +17,4 @@ export interface Game extends PlayableGame {
 	readonly directory: GameDirectoryDescriptor;
 	/** Stable filesystem save identity owned by this live game. */
 	readonly saveKey: GameSaveStorage.Key;
-	/** Pending first-game welcome; stays acknowledged across scene remounts in this session. */
-	readonly introduction?: {
-		readonly readFn: () => string | undefined;
-		readonly continueFx: Effect.Effect<void, unknown, never>;
-	};
 }

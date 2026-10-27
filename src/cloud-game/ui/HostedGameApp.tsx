@@ -8,7 +8,7 @@ import { CatchBoundary, Outlet, useParams, useSearch } from "@tanstack/react-rou
 import { match } from "ts-pattern";
 import { PackageGameEngineProvider } from "~/game-presentation/ui/PackageGameEngineProvider";
 import { GameCriticalFailureBoundary } from "~/game-presentation/ui/GameCriticalFailureBoundary";
-import { GameIntroductionGate } from "~/installed-game/ui/GameIntroductionGate";
+import { GameEntry } from "~/game-onboarding/ui/GameEntry";
 import { DangerButton } from "~/ui/ui/DangerButton";
 import { PrimaryButton } from "~/ui/ui/PrimaryButton";
 import { Canvas } from "~/ui/ui/Canvas";
@@ -101,6 +101,29 @@ const HostedGameSession = (props: useHostedGameController.Props & GameDocumentNa
 		)
 		.with(
 			{
+				kind: "welcome",
+			},
+			() => (
+				<CatchBoundary
+					getResetKey={() => props.packageId}
+					errorComponent={({ error }) => (
+						<GameFailure
+							error={error}
+							returnToMyFn={props.returnToMyFn}
+							reloadFn={props.reloadFn}
+						/>
+					)}
+				>
+					<GameEntry
+						packageId={props.packageId}
+						onEnterFn={controller.enterFn}
+						onReturnFn={controller.returnToMyFn}
+					/>
+				</CatchBoundary>
+			),
+		)
+		.with(
+			{
 				kind: "playing",
 			},
 			({ resource }) => (
@@ -118,11 +141,9 @@ const HostedGameSession = (props: useHostedGameController.Props & GameDocumentNa
 				>
 					<GameCriticalFailureBoundary resource={resource}>
 						<PackageGameEngineProvider game={resource.game}>
-							<GameIntroductionGate game={resource.game}>
-								<HostedGameNavigationContext value={controller.navigation}>
-									<Outlet />
-								</HostedGameNavigationContext>
-							</GameIntroductionGate>
+							<HostedGameNavigationContext value={controller.navigation}>
+								<Outlet />
+							</HostedGameNavigationContext>
 						</PackageGameEngineProvider>
 					</GameCriticalFailureBoundary>
 				</CatchBoundary>

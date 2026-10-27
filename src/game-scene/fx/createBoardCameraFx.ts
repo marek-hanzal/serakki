@@ -28,6 +28,7 @@ interface Props {
 		readonly setInteractionBlockedFx: (blocked: boolean) => Effect.Effect<void>;
 	};
 	readonly dragThreshold: number;
+	readonly edgePan?: boolean;
 	readonly surfaces: readonly [
 		SurfaceLayout,
 		...SurfaceLayout[],
@@ -126,6 +127,7 @@ export const createBoardCameraFx = Effect.fn("createBoardCameraFx")(function* ({
 	application,
 	drag,
 	dragThreshold,
+	edgePan = true,
 	surfaces,
 }: Props) {
 	const animationDriver = yield* AnimationDriver;
@@ -482,7 +484,7 @@ export const createBoardCameraFx = Effect.fn("createBoardCameraFx")(function* ({
 			clientX: event.clientX,
 			clientY: event.clientY,
 		};
-		edgePanAllowed = true;
+		edgePanAllowed = edgePan;
 		startNavigationFn();
 	};
 	const pointerLeaveFn = () => {

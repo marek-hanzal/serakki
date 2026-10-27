@@ -1,4 +1,5 @@
 import type { GameLanguagePreferences } from "~/game-language/service/GameLanguagePreferences";
+import type { GameOnboardingPreferences } from "~/game-onboarding/service/GameOnboardingPreferences";
 import type { CursorSizePreferences } from "~/application-settings/service/CursorSizePreferences";
 import { type Effect } from "effect";
 import type { AppearancePreferences } from "~/application-settings/service/AppearancePreferences";
@@ -22,6 +23,7 @@ export interface ApplicationBackend {
 	readonly cheatPreferences: CheatAvailabilityPreferences;
 	readonly soundPreferences: SoundPreferences;
 	readonly gameLanguagePreferences: GameLanguagePreferences;
+	readonly gameOnboardingPreferences: GameOnboardingPreferences;
 	readonly cursorSizePreferences: CursorSizePreferences;
 	readonly launcherPreferences: LauncherPreferences;
 	readonly diagnostics: Pick<DiagnosticLog, "writeFx" | "writeApplicationFx">;

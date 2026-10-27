@@ -122,6 +122,8 @@ The Wait image alone uses a placement wrapper: its translation preserves the cli
 
 The Board uses fixed 512 px world cells. The camera supports pointer-anchored wheel/pinch zoom,
 right drag, WASD/arrow keys, edge navigation, `0` to fit, and resize that preserves the viewed center.
+Embedded callers may pass `edgePan={false}` to `PixiBoardSurface` to disable automatic edge
+navigation for that scene. Omission keeps it enabled; other camera and Item interactions retain their owners.
 Wheel zoom remains available during a right drag. Engine preview owns drop validity; camera
 changes reproject hover and the held Item through the existing pointer owner after applying the
 complete transform. Hover feedback never changes hit geometry or command admission.

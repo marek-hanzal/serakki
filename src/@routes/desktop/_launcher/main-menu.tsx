@@ -147,7 +147,7 @@ export const Route = createFileRoute("/desktop/_launcher/main-menu")({
 						return (
 							<Link
 								data-action={newGame ? "start new game" : "continue game"}
-								to="/desktop/action/load-game/$packageId"
+								to="/desktop/enter-game/$packageId"
 								params={{
 									packageId,
 								}}

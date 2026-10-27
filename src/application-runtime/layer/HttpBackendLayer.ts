@@ -1,4 +1,6 @@
 import { GameLanguagePreferences } from "~/game-language/service/GameLanguagePreferences";
+import { GameOnboardingPreferences } from "~/game-onboarding/service/GameOnboardingPreferences";
+import { createHttpGameOnboardingPreferencesFx } from "~/game-onboarding/fx/createHttpGameOnboardingPreferencesFx";
 import { CursorSizePreferences } from "~/application-settings/service/CursorSizePreferences";
 import { createHttpCursorSizePreferencesFx } from "~/application-settings/fx/createHttpCursorSizePreferencesFx";
 import { createHttpGameLanguagePreferencesFx } from "~/game-language/fx/createHttpGameLanguagePreferencesFx";
@@ -137,6 +139,12 @@ export const HttpBackendLayer = Layer.unwrap(
 				? connection.fetchFn
 				: yield* createRateLimitRetryFetchFx(connection.fetchFn);
 		const dataLayer = Layer.mergeAll(
+			Layer.effect(
+				GameOnboardingPreferences,
+				preferences === undefined
+					? createHttpGameOnboardingPreferencesFx(connection)
+					: Effect.succeed(preferences.gameOnboardingPreferences),
+			),
 			Layer.effect(
 				CursorSizePreferences,
 				preferences === undefined

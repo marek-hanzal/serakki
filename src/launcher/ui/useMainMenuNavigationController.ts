@@ -161,7 +161,7 @@ export const useMainMenuNavigationController = ({
 						return;
 					void startNavigationFn(event, () =>
 						router.navigate({
-							to: "/desktop/action/load-game/$packageId",
+							to: "/desktop/enter-game/$packageId",
 							params: {
 								packageId,
 							},

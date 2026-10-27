@@ -28,6 +28,7 @@ it.effect(
 					preferences.cheatPreferences.writeFx(true),
 					preferences.gameLanguagePreferences.writeFx("cs"),
 					preferences.cursorSizePreferences.writeFx(64),
+					preferences.gameOnboardingPreferences.markSeenFx,
 					preferences.appearancePreferences.writeAccentFx("amber"),
 					preferences.launcherPreferences.writeLastPackageIdFx(" exact/\u0000\ud800 "),
 				],
@@ -37,6 +38,7 @@ it.effect(
 			);
 			expect(saved).toHaveLength(0);
 			expect(yield* preferences.gameLanguagePreferences.readFx).toBe("cs");
+			expect(yield* preferences.gameOnboardingPreferences.readFx).toBe(true);
 			const sound = yield* preferences.soundPreferences.readFx;
 			Reflect.set(sound, "music", 99);
 			expect((yield* preferences.soundPreferences.readFx).music).toBe(37);
@@ -50,6 +52,7 @@ it.effect(
 					cheats: true,
 					language: "cs",
 					cursorSize: 64,
+					tutorialSeen: true,
 					accent: "amber",
 					lastPackageId: " exact/\u0000\ud800 ",
 				},
@@ -58,6 +61,7 @@ it.effect(
 			yield* preferences.cheatPreferences.writeFx(true);
 			yield* preferences.gameLanguagePreferences.writeFx("cs");
 			yield* preferences.cursorSizePreferences.writeFx(64);
+			yield* preferences.gameOnboardingPreferences.markSeenFx;
 			yield* TestClock.adjust(1000);
 			expect(saved).toHaveLength(1);
 			expect(readFn).toHaveBeenCalledTimes(1);

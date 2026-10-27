@@ -6,6 +6,7 @@ import { createHttpCheatAvailabilityPreferencesFx } from "~/application-settings
 import { createHttpSoundPreferencesFx } from "~/application-settings/fx/createHttpSoundPreferencesFx";
 import { createHttpCursorSizePreferencesFx } from "~/application-settings/fx/createHttpCursorSizePreferencesFx";
 import { createHttpLastPlayedPackageFx } from "~/installed-game/fx/createHttpLastPlayedPackageFx";
+import { createHttpGameOnboardingPreferencesFx } from "~/game-onboarding/fx/createHttpGameOnboardingPreferencesFx";
 
 it("retires all departed preference reads before the next write acquires backend admission", async () => {
 	for (const operation of [
@@ -14,6 +15,7 @@ it("retires all departed preference reads before the next write acquires backend
 		"cheats",
 		"accent",
 		"lastPlayed",
+		"tutorial",
 	] as const) {
 		const entered = Effect.runSync(Deferred.make<void>());
 		const stopped = Effect.runSync(Deferred.make<void>());
@@ -23,6 +25,12 @@ it("retires all departed preference reads before the next write acquires backend
 		);
 		const writes: string[] = [];
 		const app = createDataApiTestFn({
+			gameOnboardingPreferences: {
+				readFx: pendingFx,
+				markSeenFx: Effect.sync(() => {
+					writes.push("tutorial");
+				}),
+			},
 			cursorSizePreferences: {
 				readFx: pendingFx,
 				writeFx: () => Effect.void,
@@ -79,12 +87,14 @@ it("retires all departed preference reads before the next write acquires backend
 		);
 		const accent = await Effect.runPromise(createHttpAppearanceAccentPreferencesFx(connection));
 		const lastPlayed = await Effect.runPromise(createHttpLastPlayedPackageFx(connection));
+		const tutorial = await Effect.runPromise(createHttpGameOnboardingPreferencesFx(connection));
 		const reads: Record<typeof operation, Effect.Effect<unknown, unknown>> = {
 			sound: sound.readFx,
 			cursorSize: cursorSize.readFx,
 			cheats: cheats.readFx,
 			accent: accent.readFx,
 			lastPlayed: lastPlayed.readFx,
+			tutorial: tutorial.readFx,
 		};
 		try {
 			const caller = Effect.runFork(reads[operation]);
@@ -95,7 +105,9 @@ it("retires all departed preference reads before the next write acquires backend
 			expect(requests).toHaveLength(1);
 			expect(requests[0].signal.aborted).toBe(true);
 			await Effect.runPromise(Deferred.await(stopped));
-			await Effect.runPromise(lastPlayed.writeFx(operation));
+			await Effect.runPromise(
+				operation === "tutorial" ? tutorial.markSeenFx : lastPlayed.writeFx(operation),
+			);
 			expect(writes).toEqual([
 				operation,
 			]);

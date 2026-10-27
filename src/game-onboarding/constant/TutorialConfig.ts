@@ -1,0 +1,668 @@
+import bundledTranslations from "~/game-language/translations.json";
+import { readPackTranslationSlotsFn } from "~/pack-translation/fn/readPackTranslationSlotsFn";
+import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
+import type { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
+import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
+
+const TutorialPortal = {
+	campTemplateUid: "portal-camp-example",
+	woodlandTemplateUid: "portal-woodland-example",
+	campSpace: 0,
+	woodlandSpace: 1,
+} as const;
+
+const ItemUid = {
+	axe: "axe",
+	log: "log",
+	wood: "wood",
+	flint: "flint",
+	camp: "camp",
+	fire: "fire",
+	puppy: "puppy",
+	pillow: "pillow",
+	playfulPuppy: "playful-puppy",
+	fluff: "fluff",
+	workshop: "workshop",
+	stone: "stone",
+	woodlandPortal: "woodland-portal",
+	returnPortal: "return-portal",
+	fawn: "fawn",
+} as const;
+const items = {
+	[ItemUid.axe]: {
+		uid: ItemUid.axe,
+		title: "Axe",
+		description: "Drag the axe onto the log. You keep the axe.",
+		ui: "simple",
+		artwork: {
+			scale: 1,
+			default: [
+				"axe-art",
+			],
+		},
+		maxQueueSize: 1,
+		lines: [],
+		merge: [
+			{
+				target: {
+					type: "item",
+					itemUid: ItemUid.log,
+				},
+				action: "use",
+				effect: "replace",
+				result: ItemUid.wood,
+			},
+		],
+	},
+	[ItemUid.log]: {
+		uid: ItemUid.log,
+		title: "Log",
+		description: "Wood for the fire. Split it with the axe first.",
+		ui: "simple",
+		artwork: {
+			scale: 1,
+			default: [
+				"log-art",
+			],
+		},
+		maxQueueSize: 1,
+		lines: [],
+	},
+	[ItemUid.wood]: {
+		uid: ItemUid.wood,
+		title: "Firewood",
+		description: "Much more willing to burn now.",
+		ui: "simple",
+		artwork: {
+			scale: 1,
+			default: [
+				"wood-art",
+			],
+		},
+		maxQueueSize: 1,
+		lines: [],
+	},
+	[ItemUid.flint]: {
+		uid: ItemUid.flint,
+		title: "Fire starter",
+		description: "Drag the fire starter onto the prepared firepit.",
+		ui: "simple",
+		artwork: {
+			scale: 1,
+			default: [
+				"flint-art",
+			],
+		},
+		maxQueueSize: 1,
+		lines: [],
+		merge: [
+			{
+				target: {
+					type: "item",
+					itemUid: ItemUid.camp,
+				},
+				action: "use",
+				effect: "replace",
+				result: ItemUid.fire,
+			},
+		],
+	},
+	[ItemUid.camp]: {
+		uid: ItemUid.camp,
+		title: "Prepared firepit",
+		description: "The wood is ready. All it needs is a spark.",
+		ui: "simple",
+		artwork: {
+			scale: 1,
+			default: [
+				"camp-art",
+			],
+		},
+		maxQueueSize: 1,
+		lines: [],
+	},
+	[ItemUid.fire]: {
+		uid: ItemUid.fire,
+		title: "Campfire",
+		description: "A little warmth. And your first little discovery.",
+		ui: "simple",
+		artwork: {
+			scale: 1,
+			default: [
+				"fire-art",
+			],
+		},
+		maxQueueSize: 1,
+		lines: [],
+	},
+	[ItemUid.puppy]: {
+		uid: ItemUid.puppy,
+		title: "Curious puppy",
+		description: "Can't sit still. Grab it and it will wait to see where you put it.",
+		ui: "simple",
+		artwork: {
+			scale: 1,
+			default: [
+				"puppy-art",
+			],
+		},
+		maxQueueSize: 1,
+		interval: {
+			intervalMs: 2800,
+		},
+		lines: [
+			{
+				uid: "puppy-wander",
+				title: "Explore the surroundings",
+				trigger: "clock-interval",
+				weight: 1,
+				default: false,
+				show: false,
+				enable: true,
+				runtimeMs: 0,
+				input: [],
+				rules: [],
+				outcome: [
+					{
+						weight: 1,
+						rules: [],
+						roll: [
+							{
+								type: "guaranteed",
+								outcome: [
+									{
+										type: "move",
+										distance: "close",
+										rules: [],
+									},
+								],
+							},
+						],
+					},
+				],
+			},
+		],
+	},
+	[ItemUid.pillow]: {
+		uid: ItemUid.pillow,
+		title: "Pillow",
+		description: "Soft. Fluffy. Somewhat endangered in the presence of a puppy.",
+		ui: "simple",
+		artwork: {
+			scale: 1,
+			default: [
+				"pillow-art",
+			],
+		},
+		maxQueueSize: 1,
+		lines: [],
+		merge: [
+			{
+				target: {
+					type: "item",
+					itemUid: ItemUid.puppy,
+				},
+				action: "consume",
+				effect: "replace",
+				result: ItemUid.playfulPuppy,
+			},
+		],
+	},
+	[ItemUid.playfulPuppy]: {
+		uid: ItemUid.playfulPuppy,
+		title: "Puppy with a pillow",
+		description: "Well, that took all of two seconds.",
+		ui: "simple",
+		artwork: {
+			scale: 1,
+			default: [
+				"playful-puppy-art",
+			],
+		},
+		maxQueueSize: 1,
+		lifetime: {
+			durationMs: 2000,
+			enable: true,
+			rules: [],
+		},
+		lines: [
+			{
+				uid: "puppy-finish-playing",
+				title: "Finish the masterpiece",
+				trigger: "item-termination",
+				terminationCause: "expired",
+				weight: 1,
+				default: false,
+				show: false,
+				enable: true,
+				runtimeMs: 0,
+				input: [],
+				rules: [],
+				outcome: [
+					{
+						weight: 1,
+						rules: [],
+						roll: [
+							{
+								type: "guaranteed",
+								outcome: [
+									{
+										type: "item",
+										itemUid: ItemUid.puppy,
+										quantity: {
+											min: 1,
+											max: 1,
+										},
+										placement: "drop",
+										rules: [],
+									},
+									{
+										type: "item",
+										itemUid: ItemUid.fluff,
+										quantity: {
+											min: 1,
+											max: 1,
+										},
+										placement: "drop",
+										rules: [],
+									},
+								],
+							},
+						],
+					},
+				],
+			},
+		],
+	},
+	[ItemUid.fluff]: {
+		uid: ItemUid.fluff,
+		title: "Pillow stuffing",
+		description: "The pillow had a rich inner life. Now it's outside.",
+		ui: "simple",
+		artwork: {
+			scale: 1,
+			default: [
+				"fluff-art",
+			],
+		},
+		maxQueueSize: 1,
+		lines: [],
+	},
+	[ItemUid.stone]: {
+		uid: ItemUid.stone,
+		title: "Stone",
+		description: "A pile of wood alone does not make a proper firepit.",
+		ui: "simple",
+		artwork: {
+			scale: 1,
+			default: [
+				"stone-art",
+			],
+		},
+		maxQueueSize: 1,
+		lines: [],
+	},
+	[ItemUid.workshop]: {
+		uid: ItemUid.workshop,
+		title: "Camp",
+		description: "Turns wood and stone into your first proper campfire.",
+		ui: "default",
+		artwork: {
+			scale: 1,
+			default: [
+				"workshop-art",
+			],
+		},
+		maxQueueSize: 1,
+		lines: [
+			{
+				uid: "prepare-campfire",
+				title: "Make a campfire",
+				artwork: "fire-art",
+				trigger: "manual",
+				weight: 1,
+				default: false,
+				show: true,
+				enable: true,
+				runtimeMs: 5000,
+				rules: [],
+				input: [
+					{
+						type: "materials",
+						query: {
+							selector: {
+								type: "item",
+								itemUid: ItemUid.wood,
+							},
+							distance: "far",
+						},
+						mode: "consume",
+						quantity: {
+							min: 1,
+							max: 1,
+						},
+					},
+					{
+						type: "materials",
+						query: {
+							selector: {
+								type: "item",
+								itemUid: ItemUid.stone,
+							},
+							distance: "far",
+						},
+						mode: "consume",
+						quantity: {
+							min: 1,
+							max: 1,
+						},
+					},
+				],
+				outcome: [
+					{
+						weight: 1,
+						rules: [],
+						roll: [
+							{
+								type: "guaranteed",
+								outcome: [
+									{
+										type: "item",
+										itemUid: ItemUid.fire,
+										quantity: {
+											min: 1,
+											max: 1,
+										},
+										placement: "drop",
+										rules: [],
+									},
+								],
+							},
+						],
+					},
+				],
+			},
+		],
+	},
+	[ItemUid.woodlandPortal]: {
+		uid: ItemUid.woodlandPortal,
+		title: "Portal to the clearing",
+		description: "There is another little piece of the world beyond this portal.",
+		ui: "direct",
+		artwork: {
+			scale: 1,
+			default: [
+				"woodland-portal-art",
+			],
+		},
+		maxQueueSize: 1,
+		lines: [
+			{
+				uid: "visit-woodland",
+				title: "Go to the clearing",
+				trigger: "manual",
+				weight: 1,
+				default: true,
+				show: true,
+				enable: true,
+				runtimeMs: 0,
+				input: [],
+				rules: [],
+				outcome: [
+					{
+						weight: 1,
+						rules: [],
+						roll: [
+							{
+								type: "guaranteed",
+								outcome: [
+									{
+										type: "space",
+										space: TutorialPortal.woodlandSpace,
+										rules: [],
+									},
+								],
+							},
+						],
+					},
+				],
+			},
+		],
+	},
+	[ItemUid.returnPortal]: {
+		uid: ItemUid.returnPortal,
+		title: "Portal to the campfire",
+		description: "The way back. The campfire will wait for you.",
+		ui: "direct",
+		artwork: {
+			scale: 1,
+			default: [
+				"return-portal-art",
+			],
+		},
+		maxQueueSize: 1,
+		lines: [
+			{
+				uid: "return-to-campfire",
+				title: "Return to the campfire",
+				trigger: "manual",
+				weight: 1,
+				default: true,
+				show: true,
+				enable: true,
+				runtimeMs: 0,
+				input: [],
+				rules: [],
+				outcome: [
+					{
+						weight: 1,
+						rules: [],
+						roll: [
+							{
+								type: "guaranteed",
+								outcome: [
+									{
+										type: "space",
+										space: TutorialPortal.campSpace,
+										rules: [],
+									},
+								],
+							},
+						],
+					},
+				],
+			},
+		],
+	},
+	[ItemUid.fawn]: {
+		uid: ItemUid.fawn,
+		title: "Fawn",
+		description: "Someone came to welcome you. Or they are just waiting for a snack.",
+		ui: "simple",
+		artwork: {
+			scale: 1,
+			default: [
+				"fawn-art",
+			],
+		},
+		maxQueueSize: 1,
+		lines: [],
+	},
+} satisfies Record<(typeof ItemUid)[keyof typeof ItemUid], ItemSchema.Type>;
+
+const config = {
+	meta: {
+		id: "tutorial-sketch",
+		title: "Little discoveries",
+		board: {
+			width: 7,
+			height: 5,
+		},
+	},
+	resources: {
+		hero: "camp-art",
+	},
+	cursors: {},
+	items,
+	templates: [
+		{
+			uid: "axe-example" as const,
+			title: "Axe and log",
+			width: 7,
+			height: 5,
+			board: [
+				{
+					x: 2,
+					y: 2,
+					itemUid: ItemUid.axe,
+				},
+				{
+					x: 4,
+					y: 2,
+					itemUid: ItemUid.log,
+				},
+			],
+		},
+		{
+			uid: "fire-example" as const,
+			title: "Spark and fire",
+			width: 7,
+			height: 5,
+			board: [
+				{
+					x: 2,
+					y: 2,
+					itemUid: ItemUid.flint,
+				},
+				{
+					x: 4,
+					y: 2,
+					itemUid: ItemUid.camp,
+				},
+			],
+		},
+		{
+			uid: "puppy-example" as const,
+			title: "Puppy exploring",
+			width: 7,
+			height: 5,
+			board: [
+				{
+					x: 3,
+					y: 2,
+					itemUid: ItemUid.puppy,
+				},
+			],
+		},
+		{
+			uid: "puppy-play-example" as const,
+			title: "Puppy and pillow",
+			width: 7,
+			height: 5,
+			board: [
+				{
+					x: 2,
+					y: 2,
+					itemUid: ItemUid.puppy,
+				},
+				{
+					x: 4,
+					y: 2,
+					itemUid: ItemUid.pillow,
+				},
+			],
+		},
+		{
+			uid: "production-example" as const,
+			title: "Camp",
+			width: 13,
+			height: 7,
+			board: [
+				{
+					x: 6,
+					y: 3,
+					itemUid: ItemUid.workshop,
+				},
+				{
+					x: 4,
+					y: 3,
+					itemUid: ItemUid.wood,
+				},
+				{
+					x: 8,
+					y: 3,
+					itemUid: ItemUid.stone,
+				},
+			],
+		},
+		{
+			uid: TutorialPortal.campTemplateUid,
+			title: "By the campfire",
+			width: 7,
+			height: 5,
+			board: [
+				{
+					x: 2,
+					y: 2,
+					itemUid: ItemUid.fire,
+				},
+				{
+					x: 4,
+					y: 2,
+					itemUid: ItemUid.woodlandPortal,
+				},
+			],
+		},
+		{
+			uid: TutorialPortal.woodlandTemplateUid,
+			title: "Forest clearing",
+			width: 7,
+			height: 5,
+			board: [
+				{
+					x: 2,
+					y: 2,
+					itemUid: ItemUid.returnPortal,
+				},
+				{
+					x: 4,
+					y: 2,
+					itemUid: ItemUid.fawn,
+				},
+			],
+		},
+	],
+	start: {
+		currentSpace: 0,
+		spaces: [
+			{
+				space: 0,
+				templateUid: "axe-example",
+			},
+		],
+	},
+} satisfies GameConfigSchema.Type;
+
+const slots = readPackTranslationSlotsFn(prepareGameConfigFn(config));
+const translateSlotsFn = (dictionary: Readonly<Record<string, string>>) =>
+	slots.flatMap(({ target, value }) => {
+		const translation = dictionary[value];
+		return translation === undefined
+			? []
+			: [
+					{
+						target,
+						value,
+						translation,
+					},
+				];
+	});
+
+/** Authored practice data is checked by TypeScript against the canonical engine output types. */
+export const TutorialConfig = {
+	...config,
+	translations: {
+		cs: translateSlotsFn(bundledTranslations.cs),
+		"zh-Hans": translateSlotsFn(bundledTranslations["zh-Hans"]),
+	},
+} satisfies GameConfigSchema.Type;

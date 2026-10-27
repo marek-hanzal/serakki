@@ -28,6 +28,9 @@ export namespace useHostedGameController {
 				readonly titleTranslations?: PackTitleTranslationsSchema.Type;
 		  }
 		| {
+				readonly kind: "welcome";
+		  }
+		| {
 				readonly kind: "playing";
 				readonly resource: InstalledGameEngineResource;
 		  }
@@ -39,7 +42,9 @@ export namespace useHostedGameController {
 		readonly state: State;
 		readonly navigation: GameMenuNavigation;
 		readonly startFn: (newGame: boolean) => void;
+		readonly enterFn: () => Promise<void>;
 		readonly returnFromFailureFn: () => Promise<void>;
+		readonly returnToMyFn: () => Promise<void>;
 	}
 }
 
@@ -61,6 +66,7 @@ export const useHostedGameController = ({
 	const controllerRef = useRef<AbortController | null>(null);
 	const sessionRef = useRef<createCloudGameSessionFx.Output | null>(null);
 	const startPendingRef = useRef(false);
+	const entryIntentRef = useRef<boolean | undefined>(undefined);
 	const consumeResetIntentFn = useCallback(() => {
 		return router.navigate({
 			to: ".",
@@ -103,12 +109,12 @@ export const useHostedGameController = ({
 							}
 							yield* Effect.promise(consumeResetIntentFn);
 						}
-						const resource = yield* session.acquireFx(packageId);
-						if (!controller.signal.aborted)
+						if (!controller.signal.aborted) {
+							entryIntentRef.current = false;
 							setStateFn({
-								kind: "playing",
-								resource,
+								kind: "welcome",
 							});
+						}
 					}).pipe(
 						Effect.catchCause((cause) =>
 							Effect.sync(() => {
@@ -132,6 +138,7 @@ export const useHostedGameController = ({
 		return () => {
 			controllerRef.current = null;
 			sessionRef.current = null;
+			entryIntentRef.current = undefined;
 			controller.abort();
 		};
 	}, [
@@ -151,21 +158,18 @@ export const useHostedGameController = ({
 			setStateFn({
 				kind: "loading",
 			});
-			void RendererRuntime.runPromiseExit(
-				Effect.promise(consumeResetIntentFn).pipe(
-					Effect.andThen(session.acquireFx(state.packageId, newGame)),
-				),
-				{
-					signal: controller.signal,
-				},
-			).then((exit) => {
+			void RendererRuntime.runPromiseExit(Effect.promise(consumeResetIntentFn), {
+				signal: controller.signal,
+			}).then((exit) => {
 				if (controller.signal.aborted) return;
 				if (Exit.isFailure(exit)) publishFailureFn(exit.cause);
-				else
+				else {
+					entryIntentRef.current = newGame;
+					startPendingRef.current = false;
 					setStateFn({
-						kind: "playing",
-						resource: exit.value,
+						kind: "welcome",
 					});
+				}
 			});
 		},
 		[
@@ -174,6 +178,41 @@ export const useHostedGameController = ({
 			publishFailureFn,
 		],
 	);
+	const enterFn = useCallback(async () => {
+		const controller = controllerRef.current;
+		const session = sessionRef.current;
+		const intent = entryIntentRef.current;
+		if (
+			controller === null ||
+			controller.signal.aborted ||
+			session === null ||
+			intent === undefined
+		)
+			return;
+		entryIntentRef.current = undefined;
+		setStateFn({
+			kind: "loading",
+		});
+		const exit = await RendererRuntime.runPromiseExit(session.acquireFx(packageId, intent), {
+			signal: controller.signal,
+		});
+		if (controller.signal.aborted) return;
+		if (Exit.isFailure(exit)) publishFailureFn(exit.cause);
+		else
+			setStateFn({
+				kind: "playing",
+				resource: exit.value,
+			});
+	}, [
+		packageId,
+		publishFailureFn,
+	]);
+
+	const returnToMyMenuFn = useCallback(async () => {
+		await returnToMyFn();
+	}, [
+		returnToMyFn,
+	]);
 	const returnFromFailureFn = useCallback(async () => {
 		const controller = controllerRef.current;
 		const session = sessionRef.current;
@@ -237,6 +276,7 @@ export const useHostedGameController = ({
 			);
 		const reloadFn = async (
 			operationFx: Effect.Effect<void, unknown, GameEngineResourceFx>,
+			welcome = false,
 		) => {
 			const controller = controllerRef.current;
 			const next = await runRouteCommandFn(
@@ -247,6 +287,13 @@ export const useHostedGameController = ({
 					setStateFn({
 						kind: "loading",
 					});
+					if (welcome) {
+						entryIntentRef.current = false;
+						setStateFn({
+							kind: "welcome",
+						});
+						return undefined;
+					}
 					return yield* Effect.exit(
 						Effect.suspend(() => {
 							const session = sessionRef.current;
@@ -299,6 +346,7 @@ export const useHostedGameController = ({
 							}),
 						),
 					),
+					true,
 				),
 		};
 	}, [
@@ -311,6 +359,8 @@ export const useHostedGameController = ({
 		state,
 		navigation,
 		startFn,
+		enterFn,
 		returnFromFailureFn,
+		returnToMyFn: returnToMyMenuFn,
 	};
 };

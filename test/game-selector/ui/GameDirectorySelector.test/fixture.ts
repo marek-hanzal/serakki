@@ -38,7 +38,7 @@ import type { ProjectCandidateSchema } from "~/project-authoring/schema/ProjectC
 import { GameDirectoryCatalogOwnerAtom } from "~/game-catalog/atom/GameDirectoryCatalogOwnerAtom";
 import { YourGames } from "~/game-selector/ui/YourGames";
 import { Route as StudioProjectRoute } from "~/@routes/desktop/studio/$projectId";
-import { Route as LoadGameRoute } from "~/@routes/desktop/action/load-game/$packageId";
+import { Route as EnterGameRoute } from "~/@routes/desktop/enter-game/$packageId";
 
 Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
 
@@ -203,11 +203,11 @@ export const renderGameDirectorySelector = async ({
 	});
 	const loadRoute = createRoute({
 		getParentRoute: () => rootRoute,
-		path: "/desktop/action/load-game/$packageId",
+		path: "/desktop/enter-game/$packageId",
 		beforeLoad: beforeOpenFn,
 		params: {
-			parse: (params) => LoadGameRoute.options.params?.parse?.(params) ?? params,
-			stringify: (params) => LoadGameRoute.options.params?.stringify?.(params) ?? params,
+			parse: (params) => EnterGameRoute.options.params?.parse?.(params) ?? params,
+			stringify: (params) => EnterGameRoute.options.params?.stringify?.(params) ?? params,
 		},
 		component: () => createElement("p", null, "Load destination"),
 	});

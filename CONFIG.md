@@ -4,7 +4,7 @@ This document owns the portable project layout, compiler flow, and author-facing
 
 For a specific task, jump to [project files](#canonical-project), [compilation](#compile-and-build), [identity](#identity-and-references), [cross-field authoring rules](#authoring-semantics), [validation](#validation), [Studio Notes](#studio-notes), or [content and MCP workflow](#content-workflow). Exact field shapes belong to `schema.json`; read the long authoring-rules section only when changing those semantics.
 
-Project View/Edit includes an **Introduction** section. Optional `project.json.config.meta.introduction` stores the author's Markdown as packaged game content, separately from Studio Notes. The form starts with 20 lines and grows with its text; View renders Markdown. Empty or whitespace-only text disables the introduction.
+Project View/Edit includes an **Introduction** section. Optional `project.json.config.meta.introduction` stores the author's Markdown letter as packaged game content, separately from Studio Notes. The form starts with 20 lines and grows with its text; View renders Markdown. Player entry shows this letter after the shared tutorial, or directly when that tutorial has been seen, before acquiring the selected game's session. It appears on each Serapack entry, including with an existing save; the player's tutorial preference never acknowledges the author's letter. Empty or whitespace-only text omits the letter screen. [GAME.MD](GAME.MD#game-entry-and-tutorial) owns entry, reset and restore behavior.
 
 Projects and compiled Serapacks carry no application target. Game and Mini consume the same completed config; the application edition is an immutable build setting, independent of authored content.
 

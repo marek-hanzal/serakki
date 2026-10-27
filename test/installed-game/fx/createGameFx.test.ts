@@ -268,7 +268,7 @@ describe("createGameFx", () => {
 		vi.unstubAllGlobals();
 	});
 
-	it("keeps a welcome unsaved until Continue, starts once and skips it when restoring", async () => {
+	it("starts an admitted new game with authored introduction and restores without starting twice", async () => {
 		const content = "# Welcome\n\nBuild **something**.\n\n- Have fun";
 		const storages = await createStorages("1.0", content);
 		const loadFn = () =>
@@ -279,32 +279,34 @@ describe("createGameFx", () => {
 					saveStorage: storages.saveStorage,
 				}),
 			);
-		const abandoned = await loadFn();
-		expect(abandoned.introduction?.readFn()).toBe(content);
-		expect(abandoned.getSnapshotFn().items).toEqual([]);
-		await Effect.runPromise(abandoned.flushSaveFx);
-		expect(storages.readSaved()).toBeNull();
-		await Effect.runPromise(abandoned.disposeFx);
-		expect(storages.readSaved()).toBeNull();
-
 		const game = await loadFn();
 		try {
-			expect(game.introduction?.readFn()).toBe(content);
-			const introduction = game.introduction!;
-			await Promise.all([
-				Effect.runPromise(introduction.continueFx),
-				Effect.runPromise(introduction.continueFx),
-			]);
-			expect(introduction.readFn()).toBeUndefined();
 			expect(game.getSnapshotFn().items).toHaveLength(1);
+			await game.runFn(
+				spawnItemFx({
+					id: "runtime:admitted-game",
+					itemUid: "water",
+					location: {
+						scope: "board",
+						space: 0,
+						position: {
+							x: 0,
+							y: 0,
+						},
+					},
+				}),
+			);
+			await Effect.runPromise(game.flushSaveFx);
 			expect(storages.readSaved()).not.toBeNull();
 		} finally {
 			await Effect.runPromise(game.disposeFx);
 		}
 		const restored = await loadFn();
 		try {
-			expect(restored.introduction).toBeUndefined();
-			expect(restored.getSnapshotFn().items).toHaveLength(1);
+			expect(restored.getSnapshotFn().items).toHaveLength(2);
+			expect(restored.getSnapshotFn().items.map(({ id }) => id)).toContain(
+				"runtime:admitted-game",
+			);
 		} finally {
 			await Effect.runPromise(restored.disposeFx);
 		}

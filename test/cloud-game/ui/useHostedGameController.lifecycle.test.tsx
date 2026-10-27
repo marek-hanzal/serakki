@@ -49,6 +49,7 @@ it.each([
 	runtimeEdge.runPromiseExitFn.mockImplementation(harness.runtime.runPromiseExit);
 	const route = await mountGameRouteFn(returnToMyFn, false);
 	try {
+		await route.enterFn("A");
 		await vi.waitFor(async () => {
 			await act(async () => undefined);
 			expect(route.readControllerFn("A").state).toEqual({
@@ -102,7 +103,7 @@ it.each([
 				const pending = route.readControllerFn("A").navigation.loadFn("manual");
 				const rejection = pending.catch((error: unknown) => error);
 				const exit: Exit.Exit<unknown, unknown> =
-					await runtimeEdge.runPromiseExitFn.mock.results[1].value;
+					await runtimeEdge.runPromiseExitFn.mock.results.at(-1)?.value;
 				if (Exit.isSuccess(exit)) throw new Error("Restore unexpectedly succeeded.");
 				expect(await rejection).toBe(exit.cause);
 			});

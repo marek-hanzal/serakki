@@ -2,7 +2,7 @@ import { Cause, Effect, Exit, Fiber } from "effect";
 import { GameEngineResourceFx } from "~/installed-game/service/GameEngineResourceFx";
 import { type InstalledGameEngineResource } from "~/installed-game/type/InstalledGameEngineResource";
 import { type IdSchema } from "~/game-value/schema/IdSchema";
-import { acquireHostedGameFx } from "~/cloud-game/fx/acquireHostedGameFx";
+import { acquireGameEntryFx } from "~/installed-game/fx/acquireGameEntryFx";
 export namespace createCloudGameSessionFx {
 	export interface Output {
 		readonly acquireFx: (
@@ -56,7 +56,7 @@ export const createCloudGameSessionFx = Effect.fn("createCloudGameSessionFx")(fu
 	return {
 		acquireFx: (packageId: IdSchema.Type, newGame?: boolean) =>
 			runFx(
-				acquireHostedGameFx(packageId, newGame, (resource) => {
+				acquireGameEntryFx(packageId, newGame, (resource) => {
 					ownedResource = resource;
 				}).pipe(
 					Effect.onExit((exit) =>

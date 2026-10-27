@@ -168,7 +168,7 @@ it("retires Continue for changed package/save metadata and reads catalog availab
 	expect(f.navigation).not.toHaveBeenCalled();
 	await act(async () => window.dispatchEvent(keyFn("c")));
 	expect(f.navigation).toHaveBeenCalledOnce();
-	expect(f.router.state.location.pathname).toBe("/desktop/action/load-game/beta");
+	expect(f.router.state.location.pathname).toBe("/desktop/enter-game/beta");
 });
 
 it("does not copy a retired navigation failure into a new visit, and current failure can retry", async () => {

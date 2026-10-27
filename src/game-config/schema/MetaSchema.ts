@@ -20,7 +20,9 @@ export const MetaSchema = z
 		introduction: z
 			.string()
 			.optional()
-			.describe("Optional Markdown shown before starting a game without a save."),
+			.describe(
+				"Optional Markdown letter shown on each Serapack entry before entering its world, including with an existing save.",
+			),
 		/**
 		 * Size of the board on which board items are placed.
 		 */

@@ -4,7 +4,7 @@ import { GameEngineResourceFx } from "~/installed-game/service/GameEngineResourc
 import { type InstalledGameEngineResource } from "~/installed-game/type/InstalledGameEngineResource";
 import { GameSaveBootstrapError } from "~/installed-game/error/GameSaveBootstrapError";
 /** Provisional acquisition remains scoped until adoption; only confirmed reset may recover bad saves. */
-export const acquireHostedGameFx = Effect.fn("acquireHostedGameFx")(
+export const acquireGameEntryFx = Effect.fn("acquireGameEntryFx")(
 	(
 		packageId: string,
 		newGame = false,

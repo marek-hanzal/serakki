@@ -1,4 +1,5 @@
 import { GameLanguagePreferences } from "~/game-language/service/GameLanguagePreferences";
+import { GameOnboardingPreferences } from "~/game-onboarding/service/GameOnboardingPreferences";
 import { CursorSizePreferences } from "~/application-settings/service/CursorSizePreferences";
 import { Context, Layer } from "effect";
 import type { ApplicationBackend } from "~/application-backend/service/ApplicationBackend";
@@ -20,6 +21,7 @@ export const ApplicationDataLayer = (backend: ApplicationBackend) =>
 			Context.add(CheatAvailabilityPreferences, backend.cheatPreferences),
 			Context.add(SoundPreferences, backend.soundPreferences),
 			Context.add(GameLanguagePreferences, backend.gameLanguagePreferences),
+			Context.add(GameOnboardingPreferences, backend.gameOnboardingPreferences),
 			Context.add(CursorSizePreferences, backend.cursorSizePreferences),
 			Context.add(LauncherPreferences, backend.launcherPreferences),
 			Context.add(DiagnosticDelivery, {

@@ -73,6 +73,7 @@ import { Route as DesktopLauncherMainMenuRouteImport } from "./@routes/desktop/_
 import { Route as DesktopLauncherSettingsRouteImport } from "./@routes/desktop/_launcher/settings"
 import { Route as DesktopActionDiscardFailedGameRouteImport } from "./@routes/desktop/action/discard-failed-game"
 import { Route as DesktopActionRecoverGameSaveRouteImport } from "./@routes/desktop/action/recover-game-save"
+import { Route as DesktopEnterGamePackageIdRouteImport } from "./@routes/desktop/enter-game/$packageId"
 import { Route as DesktopGamePackageIdRouteImport } from "./@routes/desktop/game/$packageId"
 import { Route as DesktopStudioIndexRouteImport } from "./@routes/desktop/studio/index"
 import { Route as DesktopStudioProjectIdRouteImport } from "./@routes/desktop/studio/$projectId"
@@ -641,6 +642,12 @@ const DesktopActionRecoverGameSaveRoute =
     id: "/recover-game-save",
     path: "/recover-game-save",
     getParentRoute: () => DesktopActionRoute,
+  } as any)
+const DesktopEnterGamePackageIdRoute =
+  DesktopEnterGamePackageIdRouteImport.update({
+    id: "/enter-game/$packageId",
+    path: "/enter-game/$packageId",
+    getParentRoute: () => DesktopRoute,
   } as any)
 const DesktopGamePackageIdRoute = DesktopGamePackageIdRouteImport.update({
   id: "/game/$packageId",
@@ -2166,6 +2173,7 @@ export interface FileRoutesByFullPath {
   "/desktop/settings": typeof DesktopLauncherSettingsRouteWithChildren
   "/desktop/action/discard-failed-game": typeof DesktopActionDiscardFailedGameRoute
   "/desktop/action/recover-game-save": typeof DesktopActionRecoverGameSaveRoute
+  "/desktop/enter-game/$packageId": typeof DesktopEnterGamePackageIdRoute
   "/desktop/game/$packageId": typeof DesktopGamePackageIdRouteWithChildren
   "/desktop/studio/$projectId": typeof DesktopStudioProjectIdRouteWithChildren
   "/my/game/$packageId": typeof MyGamePackageIdRouteWithChildren
@@ -2469,6 +2477,7 @@ export interface FileRoutesByTo {
   "/desktop/main-menu": typeof DesktopLauncherMainMenuRoute
   "/desktop/action/discard-failed-game": typeof DesktopActionDiscardFailedGameRoute
   "/desktop/action/recover-game-save": typeof DesktopActionRecoverGameSaveRoute
+  "/desktop/enter-game/$packageId": typeof DesktopEnterGamePackageIdRoute
   "/desktop/game/$packageId": typeof DesktopGamePackageIdRouteWithChildren
   "/my/mini/home": typeof MyMiniHomeRoute
   "/my/serakki/checkout": typeof MySerakkiCheckoutRoute
@@ -2733,6 +2742,7 @@ export interface FileRoutesById {
   "/desktop/_launcher/settings": typeof DesktopLauncherSettingsRouteWithChildren
   "/desktop/action/discard-failed-game": typeof DesktopActionDiscardFailedGameRoute
   "/desktop/action/recover-game-save": typeof DesktopActionRecoverGameSaveRoute
+  "/desktop/enter-game/$packageId": typeof DesktopEnterGamePackageIdRoute
   "/desktop/game/$packageId": typeof DesktopGamePackageIdRouteWithChildren
   "/desktop/studio/$projectId": typeof DesktopStudioProjectIdRouteWithChildren
   "/my/game/$packageId": typeof MyGamePackageIdRouteWithChildren
@@ -3047,6 +3057,7 @@ export interface FileRouteTypes {
     | "/desktop/settings"
     | "/desktop/action/discard-failed-game"
     | "/desktop/action/recover-game-save"
+    | "/desktop/enter-game/$packageId"
     | "/desktop/game/$packageId"
     | "/desktop/studio/$projectId"
     | "/my/game/$packageId"
@@ -3350,6 +3361,7 @@ export interface FileRouteTypes {
     | "/desktop/main-menu"
     | "/desktop/action/discard-failed-game"
     | "/desktop/action/recover-game-save"
+    | "/desktop/enter-game/$packageId"
     | "/desktop/game/$packageId"
     | "/my/mini/home"
     | "/my/serakki/checkout"
@@ -3613,6 +3625,7 @@ export interface FileRouteTypes {
     | "/desktop/_launcher/settings"
     | "/desktop/action/discard-failed-game"
     | "/desktop/action/recover-game-save"
+    | "/desktop/enter-game/$packageId"
     | "/desktop/game/$packageId"
     | "/desktop/studio/$projectId"
     | "/my/game/$packageId"
@@ -4346,6 +4359,13 @@ declare module "@tanstack/react-router" {
       fullPath: "/desktop/action/recover-game-save"
       preLoaderRoute: typeof DesktopActionRecoverGameSaveRouteImport
       parentRoute: typeof DesktopActionRoute
+    }
+    "/desktop/enter-game/$packageId": {
+      id: "/desktop/enter-game/$packageId"
+      path: "/enter-game/$packageId"
+      fullPath: "/desktop/enter-game/$packageId"
+      preLoaderRoute: typeof DesktopEnterGamePackageIdRouteImport
+      parentRoute: typeof DesktopRoute
     }
     "/desktop/game/$packageId": {
       id: "/desktop/game/$packageId"
@@ -6689,6 +6709,7 @@ interface DesktopRouteChildren {
   DesktopActionRoute: typeof DesktopActionRouteWithChildren
   DesktopStudioRoute: typeof DesktopStudioRouteWithChildren
   DesktopIndexRoute: typeof DesktopIndexRoute
+  DesktopEnterGamePackageIdRoute: typeof DesktopEnterGamePackageIdRoute
   DesktopGamePackageIdRoute: typeof DesktopGamePackageIdRouteWithChildren
 }
 
@@ -6697,6 +6718,7 @@ const DesktopRouteChildren: DesktopRouteChildren = {
   DesktopActionRoute: DesktopActionRouteWithChildren,
   DesktopStudioRoute: DesktopStudioRouteWithChildren,
   DesktopIndexRoute: DesktopIndexRoute,
+  DesktopEnterGamePackageIdRoute: DesktopEnterGamePackageIdRoute,
   DesktopGamePackageIdRoute: DesktopGamePackageIdRouteWithChildren,
 }
 

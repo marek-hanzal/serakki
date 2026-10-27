@@ -3,8 +3,7 @@ import { GameDirectoryStorage } from "~/game-catalog/service/GameDirectoryStorag
 import type { MediaUrl } from "~/resource-delivery/type/MediaUrl";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { GameplaySpeedUpMultiplier } from "~/game-cheat/constant/GameplaySpeedUpMultiplier";
-import { Effect, Exit, Scope, Semaphore } from "effect";
-import { TickFx } from "~/game-tick/service/TickFx";
+import { Effect, Exit, Scope } from "effect";
 import { loadGameDirectoryFx } from "~/game-catalog/fx/loadGameDirectoryFx";
 import type { Game } from "~/installed-game/type/Game";
 import { GameSaveRestoreError } from "~/installed-game/error/GameSaveRestoreError";
@@ -87,11 +86,7 @@ export const createGameFx = Effect.fn("createGameFx")(function* ({
 			}
 			state = saved.state;
 		}
-		const introduction =
-			state === undefined ? loaded.payload.config.meta.introduction : undefined;
 		let bootstrapComplete = false;
-		let introductionPending = (introduction?.trim().length ?? 0) > 0;
-		const introductionMutex = yield* Semaphore.make(1);
 		const config = prepareGameConfigFn(loaded.payload.config);
 		let resourceUrls: GameResourceUrls | undefined;
 		// Session acquisition and its rollback ownership must cross cancellation atomically.
@@ -107,8 +102,8 @@ export const createGameFx = Effect.fn("createGameFx")(function* ({
 							state,
 						}),
 				save: {
-					// Provisional bootstrap and an unacknowledged welcome cannot publish durable state.
-					isEnabledFn: () => bootstrapComplete && !introductionPending,
+					// A provisional bootstrap cannot publish durable state.
+					isEnabledFn: () => bootstrapComplete,
 					writeFx: (nextState) =>
 						saveStorage.writeFx(
 							saveKey,
@@ -135,7 +130,7 @@ export const createGameFx = Effect.fn("createGameFx")(function* ({
 						yield* GameDirectoryStorage,
 					);
 					const liveResourceUrls = resourceUrls;
-					if (state === undefined && !introductionPending) {
+					if (state === undefined) {
 						// A restored save is already started; only a new state receives the initial command.
 						yield* session.runFx(startFx());
 					}
@@ -219,31 +214,6 @@ export const createGameFx = Effect.fn("createGameFx")(function* ({
 								return saveStorage.restoreFx(saveKey, bytes);
 							}),
 						saveKey,
-						...(introductionPending
-							? {
-									introduction: {
-										readFn: () =>
-											introductionPending ? introduction : undefined,
-										continueFx: session.runFx(
-											introductionMutex.withPermits(1)(
-												Effect.uninterruptible(
-													Effect.gen(function* () {
-														if (!introductionPending) return;
-														// Discard reading time before any initial items can age; Board owns resume.
-														const tick = yield* TickFx;
-														yield* tick.rebaseWallClock;
-														yield* startFx();
-														// Keep save admission in the same joined command lifetime as world creation.
-														introductionPending = false;
-														const save = yield* RuntimeSaveFx;
-														yield* save.flush;
-													}),
-												),
-											),
-										),
-									},
-								}
-							: {}),
 						getResourceUrlFn: liveResourceUrls.getFn,
 					} satisfies Game;
 					bootstrapComplete = true;

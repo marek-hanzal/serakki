@@ -56,7 +56,7 @@ describe("GameDirectorySelector pending actions", () => {
 			'[data-ui="YourGamesRow"] button',
 		);
 		const playLink = container.querySelector<HTMLAnchorElement>(
-			'a[href="/desktop/action/load-game/package%3Alocal"]',
+			'a[href="/desktop/enter-game/package%3Alocal"]',
 		);
 		const importButton = container.querySelector<HTMLButtonElement>(
 			'[data-ui="YourGamesGameDirectoryImport"]',

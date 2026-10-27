@@ -19,6 +19,7 @@ export const PreferencesSchema = z.strictObject({
 	lastPackageId: IdSchema.nullable(),
 	language: GameLanguageSchema.default("en"),
 	cursorSize: CursorSizeSchema.default(CursorSize.default),
+	tutorialSeen: z.boolean().default(false),
 });
 
 export type PreferencesSchema = typeof PreferencesSchema;

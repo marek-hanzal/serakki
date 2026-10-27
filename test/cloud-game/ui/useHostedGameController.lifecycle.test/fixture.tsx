@@ -94,15 +94,28 @@ export const mountGameRouteFn = async (
 		return controller;
 	};
 	const waitForPlayingFn = async (packageId: string) => {
+		// Lifecycle scenarios request an entered Game; the entry-gate suite proves admission before this action.
+		await enterFn(packageId);
 		await vi.waitFor(async () => {
 			await act(async () => undefined);
 			expect(readControllerFn(packageId).state.kind).toBe("playing");
+		});
+	};
+	const enterFn = async (packageId: string) => {
+		await vi.waitFor(async () => {
+			await act(async () => undefined);
+			expect(readControllerFn(packageId).state.kind).not.toBe("loading");
+		});
+		if (readControllerFn(packageId).state.kind !== "welcome") return;
+		await act(async () => {
+			await readControllerFn(packageId).enterFn();
 		});
 	};
 	if (waitForInitialGame) await waitForPlayingFn("A");
 	return {
 		router,
 		readControllerFn,
+		enterFn,
 		waitForPlayingFn,
 		navigateToBFn: () =>
 			act(async () => {

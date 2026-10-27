@@ -1,0 +1,60 @@
+:root:active-view-transition-type(serakki-tutorial)::view-transition-old(root),
+:root:active-view-transition-type(serakki-tutorial)::view-transition-new(root) {
+	animation: none;
+	mix-blend-mode: normal;
+}
+:root:active-view-transition-type(serakki-tutorial)::view-transition-group(serakki-tutorial-panel),
+:root:active-view-transition-type(serakki-tutorial)::view-transition-group(serakki-tutorial-header),
+:root:active-view-transition-type(serakki-tutorial)::view-transition-group(serakki-tutorial-page),
+:root:active-view-transition-type(serakki-tutorial)::view-transition-group(
+	serakki-tutorial-navigation
+) {
+	animation-duration: 260ms;
+	animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+:root:active-view-transition-type(serakki-tutorial)::view-transition-old(serakki-tutorial-panel),
+:root:active-view-transition-type(serakki-tutorial)::view-transition-new(serakki-tutorial-panel),
+:root:active-view-transition-type(serakki-tutorial)::view-transition-old(serakki-tutorial-header),
+:root:active-view-transition-type(serakki-tutorial)::view-transition-new(serakki-tutorial-header),
+:root:active-view-transition-type(serakki-tutorial)::view-transition-old(
+	serakki-tutorial-navigation
+),
+:root:active-view-transition-type(serakki-tutorial)::view-transition-new(
+	serakki-tutorial-navigation
+) {
+	animation-duration: 260ms;
+	animation-timing-function: ease-out;
+	mix-blend-mode: normal;
+}
+:root:active-view-transition-type(serakki-tutorial)::view-transition-old(serakki-tutorial-page) {
+	--tutorial-shift: -12px;
+	animation: tutorial-page-out 160ms ease-out both;
+	mix-blend-mode: normal;
+}
+:root:active-view-transition-type(serakki-tutorial)::view-transition-new(serakki-tutorial-page) {
+	--tutorial-shift: 12px;
+	animation: tutorial-page-in 260ms cubic-bezier(0.22, 1, 0.36, 1) both;
+	mix-blend-mode: normal;
+}
+:root:active-view-transition-type(tutorial-back)::view-transition-old(serakki-tutorial-page) {
+	--tutorial-shift: 12px;
+}
+:root:active-view-transition-type(tutorial-back)::view-transition-new(serakki-tutorial-page) {
+	--tutorial-shift: -12px;
+}
+@keyframes tutorial-page-out {
+	to {
+		opacity: 0;
+		transform: translateX(var(--tutorial-shift));
+	}
+}
+@keyframes tutorial-page-in {
+	from {
+		opacity: 0;
+		transform: translateX(var(--tutorial-shift));
+	}
+	to {
+		opacity: 1;
+		transform: translateX(0);
+	}
+}

@@ -50,7 +50,7 @@ export const Route = createFileRoute("/desktop/game/$packageId")({
 		);
 		if (resource === null || resource.game.directory.packageId !== params.packageId) {
 			throw redirect({
-				to: "/desktop/action/load-game/$packageId",
+				to: "/desktop/enter-game/$packageId",
 				params,
 				replace: true,
 			});

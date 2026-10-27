@@ -19,6 +19,8 @@ import { toDiagnosticValueResultFn } from "~/application-diagnostics/fn/toDiagno
 
 export namespace usePixiBoardSurfaceController {
 	export interface Props {
+		/** Automatic camera movement near canvas edges; enabled unless explicitly disabled. */
+		readonly edgePan?: boolean;
 		readonly onRuntimeReadyFn?: (runtime: MainRuntime) => () => void;
 	}
 
@@ -30,6 +32,7 @@ export namespace usePixiBoardSurfaceController {
 
 /** Binds desktop activation, audio and diagnostics to the existing scene lifetime owner. */
 export const usePixiBoardSurfaceController = ({
+	edgePan,
 	onRuntimeReadyFn,
 }: usePixiBoardSurfaceController.Props): usePixiBoardSurfaceController.Output => {
 	const game = useGameEngine();
@@ -88,6 +91,7 @@ export const usePixiBoardSurfaceController = ({
 					);
 				},
 				dragThreshold: PointerDragThreshold,
+				edgePan,
 				game,
 				host,
 				onActivateFn: activateFn,
@@ -96,6 +100,7 @@ export const usePixiBoardSurfaceController = ({
 			}),
 		[
 			activateFn,
+			edgePan,
 			game,
 			onRejectedDropFn,
 			textures,
