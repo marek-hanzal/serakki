@@ -29,7 +29,7 @@ const ItemInfoProgress = ({
 	const filledPercent = Math.max(0, Math.min(1, fraction)) * 100;
 	return (
 		<div
-			className="relative h-10 w-full overflow-hidden rounded-full bg-selection/75 backdrop-blur-md"
+			className="relative h-5 w-full overflow-hidden rounded-full bg-selection/75 backdrop-blur-md"
 			data-ui={dataUi}
 		>
 			<div
@@ -39,11 +39,11 @@ const ItemInfoProgress = ({
 					width: `${filledPercent}%`,
 				}}
 			/>
-			<span className="absolute inset-0 grid place-items-center text-sm font-semibold tabular-nums text-foreground">
+			<span className="absolute inset-0 grid place-items-center text-xs font-semibold tabular-nums text-foreground">
 				{value}
 			</span>
 			<span
-				className="absolute inset-0 grid place-items-center text-sm font-semibold tabular-nums text-surface transition-[clip-path] duration-300 ease-out"
+				className="absolute inset-0 grid place-items-center text-xs font-semibold tabular-nums text-surface transition-[clip-path] duration-300 ease-out"
 				style={{
 					clipPath: `inset(0 ${100 - filledPercent}% 0 0)`,
 				}}
@@ -142,17 +142,7 @@ export const ItemInfo = ({
 							durationMs={detail.interval.durationMs}
 						/>
 					) : null}
-					{!simple && !stale && detail.units !== undefined && detail.units.total > 1 ? (
-						<span
-							className="pointer-events-none absolute top-8 right-8 z-30 rounded-full bg-selection/75 px-3.5 py-2 text-base font-semibold tabular-nums text-foreground backdrop-blur-md"
-							data-ui="ItemInfoUnits"
-						>
-							{detail.units.remaining === detail.units.total
-								? detail.units.remaining
-								: `${detail.units.remaining}/${detail.units.total}`}
-						</span>
-					) : null}
-					{simple && !stale ? (
+					{!stale && (simple || unitsProgress !== null) ? (
 						<AnimatePresence
 							initial={false}
 							mode="wait"
