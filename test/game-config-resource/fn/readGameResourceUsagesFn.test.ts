@@ -5,6 +5,81 @@ import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import { readGameResourceUsagesFn } from "~/game-config-resource/fn/readGameResourceUsagesFn";
 import { studioTestConfig } from "~test/project-authoring/support/studioTestPayload";
 
+it("tracks only rendered letter images and live translations for resource deletion", () => {
+	const introduction = [
+		"![Mascot](artwork:letter%20mascot)",
+		"![Map][map] ![Map again][map]",
+		"[map]: image:letter-map",
+		"[unused]: artwork:unused",
+		"`![Example](artwork:inline-code)`",
+		"```md\n![Example](image:fenced-code)\n```",
+		"[Ordinary link](artwork:link)",
+		"Read the note[^used].",
+		"[^unused]: ![Unused footnote](image:unused-footnote)",
+		"[^used]: ![Used footnote](image:used-footnote)",
+	].join("\n\n");
+	const usages = readGameResourceUsagesFn(
+		prepareGameConfigFn({
+			...studioTestConfig,
+			meta: {
+				...studioTestConfig.meta,
+				introduction,
+			},
+			translations: {
+				cs: [
+					{
+						target: {
+							type: "game",
+							field: "introduction",
+						},
+						value: introduction,
+						translation: "![Česká mapa](image:czech-map)",
+					},
+					{
+						target: {
+							type: "game",
+							field: "introduction",
+						},
+						value: "Old letter",
+						translation: "![Old](image:stale-map)",
+					},
+				],
+			},
+		}),
+	).filter((usage) => usage.owner === "project" && usage.optional);
+	expect(
+		usages.map(({ resourceType, resourceUid }) => [
+			resourceType,
+			resourceUid,
+		]),
+	).toEqual([
+		[
+			"artwork",
+			"letter mascot",
+		],
+		[
+			"image",
+			"letter-map",
+		],
+		[
+			"image",
+			"used-footnote",
+		],
+		[
+			"image",
+			"czech-map",
+		],
+	]);
+	expect(usages.at(-1)?.path).toEqual([
+		"translations",
+		"cs",
+		0,
+		"translation",
+		"image",
+		"czech-map",
+	]);
+});
+
 it("retains every authored resource identity and field path without inventing optional references", () => {
 	const config = GameConfigSchema.parse({
 		...studioTestConfig,

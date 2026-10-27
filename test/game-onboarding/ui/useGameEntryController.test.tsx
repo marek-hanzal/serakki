@@ -40,6 +40,7 @@ Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
 
 const entryFn = (tutorialSeen: boolean, introduction = "An authored letter."): GameEntry => ({
 	tutorialSeen,
+	resolveResourceFn: () => undefined,
 	config: prepareGameConfigFn({
 		meta: {
 			id: "entry",

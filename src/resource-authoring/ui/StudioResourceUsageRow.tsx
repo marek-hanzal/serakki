@@ -2,9 +2,11 @@ import { useStudioEntry } from "~/studio-entry/ui/useStudioEntry";
 import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
 import { ChevronRight } from "lucide-react";
 import type { ReactNode } from "react";
+import { match } from "ts-pattern";
 
 import type { readGameResourceUsagesFn } from "~/game-config-resource/fn/readGameResourceUsagesFn";
 import { ProjectAvatarKeys } from "~/project-authoring/constant/ProjectAvatarKeys";
+import type { ProjectSectionId } from "~/project-authoring/type/ProjectSectionId";
 
 import { ButtonLink } from "~/ui/ui/ButtonLink";
 
@@ -72,7 +74,10 @@ export const StudioResourceUsageRow = ({
 			to="./project/form/$sectionId"
 			params={{
 				projectId: project.projectId,
-				sectionId: role === "icon" ? "general" : "images",
+				sectionId: match(usage.path[0])
+					.returnType<ProjectSectionId>()
+					.with("meta", "translations", () => "introduction")
+					.otherwise(() => (role === "icon" ? "general" : "images")),
 			}}
 			search={
 				roleIndex < 0

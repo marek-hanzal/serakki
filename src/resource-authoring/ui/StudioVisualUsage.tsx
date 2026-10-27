@@ -34,8 +34,8 @@ export const StudioVisualUsage = ({
 				description={
 					<Markdown>
 						{artwork
-							? "No saved Item uses this Artwork."
-							: "No saved Project role uses this Image."}
+							? "No saved Item, Project role or introduction uses this Artwork."
+							: "No saved Project role or introduction uses this Image."}
 					</Markdown>
 				}
 				icon={Unlink}

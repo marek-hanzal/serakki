@@ -5,6 +5,7 @@ import { Order } from "effect";
 import type { GameConfig } from "~/game-config/type/GameConfig";
 import type { DiagnosticPathSchema } from "~/game-config-diagnostic/schema/DiagnosticPathSchema";
 import { SfxEventEnumSchema } from "~/sfx-event/schema/SfxEventEnumSchema";
+import { readMarkdownResourcesFn } from "~/game-config-resource/fn/readMarkdownResourcesFn";
 
 export namespace readGameResourceUsagesFn {
 	export type Usage =
@@ -15,6 +16,8 @@ export namespace readGameResourceUsagesFn {
 				readonly ownerLabel: "Project";
 				readonly roleLabel: string;
 				readonly path: DiagnosticPathSchema.Type;
+				/** Decorative Markdown references may remain unresolved without rejecting a project or Build. */
+				readonly optional?: true;
 		  }
 		| {
 				readonly resourceUid: string;
@@ -70,6 +73,51 @@ const projectRoles = [
 /** Projects every canonical config-to-resource reference in deterministic presentation order. */
 export const readGameResourceUsagesFn = (config: GameConfig): readGameResourceUsagesFn.Usage[] => {
 	const usages: readGameResourceUsagesFn.Usage[] = [];
+	const addLetterFn = (text: string, path: DiagnosticPathSchema.Type, label: string) => {
+		for (const reference of readMarkdownResourcesFn(text))
+			usages.push({
+				...reference,
+				owner: "project",
+				ownerLabel: "Project",
+				roleLabel: label,
+				path: [
+					...path,
+					reference.resourceType,
+					reference.resourceUid,
+				],
+				optional: true,
+			});
+	};
+	const introduction = config.meta.introduction;
+	if (introduction !== undefined && introduction.trim().length > 0) {
+		addLetterFn(
+			introduction,
+			[
+				"meta",
+				"introduction",
+			],
+			"Introduction",
+		);
+		for (const [language, entries] of Object.entries(config.translations ?? {}))
+			entries.forEach((entry, index) => {
+				if (
+					entry.target.type === "game" &&
+					entry.target.field === "introduction" &&
+					entry.value === introduction &&
+					entry.translation.trim().length > 0
+				)
+					addLetterFn(
+						entry.translation,
+						[
+							"translations",
+							language,
+							index,
+							"translation",
+						],
+						`Introduction (${language})`,
+					);
+			});
+	}
 	for (const slot of CursorSlotEnumSchema.options) {
 		const cursor = config.cursors[slot];
 		if (cursor === undefined) continue;

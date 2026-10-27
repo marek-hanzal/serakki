@@ -19,9 +19,19 @@ export const prepareGameEntryFx = Effect.fn("prepareGameEntryFx")(function* (pac
 		(lease) => lease.releaseFx,
 	);
 	const config = prepareGameConfigFn(loaded.payload.config);
+	const resourceTypes = new Map(
+		loaded.payload.resources.map(({ uid, type }) => [
+			uid,
+			type,
+		]),
+	);
 	return {
 		config,
 		tutorialSeen,
+		resolveResourceFn: (reference) =>
+			resourceTypes.get(reference.resourceUid) === reference.resourceType
+				? urls.getFn(reference.resourceUid)
+				: undefined,
 		...(config.resources.hero === undefined
 			? {}
 			: {

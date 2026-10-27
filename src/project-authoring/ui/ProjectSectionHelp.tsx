@@ -8,7 +8,7 @@ export const ProjectSectionHelp: Record<ProjectSectionId, StudioPageHelp.Content
 		content: (
 			<Markdown>
 				{
-					"Write a Markdown welcome for new players. It appears before a new game starts and is skipped when a save exists. Leave it empty to start immediately."
+					"Write a Markdown welcome shown on each game entry, including with an existing save. Leave it empty to enter directly after the tutorial.\n\nEmbed a square Artwork with `![Caption](artwork:UID)` or an Image with its original proportions using `![Caption](image:UID)`. Copy the UID from the corresponding library. After saving, View lists missing letter images above the text; missing references do not block Save or Build."
 				}
 			</Markdown>
 		),

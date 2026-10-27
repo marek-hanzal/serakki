@@ -364,6 +364,8 @@ Completing or deliberately skipping the tutorial marks it seen in the player's a
 
 The selected Serapack's nonblank `meta.introduction` is the final entry screen, rendered as scrollable Markdown with its authored translations and optional Hero. It appears on every Serapack entry, including entry with an existing save and after hard reset. Skip goes to this letter rather than acknowledging it. Ordinary scene remounts, Space changes and restoring a selected save within the same entry do not repeat it. An absent or whitespace-only introduction adds no empty letter screen.
 
+The letter resolves `artwork:UID` and `image:UID` image sources through the selected package's scoped static media. Artwork occupies a square; Images preserve their original proportions within the letter's bounds. Missing or wrongly typed images display their caption or reference without preventing entry. These decorations acquire no selected-game Runtime or save writer.
+
 Before **Enter world**, entry owns only static package presentation and isolated practice sessions. It creates no selected-game session, Board or save writer, so reading time cannot advance that game. Enter admits the ordinary installed-game load once; a fresh state initializes its world during bootstrap, while an existing save hydrates its saved state. Without a letter, finishing or skipping the tutorial enters directly; when the tutorial is already seen, a package without a letter starts directly. Leaving entry retires its media leases and practice sessions. The Studio's live Board does not mount this player entry flow.
 
 ## Cheats, save, and presentation

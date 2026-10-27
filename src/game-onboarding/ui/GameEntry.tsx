@@ -10,7 +10,8 @@ import { ModalStyle } from "~/ui/constant/ModalStyle";
 import { Button } from "~/ui/ui/Button";
 import { LinkButton } from "~/ui/ui/LinkButton";
 import { PrimaryButton } from "~/ui/ui/PrimaryButton";
-import { Markdown } from "~/ui/ui/Markdown";
+import { ResourceMarkdown } from "~/resource-delivery/ui/ResourceMarkdown";
+import { MarkdownResourceImage } from "~/resource-delivery/ui/MarkdownResourceImage";
 import { LoadingScreen } from "~/ui/ui/LoadingScreen";
 import { MediaImage } from "~/resource-delivery/ui/MediaImage";
 import type { GameEntry as PreparedGameEntry } from "~/game-onboarding/type/GameEntry";
@@ -23,9 +24,18 @@ const Letter = ({ entry }: { readonly entry: PreparedGameEntry }) => {
 			className="mt-4 flex max-h-[50vh] items-start gap-12 overflow-y-auto pr-2"
 			data-ui="SerapackLetter"
 		>
-			<Markdown className="min-w-0 flex-1 text-base leading-7">
+			<ResourceMarkdown
+				className="min-w-0 flex-1 text-base leading-7"
+				renderResourceFn={(reference, props) => (
+					<MarkdownResourceImage
+						reference={reference}
+						src={entry.resolveResourceFn(reference)}
+						{...props}
+					/>
+				)}
+			>
 				{translateGameFn("introduction", entry.config.meta.introduction ?? "")}
-			</Markdown>
+			</ResourceMarkdown>
 			{entry.hero === undefined ? null : (
 				<MediaImage
 					src={entry.hero}

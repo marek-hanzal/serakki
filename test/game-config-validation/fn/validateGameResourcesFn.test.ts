@@ -37,6 +37,38 @@ const provenance = prepareGameSourceProvenanceFn({
 });
 
 describe("resource reference admission", () => {
+	it("allows unresolved letter decorations without reporting valid letter-only resources as unused", () => {
+		const base = validateGameResourcesFn({
+			config: prepareGameConfigFn(studioTestConfig),
+			provenance,
+			resources: [],
+		});
+		const diagnostics = validateGameResourcesFn({
+			config: prepareGameConfigFn({
+				...studioTestConfig,
+				meta: {
+					...studioTestConfig.meta,
+					introduction:
+						"![Missing](artwork:missing) ![Wrong type](image:wrong) ![Portrait](artwork:portrait)",
+				},
+			}),
+			provenance,
+			resources: [
+				{
+					uid: "wrong",
+					type: "music",
+					path: "music/wrong.ogg",
+				},
+				{
+					uid: "portrait",
+					type: "artwork",
+					path: "artwork/portrait.avif",
+				},
+			],
+		});
+		expect(diagnostics).toEqual(base);
+	});
+
 	it("rejects missing and wrong semantic types with the exact source for every provenance owner", () => {
 		const diagnostics = validateGameResourcesFn({
 			config,

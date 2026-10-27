@@ -29,6 +29,8 @@ it paused behind the letter. Installed bootstrap and finalization remain with
 - **Behavior:** preparation borrows `game-catalog` package/media leases. The entry
   Scope releases them on departure or replacement. Package translations use the
   prepared config index; application copy uses the existing `game-language` lookup.
+  The letter borrows `resource-delivery/ResourceMarkdown` and its typed visual
+  resolver; missing decorative resources do not reject entry or acquire a Game.
 - **Behavior:** practice borrows `game-session`, `game-start`, `playable-game`,
   `game-shell` and `game-scene`. Every example has its own Runtime and owns no
   installed singleton or save writer. Page change, reset, Skip and departure retire
