@@ -1,9 +1,30 @@
+import type { WindowModeSchema } from "~electron/contract/window/WindowModeSchema";
+import { StudioFormSectionDivider } from "~/studio-control/ui/StudioFormSectionDivider";
+import { SegmentedControl } from "~/ui/ui/SegmentedControl";
 import { SettingsSimpleMode } from "~/application-settings/ui/SettingsSimpleMode";
 import { useGameTranslation } from "~/game-language/ui/useGameTranslation";
 import { SettingsLanguage } from "~/application-settings/ui/SettingsLanguage";
 import { SettingsCursorSize } from "~/application-settings/ui/SettingsCursorSize";
 import { useModelContext } from "~/application-settings/ui/useModelContext";
 import { readDataUiFn } from "~/ui/fn/readDataUiFn";
+const WindowModeOptions: ReadonlyArray<{
+	readonly value: WindowModeSchema.Type;
+	readonly label: string;
+}> = [
+	{
+		value: "default",
+		label: "Default",
+	},
+	{
+		value: "bordered",
+		label: "Bordered",
+	},
+	{
+		value: "fullscreen",
+		label: "Fullscreen",
+	},
+];
+
 /** Shared game preferences rendered from the canonical settings model. */
 export const SettingsGame = () => {
 	const { translate } = useGameTranslation();
@@ -14,6 +35,27 @@ export const SettingsGame = () => {
 			className="grid"
 			data-ui="SettingsGame"
 		>
+			{model.selectWindowModeFn === undefined ? null : (
+				<fieldset
+					className="mx-4 mb-4 grid gap-3"
+					disabled={model.blocked}
+				>
+					<StudioFormSectionDivider title={translate("Window")} />
+					<SegmentedControl
+						options={WindowModeOptions.map((option) => ({
+							...option,
+							actionLabel: option.label,
+							label: translate(option.label),
+						}))}
+						value={model.windowMode}
+						pending={model.blocked}
+						fill
+						dataUi="SettingsWindowModeOptions"
+						optionDataUi="SettingsSegmentedChoiceOption"
+						onChangeFn={model.selectWindowModeFn}
+					/>
+				</fieldset>
+			)}
 			<SettingsLanguage />
 			<SettingsCursorSize />
 			{model.game === undefined ? null : (
@@ -31,16 +73,7 @@ export const SettingsGame = () => {
 					},
 				})}
 			>
-				<span className="grid gap-1">
-					<span className="text-sm font-semibold text-foreground">
-						{translate("Cheat tools")}
-					</span>
-					<span className="text-sm leading-5 text-muted">
-						{translate(
-							"Make the optional Cheats page available in each Game menu. Cheat mode is enabled separately for every save.",
-						)}
-					</span>
-				</span>
+				<span className="text-sm font-semibold text-foreground">{translate("Cheats")}</span>
 				<input
 					type="checkbox"
 					checked={model.cheatToolsAvailable}

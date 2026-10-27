@@ -20,7 +20,7 @@ it("denies direct Dev entry in player mode while retaining ordinary Cheat tools"
 			developerMode: false,
 		},
 	);
-	expect(router.state.location.pathname).toBe("/desktop/settings/common");
+	expect(router.state.location.pathname).toBe("/desktop/settings/game");
 	expect(container.querySelector('[data-action="open dev settings"]')).toBeNull();
 	expect(hardReset).not.toHaveBeenCalled();
 	expect(openDiagnostics).not.toHaveBeenCalled();
@@ -90,7 +90,7 @@ it("waits for the actual browser Back acknowledgement and releases both observer
 		buttonByText(container, "Back").click();
 		section.click();
 	});
-	expect(router.state.location.pathname).toBe("/desktop/settings/common");
+	expect(router.state.location.pathname).toBe("/desktop/settings/game");
 	expect(router.history.subscribers.size).toBe(historyObservers + 1);
 	expect(router.subscribers.size).toBe(routeObservers + 1);
 	await act(async () => {

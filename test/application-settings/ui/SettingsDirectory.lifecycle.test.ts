@@ -55,7 +55,7 @@ it.each(directories.slice(0, 1))(
 		const oldOpenFn = readCallbackFn(directory.dataUi);
 		await act(async () => {
 			await f.router.navigate({
-				to: "/desktop/settings/common",
+				to: "/desktop/settings/game",
 			});
 			oldOpenFn();
 		});
@@ -162,7 +162,7 @@ it.each(directories.slice(0, 1))(
 			await vi.waitFor(() => expect(openFn).toHaveBeenCalledOnce());
 			await act(async () => {
 				await f.router.navigate({
-					to: "/desktop/settings/common",
+					to: "/desktop/settings/game",
 				});
 			});
 			expect(f.registry.get(directory.atom).kind).toBe("pending");

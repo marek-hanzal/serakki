@@ -5,6 +5,12 @@ import { LauncherHero } from "~/launcher/ui/LauncherHero";
 import { RouteBackdrop } from "~/application-shell/ui/RouteBackdrop";
 
 const layoutClassNames = {
+	"split-catalog":
+		"mx-auto grid size-full min-h-0 min-w-0 max-w-7xl grid-cols-[14rem_minmax(0,1fr)] items-center gap-8",
+	"split-hero-wide":
+		"mx-auto grid size-full min-h-0 min-w-0 max-w-7xl grid-cols-[minmax(0,1fr)_32rem] items-center gap-12",
+	"split-hero":
+		"mx-auto grid size-full min-h-0 min-w-0 max-w-6xl grid-cols-[minmax(0,1fr)_24rem] items-center gap-12",
 	centered:
 		"flex size-full min-h-0 min-w-0 flex-col items-center justify-center gap-[var(--ak-viewport-gap)]",
 	"fixed-hero":
@@ -13,12 +19,18 @@ const layoutClassNames = {
 } as const;
 
 const heroSlotClassNames = {
+	"split-catalog": "flex h-[min(40rem,100%)] min-h-0 min-w-0 flex-col",
+	"split-hero-wide": "flex min-h-0 min-w-0 w-full items-center justify-center",
+	"split-hero": "flex min-h-0 min-w-0 w-full items-center justify-center",
 	centered: "flex shrink-0 items-center justify-center",
 	"fixed-hero": "flex min-h-0 w-full items-end justify-center",
 	"overlaid-hero": "col-start-1 row-start-1 flex min-h-0 w-full items-start justify-center",
 } as const;
 
 const contentSlotClassNames = {
+	"split-catalog": "flex h-full min-h-0 min-w-0 flex-col items-stretch justify-center",
+	"split-hero-wide": "flex h-full min-h-0 min-w-0 flex-col items-stretch justify-center",
+	"split-hero": "flex h-full min-h-0 min-w-0 flex-col items-stretch justify-center",
 	centered: "flex min-h-0 min-w-0 flex-col items-center justify-center",
 	"fixed-hero": "flex size-full min-h-0 min-w-0 flex-col items-center justify-start",
 	"overlaid-hero":
@@ -32,6 +44,7 @@ interface LauncherSceneProps extends PropsWithChildren {
 	readonly cursor?: Extract<CursorSemantic, "default" | "wait">;
 	readonly dataUi: string;
 	readonly foregroundOverlay?: ReactNode;
+	readonly hero?: ReactNode;
 	readonly layout?: LauncherSceneLayout;
 	readonly onClickFn?: MouseEventHandler<HTMLElement>;
 	readonly overlay?: ReactNode;
@@ -44,6 +57,7 @@ export const LauncherScene = ({
 	cursor,
 	dataUi,
 	foregroundOverlay,
+	hero,
 	layout = "centered",
 	onClickFn,
 	overlay,
@@ -66,7 +80,7 @@ export const LauncherScene = ({
 				className={heroSlotClassNames[layout]}
 				data-ui="LauncherSceneHeroSlot"
 			>
-				<LauncherHero compact={compactHero} />
+				{hero ?? <LauncherHero compact={compactHero} />}
 			</div>
 			<div
 				className={contentSlotClassNames[layout]}

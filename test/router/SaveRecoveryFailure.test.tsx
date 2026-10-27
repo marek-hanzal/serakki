@@ -154,7 +154,7 @@ it("admits Retry once per native load and lets accepted cleanup settle after dep
 		);
 		await act(async () => {
 			await f.router.navigate({
-				to: "/desktop/settings/common",
+				to: "/desktop/settings/game",
 			});
 		});
 	} finally {
@@ -168,7 +168,7 @@ it("admits Retry once per native load and lets accepted cleanup settle after dep
 		packageId,
 	});
 	expect(clearSaveMock).toHaveBeenCalledTimes(2);
-	expect(f.router.state.location.pathname).toBe("/desktop/settings/common");
+	expect(f.router.state.location.pathname).toBe("/desktop/settings/game");
 });
 
 it("preserves an unexpected current Router rejection as the exact fatal Cause", async () => {

@@ -23,7 +23,6 @@ import type { Game } from "~/installed-game/type/Game";
 import type { GameEngine } from "~/playable-game/type/GameEngine";
 import { createGameEngineResourceFx } from "~/playable-game/fx/createGameEngineResourceFx";
 import { Route as SettingsRouteDefinition } from "~/@routes/desktop/_launcher/settings";
-import { Route as CommonSettingsRouteDefinition } from "~/@routes/desktop/_launcher/settings/common";
 import { Route as DevSettingsRouteDefinition } from "~/@routes/desktop/_launcher/settings/dev";
 import { Route as GameSettingsRouteDefinition } from "~/@routes/desktop/_launcher/settings/game";
 import { Route as SoundSettingsRouteDefinition } from "~/@routes/desktop/_launcher/settings/sound";
@@ -36,12 +35,10 @@ import {
 import { AccentDataset } from "~/application-settings/ui/AccentDataset";
 
 const SettingsRoute = SettingsRouteDefinition.options.component;
-const CommonSection = CommonSettingsRouteDefinition.options.component;
 const DevSection = DevSettingsRouteDefinition.options.component;
 const GameSection = GameSettingsRouteDefinition.options.component;
 const SoundSection = SoundSettingsRouteDefinition.options.component;
 if (SettingsRoute === undefined) throw new Error("Settings route component is missing.");
-if (CommonSection === undefined) throw new Error("Common Settings route component is missing.");
 if (DevSection === undefined) throw new Error("Dev Settings route component is missing.");
 if (GameSection === undefined) throw new Error("Game Settings route component is missing.");
 if (SoundSection === undefined) throw new Error("Sound Settings route component is missing.");
@@ -275,15 +272,10 @@ export const renderSettings = async (
 		path: "/",
 		beforeLoad: () => {
 			throw redirect({
-				to: "/desktop/settings/common",
+				to: "/desktop/settings/game",
 				replace: true,
 			});
 		},
-	});
-	const settingsCommonRoute = createRoute({
-		getParentRoute: () => settingsRoute,
-		path: "/common",
-		component: CommonSection,
 	});
 	const settingsGameRoute = createRoute({
 		getParentRoute: () => settingsRoute,
@@ -321,7 +313,6 @@ export const renderSettings = async (
 		routeTree: rootRoute.addChildren([
 			settingsRoute.addChildren([
 				settingsIndexRoute,
-				settingsCommonRoute,
 				settingsGameRoute,
 				settingsSoundRoute,
 				settingsDevRoute,

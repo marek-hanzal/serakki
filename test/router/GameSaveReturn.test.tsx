@@ -97,7 +97,7 @@ afterEach(async () => {
 it("rejects Return to game during pending departure and after leaving", async () => {
 	const f = await mountFailureFn();
 	const gate = Promise.withResolvers<void>();
-	const route = f.router.routesById["/desktop/_launcher/settings/common"];
+	const route = f.router.routesById["/desktop/_launcher/settings/game"];
 	const beforeLoadFn = vi.fn(() => gate.promise);
 	const previous = route.options.beforeLoad;
 	route.options.beforeLoad = beforeLoadFn;
@@ -105,7 +105,7 @@ it("rejects Return to game during pending departure and after leaving", async ()
 	try {
 		await act(async () => {
 			departure = f.router.navigate({
-				to: "/desktop/settings/common",
+				to: "/desktop/settings/game",
 			});
 		});
 		await vi.waitFor(() => expect(beforeLoadFn).toHaveBeenCalledOnce());
@@ -193,14 +193,14 @@ it("admits one current return and lets an overlapping departure own settlement",
 			throw new Error("Missing admitted return navigation.");
 		await act(async () => {
 			await f.router.navigate({
-				to: "/desktop/settings/common",
+				to: "/desktop/settings/game",
 			});
 		});
 		await act(async () => {
 			gate.resolve();
 			await accepted.value;
 		});
-		expect(f.router.state.location.pathname).toBe("/desktop/settings/common");
+		expect(f.router.state.location.pathname).toBe("/desktop/settings/game");
 		expect(f.rendererRuntime.runSync(f.service.currentFx)).toBe(f.resource);
 		expect(f.disposedFn).not.toHaveBeenCalled();
 		expect(createGameFxMock).toHaveBeenCalledOnce();

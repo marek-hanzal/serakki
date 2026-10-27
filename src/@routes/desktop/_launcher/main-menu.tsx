@@ -3,15 +3,16 @@ import { match } from "ts-pattern";
 import { useAtomValue } from "@effect/atom-react";
 import { createFileRoute } from "@tanstack/react-router";
 import { createClientOnlyFn } from "@tanstack/react-start";
-import { LoaderCircle } from "lucide-react";
+import { Info, Library, LoaderCircle, LogOut, Settings2 } from "lucide-react";
 import { GameSaveStorage } from "~/game-persistence/service/GameSaveStorage";
 import { Effect } from "effect";
 import * as Atom from "effect/reactivity/Atom";
 
 import { SerakkiAppVersion } from "~shared/SerakkiAppMetadata";
 import { useGames } from "~/game-selector/ui/useGames";
-import { Button } from "~/ui/ui/Button";
-import { ButtonLink } from "~/ui/ui/ButtonLink";
+import { LinkButton } from "~/ui/ui/LinkButton";
+import { LinkButtonLink } from "~/ui/ui/LinkButtonLink";
+import { MenuStyle } from "~/ui/constant/MenuStyle";
 import { PrimaryButtonLink } from "~/ui/ui/PrimaryButtonLink";
 import { LauncherStartupAtom } from "~/launcher/atom/LauncherStartupAtom";
 import { useMainMenuNavigationController } from "~/launcher/ui/useMainMenuNavigationController";
@@ -83,11 +84,11 @@ export const Route = createFileRoute("/desktop/_launcher/main-menu")({
 							href={serakkiIdentity.youtube}
 							target="_blank"
 							rel="noreferrer"
-							className="flex size-12 items-center justify-center text-accent transition-transform duration-200 ease-out hover:scale-110"
+							className="flex size-10 items-center justify-center text-muted transition-colors hover:text-accent"
 						>
 							<svg
 								viewBox="0 0 24 24"
-								className="size-10"
+								className="size-6"
 								fill="currentColor"
 							>
 								<path
@@ -102,11 +103,11 @@ export const Route = createFileRoute("/desktop/_launcher/main-menu")({
 							href={serakkiIdentity.discord}
 							target="_blank"
 							rel="noreferrer"
-							className="flex size-12 items-center justify-center text-accent transition-transform duration-200 ease-out hover:scale-110"
+							className="flex size-10 items-center justify-center text-muted transition-colors hover:text-accent"
 						>
 							<svg
 								viewBox="0 0 24 24"
-								className="size-10"
+								className="size-6"
 								fill="currentColor"
 							>
 								<path d="M20.32 4.37a19.8 19.8 0 0 0-4.89-1.52l-.6 1.23a18.3 18.3 0 0 0-5.66 0l-.6-1.23a19.8 19.8 0 0 0-4.89 1.52C.59 8.96-.25 13.44.17 17.85a19.9 19.9 0 0 0 6 3.03l1.23-2a12.9 12.9 0 0 1-1.93-.93l.47-.37a14.2 14.2 0 0 0 12.12 0l.47.37c-.62.36-1.27.67-1.93.93l1.23 2a19.9 19.9 0 0 0 6-3.03c.49-5.11-.84-9.55-3.51-13.48ZM8.02 15.13c-1.18 0-2.15-1.08-2.15-2.41s.95-2.42 2.15-2.42c1.2 0 2.17 1.09 2.15 2.42 0 1.33-.95 2.41-2.15 2.41Zm7.96 0c-1.18 0-2.15-1.08-2.15-2.41s.95-2.42 2.15-2.42c1.2 0 2.17 1.09 2.15 2.42 0 1.33-.95 2.41-2.15 2.41Z" />
@@ -117,11 +118,11 @@ export const Route = createFileRoute("/desktop/_launcher/main-menu")({
 							href={serakkiIdentity.x}
 							target="_blank"
 							rel="noreferrer"
-							className="flex size-12 items-center justify-center text-accent transition-transform duration-200 ease-out hover:scale-110"
+							className="flex size-10 items-center justify-center text-muted transition-colors hover:text-accent"
 						>
 							<svg
 								viewBox="0 0 24 24"
-								className="size-10"
+								className="size-6"
 								fill="currentColor"
 							>
 								<path d="M18.901 1.153h3.68l-8.04 9.19L24 22.846h-7.406l-5.8-7.584-6.64 7.584H.47l8.6-9.835L0 1.154h7.594l5.243 6.932 6.064-6.933Zm-1.29 19.49h2.039L6.487 3.24H4.3l13.31 17.403Z" />
@@ -143,7 +144,7 @@ export const Route = createFileRoute("/desktop/_launcher/main-menu")({
 						admitFn,
 					}) => {
 						if (packageId === null) return null;
-						const Link = primary ? PrimaryButtonLink : ButtonLink;
+						const Link = primary ? PrimaryButtonLink : LinkButtonLink;
 						return (
 							<Link
 								data-action={newGame ? "start new game" : "continue game"}
@@ -183,53 +184,62 @@ export const Route = createFileRoute("/desktop/_launcher/main-menu")({
 						);
 					}}
 				>
-					{SerakkiBuild.mode === "game" ? (
-						<ButtonLink
-							data-action="open my games"
+					<div
+						className="grid gap-1 border-t border-line/70 pt-4"
+						data-ui="MainMenuSecondaryActions"
+					>
+						{SerakkiBuild.mode === "game" ? (
+							<LinkButtonLink
+								data-action="open my games"
+								disabled={navigation.blocked}
+								onClick={(event) => {
+									if (!navigation.canNavigateFn()) event.preventDefault();
+								}}
+								to="/desktop/games"
+								className={MenuStyle.action}
+							>
+								<Library className="size-5" />
+								{translate("My Games")}
+							</LinkButtonLink>
+						) : null}
+						<LinkButtonLink
+							data-action="open settings"
 							disabled={navigation.blocked}
 							onClick={(event) => {
 								if (!navigation.canNavigateFn()) event.preventDefault();
 							}}
-							to="/desktop/games"
-							className="main-menu-tinted-action rounded-xl"
+							to="/desktop/settings"
+							className={MenuStyle.action}
 						>
-							{translate("My Games")}
-						</ButtonLink>
-					) : null}
-					<ButtonLink
-						data-action="open settings"
-						disabled={navigation.blocked}
-						onClick={(event) => {
-							if (!navigation.canNavigateFn()) event.preventDefault();
-						}}
-						to="/desktop/settings"
-						className="main-menu-tinted-action rounded-xl"
-					>
-						{translate("Settings")}
-					</ButtonLink>
-					<ButtonLink
-						data-action="open about"
-						disabled={navigation.blocked}
-						onClick={(event) => {
-							if (!navigation.canNavigateFn()) event.preventDefault();
-						}}
-						to="/desktop/about"
-						className="main-menu-tinted-action rounded-xl"
-					>
-						{translate("About")}
-					</ButtonLink>
-					{canExit ? (
-						<Button
-							data-action="exit serakki"
-							className="main-menu-tinted-action rounded-xl"
-							cursorIntent={exitState.kind === "pending" ? "progress" : undefined}
+							<Settings2 className="size-5" />
+							{translate("Settings")}
+						</LinkButtonLink>
+						<LinkButtonLink
+							data-action="open about"
 							disabled={navigation.blocked}
-							onClick={navigation.requestExitFn}
+							onClick={(event) => {
+								if (!navigation.canNavigateFn()) event.preventDefault();
+							}}
+							to="/desktop/about"
+							className={MenuStyle.action}
 						>
-							{translate("Exit")}
-						</Button>
-					) : null}
-					<div className="flex items-center justify-center gap-4 pt-1">
+							<Info className="size-5" />
+							{translate("About")}
+						</LinkButtonLink>
+						{canExit ? (
+							<LinkButton
+								data-action="exit serakki"
+								className={MenuStyle.action}
+								cursorIntent={exitState.kind === "pending" ? "progress" : undefined}
+								disabled={navigation.blocked}
+								onClick={navigation.requestExitFn}
+							>
+								<LogOut className="size-5" />
+								{translate("Exit")}
+							</LinkButton>
+						) : null}
+					</div>
+					<div className="flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-line/70 px-4 pt-5">
 						<p
 							className="text-xs text-subtle"
 							data-ui="SerakkiAppVersion"
@@ -240,7 +250,7 @@ export const Route = createFileRoute("/desktop/_launcher/main-menu")({
 							<button
 								data-action="export diagnostics"
 								type="button"
-								className="inline-flex cursor-pointer items-center gap-2 text-xs font-normal text-foreground underline-offset-4 transition-colors hover:text-accent hover:underline disabled:cursor-progress disabled:opacity-70"
+								className="inline-flex cursor-pointer items-center gap-2 text-xs font-normal text-muted underline-offset-4 transition-colors hover:text-accent hover:underline disabled:cursor-progress disabled:opacity-70"
 								data-ui="ExportDiagnostics"
 								disabled={diagnosticsExportPending || navigation.blocked}
 								onClick={navigation.requestDiagnosticsExportFn}

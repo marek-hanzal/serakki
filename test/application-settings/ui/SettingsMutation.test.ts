@@ -25,7 +25,9 @@ describe("Settings mutation authority", () => {
 			'[data-ui="SoundLevelControl"][data-ui-label="Master"]',
 		);
 		if (master === null) throw new Error("Expected Master sound control.");
-		vi.spyOn(master, "getBoundingClientRect").mockReturnValue(
+		const track = master.querySelector<HTMLElement>('[data-ui="RangeControlTrack"]');
+		if (track === null) throw new Error("Expected Master sound track.");
+		vi.spyOn(track, "getBoundingClientRect").mockReturnValue(
 			DOMRect.fromRect({
 				x: 0,
 				width: 100,
@@ -73,7 +75,7 @@ describe("Settings mutation authority", () => {
 		});
 
 		expect(writeWindowMode).toHaveBeenCalledOnce();
-		expect(router.state.location.pathname).toBe("/desktop/settings/common");
+		expect(router.state.location.pathname).toBe("/desktop/settings/game");
 
 		await act(async () => deferred.resolve());
 		await vi.waitFor(() => expect(back.disabled).toBe(false));

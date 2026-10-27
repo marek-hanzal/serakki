@@ -34,7 +34,7 @@ it.each(kinds)("retires %s mutation callbacks after Dev leave and remount", asyn
 	const mutateFn = kind === "cli" ? f.cliUninstall : f.completionUninstall;
 	await act(async () => {
 		await f.router.navigate({
-			to: "/desktop/settings/common",
+			to: "/desktop/settings/game",
 		});
 		oldFn();
 	});

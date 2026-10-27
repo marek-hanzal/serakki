@@ -90,7 +90,7 @@ it.each(changes.slice(1))(
 		});
 		await act(async () => {
 			await f.router.navigate({
-				to: "/desktop/settings/common",
+				to: "/desktop/settings/game",
 			});
 			invokeFn(old);
 		});

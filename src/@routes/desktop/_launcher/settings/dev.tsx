@@ -67,7 +67,6 @@ const SettingsDiagnostics = () => {
 			<SettingsOpenActionRow
 				dataUi="SettingsDiagnostics"
 				title="Diagnostics"
-				description="Open the bounded rotating logs used to investigate crashes and broken gameplay sessions."
 				pending={controller.pending}
 				disabled={controller.disabled}
 				idleLabel="Open logs"
@@ -93,7 +92,6 @@ const SettingsUserDataControls = () => {
 			<SettingsOpenActionRow
 				dataUi="SettingsUserData"
 				title="Application data"
-				description="Open Serakki's data root containing Studio projects, Games, saves, preferences, and logs."
 				pending={controller.pending}
 				disabled={controller.disabled}
 				idleLabel="Open data folder"
@@ -113,7 +111,7 @@ export const Route = createFileRoute("/desktop/_launcher/settings/dev")({
 	beforeLoad: ({ context }) => {
 		if (context.developerMode) return;
 		throw redirect({
-			to: "/desktop/settings/common",
+			to: "/desktop/settings/game",
 			replace: true,
 		});
 	},

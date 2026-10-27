@@ -88,7 +88,7 @@ it("keeps an accepted Settings departure when Cheats availability is revoked bef
 	const scene = f.router.routesById["/desktop/game/$packageId/_scene"];
 	const previousScene = scene.options.component;
 	scene.options.component = () => null;
-	const settings = f.router.routesById["/desktop/_launcher/settings/common"];
+	const settings = f.router.routesById["/desktop/_launcher/settings/game"];
 	const previous = settings.options.beforeLoad;
 	const gate = Promise.withResolvers<void>();
 	const waitingFn = vi.fn(() => gate.promise);
@@ -97,7 +97,7 @@ it("keeps an accepted Settings departure when Cheats availability is revoked bef
 	try {
 		await act(async () => {
 			departure = f.router.navigate({
-				to: "/desktop/settings/common",
+				to: "/desktop/settings/game",
 			});
 		});
 		await vi.waitFor(() => expect(waitingFn).toHaveBeenCalledOnce());
@@ -110,7 +110,7 @@ it("keeps an accepted Settings departure when Cheats availability is revoked bef
 		await act(async () => {
 			await departure;
 		});
-		expect(f.router.state.location.pathname).toBe("/desktop/settings/common");
+		expect(f.router.state.location.pathname).toBe("/desktop/settings/game");
 		expect(
 			f.rendererRuntime.runSync(
 				GameEngineResourceFx.pipe(Effect.flatMap((service) => service.currentFx)),
@@ -161,7 +161,7 @@ it.each([
 		const f = await mountCheatsFn(game);
 		const retainedFn = scenario.enabled ? f.model.setSpeedUpGameplayFn : f.model.setEnabledFn;
 		const before = game.getSnapshotFn().cheats;
-		const settings = f.router.routesById["/desktop/_launcher/settings/common"];
+		const settings = f.router.routesById["/desktop/_launcher/settings/game"];
 		const previous = settings.options.beforeLoad;
 		const gate = Promise.withResolvers<void>();
 		const waitingFn = vi.fn(() => gate.promise);
@@ -170,7 +170,7 @@ it.each([
 		try {
 			await act(async () => {
 				departure = f.router.navigate({
-					to: "/desktop/settings/common",
+					to: "/desktop/settings/game",
 				});
 			});
 			await vi.waitFor(() => expect(waitingFn).toHaveBeenCalledOnce());
@@ -191,6 +191,6 @@ it.each([
 				await departure;
 			});
 		}
-		expect(f.router.state.location.pathname).toBe("/desktop/settings/common");
+		expect(f.router.state.location.pathname).toBe("/desktop/settings/game");
 	},
 );

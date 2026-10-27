@@ -194,7 +194,7 @@ it("settles accepted New Game cleanup after departure without redirecting or rep
 			}),
 		);
 		await f.router.navigate({
-			to: "/desktop/settings/common",
+			to: "/desktop/settings/game",
 		});
 		expect(interruptedFn).not.toHaveBeenCalled();
 		gate.resolve();
@@ -212,7 +212,7 @@ it("settles accepted New Game cleanup after departure without redirecting or rep
 		);
 		expect(Exit.isSuccess(await execution.value)).toBe(true);
 		await loading;
-		expect(f.router.state.location.pathname).toBe("/desktop/settings/common");
+		expect(f.router.state.location.pathname).toBe("/desktop/settings/game");
 		expect(f.rendererRuntime.runSync(service.currentFx)).toBe(successor);
 		expect(clearSaveFx).toHaveBeenCalledExactlyOnceWith(bootstrapFailure.saveKey);
 		expect(createGameFxMock).toHaveBeenCalledTimes(2);

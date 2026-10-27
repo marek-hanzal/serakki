@@ -6,18 +6,16 @@ import { createFileRoute, Outlet, useNavigate, useRouter } from "@tanstack/react
 import { createClientOnlyFn } from "@tanstack/react-start";
 import { Effect } from "effect";
 import { useMemo } from "react";
+import { ArrowLeft, Settings2 } from "lucide-react";
 
-import { BackButton } from "~/ui/ui/BackButton";
-import { ButtonLink } from "~/ui/ui/ButtonLink";
+import { LinkButton } from "~/ui/ui/LinkButton";
+import { LinkButtonLink } from "~/ui/ui/LinkButtonLink";
+import { sectionLinkClassName } from "~/ui/constant/sectionLinkClassName";
 import { LauncherPageLayout } from "~/launcher/ui/LauncherPageLayout";
 import { ModelProvider } from "~/application-settings/ui/ModelProvider";
 import { useSettingsModel } from "~/application-settings/ui/useSettingsModel";
 
 const sections = [
-	{
-		to: "/desktop/settings/common",
-		label: "Common",
-	},
 	{
 		to: "/desktop/settings/game",
 		label: "Game",
@@ -31,9 +29,6 @@ const sections = [
 		label: "Dev",
 	},
 ] as const;
-
-const tabClassName =
-	"min-h-9 rounded-lg border border-b-2 border-accent/20 border-b-accent/35 bg-accent/5 px-3 py-2 text-sm text-foreground shadow-none hover:bg-accent/10 data-[ui-selected=true]:border-accent/40 data-[ui-selected=true]:border-b-accent/75 data-[ui-selected=true]:bg-accent/15 data-[ui-selected=true]:text-accent data-[ui-selected=true]:hover:bg-accent/20";
 
 export const Route = createFileRoute("/desktop/_launcher/settings")({
 	beforeLoad: ({ context }) => {
@@ -105,46 +100,50 @@ export const Route = createFileRoute("/desktop/_launcher/settings")({
 			<LauncherPageLayout page="settings">
 				<ModelProvider model={model}>
 					<section
-						className="grid h-full min-h-0 grid-rows-[auto_auto_minmax(0,1fr)_auto_auto] gap-5"
+						className="grid h-full min-h-0 grid-rows-[auto_minmax(0,1fr)_auto]"
 						data-ui="Settings"
 					>
-						<header className="text-center">
-							<h1 className="text-2xl font-semibold">{translate("Settings")}</h1>
+						<header className="flex min-w-0 items-center gap-6 border-b border-line px-[var(--ak-panel-padding)] py-3">
+							<h1 className="inline-flex shrink-0 items-center gap-2 text-lg font-semibold">
+								<Settings2 className="size-5 text-accent" />
+								{translate("Settings")}
+							</h1>
+							<nav
+								className="min-w-0 overflow-x-auto overscroll-x-contain border-l border-line pl-3 text-sm"
+								data-ui="SettingsSectionTabs"
+							>
+								<div className="flex min-w-max items-center gap-1">
+									{sections
+										.filter(
+											(section) =>
+												section.to !== "/desktop/settings/dev" ||
+												developerMode,
+										)
+										.map((section) => (
+											<LinkButtonLink
+												data-action={`open ${section.label.toLowerCase()} settings`}
+												key={section.to}
+												to={section.to}
+												disabled={model.blocked}
+												onClick={model.onSectionClickFn}
+												replace
+												activeOptions={{
+													exact: true,
+												}}
+												activeProps={{
+													"data-ui-selected": true,
+												}}
+												className={sectionLinkClassName}
+											>
+												{translate(section.label)}
+											</LinkButtonLink>
+										))}
+								</div>
+							</nav>
 						</header>
 
-						<nav
-							className="min-w-0 overflow-x-auto overscroll-x-contain"
-							data-ui="SettingsSectionTabs"
-						>
-							<div className="flex min-w-max items-center gap-2 py-1">
-								{sections
-									.filter(
-										(section) => section.to !== "/desktop/settings/dev" || developerMode,
-									)
-									.map((section) => (
-										<ButtonLink
-											data-action={`open ${section.label.toLowerCase()} settings`}
-											key={section.to}
-											to={section.to}
-											disabled={model.blocked}
-											onClick={model.onSectionClickFn}
-											replace
-											activeOptions={{
-												exact: true,
-											}}
-											activeProps={{
-												"data-ui-selected": true,
-											}}
-											className={tabClassName}
-										>
-											{translate(section.label)}
-										</ButtonLink>
-									))}
-							</div>
-						</nav>
-
 						<div
-							className="min-h-0 overflow-y-auto"
+							className="min-h-0 overflow-y-auto overscroll-y-contain p-[var(--ak-panel-padding)]"
 							data-ui="SettingsContent"
 							style={{
 								viewTransitionName: "serakki-settings-content",
@@ -153,13 +152,19 @@ export const Route = createFileRoute("/desktop/_launcher/settings")({
 							<Outlet />
 						</div>
 
-						<SettingsStatus />
-
-						<BackButton
-							cursorIntent={model.blocked ? "progress" : undefined}
-							disabled={model.blocked}
-							onClick={model.goBackFn}
-						/>
+						<footer className="flex items-center gap-4 border-t border-line px-[var(--ak-panel-padding)] py-3">
+							<SettingsStatus />
+							<LinkButton
+								data-action="go back"
+								className="inline-flex shrink-0 items-center gap-2 rounded-lg px-3 py-2 text-sm text-muted no-underline hover:bg-accent/10 hover:text-accent hover:no-underline"
+								cursorIntent={model.blocked ? "progress" : undefined}
+								disabled={model.blocked}
+								onClick={model.goBackFn}
+							>
+								<ArrowLeft className="size-4" />
+								{translate("Back")}
+							</LinkButton>
+						</footer>
 					</section>
 				</ModelProvider>
 			</LauncherPageLayout>

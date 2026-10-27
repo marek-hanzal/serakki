@@ -9,7 +9,8 @@ import { artworkCardClassName } from "~/ui/constant/artworkCardClassName";
 import { readDataUiFn } from "~/ui/fn/readDataUiFn";
 import { ArtworkCardContent } from "~/ui/ui/ArtworkCardContent";
 import { Button } from "~/ui/ui/Button";
-import { ModalStyle } from "~/ui/constant/ModalStyle";
+import { MenuStyle } from "~/ui/constant/MenuStyle";
+import { LinkButton } from "~/ui/ui/LinkButton";
 import { useOverlayFocus } from "~/ui/ui/useOverlayFocus";
 
 const slots = [
@@ -59,7 +60,7 @@ export const GameSaveMenu = ({ game, onLoadFn, onCloseFn }: GameSaveMenuProps) =
 	return (
 		<div
 			ref={focus.overlayRef}
-			className="absolute inset-0 grid place-items-center overflow-hidden p-[var(--ak-viewport-padding)]"
+			className="absolute inset-0 flex items-center justify-end overflow-hidden p-[var(--ak-viewport-padding)]"
 			data-ui="GameSaveMenu"
 			data-ui-overlay-layer="modal"
 			data-ui-cursor="back"
@@ -74,7 +75,7 @@ export const GameSaveMenu = ({ game, onLoadFn, onCloseFn }: GameSaveMenuProps) =
 			}}
 		>
 			<motion.div
-				className={`${ModalStyle.panel} flex max-h-full w-full max-w-5xl flex-col overflow-hidden`}
+				className={`${MenuStyle.panel} flex max-h-full w-full max-w-3xl flex-col overflow-hidden`}
 				data-ui="GameSavePanel"
 				data-ui-cursor="default"
 				initial={{
@@ -93,14 +94,14 @@ export const GameSaveMenu = ({ game, onLoadFn, onCloseFn }: GameSaveMenuProps) =
 			>
 				<header className="flex shrink-0 items-center justify-between gap-6 border-b border-line px-6 py-5">
 					<h2 className="min-w-0 text-2xl font-semibold">{translate("Load game")}</h2>
-					<Button
+					<LinkButton
 						data-action="return to game menu"
-						className="shrink-0 gap-2 shadow-none"
+						className={`${MenuStyle.action} w-fit shrink-0 text-sm`}
 						onClick={onCloseFn}
 					>
 						<ArrowLeft className="size-4" />
 						{translate("Back to menu")}
-					</Button>
+					</LinkButton>
 				</header>
 				<div className="min-h-0 overflow-y-auto px-6 py-5">
 					{error !== undefined ? (

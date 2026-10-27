@@ -11,14 +11,7 @@ export const SettingsLanguage = () => {
 			className="ak-list-row flex items-center justify-between gap-4 px-4 py-3"
 			data-ui="SettingsLanguage"
 		>
-			<span className="grid gap-1">
-				<span className="text-sm font-semibold text-foreground">
-					{translate("Language")}
-				</span>
-				<span className="text-sm leading-5 text-muted">
-					{translate("Language for menus and game controls.")}
-				</span>
-			</span>
+			<span className="text-sm font-semibold text-foreground">{translate("Language")}</span>
 			<StudioSelect
 				actionLabel="language"
 				label={translate("Language")}

@@ -142,7 +142,7 @@ it("settles accepted discard without clearing saves or redirecting a successor a
 		});
 		await act(async () => {
 			await f.router.navigate({
-				to: "/desktop/settings/common",
+				to: "/desktop/settings/game",
 			});
 		});
 		expect(settled).toBe(false);
@@ -169,7 +169,7 @@ it("settles accepted discard without clearing saves or redirecting a successor a
 		});
 		expect(settled).toBe(true);
 		expect(f.rendererRuntime.runSync(f.service.currentFx)).toBe(successor);
-		expect(f.router.state.location.pathname).toBe("/desktop/settings/common");
+		expect(f.router.state.location.pathname).toBe("/desktop/settings/game");
 		expect(discarded).toHaveBeenCalledExactlyOnceWith(exitPackageId);
 		expect(clearSaveMock).not.toHaveBeenCalled();
 	} finally {

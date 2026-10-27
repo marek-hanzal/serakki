@@ -7,7 +7,7 @@ export const SettingsSound = () => {
 	const { translate } = useGameTranslation();
 	return (
 		<fieldset
-			className="ak-list grid gap-2"
+			className="grid gap-3"
 			data-ui="SettingsSound"
 			disabled={model.blocked}
 		>

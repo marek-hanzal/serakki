@@ -91,7 +91,6 @@ import { Route as ApiBoardScreenshotsImageRouteImport } from "./@routes/api/boar
 import { Route as ApiStudioResourcesImportRouteImport } from "./@routes/api/studio/resources/import"
 import { Route as ApiStudioResourcesReplaceRouteImport } from "./@routes/api/studio/resources/replace"
 import { Route as DesktopLauncherSettingsIndexRouteImport } from "./@routes/desktop/_launcher/settings/index"
-import { Route as DesktopLauncherSettingsCommonRouteImport } from "./@routes/desktop/_launcher/settings/common"
 import { Route as DesktopLauncherSettingsDevRouteImport } from "./@routes/desktop/_launcher/settings/dev"
 import { Route as DesktopLauncherSettingsGameRouteImport } from "./@routes/desktop/_launcher/settings/game"
 import { Route as DesktopLauncherSettingsSoundRouteImport } from "./@routes/desktop/_launcher/settings/sound"
@@ -737,12 +736,6 @@ const DesktopLauncherSettingsIndexRoute =
   DesktopLauncherSettingsIndexRouteImport.update({
     id: "/",
     path: "/",
-    getParentRoute: () => DesktopLauncherSettingsRoute,
-  } as any)
-const DesktopLauncherSettingsCommonRoute =
-  DesktopLauncherSettingsCommonRouteImport.update({
-    id: "/common",
-    path: "/common",
     getParentRoute: () => DesktopLauncherSettingsRoute,
   } as any)
 const DesktopLauncherSettingsDevRoute =
@@ -2190,7 +2183,6 @@ export interface FileRoutesByFullPath {
   "/api/board/screenshots/$image": typeof ApiBoardScreenshotsImageRoute
   "/api/studio/resources/import": typeof ApiStudioResourcesImportRoute
   "/api/studio/resources/replace": typeof ApiStudioResourcesReplaceRoute
-  "/desktop/settings/common": typeof DesktopLauncherSettingsCommonRoute
   "/desktop/settings/dev": typeof DesktopLauncherSettingsDevRoute
   "/desktop/settings/game": typeof DesktopLauncherSettingsGameRoute
   "/desktop/settings/sound": typeof DesktopLauncherSettingsSoundRoute
@@ -2490,7 +2482,6 @@ export interface FileRoutesByTo {
   "/api/board/screenshots/$image": typeof ApiBoardScreenshotsImageRoute
   "/api/studio/resources/import": typeof ApiStudioResourcesImportRoute
   "/api/studio/resources/replace": typeof ApiStudioResourcesReplaceRoute
-  "/desktop/settings/common": typeof DesktopLauncherSettingsCommonRoute
   "/desktop/settings/dev": typeof DesktopLauncherSettingsDevRoute
   "/desktop/settings/game": typeof DesktopLauncherSettingsGameRoute
   "/desktop/settings/sound": typeof DesktopLauncherSettingsSoundRoute
@@ -2759,7 +2750,6 @@ export interface FileRoutesById {
   "/api/board/screenshots/$image": typeof ApiBoardScreenshotsImageRoute
   "/api/studio/resources/import": typeof ApiStudioResourcesImportRoute
   "/api/studio/resources/replace": typeof ApiStudioResourcesReplaceRoute
-  "/desktop/_launcher/settings/common": typeof DesktopLauncherSettingsCommonRoute
   "/desktop/_launcher/settings/dev": typeof DesktopLauncherSettingsDevRoute
   "/desktop/_launcher/settings/game": typeof DesktopLauncherSettingsGameRoute
   "/desktop/_launcher/settings/sound": typeof DesktopLauncherSettingsSoundRoute
@@ -3074,7 +3064,6 @@ export interface FileRouteTypes {
     | "/api/board/screenshots/$image"
     | "/api/studio/resources/import"
     | "/api/studio/resources/replace"
-    | "/desktop/settings/common"
     | "/desktop/settings/dev"
     | "/desktop/settings/game"
     | "/desktop/settings/sound"
@@ -3374,7 +3363,6 @@ export interface FileRouteTypes {
     | "/api/board/screenshots/$image"
     | "/api/studio/resources/import"
     | "/api/studio/resources/replace"
-    | "/desktop/settings/common"
     | "/desktop/settings/dev"
     | "/desktop/settings/game"
     | "/desktop/settings/sound"
@@ -3642,7 +3630,6 @@ export interface FileRouteTypes {
     | "/api/board/screenshots/$image"
     | "/api/studio/resources/import"
     | "/api/studio/resources/replace"
-    | "/desktop/_launcher/settings/common"
     | "/desktop/_launcher/settings/dev"
     | "/desktop/_launcher/settings/game"
     | "/desktop/_launcher/settings/sound"
@@ -4484,13 +4471,6 @@ declare module "@tanstack/react-router" {
       path: "/"
       fullPath: "/desktop/settings/"
       preLoaderRoute: typeof DesktopLauncherSettingsIndexRouteImport
-      parentRoute: typeof DesktopLauncherSettingsRoute
-    }
-    "/desktop/_launcher/settings/common": {
-      id: "/desktop/_launcher/settings/common"
-      path: "/common"
-      fullPath: "/desktop/settings/common"
-      preLoaderRoute: typeof DesktopLauncherSettingsCommonRouteImport
       parentRoute: typeof DesktopLauncherSettingsRoute
     }
     "/desktop/_launcher/settings/dev": {
@@ -6100,7 +6080,6 @@ declare module "@tanstack/react-router" {
 }
 
 interface DesktopLauncherSettingsRouteChildren {
-  DesktopLauncherSettingsCommonRoute: typeof DesktopLauncherSettingsCommonRoute
   DesktopLauncherSettingsDevRoute: typeof DesktopLauncherSettingsDevRoute
   DesktopLauncherSettingsGameRoute: typeof DesktopLauncherSettingsGameRoute
   DesktopLauncherSettingsSoundRoute: typeof DesktopLauncherSettingsSoundRoute
@@ -6109,7 +6088,6 @@ interface DesktopLauncherSettingsRouteChildren {
 
 const DesktopLauncherSettingsRouteChildren: DesktopLauncherSettingsRouteChildren =
   {
-    DesktopLauncherSettingsCommonRoute: DesktopLauncherSettingsCommonRoute,
     DesktopLauncherSettingsDevRoute: DesktopLauncherSettingsDevRoute,
     DesktopLauncherSettingsGameRoute: DesktopLauncherSettingsGameRoute,
     DesktopLauncherSettingsSoundRoute: DesktopLauncherSettingsSoundRoute,

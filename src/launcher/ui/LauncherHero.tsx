@@ -19,7 +19,7 @@ export const LauncherHero = ({ compact = false, style }: LauncherHeroProps) => {
 
 	return (
 		<div
-			className="relative isolate block shrink-0"
+			className="relative isolate block max-w-full shrink-0"
 			data-ui="LauncherHero"
 			style={{
 				aspectRatio: heroAspectRatio,

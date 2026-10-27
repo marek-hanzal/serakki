@@ -1,9 +1,9 @@
 import { useGameTranslation } from "~/game-language/ui/useGameTranslation";
-import { AnimatePresence, motion } from "motion/react";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, Check, Play, RotateCcw } from "lucide-react";
 import { type PropsWithChildren, type ReactNode } from "react";
 import { useMainMenuController } from "~/launcher/ui/useMainMenuController";
-import { Button } from "~/ui/ui/Button";
+import { LinkButton } from "~/ui/ui/LinkButton";
+import { MenuStyle } from "~/ui/constant/MenuStyle";
 import { PrimaryButton } from "~/ui/ui/PrimaryButton";
 
 export namespace MainMenu {
@@ -38,99 +38,94 @@ export const MainMenu = ({
 	});
 	return (
 		<nav
-			className="grid w-full gap-[var(--ak-menu-action-gap)] has-[.main-menu-continue]:mx-auto has-[.main-menu-continue]:max-w-84 [&_button]:border-line/30 [&_a]:border-line/30"
+			className="grid w-full gap-5"
 			data-ui="MainMenu"
 		>
 			{controller.gameAvailable ? (
 				<>
 					{controller.canContinue
 						? renderGameLinkFn({
-								className:
-									"main-menu-continue -ml-[5%] min-h-[calc(var(--ak-control-min-height)*1.25)] w-[110%] rounded-xl text-[length:calc(var(--ak-control-font-size)*1.25)]",
+								className: MenuStyle.primaryAction,
 								newGame: false,
 								primary: true,
 								disabled: controller.pending,
 								admitFn: controller.playFn,
 								children: (
 									<>
-										{translate("Continue")}{" "}
-										<ArrowRight className="ml-2.5 size-[1.5625rem]" />
+										<span className="inline-flex items-center gap-3">
+											<Play className="size-5 fill-current" />
+											{translate("Continue")}
+										</span>
+										<ArrowRight className="size-5 transition-transform group-hover:translate-x-1" />
 									</>
 								),
 							})
 						: null}
 					{controller.hasSave ? (
-						<section data-ui="MainMenuNewGameConfirmation">
+						<section
+							className="h-12"
+							data-ui="MainMenuNewGameConfirmation"
+						>
 							{controller.confirmingNewGame ? (
-								renderGameLinkFn({
-									className: "main-menu-tinted-action w-full rounded-xl",
-									newGame: true,
-									primary: false,
-									disabled: controller.pending,
-									admitFn: controller.newGameFn,
-									children: translate("New Game"),
-								})
+								<div className="grid h-full grid-cols-2 gap-3">
+									{renderGameLinkFn({
+										className:
+											"h-full min-w-0 gap-2 rounded-lg px-4 py-3 text-base whitespace-nowrap shadow-none",
+										newGame: true,
+										primary: true,
+										disabled: controller.pending,
+										admitFn: controller.newGameFn,
+										children: (
+											<>
+												<Check className="size-5 shrink-0" />
+												{translate("Continue")}
+											</>
+										),
+									})}
+									<LinkButton
+										data-action="cancel new game"
+										className={`${MenuStyle.action} h-full justify-center`}
+										disabled={controller.pending}
+										onClick={controller.cancelNewGameFn}
+									>
+										{translate("Cancel")}
+									</LinkButton>
+								</div>
 							) : (
-								<Button
+								<LinkButton
 									data-action="start new game"
-									className="main-menu-tinted-action w-full rounded-xl"
+									className={MenuStyle.action}
 									disabled={controller.pending}
 									onClick={controller.confirmNewGameFn}
 								>
+									<RotateCcw className="size-5" />
 									{translate("New Game")}
-								</Button>
+								</LinkButton>
 							)}
-							<AnimatePresence initial={false}>
-								{controller.confirmingNewGame && (
-									<motion.div
-										key="cancel"
-										initial={{
-											height: 0,
-											opacity: 0,
-										}}
-										animate={{
-											height: "auto",
-											opacity: 1,
-										}}
-										exit={{
-											height: 0,
-											opacity: 0,
-										}}
-										transition={{
-											duration: 0.18,
-											ease: "easeOut",
-										}}
-										className="overflow-hidden"
-									>
-										<div className="pt-3">
-											<Button
-												data-action="cancel new game"
-												className="main-menu-tinted-action w-full rounded-xl"
-												disabled={controller.pending}
-												onClick={controller.cancelNewGameFn}
-											>
-												{translate("Cancel")}
-											</Button>
-										</div>
-									</motion.div>
-								)}
-							</AnimatePresence>
 						</section>
 					) : (
 						renderGameLinkFn({
-							className: "rounded-xl",
+							className: MenuStyle.primaryAction,
 							newGame: false,
 							primary: true,
 							disabled: controller.pending,
 							admitFn: controller.playFn,
-							children: translate("New Game"),
+							children: (
+								<>
+									<span className="inline-flex items-center gap-3">
+										<Play className="size-5 fill-current" />
+										{translate("New Game")}
+									</span>
+									<ArrowRight className="size-5 transition-transform group-hover:translate-x-1" />
+								</>
+							),
 						})
 					)}
 				</>
 			) : (
 				<PrimaryButton
 					data-action="play game"
-					className="rounded-xl"
+					className={MenuStyle.primaryAction}
 					cursorIntent={catalogPending ? "progress" : "not-allowed"}
 					disabled
 				>

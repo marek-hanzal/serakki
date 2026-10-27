@@ -165,7 +165,7 @@ describe("game route lifecycle", () => {
 		await vi.advanceTimersByTimeAsync(2_500);
 		await loading;
 
-		expect(router.state.location.pathname).toBe("/desktop/settings/common");
+		expect(router.state.location.pathname).toBe("/desktop/settings/game");
 		expect(dispose).not.toHaveBeenCalled();
 		expect(
 			rendererRuntime.runSync(
@@ -174,7 +174,7 @@ describe("game route lifecycle", () => {
 		).toBe("package-route");
 
 		await router.navigate({
-			to: "/desktop/settings/game",
+			to: "/desktop/settings/sound",
 		});
 		await router.navigate({
 			to: "/desktop/settings/dev",

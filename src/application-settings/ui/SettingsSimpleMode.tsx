@@ -9,18 +9,8 @@ export const SettingsSimpleMode = (props: SettingsSimpleModeProps) => {
 	return (
 		<div data-ui="SettingsSimpleMode">
 			<label className="ak-list-row ak-list-row-interactive flex cursor-pointer items-center justify-between gap-4 px-4 py-3">
-				<span className="grid gap-1">
-					<span className="text-sm font-semibold text-foreground">
-						{translate("Simple mode")}
-					</span>
-					<span className="text-sm leading-5 text-muted">
-						{translate(
-							"Keep merge targets clear and dim unrelated items while dragging.",
-						)}
-					</span>
-					<span className="text-xs text-muted">
-						{translate("These options belong only to this saved game.")}
-					</span>
+				<span className="text-sm font-semibold text-foreground">
+					{translate("Simple mode")}
 				</span>
 				<input
 					type="checkbox"

@@ -160,7 +160,7 @@ it("settles admitted restore after departure without redirecting or replacing th
 			settled = true;
 		});
 		await f.router.navigate({
-			to: "/desktop/settings/common",
+			to: "/desktop/settings/game",
 		});
 		expect(settled).toBe(false);
 		disposeGate.resolve();
@@ -182,7 +182,7 @@ it("settles admitted restore after departure without redirecting or replacing th
 		const exit = await execution.value;
 		await loading;
 		expect(Exit.isSuccess(exit)).toBe(true);
-		expect(f.router.state.location.pathname).toBe("/desktop/settings/common");
+		expect(f.router.state.location.pathname).toBe("/desktop/settings/game");
 		expect(f.rendererRuntime.runSync(f.service.currentFx)).toBe(successor);
 		expect(createGameFxMock).toHaveBeenCalledTimes(2);
 		expect(disposedFn).toHaveBeenCalledOnce();

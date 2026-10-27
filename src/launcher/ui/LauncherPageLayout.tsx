@@ -1,30 +1,30 @@
 import type { PropsWithChildren, ReactNode } from "react";
 import { LauncherScene } from "~/launcher/ui/LauncherScene";
-import { ModalStyle } from "~/ui/constant/ModalStyle";
+import { MenuStyle } from "~/ui/constant/MenuStyle";
 
 const launcherPagePresentation = {
 	about: {
-		content: "max-h-full overflow-y-auto p-[var(--ak-panel-padding)]",
-		layout: "fixed-hero",
-		panel: `${ModalStyle.panel} max-h-full w-full max-w-xl overflow-hidden`,
+		content: "px-6 py-8",
+		layout: "split-hero",
+		panel: `${MenuStyle.shape} max-h-full w-full overflow-y-auto overscroll-y-contain`,
 		viewTransitionName: "serakki-panel-about",
 	},
 	games: {
-		content: "flex h-full min-h-0 flex-col",
-		layout: "overlaid-hero",
-		panel: "mt-[6cqh] flex h-[calc(100%-6cqh)] max-h-full w-full max-w-5xl flex-col",
+		content: "h-full",
+		layout: "split-catalog",
+		panel: `${MenuStyle.panel} h-[min(40rem,100%)] max-h-full w-full overflow-hidden`,
 		viewTransitionName: "serakki-panel-games",
 	},
 	"main-menu": {
-		content: "max-h-full overflow-y-auto p-[var(--ak-panel-padding)]",
-		layout: "fixed-hero",
-		panel: `${ModalStyle.panel} -mt-[5cqh] z-10 max-h-[calc(100%+5cqh)] w-full max-w-sm overflow-hidden has-[.main-menu-continue]:max-w-120`,
+		content: "py-6",
+		layout: "split-hero",
+		panel: "max-h-full w-full overflow-y-auto overscroll-y-contain",
 		viewTransitionName: "serakki-panel-main-menu",
 	},
 	settings: {
-		content: "h-full max-h-full overflow-y-auto p-[var(--ak-panel-padding)]",
-		layout: "overlaid-hero",
-		panel: `${ModalStyle.panel} h-full max-h-full w-full max-w-xl overflow-hidden`,
+		content: "h-full",
+		layout: "split-hero-wide",
+		panel: `${MenuStyle.panel} h-[min(36rem,100%)] max-h-full w-full overflow-hidden`,
 		viewTransitionName: "serakki-panel-settings",
 	},
 } as const;
@@ -33,23 +33,26 @@ type LauncherPage = keyof typeof launcherPagePresentation;
 
 interface LauncherPageLayoutProps extends PropsWithChildren {
 	readonly foregroundOverlay?: ReactNode;
+	readonly hero?: ReactNode;
 	readonly overlay?: ReactNode;
 	readonly page: LauncherPage;
 }
 
-/** Normalizes launcher leaves around one shared Hero and one explicit content surface. */
+/** Owns each launcher page's frame, Hero composition and content surface. */
 export const LauncherPageLayout = ({
 	children,
 	foregroundOverlay,
+	hero,
 	overlay,
 	page,
 }: LauncherPageLayoutProps) => {
 	const presentation = launcherPagePresentation[page];
 	return (
 		<LauncherScene
-			compactHero
+			compactHero={page === "games"}
 			dataUi="LauncherPageLayout"
 			foregroundOverlay={foregroundOverlay}
+			hero={hero}
 			layout={presentation.layout}
 			overlay={overlay}
 		>

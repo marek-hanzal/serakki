@@ -1,8 +1,9 @@
-import { ModalStyle } from "~/ui/constant/ModalStyle";
+import { MenuStyle } from "~/ui/constant/MenuStyle";
 import { useGameTranslation } from "~/game-language/ui/useGameTranslation";
 import { match } from "ts-pattern";
 
-import { Button } from "~/ui/ui/Button";
+import { LinkButton } from "~/ui/ui/LinkButton";
+import { ArrowLeft } from "lucide-react";
 import type { useCheatsModel } from "~/game-cheat/ui/useCheatsModel";
 import type { updateGameCheatsAtom } from "~/game-cheat/atom/updateGameCheatsAtom";
 import { RouteBackdrop } from "~/application-shell/ui/RouteBackdrop";
@@ -28,7 +29,7 @@ export const Cheats = ({
 		error instanceof Error ? error.message : String(error);
 	return (
 		<main
-			className="relative grid size-full min-h-0 min-w-0 place-items-center overflow-hidden bg-[var(--ak-game-shell-background)] p-[var(--ak-viewport-padding)] text-foreground"
+			className="relative grid size-full min-h-0 min-w-0 items-center justify-items-end overflow-hidden bg-[var(--ak-game-shell-background)] p-[var(--ak-viewport-padding)] text-foreground"
 			data-ui="CheatsPage"
 		>
 			<RouteBackdrop
@@ -36,7 +37,7 @@ export const Cheats = ({
 				dataUi="GameSceneBackdrop"
 			/>
 			<section
-				className={`${ModalStyle.panel} relative z-10 grid w-[34rem] max-w-full gap-6 p-[var(--ak-panel-padding)]`}
+				className={`${MenuStyle.panel} relative z-10 grid max-h-full w-[32rem] max-w-full gap-6 overflow-y-auto overscroll-y-contain p-6`}
 				data-ui="Cheats"
 			>
 				<header className="grid gap-2">
@@ -168,14 +169,15 @@ export const Cheats = ({
 						.exhaustive()}
 				</div>
 
-				<Button
+				<LinkButton
 					data-action="return to game"
-					className="w-full shadow-none"
+					className={MenuStyle.action}
 					disabled={model.blocked}
 					onClick={onBackFn}
 				>
+					<ArrowLeft className="size-4" />
 					{translate("Back to game")}
-				</Button>
+				</LinkButton>
 			</section>
 		</main>
 	);

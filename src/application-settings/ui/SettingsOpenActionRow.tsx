@@ -4,7 +4,7 @@ import { useGameTranslation } from "~/game-language/ui/useGameTranslation";
 interface SettingsOpenActionRowProps {
 	readonly dataUi: string;
 	readonly title: string;
-	readonly description: string;
+	readonly description?: string;
 	readonly pending: boolean;
 	readonly disabled?: boolean;
 	readonly idleLabel: string;
@@ -29,7 +29,9 @@ export const SettingsOpenActionRow = ({
 		>
 			<span className="grid gap-1">
 				<span className="text-sm font-semibold text-foreground">{translate(title)}</span>
-				<span className="text-sm leading-5 text-muted">{translate(description)}</span>
+				{description === undefined ? null : (
+					<span className="text-sm leading-5 text-muted">{translate(description)}</span>
+				)}
 			</span>
 			<Button
 				data-action={`open ${title.toLowerCase()}`}
