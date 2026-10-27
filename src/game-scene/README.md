@@ -174,6 +174,23 @@ cameraFn(null); // Release in the directing caller's finally/stop path.
 The director supplies the per-frame direction/speed envelope for easing and curves. The camera
 adds no inertia, recording, global control object, gamepad polling or Engine state.
 
+External native input can locate an authored Item through [`LocateEvent`](constant/LocateEvent.ts),
+named **`locate`**, on that same exact canvas. Its strict
+[`LocateRequestSchema`](schema/LocateRequestSchema.ts) detail supplies expected `space` and
+`templateUid`, `itemUid`, a `near: { x, y }` hint in continuous Board cells, an optional exact
+`itemId`, and a synchronous caller-owned `replyFn`. Reconciliation selects only current canonical
+actors with matching ready visuals; retained departure actors are excluded. First resolution
+chooses the nearest canonical cell to the hint. Supplying `itemId` pins that exact live identity;
+a miss never switches to a duplicate. A Space or Template mismatch returns `null`.
+
+The callback receives [`LocatedItemSchema`](schema/LocatedItemSchema.ts) or `null`: runtime ID,
+authored UID, actual transformed visible center in normalized canvas `x/y`, canonical `cell`
+and positional `moving` state. The center may be outside `0..1` when offscreen. `moving` reports
+presentation travel/pose channels; it grants no click admission and makes no gameplay decision.
+Ordinary native pointer input still owns hit testing, drag and commands. The listener retires
+with the reconciler; a closed canvas has no query response. There is no DOM actor mirror,
+window registry, recording or persistence capability.
+
 With cheats enabled, Backspace or Delete removes the actively dragged Item through the Cheat
 command. Text editing, Ctrl/Alt/Meta, key repeat and an ordinary press never admit removal.
 

@@ -1,0 +1,113 @@
+{
+	"template": "press-observatory-star",
+	"space": 10,
+	"durationMs": 8500,
+	"camera": [
+		{
+			"atMs": 0,
+			"pose": {
+				"kind": "pose",
+				"x": 0.445455,
+				"y": 0.572727,
+				"zoom": 0.29
+			}
+		},
+		{
+			"atMs": 8500,
+			"pose": {
+				"kind": "pose",
+				"x": 0.463636,
+				"y": 0.490909,
+				"zoom": 0.24
+			}
+		}
+	],
+	"pointer": [
+		{
+			"atMs": 0,
+			"x": 7.5,
+			"y": 7.5
+		},
+		{
+			"atMs": 320,
+			"x": 6.5,
+			"y": 6.5,
+			"itemUid": "ix1h0ckjzdkkxl7zzltm9mdw"
+		},
+		{
+			"atMs": 500,
+			"x": 6.5,
+			"y": 6.5,
+			"itemUid": "ix1h0ckjzdkkxl7zzltm9mdw"
+		},
+		{
+			"atMs": 620,
+			"x": 6.5,
+			"y": 6.5,
+			"itemUid": "ix1h0ckjzdkkxl7zzltm9mdw"
+		},
+		{
+			"atMs": 1100,
+			"x": 5.5,
+			"y": 5.5,
+			"itemUid": "qhqx6g47v3ctwrusxtcwbd2f"
+		},
+		{
+			"atMs": 1200,
+			"x": 5.5,
+			"y": 5.5,
+			"itemUid": "qhqx6g47v3ctwrusxtcwbd2f"
+		},
+		{
+			"atMs": 1350,
+			"x": 6.9,
+			"y": 7.5
+		},
+		{
+			"atMs": 1650,
+			"x": 5.5,
+			"y": 5.5,
+			"itemUid": "zha0cnqeh5pdjiug7bccmzw7"
+		},
+		{
+			"atMs": 1800,
+			"x": 5.5,
+			"y": 5.5,
+			"itemUid": "zha0cnqeh5pdjiug7bccmzw7"
+		},
+		{
+			"atMs": 1865,
+			"x": 5.5,
+			"y": 5.5,
+			"itemUid": "zha0cnqeh5pdjiug7bccmzw7"
+		},
+		{
+			"atMs": 2115,
+			"x": 3.8,
+			"y": 7.5
+		},
+		{
+			"atMs": 8500,
+			"x": 3.8,
+			"y": 7.5
+		}
+	],
+	"buttons": [
+		{
+			"atMs": 500,
+			"down": true
+		},
+		{
+			"atMs": 1200,
+			"down": false
+		},
+		{
+			"atMs": 1800,
+			"down": true
+		},
+		{
+			"atMs": 1865,
+			"down": false
+		}
+	]
+}

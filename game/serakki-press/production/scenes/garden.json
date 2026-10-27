@@ -1,24 +1,24 @@
 {
 	"template": "press-garden-magpie-shower",
 	"space": 41,
-	"durationMs": 7000,
+	"durationMs": 12400,
 	"camera": [
 		{
 			"atMs": 0,
 			"pose": {
 				"kind": "pose",
-				"x": 0.44,
-				"y": 0.55,
+				"x": 0.509091,
+				"y": 0.5625,
 				"zoom": 0.17
 			}
 		},
 		{
-			"atMs": 7000,
+			"atMs": 12400,
 			"pose": {
 				"kind": "pose",
-				"x": 0.62,
-				"y": 0.43,
-				"zoom": 0.25
+				"x": 0.663636,
+				"y": 0.5125,
+				"zoom": 0.23
 			}
 		}
 	],
@@ -29,43 +29,144 @@
 			"y": 5.1
 		},
 		{
-			"atMs": 700,
+			"atMs": 320,
 			"x": 7.5,
-			"y": 3.5
+			"y": 3.5,
+			"itemUid": "cw19sxfb696ylpa3lafdvx8x"
+		},
+		{
+			"atMs": 500,
+			"x": 7.5,
+			"y": 3.5,
+			"itemUid": "cw19sxfb696ylpa3lafdvx8x"
+		},
+		{
+			"atMs": 620,
+			"x": 7.5,
+			"y": 3.5,
+			"itemUid": "cw19sxfb696ylpa3lafdvx8x"
 		},
 		{
 			"atMs": 1100,
-			"x": 7.5,
-			"y": 3.5
-		},
-		{
-			"atMs": 2100,
 			"x": 8.5,
-			"y": 3.5
+			"y": 3.5,
+			"itemUid": "gh9r7l0tcrlhbtubsjv31z1s"
 		},
 		{
-			"atMs": 2500,
+			"atMs": 1200,
 			"x": 8.5,
-			"y": 3.5
+			"y": 3.5,
+			"itemUid": "gh9r7l0tcrlhbtubsjv31z1s"
 		},
 		{
-			"atMs": 3700,
+			"atMs": 1350,
 			"x": 8.9,
 			"y": 4.4
+		},
+		{
+			"atMs": 1520,
+			"x": 6.5,
+			"y": 4.5,
+			"itemUid": "hr8p0fx87k74vpru36vb5re3"
+		},
+		{
+			"atMs": 1700,
+			"x": 6.5,
+			"y": 4.5,
+			"itemUid": "hr8p0fx87k74vpru36vb5re3"
+		},
+		{
+			"atMs": 1820,
+			"x": 6.5,
+			"y": 4.5,
+			"itemUid": "hr8p0fx87k74vpru36vb5re3"
+		},
+		{
+			"atMs": 2300,
+			"x": 8.5,
+			"y": 3.5,
+			"itemUid": "vksw9p7erelocgby14908eug"
+		},
+		{
+			"atMs": 2400,
+			"x": 8.5,
+			"y": 3.5,
+			"itemUid": "vksw9p7erelocgby14908eug"
+		},
+		{
+			"atMs": 2550,
+			"x": 9.4,
+			"y": 4.8
+		},
+		{
+			"atMs": 5520,
+			"x": 9.4,
+			"y": 4.8
+		},
+		{
+			"atMs": 6120,
+			"x": 7.5,
+			"y": 5.5,
+			"itemUid": "cw19sxfb696ylpa3lafdvx8x"
+		},
+		{
+			"atMs": 6300,
+			"x": 7.5,
+			"y": 5.5,
+			"itemUid": "cw19sxfb696ylpa3lafdvx8x"
+		},
+		{
+			"atMs": 6420,
+			"x": 7.5,
+			"y": 5.5,
+			"itemUid": "cw19sxfb696ylpa3lafdvx8x"
+		},
+		{
+			"atMs": 6900,
+			"x": 8.5,
+			"y": 3.5,
+			"itemUid": "ilk3rbmkcgsjnvslf9wgoca1"
 		},
 		{
 			"atMs": 7000,
-			"x": 8.9,
-			"y": 4.4
+			"x": 8.5,
+			"y": 3.5,
+			"itemUid": "ilk3rbmkcgsjnvslf9wgoca1"
+		},
+		{
+			"atMs": 7150,
+			"x": 9.3,
+			"y": 5.1
+		},
+		{
+			"atMs": 12400,
+			"x": 9.3,
+			"y": 5.1
 		}
 	],
 	"buttons": [
 		{
-			"atMs": 900,
+			"atMs": 500,
 			"down": true
 		},
 		{
-			"atMs": 2350,
+			"atMs": 1200,
+			"down": false
+		},
+		{
+			"atMs": 1700,
+			"down": true
+		},
+		{
+			"atMs": 2400,
+			"down": false
+		},
+		{
+			"atMs": 6300,
+			"down": true
+		},
+		{
+			"atMs": 7000,
 			"down": false
 		}
 	]

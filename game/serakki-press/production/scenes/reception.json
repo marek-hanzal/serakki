@@ -1,0 +1,38 @@
+{
+	"template": "press-underworld-reception",
+	"space": 0,
+	"durationMs": 4900,
+	"camera": [
+		{
+			"atMs": 0,
+			"pose": {
+				"kind": "pose",
+				"x": 0.4625,
+				"y": 0.51,
+				"zoom": 0.32
+			}
+		},
+		{
+			"atMs": 4900,
+			"pose": {
+				"kind": "pose",
+				"x": 0.5,
+				"y": 0.49,
+				"zoom": 0.37
+			}
+		}
+	],
+	"pointer": [
+		{
+			"atMs": 0,
+			"x": 6.6,
+			"y": 3.8
+		},
+		{
+			"atMs": 4900,
+			"x": 6.6,
+			"y": 3.8
+		}
+	],
+	"buttons": []
+}

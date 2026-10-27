@@ -1,0 +1,75 @@
+{
+	"template": "press-castle-overview",
+	"space": 60,
+	"durationMs": 7800,
+	"camera": [
+		{
+			"atMs": 0,
+			"pose": {
+				"kind": "pose",
+				"x": 0.381818,
+				"y": 0.457143,
+				"zoom": 0.21
+			}
+		},
+		{
+			"atMs": 7800,
+			"pose": {
+				"kind": "pose",
+				"x": 0.518182,
+				"y": 0.471429,
+				"zoom": 0.185
+			}
+		}
+	],
+	"pointer": [
+		{
+			"atMs": 0,
+			"x": 4.4,
+			"y": 5.4
+		},
+		{
+			"atMs": 1050,
+			"x": 4.4,
+			"y": 5.4
+		},
+		{
+			"atMs": 1650,
+			"x": 2.5,
+			"y": 2.5,
+			"itemUid": "l4v5r63nu240njmzn21rqf97"
+		},
+		{
+			"atMs": 1800,
+			"x": 2.5,
+			"y": 2.5,
+			"itemUid": "l4v5r63nu240njmzn21rqf97"
+		},
+		{
+			"atMs": 1865,
+			"x": 2.5,
+			"y": 2.5,
+			"itemUid": "l4v5r63nu240njmzn21rqf97"
+		},
+		{
+			"atMs": 2115,
+			"x": 8.7,
+			"y": 5.2
+		},
+		{
+			"atMs": 7800,
+			"x": 8.7,
+			"y": 5.2
+		}
+	],
+	"buttons": [
+		{
+			"atMs": 1800,
+			"down": true
+		},
+		{
+			"atMs": 1865,
+			"down": false
+		}
+	]
+}

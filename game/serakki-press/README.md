@@ -6,34 +6,38 @@ definitions and the physical media those definitions use; it has no source links
 inheritance or synchronization with the other projects.
 
 The PR sets are independently arranged adaptations, **not a current real Mini
-playthrough**. Original Item rules and original authored Template UIDs remain
-unchanged so cross-space outcomes keep their destinations.
+playthrough**. Gameplay clocks, movement, outcomes and original authored Template
+UIDs remain
+unchanged so cross-space outcomes keep their destinations. Five click-driven
+Items use `ui: direct` here. The Archaeologist and Present Time Selector have
+explicit Press Defaults: Trace The Little Western Observatory and Turn To The Past.
 
 ## Scenes
 
-| Scene | Template UID | Space |
-| --- | --- | --- |
-| PR 01 — Garden — an unwelcome gift | `press-garden-magpie-shower` | 41 |
-| PR 02 — Mine — bring a brighter idea | `press-mine-light-reveal` | 30 |
-| PR 03 — Castle — tickled gargoyle | `press-gargoyle-tickle` | 0 |
-| PR 04 — Galleries — try another colour | `press-gallery-colours` | 3 |
-| PR 05 — Observatory — a slightly dirty star | `press-observatory-star` | 10 |
-| PR 06 — Library — even through time | `press-archive-time-travel` | 52 |
-| PR 07 — Castle — borrow some armour | `press-castle-possession` | 0 |
-| PR 08 — Castle — a room with company | `press-castle-overview` | 60 |
-| PR 09 — Castle — a rather bright nightlight | `press-castle-nightlight` | 60 |
-| PR 10 — Homeland — open a new path | `press-hub-discovery` | 1 |
-| PR 11 — Homeland — a way home | `press-homeward-portal` | 1 |
-| PR 12 — Garden — lunch over the hedge | `press-garden-hedge-lunch` | 0 |
-| PR 13 — Underworld — lost property | `press-underworld-socks` | 0 |
-| PR 14 — Underworld — reception is open | `press-underworld-reception` | 0 |
-| PR 15 — Underworld — a little comfort | `press-underworld-slippers` | 0 |
-| PR 16 — Forest — an unexpected visitor | `press-forest-grim` | 0 |
-| PR 17 — Garden — ask for a feather | `press-magpie-feather` | 0 |
-| PR 18 — Castle — a very civil duel | `press-bouquet-duel` | 0 |
+| Play name | Scene | Template UID | Space |
+| --- | --- | --- | --- |
+| `garden` | PR 01 — Garden — an unwelcome gift | `press-garden-magpie-shower` | 41 |
+| `mine` | PR 02 — Mine — bring a brighter idea | `press-mine-light-reveal` | 30 |
+| `gargoyle` | PR 03 — Castle — tickled gargoyle | `press-gargoyle-tickle` | 0 |
+| `gallery` | PR 04 — Galleries — try another colour | `press-gallery-colours` | 3 |
+| `observatory` | PR 05 — Observatory — a slightly dirty star | `press-observatory-star` | 10 |
+| `library` | PR 06 — Library — even through time | `press-archive-time-travel` | 52 |
+| `possession` | PR 07 — Castle — borrow some armour | `press-castle-possession` | 0 |
+| `castle` | PR 08 — Castle — a room with company | `press-castle-overview` | 60 |
+| `nightlight` | PR 09 — Castle — a rather bright nightlight | `press-castle-nightlight` | 60 |
+| `discovery` | PR 10 — Homeland — open a new path | `press-hub-discovery` | 1 |
+| `homeward` | PR 11 — Homeland — a way home | `press-homeward-portal` | 1 |
+| `hedge` | PR 12 — Garden — lunch over the hedge | `press-garden-hedge-lunch` | 0 |
+| `socks` | PR 13 — Underworld — lost property | `press-underworld-socks` | 0 |
+| `reception` | PR 14 — Underworld — reception is open | `press-underworld-reception` | 0 |
+| `slippers` | PR 15 — Underworld — a little comfort | `press-underworld-slippers` | 0 |
+| `grim` | PR 16 — Forest — an unexpected visitor | `press-forest-grim` | 0 |
+| `feather` | PR 17 — Garden — ask for a feather | `press-magpie-feather` | 0 |
+| `duel` | PR 18 — Castle — a very civil duel | `press-bouquet-duel` | 0 |
 
-Each scene has a Studio Note with action → result instructions, exact gesture
-coordinates, Default-line choices and camera advice. The production-desk Note
+Each scene has a timeline under [`production/scenes/`](production/scenes/) and
+a Studio Note explaining its action → result, staging and ordinary random risks.
+The production-desk Note
 links the whole workflow. The 26 original Mini Templates remain available because
 authored rules and supporting Spaces refer to them.
 
@@ -45,8 +49,9 @@ only to the current Space. MCP `apply_template` can remake an explicit Space
 but does not navigate to it. In particular, the Archive needs Space 52 and
 Underworld-related results may need Spaces 1 and 90.
 
-Templates store dimensions and placements. They do not record camera paths,
-gestures or timing. Original clocks, random movement, job duration and Lifetime
+Templates store dimensions and placements. The timeline JSONs separately own
+camera paths, gestures and timing. Original clocks, random movement, job duration
+and Lifetime
 bars remain; the old recorder’s per-take overrides were not imported. Observe
 the actual result rather than reusing its old timeout assumptions.
 
@@ -55,11 +60,11 @@ the actual result rather than reusing its old timeout assumptions.
 The three existing magpie loops now have their own resettable Templates and
 directing Notes. They use normal Item rules; old recorder overrides are gone.
 
-| Template | Space | Action and result |
-| --- | --- | --- |
-| `press-about-01-stick` | 0 | Stick → Magpie → Magpie On Stick |
-| `press-about-02-fire` | 0 | Magpie On Stick → Fire → roasted bird and Corruption |
-| `press-about-03-apple` | 0 | Stone reaction, then Apple → ordinary Magpie |
+| Play name | Template | Space | Action and result |
+| --- | --- | --- | --- |
+| `about-stick` | `press-about-01-stick` | 0 | Stick → Magpie → Magpie On Stick |
+| `about-fire` | `press-about-02-fire` | 0 | Magpie On Stick → Fire → roasted bird and Corruption |
+| `about-apple` | `press-about-03-apple` | 0 | Stone reaction, then Apple → ordinary Magpie |
 
 ## Screenshot sets
 
@@ -130,9 +135,10 @@ remain unchanged. Working files stay under `.out/press/graphics/`.
 [`production/press.ts`](production/press.ts) animates camera and native mouse
 input in an actual Serakki Game window. It does not record, capture screenshots,
 request saves, reset gameplay or write evidence. Record the application externally.
-[`garden`](production/scenes/garden.json) is a seven-second scene: camera pan and
-zoom, a visible game cursor, and Painted Water Pitcher from cell (7, 3) onto the
-stone at (8, 3).
+All 18 PR sets and three About chapters have named timelines.
+[`garden`](production/scenes/garden.json) plays the full water → magpie → dirty
+sprout → shower gag. [`about-apple`](production/scenes/about-apple.json) follows
+the returning roasted magpie wherever its ordinary movement takes it.
 
 Use one ordinary Serakki instance with Chromium control enabled. From the
 repository root:
@@ -142,11 +148,15 @@ argc press start
 ```
 
 `start` delegates to the ordinary `dev --control --project game/serakki-press`
-command. Open New Game, finish the introduction, and leave the Press Board visible. For
-another take use Start over, then Continue. Prepare the scene's Space, Template
-and starting Items before playback; the animator does not inspect or restore
-gameplay state. It controls the one open Press Game Board.
+command. Prepare the chosen Space and Template in Project Start, then Build for
+Game after authoring changes. Open New Game or use Start over for a fresh take.
+A paused old world retains its existing clock phases and actor positions.
 
+Start playback while the introduction or reset menu holds the fresh world. The
+player reports **Armed**, waits up to 30 seconds, and starts when you Continue
+and the Board becomes ready. An already ready Board starts immediately. The
+animator does not reset, restore saves, select Templates or skip the introduction.
+It controls the one open Press Game Board.
 In a second terminal:
 
 ```sh
@@ -175,8 +185,22 @@ owns the pointer path: gently curved approaches, asymmetric acceleration and
 small, smooth irregular drift while moving. A stationary hold stays still, with
 at most one subpixel nudge after a longer pause, then settles before the next
 action. Drift is measured in CSS pixels. The timeline's hash
-seeds the motion so repeated takes follow the same path. Button contacts are
-exact authored anchors; drift settles around each grip/drop.
+seeds the motion so repeated takes follow the same path. Button contacts have explicit pointer keyframes; drift settles around each
+grip/drop. An optional `itemUid` on a pointer keyframe binds its cell hint to the
+nearest live matching actor. The read-only `locate` canvas event returns the
+actual visible center after the camera pose. The approach pins the actor’s exact
+runtime ID and follows its motion; disappearance never switches to a duplicate.
+Consecutive anchors with the same UID and hint share that binding. After another
+anchor, a later occurrence resolves anew, which handles the returned About bird.
+The departure point stays fixed while dragging, so the held source cannot feed
+cursor movement back into itself.
+
+A contact targeting an Item waits up to eight seconds for that exact actor to be
+visible and finish positional travel. The directing timeline pauses during that
+wait; ordinary gameplay continues. A missing/retired target then stops playback.
+Live clock choices and random outcomes remain gameplay, so some takes need
+another attempt. No Shift shortcut is used: click-driven scenes use ordinary
+left clicks on their Press `direct` actors.
 
 Mouse press/move/release uses native Chromium input and the current game cursor.
 Ordinary hit testing, merge rules and clocks remain active. A retired canvas,

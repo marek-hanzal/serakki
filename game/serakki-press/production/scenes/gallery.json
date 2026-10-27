@@ -1,0 +1,168 @@
+{
+	"template": "press-gallery-colours",
+	"space": 3,
+	"durationMs": 8800,
+	"camera": [
+		{
+			"atMs": 0,
+			"pose": {
+				"kind": "pose",
+				"x": 0.463636,
+				"y": 0.614286,
+				"zoom": 0.24
+			}
+		},
+		{
+			"atMs": 8800,
+			"pose": {
+				"kind": "pose",
+				"x": 0.536364,
+				"y": 0.371429,
+				"zoom": 0.31
+			}
+		}
+	],
+	"pointer": [
+		{
+			"atMs": 0,
+			"x": 3.4,
+			"y": 5.4
+		},
+		{
+			"atMs": 820,
+			"x": 4.5,
+			"y": 2.5,
+			"itemUid": "gz4obmew60a01b7jtrndqvme"
+		},
+		{
+			"atMs": 1000,
+			"x": 4.5,
+			"y": 2.5,
+			"itemUid": "gz4obmew60a01b7jtrndqvme"
+		},
+		{
+			"atMs": 1120,
+			"x": 4.5,
+			"y": 2.5,
+			"itemUid": "gz4obmew60a01b7jtrndqvme"
+		},
+		{
+			"atMs": 1600,
+			"x": 4.5,
+			"y": 4.5,
+			"itemUid": "q8q1loaix575fodrjdsy6jhu"
+		},
+		{
+			"atMs": 1700,
+			"x": 4.5,
+			"y": 4.5,
+			"itemUid": "q8q1loaix575fodrjdsy6jhu"
+		},
+		{
+			"atMs": 1850,
+			"x": 5.7,
+			"y": 4.8
+		},
+		{
+			"atMs": 2320,
+			"x": 4.5,
+			"y": 3.5,
+			"itemUid": "ng0hb9mpfq6xc25htos47fri"
+		},
+		{
+			"atMs": 2500,
+			"x": 4.5,
+			"y": 3.5,
+			"itemUid": "ng0hb9mpfq6xc25htos47fri"
+		},
+		{
+			"atMs": 2620,
+			"x": 4.5,
+			"y": 3.5,
+			"itemUid": "ng0hb9mpfq6xc25htos47fri"
+		},
+		{
+			"atMs": 3100,
+			"x": 5.5,
+			"y": 2.5,
+			"itemUid": "ppdk80jjpel06jq0crfwxtrz"
+		},
+		{
+			"atMs": 3200,
+			"x": 5.5,
+			"y": 2.5,
+			"itemUid": "ppdk80jjpel06jq0crfwxtrz"
+		},
+		{
+			"atMs": 3350,
+			"x": 7.1,
+			"y": 3.7
+		},
+		{
+			"atMs": 4020,
+			"x": 5.5,
+			"y": 1.5,
+			"itemUid": "fecaf8wip9r6lgv9m5djy4a1"
+		},
+		{
+			"atMs": 4200,
+			"x": 5.5,
+			"y": 1.5,
+			"itemUid": "fecaf8wip9r6lgv9m5djy4a1"
+		},
+		{
+			"atMs": 4320,
+			"x": 5.5,
+			"y": 1.5,
+			"itemUid": "fecaf8wip9r6lgv9m5djy4a1"
+		},
+		{
+			"atMs": 4800,
+			"x": 6.5,
+			"y": 2.5,
+			"itemUid": "q5qdsrauryuf65vb38boyzzr"
+		},
+		{
+			"atMs": 4900,
+			"x": 6.5,
+			"y": 2.5,
+			"itemUid": "q5qdsrauryuf65vb38boyzzr"
+		},
+		{
+			"atMs": 5050,
+			"x": 7.9,
+			"y": 3.9
+		},
+		{
+			"atMs": 8800,
+			"x": 7.9,
+			"y": 3.9
+		}
+	],
+	"buttons": [
+		{
+			"atMs": 1000,
+			"down": true
+		},
+		{
+			"atMs": 1700,
+			"down": false
+		},
+		{
+			"atMs": 2500,
+			"down": true
+		},
+		{
+			"atMs": 3200,
+			"down": false
+		},
+		{
+			"atMs": 4200,
+			"down": true
+		},
+		{
+			"atMs": 4900,
+			"down": false
+		}
+	]
+}

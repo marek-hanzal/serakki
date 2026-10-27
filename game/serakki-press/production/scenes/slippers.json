@@ -1,0 +1,82 @@
+{
+	"template": "press-underworld-slippers",
+	"space": 0,
+	"durationMs": 5700,
+	"camera": [
+		{
+			"atMs": 0,
+			"pose": {
+				"kind": "pose",
+				"x": 0.525,
+				"y": 0.5,
+				"zoom": 0.32
+			}
+		},
+		{
+			"atMs": 5700,
+			"pose": {
+				"kind": "pose",
+				"x": 0.6,
+				"y": 0.48,
+				"zoom": 0.37
+			}
+		}
+	],
+	"pointer": [
+		{
+			"atMs": 0,
+			"x": 2.9,
+			"y": 3.7
+		},
+		{
+			"atMs": 320,
+			"x": 3.5,
+			"y": 2.5,
+			"itemUid": "ir68t71r9e7pdk385t72vmiu"
+		},
+		{
+			"atMs": 500,
+			"x": 3.5,
+			"y": 2.5,
+			"itemUid": "ir68t71r9e7pdk385t72vmiu"
+		},
+		{
+			"atMs": 620,
+			"x": 3.5,
+			"y": 2.5,
+			"itemUid": "ir68t71r9e7pdk385t72vmiu"
+		},
+		{
+			"atMs": 1100,
+			"x": 5.5,
+			"y": 2.5,
+			"itemUid": "v23rtqm7zf3cu1skrp18xz5q"
+		},
+		{
+			"atMs": 1200,
+			"x": 5.5,
+			"y": 2.5,
+			"itemUid": "v23rtqm7zf3cu1skrp18xz5q"
+		},
+		{
+			"atMs": 1350,
+			"x": 6.8,
+			"y": 3.9
+		},
+		{
+			"atMs": 5700,
+			"x": 6.8,
+			"y": 3.9
+		}
+	],
+	"buttons": [
+		{
+			"atMs": 500,
+			"down": true
+		},
+		{
+			"atMs": 1200,
+			"down": false
+		}
+	]
+}

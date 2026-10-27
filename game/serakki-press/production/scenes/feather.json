@@ -1,0 +1,70 @@
+{
+	"template": "press-magpie-feather",
+	"space": 0,
+	"durationMs": 4000,
+	"camera": [
+		{
+			"atMs": 0,
+			"pose": {
+				"kind": "pose",
+				"x": 0.51875,
+				"y": 0.52,
+				"zoom": 0.25
+			}
+		},
+		{
+			"atMs": 4000,
+			"pose": {
+				"kind": "pose",
+				"x": 0.5375,
+				"y": 0.5,
+				"zoom": 0.28
+			}
+		}
+	],
+	"pointer": [
+		{
+			"atMs": 0,
+			"x": 3.3,
+			"y": 3.8
+		},
+		{
+			"atMs": 500,
+			"x": 4.5,
+			"y": 2.5,
+			"itemUid": "hr8p0fx87k74vpru36vb5re3"
+		},
+		{
+			"atMs": 650,
+			"x": 4.5,
+			"y": 2.5,
+			"itemUid": "hr8p0fx87k74vpru36vb5re3"
+		},
+		{
+			"atMs": 715,
+			"x": 4.5,
+			"y": 2.5,
+			"itemUid": "hr8p0fx87k74vpru36vb5re3"
+		},
+		{
+			"atMs": 965,
+			"x": 6.6,
+			"y": 3.7
+		},
+		{
+			"atMs": 4000,
+			"x": 6.6,
+			"y": 3.7
+		}
+	],
+	"buttons": [
+		{
+			"atMs": 650,
+			"down": true
+		},
+		{
+			"atMs": 715,
+			"down": false
+		}
+	]
+}

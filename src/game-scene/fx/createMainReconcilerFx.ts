@@ -20,6 +20,9 @@ import type { ActorPose } from "~/game-scene/type/ActorPose";
 import type { PixiTileActor } from "~/tile-rendering/type/PixiTileActor";
 import { isSameTileActorLocationFn } from "~/tile-rendering/fn/isSameTileActorLocationFn";
 import { GameEventEnumSchema } from "~/game-event/schema/GameEventEnumSchema";
+import { LocateEvent } from "~/game-scene/constant/LocateEvent";
+import { LocateRequestSchema } from "~/game-scene/schema/LocateRequestSchema";
+import type { LocatedItemSchema } from "~/game-scene/schema/LocatedItemSchema";
 
 interface CreateMainReconcilerProps {
 	readonly application: PixiApplicationOwner;
@@ -66,6 +69,7 @@ const readContactPoseFn = ({
 	const targetPivotX = "container" in target ? target.container.pivot.x : 0;
 	const targetPivotY = "container" in target ? target.container.pivot.y : 0;
 	const size = target.size * scale;
+
 	return {
 		size,
 		x:
@@ -951,6 +955,80 @@ export const createMainReconcilerFx = Effect.fn("createMainReconcilerFx")(functi
 		}
 	});
 
+	const locateFx = Effect.fn("MainReconciler.locateFx")(function* (
+		query: LocateRequestSchema.Type,
+	) {
+		const canvas = application.app.canvas;
+		if (closed || !canvas.isConnected) return null;
+		const runtime = game.getTransitionSnapshotFn().runtime;
+		if (
+			runtime.currentSpace !== query.space ||
+			runtime.templateUidBySpace[query.space] !== query.templateUid
+		)
+			return null;
+		let selected:
+			| {
+					readonly actor: PixiTileActor;
+					readonly item: TileActorItem;
+			  }
+			| undefined;
+		let nearest = Number.POSITIVE_INFINITY;
+		for (const item of actorStore.canonicalItems.values()) {
+			if (
+				item.itemUid !== query.itemUid ||
+				item.location.space !== query.space ||
+				(query.itemId !== undefined && item.id !== query.itemId)
+			)
+				continue;
+			const actor = actorStore.actors.get(item.id);
+			if (
+				actor === undefined ||
+				actor.container.destroyed ||
+				!actor.container.isRenderable ||
+				actor.container.globalDisplayStatus !== 7 ||
+				actor.item.itemUid !== item.itemUid ||
+				actor.currentVisual.item.itemUid !== item.itemUid ||
+				actor.currentVisual.textureState !== "ready"
+			)
+				continue;
+			const distance =
+				(item.location.position.x + 0.5 - query.near.x) ** 2 +
+				(item.location.position.y + 0.5 - query.near.y) ** 2;
+			if (distance < nearest) {
+				selected = {
+					actor,
+					item,
+				};
+				nearest = distance;
+			}
+		}
+		if (selected === undefined) return null;
+		const { actor, item } = selected;
+		const point = actor.container.toGlobal({
+			x: actor.size / 2,
+			y: actor.size / 2,
+		});
+		return {
+			itemId: item.id,
+			itemUid: item.itemUid,
+			x: point.x / application.app.screen.width,
+			y: point.y / application.app.screen.height,
+			cell: {
+				...item.location.position,
+			},
+			moving:
+				(yield* presentation.isTravelingFx(actor)) ||
+				(yield* animator.isChannelActiveFx(actor, "pose")),
+		} satisfies LocatedItemSchema.Type;
+	});
+	const locateFn = (event: Event) => {
+		if (!(event instanceof CustomEvent)) return;
+		const detail: unknown = event.detail;
+		const query = LocateRequestSchema.safeParse(detail);
+		if (query.success) query.data.replyFn(runSyncFn(locateFx(query.data)));
+	};
+	application.app.canvas.addEventListener(LocateEvent, locateFn);
+
 	return {
 		hydrateFx: (transition) =>
 			reconcileTransitionFx({
@@ -966,6 +1044,7 @@ export const createMainReconcilerFx = Effect.fn("createMainReconcilerFx")(functi
 		refreshVisualsFx,
 		closeFx: Effect.sync(() => {
 			closed = true;
+			application.app.canvas.removeEventListener(LocateEvent, locateFn);
 			pendingMoveMergeTargets.clear();
 			pendingMoveMergeSources.clear();
 			pendingMoveContactsBySource.clear();

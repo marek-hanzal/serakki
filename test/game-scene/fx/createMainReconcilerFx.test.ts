@@ -1,6 +1,10 @@
 import { Effect } from "effect";
 import { describe, expect, it } from "vitest";
+import { LocateEvent } from "~/game-scene/constant/LocateEvent";
+import type { LocateRequestSchema } from "~/game-scene/schema/LocateRequestSchema";
+import type { LocatedItemSchema } from "~/game-scene/schema/LocatedItemSchema";
 import { GameEventEnumSchema } from "~/game-event/schema/GameEventEnumSchema";
+import type { CommittedTransitionSchema } from "~/game-runtime/schema/CommittedTransitionSchema";
 import type { RuntimeItemSchema } from "~/game-runtime/schema/RuntimeItemSchema";
 
 import {
@@ -618,5 +622,140 @@ describe("main reconciliation / snapshot ownership", () => {
 			x: 240,
 			y: 130,
 		});
+	});
+});
+
+describe("main reconciliation / external visible identity", () => {
+	it("locates only live canonical actors, pins an exact identity and retires its listener", () => {
+		const item = createItem("runtime:bird", boardLocation);
+		const actor = createActor(item);
+		const snapshot: CommittedTransitionSchema.Type = transition(1);
+		snapshot.runtime.templateUidBySpace[0] = "press-scene";
+		const harness = createReconcilerHarness({
+			actor,
+			readSnapshotFn: () => snapshot,
+		});
+		// The visible center includes the actual parent transform and grab pivot.
+		harness.layer.position.set(100, 50);
+		harness.layer.scale.set(2);
+		harness.layer.addChild(actor.container);
+		actor.container.pivot.set(10, 20);
+		const retired = createActor(createItem("runtime:retired", boardLocation));
+		harness.actors.set(retired.item.id, retired);
+		const duplicate = createActor(
+			createItem("runtime:other-bird", {
+				...boardLocation,
+				position: {
+					x: 6,
+					y: 0,
+				},
+			}),
+		);
+		harness.actors.set(duplicate.item.id, duplicate);
+		harness.canonicalItems.set(duplicate.item.id, duplicate.item);
+		const query = (overrides: Partial<Omit<LocateRequestSchema.Type, "replyFn">> = {}) => {
+			const replies: (LocatedItemSchema.Type | null)[] = [];
+			harness.canvas.dispatchEvent(
+				new CustomEvent(LocateEvent, {
+					detail: {
+						space: 0,
+						templateUid: "press-scene",
+						itemUid: item.itemUid,
+						near: {
+							x: 0.5,
+							y: 0.5,
+						},
+						...overrides,
+						replyFn: (location: LocatedItemSchema.Type | null) =>
+							replies.push(location),
+					} satisfies LocateRequestSchema.Type,
+				}),
+			);
+			return replies;
+		};
+		try {
+			expect(query()).toEqual([
+				{
+					itemId: item.id,
+					itemUid: item.itemUid,
+					x: 240 / 1280,
+					y: 210 / 720,
+					cell: {
+						x: 0,
+						y: 0,
+					},
+					moving: false,
+				},
+			]);
+			expect(
+				query({
+					near: {
+						x: 6.5,
+						y: 0.5,
+					},
+				})[0]?.itemId,
+			).toBe(duplicate.item.id);
+			harness.canonicalItems.set(item.id, {
+				...item,
+				location: {
+					...boardLocation,
+					position: {
+						x: 3,
+						y: 0,
+					},
+				},
+			});
+			expect(
+				query({
+					itemId: item.id,
+				})[0]?.cell,
+			).toEqual({
+				x: 3,
+				y: 0,
+			});
+
+			expect(
+				query({
+					itemId: retired.item.id,
+				}),
+			).toEqual([
+				null,
+			]);
+			expect(
+				query({
+					space: 1,
+				}),
+			).toEqual([
+				null,
+			]);
+			expect(
+				query({
+					templateUid: "another-take",
+				}),
+			).toEqual([
+				null,
+			]);
+			Effect.runSync(
+				harness.animator.animateFx({
+					actor,
+					channel: "pose",
+					durationMs: 100,
+					toX: 80,
+				}),
+			);
+			expect(query()[0]?.moving).toBe(true);
+			harness.canonicalItems.delete(item.id);
+			expect(
+				query({
+					itemId: item.id,
+				}),
+			).toEqual([
+				null,
+			]);
+			Effect.runSync(harness.reconciler.closeFx);
+			expect(query()).toEqual([]);
+		} finally {
+			Effect.runSync(harness.reconciler.closeFx);
+		}
 	});
 });

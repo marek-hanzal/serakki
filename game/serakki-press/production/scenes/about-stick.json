@@ -1,0 +1,82 @@
+{
+	"template": "press-about-01-stick",
+	"space": 0,
+	"durationMs": 5500,
+	"camera": [
+		{
+			"atMs": 0,
+			"pose": {
+				"kind": "pose",
+				"x": 0.5,
+				"y": 0.5,
+				"zoom": 0.21
+			}
+		},
+		{
+			"atMs": 5500,
+			"pose": {
+				"kind": "pose",
+				"x": 0.455556,
+				"y": 0.5,
+				"zoom": 0.245
+			}
+		}
+	],
+	"pointer": [
+		{
+			"atMs": 0,
+			"x": 6.5,
+			"y": 5.4
+		},
+		{
+			"atMs": 320,
+			"x": 5.5,
+			"y": 3.5,
+			"itemUid": "tq07vy6zkci0f62jifltrg9b"
+		},
+		{
+			"atMs": 500,
+			"x": 5.5,
+			"y": 3.5,
+			"itemUid": "tq07vy6zkci0f62jifltrg9b"
+		},
+		{
+			"atMs": 620,
+			"x": 5.5,
+			"y": 3.5,
+			"itemUid": "tq07vy6zkci0f62jifltrg9b"
+		},
+		{
+			"atMs": 1100,
+			"x": 3.5,
+			"y": 3.5,
+			"itemUid": "hr8p0fx87k74vpru36vb5re3"
+		},
+		{
+			"atMs": 1200,
+			"x": 3.5,
+			"y": 3.5,
+			"itemUid": "hr8p0fx87k74vpru36vb5re3"
+		},
+		{
+			"atMs": 1350,
+			"x": 7.1,
+			"y": 4.5
+		},
+		{
+			"atMs": 5500,
+			"x": 7.1,
+			"y": 4.5
+		}
+	],
+	"buttons": [
+		{
+			"atMs": 500,
+			"down": true
+		},
+		{
+			"atMs": 1200,
+			"down": false
+		}
+	]
+}

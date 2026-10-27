@@ -1,0 +1,82 @@
+{
+	"template": "press-garden-hedge-lunch",
+	"space": 0,
+	"durationMs": 12500,
+	"camera": [
+		{
+			"atMs": 0,
+			"pose": {
+				"kind": "pose",
+				"x": 0.5125,
+				"y": 0.5,
+				"zoom": 0.23
+			}
+		},
+		{
+			"atMs": 12500,
+			"pose": {
+				"kind": "pose",
+				"x": 0.575,
+				"y": 0.48,
+				"zoom": 0.265
+			}
+		}
+	],
+	"pointer": [
+		{
+			"atMs": 0,
+			"x": 3.1,
+			"y": 3.9
+		},
+		{
+			"atMs": 320,
+			"x": 6.5,
+			"y": 2.5,
+			"itemUid": "i6cwht1z57kzuhfn79dqtzzf"
+		},
+		{
+			"atMs": 500,
+			"x": 6.5,
+			"y": 2.5,
+			"itemUid": "i6cwht1z57kzuhfn79dqtzzf"
+		},
+		{
+			"atMs": 620,
+			"x": 6.5,
+			"y": 2.5,
+			"itemUid": "i6cwht1z57kzuhfn79dqtzzf"
+		},
+		{
+			"atMs": 1100,
+			"x": 5.5,
+			"y": 1.5,
+			"itemUid": "beh1djgefnl50oojlp42wanx"
+		},
+		{
+			"atMs": 1200,
+			"x": 5.5,
+			"y": 1.5,
+			"itemUid": "beh1djgefnl50oojlp42wanx"
+		},
+		{
+			"atMs": 1350,
+			"x": 6.9,
+			"y": 4.3
+		},
+		{
+			"atMs": 12500,
+			"x": 6.9,
+			"y": 4.3
+		}
+	],
+	"buttons": [
+		{
+			"atMs": 500,
+			"down": true
+		},
+		{
+			"atMs": 1200,
+			"down": false
+		}
+	]
+}

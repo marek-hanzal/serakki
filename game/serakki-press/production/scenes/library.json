@@ -1,0 +1,70 @@
+{
+	"template": "press-archive-time-travel",
+	"space": 52,
+	"durationMs": 8500,
+	"camera": [
+		{
+			"atMs": 0,
+			"pose": {
+				"kind": "pose",
+				"x": 0.5,
+				"y": 0.614286,
+				"zoom": 0.31
+			}
+		},
+		{
+			"atMs": 8500,
+			"pose": {
+				"kind": "pose",
+				"x": 0.492308,
+				"y": 0.414286,
+				"zoom": 0.205
+			}
+		}
+	],
+	"pointer": [
+		{
+			"atMs": 0,
+			"x": 7.8,
+			"y": 5.7
+		},
+		{
+			"atMs": 650,
+			"x": 6.5,
+			"y": 4.5,
+			"itemUid": "ol0z54c4gc9mbbyznh5x5i7t"
+		},
+		{
+			"atMs": 800,
+			"x": 6.5,
+			"y": 4.5,
+			"itemUid": "ol0z54c4gc9mbbyznh5x5i7t"
+		},
+		{
+			"atMs": 865,
+			"x": 6.5,
+			"y": 4.5,
+			"itemUid": "ol0z54c4gc9mbbyznh5x5i7t"
+		},
+		{
+			"atMs": 1115,
+			"x": 8.8,
+			"y": 4.6
+		},
+		{
+			"atMs": 8500,
+			"x": 8.8,
+			"y": 4.6
+		}
+	],
+	"buttons": [
+		{
+			"atMs": 800,
+			"down": true
+		},
+		{
+			"atMs": 865,
+			"down": false
+		}
+	]
+}

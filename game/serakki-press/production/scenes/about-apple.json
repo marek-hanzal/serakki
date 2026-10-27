@@ -1,0 +1,130 @@
+{
+	"template": "press-about-03-apple",
+	"space": 0,
+	"durationMs": 11500,
+	"camera": [
+		{
+			"atMs": 0,
+			"pose": {
+				"kind": "pose",
+				"x": 0.5,
+				"y": 0.5,
+				"zoom": 0.16
+			}
+		},
+		{
+			"atMs": 11500,
+			"pose": {
+				"kind": "pose",
+				"x": 0.5,
+				"y": 0.5,
+				"zoom": 0.185
+			}
+		}
+	],
+	"pointer": [
+		{
+			"atMs": 0,
+			"x": 1.8,
+			"y": 5.4
+		},
+		{
+			"atMs": 320,
+			"x": 2.5,
+			"y": 4.5,
+			"itemUid": "fnlr8b78q85rtg38z9uh89wb"
+		},
+		{
+			"atMs": 500,
+			"x": 2.5,
+			"y": 4.5,
+			"itemUid": "fnlr8b78q85rtg38z9uh89wb"
+		},
+		{
+			"atMs": 620,
+			"x": 2.5,
+			"y": 4.5,
+			"itemUid": "fnlr8b78q85rtg38z9uh89wb"
+		},
+		{
+			"atMs": 1100,
+			"x": 3.5,
+			"y": 3.5,
+			"itemUid": "oli70x83yd4f4t7c5abu1m9v"
+		},
+		{
+			"atMs": 1200,
+			"x": 3.5,
+			"y": 3.5,
+			"itemUid": "oli70x83yd4f4t7c5abu1m9v"
+		},
+		{
+			"atMs": 1350,
+			"x": 7.4,
+			"y": 1.0
+		},
+		{
+			"atMs": 7120,
+			"x": 7.4,
+			"y": 1.0
+		},
+		{
+			"atMs": 7720,
+			"x": 2.5,
+			"y": 3.5,
+			"itemUid": "r4dbe9xqa3m2jzh2n235d0ys"
+		},
+		{
+			"atMs": 7900,
+			"x": 2.5,
+			"y": 3.5,
+			"itemUid": "r4dbe9xqa3m2jzh2n235d0ys"
+		},
+		{
+			"atMs": 8020,
+			"x": 2.5,
+			"y": 3.5,
+			"itemUid": "r4dbe9xqa3m2jzh2n235d0ys"
+		},
+		{
+			"atMs": 8700,
+			"x": 3.5,
+			"y": 3.5,
+			"itemUid": "oli70x83yd4f4t7c5abu1m9v"
+		},
+		{
+			"atMs": 8800,
+			"x": 3.5,
+			"y": 3.5,
+			"itemUid": "oli70x83yd4f4t7c5abu1m9v"
+		},
+		{
+			"atMs": 8950,
+			"x": 7.4,
+			"y": 1.0
+		},
+		{
+			"atMs": 11500,
+			"x": 7.4,
+			"y": 1.0
+		}
+	],
+	"buttons": [
+		{
+			"atMs": 500,
+			"down": true
+		},
+		{
+			"atMs": 1200,
+			"down": false
+		},
+		{
+			"atMs": 7900,
+			"down": true
+		},
+		{
+			"atMs": 8800,
+			"down": false
+		}
+	]
+}

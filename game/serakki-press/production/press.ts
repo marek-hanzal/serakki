@@ -6,47 +6,12 @@ import { setTimeout as delayFn } from "node:timers/promises";
 import { z } from "zod";
 import { ProjectSchema } from "~/game-config-source/schema/ProjectSchema";
 import { readMainLayoutFn } from "~/game-scene/fn/readMainLayoutFn";
-import { CameraCommandSchema } from "~/game-scene/schema/CameraCommandSchema";
 import { CameraEvent } from "~/game-scene/constant/CameraEvent";
-import { IdSchema } from "~/game-value/schema/IdSchema";
+import { LocateEvent } from "~/game-scene/constant/LocateEvent";
+import { LocatedItemSchema } from "~/game-scene/schema/LocatedItemSchema";
+import { SceneSchema } from "./scene";
 import { samplePointerFn } from "./motion";
 
-const PoseSchema = CameraCommandSchema.transform((command, context) => {
-	if (command.kind === "pose") return command;
-	context.addIssue({
-		code: "custom",
-		message: "Camera keyframes require an absolute pose.",
-	});
-	return z.NEVER;
-});
-const SceneSchema = z.strictObject({
-	template: IdSchema,
-	space: z.int().nonnegative(),
-	durationMs: z.number().positive().max(60_000),
-	camera: z
-		.array(
-			z.strictObject({
-				atMs: z.number().nonnegative(),
-				pose: PoseSchema,
-			}),
-		)
-		.min(2),
-	pointer: z
-		.array(
-			z.strictObject({
-				atMs: z.number().nonnegative(),
-				x: z.number(),
-				y: z.number(),
-			}),
-		)
-		.min(2),
-	buttons: z.array(
-		z.strictObject({
-			atMs: z.number().nonnegative(),
-			down: z.boolean(),
-		}),
-	),
-});
 const { values, positionals } = parseArgs({
 	allowPositionals: true,
 	options: {
@@ -107,33 +72,6 @@ const layout = readMainLayoutFn({
 	boardWidth: template.width,
 	boardHeight: template.height,
 });
-for (const track of [
-	scene.camera,
-	scene.pointer,
-	scene.buttons,
-]) {
-	if (
-		track.some(
-			(entry, index) =>
-				entry.atMs > scene.durationMs ||
-				(index > 0 && entry.atMs <= track[index - 1]!.atMs),
-		)
-	)
-		throw new Error("Scene tracks must be strictly ordered within the scene duration.");
-}
-for (const track of [
-	scene.camera,
-	scene.pointer,
-]) {
-	if (track[0]!.atMs !== 0 || track.at(-1)!.atMs !== scene.durationMs)
-		throw new Error("Camera and pointer tracks must cover the whole scene.");
-}
-if (
-	scene.buttons.length % 2 !== 0 ||
-	scene.buttons.some((event, index) => event.down !== (index % 2 === 0))
-)
-	throw new Error("Mouse events must alternate down/up and finish released.");
-
 const segmentFn = <
 	T extends {
 		atMs: number;
@@ -153,19 +91,42 @@ const segmentFn = <
 	};
 };
 const lerpFn = (from: number, to: number, blend: number) => from + (to - from) * blend;
-const pointerTrack = [
-	...scene.pointer,
-	...scene.buttons
-		.filter((event) => !scene.pointer.some((point) => point.atMs === event.atMs))
-		.map((event) => {
-			const { from, to, blend } = segmentFn(scene.pointer, event.atMs);
-			return {
-				atMs: event.atMs,
-				x: lerpFn(from.x, to.x, blend),
-				y: lerpFn(from.y, to.y, blend),
-			};
-		}),
-].sort((a, b) => a.atMs - b.atMs);
+interface Binding {
+	readonly itemUid: string;
+	readonly near: {
+		readonly x: number;
+		readonly y: number;
+	};
+	itemId?: string;
+	last?: {
+		readonly x: number;
+		readonly y: number;
+	};
+}
+let previous: Binding | undefined;
+const pointerTrack = scene.pointer.map((point) => {
+	// A later recurrence after another anchor resolves anew, e.g. the bird returned by a job.
+	let binding: Binding | undefined;
+	if (point.itemUid !== undefined) {
+		binding =
+			previous?.itemUid === point.itemUid &&
+			previous.near.x === point.x &&
+			previous.near.y === point.y
+				? previous
+				: {
+						itemUid: point.itemUid,
+						near: {
+							x: point.x,
+							y: point.y,
+						},
+					};
+	}
+	previous = binding;
+	return {
+		...point,
+		binding,
+	};
+});
 const port = z.coerce.number().int().min(1).max(65535).parse(values.port);
 const targets = z
 	.array(
@@ -312,21 +273,37 @@ try {
 	});
 	await sendFn("Page.bringToFront");
 	boardId = await evaluateFn(`(() => {
-		const canvas=document.querySelector('[data-ui="PixiBoardSurface"] canvas');
-		if(!canvas)throw Error('Open the prepared Press Board first.');
+		let canvas=null;
+		const ready=()=>{
+			const current=document.querySelector('[data-ui="PixiBoardSurface"] canvas');
+			if(canvas&&canvas!==current)throw Error('The prepared Board canvas was retired.');
+			if(!current||!current.isConnected||document.hidden||!document.hasFocus()||document.querySelector('[data-ui="GameMenuBackdrop"],[data-ui="GameMenuStatus"],[data-ui="GameIntroduction"],[data-ui-cursor-scope="wait"]'))return false;
+			canvas=current;
+			return true;
+		};
 		return {
-			frame(pose){
-				if(!canvas.isConnected||document.hidden||!document.hasFocus()||document.querySelector('[data-ui="GameMenuBackdrop"],[data-ui="GameMenuStatus"],[data-ui="GameIntroduction"]'))throw Error('The prepared Board is no longer active.');
+			ready,
+			frame(pose,queries){
+				if(!ready())throw Error('The prepared Board is no longer active.');
 				canvas.dispatchEvent(new CustomEvent(${JSON.stringify(CameraEvent)},{detail:pose}));
+				const locations=queries.map(query=>{
+					let replied=false, location=null;
+					canvas.dispatchEvent(new CustomEvent(${JSON.stringify(LocateEvent)},{detail:{...query,replyFn:value=>{replied=true;location=value;}}}));
+					if(!replied)throw Error('This Board does not support visible Item location. Rebuild Serakki.');
+					return location;
+				});
 				const rect=canvas.getBoundingClientRect();
-				return {x:rect.x,y:rect.y,width:rect.width,height:rect.height};
+				return {rect:{x:rect.x,y:rect.y,width:rect.width,height:rect.height},locations};
 			},
 			hit(x,y){return document.elementFromPoint(x,y)===canvas;},
-			release(){canvas.dispatchEvent(new CustomEvent(${JSON.stringify(CameraEvent)},{detail:null}));}
+			release(){canvas?.dispatchEvent(new CustomEvent(${JSON.stringify(CameraEvent)},{detail:null}));}
 		};
 	})()`);
 	if (!boardId) throw new Error("Could not acquire the prepared Board canvas.");
-	const callBoardFn = async (method: "frame" | "hit", args: readonly unknown[] = []) => {
+	const callBoardFn = async (
+		method: "frame" | "hit" | "ready",
+		args: readonly unknown[] = [],
+	) => {
 		const reply = z
 			.object({
 				result: z.object({
@@ -344,13 +321,28 @@ try {
 					returnByValue: true,
 				}),
 			);
-		if (reply.exceptionDetails) throw new Error("The prepared Board is no longer active.");
+		if (reply.exceptionDetails)
+			throw new Error(`Board command failed: ${JSON.stringify(reply.exceptionDetails)}`);
 		return reply.result.value;
 	};
-	const stepFn = async (time: number, down?: boolean) => {
+	const armingStarted = performance.now();
+	console.log("Armed: reset the chosen Template, then Continue within 30 seconds.");
+	while ((await callBoardFn("ready")) !== true) {
 		controller.signal.throwIfAborted();
+		if (performance.now() - armingStarted > 30_000)
+			throw new Error("The prepared Board did not become ready.");
+		await delayFn(16, undefined, {
+			signal: controller.signal,
+		});
+	}
+	let activeSegment: (typeof pointerTrack)[number] | undefined;
+	let origin = {
+		x: pointerTrack[0]!.x,
+		y: pointerTrack[0]!.y,
+	};
+	const stepFn = async (time: number, down?: boolean) => {
 		const camera = segmentFn(scene.camera, time);
-		const pose = PoseSchema.parse({
+		const pose = {
 			kind: "pose",
 			x: lerpFn(camera.from.pose.x, camera.to.pose.x, camera.blend),
 			y: lerpFn(camera.from.pose.y, camera.to.pose.y, camera.blend),
@@ -361,86 +353,160 @@ try {
 					camera.blend,
 				),
 			),
-		});
-		const rect = z
-			.object({
-				x: z.number(),
-				y: z.number(),
-				width: z.number().positive(),
-				height: z.number().positive(),
-			})
-			.parse(
-				await callBoardFn("frame", [
-					pose,
-				]),
-			);
+		} as const;
 		const { from, to } = segmentFn(pointerTrack, time);
-		const point = samplePointerFn({
-			from,
-			to,
-			time,
-			pixelsPerCell: layout.cellSize * pose.zoom,
-			seed,
-		});
-		lastPoint = {
-			x:
-				rect.x +
-				rect.width / 2 +
-				(point.x * layout.cellSize - pose.x * layout.width) * pose.zoom,
-			y:
-				rect.y +
-				rect.height / 2 +
-				(point.y * layout.cellSize - pose.y * layout.height) * pose.zoom,
-		};
-		if (
-			lastPoint.x < rect.x ||
-			lastPoint.x >= rect.x + rect.width ||
-			lastPoint.y < rect.y ||
-			lastPoint.y >= rect.y + rect.height
-		)
-			throw new Error("A directed pointer point left the Board canvas.");
-		controller.signal.throwIfAborted();
-		await sendFn("Input.dispatchMouseEvent", {
-			type: "mouseMoved",
-			...lastPoint,
-			buttons: held ? 1 : 0,
-			pointerType: "mouse",
-		});
-		if (down === undefined) return;
-		if (
-			down &&
-			(await callBoardFn("hit", [
-				lastPoint.x,
-				lastPoint.y,
-			])) !== true
-		)
-			throw new Error("A UI surface covers the directed Board press.");
-		controller.signal.throwIfAborted();
-		if (down) held = true;
-		await sendFn("Input.dispatchMouseEvent", {
-			type: down ? "mousePressed" : "mouseReleased",
-			...lastPoint,
-			button: "left",
-			buttons: down ? 1 : 0,
-			clickCount: 1,
-			pointerType: "mouse",
-		});
-		held = down;
+		if (activeSegment !== to) {
+			// Freeze the departure in Board cells. Following a held source would feed cursor motion back into itself.
+			origin = from.binding?.last ?? {
+				x: from.x,
+				y: from.y,
+			};
+			activeSegment = to;
+		}
+		const bindings = [
+			...new Set(
+				[
+					from.binding,
+					to.binding,
+				].filter((binding) => binding !== undefined),
+			),
+		];
+		const waitingStarted = performance.now();
+		let waited = false;
+		while (true) {
+			controller.signal.throwIfAborted();
+			const frame = z
+				.object({
+					rect: z.object({
+						x: z.number(),
+						y: z.number(),
+						width: z.number().positive(),
+						height: z.number().positive(),
+					}),
+					locations: z.array(LocatedItemSchema.nullable()),
+				})
+				.parse(
+					await callBoardFn("frame", [
+						pose,
+						bindings.map((binding) => ({
+							space: scene.space,
+							templateUid: scene.template,
+							itemUid: binding.itemUid,
+							...(binding.itemId === undefined
+								? {}
+								: {
+										itemId: binding.itemId,
+									}),
+							near: binding.near,
+						})),
+					]),
+				);
+			const { rect, locations } = frame;
+			for (const [index, binding] of bindings.entries()) {
+				const location = locations[index];
+				if (!location) continue;
+				binding.itemId ??= location.itemId;
+				binding.last = {
+					x:
+						(((location.x - 0.5) * rect.width) / pose.zoom + pose.x * layout.width) /
+						layout.cellSize,
+					y:
+						(((location.y - 0.5) * rect.height) / pose.zoom + pose.y * layout.height) /
+						layout.cellSize,
+				};
+			}
+			const destination = to.binding?.last ?? to;
+			const departure =
+				from.binding !== undefined && from.binding === to.binding ? destination : origin;
+			const point = samplePointerFn({
+				from: {
+					...departure,
+					atMs: from.atMs,
+				},
+				to: {
+					...destination,
+					atMs: to.atMs,
+				},
+				time,
+				pixelsPerCell: layout.cellSize * pose.zoom,
+				seed,
+			});
+			lastPoint = {
+				x:
+					rect.x +
+					rect.width / 2 +
+					(point.x * layout.cellSize - pose.x * layout.width) * pose.zoom,
+				y:
+					rect.y +
+					rect.height / 2 +
+					(point.y * layout.cellSize - pose.y * layout.height) * pose.zoom,
+			};
+			if (
+				lastPoint.x < rect.x ||
+				lastPoint.x >= rect.x + rect.width ||
+				lastPoint.y < rect.y ||
+				lastPoint.y >= rect.y + rect.height
+			)
+				throw new Error("A directed pointer point left the Board canvas.");
+			await sendFn("Input.dispatchMouseEvent", {
+				type: "mouseMoved",
+				...lastPoint,
+				buttons: held ? 1 : 0,
+				pointerType: "mouse",
+			});
+			if (down === undefined) return 0;
+			const target =
+				to.binding === undefined ? undefined : locations[bindings.indexOf(to.binding)];
+			if (to.binding !== undefined && (!target || target.moving)) {
+				if (performance.now() - waitingStarted > 8000)
+					throw new Error(
+						`Item ${to.binding.itemUid} did not become visible and stationary for contact at ${time}ms.`,
+					);
+				waited = true;
+				await delayFn(16, undefined, {
+					signal: controller.signal,
+				});
+				continue;
+			}
+			if (
+				(await callBoardFn("hit", [
+					lastPoint.x,
+					lastPoint.y,
+				])) !== true
+			)
+				throw new Error("A UI surface covers the directed Board contact.");
+			controller.signal.throwIfAborted();
+			if (down) held = true;
+			await sendFn("Input.dispatchMouseEvent", {
+				type: down ? "mousePressed" : "mouseReleased",
+				...lastPoint,
+				button: "left",
+				buttons: down ? 1 : 0,
+				clickCount: 1,
+				pointerType: "mouse",
+			});
+			held = down;
+			return waited ? performance.now() - waitingStarted : 0;
+		}
 	};
 	let eventIndex = 0;
+	let pausedMs = 0;
 	const started = performance.now();
 	console.log(`Playing ${sceneName} (${scene.durationMs / 1000}s).`);
 	while (true) {
-		const time = Math.min(scene.durationMs, performance.now() - started);
+		let time = Math.min(scene.durationMs, performance.now() - started - pausedMs);
 		while (scene.buttons[eventIndex] && scene.buttons[eventIndex]!.atMs <= time) {
 			const event = scene.buttons[eventIndex++]!;
-			await stepFn(event.atMs, event.down);
+			pausedMs += await stepFn(event.atMs, event.down);
+			time = Math.min(scene.durationMs, performance.now() - started - pausedMs);
 		}
 		await stepFn(time);
 		if (time === scene.durationMs) break;
 		// Skip missed deadlines; a slow frame must not create a burst of catch-up inputs.
 		const next =
-			started + (Math.floor((performance.now() - started) / (1000 / 60)) + 1) * (1000 / 60);
+			started +
+			pausedMs +
+			(Math.floor((performance.now() - started - pausedMs) / (1000 / 60)) + 1) * (1000 / 60);
 		await delayFn(Math.max(0, next - performance.now()), undefined, {
 			signal: controller.signal,
 		});

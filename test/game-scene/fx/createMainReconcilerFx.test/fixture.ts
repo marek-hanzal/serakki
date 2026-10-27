@@ -465,6 +465,7 @@ export const createReconcilerHarness = ({
 		y: 60,
 	},
 	readPose = true,
+	readSnapshotFn = () => transition(1),
 }: {
 	readonly actor: PixiTileActor;
 	readonly pose?: {
@@ -473,6 +474,7 @@ export const createReconcilerHarness = ({
 		readonly y: number;
 	};
 	readonly readPose?: boolean;
+	readonly readSnapshotFn?: () => CommittedTransitionSchema.Type;
 }) => {
 	const { actors, canonicalItems, store } = createActorStore(actor);
 	const animatorHarness = createAnimator();
@@ -513,7 +515,11 @@ export const createReconcilerHarness = ({
 		transientActorLayer,
 	} satisfies MainSurface;
 	const dropPresentation = Effect.runSync(createDropPresentationFx());
+	const canvas = Object.assign(new EventTarget(), {
+		isConnected: true,
+	});
 	const game = {
+		getTransitionSnapshotFn: readSnapshotFn,
 		readOrThrowFn: (query: unknown) => {
 			if (
 				typeof query !== "object" ||
@@ -529,6 +535,13 @@ export const createReconcilerHarness = ({
 	const reconciler = Effect.runSync(
 		createMainReconcilerFx({
 			application: {
+				app: {
+					canvas,
+					screen: {
+						width: 1280,
+						height: 720,
+					},
+				},
 				stage: {
 					scale: {
 						x: 1,
@@ -538,7 +551,7 @@ export const createReconcilerHarness = ({
 					invalidateFx: Effect.sync(invalidate),
 					flushFx: Effect.void,
 				},
-				// biome-ignore lint/nursery/noUnsafeTypeAssertion: This reconciler test only reads stage scale and invalidates frames; a live Pixi Application requires renderer initialization.
+				// biome-ignore lint/nursery/noUnsafeTypeAssertion: The harness supplies canvas geometry, stage scale and frame invalidation; a live Pixi Application requires renderer initialization.
 			} as unknown as PixiApplicationOwner,
 			drag: dragHarness.drag,
 			game,
@@ -574,6 +587,7 @@ export const createReconcilerHarness = ({
 		...presentationHarness,
 		actors,
 		canonicalItems,
+		canvas,
 		dropPresentation,
 		invalidate,
 		layer,

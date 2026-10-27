@@ -1,0 +1,82 @@
+{
+	"template": "press-about-02-fire",
+	"space": 0,
+	"durationMs": 6500,
+	"camera": [
+		{
+			"atMs": 0,
+			"pose": {
+				"kind": "pose",
+				"x": 0.522222,
+				"y": 0.5,
+				"zoom": 0.21
+			}
+		},
+		{
+			"atMs": 6500,
+			"pose": {
+				"kind": "pose",
+				"x": 0.577778,
+				"y": 0.457143,
+				"zoom": 0.235
+			}
+		}
+	],
+	"pointer": [
+		{
+			"atMs": 0,
+			"x": 2.1,
+			"y": 5.2
+		},
+		{
+			"atMs": 320,
+			"x": 3.5,
+			"y": 3.5,
+			"itemUid": "yuqtle8xoe0a6vy11th5943w"
+		},
+		{
+			"atMs": 500,
+			"x": 3.5,
+			"y": 3.5,
+			"itemUid": "yuqtle8xoe0a6vy11th5943w"
+		},
+		{
+			"atMs": 620,
+			"x": 3.5,
+			"y": 3.5,
+			"itemUid": "yuqtle8xoe0a6vy11th5943w"
+		},
+		{
+			"atMs": 1100,
+			"x": 6.5,
+			"y": 3.5,
+			"itemUid": "tp2czz8817ofrev1taxyho6f"
+		},
+		{
+			"atMs": 1200,
+			"x": 6.5,
+			"y": 3.5,
+			"itemUid": "tp2czz8817ofrev1taxyho6f"
+		},
+		{
+			"atMs": 1350,
+			"x": 7.4,
+			"y": 5.1
+		},
+		{
+			"atMs": 6500,
+			"x": 7.4,
+			"y": 5.1
+		}
+	],
+	"buttons": [
+		{
+			"atMs": 500,
+			"down": true
+		},
+		{
+			"atMs": 1200,
+			"down": false
+		}
+	]
+}

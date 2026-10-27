@@ -1,0 +1,80 @@
+{
+	"template": "press-bouquet-duel",
+	"space": 0,
+	"durationMs": 4300,
+	"camera": [
+		{
+			"atMs": 0,
+			"pose": {
+				"kind": "pose",
+				"x": 0.571429,
+				"y": 0.5,
+				"zoom": 0.35
+			}
+		},
+		{
+			"atMs": 4300,
+			"pose": {
+				"kind": "pose",
+				"x": 0.5,
+				"y": 0.5,
+				"zoom": 0.46
+			}
+		}
+	],
+	"pointer": [
+		{
+			"atMs": 0,
+			"x": 5.9,
+			"y": 2.5
+		},
+		{
+			"atMs": 320,
+			"x": 5.5,
+			"y": 1.5,
+			"itemUid": "nmjkvingltudpps1m985ezez"
+		},
+		{
+			"atMs": 500,
+			"x": 5.5,
+			"y": 1.5,
+			"itemUid": "nmjkvingltudpps1m985ezez"
+		},
+		{
+			"atMs": 620,
+			"x": 5.5,
+			"y": 1.5,
+			"itemUid": "nmjkvingltudpps1m985ezez"
+		},
+		{
+			"atMs": 1100,
+			"x": 3.5,
+			"y": 1.5
+		},
+		{
+			"atMs": 1200,
+			"x": 3.5,
+			"y": 1.5
+		},
+		{
+			"atMs": 1350,
+			"x": 5.7,
+			"y": 2.4
+		},
+		{
+			"atMs": 4300,
+			"x": 5.7,
+			"y": 2.4
+		}
+	],
+	"buttons": [
+		{
+			"atMs": 500,
+			"down": true
+		},
+		{
+			"atMs": 1200,
+			"down": false
+		}
+	]
+}
