@@ -1,4 +1,4 @@
-import { Cause, Effect, Exit } from "effect";
+import { Cause, Deferred, Effect, Exit } from "effect";
 import { useLayoutEffect, useRef } from "react";
 
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
@@ -36,8 +36,22 @@ export const useBoardRuntime = <Runtime extends BoardRuntime>({
 		let released = false;
 		let unsubscribeMenuFn: () => void = () => undefined;
 		let unsubscribeDetailFn: () => void = () => undefined;
-		let unregisterInteractionFn: () => void = () => undefined;
 		let unregisterRuntimeFn: () => void = () => undefined;
+		let liveRuntime: Runtime | undefined;
+		const settled = Deferred.makeUnsafe<void>();
+		// Register before acquisition: the parent must also join an aborted, still-initializing canvas.
+		const unregisterSceneFn = RendererRuntime.runSync(
+			interaction.registerFx({
+				cancelFn: () => {
+					if (!released && liveRuntime !== undefined)
+						RendererRuntime.runSync(liveRuntime.cancelInteractionFx);
+				},
+				closeFx: Effect.sync(() => controller.abort()).pipe(
+					Effect.andThen(Deferred.await(settled)),
+				),
+			}),
+		);
+		if (unregisterSceneFn === null) return;
 		void RendererRuntime.runPromiseExit(
 			Effect.scoped(
 				Effect.gen(function* () {
@@ -49,7 +63,6 @@ export const useBoardRuntime = <Runtime extends BoardRuntime>({
 							}).pipe(
 								Effect.ensuring(Effect.sync(unsubscribeMenuFn)),
 								Effect.ensuring(Effect.sync(unsubscribeDetailFn)),
-								Effect.ensuring(Effect.sync(unregisterInteractionFn)),
 								Effect.ensuring(Effect.sync(unregisterRuntimeFn)),
 								Effect.ensuring(runtime.closeFx),
 							),
@@ -57,6 +70,7 @@ export const useBoardRuntime = <Runtime extends BoardRuntime>({
 							interruptible: true,
 						},
 					);
+					liveRuntime = created;
 					const syncBlockedFx = Effect.suspend(() =>
 						controller.signal.aborted || released
 							? Effect.void
@@ -77,9 +91,7 @@ export const useBoardRuntime = <Runtime extends BoardRuntime>({
 					});
 					// Acquisition may have outlived several overlay transitions.
 					yield* syncBlockedFx;
-					unregisterInteractionFn = yield* interaction.registerFx(() =>
-						RendererRuntime.runSync(created.cancelInteractionFx),
-					);
+					if (controller.signal.aborted || released) return yield* Effect.interrupt;
 					unregisterRuntimeFn = onRuntimeReadyFn?.(created) ?? (() => undefined);
 					yield* Effect.never;
 				}),
@@ -88,10 +100,17 @@ export const useBoardRuntime = <Runtime extends BoardRuntime>({
 				signal: controller.signal,
 			},
 		).then((exit) => {
-			if (Exit.isFailure(exit) && !Cause.hasInterruptsOnly(exit.cause)) {
+			// Join notification cleanup too, preserving its Cause while always releasing the parent wait.
+			const finalExit = Effect.runSyncExit(
+				Effect.suspend(() => exit).pipe(
+					Effect.ensuring(Effect.sync(unregisterSceneFn)),
+					Effect.ensuring(Deferred.succeed(settled, undefined)),
+				),
+			);
+			if (Exit.isFailure(finalExit) && !Cause.hasInterruptsOnly(finalExit.cause)) {
 				if (controller.signal.aborted)
-					console.error("Pixi board scene failed to close.", exit.cause);
-				else game.reportCriticalFailureFn("game-presentation", exit.cause);
+					console.error("Pixi board scene failed to close.", finalExit.cause);
+				else game.reportCriticalFailureFn("game-presentation", finalExit.cause);
 			}
 		});
 		return () => controller.abort();

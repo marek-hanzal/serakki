@@ -106,6 +106,9 @@ export const renderBoardFn = async ({
 		readonly blockFailure: {
 			cause?: unknown;
 		};
+		readonly closing: {
+			waitFx?: Effect.Effect<void>;
+		};
 	}> = [];
 	const readyFn = vi.fn(() => {
 		if (readyDefect !== undefined) throw readyDefect;
@@ -116,10 +119,14 @@ export const renderBoardFn = async ({
 			const blockFailure: {
 				cause?: unknown;
 			} = {};
+			const closing: {
+				waitFx?: Effect.Effect<void>;
+			} = {};
 			const instance = {
 				blocks: Array<boolean>(),
 				closeFn: vi.fn(),
 				blockFailure,
+				closing,
 			};
 			runtimes.push(instance);
 			if (acquisition !== undefined) yield* Deferred.await(acquisition);
@@ -131,7 +138,9 @@ export const renderBoardFn = async ({
 							throw instance.blockFailure.cause;
 						instance.blocks.push(blocked);
 					}),
-				closeFx: Effect.sync(instance.closeFn),
+				closeFx: Effect.sync(instance.closeFn).pipe(
+					Effect.andThen(Effect.suspend(() => instance.closing.waitFx ?? Effect.void)),
+				),
 			};
 		});
 	const Scene = ({ game }: { readonly game: GameEngine }) => {
@@ -175,6 +184,7 @@ export const renderBoardFn = async ({
 	};
 	await act(async () => renderFn());
 	return {
+		interaction,
 		game,
 		readyFn,
 		runtimes,

@@ -1,3 +1,4 @@
+import { createMainDragAssistanceFx } from "~/tile-interaction/fx/createMainDragAssistanceFx";
 import type { MainDragController } from "~/tile-interaction/type/MainDragController";
 import { Cause, Effect, Exit, Option } from "effect";
 import { match } from "ts-pattern";
@@ -126,9 +127,17 @@ export const createMainDragControllerFx = Effect.fn("createMainDragControllerFx"
 	const runSyncFn = Effect.runSyncWith(context);
 	const runPromiseFn = Effect.runPromiseWith(context);
 	let activeDrag: ActiveDrag | null = null;
+	const assistance = yield* createMainDragAssistanceFx({
+		game,
+		readDraggedItemFn: () =>
+			activeDrag?.phase === "dragging"
+				? (actorStore.canonicalItems.get(activeDrag.actor.item.id) ?? null)
+				: null,
+	});
 	const clearActiveDragFx = Effect.sync(() => {
 		const dragging = activeDrag?.phase === "dragging";
 		activeDrag = null;
+		runSyncFn(assistance.refreshFx);
 		if (dragging) {
 			// Publish the release target before retiring the gesture that masks it.
 			try {
@@ -414,6 +423,7 @@ export const createMainDragControllerFx = Effect.fn("createMainDragControllerFx"
 			drag.actor.container.zIndex = 10_000;
 			runSyncFn(animator.cancelChannelFx(drag.actor, "pose"));
 			runSyncFn(cursorGrab.startFx(drag.actor, cursorGrabPointer));
+			runSyncFn(assistance.refreshFx);
 		}
 		runSyncFn(
 			setDraggedActorPoseFx({
@@ -795,6 +805,8 @@ export const createMainDragControllerFx = Effect.fn("createMainDragControllerFx"
 				actor.container.on("pointerleave", onPointerLeaveFn);
 			}),
 		),
+		refreshAssistanceFx: assistance.refreshFx,
+		prepareActorAssistanceFx: assistance.prepareActorFx,
 		cancelInteractionFx: Effect.sync(() => cancelInteractionFn()),
 		clearHoverFx: Effect.fn("MainDragController.clearHoverFx")((actor) =>
 			Effect.sync(() => {

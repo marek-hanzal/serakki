@@ -57,6 +57,7 @@ const config = GameConfigSchema.parse({
 });
 
 const state = StateSchema.parse({
+	simpleMode: false,
 	cheats: {
 		enabled: false,
 		everEnabled: false,

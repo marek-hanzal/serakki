@@ -184,6 +184,7 @@ export const createMainReconcilerFx = Effect.fn("createMainReconcilerFx")(functi
 			item,
 			pose,
 		});
+		yield* drag.prepareActorAssistanceFx(actor);
 		yield* actorStore.setActorFx(actor);
 		(origin === undefined ? pose.layer : surface.transientActorLayer).addChild(actor.container);
 		return actor;
@@ -331,6 +332,7 @@ export const createMainReconcilerFx = Effect.fn("createMainReconcilerFx")(functi
 			pendingMoveIncomingByTarget.clear();
 		}
 		yield* actorStore.replaceCanonicalItemsFx(nextItems);
+		yield* drag.refreshAssistanceFx;
 		const nextById = new Map(
 			nextItems.map(
 				(item) =>
@@ -918,6 +920,7 @@ export const createMainReconcilerFx = Effect.fn("createMainReconcilerFx")(functi
 		const items = readItemsFn(transition);
 		latestItems = items;
 		yield* actorStore.replaceCanonicalItemsFx(items);
+		yield* drag.refreshAssistanceFx;
 		for (const item of items) {
 			const pose = yield* surface.readActorPoseFx(item);
 			if (pose === null) continue;

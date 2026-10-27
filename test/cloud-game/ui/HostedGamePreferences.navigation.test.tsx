@@ -10,6 +10,7 @@ import {
 } from "@tanstack/react-router";
 import { Effect, Layer } from "effect";
 import * as AtomRegistry from "effect/reactivity/AtomRegistry";
+import * as Atom from "effect/reactivity/Atom";
 import { act, type ComponentProps } from "react";
 import { createRoot } from "react-dom/client";
 import { afterAll, afterEach, beforeAll, expect, it, vi } from "vitest";
@@ -29,7 +30,12 @@ vi.mock("~/game-presentation/ui/useGameEngine", () => ({
 	useGameEngine: () => gameIdentity,
 }));
 const gameIdentity = {
-	committedTransitionAtom: {},
+	committedTransitionAtom: Atom.make({
+		runtime: {
+			simpleMode: false,
+		},
+	}),
+	runFx: vi.fn(() => Effect.die("Navigation must not change Simple mode.")),
 };
 let model: useSettingsModel.Output | undefined;
 vi.mock("~/application-settings/ui/ModelProvider", async (importOriginalFn) => {
@@ -211,23 +217,29 @@ it("refuses sound, language and Cheat tools input and retained callbacks while a
 		const cheat = f.container.querySelector<HTMLInputElement>(
 			'[data-ui="SettingsCheatAvailability"] input',
 		);
+		const simpleMode = f.container.querySelector<HTMLInputElement>(
+			'[data-ui="SettingsSimpleMode"] input',
+		);
 		const language = f.container.querySelector<HTMLButtonElement>(
 			'[data-action="choose language"]',
 		);
 		const back = f.container.querySelector<HTMLButtonElement>('[data-action="return to game"]');
-		if (!fieldset || !cheat || !language || !back)
+		if (!fieldset || !cheat || !simpleMode || !language || !back)
 			throw new Error("Expected retained Settings controls.");
 		expect(fieldset.disabled).toBe(true);
 		expect(cheat.disabled).toBe(true);
+		expect(simpleMode.disabled).toBe(true);
 		expect(language.disabled).toBe(true);
 		expect(back.disabled).toBe(true);
 		await act(async () => {
 			cheat.click();
+			simpleMode.click();
 			retained.setCheatToolsAvailableFn(true);
 			retained.setSoundVolumeFn("master", 35);
 			retained.setGameLanguageFn("cs");
 		});
 		expect(cheatWriteFn).not.toHaveBeenCalled();
+		expect(gameIdentity.runFx).not.toHaveBeenCalled();
 		expect(soundWriteFn).not.toHaveBeenCalled();
 		expect(languageWriteFn).not.toHaveBeenCalled();
 		expect(f.registry.get(GameLanguageAtom)).toBe(languageBefore);

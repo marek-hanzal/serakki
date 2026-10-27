@@ -4,6 +4,14 @@ New content, game mechanics and tools for making your own worlds.
 
 *October 2026*
 
+- **Return to Settings and reload reliably.** Leaving the Board now finishes
+  closing its scene before releasing shared artwork. Loading a save also retires
+  the old Board before closing its game, preventing renderer failures.
+
+- **See where an item can merge.** Optional Simple mode keeps merge targets clear
+  while dimming unrelated items during a drag, including newly arriving items.
+  Enable it independently for each saved game in Settings → Game.
+
 - **Find the right save at a glance.** Load opens a dedicated card view for your
   manual save, autosave and checkpoints, with exact timestamps and clear
   availability. Return to the paused menu or retry a failed lookup without

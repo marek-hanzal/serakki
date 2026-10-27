@@ -1,3 +1,4 @@
+import type { GameConfig } from "~/game-config/type/GameConfig";
 import { DemandFrameLoop } from "~/tile-rendering/service/DemandFrameLoop";
 import { Effect } from "effect";
 import { Application, Container } from "pixi.js";
@@ -237,8 +238,10 @@ export const mountController = ({
 	dropResultFx,
 	removeResultFx,
 	targetItems = [],
+	itemDefinitions = new Map(),
 }: {
 	readonly cheatsEnabled?: boolean;
+	readonly itemDefinitions?: GameConfig["itemById"];
 	readonly gameRunFx?: GameEngine["runFx"];
 	readonly dropResultFx?: (command: DropItemCommand) => Effect.Effect<DropItemResult, unknown>;
 	readonly removeResultFx?: Effect.Effect<void, unknown>;
@@ -415,15 +418,20 @@ export const mountController = ({
 		settleFx: (ghostActor) => Effect.sync(() => settleOriginGhost(ghostActor)),
 		clearFx: Effect.void,
 	} satisfies DragOriginGhosts;
+	let simpleMode = false;
 	const game = {
+		config: {
+			itemById: itemDefinitions,
+		},
 		getSnapshotFn: () => ({
+			simpleMode,
 			cheats: {
 				enabled: cheatsEnabled,
 			},
 		}),
 		reportCriticalFailureFn,
 		runFx: gameRunFx ?? ((effect: Effect.Effect<unknown, unknown>) => effect),
-		// biome-ignore lint/nursery/noUnsafeTypeAssertion: This synchronous gesture harness only exercises cheat state, fail-stop, and the mocked cheat Effect; a live GameEngine requires an asynchronously owned session.
+		// biome-ignore lint/nursery/noUnsafeTypeAssertion: This synchronous gesture harness only exercises preference/cheat reads, definitions, fail-stop, and mocked commands; a live GameEngine requires an asynchronously owned session.
 	} as unknown as GameEngine;
 	const surface = {
 		readActorPoseFx: (actorItem: TileActorItem) =>
@@ -593,6 +601,9 @@ export const mountController = ({
 		},
 		setOccupant: (occupant: TileActorItem | null) => {
 			currentOccupant = occupant;
+		},
+		setSimpleMode: (enabled: boolean) => {
+			simpleMode = enabled;
 		},
 		setItem: (nextItem: TileActorItem) => {
 			actor.item = nextItem;

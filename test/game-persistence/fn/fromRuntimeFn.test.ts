@@ -1,3 +1,4 @@
+import { setSimpleModeFx } from "~/game-runtime/fx/setSimpleModeFx";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { Effect } from "effect";
 import { expect, it } from "vitest";
@@ -14,9 +15,12 @@ it("creates a detached complete state that constructs one fresh session", async 
 	});
 	try {
 		await first.runFn(startFx());
+		await first.runFn(setSimpleModeFx(false));
 		const state = fromRuntimeFn({
 			runtime: first.getSnapshotFn(),
 		});
+		expect(state.simpleMode).toBe(false);
+		await first.runFn(setSimpleModeFx(true));
 		expect(state.items[0]).not.toHaveProperty("remainingUnits");
 		expect(state.items[0]).not.toHaveProperty("remainingDurationMs");
 		await first.runFn(
@@ -41,6 +45,13 @@ it("creates a detached complete state that constructs one fresh session", async 
 			tickIntervalMs: 60_000,
 		});
 		try {
+			expect(restored.getSnapshotFn().simpleMode).toBe(false);
+			expect(
+				fromRuntimeFn({
+					runtime: restored.getSnapshotFn(),
+				}).simpleMode,
+			).toBe(false);
+			expect(first.getSnapshotFn().simpleMode).toBe(true);
 			expect(restored.getSnapshotFn().items.map(({ id }) => id)).toEqual(
 				first
 					.getSnapshotFn()

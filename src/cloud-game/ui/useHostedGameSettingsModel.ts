@@ -33,5 +33,6 @@ export const useHostedGameSettingsModel = (): useSettingsModel.Output => {
 	);
 	return useSettingsModel({
 		onBackFx,
+		game,
 	});
 };

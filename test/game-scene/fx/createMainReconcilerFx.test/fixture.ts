@@ -363,6 +363,8 @@ export const createDrag = () => {
 		refreshHover,
 		settledOriginGhosts,
 		drag: {
+			refreshAssistanceFx: Effect.void,
+			prepareActorAssistanceFx: (_actor: PixiTileActor) => Effect.void,
 			attachActorFx: () => Effect.void,
 			cancelInteractionFx: Effect.void,
 			clearHoverFx: (actor: PixiTileActor) =>

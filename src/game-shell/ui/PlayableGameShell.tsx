@@ -1,4 +1,5 @@
 import { type PropsWithChildren, type ReactNode } from "react";
+import { match } from "ts-pattern";
 import { useGameEngine } from "~/game-presentation/ui/useGameEngine";
 import { GameMenuProvider } from "~/game-menu/ui/GameMenuProvider";
 import { useGameMenuControl } from "~/game-menu/ui/useGameMenuControl";
@@ -72,6 +73,9 @@ const GameShellLayers = ({
 	readonly routePresentation: GameShellRoutePresentation;
 }>) => {
 	const gameMenu = useGameMenuControl();
+	const retiringScene = match(gameMenu.activeAction)
+		.with("load", "hard-reset", "main-menu", "save-and-exit", () => true)
+		.otherwise(() => false);
 	return (
 		<div
 			className="contents"
@@ -80,15 +84,17 @@ const GameShellLayers = ({
 				gameMenu.phase === "closed" && gameMenu.activeAction !== null ? "wait" : undefined
 			}
 		>
-			<ItemDetailProvider
-				game={game}
-				gameMenu={gameMenu}
-			>
-				<PixiGameProvider>
-					<GameTileScene routePresentation={routePresentation}>{children}</GameTileScene>
-					<ItemDetailModal />
-				</PixiGameProvider>
-			</ItemDetailProvider>
+			{!retiringScene && (
+				<ItemDetailProvider
+					game={game}
+					gameMenu={gameMenu}
+				>
+					<PixiGameProvider>
+						<GameTileScene routePresentation={routePresentation}>{children}</GameTileScene>
+						<ItemDetailModal />
+					</PixiGameProvider>
+				</ItemDetailProvider>
+			)}
 			{menu}
 		</div>
 	);

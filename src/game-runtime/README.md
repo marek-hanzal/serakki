@@ -44,6 +44,8 @@ Important invariants:
 - Runtime owns optional `currentPlaylistUid`, preserved by State projection/hydration. Playlist outcomes select it in the same atomic draft as other outcomes; omission selects the global pool, repeated selection is a no-op, and audio observes the committed value without becoming gameplay authority.
 - Runtime owns optional `previousSpace`, persisted by State projection/hydration. [`settleRuntimeNavigationFn`](fn/settleRuntimeNavigationFn.ts) records the final navigation of one command or complete fixed step; draft outcomes and receiver transport never write history. Tick settles each step before replaying the next under the same lock. Its outer publication preserves that already-settled history; ordinary commands settle history at commit. Previous Space resolution reads settled history from the operation snapshot.
 
+Runtime and State carry `simpleMode`, an exact-save assistance choice. New sessions and hydration default missing values to `false`; projection always writes the effective boolean. [`setSimpleModeFx`](fx/setSimpleModeFx.ts) changes only that Runtime in the ordinary transaction. Settings → Game edits it directly; production, merge admission, Tick and cheats do not read it.
+
 ## Neighboring owners
 
 | Domain | Owns | Start at |

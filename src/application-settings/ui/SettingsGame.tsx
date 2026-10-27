@@ -1,3 +1,4 @@
+import { SettingsSimpleMode } from "~/application-settings/ui/SettingsSimpleMode";
 import { useGameTranslation } from "~/game-language/ui/useGameTranslation";
 import { SettingsLanguage } from "~/application-settings/ui/SettingsLanguage";
 import { SettingsCursorSize } from "~/application-settings/ui/SettingsCursorSize";
@@ -15,6 +16,12 @@ export const SettingsGame = () => {
 		>
 			<SettingsLanguage />
 			<SettingsCursorSize />
+			{model.game === undefined ? null : (
+				<SettingsSimpleMode
+					game={model.game}
+					disabled={model.blocked}
+				/>
+			)}
 			<label
 				className="ak-list-row ak-list-row-interactive flex cursor-pointer items-center justify-between gap-4 px-4 py-3 data-[ui-pending=true]:cursor-progress"
 				{...readDataUiFn({

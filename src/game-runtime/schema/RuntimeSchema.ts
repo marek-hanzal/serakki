@@ -12,6 +12,10 @@ import { RuntimeItemSchema } from "./RuntimeItemSchema";
 /** Canonical loaded gameplay state for one exact persisted Game. */
 export const RuntimeSchema = z
 	.object({
+		simpleMode: z
+			.boolean()
+			.optional()
+			.describe("Simple mode for this exact save; omission means disabled."),
 		cheats: CheatStateSchema.describe(
 			"Persisted cheat switches owned by this exact loaded Game.",
 		),

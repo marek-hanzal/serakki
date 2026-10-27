@@ -14,15 +14,18 @@ export const HostedGamePreferences = () => {
 	return (
 		<ModelProvider model={model}>
 			<main
-				className="grid size-full place-items-center bg-canvas text-foreground"
+				className="grid size-full place-items-center overflow-hidden bg-canvas p-6 text-foreground"
 				data-ui="HostedGamePreferences"
 			>
 				<section
-					className={`${ModalStyle.panel} grid w-[34rem] gap-6 p-[var(--ak-modal-padding)]`}
+					className={`${ModalStyle.panel} grid max-h-full w-[34rem] gap-6 overflow-y-auto p-[var(--ak-modal-padding)]`}
 				>
 					<h1 className="text-xl font-semibold">{translate("Settings")}</h1>
 					<SettingsSound />
-					<SettingsGame />
+					<section className="grid gap-2">
+						<h2 className="text-sm font-semibold text-muted">{translate("Game")}</h2>
+						<SettingsGame />
+					</section>
 					<SettingsStatus />
 					<Button
 						data-action="return to game"

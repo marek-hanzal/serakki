@@ -1,3 +1,4 @@
+import { GameEngineResourceFx } from "~/installed-game/service/GameEngineResourceFx";
 import { useGameTranslation } from "~/game-language/ui/useGameTranslation";
 import { SettingsStatus } from "~/application-settings/ui/SettingsStatus";
 import { createFileRoute, Outlet, useNavigate, useRouter } from "@tanstack/react-router";
@@ -34,6 +35,18 @@ const tabClassName =
 	"min-h-9 rounded-lg border border-b-2 border-accent/20 border-b-accent/35 bg-accent/5 px-3 py-2 text-sm text-foreground shadow-none hover:bg-accent/10 data-[ui-selected=true]:border-accent/40 data-[ui-selected=true]:border-b-accent/75 data-[ui-selected=true]:bg-accent/15 data-[ui-selected=true]:text-accent data-[ui-selected=true]:hover:bg-accent/20";
 
 export const Route = createFileRoute("/desktop/_launcher/settings")({
+	beforeLoad: ({ context }) => {
+		// Bind the published Game; entering Settings never acquires a replacement.
+		const resource = context.rendererRuntime.runSync(
+			GameEngineResourceFx.pipe(Effect.flatMap((owner) => owner.currentFx)),
+		);
+		return {
+			settingsGame:
+				resource !== null && resource.getCriticalFailureFn() === null
+					? resource.game
+					: undefined,
+		};
+	},
 	/** Composes standalone Settings with history-aware route navigation. */
 	component: createClientOnlyFn(() => {
 		const { translate } = useGameTranslation();
@@ -80,7 +93,9 @@ export const Route = createFileRoute("/desktop/_launcher/settings")({
 			navigateFn,
 			router,
 		]);
+		const { settingsGame } = Route.useRouteContext();
 		const model = useSettingsModel({
+			game: settingsGame,
 			onBackFx,
 		});
 

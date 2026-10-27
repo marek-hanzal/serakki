@@ -64,8 +64,8 @@ it("reads current admission after delayed scene acquisition and observes later c
 	});
 });
 
-it("retires exact scene notifications before replacement and unmount cleanup", async () => {
-	const { runtimes, renderFn, unmountFn } = await renderBoardFn();
+it("retires exact notifications before replacement and joins scene teardown before parent release", async () => {
+	const { runtimes, renderFn, unmountFn, interaction } = await renderBoardFn();
 	const oldCallbacks = [
 		...observers.callbacks,
 	];
@@ -90,10 +90,23 @@ it("retires exact scene notifications before replacement and unmount cleanup", a
 	const callbacks = [
 		...observers.callbacks,
 	];
+	const closeGate = Deferred.makeUnsafe<void>();
+	current.closing.waitFx = Deferred.await(closeGate);
 	await act(async () => unmountFn());
+	const releaseTexturesFn = vi.fn();
+	const parentClose = Effect.runPromise(
+		interaction.closeFx.pipe(Effect.andThen(Effect.sync(releaseTexturesFn))),
+	);
+	await act(async () => {
+		await Promise.resolve();
+	});
+	expect(releaseTexturesFn).not.toHaveBeenCalled();
 	await act(async () => {
 		callbacks.forEach((notifyFn) => notifyFn());
+		Effect.runSync(Deferred.succeed(closeGate, undefined));
+		await parentClose;
 	});
+	expect(releaseTexturesFn).toHaveBeenCalledOnce();
 	expect(old.blocks).toEqual(oldBlocks);
 	expect(current.blocks).toEqual(currentBlocks);
 	expect(current.closeFn).toHaveBeenCalledOnce();
@@ -138,4 +151,20 @@ it("retires saved notifications when runtime-ready failure rolls back a still-mo
 		expect(cause.reasons.filter(Cause.isDieReason).map((reason) => reason.defect)).toEqual([
 			readyDefect,
 		]);
+});
+
+it("retires an acquiring scene before parent release and never publishes its readiness", async () => {
+	const acquisition = Deferred.makeUnsafe<void>();
+	const { runtimes, readyFn, interaction, renderFn } = await renderBoardFn({
+		acquisition,
+	});
+	await act(async () => {
+		await Effect.runPromise(interaction.closeFx);
+	});
+	expect(readyFn).not.toHaveBeenCalled();
+	expect(runtimes).toHaveLength(1);
+	const successor = await createGameFn();
+	await act(async () => renderFn(successor));
+	expect(runtimes).toHaveLength(1);
+	expect(readyFn).not.toHaveBeenCalled();
 });

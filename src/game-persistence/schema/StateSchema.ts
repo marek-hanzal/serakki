@@ -9,6 +9,10 @@ import { DefaultLineByOwnerItemIdSchema } from "~/production-line/schema/Default
 import { StateItemSchema } from "~/game-persistence/schema/StateItemSchema";
 export const StateSchema = z
 	.object({
+		simpleMode: z
+			.boolean()
+			.optional()
+			.describe("Simple mode for this exact save; omission means disabled."),
 		cheats: CheatStateSchema.describe("Persisted cheat switches for this exact Game save."),
 		currentSpace: NonNegativeIntegerSchema.describe(
 			"The persistent board space currently presented to the player.",

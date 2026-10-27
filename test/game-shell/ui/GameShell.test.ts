@@ -4,7 +4,7 @@ import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { TestRendererLayer } from "~test/support/layer/TestRendererLayer";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import { Effect } from "effect";
-import { act, createElement, type ReactNode, useEffect } from "react";
+import { act, createElement, type ReactNode, useEffect, useLayoutEffect } from "react";
 import { createRoot } from "react-dom/client";
 import { afterEach, describe, expect, it, vi, beforeAll, afterAll } from "vitest";
 
@@ -55,11 +55,14 @@ afterEach(async () => {
 const ItemDetailProbe = ({
 	onControl,
 }: {
-	readonly onControl: (control: ItemDetailControl) => void;
+	readonly onControl: (control: ItemDetailControl | undefined) => void;
 }) => {
 	const control = useItemDetailControl();
-	useEffect(
-		() => onControl(control),
+	useLayoutEffect(
+		() => {
+			onControl(control);
+			return () => onControl(undefined);
+		},
 		[
 			control,
 			onControl,
@@ -191,6 +194,17 @@ describe("Playable Game shell overlay precedence", () => {
 				),
 			).toBe(true);
 		});
+		const menuOwner = readGameMenu().subscribeFn;
+		await act(async () => {
+			expect(readGameMenu().beginActionFn("load")).toBe(true);
+		});
+		// F9 must retire readers of the outgoing session without retiring its action/failure owner.
+		expect(readItemDetail).toThrow("Missing Item Detail control.");
+		expect(readGameMenu().subscribeFn).toBe(menuOwner);
+		await act(async () => readGameMenu().completeActionFn("load"));
+		// A rejected save lookup can resume this same Game with a fresh scene and Detail lifetime.
+		expect(readItemDetail()).not.toBe(detail);
+		expect(readGameMenu().subscribeFn).toBe(menuOwner);
 	});
 });
 

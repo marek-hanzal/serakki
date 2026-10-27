@@ -1,4 +1,6 @@
 import { ItemDragEvent } from "~/tile-interaction/constant/ItemDragEvent";
+import { ItemSchema } from "~/item-definition/schema/ItemSchema";
+import { createDragActor } from "~test/tile-interaction/fx/MainDragController.test/actors";
 import { Effect } from "effect";
 import { describe, expect, it } from "vitest";
 
@@ -21,12 +23,140 @@ import { useGameFx } from "~test/support/useGameFx";
 
 import {
 	item,
+	createItem,
 	mountController,
 	pointer,
 	previewTestState as previewState,
 } from "~test/tile-interaction/fx/MainDragController.test/fixture";
 
 describe("main drag controller: preview", () => {
+	it("keeps source-directed assistance live before newborn publication and retires it with the drag", () => {
+		const target = createItem("target", 1);
+		const reverse = createItem("reverse", 2);
+		const portal = createItem("portal", 3);
+		const definitionFn = (uid: string, merge: unknown) =>
+			ItemSchema.parse({
+				uid,
+				title: uid,
+				description: "Test definition.",
+				artwork: {
+					scale: 0.8,
+					default: [
+						"artwork:test",
+					],
+				},
+				merge,
+			});
+		const sourceRule = {
+			action: "use",
+			effect: "keep",
+			target: {
+				type: "item",
+				itemUid: target.itemUid,
+			},
+		};
+		const mounted = mountController({
+			targetItems: [
+				target,
+				reverse,
+				portal,
+			],
+			itemDefinitions: new Map([
+				[
+					item.itemUid,
+					definitionFn(item.itemUid, [
+						sourceRule,
+					]),
+				],
+				[
+					reverse.itemUid,
+					definitionFn(reverse.itemUid, [
+						{
+							...sourceRule,
+							target: {
+								type: "item",
+								itemUid: item.itemUid,
+							},
+						},
+					]),
+				],
+				[
+					portal.itemUid,
+					definitionFn(portal.itemUid, [
+						{
+							action: "space",
+							effect: "keep",
+							space: 0,
+						},
+					]),
+				],
+			]),
+		});
+		const startFn = () => {
+			mounted.actorEvents.emit("pointerdown", pointer(10, 20));
+			mounted.stage.emit("globalpointermove", pointer(30, 20));
+			mounted.flushFrame();
+		};
+		const refreshFn = () => Effect.runSync(mounted.controller.refreshAssistanceFx);
+		const alphaFn = (id: string) => mounted.actors.get(id)?.lifecycleLayer.alpha;
+		startFn();
+		expect(alphaFn(reverse.id)).toBe(1);
+		mounted.setSimpleMode(true);
+		refreshFn();
+		expect(alphaFn(item.id)).toBe(1);
+		expect(alphaFn(target.id)).toBe(1);
+		expect(alphaFn(reverse.id)).toBe(0.5);
+		expect(alphaFn(portal.id)).toBe(0.5);
+
+		const bornItem = createItem("newborn", 4);
+		const born = createDragActor(bornItem);
+		mounted.canonicalItems.set(bornItem.id, bornItem);
+		Effect.runSync(mounted.controller.prepareActorAssistanceFx(born));
+		expect(born.container.parent).toBeNull();
+		expect(born.lifecycleLayer.alpha).toBe(0.5);
+		mounted.actors.set(bornItem.id, born);
+		const relevant = createDragActor({
+			...bornItem,
+			id: "relevant:newborn",
+			itemUid: target.itemUid,
+		});
+		Effect.runSync(mounted.controller.prepareActorAssistanceFx(relevant));
+		expect(relevant.lifecycleLayer.alpha).toBe(1);
+
+		// Canonical replacement precedes physical face updates in the reconciler.
+		mounted.canonicalItems.set(target.id, {
+			...target,
+			itemUid: reverse.itemUid,
+		});
+		refreshFn();
+		expect(alphaFn(target.id)).toBe(0.5);
+		mounted.canonicalItems.set(item.id, {
+			...item,
+			itemUid: reverse.itemUid,
+		});
+		mounted.canonicalItems.set(target.id, {
+			...target,
+			itemUid: item.itemUid,
+		});
+		refreshFn();
+		expect(alphaFn(target.id)).toBe(1);
+
+		mounted.setSimpleMode(false);
+		refreshFn();
+		expect(alphaFn(reverse.id)).toBe(1);
+		mounted.setSimpleMode(true);
+		refreshFn();
+		expect(alphaFn(reverse.id)).toBe(0.5);
+		Effect.runSync(mounted.controller.cancelInteractionFx);
+		expect(alphaFn(reverse.id)).toBe(1);
+		startFn();
+		mounted.canonicalItems.delete(item.id);
+		refreshFn();
+		expect(alphaFn(reverse.id)).toBe(1);
+		Effect.runSync(mounted.controller.closeFx);
+		expect(mounted.reportCriticalFailureFn).not.toHaveBeenCalled();
+	});
+
 	it("invalidates an unchanged empty target after delivery contact releases its canonical lease", () => {
 		Effect.runSync(
 			Effect.gen(function* () {

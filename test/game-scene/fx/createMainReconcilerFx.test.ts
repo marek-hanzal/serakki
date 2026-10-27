@@ -396,7 +396,7 @@ describe("main reconciliation / snapshot ownership", () => {
 		harness.travels[0]?.onCompleteFn?.();
 		expect(harness.refreshHover).toHaveBeenCalledTimes(hoverRefreshesBeforeArrival + 1);
 	});
-	it("keeps an originated actor noninteractive when it departs mid-flight", () => {
+	it("prepares originated actor assistance before publication and keeps a departing flight noninteractive", () => {
 		const origin = createItem("runtime:origin", boardLocation);
 		const output = createItem("runtime:output", {
 			...boardLocation,
@@ -408,6 +408,13 @@ describe("main reconciliation / snapshot ownership", () => {
 		const harness = createReconcilerHarness({
 			actor: createActor(origin),
 		});
+		let prepared = false;
+		harness.drag.prepareActorAssistanceFx = (actor) =>
+			Effect.sync(() => {
+				expect(actor.container.parent).toBeNull();
+				actor.lifecycleLayer.alpha = 0.5;
+				prepared = true;
+			});
 		projectionState.main = [
 			origin,
 			output,
@@ -426,6 +433,8 @@ describe("main reconciliation / snapshot ownership", () => {
 			),
 		);
 		const outputActor = harness.actors.get(output.id);
+		expect(prepared).toBe(true);
+		expect(outputActor?.lifecycleLayer.alpha).toBe(0.5);
 		expect(outputActor?.container.eventMode).toBe("none");
 		projectionState.main = [
 			origin,

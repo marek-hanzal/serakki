@@ -1,3 +1,4 @@
+import type { PlayableGame } from "~/playable-game/type/PlayableGame";
 import type { GameLanguageSchema } from "~/game-language/schema/GameLanguageSchema";
 import { GameLanguageAtom } from "~/game-language/atom/GameLanguageAtom";
 import { CursorSizeAtom } from "~/application-settings/atom/CursorSizeAtom";
@@ -26,6 +27,7 @@ import { SoundSettingsAtom } from "~/application-settings/atom/SoundSettingsAtom
 import { setSoundVolumeAtom } from "~/application-settings/atom/setSoundVolumeAtom";
 export namespace useSettingsModel {
 	export interface Output {
+		readonly game?: PlayableGame;
 		readonly blocked: boolean;
 		readonly gameLanguage: GameLanguageSchema.Type;
 		readonly cursorSize: number;
@@ -46,7 +48,9 @@ export namespace useSettingsModel {
 /** Owns application settings commands and the one Escape lifecycle for the settings surface. */
 export const useSettingsModel = ({
 	onBackFx,
+	game,
 }: {
+	readonly game?: PlayableGame;
 	readonly onBackFx: Effect.Effect<void, unknown, never>;
 }): useSettingsModel.Output => {
 	const registry = useContext(RegistryContext);
@@ -119,6 +123,7 @@ export const useSettingsModel = ({
 	]);
 
 	return {
+		game,
 		blocked,
 		cursorSize,
 		setCursorSizeFn: (size) => {

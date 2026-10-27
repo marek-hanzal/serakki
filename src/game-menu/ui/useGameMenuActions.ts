@@ -6,6 +6,7 @@ import { useAtom, useAtomValue } from "@effect/atom-react";
 import { RendererLifecycleOwnerAtom } from "~/application-runtime/atom/RendererLifecycleOwnerAtom";
 import { Cause, Clock, Effect, Exit, Option } from "effect";
 import { useEffect, useLayoutEffect, useMemo, useRef, useSyncExternalStore } from "react";
+import { flushSync } from "react-dom";
 import * as AtomRef from "effect/reactivity/AtomRef";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
 import * as Atom from "effect/reactivity/Atom";
@@ -185,7 +186,10 @@ export const useGameMenuActions = ({
 
 	const claimActionFn = (action: GameMenuControl.Action) => {
 		const lease = leaseRef.current;
-		if (lease?.owner !== owner || !menu.beginActionFn(action)) return;
+		if (lease?.owner !== owner) return;
+		// Retire the scene before host disposal; flush before installing this action's receipt
+		// so a previous settled save cannot release the new claim during effect settlement.
+		if (!flushSync(() => menu.beginActionFn(action))) return;
 		const completeFn = () => {
 			// A late finally can release only its own receipt, never a successor's identical action.
 			if (lease.completeActionFn !== completeFn) return;

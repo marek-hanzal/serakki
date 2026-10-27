@@ -2,6 +2,8 @@ import type { Effect } from "effect";
 import type { PixiTileActor } from "~/tile-rendering/type/PixiTileActor";
 
 export interface MainDragController {
+	readonly refreshAssistanceFx: Effect.Effect<void, never, never>;
+	readonly prepareActorAssistanceFx: (actor: PixiTileActor) => Effect.Effect<void, never, never>;
 	readonly attachActorFx: (actor: PixiTileActor) => Effect.Effect<void, never, never>;
 	readonly cancelInteractionFx: Effect.Effect<void, never, never>;
 	readonly clearHoverFx: (actor: PixiTileActor) => Effect.Effect<void, never, never>;

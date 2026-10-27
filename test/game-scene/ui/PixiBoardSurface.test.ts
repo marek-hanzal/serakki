@@ -1,3 +1,4 @@
+import type { GameInteractionControl } from "~/tile-interaction/type/GameInteractionControl";
 // @vitest-environment jsdom
 
 import { Cause, Effect, Layer } from "effect";
@@ -22,7 +23,9 @@ const boardState = vi.hoisted(
 		createProps: CreateMainRuntimeProps | null;
 		navigate: ReturnType<typeof vi.fn<() => Promise<void>>>;
 		openItemDetail: ReturnType<typeof vi.fn<(props: unknown) => void>>;
-		registerInteraction: ReturnType<typeof vi.fn<(cancel: () => void) => void>>;
+		registerInteraction: ReturnType<
+			typeof vi.fn<(scene: GameInteractionControl.Scene) => void>
+		>;
 		enqueueLine: ReturnType<typeof vi.fn<() => void>>;
 		unregisterInteraction: ReturnType<typeof vi.fn<() => void>>;
 		deferAcquisition: boolean;
@@ -93,9 +96,9 @@ vi.mock("~/item-detail-frame/ui/useItemDetailControl", () => ({
 vi.mock("~/game-scene/ui/usePixiGameRuntime", () => ({
 	usePixiGameRuntime: () => ({
 		interaction: {
-			registerFx: (cancel: () => void) =>
+			registerFx: (scene: GameInteractionControl.Scene) =>
 				Effect.sync(() => {
-					boardState.registerInteraction(cancel);
+					boardState.registerInteraction(scene);
 					return boardState.unregisterInteraction;
 				}),
 		},
@@ -203,9 +206,9 @@ describe("PixiBoardSurface", () => {
 			).toEqual([
 				menuDefect,
 				detailDefect,
-				interactionDefect,
 				runtimeDefect,
 				closeDefect,
+				interactionDefect,
 			]);
 			expect(Cause.hasInterrupts(loggedCause)).toBe(true);
 		}
@@ -219,7 +222,8 @@ describe("PixiBoardSurface", () => {
 			await Promise.resolve();
 		});
 		expect(boardState.cancelAcquisition).toHaveBeenCalledTimes(1);
-		expect(boardState.registerInteraction).not.toHaveBeenCalled();
+		expect(boardState.registerInteraction).toHaveBeenCalledOnce();
+		expect(boardState.unregisterInteraction).toHaveBeenCalledOnce();
 		expect(boardState.close).not.toHaveBeenCalled();
 	});
 	it.each([

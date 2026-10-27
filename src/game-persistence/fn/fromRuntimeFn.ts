@@ -47,6 +47,7 @@ export const fromRuntimeFn = ({ runtime }: Props) => {
 		}),
 	);
 	return {
+		simpleMode: runtime.simpleMode ?? false,
 		cheats: {
 			...runtime.cheats,
 		},
