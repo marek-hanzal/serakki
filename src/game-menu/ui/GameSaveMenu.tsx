@@ -101,17 +101,8 @@ export const GameSaveMenu = ({
 					duration: 0.18,
 				}}
 			>
-				<header className="flex shrink-0 items-center justify-between gap-6 border-b border-line px-6 py-5">
+				<header className="shrink-0 border-b border-line px-6 py-5">
 					<h2 className="min-w-0 text-2xl font-semibold">{translate("Load game")}</h2>
-					<LinkButton
-						data-action="return to game menu"
-						disabled={disabled}
-						className={`${MenuStyle.action} w-fit shrink-0 text-sm`}
-						onClick={onCloseFn}
-					>
-						<ArrowLeft className="size-4" />
-						{translate("Back to menu")}
-					</LinkButton>
 				</header>
 				<Scrollable className="min-h-0 px-6 py-5">
 					{error !== undefined ? (
@@ -217,6 +208,20 @@ export const GameSaveMenu = ({
 						})}
 					</div>
 				</Scrollable>
+				<footer
+					className="flex h-16 shrink-0 items-center border-t border-line px-[var(--ak-panel-padding)] py-3"
+					data-ui="GameSaveFooter"
+				>
+					<LinkButton
+						data-action="return to game menu"
+						disabled={disabled}
+						className="inline-flex shrink-0 items-center gap-2 rounded-lg px-3 py-2 text-sm text-muted no-underline hover:bg-accent/10 hover:text-accent hover:no-underline"
+						onClick={onCloseFn}
+					>
+						<ArrowLeft className="size-4" />
+						{translate("Back to menu")}
+					</LinkButton>
+				</footer>
 			</motion.div>
 		</div>
 	);

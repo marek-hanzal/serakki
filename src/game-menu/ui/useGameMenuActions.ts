@@ -76,7 +76,6 @@ const noticeExpiredAtom = Atom.family((deadline: number | undefined) =>
 export namespace useGameMenuActions {
 	export interface Output {
 		readonly status: string | null;
-		readonly notice: string | null;
 		readonly pending: boolean;
 		readonly activeAction: GameMenuControl.Action | null;
 		readonly actionDisabled: boolean;
@@ -440,11 +439,11 @@ export const useGameMenuActions = ({
 	const expiry = useAtomValue(noticeExpiredAtom(feedback?.noticeExpiresAt));
 	if (AsyncResult.isFailure(expiry) && !expiry.waiting) throw expiry.cause;
 	const expired = AsyncResult.isSuccess(expiry) && expiry.value;
-	const status = feedback?.status ?? null;
+	const status =
+		feedback?.noticeExpiresAt !== undefined && expired ? null : (feedback?.status ?? null);
 
 	return {
 		status,
-		notice: feedback?.noticeExpiresAt !== undefined && expired ? null : status,
 		pending,
 		activeAction: menu.activeAction,
 		actionDisabled,

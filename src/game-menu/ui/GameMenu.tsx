@@ -23,12 +23,12 @@ export const GameMenu = ({
 	});
 	return match(phase)
 		.with("closed", () =>
-			actions.notice === null ? null : (
+			actions.status === null ? null : (
 				<div
 					data-ui="GameSaveNotice"
-					className={`${ModalStyle.panel} pointer-events-none absolute bottom-6 left-1/2 z-[90] -translate-x-1/2 px-4 py-2 text-sm`}
+					className={`${ModalStyle.panel} pointer-events-none absolute right-6 bottom-6 z-[90] px-4 py-2 text-right text-sm`}
 				>
-					{actions.notice}
+					{actions.status}
 				</div>
 			),
 		)

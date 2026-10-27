@@ -268,7 +268,7 @@ export const GameMenuDialog = ({ game, phase, actions }: GameMenuDialogProps) =>
 					</div>
 
 					<div
-						className="mt-4 min-h-5 px-4 text-sm text-muted"
+						className="mt-4 min-h-5 px-4 text-right text-sm text-muted"
 						data-ui="GameMenuStatus"
 					>
 						{actions.status}
