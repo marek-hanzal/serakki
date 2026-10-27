@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 
-import { Cause, Deferred, Effect } from "effect";
+import { Cause, Deferred, Effect, Exit, Option } from "effect";
 import { act } from "react";
 import { expect, it, vi } from "vitest";
 
@@ -70,53 +70,112 @@ it("reads current admission after delayed scene acquisition and observes later c
 	});
 });
 
-it("retires exact notifications before replacement and joins scene teardown before parent release", async () => {
-	const { runtimes, renderFn, unmountFn, interaction } = await renderBoardFn();
-	const oldCallbacks = [
-		...observers.callbacks,
-	];
-	const old = runtimes[0];
-	if (old === undefined) throw new Error("Missing first scene.");
-	const successor = await createGameFn();
-	await act(async () => renderFn(successor));
-	const current = runtimes[1];
-	if (current === undefined) throw new Error("Missing successor scene.");
-	const oldBlocks = [
-		...old.blocks,
-	];
-	const currentBlocks = [
-		...current.blocks,
-	];
-	await act(async () => {
-		oldCallbacks.forEach((notifyFn) => notifyFn());
-	});
-	expect(old.blocks).toEqual(oldBlocks);
-	expect(current.blocks).toEqual(currentBlocks);
-	expect(old.closeFn).toHaveBeenCalledOnce();
-	const callbacks = [
-		...observers.callbacks,
-	];
-	const closeGate = Deferred.makeUnsafe<void>();
-	current.closing.waitFx = Deferred.await(closeGate);
-	await act(async () => unmountFn());
-	const releaseTexturesFn = vi.fn();
-	const parentClose = Effect.runPromise(
-		interaction.closeFx.pipe(Effect.andThen(Effect.sync(releaseTexturesFn))),
-	);
-	await act(async () => {
-		await Promise.resolve();
-	});
-	expect(releaseTexturesFn).not.toHaveBeenCalled();
-	await act(async () => {
-		callbacks.forEach((notifyFn) => notifyFn());
-		Effect.runSync(Deferred.succeed(closeGate, undefined));
-		await parentClose;
-	});
-	expect(releaseTexturesFn).toHaveBeenCalledOnce();
-	expect(old.blocks).toEqual(oldBlocks);
-	expect(current.blocks).toEqual(currentBlocks);
-	expect(current.closeFn).toHaveBeenCalledOnce();
-});
+it.each([
+	"concurrent",
+	"unmount-first",
+] as const)(
+	"retires exact notifications and preserves failed scene teardown through %s parent retirement",
+	async (ordering) => {
+		const { runtimes, renderFn, unmountFn, interaction } = await renderBoardFn();
+		const oldCallbacks = [
+			...observers.callbacks,
+		];
+		const old = runtimes[0];
+		if (old === undefined) throw new Error("Missing first scene.");
+		const successor = await createGameFn();
+		await act(async () => renderFn(successor));
+		const current = runtimes[1];
+		if (current === undefined) throw new Error("Missing successor scene.");
+		const oldBlocks = [
+			...old.blocks,
+		];
+		const currentBlocks = [
+			...current.blocks,
+		];
+		await act(async () => {
+			oldCallbacks.forEach((notifyFn) => notifyFn());
+		});
+		expect(old.blocks).toEqual(oldBlocks);
+		expect(current.blocks).toEqual(currentBlocks);
+		expect(old.closeFn).toHaveBeenCalledOnce();
+		const callbacks = [
+			...observers.callbacks,
+		];
+		const closeGate = Deferred.makeUnsafe<void>();
+		const defect = new Error("Scene teardown failed");
+		const closeCause = Cause.combine(Cause.interrupt(123), Cause.die(defect));
+		const reportFn = vi.spyOn(successor, "reportCriticalFailureFn");
+		current.closing.waitFx = Deferred.await(closeGate).pipe(
+			Effect.andThen(Effect.failCause(closeCause)),
+		);
+		vi.spyOn(console, "error").mockImplementation(() => undefined);
+		await act(async () => unmountFn());
+		if (ordering === "unmount-first") {
+			await act(async () => {
+				Effect.runSync(Deferred.succeed(closeGate, undefined));
+			});
+			await vi.waitFor(() => expect(reportFn).toHaveBeenCalledOnce());
+		}
+		const releaseTexturesFn = vi.fn();
+		Effect.runSync(successor.presentation.registerFx(Effect.sync(releaseTexturesFn)));
+		Effect.runSync(successor.presentation.registerFx(interaction.closeFx));
+		const parentClose = Effect.runPromiseExit(successor.disposeWithoutSaveFx);
+		await act(async () => {
+			await Promise.resolve();
+		});
+		if (ordering === "concurrent") expect(releaseTexturesFn).not.toHaveBeenCalled();
+		await act(async () => {
+			callbacks.forEach((notifyFn) => notifyFn());
+			Effect.runSync(Deferred.succeed(closeGate, undefined));
+		});
+		const retirement = await parentClose;
+		expect(Exit.isFailure(retirement)).toBe(ordering === "concurrent");
+		if (Exit.isFailure(retirement)) {
+			expect(
+				retirement.cause.reasons.filter(Cause.isDieReason).map((reason) => reason.defect),
+			).toEqual([
+				defect,
+			]);
+			expect(
+				retirement.cause.reasons
+					.filter(Cause.isInterruptReason)
+					.map((reason) => reason.fiberId),
+			).toContain(123);
+		}
+		expect(reportFn).toHaveBeenCalledOnce();
+		const reportedCause: unknown = reportFn.mock.calls[0]?.[1];
+		expect(successor.getFatalErrorFn()?.source).toBe("presentation");
+		expect(successor.getFatalErrorFn()?.cause).toBe(reportedCause);
+		expect(Cause.isCause(reportedCause)).toBe(true);
+		if (Cause.isCause(reportedCause)) {
+			expect(
+				reportedCause.reasons.filter(Cause.isDieReason).map((reason) => reason.defect),
+			).toEqual([
+				defect,
+			]);
+			expect(
+				reportedCause.reasons
+					.filter(Cause.isInterruptReason)
+					.map((reason) => reason.fiberId),
+			).toContain(123);
+		}
+		expect(releaseTexturesFn).toHaveBeenCalledOnce();
+		expect(successor.presentation.isRetirementCompleteFn()).toBe(true);
+		const canonicalRead = successor.readFn(Effect.void);
+		expect(Exit.isFailure(canonicalRead)).toBe(true);
+		if (Exit.isFailure(canonicalRead))
+			expect(Cause.findErrorOption(canonicalRead.cause)).toEqual(
+				Option.some(
+					expect.objectContaining({
+						state: "disposed",
+					}),
+				),
+			);
+		expect(old.blocks).toEqual(oldBlocks);
+		expect(current.blocks).toEqual(currentBlocks);
+		expect(current.closeFn).toHaveBeenCalledOnce();
+	},
+);
 
 it("publishes the exact live blocking failure into the owning Game", async () => {
 	const { runtimes, readMenuFn, game } = await renderBoardFn();

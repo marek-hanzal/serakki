@@ -21,7 +21,7 @@ export const MetaSchema = z
 			.string()
 			.optional()
 			.describe(
-				"Optional Markdown letter shown on each Serapack entry before entering its world, including with an existing save.",
+				"Optional Markdown letter shown before entering the world for a new or unacknowledged save. Saves with entrySeen=true skip both tutorial and letter.",
 			),
 		/**
 		 * Size of the board on which board items are placed.

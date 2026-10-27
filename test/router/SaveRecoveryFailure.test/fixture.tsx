@@ -39,7 +39,9 @@ export const mountFailureFn = async () => {
 	const f = createHarness(`/desktop/action/load-game/${packageId}`);
 	await loadRoute(f.router);
 	const container = await renderRouter(f.router);
-	await clickControl(container, "Clean & Exit");
+	await clickControl(container, {
+		action: "clear failed save and exit",
+	});
 	if (!container.textContent?.includes("Save recovery failed"))
 		throw new Error("Recovery failure did not mount.");
 	return {

@@ -1,11 +1,7 @@
 import { GameMenuPanel } from "~/game-menu/ui/GameMenuPanel";
-import { Effect, Option } from "effect";
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import { match } from "ts-pattern";
-import type { Game } from "~/installed-game/type/Game";
-import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
-import { DeveloperMode } from "~/application-runtime/service/DeveloperMode";
-import { useSettingsModel } from "~/application-settings/ui/useSettingsModel";
+import { useGameMenuSettingsController } from "~/game-menu/ui/useGameMenuSettingsController";
 import { ModelProvider } from "~/application-settings/ui/ModelProvider";
 import { SettingsPanel } from "~/application-settings/ui/SettingsPanel";
 import { SettingsGame } from "~/application-settings/ui/SettingsGame";
@@ -23,35 +19,14 @@ const sections = [
 ] as const;
 
 /** Borrows the same preferences and exact paused Game without leaving the Board route. */
-export const GameMenuSettings = ({
-	game,
-	onCloseFn,
-}: {
-	readonly game: Game;
-	readonly onCloseFn: () => boolean;
-}) => {
+export const GameMenuSettings = (props: useGameMenuSettingsController.Props) => {
 	const { translate } = useGameTranslation();
 	const [section, setSectionFn] = useState<(typeof sections)[number]>("Game");
-	const developerMode = Option.getOrElse(
-		RendererRuntime.runSync(Effect.serviceOption(DeveloperMode)),
-		() => false,
-	);
-	const onBackFx = useMemo(
-		() => Effect.sync(onCloseFn).pipe(Effect.asVoid),
-		[
-			onCloseFn,
-		],
-	);
-	const model = useSettingsModel({
-		game,
-		onBackFx,
-	});
+	const { developerMode, model, onCloseFn } = useGameMenuSettingsController(props);
 	return (
 		<GameMenuPanel
 			dataUi="GameMenuSettings"
-			onCloseFn={() => {
-				if (!model.blocked) model.goBackFn();
-			}}
+			onCloseFn={onCloseFn}
 		>
 			<ModelProvider model={model}>
 				<SettingsPanel

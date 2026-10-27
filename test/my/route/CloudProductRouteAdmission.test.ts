@@ -6,6 +6,7 @@ import {
 	accountFetchFn,
 	cloudReadFn,
 	createRouterFn,
+	gameLoaderFn,
 	preferencesFn,
 	readFn,
 } from "./ProductRouteAdmission.test/fixture";
@@ -46,11 +47,9 @@ it.each([
 		readFn.mockReturnValue(Effect.succeed(grantsFn("serakki", "mini", "studio")));
 		cloudReadFn.mockReturnValue(Effect.succeed([]));
 		const router = await createRouterFn();
-		const gameLoaderFn = vi.fn();
 		const studioLoaderFn = vi.fn(() => {
 			throw new Error("Private project loaded before admission.");
 		});
-		router.routesById["/my/game/$packageId/board"].options.loader = gameLoaderFn;
 		router.routesById["/my/studio/$projectId"].options.loader = studioLoaderFn;
 		router.history.push(path);
 		await router.load();
@@ -78,6 +77,7 @@ it.each([
 			"serapack-mini",
 		],
 		preferences: 1,
+		gameLoads: 1,
 	},
 	{
 		path: "/my/game/serakki/board",
@@ -86,6 +86,7 @@ it.each([
 			"serapack-serakki",
 		],
 		preferences: 1,
+		gameLoads: 1,
 	},
 	{
 		path: "/my/game/community-world/board",
@@ -93,6 +94,7 @@ it.each([
 			"serakki",
 		],
 		preferences: 1,
+		gameLoads: 1,
 	},
 	{
 		path: "/my/studio/home",
@@ -100,10 +102,11 @@ it.each([
 			"studio",
 		],
 		preferences: 0,
+		gameLoads: 0,
 	},
 ])(
 	"admits $path only from current exact grants, independently of Product codes",
-	async ({ path, features, preferences }) => {
+	async ({ path, features, preferences, gameLoads }) => {
 		cloudReadFn.mockReturnValue(Effect.succeed(grantsFn(...features)));
 		const router = await createRouterFn();
 		router.routesById["/my/studio/home"].options.loader = undefined;
@@ -112,6 +115,7 @@ it.each([
 		expect(router.state.location.pathname).toBe(path);
 		expect(router.state.matches.at(-1)?.status).toBe("success");
 		expect(preferencesFn).toHaveBeenCalledTimes(preferences);
+		expect(gameLoaderFn).toHaveBeenCalledTimes(gameLoads);
 		expect(cloudReadFn).toHaveBeenCalledWith(accountFetchFn);
 	},
 );
@@ -141,7 +145,6 @@ it.each([
 		cloudReadFn.mockReturnValue(Effect.succeed(grantsFn(...features)));
 		const router = await createRouterFn();
 		const privateLoaderFn = vi.fn();
-		router.routesById["/my/game/$packageId/board"].options.loader = privateLoaderFn;
 		router.routesById["/my/studio/new"].options.loader = privateLoaderFn;
 		router.history.push(path);
 		await router.load();
@@ -152,6 +155,7 @@ it.each([
 			reason: "forbidden",
 		});
 		expect(privateLoaderFn).not.toHaveBeenCalled();
+		expect(gameLoaderFn).not.toHaveBeenCalled();
 		expect(preferencesFn).not.toHaveBeenCalled();
 		expect(readFn).not.toHaveBeenCalled();
 	},
@@ -176,6 +180,7 @@ it.each([
 	expect(router.state.location.pathname).toBe(path);
 	expect(router.state.matches.find((match) => match.status === "error")?.error).toBe(cause);
 	expect(preferencesFn).not.toHaveBeenCalled();
+	expect(gameLoaderFn).not.toHaveBeenCalled();
 });
 
 it("retires a pending cloud admission before a late missing-grant result can redirect its successor", async () => {

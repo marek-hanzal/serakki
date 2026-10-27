@@ -223,7 +223,7 @@
 					"$ref": "urn:serakki:schema:project#/$defs/TitleSchema"
 				},
 				"introduction": {
-					"description": "Optional Markdown shown before starting a game without a save.",
+					"description": "Optional Markdown letter shown before entering the world for a new or unacknowledged save. Saves with entrySeen=true skip both tutorial and letter.",
 					"type": "string"
 				},
 				"board": {

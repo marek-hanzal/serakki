@@ -52,6 +52,7 @@ export const readFn = vi.fn<() => MyCatalog["readEntitlementsFx"]>();
 export const cloudReadFn = vi.fn<(fetchFn: typeof fetch) => MyCatalog["readEntitlementsFx"]>();
 export const refreshFn = vi.fn<() => MyCatalog["refreshFx"]>();
 export const preferencesFn = vi.fn<() => void>();
+export const gameLoaderFn = vi.fn(() => undefined);
 export const accountFetchFn = vi.fn<typeof fetch>();
 const disposals: (() => Promise<void>)[] = [];
 beforeEach(() => {
@@ -59,6 +60,7 @@ beforeEach(() => {
 	readFn.mockReset().mockReturnValue(Effect.succeed(grants));
 	cloudReadFn.mockReset().mockImplementation(() => readFn());
 	preferencesFn.mockReset();
+	gameLoaderFn.mockReset();
 	refreshFn
 		.mockReset()
 		.mockReturnValue(Effect.die("Ordinary admission must not reconcile purchases."));
@@ -110,6 +112,8 @@ export const createRouterFn = async (initialEntry = "/my/profile") => {
 	};
 	// Profile is only the inert departure target in these product guard tests.
 	router.routesById["/my/profile"].options.loader = undefined;
+	// Keep the actual Game entitlement/preferences guard, without preparing a private session.
+	router.routesById["/my/game/$packageId"].options.loader = gameLoaderFn;
 	router.update({
 		context: {
 			...router.options.context,

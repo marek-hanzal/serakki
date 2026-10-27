@@ -1,55 +1,25 @@
 import { readCurrentGameForEntryFx } from "~/game-onboarding/fx/readCurrentGameForEntryFx";
 import { PackageRouteParamsSchema } from "~/application-shell/schema/PackageRouteParamsSchema";
-import { createFileRoute, redirect, useRouter, useRouterState } from "@tanstack/react-router";
+import { createFileRoute, redirect } from "@tanstack/react-router";
 import { createClientOnlyFn } from "@tanstack/react-start";
 import { Cause, Effect, Exit, Option, Scope } from "effect";
-import { useCallback, useLayoutEffect, useMemo } from "react";
+import { useCallback } from "react";
 import { GameEntrySearchSchema } from "~/game-onboarding/schema/GameEntrySearchSchema";
 import { readExactCauseFailureFn } from "~/application-diagnostics/fn/readExactCauseFailureFn";
 import { GameLanguageProvider } from "~/game-language/ui/GameLanguageProvider";
 import { useGameTranslation } from "~/game-language/ui/useGameTranslation";
 import { GameEntry } from "~/game-onboarding/ui/GameEntry";
+import { useGameEntryErrorController } from "~/game-onboarding/ui/useGameEntryErrorController";
 import { createRouteLeaseFx } from "~/application-shell/fx/createRouteLeaseFx";
 import { prepareGameEntryFx } from "~/game-onboarding/fx/prepareGameEntryFx";
-import { GameEngineResourceFx } from "~/installed-game/service/GameEngineResourceFx";
 import { ActionErrorPage } from "~/launcher/ui/ActionErrorPage";
-import { CriticalGameLifecycleError } from "~/playable-game/error/CriticalGameLifecycleError";
 import { releaseCurrentStudioBoardGameFx } from "~/studio-board/fx/releaseCurrentStudioBoardGameFx";
 import { PrimaryButtonLink } from "~/ui/ui/PrimaryButtonLink";
 
-const EntryError = ({ error }: { readonly error: unknown }) => {
+const EntryError = (props: useGameEntryErrorController.Props) => {
+	const { error } = props;
 	const { translate } = useGameTranslation();
-	const { rendererRuntime } = Route.useRouteContext();
-	const router = useRouter();
-	const location = useRouterState({
-		select: (state) => state.location,
-		structuralSharing: false,
-	});
-	const pending = useRouterState({
-		select: (state) => state.status === "pending",
-	});
-	const owner = useMemo(
-		() => ({
-			active: false,
-		}),
-		[
-			error,
-			location,
-		],
-	);
-	useLayoutEffect(() => {
-		owner.active = true;
-		return () => {
-			owner.active = false;
-		};
-	}, [
-		owner,
-	]);
-	if (Cause.isCause(error) || error instanceof CriticalGameLifecycleError) throw error;
-	const resource = rendererRuntime.runSync(
-		GameEngineResourceFx.pipe(Effect.flatMap((service) => service.currentFx)),
-	);
-	if (resource !== null) throw error;
+	const controller = useGameEntryErrorController(props);
 	return (
 		<ActionErrorPage
 			error={error}
@@ -59,16 +29,11 @@ const EntryError = ({ error }: { readonly error: unknown }) => {
 			<PrimaryButtonLink
 				data-action="return to main menu"
 				to="/desktop/main-menu"
-				disabled={pending}
+				disabled={controller.blocked}
 				preload={false}
 				replace
 				onClick={(event) => {
-					if (
-						!owner.active ||
-						router.state.status === "pending" ||
-						router.state.location !== location
-					)
-						event.preventDefault();
+					if (!controller.canExitFn()) event.preventDefault();
 				}}
 			>
 				{translate("Main menu")}
@@ -193,9 +158,15 @@ export const Route = createFileRoute("/desktop/enter-game/$packageId")({
 			</GameLanguageProvider>
 		);
 	}),
-	errorComponent: createClientOnlyFn(({ error }) => (
-		<GameLanguageProvider>
-			<EntryError error={error} />
-		</GameLanguageProvider>
-	)),
+	errorComponent: createClientOnlyFn(({ error }) => {
+		const { rendererRuntime } = Route.useRouteContext();
+		return (
+			<GameLanguageProvider>
+				<EntryError
+					error={error}
+					rendererRuntime={rendererRuntime}
+				/>
+			</GameLanguageProvider>
+		);
+	}),
 });

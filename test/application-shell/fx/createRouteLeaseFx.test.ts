@@ -2,41 +2,83 @@ import { Cause, Deferred, Effect, Exit, Fiber, Option, Scope } from "effect";
 import { expect, it, vi } from "vitest";
 import { createRouteLeaseFx } from "~/application-shell/fx/createRouteLeaseFx";
 
-it("joins explicit route closure, repeated closure and document retirement before releasing its exact resources", async () => {
-	const parent = Scope.makeUnsafe();
-	const started = Deferred.makeUnsafe<void>();
-	const gate = Deferred.makeUnsafe<void>();
-	const releasedFn = vi.fn();
-	const lease = await Effect.runPromise(
-		createRouteLeaseFx(
-			Effect.gen(function* () {
-				yield* Effect.addFinalizer(() =>
-					Deferred.succeed(started, undefined).pipe(
-						Effect.andThen(Deferred.await(gate)),
-						Effect.andThen(Effect.sync(releasedFn)),
-					),
-				);
-				return "prepared";
-			}),
-		).pipe(Scope.provide(parent)),
-	);
-	const first = Effect.runFork(lease.closeFx);
-	await Effect.runPromise(Deferred.await(started));
-	const second = Effect.runFork(lease.closeFx);
-	const document = Effect.runFork(Scope.close(parent, Exit.void));
-	await new Promise<void>((resolve) => setTimeout(resolve, 0));
-	expect(second.pollUnsafe()).toBeUndefined();
-	expect(document.pollUnsafe()).toBeUndefined();
-	Effect.runSync(Deferred.succeed(gate, undefined));
-	const firstExit = await Effect.runPromise(Fiber.await(first));
-	const secondExit = await Effect.runPromise(Fiber.await(second));
-	for (const exit of [
-		firstExit,
-		secondExit,
-	])
-		if (Exit.isFailure(exit)) expect(Cause.hasInterruptsOnly(exit.cause)).toBe(true);
-	await Effect.runPromise(Fiber.join(document));
-	expect(releasedFn).toHaveBeenCalledOnce();
+it("joins explicit-first and parent-first retirement with the same exact resource settlement", async () => {
+	for (const [parentFirst, fails] of [
+		[
+			false,
+			false,
+		],
+		[
+			false,
+			true,
+		],
+		[
+			true,
+			false,
+		],
+		[
+			true,
+			true,
+		],
+	]) {
+		const parent = Scope.makeUnsafe();
+		const started = Deferred.makeUnsafe<void>();
+		const gate = Deferred.makeUnsafe<void>();
+		const releasedFn = vi.fn();
+		const defect = new Error("Route release failed");
+		const cause = Cause.combine(Cause.interrupt(123), Cause.die(defect));
+		const lease = await Effect.runPromise(
+			createRouteLeaseFx(
+				Effect.gen(function* () {
+					yield* Effect.addFinalizer(() =>
+						Deferred.succeed(started, undefined).pipe(
+							Effect.andThen(Deferred.await(gate)),
+							Effect.andThen(Effect.sync(releasedFn)),
+							Effect.andThen(fails ? Effect.failCause(cause) : Effect.void),
+						),
+					);
+					return "prepared";
+				}),
+			).pipe(Scope.provide(parent)),
+		);
+		const documentFx = Scope.close(parent, Exit.void);
+		const first = Effect.runFork(parentFirst ? documentFx : lease.closeFx);
+		await Effect.runPromise(Deferred.await(started));
+		const second = Effect.runFork(lease.closeFx);
+		const third = Effect.runFork(parentFirst ? lease.closeFx : documentFx);
+		await new Promise<void>((resolve) => setTimeout(resolve, 0));
+		expect(first.pollUnsafe()).toBeUndefined();
+		expect(second.pollUnsafe()).toBeUndefined();
+		expect(third.pollUnsafe()).toBeUndefined();
+		expect(releasedFn).not.toHaveBeenCalled();
+		Effect.runSync(Deferred.succeed(gate, undefined));
+		for (const exit of [
+			await Effect.runPromise(Fiber.await(first)),
+			await Effect.runPromise(Fiber.await(second)),
+			await Effect.runPromise(Fiber.await(third)),
+			await Effect.runPromiseExit(lease.closeFx),
+		]) {
+			if (fails) {
+				expect(Exit.isFailure(exit)).toBe(true);
+				if (Exit.isFailure(exit)) {
+					expect(exit.cause.reasons).toHaveLength(2);
+					expect(
+						exit.cause.reasons.filter(Cause.isDieReason).map((reason) => reason.defect),
+					).toEqual([
+						defect,
+					]);
+					expect(
+						exit.cause.reasons
+							.filter(Cause.isInterruptReason)
+							.map((reason) => reason.fiberId),
+					).toEqual([
+						123,
+					]);
+				}
+			} else expect(Exit.isSuccess(exit)).toBe(true);
+		}
+		expect(releasedFn).toHaveBeenCalledOnce();
+	}
 });
 
 it("releases abandoned preparation on abort, but retains a mounted lease through its development remount", async () => {

@@ -39,7 +39,7 @@ export const useBoardRuntime = <Runtime extends BoardRuntime>({
 		let unsubscribeDetailFn: () => void = () => undefined;
 		let unregisterRuntimeFn: () => void = () => undefined;
 		let liveRuntime: Runtime | undefined;
-		const settled = Deferred.makeUnsafe<void>();
+		const settled = Deferred.makeUnsafe<void, unknown>();
 		// Register before acquisition: the parent must also join an aborted, still-initializing canvas.
 		const unregisterSceneFn = RendererRuntime.runSync(
 			interaction.registerFx({
@@ -49,6 +49,20 @@ export const useBoardRuntime = <Runtime extends BoardRuntime>({
 				},
 				closeFx: Effect.sync(() => controller.abort()).pipe(
 					Effect.andThen(Deferred.await(settled)),
+					// Retirement has no expected failure channel; preserve every reason when promoting acquisition errors.
+					Effect.catchCause((cause) =>
+						Effect.failCause(
+							Cause.fromReasons(
+								cause.reasons.map((reason) =>
+									Cause.isFailReason(reason)
+										? Cause.makeDieReason(reason.error).annotate(
+												Cause.reasonAnnotations(reason),
+											)
+										: reason,
+								),
+							),
+						),
+					),
 				),
 			}),
 		);
@@ -100,17 +114,25 @@ export const useBoardRuntime = <Runtime extends BoardRuntime>({
 				signal: controller.signal,
 			},
 		).then((exit) => {
-			// Join notification cleanup too, preserving its Cause while always releasing the parent wait.
+			// Notification cleanup is part of the same receipt as scene teardown.
 			const finalExit = Effect.runSyncExit(
-				Effect.suspend(() => exit).pipe(
-					Effect.ensuring(Effect.sync(unregisterSceneFn)),
-					Effect.ensuring(Deferred.succeed(settled, undefined)),
+				Effect.suspend(() => exit).pipe(Effect.ensuring(Effect.sync(unregisterSceneFn))),
+			);
+			Effect.runSync(
+				Deferred.done(
+					settled,
+					controller.signal.aborted &&
+						Exit.isFailure(finalExit) &&
+						Cause.hasInterruptsOnly(finalExit.cause)
+						? Exit.void
+						: finalExit,
 				),
 			);
 			if (Exit.isFailure(finalExit) && !Cause.hasInterruptsOnly(finalExit.cause)) {
 				if (controller.signal.aborted)
 					console.error("Pixi board scene failed to close.", finalExit.cause);
-				else game.reportCriticalFailureFn("game-presentation", finalExit.cause);
+				// An unmounted scene may finish before a parent starts waiting for its receipt.
+				game.reportCriticalFailureFn("game-presentation", finalExit.cause);
 			}
 		});
 		return () => controller.abort();

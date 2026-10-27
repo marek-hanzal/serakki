@@ -183,11 +183,25 @@ export const renderRouter = async (router: ReturnType<typeof createHarness>["rou
 	return container;
 };
 
-export const clickControl = async (container: HTMLElement, label: string) => {
+export const clickControl = async (
+	container: HTMLElement,
+	locator:
+		| string
+		| {
+				readonly action: string;
+		  },
+) => {
 	const control = [
 		...container.querySelectorAll<HTMLAnchorElement | HTMLButtonElement>("a, button"),
-	].find((candidate) => candidate.textContent === label);
-	if (control === undefined) throw new Error(`Missing control: ${label}`);
+	].find((candidate) =>
+		typeof locator === "string"
+			? candidate.textContent === locator
+			: candidate.dataset.action === locator.action,
+	);
+	if (control === undefined)
+		throw new Error(
+			`Missing control: ${typeof locator === "string" ? locator : locator.action}`,
+		);
 	await act(async () => {
 		control.click();
 		await vi.advanceTimersByTimeAsync(0);

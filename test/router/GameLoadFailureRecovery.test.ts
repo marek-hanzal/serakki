@@ -121,7 +121,9 @@ describe("game load failure recovery", () => {
 		const container = await renderRouter(router);
 
 		const createCallsBeforeCleanup = createGameFxMock.mock.calls.length;
-		await clickControl(container, "Clean & Exit");
+		await clickControl(container, {
+			action: "clear failed save and exit",
+		});
 
 		await vi.waitFor(() => expect(clearSaveMock).toHaveBeenCalledOnce());
 		expect(clearSaveMock).toHaveBeenCalledWith(saveKey);

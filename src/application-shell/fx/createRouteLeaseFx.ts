@@ -1,4 +1,4 @@
-import { Effect, Exit, Fiber, Scope } from "effect";
+import { Effect, Exit, Scope } from "effect";
 import type { RouteLease } from "~/application-shell/type/RouteLease";
 
 /** A loader owns provisional preparation until mount; the displayed route then retains its Scope. */
@@ -10,20 +10,20 @@ export const createRouteLeaseFx = Effect.fn("createRouteLeaseFx")(function* <
 	return yield* Effect.uninterruptibleMask((restoreFx) =>
 		Effect.gen(function* () {
 			const parent = yield* Effect.scope;
-			const scope = yield* Scope.fork(parent);
-			const closeFiberFx = yield* Effect.cached(
-				Scope.close(scope, Exit.void).pipe(
-					Effect.exit,
-					Effect.uninterruptible,
-					Effect.forkIn(parent, {
-						uninterruptible: true,
-					}),
-				),
+			const registration = yield* Scope.fork(parent);
+			const scope = yield* Scope.make();
+			const closeExitFx = yield* Effect.cached(
+				Scope.close(scope, Exit.void).pipe(Effect.exit, Effect.uninterruptible),
 			);
-			// Keep explicit closure joined to the parent even after Scope.close detaches this child.
-			const closeFx = closeFiberFx.pipe(
-				Effect.flatMap(Fiber.join),
-				Effect.flatMap((exit) => exit),
+			yield* Scope.addFinalizer(
+				registration,
+				closeExitFx.pipe(Effect.flatMap((exit) => exit)),
+			);
+			// Keep parent registration until resources settle; detaching then only replays this same Exit.
+			const closeFx = closeExitFx.pipe(
+				Effect.flatMap((exit) =>
+					Scope.close(registration, Exit.void).pipe(Effect.exit, Effect.andThen(exit)),
+				),
 				Effect.uninterruptible,
 			);
 			const prepared = yield* restoreFx(loadFx.pipe(Scope.provide(scope))).pipe(

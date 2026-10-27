@@ -10,6 +10,7 @@ import type { TileActorItem } from "~/tile-presentation/type/TileActorItem";
 import { PixiBoardSurface } from "~/game-scene/ui/PixiBoardSurface";
 import type { createMainRuntimeFx } from "~/game-scene/fx/createMainRuntimeFx";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
+import type { GameEngine } from "~/playable-game/type/GameEngine";
 
 type CreateMainRuntimeProps = Parameters<typeof createMainRuntimeFx>[0];
 
@@ -30,6 +31,7 @@ const boardState = vi.hoisted(
 		unregisterInteraction: ReturnType<typeof vi.fn<() => void>>;
 		deferAcquisition: boolean;
 		cancelAcquisition: ReturnType<typeof vi.fn<() => void>>;
+		reportCriticalFailureFn: ReturnType<typeof vi.fn<GameEngine["reportCriticalFailureFn"]>>;
 	} => ({
 		close: vi.fn(),
 		unsubscribeMenu: vi.fn(),
@@ -42,6 +44,7 @@ const boardState = vi.hoisted(
 		unregisterInteraction: vi.fn(),
 		deferAcquisition: false,
 		cancelAcquisition: vi.fn(),
+		reportCriticalFailureFn: vi.fn(),
 	}),
 );
 
@@ -64,7 +67,10 @@ vi.mock("@effect/atom-react", async (importOriginal) => ({
 }));
 
 vi.mock("~/game-presentation/ui/useGameEngine", () => ({
-	useGameEngine: () => ({}),
+	useGameEngine: () =>
+		({
+			reportCriticalFailureFn: boardState.reportCriticalFailureFn,
+		}) satisfies Pick<GameEngine, "reportCriticalFailureFn">,
 }));
 
 vi.mock("~/tile-interaction/atom/TileDefaultLineCommandAtom", () => ({
@@ -160,6 +166,7 @@ afterEach(async () => {
 	boardState.unregisterInteraction.mockReset();
 	boardState.deferAcquisition = false;
 	boardState.cancelAcquisition.mockClear();
+	boardState.reportCriticalFailureFn.mockClear();
 	document.body.replaceChildren();
 });
 
@@ -200,6 +207,11 @@ describe("PixiBoardSurface", () => {
 		expect(boardState.close).toHaveBeenCalledOnce();
 		expect(consoleError).toHaveBeenCalledOnce();
 		const loggedCause: unknown = consoleError.mock.calls[0]?.[1];
+		expect(boardState.reportCriticalFailureFn).toHaveBeenCalledExactlyOnceWith(
+			"game-presentation",
+			loggedCause,
+		);
+		expect(boardState.reportCriticalFailureFn.mock.calls[0]?.[1]).toBe(loggedCause);
 		expect(Cause.isCause(loggedCause)).toBe(true);
 		if (Cause.isCause(loggedCause)) {
 			expect(
