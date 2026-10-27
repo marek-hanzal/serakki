@@ -19,7 +19,7 @@ export namespace ProjectCatalogAtom {
 		  };
 }
 
-/** Shared repository projection; route entry and accepted mutations explicitly request a fresh read. */
+/** Shared repository projection; explicit refresh and accepted mutations request fresh reads. */
 export const ProjectCatalogAtom = Atom.writable(
 	(get) => get(ProjectCatalogReadAtom),
 	(context, input: ProjectCatalogAtom.Input) => {

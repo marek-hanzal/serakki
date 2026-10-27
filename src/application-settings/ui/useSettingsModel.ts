@@ -1,3 +1,4 @@
+import { SimpleModePreferenceAtom } from "~/application-settings/atom/SimpleModePreferenceAtom";
 import type { PlayableGame } from "~/playable-game/type/PlayableGame";
 import type { GameLanguageSchema } from "~/game-language/schema/GameLanguageSchema";
 import { GameLanguageAtom } from "~/game-language/atom/GameLanguageAtom";
@@ -36,6 +37,8 @@ export namespace useSettingsModel {
 		readonly setCursorSizeFn: (size: number) => void;
 		readonly setGameLanguageFn: (language: GameLanguageSchema.Type) => void;
 		readonly cheatToolsAvailable: boolean;
+		readonly simpleModePreference: AsyncResult.AsyncResult<boolean, unknown>;
+		readonly setSimpleModePreferenceFn: (enabled: boolean) => void;
 		readonly tutorialSeen: AsyncResult.AsyncResult<boolean, unknown>;
 		readonly setTutorialSeenFn: (seen: boolean) => void;
 		readonly status: SettingsCommandState;
@@ -71,6 +74,7 @@ export const useSettingsModel = ({
 	const gameLanguage = useAtomValue(GameLanguageAtom);
 	const cursorSize = useAtomValue(CursorSizeAtom);
 	const tutorialSeen = useAtomValue(TutorialSeenAtom);
+	const simpleModePreference = useAtomValue(SimpleModePreferenceAtom);
 	const setCursorSizeFn = useAtomSet(setCursorSizeAtom);
 	const setSoundVolumeFn = useAtomSet(setSoundVolumeAtom);
 	const [commandState, runCommandFn] = useAtom(SettingsCommandAtom);
@@ -144,6 +148,15 @@ export const useSettingsModel = ({
 			});
 		},
 		cheatToolsAvailable: cheatAvailability.available,
+		simpleModePreference,
+		setSimpleModePreferenceFn: (enabled) => {
+			const current = registry.get(SimpleModePreferenceAtom);
+			if (!canActFn() || !AsyncResult.isSuccess(current) || current.waiting) return;
+			runCommandFn({
+				action: "simple-mode",
+				enabled,
+			});
+		},
 		tutorialSeen,
 		setTutorialSeenFn: (seen) => {
 			const current = registry.get(TutorialSeenAtom);

@@ -1,3 +1,4 @@
+import { SimpleModePreferences } from "~/application-settings/service/SimpleModePreferences";
 import { readTestRendererApiFn } from "~test/support/readTestRendererApiFn";
 import { GameIncidentSnapshotSchema } from "~/game-incident/schema/GameIncidentSnapshotSchema";
 import { TickClockFx } from "~/game-tick/context/TickClockFx";
@@ -141,10 +142,15 @@ it("creates fresh isolated sessions and pins storage, runtime services and diagn
 			}),
 	};
 
+	let defaultSimpleMode = false;
 	const factory = await Effect.runPromise(
 		createInstalledGameFactoryFx(Effect.runSync).pipe(
 			Effect.provideService(GameDirectoryStorage, fixture.directoryStorage),
 			Effect.provideService(GameSaveStorage, fixture.saveStorage),
+			Effect.provideService(SimpleModePreferences, {
+				readFx: Effect.sync(() => defaultSimpleMode),
+				writeFx: () => Effect.void,
+			}),
 			Effect.provideService(Clock.Clock, clock),
 			Effect.provideService(RuntimeIdentityFx, identityFx),
 			Effect.provideService(TickClockFx, tickClockFx),
@@ -170,9 +176,12 @@ it("creates fresh isolated sessions and pins storage, runtime services and diagn
 			),
 		);
 	const first = await run(factory.createFx(fixture.packageId));
+	defaultSimpleMode = true;
 	const second = await run(factory.createFx(fixture.packageId));
 	try {
 		expect(second).not.toBe(first);
+		expect(first.getSnapshotFn().simpleMode).toBe(false);
+		expect(second.getSnapshotFn().simpleMode).toBe(true);
 		const childTickClock = first.readFn(TickClockFx);
 		if (Exit.isFailure(childTickClock)) throw new Error("Expected live child Tick clock");
 		expect(childTickClock.value).toBe(tickClockFx);
@@ -253,6 +262,10 @@ it("resets and recovers failed bootstrap in the same captured save store used by
 			.pipe(
 				Effect.provideService(GameDirectoryStorage, fixture.directoryStorage),
 				Effect.provideService(GameSaveStorage, fixture.saveStorage),
+				Effect.provideService(SimpleModePreferences, {
+					readFx: Effect.succeed(false),
+					writeFx: () => Effect.void,
+				}),
 			),
 	);
 	const harness = createHarness(

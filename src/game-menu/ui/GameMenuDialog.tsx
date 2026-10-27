@@ -1,6 +1,8 @@
+import { Scrollable } from "~/ui/ui/Scrollable";
 import { useGameTranslation } from "~/game-language/ui/useGameTranslation";
 import { GameSaveMenu } from "~/game-menu/ui/GameSaveMenu";
 import {
+	Check,
 	FolderOpen,
 	House,
 	LogOut,
@@ -17,11 +19,13 @@ import type { Game } from "~/installed-game/type/Game";
 import { useCheatAvailability } from "~/application-settings/ui/useCheatAvailability";
 import { LinkButton } from "~/ui/ui/LinkButton";
 import { MenuStyle } from "~/ui/constant/MenuStyle";
-import { DangerButton } from "~/ui/ui/DangerButton";
 import { PrimaryButton } from "~/ui/ui/PrimaryButton";
 import type { useGameMenuActions } from "~/game-menu/ui/useGameMenuActions";
 import { useGameMenuDialogController } from "~/game-menu/ui/useGameMenuDialogController";
 import { useGameSaveMenuController } from "~/game-menu/ui/useGameSaveMenuController";
+import { GameMenuCheats } from "~/game-menu/ui/GameMenuCheats";
+import { GameMenuSettings } from "~/game-menu/ui/GameMenuSettings";
+import { readDataUiFn } from "~/ui/fn/readDataUiFn";
 
 const gameMenuBackdropViewTransitionName = "serakki-game-menu-backdrop";
 const gameMenuDialogViewTransitionName = "serakki-game-menu-dialog";
@@ -49,6 +53,7 @@ export const GameMenuDialog = ({ game, phase, actions }: GameMenuDialogProps) =>
 	const controller = useGameMenuDialogController({
 		game,
 		phase,
+		panel: actions.panel,
 	});
 	const actionCursorIntent = actions.pending ? "wait" : undefined;
 	const saveMenu = useGameSaveMenuController({
@@ -74,10 +79,15 @@ export const GameMenuDialog = ({ game, phase, actions }: GameMenuDialogProps) =>
 		>
 			<motion.div
 				ref={controller.overlayRef}
-				className={`${MenuStyle.panel} max-h-full w-full max-w-lg cursor-default overflow-y-auto overscroll-y-contain p-6 outline-none`}
-				data-ui="GameMenu"
+				className={`${MenuStyle.panel} flex max-h-full w-full max-w-lg flex-col cursor-default overflow-hidden outline-none transition-[translate] duration-180 data-[ui-covered=true]:-translate-x-8`}
+				{...readDataUiFn({
+					dataUi: "GameMenu",
+					state: {
+						covered: actions.panel !== undefined,
+					},
+				})}
 				hidden={saveMenu.open}
-				inert={saveMenu.open}
+				inert={saveMenu.open || actions.panel !== undefined}
 				style={{
 					viewTransitionName: gameMenuDialogViewTransitionName,
 				}}
@@ -91,164 +101,179 @@ export const GameMenuDialog = ({ game, phase, actions }: GameMenuDialogProps) =>
 				transition={gameMenuTransition}
 				onAnimationComplete={controller.completeMotionPhaseFn}
 			>
-				<header className="mb-6 flex items-center gap-3">
-					<span className="grid size-11 shrink-0 place-items-center rounded-xl bg-accent/10 text-accent">
-						<Pause className="size-5" />
-					</span>
-					<h2 className="text-2xl font-semibold">{translate("Game menu")}</h2>
-				</header>
-
-				<div className="grid gap-[var(--ak-menu-action-gap)]">
-					<PrimaryButton
-						data-action="return to game"
-						className={MenuStyle.primaryAction}
-						cursorIntent={actionCursorIntent}
-						disabled={actions.actionDisabled}
-						onClick={() => void actions.closeFn()}
-					>
-						<Play className="size-5 shrink-0 fill-current" />
-						<span className="min-w-0 flex-1 text-left">
-							{translate("Return to game")}
+				<Scrollable
+					className="p-6 transition-opacity duration-180 data-[ui-covered=true]:opacity-30"
+					{...readDataUiFn({
+						dataUi: "GameMenuActions",
+						state: {
+							covered: actions.panel !== undefined,
+						},
+					})}
+				>
+					<header className="mb-6 flex items-center gap-3">
+						<span className="grid size-11 shrink-0 place-items-center rounded-xl bg-accent/10 text-accent">
+							<Pause className="size-5" />
 						</span>
-					</PrimaryButton>
+						<h2 className="text-2xl font-semibold">{translate("Game menu")}</h2>
+					</header>
 
-					<div className="grid grid-cols-2 gap-3">
-						<LinkButton
-							data-action="save game"
-							className={`${MenuStyle.action} text-sm`}
+					<div className="grid gap-[var(--ak-menu-action-gap)]">
+						<PrimaryButton
+							data-action="return to game"
+							className={MenuStyle.primaryAction}
 							cursorIntent={actionCursorIntent}
 							disabled={actions.actionDisabled}
-							onClick={actions.requestSaveFn}
-							title={translate("Save · F5")}
+							onClick={() => void actions.closeFn()}
 						>
-							<Save className="size-5 shrink-0 text-accent" />
-							<span className="min-w-0 flex-1">{translate("Save")}</span>
-						</LinkButton>
-						<LinkButton
-							data-action="open save slots"
-							ref={saveMenu.triggerRef}
-							className={`${MenuStyle.action} text-sm`}
-							cursorIntent={actionCursorIntent}
-							disabled={actions.actionDisabled}
-							onClick={saveMenu.openFn}
-						>
-							<FolderOpen className="size-5 shrink-0 text-accent" />
-							{translate("Load")}
-						</LinkButton>
-					</div>
+							<Play className="size-5 shrink-0 fill-current" />
+							<span className="min-w-0 flex-1 text-left">
+								{translate("Return to game")}
+							</span>
+						</PrimaryButton>
 
-					{actions.requestSettingsFn !== undefined ||
-					(cheatAvailability.available && actions.requestCheatsFn !== undefined) ? (
-						<div className="flex gap-3">
-							{actions.requestSettingsFn === undefined ? null : (
-								<LinkButton
-									data-action="open settings"
-									className={`${MenuStyle.action} min-w-0 flex-1 text-sm`}
-									cursorIntent={actionCursorIntent}
-									disabled={actions.actionDisabled}
-									onClick={actions.requestSettingsFn}
-								>
-									<Settings2 className="size-5 shrink-0 text-subtle" />
-									{translate("Settings")}
-								</LinkButton>
-							)}
-							{cheatAvailability.available &&
-							actions.requestCheatsFn !== undefined ? (
-								<LinkButton
-									data-action="open cheats"
-									className={`${MenuStyle.action} min-w-0 flex-1 text-sm`}
-									cursorIntent={actionCursorIntent}
-									disabled={actions.actionDisabled}
-									onClick={actions.requestCheatsFn}
-								>
-									<WandSparkles className="size-5 shrink-0 text-subtle" />
-									{translate("Cheats")}
-								</LinkButton>
-							) : null}
-						</div>
-					) : null}
-
-					<div className="flex gap-3 border-t border-line/60 pt-4">
-						<LinkButton
-							data-action="return to main menu"
-							className={`${MenuStyle.action} min-w-0 flex-1 text-sm`}
-							cursorIntent={actionCursorIntent}
-							disabled={actions.actionDisabled}
-							onClick={actions.requestMainMenuFn}
-						>
-							<House className="size-5 shrink-0 text-subtle" />
-							{translate("Main Menu")}
-						</LinkButton>
-						{actions.requestSaveAndExitFn === undefined ? null : (
+						<div className="grid grid-cols-2 gap-3">
 							<LinkButton
-								data-action="save and exit"
-								className={`${MenuStyle.action} min-w-0 flex-1 text-sm`}
+								data-action="save game"
+								className={`${MenuStyle.action} text-sm`}
 								cursorIntent={actionCursorIntent}
 								disabled={actions.actionDisabled}
-								onClick={actions.requestSaveAndExitFn}
+								onClick={actions.requestSaveFn}
+								title={translate("Save · F5")}
 							>
-								<LogOut className="size-5 shrink-0 text-subtle" />
-								{translate("Save and exit")}
+								<Save className="size-5 shrink-0 text-accent" />
+								<span className="min-w-0 flex-1">{translate("Save")}</span>
 							</LinkButton>
-						)}
-					</div>
+							<LinkButton
+								data-action="open save slots"
+								ref={saveMenu.triggerRef}
+								className={`${MenuStyle.action} text-sm`}
+								cursorIntent={actionCursorIntent}
+								disabled={actions.actionDisabled}
+								onClick={saveMenu.openFn}
+							>
+								<FolderOpen className="size-5 shrink-0 text-accent" />
+								{translate("Load")}
+							</LinkButton>
+						</div>
 
-					<section data-ui="GameMenuStartOver">
-						{actions.confirmingReset ? (
-							<div className="grid gap-3 rounded-xl border border-danger/35 bg-danger/5 p-4">
-								<p className="text-sm leading-6 text-muted">
-									{translate(
-										"Start a new game from the beginning? All saves for this game will be permanently lost.",
-									)}
-								</p>
-								<div className="grid grid-cols-2 gap-3">
+						<section
+							className="h-12"
+							data-ui="GameMenuStartOver"
+						>
+							{actions.confirmingReset ? (
+								<div className="grid h-full grid-cols-2 gap-3">
+									<PrimaryButton
+										data-action="confirm game reset"
+										className="h-full min-w-0 gap-2 rounded-lg px-4 py-3 text-sm whitespace-nowrap shadow-none"
+										cursorIntent={actionCursorIntent}
+										disabled={actions.actionDisabled}
+										onClick={actions.requestHardResetFn}
+									>
+										<Check className="size-4 shrink-0" />
+										{translate("Continue")}
+									</PrimaryButton>
 									<LinkButton
 										data-action="cancel game reset"
-										className={`${MenuStyle.action} justify-center text-sm`}
+										className={`${MenuStyle.action} h-full justify-center text-sm`}
 										cursorIntent={actionCursorIntent}
 										disabled={actions.actionDisabled}
 										onClick={() => actions.setConfirmingResetFn(false)}
 									>
 										{translate("Cancel")}
 									</LinkButton>
-									<DangerButton
-										data-action="confirm game reset"
-										className="min-h-11 px-3 py-2 text-sm shadow-none"
-										cursorIntent={actionCursorIntent}
-										disabled={actions.actionDisabled}
-										onClick={actions.requestHardResetFn}
-									>
-										{translate("Start over")}
-									</DangerButton>
 								</div>
-							</div>
-						) : (
+							) : (
+								<LinkButton
+									data-action="start over"
+									className={`${MenuStyle.action} text-sm text-danger hover:bg-danger/10 hover:text-danger`}
+									cursorIntent={actionCursorIntent}
+									disabled={actions.actionDisabled}
+									onClick={() => actions.setConfirmingResetFn(true)}
+								>
+									<RotateCcw className="size-4 shrink-0" />
+									{translate("Start over")}
+								</LinkButton>
+							)}
+						</section>
+
+						<div className="flex gap-3">
 							<LinkButton
-								data-action="start over"
-								className={`${MenuStyle.action} text-sm text-danger hover:bg-danger/10 hover:text-danger`}
+								data-action="open settings"
+								ref={controller.settingsTriggerRef}
+								className={`${MenuStyle.action} min-w-0 flex-1 text-sm`}
 								cursorIntent={actionCursorIntent}
 								disabled={actions.actionDisabled}
-								onClick={() => actions.setConfirmingResetFn(true)}
+								onClick={actions.openSettingsFn}
 							>
-								<RotateCcw className="size-4 shrink-0" />
-								{translate("Start over")}
+								<Settings2 className="size-5 shrink-0 text-subtle" />
+								{translate("Settings")}
 							</LinkButton>
-						)}
-					</section>
-				</div>
+							{cheatAvailability.available ? (
+								<LinkButton
+									data-action="open cheats"
+									ref={controller.cheatsTriggerRef}
+									className={`${MenuStyle.action} min-w-0 flex-1 text-sm`}
+									cursorIntent={actionCursorIntent}
+									disabled={actions.actionDisabled}
+									onClick={actions.openCheatsFn}
+								>
+									<WandSparkles className="size-5 shrink-0 text-subtle" />
+									{translate("Cheats")}
+								</LinkButton>
+							) : null}
+						</div>
 
-				<div
-					className="mt-4 min-h-5 px-4 text-sm text-muted"
-					data-ui="GameMenuStatus"
-				>
-					{actions.status}
-				</div>
+						<div className="flex gap-3 border-t border-line/60 pt-4">
+							<LinkButton
+								data-action="return to main menu"
+								className={`${MenuStyle.action} min-w-0 flex-1 text-sm`}
+								cursorIntent={actionCursorIntent}
+								disabled={actions.actionDisabled}
+								onClick={actions.requestMainMenuFn}
+							>
+								<House className="size-5 shrink-0 text-subtle" />
+								{translate("Main Menu")}
+							</LinkButton>
+							{actions.requestSaveAndExitFn === undefined ? null : (
+								<LinkButton
+									data-action="save and exit"
+									className={`${MenuStyle.action} min-w-0 flex-1 text-sm`}
+									cursorIntent={actionCursorIntent}
+									disabled={actions.actionDisabled}
+									onClick={actions.requestSaveAndExitFn}
+								>
+									<LogOut className="size-5 shrink-0 text-subtle" />
+									{translate("Save and exit")}
+								</LinkButton>
+							)}
+						</div>
+					</div>
+
+					<div
+						className="mt-4 min-h-5 px-4 text-sm text-muted"
+						data-ui="GameMenuStatus"
+					>
+						{actions.status}
+					</div>
+				</Scrollable>
 			</motion.div>
 			{saveMenu.open ? (
 				<GameSaveMenu
 					game={game}
 					onLoadFn={saveMenu.loadFn}
 					onCloseFn={saveMenu.closeFn}
+				/>
+			) : null}
+			{actions.panel === "settings" ? (
+				<GameMenuSettings
+					game={game}
+					onCloseFn={actions.closePanelFn}
+				/>
+			) : null}
+			{actions.panel === "cheats" ? (
+				<GameMenuCheats
+					game={game}
+					onCloseFn={actions.closePanelFn}
 				/>
 			) : null}
 		</motion.div>

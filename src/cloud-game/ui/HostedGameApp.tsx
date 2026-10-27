@@ -12,7 +12,7 @@ import { GameEntry } from "~/game-onboarding/ui/GameEntry";
 import { DangerButton } from "~/ui/ui/DangerButton";
 import { PrimaryButton } from "~/ui/ui/PrimaryButton";
 import { Canvas } from "~/ui/ui/Canvas";
-import { LoadingScreen } from "~/ui/ui/LoadingScreen";
+import { GameLoadingScreen } from "~/game-presentation/ui/GameLoadingScreen";
 import { HostedGameNavigationContext } from "~/cloud-game/ui/HostedGameNavigationContext";
 import { useHostedGameController } from "~/cloud-game/ui/useHostedGameController";
 /** The browser target composes installed Game presentation without importing desktop routes. */
@@ -49,7 +49,7 @@ const HostedGameSession = (props: useHostedGameController.Props & GameDocumentNa
 			{
 				kind: "loading",
 			},
-			() => <LoadingScreen delayMs={1_000} />,
+			() => <GameLoadingScreen />,
 		)
 		.with(
 			{
@@ -117,7 +117,6 @@ const HostedGameSession = (props: useHostedGameController.Props & GameDocumentNa
 					<GameEntry
 						packageId={props.packageId}
 						newGame={newGame}
-						entering={<LoadingScreen delayMs={1_000} />}
 						onEnterFn={controller.enterFn}
 						onReturnFn={controller.returnToMyFn}
 					/>

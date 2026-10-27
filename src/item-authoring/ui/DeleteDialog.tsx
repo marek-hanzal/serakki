@@ -1,3 +1,4 @@
+import { Scrollable } from "~/ui/ui/Scrollable";
 import { ModalStyle } from "~/ui/constant/ModalStyle";
 import { Markdown } from "~/ui/ui/Markdown";
 import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
@@ -46,11 +47,14 @@ const ForceDeleteImpactList = ({
 	return (
 		<div className="mt-4 rounded-xl border border-line bg-surface/70 p-4">
 			<p className="text-sm font-semibold">This will also:</p>
-			<ul className="mt-2 grid max-h-52 list-disc gap-1.5 overflow-y-auto pl-5 text-sm leading-5 text-muted">
+			<Scrollable
+				as="ul"
+				className="mt-2 grid max-h-52 list-disc gap-1.5 pl-5 text-sm leading-5 text-muted"
+			>
 				{entries.map((entry, index) => (
 					<li key={`${entry}:${index}`}>{entry}</li>
 				))}
-			</ul>
+			</Scrollable>
 		</div>
 	);
 };

@@ -189,7 +189,7 @@ describe("game route lifecycle", () => {
 	});
 
 	effectIt.effect(
-		"pauses the exact session across Settings tabs and Cheats after leaving Board",
+		"pauses the exact session across independent Settings routes after leaving Board",
 		() =>
 			Effect.gen(function* () {
 				const config = prepareGameConfigFn(createJobTestConfig());
@@ -234,14 +234,6 @@ describe("game route lifecycle", () => {
 					yield* Effect.promise(() =>
 						router.navigate({
 							to: "/desktop/settings/sound",
-						}),
-					);
-					yield* Effect.promise(() =>
-						router.navigate({
-							to: "/desktop/game/$packageId/cheats",
-							params: {
-								packageId: "package-route",
-							},
 						}),
 					);
 					yield* TestClock.adjust(3_600_000);

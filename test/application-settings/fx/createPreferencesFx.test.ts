@@ -26,6 +26,7 @@ it.effect(
 				[
 					preferences.soundPreferences.writeVolumeFx("music", 37),
 					preferences.cheatPreferences.writeFx(true),
+					preferences.simpleModePreferences.writeFx(true),
 					preferences.gameLanguagePreferences.writeFx("cs"),
 					preferences.cursorSizePreferences.writeFx(64),
 					preferences.gameOnboardingPreferences.writeFx(true),
@@ -39,6 +40,7 @@ it.effect(
 			expect(saved).toHaveLength(0);
 			expect(yield* preferences.gameLanguagePreferences.readFx).toBe("cs");
 			expect(yield* preferences.gameOnboardingPreferences.readFx).toBe(true);
+			expect(yield* preferences.simpleModePreferences.readFx).toBe(true);
 			const sound = yield* preferences.soundPreferences.readFx;
 			Reflect.set(sound, "music", 99);
 			expect((yield* preferences.soundPreferences.readFx).music).toBe(37);
@@ -50,6 +52,7 @@ it.effect(
 						music: 37,
 					},
 					cheats: true,
+					simpleMode: true,
 					language: "cs",
 					cursorSize: 64,
 					tutorialSeen: true,
@@ -62,6 +65,7 @@ it.effect(
 			yield* preferences.gameLanguagePreferences.writeFx("cs");
 			yield* preferences.cursorSizePreferences.writeFx(64);
 			yield* preferences.gameOnboardingPreferences.writeFx(true);
+			yield* preferences.simpleModePreferences.writeFx(true);
 			yield* TestClock.adjust(1000);
 			expect(saved).toHaveLength(1);
 			expect(readFn).toHaveBeenCalledTimes(1);

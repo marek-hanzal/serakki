@@ -1,10 +1,11 @@
+import { GameMenuCheats } from "~/game-menu/ui/GameMenuCheats";
 // @vitest-environment jsdom
 import { RegistryContext } from "@effect/atom-react";
 import { Effect } from "effect";
 import * as AtomRegistry from "effect/reactivity/AtomRegistry";
 import { act, type PropsWithChildren, type ComponentProps } from "react";
 import { createRoot } from "react-dom/client";
-import { RouterProvider } from "@tanstack/react-router";
+import { Outlet, RouterProvider } from "@tanstack/react-router";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { applyCheatAvailabilityFx } from "~/application-settings/fx/applyCheatAvailabilityFx";
 import { GameEngineResourceFx } from "~/installed-game/service/GameEngineResourceFx";
@@ -20,7 +21,7 @@ import {
 	tearDownGameLoadRouteTest,
 } from "./GameLoadRouteLifecycle.test/fixture";
 
-// These resources do not own Cheats navigation; keep native routes and the complete controller live.
+// Keep the native package route and real card/controller; renderer resources are unrelated here.
 vi.mock("~/game-shell/ui/PlayableGameResources", () => ({
 	PlayableGameResources: ({ children }: PropsWithChildren) => children,
 }));
@@ -44,6 +45,7 @@ vi.mock("~/game-cheat/ui/Cheats", async (importOriginalFn) => {
 	};
 });
 const roots: Array<ReturnType<typeof createRoot>> = [];
+const restoreRoutes: Array<() => void> = [];
 beforeEach(() => {
 	setUpGameLoadRouteTest();
 	vi.useRealTimers();
@@ -52,15 +54,40 @@ afterEach(async () => {
 	await act(async () => {
 		for (const root of roots.splice(0)) root.unmount();
 	});
+	for (const restoreFn of restoreRoutes.splice(0)) restoreFn();
 	await tearDownGameLoadRouteTest();
 });
 
 const mountCheatsFn = async (game = createGame()) => {
 	latestModel = undefined;
 	createGameFxMock.mockReturnValue(Effect.succeed(game));
-	const f = createHarness(`/desktop/game/${packageId}/cheats`);
+	const f = createHarness(`/desktop/game/${packageId}/board`);
 	const resource = await f.rendererRuntime.runPromise(adoptTestGameEngineResourceFx(packageId));
 	f.rendererRuntime.runSync(applyCheatAvailabilityFx(true));
+	const scene = f.router.routesById["/desktop/game/$packageId/_scene"];
+	const board = f.router.routesById["/desktop/game/$packageId/_scene/board"];
+	const previousScene = scene.options.component,
+		previousBoard = board.options.component;
+	const closeFn = vi.fn(() => true);
+	scene.update({
+		component: Outlet,
+	});
+	board.update({
+		component: () => (
+			<GameMenuCheats
+				game={resource.game}
+				onCloseFn={closeFn}
+			/>
+		),
+	});
+	restoreRoutes.push(() => {
+		scene.update({
+			component: previousScene,
+		});
+		board.update({
+			component: previousBoard,
+		});
+	});
 	await f.router.load();
 	const container = document.createElement("div");
 	document.body.append(container);
@@ -73,21 +100,19 @@ const mountCheatsFn = async (game = createGame()) => {
 			</RegistryContext>,
 		),
 	);
-	expect(container.querySelector('[data-ui="CheatsPage"]')).not.toBeNull();
+	expect(container.querySelector('[data-ui="GameMenuCheats"]')).not.toBeNull();
 	return {
 		...f,
 		resource,
 		container,
 		model: readModelFn(),
+		closeFn,
 	};
 };
 
 it("keeps an accepted Settings departure when Cheats availability is revoked before its loader settles", async () => {
 	const f = await mountCheatsFn();
 	const { container, resource } = f;
-	const scene = f.router.routesById["/desktop/game/$packageId/_scene"];
-	const previousScene = scene.options.component;
-	scene.options.component = () => null;
 	const settings = f.router.routesById["/desktop/_launcher/settings/game"];
 	const previous = settings.options.beforeLoad;
 	const gate = Promise.withResolvers<void>();
@@ -104,7 +129,8 @@ it("keeps an accepted Settings departure when Cheats availability is revoked bef
 		expect(f.router.state.status).toBe("pending");
 		const navigating = vi.spyOn(f.router, "navigate");
 		await act(async () => f.rendererRuntime.runSync(applyCheatAvailabilityFx(false)));
-		expect(container.querySelector('[data-ui="CheatsPage"]')).toBeNull();
+		expect(container.querySelector('[data-ui="GameMenuCheats"]')).not.toBeNull();
+		expect(f.closeFn).not.toHaveBeenCalled();
 		expect(navigating).not.toHaveBeenCalled();
 		gate.resolve();
 		await act(async () => {
@@ -122,7 +148,6 @@ it("keeps an accepted Settings departure when Cheats availability is revoked bef
 		await act(async () => {
 			await departure;
 		});
-		scene.options.component = previousScene;
 	}
 });
 

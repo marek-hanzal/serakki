@@ -134,7 +134,7 @@ it("retires animated New Game publication and retains its successor across child
 		component: Probe,
 	});
 	const entryLocation = router.buildLocation({
-		to: "/my/game/$packageId/settings",
+		to: "/my/game/$packageId/board",
 		params: {
 			packageId: "~exact.game",
 		},
@@ -194,7 +194,7 @@ it("retires animated New Game publication and retains its successor across child
 		expect(router.state.location.pathname).toBe("/my/hub");
 		await act(async () => {
 			await router.navigate({
-				to: "/my/game/$packageId/settings",
+				to: "/my/game/$packageId/board",
 				params: {
 					packageId: "~exact.game",
 				},
@@ -206,9 +206,16 @@ it("retires animated New Game publication and retains its successor across child
 		expect(controller?.state.kind).toBe("confirm-new");
 		await act(async () => controller?.startFn(true));
 		expect(controller?.state.kind).toBe("welcome");
+		const acquisition = Promise.withResolvers<typeof retainedResource>();
+		probes.acquireFx.mockReturnValueOnce(Effect.promise(() => acquisition.promise));
+		let entering: Promise<void> | undefined;
 		await act(async () => {
-			const entering = controller?.enterFn();
+			entering = controller?.enterFn();
 			void controller?.enterFn();
+		});
+		expect(controller?.state.kind).toBe("welcome");
+		await act(async () => {
+			acquisition.resolve(retainedResource);
 			await entering;
 		});
 		expect(controller?.state).toEqual({
@@ -217,7 +224,7 @@ it("retires animated New Game publication and retains its successor across child
 		});
 		await act(async () => {
 			await router.navigate({
-				to: "/my/game/$packageId/cheats",
+				to: "/my/game/$packageId/board",
 				params: {
 					packageId: "~exact.game",
 				},

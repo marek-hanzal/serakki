@@ -7,15 +7,7 @@ import { useMemo, type MouseEvent, type ReactNode } from "react";
 import { useGamePreviewController } from "~/game-selector/ui/useGamePreviewController";
 import { AnimatePresence, motion } from "motion/react";
 import type { useGameDirectorySelectorActions } from "~/game-selector/ui/useGameDirectorySelectorActions";
-import {
-	FolderKanban,
-	FolderOpen,
-	FolderX,
-	LoaderCircle,
-	PackageOpen,
-	Play,
-	Trash2,
-} from "lucide-react";
+import { FolderKanban, FolderOpen, FolderX, PackageOpen, Play, Trash2 } from "lucide-react";
 
 import { readDataUiFn } from "~/ui/fn/readDataUiFn";
 import { formatVersionFn } from "~/game-version/fn/formatVersionFn";
@@ -173,7 +165,12 @@ const GamePreview = ({
 					{
 						status: "pending",
 					},
-					() => <LoaderCircle className="size-12 animate-spin text-accent" />,
+					() =>
+						kind === "project" ? (
+							<FolderKanban className="size-16 text-subtle/40" />
+						) : (
+							<PackageOpen className="size-16 text-subtle/40" />
+						),
 				)
 				.with(
 					{

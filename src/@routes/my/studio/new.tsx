@@ -13,7 +13,7 @@ export const Route = createFileRoute("/my/studio/new")({
 		],
 	}),
 	loader: ({ context, abortController }) =>
-		context.rendererRuntime.runPromise(loadProjectCatalogFx, {
+		context.rendererRuntime.runPromise(loadProjectCatalogFx(), {
 			signal: abortController.signal,
 		}),
 	component: lazyRouteComponent(

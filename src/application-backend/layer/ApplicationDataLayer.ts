@@ -1,3 +1,4 @@
+import { SimpleModePreferences } from "~/application-settings/service/SimpleModePreferences";
 import { GameLanguagePreferences } from "~/game-language/service/GameLanguagePreferences";
 import { GameOnboardingPreferences } from "~/game-onboarding/service/GameOnboardingPreferences";
 import { CursorSizePreferences } from "~/application-settings/service/CursorSizePreferences";
@@ -19,6 +20,7 @@ export const ApplicationDataLayer = (backend: ApplicationBackend) =>
 			Context.add(ProjectDataBackend, backend.projectBackend),
 			Context.add(AppearancePreferences, backend.appearancePreferences),
 			Context.add(CheatAvailabilityPreferences, backend.cheatPreferences),
+			Context.add(SimpleModePreferences, backend.simpleModePreferences),
 			Context.add(SoundPreferences, backend.soundPreferences),
 			Context.add(GameLanguagePreferences, backend.gameLanguagePreferences),
 			Context.add(GameOnboardingPreferences, backend.gameOnboardingPreferences),

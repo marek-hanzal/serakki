@@ -184,14 +184,16 @@ export const useGameEntryController = ({
 			Effect.gen(function* () {
 				if (owner.signal.aborted) return;
 				if (enter) {
-					yield* transitionGameEntryFx(() => {
-						if (owner.signal.aborted || ownerRef.current !== owner) return;
-						flushSync(() =>
-							setStateFn({
-								kind: "entering",
-							}),
-						);
-					});
+					// Practice must retire its live Board before installed acquisition; a static letter can stay.
+					if (state.page !== "letter")
+						yield* transitionGameEntryFx(() => {
+							if (owner.signal.aborted || ownerRef.current !== owner) return;
+							flushSync(() =>
+								setStateFn({
+									kind: "entering",
+								}),
+							);
+						});
 					if (owner.signal.aborted || ownerRef.current !== owner) return;
 					yield* Effect.promise(onEnterFn);
 				} else {

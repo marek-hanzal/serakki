@@ -84,7 +84,7 @@ it("keeps a resource-scoped draft without overwriting an external unlink", async
 	expect(fixture.fieldFn("edit")?.value).toBe("Local linked draft");
 	expect(fixture.host.querySelector('[data-ui="StudioNoteUnavailable"]')).not.toBeNull();
 	await fixture.clickNoteFn("Save");
-	const cancel = fixture.host.querySelector<HTMLButtonElement>(
+	const cancel = document.querySelector<HTMLButtonElement>(
 		'[data-ui="StudioDraftConflictDialog"] button',
 	);
 	if (cancel === null) throw new Error("Missing conflict confirmation.");
@@ -128,7 +128,7 @@ it("keeps the original save precondition when an external update leaves the same
 	expect(fixture.fieldFn("edit").value).toBe("Local draft");
 	expect(fixture.host.querySelector('[data-ui="StudioNoteUnavailable"]')).toBeNull();
 	await fixture.clickNoteFn("Save");
-	const cancel = fixture.host.querySelector<HTMLButtonElement>(
+	const cancel = document.querySelector<HTMLButtonElement>(
 		'[data-ui="StudioDraftConflictDialog"] button',
 	);
 	if (cancel === null) throw new Error("Missing conflict confirmation.");
@@ -182,7 +182,7 @@ it("saves a retained Notes draft after explicit confirmation of its fresh timest
 	await fixture.refreshFn();
 	await fixture.clickNoteFn("Save");
 	const save = Array.from(
-		fixture.host.querySelectorAll<HTMLButtonElement>(
+		document.querySelectorAll<HTMLButtonElement>(
 			'[data-ui="StudioDraftConflictDialog"] button',
 		),
 	).find((button) => button.textContent === "Save");

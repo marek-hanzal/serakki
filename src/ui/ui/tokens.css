@@ -119,7 +119,19 @@
 	--ak-canvas: var(--serakki-canvas);
 	--ak-surface: #151020;
 	--ak-surface-raised: #231730;
-	--ak-modal: var(--ak-surface);
+	--ak-modal: #1c1626;
+	--ak-modal-subtle: #a192ae;
+	--ak-modal-lighting:
+		radial-gradient(
+			ellipse at top left,
+			color-mix(in srgb, var(--ak-accent) 7%, transparent),
+			transparent 60%
+		),
+		linear-gradient(
+			155deg,
+			color-mix(in srgb, var(--ak-surface-raised) 80%, var(--ak-modal)),
+			var(--ak-modal) 70%
+		);
 	--ak-selection: #302139;
 	--ak-selection-hover: #3b2948;
 	--ak-studio-background: var(--ak-surface);

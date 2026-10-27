@@ -36,7 +36,7 @@ it("retires a pending placement when MCP shrinks a pristine Template and saves a
 		return cell;
 	};
 	await act(async () => cellFn(2).click());
-	expect(mounted.host.querySelector('[data-ui="StudioBoardItemPicker"]')).not.toBeNull();
+	expect(document.querySelector('[data-ui="StudioBoardItemPicker"]')).not.toBeNull();
 	await mounted.publishFn(
 		projectFn(2, [
 			{
@@ -45,7 +45,7 @@ it("retires a pending placement when MCP shrinks a pristine Template and saves a
 			},
 		]),
 	);
-	expect(mounted.host.querySelector('[data-ui="StudioBoardItemPicker"]')).toBeNull();
+	expect(document.querySelector('[data-ui="StudioBoardItemPicker"]')).toBeNull();
 	const saveFn = () => {
 		const save = mounted.host.querySelector<HTMLButtonElement>('[data-action="save changes"]');
 		if (save === null) throw new Error("Missing template Save.");
@@ -53,7 +53,7 @@ it("retires a pending placement when MCP shrinks a pristine Template and saves a
 	};
 	expect(saveFn().disabled).toBe(true);
 	await act(async () => cellFn(1).click());
-	const option = mounted.host.querySelector<HTMLButtonElement>('button[data-item-uid="water"]');
+	const option = document.querySelector<HTMLButtonElement>('button[data-item-uid="water"]');
 	if (option === null) throw new Error("Missing current item choice.");
 	await act(async () => option.click());
 	await act(async () => saveFn().click());

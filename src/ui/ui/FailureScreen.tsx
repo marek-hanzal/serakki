@@ -1,3 +1,4 @@
+import { Scrollable } from "~/ui/ui/Scrollable";
 import { CircleAlert } from "lucide-react";
 import type { ReactNode } from "react";
 import { readDataUiFn } from "~/ui/fn/readDataUiFn";
@@ -31,20 +32,22 @@ export const FailureScreen = ({
 		})}
 	>
 		<div
-			className="relative isolate grid size-full min-h-0 place-items-center overflow-y-auto bg-[var(--serakki-plum)] p-6 text-foreground before:pointer-events-none before:absolute before:inset-0 before:-z-1 before:bg-[radial-gradient(ellipse_at_25%_25%,var(--serakki-failure-glow),transparent_65%)]"
+			className="relative isolate size-full min-h-0 overflow-hidden bg-[var(--serakki-plum)] text-foreground before:pointer-events-none before:absolute before:inset-0 before:-z-1 before:bg-[radial-gradient(ellipse_at_25%_25%,var(--serakki-failure-glow),transparent_65%)]"
 			data-ui="FailureScreen"
 		>
-			<div className="w-full max-w-xl">
-				<Status
-					dataUi={panelDataUi}
-					icon={CircleAlert}
-					iconTone="muted"
-					size="large"
-					title={title}
-					description={description}
-					action={action}
-				/>
-			</div>
+			<Scrollable className="grid size-full place-items-center p-6">
+				<div className="w-full max-w-xl">
+					<Status
+						dataUi={panelDataUi}
+						icon={CircleAlert}
+						iconTone="muted"
+						size="large"
+						title={title}
+						description={description}
+						action={action}
+					/>
+				</div>
+			</Scrollable>
 		</div>
 	</div>
 );

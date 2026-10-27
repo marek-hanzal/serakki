@@ -7,6 +7,7 @@ import { SettingsLanguage } from "~/application-settings/ui/SettingsLanguage";
 import { SettingsCursorSize } from "~/application-settings/ui/SettingsCursorSize";
 import { useModelContext } from "~/application-settings/ui/useModelContext";
 import { readDataUiFn } from "~/ui/fn/readDataUiFn";
+import { readControlCursorSemanticFn } from "~/ui/fn/readControlCursorSemanticFn";
 import { Option } from "effect";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
 const WindowModeOptions: ReadonlyArray<{
@@ -33,6 +34,9 @@ export const SettingsGame = () => {
 
 	const model = useModelContext();
 	const tutorialSeen = Option.getOrUndefined(AsyncResult.value(model.tutorialSeen));
+	const tutorialBlocked =
+		model.blocked || !AsyncResult.isSuccess(model.tutorialSeen) || model.tutorialSeen.waiting;
+	const cursorIntent = model.status.kind === "pending" ? "progress" : undefined;
 	return (
 		<section
 			className="grid"
@@ -63,14 +67,19 @@ export const SettingsGame = () => {
 			<SettingsCursorSize />
 			<label
 				className="ak-list-row ak-list-row-interactive flex cursor-pointer items-center justify-between gap-4 px-4 py-3"
-				data-ui="SettingsTutorialSeen"
+				{...readDataUiFn({
+					dataUi: "SettingsTutorialSeen",
+					state: {
+						cursor: readControlCursorSemanticFn({
+							disabled: tutorialBlocked,
+							intent: model.tutorialSeen.waiting ? "progress" : cursorIntent,
+						}),
+					},
+				})}
 			>
 				<span className="grid gap-1">
 					<span className="text-sm font-semibold text-foreground">
 						{translate("Tutorial completed")}
-					</span>
-					<span className="text-xs text-muted">
-						{translate("Uncheck to show the tutorial when starting a new game.")}
 					</span>
 				</span>
 				<input
@@ -80,11 +89,7 @@ export const SettingsGame = () => {
 					}}
 					checked={tutorialSeen ?? false}
 					className="size-5 shrink-0 accent-accent"
-					disabled={
-						model.blocked ||
-						!AsyncResult.isSuccess(model.tutorialSeen) ||
-						model.tutorialSeen.waiting
-					}
+					disabled={tutorialBlocked}
 					onChange={(event) => model.setTutorialSeenFn(event.currentTarget.checked)}
 				/>
 			</label>
@@ -93,18 +98,20 @@ export const SettingsGame = () => {
 					{translate("Tutorial setting could not be loaded.")}
 				</p>
 			) : null}
-			{model.game === undefined ? null : (
-				<SettingsSimpleMode
-					game={model.game}
-					disabled={model.blocked}
-				/>
-			)}
+			<SettingsSimpleMode
+				game={model.game}
+				disabled={model.blocked}
+			/>
 			<label
 				className="ak-list-row ak-list-row-interactive flex cursor-pointer items-center justify-between gap-4 px-4 py-3 data-[ui-pending=true]:cursor-progress"
 				{...readDataUiFn({
 					dataUi: "SettingsCheatAvailability",
 					state: {
 						pending: model.blocked,
+						cursor: readControlCursorSemanticFn({
+							disabled: model.blocked,
+							intent: cursorIntent,
+						}),
 					},
 				})}
 			>

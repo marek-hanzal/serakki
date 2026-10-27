@@ -344,13 +344,13 @@ describe("project section form session", () => {
 			await act(async () => button.click());
 		};
 		await selectSlotFn("avatar-03");
-		expect(container.querySelector('[data-ui="StudioProjectAvatarPicker"]')).not.toBeNull();
-		const newImage = container.querySelector<HTMLButtonElement>(
+		expect(document.querySelector('[data-ui="StudioProjectAvatarPicker"]')).not.toBeNull();
+		const newImage = document.querySelector<HTMLButtonElement>(
 			'[data-ui="ItemSpotlightOption"][data-item-uid="avatar-four"]',
 		);
 		if (newImage === null) throw new Error("Missing Image picker option.");
 		await act(async () => newImage.click());
-		expect(container.querySelector('[data-ui="StudioProjectAvatarPicker"]')).toBeNull();
+		expect(document.querySelector('[data-ui="StudioProjectAvatarPicker"]')).toBeNull();
 		expect(session?.form.state.values.avatars["avatar-03"]).toBe("avatar-four");
 
 		expect(session?.form.state.values.avatars["avatar-01"]).toBe("");

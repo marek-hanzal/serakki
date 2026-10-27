@@ -1,3 +1,4 @@
+import { Scrollable } from "~/ui/ui/Scrollable";
 import { WandSparkles } from "lucide-react";
 import type { ReactNode } from "react";
 import { StudioFormError } from "~/authoring-session/ui/StudioFormError";
@@ -91,8 +92,9 @@ export const StudioVisualOverview = ({
 			packUrl,
 		});
 	return (
-		<section
-			className="mx-auto flex h-full min-h-0 w-11/12 min-w-0 flex-col gap-5 overflow-y-auto p-3"
+		<Scrollable
+			as="section"
+			className="mx-auto flex h-full min-h-0 w-11/12 min-w-0 flex-col gap-5 p-3"
 			data-ui={dataUi}
 		>
 			<StudioRootCard dataUi={detailsDataUi}>
@@ -134,6 +136,6 @@ export const StudioVisualOverview = ({
 				/>
 			</div>
 			{optimizeError === undefined ? null : <StudioFormError error={optimizeError} />}
-		</section>
+		</Scrollable>
 	);
 };

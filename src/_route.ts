@@ -96,7 +96,6 @@ import { Route as DesktopLauncherSettingsGameRouteImport } from "./@routes/deskt
 import { Route as DesktopLauncherSettingsSoundRouteImport } from "./@routes/desktop/_launcher/settings/sound"
 import { Route as DesktopActionLoadGamePackageIdRouteImport } from "./@routes/desktop/action/load-game/$packageId"
 import { Route as DesktopGamePackageIdSceneRouteImport } from "./@routes/desktop/game/$packageId/_scene"
-import { Route as DesktopGamePackageIdCheatsRouteImport } from "./@routes/desktop/game/$packageId/cheats"
 import { Route as DesktopStudioProjectIdIndexRouteImport } from "./@routes/desktop/studio/$projectId/index"
 import { Route as DesktopStudioProjectIdArtworkRouteImport } from "./@routes/desktop/studio/$projectId/artwork"
 import { Route as DesktopStudioProjectIdBoardRouteImport } from "./@routes/desktop/studio/$projectId/board"
@@ -114,8 +113,6 @@ import { Route as DesktopStudioProjectIdSfxRouteImport } from "./@routes/desktop
 import { Route as DesktopStudioProjectIdTemplatesRouteImport } from "./@routes/desktop/studio/$projectId/templates"
 import { Route as MyGamePackageIdIndexRouteImport } from "./@routes/my/game/$packageId/index"
 import { Route as MyGamePackageIdBoardRouteImport } from "./@routes/my/game/$packageId/board"
-import { Route as MyGamePackageIdCheatsRouteImport } from "./@routes/my/game/$packageId/cheats"
-import { Route as MyGamePackageIdSettingsRouteImport } from "./@routes/my/game/$packageId/settings"
 import { Route as MyMiniClaimIndexRouteImport } from "./@routes/my/mini/claim/index"
 import { Route as MyMiniClaimWelcomeRouteImport } from "./@routes/my/mini/claim/welcome"
 import { Route as MySerakkiClaimIndexRouteImport } from "./@routes/my/serakki/claim/index"
@@ -767,12 +764,6 @@ const DesktopGamePackageIdSceneRoute =
     id: "/_scene",
     getParentRoute: () => DesktopGamePackageIdRoute,
   } as any)
-const DesktopGamePackageIdCheatsRoute =
-  DesktopGamePackageIdCheatsRouteImport.update({
-    id: "/cheats",
-    path: "/cheats",
-    getParentRoute: () => DesktopGamePackageIdRoute,
-  } as any)
 const DesktopStudioProjectIdIndexRoute =
   DesktopStudioProjectIdIndexRouteImport.update({
     id: "/",
@@ -871,16 +862,6 @@ const MyGamePackageIdIndexRoute = MyGamePackageIdIndexRouteImport.update({
 const MyGamePackageIdBoardRoute = MyGamePackageIdBoardRouteImport.update({
   id: "/board",
   path: "/board",
-  getParentRoute: () => MyGamePackageIdRoute,
-} as any)
-const MyGamePackageIdCheatsRoute = MyGamePackageIdCheatsRouteImport.update({
-  id: "/cheats",
-  path: "/cheats",
-  getParentRoute: () => MyGamePackageIdRoute,
-} as any)
-const MyGamePackageIdSettingsRoute = MyGamePackageIdSettingsRouteImport.update({
-  id: "/settings",
-  path: "/settings",
   getParentRoute: () => MyGamePackageIdRoute,
 } as any)
 const MyMiniClaimIndexRoute = MyMiniClaimIndexRouteImport.update({
@@ -2187,7 +2168,6 @@ export interface FileRoutesByFullPath {
   "/desktop/settings/game": typeof DesktopLauncherSettingsGameRoute
   "/desktop/settings/sound": typeof DesktopLauncherSettingsSoundRoute
   "/desktop/action/load-game/$packageId": typeof DesktopActionLoadGamePackageIdRoute
-  "/desktop/game/$packageId/cheats": typeof DesktopGamePackageIdCheatsRoute
   "/desktop/studio/$projectId/artwork": typeof DesktopStudioProjectIdArtworkRouteWithChildren
   "/desktop/studio/$projectId/board": typeof DesktopStudioProjectIdBoardRouteWithChildren
   "/desktop/studio/$projectId/build": typeof DesktopStudioProjectIdBuildRoute
@@ -2203,8 +2183,6 @@ export interface FileRoutesByFullPath {
   "/desktop/studio/$projectId/sfx": typeof DesktopStudioProjectIdSfxRouteWithChildren
   "/desktop/studio/$projectId/templates": typeof DesktopStudioProjectIdTemplatesRouteWithChildren
   "/my/game/$packageId/board": typeof MyGamePackageIdBoardRoute
-  "/my/game/$packageId/cheats": typeof MyGamePackageIdCheatsRoute
-  "/my/game/$packageId/settings": typeof MyGamePackageIdSettingsRoute
   "/my/mini/claim/welcome": typeof MyMiniClaimWelcomeRoute
   "/my/serakki/claim/welcome": typeof MySerakkiClaimWelcomeRoute
   "/my/studio/$projectId/artwork": typeof MyStudioProjectIdArtworkRouteWithChildren
@@ -2486,14 +2464,11 @@ export interface FileRoutesByTo {
   "/desktop/settings/game": typeof DesktopLauncherSettingsGameRoute
   "/desktop/settings/sound": typeof DesktopLauncherSettingsSoundRoute
   "/desktop/action/load-game/$packageId": typeof DesktopActionLoadGamePackageIdRoute
-  "/desktop/game/$packageId/cheats": typeof DesktopGamePackageIdCheatsRoute
   "/desktop/studio/$projectId/build": typeof DesktopStudioProjectIdBuildRoute
   "/desktop/studio/$projectId/export": typeof DesktopStudioProjectIdExportRoute
   "/desktop/studio/$projectId/items": typeof DesktopStudioProjectIdItemsRouteWithChildren
   "/desktop/studio/$projectId/notes": typeof DesktopStudioProjectIdNotesRoute
   "/my/game/$packageId/board": typeof MyGamePackageIdBoardRoute
-  "/my/game/$packageId/cheats": typeof MyGamePackageIdCheatsRoute
-  "/my/game/$packageId/settings": typeof MyGamePackageIdSettingsRoute
   "/my/mini/claim/welcome": typeof MyMiniClaimWelcomeRoute
   "/my/serakki/claim/welcome": typeof MySerakkiClaimWelcomeRoute
   "/my/studio/$projectId/build": typeof MyStudioProjectIdBuildRoute
@@ -2755,7 +2730,6 @@ export interface FileRoutesById {
   "/desktop/_launcher/settings/sound": typeof DesktopLauncherSettingsSoundRoute
   "/desktop/action/load-game/$packageId": typeof DesktopActionLoadGamePackageIdRoute
   "/desktop/game/$packageId/_scene": typeof DesktopGamePackageIdSceneRouteWithChildren
-  "/desktop/game/$packageId/cheats": typeof DesktopGamePackageIdCheatsRoute
   "/desktop/studio/$projectId/artwork": typeof DesktopStudioProjectIdArtworkRouteWithChildren
   "/desktop/studio/$projectId/board": typeof DesktopStudioProjectIdBoardRouteWithChildren
   "/desktop/studio/$projectId/build": typeof DesktopStudioProjectIdBuildRoute
@@ -2771,8 +2745,6 @@ export interface FileRoutesById {
   "/desktop/studio/$projectId/sfx": typeof DesktopStudioProjectIdSfxRouteWithChildren
   "/desktop/studio/$projectId/templates": typeof DesktopStudioProjectIdTemplatesRouteWithChildren
   "/my/game/$packageId/board": typeof MyGamePackageIdBoardRoute
-  "/my/game/$packageId/cheats": typeof MyGamePackageIdCheatsRoute
-  "/my/game/$packageId/settings": typeof MyGamePackageIdSettingsRoute
   "/my/mini/claim/welcome": typeof MyMiniClaimWelcomeRoute
   "/my/serakki/claim/welcome": typeof MySerakkiClaimWelcomeRoute
   "/my/studio/$projectId/artwork": typeof MyStudioProjectIdArtworkRouteWithChildren
@@ -3068,7 +3040,6 @@ export interface FileRouteTypes {
     | "/desktop/settings/game"
     | "/desktop/settings/sound"
     | "/desktop/action/load-game/$packageId"
-    | "/desktop/game/$packageId/cheats"
     | "/desktop/studio/$projectId/artwork"
     | "/desktop/studio/$projectId/board"
     | "/desktop/studio/$projectId/build"
@@ -3084,8 +3055,6 @@ export interface FileRouteTypes {
     | "/desktop/studio/$projectId/sfx"
     | "/desktop/studio/$projectId/templates"
     | "/my/game/$packageId/board"
-    | "/my/game/$packageId/cheats"
-    | "/my/game/$packageId/settings"
     | "/my/mini/claim/welcome"
     | "/my/serakki/claim/welcome"
     | "/my/studio/$projectId/artwork"
@@ -3367,14 +3336,11 @@ export interface FileRouteTypes {
     | "/desktop/settings/game"
     | "/desktop/settings/sound"
     | "/desktop/action/load-game/$packageId"
-    | "/desktop/game/$packageId/cheats"
     | "/desktop/studio/$projectId/build"
     | "/desktop/studio/$projectId/export"
     | "/desktop/studio/$projectId/items"
     | "/desktop/studio/$projectId/notes"
     | "/my/game/$packageId/board"
-    | "/my/game/$packageId/cheats"
-    | "/my/game/$packageId/settings"
     | "/my/mini/claim/welcome"
     | "/my/serakki/claim/welcome"
     | "/my/studio/$projectId/build"
@@ -3635,7 +3601,6 @@ export interface FileRouteTypes {
     | "/desktop/_launcher/settings/sound"
     | "/desktop/action/load-game/$packageId"
     | "/desktop/game/$packageId/_scene"
-    | "/desktop/game/$packageId/cheats"
     | "/desktop/studio/$projectId/artwork"
     | "/desktop/studio/$projectId/board"
     | "/desktop/studio/$projectId/build"
@@ -3651,8 +3616,6 @@ export interface FileRouteTypes {
     | "/desktop/studio/$projectId/sfx"
     | "/desktop/studio/$projectId/templates"
     | "/my/game/$packageId/board"
-    | "/my/game/$packageId/cheats"
-    | "/my/game/$packageId/settings"
     | "/my/mini/claim/welcome"
     | "/my/serakki/claim/welcome"
     | "/my/studio/$projectId/artwork"
@@ -4508,13 +4471,6 @@ declare module "@tanstack/react-router" {
       preLoaderRoute: typeof DesktopGamePackageIdSceneRouteImport
       parentRoute: typeof DesktopGamePackageIdRoute
     }
-    "/desktop/game/$packageId/cheats": {
-      id: "/desktop/game/$packageId/cheats"
-      path: "/cheats"
-      fullPath: "/desktop/game/$packageId/cheats"
-      preLoaderRoute: typeof DesktopGamePackageIdCheatsRouteImport
-      parentRoute: typeof DesktopGamePackageIdRoute
-    }
     "/desktop/studio/$projectId/": {
       id: "/desktop/studio/$projectId/"
       path: "/"
@@ -4632,20 +4588,6 @@ declare module "@tanstack/react-router" {
       path: "/board"
       fullPath: "/my/game/$packageId/board"
       preLoaderRoute: typeof MyGamePackageIdBoardRouteImport
-      parentRoute: typeof MyGamePackageIdRoute
-    }
-    "/my/game/$packageId/cheats": {
-      id: "/my/game/$packageId/cheats"
-      path: "/cheats"
-      fullPath: "/my/game/$packageId/cheats"
-      preLoaderRoute: typeof MyGamePackageIdCheatsRouteImport
-      parentRoute: typeof MyGamePackageIdRoute
-    }
-    "/my/game/$packageId/settings": {
-      id: "/my/game/$packageId/settings"
-      path: "/settings"
-      fullPath: "/my/game/$packageId/settings"
-      preLoaderRoute: typeof MyGamePackageIdSettingsRouteImport
       parentRoute: typeof MyGamePackageIdRoute
     }
     "/my/mini/claim/": {
@@ -6663,7 +6605,6 @@ const DesktopGamePackageIdSceneRouteWithChildren =
 
 interface DesktopGamePackageIdRouteChildren {
   DesktopGamePackageIdSceneRoute: typeof DesktopGamePackageIdSceneRouteWithChildren
-  DesktopGamePackageIdCheatsRoute: typeof DesktopGamePackageIdCheatsRoute
   DesktopGamePackageIdActionExitRoute: typeof DesktopGamePackageIdActionExitRoute
   DesktopGamePackageIdActionLeaveRoute: typeof DesktopGamePackageIdActionLeaveRoute
   DesktopGamePackageIdActionLoadRoute: typeof DesktopGamePackageIdActionLoadRoute
@@ -6672,7 +6613,6 @@ interface DesktopGamePackageIdRouteChildren {
 
 const DesktopGamePackageIdRouteChildren: DesktopGamePackageIdRouteChildren = {
   DesktopGamePackageIdSceneRoute: DesktopGamePackageIdSceneRouteWithChildren,
-  DesktopGamePackageIdCheatsRoute: DesktopGamePackageIdCheatsRoute,
   DesktopGamePackageIdActionExitRoute: DesktopGamePackageIdActionExitRoute,
   DesktopGamePackageIdActionLeaveRoute: DesktopGamePackageIdActionLeaveRoute,
   DesktopGamePackageIdActionLoadRoute: DesktopGamePackageIdActionLoadRoute,
@@ -7225,15 +7165,11 @@ const MyStudioRouteWithChildren = MyStudioRoute._addFileChildren(
 
 interface MyGamePackageIdRouteChildren {
   MyGamePackageIdBoardRoute: typeof MyGamePackageIdBoardRoute
-  MyGamePackageIdCheatsRoute: typeof MyGamePackageIdCheatsRoute
-  MyGamePackageIdSettingsRoute: typeof MyGamePackageIdSettingsRoute
   MyGamePackageIdIndexRoute: typeof MyGamePackageIdIndexRoute
 }
 
 const MyGamePackageIdRouteChildren: MyGamePackageIdRouteChildren = {
   MyGamePackageIdBoardRoute: MyGamePackageIdBoardRoute,
-  MyGamePackageIdCheatsRoute: MyGamePackageIdCheatsRoute,
-  MyGamePackageIdSettingsRoute: MyGamePackageIdSettingsRoute,
   MyGamePackageIdIndexRoute: MyGamePackageIdIndexRoute,
 }
 

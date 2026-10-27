@@ -73,7 +73,9 @@ describe("StartupSplash", () => {
 		expect(caughtFn.mock.calls[0][0]).toEqual(cause);
 	});
 
-	it("withholds route entry until the actual startup bootstrap settles", async () => {
+	it("warms Main Menu under the splash and retains it until bootstrap and slow target loading settle", async () => {
+		const menu = Promise.withResolvers<void>();
+		const menuLoadFn = vi.fn(() => menu.promise);
 		let resolveBootstrapFn!: (result: typeof readyResult) => void;
 		const bootstrap = new Promise<typeof readyResult>((resolve) => {
 			resolveBootstrapFn = resolve;
@@ -82,6 +84,8 @@ describe("StartupSplash", () => {
 			renderStartupSplashFx({
 				bootstrapFx: Effect.promise(() => bootstrap),
 				catalog,
+				visualReady: true,
+				beforeMainMenuLoadFn: menuLoadFn,
 			}),
 		);
 		roots.push(harness.root);
@@ -91,8 +95,15 @@ describe("StartupSplash", () => {
 		await act(async () => vi.advanceTimersByTime(10_000));
 		expect(harness.router.state.location.pathname).toBe("/desktop");
 
+		expect(menuLoadFn).not.toHaveBeenCalled();
 		await act(async () => resolveBootstrapFn(readyResult));
+		await vi.waitFor(() => expect(menuLoadFn).toHaveBeenCalledOnce());
+		expect(harness.container.querySelector('[data-ui="StartupSplash"]')).not.toBeNull();
 		await act(async () => vi.advanceTimersByTime(10_000));
+		expect(harness.container.querySelector('[data-ui="StartupSplash"]')).not.toBeNull();
+		expect(harness.container.querySelector('[data-ui="LoadingScreen"]')).toBeNull();
+		expect(harness.container.textContent).not.toContain("Main menu route");
+		await act(async () => menu.resolve());
 		await vi.waitFor(() =>
 			expect(harness.router.state.location.pathname).toBe("/desktop/main-menu"),
 		);

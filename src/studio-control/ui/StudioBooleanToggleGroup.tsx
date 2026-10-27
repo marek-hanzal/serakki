@@ -1,3 +1,4 @@
+import { Scrollable } from "~/ui/ui/Scrollable";
 import { ChevronDown, Info } from "lucide-react";
 import { cloneElement, type ReactNode } from "react";
 
@@ -23,7 +24,8 @@ export const StudioBooleanToggleGroup = ({
 }: {
 	readonly options: ReadonlyArray<StudioBooleanToggleGroupOption>;
 }) => (
-	<div
+	<Scrollable
+		axis="horizontal"
 		className={`${segmentedControlClassName.frame} inline-flex w-fit max-w-full self-start ${segmentedControlClassName.frameSize.default}`}
 		{...readDataUiFn({
 			dataUi: "StudioBooleanToggleGroup",
@@ -77,5 +79,5 @@ export const StudioBooleanToggleGroup = ({
 				/>
 			);
 		})}
-	</div>
+	</Scrollable>
 );

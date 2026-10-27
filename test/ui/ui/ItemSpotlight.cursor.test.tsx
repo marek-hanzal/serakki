@@ -50,15 +50,17 @@ const mountFn = async () => {
 		host.remove();
 	});
 	await act(async () => renderFn());
-	const input = host.querySelector("input");
+	const surface = document.querySelector<HTMLElement>('[data-ui="CursorSpotlight"]');
+	if (surface === null) throw new Error("Missing Spotlight portal.");
+	const input = surface.querySelector("input");
 	if (input === null) throw new Error("Missing Spotlight input.");
 	return {
-		host,
+		host: surface,
 		input,
 		renderFn,
 		onSelectFn,
 		selectedFn: () =>
-			host
+			surface
 				.querySelector('[data-ui="ItemSpotlightOption"][data-ui-selected="true"]')
 				?.getAttribute("data-item-uid"),
 		keyFn: (key: string) =>

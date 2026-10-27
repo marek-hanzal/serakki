@@ -23,8 +23,7 @@ import { createTestStudioProjectHostFx } from "~test/support/fx/createTestStudio
 import { ProjectRepository } from "~/project-authoring/service/ProjectRepository";
 import { UnavailableStudioProjectRepository } from "~test/support/createTestRendererRuntime";
 import * as AtomRegistry from "effect/reactivity/AtomRegistry";
-import * as Atom from "effect/reactivity/Atom";
-import { ProjectCatalogAtom } from "~/project-authoring/atom/ProjectCatalogAtom";
+import { loadProjectCatalogFx } from "~/project-authoring/fx/loadProjectCatalogFx";
 import { RendererCommandRuntime } from "~/application-runtime/atom/RendererCommandRuntime";
 import * as Reactivity from "effect/reactivity/Reactivity";
 
@@ -176,15 +175,8 @@ export const renderGameDirectorySelector = async ({
 		path: "/desktop/games",
 		loader: () =>
 			Effect.runPromise(
-				Effect.gen(function* () {
-					yield* Atom.set(ProjectCatalogAtom, {
-						action: "refresh",
-					});
-					yield* Effect.exit(
-						Atom.getResult(ProjectCatalogAtom, {
-							suspendOnWaiting: true,
-						}),
-					);
+				loadProjectCatalogFx({
+					refresh: false,
 				}).pipe(Effect.provideService(AtomRegistry.AtomRegistry, registry)),
 			),
 		component: () =>

@@ -1,3 +1,4 @@
+import { Scrollable } from "~/ui/ui/Scrollable";
 import { Markdown } from "~/ui/ui/Markdown";
 import { createClientOnlyFn } from "@tanstack/react-start";
 import { AnimatePresence, motion } from "motion/react";
@@ -131,8 +132,9 @@ const StudioBuildContent = () => {
 				/>
 			}
 		>
-			<section
-				className="group/build relative flex h-full min-h-0 flex-col gap-3 overflow-y-auto p-3"
+			<Scrollable
+				as="section"
+				className="group/build relative flex h-full min-h-0 flex-col gap-3 p-3"
 				{...readDataUiFn({
 					dataUi: "StudioBuild",
 					state: {
@@ -221,7 +223,7 @@ const StudioBuildContent = () => {
 					onCancelFn={controller.cancelSaveFn}
 					onCloseFn={controller.closeSaveFn}
 				/>
-			</section>
+			</Scrollable>
 		</StudioSectionPage>
 	);
 };

@@ -82,7 +82,7 @@ it("confirms the Workshop's exact project and keeps its accepted deletion final 
 	]);
 	const deletion = Promise.withResolvers<void>();
 	const buttonFn = (action: string) => {
-		const button = fixture.container.querySelector(`[data-action="${action}"]`);
+		const button = document.querySelector(`[data-action="${action}"]`);
 		if (!(button instanceof HTMLButtonElement)) throw new Error(`Missing ${action}.`);
 		return button;
 	};
@@ -93,7 +93,7 @@ it("confirms the Workshop's exact project and keeps its accepted deletion final 
 		expect(fixture.router.state.location.pathname).toBe("/my/studio/home");
 		expect(fixture.deletes).not.toHaveBeenCalled();
 		expect(
-			fixture.container.querySelector('[data-ui="StudioProjectDeleteDialog"]')?.textContent,
+			document.querySelector('[data-ui="StudioProjectDeleteDialog"]')?.textContent,
 		).toContain("remove");
 		await act(async () => buttonFn("cancel project deletion").click());
 		expect(fixture.deletes).not.toHaveBeenCalled();
@@ -114,9 +114,7 @@ it("confirms the Workshop's exact project and keeps its accepted deletion final 
 
 		await act(async () => deletion.resolve());
 		await vi.waitFor(() =>
-			expect(
-				fixture.container.querySelector('[data-ui="StudioProjectDeleteDialog"]'),
-			).toBeNull(),
+			expect(document.querySelector('[data-ui="StudioProjectDeleteDialog"]')).toBeNull(),
 		);
 		expect(await Effect.runPromise(fixture.memory.readProjectFx("remove"))).toBeNull();
 		expect(await Effect.runPromise(fixture.memory.readProjectFx("keep"))).not.toBeNull();
@@ -193,7 +191,7 @@ it("pins Workshop downloads to the clicked catalog receipt and retires stale pic
 		expect(request.directory).toBe(directory);
 		expect(request.isCurrentFn()).toBe(true);
 		expect(downloadFn().disabled).toBe(true);
-		expect(fixture.container.querySelector('[data-ui="DirectorySaveProgress"]')).not.toBeNull();
+		expect(document.querySelector('[data-ui="DirectorySaveProgress"]')).not.toBeNull();
 		await act(async () =>
 			fixture.router.navigate({
 				to: "/my/hub",
@@ -210,7 +208,7 @@ it("pins Workshop downloads to the clicked catalog receipt and retires stale pic
 				files: 2,
 			});
 		});
-		expect(fixture.container.querySelector('[data-ui="DirectorySaveSuccess"]')).toBeNull();
+		expect(document.querySelector('[data-ui="DirectorySaveSuccess"]')).toBeNull();
 		expect(fixture.router.state.location.pathname).toBe("/my/hub");
 		expect(fixture.creates).not.toHaveBeenCalled();
 		expect(fixture.deletes).not.toHaveBeenCalled();

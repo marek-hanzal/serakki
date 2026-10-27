@@ -290,7 +290,7 @@ it.each([
 		routeId: "/my/serakki/home",
 	},
 	{
-		pathname: "/my/game/cloud-game/settings",
+		pathname: "/my/game/cloud-game/board",
 		routeId: "/my/game/$packageId",
 	},
 	{

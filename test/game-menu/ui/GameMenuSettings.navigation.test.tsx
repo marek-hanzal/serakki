@@ -1,3 +1,4 @@
+import { SimpleModePreferences } from "~/application-settings/service/SimpleModePreferences";
 // @vitest-environment jsdom
 import { RegistryContext, scheduleTask } from "@effect/atom-react";
 import {
@@ -10,7 +11,6 @@ import {
 } from "@tanstack/react-router";
 import { Effect, Layer } from "effect";
 import * as AtomRegistry from "effect/reactivity/AtomRegistry";
-import * as Atom from "effect/reactivity/Atom";
 import { act, type ComponentProps } from "react";
 import { createRoot } from "react-dom/client";
 import { afterAll, afterEach, beforeAll, expect, it, vi } from "vitest";
@@ -23,18 +23,18 @@ import { SettingsCommandAtom } from "~/application-settings/atom/SettingsCommand
 import { SoundSettingsAtom } from "~/application-settings/atom/SoundSettingsAtom";
 import { GameLanguagePreferences } from "~/game-language/service/GameLanguagePreferences";
 import { GameLanguageAtom } from "~/game-language/atom/GameLanguageAtom";
-import { HostedGamePreferences } from "~/cloud-game/ui/HostedGamePreferences";
+import { GameMenuSettings } from "~/game-menu/ui/GameMenuSettings";
+import { makeResource } from "~test/installed-game/service/GameEngineResourceFx.test/fixture";
+import { GameOnboardingPreferences } from "~/game-onboarding/service/GameOnboardingPreferences";
+import { CursorSizePreferences } from "~/application-settings/service/CursorSizePreferences";
+
+vi.mock("motion/react", async () => import("~test/ui/support/motionReactMock"));
 import type { useSettingsModel } from "~/application-settings/ui/useSettingsModel";
 
-vi.mock("~/game-presentation/ui/useGameEngine", () => ({
-	useGameEngine: () => gameIdentity,
-}));
 const gameIdentity = {
-	committedTransitionAtom: Atom.make({
-		runtime: {
-			simpleMode: false,
-		},
-	}),
+	...makeResource({
+		packageId: "exact.package",
+	}).game,
 	runFx: vi.fn(() => Effect.die("Navigation must not change Simple mode.")),
 };
 let model: useSettingsModel.Output | undefined;
@@ -60,6 +60,18 @@ beforeAll(() =>
 	Effect.runPromise(
 		RendererRuntime.installFx(
 			Layer.mergeAll(
+				Layer.succeed(SimpleModePreferences, {
+					readFx: Effect.succeed(false),
+					writeFx: () => Effect.void,
+				}),
+				Layer.succeed(GameOnboardingPreferences, {
+					readFx: Effect.succeed(true),
+					writeFx: () => Effect.void,
+				}),
+				Layer.succeed(CursorSizePreferences, {
+					readFx: Effect.succeed(48),
+					writeFx: () => Effect.void,
+				}),
 				Layer.succeed(GameLanguagePreferences, {
 					readFx: Effect.succeed("en" as const),
 					writeFx: (language) => Effect.suspend(() => languageWriteFn(language)),
@@ -103,15 +115,18 @@ const renderSettingsFn = async () => {
 		path: "/my/game/$packageId",
 		component: Outlet,
 	});
-	const settingsRoute = createRoute({
-		getParentRoute: () => gameRoute,
-		path: "/settings",
-		component: HostedGamePreferences,
-	});
+	const closeFn = vi.fn(() => true);
 	const boardRoute = createRoute({
 		getParentRoute: () => gameRoute,
 		path: "/board",
-		component: () => <div data-ui="Board" />,
+		component: () => (
+			<div data-ui="Board">
+				<GameMenuSettings
+					game={gameIdentity}
+					onCloseFn={closeFn}
+				/>
+			</div>
+		),
 	});
 	const awayRoute = createRoute({
 		getParentRoute: () => rootRoute,
@@ -122,14 +137,13 @@ const renderSettingsFn = async () => {
 	const router = createRouter({
 		routeTree: rootRoute.addChildren([
 			gameRoute.addChildren([
-				settingsRoute,
 				boardRoute,
 			]),
 			awayRoute,
 		]),
 		history: createMemoryHistory({
 			initialEntries: [
-				"/my/game/exact.package/settings",
+				"/my/game/exact.package/board",
 			],
 		}),
 		defaultPendingMs: 60000,
@@ -154,6 +168,7 @@ const renderSettingsFn = async () => {
 	});
 	return {
 		registry,
+		closeFn,
 		router,
 		container,
 		gate,
@@ -193,6 +208,7 @@ it.each([
 			else window.dispatchEvent(escape);
 		});
 		expect(f.commitFn).toHaveBeenCalledTimes(calls);
+		expect(f.closeFn).not.toHaveBeenCalled();
 		expect(escape.defaultPrevented).toBe(false);
 		expect(f.registry.get(SettingsCommandAtom)).toEqual({
 			kind: "idle",
@@ -206,14 +222,34 @@ it.each([
 	expect(f.router.state.resolvedLocation?.pathname).toBe("/my/mini/home");
 });
 
-it("refuses sound, language and Cheat tools input and retained callbacks while another navigation waits", async () => {
+it("writes browser preferences without native services and rejects retained input during another navigation", async () => {
 	const f = await renderSettingsFn();
 	const retained = readModelFn();
+	expect(Reflect.get(window, "serakki")).toBeUndefined();
+	expect(retained.selectWindowModeFn).toBeUndefined();
+	expect(f.container.querySelector('[data-action="open dev settings"]')).toBeNull();
+	const location = f.router.state.location.href;
+	const board = f.container.querySelector('[data-ui="Board"]');
+	await act(async () => {
+		retained.setSoundVolumeFn("master", 35);
+		retained.setGameLanguageFn("cs");
+	});
+	await vi.waitFor(() => {
+		expect(soundWriteFn).toHaveBeenCalledWith("master", 35);
+		expect(languageWriteFn).toHaveBeenCalledWith("cs");
+	});
+	expect(f.registry.get(GameLanguageAtom)).toBe("cs");
+	expect(f.router.state.location.href).toBe(location);
+	expect(f.container.querySelector('[data-ui="Board"]')).toBe(board);
+	await act(async () => readModelFn().goBackFn());
+	await vi.waitFor(() => expect(f.closeFn).toHaveBeenCalledOnce());
+	expect(f.router.state.location.href).toBe(location);
+	soundWriteFn.mockClear();
+	languageWriteFn.mockClear();
 	const before = f.registry.get(SoundSettingsAtom);
 	const languageBefore = f.registry.get(GameLanguageAtom);
 	const departure = await f.departFn();
 	try {
-		const fieldset = f.container.querySelector<HTMLFieldSetElement>("fieldset");
 		const cheat = f.container.querySelector<HTMLInputElement>(
 			'[data-ui="SettingsCheatAvailability"] input',
 		);
@@ -223,10 +259,9 @@ it("refuses sound, language and Cheat tools input and retained callbacks while a
 		const language = f.container.querySelector<HTMLButtonElement>(
 			'[data-action="choose language"]',
 		);
-		const back = f.container.querySelector<HTMLButtonElement>('[data-action="return to game"]');
-		if (!fieldset || !cheat || !simpleMode || !language || !back)
+		const back = f.container.querySelector<HTMLButtonElement>('[data-action="go back"]');
+		if (!cheat || !simpleMode || !language || !back)
 			throw new Error("Expected retained Settings controls.");
-		expect(fieldset.disabled).toBe(true);
 		expect(cheat.disabled).toBe(true);
 		expect(simpleMode.disabled).toBe(true);
 		expect(language.disabled).toBe(true);

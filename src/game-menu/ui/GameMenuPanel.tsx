@@ -1,0 +1,53 @@
+import type { PropsWithChildren } from "react";
+import { motion } from "motion/react";
+
+import { MenuStyle } from "~/ui/constant/MenuStyle";
+import { hasModifierKeyFn } from "~/ui/fn/hasModifierKeyFn";
+import { useOverlayFocus } from "~/ui/ui/useOverlayFocus";
+
+/** Settings and Cheats cover the retained menu with the same modal input boundary. */
+export const GameMenuPanel = ({
+	children,
+	onCloseFn,
+	dataUi,
+}: PropsWithChildren<{
+	readonly onCloseFn: () => void;
+	readonly dataUi: string;
+}>) => {
+	const focus = useOverlayFocus({
+		onCloseFn,
+	});
+	return (
+		<div
+			ref={focus.overlayRef}
+			tabIndex={-1}
+			onKeyDown={(event) => {
+				if ((event.key === "F5" || event.key === "F9") && !hasModifierKeyFn(event))
+					event.preventDefault();
+				focus.onKeyDownFn(event);
+			}}
+			className="absolute inset-0 z-10 flex items-center justify-end overflow-hidden p-[var(--ak-viewport-padding)] outline-none"
+			data-ui={dataUi}
+			data-ui-overlay-layer="modal"
+		>
+			<motion.div
+				className={`${MenuStyle.panel} h-[min(36rem,100%)] max-h-full w-full max-w-lg overflow-hidden`}
+				initial={{
+					opacity: 0,
+					x: 12,
+					scale: 0.985,
+				}}
+				animate={{
+					opacity: 1,
+					x: 0,
+					scale: 1,
+				}}
+				transition={{
+					duration: 0.18,
+				}}
+			>
+				{children}
+			</motion.div>
+		</div>
+	);
+};

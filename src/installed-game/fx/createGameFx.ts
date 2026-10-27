@@ -1,3 +1,5 @@
+import { setSimpleModeFx } from "~/game-runtime/fx/setSimpleModeFx";
+import { SimpleModePreferences } from "~/application-settings/service/SimpleModePreferences";
 import { createGameMediaUrlsFx } from "~/game-catalog/fx/createGameMediaUrlsFx";
 import { GameDirectoryStorage } from "~/game-catalog/service/GameDirectoryStorage";
 import type { MediaUrl } from "~/resource-delivery/type/MediaUrl";
@@ -110,6 +112,8 @@ export const createGameFx = Effect.fn("createGameFx")(function* ({
 					const liveResourceUrls = resourceUrls;
 					if (state === undefined) {
 						// A restored save is already started; only a new state receives the initial command.
+						const simpleMode = yield* (yield* SimpleModePreferences).readFx;
+						yield* session.runFx(setSimpleModeFx(simpleMode));
 						yield* session.runFx(startFx());
 					}
 

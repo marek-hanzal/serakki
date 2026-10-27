@@ -1,3 +1,4 @@
+import { SimpleModePreferences } from "~/application-settings/service/SimpleModePreferences";
 import { Clock, Effect } from "effect";
 import { createGameFx } from "~/installed-game/fx/createGameFx";
 import type { InstalledGameFactory } from "~/installed-game/service/InstalledGameFactory";
@@ -14,6 +15,7 @@ export const createInstalledGameFactoryFx = Effect.fn("createInstalledGameFactor
 ) {
 	const directoryStorage = yield* GameDirectoryStorage;
 	const saveStorage = yield* GameSaveStorage;
+	const simpleModePreferences = yield* SimpleModePreferences;
 	const clock = yield* Clock.Clock;
 	const identityFx = yield* RuntimeIdentityFx;
 	const tickClockFx = yield* TickClockFx;
@@ -27,6 +29,7 @@ export const createInstalledGameFactoryFx = Effect.fn("createInstalledGameFactor
 			}).pipe(
 				Effect.provideService(GameDirectoryStorage, directoryStorage),
 				Effect.provideService(GameSaveStorage, saveStorage),
+				Effect.provideService(SimpleModePreferences, simpleModePreferences),
 				Effect.provideService(Clock.Clock, clock),
 				Effect.provideService(RuntimeIdentityFx, identityFx),
 				Effect.provideService(TickClockFx, tickClockFx),

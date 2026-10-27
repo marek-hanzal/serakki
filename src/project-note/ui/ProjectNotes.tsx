@@ -1,3 +1,4 @@
+import { Scrollable } from "~/ui/ui/Scrollable";
 import { StudioDraftConflictDialog } from "~/authoring-session/ui/StudioDraftConflictDialog";
 import { match, P } from "ts-pattern";
 import { StudioRootCard } from "~/authoring-shell/ui/StudioRootCard";
@@ -62,12 +63,13 @@ export const ProjectNotes = (props: ProjectNotesProps) => {
 	const controller = useNotesController(props);
 	return (
 		<div
-			className="flex h-full min-h-0 min-w-0 flex-col gap-6 overflow-y-auto p-3 lg:grid lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] lg:grid-rows-[minmax(0,1fr)] lg:overflow-hidden"
+			className="flex h-full min-h-0 min-w-0 flex-col gap-6 overflow-hidden p-3 lg:grid lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] lg:grid-rows-[minmax(0,1fr)]"
 			data-ui="StudioNotes"
 		>
 			<StudioDraftConflictDialog confirmation={controller.confirmation} />
-			<section
-				className="relative grid min-h-0 min-w-0 shrink-0 content-start gap-8 lg:overflow-y-auto lg:overscroll-contain"
+			<Scrollable
+				as="section"
+				className="relative grid shrink-0 content-start gap-8"
 				data-ui="StudioNotesList"
 			>
 				{controller.scopeUnavailable ? <StudioDraftUnavailableNotice /> : null}
@@ -274,9 +276,9 @@ export const ProjectNotes = (props: ProjectNotesProps) => {
 							)}
 						</AnimatePresence>
 					))}
-			</section>
-			<div
-				className="min-h-0 min-w-0 shrink-0 space-y-3 lg:overflow-y-auto lg:overscroll-contain"
+			</Scrollable>
+			<Scrollable
+				className="shrink-0 space-y-3"
 				data-ui="StudioNotesComposer"
 			>
 				{controller.error === undefined ? null : (
@@ -304,7 +306,7 @@ export const ProjectNotes = (props: ProjectNotesProps) => {
 						onSaveFn={controller.createFn}
 					/>
 				</StudioRootCard>
-			</div>
+			</Scrollable>
 		</div>
 	);
 };

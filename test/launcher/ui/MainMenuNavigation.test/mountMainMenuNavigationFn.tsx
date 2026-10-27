@@ -157,7 +157,8 @@ export const mountMainMenuNavigationFn = async ({
 	const games = createRoute({
 		getParentRoute: () => launcher,
 		path: "games",
-		beforeLoad: beforeLoadFn,
+		// This gate models a departure; rendering the catalog link only preloads its route.
+		beforeLoad: ({ preload }) => (preload ? undefined : beforeLoadFn()),
 		component: () => <div data-ui="OtherPage" />,
 	});
 	const game = createRoute({

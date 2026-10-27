@@ -108,7 +108,7 @@ export async function mountStudioFn(path = "/my/studio/new", projectIds: readonl
 	const parent = createRootRoute();
 	const loadFn = () =>
 		Effect.runPromise(
-			loadProjectCatalogFx.pipe(Effect.provideService(AtomRegistry.AtomRegistry, registry)),
+			loadProjectCatalogFx().pipe(Effect.provideService(AtomRegistry.AtomRegistry, registry)),
 		);
 	const home = createRoute({
 		getParentRoute: () => parent,

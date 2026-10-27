@@ -1,3 +1,4 @@
+import { Scrollable } from "~/ui/ui/Scrollable";
 import { ModalStyle } from "~/ui/constant/ModalStyle";
 import type { ReactNode } from "react";
 
@@ -88,9 +89,9 @@ const StudioPageHelpDialog = ({
 						<X className="size-5" />
 					</LinkButton>
 				</div>
-				<div className="mt-4 grid min-h-0 gap-3 overflow-y-auto pr-1 text-sm leading-6 text-muted">
+				<Scrollable className="mt-4 grid min-h-0 gap-3 pr-1 text-sm leading-6 text-muted">
 					{content}
-				</div>
+				</Scrollable>
 			</motion.div>
 		</motion.div>
 	);

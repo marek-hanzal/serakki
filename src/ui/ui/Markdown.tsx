@@ -1,3 +1,4 @@
+import { Scrollable } from "~/ui/ui/Scrollable";
 import type { ComponentProps } from "react";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
@@ -56,9 +57,12 @@ export const Markdown = ({
 					<blockquote className="border-l-2 border-line-strong pl-3">{quote}</blockquote>
 				),
 				table: ({ children: rows }) => (
-					<div className="min-w-0 max-w-full overflow-x-auto rounded-md border border-line">
+					<Scrollable
+						axis="horizontal"
+						className="min-w-0 max-w-full rounded-md border border-line"
+					>
 						<table className="w-max min-w-full border-collapse text-left">{rows}</table>
-					</div>
+					</Scrollable>
 				),
 				th: ({ children: heading }) => (
 					<th className="border-b border-line px-3 py-2 font-semibold text-foreground whitespace-nowrap">

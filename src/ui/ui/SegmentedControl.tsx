@@ -1,3 +1,4 @@
+import { Scrollable } from "~/ui/ui/Scrollable";
 import { ChevronDown, Info } from "lucide-react";
 import { cloneElement, type ReactNode } from "react";
 
@@ -43,7 +44,8 @@ export const SegmentedControl = <Value extends string>({
 	size = "default",
 	value,
 }: SegmentedControlProps<Value>) => (
-	<div
+	<Scrollable
+		axis="horizontal"
 		className={`${segmentedControlClassName.frame} ${fill ? "flex w-full" : "inline-flex w-fit max-w-full self-start"} ${segmentedControlClassName.frameSize[size]}`}
 		{...readDataUiFn({
 			dataUi,
@@ -119,5 +121,5 @@ export const SegmentedControl = <Value extends string>({
 				</Tooltip>
 			);
 		})}
-	</div>
+	</Scrollable>
 );

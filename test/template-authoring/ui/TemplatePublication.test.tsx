@@ -130,7 +130,7 @@ it("confirms a template write against fresh config while preserving an externall
 		void fixture?.owner.decideFn("save");
 	});
 	const save = Array.from(
-		fixture.host.querySelectorAll<HTMLButtonElement>(
+		document.querySelectorAll<HTMLButtonElement>(
 			'[data-ui="StudioDraftConflictDialog"] button',
 		),
 	).find((button) => button.textContent === "Save");

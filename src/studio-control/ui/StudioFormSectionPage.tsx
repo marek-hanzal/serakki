@@ -1,3 +1,4 @@
+import { Scrollable } from "~/ui/ui/Scrollable";
 import { useStudioShellNavigation } from "~/authoring-shell/ui/useStudioShellNavigation";
 import { StudioDraftConflictDialog } from "~/authoring-session/ui/StudioDraftConflictDialog";
 import type { useStudioDraftSession } from "~/authoring-session/ui/useStudioDraftSession";
@@ -139,8 +140,9 @@ export const StudioFormSectionPage = ({
 		>
 			{/* This decision settles the pending Save, so it must stay outside the locked body. */}
 			<StudioDraftConflictDialog confirmation={confirmation} />
-			<div
-				className="min-w-0 data-[ui-content-mode=viewport]:h-full data-[ui-content-mode=viewport]:min-h-0 data-[ui-content-mode=viewport]:overflow-y-auto data-[ui-content-mode=viewport]:p-3"
+			<Scrollable
+				axis={contentMode === "viewport" ? "vertical" : "none"}
+				className="data-[ui-content-mode=viewport]:h-full data-[ui-content-mode=viewport]:p-3"
 				{...readDataUiFn({
 					dataUi: "StudioFormViewport",
 					state: {
@@ -175,7 +177,7 @@ export const StudioFormSectionPage = ({
 						</fieldset>
 					</StudioFormContent>
 				</div>
-			</div>
+			</Scrollable>
 		</StudioSectionPage>
 	);
 };

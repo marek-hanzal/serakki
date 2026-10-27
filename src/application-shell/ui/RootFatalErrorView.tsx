@@ -1,5 +1,5 @@
 import * as AsyncResult from "effect/reactivity/AsyncResult";
-import { FileArchive, FolderOpen, LoaderCircle } from "lucide-react";
+import { FileArchive, FolderOpen } from "lucide-react";
 import { useRootFatalErrorController } from "~/application-shell/ui/useRootFatalErrorController";
 import { LinkButton } from "~/ui/ui/LinkButton";
 import { PrimaryButton } from "~/ui/ui/PrimaryButton";
@@ -29,11 +29,7 @@ export const RootFatalErrorView = ({ error, onCloseFn }: RootFatalErrorViewProps
 								disabled={controller.exportResult.waiting}
 								onClick={controller.exportDiagnosticsFn}
 							>
-								{controller.exportResult.waiting ? (
-									<LoaderCircle className="size-4 animate-spin" />
-								) : (
-									<FileArchive className="size-4" />
-								)}
+								<FileArchive className="size-4" />
 								Export diagnostics
 							</PrimaryButton>
 						) : null}

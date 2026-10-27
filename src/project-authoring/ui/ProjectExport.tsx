@@ -1,3 +1,4 @@
+import { Scrollable } from "~/ui/ui/Scrollable";
 import { Download, LoaderCircle, TriangleAlert, X } from "lucide-react";
 import { match, P } from "ts-pattern";
 import { useStudioProject } from "~/authoring-session/ui/useStudioProject";
@@ -47,9 +48,10 @@ export const ProjectExport = () => {
 		)
 		.exhaustive();
 	return (
-		<section
+		<Scrollable
+			as="section"
 			data-ui="ProjectExport"
-			className="flex h-full min-h-0 flex-col gap-3 overflow-y-auto p-3"
+			className="flex h-full min-h-0 flex-col gap-3 p-3"
 		>
 			<Status
 				dataUi="ProjectExportStatus"
@@ -86,6 +88,6 @@ export const ProjectExport = () => {
 				onCloseFn={controller.closeFn}
 				onCancelFn={controller.cancelFn}
 			/>
-		</section>
+		</Scrollable>
 	);
 };

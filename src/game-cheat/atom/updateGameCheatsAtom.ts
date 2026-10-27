@@ -10,7 +10,7 @@ import { setCheatEnabledFx } from "~/game-cheat/fx/setCheatEnabledFx";
 import { setSpeedUpGameplayFx } from "~/game-cheat/fx/setSpeedUpGameplayFx";
 import { CheatAvailabilityAtom } from "~/application-settings/atom/CheatAvailabilityAtom";
 
-type UpdateGameCheatsAction = "cheat-mode" | "speed-up-gameplay" | "exit";
+type UpdateGameCheatsAction = "cheat-mode" | "speed-up-gameplay" | "control";
 
 export namespace updateGameCheatsAtom {
 	export type Command =
@@ -23,7 +23,7 @@ export namespace updateGameCheatsAtom {
 				readonly enabled: boolean;
 		  }
 		| {
-				readonly action: "exit";
+				readonly action: "control";
 				readonly runFx: Effect.Effect<void, unknown, never>;
 		  };
 
@@ -42,13 +42,13 @@ export namespace updateGameCheatsAtom {
 		  }
 		| {
 				readonly kind: "saved";
-				readonly action: Exclude<UpdateGameCheatsAction, "exit">;
+				readonly action: Exclude<UpdateGameCheatsAction, "control">;
 		  };
 }
 
 /**
- * Owns synchronous admission, execution and settlement for one exact Game's Cheat screen.
- * Its runner is a read dependency, so leaving the screen interrupts the active Game command.
+ * Owns synchronous admission, execution and settlement for one exact Game's Cheat surface.
+ * Its runner is a read dependency, so leaving the surface interrupts the active Game command.
  * The registry remains the sole pending/result truth.
  */
 export const updateGameCheatsAtom = Effect.runSync(
@@ -88,7 +88,7 @@ export const updateGameCheatsAtom = Effect.runSync(
 					)
 					.with(
 						{
-							action: "exit",
+							action: "control",
 						},
 						({ runFx }) => runFx,
 					)
@@ -139,7 +139,7 @@ export const updateGameCheatsAtom = Effect.runSync(
 						error: failure.value,
 					};
 				}
-				return request.command.action === "exit"
+				return request.command.action === "control"
 					? {
 							kind: "idle",
 						}
@@ -149,8 +149,8 @@ export const updateGameCheatsAtom = Effect.runSync(
 						};
 			},
 			(context, command: updateGameCheatsAtom.Command) => {
-				// Revocation closes new mutations; an admitted command and its exit keep their own settlement.
-				if (command.action !== "exit" && !context.get(CheatAvailabilityAtom)) return;
+				// Studio control commands do not require player Cheat availability; mutations do.
+				if (command.action !== "control" && !context.get(CheatAvailabilityAtom)) return;
 				if (context.get(requestAtom) !== undefined) {
 					const result = context.get(runnerAtom);
 					if (AsyncResult.isInitial(result) || result.waiting) return;

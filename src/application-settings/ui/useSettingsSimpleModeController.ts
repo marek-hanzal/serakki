@@ -18,6 +18,7 @@ export namespace useSettingsSimpleModeController {
 	export interface Output {
 		readonly enabled: boolean;
 		readonly blocked: boolean;
+		readonly pending: boolean;
 		readonly failed: boolean;
 		readonly setEnabledFn: (enabled: boolean) => void;
 	}
@@ -49,6 +50,7 @@ export const useSettingsSimpleModeController = ({
 	return {
 		enabled,
 		blocked: disabled || pending,
+		pending,
 		failed,
 		setEnabledFn: (selected) => {
 			if (!disabled && !pending) runCommandFn(selected);

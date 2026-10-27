@@ -16,6 +16,7 @@ export const createLocalBackendFx = Effect.fn("createLocalBackendFx")(
 			ApplicationBackend,
 			| "appearancePreferences"
 			| "cheatPreferences"
+			| "simpleModePreferences"
 			| "soundPreferences"
 			| "gameLanguagePreferences"
 			| "gameOnboardingPreferences"

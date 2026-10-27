@@ -1,3 +1,4 @@
+import { Scrollable } from "~/ui/ui/Scrollable";
 import { ArrowRight, Sparkle, Sparkles } from "lucide-react";
 import { Link } from "@tanstack/react-router";
 import { Canvas } from "~/ui/ui/Canvas";
@@ -27,8 +28,9 @@ export function MyGames({
 	const navigation = useMyVisitNavigation();
 	return (
 		<Canvas>
-			<main
-				className="group/games relative isolate flex size-full flex-col overflow-auto bg-[var(--ak-studio-background)] font-[Avenir_Next,Avenir,Segoe_UI,sans-serif]"
+			<Scrollable
+				as="main"
+				className="group/games relative isolate flex size-full flex-col bg-[var(--ak-studio-background)] font-[Avenir_Next,Avenir,Segoe_UI,sans-serif]"
 				{...readDataUiFn({
 					dataUi: "MyGames",
 					state: {
@@ -175,7 +177,7 @@ export function MyGames({
 						</div>
 					</div>
 				</div>
-			</main>
+			</Scrollable>
 		</Canvas>
 	);
 }

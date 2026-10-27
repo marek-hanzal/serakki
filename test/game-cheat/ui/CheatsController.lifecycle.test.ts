@@ -66,18 +66,13 @@ const renderControllerFn = async (game: PlayableGame) => {
 	document.body.append(container);
 	const root = createRoot(container);
 	cleanups.push(() => act(async () => root.unmount()));
-	const navigateFn = vi.fn<(replace: boolean) => void>();
-	let outcomeFx: Effect.Effect<void, unknown> = Effect.void;
+	const closeFn = vi.fn(() => true);
 	let controller: useCheatsController.Output | undefined;
 	let beforeEffectsFn = () => {};
-	const returnToBoardFx = (replace: boolean) =>
-		Effect.sync(() => navigateFn(replace)).pipe(
-			Effect.andThen(Effect.suspend(() => outcomeFx)),
-		);
 	const Probe = ({ current }: { readonly current: PlayableGame }) => {
 		controller = useCheatsController({
 			game: current,
-			returnToBoardFx,
+			onCloseFn: closeFn,
 		});
 		useLayoutEffect(() => beforeEffectsFn());
 		return null;
@@ -110,14 +105,11 @@ const renderControllerFn = async (game: PlayableGame) => {
 	return {
 		router,
 		registry,
-		navigateFn,
+		closeFn,
 		renderFn,
 		readControllerFn,
 		setBeforeEffectsFn: (callbackFn: () => void) => {
 			beforeEffectsFn = callbackFn;
-		},
-		setOutcomeFn: (effect: Effect.Effect<void, unknown>) => {
-			outcomeFx = effect;
 		},
 	};
 };
@@ -136,7 +128,7 @@ it("retires retained Cheat callbacks on departure even while the exact Game Atom
 		oldModel.setEnabledFn(true);
 		oldModel.setSpeedUpGameplayFn(true);
 	});
-	expect(probe.navigateFn).not.toHaveBeenCalled();
+	expect(probe.closeFn).not.toHaveBeenCalled();
 	expect(writingFn).not.toHaveBeenCalled();
 	expect(probe.registry.get(updateGameCheatsAtom(game))).toEqual({
 		kind: "idle",
@@ -148,10 +140,10 @@ it("retires retained Cheat callbacks on departure even while the exact Game Atom
 		oldModel.setEnabledFn(true);
 		oldModel.setSpeedUpGameplayFn(true);
 	});
-	expect(probe.navigateFn).not.toHaveBeenCalled();
+	expect(probe.closeFn).not.toHaveBeenCalled();
 	expect(writingFn).not.toHaveBeenCalled();
 	await act(async () => probe.readControllerFn().onBackFn());
-	expect(probe.navigateFn).toHaveBeenCalledExactlyOnceWith(false);
+	expect(probe.closeFn).toHaveBeenCalledOnce();
 });
 
 it("rechecks a deferred revocation when the Router becomes idle without retiring its visit", async () => {
@@ -169,14 +161,14 @@ it("rechecks a deferred revocation when the Router becomes idle without retiring
 		await act(async () => probe.registry.set(CheatAvailabilityAtom, false));
 		await vi.waitFor(() => expect(waitingFn).toHaveBeenCalledOnce());
 		expect(probe.router.state.status).toBe("pending");
-		expect(probe.navigateFn).not.toHaveBeenCalled();
+		expect(probe.closeFn).not.toHaveBeenCalled();
 	} finally {
 		gate.resolve();
 		await act(async () => {
 			await loading;
 		});
 	}
-	await vi.waitFor(() => expect(probe.navigateFn).toHaveBeenCalledExactlyOnceWith(true));
+	await vi.waitFor(() => expect(probe.closeFn).toHaveBeenCalledOnce());
 });
 
 it("does not revive old Cheat callbacks when Game A is replaced by B and later returns", async () => {
@@ -197,7 +189,7 @@ it("does not revive old Cheat callbacks when Game A is replaced by B and later r
 		modelA.setEnabledFn(true);
 		modelA.setSpeedUpGameplayFn(true);
 	});
-	expect(probe.navigateFn).not.toHaveBeenCalled();
+	expect(probe.closeFn).not.toHaveBeenCalled();
 	expect(writingAFn).not.toHaveBeenCalled();
 	await probe.renderFn(gameA);
 	await act(async () => {
@@ -208,40 +200,11 @@ it("does not revive old Cheat callbacks when Game A is replaced by B and later r
 		modelB.setEnabledFn(true);
 		modelB.setSpeedUpGameplayFn(true);
 	});
-	expect(probe.navigateFn).not.toHaveBeenCalled();
+	expect(probe.closeFn).not.toHaveBeenCalled();
 	expect(writingAFn).not.toHaveBeenCalled();
 	expect(writingBFn).not.toHaveBeenCalled();
 	await act(async () => probe.readControllerFn().onBackFn());
-	expect(probe.navigateFn).toHaveBeenCalledExactlyOnceWith(false);
-});
-
-it("admits a new A revocation after visiting a blocked B without retrying the rejected old visit", async () => {
-	const gameA = await createGameFn();
-	const gameB = await createGameFn();
-	const probe = await renderControllerFn(gameA);
-	const rejection = new Error("Navigation rejected");
-	probe.setOutcomeFn(Effect.fail(rejection));
-	await act(async () => probe.registry.set(CheatAvailabilityAtom, false));
-	expect(probe.navigateFn).toHaveBeenCalledExactlyOnceWith(true);
-	await probe.renderFn(gameA);
-	expect(probe.navigateFn).toHaveBeenCalledTimes(1);
-	const unmountAtomFn = probe.registry.mount(updateGameCheatsAtom(gameB));
-	cleanups.push(unmountAtomFn);
-	await act(async () =>
-		probe.registry.set(updateGameCheatsAtom(gameB), {
-			action: "exit",
-			runFx: Effect.never,
-		}),
-	);
-	await probe.renderFn(gameB);
-	expect(probe.navigateFn).toHaveBeenCalledTimes(1);
-	await probe.renderFn(gameA);
-	expect(probe.navigateFn).toHaveBeenCalledTimes(2);
-	expect(probe.registry.get(updateGameCheatsAtom(gameA))).toEqual({
-		kind: "error",
-		action: "exit",
-		error: rejection,
-	});
+	expect(probe.closeFn).toHaveBeenCalledOnce();
 });
 
 it("settles a mutation accepted before revocation without admitting same-tick Back", async () => {
@@ -261,7 +224,7 @@ it("settles a mutation accepted before revocation without admitting same-tick Ba
 		await probe.renderFn(game);
 		expect(base.getSnapshotFn().cheats.enabled).toBe(true);
 		await act(async () => probe.registry.set(CheatAvailabilityAtom, false));
-		expect(probe.navigateFn).not.toHaveBeenCalled();
+		expect(probe.closeFn).not.toHaveBeenCalled();
 		expect(probe.registry.get(updateGameCheatsAtom(game))).toEqual({
 			kind: "pending",
 			action: "cheat-mode",
@@ -271,5 +234,5 @@ it("settles a mutation accepted before revocation without admitting same-tick Ba
 			Effect.runSync(Deferred.succeed(release, undefined));
 		});
 	}
-	await vi.waitFor(() => expect(probe.navigateFn).toHaveBeenCalledExactlyOnceWith(true));
+	await vi.waitFor(() => expect(probe.closeFn).toHaveBeenCalledOnce());
 });

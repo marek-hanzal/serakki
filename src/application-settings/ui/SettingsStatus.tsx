@@ -10,7 +10,7 @@ export const SettingsStatus = () => {
 	const { status } = useModelContext();
 	return (
 		<div
-			className="min-h-6 text-center text-sm"
+			className="min-h-6 min-w-0 text-right text-xs leading-5 [&>p]:truncate"
 			data-ui="SettingsStatus"
 		>
 			{match(status)
@@ -34,7 +34,7 @@ export const SettingsStatus = () => {
 				.with(
 					{
 						kind: "pending",
-						action: P.union("cheat-tools", "game-language", "tutorial"),
+						action: P.union("simple-mode", "cheat-tools", "game-language", "tutorial"),
 					},
 					() => null,
 				)
@@ -59,7 +59,7 @@ export const SettingsStatus = () => {
 					{
 						kind: "saved",
 					},
-					({ label }) => <p className="text-muted">{translate(`${label} saved.`)}</p>,
+					({ label }) => <p className="text-subtle">{translate(`${label} saved.`)}</p>,
 				)
 				.with(
 					{

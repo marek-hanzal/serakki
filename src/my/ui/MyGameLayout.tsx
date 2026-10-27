@@ -1,3 +1,4 @@
+import { Scrollable } from "~/ui/ui/Scrollable";
 import { ArrowLeft, UserRound } from "lucide-react";
 import type { PropsWithChildren, ReactNode } from "react";
 import { twMerge } from "tailwind-merge";
@@ -25,8 +26,9 @@ export function MyGameLayout({
 	const navigation = useMyVisitNavigation();
 	return (
 		<Canvas>
-			<main
-				className="flex size-full flex-col overflow-auto bg-[var(--ak-studio-background)] font-[Avenir_Next,Avenir,Segoe_UI,sans-serif]"
+			<Scrollable
+				as="main"
+				className="flex size-full flex-col bg-[var(--ak-studio-background)] font-[Avenir_Next,Avenir,Segoe_UI,sans-serif]"
 				data-ui="MyGameLayout"
 			>
 				<div className="flex min-h-full shrink-0 flex-col">
@@ -90,7 +92,7 @@ export function MyGameLayout({
 				{intro === undefined ? null : (
 					<div className="mx-auto w-264 shrink-0 px-12 pb-8">{children}</div>
 				)}
-			</main>
+			</Scrollable>
 		</Canvas>
 	);
 }

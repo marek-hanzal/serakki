@@ -115,7 +115,7 @@ it("pins a same-turn audio edit until explicit revert, then saves against curren
 		saving = pageFn().saveFn();
 	});
 	expect(fixture.writeFn).not.toHaveBeenCalled();
-	const cancel = fixture.host.querySelector<HTMLButtonElement>(
+	const cancel = document.querySelector<HTMLButtonElement>(
 		'[data-ui="StudioDraftConflictDialog"] button',
 	);
 	if (cancel === null) throw new Error("Missing audio conflict confirmation.");

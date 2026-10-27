@@ -3,7 +3,7 @@ import { match } from "ts-pattern";
 import { useAtomValue } from "@effect/atom-react";
 import { createFileRoute } from "@tanstack/react-router";
 import { createClientOnlyFn } from "@tanstack/react-start";
-import { Info, Library, LoaderCircle, LogOut, Settings2 } from "lucide-react";
+import { Info, Library, LogOut, Settings2 } from "lucide-react";
 import { GameSaveStorage } from "~/game-persistence/service/GameSaveStorage";
 import { Effect } from "effect";
 import * as Atom from "effect/reactivity/Atom";
@@ -23,6 +23,7 @@ import * as AsyncResult from "effect/reactivity/AsyncResult";
 import { ExportDiagnosticsAtom } from "~/application-diagnostics/atom/ExportDiagnosticsAtom";
 import { serakkiIdentity } from "~/serakki-brand/constant/serakkiIdentity";
 import { SerakkiBuild } from "~/application-build/constant/SerakkiBuild";
+import { loadProjectCatalogFx } from "~/project-authoring/fx/loadProjectCatalogFx";
 
 export const Route = createFileRoute("/desktop/_launcher/main-menu")({
 	staleTime: 0,
@@ -33,12 +34,25 @@ export const Route = createFileRoute("/desktop/_launcher/main-menu")({
 					suspendOnWaiting: true,
 				});
 				const storage = yield* GameSaveStorage;
-				const saves =
-					packageId === null
-						? []
-						: yield* storage.listFx({
-								packageId,
-							});
+				const { saves } = yield* Effect.all(
+					{
+						saves:
+							packageId === null
+								? Effect.succeed([])
+								: storage.listFx({
+										packageId,
+									}),
+						projects:
+							SerakkiBuild.mode === "game"
+								? loadProjectCatalogFx({
+										refresh: false,
+									})
+								: Effect.void,
+					},
+					{
+						concurrency: "unbounded",
+					},
+				);
 				return {
 					packageId,
 					saves,
@@ -135,6 +149,63 @@ export const Route = createFileRoute("/desktop/_launcher/main-menu")({
 					packageId={defaultPackageAvailable ? packageId : null}
 					catalogPending={catalogState.type === "loading"}
 					saves={saves}
+					secondaryActions={
+						<>
+							{SerakkiBuild.mode === "game" ? (
+								<LinkButtonLink
+									data-action="open my games"
+									disabled={navigation.blocked}
+									onClick={(event) => {
+										if (!navigation.canNavigateFn()) event.preventDefault();
+									}}
+									to="/desktop/games"
+									preload="render"
+									className={MenuStyle.action}
+								>
+									<Library className="size-5" />
+									{translate("My Games")}
+								</LinkButtonLink>
+							) : null}
+							<LinkButtonLink
+								data-action="open settings"
+								disabled={navigation.blocked}
+								onClick={(event) => {
+									if (!navigation.canNavigateFn()) event.preventDefault();
+								}}
+								to="/desktop/settings"
+								className={MenuStyle.action}
+							>
+								<Settings2 className="size-5" />
+								{translate("Settings")}
+							</LinkButtonLink>
+							<LinkButtonLink
+								data-action="open about"
+								disabled={navigation.blocked}
+								onClick={(event) => {
+									if (!navigation.canNavigateFn()) event.preventDefault();
+								}}
+								to="/desktop/about"
+								className={MenuStyle.action}
+							>
+								<Info className="size-5" />
+								{translate("About")}
+							</LinkButtonLink>
+							{canExit ? (
+								<LinkButton
+									data-action="exit serakki"
+									className={MenuStyle.action}
+									cursorIntent={
+										exitState.kind === "pending" ? "progress" : undefined
+									}
+									disabled={navigation.blocked}
+									onClick={navigation.requestExitFn}
+								>
+									<LogOut className="size-5" />
+									{translate("Exit")}
+								</LinkButton>
+							) : null}
+						</>
+					}
 					renderGameLinkFn={({
 						children,
 						className,
@@ -184,61 +255,6 @@ export const Route = createFileRoute("/desktop/_launcher/main-menu")({
 						);
 					}}
 				>
-					<div
-						className="grid gap-1 border-t border-line/70 pt-4"
-						data-ui="MainMenuSecondaryActions"
-					>
-						{SerakkiBuild.mode === "game" ? (
-							<LinkButtonLink
-								data-action="open my games"
-								disabled={navigation.blocked}
-								onClick={(event) => {
-									if (!navigation.canNavigateFn()) event.preventDefault();
-								}}
-								to="/desktop/games"
-								className={MenuStyle.action}
-							>
-								<Library className="size-5" />
-								{translate("My Games")}
-							</LinkButtonLink>
-						) : null}
-						<LinkButtonLink
-							data-action="open settings"
-							disabled={navigation.blocked}
-							onClick={(event) => {
-								if (!navigation.canNavigateFn()) event.preventDefault();
-							}}
-							to="/desktop/settings"
-							className={MenuStyle.action}
-						>
-							<Settings2 className="size-5" />
-							{translate("Settings")}
-						</LinkButtonLink>
-						<LinkButtonLink
-							data-action="open about"
-							disabled={navigation.blocked}
-							onClick={(event) => {
-								if (!navigation.canNavigateFn()) event.preventDefault();
-							}}
-							to="/desktop/about"
-							className={MenuStyle.action}
-						>
-							<Info className="size-5" />
-							{translate("About")}
-						</LinkButtonLink>
-						{canExit ? (
-							<LinkButton
-								data-action="exit serakki"
-								className={MenuStyle.action}
-								cursorIntent={exitState.kind === "pending" ? "progress" : undefined}
-								disabled={navigation.blocked}
-								onClick={navigation.requestExitFn}
-							>
-								<LogOut className="size-5" />
-								{translate("Exit")}
-							</LinkButton>
-						) : null}
-					</div>
 					<div className="flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-line/70 px-4 pt-5">
 						<p
 							className="text-xs text-subtle"
@@ -255,9 +271,6 @@ export const Route = createFileRoute("/desktop/_launcher/main-menu")({
 								disabled={diagnosticsExportPending || navigation.blocked}
 								onClick={navigation.requestDiagnosticsExportFn}
 							>
-								{diagnosticsExportPending ? (
-									<LoaderCircle className="size-4 animate-spin" />
-								) : null}
 								{translate("Export diagnostics")}
 							</button>
 						) : null}

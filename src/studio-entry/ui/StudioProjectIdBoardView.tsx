@@ -1,3 +1,4 @@
+import { Scrollable } from "~/ui/ui/Scrollable";
 import { Markdown } from "~/ui/ui/Markdown";
 import { createClientOnlyFn } from "@tanstack/react-start";
 import { match } from "ts-pattern";
@@ -27,15 +28,16 @@ const StudioBoardStatus = ({
 	readonly detail: ReactNode;
 	readonly title: ReactNode;
 }) => (
-	<section
-		className="grid size-full place-items-center overflow-y-auto p-3"
+	<Scrollable
+		as="section"
+		className="grid size-full place-items-center p-3"
 		data-ui="StudioBoardStatus"
 	>
 		<div className="w-full max-w-xl rounded-2xl border border-line bg-surface-raised p-6 text-center shadow-xl">
 			<h1 className="text-xl font-semibold">{title}</h1>
 			<div className="mt-3 break-words text-sm leading-6 text-muted">{detail}</div>
 		</div>
-	</section>
+	</Scrollable>
 );
 const StudioBoardReady = ({
 	resource,

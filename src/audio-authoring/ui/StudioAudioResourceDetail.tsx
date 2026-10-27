@@ -1,3 +1,4 @@
+import { Scrollable } from "~/ui/ui/Scrollable";
 import { ModalStyle } from "~/ui/constant/ModalStyle";
 import { useStudioAudioResourceDetailController } from "~/audio-authoring/ui/useStudioAudioResourceDetailController";
 import { useStudioEntry } from "~/studio-entry/ui/useStudioEntry";
@@ -266,9 +267,9 @@ const StudioAudioResourceDelete = ({
 							Delete <strong className="text-foreground">{resource.title}</strong>
 						</p>
 						{assigned ? (
-							<div className="max-h-52 overflow-y-auto overscroll-contain">
+							<Scrollable className="max-h-52 ">
 								<StudioAudioResourceUsage resourceUid={resource.uid} />
-							</div>
+							</Scrollable>
 						) : null}
 						<p className="rounded-lg border border-error-border bg-error-surface p-3 text-sm leading-6 text-error-foreground">
 							Deleting audio removes its file, metadata and assignments. This cannot

@@ -36,6 +36,44 @@ afterEach(async () => {
 });
 
 describe("createSerakkiRouterFx", () => {
+	it("retains the presented menu through a slow product loader instead of publishing the default spinner", async () => {
+		window.history.replaceState(null, "", "/desktop/about");
+		const router = createRouter();
+		router.update({
+			context: {
+				...router.options.context,
+				desktopActivationFx: Effect.succeed({
+					rendererRuntime: router.options.context.rendererRuntime,
+				}),
+			},
+		});
+		const target = Promise.withResolvers<void>();
+		const route = router.routesById["/desktop/_launcher/games"];
+		if (typeof route.options.loader !== "function") throw new Error("Games loader is missing.");
+		const originalLoader = route.options.loader;
+		let loads = 0;
+		route.options.loader = async () => {
+			loads += 1;
+			await target.promise;
+		};
+		await router.load();
+		expect(router.state.matches.at(-1)?.routeId).toBe("/desktop/_launcher/about");
+		const navigation = router.navigate({
+			to: "/desktop/games",
+		});
+		try {
+			await vi.waitFor(() => expect(loads).toBeGreaterThan(0));
+			await new Promise((resolve) => setTimeout(resolve, 1_100));
+			expect(router.state.status).toBe("pending");
+			expect(router.state.matches.at(-1)?.routeId).toBe("/desktop/_launcher/about");
+		} finally {
+			target.resolve();
+			await navigation;
+			route.options.loader = originalLoader;
+		}
+		expect(router.state.matches.at(-1)?.routeId).toBe("/desktop/_launcher/games");
+	});
+
 	it.each([
 		"/studio-demo/",
 		"/%73tudio-demo/",

@@ -207,7 +207,7 @@ it.each([
 	document.body.append(host);
 	const root = createRoot(host);
 	const clickFn = async (marker: string) => {
-		const button = host.querySelector<HTMLButtonElement>(`[data-ui="${marker}"]`);
+		const button = document.querySelector<HTMLButtonElement>(`[data-ui="${marker}"]`);
 		if (button === null) throw new Error(`Missing ${marker}.`);
 		await act(async () => button.click());
 	};

@@ -29,7 +29,7 @@ const grantsFn = (...features: string[]) =>
 
 it.each([
 	[
-		"/my/game/community-world/settings",
+		"/my/game/community-world/board",
 		"/my/serakki/claim",
 	],
 	[
@@ -88,7 +88,7 @@ it.each([
 		preferences: 1,
 	},
 	{
-		path: "/my/game/community-world/settings",
+		path: "/my/game/community-world/board",
 		features: [
 			"serakki",
 		],

@@ -1,3 +1,5 @@
+import { createPortal } from "react-dom";
+import { Scrollable } from "~/ui/ui/Scrollable";
 import { ModalStyle } from "~/ui/constant/ModalStyle";
 import { useMemo, type ReactNode } from "react";
 
@@ -86,7 +88,7 @@ export const ItemSpotlight = (props: ItemSpotlightProps) => {
 		],
 	);
 
-	return (
+	const content = (
 		<div
 			className={`${backdropPositionClassName[props.placement]} inset-0 z-[80] grid cursor-default place-items-start overflow-hidden ${ModalStyle.backdrop} p-[var(--ak-viewport-padding)] pt-[12vh] text-overlay-foreground`}
 			data-ui={`${props.dataUi}Backdrop`}
@@ -116,15 +118,16 @@ export const ItemSpotlight = (props: ItemSpotlightProps) => {
 					resultCount={controller.results.length}
 					selectedIndex={controller.selectedIndex}
 				/>
-				<div
-					className="grid max-h-[26rem] gap-1 overflow-y-auto"
+				<Scrollable
+					className="grid max-h-[26rem] gap-1"
 					data-ui={`${props.dataUi}Results`}
 					ref={controller.resultsRef}
 				>
 					{resultOptions}
-				</div>
+				</Scrollable>
 				{props.footer}
 			</div>
 		</div>
 	);
+	return props.placement === "viewport" ? createPortal(content, document.body) : content;
 };

@@ -60,7 +60,7 @@ it("does not let old Delete consent target another selected project", async () =
 	});
 	await vi.waitFor(() => expect(f.deleteFx).toHaveBeenCalledExactlyOnceWith("project-two"));
 	await vi.waitFor(() =>
-		expect(f.container.querySelector('[data-ui="StudioProjectDeleteDialog"]')).toBeNull(),
+		expect(document.querySelector('[data-ui="StudioProjectDeleteDialog"]')).toBeNull(),
 	);
 	await act(async () => current.onConfirmFn());
 	expect(f.deleteFx).toHaveBeenCalledOnce();
@@ -78,7 +78,7 @@ it("keeps accepted Delete owned through pending Cancel, route retirement and cat
 			accepted.onConfirmFn();
 			accepted.onCancelFn();
 		});
-		expect(f.container.querySelector('[data-ui="StudioProjectDeleteDialog"]')).not.toBeNull();
+		expect(document.querySelector('[data-ui="StudioProjectDeleteDialog"]')).not.toBeNull();
 		await vi.waitFor(() => expect(f.deleteFx).toHaveBeenCalledOnce());
 		await act(async () => {
 			await f.router.navigate({
@@ -94,7 +94,7 @@ it("keeps accepted Delete owned through pending Cancel, route retirement and cat
 			});
 		});
 		await showProjectsFn(f.container);
-		expect(f.container.querySelector('[data-ui="StudioProjectDeleteDialog"]')).toBeNull();
+		expect(document.querySelector('[data-ui="StudioProjectDeleteDialog"]')).toBeNull();
 		expect(f.deleteFx).toHaveBeenCalledExactlyOnceWith("project-one");
 		await act(async () => deleteOpenFn(f.container, 1));
 		await act(async () => readDeleteFn().onConfirmFn());

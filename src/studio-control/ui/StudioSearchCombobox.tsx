@@ -1,3 +1,4 @@
+import { Scrollable } from "~/ui/ui/Scrollable";
 import { ModalStyle } from "~/ui/constant/ModalStyle";
 import { FloatingPortal } from "@floating-ui/react";
 import { Search } from "lucide-react";
@@ -225,10 +226,11 @@ export const StudioSearchCombobox = ({
 			</span>
 			{open && !disabled ? (
 				<FloatingPortal>
-					<span
+					<Scrollable
+						as="span"
 						ref={menuRefFn}
 						style={floatingStyles}
-						className={`${ModalStyle.panel} z-50 grid min-w-0 grid-cols-[minmax(0,1fr)] gap-1 overflow-y-auto p-1.5 data-[ui-virtual=true]:block data-[ui-virtual=true]:p-0`}
+						className={`${ModalStyle.panel} z-50 grid min-w-0 grid-cols-[minmax(0,1fr)] gap-1 p-1.5 data-[ui-virtual=true]:block data-[ui-virtual=true]:p-0`}
 						{...readDataUiFn({
 							dataUi: "StudioSearchComboboxMenu",
 							state: {
@@ -254,7 +256,7 @@ export const StudioSearchCombobox = ({
 						) : (
 							resultOptions
 						)}
-					</span>
+					</Scrollable>
 				</FloatingPortal>
 			) : null}
 		</StudioValueField>

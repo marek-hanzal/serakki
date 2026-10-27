@@ -1,8 +1,7 @@
 # Cloud installed Game
 
 The root Start tree mounts these owners under `/my/game/$packageId` after cloud
-account admission. Board, Settings and Cheats use `/board`, `/settings` and
-`/cheats`; TanStack owns recognition, exact decoded package identity, search and
+account admission. Board uses `/board`; TanStack owns recognition, exact decoded package identity, search and
 navigation. [`GameSearchSchema`](schema/GameSearchSchema.ts) owns the one-shot
 `newGame` intent. Consuming it replaces typed search without retiring the package
 session.
@@ -53,9 +52,9 @@ Accepted hard reset disposes and clears the current game before returning to
 welcome; selected-save restore reacquires directly within the same entry and does
 not repeat the letter. Tutorial seen state belongs to the existing account
 preferences, independently of either operation. Board departure pauses that exact
-Game; only the returned Board with a closed menu resumes it. Settings retains
-command ownership until navigation settles. Cheats rechecks availability after
-admission and settles commands before revocation returns to Board.
+Game; only the returned Board with a closed menu resumes it. Settings and Cheats open as
+local cards above the retained, paused Game Menu, without changing route or Game identity.
+Both return to the same open menu. Settings borrows the shared preferences model; Cheats retains its exact-save command Atom. Cheat revocation closes the card only after accepted mutations settle, without adding history or replacing an accepted external navigation.
 
 The physical Start document selects
 [`CloudRendererLayer`](../cloud-runtime/layer/CloudRendererLayer.ts) once.

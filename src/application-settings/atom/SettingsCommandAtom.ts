@@ -1,3 +1,4 @@
+import { setSimpleModePreferenceAtom } from "~/application-settings/atom/setSimpleModePreferenceAtom";
 import type { GameLanguageSchema } from "~/game-language/schema/GameLanguageSchema";
 import { setGameLanguageAtom } from "~/game-language/atom/setGameLanguageAtom";
 import { Cause, Effect, Option } from "effect";
@@ -12,6 +13,10 @@ import { setTutorialSeenAtom } from "~/game-onboarding/atom/setTutorialSeenAtom"
 import type { SettingsCommandState } from "~/application-settings/type/SettingsCommandState";
 
 type SettingsCommand =
+	| {
+			readonly action: "simple-mode";
+			readonly enabled: boolean;
+	  }
 	| {
 			readonly action: "tutorial";
 			readonly seen: boolean;
@@ -49,6 +54,12 @@ const SettingsCommandRunnerAtom = Atom.make((get) => {
 	if (request === undefined) return Effect.never;
 	return Effect.gen(function* () {
 		return yield* match(request.command)
+			.with(
+				{
+					action: "simple-mode",
+				},
+				({ enabled }) => get.setResult(setSimpleModePreferenceAtom, enabled),
+			)
 			.with(
 				{
 					action: "tutorial",
@@ -99,6 +110,7 @@ export const SettingsCommandAtom = Atom.writable(
 			};
 		const label = match(command.action)
 			.with("tutorial", () => "Tutorial" as const)
+			.with("simple-mode", () => "Simple mode" as const)
 			.with("cheat-tools", () => "Cheat tools" as const)
 			.with("window-mode", () => "Window" as const)
 			.with("game-language", () => "Language" as const)
@@ -126,7 +138,7 @@ export const SettingsCommandAtom = Atom.writable(
 						error: failure.value,
 					};
 		}
-		return label === undefined || label === "Cheat tools"
+		return label === undefined || label === "Cheat tools" || label === "Simple mode"
 			? {
 					kind: "idle",
 				}

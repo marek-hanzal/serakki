@@ -24,6 +24,7 @@ import { createRendererLifecycleFx } from "~/application-runtime/fx/createRender
 import { Route as StartupRouteDefinition } from "~/@routes/desktop/index";
 import type { LauncherStartup } from "~/launcher/type/LauncherStartup";
 import { LauncherStartupConfigAtom } from "~/launcher/atom/LauncherStartupConfigAtom";
+import { LoadingScreen } from "~/ui/ui/LoadingScreen";
 import { LauncherVisualReadyAtom } from "~/launcher/atom/LauncherVisualReadyAtom";
 
 const StartupSplash = StartupRouteDefinition.options.component;
@@ -34,13 +35,20 @@ export namespace renderStartupSplashFx {
 		readonly bootstrapFx: Effect.Effect<LauncherStartup.Result, unknown>;
 		readonly catalog: GameDirectoryCatalog;
 		readonly visualReady?: boolean;
+		readonly beforeMainMenuLoadFn?: () => Promise<void>;
 		readonly onFailureFn?: (cause: unknown) => void;
 	}
 }
 
 /** Renders the startup route under a fresh real Atom registry. */
 export const renderStartupSplashFx = Effect.fn("renderStartupSplashFx")(
-	({ bootstrapFx, catalog, visualReady, onFailureFn }: renderStartupSplashFx.Props) =>
+	({
+		bootstrapFx,
+		catalog,
+		visualReady,
+		onFailureFn,
+		beforeMainMenuLoadFn,
+	}: renderStartupSplashFx.Props) =>
 		Effect.promise(async () => {
 			let resolveVisible!: (value: number) => void;
 			const visible = new Promise<number>((resolve) => {
@@ -120,9 +128,13 @@ export const renderStartupSplashFx = Effect.fn("renderStartupSplashFx")(
 			const mainMenuRoute = createRoute({
 				getParentRoute: () => launcherRoute,
 				path: "main-menu",
+				pendingMs: Infinity,
+				loader: beforeMainMenuLoadFn,
 				component: () => createElement("div", null, "Main menu route"),
 			});
 			const router = createRouter({
+				defaultPendingComponent: LoadingScreen,
+				defaultPendingMs: 1_000,
 				routeTree: rootRoute.addChildren([
 					desktopRoute.addChildren([
 						indexRoute,

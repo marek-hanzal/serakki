@@ -43,8 +43,8 @@ const Dialog = ({
 		{children}
 	</Overlay>
 );
-const controlFn = (host: HTMLElement, name: string) => {
-	const element = host.querySelector(`[data-action="${name}"]`);
+const controlFn = (name: string) => {
+	const element = document.querySelector(`[data-action="${name}"]`);
 	if (!(element instanceof HTMLButtonElement)) throw new Error(`Missing ${name}`);
 	return element;
 };
@@ -77,7 +77,7 @@ it("keeps foreground focus and Escape ownership when a covered dialog retires", 
 		);
 	await renderFn(true, false);
 	await renderFn(true, true);
-	const foreground = controlFn(f.host, "upper");
+	const foreground = controlFn("upper");
 	await renderFn(false, true);
 	expect(document.activeElement).toBe(foreground);
 	await act(() =>
@@ -112,7 +112,7 @@ it("absorbs covered-dialog Escape without closing it or leaking the event to the
 		</div>,
 	);
 	await act(() =>
-		controlFn(f.host, "lower").dispatchEvent(
+		controlFn("lower").dispatchEvent(
 			new KeyboardEvent("keydown", {
 				key: "Escape",
 				bubbles: true,

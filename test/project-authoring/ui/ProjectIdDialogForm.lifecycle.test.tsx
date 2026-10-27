@@ -48,7 +48,7 @@ const renderDialog = async () => {
 		});
 	};
 	const inputFn = () => {
-		const input = container.querySelector<HTMLInputElement>('input[name="projectId"]');
+		const input = document.querySelector<HTMLInputElement>('input[name="projectId"]');
 		if (input === null) throw new Error("Project ID input missing.");
 		return input;
 	};
@@ -65,11 +65,11 @@ const renderDialog = async () => {
 		});
 	};
 	const clickSubmitFn = async () => {
-		await act(async () => container.querySelector<HTMLFormElement>("form")?.requestSubmit());
+		await act(async () => document.querySelector<HTMLFormElement>("form")?.requestSubmit());
 	};
 	await renderFn();
 	return {
-		container,
+		container: document.body,
 		root,
 		renderFn,
 		inputFn,

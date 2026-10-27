@@ -7,7 +7,6 @@ type VisualRouteId =
 	| "action"
 	| "games"
 	| "board"
-	| "cheats"
 	| "entry"
 	| "studio"
 	| "main-menu"
@@ -25,7 +24,6 @@ const resolveVisualRouteIdFn = (
 		.with("/desktop/_launcher/games", "/desktop/studio", () => "games" as const)
 		.with("/desktop/studio/$projectId", () => "studio" as const)
 		.with("/desktop/game/$packageId/_scene/board", () => "board" as const)
-		.with("/desktop/game/$packageId/cheats", () => "cheats" as const)
 		.with("/desktop/enter-game/$packageId", () => "entry" as const)
 		.with(
 			"/desktop/action/discard-failed-game",
@@ -92,8 +90,7 @@ const isSameStudioArtworkDetailTransitionFn = (
 	);
 };
 
-const isHeroRouteFn = (route: VisualRouteId) =>
-	route !== "board" && route !== "cheats" && route !== "studio";
+const isHeroRouteFn = (route: VisualRouteId) => route !== "board" && route !== "studio";
 
 const readHostedPackageIdFn = (matches: ReadonlyArray<MakeRouteMatchUnion>) => {
 	for (const route of matches) {

@@ -1,3 +1,4 @@
+import { SimpleModePreferences } from "~/application-settings/service/SimpleModePreferences";
 import { Cause, Effect, Exit, Fiber, Tracer } from "effect";
 import { TestClock } from "effect/testing";
 import { expect, it } from "@effect/vitest";
@@ -92,6 +93,10 @@ it.effect(
 			}).pipe(
 				Effect.provideService(Tracer.Tracer, tracer),
 				Effect.provideService(GameDirectoryStorage, storage),
+				Effect.provideService(SimpleModePreferences, {
+					readFx: Effect.succeed(false),
+					writeFx: () => Effect.void,
+				}),
 				Effect.provideService(GameSaveStorage, save),
 				Effect.provideService(
 					ApplicationDiagnostics,

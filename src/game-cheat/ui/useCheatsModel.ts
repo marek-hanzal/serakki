@@ -7,26 +7,28 @@ import { useGameCheats } from "~/game-cheat/ui/useGameCheats";
 import { updateGameCheatsAtom } from "~/game-cheat/atom/updateGameCheatsAtom";
 
 export namespace useCheatsModel {
-	export interface Model {
+	export interface View {
 		readonly blocked: boolean;
 		readonly enabled: boolean;
 		readonly speedUpGameplay: boolean;
 		readonly status: updateGameCheatsAtom.State;
-		readonly requestExitFn: (runFx: Effect.Effect<void, unknown, never>) => void;
 		readonly setEnabledFn: (enabled: boolean) => void;
 		readonly setSpeedUpGameplayFn: (enabled: boolean) => void;
 	}
+	export interface Model extends View {
+		readonly requestControlFn: (runFx: Effect.Effect<void, unknown, never>) => void;
+	}
 }
 
-/** Owns the one exact-Game Cheat command state shared by navigation and presentation. */
+/** Owns the one exact-Game Cheat command state shared by the Cheat card and Studio Board controls. */
 export const useCheatsModel = (game: PlayableGame): useCheatsModel.Model => {
 	const cheats = useGameCheats(game);
 	const commandAtom = updateGameCheatsAtom(game);
 	const [commandState, runCommandFn] = useAtom(commandAtom);
-	const requestExitFn = useCallback(
+	const requestControlFn = useCallback(
 		(runFx: Effect.Effect<void, unknown, never>) => {
 			runCommandFn({
-				action: "exit",
+				action: "control",
 				runFx,
 			});
 		},
@@ -62,7 +64,7 @@ export const useCheatsModel = (game: PlayableGame): useCheatsModel.Model => {
 			enabled: cheats.enabled,
 			speedUpGameplay: cheats.speedUpGameplay,
 			status: commandState,
-			requestExitFn,
+			requestControlFn,
 			setEnabledFn,
 			setSpeedUpGameplayFn,
 		}),
@@ -70,7 +72,7 @@ export const useCheatsModel = (game: PlayableGame): useCheatsModel.Model => {
 			cheats.enabled,
 			cheats.speedUpGameplay,
 			commandState,
-			requestExitFn,
+			requestControlFn,
 			setEnabledFn,
 			setSpeedUpGameplayFn,
 		],

@@ -1,3 +1,4 @@
+import { Scrollable } from "~/ui/ui/Scrollable";
 import { ModalStyle } from "~/ui/constant/ModalStyle";
 import { FloatingPortal } from "@floating-ui/react";
 import { Check } from "lucide-react";
@@ -35,9 +36,9 @@ export const ActionMenu = ({ options, renderTriggerFn }: ActionMenuProps) => {
 			})}
 			{open ? (
 				<FloatingPortal>
-					<div
+					<Scrollable
 						ref={menuRefFn}
-						className={`${ModalStyle.panel} z-50 grid w-80 max-w-[calc(100vw-1rem)] gap-1 overflow-y-auto p-1.5`}
+						className={`${ModalStyle.panel} z-50 grid w-80 max-w-[calc(100vw-1rem)] gap-1 p-1.5`}
 						style={floatingStyles}
 						data-ui="ActionMenu"
 						{...getFloatingPropsFn()}
@@ -72,7 +73,7 @@ export const ActionMenu = ({ options, renderTriggerFn }: ActionMenuProps) => {
 								) : null}
 							</button>
 						))}
-					</div>
+					</Scrollable>
 				</FloatingPortal>
 			) : null}
 		</>

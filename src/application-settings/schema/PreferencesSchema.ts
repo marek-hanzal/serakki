@@ -20,6 +20,7 @@ export const PreferencesSchema = z.strictObject({
 	language: GameLanguageSchema.default("en"),
 	cursorSize: CursorSizeSchema.default(CursorSize.default),
 	tutorialSeen: z.boolean().default(false),
+	simpleMode: z.boolean().default(false),
 });
 
 export type PreferencesSchema = typeof PreferencesSchema;

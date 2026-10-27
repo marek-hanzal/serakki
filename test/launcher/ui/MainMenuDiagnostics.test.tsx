@@ -15,6 +15,7 @@ vi.mock("~/application-runtime/service/RendererRuntime", async (importOriginalFn
 		...original,
 		RendererRuntime: {
 			contextEffect: original.RendererRuntime.contextEffect,
+			runFork: Effect.runFork,
 			runAtomCommandFx: <A, E, R>(effect: Effect.Effect<A, E, R>) => effect,
 		},
 	};

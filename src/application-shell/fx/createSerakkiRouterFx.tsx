@@ -144,6 +144,15 @@ export const createSerakkiRouterFx = Effect.fn("createSerakkiRouterFx")(
 					'[data-scroll-restoration-id="studio-section-page"]',
 				],
 			});
+			// Product navigation retains its presented route until the target is ready.
+			// Explicit action splashes keep their own pending presentation and lifecycle.
+			for (const route of Object.values(router.routesById)) {
+				if (
+					/^\/(?:desktop|my)(?:\/|$)/.test(route.id) &&
+					route.options.pendingComponent === undefined
+				)
+					route.options.pendingMs = Infinity;
+			}
 
 			if (
 				typeof window !== "undefined" &&

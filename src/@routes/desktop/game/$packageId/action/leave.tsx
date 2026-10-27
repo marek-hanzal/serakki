@@ -64,17 +64,6 @@ export const Route = createFileRoute("/desktop/game/$packageId/action/leave")({
 			)
 			.with(
 				{
-					destination: "settings",
-				},
-				() => {
-					throw redirect({
-						to: "/desktop/settings",
-						replace: true,
-					});
-				},
-			)
-			.with(
-				{
 					destination: "game",
 				},
 				({ packageId, newGame }) => {

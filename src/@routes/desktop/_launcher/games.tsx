@@ -13,8 +13,13 @@ export const Route = createFileRoute("/desktop/_launcher/games")({
 			});
 	},
 	loader: ({ abortController, context }) =>
-		context.rendererRuntime.runPromise(loadProjectCatalogFx, {
-			signal: abortController.signal,
-		}),
+		context.rendererRuntime.runPromise(
+			loadProjectCatalogFx({
+				refresh: false,
+			}),
+			{
+				signal: abortController.signal,
+			},
+		),
 	component: createClientOnlyFn(YourGames),
 });

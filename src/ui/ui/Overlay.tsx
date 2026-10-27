@@ -1,5 +1,6 @@
 import { ModalStyle } from "~/ui/constant/ModalStyle";
 import type { PropsWithChildren } from "react";
+import { createPortal } from "react-dom";
 
 import { useOverlayFocus } from "~/ui/ui/useOverlayFocus";
 
@@ -15,16 +16,20 @@ export const Overlay = ({
 	const focus = useOverlayFocus({
 		onCloseFn,
 	});
-	return (
-		<div
-			className={`fixed inset-0 z-[100] data-[ui-overlay-layer=confirmation]:z-[110] grid place-items-center ${ModalStyle.backdrop} p-[var(--ak-viewport-padding)]`}
-			data-ui="Overlay"
-			data-ui-overlay-layer={layer}
-			tabIndex={-1}
-			ref={focus.overlayRef}
-			onKeyDown={focus.onKeyDownFn}
-		>
-			{children}
-		</div>
-	);
+	// Dialog paint must escape masked content scrollports while React event ownership stays intact.
+	return typeof document === "undefined"
+		? null
+		: createPortal(
+				<div
+					className={`fixed inset-0 z-[100] data-[ui-overlay-layer=confirmation]:z-[110] grid place-items-center ${ModalStyle.backdrop} p-[var(--ak-viewport-padding)]`}
+					data-ui="Overlay"
+					data-ui-overlay-layer={layer}
+					tabIndex={-1}
+					ref={focus.overlayRef}
+					onKeyDown={focus.onKeyDownFn}
+				>
+					{children}
+				</div>,
+				document.body,
+			);
 };

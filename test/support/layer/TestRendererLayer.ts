@@ -1,3 +1,5 @@
+import { SimpleModePreferences } from "~/application-settings/service/SimpleModePreferences";
+import { createPreferencesFx } from "~/application-settings/fx/createPreferencesFx";
 import { NoPlatformOverlayLayer } from "~/platform-overlay/layer/NoPlatformOverlayLayer";
 import { InstalledGameLayer } from "~/installed-game/layer/InstalledGameLayer";
 import { createTestStudioResourceReplacementFx } from "~test/support/fx/createTestStudioResourceReplacementFx";
@@ -180,10 +182,24 @@ const RendererPlatformCapabilitiesLayer = Layer.mergeAll(
 	),
 );
 
+const SimpleModePreferencesLayer = Layer.effect(
+	SimpleModePreferences,
+	createPreferencesFx({
+		readFx: Effect.succeed(null),
+		writeFx: () => Effect.void,
+	}).pipe(Effect.map((preferences) => preferences.simpleModePreferences)),
+);
+
 const InstalledRendererGameLayer = InstalledGameLayer((effect) =>
 	RendererRuntime.runSync(effect),
 ).pipe(
-	Layer.provideMerge(Layer.mergeAll(InstalledStorageLayer, RendererPlatformCapabilitiesLayer)),
+	Layer.provideMerge(
+		Layer.mergeAll(
+			InstalledStorageLayer,
+			RendererPlatformCapabilitiesLayer,
+			SimpleModePreferencesLayer,
+		),
+	),
 );
 
 const RendererProcessCapabilitiesLayer = Layer.mergeAll(

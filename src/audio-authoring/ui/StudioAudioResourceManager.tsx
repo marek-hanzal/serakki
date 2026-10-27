@@ -1,3 +1,4 @@
+import { Scrollable } from "~/ui/ui/Scrollable";
 import { Markdown } from "~/ui/ui/Markdown";
 import { useStudioEntry } from "~/studio-entry/ui/useStudioEntry";
 import type { ProjectResourceSchema } from "~/project-authoring/schema/ProjectResourceSchema";
@@ -214,8 +215,8 @@ export const StudioAudioResourceManager = ({
 						onChange={controller.onFilesChangeFn}
 					/>
 				)}
-				<div
-					className="h-full min-h-0 min-w-0 flex-1 overflow-y-auto overscroll-contain p-3 pb-[50dvh]"
+				<Scrollable
+					className="h-full min-h-0 min-w-0 flex-1 p-3 pb-[50dvh]"
 					data-ui={`${dataUiPrefix}Scroll`}
 				>
 					{notice}
@@ -256,14 +257,14 @@ export const StudioAudioResourceManager = ({
 								selection={selection}
 							/>
 						))}
-				</div>
+				</Scrollable>
 				{sidePanel === undefined ? null : (
-					<div
-						className="h-full min-h-0 min-w-0 flex-1 overflow-y-auto overscroll-contain border-l border-control-border p-3 pb-[50dvh]"
+					<Scrollable
+						className="h-full min-h-0 min-w-0 flex-1 border-l border-control-border p-3 pb-[50dvh]"
 						data-ui={`${dataUiPrefix}SidePanel`}
 					>
 						{sidePanel}
-					</div>
+					</Scrollable>
 				)}
 			</div>
 		</StudioSectionPage>

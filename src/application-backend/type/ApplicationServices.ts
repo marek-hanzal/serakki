@@ -1,3 +1,4 @@
+import { SimpleModePreferences } from "~/application-settings/service/SimpleModePreferences";
 import { GameLanguagePreferences } from "~/game-language/service/GameLanguagePreferences";
 import { GameOnboardingPreferences } from "~/game-onboarding/service/GameOnboardingPreferences";
 import { CursorSizePreferences } from "~/application-settings/service/CursorSizePreferences";
@@ -16,6 +17,7 @@ export type ApplicationServices =
 	| ProjectDataBackend
 	| AppearancePreferences
 	| CheatAvailabilityPreferences
+	| SimpleModePreferences
 	| SoundPreferences
 	| GameLanguagePreferences
 	| GameOnboardingPreferences

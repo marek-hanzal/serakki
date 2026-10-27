@@ -1,3 +1,5 @@
+import { setSimpleModeFx } from "~/game-runtime/fx/setSimpleModeFx";
+import { SimpleModePreferences } from "~/application-settings/service/SimpleModePreferences";
 import { readTestRendererApiFn } from "~test/support/readTestRendererApiFn";
 import { ApplicationDiagnostics } from "~/application-diagnostics/service/ApplicationDiagnostics";
 import { createTestApplicationDiagnosticsFx } from "~test/support/fx/createTestApplicationDiagnosticsFx";
@@ -33,10 +35,15 @@ const encodeJsonFn = (value: unknown) => new TextEncoder().encode(JSON.stringify
 const createGameFx = ({
 	directoryStorage,
 	saveStorage,
+	simpleModePreferences = {
+		readFx: Effect.succeed(false),
+		writeFx: () => Effect.void,
+	},
 	...props
 }: Omit<createGameFromPackageFx.Props, "runRendererEffectFn"> & {
 	readonly directoryStorage: GameDirectoryStorage;
 	readonly saveStorage: GameSaveStorage;
+	readonly simpleModePreferences?: SimpleModePreferences;
 }) =>
 	createGameFromPackageFx({
 		...props,
@@ -66,6 +73,7 @@ const createGameFx = ({
 		)
 		.pipe(
 			Effect.provideService(GameDirectoryStorage, directoryStorage),
+			Effect.provideService(SimpleModePreferences, simpleModePreferences),
 			Effect.provideService(GameSaveStorage, saveStorage),
 		);
 
@@ -271,12 +279,17 @@ describe("createGameFx", () => {
 	it("starts an admitted new game with authored introduction and restores without starting twice", async () => {
 		const content = "# Welcome\n\nBuild **something**.\n\n- Have fun";
 		const storages = await createStorages("1.0", content);
+		let defaultSimpleMode = true;
 		const loadFn = () =>
 			Effect.runPromise(
 				createGameFx({
 					packageId: storages.packageId,
 					directoryStorage: storages.directoryStorage,
 					saveStorage: storages.saveStorage,
+					simpleModePreferences: {
+						readFx: Effect.sync(() => defaultSimpleMode),
+						writeFx: () => Effect.void,
+					},
 				}),
 			);
 		const game = await loadFn();
@@ -296,13 +309,17 @@ describe("createGameFx", () => {
 					},
 				}),
 			);
+			expect(game.getSnapshotFn().simpleMode).toBe(true);
 			await Effect.runPromise(game.flushSaveFx);
 			expect(storages.readSaved()).not.toBeNull();
 		} finally {
 			await Effect.runPromise(game.disposeFx);
 		}
+		defaultSimpleMode = false;
 		const restored = await loadFn();
 		try {
+			expect(restored.getSnapshotFn().simpleMode).toBe(true);
+			await restored.runFn(setSimpleModeFx(false));
 			expect(restored.getSnapshotFn().items).toHaveLength(2);
 			expect(restored.getSnapshotFn().items.map(({ id }) => id)).toContain(
 				"runtime:admitted-game",

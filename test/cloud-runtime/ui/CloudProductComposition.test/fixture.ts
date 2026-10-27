@@ -1,3 +1,4 @@
+import { SimpleModePreferences } from "~/application-settings/service/SimpleModePreferences";
 import { vi } from "vitest";
 import { Effect, Layer } from "effect";
 import { RendererLifecycle } from "~/application-runtime/service/RendererLifecycle";
@@ -91,6 +92,10 @@ export const createCloudHostFixtureFn = () => {
 			readProjectFx: (id) => Effect.succeed(id === project.projectId ? project : null),
 			listNotesFx: () => Effect.succeed([]),
 			awaitIdleFx: Effect.void,
+		}),
+		Layer.succeed(SimpleModePreferences, {
+			readFx: Effect.succeed(false),
+			writeFx: () => Effect.void,
 		}),
 		Layer.succeed(SoundPreferences, {
 			readFx: Effect.sync(soundReadFn).pipe(Effect.as(sound)),

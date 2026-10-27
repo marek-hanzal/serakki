@@ -1,3 +1,4 @@
+import { Scrollable } from "~/ui/ui/Scrollable";
 import { GameEngineProvider } from "~/game-presentation/ui/GameEngineProvider";
 import { useItemDetailSceneController } from "~/item-detail/ui/useItemDetailSceneController";
 import { ItemLines } from "~/item-detail/ui/ItemLines";
@@ -75,9 +76,9 @@ export default function LiveProductionDetail(props: useProductionDemoController.
 				)}
 				<h3 className="m-0 text-xl leading-normal">{owner?.description}</h3>
 			</header>
-			<div className="min-h-0 flex-1 overflow-auto [scrollbar-color:var(--color-scrollbar)_transparent]">
+			<Scrollable className="min-h-0 flex-1 [scrollbar-color:var(--color-scrollbar)_transparent]">
 				{content}
-			</div>
+			</Scrollable>
 		</div>
 	);
 }

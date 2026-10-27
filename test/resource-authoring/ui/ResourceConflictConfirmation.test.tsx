@@ -47,7 +47,7 @@ it("keeps conflict Save usable outside the locked native form body", async () =>
 	await fixture.publishFn("Agent title");
 	const headerSave = buttonFn(fixture.host, "Save");
 	await act(async () => headerSave.click());
-	const modal = fixture.host.querySelector<HTMLElement>('[data-ui="StudioDraftConflictDialog"]');
+	const modal = document.querySelector<HTMLElement>('[data-ui="StudioDraftConflictDialog"]');
 	if (modal === null) throw new Error("Missing conflict decision.");
 	expect(headerSave.disabled).toBe(true);
 	expect(fixture.host.querySelector("input")?.closest("fieldset:disabled[inert]")).not.toBeNull();
@@ -55,7 +55,7 @@ it("keeps conflict Save usable outside the locked native form body", async () =>
 	const decisionButton = buttonFn(modal, "Save");
 	expect(decisionButton.matches(":disabled")).toBe(false);
 	await act(async () => decisionButton.click());
-	expect(fixture.host.querySelector('[data-ui="StudioDraftConflictDialog"]')).toBeNull();
+	expect(document.querySelector('[data-ui="StudioDraftConflictDialog"]')).toBeNull();
 	expect(fixture.writeFn).toHaveBeenCalledExactlyOnceWith(
 		expect.objectContaining({
 			expectedRevision: 2,

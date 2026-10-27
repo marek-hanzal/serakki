@@ -47,7 +47,7 @@ afterEach(async () => {
 });
 
 describe("exact-Game Cheat command result", () => {
-	it("refuses new revoked mutations without marking the save and still admits revocation exit", async () => {
+	it("refuses new revoked mutations without marking the save and still admits Studio control commands", async () => {
 		const { registry, atom, game } = await createProbeFn();
 		const admittedFn = vi.spyOn(game, "runFx");
 		registry.set(CheatAvailabilityAtom, false);
@@ -78,21 +78,21 @@ describe("exact-Game Cheat command result", () => {
 		expect(admittedFn).toHaveBeenCalledOnce();
 		expect(game.getSnapshotFn().cheats.everEnabled).toBe(true);
 		registry.set(CheatAvailabilityAtom, false);
-		const exitFn = vi.fn();
+		const controlFn = vi.fn();
 		registry.set(atom, {
-			action: "exit",
-			runFx: Effect.sync(exitFn),
+			action: "control",
+			runFx: Effect.sync(controlFn),
 		});
-		await vi.waitFor(() => expect(exitFn).toHaveBeenCalledOnce());
+		await vi.waitFor(() => expect(controlFn).toHaveBeenCalledOnce());
 	});
 
 	it("retries an identical command after an isolated typed rejection without fail-stop", async () => {
 		const { registry, atom, failStopFn } = await createProbeFn();
-		const error = new Error("Navigation rejected");
+		const error = new Error("Control rejected");
 		let outcomeFx: Effect.Effect<void, unknown> = Effect.fail(error);
 		const calledFn = vi.fn();
 		const command = {
-			action: "exit",
+			action: "control",
 			runFx: Effect.suspend(() => {
 				calledFn();
 				return outcomeFx;
@@ -102,7 +102,7 @@ describe("exact-Game Cheat command result", () => {
 		await vi.waitFor(() =>
 			expect(registry.get(atom)).toEqual({
 				kind: "error",
-				action: "exit",
+				action: "control",
 				error,
 			}),
 		);
@@ -124,7 +124,7 @@ describe("exact-Game Cheat command result", () => {
 		const { registry, atom, failStopFn } = await createProbeFn();
 		try {
 			registry.set(atom, {
-				action: "exit",
+				action: "control",
 				runFx: Effect.failCause(cause),
 			});
 		} catch (error) {
@@ -140,7 +140,7 @@ describe("exact-Game Cheat command result", () => {
 		expect(thrown).toBe(cause);
 		const retryFn = vi.fn();
 		registry.set(atom, {
-			action: "exit",
+			action: "control",
 			runFx: Effect.sync(retryFn),
 		});
 		expect(retryFn).not.toHaveBeenCalled();
@@ -153,17 +153,17 @@ describe("exact-Game Cheat command result", () => {
 			completeFn = resolveFn;
 		});
 		registry.set(atom, {
-			action: "exit",
+			action: "control",
 			runFx: Effect.interrupt.pipe(Effect.ensuring(Effect.sync(() => completeFn()))),
 		});
 		await completed;
 		expect(registry.get(atom)).toEqual({
 			kind: "pending",
-			action: "exit",
+			action: "control",
 		});
 		const retryFn = vi.fn();
 		registry.set(atom, {
-			action: "exit",
+			action: "control",
 			runFx: Effect.sync(retryFn),
 		});
 		expect(retryFn).not.toHaveBeenCalled();
@@ -174,13 +174,13 @@ describe("exact-Game Cheat command result", () => {
 		const { registry, atom, failStopFn, unmountFn } = await createProbeFn();
 		const interruptedFn = vi.fn();
 		const command = {
-			action: "exit",
+			action: "control",
 			runFx: Effect.never.pipe(Effect.onInterrupt(() => Effect.sync(interruptedFn))),
 		} as const;
 		registry.set(atom, command);
 		expect(registry.get(atom)).toEqual({
 			kind: "pending",
-			action: "exit",
+			action: "control",
 		});
 		unmountFn();
 		await vi.waitFor(() => expect(interruptedFn).toHaveBeenCalledOnce());
@@ -191,7 +191,7 @@ describe("exact-Game Cheat command result", () => {
 		registry.set(atom, command);
 		expect(registry.get(atom)).toEqual({
 			kind: "pending",
-			action: "exit",
+			action: "control",
 		});
 		registry.dispose();
 		await vi.waitFor(() => expect(interruptedFn).toHaveBeenCalledTimes(2));

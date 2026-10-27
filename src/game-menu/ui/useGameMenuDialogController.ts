@@ -30,10 +30,13 @@ export namespace useGameMenuDialogController {
 	export interface Props {
 		readonly game: GameSession;
 		readonly phase: Exclude<GameMenuControl.Phase, "closed">;
+		readonly panel?: GameMenuControl.Panel;
 	}
 
 	export interface Output {
 		readonly overlayRef: RefObject<HTMLDivElement | null>;
+		readonly settingsTriggerRef: RefObject<HTMLButtonElement | null>;
+		readonly cheatsTriggerRef: RefObject<HTMLButtonElement | null>;
 		readonly backdropOpacity: number;
 		readonly completeMotionPhaseFn: () => void;
 		readonly dialog: typeof visibleDialog | typeof exitingDialog;
@@ -44,9 +47,24 @@ export namespace useGameMenuDialogController {
 export const useGameMenuDialogController = ({
 	game,
 	phase,
+	panel,
 }: useGameMenuDialogController.Props): useGameMenuDialogController.Output => {
 	const { completeEnterFn, completeExitFn, readPhaseFn } = useGameMenuControl();
 	const overlayRef = useRef<HTMLDivElement>(null);
+	const settingsTriggerRef = useRef<HTMLButtonElement>(null);
+	const cheatsTriggerRef = useRef<HTMLButtonElement>(null);
+	const previousPanel = useRef(panel);
+	useLayoutEffect(() => {
+		// Return after the retained menu has left inert in this DOM commit.
+		if (previousPanel.current !== undefined && panel === undefined)
+			(previousPanel.current === "settings"
+				? settingsTriggerRef
+				: cheatsTriggerRef
+			).current?.focus();
+		previousPanel.current = panel;
+	}, [
+		panel,
+	]);
 	const lifetime = useMemo<DialogLifetime>(
 		() => ({
 			active: false,
@@ -114,6 +132,8 @@ export const useGameMenuDialogController = ({
 		.exhaustive();
 	return {
 		overlayRef,
+		settingsTriggerRef,
+		cheatsTriggerRef,
 		backdropOpacity: visual.backdropOpacity,
 		completeMotionPhaseFn,
 		dialog: visual.dialog,

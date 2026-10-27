@@ -1,3 +1,4 @@
+import { Scrollable } from "~/ui/ui/Scrollable";
 import type { PropsWithChildren, ReactNode } from "react";
 import { LauncherScene } from "~/launcher/ui/LauncherScene";
 import { MenuStyle } from "~/ui/constant/MenuStyle";
@@ -5,24 +6,28 @@ import { MenuStyle } from "~/ui/constant/MenuStyle";
 const launcherPagePresentation = {
 	about: {
 		content: "px-6 py-8",
+		scroll: true,
 		layout: "split-hero",
-		panel: `${MenuStyle.shape} max-h-full w-full overflow-y-auto overscroll-y-contain`,
+		panel: `${MenuStyle.shape} max-h-full w-full flex flex-col overflow-hidden`,
 		viewTransitionName: "serakki-panel-about",
 	},
 	games: {
 		content: "h-full",
+		scroll: false,
 		layout: "split-catalog",
 		panel: `${MenuStyle.panel} h-[min(40rem,100%)] max-h-full w-full overflow-hidden`,
 		viewTransitionName: "serakki-panel-games",
 	},
 	"main-menu": {
 		content: "py-6",
+		scroll: true,
 		layout: "split-hero",
-		panel: "max-h-full w-full overflow-y-auto overscroll-y-contain",
+		panel: "max-h-full w-full flex flex-col overflow-hidden",
 		viewTransitionName: "serakki-panel-main-menu",
 	},
 	settings: {
 		content: "h-full",
+		scroll: false,
 		layout: "split-hero-wide",
 		panel: `${MenuStyle.panel} h-[min(36rem,100%)] max-h-full w-full overflow-hidden`,
 		viewTransitionName: "serakki-panel-settings",
@@ -64,12 +69,13 @@ export const LauncherPageLayout = ({
 					viewTransitionName: presentation.viewTransitionName,
 				}}
 			>
-				<div
-					className={`relative z-10 min-h-0 min-w-0 ${presentation.content}`}
+				<Scrollable
+					axis={presentation.scroll ? "vertical" : "none"}
+					className={`relative z-10 ${presentation.content}`}
 					data-ui="LauncherPagePanelContent"
 				>
 					{children}
-				</div>
+				</Scrollable>
 			</section>
 		</LauncherScene>
 	);

@@ -90,7 +90,7 @@ it("preserves MCP-published Template cells when an older drag finishes before Sa
 		pointerFn(cellFn(0), "pointerdown", 0);
 		pointerFn(cellFn(1), "pointermove", 20);
 	});
-	expect(mounted.host.querySelector('[data-ui="StudioBoardGridDragPreview"]')).not.toBeNull();
+	expect(document.querySelector('[data-ui="StudioBoardGridDragPreview"]')).not.toBeNull();
 	await mounted.publishFn(projectWithCellFn(2, "wood"));
 	expect(cellFn(0).title).toBe("Remote Wood");
 	await act(async () => {
@@ -98,7 +98,7 @@ it("preserves MCP-published Template cells when an older drag finishes before Sa
 		pointerFn(cellFn(1), "pointerup", 30);
 		cellFn(1).click();
 	});
-	expect(mounted.host.querySelector('[data-ui="StudioBoardItemPicker"]')).toBeNull();
+	expect(document.querySelector('[data-ui="StudioBoardItemPicker"]')).toBeNull();
 	const save = Array.from(mounted.host.querySelectorAll<HTMLButtonElement>("button")).find(
 		(button) => button.textContent === "Save",
 	);
@@ -113,7 +113,7 @@ it("preserves MCP-published Template cells when an older drag finishes before Sa
 		pointerFn(cellFn(1), "pointerup", 60);
 	});
 	await act(async () => save.click());
-	expect(mounted.host.querySelector('[data-ui="StudioDraftConflictDialog"]')).toBeNull();
+	expect(document.querySelector('[data-ui="StudioDraftConflictDialog"]')).toBeNull();
 	expect(mounted.replaceConfigFn).toHaveBeenCalledOnce();
 	const saved = mounted.replaceConfigFn.mock.lastCall?.[0];
 	expect(saved?.expectedRevision).toBe(2);

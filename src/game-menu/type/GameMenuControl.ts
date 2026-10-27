@@ -1,14 +1,8 @@
 export namespace GameMenuControl {
 	export type Phase = "closed" | "entering" | "open" | "exiting";
+	export type Panel = "settings" | "cheats";
 
-	export type Action =
-		| "load"
-		| "save"
-		| "save-and-exit"
-		| "hard-reset"
-		| "main-menu"
-		| "settings"
-		| "cheats";
+	export type Action = "load" | "save" | "save-and-exit" | "hard-reset" | "main-menu" | Panel;
 }
 
 /** Synchronous game-menu intent plus transition completion at the game-shell boundary. */

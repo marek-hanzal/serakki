@@ -205,34 +205,25 @@ it("admits one Enter from same-turn callbacks and keeps admission closed until i
 	const enterFn = vi.fn(() => entering.promise);
 	const returnFn = vi.fn(async () => {});
 	await renderFn("pack", enterFn, returnFn);
-	const transition = holdFirstTransitionFn();
 	const beforeEnter = controllerFn();
 	await act(async () => {
 		beforeEnter.nextFn();
 		beforeEnter.nextFn();
 		beforeEnter.returnFn();
 	});
-	expect(enterFn).not.toHaveBeenCalled();
+	expect(enterFn).toHaveBeenCalledOnce();
 	expect(returnFn).not.toHaveBeenCalled();
+	expect(readyFn().page).toBe("letter");
 	expect(readyFn().pending).toBe(true);
 	expect(probes.markSeenFn).not.toHaveBeenCalled();
-	await act(async () => transition.updateFn());
-	expect(controllerFn().state.kind).toBe("entering");
-	expect(enterFn).not.toHaveBeenCalled();
-	await act(async () => transition.finishFn());
-	expect(enterFn).toHaveBeenCalledOnce();
 	await act(async () => entering.resolve());
 	await act(async () => controllerFn().nextFn());
 	expect(enterFn).toHaveBeenCalledOnce();
-	await renderFn("departing", enterFn);
-	const retiredTransition = holdFirstTransitionFn();
-	await act(async () => controllerFn().nextFn());
 	await renderFn("successor", enterFn);
 	const successor = readyFn();
-	expect(retiredTransition.skippedFn).toHaveBeenCalledOnce();
 	await act(async () => {
-		await retiredTransition.updateFn();
-		retiredTransition.finishFn();
+		beforeEnter.nextFn();
+		beforeEnter.returnFn();
 	});
 	expect(readyFn()).toBe(successor);
 	expect(enterFn).toHaveBeenCalledOnce();

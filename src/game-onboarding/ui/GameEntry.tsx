@@ -1,5 +1,5 @@
+import { Scrollable } from "~/ui/ui/Scrollable";
 import { match } from "ts-pattern";
-import type { ReactNode } from "react";
 import { ArrowLeft, ArrowRight, Sparkles, House } from "lucide-react";
 import { useGameEntryController } from "~/game-onboarding/ui/useGameEntryController";
 import { TutorialExample } from "~/game-onboarding/ui/TutorialExample";
@@ -13,15 +13,15 @@ import { LinkButton } from "~/ui/ui/LinkButton";
 import { PrimaryButton } from "~/ui/ui/PrimaryButton";
 import { ResourceMarkdown } from "~/resource-delivery/ui/ResourceMarkdown";
 import { MarkdownResourceImage } from "~/resource-delivery/ui/MarkdownResourceImage";
-import { LoadingScreen } from "~/ui/ui/LoadingScreen";
+import { GameLoadingScreen } from "~/game-presentation/ui/GameLoadingScreen";
 import type { GameEntry as PreparedGameEntry } from "~/game-onboarding/type/GameEntry";
 import "./onboarding.css";
 
 const Letter = ({ entry }: { readonly entry: PreparedGameEntry }) => {
 	const { translateGameFn } = useGamePackTranslation();
 	return (
-		<div
-			className="mt-4 max-h-[50vh] overflow-y-auto pr-2"
+		<Scrollable
+			className="mt-4 max-h-[50vh] pr-2"
 			data-ui="SerapackLetter"
 		>
 			<ResourceMarkdown
@@ -36,26 +36,16 @@ const Letter = ({ entry }: { readonly entry: PreparedGameEntry }) => {
 			>
 				{translateGameFn("introduction", entry.config.meta.introduction ?? "")}
 			</ResourceMarkdown>
-		</div>
+		</Scrollable>
 	);
 };
 
-interface GameEntryProps extends useGameEntryController.Props {
-	readonly entering?: ReactNode;
-}
-
 /** The host's post-Enter action is the only path from this static welcome to the installed Game. */
-export const GameEntry = ({ entering, ...props }: GameEntryProps) => {
+export const GameEntry = (props: useGameEntryController.Props) => {
 	const { state, previousFn, nextFn, skipFn, returnFn } = useGameEntryController(props);
 	const { translate } = useGameTranslation();
 	if (state.kind === "failed") throw state.error;
-	if (state.kind === "entering" && entering !== undefined) return entering;
-	if (state.kind === "loading" || state.kind === "entering")
-		return (
-			<div className="size-full [background:var(--ak-game-entry-background)]">
-				<LoadingScreen delayMs={500} />
-			</div>
-		);
+	if (state.kind === "loading" || state.kind === "entering") return <GameLoadingScreen />;
 	const { entry, page, pending } = state;
 	const letter = page === "letter";
 	const hasLetter = (entry.config.meta.introduction?.trim().length ?? 0) > 0;
@@ -114,109 +104,114 @@ export const GameEntry = ({ entering, ...props }: GameEntryProps) => {
 				data-ui="GameEntry"
 			>
 				<section
-					className={`${ModalStyle.panel} max-h-full overflow-y-auto p-8`}
+					className={`${ModalStyle.panel} flex max-h-full flex-col overflow-hidden`}
 					style={{
 						width: page === 2 ? 1200 : 960,
-						padding: page === 2 ? 20 : 32,
 						viewTransitionName: "serakki-tutorial-panel",
 					}}
 				>
-					<header
-						className="flex items-center justify-between gap-6"
+					<Scrollable
 						style={{
-							viewTransitionName: "serakki-tutorial-header",
+							padding: page === 2 ? 20 : 32,
 						}}
 					>
-						<h1 className="flex items-center gap-3 text-2xl font-semibold">
-							<Sparkles className="size-5 shrink-0 text-accent" />
-							{letter ? <PackTitle title={copy.title} /> : translate(copy.title)}
-						</h1>
-						<div className="flex shrink-0 items-center gap-4">
-							<span className="text-xs whitespace-nowrap text-subtle">
-								{translate(copy.step)}
-							</span>
-							<LinkButton
-								data-action="return to main menu"
-								disabled={pending}
-								className="inline-flex size-8 shrink-0 items-center justify-center text-subtle"
-								onClick={returnFn}
-								title={translate("Main menu")}
-							>
-								<House className="size-5" />
-							</LinkButton>
-						</div>
-					</header>
-					<div
-						style={{
-							viewTransitionName: "serakki-tutorial-page",
-						}}
-					>
-						{letter ? (
-							<Letter entry={entry} />
-						) : (
-							<>
-								<TutorialPage page={page} />
-
-								<TutorialControls
-									dense={page === 2}
-									portal={page === 3}
-								/>
-							</>
-						)}
-					</div>
-					<footer
-						className="mt-7 flex items-center justify-between border-t border-line pt-5"
-						style={{
-							viewTransitionName: "serakki-tutorial-navigation",
-							...(page === 2
-								? {
-										marginTop: 8,
-										paddingTop: 8,
-									}
-								: {}),
-						}}
-					>
-						<div className="flex items-center gap-3">
-							{(letter && entry.tutorialSeen) || page === 0 ? null : (
-								<Button
-									data-action="previous tutorial screen"
+						<header
+							className="flex items-center justify-between gap-6"
+							style={{
+								viewTransitionName: "serakki-tutorial-header",
+							}}
+						>
+							<h1 className="flex items-center gap-3 text-2xl font-semibold">
+								<Sparkles className="size-5 shrink-0 text-accent" />
+								{letter ? <PackTitle title={copy.title} /> : translate(copy.title)}
+							</h1>
+							<div className="flex shrink-0 items-center gap-4">
+								<span className="text-xs whitespace-nowrap text-subtle">
+									{translate(copy.step)}
+								</span>
+								<LinkButton
+									data-action="return to main menu"
 									disabled={pending}
-									className="gap-2 shadow-none"
-									onClick={previousFn}
+									className="inline-flex size-8 shrink-0 items-center justify-center text-subtle"
+									onClick={returnFn}
+									title={translate("Main menu")}
 								>
-									<ArrowLeft className="size-4" />
-									{translate("Back")}
-								</Button>
+									<House className="size-5" />
+								</LinkButton>
+							</div>
+						</header>
+						<div
+							style={{
+								viewTransitionName: "serakki-tutorial-page",
+							}}
+						>
+							{letter ? (
+								<Letter entry={entry} />
+							) : (
+								<>
+									<TutorialPage page={page} />
+
+									<TutorialControls
+										dense={page === 2}
+										portal={page === 3}
+									/>
+								</>
 							)}
 						</div>
-						{letter ? (
-							<span className="text-xs text-subtle">
-								{translate("From the author of this Serapack")}
-							</span>
-						) : (
-							<LinkButton
-								data-action="skip tutorial"
-								disabled={pending}
-								onClick={skipFn}
-								className="text-sm text-muted"
-							>
-								{translate("Skip tutorial")}
-							</LinkButton>
-						)}
-						<PrimaryButton
-							data-action={
-								letter || (page === 3 && !hasLetter)
-									? "enter world"
-									: "next tutorial screen"
-							}
-							disabled={pending}
-							className="gap-3"
-							onClick={nextFn}
+						<footer
+							className="mt-7 flex items-center justify-between border-t border-line pt-5"
+							style={{
+								viewTransitionName: "serakki-tutorial-navigation",
+								...(page === 2
+									? {
+											marginTop: 8,
+											paddingTop: 8,
+										}
+									: {}),
+							}}
 						>
-							{translate(nextLabel)}
-							<ArrowRight className="size-4" />
-						</PrimaryButton>
-					</footer>
+							<div className="flex items-center gap-3">
+								{(letter && entry.tutorialSeen) || page === 0 ? null : (
+									<Button
+										data-action="previous tutorial screen"
+										disabled={pending}
+										className="gap-2 shadow-none"
+										onClick={previousFn}
+									>
+										<ArrowLeft className="size-4" />
+										{translate("Back")}
+									</Button>
+								)}
+							</div>
+							{letter ? (
+								<span className="text-xs text-subtle">
+									{translate("From the author of this Serapack")}
+								</span>
+							) : (
+								<LinkButton
+									data-action="skip tutorial"
+									disabled={pending}
+									onClick={skipFn}
+									className="text-sm text-muted"
+								>
+									{translate("Skip tutorial")}
+								</LinkButton>
+							)}
+							<PrimaryButton
+								data-action={
+									letter || (page === 3 && !hasLetter)
+										? "enter world"
+										: "next tutorial screen"
+								}
+								disabled={pending}
+								className="gap-3"
+								onClick={nextFn}
+							>
+								{translate(nextLabel)}
+								<ArrowRight className="size-4" />
+							</PrimaryButton>
+						</footer>
+					</Scrollable>
 				</section>
 			</main>
 		</GamePackTranslationProvider>

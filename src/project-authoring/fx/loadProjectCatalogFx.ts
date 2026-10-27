@@ -6,25 +6,29 @@ import { ProjectCatalogCommandAtom } from "~/project-authoring/atom/ProjectCatal
 
 const CommandSettlementAtom = Atom.make((get) => get(ProjectCatalogCommandAtom).result);
 
-/** Entry joins accepted catalog work before requesting a fresh listing; typed read failures stay visible. */
-export const loadProjectCatalogFx = Effect.gen(function* () {
-	const settled = yield* Effect.exit(
-		Atom.getResult(CommandSettlementAtom, {
-			suspendOnWaiting: true,
+/** Joins accepted catalog work; launcher entry can reuse the retained publication while refresh stays explicit. */
+export const loadProjectCatalogFx = Effect.fn("loadProjectCatalogFx")(
+	({ refresh = true }: { readonly refresh?: boolean } = {}) =>
+		Effect.gen(function* () {
+			const settled = yield* Effect.exit(
+				Atom.getResult(CommandSettlementAtom, {
+					suspendOnWaiting: true,
+				}),
+			);
+			if (
+				Exit.isFailure(settled) &&
+				!Cause.hasInterruptsOnly(settled.cause) &&
+				Option.isNone(readExactCauseFailureFn(settled.cause))
+			)
+				return yield* Effect.failCause(settled.cause);
+			if (refresh)
+				yield* Atom.set(ProjectCatalogAtom, {
+					action: "refresh",
+				});
+			yield* Effect.exit(
+				Atom.getResult(ProjectCatalogAtom, {
+					suspendOnWaiting: true,
+				}),
+			);
 		}),
-	);
-	if (
-		Exit.isFailure(settled) &&
-		!Cause.hasInterruptsOnly(settled.cause) &&
-		Option.isNone(readExactCauseFailureFn(settled.cause))
-	)
-		return yield* Effect.failCause(settled.cause);
-	yield* Atom.set(ProjectCatalogAtom, {
-		action: "refresh",
-	});
-	yield* Effect.exit(
-		Atom.getResult(ProjectCatalogAtom, {
-			suspendOnWaiting: true,
-		}),
-	);
-});
+);

@@ -43,8 +43,9 @@ authorizes deletion.
   delayed update on interruption. Installed acquisition remains outside the native
   update callback. `serakki-entry` captures the existing desktop/account layout as
   one composition; `serakki-tutorial` retains page-level animation. Accepted Enter
-  first fades to the host's existing pending surface, then invokes the host outside
-  the native callback; Router's later pending publication does not animate itself.
+  retains a prepared static letter and media with controls locked until the host is ready.
+  Leaving live practice first fades to the branded Game splash and retires its Board
+  before installed acquisition. Cold preparation uses the same service-free splash.
 - **Behavior:** practice borrows `game-session`, `game-start`, `playable-game`,
   `game-shell` and `game-scene`. Every example has its own Runtime and owns no
   installed singleton or save writer. Page change, reset, Skip and departure retire

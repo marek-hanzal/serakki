@@ -1,3 +1,4 @@
+import { Scrollable } from "~/ui/ui/Scrollable";
 import { Link } from "@tanstack/react-router";
 import { ArrowRight, Mail } from "lucide-react";
 import { SignOutButton } from "~/authentication/ui/SignOutButton";
@@ -57,8 +58,9 @@ export function MyProfile({
 	const serakkiContracts = contracts.filter(({ license }) => license !== "serakki-mini");
 	return (
 		<Canvas>
-			<main
-				className="flex size-full flex-col overflow-auto bg-[var(--ak-studio-background)] font-[Avenir_Next,Avenir,Segoe_UI,sans-serif]"
+			<Scrollable
+				as="main"
+				className="flex size-full flex-col bg-[var(--ak-studio-background)] font-[Avenir_Next,Avenir,Segoe_UI,sans-serif]"
 				data-ui="MyProfile"
 			>
 				{/* @PLAYTEST Remove this account-page banner when the phase closes. */}
@@ -220,7 +222,7 @@ export function MyProfile({
 						<MailSubscriptions auth={auth} />
 					</div>
 				</div>
-			</main>
+			</Scrollable>
 		</Canvas>
 	);
 }

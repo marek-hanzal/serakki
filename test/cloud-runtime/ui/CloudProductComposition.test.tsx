@@ -1,3 +1,6 @@
+import { GameMenuProvider } from "~/game-menu/ui/GameMenuProvider";
+import type { PropsWithChildren, ReactNode } from "react";
+import { motionTestRuntime } from "~test/ui/support/motionReactMock";
 // @vitest-environment jsdom
 import { LoadingScreen } from "~/ui/ui/LoadingScreen";
 import { RegistryContext } from "@effect/atom-react";
@@ -92,9 +95,34 @@ vi.mock("~/my/style/my.css?url", () => ({
 	default: "/assets/my.css",
 }));
 
+// Pixi drawing is outside document/session ownership; keep the actual hosted menu and card.
+vi.mock("motion/react", async () => import("~test/ui/support/motionReactMock"));
+vi.mock("~/game-audio/ui/GameAudio", () => ({
+	GameAudio: ({ children }: PropsWithChildren) => children,
+}));
+vi.mock("~/game-onboarding/ui/EnteredGameBoard", () => ({
+	EnteredGameBoard: () => <div data-ui="Board" />,
+}));
+vi.mock("~/game-shell/ui/PlayableGameShell", () => ({
+	PlayableGameShell: ({
+		children,
+		menu,
+	}: PropsWithChildren<{
+		readonly menu?: ReactNode;
+	}>) => (
+		<main data-ui="GameShell">
+			<GameMenuProvider>
+				{children}
+				{menu}
+			</GameMenuProvider>
+		</main>
+	),
+}));
 Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
 
 it("retains document host and account through product navigation while Game sessions settle independently", async () => {
+	vi.stubGlobal("innerWidth", 1440);
+	motionTestRuntime.reset();
 	Reflect.deleteProperty(window, "serakki");
 	const scrollTo = Object.getOwnPropertyDescriptor(Element.prototype, "scrollTo");
 	Object.defineProperty(Element.prototype, "scrollTo", {
@@ -140,6 +168,28 @@ it("retains document host and account through product navigation while Game sess
 				`Missing ${name} at ${router.state.location.pathname}`,
 			).not.toBeNull();
 		});
+	const openCheatsFn = async () => {
+		const enter = element.querySelector<HTMLButtonElement>('[data-action="enter world"]');
+		if (enter) await act(async () => enter.click());
+		await waitForViewFn("GameShell");
+		await act(async () =>
+			window.dispatchEvent(
+				new KeyboardEvent("keydown", {
+					key: "Escape",
+					bubbles: true,
+					cancelable: true,
+				}),
+			),
+		);
+		const trigger = element.querySelector<HTMLButtonElement>('[data-action="open cheats"]');
+		if (!trigger) throw new Error("Missing hosted Cheats trigger.");
+		const board = element.querySelector('[data-ui="Board"]');
+		const href = router.state.location.href;
+		await act(async () => trigger.click());
+		await waitForViewFn("Cheats");
+		expect(router.state.location.href).toBe(href);
+		expect(element.querySelector('[data-ui="Board"]')).toBe(board);
+	};
 	try {
 		await act(async () => {
 			await router.load();
@@ -170,14 +220,14 @@ it("retains document host and account through product navigation while Game sess
 		expect(cheatReadFn).toHaveBeenCalledOnce();
 		await act(async () => {
 			await router.navigate({
-				to: "/my/game/$packageId/settings",
+				to: "/my/game/$packageId/board",
 				params: {
 					packageId: "cloud-game",
 				},
 				search: {},
 			});
 		});
-		await waitForViewFn("HostedGamePreferences");
+		await openCheatsFn();
 		expect(created).toHaveLength(1);
 		await act(async () => {
 			await router.navigate({
@@ -189,14 +239,14 @@ it("retains document host and account through product navigation while Game sess
 		await vi.waitFor(() => expect(savedFn).toHaveBeenCalledOnce());
 		await act(async () => {
 			await router.navigate({
-				to: "/my/game/$packageId/settings",
+				to: "/my/game/$packageId/board",
 				params: {
 					packageId: "cloud-game",
 				},
 				search: {},
 			});
 		});
-		await waitForViewFn("HostedGamePreferences");
+		await openCheatsFn();
 		expect(created).toHaveLength(2);
 		expect(created[0]).not.toBe(created[1]);
 		expect(probes.hostFn).toHaveBeenCalledOnce();

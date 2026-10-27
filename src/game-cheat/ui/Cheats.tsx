@@ -1,46 +1,33 @@
-import { MenuStyle } from "~/ui/constant/MenuStyle";
+import { Scrollable } from "~/ui/ui/Scrollable";
 import { useGameTranslation } from "~/game-language/ui/useGameTranslation";
 import { match } from "ts-pattern";
 
 import { LinkButton } from "~/ui/ui/LinkButton";
 import { ArrowLeft } from "lucide-react";
 import type { useCheatsModel } from "~/game-cheat/ui/useCheatsModel";
-import type { updateGameCheatsAtom } from "~/game-cheat/atom/updateGameCheatsAtom";
-import { RouteBackdrop } from "~/application-shell/ui/RouteBackdrop";
 import { readDataUiFn } from "~/ui/fn/readDataUiFn";
-
-const actionLabelFn = (action: updateGameCheatsAtom.Command["action"]) => {
-	if (action === "speed-up-gameplay") return "Speed up";
-	if (action === "cheat-mode") return "Cheat mode";
-	return "Navigation";
-};
+import { readControlCursorSemanticFn } from "~/ui/fn/readControlCursorSemanticFn";
 
 /** Renders the small save-scoped cheat option surface from one authoritative model. */
 export const Cheats = ({
 	model,
 	onBackFn,
 }: {
-	readonly model: useCheatsModel.Model;
+	readonly model: useCheatsModel.View;
 	readonly onBackFn: () => void;
 }) => {
 	const { translate } = useGameTranslation();
+	const cursorIntent = model.status.kind === "pending" ? "progress" : undefined;
 
 	const errorMessageFn = (error: unknown) =>
 		error instanceof Error ? error.message : String(error);
 	return (
-		<main
-			className="relative grid size-full min-h-0 min-w-0 items-center justify-items-end overflow-hidden bg-[var(--ak-game-shell-background)] p-[var(--ak-viewport-padding)] text-foreground"
-			data-ui="CheatsPage"
+		<section
+			className="flex h-full min-h-0 flex-col"
+			data-ui="Cheats"
 		>
-			<RouteBackdrop
-				className="game-scene__backdrop pointer-events-none absolute inset-0 z-0"
-				dataUi="GameSceneBackdrop"
-			/>
-			<section
-				className={`${MenuStyle.panel} relative z-10 grid max-h-full w-[32rem] max-w-full gap-6 overflow-y-auto overscroll-y-contain p-6`}
-				data-ui="Cheats"
-			>
-				<header className="grid gap-2">
+			<Scrollable className="min-h-0 flex-1 p-[var(--ak-panel-padding)]">
+				<header className="mb-6 grid gap-2">
 					<h1 className="text-xl font-semibold">{translate("Cheats")}</h1>
 					<p className="text-sm leading-6 text-muted">
 						{translate("These options belong only to this saved game.")}
@@ -54,6 +41,10 @@ export const Cheats = ({
 							dataUi: "CheatsEnabledForGame",
 							state: {
 								pending: model.blocked,
+								cursor: readControlCursorSemanticFn({
+									disabled: model.blocked,
+									intent: cursorIntent,
+								}),
 							},
 						})}
 					>
@@ -83,6 +74,10 @@ export const Cheats = ({
 							state: {
 								enabled: model.enabled,
 								pending: model.blocked,
+								cursor: readControlCursorSemanticFn({
+									disabled: model.blocked || !model.enabled,
+									intent: cursorIntent,
+								}),
 							},
 						})}
 					>
@@ -105,47 +100,36 @@ export const Cheats = ({
 						/>
 					</label>
 				</div>
-
+			</Scrollable>
+			<footer className="flex h-16 min-w-0 shrink-0 items-center gap-4 border-t border-line px-[var(--ak-panel-padding)] py-3">
+				<LinkButton
+					data-action="close cheats"
+					cursorIntent={cursorIntent}
+					className="inline-flex shrink-0 items-center gap-2 rounded-lg px-3 py-2 text-sm text-muted no-underline hover:bg-accent/10 hover:text-accent hover:no-underline"
+					disabled={model.blocked}
+					onClick={onBackFn}
+				>
+					<ArrowLeft className="size-4" />
+					{translate("Back")}
+				</LinkButton>
 				<div
-					className="min-h-5 text-center text-sm"
+					className="min-h-6 min-w-0 flex-1 text-right text-xs leading-5 [&>p]:truncate"
 					data-ui="CheatsStatus"
 				>
 					{match(model.status)
 						.with(
 							{
 								kind: "pending",
-								action: "exit",
 							},
-							() => null,
-						)
-						.with(
-							{
-								kind: "pending",
-							},
-							({ action }) => (
-								<p className="text-accent">
-									{translate(`Saving ${actionLabelFn(action)}…`)}
-								</p>
-							),
+							() => <p className="text-subtle">{translate("Saving…")}</p>,
 						)
 						.with(
 							{
 								kind: "error",
-								action: "exit",
 							},
 							({ error }) => (
 								<p className="text-danger">
-									{translate("Navigation failed:")} {errorMessageFn(error)}
-								</p>
-							),
-						)
-						.with(
-							{
-								kind: "error",
-							},
-							({ action, error }) => (
-								<p className="text-danger">
-									{translate(`${actionLabelFn(action)} update failed:`)}{" "}
+									{translate("Cheat tools update failed:")}{" "}
 									{errorMessageFn(error)}
 								</p>
 							),
@@ -154,11 +138,7 @@ export const Cheats = ({
 							{
 								kind: "saved",
 							},
-							({ action }) => (
-								<p className="text-muted">
-									{translate(`${actionLabelFn(action)} saved.`)}
-								</p>
-							),
+							() => <p className="text-subtle">{translate("Saved.")}</p>,
 						)
 						.with(
 							{
@@ -168,17 +148,7 @@ export const Cheats = ({
 						)
 						.exhaustive()}
 				</div>
-
-				<LinkButton
-					data-action="return to game"
-					className={MenuStyle.action}
-					disabled={model.blocked}
-					onClick={onBackFn}
-				>
-					<ArrowLeft className="size-4" />
-					{translate("Back to game")}
-				</LinkButton>
-			</section>
-		</main>
+			</footer>
+		</section>
 	);
 };

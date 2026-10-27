@@ -1,3 +1,4 @@
+import { Scrollable } from "~/ui/ui/Scrollable";
 import type { PropsWithChildren, ReactNode } from "react";
 
 /** Keeps section links separate from primary actions, with optional help always last. */
@@ -13,9 +14,13 @@ export const StudioSectionBar = ({
 		className="flex min-w-0 items-center gap-3 border-t border-line px-3 text-sm"
 		data-ui="StudioSectionBar"
 	>
-		<nav className="min-w-0 overflow-x-auto overscroll-x-contain">
+		<Scrollable
+			axis="horizontal"
+			as="nav"
+			className="min-w-0"
+		>
 			<div className="flex min-w-max items-center gap-1">{children}</div>
-		</nav>
+		</Scrollable>
 		<div className="ml-auto flex shrink-0 items-center gap-3 [&_[data-ui=StudioPageHelpOpen]]:w-5">
 			{actions}
 			{help}

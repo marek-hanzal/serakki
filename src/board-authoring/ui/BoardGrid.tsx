@@ -1,3 +1,5 @@
+import { Scrollable } from "~/ui/ui/Scrollable";
+import { createPortal } from "react-dom";
 import { useStudioEntry } from "~/studio-entry/ui/useStudioEntry";
 import { Plus } from "lucide-react";
 import { type ReactNode, useMemo } from "react";
@@ -142,8 +144,9 @@ const BoardGridSurface = ({
 		]),
 	);
 	return (
-		<div
-			className="min-w-0 max-w-full overflow-x-auto"
+		<Scrollable
+			axis="horizontal"
+			className="min-w-0 max-w-full"
 			data-ui="StudioBoardGrid"
 			data-mode={edit === undefined ? "detail" : "edit"}
 		>
@@ -231,7 +234,7 @@ const BoardGridSurface = ({
 					);
 				})}
 			</div>
-		</div>
+		</Scrollable>
 	);
 };
 
@@ -340,14 +343,17 @@ const BoardGridEdit = ({
 					onSelectFn={selectItemFn}
 				/>
 			)}
-			{dragVisual === undefined || dragArtwork === undefined ? null : (
-				<BoardGridDragPreview
-					clientX={dragVisual.clientX}
-					clientY={dragVisual.clientY}
-					cellSize={dragVisual.cellSize}
-					resourceUids={dragArtwork}
-				/>
-			)}
+			{dragVisual === undefined || dragArtwork === undefined
+				? null
+				: createPortal(
+						<BoardGridDragPreview
+							clientX={dragVisual.clientX}
+							clientY={dragVisual.clientY}
+							cellSize={dragVisual.cellSize}
+							resourceUids={dragArtwork}
+						/>,
+						document.body,
+					)}
 		</>
 	);
 };

@@ -27,9 +27,6 @@ type StartupSplashContent =
 	  }
 	| {
 			readonly kind: "prompt";
-	  }
-	| {
-			readonly kind: "empty";
 	  };
 
 type StartupSplashView =
@@ -77,6 +74,17 @@ export const useStartupSplashLifecycle = (): useStartupSplashLifecycle.Output =>
 		],
 	);
 	const navigation = useAtomRef(owner.navigation);
+	useEffect(() => {
+		if (!AsyncResult.isSuccess(startup) || startup.waiting) return;
+		// Router owns the same loader/cache used by entry; no second saves/catalog snapshot.
+		// Actual navigation remains the admission and error boundary if warmup fails.
+		void router.preloadRoute({
+			to: "/desktop/main-menu",
+		});
+	}, [
+		router,
+		startup,
+	]);
 	useLayoutEffect(() => {
 		owner.active = true;
 		return () => {
@@ -277,7 +285,7 @@ export const useStartupSplashLifecycle = (): useStartupSplashLifecycle.Output =>
 				_tag: "Success",
 			},
 			() => ({
-				kind: navigation.waiting ? "empty" : "prompt",
+				kind: navigation.waiting ? "loading" : "prompt",
 			}),
 		)
 		.exhaustive();

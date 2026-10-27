@@ -1,3 +1,4 @@
+import { Scrollable } from "~/ui/ui/Scrollable";
 import { ArrowLeft, ArrowRight, Clock3, History, Save } from "lucide-react";
 import { DateTime } from "luxon";
 import { motion } from "motion/react";
@@ -103,7 +104,7 @@ export const GameSaveMenu = ({ game, onLoadFn, onCloseFn }: GameSaveMenuProps) =
 						{translate("Back to menu")}
 					</LinkButton>
 				</header>
-				<div className="min-h-0 overflow-y-auto px-6 py-5">
+				<Scrollable className="min-h-0 px-6 py-5">
 					{error !== undefined ? (
 						<div
 							className="mb-5 flex items-center justify-between gap-5 rounded-xl bg-danger/10 px-4 py-3 text-sm"
@@ -201,7 +202,7 @@ export const GameSaveMenu = ({ game, onLoadFn, onCloseFn }: GameSaveMenuProps) =
 							);
 						})}
 					</div>
-				</div>
+				</Scrollable>
 			</motion.div>
 		</div>
 	);

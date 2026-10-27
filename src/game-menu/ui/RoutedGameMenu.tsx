@@ -12,15 +12,6 @@ export const RoutedGameMenu = ({ game }: { readonly game: Game }) => {
 		<GameMenu
 			game={game}
 			navigation={{
-				settingsFn: () =>
-					navigateFn({
-						to: "/desktop/settings",
-					}),
-				cheatsFn: () =>
-					navigateFn({
-						to: "/desktop/game/$packageId/cheats",
-						params,
-					}),
 				mainMenuFn: () =>
 					navigateFn({
 						to: "/desktop/game/$packageId/action/leave",

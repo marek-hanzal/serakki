@@ -222,7 +222,7 @@ export const YourGames = () => {
 					</header>
 					{collection === "projects" && !studioAvailable ? null : (
 						<div
-							className="flex shrink-0 items-center gap-3 px-6 pt-4"
+							className="flex shrink-0 items-center gap-3 px-6 py-4"
 							data-ui="YourGamesActions"
 						>
 							{collection === "games" ? (

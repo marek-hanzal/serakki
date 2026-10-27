@@ -6,6 +6,8 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { ProjectCatalogAtom } from "~/project-authoring/atom/ProjectCatalogAtom";
 import { ProjectCatalogRemovalsAtom } from "~/project-authoring/atom/ProjectCatalogRemovalsAtom";
+import { ProjectCatalogCommandAtom } from "~/project-authoring/atom/ProjectCatalogCommandAtom";
+import { loadProjectCatalogFx } from "~/project-authoring/fx/loadProjectCatalogFx";
 import { ProjectRepositoryError } from "~/project-authoring/error/ProjectRepositoryError";
 import type { ProjectCandidateSchema } from "~/project-authoring/schema/ProjectCandidateSchema";
 import type { ProjectRepository as ProjectRepositoryContext } from "~/project-authoring/service/ProjectRepository";
@@ -64,6 +66,56 @@ afterEach(() => {
 });
 
 describe("project catalog publication acknowledgement", () => {
+	it("shares a preloaded listing across entries until explicit refresh requests a new snapshot", async () => {
+		const initial: ReadonlyArray<ProjectCandidateSchema.Type> = [];
+		const updated: ReadonlyArray<ProjectCandidateSchema.Type> = [
+			{
+				type: "invalid",
+				root: "/new-project",
+				title: "New project",
+				validationError: "Broken",
+			},
+		];
+		const firstRead = Promise.withResolvers<ReadonlyArray<ProjectCandidateSchema.Type>>();
+		source.listFx
+			.mockReturnValueOnce(Effect.promise(() => firstRead.promise))
+			.mockReturnValue(Effect.succeed(updated));
+		const registry = registryFn();
+		const loadFn = () =>
+			Effect.runPromise(
+				loadProjectCatalogFx({
+					refresh: false,
+				}).pipe(Effect.provideService(AtomRegistry.AtomRegistry, registry)),
+			);
+		const preload = loadFn();
+		await vi.waitFor(() => expect(source.listFx).toHaveBeenCalledOnce());
+		const enter = loadFn();
+		firstRead.resolve(initial);
+		await Promise.all([
+			preload,
+			enter,
+		]);
+		const publication = registry.get(ProjectCatalogAtom);
+		await loadFn();
+		expect(registry.get(ProjectCatalogAtom)).toBe(publication);
+		expect(source.listFx).toHaveBeenCalledOnce();
+
+		registry.set(ProjectCatalogCommandAtom, {
+			action: "refresh",
+		});
+		expect(Exit.isSuccess(await readFn(registry))).toBe(true);
+		expect(
+			Option.getOrThrow(AsyncResult.value(registry.get(ProjectCatalogAtom))).projects,
+		).toBe(updated);
+		await loadFn();
+		expect(source.listFx).toHaveBeenCalledTimes(2);
+
+		await Effect.runPromise(
+			loadProjectCatalogFx().pipe(Effect.provideService(AtomRegistry.AtomRegistry, registry)),
+		);
+		expect(source.listFx).toHaveBeenCalledTimes(3);
+	});
+
 	it("acknowledges only removals captured before a successful read and retains later intent across failures", async () => {
 		const projects: ReadonlyArray<ProjectCandidateSchema.Type> = [
 			{

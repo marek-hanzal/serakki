@@ -1,7 +1,9 @@
 import { useAtomRef } from "@effect/atom-react";
 import { useRouter, useRouterState } from "@tanstack/react-router";
+import { Effect, Fiber } from "effect";
 import * as AtomRef from "effect/reactivity/AtomRef";
-import { useLayoutEffect, useMemo } from "react";
+import { useEffect, useLayoutEffect, useMemo } from "react";
+import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import { GameSaveSlotSchema } from "~/game-persistence/schema/GameSaveSlotSchema";
 import type { GameSaveStorage } from "~/game-persistence/service/GameSaveStorage";
 
@@ -57,6 +59,25 @@ export const useMainMenuController = ({
 		};
 	}, [
 		owner,
+	]);
+	useEffect(() => {
+		if (confirmation === null) return;
+		const fiber = RendererRuntime.runFork(
+			Effect.sleep(5_000).pipe(
+				Effect.andThen(
+					Effect.sync(() => {
+						if (owner.active && owner.confirmation.value === confirmation)
+							owner.confirmation.set(null);
+					}),
+				),
+			),
+		);
+		return () => {
+			RendererRuntime.runFork(Fiber.interrupt(fiber));
+		};
+	}, [
+		owner,
+		confirmation,
 	]);
 	const admitsFn = () =>
 		owner.active &&

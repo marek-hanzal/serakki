@@ -104,7 +104,7 @@ export const useStudioBoardGameplayControlsController = ({
 	const changeTemplateFn = useCallback(
 		(uid: string) => {
 			if (!canActFn()) return;
-			cheats.requestExitFn(
+			cheats.requestControlFn(
 				game
 					.runFx(
 						applyBoardTemplateFx({
@@ -118,7 +118,7 @@ export const useStudioBoardGameplayControlsController = ({
 		[
 			canActFn,
 			game,
-			cheats.requestExitFn,
+			cheats.requestControlFn,
 		],
 	);
 	return {
@@ -130,16 +130,16 @@ export const useStudioBoardGameplayControlsController = ({
 		templates: game.config.templates ?? [],
 		resetFn: () => {
 			if (canActFn() && owner !== undefined)
-				cheats.requestExitFn(owner.resetFx(project, game));
+				cheats.requestControlFn(owner.resetFx(project, game));
 		},
 		changeTemplateFn,
 		changeModeFn: (mode) => {
 			if (canActFn() && owner !== undefined)
-				cheats.requestExitFn(owner.setModeFx(mode, game));
+				cheats.requestControlFn(owner.setModeFx(mode, game));
 		},
 		tickFn: () => {
 			if (!canActFn() || owner === undefined) return;
-			cheats.requestExitFn(
+			cheats.requestControlFn(
 				owner
 					.runCommandsFx(
 						project,

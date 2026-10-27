@@ -1,11 +1,10 @@
-import { useNavigate, useRouter } from "@tanstack/react-router";
+import { useRouter } from "@tanstack/react-router";
 import { Cause, Effect, Exit, Option } from "effect";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import { GameEngineResourceFx } from "~/installed-game/service/GameEngineResourceFx";
 import { type InstalledGameEngineResource } from "~/installed-game/type/InstalledGameEngineResource";
-import { GameLoopFx } from "~/game-tick/service/GameLoopFx";
 import { type GameMenuNavigation } from "~/game-menu/type/GameMenuNavigation";
 import { readExactCauseFailureFn } from "~/application-diagnostics/fn/readExactCauseFailureFn";
 import { createCloudGameSessionFx } from "~/cloud-game/fx/createCloudGameSessionFx";
@@ -59,9 +58,6 @@ export const useHostedGameController = ({
 }: useHostedGameController.Props): useHostedGameController.Output => {
 	const [state, setStateFn] = useState<useHostedGameController.State>({
 		kind: "loading",
-	});
-	const navigateFn = useNavigate({
-		from: "/my/game/$packageId",
 	});
 	const router = useRouter();
 	// Consuming one-shot search must not retire this package session.
@@ -197,9 +193,6 @@ export const useHostedGameController = ({
 		entryIntentRef.current = undefined;
 		const exit = await RendererRuntime.runPromiseExit(
 			Effect.gen(function* () {
-				setStateFn({
-					kind: "loading",
-				});
 				if (controller.signal.aborted) return yield* Effect.interrupt;
 				const resource = yield* session.acquireFx(packageId, intent);
 				yield* transitionGameEntryFx(() => {
@@ -268,27 +261,6 @@ export const useHostedGameController = ({
 			if (Exit.isFailure(exit)) throw exit.cause;
 			return exit.value;
 		};
-		const openPanelFn = (next: "settings" | "cheats") =>
-			runRouteCommandFn(
-				Effect.gen(function* () {
-					const current = readResourceFn();
-					yield* current.game.runFx(
-						GameLoopFx.pipe(Effect.flatMap((loop) => loop.pause)),
-					);
-					yield* Effect.promise(() =>
-						navigateFn({
-							to:
-								next === "settings"
-									? "/my/game/$packageId/settings"
-									: "/my/game/$packageId/cheats",
-							params: {
-								packageId: current.game.directory.packageId,
-							},
-							search: {},
-						}),
-					);
-				}),
-			);
 		const reloadFn = async (
 			operationFx: Effect.Effect<void, unknown, GameEngineResourceFx>,
 			welcome = false,
@@ -329,8 +301,6 @@ export const useHostedGameController = ({
 				});
 		};
 		return {
-			settingsFn: () => openPanelFn("settings"),
-			cheatsFn: () => openPanelFn("cheats"),
 			mainMenuFn: () =>
 				runRouteCommandFn(
 					GameEngineResourceFx.pipe(
@@ -367,7 +337,6 @@ export const useHostedGameController = ({
 		};
 	}, [
 		resource,
-		navigateFn,
 		returnToMyFn,
 		publishFailureFn,
 	]);

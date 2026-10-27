@@ -1,3 +1,4 @@
+import { SimpleModePreferences } from "~/application-settings/service/SimpleModePreferences";
 import { readTestRendererApiFn } from "~test/support/readTestRendererApiFn";
 import { GameIncidentStorage } from "~/installed-game/service/GameIncidentStorage";
 import { createTestGameIncidentStorageFx } from "~test/support/fx/createTestGameIncidentStorageFx";
@@ -120,6 +121,10 @@ it("rejects a cyclic selected save without discarding the live Game or replacing
 			)
 			.pipe(
 				Effect.provideService(GameDirectoryStorage, directoryStorage),
+				Effect.provideService(SimpleModePreferences, {
+					readFx: Effect.succeed(false),
+					writeFx: () => Effect.void,
+				}),
 				Effect.provideService(GameSaveStorage, saveStorage),
 			)
 			.pipe(Effect.flatMap(createGameEngineResourceFx)),

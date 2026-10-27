@@ -124,19 +124,21 @@ describe("project catalog dialog request identity", () => {
 			button.click();
 		};
 		await act(async () => openFn());
-		await act(async () => buttonByText(container, "Create project").click());
+		await act(async () => buttonByText(document.body, "Create project").click());
 		await vi.waitFor(() =>
-			expect(container.querySelector('[data-ui="StudioProjectCreateDialog"]')).toBeNull(),
+			expect(document.querySelector('[data-ui="StudioProjectCreateDialog"]')).toBeNull(),
 		);
 		expect(creation.runFx).toHaveBeenCalledOnce();
 		expect(container.textContent).toContain("Recent projects could not be refreshed.");
 		expect(router.state.location.pathname).toBe("/desktop/games");
 
 		await act(async () => openFn());
-		expect(container.querySelector('[data-ui="StudioProjectCreateDialog"]')).not.toBeNull();
-		await act(async () => buttonByText(container, "Create project").click());
-		await vi.waitFor(() => expect(container.textContent).toContain("Second creation rejected"));
-		expect(container.querySelector('[data-ui="StudioProjectCreateDialog"]')).not.toBeNull();
+		expect(document.querySelector('[data-ui="StudioProjectCreateDialog"]')).not.toBeNull();
+		await act(async () => buttonByText(document.body, "Create project").click());
+		await vi.waitFor(() =>
+			expect(document.body.textContent).toContain("Second creation rejected"),
+		);
+		expect(document.querySelector('[data-ui="StudioProjectCreateDialog"]')).not.toBeNull();
 		expect(creation.runFx).toHaveBeenCalledTimes(2);
 	});
 });

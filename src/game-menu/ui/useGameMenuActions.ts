@@ -2,10 +2,19 @@ import { useGameTranslation } from "~/game-language/ui/useGameTranslation";
 import { match, P } from "ts-pattern";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import type { GameSaveSlotSchema } from "~/game-persistence/schema/GameSaveSlotSchema";
-import { useAtom, useAtomValue } from "@effect/atom-react";
+import { RegistryContext, useAtom, useAtomValue } from "@effect/atom-react";
+import { CheatAvailabilityAtom } from "~/application-settings/atom/CheatAvailabilityAtom";
 import { RendererLifecycleOwnerAtom } from "~/application-runtime/atom/RendererLifecycleOwnerAtom";
 import { Cause, Clock, Effect, Exit, Option } from "effect";
-import { useEffect, useLayoutEffect, useMemo, useRef, useSyncExternalStore } from "react";
+import {
+	useCallback,
+	use,
+	useEffect,
+	useLayoutEffect,
+	useMemo,
+	useRef,
+	useSyncExternalStore,
+} from "react";
 import { flushSync } from "react-dom";
 import * as AtomRef from "effect/reactivity/AtomRef";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
@@ -29,6 +38,10 @@ interface NavigationFailure {
 }
 
 interface MenuIntentState {
+	readonly panel?: {
+		readonly kind: GameMenuControl.Panel;
+		readonly completeFn: () => void;
+	};
 	readonly resetConfirmation?: object;
 	readonly navigationFailure?: NavigationFailure;
 	readonly navigationCause?: Cause.Cause<unknown>;
@@ -69,8 +82,10 @@ export namespace useGameMenuActions {
 		readonly confirmingReset: boolean;
 		readonly setConfirmingResetFn: (value: boolean) => void;
 		readonly closeFn: () => void;
-		readonly requestSettingsFn?: () => void;
-		readonly requestCheatsFn?: () => void;
+		readonly panel: GameMenuControl.Panel | undefined;
+		readonly openSettingsFn: () => void;
+		readonly openCheatsFn: () => void;
+		readonly closePanelFn: () => boolean;
 		readonly requestMainMenuFn: () => void;
 		readonly requestSaveFn: () => void;
 		readonly requestLoadFn: (slot: GameSaveSlotSchema.Type) => void;
@@ -83,7 +98,7 @@ export namespace useGameMenuActions {
  * Orchestrates menu intent without taking Game lifecycle ownership. Local save
  * remains an exact-Game command; save-and-exit requests the application
  * close handshake; leave/reset delegate resource mutation to the selected host;
- * settings/cheats are navigation only. The action claim serializes
+ * Settings and Cheats retain a local panel receipt. The action claim serializes
  * these paths until their command or navigation request settles.
  */
 export const useGameMenuActions = ({
@@ -96,6 +111,7 @@ export const useGameMenuActions = ({
 	readonly navigation: GameMenuNavigation;
 }): useGameMenuActions.Output => {
 	const { translate } = useGameTranslation();
+	const registry = use(RegistryContext);
 	const menu = useGameMenuControl();
 	const lifecycle = useAtomValue(RendererLifecycleOwnerAtom);
 	const owner = useMemo(() => {
@@ -131,6 +147,7 @@ export const useGameMenuActions = ({
 			owner.stateRef.set({
 				...owner.stateRef.value,
 				resetConfirmation: undefined,
+				panel: undefined,
 			});
 		};
 	}, [
@@ -227,7 +244,7 @@ export const useGameMenuActions = ({
 	};
 
 	const requestNavigationFn = (
-		action: Exclude<GameMenuControl.Action, "save" | "save-and-exit">,
+		action: Exclude<GameMenuControl.Action, "save" | "save-and-exit" | GameMenuControl.Panel>,
 		requestFn: (lease: MenuLease) => Promise<unknown>,
 	) => {
 		const claim = claimActionFn(action);
@@ -243,8 +260,33 @@ export const useGameMenuActions = ({
 		})();
 	};
 
-	const settingsFn = navigation.settingsFn;
-	const cheatsFn = navigation.cheatsFn;
+	const panel = intent.panel;
+	const closePanelFn = useCallback(() => {
+		if (
+			panel === undefined ||
+			leaseRef.current?.owner !== owner ||
+			owner.stateRef.value.panel !== panel
+		)
+			return false;
+		owner.stateRef.set({});
+		panel.completeFn();
+		return true;
+	}, [
+		owner,
+		panel,
+	]);
+	const openPanelFn = (kind: GameMenuControl.Panel) => {
+		if (kind === "cheats" && !registry.get(CheatAvailabilityAtom)) return;
+		const claim = claimActionFn(kind);
+		if (claim === undefined) return;
+		owner.stateRef.set({
+			panel: {
+				kind,
+				completeFn: claim.completeFn,
+			},
+		});
+	};
+
 	const requestMainMenuFn = () => requestNavigationFn("main-menu", navigation.mainMenuFn);
 
 	const requestLoadFn = (slot: GameSaveSlotSchema.Type) =>
@@ -322,9 +364,7 @@ export const useGameMenuActions = ({
 			{
 				saveAndExitPending: true,
 			},
-			() => ({
-				status: translate("Saving and exiting Serakki…"),
-			}),
+			() => undefined,
 		)
 		.with(
 			{
@@ -357,13 +397,13 @@ export const useGameMenuActions = ({
 		)
 		.with(
 			{
-				activeAction: "load",
+				activeAction: P.union("load", "settings", "cheats"),
 			},
 			() => undefined,
 		)
 		.with(
 			{
-				activeAction: P.union("settings", "cheats", "main-menu", "hard-reset"),
+				activeAction: P.union("main-menu", "hard-reset"),
 			},
 			() => ({
 				status: translate("Opening action page…"),
@@ -375,10 +415,7 @@ export const useGameMenuActions = ({
 					command: "save-and-exit",
 				},
 			},
-			({ successfulCommand }) => ({
-				status: translate("Save and exit requested."),
-				noticeExpiresAt: successfulCommand.noticeExpiresAt,
-			}),
+			() => undefined,
 		)
 		.with(
 			{
@@ -405,12 +442,10 @@ export const useGameMenuActions = ({
 		confirmingReset: resetConfirmation !== undefined,
 		setConfirmingResetFn,
 		closeFn: menu.closeFn,
-		requestSettingsFn:
-			settingsFn === undefined
-				? undefined
-				: () => requestNavigationFn("settings", settingsFn),
-		requestCheatsFn:
-			cheatsFn === undefined ? undefined : () => requestNavigationFn("cheats", cheatsFn),
+		panel: panel?.kind,
+		openSettingsFn: () => openPanelFn("settings"),
+		openCheatsFn: () => openPanelFn("cheats"),
+		closePanelFn,
 		requestMainMenuFn,
 		requestSaveFn,
 		requestLoadFn,

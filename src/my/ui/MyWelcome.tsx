@@ -1,3 +1,4 @@
+import { Scrollable } from "~/ui/ui/Scrollable";
 import { getRouteApi, useRouter, useRouterState } from "@tanstack/react-router";
 import { Effect } from "effect";
 import { resolveAuthReturnFx } from "~/authentication/fx/resolveAuthReturnFx";
@@ -53,8 +54,8 @@ export function MyWelcome() {
 	});
 	return (
 		<Canvas>
-			<div
-				className="relative isolate flex size-full flex-col overflow-auto font-[Avenir_Next,Avenir,Segoe_UI,sans-serif]"
+			<Scrollable
+				className="relative isolate flex size-full flex-col font-[Avenir_Next,Avenir,Segoe_UI,sans-serif]"
 				data-ui="MyWelcome"
 			>
 				{/* @PLAYTEST Remove this account-page banner when the phase closes. */}
@@ -142,7 +143,7 @@ export function MyWelcome() {
 						</span>
 					</footer>
 				</div>
-			</div>
+			</Scrollable>
 		</Canvas>
 	);
 }

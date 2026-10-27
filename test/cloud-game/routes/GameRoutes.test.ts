@@ -41,7 +41,7 @@ it("preserves exact native parent identities through deep entry, reload and type
 			}),
 		});
 		const entry = router.buildLocation({
-			to: "/my/game/$packageId/settings",
+			to: "/my/game/$packageId/board",
 			params: {
 				packageId,
 			},
@@ -61,7 +61,7 @@ it("preserves exact native parent identities through deep entry, reload and type
 				.packageId,
 		).toBe(packageId);
 		const reload = router.buildLocation({
-			to: "/my/game/$packageId/settings",
+			to: "/my/game/$packageId/board",
 			params: {
 				packageId,
 			},

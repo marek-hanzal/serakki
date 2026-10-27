@@ -1,10 +1,10 @@
+import { Scrollable } from "~/ui/ui/Scrollable";
 import { GameLanguageProvider } from "~/game-language/ui/GameLanguageProvider";
 import { useGameTranslation } from "~/game-language/ui/useGameTranslation";
 import { createFileRoute, redirect } from "@tanstack/react-router";
 import { createClientOnlyFn } from "@tanstack/react-start";
 import { Effect } from "effect";
 import * as Atom from "effect/reactivity/Atom";
-import { match } from "ts-pattern";
 import { RotateCcw, TriangleAlert } from "lucide-react";
 
 import { PrimaryButton } from "~/ui/ui/PrimaryButton";
@@ -54,9 +54,12 @@ const StartupSplash = () => {
 								)}
 							</p>
 							{message.trim() === "" ? null : (
-								<p className="max-h-24 overflow-y-auto break-words rounded-lg border border-line bg-canvas p-3 text-xs text-muted">
+								<Scrollable
+									as="p"
+									className="max-h-24 break-words rounded-lg border border-line bg-canvas p-3 text-xs text-muted"
+								>
 									{message}
-								</p>
+								</Scrollable>
 							)}
 						</div>
 					}
@@ -77,73 +80,42 @@ const StartupSplash = () => {
 		</main>
 	);
 
-	return match(lifecycle.view)
-		.with(
-			{
-				kind: "loading",
-			},
-			() => <main data-ui="StartupLoading" />,
-		)
-		.with(
-			{
-				kind: "failure",
-			},
-			({ message }) => failureFn(message),
-		)
-		.with(
-			{
-				kind: "scene",
-			},
-			({ content }) => {
-				if (content.kind === "failure") return failureFn(content.message);
-				return (
+	if (lifecycle.view.kind === "failure") return failureFn(lifecycle.view.message);
+	const content =
+		lifecycle.view.kind === "scene"
+			? lifecycle.view.content
+			: {
+					kind: "loading" as const,
+				};
+	if (content.kind === "failure") return failureFn(content.message);
+	return (
+		<div
+			className="size-full bg-overlay"
+			data-ui="StartupSplashBackdrop"
+		>
+			<div
+				className="size-full"
+				data-ui="StartupSplashReveal"
+			>
+				<LauncherScene
+					cursor={content.kind === "loading" ? "wait" : "default"}
+					dataUi="StartupSplash"
+					onClickFn={lifecycle.skipFn}
+				>
 					<div
-						className="size-full bg-overlay"
-						data-ui="StartupSplashBackdrop"
+						className="min-h-14 text-center text-sm text-muted"
+						data-ui="StartupSplashContent"
 					>
-						<div
-							className="size-full"
-							data-ui="StartupSplashReveal"
-						>
-							<LauncherScene
-								cursor={content.kind === "loading" ? "wait" : "default"}
-								dataUi="StartupSplash"
-								onClickFn={lifecycle.skipFn}
-							>
-								<div
-									className="min-h-14 text-center text-sm text-muted"
-									data-ui="StartupSplashContent"
-								>
-									{match(content)
-										.with(
-											{
-												kind: "loading",
-											},
-											() => <p>{translate("Preparing Serakki…")}</p>,
-										)
-										.with(
-											{
-												kind: "prompt",
-											},
-											() => (
-												<p className="text-xs font-semibold uppercase tracking-[0.24em] text-subtle">
-													{translate("Press Esc to continue")}
-												</p>
-											),
-										)
-										.with(
-											{
-												kind: "empty",
-											},
-											() => null,
-										)
-										.exhaustive()}
-								</div>
-							</LauncherScene>
-						</div>
+						{content.kind === "loading" ? (
+							<p>{translate("Preparing Serakki…")}</p>
+						) : (
+							<p className="text-xs font-semibold uppercase tracking-[0.24em] text-subtle">
+								{translate("Press Esc to continue")}
+							</p>
+						)}
 					</div>
-				);
-			},
-		)
-		.exhaustive();
+				</LauncherScene>
+			</div>
+		</div>
+	);
 };

@@ -1,4 +1,5 @@
 import { createDataApiTestFn } from "~test/application-backend/serverfn/createDataApiTestFn";
+import { createHttpSimpleModePreferencesFx } from "~/application-settings/fx/createHttpSimpleModePreferencesFx";
 import { Cause, Deferred, Effect, Exit, Fiber } from "effect";
 import { expect, it } from "vitest";
 import { createHttpAppearanceAccentPreferencesFx } from "~/application-settings/fx/createHttpAppearanceAccentPreferencesFx";
@@ -16,6 +17,7 @@ it("retires all departed preference reads before the next write acquires backend
 		"accent",
 		"lastPlayed",
 		"tutorial",
+		"simpleMode",
 	] as const) {
 		const entered = Effect.runSync(Deferred.make<void>());
 		const stopped = Effect.runSync(Deferred.make<void>());
@@ -26,6 +28,10 @@ it("retires all departed preference reads before the next write acquires backend
 		const writes: string[] = [];
 		let tutorialSnapshotReady = false;
 		const app = createDataApiTestFn({
+			simpleModePreferences: {
+				readFx: pendingFx,
+				writeFx: () => Effect.void,
+			},
 			gameOnboardingPreferences: {
 				readFx: Effect.suspend(() =>
 					tutorialSnapshotReady
@@ -105,6 +111,7 @@ it("retires all departed preference reads before the next write acquires backend
 		const accent = await Effect.runPromise(createHttpAppearanceAccentPreferencesFx(connection));
 		const lastPlayed = await Effect.runPromise(createHttpLastPlayedPackageFx(connection));
 		const tutorial = await Effect.runPromise(createHttpGameOnboardingPreferencesFx(connection));
+		const simpleMode = await Effect.runPromise(createHttpSimpleModePreferencesFx(connection));
 		const reads: Record<typeof operation, Effect.Effect<unknown, unknown>> = {
 			sound: sound.readFx,
 			cursorSize: cursorSize.readFx,
@@ -112,6 +119,7 @@ it("retires all departed preference reads before the next write acquires backend
 			accent: accent.readFx,
 			lastPlayed: lastPlayed.readFx,
 			tutorial: tutorial.readFx,
+			simpleMode: simpleMode.readFx,
 		};
 		try {
 			const caller = Effect.runFork(reads[operation]);
