@@ -13,9 +13,11 @@ export const PlayableBoard = createClientOnlyFn(
 	({
 		cheatAlwaysAvailable,
 		onBoardRuntimeReadyFn,
+		reveal,
 	}: {
 		readonly cheatAlwaysAvailable?: boolean;
 		readonly onBoardRuntimeReadyFn?: (runtime: MainRuntime) => () => void;
+		readonly reveal?: boolean;
 	}) => {
 		const game = useGameEngine();
 		const { interaction } = usePixiGameRuntime();
@@ -31,7 +33,10 @@ export const PlayableBoard = createClientOnlyFn(
 					className="size-full min-h-0 min-w-0"
 					data-ui="GameBoardLayout"
 				>
-					<PixiBoardSurface onRuntimeReadyFn={onBoardRuntimeReadyFn} />
+					<PixiBoardSurface
+						reveal={reveal}
+						onRuntimeReadyFn={onBoardRuntimeReadyFn}
+					/>
 				</div>
 				<CheatItemSpotlight
 					alwaysAvailable={cheatAlwaysAvailable}

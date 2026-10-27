@@ -1,6 +1,6 @@
 import type { CommittedTransitionSchema } from "~/game-runtime/schema/CommittedTransitionSchema";
 import { readBoardSizeFn } from "~/game-runtime/fn/readBoardSizeFn";
-import { Context, Effect, Exit, Scope } from "effect";
+import { Cause, Context, Effect, Exit, Scope } from "effect";
 import { copyRenderedCanvasPngFx } from "~/game-scene/fx/copyRenderedCanvasPngFx";
 import { match } from "ts-pattern";
 
@@ -36,6 +36,7 @@ import { MainSurface } from "~/game-scene/service/MainSurface";
 import { PresentationRuntime } from "~/game-scene/service/PresentationRuntime";
 import { whenVisualReadyFx } from "~/tile-rendering/fx/whenVisualReadyFx";
 import type { DiagnosticRecordSchema } from "~/application-diagnostics/schema/DiagnosticRecordSchema";
+import { waitForActiveViewTransitionFx } from "~/application-shell/fx/waitForActiveViewTransitionFx";
 
 interface CreateMainRuntimeProps {
 	readonly dragThreshold: number;
@@ -50,6 +51,7 @@ interface CreateMainRuntimeProps {
 	readonly onRejectedDropFn?: () => void;
 	readonly textures: TextureStore;
 	readonly showGridLines?: boolean;
+	readonly reveal?: boolean;
 	readonly onCaptureDiagnosticFn?: (record: DiagnosticRecordSchema.Type) => void;
 }
 
@@ -69,6 +71,7 @@ export const createMainRuntimeFx = Effect.fn("createMainRuntimeFx")(function* ({
 	onRejectedDropFn,
 	textures,
 	showGridLines,
+	reveal,
 	onCaptureDiagnosticFn,
 }: CreateMainRuntimeProps) {
 	const context = yield* Effect.context<never>();
@@ -128,6 +131,7 @@ export const createMainRuntimeFx = Effect.fn("createMainRuntimeFx")(function* ({
 				reportCriticalFailureFn,
 			}),
 		);
+		if (reveal) application.app.canvas.style.opacity = "0";
 		const frameContext = Context.add(context, DemandFrameLoop, application.frames);
 		const paletteState = {
 			current: yield* readScenePaletteFx(host),
@@ -380,6 +384,74 @@ export const createMainRuntimeFx = Effect.fn("createMainRuntimeFx")(function* ({
 			}
 		});
 		registerRollbackFn(Effect.sync(() => unsubscribeTransitionsFn()));
+
+		if (reveal) {
+			let cancelFrameFn: () => void = () => undefined;
+			let animation: Animation | undefined;
+			registerRollbackFn(
+				Effect.sync(() => {
+					cancelFrameFn();
+					animation?.cancel();
+				}),
+			);
+			const revealAfterRenderFn = () => {
+				if (closed) return;
+				try {
+					for (const actor of actorStore.actors.values()) {
+						const visual = actor.pendingVisual ?? actor.currentVisual;
+						if (visual.textureState === "failed" || visual.textureState === "destroyed")
+							throw new Error("The Board artwork is unavailable.");
+						if (actor.pendingVisual !== null || visual.textureState !== "ready") {
+							cancelFrameFn = runSyncFn(
+								application.frames.scheduleAfterRenderFx(revealAfterRenderFn),
+							);
+							return;
+						}
+					}
+					// Route snapshots must finish before the first complete live frame fades in.
+					runSyncFn(
+						Effect.forkIn(
+							waitForActiveViewTransitionFx().pipe(
+								Effect.andThen(
+									Effect.sync(() => {
+										if (closed) return;
+										application.app.canvas.style.opacity = "1";
+										animation = application.app.canvas.animate(
+											[
+												{
+													opacity: 0,
+													filter: "brightness(0.45)",
+												},
+												{
+													opacity: 1,
+													filter: "brightness(1)",
+												},
+											],
+											{
+												duration: 700,
+												easing: "cubic-bezier(0.22, 1, 0.36, 1)",
+											},
+										);
+									}),
+								),
+								Effect.catchCause((cause) =>
+									closed || Cause.hasInterruptsOnly(cause)
+										? Effect.void
+										: Effect.sync(() => reportCriticalFailureFn(cause)),
+								),
+							),
+							scope,
+						),
+					);
+				} catch (cause) {
+					reportCriticalFailureFn(cause);
+				}
+			};
+			cancelFrameFn = runSyncFn(
+				application.frames.scheduleAfterRenderFx(revealAfterRenderFn),
+			);
+			yield* application.frames.invalidateFx;
+		}
 
 		// Observe the visible frame only; diagnostics never participate in capture settlement.
 		const recordCaptureDiagnosticFx = Effect.sync(() => {

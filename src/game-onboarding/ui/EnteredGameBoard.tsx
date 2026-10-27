@@ -49,5 +49,10 @@ export const EnteredGameBoard = () => {
 	}, [
 		game,
 	]);
-	return <PlayableBoard onBoardRuntimeReadyFn={onBoardRuntimeReadyFn} />;
+	return (
+		<PlayableBoard
+			reveal
+			onBoardRuntimeReadyFn={onBoardRuntimeReadyFn}
+		/>
+	);
 };

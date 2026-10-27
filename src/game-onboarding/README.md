@@ -9,6 +9,7 @@ owns player behavior; [CONFIG.md](../../CONFIG.md) owns authored letter content.
 | Owner | Responsibility |
 | --- | --- |
 | [`GameEntry`](ui/GameEntry.tsx), [`useGameEntryController`](ui/useGameEntryController.ts) | Shared entry presentation, page transitions, one accepted Enter/Skip and exact mounted-entry continuation. |
+| [`readGameEntryStateFx`](fx/readGameEntryStateFx.ts) | Save/preference entry decision without returning package media; desktop preflight can release its short Scope before route publication. |
 | [`prepareGameEntryFx`](fx/prepareGameEntryFx.ts), [`GameEntry`](type/GameEntry.ts) | Scoped static package config, player tutorial preference and typed letter media resolver; no selected-game Runtime or save capability. |
 | [`TutorialConfig`](constant/TutorialConfig.ts), [`TutorialMedia`](constant/TutorialMedia.ts) | Bundled practice definitions and artwork. Config and Item literals satisfy canonical completed output types, so schema drift fails TypeScript. |
 | [`createTutorialGameFx`](fx/createTutorialGameFx.ts) | Independent scoped engine session, initial world creation and discard-only release for each practice example. |
@@ -17,7 +18,7 @@ owns player behavior; [CONFIG.md](../../CONFIG.md) owns authored letter content.
 | [`TutorialSeenAtom`](atom/TutorialSeenAtom.ts), [`setTutorialSeenAtom`](atom/setTutorialSeenAtom.ts) | Fresh Settings read and accepted bidirectional preference command, without a second bootstrap projection. |
 
 The desktop [`enter-game` route](../@routes/desktop/enter-game/$packageId.tsx)
-releases Studio Board ownership before mounting entry; Enter navigates to the
+releases Studio Board ownership and preflights the shared entry decision while the current route remains visible. A skipped welcome redirects directly to acquisition; a real welcome keeps its component-owned media Scope. Enter navigates to the
 internal installed-game load action. Hosted
 [`useHostedGameController`](../cloud-game/ui/useHostedGameController.ts) retains
 the chosen new/continue intent while welcome is visible and acquires through its
@@ -45,7 +46,7 @@ authorizes deletion.
   one composition; `serakki-tutorial` retains page-level animation. Accepted Enter
   retains a prepared static letter and media with controls locked until the host is ready.
   Leaving live practice first fades to the branded Game splash and retires its Board
-  before installed acquisition. Cold preparation uses the same service-free splash.
+  before installed acquisition. Cold preparation uses the same service-free splash, with the menu’s Hero geometry and native transition identities. Initial desktop acquisition keeps its menu or letter until Board commits; it has no forced loading hold.
 - **Behavior:** practice borrows `game-session`, `game-start`, `playable-game`,
   `game-shell` and `game-scene`. Every example has its own Runtime and owns no
   installed singleton or save writer. Page change, reset, Skip and departure retire

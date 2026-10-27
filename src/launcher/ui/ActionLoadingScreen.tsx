@@ -1,25 +1,32 @@
 import { LauncherScene } from "~/launcher/ui/LauncherScene";
 import { useActionLoadingProgress } from "~/launcher/ui/useActionLoadingProgress";
+import type { ReactNode } from "react";
 
 const pendingProgressTransitionMs = 220;
 const actionProgressViewTransitionName = "serakki-action-progress";
 
 interface ActionLoadingScreenProps extends useActionLoadingProgress.Props {
 	readonly label: string;
+	readonly hero?: ReactNode;
 }
 
 /** Presents one Action progress curve and keeps its terminal frame full until its owner settles. */
-export const ActionLoadingScreen = ({ completed, durationMs, label }: ActionLoadingScreenProps) => {
+export const ActionLoadingScreen = ({
+	completed,
+	durationMs,
+	hero,
+	label,
+}: ActionLoadingScreenProps) => {
 	const progress = useActionLoadingProgress({
 		completed,
 		durationMs,
 	});
 	return (
 		<LauncherScene
-			compactHero
 			cursor="wait"
 			dataUi="ActionLoadingScreen"
-			layout="fixed-hero"
+			hero={hero}
+			layout="split-hero"
 		>
 			<div
 				className="flex w-[min(80cqw,28rem)] max-w-full flex-col items-center gap-3"

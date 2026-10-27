@@ -9,6 +9,8 @@ import { encodeRouteIdFn } from "~/application-shell/fn/encodeRouteIdFn";
 import { GameLanguageProvider } from "~/game-language/ui/GameLanguageProvider";
 import { useGameTranslation } from "~/game-language/ui/useGameTranslation";
 import { GameEntry } from "~/game-onboarding/ui/GameEntry";
+import { readGameEntryStateFx } from "~/game-onboarding/fx/readGameEntryStateFx";
+import { loadGameDirectoryFx } from "~/game-catalog/fx/loadGameDirectoryFx";
 import { GameEngineResourceFx } from "~/installed-game/service/GameEngineResourceFx";
 import { ActionErrorPage } from "~/launcher/ui/ActionErrorPage";
 import { CriticalGameLifecycleError } from "~/playable-game/error/CriticalGameLifecycleError";
@@ -91,6 +93,7 @@ export const Route = createFileRoute("/desktop/enter-game/$packageId")({
 	validateSearch: z.object({
 		newGame: z.boolean().optional(),
 	}),
+	loaderDeps: ({ search }) => search,
 	beforeLoad: ({ context, params, search }) => {
 		const resource = context.rendererRuntime.runSync(
 			GameEngineResourceFx.pipe(Effect.flatMap((service) => service.currentFx)),
@@ -122,11 +125,31 @@ export const Route = createFileRoute("/desktop/enter-game/$packageId")({
 			replace: true,
 		});
 	},
-	loader: async ({ context, abortController }) => {
-		const exit = await context.rendererRuntime.runPromiseExit(releaseCurrentStudioBoardGameFx, {
-			signal: abortController.signal,
-		});
-		if (Exit.isSuccess(exit)) return;
+	loader: async ({ context, abortController, params, deps }) => {
+		const exit = await context.rendererRuntime.runPromiseExit(
+			Effect.scoped(
+				Effect.gen(function* () {
+					yield* releaseCurrentStudioBoardGameFx;
+					const loaded = yield* loadGameDirectoryFx({
+						packageId: params.packageId,
+					});
+					return yield* readGameEntryStateFx(loaded, deps.newGame);
+				}),
+			),
+			{
+				signal: abortController.signal,
+			},
+		);
+		if (Exit.isSuccess(exit)) {
+			if (exit.value.kind === "skip")
+				throw redirect({
+					to: "/desktop/action/load-game/$packageId",
+					params,
+					search: deps,
+					replace: true,
+				});
+			return;
+		}
 		const failure = readExactCauseFailureFn(exit.cause);
 		if (Option.isSome(failure)) throw failure.value;
 		if (Cause.hasInterruptsOnly(exit.cause) && abortController.signal.aborted)

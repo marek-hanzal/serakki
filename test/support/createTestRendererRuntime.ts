@@ -1,3 +1,4 @@
+import { GameOnboardingPreferences } from "~/game-onboarding/service/GameOnboardingPreferences";
 import { SimpleModePreferences } from "~/application-settings/service/SimpleModePreferences";
 import { StudioProjectDirectoryHost } from "~/project-authoring/service/StudioProjectDirectoryHost";
 import { createElectronStudioProjectDirectoryHostFx } from "~/project-authoring/fx/createElectronStudioProjectDirectoryHostFx";
@@ -95,6 +96,7 @@ export interface TestRendererRuntimeProps {
 	readonly soundPreferences?: SoundPreferences;
 	readonly cheatAvailabilityPreferences?: CheatAvailabilityPreferences;
 	readonly simpleModePreferences?: SimpleModePreferences;
+	readonly gameOnboardingPreferences?: GameOnboardingPreferences;
 	readonly appearanceAccentPreferences?: AppearanceAccentPreferences;
 	readonly windowModePreferences?: WindowModePreferences;
 	readonly projectResourceUrls?: ProjectResourceUrls;
@@ -218,6 +220,10 @@ export const createTestRendererRuntime = ({
 		readFx: Effect.succeed(false),
 		writeFx: () => Effect.void,
 	},
+	gameOnboardingPreferences = {
+		readFx: Effect.succeed(false),
+		writeFx: () => Effect.void,
+	},
 	appearanceAccentPreferences = Effect.runSync(
 		createTestAppearanceAccentPreferencesFx(() => readTestRendererApiFn().appearance),
 	),
@@ -310,6 +316,7 @@ export const createTestRendererRuntime = ({
 			Layer.succeed(SoundPreferences, soundPreferences),
 			Layer.succeed(CheatAvailabilityPreferences, cheatAvailabilityPreferences),
 			Layer.succeed(SimpleModePreferences, simpleModePreferences),
+			Layer.succeed(GameOnboardingPreferences, gameOnboardingPreferences),
 			Layer.succeed(AppearanceAccentPreferences, appearanceAccentPreferences),
 			Layer.succeed(WindowModePreferences, windowModePreferences),
 			studioBuildRepository === null

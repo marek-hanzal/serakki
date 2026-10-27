@@ -46,6 +46,7 @@ const installStudioApis = () => {
 
 describe("Studio entry Game handoff", () => {
 	it("cancels a stale Studio continuation without cancelling a newer Play acquisition", async () => {
+		const creationGate = Effect.runSync(Deferred.make<void>());
 		const disposalStarted = Effect.runSync(Deferred.make<void>());
 		const disposalGate = Effect.runSync(Deferred.make<void>());
 		const nextPackageId = "package-after-stale-studio";
@@ -61,7 +62,11 @@ describe("Studio entry Game handoff", () => {
 			.mockReturnValueOnce(Effect.succeed(firstGame))
 			.mockReturnValueOnce(Effect.succeed(nextGame));
 		const studioApis = installStudioApis();
-		const { rendererRuntime, router } = createHarness(`/desktop/action/load-game/${packageId}`);
+		const { rendererRuntime, router } = createHarness(
+			`/desktop/action/load-game/${packageId}`,
+			undefined,
+			Deferred.await(creationGate),
+		);
 
 		try {
 			const initialLoad = router.load();
@@ -78,7 +83,8 @@ describe("Studio entry Game handoff", () => {
 					replace: true,
 				});
 				await Promise.resolve();
-				await vi.advanceTimersByTimeAsync(2_500);
+				Effect.runSync(Deferred.succeed(creationGate, undefined));
+				await vi.advanceTimersByTimeAsync(0);
 			});
 			await Effect.runPromise(Deferred.await(disposalStarted));
 
@@ -108,6 +114,7 @@ describe("Studio entry Game handoff", () => {
 				)?.game.directory.packageId,
 			).toBe(nextPackageId);
 		} finally {
+			Effect.runSync(Deferred.succeed(creationGate, undefined));
 			Effect.runSync(Deferred.succeed(disposalGate, undefined));
 		}
 	});

@@ -1,4 +1,3 @@
-import { useGameTranslation } from "~/game-language/ui/useGameTranslation";
 import { createClientOnlyFn } from "@tanstack/react-start";
 import { Result } from "effect";
 import { encodeRouteIdFn } from "~/application-shell/fn/encodeRouteIdFn";
@@ -7,24 +6,22 @@ import { createFileRoute, redirect, type ErrorComponentProps } from "@tanstack/r
 
 import { z } from "zod";
 import { Cause, Effect, Exit, Option } from "effect";
-import { runActionRouteFx } from "~/application-shell/fx/runActionRouteFx";
+import { waitForActiveViewTransitionFx } from "~/application-shell/fx/waitForActiveViewTransitionFx";
 import { releaseCurrentStudioBoardGameFx } from "~/studio-board/fx/releaseCurrentStudioBoardGameFx";
 import { readExactCauseFailureFn } from "~/application-diagnostics/fn/readExactCauseFailureFn";
 import { GameSaveBootstrapError } from "~/installed-game/error/GameSaveBootstrapError";
 import { GameEngineResourceFx } from "~/installed-game/service/GameEngineResourceFx";
 import { GameEngineErrorView } from "~/game-presentation/ui/GameEngineErrorView";
-import { ActionLoadingScreen } from "~/launcher/ui/ActionLoadingScreen";
 
 const loadGameRouteFx = Effect.fn("loadGameRouteFx")((packageId: string, newGame = false) =>
 	Effect.scoped(
 		Effect.gen(function* () {
 			const resourceService = yield* GameEngineResourceFx;
 			yield* releaseCurrentStudioBoardGameFx;
-			const lease = yield* runActionRouteFx(
-				resourceService.acquireLeaseFx({
-					packageId,
-				}),
-			);
+			yield* waitForActiveViewTransitionFx();
+			const lease = yield* resourceService.acquireLeaseFx({
+				packageId,
+			});
 			const resource = yield* resourceService.adoptLeaseFx(lease);
 			if (!newGame) return resource;
 			// Enter already acknowledged this package; reset stays inside the accepted load flow.
@@ -102,13 +99,11 @@ export const Route = createFileRoute("/desktop/action/load-game/$packageId")({
 					// Confirmed new-game intent may discard this verified save failure,
 					// but package/bootstrap failures never authorize deleting player data.
 					const cleanup = await context.rendererRuntime.runPromiseExit(
-						runActionRouteFx(
-							GameEngineResourceFx.pipe(
-								Effect.flatMap((service) =>
-									service.recoverFailedSaveFx({
-										packageId: params.packageId,
-									}),
-								),
+						GameEngineResourceFx.pipe(
+							Effect.flatMap((service) =>
+								service.recoverFailedSaveFx({
+									packageId: params.packageId,
+								}),
 							),
 						),
 					);
@@ -157,12 +152,7 @@ export const Route = createFileRoute("/desktop/action/load-game/$packageId")({
 			replace: true,
 		});
 	},
-	pendingMs: 0,
-	pendingMinMs: 2_500,
-	pendingComponent: createClientOnlyFn(() => {
-		const { translate } = useGameTranslation();
-		return <ActionLoadingScreen label={translate("Loading game…")} />;
-	}),
+	pendingMs: Infinity,
 	errorComponent: createClientOnlyFn((props: ErrorComponentProps) => {
 		const { packageId } = Route.useParams();
 		return (

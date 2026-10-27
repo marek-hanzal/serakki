@@ -9,10 +9,11 @@ interface PixiBoardSurfaceProps extends usePixiBoardSurfaceController.Props {}
  * while Ctrl+left fills its queue; unavailable actions fall back to Detail. Queue playback
  * owns Autofill and start; the scene owns pointer and display lifecycle.
  */
-export const PixiBoardSurface = ({ edgePan, onRuntimeReadyFn }: PixiBoardSurfaceProps) => {
+export const PixiBoardSurface = ({ edgePan, onRuntimeReadyFn, reveal }: PixiBoardSurfaceProps) => {
 	const { hostRef, pending } = usePixiBoardSurfaceController({
 		edgePan,
 		onRuntimeReadyFn,
+		reveal,
 	});
 
 	return (

@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 
-import { Effect } from "effect";
+import { Deferred, Effect } from "effect";
 import { act, createElement } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -146,7 +146,8 @@ describe("game load action lifecycle", () => {
 		).toBeNull();
 	});
 
-	it("keeps a completed Game provisional and discards it when the load action leaves during its hold", async () => {
+	it("discards a late Game completion after its load route has been cancelled", async () => {
+		const creationGate = Effect.runSync(Deferred.make<void>());
 		const discard = vi.fn();
 		createGameFxMock.mockReturnValue(
 			Effect.succeed(
@@ -155,7 +156,11 @@ describe("game load action lifecycle", () => {
 				}),
 			),
 		);
-		const { rendererRuntime, router } = createHarness(`/desktop/action/load-game/${packageId}`);
+		const { rendererRuntime, router } = createHarness(
+			`/desktop/action/load-game/${packageId}`,
+			undefined,
+			Deferred.await(creationGate),
+		);
 		const loading = router.load();
 		await vi.waitFor(() => expect(createGameFxMock).toHaveBeenCalledOnce());
 		expect(
@@ -170,7 +175,8 @@ describe("game load action lifecycle", () => {
 				replace: true,
 			});
 			await Promise.resolve();
-			await vi.advanceTimersByTimeAsync(2_500);
+			Effect.runSync(Deferred.succeed(creationGate, undefined));
+			await vi.advanceTimersByTimeAsync(0);
 			await navigation;
 		});
 		await loading;

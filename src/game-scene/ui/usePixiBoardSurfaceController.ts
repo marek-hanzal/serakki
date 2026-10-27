@@ -22,6 +22,7 @@ export namespace usePixiBoardSurfaceController {
 		/** Automatic camera movement near canvas edges; enabled unless explicitly disabled. */
 		readonly edgePan?: boolean;
 		readonly onRuntimeReadyFn?: (runtime: MainRuntime) => () => void;
+		readonly reveal?: boolean;
 	}
 
 	export interface Output {
@@ -34,6 +35,7 @@ export namespace usePixiBoardSurfaceController {
 export const usePixiBoardSurfaceController = ({
 	edgePan,
 	onRuntimeReadyFn,
+	reveal,
 }: usePixiBoardSurfaceController.Props): usePixiBoardSurfaceController.Output => {
 	const game = useGameEngine();
 	const { playSfxEventFn } = useGameAudioControl();
@@ -97,6 +99,7 @@ export const usePixiBoardSurfaceController = ({
 				onActivateFn: activateFn,
 				onRejectedDropFn,
 				textures,
+				reveal,
 			}),
 		[
 			activateFn,
@@ -104,6 +107,7 @@ export const usePixiBoardSurfaceController = ({
 			game,
 			onRejectedDropFn,
 			textures,
+			reveal,
 		],
 	);
 	const { hostRef } = useBoardRuntime({

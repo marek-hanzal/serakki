@@ -1,3 +1,4 @@
+import type { GameDirectoryStorage } from "~/game-catalog/service/GameDirectoryStorage";
 import { createTestRootContextFn } from "~test/application-shell/fn/createTestRootContextFn";
 import { TestRendererLayer } from "~test/support/layer/TestRendererLayer";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
@@ -66,9 +67,36 @@ export const createGame = ({
 export const createHarness = (
 	initialPath: string,
 	studioBoardGameResource?: StudioBoardGameResource,
+	settleResourceFx: Effect.Effect<void> = Effect.void,
 ) => {
 	const { rendererRuntime } = createTestRendererRuntime({
 		studioBoardGameResource,
+		directoryStorage: {
+			listFx: Effect.succeed([]),
+			readFx: (selectedPackageId) =>
+				Effect.succeed([
+					{
+						packageId: selectedPackageId,
+						filename: "route.directory",
+						contentHash: "a".repeat(64),
+						title: testGameDirectoryConfig.meta.title,
+						version: "1.0",
+						serakki: SerakkiAppVersion,
+						projectRevision: 1,
+						config: {
+							...testGameDirectoryConfig,
+							meta: {
+								...testGameDirectoryConfig.meta,
+								id: selectedPackageId,
+							},
+						},
+						resources: [],
+						source: "user",
+						overridesBundled: false,
+					},
+				]),
+			removeFx: () => Effect.die("This route must not remove an installed package."),
+		} satisfies GameDirectoryStorage,
 		clearSaveFx: (key) =>
 			Effect.tryPromise({
 				try: () => clearSaveMock(key),
@@ -76,7 +104,13 @@ export const createHarness = (
 			}),
 		createResourceFx: (selectedPackageId) =>
 			createGameFxMock(selectedPackageId).pipe(
-				Effect.flatMap((game) => createGameEngineResourceFx(game)),
+				Effect.flatMap((game) =>
+					createGameEngineResourceFx(game).pipe(
+						// Model the factory ownership boundary: a constructed resource settles before cancellation.
+						Effect.tap(() => settleResourceFx),
+						Effect.uninterruptible,
+					),
+				),
 			),
 	});
 	runtimes.push(rendererRuntime);

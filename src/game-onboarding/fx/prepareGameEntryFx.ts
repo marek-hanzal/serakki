@@ -1,12 +1,10 @@
-import { Effect, Option } from "effect";
-import { readExactCauseFailureFn } from "~/application-diagnostics/fn/readExactCauseFailureFn";
+import { Effect } from "effect";
 import { GameDirectoryStorage } from "~/game-catalog/service/GameDirectoryStorage";
 import { loadGameDirectoryFx } from "~/game-catalog/fx/loadGameDirectoryFx";
 import { createGameMediaUrlsFx } from "~/game-catalog/fx/createGameMediaUrlsFx";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
-import { GameOnboardingPreferences } from "~/game-onboarding/service/GameOnboardingPreferences";
+import { readGameEntryStateFx } from "~/game-onboarding/fx/readGameEntryStateFx";
 import type { GameEntry } from "~/game-onboarding/type/GameEntry";
-import { readGameSaveStateFx } from "~/installed-game/fx/readGameSaveStateFx";
 
 /** Holds package media only for the welcome; acquiring the installed Game remains a later action. */
 export const prepareGameEntryFx = Effect.fn("prepareGameEntryFx")(function* (
@@ -16,24 +14,8 @@ export const prepareGameEntryFx = Effect.fn("prepareGameEntryFx")(function* (
 	const loaded = yield* loadGameDirectoryFx({
 		packageId,
 	});
-	if (!newGame) {
-		const saved = yield* readGameSaveStateFx({
-			saveKey: {
-				packageId: loaded.descriptor.packageId,
-			},
-			version: loaded.payload.version,
-		}).pipe(
-			// Failed preview admission leaves ordinary load/recovery in charge; it never clears a save.
-			Effect.catchCause((cause) =>
-				Option.isSome(readExactCauseFailureFn(cause))
-					? Effect.succeed(undefined)
-					: Effect.failCause(cause),
-			),
-		);
-		if (saved?.entrySeen === true) return null;
-	}
-	const preferences = yield* GameOnboardingPreferences;
-	const tutorialSeen = yield* preferences.readFx;
+	const state = yield* readGameEntryStateFx(loaded, newGame);
+	if (state.kind === "skip") return null;
 	const storage = yield* GameDirectoryStorage;
 	const urls = yield* Effect.acquireRelease(
 		createGameMediaUrlsFx(loaded, storage),
@@ -48,7 +30,7 @@ export const prepareGameEntryFx = Effect.fn("prepareGameEntryFx")(function* (
 	);
 	return {
 		config,
-		tutorialSeen,
+		tutorialSeen: state.tutorialSeen,
 		resolveResourceFn: (reference) =>
 			resourceTypes.get(reference.resourceUid) === reference.resourceType
 				? urls.getFn(reference.resourceUid)
