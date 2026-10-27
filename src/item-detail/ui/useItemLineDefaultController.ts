@@ -7,6 +7,7 @@ import { useGameEngine } from "~/game-presentation/ui/useGameEngine";
 import { useRuntimeSelector } from "~/game-presentation/ui/useRuntimeSelector";
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
 import type { IdSchema } from "~/game-value/schema/IdSchema";
+import { readItemLineControlEnabledFx } from "~/item-detail/fx/readItemLineControlEnabledFx";
 import { readEffectiveLineFn } from "~/production-line/fn/readEffectiveLineFn";
 import { setLineSelectionFx } from "~/production-line/fx/setLineSelectionFx";
 import { readSettledAsyncResultErrorFx } from "~/ui/fx/readSettledAsyncResultErrorFx";
@@ -61,7 +62,21 @@ export const useItemLineDefaultController = ({
 	);
 	const state = useRuntimeSelector(game, selectorFn, Equal.equals);
 	const commandAtom = useMemo(
-		() => Atom.fn((props: setLineSelectionFx.Props) => game.runFx(setLineSelectionFx(props))),
+		() =>
+			Atom.fn((props: setLineSelectionFx.Props) =>
+				game.runFx(
+					Effect.gen(function* () {
+						if (
+							!(yield* readItemLineControlEnabledFx({
+								ownerItemId: props.ownerItemId,
+								lineUid,
+							}))
+						)
+							return;
+						yield* setLineSelectionFx(props);
+					}),
+				),
+			),
 		[
 			game.committedTransitionAtom,
 			ownerItemId,

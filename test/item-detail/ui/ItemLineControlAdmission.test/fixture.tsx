@@ -1,0 +1,281 @@
+import { RegistryContext, scheduleTask } from "@effect/atom-react";
+import { Effect, Exit } from "effect";
+import * as AtomRegistry from "effect/reactivity/AtomRegistry";
+import { act } from "react";
+import { createRoot } from "react-dom/client";
+import { afterEach, beforeEach, expect, vi } from "vitest";
+
+import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
+import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
+import { GameEngineContext } from "~/game-presentation/context/GameEngineContext";
+import { modifyRuntimeFx } from "~/game-runtime/fx/modifyRuntimeFx";
+import { startFx } from "~/game-start/fx/startFx";
+import { ItemDetailScene } from "~/item-detail/ui/ItemDetailScene";
+import { createGameEngineResourceFx } from "~/playable-game/fx/createGameEngineResourceFx";
+import { resolveLineEnableFn } from "~/production-line/fn/resolveLineEnableFn";
+import { lineRulesFx } from "~/production-line/fx/lineRulesFx";
+import { createTestGameSession } from "~test/support/createTestGameSession";
+
+Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
+const cleanups: Array<() => Promise<void>> = [];
+beforeEach(() => {
+	vi.stubGlobal(
+		"ResizeObserver",
+		class {
+			observe() {}
+			unobserve() {}
+			disconnect() {}
+		},
+	);
+});
+afterEach(async () => {
+	for (const cleanupFn of cleanups.splice(0)) await cleanupFn();
+	vi.unstubAllGlobals();
+});
+
+const itemFn = (uid: string) => ({
+	uid,
+	title: uid,
+	description: uid,
+	artwork: {
+		scale: 0.8,
+		default: [
+			`art:${uid}`,
+		],
+	},
+});
+const queryFn = (itemUid: string, distance = "any") => ({
+	selector: {
+		type: "item",
+		itemUid,
+	},
+	distance,
+});
+export const setup = async () => {
+	const config = prepareGameConfigFn(
+		GameConfigSchema.parse({
+			cursors: {},
+			resources: {
+				hero: "hero",
+			},
+			meta: {
+				id: "line-control-admission",
+				title: "Line controls",
+				board: {
+					width: 4,
+					height: 3,
+				},
+			},
+			start: {
+				currentSpace: 0,
+				spaces: [
+					{
+						space: 0,
+						templateUid: "initial",
+					},
+				],
+			},
+			templates: [
+				{
+					uid: "initial",
+					title: "Initial",
+					width: 4,
+					height: 3,
+					board: [
+						{
+							itemUid: "owner",
+							x: 0,
+							y: 0,
+						},
+						{
+							itemUid: "ore",
+							x: 1,
+							y: 0,
+						},
+						{
+							itemUid: "ore",
+							x: 2,
+							y: 0,
+						},
+						{
+							itemUid: "flag",
+							x: 3,
+							y: 2,
+						},
+					],
+				},
+			],
+			items: {
+				owner: {
+					...itemFn("owner"),
+					ui: "default",
+					maxQueueSize: 5,
+					lines: [
+						{
+							uid: "main",
+							title: "Main",
+							default: true,
+							runtimeMs: 1000,
+							input: [
+								{
+									type: "materials",
+									query: queryFn("ore"),
+									quantity: {
+										min: 1,
+										max: 2,
+									},
+								},
+							],
+							rules: [
+								{
+									type: "disable",
+									when: [
+										{
+											type: "exists",
+											query: queryFn("flag", "close"),
+										},
+									],
+								},
+							],
+						},
+					],
+				},
+				ore: itemFn("ore"),
+				flag: itemFn("flag"),
+			},
+		}),
+	);
+	const session = await createTestGameSession({
+		config,
+		tickIntervalMs: 60000,
+		startPaused: true,
+	});
+	await Effect.runPromise(session.runFx(startFx()));
+	const game = Effect.runSync(
+		createGameEngineResourceFx({
+			...session,
+			config,
+			resources: [],
+			getResourceUrlFn: (id) => id,
+		}),
+	).game;
+	const ownerId = game.getSnapshotFn().items.find((item) => item.item.uid === "owner")!.id;
+	const oreId = game.getSnapshotFn().items.find((item) => item.item.uid === "ore")!.id;
+	// A partially filled slot permits both delivery and withdrawal from the same connected control.
+	Effect.runSync(
+		game.runFx(
+			modifyRuntimeFx((runtime) =>
+				Effect.succeed([
+					undefined,
+					{
+						...runtime,
+						items: runtime.items.map((item) =>
+							item.id === oreId
+								? {
+										...item,
+										location: {
+											scope: "input" as const,
+											ownerItemId: ownerId,
+											lineUid: "main",
+											inputIndex: 0,
+										},
+									}
+								: item,
+						),
+					},
+				] as const),
+			),
+		),
+	);
+	const registry = AtomRegistry.make({
+		scheduleTask,
+	});
+	const container = document.createElement("div");
+	document.body.append(container);
+	const root = createRoot(container);
+	cleanups.push(async () => {
+		await act(async () => root.unmount());
+		container.remove();
+		registry.dispose();
+		await Effect.runPromise(game.disposeWithoutSaveFx);
+	});
+	const renderFn = () =>
+		act(async () =>
+			root.render(
+				<RegistryContext.Provider value={registry}>
+					<GameEngineContext.Provider value={game}>
+						<ItemDetailScene
+							target={{
+								kind: "runtime",
+								itemId: ownerId,
+								origin: null,
+							}}
+							disabled={false}
+						/>
+					</GameEngineContext.Provider>
+				</RegistryContext.Provider>,
+			),
+		);
+	const disableFn = () => {
+		Effect.runSync(
+			game.runFx(
+				modifyRuntimeFx((runtime) =>
+					Effect.succeed([
+						undefined,
+						{
+							...runtime,
+							items: runtime.items.map((item) =>
+								item.item.uid === "flag"
+									? {
+											...item,
+											location: {
+												scope: "board" as const,
+												space: 0,
+												position: {
+													x: 0,
+													y: 1,
+												},
+											},
+										}
+									: item,
+							),
+						},
+					] as const),
+				),
+			),
+		);
+		const runtime = game.getSnapshotFn();
+		const owner = runtime.items.find((item) => item.id === ownerId)!;
+		if (owner.location.scope !== "board") throw new Error("Expected Board owner.");
+		const line = owner.item.lines[0]!;
+		const rules = game.readFn(
+			lineRulesFx({
+				origin: owner.location,
+				rules: line.rules,
+			}),
+		);
+		if (Exit.isFailure(rules)) throw rules.cause;
+		expect(
+			resolveLineEnableFn({
+				line,
+				rules: rules.value,
+			}),
+		).toBe(false);
+		return runtime;
+	};
+	const buttonFn = (selector: string) => {
+		const button = container.querySelector<HTMLButtonElement>(selector);
+		if (button === null) throw new Error(`Missing control: ${selector}`);
+		expect(button.isConnected).toBe(true);
+		expect(button.disabled).toBe(false);
+		return button;
+	};
+	return {
+		game,
+		ownerId,
+		oreId,
+		renderFn,
+		disableFn,
+		buttonFn,
+	};
+};

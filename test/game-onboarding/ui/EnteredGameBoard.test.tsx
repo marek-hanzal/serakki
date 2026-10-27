@@ -1,8 +1,22 @@
 // @vitest-environment jsdom
-import { Deferred, Effect } from "effect";
+import { RegistryContext } from "@effect/atom-react";
+import {
+	createMemoryHistory,
+	createRootRoute,
+	createRouter,
+	RouterProvider,
+} from "@tanstack/react-router";
+import { Context, Deferred, Effect, Layer } from "effect";
 import { act } from "react";
 import { createRoot } from "react-dom/client";
 import { expect, it, vi } from "vitest";
+import { RendererAtomRegistry } from "~/application-runtime/atom/RendererAtomRegistry";
+import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
+import { createPreferencesFx } from "~/application-settings/fx/createPreferencesFx";
+import { SimpleModePreferences } from "~/application-settings/service/SimpleModePreferences";
+import { ModelProvider } from "~/application-settings/ui/ModelProvider";
+import { SettingsGame } from "~/application-settings/ui/SettingsGame";
+import { useSettingsModel } from "~/application-settings/ui/useSettingsModel";
 import { GameOnboardingPreferences } from "~/game-onboarding/service/GameOnboardingPreferences";
 import { EnteredGameBoard } from "~/game-onboarding/ui/EnteredGameBoard";
 import type { GameSession } from "~/game-session/type/GameSession";
@@ -14,7 +28,6 @@ import { testGameDirectoryConfig } from "~test/game-directory-support/fx/testGam
 const probes = vi.hoisted(
 	(): {
 		readyFn?: () => () => void;
-		preferences?: GameOnboardingPreferences;
 		game?: GameSession;
 	} => ({}),
 );
@@ -34,24 +47,60 @@ vi.mock("~/game-shell/ui/PlayableBoard", () => ({
 		return null;
 	},
 }));
-vi.mock("~/application-runtime/service/RendererRuntime", () => ({
-	RendererRuntime: {
-		runPromiseExit: (
-			effect: Effect.Effect<void, unknown, GameOnboardingPreferences>,
-			options?: Effect.RunOptions,
-		) => {
-			if (probes.preferences === undefined) throw new Error("Missing test preferences.");
-			return Effect.runPromiseExit(
-				effect.pipe(Effect.provideService(GameOnboardingPreferences, probes.preferences)),
-				options,
-			);
-		},
-	},
-}));
 Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
 
-it("durably acknowledges only the first ready Board and preserves a manual global reset across remount and restore", async () => {
-	const root = createRoot(document.createElement("div"));
+it("publishes the first ready Board to mounted Settings, settles its save after retirement and preserves a manual reset across remount and restore", async () => {
+	const writeSeenFn = vi.fn<(seen: boolean) => void>();
+	Effect.runSync(
+		RendererRuntime.installFx(
+			Layer.effectContext(
+				Effect.gen(function* () {
+					const preferences = yield* createPreferencesFx({
+						readFx: Effect.succeed(null),
+						writeFx: () => Effect.void,
+					});
+					return Context.make(GameOnboardingPreferences, {
+						readFx: preferences.gameOnboardingPreferences.readFx,
+						writeFx: (seen) =>
+							preferences.gameOnboardingPreferences
+								.writeFx(seen)
+								.pipe(Effect.tap(() => Effect.sync(() => writeSeenFn(seen)))),
+					}).pipe(Context.add(SimpleModePreferences, preferences.simpleModePreferences));
+				}),
+			),
+		),
+	);
+	const preferences = await RendererRuntime.runPromise(GameOnboardingPreferences);
+	const container = document.createElement("div");
+	document.body.append(container);
+	const root = createRoot(container);
+	const Settings = () => {
+		const model = useSettingsModel({
+			onBackFx: Effect.void,
+		});
+		return (
+			<ModelProvider model={model}>
+				<SettingsGame />
+			</ModelProvider>
+		);
+	};
+	const router = createRouter({
+		routeTree: createRootRoute({
+			component: Settings,
+		}),
+		history: createMemoryHistory({
+			initialEntries: [
+				"/",
+			],
+		}),
+	});
+	const renderBoardFn = (mounted: boolean) =>
+		root.render(
+			<RegistryContext value={RendererAtomRegistry}>
+				<RouterProvider router={router} />
+				{mounted ? <EnteredGameBoard /> : null}
+			</RegistryContext>,
+		);
 	const releaseSave = Deferred.makeUnsafe<void>();
 	const saved: StateSchema.Type[] = [];
 	let persisted: StateSchema.Type | undefined;
@@ -72,51 +121,54 @@ it("durably acknowledges only the first ready Board and preserves a manual globa
 	});
 	let restored: GameSession | undefined;
 	probes.game = first;
-	let seen = false;
-	const writeSeenFn = vi.fn((next: boolean) => {
-		seen = next;
-	});
-	probes.preferences = {
-		readFx: Effect.die(
-			"Board entry must not infer the save's acknowledgement from global preferences.",
-		),
-		writeFx: (next) => Effect.sync(() => writeSeenFn(next)),
-	};
 	let cleanupFn: (() => void) | undefined;
 	const readyFn = () => {
 		if (probes.readyFn === undefined) throw new Error("Missing Board readiness callback.");
 		cleanupFn = probes.readyFn();
 	};
 	try {
-		await act(async () => root.render(<EnteredGameBoard />));
+		await router.load();
+		await act(async () => renderBoardFn(true));
+		const checkbox = container.querySelector<HTMLInputElement>(
+			'[data-ui="SettingsTutorialSeen"] input',
+		);
+		if (checkbox === null) throw new Error("Missing tutorial completion control.");
+		await vi.waitFor(() => expect(checkbox.disabled).toBe(false));
+		expect(checkbox.checked).toBe(false);
 		expect(writeSeenFn).not.toHaveBeenCalled();
 		expect(saved).toHaveLength(0);
 		expect(first.getSnapshotFn().entrySeen).toBe(false);
 		await act(async () => readyFn());
+		await vi.waitFor(() => expect(checkbox.checked).toBe(true));
+		expect(container.querySelector('[data-ui="SettingsTutorialSeen"] input')).toBe(checkbox);
+		expect(await Effect.runPromise(preferences.readFx)).toBe(true);
 		expect(writeSeenFn).toHaveBeenCalledExactlyOnceWith(true);
 		expect(first.getSnapshotFn().entrySeen).toBe(true);
 		expect(persisted).toBeUndefined();
 		await act(async () => {
 			cleanupFn?.();
-			root.render(null);
+			renderBoardFn(false);
 		});
 		await act(async () => {
 			Effect.runSync(Deferred.succeed(releaseSave, undefined));
 		});
 		await vi.waitFor(() => expect(persisted?.entrySeen).toBe(true));
 		expect(saved).toHaveLength(1);
-		expect(seen).toBe(true);
-		await Effect.runPromise(probes.preferences.writeFx(false));
-		await act(async () => root.render(<EnteredGameBoard />));
+		await vi.waitFor(() => expect(checkbox.disabled).toBe(false));
+		await act(async () => checkbox.click());
+		await vi.waitFor(() => expect(checkbox.checked).toBe(false));
+		expect(await Effect.runPromise(preferences.readFx)).toBe(false);
+		await act(async () => renderBoardFn(true));
 		await act(async () => readyFn());
 		expect(writeSeenFn.mock.calls.map(([next]) => next)).toEqual([
 			true,
 			false,
 		]);
-		expect(seen).toBe(false);
+		expect(await Effect.runPromise(preferences.readFx)).toBe(false);
+		expect(checkbox.checked).toBe(false);
 		await act(async () => {
 			cleanupFn?.();
-			root.render(null);
+			renderBoardFn(false);
 		});
 		if (persisted === undefined) throw new Error("Entry acknowledgement was not saved.");
 		restored = await createTestGameSession({
@@ -126,19 +178,24 @@ it("durably acknowledges only the first ready Board and preserves a manual globa
 			tickIntervalMs: 60_000,
 		});
 		probes.game = restored;
-		await act(async () => root.render(<EnteredGameBoard />));
+		await act(async () => renderBoardFn(true));
 		await act(async () => readyFn());
 		expect(writeSeenFn.mock.calls.map(([next]) => next)).toEqual([
 			true,
 			false,
 		]);
 		expect(restored.getSnapshotFn().entrySeen).toBe(true);
-		expect(seen).toBe(false);
+		expect(await Effect.runPromise(preferences.readFx)).toBe(false);
+		expect(checkbox.checked).toBe(false);
+		expect(container.querySelector('[data-ui="SettingsTutorialSeen"] input')).toBe(checkbox);
 	} finally {
 		Effect.runSync(Deferred.succeed(releaseSave, undefined));
 		cleanupFn?.();
 		await act(async () => root.unmount());
+		container.remove();
 		await Effect.runPromise(first.disposeWithoutSaveFx);
 		if (restored !== undefined) await Effect.runPromise(restored.disposeWithoutSaveFx);
+		await RendererRuntime.dispose();
+		RendererAtomRegistry.dispose();
 	}
 });

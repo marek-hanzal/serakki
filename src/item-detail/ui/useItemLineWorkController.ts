@@ -8,6 +8,7 @@ import { useGameEngine } from "~/game-presentation/ui/useGameEngine";
 import { useRuntimeSelector } from "~/game-presentation/ui/useRuntimeSelector";
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
 import type { IdSchema } from "~/game-value/schema/IdSchema";
+import { readItemLineControlEnabledFx } from "~/item-detail/fx/readItemLineControlEnabledFx";
 import { cancelItemJobFx } from "~/production-job/fx/cancelItemJobFx";
 import { clearItemJobQueueFx } from "~/production-job/fx/clearItemJobQueueFx";
 import { readSettledAsyncResultErrorFx } from "~/ui/fx/readSettledAsyncResultErrorFx";
@@ -75,20 +76,29 @@ export const useItemLineWorkController = ({
 		() =>
 			Atom.fn((command: WorkCommand) =>
 				game.runFx(
-					match(command)
-						.with(
-							{
-								type: "clear",
-							},
-							({ target }) => clearItemJobQueueFx(target).pipe(Effect.asVoid),
+					Effect.gen(function* () {
+						if (
+							!(yield* readItemLineControlEnabledFx({
+								ownerItemId: command.target.ownerItemId,
+								lineUid,
+							}))
 						)
-						.with(
-							{
-								type: "abort",
-							},
-							({ target }) => cancelItemJobFx(target).pipe(Effect.asVoid),
-						)
-						.exhaustive(),
+							return;
+						return yield* match(command)
+							.with(
+								{
+									type: "clear",
+								},
+								({ target }) => clearItemJobQueueFx(target).pipe(Effect.asVoid),
+							)
+							.with(
+								{
+									type: "abort",
+								},
+								({ target }) => cancelItemJobFx(target).pipe(Effect.asVoid),
+							)
+							.exhaustive();
+					}),
 				),
 			),
 		[

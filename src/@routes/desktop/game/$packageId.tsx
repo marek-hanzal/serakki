@@ -44,6 +44,9 @@ export const Route = createFileRoute("/desktop/game/$packageId")({
 			},
 		);
 		if (resource === null || resource.game.directory.packageId !== params.packageId) {
+			if (controlledClose) {
+				throw new Error("Controlled exit does not own the requested Game.");
+			}
 			throw redirect({
 				to: "/desktop/enter-game/$packageId",
 				params,

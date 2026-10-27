@@ -17,6 +17,9 @@ export const state = mocks;
 vi.mock("~/game-presentation/ui/useGameEngine", () => ({
 	useGameEngine: () => mocks.game,
 }));
+vi.mock("~/item-detail/fx/readItemLineControlEnabledFx", () => ({
+	readItemLineControlEnabledFx: () => Effect.succeed(true),
+}));
 vi.mock("~/production-line/fx/setLineSelectionFx", () => ({
 	setLineSelectionFx: mocks.selectFx,
 }));

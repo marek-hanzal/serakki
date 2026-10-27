@@ -37,6 +37,11 @@ interface LeaseRecord {
 	readonly token: symbol;
 }
 
+interface NativeCloseAdmission {
+	/** Undefined while the initial provisional claim is still settling. Null admits close without a Game. */
+	resource: InstalledGameEngineResource | null | undefined;
+}
+
 interface Cancellation {
 	readonly owner: AcquisitionOwner;
 	readonly completion: Deferred.Deferred<void, CriticalGameLifecycleError>;
@@ -157,6 +162,7 @@ export const createGameEngineResourceServiceFx = Effect.fn("createGameEngineReso
 			});
 			const leaseRecords = new WeakMap<GameEngineLease, LeaseRecord>();
 			let retired = false;
+			let nativeClose: NativeCloseAdmission | undefined;
 			let retirementFiber: Fiber.Fiber<void, unknown> | undefined;
 
 			const withLifecycleLockFx = Effect.fn("GameEngineResourceFx.withLifecycleLockFx")(
@@ -765,6 +771,14 @@ export const createGameEngineResourceServiceFx = Effect.fn("createGameEngineReso
 										cause: state.error,
 									};
 								}
+								if (nativeClose !== undefined) {
+									return {
+										_tag: "Failure" as const,
+										cause: new Error(
+											"Native close has refused successor Game acquisition.",
+										),
+									};
+								}
 								if (state._tag === "Active") {
 									return state.resource.game.directory.packageId === packageId
 										? {
@@ -786,13 +800,13 @@ export const createGameEngineResourceServiceFx = Effect.fn("createGameEngineReso
 										waitFx: Deferred.await(state.finalization.completion),
 									};
 								}
+								// biome-ignore lint/plugin/review-if-heavy-block: Independent retirement, identity and transition guards admit wait, reuse or replacement under the same lock; nesting a variant match would obscure the shared acquisition tail.
 								if (state._tag === "Cancelling") {
 									return {
 										_tag: "Wait" as const,
 										waitFx: Deferred.await(state.cancellation.completion),
 									};
 								}
-								// biome-ignore lint/plugin/review-if-heavy-block: Independent retirement, identity and transition guards admit wait, reuse or replacement under the same lock; nesting a variant match would obscure the shared acquisition tail.
 								if (state._tag === "RecoveringFailedSave") {
 									return {
 										_tag: "Wait" as const,
@@ -1174,179 +1188,217 @@ export const createGameEngineResourceServiceFx = Effect.fn("createGameEngineReso
 					),
 				);
 
-			/**
-			 * Native close must claim provisional ownership before navigation aborts
-			 * the loader that currently holds the last acquisition lease.
-			 */
-			const claimForCloseFx: GameEngineResourceFx.Service["claimForCloseFx"] = Effect.fn(
-				"GameEngineResourceFx.claimForCloseFx",
-			)(() =>
-				Effect.suspend(() =>
-					withLifecycleLockFx(
-						Effect.gen(function* () {
-							if (retired)
-								return {
-									_tag: "None",
-								} as const;
-							const state = yield* Ref.get(stateRef);
-							return yield* match(state)
-								.returnType<
-									Effect.Effect<ClaimDecision, CriticalGameLifecycleError>
-								>()
-								.with(
-									{
-										_tag: "Idle",
-									},
-									{
-										_tag: "BootstrapFailed",
-									},
-									{
-										_tag: "RecoveringFailedSave",
-									},
-									() =>
-										Effect.succeed({
-											_tag: "None",
-										}),
-								)
-								.with(
-									{
-										_tag: "OwnershipFailed",
-									},
-									(state) =>
-										state.finalization === undefined
-											? Effect.fail(state.error)
-											: Effect.succeed({
-													_tag: "Resource",
-													resource: state.finalization.resource,
-												}),
-								)
-								.with(
-									{
-										_tag: "Active",
-									},
-									(state) =>
-										Effect.succeed({
-											_tag: "Resource",
-											resource: state.resource,
-										}),
-								)
-								.with(
-									{
-										_tag: "Finalizing",
-									},
-									(state) =>
-										Effect.succeed({
-											_tag: "Resource",
-											resource: state.finalization.resource,
-										}),
-								)
-								.with(
-									{
-										_tag: "Cancelling",
-									},
-									(state) =>
-										Effect.succeed({
-											_tag: "WaitCancellation",
-											completion: state.cancellation.completion,
-										}),
-								)
-								.with(
-									{
-										_tag: "Acquiring",
-									},
-									{
-										_tag: "Provisional",
-									},
-									(state) =>
-										Effect.sync(() => {
-											const token = Symbol();
-											state.owner.closeClaims.add(token);
-											return {
-												_tag: "Owner",
-												owner: state.owner,
-												token,
-											};
-										}),
-								)
-								.exhaustive();
-						}),
-					).pipe(
-						Effect.flatMap((decision) => {
-							return match(decision)
-								.with(
-									{
-										_tag: "None",
-									},
-									() => Effect.succeed(null),
-								)
-								.with(
-									{
+			// Both native admission and provisional retention are decided under the same lifecycle permit.
+			const decideCloseClaimFx = Effect.gen(function* () {
+				if (retired)
+					return {
+						_tag: "None",
+					} as const;
+				if (nativeClose?.resource !== undefined) {
+					return nativeClose.resource === null
+						? ({
+								_tag: "None",
+							} as const)
+						: ({
+								_tag: "Resource",
+								resource: nativeClose.resource,
+							} as const);
+				}
+				const state = yield* Ref.get(stateRef);
+				return yield* match(state)
+					.returnType<Effect.Effect<ClaimDecision, CriticalGameLifecycleError>>()
+					.with(
+						{
+							_tag: "Idle",
+						},
+						{
+							_tag: "BootstrapFailed",
+						},
+						{
+							_tag: "RecoveringFailedSave",
+						},
+						() =>
+							Effect.succeed({
+								_tag: "None",
+							}),
+					)
+					.with(
+						{
+							_tag: "OwnershipFailed",
+						},
+						(state) =>
+							state.finalization === undefined
+								? Effect.fail(state.error)
+								: Effect.succeed({
 										_tag: "Resource",
-									},
-									(decision) => Effect.succeed(decision.resource),
-								)
-								.with(
-									{
-										_tag: "WaitCancellation",
-									},
-									(decision) =>
-										Effect.exit(Deferred.await(decision.completion)).pipe(
-											Effect.andThen(claimForCloseFx),
-										),
-								)
-								.with(
-									{
-										_tag: "Owner",
-									},
-									(decision) =>
-										Deferred.await(decision.owner.result).pipe(
-											Effect.flatMap((resource) =>
-												withLifecycleLockFx(
-													Effect.gen(function* () {
-														if (retired) return null;
-														const state = yield* Ref.get(stateRef);
-														if (
-															state._tag === "Provisional" &&
-															state.owner === decision.owner &&
-															state.resource === resource
-														) {
-															yield* Ref.set(stateRef, {
-																_tag: "Active",
-																resource,
-															});
-															return resource;
-														}
-														if (
-															state._tag === "Active" &&
-															state.resource === resource
-														) {
-															return resource;
-														}
-														if (state._tag === "OwnershipFailed") {
-															return yield* Effect.fail(state.error);
-														}
-														return null;
-													}),
-												),
-											),
-											Effect.onInterrupt(() =>
-												releaseCloseClaimFx(decision.owner, decision.token),
-											),
-											Effect.catchCause((cause) => {
-												const failure = readExactCauseFailureFn(cause);
-												return Option.isSome(failure) &&
-													failure.value instanceof
-														CriticalGameLifecycleError
-													? Effect.fail(failure.value)
-													: Effect.succeed(null);
-											}),
-										),
-								)
-								.exhaustive();
+										resource: state.finalization.resource,
+									}),
+					)
+					.with(
+						{
+							_tag: "Active",
+						},
+						(state) =>
+							Effect.succeed({
+								_tag: "Resource",
+								resource: state.resource,
+							}),
+					)
+					.with(
+						{
+							_tag: "Finalizing",
+						},
+						(state) =>
+							Effect.succeed({
+								_tag: "Resource",
+								resource: state.finalization.resource,
+							}),
+					)
+					.with(
+						{
+							_tag: "Cancelling",
+						},
+						(state) =>
+							Effect.succeed({
+								_tag: "WaitCancellation",
+								completion: state.cancellation.completion,
+							}),
+					)
+					.with(
+						{
+							_tag: "Acquiring",
+						},
+						{
+							_tag: "Provisional",
+						},
+						(state) =>
+							Effect.sync(() => {
+								const token = Symbol();
+								state.owner.closeClaims.add(token);
+								return {
+									_tag: "Owner",
+									owner: state.owner,
+									token,
+								};
+							}),
+					)
+					.exhaustive();
+			});
+
+			const settleCloseClaimFx = (
+				decision: ClaimDecision,
+			): GameEngineResourceFx.Service["claimForCloseFx"] =>
+				match(decision)
+					.with(
+						{
+							_tag: "None",
+						},
+						() => Effect.succeed(null),
+					)
+					.with(
+						{
+							_tag: "Resource",
+						},
+						(decision) => Effect.succeed(decision.resource),
+					)
+					.with(
+						{
+							_tag: "WaitCancellation",
+						},
+						(decision) =>
+							Effect.exit(Deferred.await(decision.completion)).pipe(
+								Effect.andThen(claimForCloseFx),
+							),
+					)
+					.with(
+						{
+							_tag: "Owner",
+						},
+						(decision) =>
+							Deferred.await(decision.owner.result).pipe(
+								Effect.flatMap((resource) =>
+									withLifecycleLockFx(
+										Effect.gen(function* () {
+											if (retired) return null;
+											const state = yield* Ref.get(stateRef);
+											if (
+												state._tag === "Provisional" &&
+												state.owner === decision.owner &&
+												state.resource === resource
+											) {
+												yield* Ref.set(stateRef, {
+													_tag: "Active",
+													resource,
+												});
+												return resource;
+											}
+											if (
+												state._tag === "Active" &&
+												state.resource === resource
+											) {
+												return resource;
+											}
+											if (state._tag === "OwnershipFailed") {
+												return yield* Effect.fail(state.error);
+											}
+											return null;
+										}),
+									),
+								),
+								Effect.onInterrupt(() =>
+									releaseCloseClaimFx(decision.owner, decision.token),
+								),
+								Effect.catchCause((cause) => {
+									const failure = readExactCauseFailureFn(cause);
+									return Option.isSome(failure) &&
+										failure.value instanceof CriticalGameLifecycleError
+										? Effect.fail(failure.value)
+										: Effect.succeed(null);
+								}),
+							),
+					)
+					.exhaustive();
+
+			const claimForCloseFx: GameEngineResourceFx.Service["claimForCloseFx"] =
+				withLifecycleLockFx(decideCloseClaimFx).pipe(Effect.flatMap(settleCloseClaimFx));
+
+			const claimNativeCloseFx = Effect.acquireRelease(
+				withLifecycleLockFx(
+					Effect.gen(function* () {
+						if (nativeClose !== undefined)
+							return yield* Effect.fail(
+								new Error("Native close is already admitted."),
+							);
+						const decision = yield* decideCloseClaimFx;
+						const admission: NativeCloseAdmission = {
+							resource: undefined,
+						};
+						nativeClose = admission;
+						return {
+							admission,
+							decision,
+						};
+					}),
+				),
+				({ admission }) =>
+					withLifecycleLockFx(
+						Effect.sync(() => {
+							if (nativeClose === admission) nativeClose = undefined;
 						}),
 					),
+			).pipe(
+				Effect.flatMap(({ admission, decision }) =>
+					settleCloseClaimFx(decision).pipe(
+						Effect.tap((resource) =>
+							withLifecycleLockFx(
+								Effect.sync(() => {
+									admission.resource = resource;
+								}),
+							),
+						),
+					),
 				),
-			)();
+			);
 
 			const settleShutdownOperationFx = Effect.fn(
 				"GameEngineResourceFx.settleShutdownOperationFx",
@@ -1748,6 +1800,7 @@ export const createGameEngineResourceServiceFx = Effect.fn("createGameEngineReso
 				acquireLeaseFx,
 				adoptLeaseFx,
 				claimForCloseFx,
+				claimNativeCloseFx,
 				releaseFx,
 				restoreFx,
 				resetFx,

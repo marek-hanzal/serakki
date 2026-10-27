@@ -70,11 +70,18 @@ export namespace GameEngineResourceFx {
 		/**
 		 * Claims a pending provisional resource for native close before route
 		 * interruption can release its final consumer.
+		 * During native admission, route claims retain its exact target across reset/restore settlement.
 		 */
 		readonly claimForCloseFx: Effect.Effect<
 			InstalledGameEngineResource | null,
 			CriticalGameLifecycleError,
 			never
+		>;
+		/** Refuses successor acquisition and retains the exact close target until native shutdown or canceled close. */
+		readonly claimNativeCloseFx: Effect.Effect<
+			InstalledGameEngineResource | null,
+			unknown,
+			Scope.Scope
 		>;
 		readonly releaseFx: (
 			props: GameEngineResourceFx.ReleaseProps,

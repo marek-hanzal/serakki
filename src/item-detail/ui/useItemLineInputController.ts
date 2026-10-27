@@ -5,6 +5,7 @@ import { useContext, useLayoutEffect, useMemo } from "react";
 
 import { useGameEngine } from "~/game-presentation/ui/useGameEngine";
 import type { IdSchema } from "~/game-value/schema/IdSchema";
+import { readItemLineControlEnabledFx } from "~/item-detail/fx/readItemLineControlEnabledFx";
 import { withdrawLineInputFx } from "~/production-input/fx/withdrawLineInputFx";
 import { autofillLineInputFx } from "~/production-input/fx/autofillLineInputFx";
 import { readSettledAsyncResultErrorFx } from "~/ui/fx/readSettledAsyncResultErrorFx";
@@ -39,6 +40,7 @@ export const useItemLineInputController = ({
 				) =>
 					game.runFx(
 						Effect.gen(function* () {
+							if (!(yield* readItemLineControlEnabledFx(props))) return;
 							if (props.action === "autofill") yield* autofillLineInputFx(props);
 							else
 								yield* withdrawLineInputFx({

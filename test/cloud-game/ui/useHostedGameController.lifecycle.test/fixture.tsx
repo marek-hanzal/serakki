@@ -1,4 +1,4 @@
-import type { RootRouteOptions } from "@tanstack/react-router";
+import type { RootRouteOptions, RouteComponent } from "@tanstack/react-router";
 import {
 	createMemoryHistory,
 	Outlet,
@@ -35,6 +35,7 @@ import { useHostedGameController } from "../../../../src/cloud-game/ui/useHosted
 export const mountGameRouteFn = async (
 	returnToMyFn: () => void = () => undefined,
 	waitForInitialGame = true,
+	component?: RouteComponent,
 ) => {
 	const controllers = new Map<string, useHostedGameController.Output>();
 	const Session = ({ packageId }: { readonly packageId: string }) => {
@@ -72,7 +73,7 @@ export const mountGameRouteFn = async (
 	} satisfies RootRouteOptions;
 	router.routeTree.update(rootOptions);
 	router.routesById["/my/game/$packageId"].update({
-		component: Package,
+		component: component ?? Package,
 	});
 	router.routesById["/my/hub"].update({
 		component: () => null,
@@ -93,7 +94,8 @@ export const mountGameRouteFn = async (
 			],
 		}),
 	});
-	const root = createRoot(document.createElement("div"));
+	const host = document.createElement("div");
+	const root = createRoot(host);
 	await act(async () => {
 		await router.load();
 		root.render(<RouterProvider router={router} />);
@@ -125,6 +127,7 @@ export const mountGameRouteFn = async (
 	};
 	if (waitForInitialGame) await waitForPlayingFn("A");
 	return {
+		host,
 		router,
 		readControllerFn,
 		enterFn,

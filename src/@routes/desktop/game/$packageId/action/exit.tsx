@@ -27,6 +27,7 @@ export const Route = createFileRoute("/desktop/game/$packageId/action/exit")({
 				result.cause,
 			);
 		}
+		return context.gameEngineResource;
 	},
 	pendingMs: Infinity,
 	component: createClientOnlyFn(() => (

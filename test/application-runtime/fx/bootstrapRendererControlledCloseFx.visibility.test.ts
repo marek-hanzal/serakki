@@ -25,10 +25,29 @@ const openCloseFn = async (saveError?: Error) => {
 	vi.useRealTimers();
 	await rendererRuntime.runPromise(adoptTestGameEngineResourceFx("package:visibility-close"));
 	const lifecycle = createLifecycle();
+	const state: {
+		status: string;
+		matches: Array<{
+			routeId: string;
+			status: string;
+			loaderData: unknown;
+		}>;
+	} = {
+		status: "idle",
+		matches: [],
+	};
 	const navigate = vi.fn(async () => {
-		return await rendererRuntime.runPromise(
+		const result = await rendererRuntime.runPromise(
 			Effect.flatMap(GameEngineResourceFx, (owner) => owner.closeFx(resource)),
 		);
+		state.matches = [
+			{
+				routeId: "/desktop/game/$packageId/action/exit",
+				status: "success",
+				loaderData: resource,
+			},
+		];
+		return result;
 	});
 	const closeScope = Effect.runSync(Scope.make());
 	rendererRuntime.runSync(
@@ -37,6 +56,7 @@ const openCloseFn = async (saveError?: Error) => {
 			requestStudioLeaveFx: Effect.succeed(true),
 			rendererRuntime,
 			router: {
+				state,
 				navigate,
 			},
 		}).pipe(Effect.provideService(Scope.Scope, closeScope)),

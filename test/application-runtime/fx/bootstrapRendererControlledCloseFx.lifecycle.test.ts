@@ -23,6 +23,10 @@ it("rolls back the first native close subscription immediately when the second r
 				},
 				rendererRuntime,
 				router: {
+					state: {
+						status: "idle",
+						matches: [],
+					},
 					navigate: () => Promise.resolve(),
 				},
 			}).pipe(Effect.provideService(Scope.Scope, scope)),
@@ -55,6 +59,10 @@ it("releases both subscriptions on Scope close even if one disposer throws", asy
 				},
 				rendererRuntime,
 				router: {
+					state: {
+						status: "idle",
+						matches: [],
+					},
 					navigate: () => Promise.resolve(),
 				},
 			}).pipe(Effect.provideService(Scope.Scope, scope)),

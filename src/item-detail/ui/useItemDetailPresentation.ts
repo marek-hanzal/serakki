@@ -45,6 +45,8 @@ export const useItemDetailPresentation = (
 		return () => clearTimeout(timeout);
 	}, [
 		pending,
+		// A deadline-batched target can stay pending after the preceding window settles.
+		settledKey,
 	]);
 	const visible = pending ? visibleRef.current : props;
 	return {

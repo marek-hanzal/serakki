@@ -107,7 +107,7 @@ const HostedGameSession = (props: useHostedGameController.Props & GameDocumentNa
 			},
 			({ entryLease }) => (
 				<CatchBoundary
-					getResetKey={() => props.packageId}
+					getResetKey={() => entryLease}
 					errorComponent={({ error }) => (
 						<GameFailure
 							error={error}

@@ -60,6 +60,7 @@ export const createDemoGameFx = Effect.fn("createDemoGameFx")(
 					getResourceUrlFn,
 				} satisfies PlayableGame;
 				const resource = yield* createGameEngineResourceFx(playable);
+				yield* Effect.addFinalizer(() => resource.game.presentation.retireFx);
 				const unsubscribeFn = resource.subscribeCriticalFailureFn(onFailureFn);
 				yield* Effect.addFinalizer(() => Effect.sync(unsubscribeFn));
 				return {

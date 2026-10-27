@@ -22,6 +22,9 @@ const state = vi.hoisted(() => ({
 vi.mock("~/game-presentation/ui/useGameEngine", () => ({
 	useGameEngine: () => state.game,
 }));
+vi.mock("~/item-detail/fx/readItemLineControlEnabledFx", () => ({
+	readItemLineControlEnabledFx: () => Effect.succeed(true),
+}));
 vi.mock("~/production-input/fx/autofillLineInputFx", () => ({
 	autofillLineInputFx: state.autofillFx,
 }));

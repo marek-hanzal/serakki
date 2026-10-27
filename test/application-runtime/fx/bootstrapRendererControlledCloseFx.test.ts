@@ -17,12 +17,38 @@ import {
 	runtimes,
 } from "~test/application-runtime/fx/bootstrapRendererControlledCloseFx.test/fixture";
 
-const createRouter = () => {
-	const navigate = vi.fn(() => Promise.resolve());
+const createRouter = (
+	rendererRuntime: ReturnType<typeof createTestRendererRuntime>["rendererRuntime"],
+	resource: InstalledGameEngineResource,
+) => {
+	const state: {
+		status: string;
+		matches: Array<{
+			routeId: string;
+			status: string;
+			loaderData: unknown;
+		}>;
+	} = {
+		status: "idle",
+		matches: [],
+	};
+	const navigate = vi.fn(async () => {
+		await rendererRuntime.runPromise(
+			Effect.flatMap(GameEngineResourceFx, (service) => service.closeFx(resource)),
+		);
+		state.matches = [
+			{
+				routeId: "/desktop/game/$packageId/action/exit",
+				status: "success",
+				loaderData: resource,
+			},
+		];
+	});
 	return {
 		navigate,
 		router: {
 			navigate,
+			state,
 		},
 	};
 };
@@ -36,9 +62,8 @@ describe("bootstrapRendererControlledCloseFx", () => {
 		runtimes.push(rendererRuntime);
 		vi.useRealTimers();
 		await rendererRuntime.runPromise(adoptTestGameEngineResourceFx("package:close"));
-		vi.useFakeTimers();
 		const lifecycle = createLifecycle();
-		const router = createRouter();
+		const router = createRouter(rendererRuntime, resource);
 		const frames = frameHarness();
 		const finished = Promise.withResolvers<void>();
 		Object.defineProperty(document, "startViewTransition", {
@@ -62,6 +87,7 @@ describe("bootstrapRendererControlledCloseFx", () => {
 		);
 
 		await lifecycle.readBeforeClose()();
+		vi.useFakeTimers();
 		expect(router.navigate).toHaveBeenCalledWith({
 			to: "/desktop/game/$packageId/action/exit",
 			params: {
@@ -110,9 +136,8 @@ describe("bootstrapRendererControlledCloseFx", () => {
 		runtimes.push(rendererRuntime);
 		vi.useRealTimers();
 		await rendererRuntime.runPromise(adoptTestGameEngineResourceFx("package:studio-idle"));
-		vi.useFakeTimers();
 		const lifecycle = createLifecycle();
-		const router = createRouter();
+		const router = createRouter(rendererRuntime, resource);
 		const closeScope = Effect.runSync(Scope.make());
 		rendererRuntime.runSync(
 			bootstrapRendererControlledCloseFx({
@@ -165,7 +190,7 @@ describe("bootstrapRendererControlledCloseFx", () => {
 			),
 		);
 		const lifecycle = createLifecycle();
-		const router = createRouter();
+		const router = createRouter(rendererRuntime, resource);
 		const closeScope = Effect.runSync(Scope.make());
 		rendererRuntime.runSync(
 			bootstrapRendererControlledCloseFx({

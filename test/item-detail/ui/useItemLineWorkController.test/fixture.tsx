@@ -18,6 +18,9 @@ export const state = mocks;
 vi.mock("~/game-presentation/ui/useGameEngine", () => ({
 	useGameEngine: () => mocks.game,
 }));
+vi.mock("~/item-detail/fx/readItemLineControlEnabledFx", () => ({
+	readItemLineControlEnabledFx: () => Effect.succeed(true),
+}));
 vi.mock("~/production-job/fx/clearItemJobQueueFx", () => ({
 	clearItemJobQueueFx: mocks.clearFx,
 }));

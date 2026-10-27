@@ -4,6 +4,7 @@ import { Deferred, Effect, Exit, Scope } from "effect";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 
 import { bootstrapRendererControlledCloseFx } from "~/application-runtime/fx/bootstrapRendererControlledCloseFx";
+import { GameEngineResourceFx } from "~/installed-game/service/GameEngineResourceFx";
 import { StudioUnsavedChanges } from "~/authoring-session/service/StudioUnsavedChanges";
 import type { ProjectRepository } from "~/project-authoring/service/ProjectRepository";
 import {
@@ -66,6 +67,10 @@ const createDraftCloseFn = ({
 			lifecycle: lifecycle.lifecycle,
 			rendererRuntime,
 			router: {
+				state: {
+					status: "idle",
+					matches: [],
+				},
 				navigate: navigateFn,
 			},
 		}).pipe(Effect.provideService(Scope.Scope, closeScope)),
@@ -77,6 +82,12 @@ const createDraftCloseFn = ({
 	});
 	return {
 		closeFn: lifecycle.readBeforeClose(),
+		claimNativeFn: () =>
+			rendererRuntime.runPromise(
+				Effect.scoped(
+					Effect.flatMap(GameEngineResourceFx, (service) => service.claimNativeCloseFx),
+				),
+			),
 		readyFn: lifecycle.readBeforeCloseReady(),
 		editFn: () => {
 			dirty = true;
@@ -116,6 +127,7 @@ it("lets a draft created during admitted native work cancel native close", async
 	);
 	expect(close.owner.getSnapshotFn().hasDirtySession).toBe(true);
 	expect(close.navigateFn).not.toHaveBeenCalled();
+	await expect(close.claimNativeFn()).resolves.toBeNull();
 });
 
 it("joins native work after a late Save and checks drafts again before native acknowledgement", async () => {
