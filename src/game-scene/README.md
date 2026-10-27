@@ -126,12 +126,17 @@ Wheel zoom remains available during a right drag. Engine preview owns drop valid
 changes reproject hover and the held Item through the existing pointer owner after applying the
 complete transform. Hover feedback never changes hit geometry or command admission.
 
-WASD and external direction share one current camera intent and one demand-frame owner. Pan
-intensity retains its magnitude below one and is radially limited above one without changing
-direction; full speed is 1200 canvas pixels per second, independently of zoom. Positive `x`
-looks right and positive `y` looks down. WASD supplies full-speed digital directions with
-normalized diagonals. Opposing held keys retain keyboard ownership at rest. Text focus,
-Ctrl/Alt/Meta, blocking, cancellation and teardown retire all movement and zoom intent. Key
+WASD and external direction share one current camera intent and one demand-frame owner.
+WASD eases toward normalized digital directions with a 120 ms exponential response and brakes
+with a 90 ms response after release or opposing keys. Curve integration preserves travel across
+frame cadences; release retires the demand loop after velocity falls below 0.001. Full keyboard
+speed is 1200 world pixels per second: zooming out slows screen travel, zooming in speeds it up.
+External pan retains its magnitude below one and is radially limited above one without changing
+direction; full speed stays 1200 canvas pixels per second, independently of zoom and without easing.
+Positive `x` looks right and positive `y` looks down. Opposing held keys retain keyboard ownership
+at rest. Coasting retains keyboard ownership until it stops, then ordinary edge navigation may
+resume. A right-button camera press discards coasting immediately. Text focus, Ctrl/Alt/Meta,
+blocking, cancellation and teardown retire all movement and zoom intent. Key
 repeat cannot restart a retired key without a fresh press.
 
 External directing dispatches [`CameraEvent`](constant/CameraEvent.ts), named **`camera`**, on
@@ -171,8 +176,9 @@ cameraFn({ kind: "fit" }); // Restore whole-Board framing.
 cameraFn(null); // Release in the directing caller's finally/stop path.
 ```
 
-The director supplies the per-frame direction/speed envelope for easing and curves. The camera
-adds no inertia, recording, global control object, gamepad polling or Engine state.
+The director supplies its own per-frame direction/speed envelope for easing and curves. A fresh
+external command discards keyboard coasting immediately; no keyboard easing affects external input.
+The camera adds no recording, global control object, gamepad polling or Engine state.
 
 External native input can locate an authored Item through [`LocateEvent`](constant/LocateEvent.ts),
 named **`locate`**, on that same exact canvas. Its strict

@@ -397,7 +397,7 @@ describe("Board edge navigation", () => {
 	});
 });
 
-it("moves a held item's camera by elapsed time with normalized WASD diagonals and anchored zoom", () => {
+it("eases a held item's WASD camera through zoom and normalized diagonals, then sleeps after release", () => {
 	const mounted = mountFn([
 		mainLayout,
 	]);
@@ -411,8 +411,10 @@ it("moves a held item's camera by elapsed time with normalized WASD diagonals an
 		}).defaultPrevented,
 	).toBe(true);
 	mounted.frameFn(10);
+	const first = mounted.stage.y;
+	expect(first).toBeGreaterThan(0);
+	expect(first).toBeLessThan(12);
 	expect(mounted.stage.x).toBe(0);
-	expect(mounted.stage.y).toBeCloseTo(12);
 	expect(mounted.refreshPointerFn).toHaveBeenLastCalledWith({
 		pointerId: 1,
 		x: 520,
@@ -421,15 +423,32 @@ it("moves a held item's camera by elapsed time with normalized WASD diagonals an
 	keyFn("keydown", "W", {
 		repeat: true,
 	});
-	keyFn("keydown", "d");
-	expect(mounted.edgeFrames.size).toBe(1);
-	mounted.frameFn(30);
-	expect(mounted.stage.x).toBeCloseTo(-36 / Math.SQRT2);
-	expect(mounted.stage.y).toBeCloseTo(12 + 36 / Math.SQRT2);
-	keyFn("keyup", "w");
-	const beforeRight = mounted.stage.x;
 	mounted.frameFn(10);
-	expect(mounted.stage.x).toBeCloseTo(beforeRight - 12);
+	const straightDistance = mounted.stage.y;
+	expect(straightDistance - first).toBeGreaterThan(first);
+	keyFn("keyup", "w");
+	mounted.frameFn(10);
+	const firstBrake = mounted.stage.y - straightDistance;
+	mounted.frameFn(10);
+	expect(mounted.stage.y - straightDistance - firstBrake).toBeGreaterThan(0);
+	expect(mounted.stage.y - straightDistance - firstBrake).toBeLessThan(firstBrake);
+	for (let frame = 0; frame < 30; frame += 1) mounted.frameFn(50);
+	expect(mounted.edgeFrames.size).toBe(0);
+	const stopped = mounted.stage.y;
+	mounted.frameFn();
+	expect(mounted.stage.y).toBe(stopped);
+
+	mounted.stage.position.set(0, 0);
+	keyFn("keydown", "w");
+	keyFn("keydown", "d");
+	mounted.frameFn(20);
+	expect(Math.hypot(mounted.stage.x, mounted.stage.y)).toBeCloseTo(straightDistance);
+	expect(mounted.stage.x).toBeCloseTo(-mounted.stage.y);
+	keyFn("keyup", "w");
+	for (let frame = 0; frame < 30; frame += 1) mounted.frameFn(50);
+	const beforeZoom = mounted.stage.x;
+	mounted.frameFn(20);
+	const unzoomedDistance = beforeZoom - mounted.stage.x;
 	const anchor = mounted.stage.toLocal({
 		x: 600,
 		y: 400,
@@ -443,25 +462,22 @@ it("moves a held item's camera by elapsed time with normalized WASD diagonals an
 	expect(zoomed.y).toBeCloseTo(anchor.y);
 	const afterZoom = mounted.stage.x;
 	mounted.frameFn(20);
-	expect(mounted.stage.x).toBeCloseTo(afterZoom - 24);
+	expect(afterZoom - mounted.stage.x).toBeCloseTo(unzoomedDistance * mounted.stage.scale.x);
 	expect(mounted.refreshPointerFn).toHaveBeenLastCalledWith({
 		pointerId: 1,
 		x: 600,
 		y: 400,
 	});
 	keyFn("keydown", "a");
+	for (let frame = 0; frame < 30; frame += 1) mounted.frameFn(50);
 	expect(mounted.edgeFrames.size).toBe(0);
-	const beforeLeft = mounted.stage.x;
 	keyFn("keyup", "d");
+	const beforeLeft = mounted.stage.x;
 	mounted.frameFn(10);
-	expect(mounted.stage.x).toBeCloseTo(beforeLeft + 12);
+	expect(mounted.stage.x).toBeGreaterThan(beforeLeft);
 	keyFn("keyup", "a");
-	const beforeDown = mounted.stage.y;
-	keyFn("keydown", "s");
-	mounted.frameFn(10);
-	expect(mounted.stage.y).toBeCloseTo(beforeDown - 12);
-	keyFn("keyup", "s");
 	mounted.pointerFn("pointerup", 620, 440, 0);
+	for (let frame = 0; frame < 30; frame += 1) mounted.frameFn(50);
 	expect(mounted.edgeFrames.size).toBe(0);
 	expect(mounted.cancelFn).not.toHaveBeenCalled();
 	expect(mounted.blockFn).not.toHaveBeenCalledWith(true);
@@ -472,6 +488,7 @@ it("retires held camera keys on overlays, blur, text focus and close without rep
 		mainLayout,
 	]);
 	keyFn("keydown", "w");
+	mounted.frameFn(30);
 	expect(mounted.edgeFrames.size).toBe(1);
 	Effect.runSync(mounted.camera.setInteractionBlockedFx(true));
 	mounted.inputFn({
@@ -487,6 +504,7 @@ it("retires held camera keys on overlays, blur, text focus and close without rep
 	});
 	expect(mounted.edgeFrames.size).toBe(0);
 	keyFn("keydown", "w");
+	mounted.frameFn(30);
 	window.dispatchEvent(new Event("blur"));
 	mounted.focusFn.mockReturnValue(false);
 	mounted.inputFn({
@@ -500,6 +518,7 @@ it("retires held camera keys on overlays, blur, text focus and close without rep
 	expect(mounted.edgeFrames.size).toBe(0);
 	mounted.focusFn.mockReturnValue(true);
 	keyFn("keydown", "w");
+	mounted.frameFn(30);
 	const input = document.createElement("input");
 	document.body.append(input);
 	input.focus();
@@ -525,6 +544,7 @@ it("retires held camera keys on overlays, blur, text focus and close without rep
 	).toBe(false);
 	expect(mounted.edgeFrames.size).toBe(0);
 	keyFn("keydown", "w");
+	mounted.frameFn(30);
 	const pendingFrameFn = [
 		...mounted.edgeFrames,
 	][0]!;
@@ -740,9 +760,10 @@ it("arbitrates external, keyboard and edge input without stale motion or invalid
 	};
 	mounted.frameFn(10);
 	expect(mounted.stage.x).toBeCloseTo(beforeKeyboard.x);
-	expect(mounted.stage.y).toBeCloseTo(beforeKeyboard.y - 12);
+	expect(mounted.stage.y).toBeLessThan(beforeKeyboard.y);
+	expect(mounted.stage.y).toBeGreaterThan(beforeKeyboard.y - 12);
 	keyFn("keyup", "s");
-	expect(mounted.edgeFrames.size).toBe(0);
+	expect(mounted.edgeFrames.size).toBe(1);
 	mounted.inputFn({
 		kind: "move",
 		x: 0.5,

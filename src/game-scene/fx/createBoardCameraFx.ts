@@ -44,6 +44,44 @@ interface CameraTransform {
 	readonly scale: number;
 }
 
+interface KeyboardVelocity {
+	readonly x: number;
+	readonly y: number;
+}
+
+const readKeyboardMotionFn = (
+	current: CameraTransform,
+	velocity: KeyboardVelocity,
+	input: CameraInput,
+	deltaMs: number,
+) => {
+	const responseMs = input.x === 0 && input.y === 0 ? 90 : 120;
+	const decay = Math.exp(-deltaMs / responseMs);
+	const nextVelocity = {
+		x: input.x + (velocity.x - input.x) * decay,
+		y: input.y + (velocity.y - input.y) * decay,
+	};
+	const stopped =
+		input.x === 0 && input.y === 0 && Math.hypot(nextVelocity.x, nextVelocity.y) < 0.001;
+	// Integrate the easing curve, so frame cadence changes neither travel nor response.
+	const distance = (1200 * current.scale) / 1000;
+	return {
+		x:
+			current.x -
+			(input.x * deltaMs + (velocity.x - input.x) * responseMs * (1 - decay)) * distance,
+		y:
+			current.y -
+			(input.y * deltaMs + (velocity.y - input.y) * responseMs * (1 - decay)) * distance,
+		scale: current.scale,
+		keyboardVelocity: stopped
+			? {
+					x: 0,
+					y: 0,
+				}
+			: nextVelocity,
+	};
+};
+
 const readZoomFn = (
 	current: CameraTransform,
 	scale: number,
@@ -103,6 +141,10 @@ export const createBoardCameraFx = Effect.fn("createBoardCameraFx")(function* ({
 	} | null = null;
 	const panKeys = new Set<string>();
 	let cameraInput: CameraInput | null = null;
+	let keyboardVelocity: KeyboardVelocity = {
+		x: 0,
+		y: 0,
+	};
 	let edgePanAllowed = false;
 	let cancelNavigationFrameFn: (() => void) | null = null;
 	let navigationFrameTime = 0;
@@ -193,6 +235,10 @@ export const createBoardCameraFx = Effect.fn("createBoardCameraFx")(function* ({
 	const stopNavigationFn = () => {
 		panKeys.clear();
 		cameraInput = null;
+		keyboardVelocity = {
+			x: 0,
+			y: 0,
+		};
 		navigationPointer = null;
 		edgePanAllowed = false;
 		stopNavigationFrameFn();
@@ -206,6 +252,8 @@ export const createBoardCameraFx = Effect.fn("createBoardCameraFx")(function* ({
 				y: stage.y,
 				scale: stage.scale.x,
 			};
+			if (cameraInput.source === "keyboard")
+				return readKeyboardMotionFn(current, keyboardVelocity, cameraInput, deltaMs);
 			const next =
 				cameraInput.zoom === 0
 					? current
@@ -249,6 +297,11 @@ export const createBoardCameraFx = Effect.fn("createBoardCameraFx")(function* ({
 			Math.max(1, Math.min(50, now - navigationFrameTime)),
 		);
 		navigationFrameTime = now;
+		if (next !== null && "keyboardVelocity" in next) {
+			keyboardVelocity = next.keyboardVelocity;
+			if (panKeys.size === 0 && keyboardVelocity.x === 0 && keyboardVelocity.y === 0)
+				cameraInput = null;
+		}
 		if (
 			next === null ||
 			(next.x === stage.x && next.y === stage.y && next.scale === stage.scale.x)
@@ -258,7 +311,7 @@ export const createBoardCameraFx = Effect.fn("createBoardCameraFx")(function* ({
 		}
 		runSyncFn(
 			setEdgeDirectionFx(
-				cameraInput !== null
+				cameraInput !== null || "keyboardVelocity" in next
 					? null
 					: readEdgeDirectionFn(next.x - stage.x, next.y - stage.y),
 			),
@@ -293,7 +346,22 @@ export const createBoardCameraFx = Effect.fn("createBoardCameraFx")(function* ({
 		Effect.sync(() => {
 			if (closed || blocked) return;
 			if (source === "external" && panKeys.size > 0) return;
-			if (input === null) cameraInput = null;
+			if (source === "external")
+				keyboardVelocity = {
+					x: 0,
+					y: 0,
+				};
+			if (input === null)
+				cameraInput =
+					source === "keyboard" &&
+					cameraInput?.source === "keyboard" &&
+					(keyboardVelocity.x !== 0 || keyboardVelocity.y !== 0)
+						? {
+								...cameraInput,
+								x: 0,
+								y: 0,
+							}
+						: null;
 			else {
 				// Scale before taking the length so even large finite axes cannot overflow it.
 				const maximum = Math.max(1, Math.abs(input.x), Math.abs(input.y));
@@ -538,8 +606,12 @@ export const createBoardCameraFx = Effect.fn("createBoardCameraFx")(function* ({
 		const pointerUnavailable =
 			event.target !== canvas || event.button !== 2 || !event.isPrimary;
 		if (interactionUnavailable || pointerUnavailable) return;
-		if (cameraInput?.source === "external") {
+		if (cameraInput?.source === "external" || panKeys.size === 0) {
 			cameraInput = null;
+			keyboardVelocity = {
+				x: 0,
+				y: 0,
+			};
 			stopNavigationFrameFn();
 		}
 		stopFitFn();
