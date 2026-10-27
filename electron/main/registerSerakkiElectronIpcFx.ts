@@ -33,6 +33,7 @@ const maxClipboardTextLength = 65_536;
 
 export namespace registerSerakkiElectronIpcFx {
 	export interface Props {
+		readonly developerMode: boolean;
 		readonly platformIdentity: PlatformIdentity;
 		readonly platformOverlay: PlatformOverlay;
 		readonly captureClientFn: (sender: WebContents) => NativeClientAdmission;
@@ -48,6 +49,7 @@ export namespace registerSerakkiElectronIpcFx {
 /** Registers the narrow Serakki Electron capabilities exposed through preload. */
 export const registerSerakkiElectronIpcFx = Effect.fn("registerSerakkiElectronIpcFx")(
 	({
+		developerMode,
 		platformIdentity,
 		platformOverlay,
 		captureClientFn,
@@ -82,6 +84,9 @@ export const registerSerakkiElectronIpcFx = Effect.fn("registerSerakkiElectronIp
 							.pipe(Effect.andThen(operation)),
 					);
 
+				ipcMain.handle(SerakkiElectronApi.channels.developerModeRead, (event) =>
+					runAuthorizedFn(event, Effect.succeed(developerMode)),
+				);
 				ipcMain.handle(SerakkiElectronApi.channels.overlayRead, (event) =>
 					runAuthorizedFn(event, platformOverlay.readFx),
 				);
@@ -225,6 +230,7 @@ export const registerSerakkiElectronIpcFx = Effect.fn("registerSerakkiElectronIp
 
 				const cleanupFn = () => {
 					for (const channel of [
+						SerakkiElectronApi.channels.developerModeRead,
 						SerakkiElectronApi.channels.platformRead,
 						SerakkiElectronApi.channels.overlayRead,
 						SerakkiElectronApi.channels.overlayOpen,

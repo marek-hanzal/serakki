@@ -139,6 +139,33 @@ Use `argc --help` for exact current arguments.
 
 Start with the setup in [`README.md`](README.md). `argc dev --control --project game/serakki --project game/serakki-mini` enables the loopback Chromium control endpoint for Electron development. Make changes, run focused checks, and use a real application build for UI verification. HMR is not required.
 
+Native **Dev / Development** Settings are opt-in through `--dev`, including in
+ordinary packaged Full and Mini builds. A normal launch hides the entire tab and
+redirects direct `/desktop/settings/dev` entry to Common Settings. Its inventory
+is CLI installation, shell completion, opening diagnostic logs, opening the data
+folder and resetting all application data. These controls stay in that section;
+Studio authoring and its MCP, ordinary Settings, player Cheat tools and existing
+incident/recovery screens retain their current behavior. The standalone CLI also
+remains usable independently of its Settings installation shortcut.
+
+`--dev` is read once in Electron main and carried through the trusted bridge into
+the renderer host. It is never saved, does not enable save-scoped cheats, and is
+independent of application edition, deployment environment and `--steam`.
+Restart without it to hide the section again. It does not open a debugging port:
+the unpackaged `--control` flow remains separate. Hosted web routes do not expose
+this native Settings section and have no new mode or launch option.
+
+```bash
+argc dev --dev --control --project game/serakki --project game/serakki-mini
+argc preview-macos --dev
+argc preview-macos --app ".out/preview/macos/mini/mac-arm64/Serakki Mini Preview.app" --steam --dev
+```
+
+Preview still requires a fresh explicit build first. Close the running copy
+before switching launch mode; bringing an existing process to the foreground
+does not change its mode. Steam launch options may likewise combine `--steam
+--dev`; leave `--dev` out of default player launch options.
+
 `argc format` formats source and Terraform; path filters apply to the selected files or directories. `argc test --project platform` selects the explicit native-boundary TS tests owned by `vitest.config.ts`. The default test run includes all projects once.
 
 `argc dc` checks the dependency graph; `argc jscpd` checks duplicate

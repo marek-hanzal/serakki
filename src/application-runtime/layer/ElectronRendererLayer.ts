@@ -1,6 +1,7 @@
 import { PlatformOverlay } from "~/platform-overlay/service/PlatformOverlay";
 import { createElectronPlatformOverlayFx } from "~/platform-overlay/fx/createElectronPlatformOverlayFx";
 import { Effect, Layer } from "effect";
+import { DeveloperMode } from "~/application-runtime/service/DeveloperMode";
 import * as AtomRegistry from "effect/reactivity/AtomRegistry";
 import { RendererAtomRegistry } from "~/application-runtime/atom/RendererAtomRegistry";
 import { HttpBackendLayer } from "~/application-runtime/layer/HttpBackendLayer";
@@ -47,6 +48,10 @@ const DesktopDiagnosticsLayer = Layer.unwrap(
 
 // Every native getter runs after host acquisition, never while modules or command Atoms load.
 const NativeHostLayer = Layer.mergeAll(
+	Layer.effect(
+		DeveloperMode,
+		Effect.promise(() => window.serakki.development.readFn()),
+	),
 	Layer.effect(
 		PlatformOverlay,
 		createElectronPlatformOverlayFx(() => window.serakki.overlay),

@@ -91,6 +91,7 @@ export const createRegisteredIpcHarness = async () => {
 						),
 			});
 			return yield* registerSerakkiElectronIpcFx({
+				developerMode: false,
 				platformOverlay: {
 					readFx: Effect.succeed({
 						type: "absent",

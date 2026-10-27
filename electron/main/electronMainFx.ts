@@ -52,6 +52,7 @@ export const electronMainFx = Effect.fn("electronMainFx")(function* (
 	backendScope: Scope.Closeable,
 	onDataPathsFn: (paths: SerakkiUserDataPaths) => void,
 ) {
+	const developerMode = process.argv.includes("--dev");
 	const parallelPreview =
 		process.argv.includes("--serakki-parallel-preview") &&
 		!process.argv.some((argument) => argument.startsWith(`${applicationHardResetArgument}=`));
@@ -592,6 +593,7 @@ export const electronMainFx = Effect.fn("electronMainFx")(function* (
 		releaseClientFn,
 	});
 	yield* registerSerakkiElectronIpcFx({
+		developerMode,
 		platformIdentity: platform.identity,
 		platformOverlay: platform.overlay,
 		captureClientFn: nativeClients.captureFn,

@@ -1,4 +1,5 @@
 import { GameEngineResourceFx } from "~/installed-game/service/GameEngineResourceFx";
+import { DeveloperMode } from "~/application-runtime/service/DeveloperMode";
 import { useGameTranslation } from "~/game-language/ui/useGameTranslation";
 import { SettingsStatus } from "~/application-settings/ui/SettingsStatus";
 import { createFileRoute, Outlet, useNavigate, useRouter } from "@tanstack/react-router";
@@ -41,6 +42,7 @@ export const Route = createFileRoute("/desktop/_launcher/settings")({
 			GameEngineResourceFx.pipe(Effect.flatMap((owner) => owner.currentFx)),
 		);
 		return {
+			developerMode: context.rendererRuntime.runSync(DeveloperMode),
 			settingsGame:
 				resource !== null && resource.getCriticalFailureFn() === null
 					? resource.game
@@ -93,7 +95,7 @@ export const Route = createFileRoute("/desktop/_launcher/settings")({
 			navigateFn,
 			router,
 		]);
-		const { settingsGame } = Route.useRouteContext();
+		const { settingsGame, developerMode } = Route.useRouteContext();
 		const model = useSettingsModel({
 			game: settingsGame,
 			onBackFx,
@@ -115,25 +117,29 @@ export const Route = createFileRoute("/desktop/_launcher/settings")({
 							data-ui="SettingsSectionTabs"
 						>
 							<div className="flex min-w-max items-center gap-2 py-1">
-								{sections.map((section) => (
-									<ButtonLink
-										data-action={`open ${section.label.toLowerCase()} settings`}
-										key={section.to}
-										to={section.to}
-										disabled={model.blocked}
-										onClick={model.onSectionClickFn}
-										replace
-										activeOptions={{
-											exact: true,
-										}}
-										activeProps={{
-											"data-ui-selected": true,
-										}}
-										className={tabClassName}
-									>
-										{translate(section.label)}
-									</ButtonLink>
-								))}
+								{sections
+									.filter(
+										(section) => section.to !== "/desktop/settings/dev" || developerMode,
+									)
+									.map((section) => (
+										<ButtonLink
+											data-action={`open ${section.label.toLowerCase()} settings`}
+											key={section.to}
+											to={section.to}
+											disabled={model.blocked}
+											onClick={model.onSectionClickFn}
+											replace
+											activeOptions={{
+												exact: true,
+											}}
+											activeProps={{
+												"data-ui-selected": true,
+											}}
+											className={tabClassName}
+										>
+											{translate(section.label)}
+										</ButtonLink>
+									))}
 							</div>
 						</nav>
 

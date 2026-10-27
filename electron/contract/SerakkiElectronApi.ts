@@ -9,6 +9,7 @@ import type { PlatformIdentitySchema } from "~/platform-identity/schema/Platform
 
 export namespace SerakkiElectronApi {
 	export const channels = {
+		developerModeRead: "serakki:development:read",
 		platformRead: "serakki:platform:read",
 		overlayRead: "serakki:overlay:read",
 		overlayOpen: "serakki:overlay:open",
@@ -43,6 +44,9 @@ export namespace SerakkiElectronApi {
 	} as const;
 
 	export interface Api {
+		readonly development: {
+			readonly readFn: () => Promise<boolean>;
+		};
 		readonly overlay: {
 			readonly readFn: () => Promise<PlatformOverlaySchema.Type>;
 			readonly openFn: (destination: PlatformOverlayDestinationSchema.Type) => Promise<void>;

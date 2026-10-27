@@ -713,6 +713,7 @@ _release_version() (
 
 # @cmd Start the Electron application in development mode
 # @flag --control Enable the loopback Chromium control endpoint
+# @flag --dev Show development settings for this launch
 # @option --mode <MODE> Application mode: game or mini (defaults to game)
 # @option --project* <PATH> Portable projects: default first, then additional games (required)
 dev() {
@@ -723,7 +724,9 @@ dev() {
 	build_start "$mode" || return $?
     build_steam_overlay_surface || return $?
 	stage_game_directories source
-	SERAKKI_DEV_CONTROL="${argc_control:-0}" tsx src/application-build/script/build.ts dev "$mode"
+	local electron_launch_arguments='[]'
+	if [[ "${argc_dev:-0}" == 1 ]]; then electron_launch_arguments='["--dev"]'; fi
+	SERAKKI_DEV_CONTROL="${argc_control:-0}" ELECTRON_CLI_ARGS="$electron_launch_arguments" tsx src/application-build/script/build.ts dev "$mode"
 }
 
 # @cmd Inspect the Studio MCP endpoint
@@ -920,6 +923,7 @@ build-macos() (
 
 # @cmd Open a prepared macOS preview application without building or installing
 # @flag --steam Enable optional Steam identity for this process
+# @flag --dev Show development settings for this launch
 # @option --data <PATH> Isolate application data for this preview (requires --port)
 # @option --app <PATH> Application bundle (defaults to .out/preview/macos/game/mac-arm64/Serakki Preview.app)
 # @option --port Port for the local app server (defaults to 32310)
@@ -936,6 +940,7 @@ preview-macos() {
 		launch_arguments+=(--data "$argc_data")
 	fi
 	if [[ "${argc_steam:-0}" == 1 ]]; then launch_arguments+=(--steam); fi
+	if [[ "${argc_dev:-0}" == 1 ]]; then launch_arguments+=(--dev); fi
 	if [[ -n "${argc_port:-}" ]]; then
 		launch_arguments+=(--port "$argc_port" --serakki-parallel-preview)
 	fi

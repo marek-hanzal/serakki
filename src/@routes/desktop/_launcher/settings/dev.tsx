@@ -3,7 +3,7 @@ import { DiagnosticsFilesAvailabilityAtom } from "~/application-diagnostics/atom
 import * as AsyncResult from "effect/reactivity/AsyncResult";
 import { Effect, Option } from "effect";
 import { useAtomValue } from "@effect/atom-react";
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, redirect } from "@tanstack/react-router";
 import { createClientOnlyFn } from "@tanstack/react-start";
 
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
@@ -110,6 +110,13 @@ const SettingsUserDataControls = () => {
 };
 
 export const Route = createFileRoute("/desktop/_launcher/settings/dev")({
+	beforeLoad: ({ context }) => {
+		if (context.developerMode) return;
+		throw redirect({
+			to: "/desktop/settings/common",
+			replace: true,
+		});
+	},
 	component: createClientOnlyFn(() => {
 		const diagnosticsFiles = useAtomValue(DiagnosticsFilesAvailabilityAtom);
 		const canOpenDiagnostics =

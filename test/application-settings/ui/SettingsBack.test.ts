@@ -11,6 +11,24 @@ import { buttonByText, linkByText, renderSettings } from "./Settings.test/fixtur
 beforeAll(() => Effect.runSync(RendererRuntime.installFx(TestRendererLayer)));
 afterAll(() => RendererRuntime.dispose());
 
+it("denies direct Dev entry in player mode while retaining ordinary Cheat tools", async () => {
+	const { container, router, hardReset, openDiagnostics, readCliStatus } = await renderSettings(
+		[
+			"/desktop/settings/dev",
+		],
+		{
+			developerMode: false,
+		},
+	);
+	expect(router.state.location.pathname).toBe("/desktop/settings/common");
+	expect(container.querySelector('[data-action="open dev settings"]')).toBeNull();
+	expect(hardReset).not.toHaveBeenCalled();
+	expect(openDiagnostics).not.toHaveBeenCalled();
+	expect(readCliStatus).not.toHaveBeenCalled();
+	await act(async () => linkByText(container, "Game").click());
+	expect(container.querySelector('[data-ui="SettingsCheatAvailability"]')).not.toBeNull();
+});
+
 it("keeps history Back pending through the target load so another Back or Escape cannot pop past the Game", async () => {
 	let completeFn = () => {};
 	const ready = new Promise<void>((resolveFn) => {

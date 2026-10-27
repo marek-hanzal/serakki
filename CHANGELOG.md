@@ -4,6 +4,10 @@ New content, game mechanics and tools for making your own worlds.
 
 *October 2026*
 
+- **Keep development settings tucked away.** The desktop Development section is
+  available only when launched with `--dev`. Player Cheat tools remain available
+  through their existing setting.
+
 - **Return to Settings and reload reliably.** Leaving the Board now finishes
   closing its scene before releasing shared artwork. Loading a save also retires
   the old Board before closing its game, preventing renderer failures.

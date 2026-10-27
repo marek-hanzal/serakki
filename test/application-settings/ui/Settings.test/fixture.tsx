@@ -114,6 +114,7 @@ export const settingsOptionByValue = (
 export const renderSettings = async (
 	initialEntries: ReadonlyArray<string>,
 	{
+		developerMode = true,
 		activeGame = false,
 		deferWindowMode = false,
 		beforeGameLoadFn,
@@ -127,6 +128,7 @@ export const renderSettings = async (
 			message: "Available in packaged builds.",
 		},
 	}: {
+		readonly developerMode?: boolean;
 		readonly activeGame?: boolean;
 		readonly deferWindowMode?: boolean;
 		readonly beforeGameLoadFn?: () => Promise<void>;
@@ -250,6 +252,9 @@ export const renderSettings = async (
 		).game;
 	}
 	const rootRoute = createRootRoute({
+		beforeLoad: () => ({
+			developerMode,
+		}),
 		component: Outlet,
 	});
 	const settingsRoute = createRoute({
@@ -293,6 +298,12 @@ export const renderSettings = async (
 	const settingsDevRoute = createRoute({
 		getParentRoute: () => settingsRoute,
 		path: "/dev",
+		beforeLoad: (options) => {
+			const beforeLoadFn = DevSettingsRouteDefinition.options.beforeLoad;
+			if (beforeLoadFn === undefined) throw new Error("Missing Dev route admission.");
+			// biome-ignore lint/nursery/noUnsafeTypeAssertion: This isolated router has different parent route IDs and no document host; the real Dev gate consumes only its supplied developerMode context.
+			return beforeLoadFn(options as unknown as Parameters<typeof beforeLoadFn>[0]);
+		},
 		component: DevSection,
 	});
 	const mainMenuRoute = createRoute({
