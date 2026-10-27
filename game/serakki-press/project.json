@@ -1,6 +1,6 @@
 {
 	"serakki": "0.6.1-dev.1",
-	"revision": 1793107491733,
+	"revision": 1793108541472,
 	"version": {
 		"major": 1,
 		"minor": 0
@@ -26391,7 +26391,7 @@
 				"maxQueueSize": 1,
 				"lines": [
 					{
-						"ui": "default",
+						"ui": "simple",
 						"uid": "shxnj9yyn8ujoceiagehyyzi",
 						"title": "Turn To The Past",
 						"artwork": "nq8rmcrkkx6loze0j7q6rhqs",
@@ -26803,7 +26803,7 @@
 						]
 					},
 					{
-						"ui": "default",
+						"ui": "simple",
 						"uid": "zzxx7tuvvnzcteu3ef3hxoxg",
 						"title": "Turn To The Present",
 						"artwork": "hzekzt2826zsr8hfy2ramix5",
@@ -27215,7 +27215,7 @@
 						]
 					},
 					{
-						"ui": "default",
+						"ui": "simple",
 						"uid": "p5zuqa773butv2mzvmbwbhqv",
 						"title": "Turn To The Past",
 						"artwork": "nq8rmcrkkx6loze0j7q6rhqs",
@@ -27627,7 +27627,7 @@
 						]
 					},
 					{
-						"ui": "default",
+						"ui": "simple",
 						"uid": "vlq2hqjkdgglk12n7nhaz9zc",
 						"title": "Turn To The Present",
 						"artwork": "hzekzt2826zsr8hfy2ramix5",
@@ -28718,7 +28718,7 @@
 				"maxQueueSize": 1,
 				"lines": [
 					{
-						"ui": "default",
+						"ui": "simple",
 						"uid": "ywydhp4dswsepjh59wj8xrxn",
 						"title": "Turn To The Present",
 						"artwork": "hzekzt2826zsr8hfy2ramix5",
@@ -29130,7 +29130,7 @@
 						]
 					},
 					{
-						"ui": "default",
+						"ui": "simple",
 						"uid": "aibnggluhwi1159tb2anu1zs",
 						"title": "Turn To The Future",
 						"artwork": "u6q41t6eko5hack562zahdg0",
@@ -29542,7 +29542,7 @@
 						]
 					},
 					{
-						"ui": "default",
+						"ui": "simple",
 						"uid": "lxemxe6s9h6m76wek1pb3jei",
 						"title": "Turn To The Present",
 						"artwork": "hzekzt2826zsr8hfy2ramix5",
@@ -29954,7 +29954,7 @@
 						]
 					},
 					{
-						"ui": "default",
+						"ui": "simple",
 						"uid": "u2pc7q42bivtz4sw6qrnrvoo",
 						"title": "Turn To The Future",
 						"artwork": "u6q41t6eko5hack562zahdg0",
@@ -33452,7 +33452,7 @@
 				"maxQueueSize": 1,
 				"lines": [
 					{
-						"ui": "default",
+						"ui": "simple",
 						"uid": "z73de8bsrdbvis2yom5j6cd0",
 						"title": "Turn To The Past",
 						"artwork": "nq8rmcrkkx6loze0j7q6rhqs",
@@ -33864,7 +33864,7 @@
 						]
 					},
 					{
-						"ui": "default",
+						"ui": "simple",
 						"uid": "x3khkgena6wmf7ytk6mbactp",
 						"title": "Turn To The Future",
 						"artwork": "u6q41t6eko5hack562zahdg0",
@@ -34276,7 +34276,7 @@
 						]
 					},
 					{
-						"ui": "default",
+						"ui": "simple",
 						"uid": "vsvefu1hs3y11xu64zbcw59q",
 						"title": "Turn To The Past",
 						"artwork": "nq8rmcrkkx6loze0j7q6rhqs",
@@ -34688,7 +34688,7 @@
 						]
 					},
 					{
-						"ui": "default",
+						"ui": "simple",
 						"uid": "mbxnme3gintze6g3ihl322pu",
 						"title": "Turn To The Future",
 						"artwork": "u6q41t6eko5hack562zahdg0",
@@ -51620,7 +51620,7 @@
 				"maxQueueSize": 1,
 				"lines": [
 					{
-						"ui": "default",
+						"ui": "simple",
 						"uid": "dx8ulkzio1o8ki5b6gqxx59k",
 						"title": "Turn To The Past",
 						"artwork": "nq8rmcrkkx6loze0j7q6rhqs",
@@ -52032,7 +52032,7 @@
 						]
 					},
 					{
-						"ui": "default",
+						"ui": "simple",
 						"uid": "l49kao5xu5f5t1qkxg21zgxx",
 						"title": "Turn To The Future",
 						"artwork": "u6q41t6eko5hack562zahdg0",
@@ -52444,7 +52444,7 @@
 						]
 					},
 					{
-						"ui": "default",
+						"ui": "simple",
 						"uid": "xkzaqbwni22gb1tluptn85uv",
 						"title": "Turn To The Past",
 						"artwork": "nq8rmcrkkx6loze0j7q6rhqs",
@@ -52856,7 +52856,7 @@
 						]
 					},
 					{
-						"ui": "default",
+						"ui": "simple",
 						"uid": "w7iav4e9ygtret7dch4t8t4f",
 						"title": "Turn To The Future",
 						"artwork": "u6q41t6eko5hack562zahdg0",
@@ -66374,7 +66374,7 @@
 				"maxQueueSize": 1,
 				"lines": [
 					{
-						"ui": "default",
+						"ui": "simple",
 						"uid": "k56or7sv06q7gokdi3e9891l",
 						"title": "Turn To The Past",
 						"artwork": "nq8rmcrkkx6loze0j7q6rhqs",
@@ -66786,7 +66786,7 @@
 						]
 					},
 					{
-						"ui": "default",
+						"ui": "simple",
 						"uid": "fj0kuw4epzd4fp6grn5crpop",
 						"title": "Turn To The Present",
 						"artwork": "hzekzt2826zsr8hfy2ramix5",
@@ -67198,7 +67198,7 @@
 						]
 					},
 					{
-						"ui": "default",
+						"ui": "simple",
 						"uid": "z4t3b2ypopuwcnhzre1qlu6r",
 						"title": "Turn To The Past",
 						"artwork": "nq8rmcrkkx6loze0j7q6rhqs",
@@ -67610,7 +67610,7 @@
 						]
 					},
 					{
-						"ui": "default",
+						"ui": "simple",
 						"uid": "kvklq4qjdexz12q7iz6bbbj1",
 						"title": "Turn To The Present",
 						"artwork": "hzekzt2826zsr8hfy2ramix5",
@@ -68167,7 +68167,7 @@
 				"maxQueueSize": 1,
 				"lines": [
 					{
-						"ui": "default",
+						"ui": "simple",
 						"uid": "m8z2ghw2wm9j3ua9mvx8jf5p",
 						"title": "Turn To The Present",
 						"artwork": "hzekzt2826zsr8hfy2ramix5",
@@ -68579,7 +68579,7 @@
 						]
 					},
 					{
-						"ui": "default",
+						"ui": "simple",
 						"uid": "kscqzd9xtspi1evlbyjxgqw7",
 						"title": "Turn To The Future",
 						"artwork": "u6q41t6eko5hack562zahdg0",
@@ -68991,7 +68991,7 @@
 						]
 					},
 					{
-						"ui": "default",
+						"ui": "simple",
 						"uid": "ihnao27wghs6w00gu3wg3pgn",
 						"title": "Turn To The Present",
 						"artwork": "hzekzt2826zsr8hfy2ramix5",
@@ -69403,7 +69403,7 @@
 						]
 					},
 					{
-						"ui": "default",
+						"ui": "simple",
 						"uid": "lqwovylhpjxz58k759z0t7pg",
 						"title": "Turn To The Future",
 						"artwork": "u6q41t6eko5hack562zahdg0",

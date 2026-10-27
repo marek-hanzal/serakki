@@ -12,6 +12,10 @@ unchanged so cross-space outcomes keep their destinations. Five click-driven
 Items use `ui: direct` here. The Archaeologist and Present Time Selector have
 explicit Press Defaults: Trace The Little Western Observatory and Turn To The Past.
 
+Archive time-transition Lines use `ui: simple`, as in Mini. Their furniture and
+prop inputs stay hidden in Item Detail; requirements, consumption, timing and
+outcomes retain their ordinary gameplay behavior.
+
 ## Scenes
 
 | Play name | Scene | Template UID | Space |
