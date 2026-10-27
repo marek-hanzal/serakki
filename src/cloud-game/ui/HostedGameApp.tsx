@@ -103,7 +103,7 @@ const HostedGameSession = (props: useHostedGameController.Props & GameDocumentNa
 			{
 				kind: "welcome",
 			},
-			() => (
+			({ newGame }) => (
 				<CatchBoundary
 					getResetKey={() => props.packageId}
 					errorComponent={({ error }) => (
@@ -116,6 +116,7 @@ const HostedGameSession = (props: useHostedGameController.Props & GameDocumentNa
 				>
 					<GameEntry
 						packageId={props.packageId}
+						newGame={newGame}
 						entering={<LoadingScreen delayMs={1_000} />}
 						onEnterFn={controller.enterFn}
 						onReturnFn={controller.returnToMyFn}

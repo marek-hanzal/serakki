@@ -13,7 +13,8 @@ owns player behavior; [CONFIG.md](../../CONFIG.md) owns authored letter content.
 | [`TutorialConfig`](constant/TutorialConfig.ts), [`TutorialMedia`](constant/TutorialMedia.ts) | Bundled practice definitions and artwork. Config and Item literals satisfy canonical completed output types, so schema drift fails TypeScript. |
 | [`createTutorialGameFx`](fx/createTutorialGameFx.ts) | Independent scoped engine session, initial world creation and discard-only release for each practice example. |
 | [`TutorialExample`](ui/TutorialExample.tsx), [`TutorialControls`](ui/TutorialControls.tsx) | Real embedded Pixi Boards, ordinary Item details/jobs, default cursors and visible control hints. |
-| [`EnteredGameBoard`](ui/EnteredGameBoard.tsx), [`GameOnboardingPreferences`](service/GameOnboardingPreferences.ts) | Acknowledges tutorial seen through shared preferences only when the installed player's real Pixi Board is ready. |
+| [`EnteredGameBoard`](ui/EnteredGameBoard.tsx), [`GameOnboardingPreferences`](service/GameOnboardingPreferences.ts) | First real Board readiness acknowledges the exact save and global preference; Settings can edit only the global preference. |
+| [`TutorialSeenAtom`](atom/TutorialSeenAtom.ts), [`setTutorialSeenAtom`](atom/setTutorialSeenAtom.ts) | Fresh Settings read and accepted bidirectional preference command, without a second bootstrap projection. |
 
 The desktop [`enter-game` route](../@routes/desktop/enter-game/$packageId.tsx)
 releases Studio Board ownership before mounting entry; Enter navigates to the
@@ -23,6 +24,12 @@ the chosen new/continue intent while welcome is visible and acquires through its
 existing routed session on Enter. Neither host creates the selected Game to keep
 it paused behind the letter. Installed bootstrap and finalization remain with
 [`installed-game`](../game-runtime/README.md).
+
+Preparation shares [`readGameSaveStateFx`](../installed-game/fx/readGameSaveStateFx.ts)
+with bootstrap. Valid Current with `entrySeen=true` returns no entry screens,
+independently of the global preference or letter. New Game ignores the old save.
+Failed preview admission leaves normal load and recovery in charge and never
+authorizes deletion.
 
 ## Dependencies and lifetimes
 
@@ -46,21 +53,27 @@ it paused behind the letter. Installed bootstrap and finalization remain with
 - **Type:** canonical `GameConfigSchema.Type`, `ItemSchema.Type` and
   `StartSchema.Type` check authored practice literals. Runtime parsing is not their
   type admission boundary.
-- **Behavior:** `application-settings/createPreferencesFx` owns the persisted
-  `tutorialSeen` field and existing write/shutdown policy. `EnteredGameBoard`
-  acknowledges it only after the real installed Board becomes ready; tutorial
-  pages, Skip, the letter, failed loading and departure before readiness do not.
-  A failed preference receipt is diagnosed without invalidating the playable Game.
-  Native editions share it within the same
+- **Behavior:** `application-settings/createPreferencesFx` owns the global
+  `tutorialSeen` field. Settings → Game can set or clear it through the same
+  serialized command and automatic persistence policy. Its lazy read is retired
+  with Settings; accepted writes settle before refreshing that read. Native editions share it within the same
   system/Steam player preferences, while hosted uses its account preferences.
   There is no added cross-host synchronization.
+  The HTTP capability serializes reads and writes, so Settings observes a prior
+  automatic acknowledgement and a later manual reset cannot be overwritten by it.
+- **Behavior:** `EnteredGameBoard` admits the monotonic
+  [`acknowledgeGameEntryFx`](../game-runtime/fx/acknowledgeGameEntryFx.ts) only after
+  real Board readiness. The accepted Game command updates the global preference
+  and flushes the existing save owner; scene retirement joins its settlement.
+  Already acknowledged saves make no further global write, preserving manual
+  resets across Settings, Board remounts and restore. A failed ancillary preference
+  receipt is diagnosed; save failure uses the exact Game's fatal save boundary.
 
-The letter acknowledgment belongs to one entry, independently of tutorial seen
-state. It repeats on a new Serapack entry and hard reset, including when a valid
-save exists; scene remount, Space travel and same-entry save restore do not repeat
-it. Main Menu leaves either tutorial or letter without acknowledging it or starting
-the selected Game. Blank introductions add no empty letter. Practice never modifies
-selected-game Runtime, diagnostics or saves.
+The exact save's `entrySeen` acknowledges tutorial and letter together. Settings
+cannot clear it; replay requires New Game or hard reset, with the global preference
+cleared if practice should appear. Main Menu leaves either tutorial or letter
+without acknowledging it or starting the selected Game. Blank introductions add
+no empty letter. Practice never modifies selected-game Runtime, diagnostics or saves.
 
 ## Changing this island?
 

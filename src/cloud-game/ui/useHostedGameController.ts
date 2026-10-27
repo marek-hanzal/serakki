@@ -31,6 +31,7 @@ export namespace useHostedGameController {
 		  }
 		| {
 				readonly kind: "welcome";
+				readonly newGame: boolean;
 		  }
 		| {
 				readonly kind: "playing";
@@ -115,6 +116,7 @@ export const useHostedGameController = ({
 							entryIntentRef.current = false;
 							setStateFn({
 								kind: "welcome",
+								newGame: false,
 							});
 						}
 					}).pipe(
@@ -170,6 +172,7 @@ export const useHostedGameController = ({
 					startPendingRef.current = false;
 					setStateFn({
 						kind: "welcome",
+						newGame,
 					});
 				}
 			});
@@ -303,6 +306,7 @@ export const useHostedGameController = ({
 						entryIntentRef.current = false;
 						setStateFn({
 							kind: "welcome",
+							newGame: true,
 						});
 						return undefined;
 					}

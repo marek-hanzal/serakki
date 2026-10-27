@@ -9,6 +9,12 @@ import { DefaultLineByOwnerItemIdSchema } from "~/production-line/schema/Default
 import { StateItemSchema } from "~/game-persistence/schema/StateItemSchema";
 export const StateSchema = z
 	.object({
+		entrySeen: z
+			.boolean()
+			.optional()
+			.describe(
+				"Whether this exact save has acknowledged its Game entry; omission means unseen.",
+			),
 		simpleMode: z
 			.boolean()
 			.optional()

@@ -46,6 +46,8 @@ Important invariants:
 
 Runtime and State carry `simpleMode`, an exact-save assistance choice. New sessions and hydration default missing values to `false`; projection always writes the effective boolean. [`setSimpleModeFx`](fx/setSimpleModeFx.ts) changes only that Runtime in the ordinary transaction. Settings → Game edits it directly; production, merge admission, Tick and cheats do not read it.
 
+Runtime and State also carry monotonic `entrySeen`: omission means false and projection writes the effective boolean. [`acknowledgeGameEntryFx`](fx/acknowledgeGameEntryFx.ts) atomically returns true only for its first false→true commit; repeated acknowledgements retain the exact Runtime. The installed player's first ready Board admits it through the ordinary Game command/save boundary. It acknowledges tutorial and authored letter for that save; the global tutorial preference and Settings never clear it. Hydration preserves it, while a new game starts false. Gameplay, Tick and Studio authoring do not inspect this receipt.
+
 ## Neighboring owners
 
 | Domain | Owns | Start at |

@@ -103,7 +103,7 @@ export const createCloudHostFixtureFn = () => {
 		// This player has finished the tutorial; the fixture pack has no letter to acknowledge.
 		Layer.succeed(GameOnboardingPreferences, {
 			readFx: Effect.succeed(true),
-			markSeenFx: Effect.die("Product navigation must not acknowledge the tutorial."),
+			writeFx: () => Effect.die("Product navigation must not acknowledge the tutorial."),
 		}),
 		Layer.succeed(GameDirectoryStorage, {
 			listFx: Effect.succeed([

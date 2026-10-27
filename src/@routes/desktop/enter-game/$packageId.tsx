@@ -176,6 +176,7 @@ export const Route = createFileRoute("/desktop/enter-game/$packageId")({
 				<GameEntry
 					key={packageId}
 					packageId={packageId}
+					newGame={newGame}
 					entering={<EnteringGame />}
 					onEnterFn={enterFn}
 					onReturnFn={returnFn}

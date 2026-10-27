@@ -61,7 +61,7 @@ it("preserves accepted memory and the stable file after failed atomic replacemen
 		rejectRename = false;
 		await Effect.runPromise(preferences.appearancePreferences.writeAccentFx("blue"));
 		await Effect.runPromise(preferences.cursorSizePreferences.writeFx(64));
-		await Effect.runPromise(preferences.gameOnboardingPreferences.markSeenFx);
+		await Effect.runPromise(preferences.gameOnboardingPreferences.writeFx(true));
 		await Effect.runPromise(Scope.close(scope, Exit.void));
 		expect(PreferencesSchema.parse(JSON.parse(await readFile(target, "utf8")))).toMatchObject({
 			sound: {
@@ -82,6 +82,7 @@ it("preserves accepted memory and the stable file after failed atomic replacemen
 						Effect.gen(function* () {
 							expect(yield* reopened.cursorSizePreferences.readFx).toBe(64);
 							expect(yield* reopened.gameOnboardingPreferences.readFx).toBe(true);
+							yield* reopened.gameOnboardingPreferences.writeFx(false);
 							expect((yield* reopened.soundPreferences.readFx).music).toBe(25);
 						}),
 					),
@@ -89,6 +90,9 @@ it("preserves accepted memory and the stable file after failed atomic replacemen
 				),
 			),
 		);
+		expect(
+			PreferencesSchema.parse(JSON.parse(await readFile(target, "utf8"))).tutorialSeen,
+		).toBe(false);
 	} finally {
 		await Effect.runPromise(Scope.close(scope, Exit.void));
 		await rm(root, {

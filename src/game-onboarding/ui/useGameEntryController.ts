@@ -11,6 +11,7 @@ import type { GameEntry } from "~/game-onboarding/type/GameEntry";
 export namespace useGameEntryController {
 	export interface Props {
 		readonly packageId: string;
+		readonly newGame?: boolean;
 		readonly onEnterFn: () => Promise<void>;
 		readonly onReturnFn: () => Promise<void>;
 	}
@@ -44,6 +45,7 @@ export namespace useGameEntryController {
 /** Preparation owns media and the host alone admits the actual Game; pages never acknowledge entry. */
 export const useGameEntryController = ({
 	packageId,
+	newGame,
 	onEnterFn,
 	onReturnFn,
 }: useGameEntryController.Props): useGameEntryController.Output => {
@@ -70,10 +72,13 @@ export const useGameEntryController = ({
 		void RendererRuntime.runPromiseExit(
 			Effect.scoped(
 				Effect.gen(function* () {
-					const entry = yield* prepareGameEntryFx(packageId);
+					const entry = yield* prepareGameEntryFx(packageId, newGame);
 					if (owner.signal.aborted) return;
-					const hasLetter = (entry.config.meta.introduction?.trim().length ?? 0) > 0;
-					if (entry.tutorialSeen && !hasLetter) {
+					if (
+						entry === null ||
+						(entry.tutorialSeen &&
+							(entry.config.meta.introduction?.trim().length ?? 0) === 0)
+					) {
 						pendingRef.current = true;
 						yield* Effect.promise(onEnterFn);
 					} else {
@@ -107,6 +112,7 @@ export const useGameEntryController = ({
 		};
 	}, [
 		packageId,
+		newGame,
 		onEnterFn,
 		publishFailureFn,
 	]);

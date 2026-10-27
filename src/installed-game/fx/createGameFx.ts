@@ -17,7 +17,7 @@ import { RuntimeSaveFx } from "~/game-persistence/service/RuntimeSaveFx";
 import { GameSaveStorage } from "~/game-persistence/service/GameSaveStorage";
 import { encodeSerakkiSaveFn } from "~/game-persistence/fn/encodeSerakkiSaveFn";
 import { decodeSerakkiSaveFx } from "~/game-persistence/fx/decodeSerakkiSaveFx";
-import type { StateSchema } from "~/game-persistence/schema/StateSchema";
+import { readGameSaveStateFx } from "~/installed-game/fx/readGameSaveStateFx";
 import { startFx } from "~/game-start/fx/startFx";
 import { readMajorFn as readGameVersionMajorFn } from "~/game-version/fn/readMajorFn";
 
@@ -60,32 +60,10 @@ export const createGameFx = Effect.fn("createGameFx")(function* ({
 		const saveKey: GameSaveStorage.Key = {
 			packageId: loaded.descriptor.packageId,
 		};
-		const savedBytes = yield* saveStorage.readFx(saveKey);
-		let state: StateSchema.Type | undefined;
-		if (savedBytes !== null) {
-			const saved = yield* decodeSerakkiSaveFx(savedBytes).pipe(
-				Effect.mapError(
-					(cause) =>
-						new GameSaveBootstrapError({
-							cause,
-							saveKey,
-						}),
-				),
-			);
-			const directoryVersion = readGameVersionMajorFn(loaded.payload.version);
-			const saveVersion = readGameVersionMajorFn(saved.version);
-			if (saveVersion.major !== directoryVersion.major) {
-				return yield* Effect.fail(
-					new GameSaveBootstrapError({
-						cause: new Error(
-							`Save version ${saved.version} is incompatible with directory version ${loaded.payload.version}.`,
-						),
-						saveKey,
-					}),
-				);
-			}
-			state = saved.state;
-		}
+		const state = yield* readGameSaveStateFx({
+			saveKey,
+			version: loaded.payload.version,
+		});
 		let bootstrapComplete = false;
 		const config = prepareGameConfigFn(loaded.payload.config);
 		let resourceUrls: GameResourceUrls | undefined;

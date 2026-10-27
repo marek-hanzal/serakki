@@ -26,10 +26,11 @@ vi.mock("~/application-runtime/service/RendererRuntime", () => ({
 				effect.pipe(
 					Effect.provideService(GameOnboardingPreferences, {
 						readFx: Effect.sync(() => probes.seen),
-						markSeenFx: Effect.sync(() => {
-							probes.markSeenFn();
-							probes.seen = true;
-						}),
+						writeFx: () =>
+							Effect.sync(() => {
+								probes.markSeenFn();
+								probes.seen = true;
+							}),
 					}),
 				),
 				options,

@@ -7,6 +7,8 @@ import { SettingsLanguage } from "~/application-settings/ui/SettingsLanguage";
 import { SettingsCursorSize } from "~/application-settings/ui/SettingsCursorSize";
 import { useModelContext } from "~/application-settings/ui/useModelContext";
 import { readDataUiFn } from "~/ui/fn/readDataUiFn";
+import { Option } from "effect";
+import * as AsyncResult from "effect/reactivity/AsyncResult";
 const WindowModeOptions: ReadonlyArray<{
 	readonly value: WindowModeSchema.Type;
 	readonly label: string;
@@ -30,6 +32,7 @@ export const SettingsGame = () => {
 	const { translate } = useGameTranslation();
 
 	const model = useModelContext();
+	const tutorialSeen = Option.getOrUndefined(AsyncResult.value(model.tutorialSeen));
 	return (
 		<section
 			className="grid"
@@ -58,6 +61,38 @@ export const SettingsGame = () => {
 			)}
 			<SettingsLanguage />
 			<SettingsCursorSize />
+			<label
+				className="ak-list-row ak-list-row-interactive flex cursor-pointer items-center justify-between gap-4 px-4 py-3"
+				data-ui="SettingsTutorialSeen"
+			>
+				<span className="grid gap-1">
+					<span className="text-sm font-semibold text-foreground">
+						{translate("Tutorial completed")}
+					</span>
+					<span className="text-xs text-muted">
+						{translate("Uncheck to show the tutorial when starting a new game.")}
+					</span>
+				</span>
+				<input
+					type="checkbox"
+					ref={(input) => {
+						if (input !== null) input.indeterminate = tutorialSeen === undefined;
+					}}
+					checked={tutorialSeen ?? false}
+					className="size-5 shrink-0 accent-accent"
+					disabled={
+						model.blocked ||
+						!AsyncResult.isSuccess(model.tutorialSeen) ||
+						model.tutorialSeen.waiting
+					}
+					onChange={(event) => model.setTutorialSeenFn(event.currentTarget.checked)}
+				/>
+			</label>
+			{AsyncResult.isFailure(model.tutorialSeen) ? (
+				<p className="px-4 pb-3 text-xs text-danger">
+					{translate("Tutorial setting could not be loaded.")}
+				</p>
+			) : null}
 			{model.game === undefined ? null : (
 				<SettingsSimpleMode
 					game={model.game}

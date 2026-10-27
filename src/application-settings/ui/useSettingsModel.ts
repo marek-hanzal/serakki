@@ -25,6 +25,8 @@ import { type SoundChannelSchema } from "~/application-settings/schema/SoundChan
 import { type SoundSettings } from "~/application-settings/type/SoundSettings";
 import { SoundSettingsAtom } from "~/application-settings/atom/SoundSettingsAtom";
 import { setSoundVolumeAtom } from "~/application-settings/atom/setSoundVolumeAtom";
+import * as AsyncResult from "effect/reactivity/AsyncResult";
+import { TutorialSeenAtom } from "~/game-onboarding/atom/TutorialSeenAtom";
 export namespace useSettingsModel {
 	export interface Output {
 		readonly game?: PlayableGame;
@@ -34,6 +36,8 @@ export namespace useSettingsModel {
 		readonly setCursorSizeFn: (size: number) => void;
 		readonly setGameLanguageFn: (language: GameLanguageSchema.Type) => void;
 		readonly cheatToolsAvailable: boolean;
+		readonly tutorialSeen: AsyncResult.AsyncResult<boolean, unknown>;
+		readonly setTutorialSeenFn: (seen: boolean) => void;
 		readonly status: SettingsCommandState;
 		readonly sound: SoundSettings;
 		readonly windowMode: WindowModeSchema.Type;
@@ -66,6 +70,7 @@ export const useSettingsModel = ({
 	const sound = useAtomValue(SoundSettingsAtom);
 	const gameLanguage = useAtomValue(GameLanguageAtom);
 	const cursorSize = useAtomValue(CursorSizeAtom);
+	const tutorialSeen = useAtomValue(TutorialSeenAtom);
 	const setCursorSizeFn = useAtomSet(setCursorSizeAtom);
 	const setSoundVolumeFn = useAtomSet(setSoundVolumeAtom);
 	const [commandState, runCommandFn] = useAtom(SettingsCommandAtom);
@@ -139,6 +144,15 @@ export const useSettingsModel = ({
 			});
 		},
 		cheatToolsAvailable: cheatAvailability.available,
+		tutorialSeen,
+		setTutorialSeenFn: (seen) => {
+			const current = registry.get(TutorialSeenAtom);
+			if (!canActFn() || !AsyncResult.isSuccess(current) || current.waiting) return;
+			runCommandFn({
+				action: "tutorial",
+				seen,
+			});
+		},
 		status: commandState,
 		sound,
 		windowMode,

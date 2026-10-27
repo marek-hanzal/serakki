@@ -24,12 +24,18 @@ it("retires all departed preference reads before the next write acquires backend
 			Effect.ensuring(Deferred.succeed(stopped, undefined)),
 		);
 		const writes: string[] = [];
+		let tutorialSnapshotReady = false;
 		const app = createDataApiTestFn({
 			gameOnboardingPreferences: {
-				readFx: pendingFx,
-				markSeenFx: Effect.sync(() => {
-					writes.push("tutorial");
-				}),
+				readFx: Effect.suspend(() =>
+					tutorialSnapshotReady
+						? Effect.succeed(writes.at(-1) === "tutorial:true")
+						: pendingFx,
+				),
+				writeFx: (seen) =>
+					Effect.sync(() => {
+						writes.push(`tutorial:${seen}`);
+					}),
 			},
 			cursorSizePreferences: {
 				readFx: pendingFx,
@@ -58,6 +64,9 @@ it("retires all departed preference reads before the next write acquires backend
 		const cleanup = new AbortController();
 		const requests: Request[] = [];
 		const responses: Promise<Response>[] = [];
+		const releaseWrite = Promise.withResolvers<void>();
+		const writeEntered = Promise.withResolvers<void>();
+		let holdNextRequest = false;
 		const connection = {
 			baseUrl: "http://localhost/api",
 			clientId: "client",
@@ -66,16 +75,24 @@ it("retires all departed preference reads before the next write acquires backend
 			fetchFn: (input: Parameters<typeof fetch>[0], init?: RequestInit) => {
 				const request = new Request(input, init);
 				requests.push(request);
-				const response = Promise.resolve(
-					app.fetch(
-						new Request(request, {
-							signal: AbortSignal.any([
-								request.signal,
-								cleanup.signal,
-							]),
-						}),
-					),
-				);
+				const dispatchFn = () =>
+					Promise.resolve(
+						app.fetch(
+							new Request(request, {
+								signal: AbortSignal.any([
+									request.signal,
+									cleanup.signal,
+								]),
+							}),
+						),
+					);
+				const response = holdNextRequest
+					? releaseWrite.promise.then(dispatchFn)
+					: dispatchFn();
+				if (holdNextRequest) {
+					holdNextRequest = false;
+					writeEntered.resolve();
+				}
 				responses.push(response);
 				return response;
 			},
@@ -105,13 +122,33 @@ it("retires all departed preference reads before the next write acquires backend
 			expect(requests).toHaveLength(1);
 			expect(requests[0].signal.aborted).toBe(true);
 			await Effect.runPromise(Deferred.await(stopped));
-			await Effect.runPromise(
-				operation === "tutorial" ? tutorial.markSeenFx : lastPlayed.writeFx(operation),
-			);
-			expect(writes).toEqual([
-				operation,
-			]);
+			if (operation === "tutorial") {
+				tutorialSnapshotReady = true;
+				holdNextRequest = true;
+				const automatic = Effect.runPromise(tutorial.writeFx(true));
+				await writeEntered.promise;
+				const nextSettingsRead = Effect.runPromise(tutorial.readFx);
+				const manualReset = Effect.runPromise(tutorial.writeFx(false));
+				await Effect.runPromise(Effect.yieldNow);
+				expect(requests).toHaveLength(2);
+				releaseWrite.resolve();
+				await Promise.all([
+					automatic,
+					manualReset,
+				]);
+				expect(await nextSettingsRead).toBe(true);
+				expect(writes).toEqual([
+					"tutorial:true",
+					"tutorial:false",
+				]);
+			} else {
+				await Effect.runPromise(lastPlayed.writeFx(operation));
+				expect(writes).toEqual([
+					operation,
+				]);
+			}
 		} finally {
+			releaseWrite.resolve();
 			cleanup.abort();
 			await Promise.all(responses);
 			app.backend.clients.closeFn();

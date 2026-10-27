@@ -123,7 +123,11 @@ describe("fromStateFx", () => {
 			),
 		);
 
-		expect(result.dehydrated).toEqual(state);
+		expect(result.firstRuntime.entrySeen).toBe(false);
+		expect(result.dehydrated).toEqual({
+			...state,
+			entrySeen: false,
+		});
 		expect(result.firstRuntime.items.map((item) => item.revision)).not.toEqual(
 			result.secondRuntime.items.map((item) => item.revision),
 		);
@@ -323,7 +327,10 @@ it("round-trips the active template identity independently of startup mappings a
 		fromRuntimeFn({
 			runtime,
 		}),
-	).toEqual(saved);
+	).toEqual({
+		...saved,
+		entrySeen: false,
+	});
 	expect(
 		readBoardSizeFn({
 			config: prepareGameConfigFn(loadedConfig),

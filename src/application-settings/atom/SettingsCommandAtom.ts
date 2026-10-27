@@ -8,9 +8,14 @@ import { setCheatAvailabilityAtom } from "~/application-settings/atom/setCheatAv
 import { readExactCauseFailureFn } from "~/application-diagnostics/fn/readExactCauseFailureFn";
 import type { WindowModeSchema } from "~electron/contract/window/WindowModeSchema";
 import { setWindowModeAtom } from "~/window-mode/atom/setWindowModeAtom";
+import { setTutorialSeenAtom } from "~/game-onboarding/atom/setTutorialSeenAtom";
 import type { SettingsCommandState } from "~/application-settings/type/SettingsCommandState";
 
 type SettingsCommand =
+	| {
+			readonly action: "tutorial";
+			readonly seen: boolean;
+	  }
 	| {
 			readonly action: "game-language";
 			readonly language: GameLanguageSchema.Type;
@@ -44,6 +49,12 @@ const SettingsCommandRunnerAtom = Atom.make((get) => {
 	if (request === undefined) return Effect.never;
 	return Effect.gen(function* () {
 		return yield* match(request.command)
+			.with(
+				{
+					action: "tutorial",
+				},
+				({ seen }) => get.setResult(setTutorialSeenAtom, seen),
+			)
 			.with(
 				{
 					action: "game-language",
@@ -87,6 +98,7 @@ export const SettingsCommandAtom = Atom.writable(
 				kind: "idle",
 			};
 		const label = match(command.action)
+			.with("tutorial", () => "Tutorial" as const)
 			.with("cheat-tools", () => "Cheat tools" as const)
 			.with("window-mode", () => "Window" as const)
 			.with("game-language", () => "Language" as const)

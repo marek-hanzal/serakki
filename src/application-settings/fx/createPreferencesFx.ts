@@ -143,10 +143,11 @@ export const createPreferencesFx = Effect.fn("createPreferencesFx")(function* ({
 	return {
 		gameOnboardingPreferences: {
 			readFx: readValueFx((snapshot) => snapshot.tutorialSeen),
-			markSeenFx: updateFx((snapshot) => ({
-				...snapshot,
-				tutorialSeen: true,
-			})),
+			writeFx: (tutorialSeen) =>
+				updateFx((snapshot) => ({
+					...snapshot,
+					tutorialSeen,
+				})),
 		},
 		cursorSizePreferences: {
 			readFx: readValueFx((snapshot) => snapshot.cursorSize),

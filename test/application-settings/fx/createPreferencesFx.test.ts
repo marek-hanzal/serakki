@@ -28,7 +28,7 @@ it.effect(
 					preferences.cheatPreferences.writeFx(true),
 					preferences.gameLanguagePreferences.writeFx("cs"),
 					preferences.cursorSizePreferences.writeFx(64),
-					preferences.gameOnboardingPreferences.markSeenFx,
+					preferences.gameOnboardingPreferences.writeFx(true),
 					preferences.appearancePreferences.writeAccentFx("amber"),
 					preferences.launcherPreferences.writeLastPackageIdFx(" exact/\u0000\ud800 "),
 				],
@@ -61,10 +61,15 @@ it.effect(
 			yield* preferences.cheatPreferences.writeFx(true);
 			yield* preferences.gameLanguagePreferences.writeFx("cs");
 			yield* preferences.cursorSizePreferences.writeFx(64);
-			yield* preferences.gameOnboardingPreferences.markSeenFx;
+			yield* preferences.gameOnboardingPreferences.writeFx(true);
 			yield* TestClock.adjust(1000);
 			expect(saved).toHaveLength(1);
 			expect(readFn).toHaveBeenCalledTimes(1);
+			yield* preferences.gameOnboardingPreferences.writeFx(false);
+			expect(yield* preferences.gameOnboardingPreferences.readFx).toBe(false);
+			yield* TestClock.adjust(1000);
+			expect(saved).toHaveLength(2);
+			expect(saved[1]?.tutorialSeen).toBe(false);
 		}),
 );
 

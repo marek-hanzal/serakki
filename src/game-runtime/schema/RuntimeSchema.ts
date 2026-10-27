@@ -12,6 +12,12 @@ import { RuntimeItemSchema } from "./RuntimeItemSchema";
 /** Canonical loaded gameplay state for one exact persisted Game. */
 export const RuntimeSchema = z
 	.object({
+		entrySeen: z
+			.boolean()
+			.optional()
+			.describe(
+				"Whether this exact save has acknowledged its Game entry; omission means unseen.",
+			),
 		simpleMode: z
 			.boolean()
 			.optional()

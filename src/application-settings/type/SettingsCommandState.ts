@@ -1,4 +1,4 @@
-type SettingsCommandAction = "cheat-tools" | "window-mode" | "game-language" | "exit";
+type SettingsCommandAction = "cheat-tools" | "window-mode" | "game-language" | "tutorial" | "exit";
 
 export type SettingsCommandState =
 	| {
@@ -14,10 +14,10 @@ export type SettingsCommandState =
 	  }
 	| {
 			readonly kind: "save-error";
-			readonly label: "Cheat tools" | "Window" | "Language";
+			readonly label: "Cheat tools" | "Window" | "Language" | "Tutorial";
 			readonly error: unknown;
 	  }
 	| {
 			readonly kind: "saved";
-			readonly label: "Window" | "Language";
+			readonly label: "Window" | "Language" | "Tutorial";
 	  };
