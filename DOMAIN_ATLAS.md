@@ -90,7 +90,7 @@ The Atlas deliberately does not duplicate exhaustive `used by` lists. A mirrored
 | `item-detail-frame` | Visible detail target and modal lifecycle | [`src/item-detail-frame/fx/createItemDetailControllerFx.ts`](src/item-detail-frame/fx/createItemDetailControllerFx.ts) |
 | `item-detail` | Item Detail shell, live Lines and Info in one scroll | [`src/item-detail/ui/ItemDetailModal.tsx`](src/item-detail/ui/ItemDetailModal.tsx), [`ItemLines.tsx`](src/item-detail/ui/ItemLines.tsx) |
 | `game-presentation` | Mounted-Game React capability and command settlement | [`src/game-presentation/ui/GameEngineProvider.tsx`](src/game-presentation/ui/GameEngineProvider.tsx) |
-| `game-audio` | Streamed random Music, bounded lazy SFX, committed-event cues and direct presentation cues | [`src/game-audio/fx/createGameAudioRuntimeFx.ts`](src/game-audio/fx/createGameAudioRuntimeFx.ts) |
+| `game-audio` | Streamed random Music, bounded lazy SFX, committed-event cues, native package playback across menu/Game and exact-session controls | [`createGameAudioRuntimeFx`](src/game-audio/fx/createGameAudioRuntimeFx.ts), [`PackageAudio`](src/game-audio/service/PackageAudio.ts), [`createPackageAudioFx`](src/game-audio/fx/createPackageAudioFx.ts) |
 | `sfx-event` | Assignable SFX vocabulary across committed gameplay and explicit presentation interactions | [`src/sfx-event/schema/SfxEventEnumSchema.ts`](src/sfx-event/schema/SfxEventEnumSchema.ts) |
 | `game-menu` | Menu overlay, save/close command and navigation intent | [`src/game-menu/ui/GameMenu.tsx`](src/game-menu/ui/GameMenu.tsx) |
 | `game-cheat` | Save-scoped cheats, catalog and command UI | [`src/game-cheat/ui/Cheats.tsx`](src/game-cheat/ui/Cheats.tsx) |

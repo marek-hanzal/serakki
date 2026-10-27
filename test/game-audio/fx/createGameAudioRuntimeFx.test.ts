@@ -50,10 +50,17 @@ describe("createGameAudioRuntimeFx", () => {
 		expect(harness.createContext).not.toHaveBeenCalled();
 		await Effect.runPromise(runtime.prepareFx);
 		expect(harness.audios.every(({ play }) => play.mock.calls.length === 0)).toBe(true);
+		const firstVoice = harness.audios[0]!;
+		firstVoice.play.mockRejectedValueOnce(
+			new DOMException("User activation required", "NotAllowedError"),
+		);
+		await Effect.runPromise(runtime.unlockFx);
+		await vi.waitFor(() => expect(firstVoice.play).toHaveBeenCalledOnce());
+		await vi.waitFor(() => expect(firstVoice.src).toBe(""));
 
 		await Effect.runPromise(runtime.unlockFx);
 		expect(harness.resume).toHaveBeenCalledOnce();
-		expect(harness.audios.filter(({ play }) => play.mock.calls.length === 1)).toHaveLength(1);
+		await vi.waitFor(() => expect(firstVoice.play).toHaveBeenCalledTimes(2));
 		expect(harness.audios.some(({ src }) => src === "serakki://resource/theme")).toBe(true);
 		expect(harness.audios.some(({ src }) => src === "serakki://resource/item-theme")).toBe(
 			false,
