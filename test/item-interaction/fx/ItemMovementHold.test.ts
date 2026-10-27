@@ -23,6 +23,7 @@ describe("player movement hold", () => {
 		config.items.source.lines = [
 			{
 				uid: "wander",
+				ui: "default",
 				title: "Wander",
 				trigger: "clock-interval",
 				weight: 1,

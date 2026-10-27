@@ -1,6 +1,6 @@
 {
 	"serakki": "0.6.1-dev.1",
-	"revision": 1793057983138,
+	"revision": 1793107519138,
 	"version": {
 		"major": 1,
 		"minor": 0
@@ -570,6 +570,7 @@
 				"maxQueueSize": 1,
 				"lines": [
 					{
+						"ui": "default",
 						"uid": "expiry-nq73xqq5xq0o2kusvgo6hek9",
 						"title": "Expiry",
 						"description": "Resolves this item’s outcome when its lifetime ends.",
@@ -627,6 +628,7 @@
 				"maxQueueSize": 1,
 				"lines": [
 					{
+						"ui": "default",
 						"uid": "expiry-ujbr1vgj1ymehr3gedjdajug",
 						"title": "Expiry",
 						"description": "Resolves this item’s outcome when its lifetime ends.",
@@ -699,6 +701,7 @@
 				"maxQueueSize": 1,
 				"lines": [
 					{
+						"ui": "default",
 						"uid": "z3p8ey74dup9wrxxs76khaao",
 						"title": "Regrow fleece",
 						"artwork": "ygse9kz3jsph51dbw7m8lgz1",
@@ -806,6 +809,7 @@
 				"maxQueueSize": 2,
 				"lines": [
 					{
+						"ui": "default",
 						"uid": "noz4jbvwhwqtvseuep4gm23z",
 						"title": "Saw two planks",
 						"artwork": "qud54xyf49cxjosjci8qos91",
@@ -1016,6 +1020,7 @@
 				"maxQueueSize": 3,
 				"lines": [
 					{
+						"ui": "default",
 						"uid": "studio-production-lumber-plan",
 						"title": "A respectable excuse to chop trees",
 						"artwork": "lumber-camp",
@@ -1084,6 +1089,7 @@
 						"rules": []
 					},
 					{
+						"ui": "default",
 						"uid": "studio-production-stone-plan",
 						"title": "Give that rock a day job",
 						"artwork": "stonemason-camp",
@@ -1425,6 +1431,7 @@
 				"maxQueueSize": 1,
 				"lines": [
 					{
+						"ui": "default",
 						"uid": "ucr2ekuu2rb995p2bvu4lf4g",
 						"title": "Build the Carpenter",
 						"artwork": "iba83i07gzmwm0f2bow4tqj5",
@@ -1517,6 +1524,7 @@
 				"maxQueueSize": 1,
 				"lines": [
 					{
+						"ui": "default",
 						"uid": "do6bjv61e5pdee9or5v7eh32",
 						"title": "Enter woodland",
 						"artwork": "uxaz9eg7nvckhiyqmwbip29g",
@@ -1635,6 +1643,7 @@
 				"maxQueueSize": 3,
 				"lines": [
 					{
+						"ui": "default",
 						"uid": "demo-paper-supply",
 						"title": "Put another idea on paper",
 						"artwork": "paper",
@@ -1776,6 +1785,7 @@
 				"maxQueueSize": 1,
 				"lines": [
 					{
+						"ui": "default",
 						"uid": "ivix8p26gkmr10409mce6m5o",
 						"title": "Visit the Ghost Inn",
 						"artwork": "svdp9jh1bebxypwt1zty9447",
@@ -1833,6 +1843,7 @@
 				"maxQueueSize": 1,
 				"lines": [
 					{
+						"ui": "default",
 						"uid": "cj0t9qe7npl4x4g3rijz2j7w",
 						"title": "Return home",
 						"artwork": "f6we97er19p92doqfom7j3ao",
@@ -2035,6 +2046,7 @@
 				"maxQueueSize": 3,
 				"lines": [
 					{
+						"ui": "default",
 						"uid": "healing-pack-kit",
 						"title": "Prepare a Healing Kit",
 						"artwork": "healing-kit",
@@ -2145,6 +2157,7 @@
 						]
 					},
 					{
+						"ui": "default",
 						"uid": "line-start",
 						"title": "Cure the bear",
 						"artwork": "teddy-bear",
@@ -2272,6 +2285,7 @@
 				"maxQueueSize": 3,
 				"lines": [
 					{
+						"ui": "default",
 						"uid": "demo-lumber-supply",
 						"title": "Politely ask a tree for wood",
 						"artwork": "wood",
@@ -2355,6 +2369,7 @@
 				"maxQueueSize": 1,
 				"lines": [
 					{
+						"ui": "default",
 						"uid": "d083mnds79opl7qxf3jb92z5",
 						"title": "Gather two logs",
 						"artwork": "hzgy418nxmqmapwtgw8yfit9",
@@ -2556,6 +2571,7 @@
 				"maxQueueSize": 1,
 				"lines": [
 					{
+						"ui": "default",
 						"uid": "ixkoll4gvdwmccpilib69hkz",
 						"title": "Collect beeswax",
 						"artwork": "z1pya02t17lubxl4q8uvdjca",
@@ -2712,6 +2728,7 @@
 				"maxQueueSize": 1,
 				"lines": [
 					{
+						"ui": "default",
 						"uid": "t8lp4q6baa1lwv963wkrf2rg",
 						"title": "Look for a comfortable bed",
 						"artwork": "ms4my3ojmzkbsr9e231z5vne",
@@ -2820,6 +2837,7 @@
 				"maxQueueSize": 1,
 				"lines": [
 					{
+						"ui": "default",
 						"uid": "fm7nh3vi6p8cxuw52mxwzftm",
 						"title": "Burn out",
 						"trigger": "item-termination",
@@ -2887,6 +2905,7 @@
 				"maxQueueSize": 1,
 				"lines": [
 					{
+						"ui": "default",
 						"uid": "b83f32b9pa1e90lwmrgvrdin",
 						"title": "Escape the lonely bed",
 						"artwork": "ms4my3ojmzkbsr9e231z5vne",
@@ -3089,6 +3108,7 @@
 				"maxQueueSize": 3,
 				"lines": [
 					{
+						"ui": "default",
 						"uid": "demo-stone-supply",
 						"title": "Find a rock with ambition",
 						"artwork": "stone",
@@ -3147,6 +3167,7 @@
 				"maxQueueSize": 1,
 				"lines": [
 					{
+						"ui": "default",
 						"uid": "vmfd704jvuyc8opclp9sauvg",
 						"title": "Finish tearing the pillow",
 						"description": "Return to an innocent puppy and leave the pillow stuffing and coins behind.",
@@ -3252,6 +3273,7 @@
 				"maxQueueSize": 1,
 				"lines": [
 					{
+						"ui": "default",
 						"uid": "mty2jjz9aqswrkgalwuoygmx",
 						"title": "Build the Loom",
 						"artwork": "tk77kp9805k5qpy3ndx3e4n0",
@@ -3375,6 +3397,7 @@
 				"maxQueueSize": 2,
 				"lines": [
 					{
+						"ui": "default",
 						"uid": "wbjdy44vmzpsghs5dcm7u5i9",
 						"title": "Spin four balls of yarn",
 						"artwork": "lve385wg0a74ayd5278jlwre",
@@ -3509,6 +3532,7 @@
 				"maxQueueSize": 2,
 				"lines": [
 					{
+						"ui": "default",
 						"uid": "x088ju52r0yxtwaii8xb060o",
 						"title": "Spin two balls of yarn",
 						"artwork": "lve385wg0a74ayd5278jlwre",
@@ -3621,6 +3645,7 @@
 				"maxQueueSize": 3,
 				"lines": [
 					{
+						"ui": "default",
 						"uid": "production-lumber-plan",
 						"title": "A respectable excuse to chop trees",
 						"artwork": "lumber-camp",
@@ -3689,6 +3714,7 @@
 						"rules": []
 					},
 					{
+						"ui": "default",
 						"uid": "production-stone-plan",
 						"title": "Give that rock a day job",
 						"artwork": "stonemason-camp",
@@ -3984,6 +4010,7 @@
 				"maxQueueSize": 1,
 				"lines": [
 					{
+						"ui": "default",
 						"uid": "llk2h1knmv8odxp90rps73v8",
 						"title": "Gather wood",
 						"trigger": "manual",
@@ -4103,6 +4130,7 @@
 				"maxQueueSize": 1,
 				"lines": [
 					{
+						"ui": "default",
 						"uid": "f67reaqqidieoo462ky5iemd",
 						"title": "Gather stone",
 						"trigger": "manual",
@@ -4213,6 +4241,7 @@
 				"maxQueueSize": 1,
 				"lines": [
 					{
+						"ui": "default",
 						"uid": "oss1d6ya6hp0guxvox7nxlth",
 						"title": "Explore the silver seam",
 						"trigger": "manual",
@@ -4394,6 +4423,7 @@
 				"maxQueueSize": 1,
 				"lines": [
 					{
+						"ui": "default",
 						"uid": "ju80c5zcsfl2ojfa67li8pwb",
 						"title": "Mine silver ore",
 						"trigger": "manual",
@@ -4571,6 +4601,7 @@
 				"maxQueueSize": 1,
 				"lines": [
 					{
+						"ui": "default",
 						"uid": "aet9s4v98ikifb5nw5iox2i0",
 						"title": "Smelt silver",
 						"trigger": "manual",
@@ -4833,6 +4864,7 @@
 				"maxQueueSize": 1,
 				"lines": [
 					{
+						"ui": "default",
 						"uid": "vzyc7mphzup1bl84r3u999qh",
 						"title": "Land on the far shore",
 						"trigger": "item-termination",

@@ -29,6 +29,15 @@ export const LineSchema = z
 		 * Human-readable title of this product line.
 		 */
 		title: TitleSchema.describe("The human-readable title of this product line."),
+		ui: z
+			.enum([
+				"default",
+				"simple",
+			])
+			.default("default")
+			.describe(
+				"Player presentation: default shows the line's inputs; simple hides them while keeping the line and its work controls visible. Input requirements and engine admission are unchanged.",
+			),
 		artwork: IdSchema.optional().describe(
 			"Optional Artwork resource ID shown beside the production line title.",
 		),

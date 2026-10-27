@@ -158,6 +158,8 @@ Renaming `meta.id` creates a different game namespace: existing installed saves 
 
 Exact Item capabilities, line/input/rule/outcome shapes, conditions, rolls, and fields come from `schema.json`. Important cross-field rules are:
 
+Each production Line has its own `ui: "default" | "simple"`, defaulting to `"default"`, independently of Item `ui`. Default displays inputs in player Detail; Simple hides that input panel in both full and compact Detail while keeping the Line and its work controls visible. Requirements, Autofill, consumption, rules and engine admission are unchanged. Studio and MCP always author and expose the complete inputs.
+
 The canonical immutable Item vocabulary lives in [`src/item-definition`](src/item-definition): Item schema identities, bounded quantities, selectors, and total selection policy over explicit definitions. Authored query distance schemas and canonical Runtime Item query execution live together in `src/item-query`; canonical aggregate reads remain in `src/game-runtime`, while drop/write plus ordinary click reads live in `src/item-interaction`. `outcome` owns the strict discriminated `OutcomeSchema` union and its Item/Move/Space/Template/Playlist schemas; game metadata remains in `src/game-config`.
 
 - every item requires finite `artwork.scale` from `0.25` through `1`; new Studio drafts explicitly start at `1`. This ratio scales the complete artwork canvas, including both default layers, inside an unchanged full tile. `1` fills the tile canvas; transparent artwork padding still affects visible subject size. The Artwork form previews the authored ratio against a tile frame. Game and Studio Board share it; occupancy, hit geometry, interaction reach, image resolution and transient container motion do not change;

@@ -96,6 +96,8 @@ Every changed Item requires existing resources of the correct type: default Artw
 
 Every focused Line write requires the latest project revision. Creation accepts a complete UID-free config, assigns a fresh UID and appends the Line. Creating a Default through `create_item_line` automatically disables the previous Default. `replace_item_line` preserves the addressed UID and list position but replaces its complete config: omitted optional fields are removed. It rejects a second Default instead of transferring it automatically. `delete_item_line` removes exactly the addressed UID, rejects missing Lines and preserves remaining identities/order.
 
+Every Line has `ui: "default" | "simple"`, defaulting to `"default"`. Simple hides only the player's input panel, in both full and compact Item Detail; it leaves the Line and work controls visible. Author the actual inputs normally: their requirements and engine behavior do not change. This field is separate from the owning Item's `ui` and is accepted by whole-Item, focused Line and batch Line writes.
+
 `edit_item_lines` applies 1–20 create/replace/delete operations from one snapshot. Each addressed existing Item/Line pair may appear only once; each creation gets a new UID. Transfer Default explicitly by clearing the previous Default and setting the new one in the same batch. Completed Items are admitted before one revision-guarded memory commit followed by background snapshot persistence. Invalid operations or a stale revision reject before writing.
 
 `item_line_order` requires the complete exact permutation of current Line UIDs and current revision. Unknown, duplicate or missing UIDs reject before writing. It changes order while preserving identities and configs.

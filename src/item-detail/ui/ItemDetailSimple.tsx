@@ -148,11 +148,13 @@ export const ItemDetailSimple = ({
 	// Material-supply tint includes in-flight autofill; it never admits a start.
 	const visualReady =
 		(detail.defaultLinePlayReady || detail.defaultLineAutofillCovered) && !lineDisabled;
-	const hasRequirements = line?.input.some(
-		(input) =>
-			input.type === "materials" ||
-			(input.type === "units" && input.query.distance !== "self"),
-	);
+	const hasVisibleInputs =
+		line?.ui === "default" &&
+		line.input.some(
+			(input) =>
+				input.type === "materials" ||
+				(input.type === "units" && input.query.distance !== "self"),
+		);
 	const cancel =
 		line === undefined ? null : (
 			<ItemSimpleQueueCancel
@@ -177,18 +179,18 @@ export const ItemDetailSimple = ({
 						data-ui="ItemSimpleDefaultLine"
 					>
 						<div
-							className="relative pb-9 data-[ui-has-requirements=false]:mx-auto data-[ui-has-requirements=false]:w-3/4 data-[ui-has-requirements=false]:max-w-sm data-[ui-rule-disabled=true]:cursor-not-allowed"
+							className="relative pb-9 data-[ui-has-visible-inputs=false]:mx-auto data-[ui-has-visible-inputs=false]:w-3/4 data-[ui-has-visible-inputs=false]:max-w-sm data-[ui-rule-disabled=true]:cursor-not-allowed"
 							{...readDataUiFn({
 								dataUi: "ItemSimpleDefaultControlGroup",
 								state: {
-									hasRequirements: Boolean(hasRequirements),
+									hasVisibleInputs: Boolean(hasVisibleInputs),
 									ruleDisabled: detail.defaultLineDisabled,
 									cursor: detail.defaultLineDisabled ? "not-allowed" : undefined,
 								},
 							})}
 						>
 							<div inert={detail.defaultLineDisabled}>
-								{hasRequirements ? (
+								{hasVisibleInputs ? (
 									<div
 										className="grid min-h-20 grid-cols-2 items-center gap-4 rounded-2xl bg-selection/75 px-2 py-3 backdrop-blur-md"
 										data-ui="ItemSimpleDefaultControls"

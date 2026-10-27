@@ -11,6 +11,7 @@ export const createLineFn = (
 	return {
 		uid,
 		title,
+		ui: "default",
 		description,
 		trigger: "manual",
 		default: lines.length === 0,

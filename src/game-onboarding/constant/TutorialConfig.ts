@@ -153,6 +153,7 @@ const items = {
 		lines: [
 			{
 				uid: "puppy-wander",
+				ui: "default",
 				title: "Explore the surroundings",
 				trigger: "clock-interval",
 				weight: 1,
@@ -228,6 +229,7 @@ const items = {
 		lines: [
 			{
 				uid: "puppy-finish-playing",
+				ui: "default",
 				title: "Finish the masterpiece",
 				trigger: "item-termination",
 				terminationCause: "expired",
@@ -317,6 +319,7 @@ const items = {
 		lines: [
 			{
 				uid: "prepare-campfire",
+				ui: "default",
 				title: "Make a campfire",
 				artwork: "fire-art",
 				trigger: "manual",
@@ -399,6 +402,7 @@ const items = {
 		lines: [
 			{
 				uid: "visit-woodland",
+				ui: "default",
 				title: "Go to the clearing",
 				trigger: "manual",
 				weight: 1,
@@ -444,6 +448,7 @@ const items = {
 		lines: [
 			{
 				uid: "return-to-campfire",
+				ui: "default",
 				title: "Return to the campfire",
 				trigger: "manual",
 				weight: 1,

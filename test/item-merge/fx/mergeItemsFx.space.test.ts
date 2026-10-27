@@ -373,6 +373,7 @@ describe("receiver-owned Space merge", () => {
 		config.items.source.lines = [
 			{
 				uid: "line",
+				ui: "default",
 				title: "line",
 				trigger: "manual",
 				description: "line",

@@ -2045,6 +2045,15 @@
 					"description": "The human-readable title of this product line.",
 					"$ref": "urn:serakki:schema:project#/$defs/TitleSchema"
 				},
+				"ui": {
+					"default": "default",
+					"description": "Player presentation: default shows the line's inputs; simple hides them while keeping the line and its work controls visible. Input requirements and engine admission are unchanged.",
+					"type": "string",
+					"enum": [
+						"default",
+						"simple"
+					]
+				},
 				"artwork": {
 					"description": "Optional Artwork resource ID shown beside the production line title.",
 					"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
@@ -2119,6 +2128,7 @@
 			"required": [
 				"uid",
 				"title",
+				"ui",
 				"trigger",
 				"weight",
 				"default",

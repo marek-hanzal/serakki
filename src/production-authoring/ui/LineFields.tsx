@@ -22,6 +22,7 @@ import { StudioIconButton } from "~/studio-control/ui/StudioIconButton";
 const defaultLine: ProductionDraft.Line = {
 	uid: "",
 	title: "",
+	ui: "default",
 	description: "",
 	trigger: "manual",
 	default: false,
@@ -73,6 +74,30 @@ export const LineFields = StudioForm.withFieldGroup({
 									)}
 								</group.AppField>
 							</div>
+							<group.AppField name="ui">
+								{(field) => (
+									<field.ChoiceField
+										label="Line interface"
+										description={
+											<Markdown>
+												{
+													"**Default** shows the inputs. **Simple** hides them while keeping the line and its work controls visible.\n\nInputs are still required and consumed normally. This setting applies in both full and compact Item Detail."
+												}
+											</Markdown>
+										}
+										options={[
+											{
+												label: "Default",
+												value: "default",
+											},
+											{
+												label: "Simple",
+												value: "simple",
+											},
+										]}
+									/>
+								)}
+							</group.AppField>
 							<group.AppField name="runtimeMs">
 								{(field) => (
 									<field.SecondsField

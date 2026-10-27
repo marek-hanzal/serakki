@@ -187,12 +187,14 @@ const ItemLine = ({
 					/>
 				}
 				inputs={
-					<ItemLineInputs
-						ownerItemId={props.ownerItemId}
-						line={line}
-						disabled={disabled}
-						ruleDisabled={ruleDisabled}
-					/>
+					line.ui === "default" ? (
+						<ItemLineInputs
+							ownerItemId={props.ownerItemId}
+							line={line}
+							disabled={disabled}
+							ruleDisabled={ruleDisabled}
+						/>
+					) : null
 				}
 				overlay={
 					<AnimatePresence

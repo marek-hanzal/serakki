@@ -31,6 +31,7 @@ it("chains every Item/Line write using only committed receipts and canonical gen
 	const client = await connectMcpClient(port);
 	const line = {
 		...readLineAuthoringFn(config.items.forge.lines[0]!),
+		ui: "simple",
 		default: true,
 	};
 	const callFn = async (name: string, input: Record<string, unknown>, serialized = true) => {
@@ -56,6 +57,7 @@ it("chains every Item/Line write using only committed receipts and canonical gen
 	if (firstLineUid === undefined) throw new Error("Missing generated Line UID.");
 	const created = await Effect.runPromise(repository.readProjectFx(project.projectId));
 	expect(created?.config.itemById.get(itemUid)?.lines[0]?.uid).toBe(firstLineUid);
+	expect(created?.config.itemById.get(itemUid)?.lines[0]?.ui).toBe("simple");
 	expect(created?.config.itemById.get(itemUid)?.ui).toBe("direct");
 
 	receipt = await callFn("edit_item", {
@@ -127,12 +129,18 @@ it("chains every Item/Line write using only committed receipts and canonical gen
 		lineUid: newDefaultLineUid,
 		line: {
 			...line,
+			ui: "default",
 			title: "Replacement",
 		},
 	});
 	expect(receipt.lineUids).toEqual([
 		newDefaultLineUid,
 	]);
+	expect(
+		(await Effect.runPromise(repository.readProjectFx(project.projectId)))?.config.itemById
+			.get(itemUid)
+			?.lines.find(({ uid }) => uid === newDefaultLineUid)?.ui,
+	).toBe("default");
 	receipt = await callFn("edit_item_lines", {
 		revision: receipt.revision,
 		operations: [

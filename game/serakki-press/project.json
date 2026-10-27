@@ -1,6 +1,6 @@
 {
 	"serakki": "0.6.1-dev.1",
-	"revision": 1793063604469,
+	"revision": 1793107491733,
 	"version": {
 		"major": 1,
 		"minor": 0
@@ -8795,6 +8795,7 @@
 				"maxQueueSize": 1,
 				"lines": [
 					{
+						"ui": "default",
 						"uid": "mqgcvosooi3r25emrlsv3sdp",
 						"title": "Enter The Survey Chamber",
 						"trigger": "manual",
@@ -8861,6 +8862,7 @@
 				"maxQueueSize": 1,
 				"lines": [
 					{
+						"ui": "default",
 						"uid": "b34ff749-26db-4d9a-acfd-f51c653c2d61",
 						"title": "Catch The Altar Fire",
 						"artwork": "k02q40pegstul372ianauk03",
@@ -9284,6 +9286,7 @@
 				"maxQueueSize": 1,
 				"lines": [
 					{
+						"ui": "default",
 						"uid": "widmfjl74z43l0htkihgsxpn",
 						"title": "Remove The Orb",
 						"artwork": "qei1zf07pfpmcl4uqsxdcm5b",
@@ -9361,6 +9364,7 @@
 				"maxQueueSize": 1,
 				"lines": [
 					{
+						"ui": "default",
 						"uid": "u0agu6u6v1i501a2rct7h3mh",
 						"title": "Request Pumpkin Seeds",
 						"artwork": "hjdb3e1r0rsripz10q6y8c24",
@@ -9414,6 +9418,7 @@
 						]
 					},
 					{
+						"ui": "default",
 						"uid": "djluovv3qb6gya76ljk85z5x",
 						"title": "Borrow A Carving Spoon",
 						"artwork": "wlrgwcchulbs1pjekrxyg4ww",
@@ -9467,6 +9472,7 @@
 						]
 					},
 					{
+						"ui": "default",
 						"uid": "ql5jldaynydyyjn24ewz9zrt",
 						"title": "Borrow An Everlasting Candle",
 						"artwork": "gajb9e08yyk7njw0n1luk4c0",
@@ -9567,6 +9573,7 @@
 				"maxQueueSize": 1,
 				"lines": [
 					{
+						"ui": "default",
 						"uid": "bmzamgoumcqfsz2zajy9tk84",
 						"title": "Hop To Reception",
 						"artwork": "gymd7251icuk7b7ujg80tavl",
@@ -9652,6 +9659,7 @@
 				"maxQueueSize": 1,
 				"lines": [
 					{
+						"ui": "default",
 						"uid": "l3rp8n6uyviprbto3qr1u5ze",
 						"title": "Corruption",
 						"description": "You deserve it",
@@ -10176,6 +10184,7 @@
 				"maxQueueSize": 1,
 				"lines": [
 					{
+						"ui": "default",
 						"uid": "jteycdxgu6c70k07tmc707pe",
 						"title": "Drift",
 						"artwork": "gymd7251icuk7b7ujg80tavl",
@@ -10208,6 +10217,7 @@
 						"rules": []
 					},
 					{
+						"ui": "default",
 						"uid": "l3f6h2x0e8n4k5c7b2c2tb1d",
 						"title": "Hop",
 						"artwork": "gymd7251icuk7b7ujg80tavl",
@@ -10302,6 +10312,7 @@
 				"maxQueueSize": 1,
 				"lines": [
 					{
+						"ui": "default",
 						"uid": "npbfn8aoasrwko9k7xwf7kba",
 						"title": "Fall Asleep In The Cradle",
 						"trigger": "clock-interval",
@@ -10391,6 +10402,7 @@
 				"maxQueueSize": 1,
 				"lines": [
 					{
+						"ui": "default",
 						"uid": "wfpcq0uyh8jtvrmw629hajq0",
 						"title": "Return To The Vestibule",
 						"artwork": "nkgjr0h227p3kkwxprk6odzx",
@@ -10595,6 +10607,7 @@
 				"maxQueueSize": 1,
 				"lines": [
 					{
+						"ui": "default",
 						"uid": "egkz0u8le9xwbyrsj6id8ztb",
 						"title": "Close The Valve",
 						"artwork": "bs72tumoq7qyxe1q09pikw5h",
@@ -11176,6 +11189,7 @@
 				"maxQueueSize": 1,
 				"lines": [
 					{
+						"ui": "default",
 						"uid": "gxpyyie48kw9flqmeyz83q9d",
 						"title": "Drift",
 						"artwork": "gymd7251icuk7b7ujg80tavl",
@@ -11208,6 +11222,7 @@
 						"rules": []
 					},
 					{
+						"ui": "default",
 						"uid": "or4sjiay8oppp3dez4bpixkq",
 						"title": "Hop",
 						"artwork": "gymd7251icuk7b7ujg80tavl",
@@ -11288,6 +11303,7 @@
 				"maxQueueSize": 1,
 				"lines": [
 					{
+						"ui": "default",
 						"uid": "abt29z2586ehm6jx15bjr9na",
 						"title": "Out Of The Armour",
 						"trigger": "clock-interval",
@@ -11565,6 +11581,7 @@
 						]
 					},
 					{
+						"ui": "default",
 						"uid": "bhacziq0epp177dt4pzy3k8h",
 						"title": "Stop Pointing At The Gargoyle",
 						"trigger": "clock-interval",
@@ -11632,6 +11649,7 @@
 						]
 					},
 					{
+						"ui": "default",
 						"uid": "x6fsqcv89wag121jg2r129wm",
 						"title": "Enjoy The Borrowed Armour",
 						"trigger": "clock-interval",
@@ -11733,6 +11751,7 @@
 				"maxQueueSize": 1,
 				"lines": [
 					{
+						"ui": "default",
 						"uid": "z6y7f0md1215wax8j7gpclte",
 						"title": "Wander",
 						"trigger": "clock-interval",
@@ -11784,6 +11803,7 @@
 				"maxQueueSize": 1,
 				"lines": [
 					{
+						"ui": "default",
 						"uid": "10402bd4-0221-41ae-92fe-dac1b47c38c1",
 						"title": "Burn Down To Ash",
 						"trigger": "clock-interval",
@@ -11877,6 +11897,7 @@
 				"maxQueueSize": 1,
 				"lines": [
 					{
+						"ui": "default",
 						"uid": "x7lbpsiogvotvbjqf1073ii4",
 						"title": "Return To The Courtyard",
 						"artwork": "uhol8dxn7c987ce3lkgcgnyk",
@@ -11908,6 +11929,7 @@
 						"rules": []
 					},
 					{
+						"ui": "default",
 						"uid": "25b06e1c-d120-423b-b1cf-4b4ff3fed198",
 						"title": "Scorched By The Altar Fire",
 						"artwork": "gy31li90dplabl5g5lmfzwmc",
@@ -11981,6 +12003,7 @@
 				"maxQueueSize": 1,
 				"lines": [
 					{
+						"ui": "default",
 						"uid": "55f2f86f-df47-49b0-8125-9ed1cbb36879",
 						"title": "Catch The Altar Fire",
 						"artwork": "gdqzm52k8ndz1nyyvs5hpzx0",
@@ -12040,6 +12063,7 @@
 				"maxQueueSize": 1,
 				"lines": [
 					{
+						"ui": "default",
 						"uid": "kyswgoxgxjsk341309kzvrij",
 						"title": "Back To The Workroom",
 						"artwork": "wn2asdc6p6up2u5bimfpmzxj",
@@ -12252,6 +12276,7 @@
 				"maxQueueSize": 1,
 				"lines": [
 					{
+						"ui": "default",
 						"uid": "kq89cwfs75owi1g4bsm4gx1s",
 						"title": "Hop With The Bouquet",
 						"trigger": "clock-interval",
@@ -12298,6 +12323,7 @@
 						]
 					},
 					{
+						"ui": "default",
 						"uid": "rfyor6wbmkxi5hazzszzdcuy",
 						"title": "Stop Laughing With Flowers",
 						"trigger": "clock-interval",
@@ -12458,6 +12484,7 @@
 				"maxQueueSize": 1,
 				"lines": [
 					{
+						"ui": "default",
 						"uid": "zdavrwze3dglcdc4ggdbqe9l",
 						"title": "Gather Stardust",
 						"trigger": "manual",
@@ -12621,6 +12648,7 @@
 				"maxQueueSize": 1,
 				"lines": [
 					{
+						"ui": "default",
 						"uid": "tszaaz8neudsfv9bibg8ocok",
 						"title": "Settle Back Into Green",
 						"artwork": "hh8fwddmeilg7m6li0vtj8q4",
@@ -12672,6 +12700,7 @@
 						"rules": []
 					},
 					{
+						"ui": "default",
 						"uid": "1de699bc-465a-466b-8cd0-41fb3ff0d2e9",
 						"title": "Catch The Altar Fire",
 						"artwork": "pbvag3402mi2fcgyaf93lvmt",
@@ -12729,6 +12758,7 @@
 				"maxQueueSize": 1,
 				"lines": [
 					{
+						"ui": "default",
 						"uid": "pzfmty9men2zqoxjkqyep125",
 						"title": "Shake Out Socks",
 						"trigger": "manual",
@@ -12843,6 +12873,7 @@
 				"maxQueueSize": 1,
 				"lines": [
 					{
+						"ui": "default",
 						"uid": "vf1zawn6k4l6nzivgmohsf0c",
 						"title": "Finish Yellow Paint",
 						"trigger": "item-termination",
@@ -13045,6 +13076,7 @@
 				"maxQueueSize": 1,
 				"lines": [
 					{
+						"ui": "default",
 						"uid": "wn3zuryxsl0ugghm7ztrkstn",
 						"title": "Toddle Around",
 						"artwork": "w1fx5hilzvhz1wd9lowu1uiy",
@@ -13076,6 +13108,7 @@
 						"rules": []
 					},
 					{
+						"ui": "default",
 						"uid": "34a6832e3eb131309f8b1811",
 						"title": "Enjoy the Garden",
 						"artwork": "w1fx5hilzvhz1wd9lowu1uiy",
@@ -13089,6 +13122,7 @@
 						"rules": []
 					},
 					{
+						"ui": "default",
 						"uid": "ej9jhyx63r9scglhie8y0nhs",
 						"title": "Curl Back Into Stone",
 						"artwork": "q1ncsamk7c1hk01n4n4r6a95",
@@ -13140,6 +13174,7 @@
 						"rules": []
 					},
 					{
+						"ui": "default",
 						"uid": "5cb50f59-e84e-4aee-988e-3d8d5da30554",
 						"title": "Catch The Altar Fire",
 						"artwork": "jfnaiw6sh5bsbz8gh72nlzpv",
@@ -13248,6 +13283,7 @@
 				"maxQueueSize": 1,
 				"lines": [
 					{
+						"ui": "default",
 						"uid": "na2kzh2thpxpe6d0fwvpafni",
 						"title": "Copyists' Workroom",
 						"artwork": "wn2asdc6p6up2u5bimfpmzxj",
@@ -13279,6 +13315,7 @@
 						"rules": []
 					},
 					{
+						"ui": "default",
 						"uid": "r9h4zufzrhvqtalr9acz1qov",
 						"title": "Slide Closed In Place",
 						"trigger": "item-termination",
@@ -13371,6 +13408,7 @@
 				"maxQueueSize": 1,
 				"lines": [
 					{
+						"ui": "default",
 						"uid": "394b82f5-504d-49e5-a634-84fea0e1c048",
 						"title": "Lose All Composure",
 						"trigger": "clock-interval",
@@ -13467,6 +13505,7 @@
 						]
 					},
 					{
+						"ui": "default",
 						"uid": "nb1qr6tz0d0s16sqpynqwqdv",
 						"title": "High Five!",
 						"trigger": "clock-interval",
@@ -13532,6 +13571,7 @@
 						"rules": []
 					},
 					{
+						"ui": "default",
 						"uid": "rjs97zoy4n3n5z5e7810huj4",
 						"title": "High Five!",
 						"trigger": "clock-interval",
@@ -13597,6 +13637,7 @@
 						"rules": []
 					},
 					{
+						"ui": "default",
 						"uid": "a7xusrtx4rbdl4f16vj44dkl",
 						"title": "Shield The Visor",
 						"trigger": "clock-interval",
@@ -13663,6 +13704,7 @@
 						]
 					},
 					{
+						"ui": "default",
 						"uid": "nipc30jptjh8lb9s7w6wtq06",
 						"title": "High Five!",
 						"trigger": "clock-interval",
@@ -13813,6 +13855,7 @@
 				"maxQueueSize": 1,
 				"lines": [
 					{
+						"ui": "default",
 						"uid": "vnmrxx3m6ocn4ckh2oxd95q3",
 						"title": "Float On Again",
 						"trigger": "clock-interval",
@@ -13916,6 +13959,7 @@
 						"rules": []
 					},
 					{
+						"ui": "default",
 						"uid": "s2x5l7cr8rv0ph2fw8sxxopd",
 						"title": "Ask For The Nursery Key",
 						"artwork": "gymd7251icuk7b7ujg80tavl",
@@ -14019,6 +14063,7 @@
 				"maxQueueSize": 1,
 				"lines": [
 					{
+						"ui": "default",
 						"uid": "spjdwar6cb4bo9zsi46x1ldg",
 						"title": "Enter The Heart Chamber",
 						"artwork": "nl91nri8x85hn1nxz7z2mgwe",
@@ -14126,6 +14171,7 @@
 				"maxQueueSize": 1,
 				"lines": [
 					{
+						"ui": "default",
 						"uid": "arnan9valwcs7widse1jmexx",
 						"title": "Remove The Orb",
 						"artwork": "vxc52dl2gx85uq7r0j7ytt2z",
@@ -14208,6 +14254,7 @@
 				"maxQueueSize": 1,
 				"lines": [
 					{
+						"ui": "default",
 						"uid": "o2qp2bbkbvtiazcwt56ecacw",
 						"title": "Shake Out Socks",
 						"trigger": "manual",
@@ -14300,6 +14347,7 @@
 				"maxQueueSize": 1,
 				"lines": [
 					{
+						"ui": "default",
 						"uid": "aeqfc7s3crixsvjtm5y86m38",
 						"title": "Follow The Living Roots",
 						"artwork": "uhol8dxn7c987ce3lkgcgnyk",
@@ -14381,6 +14429,7 @@
 				"maxQueueSize": 1,
 				"lines": [
 					{
+						"ui": "default",
 						"uid": "k7k205oi41eu58euiwtefttd",
 						"title": "Slide Open In Place",
 						"trigger": "item-termination",
@@ -14547,6 +14596,7 @@
 				"maxQueueSize": 1,
 				"lines": [
 					{
+						"ui": "default",
 						"uid": "d19ldt8s7zkphnq1hb069frg",
 						"title": "Tuck In The Royal Spirit",
 						"artwork": "gymd7251icuk7b7ujg80tavl",
@@ -14686,6 +14736,7 @@
 				"maxQueueSize": 1,
 				"lines": [
 					{
+						"ui": "default",
 						"uid": "0e20cd0d-294c-4eff-a6ed-cc3f5820ed2b",
 						"title": "Burn Down To Ash",
 						"trigger": "clock-interval",
@@ -14764,6 +14815,7 @@
 				"maxQueueSize": 1,
 				"lines": [
 					{
+						"ui": "default",
 						"uid": "izihz76nfdupjcfx52zjzt6q",
 						"title": "Lift The Feather",
 						"trigger": "manual",
@@ -15066,6 +15118,7 @@
 				"maxQueueSize": 1,
 				"lines": [
 					{
+						"ui": "default",
 						"uid": "ezjephybiajqifa8e9r933cp",
 						"title": "Offer The Flowers",
 						"trigger": "clock-interval",
@@ -15212,6 +15265,7 @@
 						]
 					},
 					{
+						"ui": "default",
 						"uid": "vfeowu1zaba3y5bgnb5jyd5d",
 						"title": "Offer The Flowers",
 						"trigger": "clock-interval",
@@ -15358,6 +15412,7 @@
 						]
 					},
 					{
+						"ui": "default",
 						"uid": "wpyldre2l10f1rfpllzk6im4",
 						"title": "En Garde, Florist!",
 						"trigger": "clock-interval",
@@ -15504,6 +15559,7 @@
 						]
 					},
 					{
+						"ui": "default",
 						"uid": "xci4pudl23au7y6jwx89uk4t",
 						"title": "En Garde, Florist!",
 						"trigger": "clock-interval",
@@ -15650,6 +15706,7 @@
 						]
 					},
 					{
+						"ui": "default",
 						"uid": "pvyn5sc1mpm3w4rdj78yjos3",
 						"title": "En Garde, Florist!",
 						"trigger": "clock-interval",
@@ -15796,6 +15853,7 @@
 						]
 					},
 					{
+						"ui": "default",
 						"uid": "ic01n7notrhk7t2rmnu06ayn",
 						"title": "En Garde, Florist!",
 						"trigger": "clock-interval",
@@ -15942,6 +16000,7 @@
 						]
 					},
 					{
+						"ui": "default",
 						"uid": "q7tzj2kf0h83ijq6e3j5e49x",
 						"title": "Offer The Flowers",
 						"trigger": "clock-interval",
@@ -16088,6 +16147,7 @@
 						]
 					},
 					{
+						"ui": "default",
 						"uid": "hfrpwwwnceugz8vstskl1lba",
 						"title": "Too Bright For Flowers",
 						"trigger": "clock-interval",
@@ -16164,6 +16224,7 @@
 						]
 					},
 					{
+						"ui": "default",
 						"uid": "dh7ok5st38j50dqm5ygghv1e",
 						"title": "Keep The Bouquet And Stop Laughing",
 						"trigger": "clock-interval",
@@ -16409,6 +16470,7 @@
 				"maxQueueSize": 1,
 				"lines": [
 					{
+						"ui": "default",
 						"uid": "opdaiygl2ghgfu9fu5g5bfff",
 						"title": "Ask For The Nursery Key",
 						"artwork": "gymd7251icuk7b7ujg80tavl",
@@ -16487,6 +16549,7 @@
 						]
 					},
 					{
+						"ui": "default",
 						"uid": "hcporterdrift1791303490573",
 						"title": "Haunt The Vestibule",
 						"artwork": "gymd7251icuk7b7ujg80tavl",
@@ -16534,6 +16597,7 @@
 						]
 					},
 					{
+						"ui": "default",
 						"uid": "yj78tmnqe8ohqedpeajymml1",
 						"title": "Laugh At The Gargoyle Here",
 						"description": "The porter owns this reaction at his own origin. Mirrors the laughing state’s conditional return; the separate four-second wandering interval is preserved.",
@@ -16589,6 +16653,7 @@
 				"maxQueueSize": 1,
 				"lines": [
 					{
+						"ui": "default",
 						"uid": "bxvh7qqo9px3ses32s7hmr6p",
 						"title": "Check Today's Special",
 						"trigger": "manual",
@@ -16667,6 +16732,7 @@
 				"maxQueueSize": 1,
 				"lines": [
 					{
+						"ui": "default",
 						"uid": "x5uyry4989qsfd1k5u7n5uce",
 						"title": "Wander Around",
 						"artwork": "tnvwop4lyorwiysoqcuo3mp2",
@@ -16698,6 +16764,7 @@
 						"rules": []
 					},
 					{
+						"ui": "default",
 						"uid": "moiiu6x8cinv3n660ebdn24o",
 						"title": "Admire The Embers",
 						"artwork": "tnvwop4lyorwiysoqcuo3mp2",
@@ -16730,6 +16797,7 @@
 				"maxQueueSize": 1,
 				"lines": [
 					{
+						"ui": "default",
 						"uid": "uclr3e0ew3a16u0j5r8esgjs",
 						"title": "Detonate The Charge",
 						"trigger": "manual",
@@ -16825,6 +16893,7 @@
 				"maxQueueSize": 1,
 				"lines": [
 					{
+						"ui": "default",
 						"uid": "zxweqiuj75fmbtuofjr0ctri",
 						"title": "Enter",
 						"artwork": "hk4e8ywhk9rw8xfza8wgc78x",
@@ -16900,6 +16969,7 @@
 				"maxQueueSize": 1,
 				"lines": [
 					{
+						"ui": "default",
 						"uid": "iqrax7wcpm34he57x77rrpk6",
 						"title": "Prepare Red Pigment Jar",
 						"artwork": "chomc021ag0iyg6q7l3kuag5",
@@ -16953,6 +17023,7 @@
 						"rules": []
 					},
 					{
+						"ui": "default",
 						"uid": "kytmkz2a6eh0udkj8fj13yd3",
 						"title": "Prepare Green Pigment Jar",
 						"artwork": "wvnef23gz4hle2st2osh7cts",
@@ -17006,6 +17077,7 @@
 						"rules": []
 					},
 					{
+						"ui": "default",
 						"uid": "v9eaaoi6f5clwcwn9dror0xv",
 						"title": "Prepare Blue Pigment Jar",
 						"artwork": "gwglbzpzzswa3yvkbqw5fkuo",
@@ -17096,6 +17168,7 @@
 				"maxQueueSize": 1,
 				"lines": [
 					{
+						"ui": "default",
 						"uid": "x5h29eeh0kat9zae4boil281",
 						"title": "Return To The Ritual Garden",
 						"artwork": "gy31li90dplabl5g5lmfzwmc",
@@ -17924,6 +17997,7 @@
 				"maxQueueSize": 1,
 				"lines": [
 					{
+						"ui": "default",
 						"uid": "mb2vwi3obmdl1w05b1lp1gq7",
 						"title": "Shift The Starlight",
 						"trigger": "clock-interval",
@@ -17974,6 +18048,7 @@
 						"rules": []
 					},
 					{
+						"ui": "default",
 						"uid": "hi3xyngkif2pbtv22ktpkk60",
 						"title": "Hold The Starlight",
 						"trigger": "clock-interval",
@@ -17986,6 +18061,7 @@
 						"rules": []
 					},
 					{
+						"ui": "default",
 						"uid": "aeru3iyt35ewvaygwkph8sr1",
 						"title": "Shift The Starlight",
 						"trigger": "clock-interval",
@@ -18081,6 +18157,7 @@
 				"maxQueueSize": 1,
 				"lines": [
 					{
+						"ui": "default",
 						"uid": "yjeb6zqhf6ma2t07pjrwxfpu",
 						"title": "The Candles Burn Out",
 						"artwork": "vhf547ewrydibwf5usn5viva",
@@ -18220,6 +18297,7 @@
 				"maxQueueSize": 1,
 				"lines": [
 					{
+						"ui": "default",
 						"uid": "309232eb-00cc-42c9-b21e-2babe8476698",
 						"title": "Scorched By The Altar Fire",
 						"artwork": "l7srn5uqgkxxf4ju7dgfwqbp",
@@ -18367,6 +18445,7 @@
 				"maxQueueSize": 1,
 				"lines": [
 					{
+						"ui": "default",
 						"uid": "t9pg38qhmr1vruqsgwinuuo3",
 						"title": "Finish Purple Paint",
 						"trigger": "item-termination",
@@ -18493,6 +18572,7 @@
 				"maxQueueSize": 1,
 				"lines": [
 					{
+						"ui": "default",
 						"uid": "hm3lzcnmy9bhpc6q2kz995qn",
 						"title": "Open The Valve",
 						"artwork": "p7y3sryjo0oh8ta4x3f981in",
@@ -18624,6 +18704,7 @@
 				"maxQueueSize": 1,
 				"lines": [
 					{
+						"ui": "default",
 						"uid": "b2vdq1e80hmf24n0xczaud51",
 						"title": "Go Through",
 						"trigger": "manual",
@@ -18803,6 +18884,7 @@
 				"maxQueueSize": 1,
 				"lines": [
 					{
+						"ui": "default",
 						"uid": "arhjmx6ftvzxrb0ql8l7smdp",
 						"title": "Remove The Lens",
 						"trigger": "manual",
@@ -18883,6 +18965,7 @@
 				"maxQueueSize": 1,
 				"lines": [
 					{
+						"ui": "default",
 						"uid": "qas3ohyfpne0qcjun8nbzz20",
 						"title": "Jump Off",
 						"trigger": "item-termination",
@@ -19049,6 +19132,7 @@
 				"maxQueueSize": 1,
 				"lines": [
 					{
+						"ui": "default",
 						"uid": "kmot00mb82qjah1s9gqlvcgy",
 						"title": "A Peaceful Night",
 						"trigger": "clock-interval",
@@ -19180,6 +19264,7 @@
 						]
 					},
 					{
+						"ui": "default",
 						"uid": "tuh1acwca7pczjlersikiu0v",
 						"title": "Wake To The Nightlight",
 						"trigger": "item-termination",
@@ -19398,6 +19483,7 @@
 				"maxQueueSize": 1,
 				"lines": [
 					{
+						"ui": "default",
 						"uid": "1588b282-d385-4f40-a962-b07c785b133b",
 						"title": "Stop Laughing",
 						"trigger": "item-termination",
@@ -19434,6 +19520,7 @@
 						"rules": []
 					},
 					{
+						"ui": "default",
 						"uid": "g7xdibw9vwmknepyp0gkpg0v",
 						"title": "Haunt The Vestibule",
 						"artwork": "gymd7251icuk7b7ujg80tavl",
@@ -19514,6 +19601,7 @@
 				"maxQueueSize": 1,
 				"lines": [
 					{
+						"ui": "default",
 						"uid": "chry5vvgqohle9j7d5kc4j63",
 						"title": "Unlock The Survey Archive",
 						"artwork": "h7mrxmr8psvnaok29fwqao9e",
@@ -19660,6 +19748,7 @@
 				"maxQueueSize": 1,
 				"lines": [
 					{
+						"ui": "default",
 						"uid": "an3tna646y7u2e8yvt04lmwm",
 						"title": "Return To The Clearing",
 						"artwork": "hk4e8ywhk9rw8xfza8wgc78x",
@@ -19712,6 +19801,7 @@
 				"maxQueueSize": 1,
 				"lines": [
 					{
+						"ui": "default",
 						"uid": "h43uolsw3b23x7tdle9q6v89",
 						"title": "Fall Into Shadow",
 						"trigger": "clock-interval",
@@ -19808,6 +19898,7 @@
 						]
 					},
 					{
+						"ui": "default",
 						"uid": "m81dys213zskx183jl5o7che",
 						"title": "Bring The Cart Into Lamplight",
 						"trigger": "clock-interval",
@@ -19912,6 +20003,7 @@
 						]
 					},
 					{
+						"ui": "default",
 						"uid": "q28n2iqahy88ka3ehukzf33o",
 						"title": "Bring The Cart Out Of The Dark",
 						"trigger": "clock-interval",
@@ -20049,6 +20141,7 @@
 				"maxQueueSize": 1,
 				"lines": [
 					{
+						"ui": "default",
 						"uid": "rrm7v1syr4t3psr6wrvdojgv",
 						"title": "Finish Cyan Paint",
 						"trigger": "item-termination",
@@ -20146,6 +20239,7 @@
 				"maxQueueSize": 1,
 				"lines": [
 					{
+						"ui": "default",
 						"uid": "zopb82y4m16cvbxxqasf8h5t",
 						"title": "Lower The Gauntlet",
 						"trigger": "clock-interval",
@@ -20266,6 +20360,7 @@
 						]
 					},
 					{
+						"ui": "default",
 						"uid": "mz7fvzr65iq3019kygk3uagd",
 						"title": "High Five!",
 						"trigger": "clock-interval",
@@ -20359,6 +20454,7 @@
 						]
 					},
 					{
+						"ui": "default",
 						"uid": "tp8b7o7ywqvlh3ev8nx27qv0",
 						"title": "High Five!",
 						"trigger": "clock-interval",
@@ -20452,6 +20548,7 @@
 						]
 					},
 					{
+						"ui": "default",
 						"uid": "xhtlxw1xsxr48nbv9y4anbry",
 						"title": "High Five!",
 						"trigger": "clock-interval",
@@ -21029,6 +21126,7 @@
 				"maxQueueSize": 1,
 				"lines": [
 					{
+						"ui": "default",
 						"uid": "cviqufanmm2hev0epvj4h9pj",
 						"title": "Drift",
 						"artwork": "gymd7251icuk7b7ujg80tavl",
@@ -21061,6 +21159,7 @@
 						"rules": []
 					},
 					{
+						"ui": "default",
 						"uid": "ah8hiruxrppgpcenjqhbd2go",
 						"title": "Hop",
 						"artwork": "gymd7251icuk7b7ujg80tavl",
@@ -21114,6 +21213,7 @@
 				"maxQueueSize": 1,
 				"lines": [
 					{
+						"ui": "default",
 						"uid": "aaa424df-344c-48a3-a6a7-de05cd2c92b5",
 						"title": "Burn Down To Ash",
 						"trigger": "clock-interval",
@@ -21200,6 +21300,7 @@
 				"maxQueueSize": 1,
 				"lines": [
 					{
+						"ui": "default",
 						"uid": "nb2t344kojjxmeiflid53i9f",
 						"title": "Back To The Reading Hall",
 						"artwork": "wn2asdc6p6up2u5bimfpmzxj",
@@ -21253,6 +21354,7 @@
 				"maxQueueSize": 1,
 				"lines": [
 					{
+						"ui": "default",
 						"uid": "pjgfwnt44o0v7lgcrv6kyygo",
 						"title": "Return To The Courtyard",
 						"artwork": "gy31li90dplabl5g5lmfzwmc",
@@ -21305,6 +21407,7 @@
 				"maxQueueSize": 1,
 				"lines": [
 					{
+						"ui": "default",
 						"uid": "50b3af90-743e-4a58-8393-0387d01e153c",
 						"title": "Burn Down To Ash",
 						"trigger": "clock-interval",
@@ -21374,6 +21477,7 @@
 				"maxQueueSize": 1,
 				"lines": [
 					{
+						"ui": "default",
 						"uid": "uebsw7w2ik9hacgkdklhhg8b",
 						"title": "Build Chromatic Scriptorium",
 						"artwork": "g581xbcvpj43gwti12gelt6n",
@@ -21497,6 +21601,7 @@
 				"maxQueueSize": 1,
 				"lines": [
 					{
+						"ui": "default",
 						"uid": "nozo6lwx9idt1ygdg15ickqj",
 						"title": "Settle Back Into Green",
 						"artwork": "h3kmy30erxxscy325dkq996c",
@@ -21548,6 +21653,7 @@
 						"rules": []
 					},
 					{
+						"ui": "default",
 						"uid": "80fe9775-c842-4219-a71e-a16ca05db0bf",
 						"title": "Catch The Altar Fire",
 						"artwork": "zltxdgzt8mrpmazhljymgujg",
@@ -21742,6 +21848,7 @@
 				"maxQueueSize": 1,
 				"lines": [
 					{
+						"ui": "default",
 						"uid": "gnngd1fpoj6bq69rwehrk4wz",
 						"title": "Return To The Workshop",
 						"artwork": "hk4e8ywhk9rw8xfza8wgc78x",
@@ -21821,6 +21928,7 @@
 				"maxQueueSize": 1,
 				"lines": [
 					{
+						"ui": "default",
 						"uid": "o8csf56xdilw63shzvzk9xit",
 						"title": "Hop Around",
 						"trigger": "clock-interval",
@@ -21883,6 +21991,7 @@
 						"rules": []
 					},
 					{
+						"ui": "default",
 						"uid": "i5ygmut1klkwkt7sskue177m",
 						"title": "Throw Stone",
 						"trigger": "item-termination",
@@ -21964,6 +22073,7 @@
 				"maxQueueSize": 1,
 				"lines": [
 					{
+						"ui": "default",
 						"uid": "p40smzdez7tszzt12edode4n",
 						"title": "Become An Ember Imp",
 						"artwork": "tnvwop4lyorwiysoqcuo3mp2",
@@ -22255,6 +22365,7 @@
 				"maxQueueSize": 1,
 				"lines": [
 					{
+						"ui": "default",
 						"uid": "spo83jh2h5watxerix7l7kcl",
 						"title": "Pour Out Blue Pigment",
 						"artwork": "y8q23w3soziv9roec8v7ptcp",
@@ -22512,6 +22623,7 @@
 				"maxQueueSize": 1,
 				"lines": [
 					{
+						"ui": "default",
 						"uid": "b4j13vm6053m5bhlt4zv1407",
 						"title": "Look For A Shower",
 						"artwork": "lbexvgrr69vd3sc7rxhpymn2",
@@ -22543,6 +22655,7 @@
 						"rules": []
 					},
 					{
+						"ui": "default",
 						"uid": "upaivroisu5ze7alhkjedmyg",
 						"title": "Glare At The Mess",
 						"artwork": "lbexvgrr69vd3sc7rxhpymn2",
@@ -22556,6 +22669,7 @@
 						"rules": []
 					},
 					{
+						"ui": "default",
 						"uid": "nxqko5mapi05af8nexkcdt68",
 						"title": "Catch The Altar Fire",
 						"artwork": "jfnaiw6sh5bsbz8gh72nlzpv",
@@ -22692,6 +22806,7 @@
 				"maxQueueSize": 1,
 				"lines": [
 					{
+						"ui": "default",
 						"uid": "hfhutp7eoanv5dl4x60f485r",
 						"title": "Pour Out Purple Pigment",
 						"artwork": "zj4a7nteml49si8nc4cul1ga",
@@ -22824,6 +22939,7 @@
 				"maxQueueSize": 1,
 				"lines": [
 					{
+						"ui": "default",
 						"uid": "0114ee53-c53d-40fe-a652-80ca8f805a69",
 						"title": "Catch The Altar Fire",
 						"artwork": "z9hzfxs1lmxsr0gwm42hlj4k",
@@ -22861,6 +22977,7 @@
 						"rules": []
 					},
 					{
+						"ui": "default",
 						"uid": "d36eoj0z7lwp39sfy3z5doo3",
 						"title": "Wake Up And Explore",
 						"artwork": "lt0mavhmy1vlqwdtshd9vcl8",
@@ -22928,6 +23045,7 @@
 						]
 					},
 					{
+						"ui": "default",
 						"uid": "x7ih0wydtans4mcadogypwr1",
 						"title": "Keep Snoozing",
 						"artwork": "jfn6sqmlbo7ouq75ssk49eh1",
@@ -23284,6 +23402,7 @@
 				"maxQueueSize": 1,
 				"lines": [
 					{
+						"ui": "default",
 						"uid": "bjniv3k333nlfadx2jkdzpe0",
 						"title": "Fill A Bucket",
 						"artwork": "lj7knamqqwab4z345sz9dbjl",
@@ -23376,6 +23495,7 @@
 				"maxQueueSize": 1,
 				"lines": [
 					{
+						"ui": "default",
 						"uid": "sy7godv7tz9e6esv25j699o6",
 						"title": "Return Outside",
 						"artwork": "ptmlszumvi6k7fsgfosvnb07",
@@ -23435,6 +23555,7 @@
 				"maxQueueSize": 1,
 				"lines": [
 					{
+						"ui": "default",
 						"uid": "42460d8a4f591b1d7bf305da",
 						"title": "Borrow The Sun",
 						"trigger": "manual",
@@ -23510,6 +23631,7 @@
 				"maxQueueSize": 1,
 				"lines": [
 					{
+						"ui": "default",
 						"uid": "rdkgy6dzm1k96m7d75mhssn9",
 						"title": "Draw Chromatic Scriptorium Blueprint",
 						"artwork": "g581xbcvpj43gwti12gelt6n",
@@ -23594,6 +23716,7 @@
 						]
 					},
 					{
+						"ui": "default",
 						"uid": "mnakg8rhupqywywj93bpd6n4",
 						"title": "Build Archaeologist",
 						"artwork": "hcrrrq8dh7gmtfcya6z35j00",
@@ -23886,6 +24009,7 @@
 				"maxQueueSize": 1,
 				"lines": [
 					{
+						"ui": "default",
 						"uid": "etfabcl4qv81v2ywohpn69xy",
 						"title": "Return To The Waiting Room",
 						"artwork": "a6p5c0wnfflze3aobaqib7zg",
@@ -23952,6 +24076,7 @@
 				"maxQueueSize": 1,
 				"lines": [
 					{
+						"ui": "default",
 						"uid": "w82czfk0wyx5h0cimv44c1m7",
 						"title": "Set Switch To On",
 						"description": "The switch still clicks, but the future lamp stays dark.",
@@ -24491,6 +24616,7 @@
 				"maxQueueSize": 1,
 				"lines": [
 					{
+						"ui": "default",
 						"uid": "c6nevwyc99n9u011hj2i43zb",
 						"title": "Drift",
 						"artwork": "gymd7251icuk7b7ujg80tavl",
@@ -24523,6 +24649,7 @@
 						"rules": []
 					},
 					{
+						"ui": "default",
 						"uid": "o0jxgdgrqepxquu7c8igdglz",
 						"title": "Hop",
 						"artwork": "gymd7251icuk7b7ujg80tavl",
@@ -24866,6 +24993,7 @@
 				"maxQueueSize": 1,
 				"lines": [
 					{
+						"ui": "default",
 						"uid": "sposm8nxbrkjbevmu15zi50i",
 						"title": "Pour Out Green Pigment",
 						"artwork": "lo6j2knoakzl8t2rznafzbv8",
@@ -25026,6 +25154,7 @@
 				"maxQueueSize": 1,
 				"lines": [
 					{
+						"ui": "default",
 						"uid": "gx6fqazs7hhvt65vujuooqt4",
 						"title": "Fresh And Ready To Hop",
 						"artwork": "lt0mavhmy1vlqwdtshd9vcl8",
@@ -25077,6 +25206,7 @@
 						"rules": []
 					},
 					{
+						"ui": "default",
 						"uid": "uzgnqf57jg8a0m4a3yuao484",
 						"title": "Catch The Altar Fire",
 						"artwork": "yqgkyv72emo1ytwufkezviom",
@@ -25156,6 +25286,7 @@
 				"maxQueueSize": 1,
 				"lines": [
 					{
+						"ui": "default",
 						"uid": "b0c9bdc0-6b9e-40a9-8d94-a885c641e327",
 						"title": "Catch The Altar Fire",
 						"artwork": "wygn2zcoopqq7lj69pkebad7",
@@ -25193,6 +25324,7 @@
 						"rules": []
 					},
 					{
+						"ui": "default",
 						"uid": "chxjd0dmlro7dbnfzfoa7020",
 						"title": "Wake Up And Explore",
 						"artwork": "epwy4gu6050ervu0n1e0cdwq",
@@ -25260,6 +25392,7 @@
 						]
 					},
 					{
+						"ui": "default",
 						"uid": "q9gwia21zjj0yrp6xk1s27zp",
 						"title": "Keep Snoozing",
 						"artwork": "web5xinvipx3w3wqm92291w8",
@@ -25295,6 +25428,7 @@
 				"maxQueueSize": 1,
 				"lines": [
 					{
+						"ui": "default",
 						"uid": "wtptwmaqtinyvbvw2k8gj8uq",
 						"title": "Keep Her Place",
 						"artwork": "ahmzha5nsm1g4pdku87yz8d6",
@@ -25376,6 +25510,7 @@
 						]
 					},
 					{
+						"ui": "default",
 						"uid": "fne6a25g1y99bpxb1omqj1in",
 						"title": "Remember Her Elsewhere",
 						"artwork": "ahmzha5nsm1g4pdku87yz8d6",
@@ -25643,6 +25778,7 @@
 				"maxQueueSize": 1,
 				"lines": [
 					{
+						"ui": "default",
 						"uid": "gwpjvo7jp1yxyjai4qxz5n1h",
 						"title": "Pour Out Red Pigment",
 						"artwork": "sxbtaljs01cfqwsu24f4rh0u",
@@ -25746,6 +25882,7 @@
 				"maxQueueSize": 1,
 				"lines": [
 					{
+						"ui": "default",
 						"uid": "i6p821xknkmjrv47c0y8x2uf",
 						"title": "Remove The Orb",
 						"artwork": "b0h2xgxiefei8uogxqcbbdwy",
@@ -25850,6 +25987,7 @@
 				"maxQueueSize": 1,
 				"lines": [
 					{
+						"ui": "default",
 						"uid": "ec1ca032aab6bcc3048d8143",
 						"title": "Take The Lantern",
 						"trigger": "manual",
@@ -25930,6 +26068,7 @@
 				"maxQueueSize": 1,
 				"lines": [
 					{
+						"ui": "default",
 						"uid": "om0dxp2h6be4rogkxvqqrbym",
 						"title": "Shake Out Socks",
 						"trigger": "manual",
@@ -26011,6 +26150,7 @@
 				"maxQueueSize": 1,
 				"lines": [
 					{
+						"ui": "default",
 						"uid": "v4lqlmuca7urrb8b73b8lhx9",
 						"title": "Become An Ember Imp",
 						"artwork": "tnvwop4lyorwiysoqcuo3mp2",
@@ -26119,6 +26259,7 @@
 				"maxQueueSize": 1,
 				"lines": [
 					{
+						"ui": "default",
 						"uid": "nmjtxy38tuvq7vswfbfpzffl",
 						"title": "Float On Again",
 						"trigger": "clock-interval",
@@ -26250,6 +26391,7 @@
 				"maxQueueSize": 1,
 				"lines": [
 					{
+						"ui": "default",
 						"uid": "shxnj9yyn8ujoceiagehyyzi",
 						"title": "Turn To The Past",
 						"artwork": "nq8rmcrkkx6loze0j7q6rhqs",
@@ -26661,6 +26803,7 @@
 						]
 					},
 					{
+						"ui": "default",
 						"uid": "zzxx7tuvvnzcteu3ef3hxoxg",
 						"title": "Turn To The Present",
 						"artwork": "hzekzt2826zsr8hfy2ramix5",
@@ -27072,6 +27215,7 @@
 						]
 					},
 					{
+						"ui": "default",
 						"uid": "p5zuqa773butv2mzvmbwbhqv",
 						"title": "Turn To The Past",
 						"artwork": "nq8rmcrkkx6loze0j7q6rhqs",
@@ -27483,6 +27627,7 @@
 						]
 					},
 					{
+						"ui": "default",
 						"uid": "vlq2hqjkdgglk12n7nhaz9zc",
 						"title": "Turn To The Present",
 						"artwork": "hzekzt2826zsr8hfy2ramix5",
@@ -27930,6 +28075,7 @@
 				"maxQueueSize": 1,
 				"lines": [
 					{
+						"ui": "default",
 						"uid": "qbq9dia0unnvjllptayetavw",
 						"title": "Let The Dust Fall",
 						"trigger": "clock-interval",
@@ -28512,6 +28658,7 @@
 				"maxQueueSize": 1,
 				"lines": [
 					{
+						"ui": "default",
 						"uid": "xcw0ll1y7299q654n47rh7c6",
 						"title": "Return To The Courtyard",
 						"artwork": "rb46zbk8exjw2r5jr2kcq2a2",
@@ -28571,6 +28718,7 @@
 				"maxQueueSize": 1,
 				"lines": [
 					{
+						"ui": "default",
 						"uid": "ywydhp4dswsepjh59wj8xrxn",
 						"title": "Turn To The Present",
 						"artwork": "hzekzt2826zsr8hfy2ramix5",
@@ -28982,6 +29130,7 @@
 						]
 					},
 					{
+						"ui": "default",
 						"uid": "aibnggluhwi1159tb2anu1zs",
 						"title": "Turn To The Future",
 						"artwork": "u6q41t6eko5hack562zahdg0",
@@ -29393,6 +29542,7 @@
 						]
 					},
 					{
+						"ui": "default",
 						"uid": "lxemxe6s9h6m76wek1pb3jei",
 						"title": "Turn To The Present",
 						"artwork": "hzekzt2826zsr8hfy2ramix5",
@@ -29804,6 +29954,7 @@
 						]
 					},
 					{
+						"ui": "default",
 						"uid": "u2pc7q42bivtz4sw6qrnrvoo",
 						"title": "Turn To The Future",
 						"artwork": "u6q41t6eko5hack562zahdg0",
@@ -30265,6 +30416,7 @@
 				"maxQueueSize": 1,
 				"lines": [
 					{
+						"ui": "default",
 						"uid": "ea5b058f-fbbe-4b83-9939-39121df1be2c",
 						"title": "Catch The Altar Fire",
 						"artwork": "ydiaeo3v71e0hh7phn6ohzpl",
@@ -30362,6 +30514,7 @@
 				"maxQueueSize": 1,
 				"lines": [
 					{
+						"ui": "default",
 						"uid": "bsdudghap8y1xf8805uedc2z",
 						"title": "Enter The Next Chamber",
 						"artwork": "qv7ymqkh041lnwc2sugn6fqo",
@@ -30408,6 +30561,7 @@
 				"maxQueueSize": 3,
 				"lines": [
 					{
+						"ui": "default",
 						"uid": "l3hx5x6ipc48ork1feqjiueb",
 						"title": "Saw Planks",
 						"artwork": "y3aew2l2wokj1ihz6nh2hohn",
@@ -30483,6 +30637,7 @@
 				"maxQueueSize": 1,
 				"lines": [
 					{
+						"ui": "default",
 						"uid": "b5wtt7d6vowwqpsmcmkbqnxd",
 						"title": "Let The Magpie Out",
 						"artwork": "it405pxlw0idc808t8jj8d20",
@@ -30545,6 +30700,7 @@
 						"rules": []
 					},
 					{
+						"ui": "default",
 						"uid": "x9x0epvltb9zhl3hgga754j8",
 						"title": "Hop Out Of The Crate",
 						"trigger": "item-termination",
@@ -30658,6 +30814,7 @@
 				"maxQueueSize": 1,
 				"lines": [
 					{
+						"ui": "default",
 						"uid": "xd29v1srnwwyzyd06j17cbjs",
 						"title": "Observe The Night Sky",
 						"trigger": "manual",
@@ -31028,6 +31185,7 @@
 				"maxQueueSize": 1,
 				"lines": [
 					{
+						"ui": "default",
 						"uid": "vypsw9wpnhrrnalsjt8phwl3",
 						"title": "Complete The Living Rite",
 						"artwork": "s48x7mq51n171wko41s9y89z",
@@ -31107,6 +31265,7 @@
 				"maxQueueSize": 1,
 				"lines": [
 					{
+						"ui": "default",
 						"uid": "k0drnr1wpaa3uw4heyiuxpkv",
 						"title": "Lift And Open The Jar",
 						"artwork": "ks9kwxlpoeic2fhiwpx2ft01",
@@ -31215,6 +31374,7 @@
 				"maxQueueSize": 1,
 				"lines": [
 					{
+						"ui": "default",
 						"uid": "2329b537-6a50-4372-a9d1-bad47fadbd4b",
 						"title": "Scorched By The Altar Fire",
 						"artwork": "ipcyrss9kzymle6kzrglgqhe",
@@ -31422,6 +31582,7 @@
 				"maxQueueSize": 1,
 				"lines": [
 					{
+						"ui": "default",
 						"uid": "swpq4b8n2dy6ajc6a94ra28w",
 						"title": "Hop Around",
 						"trigger": "clock-interval",
@@ -31484,6 +31645,7 @@
 						"rules": []
 					},
 					{
+						"ui": "default",
 						"uid": "31add2cd-e0d8-438c-8500-3bb0c636833b",
 						"title": "Ask For A Feather",
 						"description": "Ask politely. The magpie shares a feather.",
@@ -31568,6 +31730,7 @@
 				"maxQueueSize": 1,
 				"lines": [
 					{
+						"ui": "default",
 						"uid": "x1dpw090x4traff8uqk0j5lo",
 						"title": "Out Of The Armour",
 						"trigger": "clock-interval",
@@ -31846,6 +32009,7 @@
 						]
 					},
 					{
+						"ui": "default",
 						"uid": "van8bx2cg05hkyebavahoqh3",
 						"title": "Point And Laugh At The Gargoyle",
 						"trigger": "clock-interval",
@@ -31912,6 +32076,7 @@
 						]
 					},
 					{
+						"ui": "default",
 						"uid": "t7qj8wym14n3qkvrqzwm4i4q",
 						"title": "Enjoy The Borrowed Armour",
 						"trigger": "clock-interval",
@@ -31979,6 +32144,7 @@
 				"maxQueueSize": 1,
 				"lines": [
 					{
+						"ui": "default",
 						"uid": "gusrm1h3rxlvsyjtuvldpkim",
 						"title": "Climb To The Nursery",
 						"artwork": "nkgjr0h227p3kkwxprk6odzx",
@@ -32032,6 +32198,7 @@
 				"maxQueueSize": 1,
 				"lines": [
 					{
+						"ui": "default",
 						"uid": "uwn81294lu57eu5whhqemjm3",
 						"title": "Take The Servants' Stair Home",
 						"artwork": "nkgjr0h227p3kkwxprk6odzx",
@@ -32105,6 +32272,7 @@
 				"maxQueueSize": 1,
 				"lines": [
 					{
+						"ui": "default",
 						"uid": "768027e9-2731-4ddc-9ca4-de8f9bd6500c",
 						"title": "Catch The Altar Fire",
 						"artwork": "z809if833w9crsdgq8te1ehz",
@@ -32142,6 +32310,7 @@
 						"rules": []
 					},
 					{
+						"ui": "default",
 						"uid": "dc6j4g0ax9yw4uy8duskch2s",
 						"title": "Wake Up And Explore",
 						"artwork": "w1fx5hilzvhz1wd9lowu1uiy",
@@ -32209,6 +32378,7 @@
 						]
 					},
 					{
+						"ui": "default",
 						"uid": "vaq1qrfp07djbo9ewx1mircp",
 						"title": "Keep Snoozing",
 						"artwork": "q1ncsamk7c1hk01n4n4r6a95",
@@ -32626,6 +32796,7 @@
 				"maxQueueSize": 1,
 				"lines": [
 					{
+						"ui": "default",
 						"uid": "zypqsf3kfp0k9lwxkq9u694t",
 						"title": "Hop With The Bouquet",
 						"trigger": "clock-interval",
@@ -32672,6 +32843,7 @@
 						]
 					},
 					{
+						"ui": "default",
 						"uid": "lhxw7gefqqyvbcr1acnxzggb",
 						"title": "Stop Laughing With Flowers",
 						"trigger": "clock-interval",
@@ -32738,6 +32910,7 @@
 						]
 					},
 					{
+						"ui": "default",
 						"uid": "ad5nvobg5cn6bqez2fm90z0o",
 						"title": "Ask For The Nursery Key",
 						"artwork": "n84rtnowwb52y1u6xshiy3uk",
@@ -32858,6 +33031,7 @@
 				"maxQueueSize": 1,
 				"lines": [
 					{
+						"ui": "default",
 						"uid": "x21leusrubgkpj4ln0fvr6f2",
 						"title": "Take Out The Flowers",
 						"artwork": "xj8xfph11scq159uhl5elpgd",
@@ -32919,6 +33093,7 @@
 						"rules": []
 					},
 					{
+						"ui": "default",
 						"uid": "zenz8gl7m7ovz2zgg5qgucct",
 						"title": "Flowers Wither",
 						"artwork": "wxbra8j4i3avgonvdyqth4dt",
@@ -32970,6 +33145,7 @@
 						"rules": []
 					},
 					{
+						"ui": "default",
 						"uid": "701c1c6a-ff06-4381-b43d-3895e010e4b1",
 						"title": "Catch The Altar Fire",
 						"artwork": "irta61yz9zo4oflsom28cwq4",
@@ -33025,6 +33201,7 @@
 				"maxQueueSize": 1,
 				"lines": [
 					{
+						"ui": "default",
 						"uid": "hwq7nic65hd6bg6ubfo9dad5",
 						"title": "Turn On",
 						"trigger": "manual",
@@ -33120,6 +33297,7 @@
 				"maxQueueSize": 1,
 				"lines": [
 					{
+						"ui": "default",
 						"uid": "zsx9ypezmrj7aode5pgd1szk",
 						"title": "Go Through The Passage",
 						"trigger": "manual",
@@ -33184,6 +33362,7 @@
 				"maxQueueSize": 1,
 				"lines": [
 					{
+						"ui": "default",
 						"uid": "by31ubv5tp7dbbze3nqpqv08",
 						"title": "Take The Two Blankets",
 						"artwork": "cqdb5wzr5e4566k5fvfflq8t",
@@ -33273,6 +33452,7 @@
 				"maxQueueSize": 1,
 				"lines": [
 					{
+						"ui": "default",
 						"uid": "z73de8bsrdbvis2yom5j6cd0",
 						"title": "Turn To The Past",
 						"artwork": "nq8rmcrkkx6loze0j7q6rhqs",
@@ -33684,6 +33864,7 @@
 						]
 					},
 					{
+						"ui": "default",
 						"uid": "x3khkgena6wmf7ytk6mbactp",
 						"title": "Turn To The Future",
 						"artwork": "u6q41t6eko5hack562zahdg0",
@@ -34095,6 +34276,7 @@
 						]
 					},
 					{
+						"ui": "default",
 						"uid": "vsvefu1hs3y11xu64zbcw59q",
 						"title": "Turn To The Past",
 						"artwork": "nq8rmcrkkx6loze0j7q6rhqs",
@@ -34506,6 +34688,7 @@
 						]
 					},
 					{
+						"ui": "default",
 						"uid": "mbxnme3gintze6g3ihl322pu",
 						"title": "Turn To The Future",
 						"artwork": "u6q41t6eko5hack562zahdg0",
@@ -34945,6 +35128,7 @@
 				"maxQueueSize": 1,
 				"lines": [
 					{
+						"ui": "default",
 						"uid": "mil2bd7811ciufy4a2dxb0kg",
 						"title": "Borrow The Sun",
 						"trigger": "manual",
@@ -35027,6 +35211,7 @@
 				"maxQueueSize": 1,
 				"lines": [
 					{
+						"ui": "default",
 						"uid": "tpdrokb0zm6p1is9mdv41p3n",
 						"title": "Return To Homeland",
 						"artwork": "tgbgsc1ln5fqqlheefugx4mx",
@@ -35210,6 +35395,7 @@
 				"maxQueueSize": 1,
 				"lines": [
 					{
+						"ui": "default",
 						"uid": "pqjvmym3jxezjqrbsz0bv5ly",
 						"title": "Look For A Shower",
 						"artwork": "i9quc1a0rc49uuuhai1014on",
@@ -35241,6 +35427,7 @@
 						"rules": []
 					},
 					{
+						"ui": "default",
 						"uid": "hqjx47nvmp4l24i94p8ku5xe",
 						"title": "Glare At The Mess",
 						"artwork": "i9quc1a0rc49uuuhai1014on",
@@ -35254,6 +35441,7 @@
 						"rules": []
 					},
 					{
+						"ui": "default",
 						"uid": "jtjmpdct6ktlh3rsqkv8ts0y",
 						"title": "Catch The Altar Fire",
 						"artwork": "lyeuab09gmpv8dosi36phx08",
@@ -35873,6 +36061,7 @@
 				"maxQueueSize": 1,
 				"lines": [
 					{
+						"ui": "default",
 						"uid": "sn4ntf2o8z4io50mdcucx9kd",
 						"title": "Finish The Crossing",
 						"artwork": "yj1v0tjnrshs6nv1bv9c0dz7",
@@ -36006,6 +36195,7 @@
 				"maxQueueSize": 1,
 				"lines": [
 					{
+						"ui": "default",
 						"uid": "23ed0f63-6703-443a-9db1-d597ba20e99b",
 						"title": "Burn Down To Ash",
 						"trigger": "clock-interval",
@@ -36100,6 +36290,7 @@
 				"maxQueueSize": 1,
 				"lines": [
 					{
+						"ui": "default",
 						"uid": "u168q7j5ihmoc6k1odui3gdf",
 						"title": "Trace The Little Western Observatory",
 						"artwork": "z5r0dii13tqm1r2jssc8avlc",
@@ -36184,6 +36375,7 @@
 						]
 					},
 					{
+						"ui": "default",
 						"uid": "s3ktszyu8yfmgjrooyomsnwk",
 						"title": "Trace The Overgrown Shrine",
 						"artwork": "yaucs6ujz5h4vtwwseyaj0ws",
@@ -36298,6 +36490,7 @@
 						]
 					},
 					{
+						"ui": "default",
 						"uid": "lrl4norhxesbyg3yvx2rlwju",
 						"title": "Trace The Courtyard Cistern — Blooming Token",
 						"artwork": "ybn6o91nfymlezjin6b797qm",
@@ -36382,6 +36575,7 @@
 						]
 					},
 					{
+						"ui": "default",
 						"uid": "ec4zy6qusynla09ct9j876dx",
 						"title": "Trace The Abandoned Mine",
 						"artwork": "m3ykyimbh3jvodugon1cqec2",
@@ -36481,6 +36675,7 @@
 						]
 					},
 					{
+						"ui": "default",
 						"uid": "jbu4vxagglsupgx2gpw3f8o0",
 						"title": "Trace The Forgotten Library — Mine Token",
 						"artwork": "cx5lypa71so27xu8k9xgi6l8",
@@ -36565,6 +36760,7 @@
 						]
 					},
 					{
+						"ui": "default",
 						"uid": "k5g6qfols90r1rbqlbjupsxb",
 						"title": "Trace The Haunted Castle",
 						"artwork": "tgbgsc1ln5fqqlheefugx4mx",
@@ -36649,6 +36845,7 @@
 						]
 					},
 					{
+						"ui": "default",
 						"uid": "aol060paqx8sdalne4ovsl1g",
 						"title": "Trace The Courtyard Cistern — Scorched Token",
 						"artwork": "ybn6o91nfymlezjin6b797qm",
@@ -36733,6 +36930,7 @@
 						]
 					},
 					{
+						"ui": "default",
 						"uid": "yemzpt1ph6xmf167909kfmwt",
 						"title": "Trace The Forgotten Library — Sooty Mine Token",
 						"artwork": "cx5lypa71so27xu8k9xgi6l8",
@@ -36817,6 +37015,7 @@
 						]
 					},
 					{
+						"ui": "default",
 						"uid": "cnnvanhe17jeq24nermaredj",
 						"title": "Survey The Homeward Crossing",
 						"artwork": "i8fxf80chlz9hv82jshiwdpo",
@@ -37359,6 +37558,7 @@
 				"maxQueueSize": 1,
 				"lines": [
 					{
+						"ui": "default",
 						"uid": "pzet77ngmqc052tgyjdtc9e1",
 						"title": "Open Backpack",
 						"artwork": "u1ctpwcx8pkxpd7ddxek62vd",
@@ -37451,6 +37651,7 @@
 				"maxQueueSize": 1,
 				"lines": [
 					{
+						"ui": "default",
 						"uid": "a0fw0nc3rylnjbfu545ntytj",
 						"title": "Turn Off",
 						"trigger": "manual",
@@ -37585,6 +37786,7 @@
 				"maxQueueSize": 1,
 				"lines": [
 					{
+						"ui": "default",
 						"uid": "b659e9mitquvsi2x2a2junfg",
 						"title": "Pour Out Yellow Pigment",
 						"artwork": "xaj62vhbbyow1bcq08xg4wx6",
@@ -37720,6 +37922,7 @@
 				"maxQueueSize": 1,
 				"lines": [
 					{
+						"ui": "default",
 						"uid": "rw3ovux9x9g8cs48yggrxmzz",
 						"title": "Go Back To Sleep",
 						"trigger": "item-termination",
@@ -37839,6 +38042,7 @@
 				"maxQueueSize": 1,
 				"lines": [
 					{
+						"ui": "default",
 						"uid": "txyfeb782fx76t0zxoqv6l8g",
 						"title": "Out Of The Armour",
 						"trigger": "clock-interval",
@@ -38117,6 +38321,7 @@
 						]
 					},
 					{
+						"ui": "default",
 						"uid": "xx0ol4jsvwds4igjqapqq1rw",
 						"title": "Point And Laugh At The Gargoyle",
 						"trigger": "clock-interval",
@@ -38183,6 +38388,7 @@
 						]
 					},
 					{
+						"ui": "default",
 						"uid": "u7of0ii8wbwpmn286gpyno98",
 						"title": "Enjoy The Borrowed Armour",
 						"trigger": "clock-interval",
@@ -38354,6 +38560,7 @@
 				"maxQueueSize": 1,
 				"lines": [
 					{
+						"ui": "default",
 						"uid": "jue9jylvtm3t7htvjf6iubb7",
 						"title": "Finish Red Paint",
 						"trigger": "item-termination",
@@ -38442,6 +38649,7 @@
 				"maxQueueSize": 1,
 				"lines": [
 					{
+						"ui": "default",
 						"uid": "syt30y3w2nmbzze16lyoj2hg",
 						"title": "Back On My Feet",
 						"artwork": "epwy4gu6050ervu0n1e0cdwq",
@@ -38493,6 +38701,7 @@
 						"rules": []
 					},
 					{
+						"ui": "default",
 						"uid": "v0f4cna52jlwcyes3g5dr1pz",
 						"title": "Catch The Altar Fire",
 						"artwork": "lyeuab09gmpv8dosi36phx08",
@@ -38751,6 +38960,7 @@
 				"maxQueueSize": 1,
 				"lines": [
 					{
+						"ui": "default",
 						"uid": "k5z1rjmmaznjfgr51l2tvocu",
 						"title": "Back To Our Posts",
 						"trigger": "clock-interval",
@@ -39015,6 +39225,7 @@
 				"maxQueueSize": 1,
 				"lines": [
 					{
+						"ui": "default",
 						"uid": "f5a5jq25rmbwdpcsideiuz1l",
 						"title": "Shake Out Socks",
 						"trigger": "manual",
@@ -39115,6 +39326,7 @@
 				"maxQueueSize": 1,
 				"lines": [
 					{
+						"ui": "default",
 						"uid": "ecchlaurcd3vuwxm7mdbyrab",
 						"title": "Set Switch To Off",
 						"description": "The switch still clicks, but the future lamp stays dark.",
@@ -39245,6 +39457,7 @@
 				"maxQueueSize": 1,
 				"lines": [
 					{
+						"ui": "default",
 						"uid": "e6mc4rl7ffww2lywwjyi600g",
 						"title": "Open The Star Gate",
 						"trigger": "manual",
@@ -39369,6 +39582,7 @@
 				"maxQueueSize": 1,
 				"lines": [
 					{
+						"ui": "default",
 						"uid": "cnltp2uc90jo4w4ppluvb83i",
 						"title": "Wander Around",
 						"artwork": "eke23k68c4ynerugfj0h60w0",
@@ -39432,6 +39646,7 @@
 				"maxQueueSize": 1,
 				"lines": [
 					{
+						"ui": "default",
 						"uid": "670d88ac-a712-4c8c-b4df-f9b51343c2ec",
 						"title": "Burn Down To Ash",
 						"trigger": "clock-interval",
@@ -39530,6 +39745,7 @@
 				"maxQueueSize": 1,
 				"lines": [
 					{
+						"ui": "default",
 						"uid": "bb0hfkwl7evht5ibkk4wt17g",
 						"title": "Out Of The Armour",
 						"trigger": "clock-interval",
@@ -39807,6 +40023,7 @@
 						]
 					},
 					{
+						"ui": "default",
 						"uid": "l6t1y6sba0lxq97e08vufdy9",
 						"title": "Stop Pointing At The Gargoyle",
 						"trigger": "clock-interval",
@@ -39874,6 +40091,7 @@
 						]
 					},
 					{
+						"ui": "default",
 						"uid": "v9aimad8j49jvgcel0n9oput",
 						"title": "Enjoy The Borrowed Armour",
 						"trigger": "clock-interval",
@@ -39967,6 +40185,7 @@
 				"maxQueueSize": 1,
 				"lines": [
 					{
+						"ui": "default",
 						"uid": "fzn1hfn7snktz9rm537rvah0",
 						"title": "Retrieve The Book And Fittings",
 						"artwork": "qfh5oml6aamq40ppkpe831vs",
@@ -40222,6 +40441,7 @@
 				"maxQueueSize": 1,
 				"lines": [
 					{
+						"ui": "default",
 						"uid": "b29ga9e0y112as14ab8emeby",
 						"title": "Find The Socks Urn",
 						"trigger": "clock-interval",
@@ -40323,6 +40543,7 @@
 				"maxQueueSize": 1,
 				"lines": [
 					{
+						"ui": "default",
 						"uid": "dc5cu5i3i5dgzs0j178g6eoe",
 						"title": "A Very Full Belly",
 						"artwork": "f3ozt7q7llqmnjei28hkyiv6",
@@ -40374,6 +40595,7 @@
 						"rules": []
 					},
 					{
+						"ui": "default",
 						"uid": "t4kxt3261zqt8gh5lw32wi6j",
 						"title": "Catch The Altar Fire",
 						"artwork": "lyeuab09gmpv8dosi36phx08",
@@ -40467,6 +40689,7 @@
 				"maxQueueSize": 1,
 				"lines": [
 					{
+						"ui": "default",
 						"uid": "af0kckxviugx36vhqv9ob0fo",
 						"title": "Reveal The Supply Cart",
 						"trigger": "clock-interval",
@@ -40560,6 +40783,7 @@
 						]
 					},
 					{
+						"ui": "default",
 						"uid": "ybq1exo9si955vqvrf79qqdi",
 						"title": "Bring The Cart Into Lamplight",
 						"trigger": "clock-interval",
@@ -40664,6 +40888,7 @@
 						]
 					},
 					{
+						"ui": "default",
 						"uid": "j9z142wi6alx9nm0b5u61a2l",
 						"title": "Bring The Cart Out Of The Dark",
 						"trigger": "clock-interval",
@@ -40816,6 +41041,7 @@
 				"maxQueueSize": 1,
 				"lines": [
 					{
+						"ui": "default",
 						"uid": "o9th84ovbqm6fs8kdll62ae9",
 						"title": "Burn to Remains",
 						"trigger": "item-termination",
@@ -40932,6 +41158,7 @@
 				"maxQueueSize": 1,
 				"lines": [
 					{
+						"ui": "default",
 						"uid": "dc9ctizr32xrpfan9e1bc6r2",
 						"title": "Turn Off",
 						"trigger": "manual",
@@ -41004,6 +41231,7 @@
 				"maxQueueSize": 1,
 				"lines": [
 					{
+						"ui": "default",
 						"uid": "k1nwpdtr8nvsbiy4u9vdgury",
 						"title": "Follow the maintenance stair",
 						"trigger": "manual",
@@ -41065,6 +41293,7 @@
 				"maxQueueSize": 1,
 				"lines": [
 					{
+						"ui": "default",
 						"uid": "h7tkmls39rrt1ids3ugq1qaz",
 						"title": "Spoil",
 						"trigger": "item-termination",
@@ -41185,6 +41414,7 @@
 				"maxQueueSize": 1,
 				"lines": [
 					{
+						"ui": "default",
 						"uid": "c8c19iaps1zoqzl4bq7z2p47",
 						"title": "Pour Out Cyan Pigment",
 						"artwork": "bspykbxwyp4b5l57awl1r6cj",
@@ -41265,6 +41495,7 @@
 				"maxQueueSize": 1,
 				"lines": [
 					{
+						"ui": "default",
 						"uid": "dunef55kmzvrmwvu5rnipw0s",
 						"title": "Remove The Lens",
 						"trigger": "manual",
@@ -41386,6 +41617,7 @@
 				"maxQueueSize": 1,
 				"lines": [
 					{
+						"ui": "default",
 						"uid": "nxphtjk042dwo6z087iypfw2",
 						"title": "Build The Stone Span",
 						"artwork": "dhsxzhhmkxw7s4k3l5fcohsd",
@@ -41489,6 +41721,7 @@
 				"maxQueueSize": 1,
 				"lines": [
 					{
+						"ui": "default",
 						"uid": "detj0jn96vq8ay2rfv4h14t3",
 						"title": "Light The Empty Siding",
 						"trigger": "clock-interval",
@@ -42058,6 +42291,7 @@
 				"maxQueueSize": 1,
 				"lines": [
 					{
+						"ui": "default",
 						"uid": "rpu5l0cuibi9i2e65va0k5x8",
 						"title": "Wander",
 						"trigger": "clock-interval",
@@ -42120,6 +42354,7 @@
 				"maxQueueSize": 1,
 				"lines": [
 					{
+						"ui": "default",
 						"uid": "d0fnxt474k7ffygfhar7w26d",
 						"title": "Light The Nightlight",
 						"artwork": "ozxln2vdg9aadkt4z4trbc0b",
@@ -42192,6 +42427,7 @@
 				"maxQueueSize": 1,
 				"lines": [
 					{
+						"ui": "default",
 						"uid": "d4c2099f-4858-4926-b8d8-d949a1b4af93",
 						"title": "Burn Down To Ash",
 						"trigger": "clock-interval",
@@ -42276,6 +42512,7 @@
 				"maxQueueSize": 1,
 				"lines": [
 					{
+						"ui": "default",
 						"uid": "vgueki5zgf863v0kpbgdv04i",
 						"title": "Open The Shutter",
 						"trigger": "manual",
@@ -42766,6 +43003,7 @@
 				"maxQueueSize": 1,
 				"lines": [
 					{
+						"ui": "default",
 						"uid": "xcw6k1x69rmkzc9l9u8z5khf",
 						"title": "Flowers Wither",
 						"artwork": "gse0w8lkuoj2ln0whuj1no3u",
@@ -42817,6 +43055,7 @@
 						"rules": []
 					},
 					{
+						"ui": "default",
 						"uid": "ot43m6op9r1oittf6nuurpym",
 						"title": "Take Out The Flowers",
 						"artwork": "xj8xfph11scq159uhl5elpgd",
@@ -42908,6 +43147,7 @@
 				"maxQueueSize": 1,
 				"lines": [
 					{
+						"ui": "default",
 						"uid": "hshljfg9az658yn5sfoqi1o7",
 						"title": "Copy The Old Archive Record",
 						"artwork": "bu2b3t8t3d6dd6xglj7h7ns7",
@@ -43067,6 +43307,7 @@
 				"maxQueueSize": 1,
 				"lines": [
 					{
+						"ui": "default",
 						"uid": "izj8iyh219vs854brhv9zauq",
 						"title": "Go Through",
 						"trigger": "manual",
@@ -43157,6 +43398,7 @@
 				"maxQueueSize": 1,
 				"lines": [
 					{
+						"ui": "default",
 						"uid": "ev310bo7qe1emwa79usb5ufm",
 						"title": "Return To The Previous Chamber",
 						"artwork": "rb46zbk8exjw2r5jr2kcq2a2",
@@ -43206,6 +43448,7 @@
 				"maxQueueSize": 1,
 				"lines": [
 					{
+						"ui": "default",
 						"uid": "xvb4kpcnh4bor0m2os4clho8",
 						"title": "Empty The Cold Ash",
 						"artwork": "yx8rktzcomsys9bumpgac6ju",
@@ -43367,6 +43610,7 @@
 				"maxQueueSize": 1,
 				"lines": [
 					{
+						"ui": "default",
 						"uid": "fpbjrqv4iwcq77yuamcbyxmv",
 						"title": "Wander",
 						"trigger": "clock-interval",
@@ -43419,6 +43663,7 @@
 				"maxQueueSize": 1,
 				"lines": [
 					{
+						"ui": "default",
 						"uid": "mp3aj0er8ztn44481i3iy16g",
 						"title": "Return To The Previous Chamber",
 						"artwork": "rb46zbk8exjw2r5jr2kcq2a2",
@@ -43530,6 +43775,7 @@
 				"maxQueueSize": 1,
 				"lines": [
 					{
+						"ui": "default",
 						"uid": "g84yn8yoqi732j598xqu7yhd",
 						"title": "Enter The Heart Chamber",
 						"artwork": "nl91nri8x85hn1nxz7z2mgwe",
@@ -43583,6 +43829,7 @@
 				"maxQueueSize": 1,
 				"lines": [
 					{
+						"ui": "default",
 						"uid": "pq5vafb2ycj993szejj0m1b4",
 						"title": "Go Through",
 						"trigger": "manual",
@@ -43698,6 +43945,7 @@
 				"maxQueueSize": 1,
 				"lines": [
 					{
+						"ui": "default",
 						"uid": "b3ykai75k964q6yyweh7i9dn",
 						"title": "Settle Back Into Green",
 						"artwork": "oznbak5mco8d7w0tx019xwxy",
@@ -43749,6 +43997,7 @@
 						"rules": []
 					},
 					{
+						"ui": "default",
 						"uid": "bd124222-affa-43ed-9ced-f4f9fc077a57",
 						"title": "Catch The Altar Fire",
 						"artwork": "ydiaeo3v71e0hh7phn6ohzpl",
@@ -43805,6 +44054,7 @@
 				"maxQueueSize": 1,
 				"lines": [
 					{
+						"ui": "default",
 						"uid": "x8ckfbqhf4ogdxkbp8velje5",
 						"title": "Build Sawmill",
 						"artwork": "d6dpiltrpwclgm5frlsygs94",
@@ -44000,6 +44250,7 @@
 				"maxQueueSize": 1,
 				"lines": [
 					{
+						"ui": "default",
 						"uid": "el2ggsrmgtetcj395s9s1x9z",
 						"title": "Back On My Feet",
 						"artwork": "w1fx5hilzvhz1wd9lowu1uiy",
@@ -44051,6 +44302,7 @@
 						"rules": []
 					},
 					{
+						"ui": "default",
 						"uid": "xh8x31urjsjsjm8r23x1siof",
 						"title": "Catch The Altar Fire",
 						"artwork": "jfnaiw6sh5bsbz8gh72nlzpv",
@@ -44148,6 +44400,7 @@
 				"maxQueueSize": 1,
 				"lines": [
 					{
+						"ui": "default",
 						"uid": "gpciu1h6yyt4wpqpc3fkkj8i",
 						"title": "Shift The Starlight",
 						"trigger": "clock-interval",
@@ -44198,6 +44451,7 @@
 						"rules": []
 					},
 					{
+						"ui": "default",
 						"uid": "nzu1dvutvfv6gmzjyq1chnut",
 						"title": "Hold The Starlight",
 						"trigger": "clock-interval",
@@ -44210,6 +44464,7 @@
 						"rules": []
 					},
 					{
+						"ui": "default",
 						"uid": "dy5bavj8qsjh57mrm0vqs53n",
 						"title": "Shift The Starlight",
 						"trigger": "clock-interval",
@@ -44282,6 +44537,7 @@
 				"maxQueueSize": 1,
 				"lines": [
 					{
+						"ui": "default",
 						"uid": "ncy70b5s6m97pdf0n5t63o7v",
 						"title": "Return to Homeland",
 						"trigger": "manual",
@@ -44357,6 +44613,7 @@
 				"maxQueueSize": 1,
 				"lines": [
 					{
+						"ui": "default",
 						"uid": "85e3dbcd-237f-4990-b54e-0ad4ac0e3293",
 						"title": "Catch The Altar Fire",
 						"artwork": "tt4jgzugi062glhh4iuiroho",
@@ -44412,6 +44669,7 @@
 				"maxQueueSize": 1,
 				"lines": [
 					{
+						"ui": "default",
 						"uid": "wtd2vdvp75sezqp5eod59u0d",
 						"title": "Unearth Chest",
 						"trigger": "item-termination",
@@ -44475,6 +44733,7 @@
 				"maxQueueSize": 1,
 				"lines": [
 					{
+						"ui": "default",
 						"uid": "aa6nrslfr3b7f4ephscaos50",
 						"title": "Haul In The Supply Cart",
 						"trigger": "manual",
@@ -44767,6 +45026,7 @@
 				"maxQueueSize": 1,
 				"lines": [
 					{
+						"ui": "default",
 						"uid": "fu80io3np34fsrmpz6qgtaf3",
 						"title": "Hop With The Bouquet",
 						"trigger": "clock-interval",
@@ -44813,6 +45073,7 @@
 						]
 					},
 					{
+						"ui": "default",
 						"uid": "st76zjesideg9xdmda8tsb0x",
 						"title": "Laugh With Flowers",
 						"trigger": "clock-interval",
@@ -44879,6 +45140,7 @@
 						]
 					},
 					{
+						"ui": "default",
 						"uid": "vp1y1xy35xzufka09br3hfoh",
 						"title": "Ask For The Nursery Key",
 						"artwork": "gymd7251icuk7b7ujg80tavl",
@@ -44999,6 +45261,7 @@
 				"maxQueueSize": 1,
 				"lines": [
 					{
+						"ui": "default",
 						"uid": "886c12b581a2e8ef76466419",
 						"title": "The Light Fades",
 						"trigger": "clock-interval",
@@ -45071,6 +45334,7 @@
 				"maxQueueSize": 1,
 				"lines": [
 					{
+						"ui": "default",
 						"uid": "wx2v1fdm0vy2loh1w6zylq4j",
 						"title": "Revisit The Overgrown Shrine",
 						"artwork": "cjtnxx7h4pzwyqur7f4xffua",
@@ -45141,6 +45405,7 @@
 				"maxQueueSize": 1,
 				"lines": [
 					{
+						"ui": "default",
 						"uid": "pmu87g7ulsgp2hc64d2mpyei",
 						"title": "Complete The Sooty Survey",
 						"trigger": "item-termination",
@@ -45257,6 +45522,7 @@
 				"maxQueueSize": 1,
 				"lines": [
 					{
+						"ui": "default",
 						"uid": "srxh6xec5swf8pzsz8f4cafq",
 						"title": "Fresh And Ready To Hop",
 						"artwork": "epwy4gu6050ervu0n1e0cdwq",
@@ -45308,6 +45574,7 @@
 						"rules": []
 					},
 					{
+						"ui": "default",
 						"uid": "wpdm8u48g443aujfu14krc6d",
 						"title": "Catch The Altar Fire",
 						"artwork": "lyeuab09gmpv8dosi36phx08",
@@ -45527,6 +45794,7 @@
 				"maxQueueSize": 1,
 				"lines": [
 					{
+						"ui": "default",
 						"uid": "tdte8ij14vdzg1c8j1qicbc1",
 						"title": "An Unwelcome Parting Gift",
 						"artwork": "is50cf455se2xphtnybzcnzn",
@@ -45588,6 +45856,7 @@
 						"rules": []
 					},
 					{
+						"ui": "default",
 						"uid": "u4bxnn7f5mcc5usb2uyx9mfa",
 						"title": "The Magpie Flees The Fire",
 						"artwork": "yqgkyv72emo1ytwufkezviom",
@@ -45696,6 +45965,7 @@
 				"maxQueueSize": 1,
 				"lines": [
 					{
+						"ui": "default",
 						"uid": "xuo103hi16zeveab92c6na6i",
 						"title": "Return To The Root Antechamber",
 						"artwork": "uhol8dxn7c987ce3lkgcgnyk",
@@ -45745,6 +46015,7 @@
 				"maxQueueSize": 1,
 				"lines": [
 					{
+						"ui": "default",
 						"uid": "c086vclki7ysiws7ghjmy9sn",
 						"title": "Turn On",
 						"trigger": "manual",
@@ -45817,6 +46088,7 @@
 				"maxQueueSize": 1,
 				"lines": [
 					{
+						"ui": "default",
 						"uid": "lnqvljsrjasne3f4ko4ky8pa",
 						"title": "Return To The Courtyard",
 						"trigger": "manual",
@@ -45898,6 +46170,7 @@
 				"maxQueueSize": 1,
 				"lines": [
 					{
+						"ui": "default",
 						"uid": "rgcip1d96crh1g4yglazagoh",
 						"title": "Enter Tess's Colour Galleries",
 						"trigger": "manual",
@@ -46009,6 +46282,7 @@
 				"maxQueueSize": 1,
 				"lines": [
 					{
+						"ui": "default",
 						"uid": "u18gh0gy7y5oh7n2b46tn1ml",
 						"title": "Harvest Pumpkin",
 						"trigger": "manual",
@@ -46100,6 +46374,7 @@
 				"maxQueueSize": 1,
 				"lines": [
 					{
+						"ui": "default",
 						"uid": "s3wrj2yyzh0kpg82yg3beymh",
 						"title": "Enter The Heart Chamber",
 						"artwork": "s48x7mq51n171wko41s9y89z",
@@ -46232,6 +46507,7 @@
 				"maxQueueSize": 1,
 				"lines": [
 					{
+						"ui": "default",
 						"uid": "aaerdte4i6e1idotkoe20q2r",
 						"title": "Hold Flame",
 						"trigger": "clock-interval",
@@ -46244,6 +46520,7 @@
 						"rules": []
 					},
 					{
+						"ui": "default",
 						"uid": "z2pjd8o12c6nzh8e1gylfr45",
 						"title": "Dip Flame",
 						"trigger": "clock-interval",
@@ -46294,6 +46571,7 @@
 						"rules": []
 					},
 					{
+						"ui": "default",
 						"uid": "njjdmkm3vnidjgqcrsrrcj7z",
 						"title": "Extinguish The Lamp",
 						"trigger": "manual",
@@ -46344,6 +46622,7 @@
 						"rules": []
 					},
 					{
+						"ui": "default",
 						"uid": "xcdl9xwfad93wlwau3jvutud",
 						"title": "Flame Goes Out",
 						"trigger": "clock-interval",
@@ -46572,6 +46851,7 @@
 				"maxQueueSize": 1,
 				"lines": [
 					{
+						"ui": "default",
 						"uid": "gkd5ljgsgbvmotqx7wwy5olw",
 						"title": "Hop Around",
 						"trigger": "clock-interval",
@@ -46634,6 +46914,7 @@
 						"rules": []
 					},
 					{
+						"ui": "default",
 						"uid": "c273423a-a253-4f41-bc76-9720c802356a",
 						"title": "Ask For A Feather",
 						"description": "Ask politely. The magpie shares a feather.",
@@ -47499,6 +47780,7 @@
 				"maxQueueSize": 1,
 				"lines": [
 					{
+						"ui": "default",
 						"uid": "grvdrmf2ziqvsol7aae081w2",
 						"title": "Drift",
 						"artwork": "gymd7251icuk7b7ujg80tavl",
@@ -47531,6 +47813,7 @@
 						"rules": []
 					},
 					{
+						"ui": "default",
 						"uid": "jqtwvmk1h3qvp1lwt9bd2a7j",
 						"title": "Hop",
 						"artwork": "gymd7251icuk7b7ujg80tavl",
@@ -47583,6 +47866,7 @@
 				"maxQueueSize": 1,
 				"lines": [
 					{
+						"ui": "default",
 						"uid": "vddxgrvpusawngjlhyb24w0m",
 						"title": "Shake Out Socks",
 						"trigger": "manual",
@@ -47673,6 +47957,7 @@
 				"maxQueueSize": 1,
 				"lines": [
 					{
+						"ui": "default",
 						"uid": "skd5zk38p5svoy71j961n566",
 						"title": "Finish Green Paint",
 						"trigger": "item-termination",
@@ -47766,6 +48051,7 @@
 				"maxQueueSize": 1,
 				"lines": [
 					{
+						"ui": "default",
 						"uid": "tiiowm9l9zoerd7z3y4bd871",
 						"title": "Enter The Haunted Castle",
 						"artwork": "tgbgsc1ln5fqqlheefugx4mx",
@@ -47828,6 +48114,7 @@
 				"maxQueueSize": 1,
 				"lines": [
 					{
+						"ui": "default",
 						"uid": "xjvek6x0pnq6tupbmigiq258",
 						"title": "Keep The Window Open",
 						"trigger": "clock-interval",
@@ -47840,6 +48127,7 @@
 						"rules": []
 					},
 					{
+						"ui": "default",
 						"uid": "g2xy6nmaa907w8za03n6lbz9",
 						"title": "Close For A Wander",
 						"trigger": "clock-interval",
@@ -47953,6 +48241,7 @@
 				"maxQueueSize": 1,
 				"lines": [
 					{
+						"ui": "default",
 						"uid": "lhvffnvz5lmaruao3l0an17s",
 						"title": "Return To The Ritual Garden",
 						"artwork": "uhol8dxn7c987ce3lkgcgnyk",
@@ -47984,6 +48273,7 @@
 						"rules": []
 					},
 					{
+						"ui": "default",
 						"uid": "473bb5d4-2b44-46eb-8c79-82c9b450e6d6",
 						"title": "Scorched By The Altar Fire",
 						"artwork": "gy31li90dplabl5g5lmfzwmc",
@@ -48042,6 +48332,7 @@
 				"maxQueueSize": 1,
 				"lines": [
 					{
+						"ui": "default",
 						"uid": "vbxg9chfxu55cmjgvua62qzn",
 						"title": "Absorb The Seated Orb",
 						"artwork": "qv7ymqkh041lnwc2sugn6fqo",
@@ -48140,6 +48431,7 @@
 				"maxQueueSize": 1,
 				"lines": [
 					{
+						"ui": "default",
 						"uid": "prulkf1f13pdu1rd395b1rwq",
 						"title": "Offer The Flowers",
 						"trigger": "clock-interval",
@@ -48285,6 +48577,7 @@
 						]
 					},
 					{
+						"ui": "default",
 						"uid": "lzlif2e888kcedoes4a88cpw",
 						"title": "Offer The Flowers",
 						"trigger": "clock-interval",
@@ -48430,6 +48723,7 @@
 						]
 					},
 					{
+						"ui": "default",
 						"uid": "gk5xwbwk8onbu9de987e026z",
 						"title": "En Garde, Florist!",
 						"trigger": "clock-interval",
@@ -48575,6 +48869,7 @@
 						]
 					},
 					{
+						"ui": "default",
 						"uid": "sdc7bqxknbcm89vw5czj8dkc",
 						"title": "En Garde, Florist!",
 						"trigger": "clock-interval",
@@ -48720,6 +49015,7 @@
 						]
 					},
 					{
+						"ui": "default",
 						"uid": "hluo8aat4stabmdz99tpsdpe",
 						"title": "En Garde, Florist!",
 						"trigger": "clock-interval",
@@ -48865,6 +49161,7 @@
 						]
 					},
 					{
+						"ui": "default",
 						"uid": "og30sslqtcd4fq4lb7dhgatt",
 						"title": "En Garde, Florist!",
 						"trigger": "clock-interval",
@@ -49010,6 +49307,7 @@
 						]
 					},
 					{
+						"ui": "default",
 						"uid": "sg17z2uf6mh5sb5bewc3ysg1",
 						"title": "Offer The Flowers",
 						"trigger": "clock-interval",
@@ -49155,6 +49453,7 @@
 						]
 					},
 					{
+						"ui": "default",
 						"uid": "nlbwy5adj79wltjzngcw7f8e",
 						"title": "Too Bright For Flowers",
 						"trigger": "clock-interval",
@@ -49231,6 +49530,7 @@
 						]
 					},
 					{
+						"ui": "default",
 						"uid": "xq2y5guns6mp1m76mgfxj9e8",
 						"title": "Keep The Bouquet And Laugh",
 						"trigger": "clock-interval",
@@ -49398,6 +49698,7 @@
 				"maxQueueSize": 1,
 				"lines": [
 					{
+						"ui": "default",
 						"uid": "j21rxtxfxehdiue96ukyndoh",
 						"title": "Return to Homeland",
 						"trigger": "manual",
@@ -49476,6 +49777,7 @@
 				"maxQueueSize": 1,
 				"lines": [
 					{
+						"ui": "default",
 						"uid": "vce6u8am66bldsedxpghidum",
 						"title": "Load And Fire The Foundry",
 						"artwork": "pxl98o4fwl7tj1wa3xlb0rkz",
@@ -49614,6 +49916,7 @@
 				"maxQueueSize": 1,
 				"lines": [
 					{
+						"ui": "default",
 						"uid": "ak9tzgpqgi3x6nw9tupwtl1y",
 						"title": "Back On My Feet",
 						"artwork": "lt0mavhmy1vlqwdtshd9vcl8",
@@ -49665,6 +49968,7 @@
 						"rules": []
 					},
 					{
+						"ui": "default",
 						"uid": "qx1p4009migw9wvohy3p1yst",
 						"title": "Catch The Altar Fire",
 						"artwork": "yqgkyv72emo1ytwufkezviom",
@@ -49732,6 +50036,7 @@
 				"maxQueueSize": 1,
 				"lines": [
 					{
+						"ui": "default",
 						"uid": "sn4i6ihlbl3iebs9cpu2wnl2",
 						"title": "Cast The Gold Ingot",
 						"artwork": "pxl98o4fwl7tj1wa3xlb0rkz",
@@ -50687,6 +50992,7 @@
 				"maxQueueSize": 1,
 				"lines": [
 					{
+						"ui": "default",
 						"uid": "7e5650a1-d5c5-4233-9dde-610318a44c98",
 						"title": "Torch Burns Out",
 						"trigger": "clock-interval",
@@ -50759,6 +51065,7 @@
 				"maxQueueSize": 1,
 				"lines": [
 					{
+						"ui": "default",
 						"uid": "awhom8p74fr1xjj1cyamvxk0",
 						"title": "Return To The Courtyard",
 						"artwork": "uhol8dxn7c987ce3lkgcgnyk",
@@ -50867,6 +51174,7 @@
 				"maxQueueSize": 1,
 				"lines": [
 					{
+						"ui": "default",
 						"uid": "hbcsyhqxeukt76314ixx8amh",
 						"title": "Turn On",
 						"trigger": "manual",
@@ -50956,6 +51264,7 @@
 				"maxQueueSize": 1,
 				"lines": [
 					{
+						"ui": "default",
 						"uid": "m0l8eyk9w67kkxuabylhxt1h",
 						"title": "Write And Fold The Sheets",
 						"artwork": "u2kdrn807bocioei9pxtd7ip",
@@ -51221,6 +51530,7 @@
 				"maxQueueSize": 1,
 				"lines": [
 					{
+						"ui": "default",
 						"uid": "ayfbad9eqqnid839q980qqm6",
 						"title": "Take Out The Withered Flowers",
 						"artwork": "t0r4emeosg8wbb01o9t8vume",
@@ -51310,6 +51620,7 @@
 				"maxQueueSize": 1,
 				"lines": [
 					{
+						"ui": "default",
 						"uid": "dx8ulkzio1o8ki5b6gqxx59k",
 						"title": "Turn To The Past",
 						"artwork": "nq8rmcrkkx6loze0j7q6rhqs",
@@ -51721,6 +52032,7 @@
 						]
 					},
 					{
+						"ui": "default",
 						"uid": "l49kao5xu5f5t1qkxg21zgxx",
 						"title": "Turn To The Future",
 						"artwork": "u6q41t6eko5hack562zahdg0",
@@ -52132,6 +52444,7 @@
 						]
 					},
 					{
+						"ui": "default",
 						"uid": "xkzaqbwni22gb1tluptn85uv",
 						"title": "Turn To The Past",
 						"artwork": "nq8rmcrkkx6loze0j7q6rhqs",
@@ -52543,6 +52856,7 @@
 						]
 					},
 					{
+						"ui": "default",
 						"uid": "w7iav4e9ygtret7dch4t8t4f",
 						"title": "Turn To The Future",
 						"artwork": "u6q41t6eko5hack562zahdg0",
@@ -52983,6 +53297,7 @@
 				"maxQueueSize": 1,
 				"lines": [
 					{
+						"ui": "default",
 						"uid": "p56xqzvwfhgmal3vkvbqlv8y",
 						"title": "Hop Around",
 						"trigger": "clock-interval",
@@ -53443,6 +53758,7 @@
 				"maxQueueSize": 1,
 				"lines": [
 					{
+						"ui": "default",
 						"uid": "mctskk9gwtmyz505u9o5l20k",
 						"title": "Pour Out Stardust",
 						"trigger": "manual",
@@ -53545,6 +53861,7 @@
 				"maxQueueSize": 1,
 				"lines": [
 					{
+						"ui": "default",
 						"uid": "z64nctvvvuad964b0sjq608c",
 						"title": "Close The Shutter",
 						"trigger": "manual",
@@ -53668,6 +53985,7 @@
 				"maxQueueSize": 1,
 				"lines": [
 					{
+						"ui": "default",
 						"uid": "i999ma83avv48dgjwtk3q1ad",
 						"title": "Remove The Orb",
 						"artwork": "taqiil4qqwrpqku2wbgoxzn0",
@@ -53834,6 +54152,7 @@
 				"maxQueueSize": 1,
 				"lines": [
 					{
+						"ui": "default",
 						"uid": "que022k9cu837u0cccm6eyoo",
 						"title": "Narrow The Beam",
 						"trigger": "manual",
@@ -53920,6 +54239,7 @@
 				"maxQueueSize": 1,
 				"lines": [
 					{
+						"ui": "default",
 						"uid": "joyag5knf4kvyxkdfboxrocd",
 						"title": "Pumpkins Ripen",
 						"trigger": "item-termination",
@@ -54124,6 +54444,7 @@
 				"maxQueueSize": 1,
 				"lines": [
 					{
+						"ui": "default",
 						"uid": "aln98us1nnp3z88gywsuwi89",
 						"title": "An Unwelcome Parting Gift",
 						"artwork": "i9quc1a0rc49uuuhai1014on",
@@ -54185,6 +54506,7 @@
 						"rules": []
 					},
 					{
+						"ui": "default",
 						"uid": "a3s9pqe0nx300qlelryj5w5g",
 						"title": "The Magpie Flees The Fire",
 						"artwork": "lyeuab09gmpv8dosi36phx08",
@@ -54268,6 +54590,7 @@
 				"maxQueueSize": 1,
 				"lines": [
 					{
+						"ui": "default",
 						"uid": "b6b40107-fcb2-42be-bb4a-750eb7cc1fa5",
 						"title": "Stand At Attention Again",
 						"trigger": "clock-interval",
@@ -54365,6 +54688,7 @@
 						]
 					},
 					{
+						"ui": "default",
 						"uid": "iy071g8sywnvamf47ci5bmw7",
 						"title": "High Five!",
 						"trigger": "clock-interval",
@@ -54430,6 +54754,7 @@
 						"rules": []
 					},
 					{
+						"ui": "default",
 						"uid": "osmetsaatyljk44idv8kxozp",
 						"title": "High Five!",
 						"trigger": "clock-interval",
@@ -54495,6 +54820,7 @@
 						"rules": []
 					},
 					{
+						"ui": "default",
 						"uid": "pm7npjzd0d7egcp55adpe8hr",
 						"title": "Shield The Visor",
 						"trigger": "clock-interval",
@@ -54561,6 +54887,7 @@
 						]
 					},
 					{
+						"ui": "default",
 						"uid": "w0a9fa1prxf0ojce0falpbcj",
 						"title": "High Five!",
 						"trigger": "clock-interval",
@@ -54876,6 +55203,7 @@
 				"maxQueueSize": 1,
 				"lines": [
 					{
+						"ui": "default",
 						"uid": "etc1lhn3dh1rubtpemw5yb0m",
 						"title": "Dress A Marble Block",
 						"artwork": "q46dnmtcmkegnqp78gmk8yep",
@@ -54944,6 +55272,7 @@
 						"rules": []
 					},
 					{
+						"ui": "default",
 						"uid": "pc9nl12y1ekeg8kw2m9qkhi9",
 						"title": "Sort Mica From Tailings",
 						"artwork": "a0xoxra049nx01pkp33m09z0",
@@ -55143,6 +55472,7 @@
 				"maxQueueSize": 1,
 				"lines": [
 					{
+						"ui": "default",
 						"uid": "jocvngbpsu2dm4wytrqdqdlu",
 						"title": "Wake In The Cradle",
 						"trigger": "clock-interval",
@@ -55231,6 +55561,7 @@
 				"maxQueueSize": 1,
 				"lines": [
 					{
+						"ui": "default",
 						"uid": "ihd30bqooyyla5f61vnszgjd",
 						"title": "Enter The Little Western Observatory",
 						"trigger": "manual",
@@ -55284,6 +55615,7 @@
 				"maxQueueSize": 1,
 				"lines": [
 					{
+						"ui": "default",
 						"uid": "so5oxbqljacozcuqptskhbgt",
 						"title": "Enter The Survey Chamber",
 						"trigger": "manual",
@@ -55335,6 +55667,7 @@
 				"maxQueueSize": 1,
 				"lines": [
 					{
+						"ui": "default",
 						"uid": "d3c4a171-c3b8-4d04-aaf8-22d117515f17",
 						"title": "Carry The Fire",
 						"trigger": "clock-interval",
@@ -55408,6 +55741,7 @@
 				"maxQueueSize": 1,
 				"lines": [
 					{
+						"ui": "default",
 						"uid": "sksp4p880ka308ehdjimf878",
 						"title": "Follow the maintenance stair",
 						"trigger": "manual",
@@ -55661,6 +55995,7 @@
 				"maxQueueSize": 1,
 				"lines": [
 					{
+						"ui": "default",
 						"uid": "q5im337akb3ysd7latkth82v",
 						"title": "Find The Socks Urn",
 						"trigger": "clock-interval",
@@ -55825,6 +56160,7 @@
 				"maxQueueSize": 1,
 				"lines": [
 					{
+						"ui": "default",
 						"uid": "bd27vfynuglnfal965x76icb",
 						"title": "Back To The Courtyard",
 						"artwork": "cx5lypa71so27xu8k9xgi6l8",
@@ -55940,6 +56276,7 @@
 				"maxQueueSize": 1,
 				"lines": [
 					{
+						"ui": "default",
 						"uid": "z9nlaohzbwcqepx4bp6y47pr",
 						"title": "Enter The Underworld",
 						"artwork": "a6p5c0wnfflze3aobaqib7zg",
@@ -56024,6 +56361,7 @@
 				"maxQueueSize": 1,
 				"lines": [
 					{
+						"ui": "default",
 						"uid": "vmvc3d7a0sa5h02kspos40tf",
 						"title": "Spoil",
 						"trigger": "item-termination",
@@ -56144,6 +56482,7 @@
 				"maxQueueSize": 1,
 				"lines": [
 					{
+						"ui": "default",
 						"uid": "sg55aun8a9r7rv4el9y3c9a9",
 						"title": "Burn Away Barricade",
 						"trigger": "item-termination",
@@ -56295,6 +56634,7 @@
 				"maxQueueSize": 1,
 				"lines": [
 					{
+						"ui": "default",
 						"uid": "n98xwzd3c7fnxunqjzide0mh",
 						"title": "Enter The Overgrown Shrine",
 						"artwork": "yaucs6ujz5h4vtwwseyaj0ws",
@@ -56326,6 +56666,7 @@
 						"rules": []
 					},
 					{
+						"ui": "default",
 						"uid": "dtvoa6hiz8wxf4r2zvb6uhau",
 						"title": "Receive Living Completion",
 						"trigger": "clock-interval",
@@ -56391,6 +56732,7 @@
 						"rules": []
 					},
 					{
+						"ui": "default",
 						"uid": "ml5mv3ajiq57a3x5pnnu9lha",
 						"title": "Receive Fire Completion",
 						"trigger": "clock-interval",
@@ -57398,6 +57740,7 @@
 				"maxQueueSize": 1,
 				"lines": [
 					{
+						"ui": "default",
 						"uid": "kc4cavyd9e5a4c83f934bvbs",
 						"title": "Fire The Charge",
 						"trigger": "clock-interval",
@@ -57466,6 +57809,7 @@
 				"maxQueueSize": 1,
 				"lines": [
 					{
+						"ui": "default",
 						"uid": "me06yk6auuouvjy5xpcyz38g",
 						"title": "Take Out The Flowers",
 						"artwork": "xj8xfph11scq159uhl5elpgd",
@@ -57557,6 +57901,7 @@
 				"maxQueueSize": 1,
 				"lines": [
 					{
+						"ui": "default",
 						"uid": "tbiq33fh3vs6ads0h5h2aogf",
 						"title": "Burn to Remains",
 						"trigger": "item-termination",
@@ -57716,6 +58061,7 @@
 				"maxQueueSize": 1,
 				"lines": [
 					{
+						"ui": "default",
 						"uid": "oiqlk9ph0i1d8q961dm2bkai",
 						"title": "Draw Chromatic Scriptorium Blueprint",
 						"artwork": "g581xbcvpj43gwti12gelt6n",
@@ -57800,6 +58146,7 @@
 						]
 					},
 					{
+						"ui": "default",
 						"uid": "q8d5dpr7yw9pj8vhqg5gmaqn",
 						"title": "Build Archaeologist",
 						"artwork": "hcrrrq8dh7gmtfcya6z35j00",
@@ -57884,6 +58231,7 @@
 						]
 					},
 					{
+						"ui": "default",
 						"uid": "fi5n6mzu2mpoy0v4dkf4a65h",
 						"title": "Build Foundry",
 						"artwork": "f3990ydyquj0z69od5x5ixdf",
@@ -58048,6 +58396,7 @@
 				"maxQueueSize": 1,
 				"lines": [
 					{
+						"ui": "default",
 						"uid": "edb6rol65wzoge6pifz4enth",
 						"title": "Enough Tickling",
 						"trigger": "clock-interval",
@@ -58184,6 +58533,7 @@
 				"maxQueueSize": 1,
 				"lines": [
 					{
+						"ui": "default",
 						"uid": "dhicyb0ttouxp660xsnpf4dk",
 						"title": "Complete The Fire Rite",
 						"artwork": "nl91nri8x85hn1nxz7z2mgwe",
@@ -58396,6 +58746,7 @@
 				"maxQueueSize": 1,
 				"lines": [
 					{
+						"ui": "default",
 						"uid": "ovup9ogwdghfk61l038a7ap6",
 						"title": "Spoil",
 						"trigger": "item-termination",
@@ -58565,6 +58916,7 @@
 				"maxQueueSize": 1,
 				"lines": [
 					{
+						"ui": "default",
 						"uid": "yfp000ypx8b5ae0on57rmf2q",
 						"title": "Enough Tickling",
 						"trigger": "clock-interval",
@@ -58636,6 +58988,7 @@
 				"maxQueueSize": 1,
 				"lines": [
 					{
+						"ui": "default",
 						"uid": "y15jgkgcutc5bufrla2ea10i",
 						"title": "Absorb The Seated Orb",
 						"artwork": "qv7ymqkh041lnwc2sugn6fqo",
@@ -59293,6 +59646,7 @@
 				"maxQueueSize": 1,
 				"lines": [
 					{
+						"ui": "default",
 						"uid": "xayl3n35tnqhgaz7w9wbhcnx",
 						"title": "Return To The Fossil Gallery",
 						"trigger": "manual",
@@ -59373,6 +59727,7 @@
 				"maxQueueSize": 1,
 				"lines": [
 					{
+						"ui": "default",
 						"uid": "25648b5e-2e4c-4291-8c9b-45577e694c33",
 						"title": "Burn Down To Ash",
 						"trigger": "clock-interval",
@@ -59462,6 +59817,7 @@
 				"maxQueueSize": 1,
 				"lines": [
 					{
+						"ui": "default",
 						"uid": "j982g8bvdq2g18ydjdtrwqdc",
 						"title": "Take Out The Withered Flowers",
 						"artwork": "t0r4emeosg8wbb01o9t8vume",
@@ -59523,6 +59879,7 @@
 						"rules": []
 					},
 					{
+						"ui": "default",
 						"uid": "d89837bf-550d-47a7-bf55-8e27529c43a6",
 						"title": "Catch The Altar Fire",
 						"artwork": "irta61yz9zo4oflsom28cwq4",
@@ -59594,6 +59951,7 @@
 				"maxQueueSize": 1,
 				"lines": [
 					{
+						"ui": "default",
 						"uid": "s6bgy5n1cnakzchql6ack2mn",
 						"title": "Shake Out Socks",
 						"trigger": "manual",
@@ -59704,6 +60062,7 @@
 				"maxQueueSize": 1,
 				"lines": [
 					{
+						"ui": "default",
 						"uid": "x7xcz5mhzy5iuvvegovm4kr3",
 						"title": "Laugh At The Gargoyle Here",
 						"description": "The porter owns this reaction at his own origin. Mirrors the laughing state’s conditional return; the separate four-second wandering interval is preserved.",
@@ -59762,6 +60121,7 @@
 				"maxQueueSize": 1,
 				"lines": [
 					{
+						"ui": "default",
 						"uid": "gbq7it9fkosdztb7hpxetopi",
 						"title": "Shade The Empty Siding",
 						"trigger": "clock-interval",
@@ -59913,6 +60273,7 @@
 				"maxQueueSize": 1,
 				"lines": [
 					{
+						"ui": "default",
 						"uid": "540629f2-4bdc-4bd1-935b-70ed06209374",
 						"title": "Burn Down To Ash",
 						"trigger": "clock-interval",
@@ -60017,6 +60378,7 @@
 				"maxQueueSize": 1,
 				"lines": [
 					{
+						"ui": "default",
 						"uid": "e5548107-c846-4095-b6f9-e3451c85514a",
 						"title": "Settle Back Into The Blanket",
 						"trigger": "item-termination",
@@ -60084,6 +60446,7 @@
 				"maxQueueSize": 1,
 				"lines": [
 					{
+						"ui": "default",
 						"uid": "gg9bmby2nlp8xqf8io0pp1oe",
 						"title": "Return To The Courtyard",
 						"artwork": "qv7ymqkh041lnwc2sugn6fqo",
@@ -60137,6 +60500,7 @@
 				"maxQueueSize": 1,
 				"lines": [
 					{
+						"ui": "default",
 						"uid": "dm08rzlb1b10xebbyl8wkjw8",
 						"title": "That Was Not A Sword",
 						"trigger": "clock-interval",
@@ -60303,6 +60667,7 @@
 				"maxQueueSize": 1,
 				"lines": [
 					{
+						"ui": "default",
 						"uid": "sh16sxp5b2emwarqopsg021z",
 						"title": "Open Sliding Bookcase",
 						"artwork": "wn2asdc6p6up2u5bimfpmzxj",
@@ -60334,6 +60699,7 @@
 						"rules": []
 					},
 					{
+						"ui": "default",
 						"uid": "xujmfffxuzvisiptq7bfpe4f",
 						"title": "Slide Closed In Place",
 						"trigger": "item-termination",
@@ -60519,6 +60885,7 @@
 				"maxQueueSize": 1,
 				"lines": [
 					{
+						"ui": "default",
 						"uid": "j9i8orcxhy0ipp6v3qscppbu",
 						"title": "Enter The Souvenir Lounge",
 						"artwork": "r4sbj8d61qshrqn4szjwheyh",
@@ -60629,6 +60996,7 @@
 				"maxQueueSize": 1,
 				"lines": [
 					{
+						"ui": "default",
 						"uid": "e2u7l0oa2asu8i3qwjqwy4pa",
 						"title": "Walk Through The Scorched Arch",
 						"artwork": "nhqrtgqxjoxzcuvml516vf1g",
@@ -60827,6 +61195,7 @@
 				"maxQueueSize": 1,
 				"lines": [
 					{
+						"ui": "default",
 						"uid": "x3pkroix5qyyo8ms3eqyl07k",
 						"title": "Haunt The Vestibule",
 						"artwork": "gymd7251icuk7b7ujg80tavl",
@@ -60874,6 +61243,7 @@
 						]
 					},
 					{
+						"ui": "default",
 						"uid": "ed1nndv18qephv8idyipf07g",
 						"title": "Laugh At The Gargoyle Here",
 						"description": "The porter owns this reaction at his own origin. Mirrors the laughing state’s conditional return; the separate four-second wandering interval is preserved.",
@@ -60941,6 +61311,7 @@
 				"maxQueueSize": 1,
 				"lines": [
 					{
+						"ui": "default",
 						"uid": "gtc6412q4zhzkdcqdw9wbtle",
 						"title": "Draw Chromatic Scriptorium Blueprint",
 						"artwork": "g581xbcvpj43gwti12gelt6n",
@@ -61025,6 +61396,7 @@
 						]
 					},
 					{
+						"ui": "default",
 						"uid": "o39mvuzwqes83njlv9cjhwsy",
 						"title": "Build Archaeologist",
 						"artwork": "hcrrrq8dh7gmtfcya6z35j00",
@@ -61145,6 +61517,7 @@
 				"maxQueueSize": 1,
 				"lines": [
 					{
+						"ui": "default",
 						"uid": "06e47245-d050-482a-9239-b727efc576e3",
 						"title": "Catch The Altar Fire",
 						"artwork": "pbvag3402mi2fcgyaf93lvmt",
@@ -61326,6 +61699,7 @@
 				"maxQueueSize": 1,
 				"lines": [
 					{
+						"ui": "default",
 						"uid": "ej7xlq3pgmduoa06waut56jp",
 						"title": "Draw Chromatic Scriptorium Blueprint",
 						"artwork": "g581xbcvpj43gwti12gelt6n",
@@ -61410,6 +61784,7 @@
 						]
 					},
 					{
+						"ui": "default",
 						"uid": "nrmb32fb5ipee19b1f5yck7p",
 						"title": "Complete The Ancient Workshop",
 						"artwork": "s3af4ft7tnb8dj9zjptq59lw",
@@ -61491,6 +61866,7 @@
 						"rules": []
 					},
 					{
+						"ui": "default",
 						"uid": "t8vkit7jtdlxn71mke7loxfi",
 						"title": "Build Archaeologist",
 						"artwork": "hcrrrq8dh7gmtfcya6z35j00",
@@ -61575,6 +61951,7 @@
 						]
 					},
 					{
+						"ui": "default",
 						"uid": "adu8gzc31htz0nnnoayzvaf1",
 						"title": "Build Foundry",
 						"artwork": "f3990ydyquj0z69od5x5ixdf",
@@ -61689,6 +62066,7 @@
 				"maxQueueSize": 1,
 				"lines": [
 					{
+						"ui": "default",
 						"uid": "gbhqxm4z2c6pa2kxmeh4t3cn",
 						"title": "Cut A Timber Brace",
 						"trigger": "manual",
@@ -61910,6 +62288,7 @@
 				"maxQueueSize": 1,
 				"lines": [
 					{
+						"ui": "default",
 						"uid": "hxlez8jzmbcrpgilpk6m6p6f",
 						"title": "Revisit The Overgrown Shrine",
 						"artwork": "v2shz2stxgfukdivuuem7mro",
@@ -62034,6 +62413,7 @@
 				"maxQueueSize": 1,
 				"lines": [
 					{
+						"ui": "default",
 						"uid": "ontkgst0sww9ykn3lwcpf0kv",
 						"title": "Unload The Timber And Slab",
 						"trigger": "manual",
@@ -63027,6 +63407,7 @@
 				"maxQueueSize": 1,
 				"lines": [
 					{
+						"ui": "default",
 						"uid": "bdwnqchawk0gyq8cytwxejur",
 						"title": "Drift",
 						"artwork": "gymd7251icuk7b7ujg80tavl",
@@ -63059,6 +63440,7 @@
 						"rules": []
 					},
 					{
+						"ui": "default",
 						"uid": "eelkv43eukor9n81xzal7mth",
 						"title": "Hop",
 						"artwork": "gymd7251icuk7b7ujg80tavl",
@@ -63112,6 +63494,7 @@
 				"maxQueueSize": 1,
 				"lines": [
 					{
+						"ui": "default",
 						"uid": "si9ktlvnsg4nlcc00ybec5g3",
 						"title": "Absorb The Seated Orb",
 						"artwork": "qv7ymqkh041lnwc2sugn6fqo",
@@ -63361,6 +63744,7 @@
 				"maxQueueSize": 1,
 				"lines": [
 					{
+						"ui": "default",
 						"uid": "p0a3ry946k2p75lbhzp3qjo5",
 						"title": "Hop With The Bouquet",
 						"trigger": "clock-interval",
@@ -63407,6 +63791,7 @@
 						]
 					},
 					{
+						"ui": "default",
 						"uid": "mz3nrm92dgs4xxgnsna2b0y0",
 						"title": "Laugh With Flowers",
 						"trigger": "clock-interval",
@@ -63502,6 +63887,7 @@
 				"maxQueueSize": 1,
 				"lines": [
 					{
+						"ui": "default",
 						"uid": "eryzecehd5jau4l12s6qrcex",
 						"title": "Burn Out",
 						"trigger": "item-termination",
@@ -64002,6 +64388,7 @@
 				"maxQueueSize": 1,
 				"lines": [
 					{
+						"ui": "default",
 						"uid": "czf206uss4bcgn91immomr25",
 						"title": "Settle Back Into Green",
 						"artwork": "alx00sqlj9ws7mhqg9nlwx6v",
@@ -64053,6 +64440,7 @@
 						"rules": []
 					},
 					{
+						"ui": "default",
 						"uid": "f13f59a5-2888-478a-8938-2f5fc9252e0c",
 						"title": "Catch The Altar Fire",
 						"artwork": "x7xa3oxhdvx8f0raqtl69c58",
@@ -65004,6 +65392,7 @@
 				"maxQueueSize": 1,
 				"lines": [
 					{
+						"ui": "default",
 						"uid": "srl7mi97okph2d6v1eixambn",
 						"title": "Take Out The Canary",
 						"trigger": "manual",
@@ -65097,6 +65486,7 @@
 				"maxQueueSize": 1,
 				"lines": [
 					{
+						"ui": "default",
 						"uid": "ry7pgvju6mv4fzcqmklq2ruy",
 						"title": "Record The Cracked Specimen",
 						"trigger": "manual",
@@ -65186,6 +65576,7 @@
 				"maxQueueSize": 1,
 				"lines": [
 					{
+						"ui": "default",
 						"uid": "c9f3a3fd-21e4-4041-8f2c-862788fb6a9d",
 						"title": "Burn Down To Ash",
 						"trigger": "clock-interval",
@@ -65343,6 +65734,7 @@
 				"maxQueueSize": 1,
 				"lines": [
 					{
+						"ui": "default",
 						"uid": "rujhfsihn7jpf1kia7w7jofn",
 						"title": "Take The Gardeners Passage",
 						"artwork": "uhol8dxn7c987ce3lkgcgnyk",
@@ -65430,6 +65822,7 @@
 				"maxQueueSize": 1,
 				"lines": [
 					{
+						"ui": "default",
 						"uid": "r8m718um4u27w9yoq44owbrg",
 						"title": "Admire The Monument",
 						"artwork": "p5hmr6jj0csjuehmtk03hmx7",
@@ -65545,6 +65938,7 @@
 				"maxQueueSize": 1,
 				"lines": [
 					{
+						"ui": "default",
 						"uid": "cpc8rzv3dlttfu6sc08tklox",
 						"title": "Complete The Survey",
 						"trigger": "item-termination",
@@ -65765,6 +66159,7 @@
 				"maxQueueSize": 1,
 				"lines": [
 					{
+						"ui": "default",
 						"uid": "itm9qv9uzosk1n36lkhwd8h1",
 						"title": "Find The Socks Urn",
 						"trigger": "clock-interval",
@@ -65815,6 +66210,7 @@
 				"maxQueueSize": 1,
 				"lines": [
 					{
+						"ui": "default",
 						"uid": "j7he9velkl9q6n7q5qwt1rc3",
 						"title": "Shake Out Socks",
 						"trigger": "manual",
@@ -65978,6 +66374,7 @@
 				"maxQueueSize": 1,
 				"lines": [
 					{
+						"ui": "default",
 						"uid": "k56or7sv06q7gokdi3e9891l",
 						"title": "Turn To The Past",
 						"artwork": "nq8rmcrkkx6loze0j7q6rhqs",
@@ -66389,6 +66786,7 @@
 						]
 					},
 					{
+						"ui": "default",
 						"uid": "fj0kuw4epzd4fp6grn5crpop",
 						"title": "Turn To The Present",
 						"artwork": "hzekzt2826zsr8hfy2ramix5",
@@ -66800,6 +67198,7 @@
 						]
 					},
 					{
+						"ui": "default",
 						"uid": "z4t3b2ypopuwcnhzre1qlu6r",
 						"title": "Turn To The Past",
 						"artwork": "nq8rmcrkkx6loze0j7q6rhqs",
@@ -67211,6 +67610,7 @@
 						]
 					},
 					{
+						"ui": "default",
 						"uid": "kvklq4qjdexz12q7iz6bbbj1",
 						"title": "Turn To The Present",
 						"artwork": "hzekzt2826zsr8hfy2ramix5",
@@ -67672,6 +68072,7 @@
 				"maxQueueSize": 1,
 				"lines": [
 					{
+						"ui": "default",
 						"uid": "f52f55b6-7bfa-4a5f-8a48-7c0fee58b090",
 						"title": "Catch The Altar Fire",
 						"artwork": "mcwuhjifm2rf0jlhilxzmo4l",
@@ -67766,6 +68167,7 @@
 				"maxQueueSize": 1,
 				"lines": [
 					{
+						"ui": "default",
 						"uid": "m8z2ghw2wm9j3ua9mvx8jf5p",
 						"title": "Turn To The Present",
 						"artwork": "hzekzt2826zsr8hfy2ramix5",
@@ -68177,6 +68579,7 @@
 						]
 					},
 					{
+						"ui": "default",
 						"uid": "kscqzd9xtspi1evlbyjxgqw7",
 						"title": "Turn To The Future",
 						"artwork": "u6q41t6eko5hack562zahdg0",
@@ -68588,6 +68991,7 @@
 						]
 					},
 					{
+						"ui": "default",
 						"uid": "ihnao27wghs6w00gu3wg3pgn",
 						"title": "Turn To The Present",
 						"artwork": "hzekzt2826zsr8hfy2ramix5",
@@ -68999,6 +69403,7 @@
 						]
 					},
 					{
+						"ui": "default",
 						"uid": "lqwovylhpjxz58k759z0t7pg",
 						"title": "Turn To The Future",
 						"artwork": "u6q41t6eko5hack562zahdg0",
@@ -69441,6 +69846,7 @@
 				"maxQueueSize": 1,
 				"lines": [
 					{
+						"ui": "default",
 						"uid": "bokbg0vqyrq85dis958w0swo",
 						"title": "Shift The Starlight",
 						"trigger": "clock-interval",
@@ -69491,6 +69897,7 @@
 						"rules": []
 					},
 					{
+						"ui": "default",
 						"uid": "rcgjtmusv4fbf9thnm1101od",
 						"title": "Hold The Starlight",
 						"trigger": "clock-interval",
@@ -69503,6 +69910,7 @@
 						"rules": []
 					},
 					{
+						"ui": "default",
 						"uid": "h4x7bcppd75bjjd13twz4t0o",
 						"title": "Shift The Starlight",
 						"trigger": "clock-interval",
@@ -69626,6 +70034,7 @@
 				"maxQueueSize": 1,
 				"lines": [
 					{
+						"ui": "default",
 						"uid": "o21imv74mzts18lkrfoyr6pn",
 						"title": "The Fire Burns Out",
 						"trigger": "item-termination",
@@ -69698,6 +70107,7 @@
 				"maxQueueSize": 1,
 				"lines": [
 					{
+						"ui": "default",
 						"uid": "ee9z1l5d48r26vo69r6odu4v",
 						"title": "Slide Open In Place",
 						"trigger": "item-termination",
@@ -69756,6 +70166,7 @@
 				"maxQueueSize": 1,
 				"lines": [
 					{
+						"ui": "default",
 						"uid": "equz903v0yhki2gvj6tiz7xo",
 						"title": "Go Through The Breach",
 						"artwork": "wzum61m8yenicqlp3bzyt6y8",
@@ -70747,6 +71158,7 @@
 				"maxQueueSize": 1,
 				"lines": [
 					{
+						"ui": "default",
 						"uid": "gworekuvb9ra7klalsknved4",
 						"title": "Enough Tickling",
 						"trigger": "clock-interval",
@@ -70937,6 +71349,7 @@
 				"maxQueueSize": 1,
 				"lines": [
 					{
+						"ui": "default",
 						"uid": "ptdzpfay81r12akf5ivy3vhl",
 						"title": "Last Apple",
 						"trigger": "item-termination",
@@ -70973,6 +71386,7 @@
 						"rules": []
 					},
 					{
+						"ui": "default",
 						"uid": "tiorqjtidzo57ekzochizrsc",
 						"title": "Pick An Apple",
 						"artwork": "u4fm8xrnytboasl16z9bfomd",
@@ -71066,6 +71480,7 @@
 				"maxQueueSize": 1,
 				"lines": [
 					{
+						"ui": "default",
 						"uid": "aavgdt3n5gcgb60o6r1iiznx",
 						"title": "Put Out The Nightlight",
 						"artwork": "djoin8uho0xzfhcbz5ncv15j",
@@ -71153,6 +71568,7 @@
 				"maxQueueSize": 1,
 				"lines": [
 					{
+						"ui": "default",
 						"uid": "p7ckg5gppsoetzr4sqlbfk18",
 						"title": "Go Through The Breach",
 						"artwork": "wzum61m8yenicqlp3bzyt6y8",
@@ -71391,6 +71807,7 @@
 				"maxQueueSize": 1,
 				"lines": [
 					{
+						"ui": "default",
 						"uid": "w2xbmpi9jfeo7wuzr4ezk65x",
 						"title": "Toddle Around",
 						"artwork": "epwy4gu6050ervu0n1e0cdwq",
@@ -71422,6 +71839,7 @@
 						"rules": []
 					},
 					{
+						"ui": "default",
 						"uid": "0bff2351cf04426fafd5959b",
 						"title": "Enjoy the Garden",
 						"artwork": "epwy4gu6050ervu0n1e0cdwq",
@@ -71435,6 +71853,7 @@
 						"rules": []
 					},
 					{
+						"ui": "default",
 						"uid": "dalshz6z40gm24nyfnm0zk92",
 						"title": "Curl Back Into Stone",
 						"artwork": "web5xinvipx3w3wqm92291w8",
@@ -71486,6 +71905,7 @@
 						"rules": []
 					},
 					{
+						"ui": "default",
 						"uid": "7e63b02c-cfe2-4e95-8ecc-87fe99ce7b9d",
 						"title": "Catch The Altar Fire",
 						"artwork": "lyeuab09gmpv8dosi36phx08",
@@ -71544,6 +71964,7 @@
 				"maxQueueSize": 1,
 				"lines": [
 					{
+						"ui": "default",
 						"uid": "a5a88f17-8877-4220-a54f-e9e4fbdfa878",
 						"title": "Burn Down To Ash",
 						"trigger": "clock-interval",
@@ -71609,6 +72030,7 @@
 				"maxQueueSize": 1,
 				"lines": [
 					{
+						"ui": "default",
 						"uid": "lqjfr7kl5pthnhmvhcze9ku7",
 						"title": "Dress A Marble Block",
 						"artwork": "q46dnmtcmkegnqp78gmk8yep",
@@ -71677,6 +72099,7 @@
 						"rules": []
 					},
 					{
+						"ui": "default",
 						"uid": "rgl7pi7i7oeq92t92wtiqqrf",
 						"title": "Sort Mica From Tailings",
 						"artwork": "a0xoxra049nx01pkp33m09z0",
@@ -71925,6 +72348,7 @@
 				"maxQueueSize": 1,
 				"lines": [
 					{
+						"ui": "default",
 						"uid": "asgbe92u3j64ev14l1b5m2ue",
 						"title": "Look For A Shower",
 						"artwork": "is50cf455se2xphtnybzcnzn",
@@ -71956,6 +72380,7 @@
 						"rules": []
 					},
 					{
+						"ui": "default",
 						"uid": "aha2m0cnef4o48o7adv25uet",
 						"title": "Glare At The Mess",
 						"artwork": "is50cf455se2xphtnybzcnzn",
@@ -71969,6 +72394,7 @@
 						"rules": []
 					},
 					{
+						"ui": "default",
 						"uid": "t332l52fmdcorlo8zz0xf5g8",
 						"title": "Catch The Altar Fire",
 						"artwork": "yqgkyv72emo1ytwufkezviom",
@@ -72244,6 +72670,7 @@
 				"maxQueueSize": 1,
 				"lines": [
 					{
+						"ui": "default",
 						"uid": "k57w5n7z4n6jraw0cfbsbzze",
 						"title": "Spoil",
 						"trigger": "item-termination",
@@ -72334,6 +72761,7 @@
 				"maxQueueSize": 1,
 				"lines": [
 					{
+						"ui": "default",
 						"uid": "ysk7m8cfz6ega4y9ocrne13a",
 						"title": "Hold Flame",
 						"trigger": "clock-interval",
@@ -72346,6 +72774,7 @@
 						"rules": []
 					},
 					{
+						"ui": "default",
 						"uid": "va0jap6e2fch1hy49dsk0slt",
 						"title": "Recover Flame",
 						"trigger": "clock-interval",
@@ -72396,6 +72825,7 @@
 						"rules": []
 					},
 					{
+						"ui": "default",
 						"uid": "ir7tc28qubf3v1bthaexp34t",
 						"title": "Extinguish The Lamp",
 						"trigger": "manual",
@@ -72446,6 +72876,7 @@
 						"rules": []
 					},
 					{
+						"ui": "default",
 						"uid": "joqhyoyfujqsec36jag7eos9",
 						"title": "Flame Goes Out",
 						"trigger": "clock-interval",
@@ -72582,6 +73013,7 @@
 				"maxQueueSize": 1,
 				"lines": [
 					{
+						"ui": "default",
 						"uid": "vs1wggcvci9f0gbutnshgnpf",
 						"title": "Finish Blue Paint",
 						"trigger": "item-termination",
@@ -72770,6 +73202,7 @@
 				"maxQueueSize": 1,
 				"lines": [
 					{
+						"ui": "default",
 						"uid": "zuxe0n650l8n7u68ixt22pmj",
 						"title": "Turn On",
 						"artwork": "bfha2npcu1pspgatyuhpmut5",
@@ -72917,6 +73350,7 @@
 				"maxQueueSize": 1,
 				"lines": [
 					{
+						"ui": "default",
 						"uid": "qyomf1zuyof9mjttcx47vqd8",
 						"title": "Pry The Key From The Spine",
 						"artwork": "effbsdv13qoss7v2ryuhhs9l",
@@ -73225,6 +73659,7 @@
 				"maxQueueSize": 1,
 				"lines": [
 					{
+						"ui": "default",
 						"uid": "wdu6fesy4wldxr8bdpx5ey9z",
 						"title": "Toddle Around",
 						"artwork": "lt0mavhmy1vlqwdtshd9vcl8",
@@ -73256,6 +73691,7 @@
 						"rules": []
 					},
 					{
+						"ui": "default",
 						"uid": "28f94678626708f8f9e51df6",
 						"title": "Enjoy the Garden",
 						"artwork": "lt0mavhmy1vlqwdtshd9vcl8",
@@ -73269,6 +73705,7 @@
 						"rules": []
 					},
 					{
+						"ui": "default",
 						"uid": "dj5oytfb25t2cxtdervog4oc",
 						"title": "Curl Back Into Stone",
 						"artwork": "jfn6sqmlbo7ouq75ssk49eh1",
@@ -73320,6 +73757,7 @@
 						"rules": []
 					},
 					{
+						"ui": "default",
 						"uid": "f4fb66b5-ee00-4514-80d9-ed7feaf285da",
 						"title": "Catch The Altar Fire",
 						"artwork": "yqgkyv72emo1ytwufkezviom",
@@ -73393,6 +73831,7 @@
 				"maxQueueSize": 1,
 				"lines": [
 					{
+						"ui": "default",
 						"uid": "olozuwo1af3cm8j9vil69ueq",
 						"title": "Go Through",
 						"trigger": "manual",
@@ -73865,6 +74304,7 @@
 				"maxQueueSize": 1,
 				"lines": [
 					{
+						"ui": "default",
 						"uid": "edd93d32-7d0e-4e21-a1c3-629dee01c6ec",
 						"title": "Ask For The Nursery Key",
 						"artwork": "n84rtnowwb52y1u6xshiy3uk",
@@ -73943,6 +74383,7 @@
 						]
 					},
 					{
+						"ui": "default",
 						"uid": "8531a890-419f-47ef-b325-5227fc40233d",
 						"title": "Stop Laughing",
 						"trigger": "item-termination",
@@ -73979,6 +74420,7 @@
 						"rules": []
 					},
 					{
+						"ui": "default",
 						"uid": "u53k3ibc76vwdnr7xlcp9b51",
 						"title": "Haunt The Vestibule",
 						"artwork": "gymd7251icuk7b7ujg80tavl",
@@ -74045,6 +74487,7 @@
 				"maxQueueSize": 1,
 				"lines": [
 					{
+						"ui": "default",
 						"uid": "vl9h6y7x19vpd1kzarygebkb",
 						"title": "Turn Off",
 						"artwork": "puudremg8yai4cgd2n17xdbz",
@@ -74147,6 +74590,7 @@
 				"maxQueueSize": 1,
 				"lines": [
 					{
+						"ui": "default",
 						"uid": "ol8pvoph5y8zdhr1r3sy530b",
 						"title": "The Forgotten Library",
 						"artwork": "cx5lypa71so27xu8k9xgi6l8",
@@ -74214,6 +74658,7 @@
 				"maxQueueSize": 1,
 				"lines": [
 					{
+						"ui": "default",
 						"uid": "f1849f90-3d87-4c78-8390-d7e44d1a3071",
 						"title": "Catch The Altar Fire",
 						"artwork": "zltxdgzt8mrpmazhljymgujg",
@@ -74273,6 +74718,7 @@
 				"maxQueueSize": 1,
 				"lines": [
 					{
+						"ui": "default",
 						"uid": "nl8uv1al7uy1tl6pze9hddv1",
 						"title": "En Garde, Florist!",
 						"trigger": "clock-interval",
@@ -74418,6 +74864,7 @@
 						]
 					},
 					{
+						"ui": "default",
 						"uid": "jcqmrv11y8l7jtthik3ecs36",
 						"title": "En Garde, Florist!",
 						"trigger": "clock-interval",
@@ -74563,6 +75010,7 @@
 						]
 					},
 					{
+						"ui": "default",
 						"uid": "fs85ihrv4k9ahnnqrquyru8w",
 						"title": "En Garde, Florist!",
 						"trigger": "clock-interval",
@@ -74708,6 +75156,7 @@
 						]
 					},
 					{
+						"ui": "default",
 						"uid": "r4jl2xgl4bujh2v5yo0z0je2",
 						"title": "En Garde, Florist!",
 						"trigger": "clock-interval",
@@ -74853,6 +75302,7 @@
 						]
 					},
 					{
+						"ui": "default",
 						"uid": "nlc2em05ir13o6i8a9gx3ydh",
 						"title": "The Bouquet Has Seen Better Days",
 						"trigger": "clock-interval",
@@ -75067,6 +75517,7 @@
 						]
 					},
 					{
+						"ui": "default",
 						"uid": "s88dsth5xnfefxtx2ojwz3wg",
 						"title": "Too Bright For Flowers",
 						"trigger": "clock-interval",
@@ -75143,6 +75594,7 @@
 						]
 					},
 					{
+						"ui": "default",
 						"uid": "bze9ojt0j16on3zadn3o3p71",
 						"title": "Admiring The Bouquet",
 						"description": "Intentional idle draw: self-distance material cannot select its owner or another Board root in the occupied cell. Missing coverage consumes the weighted pulse without admitting a Job, keeping feather, light and pairing interactions available.",
@@ -75263,6 +75715,7 @@
 						]
 					},
 					{
+						"ui": "default",
 						"uid": "tvvqxzuzjzep7rs1am6i2toe",
 						"title": "Keep The Bouquet And Laugh",
 						"trigger": "clock-interval",
@@ -75371,6 +75824,7 @@
 				"maxQueueSize": 1,
 				"lines": [
 					{
+						"ui": "default",
 						"uid": "hir305xj12us2x6egex4u5v5",
 						"title": "Enter The Next Chamber",
 						"artwork": "qv7ymqkh041lnwc2sugn6fqo",
@@ -75423,6 +75877,7 @@
 				"maxQueueSize": 1,
 				"lines": [
 					{
+						"ui": "default",
 						"uid": "jn5trnkscvv3cekq69aqpnj3",
 						"title": "Become An Ember Imp",
 						"artwork": "tnvwop4lyorwiysoqcuo3mp2",
@@ -75496,6 +75951,7 @@
 				"maxQueueSize": 1,
 				"lines": [
 					{
+						"ui": "default",
 						"uid": "a5sogk8vo4erivopk3lncgd2",
 						"title": "Part With A Bouquet",
 						"trigger": "clock-interval",
@@ -75999,6 +76455,7 @@
 				"maxQueueSize": 1,
 				"lines": [
 					{
+						"ui": "default",
 						"uid": "jcrz8woyant4aue99iz08s73",
 						"title": "Flowers Wither",
 						"artwork": "t0r4emeosg8wbb01o9t8vume",
@@ -76143,6 +76600,7 @@
 				"maxQueueSize": 1,
 				"lines": [
 					{
+						"ui": "default",
 						"uid": "b7d4fbcb-d9c8-4f19-bf10-2ccb814fba81",
 						"title": "Catch The Altar Fire",
 						"artwork": "x7xa3oxhdvx8f0raqtl69c58",
@@ -76202,6 +76660,7 @@
 				"maxQueueSize": 1,
 				"lines": [
 					{
+						"ui": "default",
 						"uid": "o9f5i0ny4y72kpgd47j6uhun",
 						"title": "Follow the maintenance stair",
 						"trigger": "manual",
@@ -76288,6 +76747,7 @@
 				"maxQueueSize": 1,
 				"lines": [
 					{
+						"ui": "default",
 						"uid": "mtjdn8y2z42ps6ox5yjv9h14",
 						"title": "Fresh And Ready To Hop",
 						"artwork": "w1fx5hilzvhz1wd9lowu1uiy",
@@ -76339,6 +76799,7 @@
 						"rules": []
 					},
 					{
+						"ui": "default",
 						"uid": "nut6bq06yr1utjuw07psbeqa",
 						"title": "Catch The Altar Fire",
 						"artwork": "jfnaiw6sh5bsbz8gh72nlzpv",
@@ -76544,6 +77005,7 @@
 				"maxQueueSize": 1,
 				"lines": [
 					{
+						"ui": "default",
 						"uid": "zue3i0fhzx7w3qw5yxvqc89o",
 						"title": "An Unwelcome Parting Gift",
 						"artwork": "lbexvgrr69vd3sc7rxhpymn2",
@@ -76605,6 +77067,7 @@
 						"rules": []
 					},
 					{
+						"ui": "default",
 						"uid": "ennv96e2v4arre3pgzamfl8s",
 						"title": "The Magpie Flees The Fire",
 						"artwork": "jfnaiw6sh5bsbz8gh72nlzpv",
@@ -76683,6 +77146,7 @@
 				"maxQueueSize": 1,
 				"lines": [
 					{
+						"ui": "default",
 						"uid": "f21g133pcu17ygh28bj17vxd",
 						"title": "Step Across To The Fire",
 						"trigger": "manual",
@@ -76743,6 +77207,7 @@
 				"maxQueueSize": 1,
 				"lines": [
 					{
+						"ui": "default",
 						"uid": "kxh2nd7djkuwzntrd1pb61cj",
 						"title": "Burn to Ash",
 						"trigger": "item-termination",
@@ -76824,6 +77289,7 @@
 				"maxQueueSize": 1,
 				"lines": [
 					{
+						"ui": "default",
 						"uid": "zn22uoq7ixw0bg4fj45plvzp",
 						"title": "Return To The Courtyard",
 						"trigger": "manual",
@@ -76926,6 +77392,7 @@
 				"maxQueueSize": 1,
 				"lines": [
 					{
+						"ui": "default",
 						"uid": "dj1gv0ztvpizvdcde1csfpi5",
 						"title": "A Very Full Belly",
 						"artwork": "cyrzn026vxv3qrnrxa6t5tpm",
@@ -76977,6 +77444,7 @@
 						"rules": []
 					},
 					{
+						"ui": "default",
 						"uid": "nrrtppanajmz6fno2n6ptxnv",
 						"title": "Catch The Altar Fire",
 						"artwork": "yqgkyv72emo1ytwufkezviom",
@@ -77076,6 +77544,7 @@
 				"maxQueueSize": 1,
 				"lines": [
 					{
+						"ui": "default",
 						"uid": "z64po8iuuhmh2q1mih390lcv",
 						"title": "Fall Asleep In The Cradle",
 						"trigger": "clock-interval",
@@ -77189,6 +77658,7 @@
 				"maxQueueSize": 1,
 				"lines": [
 					{
+						"ui": "default",
 						"uid": "oqr6lpwqmg1933ozqwiqfhel",
 						"title": "Return To The Courtyard",
 						"artwork": "hk4e8ywhk9rw8xfza8wgc78x",
@@ -77262,6 +77732,7 @@
 				"maxQueueSize": 1,
 				"lines": [
 					{
+						"ui": "default",
 						"uid": "jwteo7ghjw0fc8rkcs13ly16",
 						"title": "Settle Back Into Green",
 						"artwork": "xc1hhktzsgdo1uxz3pi88ca3",
@@ -77313,6 +77784,7 @@
 						"rules": []
 					},
 					{
+						"ui": "default",
 						"uid": "a8195110-ed3f-4beb-9a3c-7d8b23bde3d0",
 						"title": "Catch The Altar Fire",
 						"artwork": "k02q40pegstul372ianauk03",
@@ -77428,6 +77900,7 @@
 				"maxQueueSize": 1,
 				"lines": [
 					{
+						"ui": "default",
 						"uid": "jfqgyy2zq3dg625t9rf25xxg",
 						"title": "Enough Tickling",
 						"trigger": "clock-interval",
@@ -77555,6 +78028,7 @@
 				"maxQueueSize": 1,
 				"lines": [
 					{
+						"ui": "default",
 						"uid": "spu7q01bgkb2pql0outqdf4u",
 						"title": "Wriggle Free",
 						"trigger": "item-termination",
@@ -77646,6 +78120,7 @@
 				"maxQueueSize": 1,
 				"lines": [
 					{
+						"ui": "default",
 						"uid": "k30b4a0erd07a58j6u6vs20h",
 						"title": "Record The Specimen",
 						"trigger": "manual",
@@ -77736,6 +78211,7 @@
 				"maxQueueSize": 1,
 				"lines": [
 					{
+						"ui": "default",
 						"uid": "p3rk53g6kg47p8ed8qqj39sl",
 						"title": "En Garde, Florist!",
 						"trigger": "clock-interval",
@@ -77882,6 +78358,7 @@
 						]
 					},
 					{
+						"ui": "default",
 						"uid": "yz5e0d9bae3hykulz5eowxms",
 						"title": "En Garde, Florist!",
 						"trigger": "clock-interval",
@@ -78028,6 +78505,7 @@
 						]
 					},
 					{
+						"ui": "default",
 						"uid": "ih8ycwemn8mu326gh8luo9ws",
 						"title": "En Garde, Florist!",
 						"trigger": "clock-interval",
@@ -78174,6 +78652,7 @@
 						]
 					},
 					{
+						"ui": "default",
 						"uid": "ned6nrd10ev3uxvodezce491",
 						"title": "En Garde, Florist!",
 						"trigger": "clock-interval",
@@ -78320,6 +78799,7 @@
 						]
 					},
 					{
+						"ui": "default",
 						"uid": "sj6uqez9oezei7qd7y9ij60w",
 						"title": "The Bouquet Has Seen Better Days",
 						"trigger": "clock-interval",
@@ -78535,6 +79015,7 @@
 						]
 					},
 					{
+						"ui": "default",
 						"uid": "xsqejj70z8ozr0ftp7xiwvwm",
 						"title": "Too Bright For Flowers",
 						"trigger": "clock-interval",
@@ -78611,6 +79092,7 @@
 						]
 					},
 					{
+						"ui": "default",
 						"uid": "m2crhpkugomnsjja3d9uz3rj",
 						"title": "Admiring The Bouquet",
 						"description": "Intentional idle draw: self-distance material cannot select its owner or another Board root in the occupied cell. Missing coverage consumes the weighted pulse without admitting a Job, keeping feather, light and pairing interactions available.",
@@ -78732,6 +79214,7 @@
 						]
 					},
 					{
+						"ui": "default",
 						"uid": "m07z73tjurnlmkml4hpt9eyh",
 						"title": "Keep The Bouquet And Stop Laughing",
 						"trigger": "clock-interval",
@@ -78832,6 +79315,7 @@
 				"maxQueueSize": 1,
 				"lines": [
 					{
+						"ui": "default",
 						"uid": "bydq6nb82odvr1at2e0k0um1",
 						"title": "Go Through The Passage",
 						"trigger": "manual",
@@ -78898,6 +79382,7 @@
 				"maxQueueSize": 1,
 				"lines": [
 					{
+						"ui": "default",
 						"uid": "pnxnvrozda9zujia4axergq3",
 						"title": "Reveal The Survey Chamber",
 						"trigger": "clock-interval",
@@ -79106,6 +79591,7 @@
 				"maxQueueSize": 1,
 				"lines": [
 					{
+						"ui": "default",
 						"uid": "nnvxlkopkvcgptv03wz52ngh",
 						"title": "Lift Out The Pendulum",
 						"artwork": "ck50tg5go6rhl374wonmajzv",
@@ -79375,6 +79861,7 @@
 				"maxQueueSize": 1,
 				"lines": [
 					{
+						"ui": "default",
 						"uid": "lcc6jzx0mvn6ykc252lzy4sa",
 						"title": "Digest",
 						"trigger": "item-termination",
@@ -79421,6 +79908,7 @@
 						"rules": []
 					},
 					{
+						"ui": "default",
 						"uid": "4c95314c-6dee-4f54-8757-664f740ce2d2",
 						"title": "Ask For A Feather",
 						"description": "Ask politely. The magpie shares a feather.",
@@ -79475,6 +79963,7 @@
 				"maxQueueSize": 1,
 				"lines": [
 					{
+						"ui": "default",
 						"uid": "ax49tnoeycclucz6xgaap98v",
 						"title": "Turn Off",
 						"trigger": "manual",
@@ -79540,6 +80029,7 @@
 				"maxQueueSize": 1,
 				"lines": [
 					{
+						"ui": "default",
 						"uid": "j35to8h28stwvajozaycg7o0",
 						"title": "Inscribe Blue Orb",
 						"artwork": "t3aefr3v5e117rkvlpoxg5r8",
@@ -79593,6 +80083,7 @@
 						"rules": []
 					},
 					{
+						"ui": "default",
 						"uid": "bc3x9gx6wa2vdp1acchcv029",
 						"title": "Inscribe Red Orb",
 						"artwork": "xcqkrrl1eda6ctbp296pvmkw",
@@ -79646,6 +80137,7 @@
 						"rules": []
 					},
 					{
+						"ui": "default",
 						"uid": "k83rm7o1dvii0u6m6wmycsov",
 						"title": "Inscribe Yellow Orb",
 						"artwork": "tteve43jeib1mryo5o9v6tlu",
@@ -79699,6 +80191,7 @@
 						"rules": []
 					},
 					{
+						"ui": "default",
 						"uid": "bnyhuxurppqpz10i4m4899hq",
 						"title": "Inscribe Green Orb",
 						"artwork": "jmn0ghslzserkxuia136z51t",
@@ -79752,6 +80245,7 @@
 						"rules": []
 					},
 					{
+						"ui": "default",
 						"uid": "nk1s55zn2ay97jqg7qhntjjt",
 						"title": "Inscribe Purple Orb",
 						"artwork": "g77kxiijkwcfw6f3fskdyf91",
@@ -79805,6 +80299,7 @@
 						"rules": []
 					},
 					{
+						"ui": "default",
 						"uid": "ql9wb7bv1i1mlpu5vxbq8uij",
 						"title": "Inscribe Cyan Orb",
 						"artwork": "uzsyycrnvbx94cs5n14fvnud",
@@ -80234,6 +80729,7 @@
 				"maxQueueSize": 1,
 				"lines": [
 					{
+						"ui": "default",
 						"uid": "wc3whztfnnzck9pr4njdttu7",
 						"title": "Observe The Night Sky",
 						"trigger": "manual",
@@ -80346,6 +80842,7 @@
 				"maxQueueSize": 1,
 				"lines": [
 					{
+						"ui": "default",
 						"uid": "q5mlkctest2v6azm0ruz5h4o",
 						"title": "Remove The Orb",
 						"artwork": "opv5a86nmhrbb98cpnabvxa8",
@@ -80930,6 +81427,7 @@
 				"maxQueueSize": 1,
 				"lines": [
 					{
+						"ui": "default",
 						"uid": "ta5dxvxvkk80ps4e4m34kp3r",
 						"title": "Drift",
 						"artwork": "gymd7251icuk7b7ujg80tavl",
@@ -80962,6 +81460,7 @@
 						"rules": []
 					},
 					{
+						"ui": "default",
 						"uid": "cj5cznz57032mnxmr0gi0hsm",
 						"title": "Hop",
 						"artwork": "gymd7251icuk7b7ujg80tavl",
@@ -81141,6 +81640,7 @@
 				"maxQueueSize": 1,
 				"lines": [
 					{
+						"ui": "default",
 						"uid": "x3gb6mhb9g4zjpkyet4hvw8f",
 						"title": "Curl Back Into Bonsai",
 						"artwork": "tpfjdnxuat2wslo0e8p3gqqr",
@@ -81192,6 +81692,7 @@
 						"rules": []
 					},
 					{
+						"ui": "default",
 						"uid": "0e91e871-6f90-4a24-880c-45e8b36be2a0",
 						"title": "Catch The Altar Fire",
 						"artwork": "mcwuhjifm2rf0jlhilxzmo4l",
@@ -81265,6 +81766,7 @@
 				"maxQueueSize": 1,
 				"lines": [
 					{
+						"ui": "default",
 						"uid": "ln7rtmb4t8nz2xdbekc9wn7z",
 						"title": "Go Through The Passage",
 						"trigger": "manual",
@@ -81315,6 +81817,7 @@
 				"maxQueueSize": 1,
 				"lines": [
 					{
+						"ui": "default",
 						"uid": "tzlkgw7fh3prsymgyjdr7pmy",
 						"title": "Straighten Up",
 						"trigger": "item-termination",
@@ -81864,6 +82367,7 @@
 				"maxQueueSize": 1,
 				"lines": [
 					{
+						"ui": "default",
 						"uid": "cdd5rj1hyokw4x0groj2pjqs",
 						"title": "Drift",
 						"artwork": "gymd7251icuk7b7ujg80tavl",
@@ -81896,6 +82400,7 @@
 						"rules": []
 					},
 					{
+						"ui": "default",
 						"uid": "hjulzvkl3bn6hj66c39ybx38",
 						"title": "Hop",
 						"artwork": "gymd7251icuk7b7ujg80tavl",
@@ -81970,6 +82475,7 @@
 				"maxQueueSize": 1,
 				"lines": [
 					{
+						"ui": "default",
 						"uid": "djl5n1e4ncpw1cxw3swwo2gj",
 						"title": "A Very Full Belly",
 						"artwork": "bqtwf2ojr27cou4vyd1u72a6",
@@ -82021,6 +82527,7 @@
 						"rules": []
 					},
 					{
+						"ui": "default",
 						"uid": "xtl7626vgodrzzrqiiezsopc",
 						"title": "Catch The Altar Fire",
 						"artwork": "jfnaiw6sh5bsbz8gh72nlzpv",
@@ -82079,6 +82586,7 @@
 				"maxQueueSize": 1,
 				"lines": [
 					{
+						"ui": "default",
 						"uid": "6751e581-30c6-4d7a-99dc-db32fb11b521",
 						"title": "Burn Down To Ash",
 						"trigger": "clock-interval",
