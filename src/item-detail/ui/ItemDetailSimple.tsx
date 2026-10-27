@@ -71,6 +71,7 @@ const ItemSimplePendingCancel = ({
 			inert={!present}
 		>
 			<Tooltip
+				disabled={disabled}
 				content={translate(
 					"Cancel the planned batches of this recipe. Anything already cooking keeps going.",
 				)}
@@ -131,10 +132,11 @@ export const ItemDetailSimple = ({
 }: ItemDetailSimpleProps) => {
 	const { translateLineFn, translateHintFn } = useGamePackTranslation();
 	const line = detail.defaultLine;
+	const lineDisabled = disabled || stale || detail.defaultLineDisabled;
 	const controller = useItemSimpleDefaultController({
 		ownerItemId,
 		lineUid: line?.uid,
-		disabled: disabled || stale || line === undefined,
+		disabled: lineDisabled || line === undefined,
 		ready: detail.defaultLinePlayReady,
 	});
 	const statuses = useItemLinesStatus(ownerItemId);
@@ -142,14 +144,10 @@ export const ItemDetailSimple = ({
 		(status) => status.lineUid === line?.uid && status.queued > 0,
 	);
 	const actionDisabled =
-		disabled ||
-		stale ||
-		line === undefined ||
-		!detail.defaultLinePlayReady ||
-		controller.pending;
+		lineDisabled || line === undefined || !detail.defaultLinePlayReady || controller.pending;
 	// Material-supply tint includes in-flight autofill; it never admits a start.
 	const visualReady =
-		(detail.defaultLinePlayReady || detail.defaultLineAutofillCovered) && !disabled && !stale;
+		(detail.defaultLinePlayReady || detail.defaultLineAutofillCovered) && !lineDisabled;
 	const hasRequirements = line?.input.some(
 		(input) =>
 			input.type === "materials" ||
@@ -160,7 +158,7 @@ export const ItemDetailSimple = ({
 			<ItemSimpleQueueCancel
 				ownerItemId={ownerItemId}
 				lineUid={line.uid}
-				disabled={disabled}
+				disabled={lineDisabled}
 				hasPendingWork={hasPendingWork}
 			/>
 		);
@@ -179,29 +177,52 @@ export const ItemDetailSimple = ({
 						data-ui="ItemSimpleDefaultLine"
 					>
 						<div
-							className="relative pb-9 data-[ui-has-requirements=false]:mx-auto data-[ui-has-requirements=false]:w-3/4 data-[ui-has-requirements=false]:max-w-sm"
+							className="relative pb-9 data-[ui-has-requirements=false]:mx-auto data-[ui-has-requirements=false]:w-3/4 data-[ui-has-requirements=false]:max-w-sm data-[ui-rule-disabled=true]:cursor-not-allowed"
 							{...readDataUiFn({
 								dataUi: "ItemSimpleDefaultControlGroup",
 								state: {
 									hasRequirements: Boolean(hasRequirements),
+									ruleDisabled: detail.defaultLineDisabled,
+									cursor: detail.defaultLineDisabled ? "not-allowed" : undefined,
 								},
 							})}
 						>
-							{hasRequirements ? (
-								<div
-									className="grid min-h-20 grid-cols-2 items-center gap-4 rounded-2xl bg-selection/75 px-2 py-3 backdrop-blur-md"
-									data-ui="ItemSimpleDefaultControls"
-								>
-									<ItemLineInputs
-										ownerItemId={ownerItemId}
-										line={line}
-										idle={false}
-										compact
-										disabled={disabled || stale}
-									/>
-									<LinkButton
+							<div inert={detail.defaultLineDisabled}>
+								{hasRequirements ? (
+									<div
+										className="grid min-h-20 grid-cols-2 items-center gap-4 rounded-2xl bg-selection/75 px-2 py-3 backdrop-blur-md"
+										data-ui="ItemSimpleDefaultControls"
+									>
+										<ItemLineInputs
+											ownerItemId={ownerItemId}
+											line={line}
+											compact
+											disabled={lineDisabled}
+											ruleDisabled={detail.defaultLineDisabled}
+										/>
+										<LinkButton
+											data-action={`start production ${line.title}`}
+											className="flex min-h-16 w-fit max-w-full min-w-0 items-center justify-self-end gap-2 px-2 py-1 text-left text-lg leading-tight font-semibold disabled:hover:text-muted data-[ui-visual-ready=true]:disabled:text-accent data-[ui-visual-ready=true]:disabled:hover:text-accent"
+											disabled={actionDisabled}
+											cursorIntent={controller.pending ? "wait" : undefined}
+											onClick={controller.startFn}
+											{...readDataUiFn({
+												dataUi: "ItemSimpleDefaultAction",
+												state: {
+													visualReady,
+												},
+											})}
+										>
+											<Play className="size-5 shrink-0 fill-current" />
+											<span>
+												{translateLineFn(line.uid, "title", line.title)}
+											</span>
+										</LinkButton>
+									</div>
+								) : (
+									<PrimaryButton
 										data-action={`start production ${line.title}`}
-										className="flex min-h-16 w-fit max-w-full min-w-0 items-center justify-self-end gap-2 px-2 py-1 text-left text-lg leading-tight font-semibold disabled:hover:text-muted data-[ui-visual-ready=true]:disabled:text-accent data-[ui-visual-ready=true]:disabled:hover:text-accent"
+										className="flex min-h-14 w-full gap-2 px-4 py-2 text-xl leading-tight data-[ui-visual-ready=true]:disabled:opacity-100"
 										disabled={actionDisabled}
 										cursorIntent={controller.pending ? "wait" : undefined}
 										onClick={controller.startFn}
@@ -212,33 +233,14 @@ export const ItemDetailSimple = ({
 											},
 										})}
 									>
-										<Play className="size-5 shrink-0 fill-current" />
-										<span>
+										<Play className="size-6 shrink-0 fill-current" />
+										<span className="min-w-0 text-center whitespace-normal">
 											{translateLineFn(line.uid, "title", line.title)}
 										</span>
-									</LinkButton>
-								</div>
-							) : (
-								<PrimaryButton
-									data-action={`start production ${line.title}`}
-									className="flex min-h-14 w-full gap-2 px-4 py-2 text-xl leading-tight data-[ui-visual-ready=true]:disabled:opacity-100"
-									disabled={actionDisabled}
-									cursorIntent={controller.pending ? "wait" : undefined}
-									onClick={controller.startFn}
-									{...readDataUiFn({
-										dataUi: "ItemSimpleDefaultAction",
-										state: {
-											visualReady,
-										},
-									})}
-								>
-									<Play className="size-6 shrink-0 fill-current" />
-									<span className="min-w-0 text-center whitespace-normal">
-										{translateLineFn(line.uid, "title", line.title)}
-									</span>
-								</PrimaryButton>
-							)}
-							<div className="absolute right-3 bottom-0">{cancel}</div>
+									</PrimaryButton>
+								)}
+								<div className="absolute right-3 bottom-0">{cancel}</div>
+							</div>
 						</div>
 						{detail.defaultLineDisabled &&
 						detail.defaultLineBlockingHint !== undefined ? (

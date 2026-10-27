@@ -39,24 +39,24 @@ export const ItemProductionRow = ({
 	const { translateLineFn } = useGamePackTranslation();
 	return (
 		<article
-			className="group/production-row relative isolate px-3 transition-colors duration-300 ease-out data-[ui-clickable=true]:cursor-pointer data-[ui-clickable=true]:hover:bg-surface-raised/35"
+			className="group/production-row relative isolate px-3 transition-colors duration-300 ease-out data-[ui-clickable=true]:cursor-pointer data-[ui-clickable=true]:hover:bg-surface-raised/35 data-[ui-rule-disabled=true]:cursor-not-allowed"
 			{...readDataUiFn({
 				dataUi: "ItemProductionRow",
 				state: {
-					clickable: activateFn !== undefined && !disabled,
+					clickable: activateFn !== undefined && !disabled && !ruleDisabled,
 					cursor:
-						activateFn === undefined
+						activateFn === undefined && !ruleDisabled
 							? undefined
 							: readControlCursorSemanticFn({
-									disabled,
-									intent: pending ? "wait" : undefined,
+									disabled: disabled || ruleDisabled,
+									intent: pending && !ruleDisabled ? "wait" : undefined,
 								}),
 					colorAvailable,
 					ruleDisabled,
 				},
 			})}
 			onClick={(event) => {
-				if (disabled) return;
+				if (disabled || ruleDisabled) return;
 				if (event.defaultPrevented || !(event.target instanceof Element)) return;
 				// Nested controls own their clicks, including disabled buttons and their artwork.
 				if (event.target.closest("button, a, input, select, textarea, [contenteditable]"))
@@ -65,7 +65,10 @@ export const ItemProductionRow = ({
 			}}
 			data-line-uid={line.uid}
 		>
-			<div className="relative isolate grid min-h-[17.6rem] grid-rows-[minmax(3.5rem,1fr)_auto_minmax(3.5rem,1fr)] py-3">
+			<div
+				className="relative isolate grid min-h-[17.6rem] grid-rows-[minmax(3.5rem,1fr)_auto_minmax(3.5rem,1fr)] py-3"
+				inert={ruleDisabled}
+			>
 				{backdrop}
 				<div className="flex items-center gap-3 self-start">
 					{leadingControl}

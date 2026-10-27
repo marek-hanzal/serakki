@@ -7,10 +7,15 @@ interface TooltipProps extends useTooltipController.Props {
 	readonly children: ReactElement;
 	readonly content: ReactNode;
 	readonly contentClassName?: string;
+	readonly disabled?: boolean;
 }
 
-/** Positions short contextual help without coupling callers to Floating UI. */
-export const Tooltip = ({ children, content, contentClassName, placement }: TooltipProps) => {
+const ActiveTooltip = ({
+	children,
+	content,
+	contentClassName,
+	placement,
+}: Omit<TooltipProps, "disabled">) => {
 	const {
 		open,
 		floatingStyles,
@@ -49,3 +54,7 @@ export const Tooltip = ({ children, content, contentClassName, placement }: Tool
 		</>
 	);
 };
+
+/** Disabled help renders only its child and acquires no hover or portal resources. */
+export const Tooltip = ({ disabled = false, ...props }: TooltipProps) =>
+	disabled ? props.children : <ActiveTooltip {...props} />;

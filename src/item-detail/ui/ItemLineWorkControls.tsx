@@ -41,7 +41,7 @@ const WorkGroup = ({ children }: { readonly children: ReactNode }) => {
 			}}
 			inert={!present}
 		>
-			<div className="flex w-max items-center gap-3 pl-3 whitespace-nowrap">{children}</div>
+			<div className="flex w-max items-center gap-3 whitespace-nowrap">{children}</div>
 		</motion.div>
 	);
 };
@@ -71,13 +71,14 @@ export const ItemLineWorkControls = ({
 	const active = props.jobId !== undefined;
 	return (
 		<div
-			className="flex items-center"
+			className="flex items-center rounded-lg bg-surface/50 p-1.5 empty:p-0"
 			data-ui="ItemLineWorkControls"
 		>
 			<AnimatePresence initial={false}>
 				{queued > 0 ? (
 					<WorkGroup key="queued">
 						<Tooltip
+							disabled={props.disabled}
 							content={translate(
 								"Cancel the planned batches of this recipe. Anything already cooking keeps going.",
 							)}
@@ -101,6 +102,7 @@ export const ItemLineWorkControls = ({
 				{waitingMaterials ? (
 					<WorkGroup key="waiting-materials">
 						<Tooltip
+							disabled={props.disabled}
 							content={translate(
 								"Still missing a few ingredients. Bring them over to get things moving.",
 							)}
@@ -117,6 +119,7 @@ export const ItemLineWorkControls = ({
 				{active ? (
 					<WorkGroup key="active">
 						<Tooltip
+							disabled={props.disabled}
 							content={translate(
 								"One batch is in progress. This is how long it has left.",
 							)}
@@ -135,6 +138,7 @@ export const ItemLineWorkControls = ({
 							</span>
 						</Tooltip>
 						<Tooltip
+							disabled={props.disabled}
 							content={translate(
 								"Stop this batch and throw it away. Materials already used are lost.",
 							)}

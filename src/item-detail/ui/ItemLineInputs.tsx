@@ -3,7 +3,7 @@ import { useGamePackTranslation } from "~/game-presentation/ui/useGamePackTransl
 import { ItemClockProgress } from "~/item-detail/ui/ItemClockProgress";
 import { ItemNotFoundError } from "~/item-resolution/error/ItemNotFoundError";
 import { match, P } from "ts-pattern";
-import { X } from "lucide-react";
+import { Check, X } from "lucide-react";
 import { useItemLineInputController } from "~/item-detail/ui/useItemLineInputController";
 import { useItemLineInputs } from "~/item-detail/ui/useItemLineInputs";
 
@@ -13,25 +13,79 @@ import { readControlCursorSemanticFn } from "~/ui/fn/readControlCursorSemanticFn
 import { ItemArtwork } from "~/ui/ui/ItemArtwork";
 import { Tooltip } from "~/ui/ui/Tooltip";
 import { BoardDistancePresentation } from "~/item-query/ui/BoardDistancePresentation";
+import type { readItemLineInputsFx } from "~/item-detail-read/fx/readItemLineInputsFx";
+
+const ItemLineInputAmount = ({
+	input,
+	full,
+}: {
+	readonly input: Pick<
+		readItemLineInputsFx.Input,
+		"filled" | "quantity" | "availableQuantity" | "committed"
+	>;
+	readonly full: boolean;
+}) => {
+	const total = input.quantity.max;
+	const unavailable =
+		input.quantity.min > 0 &&
+		input.filled === 0 &&
+		input.availableQuantity === 0 &&
+		!input.committed;
+	const singleRequired = total === 1 && input.quantity.min === 1;
+	if (singleRequired && !full && !unavailable) return null;
+	const amount = input.filled === 0 ? `×${total ?? "∞"}` : `${input.filled}/${total ?? "∞"}`;
+	const available = input.filled === 0 && total !== undefined && input.availableQuantity >= total;
+	const indicator = match({
+		full,
+		unavailable,
+	})
+		.with(
+			{
+				full: true,
+			},
+			() => <Check className="size-5 text-accent" />,
+		)
+		.with(
+			{
+				unavailable: true,
+			},
+			() => <X className="size-4 text-danger" />,
+		)
+		.otherwise(() => amount);
+	return (
+		<span
+			className="pointer-events-none absolute right-2 bottom-2 z-30 grid min-h-6 min-w-8 place-items-center rounded-full bg-surface px-1.5 py-0.5 text-xs font-semibold text-foreground shadow-sm transition-colors duration-300 data-[ui-available=true]:text-accent"
+			{...readDataUiFn({
+				dataUi: "ItemLineInputAmount",
+				state: {
+					available,
+				},
+			})}
+		>
+			{indicator}
+		</span>
+	);
+};
 
 interface ItemLineInputsProps extends useItemLineInputs.Props {
-	readonly idle: boolean;
 	readonly compact?: boolean;
 	readonly disabled: boolean;
+	readonly ruleDisabled: boolean;
 }
 
 /** Shared input thumbnails; unit payers stay in place while material slots support delivery and withdrawal. */
 export const ItemLineInputs = ({
 	ownerItemId,
 	line,
-	idle,
 	compact = false,
-	disabled,
+	disabled: inputDisabled,
+	ruleDisabled,
 }: ItemLineInputsProps) => {
 	const { translate } = useGameTranslation();
 	const { translateItemFn } = useGamePackTranslation();
 
 	const game = useGameEngine();
+	const disabled = inputDisabled || ruleDisabled;
 	const controller = useItemLineInputController({
 		ownerItemId,
 		lineUid: line.uid,
@@ -59,20 +113,17 @@ export const ItemLineInputs = ({
 						itemUid: input.itemUid,
 					});
 				const total = input.quantity.max;
+				const full = total !== undefined && input.filled >= total;
 				const actionDisabled =
 					disabled || controller.pending || (!input.canWithdraw && !input.canAutofill);
 				const showDistance =
 					input.type === "materials"
 						? input.distance !== "far"
 						: input.distance !== "self";
-				const unavailable =
-					input.quantity.min > 0 &&
-					input.filled === 0 &&
-					input.availableQuantity === 0 &&
-					!input.committed;
-				const colorFraction = input.committed
-					? 1
-					: Math.min(1, input.filled / Math.max(1, total ?? input.quantity.min));
+				const colorFraction =
+					ruleDisabled || input.committed
+						? 1
+						: Math.min(1, input.filled / Math.max(1, total ?? input.quantity.min));
 				const status = match(input)
 					.with(
 						{
@@ -114,6 +165,7 @@ export const ItemLineInputs = ({
 				return (
 					<Tooltip
 						key={input.inputIndex}
+						disabled={ruleDisabled}
 						content={
 							<span className="block max-w-64">
 								<strong className="block font-bold">
@@ -180,12 +232,12 @@ export const ItemLineInputs = ({
 							data-input-index={input.inputIndex}
 						>
 							<span
-								className="block transition-[filter,opacity] duration-300 ease-out data-[ui-dimmed=true]:opacity-45 data-[ui-empty=true]:brightness-125 data-[ui-empty=true]:opacity-85"
+								className="block transition-opacity duration-300 ease-out data-[ui-full=true]:opacity-45 data-[ui-rule-disabled=true]:opacity-45"
 								{...readDataUiFn({
 									dataUi: "ItemLineInput",
 									state: {
-										dimmed: idle && input.filled > 0,
-										empty: input.filled === 0,
+										full,
+										ruleDisabled,
 									},
 								})}
 							>
@@ -207,11 +259,12 @@ export const ItemLineInputs = ({
 									durationMs={input.clock.durationMs}
 								/>
 							) : null}
-							{total === undefined || total > 1 || input.quantity.min === 0 ? (
-								<span className="pointer-events-none absolute right-2 bottom-2 z-30 rounded-full bg-surface px-1.5 py-0.5 text-xs font-semibold text-foreground shadow-sm">
-									{input.filled}/{total ?? "∞"}
-								</span>
-							) : null}
+							{ruleDisabled ? null : (
+								<ItemLineInputAmount
+									input={input}
+									full={full}
+								/>
+							)}
 							{showDistance ? (
 								<span
 									className="pointer-events-none absolute -bottom-2 left-1/2 z-30 -translate-x-1/2 rounded-full bg-accent px-2 py-0.5 text-xs font-semibold whitespace-nowrap text-accent-contrast"
@@ -220,20 +273,6 @@ export const ItemLineInputs = ({
 									{translate(BoardDistancePresentation[input.distance].label)}
 								</span>
 							) : null}
-							<span
-								className="pointer-events-none absolute top-2 right-2 z-30 grid size-5 scale-75 place-items-center text-danger opacity-0 transition-[opacity,scale] duration-300 ease-out data-[ui-unavailable=true]:scale-100 data-[ui-unavailable=true]:opacity-100"
-								{...readDataUiFn({
-									dataUi: "ItemLineInputUnavailable",
-									state: {
-										unavailable,
-									},
-								})}
-							>
-								<X
-									className="size-5"
-									strokeWidth={3}
-								/>
-							</span>
 						</button>
 					</Tooltip>
 				);

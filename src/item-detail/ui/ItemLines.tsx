@@ -95,7 +95,7 @@ const ItemLine = ({
 	const { translateHintFn } = useGamePackTranslation();
 
 	const present = useIsPresent();
-	const disabled = props.disabled || !present;
+	const disabled = props.disabled || !present || ruleDisabled;
 	const controller = useItemLineMakeController({
 		ownerItemId: props.ownerItemId,
 		lineUid: props.lineUid,
@@ -146,6 +146,7 @@ const ItemLine = ({
 				}
 				leadingControl={
 					<Tooltip
+						disabled={ruleDisabled}
 						content={
 							defaultController.selected
 								? translate(
@@ -188,8 +189,8 @@ const ItemLine = ({
 					<ItemLineInputs
 						ownerItemId={props.ownerItemId}
 						line={line}
-						idle={state === "idle"}
 						disabled={disabled}
+						ruleDisabled={ruleDisabled}
 					/>
 				}
 				overlay={
