@@ -1,5 +1,32 @@
 @import "../../serakki-brand/style/palette.css";
 
+/* Only obscured content fades; the native scroller projects each edge independently. */
+:is([data-ui-scroll-axis="vertical"], [data-ui-scroll-axis="both"]) {
+	--ak-scroll-fade-top: 0px;
+	--ak-scroll-fade-bottom: 0px;
+}
+
+:is([data-ui-scroll-axis="vertical"], [data-ui-scroll-axis="both"]):is(
+	[data-ui-fade-top="true"],
+	[data-ui-fade-bottom="true"]
+) {
+	mask-image: linear-gradient(
+		to bottom,
+		transparent 0,
+		black var(--ak-scroll-fade-top),
+		black calc(100% - var(--ak-scroll-fade-bottom)),
+		transparent 100%
+	);
+}
+
+[data-ui-fade-top="true"] {
+	--ak-scroll-fade-top: var(--ak-scroll-fade-size);
+}
+
+[data-ui-fade-bottom="true"] {
+	--ak-scroll-fade-bottom: var(--ak-scroll-fade-size);
+}
+
 @theme inline {
 	--color-canvas: var(--ak-canvas);
 	--color-surface: var(--ak-surface);
@@ -135,6 +162,17 @@
 		0 0.75rem 1.5rem -0.5rem color-mix(in srgb, var(--ak-overlay) 90%, transparent),
 		inset 0 1px 0 color-mix(in srgb, var(--ak-foreground) 5%, transparent);
 	--ak-preview-frame: var(--ak-modal-frame);
+	--ak-default-detail-background:
+		radial-gradient(
+			ellipse at 0% 0%,
+			color-mix(in srgb, var(--ak-accent) 9%, transparent),
+			transparent 52%
+		),
+		linear-gradient(145deg, var(--ak-surface-raised), var(--ak-surface) 58%);
+	--ak-item-detail-header-height: 4rem;
+	--ak-item-detail-line-min-height: 17.6rem;
+	--ak-item-detail-line-space: calc(var(--ak-item-detail-line-min-height) + 4.5rem);
+	--ak-item-detail-info-max-width: 80rem;
 	--ak-preview-shadow:
 		0 0.25rem 0.5rem -0.125rem color-mix(in srgb, var(--ak-overlay) 70%, transparent),
 		0 0.75rem 1.75rem -0.5rem color-mix(in srgb, var(--ak-overlay) 90%, transparent);
@@ -158,6 +196,7 @@
 	--ak-control-font-size: clamp(0.8125rem, 2.4cqmin, 1rem);
 
 	--ak-scrollbar-size: 0.625rem;
+	--ak-scroll-fade-size: 1rem;
 	--ak-scrollbar-track: color-mix(in srgb, var(--ak-canvas) 72%, transparent);
 	--ak-scrollbar-thumb: color-mix(in srgb, var(--ak-muted) 58%, var(--ak-surface));
 	--ak-scrollbar-thumb-hover: color-mix(in srgb, var(--ak-accent) 56%, var(--ak-muted));

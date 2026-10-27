@@ -19,7 +19,7 @@ export namespace useItemDetailContentController {
 	}
 }
 
-/** Fresh navigation aligns to Lines; automatic target/definition changes keep the native scroll. */
+/** Fresh navigation begins with the introduction; automatic changes keep the native scroll. */
 export const useItemDetailContentController = ({
 	ui,
 	disabled,
@@ -43,9 +43,8 @@ export const useItemDetailContentController = ({
 			return;
 		const content = contentRef.current;
 		const panel = content?.parentElement;
-		const lines = content?.querySelector<HTMLElement>('[data-ui="ItemLines"]');
-		if (panel === null || panel === undefined || lines === null || lines === undefined) return;
-		panel.scrollTop += lines.getBoundingClientRect().top - panel.getBoundingClientRect().top;
+		if (panel === null || panel === undefined) return;
+		panel.scrollTop = 0;
 	}, [
 		active,
 		ui,

@@ -7,8 +7,11 @@ import { useItemLineWorkController } from "~/item-detail/ui/useItemLineWorkContr
 import { readDataUiFn } from "~/ui/fn/readDataUiFn";
 import { Tooltip } from "~/ui/ui/Tooltip";
 import { LinkButton } from "~/ui/ui/LinkButton";
+import { formatDurationFn } from "~/ui/fn/formatDurationFn";
+import type { LineSchema } from "~/production-line/schema/LineSchema";
 
 interface ItemLineWorkControlsProps extends useItemLineWorkController.Props {
+	readonly runtimeMs: LineSchema.Type["runtimeMs"];
 	readonly queued: number;
 	readonly running: boolean;
 	readonly waitingMaterials: boolean;
@@ -60,6 +63,7 @@ const ItemLineCountdown = ({ jobId }: Pick<useItemLineWorkController.Props, "job
 };
 
 export const ItemLineWorkControls = ({
+	runtimeMs,
 	queued,
 	running,
 	waitingMaterials,
@@ -71,7 +75,7 @@ export const ItemLineWorkControls = ({
 	const active = props.jobId !== undefined;
 	return (
 		<div
-			className="flex items-center rounded-lg bg-surface/50 p-1.5 empty:hidden"
+			className="flex items-center rounded-lg bg-surface/50 p-1.5"
 			data-ui="ItemLineWorkControls"
 		>
 			<AnimatePresence initial={false}>
@@ -114,6 +118,17 @@ export const ItemLineWorkControls = ({
 								<PackageSearch className="size-8" />
 							</span>
 						</Tooltip>
+					</WorkGroup>
+				) : null}
+				{!active ? (
+					<WorkGroup key="duration">
+						<span
+							className="inline-flex h-14 shrink-0 items-center gap-3 px-3 text-xl text-muted tabular-nums"
+							data-ui="ItemLineDuration"
+						>
+							<Clock className="size-8 shrink-0" />
+							{translate(formatDurationFn(runtimeMs))}
+						</span>
 					</WorkGroup>
 				) : null}
 				{active ? (

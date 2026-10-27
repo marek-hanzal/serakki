@@ -130,7 +130,6 @@ const ItemLine = ({
 				activateFn={props.ownerItemId === undefined ? undefined : controller.makeFn}
 				disabled={!canActivate}
 				pending={controller.pending}
-				active={status?.jobId !== undefined}
 				colorAvailable={colorAvailable}
 				ruleDisabled={ruleDisabled}
 				backdrop={
@@ -177,6 +176,7 @@ const ItemLine = ({
 				}
 				actions={
 					<ItemLineWorkControls
+						runtimeMs={line.runtimeMs}
 						ownerItemId={props.ownerItemId}
 						lineUid={line.uid}
 						jobId={status?.jobId}
@@ -281,7 +281,10 @@ export const ItemLines = ({
 						{...linePresenceMotion}
 						className="overflow-hidden"
 					>
-						<div className="p-6">
+						<div
+							className="p-6"
+							data-ui="ItemLinesEnd"
+						>
 							<SectionEnd>
 								{translate("That's everything you can make for now!")}
 							</SectionEnd>

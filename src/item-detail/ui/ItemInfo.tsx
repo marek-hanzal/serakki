@@ -110,12 +110,17 @@ export const ItemInfo = ({ detail, stale, children }: ItemInfoProps) => {
 		].find(({ content }) => content !== null) ?? null;
 	return (
 		<section
-			className="flex items-center justify-center p-6"
-			data-ui="ItemInfo"
+			className="group/item-info flex items-center justify-center p-6 data-[ui-interface=default]:p-5 data-[ui-interface=default]:h-[calc(var(--ak-item-detail-intro-height)+2.5rem)] data-[ui-interface=default]:shrink-0 data-[ui-interface=default]:transition-[height] data-[ui-interface=default]:duration-300 data-[ui-interface=default]:ease-in-out"
+			{...readDataUiFn({
+				dataUi: "ItemInfo",
+				state: {
+					interface: detail.ui,
+				},
+			})}
 		>
-			<div className="grid w-full max-w-5xl grid-cols-2 items-center gap-12">
+			<div className="grid w-full max-w-5xl grid-cols-2 items-center gap-12 group-data-[ui-interface=default]/item-info:max-w-[var(--ak-item-detail-info-width)]">
 				<div
-					className="group relative isolate aspect-square w-full max-w-md justify-self-center"
+					className="group relative isolate aspect-square w-full max-w-md justify-self-center group-data-[ui-interface=default]/item-info:w-[var(--ak-item-detail-artwork-size)] group-data-[ui-interface=default]/item-info:max-w-none group-data-[ui-interface=default]/item-info:transition-[width] group-data-[ui-interface=default]/item-info:duration-300 group-data-[ui-interface=default]/item-info:ease-in-out"
 					data-ui="ItemInfoArtwork"
 				>
 					<ItemArtwork
@@ -173,7 +178,7 @@ export const ItemInfo = ({ detail, stale, children }: ItemInfoProps) => {
 					) : null}
 				</div>
 				<div
-					className="grid min-w-0 gap-8 data-[ui-simple=true]:w-[115%] data-[ui-simple=true]:justify-self-center"
+					className="grid min-w-0 gap-8 data-[ui-simple=true]:w-[115%] data-[ui-simple=true]:justify-self-center group-data-[ui-interface=default]/item-info:flex group-data-[ui-interface=default]/item-info:max-h-[var(--ak-item-detail-artwork-size)] group-data-[ui-interface=default]/item-info:transition-[max-height] group-data-[ui-interface=default]/item-info:duration-300 group-data-[ui-interface=default]/item-info:ease-in-out group-data-[ui-interface=default]/item-info:flex-col group-data-[ui-interface=default]/item-info:gap-5"
 					{...readDataUiFn({
 						dataUi: "ItemInfoContent",
 						state: {
@@ -181,13 +186,13 @@ export const ItemInfo = ({ detail, stale, children }: ItemInfoProps) => {
 						},
 					})}
 				>
-					<h2 className="text-3xl font-semibold leading-tight">
+					<h2 className="text-3xl font-semibold leading-tight group-data-[ui-interface=default]/item-info:shrink-0">
 						{translateItemFn(detail.itemUid, "title", detail.title)}
 						{stale ? translate(" · Gone") : null}
 					</h2>
 					{detail.description ? (
 						<Scrollable
-							className="max-h-80 pr-3"
+							className="max-h-80 pr-3 group-data-[ui-interface=default]/item-info:min-h-0 group-data-[ui-interface=default]/item-info:max-h-none"
 							data-ui="ItemInfoDescription"
 						>
 							<Markdown className="min-w-0 break-words text-base leading-relaxed text-foreground">

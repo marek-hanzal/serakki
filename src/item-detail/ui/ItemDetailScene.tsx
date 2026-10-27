@@ -1,3 +1,4 @@
+import { Scrollable } from "~/ui/ui/Scrollable";
 import { useGameTranslation } from "~/game-language/ui/useGameTranslation";
 import { ItemDetailDefault } from "~/item-detail/ui/ItemDetailDefault";
 import { ItemDetailSimple } from "~/item-detail/ui/ItemDetailSimple";
@@ -109,8 +110,9 @@ export const ItemDetailScene = ({ disabled, target }: ItemDetailSceneProps) => {
 			className="flex min-h-0 flex-1 flex-col"
 			data-ui="ItemDetailScene"
 		>
-			<div
-				className="grid min-h-0 flex-1 overflow-auto [container-type:size]"
+			<Scrollable
+				fade={presentation.detail?.ui === "default" ? "bottom" : "both"}
+				className="grid min-h-0 flex-1 [container-type:size] data-[ui-interface=default]:[background:var(--ak-default-detail-background)]"
 				{...readDataUiFn({
 					dataUi: "ItemDetailPanel",
 					state: {
@@ -133,7 +135,7 @@ export const ItemDetailScene = ({ disabled, target }: ItemDetailSceneProps) => {
 						disabled={disabled || presentation.pending}
 					/>
 				</AnimatePresence>
-			</div>
+			</Scrollable>
 		</div>
 	);
 };

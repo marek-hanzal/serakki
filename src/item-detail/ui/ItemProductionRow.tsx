@@ -1,17 +1,13 @@
-import { useGameTranslation } from "~/game-language/ui/useGameTranslation";
 import { useGamePackTranslation } from "~/game-presentation/ui/useGamePackTranslation";
 import type { ReactNode } from "react";
-import { Clock } from "lucide-react";
 import type { LineSchema } from "~/production-line/schema/LineSchema";
 import { readDataUiFn } from "~/ui/fn/readDataUiFn";
-import { formatDurationFn } from "~/ui/fn/formatDurationFn";
 import { readControlCursorSemanticFn } from "~/ui/fn/readControlCursorSemanticFn";
 
 interface ItemProductionRowProps {
 	readonly activateFn?: () => void;
 	readonly disabled: boolean;
 	readonly pending: boolean;
-	readonly active: boolean;
 	readonly line: LineSchema.Type;
 	readonly colorAvailable: boolean;
 	readonly actions: ReactNode;
@@ -29,7 +25,6 @@ export const ItemProductionRow = ({
 	activateFn,
 	disabled,
 	pending,
-	active,
 	actions,
 	leadingControl,
 	inputs,
@@ -37,7 +32,6 @@ export const ItemProductionRow = ({
 	overlay,
 	ruleDisabled = false,
 }: ItemProductionRowProps) => {
-	const { translate } = useGameTranslation();
 	const { translateLineFn } = useGamePackTranslation();
 	return (
 		<article
@@ -68,7 +62,7 @@ export const ItemProductionRow = ({
 			data-line-uid={line.uid}
 		>
 			<div
-				className="relative isolate grid min-h-[17.6rem] grid-rows-[minmax(3.5rem,1fr)_auto_minmax(3.5rem,1fr)] py-3"
+				className="relative isolate grid min-h-[var(--ak-item-detail-line-min-height)] grid-rows-[minmax(3.5rem,1fr)_auto_minmax(3.5rem,1fr)] py-3"
 				inert={ruleDisabled}
 			>
 				{backdrop}
@@ -77,19 +71,7 @@ export const ItemProductionRow = ({
 					<h3 className="min-w-0 text-xl font-semibold transition-colors duration-300 ease-out group-hover/production-row:group-data-[ui-color-available=true]/production-row:text-accent">
 						{translateLineFn(line.uid, "title", line.title)}
 					</h3>
-					<div className="ml-auto flex shrink-0 items-center gap-8">
-						<span
-							className="inline-flex shrink-0 items-center gap-2 text-xl text-muted tabular-nums transition-opacity duration-300 ease-in-out data-[ui-active=true]:opacity-0"
-							{...readDataUiFn({
-								dataUi: "ItemLineDuration",
-								state: { active },
-							})}
-						>
-							<Clock className="size-8 shrink-0" />
-							{translate(formatDurationFn(line.runtimeMs))}
-						</span>
-						{actions}
-					</div>
+					<div className="ml-auto shrink-0">{actions}</div>
 				</div>
 				{line.description ? (
 					<p className="absolute bottom-3 left-0 w-fit max-w-[70%] rounded-lg bg-surface/50 px-3 py-2 text-left whitespace-pre-wrap text-muted">

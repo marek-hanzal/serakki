@@ -32,7 +32,6 @@ const ItemLineInputAmount = ({
 		input.availableQuantity === 0 &&
 		!input.committed;
 	const amount = input.filled === 0 ? `×${total ?? "∞"}` : `${input.filled}/${total ?? "∞"}`;
-	const available = input.filled === 0 && total !== undefined && input.availableQuantity >= total;
 	const indicator = match({
 		full,
 		unavailable,
@@ -52,13 +51,8 @@ const ItemLineInputAmount = ({
 		.otherwise(() => amount);
 	return (
 		<span
-			className="pointer-events-none absolute right-2.5 bottom-2.5 z-30 grid min-h-8.5 min-w-11 place-items-center rounded-full bg-surface px-2.5 py-0.5 text-xl font-semibold text-foreground shadow-sm transition-colors duration-300 data-[ui-available=true]:text-accent"
-			{...readDataUiFn({
-				dataUi: "ItemLineInputAmount",
-				state: {
-					available,
-				},
-			})}
+			className="pointer-events-none absolute right-2.5 bottom-2.5 z-30 grid min-h-8.5 min-w-11 place-items-center rounded-full bg-surface px-2.5 py-0.5 text-xl font-semibold text-foreground shadow-sm"
+			data-ui="ItemLineInputAmount"
 		>
 			{indicator}
 		</span>

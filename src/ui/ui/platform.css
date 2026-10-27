@@ -43,6 +43,17 @@
 	}
 }
 
+/* Keep this native scrollbar exception beside the unlayered Game and Studio rules. */
+body [data-ui="ItemDetailPanel"][data-ui-interface="default"],
+body [data-ui="ItemDetailPanel"][data-ui-interface="default"] * {
+	scrollbar-width: none;
+}
+
+body [data-ui="ItemDetailPanel"][data-ui-interface="default"]::-webkit-scrollbar,
+body [data-ui="ItemDetailPanel"][data-ui-interface="default"] *::-webkit-scrollbar {
+	display: none;
+}
+
 html,
 body,
 #root {
