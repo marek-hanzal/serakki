@@ -107,6 +107,8 @@ Fatal quiesce additionally closes transition subscriptions before final disposal
 
 Concurrent cleanup callers join the same attempt. Failed ordinary final save freezes the underlying session for retry or explicit discard. Installed Game adds a terminal finalization boundary: it retains one critical error and blocks successors instead of retrying that session. Reset and Studio replacement use discard-only disposal.
 
+Ordinary desktop Game and package-entry admission uses `GameEngineResourceFx.admitCurrentFx`: it joins accepted finalization before re-reading the exact active usable resource. Cancelling navigation interrupts only that admission waiter. `currentFx` deliberately also exposes a finalizing resource for trusted-close ownership; it does not authorize ordinary scene reuse or another Leave.
+
 ## Changing this island?
 
 Likely affected:

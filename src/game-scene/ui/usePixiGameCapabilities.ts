@@ -1,7 +1,7 @@
 import { useGameEngine } from "~/game-presentation/ui/useGameEngine";
 import type { PixiGameRuntimeContext } from "~/game-scene/context/PixiGameRuntimeContext";
 import { useLayoutEffect, useMemo, useRef } from "react";
-import { Cause, Effect, Exit } from "effect";
+import { Cause, Deferred, Effect, Exit } from "effect";
 
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import { createGameInteractionControlFx } from "~/tile-interaction/fx/createGameInteractionControlFx";
@@ -15,7 +15,8 @@ import { createTextureStoreFx } from "~/tile-rendering/fx/createTextureStoreFx";
  * provider generation still uses.
  */
 export const usePixiGameCapabilities = (): PixiGameRuntimeContext.Value => {
-	const { presentation } = useGameEngine();
+	const game = useGameEngine();
+	const { presentation } = game;
 	const interaction = useMemo(
 		() => RendererRuntime.runSync(createGameInteractionControlFx()),
 		[],
@@ -45,27 +46,42 @@ export const usePixiGameCapabilities = (): PixiGameRuntimeContext.Value => {
 		if (mountedOwnerRef.current === undefined) {
 			const controller = new AbortController();
 			mountedOwnerRef.current = controller;
+			// Retirement joins this mount's Scope even when React has already started its cleanup.
+			const settled = Deferred.makeUnsafe<void>();
+			let unregisterFn: (() => void) | null = null;
+			const retireFx = Effect.sync(() => controller.abort()).pipe(
+				Effect.andThen(Deferred.await(settled)),
+			);
 			void RendererRuntime.runPromiseExit(
 				Effect.scoped(
 					Effect.gen(function* () {
-						const unregisterFn = yield* presentation.registerFx(closeFx);
-						if (unregisterFn === null) {
-							yield* closeFx;
-							return;
-						}
-						yield* Effect.acquireRelease(Effect.void, () =>
-							closeFx.pipe(Effect.ensuring(Effect.sync(unregisterFn))),
+						unregisterFn = yield* Effect.acquireRelease(
+							presentation.registerFx(retireFx),
+							() => closeFx,
 						);
-						yield* Effect.never;
+						if (unregisterFn !== null) yield* Effect.never;
+					}),
+				).pipe(
+					Effect.onExit((exit) => {
+						const receipt =
+							Exit.isFailure(exit) && Cause.hasInterruptsOnly(exit.cause)
+								? Exit.void
+								: exit;
+						return Effect.sync(() => {
+							if (Exit.isFailure(receipt)) {
+								game.reportCriticalFailureFn("game-presentation", receipt.cause);
+								console.error(
+									"Pixi Game capabilities failed to close.",
+									receipt.cause,
+								);
+							} else unregisterFn?.();
+						}).pipe(Effect.ensuring(Deferred.done(settled, receipt)));
 					}),
 				),
 				{
 					signal: controller.signal,
 				},
-			).then((exit) => {
-				if (Exit.isFailure(exit) && !Cause.hasInterruptsOnly(exit.cause))
-					console.error("Pixi Game capabilities failed to close.", exit.cause);
-			});
+			);
 		}
 		return () => {
 			queueMicrotask(() => {
@@ -75,6 +91,7 @@ export const usePixiGameCapabilities = (): PixiGameRuntimeContext.Value => {
 		};
 	}, [
 		closeFx,
+		game,
 		presentation,
 	]);
 	return capabilities;

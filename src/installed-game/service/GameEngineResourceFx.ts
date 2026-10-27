@@ -41,6 +41,12 @@ export namespace GameEngineResourceFx {
 			CriticalGameLifecycleError,
 			never
 		>;
+		/** Joins accepted finalization, then re-reads the exact active usable Game for ordinary route admission. */
+		readonly admitCurrentFx: Effect.Effect<
+			InstalledGameEngineResource | null,
+			CriticalGameLifecycleError,
+			never
+		>;
 		/**
 		 * Joins every in-flight ownership transition before handing the renderer to
 		 * a Studio game. An active resource is returned so its save route can own

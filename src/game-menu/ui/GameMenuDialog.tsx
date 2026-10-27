@@ -278,6 +278,7 @@ export const GameMenuDialog = ({ game, phase, actions }: GameMenuDialogProps) =>
 			{saveMenu.open ? (
 				<GameSaveMenu
 					game={game}
+					status={actions.status}
 					onLoadFn={saveMenu.loadFn}
 					disabled={actions.actionDisabled}
 					loadingSlot={saveMenu.loadingSlot}

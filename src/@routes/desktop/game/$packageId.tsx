@@ -21,23 +21,27 @@ export const Route = createFileRoute("/desktop/game/$packageId")({
 		parse: PackageRouteParamsSchema.decode,
 		stringify: PackageRouteParamsSchema.encode,
 	},
-	beforeLoad: ({
+	beforeLoad: async ({
+		abortController,
 		context,
 		matches,
 		params,
-	}): {
+	}): Promise<{
 		readonly gameEngine: PackageGameEngine;
 		readonly gameEngineResource: InstalledGameEngineResource;
-	} => {
+	}> => {
 		const controlledClose = matches.some(
 			(route) => route.routeId === "/desktop/game/$packageId/action/exit",
 		);
-		const resource = context.rendererRuntime.runSync(
+		const resource = await context.rendererRuntime.runPromise(
 			GameEngineResourceFx.pipe(
 				Effect.flatMap((service) =>
-					controlledClose ? service.claimForCloseFx : service.currentFx,
+					controlledClose ? service.claimForCloseFx : service.admitCurrentFx,
 				),
 			),
+			{
+				signal: abortController.signal,
+			},
 		);
 		if (resource === null || resource.game.directory.packageId !== params.packageId) {
 			throw redirect({

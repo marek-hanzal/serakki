@@ -52,8 +52,10 @@ export const Route = createFileRoute("/desktop/enter-game/$packageId")({
 	gcTime: 0,
 	validateSearch: GameEntrySearchSchema,
 	loaderDeps: ({ search }) => search,
-	beforeLoad: ({ context, params, search }) => {
-		const resource = context.rendererRuntime.runSync(readCurrentGameForEntryFx);
+	beforeLoad: async ({ abortController, context, params, search }) => {
+		const resource = await context.rendererRuntime.runPromise(readCurrentGameForEntryFx, {
+			signal: abortController.signal,
+		});
 		if (resource === null) return;
 		if (resource.game.directory.packageId === params.packageId) {
 			throw redirect({

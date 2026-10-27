@@ -1592,6 +1592,27 @@ export const createGameEngineResourceServiceFx = Effect.fn("createGameEngineReso
 				),
 			);
 
+			const admitCurrentFx = Effect.fn("GameEngineResourceFx.admitCurrentFx")(
+				(): GameEngineResourceFx.Service["admitCurrentFx"] =>
+					withLifecycleLockFx(
+						Effect.gen(function* () {
+							const state = yield* Ref.get(stateRef);
+							if (state._tag === "OwnershipFailed") return Effect.fail(state.error);
+							if (state._tag === "Finalizing") {
+								// Only the waiter is interruptible; the accepted operation retains settlement.
+								return Deferred.await(state.finalization.completion).pipe(
+									Effect.andThen(admitCurrentFx()),
+								);
+							}
+							if (state._tag !== "Active") return Effect.succeed(null);
+							const failure = state.resource.getCriticalFailureFn();
+							return failure === null
+								? Effect.succeed(state.resource)
+								: Effect.fail(failure);
+						}),
+					).pipe(Effect.flatten),
+			);
+
 			const prepareStudioHandoffFx: GameEngineResourceFx.Service["prepareStudioHandoffFx"] =
 				Effect.fn("GameEngineResourceFx.prepareStudioHandoffFx")(() =>
 					Effect.suspend(() => {
@@ -1722,6 +1743,7 @@ export const createGameEngineResourceServiceFx = Effect.fn("createGameEngineReso
 					Effect.uninterruptible,
 				),
 				currentFx: readCurrentFx(),
+				admitCurrentFx: admitCurrentFx(),
 				prepareStudioHandoffFx,
 				acquireLeaseFx,
 				adoptLeaseFx,

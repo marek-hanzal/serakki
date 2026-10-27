@@ -44,6 +44,7 @@ const slots = [
 
 interface GameSaveMenuProps {
 	readonly game: Game;
+	readonly status: string | null;
 	readonly disabled: boolean;
 	readonly loadingSlot?: GameSaveSlotSchema.Type;
 	readonly onLoadFn: (slot: GameSaveSlotSchema.Type) => void;
@@ -53,6 +54,7 @@ interface GameSaveMenuProps {
 /** A dedicated paused-menu view; each mount owns one fresh, cancellable slot read. */
 export const GameSaveMenu = ({
 	game,
+	status,
 	disabled,
 	loadingSlot,
 	onLoadFn,
@@ -209,7 +211,7 @@ export const GameSaveMenu = ({
 					</div>
 				</Scrollable>
 				<footer
-					className="flex h-16 shrink-0 items-center border-t border-line px-[var(--ak-panel-padding)] py-3"
+					className="flex h-16 shrink-0 items-center gap-4 border-t border-line px-[var(--ak-panel-padding)] py-3"
 					data-ui="GameSaveFooter"
 				>
 					<LinkButton
@@ -221,6 +223,12 @@ export const GameSaveMenu = ({
 						<ArrowLeft className="size-4" />
 						{translate("Back to menu")}
 					</LinkButton>
+					<div
+						className="min-w-0 flex-1 text-right text-sm text-muted"
+						data-ui="GameSaveStatus"
+					>
+						{status}
+					</div>
 				</footer>
 			</motion.div>
 		</div>

@@ -9,8 +9,9 @@ import { GameEngineResourceFx } from "~/installed-game/service/GameEngineResourc
 /**
  * Launcher pages must not silently replace an active Game. Funnel every such
  * request through the route-owned leave action so save/release completes before
- * the requested launcher destination mounts. Settings is the deliberate
- * exception: the in-game menu reuses that route while the Game stays published.
+ * the requested launcher destination mounts. Accepted finalization settles
+ * before admission re-reads the Game. Settings is the deliberate exception:
+ * the in-game menu reuses that route while the Game stays published.
  */
 export const Route = createFileRoute("/desktop/_launcher")({
 	component: () => (
@@ -18,15 +19,19 @@ export const Route = createFileRoute("/desktop/_launcher")({
 			<Outlet />
 		</GameLanguageProvider>
 	),
-	beforeLoad: ({ context, matches }) => {
-		const resource = context.rendererRuntime.runSync(
-			GameEngineResourceFx.pipe(Effect.flatMap((service) => service.currentFx)),
+	beforeLoad: async ({ abortController, context, matches }) => {
+		const isSettings = matches.some((route) => route.routeId === "/desktop/_launcher/settings");
+		const resource = await context.rendererRuntime.runPromise(
+			GameEngineResourceFx.pipe(
+				Effect.flatMap((service) =>
+					isSettings ? service.currentFx : service.admitCurrentFx,
+				),
+			),
+			{
+				signal: abortController.signal,
+			},
 		);
-		if (
-			resource === null ||
-			matches.some((route) => route.routeId === "/desktop/_launcher/settings")
-		)
-			return;
+		if (resource === null || isSettings) return;
 		throw redirect({
 			to: "/desktop/game/$packageId/action/leave",
 			params: {

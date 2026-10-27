@@ -767,7 +767,13 @@ describe("GameMenu", () => {
 		expect(router.state.location.pathname).toBe("/desktop/game/package:menu/board");
 	});
 
-	it("recovers a typed lookup failure by refreshing the mounted save picker", async () => {
+	it("recovers a picker read failure and presents a rejected load without retiring its Game", async () => {
+		let renderedGame: Game | undefined;
+		const Dialog = GameMenuDialogModule.GameMenuDialog;
+		vi.spyOn(GameMenuDialogModule, "GameMenuDialog").mockImplementation((props) => {
+			renderedGame = props.game;
+			return createElement(Dialog, props);
+		});
 		let reads = 0;
 		const game = await createLiveGameFn(
 			Effect.suspend(() =>
@@ -781,10 +787,19 @@ describe("GameMenu", () => {
 						]),
 			),
 		);
+		const rejection = new Error("Pinned save is corrupt");
+		const loadFn = vi.fn(() => Promise.reject(Cause.fail(rejection)));
 		const { container, caughtFn } = await renderMenu({
 			game,
+			navigation: {
+				mainMenuFn: async () => undefined,
+				hardResetFn: async () => undefined,
+				loadFn,
+			},
 		});
 		await openMenu(container);
+		const originalGame = renderedGame;
+		expect(originalGame).toBeDefined();
 		await act(async () => buttonByText(container, "Load").click());
 		await act(async () => buttonByText(container, "Try again").click());
 		await vi.waitFor(() =>
@@ -794,9 +809,24 @@ describe("GameMenu", () => {
 			).toBe(false),
 		);
 		expect(reads).toBe(2);
+		const picker = container.querySelector('[data-ui="GameSaveMenu"]');
+		const manual = picker?.querySelector<HTMLButtonElement>('[data-action="load manual save"]');
+		if (manual === null || manual === undefined) throw new Error("Missing Manual save.");
+		await act(async () => manual.click());
+		const status = picker?.querySelector('[data-ui="GameSaveStatus"]');
+		await vi.waitFor(() => expect(status?.textContent).toContain(rejection.message));
+		expect(status?.closest("[hidden]")).toBeNull();
+		expect(container.querySelector('[data-ui="GameSaveMenu"]')).toBe(picker);
+		expect(renderedGame).toBe(originalGame);
+		expect(loadFn).toHaveBeenCalledExactlyOnceWith("manual");
 		expect(caughtFn).not.toHaveBeenCalled();
 		expect(game.getFatalErrorFn()).toBeNull();
 		expect(await Effect.runPromise(game.runFx(Effect.succeed("running")))).toBe("running");
+		await act(async () => buttonByText(container, "Back to menu").click());
+		expect(container.querySelector('[data-ui="GameSaveMenu"]')).toBeNull();
+		const menuStatus = container.querySelector('[data-ui="GameMenuStatus"]');
+		expect(menuStatus?.textContent).toContain(rejection.message);
+		expect(menuStatus?.closest("[hidden]")).toBeNull();
 	});
 
 	it.each([

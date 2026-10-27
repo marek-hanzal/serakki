@@ -38,6 +38,7 @@ interface NavigationFailure {
 }
 
 interface MenuIntentState {
+	readonly supersededCommand?: object;
 	readonly panel?: {
 		readonly kind: GameMenuControl.Panel;
 		readonly completeFn: () => void;
@@ -185,6 +186,7 @@ export const useGameMenuActions = ({
 			game.failStopFn("ui", settledCommand.exit.cause);
 			throw settledCommand.exit.cause;
 		}
+		if (settledCommand === intent.supersededCommand) return undefined;
 		return {
 			command: settledCommand.command,
 			error: failure.value,
@@ -192,7 +194,9 @@ export const useGameMenuActions = ({
 		};
 	})();
 	const successfulCommand =
-		settledCommand !== undefined && Exit.isSuccess(settledCommand.exit)
+		settledCommand !== undefined &&
+		settledCommand !== intent.supersededCommand &&
+		Exit.isSuccess(settledCommand.exit)
 			? settledCommand
 			: undefined;
 
@@ -219,8 +223,13 @@ export const useGameMenuActions = ({
 			menu.completeActionFn(action);
 		};
 		lease.completeActionFn = completeFn;
+		const previousCommand = registry.get(commandAtom);
 		owner.stateRef.set({
 			resetConfirmation: owner.stateRef.value.resetConfirmation,
+			// A new intent supersedes feedback, while the command Atom retains its settlement.
+			supersededCommand: AsyncResult.isSuccess(previousCommand)
+				? previousCommand.value
+				: undefined,
 		});
 		return {
 			lease,
@@ -236,6 +245,7 @@ export const useGameMenuActions = ({
 			if (Option.isNone(failure)) {
 				if (!Cause.hasInterruptsOnly(error)) game.failStopFn("ui", error);
 				owner.stateRef.set({
+					supersededCommand: owner.stateRef.value.supersededCommand,
 					navigationCause: error,
 				});
 				return;
@@ -243,6 +253,7 @@ export const useGameMenuActions = ({
 			rejection = failure.value;
 		}
 		owner.stateRef.set({
+			supersededCommand: owner.stateRef.value.supersededCommand,
 			navigationFailure: {
 				error: rejection,
 				noticeExpiresAt: RendererRuntime.runSync(readGameMenuNoticeDeadlineFx),
@@ -275,7 +286,9 @@ export const useGameMenuActions = ({
 			owner.stateRef.value.panel !== panel
 		)
 			return false;
-		owner.stateRef.set({});
+		owner.stateRef.set({
+			supersededCommand: owner.stateRef.value.supersededCommand,
+		});
 		panel.completeFn();
 		return true;
 	}, [
@@ -287,6 +300,7 @@ export const useGameMenuActions = ({
 		const claim = claimActionFn(kind);
 		if (claim === undefined) return;
 		owner.stateRef.set({
+			supersededCommand: owner.stateRef.value.supersededCommand,
 			panel: {
 				kind,
 				completeFn: claim.completeFn,
