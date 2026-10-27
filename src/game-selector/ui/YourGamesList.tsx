@@ -27,7 +27,7 @@ import { LinkButtonLink } from "~/ui/ui/LinkButtonLink";
 import { MenuStyle } from "~/ui/constant/MenuStyle";
 import { Status } from "~/ui/ui/Status";
 
-const catalogCardClassName = `${MenuStyle.shape} group/game relative flex min-w-0 flex-col overflow-hidden border border-line/60 bg-surface-raised/50 transition-[border-color,background-color] duration-180 hover:border-accent/60 hover:bg-surface-raised`;
+const catalogCardClassName = `${MenuStyle.shape} group/game relative isolate flex min-w-0 flex-col overflow-hidden border border-line/60 bg-surface-raised/50 transition-[border-color,background-color] duration-180 hover:border-accent/60 hover:bg-surface-raised`;
 
 const ProjectUpdatedAt = ({ updatedAtMs }: { readonly updatedAtMs: number }) => {
 	const { language } = useGameTranslation();
@@ -110,7 +110,7 @@ const CatalogOpenLink = ({
 				data-action={`open ${kind} ${id}`}
 				href={blocked ? undefined : href}
 				onClick={blockNavigationFn}
-				className="absolute inset-0 flex flex-col text-foreground hover:text-foreground hover:no-underline cursor-pointer data-[ui-disabled=true]:cursor-not-allowed"
+				className="absolute inset-0 flex flex-col rounded-[inherit] text-foreground hover:text-foreground hover:no-underline cursor-pointer data-[ui-disabled=true]:cursor-not-allowed"
 				{...readDataUiFn({
 					dataUi: "YourGamesCardOpen",
 					state: {
@@ -132,7 +132,7 @@ const CatalogOpenLink = ({
 			preload={false}
 			onClick={blockNavigationFn}
 			disabled={blocked}
-			className="absolute inset-0 flex flex-col text-foreground hover:text-foreground hover:no-underline"
+			className="absolute inset-0 flex flex-col rounded-[inherit] text-foreground hover:text-foreground hover:no-underline"
 			data-ui="YourGamesCardOpen"
 		>
 			{children}
@@ -147,7 +147,7 @@ const CatalogOpenLink = ({
 			preload={false}
 			onClick={blockNavigationFn}
 			disabled={blocked}
-			className="absolute inset-0 flex flex-col text-foreground hover:text-foreground hover:no-underline"
+			className="absolute inset-0 flex flex-col rounded-[inherit] text-foreground hover:text-foreground hover:no-underline"
 			data-ui="YourGamesCardOpen"
 		>
 			{children}
@@ -232,13 +232,13 @@ const GameDirectoryCardContent = ({
 				readBlockedFn={readBlockedFn}
 				navigation={navigation}
 			>
-				<div className="relative min-h-0 flex-1 overflow-hidden">
+				<div className="absolute inset-0">
 					<GamePreview
 						iconUrl={directory.iconUrl}
 						kind="directory"
 					/>
 				</div>
-				<div className="relative z-1 grid shrink-0 gap-1 border-t border-line/50 bg-canvas/50 py-3 pl-8 pr-4">
+				<div className="relative z-1 mt-auto grid shrink-0 gap-1 rounded-b-[inherit] bg-canvas/55 py-3 pl-8 pr-4 text-shadow-caption backdrop-blur-sm">
 					<div className="flex items-center gap-2.5">
 						<Play className="size-4 shrink-0 text-accent" />
 						<h2
@@ -416,7 +416,7 @@ export const YourGamesList = ({
 									) : (
 										<motion.div
 											key="game"
-											className="absolute inset-0"
+											className="absolute inset-0 rounded-[inherit]"
 											initial={{
 												opacity: 0,
 											}}
@@ -516,7 +516,7 @@ export const YourGamesList = ({
 									readBlockedFn={readBlockedFn}
 									navigation={navigation}
 								>
-									<div className="relative min-h-0 flex-1 overflow-hidden">
+									<div className="absolute inset-0">
 										<GamePreview
 											iconUrl={candidate.iconUrl}
 											kind="project"
@@ -525,7 +525,7 @@ export const YourGamesList = ({
 											}
 										/>
 									</div>
-									<div className="relative z-1 grid shrink-0 gap-1 border-t border-line/50 bg-canvas/50 px-4 py-3">
+									<div className="relative z-1 mt-auto grid shrink-0 gap-1 rounded-b-[inherit] bg-canvas/55 px-4 py-3 text-shadow-caption backdrop-blur-sm">
 										<div className="flex items-baseline gap-3">
 											<h2
 												className="min-w-0 flex-1 truncate text-base font-semibold"
