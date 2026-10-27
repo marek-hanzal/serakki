@@ -209,8 +209,21 @@ const coalesceCuesFn = (
 ): ReadonlyArray<GameEventAudioCue> => {
 	const cues: Array<GameEventAudioCue> = [];
 	const indexByEvent = new Map<GameEventEnumSchema.Type, number>();
+	// Move owns this identity's relocation sound, including a Move-triggered merge return.
+	// Placement facts still serve presentation; unrelated identities keep their placement SFX.
+	const movedItemIds = new Set(
+		events.flatMap((event) =>
+			event.type === GameEventEnumSchema.enum.ItemMoved
+				? [
+						event.itemId,
+					]
+				: [],
+		),
+	);
 
 	for (const event of events) {
+		if (event.type === GameEventEnumSchema.enum.ItemPlaced && movedItemIds.has(event.itemId))
+			continue;
 		const next = readGameAudioCueFn(event, items);
 		if (next === undefined) continue;
 		const existingIndex = indexByEvent.get(next.event);

@@ -14,6 +14,7 @@ import type { createGameAudioRuntimeFx } from "~/game-audio/fx/createGameAudioRu
 import type { GameAudioControl } from "~/game-audio/type/GameAudioControl";
 import type { GameEventBatchSchema } from "~/game-event/schema/GameEventBatchSchema";
 import { GameEventEnumSchema } from "~/game-event/schema/GameEventEnumSchema";
+import type { GameEventSchema } from "~/game-event/schema/GameEventSchema";
 import type { CommittedTransitionSchema } from "~/game-runtime/schema/CommittedTransitionSchema";
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
 import { testGameRuntime } from "~test/support/testGameRuntime";
@@ -345,8 +346,99 @@ describe("GameAudio", () => {
 
 		const listener = eventState.listener;
 		if (listener === null) throw new Error("Missing game audio event listener.");
-		listener(jobStartedBatch);
+		const moved = {
+			type: GameEventEnumSchema.enum.ItemMoved,
+			itemId: "runtime:walker",
+			itemUid: "walker",
+			previousLocation: {
+				scope: "board",
+				space: 0,
+				position: {
+					x: 0,
+					y: 0,
+				},
+			},
+			location: {
+				scope: "board",
+				space: 0,
+				position: {
+					x: 1,
+					y: 0,
+				},
+			},
+		} satisfies GameEventSchema.Type;
+		const placed = {
+			...moved,
+			type: GameEventEnumSchema.enum.ItemPlaced,
+			originItemId: moved.itemId,
+		} satisfies GameEventSchema.Type;
+		listener({
+			events: [
+				moved,
+				placed,
+			],
+		});
 		await vi.waitFor(() => expect(harness.play).toHaveBeenCalledOnce());
+		expect(harness.play).toHaveBeenLastCalledWith([
+			{
+				event: GameEventEnumSchema.enum.ItemMoved,
+				strength: 1,
+			},
+		]);
+		listener({
+			events: [
+				moved,
+				placed,
+				{
+					...placed,
+					itemId: "runtime:independent",
+				},
+			],
+		});
+		await vi.waitFor(() => expect(harness.play).toHaveBeenCalledTimes(2));
+		expect(harness.play).toHaveBeenLastCalledWith([
+			{
+				event: GameEventEnumSchema.enum.ItemMoved,
+				strength: 1,
+			},
+			{
+				event: GameEventEnumSchema.enum.ItemPlaced,
+				strength: 1,
+			},
+		]);
+		listener({
+			events: [
+				moved,
+				{
+					type: GameEventEnumSchema.enum.ItemMerged,
+					space: 0,
+					sourceItemId: moved.itemId,
+					sourceItemUid: moved.itemUid,
+					targetItemId: "runtime:target",
+					targetItemUid: "target",
+					action: "use",
+					effect: "keep",
+					via: "move",
+					targetLocation: moved.location,
+				},
+				{
+					...placed,
+					originItemId: "runtime:target",
+					location: moved.previousLocation,
+				},
+			],
+		});
+		await vi.waitFor(() => expect(harness.play).toHaveBeenCalledTimes(3));
+		expect(harness.play).toHaveBeenLastCalledWith([
+			{
+				event: GameEventEnumSchema.enum.ItemMoved,
+				strength: 1,
+			},
+			{
+				event: GameEventEnumSchema.enum.ItemMerged,
+				strength: 2,
+			},
+		]);
 	});
 
 	it("rejects a retained detail-music control after unmount", async () => {
