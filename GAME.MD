@@ -169,15 +169,15 @@ The Studio authors termination mode on Item, manual lines under Production, fini
 
 ### Item Detail and Board clicks
 
-The Board camera supports pointer-anchored wheel/pinch zoom, right drag, WASD movement,
-edge navigation and `0` to fit. WASD works while dragging an Item and zooming, with a smooth
+The Board camera supports pointer-anchored wheel/pinch zoom, right drag, WASD/arrow movement,
+edge navigation and `0` to fit. Both key sets work while dragging an Item and zooming, with a smooth
 acceleration and short coast after release; diagonals keep the same speed as straight movement.
-Keyboard screen travel slows when zoomed out and speeds up when zoomed in. WASD and external
+Keyboard screen travel slows when zoomed out and speeds up when zoomed in. Keyboard and external
 analog direction share the camera's movement owner. External analog intensity controls speed
 and preserves arbitrary direction with an immediate response independent of zoom. One external
 camera port controls simultaneous pan/zoom, exact Board-relative framing (percentages select the
 center of the view), whole-Board fit and release. Zero external input
-holds the view still; releasing it restores ordinary navigation. Held WASD takes priority without resuming a stale external command afterward.
+holds the view still; releasing it restores ordinary navigation. Held WASD/arrow keys take priority without resuming a stale external command afterward.
 Text editing and blocking overlays retire camera movement. The exact external canvas input
 contract belongs to [Game Scene](src/game-scene/README.md).
 

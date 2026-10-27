@@ -399,8 +399,12 @@ export const createBoardCameraFx = Effect.fn("createBoardCameraFx")(function* ({
 				? null
 				: {
 						kind: "move",
-						x: Number(panKeys.has("d")) - Number(panKeys.has("a")),
-						y: Number(panKeys.has("s")) - Number(panKeys.has("w")),
+						x:
+							Number(panKeys.has("d") || panKeys.has("arrowright")) -
+							Number(panKeys.has("a") || panKeys.has("arrowleft")),
+						y:
+							Number(panKeys.has("s") || panKeys.has("arrowdown")) -
+							Number(panKeys.has("w") || panKeys.has("arrowup")),
 						zoom: 0,
 						anchor: {
 							x: 0.5,
@@ -582,6 +586,10 @@ export const createBoardCameraFx = Effect.fn("createBoardCameraFx")(function* ({
 				"a",
 				"s",
 				"d",
+				"arrowup",
+				"arrowleft",
+				"arrowdown",
+				"arrowright",
 			].includes(key) ||
 			(event.repeat && !panKeys.has(key))
 		)

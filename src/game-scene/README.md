@@ -121,20 +121,21 @@ Pointer visibility uses shell viewport bounds. Inside those bounds, native `elem
 The Wait image alone uses a placement wrapper: its translation preserves the click hotspot while the image rotates around that authored point. The wrapper owns the shared shadow so its offset remains downward. CSS holds and flips the whole artwork by 180 degrees in a 2.4-second cycle; selection and anchor visibility control play/pause. Opacity remains on the image, preserving its current angle during the ordinary cursor crossfade.
 
 The Board uses fixed 512 px world cells. The camera supports pointer-anchored wheel/pinch zoom,
-right drag, WASD, edge navigation, `0` to fit, and resize that preserves the viewed center.
+right drag, WASD/arrow keys, edge navigation, `0` to fit, and resize that preserves the viewed center.
 Wheel zoom remains available during a right drag. Engine preview owns drop validity; camera
 changes reproject hover and the held Item through the existing pointer owner after applying the
 complete transform. Hover feedback never changes hit geometry or command admission.
 
-WASD and external direction share one current camera intent and one demand-frame owner.
-WASD eases toward normalized digital directions with a 120 ms exponential response and brakes
+WASD/arrow keys and external direction share one current camera intent and one demand-frame owner.
+Keyboard movement eases toward normalized digital directions with a 120 ms exponential response and brakes
 with a 90 ms response after release or opposing keys. Curve integration preserves travel across
 frame cadences; release retires the demand loop after velocity falls below 0.001. Full keyboard
 speed is 1200 world pixels per second: zooming out slows screen travel, zooming in speeds it up.
 External pan retains its magnitude below one and is radially limited above one without changing
 direction; full speed stays 1200 canvas pixels per second, independently of zoom and without easing.
 Positive `x` looks right and positive `y` looks down. Opposing held keys retain keyboard ownership
-at rest. Coasting retains keyboard ownership until it stops, then ordinary edge navigation may
+at rest. Same-direction WASD/arrow keys combine as one direction; releasing either keeps the
+other held key active. Coasting retains keyboard ownership until it stops, then ordinary edge navigation may
 resume. A right-button camera press discards coasting immediately. Text focus, Ctrl/Alt/Meta,
 blocking, cancellation and teardown retire all movement and zoom intent. Key
 repeat cannot restart a retired key without a fresh press.
@@ -158,7 +159,7 @@ pixels, and refreshes the held pointer once. Zoom-only motion still runs when tr
 unchanged. A zoom intent at its limit sleeps; wheel movement back inside the range restarts it.
 
 `{ kind: "move" }` holds the camera completely still, suppressing edge pan without keeping a
-frame loop alive. Pose and fit also retain external ownership at rest. Held WASD takes priority;
+frame loop alive. Pose and fit also retain external ownership at rest. Held WASD/arrow keys take priority;
 external samples received during that time are discarded, and releasing keys never resumes an
 old external command. A fresh command may take control again. Right-button camera press also
 retires external intent; wheel zoom can accompany an external movement. The external port
