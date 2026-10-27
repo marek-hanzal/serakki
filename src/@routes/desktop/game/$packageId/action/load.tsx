@@ -9,7 +9,6 @@ import { readExactCauseFailureFn } from "~/application-diagnostics/fn/readExactC
 import { GameEngineResourceFx } from "~/installed-game/service/GameEngineResourceFx";
 import { GameSaveSlotSchema } from "~/game-persistence/schema/GameSaveSlotSchema";
 import { ActionErrorPage } from "~/launcher/ui/ActionErrorPage";
-import { ActionLoadingScreen } from "~/launcher/ui/ActionLoadingScreen";
 import { useGameSaveReturnController } from "~/installed-game/ui/useGameSaveReturnController";
 import { PrimaryButtonLink } from "~/ui/ui/PrimaryButtonLink";
 
@@ -44,12 +43,7 @@ export const Route = createFileRoute("/desktop/game/$packageId/action/load")({
 			replace: true,
 		});
 	},
-	pendingMs: 0,
-	pendingMinMs: 2_500,
-	pendingComponent: createClientOnlyFn(() => {
-		const { translate } = useGameTranslation();
-		return <ActionLoadingScreen label={translate("Loading your save…")} />;
-	}),
+	pendingMs: Infinity,
 	errorComponent: createClientOnlyFn(({ error }) => {
 		const { translate } = useGameTranslation();
 

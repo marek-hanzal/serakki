@@ -4,7 +4,7 @@ import { GameLanguageProvider } from "~/game-language/ui/GameLanguageProvider";
 import { GameFailure } from "~/cloud-game/ui/GameFailure";
 import { useCloudGameNavigation } from "~/cloud-game/ui/useCloudGameNavigation";
 import { type GameDocumentNavigation } from "~/cloud-game/type/GameDocumentNavigation";
-import { CatchBoundary, Outlet, useParams, useSearch } from "@tanstack/react-router";
+import { CatchBoundary, Outlet, useParams, useLoaderData } from "@tanstack/react-router";
 import { match } from "ts-pattern";
 import { PackageGameEngineProvider } from "~/game-presentation/ui/PackageGameEngineProvider";
 import { GameCriticalFailureBoundary } from "~/game-presentation/ui/GameCriticalFailureBoundary";
@@ -12,7 +12,7 @@ import { GameEntry } from "~/game-onboarding/ui/GameEntry";
 import { DangerButton } from "~/ui/ui/DangerButton";
 import { PrimaryButton } from "~/ui/ui/PrimaryButton";
 import { Canvas } from "~/ui/ui/Canvas";
-import { GameLoadingScreen } from "~/game-presentation/ui/GameLoadingScreen";
+import { LoaderCircle } from "lucide-react";
 import { HostedGameNavigationContext } from "~/cloud-game/ui/HostedGameNavigationContext";
 import { useHostedGameController } from "~/cloud-game/ui/useHostedGameController";
 /** The browser target composes installed Game presentation without importing desktop routes. */
@@ -21,7 +21,7 @@ export const HostedGameApp = () => {
 		from: "/my/game/$packageId",
 	});
 	const navigation = useCloudGameNavigation(packageId);
-	const entry = useSearch({
+	const routeLease = useLoaderData({
 		from: "/my/game/$packageId",
 	});
 	const { returnToMyFn, reloadFn } = navigation;
@@ -31,7 +31,7 @@ export const HostedGameApp = () => {
 				<HostedGameSession
 					key={packageId}
 					packageId={packageId}
-					newGame={entry.newGame}
+					routeLease={routeLease}
 					returnToMyFn={returnToMyFn}
 					reloadFn={reloadFn}
 				/>
@@ -45,12 +45,6 @@ const HostedGameSession = (props: useHostedGameController.Props & GameDocumentNa
 
 	const controller = useHostedGameController(props);
 	return match(controller.state)
-		.with(
-			{
-				kind: "loading",
-			},
-			() => <GameLoadingScreen />,
-		)
 		.with(
 			{
 				kind: "failed",
@@ -67,7 +61,7 @@ const HostedGameSession = (props: useHostedGameController.Props & GameDocumentNa
 			{
 				kind: "confirm-new",
 			},
-			({ title, titleTranslations }) => (
+			({ title, titleTranslations, pendingIntent }) => (
 				<main
 					className="grid size-full place-items-center bg-canvas text-foreground"
 					data-ui="HostedGameNewConfirmation"
@@ -85,14 +79,22 @@ const HostedGameSession = (props: useHostedGameController.Props & GameDocumentNa
 						</p>
 						<DangerButton
 							data-action="start new game"
+							disabled={pendingIntent !== undefined}
 							onClick={() => controller.startFn(true)}
 						>
+							{pendingIntent === true && (
+								<LoaderCircle className="size-4 animate-spin" />
+							)}
 							{translate("Start new game")}
 						</DangerButton>
 						<PrimaryButton
 							data-action="continue saved game"
+							disabled={pendingIntent !== undefined}
 							onClick={() => controller.startFn(false)}
 						>
+							{pendingIntent === false && (
+								<LoaderCircle className="size-4 animate-spin" />
+							)}
 							{translate("Continue saved game")}
 						</PrimaryButton>
 					</section>
@@ -103,7 +105,7 @@ const HostedGameSession = (props: useHostedGameController.Props & GameDocumentNa
 			{
 				kind: "welcome",
 			},
-			({ newGame }) => (
+			({ entryLease }) => (
 				<CatchBoundary
 					getResetKey={() => props.packageId}
 					errorComponent={({ error }) => (
@@ -115,8 +117,7 @@ const HostedGameSession = (props: useHostedGameController.Props & GameDocumentNa
 					)}
 				>
 					<GameEntry
-						packageId={props.packageId}
-						newGame={newGame}
+						entryLease={entryLease}
 						onEnterFn={controller.enterFn}
 						onReturnFn={controller.returnToMyFn}
 					/>
@@ -141,7 +142,10 @@ const HostedGameSession = (props: useHostedGameController.Props & GameDocumentNa
 					)}
 				>
 					<GameCriticalFailureBoundary resource={resource}>
-						<PackageGameEngineProvider game={resource.game}>
+						<PackageGameEngineProvider
+							key={resource.game.diagnosticSessionId}
+							game={resource.game}
+						>
 							<HostedGameNavigationContext value={controller.navigation}>
 								<Outlet />
 							</HostedGameNavigationContext>

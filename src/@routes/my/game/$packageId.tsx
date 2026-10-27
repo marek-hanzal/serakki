@@ -1,8 +1,9 @@
+import { PackageRouteParamsSchema } from "~/application-shell/schema/PackageRouteParamsSchema";
+import { createRouteLeaseFx } from "~/application-shell/fx/createRouteLeaseFx";
+import { prepareHostedGameRouteFx } from "~/cloud-game/fx/prepareHostedGameRouteFx";
 import { createClientOnlyFn } from "@tanstack/react-start";
 import { createFileRoute, lazyRouteComponent, redirect } from "@tanstack/react-router";
-import { Effect, Exit, Result } from "effect";
-import { decodeRouteIdFn } from "~/application-shell/fn/decodeRouteIdFn";
-import { encodeRouteIdFn } from "~/application-shell/fn/encodeRouteIdFn";
+import { Effect, Exit, Scope } from "effect";
 import { GameSearchSchema } from "~/cloud-game/schema/GameSearchSchema";
 import { EntitlementError } from "~/entitlement/error/EntitlementError";
 import { readHttpEntitlementsFx } from "~/entitlement/fx/readHttpEntitlementsFx";
@@ -10,8 +11,12 @@ import { MyProductAccessFailure } from "~/my/ui/MyProductAccessFailure";
 
 export const Route = createFileRoute("/my/game/$packageId")({
 	codeSplitGroupings: [],
+	preload: false,
+	gcTime: 0,
+	staleTime: Infinity,
+	shouldReload: false,
 	validateSearch: GameSearchSchema,
-	beforeLoad: async ({ context, abortController, params: { packageId } }) => {
+	beforeLoad: async ({ context, abortController, params: { packageId }, search }) => {
 		const exit = await Effect.runPromiseExit(
 			readHttpEntitlementsFx(context.cloudAuth.fetchFn),
 			{
@@ -37,17 +42,23 @@ export const Route = createFileRoute("/my/game/$packageId")({
 		await Effect.runPromise(context.cloudPreferencesFx, {
 			signal: abortController.signal,
 		});
+		return {
+			entryNewGame: search.newGame,
+		};
 	},
+	loader: ({ context, params, abortController }) =>
+		context.rendererRuntime.runPromise(
+			createRouteLeaseFx(
+				prepareHostedGameRouteFx(params.packageId, context.entryNewGame),
+				abortController.signal,
+			).pipe(Effect.provideService(Scope.Scope, context.documentScope)),
+			{
+				signal: abortController.signal,
+			},
+		),
 	params: {
-		parse: ({ packageId }) => ({
-			packageId: Result.getOrThrowWith(
-				decodeRouteIdFn(packageId),
-				(message) => new Error(message),
-			),
-		}),
-		stringify: ({ packageId }) => ({
-			packageId: encodeRouteIdFn(packageId),
-		}),
+		parse: PackageRouteParamsSchema.decode,
+		stringify: PackageRouteParamsSchema.encode,
 	},
 	component: lazyRouteComponent(
 		createClientOnlyFn(() => import("~/cloud-game/ui/HostedGameApp")),

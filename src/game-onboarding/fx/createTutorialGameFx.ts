@@ -59,5 +59,7 @@ export const createTutorialGameFx = Effect.fn("createTutorialGameFx")(function* 
 			return url;
 		},
 	} satisfies PlayableGame;
-	return yield* createGameEngineResourceFx(playable);
+	const resource = yield* createGameEngineResourceFx(playable);
+	yield* Effect.addFinalizer(() => resource.game.presentation.retireFx);
+	return resource;
 });

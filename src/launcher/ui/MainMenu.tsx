@@ -1,5 +1,5 @@
 import { useGameTranslation } from "~/game-language/ui/useGameTranslation";
-import { ArrowRight, Check, Play, RotateCcw } from "lucide-react";
+import { ArrowRight, Check, LoaderCircle, Play, RotateCcw } from "lucide-react";
 import { type PropsWithChildren, type ReactNode } from "react";
 import { useMainMenuController } from "~/launcher/ui/useMainMenuController";
 import { LinkButton } from "~/ui/ui/LinkButton";
@@ -55,7 +55,11 @@ export const MainMenu = ({
 								children: (
 									<>
 										<span className="inline-flex items-center gap-3">
-											<Play className="size-5 fill-current" />
+											{controller.pending ? (
+												<LoaderCircle className="size-5 animate-spin" />
+											) : (
+												<Play className="size-5 fill-current" />
+											)}
 											{translate("Continue")}
 										</span>
 										<ArrowRight className="size-5 transition-transform group-hover:translate-x-1" />
@@ -73,7 +77,11 @@ export const MainMenu = ({
 								children: (
 									<>
 										<span className="inline-flex items-center gap-3">
-											<Play className="size-5 fill-current" />
+											{controller.pending ? (
+												<LoaderCircle className="size-5 animate-spin" />
+											) : (
+												<Play className="size-5 fill-current" />
+											)}
 											{translate("New Game")}
 										</span>
 										<ArrowRight className="size-5 transition-transform group-hover:translate-x-1" />
@@ -112,7 +120,11 @@ export const MainMenu = ({
 									admitFn: controller.newGameFn,
 									children: (
 										<>
-											<Check className="size-5 shrink-0" />
+											{controller.pending ? (
+												<LoaderCircle className="size-5 shrink-0 animate-spin" />
+											) : (
+												<Check className="size-5 shrink-0" />
+											)}
 											{translate("Continue")}
 										</>
 									),

@@ -38,6 +38,12 @@ it("keeps overlapping Menu and Detail admission blocked until both owners finish
 		Effect.runSync(readDetailFn().completeExitFx(entering.generation));
 		expect(runtime.blocks.at(-1)).toBe(false);
 	});
+	await act(async () => {
+		expect(readMenuFn().beginActionFn("load")).toBe(true);
+		expect(runtime.blocks.at(-1)).toBe(true);
+		readMenuFn().completeActionFn("load");
+		expect(runtime.blocks.at(-1)).toBe(false);
+	});
 	expect(runtimes).toHaveLength(1);
 });
 

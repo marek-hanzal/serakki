@@ -124,7 +124,7 @@ const items = {
 	[ItemUid.fire]: {
 		uid: ItemUid.fire,
 		title: "Campfire",
-		description: "A little warmth. And your first little discovery.",
+		description: "Some warmth. And your first discovery.",
 		ui: "simple",
 		artwork: {
 			scale: 1,
@@ -390,7 +390,7 @@ const items = {
 	[ItemUid.woodlandPortal]: {
 		uid: ItemUid.woodlandPortal,
 		title: "Portal to the clearing",
-		description: "There is another little piece of the world beyond this portal.",
+		description: "There is more to explore beyond this portal.",
 		ui: "direct",
 		artwork: {
 			scale: 1,
@@ -498,7 +498,7 @@ const items = {
 const config = {
 	meta: {
 		id: "tutorial-sketch",
-		title: "Little discoveries",
+		title: "First discoveries",
 		board: {
 			width: 7,
 			height: 5,

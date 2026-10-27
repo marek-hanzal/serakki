@@ -1,5 +1,3 @@
-import { useGameTranslation } from "~/game-language/ui/useGameTranslation";
-import { createClientOnlyFn } from "@tanstack/react-start";
 import { createFileRoute, redirect } from "@tanstack/react-router";
 import { Effect } from "effect";
 import { match } from "ts-pattern";
@@ -7,7 +5,6 @@ import { match } from "ts-pattern";
 import { GameLeaveDestinationSchema } from "~/application-shell/schema/GameLeaveDestinationSchema";
 import { runActionRouteFx } from "~/application-shell/fx/runActionRouteFx";
 import { GameEngineResourceFx } from "~/installed-game/service/GameEngineResourceFx";
-import { ActionLoadingScreen } from "~/launcher/ui/ActionLoadingScreen";
 
 export const Route = createFileRoute("/desktop/game/$packageId/action/leave")({
 	validateSearch: GameLeaveDestinationSchema,
@@ -81,10 +78,5 @@ export const Route = createFileRoute("/desktop/game/$packageId/action/leave")({
 			)
 			.exhaustive();
 	},
-	pendingMs: 0,
-	pendingMinMs: 2_500,
-	pendingComponent: createClientOnlyFn(() => {
-		const { translate } = useGameTranslation();
-		return <ActionLoadingScreen label={translate("Saving and leaving game…")} />;
-	}),
+	pendingMs: Infinity,
 });

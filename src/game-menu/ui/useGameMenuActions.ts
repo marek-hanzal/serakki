@@ -20,7 +20,7 @@ import * as AtomRef from "effect/reactivity/AtomRef";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
 import * as Atom from "effect/reactivity/Atom";
 
-import type { Game } from "~/installed-game/type/Game";
+import type { PackageGameEngine as Game } from "~/installed-game/type/PackageGameEngine";
 import { readExactCauseFailureFn } from "~/application-diagnostics/fn/readExactCauseFailureFn";
 import type { GameMenuControl } from "~/game-menu/type/GameMenuControl";
 import { useGameMenuControl } from "~/game-menu/ui/useGameMenuControl";
@@ -78,6 +78,7 @@ export namespace useGameMenuActions {
 		readonly status: string | null;
 		readonly notice: string | null;
 		readonly pending: boolean;
+		readonly activeAction: GameMenuControl.Action | null;
 		readonly actionDisabled: boolean;
 		readonly confirmingReset: boolean;
 		readonly setConfirmingResetFn: (value: boolean) => void;
@@ -160,7 +161,12 @@ export const useGameMenuActions = ({
 	const { navigationCause, resetConfirmation } = intent;
 	const savePending = menu.activeAction === "save";
 	const saveAndExitPending = menu.activeAction === "save-and-exit";
-	const pending = menu.activeAction !== null || commandResult.waiting;
+	const retired = useSyncExternalStore(
+		game.presentation.subscribeFn,
+		game.presentation.isRetiredFn,
+		game.presentation.isRetiredFn,
+	);
+	const pending = retired || menu.activeAction !== null || commandResult.waiting;
 	const actionDisabled = phase !== "open" || pending;
 	if (navigationCause !== undefined) throw navigationCause;
 	if (AsyncResult.isFailure(commandResult) && !commandResult.waiting) {
@@ -203,9 +209,9 @@ export const useGameMenuActions = ({
 
 	const claimActionFn = (action: GameMenuControl.Action) => {
 		const lease = leaseRef.current;
-		if (lease?.owner !== owner) return;
-		// Retire the scene before host disposal; flush before installing this action's receipt
-		// so a previous settled save cannot release the new claim during effect settlement.
+		if (lease?.owner !== owner || game.presentation.isRetiredFn()) return;
+		// Claim before host work; a previous settled save cannot release the new receipt.
+		// The exact resource joins presentation retirement before its session is disposed.
 		if (!flushSync(() => menu.beginActionFn(action))) return;
 		const completeFn = () => {
 			// A late finally can release only its own receipt, never a successor's identical action.
@@ -214,7 +220,9 @@ export const useGameMenuActions = ({
 			menu.completeActionFn(action);
 		};
 		lease.completeActionFn = completeFn;
-		owner.stateRef.set({});
+		owner.stateRef.set({
+			resetConfirmation: owner.stateRef.value.resetConfirmation,
+		});
 		return {
 			lease,
 			completeFn,
@@ -438,6 +446,7 @@ export const useGameMenuActions = ({
 		status,
 		notice: feedback?.noticeExpiresAt !== undefined && expired ? null : status,
 		pending,
+		activeAction: menu.activeAction,
 		actionDisabled,
 		confirmingReset: resetConfirmation !== undefined,
 		setConfirmingResetFn,

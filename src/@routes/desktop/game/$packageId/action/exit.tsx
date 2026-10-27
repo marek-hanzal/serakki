@@ -1,11 +1,9 @@
-import { useGameTranslation } from "~/game-language/ui/useGameTranslation";
 import { createClientOnlyFn } from "@tanstack/react-start";
 import { createFileRoute } from "@tanstack/react-router";
 import { Effect } from "effect";
 
 import { runActionRouteFx } from "~/application-shell/fx/runActionRouteFx";
 import { GameEngineResourceFx } from "~/installed-game/service/GameEngineResourceFx";
-import { ActionLoadingScreen } from "~/launcher/ui/ActionLoadingScreen";
 
 /**
  * Terminal renderer side of the native controlled-close handshake. This route
@@ -30,20 +28,11 @@ export const Route = createFileRoute("/desktop/game/$packageId/action/exit")({
 			);
 		}
 	},
-	pendingMs: 0,
-	// runActionRouteFx owns the visible hold; a second router timer would delay hidden shutdown.
-	pendingMinMs: 0,
-	pendingComponent: createClientOnlyFn(() => {
-		const { translate } = useGameTranslation();
-		return <ActionLoadingScreen label={translate("Saving and exiting Serakki…")} />;
-	}),
-	component: createClientOnlyFn(() => {
-		const { translate } = useGameTranslation();
-		return (
-			<ActionLoadingScreen
-				completed
-				label={translate("Saving and exiting Serakki…")}
-			/>
-		);
-	}),
+	pendingMs: Infinity,
+	component: createClientOnlyFn(() => (
+		<div
+			className="size-full bg-canvas"
+			data-ui="GameExitFrame"
+		/>
+	)),
 });

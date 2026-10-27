@@ -1,6 +1,6 @@
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
-import { Cause, Effect, Option } from "effect";
-import { describe, expect, it } from "vitest";
+import { Cause, Deferred, Effect, Exit, Fiber, Option } from "effect";
+import { describe, expect, it, vi } from "vitest";
 
 import { createJobTestConfig } from "~test/production-job/support/jobTestConfig";
 import { createTestGameSession } from "~test/support/createTestGameSession";
@@ -151,4 +151,48 @@ describe("createGameEngineResourceFx", () => {
 			await Effect.runPromise(session.disposeFx);
 		}
 	});
+});
+
+it("joins renderer retirement before canonical disposal, including repeated closes, subscriber and cleanup defects", async () => {
+	const { resource, session } = await createResourceHarness();
+	const started = Deferred.makeUnsafe<void>();
+	const gate = Deferred.makeUnsafe<void>();
+	const defect = new Error("Renderer teardown failed");
+	const subscriberDefect = new Error("Retirement observer failed");
+	resource.game.presentation.subscribeFn(() => {
+		throw subscriberDefect;
+	});
+	const finalizerFn = vi.fn();
+	Effect.runSync(
+		resource.game.presentation.registerFx(
+			Deferred.succeed(started, undefined).pipe(
+				Effect.andThen(Deferred.await(gate)),
+				Effect.andThen(Effect.die(defect)),
+				Effect.ensuring(Effect.sync(finalizerFn)),
+			),
+		),
+	);
+	const retiring = Effect.runFork(resource.game.disposeFx);
+	await Effect.runPromise(Deferred.await(started));
+	expect(resource.game.presentation.isRetiredFn()).toBe(true);
+	expect(resource.game.presentation.isRetirementCompleteFn()).toBe(false);
+	expect(Effect.runSync(resource.game.presentation.registerFx(Effect.void))).toBeNull();
+	expect(session.readFn(Effect.void)._tag).toBe("Success");
+	const second = Effect.runFork(resource.game.presentation.retireFx);
+	await Promise.resolve();
+	expect(second.pollUnsafe()).toBeUndefined();
+	Effect.runSync(Deferred.succeed(gate, undefined));
+	const exit = await Effect.runPromise(Fiber.await(retiring));
+	expect(Exit.isFailure(exit)).toBe(true);
+	if (Exit.isFailure(exit))
+		expect(exit.cause.reasons.filter(Cause.isDieReason).map((reason) => reason.defect)).toEqual(
+			expect.arrayContaining([
+				defect,
+				subscriberDefect,
+			]),
+		);
+	expect(session.readFn(Effect.void)._tag).toBe("Failure");
+	expect(resource.game.presentation.isRetirementCompleteFn()).toBe(true);
+	await Effect.runPromise(Fiber.await(second));
+	expect(finalizerFn).toHaveBeenCalledOnce();
 });

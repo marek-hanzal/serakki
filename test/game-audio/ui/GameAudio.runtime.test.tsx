@@ -7,6 +7,7 @@ import { act, createElement, useEffect } from "react";
 import { createRoot } from "react-dom/client";
 import { expect, it, vi } from "vitest";
 
+import { createGamePresentationFx } from "~/playable-game/fx/createGamePresentationFx";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import type { GameAudioControl } from "~/game-audio/type/GameAudioControl";
 import { PresentationSfxEventEnumSchema } from "~/sfx-event/schema/PresentationSfxEventEnumSchema";
@@ -31,6 +32,7 @@ const observed: {
 
 vi.mock("~/game-presentation/ui/useGameEngine", () => ({
 	useGameEngine: () => ({
+		presentation: Effect.runSync(createGamePresentationFx()),
 		config: {
 			itemById: new Map(),
 		},

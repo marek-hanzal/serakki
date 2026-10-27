@@ -10,7 +10,6 @@ import { runActionRouteFx } from "~/application-shell/fx/runActionRouteFx";
 import { GameEngineResourceFx } from "~/installed-game/service/GameEngineResourceFx";
 import { useFailedGameActionController } from "~/installed-game/ui/useFailedGameActionController";
 import { ActionErrorPage } from "~/launcher/ui/ActionErrorPage";
-import { ActionLoadingScreen } from "~/launcher/ui/ActionLoadingScreen";
 
 const GameSaveRecoverySearchSchema = z
 	.object({
@@ -43,12 +42,7 @@ export const Route = createFileRoute("/desktop/action/recover-game-save")({
 			replace: true,
 		});
 	},
-	pendingMs: 0,
-	pendingMinMs: 2_500,
-	pendingComponent: createClientOnlyFn(() => {
-		const { translate } = useGameTranslation();
-		return <ActionLoadingScreen label={translate("Clearing failed save…")} />;
-	}),
+	pendingMs: Infinity,
 	errorComponent: createClientOnlyFn((props: ErrorComponentProps) => {
 		const { translate } = useGameTranslation();
 

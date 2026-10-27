@@ -1,9 +1,11 @@
+import type { GamePresentation } from "~/playable-game/type/GamePresentation";
 import { type Effect } from "effect";
 import { type CriticalGameLifecycleOperation } from "~/playable-game/type/CriticalGameLifecycleOperation";
 import type { GameSession } from "~/game-session/type/GameSession";
 import { type PlayableGame } from "~/playable-game/type/PlayableGame";
 /** Live presentation capability for one loaded game and its exact fail-stop boundary. */
 export type GameEngine<GameType extends PlayableGame = PlayableGame> = GameType & {
+	readonly presentation: GamePresentation;
 	/** Publishes a renderer-side critical failure into this exact resource. */
 	readonly reportCriticalFailureFn: (
 		operation: Extract<CriticalGameLifecycleOperation, "game-presentation" | "game-runtime">,

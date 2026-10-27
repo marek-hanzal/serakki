@@ -41,7 +41,10 @@ const mountFn = (
 	edgePan?: boolean,
 ) => {
 	const canvas = document.createElement("canvas");
-	document.body.append(canvas);
+	const host = document.createElement("div");
+	host.dataset.ui = "PixiBoardSurface";
+	host.append(canvas);
+	document.body.append(host);
 	const focusFn = vi.spyOn(document, "hasFocus").mockReturnValue(true);
 	let captured: number | null = null;
 	canvas.setPointerCapture = (id) => {
@@ -143,7 +146,7 @@ const mountFn = (
 	);
 	cleanup.push(() => {
 		Effect.runSync(camera.closeFx);
-		canvas.remove();
+		host.remove();
 		stage.destroy();
 	});
 	const pointerFn = (type: string, x: number, y: number, button = 2, buttons = 0) => {
@@ -520,6 +523,77 @@ it("eases a held item's keyboard camera through zoom and mixed WASD/arrow input,
 	expect(mounted.edgeFrames.size).toBe(0);
 	expect(mounted.cancelFn).not.toHaveBeenCalled();
 	expect(mounted.blockFn).not.toHaveBeenCalledWith(true);
+});
+
+it("routes keyboard pan and fit to the exact focused or pointed tutorial Board", () => {
+	const first = mountFn(
+		[
+			mainLayout,
+		],
+		undefined,
+		undefined,
+		false,
+	);
+	const second = mountFn(
+		[
+			mainLayout,
+		],
+		undefined,
+		undefined,
+		false,
+	);
+	const initial = {
+		x: first.stage.x,
+		y: first.stage.y,
+		scale: first.stage.scale.x,
+	};
+	expect(keyFn("keydown", "d").defaultPrevented).toBe(false);
+	second.canvas.tabIndex = -1;
+	second.canvas.focus();
+	expect(document.activeElement).toBe(second.canvas);
+	expect(keyFn("keydown", "d").defaultPrevented).toBe(true);
+	first.frameFn(30);
+	second.frameFn(30);
+	expect(first.stage.x).toBe(initial.x);
+	expect(second.stage.x).toBeLessThan(initial.x);
+
+	// Pointer ownership can move before the focused canvas changes; repeats cannot claim a successor.
+	first.pointerFn("pointermove", 520, 440, 0);
+	expect(second.edgeFrames.size).toBe(0);
+	expect(
+		keyFn("keydown", "d", {
+			repeat: true,
+		}).defaultPrevented,
+	).toBe(false);
+	expect(keyFn("keydown", "ArrowRight").defaultPrevented).toBe(true);
+	first.frameFn(30);
+	expect(first.stage.x).toBeLessThan(initial.x);
+	expect(second.edgeFrames.size).toBe(0);
+	keyFn("keyup", "ArrowRight");
+	for (let index = 0; index < 30; index += 1) first.frameFn(50);
+	expect(first.edgeFrames.size).toBe(0);
+
+	first.wheelFn();
+	second.wheelFn();
+	const firstZoom = first.stage.scale.x;
+	second.pointerFn("pointermove", 520, 440, 0);
+	expect(keyFn("keydown", "0").defaultPrevented).toBe(true);
+	expect(first.stage.scale.x).toBe(firstZoom);
+	expect({
+		x: second.stage.x,
+		y: second.stage.y,
+		scale: second.stage.scale.x,
+	}).toEqual(initial);
+	expect(keyFn("keydown", "ArrowDown").defaultPrevented).toBe(true);
+	second.frameFn(30);
+	// Key release is global even after focus leaves every Board.
+	const button = document.createElement("button");
+	document.body.append(button);
+	button.focus();
+	keyFn("keyup", "ArrowDown");
+	for (let index = 0; index < 30; index += 1) second.frameFn(50);
+	expect(second.edgeFrames.size).toBe(0);
+	button.remove();
 });
 
 it("retires held camera keys on overlays, blur, text focus and close without repeat restarting them", () => {

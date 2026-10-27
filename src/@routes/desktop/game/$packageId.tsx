@@ -1,8 +1,6 @@
+import { PackageRouteParamsSchema } from "~/application-shell/schema/PackageRouteParamsSchema";
 import { GameLanguageProvider } from "~/game-language/ui/GameLanguageProvider";
 import { createClientOnlyFn } from "@tanstack/react-start";
-import { Result } from "effect";
-import { encodeRouteIdFn } from "~/application-shell/fn/encodeRouteIdFn";
-import { decodeRouteIdFn } from "~/application-shell/fn/decodeRouteIdFn";
 import { createFileRoute, Outlet, redirect, useMatch } from "@tanstack/react-router";
 import { Effect } from "effect";
 
@@ -20,15 +18,8 @@ import type { InstalledGameEngineResource } from "~/installed-game/type/Installe
  */
 export const Route = createFileRoute("/desktop/game/$packageId")({
 	params: {
-		parse: ({ packageId }) => ({
-			packageId: Result.getOrThrowWith(
-				decodeRouteIdFn(packageId),
-				(message) => new Error(message),
-			),
-		}),
-		stringify: ({ packageId }) => ({
-			packageId: encodeRouteIdFn(packageId),
-		}),
+		parse: PackageRouteParamsSchema.decode,
+		stringify: PackageRouteParamsSchema.encode,
 	},
 	beforeLoad: ({
 		context,
@@ -75,7 +66,10 @@ export const Route = createFileRoute("/desktop/game/$packageId")({
 					resource={gameEngineResource}
 					controlledClose={controlledClose}
 				>
-					<PackageGameEngineProvider game={gameEngine}>
+					<PackageGameEngineProvider
+						key={gameEngine.diagnosticSessionId}
+						game={gameEngine}
+					>
 						<Outlet />
 					</PackageGameEngineProvider>
 				</GameCriticalFailureBoundary>

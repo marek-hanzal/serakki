@@ -1,5 +1,5 @@
 import { useNavigate } from "@tanstack/react-router";
-import type { Game } from "~/installed-game/type/Game";
+import type { PackageGameEngine as Game } from "~/installed-game/type/PackageGameEngine";
 import { GameMenu } from "~/game-menu/ui/GameMenu";
 
 /** Desktop routes own their action loaders; the shared menu owns command admission. */

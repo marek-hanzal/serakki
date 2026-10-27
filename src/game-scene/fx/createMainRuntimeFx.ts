@@ -1,3 +1,4 @@
+import { BoardCaptureFrameEvent } from "~/game-scene/constant/BoardCaptureFrameEvent";
 import type { CommittedTransitionSchema } from "~/game-runtime/schema/CommittedTransitionSchema";
 import { readBoardSizeFn } from "~/game-runtime/fn/readBoardSizeFn";
 import { Cause, Context, Effect, Exit, Scope } from "effect";
@@ -353,6 +354,15 @@ export const createMainRuntimeFx = Effect.fn("createMainRuntimeFx")(function* ({
 		};
 
 		applyTransitionFn(latestTransition, "hydrate");
+		const captureFrameFn = () => {
+			if (!closed) runSyncFn(application.frames.flushFx);
+		};
+		application.app.canvas.addEventListener(BoardCaptureFrameEvent, captureFrameFn);
+		registerRollbackFn(
+			Effect.sync(() =>
+				application.app.canvas.removeEventListener(BoardCaptureFrameEvent, captureFrameFn),
+			),
+		);
 		yield* Effect.uninterruptibleMask((restoreFx) =>
 			restoreFx(application.addResizeListenerFx(redrawFn)).pipe(
 				Effect.tap((removeResizeListenerFn) =>

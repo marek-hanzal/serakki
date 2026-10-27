@@ -1,5 +1,5 @@
 import { Scrollable } from "~/ui/ui/Scrollable";
-import { ArrowLeft, ArrowRight, Clock3, History, Save } from "lucide-react";
+import { ArrowLeft, ArrowRight, Clock3, History, Save, LoaderCircle } from "lucide-react";
 import { DateTime } from "luxon";
 import { motion } from "motion/react";
 import { useGameTranslation } from "~/game-language/ui/useGameTranslation";
@@ -44,12 +44,20 @@ const slots = [
 
 interface GameSaveMenuProps {
 	readonly game: Game;
+	readonly disabled: boolean;
+	readonly loadingSlot?: GameSaveSlotSchema.Type;
 	readonly onLoadFn: (slot: GameSaveSlotSchema.Type) => void;
 	readonly onCloseFn: () => void;
 }
 
 /** A dedicated paused-menu view; each mount owns one fresh, cancellable slot read. */
-export const GameSaveMenu = ({ game, onLoadFn, onCloseFn }: GameSaveMenuProps) => {
+export const GameSaveMenu = ({
+	game,
+	disabled,
+	loadingSlot,
+	onLoadFn,
+	onCloseFn,
+}: GameSaveMenuProps) => {
 	const { translate, language } = useGameTranslation();
 	const focus = useOverlayFocus({
 		onCloseFn,
@@ -64,15 +72,15 @@ export const GameSaveMenu = ({ game, onLoadFn, onCloseFn }: GameSaveMenuProps) =
 			className="absolute inset-0 flex items-center justify-end overflow-hidden p-[var(--ak-viewport-padding)]"
 			data-ui="GameSaveMenu"
 			data-ui-overlay-layer="modal"
-			data-ui-cursor="back"
+			data-ui-cursor={disabled ? "wait" : "back"}
 			tabIndex={-1}
 			onPointerDown={(event) => {
-				if (event.target === event.currentTarget) onCloseFn();
+				if (!disabled && event.target === event.currentTarget) onCloseFn();
 			}}
 			onKeyDown={(event) => {
 				// Save/quick-load retain the existing Menu command owner, including native F5 suppression.
 				if (event.key === "F5" || event.key === "F9") return;
-				focus.onKeyDownFn(event);
+				if (!disabled) focus.onKeyDownFn(event);
 			}}
 		>
 			<motion.div
@@ -97,6 +105,7 @@ export const GameSaveMenu = ({ game, onLoadFn, onCloseFn }: GameSaveMenuProps) =
 					<h2 className="min-w-0 text-2xl font-semibold">{translate("Load game")}</h2>
 					<LinkButton
 						data-action="return to game menu"
+						disabled={disabled}
 						className={`${MenuStyle.action} w-fit shrink-0 text-sm`}
 						onClick={onCloseFn}
 					>
@@ -117,6 +126,7 @@ export const GameSaveMenu = ({ game, onLoadFn, onCloseFn }: GameSaveMenuProps) =
 							</p>
 							<Button
 								data-action="retry save slots"
+								disabled={disabled}
 								className="shrink-0 shadow-none"
 								onClick={refreshFn}
 							>
@@ -147,7 +157,7 @@ export const GameSaveMenu = ({ game, onLoadFn, onCloseFn }: GameSaveMenuProps) =
 									key={slot}
 									data-action={`load ${slot} save`}
 									className={`${artworkCardClassName} grid grid-rows-[minmax(6rem,1fr)_auto_auto] items-stretch justify-stretch p-0 text-left font-normal shadow-none transition-[background-color,border-color,translate] duration-150 enabled:hover:-translate-y-0.5 enabled:hover:border-accent disabled:opacity-50`}
-									disabled={!available || pending}
+									disabled={!available || pending || disabled}
 									cursorIntent={pending ? "wait" : undefined}
 									onClick={() => onLoadFn(slot)}
 									{...readDataUiFn({
@@ -195,7 +205,11 @@ export const GameSaveMenu = ({ game, onLoadFn, onCloseFn }: GameSaveMenuProps) =
 										)}
 										<span className="mt-2 flex items-center justify-between text-sm font-semibold text-muted group-data-[ui-available=true]:text-accent">
 											{translate("Load this save")}
-											<ArrowRight className="size-4" />
+											{loadingSlot === slot ? (
+												<LoaderCircle className="size-4 animate-spin" />
+											) : (
+												<ArrowRight className="size-4" />
+											)}
 										</span>
 									</div>
 								</Button>

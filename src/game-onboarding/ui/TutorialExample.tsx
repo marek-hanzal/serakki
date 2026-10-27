@@ -1,11 +1,11 @@
 import type { GameEngineResource } from "~/playable-game/type/GameEngineResource";
 import { GameCriticalFailureBoundary } from "~/game-presentation/ui/GameCriticalFailureBoundary";
-import { useCallback, useEffect, useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { Cause, Effect, Exit } from "effect";
 import { RotateCcw } from "lucide-react";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import { createTutorialGameFx } from "~/game-onboarding/fx/createTutorialGameFx";
-import { TutorialConfig } from "~/game-onboarding/constant/TutorialConfig";
+import { usePracticeBoardController } from "~/game-onboarding/ui/usePracticeBoardController";
 import type { TutorialTemplateUid } from "~/game-onboarding/type/TutorialTemplateUid";
 import type { GameEngine } from "~/playable-game/type/GameEngine";
 import { useRuntimeSelector } from "~/game-presentation/ui/useRuntimeSelector";
@@ -16,9 +16,6 @@ import { GameAudioContext } from "~/game-audio/context/GameAudioContext";
 import type { GameAudioControl } from "~/game-audio/type/GameAudioControl";
 import { PlayableGameShell } from "~/game-shell/ui/PlayableGameShell";
 import { PixiBoardSurface } from "~/game-scene/ui/PixiBoardSurface";
-import { readMainLayoutFn } from "~/game-scene/fn/readMainLayoutFn";
-import { CameraEvent } from "~/game-scene/constant/CameraEvent";
-import type { MainRuntime } from "~/game-scene/service/MainRuntime";
 import { Canvas } from "~/ui/ui/Canvas";
 import { PreviewStyle } from "~/ui/constant/PreviewStyle";
 import { LinkButton } from "~/ui/ui/LinkButton";
@@ -27,58 +24,18 @@ const silentAudio: GameAudioControl = {
 	requestDetailMusicFn: () => undefined,
 	playSfxEventFn: () => undefined,
 };
-function PracticeBoard({ templateUid }: { readonly templateUid: TutorialTemplateUid }) {
-	const frameBoardFn = useCallback(
-		(runtime: MainRuntime) => {
-			let framed = false;
-			const frameFn = () => {
-				if (framed || !document.hasFocus() || document.hidden) return;
-				const template = TutorialConfig.templates.find((t) => t.uid === templateUid);
-				if (template === undefined) return;
-				const layout = readMainLayoutFn({
-					boardWidth: template.width,
-					boardHeight: template.height,
-				});
-				const zoom =
-					templateUid === "puppy-example" || templateUid === "puppy-play-example"
-						? Math.max(
-								runtime.canvas.clientWidth / layout.width,
-								runtime.canvas.clientHeight / layout.height,
-							)
-						: 0.2;
-				const detail = {
-					kind: "pose",
-					x: 0.5,
-					y: 0.5,
-					zoom,
-				} satisfies CameraEvent.Detail;
-				runtime.canvas.dispatchEvent(
-					new CustomEvent(CameraEvent, {
-						detail,
-					}),
-				);
-				framed = true;
-			};
-			frameFn();
-			window.addEventListener("focus", frameFn);
-			document.addEventListener("visibilitychange", frameFn);
-			runtime.canvas.addEventListener("pointerenter", frameFn);
-			return () => {
-				window.removeEventListener("focus", frameFn);
-				document.removeEventListener("visibilitychange", frameFn);
-				runtime.canvas.removeEventListener("pointerenter", frameFn);
-			};
-		},
-		[
-			templateUid,
-		],
-	);
+interface PracticeBoardProps extends usePracticeBoardController.Props {}
+
+function PracticeBoard({ templateUid }: PracticeBoardProps) {
+	const { onRuntimeReadyFn } = usePracticeBoardController({
+		templateUid,
+	});
 	return (
 		<Canvas>
 			<PlayableGameShell routePresentation="embedded">
 				<PixiBoardSurface
 					edgePan={false}
-					onRuntimeReadyFn={frameBoardFn}
+					onRuntimeReadyFn={onRuntimeReadyFn}
 				/>
 			</PlayableGameShell>
 		</Canvas>
@@ -142,7 +99,7 @@ function Practice({ templateUid }: { readonly templateUid: TutorialTemplateUid }
 	if (game === undefined || resource === undefined)
 		return (
 			<div className="grid size-full place-items-center text-sm text-muted">
-				{translate("Preparing a little world…")}
+				{translate("Hold on. The world's still stretching…")}
 			</div>
 		);
 	return (

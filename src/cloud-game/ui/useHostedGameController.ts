@@ -1,47 +1,24 @@
 import { useRouter } from "@tanstack/react-router";
 import { Cause, Effect, Exit, Option } from "effect";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
-import { GameEngineResourceFx } from "~/installed-game/service/GameEngineResourceFx";
-import { type InstalledGameEngineResource } from "~/installed-game/type/InstalledGameEngineResource";
-import { type GameMenuNavigation } from "~/game-menu/type/GameMenuNavigation";
+import type { RouteLease } from "~/application-shell/type/RouteLease";
 import { readExactCauseFailureFn } from "~/application-diagnostics/fn/readExactCauseFailureFn";
-import { createCloudGameSessionFx } from "~/cloud-game/fx/createCloudGameSessionFx";
-import { resolveHostedGameEntryFx } from "~/cloud-game/fx/resolveHostedGameEntryFx";
+import type { prepareHostedGameRouteFx } from "~/cloud-game/fx/prepareHostedGameRouteFx";
+import type { HostedGameState } from "~/cloud-game/type/HostedGameState";
 import { transitionGameEntryFx } from "~/game-onboarding/fx/transitionGameEntryFx";
-import { type IdSchema } from "~/game-value/schema/IdSchema";
-import type { PackTitleTranslationsSchema } from "~/pack-translation/schema/PackTitleTranslationsSchema";
+import type { GameMenuNavigation } from "~/game-menu/type/GameMenuNavigation";
+import { GameEngineResourceFx } from "~/installed-game/service/GameEngineResourceFx";
+
 export namespace useHostedGameController {
 	export interface Props {
-		readonly packageId: IdSchema.Type;
-		readonly newGame?: boolean;
+		readonly packageId: string;
+		readonly routeLease: RouteLease<prepareHostedGameRouteFx.Output>;
 		readonly returnToMyFn: () => void | Promise<void>;
 	}
-	export type State =
-		| {
-				readonly kind: "loading";
-		  }
-		| {
-				readonly kind: "confirm-new";
-				readonly packageId: string;
-				readonly title: string;
-				readonly titleTranslations?: PackTitleTranslationsSchema.Type;
-		  }
-		| {
-				readonly kind: "welcome";
-				readonly newGame: boolean;
-		  }
-		| {
-				readonly kind: "playing";
-				readonly resource: InstalledGameEngineResource;
-		  }
-		| {
-				readonly kind: "failed";
-				readonly error: unknown;
-		  };
 	export interface Output {
-		readonly state: State;
+		readonly state: HostedGameState;
 		readonly navigation: GameMenuNavigation;
 		readonly startFn: (newGame: boolean) => void;
 		readonly enterFn: () => Promise<void>;
@@ -50,31 +27,43 @@ export namespace useHostedGameController {
 	}
 }
 
-/** React retains only adopted resource identity; the installed service owns all session transitions. */
+/** The source route readies this session; React retains its Scope and publishes only prepared destinations. */
 export const useHostedGameController = ({
 	packageId,
-	newGame,
+	routeLease,
 	returnToMyFn,
 }: useHostedGameController.Props): useHostedGameController.Output => {
-	const [state, setStateFn] = useState<useHostedGameController.State>({
-		kind: "loading",
-	});
+	const [state, setStateFn] = useState(routeLease.value.initialState);
+	const [preparedLease, setPreparedLeaseFn] = useState(routeLease);
+	if (preparedLease !== routeLease) {
+		setPreparedLeaseFn(routeLease);
+		setStateFn(routeLease.value.initialState);
+	}
+	const callbackLifetime = useMemo<{
+		controller: AbortController | null;
+	}>(
+		() => ({
+			controller: null,
+		}),
+		[
+			routeLease,
+		],
+	);
 	const router = useRouter();
-	// Consuming one-shot search must not retire this package session.
-	const initialNewGame = useRef(newGame);
 	const controllerRef = useRef<AbortController | null>(null);
-	const sessionRef = useRef<createCloudGameSessionFx.Output | null>(null);
-	const startPendingRef = useRef(false);
-	const entryIntentRef = useRef<boolean | undefined>(undefined);
-	const consumeResetIntentFn = useCallback(() => {
-		return router.navigate({
-			to: ".",
-			replace: true,
-			search: {},
-		});
-	}, [
-		router,
-	]);
+	const pendingRef = useRef(false);
+	const { session, prepareEntryFx } = routeLease.value;
+	const consumeResetIntentFn = useCallback(
+		() =>
+			router.navigate({
+				to: ".",
+				replace: true,
+				search: {},
+			}),
+		[
+			router,
+		],
+	);
 	const publishFailureFn = useCallback((cause: Cause.Cause<unknown>) => {
 		const failure = readExactCauseFailureFn(cause);
 		setStateFn({
@@ -83,149 +72,164 @@ export const useHostedGameController = ({
 		});
 	}, []);
 
-	useEffect(() => {
+	useLayoutEffect(() => {
 		const controller = new AbortController();
+		pendingRef.current = false;
 		controllerRef.current = controller;
-		void RendererRuntime.runPromiseExit(
-			Effect.scoped(
-				Effect.gen(function* () {
-					const session = yield* createCloudGameSessionFx();
-					sessionRef.current = session;
-					yield* Effect.gen(function* () {
-						if (initialNewGame.current) {
-							const selected = yield* resolveHostedGameEntryFx({
-								packageId,
-							});
-							if (selected.confirmNewGame) {
-								setStateFn({
-									kind: "confirm-new",
-									packageId: selected.packageId,
-									title: selected.title,
-									titleTranslations: selected.titleTranslations,
-								});
-								yield* Effect.never;
-								return;
-							}
-							yield* Effect.promise(consumeResetIntentFn);
-						}
-						if (!controller.signal.aborted) {
-							entryIntentRef.current = false;
-							setStateFn({
-								kind: "welcome",
-								newGame: false,
-							});
-						}
-					}).pipe(
-						Effect.catchCause((cause) =>
-							Effect.sync(() => {
-								if (!controller.signal.aborted) publishFailureFn(cause);
-							}),
-						),
-					);
-					// A rendered bootstrap failure retains its exact session until actual route departure.
-					yield* Effect.never;
-				}),
-			),
-			{
+		callbackLifetime.controller = controller;
+		const releaseFx = RendererRuntime.runSync(routeLease.retainFx);
+		if (routeLease.value.consumeNewGameIntent)
+			void RendererRuntime.runPromiseExit(Effect.promise(consumeResetIntentFn), {
 				signal: controller.signal,
-			},
-		).then((exit) => {
-			if (Exit.isSuccess(exit)) return;
-			if (!controller.signal.aborted) publishFailureFn(exit.cause);
-			else if (!Cause.hasInterruptsOnly(exit.cause))
-				console.error("Cloud Game failed to close.", exit.cause);
+			});
+		const closeFn = () => {
+			controller.abort();
+			void RendererRuntime.runPromiseExit(routeLease.value.retireSessionFx).then((exit) => {
+				if (Exit.isFailure(exit) && !Cause.hasInterruptsOnly(exit.cause))
+					console.error("Cloud Game failed to close.", exit.cause);
+			});
+		};
+		const unsubscribeFn = router.subscribe("onBeforeNavigate", ({ toLocation }) => {
+			const target = router
+				.matchRoutes(toLocation.pathname, toLocation.search)
+				.find((match) => match.routeId === "/my/game/$packageId");
+			if (target?.params.packageId !== packageId) closeFn();
+		});
+		let revalidating = false;
+		const unsubscribeResolvedFn = router.subscribe("onResolved", ({ toLocation }) => {
+			if (revalidating || !controller.signal.aborted || controllerRef.current !== controller)
+				return;
+			const target = router
+				.matchRoutes(toLocation.pathname, toLocation.search)
+				.find((match) => match.routeId === "/my/game/$packageId");
+			if (target?.params.packageId !== packageId) return;
+			// A superseded departure can reuse this retained match; its closed Scope is never reusable.
+			revalidating = true;
+			void router.invalidate({
+				filter: (match) =>
+					match.routeId === "/my/game/$packageId" && match.params.packageId === packageId,
+				sync: true,
+			});
 		});
 		return () => {
+			unsubscribeFn();
+			unsubscribeResolvedFn();
 			controllerRef.current = null;
-			sessionRef.current = null;
-			entryIntentRef.current = undefined;
 			controller.abort();
+			void RendererRuntime.runPromiseExit(releaseFx).then((exit) => {
+				if (Exit.isFailure(exit) && !Cause.hasInterruptsOnly(exit.cause))
+					console.error("Cloud Game failed to close.", exit.cause);
+			});
 		};
 	}, [
+		routeLease,
+		router,
 		packageId,
+		callbackLifetime,
 		consumeResetIntentFn,
-		publishFailureFn,
 	]);
+
+	const publishFx = useCallback(
+		(next: HostedGameState, controller: AbortController) =>
+			transitionGameEntryFx(() => {
+				if (controller.signal.aborted || controllerRef.current !== controller) return;
+				flushSync(() => setStateFn(next));
+			}),
+		[],
+	);
 
 	const startFn = useCallback(
 		(newGame: boolean) => {
-			const controller = controllerRef.current;
-			const session = sessionRef.current;
-			if (session === null) return;
-			if (state.kind !== "confirm-new" || controller === null || startPendingRef.current)
+			const controller = callbackLifetime.controller;
+			if (
+				controller === null ||
+				controller.signal.aborted ||
+				state.kind !== "confirm-new" ||
+				pendingRef.current
+			)
 				return;
-			startPendingRef.current = true;
+			pendingRef.current = true;
 			setStateFn({
-				kind: "loading",
+				...state,
+				pendingIntent: newGame,
 			});
-			void RendererRuntime.runPromiseExit(Effect.promise(consumeResetIntentFn), {
-				signal: controller.signal,
-			}).then((exit) => {
+			void RendererRuntime.runPromiseExit(
+				prepareEntryFx(newGame).pipe(Effect.flatMap((next) => publishFx(next, controller))),
+				{
+					signal: controller.signal,
+				},
+			).then((exit) => {
 				if (controller.signal.aborted) return;
+				pendingRef.current = false;
 				if (Exit.isFailure(exit)) publishFailureFn(exit.cause);
-				else {
-					entryIntentRef.current = newGame;
-					startPendingRef.current = false;
-					setStateFn({
-						kind: "welcome",
-						newGame,
-					});
-				}
 			});
 		},
 		[
 			state,
-			consumeResetIntentFn,
+			callbackLifetime,
+			prepareEntryFx,
+			publishFx,
 			publishFailureFn,
 		],
 	);
+
 	const enterFn = useCallback(async () => {
-		const controller = controllerRef.current;
-		const session = sessionRef.current;
-		const intent = entryIntentRef.current;
+		const controller = callbackLifetime.controller;
 		if (
 			controller === null ||
 			controller.signal.aborted ||
-			session === null ||
-			intent === undefined
+			state.kind !== "welcome" ||
+			pendingRef.current
 		)
 			return;
-		entryIntentRef.current = undefined;
+		pendingRef.current = true;
 		const exit = await RendererRuntime.runPromiseExit(
-			Effect.gen(function* () {
-				if (controller.signal.aborted) return yield* Effect.interrupt;
-				const resource = yield* session.acquireFx(packageId, intent);
-				yield* transitionGameEntryFx(() => {
-					if (controller.signal.aborted || controllerRef.current !== controller) return;
-					flushSync(() =>
-						setStateFn({
+			session.acquireFx(packageId, state.newGame).pipe(
+				Effect.flatMap((resource) =>
+					publishFx(
+						{
 							kind: "playing",
 							resource,
-						}),
-					);
-				});
-			}),
+						},
+						controller,
+					),
+				),
+			),
 			{
 				signal: controller.signal,
 			},
 		);
 		if (controller.signal.aborted) return;
+		pendingRef.current = false;
 		if (Exit.isFailure(exit)) publishFailureFn(exit.cause);
 	}, [
 		packageId,
+		state,
+		callbackLifetime,
+		session,
+		publishFx,
 		publishFailureFn,
 	]);
 
 	const returnToMyMenuFn = useCallback(async () => {
+		const controller = callbackLifetime.controller;
+		if (
+			controller === null ||
+			controller.signal.aborted ||
+			controllerRef.current !== controller ||
+			router.state.status === "pending"
+		)
+			return;
 		await returnToMyFn();
 	}, [
+		callbackLifetime,
+		router,
 		returnToMyFn,
 	]);
 	const returnFromFailureFn = useCallback(async () => {
-		const controller = controllerRef.current;
-		const session = sessionRef.current;
+		const controller = callbackLifetime.controller;
 		const location = router.state.location;
-		if (controller === null || session === null) return;
+		if (controller === null) return;
 		const canReturnFn = () =>
 			!controller.signal.aborted &&
 			router.state.location === location &&
@@ -239,6 +243,8 @@ export const useHostedGameController = ({
 		await returnToMyFn();
 	}, [
 		router,
+		callbackLifetime,
+		session,
 		returnToMyFn,
 	]);
 
@@ -248,12 +254,11 @@ export const useHostedGameController = ({
 			if (resource === undefined) throw new Error("A playable Game is required.");
 			return resource;
 		};
-		const runRouteCommandFn = async <Result>(
-			operationFx: Effect.Effect<Result, unknown, GameEngineResourceFx>,
+		const runRouteCommandFn = async <Value>(
+			operationFx: Effect.Effect<Value, unknown, GameEngineResourceFx>,
 		) => {
-			const controller = controllerRef.current;
-			const session = sessionRef.current;
-			if (controller === null || controller.signal.aborted || session === null) return;
+			const controller = callbackLifetime.controller;
+			if (controller === null || controller.signal.aborted) return;
 			const exit = await RendererRuntime.runPromiseExit(session.runFx(operationFx), {
 				signal: controller.signal,
 			});
@@ -265,40 +270,33 @@ export const useHostedGameController = ({
 			operationFx: Effect.Effect<void, unknown, GameEngineResourceFx>,
 			welcome = false,
 		) => {
-			const controller = controllerRef.current;
-			const next = await runRouteCommandFn(
+			const controller = callbackLifetime.controller;
+			if (controller === null) return;
+			await runRouteCommandFn(
 				Effect.gen(function* () {
 					const current = readResourceFn();
-					// Accepted destructive work settles in the service; this route owns only its continuation.
+					// The menu stays mounted; exact presentation retirement joins readers before this operation releases Game.
 					yield* operationFx;
-					setStateFn({
-						kind: "loading",
-					});
-					if (welcome) {
-						entryIntentRef.current = false;
-						setStateFn({
-							kind: "welcome",
-							newGame: true,
-						});
-						return undefined;
-					}
-					return yield* Effect.exit(
-						Effect.suspend(() => {
-							const session = sessionRef.current;
-							return session === null
-								? Effect.interrupt
-								: session.acquireFx(current.game.directory.packageId);
-						}),
+					const next = yield* Effect.exit(
+						welcome
+							? prepareEntryFx(false)
+							: session.acquireFx(current.game.directory.packageId).pipe(
+									Effect.map(
+										(resource) =>
+											({
+												kind: "playing",
+												resource,
+											}) as const,
+									),
+								),
 					);
+					if (Exit.isFailure(next)) {
+						if (!controller.signal.aborted) publishFailureFn(next.cause);
+						return;
+					}
+					yield* publishFx(next.value, controller);
 				}),
 			);
-			if (next === undefined || controller === null || controller.signal.aborted) return;
-			if (Exit.isFailure(next)) publishFailureFn(next.cause);
-			else
-				setStateFn({
-					kind: "playing",
-					resource: next.value,
-				});
 		};
 		return {
 			mainMenuFn: () =>
@@ -337,8 +335,12 @@ export const useHostedGameController = ({
 		};
 	}, [
 		resource,
+		callbackLifetime,
+		session,
+		prepareEntryFx,
 		returnToMyFn,
 		publishFailureFn,
+		publishFx,
 	]);
 	return {
 		state,

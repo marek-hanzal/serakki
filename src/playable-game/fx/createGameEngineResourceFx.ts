@@ -1,3 +1,4 @@
+import { createGamePresentationFx } from "~/playable-game/fx/createGamePresentationFx";
 import { Effect, Exit, Option } from "effect";
 import { match, P } from "ts-pattern";
 import { CriticalGameLifecycleError } from "~/playable-game/error/CriticalGameLifecycleError";
@@ -11,7 +12,8 @@ import { readExactCauseFailureFn } from "~/application-diagnostics/fn/readExactC
 /** Wraps one exact playable session in a presentation fail-stop guard. */
 export const createGameEngineResourceFx = Effect.fn("createGameEngineResourceFx")(
 	<GameType extends PlayableGame>(game: GameType) =>
-		Effect.sync(() => {
+		Effect.gen(function* () {
+			const presentation = yield* createGamePresentationFx();
 			let criticalFailure: CriticalGameLifecycleError | null = null;
 			let explicitFailurePublication = false;
 			const criticalFailureListeners = new Set<() => void>();
@@ -94,6 +96,17 @@ export const createGameEngineResourceFx = Effect.fn("createGameEngineResourceFx"
 			};
 			const engine: GameEngine<GameType> = {
 				...game,
+				presentation,
+				disposeFx: Effect.exit(presentation.retireFx).pipe(
+					Effect.flatMap((retirement) =>
+						game.disposeFx.pipe(Effect.onExit(() => retirement)),
+					),
+				),
+				disposeWithoutSaveFx: Effect.exit(presentation.retireFx).pipe(
+					Effect.flatMap((retirement) =>
+						game.disposeWithoutSaveFx.pipe(Effect.onExit(() => retirement)),
+					),
+				),
 				readOrThrowFn,
 				reportCriticalFailureFn,
 			};

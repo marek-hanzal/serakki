@@ -1,3 +1,5 @@
+import { useMemo } from "react";
+import { createGamePresentationFx } from "~/playable-game/fx/createGamePresentationFx";
 // @vitest-environment jsdom
 
 import { Effect, Layer } from "effect";
@@ -63,7 +65,13 @@ it.effect(
 			};
 			const Probe = () => {
 				menu = useGameMenuControl();
-				useGameMenuPlayback(game);
+				const presentation = useMemo(
+					() => Effect.runSync(createGamePresentationFx()),
+					[
+						game,
+					],
+				);
+				useGameMenuPlayback(game, presentation);
 				return null;
 			};
 			const container = document.createElement("div");

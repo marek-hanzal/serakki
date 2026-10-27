@@ -1,3 +1,5 @@
+import { useMemo } from "react";
+import { createGamePresentationFx } from "~/playable-game/fx/createGamePresentationFx";
 // @vitest-environment jsdom
 
 import { Cause, Deferred, Effect, Layer } from "effect";
@@ -111,7 +113,13 @@ const createHarnessFn = () => {
 		return null;
 	};
 	const Playback = ({ game }: { readonly game: GameSession }) => {
-		useGameMenuPlayback(game);
+		const presentation = useMemo(
+			() => Effect.runSync(createGamePresentationFx()),
+			[
+				game,
+			],
+		);
+		useGameMenuPlayback(game, presentation);
 		return "playing";
 	};
 	const container = document.createElement("div");

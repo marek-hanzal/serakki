@@ -135,6 +135,7 @@ export const createBoardCameraFx = Effect.fn("createBoardCameraFx")(function* ({
 	const runSyncFn = Effect.runSyncWith(context);
 	const { app, stage, frames, readCanvasPointFn } = application;
 	const canvas = app.canvas;
+	let keyboardSurface: Element | null = null;
 	const clock = yield* Clock.Clock;
 	let navigationPointer: {
 		pointerId?: number;
@@ -562,6 +563,18 @@ export const createBoardCameraFx = Effect.fn("createBoardCameraFx")(function* ({
 		Effect.ensuring(drag.cancelInteractionFx),
 	);
 	const cancelFn = () => runSyncFn(cancelFx);
+	const trackKeyboardSurfaceFn = (event: Event) => {
+		keyboardSurface =
+			event.target instanceof Element
+				? event.target.closest('[data-ui="PixiBoardSurface"]')
+				: null;
+		if (
+			keyboardSurface !== null &&
+			!keyboardSurface.contains(canvas) &&
+			cameraInput?.source === "keyboard"
+		)
+			stopNavigationFn();
+	};
 	const keyDownFn = (event: KeyboardEvent) => {
 		if (closed || blocked || event.defaultPrevented) return;
 		if (event.altKey || event.ctrlKey || event.metaKey) {
@@ -575,6 +588,16 @@ export const createBoardCameraFx = Effect.fn("createBoardCameraFx")(function* ({
 			stopNavigationFn();
 			return;
 		}
+		const activeSurface =
+			(keyboardSurface?.isConnected === true ? keyboardSurface : null) ??
+			document.activeElement?.closest('[data-ui="PixiBoardSurface"]');
+		// Native input selects an exact scene; a lone Board also works before the first hover.
+		if (
+			activeSurface != null
+				? !activeSurface.contains(canvas)
+				: document.querySelectorAll('[data-ui="PixiBoardSurface"] canvas').length !== 1
+		)
+			return;
 		if (event.key === "0") {
 			event.preventDefault();
 			cancelFn();
@@ -604,6 +627,7 @@ export const createBoardCameraFx = Effect.fn("createBoardCameraFx")(function* ({
 		if (panKeys.delete(event.key.toLowerCase())) runSyncFn(updateKeyboardInputFx);
 	};
 	const focusInFn = (event: FocusEvent) => {
+		trackKeyboardSurfaceFn(event);
 		if (
 			event.target instanceof Element &&
 			event.target.closest("input, textarea, select, [contenteditable]")
@@ -611,6 +635,7 @@ export const createBoardCameraFx = Effect.fn("createBoardCameraFx")(function* ({
 			stopNavigationFn();
 	};
 	const pointerDownFn = (event: PointerEvent) => {
+		if (event.isPrimary) trackKeyboardSurfaceFn(event);
 		stopEdgePanFn();
 		const interactionUnavailable = closed || blocked || pan !== null;
 		const pointerUnavailable =
@@ -635,6 +660,7 @@ export const createBoardCameraFx = Effect.fn("createBoardCameraFx")(function* ({
 		updateInteractionFn();
 	};
 	const pointerMoveFn = (event: PointerEvent) => {
+		if (event.isPrimary) trackKeyboardSurfaceFn(event);
 		trackEdgePointerFn(event);
 		if (pan === null || event.pointerId !== pan.pointerId) return;
 		if (pan.phase === "pressed") {

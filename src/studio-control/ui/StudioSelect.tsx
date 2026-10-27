@@ -28,6 +28,7 @@ export const StudioSelect = <Value extends string>({
 		open,
 		selectedOption,
 		floatingStyles,
+		portalRoot,
 		referenceRefFn,
 		menuRefFn,
 		getReferencePropsFn,
@@ -64,7 +65,7 @@ export const StudioSelect = <Value extends string>({
 				<ChevronDown className="size-4 shrink-0 text-muted" />
 			</Button>
 			{open ? (
-				<FloatingPortal>
+				<FloatingPortal root={portalRoot}>
 					<div
 						ref={menuRefFn}
 						className={`${ModalStyle.panel} z-50 grid gap-1 p-1.5`}

@@ -28,7 +28,7 @@ const createRouter = () => {
 };
 
 describe("bootstrapRendererControlledCloseFx", () => {
-	it("replace-navigates an active Game and waits for its painted completion hold", async () => {
+	it("replace-navigates an active Game and waits for its active View Transition without an artificial hold", async () => {
 		const resource = await createResource("package:close");
 		const { rendererRuntime } = createTestRendererRuntime({
 			createResourceFx: () => Effect.succeed(resource),
@@ -40,6 +40,17 @@ describe("bootstrapRendererControlledCloseFx", () => {
 		const lifecycle = createLifecycle();
 		const router = createRouter();
 		const frames = frameHarness();
+		const finished = Promise.withResolvers<void>();
+		Object.defineProperty(document, "startViewTransition", {
+			configurable: true,
+			value: () => {},
+		});
+		Object.defineProperty(document, "activeViewTransition", {
+			configurable: true,
+			get: () => ({
+				finished: finished.promise,
+			}),
+		});
 		const closeScope = Effect.runSync(Scope.make());
 		rendererRuntime.runSync(
 			bootstrapRendererControlledCloseFx({
@@ -69,14 +80,11 @@ describe("bootstrapRendererControlledCloseFx", () => {
 		frames.callbacks.shift()?.(0);
 		await Promise.resolve();
 		expect(ready).toBe(false);
-		expect(frames.callbacks).toHaveLength(1);
-		frames.callbacks.shift()?.(16);
-		await Promise.resolve();
-		await vi.advanceTimersByTimeAsync(149);
-		expect(ready).toBe(false);
-		await vi.advanceTimersByTimeAsync(1);
+		finished.resolve();
 		await presentation;
 		expect(ready).toBe(true);
+		Reflect.deleteProperty(document, "startViewTransition");
+		Reflect.deleteProperty(document, "activeViewTransition");
 
 		await Effect.runPromise(Scope.close(closeScope, Exit.void));
 	});

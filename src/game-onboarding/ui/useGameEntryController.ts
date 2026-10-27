@@ -1,28 +1,20 @@
+import type { RouteLease } from "~/application-shell/type/RouteLease";
 import { match } from "ts-pattern";
 import { Cause, Effect, Exit, Option } from "effect";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import { readExactCauseFailureFn } from "~/application-diagnostics/fn/readExactCauseFailureFn";
-import { prepareGameEntryFx } from "~/game-onboarding/fx/prepareGameEntryFx";
-import { transitionGameEntryFx } from "~/game-onboarding/fx/transitionGameEntryFx";
 import type { GameEntry } from "~/game-onboarding/type/GameEntry";
 
 export namespace useGameEntryController {
 	export interface Props {
-		readonly packageId: string;
-		readonly newGame?: boolean;
+		readonly entryLease: RouteLease<GameEntry>;
 		readonly onEnterFn: () => Promise<void>;
 		readonly onReturnFn: () => Promise<void>;
 	}
 	export type Page = 0 | 1 | 2 | 3 | "letter";
 	export type State =
-		| {
-				readonly kind: "loading";
-		  }
-		| {
-				readonly kind: "entering";
-		  }
 		| {
 				readonly kind: "ready";
 				readonly entry: GameEntry;
@@ -44,14 +36,36 @@ export namespace useGameEntryController {
 
 /** Preparation owns media and the host alone admits the actual Game; pages never acknowledge entry. */
 export const useGameEntryController = ({
-	packageId,
-	newGame,
+	entryLease,
 	onEnterFn,
 	onReturnFn,
 }: useGameEntryController.Props): useGameEntryController.Output => {
 	const [state, setStateFn] = useState<useGameEntryController.State>({
-		kind: "loading",
+		kind: "ready",
+		entry: entryLease.value,
+		page: entryLease.value.tutorialSeen ? "letter" : 0,
+		pending: false,
 	});
+	const [preparedLease, setPreparedLeaseFn] = useState(entryLease);
+	if (preparedLease !== entryLease) {
+		setPreparedLeaseFn(entryLease);
+		setStateFn({
+			kind: "ready",
+			entry: entryLease.value,
+			page: entryLease.value.tutorialSeen ? "letter" : 0,
+			pending: false,
+		});
+	}
+	const callbackLifetime = useMemo<{
+		controller: AbortController | null;
+	}>(
+		() => ({
+			controller: null,
+		}),
+		[
+			entryLease,
+		],
+	);
 	const ownerRef = useRef<AbortController | null>(null);
 	const pendingRef = useRef(false);
 	const transitionRef = useRef<ViewTransition | null>(null);
@@ -62,63 +76,27 @@ export const useGameEntryController = ({
 			error: Option.isSome(failure) ? failure.value : cause,
 		});
 	}, []);
-	useEffect(() => {
+	useLayoutEffect(() => {
 		const owner = new AbortController();
 		ownerRef.current = owner;
+		callbackLifetime.controller = owner;
 		pendingRef.current = false;
-		setStateFn({
-			kind: "loading",
-		});
-		void RendererRuntime.runPromiseExit(
-			Effect.scoped(
-				Effect.gen(function* () {
-					const entry = yield* prepareGameEntryFx(packageId, newGame);
-					if (owner.signal.aborted) return;
-					if (
-						entry === null ||
-						(entry.tutorialSeen &&
-							(entry.config.meta.introduction?.trim().length ?? 0) === 0)
-					) {
-						pendingRef.current = true;
-						yield* Effect.promise(onEnterFn);
-					} else {
-						yield* transitionGameEntryFx(() => {
-							if (owner.signal.aborted || ownerRef.current !== owner) return;
-							flushSync(() =>
-								setStateFn({
-									kind: "ready",
-									entry,
-									page: entry.tutorialSeen ? "letter" : 0,
-									pending: false,
-								}),
-							);
-						});
-					}
-					yield* Effect.never;
-				}),
-			),
-			{
-				signal: owner.signal,
-			},
-		).then((exit) => {
-			if (Exit.isFailure(exit) && !owner.signal.aborted) publishFailureFn(exit.cause);
-			else if (Exit.isFailure(exit) && !Cause.hasInterruptsOnly(exit.cause))
-				console.error("Game entry failed to close.", exit.cause);
-		});
+		const releaseFx = RendererRuntime.runSync(entryLease.retainFx);
 		return () => {
 			ownerRef.current = null;
 			transitionRef.current?.skipTransition();
 			owner.abort();
+			void RendererRuntime.runPromiseExit(releaseFx).then((exit) => {
+				if (Exit.isFailure(exit)) console.error("Game entry failed to close.", exit.cause);
+			});
 		};
 	}, [
-		packageId,
-		newGame,
-		onEnterFn,
-		publishFailureFn,
+		entryLease,
+		callbackLifetime,
 	]);
 
-	const callbackOwner = ownerRef.current;
 	const changePageFn = (page: useGameEntryController.Page) => {
+		const callbackOwner = callbackLifetime.controller;
 		if (
 			callbackOwner === null ||
 			callbackOwner.signal.aborted ||
@@ -165,7 +143,7 @@ export const useGameEntryController = ({
 			});
 	};
 	const finishFn = (enter: boolean) => {
-		const owner = callbackOwner;
+		const owner = callbackLifetime.controller;
 		if (ownerRef.current !== owner) return;
 		if (
 			state.kind !== "ready" ||
@@ -184,16 +162,6 @@ export const useGameEntryController = ({
 			Effect.gen(function* () {
 				if (owner.signal.aborted) return;
 				if (enter) {
-					// Practice must retire its live Board before installed acquisition; a static letter can stay.
-					if (state.page !== "letter")
-						yield* transitionGameEntryFx(() => {
-							if (owner.signal.aborted || ownerRef.current !== owner) return;
-							flushSync(() =>
-								setStateFn({
-									kind: "entering",
-								}),
-							);
-						});
 					if (owner.signal.aborted || ownerRef.current !== owner) return;
 					yield* Effect.promise(onEnterFn);
 				} else {
@@ -211,7 +179,7 @@ export const useGameEntryController = ({
 	return {
 		state,
 		returnFn: () => {
-			const owner = callbackOwner;
+			const owner = callbackLifetime.controller;
 			if (owner === null || owner.signal.aborted || ownerRef.current !== owner) return;
 			if (state.kind !== "ready" || pendingRef.current) return;
 			pendingRef.current = true;

@@ -74,6 +74,7 @@ vi.mock("~/tile-interaction/atom/TileDefaultLineCommandAtom", () => ({
 vi.mock("~/game-menu/ui/useGameMenuControl", () => ({
 	useGameMenuControl: () => ({
 		phase: "closed",
+		isInteractionBlockedFn: () => false,
 		readPhaseFn: () => "closed",
 		subscribeFn: () => boardState.unsubscribeMenu,
 	}),

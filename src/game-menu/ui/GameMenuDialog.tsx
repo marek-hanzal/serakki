@@ -3,6 +3,7 @@ import { useGameTranslation } from "~/game-language/ui/useGameTranslation";
 import { GameSaveMenu } from "~/game-menu/ui/GameSaveMenu";
 import {
 	Check,
+	LoaderCircle,
 	FolderOpen,
 	House,
 	LogOut,
@@ -58,6 +59,7 @@ export const GameMenuDialog = ({ game, phase, actions }: GameMenuDialogProps) =>
 	const actionCursorIntent = actions.pending ? "wait" : undefined;
 	const saveMenu = useGameSaveMenuController({
 		disabled: actions.actionDisabled,
+		loading: actions.activeAction === "load",
 		onLoadFn: actions.requestLoadFn,
 	});
 
@@ -140,7 +142,11 @@ export const GameMenuDialog = ({ game, phase, actions }: GameMenuDialogProps) =>
 								onClick={actions.requestSaveFn}
 								title={translate("Save · F5")}
 							>
-								<Save className="size-5 shrink-0 text-accent" />
+								{actions.activeAction === "save" ? (
+									<LoaderCircle className="size-5 shrink-0 animate-spin" />
+								) : (
+									<Save className="size-5 shrink-0 text-accent" />
+								)}
 								<span className="min-w-0 flex-1">{translate("Save")}</span>
 							</LinkButton>
 							<LinkButton
@@ -169,7 +175,11 @@ export const GameMenuDialog = ({ game, phase, actions }: GameMenuDialogProps) =>
 										disabled={actions.actionDisabled}
 										onClick={actions.requestHardResetFn}
 									>
-										<Check className="size-4 shrink-0" />
+										{actions.activeAction === "hard-reset" ? (
+											<LoaderCircle className="size-4 shrink-0 animate-spin" />
+										) : (
+											<Check className="size-4 shrink-0" />
+										)}
 										{translate("Continue")}
 									</PrimaryButton>
 									<LinkButton
@@ -231,7 +241,11 @@ export const GameMenuDialog = ({ game, phase, actions }: GameMenuDialogProps) =>
 								disabled={actions.actionDisabled}
 								onClick={actions.requestMainMenuFn}
 							>
-								<House className="size-5 shrink-0 text-subtle" />
+								{actions.activeAction === "main-menu" ? (
+									<LoaderCircle className="size-5 shrink-0 animate-spin" />
+								) : (
+									<House className="size-5 shrink-0 text-subtle" />
+								)}
 								{translate("Main Menu")}
 							</LinkButton>
 							{actions.requestSaveAndExitFn === undefined ? null : (
@@ -242,7 +256,11 @@ export const GameMenuDialog = ({ game, phase, actions }: GameMenuDialogProps) =>
 									disabled={actions.actionDisabled}
 									onClick={actions.requestSaveAndExitFn}
 								>
-									<LogOut className="size-5 shrink-0 text-subtle" />
+									{actions.activeAction === "save-and-exit" ? (
+										<LoaderCircle className="size-5 shrink-0 animate-spin" />
+									) : (
+										<LogOut className="size-5 shrink-0 text-subtle" />
+									)}
 									{translate("Save and exit")}
 								</LinkButton>
 							)}
@@ -261,6 +279,8 @@ export const GameMenuDialog = ({ game, phase, actions }: GameMenuDialogProps) =>
 				<GameSaveMenu
 					game={game}
 					onLoadFn={saveMenu.loadFn}
+					disabled={actions.actionDisabled}
+					loadingSlot={saveMenu.loadingSlot}
 					onCloseFn={saveMenu.closeFn}
 				/>
 			) : null}

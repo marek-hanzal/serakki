@@ -10,7 +10,7 @@ import {
 	useInteractions,
 	type UseInteractionsReturn,
 } from "@floating-ui/react";
-import { useState, type CSSProperties } from "react";
+import { useCallback, useRef, useState, type CSSProperties, type RefObject } from "react";
 
 export namespace useStudioSelectController {
 	export interface Option<Value extends string> {
@@ -30,6 +30,7 @@ export namespace useStudioSelectController {
 		readonly open: boolean;
 		readonly selectedOption: Option<Value> | undefined;
 		readonly floatingStyles: CSSProperties;
+		readonly portalRoot: RefObject<HTMLElement | null>;
 		readonly referenceRefFn: (node: HTMLElement | null) => void;
 		readonly menuRefFn: (node: HTMLElement | null) => void;
 		readonly getReferencePropsFn: UseInteractionsReturn["getReferenceProps"];
@@ -70,6 +71,16 @@ export const useStudioSelectController = <Value extends string>({
 			useClick(context),
 			useDismiss(context),
 		]);
+	const portalRoot = useRef<HTMLElement | null>(null);
+	const referenceRefFn = useCallback(
+		(node: HTMLElement | null) => {
+			portalRoot.current = node?.closest<HTMLElement>("[data-ui-portal-root]") ?? null;
+			refs.setReference(node);
+		},
+		[
+			refs.setReference,
+		],
+	);
 	const chooseFn = (nextValue: Value) => {
 		onChangeFn(nextValue);
 		setOpenFn(false);
@@ -78,7 +89,8 @@ export const useStudioSelectController = <Value extends string>({
 		open,
 		selectedOption,
 		floatingStyles,
-		referenceRefFn: refs.setReference,
+		portalRoot,
+		referenceRefFn,
 		menuRefFn: refs.setFloating,
 		getReferencePropsFn,
 		getFloatingPropsFn,

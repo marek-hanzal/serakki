@@ -25,6 +25,7 @@ const useGameAudioAtoms = (game: GameEngine) =>
 			Effect.gen(function* () {
 				const context = yield* Effect.context<never>();
 				const runSyncFn = Effect.runSyncWith(context);
+				let unregisterFn: (() => void) | null = null;
 				const audio = yield* Effect.acquireRelease(
 					Effect.suspend(() =>
 						createGameAudioRuntimeFx({
@@ -42,12 +43,30 @@ const useGameAudioAtoms = (game: GameEngine) =>
 											cause,
 										),
 							),
+							Effect.ensuring(Effect.sync(() => unregisterFn?.())),
 						),
 					{
 						interruptible: true,
 					},
 				);
 				let active = true;
+				const retireAudioFx = Effect.sync(() => {
+					active = false;
+				}).pipe(
+					Effect.andThen(audio.closeFx),
+					Effect.catchCause((cause) =>
+						logGameAudioFailureFx(
+							"Serakki game audio retirement failed; gameplay continues.",
+							cause,
+						),
+					),
+				);
+				unregisterFn = yield* game.presentation.registerFx(retireAudioFx);
+				if (unregisterFn === null) {
+					yield* retireAudioFx;
+					return yield* Effect.interrupt;
+				}
+
 				const applySoundFn = () => {
 					if (!active) return;
 					runSyncFn(
@@ -237,19 +256,23 @@ export const useGameAudioController = (): useGameAudioController.Output => {
 		};
 	}, [
 		audioAtoms,
+		game,
 	]);
 
 	useEffect(() => {
+		if (game.presentation.isRetiredFn()) return;
 		prepareFn();
 		unlockFn();
 	}, [
 		prepareFn,
 		unlockFn,
+		game,
 	]);
 
 	useEffect(() => {
 		const onUnlockFn = () => {
-			if (activeAudioAtomsRef.current === audioAtoms) unlockFn();
+			if (!game.presentation.isRetiredFn() && activeAudioAtomsRef.current === audioAtoms)
+				unlockFn();
 		};
 		window.addEventListener("pointerdown", onUnlockFn, true);
 		window.addEventListener("keydown", onUnlockFn, true);
@@ -260,6 +283,7 @@ export const useGameAudioController = (): useGameAudioController.Output => {
 	}, [
 		audioAtoms,
 		unlockFn,
+		game,
 	]);
 
 	useEffect(() => {
@@ -270,7 +294,11 @@ export const useGameAudioController = (): useGameAudioController.Output => {
 				replay = false;
 				return;
 			}
-			if (transition.events.length > 0 && activeAudioAtomsRef.current === audioAtoms)
+			if (
+				!game.presentation.isRetiredFn() &&
+				transition.events.length > 0 &&
+				activeAudioAtomsRef.current === audioAtoms
+			)
 				playBatchFn(transition);
 		});
 	}, [
@@ -281,19 +309,23 @@ export const useGameAudioController = (): useGameAudioController.Output => {
 
 	const playSfxEventFn = useCallback(
 		(event: PresentationSfxEventEnumSchema.Type) => {
-			if (activeAudioAtomsRef.current === audioAtoms) playSfxEventAtomFn(event);
+			if (!game.presentation.isRetiredFn() && activeAudioAtomsRef.current === audioAtoms)
+				playSfxEventAtomFn(event);
 		},
 		[
 			audioAtoms,
+			game,
 			playSfxEventAtomFn,
 		],
 	);
 	const requestDetailMusicFn = useCallback(
 		(resourceUid: string | undefined) => {
-			if (activeAudioAtomsRef.current === audioAtoms) requestDetailMusicAtomFn(resourceUid);
+			if (!game.presentation.isRetiredFn() && activeAudioAtomsRef.current === audioAtoms)
+				requestDetailMusicAtomFn(resourceUid);
 		},
 		[
 			audioAtoms,
+			game,
 			requestDetailMusicAtomFn,
 		],
 	);

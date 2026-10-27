@@ -1,3 +1,4 @@
+import { createGamePresentationFx } from "~/playable-game/fx/createGamePresentationFx";
 import type { CommittedTransitionSchema } from "~/game-runtime/schema/CommittedTransitionSchema";
 import { type Cause, Effect } from "effect";
 import * as Atom from "effect/reactivity/Atom";
@@ -311,6 +312,7 @@ const game = {
 		state.transitionFn = listenerFn;
 		return () => state.closed.push("transitions");
 	},
+	presentation: Effect.runSync(createGamePresentationFx()),
 } satisfies GameEngine;
 export const createFx = (
 	onCaptureDiagnosticFn?: Parameters<typeof createMainRuntimeFx>[0]["onCaptureDiagnosticFn"],

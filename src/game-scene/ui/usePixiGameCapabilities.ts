@@ -1,5 +1,6 @@
+import { useGameEngine } from "~/game-presentation/ui/useGameEngine";
 import type { PixiGameRuntimeContext } from "~/game-scene/context/PixiGameRuntimeContext";
-import { useEffect, useMemo, useRef } from "react";
+import { useLayoutEffect, useMemo, useRef } from "react";
 import { Cause, Effect, Exit } from "effect";
 
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
@@ -14,6 +15,7 @@ import { createTextureStoreFx } from "~/tile-rendering/fx/createTextureStoreFx";
  * provider generation still uses.
  */
 export const usePixiGameCapabilities = (): PixiGameRuntimeContext.Value => {
+	const { presentation } = useGameEngine();
 	const interaction = useMemo(
 		() => RendererRuntime.runSync(createGameInteractionControlFx()),
 		[],
@@ -29,9 +31,16 @@ export const usePixiGameCapabilities = (): PixiGameRuntimeContext.Value => {
 			textures,
 		],
 	);
+	const closeFx = useMemo(
+		() => interaction.closeFx.pipe(Effect.ensuring(textures.closeFx.pipe(Effect.orDie))),
+		[
+			interaction,
+			textures,
+		],
+	);
 	const effectGeneration = useRef(0);
 	const mountedOwnerRef = useRef<AbortController | undefined>(undefined);
-	useEffect(() => {
+	useLayoutEffect(() => {
 		const generation = ++effectGeneration.current;
 		if (mountedOwnerRef.current === undefined) {
 			const controller = new AbortController();
@@ -39,10 +48,13 @@ export const usePixiGameCapabilities = (): PixiGameRuntimeContext.Value => {
 			void RendererRuntime.runPromiseExit(
 				Effect.scoped(
 					Effect.gen(function* () {
+						const unregisterFn = yield* presentation.registerFx(closeFx);
+						if (unregisterFn === null) {
+							yield* closeFx;
+							return;
+						}
 						yield* Effect.acquireRelease(Effect.void, () =>
-							interaction.closeFx.pipe(
-								Effect.ensuring(textures.closeFx.pipe(Effect.orDie)),
-							),
+							closeFx.pipe(Effect.ensuring(Effect.sync(unregisterFn))),
 						);
 						yield* Effect.never;
 					}),
@@ -62,8 +74,8 @@ export const usePixiGameCapabilities = (): PixiGameRuntimeContext.Value => {
 			});
 		};
 	}, [
-		interaction,
-		textures,
+		closeFx,
+		presentation,
 	]);
 	return capabilities;
 };

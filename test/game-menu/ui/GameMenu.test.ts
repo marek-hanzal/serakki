@@ -1,3 +1,4 @@
+import { createGameEngineResourceFx } from "~/playable-game/fx/createGameEngineResourceFx";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 // @vitest-environment jsdom
 
@@ -11,7 +12,14 @@ import {
 	RouterProvider,
 } from "@tanstack/react-router";
 import { Cause, Effect, Exit } from "effect";
-import { act, Component, createElement, type PropsWithChildren, useSyncExternalStore } from "react";
+import {
+	act,
+	Component,
+	createElement,
+	type PropsWithChildren,
+	useMemo,
+	useSyncExternalStore,
+} from "react";
 import { createRoot } from "react-dom/client";
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
@@ -252,16 +260,22 @@ const renderMenu = async ({
 			() => menuSnapshot,
 			() => menuSnapshot,
 		);
+		const engine = useMemo(
+			() => Effect.runSync(createGameEngineResourceFx(snapshot.game)).game,
+			[
+				snapshot.game,
+			],
+		);
 		return snapshot.mounted
 			? createElement(
 					MenuFailureBoundary,
 					null,
 					navigation === undefined
 						? createElement(GameMenu, {
-								game: snapshot.game,
+								game: engine,
 							})
 						: createElement(HostGameMenu, {
-								game: snapshot.game,
+								game: engine,
 								navigation,
 							}),
 				)

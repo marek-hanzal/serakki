@@ -1,5 +1,8 @@
 // @vitest-environment jsdom
-import { Cause, Deferred, Effect, Exit } from "effect";
+import { Cause, Deferred, Effect, Exit, type Scope } from "effect";
+import type { GameEntry } from "~/game-onboarding/type/GameEntry";
+import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
+import { testGameDirectoryConfig } from "~test/game-directory-support/fx/testGameDirectoryConfig";
 import { act } from "react";
 import { expect, it, vi } from "vitest";
 import {
@@ -10,9 +13,16 @@ import { mountGameRouteFn } from "./useHostedGameController.lifecycle.test/fixtu
 
 const runtimeEdge = vi.hoisted(() => ({
 	runPromiseExitFn: vi.fn(),
+	prepareEntryFn: vi.fn<() => Effect.Effect<GameEntry | null, unknown, Scope.Scope>>(),
 }));
 vi.mock("~/application-runtime/service/RendererRuntime", () => ({
 	RendererRuntime: {
+		runSync: Effect.runSync,
+		runPromise: async (effect: Effect.Effect<unknown, unknown>) => {
+			const exit: Exit.Exit<unknown, unknown> = await runtimeEdge.runPromiseExitFn(effect);
+			if (Exit.isFailure(exit)) throw exit.cause;
+			return exit.value;
+		},
 		runPromiseExit: runtimeEdge.runPromiseExitFn,
 	},
 }));
@@ -22,6 +32,9 @@ vi.mock("../../../src/cloud-game/fx/resolveHostedGameEntryFx", () => ({
 			packageId,
 			confirmNewGame: false,
 		}),
+}));
+vi.mock("~/game-onboarding/fx/prepareGameEntryFx", () => ({
+	prepareGameEntryFx: () => runtimeEdge.prepareEntryFn() ?? Effect.succeed(null),
 }));
 Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
 
@@ -265,5 +278,135 @@ it("settles retired A release without returning the new B route to My", async ()
 	} finally {
 		Effect.runSync(Deferred.succeed(gate, undefined));
 		await route.unmountFn();
+	}
+});
+
+it.each([
+	"hub",
+	"package",
+] as const)("readmits a live A when pending departure to %s is superseded", async (destination) => {
+	const gate = Deferred.makeUnsafe<void>();
+	const started = Deferred.makeUnsafe<void>();
+	const created: string[] = [];
+	const harness = createHarness((packageId) =>
+		Effect.gen(function* () {
+			created.push(packageId);
+			if (packageId === "B") {
+				yield* Deferred.succeed(started, undefined);
+				yield* Deferred.await(gate);
+			}
+			return makeResource({
+				packageId,
+			});
+		}),
+	);
+	runtimeEdge.runPromiseExitFn.mockImplementation(harness.runtime.runPromiseExit);
+	const route = await mountGameRouteFn();
+	try {
+		const initial = await harness.current();
+		if (initial === null) throw new Error("Expected live A.");
+		if (destination === "hub") {
+			route.router.routesById["/my/hub"].options.loader = async () => {
+				Effect.runSync(Deferred.succeed(started, undefined));
+				await Effect.runPromise(Deferred.await(gate));
+			};
+			await act(async () => route.router.history.back());
+		} else await route.navigateToBFn();
+		await Effect.runPromise(Deferred.await(started));
+		await act(async () => {
+			if (destination === "hub") route.router.history.forward();
+			else route.router.history.back();
+		});
+		await vi.waitFor(async () => {
+			await act(async () => undefined);
+			const state = route.readControllerFn("A").state;
+			expect(state.kind).toBe("playing");
+			if (state.kind !== "playing") return;
+			expect(await harness.current()).toBe(state.resource);
+			expect(state.resource).not.toBe(initial);
+			expect(state.resource.game.presentation.isRetiredFn()).toBe(false);
+		});
+		expect(created.filter((id) => id === "A")).toHaveLength(2);
+	} finally {
+		Effect.runSync(Deferred.succeed(gate, undefined));
+		await route.unmountFn();
+	}
+});
+
+it("retains welcome media during pending departure, rejects stale Return and admits Enter from its readmitted lease", async () => {
+	const started = Deferred.makeUnsafe<void>();
+	const hubGate = Deferred.makeUnsafe<void>();
+	const acquisition = Deferred.makeUnsafe<void>();
+	const mediaReleasedFn = vi.fn();
+	let acquisitions = 0;
+	const returnFn = vi.fn();
+	runtimeEdge.prepareEntryFn.mockImplementation(() =>
+		Effect.gen(function* () {
+			let mediaLive = true;
+			yield* Effect.addFinalizer(() =>
+				Effect.sync(() => {
+					mediaLive = false;
+					mediaReleasedFn();
+				}),
+			);
+			return {
+				config: prepareGameConfigFn(testGameDirectoryConfig),
+				tutorialSeen: true,
+				resolveResourceFn: () => {
+					if (!mediaLive) throw new Error("Read of released welcome media");
+					return undefined;
+				},
+			};
+		}),
+	);
+	const harness = createHarness((packageId) =>
+		Effect.gen(function* () {
+			acquisitions += 1;
+			if (acquisitions === 1) yield* Deferred.await(acquisition);
+			return makeResource({
+				packageId,
+			});
+		}),
+	);
+	runtimeEdge.runPromiseExitFn.mockImplementation(harness.runtime.runPromiseExit);
+	const route = await mountGameRouteFn(returnFn, false);
+	try {
+		const first = route.readControllerFn("A").state;
+		if (first.kind !== "welcome") throw new Error("Expected prepared welcome.");
+		let entering: Promise<void> | undefined;
+		await act(async () => {
+			entering = route.readControllerFn("A").enterFn();
+		});
+		route.router.routesById["/my/hub"].options.loader = async () => {
+			Effect.runSync(Deferred.succeed(started, undefined));
+			await Effect.runPromise(Deferred.await(hubGate));
+		};
+		await act(async () => route.router.history.back());
+		await Effect.runPromise(Deferred.await(started));
+		expect(mediaReleasedFn).not.toHaveBeenCalled();
+		expect(() =>
+			first.entryLease.value.resolveResourceFn({
+				resourceType: "image",
+				resourceUid: "letter",
+			}),
+		).not.toThrow();
+		await route.readControllerFn("A").returnToMyFn();
+		expect(returnFn).not.toHaveBeenCalled();
+		await act(async () => route.router.history.forward());
+		await vi.waitFor(async () => {
+			await act(async () => undefined);
+			const state = route.readControllerFn("A").state;
+			expect(state.kind).toBe("welcome");
+			if (state.kind === "welcome") expect(state.entryLease).not.toBe(first.entryLease);
+		});
+		await entering;
+		await act(async () => route.readControllerFn("A").enterFn());
+		expect(route.readControllerFn("A").state.kind).toBe("playing");
+		expect(acquisitions).toBe(2);
+	} finally {
+		Effect.runSync(Deferred.succeed(acquisition, undefined));
+		Effect.runSync(Deferred.succeed(hubGate, undefined));
+		await route.unmountFn();
+		runtimeEdge.prepareEntryFn.mockReset();
 	}
 });

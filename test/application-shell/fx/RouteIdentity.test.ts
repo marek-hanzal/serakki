@@ -148,8 +148,10 @@ describe("exact identity route transport", () => {
 	it("retains exact package identity across the load and Game routes", () => {
 		const router = routerFn();
 		for (const to of [
+			"/desktop/enter-game/$packageId",
 			"/desktop/action/load-game/$packageId",
 			"/desktop/game/$packageId/board",
+			"/my/game/$packageId/board",
 		] as const) {
 			const location = router.buildLocation({
 				to,

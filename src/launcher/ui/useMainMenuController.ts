@@ -42,7 +42,10 @@ export const useMainMenuController = ({
 	const owner = useMemo(
 		() => ({
 			active: false,
-			confirmation: AtomRef.make<symbol | null>(null),
+			confirmation: AtomRef.make<{
+				readonly token: symbol;
+				readonly accepted: boolean;
+			} | null>(null),
 		}),
 		[
 			router,
@@ -61,7 +64,7 @@ export const useMainMenuController = ({
 		owner,
 	]);
 	useEffect(() => {
-		if (confirmation === null) return;
+		if (confirmation === null || confirmation.accepted) return;
 		const fiber = RendererRuntime.runFork(
 			Effect.sleep(5_000).pipe(
 				Effect.andThen(
@@ -88,17 +91,28 @@ export const useMainMenuController = ({
 			.some((route) => route.routeId === "/desktop/_launcher/main-menu");
 	const confirmNewGameFn = () => {
 		if (admitsFn() && hasSave && owner.confirmation.value === null)
-			owner.confirmation.set(Symbol());
+			owner.confirmation.set({
+				token: Symbol(),
+				accepted: false,
+			});
 	};
 	const cancelNewGameFn = () => {
 		// An exiting Cancel button must not clear a subsequent confirmation in the same visit.
 		if (admitsFn() && owner.confirmation.value === confirmation) owner.confirmation.set(null);
 	};
 	const newGameFn = () => {
-		if (!admitsFn() || confirmation === null || owner.confirmation.value !== confirmation)
+		if (
+			!admitsFn() ||
+			confirmation === null ||
+			confirmation.accepted ||
+			owner.confirmation.value !== confirmation
+		)
 			return false;
 		// Consume synchronously before the Link admits navigation, including a second same-tick click.
-		owner.confirmation.set(null);
+		owner.confirmation.set({
+			...confirmation,
+			accepted: true,
+		});
 		return true;
 	};
 	return {

@@ -5,9 +5,11 @@ import {
 	RouterProvider,
 	Outlet,
 	useParams,
-	useSearch,
+	useLoaderData,
 } from "@tanstack/react-router";
 import { Effect } from "effect";
+import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
+import { testGameDirectoryConfig } from "~test/game-directory-support/fx/testGameDirectoryConfig";
 import { act } from "react";
 import { createRoot } from "react-dom/client";
 import { expect, it, vi } from "vitest";
@@ -60,8 +62,18 @@ vi.mock("../../../src/cloud-game/fx/resolveHostedGameEntryFx", () => ({
 }));
 vi.mock("~/application-runtime/service/RendererRuntime", () => ({
 	RendererRuntime: {
+		runSync: Effect.runSync,
+		runPromise: Effect.runPromise,
 		runPromiseExit: Effect.runPromiseExit,
 	},
+}));
+vi.mock("~/game-onboarding/fx/prepareGameEntryFx", () => ({
+	prepareGameEntryFx: () =>
+		Effect.succeed({
+			config: prepareGameConfigFn(testGameDirectoryConfig),
+			tutorialSeen: true,
+			resolveResourceFn: () => undefined,
+		}),
 }));
 Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
 
@@ -103,7 +115,7 @@ it("retires animated New Game publication and retains its successor across child
 	probes.acquireFx.mockReturnValue(Effect.succeed(retainedResource));
 	let controller: useHostedGameController.Output | undefined;
 	const Probe = () => {
-		const entry = useSearch({
+		const routeLease = useLoaderData({
 			from: "/my/game/$packageId",
 		});
 		const { packageId } = useParams({
@@ -111,7 +123,7 @@ it("retires animated New Game publication and retains its successor across child
 		});
 		controller = useHostedGameController({
 			packageId,
-			newGame: entry.newGame,
+			routeLease,
 			returnToMyFn: () => undefined,
 		});
 		return null;
@@ -121,7 +133,9 @@ it("retires animated New Game publication and retains its successor across child
 	router.routesById["/my"].update({
 		component: Outlet,
 	});
-	router.routesById["/my/game/$packageId"].options.beforeLoad = undefined;
+	router.routesById["/my/game/$packageId"].options.beforeLoad = ({ search }) => ({
+		entryNewGame: search.newGame,
+	});
 	router.routesById["/my/hub"].update({
 		component: () => null,
 	});

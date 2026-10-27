@@ -1,4 +1,5 @@
 import { Effect, Exit, type ManagedRuntime, Option, Scope } from "effect";
+import { waitForActiveViewTransitionFx } from "~/application-shell/fx/waitForActiveViewTransitionFx";
 
 import { GameDirectoryCatalog } from "~/game-catalog/service/GameDirectoryCatalog";
 import { ProjectRepository } from "~/project-authoring/service/ProjectRepository";
@@ -32,51 +33,12 @@ interface Props {
 	readonly router: ExitRouter;
 }
 
-const actionLoadingCompletionHoldMs = 150;
-
-const waitForActionLoadingCompletionFrameFx = () =>
-	Effect.callback<void>((resumeFn) => {
-		// A hidden renderer may suspend RAF indefinitely; its finalized Game needs no painted hold.
-		if (document.visibilityState === "hidden") {
-			resumeFn(Effect.void);
-			return;
-		}
-		let frameId: number | undefined;
-		let holdId: number | undefined;
-		let remainingFrames = 2;
-		const cleanupFn = () => {
-			document.removeEventListener("visibilitychange", onVisibilityChangeFn);
-			if (frameId !== undefined) window.cancelAnimationFrame(frameId);
-			if (holdId !== undefined) window.clearTimeout(holdId);
-		};
-		const completeFn = () => {
-			cleanupFn();
-			resumeFn(Effect.void);
-		};
-		const onVisibilityChangeFn = () => {
-			if (document.visibilityState === "hidden") completeFn();
-		};
-		const onFrameFn = () => {
-			frameId = undefined;
-			remainingFrames -= 1;
-			if (remainingFrames > 0) {
-				frameId = window.requestAnimationFrame(onFrameFn);
-				return;
-			}
-			holdId = window.setTimeout(completeFn, actionLoadingCompletionHoldMs);
-		};
-		document.addEventListener("visibilitychange", onVisibilityChangeFn);
-		frameId = window.requestAnimationFrame(onFrameFn);
-		return Effect.sync(cleanupFn);
-	});
-
 /**
  * Bootstraps the renderer-owned half of the native close handshake.
  *
  * The first callback claims an active or provisional Game before route
  * interruption can orphan it, then delegates final save/disposal to the terminal
- * exit route. The second callback waits for that route's completed presentation
- * frame while the window is visible. This owner coordinates the handshake;
+ * exit route. The second callback waits for that route's View Transition while the window is visible. This owner coordinates the handshake;
  * it never saves or disposes a Game itself.
  */
 export const bootstrapRendererControlledCloseFx = Effect.fn("bootstrapRendererControlledCloseFx")(
@@ -156,9 +118,7 @@ export const bootstrapRendererControlledCloseFx = Effect.fn("bootstrapRendererCo
 						lifecycle.onBeforeCloseReadyFn(async () => {
 							if (!exitPresentationRequired) return;
 							// Visible close retains the completed paint; hidden close can finish without renderer frames.
-							await rendererRuntime.runPromise(
-								waitForActionLoadingCompletionFrameFx(),
-							);
+							await rendererRuntime.runPromise(waitForActiveViewTransitionFx());
 						}),
 					),
 					(removeFn) => Effect.sync(removeFn),

@@ -145,7 +145,7 @@ export const createSerakkiRouterFx = Effect.fn("createSerakkiRouterFx")(
 				],
 			});
 			// Product navigation retains its presented route until the target is ready.
-			// Explicit action splashes keep their own pending presentation and lifecycle.
+			// Game actions keep their callsite while work settles, then commit the prepared destination.
 			for (const route of Object.values(router.routesById)) {
 				if (
 					/^\/(?:desktop|my)(?:\/|$)/.test(route.id) &&

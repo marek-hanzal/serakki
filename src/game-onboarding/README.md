@@ -9,22 +9,19 @@ owns player behavior; [CONFIG.md](../../CONFIG.md) owns authored letter content.
 | Owner | Responsibility |
 | --- | --- |
 | [`GameEntry`](ui/GameEntry.tsx), [`useGameEntryController`](ui/useGameEntryController.ts) | Shared entry presentation, page transitions, one accepted Enter/Skip and exact mounted-entry continuation. |
-| [`readGameEntryStateFx`](fx/readGameEntryStateFx.ts) | Save/preference entry decision without returning package media; desktop preflight can release its short Scope before route publication. |
+| [`readCurrentGameForEntryFx`](fx/readCurrentGameForEntryFx.ts) | Native welcome and acquisition share the exact current-resource usability admission before reuse or leave. |
+| [`readGameEntryStateFx`](fx/readGameEntryStateFx.ts) | Save/preference entry decision without returning package media; route preparation uses this decision before publishing welcome. |
 | [`prepareGameEntryFx`](fx/prepareGameEntryFx.ts), [`GameEntry`](type/GameEntry.ts) | Scoped static package config, player tutorial preference and typed letter media resolver; no selected-game Runtime or save capability. |
 | [`TutorialConfig`](constant/TutorialConfig.ts), [`TutorialMedia`](constant/TutorialMedia.ts) | Bundled practice definitions and artwork. Config and Item literals satisfy canonical completed output types, so schema drift fails TypeScript. |
 | [`createTutorialGameFx`](fx/createTutorialGameFx.ts) | Independent scoped engine session, initial world creation and discard-only release for each practice example. |
 | [`TutorialExample`](ui/TutorialExample.tsx), [`TutorialControls`](ui/TutorialControls.tsx) | Real embedded Pixi Boards, ordinary Item details/jobs, default cursors and visible control hints. |
-| [`EnteredGameBoard`](ui/EnteredGameBoard.tsx), [`GameOnboardingPreferences`](service/GameOnboardingPreferences.ts) | First real Board readiness acknowledges the exact save and global preference; Settings can edit only the global preference. |
+| [`usePracticeBoardController`](ui/usePracticeBoardController.ts), [`frameTutorialBoardFx`](fx/frameTutorialBoardFx.ts) | Exact ready practice canvas lifetime, one-shot camera framing and scoped native listeners. |
+| [`EnteredGameBoard`](ui/EnteredGameBoard.tsx), [`useEnteredGameBoardController`](ui/useEnteredGameBoardController.ts), [`acknowledgeEnteredGameBoardFx`](fx/acknowledgeEnteredGameBoardFx.ts) | First installed Board readiness admits the exact Game's acknowledgement, preference write and durable save settlement. |
+| [`GameOnboardingPreferences`](service/GameOnboardingPreferences.ts) | Player-wide tutorial preference capability; Settings cannot alter a save's acknowledgement. |
 | [`TutorialSeenAtom`](atom/TutorialSeenAtom.ts), [`setTutorialSeenAtom`](atom/setTutorialSeenAtom.ts) | Fresh Settings read and accepted bidirectional preference command, without a second bootstrap projection. |
 
 The desktop [`enter-game` route](../@routes/desktop/enter-game/$packageId.tsx)
-releases Studio Board ownership and preflights the shared entry decision while the current route remains visible. A skipped welcome redirects directly to acquisition; a real welcome keeps its component-owned media Scope. Enter navigates to the
-internal installed-game load action. Hosted
-[`useHostedGameController`](../cloud-game/ui/useHostedGameController.ts) retains
-the chosen new/continue intent while welcome is visible and acquires through its
-existing routed session on Enter. Neither host creates the selected Game to keep
-it paused behind the letter. Installed bootstrap and finalization remain with
-[`installed-game`](../game-runtime/README.md).
+releases Studio Board ownership and prepares the shared entry while the current route remains visible. Skipped welcome redirects straight to acquisition; a real welcome retains its prepared media through `createRouteLeaseFx`. Hosted route preparation similarly readies welcome or the installed session before publication. Its controller keeps accepted new/continue intent visible while preparation runs; Enter acquires through the existing routed session. Neither host creates the selected Game merely to keep it paused behind a letter. Installed bootstrap and finalization remain with [`installed-game`](../game-runtime/README.md).
 
 Preparation shares [`readGameSaveStateFx`](../installed-game/fx/readGameSaveStateFx.ts)
 with bootstrap. Valid Current with `entrySeen=true` returns no entry screens,
@@ -45,12 +42,11 @@ authorizes deletion.
   update callback. `serakki-entry` captures the existing desktop/account layout as
   one composition; `serakki-tutorial` retains page-level animation. Accepted Enter
   retains a prepared static letter and media with controls locked until the host is ready.
-  Leaving live practice first fades to the branded Game splash and retires its Board
-  before installed acquisition. Cold preparation uses the same service-free splash, with the menu’s Hero geometry and native transition identities. Initial desktop acquisition keeps its menu or letter until Board commits; it has no forced loading hold.
+  Tutorial content becomes inert while the accepted host operation settles; isolated practice stays in its own Scope until route departure. There is no intermediary splash or minimum loading hold. Prepared route replacement resets the exact entry state and retires delayed callbacks from its predecessor.
 - **Behavior:** practice borrows `game-session`, `game-start`, `playable-game`,
   `game-shell` and `game-scene`. Every example has its own Runtime and owns no
-  installed singleton or save writer. Page change, reset, Skip and departure retire
-  those practice scopes. Portal destinations share one practice Runtime, preserving
+  installed singleton or save writer. Page change, practice reset and actual welcome departure retire
+  those practice scopes; accepted entry may retain them inert until the prepared destination commits. Portal destinations share one practice Runtime, preserving
   their actual state while travelling.
 - **Type:** canonical `GameConfigSchema.Type`, `ItemSchema.Type` and
   `StartSchema.Type` check authored practice literals. Runtime parsing is not their
@@ -66,7 +62,8 @@ authorizes deletion.
 - **Behavior:** `EnteredGameBoard` admits the monotonic
   [`acknowledgeGameEntryFx`](../game-runtime/fx/acknowledgeGameEntryFx.ts) only after
   real Board readiness. The accepted Game command updates the global preference
-  and flushes the existing save owner; scene retirement joins its settlement.
+  and flushes the existing save owner. Scene cleanup interrupts its waiter; the
+  accepted Game command retains settlement under the exact Game session.
   Already acknowledged saves make no further global write, preserving manual
   resets across Settings, Board remounts and restore. A failed ancillary preference
   receipt is diagnosed; save failure uses the exact Game's fatal save boundary.

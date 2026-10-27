@@ -3,7 +3,7 @@ import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 
 import { TestRendererLayer } from "~test/support/layer/TestRendererLayer";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
-import { Effect } from "effect";
+import { Deferred, Effect, Fiber } from "effect";
 import { act, createElement, type ReactNode, useEffect, useLayoutEffect } from "react";
 import { createRoot } from "react-dom/client";
 import { afterEach, describe, expect, it, vi, beforeAll, afterAll } from "vitest";
@@ -140,6 +140,7 @@ const renderShell = async () => {
 		);
 	});
 	return {
+		presentation: game.presentation,
 		readGameMenu: () => {
 			if (gameMenu === undefined) throw new Error("Missing Game Menu control.");
 			return gameMenu;
@@ -153,7 +154,7 @@ const renderShell = async () => {
 
 describe("Playable Game shell overlay precedence", () => {
 	it("rejects runtime and definition opens in the same tick throughout Game Menu motion", async () => {
-		const { readGameMenu, readItemDetail } = await renderShell();
+		const { presentation, readGameMenu, readItemDetail } = await renderShell();
 		const detail = readItemDetail();
 		const assertBlockedFn = () => {
 			expect(
@@ -195,12 +196,28 @@ describe("Playable Game shell overlay precedence", () => {
 		await act(async () => {
 			expect(readGameMenu().beginActionFn("load")).toBe(true);
 		});
-		// F9 must retire readers of the outgoing session without retiring its action/failure owner.
-		expect(readItemDetail).toThrow("Missing Item Detail control.");
+		// A command claim alone cannot destroy the source: a rejected lookup keeps this exact live scene.
+		expect(readItemDetail().subscribeFn).toBe(detail.subscribeFn);
+		assertBlockedFn();
 		expect(readGameMenu().subscribeFn).toBe(menuOwner);
 		await act(async () => readGameMenu().completeActionFn("load"));
-		// A rejected save lookup can resume this same Game with a fresh scene and Detail lifetime.
-		expect(readItemDetail()).not.toBe(detail);
+		expect(readItemDetail().subscribeFn).toBe(detail.subscribeFn);
+		const closeGate = Deferred.makeUnsafe<void>();
+		Effect.runSync(presentation.registerFx(Deferred.await(closeGate)));
+		let retirement: Fiber.Fiber<void> | undefined;
+		await act(async () => {
+			readGameMenu().beginActionFn("load");
+			retirement = Effect.runFork(presentation.retireFx);
+		});
+		expect(presentation.isRetirementCompleteFn()).toBe(false);
+		expect(readItemDetail().subscribeFn).toBe(detail.subscribeFn);
+		assertBlockedFn();
+		await act(async () => {
+			Effect.runSync(Deferred.succeed(closeGate, undefined));
+			if (retirement !== undefined) await Effect.runPromise(Fiber.join(retirement));
+		});
+		// Only the exact resource's completed reader retirement removes Detail; the accepted action owner remains.
+		expect(readItemDetail).toThrow("Missing Item Detail control.");
 		expect(readGameMenu().subscribeFn).toBe(menuOwner);
 	});
 });

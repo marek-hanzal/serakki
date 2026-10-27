@@ -29,6 +29,7 @@ export const GameMenuPanel = ({
 			className="absolute inset-0 z-10 flex items-center justify-end overflow-hidden p-[var(--ak-viewport-padding)] outline-none"
 			data-ui={dataUi}
 			data-ui-overlay-layer="modal"
+			data-ui-portal-root=""
 		>
 			<motion.div
 				className={`${MenuStyle.panel} h-[min(36rem,100%)] max-h-full w-full max-w-lg overflow-hidden`}

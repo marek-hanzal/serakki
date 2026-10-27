@@ -48,6 +48,12 @@ export const useGameMenuController = ({
 			owner,
 		],
 	);
+	const isInteractionBlockedFn = useCallback(
+		() => owner.value.phase !== "closed" || owner.value.activeAction !== null,
+		[
+			owner,
+		],
+	);
 	const state = useSyncExternalStore(subscribeFn, readStateFn, readStateFn);
 	const publishFn = useCallback(
 		(next: GameMenuState) => {
@@ -196,6 +202,7 @@ export const useGameMenuController = ({
 			phase: state.phase,
 			activeAction: state.activeAction,
 			readPhaseFn,
+			isInteractionBlockedFn,
 			subscribeFn,
 			openFn,
 			openForSystemPauseFn,
@@ -216,6 +223,7 @@ export const useGameMenuController = ({
 			openForSystemPauseFn,
 			state,
 			readPhaseFn,
+			isInteractionBlockedFn,
 			subscribeFn,
 			toggleFn,
 		],

@@ -23,7 +23,8 @@ export const useBoardRuntime = <Runtime extends BoardRuntime>({
 	readonly game: GameEngine;
 	readonly onRuntimeReadyFn?: (runtime: Runtime) => () => void;
 }) => {
-	const { readPhaseFn: readMenuPhaseFn, subscribeFn: subscribeMenuFn } = useGameMenuControl();
+	const { isInteractionBlockedFn: isMenuBlockedFn, subscribeFn: subscribeMenuFn } =
+		useGameMenuControl();
 	const { readPhaseFn: readDetailPhaseFn, subscribeFn: subscribeDetailFn } =
 		useItemDetailControl();
 	const { interaction } = usePixiGameRuntime();
@@ -75,8 +76,7 @@ export const useBoardRuntime = <Runtime extends BoardRuntime>({
 						controller.signal.aborted || released
 							? Effect.void
 							: created.setInteractionBlockedFx(
-									readMenuPhaseFn() !== "closed" ||
-										readDetailPhaseFn() !== "closed",
+									isMenuBlockedFn() || readDetailPhaseFn() !== "closed",
 								),
 					);
 					const syncBlockedFn = () => {
@@ -119,7 +119,7 @@ export const useBoardRuntime = <Runtime extends BoardRuntime>({
 		game,
 		interaction,
 		onRuntimeReadyFn,
-		readMenuPhaseFn,
+		isMenuBlockedFn,
 		readDetailPhaseFn,
 		subscribeMenuFn,
 		subscribeDetailFn,

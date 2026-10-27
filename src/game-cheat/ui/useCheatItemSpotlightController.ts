@@ -7,7 +7,7 @@ import * as AtomRef from "effect/reactivity/AtomRef";
 import { use, useCallback, useLayoutEffect, useMemo, useSyncExternalStore } from "react";
 import { match, P } from "ts-pattern";
 
-import type { PlayableGame } from "~/playable-game/type/PlayableGame";
+import type { GameEngine } from "~/playable-game/type/GameEngine";
 import { CheatAvailabilityAtom } from "~/application-settings/atom/CheatAvailabilityAtom";
 import { CheatItemSpawnContext } from "~/game-cheat/context/CheatItemSpawnContext";
 import { useGameMenuControl } from "~/game-menu/ui/useGameMenuControl";
@@ -37,7 +37,7 @@ export namespace useCheatItemSpotlightController {
 
 	export interface Props {
 		readonly alwaysAvailable?: boolean;
-		readonly game: PlayableGame;
+		readonly game: GameEngine;
 		readonly onBeforeOpenFn?: () => void;
 	}
 
@@ -60,7 +60,8 @@ export const useCheatItemSpotlightController = ({
 }: useCheatItemSpotlightController.Props): useCheatItemSpotlightController.Output => {
 	const { translate } = useGameTranslation();
 	const registry = use(RegistryContext);
-	const { readPhaseFn: readMenuPhaseFn, subscribeFn: subscribeMenuFn } = useGameMenuControl();
+	const { isInteractionBlockedFn: isMenuBlockedFn, subscribeFn: subscribeMenuFn } =
+		useGameMenuControl();
 	const {
 		readPhaseFn: readDetailPhaseFn,
 		subscribeFn: subscribeDetailFn,
@@ -123,19 +124,22 @@ export const useCheatItemSpotlightController = ({
 	const canRestoreFocusFn = useCallback(
 		() =>
 			owner.active &&
+			!game.presentation.isRetiredFn() &&
 			isDetailCurrentFn() &&
-			readMenuPhaseFn() === "closed" &&
+			!isMenuBlockedFn() &&
 			readDetailPhaseFn() === "closed",
 		[
 			owner,
 			isDetailCurrentFn,
-			readMenuPhaseFn,
+			isMenuBlockedFn,
+			game.presentation,
 			readDetailPhaseFn,
 		],
 	);
 	const canUseCheatsFn = useCallback(
 		() =>
 			owner.active &&
+			!game.presentation.isRetiredFn() &&
 			(alwaysAvailable || registry.get(CheatAvailabilityAtom)) &&
 			game.getSnapshotFn().cheats.enabled,
 		[
@@ -207,6 +211,7 @@ export const useCheatItemSpotlightController = ({
 		const unsubscribeDetailFn = subscribeDetailFn(preemptFn);
 		const unsubscribeAvailabilityFn = registry.subscribe(CheatAvailabilityAtom, preemptFn);
 		const unsubscribeGameFn = game.subscribeFn(preemptFn);
+		const unsubscribePresentationFn = game.presentation.subscribeFn(preemptFn);
 		preemptFn();
 		return () => {
 			active = false;
@@ -214,6 +219,7 @@ export const useCheatItemSpotlightController = ({
 			unsubscribeDetailFn();
 			unsubscribeAvailabilityFn();
 			unsubscribeGameFn();
+			unsubscribePresentationFn();
 		};
 	}, [
 		registry,

@@ -1,8 +1,9 @@
+import { createGamePresentationFx } from "~/playable-game/fx/createGamePresentationFx";
 // @vitest-environment jsdom
 import { it } from "@effect/vitest";
 import { Effect, Layer } from "effect";
 import { TestClock } from "effect/testing";
-import { act } from "react";
+import { act, useMemo } from "react";
 import { createRoot } from "react-dom/client";
 import { afterAll, beforeAll, expect, vi } from "vitest";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
@@ -59,7 +60,14 @@ it.effect(
 			);
 			const Probe = () => {
 				useHostedBoardPlayback();
-				useGameMenuPlayback(readGameFn());
+				const game = readGameFn();
+				const presentation = useMemo(
+					() => Effect.runSync(createGamePresentationFx()),
+					[
+						game,
+					],
+				);
+				useGameMenuPlayback(game, presentation);
 				return null;
 			};
 			const container = document.createElement("div");

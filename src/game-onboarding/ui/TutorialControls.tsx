@@ -1,5 +1,6 @@
 import type { PropsWithChildren } from "react";
 import { useGameTranslation } from "~/game-language/ui/useGameTranslation";
+import { readDataUiFn } from "~/ui/fn/readDataUiFn";
 
 const Keycap = ({ children }: PropsWithChildren) => (
 	<kbd className="inline-flex h-7 min-w-[26px] items-center justify-center rounded border border-b-2 border-control-border bg-surface-raised px-[7px] font-[inherit] text-[13px] leading-none font-semibold text-foreground shadow-sm">
@@ -18,11 +19,13 @@ export const TutorialControls = ({
 	const { translate } = useGameTranslation();
 	return (
 		<div
-			className="flex flex-wrap items-center gap-x-6 gap-y-3 text-sm text-muted"
-			style={{
-				marginTop: dense ? 8 : 16,
-			}}
-			data-ui="TutorialControls"
+			className="mt-4 flex flex-wrap items-center gap-x-6 gap-y-3 text-sm text-muted data-[ui-dense=true]:mt-2"
+			{...readDataUiFn({
+				dataUi: "TutorialControls",
+				state: {
+					dense,
+				},
+			})}
 		>
 			<span className="inline-flex items-center gap-2 whitespace-nowrap">
 				<Keycap>{translate("Click")}</Keycap>
@@ -47,7 +50,7 @@ export const TutorialControls = ({
 			</span>
 			<span className="inline-flex items-center gap-2 whitespace-nowrap">
 				<Keycap>{translate("Zero")}</Keycap>
-				{translate("whole Board")}
+				{translate("whole play area")}
 			</span>
 		</div>
 	);

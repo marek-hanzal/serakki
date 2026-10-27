@@ -1,4 +1,4 @@
-import { Cause, Effect, Exit } from "effect";
+import { Cause, Deferred, Effect, Exit } from "effect";
 import { useLayoutEffect, useRef } from "react";
 
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
@@ -12,6 +12,13 @@ export const useGameCursor = (game: GameEngine) => {
 		const host = hostRef.current;
 		if (host === null) return;
 		const controller = new AbortController();
+		const settled = Deferred.makeUnsafe<void>();
+		const unregisterFn = RendererRuntime.runSync(
+			game.presentation.registerFx(
+				Effect.sync(() => controller.abort()).pipe(Effect.andThen(Deferred.await(settled))),
+			),
+		);
+		if (unregisterFn === null) return;
 		void RendererRuntime.runPromiseExit(
 			Effect.scoped(
 				Effect.gen(function* () {
@@ -32,8 +39,13 @@ export const useGameCursor = (game: GameEngine) => {
 				signal: controller.signal,
 			},
 		).then((exit) => {
-			if (Exit.isFailure(exit) && !Cause.hasInterruptsOnly(exit.cause))
-				game.reportCriticalFailureFn("game-presentation", exit.cause);
+			try {
+				if (Exit.isFailure(exit) && !Cause.hasInterruptsOnly(exit.cause))
+					game.reportCriticalFailureFn("game-presentation", exit.cause);
+			} finally {
+				unregisterFn();
+				RendererRuntime.runSync(Deferred.succeed(settled, undefined));
+			}
 		});
 		return () => controller.abort();
 	}, [

@@ -4,8 +4,16 @@ import { Effect, Layer } from "effect";
 import { StrictMode, act, createElement } from "react";
 import { createRoot } from "react-dom/client";
 import { expect, it, vi } from "vitest";
+import { createGamePresentationFx } from "~/playable-game/fx/createGamePresentationFx";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import { PixiGameProvider } from "~/game-scene/ui/PixiGameProvider";
+
+const presentation = Effect.runSync(createGamePresentationFx());
+vi.mock("~/game-presentation/ui/useGameEngine", () => ({
+	useGameEngine: () => ({
+		presentation,
+	}),
+}));
 
 Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
 

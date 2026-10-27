@@ -8,6 +8,7 @@ import { type ReactNode, Suspense, act, createElement, startTransition, useEffec
 import { createRoot } from "react-dom/client";
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 
+import { createGamePresentationFx } from "~/playable-game/fx/createGamePresentationFx";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import { SoundSettingsAtom } from "~/application-settings/atom/SoundSettingsAtom";
 import type { createGameAudioRuntimeFx } from "~/game-audio/fx/createGameAudioRuntimeFx";
@@ -59,6 +60,7 @@ const eventState = (() => {
 		},
 		game: {
 			id: "game:first",
+			presentation: Effect.runSync(createGamePresentationFx()),
 			committedTransitionAtom: createSessionAtomFn(),
 			config: {
 				itemById: new Map(),

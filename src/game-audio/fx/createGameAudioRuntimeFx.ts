@@ -56,7 +56,7 @@ export const createGameAudioRuntimeFx = Effect.fn("createGameAudioRuntimeFx")(fu
 		Scope.provide(waitScope),
 	);
 	const runWaitFn = yield* FiberMap.runtime(waits)<never>();
-	return yield* Effect.sync(() => {
+	return yield* Effect.gen(function* () {
 		const packagedMusicIds = new Set(
 			game.resources.filter(({ type }) => type === "music").map(({ uid }) => uid),
 		);
@@ -528,6 +528,33 @@ export const createGameAudioRuntimeFx = Effect.fn("createGameAudioRuntimeFx")(fu
 				});
 		};
 
+		const closeExitFx = yield* Effect.cached(
+			Effect.gen(function* () {
+				if (disposed) return;
+				disposed = true;
+				// Join cancelled waits before their native voices and AudioContext are released.
+				yield* Scope.close(waitScope, Exit.void);
+				yield* Effect.tryPromise({
+					try: async () => {
+						for (const slot of detailSlots) clearSlotFn(slot);
+						for (const slot of musicSlots) clearSlotFn(slot);
+						for (const slot of sfxSlots) releaseSfxSlotFn(slot);
+						musicSlots = [];
+						sfxSlots = [];
+						const closingContext = context;
+						context = null;
+						masterGain = null;
+						musicGain = null;
+						sfxGain = null;
+						if (closingContext !== null && closingContext.state !== "closed") {
+							await closingContext.close();
+						}
+					},
+					catch: (cause) => cause,
+				});
+			}).pipe(Effect.ensuring(media.closeFx), Effect.exit, Effect.uninterruptible),
+		);
+
 		return {
 			prepareFx: Effect.try({
 				try: ensureContextFn,
@@ -581,30 +608,7 @@ export const createGameAudioRuntimeFx = Effect.fn("createGameAudioRuntimeFx")(fu
 					sound = nextSound;
 					applySoundFn();
 				}),
-			closeFx: Effect.gen(function* () {
-				if (disposed) return;
-				disposed = true;
-				// Join cancelled waits before their native voices and AudioContext are released.
-				yield* Scope.close(waitScope, Exit.void);
-				yield* Effect.tryPromise({
-					try: async () => {
-						for (const slot of detailSlots) clearSlotFn(slot);
-						for (const slot of musicSlots) clearSlotFn(slot);
-						for (const slot of sfxSlots) releaseSfxSlotFn(slot);
-						musicSlots = [];
-						sfxSlots = [];
-						const closingContext = context;
-						context = null;
-						masterGain = null;
-						musicGain = null;
-						sfxGain = null;
-						if (closingContext !== null && closingContext.state !== "closed") {
-							await closingContext.close();
-						}
-					},
-					catch: (cause) => cause,
-				});
-			}).pipe(Effect.ensuring(media.closeFx), Effect.uninterruptible),
+			closeFx: closeExitFx.pipe(Effect.flatMap((exit) => exit)),
 		} satisfies createGameAudioRuntimeFx.Result;
 	});
 });

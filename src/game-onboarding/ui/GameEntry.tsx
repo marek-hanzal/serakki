@@ -1,6 +1,6 @@
 import { Scrollable } from "~/ui/ui/Scrollable";
 import { match } from "ts-pattern";
-import { ArrowLeft, ArrowRight, Sparkles, House } from "lucide-react";
+import { ArrowLeft, ArrowRight, Sparkles, House, LoaderCircle } from "lucide-react";
 import { useGameEntryController } from "~/game-onboarding/ui/useGameEntryController";
 import { TutorialExample } from "~/game-onboarding/ui/TutorialExample";
 import { TutorialControls } from "~/game-onboarding/ui/TutorialControls";
@@ -13,7 +13,6 @@ import { LinkButton } from "~/ui/ui/LinkButton";
 import { PrimaryButton } from "~/ui/ui/PrimaryButton";
 import { ResourceMarkdown } from "~/resource-delivery/ui/ResourceMarkdown";
 import { MarkdownResourceImage } from "~/resource-delivery/ui/MarkdownResourceImage";
-import { GameLoadingScreen } from "~/game-presentation/ui/GameLoadingScreen";
 import type { GameEntry as PreparedGameEntry } from "~/game-onboarding/type/GameEntry";
 import "./onboarding.css";
 
@@ -45,7 +44,6 @@ export const GameEntry = (props: useGameEntryController.Props) => {
 	const { state, previousFn, nextFn, skipFn, returnFn } = useGameEntryController(props);
 	const { translate } = useGameTranslation();
 	if (state.kind === "failed") throw state.error;
-	if (state.kind === "loading" || state.kind === "entering") return <GameLoadingScreen />;
 	const { entry, page, pending } = state;
 	const letter = page === "letter";
 	const hasLetter = (entry.config.meta.introduction?.trim().length ?? 0) > 0;
@@ -63,7 +61,7 @@ export const GameEntry = (props: useGameEntryController.Props) => {
 			step: "3 of 4 · Production",
 		}))
 		.with(3, () => ({
-			title: "The world goes on.",
+			title: "It doesn't end at the campfire.",
 			step: "4 of 4 · Portals",
 		}))
 		.with("letter", () => ({
@@ -141,6 +139,7 @@ export const GameEntry = (props: useGameEntryController.Props) => {
 							</div>
 						</header>
 						<div
+							inert={pending}
 							style={{
 								viewTransitionName: "serakki-tutorial-page",
 							}}
@@ -208,7 +207,11 @@ export const GameEntry = (props: useGameEntryController.Props) => {
 								onClick={nextFn}
 							>
 								{translate(nextLabel)}
-								<ArrowRight className="size-4" />
+								{pending ? (
+									<LoaderCircle className="size-4 animate-spin" />
+								) : (
+									<ArrowRight className="size-4" />
+								)}
 							</PrimaryButton>
 						</footer>
 					</Scrollable>
@@ -248,7 +251,7 @@ const TutorialPage = ({ page }: { readonly page: 0 | 1 | 2 | 3 }) => {
 							<TutorialExample
 								key="fire"
 								title="Just one spark"
-								copy="Drag the fire starter onto the firepit. A little cozier already."
+								copy="Drag the fire starter onto the firepit. Now that's cozy."
 								templateUid="fire-example"
 							/>
 						</div>
@@ -262,7 +265,7 @@ const TutorialPage = ({ page }: { readonly page: 0 | 1 | 2 | 3 }) => {
 							)}
 							<br />
 							{translate(
-								"You can still grab them, move them, and see what works with them.",
+								"You can still grab them, move them, or try things out with them.",
 							)}
 						</p>
 						<div className="mt-6 grid grid-cols-2 gap-5">
@@ -285,7 +288,7 @@ const TutorialPage = ({ page }: { readonly page: 0 | 1 | 2 | 3 }) => {
 					<>
 						<p className="mt-2 text-base leading-6 text-muted">
 							{translate(
-								"Click the camp and make a campfire. The wood and stone are ready.",
+								"Click the camp and start making a campfire in its detail panel. The wood and stone are waiting in the play area.",
 							)}
 						</p>
 						<TutorialExample templateUid="production-example" />

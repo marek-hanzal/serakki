@@ -77,13 +77,25 @@ it.each([
 	});
 	await completion;
 	await removeFn();
+	Reflect.deleteProperty(document, "startViewTransition");
+	Reflect.deleteProperty(document, "activeViewTransition");
 });
 
 it.each([
 	0,
-	2,
+	1,
 ])("finishes when the window becomes hidden after %i completed frames", async (completedFrames) => {
 	const { lifecycle, frames, cancelFrameFn, removeFn } = await openCloseFn();
+	Object.defineProperty(document, "startViewTransition", {
+		configurable: true,
+		value: () => {},
+	});
+	Object.defineProperty(document, "activeViewTransition", {
+		configurable: true,
+		get: () => ({
+			finished: new Promise<void>(() => {}),
+		}),
+	});
 	const removeListenerFn = vi.spyOn(document, "removeEventListener");
 	let ready = false;
 	const completion = lifecycle
@@ -101,8 +113,10 @@ it.each([
 	document.dispatchEvent(new Event("visibilitychange"));
 	await vi.advanceTimersByTimeAsync(0);
 	expect(ready).toBe(true);
-	expect(cancelFrameFn).toHaveBeenCalledTimes(completedFrames < 2 ? 1 : 0);
+	expect(cancelFrameFn).toHaveBeenCalledTimes(completedFrames === 0 ? 1 : 0);
 	expect(removeListenerFn).toHaveBeenCalledWith("visibilitychange", expect.any(Function));
 	await completion;
 	await removeFn();
+	Reflect.deleteProperty(document, "startViewTransition");
+	Reflect.deleteProperty(document, "activeViewTransition");
 });

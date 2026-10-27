@@ -1,5 +1,11 @@
 import type { RootRouteOptions } from "@tanstack/react-router";
-import { createMemoryHistory, Outlet, RouterProvider, useParams } from "@tanstack/react-router";
+import {
+	createMemoryHistory,
+	Outlet,
+	RouterProvider,
+	useParams,
+	useLoaderData,
+} from "@tanstack/react-router";
 import { act } from "react";
 import { createRoot } from "react-dom/client";
 import { expect, vi } from "vitest";
@@ -32,7 +38,11 @@ export const mountGameRouteFn = async (
 ) => {
 	const controllers = new Map<string, useHostedGameController.Output>();
 	const Session = ({ packageId }: { readonly packageId: string }) => {
+		const routeLease = useLoaderData({
+			from: "/my/game/$packageId",
+		});
 		const controller = useHostedGameController({
+			routeLease,
 			packageId,
 			returnToMyFn,
 		});
@@ -98,7 +108,9 @@ export const mountGameRouteFn = async (
 		await enterFn(packageId);
 		await vi.waitFor(async () => {
 			await act(async () => undefined);
-			expect(readControllerFn(packageId).state.kind).toBe("playing");
+			const state = readControllerFn(packageId).state;
+			if (state.kind === "failed") throw state.error;
+			expect(state.kind).toBe("playing");
 		});
 	};
 	const enterFn = async (packageId: string) => {
@@ -119,7 +131,7 @@ export const mountGameRouteFn = async (
 		waitForPlayingFn,
 		navigateToBFn: () =>
 			act(async () => {
-				await router.navigate({
+				void router.navigate({
 					to: "/my/game/$packageId/board",
 					params: {
 						packageId: "B",

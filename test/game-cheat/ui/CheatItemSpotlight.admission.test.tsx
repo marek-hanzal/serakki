@@ -42,10 +42,14 @@ afterEach(async () => {
 it.each([
 	"menu",
 	"detail",
+	"load",
+	"retirement",
 ] as const)(
 	"preempts open Spotlight synchronously under %s without admitting a retained selection or stealing focus",
 	async (higher) => {
-		const { game, container, readMenu, readDetail } = await renderSpotlight();
+		const { game, container, readMenu, readDetail } = await renderSpotlight({
+			alwaysAvailable: higher === "retirement",
+		});
 		const origin = document.createElement("button");
 		const higherFocus = document.createElement("button");
 		document.body.append(origin, higherFocus);
@@ -55,6 +59,8 @@ it.each([
 		if (selectFn === undefined) throw new Error("Missing selection callback.");
 		await act(async () => {
 			if (higher === "menu") readMenu().openFn();
+			else if (higher === "load") expect(readMenu().beginActionFn("load")).toBe(true);
+			else if (higher === "retirement") Effect.runSync(game.presentation.retireFx);
 			else {
 				const itemUid = game.config.itemById.keys().next().value;
 				if (itemUid === undefined) throw new Error("Missing definition.");
@@ -70,12 +76,14 @@ it.each([
 		expect(spotlightState.spawn).not.toHaveBeenCalled();
 		expect(container.querySelector('[data-ui="CheatItemSpotlight"]')).toBeNull();
 		expect(document.activeElement).toBe(higherFocus);
+		await toggleSpotlight();
+		expect(container.querySelector('[data-ui="CheatItemSpotlight"]')).toBeNull();
 		await act(async () => {
 			if (higher === "menu") {
 				readMenu().completeEnterFn();
 				readMenu().closeFn();
 				selectFn("item:alpha");
-			} else {
+			} else if (higher === "detail") {
 				const state = readDetail().state;
 				if (state.phase === "closed") throw new Error("Missing Detail.");
 				const closing = Effect.runPromise(readDetail().closeFx());
@@ -87,6 +95,11 @@ it.each([
 		if (higher === "menu") await act(async () => readMenu().completeExitFn());
 		expect(spotlightState.spawn).not.toHaveBeenCalled();
 		expect(container.querySelector('[data-ui="CheatItemSpotlight"]')).toBeNull();
+		if (higher === "load") {
+			await act(async () => readMenu().completeActionFn("load"));
+			await toggleSpotlight();
+			expect(readSearchInput(container)).not.toBeNull();
+		}
 	},
 );
 

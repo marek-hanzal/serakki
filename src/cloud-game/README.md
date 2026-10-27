@@ -11,14 +11,9 @@ route owns search validation and checks fresh cloud account grants before the
 document's preference bootstrap. Missing runtime access replaces entry with Claim;
 an existing runtime owner missing the fixed Mini/base Serakki content grant gets
 the cloud access status without mounting a session. Other source/content admission
-remains authoritative on the backend. After admission, the package view mounts
-the shared [`GameEntry`](../game-onboarding/ui/GameEntry.tsx) in its welcome state.
-That owner prepares only the exact package's static presentation, isolated tutorial
-and authored letter; the selected Installed Game is acquired only when entry calls
-the host's Enter continuation. There is no cloud default or full catalog scan.
-The `newGame` path retains a fresh exact-package metadata/save check before
-destructive confirmation, then retains the confirmed intent through welcome.
-Confirmation alone does not acquire or reset a Game.
+remains authoritative on the backend. [`prepareHostedGameRouteFx`](fx/prepareHostedGameRouteFx.ts) prepares the exact package welcome or installed session before route publication, while the source page stays visible. Acknowledged Current skips tutorial and letter; a new or unacknowledged save prepares only static package presentation and isolated practice before Enter acquires the selected Game. There is no cloud default or catalog scan.
+
+The one-shot `newGame` path checks the selected package's metadata and saves before destructive confirmation. Its accepted choice stays visible with pending feedback while the existing entry decision prepares either welcome or direct Game admission. A blank authored introduction adds no empty letter. Consuming typed search keeps the prepared route Scope and never restarts acquisition.
 
 [`useCloudGameNavigation`](ui/useCloudGameNavigation.ts) supplies typed return
 navigation to `/my/mini/home` for the exact Mini package and `/my/serakki/home` for other packages directly to the cloud package view.
@@ -33,28 +28,13 @@ its exact failed-package receipt before navigation; actual route departure joins
 the same discard attempt. Installed Game still rejects verified-save and terminal
 ownership failures: Return stays on the error view with Reload available. This
 handoff neither clears save bytes nor repeats acquisition.
-[`useHostedGameController`](ui/useHostedGameController.ts) binds each keyed
-package view's waiter and continuation to its exact AbortSignal. Accepted reset,
-restore, recovery and release operations retain canonical Installed Game
-settlement. Late results cannot navigate or publish into a successor package.
-Host commands pass their complete Effect Cause to Game Menu. Only one isolated
-typed rejection becomes a recoverable notice; defects and composite Causes
-fail-stop the exact Game, while pure interruption stays a lifecycle result.
-[`createCloudGameSessionFx`](fx/createCloudGameSessionFx.ts) joins that route's
-producers, then closes its exact last adopted resource on departure. Returning
-to the same package waits for the accepted save and acquires a fresh resource.
+[`useHostedGameController`](ui/useHostedGameController.ts) retains the prepared `RouteLease` and binds callbacks to that exact generation. The lease transfers scoped resources from provisional loader ownership to mounted UI; abandoned preparation, mounted release and document shutdown join cleanup. Reset, restore and release preserve canonical Installed Game settlement, and host commands pass their complete Effect Cause to Game Menu. Only one isolated typed rejection becomes a recoverable notice; defects and composite Causes fail-stop the exact Game.
 
-[`HostedGameApp`](ui/HostedGameApp.tsx) first composes the shared welcome without a
-Package Game provider. After Enter, it composes canonical Installed Game, resources,
-Game Menu and Pixi Board. Its child routes retain the same installed resource.
-An existing save still receives the authored letter on a new package entry.
-Accepted hard reset disposes and clears the current game before returning to
-welcome; selected-save restore reacquires directly within the same entry and does
-not repeat the letter. Tutorial seen state belongs to the existing account
-preferences, independently of either operation. Board departure pauses that exact
-Game; only the returned Board with a closed menu resumes it. Settings and Cheats open as
-local cards above the retained, paused Game Menu, without changing route or Game identity.
-Both return to the same open menu. Settings borrows the shared preferences model; Cheats retains its exact-save command Atom. Cheat revocation closes the card only after accepted mutations settle, without adding history or replacing an accepted external navigation.
+[`createCloudGameSessionFx`](fx/createCloudGameSessionFx.ts) joins route producers, then closes its exact last adopted resource. Starting a package departure retires its waiter and begins this close while retaining source paint, before another package prepares. If a pending departure is superseded by the retained package, the resolved route invalidates that exact closed lease and prepares a fresh session; it never resumes the disposed resource. This also covers a successor package that already started acquisition before cancellation.
+
+[`HostedGameApp`](ui/HostedGameApp.tsx) composes a prepared confirmation, welcome, failed entry or installed Game. Confirmations and welcome keep stable pending controls until a ready destination commits through View Transitions; there are no standalone Game loading screens or minimum presentation holds. Game providers remount by exact diagnostic session identity. Child routes retain the current resource. Hard reset clears the current Game and re-evaluates shared entry admission; restore reacquires directly without replaying an acknowledged letter. Tutorial preference remains separate from the save's `entrySeen` acknowledgement. Isolated practice can stay painted and inert through accepted Enter and retires with its own Scope on actual welcome departure.
+
+Board departure pauses that exact Game; only a returned Board with a closed menu resumes it. Settings and Cheats open as local cards above the retained, paused Game Menu, without changing route or Game identity. Both return to the same open menu. Settings borrows shared preferences; Cheats retains its exact-save command Atom. Cheat revocation closes its card only after accepted mutations settle, without adding history or replacing accepted external navigation.
 
 The physical Start document selects
 [`CloudRendererLayer`](../cloud-runtime/layer/CloudRendererLayer.ts) once.

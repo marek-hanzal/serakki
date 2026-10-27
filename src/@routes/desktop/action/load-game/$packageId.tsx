@@ -1,10 +1,9 @@
+import { readCurrentGameForEntryFx } from "~/game-onboarding/fx/readCurrentGameForEntryFx";
+import { PackageRouteParamsSchema } from "~/application-shell/schema/PackageRouteParamsSchema";
 import { createClientOnlyFn } from "@tanstack/react-start";
-import { Result } from "effect";
-import { encodeRouteIdFn } from "~/application-shell/fn/encodeRouteIdFn";
-import { decodeRouteIdFn } from "~/application-shell/fn/decodeRouteIdFn";
 import { createFileRoute, redirect, type ErrorComponentProps } from "@tanstack/react-router";
 
-import { z } from "zod";
+import { GameEntrySearchSchema } from "~/game-onboarding/schema/GameEntrySearchSchema";
 import { Cause, Effect, Exit, Option } from "effect";
 import { waitForActiveViewTransitionFx } from "~/application-shell/fx/waitForActiveViewTransitionFx";
 import { releaseCurrentStudioBoardGameFx } from "~/studio-board/fx/releaseCurrentStudioBoardGameFx";
@@ -51,26 +50,14 @@ const loadGameRouteFx = Effect.fn("loadGameRouteFx")((packageId: string, newGame
  */
 export const Route = createFileRoute("/desktop/action/load-game/$packageId")({
 	params: {
-		parse: ({ packageId }) => ({
-			packageId: Result.getOrThrowWith(
-				decodeRouteIdFn(packageId),
-				(message) => new Error(message),
-			),
-		}),
-		stringify: ({ packageId }) => ({
-			packageId: encodeRouteIdFn(packageId),
-		}),
+		parse: PackageRouteParamsSchema.decode,
+		stringify: PackageRouteParamsSchema.encode,
 	},
-	validateSearch: z.object({
-		newGame: z.boolean().optional(),
-	}),
+	validateSearch: GameEntrySearchSchema,
 	loaderDeps: ({ search }) => search,
 	beforeLoad: ({ context, params, search }) => {
-		const resource = context.rendererRuntime.runSync(
-			GameEngineResourceFx.pipe(Effect.flatMap((service) => service.currentFx)),
-		);
+		const resource = context.rendererRuntime.runSync(readCurrentGameForEntryFx);
 		if (resource === null) return;
-		resource.assertUsableFn();
 		if (resource.game.directory.packageId === params.packageId) return;
 		throw redirect({
 			to: "/desktop/game/$packageId/action/leave",

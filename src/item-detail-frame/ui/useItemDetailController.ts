@@ -58,7 +58,7 @@ export const useItemDetailController = ({
 			controller,
 		],
 	);
-	const readMenuPhaseFn = gameMenu?.readPhaseFn;
+	const isMenuBlockedFn = gameMenu?.isInteractionBlockedFn;
 	const subscribeMenuFn = gameMenu?.subscribeFn;
 	const isCurrentFn = useCallback(
 		() => owner.active,
@@ -67,10 +67,11 @@ export const useItemDetailController = ({
 		],
 	);
 	const canOpenFn = useCallback(
-		() => owner.active && (readMenuPhaseFn === undefined || readMenuPhaseFn() === "closed"),
+		() => owner.active && !game.presentation.isRetiredFn() && !(isMenuBlockedFn?.() ?? false),
 		[
 			owner,
-			readMenuPhaseFn,
+			isMenuBlockedFn,
+			game.presentation,
 		],
 	);
 	useLayoutEffect(() => {
@@ -132,11 +133,11 @@ export const useItemDetailController = ({
 	const [closeResult, closeFn] = useAtom(closeAtom);
 	RendererRuntime.runSync(readSettledAsyncResultErrorFx(closeResult));
 	useLayoutEffect(() => {
-		if (subscribeMenuFn === undefined || readMenuPhaseFn === undefined) return;
+		if (subscribeMenuFn === undefined || isMenuBlockedFn === undefined) return;
 		const preemptFn = () => {
 			if (
 				!owner.active ||
-				readMenuPhaseFn() === "closed" ||
+				!isMenuBlockedFn() ||
 				controller.getSnapshotFn().phase === "closed"
 			)
 				return;
@@ -150,7 +151,7 @@ export const useItemDetailController = ({
 	}, [
 		controller,
 		owner,
-		readMenuPhaseFn,
+		isMenuBlockedFn,
 		subscribeMenuFn,
 		closeFn,
 	]);

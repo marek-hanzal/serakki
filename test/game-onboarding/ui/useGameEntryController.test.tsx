@@ -1,5 +1,7 @@
 // @vitest-environment jsdom
-import { Deferred, Effect, Exit, type Scope } from "effect";
+import { Effect, Exit, Scope } from "effect";
+import { createRouteLeaseFx } from "~/application-shell/fx/createRouteLeaseFx";
+import type { RouteLease } from "~/application-shell/type/RouteLease";
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
@@ -18,6 +20,7 @@ vi.mock("~/game-onboarding/fx/prepareGameEntryFx", () => ({
 }));
 vi.mock("~/application-runtime/service/RendererRuntime", () => ({
 	RendererRuntime: {
+		runSync: Effect.runSync,
 		runPromiseExit: (
 			effect: Effect.Effect<unknown, unknown, GameOnboardingPreferences>,
 			options?: Effect.RunOptions,
@@ -121,20 +124,30 @@ const controllerFn = () => {
 	return latest;
 };
 const noReturnFn = async () => {};
-const renderFn = (
+const scopes: Scope.Closeable[] = [];
+const leases = new Map<string, RouteLease<GameEntry>>();
+const renderFn = async (
 	packageId: string,
 	onEnterFn: () => Promise<void>,
 	onReturnFn: () => Promise<void> = noReturnFn,
-) =>
-	act(async () =>
+) => {
+	const scope = Effect.runSync(Scope.make());
+	scopes.push(scope);
+	const lease = await Effect.runPromise(
+		createRouteLeaseFx(probes.prepareFx(packageId)).pipe(Scope.provide(scope)),
+	);
+	leases.set(packageId, lease);
+	await act(async () =>
 		root.render(
 			<Probe
-				packageId={packageId}
+				key={packageId}
+				entryLease={lease}
 				onEnterFn={onEnterFn}
 				onReturnFn={onReturnFn}
 			/>,
 		),
 	);
+};
 const readyFn = () => {
 	const state = controllerFn().state;
 	if (state.kind !== "ready") throw new Error("Expected prepared welcome.");
@@ -150,6 +163,8 @@ beforeEach(() => {
 });
 afterEach(async () => {
 	await act(async () => root.unmount());
+	for (const scope of scopes.splice(0)) await Effect.runPromise(Scope.close(scope, Exit.void));
+	leases.clear();
 	if (originalStartViewTransition === undefined)
 		Reflect.deleteProperty(document, "startViewTransition");
 	else Object.defineProperty(document, "startViewTransition", originalStartViewTransition);
@@ -246,68 +261,28 @@ it("completes the last practice page before entering a pack without an authored 
 	await renderFn("pack", enterFn);
 	expect(readyFn().page).toBe(0);
 	expect(enterFn).toHaveBeenCalledOnce();
-	probes.seen = true;
-	await act(async () => root.render(null));
-	await renderFn("pack", enterFn);
-	expect(enterFn).toHaveBeenCalledTimes(2);
-	expect(controllerFn().state.kind).toBe("loading");
-	expect(probes.markSeenFn).not.toHaveBeenCalled();
 });
 
-it.each([
-	"success",
-	"failure",
-] as const)(
-	"retires pending preparation and ignores its late %s after package replacement",
-	async (outcome) => {
-		const preparation = Deferred.makeUnsafe<GameEntry, unknown>();
-		const releasedFn = vi.fn();
-		const transition = outcome === "success" ? holdFirstTransitionFn() : undefined;
-		const consoleError = vi.spyOn(console, "error").mockImplementation(() => {});
-		probes.prepareFx.mockImplementationOnce(() =>
-			Effect.gen(function* () {
-				yield* Effect.addFinalizer(() => Effect.sync(releasedFn));
-				return yield* Effect.uninterruptible(Deferred.await(preparation));
-			}),
-		);
-		const oldEnterFn = vi.fn(async () => {});
-		const currentEnterFn = vi.fn(async () => {});
-		try {
-			await renderFn("old", oldEnterFn);
-			expect(controllerFn().state.kind).toBe("loading");
-			if (transition !== undefined) {
-				await act(async () => {
-					Effect.runSync(Deferred.succeed(preparation, entryFn(true)));
-				});
-				expect(controllerFn().state.kind).toBe("loading");
-			}
-			if (outcome === "failure") await act(async () => root.render(null));
-			await renderFn("current", currentEnterFn);
-			const successor = readyFn();
-			expect(releasedFn).toHaveBeenCalledTimes(transition === undefined ? 0 : 1);
-			await act(async () => {
-				if (transition !== undefined) {
-					expect(transition.skippedFn).toHaveBeenCalledOnce();
-					await transition.updateFn();
-					transition.finishFn();
-				} else
-					Effect.runSync(
-						Deferred.done(
-							preparation,
-							Exit.fail(new Error("Retired preparation failed.")),
-						),
-					);
-			});
-			expect(releasedFn).toHaveBeenCalledOnce();
-			expect(readyFn()).toBe(successor);
-			expect(oldEnterFn).not.toHaveBeenCalled();
-			expect(currentEnterFn).not.toHaveBeenCalled();
-			expect(probes.markSeenFn).not.toHaveBeenCalled();
-		} finally {
-			consoleError.mockRestore();
-		}
-	},
-);
+it("replaces the exact lease and rejects a delayed page transition from its retired owner", async () => {
+	await renderFn("pack", async () => {});
+	const transition = holdFirstTransitionFn();
+	const retired = controllerFn();
+	await act(async () => retired.nextFn());
+	probes.seen = true;
+	const enterFn = vi.fn(async () => {});
+	await renderFn("pack", enterFn);
+	const successor = readyFn();
+	expect(successor.page).toBe("letter");
+	expect(transition.skippedFn).toHaveBeenCalledOnce();
+	await act(async () => {
+		await transition.updateFn();
+		transition.finishFn();
+		retired.nextFn();
+		retired.returnFn();
+	});
+	expect(readyFn()).toBe(successor);
+	expect(enterFn).not.toHaveBeenCalled();
+});
 
 it("rejects retired ready callbacks instead of admitting their old pack through a successor", async () => {
 	probes.seen = true;

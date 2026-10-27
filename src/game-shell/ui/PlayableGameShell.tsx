@@ -1,5 +1,6 @@
-import { type PropsWithChildren, type ReactNode } from "react";
-import { match } from "ts-pattern";
+import { LoaderCircle } from "lucide-react";
+import type { PropsWithChildren, ReactNode } from "react";
+import { useGamePresentationRetirement } from "~/game-shell/ui/useGamePresentationRetirement";
 import { useGameEngine } from "~/game-presentation/ui/useGameEngine";
 import { GameMenuProvider } from "~/game-menu/ui/GameMenuProvider";
 import { useGameMenuControl } from "~/game-menu/ui/useGameMenuControl";
@@ -73,17 +74,29 @@ const GameShellLayers = ({
 	readonly routePresentation: GameShellRoutePresentation;
 }>) => {
 	const gameMenu = useGameMenuControl();
-	const retiringScene = match(gameMenu.activeAction)
-		.with("load", "hard-reset", "main-menu", "save-and-exit", () => true)
-		.otherwise(() => false);
+	const {
+		sourceRef,
+		stillRef,
+		retired: retiringScene,
+		showStill,
+	} = useGamePresentationRetirement({
+		presentation: game.presentation,
+	});
 	return (
 		<div
+			ref={sourceRef}
 			className="contents"
 			data-ui="GameShellLayers"
 			data-ui-cursor-scope={
 				gameMenu.phase === "closed" && gameMenu.activeAction !== null ? "wait" : undefined
 			}
 		>
+			<div
+				ref={stillRef}
+				className="pointer-events-none absolute inset-0 z-10"
+				data-ui="RetiredBoardStill"
+				hidden={!showStill}
+			/>
 			{!retiringScene && (
 				<ItemDetailProvider
 					game={game}
@@ -98,6 +111,9 @@ const GameShellLayers = ({
 				</ItemDetailProvider>
 			)}
 			{menu}
+			{retiringScene && gameMenu.phase === "closed" ? (
+				<LoaderCircle className="pointer-events-none absolute right-8 bottom-8 z-[90] size-6 animate-spin text-accent" />
+			) : null}
 		</div>
 	);
 };
