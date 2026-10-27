@@ -18,7 +18,7 @@ export const ItemLineBackdrop = ({
 	readonly playCue: boolean;
 }) => (
 	<div
-		className="group/line-backdrop pointer-events-none absolute inset-y-0 left-1/2 -z-10 w-[42%] -translate-x-1/2 opacity-25 transition-opacity duration-300 ease-out data-[ui-color-available=true]:opacity-45 data-[ui-idle=false]:opacity-45 group-hover/production-row:data-[ui-color-available=true]:opacity-55 group-hover/production-row:data-[ui-rule-disabled=false]:data-[ui-idle=false]:opacity-55 [mask-image:radial-gradient(ellipse_at_center,black_20%,transparent_72%)]"
+		className="group/line-backdrop pointer-events-none absolute inset-y-0 right-0 -z-10 w-[42%] opacity-60 transition-opacity duration-300 ease-out data-[ui-color-available=true]:opacity-80 data-[ui-idle=false]:opacity-80 group-hover/production-row:opacity-80 group-hover/production-row:data-[ui-color-available=true]:opacity-100 group-hover/production-row:data-[ui-idle=false]:opacity-100 [mask-image:radial-gradient(ellipse_at_center,black_20%,transparent_72%)]"
 		{...readDataUiFn({
 			dataUi: "ItemLineBackdrop",
 			state: {
@@ -29,7 +29,7 @@ export const ItemLineBackdrop = ({
 		})}
 	>
 		<ItemArtwork
-			className="size-full transition-[filter] duration-300 ease-out group-data-[ui-idle=true]/line-backdrop:grayscale group-data-[ui-rule-disabled=true]/line-backdrop:grayscale group-data-[ui-idle=true]/line-backdrop:group-data-[ui-color-available=true]/line-backdrop:grayscale-[0.35] group-hover/production-row:group-data-[ui-idle=true]/line-backdrop:group-data-[ui-color-available=true]/line-backdrop:grayscale-0"
+			className="size-full transition-[filter] duration-300 ease-out group-data-[ui-idle=true]/line-backdrop:grayscale group-data-[ui-rule-disabled=true]/line-backdrop:grayscale group-data-[ui-idle=true]/line-backdrop:group-data-[ui-color-available=true]/line-backdrop:grayscale-0"
 			imageClassName="object-cover"
 			sourceUrl={sourceUrl}
 			colorFraction={progress}
