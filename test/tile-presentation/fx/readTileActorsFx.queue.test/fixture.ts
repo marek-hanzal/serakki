@@ -8,6 +8,12 @@ import { readTileActorsFx } from "~/tile-presentation/fx/readTileActorsFx";
 
 export const queueConfig = prepareGameConfigFn(
 	GameConfigSchema.parse({
+		atmospheres: [
+			{
+				uid: "atmosphere:default",
+				title: "Default",
+			},
+		],
 		cursors: {},
 		meta: {
 			id: "queue-actors",

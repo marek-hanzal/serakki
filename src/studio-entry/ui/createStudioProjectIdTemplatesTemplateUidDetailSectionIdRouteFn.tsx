@@ -28,6 +28,7 @@ export const createStudioProjectIdTemplatesTemplateUidDetailSectionIdRouteFn = (
 				[
 					"general",
 					"board",
+					"atmosphere",
 					"delete",
 				].includes(params.sectionId)
 			)

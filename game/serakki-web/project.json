@@ -53,7 +53,8 @@
 					}
 				],
 				"uid": "campfire-demo",
-				"title": "home-01"
+				"title": "home-01",
+				"atmosphereUid": "4d0394f0-5399-4b93-9a0a-a1e69aa2f10d"
 			},
 			{
 				"width": 4,
@@ -96,7 +97,8 @@
 					}
 				],
 				"uid": "healing-demo",
-				"title": "line"
+				"title": "line",
+				"atmosphereUid": "4d0394f0-5399-4b93-9a0a-a1e69aa2f10d"
 			},
 			{
 				"width": 4,
@@ -124,7 +126,8 @@
 					}
 				],
 				"uid": "9b3713a1-26ae-4c35-87dd-ba2d3e5e85f3",
-				"title": "home-02"
+				"title": "home-02",
+				"atmosphereUid": "4d0394f0-5399-4b93-9a0a-a1e69aa2f10d"
 			},
 			{
 				"width": 8,
@@ -177,7 +180,8 @@
 					}
 				],
 				"uid": "gameplay-playground",
-				"title": "Ghost Inn Workshop"
+				"title": "Ghost Inn Workshop",
+				"atmosphereUid": "4d0394f0-5399-4b93-9a0a-a1e69aa2f10d"
 			},
 			{
 				"width": 8,
@@ -205,7 +209,8 @@
 					}
 				],
 				"uid": "y6343qj3uogoyw7kv2ll45j8",
-				"title": "Ghost Inn Woodland"
+				"title": "Ghost Inn Woodland",
+				"atmosphereUid": "4d0394f0-5399-4b93-9a0a-a1e69aa2f10d"
 			},
 			{
 				"width": 8,
@@ -238,7 +243,8 @@
 					}
 				],
 				"uid": "ng1z600etliyugp5d98dfioq",
-				"title": "Ghost Inn Guestrooms"
+				"title": "Ghost Inn Guestrooms",
+				"atmosphereUid": "4d0394f0-5399-4b93-9a0a-a1e69aa2f10d"
 			},
 			{
 				"width": 6,
@@ -306,7 +312,8 @@
 					}
 				],
 				"uid": "jachymov-opening",
-				"title": "gameplay"
+				"title": "gameplay",
+				"atmosphereUid": "4d0394f0-5399-4b93-9a0a-a1e69aa2f10d"
 			},
 			{
 				"width": 6,
@@ -389,7 +396,8 @@
 					}
 				],
 				"uid": "kzn0o06qrz6x45zgldgxxthl",
-				"title": "The name that travelled the world"
+				"title": "The name that travelled the world",
+				"atmosphereUid": "4d0394f0-5399-4b93-9a0a-a1e69aa2f10d"
 			}
 		],
 		"start": {
@@ -5079,7 +5087,13 @@
 				"maxQueueSize": 1,
 				"lines": []
 			}
-		}
+		},
+		"atmospheres": [
+			{
+				"uid": "4d0394f0-5399-4b93-9a0a-a1e69aa2f10d",
+				"title": "Default"
+			}
+		]
 	},
 	"resources": [
 		{

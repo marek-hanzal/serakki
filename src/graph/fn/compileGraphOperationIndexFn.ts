@@ -79,6 +79,7 @@ const participantsFn = (facts: GraphFacts): readonly GraphOperationParticipant[]
 				"merge-target-spend",
 				"inventory-template",
 				"template-item",
+				"template-atmosphere",
 				"start-template",
 				"start-space",
 				() => undefined,

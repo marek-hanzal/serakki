@@ -507,10 +507,17 @@ const config = {
 	resources: {
 		hero: "camp-art",
 	},
+	atmospheres: [
+		{
+			uid: "atmosphere:default",
+			title: "Default",
+		},
+	],
 	cursors: {},
 	items,
 	templates: [
 		{
+			atmosphereUid: "atmosphere:default",
 			uid: "axe-example" as const,
 			title: "Axe and log",
 			width: 7,
@@ -529,6 +536,7 @@ const config = {
 			],
 		},
 		{
+			atmosphereUid: "atmosphere:default",
 			uid: "fire-example" as const,
 			title: "Spark and fire",
 			width: 7,
@@ -547,6 +555,7 @@ const config = {
 			],
 		},
 		{
+			atmosphereUid: "atmosphere:default",
 			uid: "puppy-example" as const,
 			title: "Puppy exploring",
 			width: 7,
@@ -560,6 +569,7 @@ const config = {
 			],
 		},
 		{
+			atmosphereUid: "atmosphere:default",
 			uid: "puppy-play-example" as const,
 			title: "Puppy and pillow",
 			width: 7,
@@ -578,6 +588,7 @@ const config = {
 			],
 		},
 		{
+			atmosphereUid: "atmosphere:default",
 			uid: "production-example" as const,
 			title: "Camp",
 			width: 13,
@@ -601,6 +612,7 @@ const config = {
 			],
 		},
 		{
+			atmosphereUid: "atmosphere:default",
 			uid: TutorialPortal.campTemplateUid,
 			title: "By the campfire",
 			width: 7,
@@ -619,6 +631,7 @@ const config = {
 			],
 		},
 		{
+			atmosphereUid: "atmosphere:default",
 			uid: TutorialPortal.woodlandTemplateUid,
 			title: "Forest clearing",
 			width: 7,

@@ -18,6 +18,7 @@ describe("validateStartStateFx", () => {
 			...startTestConfig,
 			templates: [
 				{
+					atmosphereUid: "atmosphere:default",
 					uid: "invalid",
 					title: "Invalid",
 					width: 2,

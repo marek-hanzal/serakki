@@ -145,6 +145,12 @@ const simpleItem = (id: string) =>
 
 /** One canonical parse owns every compact authored fixture builder above. */
 export const craftCompletionConfig = GameConfigSchema.parse({
+	atmospheres: [
+		{
+			uid: "atmosphere:default",
+			title: "Default",
+		},
+	],
 	cursors: {},
 	items: {
 		"craft:ordered-outcome": craftItem({

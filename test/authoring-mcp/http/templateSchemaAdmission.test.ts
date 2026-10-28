@@ -35,6 +35,7 @@ const openProjectFn = async () => {
 	};
 	config.templates = [
 		{
+			atmosphereUid: "atmosphere:default",
 			uid: "initial",
 			title: "Initial",
 			width: 2,
@@ -129,6 +130,7 @@ it("rejects invalid Template creation before publication", async () => {
 		const before = await readFn();
 		const input = {
 			revision: before.revision,
+			atmosphereUid: "atmosphere:default",
 			title: `Created ${index}`,
 			...scenario.fields,
 		};

@@ -18,6 +18,7 @@ describe("startFx", () => {
 			...startTestConfig,
 			templates: [
 				{
+					atmosphereUid: "atmosphere:default",
 					uid: "logs",
 					title: "Logs",
 					width: 2,
@@ -142,6 +143,7 @@ describe("startFx", () => {
 			...startTestConfig,
 			templates: [
 				{
+					atmosphereUid: "atmosphere:default",
 					uid: "missing",
 					title: "Missing",
 					width: 2,

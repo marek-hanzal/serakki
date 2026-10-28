@@ -171,6 +171,7 @@ export const mutateTemplateFx = Effect.fn("mutateTemplateFx")(function* ({
 				Effect.succeed({
 					uid,
 					title: input.title,
+					atmosphereUid: input.atmosphereUid,
 					width: input.width ?? project.config.meta.board.width,
 					height: input.height ?? project.config.meta.board.height,
 					board: input.board,

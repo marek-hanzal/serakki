@@ -34,6 +34,7 @@ import {
 } from "~test/project-authoring/support/studioTestPayload";
 
 export const template: TemplateSchema.Type = {
+	atmosphereUid: "atmosphere:default",
 	uid: "template",
 	title: "Template",
 	width: 3,
@@ -268,7 +269,7 @@ export const mountFormFn = async ({
 				);
 			});
 		},
-		sectionFn: async (sectionId: "general" | "board") => {
+		sectionFn: async (sectionId: "general" | "board" | "atmosphere") => {
 			const creating = router.state.matches.some((match) => match.routeId === newTemplate.id);
 			await act(async () =>
 				router.navigate({

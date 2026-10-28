@@ -32,7 +32,7 @@ describe("compileGameSourcesFx", () => {
 		);
 	});
 
-	it("reports missing template item references at their exact authored path", async () => {
+	it("reports missing template item and Atmosphere references at their exact authored paths", async () => {
 		const root = createRootSource();
 		const result = await compile({
 			...root,
@@ -40,6 +40,7 @@ describe("compileGameSourcesFx", () => {
 				...root.value,
 				templates: [
 					{
+						atmosphereUid: "atmosphere:missing",
 						uid: "template",
 						title: "Template",
 						width: 2,
@@ -67,6 +68,19 @@ describe("compileGameSourcesFx", () => {
 					"itemUid",
 				],
 				referenceId: "missing",
+			}),
+		);
+		expect(result.diagnostics).toContainEqual(
+			expect.objectContaining({
+				code: DiagnosticCodeEnumSchema.enum.ConfigMissingReference,
+				source: root.path,
+				path: [
+					"templates",
+					0,
+					"atmosphereUid",
+				],
+				reference: "atmosphere",
+				referenceId: "atmosphere:missing",
 			}),
 		);
 	});
@@ -107,6 +121,7 @@ describe("compileGameSourcesFx", () => {
 					{
 						uid: "template",
 						title: "Template",
+						atmosphereUid: "atmosphere:default",
 						width: 2,
 						height: 2,
 						board,

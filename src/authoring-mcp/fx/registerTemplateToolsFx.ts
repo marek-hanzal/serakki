@@ -1,7 +1,6 @@
 import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
 import { createCatalogInputSchemaFx } from "~/authoring-mcp/fx/createCatalogInputSchemaFx";
 import { StudioToolAnnotations } from "~/authoring-mcp/constant/StudioToolAnnotations";
-import type { CallToolResult, McpServer } from "@modelcontextprotocol/server";
 import { Effect } from "effect";
 import { z } from "zod";
 import type { TemplateSchema } from "~/board-template/schema/TemplateSchema";
@@ -9,7 +8,7 @@ import { IdSchema } from "~/game-value/schema/IdSchema";
 import { NonNegativeIntegerSchema } from "~/game-value/schema/NonNegativeIntegerSchema";
 import { createFuzzySearchFn } from "~/fuzzy-search/fn/createFuzzySearchFn";
 
-import type { ProjectRepository } from "~/project-authoring/service/ProjectRepository";
+import type { StudioMcpConfigTools } from "~/authoring-mcp/type/StudioMcpConfigTools";
 import { readTemplateDeleteBlockersFn } from "~/template-authoring/fn/readTemplateDeleteBlockersFn";
 import { CreateTemplateInputSchema } from "~/authoring-mcp/schema/CreateTemplateInputSchema";
 import { EditTemplateInputSchema } from "~/authoring-mcp/schema/EditTemplateInputSchema";
@@ -183,6 +182,7 @@ const readDetailTextFx = Effect.fn("readTemplateDetailTextFx")(function* (
 		`Project: ${project.config.meta.title} [${project.projectId}]`,
 		`Revision: ${project.revision}`,
 		`Board: ${template.width} × ${template.height}; items: ${template.board.length}`,
+		`Atmosphere: ${project.config.atmospheres.find((entry) => entry.uid === template.atmosphereUid)?.title ?? "Missing atmosphere"} [${template.atmosphereUid}]`,
 		...readBoardTextFn(template, project),
 		`Deletion blockers: ${blockers.length}`,
 		...blockers.map((entry) => `- ${entry.path.join(".")}: ${entry.message}`),
@@ -197,19 +197,7 @@ export const registerTemplateToolsFx = Effect.fn("registerTemplateToolsFx")(func
 	repository,
 	notifyProjectChangedFn,
 	runToolFn,
-}: {
-	readonly server: McpServer;
-	readonly readProjectFx: () => Effect.Effect<
-		ProjectPayloadSchema.Type,
-		unknown,
-		ProjectRepository
-	>;
-	readonly repository: ProjectRepository.Service;
-	readonly notifyProjectChangedFn: (projectId: string) => void;
-	readonly runToolFn: (
-		effect: Effect.Effect<string, unknown, ProjectRepository>,
-	) => Promise<CallToolResult>;
-}) {
+}: StudioMcpConfigTools) {
 	const runMutationFx = (change: mutateTemplateFx.Change) =>
 		readProjectFx().pipe(
 			Effect.flatMap((project) =>
@@ -264,7 +252,7 @@ export const registerTemplateToolsFx = Effect.fn("registerTemplateToolsFx")(func
 		"create_template",
 		{
 			annotations: StudioToolAnnotations.guardedCreate,
-			description: `Create a Template with generated UID at current revision. Omitted dimensions use fallback; omitted board is empty. Input schema: ${JSON.stringify(yield* resolveSchemaIdFx(CreateTemplateInputSchema))}.`,
+			description: `Create a Template with generated UID and required atmosphereUid from atmosphere_collection at current revision. Omitted dimensions use fallback; omitted board is empty. Input schema: ${JSON.stringify(yield* resolveSchemaIdFx(CreateTemplateInputSchema))}.`,
 			inputSchema: yield* createCatalogInputSchemaFx(JsonToolInputSchema),
 		},
 		async ({ input }) =>

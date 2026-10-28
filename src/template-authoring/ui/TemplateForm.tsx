@@ -1,3 +1,5 @@
+import { match } from "ts-pattern";
+import { TemplateAtmosphereSection } from "~/atmosphere-authoring/ui/TemplateAtmosphereSection";
 import { useStudioEntry } from "~/studio-entry/ui/useStudioEntry";
 import { StudioDraftUnavailableNotice } from "~/authoring-session/ui/StudioDraftUnavailableNotice";
 import { TemplateSectionBar } from "~/template-authoring/ui/TemplateSectionBar";
@@ -94,76 +96,94 @@ export const TemplateForm = ({ template, section }: TemplateFormProps) => {
 				data-ui="TemplateForm"
 			>
 				<div className="grid min-w-0 gap-6">
-					{section === "general" ? (
-						<StudioFormCard>
-							<StudioTextControl
-								name="title"
-								label="Title"
-								value={value.title}
-								error={fieldErrorFn("title")}
-								onChangeFn={(title) => {
-									touchFieldFn("title");
-									setValueFn({
-										...value,
-										title,
-									});
-								}}
-							/>
-							<div className="grid grid-cols-2 gap-4">
-								<StudioNumberControl
-									label="Width"
-									value={value.width}
-									min={1}
-									max={SizeSchema.shape.width.maxValue ?? undefined}
-									error={fieldErrorFn("width")}
-									onChangeFn={(width) => {
-										touchFieldFn("width");
+					{match(section)
+						.with("general", () => (
+							<StudioFormCard>
+								<StudioTextControl
+									name="title"
+									label="Title"
+									value={value.title}
+									error={fieldErrorFn("title")}
+									onChangeFn={(title) => {
+										touchFieldFn("title");
 										setValueFn({
 											...value,
-											width,
+											title,
 										});
 									}}
 								/>
-								<StudioNumberControl
-									label="Height"
-									value={value.height}
-									min={1}
-									max={SizeSchema.shape.height.maxValue ?? undefined}
-									error={fieldErrorFn("height")}
-									onChangeFn={(height) => {
-										touchFieldFn("height");
+								<div className="grid grid-cols-2 gap-4">
+									<StudioNumberControl
+										label="Width"
+										value={value.width}
+										min={1}
+										max={SizeSchema.shape.width.maxValue ?? undefined}
+										error={fieldErrorFn("width")}
+										onChangeFn={(width) => {
+											touchFieldFn("width");
+											setValueFn({
+												...value,
+												width,
+											});
+										}}
+									/>
+									<StudioNumberControl
+										label="Height"
+										value={value.height}
+										min={1}
+										max={SizeSchema.shape.height.maxValue ?? undefined}
+										error={fieldErrorFn("height")}
+										onChangeFn={(height) => {
+											touchFieldFn("height");
+											setValueFn({
+												...value,
+												height,
+											});
+										}}
+									/>
+								</div>
+							</StudioFormCard>
+						))
+						.with("atmosphere", () => (
+							<StudioFormCard>
+								<TemplateAtmosphereSection
+									atmosphereUid={value.atmosphereUid}
+									error={fieldErrorFn("atmosphereUid")}
+									onChangeFn={(atmosphereUid) => {
+										touchFieldFn("atmosphereUid");
 										setValueFn({
 											...value,
-											height,
+											atmosphereUid,
 										});
 									}}
 								/>
-							</div>
-						</StudioFormCard>
-					) : (
-						<>
-							{fieldErrorFn("board") === undefined ? null : (
-								<p className="text-danger">{fieldErrorFn("board")}</p>
-							)}
-							{dimensions === undefined ? null : (
-								<BoardGrid
-									mode="edit"
-									cells={value.board}
-									width={dimensions.width}
-									height={dimensions.height}
-									onCellsChangeFn={(board) => {
-										touchFieldFn("board");
-										setValueFn({
-											...value,
-											board: [
-												...board,
-											],
-										});
-									}}
-								/>
-							)}
-						</>
-					)}
+							</StudioFormCard>
+						))
+						.with("board", () => (
+							<>
+								{fieldErrorFn("board") === undefined ? null : (
+									<p className="text-danger">{fieldErrorFn("board")}</p>
+								)}
+								{dimensions === undefined ? null : (
+									<BoardGrid
+										mode="edit"
+										cells={value.board}
+										width={dimensions.width}
+										height={dimensions.height}
+										onCellsChangeFn={(board) => {
+											touchFieldFn("board");
+											setValueFn({
+												...value,
+												board: [
+													...board,
+												],
+											});
+										}}
+									/>
+								)}
+							</>
+						))
+						.exhaustive()}
 				</div>
 			</div>
 		</StudioFormSectionPage>

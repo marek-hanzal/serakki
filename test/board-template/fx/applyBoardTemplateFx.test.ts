@@ -59,6 +59,7 @@ it("rejects missing templates and failed replacement items without clearing the 
 		templates: [
 			...startTestConfig.templates!,
 			{
+				atmosphereUid: "atmosphere:default",
 				uid: "broken",
 				title: "Broken",
 				width: 2,

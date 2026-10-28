@@ -1,5 +1,6 @@
 import {
 	Boxes,
+	CloudSun,
 	PanelsTopLeft,
 	AudioLines,
 	FolderCog,
@@ -63,6 +64,14 @@ export const StudioWorkspaceRoutes = [
 		matchTo: "./templates",
 		shortcut: "Mod+Shift+T",
 		to: "./templates",
+	},
+	{
+		id: "atmospheres",
+		icon: CloudSun,
+		label: "Atmospheres",
+		matchTo: "./atmospheres",
+		shortcut: "Mod+Shift+H",
+		to: "./atmospheres",
 	},
 	{
 		id: "music",

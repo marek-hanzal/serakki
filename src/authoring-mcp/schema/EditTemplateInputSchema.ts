@@ -10,6 +10,7 @@ export const EditTemplateInputSchema = z
 		templateUid: IdSchema,
 		patch: TemplateLayoutSchema.safeExtend({
 			title: TemplateSchema.shape.title.optional(),
+			atmosphereUid: TemplateSchema.shape.atmosphereUid.optional(),
 			width: TemplateSchema.shape.width.optional(),
 			height: TemplateSchema.shape.height.optional(),
 			board: TemplateSchema.shape.board

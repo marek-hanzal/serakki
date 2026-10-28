@@ -33,6 +33,15 @@ export const compileGraphFactsFn = (config: GameConfig): GraphFacts => {
 			template,
 		]),
 	);
+	const atmospheres = new Map(
+		config.atmospheres.map((entry, index) => [
+			entry.uid,
+			{
+				entry,
+				index,
+			},
+		]),
+	);
 	const operations: GraphOperation[] = [];
 	const operationSources = new Map<string, Source>();
 	const operationFn = (operation: GraphOperation) => {
@@ -108,6 +117,21 @@ export const compileGraphFactsFn = (config: GameConfig): GraphFacts => {
 					...base,
 					title: template?.title ?? key,
 					missing: template === undefined,
+				};
+			})
+			.with("atmosphere", () => {
+				const atmosphere = atmospheres.get(key);
+				return {
+					...base,
+					title: atmosphere?.entry.title ?? key,
+					missing: atmosphere === undefined,
+					source:
+						atmosphere === undefined
+							? source
+							: [
+									"atmospheres",
+									atmosphere.index,
+								],
 				};
 			})
 			.with("space", () => {
@@ -664,6 +688,11 @@ export const compileGraphFactsFn = (config: GameConfig): GraphFacts => {
 			"templates",
 			index,
 		]);
+	for (const [index, atmosphere] of config.atmospheres.entries())
+		nodeFn("atmosphere", atmosphere.uid, [
+			"atmospheres",
+			index,
+		]);
 	for (const uid of Object.keys(config.music?.playlists ?? {}).sort())
 		nodeFn("playlist", `named:${uid}`, [
 			"music",
@@ -685,6 +714,17 @@ export const compileGraphFactsFn = (config: GameConfig): GraphFacts => {
 		compileItemScheduleFactsFn(item, owner, base);
 	}
 	for (const [index, template] of (config.templates ?? []).entries()) {
+		const atmosphereSource = [
+			"templates",
+			index,
+			"atmosphereUid",
+		];
+		edgeFn(
+			`template:${template.uid}`,
+			nodeFn("atmosphere", template.atmosphereUid, atmosphereSource),
+			"template-atmosphere",
+			atmosphereSource,
+		);
 		for (const [cellIndex, cell] of template.board.entries()) {
 			const source = [
 				"templates",

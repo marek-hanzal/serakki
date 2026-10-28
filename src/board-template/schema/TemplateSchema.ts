@@ -9,6 +9,7 @@ import { TemplateLayoutSchema } from "./TemplateLayoutSchema";
 export const TemplateSchema = TemplateLayoutSchema.safeExtend({
 	uid: IdSchema.describe("The immutable identity of this board template."),
 	title: TitleSchema,
+	atmosphereUid: IdSchema.describe("The Atmosphere used whenever this Template is active."),
 	...SizeSchema.shape,
 	board: TemplateLayoutSchema.shape.board.unwrap(),
 }).meta({

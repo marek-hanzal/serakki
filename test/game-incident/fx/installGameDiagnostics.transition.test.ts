@@ -34,6 +34,7 @@ const createDiagnosticSessionFn = async (
 			...startTestConfig,
 			templates: [
 				{
+					atmosphereUid: "atmosphere:default",
 					uid: "start",
 					title: "Start",
 					width: 10,

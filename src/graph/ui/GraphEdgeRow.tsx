@@ -32,6 +32,7 @@ const KindLabels = {
 	"playlist-outcome": "Playlist command",
 	"inventory-template": "Inventory template",
 	"template-item": "Template placement",
+	"template-atmosphere": "Template atmosphere",
 	"start-template": "Starting template",
 	"start-space": "Starting space",
 } as const satisfies Record<GraphEdge["kind"], string>;

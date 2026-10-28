@@ -79,6 +79,12 @@ export const createMergeTestConfig = ({
 	targetTerminationOutcome?: OutcomeTableSchema.Type;
 }) =>
 	GameConfigSchema.parse({
+		atmospheres: [
+			{
+				uid: "atmosphere:default",
+				title: "Default",
+			},
+		],
 		cursors: {},
 		resources: {
 			hero: "hero",

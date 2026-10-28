@@ -73,6 +73,12 @@ export const createConfigFn = ({
 	readonly durationMs?: number;
 } = {}) =>
 	GameConfigSchema.parse({
+		atmospheres: [
+			{
+				uid: "atmosphere:default",
+				title: "Default",
+			},
+		],
 		cursors: {},
 		resources: {
 			hero: "hero",
@@ -87,6 +93,7 @@ export const createConfigFn = ({
 		},
 		templates: [
 			{
+				atmosphereUid: "atmosphere:default",
 				uid: "initial",
 				title: "Initial",
 				width: 4,

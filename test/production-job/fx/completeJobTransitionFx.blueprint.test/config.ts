@@ -145,6 +145,12 @@ const blueprintOutput = (
 	]);
 
 export const blueprintConfig = GameConfigSchema.parse({
+	atmospheres: [
+		{
+			uid: "atmosphere:default",
+			title: "Default",
+		},
+	],
 	cursors: {},
 	resources: {
 		hero: "hero",

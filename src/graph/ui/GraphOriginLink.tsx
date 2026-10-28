@@ -147,14 +147,14 @@ export const GraphOriginLink = ({
 			</ButtonLink>
 		);
 	}
-	if (edge.kind === "template-item") {
+	if (edge.kind === "template-item" || edge.kind === "template-atmosphere") {
 		const template = project.config.templates?.find(
 			(entry) => `template:${entry.uid}` === edge.from,
 		);
 		if (template === undefined) return null;
 		return (
 			<ButtonLink
-				data-action={`open template ${template.uid} board`}
+				data-action={`open template ${template.uid} ${edge.kind === "template-atmosphere" ? "atmosphere" : "board"}`}
 				from={studioEntry}
 				className={className}
 				data-ui="StudioGraphOriginLink"
@@ -162,11 +162,12 @@ export const GraphOriginLink = ({
 				params={{
 					projectId: project.projectId,
 					templateUid: template.uid,
-					sectionId: "board",
+					sectionId: edge.kind === "template-atmosphere" ? "atmosphere" : "board",
 				}}
 			>
 				<span>
-					{template.title} › Board
+					{template.title} ›{" "}
+					{edge.kind === "template-atmosphere" ? "Atmosphere" : "Board"}
 					{annotations.position === undefined
 						? ""
 						: ` · (${annotations.position.x}, ${annotations.position.y})`}

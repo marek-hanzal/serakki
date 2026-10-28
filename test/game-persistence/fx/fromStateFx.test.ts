@@ -15,6 +15,12 @@ import { advanceRuntimeStepFx } from "~/game-tick/fx/advanceRuntimeStepFx";
 import { readGameTimeFn } from "~/game-time/fn/readGameTimeFn";
 
 const config = GameConfigSchema.parse({
+	atmospheres: [
+		{
+			uid: "atmosphere:default",
+			title: "Default",
+		},
+	],
 	cursors: {},
 	resources: {
 		hero: "hero",
@@ -296,6 +302,7 @@ it("round-trips the active template identity independently of startup mappings a
 		...config,
 		templates: [
 			{
+				atmosphereUid: "atmosphere:default",
 				uid: "start",
 				title: "Start",
 				width: 1,
@@ -303,6 +310,7 @@ it("round-trips the active template identity independently of startup mappings a
 				board: [],
 			},
 			{
+				atmosphereUid: "atmosphere:default",
 				uid: "active",
 				title: "Active",
 				width: 4,

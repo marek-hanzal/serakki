@@ -125,6 +125,7 @@ export const createRootSource = ({
 	items = {},
 	templates = [
 		{
+			atmosphereUid: "atmosphere:default",
 			uid: "initial",
 			title: "Initial",
 			width: 3,
@@ -151,6 +152,12 @@ export const createRootSource = ({
 	GameSourceFileSchema.parse({
 		path,
 		value: {
+			atmospheres: [
+				{
+					uid: "atmosphere:default",
+					title: "Default",
+				},
+			],
 			cursors: {},
 			$schema: "schema.json",
 			resources: {

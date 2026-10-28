@@ -59,6 +59,7 @@ export const useTemplateFormController = ({
 				Effect.flatMap(RuntimeIdentityFx, (identityFx) => identityFx),
 			),
 			title: "",
+			atmosphereUid: "",
 			...project.config.meta.board,
 			board: [],
 		},

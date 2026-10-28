@@ -32,6 +32,12 @@ const existsWhen = (itemId: string) => {
 };
 
 export const lineRunTestConfig = GameConfigSchema.parse({
+	atmospheres: [
+		{
+			uid: "atmosphere:default",
+			title: "Default",
+		},
+	],
 	cursors: {},
 	resources: {
 		hero: "hero",

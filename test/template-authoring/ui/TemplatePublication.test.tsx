@@ -10,6 +10,7 @@ import { StudioDraftConflictDialog } from "~/authoring-session/ui/StudioDraftCon
 import type { StudioFormSectionPage } from "~/studio-control/ui/StudioFormSectionPage";
 import type { StudioTextControl } from "~/studio-control/ui/StudioTextControl";
 import type { StudioNumberControl } from "~/studio-control/ui/StudioNumberControl";
+import type { AtmosphereSelector } from "~/atmosphere-authoring/ui/AtmosphereSelector";
 import type { BoardGrid } from "~/board-authoring/ui/BoardGrid";
 
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
@@ -20,6 +21,7 @@ const controls = vi.hoisted(() => {
 	const state: {
 		page?: ComponentProps<typeof StudioFormSectionPage>;
 		title?: ComponentProps<typeof StudioTextControl>;
+		atmosphere?: ComponentProps<typeof AtmosphereSelector>;
 		numbers: Map<string, ComponentProps<typeof StudioNumberControl>>;
 		board?: ComponentProps<typeof BoardGrid>;
 	} = {
@@ -52,6 +54,12 @@ vi.mock("~/studio-control/ui/StudioNumberControl", () => ({
 		return null;
 	},
 }));
+vi.mock("~/atmosphere-authoring/ui/AtmosphereSelector", () => ({
+	AtmosphereSelector: (props: ComponentProps<typeof AtmosphereSelector>) => {
+		controls.atmosphere = props;
+		return null;
+	},
+}));
 vi.mock("~/board-authoring/ui/BoardGrid", () => ({
 	BoardGrid: (props: ComponentProps<typeof BoardGrid>) => {
 		controls.board = props;
@@ -64,6 +72,7 @@ let fixture: Awaited<ReturnType<typeof mountFormFn>> | undefined;
 beforeEach(() => {
 	controls.page = undefined;
 	controls.title = undefined;
+	controls.atmosphere = undefined;
 	controls.board = undefined;
 	controls.numbers.clear();
 });
@@ -85,6 +94,8 @@ const editDraftFn = async () => {
 	await editTitleFn("Local title");
 	await act(async () => controls.numbers.get("Width")?.onChangeFn(4));
 	await act(async () => controls.numbers.get("Height")?.onChangeFn(3));
+	await fixture.sectionFn("atmosphere");
+	await act(async () => controls.atmosphere?.onChangeFn("atmosphere:default"));
 	await fixture.sectionFn("board");
 	const board = controls.board;
 	if (board?.mode !== "edit") throw new Error("Missing editable Board.");

@@ -61,6 +61,7 @@ it("edits the live template and time without changing the saved project or gamep
 			templates: [
 				...failedCreationProject.config.templates!,
 				{
+					atmosphereUid: "atmosphere:default",
 					uid: "partial",
 					title: "Partial layout",
 					width: 3,

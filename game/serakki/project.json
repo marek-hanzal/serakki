@@ -135,7 +135,8 @@
 					}
 				],
 				"uid": "blnlysibqlvgocdqibrsovdf",
-				"title": "Homeland"
+				"title": "Homeland",
+				"atmosphereUid": "ec36a0f3-4200-444b-bc82-5ddefdf4bbb5"
 			},
 			{
 				"width": 14,
@@ -303,7 +304,8 @@
 					}
 				],
 				"uid": "kuuffstuxxozvrnsunxgqxtt",
-				"title": "The End"
+				"title": "The End",
+				"atmosphereUid": "ec36a0f3-4200-444b-bc82-5ddefdf4bbb5"
 			},
 			{
 				"width": 17,
@@ -316,7 +318,8 @@
 					}
 				],
 				"uid": "3e7226b5-4205-4a57-87e3-5cd875a27c88",
-				"title": "Farmland"
+				"title": "Farmland",
+				"atmosphereUid": "ec36a0f3-4200-444b-bc82-5ddefdf4bbb5"
 			},
 			{
 				"width": 7,
@@ -384,7 +387,8 @@
 					}
 				],
 				"uid": "f0444ea2-cb2e-448b-be55-13bb7f1e785d",
-				"title": "Kaboom"
+				"title": "Kaboom",
+				"atmosphereUid": "ec36a0f3-4200-444b-bc82-5ddefdf4bbb5"
 			},
 			{
 				"width": 5,
@@ -412,7 +416,8 @@
 					}
 				],
 				"uid": "81547067-9b24-4b8a-b0b5-e23f8de6e8d4",
-				"title": "Tutorial - 01"
+				"title": "Tutorial - 01",
+				"atmosphereUid": "ec36a0f3-4200-444b-bc82-5ddefdf4bbb5"
 			},
 			{
 				"width": 9,
@@ -440,7 +445,8 @@
 					}
 				],
 				"uid": "6e70bb8a-f266-4e30-9887-f1adadfd8ee8",
-				"title": "Tutorial - 02"
+				"title": "Tutorial - 02",
+				"atmosphereUid": "ec36a0f3-4200-444b-bc82-5ddefdf4bbb5"
 			},
 			{
 				"width": 13,
@@ -678,7 +684,8 @@
 					}
 				],
 				"uid": "e1nzdhk3y4717scq0la99lo6",
-				"title": "Website — Village Workshop"
+				"title": "Website — Village Workshop",
+				"atmosphereUid": "ec36a0f3-4200-444b-bc82-5ddefdf4bbb5"
 			}
 		],
 		"start": {
@@ -79839,7 +79846,13 @@
 					}
 				]
 			}
-		}
+		},
+		"atmospheres": [
+			{
+				"uid": "ec36a0f3-4200-444b-bc82-5ddefdf4bbb5",
+				"title": "Default"
+			}
+		]
 	},
 	"resources": [
 		{

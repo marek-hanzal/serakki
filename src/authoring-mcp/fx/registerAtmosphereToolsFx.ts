@@ -1,0 +1,249 @@
+import { Effect } from "effect";
+import { z } from "zod";
+import { AtmosphereSchema } from "~/atmosphere/schema/AtmosphereSchema";
+import { StudioToolAnnotations } from "~/authoring-mcp/constant/StudioToolAnnotations";
+import { commitProjectConfigFx } from "~/authoring-mcp/fx/commitProjectConfigFx";
+import { createCatalogInputSchemaFx } from "~/authoring-mcp/fx/createCatalogInputSchemaFx";
+import { createFuzzySearchFn } from "~/fuzzy-search/fn/createFuzzySearchFn";
+import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
+import { IdSchema } from "~/game-value/schema/IdSchema";
+import { NonNegativeIntegerSchema } from "~/game-value/schema/NonNegativeIntegerSchema";
+import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
+import type { StudioMcpConfigTools } from "~/authoring-mcp/type/StudioMcpConfigTools";
+import { RuntimeIdentityFx } from "~/runtime-identity/context/RuntimeIdentityFx";
+
+const AtmosphereCollectionInputSchema = z
+	.object({
+		query: z.string().optional(),
+		page: z.number().int().min(1).default(1),
+		limit: z.number().int().min(1).max(100).default(25),
+	})
+	.strict()
+	.meta({
+		id: "urn:serakki:schema:mcp:atmosphere-collection-input",
+	});
+const AtmosphereReadInputSchema = z
+	.object({
+		atmosphereUid: IdSchema,
+		format: z.enum([
+			"text",
+			"json",
+		]),
+	})
+	.strict()
+	.meta({
+		id: "urn:serakki:schema:mcp:atmosphere-read-input",
+	});
+const CreateAtmosphereInputSchema = z
+	.object({
+		revision: NonNegativeIntegerSchema,
+		title: AtmosphereSchema.shape.title,
+	})
+	.strict()
+	.meta({
+		id: "urn:serakki:schema:mcp:create-atmosphere-input",
+	});
+const EditAtmosphereInputSchema = CreateAtmosphereInputSchema.extend({
+	atmosphereUid: IdSchema,
+}).meta({
+	id: "urn:serakki:schema:mcp:edit-atmosphere-input",
+});
+const DeleteAtmosphereInputSchema = z
+	.object({
+		revision: NonNegativeIntegerSchema,
+		atmosphereUid: IdSchema,
+	})
+	.strict()
+	.meta({
+		id: "urn:serakki:schema:mcp:delete-atmosphere-input",
+	});
+
+const readAtmosphereFx = Effect.fn("readMcpAtmosphereFx")(function* (
+	project: ProjectPayloadSchema.Type,
+	uid: string,
+) {
+	const atmosphere = project.config.atmospheres.find((entry) => entry.uid === uid);
+	if (atmosphere === undefined)
+		return yield* Effect.fail(
+			new Error(
+				`Atmosphere ${uid} does not exist. Read atmosphere_collection for available UIDs.`,
+			),
+		);
+	return atmosphere;
+});
+
+/** Revision-guarded definition authoring; Template references remain repository-owned. */
+export const registerAtmosphereToolsFx = Effect.fn("registerAtmosphereToolsFx")(function* ({
+	server,
+	readProjectFx,
+	repository,
+	notifyProjectChangedFn,
+	runToolFn,
+}: StudioMcpConfigTools) {
+	const writeFx = Effect.fnUntraced(function* (
+		project: ProjectPayloadSchema.Type,
+		revision: number,
+		atmospheres: AtmosphereSchema.Type[],
+		uid: string,
+	) {
+		const commit = yield* commitProjectConfigFx({
+			config: {
+				...serializeGameConfigFn(project.config),
+				atmospheres,
+			},
+			notifyProjectChangedFn,
+			project,
+			repository,
+			revision,
+		});
+		return `Atmosphere UID: ${uid}\nRevision: ${commit.revision}`;
+	});
+	server.registerTool(
+		"atmosphere_collection",
+		{
+			annotations: StudioToolAnnotations.readOnly,
+			description:
+				"Find reusable Atmosphere UIDs, names and the current revision. Definitions currently contain only identity and title; Templates reference them through atmosphereUid.",
+			inputSchema: yield* createCatalogInputSchemaFx(AtmosphereCollectionInputSchema),
+		},
+		async (input) =>
+			runToolFn(
+				readProjectFx().pipe(
+					Effect.map((project) => {
+						const matches = createFuzzySearchFn({
+							candidates: project.config.atmospheres.map((entry) => ({
+								terms: [
+									entry.uid,
+									entry.title,
+								],
+								value: entry,
+							})),
+						})(input.query ?? "");
+						const entries = matches.slice(
+							(input.page - 1) * input.limit,
+							input.page * input.limit,
+						);
+						return [
+							`Revision: ${project.revision}`,
+							`Atmospheres: ${project.config.atmospheres.length}; matched: ${matches.length}; page: ${input.page}; returned: ${entries.length}`,
+							...entries.map((entry) => `- ${entry.title} [${entry.uid}]`),
+							...(input.page * input.limit < matches.length
+								? [
+										`Next page: ${input.page + 1}`,
+									]
+								: []),
+						].join("\n");
+					}),
+				),
+			),
+	);
+	server.registerTool(
+		"atmosphere_read",
+		{
+			annotations: StudioToolAnnotations.readOnly,
+			description:
+				"Read one Atmosphere and revision. Text lists Templates using it; json returns {revision,atmosphere}.",
+			inputSchema: yield* createCatalogInputSchemaFx(AtmosphereReadInputSchema),
+		},
+		async ({ atmosphereUid, format }) =>
+			runToolFn(
+				Effect.gen(function* () {
+					const project = yield* readProjectFx();
+					const atmosphere = yield* readAtmosphereFx(project, atmosphereUid);
+					if (format === "json")
+						return JSON.stringify({
+							revision: project.revision,
+							atmosphere,
+						});
+					const templates = (project.config.templates ?? []).filter(
+						(entry) => entry.atmosphereUid === atmosphereUid,
+					);
+					return [
+						`Atmosphere: ${atmosphere.title} [${atmosphere.uid}]`,
+						`Revision: ${project.revision}`,
+						`Templates using this atmosphere: ${templates.length}`,
+						...templates.map((entry) => `- ${entry.title} [${entry.uid}]`),
+					].join("\n");
+				}),
+			),
+	);
+	server.registerTool(
+		"create_atmosphere",
+		{
+			annotations: StudioToolAnnotations.guardedCreate,
+			description:
+				"Create a named reusable Atmosphere with a generated immutable UID at the current revision. No graphical settings exist yet.",
+			inputSchema: yield* createCatalogInputSchemaFx(CreateAtmosphereInputSchema),
+		},
+		async ({ revision, title }) =>
+			runToolFn(
+				Effect.gen(function* () {
+					const project = yield* readProjectFx();
+					const uid = yield* yield* RuntimeIdentityFx;
+					return yield* writeFx(
+						project,
+						revision,
+						[
+							...project.config.atmospheres,
+							{
+								uid,
+								title,
+							},
+						],
+						uid,
+					);
+				}),
+			),
+	);
+	server.registerTool(
+		"edit_atmosphere",
+		{
+			annotations: StudioToolAnnotations.guardedReplace,
+			description:
+				"Rename an Atmosphere at the current revision. UID and all Template assignments stay unchanged.",
+			inputSchema: yield* createCatalogInputSchemaFx(EditAtmosphereInputSchema),
+		},
+		async ({ revision, atmosphereUid, title }) =>
+			runToolFn(
+				Effect.gen(function* () {
+					const project = yield* readProjectFx();
+					yield* readAtmosphereFx(project, atmosphereUid);
+					return yield* writeFx(
+						project,
+						revision,
+						project.config.atmospheres.map((entry) =>
+							entry.uid === atmosphereUid
+								? {
+										...entry,
+										title,
+									}
+								: entry,
+						),
+						atmosphereUid,
+					);
+				}),
+			),
+	);
+	server.registerTool(
+		"delete_atmosphere",
+		{
+			annotations: StudioToolAnnotations.guardedReplace,
+			description:
+				"Delete an unreferenced Atmosphere at the current revision. Template assignments block deletion; no cascade or automatic reassignment.",
+			inputSchema: yield* createCatalogInputSchemaFx(DeleteAtmosphereInputSchema),
+		},
+		async ({ revision, atmosphereUid }) =>
+			runToolFn(
+				Effect.gen(function* () {
+					const project = yield* readProjectFx();
+					yield* readAtmosphereFx(project, atmosphereUid);
+					return yield* writeFx(
+						project,
+						revision,
+						project.config.atmospheres.filter((entry) => entry.uid !== atmosphereUid),
+						atmosphereUid,
+					);
+				}),
+			),
+	);
+}, Effect.uninterruptible);

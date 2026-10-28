@@ -15,6 +15,7 @@ const config = {
 	templates: [
 		...startTestConfig.templates!,
 		{
+			atmosphereUid: "atmosphere:default",
 			uid: "next",
 			title: "Next",
 			width: 2,

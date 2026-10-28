@@ -22,6 +22,7 @@ describe("writeGameProjectJsonSchemaFx", () => {
 				strict: false,
 			}).compile(schema);
 			const template = {
+				atmosphereUid: "atmosphere:default",
 				uid: "initial",
 				title: "Initial",
 				width: 64,
@@ -38,6 +39,12 @@ describe("writeGameProjectJsonSchemaFx", () => {
 					minor: 0,
 				},
 				config: {
+					atmospheres: [
+						{
+							uid: "atmosphere:default",
+							title: "Default",
+						},
+					],
 					cursors: {},
 					items: {},
 					meta: {

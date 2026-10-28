@@ -31,6 +31,12 @@ const when = [
 	},
 ];
 const config = GameConfigSchema.parse({
+	atmospheres: [
+		{
+			uid: "atmosphere:default",
+			title: "Default",
+		},
+	],
 	cursors: {},
 	resources: {
 		hero: "hero",
@@ -45,6 +51,7 @@ const config = GameConfigSchema.parse({
 	},
 	templates: [
 		{
+			atmosphereUid: "atmosphere:default",
 			uid: "start",
 			title: "Start",
 			width: 2,

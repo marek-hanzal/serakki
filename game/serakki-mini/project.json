@@ -310,7 +310,8 @@
 					}
 				],
 				"uid": "1ddb68e4-065e-4d57-8430-41505811798c",
-				"title": "Serakki Mini"
+				"title": "Serakki Mini",
+				"atmosphereUid": "ad973f37-916b-441e-bf71-f31035e34223"
 			},
 			{
 				"width": 15,
@@ -493,7 +494,8 @@
 					}
 				],
 				"uid": "ocorn4h6vnhdzj601ydz39h8",
-				"title": "Homeland"
+				"title": "Homeland",
+				"atmosphereUid": "ad973f37-916b-441e-bf71-f31035e34223"
 			},
 			{
 				"width": 7,
@@ -626,7 +628,8 @@
 					}
 				],
 				"uid": "eea4ji6oldrvsey05chdy148",
-				"title": "Tess's Colour Galleries — Arrival"
+				"title": "Tess's Colour Galleries — Arrival",
+				"atmosphereUid": "ad973f37-916b-441e-bf71-f31035e34223"
 			},
 			{
 				"width": 11,
@@ -834,7 +837,8 @@
 					}
 				],
 				"uid": "r86jygt85vi8cgtx9wwq1fnp",
-				"title": "Tess's Colour Galleries — Pigments"
+				"title": "Tess's Colour Galleries — Pigments",
+				"atmosphereUid": "ad973f37-916b-441e-bf71-f31035e34223"
 			},
 			{
 				"width": 11,
@@ -1102,7 +1106,8 @@
 					}
 				],
 				"uid": "f9myjv2l7gs3e8u7bzdp7yfq",
-				"title": "Tess's Colour Galleries — Pigment Workshop"
+				"title": "Tess's Colour Galleries — Pigment Workshop",
+				"atmosphereUid": "ad973f37-916b-441e-bf71-f31035e34223"
 			},
 			{
 				"width": 11,
@@ -1340,7 +1345,8 @@
 					}
 				],
 				"uid": "p2fpw4cel3xoz1cny63rzq6t",
-				"title": "Haunted Castle — Vestibule"
+				"title": "Haunted Castle — Vestibule",
+				"atmosphereUid": "ad973f37-916b-441e-bf71-f31035e34223"
 			},
 			{
 				"width": 9,
@@ -1533,7 +1539,8 @@
 					}
 				],
 				"uid": "a7fehnu101zvy5j5cq9qkk8f",
-				"title": "Haunted Castle — Royal Nursery"
+				"title": "Haunted Castle — Royal Nursery",
+				"atmosphereUid": "ad973f37-916b-441e-bf71-f31035e34223"
 			},
 			{
 				"width": 11,
@@ -1746,7 +1753,8 @@
 					}
 				],
 				"uid": "dop64hyuc7m0p78aokn60rg4",
-				"title": "The Little Western Observatory — Lens Workshop"
+				"title": "The Little Western Observatory — Lens Workshop",
+				"atmosphereUid": "ad973f37-916b-441e-bf71-f31035e34223"
 			},
 			{
 				"width": 9,
@@ -1894,7 +1902,8 @@
 					}
 				],
 				"uid": "rdq9mjf7q8n5a2c5s78w1lvi",
-				"title": "The Little Western Observatory — Mirror Archive"
+				"title": "The Little Western Observatory — Mirror Archive",
+				"atmosphereUid": "ad973f37-916b-441e-bf71-f31035e34223"
 			},
 			{
 				"width": 9,
@@ -2037,7 +2046,8 @@
 					}
 				],
 				"uid": "rn7q1m49x8rf8z8gvpr32ugf",
-				"title": "The Courtyard Cistern — Inlet"
+				"title": "The Courtyard Cistern — Inlet",
+				"atmosphereUid": "ad973f37-916b-441e-bf71-f31035e34223"
 			},
 			{
 				"width": 11,
@@ -2180,7 +2190,8 @@
 					}
 				],
 				"uid": "d40j8hycdsiyontbqenr6haz",
-				"title": "The Courtyard Cistern — Jar Sump"
+				"title": "The Courtyard Cistern — Jar Sump",
+				"atmosphereUid": "ad973f37-916b-441e-bf71-f31035e34223"
 			},
 			{
 				"width": 12,
@@ -2438,7 +2449,8 @@
 					}
 				],
 				"uid": "rlmb8qiq3rpox8aglz2vkx89",
-				"title": "Shrine Root Antechamber"
+				"title": "Shrine Root Antechamber",
+				"atmosphereUid": "ad973f37-916b-441e-bf71-f31035e34223"
 			},
 			{
 				"width": 11,
@@ -2676,7 +2688,8 @@
 					}
 				],
 				"uid": "aaiw8nqguzmimhmskdhcouco",
-				"title": "Shrine Ritual Garden"
+				"title": "Shrine Ritual Garden",
+				"atmosphereUid": "ad973f37-916b-441e-bf71-f31035e34223"
 			},
 			{
 				"width": 10,
@@ -2864,7 +2877,8 @@
 					}
 				],
 				"uid": "sc1k9y691eg8m9ivgu8kjx5v",
-				"title": "Shrine Heart Chamber"
+				"title": "Shrine Heart Chamber",
+				"atmosphereUid": "ad973f37-916b-441e-bf71-f31035e34223"
 			},
 			{
 				"width": 13,
@@ -3022,7 +3036,8 @@
 					}
 				],
 				"uid": "wfm15xzzaca7cafliozhb5ue",
-				"title": "Forgotten Library — Reading Hall"
+				"title": "Forgotten Library — Reading Hall",
+				"atmosphereUid": "ad973f37-916b-441e-bf71-f31035e34223"
 			},
 			{
 				"width": 13,
@@ -3175,7 +3190,8 @@
 					}
 				],
 				"uid": "b5svse536a9ltyz74wqo3wig",
-				"title": "Forgotten Library — Binding Workroom"
+				"title": "Forgotten Library — Binding Workroom",
+				"atmosphereUid": "ad973f37-916b-441e-bf71-f31035e34223"
 			},
 			{
 				"width": 9,
@@ -3308,7 +3324,8 @@
 					}
 				],
 				"uid": "xyaz1myv0nnjb64df59entsy",
-				"title": "Abandoned Mine — Pithead"
+				"title": "Abandoned Mine — Pithead",
+				"atmosphereUid": "ad973f37-916b-441e-bf71-f31035e34223"
 			},
 			{
 				"width": 10,
@@ -3451,7 +3468,8 @@
 					}
 				],
 				"uid": "jjh3ldv6bcwu5chp36lkee8c",
-				"title": "Abandoned Mine — Fossil Gallery"
+				"title": "Abandoned Mine — Fossil Gallery",
+				"atmosphereUid": "ad973f37-916b-441e-bf71-f31035e34223"
 			},
 			{
 				"width": 9,
@@ -3604,7 +3622,8 @@
 					}
 				],
 				"uid": "d9de1t0x98u12ggrguh32ooc",
-				"title": "Underworld — Pumpkin Waiting Room"
+				"title": "Underworld — Pumpkin Waiting Room",
+				"atmosphereUid": "ad973f37-916b-441e-bf71-f31035e34223"
 			},
 			{
 				"width": 8,
@@ -3697,7 +3716,8 @@
 					}
 				],
 				"uid": "bvseyllzwz16qmiq5sol9nak",
-				"title": "Underworld — Souvenir Lounge"
+				"title": "Underworld — Souvenir Lounge",
+				"atmosphereUid": "ad973f37-916b-441e-bf71-f31035e34223"
 			},
 			{
 				"width": 7,
@@ -3730,7 +3750,8 @@
 					}
 				],
 				"uid": "v1dkyp2kgsp1wzcsczw9q770",
-				"title": "Backpack Inventory"
+				"title": "Backpack Inventory",
+				"atmosphereUid": "ad973f37-916b-441e-bf71-f31035e34223"
 			},
 			{
 				"width": 9,
@@ -3888,7 +3909,8 @@
 					}
 				],
 				"uid": "l3y9r2cky10eu8ghgt321fr9",
-				"title": "Ending — A Place by the Fire"
+				"title": "Ending — A Place by the Fire",
+				"atmosphereUid": "ad973f37-916b-441e-bf71-f31035e34223"
 			},
 			{
 				"width": 11,
@@ -4056,7 +4078,8 @@
 					}
 				],
 				"uid": "j5xzxdbejcqhmuplh51ooh7q",
-				"title": "Abandoned Mine — Survey Chamber"
+				"title": "Abandoned Mine — Survey Chamber",
+				"atmosphereUid": "ad973f37-916b-441e-bf71-f31035e34223"
 			},
 			{
 				"width": 11,
@@ -4224,7 +4247,8 @@
 					}
 				],
 				"uid": "de7a775b6r5o488x0elitkug",
-				"title": "Abandoned Mine — Sooty Survey Chamber"
+				"title": "Abandoned Mine — Sooty Survey Chamber",
+				"atmosphereUid": "ad973f37-916b-441e-bf71-f31035e34223"
 			},
 			{
 				"width": 11,
@@ -4317,7 +4341,8 @@
 					}
 				],
 				"uid": "uea5g8c965ndeh8lthed0h1q",
-				"title": "Test — Homeward Bridge"
+				"title": "Test — Homeward Bridge",
+				"atmosphereUid": "ad973f37-916b-441e-bf71-f31035e34223"
 			},
 			{
 				"width": 13,
@@ -4465,7 +4490,8 @@
 					}
 				],
 				"uid": "pn2zqgq5ed92zh8cui44f6w1",
-				"title": "Forgotten Library — Clock Archive"
+				"title": "Forgotten Library — Clock Archive",
+				"atmosphereUid": "ad973f37-916b-441e-bf71-f31035e34223"
 			}
 		],
 		"translations": {
@@ -120006,7 +120032,13 @@
 				"maxQueueSize": 1,
 				"lines": []
 			}
-		}
+		},
+		"atmospheres": [
+			{
+				"uid": "ad973f37-916b-441e-bf71-f31035e34223",
+				"title": "Default"
+			}
+		]
 	},
 	"resources": [
 		{

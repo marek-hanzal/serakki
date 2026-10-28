@@ -58,6 +58,12 @@ const definitionFn = (id: string) => ({
 });
 export const configFn = (outcome: OutcomeTableSchema.Type, width = 3) =>
 	GameConfigSchema.parse({
+		atmospheres: [
+			{
+				uid: "atmosphere:default",
+				title: "Default",
+			},
+		],
 		cursors: {},
 		resources: {
 			hero: "hero",

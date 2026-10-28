@@ -204,6 +204,7 @@ it("keeps shared templates, receiver transport and disconnected spaces distinct"
 	);
 	project.config.templates = [
 		{
+			atmosphereUid: "atmosphere:default",
 			uid: "first",
 			title: "First",
 			width: 2,
@@ -217,6 +218,7 @@ it("keeps shared templates, receiver transport and disconnected spaces distinct"
 			],
 		},
 		{
+			atmosphereUid: "atmosphere:default",
 			uid: "second",
 			title: "Second",
 			width: 2,
@@ -230,6 +232,7 @@ it("keeps shared templates, receiver transport and disconnected spaces distinct"
 			],
 		},
 		{
+			atmosphereUid: "atmosphere:default",
 			uid: "isolated",
 			title: "Isolated",
 			width: 2,

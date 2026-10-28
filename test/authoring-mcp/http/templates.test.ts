@@ -44,7 +44,7 @@ const textFn = (result: { content: unknown }) => {
 	return text;
 };
 
-it("authors one template through HTTP without replacing other templates or start assignments", async () => {
+it("authors a reusable atmosphere and template through HTTP without replacing peers or start assignments", async () => {
 	const source = structuredClone(studioTestPayload.config);
 	source.items.stone = {
 		...source.items.water!,
@@ -52,16 +52,37 @@ it("authors one template through HTTP without replacing other templates or start
 		title: "Stone",
 	};
 	const { client, project, readFn, notifyFn } = await openProjectFn(source);
+	const atmosphereCreated = await client.callTool({
+		name: "create_atmosphere",
+		arguments: {
+			revision: project.revision,
+			title: "MCP outdoors",
+		},
+	});
+	expect(atmosphereCreated.isError, textFn(atmosphereCreated)).not.toBe(true);
+	let saved = (await readFn())!;
+	const atmosphere = saved.config.atmospheres.find((entry) => entry.title === "MCP outdoors")!;
+	const atmosphereEdited = await client.callTool({
+		name: "edit_atmosphere",
+		arguments: {
+			revision: saved.revision,
+			atmosphereUid: atmosphere.uid,
+			title: "Grove atmosphere",
+		},
+	});
+	expect(atmosphereEdited.isError, textFn(atmosphereEdited)).not.toBe(true);
+	saved = (await readFn())!;
 	const input = {
-		revision: project.revision,
+		revision: saved.revision,
 		title: "MCP grove",
+		atmosphereUid: atmosphere.uid,
 	};
 	const created = await client.callTool({
 		name: "create_template",
 		arguments: jsonToolInputFn(input),
 	});
 	expect(created.isError, textFn(created)).not.toBe(true);
-	let saved = (await readFn())!;
+	saved = (await readFn())!;
 	const template = saved.config.templates!.find((entry) => entry.title === input.title)!;
 	expect(textFn(created)).toContain(template.uid);
 	expect(textFn(created)).toContain(`Revision: ${saved.revision}`);
@@ -138,6 +159,13 @@ it("authors one template through HTTP without replacing other templates or start
 	};
 	expect(saved.config).toEqual({
 		...project.config,
+		atmospheres: [
+			...project.config.atmospheres,
+			{
+				...atmosphere,
+				title: "Grove atmosphere",
+			},
+		],
 		templates: [
 			...project.config.templates!,
 			canonical,
@@ -154,6 +182,24 @@ it("authors one template through HTTP without replacing other templates or start
 		revision: saved.revision,
 		template: canonical,
 	});
+	const atmosphereRead = await client.callTool({
+		name: "atmosphere_read",
+		arguments: {
+			atmosphereUid: atmosphere.uid,
+			format: "text",
+		},
+	});
+	expect(textFn(atmosphereRead)).toContain("Grove atmosphere");
+	expect(textFn(atmosphereRead)).toContain(template.uid);
+	const blocked = await client.callTool({
+		name: "delete_atmosphere",
+		arguments: {
+			revision: saved.revision,
+			atmosphereUid: atmosphere.uid,
+		},
+	});
+	expect(blocked.isError).toBe(true);
+	expect(await readFn()).toEqual(saved);
 	const deleted = await client.callTool({
 		name: "delete_template",
 		arguments: {
@@ -162,8 +208,17 @@ it("authors one template through HTTP without replacing other templates or start
 		},
 	});
 	expect(deleted.isError, textFn(deleted)).not.toBe(true);
+	saved = (await readFn())!;
+	const atmosphereDeleted = await client.callTool({
+		name: "delete_atmosphere",
+		arguments: {
+			revision: saved.revision,
+			atmosphereUid: atmosphere.uid,
+		},
+	});
+	expect(atmosphereDeleted.isError, textFn(atmosphereDeleted)).not.toBe(true);
 	expect((await readFn())!.config).toEqual(project.config);
-	expect(notifyFn).toHaveBeenCalledTimes(4);
+	expect(notifyFn).toHaveBeenCalledTimes(7);
 });
 
 it("rejects invalid ordered cell batches and a stale edit without partial publication", async () => {

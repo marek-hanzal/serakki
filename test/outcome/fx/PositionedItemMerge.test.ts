@@ -305,6 +305,7 @@ it("does not resurrect later quantity identities destroyed by a nested Template 
 		...base,
 		templates: [
 			{
+				atmosphereUid: "atmosphere:default",
 				uid: "empty",
 				title: "Empty",
 				width: 4,

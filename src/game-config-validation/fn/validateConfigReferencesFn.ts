@@ -334,6 +334,20 @@ export const validateConfigReferencesFn = ({
 	}
 
 	for (const [templateIndex, template] of (config.templates ?? []).entries()) {
+		if (!config.atmospheres.some(({ uid }) => uid === template.atmosphereUid))
+			diagnostics.push({
+				code: DiagnosticCodeEnumSchema.enum.ConfigMissingReference,
+				severity: DiagnosticSeverityEnumSchema.enum.Error,
+				path: [
+					"templates",
+					templateIndex,
+					"atmosphereUid",
+				],
+				source: provenance.templates,
+				message: `Template ${template.title} references missing Atmosphere ${template.atmosphereUid}.`,
+				reference: DiagnosticRecordEntityEnumSchema.enum.Atmosphere,
+				referenceId: template.atmosphereUid,
+			});
 		for (const [cellIndex, cell] of template.board.entries()) {
 			if (config.itemById.get(cell.itemUid) !== undefined) continue;
 			diagnostics.push({

@@ -77,6 +77,12 @@ const line = (id: string, itemId: string, outputItemId?: string) => ({
 });
 
 const config = GameConfigSchema.parse({
+	atmospheres: [
+		{
+			uid: "atmosphere:default",
+			title: "Default",
+		},
+	],
 	cursors: {},
 	resources: {
 		hero: "hero",

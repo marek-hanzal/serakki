@@ -11,6 +11,7 @@ vi.mock("~/authoring-session/ui/useStudioProject", () => ({
 		config: {
 			templates: [
 				{
+					atmosphereUid: "atmosphere:default",
 					uid: "interior",
 					title: "Interior",
 					width: 2,

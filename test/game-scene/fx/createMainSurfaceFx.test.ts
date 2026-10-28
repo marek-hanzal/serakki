@@ -114,6 +114,12 @@ const palette = {
 };
 
 const config = GameConfigSchema.parse({
+	atmospheres: [
+		{
+			uid: "atmosphere:default",
+			title: "Default",
+		},
+	],
 	cursors: {},
 	resources: {
 		hero: "tile",
@@ -139,6 +145,7 @@ const config = GameConfigSchema.parse({
 	items: {},
 	templates: [
 		{
+			atmosphereUid: "atmosphere:default",
 			uid: "wide",
 			title: "Wide",
 			width: 4,
@@ -146,6 +153,7 @@ const config = GameConfigSchema.parse({
 			board: [],
 		},
 		{
+			atmosphereUid: "atmosphere:default",
 			uid: "small",
 			title: "Small",
 			width: 2,

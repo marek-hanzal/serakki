@@ -9,7 +9,7 @@ import type { TemplateSchema } from "~/board-template/schema/TemplateSchema";
 export namespace useTemplateFormNavigation {
 	export interface Props {
 		readonly template?: TemplateSchema.Type;
-		readonly section: "general" | "board";
+		readonly section: "general" | "board" | "atmosphere";
 	}
 
 	export interface Output {

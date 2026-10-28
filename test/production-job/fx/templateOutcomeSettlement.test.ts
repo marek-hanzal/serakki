@@ -12,6 +12,7 @@ it("commits a production template reset without resurrecting captured reserved m
 	const config = createJobTestConfig();
 	config.templates = [
 		{
+			atmosphereUid: "atmosphere:default",
 			uid: "empty",
 			title: "Empty",
 			width: 2,
@@ -69,6 +70,7 @@ it("does not publish a line spawn erased by the owner's depletion Template", () 
 	const config = createJobTestConfig();
 	config.templates = [
 		{
+			atmosphereUid: "atmosphere:default",
 			uid: "empty",
 			title: "Empty",
 			width: 5,

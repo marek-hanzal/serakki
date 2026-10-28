@@ -124,6 +124,7 @@ it("recognizes an already bound Inventory return without allocating a new room",
 	});
 	config.templates = [
 		{
+			atmosphereUid: "atmosphere:default",
 			uid: "room",
 			title: "Room",
 			width: 2,

@@ -64,6 +64,7 @@ export const createConfigFn = (space: SpaceDestinationSchema.Type = 1, width = 3
 		},
 		templates: [
 			{
+				atmosphereUid: "atmosphere:default",
 				uid: "room",
 				title: "Room",
 				width: 2,
@@ -71,6 +72,7 @@ export const createConfigFn = (space: SpaceDestinationSchema.Type = 1, width = 3
 				board: [],
 			},
 			{
+				atmosphereUid: "atmosphere:default",
 				uid: "initial",
 				title: "Initial",
 				width,

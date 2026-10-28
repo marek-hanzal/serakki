@@ -8,6 +8,7 @@ export const CreateTemplateInputSchema = TemplateLayoutSchema.safeExtend({
 		"Project revision from template_collection or project.",
 	),
 	title: TemplateSchema.shape.title,
+	atmosphereUid: TemplateSchema.shape.atmosphereUid,
 	width: TemplateSchema.shape.width
 		.optional()
 		.describe("Defaults to the project's fallback width."),

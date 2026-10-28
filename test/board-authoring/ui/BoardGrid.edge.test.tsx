@@ -44,6 +44,7 @@ Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
 
 const roots: Array<ReturnType<typeof createRoot>> = [];
 const largeTemplate = TemplateSchema.parse({
+	atmosphereUid: "atmosphere:default",
 	uid: "large-board",
 	title: "Large board",
 	width: 64,

@@ -55,6 +55,7 @@ it("blocks deleting a generated-room template referenced by a Line, merge output
 		},
 		templates: [
 			{
+				atmosphereUid: "atmosphere:default",
 				uid: "interior",
 				title: "Interior",
 				width: 1,

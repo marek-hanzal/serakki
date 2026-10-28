@@ -63,6 +63,7 @@ export const config = GameConfigSchema.parse({
 	},
 	templates: [
 		{
+			atmosphereUid: "atmosphere:default",
 			uid: "room",
 			title: "Room",
 			width: 2,
@@ -76,6 +77,7 @@ export const config = GameConfigSchema.parse({
 			],
 		},
 		{
+			atmosphereUid: "atmosphere:default",
 			uid: "cleared",
 			title: "Cleared",
 			width: 2,

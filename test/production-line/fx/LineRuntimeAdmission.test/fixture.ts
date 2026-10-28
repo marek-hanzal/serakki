@@ -102,6 +102,7 @@ export const createLineRuntimeAdmissionConfigFx = Effect.fn("createLineRuntimeAd
 				},
 				templates: [
 					{
+						atmosphereUid: "atmosphere:default",
 						uid: "initial",
 						title: "Initial",
 						width: 3,

@@ -18,6 +18,12 @@ export const createReserveFixtureFn = (quantity = 3, population = quantity + 2) 
 	});
 	const config = prepareGameConfigFn(
 		GameConfigSchema.parse({
+			atmospheres: [
+				{
+					uid: "atmosphere:default",
+					title: "Default",
+				},
+			],
 			cursors: {},
 			resources: {
 				hero: "hero",

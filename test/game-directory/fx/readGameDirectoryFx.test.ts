@@ -10,6 +10,12 @@ import { readGameDirectoryFx } from "~/game-directory/fx/readGameDirectoryFx";
 import { writeTestGameDirectoryFx } from "~test/game-directory-support/fx/writeTestGameDirectoryFx";
 
 const config = GameConfigSchema.parse({
+	atmospheres: [
+		{
+			uid: "atmosphere:default",
+			title: "Default",
+		},
+	],
 	cursors: {},
 	meta: {
 		id: "fixture",
@@ -24,6 +30,7 @@ const config = GameConfigSchema.parse({
 	},
 	templates: [
 		{
+			atmosphereUid: "atmosphere:default",
 			uid: "initial",
 			title: "Initial",
 			width: 64,

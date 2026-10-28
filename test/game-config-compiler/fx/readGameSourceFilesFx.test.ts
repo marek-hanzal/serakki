@@ -26,6 +26,7 @@ describe("readGameSourceFilesFx", () => {
 				},
 				templates: [
 					{
+						atmosphereUid: "atmosphere:default",
 						uid: "initial",
 						title: "Initial",
 						width: 64,

@@ -66,6 +66,7 @@ it("blocks compiler publication and supplies field-local form errors for Line an
 				},
 				templates: [
 					{
+						atmosphereUid: "atmosphere:default",
 						uid: "target",
 						title: "Target",
 						width: 2,

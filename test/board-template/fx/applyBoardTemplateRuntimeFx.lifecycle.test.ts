@@ -17,6 +17,7 @@ it("replaces one space and its full ownership tree while retaining another space
 		...base,
 		templates: [
 			{
+				atmosphereUid: "atmosphere:default",
 				uid: "replacement",
 				title: "Replacement",
 				width: 2,
@@ -323,6 +324,7 @@ it("discards a self-depleted or departed owner and its active job when replacing
 		...base,
 		templates: [
 			{
+				atmosphereUid: "atmosphere:default",
 				uid: "replacement",
 				title: "Replacement",
 				width: 2,

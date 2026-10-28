@@ -12,6 +12,7 @@ export const createStudioProjectIdTemplatesNewSectionIdRouteFn = (
 				[
 					"general",
 					"board",
+					"atmosphere",
 				].includes(params.sectionId)
 			)
 				return;

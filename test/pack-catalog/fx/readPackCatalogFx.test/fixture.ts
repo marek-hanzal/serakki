@@ -81,6 +81,12 @@ export const packFn = (id: string, title = id) => ({
 	serakki: SerakkiAppVersion,
 	projectRevision: 1,
 	config: GameConfigSchema.parse({
+		atmospheres: [
+			{
+				uid: "atmosphere:default",
+				title: "Default",
+			},
+		],
 		cursors: {},
 		meta: {
 			id,
@@ -96,6 +102,7 @@ export const packFn = (id: string, title = id) => ({
 		},
 		templates: [
 			{
+				atmosphereUid: "atmosphere:default",
 				uid: "initial",
 				title: "Initial",
 				width: 1,

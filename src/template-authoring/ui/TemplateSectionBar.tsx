@@ -12,7 +12,7 @@ import { ShortcutLabel } from "~/ui/ui/ShortcutLabel";
 
 type TemplateSectionBarProps = useTemplateSectionBarController.Props & {
 	readonly actions?: ReactNode;
-	readonly section: "general" | "board" | "delete";
+	readonly section: "general" | "board" | "atmosphere" | "delete";
 };
 
 export const TemplateSectionBar = (props: TemplateSectionBarProps) => {

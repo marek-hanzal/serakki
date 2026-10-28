@@ -10,6 +10,7 @@ it("uses expiry entry ancestry when its owner and buffers did not exist in the a
 	const config = createJobTestConfig();
 	config.templates = [
 		{
+			atmosphereUid: "atmosphere:default",
 			uid: "empty",
 			title: "Empty",
 			width: 2,

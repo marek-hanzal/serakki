@@ -21,6 +21,7 @@ export const GraphEdgeKindSchema = z.enum([
 	"playlist-outcome",
 	"inventory-template",
 	"template-item",
+	"template-atmosphere",
 	"start-template",
 	"start-space",
 ]);

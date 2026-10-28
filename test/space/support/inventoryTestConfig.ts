@@ -23,6 +23,12 @@ const itemFn = (uid: string) => ({
 
 export const inventoryTestConfigFn = () =>
 	GameConfigSchema.parse({
+		atmospheres: [
+			{
+				uid: "atmosphere:default",
+				title: "Default",
+			},
+		],
 		cursors: {},
 		resources: {
 			hero: "hero",
@@ -42,6 +48,7 @@ export const inventoryTestConfigFn = () =>
 		},
 		templates: [
 			{
+				atmosphereUid: "atmosphere:default",
 				uid: "room",
 				title: "Room",
 				width: 2,

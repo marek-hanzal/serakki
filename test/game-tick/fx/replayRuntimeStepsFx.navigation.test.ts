@@ -47,6 +47,12 @@ const line = (uid: string, runtimeMs: number, space: number | "previous") => ({
 });
 const createConfigFn = (destination: number | "previous") =>
 	GameConfigSchema.parse({
+		atmospheres: [
+			{
+				uid: "atmosphere:default",
+				title: "Default",
+			},
+		],
 		cursors: {},
 		resources: {
 			hero: "hero",
@@ -61,6 +67,7 @@ const createConfigFn = (destination: number | "previous") =>
 		},
 		templates: [
 			{
+				atmosphereUid: "atmosphere:default",
 				uid: "start",
 				title: "Start",
 				width: 3,

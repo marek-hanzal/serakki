@@ -52,6 +52,12 @@ const base = (id: string) => ({
 });
 
 const lifecycleConfig = GameConfigSchema.parse({
+	atmospheres: [
+		{
+			uid: "atmosphere:default",
+			title: "Default",
+		},
+	],
 	cursors: {},
 	resources: {
 		hero: "hero",

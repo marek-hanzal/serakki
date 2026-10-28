@@ -39,6 +39,12 @@ const guaranteedOutput = (itemId: string) => [
 
 export const createTemporaryMaterialLifecycleTestConfig = (runtimeMs = 1_000) =>
 	GameConfigSchema.parse({
+		atmospheres: [
+			{
+				uid: "atmosphere:default",
+				title: "Default",
+			},
+		],
 		cursors: {},
 		resources: {
 			hero: "hero",

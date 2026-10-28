@@ -23,6 +23,19 @@ it("retains independent current and assigned Start space provenance", () => {
 				source,
 				role: annotations.role,
 			}));
+	const facts = compileGraphFactsFn(prepareGameConfigFn(config));
+	expect(facts.edges).toContainEqual(
+		expect.objectContaining({
+			from: "template:T",
+			to: `atmosphere:${config.templates![0]!.atmosphereUid}`,
+			kind: "template-atmosphere",
+			source: [
+				"templates",
+				0,
+				"atmosphereUid",
+			],
+		}),
+	);
 	expect(readFn()).toEqual([
 		{
 			to: "space:0",
@@ -250,6 +263,16 @@ it("retains unresolved authoring references and self output without importing ru
 					}),
 				},
 				{
+					templates: [
+						{
+							uid: "T",
+							title: "T",
+							width: 4,
+							height: 2,
+							board: [],
+							atmosphereUid: "missing",
+						},
+					],
 					start: {
 						time: 720,
 						currentSpace: 99,
@@ -265,6 +288,7 @@ it("retains unresolved authoring references and self output without importing ru
 		),
 	);
 	expect(facts.nodes.filter((node) => node.missing).map((node) => node.id)).toEqual([
+		"atmosphere:missing",
 		"item:missing",
 		"template:missing",
 	]);

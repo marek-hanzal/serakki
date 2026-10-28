@@ -16,6 +16,12 @@ export const projectFn = (
 		]),
 	];
 	const config = GameConfigSchema.parse({
+		atmospheres: [
+			{
+				uid: "atmosphere:default",
+				title: "Default",
+			},
+		],
 		cursors: {},
 		meta: {
 			id: "graph",

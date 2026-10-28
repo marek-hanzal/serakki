@@ -2,6 +2,14 @@
 
 Read the current project revision before editing, use focused Item, Line, and Template tools, and use `schema` with `format: "text"` for compact write shapes or `format: "json"` for exact JSON. Use `knowledge_search` to find a workflow, then request its authoring topic excerpts. For Board authoring, find a Template with `template_collection`, inspect its map and free cells with `template_read({ format: "text" })`, edit individual placements with `edit_template_cells`, and assign a starting Template with `set_start_space`. A stale revision requires a fresh read.
 
+## Atmospheres and Template assignment
+
+Hint: atmosphere_collection atmosphere_read create_atmosphere edit_atmosphere delete_atmosphere atmosphereUid Template
+
+Atmospheres are reusable named definitions with immutable UIDs. Use `atmosphere_collection` to discover them, `atmosphere_read({ atmosphereUid, format: "text" })` for their Template uses or `format: "json"` for the complete definition and current revision. `create_atmosphere({ revision, title })`, `edit_atmosphere({ revision, atmosphereUid, title })` and `delete_atmosphere({ revision, atmosphereUid })` use the normal revision guard. Deletion rejects while any Template references the definition. There are no graphical Atmosphere settings yet.
+
+Every Template requires an existing `atmosphereUid`; copy it from Atmosphere discovery when calling `create_template`, or change it through `edit_template.patch.atmosphereUid`. Template replacement selects the replacement Template's Atmosphere reference; there is no separate per-Space assignment or saved Atmosphere state. Boards without an active Template have no Atmosphere. These definitions currently establish authoring references only and do not change rendering.
+
 ## Artwork discovery and import
 
 Hint: artwork_collection artwork_preview artwork_atlas artwork_import rename_artwork transparent alpha resource metadata

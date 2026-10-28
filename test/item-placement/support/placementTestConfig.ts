@@ -21,6 +21,12 @@ const simpleItem = ({ id }: { id: string }) => {
 };
 
 export const placementTestConfig = GameConfigSchema.parse({
+	atmospheres: [
+		{
+			uid: "atmosphere:default",
+			title: "Default",
+		},
+	],
 	cursors: {},
 	resources: {
 		hero: "hero",

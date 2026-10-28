@@ -84,6 +84,7 @@ export const mountFn = async ({
 						templates: blocked
 							? [
 									{
+										atmosphereUid: "atmosphere:default",
 										uid: "seed",
 										title: "Seed",
 										width: 1,

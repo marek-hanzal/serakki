@@ -25,6 +25,12 @@ const base = (uid: string) => ({
 });
 const configFn = (terminalLine: "absent" | "blocked" | "retained") =>
 	GameConfigSchema.parse({
+		atmospheres: [
+			{
+				uid: "atmosphere:default",
+				title: "Default",
+			},
+		],
 		cursors: {},
 		resources: {
 			hero: "hero",
@@ -39,6 +45,7 @@ const configFn = (terminalLine: "absent" | "blocked" | "retained") =>
 		},
 		templates: [
 			{
+				atmosphereUid: "atmosphere:default",
 				uid: "start",
 				title: "Start",
 				width: 1,

@@ -6,6 +6,12 @@ import type { GameLayerFx } from "~test/support/GameLayerFx";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 
 export const configInput = {
+	atmospheres: [
+		{
+			uid: "atmosphere:default",
+			title: "Default",
+		},
+	],
 	cursors: {},
 	resources: {
 		hero: "hero",

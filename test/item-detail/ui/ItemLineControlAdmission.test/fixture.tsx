@@ -72,6 +72,12 @@ export const setup = async ({
 } = {}) => {
 	const config = prepareGameConfigFn(
 		GameConfigSchema.parse({
+			atmospheres: [
+				{
+					uid: "atmosphere:default",
+					title: "Default",
+				},
+			],
 			cursors: {},
 			resources: {
 				hero: "hero",
@@ -100,6 +106,7 @@ export const setup = async ({
 			},
 			templates: [
 				{
+					atmosphereUid: "atmosphere:default",
 					uid: "elsewhere",
 					title: "Elsewhere",
 					width: 4,
@@ -107,6 +114,7 @@ export const setup = async ({
 					board: [],
 				},
 				{
+					atmosphereUid: "atmosphere:default",
 					uid: "initial",
 					title: "Initial",
 					width: 4,

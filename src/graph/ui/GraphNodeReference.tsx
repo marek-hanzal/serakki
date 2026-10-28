@@ -30,14 +30,36 @@ export const GraphNodeReference = ({
 		? id.slice("playlist:named:".length)
 		: undefined;
 	const space = id.startsWith("space:") ? Number(id.slice(6)) : undefined;
+	const atmosphereUid = id.startsWith("atmosphere:") ? id.slice("atmosphere:".length) : undefined;
+	const atmosphere = project.config.atmospheres.find((entry) => entry.uid === atmosphereUid);
 	return match({
 		id,
 		item,
 		template,
 		inventoryTemplateUid,
 		playlistUid,
+		atmosphere,
 		space,
 	})
+		.with(
+			{
+				atmosphere: P.nonNullable,
+			},
+			({ atmosphere }) => (
+				<ButtonLink
+					data-action={`open atmosphere ${atmosphere.uid}`}
+					from={studioEntry}
+					className={className}
+					to="./atmospheres/$atmosphereUid/detail"
+					params={{
+						projectId: project.projectId,
+						atmosphereUid: atmosphere.uid,
+					}}
+				>
+					{atmosphere.title}
+				</ButtonLink>
+			),
+		)
 		.with(
 			{
 				id: "playlist:global",

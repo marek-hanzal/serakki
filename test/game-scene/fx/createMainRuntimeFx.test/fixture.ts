@@ -294,6 +294,12 @@ const unavailable = () => {
 const game = {
 	config: prepareGameConfigFn(
 		GameConfigSchema.parse({
+			atmospheres: [
+				{
+					uid: "atmosphere:default",
+					title: "Default",
+				},
+			],
 			cursors: {},
 			meta: {
 				id: "scene",

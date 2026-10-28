@@ -12,6 +12,12 @@ const line = (id: string, input: InputSchema.Type[]) => ({
 });
 export const createConfig = (amount = 1, inputCount = 1) =>
 	GameConfigSchema.parse({
+		atmospheres: [
+			{
+				uid: "atmosphere:default",
+				title: "Default",
+			},
+		],
 		cursors: {},
 		resources: {
 			hero: "hero",
@@ -26,6 +32,7 @@ export const createConfig = (amount = 1, inputCount = 1) =>
 		},
 		templates: [
 			{
+				atmosphereUid: "atmosphere:default",
 				uid: "start",
 				title: "Start",
 				width: 5,

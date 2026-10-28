@@ -64,6 +64,7 @@ const project = ProjectPayloadSchema.parse({
 		templates: [
 			...(studioTestConfig.templates ?? []),
 			{
+				atmosphereUid: "atmosphere:default",
 				uid: "unused",
 				title: "Unused",
 				width: 2,

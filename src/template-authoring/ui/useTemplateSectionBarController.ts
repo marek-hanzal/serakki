@@ -84,6 +84,11 @@ export const useTemplateSectionBarController = (
 			label: "Board",
 			shortcut: "b",
 		},
+		{
+			value: "atmosphere",
+			label: "Atmosphere",
+			shortcut: "a",
+		},
 		...(destination === "detail"
 			? [
 					{

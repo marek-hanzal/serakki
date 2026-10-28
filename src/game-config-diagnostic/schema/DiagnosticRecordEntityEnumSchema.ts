@@ -5,6 +5,7 @@ export const DiagnosticRecordEntityEnumSchema = z
 	.enum({
 		Item: "item",
 		Template: "template",
+		Atmosphere: "atmosphere",
 		Playlist: "playlist",
 	})
 	.meta({

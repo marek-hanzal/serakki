@@ -277,6 +277,12 @@ beforeEach(() => {
 	vi.clearAllMocks();
 	state.canonical = {
 		config: prepareGameConfigFn({
+			atmospheres: [
+				{
+					uid: "atmosphere:default",
+					title: "Default",
+				},
+			],
 			cursors: {},
 			meta: {
 				id: "studio-test",

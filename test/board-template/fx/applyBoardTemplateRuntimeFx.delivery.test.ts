@@ -15,6 +15,7 @@ it("returns locally admitted deliveries after their transported owner is erased 
 		...inputRuntimeTestConfig,
 		templates: [
 			{
+				atmosphereUid: "atmosphere:default",
 				uid: "empty",
 				title: "Empty",
 				width: 2,

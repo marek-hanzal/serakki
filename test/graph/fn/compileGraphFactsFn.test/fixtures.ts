@@ -58,6 +58,12 @@ export const outputFn = (itemUid: string) => [
 ];
 export const configFn = (items: Record<string, unknown>, extra: Record<string, unknown> = {}) =>
 	GameConfigSchema.parse({
+		atmospheres: [
+			{
+				uid: "atmosphere:default",
+				title: "Default",
+			},
+		],
 		cursors: {},
 		resources: {
 			hero: "hero",
@@ -72,6 +78,7 @@ export const configFn = (items: Record<string, unknown>, extra: Record<string, u
 		},
 		templates: [
 			{
+				atmosphereUid: "atmosphere:default",
 				uid: "T",
 				title: "T",
 				width: 4,
@@ -400,6 +407,7 @@ export const adversarialConfigFn = () => {
 		{
 			templates: [
 				{
+					atmosphereUid: "atmosphere:default",
 					uid: "T",
 					title: "T",
 					width: 4,

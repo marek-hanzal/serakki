@@ -74,6 +74,7 @@ vi.mock("~/application-runtime/service/RendererRuntime", () => ({
 }));
 
 const template: TemplateSchema.Type = {
+	atmosphereUid: "atmosphere:default",
 	uid: "template",
 	title: "Template",
 	width: 3,
@@ -173,6 +174,7 @@ describe("template draft settlement", () => {
 			controller.setValueFn((current) => ({
 				...current,
 				title: " New board ",
+				atmosphereUid: "atmosphere:default",
 				board: [
 					{
 						itemUid: "water",

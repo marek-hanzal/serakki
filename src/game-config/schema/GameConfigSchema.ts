@@ -1,5 +1,6 @@
 import { PackTranslationsSchema } from "~/pack-translation/schema/PackTranslationsSchema";
 import { TemplateSchema } from "~/board-template/schema/TemplateSchema";
+import { AtmosphereSchema } from "~/atmosphere/schema/AtmosphereSchema";
 import { z } from "zod";
 
 import { ItemSchema } from "~/item-definition/schema/ItemSchema";
@@ -38,6 +39,19 @@ export const GameConfigSchema = z
 		cursors: z
 			.partialRecord(CursorSlotEnumSchema, CursorSchema)
 			.describe("Cursor overrides. Unassigned slots use the application's built-in artwork."),
+		atmospheres: z
+			.array(AtmosphereSchema)
+			.refine(
+				(atmospheres) =>
+					new Set(atmospheres.map(({ uid }) => uid)).size === atmospheres.length,
+				"Atmosphere UIDs must be unique.",
+			)
+			.describe("Reusable Atmosphere definitions selected by Board Templates.")
+			.meta({
+				"x-serakki-canonical-validation": [
+					"unique-atmosphere-uids",
+				],
+			}),
 		/**
 		 * Optional global Music pool and named authoring playlists.
 		 */

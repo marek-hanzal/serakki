@@ -280,6 +280,7 @@ describe("Outcome settlement", () => {
 			...configFn(outcome),
 			templates: [
 				{
+					atmosphereUid: "atmosphere:default",
 					uid: "empty",
 					title: "Empty",
 					width: 3,

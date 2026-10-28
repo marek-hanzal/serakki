@@ -11,6 +11,12 @@ const pack = {
 	serakki: SerakkiAppVersion,
 	projectRevision: 0,
 	config: GameConfigSchema.parse({
+		atmospheres: [
+			{
+				uid: "atmosphere:default",
+				title: "Default",
+			},
+		],
 		cursors: {},
 		meta: {
 			id: "fixture",
@@ -26,6 +32,7 @@ const pack = {
 		},
 		templates: [
 			{
+				atmosphereUid: "atmosphere:default",
 				uid: "initial",
 				title: "Initial",
 				width: 1,

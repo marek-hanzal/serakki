@@ -127,6 +127,8 @@ Simulation advances in canonical **100 ms fixed steps** using the session's elap
 
 Outcome conditions for each start, completion, and terminal settlement use that operation's pre-operation Runtime snapshot. Earlier lifecycle results in the same Tick are visible; partial changes within the current operation are not.
 
+Templates select one reusable authored Atmosphere. Replacing a Space's active Template therefore selects that Template's Atmosphere, including in item-owned Inventory rooms. The existing active Template identity remains the only Runtime/save assignment; Atmosphere definitions stay in Config. This foundation currently stores names and references only and has no rendering or gameplay effect. A Space without an active Template has no Atmosphere.
+
 ### World time
 
 Every Game owns one canonical `time` in Runtime and State, shared across all Spaces and Inventories. Its unit is game minutes since midnight, from 0 inclusive to 1440 exclusive, with four decimal places. A complete 24-hour cycle takes 64 minutes of simulation. Every successful 100 ms fixed step advances time by 0.0375 game minutes, even in an empty world; decimal rounding prevents cumulative boundary drift. The step's gameplay operations use the time at step start. The advanced time is committed atomically with the completed step and is visible to the next step and ordinary commands. A failed or abandoned transaction advances no time.

@@ -39,6 +39,12 @@ const workerRunRequestId = "job:worker:run";
 const upgradeRequestId = "job:upgrade";
 
 const config = GameConfigSchema.parse({
+	atmospheres: [
+		{
+			uid: "atmosphere:default",
+			title: "Default",
+		},
+	],
 	cursors: {},
 	resources: {
 		hero: "hero",

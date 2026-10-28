@@ -63,6 +63,7 @@ it("preserves template-qualified Inventory recipes and distinct owner provenance
 		{
 			templates: [
 				{
+					atmosphereUid: "atmosphere:default",
 					uid: "T",
 					title: "T",
 					width: 3,

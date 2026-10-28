@@ -35,6 +35,7 @@ const edgeKinds: Record<GraphEdgeKindSchema.Type, string> = {
 		"Item-owned Inventory destination recipe → its initialization template; one structural occurrence per authored Space reference, never a produced room or shared live Inventory.",
 	"template-item":
 		"Board template → initially placed item; repeated placements remain separate edges.",
+	"template-atmosphere": "Board template → its required reusable Atmosphere definition.",
 	"start-template": "Initial space → assigned template.",
 	"start-space":
 		"Initial configuration → current initial space (role=current) and every configured initial space (role=assignment); distinct authored occurrences remain separate.",
@@ -46,6 +47,7 @@ export const readGraphSchemaTextFn = () =>
 		nodes: {
 			item: "item:<exact item UID>",
 			template: "template:<exact template UID>",
+			atmosphere: "atmosphere:<exact atmosphere UID>",
 			space: "space:<space number>, space:previous (navigation history), or space:inventory:<template UID> (item-owned Space recipe; matching references on one owner share a runtime Space)",
 			start: "start",
 			semantics:

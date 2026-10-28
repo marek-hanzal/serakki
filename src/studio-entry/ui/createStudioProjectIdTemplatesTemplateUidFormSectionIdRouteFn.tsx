@@ -12,6 +12,7 @@ export const createStudioProjectIdTemplatesTemplateUidFormSectionIdRouteFn = (
 				[
 					"general",
 					"board",
+					"atmosphere",
 				].includes(params.sectionId)
 			)
 				return;

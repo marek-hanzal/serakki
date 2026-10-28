@@ -23,6 +23,7 @@ it("searches canonical node names and identities across kinds and rebuilds after
 				{
 					templates: [
 						{
+							atmosphereUid: "atmosphere:default",
 							uid: "farmland",
 							title: "Farmland",
 							width: 4,

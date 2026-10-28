@@ -138,6 +138,7 @@ it("uses ordinary placement when an earlier Template outcome shrinks the target 
 		},
 	];
 	config.templates!.push({
+		atmosphereUid: "atmosphere:default",
 		uid: "small",
 		title: "Small",
 		width: 3,

@@ -66,6 +66,12 @@ describe("Studio MCP project configuration", () => {
 			arguments: jsonToolInputFn({
 				revision: config.revision,
 				patch: {
+					atmospheres: [
+						{
+							uid: "atmosphere:default",
+							title: "Default",
+						},
+					],
 					cursors: {
 						back: {
 							artwork: "item-water",
@@ -163,6 +169,12 @@ describe("Studio MCP project configuration", () => {
 			arguments: jsonToolInputFn({
 				revision: unfinished.revision,
 				patch: {
+					atmospheres: [
+						{
+							uid: "atmosphere:default",
+							title: "Default",
+						},
+					],
 					cursors: {},
 					meta: {
 						title: "Keep working",

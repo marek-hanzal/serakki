@@ -1,3 +1,4 @@
+import { TemplateAtmosphereSection } from "~/atmosphere-authoring/ui/TemplateAtmosphereSection";
 import { useStudioEntry } from "~/studio-entry/ui/useStudioEntry";
 import { useTemplateCommands } from "~/template-authoring/ui/useTemplateCommands";
 import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
@@ -105,7 +106,7 @@ export const TemplateDetail = ({
 	section,
 }: {
 	readonly templateUid: string;
-	readonly section: "general" | "board" | "delete";
+	readonly section: "general" | "board" | "atmosphere" | "delete";
 }) => {
 	const studioEntry = useStudioEntry();
 
@@ -169,7 +170,7 @@ export const TemplateDetail = ({
 									params={{
 										projectId: project.projectId,
 										templateUid: template.uid,
-										sectionId: section === "board" ? "board" : "general",
+										sectionId: section,
 									}}
 								>
 									<Pencil className="mr-2 size-4" />
@@ -269,6 +270,11 @@ export const TemplateDetail = ({
 								items={project.config.itemById}
 								projectId={project.projectId}
 							/>
+						</StudioRootCard>
+					))
+					.with("atmosphere", () => (
+						<StudioRootCard dataUi="TemplateAtmosphereDetail">
+							<TemplateAtmosphereSection atmosphereUid={template.atmosphereUid} />
 						</StudioRootCard>
 					))
 					.with("delete", () => null)

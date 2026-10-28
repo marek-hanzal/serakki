@@ -53,6 +53,7 @@ export const createConfig = (path: OutputPath, markerDuration = 500) => {
 		...base,
 		templates: [
 			{
+				atmosphereUid: "atmosphere:default",
 				uid: "start",
 				title: "Start",
 				...base.meta.board,

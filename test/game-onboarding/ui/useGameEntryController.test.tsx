@@ -105,6 +105,12 @@ const entryFn = (tutorialSeen: boolean, introduction = "An authored letter."): G
 		resources: {
 			hero: "hero",
 		},
+		atmospheres: [
+			{
+				uid: "atmosphere:default",
+				title: "Default",
+			},
+		],
 		cursors: {},
 		items: {},
 		start: {

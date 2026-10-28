@@ -20,6 +20,7 @@ export const boardSpaceProject = {
 		...studioTestPayload.config,
 		templates: [
 			{
+				atmosphereUid: "atmosphere:default",
 				uid: "first",
 				title: "First",
 				width: 3,
@@ -33,6 +34,7 @@ export const boardSpaceProject = {
 				],
 			},
 			{
+				atmosphereUid: "atmosphere:default",
 				uid: "second",
 				title: "Second",
 				width: 4,

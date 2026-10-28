@@ -94,6 +94,7 @@ export const createFixtureFn = async ({
 			templates: [
 				...(studioTestPayload.config.templates ?? []),
 				{
+					atmosphereUid: "atmosphere:default",
 					uid: "new",
 					title: "Existing New",
 					width: 2,
@@ -101,6 +102,7 @@ export const createFixtureFn = async ({
 					board: [],
 				},
 				{
+					atmosphereUid: "atmosphere:default",
 					uid: "template.b",
 					title: "Encoded B",
 					width: 2,

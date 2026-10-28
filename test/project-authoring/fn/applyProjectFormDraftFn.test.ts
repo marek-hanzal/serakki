@@ -70,6 +70,7 @@ describe("applyProjectFormDraftFn", () => {
 				],
 			})),
 			{
+				atmosphereUid: "atmosphere:default",
 				uid: "third",
 				title: "Agent added",
 				width: 2,
@@ -121,6 +122,7 @@ describe("applyProjectFormDraftFn", () => {
 		expect(result.config.items.water?.title).toBe("Agent item");
 		expect(result.config.templates).toEqual([
 			{
+				atmosphereUid: "atmosphere:default",
 				uid: "first",
 				title: "Agent first",
 				width: 4,
@@ -134,6 +136,7 @@ describe("applyProjectFormDraftFn", () => {
 				],
 			},
 			{
+				atmosphereUid: "atmosphere:default",
 				uid: "second",
 				title: "Local template",
 				width: 5,
@@ -147,6 +150,7 @@ describe("applyProjectFormDraftFn", () => {
 				],
 			},
 			{
+				atmosphereUid: "atmosphere:default",
 				uid: "third",
 				title: "Agent added",
 				width: 2,
@@ -169,6 +173,7 @@ describe("applyProjectFormDraftFn", () => {
 		draft.templates = [
 			...draft.templates.filter(({ uid }) => uid !== "first"),
 			{
+				atmosphereUid: "atmosphere:default",
 				uid: "local",
 				title: "Local added",
 				width: 2,
@@ -189,6 +194,7 @@ describe("applyProjectFormDraftFn", () => {
 		canonical.templates = [
 			...(canonical.templates ?? []),
 			{
+				atmosphereUid: "atmosphere:default",
 				uid: "agent",
 				title: "Agent added",
 				width: 2,

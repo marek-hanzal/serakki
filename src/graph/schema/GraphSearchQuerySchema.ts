@@ -23,9 +23,10 @@ export const GraphSearchQuerySchema = GraphDiscoveryBoundsSchema.pick({
 					"space",
 					"start",
 					"playlist",
+					"atmosphere",
 				]),
 			)
-			.max(5)
+			.max(6)
 			.optional(),
 	})
 	.strict()

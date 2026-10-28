@@ -7,6 +7,12 @@ import { SerakkiAppVersion } from "~shared/SerakkiAppMetadata";
 import type { ResourceSchema } from "~/game-config-resource/schema/ResourceSchema";
 
 export const studioTestConfig = GameConfigSchema.parse({
+	atmospheres: [
+		{
+			uid: "atmosphere:default",
+			title: "Default",
+		},
+	],
 	cursors: {},
 	resources: {
 		hero: "hero",
@@ -21,6 +27,7 @@ export const studioTestConfig = GameConfigSchema.parse({
 	},
 	templates: [
 		{
+			atmosphereUid: "atmosphere:default",
 			uid: "initial",
 			title: "Initial",
 			width: 2,

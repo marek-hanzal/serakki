@@ -127,6 +127,7 @@ The Atlas deliberately does not duplicate exhaustive `used by` lists. A mirrored
 | Domain | Role | First read |
 | --- | --- | --- |
 | `space` | Authored destinations, item-owned Inventories (numeric Spaces) and destructive lifetime | [`src/space/fx/resolveInventoryFx.ts`](src/space/fx/resolveInventoryFx.ts) |
+| `atmosphere` / `atmosphere-authoring` | Reusable named environments and their Studio workspace; Templates own mandatory assignment | [`AtmosphereSchema`](src/atmosphere/schema/AtmosphereSchema.ts), [`StudioAtmospheres`](src/atmosphere-authoring/ui/StudioAtmospheres.tsx), [CONFIG.md](CONFIG.md#authoring-semantics) |
 | `board-template` | Portable space-less board templates with independent dimensions | [`src/board-template/schema/TemplateSchema.ts`](src/board-template/schema/TemplateSchema.ts) |
 | `board-authoring` | Shared board preview, placement picker and editing gestures | [`src/board-authoring/ui/BoardGrid.tsx`](src/board-authoring/ui/BoardGrid.tsx) |
 | `template-authoring` | Studio template catalog, UID routes and revision-pinned drafts | [`src/template-authoring/ui/Templates.tsx`](src/template-authoring/ui/Templates.tsx) |

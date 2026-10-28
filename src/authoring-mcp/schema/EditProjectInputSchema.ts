@@ -44,6 +44,7 @@ export const EditProjectInputSchema = z
 						"Complete SFX event assignment replacement using audio_collection (type sfx) UIDs; null removes every assignment.",
 					),
 				templates: GameConfigSchema.shape.templates,
+				atmospheres: GameConfigSchema.shape.atmospheres.optional(),
 				start: StartSchema.optional().describe(
 					"Complete replacement of the initial board state.",
 				),

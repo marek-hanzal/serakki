@@ -82,6 +82,7 @@ export const auditProjectFn = () => ({
 			{
 				templates: [
 					{
+						atmosphereUid: "atmosphere:default",
 						uid: "T",
 						title: "Initial",
 						width: 4,
@@ -100,6 +101,7 @@ export const auditProjectFn = () => ({
 						],
 					},
 					{
+						atmosphereUid: "atmosphere:default",
 						uid: "Unused",
 						title: "Unused",
 						width: 4,
@@ -265,6 +267,7 @@ export const factualAuditProjectFn = () => ({
 			{
 				templates: [
 					{
+						atmosphereUid: "atmosphere:default",
 						uid: "T",
 						title: "T",
 						width: 4,
@@ -272,6 +275,7 @@ export const factualAuditProjectFn = () => ({
 						board: [],
 					},
 					{
+						atmosphereUid: "atmosphere:default",
 						uid: "Unused",
 						title: "Unused",
 						width: 4,

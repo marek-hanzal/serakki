@@ -1,3 +1,4 @@
+import { match } from "ts-pattern";
 import { createClientOnlyFn } from "@tanstack/react-start";
 import { getRouteApi, useParams } from "@tanstack/react-router";
 import { useStudioProject } from "~/authoring-session/ui/useStudioProject";
@@ -34,7 +35,10 @@ export const createStudioProjectIdTemplatesTemplateUidFormViewFn = createClientO
 					<TemplateForm
 						key={templateUid}
 						template={seed}
-						section={params.sectionId === "board" ? "board" : "general"}
+						section={match(params.sectionId)
+							.with("board", () => "board" as const)
+							.with("atmosphere", () => "atmosphere" as const)
+							.otherwise(() => "general" as const)}
 					/>
 				);
 			},

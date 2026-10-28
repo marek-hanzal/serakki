@@ -39,6 +39,12 @@ const lineFn = (uid: string, fields: Partial<LineSchema.Type> = {}) =>
 	});
 
 export const config = GameConfigSchema.parse({
+	atmospheres: [
+		{
+			uid: "atmosphere:default",
+			title: "Default",
+		},
+	],
 	cursors: {},
 	resources: {
 		hero: "hero",
@@ -193,6 +199,7 @@ export const config = GameConfigSchema.parse({
 	},
 	templates: [
 		{
+			atmosphereUid: "atmosphere:default",
 			uid: "initial",
 			title: "Initial",
 			width: 3,
@@ -206,6 +213,7 @@ export const config = GameConfigSchema.parse({
 			],
 		},
 		{
+			atmosphereUid: "atmosphere:default",
 			uid: "cleared",
 			title: "Cleared",
 			width: 3,
@@ -213,6 +221,7 @@ export const config = GameConfigSchema.parse({
 			board: [],
 		},
 		{
+			atmosphereUid: "atmosphere:default",
 			uid: "room",
 			title: "Room",
 			width: 3,
@@ -236,6 +245,7 @@ export const config = GameConfigSchema.parse({
 			],
 		},
 		{
+			atmosphereUid: "atmosphere:default",
 			uid: "tool-room",
 			title: "Tool room",
 			width: 2,
@@ -249,6 +259,7 @@ export const config = GameConfigSchema.parse({
 			],
 		},
 		{
+			atmosphereUid: "atmosphere:default",
 			uid: "inner-room",
 			title: "Inner room",
 			width: 2,

@@ -17,6 +17,7 @@ it("does not announce a queued job erased by another job's template outcome in t
 		...base,
 		templates: [
 			{
+				atmosphereUid: "atmosphere:default",
 				uid: "empty",
 				title: "Empty",
 				width: 5,
