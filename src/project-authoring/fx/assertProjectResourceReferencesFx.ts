@@ -42,6 +42,7 @@ export const assertProjectResourceReferencesFx = Effect.fn("assertProjectResourc
 			]),
 		);
 		for (const usage of readGameResourceUsagesFn(config)) {
+			if (usage.optional === true) continue;
 			const musicChanged =
 				usage.path[1] === "playlist"
 					? globalMusicChanged

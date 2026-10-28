@@ -37,7 +37,7 @@ const provenance = prepareGameSourceProvenanceFn({
 });
 
 describe("resource reference admission", () => {
-	it("allows unresolved letter decorations without reporting valid letter-only resources as unused", () => {
+	it("allows unresolved Markdown decorations without reporting valid text-only resources as unused", () => {
 		const base = validateGameResourcesFn({
 			config: prepareGameConfigFn(studioTestConfig),
 			provenance,
@@ -51,9 +51,21 @@ describe("resource reference admission", () => {
 					introduction:
 						"![Missing](artwork:missing) ![Wrong type](image:wrong) ![Portrait](artwork:portrait)",
 				},
+				items: {
+					water: {
+						...studioTestConfig.items.water,
+						description:
+							"![Map](image:item-map) ![Missing](artwork:item-missing) ![Wrong type](image:wrong)",
+					},
+				},
 			}),
 			provenance,
 			resources: [
+				{
+					uid: "item-map",
+					type: "image",
+					path: "image/item-map.avif",
+				},
 				{
 					uid: "wrong",
 					type: "music",

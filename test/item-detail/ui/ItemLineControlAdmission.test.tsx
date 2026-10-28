@@ -14,6 +14,76 @@ import { enqueueLineFx } from "~/production-job/fx/enqueueLineFx";
 import { startLineFx } from "~test/production-job/support/startLineTestFx";
 import { setup } from "./ItemLineControlAdmission.test/fixture";
 
+it.each([
+	{
+		ui: "simple",
+		blocker: "disable",
+	},
+	{
+		ui: "direct",
+		blocker: "hide",
+	},
+] as const)(
+	"retires the Simple-line action when $ui Default becomes $blocker with a hint",
+	async ({ ui, blocker }) => {
+		const hint = "Find the missing flag first.";
+		const f = await setup({
+			ui,
+			blocker,
+			lineUi: "simple",
+			hint,
+		});
+		await f.renderFn();
+		const button = f.buttonFn('[data-ui="ItemSimpleDefaultAction"]');
+		expect(button.textContent).toBe("Main");
+		expect(f.container.querySelector('[data-ui="ItemProductionRow"]')).toBeNull();
+		expect(f.container.textContent).not.toContain("Alternate");
+		await act(async () => {
+			const blocked = f.activateRuleFn();
+			button.click();
+			expect(f.game.getSnapshotFn()).toBe(blocked);
+		});
+		const action = f.container.querySelector<HTMLButtonElement>(
+			'[data-ui="ItemSimpleDefaultAction"]',
+		);
+		if (blocker === "hide") {
+			expect(action).toBeNull();
+		} else {
+			expect(action?.disabled).toBe(true);
+		}
+		expect(
+			f.container.querySelector('[data-ui="ItemSimpleDefaultBlockingHint"]')?.textContent,
+		).toBe(hint);
+		expect(f.game.getSnapshotFn().jobQueue).toHaveLength(0);
+	},
+);
+
+it("does not enqueue a successor Default through a retained Simple-line button", async () => {
+	const f = await setup({
+		ui: "simple",
+		lineUi: "simple",
+	});
+	await f.renderFn();
+	const button = f.buttonFn('[data-ui="ItemSimpleDefaultAction"]');
+	await act(async () => {
+		Effect.runSync(
+			f.game.runFx(
+				setLineSelectionFx({
+					ownerItemId: f.ownerId,
+					lineUid: "alternate",
+					selection: "default",
+				}),
+			),
+		);
+		const switched = f.game.getSnapshotFn();
+		button.click();
+		expect(f.game.getSnapshotFn()).toBe(switched);
+	});
+	expect(f.game.getSnapshotFn().jobQueue).toHaveLength(0);
+	expect(f.container.querySelector('[data-ui="ItemSimpleDefaultAction"]')).toBeNull();
+	expect(f.container.querySelector('[data-line-uid="alternate"]')).not.toBeNull();
+});
+
 it("rejects connected Make, Input, Default and Clear intents superseded before React publication", async () => {
 	for (const supersession of [
 		"disable",

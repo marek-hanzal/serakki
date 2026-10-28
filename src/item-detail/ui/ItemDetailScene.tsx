@@ -1,6 +1,7 @@
 import { Scrollable } from "~/ui/ui/Scrollable";
 import { useGameTranslation } from "~/game-language/ui/useGameTranslation";
 import { ItemDetailDefault } from "~/item-detail/ui/ItemDetailDefault";
+import { ItemDetailSimple } from "~/item-detail/ui/ItemDetailSimple";
 import { useItemDetailSceneController } from "~/item-detail/ui/useItemDetailSceneController";
 import { useItemDetailPresentation } from "~/item-detail/ui/useItemDetailPresentation";
 import { useItemDetailContentController } from "~/item-detail/ui/useItemDetailContentController";
@@ -48,10 +49,23 @@ const ItemDetailContent = ({
 	const content = match(detail)
 		.with(
 			{
-				ui: P.union("default", "simple", "direct"),
+				ui: "default",
 			},
 			(detail) => (
 				<ItemDetailDefault
+					detail={detail}
+					disabled={controller.disabled}
+					stale={stale}
+					target={target}
+				/>
+			),
+		)
+		.with(
+			{
+				ui: P.union("simple", "direct"),
+			},
+			(detail) => (
+				<ItemDetailSimple
 					detail={detail}
 					disabled={controller.disabled}
 					stale={stale}

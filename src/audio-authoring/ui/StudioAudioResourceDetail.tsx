@@ -196,7 +196,6 @@ const StudioAudioResourceEdit = ({
 			<section
 				data-ui="StudioAudioResourceEdit"
 				className="grid w-full max-w-3xl gap-6"
-				ref={controller.formRef}
 			>
 				{controller.missing ? <StudioDraftUnavailableNotice /> : null}
 				<StudioTextControl

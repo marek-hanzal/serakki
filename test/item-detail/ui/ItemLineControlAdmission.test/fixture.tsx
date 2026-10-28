@@ -62,9 +62,13 @@ const queryFn = (itemUid: string, distance = "any") => ({
 export const setup = async ({
 	blocker = "disable",
 	ui = "default",
+	lineUi = "default",
+	hint,
 }: {
 	readonly blocker?: "disable" | "hide";
-	readonly ui?: "default" | "simple";
+	readonly ui?: "default" | "simple" | "direct";
+	readonly lineUi?: "default" | "simple";
+	readonly hint?: string;
 } = {}) => {
 	const config = prepareGameConfigFn(
 		GameConfigSchema.parse({
@@ -139,6 +143,7 @@ export const setup = async ({
 						{
 							uid: "main",
 							title: "Main",
+							ui: lineUi,
 							default: true,
 							runtimeMs: 1000,
 							input: [
@@ -154,6 +159,7 @@ export const setup = async ({
 							rules: [
 								{
 									type: blocker,
+									hint,
 									when: [
 										{
 											type: "exists",
@@ -163,7 +169,7 @@ export const setup = async ({
 								},
 							],
 						},
-						...(ui === "simple"
+						...(ui !== "default"
 							? [
 									{
 										uid: "alternate",
@@ -338,6 +344,7 @@ export const setup = async ({
 		return button;
 	};
 	return {
+		container,
 		game,
 		readControlFn,
 		ownerId,

@@ -23,7 +23,6 @@ import { useResourceUrl } from "~/authoring-session/ui/useResourceUrl";
 import { useStudioDraftSession } from "~/authoring-session/ui/useStudioDraftSession";
 import type { ProjectResourceSchema } from "~/project-authoring/schema/ProjectResourceSchema";
 import { readTopOverlayFx } from "~/ui/fx/readTopOverlayFx";
-import { useStudioResourceEditFocus } from "~/resource-authoring/ui/useStudioResourceEditFocus";
 
 interface VisualDraft {
 	readonly identity: string;
@@ -128,7 +127,6 @@ export const useStudioVisualEditController = ({
 
 	const project = useStudioProject();
 	const formRef = useRef<HTMLDivElement>(null);
-	useStudioResourceEditFocus(formRef);
 	const admission = RendererRuntime.runSync(ProjectWriteAdmission);
 	const resource = project.resources.find(
 		(entry) => entry.uid === resourceUid && entry.type === type,

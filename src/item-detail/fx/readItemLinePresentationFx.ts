@@ -12,7 +12,7 @@ export namespace readItemLinePresentationFx {
 	export interface Props {
 		readonly ownerItemId: IdSchema.Type;
 		readonly lineUid: IdSchema.Type;
-		/** The retained compact reference always exposes only the effective Default. */
+		/** Controls bound to the effective Default cannot submit a peer Line. */
 		readonly defaultOnly?: boolean;
 	}
 }

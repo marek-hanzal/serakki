@@ -5,7 +5,6 @@ import type { StudioValueControlProps } from "~/studio-control/type/StudioValueC
 
 export const StudioTextControl = ({
 	autoComplete,
-	autoFocus,
 	description,
 	error,
 	label,
@@ -18,7 +17,6 @@ export const StudioTextControl = ({
 	value,
 }: {
 	readonly autoComplete?: string;
-	readonly autoFocus?: boolean;
 	readonly onChangeFn: (value: string) => void;
 	readonly placeholder?: string;
 	readonly readOnly?: boolean;
@@ -32,7 +30,6 @@ export const StudioTextControl = ({
 	>
 		<input
 			type="text"
-			autoFocus={autoFocus}
 			name={name}
 			value={value}
 			autoComplete={autoComplete}

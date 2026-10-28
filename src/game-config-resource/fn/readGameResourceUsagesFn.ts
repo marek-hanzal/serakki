@@ -21,13 +21,15 @@ export namespace readGameResourceUsagesFn {
 		  }
 		| {
 				readonly resourceUid: string;
-				readonly resourceType: "artwork" | "music";
+				readonly resourceType: "artwork" | "image" | "music";
 				readonly owner: "item";
 				readonly ownerId: string;
 				readonly ownerUid: string;
 				readonly ownerLabel: string;
 				readonly roleLabel: string;
 				readonly path: DiagnosticPathSchema.Type;
+				/** Decorative Markdown references do not block source admission. */
+				readonly optional?: true;
 		  };
 }
 
@@ -73,24 +75,44 @@ const projectRoles = [
 /** Projects every canonical config-to-resource reference in deterministic presentation order. */
 export const readGameResourceUsagesFn = (config: GameConfig): readGameResourceUsagesFn.Usage[] => {
 	const usages: readGameResourceUsagesFn.Usage[] = [];
-	const addLetterFn = (text: string, path: DiagnosticPathSchema.Type, label: string) => {
-		for (const reference of readMarkdownResourcesFn(text))
-			usages.push({
+	const addMarkdownFn = (
+		text: string,
+		path: DiagnosticPathSchema.Type,
+		label: string,
+		itemUid?: string,
+	) => {
+		const item = itemUid === undefined ? undefined : config.itemById.get(itemUid);
+		if (itemUid !== undefined && item === undefined) return;
+		for (const reference of readMarkdownResourcesFn(text)) {
+			const usage = {
 				...reference,
-				owner: "project",
-				ownerLabel: "Project",
 				roleLabel: label,
 				path: [
 					...path,
 					reference.resourceType,
 					reference.resourceUid,
 				],
-				optional: true,
-			});
+				optional: true as const,
+			};
+			if (item === undefined || itemUid === undefined)
+				usages.push({
+					...usage,
+					owner: "project",
+					ownerLabel: "Project",
+				});
+			else
+				usages.push({
+					...usage,
+					owner: "item",
+					ownerId: itemUid,
+					ownerUid: item.uid,
+					ownerLabel: item.title,
+				});
+		}
 	};
 	const introduction = config.meta.introduction;
 	if (introduction !== undefined && introduction.trim().length > 0) {
-		addLetterFn(
+		addMarkdownFn(
 			introduction,
 			[
 				"meta",
@@ -98,25 +120,6 @@ export const readGameResourceUsagesFn = (config: GameConfig): readGameResourceUs
 			],
 			"Introduction",
 		);
-		for (const [language, entries] of Object.entries(config.translations ?? {}))
-			entries.forEach((entry, index) => {
-				if (
-					entry.target.type === "game" &&
-					entry.target.field === "introduction" &&
-					entry.value === introduction &&
-					entry.translation.trim().length > 0
-				)
-					addLetterFn(
-						entry.translation,
-						[
-							"translations",
-							language,
-							index,
-							"translation",
-						],
-						`Introduction (${language})`,
-					);
-			});
 	}
 	for (const slot of CursorSlotEnumSchema.options) {
 		const cursor = config.cursors[slot];
@@ -214,6 +217,17 @@ export const readGameResourceUsagesFn = (config: GameConfig): readGameResourceUs
 	for (const [itemUid, item] of Array.from(config.itemById.entries()).sort(([left], [right]) =>
 		Order.String(left, right),
 	)) {
+		if (item.description?.trim())
+			addMarkdownFn(
+				item.description,
+				[
+					"items",
+					itemUid,
+					"description",
+				],
+				"Item description",
+				itemUid,
+			);
 		if (item.music !== undefined) {
 			usages.push({
 				resourceUid: item.music,
@@ -286,5 +300,32 @@ export const readGameResourceUsagesFn = (config: GameConfig): readGameResourceUs
 			});
 		});
 	}
+	for (const [language, entries] of Object.entries(config.translations ?? {}))
+		entries.forEach((entry, index) => {
+			if (entry.translation.trim().length === 0) return;
+			const path: DiagnosticPathSchema.Type = [
+				"translations",
+				language,
+				index,
+				"translation",
+			];
+			const target = entry.target;
+			if (
+				target.type === "game" &&
+				target.field === "introduction" &&
+				introduction?.trim() &&
+				entry.value === introduction
+			)
+				addMarkdownFn(entry.translation, path, `Introduction (${language})`);
+			if (target.type !== "item" || target.field !== "description") return;
+			const description = config.itemById.get(target.itemUid)?.description;
+			if (description?.trim() && entry.value === description)
+				addMarkdownFn(
+					entry.translation,
+					path,
+					`Item description (${language})`,
+					target.itemUid,
+				);
+		});
 	return usages;
 };

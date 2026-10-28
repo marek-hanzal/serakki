@@ -54,6 +54,16 @@ body [data-ui="ItemDetailPanel"][data-ui-interface="default"] *::-webkit-scrollb
 	display: none;
 }
 
+body [data-ui="ItemInfo"][data-ui-interface="simple"] [data-ui="ItemInfoDescription"] {
+	scrollbar-width: thin;
+}
+
+body
+	[data-ui="ItemInfo"][data-ui-interface="simple"]
+	[data-ui="ItemInfoDescription"]::-webkit-scrollbar {
+	display: block;
+}
+
 html,
 body,
 #root {

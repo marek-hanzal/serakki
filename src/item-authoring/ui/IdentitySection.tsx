@@ -8,17 +8,13 @@ import { useFormSession } from "~/item-authoring/ui/useFormSession";
 import { StudioFormSectionDivider } from "~/studio-control/ui/StudioFormSectionDivider";
 import { StudioMusicSelection } from "~/music-authoring/ui/StudioMusicSelection";
 
-import { useIdentitySectionFocus } from "~/item-authoring/ui/useIdentitySectionFocus";
-
 export const IdentitySection = () => {
 	const { form } = useFormSession();
 
-	const rootRef = useIdentitySectionFocus();
 	return (
 		<div
 			className="grid gap-[var(--ak-viewport-gap)]"
 			data-ui="ItemIdentitySection"
-			ref={rootRef}
 		>
 			<StudioFormSectionDivider title="Item details" />
 			<div className="grid grid-cols-2 items-stretch gap-4">

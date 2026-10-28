@@ -93,7 +93,7 @@ export const validateGameResourcesFn = ({
 			.exhaustive();
 	const referenced = new Set(usages.map(({ resourceUid }) => resourceUid));
 	for (const usage of usages) {
-		if (usage.owner === "project" && usage.optional === true) continue;
+		if (usage.optional === true) continue;
 		const resource = firstByUid.get(usage.resourceUid);
 		if (resource !== undefined) {
 			if (resource.type !== usage.resourceType)

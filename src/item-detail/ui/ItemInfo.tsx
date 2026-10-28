@@ -7,7 +7,7 @@ import type { useItemDetailSceneController } from "~/item-detail/ui/useItemDetai
 import { readDataUiFn } from "~/ui/fn/readDataUiFn";
 import { formatDurationFn } from "~/ui/fn/formatDurationFn";
 import { ItemArtwork } from "~/ui/ui/ItemArtwork";
-import { Markdown } from "~/ui/ui/Markdown";
+import { GameMarkdown } from "~/game-presentation/ui/GameMarkdown";
 import { Scrollable } from "~/ui/ui/Scrollable";
 
 interface ItemInfoProps {
@@ -124,7 +124,7 @@ export const ItemInfo = ({
 				},
 			})}
 		>
-			<div className="grid w-full max-w-5xl grid-cols-2 items-center gap-12 group-data-[ui-interface=default]/item-info:max-w-[var(--ak-item-detail-info-width)]">
+			<div className="grid w-full max-w-5xl grid-cols-2 items-center gap-12 group-data-[ui-interface=simple]/item-info:@container group-data-[ui-interface=default]/item-info:max-w-[var(--ak-item-detail-info-width)]">
 				<div
 					className="group relative isolate aspect-square w-full max-w-md justify-self-center group-data-[ui-interface=default]/item-info:w-[var(--ak-item-detail-artwork-size)] group-data-[ui-interface=default]/item-info:max-w-none group-data-[ui-interface=default]/item-info:transition-none group-data-[ui-measured=true]/item-detail-layout:group-data-[ui-interface=default]/item-info:transition-[width] group-data-[ui-interface=default]/item-info:duration-300 group-data-[ui-interface=default]/item-info:ease-in-out"
 					data-ui="ItemInfoArtwork"
@@ -174,7 +174,7 @@ export const ItemInfo = ({
 					) : null}
 				</div>
 				<div
-					className="grid min-w-0 gap-8 data-[ui-simple=true]:w-[115%] data-[ui-simple=true]:justify-self-center group-data-[ui-interface=default]/item-info:flex group-data-[ui-interface=default]/item-info:max-h-[var(--ak-item-detail-artwork-size)] group-data-[ui-interface=default]/item-info:transition-[max-height] group-data-[ui-interface=default]/item-info:duration-300 group-data-[ui-interface=default]/item-info:ease-in-out group-data-[ui-interface=default]/item-info:flex-col group-data-[ui-interface=default]/item-info:gap-5"
+					className="grid min-w-0 gap-8 data-[ui-simple=true]:flex data-[ui-simple=true]:max-h-[min(28rem,calc((100cqw-3rem)/2))] data-[ui-simple=true]:w-[115%] data-[ui-simple=true]:flex-col data-[ui-simple=true]:justify-self-center group-data-[ui-interface=default]/item-info:flex group-data-[ui-interface=default]/item-info:max-h-[var(--ak-item-detail-artwork-size)] group-data-[ui-interface=default]/item-info:transition-[max-height] group-data-[ui-interface=default]/item-info:duration-300 group-data-[ui-interface=default]/item-info:ease-in-out group-data-[ui-interface=default]/item-info:flex-col group-data-[ui-interface=default]/item-info:gap-5"
 					{...readDataUiFn({
 						dataUi: "ItemInfoContent",
 						state: {
@@ -182,18 +182,18 @@ export const ItemInfo = ({
 						},
 					})}
 				>
-					<h2 className="text-3xl font-semibold leading-tight group-data-[ui-interface=default]/item-info:shrink-0">
+					<h2 className="text-3xl font-semibold leading-tight group-data-[ui-interface=simple]/item-info:shrink-0 group-data-[ui-interface=default]/item-info:shrink-0">
 						{translateItemFn(detail.itemUid, "title", detail.title)}
 						{stale ? translate(" · Gone") : null}
 					</h2>
 					{detail.description ? (
 						<Scrollable
-							className="max-h-80 pr-3 group-data-[ui-interface=default]/item-info:min-h-0 group-data-[ui-interface=default]/item-info:max-h-none"
+							className="max-h-80 pr-3 group-data-[ui-interface=simple]/item-info:max-h-none group-data-[ui-interface=default]/item-info:min-h-0 group-data-[ui-interface=default]/item-info:max-h-none"
 							data-ui="ItemInfoDescription"
 						>
-							<Markdown className="min-w-0 break-words text-base leading-relaxed text-foreground">
+							<GameMarkdown className="min-w-0 break-words text-base leading-relaxed text-foreground">
 								{translateItemFn(detail.itemUid, "description", detail.description)}
-							</Markdown>
+							</GameMarkdown>
 						</Scrollable>
 					) : null}
 

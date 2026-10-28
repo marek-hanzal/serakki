@@ -7,6 +7,7 @@ import { createMemoryProjectRepositoryFx } from "~/project-authoring/fx/createMe
 import { requireConfigItem } from "~test/game-config/support/requireConfigItem";
 import { studioTestPayload } from "~test/project-authoring/support/studioTestPayload";
 import { createTestOggOpusBytesFn } from "~test/game-config-resource/support/createTestOggOpusBytesFn";
+import { createTestAvifBytes } from "~test/game-directory-support/fn/createTestAvifBytes";
 
 it("rejects Item resource admission in both memory write paths without mutating the canonical project or resource bodies", async () => {
 	const repository = await Effect.runPromise(
@@ -97,6 +98,101 @@ it("rejects Item resource admission in both memory write paths without mutating 
 		}),
 	);
 	expect(repaired.revision).toBeGreaterThan(project.revision);
+});
+
+it("admits unresolved description images while guarding live translated images against deletion", async () => {
+	const repository = await Effect.runPromise(
+		createMemoryProjectRepositoryFx({
+			projects: [],
+		}),
+	);
+	const project = await Effect.runPromise(
+		repository.createProjectFx({
+			version: {
+				major: 1,
+				minor: 0,
+			},
+			config: studioTestPayload.config,
+			resources: [
+				...studioTestPayload.resources,
+				{
+					uid: "description-map",
+					type: "image",
+					bytes: createTestAvifBytes(),
+				},
+			],
+		}),
+	);
+	const description = "![Missing](image:missing) ![Wrong type](image:item-water)";
+	const updated = await Effect.runPromise(
+		repository.upsertItemFx({
+			projectId: project.projectId,
+			expectedRevision: project.revision,
+			item: {
+				...requireConfigItem(project.config, "water"),
+				description,
+			},
+		}),
+	);
+	expect(requireConfigItem(updated.config, "water").description).toBe(description);
+	const replacement = `${description}\n\n![Another](artwork:another-missing)`;
+	const config = serializeGameConfigFn(updated.config);
+	const replaced = await Effect.runPromise(
+		repository.replaceConfigFx({
+			projectId: updated.projectId,
+			expectedRevision: updated.revision,
+			config: {
+				...config,
+				items: {
+					water: {
+						...config.items.water,
+						description: replacement,
+					},
+				},
+				translations: {
+					cs: [
+						{
+							target: {
+								type: "item",
+								itemUid: "water",
+								field: "description",
+							},
+							value: replacement,
+							translation: "![Mapa](image:description-map)",
+						},
+					],
+				},
+			},
+		}),
+	);
+	expect(requireConfigItem(replaced.config, "water").description).toBe(replacement);
+	await expect(
+		Effect.runPromise(
+			repository.deleteResourceFx({
+				projectId: replaced.projectId,
+				expectedRevision: replaced.revision,
+				resourceUid: "description-map",
+			}),
+		),
+	).rejects.toThrow("still referenced");
+	const changed = await Effect.runPromise(
+		repository.upsertItemFx({
+			projectId: replaced.projectId,
+			expectedRevision: replaced.revision,
+			item: {
+				...requireConfigItem(replaced.config, "water"),
+				description: `${replacement}\n\nChanged.`,
+			},
+		}),
+	);
+	const deleted = await Effect.runPromise(
+		repository.deleteResourceFx({
+			projectId: changed.projectId,
+			expectedRevision: changed.revision,
+			resourceUid: "description-map",
+		}),
+	);
+	expect(deleted.resources.some(({ uid }) => uid === "description-map")).toBe(false);
 });
 
 it.each([

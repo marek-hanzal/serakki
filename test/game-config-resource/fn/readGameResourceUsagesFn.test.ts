@@ -80,6 +80,88 @@ it("tracks only rendered letter images and live translations for resource deleti
 	]);
 });
 
+it("tracks Item description images and only current translated descriptions under their exact Item owner", () => {
+	const description = "![Map](image:description-map) ![Art](artwork:description-art)";
+	const usages = readGameResourceUsagesFn(
+		prepareGameConfigFn({
+			...studioTestConfig,
+			items: {
+				water: {
+					...studioTestConfig.items.water,
+					description,
+				},
+			},
+			translations: {
+				cs: [
+					{
+						target: {
+							type: "item",
+							itemUid: "water",
+							field: "description",
+						},
+						value: description,
+						translation: "![Mapa](image:translated-map)",
+					},
+					{
+						target: {
+							type: "item",
+							itemUid: "water",
+							field: "description",
+						},
+						value: "Old description",
+						translation: "![Old](image:stale-map)",
+					},
+					{
+						target: {
+							type: "item",
+							itemUid: "removed",
+							field: "description",
+						},
+						value: description,
+						translation: "![Removed](image:orphan-map)",
+					},
+					{
+						target: {
+							type: "item",
+							itemUid: "water",
+							field: "title",
+						},
+						value: studioTestConfig.items.water.title,
+						translation: "![Plain title](image:title-map)",
+					},
+				],
+			},
+		}),
+	).filter((usage) => usage.optional);
+	expect(usages.map(({ resourceUid }) => resourceUid)).toEqual([
+		"description-map",
+		"description-art",
+		"translated-map",
+	]);
+	for (const usage of usages)
+		expect(usage).toMatchObject({
+			owner: "item",
+			ownerId: "water",
+			ownerUid: "water",
+			ownerLabel: "Water",
+		});
+	expect(usages[0]?.path).toEqual([
+		"items",
+		"water",
+		"description",
+		"image",
+		"description-map",
+	]);
+	expect(usages[2]?.path).toEqual([
+		"translations",
+		"cs",
+		0,
+		"translation",
+		"image",
+		"translated-map",
+	]);
+});
+
 it("retains every authored resource identity and field path without inventing optional references", () => {
 	const config = GameConfigSchema.parse({
 		...studioTestConfig,

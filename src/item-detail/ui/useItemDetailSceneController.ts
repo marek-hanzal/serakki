@@ -176,6 +176,7 @@ export const useItemDetailSceneController = ({
 							blockingHint: readLineBlockingHintFn({
 								line,
 								rules,
+								visible,
 							}),
 							visible,
 							enabled,

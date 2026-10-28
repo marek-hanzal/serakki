@@ -3,7 +3,7 @@ import type { readMarkdownResourceFn } from "~/game-config-resource/fn/readMarkd
 import type { MediaUrl } from "~/resource-delivery/type/MediaUrl";
 import { MediaImage } from "~/resource-delivery/ui/MediaImage";
 
-/** Artwork occupies a square; Images keep their intrinsic ratio inside the letter's available width. */
+/** Artwork occupies a square; Images keep their intrinsic ratio inside the text's available width. */
 export const MarkdownResourceImage = ({
 	reference,
 	src,

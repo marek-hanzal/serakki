@@ -288,7 +288,6 @@ export const StudioPlaylistForm = createClientOnlyFn(
 											<StudioTextControl
 												name="playlist-title"
 												label="Name"
-												autoFocus={controller.isNew}
 												readOnly={disabled}
 												value={controller.value.title}
 												onChangeFn={(title) =>
