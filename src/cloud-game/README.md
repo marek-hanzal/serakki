@@ -32,6 +32,15 @@ handoff neither clears save bytes nor repeats acquisition.
 
 [`createCloudGameSessionFx`](fx/createCloudGameSessionFx.ts) joins route producers, then closes its exact last adopted resource. Starting a package departure retires its waiter and begins this close while retaining source paint, before another package prepares. If a pending departure is superseded by the retained package, the resolved route invalidates that exact closed lease and prepares a fresh session; it never resumes the disposed resource. This also covers a successor package that already started acquisition before cancellation.
 
+[`/my/studio`](../@routes/my/studio.tsx) admits current Studio access, then joins
+`GameEngineResourceFx.prepareStudioHandoffFx` before publishing Studio. If source
+producer cleanup still leaves an active Game, this route owns its exact `closeFx`;
+concurrent cleanup joins that same final save. Preload never starts the handoff.
+Navigation cancellation retires only the waiter; accepted finalization stays with
+the installed operation Scope. Terminal failure retains the canonical critical
+error and complete save Cause, refuses Studio and uses the existing Game failure
+screen. Back readmits a fresh Game through the existing route lease lifecycle.
+
 [`HostedGameApp`](ui/HostedGameApp.tsx) composes a prepared confirmation, welcome, failed entry or installed Game. Confirmations and welcome keep stable pending controls until a ready destination commits through View Transitions; there are no standalone Game loading screens or minimum presentation holds. Game providers remount by exact diagnostic session identity. Child routes retain the current resource. Hard reset clears the current Game and re-evaluates shared entry admission; restore reacquires directly without replaying an acknowledged letter. Tutorial preference remains separate from the save's `entrySeen` acknowledgement. Isolated practice can stay painted and inert through accepted Enter and retires with its own Scope on actual welcome departure.
 
 Board departure pauses that exact Game; only a returned Board with a closed menu resumes it. Settings and Cheats open as local cards above the retained, paused Game Menu, without changing route or Game identity. Both return to the same open menu. Settings borrows shared preferences; Cheats retains its exact-save command Atom. Cheat revocation closes its card only after accepted mutations settle, without adding history or replacing accepted external navigation.

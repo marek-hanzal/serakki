@@ -9,6 +9,7 @@ import { MyCatalog } from "~/my/service/MyCatalog";
 import { BackendConnection } from "~/backend-connection/service/BackendConnection";
 import type { BrowserAuth } from "~/authentication/type/BrowserAuth";
 import type { PurchaseContractNoticeSchema } from "~/purchase-contract/schema/PurchaseContractNoticeSchema";
+import { GameEngineResourceLayer } from "~/installed-game/layer/GameEngineResourceLayer";
 
 export const noticeReadFn = vi.fn<() => Promise<readonly PurchaseContractNoticeSchema.Type[]>>();
 vi.mock("~/purchase-contract/serverfn/readPendingPurchaseContractsFn", () => ({
@@ -81,6 +82,10 @@ export const createRouterFn = async (initialEntry = "/my/profile") => {
 	};
 	const runtime = ManagedRuntime.make(
 		Layer.mergeAll(
+			GameEngineResourceLayer({
+				createResourceFx: () => Effect.die("Product admission must not acquire a Game."),
+				clearSaveFx: () => Effect.die("Product admission must not clear saves."),
+			}),
 			Layer.succeed(MyCatalog, catalog),
 			AtomRegistry.layer,
 			Layer.succeed(BackendConnection, {

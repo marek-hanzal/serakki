@@ -1,14 +1,16 @@
 // @vitest-environment jsdom
 import { LoadingScreen } from "~/ui/ui/LoadingScreen";
 import { createMemoryHistory } from "@tanstack/react-router";
-import { Cause, Deferred, Effect, Exit, Layer, Scope } from "effect";
-import { beforeEach, expect, it, vi } from "vitest";
+import { Cause, Deferred, Effect, Exit, Layer, ManagedRuntime, Scope } from "effect";
+import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { createSerakkiRouterFx } from "~/application-shell/fx/createSerakkiRouterFx";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import type { RootContext } from "~/application-shell/context/RootContext";
 import { ProjectRepository } from "~/project-authoring/service/ProjectRepository";
 import { createMemoryProjectRepositoryFx } from "~/project-authoring/fx/createMemoryProjectRepositoryFx";
 import type { BrowserAuth } from "~/authentication/type/BrowserAuth";
+import { GameEngineResourceLayer } from "~/installed-game/layer/GameEngineResourceLayer";
+import type { GameEngineResourceFx } from "~/installed-game/service/GameEngineResourceFx";
 
 const probes = vi.hoisted<{
 	cloudFx?: RootContext["cloudActivationFx"];
@@ -19,6 +21,7 @@ const probes = vi.hoisted<{
 	preferencesFx?: Effect.Effect<void>;
 	authCreateFn?: typeof import("~/authentication/fx/createBrowserAuthFx").createBrowserAuthFx;
 	repository?: ProjectRepository.Service;
+	gameRuntime?: ManagedRuntime.ManagedRuntime<GameEngineResourceFx, never>;
 	retireRoutesFx?: Effect.Effect<void>;
 	requestLoginFn?: (props: { readonly returnToCurrent: boolean }) => void;
 	cloudFn: ReturnType<typeof vi.fn<() => void>>;
@@ -130,24 +133,28 @@ vi.mock("~/application-runtime/service/RendererRuntime", () => ({
 			return Effect.void;
 		},
 		runPromise: (
-			effect: Effect.Effect<unknown, unknown, ProjectRepository>,
+			effect: Effect.Effect<unknown, unknown, ProjectRepository | GameEngineResourceFx>,
 			options?: Effect.RunOptions,
 		) => {
 			const repository = probes.repository;
-			if (repository === undefined) throw new Error("Missing document repository fixture.");
-			return Effect.runPromise(
+			const runtime = probes.gameRuntime;
+			if (repository === undefined || runtime === undefined)
+				throw new Error("Missing document capability fixture.");
+			return runtime.runPromise(
 				effect.pipe(Effect.provideService(ProjectRepository, repository)),
 				options,
 			);
 		},
 		runSync: Effect.runSync,
 		runPromiseExit: (
-			effect: Effect.Effect<unknown, unknown, ProjectRepository>,
+			effect: Effect.Effect<unknown, unknown, ProjectRepository | GameEngineResourceFx>,
 			options?: Effect.RunOptions,
 		) => {
 			const repository = probes.repository;
-			if (repository === undefined) throw new Error("Missing document repository fixture.");
-			return Effect.runPromiseExit(
+			const runtime = probes.gameRuntime;
+			if (repository === undefined || runtime === undefined)
+				throw new Error("Missing document capability fixture.");
+			return runtime.runPromiseExit(
 				effect.pipe(Effect.provideService(ProjectRepository, repository)),
 				options,
 			);
@@ -175,6 +182,15 @@ beforeEach(() => {
 			projects: [],
 		}),
 	);
+	probes.gameRuntime = ManagedRuntime.make(
+		GameEngineResourceLayer({
+			createResourceFx: () => Effect.die("Document activation must not acquire a Game."),
+			clearSaveFx: () => Effect.die("Document activation must not clear saves."),
+		}),
+	);
+});
+afterEach(async () => {
+	await probes.gameRuntime?.dispose();
 });
 
 it.each([

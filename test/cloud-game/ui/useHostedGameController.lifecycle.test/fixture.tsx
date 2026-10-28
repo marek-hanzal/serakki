@@ -48,7 +48,12 @@ export const mountGameRouteFn = async (
 			returnToMyFn,
 		});
 		controllers.set(packageId, controller);
-		return null;
+		return (
+			<div
+				data-ui="LifecycleGame"
+				data-package-id={packageId}
+			/>
+		);
 	};
 	const Package = () => {
 		const { packageId } = useParams({
