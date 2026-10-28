@@ -3,13 +3,13 @@ import { PackageRouteParamsSchema } from "~/application-shell/schema/PackageRout
 import { createFileRoute, redirect } from "@tanstack/react-router";
 import { createClientOnlyFn } from "@tanstack/react-start";
 import { Cause, Effect, Exit, Option, Scope } from "effect";
-import { useCallback } from "react";
 import { GameEntrySearchSchema } from "~/game-onboarding/schema/GameEntrySearchSchema";
 import { readExactCauseFailureFn } from "~/application-diagnostics/fn/readExactCauseFailureFn";
 import { GameLanguageProvider } from "~/game-language/ui/GameLanguageProvider";
 import { useGameTranslation } from "~/game-language/ui/useGameTranslation";
 import { GameEntry } from "~/game-onboarding/ui/GameEntry";
 import { useGameEntryErrorController } from "~/game-onboarding/ui/useGameEntryErrorController";
+import { useNativeGameEntryNavigation } from "~/game-onboarding/ui/useNativeGameEntryNavigation";
 import { createRouteLeaseFx } from "~/application-shell/fx/createRouteLeaseFx";
 import { prepareGameEntryFx } from "~/game-onboarding/fx/prepareGameEntryFx";
 import { ActionErrorPage } from "~/launcher/ui/ActionErrorPage";
@@ -120,42 +120,19 @@ export const Route = createFileRoute("/desktop/enter-game/$packageId")({
 		const { packageId } = Route.useParams();
 		const entryLease = Route.useLoaderData();
 		const { newGame } = Route.useSearch();
-		const navigateFn = Route.useNavigate();
-		const enterFn = useCallback(
-			() =>
-				navigateFn({
-					to: "/desktop/action/load-game/$packageId",
-					params: {
-						packageId,
-					},
-					search: {
-						newGame,
-					},
-					replace: true,
-				}),
-			[
-				navigateFn,
-				packageId,
-				newGame,
-			],
-		);
-		const returnFn = useCallback(
-			() =>
-				navigateFn({
-					to: "/desktop/main-menu",
-					replace: true,
-				}),
-			[
-				navigateFn,
-			],
-		);
+		const navigation = useNativeGameEntryNavigation({
+			entryLease,
+			packageId,
+			newGame,
+		});
 		return (
 			<GameLanguageProvider>
 				<GameEntry
 					key={packageId}
 					entryLease={entryLease}
-					onEnterFn={enterFn}
-					onReturnFn={returnFn}
+					readAdmittedFn={navigation.readAdmittedFn}
+					onEnterFn={navigation.enterFn}
+					onReturnFn={navigation.returnFn}
 				/>
 			</GameLanguageProvider>
 		);

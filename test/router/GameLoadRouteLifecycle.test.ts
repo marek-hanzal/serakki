@@ -1,10 +1,13 @@
 // @vitest-environment jsdom
 
+import { createMemoryHistory, Outlet } from "@tanstack/react-router";
 import { Deferred, Effect } from "effect";
 import { act, createElement } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { GameEngineResourceFx } from "~/installed-game/service/GameEngineResourceFx";
+import type { useGameEntryController } from "~/game-onboarding/ui/useGameEntryController";
+import { createTestGameSession } from "~test/support/createTestGameSession";
 import {
 	createGame,
 	createGameFxMock,
@@ -25,34 +28,17 @@ const entryFailure = vi.hoisted(
 		error: undefined,
 	}),
 );
-vi.mock("~/game-onboarding/ui/GameEntry", () => ({
-	GameEntry: ({
-		onEnterFn,
-		onReturnFn,
-	}: {
-		readonly onEnterFn: () => Promise<void>;
-		readonly onReturnFn: () => Promise<void>;
-	}) => {
-		if (entryFailure.error !== undefined) throw entryFailure.error;
-		return createElement(
-			"div",
-			null,
-			createElement(
-				"button",
-				{
-					onClick: onEnterFn,
-				},
-				"Enter world",
-			),
-			createElement(
-				"button",
-				{
-					onClick: onReturnFn,
-				},
-				"Main menu",
-			),
-		);
-	},
+vi.mock("~/game-onboarding/ui/GameEntry", async (importOriginalFn) => {
+	const original = await importOriginalFn<typeof import("~/game-onboarding/ui/GameEntry")>();
+	return {
+		GameEntry: (props: useGameEntryController.Props) => {
+			if (entryFailure.error !== undefined) throw entryFailure.error;
+			return createElement(original.GameEntry, props);
+		},
+	};
+});
+vi.mock("~/game-onboarding/ui/TutorialExample", () => ({
+	TutorialExample: () => createElement("div", null, "Practice presentation"),
 }));
 
 beforeEach(() => {
@@ -62,41 +48,147 @@ beforeEach(() => {
 afterEach(tearDownGameLoadRouteTest);
 
 describe("game load action lifecycle", () => {
-	it("repairs a direct Board entry through onboarding before acquiring its Game", async () => {
-		const game = createGame();
+	it("repairs direct Board entry and rejects retained welcome actions after Browser Back", async () => {
+		vi.useRealTimers();
+		const raw = createGame();
+		const session = await createTestGameSession({
+			config: raw.config,
+			startPaused: true,
+		});
+		const game = {
+			...raw,
+			...session,
+		};
 		createGameFxMock.mockReturnValue(Effect.succeed(game));
 		const { rendererRuntime, router } = createHarness(`/desktop/game/${packageId}/board`);
-
-		await router.load();
-		expect(router.state.location.pathname).toBe(`/desktop/enter-game/${packageId}`);
-		expect(createGameFxMock).not.toHaveBeenCalled();
-		expect(
-			rendererRuntime.runSync(
-				GameEngineResourceFx.pipe(Effect.flatMap((service) => service.currentFx)),
-			),
-		).toBeNull();
-		const container = await renderRouter(router);
-		await clickControl(container, "Main menu");
-		expect(router.state.location.pathname).toBe("/desktop/main-menu");
-		expect(createGameFxMock).not.toHaveBeenCalled();
-		expect(clearSaveMock).not.toHaveBeenCalled();
-		await act(async () => {
-			await router.navigate({
-				to: "/desktop/game/$packageId/board",
-				params: {
-					packageId,
-				},
-			});
+		router.update({
+			context: router.options.context,
+			history: createMemoryHistory({
+				initialEntries: [
+					"/desktop/main-menu",
+					`/desktop/game/${packageId}/board`,
+				],
+			}),
+			defaultPendingMs: Infinity,
 		});
-		await clickControl(container, "Enter world");
+		const menuRoute = router.routesById["/desktop/_launcher/main-menu"];
+		const desktopRoute = router.routesById["/desktop"];
+		const sceneRoute = router.routesById["/desktop/game/$packageId/_scene"];
+		const boardRoute = router.routesById["/desktop/game/$packageId/_scene/board"];
+		const original = {
+			menuLoader: menuRoute.options.loader,
+			menuComponent: menuRoute.options.component,
+			desktopComponent: desktopRoute.options.component,
+			sceneComponent: sceneRoute.options.component,
+			boardComponent: boardRoute.options.component,
+		};
+		const backGate = Promise.withResolvers<void>();
+		const loadMenuFn = vi.fn(async () => {
+			await backGate.promise;
+			return {
+				packageId: null,
+				saves: [],
+			};
+		});
+		menuRoute.options.loader = loadMenuFn;
+		menuRoute.options.component = () => createElement("div", null, "Main menu");
+		desktopRoute.options.component = Outlet;
+		sceneRoute.options.component = Outlet;
+		boardRoute.options.component = () =>
+			createElement(
+				"div",
+				{
+					"data-ui": "TestBoard",
+				},
+				"Installed Board",
+			);
+		try {
+			await router.load();
+			expect(router.state.location.pathname).toBe(`/desktop/enter-game/${packageId}`);
+			expect(createGameFxMock).not.toHaveBeenCalled();
+			expect(
+				rendererRuntime.runSync(
+					GameEngineResourceFx.pipe(Effect.flatMap((service) => service.currentFx)),
+				),
+			).toBeNull();
+			const container = await renderRouter(router);
+			await act(async () => router.history.back());
+			await vi.waitFor(() => expect(loadMenuFn).toHaveBeenCalledOnce());
+			expect(router.state.status).toBe("pending");
+			expect(container.querySelector('[data-ui="GameEntry"]')).not.toBeNull();
+			const navigating = vi.spyOn(router, "navigate");
+			await act(async () => {
+				container
+					.querySelector<HTMLButtonElement>('[data-action="next tutorial screen"]')
+					?.click();
+				container
+					.querySelector<HTMLButtonElement>('[data-action="skip tutorial"]')
+					?.click();
+				container
+					.querySelector<HTMLButtonElement>('[data-action="return to main menu"]')
+					?.click();
+			});
+			expect(navigating).not.toHaveBeenCalled();
+			expect(router.state.location.pathname).toBe("/desktop/main-menu");
+			expect(container.textContent).toContain("1 of 4");
+			expect(createGameFxMock).not.toHaveBeenCalled();
+			expect(clearSaveMock).not.toHaveBeenCalled();
+			await act(async () => router.history.forward());
+			await vi.waitFor(() => {
+				expect(router.state.status).toBe("idle");
+				expect(router.state.location.pathname).toBe(`/desktop/enter-game/${packageId}`);
+			});
+			await act(async () =>
+				container
+					.querySelector<HTMLButtonElement>('[data-action="next tutorial screen"]')
+					?.click(),
+			);
+			expect(container.textContent).toContain("2 of 4");
+			backGate.resolve();
+			await act(async () =>
+				container
+					.querySelector<HTMLButtonElement>('[data-action="return to main menu"]')
+					?.click(),
+			);
+			await vi.waitFor(() => expect(router.state.status).toBe("idle"));
+			expect(router.state.location.pathname).toBe("/desktop/main-menu");
+			expect(createGameFxMock).not.toHaveBeenCalled();
+			await act(async () => {
+				await router.navigate({
+					to: "/desktop/game/$packageId/board",
+					params: {
+						packageId,
+					},
+				});
+			});
+			const skip = container.querySelector<HTMLButtonElement>(
+				'[data-action="skip tutorial"]',
+			);
+			expect(skip).not.toBeNull();
+			await act(async () => {
+				skip?.click();
+				skip?.click();
+			});
+			await vi.waitFor(() =>
+				expect(router.state.location.pathname).toBe(`/desktop/game/${packageId}/board`),
+			);
 
-		expect(createGameFxMock).toHaveBeenCalledOnce();
-		expect(router.state.location.pathname).toBe(`/desktop/game/${packageId}/board`);
-		expect(
-			rendererRuntime.runSync(
-				GameEngineResourceFx.pipe(Effect.flatMap((service) => service.currentFx)),
-			)?.game.directory,
-		).toBe(game.directory);
+			expect(createGameFxMock).toHaveBeenCalledOnce();
+			expect(router.state.location.pathname).toBe(`/desktop/game/${packageId}/board`);
+			expect(
+				rendererRuntime.runSync(
+					GameEngineResourceFx.pipe(Effect.flatMap((service) => service.currentFx)),
+				)?.game.directory,
+			).toBe(game.directory);
+		} finally {
+			backGate.resolve();
+			menuRoute.options.loader = original.menuLoader;
+			menuRoute.options.component = original.menuComponent;
+			desktopRoute.options.component = original.desktopComponent;
+			sceneRoute.options.component = original.sceneComponent;
+			boardRoute.options.component = original.boardComponent;
+			await Effect.runPromise(session.disposeWithoutSaveFx);
+		}
 	});
 
 	it("returns from a sessionless entry failure without acquiring or clearing a Game", async () => {

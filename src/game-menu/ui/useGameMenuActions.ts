@@ -310,10 +310,17 @@ export const useGameMenuActions = ({
 
 	const requestMainMenuFn = () => requestNavigationFn("main-menu", navigation.mainMenuFn);
 
-	const requestLoadFn = (slot: GameSaveSlotSchema.Type) =>
+	const requestLoadFn = (slot: GameSaveSlotSchema.Type) => {
+		const isCurrentNavigationFn = navigation.captureLoadAdmissionFn?.();
+		if (isCurrentNavigationFn?.() === false) return;
 		requestNavigationFn("load", async (lease) => {
 			const exit = await RendererRuntime.runPromiseExit(game.listSavesFx);
-			if (leaseRef.current !== lease) return;
+			if (
+				leaseRef.current !== lease ||
+				game.presentation.isRetiredFn() ||
+				isCurrentNavigationFn?.() === false
+			)
+				return;
 			if (Exit.isFailure(exit)) {
 				reportNavigationFailureFn(lease, exit.cause);
 				return;
@@ -331,6 +338,7 @@ export const useGameMenuActions = ({
 			}
 			return navigation.loadFn(slot);
 		});
+	};
 
 	const requestSaveFn = () => {
 		if (claimActionFn("save") === undefined) return;

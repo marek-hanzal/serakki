@@ -10,6 +10,7 @@ import type { GameEntry } from "~/game-onboarding/type/GameEntry";
 export namespace useGameEntryController {
 	export interface Props {
 		readonly entryLease: RouteLease<GameEntry>;
+		readonly readAdmittedFn?: () => boolean;
 		readonly onEnterFn: () => Promise<void>;
 		readonly onReturnFn: () => Promise<void>;
 	}
@@ -37,6 +38,7 @@ export namespace useGameEntryController {
 /** Preparation owns media and the host alone admits the actual Game; pages never acknowledge entry. */
 export const useGameEntryController = ({
 	entryLease,
+	readAdmittedFn,
 	onEnterFn,
 	onReturnFn,
 }: useGameEntryController.Props): useGameEntryController.Output => {
@@ -96,6 +98,7 @@ export const useGameEntryController = ({
 	]);
 
 	const changePageFn = (page: useGameEntryController.Page) => {
+		if (readAdmittedFn?.() === false) return;
 		const callbackOwner = callbackLifetime.controller;
 		if (
 			callbackOwner === null ||
@@ -105,7 +108,12 @@ export const useGameEntryController = ({
 			return;
 		if (state.kind !== "ready" || page === state.page || transitionRef.current !== null) return;
 		const updateFn = () => {
-			if (callbackOwner.signal.aborted || ownerRef.current !== callbackOwner) return;
+			if (
+				callbackOwner.signal.aborted ||
+				ownerRef.current !== callbackOwner ||
+				readAdmittedFn?.() === false
+			)
+				return;
 			flushSync(() =>
 				setStateFn({
 					...state,
@@ -143,6 +151,7 @@ export const useGameEntryController = ({
 			});
 	};
 	const finishFn = (enter: boolean) => {
+		if (readAdmittedFn?.() === false) return;
 		const owner = callbackLifetime.controller;
 		if (ownerRef.current !== owner) return;
 		if (
@@ -162,7 +171,12 @@ export const useGameEntryController = ({
 			Effect.gen(function* () {
 				if (owner.signal.aborted) return;
 				if (enter) {
-					if (owner.signal.aborted || ownerRef.current !== owner) return;
+					if (
+						owner.signal.aborted ||
+						ownerRef.current !== owner ||
+						readAdmittedFn?.() === false
+					)
+						return;
 					yield* Effect.promise(onEnterFn);
 				} else {
 					pendingRef.current = false;
@@ -179,6 +193,7 @@ export const useGameEntryController = ({
 	return {
 		state,
 		returnFn: () => {
+			if (readAdmittedFn?.() === false) return;
 			const owner = callbackLifetime.controller;
 			if (owner === null || owner.signal.aborted || ownerRef.current !== owner) return;
 			if (state.kind !== "ready" || pendingRef.current) return;

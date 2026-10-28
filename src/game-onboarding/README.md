@@ -9,6 +9,7 @@ owns player behavior; [CONFIG.md](../../CONFIG.md) owns authored letter content.
 | Owner | Responsibility |
 | --- | --- |
 | [`GameEntry`](ui/GameEntry.tsx), [`useGameEntryController`](ui/useGameEntryController.ts) | Shared entry presentation, page transitions, one accepted Enter/Skip and exact mounted-entry continuation. |
+| [`useNativeGameEntryNavigation`](ui/useNativeGameEntryNavigation.ts) | Native entry actions borrow the exact idle history visit; retained welcome and delayed page transitions cannot supersede an accepted departure. Router retains accepted navigation settlement. |
 | [`useGameEntryErrorController`](ui/useGameEntryErrorController.ts) | Exact sessionless entry-failure visit, installed-resource escalation and stale/pending exit admission; native Link and Router retain navigation settlement. |
 | [`readCurrentGameForEntryFx`](fx/readCurrentGameForEntryFx.ts) | Native welcome and acquisition share the exact current-resource usability admission before reuse or leave. |
 | [`readGameEntryStateFx`](fx/readGameEntryStateFx.ts) | Save/preference entry decision without returning package media; route preparation uses this decision before publishing welcome. |
