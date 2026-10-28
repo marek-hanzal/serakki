@@ -10,6 +10,7 @@ import { formatByteSizeFn } from "~/ui/fn/formatByteSizeFn";
 import { Fact } from "~/ui/ui/Fact";
 import { FactList } from "~/ui/ui/FactList";
 import { LinkButton } from "~/ui/ui/LinkButton";
+import { CopyButton } from "~/ui/ui/CopyButton";
 
 interface StudioVisualOverviewProps extends useStudioVisualOverviewController.Props {
 	readonly dataUi: string;
@@ -101,7 +102,15 @@ export const StudioVisualOverview = ({
 				<Fact
 					label="Resource UID"
 					mono
-					value={resource.uid}
+					value={
+						<div className="flex items-center gap-2">
+							<span className="min-w-0">{resource.uid}</span>
+							<CopyButton
+								value={resource.uid}
+								title="Copy resource UID"
+							/>
+						</div>
+					}
 				/>
 			</StudioRootCard>
 			<div className="grid min-h-80 flex-1 grid-cols-2 gap-6">

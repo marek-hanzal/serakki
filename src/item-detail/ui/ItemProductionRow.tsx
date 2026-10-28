@@ -65,7 +65,7 @@ export const ItemProductionRow = ({
 			data-line-uid={line.uid}
 		>
 			<div
-				className="relative isolate grid min-h-[var(--ak-item-detail-line-min-height)] grid-rows-[auto_auto_minmax(2.5rem,1fr)] py-1 group-data-[ui-simple=true]/production-row:grid-rows-[minmax(min-content,1fr)_auto_minmax(0,1fr)]"
+				className="relative isolate grid min-h-[var(--ak-item-detail-line-min-height)] grid-rows-[auto_minmax(min-content,1fr)_auto] items-center gap-y-4 py-1 group-data-[ui-simple=true]/production-row:grid-rows-[minmax(min-content,1fr)_auto_minmax(0,1fr)] group-data-[ui-simple=true]/production-row:gap-y-0"
 				inert={ruleDisabled}
 			>
 				{backdrop}
@@ -78,7 +78,7 @@ export const ItemProductionRow = ({
 				</div>
 				{inputs}
 				{line.description ? (
-					<p className="row-start-3 mt-4 w-fit max-w-[70%] self-end rounded-lg bg-surface/50 px-3 py-1 text-left text-base whitespace-pre-wrap text-muted group-data-[ui-has-artwork=true]/production-row:max-w-[60%] group-data-[ui-simple=true]/production-row:row-start-2 group-data-[ui-simple=true]/production-row:mt-0 group-data-[ui-simple=true]/production-row:self-center group-data-[ui-description-centered=true]/production-row:max-w-full group-data-[ui-description-centered=true]/production-row:justify-self-center group-data-[ui-description-centered=true]/production-row:text-center">
+					<p className="row-start-3 w-fit max-w-[70%] self-end rounded-lg bg-surface/50 px-3 py-1 text-left text-base whitespace-pre-wrap text-muted group-data-[ui-has-artwork=true]/production-row:max-w-[60%] group-data-[ui-simple=true]/production-row:row-start-2 group-data-[ui-simple=true]/production-row:self-center group-data-[ui-description-centered=true]/production-row:max-w-full group-data-[ui-description-centered=true]/production-row:justify-self-center group-data-[ui-description-centered=true]/production-row:text-center">
 						{translateLineFn(line.uid, "description", line.description)}
 					</p>
 				) : null}
