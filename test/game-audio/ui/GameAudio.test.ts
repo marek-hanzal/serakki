@@ -146,6 +146,7 @@ const createAudioHarness = ({
 		playFx: playFx ?? ((cues) => Effect.sync(() => play(cues))),
 		requestDetailMusicFx: (resourceUid) => Effect.sync(() => requestDetailMusic(resourceUid)),
 		setPlaylistFx: (playlistUid) => Effect.sync(() => setPlaylist(playlistUid)),
+		releaseSessionFx: Effect.void,
 		setSoundFx: setSoundFx ?? ((sound) => Effect.sync(() => setSound(sound))),
 		closeFx: closeFx ?? Effect.sync(() => close()),
 	} satisfies createGameAudioRuntimeFx.Result;

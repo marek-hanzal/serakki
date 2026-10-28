@@ -67,7 +67,10 @@ export const createGameAudioHarnessFn = () => {
 		resume,
 		close,
 	};
-	const createContext = vi.fn(() => context);
+	const createContext = vi.fn(() => {
+		state = "suspended";
+		return context;
+	});
 	vi.stubGlobal(
 		"Audio",
 		vi.fn(function AudioMock() {

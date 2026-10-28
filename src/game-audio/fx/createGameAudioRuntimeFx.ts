@@ -38,11 +38,12 @@ export namespace createGameAudioRuntimeFx {
 			playlistUid: string | undefined,
 		) => Effect.Effect<void, never, never>;
 		readonly setSoundFx: (sound: SoundSettings) => Effect.Effect<void, never, never>;
+		readonly releaseSessionFx: Effect.Effect<void, never, never>;
 		readonly closeFx: Effect.Effect<void, unknown, never>;
 	}
 }
 
-/** Owns one streamed Music mixer and one bounded, lazy SFX mixer for a Game route. */
+/** Owns one immutable package's streamed Music and bounded lazy SFX mixer. */
 export const createGameAudioRuntimeFx = Effect.fn("createGameAudioRuntimeFx")(function* ({
 	game,
 	sound: initialSound,
@@ -354,8 +355,15 @@ export const createGameAudioRuntimeFx = Effect.fn("createGameAudioRuntimeFx")(fu
 							}),
 						);
 					},
-					() => {
+					(error: unknown) => {
 						if (disposed || generation !== musicGeneration) return;
+						if (error instanceof DOMException && error.name === "NotAllowedError") {
+							unlocked = false;
+							if (pendingMusicSlot === next) pendingMusicSlot = undefined;
+							clearSlotFn(next);
+							transitioning = false;
+							return;
+						}
 						failedMusic.add(resourceUid);
 						if (pendingMusicSlot === next) {
 							pendingMusicSlot = undefined;
@@ -608,6 +616,14 @@ export const createGameAudioRuntimeFx = Effect.fn("createGameAudioRuntimeFx")(fu
 					sound = nextSound;
 					applySoundFn();
 				}),
+			releaseSessionFx: Effect.sync(() => {
+				if (disposed) return;
+				for (const slot of sfxSlots) releaseSfxSlotFn(slot);
+				if (detailMusicId !== undefined) {
+					detailMusicId = undefined;
+					transitionDetailFn(undefined);
+				}
+			}),
 			closeFx: closeExitFx.pipe(Effect.flatMap((exit) => exit)),
 		} satisfies createGameAudioRuntimeFx.Result;
 	});
