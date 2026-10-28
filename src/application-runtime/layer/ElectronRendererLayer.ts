@@ -35,6 +35,8 @@ import { GameIncidentStorage } from "~/installed-game/service/GameIncidentStorag
 import { createHttpGameIncidentStorageFx } from "~/installed-game/fx/createHttpGameIncidentStorageFx";
 import { PlatformIdentity } from "~/platform-identity/service/PlatformIdentity";
 import { createElectronPlatformIdentityFx } from "~/platform-identity/fx/createElectronPlatformIdentityFx";
+import { PackageAudio } from "~/game-audio/service/PackageAudio";
+import { createPackageAudioFx } from "~/game-audio/fx/createPackageAudioFx";
 
 const DesktopDiagnosticsLayer = Layer.unwrap(
 	Effect.gen(function* () {
@@ -108,18 +110,23 @@ const NativeHostLayer = Layer.mergeAll(
 );
 /** Electron contributes OS capabilities; all client data operations use the shared HTTP Layer. */
 export const ElectronRendererLayer = (apiUrl: string) =>
-	HttpBackendLayer.pipe(
-		Layer.provideMerge(DesktopDiagnosticsLayer),
+	Layer.effect(PackageAudio, createPackageAudioFx()).pipe(
 		Layer.provideMerge(
-			Layer.effect(
-				BackendConnection,
-				createBackendConnectionFx({
-					baseUrl: apiUrl,
-					localClient: true,
-					bindClientFn: (clientId) => window.serakki.backend.bindClientFn(clientId),
-					localEvents: true,
-				}).pipe(Effect.orDie),
+			HttpBackendLayer.pipe(
+				Layer.provideMerge(DesktopDiagnosticsLayer),
+				Layer.provideMerge(
+					Layer.effect(
+						BackendConnection,
+						createBackendConnectionFx({
+							baseUrl: apiUrl,
+							localClient: true,
+							bindClientFn: (clientId) =>
+								window.serakki.backend.bindClientFn(clientId),
+							localEvents: true,
+						}).pipe(Effect.orDie),
+					),
+				),
+				Layer.provideMerge(NativeHostLayer),
 			),
 		),
-		Layer.provideMerge(NativeHostLayer),
 	);

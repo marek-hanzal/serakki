@@ -4,6 +4,7 @@ import { Effect } from "effect";
 import { Canvas } from "~/ui/ui/Canvas";
 import { AccentDataset } from "~/application-settings/ui/AccentDataset";
 import { LauncherStartupHydrator } from "~/launcher/ui/LauncherStartupHydrator";
+import { LauncherAudio } from "~/launcher/ui/LauncherAudio";
 import { GraphicsUnavailablePage } from "~/application-shell/ui/GraphicsUnavailablePage";
 import { RendererGraphicsUnavailableError } from "~/application-shell/error/RendererGraphicsUnavailableError";
 import { RootFatalErrorView } from "~/application-shell/ui/RootFatalErrorView";
@@ -43,6 +44,7 @@ export const Route = createFileRoute("/desktop")({
 		>
 			<AccentDataset />
 			<LauncherStartupHydrator />
+			<LauncherAudio />
 			<Canvas>
 				<Outlet />
 			</Canvas>

@@ -1,7 +1,7 @@
 import { useAtomMount, useAtomSet } from "@effect/atom-react";
 import { Cause, Effect, Option } from "effect";
 import * as Atom from "effect/reactivity/Atom";
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef } from "react";
+import { useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef } from "react";
 
 import { readExactCauseFailureFn } from "~/application-diagnostics/fn/readExactCauseFailureFn";
 import { SoundSettingsAtom } from "~/application-settings/atom/SoundSettingsAtom";
@@ -13,8 +13,11 @@ import { useGameEngine } from "~/game-presentation/ui/useGameEngine";
 import type { CommittedTransitionSchema } from "~/game-runtime/schema/CommittedTransitionSchema";
 import type { GameEngine } from "~/playable-game/type/GameEngine";
 import type { PresentationSfxEventEnumSchema } from "~/sfx-event/schema/PresentationSfxEventEnumSchema";
+import { PackageAudio } from "~/game-audio/service/PackageAudio";
+import { PackageGameEngineContext } from "~/game-presentation/context/PackageGameEngineContext";
+import type { GameDirectoryDescriptor } from "~/game-catalog/type/GameDirectoryDescriptor";
 
-const useGameAudioAtoms = (game: GameEngine) =>
+const useGameAudioAtoms = (game: GameEngine, directory: GameDirectoryDescriptor | undefined) =>
 	useMemo(() => {
 		const logGameAudioFailureFx = (message: string, cause: Cause.Cause<unknown>) =>
 			Effect.sync(() => {
@@ -26,13 +29,17 @@ const useGameAudioAtoms = (game: GameEngine) =>
 				const context = yield* Effect.context<never>();
 				const runSyncFn = Effect.runSyncWith(context);
 				let unregisterFn: (() => void) | null = null;
+				const shared = yield* Effect.serviceOption(PackageAudio);
 				const audio = yield* Effect.acquireRelease(
-					Effect.suspend(() =>
-						createGameAudioRuntimeFx({
-							game,
-							sound: get.once(SoundSettingsAtom),
-						}),
-					),
+					Effect.suspend(() => {
+						if (game.presentation.isRetiredFn()) return Effect.interrupt;
+						return directory !== undefined && Option.isSome(shared)
+							? shared.value.acquireFx(directory)
+							: createGameAudioRuntimeFx({
+									game,
+									sound: get.once(SoundSettingsAtom),
+								});
+					}),
 					(audio) =>
 						audio.closeFx.pipe(
 							Effect.catchCause((cause) =>
@@ -222,6 +229,7 @@ const useGameAudioAtoms = (game: GameEngine) =>
 		};
 	}, [
 		game,
+		directory,
 	]);
 
 export namespace useGameAudioController {
@@ -230,9 +238,10 @@ export namespace useGameAudioController {
 	}
 }
 
-/** Owns one failure-isolated packaged-audio runtime for the current Game route. */
+/** Binds exact-session cues and detail music; native installed Games borrow document playback. */
 export const useGameAudioController = (): useGameAudioController.Output => {
 	const currentGame = useGameEngine();
+	const installed = useContext(PackageGameEngineContext);
 	// Studio metadata wrappers retain this exact session's immutable audio and event capabilities.
 	const game = useMemo(
 		() => currentGame,
@@ -240,7 +249,7 @@ export const useGameAudioController = (): useGameAudioController.Output => {
 			currentGame.committedTransitionAtom,
 		],
 	);
-	const audioAtoms = useGameAudioAtoms(game);
+	const audioAtoms = useGameAudioAtoms(game, installed?.directory);
 	const activeAudioAtomsRef = useRef<typeof audioAtoms | null>(null);
 	useAtomMount(audioAtoms.audioAtom);
 	const prepareFn = useAtomSet(audioAtoms.prepareAtom);
