@@ -37,8 +37,14 @@ export const createMainDragAssistanceFx = Effect.fn("createMainDragAssistanceFx"
 		Effect.gen(function* () {
 			if (actor.container.destroyed) return;
 			const item = actors.canonicalItems.get(actor.item.id) ?? actor.item;
+			const receivesTransport = game.config.itemById
+				.get(item.itemUid)
+				?.merge?.some((rule) => rule.action === "space");
 			const alpha =
-				hint === null || hint.sourceId === item.id || hint.targets.has(item.itemUid)
+				hint === null ||
+				hint.sourceId === item.id ||
+				hint.targets.has(item.itemUid) ||
+				receivesTransport
 					? 1
 					: 0.5;
 			// Canonical refreshes must not restart a transition already headed to this target.

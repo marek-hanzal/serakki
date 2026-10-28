@@ -30,7 +30,7 @@ import {
 } from "~test/tile-interaction/fx/MainDragController.test/fixture";
 
 describe("main drag controller: preview", () => {
-	it("keeps source-directed assistance live before newborn publication and retires it with the drag", () => {
+	it("keeps directional targets and transport receivers clear before newborn publication and retires assistance with the drag", () => {
 		const target = createItem("target", 1);
 		const reverse = createItem("reverse", 2);
 		const portal = createItem("portal", 3);
@@ -106,7 +106,7 @@ describe("main drag controller: preview", () => {
 		expect(alphaFn(item.id)).toBe(1);
 		expect(alphaFn(target.id)).toBe(1);
 		expect(alphaFn(reverse.id)).toBe(0.5);
-		expect(alphaFn(portal.id)).toBe(0.5);
+		expect(alphaFn(portal.id)).toBe(1);
 		const admittedAnimations = mounted.animations.length;
 		refreshFn();
 		expect(mounted.animations).toHaveLength(admittedAnimations);
@@ -121,7 +121,7 @@ describe("main drag controller: preview", () => {
 		const relevant = createDragActor({
 			...bornItem,
 			id: "relevant:newborn",
-			itemUid: target.itemUid,
+			itemUid: portal.itemUid,
 		});
 		Effect.runSync(mounted.controller.prepareActorAssistanceFx(relevant));
 		expect(relevant.lifecycleLayer.alpha).toBe(1);
