@@ -4,6 +4,7 @@ import type { IdSchema } from "~/game-value/schema/IdSchema";
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import { resolveActiveJobStatusFx } from "~/production-job/fx/resolveActiveJobStatusFx";
 import type { JobStatusEnumSchema } from "~/production-job/schema/JobStatusEnumSchema";
+import type { JobQueueRequestSchema } from "~/production-job/schema/JobQueueRequestSchema";
 import { narrowLineOwnerItemFn } from "~/production-line/fn/narrowLineOwnerItemFn";
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
 import { readLineInputAutofillCoverageFx } from "~/production-input/fx/readLineInputAutofillCoverageFx";
@@ -88,6 +89,39 @@ const readVisibleWorkLineUidsFx = Effect.fn("readVisibleWorkLineUidsFx")(functio
 	return visibleLineUids;
 });
 
+/** Admitted queue intent still waits for its selected material and physical delivery settlement. */
+const readQueuedLineSupplyStatusFx = Effect.fn("readQueuedLineSupplyStatusFx")(function* ({
+	request,
+	requests,
+	start,
+	runtime,
+}: {
+	readonly request: JobQueueRequestSchema.Type;
+	readonly requests: readonly JobQueueRequestSchema.Type[];
+	readonly start: resolveLineStartFx.Result;
+	readonly runtime: RuntimeSchema.Type;
+}) {
+	const selected = requests.find(
+		(candidate) => candidate.lineUid === request.lineUid && candidate.materialSelected,
+	);
+	if (selected !== undefined)
+		return selected.id === request.id &&
+			start.run.ready &&
+			!start.hasPendingDeliveries &&
+			!start.hasExpiredInput
+			? ("inputs-ready" as const)
+			: ("waiting-inputs" as const);
+	const coverage = yield* readLineInputAutofillCoverageFx({
+		ownerItemId: start.ownerItemId,
+		lineUid: request.lineUid,
+		runtime,
+	});
+	if (coverage.type === "incomplete" || coverage.plan.entry.length > 0)
+		return "waiting-inputs" as const;
+	// Each row reads the same snapshot; readiness does not predict dispatch order.
+	return start.run.ready ? ("inputs-ready" as const) : ("blocked-condition" as const);
+});
+
 /** Projects active and queued line work for one exact line owner. */
 export const readItemDetailQueueFx = Effect.fn("readItemDetailQueueFx")(function* ({
 	itemId,
@@ -146,26 +180,12 @@ export const readItemDetailQueueFx = Effect.fn("readItemDetailQueueFx")(function
 					}),
 				);
 				if (Result.isFailure(hardConditions)) return "blocked-condition" as const;
-				const selected = allRequests.find(
-					(candidate) =>
-						candidate.lineUid === request.lineUid && candidate.materialSelected,
-				);
-				if (selected !== undefined)
-					return selected.id === request.id &&
-						start.run.ready &&
-						!start.hasPendingDeliveries &&
-						!start.hasExpiredInput
-						? ("inputs-ready" as const)
-						: ("waiting-inputs" as const);
-				const coverage = yield* readLineInputAutofillCoverageFx({
-					ownerItemId: owner.id,
-					lineUid: request.lineUid,
+				return yield* readQueuedLineSupplyStatusFx({
+					request,
+					requests: allRequests,
+					start,
 					runtime,
 				});
-				if (coverage.type === "incomplete" || coverage.plan.entry.length > 0)
-					return "waiting-inputs" as const;
-				// Each row reads the same snapshot; readiness does not predict dispatch order.
-				return start.run.ready ? ("inputs-ready" as const) : ("blocked-condition" as const);
 			});
 			return {
 				requestId: request.id,

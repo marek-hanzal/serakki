@@ -39,14 +39,14 @@ export const useItemDetailContentController = ({
 	const { isTargetCurrentFn } = useItemDetailControl();
 	const canSubmitFn = useCallback(
 		(props: readItemLinePresentationFx.Props) => {
+			if (!active) return false;
 			if (
-				!active ||
 				target.kind !== "runtime" ||
 				target.removal !== undefined ||
-				target.itemId !== props.ownerItemId ||
-				!isTargetCurrentFn(target, generation)
+				target.itemId !== props.ownerItemId
 			)
 				return false;
+			if (!isTargetCurrentFn(target, generation)) return false;
 			const presentation = game.readFn(readItemLinePresentationFx(props));
 			if (Exit.isFailure(presentation)) throw presentation.cause;
 			return presentation.value;

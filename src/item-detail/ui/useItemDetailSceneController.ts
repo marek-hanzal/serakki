@@ -9,6 +9,7 @@ import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import { useGameEngine } from "~/game-presentation/ui/useGameEngine";
 import { useRuntimeSelector } from "~/game-presentation/ui/useRuntimeSelector";
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
+import type { RuntimeItemSchema } from "~/game-runtime/schema/RuntimeItemSchema";
 import { RuntimeFx } from "~/game-runtime/context/RuntimeFx";
 import { readItemRemainingUnitsFn } from "~/production-action/fn/readItemRemainingUnitsFn";
 import { resolveJobQueueFx } from "~/production-job/fx/resolveJobQueueFx";
@@ -68,6 +69,93 @@ export namespace useItemDetailSceneController {
 	}
 }
 
+/** Projects one Line against the same snapshot; only a live Board owner supplies runtime admission. */
+const readDetailLineStateFx = Effect.fn("readDetailLineStateFx")(function* ({
+	line,
+	runtime,
+	owner,
+}: {
+	readonly line: LineSchema.Type;
+	readonly runtime: RuntimeSchema.Type;
+	readonly owner?: RuntimeItemSchema.Type;
+}) {
+	if (owner === undefined || owner.location.scope !== "board")
+		return {
+			line,
+			visible: line.show,
+			enabled: line.enable,
+			blockingHint: undefined,
+			materialVisualAvailable: false,
+			queueReady: false,
+			playReady: false,
+		};
+	const rules = yield* lineRulesFx({
+		origin: owner.location,
+		rules: line.rules,
+	});
+	const visible = resolveLineShowFn({
+		line,
+		rules,
+	});
+	const enabled = resolveLineEnableFn({
+		line,
+		rules,
+	});
+	const hasMaterialInput = line.input.some((input) => input.type === "materials");
+	const inspectMaterials = visible && enabled && hasMaterialInput;
+	const materialsAvailable = inspectMaterials
+		? (yield* readLineInputAutofillCoverageFx({
+				ownerItemId: owner.id,
+				lineUid: line.uid,
+				runtime,
+			})).type === "complete"
+		: false;
+	const materialVisualAvailable =
+		// Own outbound claims keep the tint stable; only settled material admits a start.
+		materialsAvailable ||
+		(inspectMaterials
+			? (yield* planLineInputAutofillFx({
+					ownerItemId: owner.id,
+					lineUid: line.uid,
+					runtime,
+				})).remainingMissingQuantity === 0
+			: false);
+	let queueReady = false;
+	let playReady = false;
+	const productionAdmissionOpen = visible && enabled && isItemProductionAdmissionOpenFn(owner);
+	if (productionAdmissionOpen) {
+		const start = yield* resolveLineStartFx({
+			ownerItemId: owner.id,
+			lineUid: line.uid,
+			runtime,
+		});
+		if (start.queue.available) {
+			queueReady = Result.isSuccess(
+				yield* Effect.result(
+					assertLineEnqueueConditionsFx({
+						resolution: start,
+						runtime,
+					}),
+				),
+			);
+		}
+		playReady = queueReady && (!hasMaterialInput || materialsAvailable);
+	}
+	return {
+		line,
+		blockingHint: readLineBlockingHintFn({
+			line,
+			rules,
+			visible,
+		}),
+		visible,
+		enabled,
+		materialVisualAvailable,
+		queueReady,
+		playReady,
+	};
+});
+
 /** Keeps identity and basic authored facts together for the exact visible item. */
 export const useItemDetailSceneController = ({
 	target,
@@ -87,103 +175,17 @@ export const useItemDetailSceneController = ({
 			const item =
 				itemUid === undefined ? runtimeItem?.item : game.config.itemById.get(itemUid);
 			if (item === undefined) return undefined;
-			const boardLocation =
-				runtimeItem?.location.scope === "board" && finalSnapshot === undefined
-					? runtimeItem.location
-					: undefined;
-			const boardOwnerItemId = boardLocation === undefined ? undefined : runtimeItem?.id;
 			const productionLines = item.lines.filter(
 				(line) => line.trigger === LineTriggerEnumSchema.enum.manual,
 			);
 			const lineStates = game.readFn(
-				Effect.forEach(productionLines, (line) => {
-					// Only a live Board owner supplies a physical origin for visibility rules.
-					if (boardLocation === undefined || boardOwnerItemId === undefined)
-						return Effect.succeed({
-							line,
-							visible: line.show,
-							enabled: line.enable,
-							blockingHint: undefined,
-							materialsAvailable: false,
-							materialVisualAvailable: false,
-							queueReady: false,
-							playReady: false,
-						});
-					return Effect.gen(function* () {
-						const rules = yield* lineRulesFx({
-							origin: boardLocation,
-							rules: line.rules,
-						});
-						const visible = resolveLineShowFn({
-							line,
-							rules,
-						});
-						const enabled = resolveLineEnableFn({
-							line,
-							rules,
-						});
-						const hasMaterialInput = line.input.some(
-							(input) => input.type === "materials",
-						);
-						const inspectMaterials = visible && enabled && hasMaterialInput;
-						const materialsAvailable = inspectMaterials
-							? (yield* readLineInputAutofillCoverageFx({
-									ownerItemId: boardOwnerItemId,
-									lineUid: line.uid,
-									runtime,
-								})).type === "complete"
-							: false;
-						const materialVisualAvailable =
-							// Own outbound claims keep the tint stable; only settled material admits a start.
-							materialsAvailable ||
-							(inspectMaterials
-								? (yield* planLineInputAutofillFx({
-										ownerItemId: boardOwnerItemId,
-										lineUid: line.uid,
-										runtime,
-									})).remainingMissingQuantity === 0
-								: false);
-						let queueReady = false;
-						let playReady = false;
-						const productionAdmissionOpen =
-							visible &&
-							enabled &&
-							runtimeItem !== undefined &&
-							isItemProductionAdmissionOpenFn(runtimeItem);
-						if (productionAdmissionOpen) {
-							const start = yield* resolveLineStartFx({
-								ownerItemId: boardOwnerItemId,
-								lineUid: line.uid,
-								runtime,
-							});
-							if (start.queue.available) {
-								queueReady = Result.isSuccess(
-									yield* Effect.result(
-										assertLineEnqueueConditionsFx({
-											resolution: start,
-											runtime,
-										}),
-									),
-								);
-							}
-							playReady = queueReady && (!hasMaterialInput || materialsAvailable);
-						}
-						return {
-							line,
-							blockingHint: readLineBlockingHintFn({
-								line,
-								rules,
-								visible,
-							}),
-							visible,
-							enabled,
-							materialsAvailable,
-							materialVisualAvailable,
-							queueReady,
-							playReady,
-						};
-					});
-				}).pipe(
+				Effect.forEach(productionLines, (line) =>
+					readDetailLineStateFx({
+						line,
+						runtime,
+						owner: finalSnapshot === undefined ? runtimeItem : undefined,
+					}),
+				).pipe(
 					Effect.provideService(RuntimeFx, {
 						read: Effect.succeed(runtime),
 					}),
