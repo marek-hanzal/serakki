@@ -26,6 +26,7 @@ export const GameMenuSettings = (props: useGameMenuSettingsController.Props) => 
 	return (
 		<GameMenuPanel
 			dataUi="GameMenuSettings"
+			disabled={model.blocked}
 			onCloseFn={onCloseFn}
 		>
 			<ModelProvider model={model}>

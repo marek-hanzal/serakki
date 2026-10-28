@@ -18,6 +18,7 @@ export const GameMenuCheats = ({
 	return (
 		<GameMenuPanel
 			dataUi="GameMenuCheats"
+			disabled={controller.model.blocked}
 			onCloseFn={controller.onBackFn}
 		>
 			<Cheats

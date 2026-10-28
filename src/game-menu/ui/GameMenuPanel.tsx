@@ -10,9 +10,11 @@ export const GameMenuPanel = ({
 	children,
 	onCloseFn,
 	dataUi,
+	disabled,
 }: PropsWithChildren<{
 	readonly onCloseFn: () => void;
 	readonly dataUi: string;
+	readonly disabled: boolean;
 }>) => {
 	const focus = useOverlayFocus({
 		onCloseFn,
@@ -28,6 +30,12 @@ export const GameMenuPanel = ({
 			}}
 			className="absolute inset-0 z-10 flex items-center justify-end overflow-hidden p-[var(--ak-viewport-padding)] outline-none"
 			data-ui={dataUi}
+			data-ui-cursor={disabled ? "default" : "back"}
+			onPointerDown={(event) => {
+				if (disabled || event.target !== event.currentTarget) return;
+				event.preventDefault();
+				onCloseFn();
+			}}
 			data-ui-overlay-layer="modal"
 			data-ui-portal-root=""
 		>

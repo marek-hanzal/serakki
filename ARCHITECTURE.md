@@ -82,8 +82,10 @@ Only `GameOverlayActivated_t` confirms actual activation; issuing a void SDK com
 is not proof of opening. The SDK uses ManualDispatch exclusively, returning every
 borrowed callback in a finally block. Activation sends the existing host pause event:
 the installed Game Menu cancels Board interaction and owns pausing its canonical
-Game Loop. Closing Steam leaves that menu open; only the player's Return to game
-resumes playback. There is no second simulation clock or save owner.
+Game Loop. Closing Steam leaves that menu open; playback resumes only after the
+player dismisses the Game Menu. Clicking empty backdrop space dismisses the front
+menu panel, or closes the pause menu when no panel covers it. There is no second
+simulation clock or save owner.
 
 The owner explicitly approved the narrow macOS binding on 2026-10-24:
 [`SteamOverlayView.m`](electron/main/SteamOverlayView.m) creates one transparent

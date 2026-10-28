@@ -57,6 +57,7 @@ export const GameMenuDialog = ({ game, phase, actions }: GameMenuDialogProps) =>
 		panel: actions.panel,
 	});
 	const actionCursorIntent = actions.pending ? "wait" : undefined;
+	const backdropDisabled = phase === "exiting" || actions.pending;
 	const saveMenu = useGameSaveMenuController({
 		disabled: actions.actionDisabled,
 		loading: actions.activeAction === "load",
@@ -68,6 +69,12 @@ export const GameMenuDialog = ({ game, phase, actions }: GameMenuDialogProps) =>
 			className={`${MenuStyle.backdrop} absolute inset-0 z-[80] flex cursor-default items-center justify-end overflow-hidden p-[var(--ak-viewport-padding)] text-overlay-foreground`}
 			data-ui="GameMenuBackdrop"
 			data-phase={phase}
+			data-ui-cursor={backdropDisabled ? "default" : "back"}
+			onPointerDown={(event) => {
+				if (backdropDisabled || event.target !== event.currentTarget) return;
+				event.preventDefault();
+				actions.closeFn();
+			}}
 			style={{
 				viewTransitionName: gameMenuBackdropViewTransitionName,
 			}}
