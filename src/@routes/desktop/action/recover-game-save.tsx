@@ -1,15 +1,13 @@
-import { useGameTranslation } from "~/game-language/ui/useGameTranslation";
 import { createClientOnlyFn } from "@tanstack/react-start";
 import { createFileRoute, redirect, type ErrorComponentProps } from "@tanstack/react-router";
-import { Effect, Exit, Option } from "effect";
+import { Effect } from "effect";
 import { z } from "zod";
 import { IdSchema } from "~/game-value/schema/IdSchema";
 
-import { readExactCauseFailureFn } from "~/application-diagnostics/fn/readExactCauseFailureFn";
+import { readActionRouteFailureFn } from "~/application-shell/fn/readActionRouteFailureFn";
 import { runActionRouteFx } from "~/application-shell/fx/runActionRouteFx";
 import { GameEngineResourceFx } from "~/installed-game/service/GameEngineResourceFx";
-import { useFailedGameActionController } from "~/installed-game/ui/useFailedGameActionController";
-import { ActionErrorPage } from "~/launcher/ui/ActionErrorPage";
+import { FailedGameActionErrorPage } from "~/installed-game/ui/FailedGameActionErrorPage";
 
 const GameSaveRecoverySearchSchema = z
 	.object({
@@ -20,7 +18,7 @@ const GameSaveRecoverySearchSchema = z
 export const Route = createFileRoute("/desktop/action/recover-game-save")({
 	validateSearch: GameSaveRecoverySearchSchema,
 	loaderDeps: ({ search }) => search,
-	loader: async ({ context, deps }) => {
+	loader: async ({ abortController: { signal }, context, deps }) => {
 		const completed = await context.rendererRuntime.runPromiseExit(
 			runActionRouteFx(
 				GameEngineResourceFx.pipe(
@@ -31,36 +29,22 @@ export const Route = createFileRoute("/desktop/action/recover-game-save")({
 					),
 				),
 			),
+			{
+				signal,
+			},
 		);
-		if (Exit.isFailure(completed)) {
-			const failure = readExactCauseFailureFn(completed.cause);
-			if (Option.isSome(failure)) throw failure.value;
-			throw completed.cause;
-		}
+		const failure = readActionRouteFailureFn(completed, signal.aborted, signal.reason);
+		if (failure !== null) throw failure.error;
 		throw redirect({
 			to: "/desktop/main-menu",
 			replace: true,
 		});
 	},
 	pendingMs: Infinity,
-	errorComponent: createClientOnlyFn((props: ErrorComponentProps) => {
-		const { translate } = useGameTranslation();
-
-		const controller = useFailedGameActionController({
-			error: props.error,
-			from: "/desktop/action/recover-game-save",
-		});
-		return (
-			<ActionErrorPage
-				{...props}
-				description={translate(
-					"Couldn't delete this save. Your other saves are unchanged. The game won't load automatically.",
-				)}
-				resetDisabled={controller.blocked}
-				resetFn={controller.retryFn}
-				resetLabel="Retry cleanup"
-				title={translate("Save recovery failed")}
-			/>
-		);
-	}),
+	errorComponent: createClientOnlyFn((props: ErrorComponentProps) => (
+		<FailedGameActionErrorPage
+			from="/desktop/action/recover-game-save"
+			error={props.error}
+		/>
+	)),
 });

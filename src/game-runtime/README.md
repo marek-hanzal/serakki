@@ -109,6 +109,10 @@ Concurrent cleanup callers join the same attempt. Failed ordinary final save fre
 
 Ordinary desktop Game and package-entry admission uses `GameEngineResourceFx.admitCurrentFx`: it joins accepted finalization before re-reading the exact active usable resource. Cancelling navigation interrupts only that admission waiter. `currentFx` deliberately also exposes a finalizing resource for trusted-close ownership; it does not authorize ordinary scene reuse or another Leave.
 
+Action loaders bind their exact route abort signal to [`runActionRouteFx`](../application-shell/fx/runActionRouteFx.ts), including its animation wait and restore read/validation. Superseding navigation revokes that preparation without disposing the current Game or publishing a critical failure. [`readActionRouteFailureFn`](../application-shell/fn/readActionRouteFailureFn.ts) distinguishes expected route interruption from exact typed failure or a complete Cause. Once the installed service publishes `Finalizing`, its operation Scope retains settlement and navigation cancels only the waiter. Native close retains its provisional claim and readiness receipt under [`bootstrapRendererControlledCloseFx`](../application-runtime/fx/bootstrapRendererControlledCloseFx.ts); abandoning its terminal exit route also revokes preflight, so rejected close cannot later dispose a readmitted Board.
+
+Failed bootstrap cleanup and save-recovery routes share [`FailedGameActionErrorPage`](../installed-game/ui/FailedGameActionErrorPage.tsx), which binds their exact failure visit to the existing retry controller and corresponding action text. It owns no Game or route admission.
+
 ## Changing this island?
 
 Likely affected:

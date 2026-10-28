@@ -3,27 +3,32 @@ import { Effect } from "effect";
 import { match } from "ts-pattern";
 
 import { GameLeaveDestinationSchema } from "~/application-shell/schema/GameLeaveDestinationSchema";
+import { readActionRouteFailureFn } from "~/application-shell/fn/readActionRouteFailureFn";
 import { runActionRouteFx } from "~/application-shell/fx/runActionRouteFx";
 import { GameEngineResourceFx } from "~/installed-game/service/GameEngineResourceFx";
 
 export const Route = createFileRoute("/desktop/game/$packageId/action/leave")({
 	validateSearch: GameLeaveDestinationSchema,
 	loaderDeps: ({ search }) => search,
-	loader: async ({ context, deps }) => {
-		try {
-			await context.rendererRuntime.runPromise(
-				runActionRouteFx(
-					GameEngineResourceFx.pipe(
-						Effect.flatMap((service) =>
-							service.releaseFx({
-								resource: context.gameEngineResource,
-							}),
-						),
+	loader: async ({ abortController: { signal }, context, deps }) => {
+		const completed = await context.rendererRuntime.runPromiseExit(
+			runActionRouteFx(
+				GameEngineResourceFx.pipe(
+					Effect.flatMap((service) =>
+						service.releaseFx({
+							resource: context.gameEngineResource,
+						}),
 					),
 				),
-			);
-		} catch (cause) {
-			throw context.gameEngineResource.markCriticalFailureFn("game-leave", cause);
+			),
+			{
+				signal,
+			},
+		);
+		const failure = readActionRouteFailureFn(completed, signal.aborted, signal.reason);
+		if (failure !== null) {
+			if (failure.type === "aborted") throw failure.error;
+			throw context.gameEngineResource.markCriticalFailureFn("game-leave", failure.error);
 		}
 		return match(deps)
 			.with(

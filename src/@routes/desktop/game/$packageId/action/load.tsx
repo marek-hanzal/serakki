@@ -1,11 +1,11 @@
 import { useGameTranslation } from "~/game-language/ui/useGameTranslation";
 import { createClientOnlyFn } from "@tanstack/react-start";
 import { createFileRoute, redirect } from "@tanstack/react-router";
-import { Effect, Exit, Option } from "effect";
+import { Effect } from "effect";
 import { z } from "zod";
 
 import { runActionRouteFx } from "~/application-shell/fx/runActionRouteFx";
-import { readExactCauseFailureFn } from "~/application-diagnostics/fn/readExactCauseFailureFn";
+import { readActionRouteFailureFn } from "~/application-shell/fn/readActionRouteFailureFn";
 import { GameEngineResourceFx } from "~/installed-game/service/GameEngineResourceFx";
 import { GameSaveSlotSchema } from "~/game-persistence/schema/GameSaveSlotSchema";
 import { ActionErrorPage } from "~/launcher/ui/ActionErrorPage";
@@ -19,7 +19,7 @@ export const Route = createFileRoute("/desktop/game/$packageId/action/load")({
 		})
 		.strict(),
 	loaderDeps: ({ search }) => search,
-	loader: async ({ context, params, deps }) => {
+	loader: async ({ abortController: { signal }, context, params, deps }) => {
 		const completed = await context.rendererRuntime.runPromiseExit(
 			runActionRouteFx(
 				GameEngineResourceFx.pipe(
@@ -31,12 +31,12 @@ export const Route = createFileRoute("/desktop/game/$packageId/action/load")({
 					),
 				),
 			),
+			{
+				signal,
+			},
 		);
-		if (Exit.isFailure(completed)) {
-			const failure = readExactCauseFailureFn(completed.cause);
-			if (Option.isSome(failure)) throw failure.value;
-			throw completed.cause;
-		}
+		const failure = readActionRouteFailureFn(completed, signal.aborted, signal.reason);
+		if (failure !== null) throw failure.error;
 		throw redirect({
 			to: "/desktop/action/load-game/$packageId",
 			params,

@@ -162,7 +162,10 @@ it("settles admitted restore after departure without redirecting or replacing th
 		await f.router.navigate({
 			to: "/desktop/settings/game",
 		});
-		expect(settled).toBe(false);
+		expect(settled).toBe(true);
+		const canceled = await execution.value;
+		expect(Exit.isFailure(canceled) && Cause.hasInterruptsOnly(canceled.cause)).toBe(true);
+		expect(promotedFn).not.toHaveBeenCalled();
 		disposeGate.resolve();
 		await vi.waitFor(() => {
 			expect(promotedFn).toHaveBeenCalledOnce();
@@ -181,7 +184,7 @@ it("settles admitted restore after departure without redirecting or replacing th
 		);
 		const exit = await execution.value;
 		await loading;
-		expect(Exit.isSuccess(exit)).toBe(true);
+		expect(exit).toBe(canceled);
 		expect(f.router.state.location.pathname).toBe("/desktop/settings/game");
 		expect(f.rendererRuntime.runSync(f.service.currentFx)).toBe(successor);
 		expect(createGameFxMock).toHaveBeenCalledTimes(2);

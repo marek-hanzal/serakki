@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { Effect, Exit } from "effect";
+import { Cause, Effect, Exit } from "effect";
 import { act, type ComponentProps } from "react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { GameEngineResourceFx } from "~/installed-game/service/GameEngineResourceFx";
@@ -145,7 +145,7 @@ it("settles accepted discard without clearing saves or redirecting a successor a
 				to: "/desktop/settings/game",
 			});
 		});
-		expect(settled).toBe(false);
+		expect(settled).toBe(true);
 		createGameFxMock.mockReturnValue(
 			Effect.succeed(
 				createGame({
@@ -165,7 +165,8 @@ it("settles accepted discard without clearing saves or redirecting a successor a
 		);
 		acknowledgment.resolve();
 		await act(async () => {
-			expect(Exit.isSuccess(await admitted)).toBe(true);
+			const exit = await admitted;
+			expect(Exit.isFailure(exit) && Cause.hasInterruptsOnly(exit.cause)).toBe(true);
 		});
 		expect(settled).toBe(true);
 		expect(f.rendererRuntime.runSync(f.service.currentFx)).toBe(successor);

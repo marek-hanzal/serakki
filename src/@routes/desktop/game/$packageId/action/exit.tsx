@@ -13,13 +13,17 @@ import { GameEngineResourceFx } from "~/installed-game/service/GameEngineResourc
  * Electron.
  */
 export const Route = createFileRoute("/desktop/game/$packageId/action/exit")({
-	loader: async ({ context }) => {
+	loader: async ({ abortController: { signal }, context }) => {
+		// The exact terminal route may revoke preflight; accepted finalization retains its service Scope.
 		const result = await context.rendererRuntime.runPromise(
 			runActionRouteFx(
 				GameEngineResourceFx.pipe(
 					Effect.flatMap((service) => service.closeFx(context.gameEngineResource)),
 				),
 			),
+			{
+				signal,
+			},
 		);
 		if (result.type === "finalization-failed") {
 			console.error(

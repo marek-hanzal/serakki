@@ -1,15 +1,13 @@
-import { useGameTranslation } from "~/game-language/ui/useGameTranslation";
 import { createClientOnlyFn } from "@tanstack/react-start";
 import { createFileRoute, redirect, type ErrorComponentProps } from "@tanstack/react-router";
-import { Effect, Exit } from "effect";
+import { Effect } from "effect";
 import { z } from "zod";
 import { IdSchema } from "~/game-value/schema/IdSchema";
 
-import { readExactCauseFailureFn } from "~/application-diagnostics/fn/readExactCauseFailureFn";
+import { readActionRouteFailureFn } from "~/application-shell/fn/readActionRouteFailureFn";
 import { runActionRouteFx } from "~/application-shell/fx/runActionRouteFx";
 import { GameEngineResourceFx } from "~/installed-game/service/GameEngineResourceFx";
-import { useFailedGameActionController } from "~/installed-game/ui/useFailedGameActionController";
-import { ActionErrorPage } from "~/launcher/ui/ActionErrorPage";
+import { FailedGameActionErrorPage } from "~/installed-game/ui/FailedGameActionErrorPage";
 
 const FailedGameDiscardSearchSchema = z
 	.object({
@@ -20,42 +18,29 @@ const FailedGameDiscardSearchSchema = z
 export const Route = createFileRoute("/desktop/action/discard-failed-game")({
 	validateSearch: FailedGameDiscardSearchSchema,
 	loaderDeps: ({ search }) => search,
-	loader: async ({ context, deps }) => {
+	loader: async ({ abortController: { signal }, context, deps }) => {
 		const completed = await context.rendererRuntime.runPromiseExit(
 			runActionRouteFx(
 				GameEngineResourceFx.pipe(
 					Effect.flatMap((service) => service.discardFailedFx(deps.packageId)),
 				),
 			),
+			{
+				signal,
+			},
 		);
-		if (Exit.isFailure(completed)) {
-			const failure = readExactCauseFailureFn(completed.cause);
-			throw failure._tag === "Some" ? failure.value : completed.cause;
-		}
+		const failure = readActionRouteFailureFn(completed, signal.aborted, signal.reason);
+		if (failure !== null) throw failure.error;
 		throw redirect({
 			to: "/desktop/main-menu",
 			replace: true,
 		});
 	},
 	pendingMs: Infinity,
-	errorComponent: createClientOnlyFn((props: ErrorComponentProps) => {
-		const { translate } = useGameTranslation();
-
-		const controller = useFailedGameActionController({
-			error: props.error,
-			from: "/desktop/action/discard-failed-game",
-		});
-		return (
-			<ActionErrorPage
-				{...props}
-				description={translate(
-					"Couldn't clean up after the game failed to start. No saves were deleted, and any game opened since then is unchanged.",
-				)}
-				resetDisabled={controller.blocked}
-				resetFn={controller.retryFn}
-				resetLabel="Retry exit"
-				title={translate("Game exit failed")}
-			/>
-		);
-	}),
+	errorComponent: createClientOnlyFn((props: ErrorComponentProps) => (
+		<FailedGameActionErrorPage
+			from="/desktop/action/discard-failed-game"
+			error={props.error}
+		/>
+	)),
 });
