@@ -7,7 +7,6 @@ import { useItemDetailPresentation } from "~/item-detail/ui/useItemDetailPresent
 import { useItemDetailContentController } from "~/item-detail/ui/useItemDetailContentController";
 import { readDataUiFn } from "~/ui/fn/readDataUiFn";
 import { match, P } from "ts-pattern";
-import { AnimatePresence, motion } from "motion/react";
 import { useMemo, useRef, type RefObject } from "react";
 import { ItemDetailIntentContext } from "~/item-detail/context/ItemDetailIntentContext";
 
@@ -16,7 +15,7 @@ interface ItemDetailSceneProps extends useItemDetailSceneController.Props {
 	readonly generation: number;
 }
 
-/** Exiting content cannot issue commands from its retained projection. */
+/** Retained content cannot issue commands for a superseded engine target. */
 const ItemDetailContent = ({
 	detail,
 	target,
@@ -25,7 +24,6 @@ const ItemDetailContent = ({
 	generation,
 	presentedTargetRef,
 }: useItemDetailPresentation.Props & {
-	readonly disabled: boolean;
 	readonly generation: number;
 	readonly presentedTargetRef: RefObject<string | undefined>;
 }) => {
@@ -77,26 +75,13 @@ const ItemDetailContent = ({
 			<h2 className="p-6 text-2xl font-semibold">{translate("Item unavailable")}</h2>
 		));
 	return (
-		<motion.div
+		<div
 			ref={controller.contentRef}
-			className="min-w-0 [grid-area:1/1]"
-			initial={{
-				opacity: 0,
-			}}
-			animate={{
-				opacity: stale ? 0.45 : 1,
-			}}
-			exit={{
-				opacity: 0,
-			}}
-			transition={{
-				duration: 0.12,
-			}}
+			className="min-w-0 [grid-area:1/1] data-[ui-stale=true]:opacity-45"
 			inert={controller.disabled}
 			{...readDataUiFn({
 				dataUi: "ItemDetailContent",
 				state: {
-					present: controller.present,
 					stale,
 				},
 			})}
@@ -104,11 +89,11 @@ const ItemDetailContent = ({
 			<ItemDetailIntentContext.Provider value={intent}>
 				{content}
 			</ItemDetailIntentContext.Provider>
-		</motion.div>
+		</div>
 	);
 };
 
-/** Default retains a native scroll offset; browser anchoring must not follow animated outgoing rows. */
+/** One live panel retains native scroll; React owns snapshots across complete Item replacements. */
 export const ItemDetailScene = ({ disabled, target, generation }: ItemDetailSceneProps) => {
 	// The visible Detail retains this history across its keyed content transitions.
 	const presentedTargetRef = useRef<string | undefined>(undefined);
@@ -116,10 +101,12 @@ export const ItemDetailScene = ({ disabled, target, generation }: ItemDetailScen
 		target,
 	});
 	const presentation = useItemDetailPresentation({
+		disabled,
 		target,
 		detail: controller.detail,
 		stale: controller.stale,
 	});
+
 	return (
 		<div
 			className="flex min-h-0 flex-1 flex-col"
@@ -138,20 +125,15 @@ export const ItemDetailScene = ({ disabled, target, generation }: ItemDetailScen
 					},
 				})}
 			>
-				<AnimatePresence
-					initial={false}
-					mode="wait"
-				>
-					<ItemDetailContent
-						key={presentation.key}
-						presentedTargetRef={presentedTargetRef}
-						generation={generation}
-						target={presentation.target}
-						detail={presentation.detail}
-						stale={presentation.stale}
-						disabled={disabled || presentation.pending}
-					/>
-				</AnimatePresence>
+				<ItemDetailContent
+					key={presentation.key}
+					presentedTargetRef={presentedTargetRef}
+					generation={generation}
+					target={presentation.target}
+					detail={presentation.detail}
+					stale={presentation.stale}
+					disabled={disabled || presentation.pending}
+				/>
 			</Scrollable>
 		</div>
 	);

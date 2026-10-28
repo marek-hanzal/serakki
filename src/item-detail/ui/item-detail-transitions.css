@@ -1,0 +1,34 @@
+/* Capture Detail with its backdrop above the independently named Game and Studio Board snapshots. */
+:root:active-view-transition-type(serakki-item-detail)::view-transition {
+	background: transparent;
+}
+
+:root:active-view-transition-type(serakki-item-detail)::view-transition-group(*) {
+	animation: none;
+}
+
+:root:active-view-transition-type(serakki-item-detail)::view-transition-old(*) {
+	animation: none;
+	opacity: 0;
+}
+
+:root:active-view-transition-type(serakki-item-detail)::view-transition-new(*) {
+	animation: none;
+	opacity: 1;
+}
+
+:root:active-view-transition-type(serakki-item-detail)::view-transition-group(
+	.serakki-item-detail
+) {
+	z-index: 70;
+}
+
+:root:active-view-transition-type(serakki-item-detail)::view-transition-old(.serakki-item-detail) {
+	animation: serakki-vt-fade-out 320ms ease-in-out both;
+	mix-blend-mode: plus-lighter;
+}
+
+:root:active-view-transition-type(serakki-item-detail)::view-transition-new(.serakki-item-detail) {
+	animation: serakki-vt-fade-in 320ms ease-in-out both;
+	mix-blend-mode: plus-lighter;
+}

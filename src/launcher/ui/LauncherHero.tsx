@@ -1,5 +1,6 @@
 import { useAtomValue } from "@effect/atom-react";
 import type { CSSProperties } from "react";
+import { AnimatePresence, motion } from "motion/react";
 import { LauncherHeroUrlAtom } from "~/launcher/atom/LauncherHeroUrlAtom";
 
 const heroAspectRatio = "1535 / 1024";
@@ -38,16 +39,38 @@ const HeroArtwork = ({
 					viewTransitionName: launcherHeroShadowViewTransitionName,
 				}}
 			/>
-			<img
-				src={src}
-				alt="Serakki"
-				className="absolute inset-0 z-10 size-full object-contain"
+			{/* One snapshot identity owns both image layers while the decoded replacement crossfades. */}
+			<div
+				className="absolute inset-0 z-10"
 				data-ui="LauncherHeroArtwork"
-				draggable={false}
 				style={{
 					viewTransitionName: launcherHeroArtworkViewTransitionName,
 				}}
-			/>
+			>
+				<AnimatePresence initial={false}>
+					<motion.img
+						key={src}
+						src={src}
+						alt="Serakki"
+						className="absolute inset-0 size-full object-contain"
+						data-ui="LauncherHeroImage"
+						draggable={false}
+						initial={{
+							opacity: 0,
+						}}
+						animate={{
+							opacity: 1,
+						}}
+						exit={{
+							opacity: 0,
+						}}
+						transition={{
+							duration: 0.5,
+							ease: "easeInOut",
+						}}
+					/>
+				</AnimatePresence>
+			</div>
 		</div>
 	);
 };

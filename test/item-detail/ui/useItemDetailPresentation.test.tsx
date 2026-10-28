@@ -14,6 +14,7 @@ it("settles a target arriving in the deadline batch through the next fixed windo
 	let output: useItemDetailPresentation.Output | undefined;
 	const Probe = ({ itemId }: { readonly itemId: string }) => {
 		output = useItemDetailPresentation({
+			disabled: false,
 			target: {
 				kind: "runtime",
 				itemId,

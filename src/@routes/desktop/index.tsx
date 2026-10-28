@@ -106,13 +106,13 @@ const StartupSplash = () => {
 						className="min-h-14 text-center text-sm text-muted"
 						data-ui="StartupSplashContent"
 					>
-						{content.kind === "loading" ? (
-							<p>{translate("Preparing Serakki…")}</p>
-						) : (
-							<p className="text-xs font-semibold uppercase tracking-[0.24em] text-subtle">
-								{translate("Press Esc to continue")}
-							</p>
-						)}
+						<p>
+							{translate(
+								content.kind === "loading"
+									? "Preparing Serakki…"
+									: "Press any key to continue",
+							)}
+						</p>
 					</div>
 				</LauncherScene>
 			</div>

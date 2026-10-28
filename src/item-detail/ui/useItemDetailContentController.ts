@@ -1,5 +1,4 @@
 import { Exit } from "effect";
-import { useIsPresent } from "motion/react";
 import { useCallback, useLayoutEffect, useRef, type RefObject } from "react";
 
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
@@ -19,7 +18,6 @@ export namespace useItemDetailContentController {
 
 	export interface Output {
 		readonly contentRef: RefObject<HTMLDivElement | null>;
-		readonly present: boolean;
 		readonly disabled: boolean;
 		readonly canSubmitFn: (props: readItemLinePresentationFx.Props) => boolean;
 	}
@@ -34,8 +32,7 @@ export const useItemDetailContentController = ({
 	presentedTargetRef,
 }: useItemDetailContentController.Props): useItemDetailContentController.Output => {
 	const game = useGameEngine();
-	const present = useIsPresent();
-	const active = present && !disabled;
+	const active = !disabled;
 	const { isTargetCurrentFn } = useItemDetailControl();
 	const canSubmitFn = useCallback(
 		(props: readItemLinePresentationFx.Props) => {
@@ -87,7 +84,6 @@ export const useItemDetailContentController = ({
 	]);
 	return {
 		contentRef,
-		present,
 		disabled: !active,
 		canSubmitFn,
 	};

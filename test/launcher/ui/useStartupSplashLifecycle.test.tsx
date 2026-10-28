@@ -36,7 +36,7 @@ it("retires old callbacks immediately when the registry replaces lifecycle befor
 	expect(f.readFn().view.kind).toBe("loading");
 });
 
-it("admits one waiting Skip across repeated clicks and Escape", async () => {
+it("admits one waiting Skip from a letter across repeated clicks and Escape", async () => {
 	const gate = Promise.withResolvers<void>();
 	const f = await mountFn({
 		beforeMenuLoadFn: () => gate.promise,
@@ -44,6 +44,12 @@ it("admits one waiting Skip across repeated clicks and Escape", async () => {
 	const skipFn = f.readFn().skipFn;
 	try {
 		await act(async () => {
+			window.dispatchEvent(
+				new KeyboardEvent("keydown", {
+					key: "a",
+				}),
+			);
+			expect(f.navigation).toHaveBeenCalledOnce();
 			skipFn();
 			skipFn();
 			window.dispatchEvent(
@@ -174,7 +180,7 @@ it("retries current visibility once and waits for its exact pending result", asy
 	expect(f.router.state.location.pathname).toBe("/desktop/main-menu");
 });
 
-it("does not auto-retry a canceled automatic Return and admits a fresh Escape", async () => {
+it("does not auto-retry a canceled automatic Return and admits a fresh modifier key", async () => {
 	vi.useFakeTimers({
 		toFake: [
 			"setTimeout",
@@ -193,7 +199,7 @@ it("does not auto-retry a canceled automatic Return and admits a fresh Escape", 
 	await act(async () =>
 		window.dispatchEvent(
 			new KeyboardEvent("keydown", {
-				key: "Escape",
+				key: "Control",
 				cancelable: true,
 			}),
 		),

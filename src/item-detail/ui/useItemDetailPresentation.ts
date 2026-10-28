@@ -1,16 +1,17 @@
-import { useLayoutEffect, useRef, useState } from "react";
+import { addTransitionType, startTransition, useLayoutEffect, useRef, useState } from "react";
 
 import type { ItemDetailControl } from "~/item-detail-frame/type/ItemDetailControl";
 import type { useItemDetailSceneController } from "~/item-detail/ui/useItemDetailSceneController";
 
 export namespace useItemDetailPresentation {
 	export interface Props {
+		readonly disabled: boolean;
 		readonly target: ItemDetailControl.Target;
 		readonly detail?: useItemDetailSceneController.Detail;
 		readonly stale: boolean;
 	}
 
-	export interface Output extends Props {
+	export interface Output extends Omit<Props, "disabled"> {
 		readonly pending: boolean;
 		readonly key: string;
 	}
@@ -19,41 +20,56 @@ export namespace useItemDetailPresentation {
 const readPresentationKeyFn = ({ target, detail, stale }: useItemDetailPresentation.Props) =>
 	`${target.kind}:${target.kind === "runtime" ? target.itemId : target.itemUid}:${detail?.itemUid}:${stale}`;
 
-/** Coalesces identity, definition and Gone changes in fixed windows; ordinary live values stay live. */
+/** Coalesces identity, definition and Gone changes; ordinary live values bypass the visual handoff. */
 export const useItemDetailPresentation = (
 	props: useItemDetailPresentation.Props,
 ): useItemDetailPresentation.Output => {
-	const [settledKey, setSettledKeyFn] = useState(() => readPresentationKeyFn(props));
+	const [settled, setSettledFn] = useState(() => ({
+		key: readPresentationKeyFn(props),
+		value: props,
+	}));
 	const latestRef = useRef(props);
-	const visibleRef = useRef(props);
+	const visibleRef = useRef(settled);
 	const liveKey = readPresentationKeyFn(props);
-	const pending = liveKey !== settledKey;
+	const pending = liveKey !== settled.key;
+	// A deadline-batched successor can arrive before this Transition commits. Keep its exact projection.
+	const retained = visibleRef.current.key === settled.key ? visibleRef.current : settled;
+	const visible = pending ? retained.value : props;
 	useLayoutEffect(() => {
 		latestRef.current = props;
-		if (!pending) visibleRef.current = props;
+		visibleRef.current = {
+			key: settled.key,
+			value: visible,
+		};
 	}, [
 		props,
-		pending,
+		visible,
+		settled.key,
 	]);
 	useLayoutEffect(() => {
-		if (!pending) return;
+		if (!pending || props.disabled) return;
 		// Later changes replace the pending value without extending this deadline.
 		const timeout = setTimeout(() => {
-			visibleRef.current = latestRef.current;
-			setSettledKeyFn(readPresentationKeyFn(latestRef.current));
+			const value = latestRef.current;
+			startTransition(() => {
+				addTransitionType("serakki-item-detail");
+				setSettledFn({
+					key: readPresentationKeyFn(value),
+					value,
+				});
+			});
 		}, 200);
 		return () => clearTimeout(timeout);
 	}, [
 		pending,
-		// A deadline-batched target can stay pending after the preceding window settles.
-		settledKey,
+		props.disabled,
+		settled.key,
 	]);
-	const visible = pending ? visibleRef.current : props;
 	return {
 		target: visible.target,
 		detail: visible.detail,
 		stale: visible.stale,
 		pending,
-		key: settledKey,
+		key: settled.key,
 	};
 };

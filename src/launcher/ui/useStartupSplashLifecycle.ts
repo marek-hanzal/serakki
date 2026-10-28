@@ -202,8 +202,7 @@ export const useStartupSplashLifecycle = (): useStartupSplashLifecycle.Output =>
 	]);
 	useEffect(() => {
 		const onKeyDownFn = (event: KeyboardEvent) => {
-			if (event.key !== "Escape" || event.defaultPrevented || event.repeat || !admitsFn())
-				return;
+			if (event.defaultPrevented || event.repeat || !admitsFn()) return;
 			if (completeFn()) event.preventDefault();
 		};
 		window.addEventListener("keydown", onKeyDownFn);

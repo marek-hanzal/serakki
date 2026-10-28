@@ -91,16 +91,12 @@ const drawDropFeedbackFx = Effect.fn("drawDropFeedbackFx")(function* ({
 	graphics.clear();
 	if (slot === null || surface === null) return;
 	const radius = readSurfaceRadiusFn(surface);
-	(yield* drawRoundedOuterSlotPathFx(graphics, surface, slot, radius))
-		.fill({
-			alpha: 0.16,
-			color,
-		})
-		.stroke({
-			alpha: 0.95,
-			color,
-			width: Math.max(2, surface.cellSize * 0.025),
-		});
+	(yield* drawRoundedOuterSlotPathFx(graphics, surface, slot, radius)).stroke({
+		alpha: 0.4,
+		color,
+		width: 1,
+		pixelLine: true,
+	});
 });
 
 /** Crossfades retained drop markers without delaying canonical hover targeting. */
