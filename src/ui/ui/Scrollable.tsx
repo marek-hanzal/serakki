@@ -9,7 +9,7 @@ type ScrollableTag = "div" | "main" | "section" | "nav" | "span" | "ul" | "p";
 export const Scrollable = <Tag extends ScrollableTag = "div">({
 	as,
 	axis = "vertical",
-	fade = "both",
+	fade,
 	className,
 	ref,
 	...props

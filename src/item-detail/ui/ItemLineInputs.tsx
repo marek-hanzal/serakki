@@ -14,17 +14,67 @@ import { ItemArtwork } from "~/ui/ui/ItemArtwork";
 import { Tooltip } from "~/ui/ui/Tooltip";
 import { BoardDistancePresentation } from "~/item-query/ui/BoardDistancePresentation";
 import type { readItemLineInputsFx } from "~/item-detail-read/fx/readItemLineInputsFx";
+import type { IdSchema } from "~/game-value/schema/IdSchema";
+import { useLayoutEffect, useRef, type ReactNode } from "react";
+import { Scrollable } from "~/ui/ui/Scrollable";
 
-const ItemLineInputAmount = ({
+/** Center each newly opened exact recipe once; later live slot changes retain the player's scroll. */
+const ItemLineInputStrip = ({
+	ownerItemId,
+	lineUid,
+	children,
+}: {
+	readonly ownerItemId?: IdSchema.Type;
+	readonly lineUid: IdSchema.Type;
+	readonly children: ReactNode;
+}) => {
+	const viewportRef = useRef<HTMLDivElement>(null);
+	useLayoutEffect(() => {
+		const viewport = viewportRef.current;
+		if (viewport === null) return;
+		viewport.scrollLeft = Math.max(0, (viewport.scrollWidth - viewport.clientWidth) / 2);
+		const wheelFn = (event: WheelEvent) => {
+			if (Math.abs(event.deltaX) >= Math.abs(event.deltaY)) return;
+			const before = viewport.scrollLeft;
+			viewport.scrollLeft += event.deltaY;
+			if (viewport.scrollLeft !== before) event.preventDefault();
+		};
+		viewport.addEventListener("wheel", wheelFn, {
+			passive: false,
+		});
+		return () => viewport.removeEventListener("wheel", wheelFn);
+	}, [
+		ownerItemId,
+		lineUid,
+	]);
+	return (
+		<Scrollable
+			ref={viewportRef}
+			axis="horizontal"
+			fade="both"
+			className="w-full px-3 pt-1 pb-3"
+			data-ui="ItemLineInputStrip"
+		>
+			{children}
+		</Scrollable>
+	);
+};
+
+const ItemLineInputBadge = ({
 	input,
 	full,
+	distanceLabel,
+	ruleDisabled,
 }: {
 	readonly input: Pick<
 		readItemLineInputsFx.Input,
 		"filled" | "quantity" | "availableQuantity" | "committed"
 	>;
 	readonly full: boolean;
+	readonly distanceLabel?: string;
+	readonly ruleDisabled: boolean;
 }) => {
+	if (ruleDisabled && distanceLabel === undefined) return null;
 	const total = input.quantity.max;
 	const unavailable =
 		input.quantity.min > 0 &&
@@ -40,31 +90,36 @@ const ItemLineInputAmount = ({
 			{
 				full: true,
 			},
-			() => (
-				<Check className="size-7 text-accent group-data-[ui-compact=false]/line-inputs:size-5" />
-			),
+			() => <Check className="size-4" />,
 		)
 		.with(
 			{
 				unavailable: true,
 			},
-			() => (
-				<X className="size-6 text-danger group-data-[ui-compact=false]/line-inputs:size-4.5" />
-			),
+			() => <X className="size-4" />,
 		)
 		.otherwise(() => amount);
 	return (
 		<span
-			className="pointer-events-none absolute right-2.5 bottom-2.5 z-30 grid min-h-8.5 min-w-11 place-items-center rounded-full bg-surface px-2.5 py-0.5 text-xl font-semibold text-foreground shadow-sm group-data-[ui-compact=false]/line-inputs:right-1 group-data-[ui-compact=false]/line-inputs:bottom-1 group-data-[ui-compact=false]/line-inputs:min-h-6 group-data-[ui-compact=false]/line-inputs:min-w-8 group-data-[ui-compact=false]/line-inputs:px-1.5 group-data-[ui-compact=false]/line-inputs:text-sm"
-			data-ui="ItemLineInputAmount"
+			className="pointer-events-none absolute right-0 bottom-0 z-30 flex w-max max-w-full min-w-12 items-center justify-center gap-0.5 rounded-full border-y border-accent-contrast/40 border-t-secondary-border bg-accent px-1.5 py-1.5 text-xs leading-4 font-semibold text-foreground shadow-lg text-shadow-input-badge"
+			data-ui="ItemLineInputBadge"
 		>
-			{indicator}
+			{ruleDisabled ? null : (
+				<span className="inline-flex shrink-0 items-center">{indicator}</span>
+			)}
+			{distanceLabel === undefined ? null : (
+				<>
+					{ruleDisabled ? null : <span className="shrink-0">·</span>}
+					<span className="min-w-0 leading-tight break-words">{distanceLabel}</span>
+				</>
+			)}
 		</span>
 	);
 };
 
 interface ItemLineInputsProps extends useItemLineInputs.Props {
 	readonly compact?: boolean;
+	readonly layout?: "wrap" | "strip";
 	readonly disabled: boolean;
 	readonly ruleDisabled: boolean;
 }
@@ -74,6 +129,7 @@ export const ItemLineInputs = ({
 	ownerItemId,
 	line,
 	compact = false,
+	layout = "wrap",
 	disabled: inputDisabled,
 	ruleDisabled,
 }: ItemLineInputsProps) => {
@@ -93,13 +149,14 @@ export const ItemLineInputs = ({
 		line,
 	});
 	if (inputs.length === 0) return null;
-	return (
+	const content = (
 		<div
-			className="group/line-inputs flex flex-wrap items-center gap-3.5 data-[ui-compact=true]:w-full"
+			className="group/line-inputs flex flex-wrap items-center gap-3.5 data-[ui-layout=wrap]:data-[ui-compact=true]:w-full data-[ui-layout=strip]:w-max data-[ui-layout=strip]:min-w-full data-[ui-layout=strip]:flex-nowrap data-[ui-layout=strip]:justify-center"
 			{...readDataUiFn({
 				dataUi: "ItemLineInputs",
 				state: {
 					compact,
+					layout,
 				},
 			})}
 		>
@@ -117,10 +174,6 @@ export const ItemLineInputs = ({
 					input.type === "materials"
 						? input.distance !== "far"
 						: input.distance !== "self";
-				const colorFraction =
-					ruleDisabled || input.committed
-						? 1
-						: Math.min(1, input.filled / Math.max(1, total ?? input.quantity.min));
 				const status = match(input)
 					.with(
 						{
@@ -225,7 +278,7 @@ export const ItemLineInputs = ({
 								if (input.canWithdraw)
 									controller.activateFn(input.inputIndex, "withdraw");
 							}}
-							className="relative block cursor-pointer disabled:cursor-default"
+							className="relative block cursor-pointer disabled:cursor-default group-data-[ui-layout=strip]/line-inputs:shrink-0"
 							data-input-index={input.inputIndex}
 						>
 							<span
@@ -239,14 +292,13 @@ export const ItemLineInputs = ({
 								})}
 							>
 								<ItemArtwork
-									className="size-[var(--ak-item-detail-line-input-size)] group-data-[ui-compact=true]/line-inputs:size-23"
+									className="size-[var(--ak-item-detail-line-input-size)] group-data-[ui-compact=true]/line-inputs:size-23 group-data-[ui-compact=true]/line-inputs:group-data-[ui-layout=strip]/line-inputs:size-22"
 									sourceUrl={game.getResourceUrlFn(item.artwork.default[0])}
 									compositeUrl={
 										item.artwork.default[1] === undefined
 											? undefined
 											: game.getResourceUrlFn(item.artwork.default[1])
 									}
-									colorFraction={colorFraction}
 								/>
 							</span>
 							{input.clock !== undefined ? (
@@ -256,24 +308,30 @@ export const ItemLineInputs = ({
 									durationMs={input.clock.durationMs}
 								/>
 							) : null}
-							{ruleDisabled ? null : (
-								<ItemLineInputAmount
-									input={input}
-									full={full}
-								/>
-							)}
-							{showDistance ? (
-								<span
-									className="pointer-events-none absolute -bottom-2 left-1/2 z-30 -translate-x-1/2 rounded-full bg-accent px-2 py-0.5 text-xs font-semibold whitespace-nowrap text-accent-contrast"
-									data-ui="ItemLineInputDistance"
-								>
-									{translate(BoardDistancePresentation[input.distance].label)}
-								</span>
-							) : null}
+							<ItemLineInputBadge
+								input={input}
+								full={full}
+								ruleDisabled={ruleDisabled}
+								distanceLabel={
+									showDistance
+										? translate(BoardDistancePresentation[input.distance].label)
+										: undefined
+								}
+							/>
 						</button>
 					</Tooltip>
 				);
 			})}
 		</div>
+	);
+	return layout === "strip" ? (
+		<ItemLineInputStrip
+			ownerItemId={ownerItemId}
+			lineUid={line.uid}
+		>
+			{content}
+		</ItemLineInputStrip>
+	) : (
+		content
 	);
 };

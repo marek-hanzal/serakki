@@ -67,6 +67,7 @@ export const useItemSimpleDefaultController = ({
 		startFn: () => {
 			if (!admission.active || disabled || !ready) return;
 			if (ownerItemId === undefined || lineUid === undefined) return;
+			if (game.getSnapshotFn().jobs.some((job) => job.ownerItemId === ownerItemId)) return;
 			if (
 				!intent?.canSubmitFn({
 					ownerItemId,

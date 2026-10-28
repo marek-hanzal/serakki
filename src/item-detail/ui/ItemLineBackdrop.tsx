@@ -15,7 +15,7 @@ export const ItemLineBackdrop = ({
 	readonly ruleDisabled: boolean;
 }) => (
 	<div
-		className="group/line-backdrop pointer-events-none absolute top-1/2 right-0 -z-10 h-[var(--ak-item-detail-line-artwork-height)] w-[var(--ak-item-detail-line-artwork-width)] -translate-y-1/2 opacity-75 transition-opacity duration-300 ease-out data-[ui-color-available=true]:opacity-90 data-[ui-idle=false]:opacity-90 group-hover/production-row:data-[ui-rule-disabled=false]:opacity-90 group-hover/production-row:data-[ui-rule-disabled=false]:data-[ui-color-available=true]:opacity-100 group-hover/production-row:data-[ui-rule-disabled=false]:data-[ui-idle=false]:opacity-100 [mask-image:var(--ak-item-detail-line-artwork-fade)]"
+		className="group/line-backdrop pointer-events-none absolute top-1/2 right-0 -z-10 size-[var(--ak-item-detail-line-input-size)] -translate-y-1/2 opacity-75 transition-opacity duration-300 ease-out data-[ui-color-available=true]:opacity-90 data-[ui-idle=false]:opacity-90 group-hover/production-row:data-[ui-rule-disabled=false]:opacity-90 group-hover/production-row:data-[ui-rule-disabled=false]:data-[ui-color-available=true]:opacity-100 group-hover/production-row:data-[ui-rule-disabled=false]:data-[ui-idle=false]:opacity-100"
 		{...readDataUiFn({
 			dataUi: "ItemLineBackdrop",
 			state: {
@@ -26,8 +26,7 @@ export const ItemLineBackdrop = ({
 		})}
 	>
 		<ItemArtwork
-			className="size-full transition-[filter] duration-300 ease-out group-data-[ui-idle=true]/line-backdrop:grayscale group-data-[ui-rule-disabled=true]/line-backdrop:grayscale group-data-[ui-idle=true]/line-backdrop:group-data-[ui-color-available=true]/line-backdrop:grayscale-0"
-			imageClassName="object-cover"
+			className="size-full"
 			sourceUrl={sourceUrl}
 			// Keep reveal layers mounted so a new job blends from the idle color state.
 			colorFraction={progress ?? 1}

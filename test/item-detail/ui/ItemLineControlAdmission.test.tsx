@@ -58,31 +58,52 @@ it.each([
 	},
 );
 
-it("does not enqueue a successor Default through a retained Simple-line button", async () => {
-	const f = await setup({
-		ui: "simple",
-		lineUi: "simple",
-	});
-	await f.renderFn();
-	const button = f.buttonFn('[data-ui="ItemSimpleDefaultAction"]');
-	await act(async () => {
-		Effect.runSync(
-			f.game.runFx(
-				setLineSelectionFx({
-					ownerItemId: f.ownerId,
-					lineUid: "alternate",
-					selection: "default",
-				}),
-			),
-		);
-		const switched = f.game.getSnapshotFn();
-		button.click();
-		expect(f.game.getSnapshotFn()).toBe(switched);
-	});
-	expect(f.game.getSnapshotFn().jobQueue).toHaveLength(0);
-	expect(f.container.querySelector('[data-ui="ItemSimpleDefaultAction"]')).toBeNull();
-	expect(f.container.querySelector('[data-line-uid="alternate"]')).not.toBeNull();
-});
+it.each([
+	"default",
+	"job",
+] as const)(
+	"rejects a retained Simple start after %s supersession before React publication",
+	async (supersession) => {
+		const f = await setup({
+			ui: "simple",
+			lineUi: "simple",
+		});
+		await f.renderFn();
+		const button = f.buttonFn('[data-ui="ItemSimpleDefaultAction"]');
+		await act(async () => {
+			Effect.runSync(
+				f.game.runFx(
+					supersession === "default"
+						? setLineSelectionFx({
+								ownerItemId: f.ownerId,
+								lineUid: "alternate",
+								selection: "default",
+							}).pipe(Effect.asVoid)
+						: startLineFx({
+								ownerItemId: f.ownerId,
+								lineUid: "main",
+							}).pipe(Effect.asVoid),
+				),
+			);
+			const superseded = f.game.getSnapshotFn();
+			expect(button.isConnected).toBe(true);
+			expect(button.disabled).toBe(false);
+			button.click();
+			expect(f.game.getSnapshotFn()).toBe(superseded);
+		});
+		expect(f.game.getSnapshotFn().jobQueue).toHaveLength(0);
+		if (supersession === "default") {
+			expect(f.buttonFn('[data-ui="ItemSimpleDefaultAction"]').textContent).toBe("Alternate");
+			expect(f.container.querySelector('[data-line-uid="alternate"]')).not.toBeNull();
+		} else {
+			expect(f.game.getSnapshotFn().jobs).toHaveLength(1);
+			expect(
+				f.container.querySelector<HTMLButtonElement>('[data-ui="ItemSimpleDefaultAction"]')
+					?.disabled,
+			).toBe(true);
+		}
+	},
+);
 
 it("rejects connected Make, Input, Default and Clear intents superseded before React publication", async () => {
 	for (const supersession of [
@@ -113,8 +134,12 @@ it("rejects connected Make, Input, Default and Clear intents superseded before R
 			supersession === "default"
 				? undefined
 				: f.buttonFn('[data-action="toggle default production line"]');
-		const clear = f.buttonFn('[data-ui="ItemLineClear"]');
-		const row = input.closest<HTMLElement>('[data-ui="ItemProductionRow"]')!;
+		const clear =
+			supersession === "default" ? undefined : f.buttonFn('[data-ui="ItemLineClear"]');
+		const make =
+			supersession === "default"
+				? f.buttonFn('[data-ui="ItemSimpleDefaultAction"]')
+				: input.closest<HTMLElement>('[data-ui="ItemProductionRow"]')!;
 		await act(async () => {
 			if (supersession === "default")
 				Effect.runSync(
@@ -144,13 +169,13 @@ it("rejects connected Make, Input, Default and Clear intents superseded before R
 				}),
 			);
 			select?.click();
-			clear.click();
-			clear.dispatchEvent(
+			clear?.click();
+			clear?.dispatchEvent(
 				new MouseEvent("contextmenu", {
 					bubbles: true,
 				}),
 			);
-			row.click();
+			make.click();
 			expect(f.game.getSnapshotFn()).toBe(superseded);
 		});
 		const runtime = f.game.getSnapshotFn();
@@ -167,17 +192,10 @@ it("preserves exact accepted Job/material when connected Stop is superseded befo
 	for (const supersession of [
 		"disable",
 		"hide",
-		"default",
 	] as const) {
-		const f = await setup(
-			supersession === "default"
-				? {
-						ui: "simple",
-					}
-				: {
-						blocker: supersession,
-					},
-		);
+		const f = await setup({
+			blocker: supersession,
+		});
 		await Effect.runPromise(
 			f.game.runFx(
 				startLineFx({
@@ -193,17 +211,7 @@ it("preserves exact accepted Job/material when connected Stop is superseded befo
 		await f.renderFn();
 		const stop = f.buttonFn('[data-ui="ItemLineAbort"]');
 		await act(async () => {
-			if (supersession === "default")
-				Effect.runSync(
-					f.game.runFx(
-						setLineSelectionFx({
-							ownerItemId: f.ownerId,
-							lineUid: "alternate",
-							selection: "default",
-						}),
-					),
-				);
-			else f.activateRuleFn();
+			f.activateRuleFn();
 			const superseded = f.game.getSnapshotFn();
 			const validity = f.game.readFn(
 				checkRuntimeFx({

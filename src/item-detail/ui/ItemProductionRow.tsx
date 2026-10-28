@@ -35,7 +35,7 @@ export const ItemProductionRow = ({
 	const { translateLineFn } = useGamePackTranslation();
 	return (
 		<article
-			className="group/production-row relative isolate px-3 py-2 transition-colors duration-300 ease-out data-[ui-clickable=true]:cursor-pointer data-[ui-clickable=true]:hover:bg-surface-raised/35 data-[ui-rule-disabled=true]:cursor-not-allowed"
+			className="group/production-row relative isolate px-3 py-2 transition-colors duration-300 ease-out before:pointer-events-none before:absolute before:inset-0 before:-z-10 before:bg-[image:var(--ak-item-detail-line-hover-glow)] before:opacity-0 before:transition-opacity before:duration-300 before:ease-out before:content-[''] data-[ui-clickable=true]:cursor-pointer data-[ui-clickable=true]:hover:bg-surface-raised/70 data-[ui-clickable=true]:hover:before:opacity-100 data-[ui-color-available=false]:before:bg-[image:var(--ak-item-detail-line-hover-muted-glow)] data-[ui-rule-disabled=true]:cursor-not-allowed"
 			{...readDataUiFn({
 				dataUi: "ItemProductionRow",
 				state: {

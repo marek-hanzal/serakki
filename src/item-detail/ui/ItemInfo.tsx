@@ -14,6 +14,8 @@ interface ItemInfoProps {
 	readonly detail: useItemDetailSceneController.Detail;
 	readonly stale: boolean;
 	readonly layout?: "default" | "simple";
+	readonly requirements?: ReactNode;
+	readonly descriptionFooter?: ReactNode;
 	readonly children?: ReactNode;
 }
 
@@ -59,6 +61,8 @@ export const ItemInfo = ({
 	detail,
 	stale,
 	layout = detail.ui === "default" ? "default" : "simple",
+	requirements,
+	descriptionFooter,
 	children,
 }: ItemInfoProps) => {
 	const { translate } = useGameTranslation();
@@ -174,11 +178,12 @@ export const ItemInfo = ({
 					) : null}
 				</div>
 				<div
-					className="grid min-w-0 gap-8 data-[ui-simple=true]:flex data-[ui-simple=true]:max-h-[min(28rem,calc((100cqw-3rem)/2))] data-[ui-simple=true]:w-[115%] data-[ui-simple=true]:flex-col data-[ui-simple=true]:justify-self-center group-data-[ui-interface=default]/item-info:flex group-data-[ui-interface=default]/item-info:max-h-[var(--ak-item-detail-artwork-size)] group-data-[ui-interface=default]/item-info:transition-[max-height] group-data-[ui-interface=default]/item-info:duration-300 group-data-[ui-interface=default]/item-info:ease-in-out group-data-[ui-interface=default]/item-info:flex-col group-data-[ui-interface=default]/item-info:gap-5"
+					className="grid min-w-0 gap-8 data-[ui-simple=true]:flex data-[ui-simple=true]:max-h-[min(28rem,calc((100cqw-3rem)/2))] data-[ui-simple=true]:w-[115%] data-[ui-simple=true]:flex-col data-[ui-simple=true]:justify-self-center data-[ui-simple=true]:data-[ui-has-requirements=true]:w-full data-[ui-has-requirements=true]:gap-3 group-data-[ui-interface=default]/item-info:flex group-data-[ui-interface=default]/item-info:max-h-[var(--ak-item-detail-artwork-size)] group-data-[ui-interface=default]/item-info:transition-[max-height] group-data-[ui-interface=default]/item-info:duration-300 group-data-[ui-interface=default]/item-info:ease-in-out group-data-[ui-interface=default]/item-info:flex-col group-data-[ui-interface=default]/item-info:gap-5"
 					{...readDataUiFn({
 						dataUi: "ItemInfoContent",
 						state: {
 							simple,
+							hasRequirements: requirements !== undefined && requirements !== null,
 						},
 					})}
 				>
@@ -186,14 +191,29 @@ export const ItemInfo = ({
 						{translateItemFn(detail.itemUid, "title", detail.title)}
 						{stale ? translate(" · Gone") : null}
 					</h2>
-					{detail.description ? (
+					{requirements === undefined || requirements === null ? null : (
+						<div
+							className="shrink-0 empty:hidden"
+							data-ui="ItemInfoRequirements"
+						>
+							{requirements}
+						</div>
+					)}
+					{detail.description || descriptionFooter ? (
 						<Scrollable
 							className="max-h-80 pr-3 group-data-[ui-interface=simple]/item-info:max-h-none group-data-[ui-interface=default]/item-info:min-h-0 group-data-[ui-interface=default]/item-info:max-h-none"
 							data-ui="ItemInfoDescription"
 						>
-							<GameMarkdown className="min-w-0 break-words text-base leading-relaxed text-foreground">
-								{translateItemFn(detail.itemUid, "description", detail.description)}
-							</GameMarkdown>
+							{detail.description ? (
+								<GameMarkdown className="min-w-0 break-words text-base leading-relaxed text-foreground">
+									{translateItemFn(
+										detail.itemUid,
+										"description",
+										detail.description,
+									)}
+								</GameMarkdown>
+							) : null}
+							{descriptionFooter}
 						</Scrollable>
 					) : null}
 

@@ -27,6 +27,29 @@
 	--ak-scroll-fade-bottom: var(--ak-scroll-fade-size);
 }
 
+[data-ui-scroll-axis="horizontal"] {
+	--ak-scroll-fade-left: 0px;
+	--ak-scroll-fade-right: 0px;
+}
+
+[data-ui-scroll-axis="horizontal"]:is([data-ui-fade-left="true"], [data-ui-fade-right="true"]) {
+	mask-image: linear-gradient(
+		to right,
+		transparent 0,
+		black var(--ak-scroll-fade-left),
+		black calc(100% - var(--ak-scroll-fade-right)),
+		transparent 100%
+	);
+}
+
+[data-ui-fade-left="true"] {
+	--ak-scroll-fade-left: var(--ak-scroll-fade-size);
+}
+
+[data-ui-fade-right="true"] {
+	--ak-scroll-fade-right: var(--ak-scroll-fade-size);
+}
+
 @theme inline {
 	--color-canvas: var(--ak-canvas);
 	--color-surface: var(--ak-surface);
@@ -95,6 +118,7 @@
 	--shadow-raised-action-pressed: 0 0.125rem 0
 		color-mix(in srgb, var(--ak-accent) 65%, var(--ak-canvas));
 	--text-shadow-caption: 0 1px 5px var(--ak-overlay);
+	--text-shadow-input-badge: 1px 1px 0 var(--ak-overlay);
 	--text-shadow-primary-action: var(--ak-primary-action-text-shadow);
 	--text-shadow-raised-action: 1px 2px 0 var(--ak-accent-contrast);
 	--radius-xs: var(--ak-radius-xs);
@@ -185,19 +209,17 @@
 	--ak-item-detail-header-height: 4rem;
 	--ak-item-detail-line-min-height: 13.5rem;
 	--ak-item-detail-line-input-size: 5.625rem;
-	--ak-item-detail-line-artwork-width: 22%;
-	--ak-item-detail-line-artwork-height: 100%;
-	--ak-item-detail-line-artwork-fade: linear-gradient(
-		to bottom,
-		transparent 0% 5%,
-		rgb(0 0 0 / 8%) 12%,
-		rgb(0 0 0 / 40%) 25%,
-		rgb(0 0 0 / 85%) 38%,
-		black 45% 55%,
-		rgb(0 0 0 / 85%) 62%,
-		rgb(0 0 0 / 40%) 75%,
-		rgb(0 0 0 / 8%) 88%,
-		transparent 95% 100%
+	--ak-item-detail-line-hover-glow: linear-gradient(
+		to right,
+		color-mix(in srgb, var(--ak-accent) 22%, transparent),
+		color-mix(in srgb, var(--ak-accent) 10%, transparent) 40%,
+		transparent 80%
+	);
+	--ak-item-detail-line-hover-muted-glow: linear-gradient(
+		to right,
+		color-mix(in srgb, var(--ak-muted) 22%, transparent),
+		color-mix(in srgb, var(--ak-muted) 10%, transparent) 40%,
+		transparent 80%
 	);
 	--ak-item-detail-line-work-height: 2.25rem;
 	--ak-item-detail-line-space: calc(var(--ak-item-detail-line-min-height) + 4.5rem);

@@ -17,6 +17,9 @@ const state = vi.hoisted(() => ({
 	enqueueFx: vi.fn(),
 	game: {
 		runFx: vi.fn(),
+		getSnapshotFn: vi.fn(() => ({
+			jobs: [],
+		})),
 		committedTransitionAtom: {},
 	},
 }));
@@ -33,6 +36,9 @@ beforeEach(() => {
 	state.enqueueFx.mockReset().mockReturnValue(Effect.void);
 	state.game = {
 		runFx: vi.fn((effect) => effect),
+		getSnapshotFn: vi.fn(() => ({
+			jobs: [],
+		})),
 		committedTransitionAtom: {},
 	};
 });
