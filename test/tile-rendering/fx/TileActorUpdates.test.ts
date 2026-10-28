@@ -28,6 +28,24 @@ it("preserves pending artwork and live action cursor feedback through actor upda
 	);
 	await vi.waitFor(() => expect(actor.currentVisual.textureState).toBe("ready"));
 	const outgoing = actor.currentVisual;
+	const attachedAtBufferDisposal: number[] = [];
+	const observeDisposalFn = (visual: typeof outgoing) => {
+		const shadows = [
+			visual.primaryShadow,
+			visual.compositeShadow,
+			visual.primaryNightShadow,
+			visual.compositeNightShadow,
+		];
+		for (const shadow of shadows) {
+			shadow.geometry.on("destroy", () => {
+				attachedAtBufferDisposal.push(
+					shadows.filter((candidate) => candidate.parentRenderLayer === shadowLayer)
+						.length,
+				);
+			});
+		}
+	};
+	observeDisposalFn(outgoing);
 	const lighting = readArtworkShadowLightingFn(405, palette);
 	Effect.runSync(updateActorShadowsFx(actor, 1, lighting));
 	expect(lighting.day.alpha).toBeGreaterThan(0);
@@ -83,6 +101,13 @@ it("preserves pending artwork and live action cursor feedback through actor upda
 	expect(outgoing.primaryNightShadow.destroyed).toBe(true);
 	expect(destroyShadowGeometry).toHaveBeenCalledExactlyOnceWith(true);
 	expect(outgoing.primaryShadow.parentRenderLayer).toBeNull();
+	expect(attachedAtBufferDisposal).toEqual([
+		0,
+		0,
+		0,
+		0,
+	]);
+	observeDisposalFn(incoming);
 	const direct = {
 		...latest,
 		ui: "direct" as const,
@@ -134,6 +159,16 @@ it("preserves pending artwork and live action cursor feedback through actor upda
 	updateFn(direct, 300);
 	expect(actor.container.cursor).toBe("grabbing");
 	Effect.runSync(destroyTileActorFx(actor));
+	expect(attachedAtBufferDisposal).toEqual([
+		0,
+		0,
+		0,
+		0,
+		0,
+		0,
+		0,
+		0,
+	]);
 	expect(incoming.primaryShadow.destroyed).toBe(true);
 	expect(incoming.primaryNightShadow.destroyed).toBe(true);
 	expect(incoming.primaryShadow.parentRenderLayer).toBeNull();
