@@ -1,5 +1,4 @@
 import { useGameTranslation } from "~/game-language/ui/useGameTranslation";
-import { CriticalGameLifecycleError } from "~/playable-game/error/CriticalGameLifecycleError";
 import { GameSaveBootstrapError } from "~/installed-game/error/GameSaveBootstrapError";
 import { ActionErrorPage } from "~/launcher/ui/ActionErrorPage";
 import { PrimaryButtonLink } from "~/ui/ui/PrimaryButtonLink";
@@ -15,13 +14,10 @@ export const GameEngineErrorView = ({ error, packageId }: GameEngineErrorViewPro
 		error,
 		packageId,
 	});
-	if (error instanceof CriticalGameLifecycleError) throw error;
-	if (!(error instanceof GameSaveBootstrapError)) {
+	if (!(error instanceof GameSaveBootstrapError) || controller.failedPackageId === null) {
 		return (
 			<ActionErrorPage
-				description={translate(
-					"The selected game could not be started.",
-				)}
+				description={translate("The selected game could not be started.")}
 				error={error}
 				title={translate("Game failed to load")}
 			>
@@ -31,10 +27,18 @@ export const GameEngineErrorView = ({ error, packageId }: GameEngineErrorViewPro
 					onClick={(event) => {
 						if (!controller.canExitFn()) event.preventDefault();
 					}}
-					to="/desktop/action/discard-failed-game"
-					search={{
-						packageId,
-					}}
+					to={
+						controller.failedPackageId === null
+							? "/desktop/main-menu"
+							: "/desktop/action/discard-failed-game"
+					}
+					search={
+						controller.failedPackageId === null
+							? {}
+							: {
+									packageId: controller.failedPackageId,
+								}
+					}
 					preload={false}
 					replace
 				>
@@ -60,7 +64,7 @@ export const GameEngineErrorView = ({ error, packageId }: GameEngineErrorViewPro
 				}}
 				to="/desktop/action/recover-game-save"
 				search={{
-					packageId: error.saveKey.packageId,
+					packageId: controller.failedPackageId,
 				}}
 				preload={false}
 				replace

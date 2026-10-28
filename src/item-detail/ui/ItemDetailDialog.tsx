@@ -86,6 +86,7 @@ export const ItemDetailDialog = ({ state }: useItemDetailMotion.Props) => {
 					<X className="size-10" />
 				</button>
 				<ItemDetailScene
+					generation={state.generation}
 					disabled={disabled}
 					target={state.target}
 				/>

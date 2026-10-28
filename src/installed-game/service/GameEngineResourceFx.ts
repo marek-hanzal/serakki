@@ -1,9 +1,14 @@
 import { type GameEngineLease } from "~/installed-game/service/GameEngineLease";
-import { Context, type Effect, type Scope } from "effect";
+import { type Cause, Context, type Effect, type Scope } from "effect";
 import { type CriticalGameLifecycleError } from "~/playable-game/error/CriticalGameLifecycleError";
 import { type InstalledGameEngineResource } from "~/installed-game/type/InstalledGameEngineResource";
 import { type GameSaveSlotSchema } from "~/game-persistence/schema/GameSaveSlotSchema";
 export namespace GameEngineResourceFx {
+	export interface BootstrapFailure {
+		readonly packageId: string;
+		readonly cause: Cause.Cause<unknown>;
+	}
+
 	export interface AcquireProps {
 		readonly packageId: string;
 	}
@@ -35,6 +40,12 @@ export namespace GameEngineResourceFx {
 	export interface Service {
 		/** Permanently retires this renderer owner; concurrent cleanup joins the exact discard result and Cause. */
 		readonly retireFx: Effect.Effect<void, unknown, never>;
+		/** Reads the exact sticky bootstrap receipt; route replacement does not change its package or Cause. */
+		readonly failedBootstrapFx: Effect.Effect<
+			GameEngineResourceFx.BootstrapFailure | null,
+			never,
+			never
+		>;
 		/** Reads only the adopted or currently finalizing renderer Game. */
 		readonly currentFx: Effect.Effect<
 			InstalledGameEngineResource | null,

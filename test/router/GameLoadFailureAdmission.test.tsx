@@ -4,9 +4,11 @@ import { act, forwardRef, type MouseEventHandler } from "react";
 import { createRoot } from "react-dom/client";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { GameSaveBootstrapError } from "~/installed-game/error/GameSaveBootstrapError";
+import { GameEngineResourceFx } from "~/installed-game/service/GameEngineResourceFx";
 import type { ButtonAnchor } from "~/ui/type/ButtonAnchor";
 import {
 	clearSaveMock,
+	createGame,
 	createGameFxMock,
 	createHarness,
 	loadRoute,
@@ -144,6 +146,46 @@ it.each([
 	"retires a replaced package's Link while preserving the current exact exit target (save=%s)",
 	async (saveFailure) => {
 		const f = await mountFailureFn(saveFailure);
+		const originalFailure = f.router.state.matches.at(-1)?.error;
+		const originalBytes = new Uint8Array([
+			1,
+			2,
+			3,
+		]);
+		const replacementBytes = new Uint8Array([
+			4,
+			5,
+			6,
+		]);
+		const saves = new Map([
+			[
+				packageId,
+				originalBytes,
+			],
+			[
+				"replacement",
+				replacementBytes,
+			],
+		]);
+		clearSaveMock.mockImplementation(async (key) => {
+			saves.delete(key.packageId);
+		});
+		const replacementGame = {
+			...createGame({
+				createdPackageId: "replacement",
+			}),
+			saveKey: {
+				packageId: "replacement",
+			},
+		};
+		createGameFxMock.mockReturnValue(Effect.succeed(replacementGame));
+		await act(async () => {
+			const departure = f.router.navigate({
+				to: "/desktop/main-menu",
+			});
+			await vi.advanceTimersByTimeAsync(2500);
+			await departure;
+		});
 		await act(async () => {
 			const replacement = f.router.navigate({
 				to: "/desktop/action/load-game/$packageId",
@@ -155,6 +197,11 @@ it.each([
 			await vi.advanceTimersByTimeAsync(2500);
 			await replacement;
 		});
+		expect(f.router.state.matches.at(-1)?.error).toBe(originalFailure);
+		expect(f.router.state.matches.at(-1)?.params).toMatchObject({
+			packageId: "replacement",
+		});
+		expect(createGameFxMock).toHaveBeenCalledOnce();
 		const navigating = vi.spyOn(f.router, "navigate");
 		await replayClickFn(f.clickFn);
 		expect(navigating).not.toHaveBeenCalled();
@@ -173,7 +220,7 @@ it.each([
 					? "/desktop/action/recover-game-save"
 					: "/desktop/action/discard-failed-game",
 				search: {
-					packageId: saveFailure ? packageId : "replacement",
+					packageId,
 				},
 				replace: true,
 			}),
@@ -187,5 +234,27 @@ it.each([
 				packageId,
 			});
 		else expect(clearSaveMock).not.toHaveBeenCalled();
+		expect(f.router.state.location.pathname).toBe("/desktop/main-menu");
+		expect(saves.get(packageId)).toEqual(saveFailure ? undefined : originalBytes);
+		expect(saves.get("replacement")).toEqual(replacementBytes);
+		await act(async () => {
+			const loading = f.router.navigate({
+				to: "/desktop/action/load-game/$packageId",
+				params: {
+					packageId: "replacement",
+				},
+			});
+			await vi.waitFor(() => expect(createGameFxMock).toHaveBeenCalledTimes(2));
+			await vi.advanceTimersByTimeAsync(2500);
+			await loading;
+		});
+		expect(f.router.state.location.pathname).toBe("/desktop/game/replacement/board");
+		expect(
+			f.rendererRuntime.runSync(
+				GameEngineResourceFx.pipe(Effect.flatMap((service) => service.currentFx)),
+			)?.game.directory,
+		).toBe(replacementGame.directory);
+		expect(saves.get(packageId)).toEqual(saveFailure ? undefined : originalBytes);
+		expect(saves.get("replacement")).toEqual(replacementBytes);
 	},
 );

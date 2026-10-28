@@ -151,12 +151,8 @@ const ItemLine = ({
 							disabled={ruleDisabled}
 							content={
 								defaultController.selected
-									? translate(
-											"Stop using this as the item's default recipe.",
-										)
-									: translate(
-											"Make this the item's default recipe.",
-										)
+									? translate("Stop using this as the item's default recipe.")
+									: translate("Make this the item's default recipe.")
 							}
 						>
 							<LinkButton

@@ -4,6 +4,7 @@ import * as Atom from "effect/reactivity/Atom";
 import { useCallback, useContext, useLayoutEffect, useMemo } from "react";
 
 import { useGameEngine } from "~/game-presentation/ui/useGameEngine";
+import { ItemDetailIntentContext } from "~/item-detail/context/ItemDetailIntentContext";
 import { useRuntimeSelector } from "~/game-presentation/ui/useRuntimeSelector";
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
 import type { IdSchema } from "~/game-value/schema/IdSchema";
@@ -36,6 +37,7 @@ export const useItemLineDefaultController = ({
 }: useItemLineDefaultController.Props): useItemLineDefaultController.Output => {
 	const game = useGameEngine();
 	const registry = useContext(RegistryContext);
+	const intent = useContext(ItemDetailIntentContext);
 	const selectorFn = useCallback(
 		(runtime: RuntimeSchema.Type) => {
 			const owner = runtime.items.find((item) => item.id === ownerItemId);
@@ -110,6 +112,7 @@ export const useItemLineDefaultController = ({
 		disabled: unavailable,
 		toggleFn: () => {
 			if (!admission.active || disabled || ownerItemId === undefined) return;
+			if (!intent?.canSubmitFn(ownerItemId)) return;
 			if (registry.get(commandAtom).waiting) return;
 			const current = selectorFn(game.getSnapshotFn());
 			if (!current.controllable) return;

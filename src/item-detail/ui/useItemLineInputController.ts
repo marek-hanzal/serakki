@@ -4,6 +4,7 @@ import * as Atom from "effect/reactivity/Atom";
 import { useContext, useLayoutEffect, useMemo } from "react";
 
 import { useGameEngine } from "~/game-presentation/ui/useGameEngine";
+import { ItemDetailIntentContext } from "~/item-detail/context/ItemDetailIntentContext";
 import type { IdSchema } from "~/game-value/schema/IdSchema";
 import { readItemLineControlEnabledFx } from "~/item-detail/fx/readItemLineControlEnabledFx";
 import { withdrawLineInputFx } from "~/production-input/fx/withdrawLineInputFx";
@@ -30,6 +31,7 @@ export const useItemLineInputController = ({
 }: useItemLineInputController.Props): useItemLineInputController.Output => {
 	const game = useGameEngine();
 	const registry = useContext(RegistryContext);
+	const intent = useContext(ItemDetailIntentContext);
 	const commandAtom = useMemo(
 		() =>
 			Atom.fn(
@@ -80,6 +82,7 @@ export const useItemLineInputController = ({
 	return {
 		activateFn: (inputIndex, action) => {
 			if (!admission.active || disabled || ownerItemId === undefined) return;
+			if (!intent?.canSubmitFn(ownerItemId)) return;
 			if (registry.get(commandAtom).waiting) return;
 			activateFn({
 				ownerItemId,

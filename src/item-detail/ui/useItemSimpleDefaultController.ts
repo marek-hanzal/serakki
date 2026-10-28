@@ -4,6 +4,7 @@ import { useContext, useLayoutEffect, useMemo } from "react";
 
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import { useGameEngine } from "~/game-presentation/ui/useGameEngine";
+import { ItemDetailIntentContext } from "~/item-detail/context/ItemDetailIntentContext";
 import type { IdSchema } from "~/game-value/schema/IdSchema";
 import { enqueueDefaultLineFx } from "~/production-job/fx/enqueueDefaultLineFx";
 import { readSettledAsyncResultErrorFx } from "~/ui/fx/readSettledAsyncResultErrorFx";
@@ -31,6 +32,7 @@ export const useItemSimpleDefaultController = ({
 }: useItemSimpleDefaultController.Props): useItemSimpleDefaultController.Output => {
 	const game = useGameEngine();
 	const registry = useContext(RegistryContext);
+	const intent = useContext(ItemDetailIntentContext);
 	const commandAtom = useMemo(
 		() =>
 			Atom.fn((props: enqueueDefaultLineFx.Props) => game.runFx(enqueueDefaultLineFx(props))),
@@ -65,6 +67,7 @@ export const useItemSimpleDefaultController = ({
 		startFn: () => {
 			if (!admission.active || disabled || !ready) return;
 			if (ownerItemId === undefined || lineUid === undefined) return;
+			if (!intent?.canSubmitFn(ownerItemId)) return;
 			// Atom waiting is authoritative even before React publishes the first click's result.
 			if (registry.get(commandAtom).waiting) return;
 			enqueueFn({

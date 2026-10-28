@@ -6,6 +6,8 @@ import { ItemArtwork } from "~/ui/ui/ItemArtwork";
 import { useProductionDemoController } from "~/production-demo/ui/useProductionDemoController";
 import { readWebsiteResourceUrlFn } from "~/site-playground/fn/readWebsiteResourceUrlFn";
 import { websitePlayground } from "~/site-playground/config/websitePlayground";
+import { useMemo } from "react";
+import { ItemDetailIntentContext } from "~/item-detail/context/ItemDetailIntentContext";
 
 /** Mounts the exact production section used by Item Detail, with the same engine commands. */
 const ProductionLines = ({ ownerItemId }: { readonly ownerItemId: string }) => {
@@ -33,7 +35,15 @@ const ProductionLines = ({ ownerItemId }: { readonly ownerItemId: string }) => {
 };
 
 export default function LiveProductionDetail(props: useProductionDemoController.Props) {
-	const { session, ownerItemId, failed } = useProductionDemoController(props);
+	const { session, ownerItemId, failed, canSubmitFn } = useProductionDemoController(props);
+	const intent = useMemo(
+		() => ({
+			canSubmitFn,
+		}),
+		[
+			canSubmitFn,
+		],
+	);
 	const owner = websitePlayground.production?.item;
 	let content = (
 		<div
@@ -55,7 +65,9 @@ export default function LiveProductionDetail(props: useProductionDemoController.
 	else if (session !== undefined && ownerItemId !== undefined)
 		content = (
 			<GameEngineProvider game={session.game}>
-				<ProductionLines ownerItemId={ownerItemId} />
+				<ItemDetailIntentContext.Provider value={intent}>
+					<ProductionLines ownerItemId={ownerItemId} />
+				</ItemDetailIntentContext.Provider>
 			</GameEngineProvider>
 		);
 	return (

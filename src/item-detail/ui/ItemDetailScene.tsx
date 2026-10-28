@@ -7,10 +7,12 @@ import { useItemDetailContentController } from "~/item-detail/ui/useItemDetailCo
 import { readDataUiFn } from "~/ui/fn/readDataUiFn";
 import { match, P } from "ts-pattern";
 import { AnimatePresence, motion } from "motion/react";
-import { useRef, type RefObject } from "react";
+import { useMemo, useRef, type RefObject } from "react";
+import { ItemDetailIntentContext } from "~/item-detail/context/ItemDetailIntentContext";
 
 interface ItemDetailSceneProps extends useItemDetailSceneController.Props {
 	readonly disabled: boolean;
+	readonly generation: number;
 }
 
 /** Exiting content cannot issue commands from its retained projection. */
@@ -19,9 +21,11 @@ const ItemDetailContent = ({
 	target,
 	stale,
 	disabled,
+	generation,
 	presentedTargetRef,
 }: useItemDetailPresentation.Props & {
 	readonly disabled: boolean;
+	readonly generation: number;
 	readonly presentedTargetRef: RefObject<string | undefined>;
 }) => {
 	const { translate } = useGameTranslation();
@@ -30,8 +34,17 @@ const ItemDetailContent = ({
 		ui: detail?.ui,
 		disabled,
 		target,
+		generation,
 		presentedTargetRef,
 	});
+	const intent = useMemo(
+		() => ({
+			canSubmitFn: controller.canSubmitFn,
+		}),
+		[
+			controller.canSubmitFn,
+		],
+	);
 	const content = match(detail)
 		.with(
 			{
@@ -74,13 +87,15 @@ const ItemDetailContent = ({
 				},
 			})}
 		>
-			{content}
+			<ItemDetailIntentContext.Provider value={intent}>
+				{content}
+			</ItemDetailIntentContext.Provider>
 		</motion.div>
 	);
 };
 
 /** Default retains a native scroll offset; browser anchoring must not follow animated outgoing rows. */
-export const ItemDetailScene = ({ disabled, target }: ItemDetailSceneProps) => {
+export const ItemDetailScene = ({ disabled, target, generation }: ItemDetailSceneProps) => {
 	// The visible Detail retains this history across its keyed content transitions.
 	const presentedTargetRef = useRef<string | undefined>(undefined);
 	const controller = useItemDetailSceneController({
@@ -116,6 +131,7 @@ export const ItemDetailScene = ({ disabled, target }: ItemDetailSceneProps) => {
 					<ItemDetailContent
 						key={presentation.key}
 						presentedTargetRef={presentedTargetRef}
+						generation={generation}
 						target={presentation.target}
 						detail={presentation.detail}
 						stale={presentation.stale}

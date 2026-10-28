@@ -1,16 +1,21 @@
 import { RegistryContext, scheduleTask } from "@effect/atom-react";
-import { Effect, Exit } from "effect";
+import { Effect, Exit, Layer } from "effect";
 import * as AtomRegistry from "effect/reactivity/AtomRegistry";
-import { act } from "react";
+import { act, useLayoutEffect } from "react";
 import { createRoot } from "react-dom/client";
-import { afterEach, beforeEach, expect, vi } from "vitest";
+import { afterAll, afterEach, beforeAll, beforeEach, expect, vi } from "vitest";
 
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import { GameEngineContext } from "~/game-presentation/context/GameEngineContext";
 import { modifyRuntimeFx } from "~/game-runtime/fx/modifyRuntimeFx";
 import { startFx } from "~/game-start/fx/startFx";
-import { ItemDetailScene } from "~/item-detail/ui/ItemDetailScene";
+import { ItemDetailModal } from "~/item-detail/ui/ItemDetailModal";
+import { ItemDetailProvider } from "~/item-detail-frame/ui/ItemDetailProvider";
+import { useItemDetailControl } from "~/item-detail-frame/ui/useItemDetailControl";
+import type { ItemDetailControl } from "~/item-detail-frame/type/ItemDetailControl";
+import { GameAudioContext } from "~/game-audio/context/GameAudioContext";
+import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import { createGameEngineResourceFx } from "~/playable-game/fx/createGameEngineResourceFx";
 import { resolveLineEnableFn } from "~/production-line/fn/resolveLineEnableFn";
 import { lineRulesFx } from "~/production-line/fx/lineRulesFx";
@@ -18,6 +23,8 @@ import { createTestGameSession } from "~test/support/createTestGameSession";
 
 Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
 const cleanups: Array<() => Promise<void>> = [];
+beforeAll(() => Effect.runSync(RendererRuntime.installFx(Layer.empty)));
+afterAll(() => RendererRuntime.dispose());
 beforeEach(() => {
 	vi.stubGlobal(
 		"ResizeObserver",
@@ -73,9 +80,20 @@ export const setup = async () => {
 						space: 0,
 						templateUid: "initial",
 					},
+					{
+						space: 1,
+						templateUid: "elsewhere",
+					},
 				],
 			},
 			templates: [
+				{
+					uid: "elsewhere",
+					title: "Elsewhere",
+					width: 4,
+					height: 3,
+					board: [],
+				},
 				{
 					uid: "initial",
 					title: "Initial",
@@ -199,23 +217,48 @@ export const setup = async () => {
 		registry.dispose();
 		await Effect.runPromise(game.disposeWithoutSaveFx);
 	});
-	const renderFn = () =>
-		act(async () =>
+	let control: ItemDetailControl | undefined;
+	const Probe = () => {
+		const current = useItemDetailControl();
+		useLayoutEffect(() => {
+			control = current;
+		}, [
+			current,
+		]);
+		return null;
+	};
+	const readControlFn = () => {
+		if (control === undefined) throw new Error("Missing Detail control.");
+		return control;
+	};
+	const renderFn = async () => {
+		await act(async () =>
 			root.render(
 				<RegistryContext.Provider value={registry}>
-					<GameEngineContext.Provider value={game}>
-						<ItemDetailScene
-							target={{
-								kind: "runtime",
-								itemId: ownerId,
-								origin: null,
-							}}
-							disabled={false}
-						/>
-					</GameEngineContext.Provider>
+					<GameAudioContext.Provider
+						value={{
+							playSfxEventFn: () => {},
+							requestDetailMusicFn: () => {},
+						}}
+					>
+						<GameEngineContext.Provider value={game}>
+							<ItemDetailProvider game={game}>
+								<Probe />
+								<ItemDetailModal />
+							</ItemDetailProvider>
+						</GameEngineContext.Provider>
+					</GameAudioContext.Provider>
 				</RegistryContext.Provider>,
 			),
 		);
+		await act(async () => {
+			Effect.runSync(
+				readControlFn().openItemDetailFx({
+					itemId: ownerId,
+				}),
+			);
+		});
+	};
 	const disableFn = () => {
 		Effect.runSync(
 			game.runFx(
@@ -272,6 +315,7 @@ export const setup = async () => {
 	};
 	return {
 		game,
+		readControlFn,
 		ownerId,
 		oreId,
 		renderFn,

@@ -14,7 +14,7 @@ export namespace readItemLineControlEnabledFx {
 	}
 }
 
-/** Checks new Detail intent; accepted commands retain their ordinary engine settlement. */
+/** Rechecks live Line enablement after the Detail content has admitted a command. */
 export const readItemLineControlEnabledFx = Effect.fn("readItemLineControlEnabledFx")(function* ({
 	ownerItemId,
 	lineUid,

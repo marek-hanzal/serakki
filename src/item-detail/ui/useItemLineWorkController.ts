@@ -5,6 +5,7 @@ import { useCallback, useContext, useLayoutEffect, useMemo } from "react";
 import { match } from "ts-pattern";
 
 import { useGameEngine } from "~/game-presentation/ui/useGameEngine";
+import { ItemDetailIntentContext } from "~/item-detail/context/ItemDetailIntentContext";
 import { useRuntimeSelector } from "~/game-presentation/ui/useRuntimeSelector";
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
 import type { IdSchema } from "~/game-value/schema/IdSchema";
@@ -49,6 +50,7 @@ export const useItemLineWorkController = ({
 }: useItemLineWorkController.Props): useItemLineWorkController.Output => {
 	const game = useGameEngine();
 	const registry = useContext(RegistryContext);
+	const intent = useContext(ItemDetailIntentContext);
 	const selectorFn = useCallback(
 		(runtime: RuntimeSchema.Type) => {
 			const owner = runtime.items.find((item) => item.id === ownerItemId);
@@ -133,6 +135,7 @@ export const useItemLineWorkController = ({
 	const cancelJobDisabled = unavailable || !state.present;
 	const clearQueueFn = (one: boolean) => {
 		if (!admission.active || disabled || ownerItemId === undefined) return;
+		if (!intent?.canSubmitFn(ownerItemId)) return;
 		if (registry.get(commandAtom).waiting) return;
 		const current = selectorFn(game.getSnapshotFn());
 		if (!current.controllable || current.lastRequestId === undefined) return;
@@ -158,6 +161,7 @@ export const useItemLineWorkController = ({
 		cancelJobFn: () => {
 			if (!admission.active || disabled || ownerItemId === undefined || jobId === undefined)
 				return;
+			if (!intent?.canSubmitFn(ownerItemId)) return;
 			if (registry.get(commandAtom).waiting) return;
 			const current = selectorFn(game.getSnapshotFn());
 			if (!current.controllable || !current.present) return;

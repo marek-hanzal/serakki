@@ -25,11 +25,6 @@ const closedState = {
 	phase: "closed",
 } as const satisfies ItemDetailControl.State;
 
-const sameTargetFn = (left: ItemDetailControl.Target, right: ItemDetailControl.Target) =>
-	left.kind === "runtime"
-		? right.kind === "runtime" && left.itemId === right.itemId && left.removal === right.removal
-		: right.kind === "definition" && left.itemUid === right.itemUid;
-
 /**
  * Creates the non-React Item Detail state owner. Motion reports generation-keyed
  * enter/exit completion back here; callers awaiting close therefore finish only
@@ -103,7 +98,8 @@ export const createItemDetailControllerFx = Effect.fnUntraced(function* (): Gene
 						},
 						(current) =>
 							Effect.sync(() => {
-								if (sameTargetFn(current.target, target)) return true;
+								// Each accepted target is an exact intent receipt, including a return to the same identity.
+								if (current.target === target) return true;
 								publishFn({
 									...current,
 									target,

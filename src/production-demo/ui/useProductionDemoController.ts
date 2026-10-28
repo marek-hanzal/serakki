@@ -1,5 +1,5 @@
 import { Cause, Effect, Exit, Option } from "effect";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { readExactCauseFailureFn } from "~/application-diagnostics/fn/readExactCauseFailureFn";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import { createDemoGameFx } from "~/demo-game/fx/createDemoGameFx";
@@ -14,6 +14,7 @@ export namespace useProductionDemoController {
 		readonly session?: DemoGame;
 		readonly ownerItemId?: string;
 		readonly failed: boolean;
+		readonly canSubmitFn: (ownerItemId: string) => boolean;
 	}
 }
 
@@ -21,7 +22,12 @@ export namespace useProductionDemoController {
 export const useProductionDemoController = ({
 	onStartFn,
 }: useProductionDemoController.Props): useProductionDemoController.Output => {
-	const [session, setSession] = useState<DemoGame>();
+	const [current, setCurrentFn] = useState<{
+		readonly session: DemoGame;
+		/** Closes new intent before asynchronous session cleanup retires presentation. */
+		readonly signal: AbortSignal;
+	}>();
+	const session = current?.session;
 	const [failed, setFailed] = useState(false);
 	const [cause, setCauseFn] = useState<Cause.Cause<unknown>>();
 	const binding = websitePlayground.production;
@@ -44,7 +50,10 @@ export const useProductionDemoController = ({
 							interruptible: true,
 						},
 					);
-					setSession(created);
+					setCurrentFn({
+						session: created,
+						signal: controller.signal,
+					});
 					yield* Effect.never;
 				}),
 			),
@@ -71,6 +80,30 @@ export const useProductionDemoController = ({
 	const ownerItemId = session?.game
 		.getSnapshotFn()
 		.items.find((item) => item.item.uid === binding?.itemUid)?.id;
+	const canSubmitFn = useCallback(
+		(requestedOwnerItemId: string) => {
+			if (
+				current === undefined ||
+				current.signal.aborted ||
+				requestedOwnerItemId !== ownerItemId
+			)
+				return false;
+			const { game } = current.session;
+			if (game.presentation.isRetiredFn() || game.getFatalErrorFn() !== null) return false;
+			const runtime = game.getSnapshotFn();
+			const owner = runtime.items.find((item) => item.id === requestedOwnerItemId);
+			return (
+				owner?.item.uid === binding?.itemUid &&
+				owner?.location.scope === "board" &&
+				owner.location.space === runtime.currentSpace
+			);
+		},
+		[
+			current,
+			ownerItemId,
+			binding?.itemUid,
+		],
+	);
 	useEffect(() => {
 		if (
 			binding?.startLineUid === undefined ||
@@ -101,5 +134,6 @@ export const useProductionDemoController = ({
 		session,
 		ownerItemId,
 		failed,
+		canSubmitFn,
 	};
 };

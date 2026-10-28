@@ -61,6 +61,8 @@ export namespace ItemDetailControl {
 export interface ItemDetailControl {
 	/** True only while this exact Game's Detail owner is committed. */
 	readonly isCurrentFn: () => boolean;
+	/** Retained content may submit only for this exact live target and modal generation. */
+	readonly isTargetCurrentFn: (target: ItemDetailControl.Target, generation: number) => boolean;
 	/** Reads and observes canonical admission before React publishes its projection. */
 	readonly readPhaseFn: () => ItemDetailControl.State["phase"];
 	readonly subscribeFn: (notifyFn: () => void) => () => void;

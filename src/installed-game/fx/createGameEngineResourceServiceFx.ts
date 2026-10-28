@@ -58,8 +58,7 @@ interface Finalization {
 }
 
 interface FailedSaveRecovery {
-	readonly packageId: string;
-	readonly bootstrapCause: Cause.Cause<unknown>;
+	readonly failure: GameEngineResourceFx.BootstrapFailure;
 	readonly error: GameSaveBootstrapError;
 	readonly completion: Deferred.Deferred<void, unknown>;
 }
@@ -93,8 +92,7 @@ type GameEngineResourceServiceState =
 	  }
 	| {
 			readonly _tag: "BootstrapFailed";
-			readonly packageId: string;
-			readonly cause: Cause.Cause<unknown>;
+			readonly failure: GameEngineResourceFx.BootstrapFailure;
 	  }
 	| {
 			readonly _tag: "RecoveringFailedSave";
@@ -632,8 +630,10 @@ export const createGameEngineResourceServiceFx = Effect.fn("createGameEngineReso
 										}
 									: {
 											_tag: "BootstrapFailed",
-											packageId: owner.packageId,
-											cause: exit.cause,
+											failure: {
+												packageId: owner.packageId,
+												cause: exit.cause,
+											},
 										},
 							);
 						}),
@@ -825,7 +825,7 @@ export const createGameEngineResourceServiceFx = Effect.fn("createGameEngineReso
 								if (state._tag === "BootstrapFailed") {
 									return {
 										_tag: "CauseFailure" as const,
-										cause: state.cause,
+										cause: state.failure.cause,
 									};
 								}
 								let owner: AcquisitionOwner;
@@ -1020,14 +1020,17 @@ export const createGameEngineResourceServiceFx = Effect.fn("createGameEngineReso
 						if (state._tag === "OwnershipFailed") {
 							return yield* Effect.fail(state.error);
 						}
-						if (state._tag !== "BootstrapFailed" || state.packageId !== packageId) {
+						if (
+							state._tag !== "BootstrapFailed" ||
+							state.failure.packageId !== packageId
+						) {
 							return yield* Effect.fail(
 								new Error(
 									"Failed Game exit requires one exact failed bootstrap resource.",
 								),
 							);
 						}
-						const failure = readExactCauseFailureFn(state.cause);
+						const failure = readExactCauseFailureFn(state.failure.cause);
 						if (
 							Option.isSome(failure) &&
 							failure.value instanceof GameSaveBootstrapError
@@ -1062,8 +1065,7 @@ export const createGameEngineResourceServiceFx = Effect.fn("createGameEngineReso
 										}
 									: {
 											_tag: "BootstrapFailed",
-											packageId: recovery.packageId,
-											cause: recovery.bootstrapCause,
+											failure: recovery.failure,
 										},
 							);
 						}
@@ -1100,7 +1102,7 @@ export const createGameEngineResourceServiceFx = Effect.fn("createGameEngineReso
 									} as const;
 								}
 								if (state._tag === "RecoveringFailedSave") {
-									return state.recovery.packageId === packageId
+									return state.recovery.failure.packageId === packageId
 										? ({
 												_tag: "Wait",
 												completion: state.recovery.completion,
@@ -1120,7 +1122,7 @@ export const createGameEngineResourceServiceFx = Effect.fn("createGameEngineReso
 										),
 									} as const;
 								}
-								const failure = readExactCauseFailureFn(state.cause);
+								const failure = readExactCauseFailureFn(state.failure.cause);
 								if (
 									Option.isNone(failure) ||
 									!(failure.value instanceof GameSaveBootstrapError)
@@ -1134,7 +1136,7 @@ export const createGameEngineResourceServiceFx = Effect.fn("createGameEngineReso
 								}
 								// biome-ignore lint/plugin/review-if-heavy-block: Retirement, state, failure kind and exact package identity are sequential admission checks, not interchangeable decision variants.
 								if (
-									state.packageId !== packageId ||
+									state.failure.packageId !== packageId ||
 									failure.value.saveKey.packageId !== packageId
 								) {
 									return {
@@ -1146,8 +1148,7 @@ export const createGameEngineResourceServiceFx = Effect.fn("createGameEngineReso
 								}
 								const completion = yield* Deferred.make<void, unknown>();
 								const recovery = {
-									packageId,
-									bootstrapCause: state.cause,
+									failure: state.failure,
 									error: failure.value,
 									completion,
 								} satisfies FailedSaveRecovery;
@@ -1626,6 +1627,14 @@ export const createGameEngineResourceServiceFx = Effect.fn("createGameEngineReso
 					),
 			);
 
+			const failedBootstrapFx: GameEngineResourceFx.Service["failedBootstrapFx"] =
+				// This synchronous snapshot borrows the canonical receipt; only locked transitions replace it.
+				Ref.get(stateRef).pipe(
+					Effect.map((state) =>
+						state._tag === "BootstrapFailed" ? state.failure : null,
+					),
+				);
+
 			const readCurrentFx = Effect.fn("GameEngineResourceFx.currentFx")(() =>
 				Effect.suspend(() =>
 					withLifecycleLockFx(
@@ -1794,6 +1803,7 @@ export const createGameEngineResourceServiceFx = Effect.fn("createGameEngineReso
 					Effect.flatMap(Fiber.join),
 					Effect.uninterruptible,
 				),
+				failedBootstrapFx,
 				currentFx: readCurrentFx(),
 				admitCurrentFx: admitCurrentFx(),
 				prepareStudioHandoffFx,

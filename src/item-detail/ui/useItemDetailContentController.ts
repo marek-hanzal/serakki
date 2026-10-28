@@ -1,14 +1,17 @@
 import { useIsPresent } from "motion/react";
-import { useLayoutEffect, useRef, type RefObject } from "react";
+import { useCallback, useLayoutEffect, useRef, type RefObject } from "react";
 
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import type { ItemDetailControl } from "~/item-detail-frame/type/ItemDetailControl";
+import { useItemDetailControl } from "~/item-detail-frame/ui/useItemDetailControl";
+import type { IdSchema } from "~/game-value/schema/IdSchema";
 
 export namespace useItemDetailContentController {
 	export interface Props {
 		readonly ui: ItemSchema.Type["ui"] | undefined;
 		readonly disabled: boolean;
 		readonly target: ItemDetailControl.Target;
+		readonly generation: number;
 		readonly presentedTargetRef: RefObject<string | undefined>;
 	}
 
@@ -16,6 +19,7 @@ export namespace useItemDetailContentController {
 		readonly contentRef: RefObject<HTMLDivElement | null>;
 		readonly present: boolean;
 		readonly disabled: boolean;
+		readonly canSubmitFn: (ownerItemId: IdSchema.Type) => boolean;
 	}
 }
 
@@ -24,10 +28,26 @@ export const useItemDetailContentController = ({
 	ui,
 	disabled,
 	target,
+	generation,
 	presentedTargetRef,
 }: useItemDetailContentController.Props): useItemDetailContentController.Output => {
 	const present = useIsPresent();
 	const active = present && !disabled;
+	const { isTargetCurrentFn } = useItemDetailControl();
+	const canSubmitFn = useCallback(
+		(ownerItemId: IdSchema.Type) =>
+			active &&
+			target.kind === "runtime" &&
+			target.removal === undefined &&
+			target.itemId === ownerItemId &&
+			isTargetCurrentFn(target, generation),
+		[
+			active,
+			target,
+			generation,
+			isTargetCurrentFn,
+		],
+	);
 	const contentRef = useRef<HTMLDivElement>(null);
 	// Abandoning a replacement can re-enable this same DOM; preserve its manually chosen scroll.
 	const initializedRef = useRef(false);
@@ -58,5 +78,6 @@ export const useItemDetailContentController = ({
 		contentRef,
 		present,
 		disabled: !active,
+		canSubmitFn,
 	};
 };

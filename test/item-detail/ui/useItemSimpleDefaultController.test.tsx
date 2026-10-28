@@ -1,5 +1,7 @@
 // @vitest-environment jsdom
 
+import { ItemDetailIntentContext } from "~/item-detail/context/ItemDetailIntentContext";
+
 import { RegistryContext, scheduleTask } from "@effect/atom-react";
 import { Deferred, Effect, Layer } from "effect";
 import * as AtomRegistry from "effect/reactivity/AtomRegistry";
@@ -59,7 +61,13 @@ const renderController = async (initial = base) => {
 		act(async () =>
 			root.render(
 				<RegistryContext.Provider value={registry}>
-					<Probe {...props} />
+					<ItemDetailIntentContext.Provider
+						value={{
+							canSubmitFn: () => true,
+						}}
+					>
+						<Probe {...props} />
+					</ItemDetailIntentContext.Provider>
 				</RegistryContext.Provider>,
 			),
 		);

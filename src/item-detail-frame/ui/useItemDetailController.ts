@@ -74,6 +74,21 @@ export const useItemDetailController = ({
 			game.presentation,
 		],
 	);
+	const isTargetCurrentFn = useCallback(
+		(target: ItemDetailControl.Target, generation: number) => {
+			if (!canOpenFn()) return false;
+			const current = controller.getSnapshotFn();
+			return (
+				(current.phase === "entering" || current.phase === "open") &&
+				current.generation === generation &&
+				current.target === target
+			);
+		},
+		[
+			canOpenFn,
+			controller,
+		],
+	);
 	useLayoutEffect(() => {
 		owner.active = true;
 		return () => {
@@ -187,7 +202,23 @@ export const useItemDetailController = ({
 			)
 				return;
 			const removal = readItemDetailRemovalFn(transition, current.target.itemId);
-			if (removal === undefined) return;
+			if (removal === undefined) {
+				const itemId = current.target.itemId;
+				const previous = transition.previousRuntime?.items.find(
+					(item) => item.id === itemId,
+				);
+				const next = transition.runtime.items.find((item) => item.id === itemId);
+				if (previous?.item.uid !== next?.item.uid) {
+					// A same-identity transformation supersedes rendered controls before React observes it.
+					RendererRuntime.runSync(
+						controller.openTargetFx({
+							...current.target,
+							preserveScroll: true,
+						}),
+					);
+				}
+				return;
+			}
 			const successorItemId = readItemDetailSuccessorFn(transition, removal.snapshot);
 			// Advance the logical target before React can batch the next replacement or removal.
 			RendererRuntime.runSync(
@@ -309,6 +340,7 @@ export const useItemDetailController = ({
 	const control = useMemo<ItemDetailControl>(
 		() => ({
 			isCurrentFn,
+			isTargetCurrentFn,
 			readPhaseFn,
 			subscribeFn: controller.subscribeFn,
 			state: snapshot,
@@ -323,6 +355,7 @@ export const useItemDetailController = ({
 			closeAtom,
 			closeFx,
 			isCurrentFn,
+			isTargetCurrentFn,
 			readPhaseFn,
 			controller,
 			completeEnterFx,

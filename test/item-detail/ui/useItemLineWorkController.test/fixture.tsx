@@ -1,3 +1,4 @@
+import { ItemDetailIntentContext } from "~/item-detail/context/ItemDetailIntentContext";
 import { RegistryContext, scheduleTask } from "@effect/atom-react";
 import { Effect } from "effect";
 import * as Atom from "effect/reactivity/Atom";
@@ -91,7 +92,13 @@ export const renderController = async () => {
 		act(async () =>
 			root.render(
 				<RegistryContext.Provider value={registry}>
-					<Probe {...props} />
+					<ItemDetailIntentContext.Provider
+						value={{
+							canSubmitFn: () => true,
+						}}
+					>
+						<Probe {...props} />
+					</ItemDetailIntentContext.Provider>
 				</RegistryContext.Provider>,
 			),
 		);
