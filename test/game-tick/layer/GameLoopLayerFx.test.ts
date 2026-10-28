@@ -41,12 +41,16 @@ describe("GameLoopLayerFx", () => {
 			yield* Effect.gen(function* () {
 				const loop = yield* GameLoopFx;
 				yield* loop.pause;
+				const pausedTime = (yield* readRuntimeFx()).time;
 				yield* TestClock.adjust(5000);
+				expect((yield* readRuntimeFx()).time).toBe(pausedTime);
 				expect((yield* readRuntimeFx()).jobs[0]?.remainingMs).toBe(200);
 				yield* loop.resume;
 				yield* TestClock.adjust(99);
+				expect((yield* readRuntimeFx()).time).toBe(pausedTime);
 				expect((yield* readRuntimeFx()).jobs[0]?.remainingMs).toBe(200);
 				yield* TestClock.adjust(1);
+				expect((yield* readRuntimeFx()).time).toBeCloseTo(pausedTime + 0.0375, 4);
 				expect((yield* readRuntimeFx()).jobs[0]?.remainingMs).toBe(100);
 			}).pipe(Effect.provide(GameLoopLayerFx()), Effect.provide(TickLayerFx()));
 		}).pipe(
@@ -126,6 +130,8 @@ describe("GameLoopLayerFx", () => {
 				yield* TestClock.adjust(1);
 				const after = yield* readRuntimeFx();
 				expect(before.jobs[0]?.remainingMs).toBe(100);
+				expect(before.time).toBe(720.0375);
+				expect(after.time).toBe(720.075);
 				expect(after.jobs).toEqual([]);
 				expect(after.items.some((item) => item.item.uid === "completionOutput")).toBe(true);
 			}).pipe(

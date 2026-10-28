@@ -47,6 +47,7 @@ export const boardSpaceProject = {
 			},
 		],
 		start: {
+			time: 720,
 			currentSpace: 0,
 			spaces: [
 				{

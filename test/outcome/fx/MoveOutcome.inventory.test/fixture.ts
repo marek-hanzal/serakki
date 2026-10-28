@@ -52,6 +52,7 @@ const base = createMergeTestConfig({
 export const config = GameConfigSchema.parse({
 	...base,
 	start: {
+		time: 720,
 		currentSpace: 0,
 		spaces: [
 			{

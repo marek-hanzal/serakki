@@ -29,6 +29,7 @@ export const createConfigFn = (space: SpaceDestinationSchema.Type = 1, width = 3
 	return GameConfigSchema.parse({
 		...base,
 		start: {
+			time: 720,
 			currentSpace: 0,
 			spaces: [
 				{

@@ -618,6 +618,13 @@
 			],
 			"description": "An authored Game text slot. A Line hint is additionally identified by its exact English value, never its rule position."
 		},
+		"GameTimeSchema": {
+			"type": "number",
+			"minimum": 0,
+			"exclusiveMaximum": 1440,
+			"multipleOf": 0.0001,
+			"description": "Game minutes since midnight, from 0 inclusive to 1440 exclusive, with four decimal places."
+		},
 		"AuthoredSpaceSchema": {
 			"type": "integer",
 			"minimum": 0,
@@ -628,6 +635,10 @@
 		"StartSchema": {
 			"type": "object",
 			"properties": {
+				"time": {
+					"description": "Initial world time in game minutes; 720 is 12:00. Applied only to a new game.",
+					"$ref": "urn:serakki:schema:project#/$defs/GameTimeSchema"
+				},
 				"currentSpace": {
 					"description": "The board space presented when a new game starts.",
 					"$ref": "urn:serakki:schema:project#/$defs/AuthoredSpaceSchema"
@@ -657,11 +668,12 @@
 				}
 			},
 			"required": [
+				"time",
 				"currentSpace",
 				"spaces"
 			],
 			"additionalProperties": false,
-			"description": "Template assignments for the initial world spaces."
+			"description": "Initial world time and template assignments for its spaces."
 		},
 		"ItemSchema": {
 			"type": "object",

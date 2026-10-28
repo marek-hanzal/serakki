@@ -39,6 +39,7 @@ export const fromStateFx = Effect.fn("fromStateFx")(function* ({ state }: FromSt
 	const items = yield* Effect.forEach(state.items, fromStateItemFx);
 	return yield* assertRuntimeFx({
 		runtime: {
+			time: state.time,
 			entrySeen: state.entrySeen ?? false,
 			simpleMode: state.simpleMode ?? false,
 			cheats: {

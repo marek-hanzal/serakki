@@ -52,6 +52,7 @@ const config = GameConfigSchema.parse({
 		},
 	},
 	start: {
+		time: 720,
 		currentSpace: 0,
 		spaces: [],
 	},
@@ -206,6 +207,7 @@ describe("releaseOwnerInputsFx existing identity", () => {
 				everEnabled: false,
 				speedUpGameplay: false,
 			},
+			time: 720,
 			currentSpace: 0,
 			templateUidBySpace: {},
 			items: [
@@ -266,6 +268,7 @@ it("preserves one impure buffered root and its passive subtree", () => {
 			everEnabled: false,
 			speedUpGameplay: false,
 		},
+		time: 720,
 		currentSpace: 0,
 		templateUidBySpace: {},
 		items: [
@@ -349,6 +352,7 @@ it("rolls back the whole removal when one impure root has no exclusive cell", ()
 			everEnabled: false,
 			speedUpGameplay: false,
 		},
+		time: 720,
 		currentSpace: 0,
 		templateUidBySpace: {},
 		items: [

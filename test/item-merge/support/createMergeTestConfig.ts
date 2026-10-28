@@ -89,6 +89,7 @@ export const createMergeTestConfig = ({
 			board,
 		},
 		start: {
+			time: 720,
 			currentSpace: 0,
 			spaces: [],
 		},

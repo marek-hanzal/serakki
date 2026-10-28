@@ -49,6 +49,7 @@ export const config = GameConfigSchema.parse({
 		},
 	],
 	start: {
+		time: 720,
 		currentSpace: 0,
 		spaces: [
 			{
@@ -141,6 +142,7 @@ export const state = StateSchema.parse({
 		everEnabled: true,
 		speedUpGameplay: false,
 	},
+	time: 720,
 	currentSpace: 0,
 	templateUidBySpace: {},
 	jobs: [],

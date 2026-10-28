@@ -46,6 +46,7 @@ it("discards passive input descendants and default-line intent while preserving 
 			everEnabled: false,
 			speedUpGameplay: false,
 		},
+		time: 720,
 		currentSpace: 0,
 		templateUidBySpace: {},
 		items: [
@@ -114,6 +115,7 @@ it("clears a leaf's explicit-null Default and still reconciles an unrelated outb
 			everEnabled: false,
 			speedUpGameplay: false,
 		},
+		time: 720,
 		currentSpace: 0,
 		templateUidBySpace: {},
 		items: [
@@ -184,6 +186,7 @@ it("rejects active or queued work anywhere beneath the discarded ownership tree"
 				everEnabled: false,
 				speedUpGameplay: false,
 			},
+			time: 720,
 			currentSpace: 0,
 			templateUidBySpace: {},
 			items: [

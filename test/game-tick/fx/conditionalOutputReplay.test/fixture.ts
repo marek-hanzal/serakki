@@ -60,6 +60,7 @@ export const createConfig = (path: OutputPath, markerDuration = 500) => {
 			},
 		],
 		start: {
+			time: 720,
 			currentSpace: 0,
 			spaces: [
 				{

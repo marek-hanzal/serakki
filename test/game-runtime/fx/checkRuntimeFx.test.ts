@@ -16,6 +16,7 @@ const runtimeWithIdsFn = (ids: readonly string[]) =>
 			everEnabled: false,
 			speedUpGameplay: false,
 		},
+		time: 720,
 		currentSpace: 0,
 		templateUidBySpace: {},
 		items: ids.map((id, index) => ({

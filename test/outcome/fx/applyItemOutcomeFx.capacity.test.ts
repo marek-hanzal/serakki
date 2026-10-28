@@ -60,7 +60,10 @@ describe("random Item outcome capacity", () => {
 		expect(result.ready.jobs).toHaveLength(1);
 		expect(result.ready.jobs[0]?.remainingMs).toBe(0);
 		expect(result.ready.jobQueue).toEqual([]);
-		expect(result.retried).toEqual(result.ready);
+		expect(result.retried).toEqual({
+			...result.ready,
+			time: expect.closeTo(result.ready.time + 0.075, 4),
+		});
 		expect(result.retried.items.map(({ item }) => item.uid)).toEqual([
 			"owner",
 		]);

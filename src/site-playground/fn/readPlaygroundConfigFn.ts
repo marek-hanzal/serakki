@@ -19,6 +19,7 @@ export const readPlaygroundConfigFn = (
 						},
 		},
 		start: {
+			time: config.start.time,
 			currentSpace: 0,
 			spaces: [
 				{

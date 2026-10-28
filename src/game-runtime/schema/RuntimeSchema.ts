@@ -1,5 +1,6 @@
 import { TemplateUidBySpaceSchema } from "~/game-runtime/schema/TemplateUidBySpaceSchema";
 import { z } from "zod";
+import { GameTimeSchema } from "~/game-time/schema/GameTimeSchema";
 
 import { CheatStateSchema } from "~/game-runtime/schema/CheatStateSchema";
 import { NonNegativeIntegerSchema } from "~/game-value/schema/NonNegativeIntegerSchema";
@@ -12,6 +13,7 @@ import { RuntimeItemSchema } from "./RuntimeItemSchema";
 /** Canonical loaded gameplay state for one exact persisted Game. */
 export const RuntimeSchema = z
 	.object({
+		time: GameTimeSchema,
 		entrySeen: z
 			.boolean()
 			.optional()

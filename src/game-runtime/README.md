@@ -54,6 +54,7 @@ Runtime and State also carry monotonic `entrySeen`: omission means false and pro
 | --- | --- | --- |
 | `game-event` | Internal transition receipts, strict downstream event vocabulary and final projection | [`../game-event/fn/projectCommittedEngineFactsFn.ts`](../game-event/fn/projectCommittedEngineFactsFn.ts) |
 | `simulation-time` | Fixed simulation quantum | [`../simulation-time/constant/SimulationStepMs.ts`](../simulation-time/constant/SimulationStepMs.ts) |
+| `game-time` | Game-minute scalar, fixed-step clock calculation and derived period/phase enums | [`../game-time/fn/readGameTimeFn.ts`](../game-time/fn/readGameTimeFn.ts), [`../game-time/fn/advanceGameTimeFn.ts`](../game-time/fn/advanceGameTimeFn.ts) |
 | `game-tick` | Elapsed budget, fixed-step replay, lifecycle order and loop | [`../game-tick/fx/advanceRuntimeStepFx.ts`](../game-tick/fx/advanceRuntimeStepFx.ts) |
 | `item-schedule` | Optional periodic admission, lifetime across storage, enable evaluation and atomic owner/material expiry | [`../item-schedule/fx/advanceItemSchedulesFx.ts`](../item-schedule/fx/advanceItemSchedulesFx.ts) |
 | `item-terminal` | Shared atomic identity removal and terminal Output | [`../item-terminal/fx/settleTerminalItemRuntimeFx.ts`](../item-terminal/fx/settleTerminalItemRuntimeFx.ts) |
@@ -87,6 +88,8 @@ GameConfig or State
 ```
 
 Runtime commits are immediate. Tick, persistence, diagnostics, audio and Pixi observe committed facts and may lag without becoming truth.
+
+Runtime owns required `time`, expressed in game minutes and projected unchanged to/from State. Fresh Runtime reads `config.start.time`. Tick imports `game-time` behavior to advance it once at the end of each successful fixed step, including idle worlds; lifecycle operations retain step-start time. `game-time` imports the immutable simulation quantum, owns the scalar and standalone period/phase enum value contracts, and derives facts from an explicit time input without reading Runtime or maintaining another store. Renderer lighting and authored condition admission remain unchanged by this preparation.
 
 [`game-onboarding`](../game-onboarding/README.md) owns the player tutorial and authored letter before installed-resource acquisition. That entry scope holds static package presentation and independent save-less practice sessions; it does not create the selected game's Runtime or defer an installed session's start. Enter admits ordinary acquisition. [`createGameFx`](../installed-game/fx/createGameFx.ts) initializes a fresh world during bootstrap or hydrates an existing save without starting it again.
 

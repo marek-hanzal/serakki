@@ -17,6 +17,7 @@ import { resolveJobsStepRunnableFx } from "~/production-job/fx/resolveJobsStepRu
 import type { JobSchema } from "~/production-job/schema/JobSchema";
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
 import { SimulationStepMs } from "~/simulation-time/constant/SimulationStepMs";
+import { advanceGameTimeFn } from "~/game-time/fn/advanceGameTimeFn";
 
 interface RuntimeStepResult {
 	readonly facts: readonly EngineFact[];
@@ -232,7 +233,10 @@ export const advanceRuntimeStepFx = Effect.fn("advanceRuntimeStepFx")(function* 
 		facts,
 		runtime: settleRuntimeNavigationFn({
 			previousRuntime: stepStart,
-			runtime: draft,
+			runtime: {
+				...draft,
+				time: advanceGameTimeFn(stepStart.time),
+			},
 		}),
 	} satisfies RuntimeStepResult;
 });

@@ -65,6 +65,7 @@ const lifecycleConfig = GameConfigSchema.parse({
 		},
 	},
 	start: {
+		time: 720,
 		currentSpace: 0,
 		spaces: [],
 	},
@@ -701,6 +702,7 @@ describe("job completion unit lifecycle", () => {
 				everEnabled: false,
 				speedUpGameplay: false,
 			},
+			time: 720,
 			currentSpace: 0,
 			templateUidBySpace: {},
 			items: [

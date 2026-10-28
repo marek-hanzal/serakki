@@ -48,6 +48,7 @@ export const fromRuntimeFn = ({ runtime }: Props) => {
 	);
 	return {
 		entrySeen: runtime.entrySeen ?? false,
+		time: runtime.time,
 		simpleMode: runtime.simpleMode ?? false,
 		cheats: {
 			...runtime.cheats,

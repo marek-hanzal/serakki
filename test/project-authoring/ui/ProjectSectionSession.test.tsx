@@ -392,13 +392,16 @@ describe("project section form session", () => {
 		});
 
 		const spaceInput = container.querySelector<HTMLInputElement>(
-			'input[type="number"][min="0"]',
+			'input[type="number"][min="0"]:not([name="start.time"])',
 		);
 		const readGridCells = () =>
 			container.querySelector<HTMLElement>('[data-ui="StudioBoardGrid"]')?.dataset.cells;
 		if (spaceInput === null) throw new Error("Missing initial Board space selector.");
 
 		expect(spaceInput.value).toBe("0");
+		const timeInput = container.querySelector<HTMLInputElement>('input[name="start.time"]');
+		if (timeInput === null) throw new Error("Missing initial time field.");
+		await changeInput(timeInput, "360");
 		expect(readGridCells()).toBe("water:0:0");
 		await changeInput(spaceInput, "1");
 		expect(readGridCells()).toBe("water:1:1");
@@ -422,6 +425,7 @@ describe("project section form session", () => {
 		});
 		expect(state.saveConfig).toHaveBeenCalledOnce();
 		const saved = state.saveConfig.mock.calls[0]![0].config;
+		expect(saved.start.time).toBe(360);
 		expect(
 			saved.templates?.find((entry: { uid: string }) => entry.uid === "second")?.board,
 		).toEqual([

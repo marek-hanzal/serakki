@@ -1,6 +1,6 @@
 {
 	"serakki": "0.6.1-dev.1",
-	"revision": 1793108541472,
+	"revision": 1793225627239,
 	"version": {
 		"major": 1,
 		"minor": 0
@@ -8676,6 +8676,7 @@
 			}
 		],
 		"start": {
+			"time": 720,
 			"currentSpace": 41,
 			"spaces": [
 				{

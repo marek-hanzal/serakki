@@ -85,6 +85,7 @@ export const setup = async ({
 				},
 			},
 			start: {
+				time: 720,
 				currentSpace: 0,
 				spaces: [
 					{

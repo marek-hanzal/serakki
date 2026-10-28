@@ -48,6 +48,7 @@ const createTransition = (sequence: number): CommittedTransitionSchema.Type =>
 				everEnabled: false,
 				speedUpGameplay: false,
 			},
+			time: 720,
 			currentSpace: 0,
 			templateUidBySpace: {},
 			items: [],

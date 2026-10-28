@@ -83,6 +83,7 @@ const fixtureFn = (scope: "input" | "board") => {
 			everEnabled: false,
 			speedUpGameplay: false,
 		},
+		time: 720,
 		currentSpace: 7,
 		templateUidBySpace: {},
 		jobs: [],

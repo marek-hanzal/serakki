@@ -25,6 +25,7 @@ const config = GameConfigSchema.parse({
 		},
 	},
 	start: {
+		time: 720,
 		currentSpace: 0,
 		spaces: [],
 	},

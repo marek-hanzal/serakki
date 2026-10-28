@@ -8,6 +8,7 @@ export const fromConfigFx = Effect.fn("fromConfigFx")(function* () {
 	const config = yield* GameConfigFx;
 
 	const runtime: RuntimeSchema.Type = {
+		time: config.start.time,
 		entrySeen: false,
 		simpleMode: false,
 		cheats: {

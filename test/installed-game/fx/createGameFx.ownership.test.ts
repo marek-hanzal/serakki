@@ -35,6 +35,7 @@ it("rejects a cyclic selected save without discarding the live Game or replacing
 				everEnabled: false,
 				speedUpGameplay: false,
 			},
+			time: 720,
 			currentSpace: 0,
 			templateUidBySpace: {},
 			jobs: [],

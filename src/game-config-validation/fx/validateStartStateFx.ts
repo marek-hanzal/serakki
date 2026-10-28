@@ -34,6 +34,7 @@ export const validateStartStateFx = Effect.fn("validateStartStateFx")(function* 
 					everEnabled: false,
 					speedUpGameplay: false,
 				},
+				time: config.start.time,
 				currentSpace: config.start.currentSpace,
 				templateUidBySpace: {},
 				items: [],

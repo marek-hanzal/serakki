@@ -1,5 +1,6 @@
 import { TemplateUidBySpaceSchema } from "~/game-runtime/schema/TemplateUidBySpaceSchema";
 import { z } from "zod";
+import { GameTimeSchema } from "~/game-time/schema/GameTimeSchema";
 import { CheatStateSchema } from "~/game-runtime/schema/CheatStateSchema";
 import { NonNegativeIntegerSchema } from "~/game-value/schema/NonNegativeIntegerSchema";
 import { IdSchema } from "~/game-value/schema/IdSchema";
@@ -9,6 +10,7 @@ import { DefaultLineByOwnerItemIdSchema } from "~/production-line/schema/Default
 import { StateItemSchema } from "~/game-persistence/schema/StateItemSchema";
 export const StateSchema = z
 	.object({
+		time: GameTimeSchema,
 		entrySeen: z
 			.boolean()
 			.optional()

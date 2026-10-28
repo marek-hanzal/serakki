@@ -68,6 +68,7 @@ export const runtimeFn = (
 		everEnabled: false,
 		speedUpGameplay: false,
 	},
+	time: 720,
 	currentSpace: 0,
 	templateUidBySpace: {},
 	items,

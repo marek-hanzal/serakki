@@ -26,6 +26,8 @@ A loaded Game prepares direct UID/field lookup indexes once for its exact config
 
 ## Canonical project
 
+`project.json.config.start.time` is required and sets a new world's clock in game minutes since midnight: 720 means 12:00, 0 means 00:00. Values range from 0 inclusive to 1440 exclusive with four decimal places. New Studio projects start at 720; Project → Board edits this value. Continue and save restoration retain the saved time. Build preserves this value in the Serapack. Readers require the current shape without a missing-time fallback; current projects are updated explicitly. The 64-minute simulation cycle and derived day/night phases belong to [GAME.MD](GAME.MD#world-time).
+
 A project is one directly versionable directory. Desktop and cloud share the same complete `project.json` authoring snapshot and separate typed media bodies:
 
 ```text

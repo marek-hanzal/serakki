@@ -17,6 +17,7 @@ const savedState = StateSchema.parse({
 		everEnabled: true,
 		speedUpGameplay: false,
 	},
+	time: 720,
 	currentSpace: 0,
 	templateUidBySpace: {},
 	items: [

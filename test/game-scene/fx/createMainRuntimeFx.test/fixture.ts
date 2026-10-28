@@ -257,6 +257,7 @@ export const transition: CommittedTransitionSchema.Type = {
 			everEnabled: false,
 			speedUpGameplay: false,
 		},
+		time: 720,
 		currentSpace: 0,
 		defaultLineByOwnerItemId: {},
 		items: [],
@@ -284,6 +285,7 @@ const game = {
 				hero: "hero",
 			},
 			start: {
+				time: 720,
 				currentSpace: 0,
 				spaces: [],
 			},

@@ -14,6 +14,7 @@ describe("applyProjectFormDraftFn", () => {
 		draft.board.width = 7;
 		draft.avatars["avatar-01"] = "local-avatar";
 		draft.start.currentSpace = 1;
+		draft.start.time = 360;
 		draft.templates = draft.templates.map((template) =>
 			template.uid === "first"
 				? {
@@ -77,6 +78,7 @@ describe("applyProjectFormDraftFn", () => {
 			},
 		];
 		canonical.start = {
+			time: 720,
 			currentSpace: 2,
 			spaces: [
 				{
@@ -153,6 +155,7 @@ describe("applyProjectFormDraftFn", () => {
 			},
 		]);
 		expect(result.config.start).toEqual({
+			time: 360,
 			currentSpace: 1,
 			spaces: canonical.start.spaces,
 		});

@@ -157,6 +157,7 @@ export const createBlockedQueueFixture = (blocker: Blocker) => {
 			everEnabled: false,
 			speedUpGameplay: false,
 		},
+		time: 720,
 		currentSpace: 0,
 		templateUidBySpace: {},
 		defaultLineByOwnerItemId: {},

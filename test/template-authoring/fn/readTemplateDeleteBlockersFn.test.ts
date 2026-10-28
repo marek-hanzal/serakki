@@ -63,6 +63,7 @@ it("blocks deleting a generated-room template referenced by a Line, merge output
 			},
 		],
 		start: {
+			time: 720,
 			currentSpace: 0,
 			spaces: [],
 		},

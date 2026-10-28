@@ -71,6 +71,7 @@ export const configFn = (outcome: OutcomeTableSchema.Type, width = 3) =>
 			},
 		},
 		start: {
+			time: 720,
 			currentSpace: 0,
 			spaces: [],
 		},

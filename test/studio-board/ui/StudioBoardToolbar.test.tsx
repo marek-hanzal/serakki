@@ -74,6 +74,7 @@ it("applies the selected template only to the live viewed Space", async () => {
 				},
 			],
 			start: {
+				time: 720,
 				currentSpace: 7,
 				spaces: [
 					{

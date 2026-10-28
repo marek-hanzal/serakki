@@ -1,5 +1,11 @@
 # Core Model
 
+## World time
+
+Hint: time day night dawn dusk noon midnight start clock
+
+`start.time` nastavuje nový svět v herních minutách (720 = 12:00, 0 = půlnoc); save obnovuje přesný Runtime `time`. Tick posouvá společný čas všech Spaces: cyklus trvá 64 minut simulace, pauza jej zastaví a Speed up zrychlí. Den je 06:00–18:00; dawn/noon/dusk/midnight trvají 90 herních minut od 06:00/12:00/18:00/00:00. Dawn patří do dne, dusk do noci. Engine fakta jsou připravená; autorské časové podmínky a světlo zatím nejsou zapojené.
+
 ## Items
 
 Hint: Item Definition, Runtime Instance, Item UI

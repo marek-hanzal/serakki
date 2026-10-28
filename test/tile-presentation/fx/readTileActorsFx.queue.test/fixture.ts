@@ -21,6 +21,7 @@ export const queueConfig = prepareGameConfigFn(
 			hero: "hero",
 		},
 		start: {
+			time: 720,
 			currentSpace: 0,
 			spaces: [],
 		},
@@ -142,6 +143,7 @@ export const queueRuntimeFn = () =>
 			everEnabled: false,
 			speedUpGameplay: false,
 		},
+		time: 720,
 		currentSpace: 0,
 		templateUidBySpace: {},
 		defaultLineByOwnerItemId: {},

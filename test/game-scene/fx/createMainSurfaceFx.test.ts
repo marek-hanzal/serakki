@@ -125,6 +125,7 @@ const config = GameConfigSchema.parse({
 		},
 	},
 	start: {
+		time: 720,
 		currentSpace: 0,
 		spaces: [
 			{
@@ -165,6 +166,7 @@ const transition = (
 			everEnabled: false,
 			speedUpGameplay: false,
 		},
+		time: 720,
 		currentSpace: space,
 		defaultLineByOwnerItemId: {},
 		items: [],

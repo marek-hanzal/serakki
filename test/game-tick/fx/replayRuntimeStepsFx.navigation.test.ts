@@ -69,6 +69,7 @@ const createConfigFn = (destination: number | "previous") =>
 			},
 		],
 		start: {
+			time: 720,
 			currentSpace: 0,
 			spaces: [
 				{
@@ -140,6 +141,7 @@ const runFn = (steps: number[], destination: number | "previous" = "previous") =
 				events: (yield* (yield* RuntimeStoreFx).read).events.filter(
 					(event) => event.type === "current-space:changed",
 				),
+				time: 720,
 				currentSpace: result.currentSpace,
 				previousSpace: result.previousSpace,
 				jobs: result.jobs.length,
@@ -162,6 +164,7 @@ it("settles Previous Space between fixed steps even when both steps share one pu
 		200,
 	]);
 	expect(grouped).toMatchObject({
+		time: 720,
 		currentSpace: 0,
 		previousSpace: 1,
 		jobs: 0,
@@ -188,6 +191,7 @@ it("does not overwrite the last fixed step's history with the outer transaction 
 		2,
 	);
 	expect(grouped).toMatchObject({
+		time: 720,
 		currentSpace: 2,
 		previousSpace: 1,
 		jobs: 0,

@@ -25,6 +25,7 @@ export const transition = (
 			everEnabled: false,
 			speedUpGameplay: false,
 		},
+		time: 720,
 		currentSpace,
 		defaultLineByOwnerItemId: {},
 		items: [],

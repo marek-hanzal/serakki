@@ -40,6 +40,7 @@ it("autonomous transport finds the return portal for the mover's home Space, not
 						everEnabled: false,
 						speedUpGameplay: false,
 					},
+					time: 720,
 					currentSpace: 9,
 					templateUidBySpace: {},
 					items: [],

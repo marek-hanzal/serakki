@@ -45,6 +45,7 @@ export const lineRunTestConfig = GameConfigSchema.parse({
 		},
 	},
 	start: {
+		time: 720,
 		currentSpace: 0,
 		spaces: [],
 	},
@@ -314,6 +315,7 @@ export const lineRunRuntime = ({
 			everEnabled: false,
 			speedUpGameplay: false,
 		},
+		time: 720,
 		currentSpace: 0,
 		templateUidBySpace: {},
 		items,

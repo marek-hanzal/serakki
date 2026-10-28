@@ -34,6 +34,7 @@ export const createConfig = (amount = 1, inputCount = 1) =>
 			},
 		],
 		start: {
+			time: 720,
 			currentSpace: 0,
 			spaces: [
 				{

@@ -70,6 +70,7 @@ it("captures nested input ancestry before removal without requiring that identit
 			everEnabled: true,
 			speedUpGameplay: false,
 		},
+		time: 720,
 		currentSpace: 2,
 		templateUidBySpace: {},
 		items: [

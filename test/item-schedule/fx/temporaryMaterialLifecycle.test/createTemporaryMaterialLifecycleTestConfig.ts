@@ -52,6 +52,7 @@ export const createTemporaryMaterialLifecycleTestConfig = (runtimeMs = 1_000) =>
 			},
 		},
 		start: {
+			time: 720,
 			currentSpace: 0,
 			spaces: [],
 		},

@@ -52,6 +52,7 @@ describe("attemptQueuedLineStartFx", () => {
 				everEnabled: false,
 				speedUpGameplay: false,
 			},
+			time: 720,
 			currentSpace: 0,
 			templateUidBySpace: {},
 			items: [
@@ -81,6 +82,7 @@ describe("attemptQueuedLineStartFx", () => {
 				everEnabled: false,
 				speedUpGameplay: false,
 			},
+			time: 720,
 			currentSpace: 0,
 			templateUidBySpace: {},
 			items: [],
@@ -111,6 +113,7 @@ describe("attemptQueuedLineStartFx", () => {
 				everEnabled: false,
 				speedUpGameplay: false,
 			},
+			time: 720,
 			currentSpace: 0,
 			templateUidBySpace: {},
 			items: [

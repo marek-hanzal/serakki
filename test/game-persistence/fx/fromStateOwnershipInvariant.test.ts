@@ -23,6 +23,7 @@ const stateFn = (items: StateSchema.Type["items"]): StateSchema.Type => ({
 		everEnabled: false,
 		speedUpGameplay: false,
 	},
+	time: 720,
 	currentSpace: 0,
 	templateUidBySpace: {},
 	jobs: [],

@@ -19,6 +19,15 @@ export const ProjectBoardDetail = ({ project, initialSpace }: ProjectBoardDetail
 		});
 	return (
 		<div className="grid gap-6">
+			<StudioRootCard dataUi="StudioProjectTimeDetailCard">
+				<StudioValueField
+					as="div"
+					label="Initial time"
+				>
+					{String(Math.floor(project.config.start.time / 60)).padStart(2, "0")}:
+					{String(Math.floor(project.config.start.time % 60)).padStart(2, "0")}
+				</StudioValueField>
+			</StudioRootCard>
 			<StudioRootCard
 				dataUi="StudioProjectSpaceDetailCard"
 				className="grid-cols-2 items-start gap-4"

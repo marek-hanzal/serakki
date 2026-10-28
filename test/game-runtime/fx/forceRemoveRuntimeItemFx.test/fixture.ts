@@ -134,6 +134,7 @@ export const fixtureFn = (width = 2) => {
 			everEnabled: false,
 			speedUpGameplay: false,
 		},
+		time: 720,
 		currentSpace: 0,
 		templateUidBySpace: {},
 		items: [

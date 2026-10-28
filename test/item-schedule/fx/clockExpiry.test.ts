@@ -456,7 +456,10 @@ describe("Clock expiry settlement", () => {
 			result.blocked.items.find((item) => item.item.uid === "clock")?.schedule
 				?.remainingDurationMs,
 		).toBe(0);
-		expect(result.retry).toEqual(result.blocked);
+		expect(result.retry).toEqual({
+			...result.blocked,
+			time: expect.closeTo(result.blocked.time + 0.0375, 4),
+		});
 		expect(
 			result.first.runtime.items.map(({ item, location }) => ({
 				itemId: item.uid,

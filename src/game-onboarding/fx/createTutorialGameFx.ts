@@ -14,6 +14,7 @@ export const createTutorialGameFx = Effect.fn("createTutorialGameFx")(function* 
 	templateUid: TutorialTemplateUid,
 ) {
 	const start = {
+		time: 720,
 		currentSpace: 0,
 		spaces:
 			templateUid === "portal-camp-example"

@@ -32,6 +32,7 @@ describe("startFx", () => {
 				},
 			],
 			start: {
+				time: 360,
 				currentSpace: 0,
 				spaces: [
 					{
@@ -54,6 +55,7 @@ describe("startFx", () => {
 		);
 
 		expect(runtime.items).toHaveLength(2);
+		expect(runtime.time).toBe(360);
 		expect(runtime.items.map((item) => item.location)).toEqual([
 			{
 				scope: "board",
@@ -159,6 +161,7 @@ describe("startFx", () => {
 				},
 			],
 			start: {
+				time: 720,
 				currentSpace: 0,
 				spaces: [
 					{

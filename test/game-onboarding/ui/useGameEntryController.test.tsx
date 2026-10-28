@@ -108,6 +108,7 @@ const entryFn = (tutorialSeen: boolean, introduction = "An authored letter."): G
 		cursors: {},
 		items: {},
 		start: {
+			time: 720,
 			currentSpace: 0,
 			spaces: [],
 		},

@@ -184,6 +184,7 @@ export const craftCompletionConfig = GameConfigSchema.parse({
 		hero: "hero",
 	},
 	start: {
+		time: 720,
 		currentSpace: 0,
 		spaces: [],
 	},

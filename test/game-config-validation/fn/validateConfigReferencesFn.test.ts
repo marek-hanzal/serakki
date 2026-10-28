@@ -17,6 +17,7 @@ import { DiagnosticRecordEntityEnumSchema } from "~/game-config-diagnostic/schem
 const compileItems = (
 	items: Record<string, unknown>,
 	start: StartSchema.Type = {
+		time: 720,
 		currentSpace: 0,
 		spaces: [],
 	},
@@ -107,6 +108,7 @@ describe("completed config reference validation", () => {
 				[producer.uid]: producer,
 			},
 			{
+				time: 720,
 				currentSpace: 0,
 				spaces: [
 					{

@@ -11,6 +11,7 @@ const state: StateSchema.Type = {
 		everEnabled: false,
 		speedUpGameplay: false,
 	},
+	time: 1079.9625,
 	currentSpace: 0,
 	templateUidBySpace: {},
 	items: [],

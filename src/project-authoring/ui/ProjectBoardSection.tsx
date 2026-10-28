@@ -5,10 +5,12 @@ import { TemplateSelector } from "~/template-authoring/ui/TemplateSelector";
 import { StudioNumberControl } from "~/studio-control/ui/StudioNumberControl";
 import { Status } from "~/ui/ui/Status";
 import { PanelsTopLeft } from "lucide-react";
+import { useProjectFormSession } from "~/project-authoring/ui/useProjectFormSession";
 
 interface ProjectBoardSectionProps extends useProjectBoardController.Props {}
 
 export const ProjectBoardSection = (props: ProjectBoardSectionProps) => {
+	const { form } = useProjectFormSession();
 	const {
 		selectedSpace,
 		templateUid,
@@ -24,6 +26,17 @@ export const ProjectBoardSection = (props: ProjectBoardSectionProps) => {
 			className="grid gap-6"
 			data-ui="ProjectBoardSection"
 		>
+			<form.AppField name="start.time">
+				{(field) => (
+					<field.NumberField
+						label="Initial time (game minutes)"
+						description="720 = 12:00 (noon), 0 = 00:00 (midnight). Applies to a new game only."
+						min={0}
+						max={1439.9999}
+						step={0.0001}
+					/>
+				)}
+			</form.AppField>
 			<div className="grid grid-cols-2 items-start gap-4">
 				<StudioNumberControl
 					label="Space"

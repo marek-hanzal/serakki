@@ -11,6 +11,8 @@ import { fromRuntimeFn } from "~/game-persistence/fn/fromRuntimeFn";
 import { fromStateFx } from "~/game-persistence/fx/fromStateFx";
 import { modifyRuntimeFx } from "~/game-runtime/fx/modifyRuntimeFx";
 import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
+import { advanceRuntimeStepFx } from "~/game-tick/fx/advanceRuntimeStepFx";
+import { readGameTimeFn } from "~/game-time/fn/readGameTimeFn";
 
 const config = GameConfigSchema.parse({
 	cursors: {},
@@ -26,6 +28,7 @@ const config = GameConfigSchema.parse({
 		},
 	},
 	start: {
+		time: 720,
 		currentSpace: 0,
 		spaces: [],
 	},
@@ -57,6 +60,7 @@ const config = GameConfigSchema.parse({
 });
 
 const state = StateSchema.parse({
+	time: 1079.9625,
 	simpleMode: false,
 	cheats: {
 		enabled: false,
@@ -115,6 +119,7 @@ describe("fromStateFx", () => {
 					dehydrated,
 					firstRuntime,
 					secondRuntime,
+					resumed: (yield* advanceRuntimeStepFx(secondRuntime)).runtime,
 				};
 			}).pipe(
 				useGameFx({
@@ -124,6 +129,12 @@ describe("fromStateFx", () => {
 		);
 
 		expect(result.firstRuntime.entrySeen).toBe(false);
+		expect(result.firstRuntime.time).toBe(1079.9625);
+		expect(result.resumed.time).toBe(1080);
+		expect(readGameTimeFn(result.resumed.time)).toEqual({
+			period: "night",
+			phase: "dusk",
+		});
 		expect(result.dehydrated).toEqual({
 			...state,
 			entrySeen: false,
@@ -140,6 +151,7 @@ describe("fromStateFx", () => {
 				everEnabled: false,
 				speedUpGameplay: false,
 			},
+			time: 720,
 			currentSpace: 0,
 			templateUidBySpace: {},
 			items: state.items.map((item) => {
@@ -299,6 +311,7 @@ it("round-trips the active template identity independently of startup mappings a
 			},
 		],
 		start: {
+			time: 720,
 			currentSpace: 0,
 			spaces: [
 				{

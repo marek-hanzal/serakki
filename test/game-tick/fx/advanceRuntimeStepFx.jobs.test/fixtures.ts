@@ -42,6 +42,7 @@ export const runtimeFn = (count: number): RuntimeSchema.Type => ({
 		everEnabled: false,
 		speedUpGameplay: false,
 	},
+	time: 720,
 	currentSpace: 0,
 	templateUidBySpace: {},
 	defaultLineByOwnerItemId: {},

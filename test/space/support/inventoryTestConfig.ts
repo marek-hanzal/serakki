@@ -36,6 +36,7 @@ export const inventoryTestConfigFn = () =>
 			},
 		},
 		start: {
+			time: 720,
 			currentSpace: 0,
 			spaces: [],
 		},
@@ -142,6 +143,7 @@ export const inventoryStateFn = (
 			everEnabled: true,
 			speedUpGameplay: false,
 		},
+		time: 720,
 		currentSpace: 0,
 		templateUidBySpace: {},
 		items: items.map(({ id, itemUid, x }) => ({

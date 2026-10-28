@@ -251,6 +251,7 @@ it("retains unresolved authoring references and self output without importing ru
 				},
 				{
 					start: {
+						time: 720,
 						currentSpace: 99,
 						spaces: [
 							{

@@ -133,6 +133,7 @@ export const createRootSource = ({
 		},
 	],
 	start = {
+		time: 720,
 		currentSpace: 0,
 		spaces: [
 			{

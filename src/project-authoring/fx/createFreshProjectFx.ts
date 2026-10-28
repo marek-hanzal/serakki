@@ -53,6 +53,7 @@ export const createFreshProjectFx = Effect.fn("createFreshStudioProjectFx")(func
 			events: {},
 		},
 		start: {
+			time: 720,
 			currentSpace: 0,
 			spaces: [],
 		},

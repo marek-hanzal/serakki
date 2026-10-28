@@ -29,6 +29,7 @@ export const readProjectFormValuesFn = (
 		})),
 	})),
 	start: {
+		time: project.config.start.time,
 		currentSpace: project.config.start.currentSpace,
 		spaces: project.config.start.spaces.map((entry) => ({
 			...entry,

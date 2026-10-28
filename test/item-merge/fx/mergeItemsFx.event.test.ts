@@ -59,6 +59,7 @@ it("publishes one committed item:merged event with pre-merge identities", async 
 				everEnabled: false,
 				speedUpGameplay: false,
 			},
+			time: 720,
 			currentSpace: 0,
 			templateUidBySpace: {},
 			items: [
@@ -160,6 +161,7 @@ it("publishes exact merge output placement facts after the merge outcome", async
 				everEnabled: false,
 				speedUpGameplay: false,
 			},
+			time: 720,
 			currentSpace: 0,
 			templateUidBySpace: {},
 			items: [

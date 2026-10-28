@@ -153,7 +153,7 @@ describe("TickFx elapsed budget", () => {
 		expect(result.atBoundary.jobs[0]?.remainingMs).toBe(900);
 	});
 
-	it("does not publish an unchanged idle Runtime and advances after an external command", () => {
+	it("publishes world time in an idle Runtime and keeps advancing after an external command", () => {
 		const result = Effect.runSync(
 			Effect.gen(function* () {
 				const beforeIdle = yield* (yield* CommittedTransitionsFx).read;
@@ -186,8 +186,9 @@ describe("TickFx elapsed budget", () => {
 			),
 		);
 
-		expect(result.afterIdle).toBe(result.beforeIdle);
-		expect(result.afterIdle.sequence).toBe(0);
+		expect(result.afterIdle.runtime.time).toBe(result.beforeIdle.runtime.time + 0.825);
+		expect(result.afterIdle.runtime.items).toBe(result.beforeIdle.runtime.items);
+		expect(result.afterIdle.sequence).toBe(2);
 		expect(result.afterRearmedTick.sequence).toBe(result.afterCommand.sequence + 1);
 		expect(result.afterRearmedTick.runtime.jobs[0]?.remainingMs).toBe(800);
 	});

@@ -45,6 +45,7 @@ The Atlas deliberately does not duplicate exhaustive `used by` lists. A mirrored
 | `game-runtime` | Canonical live Runtime, validation, identity and atomic publication | [`src/game-runtime/README.md`](src/game-runtime/README.md) |
 | `game-event` | Ordered facts emitted by an already committed transition | [`src/game-event/schema/GameEventSchema.ts`](src/game-event/schema/GameEventSchema.ts) |
 | `simulation-time` | Immutable fixed simulation quantum | [`src/simulation-time/constant/SimulationStepMs.ts`](src/simulation-time/constant/SimulationStepMs.ts) |
+| `game-time` | Game-minute clock advancement and derived day/night and special-phase facts | [`readGameTimeFn`](src/game-time/fn/readGameTimeFn.ts), [`advanceGameTimeFn`](src/game-time/fn/advanceGameTimeFn.ts) |
 | `game-tick` | Fixed-step budget, replay and lifecycle advancement | [`src/game-tick/fx/advanceRuntimeStepFx.ts`](src/game-tick/fx/advanceRuntimeStepFx.ts) |
 | `item-schedule` | Independent Lifetime and Interval evaluation, lifetime across storage, saved phase/selection and owner/material expiry | [`src/item-schedule/fx/advanceItemSchedulesFx.ts`](src/item-schedule/fx/advanceItemSchedulesFx.ts) |
 | `game-persistence` | Serializable State, hydration, save codec and autosave | [`src/game-persistence/schema/StateSchema.ts`](src/game-persistence/schema/StateSchema.ts) |

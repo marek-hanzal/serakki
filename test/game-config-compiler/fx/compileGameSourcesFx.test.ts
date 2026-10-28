@@ -13,6 +13,7 @@ describe("compileGameSourcesFx", () => {
 	it("blocks builds without a template assignment for the selected initial space", async () => {
 		const root = createRootSource({
 			start: {
+				time: 720,
 				currentSpace: 4,
 				spaces: [],
 			},

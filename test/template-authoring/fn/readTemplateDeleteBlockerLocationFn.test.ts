@@ -132,6 +132,7 @@ it("resolves a retained diagnostic against the current starting assignment and c
 		...config,
 		itemById: new Map(),
 		start: {
+			time: 720,
 			currentSpace: 7,
 			spaces: [
 				{

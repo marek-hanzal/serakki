@@ -74,6 +74,7 @@ it("blocks compiler publication and supplies field-local form errors for Line an
 					},
 				],
 				start: {
+					time: 720,
 					currentSpace: 7,
 					spaces: [
 						{

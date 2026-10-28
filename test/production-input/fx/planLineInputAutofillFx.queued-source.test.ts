@@ -79,7 +79,10 @@ it("keeps queued material identities intact, uses idle alternatives, and retries
 				elapsedMs: 100,
 			});
 			const blocked = yield* readRuntimeFx();
-			expect(blocked).toEqual(before);
+			expect(blocked).toEqual({
+				...before,
+				time: expect.closeTo(before.time + 0.0375, 4),
+			});
 
 			yield* spawnItemFx({
 				id: "idle",

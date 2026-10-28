@@ -43,6 +43,7 @@ export const applyProjectFormDraftFn = (
 ): applyProjectFormDraftFn.Output => {
 	const current = readProjectFormValuesFn(project);
 	const next = structuredClone(current);
+	if (value.start.time !== baseline.start.time) next.start.time = value.start.time;
 	if (value.title !== baseline.title) next.title = value.title;
 	if (value.icon !== baseline.icon) next.icon = value.icon;
 	if (value.introduction !== baseline.introduction) next.introduction = value.introduction;

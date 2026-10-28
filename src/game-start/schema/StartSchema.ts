@@ -1,10 +1,14 @@
 import { z } from "zod";
 import { AuthoredSpaceSchema } from "~/space/schema/AuthoredSpaceSchema";
 import { IdSchema } from "~/game-value/schema/IdSchema";
+import { GameTimeSchema } from "~/game-time/schema/GameTimeSchema";
 
-/** Authored initial spaces bind reusable templates without duplicating their layout. */
+/** Authored new-world time and template assignments without duplicated layout. */
 export const StartSchema = z
 	.object({
+		time: GameTimeSchema.describe(
+			"Initial world time in game minutes; 720 is 12:00. Applied only to a new game.",
+		),
 		currentSpace: AuthoredSpaceSchema.describe(
 			"The board space presented when a new game starts.",
 		),
@@ -33,7 +37,7 @@ export const StartSchema = z
 	.strict()
 	.meta({
 		id: "StartSchema",
-		description: "Template assignments for the initial world spaces.",
+		description: "Initial world time and template assignments for its spaces.",
 	});
 export type StartSchema = typeof StartSchema;
 export namespace StartSchema {

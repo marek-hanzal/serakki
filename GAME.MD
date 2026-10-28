@@ -127,6 +127,27 @@ Simulation advances in canonical **100 ms fixed steps** using the session's elap
 
 Outcome conditions for each start, completion, and terminal settlement use that operation's pre-operation Runtime snapshot. Earlier lifecycle results in the same Tick are visible; partial changes within the current operation are not.
 
+### World time
+
+Every Game owns one canonical `time` in Runtime and State, shared across all Spaces and Inventories. Its unit is game minutes since midnight, from 0 inclusive to 1440 exclusive, with four decimal places. A complete 24-hour cycle takes 64 minutes of simulation. Every successful 100 ms fixed step advances time by 0.0375 game minutes, even in an empty world; decimal rounding prevents cumulative boundary drift. The step's gameplay operations use the time at step start. The advanced time is committed atomically with the completed step and is visible to the next step and ordinary commands. A failed or abandoned transaction advances no time.
+
+New worlds initialize from the required Serapack `start.time`; Studio creates projects at 720 (12:00). Save/load restores the exact saved value instead of reapplying the configured start. Pause, route departure, sleep, screen lock and Speed up follow the same Tick policy as other simulation state. There is no wall-clock or offline progression, separate Space clock, or persisted phase mirror.
+
+[`game-time`](src/game-time/fn/readGameTimeFn.ts) derives the canonical period (`day` or `night`) and optional special phase (`dawn`, `dusk`, `noon`, `midnight`) through standalone Zod enum contracts. Every interval includes its start and excludes its end:
+
+| Game time | Simulation duration | Period | Special phase |
+| --- | --- | --- | --- |
+| 00:00–01:30 | 4 minutes | night | midnight |
+| 01:30–06:00 | 12 minutes | night | none |
+| 06:00–07:30 | 4 minutes | day | dawn |
+| 07:30–12:00 | 12 minutes | day | none |
+| 12:00–13:30 | 4 minutes | day | noon |
+| 13:30–18:00 | 12 minutes | day | none |
+| 18:00–19:30 | 4 minutes | night | dusk |
+| 19:30–24:00 | 12 minutes | night | none |
+
+Time facts are available to engine consumers; authored time conditions and renderer lighting are subsequent integration work.
+
 Jobs persist captured duration and remaining work time, plus an optional terminal cause when a self-depleted owner stays visible until that job settles:
 
 ```text
@@ -393,7 +414,7 @@ Thus the configured acceleration is *a target under load, not a guarantee*; norm
 
 **Hard reset** is renderer lifecycle: discard the exact Game without final save, clear its complete save set (Current, Manual, and all checkpoints), then acquire a fresh Game. It is not an authored item command.
 
-Serializable State contains items with their optional inventory bindings, deliveries, jobs, queues, current space, optional previous space, and gameplay cheat state—not wall-clock timestamps, Tick observation cursors, transient events, or UI state. Hydration strictly validates the current shape and invariants. Matching-major compatibility is defined only by [`VERSION.md`](VERSION.md).
+Serializable State contains canonical world time, items with their optional inventory bindings, deliveries, jobs, queues, current space, optional previous space, and gameplay cheat state—not wall-clock timestamps, Tick observation cursors, transient events, or UI state. Hydration strictly validates the current shape and invariants. Matching-major compatibility is defined only by [`VERSION.md`](VERSION.md).
 
 Hydration and Runtime commits admit only world addresses 0–9999 or Inventory addresses 20000–29999 owned by one live item and initialized with an active template. This applies to current and previous Space, active-template metadata, Board locations, Delivery origins and return origins, and departed Terminal origins. Unmapped world Spaces remain valid independently of the loaded configuration.
 

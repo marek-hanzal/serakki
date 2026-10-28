@@ -45,6 +45,7 @@ describe("fromStateFx job material invariants", () => {
 				everEnabled: false,
 				speedUpGameplay: false,
 			},
+			time: 720,
 			currentSpace: 0,
 			templateUidBySpace: {},
 			items: [
@@ -78,6 +79,7 @@ describe("fromStateFx job material invariants", () => {
 				everEnabled: false,
 				speedUpGameplay: false,
 			},
+			time: 720,
 			currentSpace: 0,
 			templateUidBySpace: {},
 			items: [
@@ -155,6 +157,7 @@ describe("fromStateFx job material invariants", () => {
 				everEnabled: false,
 				speedUpGameplay: false,
 			},
+			time: 720,
 			currentSpace: 0,
 			templateUidBySpace: {},
 			items: [
@@ -236,6 +239,7 @@ it("hydrates one stateful reserved instance with its passive owned subtree intac
 			everEnabled: false,
 			speedUpGameplay: false,
 		},
+		time: 720,
 		currentSpace: 0,
 		templateUidBySpace: {},
 		items: [

@@ -29,6 +29,7 @@ export const projectFn = (
 			hero: "hero",
 		},
 		start: {
+			time: 720,
 			currentSpace: 0,
 			spaces: [],
 		},

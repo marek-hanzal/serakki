@@ -31,6 +31,7 @@ it("searches canonical node names and identities across kinds and rebuilds after
 						},
 					],
 					start: {
+						time: 720,
 						currentSpace: 0,
 						spaces: [
 							{

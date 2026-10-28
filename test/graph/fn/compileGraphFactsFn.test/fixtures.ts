@@ -80,6 +80,7 @@ export const configFn = (items: Record<string, unknown>, extra: Record<string, u
 			},
 		],
 		start: {
+			time: 720,
 			currentSpace: 0,
 			spaces: [
 				{
@@ -423,6 +424,7 @@ export const adversarialConfigFn = () => {
 				},
 			],
 			start: {
+				time: 720,
 				currentSpace: 0,
 				spaces: [
 					{
