@@ -22,10 +22,12 @@ import { Scrollable } from "~/ui/ui/Scrollable";
 const ItemLineInputStrip = ({
 	ownerItemId,
 	lineUid,
+	ruleDisabled,
 	children,
 }: {
 	readonly ownerItemId?: IdSchema.Type;
 	readonly lineUid: IdSchema.Type;
+	readonly ruleDisabled: boolean;
 	readonly children: ReactNode;
 }) => {
 	const viewportRef = useRef<HTMLDivElement>(null);
@@ -53,7 +55,12 @@ const ItemLineInputStrip = ({
 			axis="horizontal"
 			fade="both"
 			className="w-full px-3 pt-1 pb-3"
-			data-ui="ItemLineInputStrip"
+			{...readDataUiFn({
+				dataUi: "ItemLineInputStrip",
+				state: {
+					cursor: ruleDisabled ? "not-allowed" : undefined,
+				},
+			})}
 		>
 			{children}
 		</Scrollable>
@@ -157,6 +164,7 @@ export const ItemLineInputs = ({
 				state: {
 					compact,
 					layout,
+					cursor: ruleDisabled ? "not-allowed" : undefined,
 				},
 			})}
 		>
@@ -264,7 +272,10 @@ export const ItemLineInputs = ({
 								state: {
 									cursor: readControlCursorSemanticFn({
 										disabled: actionDisabled,
-										intent: controller.pending ? "wait" : undefined,
+										intent:
+											controller.pending && !ruleDisabled
+												? "wait"
+												: undefined,
 									}),
 								},
 							})}
@@ -328,6 +339,7 @@ export const ItemLineInputs = ({
 		<ItemLineInputStrip
 			ownerItemId={ownerItemId}
 			lineUid={line.uid}
+			ruleDisabled={ruleDisabled}
 		>
 			{content}
 		</ItemLineInputStrip>

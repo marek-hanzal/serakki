@@ -5,6 +5,7 @@ import type { ItemDetailControl } from "~/item-detail-frame/type/ItemDetailContr
 import { useItemSimpleDefaultController } from "~/item-detail/ui/useItemSimpleDefaultController";
 import type { useItemDetailSceneController } from "~/item-detail/ui/useItemDetailSceneController";
 import type { LineSchema } from "~/production-line/schema/LineSchema";
+import { readDataUiFn } from "~/ui/fn/readDataUiFn";
 import { PrimaryButton } from "~/ui/ui/PrimaryButton";
 
 interface ItemSimpleDefaultControlsProps {
@@ -45,7 +46,7 @@ const SimpleDefaultAction = ({
 			data-ui="ItemSimpleDefaultAction"
 			className="min-h-14 w-full gap-3 px-6 py-3 text-xl whitespace-normal"
 			disabled={unavailable || !detail.defaultLinePlayReady || controller.pending}
-			cursorIntent={controller.pending ? "wait" : undefined}
+			cursorIntent={controller.pending && !detail.defaultLineDisabled ? "wait" : undefined}
 			onClick={controller.startFn}
 		>
 			{controller.pending ? (
@@ -77,7 +78,12 @@ export const ItemSimpleDefaultControls = ({
 	return (
 		<div
 			className="grid shrink-0 gap-3"
-			data-ui="ItemSimpleDefaultLine"
+			{...readDataUiFn({
+				dataUi: "ItemSimpleDefaultLine",
+				state: {
+					cursor: detail.defaultLineDisabled ? "not-allowed" : undefined,
+				},
+			})}
 			data-line-uid={line?.uid}
 		>
 			{line === undefined ? null : (

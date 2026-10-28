@@ -41,7 +41,6 @@ export namespace useItemDetailSceneController {
 		readonly defaultLineDisabled: boolean;
 		readonly defaultLineBlockingHint?: string;
 		readonly defaultLinePlayReady: boolean;
-		readonly defaultLineAutofillCovered: boolean;
 		readonly title: string;
 		readonly sourceUrl: MediaUrl;
 		readonly compositeUrl?: MediaUrl;
@@ -107,7 +106,6 @@ export const useItemDetailSceneController = ({
 							blockingHint: undefined,
 							materialsAvailable: false,
 							materialVisualAvailable: false,
-							autofillCovered: false,
 							queueReady: false,
 							playReady: false,
 						});
@@ -145,7 +143,6 @@ export const useItemDetailSceneController = ({
 										runtime,
 									})).remainingMissingQuantity === 0
 								: false);
-						const autofillCovered = !materialsAvailable && materialVisualAvailable;
 						let queueReady = false;
 						let playReady = false;
 						const productionAdmissionOpen =
@@ -182,7 +179,6 @@ export const useItemDetailSceneController = ({
 							enabled,
 							materialsAvailable,
 							materialVisualAvailable,
-							autofillCovered,
 							queueReady,
 							playReady,
 						};
@@ -238,7 +234,6 @@ export const useItemDetailSceneController = ({
 					!defaultLineState.enabled,
 				defaultLineBlockingHint: defaultLineState?.blockingHint,
 				defaultLinePlayReady: defaultLineState?.playReady ?? false,
-				defaultLineAutofillCovered: defaultLineState?.autofillCovered ?? false,
 				lines: displayedLines.map((state) => state.line),
 				lineBlockingHints: Object.fromEntries(
 					displayedLines.map((state) => [
