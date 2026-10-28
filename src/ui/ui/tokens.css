@@ -269,15 +269,17 @@
 	--ak-scrollbar-track-border: color-mix(in srgb, var(--ak-line) 58%, transparent);
 	--ak-scrollbar-corner: var(--ak-scrollbar-track);
 
+	--ak-tile-shadow-color: #09050d;
+	--ak-tile-shadow-night-color: #061325;
 	--ak-tile-grid-slot-surface-a: color-mix(
 		in srgb,
-		var(--ak-surface) 48%,
-		var(--ak-surface-raised)
+		var(--ak-surface-raised) 94%,
+		var(--ak-muted)
 	);
 	--ak-tile-grid-slot-surface-b: color-mix(
 		in srgb,
-		var(--ak-surface-raised) 68%,
-		var(--ak-surface)
+		var(--ak-surface-raised) 90%,
+		var(--ak-muted)
 	);
 
 	--ak-list-row-active-progress-surface: color-mix(

@@ -1,3 +1,4 @@
+import { readArtworkShadowLightingFn } from "~/tile-rendering/fn/readArtworkShadowLightingFn";
 import type { CommittedTransitionSchema } from "~/game-runtime/schema/CommittedTransitionSchema";
 import { beforeEach, vi } from "vitest";
 
@@ -188,6 +189,8 @@ export const createActor = (item: TileActorItem): PixiTileActor => {
 	container.addChild(lifecycleLayer);
 	return {
 		instanceId: `test:${item.id}`,
+		shadowLift: 0,
+		shadowLighting: currentVisual.shadowLighting,
 		container,
 		lifecycleLayer,
 		hoverLayer,
@@ -484,6 +487,7 @@ export const createReconcilerHarness = ({
 	const layer = new Container();
 	const transientActorLayer = new Container();
 	const surface = {
+		shadowLayer: new RenderLayer(),
 		effectLayers: {
 			multiply: new RenderLayer(),
 			screen: new RenderLayer(),
@@ -555,11 +559,18 @@ export const createReconcilerHarness = ({
 			} as unknown as PixiApplicationOwner,
 			drag: dragHarness.drag,
 			game,
+			readLightingFn: () =>
+				readArtworkShadowLightingFn(720, {
+					shadow: 0x211525,
+					nightShadow: 0x163553,
+				}),
 			readPaletteFn: (): PixiScenePalette => ({
 				accent: 0,
 				danger: 0,
 				foreground: 0xf7f2fc,
 				gridA: 0,
+				shadow: 0x10091d,
+				nightShadow: 0x163553,
 				gridB: 0,
 				line: 0,
 				overlay: 0x231c2d,
@@ -571,6 +582,7 @@ export const createReconcilerHarness = ({
 				acquireFn: () => ({
 					releaseFn: () => {},
 					textureFx: Effect.die("Unexpected texture load."),
+					shadowTextureFx: Effect.die("Unexpected shadow load."),
 				}),
 				closeFx: Effect.void,
 			} satisfies TextureStore,

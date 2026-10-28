@@ -1,8 +1,10 @@
-import type { Container, FederatedPointerEvent, Graphics } from "pixi.js";
+import type { Container, FederatedPointerEvent, Graphics, RenderLayer } from "pixi.js";
 
 import type { TileActorItem } from "~/tile-presentation/type/TileActorItem";
 import type { ActorVisual } from "~/tile-rendering/type/ActorVisual";
 import type { ArtworkEffectLayers } from "~/tile-rendering/type/ArtworkEffectLayers";
+
+import type { ArtworkShadowLighting } from "~/tile-rendering/type/ArtworkShadowLighting";
 
 export interface PixiTileActor {
 	readonly instanceId: string;
@@ -13,6 +15,7 @@ export interface PixiTileActor {
 	readonly progressBar: Graphics;
 	readonly visuals: Set<ActorVisual>;
 	readonly effectLayers?: ArtworkEffectLayers;
+	readonly shadowLayer?: RenderLayer;
 	currentVisual: ActorVisual;
 	pendingVisual: ActorVisual | null;
 	item: TileActorItem;
@@ -29,6 +32,8 @@ export interface PixiTileActor {
 	} | null;
 	visualTransitionGeneration: number;
 	dragging: boolean;
+	shadowLift: number;
+	shadowLighting: ArtworkShadowLighting;
 	dragOffsetX: number;
 	dragOffsetY: number;
 	onPointerDownFn: ((event: FederatedPointerEvent) => void) | null;

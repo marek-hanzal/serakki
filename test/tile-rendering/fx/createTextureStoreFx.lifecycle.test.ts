@@ -2,7 +2,7 @@
 
 import { Effect } from "effect";
 import { Assets, Texture, TextureSource } from "pixi.js";
-import { afterEach, beforeAll, beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { createTextureStoreFx } from "~/tile-rendering/fx/createTextureStoreFx";
 import type { TextureStore } from "~/tile-rendering/type/TextureStore";
@@ -12,6 +12,15 @@ const stores: TextureStore[] = [];
 let originalParsers: typeof Assets.loader.parsers;
 let loadTextureFn: () => Promise<Texture>;
 let loadCount = 0;
+let shadowBakeCount = 0;
+
+vi.mock("~/tile-rendering/fx/createArtworkShadowTextureFx", () => ({
+	createArtworkShadowTextureFx: () =>
+		Effect.sync(() => {
+			shadowBakeCount += 1;
+			return createTextureFn();
+		}),
+}));
 
 const createTextureFn = () =>
 	new Texture({
@@ -37,6 +46,7 @@ beforeEach(() => {
 		...Assets.loader.parsers,
 	];
 	loadCount = 0;
+	shadowBakeCount = 0;
 	loadTextureFn = async () => createTextureFn();
 	// Keep Pixi's real global cache and unload path; only replace image decoding.
 	Assets.loader.parsers.splice(0, Assets.loader.parsers.length, {
@@ -58,19 +68,44 @@ describe("TextureStore / overlapping route generations", () => {
 	it("keeps another route's active texture alive when the previous store closes", async () => {
 		const previous = createStoreFn();
 		const current = createStoreFn();
-		const previousLease = previous.acquireFn(url);
+		const previousLease = previous.acquireFn(url, {
+			shadow: true,
+		});
 		const previousTexture = await Effect.runPromise(previousLease.textureFx);
-		const currentLease = current.acquireFn(url);
+		const currentLease = current.acquireFn(url, {
+			shadow: true,
+		});
 		const currentTexture = await Effect.runPromise(currentLease.textureFx);
+		const previousShadow = await Effect.runPromise(previousLease.shadowTextureFx);
+		const currentShadow = await Effect.runPromise(currentLease.shadowTextureFx);
 
 		await Effect.runPromise(previous.closeFx);
 
 		expect(currentTexture).toBe(previousTexture);
 		expect(currentTexture.destroyed).toBe(false);
 		expect(loadCount).toBe(1);
+		expect(currentShadow).toBe(previousShadow);
+		expect(currentShadow.destroyed).toBe(false);
+		expect(shadowBakeCount).toBe(1);
 		currentLease.releaseFn();
 		await Effect.runPromise(current.closeFx);
 		expect(currentTexture.destroyed).toBe(true);
+		expect(currentShadow.destroyed).toBe(true);
+
+		const idle = createStoreFn(64);
+		const plainLease = idle.acquireFn(url);
+		const idleTexture = await Effect.runPromise(plainLease.textureFx);
+		plainLease.releaseFn();
+		const shadowOwner = createStoreFn();
+		const shadowLease = shadowOwner.acquireFn(url, {
+			shadow: true,
+		});
+		const shadow = await Effect.runPromise(shadowLease.shadowTextureFx);
+		expect(idleTexture.destroyed).toBe(false);
+		await Effect.runPromise(shadowOwner.closeFx);
+		// The completed bake grew the older idle pin over its budget; only the active owner kept it alive.
+		expect(idleTexture.destroyed).toBe(true);
+		expect(shadow.destroyed).toBe(true);
 	});
 
 	it("keeps a shared pending load pinned after another route releases and closes", async () => {

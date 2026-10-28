@@ -1,8 +1,14 @@
-import { Container, Graphics, Sprite, Text, Texture, UniformGroup } from "pixi.js";
+import { readArtworkShadowLightingFn } from "~/tile-rendering/fn/readArtworkShadowLightingFn";
+import { Container, Graphics, MeshPlane, Sprite, Text, Texture, UniformGroup } from "pixi.js";
 
 import type { TileActorItem } from "~/tile-presentation/type/TileActorItem";
 import type { PixiTileActor } from "~/tile-rendering/type/PixiTileActor";
 import type { ActorVisual } from "~/tile-rendering/type/ActorVisual";
+
+const lighting = readArtworkShadowLightingFn(720, {
+	shadow: 0x211525,
+	nightShadow: 0x163553,
+});
 
 export const item = {
 	artworkScale: 0.8,
@@ -51,9 +57,24 @@ export const createDragActor = (actorItem: TileActorItem): PixiTileActor => {
 	container.addChild(lifecycleLayer);
 	const visual = {
 		composite: new Sprite(Texture.EMPTY),
+		compositeShadow: new MeshPlane({
+			texture: Texture.EMPTY,
+		}),
 		container: new Container(),
 		item: actorItem,
 		primary: new Sprite(Texture.EMPTY),
+		primaryShadow: new MeshPlane({
+			texture: Texture.EMPTY,
+		}),
+		primaryNightShadow: new MeshPlane({
+			texture: Texture.EMPTY,
+		}),
+		compositeNightShadow: new MeshPlane({
+			texture: Texture.EMPTY,
+		}),
+		shadowContainer: new Container(),
+		shadowLift: 0,
+		shadowLighting: lighting,
 		badge: new Text({
 			text: "",
 		}),
@@ -79,6 +100,8 @@ export const createDragActor = (actorItem: TileActorItem): PixiTileActor => {
 		container,
 		currentVisual: visual,
 		dragging: false,
+		shadowLift: 0,
+		shadowLighting: lighting,
 		dragOffsetX: 0,
 		dragOffsetY: 0,
 		instanceId: `test:${actorItem.id}`,

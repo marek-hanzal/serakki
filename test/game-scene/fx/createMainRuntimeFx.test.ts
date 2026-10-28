@@ -35,6 +35,7 @@ const teardownOrder = [
 	"drop-presentation",
 	"grab",
 	"ghosts",
+	"shadow-lighting",
 	"animator",
 	"actors",
 	"surface",
@@ -226,6 +227,7 @@ describe("main scene ownership", () => {
 		expect(state.closed).toEqual([
 			"feedback",
 			"animator",
+			"shadow-lighting",
 			"driver",
 			"actors",
 			"application",

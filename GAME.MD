@@ -146,7 +146,7 @@ New worlds initialize from the required Serapack `start.time`; Studio creates pr
 | 18:00–19:30 | 4 minutes | night | dusk |
 | 19:30–24:00 | 12 minutes | night | none |
 
-Time facts are available to engine consumers; authored time conditions and renderer lighting are subsequent integration work.
+Time facts are available to engine consumers. Board shadows project this time through the bounded interpolation described below; authored time conditions remain subsequent integration work.
 
 Jobs persist captured duration and remaining work time, plus an optional terminal cause when a self-depleted owner stays visible until that job settles:
 
@@ -201,6 +201,8 @@ center of the view), whole-Board fit and release. Zero external input
 holds the view still; releasing it restores ordinary navigation. Held WASD/arrow keys take priority without resuming a stale external command afterward.
 Text editing and blocking overlays retire camera movement. The exact external canvas input
 contract belongs to [Game Scene](src/game-scene/README.md).
+
+Every Board Item casts a softly blurred shadow from its artwork silhouette. Its day and night sources follow opposing elliptical arcs driven by canonical `time`. Each committed time update retargets a finite 100 ms linear presentation tween from the currently visible time; midnight unwraps forward. Presentation never extrapolates, so pause settles at the last committed time and repeated retargeting cannot create autonomous clock drift. Dawn and dusk smoothly crossfade outgoing and incoming shadows. Day shadows are stronger and warm-plum; night shadows are shorter, weaker and blue. The ellipse shortens the upper silhouette near noon/midnight and lengthens it toward rise/set. Its foot stays aligned with the artwork; the upper shadow widens and fades toward its end. During dragging, the upper shadow smoothly grows and shifts upward to suggest lift while its foot keeps the artwork’s width, returning when the gesture ends. Shadows remain behind all Item artwork and do not change interaction bounds.
 
 Simple mode is optional player assistance in Settings → Game. Launcher Settings stores the user default, initially disabled, in shared application preferences; every newly started installed Serapack and confirmed restart reads that current default during bootstrap. In-game Settings separates the loaded Game’s Simple mode from the shared Simple mode for new games; changing either never rewrites the other, including on the web. Continue, Manual, Current and checkpoints preserve their own snapshot choice, independent of later default changes; a missing saved value means disabled. Studio Board, tutorial and authored public demos retain their own initialization. During an admitted Item drag, the held identity, items whose definition UID matches one of its source-owned merge target selectors, and receivers with an authored Space merge remain fully readable; other Board items use 50% assistance opacity. Opacity changes blend from the current visible state and can reverse during the fade when a drag starts or ends. Reverse rules, ordinary Move/Swap and current execution requirements do not add targets. Normal drop admission still decides execution. Canonical changes refresh the hint without pointer movement; new and replaced faces receive it before their first visible frame, including arrival/travel. Drop, cancel, source removal, Space change and scene departure retire the hint.
 

@@ -144,6 +144,28 @@ vi.mock("~/tile-rendering/fx/createAnimationDriverFx", () => ({
 			return yield* ownerFx("driver");
 		}),
 }));
+vi.mock("~/game-scene/fx/createBoardShadowLightingFx", () => ({
+	createBoardShadowLightingFx: () =>
+		Effect.map(ownerFx("shadow-lighting"), (owner) => ({
+			...owner,
+			readFn: () => ({
+				day: {
+					alpha: 0.4,
+					color: 0,
+					length: 1,
+					offset: 0,
+				},
+				night: {
+					alpha: 0,
+					color: 0,
+					length: 1,
+					offset: 0,
+				},
+			}),
+			refreshFx: Effect.void,
+			setTimeFx: () => Effect.void,
+		})),
+}));
 vi.mock("~/tile-rendering/fx/createActorAnimatorFx", () => ({
 	createActorAnimatorFx: () =>
 		Effect.map(ownerFx("animator"), (owner) => {

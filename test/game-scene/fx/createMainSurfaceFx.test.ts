@@ -103,6 +103,8 @@ const palette = {
 	danger: 0xff0000,
 	foreground: 0xffffff,
 	gridA: 0x111111,
+	shadow: 0x10091d,
+	nightShadow: 0x163553,
 	gridB: 0x222222,
 	line: 0x333333,
 	overlay: 0x444444,

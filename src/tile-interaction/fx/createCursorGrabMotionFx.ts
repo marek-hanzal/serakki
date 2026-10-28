@@ -65,6 +65,14 @@ export const createCursorGrabMotionFx = Effect.fn("createCursorGrabMotionFx")(()
 					}),
 				);
 				if (cleanupFailure !== null) throw cleanupFailure;
+				runSyncFn(
+					animator.animateFx({
+						actor,
+						channel: "shadow-lift",
+						toLift: 0,
+						durationMs: 160,
+					}),
+				);
 			};
 
 			return {
@@ -129,6 +137,14 @@ export const createCursorGrabMotionFx = Effect.fn("createCursorGrabMotionFx")(()
 						];
 						runSyncFn(x.setTargetFx(targetPivotX));
 						runSyncFn(y.setTargetFx(targetPivotY));
+						runSyncFn(
+							animator.animateFx({
+								actor,
+								channel: "shadow-lift",
+								toLift: 1,
+								durationMs: 180,
+							}),
+						);
 					}),
 				),
 				closeFx: Effect.sync(() => {

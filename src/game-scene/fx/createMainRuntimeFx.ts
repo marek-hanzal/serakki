@@ -38,6 +38,7 @@ import { PresentationRuntime } from "~/game-scene/service/PresentationRuntime";
 import { whenVisualReadyFx } from "~/tile-rendering/fx/whenVisualReadyFx";
 import type { DiagnosticRecordSchema } from "~/application-diagnostics/schema/DiagnosticRecordSchema";
 import { waitForActiveViewTransitionFx } from "~/application-shell/fx/waitForActiveViewTransitionFx";
+import { createBoardShadowLightingFx } from "~/game-scene/fx/createBoardShadowLightingFx";
 
 interface CreateMainRuntimeProps {
 	readonly dragThreshold: number;
@@ -143,6 +144,12 @@ export const createMainRuntimeFx = Effect.fn("createMainRuntimeFx")(function* ({
 			createAnimationDriverFx().pipe(Effect.provideContext(actorContext)),
 		);
 		const animationContext = Context.add(actorContext, AnimationDriver, animationDriver);
+		const shadowLighting = yield* acquireOwnerFx(
+			createBoardShadowLightingFx({
+				time: game.getTransitionSnapshotFn().runtime.time,
+				readPaletteFn: () => paletteState.current,
+			}).pipe(Effect.provideContext(animationContext)),
+		);
 		const animator = yield* acquireOwnerFx(
 			createActorAnimatorFx().pipe(Effect.provideContext(animationContext)),
 		);
@@ -170,6 +177,8 @@ export const createMainRuntimeFx = Effect.fn("createMainRuntimeFx")(function* ({
 						rollbackEffects.splice(rollbackEffects.indexOf(animator.closeFx), 1);
 						registerRollbackFn(actorStore.closeFx);
 						registerRollbackFn(animator.closeFx);
+						rollbackEffects.splice(rollbackEffects.indexOf(shadowLighting.closeFx), 1);
+						registerRollbackFn(shadowLighting.closeFx);
 					}),
 				),
 			),
@@ -252,6 +261,7 @@ export const createMainRuntimeFx = Effect.fn("createMainRuntimeFx")(function* ({
 				drag,
 				game,
 				readPaletteFn: () => paletteState.current,
+				readLightingFn: shadowLighting.readFn,
 				textures,
 			}).pipe(Effect.provideContext(presentationContext)),
 		);
@@ -278,6 +288,7 @@ export const createMainRuntimeFx = Effect.fn("createMainRuntimeFx")(function* ({
 				space: transition.runtime.currentSpace,
 			});
 			latestTransition = transition;
+			runSyncFn(shadowLighting.setTimeFx(transition.runtime.time));
 			// Surface hit testing and actor reconciliation must observe one committed snapshot.
 			runSyncFn(surface.setTransitionFx(transition));
 			if (mode !== "present") runSyncFn(surface.redrawFx);
@@ -373,6 +384,7 @@ export const createMainRuntimeFx = Effect.fn("createMainRuntimeFx")(function* ({
 		const appearanceObserver = new MutationObserver(() => {
 			if (closed) return;
 			paletteState.current = runSyncFn(readScenePaletteFx(host));
+			runSyncFn(shadowLighting.refreshFx);
 			runSyncFn(surface.setPaletteFx(paletteState.current));
 			if (!runSyncFn(transitionPresenter.isSettledFx)) return;
 			runSyncFn(surface.redrawFx);

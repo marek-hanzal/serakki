@@ -1,4 +1,5 @@
 import { Effect } from "effect";
+import { updateActorShadowsFx } from "~/tile-rendering/fx/updateActorShadowsFx";
 
 import type { TileActorItem } from "~/tile-presentation/type/TileActorItem";
 import type { ActorAnimator } from "~/tile-rendering/service/ActorAnimator";
@@ -126,6 +127,7 @@ export const updateTileActorFx = Effect.fn("updateTileActorFx")(function* ({
 		});
 		visualChanged = true;
 	}
+	yield* updateActorShadowsFx(actor, actor.shadowLift);
 	if (visualChanged) yield* frames.invalidateFx;
 	// Progress and Clock belong to the actor, so they follow canonical state even while artwork loads.
 	yield* updateActorProgressFx({

@@ -90,6 +90,13 @@ export const createMainSurfaceFx = Effect.fn("createMainSurfaceFx")(
 				multiply: new RenderLayer(),
 				screen: new RenderLayer(),
 			};
+			const shadowLayer = new RenderLayer();
+			const shadowContainer = new Container({
+				eventMode: "none",
+				label: "ArtworkShadows",
+			});
+			shadowContainer.addChild(shadowLayer);
+			shadowContainer.mask = boardMask;
 			// Render order is independent of logical parenting: transforms and visual crossfades stay actor-owned.
 			effectContainer.addChild(effectLayers.multiply, effectLayers.screen);
 			effectContainer.mask = boardMask;
@@ -101,6 +108,7 @@ export const createMainSurfaceFx = Effect.fn("createMainSurfaceFx")(
 				gridLayer,
 				dropFeedback.container,
 				boardMask,
+				shadowContainer,
 				boardActorLayer,
 				transientActorLayer,
 				effectContainer,
@@ -199,6 +207,7 @@ export const createMainSurfaceFx = Effect.fn("createMainSurfaceFx")(
 
 			return {
 				effectLayers,
+				shadowLayer,
 				transientActorLayer,
 				closeFx: Effect.sync(() => {
 					if (closed) return;

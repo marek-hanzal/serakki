@@ -1,5 +1,5 @@
 import { Effect } from "effect";
-import { Container, Graphics } from "pixi.js";
+import { Container, Graphics, type RenderLayer } from "pixi.js";
 
 import type { TileActorItem } from "~/tile-presentation/type/TileActorItem";
 import type { PixiTileActor } from "~/tile-rendering/type/PixiTileActor";
@@ -10,13 +10,17 @@ import type { DemandFrameLoop } from "~/tile-rendering/service/DemandFrameLoop";
 import type { TextureStore } from "~/tile-rendering/type/TextureStore";
 import type { ArtworkEffectLayers } from "~/tile-rendering/type/ArtworkEffectLayers";
 
+import type { ArtworkShadowLighting } from "~/tile-rendering/type/ArtworkShadowLighting";
+
 export namespace createTileActorFx {
 	export interface Props {
 		readonly frames: DemandFrameLoop;
 		readonly item: TileActorItem;
 		readonly palette: PixiScenePalette;
+		readonly lighting: ArtworkShadowLighting;
 		readonly textures: TextureStore;
 		readonly effectLayers?: ArtworkEffectLayers;
+		readonly shadowLayer?: RenderLayer;
 	}
 }
 
@@ -24,7 +28,15 @@ let nextActorInstance = 0;
 
 /** Creates one retained native Pixi actor; async textures are generation guarded. */
 export const createTileActorFx = Effect.fn("createTileActorFx")(
-	({ frames, item, palette, textures, effectLayers }: createTileActorFx.Props) =>
+	({
+		frames,
+		item,
+		palette,
+		lighting,
+		textures,
+		effectLayers,
+		shadowLayer,
+	}: createTileActorFx.Props) =>
 		Effect.gen(function* (): Effect.fn.Return<PixiTileActor> {
 			nextActorInstance += 1;
 			const instanceId = `pixi-tile:${nextActorInstance}`;
@@ -57,9 +69,11 @@ export const createTileActorFx = Effect.fn("createTileActorFx")(
 				frames,
 				item,
 				palette,
+				lighting,
 				size: 0,
 				textures,
 				effectLayers,
+				shadowLayer,
 			});
 			const visuals = new Set([
 				currentVisual,
@@ -78,12 +92,15 @@ export const createTileActorFx = Effect.fn("createTileActorFx")(
 				progressBar,
 				visuals,
 				effectLayers,
+				shadowLayer,
 				currentVisual,
 				pendingVisual: null,
 				item,
 				size: 0,
 				visualTransitionGeneration: 0,
 				dragging: false,
+				shadowLift: 0,
+				shadowLighting: lighting,
 				dragOffsetX: 0,
 				dragOffsetY: 0,
 				onPointerDownFn: null,

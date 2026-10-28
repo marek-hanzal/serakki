@@ -10,6 +10,7 @@ import { updateActorVisualFx } from "~/tile-rendering/fx/updateActorVisualFx";
 import type { DemandFrameLoop } from "~/tile-rendering/service/DemandFrameLoop";
 import type { TextureStore } from "~/tile-rendering/type/TextureStore";
 import { isSameTileActorArtworkFn } from "~/tile-rendering/fn/isSameTileActorArtworkFn";
+import { updateActorShadowsFx } from "~/tile-rendering/fx/updateActorShadowsFx";
 
 export namespace transitionActorVisualFx {
 	export interface Props {
@@ -61,12 +62,15 @@ export const transitionActorVisualFx = Effect.fn("transitionActorVisualFx")(func
 		frames,
 		item,
 		palette,
+		lighting: actor.shadowLighting,
 		size,
 		textures,
 		effectLayers: actor.effectLayers,
+		shadowLayer: actor.shadowLayer,
 	});
 	incoming.container.alpha = 0;
 	actor.visuals.add(incoming);
+	yield* updateActorShadowsFx(actor, actor.shadowLift);
 	actor.pendingVisual = incoming;
 	actor.visualLayer.addChild(incoming.container);
 	if (superseded !== null) {

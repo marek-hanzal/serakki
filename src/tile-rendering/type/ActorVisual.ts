@@ -1,6 +1,8 @@
-import type { Container, Filter, Graphics, Sprite, Text, UniformGroup } from "pixi.js";
+import type { Container, Filter, Graphics, MeshPlane, Sprite, Text, UniformGroup } from "pixi.js";
 
 import type { TileActorItem } from "~/tile-presentation/type/TileActorItem";
+
+import type { ArtworkShadowLighting } from "~/tile-rendering/type/ArtworkShadowLighting";
 
 export namespace ActorVisual {
 	export interface ReadyListener {
@@ -19,6 +21,11 @@ export interface ActorVisual {
 	readonly container: Container;
 	readonly primary: Sprite;
 	readonly composite: Sprite;
+	readonly shadowContainer: Container;
+	readonly primaryShadow: MeshPlane;
+	readonly compositeShadow: MeshPlane;
+	readonly primaryNightShadow: MeshPlane;
+	readonly compositeNightShadow: MeshPlane;
 	readonly effectSprite?: Sprite;
 	readonly unitsFadeFilter: Filter;
 	readonly unitsFadeUniforms: UniformGroup<{
@@ -34,6 +41,8 @@ export interface ActorVisual {
 	readonly reportCriticalFailureFn: (cause: unknown) => void;
 	item: TileActorItem;
 	size: number;
+	shadowLift: number;
+	shadowLighting: ArtworkShadowLighting;
 	/** Last applied Pixi values, independent of canonical metadata and texture readiness. */
 	artworkLayout?: {
 		readonly inset: number;

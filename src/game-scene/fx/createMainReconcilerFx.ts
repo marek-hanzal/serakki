@@ -23,12 +23,14 @@ import { GameEventEnumSchema } from "~/game-event/schema/GameEventEnumSchema";
 import { LocateEvent } from "~/game-scene/constant/LocateEvent";
 import { LocateRequestSchema } from "~/game-scene/schema/LocateRequestSchema";
 import type { LocatedItemSchema } from "~/game-scene/schema/LocatedItemSchema";
+import type { ArtworkShadowLighting } from "~/tile-rendering/type/ArtworkShadowLighting";
 
 interface CreateMainReconcilerProps {
 	readonly application: PixiApplicationOwner;
 	readonly drag: MainDragController;
 	readonly game: GameEngine;
 	readonly readPaletteFn: () => PixiScenePalette;
+	readonly readLightingFn: () => ArtworkShadowLighting;
 	readonly textures: TextureStore;
 }
 
@@ -89,6 +91,7 @@ export const createMainReconcilerFx = Effect.fn("createMainReconcilerFx")(functi
 	drag,
 	game,
 	readPaletteFn,
+	readLightingFn,
 	textures,
 }: CreateMainReconcilerProps) {
 	const actorStore = yield* MainActorStore;
@@ -155,9 +158,11 @@ export const createMainReconcilerFx = Effect.fn("createMainReconcilerFx")(functi
 	}) {
 		const actor = yield* createTileActorFx({
 			effectLayers: surface.effectLayers,
+			shadowLayer: surface.shadowLayer,
 			frames: application.frames,
 			item,
 			palette: readPaletteFn(),
+			lighting: readLightingFn(),
 			textures,
 		});
 		for (const exiting of [

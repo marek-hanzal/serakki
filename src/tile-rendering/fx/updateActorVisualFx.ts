@@ -4,6 +4,7 @@ import type { TileActorItem } from "~/tile-presentation/type/TileActorItem";
 import type { ActorVisual } from "~/tile-rendering/type/ActorVisual";
 import type { PixiScenePalette } from "~/tile-rendering/type/PixiScenePalette";
 import { updateArtworkEffectFx } from "~/tile-rendering/fx/updateArtworkEffectFx";
+import { updateArtworkShadowFx } from "~/tile-rendering/fx/updateArtworkShadowFx";
 
 export namespace updateActorVisualFx {
 	export interface Props {
@@ -51,6 +52,7 @@ export const updateActorVisualFx = Effect.fn("updateActorVisualFx")(function* ({
 			size: artworkSize,
 			secondaryInset,
 		};
+		yield* updateArtworkShadowFx(visual);
 	}
 
 	let effectChanged = false;

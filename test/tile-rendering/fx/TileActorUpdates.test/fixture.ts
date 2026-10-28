@@ -1,3 +1,4 @@
+import { readArtworkShadowLightingFn } from "~/tile-rendering/fn/readArtworkShadowLightingFn";
 import type { MediaUrl } from "~/resource-delivery/type/MediaUrl";
 import { readMediaUrlKeyFn } from "~/resource-delivery/fn/readMediaUrlKeyFn";
 import { Effect } from "effect";
@@ -19,6 +20,8 @@ export const palette: PixiScenePalette = {
 	line: 0,
 	overlay: 0,
 	overlayForeground: 0xffffff,
+	shadow: 0x10091d,
+	nightShadow: 0x163553,
 	success: 0,
 	surface: 0,
 };
@@ -53,6 +56,7 @@ export const createHarnessFn = (
 		multiply: new RenderLayer(),
 		screen: new RenderLayer(),
 	};
+	const shadowLayer = new RenderLayer();
 	const animateFx = vi.fn(() => Effect.void);
 	const animator = {
 		animateFx,
@@ -77,15 +81,18 @@ export const createHarnessFn = (
 		acquireFn: (source: MediaUrl) => ({
 			releaseFn: () => {},
 			textureFx: textureFxFn(readMediaUrlKeyFn(source)),
+			shadowTextureFx: Effect.succeed(Texture.WHITE),
 		}),
 		closeFx: Effect.void,
 	};
 	const actor = Effect.runSync(
 		createTileActorFx({
 			effectLayers,
+			shadowLayer,
 			frames,
 			item,
 			palette,
+			lighting: readArtworkShadowLightingFn(720, palette),
 			textures,
 		}),
 	);
@@ -110,6 +117,7 @@ export const createHarnessFn = (
 	return {
 		actor,
 		effectLayers,
+		shadowLayer,
 		animateFx,
 		invalidateFn,
 		updateFn,

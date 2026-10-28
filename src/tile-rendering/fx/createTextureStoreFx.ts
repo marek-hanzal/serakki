@@ -3,7 +3,8 @@ import type { MediaUrl } from "~/resource-delivery/type/MediaUrl";
 import { readMediaUrlKeyFn } from "~/resource-delivery/fn/readMediaUrlKeyFn";
 import { useMediaUrlFx } from "~/resource-delivery/fx/useMediaUrlFx";
 import { Effect } from "effect";
-import { Assets, type Texture } from "pixi.js";
+import { Assets, Texture } from "pixi.js";
+import { createArtworkShadowTextureFx } from "~/tile-rendering/fx/createArtworkShadowTextureFx";
 
 interface SharedTextureEntry {
 	readonly load: Promise<Texture>;
@@ -11,12 +12,14 @@ interface SharedTextureEntry {
 	readonly transport: {
 		url: string;
 	};
-	stores: number;
+	readonly stores: Set<() => void>;
+	shadowLoad?: Promise<Texture>;
+	shadowTexture?: Texture;
 }
 
 interface TextureEntry {
 	readonly shared: SharedTextureEntry;
-	estimatedBytes: number;
+	readonly onShadowReadyFn: () => void;
 	idleOrder: number;
 	leases: number;
 	texture: Texture | undefined;
@@ -47,11 +50,26 @@ export const createTextureStoreFx = Effect.fn("createTextureStoreFx")(
 				const shared = entry.shared;
 				if (entries.get(shared.key) !== entry) return;
 				entries.delete(shared.key);
-				shared.stores -= 1;
-				if (shared.stores > 0) return;
+				shared.stores.delete(entry.onShadowReadyFn);
+				if (shared.stores.size > 0) return;
 				sharedEntries.delete(shared.key);
 				const unload = shared.load.then(
-					() => Assets.unload(shared.transport.url).then(() => undefined),
+					() =>
+						runPromiseFn(
+							Effect.gen(function* () {
+								if (shared.shadowLoad === undefined) return;
+								const shadow = yield* Effect.tryPromise({
+									try: () => shared.shadowLoad ?? Promise.resolve(Texture.EMPTY),
+									catch: (cause) => cause,
+								}).pipe(Effect.catch(() => Effect.succeed(undefined)));
+								if (shadow !== undefined)
+									yield* Effect.sync(() => shadow.destroy(true));
+							}).pipe(
+								Effect.ensuring(
+									Effect.promise(() => Assets.unload(shared.transport.url)),
+								),
+							),
+						),
 					() => undefined,
 				);
 				unloads.add(unload);
@@ -70,11 +88,19 @@ export const createTextureStoreFx = Effect.fn("createTextureStoreFx")(
 			const evictIdleFn = () => {
 				const idle = Array.from(entries.values())
 					.filter((entry) => entry.leases === 0 && entry.texture !== undefined)
-					.sort((left, right) => left.idleOrder - right.idleOrder);
+					.map((entry) => ({
+						entry,
+						estimatedBytes:
+							estimateTextureBytesFn(entry.texture ?? Texture.EMPTY) +
+							(entry.shared.shadowTexture === undefined
+								? 0
+								: estimateTextureBytesFn(entry.shared.shadowTexture)),
+					}))
+					.sort((left, right) => left.entry.idleOrder - right.entry.idleOrder);
 				let idleBytes = idle.reduce((total, entry) => total + entry.estimatedBytes, 0);
-				for (const entry of idle) {
+				for (const { entry, estimatedBytes } of idle) {
 					if (idleBytes <= idleBudgetBytes) break;
-					idleBytes -= entry.estimatedBytes;
+					idleBytes -= estimatedBytes;
 					unloadFn(entry);
 				}
 			};
@@ -105,24 +131,25 @@ export const createTextureStoreFx = Effect.fn("createTextureStoreFx")(
 									),
 								),
 							),
-						stores: 0,
+						stores: new Set(),
 						key: url,
 						transport,
 					};
 					sharedEntries.set(url, shared);
 				}
-				shared.stores += 1;
 				const entry: TextureEntry = {
-					estimatedBytes: 0,
 					idleOrder: 0,
 					leases: 0,
 					shared,
 					texture: undefined,
+					onShadowReadyFn: () => {
+						if (entry.leases === 0) evictIdleFn();
+					},
 				};
+				shared.stores.add(entry.onShadowReadyFn);
 				void entry.shared.load
 					.then((texture) => {
 						entry.texture = texture;
-						entry.estimatedBytes = estimateTextureBytesFn(texture);
 					})
 					.catch(() => {
 						unloadFn(entry);
@@ -131,13 +158,41 @@ export const createTextureStoreFx = Effect.fn("createTextureStoreFx")(
 				return entry;
 			};
 
-			const acquireFn = (source: MediaUrl): TextureStore.Lease => {
+			const acquireFn = (
+				source: MediaUrl,
+				options?: {
+					readonly shadow?: boolean;
+				},
+			): TextureStore.Lease => {
 				const url = readMediaUrlKeyFn(source);
 				if (closed) throw new Error("Pixi texture store is closed.");
 				const entry = entries.get(url) ?? createEntryFn(source);
 				entry.leases += 1;
+				const shared = entry.shared;
+				if (options?.shadow && shared.shadowLoad === undefined) {
+					shared.shadowLoad = shared.load.then(async (texture) => {
+						const shadow = await runPromiseFn(createArtworkShadowTextureFx(texture));
+						shared.shadowTexture = shadow;
+						// A derived source grows every Store's shared allocation, including regular idle pins.
+						for (const onShadowReadyFn of [
+							...shared.stores,
+						])
+							onShadowReadyFn();
+						return shadow;
+					});
+				}
+				const shadowLoad =
+					options?.shadow && shared.shadowLoad !== undefined
+						? shared.shadowLoad
+						: Promise.resolve(Texture.EMPTY);
+				// Acquisition starts the shared bake even if its consumer retires before awaiting readiness.
+				void shadowLoad.catch(() => undefined);
 				let released = false;
 				return {
+					shadowTextureFx: Effect.tryPromise({
+						try: () => shadowLoad,
+						catch: (cause) => cause,
+					}),
 					textureFx: Effect.tryPromise({
 						try: () => entry.shared.load,
 						catch: (cause) => cause,
@@ -147,7 +202,10 @@ export const createTextureStoreFx = Effect.fn("createTextureStoreFx")(
 						released = true;
 						entry.leases -= 1;
 						if (entry.leases > 0 || entries.get(url) !== entry) return;
-						if (entry.texture === undefined) {
+						if (
+							entry.texture === undefined ||
+							(shared.shadowLoad !== undefined && shared.shadowTexture === undefined)
+						) {
 							unloadFn(entry);
 							return;
 						}

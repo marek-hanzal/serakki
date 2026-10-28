@@ -1,3 +1,4 @@
+import { readArtworkShadowLightingFn } from "~/tile-rendering/fn/readArtworkShadowLightingFn";
 import type { MediaUrl } from "~/resource-delivery/type/MediaUrl";
 import { readMediaUrlKeyFn } from "~/resource-delivery/fn/readMediaUrlKeyFn";
 // @vitest-environment jsdom
@@ -44,6 +45,8 @@ const palette = {
 	line: 0,
 	overlay: 0,
 	overlayForeground: 0xffffff,
+	shadow: 0x10091d,
+	nightShadow: 0x163553,
 	success: 0x57d7b2,
 	surface: 0,
 } satisfies PixiScenePalette;
@@ -94,17 +97,31 @@ const createItem = ({
 		sourceUrl,
 	}) satisfies TileActorItem;
 
-const createControlledTextures = () => {
+const createControlledTextures = (controlledShadows = false) => {
 	const rejects = new Map<string, (cause: unknown) => void>();
 	const releases = new Map<string, ReturnType<typeof vi.fn>>();
 	const resolves = new Map<string, (texture: Texture) => void>();
 	const textures = {
-		acquireFn: (source: MediaUrl) => {
+		acquireFn: (
+			source: MediaUrl,
+			options?: {
+				readonly shadow?: boolean;
+			},
+		) => {
 			const url = readMediaUrlKeyFn(source);
 			const releaseFn = vi.fn();
 			releases.set(url, releaseFn);
 			return {
 				releaseFn,
+				shadowTextureFx:
+					controlledShadows && options?.shadow
+						? Effect.promise(
+								() =>
+									new Promise<Texture>((resolve) => {
+										resolves.set(`shadow:${url}`, resolve);
+									}),
+							)
+						: Effect.succeed(Texture.EMPTY),
 				textureFx: Effect.promise(
 					() =>
 						new Promise<Texture>((resolve, reject) => {
@@ -155,6 +172,7 @@ const createActor = ({
 			frames,
 			item,
 			palette,
+			lighting: readArtworkShadowLightingFn(720, palette),
 			textures,
 		}),
 	);
@@ -327,8 +345,8 @@ describe("texture readiness", () => {
 		});
 	});
 
-	it("waits for the required effect before publishing the complete artwork revision", async () => {
-		const { resolves, textures } = createControlledTextures();
+	it("waits for the effect and shared shadows before publishing the complete artwork revision", async () => {
+		const { resolves, textures } = createControlledTextures(true);
 		const { actor } = createActor({
 			item: createItem({
 				compositeUrl: "resource:composite",
@@ -367,6 +385,12 @@ describe("texture readiness", () => {
 		expect(visual.textureState).toBe("loading");
 		expect(visual.primary.texture).toBe(Texture.EMPTY);
 		resolves.get("resource:light")?.(Texture.WHITE);
+		await Promise.resolve();
+		await Promise.resolve();
+		expect(visual.textureState).toBe("loading");
+		expect(visual.primaryShadow.texture).toBe(Texture.EMPTY);
+		resolves.get("shadow:resource:primary")?.(Texture.WHITE);
+		resolves.get("shadow:resource:composite")?.(Texture.WHITE);
 		await vi.waitFor(() => {
 			expect(visual.textureState).toBe("ready");
 		});
