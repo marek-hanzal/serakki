@@ -67,9 +67,13 @@ export const GameMenuDialog = ({ game, phase, actions }: GameMenuDialogProps) =>
 	return (
 		<motion.div
 			className={`${MenuStyle.backdrop} absolute inset-0 z-[80] flex cursor-default items-center justify-end overflow-hidden p-[var(--ak-viewport-padding)] text-overlay-foreground`}
-			data-ui="GameMenuBackdrop"
+			{...readDataUiFn({
+				dataUi: "GameMenuBackdrop",
+				state: {
+					cursor: backdropDisabled ? "default" : "back",
+				},
+			})}
 			data-phase={phase}
-			data-ui-cursor={backdropDisabled ? "default" : "back"}
 			onPointerDown={(event) => {
 				if (backdropDisabled || event.target !== event.currentTarget) return;
 				event.preventDefault();

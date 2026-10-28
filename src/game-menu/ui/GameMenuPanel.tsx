@@ -3,6 +3,7 @@ import { motion } from "motion/react";
 
 import { MenuStyle } from "~/ui/constant/MenuStyle";
 import { hasModifierKeyFn } from "~/ui/fn/hasModifierKeyFn";
+import { readDataUiFn } from "~/ui/fn/readDataUiFn";
 import { useOverlayFocus } from "~/ui/ui/useOverlayFocus";
 
 /** Settings and Cheats cover the retained menu with the same modal input boundary. */
@@ -29,8 +30,12 @@ export const GameMenuPanel = ({
 				focus.onKeyDownFn(event);
 			}}
 			className="absolute inset-0 z-10 flex items-center justify-end overflow-hidden p-[var(--ak-viewport-padding)] outline-none"
-			data-ui={dataUi}
-			data-ui-cursor={disabled ? "default" : "back"}
+			{...readDataUiFn({
+				dataUi,
+				state: {
+					cursor: disabled ? "default" : "back",
+				},
+			})}
 			onPointerDown={(event) => {
 				if (disabled || event.target !== event.currentTarget) return;
 				event.preventDefault();
