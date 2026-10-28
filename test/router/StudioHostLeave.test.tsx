@@ -28,7 +28,10 @@ it("keeps desktop Studio leave waiting for accepted catalog work before native n
 			work.resolveFn();
 			await acceptedWork;
 		});
-		await vi.waitFor(() => expect(router.state.location.pathname).toBe("/desktop/main-menu"));
+		await vi.waitFor(() => expect(router.state.location.pathname).toBe("/desktop/games"));
+		expect(router.state.location.search).toEqual({
+			initialCollection: "projects",
+		});
 	} finally {
 		work.resolveFn();
 		await acceptedWork;

@@ -39,6 +39,11 @@ export const ItemDetailSimpleDefaultLine = ({
 							layout="strip"
 							ownerItemId={target.kind === "runtime" ? target.itemId : undefined}
 							line={line}
+							lineActionDisabled={
+								!detail.canMake ||
+								!detail.defaultLinePlayReady ||
+								detail.activeJob !== undefined
+							}
 							disabled={disabled}
 							ruleDisabled={detail.defaultLineDisabled}
 						/>

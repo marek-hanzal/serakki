@@ -177,6 +177,7 @@
 ::view-transition-group(serakki-launcher-backdrop),
 ::view-transition-group(serakki-launcher-hero-shadow),
 ::view-transition-group(serakki-launcher-hero-artwork),
+::view-transition-group(serakki-launcher-navigation),
 ::view-transition-group(serakki-panel-main-menu),
 ::view-transition-group(serakki-panel-settings),
 ::view-transition-group(serakki-panel-about),
@@ -223,6 +224,7 @@
 ::view-transition-group(serakki-panel-settings),
 ::view-transition-group(serakki-panel-about),
 ::view-transition-group(serakki-panel-games),
+::view-transition-group(serakki-launcher-navigation),
 ::view-transition-group(serakki-action-panel),
 ::view-transition-group(serakki-action-progress) {
 	z-index: 40;
@@ -260,6 +262,8 @@
 ::view-transition-new(serakki-launcher-hero-shadow),
 ::view-transition-old(serakki-launcher-hero-artwork),
 ::view-transition-new(serakki-launcher-hero-artwork),
+::view-transition-old(serakki-launcher-navigation),
+::view-transition-new(serakki-launcher-navigation),
 ::view-transition-old(serakki-panel-main-menu),
 ::view-transition-new(serakki-panel-main-menu),
 ::view-transition-old(serakki-panel-settings),
@@ -329,6 +333,7 @@
 ::view-transition-old(serakki-panel-settings),
 ::view-transition-old(serakki-panel-about),
 ::view-transition-old(serakki-panel-games),
+::view-transition-old(serakki-launcher-navigation),
 ::view-transition-old(serakki-action-panel) {
 	animation: serakki-vt-surface-out 180ms cubic-bezier(0.4, 0, 1, 1) both;
 }
@@ -337,6 +342,7 @@
 ::view-transition-new(serakki-panel-settings),
 ::view-transition-new(serakki-panel-about),
 ::view-transition-new(serakki-panel-games),
+::view-transition-new(serakki-launcher-navigation),
 ::view-transition-new(serakki-action-panel) {
 	animation: serakki-vt-surface-in 320ms 190ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }

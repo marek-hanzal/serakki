@@ -20,7 +20,7 @@ const controlFn = <Element extends HTMLElement>(host: ParentNode, selector: stri
 	if (!element) throw new Error("Missing control: " + selector);
 	return element;
 };
-const mountFn = async () => {
+const mountFn = async (initialCollection?: "games" | "projects") => {
 	const gate = Promise.withResolvers<void>();
 	const beforeOpenFn = vi.fn(() => gate.promise);
 	const removeFx = vi.fn((_id: string) => Effect.void);
@@ -69,6 +69,7 @@ const mountFn = async () => {
 		installFx: () => Effect.die("Unexpected install"),
 	};
 	const f = await renderGameDirectorySelector({
+		initialCollection,
 		catalog,
 		beforeOpenFn,
 		loadProjectsFn,
@@ -135,10 +136,12 @@ it("blocks catalog commands and Back in the same tick as opening a Game and whil
 });
 
 it("closes project tools and panel selection behind a pending Project loader", async () => {
-	const f = await mountFn();
-	await act(async () =>
-		controlFn<HTMLButtonElement>(f.container, '[data-action="show studio projects"]').click(),
-	);
+	const f = await mountFn("projects");
+	expect(
+		f.container
+			.querySelector('[data-ui="YourGamesPanelSelected"]')
+			?.getAttribute("data-ui-collection"),
+	).toBe("projects");
 	const reads = f.loadProjectsFn.mock.calls.length;
 	const refresh = controlFn<HTMLButtonElement>(f.container, '[data-action="refresh projects"]');
 	const create = controlFn<HTMLButtonElement>(f.container, '[data-action="create project"]');

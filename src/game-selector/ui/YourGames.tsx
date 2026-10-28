@@ -67,7 +67,11 @@ const CollectionTab = ({
 };
 
 /** Owns launcher actions around independent installed-game and Studio-project collections. */
-export const YourGames = () => {
+export const YourGames = ({
+	initialCollection,
+}: {
+	readonly initialCollection?: useYourGamesCollectionController.Collection;
+}) => {
 	const { translate } = useGameTranslation();
 	const matchRouteFn = useMatchRoute();
 	const openingProject = matchRouteFn({
@@ -89,6 +93,7 @@ export const YourGames = () => {
 	});
 	const blocked = actions.blocked;
 	const controls = useYourGamesCollectionController({
+		initialCollection,
 		blocked,
 		readBlockedFn: actions.readBlockedFn,
 		refreshGamesFn: actions.refreshGamesFn,
@@ -136,6 +141,9 @@ export const YourGames = () => {
 				<aside
 					className="flex h-full min-h-0 flex-col gap-8 py-4"
 					data-ui="YourGamesSidebar"
+					style={{
+						viewTransitionName: "serakki-launcher-navigation",
+					}}
 				>
 					<LauncherHero compact />
 					<nav className="grid gap-2">

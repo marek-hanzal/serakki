@@ -18,6 +18,7 @@ import { useSectionShortcuts } from "~/ui/ui/useSectionShortcuts";
 export namespace useYourGamesCollectionController {
 	export type Collection = "games" | "projects";
 	export interface Props {
+		readonly initialCollection?: Collection;
 		readonly blocked: boolean;
 		readonly readBlockedFn: () => boolean;
 		readonly refreshGamesFn: () => void;
@@ -43,6 +44,7 @@ export namespace useYourGamesCollectionController {
 
 /** Owns one panel visit's controls; accepted catalog operations retain their existing owners. */
 export const useYourGamesCollectionController = ({
+	initialCollection = "games",
 	blocked,
 	readBlockedFn,
 	refreshGamesFn,
@@ -60,7 +62,7 @@ export const useYourGamesCollectionController = ({
 		AtomRef.make<{
 			readonly collection: useYourGamesCollectionController.Collection;
 		}>({
-			collection: "games",
+			collection: initialCollection,
 		}),
 	);
 	const readSelectionFn = useCallback(

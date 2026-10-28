@@ -7,6 +7,7 @@ import {
 	useFloating,
 	useHover,
 	useInteractions,
+	useTransitionStyles,
 	type Placement,
 	type UseInteractionsReturn,
 } from "@floating-ui/react";
@@ -19,6 +20,7 @@ export namespace useTooltipController {
 
 	export interface Output {
 		readonly open: boolean;
+		readonly mounted: boolean;
 		readonly floatingStyles: CSSProperties;
 		readonly referenceRefFn: (node: Element | null) => void;
 		readonly tooltipRefFn: (node: HTMLElement | null) => void;
@@ -51,6 +53,19 @@ export const useTooltipController = ({
 		],
 		whileElementsMounted: autoUpdate,
 	});
+	// Floating UI retains the positioned portal through exit and reverses interrupted fades.
+	const { isMounted: mounted, styles: transitionStyles } = useTransitionStyles(context, {
+		duration: {
+			open: 100,
+			close: 80,
+		},
+		initial: {
+			opacity: 0,
+		},
+		common: {
+			transitionTimingFunction: "ease-out",
+		},
+	});
 	const hover = useHover(context, {
 		move: false,
 	});
@@ -62,7 +77,11 @@ export const useTooltipController = ({
 		]);
 	return {
 		open,
-		floatingStyles,
+		mounted,
+		floatingStyles: {
+			...floatingStyles,
+			...transitionStyles,
+		},
 		referenceRefFn: refs.setReference,
 		tooltipRefFn: refs.setFloating,
 		getReferencePropsFn,

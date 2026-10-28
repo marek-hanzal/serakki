@@ -189,8 +189,11 @@ const ItemLine = ({
 				inputs={
 					line.ui === "default" ? (
 						<ItemLineInputs
+							layout="strip"
+							alignment="start"
 							ownerItemId={props.ownerItemId}
 							line={line}
+							lineActionDisabled={!canActivate}
 							disabled={disabled}
 							ruleDisabled={ruleDisabled}
 						/>

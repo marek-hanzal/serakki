@@ -15,7 +15,7 @@ const useDesktopStudioHostNavigation = (): StudioHostNavigation => {
 	const router = useRouter();
 	return useMemo<StudioHostNavigation>(
 		() => ({
-			leaveFn: (reason, signal) =>
+			leaveFn: (_reason, signal) =>
 				router.options.context.rendererRuntime.runPromise(
 					Effect.gen(function* () {
 						const catalog = yield* GameDirectoryCatalog;
@@ -23,7 +23,10 @@ const useDesktopStudioHostNavigation = (): StudioHostNavigation => {
 						yield* catalog.awaitIdleFx;
 						yield* Effect.promise(() =>
 							router.navigate({
-								to: reason === "back" ? "/desktop/games" : "/desktop/main-menu",
+								to: "/desktop/games",
+								search: {
+									initialCollection: "projects",
+								},
 							}),
 						);
 					}),

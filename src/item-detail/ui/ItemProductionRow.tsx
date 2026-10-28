@@ -68,7 +68,7 @@ export const ItemProductionRow = ({
 				className="relative isolate grid min-h-[var(--ak-item-detail-line-min-height)] grid-rows-[auto_minmax(min-content,1fr)_auto] items-center gap-y-4 py-1 group-data-[ui-simple=true]/production-row:grid-rows-[minmax(min-content,1fr)_auto_minmax(0,1fr)] group-data-[ui-simple=true]/production-row:gap-y-0"
 				inert={ruleDisabled}
 			>
-				{backdrop}
+				{line.ui === "simple" ? backdrop : null}
 				<div className="flex items-center gap-3 self-start">
 					{leadingControl}
 					<h3 className="min-w-0 text-xl font-semibold transition-colors duration-300 ease-out group-hover/production-row:group-data-[ui-color-available=true]/production-row:text-accent">
@@ -76,7 +76,24 @@ export const ItemProductionRow = ({
 					</h3>
 					<div className="ml-auto shrink-0">{actions}</div>
 				</div>
-				{inputs}
+				{line.ui === "default" ? (
+					<div
+						className="grid min-w-0 grid-cols-[minmax(0,1fr)] items-center gap-6 px-5 group-data-[ui-has-artwork=true]/production-row:grid-cols-[minmax(0,1fr)_auto]"
+						data-ui="ItemProductionRecipe"
+					>
+						<div className="min-w-0">{inputs}</div>
+						{backdrop === undefined || backdrop === null ? null : (
+							<div
+								className="relative isolate mr-3 size-[var(--ak-item-detail-line-input-size)]"
+								data-ui="ItemProductionOutput"
+							>
+								{backdrop}
+							</div>
+						)}
+					</div>
+				) : (
+					inputs
+				)}
 				{line.description ? (
 					<p className="row-start-3 w-fit max-w-[70%] self-end rounded-lg bg-surface/50 px-3 py-1 text-left text-base whitespace-pre-wrap text-muted group-data-[ui-has-artwork=true]/production-row:max-w-[60%] group-data-[ui-simple=true]/production-row:row-start-2 group-data-[ui-simple=true]/production-row:self-center group-data-[ui-description-centered=true]/production-row:max-w-full group-data-[ui-description-centered=true]/production-row:justify-self-center group-data-[ui-description-centered=true]/production-row:text-center">
 						{translateLineFn(line.uid, "description", line.description)}

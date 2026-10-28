@@ -2,6 +2,7 @@ import { FloatingPortal } from "@floating-ui/react";
 import { cloneElement, type ReactElement, type ReactNode } from "react";
 import { twMerge } from "tailwind-merge";
 import { useTooltipController } from "./useTooltipController";
+import { readDataUiFn } from "~/ui/fn/readDataUiFn";
 
 interface TooltipProps extends useTooltipController.Props {
 	readonly children: ReactElement;
@@ -18,6 +19,7 @@ const ActiveTooltip = ({
 }: Omit<TooltipProps, "disabled">) => {
 	const {
 		open,
+		mounted,
 		floatingStyles,
 		referenceRefFn,
 		tooltipRefFn,
@@ -35,14 +37,19 @@ const ActiveTooltip = ({
 					ref: referenceRefFn,
 				}),
 			)}
-			{open ? (
+			{mounted ? (
 				<FloatingPortal>
 					<div
 						ref={tooltipRefFn}
-						data-ui="Tooltip"
+						{...readDataUiFn({
+							dataUi: "Tooltip",
+							state: {
+								open,
+							},
+						})}
 						style={floatingStyles}
 						className={twMerge(
-							"z-10 max-w-[min(40.5rem,calc(100vw-1rem))] rounded-lg border border-line bg-surface-raised px-3 py-2 text-xs leading-5 break-words whitespace-normal text-foreground shadow-xl",
+							"z-10 max-w-[min(40.5rem,calc(100vw-1rem))] rounded-lg border border-line bg-surface-raised px-3 py-2 text-xs leading-5 break-words whitespace-normal text-foreground shadow-xl data-[ui-open=false]:pointer-events-none",
 							contentClassName,
 						)}
 						{...getFloatingPropsFn()}

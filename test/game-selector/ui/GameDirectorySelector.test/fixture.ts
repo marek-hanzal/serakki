@@ -36,6 +36,7 @@ import { GameDirectoryCatalog } from "~/game-catalog/service/GameDirectoryCatalo
 import type { ProjectCandidateSchema } from "~/project-authoring/schema/ProjectCandidateSchema";
 import { GameDirectoryCatalogOwnerAtom } from "~/game-catalog/atom/GameDirectoryCatalogOwnerAtom";
 import { YourGames } from "~/game-selector/ui/YourGames";
+import type { useYourGamesCollectionController } from "~/game-selector/ui/useYourGamesCollectionController";
 import { Route as StudioProjectRoute } from "~/@routes/desktop/studio/$projectId";
 import { Route as EnterGameRoute } from "~/@routes/desktop/enter-game/$packageId";
 
@@ -87,6 +88,7 @@ export const renderGameDirectorySelector = async ({
 	directoryStorage,
 	directorySelection,
 	beforeOpenFn,
+	initialCollection,
 }: {
 	readonly catalog: GameDirectoryCatalog;
 	readonly selectImportFileFn?: () => Promise<string | null>;
@@ -96,6 +98,7 @@ export const renderGameDirectorySelector = async ({
 	readonly directoryStorage?: GameDirectoryStorage;
 	readonly directorySelection?: GameDirectorySelection;
 	readonly beforeOpenFn?: () => Promise<void>;
+	readonly initialCollection?: useYourGamesCollectionController.Collection;
 }) => {
 	Object.defineProperty(window, "serakki", {
 		configurable: true,
@@ -185,7 +188,13 @@ export const renderGameDirectorySelector = async ({
 				{
 					value: registry,
 				},
-				createElement(SelectorFailureBoundary, null, createElement(YourGames)),
+				createElement(
+					SelectorFailureBoundary,
+					null,
+					createElement(YourGames, {
+						initialCollection,
+					}),
+				),
 			),
 	});
 	const mainMenuRoute = createRoute({
