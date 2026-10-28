@@ -7,6 +7,7 @@ import { createJobTestConfig } from "~test/production-job/support/jobTestConfig"
 import { setCheatEnabledFx } from "~/game-cheat/fx/setCheatEnabledFx";
 import { setSpeedUpGameplayFx } from "~/game-cheat/fx/setSpeedUpGameplayFx";
 import type { StateSchema } from "~/game-persistence/schema/StateSchema";
+import { setGameTimeFx } from "~/game-cheat/fx/setGameTimeFx";
 
 const config = createJobTestConfig();
 
@@ -36,6 +37,7 @@ describe("persisted cheat state", () => {
 					enabled: true,
 				}),
 			);
+			await session.runFn(setGameTimeFx(1079.9625));
 			await Effect.runPromise(session.flushSaveFx);
 		} finally {
 			await Effect.runPromise(session.disposeFx);
@@ -47,6 +49,7 @@ describe("persisted cheat state", () => {
 			everEnabled: true,
 			speedUpGameplay: true,
 		});
+		expect(saved.time).toBe(1079.9625);
 		const restored = await createTestGameSession({
 			config: prepareGameConfigFn(config),
 			state: saved,
@@ -64,6 +67,10 @@ describe("persisted cheat state", () => {
 				everEnabled: true,
 				speedUpGameplay: true,
 			});
+			await expect(restored.runFn(setGameTimeFx(0))).rejects.toMatchObject({
+				_tag: "CheatModeDisabledError",
+			});
+			expect(restored.getSnapshotFn().time).toBe(saved.time);
 		} finally {
 			await Effect.runPromise(restored.disposeFx);
 		}

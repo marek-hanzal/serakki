@@ -13,6 +13,7 @@ import { useStudioBoardGameplayControlsController } from "~/studio-board/ui/useS
 import { StudioSelect } from "~/studio-control/ui/StudioSelect";
 import { GameLanguageOptions } from "~/game-language/constant/GameLanguageOptions";
 import type { GameLanguageSchema } from "~/game-language/schema/GameLanguageSchema";
+import { StudioBoardTimeControl } from "~/studio-board/ui/StudioBoardTimeControl";
 
 interface BoardGameplayControlsProps extends useStudioBoardGameplayControlsController.Props {}
 
@@ -24,6 +25,8 @@ const BoardGameplayControls = ({ game, project }: BoardGameplayControlsProps) =>
 		selectedMode,
 		templateUid,
 		templates,
+		time,
+		changeTimeFn,
 		resetFn,
 		changeTemplateFn,
 		changeModeFn,
@@ -36,16 +39,16 @@ const BoardGameplayControls = ({ game, project }: BoardGameplayControlsProps) =>
 		<>
 			<LinkButton
 				data-action="reset studio board"
-				className="mr-2 inline-flex items-center gap-2"
+				className="mr-2 inline-flex size-9 shrink-0 items-center justify-center"
 				data-ui="StudioBoardReset"
 				disabled={resetDisabled}
 				onClick={resetFn}
+				title="Reset"
 			>
 				<RotateCcw className="size-4" />
-				Reset
 			</LinkButton>
 			<div
-				className="mr-2 w-120 shrink-0"
+				className="mr-2 w-64 shrink-0"
 				data-ui="StudioBoardTemplate"
 			>
 				<TemplateSelector
@@ -56,6 +59,11 @@ const BoardGameplayControls = ({ game, project }: BoardGameplayControlsProps) =>
 					value={templateUid}
 				/>
 			</div>
+			<StudioBoardTimeControl
+				disabled={blocked}
+				time={time}
+				onChangeFn={changeTimeFn}
+			/>
 			<SegmentedControl
 				dataUi="StudioBoardGameplayMode"
 				onChangeFn={changeModeFn}
@@ -142,7 +150,7 @@ export const StudioBoardToolbar = ({
 				content={
 					<Markdown>
 						{
-							"Studio Board runs the **saved project** as a real game. Use it to try production, merges, Units and placement together. Nothing you do here edits the project.\n\n- `F` expands the Board across the editor window. Press it again to restore the Studio tools.\n- `Cmd+P` (`Ctrl+P` on Windows and Linux) finds and spawns Board items.\n- **Default** uses normal timing; **Speed up** accelerates the simulation.\n- **Template** immediately replaces the current Space with the selected template. Select it again to try that layout from scratch; the gameplay mode stays unchanged.\n- **Reset** throws away this play session and starts again from the saved layout.\n- **Preview language** changes only this Board's simulated Game text. It does not edit the project or change your Game language setting.\n\nThe live Board is temporary and has no saved scenarios.\n"
+							"Studio Board runs the **saved project** as a real game. Use it to try production, merges, Units and placement together. Nothing you do here edits the project.\n\n- `F` expands the Board across the editor window. Press it again to restore the Studio tools.\n- `Cmd+P` (`Ctrl+P` on Windows and Linux) finds and spawns Board items.\n- **Default** uses normal timing; **Speed up** accelerates the simulation.\n- **Template** immediately replaces the current Space with the selected template. Select it again to try that layout from scratch; the gameplay mode stays unchanged.\n- **Time** follows the live game clock. Enter hours (12 means 12:00) or HH:mm, then press Enter or leave the input. The clock menu jumps to Dawn, Noon, Dusk or Midnight. This changes only the temporary Board time.\n- **Reset** throws away this play session and starts again from the saved layout.\n- **Preview language** changes only this Board's simulated Game text. It does not edit the project or change your Game language setting.\n\nThe live Board is temporary and has no saved scenarios.\n"
 						}
 					</Markdown>
 				}

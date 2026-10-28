@@ -15,6 +15,13 @@ import type { StudioBoardModeSchema } from "~/studio-board/schema/StudioBoardMod
 
 const callbacks = vi.hoisted(() => ({
 	modeFn: (_mode: StudioBoardModeSchema.Type): void => undefined,
+	timeFn: (_time: number): void => undefined,
+}));
+vi.mock("~/studio-board/ui/StudioBoardTimeControl", () => ({
+	StudioBoardTimeControl: (props: { readonly onChangeFn: (time: number) => void }) => {
+		callbacks.timeFn = props.onChangeFn;
+		return null;
+	},
 }));
 vi.mock("~/ui/ui/SegmentedControl", () => ({
 	SegmentedControl: (props: {
@@ -55,6 +62,7 @@ it("rejects a captured Board mode through Exit and admits a fresh callback after
 		await RendererRuntime.runPromise(owner.syncFx(project));
 	});
 	const retainedFn = callbacks.modeFn;
+	const retainedTimeFn = callbacks.timeFn;
 	const gate = Promise.withResolvers<void>();
 	f.awaitIdleFn.mockImplementation(async () => {
 		await gate.promise;
@@ -67,6 +75,7 @@ it("rejects a captured Board mode through Exit and admits a fresh callback after
 		await act(async () => {
 			f.exitFn();
 			retainedFn("manual");
+			retainedTimeFn(0);
 		});
 		expect(RendererRuntime.runSync(SubscriptionRef.get(owner.manualMode))).toBe(false);
 	} finally {
@@ -78,4 +87,10 @@ it("rejects a captured Board mode through Exit and admits a fresh callback after
 	// This fixture deliberately keeps the Shell mounted after its host acknowledges Exit.
 	await act(async () => callbacks.modeFn("manual"));
 	expect(RendererRuntime.runSync(SubscriptionRef.get(owner.manualMode))).toBe(true);
+	const state = RendererRuntime.runSync(SubscriptionRef.get(owner.state));
+	if (state.type !== "ready") throw Error("Missing live Board.");
+	await act(async () => retainedTimeFn(0));
+	expect(state.resource.game.getSnapshotFn().time).toBeGreaterThan(0);
+	await act(async () => callbacks.timeFn(0));
+	expect(state.resource.game.getSnapshotFn().time).toBe(0);
 });

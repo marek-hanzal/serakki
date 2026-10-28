@@ -146,7 +146,7 @@ New worlds initialize from the required Serapack `start.time`; Studio creates pr
 | 18:00–19:30 | 4 minutes | night | dusk |
 | 19:30–24:00 | 12 minutes | night | none |
 
-Time facts are available to engine consumers. Board shadows project this time through the bounded interpolation described below; authored time conditions remain subsequent integration work.
+Time facts are available to engine consumers. Board shadows project this time through the bounded interpolation described below; authored time conditions remain subsequent integration work. Cheat-only retiming atomically replaces a validated `time` without advancing Jobs, Item schedules or playback mode. Studio Board exposes this command through its temporary-session toolbar; saved project startup settings remain unchanged.
 
 Jobs persist captured duration and remaining work time, plus an optional terminal cause when a self-depleted owner stays visible until that job settles:
 

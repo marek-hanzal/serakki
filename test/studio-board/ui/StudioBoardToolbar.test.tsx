@@ -14,6 +14,7 @@ import { StudioBoardGameAtom } from "~/studio-board/atom/StudioBoardGameAtom";
 import { StudioBoardGameResourceOwnerAtom } from "~/studio-board/atom/StudioBoardGameResourceOwnerAtom";
 import { createStudioBoardGameResourceFx } from "~/studio-board/fx/createStudioBoardGameResourceFx";
 import { StudioBoardToolbar } from "~/studio-board/ui/StudioBoardToolbar";
+import { advanceRuntimeElapsedFx } from "~/game-tick/fx/advanceRuntimeElapsedFx";
 
 import { ProjectResourceUrls } from "~/project-resource/service/ProjectResourceUrls";
 
@@ -52,7 +53,7 @@ vi.mock("@tanstack/react-router", async (originalFn) => ({
 
 Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
 
-it("applies the selected template only to the live viewed Space", async () => {
+it("edits the live template and time without changing the saved project or gameplay mode", async () => {
 	const project = {
 		...failedCreationProject,
 		config: {
@@ -151,6 +152,7 @@ it("applies the selected template only to the live viewed Space", async () => {
 	try {
 		await Effect.runPromise(owner.syncFx(project));
 		const first = readGameFn();
+		await Effect.runPromise(owner.setModeFx("manual", first));
 		await act(async () =>
 			root.render(
 				<RegistryContext.Provider value={registry}>
@@ -163,6 +165,107 @@ it("applies the selected template only to the live viewed Space", async () => {
 			0: "initial",
 			7: "partial",
 		});
+		const input = container.querySelector<HTMLInputElement>('[data-ui="StudioBoardTimeInput"]');
+		if (input === null) throw new Error("Board time input is missing.");
+		const beforeTime = first.getSnapshotFn();
+		await act(async () => {
+			Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!.call(
+				input,
+				"14:25",
+			);
+			input.dispatchEvent(
+				new Event("input", {
+					bubbles: true,
+				}),
+			);
+		});
+		await act(async () =>
+			Effect.runPromise(
+				first.runFx(
+					advanceRuntimeElapsedFx({
+						elapsedMs: 6000,
+					}),
+				),
+			),
+		);
+		expect(input.value).toBe("14:25");
+		await act(async () =>
+			input.dispatchEvent(
+				new FocusEvent("focusout", {
+					bubbles: true,
+				}),
+			),
+		);
+		expect(first.getSnapshotFn()).toEqual({
+			...beforeTime,
+			time: 865,
+		});
+		for (const [phase, time] of [
+			[
+				"dawn",
+				360,
+			],
+			[
+				"noon",
+				720,
+			],
+			[
+				"dusk",
+				1080,
+			],
+			[
+				"midnight",
+				0,
+			],
+		] as const) {
+			await act(async () =>
+				container
+					.querySelector<HTMLButtonElement>(
+						'[data-action="choose studio board time phase"]',
+					)!
+					.click(),
+			);
+			await act(async () => new Promise((resolve) => setTimeout(resolve, 0)));
+			await act(async () =>
+				document
+					.querySelector<HTMLButtonElement>(`[data-action="choose ${phase}"]`)!
+					.click(),
+			);
+			expect(first.getSnapshotFn().time).toBe(time);
+		}
+		expect(input.value).toBe("00:00");
+		await act(async () =>
+			Effect.runPromise(
+				first.runFx(
+					advanceRuntimeElapsedFx({
+						elapsedMs: 6000,
+					}),
+				),
+			),
+		);
+		expect(input.value).toBe("00:02");
+		await act(async () => {
+			Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!.call(
+				input,
+				"12",
+			);
+			input.dispatchEvent(
+				new Event("input", {
+					bubbles: true,
+				}),
+			);
+		});
+		await act(async () =>
+			input.dispatchEvent(
+				new FocusEvent("focusout", {
+					bubbles: true,
+				}),
+			),
+		);
+		expect(first.getSnapshotFn().time).toBe(720);
+		expect(input.value).toBe("12:00");
+		expect(Effect.runSync(SubscriptionRef.get(owner.manualMode))).toBe(true);
+		expect(project.config.start.time).toBe(720);
 	} finally {
 		await act(async () => root.unmount());
 		container.remove();

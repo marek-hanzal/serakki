@@ -16,6 +16,8 @@ import { useCheatsModel } from "~/game-cheat/ui/useCheatsModel";
 import { useRuntimeSelector } from "~/game-presentation/ui/useRuntimeSelector";
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
 import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
+import { setGameTimeFx } from "~/game-cheat/fx/setGameTimeFx";
+import type { GameTimeSchema } from "~/game-time/schema/GameTimeSchema";
 
 export namespace useStudioBoardGameplayControlsController {
 	export interface Props {
@@ -29,6 +31,8 @@ export namespace useStudioBoardGameplayControlsController {
 		readonly selectedMode: StudioBoardModeSchema.Type;
 		readonly templateUid: string;
 		readonly templates: readonly TemplateSchema.Type[];
+		readonly time: GameTimeSchema.Type;
+		readonly changeTimeFn: (time: GameTimeSchema.Type) => void;
 		readonly resetFn: () => void;
 		readonly changeTemplateFn: (templateUid: string) => void;
 		readonly changeModeFn: (mode: StudioBoardModeSchema.Type) => void;
@@ -38,6 +42,7 @@ export namespace useStudioBoardGameplayControlsController {
 
 const readCurrentTemplateUidFn = (runtime: RuntimeSchema.Type) =>
 	runtime.templateUidBySpace[runtime.currentSpace] ?? "";
+const readTimeFn = (runtime: RuntimeSchema.Type) => Math.floor(runtime.time);
 
 /** Admits toolbar commands only to this mounted Board visit; existing owners retain settlement. */
 export const useStudioBoardGameplayControlsController = ({
@@ -97,6 +102,17 @@ export const useStudioBoardGameplayControlsController = ({
 	const manual = useAtomValue(StudioBoardManualModeAtom);
 	const cheats = useCheatsModel(game);
 	const templateUid = useRuntimeSelector(game, readCurrentTemplateUidFn);
+	const time = useRuntimeSelector(game, readTimeFn);
+	const changeTimeFn = useCallback(
+		(next: GameTimeSchema.Type) => {
+			if (canActFn()) cheats.requestControlFn(game.runFx(setGameTimeFx(next)));
+		},
+		[
+			canActFn,
+			cheats.requestControlFn,
+			game,
+		],
+	);
 	let selectedMode: StudioBoardModeSchema.Type;
 	if (manual) selectedMode = "manual";
 	else if (cheats.speedUpGameplay) selectedMode = "speed_up";
@@ -127,6 +143,8 @@ export const useStudioBoardGameplayControlsController = ({
 		showManualTick: manual && owner !== undefined,
 		selectedMode,
 		templateUid,
+		time,
+		changeTimeFn,
 		templates: game.config.templates ?? [],
 		resetFn: () => {
 			if (canActFn() && owner !== undefined)
