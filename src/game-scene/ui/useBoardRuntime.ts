@@ -2,6 +2,7 @@ import { Cause, Deferred, Effect, Exit } from "effect";
 import { useLayoutEffect, useRef } from "react";
 
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
+import { promoteCauseFailuresFn } from "~/application-diagnostics/fn/promoteCauseFailuresFn";
 import type { GameEngine } from "~/playable-game/type/GameEngine";
 import { useGameMenuControl } from "~/game-menu/ui/useGameMenuControl";
 import { usePixiGameRuntime } from "~/game-scene/ui/usePixiGameRuntime";
@@ -50,19 +51,7 @@ export const useBoardRuntime = <Runtime extends BoardRuntime>({
 				closeFx: Effect.sync(() => controller.abort()).pipe(
 					Effect.andThen(Deferred.await(settled)),
 					// Retirement has no expected failure channel; preserve every reason when promoting acquisition errors.
-					Effect.catchCause((cause) =>
-						Effect.failCause(
-							Cause.fromReasons(
-								cause.reasons.map((reason) =>
-									Cause.isFailReason(reason)
-										? Cause.makeDieReason(reason.error).annotate(
-												Cause.reasonAnnotations(reason),
-											)
-										: reason,
-								),
-							),
-						),
-					),
+					Effect.catchCause((cause) => Effect.failCause(promoteCauseFailuresFn(cause))),
 				),
 			}),
 		);

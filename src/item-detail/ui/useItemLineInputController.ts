@@ -16,6 +16,7 @@ export namespace useItemLineInputController {
 		readonly ownerItemId?: IdSchema.Type;
 		readonly lineUid: IdSchema.Type;
 		readonly disabled: boolean;
+		readonly defaultOnly?: boolean;
 	}
 	export interface Output {
 		readonly activateFn: (inputIndex: number, action: "autofill" | "withdraw") => void;
@@ -28,6 +29,7 @@ export const useItemLineInputController = ({
 	ownerItemId,
 	lineUid,
 	disabled,
+	defaultOnly = false,
 }: useItemLineInputController.Props): useItemLineInputController.Output => {
 	const game = useGameEngine();
 	const registry = useContext(RegistryContext);
@@ -68,6 +70,7 @@ export const useItemLineInputController = ({
 		}),
 		[
 			commandAtom,
+			defaultOnly,
 			disabled,
 		],
 	);
@@ -82,7 +85,14 @@ export const useItemLineInputController = ({
 	return {
 		activateFn: (inputIndex, action) => {
 			if (!admission.active || disabled || ownerItemId === undefined) return;
-			if (!intent?.canSubmitFn(ownerItemId)) return;
+			if (
+				!intent?.canSubmitFn({
+					ownerItemId,
+					lineUid,
+					defaultOnly,
+				})
+			)
+				return;
 			if (registry.get(commandAtom).waiting) return;
 			activateFn({
 				ownerItemId,

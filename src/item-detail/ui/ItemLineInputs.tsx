@@ -86,6 +86,7 @@ export const ItemLineInputs = ({
 		ownerItemId,
 		lineUid: line.uid,
 		disabled,
+		defaultOnly: compact,
 	});
 	const inputs = useItemLineInputs({
 		ownerItemId,

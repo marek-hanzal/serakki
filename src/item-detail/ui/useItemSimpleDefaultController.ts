@@ -67,7 +67,14 @@ export const useItemSimpleDefaultController = ({
 		startFn: () => {
 			if (!admission.active || disabled || !ready) return;
 			if (ownerItemId === undefined || lineUid === undefined) return;
-			if (!intent?.canSubmitFn(ownerItemId)) return;
+			if (
+				!intent?.canSubmitFn({
+					ownerItemId,
+					lineUid,
+					defaultOnly: true,
+				})
+			)
+				return;
 			// Atom waiting is authoritative even before React publishes the first click's result.
 			if (registry.get(commandAtom).waiting) return;
 			enqueueFn({

@@ -4,6 +4,7 @@ import { readExactCauseFailureFn } from "~/application-diagnostics/fn/readExactC
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import { createDemoGameFx } from "~/demo-game/fx/createDemoGameFx";
 import type { DemoGame } from "~/demo-game/type/DemoGame";
+import { readItemLinePresentationFx } from "~/item-detail/fx/readItemLinePresentationFx";
 import { websitePlayground } from "~/site-playground/config/websitePlayground";
 
 export namespace useProductionDemoController {
@@ -14,7 +15,7 @@ export namespace useProductionDemoController {
 		readonly session?: DemoGame;
 		readonly ownerItemId?: string;
 		readonly failed: boolean;
-		readonly canSubmitFn: (ownerItemId: string) => boolean;
+		readonly canSubmitFn: (props: readItemLinePresentationFx.Props) => boolean;
 	}
 }
 
@@ -81,7 +82,8 @@ export const useProductionDemoController = ({
 		.getSnapshotFn()
 		.items.find((item) => item.item.uid === binding?.itemUid)?.id;
 	const canSubmitFn = useCallback(
-		(requestedOwnerItemId: string) => {
+		(props: readItemLinePresentationFx.Props) => {
+			const requestedOwnerItemId = props.ownerItemId;
 			if (
 				current === undefined ||
 				current.signal.aborted ||
@@ -92,11 +94,15 @@ export const useProductionDemoController = ({
 			if (game.presentation.isRetiredFn() || game.getFatalErrorFn() !== null) return false;
 			const runtime = game.getSnapshotFn();
 			const owner = runtime.items.find((item) => item.id === requestedOwnerItemId);
-			return (
-				owner?.item.uid === binding?.itemUid &&
-				owner?.location.scope === "board" &&
-				owner.location.space === runtime.currentSpace
-			);
+			if (
+				owner?.item.uid !== binding?.itemUid ||
+				owner?.location.scope !== "board" ||
+				owner.location.space !== runtime.currentSpace
+			)
+				return false;
+			const presentation = game.readFn(readItemLinePresentationFx(props));
+			if (Exit.isFailure(presentation)) throw presentation.cause;
+			return presentation.value;
 		},
 		[
 			current,

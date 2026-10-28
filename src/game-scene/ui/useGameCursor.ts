@@ -2,6 +2,7 @@ import { Cause, Deferred, Effect, Exit } from "effect";
 import { useLayoutEffect, useRef } from "react";
 
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
+import { promoteCauseFailuresFn } from "~/application-diagnostics/fn/promoteCauseFailuresFn";
 import type { GameEngine } from "~/playable-game/type/GameEngine";
 import { createGameCursorFx } from "~/game-scene/fx/createGameCursorFx";
 
@@ -12,10 +13,14 @@ export const useGameCursor = (game: GameEngine) => {
 		const host = hostRef.current;
 		if (host === null) return;
 		const controller = new AbortController();
-		const settled = Deferred.makeUnsafe<void>();
+		const settled = Deferred.makeUnsafe<void, unknown>();
 		const unregisterFn = RendererRuntime.runSync(
 			game.presentation.registerFx(
-				Effect.sync(() => controller.abort()).pipe(Effect.andThen(Deferred.await(settled))),
+				Effect.sync(() => controller.abort()).pipe(
+					Effect.andThen(Deferred.await(settled)),
+					// Retirement has no expected failure channel; keep every acquisition/cleanup reason.
+					Effect.catchCause((cause) => Effect.failCause(promoteCauseFailuresFn(cause))),
+				),
 			),
 		);
 		if (unregisterFn === null) return;
@@ -39,12 +44,19 @@ export const useGameCursor = (game: GameEngine) => {
 				signal: controller.signal,
 			},
 		).then((exit) => {
+			const receipt =
+				controller.signal.aborted &&
+				Exit.isFailure(exit) &&
+				Cause.hasInterruptsOnly(exit.cause)
+					? Exit.void
+					: exit;
 			try {
-				if (Exit.isFailure(exit) && !Cause.hasInterruptsOnly(exit.cause))
-					game.reportCriticalFailureFn("game-presentation", exit.cause);
+				// Keep failed cleanup joinable even after React has removed this exact shell.
+				if (Exit.isFailure(receipt))
+					game.reportCriticalFailureFn("game-presentation", receipt.cause);
+				else unregisterFn();
 			} finally {
-				unregisterFn();
-				RendererRuntime.runSync(Deferred.succeed(settled, undefined));
+				RendererRuntime.runSync(Deferred.done(settled, receipt));
 			}
 		});
 		return () => controller.abort();

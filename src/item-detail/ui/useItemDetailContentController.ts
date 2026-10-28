@@ -1,10 +1,12 @@
+import { Exit } from "effect";
 import { useIsPresent } from "motion/react";
 import { useCallback, useLayoutEffect, useRef, type RefObject } from "react";
 
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import type { ItemDetailControl } from "~/item-detail-frame/type/ItemDetailControl";
 import { useItemDetailControl } from "~/item-detail-frame/ui/useItemDetailControl";
-import type { IdSchema } from "~/game-value/schema/IdSchema";
+import { useGameEngine } from "~/game-presentation/ui/useGameEngine";
+import { readItemLinePresentationFx } from "~/item-detail/fx/readItemLinePresentationFx";
 
 export namespace useItemDetailContentController {
 	export interface Props {
@@ -19,7 +21,7 @@ export namespace useItemDetailContentController {
 		readonly contentRef: RefObject<HTMLDivElement | null>;
 		readonly present: boolean;
 		readonly disabled: boolean;
-		readonly canSubmitFn: (ownerItemId: IdSchema.Type) => boolean;
+		readonly canSubmitFn: (props: readItemLinePresentationFx.Props) => boolean;
 	}
 }
 
@@ -31,17 +33,26 @@ export const useItemDetailContentController = ({
 	generation,
 	presentedTargetRef,
 }: useItemDetailContentController.Props): useItemDetailContentController.Output => {
+	const game = useGameEngine();
 	const present = useIsPresent();
 	const active = present && !disabled;
 	const { isTargetCurrentFn } = useItemDetailControl();
 	const canSubmitFn = useCallback(
-		(ownerItemId: IdSchema.Type) =>
-			active &&
-			target.kind === "runtime" &&
-			target.removal === undefined &&
-			target.itemId === ownerItemId &&
-			isTargetCurrentFn(target, generation),
+		(props: readItemLinePresentationFx.Props) => {
+			if (
+				!active ||
+				target.kind !== "runtime" ||
+				target.removal !== undefined ||
+				target.itemId !== props.ownerItemId ||
+				!isTargetCurrentFn(target, generation)
+			)
+				return false;
+			const presentation = game.readFn(readItemLinePresentationFx(props));
+			if (Exit.isFailure(presentation)) throw presentation.cause;
+			return presentation.value;
+		},
 		[
+			game,
 			active,
 			target,
 			generation,

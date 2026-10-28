@@ -1,11 +1,11 @@
 import { createContext } from "react";
 
-import type { IdSchema } from "~/game-value/schema/IdSchema";
+import type { readItemLinePresentationFx } from "~/item-detail/fx/readItemLinePresentationFx";
 
-/** Admission for the exact retained Detail content; absence admits no gameplay intent. */
+/** Admits new intent from the exact retained Detail and its live Lines; absence is inert. */
 export const ItemDetailIntentContext = createContext<
 	| {
-			readonly canSubmitFn: (ownerItemId: IdSchema.Type) => boolean;
+			readonly canSubmitFn: (props: readItemLinePresentationFx.Props) => boolean;
 	  }
 	| undefined
 >(undefined);

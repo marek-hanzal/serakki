@@ -84,17 +84,22 @@ export const Route = createFileRoute("/desktop/action/load-game/$packageId")({
 		if (Exit.isFailure(completed)) {
 			const failure = readExactCauseFailureFn(completed.cause);
 			if (Option.isSome(failure)) {
-				if (deps.newGame && failure.value instanceof GameSaveBootstrapError) {
-					// Confirmed new-game intent may discard this verified save failure,
-					// but package/bootstrap failures never authorize deleting player data.
+				if (
+					deps.newGame &&
+					failure.value instanceof GameSaveBootstrapError &&
+					failure.value.saveKey.packageId === params.packageId
+				) {
+					// New Game consent belongs to this package and verified save, not a sticky predecessor.
 					const cleanup = await context.rendererRuntime.runPromiseExit(
-						GameEngineResourceFx.pipe(
-							Effect.flatMap((service) =>
-								service.recoverFailedSaveFx({
-									packageId: params.packageId,
-								}),
-							),
-						),
+						Effect.gen(function* () {
+							const service = yield* GameEngineResourceFx;
+							const failed = yield* service.failedBootstrapFx;
+							if (failed?.packageId !== params.packageId)
+								return yield* Effect.failCause(completed.cause);
+							yield* service.recoverFailedSaveFx({
+								packageId: params.packageId,
+							});
+						}),
 					);
 					if (Exit.isFailure(cleanup)) {
 						const failure = readExactCauseFailureFn(cleanup.cause);

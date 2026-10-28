@@ -17,6 +17,7 @@ import type { ItemDetailControl } from "~/item-detail-frame/type/ItemDetailContr
 import { GameAudioContext } from "~/game-audio/context/GameAudioContext";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import { createGameEngineResourceFx } from "~/playable-game/fx/createGameEngineResourceFx";
+import { resolveLineShowFn } from "~/production-line/fn/resolveLineShowFn";
 import { resolveLineEnableFn } from "~/production-line/fn/resolveLineEnableFn";
 import { lineRulesFx } from "~/production-line/fx/lineRulesFx";
 import { createTestGameSession } from "~test/support/createTestGameSession";
@@ -58,7 +59,13 @@ const queryFn = (itemUid: string, distance = "any") => ({
 	},
 	distance,
 });
-export const setup = async () => {
+export const setup = async ({
+	blocker = "disable",
+	ui = "default",
+}: {
+	readonly blocker?: "disable" | "hide";
+	readonly ui?: "default" | "simple";
+} = {}) => {
 	const config = prepareGameConfigFn(
 		GameConfigSchema.parse({
 			cursors: {},
@@ -126,7 +133,7 @@ export const setup = async () => {
 			items: {
 				owner: {
 					...itemFn("owner"),
-					ui: "default",
+					ui,
 					maxQueueSize: 5,
 					lines: [
 						{
@@ -146,7 +153,7 @@ export const setup = async () => {
 							],
 							rules: [
 								{
-									type: "disable",
+									type: blocker,
 									when: [
 										{
 											type: "exists",
@@ -156,6 +163,17 @@ export const setup = async () => {
 								},
 							],
 						},
+						...(ui === "simple"
+							? [
+									{
+										uid: "alternate",
+										title: "Alternate",
+										runtimeMs: 1000,
+										input: [],
+										rules: [],
+									},
+								]
+							: []),
 					],
 				},
 				ore: itemFn("ore"),
@@ -259,7 +277,7 @@ export const setup = async () => {
 			);
 		});
 	};
-	const disableFn = () => {
+	const activateRuleFn = () => {
 		Effect.runSync(
 			game.runFx(
 				modifyRuntimeFx((runtime) =>
@@ -303,7 +321,13 @@ export const setup = async () => {
 				line,
 				rules: rules.value,
 			}),
-		).toBe(false);
+		).toBe(blocker !== "disable");
+		expect(
+			resolveLineShowFn({
+				line,
+				rules: rules.value,
+			}),
+		).toBe(blocker !== "hide");
 		return runtime;
 	};
 	const buttonFn = (selector: string) => {
@@ -319,7 +343,7 @@ export const setup = async () => {
 		ownerId,
 		oreId,
 		renderFn,
-		disableFn,
+		activateRuleFn,
 		buttonFn,
 	};
 };

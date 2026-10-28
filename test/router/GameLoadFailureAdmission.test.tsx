@@ -143,7 +143,7 @@ it.each([
 	false,
 	true,
 ])(
-	"retires a replaced package's Link while preserving the current exact exit target (save=%s)",
+	"retires a replaced package's Link and preserves exact recovery after confirmed New Game (save=%s)",
 	async (saveFailure) => {
 		const f = await mountFailureFn(saveFailure);
 		const originalFailure = f.router.state.matches.at(-1)?.error;
@@ -192,6 +192,9 @@ it.each([
 				params: {
 					packageId: "replacement",
 				},
+				search: {
+					newGame: true,
+				},
 			});
 			await vi.advanceTimersByTimeAsync(0);
 			await vi.advanceTimersByTimeAsync(2500);
@@ -202,6 +205,7 @@ it.each([
 			packageId: "replacement",
 		});
 		expect(createGameFxMock).toHaveBeenCalledOnce();
+		expect(clearSaveMock).not.toHaveBeenCalled();
 		const navigating = vi.spyOn(f.router, "navigate");
 		await replayClickFn(f.clickFn);
 		expect(navigating).not.toHaveBeenCalled();

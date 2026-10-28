@@ -24,20 +24,24 @@ export const acquireGameEntryFx = Effect.fn("acquireGameEntryFx")(
 				}),
 			);
 			const resource = yield* acquireFx.pipe(
-				Effect.catchCause((cause) => {
-					const failure = readExactCauseFailureFn(cause);
-					if (
-						!newGame ||
-						Option.isNone(failure) ||
-						!(failure.value instanceof GameSaveBootstrapError)
-					)
-						return Effect.failCause(cause);
-					return service
-						.recoverFailedSaveFx({
+				Effect.catchCause((cause) =>
+					Effect.gen(function* () {
+						const failure = readExactCauseFailureFn(cause);
+						if (
+							!newGame ||
+							Option.isNone(failure) ||
+							!(failure.value instanceof GameSaveBootstrapError) ||
+							failure.value.saveKey.packageId !== packageId
+						)
+							return yield* Effect.failCause(cause);
+						const failed = yield* service.failedBootstrapFx;
+						if (failed?.packageId !== packageId) return yield* Effect.failCause(cause);
+						yield* service.recoverFailedSaveFx({
 							packageId,
-						})
-						.pipe(Effect.andThen(acquireFx));
-				}),
+						});
+						return yield* acquireFx;
+					}),
+				),
 			);
 			if (!newGame) return resource;
 			yield* service.resetFx({

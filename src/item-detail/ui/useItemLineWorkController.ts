@@ -20,6 +20,7 @@ export namespace useItemLineWorkController {
 		readonly lineUid: IdSchema.Type;
 		readonly jobId?: IdSchema.Type;
 		readonly disabled: boolean;
+		readonly defaultOnly?: boolean;
 	}
 	export interface Output {
 		readonly pending: boolean;
@@ -47,6 +48,7 @@ export const useItemLineWorkController = ({
 	lineUid,
 	jobId,
 	disabled,
+	defaultOnly = false,
 }: useItemLineWorkController.Props): useItemLineWorkController.Output => {
 	const game = useGameEngine();
 	const registry = useContext(RegistryContext);
@@ -118,6 +120,7 @@ export const useItemLineWorkController = ({
 		}),
 		[
 			commandAtom,
+			defaultOnly,
 			jobId,
 			disabled,
 		],
@@ -135,7 +138,14 @@ export const useItemLineWorkController = ({
 	const cancelJobDisabled = unavailable || !state.present;
 	const clearQueueFn = (one: boolean) => {
 		if (!admission.active || disabled || ownerItemId === undefined) return;
-		if (!intent?.canSubmitFn(ownerItemId)) return;
+		if (
+			!intent?.canSubmitFn({
+				ownerItemId,
+				lineUid,
+				defaultOnly,
+			})
+		)
+			return;
 		if (registry.get(commandAtom).waiting) return;
 		const current = selectorFn(game.getSnapshotFn());
 		if (!current.controllable || current.lastRequestId === undefined) return;
@@ -161,7 +171,14 @@ export const useItemLineWorkController = ({
 		cancelJobFn: () => {
 			if (!admission.active || disabled || ownerItemId === undefined || jobId === undefined)
 				return;
-			if (!intent?.canSubmitFn(ownerItemId)) return;
+			if (
+				!intent?.canSubmitFn({
+					ownerItemId,
+					lineUid,
+					defaultOnly,
+				})
+			)
+				return;
 			if (registry.get(commandAtom).waiting) return;
 			const current = selectorFn(game.getSnapshotFn());
 			if (!current.controllable || !current.present) return;

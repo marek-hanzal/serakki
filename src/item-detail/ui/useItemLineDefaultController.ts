@@ -112,7 +112,13 @@ export const useItemLineDefaultController = ({
 		disabled: unavailable,
 		toggleFn: () => {
 			if (!admission.active || disabled || ownerItemId === undefined) return;
-			if (!intent?.canSubmitFn(ownerItemId)) return;
+			if (
+				!intent?.canSubmitFn({
+					ownerItemId,
+					lineUid,
+				})
+			)
+				return;
 			if (registry.get(commandAtom).waiting) return;
 			const current = selectorFn(game.getSnapshotFn());
 			if (!current.controllable) return;

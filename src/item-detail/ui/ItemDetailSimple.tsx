@@ -108,6 +108,7 @@ const ItemSimpleQueueCancel = ({
 		ownerItemId,
 		lineUid,
 		disabled,
+		defaultOnly: true,
 	});
 	return (
 		<AnimatePresence>
