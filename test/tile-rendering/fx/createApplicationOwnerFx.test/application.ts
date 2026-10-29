@@ -17,6 +17,12 @@ export const createPixiMockFn = (state: ApplicationState) => {
 	class Application {
 		readonly canvas = document.createElement("canvas");
 		readonly renderer = {
+			gl: {
+				getExtension: () => ({}),
+			},
+			context: {
+				webGLVersion: 2,
+			},
 			events: {
 				mapPositionToPoint: vi.fn(),
 			},

@@ -21,6 +21,16 @@ are not installed. These repairs stay local to the packager's dependency tree.
 The small `global-agent` patch retains native Node HTTPS TLS options while its
 upstream 4.1.3 guard only recognizes `secureEndpoint`.
 
+The Pixi 8.22 patch gives each WebGPU batch adaptor and each renderer’s Graphics
+context system its own texture bind-group cache, evicts groups when their resources are destroyed, and releases remaining
+groups with that renderer. Ordinary texture unload keeps its normal rebind path.
+The filter system also releases its global bind group before pooled textures are
+pruned and returns its borrowed batched uniform binding after each encoded draw.
+Keep the ESM/CJS outputs and affected declarations together on upgrade;
+native Board close/reopen must remain quiet with another renderer still alive.
+Standalone non-batchable Graphics use the same renderer-owned lifetime; verify both
+Graphics callers, ordinary texture unload, terminal replacement and sibling renderers.
+
 `mise install` runs `argc install` through its postinstall hook. That command
 installs the exact JavaScript dependencies and the pinned Terraform provider
 binaries on macOS arm64/amd64 and Linux amd64. Other hosts install JavaScript

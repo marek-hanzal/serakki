@@ -1,3 +1,4 @@
+import type { BodyShadowSchema } from "~/lighting/schema/BodyShadowSchema";
 import type { Light } from "~/lighting/type/Light";
 
 /** Resolved presentation values; receiver-specific ambient shares one clock and brightness limit. */
@@ -5,4 +6,6 @@ export interface AtmosphereLighting {
 	readonly board: Light;
 	readonly items: Light;
 	readonly maxBrightness: number;
+	readonly bodies: readonly BodyShadowSchema.Type[];
+	readonly shadowCapacity: number;
 }

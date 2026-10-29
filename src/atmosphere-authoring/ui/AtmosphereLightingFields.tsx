@@ -1,3 +1,4 @@
+import { StudioBooleanToggleGroup } from "~/studio-control/ui/StudioBooleanToggleGroup";
 import { AtmosphereCycleTimingFields } from "~/atmosphere-authoring/ui/AtmosphereCycleTimingFields";
 import { match, P } from "ts-pattern";
 import { CloudOff } from "lucide-react";
@@ -31,7 +32,9 @@ const ambientSections = [
 const LightingFrameFields = ({
 	value,
 	onChangeFn,
+	moving = false,
 }: {
+	readonly moving?: boolean;
 	readonly value: AtmosphereLightingFrameSchema.Type;
 	readonly onChangeFn: (frame: AtmosphereLightingFrameSchema.Type) => void;
 }) => (
@@ -90,6 +93,77 @@ const LightingFrameFields = ({
 				</StudioFormSection>
 			);
 		})}
+		<StudioFormSection
+			title="Sun / Moon shadows"
+			variant="secondary"
+			description="Global shadows combine with nearby Item shadows. In Day/Night mode, the Sun and Moon move across an arc and crossfade during dawn and dusk. Competing light fades local shadows; global shadows remain. With this off, there is no global shadow for this phase."
+		>
+			<StudioBooleanToggleGroup
+				options={[
+					{
+						value: "global shadow",
+						label: "Cast global shadows",
+						description:
+							"Adds the Sun, Moon or fixed directional shadow alongside local Item shadows.",
+						selected: value.body !== undefined,
+						onChangeFn: (enabled) =>
+							onChangeFn({
+								...value,
+								body: enabled
+									? {
+											angle: 270,
+											strength: 0.28,
+										}
+									: undefined,
+							}),
+					},
+				]}
+			/>
+			{value.body === undefined ? null : (
+				<div className="grid grid-cols-2 gap-4">
+					<StudioNumberControl
+						label={moving ? "Arc center (degrees)" : "Shadow direction (degrees)"}
+						description={
+							moving
+								? "The middle of the shadow’s 120-degree arc. 270 points up: the shadow travels from about ten o’clock through twelve to two, holding at noon or midnight. Timing sets when the journey happens."
+								: "The direction shadows point on the Board: 0 right, 90 down, 180 left, 270 up."
+						}
+						min={0}
+						max={360}
+						step={1}
+						value={value.body.angle}
+						onChangeFn={(angle) => {
+							if (value.body)
+								onChangeFn({
+									...value,
+									body: {
+										...value.body,
+										angle,
+									},
+								});
+						}}
+					/>
+					<StudioNumberControl
+						label="Shadow strength"
+						description="How dark this global shadow becomes. Sun and Moon fade between each other at dawn and dusk; local Item shadows can remain visible alongside them."
+						min={0}
+						max={1}
+						step={0.01}
+						value={value.body.strength}
+						onChangeFn={(strength) => {
+							if (value.body)
+								onChangeFn({
+									...value,
+									body: {
+										...value.body,
+										strength,
+									},
+								});
+						}}
+					/>
+				</div>
+			)}
+		</StudioFormSection>
 	</div>
 );
 
@@ -135,15 +209,18 @@ export const AtmosphereLightingFields = ({
 				.with("off", () => ({
 					type: "off" as const,
 					maxBrightness: value.maxBrightness,
+					shadowCapacity: value.shadowCapacity,
 				}))
 				.with("fixed", () => ({
 					type: "fixed" as const,
 					maxBrightness: value.maxBrightness,
+					shadowCapacity: value.shadowCapacity,
 					frame,
 				}))
 				.with("cycle", () => ({
 					...preset,
 					maxBrightness: value.maxBrightness,
+					shadowCapacity: value.shadowCapacity,
 					day: frame,
 				}))
 				.exhaustive(),
@@ -188,6 +265,20 @@ export const AtmosphereLightingFields = ({
 						onChangeFn({
 							...value,
 							maxBrightness,
+						})
+					}
+				/>
+				<StudioNumberControl
+					label="Shadow capacity"
+					description="How much competing light is needed to fill local shadows. Raise this to keep shadows visible under more ambient or overlapping lamps. Lower it for earlier takeover by the Sun or Moon. It never changes brightness or artwork tint."
+					value={value.shadowCapacity}
+					min={0.05}
+					max={64}
+					step={0.05}
+					onChangeFn={(shadowCapacity) =>
+						onChangeFn({
+							...value,
+							shadowCapacity,
 						})
 					}
 				/>
@@ -242,6 +333,7 @@ export const AtmosphereLightingFields = ({
 					({ section: phase, value: cycle }) => (
 						<StudioFormCard>
 							<LightingFrameFields
+								moving
 								value={cycle[phase]}
 								onChangeFn={(frame) =>
 									onChangeFn({

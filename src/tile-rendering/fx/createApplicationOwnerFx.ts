@@ -2,6 +2,7 @@ import { Effect, Exit, Scope } from "effect";
 import { Application, Ticker } from "pixi.js";
 
 import type { PixiApplicationOwner } from "~/tile-rendering/service/PixiApplicationOwner";
+import { readGraphicsBackendFx } from "~/tile-rendering/fx/readGraphicsBackendFx";
 import { createDemandFrameLoopFx } from "~/tile-rendering/fx/createDemandFrameLoopFx";
 import { readCanvasPointFx } from "~/tile-rendering/fx/readCanvasPointFx";
 
@@ -44,6 +45,9 @@ export const createApplicationOwnerFx = Effect.fn("createApplicationOwnerFx")(fu
 	return yield* Effect.gen(function* () {
 		const context = yield* Effect.context<never>();
 		const runSyncFn = Effect.runSyncWith(context);
+		const backend = yield* readGraphicsBackendFx();
+		if (backend === undefined)
+			return yield* Effect.fail(new Error("Graphics support is unavailable."));
 		const app = yield* Effect.acquireRelease(
 			Effect.sync(() => {
 				// Own Pixi's process scheduler policy before init can add listeners.
@@ -83,9 +87,9 @@ export const createApplicationOwnerFx = Effect.fn("createApplicationOwnerFx")(fu
 					height: Math.max(1, host.clientHeight),
 					powerPreference: "high-performance",
 					preference: [
-						"webgl",
-						"webgpu",
+						backend,
 					],
+					preferWebGLVersion: 2,
 					resolution: Math.min(maximumResolution, window.devicePixelRatio || 1),
 					sharedTicker: false,
 					width: Math.max(1, host.clientWidth),
@@ -99,6 +103,16 @@ export const createApplicationOwnerFx = Effect.fn("createApplicationOwnerFx")(fu
 			),
 			Effect.uninterruptible,
 		);
+		if (
+			(backend === "webgl" &&
+				(!("gl" in app.renderer) ||
+					app.renderer.context.webGLVersion !== 2 ||
+					!app.renderer.gl.getExtension("EXT_color_buffer_float"))) ||
+			(backend === "webgpu" && !("gpu" in app.renderer))
+		)
+			return yield* Effect.fail(
+				new Error("The selected graphics backend cannot render the Board lighting."),
+			);
 		app.ticker.stop();
 		Ticker.system.autoStart = false;
 		Ticker.system.stop();

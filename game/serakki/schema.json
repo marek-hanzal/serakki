@@ -377,11 +377,18 @@
 							"minimum": 0,
 							"maximum": 1,
 							"description": "Maximum combined brightness of ambient and Item lights. 1 is full white; lower values preserve a darker scene when lights overlap."
+						},
+						"shadowCapacity": {
+							"type": "number",
+							"minimum": 0.05,
+							"maximum": 64,
+							"description": "Competing light needed to suppress local shadows. Higher values retain shadows under more ambient or overlapping lights. This never changes brightness or Item tint."
 						}
 					},
 					"required": [
 						"type",
-						"maxBrightness"
+						"maxBrightness",
+						"shadowCapacity"
 					],
 					"additionalProperties": false
 				},
@@ -398,6 +405,12 @@
 							"maximum": 1,
 							"description": "Maximum combined brightness of ambient and Item lights. 1 is full white; lower values preserve a darker scene when lights overlap."
 						},
+						"shadowCapacity": {
+							"type": "number",
+							"minimum": 0.05,
+							"maximum": 64,
+							"description": "Competing light needed to suppress local shadows. Higher values retain shadows under more ambient or overlapping lights. This never changes brightness or Item tint."
+						},
 						"frame": {
 							"$ref": "urn:serakki:schema:project#/$defs/AtmosphereLightingFrameSchema"
 						}
@@ -405,6 +418,7 @@
 					"required": [
 						"type",
 						"maxBrightness",
+						"shadowCapacity",
 						"frame"
 					],
 					"additionalProperties": false
@@ -422,6 +436,12 @@
 							"maximum": 1,
 							"description": "Maximum combined brightness of ambient and Item lights. 1 is full white; lower values preserve a darker scene when lights overlap."
 						},
+						"shadowCapacity": {
+							"type": "number",
+							"minimum": 0.05,
+							"maximum": 64,
+							"description": "Competing light needed to suppress local shadows. Higher values retain shadows under more ambient or overlapping lights. This never changes brightness or Item tint."
+						},
 						"timing": {
 							"$ref": "urn:serakki:schema:project#/$defs/AtmosphereCycleTimingSchema"
 						},
@@ -435,6 +455,7 @@
 					"required": [
 						"type",
 						"maxBrightness",
+						"shadowCapacity",
 						"timing",
 						"day",
 						"night"
@@ -446,6 +467,10 @@
 		"AtmosphereLightingFrameSchema": {
 			"type": "object",
 			"properties": {
+				"body": {
+					"description": "Optional Sun, Moon or fixed directional shadow that takes over when competing light fills local shadows.",
+					"$ref": "urn:serakki:schema:project#/$defs/BodyShadowSchema"
+				},
 				"board": {
 					"$ref": "urn:serakki:schema:project#/$defs/AtmosphereAmbientSchema"
 				},
@@ -456,6 +481,28 @@
 			"required": [
 				"board",
 				"items"
+			],
+			"additionalProperties": false
+		},
+		"BodyShadowSchema": {
+			"type": "object",
+			"properties": {
+				"angle": {
+					"type": "number",
+					"minimum": 0,
+					"maximum": 360,
+					"description": "Fixed shadow direction, or center of the 120-degree moving arc in Day/Night mode: 0 right, 90 down, 180 left, 270 up."
+				},
+				"strength": {
+					"type": "number",
+					"minimum": 0,
+					"maximum": 1,
+					"description": "Shadow opacity. Day/Night mode blends Sun and Moon during dawn/dusk. Global shadows combine with local shadows; 0 hides this body."
+				}
+			},
+			"required": [
+				"angle",
+				"strength"
 			],
 			"additionalProperties": false
 		},
@@ -1215,6 +1262,14 @@
 					"minimum": 0,
 					"maximum": 1
 				},
+				"selfTint": {
+					"description": "Color and boost applied to this light source’s own artwork.",
+					"$ref": "urn:serakki:schema:project#/$defs/LightTintSchema"
+				},
+				"itemTint": {
+					"description": "Color and boost this source adds to nearby Item artwork, fading with distance.",
+					"$ref": "urn:serakki:schema:project#/$defs/LightTintSchema"
+				},
 				"radius": {
 					"type": "number",
 					"exclusiveMinimum": 0,
@@ -1224,7 +1279,28 @@
 			"required": [
 				"color",
 				"intensity",
+				"selfTint",
+				"itemTint",
 				"radius"
+			],
+			"additionalProperties": false
+		},
+		"LightTintSchema": {
+			"type": "object",
+			"properties": {
+				"color": {
+					"$ref": "urn:serakki:schema:project#/$defs/AtmosphereColorSchema"
+				},
+				"strength": {
+					"type": "number",
+					"minimum": 0,
+					"maximum": 4,
+					"description": "0 adds no light to the artwork; 1 matches the source strength. Values above 1 boost its colors without increasing shadow fill."
+				}
+			},
+			"required": [
+				"color",
+				"strength"
 			],
 			"additionalProperties": false
 		},

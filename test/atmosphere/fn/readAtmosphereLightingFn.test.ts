@@ -7,6 +7,10 @@ it("retimes independent ground and Item light across custom dawn and midnight", 
 	const reference = {
 		...DefaultAtmosphereLighting,
 		day: {
+			body: {
+				angle: 270,
+				strength: 0.28,
+			},
 			board: {
 				color: "#FFFFFF",
 				intensity: 0.8,
@@ -17,6 +21,10 @@ it("retimes independent ground and Item light across custom dawn and midnight", 
 			},
 		},
 		night: {
+			body: {
+				angle: 270,
+				strength: 0.18,
+			},
 			board: {
 				color: "#334477",
 				intensity: 0.3,

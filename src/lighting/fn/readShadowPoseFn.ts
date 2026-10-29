@@ -26,6 +26,5 @@ export const readShadowPoseFn = ({
 		x: originX + directionX * displacement,
 		y: originY + directionY * displacement,
 		alpha: 0.3 + 0.7 * proximity,
-		softness: 1 - proximity,
 	};
 };

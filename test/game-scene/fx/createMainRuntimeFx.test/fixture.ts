@@ -154,6 +154,7 @@ vi.mock("~/game-scene/fx/createBoardLightingFx", () => ({
 					intensity: 0.5,
 				},
 				maxBrightness: 0.9,
+				shadowCapacity: 1,
 			}),
 			refreshFx: Effect.void,
 			setTimeFx: () => Effect.void,
@@ -292,6 +293,7 @@ const game = {
 					lighting: {
 						type: "off",
 						maxBrightness: 0.9,
+						shadowCapacity: 1,
 					},
 					uid: "atmosphere:default",
 					title: "Default",

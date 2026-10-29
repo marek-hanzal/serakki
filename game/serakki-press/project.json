@@ -50176,7 +50176,15 @@
 					"source": {
 						"color": "#FFC16E",
 						"intensity": 0.65,
-						"radius": 4
+						"radius": 4,
+						"selfTint": {
+							"color": "#FFC16E",
+							"strength": 1.4
+						},
+						"itemTint": {
+							"color": "#FFC16E",
+							"strength": 1.6
+						}
 					}
 				},
 				"uid": "nswcli4s6zkosqnel2pb842e",
@@ -63939,7 +63947,15 @@
 					"source": {
 						"color": "#FFD48A",
 						"intensity": 0.85,
-						"radius": 6
+						"radius": 6,
+						"selfTint": {
+							"color": "#FFD48A",
+							"strength": 1.4
+						},
+						"itemTint": {
+							"color": "#FFD48A",
+							"strength": 1.6
+						}
 					}
 				},
 				"uid": "tp2czz8817ofrev1taxyho6f",
@@ -73387,7 +73403,15 @@
 					"source": {
 						"color": "#FFD48A",
 						"intensity": 0.85,
-						"radius": 6
+						"radius": 6,
+						"selfTint": {
+							"color": "#FFD48A",
+							"strength": 1.4
+						},
+						"itemTint": {
+							"color": "#FFD48A",
+							"strength": 1.6
+						}
 					}
 				},
 				"uid": "wts7lwt9v9bjyghnnc2jdgxk",
@@ -76637,7 +76661,15 @@
 					"source": {
 						"color": "#FFF0C8",
 						"intensity": 0.7,
-						"radius": 5
+						"radius": 5,
+						"selfTint": {
+							"color": "#FFF0C8",
+							"strength": 1.4
+						},
+						"itemTint": {
+							"color": "#FFF0C8",
+							"strength": 1.6
+						}
 					}
 				},
 				"uid": "ya63qhksbrj71vsq2u8i0rmz",
@@ -82782,6 +82814,7 @@
 				"lighting": {
 					"type": "cycle",
 					"maxBrightness": 0.9,
+					"shadowCapacity": 1,
 					"timing": {
 						"midnight": {
 							"time": 0,
@@ -82808,6 +82841,10 @@
 						"items": {
 							"color": "#FFF4FA",
 							"intensity": 0.65
+						},
+						"body": {
+							"angle": 270,
+							"strength": 0.28
 						}
 					},
 					"night": {
@@ -82818,6 +82855,10 @@
 						"items": {
 							"color": "#7674A8",
 							"intensity": 0.12
+						},
+						"body": {
+							"angle": 270,
+							"strength": 0.18
 						}
 					}
 				}

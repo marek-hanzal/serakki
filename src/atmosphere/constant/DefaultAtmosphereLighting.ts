@@ -4,6 +4,7 @@ import type { AtmosphereLightingSchema } from "~/atmosphere/schema/AtmosphereLig
 export const DefaultAtmosphereLighting = {
 	type: "cycle",
 	maxBrightness: 0.9,
+	shadowCapacity: 1,
 	timing: {
 		midnight: {
 			time: 0,
@@ -23,6 +24,10 @@ export const DefaultAtmosphereLighting = {
 		},
 	},
 	day: {
+		body: {
+			angle: 270,
+			strength: 0.28,
+		},
 		board: {
 			color: "#FFF4FA",
 			intensity: 0.65,
@@ -33,6 +38,10 @@ export const DefaultAtmosphereLighting = {
 		},
 	},
 	night: {
+		body: {
+			angle: 270,
+			strength: 0.18,
+		},
 		board: {
 			color: "#7674A8",
 			intensity: 0.12,

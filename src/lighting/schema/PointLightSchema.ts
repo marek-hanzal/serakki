@@ -1,3 +1,4 @@
+import { LightTintSchema } from "~/lighting/schema/LightTintSchema";
 import { z } from "zod";
 import { AtmosphereColorSchema } from "~/atmosphere/schema/AtmosphereColorSchema";
 
@@ -6,6 +7,12 @@ export const PointLightSchema = z
 	.object({
 		color: AtmosphereColorSchema,
 		intensity: z.number().min(0).max(1),
+		selfTint: LightTintSchema.describe(
+			"Color and boost applied to this light source’s own artwork.",
+		),
+		itemTint: LightTintSchema.describe(
+			"Color and boost this source adds to nearby Item artwork, fading with distance.",
+		),
 		radius: z.number().positive().max(128),
 	})
 	.strict()

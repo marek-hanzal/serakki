@@ -1,3 +1,4 @@
+import { Effect } from "effect";
 import { Container, Graphics, Sprite, Text, Texture, UniformGroup } from "pixi.js";
 
 import type { TileActorItem } from "~/tile-presentation/type/TileActorItem";
@@ -50,6 +51,14 @@ export const createDragActor = (actorItem: TileActorItem): PixiTileActor => {
 	lifecycleLayer.addChild(hoverLayer);
 	container.addChild(lifecycleLayer);
 	const visual = {
+		primaryLighting: {
+			updateFx: () => Effect.void,
+			closeFx: Effect.void,
+		},
+		compositeLighting: {
+			updateFx: () => Effect.void,
+			closeFx: Effect.void,
+		},
 		composite: new Sprite(Texture.EMPTY),
 		compositeShadow: new Sprite(Texture.EMPTY),
 		compositeOcclusion: new Sprite(Texture.EMPTY),

@@ -13,9 +13,12 @@ import {
 	Texture,
 	UniformGroup,
 } from "pixi.js";
+import type { IdSchema } from "~/game-value/schema/IdSchema";
 import type { Light } from "~/lighting/type/Light";
 import type { PointLight } from "~/lighting/type/PointLight";
 import type { ShadowOffsetSchema } from "~/lighting/schema/ShadowOffsetSchema";
+import type { BodyShadowSchema } from "~/lighting/schema/BodyShadowSchema";
+import { readShadowFillFn } from "~/lighting/fn/readShadowFillFn";
 import { readShadowPoseFn } from "~/lighting/fn/readShadowPoseFn";
 import type { PixiApplicationOwner } from "~/tile-rendering/service/PixiApplicationOwner";
 
@@ -23,7 +26,7 @@ export namespace createLightFieldFx {
 	/** One ready physical image; the key is its retained visual slot and ownerId excludes its own light. */
 	export interface Caster {
 		readonly key: object;
-		readonly ownerId: string;
+		readonly ownerId: IdSchema.Type;
 		readonly x: number;
 		readonly y: number;
 		readonly size: number;
@@ -59,6 +62,8 @@ export namespace createLightFieldFx {
 		readonly casters: readonly Caster[];
 		readonly ambient: Light;
 		readonly maxBrightness: number;
+		readonly shadowCapacity: number;
+		readonly bodies: readonly BodyShadowSchema.Type[];
 	}
 	export interface Owner {
 		readonly container: Container;
@@ -114,20 +119,26 @@ in vec2 vPosition;
 out vec4 finalColor;
 uniform vec4 uSource;
 uniform vec4 uSourceColor;
+uniform vec4 uViewport;
+uniform sampler2D uMask;
 void main() {
   float fraction = clamp(1.0 - length(vPosition - uSource.xy) / uSource.z, 0.0, 1.0);
   float falloff = fraction * fraction * (3.0 - 2.0 * fraction);
-  finalColor = vec4(uSourceColor.rgb * uSource.w * falloff, 1.0);
+  float shadow = clamp(texture(uMask, clamp(vPosition / uViewport.xy, vec2(0.0), vec2(1.0))).r, 0.0, 1.0);
+  finalColor = vec4(uSourceColor.rgb * uSource.w * falloff * (1.0 - 0.8 * shadow), 1.0);
 }
 `;
 const accumulationWgsl = `${wgslVertex}
-struct FieldUniforms { uSource: vec4<f32>, uSourceColor: vec4<f32>, };
+struct FieldUniforms { uSource: vec4<f32>, uSourceColor: vec4<f32>, uViewport: vec4<f32>, };
 @group(2) @binding(0) var<uniform> fieldUniforms: FieldUniforms;
+@group(2) @binding(1) var uMask: texture_2d<f32>;
+@group(2) @binding(2) var uSampler: sampler;
 @fragment
 fn mainFragment(@location(0) pixel: vec2<f32>, @location(1) color: vec4<f32>) -> @location(0) vec4<f32> {
   let fraction = clamp(1.0 - length(pixel - fieldUniforms.uSource.xy) / fieldUniforms.uSource.z, 0.0, 1.0);
   let falloff = fraction * fraction * (3.0 - 2.0 * fraction);
-  return vec4<f32>(fieldUniforms.uSourceColor.rgb * fieldUniforms.uSource.w * falloff, 1.0);
+  let shadow = clamp(textureSample(uMask, uSampler, clamp(pixel / fieldUniforms.uViewport.xy, vec2<f32>(0.0), vec2<f32>(1.0))).r, 0.0, 1.0);
+  return vec4<f32>(fieldUniforms.uSourceColor.rgb * fieldUniforms.uSource.w * falloff * (1.0 - 0.8 * shadow), 1.0);
 }
 `;
 const displayFragment = `
@@ -138,12 +149,13 @@ out vec4 finalColor;
 uniform vec4 uDisplay;
 uniform vec4 uAmbient;
 uniform sampler2D uLight;
-uniform sampler2D uMask;
+uniform sampler2D uGlobalMask;
 void main() {
   vec2 uv = clamp(vPosition / uDisplay.xy, vec2(0.0), vec2(1.0));
   vec3 light = texture(uLight, uv).rgb;
-  float ambientPeak = max(uAmbient.r, max(uAmbient.g, uAmbient.b));
-  vec3 ambient = uAmbient.rgb * (ambientPeak > uDisplay.z ? uDisplay.z / ambientPeak : 1.0);
+  vec3 ambient = uAmbient.rgb;
+  float ambientPeak = max(ambient.r, max(ambient.g, ambient.b));
+  ambient *= ambientPeak > uDisplay.z ? uDisplay.z / ambientPeak : 1.0;
   float budget = max(0.0, uDisplay.z - max(ambient.r, max(ambient.g, ambient.b)));
   float peak = max(light.r, max(light.g, light.b));
   float knee = budget * 0.7;
@@ -151,22 +163,21 @@ void main() {
   float gain = 0.0;
   if (budget > 0.0) gain = peak <= knee ? 1.0 : (knee + shoulder * (peak - knee) / (shoulder + peak - knee)) / peak;
   float checker = mix(1.0, 0.9, mod(floor(vCell.x) + floor(vCell.y), 2.0));
-  float shadow = clamp(texture(uMask, uv).r, 0.0, 1.0);
-  finalColor = vec4((ambient + light * gain) * checker * (1.0 - uDisplay.w * shadow), 1.0) * vColor;
+  finalColor = vec4(pow((ambient + light * gain) * checker * (1.0 - texture(uGlobalMask,uv).r), vec3(1.0 / 2.2)), 1.0) * vColor;
 }
 `;
 const displayWgsl = `${wgslVertex}
 struct DisplayUniforms { uDisplay: vec4<f32>, uAmbient: vec4<f32>, };
 @group(2) @binding(0) var<uniform> displayUniforms: DisplayUniforms;
 @group(2) @binding(1) var uLight: texture_2d<f32>;
-@group(2) @binding(2) var uMask: texture_2d<f32>;
-@group(2) @binding(3) var uSampler: sampler;
+@group(2) @binding(2) var uSampler: sampler;
+@group(2) @binding(3) var uGlobalMask: texture_2d<f32>;
 @fragment
 fn mainFragment(@location(0) pixel: vec2<f32>, @location(1) color: vec4<f32>, @location(2) cell: vec2<f32>) -> @location(0) vec4<f32> {
   let uv = clamp(pixel / displayUniforms.uDisplay.xy, vec2<f32>(0.0), vec2<f32>(1.0));
   let light = textureSample(uLight, uSampler, uv).rgb;
-  let ambientPeak = max(displayUniforms.uAmbient.r, max(displayUniforms.uAmbient.g, displayUniforms.uAmbient.b));
   var ambient = displayUniforms.uAmbient.rgb;
+  let ambientPeak = max(ambient.r, max(ambient.g, ambient.b));
   if (ambientPeak > displayUniforms.uDisplay.z) { ambient *= displayUniforms.uDisplay.z / ambientPeak; }
   let budget = max(0.0, displayUniforms.uDisplay.z - max(ambient.r, max(ambient.g, ambient.b)));
   let peak = max(light.r, max(light.g, light.b));
@@ -178,8 +189,7 @@ fn mainFragment(@location(0) pixel: vec2<f32>, @location(1) color: vec4<f32>, @l
     if (peak > knee) { gain = (knee + shoulder * (peak - knee) / (shoulder + peak - knee)) / peak; }
   }
   let checker = mix(1.0, 0.9, (floor(cell.x) + floor(cell.y)) % 2.0);
-  let shadow = clamp(textureSample(uMask, uSampler, uv).r, 0.0, 1.0);
-  return vec4<f32>((ambient + light * gain) * checker * (1.0 - displayUniforms.uDisplay.w * shadow), 1.0) * color;
+  return vec4<f32>(pow((ambient + light * gain) * checker * (1.0 - textureSample(uGlobalMask,uSampler,uv).r), vec3<f32>(1.0 / 2.2)), 1.0) * color;
 }
 `;
 
@@ -198,6 +208,14 @@ const readGeometryKeyFn = (frame: createLightFieldFx.Frame): readonly unknown[] 
 	frame.camera.d,
 	frame.camera.tx,
 	frame.camera.ty,
+	frame.shadowCapacity,
+	frame.ambient.color,
+	frame.ambient.intensity,
+	frame.bodies.length,
+	...frame.bodies.flatMap((body) => [
+		body.angle,
+		body.strength,
+	]),
 	frame.sources.length,
 	frame.casters.length,
 	...frame.sources.flatMap((source) => [
@@ -224,6 +242,41 @@ const readGeometryKeyFn = (frame: createLightFieldFx.Frame): readonly unknown[] 
 	]),
 ];
 
+/** A local source yields one translated silhouette; phase bodies yield global directions alongside local shadows. */
+const readCasterShadowPosesFn = (
+	frame: createLightFieldFx.Frame,
+	caster: createLightFieldFx.Caster,
+	source: PointLight | undefined,
+) => {
+	if (source !== undefined) {
+		const fill = readShadowFillFn({
+			x: caster.x,
+			y: caster.y,
+			ambient: frame.ambient,
+			sources: frame.sources,
+			capacity: frame.shadowCapacity,
+			sourceOwnerId: source.ownerId,
+		});
+		const pose = readShadowPoseFn({
+			x: caster.x,
+			y: caster.y,
+			offset: caster.offset,
+			source,
+		});
+		return [
+			{
+				...pose,
+				alpha: pose.alpha * (1 - fill),
+			},
+		];
+	}
+	return frame.bodies.map((body) => ({
+		x: caster.x + Math.cos((body.angle * Math.PI) / 180) * 0.2 + (caster.offset?.x ?? 0) / 100,
+		y: caster.y + Math.sin((body.angle * Math.PI) / 180) * 0.2 + (caster.offset?.y ?? 0) / 100,
+		alpha: body.strength,
+	}));
+};
+
 const readSourceScreenPoseFn = (source: PointLight, frame: createLightFieldFx.Frame) => {
 	if (source.intensity <= 0) return null;
 	const x = source.x * frame.cellSize,
@@ -242,14 +295,13 @@ const readSourceScreenPoseFn = (source: PointLight, frame: createLightFieldFx.Fr
 };
 
 /** Native blur passes own their uniforms; WebGPU may replace their public bindings while drawing. */
-const createShadowBlurFx = Effect.fnUntraced(function* (blendMode: "normal" | "max") {
+const createShadowBlurFx = Effect.fnUntraced(function* () {
 	const filter = new BlurFilter({
 		strength: 1,
 		quality: 2,
 		kernelSize: 9,
 		resolution: "inherit",
 	});
-	filter.blendMode = blendMode;
 	const uniforms = [
 		filter.blurXFilter.resources.blurUniforms,
 		filter.blurYFilter.resources.blurUniforms,
@@ -267,25 +319,14 @@ const createShadowBlurFx = Effect.fnUntraced(function* (blendMode: "normal" | "m
 	};
 });
 
-interface ShadowCopy {
-	readonly sprite: Sprite;
-	readonly blur: {
-		readonly filter: BlurFilter;
-		readonly closeFx: Effect.Effect<void>;
-	};
-}
-
-const closeShadowCopiesFx = (copies: readonly ShadowCopy[]) =>
+const closeShadowCopiesFx = (copies: readonly Sprite[]) =>
 	copies.reduce(
 		(cleanup, copy) =>
 			cleanup.pipe(
 				Effect.ensuring(
 					Effect.sync(() => {
-						copy.sprite.filters = null;
-					}).pipe(
-						Effect.ensuring(Effect.sync(() => copy.sprite.destroy())),
-						Effect.ensuring(copy.blur.closeFx),
-					),
+						copy.filters = null;
+					}).pipe(Effect.ensuring(Effect.sync(() => copy.destroy()))),
 				),
 			),
 		Effect.void,
@@ -405,6 +446,10 @@ export const createLightFieldFx = Effect.fn("createLightFieldFx")(function* ({
 				value: new Float32Array(4),
 				type: "vec4<f32>",
 			},
+			uViewport: {
+				value: new Float32Array(4),
+				type: "vec4<f32>",
+			},
 		});
 		const displayUniforms = new UniformGroup({
 			uDisplay: {
@@ -417,10 +462,9 @@ export const createLightFieldFx = Effect.fn("createLightFieldFx")(function* ({
 			},
 		});
 		yield* Effect.addFinalizer(() =>
-			Effect.sync(() => {
-				fieldUniforms.buffer?.destroy();
-				displayUniforms.buffer?.destroy();
-			}),
+			Effect.sync(() => fieldUniforms.buffer?.destroy()).pipe(
+				Effect.ensuring(Effect.sync(() => displayUniforms.buffer?.destroy())),
+			),
 		);
 		const fieldShader = yield* Effect.acquireRelease(
 			Effect.sync(() =>
@@ -441,6 +485,8 @@ export const createLightFieldFx = Effect.fn("createLightFieldFx")(function* ({
 					},
 					resources: {
 						fieldUniforms,
+						uMask: mask.source,
+						uSampler: mask.source.style,
 					},
 				}),
 			),
@@ -466,8 +512,8 @@ export const createLightFieldFx = Effect.fn("createLightFieldFx")(function* ({
 					resources: {
 						displayUniforms,
 						uLight: light.source,
-						uMask: mask.source,
-						uSampler: mask.source.style,
+						uGlobalMask: mask.source,
+						uSampler: light.source.style,
 					},
 				}),
 			),
@@ -489,7 +535,7 @@ export const createLightFieldFx = Effect.fn("createLightFieldFx")(function* ({
 				),
 		);
 		const shadowBlur = yield* Effect.acquireRelease(
-			createShadowBlurFx("normal"),
+			createShadowBlurFx(),
 			(blur) => blur.closeFx,
 		);
 
@@ -563,7 +609,7 @@ export const createLightFieldFx = Effect.fn("createLightFieldFx")(function* ({
 		});
 		container.addChild(ground);
 		parent.addChild(container);
-		const masks: ShadowCopy[] = [];
+		const masks: Sprite[] = [];
 		yield* Effect.addFinalizer(() =>
 			Effect.suspend(() => closeShadowCopiesFx(masks.splice(0))),
 		);
@@ -571,50 +617,40 @@ export const createLightFieldFx = Effect.fn("createLightFieldFx")(function* ({
 		let previous: readonly unknown[] = [];
 		const camera = new Matrix();
 		const shadowTransform = new Matrix();
-		const renderMasksFx = Effect.fnUntraced(function* (frame: createLightFieldFx.Frame) {
+		const renderMasksFx = Effect.fnUntraced(function* (
+			frame: createLightFieldFx.Frame,
+			source: PointLight | undefined,
+		) {
 			maskScene.removeChildren();
 			filterArea.width = frame.width;
 			filterArea.height = frame.height;
 			const pixelCell = frame.cellSize * Math.hypot(camera.a, camera.b);
-			shadowBlur.filter.strength = pixelCell * 0.0025;
+			shadowBlur.filter.strength = pixelCell * 0.015;
 			let used = 0;
 			yield* Effect.gen(function* () {
 				for (const caster of frame.casters) {
 					if (caster.alpha <= 0 || caster.primary.destroyed) continue;
-					for (const source of frame.sources) {
-						if (source.intensity <= 0 || source.ownerId === caster.ownerId) continue;
-						const pose = readShadowPoseFn({
-							x: caster.x,
-							y: caster.y,
-							offset: caster.offset,
-							source,
-						});
+					if (source?.ownerId === caster.ownerId) continue;
+					for (const pose of readCasterShadowPosesFn(frame, caster, source)) {
+						if (pose.alpha <= 0) continue;
 						let copy = masks[used];
 						if (copy === undefined) {
-							const blur = yield* createShadowBlurFx("max");
-							const sprite = new Sprite({
+							copy = new Sprite({
 								texture: Texture.EMPTY,
 								anchor: 0.5,
 								eventMode: "none",
 								blendMode: "max",
-								filters: [
-									blur.filter,
-								],
 							});
-							copy = {
-								sprite,
-								blur,
-							};
 							masks.push(copy);
 						}
 						used += 1;
-						copy.sprite.texture = caster.primary;
+						copy.texture = caster.primary;
 						const size = caster.size * 1.15;
 						const scaleX = size / caster.primary.orig.width;
 						const scaleY = size / caster.primary.orig.height;
 						const worldX = (caster.imageX + pose.x - caster.x) * frame.cellSize;
 						const worldY = (caster.imageY + pose.y - caster.y) * frame.cellSize;
-						// Blur each upright picture in screen space before merging its coverage.
+						// Merge upright silhouettes in screen space; the source shares one blur pass.
 						shadowTransform.set(
 							camera.a * scaleX,
 							camera.b * scaleX,
@@ -623,10 +659,9 @@ export const createLightFieldFx = Effect.fn("createLightFieldFx")(function* ({
 							camera.a * worldX + camera.c * worldY + camera.tx,
 							camera.b * worldX + camera.d * worldY + camera.ty,
 						);
-						copy.sprite.setFromMatrix(shadowTransform);
-						copy.sprite.alpha = caster.alpha * pose.alpha;
-						copy.blur.filter.strength = pixelCell * (0.004 + 0.026 * pose.softness);
-						maskScene.addChild(copy.sprite);
+						copy.setFromMatrix(shadowTransform);
+						copy.alpha = caster.alpha * pose.alpha;
+						maskScene.addChild(copy);
 					}
 				}
 				renderer.render({
@@ -644,96 +679,100 @@ export const createLightFieldFx = Effect.fn("createLightFieldFx")(function* ({
 				Effect.ensuring(
 					Effect.sync(() => {
 						// Borrowed face textures never outlive this synchronous mask draw or its failure.
-						for (const copy of masks) copy.sprite.texture = Texture.EMPTY;
-					}).pipe(
-						Effect.ensuring(
-							Effect.suspend(() => closeShadowCopiesFx(masks.splice(used))),
-						),
-					),
+						for (const copy of masks) copy.texture = Texture.EMPTY;
+					}),
 				),
 			);
+			return used;
 		});
 
-		const updateFx = (frame: createLightFieldFx.Frame) =>
-			Effect.gen(function* () {
-				if (closed) return;
-				displayUniforms.uniforms.uDisplay.set([
-					frame.width,
-					frame.height,
-					frame.maxBrightness,
-					0.32,
-				]);
-				displayUniforms.uniforms.uAmbient.set([
-					(((frame.ambient.color >> 16) & 255) / 255) * frame.ambient.intensity,
-					(((frame.ambient.color >> 8) & 255) / 255) * frame.ambient.intensity,
-					((frame.ambient.color & 255) / 255) * frame.ambient.intensity,
-					1,
-				]);
-				const next = readGeometryKeyFn(frame);
-				if (
-					next.length === previous.length &&
-					next.every((value, index) => value === previous[index])
-				)
-					return;
-				previous = next;
-				// Ambient-only scenes need no viewport-sized light storage.
-				const storageSize =
-					frame.sources.length === 0
-						? {
-								width: 1,
-								height: 1,
-								resolution: 1,
-							}
-						: frame;
-				for (const target of targets)
-					target.resize(storageSize.width, storageSize.height, storageSize.resolution);
-				const { x, y, width, height } = frame.board;
-				groundGeometry.positions = new Float32Array([
-					x,
-					y,
-					x + width,
-					y,
-					x + width,
-					y + height,
-					x,
-					y + height,
-				]);
-				// Material coordinates stay attached to Board cells through camera motion.
-				groundGeometry.uvs = new Float32Array([
+		const updateFx = Effect.fnUntraced(function* (frame: createLightFieldFx.Frame) {
+			if (closed) return;
+			displayUniforms.uniforms.uDisplay.set([
+				frame.width,
+				frame.height,
+				frame.maxBrightness ** 2.2,
+				1,
+			]);
+			displayUniforms.uniforms.uAmbient.set([
+				(((frame.ambient.color >> 16) & 255) / 255) * frame.ambient.intensity,
+				(((frame.ambient.color >> 8) & 255) / 255) * frame.ambient.intensity,
+				((frame.ambient.color & 255) / 255) * frame.ambient.intensity,
+				1,
+			]);
+			const next = readGeometryKeyFn(frame);
+			if (
+				next.length === previous.length &&
+				next.every((value, index) => value === previous[index])
+			)
+				return;
+			previous = next;
+			// Ambient-only scenes need no viewport-sized light storage.
+			const storageSize =
+				frame.sources.length === 0 && frame.bodies.length === 0
+					? {
+							width: 1,
+							height: 1,
+							resolution: 1,
+						}
+					: frame;
+			for (const target of targets)
+				target.resize(storageSize.width, storageSize.height, storageSize.resolution);
+			const { x, y, width, height } = frame.board;
+			groundGeometry.positions = new Float32Array([
+				x,
+				y,
+				x + width,
+				y,
+				x + width,
+				y + height,
+				x,
+				y + height,
+			]);
+			// Material coordinates stay attached to Board cells through camera motion.
+			groundGeometry.uvs = new Float32Array([
+				0,
+				0,
+				width / frame.cellSize,
+				0,
+				width / frame.cellSize,
+				height / frame.cellSize,
+				0,
+				height / frame.cellSize,
+			]);
+			camera.set(
+				frame.camera.a,
+				frame.camera.b,
+				frame.camera.c,
+				frame.camera.d,
+				frame.camera.tx,
+				frame.camera.ty,
+			);
+			renderer.render({
+				container: empty,
+				target: light,
+				clear: true,
+				clearColor: [
 					0,
 					0,
-					width / frame.cellSize,
 					0,
-					width / frame.cellSize,
-					height / frame.cellSize,
 					0,
-					height / frame.cellSize,
-				]);
-				camera.set(
-					frame.camera.a,
-					frame.camera.b,
-					frame.camera.c,
-					frame.camera.d,
-					frame.camera.tx,
-					frame.camera.ty,
-				);
-				renderer.render({
-					container: empty,
-					target: light,
-					clear: true,
-					clearColor: [
-						0,
-						0,
-						0,
-						0,
-					],
-				});
-				yield* renderMasksFx(frame);
+				],
+			});
+			fieldUniforms.uniforms.uViewport.set([
+				frame.width,
+				frame.height,
+				0,
+				0,
+			]);
 
+			let peakUsed = 0;
+			yield* Effect.gen(function* () {
 				for (const source of frame.sources) {
 					const pose = readSourceScreenPoseFn(source, frame);
 					if (pose === null) continue;
 					const { screenX, screenY, radius } = pose;
+					peakUsed = Math.max(peakUsed, yield* renderMasksFx(frame, source));
 					fieldMesh.position.set(screenX - radius, screenY - radius);
 					fieldMesh.scale.set(radius * 2, radius * 2);
 					fieldUniforms.uniforms.uSource.set([
@@ -754,7 +793,11 @@ export const createLightFieldFx = Effect.fn("createLightFieldFx")(function* ({
 						clear: false,
 					});
 				}
-			});
+				peakUsed = Math.max(peakUsed, yield* renderMasksFx(frame, undefined));
+			}).pipe(
+				Effect.ensuring(Effect.suspend(() => closeShadowCopiesFx(masks.splice(peakUsed)))),
+			);
+		});
 		return {
 			container,
 			updateFx,

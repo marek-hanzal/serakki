@@ -571,7 +571,15 @@
 					"source": {
 						"color": "#FFD48A",
 						"intensity": 0.85,
-						"radius": 6
+						"radius": 6,
+						"selfTint": {
+							"color": "#FFD48A",
+							"strength": 1.4
+						},
+						"itemTint": {
+							"color": "#FFD48A",
+							"strength": 1.6
+						}
 					}
 				},
 				"uid": "burning-campfire",
@@ -2850,7 +2858,15 @@
 					"source": {
 						"color": "#FFD48A",
 						"intensity": 0.85,
-						"radius": 6
+						"radius": 6,
+						"selfTint": {
+							"color": "#FFD48A",
+							"strength": 1.4
+						},
+						"itemTint": {
+							"color": "#FFD48A",
+							"strength": 1.6
+						}
 					}
 				},
 				"uid": "r71h9hunog2bxw9yh1frfmcd",
@@ -3919,7 +3935,15 @@
 					"source": {
 						"color": "#FFF0C8",
 						"intensity": 0.7,
-						"radius": 5
+						"radius": 5,
+						"selfTint": {
+							"color": "#FFF0C8",
+							"strength": 1.4
+						},
+						"itemTint": {
+							"color": "#FFF0C8",
+							"strength": 1.6
+						}
 					}
 				},
 				"uid": "yeiapq3xzvi13mid2c1tl0ce",
@@ -5134,6 +5158,7 @@
 				"lighting": {
 					"type": "cycle",
 					"maxBrightness": 0.9,
+					"shadowCapacity": 1,
 					"timing": {
 						"midnight": {
 							"time": 0,
@@ -5160,6 +5185,10 @@
 						"items": {
 							"color": "#FFF4FA",
 							"intensity": 0.65
+						},
+						"body": {
+							"angle": 270,
+							"strength": 0.28
 						}
 					},
 					"night": {
@@ -5170,6 +5199,10 @@
 						"items": {
 							"color": "#7674A8",
 							"intensity": 0.12
+						},
+						"body": {
+							"angle": 270,
+							"strength": 0.18
 						}
 					}
 				}

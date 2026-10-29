@@ -113,6 +113,7 @@ it("retargets from the visible time across midnight, settles without extrapolati
 	expect(field.updateFn.mock.lastCall?.[0]).toMatchObject({
 		ambient: owner.readFn().board,
 		maxBrightness: owner.readFn().maxBrightness,
+		shadowCapacity: owner.readFn().shadowCapacity,
 		sources: [],
 		casters: [],
 	});
@@ -139,6 +140,7 @@ it("retargets from the visible time across midnight, settles without extrapolati
 	settings = {
 		type: "fixed",
 		maxBrightness: 0.7,
+		shadowCapacity: 1,
 		frame: structuredClone(DefaultAtmosphereLighting.day),
 	};
 	Effect.runSync(owner.setTimeFx(0.0375));

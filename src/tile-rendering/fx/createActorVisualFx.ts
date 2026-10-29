@@ -1,3 +1,4 @@
+import { createArtworkLightingFx } from "~/tile-rendering/fx/createArtworkLightingFx";
 import { type Context, Effect } from "effect";
 import {
 	Container,
@@ -321,6 +322,8 @@ export const createActorVisualFx = Effect.fn("createActorVisualFx")(function* ({
 		text: "",
 	});
 	artworkLayer.addChild(primary, composite);
+	const primaryLighting = yield* createArtworkLightingFx(primary);
+	const compositeLighting = yield* createArtworkLightingFx(composite);
 	container.addChild(primaryOcclusion, compositeOcclusion, artworkLayer, badgeBackground, badge);
 	occlusionLayer?.attach(primaryOcclusion, compositeOcclusion);
 	foregroundLayer?.attach(badgeBackground, badge);
@@ -332,6 +335,8 @@ export const createActorVisualFx = Effect.fn("createActorVisualFx")(function* ({
 		container,
 		primary,
 		composite,
+		primaryLighting,
+		compositeLighting,
 		primaryShadow,
 		compositeShadow,
 		primaryOcclusion,

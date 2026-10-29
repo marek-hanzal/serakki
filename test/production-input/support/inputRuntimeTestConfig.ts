@@ -22,6 +22,7 @@ export const inputRuntimeTestConfig = GameConfigSchema.parse({
 			lighting: {
 				type: "off",
 				maxBrightness: 0.9,
+				shadowCapacity: 1,
 			},
 			uid: "atmosphere:default",
 			title: "Default",

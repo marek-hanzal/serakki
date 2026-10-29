@@ -1,3 +1,4 @@
+import type { IdSchema } from "~/game-value/schema/IdSchema";
 import type { Container, FederatedPointerEvent, Graphics, RenderLayer } from "pixi.js";
 
 import type { TileActorItem } from "~/tile-presentation/type/TileActorItem";
@@ -5,7 +6,7 @@ import type { ActorVisual } from "~/tile-rendering/type/ActorVisual";
 import type { ArtworkEffectLayers } from "~/tile-rendering/type/ArtworkEffectLayers";
 
 export interface PixiTileActor {
-	readonly instanceId: string;
+	readonly instanceId: IdSchema.Type;
 	readonly container: Container;
 	readonly lifecycleLayer: Container;
 	readonly hoverLayer: Container;

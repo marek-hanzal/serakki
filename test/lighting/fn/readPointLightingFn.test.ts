@@ -39,7 +39,7 @@ it("sums every circular source while an unlit surface stays black", () => {
 		maxBrightness: 1,
 		sources,
 	});
-	expect(result.color).toBe(0x999999);
+	expect(result.color).toBe(0xcacaca);
 	expect(result.contributions).toHaveLength(12);
 	expect(result.contributions[0]?.distance).toBe(5);
 	expect(result.contributions[0]?.intensity).toBeCloseTo(0.05);

@@ -1,5 +1,6 @@
 import { Effect, Exit, Scope } from "effect";
 import { Matrix } from "pixi.js";
+import type { IdSchema } from "~/game-value/schema/IdSchema";
 import type { GameTimeSchema } from "~/game-time/schema/GameTimeSchema";
 import type { AtmosphereLightingSchema } from "~/atmosphere/schema/AtmosphereLightingSchema";
 import { readAtmosphereLightingFn } from "~/atmosphere/fn/readAtmosphereLightingFn";
@@ -72,7 +73,7 @@ export const createBoardLightingFx = Effect.fn("createBoardLightingFx")(function
 			current = readAtmosphereLightingFn(profile, visible);
 			yield* application.frames.invalidateFx;
 		});
-		const readContributorsFx = Effect.gen(function* () {
+		const readContributorsFx = Effect.fnUntraced(function* () {
 			const layout = surface.readLayoutFn();
 			application.stage.getGlobalTransform(camera, false);
 			inverseCamera.copyFrom(camera).invert();
@@ -80,6 +81,7 @@ export const createBoardLightingFx = Effect.fn("createBoardLightingFx")(function
 			const casters: createLightFieldFx.Caster[] = [];
 			const faces: {
 				visual: ActorVisual;
+				ownerId: IdSchema.Type;
 				x: number;
 				y: number;
 			}[] = [];
@@ -109,6 +111,7 @@ export const createBoardLightingFx = Effect.fn("createBoardLightingFx")(function
 					const alpha = visual.primary.getGlobalAlpha(false);
 					if (alpha <= 0) continue;
 					faces.push({
+						ownerId: actor.instanceId,
 						visual,
 						x,
 						y,
@@ -120,6 +123,10 @@ export const createBoardLightingFx = Effect.fn("createBoardLightingFx")(function
 							ownerId: actor.instanceId,
 							x,
 							y,
+							itemTint: {
+								color: Number.parseInt(source.itemTint.color.slice(1), 16),
+								intensity: source.itemTint.strength,
+							},
 							radius: source.radius,
 							color: Number.parseInt(source.color.slice(1), 16),
 							intensity: source.intensity * alpha,
@@ -171,16 +178,44 @@ export const createBoardLightingFx = Effect.fn("createBoardLightingFx")(function
 		});
 		const prepareFn = () => {
 			if (closed) return;
-			const { layout, sources, casters, faces } = runSyncFn(readContributorsFx);
-			for (const { visual, x, y } of faces) {
-				const { color } = readPointLightingFn({
+			const { layout, sources, casters, faces } = runSyncFn(readContributorsFx());
+			for (const { visual, x, y, ownerId } of faces) {
+				const { contributions } = readPointLightingFn({
 					x,
 					y,
 					sources,
 					ambient: current.items,
 					maxBrightness: current.maxBrightness,
 				});
-				visual.primary.tint = visual.composite.tint = color;
+				const local = {
+					red: 0,
+					green: 0,
+					blue: 0,
+				};
+				for (const { source, intensity } of contributions) {
+					if (source.ownerId === ownerId) continue;
+					const tint = source.itemTint;
+					if (tint === undefined) continue;
+					local.red += (((tint.color >> 16) & 255) / 255) * tint.intensity * intensity;
+					local.green += (((tint.color >> 8) & 255) / 255) * tint.intensity * intensity;
+					local.blue += ((tint.color & 255) / 255) * tint.intensity * intensity;
+				}
+				const self = visual.item.lighting?.source;
+				if (self !== undefined) {
+					const color = Number.parseInt(self.selfTint.color.slice(1), 16);
+					local.red +=
+						(((color >> 16) & 255) / 255) * self.selfTint.strength * self.intensity;
+					local.green +=
+						(((color >> 8) & 255) / 255) * self.selfTint.strength * self.intensity;
+					local.blue += ((color & 255) / 255) * self.selfTint.strength * self.intensity;
+				}
+				const input = {
+					local,
+					ambient: current.items,
+					maxBrightness: current.maxBrightness,
+				};
+				runSyncFn(visual.primaryLighting.updateFx(input));
+				runSyncFn(visual.compositeLighting.updateFx(input));
 			}
 			runSyncFn(
 				field.updateFx({
@@ -199,6 +234,8 @@ export const createBoardLightingFx = Effect.fn("createBoardLightingFx")(function
 					casters,
 					ambient: current.board,
 					maxBrightness: current.maxBrightness,
+					shadowCapacity: current.shadowCapacity,
+					bodies: current.bodies,
 				}),
 			);
 		};

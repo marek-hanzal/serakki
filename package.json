@@ -112,7 +112,8 @@
 		"@tanstack/history@1.162.5": "patches/@tanstack/history@1.162.5.patch",
 		"@tanstack/router-core@1.171.38": "patches/@tanstack/router-core@1.171.38.patch",
 		"app-builder-lib@26.18.0": "patches/app-builder-lib@26.18.0.patch",
-		"global-agent@4.1.3": "patches/global-agent@4.1.3.patch"
+		"global-agent@4.1.3": "patches/global-agent@4.1.3.patch",
+		"pixi.js@8.22.0": "patches/pixi.js@8.22.0.patch"
 	},
 	"overrides": {
 		"app-builder-lib@26": {

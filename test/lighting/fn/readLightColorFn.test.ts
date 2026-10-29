@@ -17,12 +17,12 @@ it("caps combined light while preserving its hue and the ambient floor", () => {
 		unshadowed,
 		maxBrightness: 0.85,
 	});
-	const red = (lit >> 16) & 255;
-	const green = (lit >> 8) & 255;
-	const blue = lit & 255;
-	expect(red).toBeLessThanOrEqual(Math.round(0.85 * 255));
-	expect((red - 25.5) / (green - 25.5)).toBeCloseTo(2, 1);
-	expect((green - 25.5) / (blue - 25.5)).toBeCloseTo(2, 1);
+	const red = ((lit >> 16) & 255) / 255;
+	const green = ((lit >> 8) & 255) / 255;
+	const blue = (lit & 255) / 255;
+	expect(red).toBeLessThanOrEqual(Math.round(0.85 * 255) / 255);
+	expect((red ** 2.2 - 0.1) / (green ** 2.2 - 0.1)).toBeCloseTo(2, 1);
+	expect((green ** 2.2 - 0.1) / (blue ** 2.2 - 0.1)).toBeCloseTo(2, 1);
 	expect(
 		readLightColorFn({
 			ambient: {

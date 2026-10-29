@@ -17,6 +17,7 @@ export const createConfig = (amount = 1, inputCount = 1) =>
 				lighting: {
 					type: "off",
 					maxBrightness: 0.9,
+					shadowCapacity: 1,
 				},
 				uid: "atmosphere:default",
 				title: "Default",

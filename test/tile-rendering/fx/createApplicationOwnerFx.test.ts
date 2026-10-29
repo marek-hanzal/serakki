@@ -21,6 +21,10 @@ vi.mock("pixi.js", async () => {
 	return createPixiMockFn(applicationState);
 });
 
+vi.mock("~/tile-rendering/fx/readGraphicsBackendFx", () => ({
+	readGraphicsBackendFx: () => Effect.succeed("webgl"),
+}));
+
 vi.mock("~/tile-rendering/fx/createDemandFrameLoopFx", () => ({
 	createDemandFrameLoopFx: () =>
 		Effect.succeed({

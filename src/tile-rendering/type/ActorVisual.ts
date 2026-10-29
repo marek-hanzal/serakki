@@ -1,5 +1,6 @@
 import type { Container, Filter, Graphics, Sprite, Text, UniformGroup } from "pixi.js";
 
+import type { createArtworkLightingFx } from "~/tile-rendering/fx/createArtworkLightingFx";
 import type { TileActorItem } from "~/tile-presentation/type/TileActorItem";
 
 export namespace ActorVisual {
@@ -19,6 +20,8 @@ export interface ActorVisual {
 	readonly container: Container;
 	readonly primary: Sprite;
 	readonly composite: Sprite;
+	readonly primaryLighting: createArtworkLightingFx.Owner;
+	readonly compositeLighting: createArtworkLightingFx.Owner;
 	/** Detached mask handles share this face's texture leases; the light renderer only borrows them. */
 	readonly primaryShadow: Sprite;
 	readonly compositeShadow: Sprite;
