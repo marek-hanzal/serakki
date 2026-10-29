@@ -82765,18 +82765,18 @@
 					},
 					"day": {
 						"board": {
-							"a": "#C4B79C",
-							"b": "#AD9E82",
-							"brightness": 1.08,
-							"saturation": 1.12
+							"a": "#C8C8C8",
+							"b": "#B1B1B1",
+							"brightness": 1,
+							"saturation": 1
 						},
 						"ambient": {
-							"color": "#FFE6BE",
-							"intensity": 0.12
+							"color": "#FFFEFC",
+							"intensity": 0.04
 						},
 						"band": {
-							"color": "#FFF0C4",
-							"intensity": 0.2,
+							"color": "#FFFDF7",
+							"intensity": 0.14,
 							"width": 0.7,
 							"softness": 0.9
 						},
