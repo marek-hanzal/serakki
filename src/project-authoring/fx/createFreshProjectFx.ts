@@ -1,3 +1,4 @@
+import { DefaultAtmosphereLighting } from "~/atmosphere/constant/DefaultAtmosphereLighting";
 import { createId } from "@paralleldrive/cuid2";
 import { Effect } from "effect";
 
@@ -39,6 +40,7 @@ export const createFreshProjectFx = Effect.fn("createFreshStudioProjectFx")(func
 			{
 				uid: createId(),
 				title: "Default",
+				lighting: structuredClone(DefaultAtmosphereLighting),
 			},
 		],
 		meta: {

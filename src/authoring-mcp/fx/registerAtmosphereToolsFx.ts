@@ -1,3 +1,5 @@
+import { AtmosphereLightingSchema } from "~/atmosphere/schema/AtmosphereLightingSchema";
+import { DefaultAtmosphereLighting } from "~/atmosphere/constant/DefaultAtmosphereLighting";
 import { Effect } from "effect";
 import { z } from "zod";
 import { AtmosphereSchema } from "~/atmosphere/schema/AtmosphereSchema";
@@ -38,16 +40,27 @@ const CreateAtmosphereInputSchema = z
 	.object({
 		revision: NonNegativeIntegerSchema,
 		title: AtmosphereSchema.shape.title,
+		lighting: AtmosphereLightingSchema.optional(),
 	})
 	.strict()
 	.meta({
 		id: "urn:serakki:schema:mcp:create-atmosphere-input",
 	});
-const EditAtmosphereInputSchema = CreateAtmosphereInputSchema.extend({
-	atmosphereUid: IdSchema,
-}).meta({
-	id: "urn:serakki:schema:mcp:edit-atmosphere-input",
-});
+const EditAtmosphereInputSchema = z
+	.object({
+		revision: NonNegativeIntegerSchema,
+		atmosphereUid: IdSchema,
+		title: AtmosphereSchema.shape.title.optional(),
+		lighting: AtmosphereLightingSchema.optional(),
+	})
+	.strict()
+	.refine(
+		(input) => input.title !== undefined || input.lighting !== undefined,
+		"Provide title or lighting.",
+	)
+	.meta({
+		id: "urn:serakki:schema:mcp:edit-atmosphere-input",
+	});
 const DeleteAtmosphereInputSchema = z
 	.object({
 		revision: NonNegativeIntegerSchema,
@@ -103,7 +116,7 @@ export const registerAtmosphereToolsFx = Effect.fn("registerAtmosphereToolsFx")(
 		{
 			annotations: StudioToolAnnotations.readOnly,
 			description:
-				"Find reusable Atmosphere UIDs, names and the current revision. Definitions currently contain only identity and title; Templates reference them through atmosphereUid.",
+				"Find reusable Atmosphere UIDs, names, lighting modes and the current revision. Templates reference complete definitions through atmosphereUid.",
 			inputSchema: yield* createCatalogInputSchemaFx(AtmosphereCollectionInputSchema),
 		},
 		async (input) =>
@@ -126,7 +139,10 @@ export const registerAtmosphereToolsFx = Effect.fn("registerAtmosphereToolsFx")(
 						return [
 							`Revision: ${project.revision}`,
 							`Atmospheres: ${project.config.atmospheres.length}; matched: ${matches.length}; page: ${input.page}; returned: ${entries.length}`,
-							...entries.map((entry) => `- ${entry.title} [${entry.uid}]`),
+							...entries.map(
+								(entry) =>
+									`- ${entry.title} [${entry.uid}] · ${entry.lighting.type}`,
+							),
 							...(input.page * input.limit < matches.length
 								? [
 										`Next page: ${input.page + 1}`,
@@ -161,6 +177,7 @@ export const registerAtmosphereToolsFx = Effect.fn("registerAtmosphereToolsFx")(
 					return [
 						`Atmosphere: ${atmosphere.title} [${atmosphere.uid}]`,
 						`Revision: ${project.revision}`,
+						`Lighting: ${atmosphere.lighting.type}`,
 						`Templates using this atmosphere: ${templates.length}`,
 						...templates.map((entry) => `- ${entry.title} [${entry.uid}]`),
 					].join("\n");
@@ -172,10 +189,10 @@ export const registerAtmosphereToolsFx = Effect.fn("registerAtmosphereToolsFx")(
 		{
 			annotations: StudioToolAnnotations.guardedCreate,
 			description:
-				"Create a named reusable Atmosphere with a generated immutable UID at the current revision. No graphical settings exist yet.",
+				"Create a reusable Atmosphere with a generated immutable UID. Optional lighting supplies a complete off/fixed/cycle treatment; omission explicitly constructs the outdoor day/night creation preset.",
 			inputSchema: yield* createCatalogInputSchemaFx(CreateAtmosphereInputSchema),
 		},
-		async ({ revision, title }) =>
+		async ({ revision, title, lighting }) =>
 			runToolFn(
 				Effect.gen(function* () {
 					const project = yield* readProjectFx();
@@ -188,6 +205,7 @@ export const registerAtmosphereToolsFx = Effect.fn("registerAtmosphereToolsFx")(
 							{
 								uid,
 								title,
+								lighting: lighting ?? structuredClone(DefaultAtmosphereLighting),
 							},
 						],
 						uid,
@@ -200,10 +218,10 @@ export const registerAtmosphereToolsFx = Effect.fn("registerAtmosphereToolsFx")(
 		{
 			annotations: StudioToolAnnotations.guardedReplace,
 			description:
-				"Rename an Atmosphere at the current revision. UID and all Template assignments stay unchanged.",
+				"Edit an Atmosphere name and/or replace its complete lighting treatment at the current revision. Omitted fields are preserved; UID and Template assignments stay unchanged.",
 			inputSchema: yield* createCatalogInputSchemaFx(EditAtmosphereInputSchema),
 		},
-		async ({ revision, atmosphereUid, title }) =>
+		async ({ revision, atmosphereUid, title, lighting }) =>
 			runToolFn(
 				Effect.gen(function* () {
 					const project = yield* readProjectFx();
@@ -215,7 +233,8 @@ export const registerAtmosphereToolsFx = Effect.fn("registerAtmosphereToolsFx")(
 							entry.uid === atmosphereUid
 								? {
 										...entry,
-										title,
+										title: title ?? entry.title,
+										lighting: lighting ?? entry.lighting,
 									}
 								: entry,
 						),

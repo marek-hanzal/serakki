@@ -81,6 +81,9 @@ export const createMergeTestConfig = ({
 	GameConfigSchema.parse({
 		atmospheres: [
 			{
+				lighting: {
+					type: "off",
+				},
 				uid: "atmosphere:default",
 				title: "Default",
 			},

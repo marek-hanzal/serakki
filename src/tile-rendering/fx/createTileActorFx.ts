@@ -21,6 +21,7 @@ export namespace createTileActorFx {
 		readonly textures: TextureStore;
 		readonly effectLayers?: ArtworkEffectLayers;
 		readonly shadowLayer?: RenderLayer;
+		readonly foregroundLayer?: RenderLayer;
 	}
 }
 
@@ -36,6 +37,7 @@ export const createTileActorFx = Effect.fn("createTileActorFx")(
 		textures,
 		effectLayers,
 		shadowLayer,
+		foregroundLayer,
 	}: createTileActorFx.Props) =>
 		Effect.gen(function* (): Effect.fn.Return<PixiTileActor> {
 			nextActorInstance += 1;
@@ -74,6 +76,7 @@ export const createTileActorFx = Effect.fn("createTileActorFx")(
 				textures,
 				effectLayers,
 				shadowLayer,
+				foregroundLayer,
 			});
 			const visuals = new Set([
 				currentVisual,
@@ -82,6 +85,7 @@ export const createTileActorFx = Effect.fn("createTileActorFx")(
 			hoverLayer.addChild(visualLayer, progressBar);
 			lifecycleLayer.addChild(hoverLayer);
 			container.addChild(lifecycleLayer);
+			foregroundLayer?.attach(progressBar);
 
 			return {
 				instanceId,
@@ -93,6 +97,7 @@ export const createTileActorFx = Effect.fn("createTileActorFx")(
 				visuals,
 				effectLayers,
 				shadowLayer,
+				foregroundLayer,
 				currentVisual,
 				pendingVisual: null,
 				item,

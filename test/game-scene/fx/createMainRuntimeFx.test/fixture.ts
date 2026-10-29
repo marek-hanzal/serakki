@@ -144,9 +144,9 @@ vi.mock("~/tile-rendering/fx/createAnimationDriverFx", () => ({
 			return yield* ownerFx("driver");
 		}),
 }));
-vi.mock("~/game-scene/fx/createBoardShadowLightingFx", () => ({
-	createBoardShadowLightingFx: () =>
-		Effect.map(ownerFx("shadow-lighting"), (owner) => ({
+vi.mock("~/game-scene/fx/createBoardLightingFx", () => ({
+	createBoardLightingFx: () =>
+		Effect.map(ownerFx("lighting"), (owner) => ({
 			...owner,
 			readFn: () => ({
 				day: {
@@ -188,6 +188,7 @@ vi.mock("~/game-scene/fx/createMainSurfaceFx", () => ({
 				setTransitionFx: () => Effect.void,
 				redrawFx: Effect.sync(state.redraw),
 				setPaletteFx: () => Effect.void,
+				setLightingFx: () => Effect.void,
 			};
 			state.owners.set("surface", surface);
 			return surface;
@@ -296,6 +297,9 @@ const game = {
 		GameConfigSchema.parse({
 			atmospheres: [
 				{
+					lighting: {
+						type: "off",
+					},
 					uid: "atmosphere:default",
 					title: "Default",
 				},

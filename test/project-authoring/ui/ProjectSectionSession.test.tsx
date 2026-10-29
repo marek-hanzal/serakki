@@ -401,7 +401,28 @@ describe("project section form session", () => {
 		expect(spaceInput.value).toBe("0");
 		const timeInput = container.querySelector<HTMLInputElement>('input[name="start.time"]');
 		if (timeInput === null) throw new Error("Missing initial time field.");
-		await changeInput(timeInput, "360");
+		const saveFocusedTimeFn = async () => {
+			await act(async () => {
+				timeInput.focus();
+				timeInput.dispatchEvent(
+					new KeyboardEvent("keydown", {
+						key: "s",
+						code: "KeyS",
+						ctrlKey: true,
+						bubbles: true,
+						cancelable: true,
+					}),
+				);
+			});
+		};
+		await changeInput(timeInput, "invalid");
+		expect(state.unsavedSession?.isDirtyFn()).toBe(true);
+		await saveFocusedTimeFn();
+		expect(state.saveConfig).not.toHaveBeenCalled();
+		await act(async () => state.unsavedSession?.discardFn());
+		expect(timeInput.value).toBe("12:00");
+		await changeInput(timeInput, "6");
+		expect(state.unsavedSession?.isDirtyFn()).toBe(true);
 		expect(readGridCells()).toBe("water:0:0");
 		await changeInput(spaceInput, "1");
 		expect(readGridCells()).toBe("water:1:1");
@@ -415,14 +436,7 @@ describe("project section form session", () => {
 		await changeInput(spaceInput, "2");
 		expect(readGridCells()).toBe("water:0:1");
 
-		await act(async () => {
-			container.querySelector("form")!.dispatchEvent(
-				new SubmitEvent("submit", {
-					bubbles: true,
-					cancelable: true,
-				}),
-			);
-		});
+		await saveFocusedTimeFn();
 		expect(state.saveConfig).toHaveBeenCalledOnce();
 		const saved = state.saveConfig.mock.calls[0]![0].config;
 		expect(saved.start.time).toBe(360);

@@ -154,6 +154,9 @@ export const createRootSource = ({
 		value: {
 			atmospheres: [
 				{
+					lighting: {
+						type: "off",
+					},
 					uid: "atmosphere:default",
 					title: "Default",
 				},

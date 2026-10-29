@@ -39,6 +39,9 @@ const guaranteedOutput = (itemId: string) => [
 export const multiSpaceTestConfig = GameConfigSchema.parse({
 	atmospheres: [
 		{
+			lighting: {
+				type: "off",
+			},
 			uid: "atmosphere:default",
 			title: "Default",
 		},

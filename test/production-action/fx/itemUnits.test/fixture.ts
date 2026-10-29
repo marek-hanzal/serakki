@@ -127,6 +127,9 @@ const terminationLineFn = (uid: string, result: ReturnType<typeof outcome>) => (
 export const unitsConfig = GameConfigSchema.parse({
 	atmospheres: [
 		{
+			lighting: {
+				type: "off",
+			},
 			uid: "atmosphere:default",
 			title: "Default",
 		},

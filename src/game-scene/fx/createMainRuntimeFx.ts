@@ -38,7 +38,7 @@ import { PresentationRuntime } from "~/game-scene/service/PresentationRuntime";
 import { whenVisualReadyFx } from "~/tile-rendering/fx/whenVisualReadyFx";
 import type { DiagnosticRecordSchema } from "~/application-diagnostics/schema/DiagnosticRecordSchema";
 import { waitForActiveViewTransitionFx } from "~/application-shell/fx/waitForActiveViewTransitionFx";
-import { createBoardShadowLightingFx } from "~/game-scene/fx/createBoardShadowLightingFx";
+import { createBoardLightingFx } from "~/game-scene/fx/createBoardLightingFx";
 
 interface CreateMainRuntimeProps {
 	readonly dragThreshold: number;
@@ -82,6 +82,7 @@ export const createMainRuntimeFx = Effect.fn("createMainRuntimeFx")(function* ({
 	const reportCriticalFailureFn = (cause: unknown) =>
 		game.reportCriticalFailureFn("game-presentation", cause);
 	const scope = yield* Scope.make();
+	let latestTransition = game.getTransitionSnapshotFn();
 	let closed = false;
 	const pendingCaptures = new Set<() => void>();
 	const rollbackEffects: Effect.Effect<void>[] = [];
@@ -144,12 +145,7 @@ export const createMainRuntimeFx = Effect.fn("createMainRuntimeFx")(function* ({
 			createAnimationDriverFx().pipe(Effect.provideContext(actorContext)),
 		);
 		const animationContext = Context.add(actorContext, AnimationDriver, animationDriver);
-		const shadowLighting = yield* acquireOwnerFx(
-			createBoardShadowLightingFx({
-				time: game.getTransitionSnapshotFn().runtime.time,
-				readPaletteFn: () => paletteState.current,
-			}).pipe(Effect.provideContext(animationContext)),
-		);
+
 		const animator = yield* acquireOwnerFx(
 			createActorAnimatorFx().pipe(Effect.provideContext(animationContext)),
 		);
@@ -177,11 +173,23 @@ export const createMainRuntimeFx = Effect.fn("createMainRuntimeFx")(function* ({
 						rollbackEffects.splice(rollbackEffects.indexOf(animator.closeFx), 1);
 						registerRollbackFn(actorStore.closeFx);
 						registerRollbackFn(animator.closeFx);
-						rollbackEffects.splice(rollbackEffects.indexOf(shadowLighting.closeFx), 1);
-						registerRollbackFn(shadowLighting.closeFx);
 					}),
 				),
 			),
+		);
+		const lightingOwner = yield* acquireOwnerFx(
+			createBoardLightingFx({
+				time: game.getTransitionSnapshotFn().runtime.time,
+				readLightingFn: () => {
+					const runtime = latestTransition.runtime;
+					const templateUid = runtime.templateUidBySpace[runtime.currentSpace];
+					const template = game.config.templates?.find(({ uid }) => uid === templateUid);
+					return game.config.atmospheres.find(
+						({ uid }) => uid === template?.atmosphereUid,
+					)?.lighting;
+				},
+				applyLightingFx: surface.setLightingFx,
+			}).pipe(Effect.provideContext(animationContext)),
 		);
 		const surfaceContext = Context.add(animatorContext, MainSurface, surface);
 		const dragOriginGhosts = yield* acquireOwnerFx(
@@ -261,11 +269,10 @@ export const createMainRuntimeFx = Effect.fn("createMainRuntimeFx")(function* ({
 				drag,
 				game,
 				readPaletteFn: () => paletteState.current,
-				readLightingFn: shadowLighting.readFn,
+				readLightingFn: lightingOwner.readFn,
 				textures,
 			}).pipe(Effect.provideContext(presentationContext)),
 		);
-		let latestTransition = game.getTransitionSnapshotFn();
 
 		const applyTransitionFn = (
 			transition: CommittedTransitionSchema.Type,
@@ -288,9 +295,9 @@ export const createMainRuntimeFx = Effect.fn("createMainRuntimeFx")(function* ({
 				space: transition.runtime.currentSpace,
 			});
 			latestTransition = transition;
-			runSyncFn(shadowLighting.setTimeFx(transition.runtime.time));
 			// Surface hit testing and actor reconciliation must observe one committed snapshot.
 			runSyncFn(surface.setTransitionFx(transition));
+			runSyncFn(lightingOwner.setTimeFx(transition.runtime.time));
 			if (mode !== "present") runSyncFn(surface.redrawFx);
 			if (
 				mode === "board-arrive" ||
@@ -384,7 +391,7 @@ export const createMainRuntimeFx = Effect.fn("createMainRuntimeFx")(function* ({
 		const appearanceObserver = new MutationObserver(() => {
 			if (closed) return;
 			paletteState.current = runSyncFn(readScenePaletteFx(host));
-			runSyncFn(shadowLighting.refreshFx);
+			runSyncFn(lightingOwner.refreshFx);
 			runSyncFn(surface.setPaletteFx(paletteState.current));
 			if (!runSyncFn(transitionPresenter.isSettledFx)) return;
 			runSyncFn(surface.redrawFx);

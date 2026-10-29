@@ -3,7 +3,7 @@ import type { GameTimeSchema } from "~/game-time/schema/GameTimeSchema";
 import type { ArtworkShadowLighting } from "~/tile-rendering/type/ArtworkShadowLighting";
 
 /** Bounded presentation interpolation; it never extrapolates beyond committed engine time. */
-export interface BoardShadowLighting {
+export interface BoardLighting {
 	readonly readFn: () => ArtworkShadowLighting;
 	readonly setTimeFx: (time: GameTimeSchema.Type) => Effect.Effect<void>;
 	readonly refreshFx: Effect.Effect<void>;

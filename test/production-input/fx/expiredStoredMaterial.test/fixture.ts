@@ -29,6 +29,9 @@ export const boardFn = (x: number): BoardLocationSchema.Type => ({
 export const config = GameConfigSchema.parse({
 	atmospheres: [
 		{
+			lighting: {
+				type: "off",
+			},
 			uid: "atmosphere:default",
 			title: "Default",
 		},

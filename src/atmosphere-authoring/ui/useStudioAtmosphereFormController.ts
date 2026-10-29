@@ -1,8 +1,10 @@
 import { useCallback, useState } from "react";
 import { Cause, Effect } from "effect";
 import { resolvePath, useRouter } from "@tanstack/react-router";
-import { TitleSchema } from "~/game-value/schema/TitleSchema";
-import type { AtmosphereSchema } from "~/atmosphere/schema/AtmosphereSchema";
+import { AtmosphereSchema } from "~/atmosphere/schema/AtmosphereSchema";
+import type { AtmosphereLightingSchema } from "~/atmosphere/schema/AtmosphereLightingSchema";
+import { DefaultAtmosphereLighting } from "~/atmosphere/constant/DefaultAtmosphereLighting";
+import { equalProjectValueFn } from "~/project-authoring/fn/equalProjectValueFn";
 import { useStudioProject } from "~/authoring-session/ui/useStudioProject";
 import { useStudioEntry } from "~/studio-entry/ui/useStudioEntry";
 import { useStudioDraftSession } from "~/authoring-session/ui/useStudioDraftSession";
@@ -27,6 +29,9 @@ export namespace useStudioAtmosphereFormController {
 		readonly atmosphereUid: string;
 		readonly title: string;
 		readonly setTitleFn: (title: string) => void;
+		readonly lighting: AtmosphereLightingSchema.Type;
+		readonly lightingError?: string;
+		readonly setLightingFn: (lighting: AtmosphereLightingSchema.Type) => void;
 		readonly isNew: boolean;
 		readonly dirty: boolean;
 		readonly pending: boolean;
@@ -40,7 +45,7 @@ export namespace useStudioAtmosphereFormController {
 	}
 }
 
-/** Only the name is a draft; immutable identity and peer definitions stay canonical. */
+/** One complete environment draft retains its immutable identity and revision-pinned write boundary. */
 export const useStudioAtmosphereFormController = ({
 	atmosphereUid,
 	atmosphere,
@@ -48,27 +53,36 @@ export const useStudioAtmosphereFormController = ({
 	const project = useStudioProject();
 	const studioEntry = useStudioEntry();
 	const router = useRouter();
-	const [identity] = useState(() => ({
-		uid:
+	const [identity] = useState(() => {
+		const uid =
 			atmosphereUid ??
-			RendererRuntime.runSync(Effect.flatMap(RuntimeIdentityFx, (identityFx) => identityFx)),
-		isNew: atmosphereUid === undefined,
-	}));
+			RendererRuntime.runSync(Effect.flatMap(RuntimeIdentityFx, (identityFx) => identityFx));
+		return {
+			uid,
+			isNew: atmosphereUid === undefined,
+			seed: atmosphere ?? {
+				uid,
+				title: "",
+				lighting: structuredClone(DefaultAtmosphereLighting),
+			},
+		};
+	});
 	const navigation = useStudioFormNavigation({
 		projectId: project.projectId,
 		identity: `atmosphere:${identity.uid}:${identity.isNew}`,
 	});
 	const definition = project.config.atmospheres.find(({ uid }) => uid === identity.uid);
-	const canonicalTitle = definition?.title ?? atmosphere?.title ?? "";
-	const [draftTitle, setDraftTitleFn] = useState<string>();
+	const canonical = definition ?? atmosphere ?? identity.seed;
+	const [draft, setDraftFn] = useState<AtmosphereSchema.Type>();
 	const [error, setErrorFn] = useState<unknown>();
 	const [failure, setFailureFn] = useState<Cause.Cause<unknown>>();
 	const action = useExclusiveAction<{
 		readonly kind: "save" | "delete";
-		readonly title: string;
+		readonly value: AtmosphereSchema.Type;
 	}>();
-	const title = draftTitle ?? action.active?.title ?? canonicalTitle;
-	const dirty = draftTitle !== undefined;
+	const value = draft ?? action.active?.value ?? canonical;
+	const validation = AtmosphereSchema.safeParse(value);
+	const dirty = draft !== undefined;
 	const missing = !identity.isNew && definition === undefined;
 	const pending = action.active !== null;
 	const session = useStudioDraftSession({
@@ -83,20 +97,46 @@ export const useStudioAtmosphereFormController = ({
 		commandName: "atmosphere",
 		isCurrentFn,
 	});
-	const setTitleFn = useCallback(
-		(next: string) => {
+	const editFn = useCallback(
+		(change: Partial<Pick<AtmosphereSchema.Type, "title" | "lighting">>) => {
 			if (!navigation.canActFn() || action.readActiveFn() !== null) return;
-			setDraftTitleFn(next === canonicalTitle ? undefined : next);
+			setDraftFn((current) => {
+				const next = {
+					...(current ?? canonical),
+					...change,
+					uid: identity.uid,
+				};
+				return equalProjectValueFn(next, canonical) ? undefined : next;
+			});
 			setErrorFn(undefined);
 		},
 		[
 			navigation.canActFn,
 			action.readActiveFn,
-			canonicalTitle,
+			canonical,
+			identity.uid,
+		],
+	);
+	const setTitleFn = useCallback(
+		(title: string) =>
+			editFn({
+				title,
+			}),
+		[
+			editFn,
+		],
+	);
+	const setLightingFn = useCallback(
+		(lighting: AtmosphereLightingSchema.Type) =>
+			editFn({
+				lighting,
+			}),
+		[
+			editFn,
 		],
 	);
 	const clearDraftFn = useCallback(() => {
-		setDraftTitleFn(undefined);
+		setDraftFn(undefined);
 		setErrorFn(undefined);
 		session.resetFn();
 	}, [
@@ -124,21 +164,15 @@ export const useStudioAtmosphereFormController = ({
 	const commitFn = useCallback(
 		async (kind: "save" | "delete", canAdmitFn?: () => boolean) => {
 			if (!isCurrentFn() || (canAdmitFn !== undefined && !canAdmitFn())) return false;
-			const name = TitleSchema.safeParse(title);
-			if (kind === "save" && !name.success) {
-				setErrorFn(name.error.issues[0]?.message);
+			const parsed = AtmosphereSchema.safeParse(value);
+			if (kind === "save" && !parsed.success) {
+				setErrorFn(parsed.error.issues[0]?.message);
 				return false;
 			}
-			const replacement =
-				kind === "save" && name.success
-					? {
-							uid: identity.uid,
-							title: name.data,
-						}
-					: undefined;
+			const replacement = kind === "save" && parsed.success ? parsed.data : undefined;
 			const receipt = {
 				kind,
-				title,
+				value,
 			};
 			if (!action.claimFn(receipt)) return false;
 			setErrorFn(undefined);
@@ -201,7 +235,7 @@ export const useStudioAtmosphereFormController = ({
 				});
 				if (!saved.saved || !isCurrentFn()) return false;
 				session.settleFn(session.expectedTokenRef.current);
-				setDraftTitleFn(undefined);
+				setDraftFn(undefined);
 				if (kind === "delete") await openListFn();
 				return true;
 			} catch (cause) {
@@ -220,7 +254,7 @@ export const useStudioAtmosphereFormController = ({
 		},
 		[
 			isCurrentFn,
-			title,
+			value,
 			identity,
 			action.claimFn,
 			action.releaseFn,
@@ -285,7 +319,7 @@ export const useStudioAtmosphereFormController = ({
 		id: `atmosphere:${project.projectId}:${identity.uid}`,
 		discardFn: clearDraftFn,
 		isDirtyFn: session.isDirtyFn,
-		isValidFn: () => session.canSave && TitleSchema.safeParse(title).success,
+		isValidFn: () => session.canSave && validation.success,
 		ownsRouteFn: (location) =>
 			location.routeId ===
 				resolvePath(
@@ -303,13 +337,18 @@ export const useStudioAtmosphereFormController = ({
 	if (failure !== undefined) throw failure;
 	return {
 		atmosphereUid: identity.uid,
-		title,
+		title: value.title,
 		setTitleFn,
+		lighting: value.lighting,
+		lightingError: validation.success
+			? undefined
+			: validation.error.issues.find((issue) => issue.path[0] === "lighting")?.message,
+		setLightingFn,
 		isNew: identity.isNew,
 		dirty,
 		pending,
 		missing: missing && action.active?.kind !== "delete",
-		canSave: session.canSave && TitleSchema.safeParse(title).success,
+		canSave: session.canSave && validation.success,
 		error,
 		confirmation: session.confirmation,
 		saveFn,

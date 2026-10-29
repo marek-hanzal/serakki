@@ -11,6 +11,9 @@ export const writeGameProjectFixtureFx = Effect.fn("writeGameProjectFixtureFx")(
 	const config = GameConfigSchema.parse({
 		atmospheres: [
 			{
+				lighting: {
+					type: "off",
+				},
 				uid: "atmosphere:default",
 				title: "Default",
 			},

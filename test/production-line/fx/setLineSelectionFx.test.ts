@@ -29,6 +29,9 @@ const line = (id: string, title: string, isDefault = false) => ({
 const config = GameConfigSchema.parse({
 	atmospheres: [
 		{
+			lighting: {
+				type: "off",
+			},
 			uid: "atmosphere:default",
 			title: "Default",
 		},

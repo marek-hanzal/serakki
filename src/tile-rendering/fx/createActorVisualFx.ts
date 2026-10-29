@@ -33,6 +33,7 @@ export namespace createActorVisualFx {
 		readonly textures: TextureStore;
 		readonly effectLayers?: ArtworkEffectLayers;
 		readonly shadowLayer?: RenderLayer;
+		readonly foregroundLayer?: RenderLayer;
 	}
 }
 
@@ -217,6 +218,7 @@ export const createActorVisualFx = Effect.fn("createActorVisualFx")(function* ({
 	textures,
 	effectLayers,
 	shadowLayer,
+	foregroundLayer,
 }: createActorVisualFx.Props) {
 	const primaryLease = textures.acquireFn(item.sourceUrl, {
 		shadow: true,
@@ -332,6 +334,7 @@ export const createActorVisualFx = Effect.fn("createActorVisualFx")(function* ({
 		compositeNightShadow,
 	);
 	container.addChild(shadowContainer, artworkLayer, badgeBackground, badge);
+	foregroundLayer?.attach(badgeBackground, badge);
 	shadowLayer?.attach(primaryShadow, compositeShadow, primaryNightShadow, compositeNightShadow);
 	if (effectSprite !== undefined && item.effect !== undefined) {
 		container.addChild(effectSprite);

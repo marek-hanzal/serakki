@@ -41,6 +41,9 @@ describe("writeGameProjectJsonSchemaFx", () => {
 				config: {
 					atmospheres: [
 						{
+							lighting: {
+								type: "off",
+							},
 							uid: "atmosphere:default",
 							title: "Default",
 						},

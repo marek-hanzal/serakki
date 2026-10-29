@@ -49,6 +49,9 @@ const createConfigFn = (destination: number | "previous") =>
 	GameConfigSchema.parse({
 		atmospheres: [
 			{
+				lighting: {
+					type: "off",
+				},
 				uid: "atmosphere:default",
 				title: "Default",
 			},

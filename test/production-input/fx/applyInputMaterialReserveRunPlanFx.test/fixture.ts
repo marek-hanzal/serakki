@@ -20,6 +20,9 @@ export const createReserveFixtureFn = (quantity = 3, population = quantity + 2) 
 		GameConfigSchema.parse({
 			atmospheres: [
 				{
+					lighting: {
+						type: "off",
+					},
 					uid: "atmosphere:default",
 					title: "Default",
 				},

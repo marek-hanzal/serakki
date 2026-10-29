@@ -279,6 +279,9 @@ beforeEach(() => {
 		config: prepareGameConfigFn({
 			atmospheres: [
 				{
+					lighting: {
+						type: "off",
+					},
 					uid: "atmosphere:default",
 					title: "Default",
 				},

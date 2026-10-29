@@ -26,7 +26,22 @@ const readLightFn = (elapsed: number, color: number, strength: number, scale: nu
 export const readArtworkShadowLightingFn = (
 	time: GameTimeSchema.Type,
 	palette: Pick<PixiScenePalette, "shadow" | "nightShadow">,
+	style = {
+		day: {
+			intensity: 0.5,
+			length: 1,
+		},
+		night: {
+			intensity: 0.38,
+			length: 0.86,
+		},
+	},
 ): ArtworkShadowLighting => ({
-	day: readLightFn(time - 360, palette.shadow, 0.5, 1),
-	night: readLightFn((time + 360) % 1440, palette.nightShadow, 0.38, 0.86),
+	day: readLightFn(time - 360, palette.shadow, style.day.intensity, style.day.length),
+	night: readLightFn(
+		(time + 360) % 1440,
+		palette.nightShadow,
+		style.night.intensity,
+		style.night.length,
+	),
 });

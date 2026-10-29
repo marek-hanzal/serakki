@@ -1,3 +1,4 @@
+import { DefaultAtmosphereLighting } from "~/atmosphere/constant/DefaultAtmosphereLighting";
 import bundledTranslations from "~/game-language/translations.json";
 import { readPackTranslationSlotsFn } from "~/pack-translation/fn/readPackTranslationSlotsFn";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
@@ -511,6 +512,7 @@ const config = {
 		{
 			uid: "atmosphere:default",
 			title: "Default",
+			lighting: structuredClone(DefaultAtmosphereLighting),
 		},
 	],
 	cursors: {},

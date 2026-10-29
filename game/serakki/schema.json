@@ -350,14 +350,447 @@
 				},
 				"title": {
 					"$ref": "urn:serakki:schema:project#/$defs/TitleSchema"
+				},
+				"lighting": {
+					"$ref": "urn:serakki:schema:project#/$defs/AtmosphereLightingSchema"
 				}
 			},
 			"required": [
 				"uid",
-				"title"
+				"title",
+				"lighting"
 			],
 			"additionalProperties": false,
 			"description": "A standalone named environment referenced by Board Templates."
+		},
+		"AtmosphereLightingSchema": {
+			"oneOf": [
+				{
+					"type": "object",
+					"properties": {
+						"type": {
+							"type": "string",
+							"const": "off"
+						}
+					},
+					"required": [
+						"type"
+					],
+					"additionalProperties": false
+				},
+				{
+					"type": "object",
+					"properties": {
+						"type": {
+							"type": "string",
+							"const": "fixed"
+						},
+						"frame": {
+							"$ref": "urn:serakki:schema:project#/$defs/AtmosphereLightingFrameSchema"
+						},
+						"variation": {
+							"$ref": "urn:serakki:schema:project#/$defs/AtmosphereLightVariationSchema"
+						},
+						"position": {
+							"type": "object",
+							"properties": {
+								"x": {
+									"type": "number",
+									"minimum": -1,
+									"maximum": 2
+								},
+								"y": {
+									"type": "number",
+									"minimum": -1,
+									"maximum": 2
+								},
+								"angle": {
+									"type": "number",
+									"minimum": -180,
+									"maximum": 180
+								}
+							},
+							"required": [
+								"x",
+								"y",
+								"angle"
+							],
+							"additionalProperties": false
+						},
+						"shadowOffset": {
+							"type": "number",
+							"minimum": -2,
+							"maximum": 2
+						}
+					},
+					"required": [
+						"type",
+						"frame",
+						"variation",
+						"position",
+						"shadowOffset"
+					],
+					"additionalProperties": false
+				},
+				{
+					"type": "object",
+					"properties": {
+						"type": {
+							"type": "string",
+							"const": "cycle"
+						},
+						"timing": {
+							"$ref": "urn:serakki:schema:project#/$defs/AtmosphereCycleTimingSchema"
+						},
+						"variation": {
+							"$ref": "urn:serakki:schema:project#/$defs/AtmosphereLightVariationSchema"
+						},
+						"day": {
+							"$ref": "urn:serakki:schema:project#/$defs/AtmosphereLightingFrameSchema"
+						},
+						"night": {
+							"$ref": "urn:serakki:schema:project#/$defs/AtmosphereLightingFrameSchema"
+						},
+						"dawn": {
+							"type": "object",
+							"properties": {
+								"color": {
+									"$ref": "urn:serakki:schema:project#/$defs/AtmosphereColorSchema"
+								},
+								"intensity": {
+									"type": "number",
+									"minimum": 0,
+									"maximum": 1
+								}
+							},
+							"required": [
+								"color",
+								"intensity"
+							],
+							"additionalProperties": false
+						},
+						"dusk": {
+							"type": "object",
+							"properties": {
+								"color": {
+									"$ref": "urn:serakki:schema:project#/$defs/AtmosphereColorSchema"
+								},
+								"intensity": {
+									"type": "number",
+									"minimum": 0,
+									"maximum": 1
+								}
+							},
+							"required": [
+								"color",
+								"intensity"
+							],
+							"additionalProperties": false
+						}
+					},
+					"required": [
+						"type",
+						"timing",
+						"variation",
+						"day",
+						"night",
+						"dawn",
+						"dusk"
+					],
+					"additionalProperties": false
+				}
+			]
+		},
+		"AtmosphereLightingFrameSchema": {
+			"type": "object",
+			"properties": {
+				"board": {
+					"type": "object",
+					"properties": {
+						"a": {
+							"$ref": "urn:serakki:schema:project#/$defs/AtmosphereColorSchema"
+						},
+						"b": {
+							"$ref": "urn:serakki:schema:project#/$defs/AtmosphereColorSchema"
+						},
+						"brightness": {
+							"type": "number",
+							"minimum": 0,
+							"maximum": 2
+						},
+						"saturation": {
+							"type": "number",
+							"minimum": 0,
+							"maximum": 2
+						}
+					},
+					"required": [
+						"a",
+						"b",
+						"brightness",
+						"saturation"
+					],
+					"additionalProperties": false
+				},
+				"ambient": {
+					"type": "object",
+					"properties": {
+						"color": {
+							"$ref": "urn:serakki:schema:project#/$defs/AtmosphereColorSchema"
+						},
+						"intensity": {
+							"type": "number",
+							"minimum": 0,
+							"maximum": 1
+						}
+					},
+					"required": [
+						"color",
+						"intensity"
+					],
+					"additionalProperties": false
+				},
+				"band": {
+					"type": "object",
+					"properties": {
+						"color": {
+							"$ref": "urn:serakki:schema:project#/$defs/AtmosphereColorSchema"
+						},
+						"intensity": {
+							"type": "number",
+							"minimum": 0,
+							"maximum": 1
+						},
+						"width": {
+							"type": "number",
+							"minimum": 0.1,
+							"maximum": 2
+						},
+						"softness": {
+							"type": "number",
+							"minimum": 0.05,
+							"maximum": 1
+						}
+					},
+					"required": [
+						"color",
+						"intensity",
+						"width",
+						"softness"
+					],
+					"additionalProperties": false
+				},
+				"shadow": {
+					"type": "object",
+					"properties": {
+						"color": {
+							"$ref": "urn:serakki:schema:project#/$defs/AtmosphereColorSchema"
+						},
+						"intensity": {
+							"type": "number",
+							"minimum": 0,
+							"maximum": 1
+						},
+						"length": {
+							"type": "number",
+							"minimum": 0.1,
+							"maximum": 3
+						}
+					},
+					"required": [
+						"color",
+						"intensity",
+						"length"
+					],
+					"additionalProperties": false
+				}
+			},
+			"required": [
+				"board",
+				"ambient",
+				"band",
+				"shadow"
+			],
+			"additionalProperties": false
+		},
+		"AtmosphereColorSchema": {
+			"type": "string",
+			"pattern": "^#[\\da-fA-F]{6}$"
+		},
+		"AtmosphereLightVariationSchema": {
+			"type": "object",
+			"properties": {
+				"seed": {
+					"type": "integer",
+					"minimum": 0,
+					"maximum": 2147483647
+				},
+				"count": {
+					"type": "integer",
+					"minimum": 1,
+					"maximum": 16
+				},
+				"width": {
+					"type": "object",
+					"properties": {
+						"min": {
+							"type": "number",
+							"minimum": 0.01,
+							"maximum": 2
+						},
+						"max": {
+							"type": "number",
+							"minimum": 0.01,
+							"maximum": 2
+						}
+					},
+					"required": [
+						"min",
+						"max"
+					],
+					"additionalProperties": false
+				},
+				"intensity": {
+					"type": "object",
+					"properties": {
+						"min": {
+							"type": "number",
+							"minimum": 0,
+							"maximum": 1
+						},
+						"max": {
+							"type": "number",
+							"minimum": 0,
+							"maximum": 1
+						}
+					},
+					"required": [
+						"min",
+						"max"
+					],
+					"additionalProperties": false
+				},
+				"strength": {
+					"type": "number",
+					"minimum": 0,
+					"maximum": 1
+				},
+				"softness": {
+					"type": "number",
+					"minimum": 0.05,
+					"maximum": 1
+				},
+				"angle": {
+					"type": "number",
+					"minimum": -180,
+					"maximum": 180
+				},
+				"cycles": {
+					"type": "integer",
+					"minimum": 0,
+					"maximum": 96
+				}
+			},
+			"required": [
+				"seed",
+				"count",
+				"width",
+				"intensity",
+				"strength",
+				"softness",
+				"angle",
+				"cycles"
+			],
+			"additionalProperties": false,
+			"description": "Seeded soft light patches. Widths use the larger Board dimension, angle uses degrees, strength 0 disables the mask, and integer cycles per game day keeps motion continuous through midnight. Zero cycles freezes the mask."
+		},
+		"AtmosphereCycleTimingSchema": {
+			"type": "object",
+			"properties": {
+				"midnight": {
+					"type": "object",
+					"properties": {
+						"time": {
+							"$ref": "urn:serakki:schema:project#/$defs/GameTimeSchema"
+						},
+						"duration": {
+							"exclusiveMinimum": 0,
+							"$ref": "urn:serakki:schema:project#/$defs/GameTimeSchema"
+						}
+					},
+					"required": [
+						"time",
+						"duration"
+					],
+					"additionalProperties": false
+				},
+				"dawn": {
+					"type": "object",
+					"properties": {
+						"time": {
+							"$ref": "urn:serakki:schema:project#/$defs/GameTimeSchema"
+						},
+						"duration": {
+							"exclusiveMinimum": 0,
+							"$ref": "urn:serakki:schema:project#/$defs/GameTimeSchema"
+						}
+					},
+					"required": [
+						"time",
+						"duration"
+					],
+					"additionalProperties": false
+				},
+				"noon": {
+					"type": "object",
+					"properties": {
+						"time": {
+							"$ref": "urn:serakki:schema:project#/$defs/GameTimeSchema"
+						},
+						"duration": {
+							"exclusiveMinimum": 0,
+							"$ref": "urn:serakki:schema:project#/$defs/GameTimeSchema"
+						}
+					},
+					"required": [
+						"time",
+						"duration"
+					],
+					"additionalProperties": false
+				},
+				"dusk": {
+					"type": "object",
+					"properties": {
+						"time": {
+							"$ref": "urn:serakki:schema:project#/$defs/GameTimeSchema"
+						},
+						"duration": {
+							"exclusiveMinimum": 0,
+							"$ref": "urn:serakki:schema:project#/$defs/GameTimeSchema"
+						}
+					},
+					"required": [
+						"time",
+						"duration"
+					],
+					"additionalProperties": false
+				}
+			},
+			"required": [
+				"midnight",
+				"dawn",
+				"noon",
+				"dusk"
+			],
+			"additionalProperties": false,
+			"description": "Each time and duration uses game minutes. Windows follow midnight, dawn, noon, dusk, may cross 00:00 and must leave a gap before the next phase."
+		},
+		"GameTimeSchema": {
+			"type": "number",
+			"minimum": 0,
+			"exclusiveMaximum": 1440,
+			"multipleOf": 0.0001,
+			"description": "Game minutes since midnight, from 0 inclusive to 1440 exclusive, with four decimal places."
 		},
 		"music.MusicSchema": {
 			"type": "object",
@@ -651,13 +1084,6 @@
 				}
 			],
 			"description": "An authored Game text slot. A Line hint is additionally identified by its exact English value, never its rule position."
-		},
-		"GameTimeSchema": {
-			"type": "number",
-			"minimum": 0,
-			"exclusiveMaximum": 1440,
-			"multipleOf": 0.0001,
-			"description": "Game minutes since midnight, from 0 inclusive to 1440 exclusive, with four decimal places."
 		},
 		"AuthoredSpaceSchema": {
 			"type": "integer",

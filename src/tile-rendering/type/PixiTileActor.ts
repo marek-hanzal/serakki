@@ -16,6 +16,7 @@ export interface PixiTileActor {
 	readonly visuals: Set<ActorVisual>;
 	readonly effectLayers?: ArtworkEffectLayers;
 	readonly shadowLayer?: RenderLayer;
+	readonly foregroundLayer?: RenderLayer;
 	currentVisual: ActorVisual;
 	pendingVisual: ActorVisual | null;
 	item: TileActorItem;

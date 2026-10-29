@@ -1,5 +1,6 @@
 import { Clock3, Moon, Sun, Sunrise, Sunset } from "lucide-react";
-import { useMemo, useState } from "react";
+import { useMemo } from "react";
+import { StudioTimeInput } from "~/studio-control/ui/StudioTimeInput";
 import type { GameTimeSchema } from "~/game-time/schema/GameTimeSchema";
 import { ActionMenu } from "~/ui/ui/ActionMenu";
 import { Button } from "~/ui/ui/Button";
@@ -10,20 +11,12 @@ interface StudioBoardTimeControlProps {
 	readonly onChangeFn: (time: GameTimeSchema.Type) => void;
 }
 
-const readEnteredTimeFn = (value: string): GameTimeSchema.Type | undefined => {
-	const match = /^(\d{1,2})(?::([0-5]\d))?$/.exec(value.trim());
-	if (match === null) return undefined;
-	const hours = Number(match[1]);
-	return hours < 24 ? hours * 60 + Number(match[2] ?? 0) : undefined;
-};
-
 /** Edits live Board time; the runtime remains the clock and the project start is untouched. */
 export const StudioBoardTimeControl = ({
 	disabled,
 	time,
 	onChangeFn,
 }: StudioBoardTimeControlProps) => {
-	const [draft, setDraftFn] = useState<string>();
 	const options = useMemo(
 		() => [
 			{
@@ -64,31 +57,22 @@ export const StudioBoardTimeControl = ({
 			onChangeFn,
 		],
 	);
-	const value = `${String(Math.floor(time / 60)).padStart(2, "0")}:${String(Math.floor(time % 60)).padStart(2, "0")}`;
+
 	return (
 		<div
 			className="mr-2 flex shrink-0 items-center gap-1"
 			data-ui="StudioBoardTime"
 		>
-			<input
-				type="text"
-				value={draft ?? value}
-				autoComplete="off"
-				spellCheck={false}
+			<StudioTimeInput
+				time={time}
 				disabled={disabled}
 				title="Board time"
-				data-ui="StudioBoardTimeInput"
+				dataUi="StudioBoardTimeInput"
 				className="h-9 w-28 rounded-lg border border-control-border bg-[var(--ak-studio-background)] px-2 text-sm text-foreground tabular-nums outline-none disabled:cursor-not-allowed disabled:opacity-50"
-				onChange={(event) => setDraftFn(event.currentTarget.value)}
-				onKeyDown={(event) => {
-					if (event.key === "Enter") event.currentTarget.blur();
-				}}
-				onBlur={(event) => {
-					const next = draft === undefined ? undefined : readEnteredTimeFn(draft);
-					setDraftFn(undefined);
+				onCommitFn={(next, event) => {
 					// Choosing a phase replaces this draft instead of admitting two competing commands.
 					if (event.currentTarget.parentElement?.contains(event.relatedTarget)) return;
-					if (!disabled && next !== undefined) onChangeFn(next);
+					onChangeFn(next);
 				}}
 			/>
 			<ActionMenu

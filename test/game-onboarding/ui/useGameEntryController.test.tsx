@@ -107,6 +107,9 @@ const entryFn = (tutorialSeen: boolean, introduction = "An authored letter."): G
 		},
 		atmospheres: [
 			{
+				lighting: {
+					type: "off",
+				},
 				uid: "atmosphere:default",
 				title: "Default",
 			},

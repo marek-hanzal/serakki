@@ -60,6 +60,9 @@ export const configFn = (outcome: OutcomeTableSchema.Type, width = 3) =>
 	GameConfigSchema.parse({
 		atmospheres: [
 			{
+				lighting: {
+					type: "off",
+				},
 				uid: "atmosphere:default",
 				title: "Default",
 			},

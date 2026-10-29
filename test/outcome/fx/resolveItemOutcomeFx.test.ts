@@ -10,6 +10,9 @@ import { resolveItemOutcomeFx } from "~/outcome/fx/resolveItemOutcomeFx";
 const config = GameConfigSchema.parse({
 	atmospheres: [
 		{
+			lighting: {
+				type: "off",
+			},
 			uid: "atmosphere:default",
 			title: "Default",
 		},

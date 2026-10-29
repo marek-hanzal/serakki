@@ -11,6 +11,9 @@ import { whenFx } from "~/production-condition/fx/whenFx";
 const config = GameConfigSchema.parse({
 	atmospheres: [
 		{
+			lighting: {
+				type: "off",
+			},
 			uid: "atmosphere:default",
 			title: "Default",
 		},

@@ -1,3 +1,6 @@
+import { StudioTimeInput } from "~/studio-control/ui/StudioTimeInput";
+import { StudioValueField } from "~/studio-control/ui/StudioValueField";
+import { readStudioFieldErrorFn } from "~/studio-control/fn/readStudioFieldErrorFn";
 import { AuthoredSpaceSchema } from "~/space/schema/AuthoredSpaceSchema";
 import { BoardGrid } from "~/board-authoring/ui/BoardGrid";
 import { useProjectBoardController } from "~/project-authoring/ui/useProjectBoardController";
@@ -28,13 +31,19 @@ export const ProjectBoardSection = (props: ProjectBoardSectionProps) => {
 		>
 			<form.AppField name="start.time">
 				{(field) => (
-					<field.NumberField
-						label="Initial time (game minutes)"
-						description="720 = 12:00 (noon), 0 = 00:00 (midnight). Applies to a new game only."
-						min={0}
-						max={1439.9999}
-						step={0.0001}
-					/>
+					<StudioValueField
+						label="Initial time"
+						description="Enter game hours (13) or HH:mm (13:30). Applies to a new game only."
+						error={readStudioFieldErrorFn(field.state.meta.errors)}
+					>
+						<StudioTimeInput
+							time={field.state.value}
+							name={field.name}
+							title="Initial time"
+							onChangeFn={(time) => field.handleChange(time)}
+							onBlurFn={field.handleBlur}
+						/>
+					</StudioValueField>
 				)}
 			</form.AppField>
 			<div className="grid grid-cols-2 items-start gap-4">

@@ -40,6 +40,9 @@ export const createJobTestConfig = (maxQueueSize = 2, runtimeMs = 1_000) =>
 	GameConfigSchema.parse({
 		atmospheres: [
 			{
+				lighting: {
+					type: "off",
+				},
 				uid: "atmosphere:default",
 				title: "Default",
 			},

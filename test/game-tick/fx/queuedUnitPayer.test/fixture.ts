@@ -14,6 +14,9 @@ export const createConfig = (amount = 1, inputCount = 1) =>
 	GameConfigSchema.parse({
 		atmospheres: [
 			{
+				lighting: {
+					type: "off",
+				},
 				uid: "atmosphere:default",
 				title: "Default",
 			},

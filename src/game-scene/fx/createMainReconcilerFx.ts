@@ -159,6 +159,7 @@ export const createMainReconcilerFx = Effect.fn("createMainReconcilerFx")(functi
 		const actor = yield* createTileActorFx({
 			effectLayers: surface.effectLayers,
 			shadowLayer: surface.shadowLayer,
+			foregroundLayer: surface.foregroundLayer,
 			frames: application.frames,
 			item,
 			palette: readPaletteFn(),

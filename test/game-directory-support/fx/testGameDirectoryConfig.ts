@@ -3,6 +3,9 @@ import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 export const testGameDirectoryConfig = GameConfigSchema.parse({
 	atmospheres: [
 		{
+			lighting: {
+				type: "off",
+			},
 			uid: "atmosphere:default",
 			title: "Default",
 		},

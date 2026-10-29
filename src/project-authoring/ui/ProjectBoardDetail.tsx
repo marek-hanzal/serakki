@@ -1,3 +1,4 @@
+import { formatGameTimeFn } from "~/game-time/fn/formatGameTimeFn";
 import { useStudioEntry } from "~/studio-entry/ui/useStudioEntry";
 import { StudioRootCard } from "~/authoring-shell/ui/StudioRootCard";
 import { StudioSearchCombobox } from "~/studio-control/ui/StudioSearchCombobox";
@@ -24,8 +25,7 @@ export const ProjectBoardDetail = ({ project, initialSpace }: ProjectBoardDetail
 					as="div"
 					label="Initial time"
 				>
-					{String(Math.floor(project.config.start.time / 60)).padStart(2, "0")}:
-					{String(Math.floor(project.config.start.time % 60)).padStart(2, "0")}
+					{formatGameTimeFn(project.config.start.time)}
 				</StudioValueField>
 			</StudioRootCard>
 			<StudioRootCard

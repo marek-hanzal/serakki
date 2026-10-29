@@ -60,6 +60,9 @@ export const configFn = (items: Record<string, unknown>, extra: Record<string, u
 	GameConfigSchema.parse({
 		atmospheres: [
 			{
+				lighting: {
+					type: "off",
+				},
 				uid: "atmosphere:default",
 				title: "Default",
 			},

@@ -9,6 +9,9 @@ import type { ResourceSchema } from "~/game-config-resource/schema/ResourceSchem
 export const studioTestConfig = GameConfigSchema.parse({
 	atmospheres: [
 		{
+			lighting: {
+				type: "off",
+			},
 			uid: "atmosphere:default",
 			title: "Default",
 		},

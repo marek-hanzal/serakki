@@ -488,6 +488,7 @@ export const createReconcilerHarness = ({
 	const transientActorLayer = new Container();
 	const surface = {
 		shadowLayer: new RenderLayer(),
+		foregroundLayer: new RenderLayer(),
 		effectLayers: {
 			multiply: new RenderLayer(),
 			screen: new RenderLayer(),
@@ -515,6 +516,7 @@ export const createReconcilerHarness = ({
 		renderDropFeedbackFx: () => Effect.void,
 		redrawFx: Effect.void,
 		setPaletteFx: () => Effect.void,
+		setLightingFx: () => Effect.void,
 		setTransitionFx: () => Effect.void,
 		transientActorLayer,
 	} satisfies MainSurface;

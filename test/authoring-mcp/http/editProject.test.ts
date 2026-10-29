@@ -68,6 +68,9 @@ describe("Studio MCP project configuration", () => {
 				patch: {
 					atmospheres: [
 						{
+							lighting: {
+								type: "off",
+							},
 							uid: "atmosphere:default",
 							title: "Default",
 						},
@@ -171,6 +174,9 @@ describe("Studio MCP project configuration", () => {
 				patch: {
 					atmospheres: [
 						{
+							lighting: {
+								type: "off",
+							},
 							uid: "atmosphere:default",
 							title: "Default",
 						},

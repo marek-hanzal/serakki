@@ -14,6 +14,11 @@ interface DrawSurfaceProps {
 	readonly surface: SurfaceLayout | null;
 	readonly surfaceColor: number;
 	readonly showGridLines?: boolean;
+	/** Main Board retains white geometry so changing light only updates two tints. */
+	readonly slotGraphics?: readonly [
+		Graphics,
+		Graphics,
+	];
 }
 
 /** Paints one checkerboard grid without retaining layout or palette state. */
@@ -24,21 +29,28 @@ export const drawSurfaceFx = Effect.fn("drawSurfaceFx")(function* ({
 	surface,
 	surfaceColor,
 	showGridLines = true,
+	slotGraphics,
 }: DrawSurfaceProps) {
 	graphics.clear();
+	for (const cells of slotGraphics ?? []) cells.clear();
 	if (surface === null) {
 		graphics.visible = false;
+		for (const cells of slotGraphics ?? []) cells.visible = false;
 		return;
 	}
 	graphics.visible = true;
+	for (const cells of slotGraphics ?? []) cells.visible = true;
 	const radius = readSurfaceRadiusFn(surface);
-	graphics.roundRect(surface.x, surface.y, surface.width, surface.height, radius).fill({
-		alpha: 0.78,
-		color: surfaceColor,
-	});
+	if (slotGraphics === undefined)
+		graphics.roundRect(surface.x, surface.y, surface.width, surface.height, radius).fill({
+			alpha: 0.78,
+			color: surfaceColor,
+		});
 	for (let y = 0; y < surface.rows; y += 1) {
 		for (let x = 0; x < surface.columns; x += 1) {
-			graphics
+			const parity = (x + y) % 2;
+			const cells = slotGraphics?.[parity] ?? graphics;
+			cells
 				.rect(
 					surface.x + x * surface.cellSize,
 					surface.y + y * surface.cellSize,
@@ -46,15 +58,23 @@ export const drawSurfaceFx = Effect.fn("drawSurfaceFx")(function* ({
 					surface.cellSize,
 				)
 				.fill({
-					alpha: 0.92,
-					color: slotColors[(x + y) % 2],
+					alpha: slotGraphics === undefined ? 0.92 : 1,
+					color: slotGraphics === undefined ? slotColors[parity] : 0xffffff,
 				});
-			if (showGridLines)
+			if (showGridLines) {
+				if (slotGraphics !== undefined)
+					graphics.rect(
+						surface.x + x * surface.cellSize,
+						surface.y + y * surface.cellSize,
+						surface.cellSize,
+						surface.cellSize,
+					);
 				graphics.stroke({
 					alpha: 0.55,
 					color: lineColor,
 					width: 1,
 				});
+			}
 		}
 	}
 	if (showGridLines)

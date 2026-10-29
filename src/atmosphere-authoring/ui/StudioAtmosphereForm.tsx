@@ -1,3 +1,5 @@
+import { match } from "ts-pattern";
+import { AtmosphereLightingFields } from "~/atmosphere-authoring/ui/AtmosphereLightingFields";
 import { createClientOnlyFn } from "@tanstack/react-start";
 import { CloudSun, ShieldAlert, ShieldCheck } from "lucide-react";
 import { useState } from "react";
@@ -23,7 +25,7 @@ export const StudioAtmosphereForm = createClientOnlyFn(
 		const studioEntry = useStudioEntry();
 		const navigation = useStudioShellNavigation();
 		const controller = useStudioAtmosphereFormController(props);
-		const [section, setSectionFn] = useState<"general" | "delete">("general");
+		const [section, setSectionFn] = useState<"general" | "lighting" | "delete">("general");
 		const blockers =
 			project.config.templates?.filter(
 				({ atmosphereUid }) => atmosphereUid === controller.atmosphereUid,
@@ -59,6 +61,11 @@ export const StudioAtmosphereForm = createClientOnlyFn(
 									value: "general",
 									shortcut: "g",
 								},
+								{
+									label: "Lighting",
+									value: "lighting",
+									shortcut: "l",
+								},
 								...(controller.isNew
 									? []
 									: [
@@ -85,68 +92,78 @@ export const StudioAtmosphereForm = createClientOnlyFn(
 					className="grid gap-4"
 					data-ui="StudioAtmosphereForm"
 				>
-					{section === "general" ? (
-						<StudioFormCard>
-							<StudioTextControl
-								name="atmosphere-title"
-								label="Name"
-								value={controller.title}
-								readOnly={disabled}
-								onChangeFn={controller.setTitleFn}
+					{match(section)
+						.with("general", () => (
+							<StudioFormCard>
+								<StudioTextControl
+									name="atmosphere-title"
+									label="Name"
+									value={controller.title}
+									readOnly={disabled}
+									onChangeFn={controller.setTitleFn}
+								/>
+							</StudioFormCard>
+						))
+						.with("lighting", () => (
+							<AtmosphereLightingFields
+								value={controller.lighting}
+								error={controller.lightingError}
+								onChangeFn={controller.setLightingFn}
 							/>
-						</StudioFormCard>
-					) : (
-						<section
-							className="grid gap-3"
-							data-ui="AtmosphereDeleteSection"
-						>
-							<Status
-								dataUi="AtmosphereDeleteState"
-								size="large"
-								variant="flat"
-								icon={blockers.length > 0 ? ShieldAlert : ShieldCheck}
-								title={
-									blockers.length > 0
-										? "This atmosphere cannot be deleted yet"
-										: "This atmosphere can be deleted"
-								}
-								description={
-									blockers.length > 0
-										? "Assign a different Atmosphere to these Templates first."
-										: "Deleting this atmosphere removes its definition from the project."
-								}
-								action={
-									blockers.length > 0 ? undefined : (
-										<DangerButton
-											data-action={`delete atmosphere ${controller.atmosphereUid}`}
-											disabled={disabled}
-											onClick={() => void controller.deleteFn()}
-										>
-											Delete
-										</DangerButton>
-									)
-								}
-							/>
-							{blockers.map((template) => (
-								<ButtonLink
-									key={template.uid}
-									data-action={`edit template atmosphere ${template.uid}`}
-									data-ui="AtmosphereDeleteBlocker"
-									from={studioEntry}
-									to="./templates/$templateUid/form/$sectionId"
-									params={{
-										projectId: project.projectId,
-										templateUid: template.uid,
-										sectionId: "atmosphere",
-									}}
-									className="ak-list-row ak-list-row-interactive flex justify-start gap-3 p-4"
-								>
-									<CloudSun className="size-5 text-accent" />
-									{template.title}
-								</ButtonLink>
-							))}
-						</section>
-					)}
+						))
+						.with("delete", () => (
+							<section
+								className="grid gap-3"
+								data-ui="AtmosphereDeleteSection"
+							>
+								<Status
+									dataUi="AtmosphereDeleteState"
+									size="large"
+									variant="flat"
+									icon={blockers.length > 0 ? ShieldAlert : ShieldCheck}
+									title={
+										blockers.length > 0
+											? "This atmosphere cannot be deleted yet"
+											: "This atmosphere can be deleted"
+									}
+									description={
+										blockers.length > 0
+											? "Assign a different Atmosphere to these Templates first."
+											: "Deleting this atmosphere removes its definition from the project."
+									}
+									action={
+										blockers.length > 0 ? undefined : (
+											<DangerButton
+												data-action={`delete atmosphere ${controller.atmosphereUid}`}
+												disabled={disabled}
+												onClick={() => void controller.deleteFn()}
+											>
+												Delete
+											</DangerButton>
+										)
+									}
+								/>
+								{blockers.map((template) => (
+									<ButtonLink
+										key={template.uid}
+										data-action={`edit template atmosphere ${template.uid}`}
+										data-ui="AtmosphereDeleteBlocker"
+										from={studioEntry}
+										to="./templates/$templateUid/form/$sectionId"
+										params={{
+											projectId: project.projectId,
+											templateUid: template.uid,
+											sectionId: "atmosphere",
+										}}
+										className="ak-list-row ak-list-row-interactive flex justify-start gap-3 p-4"
+									>
+										<CloudSun className="size-5 text-accent" />
+										{template.title}
+									</ButtonLink>
+								))}
+							</section>
+						))
+						.exhaustive()}
 				</div>
 			</StudioFormSectionPage>
 		);

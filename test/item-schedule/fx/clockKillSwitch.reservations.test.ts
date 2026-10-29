@@ -27,6 +27,9 @@ const configFn = (terminalLine: "absent" | "blocked" | "retained") =>
 	GameConfigSchema.parse({
 		atmospheres: [
 			{
+				lighting: {
+					type: "off",
+				},
 				uid: "atmosphere:default",
 				title: "Default",
 			},

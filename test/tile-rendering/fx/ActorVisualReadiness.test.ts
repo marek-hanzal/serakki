@@ -4,13 +4,14 @@ import { readMediaUrlKeyFn } from "~/resource-delivery/fn/readMediaUrlKeyFn";
 // @vitest-environment jsdom
 
 import { Effect } from "effect";
-import { Texture } from "pixi.js";
+import { RenderLayer, Texture } from "pixi.js";
 import { describe, expect, it, vi } from "vitest";
 
 import type { TileActorItem } from "~/tile-presentation/type/TileActorItem";
 import type { ActorAnimator } from "~/tile-rendering/service/ActorAnimator";
 import { createTileActorFx } from "~/tile-rendering/fx/createTileActorFx";
 import { updateTileActorFx } from "~/tile-rendering/fx/updateTileActorFx";
+import { destroyTileActorFx } from "~/tile-rendering/fx/destroyTileActorFx";
 import type { PixiScenePalette } from "~/tile-rendering/type/PixiScenePalette";
 import type { TextureStore } from "~/tile-rendering/type/TextureStore";
 
@@ -167,8 +168,10 @@ const createActor = ({
 	readonly textures: TextureStore;
 }) => {
 	const { frames, invalidate } = createFrames();
+	const foregroundLayer = new RenderLayer();
 	const actor = Effect.runSync(
 		createTileActorFx({
+			foregroundLayer,
 			frames,
 			item,
 			palette,
@@ -180,6 +183,7 @@ const createActor = ({
 		actor,
 		frames,
 		invalidate,
+		foregroundLayer,
 	};
 };
 
@@ -205,7 +209,7 @@ describe("texture readiness", () => {
 
 	it("keeps the current visual renderable while a delayed incoming revision loads", async () => {
 		const { resolves, textures } = createControlledTextures();
-		const { actor, frames } = createActor({
+		const { actor, frames, foregroundLayer } = createActor({
 			textures,
 		});
 		const crossfades: Array<() => void> = [];
@@ -215,6 +219,9 @@ describe("texture readiness", () => {
 			}),
 		);
 		const oldVisual = actor.currentVisual;
+		expect(oldVisual.badge.parentRenderLayer).toBe(foregroundLayer);
+		expect(oldVisual.badgeBackground.parentRenderLayer).toBe(foregroundLayer);
+		expect(actor.progressBar.parentRenderLayer).toBe(foregroundLayer);
 		const oldTexture = new Texture();
 		const nextTexture = new Texture();
 
@@ -251,6 +258,8 @@ describe("texture readiness", () => {
 		expect(oldVisual.primary.texture).toBe(oldTexture);
 		expect(crossfadeArtworkFx).not.toHaveBeenCalled();
 		const pendingVisual = actor.pendingVisual;
+		expect(pendingVisual?.badge.parentRenderLayer).toBe(foregroundLayer);
+		expect(pendingVisual?.badgeBackground.parentRenderLayer).toBe(foregroundLayer);
 		const transitionGeneration = actor.visualTransitionGeneration;
 		const publishedBeforeCancel = vi.fn(() => {
 			expect(actor.currentVisual).toBe(pendingVisual);
@@ -288,11 +297,15 @@ describe("texture readiness", () => {
 		crossfades[0]?.();
 		expect(actor.pendingVisual).toBeNull();
 		expect(oldVisual.container.destroyed).toBe(true);
+		expect(oldVisual.badge.parentRenderLayer).toBeNull();
+		expect(oldVisual.badgeBackground.parentRenderLayer).toBeNull();
+		expect(actor.currentVisual.badge.parentRenderLayer).toBe(foregroundLayer);
 		expect(publishedBeforeCancel).toHaveBeenCalledOnce();
 
-		actor.container.destroy({
-			children: true,
-		});
+		Effect.runSync(destroyTileActorFx(actor));
+		expect(actor.currentVisual.badge.parentRenderLayer).toBeNull();
+		expect(actor.currentVisual.badgeBackground.parentRenderLayer).toBeNull();
+		expect(actor.progressBar.parentRenderLayer).toBeNull();
 		oldTexture.destroy();
 		nextTexture.destroy();
 	});

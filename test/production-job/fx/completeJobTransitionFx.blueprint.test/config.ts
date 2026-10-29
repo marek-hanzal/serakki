@@ -147,6 +147,9 @@ const blueprintOutput = (
 export const blueprintConfig = GameConfigSchema.parse({
 	atmospheres: [
 		{
+			lighting: {
+				type: "off",
+			},
 			uid: "atmosphere:default",
 			title: "Default",
 		},

@@ -21,6 +21,9 @@ const simpleItem = ({ id }: { id: string }) => {
 export const startTestConfig = GameConfigSchema.parse({
 	atmospheres: [
 		{
+			lighting: {
+				type: "off",
+			},
 			uid: "atmosphere:default",
 			title: "Default",
 		},

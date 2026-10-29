@@ -34,6 +34,9 @@ const existsWhen = (itemId: string) => {
 export const lineRunTestConfig = GameConfigSchema.parse({
 	atmospheres: [
 		{
+			lighting: {
+				type: "off",
+			},
 			uid: "atmosphere:default",
 			title: "Default",
 		},

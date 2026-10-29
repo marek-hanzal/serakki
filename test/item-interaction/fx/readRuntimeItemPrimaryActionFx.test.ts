@@ -11,6 +11,9 @@ import { startFx } from "~/game-start/fx/startFx";
 const config = GameConfigSchema.parse({
 	atmospheres: [
 		{
+			lighting: {
+				type: "off",
+			},
 			uid: "atmosphere:default",
 			title: "Default",
 		},
