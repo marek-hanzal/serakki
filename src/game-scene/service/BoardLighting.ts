@@ -1,10 +1,10 @@
 import type { Effect } from "effect";
 import type { GameTimeSchema } from "~/game-time/schema/GameTimeSchema";
-import type { ArtworkShadowLighting } from "~/tile-rendering/type/ArtworkShadowLighting";
+import type { AtmosphereLighting } from "~/atmosphere/type/AtmosphereLighting";
 
 /** Bounded presentation interpolation; it never extrapolates beyond committed engine time. */
 export interface BoardLighting {
-	readonly readFn: () => ArtworkShadowLighting;
+	readonly readFn: () => AtmosphereLighting;
 	readonly setTimeFx: (time: GameTimeSchema.Type) => Effect.Effect<void>;
 	readonly refreshFx: Effect.Effect<void>;
 	readonly closeFx: Effect.Effect<void>;

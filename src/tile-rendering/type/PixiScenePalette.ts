@@ -7,8 +7,6 @@ export interface PixiScenePalette {
 	readonly line: number;
 	readonly overlay: number;
 	readonly overlayForeground: number;
-	readonly shadow: number;
-	readonly nightShadow: number;
 	readonly success: number;
 	readonly surface: number;
 }

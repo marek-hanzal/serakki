@@ -64,15 +64,19 @@ export const createCursorGrabMotionFx = Effect.fn("createCursorGrabMotionFx")(()
 						pivotY: 0,
 					}),
 				);
-				if (cleanupFailure !== null) throw cleanupFailure;
 				runSyncFn(
 					animator.animateFx({
 						actor,
-						channel: "shadow-lift",
-						toLift: 0,
-						durationMs: 160,
+						channel: "drag-occlusion",
+						curve: {
+							kind: "spring",
+							bounce: 0,
+						},
+						durationMs: 140,
+						toFactor: 0,
 					}),
 				);
+				if (cleanupFailure !== null) throw cleanupFailure;
 			};
 
 			return {
@@ -140,9 +144,13 @@ export const createCursorGrabMotionFx = Effect.fn("createCursorGrabMotionFx")(()
 						runSyncFn(
 							animator.animateFx({
 								actor,
-								channel: "shadow-lift",
-								toLift: 1,
-								durationMs: 180,
+								channel: "drag-occlusion",
+								curve: {
+									kind: "spring",
+									bounce: 0,
+								},
+								durationMs: 140,
+								toFactor: 1,
 							}),
 						);
 					}),

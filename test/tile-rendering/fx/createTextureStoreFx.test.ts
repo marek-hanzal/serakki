@@ -6,6 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { createTextureStoreFx } from "~/tile-rendering/fx/createTextureStoreFx";
 import type { MediaUrl } from "~/resource-delivery/type/MediaUrl";
+import type { createArtworkShadowTextureFx } from "~/tile-rendering/fx/createArtworkShadowTextureFx";
 
 const createTexture = (pixelWidth: number, pixelHeight: number, resolution = 1) =>
 	new Texture({
@@ -30,7 +31,10 @@ const readUrlFn = (source: unknown) => {
 const assets = vi.hoisted(() => ({
 	load: vi.fn<(source: string) => Promise<Texture>>(),
 	unload: vi.fn<(source: string) => Promise<void>>(),
-	bakeShadow: vi.fn<(texture: Texture) => Effect.Effect<Texture, unknown>>(),
+	bakeShadow:
+		vi.fn<
+			(texture: Texture) => Effect.Effect<createArtworkShadowTextureFx.Textures, unknown>
+		>(),
 }));
 
 vi.mock("~/tile-rendering/fx/createArtworkShadowTextureFx", () => ({
@@ -38,7 +42,12 @@ vi.mock("~/tile-rendering/fx/createArtworkShadowTextureFx", () => ({
 }));
 
 beforeEach(() => {
-	assets.bakeShadow.mockImplementation(() => Effect.succeed(createTexture(2, 2)));
+	assets.bakeShadow.mockImplementation(() =>
+		Effect.succeed({
+			shadow: createTexture(2, 2),
+			occlusion: createTexture(2, 2),
+		}),
+	);
 });
 
 vi.mock("pixi.js", async (importOriginal) => {
@@ -77,7 +86,7 @@ describe("TextureStore", () => {
 				}),
 		};
 		const store = Effect.runSync(
-			createTextureStoreFx(32).pipe(Effect.provideService(ExecutionHost, selectedHost)),
+			createTextureStoreFx(48).pipe(Effect.provideService(ExecutionHost, selectedHost)),
 		);
 		const first = store.acquireFn(source, {
 			shadow: true,
@@ -137,21 +146,23 @@ describe("TextureStore", () => {
 		await Effect.runPromise(store.closeFx);
 	});
 
-	it("counts the shared shadow in its decoded idle budget after the final lease", async () => {
+	it("counts both derived masks in its decoded idle budget after the final lease", async () => {
 		assets.load.mockResolvedValue(createTexture(4, 4, 2));
 		const unload = assets.unload.mockResolvedValue(undefined);
-		const store = Effect.runSync(createTextureStoreFx(64));
+		const store = Effect.runSync(createTextureStoreFx(80));
 		const lease = store.acquireFn("resource:large", {
 			shadow: true,
 		});
 
 		await Effect.runPromise(lease.textureFx);
 		const shadow = await Effect.runPromise(lease.shadowTextureFx);
+		const occlusion = await Effect.runPromise(lease.occlusionTextureFx);
 		lease.releaseFn();
 
 		await vi.waitFor(() => expect(unload).toHaveBeenCalledWith("resource:large"));
 		await Effect.runPromise(store.closeFx);
 		expect(shadow.destroyed).toBe(true);
+		expect(occlusion.destroyed).toBe(true);
 	});
 
 	it("closes admission and clears pending loads after they settle", async () => {
@@ -171,6 +182,11 @@ describe("TextureStore", () => {
 					new Promise<Texture>((resolve) => {
 						resolveShadowFn = resolve;
 					}),
+			).pipe(
+				Effect.map((shadow) => ({
+					shadow,
+					occlusion: createTexture(2, 2),
+				})),
 			),
 		);
 		const lease = store.acquireFn("resource:pending", {
@@ -195,7 +211,13 @@ describe("TextureStore", () => {
 		assets.load.mockResolvedValue(createTexture(2, 2));
 		const unload = assets.unload.mockResolvedValue(undefined);
 		const shadow = createTexture(2, 2);
-		assets.bakeShadow.mockReturnValue(Effect.succeed(shadow));
+		const occlusion = createTexture(2, 2);
+		assets.bakeShadow.mockReturnValue(
+			Effect.succeed({
+				shadow,
+				occlusion,
+			}),
+		);
 		const store = Effect.runSync(createTextureStoreFx());
 		const lease = store.acquireFn("resource:cleanup", {
 			shadow: true,
@@ -205,6 +227,7 @@ describe("TextureStore", () => {
 			throw new Error("shadow destruction failed");
 		});
 		await expect(Effect.runPromise(store.closeFx)).rejects.toThrow("shadow destruction failed");
+		expect(occlusion.destroyed).toBe(true);
 		expect(unload).toHaveBeenCalledWith("resource:cleanup");
 		shadow.destroy(true);
 	});

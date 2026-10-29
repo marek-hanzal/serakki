@@ -1,24 +1,9 @@
 import type { AtmosphereLightingSchema } from "~/atmosphere/schema/AtmosphereLightingSchema";
 
-/** Explicit creation preset; persisted definitions always carry the complete chosen settings. */
+/** Explicit creation preset; persisted definitions carry the complete chosen settings. */
 export const DefaultAtmosphereLighting = {
 	type: "cycle",
-	variation: {
-		seed: 173,
-		count: 9,
-		width: {
-			min: 0.18,
-			max: 0.5,
-		},
-		intensity: {
-			min: 0.35,
-			max: 1,
-		},
-		strength: 0.6,
-		softness: 0.9,
-		angle: 65,
-		cycles: 24,
-	},
+	maxBrightness: 0.9,
 	timing: {
 		midnight: {
 			time: 0,
@@ -39,56 +24,22 @@ export const DefaultAtmosphereLighting = {
 	},
 	day: {
 		board: {
-			a: "#D8BCD4",
-			b: "#C3A0BE",
-			brightness: 1,
-			saturation: 1,
+			color: "#FFF4FA",
+			intensity: 0.65,
 		},
-		ambient: {
-			color: "#FFFEFC",
-			intensity: 0.04,
-		},
-		band: {
-			color: "#FFFDF7",
-			intensity: 0.14,
-			width: 0.7,
-			softness: 0.9,
-		},
-		shadow: {
-			color: "#201322",
-			intensity: 0.5,
-			length: 1,
+		items: {
+			color: "#FFF4FA",
+			intensity: 0.65,
 		},
 	},
 	night: {
 		board: {
-			a: "#72748D",
-			b: "#62647C",
-			brightness: 0.82,
-			saturation: 0.65,
-		},
-		ambient: {
-			color: "#36436F",
-			intensity: 0.5,
-		},
-		band: {
-			color: "#9CB8F0",
+			color: "#7674A8",
 			intensity: 0.12,
-			width: 0.6,
-			softness: 0.95,
 		},
-		shadow: {
-			color: "#061325",
-			intensity: 0.38,
-			length: 0.86,
+		items: {
+			color: "#7674A8",
+			intensity: 0.12,
 		},
-	},
-	dawn: {
-		color: "#FFBD72",
-		intensity: 0.38,
-	},
-	dusk: {
-		color: "#FF547E",
-		intensity: 0.65,
 	},
 } as const satisfies AtmosphereLightingSchema.Type;

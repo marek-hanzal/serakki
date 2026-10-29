@@ -1,8 +1,6 @@
-import type { Container, Filter, Graphics, MeshPlane, Sprite, Text, UniformGroup } from "pixi.js";
+import type { Container, Filter, Graphics, Sprite, Text, UniformGroup } from "pixi.js";
 
 import type { TileActorItem } from "~/tile-presentation/type/TileActorItem";
-
-import type { ArtworkShadowLighting } from "~/tile-rendering/type/ArtworkShadowLighting";
 
 export namespace ActorVisual {
 	export interface ReadyListener {
@@ -21,11 +19,11 @@ export interface ActorVisual {
 	readonly container: Container;
 	readonly primary: Sprite;
 	readonly composite: Sprite;
-	readonly shadowContainer: Container;
-	readonly primaryShadow: MeshPlane;
-	readonly compositeShadow: MeshPlane;
-	readonly primaryNightShadow: MeshPlane;
-	readonly compositeNightShadow: MeshPlane;
+	/** Detached mask handles share this face's texture leases; the light renderer only borrows them. */
+	readonly primaryShadow: Sprite;
+	readonly compositeShadow: Sprite;
+	readonly primaryOcclusion: Sprite;
+	readonly compositeOcclusion: Sprite;
 	readonly effectSprite?: Sprite;
 	readonly unitsFadeFilter: Filter;
 	readonly unitsFadeUniforms: UniformGroup<{
@@ -41,13 +39,15 @@ export interface ActorVisual {
 	readonly reportCriticalFailureFn: (cause: unknown) => void;
 	item: TileActorItem;
 	size: number;
-	shadowLift: number;
-	shadowLighting: ArtworkShadowLighting;
 	/** Last applied Pixi values, independent of canonical metadata and texture readiness. */
 	artworkLayout?: {
 		readonly inset: number;
 		readonly size: number;
 		readonly secondaryInset: number;
+	};
+	occlusionPose?: {
+		readonly artwork: NonNullable<ActorVisual["artworkLayout"]>;
+		readonly factor: number;
 	};
 	effectLayout?: {
 		readonly center: number;

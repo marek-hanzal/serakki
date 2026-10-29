@@ -70,6 +70,7 @@ describe("Studio MCP project configuration", () => {
 						{
 							lighting: {
 								type: "off",
+								maxBrightness: 0.9,
 							},
 							uid: "atmosphere:default",
 							title: "Default",
@@ -176,6 +177,7 @@ describe("Studio MCP project configuration", () => {
 						{
 							lighting: {
 								type: "off",
+								maxBrightness: 0.9,
 							},
 							uid: "atmosphere:default",
 							title: "Default",

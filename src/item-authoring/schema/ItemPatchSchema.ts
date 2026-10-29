@@ -15,6 +15,7 @@ export const ItemPatchSchema = z
 		ui: editableFields.ui.removeDefault().optional(),
 		music: editableFields.music.nullable(),
 		artwork: editableFields.artwork.optional(),
+		lighting: editableFields.lighting.nullable(),
 		units: editableFields.units.nullable(),
 		merge: editableFields.merge.nullable(),
 		lifetime: editableFields.lifetime.nullable(),

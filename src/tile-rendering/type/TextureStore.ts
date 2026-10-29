@@ -6,6 +6,7 @@ export namespace TextureStore {
 	export interface Lease {
 		readonly textureFx: Effect.Effect<Texture, unknown, never>;
 		readonly shadowTextureFx: Effect.Effect<Texture, unknown, never>;
+		readonly occlusionTextureFx: Effect.Effect<Texture, unknown, never>;
 		readonly releaseFn: () => void;
 	}
 }

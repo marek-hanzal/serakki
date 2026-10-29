@@ -4,7 +4,7 @@ import type { TileActorItem } from "~/tile-presentation/type/TileActorItem";
 import type { ActorVisual } from "~/tile-rendering/type/ActorVisual";
 import type { PixiScenePalette } from "~/tile-rendering/type/PixiScenePalette";
 import { updateArtworkEffectFx } from "~/tile-rendering/fx/updateArtworkEffectFx";
-import { updateArtworkShadowFx } from "~/tile-rendering/fx/updateArtworkShadowFx";
+import { DefaultItemLighting } from "~/item-definition/constant/DefaultItemLighting";
 
 export namespace updateActorVisualFx {
 	export interface Props {
@@ -52,8 +52,16 @@ export const updateActorVisualFx = Effect.fnUntraced(function* ({
 			size: artworkSize,
 			secondaryInset,
 		};
-		yield* updateArtworkShadowFx(visual);
 	}
+	const occlusionColor = Number.parseInt(
+		(item.lighting?.occlusionColor ?? DefaultItemLighting.occlusionColor).slice(1),
+		16,
+	);
+	const occlusionChanged = visual.primaryOcclusion.tint !== occlusionColor;
+	visual.primaryOcclusion.tint = visual.compositeOcclusion.tint = occlusionColor;
+	visual.primaryOcclusion.visible = occlusionColor !== 0xffffff;
+	visual.compositeOcclusion.visible =
+		occlusionColor !== 0xffffff && item.compositeUrl !== undefined;
 
 	let effectChanged = false;
 	if (visual.effectSprite !== undefined && item.effect !== undefined) {
@@ -95,7 +103,7 @@ export const updateActorVisualFx = Effect.fnUntraced(function* ({
 			visual.badgeBackground.visible = false;
 			visual.badgeLayout = null;
 		}
-		return artworkChanged || effectChanged || badgeChanged;
+		return artworkChanged || effectChanged || occlusionChanged || badgeChanged;
 	}
 	const label = formatTileBadgeLabelFn(item.badgeCount);
 	const badgeChanged =
@@ -105,7 +113,7 @@ export const updateActorVisualFx = Effect.fnUntraced(function* ({
 		badge.faceSize !== faceSize ||
 		badge.background !== palette.overlay ||
 		badge.foreground !== palette.overlayForeground;
-	if (!badgeChanged) return artworkChanged || effectChanged;
+	if (!badgeChanged) return artworkChanged || effectChanged || occlusionChanged;
 
 	visual.badge.style.fontSize = Math.max(18, Math.min(36, faceSize * 0.28));
 	visual.badge.style.fill = palette.overlayForeground;

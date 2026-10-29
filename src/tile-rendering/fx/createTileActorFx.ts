@@ -10,18 +10,15 @@ import type { DemandFrameLoop } from "~/tile-rendering/service/DemandFrameLoop";
 import type { TextureStore } from "~/tile-rendering/type/TextureStore";
 import type { ArtworkEffectLayers } from "~/tile-rendering/type/ArtworkEffectLayers";
 
-import type { ArtworkShadowLighting } from "~/tile-rendering/type/ArtworkShadowLighting";
-
 export namespace createTileActorFx {
 	export interface Props {
 		readonly frames: DemandFrameLoop;
 		readonly item: TileActorItem;
 		readonly palette: PixiScenePalette;
-		readonly lighting: ArtworkShadowLighting;
 		readonly textures: TextureStore;
 		readonly effectLayers?: ArtworkEffectLayers;
-		readonly shadowLayer?: RenderLayer;
 		readonly foregroundLayer?: RenderLayer;
+		readonly occlusionLayer?: RenderLayer;
 	}
 }
 
@@ -33,11 +30,10 @@ export const createTileActorFx = Effect.fn("createTileActorFx")(
 		frames,
 		item,
 		palette,
-		lighting,
 		textures,
 		effectLayers,
-		shadowLayer,
 		foregroundLayer,
+		occlusionLayer,
 	}: createTileActorFx.Props) =>
 		Effect.gen(function* (): Effect.fn.Return<PixiTileActor> {
 			nextActorInstance += 1;
@@ -71,12 +67,11 @@ export const createTileActorFx = Effect.fn("createTileActorFx")(
 				frames,
 				item,
 				palette,
-				lighting,
 				size: 0,
 				textures,
 				effectLayers,
-				shadowLayer,
 				foregroundLayer,
+				occlusionLayer,
 			});
 			const visuals = new Set([
 				currentVisual,
@@ -96,16 +91,15 @@ export const createTileActorFx = Effect.fn("createTileActorFx")(
 				progressBar,
 				visuals,
 				effectLayers,
-				shadowLayer,
 				foregroundLayer,
+				occlusionLayer,
 				currentVisual,
 				pendingVisual: null,
 				item,
 				size: 0,
 				visualTransitionGeneration: 0,
 				dragging: false,
-				shadowLift: 0,
-				shadowLighting: lighting,
+				dragOcclusion: 0,
 				dragOffsetX: 0,
 				dragOffsetY: 0,
 				onPointerDownFn: null,

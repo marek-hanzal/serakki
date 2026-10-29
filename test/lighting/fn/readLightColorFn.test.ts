@@ -1,0 +1,43 @@
+import { expect, it } from "vitest";
+import { readLightColorFn } from "~/lighting/fn/readLightColorFn";
+
+// Exposure reserves the ambient floor and compresses only summed local light.
+it("caps combined light while preserving its hue and the ambient floor", () => {
+	const ambient = {
+		color: 0xffffff,
+		intensity: 0.1,
+	};
+	const unshadowed = {
+		red: 16,
+		green: 8,
+		blue: 4,
+	};
+	const lit = readLightColorFn({
+		ambient,
+		unshadowed,
+		maxBrightness: 0.85,
+	});
+	const red = (lit >> 16) & 255;
+	const green = (lit >> 8) & 255;
+	const blue = lit & 255;
+	expect(red).toBeLessThanOrEqual(Math.round(0.85 * 255));
+	expect((red - 25.5) / (green - 25.5)).toBeCloseTo(2, 1);
+	expect((green - 25.5) / (blue - 25.5)).toBeCloseTo(2, 1);
+	expect(
+		readLightColorFn({
+			ambient: {
+				color: 0xffffff,
+				intensity: 1,
+			},
+			unshadowed,
+			maxBrightness: 0.85,
+		}),
+	).toBe(0xd9d9d9);
+	expect(
+		readLightColorFn({
+			ambient,
+			unshadowed,
+			maxBrightness: 0,
+		}),
+	).toBe(0);
+});

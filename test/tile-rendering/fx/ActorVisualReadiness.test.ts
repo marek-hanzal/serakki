@@ -1,4 +1,3 @@
-import { readArtworkShadowLightingFn } from "~/tile-rendering/fn/readArtworkShadowLightingFn";
 import type { MediaUrl } from "~/resource-delivery/type/MediaUrl";
 import { readMediaUrlKeyFn } from "~/resource-delivery/fn/readMediaUrlKeyFn";
 // @vitest-environment jsdom
@@ -46,8 +45,6 @@ const palette = {
 	line: 0,
 	overlay: 0,
 	overlayForeground: 0xffffff,
-	shadow: 0x10091d,
-	nightShadow: 0x163553,
 	success: 0x57d7b2,
 	surface: 0,
 } satisfies PixiScenePalette;
@@ -114,6 +111,7 @@ const createControlledTextures = (controlledShadows = false) => {
 			releases.set(url, releaseFn);
 			return {
 				releaseFn,
+				occlusionTextureFx: Effect.succeed(Texture.EMPTY),
 				shadowTextureFx:
 					controlledShadows && options?.shadow
 						? Effect.promise(
@@ -175,7 +173,6 @@ const createActor = ({
 			frames,
 			item,
 			palette,
-			lighting: readArtworkShadowLightingFn(720, palette),
 			textures,
 		}),
 	);

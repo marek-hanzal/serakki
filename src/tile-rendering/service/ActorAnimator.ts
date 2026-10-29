@@ -11,10 +11,10 @@ export namespace ActorAnimator {
 		| "drop-target"
 		| "grab-offset"
 		| "hover-scale"
+		| "drag-occlusion"
 		| "lifecycle-opacity"
 		| "lifecycle-scale"
-		| "pose"
-		| "shadow-lift";
+		| "pose";
 
 	interface AnimationBase {
 		readonly actor: PixiTileActor;
@@ -35,10 +35,6 @@ export namespace ActorAnimator {
 
 	export type Animation =
 		| (AnimationBase & {
-				readonly channel: "shadow-lift";
-				readonly toLift: number;
-		  })
-		| (AnimationBase & {
 				readonly channel: "artwork-color";
 				readonly toFraction: number;
 		  })
@@ -52,6 +48,10 @@ export namespace ActorAnimator {
 		| (AnimationBase & {
 				readonly channel: "hover-scale";
 				readonly toScale: number;
+		  })
+		| (AnimationBase & {
+				readonly channel: "drag-occlusion";
+				readonly toFactor: number;
 		  })
 		| (AnimationBase & {
 				readonly channel: "pose";
@@ -70,11 +70,6 @@ export namespace ActorAnimator {
 		  });
 
 	export type Write =
-		| {
-				readonly actor: PixiTileActor;
-				readonly channel: "shadow-lift";
-				readonly lift: number;
-		  }
 		| {
 				readonly actor: PixiTileActor;
 				readonly channel: "drop-target";

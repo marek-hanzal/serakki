@@ -13,8 +13,9 @@ interface SharedTextureEntry {
 		url: string;
 	};
 	readonly stores: Set<() => void>;
-	shadowLoad?: Promise<Texture>;
+	shadowLoad?: Promise<createArtworkShadowTextureFx.Textures>;
 	shadowTexture?: Texture;
+	occlusionTexture?: Texture;
 }
 
 interface TextureEntry {
@@ -58,12 +59,16 @@ export const createTextureStoreFx = Effect.fn("createTextureStoreFx")(
 						runPromiseFn(
 							Effect.gen(function* () {
 								if (shared.shadowLoad === undefined) return;
-								const shadow = yield* Effect.tryPromise({
-									try: () => shared.shadowLoad ?? Promise.resolve(Texture.EMPTY),
+								const masks = yield* Effect.tryPromise({
+									try: () => shared.shadowLoad ?? Promise.resolve(undefined),
 									catch: (cause) => cause,
 								}).pipe(Effect.catch(() => Effect.succeed(undefined)));
-								if (shadow !== undefined)
-									yield* Effect.sync(() => shadow.destroy(true));
+								if (masks !== undefined)
+									yield* Effect.sync(() => masks.occlusion.destroy(true)).pipe(
+										Effect.ensuring(
+											Effect.sync(() => masks.shadow.destroy(true)),
+										),
+									);
 							}).pipe(
 								Effect.ensuring(
 									Effect.promise(() => Assets.unload(shared.transport.url)),
@@ -94,7 +99,10 @@ export const createTextureStoreFx = Effect.fn("createTextureStoreFx")(
 							estimateTextureBytesFn(entry.texture ?? Texture.EMPTY) +
 							(entry.shared.shadowTexture === undefined
 								? 0
-								: estimateTextureBytesFn(entry.shared.shadowTexture)),
+								: estimateTextureBytesFn(entry.shared.shadowTexture)) +
+							(entry.shared.occlusionTexture === undefined
+								? 0
+								: estimateTextureBytesFn(entry.shared.occlusionTexture)),
 					}))
 					.sort((left, right) => left.entry.idleOrder - right.entry.idleOrder);
 				let idleBytes = idle.reduce((total, entry) => total + entry.estimatedBytes, 0);
@@ -171,26 +179,31 @@ export const createTextureStoreFx = Effect.fn("createTextureStoreFx")(
 				const shared = entry.shared;
 				if (options?.shadow && shared.shadowLoad === undefined) {
 					shared.shadowLoad = shared.load.then(async (texture) => {
-						const shadow = await runPromiseFn(createArtworkShadowTextureFx(texture));
-						shared.shadowTexture = shadow;
+						const masks = await runPromiseFn(createArtworkShadowTextureFx(texture));
+						shared.shadowTexture = masks.shadow;
+						shared.occlusionTexture = masks.occlusion;
 						// A derived source grows every Store's shared allocation, including regular idle pins.
 						for (const onShadowReadyFn of [
 							...shared.stores,
 						])
 							onShadowReadyFn();
-						return shadow;
+						return masks;
 					});
 				}
 				const shadowLoad =
 					options?.shadow && shared.shadowLoad !== undefined
 						? shared.shadowLoad
-						: Promise.resolve(Texture.EMPTY);
+						: Promise.resolve(undefined);
 				// Acquisition starts the shared bake even if its consumer retires before awaiting readiness.
 				void shadowLoad.catch(() => undefined);
 				let released = false;
 				return {
 					shadowTextureFx: Effect.tryPromise({
-						try: () => shadowLoad,
+						try: async () => (await shadowLoad)?.shadow ?? Texture.EMPTY,
+						catch: (cause) => cause,
+					}),
+					occlusionTextureFx: Effect.tryPromise({
+						try: async () => (await shadowLoad)?.occlusion ?? Texture.EMPTY,
 						catch: (cause) => cause,
 					}),
 					textureFx: Effect.tryPromise({

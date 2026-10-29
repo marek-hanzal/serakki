@@ -1,3 +1,4 @@
+import { LightingSection } from "~/item-authoring/ui/LightingSection";
 import { createClientOnlyFn } from "@tanstack/react-start";
 import { match } from "ts-pattern";
 import { TimerSection } from "~/item-authoring/ui/TimerSection";
@@ -27,6 +28,7 @@ export const createStudioProjectIdItemsItemUidFormSectionIdViewFn = createClient
 					.with("artwork", () => {
 						return <ArtworkSection />;
 					})
+					.with("lighting", () => <LightingSection />)
 					.with("merges", () => {
 						return <MergesSection />;
 					})

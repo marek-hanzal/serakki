@@ -3,12 +3,28 @@ import { DefaultAtmosphereLighting } from "~/atmosphere/constant/DefaultAtmosphe
 import { readAtmosphereLightingFn } from "~/atmosphere/fn/readAtmosphereLightingFn";
 import { AtmosphereLightingSchema } from "~/atmosphere/schema/AtmosphereLightingSchema";
 
-it("retimes colors, light and shadows together across a custom dawn and a phase spanning midnight", () => {
+it("retimes independent ground and Item light across custom dawn and midnight", () => {
 	const reference = {
 		...DefaultAtmosphereLighting,
-		variation: {
-			...DefaultAtmosphereLighting.variation,
-			cycles: 0,
+		day: {
+			board: {
+				color: "#FFFFFF",
+				intensity: 0.8,
+			},
+			items: {
+				color: "#AA5500",
+				intensity: 0.2,
+			},
+		},
+		night: {
+			board: {
+				color: "#334477",
+				intensity: 0.3,
+			},
+			items: {
+				color: "#554466",
+				intensity: 0.05,
+			},
 		},
 	};
 	const authored = {
@@ -33,6 +49,15 @@ it("retimes colors, light and shadows together across a custom dawn and a phase 
 		},
 	};
 	const lighting = AtmosphereLightingSchema.parse(authored);
+	const day = readAtmosphereLightingFn(reference, 720);
+	expect(day.board).toEqual({
+		color: 0xffffff,
+		intensity: 0.8,
+	});
+	expect(day.items).toEqual({
+		color: 0xaa5500,
+		intensity: 0.2,
+	});
 	expect(readAtmosphereLightingFn(lighting, 570)).toEqual(
 		readAtmosphereLightingFn(reference, 405),
 	);

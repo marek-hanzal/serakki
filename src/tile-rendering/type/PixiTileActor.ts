@@ -4,8 +4,6 @@ import type { TileActorItem } from "~/tile-presentation/type/TileActorItem";
 import type { ActorVisual } from "~/tile-rendering/type/ActorVisual";
 import type { ArtworkEffectLayers } from "~/tile-rendering/type/ArtworkEffectLayers";
 
-import type { ArtworkShadowLighting } from "~/tile-rendering/type/ArtworkShadowLighting";
-
 export interface PixiTileActor {
 	readonly instanceId: string;
 	readonly container: Container;
@@ -15,8 +13,8 @@ export interface PixiTileActor {
 	readonly progressBar: Graphics;
 	readonly visuals: Set<ActorVisual>;
 	readonly effectLayers?: ArtworkEffectLayers;
-	readonly shadowLayer?: RenderLayer;
 	readonly foregroundLayer?: RenderLayer;
+	readonly occlusionLayer?: RenderLayer;
 	currentVisual: ActorVisual;
 	pendingVisual: ActorVisual | null;
 	item: TileActorItem;
@@ -33,8 +31,7 @@ export interface PixiTileActor {
 	} | null;
 	visualTransitionGeneration: number;
 	dragging: boolean;
-	shadowLift: number;
-	shadowLighting: ArtworkShadowLighting;
+	dragOcclusion: number;
 	dragOffsetX: number;
 	dragOffsetY: number;
 	onPointerDownFn: ((event: FederatedPointerEvent) => void) | null;

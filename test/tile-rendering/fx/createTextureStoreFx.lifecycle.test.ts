@@ -18,7 +18,10 @@ vi.mock("~/tile-rendering/fx/createArtworkShadowTextureFx", () => ({
 	createArtworkShadowTextureFx: () =>
 		Effect.sync(() => {
 			shadowBakeCount += 1;
-			return createTextureFn();
+			return {
+				shadow: createTextureFn(),
+				occlusion: createTextureFn(),
+			};
 		}),
 }));
 
@@ -78,6 +81,8 @@ describe("TextureStore / overlapping route generations", () => {
 		const currentTexture = await Effect.runPromise(currentLease.textureFx);
 		const previousShadow = await Effect.runPromise(previousLease.shadowTextureFx);
 		const currentShadow = await Effect.runPromise(currentLease.shadowTextureFx);
+		const previousOcclusion = await Effect.runPromise(previousLease.occlusionTextureFx);
+		const currentOcclusion = await Effect.runPromise(currentLease.occlusionTextureFx);
 
 		await Effect.runPromise(previous.closeFx);
 
@@ -86,11 +91,14 @@ describe("TextureStore / overlapping route generations", () => {
 		expect(loadCount).toBe(1);
 		expect(currentShadow).toBe(previousShadow);
 		expect(currentShadow.destroyed).toBe(false);
+		expect(currentOcclusion).toBe(previousOcclusion);
+		expect(currentOcclusion.destroyed).toBe(false);
 		expect(shadowBakeCount).toBe(1);
 		currentLease.releaseFn();
 		await Effect.runPromise(current.closeFx);
 		expect(currentTexture.destroyed).toBe(true);
 		expect(currentShadow.destroyed).toBe(true);
+		expect(currentOcclusion.destroyed).toBe(true);
 
 		const idle = createStoreFn(64);
 		const plainLease = idle.acquireFn(url);

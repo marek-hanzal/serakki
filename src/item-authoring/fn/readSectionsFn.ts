@@ -12,6 +12,11 @@ const FormSections = [
 		shortcut: "a",
 	},
 	{
+		id: "lighting",
+		label: "Lighting",
+		shortcut: "g",
+	},
+	{
 		id: "merges",
 		label: "Merges",
 		shortcut: "m",

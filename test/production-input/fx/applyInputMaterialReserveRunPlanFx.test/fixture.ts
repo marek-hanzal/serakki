@@ -22,6 +22,7 @@ export const createReserveFixtureFn = (quantity = 3, population = quantity + 2) 
 				{
 					lighting: {
 						type: "off",
+						maxBrightness: 0.9,
 					},
 					uid: "atmosphere:default",
 					title: "Default",

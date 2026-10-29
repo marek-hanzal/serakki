@@ -1,6 +1,7 @@
 const SectionIds = [
 	"identity",
 	"artwork",
+	"lighting",
 	"merges",
 	"production",
 	"interval",

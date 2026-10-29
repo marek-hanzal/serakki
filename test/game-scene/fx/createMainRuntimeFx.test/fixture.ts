@@ -149,18 +149,11 @@ vi.mock("~/game-scene/fx/createBoardLightingFx", () => ({
 		Effect.map(ownerFx("lighting"), (owner) => ({
 			...owner,
 			readFn: () => ({
-				day: {
-					alpha: 0.4,
-					color: 0,
-					length: 1,
-					offset: 0,
+				ambient: {
+					color: 0xffffff,
+					intensity: 0.5,
 				},
-				night: {
-					alpha: 0,
-					color: 0,
-					length: 1,
-					offset: 0,
-				},
+				maxBrightness: 0.9,
 			}),
 			refreshFx: Effect.void,
 			setTimeFx: () => Effect.void,
@@ -188,7 +181,6 @@ vi.mock("~/game-scene/fx/createMainSurfaceFx", () => ({
 				setTransitionFx: () => Effect.void,
 				redrawFx: Effect.sync(state.redraw),
 				setPaletteFx: () => Effect.void,
-				setLightingFx: () => Effect.void,
 			};
 			state.owners.set("surface", surface);
 			return surface;
@@ -299,6 +291,7 @@ const game = {
 				{
 					lighting: {
 						type: "off",
+						maxBrightness: 0.9,
 					},
 					uid: "atmosphere:default",
 					title: "Default",

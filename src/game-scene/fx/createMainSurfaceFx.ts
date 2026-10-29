@@ -13,13 +13,10 @@ import { MainActorStore } from "~/tile-rendering/service/MainActorStore";
 import type { PixiScenePalette } from "~/tile-rendering/type/PixiScenePalette";
 import type { DropFeedback } from "~/game-scene/service/DropFeedback";
 import { drawMaskFx } from "~/game-scene/fx/drawMaskFx";
-import { drawSurfaceFx } from "~/game-scene/fx/drawSurfaceFx";
 import { readSlotFn } from "~/game-scene/fn/readSlotFn";
 import { readMainLayoutFn } from "~/game-scene/fn/readMainLayoutFn";
 import type { PixiApplicationOwner } from "~/tile-rendering/service/PixiApplicationOwner";
 import type { MainSurface } from "~/game-scene/service/MainSurface";
-import type { AtmosphereLighting } from "~/atmosphere/type/AtmosphereLighting";
-import { createBoardAtmosphereOverlayFx } from "~/game-scene/fx/createBoardAtmosphereOverlayFx";
 
 interface PixiSceneDropTarget {
 	readonly kind: "slot";
@@ -48,8 +45,6 @@ export const createMainSurfaceFx = Effect.fn("createMainSurfaceFx")(
 		Effect.gen(function* () {
 			const actorStore = yield* MainActorStore;
 			let palette = initialPalette;
-			let lighting: AtmosphereLighting | undefined;
-			let overlay: createBoardAtmosphereOverlayFx.Owner | undefined;
 			let latestTransition = game.getTransitionSnapshotFn();
 			let layoutRevision = 0;
 			const initialSize = readBoardSizeFn({
@@ -82,16 +77,6 @@ export const createMainSurfaceFx = Effect.fn("createMainSurfaceFx")(
 				eventMode: "none",
 				label: "BoardGrid",
 			});
-			const cellGraphics = [
-				new Graphics({
-					eventMode: "none",
-					label: "BoardCellsA",
-				}),
-				new Graphics({
-					eventMode: "none",
-					label: "BoardCellsB",
-				}),
-			] as const;
 			const boardMask = new Graphics({
 				eventMode: "none",
 				label: "BoardMask",
@@ -104,41 +89,39 @@ export const createMainSurfaceFx = Effect.fn("createMainSurfaceFx")(
 				eventMode: "none",
 				label: "ArtworkScreenEffects",
 			});
-			const atmosphereContainer = new Container({
+			const lightingContainer = new Container({
 				eventMode: "none",
-				label: "BoardAtmosphere",
-				visible: false,
+				label: "BoardIllumination",
 			});
 			const foregroundLayer = new RenderLayer();
+			const occlusionLayer = new RenderLayer();
+			const occlusionContainer = new Container({
+				eventMode: "none",
+				label: "BoardContactShadows",
+			});
+			occlusionContainer.addChild(occlusionLayer);
+			occlusionContainer.mask = boardMask;
 			const effectLayers = {
 				multiply: new RenderLayer(),
 				screen: new RenderLayer(),
 			};
-			const shadowLayer = new RenderLayer();
-			const shadowContainer = new Container({
-				eventMode: "none",
-				label: "ArtworkShadows",
-			});
-			shadowContainer.addChild(shadowLayer);
-			shadowContainer.mask = boardMask;
 			// Render order is independent of logical parenting: transforms and visual crossfades stay actor-owned.
 			multiplyContainer.addChild(effectLayers.multiply);
 			screenContainer.addChild(effectLayers.screen);
 			multiplyContainer.mask = screenContainer.mask = boardMask;
 
-			gridLayer.addChild(...cellGraphics, boardGrid);
+			gridLayer.addChild(lightingContainer, boardGrid);
 			boardGrid.mask = boardMask;
-			for (const cells of cellGraphics) cells.mask = boardMask;
+			lightingContainer.mask = boardMask;
 			boardActorLayer.mask = boardMask;
 			boardPresentationLayer.addChild(
 				gridLayer,
 				dropFeedback.container,
 				boardMask,
-				shadowContainer,
+				occlusionContainer,
 				boardActorLayer,
 				transientActorLayer,
 				multiplyContainer,
-				atmosphereContainer,
 				screenContainer,
 				foregroundLayer,
 			);
@@ -236,10 +219,12 @@ export const createMainSurfaceFx = Effect.fn("createMainSurfaceFx")(
 
 			return {
 				effectLayers,
-				shadowLayer,
+				lightingContainer,
+				occlusionLayer,
+				readLayoutFn: () => layout,
 				foregroundLayer,
 				transientActorLayer,
-				closeFx: Effect.suspend(() => overlay?.closeFx ?? Effect.void).pipe(
+				closeFx: Effect.void.pipe(
 					Effect.ensuring(
 						Effect.sync(() => {
 							if (closed) return;
@@ -277,22 +262,24 @@ export const createMainSurfaceFx = Effect.fn("createMainSurfaceFx")(
 						boardWidth: size.width,
 					});
 
-					yield* drawSurfaceFx({
-						showGridLines,
-						graphics: boardGrid,
-						lineColor: palette.line,
-						slotColors: [
-							palette.gridA,
-							palette.gridB,
-						],
-						surface: layout,
-						surfaceColor: palette.surface,
-						slotGraphics: cellGraphics,
-					});
-					cellGraphics[0].tint = lighting?.board?.a ?? palette.gridA;
-					cellGraphics[1].tint = lighting?.board?.b ?? palette.gridB;
-					if (overlay !== undefined && lighting !== undefined)
-						yield* overlay.setLightingFx(lighting);
+					boardGrid.clear();
+					if (showGridLines === true) {
+						for (let y = 0; y <= layout.rows; y += 1) {
+							boardGrid
+								.moveTo(layout.x, layout.y + y * layout.cellSize)
+								.lineTo(layout.x + layout.width, layout.y + y * layout.cellSize);
+						}
+						for (let x = 0; x <= layout.columns; x += 1) {
+							boardGrid
+								.moveTo(layout.x + x * layout.cellSize, layout.y)
+								.lineTo(layout.x + x * layout.cellSize, layout.y + layout.height);
+						}
+						boardGrid.stroke({
+							color: palette.line,
+							alpha: 0.55,
+							width: 1,
+						});
+					}
 					yield* drawMaskFx({
 						graphics: boardMask,
 						surface: layout,
@@ -322,36 +309,6 @@ export const createMainSurfaceFx = Effect.fn("createMainSurfaceFx")(
 						palette = nextPalette;
 					}),
 				),
-				setLightingFx: Effect.fn("MainSurface.setLightingFx")(function* (
-					next: AtmosphereLighting,
-				) {
-					if (closed) return;
-					lighting = next;
-					cellGraphics[0].tint = next.board?.a ?? palette.gridA;
-					cellGraphics[1].tint = next.board?.b ?? palette.gridB;
-					const visible =
-						next.ambient.alpha +
-							next.sun.alpha +
-							next.moon.alpha +
-							next.twilight.alpha >
-						0;
-					if (overlay === undefined && visible)
-						yield* Effect.uninterruptible(
-							createBoardAtmosphereOverlayFx({
-								application,
-								container: atmosphereContainer,
-								readLayoutFn: () => layout,
-							}).pipe(
-								Effect.tap((owner) =>
-									Effect.sync(() => {
-										overlay = owner;
-									}),
-								),
-							),
-						);
-					if (overlay !== undefined) yield* overlay.setLightingFx(next);
-					yield* application.frames.invalidateFx;
-				}),
 				setTransitionFx: Effect.fn("MainSurface.setTransitionFx")((transition) =>
 					Effect.sync(() => {
 						latestTransition = transition;

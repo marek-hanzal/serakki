@@ -52,12 +52,6 @@ export const readScenePaletteFx = Effect.fn("readScenePaletteFx")((host: HTMLEle
 					"--ak-overlay-foreground",
 				),
 				success: yield* readResolvedCssColorFx(probe, context, "--ak-success"),
-				shadow: yield* readResolvedCssColorFx(probe, context, "--ak-tile-shadow-color"),
-				nightShadow: yield* readResolvedCssColorFx(
-					probe,
-					context,
-					"--ak-tile-shadow-night-color",
-				),
 				surface: yield* readResolvedCssColorFx(probe, context, "--ak-surface"),
 			};
 		}).pipe(Effect.ensuring(Effect.sync(() => probe.remove())));

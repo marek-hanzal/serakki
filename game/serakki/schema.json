@@ -371,10 +371,17 @@
 						"type": {
 							"type": "string",
 							"const": "off"
+						},
+						"maxBrightness": {
+							"type": "number",
+							"minimum": 0,
+							"maximum": 1,
+							"description": "Maximum combined brightness of ambient and Item lights. 1 is full white; lower values preserve a darker scene when lights overlap."
 						}
 					},
 					"required": [
-						"type"
+						"type",
+						"maxBrightness"
 					],
 					"additionalProperties": false
 				},
@@ -385,50 +392,20 @@
 							"type": "string",
 							"const": "fixed"
 						},
+						"maxBrightness": {
+							"type": "number",
+							"minimum": 0,
+							"maximum": 1,
+							"description": "Maximum combined brightness of ambient and Item lights. 1 is full white; lower values preserve a darker scene when lights overlap."
+						},
 						"frame": {
 							"$ref": "urn:serakki:schema:project#/$defs/AtmosphereLightingFrameSchema"
-						},
-						"variation": {
-							"$ref": "urn:serakki:schema:project#/$defs/AtmosphereLightVariationSchema"
-						},
-						"position": {
-							"type": "object",
-							"properties": {
-								"x": {
-									"type": "number",
-									"minimum": -1,
-									"maximum": 2
-								},
-								"y": {
-									"type": "number",
-									"minimum": -1,
-									"maximum": 2
-								},
-								"angle": {
-									"type": "number",
-									"minimum": -180,
-									"maximum": 180
-								}
-							},
-							"required": [
-								"x",
-								"y",
-								"angle"
-							],
-							"additionalProperties": false
-						},
-						"shadowOffset": {
-							"type": "number",
-							"minimum": -2,
-							"maximum": 2
 						}
 					},
 					"required": [
 						"type",
-						"frame",
-						"variation",
-						"position",
-						"shadowOffset"
+						"maxBrightness",
+						"frame"
 					],
 					"additionalProperties": false
 				},
@@ -439,63 +416,28 @@
 							"type": "string",
 							"const": "cycle"
 						},
+						"maxBrightness": {
+							"type": "number",
+							"minimum": 0,
+							"maximum": 1,
+							"description": "Maximum combined brightness of ambient and Item lights. 1 is full white; lower values preserve a darker scene when lights overlap."
+						},
 						"timing": {
 							"$ref": "urn:serakki:schema:project#/$defs/AtmosphereCycleTimingSchema"
-						},
-						"variation": {
-							"$ref": "urn:serakki:schema:project#/$defs/AtmosphereLightVariationSchema"
 						},
 						"day": {
 							"$ref": "urn:serakki:schema:project#/$defs/AtmosphereLightingFrameSchema"
 						},
 						"night": {
 							"$ref": "urn:serakki:schema:project#/$defs/AtmosphereLightingFrameSchema"
-						},
-						"dawn": {
-							"type": "object",
-							"properties": {
-								"color": {
-									"$ref": "urn:serakki:schema:project#/$defs/AtmosphereColorSchema"
-								},
-								"intensity": {
-									"type": "number",
-									"minimum": 0,
-									"maximum": 1
-								}
-							},
-							"required": [
-								"color",
-								"intensity"
-							],
-							"additionalProperties": false
-						},
-						"dusk": {
-							"type": "object",
-							"properties": {
-								"color": {
-									"$ref": "urn:serakki:schema:project#/$defs/AtmosphereColorSchema"
-								},
-								"intensity": {
-									"type": "number",
-									"minimum": 0,
-									"maximum": 1
-								}
-							},
-							"required": [
-								"color",
-								"intensity"
-							],
-							"additionalProperties": false
 						}
 					},
 					"required": [
 						"type",
+						"maxBrightness",
 						"timing",
-						"variation",
 						"day",
-						"night",
-						"dawn",
-						"dusk"
+						"night"
 					],
 					"additionalProperties": false
 				}
@@ -505,204 +447,39 @@
 			"type": "object",
 			"properties": {
 				"board": {
-					"type": "object",
-					"properties": {
-						"a": {
-							"$ref": "urn:serakki:schema:project#/$defs/AtmosphereColorSchema"
-						},
-						"b": {
-							"$ref": "urn:serakki:schema:project#/$defs/AtmosphereColorSchema"
-						},
-						"brightness": {
-							"type": "number",
-							"minimum": 0,
-							"maximum": 2
-						},
-						"saturation": {
-							"type": "number",
-							"minimum": 0,
-							"maximum": 2
-						}
-					},
-					"required": [
-						"a",
-						"b",
-						"brightness",
-						"saturation"
-					],
-					"additionalProperties": false
+					"$ref": "urn:serakki:schema:project#/$defs/AtmosphereAmbientSchema"
 				},
-				"ambient": {
-					"type": "object",
-					"properties": {
-						"color": {
-							"$ref": "urn:serakki:schema:project#/$defs/AtmosphereColorSchema"
-						},
-						"intensity": {
-							"type": "number",
-							"minimum": 0,
-							"maximum": 1
-						}
-					},
-					"required": [
-						"color",
-						"intensity"
-					],
-					"additionalProperties": false
-				},
-				"band": {
-					"type": "object",
-					"properties": {
-						"color": {
-							"$ref": "urn:serakki:schema:project#/$defs/AtmosphereColorSchema"
-						},
-						"intensity": {
-							"type": "number",
-							"minimum": 0,
-							"maximum": 1
-						},
-						"width": {
-							"type": "number",
-							"minimum": 0.1,
-							"maximum": 2
-						},
-						"softness": {
-							"type": "number",
-							"minimum": 0.05,
-							"maximum": 1
-						}
-					},
-					"required": [
-						"color",
-						"intensity",
-						"width",
-						"softness"
-					],
-					"additionalProperties": false
-				},
-				"shadow": {
-					"type": "object",
-					"properties": {
-						"color": {
-							"$ref": "urn:serakki:schema:project#/$defs/AtmosphereColorSchema"
-						},
-						"intensity": {
-							"type": "number",
-							"minimum": 0,
-							"maximum": 1
-						},
-						"length": {
-							"type": "number",
-							"minimum": 0.1,
-							"maximum": 3
-						}
-					},
-					"required": [
-						"color",
-						"intensity",
-						"length"
-					],
-					"additionalProperties": false
+				"items": {
+					"$ref": "urn:serakki:schema:project#/$defs/AtmosphereAmbientSchema"
 				}
 			},
 			"required": [
 				"board",
-				"ambient",
-				"band",
-				"shadow"
+				"items"
+			],
+			"additionalProperties": false
+		},
+		"AtmosphereAmbientSchema": {
+			"type": "object",
+			"properties": {
+				"color": {
+					"$ref": "urn:serakki:schema:project#/$defs/AtmosphereColorSchema"
+				},
+				"intensity": {
+					"type": "number",
+					"minimum": 0,
+					"maximum": 1
+				}
+			},
+			"required": [
+				"color",
+				"intensity"
 			],
 			"additionalProperties": false
 		},
 		"AtmosphereColorSchema": {
 			"type": "string",
 			"pattern": "^#[\\da-fA-F]{6}$"
-		},
-		"AtmosphereLightVariationSchema": {
-			"type": "object",
-			"properties": {
-				"seed": {
-					"type": "integer",
-					"minimum": 0,
-					"maximum": 2147483647
-				},
-				"count": {
-					"type": "integer",
-					"minimum": 1,
-					"maximum": 16
-				},
-				"width": {
-					"type": "object",
-					"properties": {
-						"min": {
-							"type": "number",
-							"minimum": 0.01,
-							"maximum": 2
-						},
-						"max": {
-							"type": "number",
-							"minimum": 0.01,
-							"maximum": 2
-						}
-					},
-					"required": [
-						"min",
-						"max"
-					],
-					"additionalProperties": false
-				},
-				"intensity": {
-					"type": "object",
-					"properties": {
-						"min": {
-							"type": "number",
-							"minimum": 0,
-							"maximum": 1
-						},
-						"max": {
-							"type": "number",
-							"minimum": 0,
-							"maximum": 1
-						}
-					},
-					"required": [
-						"min",
-						"max"
-					],
-					"additionalProperties": false
-				},
-				"strength": {
-					"type": "number",
-					"minimum": 0,
-					"maximum": 1
-				},
-				"softness": {
-					"type": "number",
-					"minimum": 0.05,
-					"maximum": 1
-				},
-				"angle": {
-					"type": "number",
-					"minimum": -180,
-					"maximum": 180
-				},
-				"cycles": {
-					"type": "integer",
-					"minimum": 0,
-					"maximum": 96
-				}
-			},
-			"required": [
-				"seed",
-				"count",
-				"width",
-				"intensity",
-				"strength",
-				"softness",
-				"angle",
-				"cycles"
-			],
-			"additionalProperties": false,
-			"description": "Seeded soft light patches. Widths use the larger Board dimension, angle uses degrees, strength 0 disables the mask, and integer cycles per game day keeps motion continuous through midnight. Zero cycles freezes the mask."
 		},
 		"AtmosphereCycleTimingSchema": {
 			"type": "object",
@@ -1006,7 +783,7 @@
 				"translation"
 			],
 			"additionalProperties": false,
-			"description": "A source-pinned translation. Stale or removed source slots remain inert until the language is replaced by import."
+			"description": "A source-pinned translation. Stale or removed source slots never override current English."
 		},
 		"PackTranslationTargetSchema": {
 			"oneOf": [
@@ -1172,6 +949,9 @@
 				"artwork": {
 					"description": "The visual artwork definition used to render this item.",
 					"$ref": "urn:serakki:schema:project#/$defs/ArtworkSchema"
+				},
+				"lighting": {
+					"$ref": "urn:serakki:schema:project#/$defs/ItemLightingSchema"
 				},
 				"units": {
 					"description": "The optional supply of units, such as health, resource stock, or uses, in each item instance.",
@@ -1378,6 +1158,75 @@
 			],
 			"additionalProperties": false,
 			"description": "The visual artwork definition for a game item."
+		},
+		"ItemLightingSchema": {
+			"type": "object",
+			"properties": {
+				"shadow": {
+					"type": "boolean",
+					"description": "Whether this Item casts shadows from surrounding lights."
+				},
+				"shadowOffset": {
+					"description": "Aligns this Item's shadows in percent of one tile. Zero follows the picture; positive X moves right and positive Y down.",
+					"$ref": "urn:serakki:schema:project#/$defs/ShadowOffsetSchema"
+				},
+				"occlusionColor": {
+					"description": "Color that darkens the lit Board just below this Item. The soft contact outline disappears on black ground; white turns it off.",
+					"$ref": "urn:serakki:schema:project#/$defs/AtmosphereColorSchema"
+				},
+				"source": {
+					"description": "Optional light emitted into the surroundings, independent of Artwork effects.",
+					"$ref": "urn:serakki:schema:project#/$defs/PointLightSchema"
+				}
+			},
+			"required": [
+				"shadow",
+				"shadowOffset",
+				"occlusionColor"
+			],
+			"additionalProperties": false
+		},
+		"ShadowOffsetSchema": {
+			"type": "object",
+			"properties": {
+				"x": {
+					"type": "number",
+					"description": "Horizontal offset from the tile center, in percent of one tile; positive moves right."
+				},
+				"y": {
+					"type": "number",
+					"description": "Vertical offset from the tile center, in percent of one tile; positive moves down."
+				}
+			},
+			"required": [
+				"x",
+				"y"
+			],
+			"additionalProperties": false
+		},
+		"PointLightSchema": {
+			"type": "object",
+			"properties": {
+				"color": {
+					"$ref": "urn:serakki:schema:project#/$defs/AtmosphereColorSchema"
+				},
+				"intensity": {
+					"type": "number",
+					"minimum": 0,
+					"maximum": 1
+				},
+				"radius": {
+					"type": "number",
+					"exclusiveMinimum": 0,
+					"maximum": 128
+				}
+			},
+			"required": [
+				"color",
+				"intensity",
+				"radius"
+			],
+			"additionalProperties": false
 		},
 		"UnitsSchema": {
 			"type": "object",

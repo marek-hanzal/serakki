@@ -6,9 +6,6 @@ import { beforeEach, expect, it, vi } from "vitest";
 
 import { destroyTileActorFx } from "~/tile-rendering/fx/destroyTileActorFx";
 import { createHarnessFn, createItemFn } from "./TileActorUpdates.test/fixture";
-import { readArtworkShadowLightingFn } from "~/tile-rendering/fn/readArtworkShadowLightingFn";
-import { updateActorShadowsFx } from "~/tile-rendering/fx/updateActorShadowsFx";
-import { palette } from "./TileActorUpdates.test/fixture";
 
 beforeEach(() => {
 	// jsdom has no Canvas text metrics; retain the real Pixi layout/update boundary.
@@ -20,7 +17,7 @@ it("preserves pending artwork and live action cursor feedback through actor upda
 	const item = createItemFn(0.8);
 	const ready = Effect.runSync(Deferred.make<Texture>());
 	const completions: Array<() => void> = [];
-	const { actor, shadowLayer, updateFn } = createHarnessFn(
+	const { actor, updateFn, occlusionLayer } = createHarnessFn(
 		item,
 		(completeFn) => completions.push(completeFn),
 		(url) =>
@@ -28,32 +25,23 @@ it("preserves pending artwork and live action cursor feedback through actor upda
 	);
 	await vi.waitFor(() => expect(actor.currentVisual.textureState).toBe("ready"));
 	const outgoing = actor.currentVisual;
-	const attachedAtBufferDisposal: number[] = [];
-	const observeDisposalFn = (visual: typeof outgoing) => {
-		const shadows = [
-			visual.primaryShadow,
-			visual.compositeShadow,
-			visual.primaryNightShadow,
-			visual.compositeNightShadow,
-		];
-		for (const shadow of shadows) {
-			shadow.geometry.on("destroy", () => {
-				attachedAtBufferDisposal.push(
-					shadows.filter((candidate) => candidate.parentRenderLayer === shadowLayer)
-						.length,
-				);
-			});
-		}
+	const masksRetiredAtRelease: boolean[] = [];
+	const observeReleaseFn = (visual: typeof outgoing) => {
+		const releaseFn = visual.releaseTexturesFn;
+		vi.spyOn(visual, "releaseTexturesFn").mockImplementation(() => {
+			masksRetiredAtRelease.push(
+				visual.primaryShadow.destroyed &&
+					visual.compositeShadow.destroyed &&
+					visual.primaryOcclusion.destroyed &&
+					visual.compositeOcclusion.destroyed,
+			);
+			releaseFn();
+		});
 	};
-	observeDisposalFn(outgoing);
-	const lighting = readArtworkShadowLightingFn(405, palette);
-	Effect.runSync(updateActorShadowsFx(actor, 1, lighting));
-	expect(lighting.day.alpha).toBeGreaterThan(0);
-	expect(lighting.night.alpha).toBeGreaterThan(0);
-	expect(lighting.day.offset * lighting.night.offset).toBeLessThan(0);
-	expect(lighting.day.color).not.toBe(lighting.night.color);
-	const destroyShadowGeometry = vi.spyOn(outgoing.primaryShadow.geometry, "destroy");
-	expect(outgoing.primaryShadow.parentRenderLayer).toBe(shadowLayer);
+	observeReleaseFn(outgoing);
+	expect(outgoing.primaryShadow.parent).toBeNull();
+	expect(outgoing.primaryShadow.parentRenderLayer).toBeNull();
+	expect(outgoing.primaryOcclusion.parentRenderLayer).toBe(occlusionLayer);
 	const pendingItem = {
 		...item,
 		revision: "pending",
@@ -69,45 +57,26 @@ it("preserves pending artwork and live action cursor feedback through actor upda
 	updateFn(latest, 200);
 	expect(actor.pendingVisual).toBe(incoming);
 	expect(incoming.item).toBe(latest);
-	expect(incoming.shadowLighting).toBe(lighting);
-	expect(incoming.shadowLift).toBe(1);
 	expect(completions).toHaveLength(0);
 	Effect.runSync(Deferred.succeed(ready, Texture.WHITE));
 	await vi.waitFor(() => expect(actor.currentVisual).toBe(incoming));
-	expect(incoming.primaryShadow.parentRenderLayer).toBe(shadowLayer);
-	expect(incoming.primaryNightShadow.parentRenderLayer).toBe(shadowLayer);
-	expect(incoming.primaryNightShadow.texture).toBe(incoming.primaryShadow.texture);
-	expect(incoming.primaryShadow.alpha).toBe(lighting.day.alpha);
-	expect(incoming.primaryNightShadow.alpha).toBe(lighting.night.alpha);
+	expect(incoming.primaryShadow.parent).toBeNull();
+	expect(incoming.primaryShadow.texture).toBe(Texture.WHITE);
+	expect(incoming.primaryOcclusion.parentRenderLayer).toBe(occlusionLayer);
 	expect(actor.pendingVisual).toBeNull();
 	updateFn(latest, 300);
-	for (const shadow of [
-		incoming.primaryShadow,
-		incoming.primaryNightShadow,
-	]) {
-		const positions = shadow.geometry.getBuffer("aPosition").data;
-		expect(Array.from(positions.slice(-4))).toEqual([
-			0,
-			240,
-			240,
-			240,
-		]);
-	}
 	expect(completions).toHaveLength(1);
 	expect(outgoing.container.destroyed).toBe(false);
 	completions[0]?.();
 	expect(outgoing.container.destroyed).toBe(true);
 	expect(outgoing.primaryShadow.destroyed).toBe(true);
-	expect(outgoing.primaryNightShadow.destroyed).toBe(true);
-	expect(destroyShadowGeometry).toHaveBeenCalledExactlyOnceWith(true);
+	expect(outgoing.compositeShadow.destroyed).toBe(true);
 	expect(outgoing.primaryShadow.parentRenderLayer).toBeNull();
-	expect(attachedAtBufferDisposal).toEqual([
-		0,
-		0,
-		0,
-		0,
+	expect(outgoing.primaryOcclusion.parentRenderLayer).toBeNull();
+	expect(masksRetiredAtRelease).toEqual([
+		true,
 	]);
-	observeDisposalFn(incoming);
+	observeReleaseFn(incoming);
 	const direct = {
 		...latest,
 		ui: "direct" as const,
@@ -159,18 +128,12 @@ it("preserves pending artwork and live action cursor feedback through actor upda
 	updateFn(direct, 300);
 	expect(actor.container.cursor).toBe("grabbing");
 	Effect.runSync(destroyTileActorFx(actor));
-	expect(attachedAtBufferDisposal).toEqual([
-		0,
-		0,
-		0,
-		0,
-		0,
-		0,
-		0,
-		0,
+	expect(masksRetiredAtRelease).toEqual([
+		true,
+		true,
 	]);
 	expect(incoming.primaryShadow.destroyed).toBe(true);
-	expect(incoming.primaryNightShadow.destroyed).toBe(true);
+	expect(incoming.compositeShadow.destroyed).toBe(true);
 	expect(incoming.primaryShadow.parentRenderLayer).toBeNull();
 	expect(Texture.WHITE.destroyed).toBe(false);
 });

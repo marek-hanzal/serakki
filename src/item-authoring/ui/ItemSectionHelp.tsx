@@ -91,6 +91,16 @@ export const ItemSectionHelp: Record<SectionId, StudioPageHelp.Content> = {
 			</Markdown>
 		),
 	},
+	lighting: {
+		title: "Lighting",
+		content: (
+			<Markdown>
+				{
+					"**Lighting controls how this Item lights its surroundings.** Enable **Emit light**, choose a color, strength and circular radius. The light fades smoothly to zero at the edge of its radius. Several lights add together.\n\nA light does not need a visible glow: a chest or crystal can light the room using these settings alone. Use **Artwork → Effect** separately to draw a halo or other decoration.\n\n**Cast shadows** controls whether this Item draws a shadow when other lights are present. Nearby shadows merge into one soft shape, so overlaps do not become darker. Turning it off does not stop the Item from receiving or emitting light.\n\n**Contact shadow** adds a soft patch just beneath the picture, helping the Item feel grounded. Choose its color here; white removes the darkening. Its shape follows the Item and fades into darkness with the ground. It also works with Cast shadows off.\n\n**Shadow offsets** align the shadows with the picture. The shadows keep the shape of the picture and move away from nearby lights. At 0 they follow the picture; X = 25 shifts them a quarter of a tile right, and Y = −25 shifts them up. The Item image stays where it is, and changing its size does not change this offset."
+				}
+			</Markdown>
+		),
+	},
 	artwork: {
 		title: "Artwork",
 		content: (

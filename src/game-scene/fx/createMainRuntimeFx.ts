@@ -188,7 +188,8 @@ export const createMainRuntimeFx = Effect.fn("createMainRuntimeFx")(function* ({
 						({ uid }) => uid === template?.atmosphereUid,
 					)?.lighting;
 				},
-				applyLightingFx: surface.setLightingFx,
+				application,
+				surface,
 			}).pipe(Effect.provideContext(animationContext)),
 		);
 		const surfaceContext = Context.add(animatorContext, MainSurface, surface);
@@ -269,7 +270,6 @@ export const createMainRuntimeFx = Effect.fn("createMainRuntimeFx")(function* ({
 				drag,
 				game,
 				readPaletteFn: () => paletteState.current,
-				readLightingFn: lightingOwner.readFn,
 				textures,
 			}).pipe(Effect.provideContext(presentationContext)),
 		);

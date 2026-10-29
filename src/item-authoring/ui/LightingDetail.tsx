@@ -1,0 +1,44 @@
+import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
+import { StudioRootCard } from "~/authoring-shell/ui/StudioRootCard";
+import { DetailFact } from "~/item-authoring/ui/DetailFact";
+import { DetailFacts } from "~/item-authoring/ui/DetailFacts";
+import { DefaultItemLighting } from "~/item-definition/constant/DefaultItemLighting";
+
+export const LightingDetail = ({ item }: { readonly item: ItemSchema.Type }) => (
+	<StudioRootCard dataUi="StudioItemLightingDetail">
+		<DetailFacts>
+			<DetailFact
+				label="Contact shadow color"
+				value={item.lighting?.occlusionColor ?? DefaultItemLighting.occlusionColor}
+			/>
+			<DetailFact
+				label="Cast shadows"
+				value={item.lighting?.shadow === false ? "Off" : "On"}
+			/>
+			<DetailFact
+				label="Shadow offset X / Y"
+				value={`${item.lighting?.shadowOffset.x ?? 0}% / ${item.lighting?.shadowOffset.y ?? 0}%`}
+			/>
+			<DetailFact
+				label="Light source"
+				value={item.lighting?.source === undefined ? "Off" : "On"}
+			/>
+			{item.lighting?.source === undefined ? null : (
+				<>
+					<DetailFact
+						label="Color"
+						value={item.lighting.source.color}
+					/>
+					<DetailFact
+						label="Intensity"
+						value={item.lighting.source.intensity}
+					/>
+					<DetailFact
+						label="Radius"
+						value={`${item.lighting.source.radius} cells`}
+					/>
+				</>
+			)}
+		</DetailFacts>
+	</StudioRootCard>
+);

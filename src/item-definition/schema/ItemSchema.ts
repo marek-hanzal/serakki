@@ -1,3 +1,4 @@
+import { ItemLightingSchema } from "~/item-definition/schema/ItemLightingSchema";
 import { DescriptionSchema } from "~/game-value/schema/DescriptionSchema";
 import { IdSchema } from "~/game-value/schema/IdSchema";
 import { TitleSchema } from "~/game-value/schema/TitleSchema";
@@ -54,6 +55,7 @@ export const ItemSchema = z
 		 * Visual artwork definition used to render this item.
 		 */
 		artwork: ArtworkSchema.describe("The visual artwork definition used to render this item."),
+		lighting: ItemLightingSchema.optional(),
 		/**
 		 * Optional finite unit supply initialized separately for each fresh item instance.
 		 */

@@ -1,6 +1,13 @@
 import { Effect } from "effect";
 import { CanvasSource, Rectangle, Texture } from "pixi.js";
 
+export namespace createArtworkShadowTextureFx {
+	export interface Textures {
+		readonly shadow: Texture;
+		readonly occlusion: Texture;
+	}
+}
+
 /** Bakes one source-alpha shadow; its lease owner retains and destroys the resulting GPU source. */
 export const createArtworkShadowTextureFx = Effect.fn("createArtworkShadowTextureFx")(
 	(texture: Texture) =>
@@ -17,15 +24,17 @@ export const createArtworkShadowTextureFx = Effect.fn("createArtworkShadowTextur
 			const ratio = Math.min(1, 512 / Math.max(texture.orig.width, texture.orig.height));
 			const width = Math.max(1, Math.round(texture.orig.width * ratio));
 			const height = Math.max(1, Math.round(texture.orig.height * ratio));
-			const blur = Math.max(1, Math.max(width, height) * 0.011);
-			const padding = Math.ceil(blur * 3);
+			const maximumBlur = Math.max(1, Math.max(width, height) * 0.04);
+			const padding = Math.ceil(maximumBlur * 3);
 			const silhouette = document.createElement("canvas");
 			const shadow = document.createElement("canvas");
-			silhouette.width = shadow.width = width + padding * 2;
-			silhouette.height = shadow.height = height + padding * 2;
+			const layer = document.createElement("canvas");
+			silhouette.width = shadow.width = layer.width = width + padding * 2;
+			silhouette.height = shadow.height = layer.height = height + padding * 2;
 			const shape = silhouette.getContext("2d");
 			const output = shadow.getContext("2d");
-			if (shape === null || output === null)
+			const pass = layer.getContext("2d");
+			if (shape === null || output === null || pass === null)
 				throw new Error("Artwork shadow canvas is unavailable.");
 			const frame = texture.frame;
 			const resolution = texture.source.resolution;
@@ -44,35 +53,74 @@ export const createArtworkShadowTextureFx = Effect.fn("createArtworkShadowTextur
 			shape.fillStyle = "white";
 			shape.fillRect(0, 0, silhouette.width, silhouette.height);
 
-			output.filter = `blur(${blur}px)`;
-			output.drawImage(silhouette, 0, 0);
-			output.filter = "none";
-			const fade = output.createLinearGradient(0, padding, 0, padding + height);
-			fade.addColorStop(0, "#00000000");
-			fade.addColorStop(0.14, "#00000050");
-			fade.addColorStop(0.44, "#000000ee");
-			fade.addColorStop(1, "#000000ee");
+			// The fixed contact outline keeps its height-dependent softness and upward fade.
+			output.globalCompositeOperation = "lighter";
+			for (const [index, blur] of [
+				maximumBlur,
+				Math.max(1, maximumBlur * 0.3),
+				1,
+			].entries()) {
+				pass.globalCompositeOperation = "source-over";
+				pass.clearRect(0, 0, layer.width, layer.height);
+				pass.filter = `blur(${blur}px)`;
+				pass.drawImage(silhouette, 0, 0);
+				pass.filter = "none";
+				const weight = pass.createLinearGradient(0, padding, 0, padding + height);
+				weight.addColorStop(0, index === 0 ? "white" : "#FFFFFF00");
+				weight.addColorStop(0.55, index === 1 ? "white" : "#FFFFFF00");
+				weight.addColorStop(1, index === 2 ? "white" : "#FFFFFF00");
+				pass.globalCompositeOperation = "destination-in";
+				pass.fillStyle = weight;
+				pass.fillRect(0, 0, layer.width, layer.height);
+				output.drawImage(layer, 0, 0);
+			}
+			const fade = output.createLinearGradient(
+				0,
+				padding - maximumBlur * 2,
+				0,
+				padding + height,
+			);
+			for (let index = 0; index <= 32; index += 1) {
+				const progress = index / 32;
+				const smooth = progress * progress * (3 - 2 * progress);
+				fade.addColorStop(progress, `rgba(255,255,255,${0.96 * smooth ** 1.2})`);
+			}
 			output.globalCompositeOperation = "destination-in";
 			output.fillStyle = fade;
 			output.fillRect(0, 0, shadow.width, shadow.height);
 
-			// Keep a sharper contact edge at the foot, while the upper silhouette stays soft and faint.
-			const contact = shape.createLinearGradient(0, padding, 0, padding + height);
-			contact.addColorStop(0, "#00000000");
-			contact.addColorStop(0.7, "#00000000");
-			contact.addColorStop(1, "#00000080");
-			shape.globalCompositeOperation = "destination-in";
-			shape.fillStyle = contact;
-			shape.fillRect(0, 0, silhouette.width, silhouette.height);
+			const occlusion = document.createElement("canvas");
+			occlusion.width = shadow.width;
+			occlusion.height = shadow.height;
+			const contact = occlusion.getContext("2d");
+			if (contact === null) throw new Error("Artwork contact-shadow canvas is unavailable.");
+			contact.filter = `blur(${Math.max(1, Math.max(width, height) * 0.018)}px)`;
+			contact.globalCompositeOperation = "lighter";
+			// Saturate the interior while preserving the baked upward fade and soft outer edge.
+			contact.drawImage(shadow, 0, 0);
+			contact.drawImage(shadow, 0, 0);
+			// Cast shadows use the full silhouette. Their fade follows the light at draw time.
 			output.globalCompositeOperation = "source-over";
+			output.clearRect(0, 0, shadow.width, shadow.height);
+			output.filter = "blur(1px)";
 			output.drawImage(silhouette, 0, 0);
-
-			return new Texture({
+			const shadowTexture = new Texture({
 				source: new CanvasSource({
 					resource: shadow,
 				}),
 				orig: new Rectangle(0, 0, width, height),
 				trim: new Rectangle(-padding, -padding, shadow.width, shadow.height),
 			});
+			const occlusionTexture = new Texture({
+				source: new CanvasSource({
+					resource: occlusion,
+				}),
+				orig: new Rectangle(0, 0, width, height),
+				trim: new Rectangle(-padding, -padding, occlusion.width, occlusion.height),
+			});
+			return {
+				shadow: shadowTexture,
+				occlusion: occlusionTexture,
+			} satisfies createArtworkShadowTextureFx.Textures;
 		}),
 );

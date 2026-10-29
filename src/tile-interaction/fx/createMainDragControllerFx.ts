@@ -365,6 +365,9 @@ export const createMainDragControllerFx = Effect.fn("createMainDragControllerFx"
 		const pointer = readPointerOffsetFn(event, activeDrag);
 		if (pointer === null) return;
 		const { drag } = pointer;
+		// Acquiring the engine hold can request a refresh before this pointer sample finishes.
+		drag.lastPointerX = sample.x;
+		drag.lastPointerY = sample.y;
 		const previousPhase = drag.phase;
 		const previousKind = drag.previewKind;
 		const { offsetX, offsetY } = pointer;
@@ -462,8 +465,6 @@ export const createMainDragControllerFx = Effect.fn("createMainDragControllerFx"
 				}),
 			);
 		if (previousPhase === "pressed") setHoveredActorFn(null);
-		drag.lastPointerX = sample.x;
-		drag.lastPointerY = sample.y;
 	};
 
 	const recordThresholdCrossingFn = (event: FederatedPointerEvent) => {

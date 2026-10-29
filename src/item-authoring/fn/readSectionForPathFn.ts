@@ -15,6 +15,7 @@ export const readSectionForPathFn = (
 	return match(path[0])
 		.returnType<SectionId>()
 		.with("artwork", () => "artwork")
+		.with("lighting", () => "lighting")
 		.with("units", () => "units")
 		.with("merge", () => "merges")
 		.with("lifetime", () => "lifetime")

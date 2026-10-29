@@ -1,0 +1,18 @@
+import { z } from "zod";
+import { AtmosphereColorSchema } from "~/atmosphere/schema/AtmosphereColorSchema";
+
+/** Intrinsic emission; the Artwork glow is an independent decorative effect. */
+export const PointLightSchema = z
+	.object({
+		color: AtmosphereColorSchema,
+		intensity: z.number().min(0).max(1),
+		radius: z.number().positive().max(128),
+	})
+	.strict()
+	.meta({
+		id: "PointLightSchema",
+	});
+export type PointLightSchema = typeof PointLightSchema;
+export namespace PointLightSchema {
+	export type Type = z.infer<PointLightSchema>;
+}

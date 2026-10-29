@@ -3,7 +3,6 @@ import {
 	Container,
 	Filter,
 	Graphics,
-	MeshPlane,
 	Sprite,
 	Text,
 	Texture,
@@ -19,31 +18,30 @@ import type { PixiScenePalette } from "~/tile-rendering/type/PixiScenePalette";
 import type { DemandFrameLoop } from "~/tile-rendering/service/DemandFrameLoop";
 import type { TextureStore } from "~/tile-rendering/type/TextureStore";
 import type { ArtworkEffectLayers } from "~/tile-rendering/type/ArtworkEffectLayers";
-import { updateArtworkShadowFx } from "~/tile-rendering/fx/updateArtworkShadowFx";
-
-import type { ArtworkShadowLighting } from "~/tile-rendering/type/ArtworkShadowLighting";
+import { DefaultItemLighting } from "~/item-definition/constant/DefaultItemLighting";
 
 export namespace createActorVisualFx {
 	export interface Props {
 		readonly frames: DemandFrameLoop;
 		readonly item: TileActorItem;
 		readonly palette: PixiScenePalette;
-		readonly lighting: ArtworkShadowLighting;
 		readonly size: number;
 		readonly textures: TextureStore;
 		readonly effectLayers?: ArtworkEffectLayers;
-		readonly shadowLayer?: RenderLayer;
 		readonly foregroundLayer?: RenderLayer;
+		readonly occlusionLayer?: RenderLayer;
 	}
 }
 
 interface LoadVisualTexturesProps {
 	readonly compositeTextureFx: Effect.Effect<Texture, unknown, never>;
 	readonly compositeShadowTextureFx: Effect.Effect<Texture, unknown, never>;
+	readonly compositeOcclusionTextureFx: Effect.Effect<Texture, unknown, never>;
 	readonly effectTextureFx: Effect.Effect<Texture, unknown, never>;
 	readonly frames: DemandFrameLoop;
 	readonly primaryTextureFx: Effect.Effect<Texture, unknown, never>;
 	readonly primaryShadowTextureFx: Effect.Effect<Texture, unknown, never>;
+	readonly primaryOcclusionTextureFx: Effect.Effect<Texture, unknown, never>;
 	readonly visual: ActorVisual;
 }
 
@@ -140,10 +138,12 @@ const loadVisualTexturesFx = Effect.fn("loadVisualTexturesFx")(
 	({
 		compositeTextureFx,
 		compositeShadowTextureFx,
+		compositeOcclusionTextureFx,
 		effectTextureFx,
 		frames,
 		primaryTextureFx,
 		primaryShadowTextureFx,
+		primaryOcclusionTextureFx,
 		visual,
 	}: LoadVisualTexturesProps) =>
 		Effect.contextWith((context: Context.Context<never>) =>
@@ -162,31 +162,43 @@ const loadVisualTexturesFx = Effect.fn("loadVisualTexturesFx")(
 					runPromiseFn(effectTextureFx),
 					runPromiseFn(primaryShadowTextureFx),
 					runPromiseFn(compositeShadowTextureFx),
+					runPromiseFn(primaryOcclusionTextureFx),
+					runPromiseFn(compositeOcclusionTextureFx),
 				])
-					.then(([primary, composite, effect, primaryShadow, compositeShadow]) => {
-						if (
-							visual.textureState === "destroyed" ||
-							visual.textureGeneration !== generation
-						) {
-							return;
-						}
-						visual.primary.texture = primary;
-						visual.composite.texture = composite;
-						visual.primaryShadow.texture = primaryShadow;
-						visual.compositeShadow.texture = compositeShadow;
-						visual.primaryNightShadow.texture = primaryShadow;
-						visual.compositeNightShadow.texture = compositeShadow;
-						runSyncFn(updateArtworkShadowFx(visual));
-						if (visual.effectSprite !== undefined) visual.effectSprite.texture = effect;
-						runSyncFn(
-							runVisualReadinessFx({
-								generation,
-								kind: "complete",
-								visual,
-							}),
-						);
-						runSyncFn(frames.invalidateFx);
-					})
+					.then(
+						([
+							primary,
+							composite,
+							effect,
+							primaryShadow,
+							compositeShadow,
+							primaryOcclusion,
+							compositeOcclusion,
+						]) => {
+							if (
+								visual.textureState === "destroyed" ||
+								visual.textureGeneration !== generation
+							) {
+								return;
+							}
+							visual.primary.texture = primary;
+							visual.composite.texture = composite;
+							visual.primaryShadow.texture = primaryShadow;
+							visual.compositeShadow.texture = compositeShadow;
+							visual.primaryOcclusion.texture = primaryOcclusion;
+							visual.compositeOcclusion.texture = compositeOcclusion;
+							if (visual.effectSprite !== undefined)
+								visual.effectSprite.texture = effect;
+							runSyncFn(
+								runVisualReadinessFx({
+									generation,
+									kind: "complete",
+									visual,
+								}),
+							);
+							runSyncFn(frames.invalidateFx);
+						},
+					)
 					.catch((cause) => {
 						if (
 							visual.textureState === "destroyed" ||
@@ -213,21 +225,22 @@ export const createActorVisualFx = Effect.fn("createActorVisualFx")(function* ({
 	frames,
 	item,
 	palette,
-	lighting,
 	size,
 	textures,
 	effectLayers,
-	shadowLayer,
 	foregroundLayer,
+	occlusionLayer,
 }: createActorVisualFx.Props) {
+	const lighting = item.lighting ?? DefaultItemLighting;
+	const shadow = lighting.shadow || lighting.occlusionColor.toUpperCase() !== "#FFFFFF";
 	const primaryLease = textures.acquireFn(item.sourceUrl, {
-		shadow: true,
+		shadow,
 	});
 	const compositeLease =
 		item.compositeUrl === undefined
 			? undefined
 			: textures.acquireFn(item.compositeUrl, {
-					shadow: true,
+					shadow,
 				});
 	const effectLease =
 		item.effect === undefined ? undefined : textures.acquireFn(item.effect.sourceUrl);
@@ -247,44 +260,25 @@ export const createActorVisualFx = Effect.fn("createActorVisualFx")(function* ({
 		eventMode: "none",
 		label: `TileActorArtwork:${item.id}:${item.revision}`,
 	});
+
 	const primary = new Sprite(Texture.EMPTY);
 	const composite = new Sprite(Texture.EMPTY);
-	// Cached shadows share the artwork lease; these faces allocate no derived textures or filters.
-	const shadowContainer = new Container({
-		eventMode: "none",
-	});
-	const primaryShadow = new MeshPlane({
+	// Masks are never attached to the display tree. Their leases settle with the artwork;
+	// the scene light owner borrows the textures only while this physical face is alive.
+	const primaryShadow = new Sprite(Texture.EMPTY);
+	const compositeShadow = new Sprite(Texture.EMPTY);
+	compositeShadow.visible = item.compositeUrl !== undefined;
+	const primaryOcclusion = new Sprite({
 		texture: Texture.EMPTY,
-		verticesX: 2,
-		verticesY: 8,
+		blendMode: "multiply",
+		alpha: 0.8,
 	});
-	const compositeShadow = new MeshPlane({
+	const compositeOcclusion = new Sprite({
 		texture: Texture.EMPTY,
-		verticesX: 2,
-		verticesY: 8,
+		blendMode: "multiply",
+		alpha: 0.8,
 	});
-	const primaryNightShadow = new MeshPlane({
-		texture: Texture.EMPTY,
-		verticesX: 2,
-		verticesY: 8,
-	});
-	const compositeNightShadow = new MeshPlane({
-		texture: Texture.EMPTY,
-		verticesX: 2,
-		verticesY: 8,
-	});
-	compositeShadow.visible = compositeNightShadow.visible = item.compositeUrl !== undefined;
-	for (const shadow of [
-		primaryShadow,
-		compositeShadow,
-		primaryNightShadow,
-		compositeNightShadow,
-	]) {
-		shadow.label = `TileActorShadow:${item.id}:${item.revision}`;
-		shadow.eventMode = "none";
-		shadow.alpha = 0;
-		shadow.autoResize = false;
-	}
+	compositeOcclusion.visible = item.compositeUrl !== undefined;
 	const effectSprite = item.effect === undefined ? undefined : new Sprite(Texture.EMPTY);
 	const unitsFadeUniforms = new UniformGroup({
 		uColorFraction: {
@@ -327,15 +321,9 @@ export const createActorVisualFx = Effect.fn("createActorVisualFx")(function* ({
 		text: "",
 	});
 	artworkLayer.addChild(primary, composite);
-	shadowContainer.addChild(
-		primaryShadow,
-		compositeShadow,
-		primaryNightShadow,
-		compositeNightShadow,
-	);
-	container.addChild(shadowContainer, artworkLayer, badgeBackground, badge);
+	container.addChild(primaryOcclusion, compositeOcclusion, artworkLayer, badgeBackground, badge);
+	occlusionLayer?.attach(primaryOcclusion, compositeOcclusion);
 	foregroundLayer?.attach(badgeBackground, badge);
-	shadowLayer?.attach(primaryShadow, compositeShadow, primaryNightShadow, compositeNightShadow);
 	if (effectSprite !== undefined && item.effect !== undefined) {
 		container.addChild(effectSprite);
 		effectLayers?.[item.effect.blend].attach(effectSprite);
@@ -346,9 +334,8 @@ export const createActorVisualFx = Effect.fn("createActorVisualFx")(function* ({
 		composite,
 		primaryShadow,
 		compositeShadow,
-		primaryNightShadow,
-		compositeNightShadow,
-		shadowContainer,
+		primaryOcclusion,
+		compositeOcclusion,
 		effectSprite,
 		unitsFadeFilter,
 		unitsFadeUniforms,
@@ -360,8 +347,6 @@ export const createActorVisualFx = Effect.fn("createActorVisualFx")(function* ({
 		item,
 		size,
 		textureGeneration: 0,
-		shadowLift: 0,
-		shadowLighting: lighting,
 		textureState: "loading",
 	} satisfies ActorVisual;
 	yield* updateActorVisualFx({
@@ -373,10 +358,13 @@ export const createActorVisualFx = Effect.fn("createActorVisualFx")(function* ({
 	yield* loadVisualTexturesFx({
 		compositeTextureFx: compositeLease?.textureFx ?? Effect.succeed(Texture.EMPTY),
 		compositeShadowTextureFx: compositeLease?.shadowTextureFx ?? Effect.succeed(Texture.EMPTY),
+		compositeOcclusionTextureFx:
+			compositeLease?.occlusionTextureFx ?? Effect.succeed(Texture.EMPTY),
 		effectTextureFx: effectLease?.textureFx ?? Effect.succeed(Texture.EMPTY),
 		frames,
 		primaryTextureFx: primaryLease.textureFx,
 		primaryShadowTextureFx: primaryLease.shadowTextureFx,
+		primaryOcclusionTextureFx: primaryLease.occlusionTextureFx,
 		visual,
 	});
 	return visual;

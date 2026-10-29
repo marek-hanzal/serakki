@@ -5,7 +5,6 @@ import type { PixiTileActor } from "~/tile-rendering/type/PixiTileActor";
 import { AnimationDriver } from "~/tile-rendering/service/AnimationDriver";
 import type { ActorAnimator } from "~/tile-rendering/service/ActorAnimator";
 import { DemandFrameLoop } from "~/tile-rendering/service/DemandFrameLoop";
-import { updateActorShadowsFx } from "~/tile-rendering/fx/updateActorShadowsFx";
 
 interface ActiveAnimation {
 	readonly actor: PixiTileActor;
@@ -68,14 +67,6 @@ export const createActorAnimatorFx = Effect.fn("createActorAnimatorFx")(() =>
 			const applyWriteFn = (write: ActorAnimator.Write) => {
 				if (write.actor.container.destroyed) return;
 				match(write)
-					.with(
-						{
-							channel: "shadow-lift",
-						},
-						(write) => {
-							runSyncFn(updateActorShadowsFx(write.actor, write.lift));
-						},
-					)
 					.with(
 						{
 							channel: "drop-target",
@@ -161,7 +152,7 @@ export const createActorAnimatorFx = Effect.fn("createActorAnimatorFx")(() =>
 						const fromAssistanceAlpha = actor.lifecycleLayer.alpha;
 						const fromLifecycleScale = actor.lifecycleLayer.scale.x;
 						const fromHoverScale = actor.hoverLayer.scale.x;
-						const fromShadowLift = actor.shadowLift;
+						const fromDragOcclusion = actor.dragOcclusion;
 						const colorVisual =
 							channel === "artwork-color" ? actor.currentVisual : null;
 						const fromColorFraction =
@@ -206,22 +197,6 @@ export const createActorAnimatorFx = Effect.fn("createActorAnimatorFx")(() =>
 										match(animation)
 											.with(
 												{
-													channel: "shadow-lift",
-												},
-												(animation) => {
-													runSyncFn(
-														updateActorShadowsFx(
-															actor,
-															fromShadowLift +
-																(animation.toLift -
-																	fromShadowLift) *
-																	progress,
-														),
-													);
-												},
-											)
-											.with(
-												{
 													channel: "artwork-color",
 												},
 												(animation) => {
@@ -250,6 +225,17 @@ export const createActorAnimatorFx = Effect.fn("createActorAnimatorFx")(() =>
 															visual.container.alpha =
 																from + (to - from) * progress;
 													}
+												},
+											)
+											.with(
+												{
+													channel: "drag-occlusion",
+												},
+												(animation) => {
+													actor.dragOcclusion =
+														fromDragOcclusion +
+														(animation.toFactor - fromDragOcclusion) *
+															progress;
 												},
 											)
 											.with(

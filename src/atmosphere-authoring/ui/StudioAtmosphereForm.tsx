@@ -28,11 +28,6 @@ const sectionOptions = [
 		shortcut: "g",
 	},
 	{
-		label: "Variation",
-		value: "variation",
-		shortcut: "v",
-	},
-	{
 		label: "Timing",
 		value: "timing",
 		shortcut: "t",
@@ -48,24 +43,9 @@ const sectionOptions = [
 		shortcut: "n",
 	},
 	{
-		label: "Dawn",
-		value: "dawn",
-		shortcut: "w",
-	},
-	{
-		label: "Dusk",
-		value: "dusk",
-		shortcut: "u",
-	},
-	{
 		label: "Fixed",
 		value: "fixed",
 		shortcut: "f",
-	},
-	{
-		label: "Position",
-		value: "position",
-		shortcut: "p",
 	},
 	{
 		label: "Delete",
@@ -86,15 +66,8 @@ export const StudioAtmosphereForm = createClientOnlyFn(
 		>("general");
 		const sections = sectionOptions.filter(({ value }) =>
 			match(value)
-				.with("fixed", "position", () => controller.lighting.type !== "cycle")
-				.with(
-					"timing",
-					"day",
-					"night",
-					"dawn",
-					"dusk",
-					() => controller.lighting.type !== "fixed",
-				)
+				.with("fixed", () => controller.lighting.type !== "cycle")
+				.with("timing", "day", "night", () => controller.lighting.type !== "fixed")
 				.with("delete", () => !controller.isNew)
 				.otherwise(() => true),
 		);

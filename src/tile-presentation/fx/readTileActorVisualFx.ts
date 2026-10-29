@@ -15,6 +15,11 @@ export const readTileActorVisualFx = Effect.fnUntraced(function* ({
 	const sourceIds = item.artwork.default;
 	return {
 		itemUid: item.uid,
+		...(item.lighting === undefined
+			? {}
+			: {
+					lighting: item.lighting,
+				}),
 		artworkScale: item.artwork.scale,
 		...(item.artwork.effect === undefined
 			? {}

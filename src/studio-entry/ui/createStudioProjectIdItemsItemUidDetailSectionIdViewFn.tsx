@@ -1,3 +1,4 @@
+import { LightingDetail } from "~/item-authoring/ui/LightingDetail";
 import { createClientOnlyFn } from "@tanstack/react-start";
 import { match } from "ts-pattern";
 import { ArtworkDetail } from "~/item-authoring/ui/ArtworkDetail";
@@ -87,6 +88,7 @@ export const createStudioProjectIdItemsItemUidDetailSectionIdViewFn = createClie
 							</StudioRootCard>
 						);
 					})
+					.with("lighting", () => <LightingDetail item={item} />)
 					.with("lifetime", () => {
 						return <LifetimeDetail item={item} />;
 					})
