@@ -1,3 +1,4 @@
+import { GraphEdgeKindLabels } from "~/graph/constant/GraphEdgeKindLabels";
 import { readGraphSpaceDestinationIdFn } from "~/graph/fn/readGraphSpaceDestinationIdFn";
 import { match, P } from "ts-pattern";
 import { ArrowRight } from "lucide-react";
@@ -11,31 +12,6 @@ import { DetailFacts } from "~/item-authoring/ui/DetailFacts";
 import { RulesDetail } from "~/item-authoring/ui/RulesDetail";
 import { QueryDetail } from "~/item-authoring/ui/QueryDetail";
 import { formatDurationFn } from "~/ui/fn/formatDurationFn";
-
-const KindLabels = {
-	"line-material": "Line material",
-	"line-unit-selector": "Item supplying Units",
-	"line-unit-cost": "Line unit cost",
-	"line-item-outcome": "Line output",
-	"move-outcome": "Move outcome",
-	"merge-target": "Merge target",
-	"merge-replacement": "Merge replacement",
-	"merge-target-replacement": "Merge target replacement",
-	"merge-item-outcome": "Merge extra output",
-	"merge-space": "Merge transport",
-	"merge-source-spend": "Dragged Item’s Unit cost",
-	"merge-target-spend": "Target Item’s Unit cost",
-	"depletion-item-outcome": "Result when Units run out",
-	"rule-reference": "Rule reference",
-	"space-outcome": "Space output",
-	"template-outcome": "Template output",
-	"playlist-outcome": "Music change",
-	"inventory-template": "Inventory template",
-	"template-item": "Starting Item in Template",
-	"template-atmosphere": "Template atmosphere",
-	"start-template": "Starting template",
-	"start-space": "Starting space",
-} as const satisfies Record<GraphEdge["kind"], string>;
 
 const GraphOperationDetails = ({
 	operation,
@@ -329,8 +305,8 @@ export const GraphEdgeRow = ({
 					id={edge.to}
 					node={nodes.find((node) => node.id === edge.to)}
 				/>
-				<span className="ml-auto text-xs font-semibold text-accent">
-					{KindLabels[edge.kind]}
+				<span className="ml-auto text-xs font-semibold text-muted">
+					{GraphEdgeKindLabels[edge.kind]}
 				</span>
 			</div>
 			<div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted">

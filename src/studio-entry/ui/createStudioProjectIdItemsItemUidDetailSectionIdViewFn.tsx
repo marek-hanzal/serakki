@@ -105,6 +105,14 @@ export const createStudioProjectIdItemsItemUidDetailSectionIdViewFn = createClie
 					.with("chain", () => {
 						return <ItemChain itemUid={item.uid} />;
 					})
+					.with("paths", () => {
+						return (
+							<ItemChain
+								itemUid={item.uid}
+								view="paths"
+							/>
+						);
+					})
 					.with("connections", () => {
 						const filter = search.filter ?? "all";
 						return (

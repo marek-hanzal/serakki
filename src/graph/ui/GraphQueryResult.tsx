@@ -1,6 +1,7 @@
 import { match } from "ts-pattern";
-import { GraphNodeReference } from "~/graph/ui/GraphNodeReference";
-import { ArrowRight, GitBranch, LoaderCircle, TriangleAlert } from "lucide-react";
+import type { ReactNode } from "react";
+import { GitBranch, LoaderCircle, TriangleAlert } from "lucide-react";
+import type { GraphResult } from "~/graph/type/GraphResult";
 import type { StudioGraphQueryState } from "~/graph/type/StudioGraphQueryState";
 import { GraphEdgeRow } from "~/graph/ui/GraphEdgeRow";
 import { Status } from "~/ui/ui/Status";
@@ -8,10 +9,10 @@ import { Status } from "~/ui/ui/Status";
 /** Shared graph results preserve bounded answers and explicit empty/error/loading states. */
 export const GraphQueryResult = ({
 	state,
-	showPaths = false,
+	renderResultFn,
 }: {
 	readonly state: StudioGraphQueryState;
-	readonly showPaths?: boolean;
+	readonly renderResultFn?: (result: GraphResult) => ReactNode;
 }) => {
 	return match(state)
 		.with(
@@ -53,7 +54,7 @@ export const GraphQueryResult = ({
 							className="text-sm text-muted"
 							data-ui="StudioGraphTruncated"
 						>
-							Only some connections are shown. Narrow your search to see more.{" "}
+							This result is incomplete.{" "}
 							{result.reasons
 								.map(
 									(reason) =>
@@ -80,52 +81,19 @@ export const GraphQueryResult = ({
 							variant="flat"
 						/>
 					) : null}
-					{showPaths && result.paths.length > 0 ? (
-						<details
-							className="rounded-lg border border-line p-3"
-							data-ui="StudioGraphPaths"
-							open
-						>
-							<summary className="cursor-pointer text-sm font-semibold">
-								Paths
-							</summary>
-							<div className="mt-3 grid gap-2">
-								{result.paths.map((path) => (
-									<div
-										className="flex flex-wrap items-center gap-2"
-										key={JSON.stringify(path.edges)}
-									>
-										{path.nodes.map((id, index) => (
-											<span
-												key={`${index}:${id}`}
-												className="inline-flex items-center gap-2"
-											>
-												{index === 0 ? null : (
-													<ArrowRight className="size-4 shrink-0 text-muted" />
-												)}
-												<GraphNodeReference
-													id={id}
-													node={result.nodes.find(
-														(node) => node.id === id,
-													)}
-												/>
-											</span>
-										))}
-									</div>
-								))}
-							</div>
-						</details>
-					) : null}
-					{result.edges.map((edge) => (
-						<GraphEdgeRow
-							key={edge.id}
-							edge={edge}
-							nodes={result.nodes}
-							operation={result.operations.find(
-								(operation) => operation.id === edge.operationId,
-							)}
-						/>
-					))}
+					{result.edges.length > 0 &&
+						(renderResultFn !== undefined
+							? renderResultFn(result)
+							: result.edges.map((edge) => (
+									<GraphEdgeRow
+										key={edge.id}
+										edge={edge}
+										nodes={result.nodes}
+										operation={result.operations.find(
+											(operation) => operation.id === edge.operationId,
+										)}
+									/>
+								)))}
 				</div>
 			),
 		)

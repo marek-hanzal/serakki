@@ -5,6 +5,7 @@ import type { ActorVisual } from "~/tile-rendering/type/ActorVisual";
 import type { PixiScenePalette } from "~/tile-rendering/type/PixiScenePalette";
 import { updateArtworkEffectFx } from "~/tile-rendering/fx/updateArtworkEffectFx";
 import { updateArtworkShadowFx } from "~/tile-rendering/fx/updateArtworkShadowFx";
+import { readArtworkLayoutFn } from "~/tile-rendering/fn/readArtworkLayoutFn";
 
 export namespace updateActorVisualFx {
 	export interface Props {
@@ -15,7 +16,6 @@ export namespace updateActorVisualFx {
 	}
 }
 
-const layeredArtworkToFaceRatio = 0.75;
 const formatTileBadgeLabelFn = (count: number) => `x${count > 99 ? "99+" : String(count)}`;
 
 /** Applies one complete logical face revision to one private visual slot. */
@@ -27,11 +27,12 @@ export const updateActorVisualFx = Effect.fnUntraced(function* ({
 }: updateActorVisualFx.Props) {
 	visual.item = item;
 	visual.size = size;
-	const inset = (size * (1 - item.artworkScale)) / 2;
+	const {
+		inset,
+		size: artworkSize,
+		secondaryInset,
+	} = readArtworkLayoutFn(size, item.artworkScale, item.compositeUrl !== undefined);
 	const faceSize = Math.max(1, size - inset * 2);
-	const artworkSize =
-		item.compositeUrl === undefined ? faceSize : faceSize * layeredArtworkToFaceRatio;
-	const secondaryInset = inset + faceSize - artworkSize;
 	const artwork = visual.artworkLayout;
 	const artworkChanged =
 		artwork === undefined ||

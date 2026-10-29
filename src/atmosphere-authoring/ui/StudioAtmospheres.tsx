@@ -1,5 +1,5 @@
 import { createClientOnlyFn } from "@tanstack/react-start";
-import { ArrowRight, CloudSun, Plus, SearchX } from "lucide-react";
+import { ArrowRight, CloudOff, CloudSun, Plus, SearchX } from "lucide-react";
 import { useState } from "react";
 import { match } from "ts-pattern";
 import { AtmosphereHelp } from "~/atmosphere-authoring/ui/AtmosphereHelp";
@@ -7,21 +7,73 @@ import { StudioPageHelp } from "~/authoring-shell/ui/StudioPageHelp";
 import { useStudioProject } from "~/authoring-session/ui/useStudioProject";
 import { StudioHistoryBackButton } from "~/authoring-shell/ui/StudioHistoryBackButton";
 import { StudioSectionPage } from "~/authoring-shell/ui/StudioSectionPage";
+import { StudioSectionBar } from "~/authoring-shell/ui/StudioSectionBar";
+import { StudioSectionShortcutNavigation } from "~/authoring-shell/ui/StudioSectionShortcutNavigation";
 import { useStudioEntry } from "~/studio-entry/ui/useStudioEntry";
 import { ButtonLink } from "~/ui/ui/ButtonLink";
 import { PrimaryButtonLink } from "~/ui/ui/PrimaryButtonLink";
 import { SearchInput } from "~/ui/ui/SearchInput";
 import { Status } from "~/ui/ui/Status";
 
+const atmosphereFilters = [
+	{
+		icon: CloudSun,
+		label: "All",
+		value: "all",
+		shortcut: "a",
+	},
+	{
+		icon: CloudOff,
+		label: "Unused",
+		value: "unused",
+		shortcut: "u",
+	},
+] as const;
+
 /** Projects the canonical Atmosphere catalog; search remains a local presentation choice. */
 export const StudioAtmospheres = createClientOnlyFn(() => {
 	const project = useStudioProject();
 	const studioEntry = useStudioEntry();
 	const [query, setQueryFn] = useState("");
+	const [filter, setFilterFn] = useState<"all" | "unused">("all");
+	const templateCounts = new Map<string, number>();
+	for (const { atmosphereUid } of project.config.templates ?? [])
+		templateCounts.set(atmosphereUid, (templateCounts.get(atmosphereUid) ?? 0) + 1);
 	const search = query.trim().toLocaleLowerCase();
-	const atmospheres = project.config.atmospheres.filter(({ uid, title }) =>
-		`${title} ${uid}`.toLocaleLowerCase().includes(search),
+	const atmospheres = project.config.atmospheres.filter(
+		({ uid, title }) =>
+			(filter === "all" || !templateCounts.has(uid)) &&
+			`${title} ${uid}`.toLocaleLowerCase().includes(search),
 	);
+	const emptyState = match({
+		hasAtmospheres: project.config.atmospheres.length > 0,
+		unusedOnly: filter === "unused" && search === "",
+	})
+		.with(
+			{
+				hasAtmospheres: false,
+			},
+			() => ({
+				icon: CloudSun,
+				title: "No atmospheres yet",
+				description: "Create an atmosphere, then assign it to a Template.",
+			}),
+		)
+		.with(
+			{
+				unusedOnly: true,
+			},
+			() => ({
+				icon: SearchX,
+				title: "No unused atmospheres",
+				description: "Every atmosphere is assigned to a Template.",
+			}),
+		)
+		.otherwise(() => ({
+			icon: SearchX,
+			title: "No matching atmospheres",
+			description: "Try a different search.",
+		}));
 	return (
 		<StudioSectionPage
 			header={
@@ -53,8 +105,17 @@ export const StudioAtmospheres = createClientOnlyFn(() => {
 						<Plus className="size-4" />
 						New atmosphere
 					</PrimaryButtonLink>
-					<StudioPageHelp {...AtmosphereHelp} />
 				</header>
+			}
+			secondaryNavigation={
+				<StudioSectionBar help={<StudioPageHelp {...AtmosphereHelp} />}>
+					<StudioSectionShortcutNavigation
+						dataUi="AtmosphereFilter"
+						onChangeFn={setFilterFn}
+						options={atmosphereFilters}
+						value={filter}
+					/>
+				</StudioSectionBar>
 			}
 		>
 			<div
@@ -63,19 +124,11 @@ export const StudioAtmospheres = createClientOnlyFn(() => {
 			>
 				{atmospheres.length === 0 ? (
 					<Status
-						icon={project.config.atmospheres.length === 0 ? CloudSun : SearchX}
+						icon={emptyState.icon}
 						size="large"
 						variant="flat"
-						title={
-							project.config.atmospheres.length === 0
-								? "No atmospheres yet"
-								: "No matching atmospheres"
-						}
-						description={
-							project.config.atmospheres.length === 0
-								? "Create an atmosphere, then assign it to a Template."
-								: "Try a different search."
-						}
+						title={emptyState.title}
+						description={emptyState.description}
 					/>
 				) : (
 					<ul
@@ -109,11 +162,7 @@ export const StudioAtmospheres = createClientOnlyFn(() => {
 											</span>
 											<span>·</span>
 											<span>
-												{project.config.templates?.filter(
-													({ atmosphereUid }) =>
-														atmosphereUid === atmosphere.uid,
-												).length ?? 0}{" "}
-												Templates
+												{templateCounts.get(atmosphere.uid) ?? 0} Templates
 											</span>
 										</span>
 									</span>

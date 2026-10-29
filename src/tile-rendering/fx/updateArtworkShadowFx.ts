@@ -1,6 +1,6 @@
 import { Effect } from "effect";
 import { PlaneGeometry, type MeshPlane } from "pixi.js";
-import type { ActorVisual } from "~/tile-rendering/type/ActorVisual";
+import type { ArtworkShadowVisual } from "~/tile-rendering/type/ArtworkShadowVisual";
 import type { ArtworkShadowLighting } from "~/tile-rendering/type/ArtworkShadowLighting";
 
 const updateMeshFx = Effect.fnUntraced(function* ({
@@ -45,7 +45,7 @@ const updateMeshFx = Effect.fnUntraced(function* ({
 });
 
 /** Applies the current two-body lighting and lift to one current, retained or loading face. */
-export const updateArtworkShadowFx = Effect.fnUntraced(function* (visual: ActorVisual) {
+export const updateArtworkShadowFx = Effect.fnUntraced(function* (visual: ArtworkShadowVisual) {
 	const { inset = 0, size = 1, secondaryInset = 0 } = visual.artworkLayout ?? {};
 	const center = visual.size / 2;
 	visual.shadowContainer.pivot.set(center, center);

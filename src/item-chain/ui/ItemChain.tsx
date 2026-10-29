@@ -1,9 +1,17 @@
 import { useItemChainController } from "~/item-chain/ui/useItemChainController";
 import { GraphQueryResult } from "~/graph/ui/GraphQueryResult";
 import { StudioSelect } from "~/studio-control/ui/StudioSelect";
+import { ItemChainResult } from "~/item-chain/ui/ItemChainResult";
+import { ItemChainPaths } from "~/item-chain/ui/ItemChainPaths";
+import { StudioInputClassName } from "~/studio-control/constant/StudioInputClassName";
 
 /** Studio consequence traversal uses the shared authored graph preset. */
-export const ItemChain = ({ itemUid }: useItemChainController.Props) => {
+export const ItemChain = ({
+	itemUid,
+	view = "chain",
+}: useItemChainController.Props & {
+	readonly view?: "chain" | "paths";
+}) => {
 	const controller = useItemChainController({
 		itemUid,
 	});
@@ -12,7 +20,22 @@ export const ItemChain = ({ itemUid }: useItemChainController.Props) => {
 			data-ui="StudioItemChain"
 			className="flex flex-col gap-3"
 		>
-			<div className="flex justify-end">
+			<div className="flex items-center justify-end gap-3">
+				{view !== "chain" ? null : (
+					<div className="min-w-0 flex-1">
+						<input
+							type="search"
+							className={StudioInputClassName}
+							data-ui="StudioChainSearch"
+							placeholder="Filter shown results…"
+							title="Filter by item, recipe or relationship"
+							value={controller.search}
+							onChange={(event) =>
+								controller.changeSearchFn(event.currentTarget.value)
+							}
+						/>
+					</div>
+				)}
 				<StudioSelect
 					label="Depth"
 					size="control"
@@ -23,7 +46,17 @@ export const ItemChain = ({ itemUid }: useItemChainController.Props) => {
 			</div>
 			<GraphQueryResult
 				state={controller.state}
-				showPaths
+				renderResultFn={(result) =>
+					view === "chain" ? (
+						<ItemChainResult
+							result={result}
+							itemUid={itemUid}
+							search={controller.search}
+						/>
+					) : (
+						<ItemChainPaths result={result} />
+					)
+				}
 			/>
 		</section>
 	);
