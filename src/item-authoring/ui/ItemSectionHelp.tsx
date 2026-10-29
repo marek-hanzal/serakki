@@ -10,7 +10,7 @@ export const ItemSectionHelp: Record<SectionId, StudioPageHelp.Content> = {
 			<>
 				<Markdown>
 					{
-						"The Item page contains the item's name, description, interface, Units and other basic settings.\n\n- Each cell holds one item.\n- **Show all** opens the full detail page for a section; **Edit** opens its form.\n\nMerges work independently of Production, Lifetime and Interval. The item UID never changes.\n"
+						"Set the Item's name, description and how its controls appear to the player. Use the other tabs to add recipes, timers, a limited supply of Units, artwork and merges.\n\nEach Board cell holds one Item. **Show all** opens a section's full details; **Edit** opens its settings.\n\nMerges can still work when Production, Lifetime or Interval is turned off."
 					}
 				</Markdown>
 				<Markdown>
@@ -26,7 +26,7 @@ export const ItemSectionHelp: Record<SectionId, StudioPageHelp.Content> = {
 		content: (
 			<Markdown>
 				{
-					"Production contains the jobs a player can start on this item.\n\n- **Default** is the initial line for manual production.\n- Lifetime, Interval and Unit lines live in their own tabs and share this item's queue.\n- The active job counts toward queue capacity.\n- Item interface **Default** shows all visible manual lines; **Simple** shows controls for the Default line.\n"
+					"Add the jobs a player can start on this Item, such as crafting a tool or harvesting a crop. Each production line is one recipe with its own duration, ingredients, conditions and results.\n\nFor example, a Campfire could offer **Cook fish** and **Boil water**. Each recipe can need different materials and take a different amount of time.\n\n- Mark one recipe as **Default** to make it the main recipe. The Item's **Simple** interface shows controls for this recipe; the **Default** interface shows all visible manual recipes.\n- Ingredients can be consumed, borrowed for the job, or paid for with Units. Rules can make a recipe available only under certain conditions.\n- Results can be certain or left to chance. Use separate outcome sets for alternative results, and rolls for results that can happen together.\n- Jobs started by Lifetime, Interval and Units use the same queue. A job that is already running counts toward the queue limit.\n\n### Adventure trick: a time travel lever\nMini's library changes a room between Past, Present and Future using ordinary recipes. The game clock does not change; the objects tell the story.\n\n1. Create an Item for each state of the lever and each object that changes: for example, a dry Fern in Present, a flourishing Fern in Past and a decayed Fern in Future.\n2. Give each lever state **1 Unit**, **Queue capacity 1** and **Wait for output**. Add a recipe such as **Turn to the Past**, taking three seconds. Its inputs consume one of each current room object, using **Any** distance to find them on this Board, plus **1 Self Unit** to end the current lever state.\n3. In one **Guaranteed** roll, create the Past lever and all Past objects. On each **Drop - Local** result, set **Target space** to this room's Space number, then use **Drop origin X/Y** to put the new objects back around their intended positions. These positions are starting points; occupied cells can push the result nearby.\n4. Add **Enable** rules with helpful hints for anything that must be present, such as a repaired clock. The player should understand why the lever will not work.\n5. Add the reverse recipes to the other lever states. Set **Line interface → Simple** if the player should see the controls without a list of room objects to deliver.\n\nTransform only the named objects, so unrelated belongings stay as they are. Keep separate recipes or state variants when something must survive the change, such as a lamp being off or a book's key already being taken. Otherwise, switching time could give the player the key again."
 				}
 			</Markdown>
 		),
@@ -36,7 +36,7 @@ export const ItemSectionHelp: Record<SectionId, StudioPageHelp.Content> = {
 		content: (
 			<Markdown>
 				{
-					"Keep ideas, reminders and decisions in **Markdown**.\n\nA note may link to several Items or Resources. Their Notes tabs show the same shared note, already filtered for that entry.\n\nRemoving a link keeps the note. Deleting a note removes it everywhere. Notes travel with the Studio project but are left out of built game folders.\n"
+					"Write reminders and design ideas. You can use **Markdown** for headings, lists and links.\n\nA Note can be attached to several Items, images or audio files. It is the same Note in each place, so edits appear wherever it is attached.\n\nRemoving an attachment keeps the Note. Deleting the Note removes it everywhere. Notes stay in Studio; players do not see them in the built game."
 				}
 			</Markdown>
 		),
@@ -46,7 +46,7 @@ export const ItemSectionHelp: Record<SectionId, StudioPageHelp.Content> = {
 		content: (
 			<Markdown>
 				{
-					"Delete first shows every saved place that still uses this item.\n\nRemove those links normally, or use **Force delete** to remove the listed starting items, requirements and outputs too. The confirmation shows the exact damage before anything happens.\n\nArtwork files and Notes stay; only this item's note links are removed.\n"
+					"Check where this Item is used before deleting it. You can remove those uses yourself, or choose **Force delete** to remove the listed starting Items, recipe requirements and results as well. Review the confirmation before continuing.\n\nArtwork files and Notes stay in the project. Notes are simply unlinked from this Item."
 				}
 			</Markdown>
 		),
@@ -65,7 +65,9 @@ export const ItemSectionHelp: Record<SectionId, StudioPageHelp.Content> = {
 		title: "Lifetime",
 		content: (
 			<Markdown>
-				Set when this item ends, with its own status, rules and expiry lines.
+				{
+					"**Lifetime** gives each Item a countdown. When the time runs out, the Item ends. For example, a Campfire can burn for five minutes and leave Ash behind.\n\nChoose the duration and whether the countdown starts enabled. Rules can pause or resume it independently of Interval. The countdown continues while the Item is stored.\n\nAdd Lifetime lines to choose what happens at the end. If several are available, one is chosen according to their Weights. The Item's ending setting decides whether it finishes work already in its queue or cancels it.\n\n### Adventure trick: a lever opens a secret door\nLifetime can act as a short, conditional scene change. Mini's sliding bookcase uses two Items: **Closed Sliding Bookcase** and **Open Sliding Bookcase**.\n\n1. Create **Lever — Off** and **Lever — On**. Give both **1 Unit** and **Wait for output**. Each has a zero-second Default recipe that spends **1 Self Unit** and creates the other lever state. Use the **Simple** Item interface for its single recipe.\n2. Give the Closed Bookcase a **0.1-second Lifetime** with **Status → Disabled**. Add an **Enable** rule: **Lever — On exists**, at **Any** distance on the same Board.\n3. Add a Lifetime line with a **Guaranteed**, **Drop - Local** result that creates one Open Bookcase. Leave **Target space** empty. When the lever is On, the Closed version ends and the Open version appears in the same cell, so it looks like the bookcase has opened.\n4. Mirror this on the Open Bookcase: enable its short Lifetime when **Lever — Off** exists, then replace it with the Closed version in the same cell.\n\nTo make it a doorway, give the Open Bookcase a Default recipe with a **Space** result leading to the next room and use the **Direct** Item interface. Clicking it takes the player through; the Closed version has no travel recipe.\n\nThe two lever Items remember the switch position, and the two Bookcase Items remember whether the doorway is open. Give each state a distinct picture or description so the player can read the change. For a change without a countdown bar, use the Interval example in its page help instead."
+				}
 			</Markdown>
 		),
 	},
@@ -74,7 +76,7 @@ export const ItemSectionHelp: Record<SectionId, StudioPageHelp.Content> = {
 		content: (
 			<Markdown>
 				{
-					"Units are a spendable amount inside each item: health, fuel, charges, whatever fits your game.\n\n**Units** sets the amount for every new item. Spending the last Unit ends the item and can start one weighted line from this tab.\n"
+					"Give each Item a supply that can be used up, such as health, fuel or charges. **Units** sets how much a newly created Item starts with.\n\nWhen the last Unit is spent, the Item ends. Add production lines here to choose what happens then. If several lines are available, their weights decide how likely each one is to be chosen."
 				}
 			</Markdown>
 		),
@@ -83,8 +85,9 @@ export const ItemSectionHelp: Record<SectionId, StudioPageHelp.Content> = {
 		title: "Interval",
 		content: (
 			<Markdown>
-				Set a recurring timer. Each production line controls its own availability on every
-				pulse.
+				{
+					"**Interval** lets an Item try a job automatically at regular intervals. For example, a Tree might try to grow Fruit every 30 seconds.\n\nChoose the time between attempts and add Interval lines for the jobs it can run. Each job's rules decide whether it is available. If several are available, one is chosen according to their Weights.\n\nThe job still needs its ingredients and room in the shared queue. Time spent off the Board does not build up missed attempts to run later.\n\n### Adventure trick: change state without a progress bar\nUse an Interval check and a single Unit when an object should change as soon as a condition is met, without showing a countdown on the Board. Mini uses this to reveal a supply cart when the mine lamps are lit.\n\n1. Create the waiting state, such as **Dark Siding**, and the result, such as **Cart Revealed**. Give the waiting state **1 Unit**, **Wait for output** and no Lifetime.\n2. Add an Interval, for example **0.3 seconds**. In its Interval line, set **Production time → 0**, add an input that spends **1 Self Unit**, and create one Cart Revealed Item in a **Guaranteed** roll.\n3. Add an **Enable** rule that requires the lit Lamp Item on this Board. Turn **Visible** off for the line if the player should not see it as a recipe.\n\nWhile the lamp is absent, the object waits. Once it is present, a check starts the instant job, spends the last Unit and changes the object once. The Interval itself has no Board progress bar; with no Lifetime and no timed job, there is no countdown to display. A nonzero Production time would bring the job's progress bar back.\n\nThe condition checks the **lit Lamp Item**, not the brightness of its glow or the Atmosphere. Create a reverse state and rule if the object should change back when the lamp goes out."
+				}
 			</Markdown>
 		),
 	},
@@ -93,7 +96,7 @@ export const ItemSectionHelp: Record<SectionId, StudioPageHelp.Content> = {
 		content: (
 			<Markdown>
 				{
-					"Artwork combines a base image with an optional overlay.\n\n**Base tile scale** sizes both images together. `1` uses the whole image canvas; transparent PNG padding still counts. Scale changes appearance only, never occupied cells.\n\nAdd an optional **Artwork effect** for a tinted light or shadow. It uses its own Artwork, color, size, intensity, and blend mode.\n\nBoth the complete Item render and the isolated effect update immediately and match Item detail.\n"
+					"Choose the Item's main image and, optionally, an overlay image.\n\n**Base tile scale** changes their size together. 1 is the standard size; higher values make the picture larger. Transparent space around an image counts toward its size. Scaling changes how the Item looks, not how many cells it occupies.\n\nAdd an **Artwork effect** for a glow or extra shadow. Choose its image, color, size and intensity. The previews show the whole Item and the effect on its own so you can see what you are changing."
 				}
 			</Markdown>
 		),
@@ -103,7 +106,7 @@ export const ItemSectionHelp: Record<SectionId, StudioPageHelp.Content> = {
 		content: (
 			<Markdown>
 				{
-					"Chain follows authored consequences through production, merges, Lifetime expiry, unit depletion, spaces and templates.\n\n- **Direction matters.** Every arrow keeps the original relationship and its exact source.\n- **Paths** show the sequence of nodes. The rows below explain each relationship, including alternative sets, chances, quantities and conditions.\n- Depth counts relationships. The default is **five steps**; you can select one to twelve.\n- A visible limit means additional relationships may remain outside the result.\n\nConditions and alternatives remain authored facts. This view does not calculate a production plan or evaluate the current game state.\n"
+					"Trace what can lead to this Item and what can come from it: recipes, merges, expired Items, spent Units, Spaces and Templates.\n\n- Follow the arrows to see which way each connection works.\n- **Paths** shows the steps in a route. The rows below explain the recipes, chances, amounts and conditions along it.\n- **Depth** chooses how far to look: from one to twelve steps.\n- If a limit is shown, some connections have been left out. Narrow the search or explore a shorter route.\n\nThis view shows the possibilities you have designed. A player may still need to meet conditions or succeed at a chance before a result appears."
 				}
 			</Markdown>
 		),
@@ -113,7 +116,7 @@ export const ItemSectionHelp: Record<SectionId, StudioPageHelp.Content> = {
 		content: (
 			<Markdown>
 				{
-					"Connections searches the project's authored graph. Choose a relationship type and optionally a counterpart.\n\n- **All relationships** includes incoming and outgoing links, including rules, merges, spaces and templates.\n- **Merges into** shows the targets of this item's merges. **Accepts merge from** finds items with a merge targeting this item.\n- **Inputs** and **Required by** follow line materials, selectors and unit costs.\n- **Produces** and **Produced by** follow authored outputs and replacements.\n- **Rule references** and **Referenced by rules** keep condition mentions separate from consumed inputs.\n\nEvery arrow keeps its authored direction. Repeated links remain separate occurrences. **Details** preserves exact source paths, alternative groups, chance and guards; the operation link opens its owner for editing.\n"
+					"Find where this Item is used and what it can produce. Choose the kind of connection you want to see, then optionally narrow it to another Item.\n\n- **All relationships** shows uses in recipes, rules, merges, Spaces and Templates.\n- **Merges into** shows what this Item can be dropped onto. **Accepts merge from** shows what can be dropped onto it.\n- **Inputs** and **Required by** show recipe materials and Unit costs.\n- **Produces** and **Produced by** show recipe results and replacements.\n- **Rule references** and **Referenced by rules** show conditions that mention an Item without necessarily using it up.\n\nFollow an arrow to understand its direction. Open **Details** to see the amounts, chances and conditions. Use the recipe or section link to edit the place that creates the connection."
 				}
 			</Markdown>
 		),

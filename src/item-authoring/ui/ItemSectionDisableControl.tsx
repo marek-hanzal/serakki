@@ -40,7 +40,7 @@ const CapabilityHelp = ({ capability }: { readonly capability: OptionalCapabilit
 			return (
 				<Markdown>
 					{
-						"Units are a spendable amount inside each item: health, fuel, charges, whatever fits your game.\n\n**Units** sets the amount for every new item. Spending the last Unit ends the item and can start one weighted line from this tab.\n"
+						"Units are a spendable amount inside each item: health, fuel, charges, whatever fits your game.\n\n**Units** sets the amount for every new item. Spending the last Unit ends the item and can start one of the ending jobs you add in this tab.\n"
 					}
 				</Markdown>
 			);

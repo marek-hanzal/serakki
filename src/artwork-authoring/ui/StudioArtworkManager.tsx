@@ -70,7 +70,7 @@ const artworkCatalogStatuses = {
 	},
 	"unused-empty": {
 		dataUi: "StudioArtworkFilteredEmpty",
-		description: "Every artwork is referenced by the current project.",
+		description: "Every Artwork is used somewhere in this project.",
 		icon: BadgeCheck,
 		title: "No unused artwork",
 	},
@@ -209,7 +209,7 @@ export const StudioArtworkManager = (props: StudioArtworkManagerProps) => {
 							content={
 								<Markdown>
 									{
-										"Browse square AVIF Artwork used by Items. Import, inspect, rename, replace, or remove it here."
+										"**Artwork is the library of square pictures used by Items and their effects.** Import a picture, then select it in an Item's Artwork tab. You can also use Artwork for cursors or pictures in game text.\n\nOpen an entry to rename it, replace its picture or compare the original with the version included in the game. **Usage** shows where it is used, and **Notes** keeps your art direction alongside it.\n\n**Unused** finds Artwork that nothing in the saved project uses. **With note** finds entries with design notes attached. Remove or replace the uses listed in Usage before deleting an entry."
 									}
 								</Markdown>
 							}

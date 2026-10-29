@@ -95,7 +95,7 @@ export const ProjectIntroductionDetail = ({
 					size="large"
 					variant="flat"
 					title="No introduction yet"
-					description="No authored letter will appear on game entry."
+					description="Players will enter the game without an introduction."
 				/>
 			)}
 		</StudioRootCard>

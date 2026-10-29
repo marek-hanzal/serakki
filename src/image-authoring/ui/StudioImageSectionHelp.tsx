@@ -7,7 +7,7 @@ export const StudioImageSectionHelp = {
 		content: (
 			<Markdown>
 				{
-					"Compare the original Image with the image used in the built game. Inspect their dimensions and file sizes, and use Optimize to regenerate the game image from the original."
+					"Compare the original picture with the version included in the game. Check their dimensions and file sizes. Use **Optimize** to create a fresh game version from the original without replacing your original picture."
 				}
 			</Markdown>
 		),
@@ -16,7 +16,9 @@ export const StudioImageSectionHelp = {
 		title: "Usage",
 		content: (
 			<Markdown>
-				{"Shows every saved Hero or About avatar assignment that uses this Image."}
+				{
+					"See where this Image is used in your saved project. Open a listed use to view or change it."
+				}
 			</Markdown>
 		),
 	},
@@ -25,7 +27,7 @@ export const StudioImageSectionHelp = {
 		content: (
 			<Markdown>
 				{
-					"Keep ideas, reminders and decisions in **Markdown**.\n\nA note may link to several Items or Resources. Their Notes tabs show the same shared note, already filtered for that entry.\n\nRemoving a link keeps the note. Deleting a note removes it everywhere. Notes travel with the Studio project but are left out of built game folders.\n"
+					"Write reminders and design ideas. You can use **Markdown** for headings, lists and links.\n\nA Note can be attached to several Items, images or audio files. It is the same Note in each place, so edits appear wherever it is attached.\n\nRemoving an attachment keeps the Note. Deleting the Note removes it everywhere. Notes stay in Studio; players do not see them in the built game."
 				}
 			</Markdown>
 		),
@@ -34,7 +36,7 @@ export const StudioImageSectionHelp = {
 		title: "Delete image",
 		content: (
 			<Markdown>
-				{"Images can be deleted only after every saved Project assignment is removed."}
+				{"Remove or replace the uses listed in Usage before deleting this Image."}
 			</Markdown>
 		),
 	},

@@ -68,7 +68,7 @@ export const useProjectSectionShortcuts = ({
 			void navigateFn({
 				from: studioEntry,
 				to:
-					destination === "detail"
+					destination === "detail" || section.id === "translations"
 						? "./project/detail/$sectionId"
 						: "./project/form/$sectionId",
 				params: {

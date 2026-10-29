@@ -14,7 +14,7 @@ import { formatDurationFn } from "~/ui/fn/formatDurationFn";
 
 const KindLabels = {
 	"line-material": "Line material",
-	"line-unit-selector": "Line unit selector",
+	"line-unit-selector": "Item supplying Units",
 	"line-unit-cost": "Line unit cost",
 	"line-item-outcome": "Line output",
 	"move-outcome": "Move outcome",
@@ -23,15 +23,15 @@ const KindLabels = {
 	"merge-target-replacement": "Merge target replacement",
 	"merge-item-outcome": "Merge extra output",
 	"merge-space": "Merge transport",
-	"merge-source-spend": "Merge source unit cost",
-	"merge-target-spend": "Merge target unit cost",
-	"depletion-item-outcome": "Unit depletion output",
+	"merge-source-spend": "Dragged Item’s Unit cost",
+	"merge-target-spend": "Target Item’s Unit cost",
+	"depletion-item-outcome": "Result when Units run out",
 	"rule-reference": "Rule reference",
 	"space-outcome": "Space output",
 	"template-outcome": "Template output",
-	"playlist-outcome": "Playlist command",
+	"playlist-outcome": "Music change",
 	"inventory-template": "Inventory template",
-	"template-item": "Template placement",
+	"template-item": "Starting Item in Template",
 	"template-atmosphere": "Template atmosphere",
 	"start-template": "Starting template",
 	"start-space": "Starting space",
@@ -56,13 +56,20 @@ const GraphOperationDetails = ({
 						value={formatDurationFn(operation.data.runtimeMs)}
 					/>
 					<DetailFact
-						label="Trigger"
-						value={operation.data.trigger}
+						label="When it runs"
+						value={match(operation.data.trigger)
+							.with("manual", () => "Manually")
+							.with("clock-interval", () => "On each Interval")
+							.with("item-termination", () => "When the Item ends")
+							.exhaustive()}
 					/>
 					{operation.data.terminationCause === undefined ? null : (
 						<DetailFact
-							label="Termination cause"
-							value={operation.data.terminationCause}
+							label="Item ending"
+							value={match(operation.data.terminationCause)
+								.with("expired", () => "Lifetime ran out")
+								.with("depleted", () => "Units ran out")
+								.exhaustive()}
 						/>
 					)}
 					{operation.data.trigger !== "manual" ? (

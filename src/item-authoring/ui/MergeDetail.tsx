@@ -88,7 +88,7 @@ export const MergeDetail = ({
 					description={
 						<Markdown>
 							{
-								"What happens to the item you drag:\n\n- **Use:** keep it and drop it near the target.\n- **Consume:** remove one item.\n- **Spend:** remove one Unit.\n- **Space:** receive any dragged item and send that same instance to the configured space.\n"
+								"What happens to the Item you drag:\n\n- **Use:** keep it and place it near the target.\n- **Consume:** remove the Item.\n- **Spend:** use one of its Units.\n- **Space:** let this Item receive a dropped Item and send it to the chosen Space."
 							}
 						</Markdown>
 					}

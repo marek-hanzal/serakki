@@ -124,8 +124,8 @@ export const ProductionLineDetail = ({
 									<Markdown>
 										{line.trigger ===
 										LineTriggerEnumSchema.enum["item-termination"]
-											? "This line participates in weighted selection for its authored termination cause, after its availability rules pass.\n"
-											: "This line joins weighted selection on each eligible Interval pulse."}
+											? "When this Item ends, one available line for that ending is chosen. A higher Weight makes this line more likely to be chosen."
+											: "Each time the Interval timer fires, one available line is chosen. A higher Weight makes this line more likely to be chosen."}
 									</Markdown>
 								}
 							/>
@@ -187,7 +187,12 @@ export const ProductionLineDetail = ({
 				</div>
 				<OutcomeDetail
 					emptyLabel="No outcome"
-					description={<Markdown>Authored production outcome summary help</Markdown>}
+					description={
+						<Markdown>
+							What this action can create or change. Amounts, chances and conditions
+							determine the final result.
+						</Markdown>
+					}
 					outcome={line.outcome}
 				/>
 			</div>

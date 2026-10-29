@@ -52,7 +52,8 @@ export const ProductionSummaryDetail = ({ item }: { readonly item: ItemSchema.Ty
 								emptyLabel="No outcome"
 								description={
 									<Markdown>
-										Authored production line outcome summary help
+										What this action can create or change. Amounts, chances and
+										conditions determine the final result.
 									</Markdown>
 								}
 							/>

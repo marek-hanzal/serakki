@@ -35,7 +35,14 @@ export const OutcomeDetail = ({
 			<h4 className="flex items-center gap-1 pb-2 text-xs font-semibold uppercase tracking-[0.08em] text-muted">
 				{title ?? "Outcomes"}
 				<StudioInfoTooltip
-					content={description ?? <Markdown>Authored outcome summary help</Markdown>}
+					content={
+						description ?? (
+							<Markdown>
+								What this action can create or change. Amounts, chances and
+								conditions determine the final result.
+							</Markdown>
+						)
+					}
 				/>
 			</h4>
 			{outcome?.length === 1 ? <div className="mb-3 border-t border-line" /> : null}

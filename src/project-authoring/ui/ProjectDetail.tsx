@@ -35,20 +35,22 @@ export const ProjectDetail = ({
 			header={
 				<StudioSectionNavigation
 					action={
-						<PrimaryButtonLink
-							data-action={`edit project ${sectionId}`}
-							from={studioEntry}
-							ref={editActionRef}
-							className="h-10 min-h-10 gap-2 px-3 py-2 text-sm"
-							to="./project/form/$sectionId"
-							params={{
-								projectId: project.projectId,
-								sectionId,
-							}}
-						>
-							<Pencil className="size-4" />
-							Edit
-						</PrimaryButtonLink>
+						sectionId === "translations" ? undefined : (
+							<PrimaryButtonLink
+								data-action={`edit project ${sectionId}`}
+								from={studioEntry}
+								ref={editActionRef}
+								className="h-10 min-h-10 gap-2 px-3 py-2 text-sm"
+								to="./project/form/$sectionId"
+								params={{
+									projectId: project.projectId,
+									sectionId,
+								}}
+							>
+								<Pencil className="size-4" />
+								Edit
+							</PrimaryButtonLink>
+						)
 					}
 					leading={
 						<StudioHistoryBackButton

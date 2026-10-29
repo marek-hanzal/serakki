@@ -9,6 +9,13 @@ export const createStudioProjectIdProjectFormSectionIdRouteFn = (
 ) => {
 	return createFileRoute(routeId)({
 		beforeLoad: ({ params }) => {
+			if (params.sectionId === "translations")
+				throw redirect({
+					from: routeId,
+					to: "../../detail/$sectionId",
+					params,
+					replace: true,
+				});
 			if (ProjectSectionIds.some((section) => section === params.sectionId)) return;
 			throw redirect({
 				to: routeId,

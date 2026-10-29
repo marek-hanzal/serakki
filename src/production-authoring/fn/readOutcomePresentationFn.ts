@@ -58,7 +58,12 @@ export const readOutcomePresentationFn = ({
 					"move",
 					value.distance,
 				],
-				summary: `Move · ${value.distance}${ruleSummary}`,
+				summary: `Move · ${match(value.distance)
+					.with("close", () => "1 cell away")
+					.with("near-close", () => "1–2 cells away")
+					.with("near", () => "2 cells away")
+					.with("far", () => "Any other cell")
+					.exhaustive()}${ruleSummary}`,
 			}),
 		)
 		.with(

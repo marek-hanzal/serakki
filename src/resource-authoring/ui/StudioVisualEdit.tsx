@@ -132,8 +132,8 @@ export const StudioVisualEdit = ({
 					description={
 						<Markdown>
 							{artwork
-								? "Choose a square image to replace the current Artwork bytes."
-								: "Choose an image of any aspect ratio to replace the current Image bytes."}
+								? "Choose a square image to replace this Artwork."
+								: "Choose a picture to replace this Image. Wide, tall and square pictures are all supported."}
 						</Markdown>
 					}
 				>

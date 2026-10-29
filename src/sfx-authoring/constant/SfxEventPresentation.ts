@@ -128,7 +128,7 @@ export const SfxEventPresentation = [
 		event: GameEventEnumSchema.enum.ItemDepleted,
 		group: "Item",
 		label: "Item depleted",
-		description: "When an item reaches its depleted state.",
+		description: "When an Item runs out of Units.",
 	},
 	{
 		event: GameEventEnumSchema.enum.ItemDisappeared,

@@ -1,3 +1,4 @@
+import { formatGameTimeFn } from "~/game-time/fn/formatGameTimeFn";
 import { useStudioEntry } from "~/studio-entry/ui/useStudioEntry";
 import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
 import type { ReactNode } from "react";
@@ -14,7 +15,6 @@ import { LinkButtonLink } from "~/ui/ui/LinkButtonLink";
 import { ProjectIdentityRenameDialog } from "~/project-authoring/ui/ProjectIdentityRenameDialog";
 import { useProjectIdentityRenameController } from "~/project-authoring/ui/useProjectIdentityRenameController";
 import { StudioResourceThumbnail } from "~/authoring-form/ui/StudioResourceThumbnail";
-import { ProjectTranslations } from "~/project-authoring/ui/ProjectTranslations";
 
 const ProjectSectionValueLink = ({
 	children,
@@ -87,6 +87,11 @@ export const ProjectGeneralDetail = ({
 								}
 							/>
 							<DetailFact
+								label="Initial time"
+								description="New games start at this game time. Loading a save keeps its saved time."
+								value={formatGameTimeFn(project.config.start.time)}
+							/>
+							<DetailFact
 								label="Preview icon"
 								value={
 									project.config.resources.icon === undefined ? (
@@ -102,7 +107,6 @@ export const ProjectGeneralDetail = ({
 						</DetailFacts>
 					</DetailSection>
 				</StudioRootCard>
-				<ProjectTranslations project={project} />
 				<ProjectOverview project={project} />
 			</div>
 			{identityRename.confirming ? (

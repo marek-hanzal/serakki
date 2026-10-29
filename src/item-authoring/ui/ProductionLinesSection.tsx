@@ -68,26 +68,26 @@ export const ProductionLinesSection = ({
 		manual: (
 			<Markdown>
 				{
-					"Each line is one job this item can perform, with its own time, requirements, rules and output. Its UID is assigned automatically and stays the same when you rename or reorder it. Duplicating a line or copying Production creates fresh UIDs.\n\nThe first line enables Production and removes Action. Removing every line disables Production.\n"
+					"Each line is a job this Item can perform, with its own duration, ingredients, rules and results. Add a line for each recipe you want to offer.\n\nAdding the first line turns on Production. Removing all lines turns Production off."
 				}
 			</Markdown>
 		),
 		interval: (
 			<Markdown>
-				Lines selected by weight on each eligible Interval pulse. The plus button creates an
-				Interval line directly.
+				Each time the Interval timer fires, one available job from this list is chosen.
+				Higher Weight makes a job more likely. Use the plus button to add one.
 			</Markdown>
 		),
 		lifetime: (
 			<Markdown>
-				Lines selected by weight when this item's Lifetime expires. The plus button creates
-				a Lifetime line directly.
+				Choose what happens when this Item's Lifetime runs out. One available job is chosen;
+				higher Weight makes it more likely. Use the plus button to add a job.
 			</Markdown>
 		),
 		units: (
 			<Markdown>
-				Lines selected by weight when this item's Units run out. The plus button creates a
-				Unit line directly.
+				Choose what happens when this Item runs out of Units. One available job is chosen;
+				higher Weight makes it more likely. Use the plus button to add a job.
 			</Markdown>
 		),
 	}[kind];

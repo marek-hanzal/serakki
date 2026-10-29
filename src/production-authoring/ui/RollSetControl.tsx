@@ -30,7 +30,13 @@ export const RollSetControl = ({
 		<section className="grid gap-3">
 			{showWeight ? (
 				<StudioNumberControl
-					description={<Markdown>Outcome set weight help</Markdown>}
+					description={
+						<Markdown>
+							How likely this set of results is to be chosen compared with other
+							available sets. A Weight of 3 makes it three times as likely as a set
+							with Weight 1. Only one set is chosen.
+						</Markdown>
+					}
 					error={readStudioFormValidationErrorFn(validationIssues, "weight")}
 					label="Set weight"
 					value={value.weight}
@@ -49,7 +55,12 @@ export const RollSetControl = ({
 				rules={value.rules}
 				showBranchEnd={false}
 				label="Set rules"
-				description={<Markdown>Outcome set rules help</Markdown>}
+				description={
+					<Markdown>
+						Choose the conditions that allow this set of results to be chosen. If no set
+						is available, this action has no extra results.
+					</Markdown>
+				}
 				allowedTypes={[
 					"enable",
 					"disable",

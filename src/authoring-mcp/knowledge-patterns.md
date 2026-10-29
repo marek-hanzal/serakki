@@ -20,6 +20,22 @@ Player navigation and Item transport are independent; a Template outcome creates
 - **Player only:** Keep the Space outcome and omit receiver-owned Space Merge. The portal provides no general dragged-Item transport, as useful for equipment-restricted dungeons.
 - **Split route:** Deliberately give player and Items different destinations for a puzzle. Configure each return route separately.
 
+## Adventure Scenes: Switches, Doors and Time Travel
+
+These patterns use ordinary Item states and recipes. They are drawn from Serakki Mini's library and mine; the names and Space numbers belong to that game, not to the engine.
+
+### A lever opens a secret door
+
+Create separate Off/On lever Items. Give each one Unit and `Wait for output`; its instant Default recipe spends one Self Unit and creates the opposite state. Mini's Closed/Open Sliding Bookcase Items each have a disabled 0.1-second Lifetime. An Enable rule checks for the opposite lever state anywhere on the same Board. Expiry removes the old Bookcase and a Guaranteed local drop creates the other state in the same cell. Leave Target space empty so the outcome uses the departed Bookcase position; visually, one bookcase opens or closes. The Open Bookcase also has a Direct Default recipe with a Space outcome to enter the archive. The Closed version has no travel recipe. These Item variants hold the switch and doorway states without a separate quest flag.
+
+### A time lever transforms selected room objects
+
+Mini's Past/Present/Future selectors each offer three-second recipes that consume seven current room objects and one Self Unit. One Guaranteed roll creates the next selector plus the seven objects in their new age. Set Target space to the room's number and choose Drop origin X/Y for each result; these are placement origins, not reserved cells. Use Enable rules and hints for prerequisites such as the repaired clock. Line interface Simple hides the delivery list while keeping its requirements. Mini uses separate recipes to preserve the lamp's switch state. For a reward such as a key taken from a book, keep separate Item states and recipes so revisiting an age does not recreate the reward. Unlisted belongings stay untouched. This is a change of Item states, not a change to the game clock.
+
+### A conditional change without a Board countdown
+
+Give the waiting Item one Unit, Wait for output, no Lifetime, and a short Interval. Its zero-duration interval line checks the condition, spends one Self Unit and drops the replacement. Mini's mine siding uses a 0.3-second check for a lit Lamp Item to reveal the supply cart. There is no Board Interval progress bar; without Lifetime or a positive-duration job, this waiting state has no countdown bar. A nonzero job duration would show job progress. The rule checks the specific lit Item, not its visual glow or atmosphere brightness. Add a separate reverse state if the change should be reversible.
+
 ## Wandering Through Portals
 
 Hint: Move Outcome, Interval, Space Merge, Inventory Destination, Item States

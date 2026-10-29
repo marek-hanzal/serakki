@@ -88,7 +88,7 @@ export const RollList = ({
 				description={
 					<Markdown>
 						{
-							"Every roll in the chosen output set runs independently.\n\n- **Guaranteed:** always creates all its drops.\n- **Chance:** makes one probability check for all its drops.\n\nAll drops in a Chance group share the same check. For example, a key and map in one 20% group appear together when the chance succeeds, subject to their individual drop rules.\n"
+							"Each roll is a group of results. All rolls in the chosen outcome set are checked separately.\n\n- **Guaranteed:** no chance check; its results happen if their rules allow them.\n- **Chance:** one chance check decides whether to try all the results in that group.\n\nFor example, a Key and Map in one 20% roll appear together when that chance succeeds, unless either result is blocked by its own rules."
 						}
 					</Markdown>
 				}

@@ -123,7 +123,7 @@ export const MergeField = ({
 				description={
 					<Markdown>
 						{
-							"Choose which item this one can be dropped **onto**. This merge rule belongs to the item you are editing: dragging it onto the chosen item triggers the rule.\n\nThis item is the dragged item. **Source action** decides whether it stays, disappears, or spends a Unit. **Target effect** decides what happens to the item receiving it.\n\nExtra **Merge outcome** rules use the dragged item's Board position, and local results appear near it. If the target runs out of Units, its terminal line uses the target's own position.\n\nDragging the chosen item back onto this one does not trigger the same rule. That direction needs its own merge rule on the other item.\n"
+							"Choose which Item this one can be dropped **onto**. For example, a Key can be dropped onto a Chest.\n\n**Dragged item** decides what happens to the Item you move. **Target item** decides what happens to the Item receiving it. **Merge output** adds any extra results near the receiving Item.\n\nThe reverse direction needs its own merge rule: Chest onto Key is a different interaction."
 						}
 					</Markdown>
 				}
@@ -181,7 +181,7 @@ export const MergeField = ({
 								description: (
 									<Markdown>
 										{
-											"**Spend** removes one Unit from the dragged item and keeps it in place.\n\nAt zero Units, that item ends and may run one weighted line from Units.\n"
+											"**Spend** removes one Unit from the dragged item and keeps it in place.\n\nAt zero Units, that item ends and may run one of the ending jobs you added in Units.\n"
 										}
 									</Markdown>
 								),
@@ -223,7 +223,7 @@ export const MergeField = ({
 										selected: selectedSpaceKind === "inventory",
 										label: "Inventory",
 										description:
-											"Move the dropped item into the receiver's Inventory, an item-owned Space.",
+											"Move the dropped Item into the receiving Item's own storage area, called its Inventory.",
 										icon: <Sparkles className="size-5" />,
 										onSelectFn: () =>
 											selectSpaceFn(
@@ -316,7 +316,7 @@ export const MergeField = ({
 								description: (
 									<Markdown>
 										{
-											"**Spend** removes one Unit from the target and leaves it in place.\n\nAt zero Units, that item ends and may run one weighted line from Units.\n"
+											"**Spend** removes one Unit from the target and leaves it in place.\n\nAt zero Units, that item ends and may run one of the ending jobs you added in Units.\n"
 										}
 									</Markdown>
 								),

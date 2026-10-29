@@ -5,6 +5,7 @@ import { Effect } from "effect";
 
 import { RegistryContext } from "@effect/atom-react";
 import {
+	type AnyRoute,
 	createMemoryHistory,
 	createRootRoute,
 	createRoute,
@@ -23,6 +24,7 @@ import { StudioUnsavedChanges } from "~/authoring-session/service/StudioUnsavedC
 import { useStudioNavigationBlocker } from "~/authoring-shell/ui/useStudioNavigationBlocker";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 
+import { createStudioProjectIdProjectFormSectionIdRouteFn } from "~/studio-entry/ui/createStudioProjectIdProjectFormSectionIdRouteFn";
 import { useProjectFormController } from "~/project-authoring/ui/useProjectFormController";
 import {
 	studioTestConfig,
@@ -53,7 +55,7 @@ vi.mock("~/authoring-shell/ui/useStudioShellNavigation", () => ({
 
 Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
 
-it("retains an encoded project's dirty draft when its form index redirects to General", async () => {
+it("retains an encoded project draft across internal redirects and guards a redirect to Translations", async () => {
 	const project: ProjectPayloadSchema.Type = {
 		projectId: "project:one/žluťoučký svět",
 		title: studioTestConfig.meta.title,
@@ -87,9 +89,15 @@ it("retains an encoded project's dirty draft when its form index redirects to Ge
 			return <Outlet />;
 		},
 	});
+	// This isolated root supplies the same params to the native file-route callback.
+	const beforeLoadFn: AnyRoute["options"]["beforeLoad"] =
+		createStudioProjectIdProjectFormSectionIdRouteFn(
+			"/desktop/studio/$projectId/project/form/$sectionId",
+		).options.beforeLoad;
 	const sectionRoute = createRoute({
 		getParentRoute: () => formRoute,
 		path: "$sectionId",
+		beforeLoad: beforeLoadFn,
 		component: () => <span>{sectionRoute.useParams().sectionId}</span>,
 	});
 	const indexRoute = createRoute({
@@ -106,8 +114,14 @@ it("retains an encoded project's dirty draft when its form index redirects to Ge
 			});
 		},
 	});
+	const detailRoute = createRoute({
+		getParentRoute: () => rootRoute,
+		path: "/desktop/studio/$projectId/project/detail/$sectionId",
+		component: () => <span>Translations</span>,
+	});
 	const router = createRouter({
 		routeTree: rootRoute.addChildren([
+			detailRoute,
 			formRoute.addChildren([
 				sectionRoute,
 				indexRoute,
@@ -160,6 +174,42 @@ it("retains an encoded project's dirty draft when its form index redirects to Ge
 		expect(readFormFn()).toBe(initialForm);
 		expect(initialForm.state.isDirty).toBe(true);
 		expect(initialForm.state.values.title).toBe("Unsaved project title");
+		const openTranslationsFn = () =>
+			router.navigate({
+				to: sectionRoute.fullPath,
+				params: {
+					...params,
+					sectionId: "translations",
+				},
+			});
+		await act(async () => {
+			void openTranslationsFn();
+		});
+		await vi.waitFor(() => expect(owner.getSnapshotFn().promptOpen).toBe(true));
+		expect(router.state.matches.at(-1)?.routeId).toBe(sectionRoute.id);
+		expect(initialForm.state.values.title).toBe("Unsaved project title");
+		await act(async () => {
+			await owner.decideFn("cancel");
+		});
+		expect(router.state.matches.at(-1)?.params).toEqual({
+			...params,
+			sectionId: "general",
+		});
+		expect(initialForm.state.isDirty).toBe(true);
+		await act(async () => {
+			void openTranslationsFn();
+		});
+		await vi.waitFor(() => expect(owner.getSnapshotFn().promptOpen).toBe(true));
+		await act(async () => {
+			await owner.decideFn("discard");
+		});
+		await vi.waitFor(() => expect(router.state.matches.at(-1)?.routeId).toBe(detailRoute.id));
+		expect(router.state.matches.at(-1)?.params).toEqual({
+			...params,
+			sectionId: "translations",
+		});
+		expect(owner.getSnapshotFn().hasDirtySession).toBe(false);
+		expect(project.config.meta.title).toBe(studioTestConfig.meta.title);
 	} finally {
 		await act(async () => {
 			await owner.decideFn("cancel");

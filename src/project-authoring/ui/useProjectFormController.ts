@@ -396,7 +396,8 @@ export const useProjectFormController = ({
 				location.routeId ===
 					resolvePath(studioEntry, "./project/form/$sectionId", "preserve")) &&
 			"projectId" in location.params &&
-			location.params.projectId === project.projectId,
+			location.params.projectId === project.projectId &&
+			!("sectionId" in location.params && location.params.sectionId === "translations"),
 		saveFn: saveDraftFn,
 	});
 	const firstValidationIssue = validationIssues[0];

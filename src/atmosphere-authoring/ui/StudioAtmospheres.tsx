@@ -1,6 +1,9 @@
 import { createClientOnlyFn } from "@tanstack/react-start";
 import { ArrowRight, CloudSun, Plus, SearchX } from "lucide-react";
 import { useState } from "react";
+import { match } from "ts-pattern";
+import { AtmosphereHelp } from "~/atmosphere-authoring/ui/AtmosphereHelp";
+import { StudioPageHelp } from "~/authoring-shell/ui/StudioPageHelp";
 import { useStudioProject } from "~/authoring-session/ui/useStudioProject";
 import { StudioHistoryBackButton } from "~/authoring-shell/ui/StudioHistoryBackButton";
 import { StudioSectionPage } from "~/authoring-shell/ui/StudioSectionPage";
@@ -50,11 +53,12 @@ export const StudioAtmospheres = createClientOnlyFn(() => {
 						<Plus className="size-4" />
 						New atmosphere
 					</PrimaryButtonLink>
+					<StudioPageHelp {...AtmosphereHelp} />
 				</header>
 			}
 		>
 			<div
-				className="mx-auto grid max-w-[90rem] gap-4"
+				className="grid w-full gap-4"
 				data-ui="StudioAtmospheres"
 			>
 				{atmospheres.length === 0 ? (
@@ -95,12 +99,22 @@ export const StudioAtmospheres = createClientOnlyFn(() => {
 										<span className="truncate font-semibold">
 											{atmosphere.title}
 										</span>
-										<span className="text-sm font-normal text-muted">
-											{project.config.templates?.filter(
-												({ atmosphereUid }) =>
-													atmosphereUid === atmosphere.uid,
-											).length ?? 0}{" "}
-											Templates
+										<span className="flex items-center gap-1.5 text-sm font-normal text-muted">
+											<span>
+												{match(atmosphere.lighting.type)
+													.with("off", () => "Off")
+													.with("fixed", () => "Fixed")
+													.with("cycle", () => "Day / night cycle")
+													.exhaustive()}
+											</span>
+											<span>·</span>
+											<span>
+												{project.config.templates?.filter(
+													({ atmosphereUid }) =>
+														atmosphereUid === atmosphere.uid,
+												).length ?? 0}{" "}
+												Templates
+											</span>
 										</span>
 									</span>
 									<ArrowRight className="size-4 text-muted" />

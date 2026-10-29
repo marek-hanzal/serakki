@@ -19,15 +19,12 @@ export const ProjectSectionLink = ({
 	const studioEntry = useStudioEntry();
 
 	const label = section.label;
+	const target = section.id === "translations" ? "detail" : destination;
 	const link = (
 		<LinkButtonLink
-			data-action={`${destination === "form" ? "edit" : "open"} project ${section.id}`}
+			data-action={`${target === "form" ? "edit" : "open"} project ${section.id}`}
 			from={studioEntry}
-			to={
-				destination === "detail"
-					? "./project/detail/$sectionId"
-					: "./project/form/$sectionId"
-			}
+			to={target === "detail" ? "./project/detail/$sectionId" : "./project/form/$sectionId"}
 			params={{
 				projectId,
 				sectionId: section.id,

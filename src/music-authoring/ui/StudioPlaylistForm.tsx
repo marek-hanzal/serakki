@@ -96,7 +96,7 @@ export const StudioPlaylistForm = createClientOnlyFn(
 		);
 		const [view, setViewFn] = useState<
 			useStudioMusicManagerController.View | "detail" | "delete"
-		>(controller.isNew ? "detail" : "all");
+		>("detail");
 		const disabled = controller.pending || controller.missing || !navigation.enabled;
 		const blockers = useMemo(
 			() => readPlaylistDeleteBlockersFn(project.config, controller.playlistUid),
@@ -214,6 +214,11 @@ export const StudioPlaylistForm = createClientOnlyFn(
 								value={view}
 								options={[
 									{
+										label: "Detail",
+										value: "detail",
+										shortcut: "i",
+									},
+									{
 										label: "All",
 										value: "all",
 										shortcut: "a",
@@ -227,11 +232,6 @@ export const StudioPlaylistForm = createClientOnlyFn(
 										label: "Unused",
 										value: "unused",
 										shortcut: "u",
-									},
-									{
-										label: "Detail",
-										value: "detail",
-										shortcut: "i",
 									},
 									...(controller.isNew
 										? []
@@ -283,22 +283,20 @@ export const StudioPlaylistForm = createClientOnlyFn(
 									className="mx-auto grid w-3/4 min-w-0 gap-6"
 									data-ui="StudioPlaylistDetail"
 								>
-									<StudioFormSection title="Detail">
-										<StudioFormCard>
-											<StudioTextControl
-												name="playlist-title"
-												label="Name"
-												readOnly={disabled}
-												value={controller.value.title}
-												onChangeFn={(title) =>
-													controller.setValueFn((current) => ({
-														...current,
-														title,
-													}))
-												}
-											/>
-										</StudioFormCard>
-									</StudioFormSection>
+									<StudioFormCard>
+										<StudioTextControl
+											name="playlist-title"
+											label="Name"
+											readOnly={disabled}
+											value={controller.value.title}
+											onChangeFn={(title) =>
+												controller.setValueFn((current) => ({
+													...current,
+													title,
+												}))
+											}
+										/>
+									</StudioFormCard>
 								</div>
 							))
 							.with("delete", () => (

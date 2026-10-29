@@ -82765,8 +82765,8 @@
 					},
 					"day": {
 						"board": {
-							"a": "#C8C8C8",
-							"b": "#B1B1B1",
+							"a": "#D8BCD4",
+							"b": "#C3A0BE",
 							"brightness": 1,
 							"saturation": 1
 						},

@@ -58,7 +58,7 @@ const StudioMcpContent = ({ section }: { readonly section: StudioMcpSections.Id 
 								content={
 									<Markdown>
 										{
-											"MCP lets Codex and other AI tools read and edit the project currently open in Serakki.\n\nStart **Local MCP** and copy its address into Codex. The endpoint uses the application's launch port and runs without authentication.\n\nYou can expose it through an HTTP tunnel started separately in your terminal. Serakki does not configure or manage that tunnel.\n"
+											"**MCP connects an AI assistant to the project you have open.** The assistant can inspect and edit your game.\n\nClick **Start Local MCP**, then copy the address shown there into your AI tool's MCP connection settings.\n\nThe local connection does not require a sign-in. If your AI tool needs a public address, set up an HTTP tunnel separately and use its address. Serakki does not create the tunnel for you."
 										}
 									</Markdown>
 								}

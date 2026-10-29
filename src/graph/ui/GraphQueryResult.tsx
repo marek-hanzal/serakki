@@ -53,16 +53,16 @@ export const GraphQueryResult = ({
 							className="text-sm text-muted"
 							data-ui="StudioGraphTruncated"
 						>
-							Only part of the graph is shown.{" "}
+							Only some connections are shown. Narrow your search to see more.{" "}
 							{result.reasons
 								.map(
 									(reason) =>
 										(
 											({
-												depth: "More steps follow",
-												limit: "Result limit",
-												expansions: "Exploration limit",
-												timeout: "Time limit",
+												depth: "More steps are available",
+												limit: "Too many connections",
+												expansions: "Too many routes to explore",
+												timeout: "The search took too long",
 											}) as const
 										)[reason],
 								)

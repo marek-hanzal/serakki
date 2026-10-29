@@ -89,7 +89,7 @@ const readOutcomeAddOptionsFn = (
 		id: "space-inventory",
 		label: "Inventory",
 		description:
-			"Open this item's Inventory, an item-owned Space initialized from a template on first use.",
+			"Open this Item's own storage area. The first time it is opened, the selected Template supplies its size and starting Items.",
 		icon: <Sparkles className="size-5" />,
 		onSelectFn: () =>
 			onSelectFn({
@@ -105,7 +105,7 @@ const readOutcomeAddOptionsFn = (
 		id: "template",
 		label: "Template",
 		description:
-			"Replaces the outcome origin space with this template, or an explicit target space when configured.",
+			"Replace the Board where this action happens with a Template, or choose a different Space to replace.",
 		icon: <PanelsTopLeft className="size-5" />,
 		onSelectFn: () =>
 			onSelectFn({
@@ -165,7 +165,13 @@ export const OutcomeList = ({
 	return (
 		<section className="grid gap-3">
 			<StudioFormSectionDivider
-				description={<Markdown>Outcomes help</Markdown>}
+				description={
+					<Markdown>
+						Choose what this group does: create Items, move an Item or the player,
+						replace a Board, or change the music. Each result can have its own
+						conditions.
+					</Markdown>
+				}
 				title="Outcomes"
 				variant="secondary"
 			/>

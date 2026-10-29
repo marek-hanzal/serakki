@@ -48,7 +48,7 @@ const StudioArtworkDeleteDialog = ({
 				Delete artwork: <strong className="text-foreground">{title}</strong>
 			</p>
 			<div className="mt-3 rounded-lg border border-error-border bg-error-surface p-3 text-sm leading-6 text-error-foreground">
-				<Markdown>{"The AVIF is removed from the project."}</Markdown>
+				<Markdown>{"This Artwork will be permanently removed from your project."}</Markdown>
 			</div>
 			<p className="mt-2 text-xs text-subtle">Resource UID: {resourceUid}</p>
 			<StudioArtworkDeleteError error={error} />

@@ -179,7 +179,7 @@ export const List = ({
 							content={
 								<Markdown>
 									{
-										"Browse saved items by title or ID. Cards show artwork and linked Notes.\n\nItems are ordered by **Name**. **With note** combines with search.\n\n**New item** opens an unsaved draft. Creating from Artwork fills its first title and artwork for you.\n"
+										"Find Items by name or by the code shown in their details. They are listed in name order.\n\nUse **With note** to find Items with design notes attached. **New item** opens a new Item for you to edit; you can also start from Artwork to fill in its name and picture."
 									}
 								</Markdown>
 							}
@@ -206,7 +206,7 @@ export const List = ({
 						dataUi="ItemsEmpty"
 						icon={PackageOpen}
 						title="No items yet"
-						description="Create the first item to start authoring this game."
+						description="Create the first Item to start building your game."
 						size="large"
 						variant="flat"
 						action={newItemMenu}

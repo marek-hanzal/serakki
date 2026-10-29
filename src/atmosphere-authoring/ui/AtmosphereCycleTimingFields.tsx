@@ -33,7 +33,7 @@ export const AtmosphereCycleTimingFields = ({
 }) => (
 	<StudioFormSection
 		title="Cycle timing"
-		description="Enter game hours (13) or HH:mm (13:30). Windows follow Midnight, Dawn, Noon and Dusk around the clock, may cross 00:00 and must end before the next phase starts."
+		description="Choose when the lighting reaches Midnight, Dawn, Noon and Dusk, and how long each phase lasts. They follow that order around the game clock, can pass through 00:00, and must finish before the next phase starts. These times change the look, not gameplay day/night rules."
 	>
 		<StudioFormCard>
 			<div
@@ -48,7 +48,10 @@ export const AtmosphereCycleTimingFields = ({
 							className="grid grid-cols-[8rem_minmax(0,1fr)_minmax(0,1fr)] items-start gap-4"
 						>
 							<h3 className="pt-5 font-semibold">{label}</h3>
-							<StudioValueField label="Starts at (HH:mm)">
+							<StudioValueField
+								label="Starts at (HH:mm)"
+								description={`When ${label.toLowerCase()} begins on the game clock. Enter 13 for 13:00, or include hours and minutes, such as 13:30.`}
+							>
 								<StudioTimeInput
 									time={phase.time}
 									name={`atmosphere-${key}-time`}
@@ -64,7 +67,10 @@ export const AtmosphereCycleTimingFields = ({
 									}
 								/>
 							</StudioValueField>
-							<StudioValueField label="Duration (HH:mm)">
+							<StudioValueField
+								label="Duration (HH:mm)"
+								description={`How long the ${label.toLowerCase()} phase lasts in game time. 01:30 means one and a half game hours. Leave a gap before the next phase starts.`}
+							>
 								<StudioTimeInput
 									time={phase.duration}
 									name={`atmosphere-${key}-duration`}

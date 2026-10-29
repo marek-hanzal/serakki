@@ -124,7 +124,7 @@ export const Templates = createClientOnlyFn(() => {
 			}
 		>
 			<div
-				className="mx-auto grid max-w-[90rem] gap-4"
+				className="grid w-full gap-4"
 				data-ui="Templates"
 			>
 				{copyError === undefined ? null : <p className="text-danger">{copyError}</p>}

@@ -21,4 +21,9 @@ export const ProjectSections = [
 		label: "Introduction",
 		shortcut: "r",
 	},
+	{
+		id: "translations",
+		label: "Translations",
+		shortcut: "t",
+	},
 ] as const satisfies ReadonlyArray<ProjectSectionDescriptor>;

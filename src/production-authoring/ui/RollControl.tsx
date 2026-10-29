@@ -31,7 +31,7 @@ export const RollControl = ({
 					description={
 						<Markdown>
 							{
-								"Chance that this roll creates all its drops.\n\n**0%** never does. **100%** always does. One percentage check covers the whole roll.\n"
+								"How likely this group of results is to happen. **0%** always skips it; **100%** always passes the chance check. The whole group shares one check, but each result can still be skipped by its own rules."
 							}
 						</Markdown>
 					}

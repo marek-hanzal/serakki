@@ -3,4 +3,5 @@ export const ProjectSectionIds = [
 	"images",
 	"board",
 	"introduction",
+	"translations",
 ] as const;

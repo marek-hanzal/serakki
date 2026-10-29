@@ -106,7 +106,7 @@ export const LineFields = StudioForm.withFieldGroup({
 										description={
 											<Markdown>
 												{
-													"How long one job normally takes.\n\nTime multipliers apply first, then adjustments. A result of zero finishes on the next game update.\n"
+													"How long one job normally takes. Time rules can make it faster or slower. A duration of zero finishes on the next game update."
 												}
 											</Markdown>
 										}
@@ -137,7 +137,7 @@ export const LineFields = StudioForm.withFieldGroup({
 																	description: (
 																		<Markdown>
 																			{
-																				"The initial line selected for manual production.\n\nOnly one line may hold this role. It is separate from the **Interval** pool.\n"
+																				"The main recipe when this Item is opened. Only one recipe can be Default. Interval jobs are chosen separately."
 																			}
 																		</Markdown>
 																	),
@@ -201,7 +201,7 @@ export const LineFields = StudioForm.withFieldGroup({
 															description={
 																<Markdown>
 																	{
-																		"Relative chance of selecting this line among eligible lines with the same trigger after their rules are evaluated.\n\nUse a whole number from 1 to 999. A weight of 3 is three times as likely as a weight of 1. If no line is eligible, the trigger has no output; a failed queue attempt does not select another line.\n"
+																		"How likely this job is to be chosen compared with the other available jobs for the same timer or Item ending. A Weight of 3 makes it three times as likely as a job with Weight 1.\n\nRules decide which jobs are available first. If none are available, nothing starts. If the chosen job cannot enter the queue, another job is not chosen in its place."
 																	}
 																</Markdown>
 															}
@@ -307,7 +307,14 @@ export const LineFields = StudioForm.withFieldGroup({
 							{(outcome) => (
 								<section className="grid min-w-0 content-start gap-3">
 									<StudioFormSectionDivider
-										description={<Markdown>Production outcome help</Markdown>}
+										description={
+											<Markdown>
+												Choose what happens when this job finishes. Use one
+												outcome set for the usual result, or add several
+												sets for alternatives. Weights choose an available
+												set; its rolls then decide which results happen.
+											</Markdown>
+										}
 										title="Outcomes"
 										variant="secondary"
 									/>

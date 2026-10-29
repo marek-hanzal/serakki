@@ -2,11 +2,12 @@ import type { DistanceSchema } from "~/item-location/schema/DistanceSchema";
 
 export const BoardDistancePresentation = {
 	any: {
-		description: "Matches every cell in the origin Board, including Self.",
+		description: "Looks across the whole Board, including the starting cell.",
 		label: "Any",
 	},
 	self: {
-		description: "Matches the origin cell, including matching material held there.",
+		description:
+			"Checks the starting cell, including matching materials set aside there for a job.",
 		label: "Self",
 	},
 	close: {
@@ -22,7 +23,7 @@ export const BoardDistancePresentation = {
 		label: "Near",
 	},
 	far: {
-		description: "Matches every other cell in the origin Board. The origin cell is excluded.",
+		description: "Checks all other cells on the same Board, leaving out the starting cell.",
 		label: "Far",
 	},
 } as const satisfies Record<DistanceSchema.Type, Presentation>;

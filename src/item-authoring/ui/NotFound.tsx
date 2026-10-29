@@ -39,7 +39,10 @@ export const NotFound = ({ uid }: { readonly uid: string }) => {
 			>
 				<StudioRootCard className="max-w-lg gap-0 text-center">
 					<h1 className="text-xl font-semibold">Item not found</h1>
-					<p className="mt-2 text-sm text-muted">No saved item has this UID. {uid}</p>
+					<p className="mt-2 text-sm text-muted">
+						This Item could not be found. Return to the Item list and choose another
+						one. {uid}
+					</p>
 				</StudioRootCard>
 			</section>
 		</StudioSectionPage>

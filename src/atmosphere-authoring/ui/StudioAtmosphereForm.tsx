@@ -1,8 +1,10 @@
 import { match } from "ts-pattern";
 import { AtmosphereLightingFields } from "~/atmosphere-authoring/ui/AtmosphereLightingFields";
+import { AtmosphereHelp } from "~/atmosphere-authoring/ui/AtmosphereHelp";
 import { createClientOnlyFn } from "@tanstack/react-start";
-import { CloudSun, ShieldAlert, ShieldCheck } from "lucide-react";
+import { CloudSun, RotateCcw, ShieldAlert, ShieldCheck } from "lucide-react";
 import { useState } from "react";
+import { DefaultAtmosphereLighting } from "~/atmosphere/constant/DefaultAtmosphereLighting";
 import { useStudioAtmosphereFormController } from "~/atmosphere-authoring/ui/useStudioAtmosphereFormController";
 import { StudioDraftUnavailableNotice } from "~/authoring-session/ui/StudioDraftUnavailableNotice";
 import { useStudioProject } from "~/authoring-session/ui/useStudioProject";
@@ -16,7 +18,61 @@ import { StudioTextControl } from "~/studio-control/ui/StudioTextControl";
 import { useStudioEntry } from "~/studio-entry/ui/useStudioEntry";
 import { ButtonLink } from "~/ui/ui/ButtonLink";
 import { DangerButton } from "~/ui/ui/DangerButton";
+import { LinkButton } from "~/ui/ui/LinkButton";
 import { Status } from "~/ui/ui/Status";
+
+const sectionOptions = [
+	{
+		label: "General",
+		value: "general",
+		shortcut: "g",
+	},
+	{
+		label: "Variation",
+		value: "variation",
+		shortcut: "v",
+	},
+	{
+		label: "Timing",
+		value: "timing",
+		shortcut: "t",
+	},
+	{
+		label: "Day",
+		value: "day",
+		shortcut: "y",
+	},
+	{
+		label: "Night",
+		value: "night",
+		shortcut: "n",
+	},
+	{
+		label: "Dawn",
+		value: "dawn",
+		shortcut: "w",
+	},
+	{
+		label: "Dusk",
+		value: "dusk",
+		shortcut: "u",
+	},
+	{
+		label: "Fixed",
+		value: "fixed",
+		shortcut: "f",
+	},
+	{
+		label: "Position",
+		value: "position",
+		shortcut: "p",
+	},
+	{
+		label: "Delete",
+		value: "delete",
+		shortcut: "d",
+	},
+] as const;
 
 /** Authors the reusable definition while Template references keep their own owner. */
 export const StudioAtmosphereForm = createClientOnlyFn(
@@ -25,14 +81,42 @@ export const StudioAtmosphereForm = createClientOnlyFn(
 		const studioEntry = useStudioEntry();
 		const navigation = useStudioShellNavigation();
 		const controller = useStudioAtmosphereFormController(props);
-		const [section, setSectionFn] = useState<"general" | "lighting" | "delete">("general");
+		const [selectedSection, setSectionFn] = useState<
+			AtmosphereLightingFields.Section | "delete"
+		>("general");
+		const sections = sectionOptions.filter(({ value }) =>
+			match(value)
+				.with("fixed", "position", () => controller.lighting.type !== "cycle")
+				.with(
+					"timing",
+					"day",
+					"night",
+					"dawn",
+					"dusk",
+					() => controller.lighting.type !== "fixed",
+				)
+				.with("delete", () => !controller.isNew)
+				.otherwise(() => true),
+		);
+		// Canonical project updates may change the mode while another section is selected.
+		const section = sections.some(({ value }) => value === selectedSection)
+			? selectedSection
+			: "general";
 		const blockers =
 			project.config.templates?.filter(
 				({ atmosphereUid }) => atmosphereUid === controller.atmosphereUid,
 			) ?? [];
 		const disabled = controller.pending || controller.missing || !navigation.enabled;
+		const resetTimingFn = () => {
+			if (disabled || controller.lighting.type !== "cycle") return;
+			controller.setLightingFn({
+				...controller.lighting,
+				timing: structuredClone(DefaultAtmosphereLighting.timing),
+			});
+		};
 		return (
 			<StudioFormSectionPage
+				help={AtmosphereHelp}
 				confirmation={controller.confirmation}
 				leading={
 					<StudioHistoryBackButton
@@ -49,33 +133,29 @@ export const StudioAtmosphereForm = createClientOnlyFn(
 					</h1>
 				}
 				secondaryNavigation={
-					<StudioSectionBar>
+					<StudioSectionBar
+						actions={
+							section === "timing" && controller.lighting.type === "cycle" ? (
+								<LinkButton
+									data-action="reset atmosphere timing"
+									data-ui="AtmosphereTimingReset"
+									className="inline-flex items-center gap-1.5 whitespace-nowrap"
+									disabled={disabled}
+									title="Restore default phase start times and durations"
+									onClick={resetTimingFn}
+								>
+									<RotateCcw className="size-4" />
+									Reset
+								</LinkButton>
+							) : undefined
+						}
+					>
 						<StudioSectionShortcutNavigation
 							dataUi="AtmosphereSection"
 							value={section}
 							onChangeFn={setSectionFn}
 							enabled={!disabled}
-							options={[
-								{
-									label: "General",
-									value: "general",
-									shortcut: "g",
-								},
-								{
-									label: "Lighting",
-									value: "lighting",
-									shortcut: "l",
-								},
-								...(controller.isNew
-									? []
-									: [
-											{
-												label: "Delete",
-												value: "delete" as const,
-												shortcut: "d",
-											},
-										]),
-							]}
+							options={sections}
 						/>
 					</StudioSectionBar>
 				}
@@ -92,24 +172,31 @@ export const StudioAtmosphereForm = createClientOnlyFn(
 					className="grid gap-4"
 					data-ui="StudioAtmosphereForm"
 				>
+					{controller.lightingError === undefined ? null : (
+						<p
+							className="text-danger"
+							data-ui="AtmosphereLightingError"
+						>
+							{controller.lightingError}
+						</p>
+					)}
 					{match(section)
 						.with("general", () => (
 							<StudioFormCard>
 								<StudioTextControl
 									name="atmosphere-title"
 									label="Name"
+									description="A name that helps you recognize this mood when choosing an Atmosphere for a Template."
 									value={controller.title}
 									readOnly={disabled}
 									onChangeFn={controller.setTitleFn}
 								/>
+								<AtmosphereLightingFields
+									section="general"
+									value={controller.lighting}
+									onChangeFn={controller.setLightingFn}
+								/>
 							</StudioFormCard>
-						))
-						.with("lighting", () => (
-							<AtmosphereLightingFields
-								value={controller.lighting}
-								error={controller.lightingError}
-								onChangeFn={controller.setLightingFn}
-							/>
 						))
 						.with("delete", () => (
 							<section
@@ -129,7 +216,7 @@ export const StudioAtmosphereForm = createClientOnlyFn(
 									description={
 										blockers.length > 0
 											? "Assign a different Atmosphere to these Templates first."
-											: "Deleting this atmosphere removes its definition from the project."
+											: "This Atmosphere will be permanently removed from your project."
 									}
 									action={
 										blockers.length > 0 ? undefined : (
@@ -163,7 +250,13 @@ export const StudioAtmosphereForm = createClientOnlyFn(
 								))}
 							</section>
 						))
-						.exhaustive()}
+						.otherwise((lightingSection) => (
+							<AtmosphereLightingFields
+								section={lightingSection}
+								value={controller.lighting}
+								onChangeFn={controller.setLightingFn}
+							/>
+						))}
 				</div>
 			</StudioFormSectionPage>
 		);

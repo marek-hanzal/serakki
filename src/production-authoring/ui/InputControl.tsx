@@ -34,7 +34,7 @@ const UnitsSelfUnitCostControl = ({
 				description={
 					<Markdown>
 						{
-							"Units spent from this item when the action or production starts.\n\nThe item stays in place until its Units run out. Then it ends and may run one weighted line from Units.\n"
+							"Units spent from this item when the action or production starts.\n\nThe item stays in place until its Units run out. Then it ends and may run one of the ending jobs you added in Units.\n"
 						}
 					</Markdown>
 				}
@@ -184,7 +184,7 @@ const UnitsTargetUnitCostControl = ({
 				description={
 					<Markdown>
 						{
-							"Choose a Board item that pays the Unit cost.\n\n- **Selected item:** which kind may pay.\n- **Board distance:** how far away Serakki may look.\n- **Cost:** Units removed each time the action or job starts.\n\nThe payer stays in place. At zero Units, it depletes normally.\n"
+							"Choose a Board item that pays the Unit cost.\n\n- **Selected item:** which kind may pay.\n- **Board distance:** how far away Serakki may look.\n- **Cost:** Units removed each time the action or job starts.\n\nThe payer stays in place. At zero Units, it ends and can run a job from its Units tab.\n"
 						}
 					</Markdown>
 				}

@@ -132,7 +132,7 @@ export const StudioImageManager = (props: StudioImageManagerProps) => {
 			emptyState = {
 				icon: BadgeCheck,
 				title: "No unused images",
-				description: "Every image is assigned to a Project role.",
+				description: "Every Image is used somewhere in this project.",
 			};
 		} else {
 			emptyState = {
@@ -200,7 +200,7 @@ export const StudioImageManager = (props: StudioImageManagerProps) => {
 							content={
 								<Markdown>
 									{
-										"Browse AVIF Images independently of their Project roles. Import, inspect, rename, replace, annotate, or safely delete them here. Unused shows Images with no Hero or About avatar assignment; With note shows Images linked to an authoring Note."
+										"**Images are pictures that keep their original shape.** Use them for wide welcome pictures, About portraits or illustrations in game text. For square Item pictures, use Artwork instead.\n\nImport a picture, then open it to rename or replace it, compare the original with the version included in the game, or add design Notes. **Usage** shows where it is used in your saved project.\n\n**Unused** finds Images that nothing in the saved project uses. **With note** finds entries with design notes attached. Remove or replace the uses listed in Usage before deleting an entry."
 									}
 								</Markdown>
 							}

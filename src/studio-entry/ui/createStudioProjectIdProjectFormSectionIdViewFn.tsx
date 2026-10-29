@@ -19,6 +19,7 @@ export const createStudioProjectIdProjectFormSectionIdViewFn = createClientOnlyF
 				const { sectionId } = getRouteApi(routeId).useParams();
 				const { avatar, space } = getRouteApi(routeId).useSearch();
 				return match(readProjectSectionIdFn(sectionId))
+					.with("translations", () => null)
 					.with("introduction", () => {
 						return <ProjectIntroductionSection />;
 					})

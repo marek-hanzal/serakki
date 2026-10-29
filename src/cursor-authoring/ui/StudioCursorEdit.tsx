@@ -61,7 +61,7 @@ export const StudioCursorEdit = createClientOnlyFn((props: useStudioCursorEditCo
 			>
 				<ResourceReferenceControl
 					label="Artwork"
-					description="Unassigned artwork uses the built-in cursor."
+					description="Leave Artwork empty to use the built-in cursor."
 					emptyLabel="No artwork matches this search."
 					resourceType="artwork"
 					value={cursor?.artwork ?? ""}
@@ -70,8 +70,8 @@ export const StudioCursorEdit = createClientOnlyFn((props: useStudioCursorEditCo
 				/>
 				<p className="text-sm text-muted">
 					{builtIn
-						? "Choose artwork to edit the cursor hotspot."
-						: "Click the preview to set the cursor hotspot."}
+						? "Choose Artwork to set the point used for clicking, such as an arrow tip."
+						: "Click the preview to choose where clicks should register, usually the tip of an arrow."}
 				</p>
 				<button
 					type="button"

@@ -1,10 +1,9 @@
-import { Download, Upload } from "lucide-react";
+import { Download, Languages, Upload } from "lucide-react";
 import { useRef } from "react";
-import { StudioRootCard } from "~/authoring-shell/ui/StudioRootCard";
-import { DetailSection } from "~/item-authoring/ui/DetailSection";
 import { useProjectTranslationsController } from "~/project-authoring/ui/useProjectTranslationsController";
 import { StudioSelect } from "~/studio-control/ui/StudioSelect";
 import { Button } from "~/ui/ui/Button";
+import { Status } from "~/ui/ui/Status";
 
 interface ProjectTranslationsProps extends useProjectTranslationsController.Props {}
 
@@ -14,32 +13,33 @@ export const ProjectTranslations = ({ project }: ProjectTranslationsProps) => {
 	});
 	const fileRef = useRef<HTMLInputElement>(null);
 	return (
-		<StudioRootCard dataUi="ProjectTranslations">
-			<DetailSection title="Translations">
+		<Status
+			dataUi="ProjectTranslations"
+			size="large"
+			variant="flat"
+			icon={Languages}
+			title="Translations"
+			description="Export your game's English text, add translations in the file, then import it. Import replaces the translations for that file's language and keeps the other languages."
+			action={
 				<div className="grid gap-4">
-					<p className="text-sm leading-6 text-muted">
-						Author in English. Export a JSON document, translate it externally, then
-						import it to replace that language. Exporting and reimporting removes
-						translations whose source no longer exists.
-					</p>
-					<div className="flex items-center gap-3">
-						<StudioSelect
-							label="Translation language"
-							size="control"
-							disabled={controller.pending}
-							value={controller.language}
-							onChangeFn={controller.setLanguageFn}
-							options={[
-								{
-									value: "cs",
-									label: "Čeština",
-								},
-								{
-									value: "zh-Hans",
-									label: "简体中文",
-								},
-							]}
-						/>
+					<StudioSelect
+						label="Translation language"
+						size="control"
+						disabled={controller.pending}
+						value={controller.language}
+						onChangeFn={controller.setLanguageFn}
+						options={[
+							{
+								value: "cs",
+								label: "Čeština",
+							},
+							{
+								value: "zh-Hans",
+								label: "简体中文",
+							},
+						]}
+					/>
+					<div className="flex items-center justify-center gap-3">
 						<Button
 							data-action="export translations"
 							className="gap-2"
@@ -85,7 +85,7 @@ export const ProjectTranslations = ({ project }: ProjectTranslationsProps) => {
 						</p>
 					)}
 				</div>
-			</DetailSection>
-		</StudioRootCard>
+			}
+		/>
 	);
 };

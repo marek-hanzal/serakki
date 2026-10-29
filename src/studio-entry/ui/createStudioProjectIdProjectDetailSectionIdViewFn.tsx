@@ -5,6 +5,7 @@ import { getRouteApi } from "@tanstack/react-router";
 import { useStudioProject } from "~/authoring-session/ui/useStudioProject";
 import { ProjectBoardDetail } from "~/project-authoring/ui/ProjectBoardDetail";
 import { ProjectImagesDetail } from "~/project-authoring/ui/ProjectImagesDetail";
+import { ProjectTranslations } from "~/project-authoring/ui/ProjectTranslations";
 import { ProjectGeneralDetail } from "~/project-authoring/ui/ProjectGeneralDetail";
 import { readProjectSectionIdFn } from "~/project-authoring/fn/readProjectSectionIdFn";
 
@@ -24,6 +25,7 @@ export const createStudioProjectIdProjectDetailSectionIdViewFn = createClientOnl
 					.with("introduction", () => {
 						return <ProjectIntroductionDetail project={project} />;
 					})
+					.with("translations", () => <ProjectTranslations project={project} />)
 					.with("general", () => {
 						return <ProjectGeneralDetail project={project} />;
 					})

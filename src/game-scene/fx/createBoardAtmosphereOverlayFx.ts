@@ -18,13 +18,14 @@ const readSeededUnitFn = (seed: number) => {
 	return ((value ^ (value >>> 15)) >>> 0) / 4294967296;
 };
 
-/** A fresh bounded base pattern; only a changed settings identity regenerates it. */
-const readVariationStripesFn = (settings: AtmosphereLightVariationSchema.Type) => {
+/** Stratified centers cover the Board projection with a soft edge margin. */
+const readVariationStripesFn = (settings: AtmosphereLightVariationSchema.Type, span: number) => {
 	const stripes = new Float32Array(16 * 4);
 	for (let index = 0; index < settings.count; index += 1) {
 		const offset = index * 4;
 		const seed = settings.seed + offset;
-		stripes[offset] = -1 + ((index + 0.2 + readSeededUnitFn(seed) * 0.6) / settings.count) * 3;
+		stripes[offset] =
+			((index + 0.2 + readSeededUnitFn(seed) * 0.6) / settings.count - 0.5) * span;
 		stripes[offset + 1] =
 			settings.width.min +
 			(settings.width.max - settings.width.min) * readSeededUnitFn(seed + 1);
@@ -85,11 +86,12 @@ float band(vec2 point, vec4 pose, float softness) {
 
 float variationMask(vec2 point) {
   if (uVariation.y <= 0.0) return 1.0;
+  vec2 relative = point - uBoard.zw / (2.0 * max(uBoard.z, uBoard.w));
   vec2 direction = uVariationDirection.xy;
-  float across = dot(point, direction);
-  float along = dot(point, vec2(-direction.y, direction.x));
-  float bendPhase = along * 4.6 + point.x * 1.1;
-  float patchPhase = along * 6.8 - point.y * 0.8;
+  float across = dot(relative, direction);
+  float along = dot(relative, vec2(-direction.y, direction.x));
+  float bendPhase = along * 4.6 + relative.x * 1.1;
+  float patchPhase = along * 6.8 - relative.y * 0.8;
   vec2 bendWave = vec2(sin(bendPhase), cos(bendPhase));
   vec2 patchWave = vec2(sin(patchPhase), cos(patchPhase));
   float coverage = 0.0;
@@ -114,11 +116,12 @@ void main() {
     return;
   }
   // Both axes use one world scale, preserving the soft shape on wide and tall Boards.
-  vec2 point = (vWorld - uBoard.xy) / uBoard.zw;
+  vec2 point = (vWorld - uBoard.xy) / max(uBoard.z, uBoard.w);
   float mask = variationMask(point);
   float sun = band(point, uSunPose, uSoftness.x) * uSunColor.a * mask;
   float moon = band(point, uMoonPose, uSoftness.y) * uMoonColor.a * mask;
-  float twilight = band(point, uTwilightPose, uSoftness.z) * uTwilightColor.a * mask;
+  // Twilight colors the whole environment; moving patches add detail above its base wash.
+  float twilight = uTwilightColor.a * (0.7 + 0.3 * band(point, uTwilightPose, uSoftness.z) * mask);
   vec3 color = uSunColor.rgb * sun + uMoonColor.rgb * moon + uTwilightColor.rgb * twilight;
   float alpha = clamp(sun + moon + twilight, 0.0, 1.0);
   finalColor = vec4(min(color, vec3(alpha)), alpha) * vColor;
@@ -180,11 +183,13 @@ fn band(point: vec2<f32>, pose: vec4<f32>, softness: f32) -> f32 {
 fn variationMask(point: vec2<f32>) -> f32 {
   let variation = atmosphereUniforms.uVariation;
   if (variation.y <= 0.0) { return 1.0; }
+  let board = atmosphereUniforms.uBoard;
+  let relative = point - board.zw / (2.0 * max(board.z, board.w));
   let direction = atmosphereUniforms.uVariationDirection.xy;
-  let across = dot(point, direction);
-  let along = dot(point, vec2<f32>(-direction.y, direction.x));
-  let bendPhase = along * 4.6 + point.x * 1.1;
-  let patchPhase = along * 6.8 - point.y * 0.8;
+  let across = dot(relative, direction);
+  let along = dot(relative, vec2<f32>(-direction.y, direction.x));
+  let bendPhase = along * 4.6 + relative.x * 1.1;
+  let patchPhase = along * 6.8 - relative.y * 0.8;
   let bendWave = vec2<f32>(sin(bendPhase), cos(bendPhase));
   let patchWave = vec2<f32>(sin(patchPhase), cos(patchPhase));
   var coverage = 0.0;
@@ -208,11 +213,13 @@ fn mainFragment(@location(0) world: vec2<f32>, @location(1) tint: vec4<f32>) -> 
   if (atmosphereUniforms.uSoftness.w < 0.5) {
     return vec4<f32>(ambient.rgb * ambient.a, ambient.a) * tint;
   }
-  let point = (world - atmosphereUniforms.uBoard.xy) / atmosphereUniforms.uBoard.zw;
+  let board = atmosphereUniforms.uBoard;
+  let point = (world - board.xy) / max(board.z, board.w);
   let mask = variationMask(point);
   let sun = band(point, atmosphereUniforms.uSunPose, atmosphereUniforms.uSoftness.x) * atmosphereUniforms.uSunColor.a * mask;
   let moon = band(point, atmosphereUniforms.uMoonPose, atmosphereUniforms.uSoftness.y) * atmosphereUniforms.uMoonColor.a * mask;
-  let twilight = band(point, atmosphereUniforms.uTwilightPose, atmosphereUniforms.uSoftness.z) * atmosphereUniforms.uTwilightColor.a * mask;
+  let twilight = atmosphereUniforms.uTwilightColor.a
+    * (0.7 + 0.3 * band(point, atmosphereUniforms.uTwilightPose, atmosphereUniforms.uSoftness.z) * mask);
   let color = atmosphereUniforms.uSunColor.rgb * sun + atmosphereUniforms.uMoonColor.rgb * moon
     + atmosphereUniforms.uTwilightColor.rgb * twilight;
   let alpha = clamp(sun + moon + twilight, 0.0, 1.0);
@@ -391,13 +398,12 @@ export const createBoardAtmosphereOverlayFx = Effect.fn("createBoardAtmosphereOv
 					geometry.getBuffer("aPosition").update();
 				}
 				const layout = readLayoutFn();
-				const extent = Math.max(layout.width, layout.height);
 				for (const { uniforms } of passes) {
 					const board = uniforms.uniforms.uBoard;
 					board[0] = layout.x;
 					board[1] = layout.y;
-					board[2] = extent;
-					board[3] = extent;
+					board[2] = layout.width;
+					board[3] = layout.height;
 				}
 			};
 			yield* Effect.acquireRelease(
@@ -425,22 +431,36 @@ export const createBoardAtmosphereOverlayFx = Effect.fn("createBoardAtmosphereOv
 				yield* writeColorFx(color, band.color, band.alpha);
 			});
 			let variationSettings: AtmosphereLightVariationSchema.Type | undefined;
+			let variationSpan = Number.NaN;
 			let baseStripes = new Float32Array(16 * 4);
 			const animatedStripes = new Float32Array(16 * 4);
 			const writeVariationFx = (variation: AtmosphereLighting["variation"]) =>
 				Effect.sync(() => {
 					const settings = variation?.settings;
-					if (settings !== variationSettings) {
+					const layout = readLayoutFn();
+					const angle = ((settings?.angle ?? 0) * Math.PI) / 180;
+					const directionX = Math.cos(angle);
+					const directionY = Math.sin(angle);
+					// Project all four Board corners onto the pattern axis, using the band's world scale.
+					const span =
+						(Math.abs(directionX) * layout.width +
+							Math.abs(directionY) * layout.height) /
+						Math.max(layout.width, layout.height);
+					if (settings !== variationSettings || span !== variationSpan) {
 						variationSettings = settings;
-						if (settings !== undefined) baseStripes = readVariationStripesFn(settings);
+						variationSpan = span;
+						if (settings !== undefined)
+							baseStripes = readVariationStripesFn(
+								settings,
+								span + settings.width.max * 0.25,
+							);
 						for (const { uniforms } of passes) {
 							const values = uniforms.uniforms;
 							values.uVariation[0] = settings?.count ?? 0;
 							values.uVariation[1] = settings?.strength ?? 0;
 							values.uVariation[2] = settings?.softness ?? 1;
-							const angle = ((settings?.angle ?? 0) * Math.PI) / 180;
-							values.uVariationDirection[0] = Math.cos(angle);
-							values.uVariationDirection[1] = Math.sin(angle);
+							values.uVariationDirection[0] = directionX;
+							values.uVariationDirection[1] = directionY;
 							for (let index = 0; index < (settings?.count ?? 0); index += 1) {
 								const offset = index * 4;
 								const seedPhase = baseStripes[offset + 3];
@@ -461,7 +481,8 @@ export const createBoardAtmosphereOverlayFx = Effect.fn("createBoardAtmosphereOv
 						const offset = index * 4;
 						const phase = variation.phase + baseStripes[offset + 3];
 						// Every motion uses the same integer-period phase, preserving midnight continuity.
-						animatedStripes[offset] = baseStripes[offset] + Math.sin(phase) * 0.045;
+						animatedStripes[offset] =
+							baseStripes[offset] + Math.sin(phase) * Math.min(0.045, span * 0.08);
 						animatedStripes[offset + 1] = Math.max(
 							settings.width.min,
 							Math.min(

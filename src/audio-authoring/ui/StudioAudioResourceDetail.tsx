@@ -240,7 +240,7 @@ const StudioAudioResourceDelete = ({
 				description={
 					assigned
 						? "Deleting this audio also removes the assignments listed below."
-						: "This audio is unused. Deleting it removes its file and metadata."
+						: "This audio is unused and can be removed from your library."
 				}
 				action={
 					<DangerButton
@@ -271,8 +271,8 @@ const StudioAudioResourceDelete = ({
 							</Scrollable>
 						) : null}
 						<p className="rounded-lg border border-error-border bg-error-surface p-3 text-sm leading-6 text-error-foreground">
-							Deleting audio removes its file, metadata and assignments. This cannot
-							be undone.
+							This permanently deletes the audio and removes it from the places listed
+							above. This cannot be undone.
 						</p>
 						{controller.error === undefined ? null : (
 							<p className="text-sm text-error-foreground">

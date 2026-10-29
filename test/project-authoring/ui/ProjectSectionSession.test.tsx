@@ -245,6 +245,7 @@ vi.mock("~/board-authoring/ui/BoardGrid", () => ({
 }));
 
 import { StudioProjectIdProjectFormView } from "~/studio-entry/ui/StudioProjectIdProjectFormView";
+import { ProjectGeneralSection } from "~/project-authoring/ui/ProjectGeneralSection";
 import { ProjectBoardSection } from "~/project-authoring/ui/ProjectBoardSection";
 
 import { ProjectImagesSection } from "~/project-authoring/ui/ProjectImagesSection";
@@ -386,25 +387,19 @@ describe("project section form session", () => {
 		const root = createRoot(container);
 		roots.push(root);
 
-		state.section = <ProjectBoardSection />;
+		state.section = <ProjectGeneralSection />;
 		await act(async () => {
 			root.render(createElement(StudioProjectForm));
 		});
 
-		const spaceInput = container.querySelector<HTMLInputElement>(
-			'input[type="number"][min="0"]:not([name="start.time"])',
-		);
-		const readGridCells = () =>
-			container.querySelector<HTMLElement>('[data-ui="StudioBoardGrid"]')?.dataset.cells;
-		if (spaceInput === null) throw new Error("Missing initial Board space selector.");
-
-		expect(spaceInput.value).toBe("0");
 		const timeInput = container.querySelector<HTMLInputElement>('input[name="start.time"]');
 		if (timeInput === null) throw new Error("Missing initial time field.");
-		const saveFocusedTimeFn = async () => {
+		const saveFocusedFormFn = async () => {
 			await act(async () => {
-				timeInput.focus();
-				timeInput.dispatchEvent(
+				const field = container.querySelector<HTMLInputElement>("input");
+				if (field === null) throw new Error("Missing focused form field.");
+				field.focus();
+				field.dispatchEvent(
 					new KeyboardEvent("keydown", {
 						key: "s",
 						code: "KeyS",
@@ -417,12 +412,29 @@ describe("project section form session", () => {
 		};
 		await changeInput(timeInput, "invalid");
 		expect(state.unsavedSession?.isDirtyFn()).toBe(true);
-		await saveFocusedTimeFn();
+		await saveFocusedFormFn();
 		expect(state.saveConfig).not.toHaveBeenCalled();
+		expect(state.navigate).toHaveBeenLastCalledWith(
+			expect.objectContaining({
+				params: expect.objectContaining({
+					sectionId: "general",
+				}),
+			}),
+		);
 		await act(async () => state.unsavedSession?.discardFn());
 		expect(timeInput.value).toBe("12:00");
 		await changeInput(timeInput, "6");
 		expect(state.unsavedSession?.isDirtyFn()).toBe(true);
+		state.sectionId = "board";
+		state.section = <ProjectBoardSection />;
+		await act(async () => root.render(createElement(StudioProjectForm)));
+		const spaceInput = container.querySelector<HTMLInputElement>(
+			'input[type="number"][min="0"]',
+		);
+		if (spaceInput === null) throw new Error("Missing initial Board space selector.");
+		expect(spaceInput.value).toBe("0");
+		const readGridCells = () =>
+			container.querySelector<HTMLElement>('[data-ui="StudioBoardGrid"]')?.dataset.cells;
 		expect(readGridCells()).toBe("water:0:0");
 		await changeInput(spaceInput, "1");
 		expect(readGridCells()).toBe("water:1:1");
@@ -436,7 +448,7 @@ describe("project section form session", () => {
 		await changeInput(spaceInput, "2");
 		expect(readGridCells()).toBe("water:0:1");
 
-		await saveFocusedTimeFn();
+		await saveFocusedFormFn();
 		expect(state.saveConfig).toHaveBeenCalledOnce();
 		const saved = state.saveConfig.mock.calls[0]![0].config;
 		expect(saved.start.time).toBe(360);

@@ -7,6 +7,7 @@ export const readProjectSectionForPathFn = (path: ReadonlyArray<PropertyKey>): P
 		.returnType<ProjectSectionId>()
 		.with("introduction", () => "introduction")
 		.with("hero", "avatars", () => "images")
-		.with("templates", "start", () => "board")
+		.with("start", () => (path[1] === "time" ? "general" : "board"))
+		.with("templates", () => "board")
 		.otherwise(() => "general");
 };

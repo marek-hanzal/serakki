@@ -1,4 +1,3 @@
-import { formatGameTimeFn } from "~/game-time/fn/formatGameTimeFn";
 import { useStudioEntry } from "~/studio-entry/ui/useStudioEntry";
 import { StudioRootCard } from "~/authoring-shell/ui/StudioRootCard";
 import { StudioSearchCombobox } from "~/studio-control/ui/StudioSearchCombobox";
@@ -20,14 +19,6 @@ export const ProjectBoardDetail = ({ project, initialSpace }: ProjectBoardDetail
 		});
 	return (
 		<div className="grid gap-6">
-			<StudioRootCard dataUi="StudioProjectTimeDetailCard">
-				<StudioValueField
-					as="div"
-					label="Initial time"
-				>
-					{formatGameTimeFn(project.config.start.time)}
-				</StudioValueField>
-			</StudioRootCard>
 			<StudioRootCard
 				dataUi="StudioProjectSpaceDetailCard"
 				className="grid-cols-2 items-start gap-4"

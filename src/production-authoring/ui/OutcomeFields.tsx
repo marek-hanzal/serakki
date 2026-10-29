@@ -124,7 +124,7 @@ const ItemOutcomeFields = ({
 				description={
 					<Markdown>
 						{
-							"Leave empty to place output around its origin. Set a world Space from 0 to 9999 to place output on that Board without navigating the player. Local drops use a return portal or the Board's center unless you set a drop origin.\n\nIf the complete output cannot fit, ordinary job completion waits and retries. Terminal discard rules still apply.\n"
+							"Leave empty to place the results on the Board where this action happens. To send them to another Board without moving the player, choose its Space number from 0 to 9999.\n\nItems appear near that Board's return portal or center unless you choose a drop position. A job may wait if there is not enough room for all its results."
 						}
 					</Markdown>
 				}
@@ -164,7 +164,7 @@ const ItemOutcomeFields = ({
 					</div>
 					<Markdown>
 						{
-							"Leave both coordinates empty to use a return portal or the target Board's center. Set both X and Y to choose a zero-based drop origin.\n\nSaving checks the target Board's dimensions, never whether the cell is occupied. Items use ordinary nearby placement, including after the target Board changes. Capacity and terminal discard rules still apply.\n"
+							"Choose the starting point for placing these Items on the destination Board. X counts from the left and Y from the top; both start at 0. Leave both empty to use the return portal or the Board's center.\n\nThe Items will use free cells near this point. Choosing a position does not reserve that cell for them."
 						}
 					</Markdown>
 				</div>
@@ -269,7 +269,7 @@ const TemplateOutcomeFields = ({
 				description={
 					<Markdown>
 						{
-							"Leave empty to replace the outcome origin space. Set a number to replace or create that exact space instead.\n"
+							"Leave empty to replace the Board where this action happens. Choose a Space number to replace or create a different Board instead."
 						}
 					</Markdown>
 				}
@@ -398,7 +398,12 @@ export const OutcomeFields = ({
 			initialRuleIndex={initialRuleIndex}
 			initialWhenIndex={initialWhenIndex}
 			rules={value.rules}
-			description={<Markdown>Outcome rules help</Markdown>}
+			description={
+				<Markdown>
+					Choose when this result is allowed to happen. If its conditions do not allow it,
+					this result is skipped; the other results can still happen.
+				</Markdown>
+			}
 			allowedTypes={[
 				"enable",
 				"disable",

@@ -7,21 +7,27 @@ export const StudioArtworkSectionHelp = {
 		content: (
 			<Markdown>
 				{
-					"Compare the original Artwork with the image used in the built game. Inspect their dimensions and file sizes, and use Optimize to regenerate the game image from the original."
+					"Compare the original picture with the version included in the game. Check their dimensions and file sizes. Use **Optimize** to create a fresh game version from the original without replacing your original picture."
 				}
 			</Markdown>
 		),
 	},
 	usage: {
 		title: "Usage",
-		content: <Markdown>{"Shows every saved Item that references this Artwork."}</Markdown>,
+		content: (
+			<Markdown>
+				{
+					"See where this Artwork is used in your saved project. Open a listed use to view or change it."
+				}
+			</Markdown>
+		),
 	},
 	notes: {
 		title: "Notes",
 		content: (
 			<Markdown>
 				{
-					"Keep ideas, reminders and decisions in **Markdown**.\n\nA note may link to several Items or Resources. Their Notes tabs show the same shared note, already filtered for that entry.\n\nRemoving a link keeps the note. Deleting a note removes it everywhere. Notes travel with the Studio project but are left out of built game folders.\n"
+					"Write reminders and design ideas. You can use **Markdown** for headings, lists and links.\n\nA Note can be attached to several Items, images or audio files. It is the same Note in each place, so edits appear wherever it is attached.\n\nRemoving an attachment keeps the Note. Deleting the Note removes it everywhere. Notes stay in Studio; players do not see them in the built game."
 				}
 			</Markdown>
 		),
@@ -30,7 +36,7 @@ export const StudioArtworkSectionHelp = {
 		title: "Delete artwork",
 		content: (
 			<Markdown>
-				{"Artwork can be deleted only after every saved reference is removed."}
+				{"Remove or replace the uses listed in Usage before deleting this Artwork."}
 			</Markdown>
 		),
 	},

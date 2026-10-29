@@ -1,6 +1,3 @@
-import { StudioTimeInput } from "~/studio-control/ui/StudioTimeInput";
-import { StudioValueField } from "~/studio-control/ui/StudioValueField";
-import { readStudioFieldErrorFn } from "~/studio-control/fn/readStudioFieldErrorFn";
 import { AuthoredSpaceSchema } from "~/space/schema/AuthoredSpaceSchema";
 import { BoardGrid } from "~/board-authoring/ui/BoardGrid";
 import { useProjectBoardController } from "~/project-authoring/ui/useProjectBoardController";
@@ -8,12 +5,10 @@ import { TemplateSelector } from "~/template-authoring/ui/TemplateSelector";
 import { StudioNumberControl } from "~/studio-control/ui/StudioNumberControl";
 import { Status } from "~/ui/ui/Status";
 import { PanelsTopLeft } from "lucide-react";
-import { useProjectFormSession } from "~/project-authoring/ui/useProjectFormSession";
 
 interface ProjectBoardSectionProps extends useProjectBoardController.Props {}
 
 export const ProjectBoardSection = (props: ProjectBoardSectionProps) => {
-	const { form } = useProjectFormSession();
 	const {
 		selectedSpace,
 		templateUid,
@@ -29,23 +24,6 @@ export const ProjectBoardSection = (props: ProjectBoardSectionProps) => {
 			className="grid gap-6"
 			data-ui="ProjectBoardSection"
 		>
-			<form.AppField name="start.time">
-				{(field) => (
-					<StudioValueField
-						label="Initial time"
-						description="Enter game hours (13) or HH:mm (13:30). Applies to a new game only."
-						error={readStudioFieldErrorFn(field.state.meta.errors)}
-					>
-						<StudioTimeInput
-							time={field.state.value}
-							name={field.name}
-							title="Initial time"
-							onChangeFn={(time) => field.handleChange(time)}
-							onBlurFn={field.handleBlur}
-						/>
-					</StudioValueField>
-				)}
-			</form.AppField>
 			<div className="grid grid-cols-2 items-start gap-4">
 				<StudioNumberControl
 					label="Space"

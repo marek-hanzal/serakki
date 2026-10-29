@@ -48,7 +48,7 @@ export const IdentitySection = () => {
 											description: (
 												<Markdown>
 													{
-														"Lets already accepted work finish before the item ends. Then one eligible termination line can run as a Job. If its output has nowhere to go, the completed Job waits for space.\n"
+														"When Lifetime or Units run out, let the Item finish the work it has already accepted. It can then run one of the jobs you added for that ending. If there is no room for the result, it waits until space is available."
 													}
 												</Markdown>
 											),
@@ -59,7 +59,7 @@ export const IdentitySection = () => {
 											description: (
 												<Markdown>
 													{
-														"Cancels earlier jobs and queued work when the item runs out of lifetime or units. One eligible termination line can still run as a Job. Its completed output and the item removal settle together.\n"
+														"When Lifetime or Units run out, cancel the Item's current and queued jobs. It can still run one of the jobs you added for that ending before it disappears."
 													}
 												</Markdown>
 											),

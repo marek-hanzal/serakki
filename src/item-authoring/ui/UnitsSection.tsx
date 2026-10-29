@@ -44,7 +44,7 @@ export const UnitsSection = () => {
 											description={
 												<Markdown>
 													{
-														"Units given to each new item.\n\nUnit costs and **Spend** merges reduce them. At zero, the item ends and may run one weighted line from Units.\n"
+														"Units given to each new item.\n\nUnit costs and **Spend** merges reduce them. At zero, the item ends and may run one of the ending jobs you added in Units.\n"
 													}
 												</Markdown>
 											}

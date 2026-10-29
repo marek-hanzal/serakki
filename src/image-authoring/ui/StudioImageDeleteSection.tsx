@@ -53,9 +53,7 @@ export const StudioImageDeleteSection = ({
 							`${controller.blockers.length} ${controller.blockers.length === 1 ? "use must be removed first." : "uses must be removed first."}`
 						) : (
 							<Markdown>
-								{
-									"This Image has no Hero or About avatar assignments. Deleting it removes its AVIF and title metadata."
-								}
+								{"This Image is not used in the saved project and can be deleted."}
 							</Markdown>
 						)
 					}
@@ -96,7 +94,7 @@ export const StudioImageDeleteSection = ({
 						<div className="mt-3 rounded-lg border border-error-border bg-error-surface p-3 text-sm leading-6 text-error-foreground">
 							<Markdown>
 								{
-									"The AVIF and title metadata will be permanently deleted. This cannot be undone."
+									"This Image will be permanently removed from your project. This cannot be undone."
 								}
 							</Markdown>
 						</div>

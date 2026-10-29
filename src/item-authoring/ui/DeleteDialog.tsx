@@ -98,7 +98,7 @@ export const DeleteDialog = ({
 				{force ? (
 					<Markdown>
 						{
-							"Other saved data still uses this item. Force delete removes those links and then deletes the item.\n"
+							"This Item is still used in your project. Force delete also removes the uses listed here, such as recipe ingredients, results and starting Items."
 						}
 					</Markdown>
 				) : null}
@@ -118,7 +118,7 @@ export const DeleteDialog = ({
 					<Markdown>**This cannot be undone.**</Markdown>
 					{force ? (
 						<Markdown>
-							Force delete removes every use listed below. Check the damage before you
+							Force delete removes every use listed above. Review the list before you
 							continue.
 						</Markdown>
 					) : null}

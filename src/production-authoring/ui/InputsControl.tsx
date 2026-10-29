@@ -112,13 +112,13 @@ export const InputsControl = ({ allowMaterials = true, onChangeFn, value }: Inpu
 					allowMaterials ? (
 						<Markdown>
 							{
-								"**Every input must be ready before the line starts.**\n\nAt least one input is required. Use **Simple** when the line intentionally needs nothing; Materials and Units add real costs.\n"
+								"**Every input must be ready before the line starts.**\n\nAdd Materials for Items that must be delivered, or Units for a cost paid by this Item or another Item on the Board. Leave the list empty if the job needs nothing.\n"
 							}
 						</Markdown>
 					) : (
 						<Markdown>
 							{
-								"**Every requirement must be ready when the action is used.**\n\n**Simple** needs nothing. **Units** spends Units from this item or a matching Board item. Actions cannot collect delivered Materials.\n"
+								"**Every requirement must be ready before the job starts.**\n\n**Units** spends Units from this Item or a matching Board Item. Leave the list empty if the job needs nothing. This kind of job cannot collect delivered Materials.\n"
 							}
 						</Markdown>
 					)
@@ -180,7 +180,7 @@ export const InputsControl = ({ allowMaterials = true, onChangeFn, value }: Inpu
 					}
 					return [];
 				}}
-				label={allowMaterials ? "Line inputs" : "Action inputs"}
+				label={allowMaterials ? "Line inputs" : "Inputs"}
 				renderItemContentFn={(index, label) => {
 					const input = value[index];
 					if (input.type === "materials") {
