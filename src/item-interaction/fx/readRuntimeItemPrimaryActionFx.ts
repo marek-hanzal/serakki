@@ -36,62 +36,65 @@ export namespace readRuntimeItemPrimaryActionFx {
 }
 
 /** Resolves the canonical single-click interaction of one exact live item. */
-export const readRuntimeItemPrimaryActionFx = Effect.fn("readRuntimeItemPrimaryActionFx")(
-	function* ({ item, runtime, queueIndex, snapshot }: readRuntimeItemPrimaryActionFx.Props) {
-		const lineOwnerItem = Option.getOrUndefined(narrowLineOwnerItemFn(item.item));
-		if (lineOwnerItem === undefined) {
-			return {
-				kind: "none" as const,
-			} satisfies readRuntimeItemPrimaryActionFx.Result;
-		}
-		const defaultLine = readEffectiveLineFn({
-			ownerItemId: item.id,
-			ownerItem: lineOwnerItem,
-			runtime,
-		});
-		if (defaultLine !== undefined) {
-			const queue = yield* resolveJobQueueFx({
-				queueIndex,
-				owner: item,
-				runtime,
-			});
-			let canEnqueue = false;
-			if (
-				queue.available &&
-				isLineAdmissionOpenFn({
-					owner: item,
-					lineUid: defaultLine.uid,
-				})
-			) {
-				const resolution = yield* resolveLineStartFx({
-					snapshot,
-					queueIndex,
-					ownerItemId: item.id,
-					lineUid: defaultLine.uid,
-					runtime,
-				});
-				const conditions = yield* Effect.result(
-					assertLineEnqueueConditionsFx({
-						snapshot,
-						resolution,
-						runtime,
-					}),
-				);
-				canEnqueue = resolution.run.show && Result.isSuccess(conditions);
-			}
-			return {
-				kind: "enqueue-default-line" as const,
-				lineUid: defaultLine.uid,
-				canEnqueue,
-				queue: {
-					available: queue.available,
-					capacity: queue.capacity,
-					used: queue.used,
-				},
-			} satisfies readRuntimeItemPrimaryActionFx.Result;
-		}
+export const readRuntimeItemPrimaryActionFx = Effect.fnUntraced(function* ({
+	item,
+	runtime,
+	queueIndex,
+	snapshot,
+}: readRuntimeItemPrimaryActionFx.Props) {
+	const lineOwnerItem = Option.getOrUndefined(narrowLineOwnerItemFn(item.item));
+	if (lineOwnerItem === undefined) {
 		return {
 			kind: "none" as const,
 		} satisfies readRuntimeItemPrimaryActionFx.Result;
-	},
-);
+	}
+	const defaultLine = readEffectiveLineFn({
+		ownerItemId: item.id,
+		ownerItem: lineOwnerItem,
+		runtime,
+	});
+	if (defaultLine !== undefined) {
+		const queue = yield* resolveJobQueueFx({
+			queueIndex,
+			owner: item,
+			runtime,
+		});
+		let canEnqueue = false;
+		if (
+			queue.available &&
+			isLineAdmissionOpenFn({
+				owner: item,
+				lineUid: defaultLine.uid,
+			})
+		) {
+			const resolution = yield* resolveLineStartFx({
+				snapshot,
+				queueIndex,
+				ownerItemId: item.id,
+				lineUid: defaultLine.uid,
+				runtime,
+			});
+			const conditions = yield* Effect.result(
+				assertLineEnqueueConditionsFx({
+					snapshot,
+					resolution,
+					runtime,
+				}),
+			);
+			canEnqueue = resolution.run.show && Result.isSuccess(conditions);
+		}
+		return {
+			kind: "enqueue-default-line" as const,
+			lineUid: defaultLine.uid,
+			canEnqueue,
+			queue: {
+				available: queue.available,
+				capacity: queue.capacity,
+				used: queue.used,
+			},
+		} satisfies readRuntimeItemPrimaryActionFx.Result;
+	}
+	return {
+		kind: "none" as const,
+	} satisfies readRuntimeItemPrimaryActionFx.Result;
+});

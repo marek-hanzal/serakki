@@ -19,7 +19,7 @@ const layeredArtworkToFaceRatio = 0.75;
 const formatTileBadgeLabelFn = (count: number) => `x${count > 99 ? "99+" : String(count)}`;
 
 /** Applies one complete logical face revision to one private visual slot. */
-export const updateActorVisualFx = Effect.fn("updateActorVisualFx")(function* ({
+export const updateActorVisualFx = Effect.fnUntraced(function* ({
 	item,
 	palette,
 	size,

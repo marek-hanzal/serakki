@@ -5,7 +5,7 @@ import type { TileActorVisual } from "~/tile-presentation/type/TileActorVisual";
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
 
 /** Projects the immutable face of one canonical item for retained renderer motion. */
-export const readTileActorVisualFx = Effect.fn("readTileActorVisualFx")(function* ({
+export const readTileActorVisualFx = Effect.fnUntraced(function* ({
 	game,
 	item,
 }: {

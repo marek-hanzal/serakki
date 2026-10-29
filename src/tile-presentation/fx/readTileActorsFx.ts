@@ -16,7 +16,7 @@ import { resolveLineRunFx } from "~/production-line/fx/resolveLineRunFx";
 import type { RuntimeItemSchema } from "~/game-runtime/schema/RuntimeItemSchema";
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
 
-const readQueueBadgeCountFx = Effect.fn("readTileActorsFx.readQueueBadgeCountFx")(function* ({
+const readQueueBadgeCountFx = Effect.fnUntraced(function* ({
 	item,
 	runtime,
 	jobs,

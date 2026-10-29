@@ -38,7 +38,7 @@ const sameVisualRevisionFn = (left: TileActorItem, right: TileActorItem) =>
 	isSameTileActorArtworkFn(left, right);
 
 /** Reconciles metadata and geometry while texture-bearing revisions publish only when ready. */
-export const updateTileActorFx = Effect.fn("updateTileActorFx")(function* ({
+export const updateTileActorFx = Effect.fnUntraced(function* ({
 	actor,
 	animator,
 	crossfadeArtworkFx,

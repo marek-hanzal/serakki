@@ -390,9 +390,14 @@ export const createActorAnimatorFx = Effect.fn("createActorAnimatorFx")(() =>
 				cancelFx: Effect.fn("ActorAnimator.cancelFx")((ownerKey) =>
 					Effect.sync(() => cancelFn(animationsByOwner.get(ownerKey))),
 				),
-				isChannelActiveFx: Effect.fn("ActorAnimator.isChannelActiveFx")((actor, channel) =>
-					Effect.sync(() => channelsByActor.get(actor)?.has(channel) === true),
-				),
+				isChannelActiveFx: Effect.fnUntraced(function* (
+					actor: PixiTileActor,
+					channel: ActorAnimator.Channel,
+				) {
+					return yield* Effect.sync(
+						() => channelsByActor.get(actor)?.has(channel) === true,
+					);
+				}),
 				setFx: Effect.fn("ActorAnimator.setFx")((write) =>
 					Effect.gen(function* () {
 						cancelChannelFn(write.actor, write.channel);

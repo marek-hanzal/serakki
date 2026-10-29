@@ -536,9 +536,9 @@ export const createPresentationRuntimeFx = Effect.fn("createPresentationRuntimeF
 						if (request.actors.includes(actor)) yield* retireFx(request);
 					}
 				}),
-				isTravelingFx: Effect.fn("PresentationRuntime.isTravelingFx")((actor) =>
-					Effect.sync(() => activeBySlot.has(slotFn(actor, "pose"))),
-				),
+				isTravelingFx: Effect.fnUntraced(function* (actor: PixiTileActor) {
+					return yield* Effect.sync(() => activeBySlot.has(slotFn(actor, "pose")));
+				}),
 				cancelAllFx: Effect.gen(function* () {
 					for (const request of new Set(activeBySlot.values())) yield* retireFx(request);
 				}),

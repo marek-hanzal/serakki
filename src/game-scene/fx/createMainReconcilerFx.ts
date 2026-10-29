@@ -124,7 +124,7 @@ export const createMainReconcilerFx = Effect.fn("createMainReconcilerFx")(functi
 			}),
 		);
 
-	const updateActorFx = Effect.fn("MainReconciler.updateActorFx")(function* ({
+	const updateActorFx = Effect.fnUntraced(function* ({
 		actor,
 		item,
 		pose,
@@ -222,7 +222,7 @@ export const createMainReconcilerFx = Effect.fn("createMainReconcilerFx")(functi
 		yield* actorStore.destroyExitingActorFx(actor);
 	});
 
-	const placeActorFx = Effect.fn("MainReconciler.placeActorFx")(function* ({
+	const placeActorFx = Effect.fnUntraced(function* ({
 		actor,
 		item,
 		pose,
