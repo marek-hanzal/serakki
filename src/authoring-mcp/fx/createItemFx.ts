@@ -19,8 +19,7 @@ export const createItemFx = Effect.fn("createItemFx")(function* ({
 	readonly project: ProjectPayloadSchema.Type;
 }) {
 	const draft = createDraftFn({
-		resourceUid:
-			project.resources.find(({ type }) => type === "artwork")?.uid ?? "missing-artwork",
+		materials: project.config.materials,
 		uid: createId(),
 	});
 	const { commit, item } = yield* saveWithRepositoryFx({

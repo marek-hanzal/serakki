@@ -17,10 +17,8 @@ const useDraft = (
 	const project = useStudioProject();
 	return useMemo(() => {
 		const draft = createDraftFn({
-			resourceUid:
-				resourceUid ??
-				project.resources.find(({ type }) => type === "artwork")?.uid ??
-				"missing-artwork",
+			materials: project.config.materials,
+			sourceArtworkUid: resourceUid,
 			uid,
 		});
 		const namedDraft =
@@ -33,7 +31,7 @@ const useDraft = (
 		return namedDraft;
 	}, [
 		defaultTitle,
-		project.resources,
+		project.config.materials,
 		resourceUid,
 		uid,
 	]);

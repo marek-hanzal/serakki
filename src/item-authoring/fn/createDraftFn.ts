@@ -1,12 +1,22 @@
+import type { MaterialSchema } from "~/artwork-material/schema/MaterialSchema";
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
 
 interface CreateDraftFnProps {
-	readonly resourceUid: string;
+	readonly materials: readonly MaterialSchema.Type[];
+	readonly sourceArtworkUid?: string;
 	readonly uid: string;
 }
 
-/** Creates the canonical starting shape shared by UI and MCP. */
-export const createDraftFn = ({ resourceUid, uid }: CreateDraftFnProps): ItemSchema.Type => {
+/** Seeds shared Item defaults; explicit Artwork never selects an unrelated Material. */
+export const createDraftFn = ({
+	materials,
+	sourceArtworkUid,
+	uid,
+}: CreateDraftFnProps): ItemSchema.Type => {
+	const material =
+		sourceArtworkUid === undefined
+			? materials[0]
+			: materials.find(({ artworkUid }) => artworkUid === sourceArtworkUid);
 	return {
 		uid,
 		title: "",
@@ -15,7 +25,7 @@ export const createDraftFn = ({ resourceUid, uid }: CreateDraftFnProps): ItemSch
 		artwork: {
 			scale: 1,
 			default: [
-				resourceUid,
+				material?.uid ?? "",
 			],
 		},
 		lines: [],

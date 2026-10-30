@@ -18,9 +18,7 @@ export const CreateItemInputSchema = z
 			.describe("Optional Board progress visibility for a new Item; starts at default."),
 		artwork: ItemSchema.shape.artwork
 			.optional()
-			.describe(
-				"Optional Item artwork; defaults to the first Artwork resource in the open project.",
-			),
+			.describe("Optional Item artwork; defaults to the first Material in the open project."),
 		maxQueueSize: PositiveIntegerSchema.optional().describe(
 			"Optional accepted active and queued work count; defaults to one.",
 		),

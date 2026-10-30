@@ -2,6 +2,7 @@ import { Effect } from "effect";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { studioTestPayload } from "~test/project-authoring/support/studioTestPayload";
+import { createTestMaterial } from "~test/artwork-material/support/createTestMaterial";
 import {
 	cleanupMcpHarnesses,
 	connectMcpClient,
@@ -26,6 +27,10 @@ describe("Studio MCP item creation", () => {
 				},
 				config: {
 					...studioTestPayload.config,
+					materials: [
+						createTestMaterial("material-default", "item-water"),
+						...studioTestPayload.config.materials,
+					],
 					meta: {
 						...studioTestPayload.config.meta,
 						id: "notification-project",
@@ -50,6 +55,9 @@ describe("Studio MCP item creation", () => {
 		const item = Array.from(committed!.config.itemById.values()).find(
 			({ title }) => title === "Committed",
 		);
+		expect(item?.artwork.default).toEqual([
+			"material-default",
+		]);
 		expect(created.structuredContent).toEqual({
 			status: "success",
 			revision: committed!.revision,
