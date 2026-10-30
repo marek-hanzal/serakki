@@ -1,12 +1,14 @@
 import { Scrollable } from "~/ui/ui/Scrollable";
 import { useStudioShellNavigation } from "~/authoring-shell/ui/useStudioShellNavigation";
 import { StudioDraftConflictDialog } from "~/authoring-session/ui/StudioDraftConflictDialog";
+import { StudioDraftUnavailableNotice } from "~/authoring-session/ui/StudioDraftUnavailableNotice";
+import type { useStudioCatalogEntryDraft } from "~/authoring-session/ui/useStudioCatalogEntryDraft";
 import type { useStudioDraftSession } from "~/authoring-session/ui/useStudioDraftSession";
 import { useStudioSaveShortcut } from "~/studio-control/ui/useStudioSaveShortcut";
 import { useStudioDiscardShortcut } from "~/studio-control/ui/useStudioDiscardShortcut";
 import { readDataUiFn } from "~/ui/fn/readDataUiFn";
 import { Save, Trash2 } from "lucide-react";
-import type { PropsWithChildren, ReactNode, SyntheticEvent } from "react";
+import { useCallback, type PropsWithChildren, type ReactNode, type SyntheticEvent } from "react";
 import { StudioSectionNavigation } from "~/authoring-shell/ui/StudioSectionNavigation";
 import { StudioSectionNavigationSeparator } from "~/authoring-shell/ui/StudioSectionNavigationSeparator";
 import { StudioSectionPage } from "~/authoring-shell/ui/StudioSectionPage";
@@ -58,41 +60,70 @@ const StudioFormActions = ({
 	);
 };
 
+type Props = PropsWithChildren<
+	{
+		readonly contentMode?: "scroll" | "viewport";
+		readonly help?: StudioPageHelp.Content;
+		readonly leading?: ReactNode;
+		readonly notice?: ReactNode;
+		readonly rootCard?: boolean;
+		readonly secondaryNavigation?: ReactNode;
+		readonly tabs?: ReactNode;
+		readonly title?: ReactNode;
+	} & (
+		| {
+				readonly draft: useStudioCatalogEntryDraft.State;
+				readonly confirmation?: never;
+				readonly discardFn?: never;
+				readonly discardLetterEnabled?: never;
+				readonly error?: never;
+				readonly saveEnabled?: never;
+				readonly saveFn?: never;
+				readonly saving?: never;
+		  }
+		| {
+				readonly draft?: never;
+				readonly confirmation?: useStudioDraftSession.Confirmation;
+				readonly discardFn: () => Promise<void>;
+				readonly discardLetterEnabled?: boolean;
+				readonly error: unknown;
+				readonly saveEnabled: boolean;
+				readonly saveFn: () => Promise<boolean>;
+				readonly saving: boolean;
+		  }
+	)
+>;
+
 /** Keeps routed form chrome mounted while only the active form section changes. */
-export const StudioFormSectionPage = ({
-	children,
-	confirmation,
-	contentMode = "scroll",
-	discardFn,
-	discardLetterEnabled = true,
-	error,
-	help,
-	leading,
-	notice,
-	rootCard,
-	saveEnabled,
-	saveFn,
-	saving,
-	secondaryNavigation,
-	tabs,
-	title,
-}: PropsWithChildren<{
-	readonly confirmation?: useStudioDraftSession.Confirmation;
-	readonly contentMode?: "scroll" | "viewport";
-	readonly discardFn: () => Promise<void>;
-	readonly discardLetterEnabled?: boolean;
-	readonly error: unknown;
-	readonly help?: StudioPageHelp.Content;
-	readonly leading?: ReactNode;
-	readonly notice?: ReactNode;
-	readonly rootCard?: boolean;
-	readonly saveEnabled: boolean;
-	readonly saveFn: () => Promise<boolean>;
-	readonly saving: boolean;
-	readonly secondaryNavigation?: ReactNode;
-	readonly tabs?: ReactNode;
-	readonly title?: ReactNode;
-}>) => {
+export const StudioFormSectionPage = (props: Props) => {
+	const {
+		children,
+		contentMode = "scroll",
+		help,
+		leading,
+		rootCard,
+		secondaryNavigation,
+		tabs,
+		title,
+	} = props;
+	const confirmation = props.draft === undefined ? props.confirmation : props.draft.confirmation;
+	const error = props.draft === undefined ? props.error : props.draft.error;
+	const saving = props.draft === undefined ? props.saving : props.draft.pending;
+	const saveFn = props.draft === undefined ? props.saveFn : props.draft.saveFn;
+	const saveEnabled =
+		props.draft === undefined ? props.saveEnabled : props.draft.dirty && props.draft.canSave;
+	const discardLetterEnabled =
+		props.draft === undefined ? (props.discardLetterEnabled ?? true) : props.draft.isNew;
+	const draftDiscardFn = props.draft?.discardFn;
+	const directDiscardFn = props.discardFn;
+	const discardFn = useCallback(async () => {
+		if (draftDiscardFn !== undefined) draftDiscardFn();
+		else await directDiscardFn?.();
+	}, [
+		draftDiscardFn,
+		directDiscardFn,
+	]);
+	const notice = props.draft?.missing ? <StudioDraftUnavailableNotice /> : props.notice;
 	const navigation = useStudioShellNavigation();
 	const locked = saving || !navigation.enabled;
 	useStudioDiscardShortcut({

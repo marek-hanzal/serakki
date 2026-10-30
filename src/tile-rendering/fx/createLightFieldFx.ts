@@ -78,6 +78,16 @@ export namespace createLightFieldFx {
 	}
 }
 
+interface ReceiverLighting {
+	readonly x: number;
+	readonly y: number;
+	readonly ambientColor: number;
+	readonly ambientIntensity: number;
+	readonly capacity: number;
+	readonly fills: ReadonlyMap<string, number>;
+	readonly bodies: readonly BodyShadowSchema.Type[];
+}
+
 const vertex = `
 in vec2 aPosition;
 in vec2 aUV;
@@ -674,13 +684,15 @@ export const createLightFieldFx = Effect.fn("createLightFieldFx")(function* ({
 		let previous: readonly unknown[] = [];
 		let previousBodies: readonly number[] = [];
 		let previousGround: Float32Array | undefined;
-		const casterLighting = new Map<
-			createLightFieldFx.Caster,
-			{
-				fills: ReadonlyMap<string, number>;
-				bodies: readonly BodyShadowSchema.Type[];
-			}
-		>();
+		const casterLighting = new Map<createLightFieldFx.Caster, ReceiverLighting>();
+		let previousFillSources: readonly unknown[] = [];
+		let receiverLighting = new Map<string, ReceiverLighting>();
+		yield* Effect.addFinalizer(() =>
+			Effect.sync(() => {
+				previousFillSources = [];
+				receiverLighting.clear();
+			}),
+		);
 		const camera = new Matrix();
 		const shadowTransform = new Matrix();
 		const renderMasksFx = Effect.fnUntraced(function* (
@@ -857,14 +869,19 @@ export const createLightFieldFx = Effect.fn("createLightFieldFx")(function* ({
 				0,
 			]);
 
+			const fillSources = frame.sources.flatMap((source) => [
+				source.ownerId,
+				source.x,
+				source.y,
+				source.radius,
+				source.color,
+				source.intensity,
+			]);
+			const sameSources =
+				fillSources.length === previousFillSources.length &&
+				fillSources.every((value, index) => value === previousFillSources[index]);
 			casterLighting.clear();
-			const ownerSamples = new Map<
-				string,
-				{
-					fills: ReadonlyMap<string, number>;
-					bodies: readonly BodyShadowSchema.Type[];
-				}
-			>();
+			const ownerSamples = new Map<string, ReceiverLighting>();
 			for (const caster of frame.casters) {
 				let sampled = ownerSamples.get(caster.ownerId);
 				if (sampled === undefined) {
@@ -872,20 +889,39 @@ export const createLightFieldFx = Effect.fn("createLightFieldFx")(function* ({
 						(caster.x * frame.cellSize - frame.board.x) / frame.board.width,
 						(caster.y * frame.cellSize - frame.board.y) / frame.board.height,
 					);
+					const previousSample = receiverLighting.get(caster.ownerId);
+					const fills =
+						sameSources &&
+						previousSample !== undefined &&
+						previousSample.x === caster.x &&
+						previousSample.y === caster.y &&
+						previousSample.ambientColor === illumination.board.color &&
+						previousSample.ambientIntensity === illumination.board.intensity &&
+						previousSample.capacity === illumination.shadowCapacity
+							? previousSample.fills
+							: readShadowFillFn({
+									x: caster.x,
+									y: caster.y,
+									ambient: illumination.board,
+									sources: frame.sources,
+									capacity: illumination.shadowCapacity,
+								});
 					sampled = {
-						fills: readShadowFillFn({
-							x: caster.x,
-							y: caster.y,
-							ambient: illumination.board,
-							sources: frame.sources,
-							capacity: illumination.shadowCapacity,
-						}),
+						x: caster.x,
+						y: caster.y,
+						ambientColor: illumination.board.color,
+						ambientIntensity: illumination.board.intensity,
+						capacity: illumination.shadowCapacity,
+						fills,
 						bodies: illumination.bodies,
 					};
 					ownerSamples.set(caster.ownerId, sampled);
 				}
 				casterLighting.set(caster, sampled);
 			}
+			// Only scalar inputs/results survive a redraw; retired faces and their textures do not.
+			previousFillSources = fillSources;
+			receiverLighting = ownerSamples;
 			const drawSourcesFn = (
 				sources: readonly PointLight[],
 				shadowed: boolean,

@@ -34,6 +34,8 @@ The same patch aligns WebGPU additive alpha with WebGL's ONE + ONE blend. The
 lighting field uses HDR alpha for its energy-weighted saturation sum, so RGB and
 alpha must accumulate together regardless of source order. Check mixed-source
 ground color on both backends when upgrading Pixi.
+WebGL caches dirty IDs only for static uniform groups; dynamic Material and filter
+groups always synchronize without retaining every retired face's identity.
 
 `mise install` runs `argc install` through its postinstall hook. That command
 installs the exact JavaScript dependencies and the pinned Terraform provider

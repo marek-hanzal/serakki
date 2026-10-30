@@ -1,7 +1,7 @@
 import { createFileRoute, createLazyRoute } from "@tanstack/react-router";
-export const Route = createFileRoute(
-	"/desktop/studio/$projectId/materials/$materialUid/detail",
-)({}).lazy(async () => {
+export const Route = createFileRoute("/desktop/studio/$projectId/materials/$materialUid/detail")(
+	{},
+).lazy(async () => {
 	const { createStudioProjectIdMaterialsMaterialUidDetailViewFn } = await import(
 		"~/studio-entry/ui/createStudioProjectIdMaterialsMaterialUidDetailViewFn"
 	);

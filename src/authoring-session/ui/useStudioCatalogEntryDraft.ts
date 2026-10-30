@@ -1,0 +1,295 @@
+import type { ParsedLocation } from "@tanstack/react-router";
+import { Cause } from "effect";
+import { useCallback, useState } from "react";
+import type { z } from "zod";
+import { readStudioProjectSourceFx } from "~/authoring-session/fx/readStudioProjectSourceFx";
+import { useStudioDraftSession } from "~/authoring-session/ui/useStudioDraftSession";
+import { useStudioDraftWrite } from "~/authoring-session/ui/useStudioDraftWrite";
+import { useStudioProject } from "~/authoring-session/ui/useStudioProject";
+import { useStudioUnsavedChangesRegistration } from "~/authoring-session/ui/useStudioUnsavedChangesRegistration";
+import { useStudioFormNavigation } from "~/authoring-shell/ui/useStudioFormNavigation";
+import type { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
+import { ProjectOperationError } from "~/project-authoring/error/ProjectOperationError";
+import { ProjectRepositoryError } from "~/project-authoring/error/ProjectRepositoryError";
+import { saveProjectConfigFx } from "~/project-authoring/fx/saveProjectConfigFx";
+import { equalProjectValueFn } from "~/project-authoring/fn/equalProjectValueFn";
+import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
+import type { BlockerLocation } from "~/tss/type/BlockerLocation";
+import { useExclusiveAction } from "~/ui/ui/useExclusiveAction";
+
+export namespace useStudioCatalogEntryDraft {
+	export interface Props<
+		Value extends {
+			readonly uid: string;
+		},
+	> {
+		readonly commandName: string;
+		readonly uid: Value["uid"];
+		readonly isNew: boolean;
+		readonly fallback: Value;
+		readonly schema: z.ZodType<Value>;
+		readonly readDefinitionFn: (project: ProjectPayloadSchema.Type) => Value | undefined;
+		readonly replaceConfigFn: (
+			project: ProjectPayloadSchema.Type,
+			replacement: Value | undefined,
+		) => GameConfigSchema.Type;
+		readonly listLocation: ParsedLocation;
+		readonly detailLocation: ParsedLocation;
+		readonly ownsRouteFn: (location: BlockerLocation) => boolean;
+	}
+	export interface State {
+		readonly isNew: boolean;
+		readonly dirty: boolean;
+		readonly pending: boolean;
+		readonly missing: boolean;
+		readonly canSave: boolean;
+		readonly error?: unknown;
+		readonly confirmation?: useStudioDraftSession.Confirmation;
+		readonly saveFn: () => Promise<boolean>;
+		readonly deleteFn: () => Promise<boolean>;
+		readonly discardFn: () => void;
+	}
+	export interface Output<
+		Value extends {
+			readonly uid: string;
+		},
+	> extends State {
+		readonly value: Value;
+		readonly validation: z.ZodSafeParseResult<Value>;
+		readonly editFn: (change: Partial<Omit<Value, "uid">>) => void;
+	}
+}
+
+/** One routed entry draft; confirmed writes rebuild only its catalogue entry against the fresh Project. */
+export const useStudioCatalogEntryDraft = <
+	Value extends {
+		readonly uid: string;
+	},
+>({
+	commandName,
+	uid,
+	isNew,
+	fallback,
+	schema,
+	readDefinitionFn,
+	replaceConfigFn,
+	listLocation,
+	detailLocation,
+	ownsRouteFn,
+}: useStudioCatalogEntryDraft.Props<Value>): useStudioCatalogEntryDraft.Output<Value> => {
+	const project = useStudioProject();
+	const identity = `${commandName}:${project.projectId}:${uid}`;
+	const navigation = useStudioFormNavigation({
+		projectId: project.projectId,
+		identity: `${identity}:${isNew}`,
+	});
+	const definition = readDefinitionFn(project);
+	const canonical = definition ?? fallback;
+	const [draft, setDraftFn] = useState<Value>();
+	const [error, setErrorFn] = useState<unknown>();
+	const [failure, setFailureFn] = useState<Cause.Cause<unknown>>();
+	const action = useExclusiveAction<{
+		readonly kind: "save" | "delete";
+		readonly value: Value;
+	}>();
+	const value = draft ?? action.active?.value ?? canonical;
+	const validation = schema.safeParse(value);
+	const dirty = draft !== undefined;
+	const missing = !isNew && definition === undefined;
+	const pending = action.active !== null;
+	const session = useStudioDraftSession({
+		identity,
+		token: project.revision,
+		dirty,
+		pending,
+		missing,
+	});
+	const isCurrentFn = session.captureFn();
+	const writeFn = useStudioDraftWrite({
+		commandName,
+		isCurrentFn,
+	});
+	const editFn = useCallback(
+		(change: Partial<Omit<Value, "uid">>) => {
+			if (!navigation.canActFn() || action.readActiveFn() !== null) return;
+			setDraftFn((current) => {
+				const next = {
+					...(current ?? canonical),
+					...change,
+					uid,
+				};
+				return equalProjectValueFn(next, canonical) ? undefined : next;
+			});
+			setErrorFn(undefined);
+		},
+		[
+			navigation.canActFn,
+			action.readActiveFn,
+			canonical,
+			uid,
+		],
+	);
+	const clearDraftFn = useCallback(() => {
+		setDraftFn(undefined);
+		setErrorFn(undefined);
+		session.resetFn();
+	}, [
+		session.resetFn,
+	]);
+	const openListFn = useCallback(
+		() => navigation.navigateFn(listLocation, true),
+		[
+			navigation.navigateFn,
+			listLocation,
+		],
+	);
+	const commitFn = useCallback(
+		async (kind: "save" | "delete", canAdmitFn?: () => boolean) => {
+			if (!isCurrentFn() || (canAdmitFn !== undefined && !canAdmitFn())) return false;
+			const parsed = schema.safeParse(value);
+			if (kind === "save" && !parsed.success) {
+				setErrorFn(parsed.error.issues[0]?.message);
+				return false;
+			}
+			const replacement = kind === "save" && parsed.success ? parsed.data : undefined;
+			const receipt = {
+				kind,
+				value,
+			};
+			if (!action.claimFn(receipt)) return false;
+			setErrorFn(undefined);
+			try {
+				const saved = await session.saveWithConfirmationFn({
+					canAdmitFn,
+					source: {
+						token: project.revision,
+						value: project,
+					},
+					readSourceFn: async () => {
+						const current = await writeFn(readStudioProjectSourceFx(project.projectId));
+						if (!isNew && readDefinitionFn(current) === undefined)
+							throw new ProjectOperationError({
+								reason: "invalid-config",
+								message: `This ${commandName} was deleted while you were editing. Your draft has not been saved.`,
+							});
+						return {
+							token: current.revision,
+							value: current,
+						};
+					},
+					writeFn: ({ token, value: current }) => {
+						const exists = readDefinitionFn(current) !== undefined;
+						if (exists === isNew)
+							throw new ProjectOperationError({
+								reason: "invalid-config",
+								message: exists
+									? `A ${commandName} with this identity already exists.`
+									: `This ${commandName} no longer exists.`,
+							});
+						return writeFn(
+							saveProjectConfigFx({
+								projectId: project.projectId,
+								expectedRevision: token,
+								config: replaceConfigFn(current, replacement),
+							}),
+						);
+					},
+				});
+				if (!saved.saved || !isCurrentFn()) return false;
+				session.settleFn(session.expectedTokenRef.current);
+				setDraftFn(undefined);
+				if (kind === "delete") await openListFn();
+				return true;
+			} catch (cause) {
+				if (isCurrentFn()) {
+					if (
+						cause instanceof ProjectOperationError ||
+						cause instanceof ProjectRepositoryError
+					)
+						setErrorFn(cause);
+					else setFailureFn(Cause.isCause(cause) ? cause : Cause.die(cause));
+				}
+				return false;
+			} finally {
+				action.releaseFn(receipt);
+			}
+		},
+		[
+			isCurrentFn,
+			schema,
+			value,
+			action.claimFn,
+			action.releaseFn,
+			session.saveWithConfirmationFn,
+			session.settleFn,
+			session.expectedTokenRef,
+			project,
+			writeFn,
+			isNew,
+			readDefinitionFn,
+			replaceConfigFn,
+			commandName,
+			openListFn,
+		],
+	);
+	const saveDraftFn = useCallback(
+		(canAdmitFn?: () => boolean) => commitFn("save", canAdmitFn),
+		[
+			commitFn,
+		],
+	);
+	const saveFn = useCallback(async () => {
+		if (!navigation.canActFn()) return false;
+		const saved = await saveDraftFn(navigation.canActFn);
+		if (saved && isCurrentFn() && isNew) await navigation.navigateFn(detailLocation, true);
+		return saved;
+	}, [
+		navigation,
+		saveDraftFn,
+		isCurrentFn,
+		isNew,
+		detailLocation,
+	]);
+	const deleteFn = useCallback(async () => {
+		if (isNew || !navigation.canActFn()) return false;
+		return commitFn("delete", navigation.canActFn);
+	}, [
+		isNew,
+		navigation.canActFn,
+		commitFn,
+	]);
+	const discardFn = useCallback(() => {
+		if (!navigation.canActFn()) return;
+		clearDraftFn();
+		if (missing) void openListFn();
+	}, [
+		navigation.canActFn,
+		clearDraftFn,
+		missing,
+		openListFn,
+	]);
+	useStudioUnsavedChangesRegistration({
+		id: identity,
+		discardFn: clearDraftFn,
+		isDirtyFn: session.isDirtyFn,
+		isValidFn: () => session.canSave && validation.success,
+		ownsRouteFn,
+		saveFn: saveDraftFn,
+	});
+	if (failure !== undefined) throw failure;
+	return {
+		value,
+		validation,
+		editFn,
+		isNew,
+		dirty,
+		pending,
+		missing: missing && action.active?.kind !== "delete",
+		canSave: session.canSave && validation.success,
+		error,
+		confirmation: session.confirmation,
+		saveFn,
+		deleteFn,
+		discardFn,
+	};
+};

@@ -55,6 +55,7 @@ afterEach(async () => {
 });
 const pageFn = () => {
 	if (controls.page === undefined) throw new Error("Missing resource edit actions.");
+	if (controls.page.draft !== undefined) throw new Error("Expected resource-owned actions.");
 	return controls.page;
 };
 const editTitleFn = async (title: string) => {

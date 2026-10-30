@@ -7,7 +7,6 @@ import { CloudSun, RotateCcw, ShieldAlert, ShieldCheck } from "lucide-react";
 import { useState } from "react";
 import { DefaultAtmosphereLighting } from "~/atmosphere/constant/DefaultAtmosphereLighting";
 import { useStudioAtmosphereFormController } from "~/atmosphere-authoring/ui/useStudioAtmosphereFormController";
-import { StudioDraftUnavailableNotice } from "~/authoring-session/ui/StudioDraftUnavailableNotice";
 import { useStudioProject } from "~/authoring-session/ui/useStudioProject";
 import { StudioHistoryBackButton } from "~/authoring-shell/ui/StudioHistoryBackButton";
 import { StudioSectionBar } from "~/authoring-shell/ui/StudioSectionBar";
@@ -126,7 +125,7 @@ export const StudioAtmosphereForm = createClientOnlyFn(
 		return (
 			<StudioFormSectionPage
 				help={AtmosphereHelp}
-				confirmation={controller.confirmation}
+				draft={controller}
 				leading={
 					<StudioHistoryBackButton
 						from={studioEntry}
@@ -168,13 +167,6 @@ export const StudioAtmosphereForm = createClientOnlyFn(
 						/>
 					</StudioSectionBar>
 				}
-				discardFn={async () => controller.discardFn()}
-				discardLetterEnabled={controller.isNew}
-				saveEnabled={controller.dirty && controller.canSave && !disabled}
-				saveFn={controller.saveFn}
-				saving={controller.pending}
-				error={controller.error}
-				notice={controller.missing ? <StudioDraftUnavailableNotice /> : undefined}
 				rootCard={false}
 			>
 				<div

@@ -455,6 +455,30 @@
      operation: "add"
    },
    color: {
+--- a/lib/rendering/renderers/gl/shader/GlUniformGroupSystem.js
++++ b/lib/rendering/renderers/gl/shader/GlUniformGroupSystem.js
+@@ -29,7 +29,8 @@
+     const programData = this._renderer.shader._getProgramData(program);
+     if (!group.isStatic || group._dirtyId !== programData.uniformDirtyGroups[group.uid]) {
+-      programData.uniformDirtyGroups[group.uid] = group._dirtyId;
++      // Dynamic groups always sync; retaining their identities grows with retired faces.
++      if (group.isStatic) programData.uniformDirtyGroups[group.uid] = group._dirtyId;
+       const syncFunc = this._getUniformSyncFunction(group, program);
+       syncFunc(programData.uniformData, group.uniforms, this._renderer, syncData);
+     }
+   }
+--- a/lib/rendering/renderers/gl/shader/GlUniformGroupSystem.mjs
++++ b/lib/rendering/renderers/gl/shader/GlUniformGroupSystem.mjs
+@@ -27,7 +27,8 @@
+     const programData = this._renderer.shader._getProgramData(program);
+     if (!group.isStatic || group._dirtyId !== programData.uniformDirtyGroups[group.uid]) {
+-      programData.uniformDirtyGroups[group.uid] = group._dirtyId;
++      // Dynamic groups always sync; retaining their identities grows with retired faces.
++      if (group.isStatic) programData.uniformDirtyGroups[group.uid] = group._dirtyId;
+       const syncFunc = this._getUniformSyncFunction(group, program);
+       syncFunc(programData.uniformData, group.uniforms, this._renderer, syncData);
+     }
+   }
 --- a/lib/rendering/renderers/gpu/state/GpuBlendModesToPixi.mjs
 +++ b/lib/rendering/renderers/gpu/state/GpuBlendModesToPixi.mjs
 @@ -14,8 +14,8 @@

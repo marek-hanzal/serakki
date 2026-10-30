@@ -5,7 +5,6 @@ import { match } from "ts-pattern";
 import type { MaterialSchema } from "~/artwork-material/schema/MaterialSchema";
 import { ResourceReferenceControl } from "~/authoring-form/ui/ResourceReferenceControl";
 import { StudioResourceThumbnail } from "~/authoring-form/ui/StudioResourceThumbnail";
-import { StudioDraftUnavailableNotice } from "~/authoring-session/ui/StudioDraftUnavailableNotice";
 import { useStudioProject } from "~/authoring-session/ui/useStudioProject";
 import { StudioHistoryBackButton } from "~/authoring-shell/ui/StudioHistoryBackButton";
 import { StudioSectionBar } from "~/authoring-shell/ui/StudioSectionBar";
@@ -169,7 +168,7 @@ export const StudioMaterialForm = createClientOnlyFn(
 		return (
 			<StudioFormSectionPage
 				help={MaterialHelp}
-				confirmation={controller.confirmation}
+				draft={controller}
 				leading={
 					<StudioHistoryBackButton
 						from={studioEntry}
@@ -197,13 +196,6 @@ export const StudioMaterialForm = createClientOnlyFn(
 						/>
 					</StudioSectionBar>
 				}
-				discardFn={async () => controller.discardFn()}
-				discardLetterEnabled={controller.isNew}
-				saveEnabled={controller.dirty && controller.canSave && !disabled}
-				saveFn={controller.saveFn}
-				saving={controller.pending}
-				error={controller.error}
-				notice={controller.missing ? <StudioDraftUnavailableNotice /> : undefined}
 				rootCard={false}
 			>
 				<fieldset

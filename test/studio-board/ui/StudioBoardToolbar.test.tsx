@@ -203,16 +203,12 @@ it("edits the live template and time without changing the saved project or gamep
 		});
 		await act(async () =>
 			container
-				.querySelector<HTMLButtonElement>(
-					'[data-action="choose studio board time phase"]',
-				)!
+				.querySelector<HTMLButtonElement>('[data-action="choose studio board time phase"]')!
 				.click(),
 		);
 		await act(async () => new Promise((resolve) => setTimeout(resolve, 0)));
 		await act(async () =>
-			document
-				.querySelector<HTMLButtonElement>('[data-action="choose midnight"]')!
-				.click(),
+			document.querySelector<HTMLButtonElement>('[data-action="choose midnight"]')!.click(),
 		);
 		expect(first.getSnapshotFn().time).toBe(0);
 		expect(input.value).toBe("00:00");

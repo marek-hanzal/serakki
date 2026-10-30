@@ -1,0 +1,164 @@
+// @vitest-environment jsdom
+import { createMemoryHistory, createRootRoute, createRouter } from "@tanstack/react-router";
+import { Effect } from "effect";
+import { act } from "react";
+import { createRoot } from "react-dom/client";
+import { expect, it, vi } from "vitest";
+import { MaterialSchema } from "~/artwork-material/schema/MaterialSchema";
+import { useStudioCatalogEntryDraft } from "~/authoring-session/ui/useStudioCatalogEntryDraft";
+import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
+import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
+import type { saveProjectConfigFx } from "~/project-authoring/fx/saveProjectConfigFx";
+import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
+import { createTestMaterial } from "~test/artwork-material/support/createTestMaterial";
+import {
+	studioTestConfig,
+	studioTestResources,
+} from "~test/project-authoring/support/studioTestPayload";
+
+let current: ProjectPayloadSchema.Type;
+const writes: saveProjectConfigFx.Props[] = [];
+vi.mock("~/authoring-session/ui/useStudioProject", () => ({
+	useStudioProject: () => current,
+}));
+vi.mock("~/authoring-shell/ui/useStudioFormNavigation", () => ({
+	useStudioFormNavigation: () => ({
+		canActFn: () => true,
+		navigateFn: async () => undefined,
+	}),
+}));
+vi.mock("~/authoring-session/ui/useStudioUnsavedChangesRegistration", () => ({
+	useStudioUnsavedChangesRegistration: () => undefined,
+}));
+vi.mock("~/authoring-session/ui/useStudioDraftWrite", () => ({
+	useStudioDraftWrite: () => Effect.runPromise,
+}));
+vi.mock("~/authoring-session/fx/readStudioProjectSourceFx", () => ({
+	readStudioProjectSourceFx: () => Effect.sync(() => current),
+}));
+vi.mock("~/project-authoring/fx/saveProjectConfigFx", () => ({
+	saveProjectConfigFx: (props: saveProjectConfigFx.Props) =>
+		Effect.sync(() => {
+			writes.push(props);
+			return props.config;
+		}),
+}));
+
+it("rebuilds a confirmed catalogue edit from the fresh Project without dropping an externally added peer", async () => {
+	vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
+	current = {
+		projectId: "catalogue-draft",
+		title: studioTestConfig.meta.title,
+		version: {
+			major: 1,
+			minor: 0,
+		},
+		createdAtMs: 1,
+		updatedAtMs: 1,
+		revision: 1,
+		config: prepareGameConfigFn(studioTestConfig),
+		resources: studioTestResources,
+	};
+	const original = current.config.materials[0];
+	if (original === undefined) throw new Error("Missing initial Material.");
+	const peer = createTestMaterial("peer", original.artworkUid);
+	const location = createRouter({
+		routeTree: createRootRoute(),
+		history: createMemoryHistory(),
+	}).state.location;
+	const replaceConfigFn = vi.fn(
+		(project: ProjectPayloadSchema.Type, replacement: MaterialSchema.Type | undefined) => ({
+			...serializeGameConfigFn(project.config),
+			materials: project.config.materials.flatMap((entry) => {
+				if (entry.uid !== original.uid)
+					return [
+						entry,
+					];
+				return replacement === undefined
+					? []
+					: [
+							replacement,
+						];
+			}),
+		}),
+	);
+	let draft: useStudioCatalogEntryDraft.Output<MaterialSchema.Type> | undefined;
+	const Probe = () => {
+		draft = useStudioCatalogEntryDraft({
+			commandName: "material",
+			uid: original.uid,
+			isNew: false,
+			fallback: original,
+			schema: MaterialSchema,
+			readDefinitionFn: (project) =>
+				project.config.materials.find(({ uid }) => uid === original.uid),
+			replaceConfigFn,
+			listLocation: location,
+			detailLocation: location,
+			ownsRouteFn: () => true,
+		});
+		return null;
+	};
+	const readFn = () => {
+		if (draft === undefined) throw new Error("Missing mounted catalogue draft.");
+		return draft;
+	};
+	const root = createRoot(document.createElement("div"));
+	try {
+		await act(async () => root.render(<Probe />));
+		await act(async () =>
+			readFn().editFn({
+				title: "Local material",
+			}),
+		);
+		const fresh = {
+			...current,
+			revision: 2,
+			updatedAtMs: 2,
+			config: prepareGameConfigFn({
+				...serializeGameConfigFn(current.config),
+				materials: [
+					original,
+					peer,
+				],
+			}),
+		};
+		current = fresh;
+		await act(async () => root.render(<Probe />));
+		let saving: Promise<boolean> | undefined;
+		await act(async () => {
+			saving = readFn().saveFn();
+		});
+		expect(writes).toHaveLength(0);
+		expect(replaceConfigFn).not.toHaveBeenCalled();
+		const confirmation = readFn().confirmation;
+		if (confirmation === undefined || saving === undefined)
+			throw new Error("Missing conflict confirmation.");
+		const pending = saving;
+		await act(async () => {
+			confirmation.saveFn();
+			expect(await pending).toBe(true);
+		});
+		expect(replaceConfigFn).toHaveBeenCalledExactlyOnceWith(fresh, {
+			...original,
+			title: "Local material",
+		});
+		expect(writes).toEqual([
+			expect.objectContaining({
+				expectedRevision: 2,
+				config: expect.objectContaining({
+					materials: [
+						{
+							...original,
+							title: "Local material",
+						},
+						peer,
+					],
+				}),
+			}),
+		]);
+	} finally {
+		await act(async () => root.unmount());
+		vi.unstubAllGlobals();
+	}
+});

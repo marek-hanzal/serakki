@@ -82,6 +82,7 @@ afterEach(async () => {
 });
 const pageFn = () => {
 	if (controls.page === undefined) throw new Error("Missing form actions.");
+	if (controls.page.draft !== undefined) throw new Error("Expected template-owned actions.");
 	return controls.page;
 };
 const editTitleFn = async (title: string) => {

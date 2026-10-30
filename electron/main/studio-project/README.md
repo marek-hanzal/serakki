@@ -19,6 +19,7 @@ Desktop runs one backend-process in-memory Project Repository shared by UI, MCP 
 | Coalesced single-target autosave | [createProjectAutosaveFx](../../../src/project-authoring/fx/createProjectAutosaveFx.ts), [persistSnapshotFx](../../../src/snapshot-persistence/fx/persistSnapshotFx.ts) |
 | Native target and atomic JSON publication | [persistFilesystemProjectSnapshotFx](../../../src/project-authoring/fx/persistFilesystemProjectSnapshotFx.ts) |
 | Projection, drafts, and replacement | [refreshStudioProjectFx](../../../src/authoring-session/fx/refreshStudioProjectFx.ts), [useStudioDraftSession](../../../src/authoring-session/ui/useStudioDraftSession.ts) |
+| Material/Atmosphere routed entry draft and accepted Save/Delete settlement | [useStudioCatalogEntryDraft](../../../src/authoring-session/ui/useStudioCatalogEntryDraft.ts) |
 | Snapshot-local search | [createStudioProjectSearchFx](../../../src/project-search/fx/createStudioProjectSearchFx.ts) |
 | Upload and binary replacement | [StudioResourceFiles](../../../src/resource-authoring/service/StudioResourceFiles.ts), [withStudioResourceUploadsFx](../../../src/resource-authoring/fx/withStudioResourceUploadsFx.ts) |
 | Versioned image/audio delivery | [ProjectResourceUrls](../../../src/project-resource/service/ProjectResourceUrls.ts), [handleStudioMediaFn](../../../src/resource-delivery/handler/handleStudioMediaFn.ts) |

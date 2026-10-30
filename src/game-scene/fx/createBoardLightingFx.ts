@@ -1,5 +1,5 @@
 import { Effect, Exit, Scope } from "effect";
-import { Matrix, Texture } from "pixi.js";
+import { Matrix, Texture, type Container } from "pixi.js";
 import type { IdSchema } from "~/game-value/schema/IdSchema";
 import type { GameTimeSchema } from "~/game-time/schema/GameTimeSchema";
 import type { AtmosphereEnvironment } from "~/atmosphere/type/AtmosphereEnvironment";
@@ -165,7 +165,16 @@ export const createBoardLightingFx = Effect.fn("createBoardLightingFx")(function
 					continue;
 				yield* updateActorOcclusionFx(actor);
 				// Cosmetic hover/drop feedback does not move lights. Read transforms before Pixi's render update.
-				actor.lifecycleLayer.getGlobalTransform(physical, false).prepend(inverseCamera);
+				// Cancelling camera matrices reintroduces floating-point jitter into static world positions.
+				physical.identity();
+				for (
+					let current: Container | null = actor.lifecycleLayer;
+					current !== null && current !== application.stage;
+					current = current.parent
+				) {
+					current.updateLocalTransform();
+					physical.prepend(current.localTransform);
+				}
 				physical.apply(
 					{
 						x: actor.size / 2,
