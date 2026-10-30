@@ -154,28 +154,32 @@ export const useBoardGridEditController = ({
 		setItemUidFn(uid);
 		setToolFn("items");
 	};
-	const contextCellFn = (
-		event: MouseEvent<HTMLButtonElement>,
-		cell: BoardGridCell | undefined,
-	) => {
-		event.preventDefault();
-		if (cell === undefined || (tool !== "move" && tool !== "items")) return;
-		onCellsChangeFn((current) =>
-			editBoardGridCellsFn(current, {
-				type: "remove",
-				position: cell,
-			}),
-		);
-	};
-	const pointerDownCellFn = (
-		event: PointerEvent<HTMLButtonElement>,
-		position: BoardGridPosition,
-		cell: BoardGridCell | undefined,
-	) => {
-		if (tool === "move") {
+	const contextCellFn = useCallback(
+		(event: MouseEvent<HTMLButtonElement>, cell: BoardGridCell | undefined) => {
+			event.preventDefault();
+			if (cell === undefined || (tool !== "move" && tool !== "items")) return;
+			onCellsChangeFn((current) =>
+				editBoardGridCellsFn(current, {
+					type: "remove",
+					position: cell,
+				}),
+			);
+		},
+		[
+			onCellsChangeFn,
+			tool,
+		],
+	);
+	const dragCellFn = useCallback<useBoardGridEditController.Output["pointerDownCellFn"]>(
+		(event, _position, cell) => {
 			if (cell !== undefined) startDragFn(event, cell);
-		} else startPaintFn(event, position);
-	};
+		},
+		[
+			startDragFn,
+		],
+	);
+	const paintCellFn: useBoardGridEditController.Output["pointerDownCellFn"] = (event, position) =>
+		startPaintFn(event, position);
 	return {
 		gridRef,
 		dragVisual,
@@ -184,6 +188,6 @@ export const useBoardGridEditController = ({
 		setToolFn,
 		selectItemFn,
 		contextCellFn,
-		pointerDownCellFn,
+		pointerDownCellFn: tool === "move" ? dragCellFn : paintCellFn,
 	};
 };

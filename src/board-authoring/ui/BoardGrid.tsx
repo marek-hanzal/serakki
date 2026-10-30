@@ -1,5 +1,5 @@
 import { useSectionShortcuts } from "~/ui/ui/useSectionShortcuts";
-import { useMemo } from "react";
+import { memo, useMemo } from "react";
 import { readSpaceCellsFn } from "~/space/fn/readSpaceCellsFn";
 import { Scrollable } from "~/ui/ui/Scrollable";
 import { createPortal } from "react-dom";
@@ -72,8 +72,10 @@ const BoardGridSurface = ({
 	readonly projectId?: string;
 	readonly edit?: Pick<
 		useBoardGridEditController.Output,
-		"gridRef" | "dragVisual" | "tool" | "contextCellFn" | "pointerDownCellFn"
+		"gridRef" | "tool" | "contextCellFn" | "pointerDownCellFn"
 	> & {
+		readonly dragSource?: BoardGridCell;
+		readonly dragTargetKey?: string;
 		readonly invalidCells?: readonly BoardGridPosition[];
 	};
 }) => {
@@ -136,9 +138,8 @@ const BoardGridSurface = ({
 						alternate: (position.x + position.y) % 2 === 1,
 						invalid: invalid.has(key) || (!enabled && cell !== undefined),
 						dragSource:
-							edit?.dragVisual?.source.x === position.x &&
-							edit.dragVisual.source.y === position.y,
-						dragTarget: edit?.dragVisual?.targetKey === key,
+							edit?.dragSource?.x === position.x && edit.dragSource.y === position.y,
+						dragTarget: edit?.dragTargetKey === key,
 						editing: edit !== undefined,
 					};
 					const className =
@@ -215,13 +216,16 @@ const BoardGridSurface = ({
 	);
 };
 
+const MemoBoardGridSurface = memo(BoardGridSurface);
+
 const BoardGridEdit = (props: BoardGridEditProps) => {
 	const search = useStudioItemSearchOptions();
 	const controller = useBoardGridEditController({
 		...props,
 		items: search.items,
 	});
-	const { tool, itemUid, selectItemFn, setToolFn } = controller;
+	const { tool, itemUid, selectItemFn, setToolFn, gridRef, contextCellFn, pointerDownCellFn } =
+		controller;
 	const tools = (
 		[
 			{
@@ -263,7 +267,7 @@ const BoardGridEdit = (props: BoardGridEditProps) => {
 	useSectionShortcuts({
 		options: tools,
 		onSelectFn: (option) => {
-			const editor = controller.gridRef.current;
+			const editor = gridRef.current;
 			if (
 				editor === null ||
 				!editor.isConnected ||
@@ -275,22 +279,41 @@ const BoardGridEdit = (props: BoardGridEditProps) => {
 	});
 	const drag = controller.dragVisual;
 	const draggedItem = drag === undefined ? undefined : search.items.get(drag.source.itemUid);
+	const dragSource = drag?.source;
+	const dragTargetKey = drag?.targetKey;
+	// The grid consumes cell semantics; pointer pixels belong only to the portal preview.
+	const edit = useMemo(
+		() => ({
+			gridRef,
+			dragSource,
+			dragTargetKey,
+			tool,
+			contextCellFn,
+			pointerDownCellFn,
+			invalidCells: props.invalidCells,
+		}),
+		[
+			gridRef,
+			dragSource,
+			dragTargetKey,
+			tool,
+			contextCellFn,
+			pointerDownCellFn,
+			props.invalidCells,
+		],
+	);
 	return (
 		<div
 			className="grid h-full min-h-0 w-full min-w-0 grid-cols-[minmax(0,1fr)_18rem] items-stretch gap-4"
 			data-ui="StudioBoardEditor"
 		>
-			<BoardGridSurface
-				{...props}
+			<MemoBoardGridSurface
+				cells={props.cells}
+				width={props.width}
+				height={props.height}
+				mask={props.mask}
 				items={search.items}
-				edit={{
-					gridRef: controller.gridRef,
-					dragVisual: controller.dragVisual,
-					tool: controller.tool,
-					contextCellFn: controller.contextCellFn,
-					pointerDownCellFn: controller.pointerDownCellFn,
-					invalidCells: props.invalidCells,
-				}}
+				edit={edit}
 			/>
 			<aside
 				className="grid max-h-full min-w-0 self-start gap-4"
