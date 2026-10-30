@@ -355,7 +355,9 @@ it("preserves the exact launcher project identity through browser history and re
 			).toBe(true),
 		);
 		expect(
-			document.querySelector('[data-workspace-id="items"]')?.getAttribute("data-ui-current"),
+			document
+				.querySelector('[data-ui="StudioWorkspaceGroup"][data-workspace-group="game"]')
+				?.getAttribute("data-ui-current"),
 		).toBe("true");
 		expect(
 			document

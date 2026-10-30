@@ -1,102 +1,13 @@
 import { formatForDisplay } from "@tanstack/react-hotkeys";
 import { ArrowRight } from "lucide-react";
 import { useStudioProject } from "~/authoring-session/ui/useStudioProject";
-import { StudioWorkspaceRoutes } from "~/authoring-shell/constant/StudioWorkspaceRoutes";
+import { StudioWorkspaceGroups } from "~/authoring-shell/constant/StudioWorkspaceGroups";
 import { useStudioAvailableWorkspaces } from "~/authoring-shell/ui/useStudioAvailableWorkspaces";
 import { useStudioShellNavigation } from "~/authoring-shell/ui/useStudioShellNavigation";
 import { useStudioEntry } from "~/studio-entry/ui/useStudioEntry";
 import { ButtonLink } from "~/ui/ui/ButtonLink";
 import { LinkButtonLink } from "~/ui/ui/LinkButtonLink";
 import { Scrollable } from "~/ui/ui/Scrollable";
-
-const groups = [
-	{
-		title: "Game",
-		links: [
-			{
-				id: "items",
-				description: "Objects, Lines & interactions",
-			},
-			{
-				id: "spaces",
-				description: "Rooms & starting layouts",
-			},
-			{
-				id: "atmospheres",
-				description: "Lighting & environments",
-			},
-		],
-	},
-	{
-		title: "Visuals",
-		links: [
-			{
-				id: "materials",
-				description: "Surfaces & light response",
-			},
-			{
-				id: "artwork",
-				description: "Item & Board artwork",
-			},
-			{
-				id: "images",
-				description: "Covers, icons & illustrations",
-			},
-			{
-				id: "cursors",
-				description: "Pointers & interaction feedback",
-			},
-		],
-	},
-	{
-		title: "Audio",
-		links: [
-			{
-				id: "music",
-				description: "Your music library",
-			},
-			{
-				id: "playlists",
-				description: "Music for every Space",
-			},
-			{
-				id: "sfx",
-				description: "Sounds that bring it to life",
-			},
-		],
-	},
-	{
-		title: "Project",
-		links: [
-			{
-				id: "project",
-				description: "Identity, rules & defaults",
-			},
-			{
-				id: "notes",
-				description: "Ideas & reminders",
-			},
-			{
-				id: "mcp",
-				description: "Connect your authoring tools",
-			},
-			{
-				id: "build",
-				description: "Validate & build a Serapack",
-			},
-			{
-				id: "export",
-				description: "Take your project with you",
-			},
-		],
-	},
-] as const satisfies ReadonlyArray<{
-	readonly title: string;
-	readonly links: ReadonlyArray<{
-		readonly id: StudioWorkspaceRoutes.Id;
-		readonly description: string;
-	}>;
-}>;
 
 /** A project-scoped directory; destinations and host availability stay with the Shell. */
 export const StudioDashboard = () => {
@@ -133,7 +44,6 @@ export const StudioDashboard = () => {
 								if (!navigation.canNavigateFn()) event.preventDefault();
 							}}
 							className="shrink-0 gap-3 rounded-2xl border-line bg-surface-raised px-5 py-4 text-accent shadow-none hover:border-accent hover:bg-selection"
-							title={formatForDisplay(board.shortcut)}
 						>
 							<board.icon className="size-5" />
 							Open Board
@@ -142,13 +52,13 @@ export const StudioDashboard = () => {
 					)}
 				</header>
 				<div className="grid grid-cols-4 gap-8 py-8">
-					{groups.map((group) => (
+					{StudioWorkspaceGroups.map((group) => (
 						<section
-							key={group.title}
+							key={group.id}
 							className="min-w-0"
 						>
 							<h2 className="mb-3 px-3 text-xs font-semibold tracking-widest text-subtle uppercase">
-								{group.title}
+								{group.label}
 							</h2>
 							<div className="grid gap-1">
 								{group.links.map(({ id, description }) => {
@@ -176,14 +86,18 @@ export const StudioDashboard = () => {
 										>
 											<Icon className="mt-0.5 size-5 shrink-0 text-muted transition-colors group-hover:text-accent" />
 											<span className="min-w-0 flex-1">
-												<span className="block text-sm font-semibold">
-													{workspace.label}
+												<span className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
+													<span className="text-sm font-semibold">
+														{workspace.label}
+													</span>
+													<kbd className="font-sans text-[0.625rem] font-medium text-subtle">
+														{formatForDisplay(workspace.shortcut)}
+													</kbd>
 												</span>
 												<span className="mt-1 block text-xs leading-relaxed text-muted">
 													{description}
 												</span>
 											</span>
-											<ArrowRight className="mt-1 size-3.5 shrink-0 text-accent opacity-0 transition-opacity group-hover:opacity-100" />
 										</LinkButtonLink>
 									);
 								})}
@@ -191,18 +105,6 @@ export const StudioDashboard = () => {
 						</section>
 					))}
 				</div>
-				<footer className="mt-auto flex items-center justify-between gap-4 border-t border-line pt-5 text-xs text-subtle">
-					<span
-						className="min-w-0 truncate"
-						title={project.projectId}
-					>
-						{project.projectId}
-					</span>
-					<span className="shrink-0">
-						{formatForDisplay(StudioWorkspaceRoutes[0].shortcut)}{" "}
-						<span className="ml-2">Back to Dashboard</span>
-					</span>
-				</footer>
 			</div>
 		</Scrollable>
 	);

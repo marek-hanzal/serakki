@@ -159,5 +159,6 @@ export const StudioWorkspaceRoutes = [
 ] as const;
 
 export namespace StudioWorkspaceRoutes {
+	export type Workspace = (typeof StudioWorkspaceRoutes)[number];
 	export type Id = (typeof StudioWorkspaceRoutes)[number]["id"];
 }

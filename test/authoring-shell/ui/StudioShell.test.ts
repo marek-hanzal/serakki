@@ -147,7 +147,13 @@ const OuterBackProbe = () => {
 	});
 };
 
-const createTestRouter = ({ dirty = false }: { readonly dirty?: boolean }) => {
+const createTestRouter = ({
+	dirty = false,
+	outsideLoaderFn,
+}: {
+	readonly dirty?: boolean;
+	readonly outsideLoaderFn?: () => Promise<void>;
+}) => {
 	const rootRoute = createRootRoute();
 	const studioRoute = createRoute({
 		getParentRoute: () => rootRoute,
@@ -183,6 +189,12 @@ const createTestRouter = ({ dirty = false }: { readonly dirty?: boolean }) => {
 	});
 	return createRouter({
 		routeTree: rootRoute.addChildren([
+			createRoute({
+				getParentRoute: () => rootRoute,
+				path: "/outside",
+				loader: outsideLoaderFn,
+				component: () => createElement("p", null, "Outside"),
+			}),
 			createRoute({
 				getParentRoute: () => rootRoute,
 				path: "/desktop/games",
@@ -254,16 +266,62 @@ const renderRouter = async (router: ReturnType<typeof createTestRouter>) => {
 	};
 };
 
-const readLink = (container: HTMLElement, workspace: string) => {
-	const link = container.querySelector<HTMLAnchorElement>(`[data-workspace-id="${workspace}"]`);
-	if (link === null) throw new Error(`Missing ${workspace} Studio tab.`);
-	return link;
-};
-
 const readActiveWorkspace = (container: HTMLElement) =>
 	container.querySelector('[data-ui="ActiveWorkspaceProbe"]')?.textContent;
 
 describe("StudioShell", () => {
+	it("retires submenu hover while an outside loader retains the departing Studio", async () => {
+		const departure = gate();
+		const router = createTestRouter({
+			outsideLoaderFn: () => departure.promise,
+		});
+		const { container } = await renderRouter(router);
+		const groupSelector = '[data-ui="StudioWorkspaceGroup"][data-workspace-group="game"]';
+		const group = container.querySelector<HTMLButtonElement>(groupSelector);
+		if (group === null) throw new Error("Missing Game workspace group.");
+		let pending: Promise<void> | undefined;
+		try {
+			await act(async () => {
+				group.dispatchEvent(
+					new MouseEvent("mouseenter", {
+						bubbles: true,
+					}),
+				);
+				pending = router.navigate({
+					href: "/outside",
+				});
+				await Promise.resolve();
+			});
+			expect(router.state.status).toBe("pending");
+			const retainedGroup = container.querySelector<HTMLButtonElement>(groupSelector);
+			if (retainedGroup === null) throw new Error("Departing Studio was not retained.");
+			expect(retainedGroup.disabled).toBe(true);
+			await act(async () => {
+				retainedGroup.dispatchEvent(
+					new MouseEvent("mouseenter", {
+						bubbles: true,
+					}),
+				);
+				retainedGroup.click();
+				await new Promise((resolveFn) => setTimeout(resolveFn, 120));
+			});
+			expect(document.querySelector('[data-ui="StudioWorkspaceMenu"]')).toBeNull();
+			expect(router.state.location.pathname).toBe("/outside");
+			await act(async () => router.history.back());
+			await vi.waitFor(() => expect(router.state.status).toBe("idle"));
+			const restoredGroup = container.querySelector<HTMLButtonElement>(groupSelector);
+			if (restoredGroup === null) throw new Error("Studio did not restore its menu.");
+			expect(restoredGroup.disabled).toBe(false);
+			await act(async () => restoredGroup.click());
+			expect(document.querySelector('[data-ui="StudioWorkspaceMenu"]')).not.toBeNull();
+		} finally {
+			await act(async () => {
+				departure.resolve();
+				await pending;
+			});
+		}
+	});
+
 	it("uses the same guarded shell exit when an outer Back has no earlier history", async () => {
 		const router = createTestRouter({});
 		const { container } = await renderRouter(router);
@@ -386,20 +444,29 @@ describe("StudioShell", () => {
 		});
 		const { container, owner } = await renderRouter(router);
 		const acceptedWorkspace = readActiveWorkspace(container);
+		const projectGroup = container.querySelector<HTMLButtonElement>(
+			'[data-ui="StudioWorkspaceGroup"][data-workspace-group="project"]',
+		);
+		if (projectGroup === null) throw new Error("Missing Project workspace group.");
+		await act(async () => projectGroup.click());
+		const projectLink = document.querySelector<HTMLAnchorElement>(
+			'[data-ui="StudioWorkspaceMenu"] [data-workspace-id="project"]',
+		);
+		if (projectLink === null) throw new Error("Missing Project workspace link.");
 		await act(async () => {
-			readLink(container, "project").click();
+			projectLink.click();
 			await Promise.resolve();
 		});
 		await vi.waitFor(() => expect(owner.getSnapshotFn().promptOpen).toBe(true));
 		expect(readActiveWorkspace(container)).toBe(acceptedWorkspace);
-		expect(readLink(container, "project").getAttribute("data-ui-transitioning")).toBe("false");
+		expect(projectGroup.getAttribute("data-ui-transitioning")).toBe("false");
 		await act(async () => owner.decideFn("cancel"));
 
 		expect(router.state.location.pathname).toBe(
 			"/desktop/studio/studio-test/items/test/form/identity",
 		);
 		expect(container.querySelector('[data-ui="DirtyDraftProbe"]')).not.toBeNull();
-		expect(readLink(container, "project").getAttribute("data-ui-transitioning")).toBe("false");
+		expect(projectGroup.getAttribute("data-ui-transitioning")).toBe("false");
 	});
 });
 
