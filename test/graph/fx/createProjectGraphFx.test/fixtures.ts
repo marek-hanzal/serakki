@@ -69,9 +69,7 @@ export const projectFn = (
 						progress: "default",
 						title: uid,
 						artwork: {
-							default: [
-								"art",
-							],
+							materialUid: "art",
 							scale: 1,
 						},
 						...(merges.length

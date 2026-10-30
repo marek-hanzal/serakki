@@ -20,9 +20,7 @@ const definitionFn = (uid: string) =>
 		lines: [],
 		artwork: {
 			scale: 1,
-			default: [
-				`artwork:${uid}`,
-			],
+			materialUid: `artwork:${uid}`,
 		},
 	});
 export const water = definitionFn("water");

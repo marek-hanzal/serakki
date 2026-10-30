@@ -62,25 +62,23 @@ export const AtmospherePreviews = ({
 	]);
 	const resourceUids = useMemo(
 		() =>
-			items.flatMap((item) => [
-				...item.artwork.default.flatMap((uid) => {
-					const material = readArtworkMaterialFn({
-						materials: project.config.materials,
-						uid,
-					});
-					return material === undefined
-						? []
-						: [
-								material.artworkUid,
-								material.normal?.artworkUid,
-								material.roughness?.artworkUid,
-								material.metallic?.artworkUid,
-								material.specular?.artworkUid,
-								material.emissive?.artworkUid,
-								material.glow?.artworkUid,
-							].filter((artworkUid) => artworkUid !== undefined);
-				}),
-			]),
+			items.flatMap((item) => {
+				const material = readArtworkMaterialFn({
+					materials: project.config.materials,
+					uid: item.artwork.materialUid,
+				});
+				return material === undefined
+					? []
+					: [
+							material.artworkUid,
+							material.normal?.artworkUid,
+							material.roughness?.artworkUid,
+							material.metallic?.artworkUid,
+							material.specular?.artworkUid,
+							material.emissive?.artworkUid,
+							material.glow?.artworkUid,
+						].filter((artworkUid) => artworkUid !== undefined);
+			}),
 		[
 			items,
 			project.config.materials,

@@ -26,7 +26,7 @@ it("roundtrips a prepared catalog through canonical JSON without leaking mutable
 	const item = Object.values(serialized.items).find(({ uid }) => uid === "constructor");
 	if (item === undefined) throw new Error("Missing own serialized definition.");
 	item.title = "Modified transport consumer";
-	item.artwork.default.push("another-artwork");
+	item.artwork.materialUid = "another-material";
 	const placement = serialized.spaces?.[0]?.board[0];
 	if (placement === undefined) throw new Error("Missing nested template placement.");
 	placement.x = 1;

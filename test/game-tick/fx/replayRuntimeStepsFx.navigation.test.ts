@@ -20,9 +20,7 @@ const base = (uid: string) => ({
 	description: uid,
 	artwork: {
 		scale: 1,
-		default: [
-			`artwork:${uid}`,
-		],
+		materialUid: `artwork:${uid}`,
 	},
 });
 const line = (uid: string, runtimeMs: number, space: SpaceDestinationSchema.Type) => ({

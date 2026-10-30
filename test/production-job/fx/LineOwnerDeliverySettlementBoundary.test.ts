@@ -21,9 +21,7 @@ const baseItem = (id: string) => ({
 	progress: "default",
 	artwork: {
 		scale: 0.8,
-		default: [
-			`artwork:${id}`,
-		],
+		materialUid: `artwork:${id}`,
 	},
 });
 

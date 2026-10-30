@@ -32,15 +32,20 @@ vi.mock("~/tile-rendering/fx/createAtmosphereBloomFx", () => ({
 		}),
 }));
 
-it("keeps flat layers illuminated beside advanced layers and drops the surface path after Disable", async () => {
+it("keeps flat Items illuminated beside advanced Items and drops the surface path after Disable", async () => {
 	const base = createItemFn(1);
-	const overlay = createTestArtworkMaterial("overlay");
+	const advancedMaterial = createTestArtworkMaterial("advanced");
 	const receiverItem = {
 		...base,
-		compositeMaterial: {
-			...overlay,
+		id: "receiver:flat",
+	};
+	const advancedItem = {
+		...base,
+		id: "receiver:advanced",
+		material: {
+			...advancedMaterial,
 			definition: {
-				...overlay.definition,
+				...advancedMaterial.definition,
 				specular: {
 					factor: 1,
 				},
@@ -48,6 +53,7 @@ it("keeps flat layers illuminated beside advanced layers and drops the surface p
 		},
 	};
 	const receiver = createHarnessFn(receiverItem);
+	const advanced = createHarnessFn(advancedItem);
 	const lamp = createHarnessFn({
 		...base,
 		id: "lamp",
@@ -68,22 +74,26 @@ it("keeps flat layers illuminated beside advanced layers and drops the surface p
 		},
 	});
 	receiver.updateFn(receiverItem, 512);
+	advanced.updateFn(advancedItem, 512);
+	advanced.actor.container.y = 512;
 	lamp.updateFn(lamp.actor.item, 512);
 	lamp.actor.container.x = 512;
 	await vi.waitFor(() => {
 		expect(receiver.actor.currentVisual.textureState).toBe("ready");
+		expect(advanced.actor.currentVisual.textureState).toBe("ready");
 		expect(lamp.actor.currentVisual.textureState).toBe("ready");
 	});
 	const primaryUpdate = vi
 		.spyOn(receiver.actor.currentVisual.primaryLighting, "updateFx")
 		.mockReturnValue(Effect.void);
-	const overlayUpdate = vi
-		.spyOn(receiver.actor.currentVisual.compositeLighting, "updateFx")
+	const advancedUpdate = vi
+		.spyOn(advanced.actor.currentVisual.primaryLighting, "updateFx")
 		.mockReturnValue(Effect.void);
 	const stage = new Container();
-	stage.addChild(receiver.actor.container, lamp.actor.container);
+	stage.addChild(receiver.actor.container, advanced.actor.container, lamp.actor.container);
 	const store = Effect.runSync(createMainActorStoreFx());
 	Effect.runSync(store.setActorFx(receiver.actor));
+	Effect.runSync(store.setActorFx(advanced.actor));
 	Effect.runSync(store.setActorFx(lamp.actor));
 	let prepareFn: (() => void) | undefined;
 	const frames: DemandFrameLoop = {
@@ -155,29 +165,29 @@ it("keeps flat layers illuminated beside advanced layers and drops the surface p
 		prepareFn();
 		expect(primaryUpdate.mock.lastCall?.[0].surface).toBeUndefined();
 		expect(primaryUpdate.mock.lastCall?.[0].local.red).toBeGreaterThan(0);
-		expect(overlayUpdate.mock.lastCall?.[0].surface).toBeDefined();
+		expect(advancedUpdate.mock.lastCall?.[0].surface).toBeDefined();
 		expect(sourceUpdate).toHaveBeenCalledOnce();
 
 		const disabled = {
-			...receiverItem,
-			compositeMaterial: overlay,
+			...advancedItem,
+			material: advancedMaterial,
 		};
-		receiver.updateFn(disabled, 512);
-		await vi.waitFor(() => expect(receiver.actor.currentVisual.item).toBe(disabled));
+		advanced.updateFn(disabled, 512);
+		await vi.waitFor(() => expect(advanced.actor.currentVisual.item).toBe(disabled));
 		const disabledPrimary = vi
 			.spyOn(receiver.actor.currentVisual.primaryLighting, "updateFx")
 			.mockReturnValue(Effect.void);
-		const disabledOverlay = vi
-			.spyOn(receiver.actor.currentVisual.compositeLighting, "updateFx")
+		const disabledAdvanced = vi
+			.spyOn(advanced.actor.currentVisual.primaryLighting, "updateFx")
 			.mockReturnValue(Effect.void);
 		prepareFn();
 		expect(disabledPrimary.mock.lastCall?.[0].surface).toBeUndefined();
-		expect(disabledOverlay.mock.lastCall?.[0].surface).toBeUndefined();
-		expect(disabledOverlay.mock.lastCall?.[0].local.red).toBeGreaterThan(0);
+		expect(disabledAdvanced.mock.lastCall?.[0].surface).toBeUndefined();
+		expect(disabledAdvanced.mock.lastCall?.[0].local.red).toBeGreaterThan(0);
 		expect(sourceUpdate).toHaveBeenCalledOnce();
 
 		const enabled = {
-			...disabled,
+			...receiverItem,
 			material: {
 				...base.material,
 				definition: {
@@ -193,16 +203,17 @@ it("keeps flat layers illuminated beside advanced layers and drops the surface p
 		const enabledPrimary = vi
 			.spyOn(receiver.actor.currentVisual.primaryLighting, "updateFx")
 			.mockReturnValue(Effect.void);
-		const enabledOverlay = vi
-			.spyOn(receiver.actor.currentVisual.compositeLighting, "updateFx")
+		const flatAdvanced = vi
+			.spyOn(advanced.actor.currentVisual.primaryLighting, "updateFx")
 			.mockReturnValue(Effect.void);
 		prepareFn();
 		expect(enabledPrimary.mock.lastCall?.[0].surface).toBeDefined();
-		expect(enabledOverlay.mock.lastCall?.[0].surface).toBeUndefined();
-		expect(enabledOverlay.mock.lastCall?.[0].local.red).toBeGreaterThan(0);
+		expect(flatAdvanced.mock.lastCall?.[0].surface).toBeUndefined();
+		expect(flatAdvanced.mock.lastCall?.[0].local.red).toBeGreaterThan(0);
 	} finally {
 		Effect.runSync(lighting.closeFx);
 		Effect.runSync(destroyTileActorFx(receiver.actor));
+		Effect.runSync(destroyTileActorFx(advanced.actor));
 		Effect.runSync(destroyTileActorFx(lamp.actor));
 		Effect.runSync(sources.closeFx);
 		stage.destroy({

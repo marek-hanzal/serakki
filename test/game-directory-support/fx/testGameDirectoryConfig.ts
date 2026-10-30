@@ -79,9 +79,7 @@ export const testGameDirectoryConfig = GameConfigSchema.parse({
 			description: "Water",
 			artwork: {
 				scale: 0.8,
-				default: [
-					"asset-water",
-				],
+				materialUid: "asset-water",
 			},
 		},
 	},

@@ -84,9 +84,7 @@ const config = GameConfigSchema.parse({
 			description: "Owner",
 			artwork: {
 				scale: 1,
-				default: [
-					"owner-art",
-				],
+				materialUid: "owner-art",
 			},
 			lines: [
 				{

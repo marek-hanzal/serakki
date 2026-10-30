@@ -1567,36 +1567,6 @@
 			"minLength": 1,
 			"description": "A required non-empty configuration description."
 		},
-		"item.CompositionSchema": {
-			"anyOf": [
-				{
-					"type": "array",
-					"prefixItems": [
-						{
-							"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
-						}
-					],
-					"items": false,
-					"minItems": 1,
-					"maxItems": 1
-				},
-				{
-					"type": "array",
-					"prefixItems": [
-						{
-							"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
-						},
-						{
-							"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
-						}
-					],
-					"items": false,
-					"minItems": 2,
-					"maxItems": 2
-				}
-			],
-			"description": "A one- or two-layer Material composition in back-to-front order."
-		},
 		"ArtworkSchema": {
 			"type": "object",
 			"properties": {
@@ -1606,14 +1576,14 @@
 					"maximum": 1,
 					"description": "The artwork canvas scale within its full tile, from 0.25 through 1."
 				},
-				"default": {
-					"description": "The default one- or two-layer Material composition in back-to-front order.",
-					"$ref": "urn:serakki:schema:project#/$defs/item.CompositionSchema"
+				"materialUid": {
+					"description": "The Item's Material UID.",
+					"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
 				}
 			},
 			"required": [
 				"scale",
-				"default"
+				"materialUid"
 			],
 			"additionalProperties": false,
 			"description": "The visual artwork definition for a game item."

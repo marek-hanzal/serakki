@@ -53,7 +53,7 @@ const BoardGridCellContent = ({
 		>
 			<StudioItemThumbnail
 				className="absolute inset-[11%] size-[78%] border-0 bg-transparent data-[ui-ghost=true]:opacity-30"
-				materialUids={item.artwork.default}
+				materialUid={item.artwork.materialUid}
 				size="sm"
 			/>
 		</span>

@@ -147,9 +147,7 @@ const createSearchItem = (id: string, spent: boolean) =>
 		description: id,
 		artwork: {
 			scale: 0.8,
-			default: [
-				`artwork:${id}`,
-			],
+			materialUid: `artwork:${id}`,
 		},
 		...(spent
 			? {

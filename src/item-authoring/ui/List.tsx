@@ -121,7 +121,7 @@ export const List = ({
 				artwork={
 					<StudioItemThumbnail
 						className="aspect-square h-auto w-66 max-w-full rounded-none border-0 bg-transparent"
-						materialUids={item.artwork.default}
+						materialUid={item.artwork.materialUid}
 					/>
 				}
 			/>

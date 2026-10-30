@@ -54,9 +54,7 @@ const config = GameConfigSchema.parse({
 			description: "A outcome origin.",
 			artwork: {
 				scale: 0.8,
-				default: [
-					"artwork:source",
-				],
+				materialUid: "artwork:source",
 			},
 		},
 	},

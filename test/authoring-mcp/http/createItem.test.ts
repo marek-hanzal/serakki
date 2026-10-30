@@ -55,9 +55,7 @@ describe("Studio MCP item creation", () => {
 		const item = Array.from(committed!.config.itemById.values()).find(
 			({ title }) => title === "Committed",
 		);
-		expect(item?.artwork.default).toEqual([
-			"material-default",
-		]);
+		expect(item?.artwork.materialUid).toEqual("material-default");
 		expect(created.structuredContent).toEqual({
 			status: "success",
 			revision: committed!.revision,

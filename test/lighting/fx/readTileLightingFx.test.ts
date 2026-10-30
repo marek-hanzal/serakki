@@ -116,9 +116,7 @@ const config = GameConfigSchema.parse({
 			lines: [],
 			artwork: {
 				scale: 1,
-				default: [
-					"art",
-				],
+				materialUid: "art",
 			},
 			lighting: {
 				shadow: true,

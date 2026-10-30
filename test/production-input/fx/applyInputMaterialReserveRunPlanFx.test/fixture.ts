@@ -13,9 +13,7 @@ export const createReserveFixtureFn = (quantity = 3, population = quantity + 2) 
 		title: uid,
 		artwork: {
 			scale: 0.8,
-			default: [
-				"artwork",
-			],
+			materialUid: "artwork",
 		},
 		maxQueueSize: 1,
 	});

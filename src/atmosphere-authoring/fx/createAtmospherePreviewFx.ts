@@ -41,29 +41,21 @@ export namespace createAtmospherePreviewFx {
 
 const minimumItemSpan = 1.35;
 
-/** Fits the authored silhouette and both material halos without changing physical Board geometry. */
+/** Fits the authored silhouette and its material halos without changing physical Board geometry. */
 const readItemPreviewSpanFn = (items: createAtmospherePreviewFx.Frame["items"]) => {
 	let span = minimumItemSpan;
 	for (const item of items) {
 		if (item === undefined) continue;
-		const radius = Math.max(
-			item.material.definition.emissive?.bloom.radius ?? 0,
-			item.compositeMaterial?.definition.emissive?.bloom.radius ?? 0,
-		);
+		const radius = item.material.definition.emissive?.bloom.radius ?? 0;
 		span = Math.max(span, item.artworkScale * (1 + 2 * radius));
-		for (const material of [
-			item.material,
-			item.compositeMaterial,
-		]) {
-			const glow = material?.definition.glow;
-			if (glow === undefined || glow.intensity === 0) continue;
-			const spread = glow.bloom.intensity > 0 ? glow.bloom.radius : 0;
-			span = Math.max(
-				span,
-				item.artworkScale * (1 + 2 * spread) +
-					(2 * Math.max(Math.abs(glow.offset.x), Math.abs(glow.offset.y))) / 100,
-			);
-		}
+		const glow = item.material.definition.glow;
+		if (glow === undefined || glow.intensity === 0) continue;
+		const spread = glow.bloom.intensity > 0 ? glow.bloom.radius : 0;
+		span = Math.max(
+			span,
+			item.artworkScale * (1 + 2 * spread) +
+				(2 * Math.max(Math.abs(glow.offset.x), Math.abs(glow.offset.y))) / 100,
+		);
 	}
 	return span;
 };
@@ -302,7 +294,7 @@ export const createAtmospherePreviewFx = Effect.fn("createAtmospherePreviewFx")(
 							artwork.addChild(actor.container);
 							yield* store.setActorFx(actor);
 							const face = actor.currentVisual;
-							occlusionLayer.attach(face.primaryOcclusion, face.compositeOcclusion);
+							occlusionLayer.attach(face.primaryOcclusion);
 						}
 						environment = {
 							lighting: frame.lighting,

@@ -42,9 +42,7 @@ describe("main drag controller: preview", () => {
 				description: "Test definition.",
 				artwork: {
 					scale: 0.8,
-					default: [
-						"artwork:test",
-					],
+					materialUid: "artwork:test",
 				},
 				merge,
 			});

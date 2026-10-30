@@ -89,17 +89,12 @@ vi.mock("~/game-cheat/fx/readCheatItemCatalogFx", async () => {
 			Effect.succeed([
 				{
 					itemUid: "item:alpha",
-					sourceResourceUids: [
-						"alpha",
-					],
+					sourceResourceUid: "alpha",
 					title: "Alpha",
 				},
 				{
 					itemUid: "item:beta",
-					sourceResourceUids: [
-						"beta",
-						"beta-overlay",
-					],
+					sourceResourceUid: "beta",
 					title: "Beta",
 				},
 			]),

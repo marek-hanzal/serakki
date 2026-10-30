@@ -18,12 +18,7 @@ export const CheatItemSpotlight = (props: CheatItemSpotlightProps) => {
 			controller.items.map((item) => {
 				const title = translateItemFn(item.itemUid, "title", item.title);
 				return {
-					artwork: (
-						<ItemArtwork
-							compositeUrl={item.compositeUrl}
-							sourceUrl={item.sourceUrl}
-						/>
-					),
+					artwork: <ItemArtwork sourceUrl={item.sourceUrl} />,
 					itemUid: item.itemUid,
 					label: title,
 					secondary: item.itemUid,

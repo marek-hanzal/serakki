@@ -75,9 +75,7 @@ const config = GameConfigSchema.parse({
 			description: "Produces resources.",
 			artwork: {
 				scale: 0.8,
-				default: [
-					"artwork:producer",
-				],
+				materialUid: "artwork:producer",
 			},
 
 			maxQueueSize: 1,
@@ -104,9 +102,7 @@ const config = GameConfigSchema.parse({
 			description: "One resource.",
 			artwork: {
 				scale: 0.8,
-				default: [
-					"artwork:resource",
-				],
+				materialUid: "artwork:resource",
 			},
 		},
 	},

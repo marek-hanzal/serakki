@@ -24,12 +24,11 @@ Item `lighting` is independent of Artwork. Omission means a passive shadow caste
 
 ## Item Artwork
 
-Hint: Artwork, Material, Item State, Base and Overlay
+Hint: Artwork, Material, Item State, Scale
 
-An Item's `artwork.default` is its complete visual composition: one required base Material UID, optionally followed by one overlay Material UID, in back-to-front order. Each Material selects its base Artwork and optional surface maps. The Studio calls these **Base material** and **Overlay material**. When both are present, the renderer places the base toward the upper left and the overlay toward the lower right, with each occupying about three quarters of the artwork canvas. `artwork.scale` (0.25–1) scales the whole composition inside the tile; it does not change Board occupancy.
+An Item's `artwork.materialUid` selects exactly one Material. That Material owns its base Artwork and optional surface, emission and Glow maps. `artwork.scale` (0.25–1) scales the image canvas inside the tile without changing Board occupancy.
 
-
-Use this composition to express authored Item states without generating a new image with the overlay baked in every time. Several Item definitions can reuse one base Material and choose different overlay Materials with transparent Artwork—for example, an empty container and variants holding different contents. Each definition selects its own fixed composition; a Merge target replacement or a lifecycle outcome producing a different Item can change what the player sees. The engine does **not** choose a new overlay automatically as Units, Lifetime, or production progress changes. Generate separate artwork only when the silhouette or visual state cannot be expressed clearly by the available base-and-overlay composition, and inspect the combined preview before committing to it.
+Each Item definition selects a fixed Material. A Merge replacement or lifecycle outcome producing a different Item can change what the player sees. Units, Lifetime and production progress do not automatically select another Material. Create standalone Artwork for each distinct visual state and inspect its Material preview before assigning it.
 
 ## Spaces
 

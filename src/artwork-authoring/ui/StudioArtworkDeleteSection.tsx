@@ -89,7 +89,7 @@ const StudioArtworkDeleteBlockerLink = ({
 					dataUi="StudioArtworkDeleteBlocker"
 					leading={
 						<StudioItemThumbnail
-							materialUids={owner.artwork.default}
+							materialUid={owner.artwork.materialUid}
 							size="sm"
 						/>
 					}

@@ -50,10 +50,7 @@ it("preserves pending artwork and live action cursor feedback through actor upda
 		const releaseFn = visual.releaseTexturesFn;
 		vi.spyOn(visual, "releaseTexturesFn").mockImplementation(() => {
 			masksRetiredAtRelease.push(
-				visual.primaryShadow.destroyed &&
-					visual.compositeShadow.destroyed &&
-					visual.primaryOcclusion.destroyed &&
-					visual.compositeOcclusion.destroyed,
+				visual.primaryShadow.destroyed && visual.primaryOcclusion.destroyed,
 			);
 			releaseFn();
 		});
@@ -90,7 +87,6 @@ it("preserves pending artwork and live action cursor feedback through actor upda
 	completions[0]?.();
 	expect(outgoing.container.destroyed).toBe(true);
 	expect(outgoing.primaryShadow.destroyed).toBe(true);
-	expect(outgoing.compositeShadow.destroyed).toBe(true);
 	expect(outgoing.primaryShadow.parentRenderLayer).toBeNull();
 	expect(outgoing.primaryOcclusion.parentRenderLayer).toBeNull();
 	expect(masksRetiredAtRelease).toEqual([
@@ -153,7 +149,6 @@ it("preserves pending artwork and live action cursor feedback through actor upda
 		true,
 	]);
 	expect(incoming.primaryShadow.destroyed).toBe(true);
-	expect(incoming.compositeShadow.destroyed).toBe(true);
 	expect(incoming.primaryShadow.parentRenderLayer).toBeNull();
 	expect(Texture.WHITE.destroyed).toBe(false);
 });

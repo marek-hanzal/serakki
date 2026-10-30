@@ -87,7 +87,7 @@ const SpaceDeleteBlockerLink = ({
 			data-ui="SpaceDeleteBlocker"
 		>
 			<StudioItemThumbnail
-				materialUids={item.artwork.default}
+				materialUid={item.artwork.materialUid}
 				size="sm"
 			/>
 			<span className="min-w-0 flex-1">

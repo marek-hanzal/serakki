@@ -88,9 +88,7 @@ const config = GameConfigSchema.parse({
 			progress: "default",
 			artwork: {
 				scale: 0.8,
-				default: [
-					"artwork:producer",
-				],
+				materialUid: "artwork:producer",
 			},
 
 			maxQueueSize: 1,

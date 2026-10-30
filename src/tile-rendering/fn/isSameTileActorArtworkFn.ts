@@ -2,11 +2,7 @@ import type { TileActorVisual } from "~/tile-presentation/type/TileActorVisual";
 import { DefaultItemLighting } from "~/item-definition/constant/DefaultItemLighting";
 import type { ArtworkMaterial } from "~/artwork-material/type/ArtworkMaterial";
 
-const isSameMaterialFn = (
-	left: ArtworkMaterial | undefined,
-	right: ArtworkMaterial | undefined,
-) => {
-	if (left === undefined || right === undefined) return left === right;
+const isSameMaterialFn = (left: ArtworkMaterial, right: ArtworkMaterial) => {
 	// Definitions are immutable within the admitted Game snapshot; resource capabilities retain their exact version.
 	return (
 		left.definition === right.definition &&
@@ -30,5 +26,4 @@ export const isSameTileActorArtworkFn = (left: TileActorVisual, right: TileActor
 		(right.lighting?.occlusionColor ?? DefaultItemLighting.occlusionColor) &&
 	left.lighting?.source?.color === right.lighting?.source?.color &&
 	left.lighting?.source?.intensity === right.lighting?.source?.intensity &&
-	left.lighting?.source?.radius === right.lighting?.source?.radius &&
-	isSameMaterialFn(left.compositeMaterial, right.compositeMaterial);
+	left.lighting?.source?.radius === right.lighting?.source?.radius;

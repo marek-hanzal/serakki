@@ -7,7 +7,7 @@ interface ArtworkPreviewProps extends useArtworkPreviewController.Props {
 	readonly className?: string;
 }
 
-/** Shows the authored Artwork composition inside its full tile bounds. */
+/** Shows the authored Artwork inside its full tile bounds. */
 export const ArtworkPreview = ({ className, ...props }: ArtworkPreviewProps) => {
 	const { hostRef, failed } = useArtworkPreviewController(props);
 	return (

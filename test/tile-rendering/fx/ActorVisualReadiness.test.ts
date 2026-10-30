@@ -47,7 +47,6 @@ const palette = {
 } satisfies PixiScenePalette;
 
 const createItem = ({
-	compositeUrl,
 	emissive = false,
 	glow = false,
 	revision = "revision:old",
@@ -55,7 +54,6 @@ const createItem = ({
 	surface = false,
 	sourceUrl = "resource:old",
 }: {
-	readonly compositeUrl?: string;
 	readonly emissive?: boolean;
 	readonly glow?: boolean;
 	readonly revision?: string;
@@ -64,8 +62,6 @@ const createItem = ({
 	readonly sourceUrl?: string;
 } = {}) =>
 	({
-		compositeMaterial:
-			compositeUrl === undefined ? undefined : createTestArtworkMaterial(compositeUrl),
 		id: "runtime:spawn",
 		itemUid: "water",
 
@@ -527,7 +523,6 @@ describe("texture readiness", () => {
 		const { actor } = createActor({
 			glowLayer,
 			item: createItem({
-				compositeUrl: "resource:composite",
 				sourceUrl: "resource:primary",
 				emissive: true,
 				glow: true,
@@ -536,11 +531,9 @@ describe("texture readiness", () => {
 		});
 		const visual = actor.currentVisual;
 		const primary = new Texture();
-		const composite = new Texture();
 
 		await vi.waitFor(() => {
 			expect(resolves.has("resource:primary")).toBe(true);
-			expect(resolves.has("resource:composite")).toBe(true);
 			expect(resolves.has("emissive:resource:primary")).toBe(true);
 			expect(resolves.has("bloom:resource:primary")).toBe(true);
 			expect(resolves.has("glow:resource:primary")).toBe(true);
@@ -551,9 +544,7 @@ describe("texture readiness", () => {
 		await Promise.resolve();
 		expect(visual.textureState).toBe("loading");
 		expect(visual.primary.texture).toBe(Texture.EMPTY);
-		expect(visual.composite.texture).toBe(Texture.EMPTY);
 
-		resolves.get("resource:composite")?.(composite);
 		await Promise.resolve();
 		await Promise.resolve();
 		expect(visual.textureState).toBe("loading");
@@ -564,7 +555,6 @@ describe("texture readiness", () => {
 		expect(visual.textureState).toBe("loading");
 		expect(visual.primaryShadow.texture).toBe(Texture.EMPTY);
 		resolves.get("shadow:resource:primary")?.(Texture.WHITE);
-		resolves.get("shadow:resource:composite")?.(Texture.WHITE);
 		await Promise.resolve();
 		await Promise.resolve();
 		expect(visual.textureState).toBe("loading");
@@ -584,7 +574,6 @@ describe("texture readiness", () => {
 			expect(visual.textureState).toBe("ready");
 		});
 		expect(visual.primary.texture).toBe(primary);
-		expect(visual.composite.texture).toBe(composite);
 		expect(visual.primaryEmissive).toBe(Texture.WHITE);
 		expect(visual.primaryBloom).toBe(Texture.WHITE);
 		expect(visual.primaryGlowTexture).toBe(Texture.WHITE);
@@ -639,6 +628,5 @@ describe("texture readiness", () => {
 		expect(glowMesh.parentRenderLayer).toBeNull();
 		glowLayer.destroy();
 		primary.destroy();
-		composite.destroy();
 	});
 });

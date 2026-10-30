@@ -4,15 +4,8 @@ import type { ProductionDraft } from "~/production-authoring/type/ProductionDraf
 /** Local presentation values owned only by one mounted item form. */
 export type FormValues = Omit<
 	ItemSchema.Type,
-	"artwork" | "description" | "keywords" | "merge" | "lines" | "maxQueueSize" | "lifetime"
+	"description" | "keywords" | "merge" | "lines" | "maxQueueSize" | "lifetime"
 > & {
-	readonly artwork: {
-		readonly scale: number;
-		readonly default: [
-			string,
-			string,
-		];
-	};
 	readonly description: string;
 	readonly keywords: string;
 	readonly lines?: ProductionDraft.Line[];

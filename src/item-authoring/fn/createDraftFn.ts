@@ -24,9 +24,7 @@ export const createDraftFn = ({
 		progress: "default",
 		artwork: {
 			scale: 1,
-			default: [
-				material?.uid ?? "",
-			],
+			materialUid: material?.uid ?? "",
 		},
 		lines: [],
 		maxQueueSize: 1,

@@ -131,7 +131,6 @@ export const ItemInfo = ({
 					<ItemArtwork
 						className="size-full translate-y-3"
 						sourceUrl={detail.sourceUrl}
-						compositeUrl={detail.compositeUrl}
 					/>
 					{!stale && detail.interval !== undefined ? (
 						<ItemClockProgress

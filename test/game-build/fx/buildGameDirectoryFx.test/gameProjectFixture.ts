@@ -108,9 +108,7 @@ export const writeGameProjectFixtureFx = Effect.fn("writeGameProjectFixtureFx")(
 				description: "Water",
 				lines: [],
 				artwork: {
-					default: [
-						"item-water",
-					],
+					materialUid: "item-water",
 					scale: 0.65,
 				},
 			},

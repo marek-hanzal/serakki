@@ -116,9 +116,7 @@ export const studioTestConfig = GameConfigSchema.parse({
 			description: "Water",
 			artwork: {
 				scale: 0.8,
-				default: [
-					"item-water",
-				],
+				materialUid: "item-water",
 			},
 		},
 	},

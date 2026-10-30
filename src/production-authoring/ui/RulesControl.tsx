@@ -235,11 +235,7 @@ const RuleOption = ({
 				<StudioItemThumbnail
 					key={itemUid}
 					className="rounded-md"
-					materialUids={
-						project.config.itemById.get(itemUid)?.artwork.default ?? [
-							"",
-						]
-					}
+					materialUid={project.config.itemById.get(itemUid)?.artwork.materialUid ?? ""}
 					size="md"
 				/>
 			))}
@@ -290,11 +286,7 @@ const ConditionOption = ({
 			{itemUid.length === 0 ? null : (
 				<StudioItemThumbnail
 					className="rounded-md"
-					materialUids={
-						project.config.itemById.get(itemUid)?.artwork.default ?? [
-							"",
-						]
-					}
+					materialUid={project.config.itemById.get(itemUid)?.artwork.materialUid ?? ""}
 					size="md"
 				/>
 			)}

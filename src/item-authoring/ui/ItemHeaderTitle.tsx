@@ -3,10 +3,10 @@ import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
 
 /** Keeps the item identity and its complete artwork together in detail and form headers. */
 export const ItemHeaderTitle = ({
-	materialUids,
+	materialUid,
 	title,
 }: {
-	readonly materialUids: ItemSchema.Type["artwork"]["default"];
+	readonly materialUid: ItemSchema.Type["artwork"]["materialUid"];
 	readonly title: string;
 }) => (
 	<h1
@@ -15,7 +15,7 @@ export const ItemHeaderTitle = ({
 	>
 		<StudioItemThumbnail
 			className="size-10 rounded-none border-0 bg-transparent"
-			materialUids={materialUids}
+			materialUid={materialUid}
 		/>
 		<span className="shrink-0 text-subtle">·</span>
 		<span className="truncate">{title}</span>

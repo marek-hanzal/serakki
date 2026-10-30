@@ -68,9 +68,7 @@ const config = GameConfigSchema.parse({
 			description: "A living tree.",
 			artwork: {
 				scale: 0.8,
-				default: [
-					"artwork:tree",
-				],
+				materialUid: "artwork:tree",
 			},
 		},
 	},

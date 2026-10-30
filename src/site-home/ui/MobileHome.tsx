@@ -459,15 +459,8 @@ function MobileDiscoveryChain() {
 											className=" size-full"
 											loading="lazy"
 											sourceUrl={readWebsiteResourceUrlFn(
-												item.artwork.default[0],
+												item.artwork.artworkUid,
 											)}
-											compositeUrl={
-												item.artwork.default[1] === undefined
-													? undefined
-													: readWebsiteResourceUrlFn(
-															item.artwork.default[1],
-														)
-											}
 										/>
 									</div>
 									<h3 className="text-[16px] font-semibold mt-[12px] mx-0 mb-0">

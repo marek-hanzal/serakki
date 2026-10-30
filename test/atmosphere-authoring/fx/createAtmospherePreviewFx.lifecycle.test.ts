@@ -237,9 +237,7 @@ it("retires Board, Item and queued thumbnail previews before pending material ma
 				createArtworkPreviewFx(props).pipe(Scope.provide(scope)),
 			);
 			updateFx = runtime.updateFx({
-				materials: [
-					material,
-				],
+				material,
 				scale: 1,
 			});
 			closeFx = Scope.close(scope, Exit.void);

@@ -79,12 +79,7 @@ export default function LiveProductionDetail(props: useProductionDemoController.
 			<header className="flex items-center gap-5 border-b border-border-dark px-6 py-5">
 				{owner === undefined ? null : (
 					<ItemArtwork
-						sourceUrl={readWebsiteResourceUrlFn(owner.artwork.default[0])}
-						compositeUrl={
-							owner.artwork.default[1] === undefined
-								? undefined
-								: readWebsiteResourceUrlFn(owner.artwork.default[1])
-						}
+						sourceUrl={readWebsiteResourceUrlFn(owner.artwork.artworkUid)}
 						size="lg"
 					/>
 				)}

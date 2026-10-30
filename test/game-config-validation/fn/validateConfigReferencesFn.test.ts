@@ -49,7 +49,7 @@ const unitsInput = (itemUid: string) => ({
 });
 
 describe("completed config reference validation", () => {
-	it("reports an Item Material reference at its authored composition slot without treating it as Artwork", async () => {
+	it("reports an Item Material reference at its authored field without treating it as Artwork", async () => {
 		const result = await Effect.runPromise(
 			compileGameSourcesFx([
 				createRootSource({
@@ -70,8 +70,7 @@ describe("completed config reference validation", () => {
 					"items",
 					"water",
 					"artwork",
-					"default",
-					0,
+					"materialUid",
 				],
 			}),
 		);

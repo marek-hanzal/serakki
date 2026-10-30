@@ -23,9 +23,7 @@ export const definition = ItemSchema.parse({
 	maxQueueSize: 3,
 	artwork: {
 		scale: 1,
-		default: [
-			"art",
-		],
+		materialUid: "art",
 	},
 });
 export const board = {

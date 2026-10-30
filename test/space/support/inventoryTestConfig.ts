@@ -16,9 +16,7 @@ const itemFn = (uid: string) => ({
 	description: uid,
 	artwork: {
 		scale: 0.8,
-		default: [
-			`artwork:${uid}`,
-		],
+		materialUid: `artwork:${uid}`,
 	},
 	lines: [],
 	maxQueueSize: 1,

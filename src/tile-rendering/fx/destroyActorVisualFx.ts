@@ -13,9 +13,7 @@ export const destroyActorVisualFx = Effect.fn("destroyActorVisualFx")(function* 
 		visual,
 	}).pipe(
 		Effect.ensuring(visual.primaryLighting.closeFx),
-		Effect.ensuring(visual.compositeLighting.closeFx),
 		Effect.ensuring(visual.primaryGlow?.closeFx ?? Effect.void),
-		Effect.ensuring(visual.compositeGlow?.closeFx ?? Effect.void),
 		Effect.ensuring(
 			Effect.sync(() =>
 				visual.container.destroy({
@@ -25,7 +23,6 @@ export const destroyActorVisualFx = Effect.fn("destroyActorVisualFx")(function* 
 		),
 		// Detached mask handles must retire before their borrowed texture leases.
 		Effect.ensuring(Effect.sync(() => visual.primaryShadow.destroy())),
-		Effect.ensuring(Effect.sync(() => visual.compositeShadow.destroy())),
 		Effect.ensuring(Effect.sync(() => visual.releaseTexturesFn())),
 	);
 });

@@ -406,8 +406,8 @@ export const validateConfigReferencesFn = ({
 
 	for (const [itemUid, item] of config.itemById) {
 		const source = provenance.itemSourceById.get(itemUid);
-		item.artwork.default.forEach((materialUid, index) => {
-			if (materialUids.has(materialUid)) return;
+		const materialUid = item.artwork.materialUid;
+		if (!materialUids.has(materialUid)) {
 			diagnostics.push({
 				code: DiagnosticCodeEnumSchema.enum.ConfigMissingReference,
 				severity: DiagnosticSeverityEnumSchema.enum.Error,
@@ -415,15 +415,14 @@ export const validateConfigReferencesFn = ({
 					"items",
 					itemUid,
 					"artwork",
-					"default",
-					index,
+					"materialUid",
 				],
 				source,
 				message: `Item ${item.title} references missing Material ${materialUid}.`,
 				reference: DiagnosticRecordEntityEnumSchema.enum.Material,
 				referenceId: materialUid,
 			});
-		});
+		}
 		if (item.lifetime !== undefined) {
 			diagnostics.push(
 				...validateActionReferencesFn({

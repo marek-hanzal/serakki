@@ -45,7 +45,6 @@ export const ItemDetailDefault = ({ detail, disabled, stale, target }: ItemDetai
 			>
 				<ItemArtwork
 					sourceUrl={detail.sourceUrl}
-					compositeUrl={detail.compositeUrl}
 					className="size-10"
 				/>
 				<span className="min-w-0 truncate text-xl font-semibold text-foreground">

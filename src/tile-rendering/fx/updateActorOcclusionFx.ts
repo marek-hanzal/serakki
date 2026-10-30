@@ -20,25 +20,14 @@ export const updateActorOcclusionFx = Effect.fnUntraced(function* (actor: PixiTi
 			if (artwork === undefined || visual.container.destroyed) continue;
 			const applied = visual.occlusionPose;
 			if (visual.primaryOcclusion.alpha !== alpha) visual.primaryOcclusion.alpha = alpha;
-			if (visual.compositeOcclusion.alpha !== alpha) visual.compositeOcclusion.alpha = alpha;
 			if (applied?.artwork === artwork && applied.factor === factor) continue;
 			const spread = artwork.size * (0.02 + 0.04 * factor);
-			for (const [sprite, position] of [
-				[
-					visual.primaryOcclusion,
-					artwork.inset,
-				],
-				[
-					visual.compositeOcclusion,
-					artwork.secondaryInset,
-				],
-			] as const) {
-				sprite.position.set(
-					position - spread,
-					position - spread + visual.size * (0.0025 + 0.01 * factor),
-				);
-				sprite.width = sprite.height = artwork.size + spread * 2;
-			}
+			visual.primaryOcclusion.position.set(
+				artwork.inset - spread,
+				artwork.inset - spread + visual.size * (0.0025 + 0.01 * factor),
+			);
+			visual.primaryOcclusion.width = visual.primaryOcclusion.height =
+				artwork.size + spread * 2;
 			visual.occlusionPose = {
 				artwork,
 				factor,

@@ -111,7 +111,7 @@ export const Detail = ({
 					}
 					title={
 						<ItemHeaderTitle
-							materialUids={item.artwork.default}
+							materialUid={item.artwork.materialUid}
 							title={item.title || item.uid}
 						/>
 					}

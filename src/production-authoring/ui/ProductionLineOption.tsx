@@ -139,11 +139,7 @@ const ItemImages = ({
 					key={id}
 					className="rounded-md"
 					size="md"
-					materialUids={
-						items.get(id)?.artwork.default ?? [
-							"",
-						]
-					}
+					materialUid={items.get(id)?.artwork.materialUid ?? ""}
 				/>
 			))}
 		</span>

@@ -1,8 +1,6 @@
 import { MaterialSelector } from "~/material-authoring/ui/MaterialSelector";
 import { Markdown } from "~/ui/ui/Markdown";
 import { ArtworkTilePreview } from "~/item-authoring/ui/ArtworkTilePreview";
-import { Trash2 } from "lucide-react";
-import { StudioIconButton } from "~/studio-control/ui/StudioIconButton";
 
 import { StudioFormCard } from "~/studio-control/ui/StudioFormCard";
 import { StudioFormSectionDivider } from "~/studio-control/ui/StudioFormSectionDivider";
@@ -14,10 +12,7 @@ import type { FormValues } from "~/item-authoring/type/FormValues";
 
 const defaultArtwork: FormValues["artwork"] = {
 	scale: 1,
-	default: [
-		"",
-		"",
-	],
+	materialUid: "",
 };
 
 const ArtworkFields = StudioForm.withFieldGroup({
@@ -25,12 +20,12 @@ const ArtworkFields = StudioForm.withFieldGroup({
 	render: ({ group }) => {
 		return (
 			<>
-				<StudioFormSectionDivider title="Materials" />
+				<StudioFormSectionDivider title="Material" />
 				<div className="grid grid-cols-[minmax(0,1fr)_12rem] items-start gap-4">
-					<group.AppField name="default[0]">
+					<group.AppField name="materialUid">
 						{(field) => (
 							<MaterialSelector
-								label="Base material"
+								label="Material"
 								value={field.state.value}
 								error={readStudioFieldErrorFn(field.state.meta.errors)}
 								onBlurFn={field.handleBlur}
@@ -45,7 +40,7 @@ const ArtworkFields = StudioForm.withFieldGroup({
 								description={
 									<Markdown>
 										{
-											"Sizes the base image and overlay inside one Board tile.\n\n**1** uses the full image canvas; **0.5** uses half. It never changes occupied cells.\n"
+											"Sizes the image inside one Board tile.\n\n**1** uses the full image canvas; **0.5** uses half. It never changes occupied cells.\n"
 										}
 									</Markdown>
 								}
@@ -60,26 +55,6 @@ const ArtworkFields = StudioForm.withFieldGroup({
 							/>
 						)}
 					</group.AppField>
-				</div>
-				<div className="grid grid-cols-[minmax(0,1fr)_auto] items-end gap-2">
-					<group.AppField name="default[1]">
-						{(field) => (
-							<MaterialSelector
-								label="Overlay material"
-								optional
-								value={field.state.value}
-								error={readStudioFieldErrorFn(field.state.meta.errors)}
-								onBlurFn={field.handleBlur}
-								onChangeFn={field.handleChange}
-							/>
-						)}
-					</group.AppField>
-					<StudioIconButton
-						data-action="clear overlay material"
-						onClick={() => group.setFieldValue("default[1]", "")}
-					>
-						<Trash2 className="size-4" />
-					</StudioIconButton>
 				</div>
 			</>
 		);
@@ -119,16 +94,7 @@ export const ArtworkSection = () => {
 						>
 							<ArtworkTilePreview
 								className="aspect-square size-[min(72cqh,90cqw)] rounded-2xl border-2 border-accent"
-								materialUids={
-									artwork.default[1]
-										? [
-												artwork.default[0],
-												artwork.default[1],
-											]
-										: [
-												artwork.default[0],
-											]
-								}
+								materialUid={artwork.materialUid}
 								scale={artwork.scale}
 								lighting={lighting}
 							/>

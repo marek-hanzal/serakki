@@ -7,5 +7,4 @@ export interface TileActorVisual {
 	readonly lighting?: ItemLightingSchema.Type;
 	readonly artworkScale: number;
 	readonly material: ArtworkMaterial;
-	readonly compositeMaterial?: ArtworkMaterial;
 }

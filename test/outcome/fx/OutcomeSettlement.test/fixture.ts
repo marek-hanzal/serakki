@@ -57,9 +57,7 @@ const definitionFn = (id: string) => ({
 	title: id,
 	artwork: {
 		scale: 1,
-		default: [
-			id,
-		],
+		materialUid: id,
 	},
 	lines: [],
 });

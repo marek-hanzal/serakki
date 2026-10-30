@@ -59,13 +59,6 @@ export const createDragActor = (actorItem: TileActorItem): PixiTileActor => {
 			updateFx: () => Effect.void,
 			closeFx: Effect.void,
 		},
-		compositeLighting: {
-			updateFx: () => Effect.void,
-			closeFx: Effect.void,
-		},
-		composite: new Sprite(Texture.EMPTY),
-		compositeShadow: new Sprite(Texture.EMPTY),
-		compositeOcclusion: new Sprite(Texture.EMPTY),
 		container: new Container(),
 		item: actorItem,
 		primary: new Sprite(Texture.EMPTY),

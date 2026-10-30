@@ -19,9 +19,7 @@ const baseItem = ({ id }: { id: string }) => ({
 	description: id,
 	artwork: {
 		scale: 0.8,
-		default: [
-			`artwork:${id}`,
-		],
+		materialUid: `artwork:${id}`,
 	},
 });
 

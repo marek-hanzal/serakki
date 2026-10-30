@@ -7,10 +7,7 @@ import { ArtworkMaterialNotFoundError } from "~/artwork-material/error/ArtworkMa
 
 interface CheatItemCatalogEntry {
 	readonly itemUid: IdSchema.Type;
-	readonly sourceResourceUids: readonly [
-		IdSchema.Type,
-		IdSchema.Type?,
-	];
+	readonly sourceResourceUid: IdSchema.Type;
 	readonly title: string;
 }
 
@@ -19,41 +16,19 @@ export const readCheatItemCatalogFx = Effect.fn("readCheatItemCatalogFx")(functi
 	const config = yield* GameConfigFx;
 	const entries: CheatItemCatalogEntry[] = [];
 	for (const item of config.itemById.values()) {
-		const [baseUid, overlayUid] = item.artwork.default;
-		const base = readArtworkMaterialFn({
+		const material = readArtworkMaterialFn({
 			materials: config.materials,
-			uid: baseUid,
+			uid: item.artwork.materialUid,
 		});
-		if (base === undefined)
+		if (material === undefined)
 			return yield* Effect.fail(
 				new ArtworkMaterialNotFoundError({
-					materialUid: baseUid,
-				}),
-			);
-		const overlay =
-			overlayUid === undefined
-				? undefined
-				: readArtworkMaterialFn({
-						materials: config.materials,
-						uid: overlayUid,
-					});
-		if (overlayUid !== undefined && overlay === undefined)
-			return yield* Effect.fail(
-				new ArtworkMaterialNotFoundError({
-					materialUid: overlayUid,
+					materialUid: item.artwork.materialUid,
 				}),
 			);
 		entries.push({
 			itemUid: item.uid,
-			sourceResourceUids:
-				overlay === undefined
-					? [
-							base.artworkUid,
-						]
-					: [
-							base.artworkUid,
-							overlay.artworkUid,
-						],
+			sourceResourceUid: material.artworkUid,
 			title: item.title,
 		});
 	}

@@ -58,9 +58,7 @@ const config = GameConfigSchema.parse({
 			description: "An table origin.",
 			artwork: {
 				scale: 0.8,
-				default: [
-					"artwork:source",
-				],
+				materialUid: "artwork:source",
 			},
 		},
 	},

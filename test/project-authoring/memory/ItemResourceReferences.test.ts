@@ -39,14 +39,12 @@ it("rejects Item resource admission in both memory write paths without mutating 
 					progress: "default",
 					artwork: {
 						...water.artwork,
-						default: [
-							"water",
-						],
+						materialUid: "water",
 					},
 				},
 			}),
 		),
-	).rejects.toThrow("items.new-overlay.artwork.default.0");
+	).rejects.toThrow("items.new-overlay.artwork.materialUid");
 	await expect(
 		Effect.runPromise(
 			repository.upsertItemFx({
@@ -154,9 +152,7 @@ it("guards Material and map deletion and rejects Image maps without publishing a
 					water: {
 						...studioTestPayload.config.items.water,
 						artwork: {
-							default: [
-								material.uid,
-							],
+							materialUid: material.uid,
 							scale: 0.8,
 						},
 					},

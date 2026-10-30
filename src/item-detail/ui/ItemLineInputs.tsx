@@ -468,24 +468,13 @@ export const ItemLineInputs = ({
 					throw new ItemNotFoundError({
 						itemUid: input.itemUid,
 					});
-				const baseMaterial = readArtworkMaterialFn({
+				const material = readArtworkMaterialFn({
 					materials: game.config.materials,
-					uid: item.artwork.default[0],
+					uid: item.artwork.materialUid,
 				});
-				const overlayMaterial =
-					item.artwork.default[1] === undefined
-						? undefined
-						: readArtworkMaterialFn({
-								materials: game.config.materials,
-								uid: item.artwork.default[1],
-							});
-				if (baseMaterial === undefined)
+				if (material === undefined)
 					throw new ArtworkMaterialNotFoundError({
-						materialUid: item.artwork.default[0],
-					});
-				if (item.artwork.default[1] !== undefined && overlayMaterial === undefined)
-					throw new ArtworkMaterialNotFoundError({
-						materialUid: item.artwork.default[1],
+						materialUid: item.artwork.materialUid,
 					});
 
 				const total = input.quantity.max;
@@ -565,12 +554,7 @@ export const ItemLineInputs = ({
 							>
 								<ItemArtwork
 									className="size-[var(--ak-item-detail-line-input-size)] group-data-[ui-compact=true]/line-inputs:size-23 group-data-[ui-compact=true]/line-inputs:group-data-[ui-layout=strip]/line-inputs:size-22"
-									sourceUrl={game.getResourceUrlFn(baseMaterial.artworkUid)}
-									compositeUrl={
-										overlayMaterial === undefined
-											? undefined
-											: game.getResourceUrlFn(overlayMaterial.artworkUid)
-									}
+									sourceUrl={game.getResourceUrlFn(material.artworkUid)}
 								/>
 							</span>
 							{input.clock !== undefined ? (

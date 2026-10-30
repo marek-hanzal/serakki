@@ -20,28 +20,17 @@ export namespace ActorVisual {
 export interface ActorVisual {
 	readonly container: Container;
 	readonly primary: Sprite;
-	readonly composite: Sprite;
 	readonly primaryLighting: createArtworkLightingFx.Owner;
-	readonly compositeLighting: createArtworkLightingFx.Owner;
 	readonly primaryGlow?: createArtworkGlowFx.Owner;
-	readonly compositeGlow?: createArtworkGlowFx.Owner;
 	primaryNormal?: Texture;
-	compositeNormal?: Texture;
 	primarySurface?: Texture;
-	compositeSurface?: Texture;
 	primaryEmissive?: Texture;
-	compositeEmissive?: Texture;
 	primaryBloom?: Texture;
-	compositeBloom?: Texture;
 	primaryGlowTexture?: Texture;
-	compositeGlowTexture?: Texture;
 	primaryGlowBloom?: Texture;
-	compositeGlowBloom?: Texture;
 	/** Detached mask handles share this face's texture leases; the light renderer only borrows them. */
 	readonly primaryShadow: Sprite;
-	readonly compositeShadow: Sprite;
 	readonly primaryOcclusion: Sprite;
-	readonly compositeOcclusion: Sprite;
 	readonly badge: Text;
 	readonly badgeBackground: Graphics;
 	readonly readyListeners: Set<ActorVisual.ReadyListener>;
@@ -53,7 +42,6 @@ export interface ActorVisual {
 	artworkLayout?: {
 		readonly inset: number;
 		readonly size: number;
-		readonly secondaryInset: number;
 	};
 	occlusionPose?: {
 		readonly artwork: NonNullable<ActorVisual["artworkLayout"]>;

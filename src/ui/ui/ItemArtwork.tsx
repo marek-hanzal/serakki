@@ -17,7 +17,6 @@ const artworkSizeClassName = {
 export namespace ItemArtwork {
 	export interface Props {
 		readonly className?: string;
-		readonly compositeUrl?: MediaUrl;
 		readonly dataUi?: string;
 		readonly imageClassName?: string;
 		readonly onImageErrorFn?: () => void;
@@ -29,10 +28,9 @@ export namespace ItemArtwork {
 	}
 }
 
-/** Renders the canonical single or top-left-to-bottom-right composite item artwork. */
+/** Renders the Item image within its tile canvas. */
 export const ItemArtwork = ({
 	className = "",
-	compositeUrl,
 	dataUi,
 	imageClassName = "",
 	onImageErrorFn,
@@ -41,42 +39,20 @@ export const ItemArtwork = ({
 	loading,
 	colorFraction,
 }: ItemArtwork.Props) => {
-	const layered = compositeUrl !== undefined;
 	const depleted = 1 - Math.max(0, Math.min(1, colorFraction ?? 1));
 	const boundary = match(depleted)
 		.with(0, () => -8)
 		.with(1, () => 108)
 		.otherwise((fraction) => fraction * 100);
-	const sharedImageClassName = "absolute object-contain";
 	const artwork = (
-		<>
-			<MediaImage
-				className={twMerge(
-					sharedImageClassName,
-					layered ? "top-0 left-0 size-3/4" : "inset-0 size-full",
-					imageClassName,
-				)}
-				src={sourceUrl}
-				loading={loading}
-				alt=""
-				draggable={false}
-				onFailureFn={onImageErrorFn}
-			/>
-			{compositeUrl === undefined ? null : (
-				<MediaImage
-					className={twMerge(
-						sharedImageClassName,
-						"right-0 bottom-0 z-10 size-3/4",
-						imageClassName,
-					)}
-					src={compositeUrl}
-					loading={loading}
-					alt=""
-					draggable={false}
-					onFailureFn={onImageErrorFn}
-				/>
-			)}
-		</>
+		<MediaImage
+			className={twMerge("absolute inset-0 size-full object-contain", imageClassName)}
+			src={sourceUrl}
+			loading={loading}
+			alt=""
+			draggable={false}
+			onFailureFn={onImageErrorFn}
+		/>
 	);
 	return (
 		<span
@@ -95,7 +71,7 @@ export const ItemArtwork = ({
 						strict
 					>
 						{/* Complementary masks add premultiplied color and alpha without doubling translucent pixels.
-                        Shadow belongs to the artwork composition, outside both masks and inside any caller frame. */}
+                        Shadow belongs to the Artwork, outside both masks and inside any caller frame. */}
 						<m.span
 							className="absolute inset-0 grayscale"
 							initial={false}

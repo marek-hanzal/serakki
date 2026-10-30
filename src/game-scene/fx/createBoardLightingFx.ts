@@ -221,8 +221,7 @@ export const createBoardLightingFx = Effect.fn("createBoardLightingFx")(function
 				const scale = Math.hypot(physical.a, physical.b);
 				let index = 0;
 				for (const visual of actor.visuals) {
-					visual.primaryOcclusion.renderable = visual.compositeOcclusion.renderable =
-						graphics.shadows;
+					visual.primaryOcclusion.renderable = graphics.shadows;
 					index += 1;
 					if (visual.textureState !== "ready" || !visual.container.visible) continue;
 					// Lifecycle and face replacement are physical; assistance/drop dimming is cosmetic.
@@ -259,41 +258,27 @@ export const createBoardLightingFx = Effect.fn("createBoardLightingFx")(function
 						visual.item.lighting?.shadow === false
 					)
 						continue;
-					for (const [sprite, mask] of [
-						[
-							visual.primary,
-							visual.primaryShadow,
-						],
-						[
-							visual.composite,
-							visual.compositeShadow,
-						],
-					] as const) {
-						if (
-							mask === visual.compositeShadow &&
-							visual.item.compositeMaterial === undefined
-						)
-							continue;
-						physical.apply(
-							{
-								x: sprite.x + sprite.width / 2,
-								y: sprite.y + sprite.height / 2,
-							},
-							point,
-						);
-						casters.push({
-							key: mask,
-							ownerId: actor.instanceId,
-							x,
-							y,
-							imageX: point.x / layout.cellSize,
-							imageY: point.y / layout.cellSize,
-							alpha: actor.container.alpha * visual.container.alpha * sprite.alpha,
-							size: sprite.width * scale,
-							primary: mask.texture,
-							offset: visual.item.lighting?.shadowOffset,
-						});
-					}
+					const sprite = visual.primary;
+					const mask = visual.primaryShadow;
+					physical.apply(
+						{
+							x: sprite.x + sprite.width / 2,
+							y: sprite.y + sprite.height / 2,
+						},
+						point,
+					);
+					casters.push({
+						key: mask,
+						ownerId: actor.instanceId,
+						x,
+						y,
+						imageX: point.x / layout.cellSize,
+						imageY: point.y / layout.cellSize,
+						alpha: actor.container.alpha * visual.container.alpha * sprite.alpha,
+						size: sprite.width * scale,
+						primary: mask.texture,
+						offset: visual.item.lighting?.shadowOffset,
+					});
 				}
 			}
 			return {
@@ -313,13 +298,8 @@ export const createBoardLightingFx = Effect.fn("createBoardLightingFx")(function
 				: undefined;
 			const artworkSources =
 				surfaceLighting !== undefined &&
-				faces.some(
-					({ visual }) =>
-						usesMaterialSurfaceFn(visual.item.material.definition, surfaceSettings) ||
-						usesMaterialSurfaceFn(
-							visual.item.compositeMaterial?.definition,
-							surfaceSettings,
-						),
+				faces.some(({ visual }) =>
+					usesMaterialSurfaceFn(visual.item.material.definition, surfaceSettings),
 				)
 					? runSyncFn(surfaceLighting.sources.updateFx(sources))
 					: undefined;
@@ -334,41 +314,10 @@ export const createBoardLightingFx = Effect.fn("createBoardLightingFx")(function
 					blue: 0,
 				};
 				let saturation = illumination.saturation;
-				const layers = [
-					{
-						sprite: visual.primary,
-						normal: visual.primaryNormal,
-						packed: visual.primarySurface,
-						emissive: visual.primaryEmissive,
-						bloom: visual.primaryBloom,
-						owner: visual.primaryLighting,
-						glowOwner: visual.primaryGlow,
-						glowTexture: visual.primaryGlowTexture,
-						glowBloom: visual.primaryGlowBloom,
-						definition: visual.item.material.definition,
-					},
-					{
-						sprite: visual.composite,
-						normal: visual.compositeNormal,
-						packed: visual.compositeSurface,
-						emissive: visual.compositeEmissive,
-						bloom: visual.compositeBloom,
-						owner: visual.compositeLighting,
-						glowOwner: visual.compositeGlow,
-						glowTexture: visual.compositeGlowTexture,
-						glowBloom: visual.compositeGlowBloom,
-						definition: visual.item.compositeMaterial?.definition,
-					},
-				];
-				// Flat and advanced layers can share one Item. Sample ordinary illumination once
-				// whenever either layer needs it; the surface shader owns its own per-pixel light.
+				const definition = visual.item.material.definition;
 				const needsFlatLighting =
 					artworkSources === undefined ||
-					layers.some(
-						({ definition }) =>
-							definition !== undefined &&
-							!usesMaterialSurfaceFn(definition, surfaceSettings),
-					);
+					!usesMaterialSurfaceFn(definition, surfaceSettings);
 				if (needsFlatLighting) {
 					const lighting = readPointLightingFn({
 						x,
@@ -396,88 +345,83 @@ export const createBoardLightingFx = Effect.fn("createBoardLightingFx")(function
 					saturation,
 					maxBrightness: illumination.maxBrightness,
 				};
-				for (const {
-					sprite,
-					normal,
-					packed,
-					emissive,
-					bloom,
-					owner,
-					glowOwner,
-					glowTexture,
-					glowBloom,
-					definition,
-				} of layers) {
-					if (definition === undefined) continue;
-					runSyncFn(
-						glowOwner?.updateFx({
-							glow: definition.glow,
-							texture: glowTexture,
-							bloom: glowBloom,
-							size: visual.size,
-							maxBrightness: illumination.maxBrightness,
-						}) ?? Effect.void,
-					);
-					if (
-						artworkSources === undefined ||
-						surfaceSettings === undefined ||
-						!usesMaterialSurfaceFn(definition, surfaceSettings)
-					) {
-						runSyncFn(
-							owner.updateFx({
-								...input,
-								material: definition,
-								emissive,
-								bloom,
-							}),
-						);
-						continue;
-					}
-					sprite.getGlobalTransform(materialPose, false).prepend(inverseCamera);
-					const { width, height } = sprite.texture.orig;
-					const axisX: [
-						number,
-						number,
-					] = [
-						(materialPose.a * width) / layout.cellSize,
-						(materialPose.b * width) / layout.cellSize,
-					];
-					const axisY: [
-						number,
-						number,
-					] = [
-						(materialPose.c * height) / layout.cellSize,
-						(materialPose.d * height) / layout.cellSize,
-					];
+				const sprite = visual.primary;
+				const normal = visual.primaryNormal;
+				const packed = visual.primarySurface;
+				const emissive = visual.primaryEmissive;
+				const bloom = visual.primaryBloom;
+				const owner = visual.primaryLighting;
+				const glowOwner = visual.primaryGlow;
+				const glowTexture = visual.primaryGlowTexture;
+				const glowBloom = visual.primaryGlowBloom;
+				runSyncFn(
+					glowOwner?.updateFx({
+						glow: definition.glow,
+						texture: glowTexture,
+						bloom: glowBloom,
+						size: visual.size,
+						maxBrightness: illumination.maxBrightness,
+					}) ?? Effect.void,
+				);
+				if (
+					artworkSources === undefined ||
+					surfaceSettings === undefined ||
+					!usesMaterialSurfaceFn(definition, surfaceSettings)
+				) {
 					runSyncFn(
 						owner.updateFx({
 							...input,
 							material: definition,
 							emissive,
 							bloom,
-							surface: {
-								normal: normal ?? Texture.EMPTY,
-								surface: packed ?? Texture.WHITE,
-								lights: artworkSources,
-								settings: surfaceSettings,
-								material: definition,
-								emissive,
-								ambientSaturation: illumination.saturation,
-								owner: artworkSources.owners.get(ownerId) ?? -1,
-								origin: [
-									materialPose.tx / layout.cellSize -
-										sprite.anchor.x * axisX[0] -
-										sprite.anchor.y * axisY[0],
-									materialPose.ty / layout.cellSize -
-										sprite.anchor.x * axisX[1] -
-										sprite.anchor.y * axisY[1],
-								],
-								axisX,
-								axisY,
-							},
 						}),
 					);
+					continue;
 				}
+				sprite.getGlobalTransform(materialPose, false).prepend(inverseCamera);
+				const { width, height } = sprite.texture.orig;
+				const axisX: [
+					number,
+					number,
+				] = [
+					(materialPose.a * width) / layout.cellSize,
+					(materialPose.b * width) / layout.cellSize,
+				];
+				const axisY: [
+					number,
+					number,
+				] = [
+					(materialPose.c * height) / layout.cellSize,
+					(materialPose.d * height) / layout.cellSize,
+				];
+				runSyncFn(
+					owner.updateFx({
+						...input,
+						material: definition,
+						emissive,
+						bloom,
+						surface: {
+							normal: normal ?? Texture.EMPTY,
+							surface: packed ?? Texture.WHITE,
+							lights: artworkSources,
+							settings: surfaceSettings,
+							material: definition,
+							emissive,
+							ambientSaturation: illumination.saturation,
+							owner: artworkSources.owners.get(ownerId) ?? -1,
+							origin: [
+								materialPose.tx / layout.cellSize -
+									sprite.anchor.x * axisX[0] -
+									sprite.anchor.y * axisY[0],
+								materialPose.ty / layout.cellSize -
+									sprite.anchor.x * axisX[1] -
+									sprite.anchor.y * axisY[1],
+							],
+							axisX,
+							axisY,
+						},
+					}),
+				);
 			}
 			runSyncFn(
 				field.updateFx({

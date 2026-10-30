@@ -8,7 +8,7 @@ import type { MediaUrl } from "~/resource-delivery/type/MediaUrl";
 
 export namespace useStudioItemThumbnailController {
 	export interface Props {
-		readonly materialUids: ItemSchema.Type["artwork"]["default"];
+		readonly materialUid: ItemSchema.Type["artwork"]["materialUid"];
 	}
 	export type Output =
 		| {
@@ -16,44 +16,30 @@ export namespace useStudioItemThumbnailController {
 		  }
 		| {
 				readonly status: "ready";
-				readonly backgroundUrl: MediaUrl;
-				readonly foregroundUrl: MediaUrl | undefined;
+				readonly sourceUrl: MediaUrl;
 				readonly onImageErrorFn: () => void;
 		  };
 }
 
-/** Remembers only failed composition identity; URL leases and load retirement stay with their existing owners. */
+/** Remembers only failed image identity; URL leases and load retirement stay with their existing owners. */
 export const useStudioItemThumbnailController = ({
-	materialUids,
+	materialUid,
 }: useStudioItemThumbnailController.Props): useStudioItemThumbnailController.Output => {
 	const { config } = useStudioProject();
-	const backgroundMaterial = readArtworkMaterialFn({
+	const material = readArtworkMaterialFn({
 		materials: config.materials,
-		uid: materialUids[0],
+		uid: materialUid,
 	});
-	const foregroundMaterial =
-		materialUids[1] === undefined
-			? undefined
-			: readArtworkMaterialFn({
-					materials: config.materials,
-					uid: materialUids[1],
-				});
-	const backgroundUrl = useResourceUrl(backgroundMaterial?.artworkUid);
-	const foregroundUrl = useResourceUrl(foregroundMaterial?.artworkUid);
+	const sourceUrl = useResourceUrl(material?.artworkUid);
 	const [failedImageKey, setFailedImageKeyFn] = useState<string>();
-	const imageKey = JSON.stringify([
-		backgroundUrl === undefined ? undefined : readMediaUrlKeyFn(backgroundUrl),
-		foregroundUrl === undefined ? undefined : readMediaUrlKeyFn(foregroundUrl),
-	]);
-	const missingForeground = materialUids[1] !== undefined && foregroundUrl === undefined;
-	if (backgroundUrl === undefined || missingForeground || failedImageKey === imageKey)
+	const imageKey = sourceUrl === undefined ? undefined : readMediaUrlKeyFn(sourceUrl);
+	if (sourceUrl === undefined || failedImageKey === imageKey)
 		return {
 			status: "fallback",
 		};
 	return {
 		status: "ready",
-		backgroundUrl,
-		foregroundUrl,
+		sourceUrl,
 		onImageErrorFn: () => setFailedImageKeyFn(imageKey),
 	};
 };

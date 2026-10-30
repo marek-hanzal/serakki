@@ -9,17 +9,7 @@ import { websiteDiscoverySlots } from "~/site-playground/constant/websiteDiscove
 const itemPreviewSchema = z.strictObject({
 	description: DescriptionSchema.optional(),
 	artwork: z.strictObject({
-		default: z
-			.union([
-				z.tuple([
-					IdSchema,
-				]),
-				z.tuple([
-					IdSchema,
-					IdSchema,
-				]),
-			])
-			.describe("Resolved Artwork resource UIDs in back-to-front order."),
+		artworkUid: IdSchema.describe("Resolved Artwork resource UID."),
 		scale: ArtworkSchema.shape.scale,
 	}),
 });

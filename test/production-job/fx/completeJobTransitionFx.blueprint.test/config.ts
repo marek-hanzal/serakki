@@ -19,9 +19,7 @@ const simpleItem = ({ id }: { id: string }) =>
 		progress: "default",
 		artwork: {
 			scale: 0.8,
-			default: [
-				`artwork:${id}`,
-			],
+			materialUid: `artwork:${id}`,
 		},
 	});
 
@@ -48,9 +46,7 @@ const blueprintItem = ({
 		progress: "default",
 		artwork: {
 			scale: 0.8,
-			default: [
-				`artwork:${id}`,
-			],
+			materialUid: `artwork:${id}`,
 		},
 
 		lines: [

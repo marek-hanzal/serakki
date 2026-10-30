@@ -54,9 +54,7 @@ export const configInput = {
 			description: "Water",
 			artwork: {
 				scale: 0.8,
-				default: [
-					"artwork:water",
-				],
+				materialUid: "artwork:water",
 			},
 		},
 		stone: {
@@ -70,9 +68,7 @@ export const configInput = {
 			description: "Stone",
 			artwork: {
 				scale: 0.8,
-				default: [
-					"artwork:stone",
-				],
+				materialUid: "artwork:stone",
 			},
 		},
 	},

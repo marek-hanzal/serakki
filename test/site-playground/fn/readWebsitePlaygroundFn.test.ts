@@ -7,7 +7,7 @@ import { SerakkiAppVersion } from "~shared/SerakkiAppMetadata";
 import { createTestMaterial } from "~test/artwork-material/support/createTestMaterial";
 import { studioTestConfig } from "~test/project-authoring/support/studioTestPayload";
 
-it("publishes resolved Artwork layers for discovery and production without leaking Material UIDs", () => {
+it("publishes resolved Artwork for discovery and production without leaking Material UIDs", () => {
 	const pack = GamePackSchema.parse({
 		projectId: studioTestConfig.meta.id,
 		version: "1.0",
@@ -17,7 +17,6 @@ it("publishes resolved Artwork layers for discovery and production without leaki
 			...studioTestConfig,
 			materials: [
 				createTestMaterial("surface:base", "art:base"),
-				createTestMaterial("surface:overlay", "art:overlay"),
 			],
 			items: {
 				line: {
@@ -26,10 +25,7 @@ it("publishes resolved Artwork layers for discovery and production without leaki
 					progress: "default",
 					title: "discovery-01",
 					artwork: {
-						default: [
-							"surface:base",
-							"surface:overlay",
-						],
+						materialUid: "surface:base",
 						scale: 0.7,
 					},
 					lines: [
@@ -62,7 +58,6 @@ it("publishes resolved Artwork layers for discovery and production without leaki
 		},
 		resources: [
 			"art:base",
-			"art:overlay",
 		].map((uid) => ({
 			uid,
 			title: uid,
@@ -86,10 +81,7 @@ it("publishes resolved Artwork layers for discovery and production without leaki
 	};
 	const projection = WebsitePlaygroundSchema.parse(readWebsitePlaygroundFn(props));
 	const expected = {
-		default: [
-			"art:base",
-			"art:overlay",
-		],
+		artworkUid: "art:base",
 		scale: 0.7,
 	};
 	expect(projection.discoveries["discovery-01"]?.artwork).toEqual(expected);
@@ -100,9 +92,7 @@ it("publishes resolved Artwork layers for discovery and production without leaki
 			...pack,
 			config: {
 				...pack.config,
-				materials: [
-					createTestMaterial("surface:base", "surface:overlay"),
-				],
+				materials: [],
 			},
 		},
 	});

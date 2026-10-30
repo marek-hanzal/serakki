@@ -23,9 +23,7 @@ const itemFn = (uid: string, fields: Partial<ItemSchema.Type>) =>
 		title: uid,
 		artwork: {
 			scale: 0.8,
-			default: [
-				`art:${uid}`,
-			],
+			materialUid: `art:${uid}`,
 		},
 		...fields,
 	});

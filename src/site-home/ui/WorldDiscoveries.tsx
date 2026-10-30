@@ -53,15 +53,8 @@ export function WorldDiscoveries() {
 												className=" size-full"
 												loading="lazy"
 												sourceUrl={readWebsiteResourceUrlFn(
-													item.artwork.default[0],
+													item.artwork.artworkUid,
 												)}
-												compositeUrl={
-													item.artwork.default[1] === undefined
-														? undefined
-														: readWebsiteResourceUrlFn(
-																item.artwork.default[1],
-															)
-												}
 											/>
 										</div>
 									</div>

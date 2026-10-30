@@ -29,7 +29,6 @@ const errorMessageFn = (error: unknown) =>
 
 export namespace useCheatItemSpotlightController {
 	export interface Item {
-		readonly compositeUrl?: MediaUrl;
 		readonly itemUid: string;
 		readonly sourceUrl: MediaUrl;
 		readonly title: string;
@@ -72,14 +71,9 @@ export const useCheatItemSpotlightController = ({
 	const items = useMemo(() => {
 		const exit = game.readFn(readCheatItemCatalogFx());
 		if (Exit.isFailure(exit)) throw exit.cause;
-		return exit.value.map(({ itemUid, sourceResourceUids, title }) => ({
-			...(sourceResourceUids[1] === undefined
-				? {}
-				: {
-						compositeUrl: game.getResourceUrlFn(sourceResourceUids[1]),
-					}),
+		return exit.value.map(({ itemUid, sourceResourceUid, title }) => ({
 			itemUid,
-			sourceUrl: game.getResourceUrlFn(sourceResourceUids[0]),
+			sourceUrl: game.getResourceUrlFn(sourceResourceUid),
 			title,
 		}));
 	}, [

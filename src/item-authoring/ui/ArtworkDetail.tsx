@@ -4,7 +4,7 @@ import { DetailFact } from "~/item-authoring/ui/DetailFact";
 import { ArtworkTilePreview } from "~/item-authoring/ui/ArtworkTilePreview";
 import { readDataUiFn } from "~/ui/fn/readDataUiFn";
 
-/** Presents material layers in authored composition order. */
+/** Presents the assigned Material and tile scale. */
 export const ArtworkDetail = ({
 	item,
 	layout = "summary",
@@ -27,7 +27,7 @@ export const ArtworkDetail = ({
 		>
 			<ArtworkTilePreview
 				className="group-data-[ui-layout=detail]/artwork:aspect-square group-data-[ui-layout=detail]/artwork:size-auto group-data-[ui-layout=detail]/artwork:w-full group-data-[ui-layout=detail]/artwork:rounded-2xl group-data-[ui-layout=detail]/artwork:border-2 group-data-[ui-layout=detail]/artwork:border-accent"
-				materialUids={item.artwork.default}
+				materialUid={item.artwork.materialUid}
 				scale={item.artwork.scale}
 				lighting={item.lighting}
 			/>
@@ -37,18 +37,15 @@ export const ArtworkDetail = ({
 			data-ui="StudioArtworkFacts"
 		>
 			<div className="grid min-w-0 content-start gap-4">
-				{item.artwork.default.map((materialUid, index) => (
-					<DetailFact
-						key={materialUid}
-						label={index === 0 ? "Base material" : "Overlay material"}
-						value={
-							<MaterialDetailReference
-								className="font-mono text-sm"
-								materialUid={materialUid}
-							/>
-						}
-					/>
-				))}
+				<DetailFact
+					label="Material"
+					value={
+						<MaterialDetailReference
+							className="font-mono text-sm"
+							materialUid={item.artwork.materialUid}
+						/>
+					}
+				/>
 			</div>
 			<div className="grid min-w-0 content-start gap-4">
 				<DetailFact

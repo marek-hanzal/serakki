@@ -14,9 +14,7 @@ export const itemFn = (uid: string, fields: Record<string, unknown> = {}) => ({
 	title: uid,
 	artwork: {
 		scale: 0.8,
-		default: [
-			"art",
-		],
+		materialUid: "art",
 	},
 	...fields,
 });

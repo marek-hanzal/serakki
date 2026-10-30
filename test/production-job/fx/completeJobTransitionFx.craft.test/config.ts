@@ -61,9 +61,7 @@ const craftItem = ({
 
 		artwork: {
 			scale: 0.8,
-			default: [
-				`artwork:${id}`,
-			],
+			materialUid: `artwork:${id}`,
 		},
 		units: {
 			amount: 1,
@@ -133,9 +131,7 @@ const simpleItem = (id: string) =>
 
 		artwork: {
 			scale: 0.8,
-			default: [
-				`artwork:${id}`,
-			],
+			materialUid: `artwork:${id}`,
 		},
 		description: id,
 		ui: "simple",

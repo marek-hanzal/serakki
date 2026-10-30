@@ -241,10 +241,7 @@ it("retains every authored resource identity and field path without inventing op
 				music: "detail-track",
 				artwork: {
 					...studioTestConfig.items.water.artwork,
-					default: [
-						"surface:base",
-						"surface:overlay",
-					],
+					materialUid: "surface:base",
 				},
 				lines: [
 					{

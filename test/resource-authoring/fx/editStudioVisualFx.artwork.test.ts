@@ -227,7 +227,7 @@ describe("Resource Authoring editStudioVisualFx: artwork", () => {
 		).rejects.toThrow("changed from revision 2 to 3");
 		expect(replaceResourceFx).not.toHaveBeenCalled();
 		expect(registry.get(projectAtom)?.revision).toBe(project.revision);
-		expect(registry.get(projectAtom)?.config.itemById.get("water")?.artwork.default[0]).toBe(
+		expect(registry.get(projectAtom)?.config.itemById.get("water")?.artwork.materialUid).toBe(
 			"item-water",
 		);
 	});

@@ -135,9 +135,10 @@ export const StudioMaterials = createClientOnlyFn(() => {
 	const search = query.trim().toLocaleLowerCase();
 	const itemCounts = useMemo(() => {
 		const counts = new Map<string, number>();
-		for (const item of project.config.itemById.values())
-			for (const uid of new Set(item.artwork.default))
-				counts.set(uid, (counts.get(uid) ?? 0) + 1);
+		for (const item of project.config.itemById.values()) {
+			const uid = item.artwork.materialUid;
+			counts.set(uid, (counts.get(uid) ?? 0) + 1);
+		}
 		return counts;
 	}, [
 		project.config.itemById,

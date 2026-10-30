@@ -7,21 +7,17 @@ import { readCheatItemCatalogFx } from "~/game-cheat/fx/readCheatItemCatalogFx";
 import { createTestMaterial } from "~test/artwork-material/support/createTestMaterial";
 import { studioTestConfig } from "~test/project-authoring/support/studioTestPayload";
 
-it("resolves both catalog preview layers through Material identities and rejects a missing overlay", () => {
+it("resolves catalog preview Artwork through Material identity and rejects a missing Material", () => {
 	const config = GameConfigSchema.parse({
 		...studioTestConfig,
 		materials: [
 			createTestMaterial("surface:base", "art:base"),
-			createTestMaterial("surface:overlay", "art:overlay"),
 		],
 		items: {
 			water: {
 				...studioTestConfig.items.water,
 				artwork: {
-					default: [
-						"surface:base",
-						"surface:overlay",
-					],
+					materialUid: "surface:base",
 					scale: 0.8,
 				},
 			},
@@ -36,10 +32,7 @@ it("resolves both catalog preview layers through Material identities and rejects
 		{
 			itemUid: "water",
 			title: "Water",
-			sourceResourceUids: [
-				"art:base",
-				"art:overlay",
-			],
+			sourceResourceUid: "art:base",
 		},
 	]);
 	const rejected = Effect.runSync(
@@ -48,9 +41,7 @@ it("resolves both catalog preview layers through Material identities and rejects
 				GameConfigFx,
 				prepareGameConfigFn({
 					...config,
-					materials: [
-						createTestMaterial("surface:base", "surface:overlay"),
-					],
+					materials: [],
 				}),
 			),
 			Effect.result,
@@ -60,6 +51,6 @@ it("resolves both catalog preview layers through Material identities and rejects
 	if (Result.isFailure(rejected))
 		expect(rejected.failure).toMatchObject({
 			_tag: "ArtworkMaterialNotFoundError",
-			materialUid: "surface:overlay",
+			materialUid: "surface:base",
 		});
 });

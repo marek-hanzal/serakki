@@ -50,9 +50,7 @@ const itemFn = (uid: string) => ({
 	description: uid,
 	artwork: {
 		scale: 0.8,
-		default: [
-			`art:${uid}`,
-		],
+		materialUid: `art:${uid}`,
 	},
 });
 const queryFn = (itemUid: string, distance = "any") => ({

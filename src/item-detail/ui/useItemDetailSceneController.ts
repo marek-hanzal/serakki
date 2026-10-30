@@ -46,7 +46,6 @@ export namespace useItemDetailSceneController {
 		readonly defaultLinePlayReady: boolean;
 		readonly title: string;
 		readonly sourceUrl: MediaUrl;
-		readonly compositeUrl?: MediaUrl;
 		readonly units?: {
 			readonly remaining: number;
 			readonly total: number;
@@ -178,24 +177,13 @@ export const useItemDetailSceneController = ({
 			const item =
 				itemUid === undefined ? runtimeItem?.item : game.config.itemById.get(itemUid);
 			if (item === undefined) return undefined;
-			const baseMaterial = readArtworkMaterialFn({
+			const material = readArtworkMaterialFn({
 				materials: game.config.materials,
-				uid: item.artwork.default[0],
+				uid: item.artwork.materialUid,
 			});
-			const overlayMaterial =
-				item.artwork.default[1] === undefined
-					? undefined
-					: readArtworkMaterialFn({
-							materials: game.config.materials,
-							uid: item.artwork.default[1],
-						});
-			if (baseMaterial === undefined)
+			if (material === undefined)
 				throw new ArtworkMaterialNotFoundError({
-					materialUid: item.artwork.default[0],
-				});
-			if (item.artwork.default[1] !== undefined && overlayMaterial === undefined)
-				throw new ArtworkMaterialNotFoundError({
-					materialUid: item.artwork.default[1],
+					materialUid: item.artwork.materialUid,
 				});
 
 			const productionLines = item.lines.filter(
@@ -281,11 +269,7 @@ export const useItemDetailSceneController = ({
 				canMake,
 				ui: item.ui,
 				title: item.title,
-				sourceUrl: game.getResourceUrlFn(baseMaterial.artworkUid),
-				compositeUrl:
-					overlayMaterial === undefined
-						? undefined
-						: game.getResourceUrlFn(overlayMaterial.artworkUid),
+				sourceUrl: game.getResourceUrlFn(material.artworkUid),
 				description: item.description,
 				units:
 					item.units === undefined

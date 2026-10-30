@@ -25,15 +25,15 @@ interface StudioItemThumbnailProps extends useStudioItemThumbnailController.Prop
 	readonly size?: keyof typeof thumbnailSizeClassName;
 }
 
-/** Renders the complete default item composition from back to front. */
+/** Renders the Item Material's base Artwork. */
 export const StudioItemThumbnail = ({
 	className,
 	imageClassName,
-	materialUids,
+	materialUid,
 	size = "lg",
 }: StudioItemThumbnailProps) => {
 	const controller = useStudioItemThumbnailController({
-		materialUids,
+		materialUid,
 	});
 	if (controller.status === "ready") {
 		return (
@@ -42,12 +42,11 @@ export const StudioItemThumbnail = ({
 					`${thumbnailSizeClassName[size]} overflow-hidden rounded-xl bg-canvas/70`,
 					className,
 				)}
-				compositeUrl={controller.foregroundUrl}
 				dataUi="StudioItemThumbnail"
 				imageClassName={imageClassName}
 				onImageErrorFn={controller.onImageErrorFn}
 				size={size}
-				sourceUrl={controller.backgroundUrl}
+				sourceUrl={controller.sourceUrl}
 			/>
 		);
 	}

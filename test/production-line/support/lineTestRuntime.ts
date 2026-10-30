@@ -51,9 +51,7 @@ export const lineTestConfig = GameConfigSchema.parse({
 			description: "A line origin.",
 			artwork: {
 				scale: 0.8,
-				default: [
-					"artwork:source",
-				],
+				materialUid: "artwork:source",
 			},
 		},
 		permit: {
@@ -66,9 +64,7 @@ export const lineTestConfig = GameConfigSchema.parse({
 			description: "Allows a product line.",
 			artwork: {
 				scale: 0.8,
-				default: [
-					"artwork:permit",
-				],
+				materialUid: "artwork:permit",
 			},
 		},
 		booster: {
@@ -81,9 +77,7 @@ export const lineTestConfig = GameConfigSchema.parse({
 			description: "Changes a product-line runtime.",
 			artwork: {
 				scale: 0.8,
-				default: [
-					"artwork:booster",
-				],
+				materialUid: "artwork:booster",
 			},
 		},
 		blocker: {
@@ -96,9 +90,7 @@ export const lineTestConfig = GameConfigSchema.parse({
 			description: "Disables and hides a product line.",
 			artwork: {
 				scale: 0.8,
-				default: [
-					"artwork:blocker",
-				],
+				materialUid: "artwork:blocker",
 			},
 		},
 	},

@@ -36,9 +36,7 @@ const items = {
 		progress: "default",
 		artwork: {
 			scale: 1,
-			default: [
-				"axe-art",
-			],
+			materialUid: "axe-art",
 		},
 		maxQueueSize: 1,
 		lines: [],
@@ -62,9 +60,7 @@ const items = {
 		progress: "default",
 		artwork: {
 			scale: 1,
-			default: [
-				"log-art",
-			],
+			materialUid: "log-art",
 		},
 		maxQueueSize: 1,
 		lines: [],
@@ -77,9 +73,7 @@ const items = {
 		progress: "default",
 		artwork: {
 			scale: 1,
-			default: [
-				"wood-art",
-			],
+			materialUid: "wood-art",
 		},
 		maxQueueSize: 1,
 		lines: [],
@@ -92,9 +86,7 @@ const items = {
 		progress: "default",
 		artwork: {
 			scale: 1,
-			default: [
-				"flint-art",
-			],
+			materialUid: "flint-art",
 		},
 		maxQueueSize: 1,
 		lines: [],
@@ -118,9 +110,7 @@ const items = {
 		progress: "default",
 		artwork: {
 			scale: 1,
-			default: [
-				"camp-art",
-			],
+			materialUid: "camp-art",
 		},
 		maxQueueSize: 1,
 		lines: [],
@@ -133,9 +123,7 @@ const items = {
 		progress: "default",
 		artwork: {
 			scale: 1,
-			default: [
-				"fire-art",
-			],
+			materialUid: "fire-art",
 		},
 		maxQueueSize: 1,
 		lines: [],
@@ -148,9 +136,7 @@ const items = {
 		progress: "default",
 		artwork: {
 			scale: 1,
-			default: [
-				"puppy-art",
-			],
+			materialUid: "puppy-art",
 		},
 		maxQueueSize: 1,
 		interval: {
@@ -198,9 +184,7 @@ const items = {
 		progress: "default",
 		artwork: {
 			scale: 1,
-			default: [
-				"pillow-art",
-			],
+			materialUid: "pillow-art",
 		},
 		maxQueueSize: 1,
 		lines: [],
@@ -224,9 +208,7 @@ const items = {
 		progress: "default",
 		artwork: {
 			scale: 1,
-			default: [
-				"playful-puppy-art",
-			],
+			materialUid: "playful-puppy-art",
 		},
 		maxQueueSize: 1,
 		lifetime: {
@@ -292,9 +274,7 @@ const items = {
 		progress: "default",
 		artwork: {
 			scale: 1,
-			default: [
-				"fluff-art",
-			],
+			materialUid: "fluff-art",
 		},
 		maxQueueSize: 1,
 		lines: [],
@@ -307,9 +287,7 @@ const items = {
 		progress: "default",
 		artwork: {
 			scale: 1,
-			default: [
-				"stone-art",
-			],
+			materialUid: "stone-art",
 		},
 		maxQueueSize: 1,
 		lines: [],
@@ -322,9 +300,7 @@ const items = {
 		progress: "default",
 		artwork: {
 			scale: 1,
-			default: [
-				"workshop-art",
-			],
+			materialUid: "workshop-art",
 		},
 		maxQueueSize: 1,
 		lines: [
@@ -406,9 +382,7 @@ const items = {
 		progress: "default",
 		artwork: {
 			scale: 1,
-			default: [
-				"woodland-portal-art",
-			],
+			materialUid: "woodland-portal-art",
 		},
 		maxQueueSize: 1,
 		lines: [
@@ -456,9 +430,7 @@ const items = {
 		progress: "default",
 		artwork: {
 			scale: 1,
-			default: [
-				"return-portal-art",
-			],
+			materialUid: "return-portal-art",
 		},
 		maxQueueSize: 1,
 		lines: [
@@ -506,9 +478,7 @@ const items = {
 		progress: "default",
 		artwork: {
 			scale: 1,
-			default: [
-				"fawn-art",
-			],
+			materialUid: "fawn-art",
 		},
 		maxQueueSize: 1,
 		lines: [],

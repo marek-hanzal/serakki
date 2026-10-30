@@ -1,11 +1,11 @@
 import { z } from "zod";
 
-import { CompositionSchema } from "./CompositionSchema";
+import { IdSchema } from "~/game-value/schema/IdSchema";
 
 /**
  * Describes the visual representation of a game item.
  *
- * `default` is the complete one- or two-layer composition.
+ * One Material owns the image and its optional surface and emission maps.
  */
 export const ArtworkSchema = z
 	.object({
@@ -14,12 +14,7 @@ export const ArtworkSchema = z
 			.min(0.25)
 			.max(1)
 			.describe("The artwork canvas scale within its full tile, from 0.25 through 1."),
-		/**
-		 * Complete default composition in authoritative back-to-front order.
-		 */
-		default: CompositionSchema.describe(
-			"The default one- or two-layer Material composition in back-to-front order.",
-		),
+		materialUid: IdSchema.describe("The Item's Material UID."),
 	})
 	.strict()
 	.meta({

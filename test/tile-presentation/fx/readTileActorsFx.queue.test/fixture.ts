@@ -53,9 +53,7 @@ export const queueConfig = prepareGameConfigFn(
 					amount: 1,
 				},
 				artwork: {
-					default: [
-						"art",
-					],
+					materialUid: "art",
 					scale: 1,
 				},
 				lines: [
@@ -120,9 +118,7 @@ export const queueConfig = prepareGameConfigFn(
 				title: "Supply",
 				lines: [],
 				artwork: {
-					default: [
-						"art",
-					],
+					materialUid: "art",
 					scale: 1,
 				},
 			},
@@ -132,9 +128,7 @@ export const queueConfig = prepareGameConfigFn(
 				title: "Blocker",
 				lines: [],
 				artwork: {
-					default: [
-						"art",
-					],
+					materialUid: "art",
 					scale: 1,
 				},
 			},

@@ -56,9 +56,7 @@ const config = GameConfigSchema.parse({
 			description: "A query origin.",
 			artwork: {
 				scale: 0.8,
-				default: [
-					"artwork:source",
-				],
+				materialUid: "artwork:source",
 			},
 		},
 		tree: {
@@ -71,9 +69,7 @@ const config = GameConfigSchema.parse({
 			description: "A living tree.",
 			artwork: {
 				scale: 0.8,
-				default: [
-					"artwork:tree",
-				],
+				materialUid: "artwork:tree",
 			},
 		},
 	},

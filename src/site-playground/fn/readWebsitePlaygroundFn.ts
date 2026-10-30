@@ -15,32 +15,15 @@ const readItemPreviewFn = (
 	item: ItemSchema.Type,
 	materials: readonly MaterialSchema.Type[],
 ): NonNullable<WebsitePlaygroundSchema.Type["production"]>["item"] | undefined => {
-	const [baseUid, overlayUid] = item.artwork.default;
-	const base = readArtworkMaterialFn({
+	const material = readArtworkMaterialFn({
 		materials,
-		uid: baseUid,
+		uid: item.artwork.materialUid,
 	});
-	if (base === undefined) return undefined;
-	const overlay =
-		overlayUid === undefined
-			? undefined
-			: readArtworkMaterialFn({
-					materials,
-					uid: overlayUid,
-				});
-	if (overlayUid !== undefined && overlay === undefined) return undefined;
+	if (material === undefined) return undefined;
 	return {
 		description: item.description,
 		artwork: {
-			default:
-				overlay === undefined
-					? [
-							base.artworkUid,
-						]
-					: [
-							base.artworkUid,
-							overlay.artworkUid,
-						],
+			artworkUid: material.artworkUid,
 			scale: item.artwork.scale,
 		},
 	};

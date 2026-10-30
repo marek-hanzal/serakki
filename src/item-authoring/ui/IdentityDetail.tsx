@@ -30,7 +30,7 @@ export const IdentityDetail = ({ item }: { readonly item: ItemSchema.Type }) => 
 					description={
 						<Markdown>
 							{
-								"Combines a base image and optional overlay at one shared scale.\n\nArtwork changes only appearance, never placement or gameplay.\n"
+								"Assigns one Material at the selected tile scale.\n\nArtwork changes only appearance, never placement or gameplay.\n"
 							}
 						</Markdown>
 					}

@@ -128,7 +128,6 @@ export const createItem = (
 	location: TileActorItem["location"],
 	overrides: Partial<TileActorItem> = {},
 ): TileActorItem => ({
-	compositeMaterial: undefined,
 	id,
 	itemUid: "water",
 
@@ -156,9 +155,7 @@ export const createRuntimeItem = (
 		title: item.itemUid,
 		artwork: {
 			scale: item.artworkScale,
-			default: [
-				item.material.definition.uid,
-			],
+			materialUid: item.material.definition.uid,
 		},
 	}),
 	location,

@@ -112,7 +112,7 @@ export const GraphNodeReference = ({
 					search={{}}
 				>
 					<StudioItemThumbnail
-						materialUids={item.artwork.default}
+						materialUid={item.artwork.materialUid}
 						size="input"
 					/>
 					<span className="break-words">{item.title}</span>

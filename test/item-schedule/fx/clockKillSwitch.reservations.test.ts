@@ -21,9 +21,7 @@ const base = (uid: string) => ({
 	description: uid,
 	artwork: {
 		scale: 1,
-		default: [
-			`artwork:${uid}`,
-		],
+		materialUid: `artwork:${uid}`,
 	},
 });
 const configFn = (terminalLine: "absent" | "blocked" | "retained") =>

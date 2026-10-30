@@ -106,7 +106,7 @@ export const ItemSectionHelp: Record<SectionId, StudioPageHelp.Content> = {
 		content: (
 			<Markdown>
 				{
-					"Choose the Item's main image and, optionally, an overlay image.\n\n**Base tile scale** changes their size together. 1 is the standard size; higher values make the picture larger. Transparent space around an image counts toward its size. Scaling changes how the Item looks, not how many cells it occupies.\n\nChoose Materials for both images. Each Material owns its surface maps, **Emissive** and **Bloom**. An emissive map can make selected parts, such as eyes, remain visible in complete darkness without lighting their surroundings."
+					"Choose the Item's Material.\n\n**Base tile scale** sizes its Artwork inside one Board tile. 1 uses the full image canvas; 0.5 uses half. Transparent space around an image counts toward its size. Scaling changes how the Item looks, not how many cells it occupies.\n\nThe Material owns its Artwork, surface maps, **Emissive**, **Bloom** and **Glow**. An emissive map can make selected parts, such as eyes, remain visible in complete darkness without lighting their surroundings."
 				}
 			</Markdown>
 		),

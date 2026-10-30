@@ -519,7 +519,7 @@ export const StudioMaterialForm = createClientOnlyFn(
 		};
 		const blockers = [
 			...project.config.itemById.values(),
-		].filter((item) => item.artwork.default.includes(material.uid));
+		].filter((item) => item.artwork.materialUid === material.uid);
 		const disabled = controller.pending || controller.missing || !navigation.enabled;
 		const previewVisible =
 			section !== "delete" && (channel === undefined || material[channel] !== undefined);

@@ -199,11 +199,9 @@ export const InputsControl = ({ allowMaterials = true, onChangeFn, value }: Inpu
 								<StudioItemThumbnail
 									size="md"
 									className="rounded-md"
-									materialUids={
+									materialUid={
 										project.config.itemById.get(input.query.selector.itemUid)
-											?.artwork.default ?? [
-											"",
-										]
+											?.artwork.materialUid ?? ""
 									}
 								/>
 							</StudioCollectionOption>
@@ -229,11 +227,9 @@ export const InputsControl = ({ allowMaterials = true, onChangeFn, value }: Inpu
 								{itemUid.length === 0 ? null : (
 									<StudioItemThumbnail
 										className="rounded-md"
-										materialUids={
+										materialUid={
 											project.config.itemById.get(itemUid)?.artwork
-												.default ?? [
-												"",
-											]
+												.materialUid ?? ""
 										}
 										size="md"
 									/>

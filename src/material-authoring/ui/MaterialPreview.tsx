@@ -47,17 +47,6 @@ export const MaterialPreview = ({
 	const resolved = usePreviewMaterial(
 		enabled && definition.success ? definition.data : undefined,
 	);
-	const materials = useMemo(
-		() =>
-			resolved === undefined
-				? []
-				: [
-						resolved,
-					],
-		[
-			resolved,
-		],
-	);
 	const atmosphere = useMemo(
 		() =>
 			({
@@ -132,7 +121,7 @@ export const MaterialPreview = ({
 				>
 					{resolved !== undefined && (mode === "dark" || validLighting) ? (
 						<ArtworkPreview
-							materials={materials}
+							material={resolved}
 							scale={1}
 							atmosphere={atmosphere}
 							lights={lights}

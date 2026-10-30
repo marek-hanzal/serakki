@@ -9,7 +9,7 @@ import { ItemLightingSchema } from "~/item-definition/schema/ItemLightingSchema"
 
 export namespace createArtworkPreviewFx {
 	export interface Artwork {
-		readonly materials: readonly ArtworkMaterial[];
+		readonly material?: ArtworkMaterial;
 		readonly scale: number;
 		readonly lighting?: ItemLightingSchema.Type;
 		readonly atmosphere?: AtmosphereLightingSchema.Type;
@@ -20,7 +20,7 @@ export namespace createArtworkPreviewFx {
 	}
 }
 
-/** The Item's composition uses the same static Board renderer as Atmosphere previews. */
+/** The Item uses the same static Board renderer as Atmosphere previews. */
 export const createArtworkPreviewFx = Effect.fn("createArtworkPreviewFx")(function* ({
 	host,
 	reportFailureFn,
@@ -41,7 +41,7 @@ export const createArtworkPreviewFx = Effect.fn("createArtworkPreviewFx")(functi
 	);
 	return {
 		updateFx: Effect.fn("ArtworkPreview.updateFx")(function* ({
-			materials,
+			material,
 			scale,
 			lighting,
 			atmosphere,
@@ -51,7 +51,6 @@ export const createArtworkPreviewFx = Effect.fn("createArtworkPreviewFx")(functi
 				return yield* Effect.fail(new Error("Preview artwork scale is invalid."));
 			if (lighting !== undefined && !ItemLightingSchema.safeParse(lighting).success)
 				return yield* Effect.fail(new Error("Preview Item lighting is invalid."));
-			const [material, compositeMaterial] = materials;
 			yield* preview.updateFx({
 				lighting: atmosphere ?? DefaultAtmosphereLighting,
 				lights,
@@ -64,7 +63,6 @@ export const createArtworkPreviewFx = Effect.fn("createArtworkPreviewFx")(functi
 									itemUid: "artwork-preview",
 									artworkScale: scale,
 									material,
-									compositeMaterial,
 									lighting,
 								},
 							],

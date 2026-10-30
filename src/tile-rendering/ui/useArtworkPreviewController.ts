@@ -54,14 +54,14 @@ export const useArtworkPreviewController = (
 			setRuntimeFn(undefined);
 		};
 	}, []);
-	const { materials, scale, lighting, atmosphere, lights } = props;
+	const { material, scale, lighting, atmosphere, lights } = props;
 	useEffect(() => {
 		if (runtime === undefined) return;
 		const controller = new AbortController();
 		setFailedFn(false);
 		void RendererRuntime.runPromiseExit(
 			runtime.updateFx({
-				materials,
+				material,
 				scale,
 				lighting,
 				atmosphere,
@@ -80,7 +80,7 @@ export const useArtworkPreviewController = (
 		});
 		return () => controller.abort();
 	}, [
-		materials,
+		material,
 		lighting,
 		atmosphere,
 		lights,

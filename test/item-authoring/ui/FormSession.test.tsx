@@ -268,9 +268,7 @@ const item: ItemSchema.Type = {
 	description: "Fresh water.",
 	artwork: {
 		scale: 0.8,
-		default: [
-			"material:water",
-		],
+		materialUid: "material:water",
 	},
 };
 

@@ -2,7 +2,6 @@ import { useStudioEntry } from "~/studio-entry/ui/useStudioEntry";
 import { useItemSectionShortcuts } from "~/item-authoring/ui/useItemSectionShortcuts";
 import { ItemSectionDisableControl } from "~/item-authoring/ui/ItemSectionDisableControl";
 import { ItemHeaderTitle } from "~/item-authoring/ui/ItemHeaderTitle";
-import { readCanonicalItemArtworkFn } from "~/item-authoring/fn/readCanonicalItemArtworkFn";
 
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import { useMemo, type PropsWithChildren } from "react";
@@ -177,7 +176,7 @@ export const FormSession = ({
 						>
 							{([title, artwork]) => (
 								<ItemHeaderTitle
-									materialUids={readCanonicalItemArtworkFn(artwork).default}
+									materialUid={artwork.materialUid}
 									title={title.trim() || (isNew ? "New item" : initialItem.uid)}
 								/>
 							)}

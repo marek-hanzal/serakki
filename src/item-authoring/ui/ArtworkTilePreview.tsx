@@ -1,7 +1,6 @@
 import { readArtworkMaterialFn } from "~/artwork-material/fn/readArtworkMaterialFn";
 import { useStudioProject } from "~/authoring-session/ui/useStudioProject";
 import { twMerge } from "tailwind-merge";
-import { useMemo } from "react";
 import { ImageOff } from "lucide-react";
 
 import type { ArtworkSchema } from "~/item-definition/schema/ArtworkSchema";
@@ -9,47 +8,25 @@ import type { ItemLightingSchema } from "~/item-definition/schema/ItemLightingSc
 import { usePreviewMaterial } from "~/material-authoring/ui/usePreviewMaterial";
 import { ArtworkPreview } from "~/tile-rendering/ui/ArtworkPreview";
 
-/** Compares the authored material composition with its unchanged full tile bounds. */
+/** Compares the authored Material with its full tile bounds. */
 export const ArtworkTilePreview = ({
 	className,
-	materialUids,
+	materialUid,
 	scale,
 	lighting,
 }: {
 	readonly className?: string;
 	readonly scale: number;
 	readonly lighting?: ItemLightingSchema.Type;
-	readonly materialUids: readonly [] | ArtworkSchema.Type["default"];
+	readonly materialUid: ArtworkSchema.Type["materialUid"];
 }) => {
 	const { config } = useStudioProject();
-	const background = usePreviewMaterial(
-		materialUids[0] === undefined
-			? undefined
-			: readArtworkMaterialFn({
-					materials: config.materials,
-					uid: materialUids[0],
-				}),
+	const material = usePreviewMaterial(
+		readArtworkMaterialFn({
+			materials: config.materials,
+			uid: materialUid,
+		}),
 	);
-	const foreground = usePreviewMaterial(
-		materialUids[1] === undefined
-			? undefined
-			: readArtworkMaterialFn({
-					materials: config.materials,
-					uid: materialUids[1],
-				}),
-	);
-	const materials = useMemo(
-		() =>
-			[
-				background,
-				foreground,
-			].filter((material) => material !== undefined),
-		[
-			background,
-			foreground,
-		],
-	);
-	const ready = materials.length === materialUids.length;
 	return (
 		<div
 			className={twMerge(
@@ -58,9 +35,9 @@ export const ArtworkTilePreview = ({
 			)}
 			data-ui="StudioArtworkTilePreview"
 		>
-			{ready ? (
+			{material !== undefined ? (
 				<ArtworkPreview
-					materials={materials}
+					material={material}
 					className="size-full"
 					scale={scale}
 					lighting={lighting}

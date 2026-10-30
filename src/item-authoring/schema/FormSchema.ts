@@ -4,7 +4,6 @@ import { bindSelfPaidUnitsInputsToOwnerFn } from "~/item-authoring/fn/bindSelfPa
 import { readItemSchemaIssuesFn } from "~/item-authoring/fn/readItemSchemaIssuesFn";
 
 import type { FormValues } from "~/item-authoring/type/FormValues";
-import { readCanonicalItemArtworkFn } from "~/item-authoring/fn/readCanonicalItemArtworkFn";
 
 /**
  * Validates the local item-form representation and emits one canonical item.
@@ -48,7 +47,6 @@ export const FormSchema = z.custom<FormValues>().transform((candidate, context) 
 			: {
 					description,
 				}),
-		artwork: readCanonicalItemArtworkFn(normalized.artwork),
 	};
 	const result = ItemSchema.safeParse(canonical);
 	if (result.success) return result.data;

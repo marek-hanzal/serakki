@@ -14,7 +14,6 @@ export namespace updateActorVisualFx {
 	}
 }
 
-const layeredArtworkToFaceRatio = 0.75;
 const formatTileBadgeLabelFn = (count: number) => `x${count > 99 ? "99+" : String(count)}`;
 
 /** Applies one complete logical face revision to one private visual slot. */
@@ -28,28 +27,17 @@ export const updateActorVisualFx = Effect.fnUntraced(function* ({
 	visual.size = size;
 	const inset = (size * (1 - item.artworkScale)) / 2;
 	const faceSize = Math.max(1, size - inset * 2);
-	const artworkSize =
-		item.compositeMaterial === undefined ? faceSize : faceSize * layeredArtworkToFaceRatio;
-	const secondaryInset = inset + faceSize - artworkSize;
 	const artwork = visual.artworkLayout;
 	const artworkChanged =
-		artwork === undefined ||
-		artwork.inset !== inset ||
-		artwork.size !== artworkSize ||
-		artwork.secondaryInset !== secondaryInset;
+		artwork === undefined || artwork.inset !== inset || artwork.size !== faceSize;
 	if (artworkChanged) {
 		visual.primary.x = inset;
 		visual.primary.y = inset;
-		visual.primary.width = artworkSize;
-		visual.primary.height = artworkSize;
-		visual.composite.x = secondaryInset;
-		visual.composite.y = secondaryInset;
-		visual.composite.width = artworkSize;
-		visual.composite.height = artworkSize;
+		visual.primary.width = faceSize;
+		visual.primary.height = faceSize;
 		visual.artworkLayout = {
 			inset,
-			size: artworkSize,
-			secondaryInset,
+			size: faceSize,
 		};
 	}
 	const occlusionColor = Number.parseInt(
@@ -57,10 +45,8 @@ export const updateActorVisualFx = Effect.fnUntraced(function* ({
 		16,
 	);
 	const occlusionChanged = visual.primaryOcclusion.tint !== occlusionColor;
-	visual.primaryOcclusion.tint = visual.compositeOcclusion.tint = occlusionColor;
+	visual.primaryOcclusion.tint = occlusionColor;
 	visual.primaryOcclusion.visible = occlusionColor !== 0xffffff;
-	visual.compositeOcclusion.visible =
-		occlusionColor !== 0xffffff && item.compositeMaterial !== undefined;
 
 	const badge = visual.badgeLayout;
 	if (item.badgeCount === undefined || item.badgeCount < 2) {

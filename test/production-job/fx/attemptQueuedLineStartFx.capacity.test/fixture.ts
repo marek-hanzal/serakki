@@ -19,9 +19,7 @@ const base = (uid: string) => ({
 	progress: "default",
 	artwork: {
 		scale: 1,
-		default: [
-			`artwork:${uid}`,
-		],
+		materialUid: `artwork:${uid}`,
 	},
 });
 export const config = GameConfigSchema.parse({

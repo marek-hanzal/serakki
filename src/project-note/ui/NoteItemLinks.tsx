@@ -61,7 +61,7 @@ export const NoteItemLinks = ({
 									}}
 								>
 									<StudioItemThumbnail
-										materialUids={item.artwork.default}
+										materialUid={item.artwork.materialUid}
 										size="sm"
 									/>
 									<span className="truncate">{item.title || item.uid}</span>
