@@ -48,7 +48,7 @@ export const ConditionForm = createClientOnlyFn((props: useConditionFormControll
 			project.config.ruleSets.map((ruleSet) => ({
 				id: ruleSet.uid,
 				label: ruleSet.title,
-				meta: `${ruleSet.rules.length} Rules · AND`,
+				meta: `${ruleSet.rules.length} ${ruleSet.rules.length === 1 ? "Rule" : "Rules"}`,
 				terms: [
 					ruleSet.title,
 					ruleSet.uid,
@@ -373,11 +373,6 @@ export const ConditionForm = createClientOnlyFn((props: useConditionFormControll
 											</ButtonLink>
 										) : (
 											<div className="grid gap-3 border-t border-line pt-4">
-												<p className="text-sm text-muted">
-													All {selected.rules.length} Rules inside this
-													RuleSet are combined with AND, then used
-													directly or inverted.
-												</p>
 												<ButtonLink
 													data-action={`open ruleset ${selected.uid}`}
 													from={studioEntry}
