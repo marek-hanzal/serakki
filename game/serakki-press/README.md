@@ -92,6 +92,11 @@ Open Backpack, then open the Inventory Door's detail in the actual Game/Board.
 An open panel, camera and runtime progression cannot be saved in a Template.
 Use a real window capture for UI shots; a Pixi-only capture omits UI panels.
 
+Studio Board supports **F** (or **Fullscreen F** in its toolbar) to fill the
+editor window with the retained Board. Press **F** again to return to the tools.
+Use this view for native window recording without cropping away editor panels.
+The session and canvas remain mounted; the native window mode stays independent.
+
 ## Media and capture
 
 `artwork/`, `image/`, `music/` and `sfx/` contain ordinary portable resource
