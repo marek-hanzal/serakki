@@ -4,14 +4,6 @@ import { AtmosphereLightingFrameSchema } from "~/atmosphere/schema/AtmosphereLig
 import { AtmosphereCycleTimingSchema } from "~/atmosphere/schema/AtmosphereCycleTimingSchema";
 import { AtmosphereSweepSchema } from "~/atmosphere/schema/AtmosphereSweepSchema";
 
-const brightness = z
-	.number()
-	.min(0)
-	.max(1)
-	.describe(
-		"Maximum combined brightness of ambient and Item lights. 1 is full white; lower values preserve a darker scene when lights overlap.",
-	);
-
 const capacity = z
 	.number()
 	.min(0.05)
@@ -20,20 +12,19 @@ const capacity = z
 		"Light needed to fill shadows: ambient and competing sources fill local shadows, while local sources fill Sun/Moon shadows. Higher values retain shadows under stronger illumination. This never changes exposure or Item tint.",
 	);
 
-/** Ambient response to the shared clock and the scene-wide limit on combined light. */
+/** Ambient response and surface brightness limits follow the same shared clock and fronts. */
 export const AtmosphereLightingSchema = z
 	.discriminatedUnion("type", [
 		z
 			.object({
 				type: z.literal(AtmosphereLightingModeEnumSchema.enum.off),
-				maxBrightness: brightness,
+				maxBrightness: AtmosphereLightingFrameSchema.shape.maxBrightness,
 				shadowCapacity: capacity,
 			})
 			.strict(),
 		z
 			.object({
 				type: z.literal(AtmosphereLightingModeEnumSchema.enum.fixed),
-				maxBrightness: brightness,
 				shadowCapacity: capacity,
 				frame: AtmosphereLightingFrameSchema,
 			})
@@ -41,7 +32,6 @@ export const AtmosphereLightingSchema = z
 		z
 			.object({
 				type: z.literal(AtmosphereLightingModeEnumSchema.enum.cycle),
-				maxBrightness: brightness,
 				shadowCapacity: capacity,
 				timing: AtmosphereCycleTimingSchema,
 				day: AtmosphereLightingFrameSchema,

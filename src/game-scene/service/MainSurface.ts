@@ -10,6 +10,7 @@ import type { SurfaceLayout } from "~/game-scene/type/SurfaceLayout";
 
 export interface MainSurface extends MainInteractionSurface {
 	readonly lightingContainer: Container;
+	readonly bloomContainer: Container;
 	readonly occlusionLayer: RenderLayer;
 	readonly readLayoutFn: () => SurfaceLayout;
 	readonly foregroundLayer: RenderLayer;

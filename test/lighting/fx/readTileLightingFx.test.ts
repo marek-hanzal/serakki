@@ -54,9 +54,10 @@ const config = GameConfigSchema.parse({
 			title: "Blue",
 			lighting: {
 				type: "fixed",
-				maxBrightness: 0.8,
 				shadowCapacity: 1,
 				frame: {
+					maxBrightness: 0.8,
+					bloom: 0,
 					saturation: 0,
 					board: {
 						color: "#0000FF",

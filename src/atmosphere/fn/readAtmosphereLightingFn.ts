@@ -51,6 +51,7 @@ const readFrameFn = (
 	frame: AtmosphereLightingFrameSchema.Type,
 	lighting: AtmosphereLightingSchema.Type,
 ): AtmosphereLighting => ({
+	bloom: frame.bloom,
 	board: {
 		color: Number.parseInt(frame.board.color.slice(1), 16),
 		intensity: frame.board.intensity,
@@ -65,7 +66,7 @@ const readFrameFn = (
 			: [
 					frame.body,
 				],
-	maxBrightness: lighting.maxBrightness,
+	maxBrightness: frame.maxBrightness,
 	saturation: frame.saturation,
 	shadowCapacity: lighting.shadowCapacity,
 });
@@ -97,6 +98,7 @@ export const readAtmosphereLightingFn = (
 ): AtmosphereLighting => {
 	if (lighting === undefined || lighting.type === "off")
 		return {
+			bloom: 0,
 			bodies: [],
 			board: {
 				color: 0xffffff,

@@ -1,6 +1,6 @@
 {
 	"serakki": "0.6.1-dev.1",
-	"revision": 1793380004746,
+	"revision": 1793388323106,
 	"version": {
 		"major": 1,
 		"minor": 0
@@ -4902,7 +4902,6 @@
 				"title": "Default",
 				"lighting": {
 					"type": "cycle",
-					"maxBrightness": 0.9,
 					"shadowCapacity": 1,
 					"timing": {
 						"midnight": {
@@ -4927,6 +4926,7 @@
 						}
 					},
 					"day": {
+						"bloom": 0.015,
 						"board": {
 							"color": "#FFF4FA",
 							"intensity": 0.65
@@ -4939,9 +4939,11 @@
 							"angle": 270,
 							"strength": 0.28
 						},
-						"saturation": 1
+						"saturation": 1,
+						"maxBrightness": 0.9
 					},
 					"night": {
+						"bloom": 0,
 						"board": {
 							"color": "#7674A8",
 							"intensity": 0.025
@@ -4954,9 +4956,11 @@
 							"angle": 270,
 							"strength": 0.18
 						},
-						"saturation": 0.8
+						"saturation": 0.8,
+						"maxBrightness": 0.9
 					},
 					"dawn": {
+						"bloom": 0.04,
 						"saturation": 0.9,
 						"board": {
 							"color": "#FFC590",
@@ -4965,31 +4969,37 @@
 						"items": {
 							"color": "#FFD1AA",
 							"intensity": 0.3
-						}
+						},
+						"maxBrightness": 0.9
 					},
 					"noon": {
-						"saturation": 0.95,
+						"bloom": 0.6,
+						"saturation": 1,
 						"board": {
-							"color": "#FFE4AC",
-							"intensity": 0.55
+							"color": "#FFF9F0",
+							"intensity": 0.76
 						},
 						"items": {
-							"color": "#FFECC5",
-							"intensity": 0.6
-						}
+							"color": "#FFFBF5",
+							"intensity": 0.86
+						},
+						"maxBrightness": 1
 					},
 					"midnight": {
+						"bloom": 0.025,
 						"saturation": 0.65,
 						"board": {
-							"color": "#45417F",
-							"intensity": 0.012
+							"color": "#A9C4FF",
+							"intensity": 0.04
 						},
 						"items": {
 							"color": "#64639D",
 							"intensity": 0.018
-						}
+						},
+						"maxBrightness": 0.9
 					},
 					"dusk": {
+						"bloom": 0.06,
 						"saturation": 0.9,
 						"board": {
 							"color": "#FF705D",
@@ -4998,7 +5008,8 @@
 						"items": {
 							"color": "#FF9A79",
 							"intensity": 0.25
-						}
+						},
+						"maxBrightness": 0.9
 					},
 					"sweep": {
 						"angle": 18,

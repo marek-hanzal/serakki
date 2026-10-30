@@ -24,6 +24,13 @@ vi.mock("~/tile-rendering/fx/createLightFieldFx", () => ({
 			closeFx: Effect.void,
 		}),
 }));
+vi.mock("~/tile-rendering/fx/createAtmosphereBloomFx", () => ({
+	createAtmosphereBloomFx: () =>
+		Effect.succeed({
+			updateFx: () => Effect.void,
+			closeFx: Effect.void,
+		}),
+}));
 
 it("keeps flat layers illuminated beside advanced layers and drops the surface path after Disable", async () => {
 	const base = createItemFn(1);
@@ -114,6 +121,7 @@ it("keeps flat layers illuminated beside advanced layers and drops the surface p
 			} as unknown as PixiApplicationOwner,
 			surface: {
 				lightingContainer: new Container(),
+				bloomContainer: new Container(),
 				readLayoutFn: () => ({
 					kind: "board",
 					cellSize: 512,

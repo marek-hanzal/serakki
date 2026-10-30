@@ -544,7 +544,7 @@
 							"type": "number",
 							"minimum": 0,
 							"maximum": 1,
-							"description": "Maximum combined brightness of ambient and Item lights. 1 is full white; lower values preserve a darker scene when lights overlap."
+							"description": "Maximum combined surface brightness of ambient and Item lights, before optical bloom. 1 is full white; lower values preserve a darker scene when lights overlap. Follows this frame's spatial and temporal transition."
 						},
 						"shadowCapacity": {
 							"type": "number",
@@ -567,12 +567,6 @@
 							"type": "string",
 							"const": "fixed"
 						},
-						"maxBrightness": {
-							"type": "number",
-							"minimum": 0,
-							"maximum": 1,
-							"description": "Maximum combined brightness of ambient and Item lights. 1 is full white; lower values preserve a darker scene when lights overlap."
-						},
 						"shadowCapacity": {
 							"type": "number",
 							"minimum": 0.05,
@@ -585,7 +579,6 @@
 					},
 					"required": [
 						"type",
-						"maxBrightness",
 						"shadowCapacity",
 						"frame"
 					],
@@ -597,12 +590,6 @@
 						"type": {
 							"type": "string",
 							"const": "cycle"
-						},
-						"maxBrightness": {
-							"type": "number",
-							"minimum": 0,
-							"maximum": 1,
-							"description": "Maximum combined brightness of ambient and Item lights. 1 is full white; lower values preserve a darker scene when lights overlap."
 						},
 						"shadowCapacity": {
 							"type": "number",
@@ -622,6 +609,18 @@
 						"dawn": {
 							"type": "object",
 							"properties": {
+								"maxBrightness": {
+									"type": "number",
+									"minimum": 0,
+									"maximum": 1,
+									"description": "Maximum combined surface brightness of ambient and Item lights, before optical bloom. 1 is full white; lower values preserve a darker scene when lights overlap. Follows this frame's spatial and temporal transition."
+								},
+								"bloom": {
+									"type": "number",
+									"minimum": 0,
+									"maximum": 4,
+									"description": "Optical glow of the lit Board and artwork. 0 disables the glow; higher values make this frame shine more strongly. Does not add incident light."
+								},
 								"saturation": {
 									"type": "number",
 									"minimum": 0,
@@ -636,6 +635,8 @@
 								}
 							},
 							"required": [
+								"maxBrightness",
+								"bloom",
 								"saturation",
 								"board",
 								"items"
@@ -645,6 +646,18 @@
 						"noon": {
 							"type": "object",
 							"properties": {
+								"maxBrightness": {
+									"type": "number",
+									"minimum": 0,
+									"maximum": 1,
+									"description": "Maximum combined surface brightness of ambient and Item lights, before optical bloom. 1 is full white; lower values preserve a darker scene when lights overlap. Follows this frame's spatial and temporal transition."
+								},
+								"bloom": {
+									"type": "number",
+									"minimum": 0,
+									"maximum": 4,
+									"description": "Optical glow of the lit Board and artwork. 0 disables the glow; higher values make this frame shine more strongly. Does not add incident light."
+								},
 								"saturation": {
 									"type": "number",
 									"minimum": 0,
@@ -659,6 +672,8 @@
 								}
 							},
 							"required": [
+								"maxBrightness",
+								"bloom",
 								"saturation",
 								"board",
 								"items"
@@ -668,6 +683,18 @@
 						"midnight": {
 							"type": "object",
 							"properties": {
+								"maxBrightness": {
+									"type": "number",
+									"minimum": 0,
+									"maximum": 1,
+									"description": "Maximum combined surface brightness of ambient and Item lights, before optical bloom. 1 is full white; lower values preserve a darker scene when lights overlap. Follows this frame's spatial and temporal transition."
+								},
+								"bloom": {
+									"type": "number",
+									"minimum": 0,
+									"maximum": 4,
+									"description": "Optical glow of the lit Board and artwork. 0 disables the glow; higher values make this frame shine more strongly. Does not add incident light."
+								},
 								"saturation": {
 									"type": "number",
 									"minimum": 0,
@@ -682,6 +709,8 @@
 								}
 							},
 							"required": [
+								"maxBrightness",
+								"bloom",
 								"saturation",
 								"board",
 								"items"
@@ -691,6 +720,18 @@
 						"dusk": {
 							"type": "object",
 							"properties": {
+								"maxBrightness": {
+									"type": "number",
+									"minimum": 0,
+									"maximum": 1,
+									"description": "Maximum combined surface brightness of ambient and Item lights, before optical bloom. 1 is full white; lower values preserve a darker scene when lights overlap. Follows this frame's spatial and temporal transition."
+								},
+								"bloom": {
+									"type": "number",
+									"minimum": 0,
+									"maximum": 4,
+									"description": "Optical glow of the lit Board and artwork. 0 disables the glow; higher values make this frame shine more strongly. Does not add incident light."
+								},
 								"saturation": {
 									"type": "number",
 									"minimum": 0,
@@ -705,6 +746,8 @@
 								}
 							},
 							"required": [
+								"maxBrightness",
+								"bloom",
 								"saturation",
 								"board",
 								"items"
@@ -744,7 +787,6 @@
 					},
 					"required": [
 						"type",
-						"maxBrightness",
 						"shadowCapacity",
 						"timing",
 						"day",
@@ -762,6 +804,18 @@
 		"AtmosphereLightingFrameSchema": {
 			"type": "object",
 			"properties": {
+				"maxBrightness": {
+					"type": "number",
+					"minimum": 0,
+					"maximum": 1,
+					"description": "Maximum combined surface brightness of ambient and Item lights, before optical bloom. 1 is full white; lower values preserve a darker scene when lights overlap. Follows this frame's spatial and temporal transition."
+				},
+				"bloom": {
+					"type": "number",
+					"minimum": 0,
+					"maximum": 4,
+					"description": "Optical glow of the lit Board and artwork. 0 disables the glow; higher values make this frame shine more strongly. Does not add incident light."
+				},
 				"saturation": {
 					"type": "number",
 					"minimum": 0,
@@ -780,6 +834,8 @@
 				}
 			},
 			"required": [
+				"maxBrightness",
+				"bloom",
 				"saturation",
 				"board",
 				"items"

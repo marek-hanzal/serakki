@@ -24,6 +24,13 @@ vi.mock("~/tile-rendering/fx/createLightFieldFx", () => ({
 			closeFx: Effect.sync(field.closeFn),
 		}),
 }));
+vi.mock("~/tile-rendering/fx/createAtmosphereBloomFx", () => ({
+	createAtmosphereBloomFx: () =>
+		Effect.succeed({
+			updateFx: () => Effect.void,
+			closeFx: Effect.void,
+		}),
+}));
 
 it("retargets from the visible time across midnight, settles without extrapolation and rejects retired callbacks", () => {
 	const tweens: Array<{
@@ -98,6 +105,7 @@ it("retargets from the visible time across midnight, settles without extrapolati
 			application,
 			surface: {
 				lightingContainer: new Container(),
+				bloomContainer: new Container(),
 				readLayoutFn: () => ({
 					kind: "board",
 					cellSize: 512,
@@ -159,9 +167,11 @@ it("retargets from the visible time across midnight, settles without extrapolati
 	// A different Space can change its profile without a Tick; the old tween loses admission.
 	settings = {
 		type: "fixed",
-		maxBrightness: 0.7,
 		shadowCapacity: 1,
-		frame: structuredClone(DefaultAtmosphereLighting.day),
+		frame: {
+			...structuredClone(DefaultAtmosphereLighting.day),
+			maxBrightness: 0.7,
+		},
 	};
 	Effect.runSync(owner.setTimeFx(0.0375));
 	expect(owner.readFn()).toEqual(readAtmosphereLightingFn(settings, 0.0375));
@@ -249,7 +259,6 @@ it("retargets from the visible time across midnight, settles without extrapolati
 	// A source-side Sun still moves after the command front has passed the Board center.
 	settings = {
 		type: "fixed",
-		maxBrightness: 0.9,
 		shadowCapacity: 1,
 		frame: {
 			...DefaultAtmosphereLighting.day,

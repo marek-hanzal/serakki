@@ -5,6 +5,20 @@ import { AtmosphereAmbientSchema } from "~/atmosphere/schema/AtmosphereAmbientSc
 /** Independent ground and Item illumination supplied by one Atmosphere phase. */
 export const AtmosphereLightingFrameSchema = z
 	.object({
+		maxBrightness: z
+			.number()
+			.min(0)
+			.max(1)
+			.describe(
+				"Maximum combined surface brightness of ambient and Item lights, before optical bloom. 1 is full white; lower values preserve a darker scene when lights overlap. Follows this frame's spatial and temporal transition.",
+			),
+		bloom: z
+			.number()
+			.min(0)
+			.max(4)
+			.describe(
+				"Optical glow of the lit Board and artwork. 0 disables the glow; higher values make this frame shine more strongly. Does not add incident light.",
+			),
 		saturation: z
 			.number()
 			.min(0)

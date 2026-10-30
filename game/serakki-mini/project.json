@@ -1,6 +1,6 @@
 {
 	"serakki": "0.6.1-dev.1",
-	"revision": 1793387085500,
+	"revision": 1793388323106,
 	"version": {
 		"major": 1,
 		"minor": 0
@@ -5030,7 +5030,7 @@
 					},
 					"noon": {
 						"maxBrightness": 1,
-						"bloom": 0.12,
+						"bloom": 0.6,
 						"saturation": 1,
 						"board": {
 							"color": "#FFF9F0",

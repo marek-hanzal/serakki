@@ -117,6 +117,10 @@ export const createAtmospherePreviewFx = Effect.fn("createAtmospherePreviewFx")(
 		});
 		const mask = new Graphics();
 		const occlusionLayer = new RenderLayer();
+		const foregroundLayer = yield* Effect.acquireRelease(
+			Effect.sync(() => new RenderLayer()),
+			(layer) => Effect.sync(() => layer.destroy()),
+		);
 		root.addChild(lightingContainer, mask, occlusionLayer, artwork);
 		for (const layer of [
 			lightingContainer,
@@ -124,7 +128,7 @@ export const createAtmospherePreviewFx = Effect.fn("createAtmospherePreviewFx")(
 			artwork,
 		])
 			layer.mask = mask;
-		application.stage.addChild(root);
+		application.stage.addChild(root, foregroundLayer);
 		yield* drawMaskFx({
 			graphics: mask,
 			surface: layout,
@@ -146,6 +150,7 @@ export const createAtmospherePreviewFx = Effect.fn("createAtmospherePreviewFx")(
 				application,
 				surface: {
 					lightingContainer,
+					bloomContainer: root,
 					readLayoutFn: () => layout,
 				},
 				surfaceLighting: {
@@ -214,6 +219,7 @@ export const createAtmospherePreviewFx = Effect.fn("createAtmospherePreviewFx")(
 						item,
 						palette,
 						textures,
+						foregroundLayer,
 					}),
 					(actor) =>
 						Effect.gen(function* () {

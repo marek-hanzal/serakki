@@ -491,6 +491,7 @@ export const createReconcilerHarness = ({
 	const transientActorLayer = new Container();
 	const surface = {
 		lightingContainer: new Container(),
+		bloomContainer: new Container(),
 		readLayoutFn: () => ({
 			kind: "board",
 			cellSize: 512,

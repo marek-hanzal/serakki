@@ -49,6 +49,7 @@ export const blendAtmosphereLightingFn = (
 		}
 	return {
 		board: mixLightFn(from.board, to.board, weight),
+		bloom: mixFn(from.bloom, to.bloom, weight),
 		items: mixLightFn(from.items, to.items, weight),
 		maxBrightness: mixFn(from.maxBrightness, to.maxBrightness, weight),
 		saturation: mixFn(from.saturation, to.saturation, weight),

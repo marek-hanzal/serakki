@@ -3,7 +3,6 @@ import type { AtmosphereLightingSchema } from "~/atmosphere/schema/AtmosphereLig
 /** Creation preset only; portable projects retain their explicitly authored environment. */
 export const DefaultAtmosphereLighting = {
 	type: "cycle",
-	maxBrightness: 0.9,
 	shadowCapacity: 1,
 	timing: {
 		midnight: {
@@ -32,6 +31,8 @@ export const DefaultAtmosphereLighting = {
 		irregularity: 0,
 	},
 	dawn: {
+		maxBrightness: 0.9,
+		bloom: 0.04,
 		saturation: 0.9,
 		board: {
 			color: "#FFC590",
@@ -43,17 +44,21 @@ export const DefaultAtmosphereLighting = {
 		},
 	},
 	noon: {
-		saturation: 0.95,
+		maxBrightness: 1,
+		bloom: 0.6,
+		saturation: 1,
 		board: {
-			color: "#FFE4AC",
-			intensity: 0.55,
+			color: "#FFF9F0",
+			intensity: 0.76,
 		},
 		items: {
-			color: "#FFECC5",
-			intensity: 0.6,
+			color: "#FFFBF5",
+			intensity: 0.86,
 		},
 	},
 	dusk: {
+		maxBrightness: 0.9,
+		bloom: 0.06,
 		saturation: 0.9,
 		board: {
 			color: "#FF705D",
@@ -65,10 +70,12 @@ export const DefaultAtmosphereLighting = {
 		},
 	},
 	midnight: {
+		maxBrightness: 0.9,
+		bloom: 0.025,
 		saturation: 0.65,
 		board: {
-			color: "#45417F",
-			intensity: 0.012,
+			color: "#A9C4FF",
+			intensity: 0.04,
 		},
 		items: {
 			color: "#64639D",
@@ -76,6 +83,8 @@ export const DefaultAtmosphereLighting = {
 		},
 	},
 	day: {
+		maxBrightness: 0.9,
+		bloom: 0.015,
 		saturation: 1,
 		body: {
 			angle: 270,
@@ -91,6 +100,8 @@ export const DefaultAtmosphereLighting = {
 		},
 	},
 	night: {
+		maxBrightness: 0.9,
+		bloom: 0,
 		saturation: 0.8,
 		body: {
 			angle: 270,

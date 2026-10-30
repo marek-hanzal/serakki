@@ -1,6 +1,6 @@
 {
 	"serakki": "0.6.1-dev.1",
-	"revision": 1793380004746,
+	"revision": 1793388323106,
 	"version": {
 		"major": 1,
 		"minor": 0
@@ -33,7 +33,6 @@
 				"title": "Default",
 				"lighting": {
 					"type": "cycle",
-					"maxBrightness": 0.9,
 					"shadowCapacity": 1,
 					"timing": {
 						"midnight": {
@@ -58,21 +57,30 @@
 						}
 					},
 					"day": {
-						"board": {
-							"color": "#FFF4FA",
-							"intensity": 0.65
-						},
-						"items": {
-							"color": "#FFF4FA",
-							"intensity": 0.65
-						},
+						"maxBrightness": 0.9,
+						"bloom": 0.015,
+						"saturation": 1,
 						"body": {
 							"angle": 270,
 							"strength": 0.28
 						},
-						"saturation": 1
+						"board": {
+							"color": "#FFF4FA",
+							"intensity": 0.65
+						},
+						"items": {
+							"color": "#FFF4FA",
+							"intensity": 0.65
+						}
 					},
 					"night": {
+						"maxBrightness": 0.9,
+						"bloom": 0,
+						"saturation": 0.8,
+						"body": {
+							"angle": 270,
+							"strength": 0.18
+						},
 						"board": {
 							"color": "#7674A8",
 							"intensity": 0.025
@@ -80,14 +88,11 @@
 						"items": {
 							"color": "#7674A8",
 							"intensity": 0.025
-						},
-						"body": {
-							"angle": 270,
-							"strength": 0.18
-						},
-						"saturation": 0.8
+						}
 					},
 					"dawn": {
+						"maxBrightness": 0.9,
+						"bloom": 0.04,
 						"saturation": 0.9,
 						"board": {
 							"color": "#FFC590",
@@ -99,21 +104,25 @@
 						}
 					},
 					"noon": {
-						"saturation": 0.95,
+						"maxBrightness": 1,
+						"bloom": 0.6,
+						"saturation": 1,
 						"board": {
-							"color": "#FFE4AC",
-							"intensity": 0.55
+							"color": "#FFF9F0",
+							"intensity": 0.76
 						},
 						"items": {
-							"color": "#FFECC5",
-							"intensity": 0.6
+							"color": "#FFFBF5",
+							"intensity": 0.86
 						}
 					},
 					"midnight": {
+						"maxBrightness": 0.9,
+						"bloom": 0.025,
 						"saturation": 0.65,
 						"board": {
-							"color": "#45417F",
-							"intensity": 0.012
+							"color": "#A9C4FF",
+							"intensity": 0.04
 						},
 						"items": {
 							"color": "#64639D",
@@ -121,6 +130,8 @@
 						}
 					},
 					"dusk": {
+						"maxBrightness": 0.9,
+						"bloom": 0.06,
 						"saturation": 0.9,
 						"board": {
 							"color": "#FF705D",

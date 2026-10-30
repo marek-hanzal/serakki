@@ -9,6 +9,8 @@ it("retimes independent ground and Item light across custom dawn and midnight", 
 	const reference = {
 		...DefaultAtmosphereLighting,
 		day: {
+			maxBrightness: 0.9,
+			bloom: 0,
 			saturation: 1,
 			body: {
 				angle: 270,
@@ -24,6 +26,8 @@ it("retimes independent ground and Item light across custom dawn and midnight", 
 			},
 		},
 		night: {
+			maxBrightness: 0.9,
+			bloom: 0,
 			saturation: 0.5,
 			body: {
 				angle: 270,
@@ -156,7 +160,7 @@ it("moves each phase color across the Board while night reduces ambient without 
 		});
 		expect(center.board.color).not.toBe(right.board.color);
 		expect(center.board.color).not.toBe(left.board.color);
-		expect(center.maxBrightness).toBeLessThanOrEqual(0.9);
+		expect(center.maxBrightness).toBe(time === 765 ? 1 : 0.9);
 	}
 	const endLeft = readAtmosphereLightingFn(lighting, 1170, {
 		x: 0,

@@ -11,6 +11,7 @@ import type { PixiApplicationOwner } from "~/tile-rendering/service/PixiApplicat
 import { AnimationDriver } from "~/tile-rendering/service/AnimationDriver";
 import { MainActorStore } from "~/tile-rendering/service/MainActorStore";
 import { createLightFieldFx } from "~/tile-rendering/fx/createLightFieldFx";
+import { createAtmosphereBloomFx } from "~/tile-rendering/fx/createAtmosphereBloomFx";
 import type { PointLight } from "~/lighting/type/PointLight";
 import type { ActorVisual } from "~/tile-rendering/type/ActorVisual";
 import { readPointLightingFn } from "~/lighting/fn/readPointLightingFn";
@@ -45,7 +46,7 @@ export const createBoardLightingFx = Effect.fn("createBoardLightingFx")(function
 	readonly time: GameTimeSchema.Type;
 	readonly readEnvironmentFn: () => AtmosphereEnvironment;
 	readonly application: PixiApplicationOwner;
-	readonly surface: Pick<MainSurface, "lightingContainer" | "readLayoutFn">;
+	readonly surface: Pick<MainSurface, "lightingContainer" | "bloomContainer" | "readLayoutFn">;
 	readonly readGraphicsSettingsFn?: () => GraphicsSettingsSchema.Type;
 	readonly surfaceLighting?: {
 		readonly sources: createArtworkLightSourcesFx.Owner;
@@ -97,6 +98,14 @@ export const createBoardLightingFx = Effect.fn("createBoardLightingFx")(function
 			}),
 			(field) => field.closeFx,
 		);
+		const bloom = yield* Effect.acquireRelease(
+			createAtmosphereBloomFx({
+				container: surface.bloomContainer,
+				atmosphereSource: field.atmosphereSource,
+			}),
+			(owner) => owner.closeFx,
+		);
+		let bloomEnabled = false;
 		const camera = new Matrix();
 		const inverseCamera = new Matrix();
 		const physical = new Matrix();
@@ -118,8 +127,9 @@ export const createBoardLightingFx = Effect.fn("createBoardLightingFx")(function
 					aspectRatio: layout.width / layout.height,
 				});
 			current = sampleFn(0.5, 0.5);
-			// Two adjacent LUT planes share one upload: incident RGB/ceiling, then grading/shadow fill.
+			// Two adjacent LUT planes share one upload: incident RGB/ceiling, then grading/shadow fill/bloom.
 			const nextGround = new Float32Array(fieldSize * fieldSize * 8);
+			bloomEnabled = false;
 			for (let y = 0; y < fieldSize; y++)
 				for (let x = 0; x < fieldSize; x++) {
 					const sample = sampleFn(x / (fieldSize - 1), y / (fieldSize - 1));
@@ -131,6 +141,8 @@ export const createBoardLightingFx = Effect.fn("createBoardLightingFx")(function
 					nextGround[offset + 3] = sample.maxBrightness ** 2.2;
 					nextGround[offset + fieldSize * 4] = sample.saturation;
 					nextGround[offset + fieldSize * 4 + 1] = sample.shadowCapacity;
+					nextGround[offset + fieldSize * 4 + 2] = sample.bloom;
+					bloomEnabled ||= sample.bloom > 0;
 				}
 			if (
 				ground.length !== nextGround.length ||
@@ -472,6 +484,14 @@ export const createBoardLightingFx = Effect.fn("createBoardLightingFx")(function
 							profile.transition?.progress,
 						],
 					},
+				}),
+			);
+			runSyncFn(
+				bloom.updateFx({
+					width: application.app.screen.width,
+					height: application.app.screen.height,
+					board: layout,
+					enabled: bloomEnabled,
 				}),
 			);
 		};

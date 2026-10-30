@@ -46,6 +46,34 @@ const LightingFrameFields = ({
 		data-ui="AtmosphereLightingFrame"
 	>
 		<StudioNumberControl
+			label="Brightness limit"
+			description="The upper brightness of lit surfaces during this phase, even when strong lamps overlap. 1 allows full brightness. The limit follows the same traveling front as the light; Bloom adds its glow afterward."
+			value={value.maxBrightness}
+			min={0}
+			max={1}
+			step={0.01}
+			onChangeFn={(maxBrightness) =>
+				onChangeFn({
+					...value,
+					maxBrightness,
+				})
+			}
+		/>
+		<StudioNumberControl
+			label="Bloom"
+			description="Soft glow from the lit Board and artwork. 0 turns the glow off; higher values make this phase shine more strongly."
+			value={value.bloom}
+			min={0}
+			max={4}
+			step={0.05}
+			onChangeFn={(bloom) =>
+				onChangeFn({
+					...value,
+					bloom,
+				})
+			}
+		/>
+		<StudioNumberControl
 			label="Saturation"
 			description="Color richness where ambient light dominates: 0 is grayscale, 1 preserves saturation, 2 is vivid. Follows the phase's traveling front and blends with nearby lamps by their light energy, without changing power or shadows."
 			value={value.saturation}
@@ -230,25 +258,26 @@ export const AtmosphereLightingFields = ({
 				{
 					type: "off",
 				},
-				() => preset.day,
+				(off) => ({
+					...preset.day,
+					maxBrightness: off.maxBrightness,
+				}),
 			)
 			.exhaustive();
 		onChangeFn(
 			match(type)
 				.with("off", () => ({
 					type: "off" as const,
-					maxBrightness: value.maxBrightness,
+					maxBrightness: frame.maxBrightness,
 					shadowCapacity: value.shadowCapacity,
 				}))
 				.with("fixed", () => ({
 					type: "fixed" as const,
-					maxBrightness: value.maxBrightness,
 					shadowCapacity: value.shadowCapacity,
 					frame,
 				}))
 				.with("cycle", () => ({
 					...preset,
-					maxBrightness: value.maxBrightness,
 					shadowCapacity: value.shadowCapacity,
 					day: frame,
 				}))
@@ -283,20 +312,22 @@ export const AtmosphereLightingFields = ({
 						]}
 					/>
 				</StudioValueField>
-				<StudioNumberControl
-					label="Brightness limit"
-					description="The brightest the combined lighting can become, even when several strong lamps overlap. 0 makes the lit surfaces black; 1 allows full brightness. Try 0.9 to leave room below pure white. This does not change the strength or reach of individual lights."
-					value={value.maxBrightness}
-					min={0}
-					max={1}
-					step={0.01}
-					onChangeFn={(maxBrightness) =>
-						onChangeFn({
-							...value,
-							maxBrightness,
-						})
-					}
-				/>
+				{value.type === "off" ? (
+					<StudioNumberControl
+						label="Brightness limit"
+						description="The upper brightness of surfaces lit by Item lights while ambient light is off. 0 makes lit surfaces black; 1 allows full brightness. This does not change individual light strength or reach."
+						value={value.maxBrightness}
+						min={0}
+						max={1}
+						step={0.01}
+						onChangeFn={(maxBrightness) =>
+							onChangeFn({
+								...value,
+								maxBrightness,
+							})
+						}
+					/>
+				) : null}
 				<StudioNumberControl
 					label="Shadow capacity"
 					description="How much competing light is needed to fill local shadows. Raise this to keep shadows visible under more ambient or overlapping lamps. Lower it to let nearby lamps fill shadows sooner. Sun and Moon shadows affect only ambient light. It never changes brightness or artwork tint."

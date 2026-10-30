@@ -68,6 +68,10 @@ export const createMainSurfaceFx = Effect.fn("createMainSurfaceFx")(
 				eventMode: "none",
 				label: "GridLayer",
 			});
+			const bloomContainer = new Container({
+				eventMode: "passive",
+				label: "AtmosphereBloomWorld",
+			});
 			const boardActorLayer = new Container({
 				eventMode: "passive",
 				label: "BoardActorLayer",
@@ -101,15 +105,15 @@ export const createMainSurfaceFx = Effect.fn("createMainSurfaceFx")(
 			boardGrid.mask = boardMask;
 			lightingContainer.mask = boardMask;
 			boardActorLayer.mask = boardMask;
-			boardPresentationLayer.addChild(
+			bloomContainer.addChild(
 				gridLayer,
 				dropFeedback.container,
 				boardMask,
 				occlusionContainer,
 				boardActorLayer,
 				transientActorLayer,
-				foregroundLayer,
 			);
+			boardPresentationLayer.addChild(bloomContainer, foregroundLayer);
 			application.stage.addChild(boardPresentationLayer);
 			application.stage.eventMode = "static";
 			let closed = false;
@@ -212,6 +216,7 @@ export const createMainSurfaceFx = Effect.fn("createMainSurfaceFx")(
 
 			return {
 				lightingContainer,
+				bloomContainer,
 				occlusionLayer,
 				readLayoutFn: () => layout,
 				foregroundLayer,
@@ -222,8 +227,8 @@ export const createMainSurfaceFx = Effect.fn("createMainSurfaceFx")(
 							if (closed) return;
 							closed = true;
 							// Drop feedback owns its own cleanup after the surface closes.
-							if (dropFeedback.container.parent === boardPresentationLayer) {
-								boardPresentationLayer.removeChild(dropFeedback.container);
+							if (dropFeedback.container.parent === bloomContainer) {
+								bloomContainer.removeChild(dropFeedback.container);
 							}
 							if (!boardPresentationLayer.destroyed) {
 								boardPresentationLayer.destroy({

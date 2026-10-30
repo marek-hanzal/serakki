@@ -63,7 +63,7 @@ export namespace createLightFieldFx {
 		readonly sources: readonly PointLight[];
 		readonly casters: readonly Caster[];
 		readonly lighting: {
-			/** Side-by-side RGBA planes: ambient RGB/ceiling, then saturation/shadow capacity in RG. */
+			/** Side-by-side RGBA planes: ambient RGB/ceiling, then saturation/shadow capacity/bloom in RGB. */
 			readonly ground: Float32Array;
 			readonly bodyKey: readonly number[];
 			readonly policyKey: readonly unknown[];
@@ -73,6 +73,8 @@ export namespace createLightFieldFx {
 	}
 	export interface Owner {
 		readonly container: Container;
+		/** Borrowed only while this owner lives; the atmosphere bloom reads the same upload. */
+		readonly atmosphereSource: BufferImageSource;
 		readonly updateFx: (frame: Frame) => Effect.Effect<void>;
 		readonly closeFx: Effect.Effect<void>;
 	}
@@ -1056,6 +1058,7 @@ export const createLightFieldFx = Effect.fn("createLightFieldFx")(function* ({
 		});
 		return {
 			container,
+			atmosphereSource: atmosphereTexture,
 			updateFx,
 			closeFx,
 		} satisfies createLightFieldFx.Owner;
