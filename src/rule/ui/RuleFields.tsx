@@ -159,12 +159,7 @@ const RulePredicateFields = ({
 			{
 				type: "in-stack",
 			},
-			() => (
-				<p className="rounded-lg border border-line bg-surface-raised p-4 text-sm leading-6 text-muted">
-					Checks whether this Item is tucked away in a stack, or inside an Inventory
-					carried by a sleeping Item. The visible top of a stack does not count.
-				</p>
-			),
+			() => null,
 		)
 		.with(
 			{
