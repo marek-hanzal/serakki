@@ -76,7 +76,10 @@ export const checkRuntimeDeliveriesFn = ({ runtime }: checkRuntimeDeliveriesFn.P
 			issues.push(issueFn(DeliveryTargetIssueReasonEnumSchema.enum.OwnerMissing));
 			continue;
 		}
-		if (owner.location.scope !== LocationScopeEnumSchema.enum.Board) {
+		if (
+			owner.location.scope !== LocationScopeEnumSchema.enum.Board &&
+			owner.location.scope !== LocationScopeEnumSchema.enum.Stack
+		) {
 			issues.push(issueFn(DeliveryTargetIssueReasonEnumSchema.enum.OwnerNotOnBoard));
 			continue;
 		}

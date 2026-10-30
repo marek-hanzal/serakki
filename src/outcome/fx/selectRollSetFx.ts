@@ -4,11 +4,13 @@ import type { BoardLocationSchema } from "~/item-location/schema/BoardLocationSc
 import type { RollSetSchema } from "~/outcome/schema/RollSetSchema";
 import { resolveOutcomeRulesEnabledFx } from "./resolveOutcomeRulesEnabledFx";
 import type { OutcomeTableSchema } from "~/outcome/schema/OutcomeTableSchema";
+import type { IdSchema } from "~/game-value/schema/IdSchema";
 
 export namespace selectRollSetFx {
 	export interface Props {
 		readonly set: OutcomeTableSchema.Type;
 		readonly origin: BoardLocationSchema.Type;
+		readonly subjectItemId?: IdSchema.Type;
 	}
 }
 
@@ -20,6 +22,7 @@ export namespace selectRollSetFx {
 export const selectRollSetFx = Effect.fn("selectRollSetFx")(function* ({
 	set,
 	origin,
+	subjectItemId,
 }: selectRollSetFx.Props) {
 	const available: RollSetSchema.Type[] = [];
 	for (const candidate of set) {
@@ -27,6 +30,7 @@ export const selectRollSetFx = Effect.fn("selectRollSetFx")(function* ({
 			yield* resolveOutcomeRulesEnabledFx({
 				origin,
 				rules: candidate.rules,
+				subjectItemId,
 			})
 		)
 			available.push(candidate);

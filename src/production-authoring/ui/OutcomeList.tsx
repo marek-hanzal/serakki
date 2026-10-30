@@ -4,6 +4,8 @@ import { editStudioCollectionFn } from "~/studio-control/fn/editStudioCollection
 
 import {
 	Footprints,
+	Layers,
+	Undo2,
 	History,
 	MapPin,
 	ListMusic,
@@ -30,6 +32,29 @@ const readOutcomeAddOptionsFn = (
 	inventorySpaceUid: string | undefined,
 	onSelectFn: (outcome: ProductionDraft.Outcome) => void,
 ): readonly ActionMenuOption[] => [
+	{
+		id: "stack",
+		label: "Stack",
+		description: "Preserve this exact Item asleep beneath a fresh active form.",
+		icon: <Layers className="size-5" />,
+		onSelectFn: () =>
+			onSelectFn({
+				type: "stack",
+				itemUid: "",
+				rules: [],
+			}),
+	},
+	{
+		id: "restore",
+		label: "Restore",
+		description: "Retire this form and restore its predecessor. Without one, remove this Item.",
+		icon: <Undo2 className="size-5" />,
+		onSelectFn: () =>
+			onSelectFn({
+				type: "restore",
+				rules: [],
+			}),
+	},
 	{
 		id: "move",
 		label: "Move",
@@ -169,9 +194,9 @@ export const OutcomeList = ({
 			<StudioFormSectionDivider
 				description={
 					<Markdown>
-						Choose what this group does: create Items, move an Item or the player,
-						replace a Board, or change the music. Each result can have its own
-						conditions.
+						Choose what this group does: create Items, move an Item or the player, stack
+						or restore a form, replace a Board, or change the music. Each result can
+						have its own conditions.
 					</Markdown>
 				}
 				title="Outcomes"
@@ -208,7 +233,8 @@ export const OutcomeList = ({
 				renderSelectedItemPreviewFn={(index) => (
 					<StudioItemSearchThumbnail
 						item={
-							index === undefined || value[index]?.type !== "item"
+							index === undefined ||
+							(value[index]?.type !== "item" && value[index]?.type !== "stack")
 								? undefined
 								: items.get(value[index].itemUid)
 						}

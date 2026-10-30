@@ -105,7 +105,9 @@ export const applyPositionedItemMergesFx = Effect.fn("applyPositionedItemMergesF
 				action: resolved.rule.action,
 				effect: resolved.rule.effect,
 				resultItemUid:
-					resolved.rule.effect === "replace" ? resolved.rule.result : undefined,
+					resolved.rule.effect === "replace" || resolved.rule.effect === "stack"
+						? resolved.rule.result
+						: undefined,
 				via: "placement",
 			},
 			...merged.facts,

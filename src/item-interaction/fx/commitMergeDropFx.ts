@@ -162,6 +162,7 @@ export const commitMergeDropFx = Effect.fn("commitMergeDropFx")(function* ({
 			SpaceNotFoundError: rejectBlockedFx,
 			ItemUnitsUnavailableError: rejectBlockedFx,
 			ItemStatefulError: rejectBlockedFx,
+			ItemStackDepthExceededError: rejectBlockedFx,
 			PlacementUnavailableError: rejectBlockedFx,
 			JobOwnerBusyError: rejectBlockedFx,
 			ItemJobScopedError: rejectBlockedFx,

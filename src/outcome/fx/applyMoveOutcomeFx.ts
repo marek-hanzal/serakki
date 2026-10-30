@@ -1,3 +1,5 @@
+import type { ItemStackFx } from "~/item-stack/context/ItemStackFx";
+import type { ItemStackDepthExceededError } from "~/item-stack/error/ItemStackDepthExceededError";
 import { GameConfigFx } from "~/game-config/context/GameConfigFx";
 import { Effect, Random } from "effect";
 import { OutcomeCascadeFx } from "~/outcome/context/OutcomeCascadeFx";
@@ -56,7 +58,8 @@ type MoveOutcomeError =
 	| JobNotReadyError
 	| JobQueueFullError
 	| SpaceNotFoundError
-	| ItemOutcomeMergeUnavailableError;
+	| ItemOutcomeMergeUnavailableError
+	| ItemStackDepthExceededError;
 
 /** Picks one legal Board cell uniformly, then uses canonical movement or directional merge settlement. */
 export const applyMoveOutcomeFx: (props: {
@@ -66,7 +69,7 @@ export const applyMoveOutcomeFx: (props: {
 }) => Effect.Effect<
 	RuntimeFactResult,
 	MoveOutcomeError,
-	GameConfigFx | RuntimeFx | MergeRuntimeFx
+	GameConfigFx | RuntimeFx | MergeRuntimeFx | ItemStackFx
 > = Effect.fn("applyMoveOutcomeFx")(function* ({
 	outcome,
 	runtime,
@@ -297,7 +300,10 @@ export const applyMoveOutcomeFx: (props: {
 					targetLocation: target.location,
 					action: rule.action,
 					effect: rule.effect,
-					resultItemUid: rule.effect === "replace" ? rule.result : undefined,
+					resultItemUid:
+						rule.effect === "replace" || rule.effect === "stack"
+							? rule.result
+							: undefined,
 					via: "move",
 				},
 				...merged.facts,

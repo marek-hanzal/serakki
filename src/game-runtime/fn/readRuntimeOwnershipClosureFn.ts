@@ -2,7 +2,7 @@ import type { IdSchema } from "~/game-value/schema/IdSchema";
 import type { RuntimeItemSchema } from "~/game-runtime/schema/RuntimeItemSchema";
 import type { JobSchema } from "~/production-job/schema/JobSchema";
 
-/** Follows item-owned inputs and jobs, then each job's committed material, from any root set. */
+/** Follows dormant predecessors, inputs and jobs, then each job's committed material. */
 export const readRuntimeOwnershipClosureFn = ({
 	rootItemIds,
 	items,
@@ -14,6 +14,7 @@ export const readRuntimeOwnershipClosureFn = ({
 }) => {
 	const ownerItemIds = new Set(rootItemIds);
 	const inputItemIds = new Set<IdSchema.Type>();
+	const stackItemIds = new Set<IdSchema.Type>();
 	const jobIds = new Set<IdSchema.Type>();
 	const jobItemIds = new Set<IdSchema.Type>();
 
@@ -21,15 +22,13 @@ export const readRuntimeOwnershipClosureFn = ({
 	while (changed) {
 		changed = false;
 		for (const item of items) {
-			if (
-				item.location.scope === "input" &&
-				ownerItemIds.has(item.location.ownerItemId) &&
-				!inputItemIds.has(item.id)
-			) {
-				inputItemIds.add(item.id);
-				ownerItemIds.add(item.id);
-				changed = true;
-			}
+			const location = item.location;
+			if (location.scope !== "input" && location.scope !== "stack") continue;
+			const ownedIds = location.scope === "input" ? inputItemIds : stackItemIds;
+			if (!ownerItemIds.has(location.ownerItemId) || ownedIds.has(item.id)) continue;
+			ownedIds.add(item.id);
+			ownerItemIds.add(item.id);
+			changed = true;
 		}
 		for (const job of jobs) {
 			if (ownerItemIds.has(job.ownerItemId) && !jobIds.has(job.id)) {
@@ -51,6 +50,7 @@ export const readRuntimeOwnershipClosureFn = ({
 	return {
 		ownerItemIds,
 		inputItemIds,
+		stackItemIds,
 		jobIds,
 		jobItemIds,
 	};

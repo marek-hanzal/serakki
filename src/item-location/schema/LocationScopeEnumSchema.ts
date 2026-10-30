@@ -9,6 +9,7 @@ export const LocationScopeEnumSchema = z
 		Job: "job",
 		Reserved: "reserved",
 		Delivery: "delivery",
+		Stack: "stack",
 	})
 	.meta({
 		id: "LocationScopeEnumSchema",

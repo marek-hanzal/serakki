@@ -12,7 +12,12 @@ export const readItemChainQueryFn = (
 	kinds: [
 		"line-item-outcome",
 		"merge-replacement",
+		"merge-stack",
+		"stack-outcome",
 		"merge-target-replacement",
+		"merge-target-stack",
+		"restore-outcome",
+		"merge-restore",
 		"merge-item-outcome",
 		"depletion-item-outcome",
 		"merge-space",

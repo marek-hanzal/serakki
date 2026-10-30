@@ -93,6 +93,7 @@ const readDetailLineStateFx = Effect.fn("readDetailLineStateFx")(function* ({
 		};
 	const rules = yield* lineRulesFx({
 		origin: owner.location,
+		subjectItemId: owner.id,
 		rules: line.rules,
 	});
 	const visible = resolveLineShowFn({

@@ -1,3 +1,5 @@
+import type { IdSchema } from "~/game-value/schema/IdSchema";
+import { hasOwnerStackOutcomeFn } from "~/outcome/fn/hasOwnerStackOutcomeFn";
 import { MergeRandomSeedFx } from "~/item-merge/context/MergeRandomSeedFx";
 import { abortJobRuntimeFx } from "~/production-job/fx/abortJobRuntimeFx";
 import { forceRemoveRuntimeItemFx } from "~/game-runtime/fx/forceRemoveRuntimeItemFx";
@@ -23,6 +25,7 @@ export const settleTerminalItemRuntimeFx = Effect.fn("settleTerminalItemRuntimeF
 	removalMode,
 	origin,
 	outcome,
+	lineUid,
 	randomSeed,
 	runtime,
 }: {
@@ -31,101 +34,127 @@ export const settleTerminalItemRuntimeFx = Effect.fn("settleTerminalItemRuntimeF
 	readonly removalMode?: "kill-switch";
 	readonly origin: BoardLocationSchema.Type;
 	readonly outcome?: OutcomeTableSchema.Type;
+	readonly lineUid?: IdSchema.Type;
 	readonly randomSeed: string;
 	readonly runtime: RuntimeSchema.Type;
 }) {
-	const removal =
-		removalMode === "kill-switch"
-			? yield* forceRemoveRuntimeItemFx({
-					item,
-					origin,
-					runtime,
-				})
-			: yield* removeRuntimeItemIdentityFx({
-					item,
-					runtime,
-				});
-	const removalFacts = "facts" in removal ? removal.facts : removal.events;
-	let draft = removal.runtime;
-	let abortedFacts: readonly EngineFact[] = [];
-	const materialJobId =
-		item.location.scope === "job" || item.location.scope === "reserved"
-			? item.location.jobId
-			: undefined;
-	if (
-		removalMode !== "kill-switch" &&
-		materialJobId !== undefined &&
-		draft.jobs.some((job) => job.id === materialJobId)
-	) {
-		const aborted = yield* abortJobRuntimeFx({
-			reason: cause === "expired" ? "material-expired" : "material-depleted",
-			jobId: materialJobId,
-			runtime: draft,
-		}).pipe(
-			Effect.provideService(RuntimeFx, {
-				read: Effect.succeed(runtime),
-			}),
-		);
-		draft = aborted.runtime;
-		abortedFacts = aborted.facts;
-	}
-	let outcomeEffects: readonly EngineFact.AppliedOutcome[] = [];
-	let outcomeDiscarded: readonly GameEventSchema.Type[] = [];
-	if (outcome !== undefined) {
-		const inheritedSeedFx = yield* MergeRandomSeedFx;
-		const seed =
-			inheritedSeedFx === undefined
-				? randomSeed
-				: `serakki:placement-terminal-outcome:v1:${yield* inheritedSeedFx}`;
-		const placed = yield* Effect.gen(function* () {
-			const resolved = yield* resolveOutcomeTableFx({
-				ownerItemId: item.id,
-				origin,
-				outcome,
-			});
-			if (resolved.roll.length === 0)
-				return {
-					runtime: draft,
-					effects: [],
-					discarded: [],
-				};
-			const [placement, withOutcome] = yield* applyOutcomeTableFx({
-				ownershipRuntime: runtime,
-				overflow: removalMode === "kill-switch" ? "discard" : undefined,
-				outcome: resolved,
-				runtime: draft,
-			});
-			return {
-				runtime: withOutcome,
-				effects: placement.effects,
-				discarded: placement.discarded.map(
-					(loss): GameEventSchema.Type => ({
-						type: GameEventEnumSchema.enum.ItemDiscarded,
-						space: origin.space,
+	const inheritedSeedFx = yield* MergeRandomSeedFx;
+	const seed =
+		inheritedSeedFx === undefined
+			? randomSeed
+			: `serakki:placement-terminal-outcome:v1:${yield* inheritedSeedFx}`;
+	const settled = yield* Effect.gen(function* () {
+		const resolved =
+			outcome === undefined
+				? ({
+						roll: [],
+					} satisfies resolveOutcomeTableFx.Result)
+				: yield* resolveOutcomeTableFx({
 						ownerItemId: item.id,
-						itemUid: loss.itemUid,
-						quantity: loss.quantity,
-						source: cause === "expired" ? "expiry-outcome" : "depletion-outcome",
-						reason: loss.reason,
-					}),
+						origin,
+						outcome,
+						lineUid,
+					});
+		const retainForTransform = hasOwnerStackOutcomeFn({
+			ownerItemId: item.id,
+			roll: resolved.roll,
+		});
+		let draft = runtime;
+		const removalFacts: EngineFact[] = [];
+		if (retainForTransform) {
+			draft = {
+				...runtime,
+				items: runtime.items.map((candidate) =>
+					candidate.id === item.id && candidate.location.scope !== "board"
+						? {
+								...candidate,
+								location: {
+									scope: "terminal",
+									origin,
+								},
+							}
+						: candidate,
 				),
 			};
-		}).pipe(
-			Effect.provideService(RuntimeFx, {
-				read: Effect.succeed(runtime),
-			}),
-			Random.withSeed(seed),
-		);
-		draft = placed.runtime;
-		outcomeEffects = placed.effects;
-		outcomeDiscarded = placed.discarded;
-	}
-	const itemWasVisible = item.location.scope === LocationScopeEnumSchema.enum.Board;
-	const replacementItemIds = outcomeEffects.flatMap((effect) =>
-		effect.type === "item" ? effect.placement.spawn.map((spawned) => spawned.id) : [],
+		} else if (removalMode === "kill-switch") {
+			const removal = yield* forceRemoveRuntimeItemFx({
+				item,
+				origin,
+				runtime,
+			});
+			draft = removal.runtime;
+			removalFacts.push(...removal.facts);
+		} else {
+			const removal = yield* removeRuntimeItemIdentityFx({
+				item,
+				runtime,
+			});
+			draft = removal.runtime;
+			removalFacts.push(...removal.events);
+		}
+		let abortedFacts: readonly EngineFact[] = [];
+		const materialJobId =
+			item.location.scope === "job" || item.location.scope === "reserved"
+				? item.location.jobId
+				: undefined;
+		if (
+			(retainForTransform || removalMode !== "kill-switch") &&
+			materialJobId !== undefined &&
+			draft.jobs.some((job) => job.id === materialJobId)
+		) {
+			const aborted = yield* abortJobRuntimeFx({
+				reason: cause === "expired" ? "material-expired" : "material-depleted",
+				jobId: materialJobId,
+				overflow: removalMode === "kill-switch" ? "discard" : undefined,
+				runtime: draft,
+			});
+			draft = aborted.runtime;
+			abortedFacts = aborted.facts;
+		}
+		const [placement, withOutcome] = yield* applyOutcomeTableFx({
+			ownershipRuntime: runtime,
+			overflow: removalMode === "kill-switch" ? "discard" : undefined,
+			outcome: resolved,
+			runtime: draft,
+		});
+		return {
+			runtime: withOutcome,
+			removalFacts,
+			abortedFacts,
+			outcomeEffects: placement.effects,
+			outcomeDiscarded: placement.discarded.map(
+				(loss): GameEventSchema.Type => ({
+					type: GameEventEnumSchema.enum.ItemDiscarded,
+					space: origin.space,
+					ownerItemId: item.id,
+					itemUid: loss.itemUid,
+					quantity: loss.quantity,
+					source: cause === "expired" ? "expiry-outcome" : "depletion-outcome",
+					reason: loss.reason,
+				}),
+			),
+		};
+	}).pipe(
+		Effect.provideService(RuntimeFx, {
+			read: Effect.succeed(runtime),
+		}),
+		Random.withSeed(seed),
 	);
+	const { removalFacts, abortedFacts, outcomeEffects, outcomeDiscarded } = settled;
+	const itemWasVisible = item.location.scope === LocationScopeEnumSchema.enum.Board;
+	const replacementItemIds = outcomeEffects.flatMap((effect) => {
+		if (effect.type === "item") return effect.placement.spawn.map((spawned) => spawned.id);
+		if (
+			(effect.type === "stack" || effect.type === "restore") &&
+			effect.activatedItemId !== undefined
+		)
+			return [
+				effect.activatedItemId,
+			];
+		return [];
+	});
 	return {
-		runtime: draft,
+		runtime: settled.runtime,
 		facts: [
 			...removalFacts,
 			{

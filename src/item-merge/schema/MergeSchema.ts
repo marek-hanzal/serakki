@@ -81,6 +81,31 @@ const ReplaceSchema = z
 		description: "A merge that replaces its selected receiving item with an explicit result.",
 	});
 
+const StackSchema = z
+	.object({
+		...BaseSchema.shape,
+		effect: z.literal("stack"),
+		result: IdSchema.describe("The Item definition of the fresh active receiving form."),
+	})
+	.strict()
+	.meta({
+		id: "merge.StackSchema",
+		description:
+			"A merge that preserves its exact receiving Item asleep beneath a fresh result form.",
+	});
+
+const RestoreSchema = z
+	.object({
+		...BaseSchema.shape,
+		effect: z.literal("restore"),
+	})
+	.strict()
+	.meta({
+		id: "merge.RestoreSchema",
+		description:
+			"A merge that retires its receiver and restores its exact predecessor, or removes a receiver with no predecessor.",
+	});
+
 const SpaceBaseSchema = z
 	.object({
 		action: SourceActionSchema.extract([
@@ -101,6 +126,8 @@ export const MergeSchema = z
 			KeepSchema,
 			RemoveSchema,
 			ReplaceSchema,
+			StackSchema,
+			RestoreSchema,
 		]),
 		z.discriminatedUnion("effect", [
 			SpaceBaseSchema.extend({
@@ -117,6 +144,13 @@ export const MergeSchema = z
 				effect: TargetEffectSchema.extract([
 					"Spend",
 				]),
+			}),
+			SpaceBaseSchema.extend({
+				effect: z.literal("stack"),
+				result: IdSchema,
+			}),
+			SpaceBaseSchema.extend({
+				effect: z.literal("restore"),
 			}),
 			SpaceBaseSchema.extend({
 				effect: TargetEffectSchema.extract([

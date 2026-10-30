@@ -304,3 +304,54 @@ beforeAll(() => {
 });
 
 afterAll(() => RendererRuntime.dispose());
+
+it("retires sleeping controls without a removal receipt and follows the exact form back on Restore", async () => {
+	const { owner, readControl, notifyFn } = await renderObservedDetail();
+	await act(async () =>
+		openItemDetail(readControl(), {
+			itemId: owner.id,
+			origin: null,
+		}),
+	);
+	const top = {
+		...owner,
+		id: "runtime:temporary",
+	};
+	const sleeping = {
+		...owner,
+		location: {
+			scope: "stack",
+			ownerItemId: top.id,
+		},
+	} satisfies RuntimeItemSchema.Type;
+	await act(async () =>
+		notifyFn([
+			sleeping,
+			top,
+		]),
+	);
+	expect(readControl().state).toMatchObject({
+		target: {
+			itemId: top.id,
+			preserveScroll: true,
+		},
+	});
+	await act(async () =>
+		notifyFn(
+			[
+				{
+					...owner,
+					revision: "restored",
+				},
+			],
+			top,
+		),
+	);
+	expect(readControl().state).toMatchObject({
+		target: {
+			itemId: owner.id,
+			preserveScroll: true,
+			removal: undefined,
+		},
+	});
+});

@@ -184,6 +184,8 @@ const OperationSummary = ({
 								keep: "keep",
 								remove: "remove",
 								replace: "replace",
+								stack: "stack",
+								restore: "restore predecessor",
 								spend: "spend 1 Unit",
 							}[data.effect]
 						}

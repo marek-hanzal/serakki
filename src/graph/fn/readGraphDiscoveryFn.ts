@@ -68,7 +68,11 @@ const readEdgeFn = (edge: GraphEdge): GraphDiscoveryEdge => {
 			},
 			() => (annotations.outcome?.type === "move" ? annotations.outcome.distance : undefined),
 		)
-		.otherwise(() => annotations.condition?.query.distance);
+		.otherwise(() =>
+			annotations.condition?.type === "in-stack"
+				? undefined
+				: annotations.condition?.query.distance,
+		);
 	return {
 		id: edge.id,
 		from: edge.from,
@@ -196,6 +200,7 @@ export const readGraphDiscoveryFn = (
 		if (operation.kind === "merge") {
 			if (operation.target !== undefined) nodeIds.add(operation.target);
 			if (operation.replacement !== undefined) nodeIds.add(operation.replacement);
+			if (operation.stackForm !== undefined) nodeIds.add(operation.stackForm);
 			if (operation.destination !== undefined) nodeIds.add(operation.destination);
 		}
 	}

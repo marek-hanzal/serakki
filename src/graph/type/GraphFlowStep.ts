@@ -9,7 +9,7 @@ export interface GraphFlowStep {
 	readonly owner: string;
 	readonly evidence: {
 		readonly fromRole: "owner" | "input" | "target";
-		readonly output: "replacement" | "outcome";
+		readonly output: "replacement" | "stack" | "outcome";
 		readonly participants: readonly string[];
 		/** Authored owner timing only; the operation reference is snapshot-bound. */
 		readonly scheduling?:

@@ -1,3 +1,4 @@
+import type { ItemStackDepthExceededError } from "~/item-stack/error/ItemStackDepthExceededError";
 import type { SpaceNotFoundError } from "~/space/error/SpaceNotFoundError";
 import type { MergeTransportUnavailableError } from "~/item-merge/error/MergeTransportUnavailableError";
 import { Context, type Effect } from "effect";
@@ -40,7 +41,7 @@ interface MergeRuntimeResult {
 	readonly runtime: RuntimeSchema.Type;
 }
 
-type MergeRuntimeError =
+export type MergeRuntimeError =
 	| ItemJobScopedError
 	| ItemNotFoundError
 	| ItemNotOnBoardError
@@ -59,7 +60,8 @@ type MergeRuntimeError =
 	| PreviousSpaceUnavailableError
 	| MergeTransportUnavailableError
 	| SpaceNotFoundError
-	| ItemOutcomeMergeUnavailableError;
+	| ItemOutcomeMergeUnavailableError
+	| ItemStackDepthExceededError;
 
 interface MergeRuntimeFxService {
 	readonly applyFx: (

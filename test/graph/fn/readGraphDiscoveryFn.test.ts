@@ -383,7 +383,10 @@ it("retains target-paid unit selection distance without leaking enclosing outcom
 	)!;
 	expect(outcomeGuard).toBeDefined();
 	const guard = result.edges.find((edge) => edge.id === outcomeGuard.id)!;
-	expect(guard.metadata.distance).toBe(outcomeGuard.annotations.condition?.query.distance);
+	const condition = outcomeGuard.annotations.condition;
+	expect(guard.metadata.distance).toBe(
+		condition !== undefined && "query" in condition ? condition.query.distance : undefined,
+	);
 	expect(guard.metadata).not.toHaveProperty("quantityMin");
 	expect(guard.metadata).not.toHaveProperty("quantityMax");
 });

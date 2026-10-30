@@ -38,7 +38,11 @@ export const makeMergeRandomFx = Effect.fn("makeMergeRandomFx")(function* <
 	const owner = rule.action === "space" ? target : source;
 	const actionSeed = rule.action === SourceActionSchema.enum.Spend ? "deposit" : rule.action;
 	const effectSeed = rule.effect === TargetEffectSchema.enum.Spend ? "deposit" : rule.effect;
-	const result = rule.effect === TargetEffectSchema.enum.Replace ? rule.result : "none";
+	const result =
+		rule.effect === TargetEffectSchema.enum.Replace ||
+		rule.effect === TargetEffectSchema.enum.Stack
+			? rule.result
+			: "none";
 
 	return yield* program.pipe(
 		Random.withSeed(

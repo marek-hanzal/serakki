@@ -18,10 +18,12 @@ const readItemSidesFn = (line: ProductionDraft.Line) => {
 	const playlists = new Set<string | undefined>();
 	for (const input of line.input) inputs.add(input.query.selector.itemUid);
 	for (const rule of line.rules)
-		for (const when of rule.when) inputs.add(when.query.selector.itemUid);
+		for (const when of rule.when)
+			if (when.type !== "in-stack") inputs.add(when.query.selector.itemUid);
 	for (const set of line.outcome ?? []) {
 		for (const rule of set.rules)
-			for (const when of rule.when) outputs.add(when.query.selector.itemUid);
+			for (const when of rule.when)
+				if (when.type !== "in-stack") outputs.add(when.query.selector.itemUid);
 		for (const roll of set.roll) {
 			for (const outcome of roll.outcome) {
 				match(outcome)
@@ -37,11 +39,17 @@ const readItemSidesFn = (line: ProductionDraft.Line) => {
 						{
 							type: "move",
 						},
+						{
+							type: "restore",
+						},
 						() => {},
 					)
 					.with(
 						{
 							type: "item",
+						},
+						{
+							type: "stack",
 						},
 						({ itemUid }) => {
 							outputs.add(itemUid);
@@ -90,7 +98,8 @@ const readItemSidesFn = (line: ProductionDraft.Line) => {
 			}
 			for (const drop of roll.outcome)
 				for (const rule of drop.rules)
-					for (const when of rule.when) outputs.add(when.query.selector.itemUid);
+					for (const when of rule.when)
+						if (when.type !== "in-stack") outputs.add(when.query.selector.itemUid);
 		}
 	}
 	return {

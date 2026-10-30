@@ -32,6 +32,34 @@ export const readOutcomePresentationFn = ({
 	const presentation = match(outcome)
 		.with(
 			{
+				type: "stack",
+			},
+			(value) => ({
+				label: `Stack → ${readItemLabelFn(value.itemUid, "No item selected")}`,
+				searchTerms: [
+					"stack",
+					value.itemUid,
+					readItemLabelFn(value.itemUid, ""),
+				],
+				summary: `Fresh form · Preserve this Item asleep${ruleSummary}`,
+			}),
+		)
+		.with(
+			{
+				type: "restore",
+			},
+			() => ({
+				label: "Restore predecessor",
+				searchTerms: [
+					"restore",
+					"stack",
+					"predecessor",
+				],
+				summary: `Retire this form · Remove if no predecessor${ruleSummary}`,
+			}),
+		)
+		.with(
+			{
 				type: "playlist",
 			},
 			(value) => {

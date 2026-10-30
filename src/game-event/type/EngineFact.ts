@@ -10,8 +10,19 @@ export namespace EngineFact {
 	export type AppliedOutcome =
 		| EngineFact.AppliedOutcome.Item
 		| EngineFact.AppliedOutcome.Move
+		| EngineFact.AppliedOutcome.Stack
+		| EngineFact.AppliedOutcome.Restore
 		| EngineFact.AppliedOutcome.SpaceReset;
 	export namespace AppliedOutcome {
+		export interface Restore extends Omit<Stack, "type"> {
+			readonly type: "restore";
+		}
+		export interface Stack {
+			readonly type: "stack";
+			readonly facts: readonly EngineFact[];
+			readonly activatedItemId?: IdSchema.Type;
+		}
+
 		export interface Move {
 			readonly type: "move";
 			readonly facts: readonly EngineFact[];

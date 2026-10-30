@@ -16,6 +16,8 @@ import { resolveSpaceOutcomeFx } from "./resolveSpaceOutcomeFx";
 export namespace resolveOutcomeTableFx {
 	export interface Props {
 		readonly ownerItemId: IdSchema.Type;
+		readonly lineUid?: IdSchema.Type;
+		readonly mergeActionId?: string;
 		readonly origin: BoardLocationSchema.Type;
 		readonly outcome: OutcomeTableSchema.Type;
 	}
@@ -29,9 +31,12 @@ export const resolveOutcomeTableFx = Effect.fn("resolveOutcomeTableFx")(function
 	origin,
 	outcome,
 	ownerItemId,
+	lineUid,
+	mergeActionId,
 }: resolveOutcomeTableFx.Props) {
 	const selected = yield* selectRollSetFx({
 		set: outcome,
+		subjectItemId: ownerItemId,
 		origin,
 	});
 	if (selected === undefined)
@@ -49,6 +54,37 @@ export const resolveOutcomeTableFx = Effect.fn("resolveOutcomeTableFx")(function
 				match(entry)
 					.with(
 						{
+							type: "stack",
+						},
+						{
+							type: "restore",
+						},
+						(outcome) =>
+							Effect.gen(function* () {
+								if (
+									!(yield* resolveOutcomeRulesEnabledFx({
+										origin,
+										rules: outcome.rules,
+										subjectItemId: ownerItemId,
+									}))
+								)
+									return undefined;
+								return outcome.type === "stack"
+									? ({
+											type: "stack",
+											ownerItemId,
+											itemUid: outcome.itemUid,
+											lineUid,
+											mergeActionId,
+										} satisfies ResolvedOutcome.Stack)
+									: ({
+											type: "restore",
+											ownerItemId,
+										} satisfies ResolvedOutcome.Restore);
+							}),
+					)
+					.with(
+						{
 							type: "move",
 						},
 						(outcome) =>
@@ -57,6 +93,7 @@ export const resolveOutcomeTableFx = Effect.fn("resolveOutcomeTableFx")(function
 									!(yield* resolveOutcomeRulesEnabledFx({
 										origin,
 										rules: outcome.rules,
+										subjectItemId: ownerItemId,
 									}))
 								)
 									return undefined;
@@ -73,6 +110,7 @@ export const resolveOutcomeTableFx = Effect.fn("resolveOutcomeTableFx")(function
 						},
 						(outcome) =>
 							resolveItemOutcomeFx({
+								subjectItemId: ownerItemId,
 								outcome,
 								origin,
 							}),
@@ -98,6 +136,7 @@ export const resolveOutcomeTableFx = Effect.fn("resolveOutcomeTableFx")(function
 									!(yield* resolveOutcomeRulesEnabledFx({
 										origin,
 										rules: outcome.rules,
+										subjectItemId: ownerItemId,
 									}))
 								)
 									return undefined;
@@ -121,6 +160,7 @@ export const resolveOutcomeTableFx = Effect.fn("resolveOutcomeTableFx")(function
 									!(yield* resolveOutcomeRulesEnabledFx({
 										origin,
 										rules: outcome.rules,
+										subjectItemId: ownerItemId,
 									}))
 								)
 									return undefined;

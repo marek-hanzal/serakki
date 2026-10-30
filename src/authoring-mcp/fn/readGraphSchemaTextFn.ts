@@ -14,6 +14,16 @@ const edgeKinds: Record<GraphEdgeKindSchema.Type, string> = {
 	"line-item-outcome": "Line owner → item outcome; includes outcomes of Interval-selected lines.",
 	"move-outcome":
 		"Outcome owner → itself; moves an existing instance at the authored distance, possibly through a source-owned merge or receiver-owned Space transport. Source-owned matching takes precedence. This is not an item producer.",
+	"stack-outcome":
+		"Outcome owner → fresh active Item definition; preserves the exact owner asleep.",
+	"restore-outcome":
+		"Outcome owner → itself as the retiring subject; predecessor is runtime-only, not an authored result definition or producer edge.",
+	"merge-stack":
+		"Merge owner → fresh active Item definition; effect preserves the exact receiver asleep.",
+	"merge-target-stack":
+		"Selected receiver → fresh active Item definition; alias retains the exact directional merge operation, not a second produced form.",
+	"merge-restore":
+		"Merge owner → receiver being retired; restores that receiver's runtime predecessor or removes it. Not a producer edge.",
 	"merge-target": "Merge owner → selected merge target; distinct from produced-item edges.",
 	"merge-replacement": "Merge owner → replacement item; distinct from a production line outcome.",
 	"merge-target-replacement":
@@ -58,7 +68,7 @@ export const readGraphSchemaTextFn = () =>
 		edgeKinds,
 		operationKinds: {
 			line: "One authored production line. Carries owner, immutable lineUid, title and small behavioral scalars. Interval-selected lines remain line operations; termination lines expose their authored cause.",
-			merge: "One authored player-triggered merge, including receiver-owned Space transport. Carries owner, explicit target when present, replacement when present, action/effect and hasOutcomes. This is not inferred from production edges.",
+			merge: "One authored player-triggered merge, including receiver-owned Space transport. Carries owner, explicit target when present, replacement or stackForm when present, action/effect and hasOutcomes. This is not inferred from production edges.",
 			lifetime: "The owner's finite lifetime and its independent enable/rules configuration.",
 			interval: "The owner's recurring interval period; interval lines own enable and rules.",
 			depletion:
@@ -130,7 +140,7 @@ export const readGraphSchemaTextFn = () =>
 			connections:
 				"graph_connections requires from, optionally to as an exact direct counterpart. direction defaults both; kinds restricts relationship occurrences. Results are relationship-oriented and may group occurrences belonging to the same authored operation without losing distinct facts. limit counts relationship occurrences, not visual groups. Pages may return Cursor for remaining relationships.",
 			operations:
-				"graph_operations has no root node. Combine operationKinds, owner, participant, role, search and filter. Search scopes title, owner, participant or all (default) reuse the Studio exact-first Fuse configuration; matching is fuzzy, not a strict substring predicate, and relevance order persists across pages. Filters combine with AND: hasOutcomes; outcomeType (item, move, space, space-reset, playlist) matches authored Outcome objects in any set/roll, including disabled or zero-chance branches, but never a Merge replacement alone; merge action/effect/ownership; line trigger/terminationCause/default/show; line or Lifetime enable; runtimeSeconds, weight, durationSeconds and intervalSeconds ranges (gte/lte inclusive, gt/lt exclusive). Line trigger is manual, clock-interval or item-termination; terminationCause is expired or depleted for the two authored item-ending pools. A missing property never matches, including false. Operations with no edges remain discoverable.",
+				"graph_operations has no root node. Combine operationKinds, owner, participant, role, search and filter. Search scopes title, owner, participant or all (default) reuse the Studio exact-first Fuse configuration; matching is fuzzy, not a strict substring predicate, and relevance order persists across pages. Filters combine with AND: hasOutcomes; outcomeType (item, move, stack, restore, space, space-reset, playlist) matches authored Outcome objects in any set/roll, including disabled or zero-chance branches, but never a Merge replacement alone; merge action/effect/ownership; line trigger/terminationCause/default/show; line or Lifetime enable; runtimeSeconds, weight, durationSeconds and intervalSeconds ranges (gte/lte inclusive, gt/lt exclusive). Line trigger is manual, clock-interval or item-termination; terminationCause is expired or depleted for the two authored item-ending pools. A missing property never matches, including false. Operations with no edges remain discoverable.",
 			aggregation:
 				"graph_operations.aggregate selects {mode: count} or {mode: group, by: kind|owner|action|effect|ownership|lineTitle}. The same kind/owner/participant/role/Fuse/scalar filters apply before aggregation. Count returns no operation records. Grouping counts the whole filtered index before applying limit to groups, sorted by count descending then exact group key. Owner groups include title and exact node ID; absent properties form a Not applicable group. Complete counts remain exact even when group pages are truncated. Expansion/timeout interruption yields only explicit lower bounds, no definitive total or stable ranked continuation: retry the original query with larger bounds. Completed grouped scans return snapshot-bound cursors for remaining groups. Aggregation is available unchanged in graph_batch.",
 			participants:

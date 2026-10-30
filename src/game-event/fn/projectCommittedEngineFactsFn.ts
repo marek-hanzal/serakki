@@ -20,7 +20,12 @@ const expandOutcomeFactsFn = (facts: readonly EngineFact[]): EngineFact[] =>
 					fact,
 				]
 			: fact.effects.flatMap((effect): EngineFact[] => {
-					if (effect.type === "move") return expandOutcomeFactsFn(effect.facts);
+					if (
+						effect.type === "move" ||
+						effect.type === "stack" ||
+						effect.type === "restore"
+					)
+						return expandOutcomeFactsFn(effect.facts);
 					const applied: EngineFact = {
 						...fact,
 						effects: [
@@ -79,7 +84,12 @@ export const projectCommittedEngineFactsFn = ({
 				},
 				(fact) => {
 					for (const effect of fact.effects) {
-						if (effect.type === "move") continue;
+						if (
+							effect.type === "move" ||
+							effect.type === "stack" ||
+							effect.type === "restore"
+						)
+							continue;
 						if (effect.type === "space-reset") {
 							candidates.push(...projectSpaceResetEventsFn(effect));
 							continue;

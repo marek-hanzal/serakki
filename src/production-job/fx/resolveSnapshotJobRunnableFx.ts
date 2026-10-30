@@ -43,6 +43,7 @@ export const resolveSnapshotJobRunnableFx = Effect.fn("resolveSnapshotJobRunnabl
 	readonly job: JobSchema.Type;
 	readonly snapshot: readJobRunnableSnapshotFn.Result;
 }) {
+	if (snapshot.itemsById.get(job.ownerItemId)?.location.scope === "stack") return false;
 	if (snapshot.expiredMaterialJobIds.has(job.id)) return false;
 	if (snapshot.terminalOwnerIds.has(job.ownerItemId)) return true;
 	const { line, owner } = yield* readSnapshotBoardItemLineFx({
@@ -52,6 +53,7 @@ export const resolveSnapshotJobRunnableFx = Effect.fn("resolveSnapshotJobRunnabl
 	const blockers = yield* resolveLiveJobRulesFx({
 		line,
 		origin: owner.location,
+		subjectItemId: owner.id,
 		runtime: snapshot.runtime,
 	});
 	return blockers.length === 0;

@@ -1,3 +1,4 @@
+import type { ItemStackDepthExceededError } from "~/item-stack/error/ItemStackDepthExceededError";
 import type { ItemOutcomeMergeUnavailableError } from "~/outcome/error/ItemOutcomeMergeUnavailableError";
 import type { SpaceNotFoundError } from "~/space/error/SpaceNotFoundError";
 import { Effect } from "effect";
@@ -32,7 +33,8 @@ export namespace attemptQueuedLineStartFx {
 					| LineRunUnavailableError
 					| PlacementUnavailableError
 					| SpaceNotFoundError
-					| ItemOutcomeMergeUnavailableError;
+					| ItemOutcomeMergeUnavailableError
+					| ItemStackDepthExceededError;
 				runtime: RuntimeSchema.Type;
 		  }
 		| {
@@ -142,6 +144,12 @@ export const attemptQueuedLineStartFx = Effect.fn("attemptQueuedLineStartFx")(fu
 		} satisfies attemptQueuedLineStartFx.Result;
 	}).pipe(
 		Effect.catchTags({
+			ItemStackDepthExceededError: (error) =>
+				Effect.succeed({
+					type: "blocked",
+					error,
+					runtime,
+				} satisfies attemptQueuedLineStartFx.Result),
 			ItemOutcomeMergeUnavailableError: (error) =>
 				Effect.succeed({
 					type: "blocked",

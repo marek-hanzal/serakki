@@ -29,6 +29,7 @@ export const readItemLineControlEnabledFx = Effect.fn("readItemLineControlEnable
 	if (line === undefined) return false;
 	const rules = yield* lineRulesFx({
 		origin: owner.location,
+		subjectItemId: owner.id,
 		rules: line.rules.filter((rule) => rule.type === "enable" || rule.type === "disable"),
 	}).pipe(
 		Effect.provideService(RuntimeFx, {

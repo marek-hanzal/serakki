@@ -26,6 +26,7 @@ export type GraphDiscoveryOperation = {
 			readonly ownership: "source" | "receiver";
 			readonly target?: string;
 			readonly replacement?: string;
+			readonly stackForm?: string;
 			readonly destination?: string;
 	  }
 	| {

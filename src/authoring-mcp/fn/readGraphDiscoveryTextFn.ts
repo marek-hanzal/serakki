@@ -121,14 +121,14 @@ const operationRowFn = (operation: GraphDiscoveryOperation, labelFn: NodeLabelFn
 				ownership: "receiver",
 			},
 			(merge) =>
-				`${labelFn(merge.owner)} receives an incoming item → ${merge.destination === undefined ? "unknown destination" : labelFn(merge.destination)}${merge.replacement === undefined ? "" : `; receiver replacement → ${labelFn(merge.replacement)}`}`,
+				`${labelFn(merge.owner)} receives an incoming item → ${merge.destination === undefined ? "unknown destination" : labelFn(merge.destination)}${merge.replacement === undefined ? "" : `; receiver replacement → ${labelFn(merge.replacement)}`}${merge.stackForm === undefined ? "" : `; receiver stack → ${labelFn(merge.stackForm)}`}`,
 		)
 		.with(
 			{
 				kind: "merge",
 			},
 			(merge) =>
-				`${labelFn(merge.owner)} + ${merge.target === undefined ? "unknown target" : labelFn(merge.target)}${merge.replacement === undefined ? "" : ` → ${labelFn(merge.replacement)}`}`,
+				`${labelFn(merge.owner)} + ${merge.target === undefined ? "unknown target" : labelFn(merge.target)}${merge.replacement === undefined ? "" : ` → ${labelFn(merge.replacement)}`}${merge.stackForm === undefined ? "" : `; target stack → ${labelFn(merge.stackForm)}`}`,
 		)
 		.otherwise((operation) => labelFn(operation.owner));
 	return `- ${operation.kind}: ${subject}; ${operationDetailsFn(operation).join("; ")}`;
@@ -143,6 +143,8 @@ const edgeDetailsFn = (
 		([key, value]) => `${key}=${typeof value === "string" ? titleFn(value) : value}`,
 	);
 	if (edge.kind === "move-outcome") metadata.push("moves existing instance; not production");
+	if (edge.kind === "restore-outcome" || edge.kind === "merge-restore")
+		metadata.push("restores runtime predecessor; no authored result definition");
 	if (operation !== undefined) {
 		if (operation.owner !== edge.from && operation.owner !== edge.to)
 			metadata.push(`owner=${labelFn(operation.owner)}`);
@@ -151,6 +153,10 @@ const edgeDetailsFn = (
 				[
 					"target",
 					operation.target,
+				],
+				[
+					"stack form",
+					operation.stackForm,
 				],
 				[
 					"replacement",

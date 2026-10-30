@@ -94,9 +94,27 @@ const OutcomeRoll = <Item extends OutcomeProjection.Item>({
 			| OutcomeProjection.Move
 			| OutcomeProjection.Space
 			| OutcomeProjection.SpaceReset
-			| OutcomeProjection.Playlist,
+			| OutcomeProjection.Playlist
+			| OutcomeProjection.Stack
+			| OutcomeProjection.Restore,
 	): ReactNode =>
 		match(item)
+			.with(
+				{
+					type: "stack",
+				},
+				({ title }) => (
+					<>
+						{translate("Stack ·")} {title}
+					</>
+				),
+			)
+			.with(
+				{
+					type: "restore",
+				},
+				() => <>{translate("Restore predecessor")}</>,
+			)
 			.with(
 				{
 					type: "playlist",

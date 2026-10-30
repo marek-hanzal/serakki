@@ -6,6 +6,7 @@ import { RuleTypeSchema } from "~/production-line/schema/RuleTypeSchema";
 import type { RuleSchema } from "~/production-line/schema/RuleSchema";
 import type { BoardLocationSchema } from "~/item-location/schema/BoardLocationSchema";
 import { evaluateConditionsFx } from "~/production-condition/fx/evaluateConditionsFx";
+import type { IdSchema } from "~/game-value/schema/IdSchema";
 
 interface ConditionalRuleResult {
 	readonly active: boolean;
@@ -15,6 +16,7 @@ export namespace lineRuleFx {
 	export interface Props {
 		origin: BoardLocationSchema.Type;
 		rule: RuleSchema.Type;
+		readonly subjectItemId?: IdSchema.Type;
 	}
 
 	export type Result =
@@ -33,10 +35,15 @@ export namespace lineRuleFx {
 }
 
 /** Evaluates conditions once, retaining the concrete rule payload for its consumer. */
-export const lineRuleFx = Effect.fn("lineRuleFx")(function* ({ origin, rule }: lineRuleFx.Props) {
+export const lineRuleFx = Effect.fn("lineRuleFx")(function* ({
+	origin,
+	rule,
+	subjectItemId,
+}: lineRuleFx.Props) {
 	const active = yield* evaluateConditionsFx({
 		origin,
 		conditions: rule.when,
+		subjectItemId,
 	});
 	return match(rule)
 		.returnType<lineRuleFx.Result>()

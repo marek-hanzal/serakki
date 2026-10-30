@@ -14,6 +14,7 @@ export const isLineAdmissionOpenFn = ({
 	readonly lineUid: IdSchema.Type;
 	readonly allowTerminalLine?: boolean;
 }): boolean => {
+	if (owner.location.scope === "stack") return false;
 	const line = owner.item.lines.find((candidate) => candidate.uid === lineUid);
 	if (line === undefined) return false;
 	if (line.trigger === LineTriggerEnumSchema.enum["item-termination"])

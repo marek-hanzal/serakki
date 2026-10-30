@@ -25,6 +25,7 @@ export const resolveItemLifetimeEnabledFx = Effect.fn("resolveItemLifetimeEnable
 	const rules = yield* Effect.forEach(schedule.rules, (rule) =>
 		resolveActionRuleFx({
 			origin,
+			subjectItemId: item.id,
 			rule,
 		}),
 	).pipe(

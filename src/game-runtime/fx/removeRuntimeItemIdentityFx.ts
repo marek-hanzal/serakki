@@ -1,3 +1,4 @@
+import { discardRuntimeStackFx } from "./discardRuntimeStackFx";
 import { destroyInventoriesFx } from "~/space/fx/destroyInventoriesFx";
 import { Effect } from "effect";
 import type { GameEventSchema } from "~/game-event/schema/GameEventSchema";
@@ -33,11 +34,16 @@ export const removeRuntimeItemIdentityFx = Effect.fn("removeRuntimeItemIdentityF
 		);
 	}
 
+	const discardedStack = yield* discardRuntimeStackFx({
+		ownerItemId: item.id,
+		runtime,
+		ownershipRuntime,
+	});
 	const withoutIdentityState = yield* discardRuntimeItemIdentityStateFx({
 		ownerItemIds: new Set([
 			item.id,
 		]),
-		runtime,
+		runtime: discardedStack.runtime,
 	});
 	const removedRuntime = {
 		...withoutIdentityState,
@@ -66,6 +72,7 @@ export const removeRuntimeItemIdentityFx = Effect.fn("removeRuntimeItemIdentityF
 	return {
 		runtime: destroyed.runtime,
 		events: [
+			...discardedStack.events,
 			{
 				type: "item:removed",
 				snapshot: item,

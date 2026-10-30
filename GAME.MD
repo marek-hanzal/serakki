@@ -7,6 +7,7 @@ This document owns implemented gameplay meaning. [`CONFIG.md`](CONFIG.md) owns a
 - [World and item locations](#world-and-item-locations)
   - [Board mask](#board-mask)
   - [Space reset](#space-reset)
+- [Reversible Item stacks](#reversible-item-stacks)
 - [Lines, intent, and delivery](#lines-intent-and-delivery)
   - [Autofill and delivery](#autofill-and-delivery)
 - [Space outcomes](#space-outcomes)
@@ -64,11 +65,29 @@ Queries have one `distance`; rules additionally support global `spaces` reach:
 - `far` matches every positive distance in the origin's Board space.
 - `spaces` is rule-only and matches every live identity across all Spaces, including item-owned Inventories and the origin itself.
 
-Query callers supply a physical Board origin; **Board distances stay in that space**, while `spaces` observes the complete pinned Runtime. Rule conditions (`exists`, `count`, `range`) count each matching live identity once at its physical origin: input material follows its owner, job-consumed and reserved material follow the Job owner, and nested ownership follows the same chain. Delivery and departed terminal identities retain their canonical Board origin. Moving material into a building does not erase its existence; actual removal does. `spaces` cannot be evaded by moving an item to another Space, Inventory or held location. `any` includes material held by the condition owner; `far` still excludes that cell.
+Query callers supply a physical Board origin; **Board distances stay in that space**, while `spaces` observes the complete pinned Runtime. Rule conditions (`exists`, `count`, `range`) count each matching live identity once at its physical origin: input material follows its owner, job-consumed and reserved material follow the Job owner, and nested ownership follows the same chain. Delivery and departed terminal identities retain their canonical Board origin. Moving material into an active building does not erase its existence. Sleeping forms and material whose physical ancestry crosses a sleeping form are excluded from these queries, including `spaces`. Independent live Inventory rooms retain their own query-visible Board contents. Apart from the explicit sleep boundary, `spaces` cannot be evaded by moving an item to another Space, Inventory or held location. `any` includes material held by the condition owner; `far` still excludes that cell.
 
 Actionable selection is separate: material Autofill and unit payers select only items directly on the Board. Autofill always excludes its owner by runtime identity, independently of selector or distance; held material is never available stock for another producer.
 
 Every runtime item represents one instance. Each start entry creates one identity in its exact cell; authored input and outcome quantities count separate instances. Units, schedules and production ownership stay attached to that identity.
+
+## Reversible Item stacks
+
+Stack and Restore operate on a LIFO chain of exact Item instances. The canonical `stack` location contains only `ownerItemId`, the immediate successor above that sleeping form. There is no archived world snapshot or mirrored predecessor list. One active top owns the physical location; movement carries its chain, and Restore uses that current location, including movement between exact Space instances.
+
+A Stack outcome (`type: "stack"`, `itemUid`) suspends its exact owner and creates a distinct real Item with the selected definition's defaults. Merge target effect `stack` uses `result` to select that definition and may suspend a busy receiver. The original keeps its identity, remaining Units, own timer phase, merge sequence, Default selection, accepted queue, selected input cohort, active Job and owned Inventory bindings. New forms inherit none of those values. Each exact form may own one Job independently of other forms in the chain.
+
+A sleeping form admits no new work or Autofill, advances neither own timers nor Job work, and cannot complete even an already-ready Job. Accepted deliveries still reach its original exact input. Its buffered, consumed and reserved material retains ordinary Lifetime/spoilage behavior and may abort its canonical Job during sleep; a blocked expiry retains zero through retry and save/load. Held material Interval retains its existing phase-only behavior, with no Board production or catch-up. Wake resumes the current state and live rules, never the state before spoilage or time missed during sleep.
+
+Each form owns separate Inventory rooms. Sleeping preserves those exact rooms and their independent simulation, contents and visitors. Their items remain query-visible. The boolean condition `{ type: "in-stack" }` reads the exact rule subject from the caller's pinned Runtime: it is true for a sleeping form, its held materials, and items in rooms enclosed by a sleeping owner, recursively. An active top having predecessors alone does not make the fact true. Enable and Disable use their normal semantics; authors can disable a room's production during sleep or enable a dream-only recipe. This authored fact neither changes query visibility nor overrides hard root suspension. An ordinarily disabled live-room Job may still settle already-ready output.
+
+Restore is available as an outcome and a merge target effect. It retires the outgoing form, aborts its own Job normally without successful output or refunds, clears pending work, returns unused material under ordinary capacity policy, and destroys that form's own Inventory. It wakes the exact immediate predecessor with a fresh transient command revision. Restore without a predecessor removes the outgoing form and frees its place. A reserved top restored by expiry aborts the parent Job and returns the predecessor to Board through ordinary material-expiry placement; it never substitutes a recipe input in place.
+
+Lines containing Stack/Restore use the ordinary queue and receive no special priority. All source costs, transformations and later outcomes commit atomically. Later outcomes retain the original exact owner: Stack → Move cannot move the new form, and Restore → Move cannot move its predecessor. A selected terminal Stack retains exhausted Units/Lifetime; restoring it immediately follows ordinary termination, without resetting time or adding a grace period. Restore adds no generic death trigger and never repeats the outgoing form's current terminal Job output. The restored predecessor with an exhausted value is a separate ordinary termination attempt; its own eligible terminal Line may run again.
+
+Permanent removal, death or consumption without Restore destroys the attached sleeping chain and its owned state. Ordinary Replace also disposes of the sleeping chain; its other established identity, Units and Inventory policies remain unchanged. Busy-material protection includes active or pending work on any form in the chain, without extending to independent producers inside Inventory rooms. Consumption start keeps its existing passive-subtree disposal policy.
+
+A stack contains at most **64 forms including the active top**. A 65th push rejects the whole operation through `ItemStackDepthExceededError`, preserving source costs and Runtime. Automatic attempts remain blocked rather than stopping the Game; bounded session diagnostics record the exact Item and available Line/merge identity. Commit and hydration validate unique predecessors, live successors, depth and combined ownership cycles. Save/load stores current canonical locations, Jobs and materials; transient gesture holds and revisions are never restored as old command authority.
 
 ## Lines, intent, and delivery
 
@@ -191,9 +210,9 @@ Each pulse evaluates `clock-interval` lines against current rules, draws one ena
 
 Within one ordered schedule pass, a material source claimed by an earlier pulse cannot admit its own later pulse before delivery starts. Its interval phase and lifetime still advance normally; the skipped pulse creates no catch-up debt.
 
-`interval.intervalMs` and `lifetime.durationMs` are each at least 100 ms when configured. Missing Lifetime means unlimited lifetime; missing Interval means no production pulses. Lifetime has its own `enable` and enable/disable rules, with Disable veto precedence. Interval always advances while configured; each `clock-interval` line controls its own availability through its enable and rules. Lifetime expiry closes further interval admission.
+`interval.intervalMs` and `lifetime.durationMs` are each at least 100 ms when configured. Missing Lifetime means unlimited lifetime; missing Interval means no production pulses. Lifetime has its own `enable` and enable/disable rules, with Disable veto precedence. Interval advances while configured unless the exact form is sleeping; each `clock-interval` line controls its own availability through its enable and rules. Lifetime expiry closes further interval admission.
 
-An empty Interval selection skips admission but still ages its phase normally. There is no separate player on/off state. Sub-step phase remainder prevents rounding drift. Every location scope earns schedule time. A periodic pulse outside Board advances phase but cannot admit Board-owned production; returning to Board does not create catch-up work. Speed up accelerates the whole simulation, including Interval pulses, jobs, deliveries and finite lifetimes. Admission retains its normal simulation-time cadence.
+An empty Interval selection skips admission but still ages its phase normally. There is no separate player on/off state. Sub-step phase remainder prevents rounding drift. Every ordinary held location scope earns schedule time; a sleeping `stack` form earns neither Lifetime nor Interval time. Its held materials continue to age normally. A periodic pulse outside Board advances phase but cannot admit Board-owned production; returning to Board does not create catch-up work. Speed up accelerates the whole simulation, including Interval pulses, jobs, deliveries and finite lifetimes. Admission retains its normal simulation-time cadence.
 
 ### Line triggers and authoring
 

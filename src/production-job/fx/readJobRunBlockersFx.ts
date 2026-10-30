@@ -17,6 +17,9 @@ export namespace readJobRunBlockersFx {
 	export type Blocker =
 		| LineRuleBlockerSchema.Type
 		| {
+				readonly type: "sleeping-owner";
+		  }
+		| {
 				readonly type: "expired-material";
 				readonly itemId: IdSchema.Type;
 		  };
@@ -27,6 +30,14 @@ export const readJobRunBlockersFx = Effect.fn("readJobRunBlockersFx")(function* 
 	job,
 	runtime,
 }: readJobRunBlockersFx.Props) {
+	if (
+		runtime.items.some((item) => item.id === job.ownerItemId && item.location.scope === "stack")
+	)
+		return [
+			{
+				type: "sleeping-owner",
+			} satisfies readJobRunBlockersFx.Blocker,
+		];
 	const expired = runtime.items.filter(
 		(item) =>
 			item.schedule?.remainingDurationMs === 0 &&
@@ -59,6 +70,7 @@ export const readJobRunBlockersFx = Effect.fn("readJobRunBlockersFx")(function* 
 	return yield* resolveLiveJobRulesFx({
 		line,
 		origin: owner.location,
+		subjectItemId: owner.id,
 		runtime,
 	});
 });

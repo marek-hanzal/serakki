@@ -13,13 +13,16 @@ export const settleTerminalItemsFx = Effect.fn("settleTerminalItemsFx")(function
 	const facts: EngineFact[] = [];
 	const claimedSourceItemIds = new Set<IdSchema.Type>();
 	const ids = runtime.items
-		.filter((item) => readItemTerminalStateFn(item) !== undefined)
+		.filter(
+			(item) =>
+				item.location.scope !== "stack" && readItemTerminalStateFn(item) !== undefined,
+		)
 		.map((item) => item.id)
 		.sort();
 	for (const itemId of ids) {
 		const item = draft.items.find((candidate) => candidate.id === itemId);
 		if (item === undefined) continue;
-		if (item.location.scope === "terminal") continue;
+		if (item.location.scope === "terminal" || item.location.scope === "stack") continue;
 		if (readItemTerminalStateFn(item) === undefined) continue;
 		const attempt = yield* attemptTerminalItemFx({
 			itemId,

@@ -60,6 +60,11 @@ export const readGraphOperationSummaryFn = (
 					: {
 							target: `item:${data.target.itemUid}`,
 						}),
+				...(data.effect === "stack"
+					? {
+							stackForm: `item:${data.result}`,
+						}
+					: {}),
 				...(data.effect === "replace"
 					? {
 							replacement: `item:${data.result}`,

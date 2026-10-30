@@ -45,6 +45,7 @@ const rulesFn = (
 			)
 			.exhaustive();
 		const conditions = rule.when.map((condition) => {
+			if (condition.type === "in-stack") return "(exact subject belongs to a sleeping form)";
 			const comparison = match(condition)
 				.with(
 					{
@@ -157,6 +158,16 @@ export const readGraphFlowEvidenceFn = (
 				data.action === "space"
 					? `Transport destination: ${labelFn(nodes, readGraphSpaceDestinationIdFn(data.space))}; incoming item identity is unspecified`
 					: `Target: ${labelFn(nodes, `item:${data.target.itemUid}`)}`,
+				...(data.effect === "stack"
+					? [
+							`Fresh active form: ${labelFn(nodes, `item:${data.result}`)}; preserve exact receiver asleep`,
+						]
+					: []),
+				...(data.effect === "restore"
+					? [
+							"Retire receiver and restore its immediate predecessor; remove receiver if none exists",
+						]
+					: []),
 				...(data.effect === "replace"
 					? [
 							`Replacement: ${labelFn(nodes, `item:${data.result}`)}`,
@@ -223,6 +234,20 @@ export const readGraphFlowEvidenceFn = (
 			match(outcome)
 				.with(
 					{
+						type: "stack",
+					},
+					() =>
+						`Output: fresh active form ${labelFn(nodes, output.to)}; preserve exact owner asleep`,
+				)
+				.with(
+					{
+						type: "restore",
+					},
+					() =>
+						"Outcome: retire exact owner and restore its runtime predecessor; no authored result definition",
+				)
+				.with(
+					{
 						type: "playlist",
 					},
 					() => `Command: change background playlist to ${labelFn(nodes, output.to)}`,
@@ -259,7 +284,10 @@ export const readGraphFlowEvidenceFn = (
 	}
 	return {
 		fromRole,
-		output: output.kind === "merge-replacement" ? "replacement" : "outcome",
+		output: match(output.kind)
+			.with("merge-replacement", () => "replacement" as const)
+			.with("merge-stack", () => "stack" as const)
+			.otherwise(() => "outcome" as const),
 		participants,
 		...(scheduling === undefined
 			? {}

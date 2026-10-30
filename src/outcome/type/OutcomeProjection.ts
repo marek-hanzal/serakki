@@ -8,6 +8,18 @@ import type { PositionSchema } from "~/item-location/schema/PositionSchema";
 
 /** Shared projection vocabulary for authored outcome alternatives and rolls. */
 export namespace OutcomeProjection {
+	export interface Stack {
+		readonly type: "stack";
+		readonly itemUid: IdSchema.Type;
+		readonly title: string;
+		readonly activeRuleHints: readonly string[];
+		readonly rules?: readonly OutcomeRuleSchema.Type[];
+	}
+	export interface Restore {
+		readonly type: "restore";
+		readonly activeRuleHints: readonly string[];
+		readonly rules?: readonly OutcomeRuleSchema.Type[];
+	}
 	export interface Move {
 		readonly type: "move";
 		readonly distance: MoveOutcomeSchema.Type["distance"];
@@ -58,12 +70,28 @@ export namespace OutcomeProjection {
 	export type Roll<Item> =
 		| {
 				readonly kind: "guaranteed";
-				readonly outcome: readonly (Item | Move | Space | SpaceReset | Playlist)[];
+				readonly outcome: readonly (
+					| Item
+					| Move
+					| Space
+					| SpaceReset
+					| Playlist
+					| Stack
+					| Restore
+				)[];
 		  }
 		| {
 				readonly kind: "chance";
 				readonly chance: number;
-				readonly outcome: readonly (Item | Move | Space | SpaceReset | Playlist)[];
+				readonly outcome: readonly (
+					| Item
+					| Move
+					| Space
+					| SpaceReset
+					| Playlist
+					| Stack
+					| Restore
+				)[];
 		  };
 
 	export interface Set<Item> {

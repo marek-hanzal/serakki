@@ -50,18 +50,67 @@ const bufferedFn = (id: string, ownerItemId: string): StateSchema.Type["items"][
 
 it.each([
 	{
+		jobs: [],
 		items: [
 			bufferedFn("runtime:a", "runtime:a"),
 		],
 	},
 	{
+		jobs: [],
 		items: [
 			bufferedFn("runtime:a", "runtime:b"),
 			bufferedFn("runtime:b", "runtime:a"),
 		],
 	},
-])("rejects cyclic ownership before admitting decoded save state %#", ({ items }) => {
-	const state = StateSchema.parse(stateFn(items));
+	{
+		jobs: [],
+		items: [
+			{
+				id: "runtime:a",
+				itemUid: "forge",
+				location: {
+					scope: "stack" as const,
+					ownerItemId: "runtime:b",
+				},
+			},
+			bufferedFn("runtime:b", "runtime:a"),
+		],
+	},
+	{
+		jobs: [
+			{
+				id: "job:cyclic",
+				ownerItemId: "runtime:a",
+				lineUid: "line:forge:run",
+				durationMs: 1_000,
+				remainingMs: 500,
+			},
+		],
+		items: [
+			{
+				id: "runtime:a",
+				itemUid: "forge",
+				location: {
+					scope: "stack" as const,
+					ownerItemId: "runtime:b",
+				},
+			},
+			{
+				id: "runtime:b",
+				itemUid: "forge",
+				location: {
+					scope: "reserved" as const,
+					jobId: "job:cyclic",
+					inputIndex: 1,
+				},
+			},
+		],
+	},
+])("rejects cyclic ownership before admitting decoded save state %#", ({ items, jobs }) => {
+	const state = StateSchema.parse({
+		...stateFn(items),
+		jobs,
+	});
 	const result = Effect.runSync(
 		Effect.result(
 			decodeSerakkiSaveFx(
@@ -86,18 +135,18 @@ it.each([
 		expect(result.failure).toMatchObject({
 			_tag: "RuntimeInvalidError",
 			result: {
-				issues: [
+				issues: expect.arrayContaining([
 					{
 						type: "item:ownership-cycle",
 						itemIds: items.map((item) => item.id),
 					},
-				],
+				]),
 			},
 		});
 	}
 });
 
-it("retains rooted nested ownership and resolves its physical origin after hydration", () => {
+it("retains rooted stack and nested material ownership after hydration", () => {
 	const origin = {
 		scope: "board",
 		space: readSpaceInstanceIdFn({
@@ -114,8 +163,16 @@ it("retains rooted nested ownership and resolves its physical origin after hydra
 			itemUid: "forge",
 			location: origin,
 		},
-		bufferedFn("runtime:b", "runtime:a"),
+		{
+			id: "runtime:b",
+			itemUid: "forge",
+			location: {
+				scope: "stack",
+				ownerItemId: "runtime:a",
+			},
+		},
 		bufferedFn("runtime:c", "runtime:b"),
+		bufferedFn("runtime:d", "runtime:c"),
 	]);
 	const runtime = Effect.runSync(
 		fromStateFx({
@@ -126,7 +183,7 @@ it("retains rooted nested ownership and resolves its physical origin after hydra
 			}),
 		),
 	);
-	const nested = runtime.items.find((item) => item.id === "runtime:c");
+	const nested = runtime.items.find((item) => item.id === "runtime:d");
 	if (nested === undefined) throw new Error("Missing nested material.");
 	expect(
 		Effect.runSync(
