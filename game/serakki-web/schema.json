@@ -1144,6 +1144,12 @@
 					"$ref": "urn:serakki:schema:project#/$defs/rule.InStackSchema"
 				},
 				{
+					"$ref": "urn:serakki:schema:project#/$defs/rule.IlluminationSchema"
+				},
+				{
+					"$ref": "urn:serakki:schema:project#/$defs/rule.TimeSchema"
+				},
+				{
 					"type": "object",
 					"properties": {
 						"type": {
@@ -1392,6 +1398,95 @@
 			],
 			"additionalProperties": false,
 			"description": "Checks whether the exact supplied subject is sleeping, held by a sleeping form, or inside an Inventory whose ownership ancestry includes a sleeping form. An active top is not in-stack merely because it has predecessors."
+		},
+		"rule.IlluminationSchema": {
+			"type": "object",
+			"properties": {
+				"type": {
+					"type": "string",
+					"const": "illumination"
+				},
+				"min": {
+					"description": "Inclusive minimum illuminance.",
+					"type": "number",
+					"minimum": 0
+				},
+				"max": {
+					"description": "Inclusive maximum illuminance.",
+					"type": "number",
+					"minimum": 0
+				},
+				"not": {
+					"default": false,
+					"description": "Whether to negate this primitive's result.",
+					"type": "boolean"
+				},
+				"hintTrue": {
+					"description": "Optional player hint for a true primitive result before negation; negation preserves the explanation.",
+					"$ref": "urn:serakki:schema:project#/$defs/NonEmptyStringSchema"
+				},
+				"hintFalse": {
+					"description": "Optional player hint for a false primitive result before negation; negation preserves the explanation.",
+					"$ref": "urn:serakki:schema:project#/$defs/NonEmptyStringSchema"
+				}
+			},
+			"required": [
+				"type"
+			],
+			"additionalProperties": false,
+			"description": "An inclusive illuminance range at the origin cell, using the Engine's total ambient and local light. Values are nonnegative relative luminance, may exceed 1, and have no implicit upper limit. At least one bound is required; omitted bounds are unbounded.",
+			"anyOf": [
+				{
+					"required": [
+						"min"
+					]
+				},
+				{
+					"required": [
+						"max"
+					]
+				}
+			],
+			"x-serakki-canonical-validation": [
+				"illumination-range-bound-ordering"
+			]
+		},
+		"rule.TimeSchema": {
+			"type": "object",
+			"properties": {
+				"type": {
+					"type": "string",
+					"const": "time"
+				},
+				"min": {
+					"description": "Inclusive start of the world's time-of-day range.",
+					"$ref": "urn:serakki:schema:project#/$defs/GameTimeSchema"
+				},
+				"max": {
+					"description": "Inclusive end of the world's time-of-day range.",
+					"$ref": "urn:serakki:schema:project#/$defs/GameTimeSchema"
+				},
+				"not": {
+					"default": false,
+					"description": "Whether to negate this primitive's result.",
+					"type": "boolean"
+				},
+				"hintTrue": {
+					"description": "Optional player hint for a true primitive result before negation; negation preserves the explanation.",
+					"$ref": "urn:serakki:schema:project#/$defs/NonEmptyStringSchema"
+				},
+				"hintFalse": {
+					"description": "Optional player hint for a false primitive result before negation; negation preserves the explanation.",
+					"$ref": "urn:serakki:schema:project#/$defs/NonEmptyStringSchema"
+				}
+			},
+			"required": [
+				"type",
+				"min",
+				"max"
+			],
+			"additionalProperties": false,
+			"description": "An inclusive range of the world's canonical time of day, in game minutes. A start later than the end crosses midnight; equal bounds select only that exact time."
 		},
 		"ConditionSchema": {
 			"type": "object",

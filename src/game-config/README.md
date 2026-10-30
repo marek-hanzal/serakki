@@ -88,6 +88,8 @@ Compiler assembly keeps Item and provider membership in local maps, then publish
 
 [`RuleSchema`](../rule/schema/RuleSchema.ts) owns anonymous facts and pre-negation hints; [`RuleSetSchema`](../ruleset/schema/RuleSetSchema.ts) owns named AND groups; [`ConditionSchema`](../condition/schema/ConditionSchema.ts) owns named OR alternatives with occurrence-local NOT; [`InfluenceSchema`](../influence/schema/InfluenceSchema.ts) owns condition-gated duration configuration. Their domain `ui/` modules use the shared Studio catalogue draft lifecycle. [`CONFIG.md`](../../CONFIG.md#reusable-logic) owns the exact semantics and current authoring-only boundary.
 
+Environment Rule values reference the existing world facts: [`GameTimeSchema`](../game-time/schema/GameTimeSchema.ts) for a cyclic daily window and [`readTileLightingFx`](../lighting/fx/readTileLightingFx.ts) for relative incident illuminance at a supplied live Space/cell. They carry no Item query or authored Item edge; consumer evaluation remains deferred. The light level is unbounded above and independent of visual exposure, emissive surfaces and bloom.
+
 GameConfig, source providers/provenance and compiler assembly preserve these arrays without expanding them into Item or Line schemas. [`validateConfigReferencesFn`](../game-config-validation/fn/validateConfigReferencesFn.ts) is the shared reference walker; [`assertConditionReferencesFx`](../project-authoring/fx/assertConditionReferencesFx.ts) applies its catalogue diagnostics at core repository writes and deletion candidate admission. Graph records authored relationships. Existing runtime inline rules, translation targets and scheduling remain independent until consumer integration.
 
 ## Space definition and instance boundary

@@ -1,5 +1,5 @@
-import { match } from "ts-pattern";
-import { CircleCheck, Hash, Layers, MoveHorizontal, SearchCheck } from "lucide-react";
+import { match, P } from "ts-pattern";
+import { CircleCheck, Clock, Hash, Layers, MoveHorizontal, SearchCheck, Sun } from "lucide-react";
 import type { RuleSchema } from "~/rule/schema/RuleSchema";
 import { DraftDefaults } from "~/production-authoring/ui/DraftDefaults";
 import { ConditionRangeControl } from "~/production-authoring/ui/ConditionRangeControl";
@@ -8,6 +8,8 @@ import { SelectorControl } from "~/production-authoring/ui/SelectorControl";
 import { StudioChoiceControl } from "~/studio-control/ui/StudioChoiceControl";
 import { StudioNumberControl } from "~/studio-control/ui/StudioNumberControl";
 import { StudioTextControl } from "~/studio-control/ui/StudioTextControl";
+import { StudioTimeInput } from "~/studio-control/ui/StudioTimeInput";
+import { StudioValueField } from "~/studio-control/ui/StudioValueField";
 import type { ActionMenuOption } from "~/ui/type/ActionMenuOption";
 
 const ruleTypes = [
@@ -40,6 +42,18 @@ const ruleTypes = [
 		label: "In stack",
 		description: "Check whether this Item is tucked away in a stack.",
 		icon: <Layers className="size-5" />,
+	},
+	{
+		value: "illumination",
+		label: "Illumination",
+		description: "Check how much light reaches the starting cell.",
+		icon: <Sun className="size-5" />,
+	},
+	{
+		value: "time",
+		label: "Time of day",
+		description: "Require a time window, including windows that cross midnight.",
+		icon: <Clock className="size-5" />,
 	},
 ] as const;
 
@@ -76,6 +90,17 @@ const createRuleFn = (type: RuleSchema.Type["type"]): RuleSchema.Type => {
 			...common,
 			type: "in-stack",
 		}))
+		.with("illumination", () => ({
+			...common,
+			type: "illumination",
+			min: 0.1,
+		}))
+		.with("time", () => ({
+			...common,
+			type: "time",
+			min: 360,
+			max: 1080,
+		}))
 		.exhaustive();
 };
 
@@ -100,93 +125,209 @@ const RulePredicateFields = ({
 }: {
 	readonly value: RuleSchema.Type;
 	readonly onChangeFn: (value: RuleSchema.Type) => void;
-}) => {
-	if (value.type === "constant")
-		return (
-			<StudioChoiceControl
-				label="Constant value"
-				description="Use True to always pass, or False to never pass."
-				value={value.value ? "true" : "false"}
-				options={[
-					{
-						value: "true",
-						label: "True",
-					},
-					{
-						value: "false",
-						label: "False",
-					},
-				]}
-				onChangeFn={(selected) =>
-					onChangeFn({
-						...value,
-						value: selected === "true",
-					})
-				}
-			/>
-		);
-	if (value.type === "in-stack")
-		return (
-			<p className="rounded-lg border border-line bg-surface-raised p-4 text-sm leading-6 text-muted">
-				Checks whether this Item is tucked away in a stack, or inside an Inventory carried
-				by a sleeping Item. The visible top of a stack does not count.
-			</p>
-		);
-	return (
-		<>
-			<div className="grid grid-cols-2 items-start gap-4">
-				<SelectorControl
-					label="Item"
-					value={value.query.selector}
-					onChangeFn={(selector) =>
+}) =>
+	match(value)
+		.with(
+			{
+				type: "constant",
+			},
+			(rule) => (
+				<StudioChoiceControl
+					label="Constant value"
+					description="Use True to always pass, or False to never pass."
+					value={rule.value ? "true" : "false"}
+					options={[
+						{
+							value: "true",
+							label: "True",
+						},
+						{
+							value: "false",
+							label: "False",
+						},
+					]}
+					onChangeFn={(selected) =>
 						onChangeFn({
-							...value,
-							query: {
-								...value.query,
-								selector,
-							},
+							...rule,
+							value: selected === "true",
 						})
 					}
 				/>
-				<QueryDistanceControl
-					allowSpaces
-					value={value.query}
-					onChangeFn={(query) =>
-						onChangeFn({
-							...value,
-							query,
-						})
-					}
-				/>
-			</div>
-			{value.type === "count" ? (
-				<StudioNumberControl
-					label="Exact count"
-					min={0}
-					value={value.count}
-					onChangeFn={(count) =>
-						onChangeFn({
-							...value,
-							count,
-						})
-					}
-				/>
-			) : null}
-			{value.type === "range" ? (
-				<ConditionRangeControl
-					value={value}
-					onChangeFn={(range) =>
-						onChangeFn({
-							...value,
-							min: range.min,
-							max: range.max,
-						})
-					}
-				/>
-			) : null}
-		</>
-	);
-};
+			),
+		)
+		.with(
+			{
+				type: "in-stack",
+			},
+			() => (
+				<p className="rounded-lg border border-line bg-surface-raised p-4 text-sm leading-6 text-muted">
+					Checks whether this Item is tucked away in a stack, or inside an Inventory
+					carried by a sleeping Item. The visible top of a stack does not count.
+				</p>
+			),
+		)
+		.with(
+			{
+				type: "illumination",
+			},
+			(rule) => (
+				<div className="grid grid-cols-2 gap-3">
+					<StudioNumberControl
+						label="Minimum illumination"
+						description="Light reaching the starting cell from ambient light and nearby sources. Leave empty for no lower limit."
+						required={false}
+						min={0}
+						step={0.1}
+						value={rule.min ?? Number.NaN}
+						clearLabel="Clear"
+						onChangeFn={(min) => {
+							if (Number.isNaN(min)) {
+								const { min: _min, ...next } = rule;
+								onChangeFn(next);
+								return;
+							}
+							const validBound = Number.isFinite(min) && min >= 0;
+							onChangeFn({
+								...rule,
+								min,
+								max:
+									validBound && rule.max !== undefined && min > rule.max
+										? min
+										: rule.max,
+							});
+						}}
+					/>
+					<StudioNumberControl
+						label="Maximum illumination"
+						description="Light reaching the starting cell from ambient light and nearby sources. Leave empty for no upper limit."
+						required={false}
+						min={0}
+						step={0.1}
+						value={rule.max ?? Number.NaN}
+						clearLabel="Clear"
+						onChangeFn={(max) => {
+							if (Number.isNaN(max)) {
+								const { max: _max, ...next } = rule;
+								onChangeFn(next);
+								return;
+							}
+							const validBound = Number.isFinite(max) && max >= 0;
+							onChangeFn({
+								...rule,
+								min:
+									validBound && rule.min !== undefined && max < rule.min
+										? max
+										: rule.min,
+								max,
+							});
+						}}
+					/>
+				</div>
+			),
+		)
+		.with(
+			{
+				type: "time",
+			},
+			(rule) => (
+				<div className="grid grid-cols-2 gap-4">
+					<StudioValueField
+						label="From"
+						description="The first included time of day. Enter 6 for 06:00, or 06:30."
+						required
+					>
+						<StudioTimeInput
+							time={rule.min}
+							name="rule-time-from"
+							title="From"
+							onChangeFn={(min) =>
+								onChangeFn({
+									...rule,
+									min,
+								})
+							}
+						/>
+					</StudioValueField>
+					<StudioValueField
+						label="To"
+						description="The last included time of day. From 22:00 to 06:00 continues through midnight."
+						required
+					>
+						<StudioTimeInput
+							time={rule.max}
+							name="rule-time-to"
+							title="To"
+							onChangeFn={(max) =>
+								onChangeFn({
+									...rule,
+									max,
+								})
+							}
+						/>
+					</StudioValueField>
+				</div>
+			),
+		)
+		.with(
+			{
+				type: P.union("exists", "count", "range"),
+			},
+			(rule) => (
+				<>
+					<div className="grid grid-cols-2 items-start gap-4">
+						<SelectorControl
+							label="Item"
+							value={rule.query.selector}
+							onChangeFn={(selector) =>
+								onChangeFn({
+									...rule,
+									query: {
+										...rule.query,
+										selector,
+									},
+								})
+							}
+						/>
+						<QueryDistanceControl
+							allowSpaces
+							value={rule.query}
+							onChangeFn={(query) =>
+								onChangeFn({
+									...rule,
+									query,
+								})
+							}
+						/>
+					</div>
+					{rule.type === "count" ? (
+						<StudioNumberControl
+							label="Exact count"
+							min={0}
+							value={rule.count}
+							onChangeFn={(count) =>
+								onChangeFn({
+									...rule,
+									count,
+								})
+							}
+						/>
+					) : null}
+					{rule.type === "range" ? (
+						<ConditionRangeControl
+							value={rule}
+							onChangeFn={(range) =>
+								onChangeFn({
+									...rule,
+									min: range.min,
+									max: range.max,
+								})
+							}
+						/>
+					) : null}
+				</>
+			),
+		)
+		.exhaustive();
 
 /** A Rule has one primitive fact, optional inversion, and messages for both observed results. */
 export const RuleFields = ({

@@ -823,7 +823,7 @@ export const compileGraphFactsFn = (config: GameConfig): GraphFacts => {
 			index,
 		]);
 		for (const [ruleIndex, rule] of ruleSet.rules.entries()) {
-			if (rule.type === "constant" || rule.type === "in-stack") continue;
+			if (!("query" in rule)) continue;
 			const source = [
 				"ruleSets",
 				index,

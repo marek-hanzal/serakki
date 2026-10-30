@@ -26,6 +26,15 @@ it("preserves named catalogs and rejects dangling writes and Item deletion witho
 							distance: "any",
 						},
 					},
+					{
+						type: "illumination",
+						min: 1.2,
+					},
+					{
+						type: "time",
+						min: 480,
+						max: 1020,
+					},
 				],
 			},
 		],

@@ -23,8 +23,20 @@ Choose its kind when you add it. The kind stays fixed; to use a different kind, 
 | Exact item count | Whether there are exactly this many matching Items. **0** means none may be present. |
 | Item count range | Whether the count falls between the chosen limits, including both ends. Leave one end empty for “at least” or “at most”. |
 | In stack | Whether the Item being checked is sleeping in a stack, or belongs to an Inventory carried by a sleeping Item. The visible top does not count just because it has older forms underneath. |
+| Illumination | Whether enough light reaches the starting cell, or whether it stays below a chosen limit. |
+| Time of day | Whether the world clock is within the chosen game-time window. |
 
 Choose the Item and search area for an Item check. The search-area menu explains where each option looks.
+
+## Light and time
+
+**Illumination** checks the light reaching the starting cell, including the Space's ambient light and nearby lamps or fires. Set a minimum for “at least this much light”, a maximum for “no brighter than this”, or both for a band. Both limits are included. Leave the end you do not need empty.
+
+For example, a minimum of **0.1** can require some light to work by. A maximum of **0** requires darkness. These are relative light levels, not percentages: **0** is no light, and a strong light can go above **1**. A glowing picture or bloom does not count as a light source on its own.
+
+**Time of day** follows the game's clock, not time spent waiting in real life. Enter **6** or **06:00** for six in the morning. Both ends are included: **06:00–18:00** accepts that daytime window, while **22:00–06:00** crosses midnight and accepts the night. Equal times match only that exact time; use a Constant True Rule if you want all day.
+
+Use these checks together for something like **Daylight work**: the clock must be between **06:00 and 18:00**, and there must be enough light at the work site. Neither check needs you to choose an Item.
 
 ## NOT asks for the opposite
 

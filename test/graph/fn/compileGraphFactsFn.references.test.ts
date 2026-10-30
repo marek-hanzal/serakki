@@ -33,6 +33,16 @@ it("keeps reusable logic as structural occurrences with independent negation and
 							type: "constant",
 							value: true,
 						},
+						{
+							type: "illumination",
+							min: 0,
+							max: 3,
+						},
+						{
+							type: "time",
+							min: 1320,
+							max: 300,
+						},
 					],
 				},
 			],

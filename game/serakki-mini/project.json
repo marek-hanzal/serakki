@@ -1,6 +1,6 @@
 {
 	"serakki": "0.6.1-dev.1",
-	"revision": 1793402226141,
+	"revision": 1793404013610,
 	"version": {
 		"major": 1,
 		"minor": 0
@@ -5246,6 +5246,27 @@
 						"hintFalse": "Bring a lit reading lamp closer."
 					}
 				]
+			},
+			{
+				"uid": "663e8d31-9f12-4c49-a68a-50a22cc4a1c9",
+				"title": "Daylight",
+				"rules": [
+					{
+						"type": "time",
+						"min": 360,
+						"max": 1080,
+						"not": false,
+						"hintTrue": "It is daytime.",
+						"hintFalse": "Wait until morning."
+					},
+					{
+						"type": "illumination",
+						"min": 0.1,
+						"not": false,
+						"hintTrue": "There is enough light to work.",
+						"hintFalse": "The work needs more light."
+					}
+				]
 			}
 		],
 		"conditions": [
@@ -5275,6 +5296,16 @@
 				"ruleSets": [
 					{
 						"ruleSetUid": "2cd86d0c-7578-462b-8da7-52f59276f72e",
+						"not": false
+					}
+				]
+			},
+			{
+				"uid": "f1392ae9-901e-4b2a-b392-f97f30206afb",
+				"title": "Daylight",
+				"ruleSets": [
+					{
+						"ruleSetUid": "663e8d31-9f12-4c49-a68a-50a22cc4a1c9",
 						"not": false
 					}
 				]

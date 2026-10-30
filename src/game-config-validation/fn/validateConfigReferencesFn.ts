@@ -320,7 +320,7 @@ const validateConditionCatalogReferencesFn = ({
 	const diagnostics: GameDiagnosticsSchema.Type = [];
 	for (const [setIndex, ruleSet] of config.ruleSets.entries()) {
 		for (const [ruleIndex, rule] of ruleSet.rules.entries()) {
-			if (rule.type === "constant" || rule.type === "in-stack") continue;
+			if (!("query" in rule)) continue;
 			diagnostics.push(
 				...validateWhenReferenceFn({
 					config,

@@ -1,6 +1,7 @@
 import { z } from "zod";
 
 import { NonEmptyStringSchema } from "~/game-value/schema/NonEmptyStringSchema";
+import { GameTimeSchema } from "~/game-time/schema/GameTimeSchema";
 import { CountSchema } from "~/production-condition/schema/CountSchema";
 import { ExistsSchema } from "~/production-condition/schema/ExistsSchema";
 import { InStackSchema } from "~/production-condition/schema/InStackSchema";
@@ -37,6 +38,63 @@ export const RuleSchema = z
 			description:
 				"Checks whether the exact supplied subject is sleeping, held by a sleeping form, or inside an Inventory whose ownership ancestry includes a sleeping form. An active top is not in-stack merely because it has predecessors.",
 		}),
+		z
+			.object({
+				type: z.literal("illumination"),
+				min: z.number().nonnegative().optional().describe("Inclusive minimum illuminance."),
+				max: z.number().nonnegative().optional().describe("Inclusive maximum illuminance."),
+				...fields,
+			})
+			.strict()
+			.refine((rule) => rule.min !== undefined || rule.max !== undefined, {
+				message: "Provide at least one illumination bound.",
+				path: [
+					"min",
+				],
+			})
+			.refine(
+				(rule) => rule.min === undefined || rule.max === undefined || rule.max >= rule.min,
+				{
+					message:
+						"Maximum illumination must be greater than or equal to minimum illumination.",
+					path: [
+						"max",
+					],
+				},
+			)
+			.meta({
+				id: "rule.IlluminationSchema",
+				description:
+					"An inclusive illuminance range at the origin cell, using the Engine's total ambient and local light. Values are nonnegative relative luminance, may exceed 1, and have no implicit upper limit. At least one bound is required; omitted bounds are unbounded.",
+				anyOf: [
+					{
+						required: [
+							"min",
+						],
+					},
+					{
+						required: [
+							"max",
+						],
+					},
+				],
+				"x-serakki-canonical-validation": [
+					"illumination-range-bound-ordering",
+				],
+			}),
+		z
+			.object({
+				type: z.literal("time"),
+				min: GameTimeSchema.describe("Inclusive start of the world's time-of-day range."),
+				max: GameTimeSchema.describe("Inclusive end of the world's time-of-day range."),
+				...fields,
+			})
+			.strict()
+			.meta({
+				id: "rule.TimeSchema",
+				description:
+					"An inclusive range of the world's canonical time of day, in game minutes. A start later than the end crosses midnight; equal bounds select only that exact time.",
+			}),
 		z
 			.object({
 				type: z.literal("constant"),

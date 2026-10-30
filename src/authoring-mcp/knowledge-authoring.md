@@ -10,6 +10,8 @@ Discover UID/title and revision with `ruleset_collection`, `condition_collection
 
 Revision-guarded `edit_project.patch.ruleSets`, `.conditions` and `.influences` replace each supplied whole catalogue. Retain peer entries and submit related edits together. Anonymous Rules combine with AND inside a named RuleSet; named Conditions combine RuleSet references with OR. Primitive and reference NOT preserve the hint chosen from the observed fact before negation. Influences name a Condition and either a duration multiplier or signed millisecond adjustment. Missing references reject before publication; removing a referenced RuleSet, Condition or Item (even Force) rejects. Remove the reference explicitly first.
 
+Environment Rules have no Item query: `illumination` uses inclusive optional nonnegative `min`/`max` bounds (at least one, ordered when both present), in the engine's raw relative illuminance at the supplied origin cell. It is not normalized to 0–1. `time` uses required inclusive `min`/`max` GameTime values in game minutes; a reversed range crosses midnight, and equal bounds match one exact time. Common NOT and both hints apply to these facts too. Studio uses its existing game-time input for the time bounds.
+
 These definitions are authored and persisted independently; existing inline Line/outcome rules still run. Saving a catalogue does not activate it. Graph exposes exact `ruleset:UID`, `condition:UID` and `influence:UID` structural references without gameplay operations. [CONFIG.md](../../CONFIG.md#reusable-logic) owns the complete authoring contract.
 
 ## Atmospheres and Space assignment
