@@ -13,6 +13,7 @@ import { checkRuntimeFx } from "~/game-runtime/fx/checkRuntimeFx";
 
 const base = (uid: string) => ({
 	uid,
+	progress: "default",
 	title: uid,
 	description: uid,
 	artwork: {

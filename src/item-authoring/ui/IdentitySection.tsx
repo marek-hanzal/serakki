@@ -35,7 +35,27 @@ export const IdentitySection = () => {
 						</form.AppField>
 					</div>
 					<div className="flex items-start justify-between gap-4">
-						<ItemInterfaceField />
+						<div className="grid content-start gap-4">
+							<ItemInterfaceField />
+							<form.AppField name="progress">
+								{(field) => (
+									<field.ChoiceField
+										label="Board progress"
+										description="Show or hide this Item's progress on the Board."
+										options={[
+											{
+												label: "Default",
+												value: "default",
+											},
+											{
+												label: "Hidden",
+												value: "hidden",
+											},
+										]}
+									/>
+								)}
+							</form.AppField>
+						</div>
 						<form.AppField name="terminationMode">
 							{(field) => (
 								<StudioChoiceControl

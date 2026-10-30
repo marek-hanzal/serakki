@@ -70,6 +70,14 @@ export const IdentityDetail = ({ item }: { readonly item: ItemSchema.Type }) => 
 									.exhaustive()}
 							/>
 							<DetailFact
+								label="Board progress"
+								description="Controls whether progress is shown on the Board."
+								value={match(item.progress)
+									.with("default", () => "Default")
+									.with("hidden", () => "Hidden")
+									.exhaustive()}
+							/>
+							<DetailFact
 								label="Queue capacity"
 								description={
 									<Markdown>

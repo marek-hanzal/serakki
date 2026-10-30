@@ -5,7 +5,6 @@ import { Array, Effect, Result } from "effect";
 import type { GameEngine } from "~/playable-game/type/GameEngine";
 import type { JobSchema } from "~/production-job/schema/JobSchema";
 import type { TileActorItem } from "~/tile-presentation/type/TileActorItem";
-import { readItemRemainingUnitsFn } from "~/production-action/fn/readItemRemainingUnitsFn";
 import { readTileActorVisualFx } from "~/tile-presentation/fx/readTileActorVisualFx";
 import { readRuntimeItemPrimaryActionFx } from "~/item-interaction/fx/readRuntimeItemPrimaryActionFx";
 import { resolveActiveJobStatusFx } from "~/production-job/fx/resolveActiveJobStatusFx";
@@ -73,6 +72,7 @@ const readProgressRatioFn = ({
 	readonly activeJob?: JobSchema.Type;
 	readonly item: RuntimeItemSchema.Type;
 }) => {
+	if (item.item.progress === "hidden") return undefined;
 	if (activeJob !== undefined && activeJob.durationMs > 0)
 		return clampRatioFn(1 - activeJob.remainingMs / activeJob.durationMs);
 	const durationMs = item.item.lifetime?.durationMs;
@@ -132,16 +132,6 @@ export const readTileActorsFx = Effect.fnUntraced(function* ({
 				item,
 				runtime,
 			});
-			const totalUnits = item.item.units?.amount;
-			const remainingUnits = readItemRemainingUnitsFn(item);
-			const unitsColorFraction =
-				totalUnits === undefined
-					? undefined
-					: clampRatioFn((remainingUnits ?? totalUnits) / totalUnits);
-			const colorFraction =
-				unitsColorFraction !== undefined && remainingUnits === 0 && activeJob !== undefined
-					? 1
-					: unitsColorFraction;
 			const progressRatio = readProgressRatioFn({
 				activeJob,
 				item,
@@ -154,11 +144,6 @@ export const readTileActorsFx = Effect.fnUntraced(function* ({
 					? {}
 					: {
 							badgeCount: queueBadgeCount,
-						}),
-				...(colorFraction === undefined
-					? {}
-					: {
-							colorFraction,
 						}),
 				id: item.id,
 				revision: item.revision,

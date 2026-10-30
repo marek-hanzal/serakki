@@ -259,6 +259,7 @@ const roots: Array<ReturnType<typeof createRoot>> = [];
 const item: ItemSchema.Type = {
 	maxQueueSize: 1,
 	ui: "default",
+	progress: "default",
 	lines: [],
 
 	uid: "item:water",

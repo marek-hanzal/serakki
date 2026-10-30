@@ -37,6 +37,7 @@ describe("main drag controller: preview", () => {
 		const definitionFn = (uid: string, merge: unknown) =>
 			ItemSchema.parse({
 				uid,
+				progress: "default",
 				title: uid,
 				description: "Test definition.",
 				artwork: {

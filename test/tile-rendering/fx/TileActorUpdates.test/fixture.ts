@@ -7,7 +7,6 @@ import { RenderLayer, Texture } from "pixi.js";
 import { vi } from "vitest";
 
 import type { TileActorItem } from "~/tile-presentation/type/TileActorItem";
-import type { ActorAnimator } from "~/tile-rendering/service/ActorAnimator";
 import { createTileActorFx } from "~/tile-rendering/fx/createTileActorFx";
 import { updateTileActorFx } from "~/tile-rendering/fx/updateTileActorFx";
 import type { PixiScenePalette } from "~/tile-rendering/type/PixiScenePalette";
@@ -56,16 +55,6 @@ export const createHarnessFn = (
 		screen: new RenderLayer(),
 	};
 	const occlusionLayer = new RenderLayer();
-	const animateFx = vi.fn(() => Effect.void);
-	const animator = {
-		animateFx,
-		cancelActorFx: () => Effect.void,
-		cancelChannelFx: () => Effect.void,
-		cancelFx: () => Effect.void,
-		isChannelActiveFx: () => Effect.succeed(false),
-		setFx: () => Effect.void,
-		closeFx: Effect.void,
-	} satisfies ActorAnimator;
 	const invalidateFn = vi.fn();
 	const frames = {
 		addBeforeRenderListenerFx: () => Effect.succeed(() => {}),
@@ -104,7 +93,6 @@ export const createHarnessFn = (
 	) =>
 		Effect.runSync(
 			updateTileActorFx({
-				animator,
 				crossfadeArtworkFx: ({ onCompleteFn }) =>
 					Effect.sync(() => onCrossfadeFn(onCompleteFn)),
 				actor,
@@ -119,7 +107,6 @@ export const createHarnessFn = (
 		actor,
 		effectLayers,
 		occlusionLayer,
-		animateFx,
 		invalidateFn,
 		updateFn,
 	};

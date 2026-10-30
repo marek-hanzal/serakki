@@ -47,6 +47,7 @@ export const spaceFn = (space: SpaceDestinationSchema.Type): OutcomeSchema.Type 
 });
 const definitionFn = (id: string) => ({
 	uid: id,
+	progress: "default",
 
 	title: id,
 	artwork: {

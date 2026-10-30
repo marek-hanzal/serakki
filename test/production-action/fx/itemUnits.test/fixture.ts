@@ -106,6 +106,7 @@ export const base = ({ id }: { id: string }) => ({
 	title: id,
 	description: id,
 	ui: "default" as const,
+	progress: "default",
 	artwork: {
 		scale: 0.8,
 		default: [

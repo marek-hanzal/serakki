@@ -23,7 +23,6 @@ const state = vi.hoisted(() => ({
 	actors: new Map<string, PixiTileActor>(),
 	presentationSettled: true,
 	boardSettled: true,
-	colorActive: false,
 	failAt: "",
 	failure: new Error("scene acquisition failed"),
 	resizeFn: (): void => undefined,
@@ -161,15 +160,7 @@ vi.mock("~/game-scene/fx/createBoardLightingFx", () => ({
 		})),
 }));
 vi.mock("~/tile-rendering/fx/createActorAnimatorFx", () => ({
-	createActorAnimatorFx: () =>
-		Effect.map(ownerFx("animator"), (owner) => {
-			const animator = {
-				...owner,
-				isChannelActiveFx: () => Effect.sync(() => state.colorActive),
-			};
-			state.owners.set("animator", animator);
-			return animator;
-		}),
+	createActorAnimatorFx: () => ownerFx("animator"),
 }));
 vi.mock("~/game-scene/fx/createDropFeedbackFx", () => ({
 	createDropFeedbackFx: () => ownerFx("feedback"),
@@ -369,7 +360,6 @@ export const resetSceneMocksFn = () => {
 	state.actors.clear();
 	state.presentationSettled = true;
 	state.boardSettled = true;
-	state.colorActive = false;
 	captureControl.fatalError = null;
 	state.identities = [];
 	state.failAt = "";

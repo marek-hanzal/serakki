@@ -30,7 +30,7 @@ without admitting a new command into the closing renderer.
 
 Installed-player Boards opt into a one-shot reveal. The scene holds its canvas invisible until an owned after-render callback sees all current artwork ready, then waits for the active route snapshot to finish and fades the live canvas into view. The scene Scope owns the frame callback, transition wait and native animation; retirement cancels them together. Camera geometry, command admission and gameplay time are unchanged. Studio and practice Boards do not opt into this reveal.
 
-Visible PNG capture belongs to that scene lifetime. After each render it checks the presentation owner's finite requests, native Board transition settlement, actor artwork readiness and finite units-color feedback. It copies the visible canvas only after these owners settle; hover and recurring feedback do not block it. A scene failure or failed artwork rejects capture. The Studio Board caller bounds capture to 15 seconds. Close rejects pending captures before the frame loop discards their callbacks; caller interruption retires only its own capture. The after-render callback synchronously copies the native canvas into a private 2D canvas before browser compositing can clear its back buffer. PNG encoding may then outlive another frame or scene teardown. Capture never renders the scene a second time or creates a temporary GPU target. Close never waits for a frame or native encoding, and a late encoding result cannot publish into a retired capture.
+Visible PNG capture belongs to that scene lifetime. After each render it checks the presentation owner's finite requests, native Board transition settlement and actor artwork readiness. It copies the visible canvas only after these owners settle; hover and recurring feedback do not block it. A scene failure or failed artwork rejects capture. The Studio Board caller bounds capture to 15 seconds. Close rejects pending captures before the frame loop discards their callbacks; caller interruption retires only its own capture. The after-render callback synchronously copies the native canvas into a private 2D canvas before browser compositing can clear its back buffer. PNG encoding may then outlive another frame or scene teardown. Capture never renders the scene a second time or creates a temporary GPU target. Close never waits for a frame or native encoding, and a late encoding result cannot publish into a retired capture.
 
 The optional capture diagnostic callback observes the exact visible frame before the pixel copy: canonical current-space identities, scene actor identities, effective alpha, transforms and texture readiness. Desktop bounds and writes this evidence to the session support log; image bytes are excluded. Observation and transport failures cannot change capture settlement.
 
@@ -64,7 +64,9 @@ The optional capture diagnostic callback observes the exact visible frame before
 - Tile Rendering always refreshes actor metadata from that projection, but writes Pixi geometry,
   badges and progress only when their rendered values change. Applied values belong to each
   physical face or actor; retained and loading faces still receive resize and palette updates.
-  Texture readiness and animated pose, alpha and units color keep their existing owners.
+  Texture readiness, animated pose and alpha keep their existing owners.
+- Item `progress: "hidden"` omits Board progress from the actor projection; `"default"` shows it. Item Detail keeps its own progress and timer presentation.
+- Remaining Units do not alter artwork color on the Board or in Item Detail.
 - Committed `item:spawned` and `item:placed` facts give new Board items a visible origin when that
   origin has a live actor in the same Space at commit admission. They pop while moving away from
   its captured pose, fly to their live destination, then settle, even when that commit removes
@@ -132,6 +134,7 @@ The picture-aligned copy is 4% larger, uses alpha 0.8 and is 0.25% of a tile low
 already-lit ground through its dense core, soft edges and upward fade; it adds no brightness and
 vanishes on black ground without per-face light samples. White disables it.
 Hover restores the existing 8% enlargement through its independent `hover-scale` channel.
+Drop previews enlarge an admitted Merge target by 8%; Swap and Reject use their cursor symbols without changing target size.
 Cursor centering owns the Item pose; dragging adds no artwork, effect, badge or progress offset.
 Grab start/release retargets `drag-occlusion` over a 140 ms spring with no bounce.
 Its current factor enlarges contact masks from 104% to 112%, fades them from 0.8 to 0.44,
@@ -145,7 +148,7 @@ buffers and native display geometry. Standalone previews retain the original Spr
 
 The lighting owner reads current transforms before the native render. Current, outgoing and exiting
 ready faces contribute sources and casters at their visible pose/alpha; loading faces and drag-origin
-ghosts do not contribute. Cosmetic hover/drop feedback does not move the physical source; assistance/drop opacity does not attenuate its energy or directional masks.
+ghosts do not contribute. Cosmetic hover/drop feedback does not move the physical source; assistance/drop opacity does not attenuate its energy. A drag-assistance dimmed actor stops casting local and Sun/Moon shadows as soon as its opacity leaves 1, and resumes only when fully restored. Cast membership stays fixed throughout the fade, preserving the light-field cache while many items dim together.
 Each primary/composite picture keeps its own placement. Item center plus its authored Board-axis
 shadow offset determines direction and adjusts the picture shadow placement.
 
@@ -176,7 +179,7 @@ Zero energy retains ambient saturation. This keeps overlapping grades independen
 order without another target or pass. Application code never walks SDK caches.
 [DEVELOPMENT.md](../../DEVELOPMENT.md) records the version-bound patch boundary.
 
-Simple mode is a presentation-only drag hint owned by [`createMainDragAssistanceFx`](../tile-interaction/fx/createMainDragAssistanceFx.ts). The source’s authored directional target UIDs and receivers with an authored Space merge remain clear; unrelated items approach `lifecycleLayer.alpha = 0.5` through ActorAnimator’s independent `assistance-opacity` channel. Its 180 ms ease-in-out transition retargets from the visible alpha, independently multiplying lifecycle and drop-target fades. Unchanged targets do not restart the tween; channel cancellation retires its target receipt. Reconciliation refreshes from the new canonical source before actor updates and prepares every newborn at its intended alpha before scene publication. Actual drag admission and central retirement apply/clear the hint; each committed save-local setting change refreshes the scene through its ordinary reconciliation. No matching runs in per-pixel pointer work.
+Simple mode is a presentation-only drag hint owned by [`createMainDragAssistanceFx`](../tile-interaction/fx/createMainDragAssistanceFx.ts). The source’s authored directional target UIDs and receivers with an authored Space merge remain clear; unrelated items approach `lifecycleLayer.alpha = 0.5` through ActorAnimator’s independent `assistance-opacity` channel. Its 180 ms ease-in-out transition retargets from the visible alpha, independently multiplying lifecycle and drop-target fades. Unchanged targets do not restart the tween; channel cancellation retires its target receipt. Reconciliation refreshes from the new canonical source before actor updates and prepares every newborn at its intended alpha before scene publication. Actual drag admission and central retirement apply/clear the hint; each committed save-local setting change refreshes the scene through its ordinary reconciliation. Contact shadows fade to zero through the same visible assistance opacity, without another tween or geometry updates for opacity alone. Directional cast membership switches discretely at fade entry and full restoration; intermediate opacity never changes caster alpha or source energy. No matching runs in per-pixel pointer work.
 
 Before canvas acquisition, `useBoardRuntime` registers its exact scoped lifetime with `GameInteractionControl`. Parent retirement aborts and joins both pending acquisition rollback and complete scene teardown before the existing provider unloads shared textures. The registration remains live until that scope settles; a retired parent rejects new acquisition. React cleanup and renderer shutdown join the same boundary.
 

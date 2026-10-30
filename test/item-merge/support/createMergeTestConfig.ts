@@ -41,6 +41,7 @@ const simpleItem = ({
 				],
 
 	uid: id,
+	progress: "default",
 	title: id,
 	description: id,
 	units,

@@ -45,6 +45,7 @@ export const configInput = {
 			lines: [],
 
 			uid: "water",
+			progress: "default",
 
 			title: "Water",
 			description: "Water",
@@ -60,6 +61,7 @@ export const configInput = {
 			lines: [],
 
 			uid: "stone",
+			progress: "default",
 
 			title: "Stone",
 			description: "Stone",

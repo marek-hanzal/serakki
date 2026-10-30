@@ -138,6 +138,7 @@ const createSearchItem = (id: string, spent: boolean) =>
 	({
 		maxQueueSize: 1,
 		ui: "default",
+		progress: "default",
 		lines: [],
 
 		uid: id,

@@ -3,6 +3,7 @@ import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 
 const baseItem = ({ id }: { id: string }) => ({
 	uid: id,
+	progress: "default",
 
 	title: id,
 	description: id,

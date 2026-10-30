@@ -143,7 +143,7 @@ describe("settled Board capture", () => {
 		expect(await Effect.runPromise(Fiber.join(retry))).toBe("data:image/png;base64,captured");
 		await Effect.runPromise(runtime.closeFx);
 	});
-	it("waits through loading replacement, merge feedback, Board barrier and units color before copying", async () => {
+	it("waits through loading replacement, merge feedback and Board barrier before copying", async () => {
 		const scheduled = useCaptureFramesFn();
 		const actor = createDragActor(createItem("merge-target", 0));
 		const replacement = createDragActor(createItem("new-artwork", 0)).currentVisual;
@@ -167,10 +167,6 @@ describe("settled Board capture", () => {
 		scheduled.runNextFn();
 		expect(state.captureExtract).not.toHaveBeenCalled();
 		state.boardSettled = true;
-		state.colorActive = true;
-		scheduled.runNextFn();
-		expect(state.captureExtract).not.toHaveBeenCalled();
-		state.colorActive = false;
 		actor.hoverLayer.scale.set(1.08);
 		scheduled.runNextFn();
 		expect(await Effect.runPromise(Fiber.join(pending))).toBe("data:image/png;base64,captured");

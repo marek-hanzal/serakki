@@ -36,6 +36,7 @@ it("rejects Item resource admission in both memory write paths without mutating 
 				item: {
 					...water,
 					uid: "new-overlay",
+					progress: "default",
 					artwork: {
 						...water.artwork,
 						default: [

@@ -14,6 +14,7 @@ export const line = LineSchema.parse({
 });
 export const definition = ItemSchema.parse({
 	uid: "owner",
+	progress: "default",
 	title: "Owner",
 	lines: [
 		line,

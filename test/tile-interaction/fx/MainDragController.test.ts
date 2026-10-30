@@ -190,7 +190,7 @@ describe("main drag controller: pointer", () => {
 			mounted.animations.filter(({ channel }) => channel === "drop-target").at(-1),
 		).toMatchObject({
 			actor: mounted.actors.get(target.id),
-			toFactor: 0.8,
+			toFactor: 1,
 		});
 		previewState.kind = "reject";
 		const unavailable = {
@@ -207,7 +207,7 @@ describe("main drag controller: pointer", () => {
 				detail: "reject",
 			}),
 		);
-		// Rejection retires an earlier target response; the blocked cursor retains its meaning.
+		// Non-merge previews retire the earlier target response; the cursor retains their meaning.
 		expect(
 			mounted.animations.filter(({ channel }) => channel === "drop-target").at(-1),
 		).toMatchObject({

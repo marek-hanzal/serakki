@@ -1,7 +1,6 @@
 import { Effect } from "effect";
 
 import type { TileActorItem } from "~/tile-presentation/type/TileActorItem";
-import type { ActorAnimator } from "~/tile-rendering/service/ActorAnimator";
 import type { PixiScenePalette } from "~/tile-rendering/type/PixiScenePalette";
 import type { PixiTileActor } from "~/tile-rendering/type/PixiTileActor";
 import { readActorCursorFn } from "~/tile-rendering/fn/readActorCursorFn";
@@ -15,7 +14,6 @@ import { isSameTileActorArtworkFn } from "~/tile-rendering/fn/isSameTileActorArt
 export namespace updateTileActorFx {
 	export interface Props {
 		readonly actor: PixiTileActor;
-		readonly animator: ActorAnimator;
 		readonly crossfadeArtworkFx: (props: {
 			readonly actor: PixiTileActor;
 			readonly onCompleteFn: () => void;
@@ -32,14 +30,12 @@ const sameVisualRevisionFn = (left: TileActorItem, right: TileActorItem) =>
 	left.revision === right.revision &&
 	left.artworkScale === right.artworkScale &&
 	left.badgeCount === right.badgeCount &&
-	left.colorFraction === right.colorFraction &&
 	left.location.scope === right.location.scope &&
 	isSameTileActorArtworkFn(left, right);
 
 /** Reconciles metadata and geometry while texture-bearing revisions publish only when ready. */
 export const updateTileActorFx = Effect.fnUntraced(function* ({
 	actor,
-	animator,
 	crossfadeArtworkFx,
 	frames,
 	item,
@@ -51,7 +47,6 @@ export const updateTileActorFx = Effect.fnUntraced(function* ({
 		actor.pendingVisual !== null && sameVisualRevisionFn(actor.pendingVisual.item, item);
 	const currentMatches = sameVisualRevisionFn(actor.currentVisual.item, item);
 	const texturesChanged = !isSameTileActorArtworkFn(actor.currentVisual.item, item);
-	const colorChanged = actor.currentVisual.item.colorFraction !== item.colorFraction;
 
 	actor.item = item;
 	if (!actor.dragging) {
@@ -84,7 +79,6 @@ export const updateTileActorFx = Effect.fnUntraced(function* ({
 		});
 		visualChanged ||= changed;
 	}
-	if (texturesChanged) yield* animator.cancelChannelFx(actor, "artwork-color");
 
 	if (pendingMatches && actor.pendingVisual !== null) {
 		const changed = yield* updateActorVisualFx({
@@ -116,15 +110,6 @@ export const updateTileActorFx = Effect.fnUntraced(function* ({
 		} else {
 			actor.currentVisual.item = item;
 		}
-	}
-	if (!texturesChanged && colorChanged) {
-		yield* animator.animateFx({
-			actor,
-			channel: "artwork-color",
-			durationMs: 300,
-			toFraction: item.colorFraction ?? 1,
-		});
-		visualChanged = true;
 	}
 	if (visualChanged) yield* frames.invalidateFx;
 	// Progress and Clock belong to the actor, so they follow canonical state even while artwork loads.

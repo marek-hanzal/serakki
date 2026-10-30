@@ -2,7 +2,7 @@ import { createTestArtworkMaterial } from "~test/tile-rendering/support/createTe
 // @vitest-environment jsdom
 
 import { Deferred, Effect } from "effect";
-import { Text, Texture } from "pixi.js";
+import { Mesh, Text, Texture } from "pixi.js";
 import { beforeEach, expect, it, vi } from "vitest";
 
 import { destroyTileActorFx } from "~/tile-rendering/fx/destroyTileActorFx";
@@ -26,6 +26,25 @@ it("preserves pending artwork and live action cursor feedback through actor upda
 	);
 	await vi.waitFor(() => expect(actor.currentVisual.textureState).toBe("ready"));
 	const outgoing = actor.currentVisual;
+	Effect.runSync(
+		outgoing.primaryLighting.updateFx({
+			ambient: {
+				color: 0xffffff,
+				intensity: 1,
+			},
+			local: {
+				red: 0,
+				green: 0,
+				blue: 0,
+			},
+			maxBrightness: 1,
+			saturation: 1,
+		}),
+	);
+	expect(outgoing.primary.renderable).toBe(false);
+	expect(
+		outgoing.container.children.some((child) => child instanceof Mesh && child.visible),
+	).toBe(true);
 	const masksRetiredAtRelease: boolean[] = [];
 	const observeReleaseFn = (visual: typeof outgoing) => {
 		const releaseFn = visual.releaseTexturesFn;

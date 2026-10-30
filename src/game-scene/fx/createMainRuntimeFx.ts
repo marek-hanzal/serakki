@@ -592,8 +592,7 @@ export const createMainRuntimeFx = Effect.fn("createMainRuntimeFx")(function* ({
 								throw new Error("The Board artwork is unavailable.");
 							if (
 								actor.pendingVisual !== null ||
-								visual.textureState !== "ready" ||
-								runSyncFn(animator.isChannelActiveFx(actor, "artwork-color"))
+								visual.textureState !== "ready"
 							)
 								visualsReady = false;
 						}

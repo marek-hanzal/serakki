@@ -44,6 +44,7 @@ afterEach(async () => {
 
 const itemFn = (uid: string) => ({
 	uid,
+	progress: "default",
 	title: uid,
 	description: uid,
 	artwork: {

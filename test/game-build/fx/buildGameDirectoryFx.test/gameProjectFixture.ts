@@ -106,6 +106,7 @@ export const writeGameProjectFixtureFx = Effect.fn("writeGameProjectFixtureFx")(
 		items: {
 			water: {
 				uid: "water",
+				progress: "default",
 				title: "Water",
 				description: "Water",
 				lines: [],

@@ -10,6 +10,7 @@ import { removeCheatItemFx } from "~/game-cheat/fx/removeCheatItemFx";
 
 const itemFn = (uid: string) => ({
 	uid,
+	progress: "default",
 	title: uid,
 	description: uid,
 	artwork: {

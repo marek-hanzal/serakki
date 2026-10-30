@@ -74,6 +74,7 @@ const config = GameConfigSchema.parse({
 
 			title: "Producer",
 			ui: "direct",
+			progress: "default",
 			description: "Produces resources.",
 			artwork: {
 				scale: 0.8,
@@ -100,6 +101,7 @@ const config = GameConfigSchema.parse({
 			lines: [],
 
 			uid: "resource",
+			progress: "default",
 
 			title: "Resource",
 			description: "One resource.",

@@ -149,6 +149,7 @@ export const createRuntimeItem = (
 	id: item.id,
 	item: ItemSchema.parse({
 		uid: item.itemUid,
+		progress: "default",
 		title: item.itemUid,
 		artwork: {
 			scale: item.artworkScale,

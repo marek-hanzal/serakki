@@ -43,6 +43,7 @@ export const queueConfig = prepareGameConfigFn(
 		items: {
 			producer: {
 				uid: "producer",
+				progress: "default",
 				title: "Producer",
 				maxQueueSize: 3,
 				units: {
@@ -112,6 +113,7 @@ export const queueConfig = prepareGameConfigFn(
 			},
 			supply: {
 				uid: "supply",
+				progress: "default",
 				title: "Supply",
 				lines: [],
 				artwork: {
@@ -123,6 +125,7 @@ export const queueConfig = prepareGameConfigFn(
 			},
 			blocker: {
 				uid: "blocker",
+				progress: "default",
 				title: "Blocker",
 				lines: [],
 				artwork: {

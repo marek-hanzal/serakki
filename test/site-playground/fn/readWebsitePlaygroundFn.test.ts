@@ -23,6 +23,7 @@ it("publishes resolved Artwork layers for discovery and production without leaki
 				line: {
 					...studioTestConfig.items.water,
 					uid: "line",
+					progress: "default",
 					title: "discovery-01",
 					artwork: {
 						default: [

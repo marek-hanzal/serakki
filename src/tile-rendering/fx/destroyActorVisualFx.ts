@@ -25,6 +25,5 @@ export const destroyActorVisualFx = Effect.fn("destroyActorVisualFx")(function* 
 		Effect.ensuring(Effect.sync(() => visual.primaryShadow.destroy())),
 		Effect.ensuring(Effect.sync(() => visual.compositeShadow.destroy())),
 		Effect.ensuring(Effect.sync(() => visual.releaseTexturesFn())),
-		Effect.ensuring(Effect.sync(() => visual.unitsFadeFilter.destroy())),
 	);
 });

@@ -46,6 +46,7 @@ const config = GameConfigSchema.parse({
 			lines: [],
 
 			uid: "source",
+			progress: "default",
 			title: "Source",
 			description: "A outcome origin.",
 			artwork: {

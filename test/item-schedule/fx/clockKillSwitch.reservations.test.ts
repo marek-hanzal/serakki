@@ -15,6 +15,7 @@ import { RuntimeStoreFx } from "~/game-runtime/context/RuntimeStoreFx";
 
 const base = (uid: string) => ({
 	uid,
+	progress: "default",
 	title: uid,
 	description: uid,
 	artwork: {

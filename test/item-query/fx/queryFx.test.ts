@@ -50,6 +50,7 @@ const config = GameConfigSchema.parse({
 			lines: [],
 
 			uid: "tree",
+			progress: "default",
 			title: "Tree",
 			description: "A living tree.",
 			artwork: {

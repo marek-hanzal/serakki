@@ -67,6 +67,7 @@ export const studioTestConfig = GameConfigSchema.parse({
 			lines: [],
 
 			uid: "water",
+			progress: "default",
 
 			title: "Water",
 			description: "Water",

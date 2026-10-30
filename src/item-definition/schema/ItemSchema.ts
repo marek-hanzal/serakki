@@ -1,4 +1,5 @@
 import { ItemLightingSchema } from "~/item-definition/schema/ItemLightingSchema";
+import { ItemProgressEnumSchema } from "~/item-definition/schema/ItemProgressEnumSchema";
 import { DescriptionSchema } from "~/game-value/schema/DescriptionSchema";
 import { IdSchema } from "~/game-value/schema/IdSchema";
 import { TitleSchema } from "~/game-value/schema/TitleSchema";
@@ -48,6 +49,9 @@ export const ItemSchema = z
 			.describe(
 				"Player interface: default shows item information and all visible manual lines; simple uses the same layout with only the visible effective Default manual line and no line-selection toggle; direct uses that single-line Detail for references, while a Board click only enqueues its effective Default manual line without a Detail fallback. A missing or hidden Default leaves single-line Detail with item information only. Engine production admission is independent of this setting.",
 			),
+		progress: ItemProgressEnumSchema.describe(
+			"Required Board progress visibility: default shows progress; hidden hides it. Item Detail progress and timers are independent of this setting.",
+		),
 		music: IdSchema.optional().describe(
 			"Music resource requested while this item detail is open; omission keeps the global playlist.",
 		),

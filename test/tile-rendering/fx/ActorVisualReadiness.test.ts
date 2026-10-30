@@ -9,7 +9,6 @@ import { RenderLayer, Texture } from "pixi.js";
 import { describe, expect, it, vi } from "vitest";
 
 import type { TileActorItem } from "~/tile-presentation/type/TileActorItem";
-import type { ActorAnimator } from "~/tile-rendering/service/ActorAnimator";
 import { createTileActorFx } from "~/tile-rendering/fx/createTileActorFx";
 import { updateTileActorFx } from "~/tile-rendering/fx/updateTileActorFx";
 import { destroyTileActorFx } from "~/tile-rendering/fx/destroyTileActorFx";
@@ -50,16 +49,6 @@ const palette = {
 	success: 0x57d7b2,
 	surface: 0,
 } satisfies PixiScenePalette;
-
-const animator = {
-	animateFx: () => Effect.void,
-	cancelActorFx: () => Effect.void,
-	cancelChannelFx: () => Effect.void,
-	cancelFx: () => Effect.void,
-	isChannelActiveFx: () => Effect.succeed(false),
-	setFx: () => Effect.void,
-	closeFx: Effect.void,
-} satisfies ActorAnimator;
 
 const createItem = ({
 	compositeUrl,
@@ -311,7 +300,6 @@ describe("texture readiness", () => {
 		});
 		Effect.runSync(
 			updateTileActorFx({
-				animator,
 				crossfadeArtworkFx,
 				actor,
 				frames,
@@ -347,7 +335,6 @@ describe("texture readiness", () => {
 
 		Effect.runSync(
 			updateTileActorFx({
-				animator,
 				crossfadeArtworkFx,
 				actor,
 				frames,
@@ -450,7 +437,6 @@ describe("texture readiness", () => {
 		const updateFn = (item: TileActorItem) =>
 			Effect.runSync(
 				updateTileActorFx({
-					animator,
 					crossfadeArtworkFx: ({ onCompleteFn }) => Effect.sync(onCompleteFn),
 					actor,
 					frames,

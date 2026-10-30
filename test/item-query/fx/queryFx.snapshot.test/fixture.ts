@@ -13,6 +13,7 @@ import type { DistanceSchema } from "~/item-location/schema/DistanceSchema";
 const definitionFn = (uid: string) =>
 	ItemSchema.parse({
 		uid,
+		progress: "default",
 		title: uid,
 		description: uid,
 		lines: [],

@@ -1,15 +1,6 @@
 import { createArtworkLightingFx } from "~/tile-rendering/fx/createArtworkLightingFx";
 import { type Context, Effect } from "effect";
-import {
-	Container,
-	Filter,
-	Graphics,
-	Sprite,
-	Text,
-	Texture,
-	UniformGroup,
-	type RenderLayer,
-} from "pixi.js";
+import { Container, Graphics, Sprite, Text, Texture, type RenderLayer } from "pixi.js";
 
 import type { TileActorItem } from "~/tile-presentation/type/TileActorItem";
 import type { ActorVisual } from "~/tile-rendering/type/ActorVisual";
@@ -49,94 +40,6 @@ interface LoadVisualTexturesProps {
 	readonly primaryOcclusionTextureFx: Effect.Effect<Texture, unknown, never>;
 	readonly visual: ActorVisual;
 }
-
-const unitsFadeVertex = `
-in vec2 aPosition;
-out vec2 vTextureCoord;
-out vec2 vFaceCoord;
-uniform vec4 uInputSize;
-uniform vec4 uOutputFrame;
-uniform vec4 uOutputTexture;
-
-void main() {
-  vec2 position = aPosition * uOutputFrame.zw + uOutputFrame.xy;
-  position.x = position.x * (2.0 / uOutputTexture.x) - 1.0;
-  position.y = position.y * (2.0 * uOutputTexture.z / uOutputTexture.y) - uOutputTexture.z;
-  gl_Position = vec4(position, 0.0, 1.0);
-  vTextureCoord = aPosition * (uOutputFrame.zw * uInputSize.zw);
-  vFaceCoord = aPosition;
-}
-`;
-
-const unitsFadeFragment = `
-in vec2 vTextureCoord;
-in vec2 vFaceCoord;
-out vec4 finalColor;
-uniform sampler2D uTexture;
-uniform float uColorFraction;
-
-void main() {
-  vec4 color = texture(uTexture, vTextureCoord);
-  float depleted = 1.0 - clamp(uColorFraction, 0.0, 1.0);
-  float boundary = depleted <= 0.0 ? -0.08 : depleted >= 1.0 ? 1.08 : depleted;
-  float grayAmount = 1.0 - smoothstep(boundary - 0.08, boundary + 0.08, vFaceCoord.y);
-  float gray = dot(color.rgb, vec3(0.2126, 0.7152, 0.0722));
-  finalColor = vec4(mix(color.rgb, vec3(gray), grayAmount), color.a);
-}
-`;
-
-const unitsFadeWgsl = `
-struct GlobalFilterUniforms {
-  uInputSize: vec4<f32>,
-  uInputPixel: vec4<f32>,
-  uInputClamp: vec4<f32>,
-  uOutputFrame: vec4<f32>,
-  uGlobalFrame: vec4<f32>,
-  uOutputTexture: vec4<f32>,
-};
-
-struct UnitsFadeUniforms {
-  uColorFraction: f32,
-};
-
-@group(0) @binding(0) var<uniform> gfu: GlobalFilterUniforms;
-@group(0) @binding(1) var uTexture: texture_2d<f32>;
-@group(0) @binding(2) var uSampler: sampler;
-@group(1) @binding(0) var<uniform> unitsFadeUniforms: UnitsFadeUniforms;
-
-struct VSOutput {
-  @builtin(position) position: vec4<f32>,
-  @location(0) uv: vec2<f32>,
-  @location(1) faceUv: vec2<f32>,
-};
-
-@vertex
-fn mainVertex(@location(0) aPosition: vec2<f32>) -> VSOutput {
-  var position = aPosition * gfu.uOutputFrame.zw + gfu.uOutputFrame.xy;
-  position.x = position.x * (2.0 / gfu.uOutputTexture.x) - 1.0;
-  position.y = position.y * (2.0 * gfu.uOutputTexture.z / gfu.uOutputTexture.y) - gfu.uOutputTexture.z;
-  return VSOutput(
-    vec4<f32>(position, 0.0, 1.0),
-    aPosition * (gfu.uOutputFrame.zw * gfu.uInputSize.zw),
-    aPosition,
-  );
-}
-
-@fragment
-fn mainFragment(@location(0) uv: vec2<f32>, @location(1) faceUv: vec2<f32>) -> @location(0) vec4<f32> {
-  let color = textureSample(uTexture, uSampler, uv);
-  let depleted = 1.0 - clamp(unitsFadeUniforms.uColorFraction, 0.0, 1.0);
-  var boundary = depleted;
-  if (depleted <= 0.0) {
-    boundary = -0.08;
-  } else if (depleted >= 1.0) {
-    boundary = 1.08;
-  }
-  let grayAmount = 1.0 - smoothstep(boundary - 0.08, boundary + 0.08, faceUv.y);
-  let gray = dot(color.rgb, vec3<f32>(0.2126, 0.7152, 0.0722));
-  return vec4<f32>(mix(color.rgb, vec3<f32>(gray), grayAmount), color.a);
-}
-`;
 
 /** Loads one complete visual revision before publishing any texture slot. */
 const loadVisualTexturesFx = Effect.fn("loadVisualTexturesFx")(
@@ -277,11 +180,6 @@ export const createActorVisualFx = Effect.fn("createActorVisualFx")(function* ({
 		eventMode: "none",
 		label: `TileActorVisual:${item.id}:${item.revision}`,
 	});
-	const artworkLayer = new Container({
-		eventMode: "none",
-		label: `TileActorArtwork:${item.id}:${item.revision}`,
-	});
-
 	const primary = new Sprite(Texture.EMPTY);
 	const composite = new Sprite(Texture.EMPTY);
 	// Masks are never attached to the display tree. Their leases settle with the artwork;
@@ -301,36 +199,6 @@ export const createActorVisualFx = Effect.fn("createActorVisualFx")(function* ({
 	});
 	compositeOcclusion.visible = item.compositeMaterial !== undefined;
 	const effectSprite = item.effect === undefined ? undefined : new Sprite(Texture.EMPTY);
-	const unitsFadeUniforms = new UniformGroup({
-		uColorFraction: {
-			value: item.colorFraction ?? 1,
-			type: "f32",
-		},
-	});
-	const unitsFadeFilter = Filter.from({
-		gpu: {
-			vertex: {
-				entryPoint: "mainVertex",
-				source: unitsFadeWgsl,
-			},
-			fragment: {
-				entryPoint: "mainFragment",
-				source: unitsFadeWgsl,
-			},
-		},
-		gl: {
-			vertex: unitsFadeVertex,
-			fragment: unitsFadeFragment,
-		},
-		resources: {
-			unitsFadeUniforms,
-		},
-		resolution: "inherit",
-	});
-	unitsFadeFilter.enabled = item.colorFraction !== undefined && item.colorFraction < 1;
-	artworkLayer.filters = [
-		unitsFadeFilter,
-	];
 	const badgeBackground = new Graphics();
 	const badge = new Text({
 		style: {
@@ -341,10 +209,16 @@ export const createActorVisualFx = Effect.fn("createActorVisualFx")(function* ({
 		},
 		text: "",
 	});
-	artworkLayer.addChild(primary, composite);
+	container.addChild(
+		primaryOcclusion,
+		compositeOcclusion,
+		primary,
+		composite,
+		badgeBackground,
+		badge,
+	);
 	const primaryLighting = yield* createArtworkLightingFx(primary);
 	const compositeLighting = yield* createArtworkLightingFx(composite);
-	container.addChild(primaryOcclusion, compositeOcclusion, artworkLayer, badgeBackground, badge);
 	occlusionLayer?.attach(primaryOcclusion, compositeOcclusion);
 	foregroundLayer?.attach(badgeBackground, badge);
 	if (effectSprite !== undefined && item.effect !== undefined) {
@@ -362,8 +236,6 @@ export const createActorVisualFx = Effect.fn("createActorVisualFx")(function* ({
 		primaryOcclusion,
 		compositeOcclusion,
 		effectSprite,
-		unitsFadeFilter,
-		unitsFadeUniforms,
 		badge,
 		badgeBackground,
 		readyListeners: new Set(),

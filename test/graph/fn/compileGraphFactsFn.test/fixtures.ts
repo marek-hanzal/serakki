@@ -10,6 +10,7 @@ export const queryFn = (itemUid: string, distance = "far") => ({
 });
 export const itemFn = (uid: string, fields: Record<string, unknown> = {}) => ({
 	uid,
+	progress: "default",
 	title: uid,
 	artwork: {
 		scale: 0.8,

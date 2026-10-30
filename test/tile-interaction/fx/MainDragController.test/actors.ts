@@ -1,6 +1,6 @@
 import { createTestArtworkMaterial } from "~test/tile-rendering/support/createTestArtworkMaterial";
 import { Effect } from "effect";
-import { Container, Graphics, Sprite, Text, Texture, UniformGroup } from "pixi.js";
+import { Container, Graphics, Sprite, Text, Texture } from "pixi.js";
 
 import type { TileActorItem } from "~/tile-presentation/type/TileActorItem";
 import type { PixiTileActor } from "~/tile-rendering/type/PixiTileActor";
@@ -78,16 +78,6 @@ export const createDragActor = (actorItem: TileActorItem): PixiTileActor => {
 		size: 80,
 		textureGeneration: 0,
 		textureState: "ready",
-		unitsFadeFilter: {
-			destroy: () => {},
-			// biome-ignore lint/nursery/noUnsafeTypeAssertion: A real Pixi Filter initializes a browser shader context, unavailable in this headless actor test; only destroy() is observed.
-		} as ActorVisual["unitsFadeFilter"],
-		unitsFadeUniforms: new UniformGroup({
-			uColorFraction: {
-				value: 1,
-				type: "f32",
-			},
-		}),
 	} satisfies ActorVisual;
 	return {
 		container,

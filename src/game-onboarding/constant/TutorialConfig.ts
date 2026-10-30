@@ -35,6 +35,7 @@ const items = {
 		title: "Axe",
 		description: "Drag the axe onto the log. You keep the axe.",
 		ui: "simple",
+		progress: "default",
 		artwork: {
 			scale: 1,
 			default: [
@@ -60,6 +61,7 @@ const items = {
 		title: "Log",
 		description: "Wood for the fire. Split it with the axe first.",
 		ui: "simple",
+		progress: "default",
 		artwork: {
 			scale: 1,
 			default: [
@@ -74,6 +76,7 @@ const items = {
 		title: "Firewood",
 		description: "Much more willing to burn now.",
 		ui: "simple",
+		progress: "default",
 		artwork: {
 			scale: 1,
 			default: [
@@ -88,6 +91,7 @@ const items = {
 		title: "Fire starter",
 		description: "Drag the fire starter onto the prepared firepit.",
 		ui: "simple",
+		progress: "default",
 		artwork: {
 			scale: 1,
 			default: [
@@ -113,6 +117,7 @@ const items = {
 		title: "Prepared firepit",
 		description: "The wood is ready. All it needs is a spark.",
 		ui: "simple",
+		progress: "default",
 		artwork: {
 			scale: 1,
 			default: [
@@ -127,6 +132,7 @@ const items = {
 		title: "Campfire",
 		description: "Some warmth. And your first discovery.",
 		ui: "simple",
+		progress: "default",
 		artwork: {
 			scale: 1,
 			default: [
@@ -141,6 +147,7 @@ const items = {
 		title: "Curious puppy",
 		description: "Can't sit still. Grab it and it will wait to see where you put it.",
 		ui: "simple",
+		progress: "default",
 		artwork: {
 			scale: 1,
 			default: [
@@ -190,6 +197,7 @@ const items = {
 		title: "Pillow",
 		description: "Soft. Fluffy. Somewhat endangered in the presence of a puppy.",
 		ui: "simple",
+		progress: "default",
 		artwork: {
 			scale: 1,
 			default: [
@@ -215,6 +223,7 @@ const items = {
 		title: "Puppy with a pillow",
 		description: "Well, that took all of two seconds.",
 		ui: "simple",
+		progress: "default",
 		artwork: {
 			scale: 1,
 			default: [
@@ -282,6 +291,7 @@ const items = {
 		title: "Pillow stuffing",
 		description: "The pillow had a rich inner life. Now it's outside.",
 		ui: "simple",
+		progress: "default",
 		artwork: {
 			scale: 1,
 			default: [
@@ -296,6 +306,7 @@ const items = {
 		title: "Stone",
 		description: "A pile of wood alone does not make a proper firepit.",
 		ui: "simple",
+		progress: "default",
 		artwork: {
 			scale: 1,
 			default: [
@@ -310,6 +321,7 @@ const items = {
 		title: "Camp",
 		description: "Turns wood and stone into your first proper campfire.",
 		ui: "default",
+		progress: "default",
 		artwork: {
 			scale: 1,
 			default: [
@@ -393,6 +405,7 @@ const items = {
 		title: "Portal to the clearing",
 		description: "There is more to explore beyond this portal.",
 		ui: "direct",
+		progress: "default",
 		artwork: {
 			scale: 1,
 			default: [
@@ -439,6 +452,7 @@ const items = {
 		title: "Portal to the campfire",
 		description: "The way back. The campfire will wait for you.",
 		ui: "direct",
+		progress: "default",
 		artwork: {
 			scale: 1,
 			default: [
@@ -485,6 +499,7 @@ const items = {
 		title: "Fawn",
 		description: "Someone came to welcome you. Or they are just waiting for a snack.",
 		ui: "simple",
+		progress: "default",
 		artwork: {
 			scale: 1,
 			default: [

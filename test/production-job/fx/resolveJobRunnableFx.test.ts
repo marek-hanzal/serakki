@@ -81,6 +81,7 @@ const config = GameConfigSchema.parse({
 	items: {
 		owner: {
 			uid: "owner",
+			progress: "default",
 			title: "Owner",
 			description: "Owner",
 			artwork: {

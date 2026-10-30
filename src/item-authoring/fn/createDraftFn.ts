@@ -11,6 +11,7 @@ export const createDraftFn = ({ resourceUid, uid }: CreateDraftFnProps): ItemSch
 		uid,
 		title: "",
 		ui: "simple",
+		progress: "default",
 		artwork: {
 			scale: 1,
 			default: [

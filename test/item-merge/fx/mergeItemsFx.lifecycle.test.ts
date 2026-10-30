@@ -15,6 +15,7 @@ import type { StateSchema } from "~/game-persistence/schema/StateSchema";
 
 const baseItem = ({ id }: { id: string }) => ({
 	uid: id,
+	progress: "default",
 
 	title: id,
 	description: id,

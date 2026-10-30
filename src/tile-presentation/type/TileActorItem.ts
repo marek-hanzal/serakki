@@ -7,7 +7,6 @@ import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
 export interface TileActorItem extends TileActorVisual {
 	readonly ui: ItemSchema.Type["ui"];
 	readonly badgeCount?: number;
-	readonly colorFraction?: number;
 	readonly id: string;
 	readonly revision: string;
 	readonly location: BoardLocationSchema.Type;

@@ -48,6 +48,7 @@ const config = GameConfigSchema.parse({
 			lines: [],
 
 			uid: "source",
+			progress: "default",
 			title: "Source",
 			description: "A query origin.",
 			artwork: {
@@ -62,6 +63,7 @@ const config = GameConfigSchema.parse({
 			lines: [],
 
 			uid: "tree",
+			progress: "default",
 			title: "Tree",
 			description: "A living tree.",
 			artwork: {

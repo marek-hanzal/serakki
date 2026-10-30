@@ -6,7 +6,6 @@ import type { AnimationDriver } from "~/tile-rendering/service/AnimationDriver";
 export namespace ActorAnimator {
 	export type Channel =
 		| "assistance-opacity"
-		| "artwork-color"
 		| "artwork-opacity"
 		| "drop-target"
 		| "grab-offset"
@@ -34,10 +33,6 @@ export namespace ActorAnimator {
 	}
 
 	export type Animation =
-		| (AnimationBase & {
-				readonly channel: "artwork-color";
-				readonly toFraction: number;
-		  })
 		| (AnimationBase & {
 				readonly channel: "artwork-opacity";
 		  })

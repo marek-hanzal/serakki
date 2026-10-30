@@ -153,10 +153,6 @@ export const createActorAnimatorFx = Effect.fn("createActorAnimatorFx")(() =>
 						const fromLifecycleScale = actor.lifecycleLayer.scale.x;
 						const fromHoverScale = actor.hoverLayer.scale.x;
 						const fromDragOcclusion = actor.dragOcclusion;
-						const colorVisual =
-							channel === "artwork-color" ? actor.currentVisual : null;
-						const fromColorFraction =
-							colorVisual?.unitsFadeUniforms.uniforms.uColorFraction ?? 1;
 						const artworkAlphas =
 							animation.channel === "artwork-opacity"
 								? [
@@ -183,7 +179,6 @@ export const createActorAnimatorFx = Effect.fn("createActorAnimatorFx")(() =>
 						activeAnimations.add(active);
 						animationsByOwner.set(ownerKey, active);
 						readActorChannelsFn(actor).set(channel, active);
-						if (colorVisual !== null) colorVisual.unitsFadeFilter.enabled = true;
 
 						try {
 							active.control = runSyncFn(
@@ -195,22 +190,6 @@ export const createActorAnimatorFx = Effect.fn("createActorAnimatorFx")(() =>
 									onUpdateFn: (progress) => {
 										if (closed || actor.container.destroyed) return;
 										match(animation)
-											.with(
-												{
-													channel: "artwork-color",
-												},
-												(animation) => {
-													if (
-														colorVisual === null ||
-														colorVisual.container.destroyed
-													)
-														return;
-													colorVisual.unitsFadeUniforms.uniforms.uColorFraction =
-														fromColorFraction +
-														(animation.toFraction - fromColorFraction) *
-															progress;
-												},
-											)
 											.with(
 												{
 													channel: "artwork-opacity",
@@ -336,16 +315,6 @@ export const createActorAnimatorFx = Effect.fn("createActorAnimatorFx")(() =>
 											return;
 										}
 										releaseFn(active);
-										if (
-											animation.channel === "artwork-color" &&
-											colorVisual !== null &&
-											!colorVisual.container.destroyed
-										) {
-											colorVisual.unitsFadeUniforms.uniforms.uColorFraction =
-												animation.toFraction;
-											colorVisual.unitsFadeFilter.enabled =
-												animation.toFraction < 1;
-										}
 										animation.onCompleteFn?.();
 									},
 									repeat: animation.repeat,

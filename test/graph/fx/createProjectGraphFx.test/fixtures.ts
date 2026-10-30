@@ -64,6 +64,7 @@ export const projectFn = (
 					uid,
 					{
 						uid,
+						progress: "default",
 						title: uid,
 						artwork: {
 							default: [

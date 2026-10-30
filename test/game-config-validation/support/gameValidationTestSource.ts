@@ -10,6 +10,7 @@ import { createTestMaterial } from "~test/artwork-material/support/createTestMat
 
 export const createItemBase = (id: string) => ({
 	uid: id,
+	progress: "default",
 	title: id,
 	description: id,
 	artwork: {

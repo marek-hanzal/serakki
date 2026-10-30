@@ -4,6 +4,7 @@ import type { TileActorItem } from "~/tile-presentation/type/TileActorItem";
 import type { PixiTileActor } from "~/tile-rendering/type/PixiTileActor";
 import { MainActorStore } from "~/tile-rendering/service/MainActorStore";
 import { ActorAnimator } from "~/tile-rendering/service/ActorAnimator";
+import { dragAssistanceDimAlpha } from "~/tile-rendering/constant/dragAssistanceDimAlpha";
 
 interface Hint {
 	readonly sourceId: string;
@@ -46,7 +47,7 @@ export const createMainDragAssistanceFx = Effect.fn("createMainDragAssistanceFx"
 				hint.targets.has(item.itemUid) ||
 				receivesTransport
 					? 1
-					: 0.5;
+					: dragAssistanceDimAlpha;
 			// Canonical refreshes must not restart a transition already headed to this target.
 			if (targetAlphaByActor.get(actor) === alpha) return;
 			if (!animated || actor.lifecycleLayer.alpha === alpha) {

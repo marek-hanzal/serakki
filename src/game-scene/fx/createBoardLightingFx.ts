@@ -215,7 +215,13 @@ export const createBoardLightingFx = Effect.fn("createBoardLightingFx")(function
 							color: Number.parseInt(source.color.slice(1), 16),
 							intensity: source.intensity * alpha,
 						});
-					if (visual.item.lighting?.shadow === false) continue;
+					// Switch cast membership once per assistance transition; fading caster alpha
+					// would invalidate every source's cached light field on every animation frame.
+					if (
+						actor.lifecycleLayer.alpha < 1 ||
+						visual.item.lighting?.shadow === false
+					)
+						continue;
 					for (const [sprite, mask] of [
 						[
 							visual.primary,

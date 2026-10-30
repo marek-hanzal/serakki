@@ -60,6 +60,7 @@ export const testGameDirectoryConfig = GameConfigSchema.parse({
 			lines: [],
 
 			uid: "water",
+			progress: "default",
 
 			title: "Water",
 			description: "Water",

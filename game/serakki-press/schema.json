@@ -1253,6 +1253,14 @@
 						"default"
 					]
 				},
+				"progress": {
+					"type": "string",
+					"enum": [
+						"hidden",
+						"default"
+					],
+					"description": "Required Board progress visibility: default shows progress; hidden hides it. Item Detail progress and timers are independent of this setting."
+				},
 				"music": {
 					"description": "Music resource requested while this item detail is open; omission keeps the global playlist.",
 					"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
@@ -1326,6 +1334,7 @@
 				"uid",
 				"title",
 				"ui",
+				"progress",
 				"artwork",
 				"maxQueueSize",
 				"lines"

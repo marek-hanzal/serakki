@@ -1,4 +1,4 @@
-import type { Container, Filter, Graphics, Sprite, Text, Texture, UniformGroup } from "pixi.js";
+import type { Container, Graphics, Sprite, Text, Texture } from "pixi.js";
 
 import type { createArtworkLightingFx } from "~/tile-rendering/fx/createArtworkLightingFx";
 import type { TileActorItem } from "~/tile-presentation/type/TileActorItem";
@@ -32,13 +32,6 @@ export interface ActorVisual {
 	readonly primaryOcclusion: Sprite;
 	readonly compositeOcclusion: Sprite;
 	readonly effectSprite?: Sprite;
-	readonly unitsFadeFilter: Filter;
-	readonly unitsFadeUniforms: UniformGroup<{
-		uColorFraction: {
-			value: number;
-			type: "f32";
-		};
-	}>;
 	readonly badge: Text;
 	readonly badgeBackground: Graphics;
 	readonly readyListeners: Set<ActorVisual.ReadyListener>;

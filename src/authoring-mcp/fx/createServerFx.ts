@@ -336,6 +336,7 @@ const readItemDetailTextFx = Effect.fn("readItemDetailTextFx")(
 				`Revision: ${project.revision}`,
 				`UID: ${item.uid}`,
 				`UI: ${item.ui}`,
+				`Board progress: ${item.progress}`,
 				...(item.description === undefined
 					? []
 					: [

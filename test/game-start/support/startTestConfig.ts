@@ -7,6 +7,7 @@ const simpleItem = ({ id }: { id: string }) => {
 		lines: [],
 
 		uid: id,
+		progress: "default",
 
 		title: id,
 		description: id,

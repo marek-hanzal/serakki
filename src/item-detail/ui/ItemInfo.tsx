@@ -68,11 +68,6 @@ export const ItemInfo = ({
 	const { translate } = useGameTranslation();
 	const { translateItemFn } = useGamePackTranslation();
 
-	const colorFraction =
-		detail.units === undefined ||
-		(detail.units.remaining === 0 && detail.activeJob !== undefined)
-			? 1
-			: Math.max(0, Math.min(1, detail.units.remaining / detail.units.total));
 	const lifetimeProgress =
 		detail.lifetime === undefined ||
 		detail.lifetime.remainingMs >= detail.lifetime.totalMs ? null : (
@@ -137,7 +132,6 @@ export const ItemInfo = ({
 						className="size-full translate-y-3"
 						sourceUrl={detail.sourceUrl}
 						compositeUrl={detail.compositeUrl}
-						colorFraction={colorFraction}
 					/>
 					{!stale && detail.interval !== undefined ? (
 						<ItemClockProgress

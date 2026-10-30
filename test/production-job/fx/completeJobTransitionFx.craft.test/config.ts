@@ -70,6 +70,7 @@ const craftItem = ({
 		},
 		description: id,
 		ui: "default",
+		progress: "default",
 		lines: [
 			{
 				description: `line:${id}`,
@@ -138,6 +139,7 @@ const simpleItem = (id: string) =>
 		},
 		description: id,
 		ui: "simple",
+		progress: "default",
 
 		title: id,
 

@@ -43,6 +43,7 @@ export const lineTestConfig = GameConfigSchema.parse({
 			lines: [],
 
 			uid: "source",
+			progress: "default",
 			title: "Source",
 			description: "A line origin.",
 			artwork: {
@@ -57,6 +58,7 @@ export const lineTestConfig = GameConfigSchema.parse({
 			lines: [],
 
 			uid: "permit",
+			progress: "default",
 			title: "Permit",
 			description: "Allows a product line.",
 			artwork: {
@@ -71,6 +73,7 @@ export const lineTestConfig = GameConfigSchema.parse({
 			lines: [],
 
 			uid: "booster",
+			progress: "default",
 			title: "Booster",
 			description: "Changes a product-line runtime.",
 			artwork: {
@@ -85,6 +88,7 @@ export const lineTestConfig = GameConfigSchema.parse({
 			lines: [],
 
 			uid: "blocker",
+			progress: "default",
 			title: "Blocker",
 			description: "Disables and hides a product line.",
 			artwork: {

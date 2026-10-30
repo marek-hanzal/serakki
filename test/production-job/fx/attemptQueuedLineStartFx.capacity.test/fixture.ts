@@ -15,6 +15,7 @@ const base = (uid: string) => ({
 	title: uid,
 	description: uid,
 	ui: "default",
+	progress: "default",
 	artwork: {
 		scale: 1,
 		default: [

@@ -13,6 +13,9 @@ export const CreateItemInputSchema = z
 		uid: true,
 	})
 	.extend({
+		progress: ItemSchema.shape.progress
+			.optional()
+			.describe("Optional Board progress visibility for a new Item; starts at default."),
 		artwork: ItemSchema.shape.artwork
 			.optional()
 			.describe(
