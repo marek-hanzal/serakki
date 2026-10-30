@@ -1,3 +1,4 @@
+import type { ItemStackDepthExceededError } from "~/item-stack/error/ItemStackDepthExceededError";
 import type { SpaceNotFoundError } from "~/space/error/SpaceNotFoundError";
 import type { ItemOutcomeMergeUnavailableError } from "~/outcome/error/ItemOutcomeMergeUnavailableError";
 import { settleTerminalItemRuntimeFx } from "~/item-terminal/fx/settleTerminalItemRuntimeFx";
@@ -32,7 +33,8 @@ type AttemptTerminalItemResult =
 			error:
 				| PlacementUnavailableError
 				| ItemOutcomeMergeUnavailableError
-				| SpaceNotFoundError;
+				| SpaceNotFoundError
+				| ItemStackDepthExceededError;
 			runtime: RuntimeSchema.Type;
 	  }
 	| {
@@ -48,6 +50,32 @@ interface CompleteTerminalItemTransitionResult {
 	readonly runtime: RuntimeSchema.Type;
 	readonly claimedSourceItemIds?: readonly IdSchema.Type[];
 }
+
+/** Forced retirement already cleans its inputs; a newly sleeping owner must retain them. */
+const releaseTerminatedOwnerInputsFx = Effect.fn("releaseTerminatedOwnerInputsFx")(function* ({
+	force,
+	owner,
+	origin,
+	runtime,
+}: Pick<releaseOwnerInputsFx.Props, "owner" | "origin" | "runtime"> & {
+	readonly force: boolean;
+}) {
+	if (
+		force ||
+		runtime.items.some(
+			(candidate) => candidate.id === owner.id && candidate.location.scope === "stack",
+		)
+	)
+		return {
+			runtime,
+			events: [],
+		} satisfies releaseOwnerInputsFx.Result;
+	return yield* releaseOwnerInputsFx({
+		owner,
+		origin,
+		runtime,
+	});
+});
 
 /** Only an accepted termination request retains its owner for termination work. */
 const enqueueSelectedTerminalLineFx = Effect.fn("enqueueSelectedTerminalLineFx")(function* ({
@@ -104,6 +132,12 @@ const completeTerminalItemTransitionFx = Effect.fn("completeTerminalItemTransiti
 	const item = runtime.items.find((candidate) => candidate.id === itemId);
 	if (item === undefined)
 		return yield* Effect.die(new Error(`Terminal item ${itemId} is missing.`));
+	if (item.location.scope === "stack")
+		return {
+			type: "settled",
+			facts: [],
+			runtime,
+		} satisfies CompleteTerminalItemTransitionResult;
 	const terminal = readItemTerminalStateFn(item);
 	if (terminal === undefined)
 		return yield* Effect.die(new Error(`Item ${item.id} is not ready to terminate.`));
@@ -146,6 +180,7 @@ const completeTerminalItemTransitionFx = Effect.fn("completeTerminalItemTransiti
 			item,
 			origin: context.origin,
 			outcome: selectedLine?.outcome,
+			lineUid: selectedLine?.uid,
 			randomSeed: [
 				`serakki:terminal:${terminal.cause}`,
 				"v1",
@@ -154,16 +189,12 @@ const completeTerminalItemTransitionFx = Effect.fn("completeTerminalItemTransiti
 			].join(":"),
 			runtime,
 		});
-		const release = force
-			? {
-					runtime: expiry.runtime,
-					events: [],
-				}
-			: yield* releaseOwnerInputsFx({
-					owner: item,
-					origin: context.origin,
-					runtime: expiry.runtime,
-				});
+		const release = yield* releaseTerminatedOwnerInputsFx({
+			force,
+			owner: item,
+			origin: context.origin,
+			runtime: expiry.runtime,
+		});
 		return {
 			type: "settled",
 			facts: [
@@ -270,7 +301,6 @@ const completeTerminalItemTransitionFx = Effect.fn("completeTerminalItemTransiti
 		jobQueue: runtime.jobQueue.filter((request) => request.ownerItemId !== item.id),
 	};
 	const cancelledFacts: EngineFact[] = [];
-	// biome-ignore lint/plugin/review-if-heavy-block: Terminal exit checks distinct lifecycle phases; these guards preserve cancellation and owner-removal precedence.
 	if (force && selectedLine !== undefined) {
 		for (const job of runtime.jobs.filter((candidate) => candidate.ownerItemId === item.id)) {
 			if (!draft.jobs.some((candidate) => candidate.id === job.id)) continue;
@@ -326,16 +356,12 @@ const completeTerminalItemTransitionFx = Effect.fn("completeTerminalItemTransiti
 		].join(":"),
 		runtime: force ? runtime : draft,
 	});
-	const release = force
-		? {
-				runtime: expiry.runtime,
-				events: [],
-			}
-		: yield* releaseOwnerInputsFx({
-				owner: item,
-				origin: context.origin,
-				runtime: expiry.runtime,
-			});
+	const release = yield* releaseTerminatedOwnerInputsFx({
+		force,
+		owner: item,
+		origin: context.origin,
+		runtime: expiry.runtime,
+	});
 
 	return {
 		type: "settled",
@@ -370,6 +396,12 @@ export const attemptTerminalItemFx = Effect.fn("attemptTerminalItemFx")(function
 				}) satisfies AttemptTerminalItemResult,
 		),
 		Effect.catchTags({
+			ItemStackDepthExceededError: (error) =>
+				Effect.succeed({
+					type: "blocked",
+					error,
+					runtime,
+				} satisfies AttemptTerminalItemResult),
 			SpaceNotFoundError: (error) =>
 				Effect.succeed({
 					type: "blocked",

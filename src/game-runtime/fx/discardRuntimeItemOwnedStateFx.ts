@@ -41,7 +41,11 @@ export const discardRuntimeItemOwnedStateFx = Effect.fn("discardRuntimeItemOwned
 			);
 		}
 
-		const discardedItemIds = new Set(owned.inputItems.map((item) => item.id));
+		const discardedItems = [
+			...owned.inputItems,
+			...owned.stackItems,
+		];
+		const discardedItemIds = new Set(discardedItems.map((item) => item.id));
 		const withoutOwnedItems =
 			discardedItemIds.size === 0
 				? runtime
@@ -58,13 +62,13 @@ export const discardRuntimeItemOwnedStateFx = Effect.fn("discardRuntimeItemOwned
 		});
 		const destroyed = yield* destroyInventoriesFx({
 			ownershipRuntime,
-			removedItems: owned.inputItems,
+			removedItems: discardedItems,
 			runtime: reconciledRuntime,
 		});
 		return {
 			runtime: destroyed.runtime,
 			events: [
-				...owned.inputItems,
+				...discardedItems,
 				...destroyed.removed,
 			].map(
 				(snapshot): GameEventSchema.Type => ({

@@ -246,6 +246,7 @@ export const compileGraphFactsFn = (config: GameConfig): GraphFacts => {
 	) => {
 		for (const [ruleIndex, rule] of rules.entries()) {
 			for (const [whenIndex, condition] of rule.when.entries()) {
+				if (condition.type === "in-stack") continue;
 				const source = [
 					...path,
 					ruleIndex,
@@ -334,13 +335,50 @@ export const compileGraphFactsFn = (config: GameConfig): GraphFacts => {
 						...rollAnnotations,
 						outcomeIndex,
 						outcome,
-						boardLocal:
-							(outcome.type === "item" && outcome.spaceUid === undefined) ||
-							outcome.type === "move" ||
-							(outcome.type === "space-reset" &&
-								outcome.targetSpaceUid === undefined),
+						boardLocal: match(outcome)
+							.with(
+								{
+									type: P.union("move", "stack", "restore"),
+								},
+								() => true,
+							)
+							.with(
+								{
+									type: "item",
+								},
+								({ spaceUid }) => spaceUid === undefined,
+							)
+							.with(
+								{
+									type: "space-reset",
+								},
+								({ targetSpaceUid }) => targetSpaceUid === undefined,
+							)
+							.otherwise(() => false),
 					};
 					const target = match(outcome)
+						.with(
+							{
+								type: "stack",
+							},
+							({ itemUid }) => ({
+								kind: "item" as const,
+								key: itemUid,
+								field: "itemUid",
+								edgeKind: "stack-outcome" as const,
+							}),
+						)
+						.with(
+							{
+								type: "restore",
+							},
+							() => ({
+								kind: "item" as const,
+								key: owner.slice("item:".length),
+								field: "type",
+								edgeKind: "restore-outcome" as const,
+							}),
+						)
 						.with(
 							{
 								type: "playlist",
@@ -556,6 +594,14 @@ export const compileGraphFactsFn = (config: GameConfig): GraphFacts => {
 				data: merge,
 			});
 			const role = merge.action === "space" ? "receiver" : "source";
+			const targetRole = merge.action === "space" ? "receiver" : "target";
+			const targetPath = [
+				...source,
+				"target",
+				"itemUid",
+			];
+			const target =
+				merge.action === "space" ? owner : nodeFn("item", merge.target.itemUid, targetPath);
 			if (merge.action === "space") {
 				const ref = [
 					...source,
@@ -574,12 +620,7 @@ export const compileGraphFactsFn = (config: GameConfig): GraphFacts => {
 						role,
 					});
 			} else {
-				const ref = [
-					...source,
-					"target",
-					"itemUid",
-				];
-				edgeFn(owner, nodeFn("item", merge.target.itemUid, ref), "merge-target", ref, id, {
+				edgeFn(owner, target, "merge-target", targetPath, id, {
 					role: "target",
 					boardLocal: true,
 				});
@@ -599,48 +640,44 @@ export const compileGraphFactsFn = (config: GameConfig): GraphFacts => {
 						},
 					);
 			}
-			if (merge.effect === "spend") {
-				const target =
-					merge.action === "space"
-						? owner
-						: nodeFn("item", merge.target.itemUid, [
-								...source,
-								"target",
-								"itemUid",
-							]);
+			if (merge.effect === "spend" || merge.effect === "restore")
 				edgeFn(
 					owner,
 					target,
-					"merge-target-spend",
+					merge.effect === "spend" ? "merge-target-spend" : "merge-restore",
 					[
 						...source,
 						"effect",
 					],
 					id,
 					{
-						role: merge.action === "space" ? "receiver" : "target",
+						role: targetRole,
 						boardLocal: true,
 					},
 				);
-			}
-			if (merge.effect === "replace") {
+			if (merge.effect === "replace" || merge.effect === "stack") {
 				const ref = [
 					...source,
 					"result",
 				];
-				edgeFn(owner, nodeFn("item", merge.result, ref), "merge-replacement", ref, id, {
-					role: merge.action === "space" ? "receiver" : "target",
-					boardLocal: true,
-				});
+				edgeFn(
+					owner,
+					nodeFn("item", merge.result, ref),
+					merge.effect === "stack" ? "merge-stack" : "merge-replacement",
+					ref,
+					id,
+					{
+						role: targetRole,
+						boardLocal: true,
+					},
+				);
 				if (merge.action !== "space")
 					edgeFn(
-						nodeFn("item", merge.target.itemUid, [
-							...source,
-							"target",
-							"itemUid",
-						]),
+						target,
 						nodeFn("item", merge.result, ref),
-						"merge-target-replacement",
+						merge.effect === "stack"
+							? "merge-target-stack"
+							: "merge-target-replacement",
 						ref,
 						id,
 						{
@@ -649,6 +686,7 @@ export const compileGraphFactsFn = (config: GameConfig): GraphFacts => {
 						},
 					);
 			}
+
 			outcomeFn(
 				owner,
 				id,

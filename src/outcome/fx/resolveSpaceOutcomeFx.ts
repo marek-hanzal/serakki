@@ -20,6 +20,7 @@ export const resolveSpaceOutcomeFx = Effect.fn("resolveSpaceOutcomeFx")(function
 		!(yield* resolveOutcomeRulesEnabledFx({
 			origin,
 			rules: outcome.rules,
+			subjectItemId: ownerItemId,
 		}))
 	)
 		return undefined;

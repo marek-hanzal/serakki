@@ -8,6 +8,7 @@ import { useStudioProject } from "~/authoring-session/ui/useStudioProject";
 import { readStudioFormValidationErrorFn } from "~/studio-control/fn/readStudioFormValidationErrorFn";
 import { StudioNumberControl } from "~/studio-control/ui/StudioNumberControl";
 import { useFormValidationIssues } from "~/item-authoring/ui/useFormValidationIssues";
+import type { StackOutcomeSchema } from "~/outcome/schema/StackOutcomeSchema";
 import type { ItemOutcomeSchema } from "~/outcome/schema/ItemOutcomeSchema";
 import type { SpaceOutcomeSchema } from "~/outcome/schema/SpaceOutcomeSchema";
 import type { SpaceResetOutcomeSchema } from "~/outcome/schema/SpaceResetOutcomeSchema";
@@ -195,6 +196,26 @@ const ItemOutcomeFields = ({
 	);
 };
 
+const StackOutcomeFields = ({
+	onChangeFn,
+	value,
+}: OutcomeFieldProps<ProductionDraft.Outcome<StackOutcomeSchema.Type>>) => {
+	const validationIssues = useFormValidationIssues(value);
+	return (
+		<StudioItemReferenceControl
+			label="Active form"
+			error={readStudioFormValidationErrorFn(validationIssues, "itemUid")}
+			value={value.itemUid}
+			onChangeFn={(itemUid) =>
+				onChangeFn({
+					...value,
+					itemUid,
+				})
+			}
+		/>
+	);
+};
+
 const SpaceOutcomeFields = ({
 	onChangeFn,
 	value,
@@ -346,6 +367,28 @@ export const OutcomeFields = ({
 }) => (
 	<div className="grid gap-3">
 		{match(value)
+			.with(
+				{
+					type: "stack",
+				},
+				(outcome) => (
+					<StackOutcomeFields
+						value={outcome}
+						onChangeFn={onChangeFn}
+					/>
+				),
+			)
+			.with(
+				{
+					type: "restore",
+				},
+				() => (
+					<Markdown>
+						Restore the preserved predecessor at this form's current location. If there
+						is no predecessor, remove this form.
+					</Markdown>
+				),
+			)
 			.with(
 				{
 					type: "playlist",

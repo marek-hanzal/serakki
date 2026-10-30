@@ -65,6 +65,9 @@ export const BoardLineStatusSchema = z
 					z.union([
 						LineRuleBlockerSchema,
 						z.strictObject({
+							type: z.literal("sleeping-owner"),
+						}),
+						z.strictObject({
 							type: z.literal("expired-material"),
 							itemId: IdSchema,
 						}),

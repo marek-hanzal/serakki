@@ -1,12 +1,10 @@
+import { GameRuntimeLayerFx } from "~/game-runtime/layer/GameRuntimeLayerFx";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { Effect, Exit } from "effect";
 import { describe, expect, it } from "vitest";
-import { GameConfigFx } from "~/game-config/context/GameConfigFx";
 import { checkRuntimeFx } from "~/game-runtime/fx/checkRuntimeFx";
 import { forceRemoveRuntimeItemFx } from "~/game-runtime/fx/forceRemoveRuntimeItemFx";
 import { RuntimeIdentityFx } from "~/runtime-identity/context/RuntimeIdentityFx";
-import { MergeRuntimeFx } from "~/item-merge/context/MergeRuntimeFx";
-import { applyMergeRuntimeFx } from "~/item-merge/fx/applyMergeRuntimeFx";
 import { boardFn, fixtureFn } from "./forceRemoveRuntimeItemFx.test/fixture";
 
 describe("forceRemoveRuntimeItemFx", () => {
@@ -77,10 +75,12 @@ describe("forceRemoveRuntimeItemFx", () => {
 				).toEqual([]);
 				expect(runtime).toEqual(original);
 			}).pipe(
-				Effect.provideService(GameConfigFx, prepareGameConfigFn(config)),
-				Effect.provideService(MergeRuntimeFx, {
-					applyFx: applyMergeRuntimeFx,
-				}),
+				Effect.provide(
+					GameRuntimeLayerFx({
+						config: prepareGameConfigFn(config),
+						initialRuntime: runtime,
+					}),
+				),
 			),
 		);
 	});
@@ -107,10 +107,12 @@ describe("forceRemoveRuntimeItemFx", () => {
 					})).issues,
 				).toEqual([]);
 			}).pipe(
-				Effect.provideService(GameConfigFx, prepareGameConfigFn(config)),
-				Effect.provideService(MergeRuntimeFx, {
-					applyFx: applyMergeRuntimeFx,
-				}),
+				Effect.provide(
+					GameRuntimeLayerFx({
+						config: prepareGameConfigFn(config),
+						initialRuntime: runtime,
+					}),
+				),
 			),
 		);
 	});
@@ -158,10 +160,12 @@ describe("forceRemoveRuntimeItemFx", () => {
 					})).issues,
 				).toEqual([]);
 			}).pipe(
-				Effect.provideService(GameConfigFx, prepareGameConfigFn(config)),
-				Effect.provideService(MergeRuntimeFx, {
-					applyFx: applyMergeRuntimeFx,
-				}),
+				Effect.provide(
+					GameRuntimeLayerFx({
+						config: prepareGameConfigFn(config),
+						initialRuntime: runtime,
+					}),
+				),
 			),
 		);
 	});
@@ -218,10 +222,12 @@ describe("forceRemoveRuntimeItemFx", () => {
 					})).issues,
 				).toEqual([]);
 			}).pipe(
-				Effect.provideService(GameConfigFx, prepareGameConfigFn(config)),
-				Effect.provideService(MergeRuntimeFx, {
-					applyFx: applyMergeRuntimeFx,
-				}),
+				Effect.provide(
+					GameRuntimeLayerFx({
+						config: prepareGameConfigFn(config),
+						initialRuntime: runtime,
+					}),
+				),
 			),
 		);
 	});
@@ -235,10 +241,12 @@ describe("forceRemoveRuntimeItemFx", () => {
 				origin: boardFn(0),
 				runtime,
 			}).pipe(
-				Effect.provideService(GameConfigFx, prepareGameConfigFn(config)),
-				Effect.provideService(MergeRuntimeFx, {
-					applyFx: applyMergeRuntimeFx,
-				}),
+				Effect.provide(
+					GameRuntimeLayerFx({
+						config: prepareGameConfigFn(config),
+						initialRuntime: runtime,
+					}),
+				),
 				Effect.provideService(
 					RuntimeIdentityFx,
 					Effect.suspend(() =>

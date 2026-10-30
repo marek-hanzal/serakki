@@ -37,12 +37,13 @@ export const advanceItemSchedulesFx = Effect.fn("advanceItemSchedulesFx")(functi
 	// One Board source cannot satisfy two owners pulsing in the same scheduler pass.
 	const claimedSourceItemIds = new Set<IdSchema.Type>();
 	const owners = stepStart.items
-		.filter((item) => item.schedule !== undefined)
+		.filter((item) => item.schedule !== undefined && item.location.scope !== "stack")
 		.sort((a, b) => a.id.localeCompare(b.id));
 	for (const snapshot of owners) {
 		const index = indexByItemId.get(snapshot.id);
 		if (index === undefined) continue;
 		const item = items[index];
+		if (item.location.scope === "stack") continue;
 		const state = item.schedule;
 		// Replacement initializes a fresh schedule even when ID and definition
 		// stay the same. Relocation preserves the state that earned this step.

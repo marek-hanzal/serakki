@@ -68,6 +68,13 @@ const WhenDetail = ({
 	readonly when: WhenSchema.Type;
 	readonly eyebrow: ReactNode;
 }) => {
+	if (when.type === "in-stack")
+		return (
+			<li className="grid gap-1 border-l-2 border-accent px-3">
+				{eyebrow}
+				<span>In stack · This Item belongs to a sleeping form</span>
+			</li>
+		);
 	const heading = match(when)
 		.with(
 			{

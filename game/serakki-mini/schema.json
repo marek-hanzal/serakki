@@ -1679,6 +1679,12 @@
 						},
 						{
 							"$ref": "urn:serakki:schema:project#/$defs/merge.ReplaceSchema"
+						},
+						{
+							"$ref": "urn:serakki:schema:project#/$defs/merge.StackSchema"
+						},
+						{
+							"$ref": "urn:serakki:schema:project#/$defs/merge.RestoreSchema"
 						}
 					]
 				},
@@ -1765,6 +1771,66 @@
 									"enum": [
 										"spend"
 									]
+								}
+							},
+							"required": [
+								"action",
+								"space",
+								"effect"
+							],
+							"additionalProperties": false
+						},
+						{
+							"type": "object",
+							"properties": {
+								"action": {
+									"type": "string",
+									"enum": [
+										"space"
+									]
+								},
+								"space": {
+									"description": "The destination Board space for the incoming item.",
+									"$ref": "urn:serakki:schema:project#/$defs/SpaceDestinationSchema"
+								},
+								"outcome": {
+									"$ref": "urn:serakki:schema:project#/$defs/OutcomeTableSchema"
+								},
+								"effect": {
+									"type": "string",
+									"const": "stack"
+								},
+								"result": {
+									"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
+								}
+							},
+							"required": [
+								"action",
+								"space",
+								"effect",
+								"result"
+							],
+							"additionalProperties": false
+						},
+						{
+							"type": "object",
+							"properties": {
+								"action": {
+									"type": "string",
+									"enum": [
+										"space"
+									]
+								},
+								"space": {
+									"description": "The destination Board space for the incoming item.",
+									"$ref": "urn:serakki:schema:project#/$defs/SpaceDestinationSchema"
+								},
+								"outcome": {
+									"$ref": "urn:serakki:schema:project#/$defs/OutcomeTableSchema"
+								},
+								"effect": {
+									"type": "string",
+									"const": "restore"
 								}
 							},
 							"required": [
@@ -1978,9 +2044,12 @@
 				},
 				{
 					"$ref": "urn:serakki:schema:project#/$defs/when.RangeSchema"
+				},
+				{
+					"$ref": "urn:serakki:schema:project#/$defs/when.InStackSchema"
 				}
 			],
-			"description": "A standalone condition that evaluates an item-query quantity."
+			"description": "A standalone condition that evaluates an Item query or exact-subject ownership fact."
 		},
 		"when.ExistsSchema": {
 			"type": "object",
@@ -2103,6 +2172,20 @@
 				"count-range-bound-ordering"
 			]
 		},
+		"when.InStackSchema": {
+			"type": "object",
+			"properties": {
+				"type": {
+					"type": "string",
+					"const": "in-stack"
+				}
+			},
+			"required": [
+				"type"
+			],
+			"additionalProperties": false,
+			"description": "True when the exact rule subject is sleeping, held by a sleeping form, or inside an Inventory whose ownership ancestry includes a sleeping form. An active top is not in-stack merely because it has predecessors. Use Enable or Disable for either polarity."
+		},
 		"outcome.rule.DisableSchema": {
 			"type": "object",
 			"properties": {
@@ -2195,9 +2278,15 @@
 				},
 				{
 					"$ref": "urn:serakki:schema:project#/$defs/PlaylistOutcomeSchema"
+				},
+				{
+					"$ref": "urn:serakki:schema:project#/$defs/StackOutcomeSchema"
+				},
+				{
+					"$ref": "urn:serakki:schema:project#/$defs/RestoreOutcomeSchema"
 				}
 			],
-			"description": "One authored item, move, space, space-reset or playlist outcome."
+			"description": "One authored item, move, stack, restore, space, space-reset or playlist outcome."
 		},
 		"ItemOutcomeSchema": {
 			"anyOf": [
@@ -2489,6 +2578,53 @@
 			"additionalProperties": false,
 			"description": "Changes the Game's persistent background playlist when this outcome settles."
 		},
+		"StackOutcomeSchema": {
+			"type": "object",
+			"properties": {
+				"type": {
+					"type": "string",
+					"const": "stack"
+				},
+				"itemUid": {
+					"description": "The Item definition of the fresh active form.",
+					"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
+				},
+				"rules": {
+					"type": "array",
+					"items": {
+						"$ref": "urn:serakki:schema:project#/$defs/outcome.RuleSchema"
+					}
+				}
+			},
+			"required": [
+				"type",
+				"itemUid",
+				"rules"
+			],
+			"additionalProperties": false,
+			"description": "Preserve the exact owner and its state as a sleeping predecessor; create a fresh active form at its current location. The stack has at most 64 forms including the active top."
+		},
+		"RestoreOutcomeSchema": {
+			"type": "object",
+			"properties": {
+				"type": {
+					"type": "string",
+					"const": "restore"
+				},
+				"rules": {
+					"type": "array",
+					"items": {
+						"$ref": "urn:serakki:schema:project#/$defs/outcome.RuleSchema"
+					}
+				}
+			},
+			"required": [
+				"type",
+				"rules"
+			],
+			"additionalProperties": false,
+			"description": "Retire the exact owner and restore its immediate predecessor with preserved state at the active form's current location. With no predecessor, remove the owner and free its place."
+		},
 		"roll.ChanceSchema": {
 			"type": "object",
 			"properties": {
@@ -2642,6 +2778,77 @@
 			],
 			"additionalProperties": false,
 			"description": "A merge that replaces its selected receiving item with an explicit result."
+		},
+		"merge.StackSchema": {
+			"type": "object",
+			"properties": {
+				"target": {
+					"description": "The selector that must match the receiving item for this merge to apply.",
+					"$ref": "urn:serakki:schema:project#/$defs/SelectorSchema"
+				},
+				"action": {
+					"type": "string",
+					"enum": [
+						"use",
+						"consume",
+						"spend"
+					],
+					"description": "Dragged-item action: use keeps it without spending Units; consume destroys it; spend removes one Unit."
+				},
+				"outcome": {
+					"description": "The optional extra outcome evaluated after this merge resolves.",
+					"$ref": "urn:serakki:schema:project#/$defs/OutcomeTableSchema"
+				},
+				"effect": {
+					"type": "string",
+					"const": "stack"
+				},
+				"result": {
+					"description": "The Item definition of the fresh active receiving form.",
+					"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
+				}
+			},
+			"required": [
+				"target",
+				"action",
+				"effect",
+				"result"
+			],
+			"additionalProperties": false,
+			"description": "A merge that preserves its exact receiving Item asleep beneath a fresh result form."
+		},
+		"merge.RestoreSchema": {
+			"type": "object",
+			"properties": {
+				"target": {
+					"description": "The selector that must match the receiving item for this merge to apply.",
+					"$ref": "urn:serakki:schema:project#/$defs/SelectorSchema"
+				},
+				"action": {
+					"type": "string",
+					"enum": [
+						"use",
+						"consume",
+						"spend"
+					],
+					"description": "Dragged-item action: use keeps it without spending Units; consume destroys it; spend removes one Unit."
+				},
+				"outcome": {
+					"description": "The optional extra outcome evaluated after this merge resolves.",
+					"$ref": "urn:serakki:schema:project#/$defs/OutcomeTableSchema"
+				},
+				"effect": {
+					"type": "string",
+					"const": "restore"
+				}
+			},
+			"required": [
+				"target",
+				"action",
+				"effect"
+			],
+			"additionalProperties": false,
+			"description": "A merge that retires its receiver and restores its exact predecessor, or removes a receiver with no predecessor."
 		},
 		"LifetimeSchema": {
 			"type": "object",

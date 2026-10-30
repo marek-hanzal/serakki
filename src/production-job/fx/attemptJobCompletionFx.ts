@@ -1,3 +1,4 @@
+import type { ItemStackDepthExceededError } from "~/item-stack/error/ItemStackDepthExceededError";
 import type { ItemOutcomeMergeUnavailableError } from "~/outcome/error/ItemOutcomeMergeUnavailableError";
 import type { SpaceNotFoundError } from "~/space/error/SpaceNotFoundError";
 import { Effect } from "effect";
@@ -20,7 +21,8 @@ export namespace attemptJobCompletionFx {
 				error:
 					| PlacementUnavailableError
 					| SpaceNotFoundError
-					| ItemOutcomeMergeUnavailableError;
+					| ItemOutcomeMergeUnavailableError
+					| ItemStackDepthExceededError;
 				runtime: RuntimeSchema.Type;
 		  }
 		| {
@@ -48,6 +50,12 @@ export const attemptJobCompletionFx = Effect.fn("attemptJobCompletionFx")(functi
 				}) satisfies attemptJobCompletionFx.Result,
 		),
 		Effect.catchTags({
+			ItemStackDepthExceededError: (error) =>
+				Effect.succeed({
+					type: "blocked",
+					error,
+					runtime,
+				} satisfies attemptJobCompletionFx.Result),
 			ItemOutcomeMergeUnavailableError: (error) =>
 				Effect.succeed({
 					type: "blocked",

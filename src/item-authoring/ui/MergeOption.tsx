@@ -20,6 +20,8 @@ export const MergeOption = ({
 		remove: "Remove",
 		spend: "Spend",
 		replace: "Replace",
+		stack: "Stack",
+		restore: "Restore",
 	};
 	const actions = {
 		space: "Space",

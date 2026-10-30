@@ -72,6 +72,7 @@ const readVisibleWorkLineUidsFx = Effect.fn("readVisibleWorkLineUidsFx")(functio
 		);
 		const rules = yield* lineRulesFx({
 			origin: owner.location,
+			subjectItemId: owner.id,
 			rules: visibilityRules,
 		}).pipe(
 			Effect.provideService(RuntimeFx, {

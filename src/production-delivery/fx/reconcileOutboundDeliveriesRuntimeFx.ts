@@ -14,6 +14,7 @@ import type { RuntimeItemSchema } from "~/game-runtime/schema/RuntimeItemSchema"
 import type { DeliveryRuntimeItemSchema } from "~/game-runtime/schema/DeliveryRuntimeItemSchema";
 import { matchesItemSelectorFn } from "~/item-definition/fn/matchesItemSelectorFn";
 import type { LineInputDeliveryTargetSchema } from "~/production-delivery/schema/LineInputDeliveryTargetSchema";
+import { readItemPhysicalContextFx } from "~/item-location/fx/readItemPhysicalContextFx";
 
 export namespace reconcileOutboundDeliveriesRuntimeFx {
 	export interface Props {
@@ -118,12 +119,11 @@ export const reconcileOutboundDeliveriesRuntimeFx = Effect.fn(
 		let retained = false;
 		const returnRequested =
 			returnLineUidsByOwnerItemId?.get(target.ownerItemId)?.has(target.lineUid) === true;
+		const ownerAcceptsInput =
+			owner?.location.scope === LocationScopeEnumSchema.enum.Board ||
+			owner?.location.scope === "stack";
 
-		if (
-			!returnRequested &&
-			owner?.location.scope === LocationScopeEnumSchema.enum.Board &&
-			line !== undefined
-		) {
+		if (!returnRequested && ownerAcceptsInput && line !== undefined) {
 			const input = line.input[target.inputIndex];
 			if (
 				input !== undefined &&
@@ -168,10 +168,15 @@ export const reconcileOutboundDeliveriesRuntimeFx = Effect.fn(
 		}
 		if (retained) continue;
 
-		const returnFrom =
-			owner?.location.scope === LocationScopeEnumSchema.enum.Board
-				? owner.location
-				: (returnFromByOwnerItemId?.get(target.ownerItemId) ?? current.location.origin);
+		const retainedOrigin = returnFromByOwnerItemId?.get(target.ownerItemId);
+		let returnFrom = retainedOrigin ?? current.location.origin;
+		if (owner?.location.scope === LocationScopeEnumSchema.enum.Board)
+			returnFrom = owner.location;
+		else if (owner?.location.scope === "stack" && retainedOrigin === undefined)
+			returnFrom = (yield* readItemPhysicalContextFx({
+				item: owner,
+				runtime: nextRuntime,
+			})).origin;
 		const revised = yield* reviseRuntimeItemFx({
 			item: {
 				...current,

@@ -1,3 +1,5 @@
+import type { ItemStackFx } from "~/item-stack/context/ItemStackFx";
+import type { ItemStackDepthExceededError } from "~/item-stack/error/ItemStackDepthExceededError";
 import type { SpaceNotFoundError } from "~/space/error/SpaceNotFoundError";
 import { Effect } from "effect";
 
@@ -43,6 +45,7 @@ export namespace advanceRuntimeElapsedFx {
 		| JobQueueFullError
 		| InputRunPlanInvalidError
 		| JobNotFoundError
+		| ItemStackDepthExceededError
 		| JobNotReadyError
 		| SpaceNotFoundError;
 }
@@ -53,7 +56,7 @@ export const advanceRuntimeElapsedFx: (
 ) => Effect.Effect<
 	void,
 	advanceRuntimeElapsedFx.Error,
-	RuntimeStoreFx | GameConfigFx | MergeRuntimeFx
+	RuntimeStoreFx | GameConfigFx | MergeRuntimeFx | ItemStackFx
 > = Effect.fn("advanceRuntimeElapsedFx")(function* ({ elapsedMs }: AdvanceRuntimeElapsedProps) {
 	yield* modifyRuntimeWithTransitionFx(
 		(runtime) =>

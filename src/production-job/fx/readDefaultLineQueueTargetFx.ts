@@ -50,6 +50,7 @@ export const readDefaultLineQueueTargetFx = Effect.fn("readDefaultLineQueueTarge
 	if (owner.location.scope !== "board") return line;
 	const rules = yield* lineRulesFx({
 		origin: owner.location,
+		subjectItemId: owner.id,
 		rules: line.rules.filter((rule) => rule.type === "show" || rule.type === "hide"),
 	}).pipe(
 		Effect.provideService(RuntimeFx, {

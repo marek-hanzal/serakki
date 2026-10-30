@@ -1,3 +1,5 @@
+import { readItemPhysicalContextFx } from "~/item-location/fx/readItemPhysicalContextFx";
+import { hasOwnerStackOutcomeFn } from "~/outcome/fn/hasOwnerStackOutcomeFn";
 import { Effect } from "effect";
 
 import { GameEventEnumSchema } from "~/game-event/schema/GameEventEnumSchema";
@@ -5,9 +7,7 @@ import type { GameEventSchema } from "~/game-event/schema/GameEventSchema";
 import type { EngineFact } from "~/game-event/type/EngineFact";
 import { releaseOwnerInputsFx } from "~/production-input/fx/releaseOwnerInputsFx";
 import type { JobSchema } from "~/production-job/schema/JobSchema";
-import type { BoardRuntimeItemSchema } from "~/game-runtime/schema/BoardRuntimeItemSchema";
 import type { RuntimeItemSchema } from "~/game-runtime/schema/RuntimeItemSchema";
-import type { TerminalLocationSchema } from "~/item-location/schema/TerminalLocationSchema";
 import type { ReservedRuntimeItemSchema } from "~/game-runtime/schema/ReservedRuntimeItemSchema";
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
 import type { OutcomeTableSchema } from "~/outcome/schema/OutcomeTableSchema";
@@ -27,11 +27,7 @@ export namespace settleJobRuntimeFx {
 		readonly job: JobSchema.Type;
 		/** Completion/abort input, retaining the job ancestry before it was detached. */
 		readonly ownershipRuntime: RuntimeSchema.Type;
-		readonly owner:
-			| BoardRuntimeItemSchema.Type
-			| (RuntimeItemSchema.Type & {
-					readonly location: TerminalLocationSchema.Type;
-			  });
+		readonly owner: RuntimeItemSchema.Type;
 		readonly lineOutcome?: OutcomeTableSchema.Type;
 		readonly ownerExit?: {
 			readonly cause: "expired" | "depleted";
@@ -49,7 +45,8 @@ export namespace settleJobRuntimeFx {
 
 /**
  * Settles completion or material abort after the job and consumed roots are detached.
- * A terminal exit frees its owner's cell before outcome and returns; abort supplies no line outcome.
+ * A terminal exit frees its owner before output unless a selected Stack/Restore still owns that exact form.
+ * Abort supplies no successful line outcome.
  * Outcome conditions read the caller-provided input snapshot, never this partial draft.
  */
 export const settleJobRuntimeFx = Effect.fn("settleJobRuntimeFx")(function* (
@@ -62,17 +59,33 @@ export const settleJobRuntimeFx = Effect.fn("settleJobRuntimeFx")(function* (
 		} satisfies settleJobRuntimeFx.Result;
 	const removeOwner =
 		context.ownerExit !== undefined || context.owner.location.scope === "terminal";
-	const origin =
-		context.owner.location.scope === "terminal"
-			? context.owner.location.origin
-			: context.owner.location;
+	const origin = (yield* readItemPhysicalContextFx({
+		item: context.owner,
+		runtime: context.ownershipRuntime,
+	})).origin;
 	const overflow = context.ownerExit?.overflow ?? context.overflow;
 	let draft = context.runtime;
 	let removalEvents: readonly GameEventSchema.Type[] = [];
 	let lineEffects: readonly EngineFact.AppliedOutcome[] = [];
 	let lineDiscarded: readonly planBestEffortDropPlacementFx.Discarded[] = [];
 
-	if (removeOwner) {
+	const lineOutcome =
+		context.lineOutcome === undefined
+			? emptyOutcome
+			: yield* resolveOutcomeTableFx({
+					ownerItemId: context.owner.id,
+					lineUid: context.job.lineUid,
+					origin,
+					outcome: context.lineOutcome,
+				});
+	const retainForTransform =
+		removeOwner &&
+		hasOwnerStackOutcomeFn({
+			ownerItemId: context.owner.id,
+			roll: lineOutcome.roll,
+		});
+
+	if (removeOwner && !retainForTransform) {
 		const withoutOwnerQueue = {
 			...draft,
 			jobQueue: draft.jobQueue.filter((request) => request.ownerItemId !== context.owner.id),
@@ -86,14 +99,6 @@ export const settleJobRuntimeFx = Effect.fn("settleJobRuntimeFx")(function* (
 		removalEvents = removed.events;
 	}
 
-	const lineOutcome =
-		context.lineOutcome === undefined
-			? emptyOutcome
-			: yield* resolveOutcomeTableFx({
-					ownerItemId: context.owner.id,
-					origin,
-					outcome: context.lineOutcome,
-				});
 	if (lineOutcome.roll.length > 0) {
 		const [placement, withLineOutcome] = yield* applyOutcomeTableFx({
 			// A reset must still see Job-to-material edges after this Job was detached.
@@ -108,7 +113,10 @@ export const settleJobRuntimeFx = Effect.fn("settleJobRuntimeFx")(function* (
 	}
 
 	let releasedInputEvents: readonly GameEventSchema.Type[] = [];
-	if (removeOwner) {
+	if (
+		removeOwner &&
+		!draft.items.some((item) => item.id === context.owner.id && item.location.scope === "stack")
+	) {
 		const releasedInputs = yield* releaseOwnerInputsFx({
 			owner: context.owner,
 			origin,
@@ -128,9 +136,17 @@ export const settleJobRuntimeFx = Effect.fn("settleJobRuntimeFx")(function* (
 		runtime: draft,
 	});
 	const finalRuntime = releasedReservations.runtime;
-	const replacementItemIds = lineEffects.flatMap((effect) =>
-		effect.type === "item" ? effect.placement.spawn.map((spawned) => spawned.id) : [],
-	);
+	const replacementItemIds = lineEffects.flatMap((effect) => {
+		if (effect.type === "item") return effect.placement.spawn.map((spawned) => spawned.id);
+		if (
+			(effect.type === "stack" || effect.type === "restore") &&
+			effect.activatedItemId !== undefined
+		)
+			return [
+				effect.activatedItemId,
+			];
+		return [];
+	});
 	const facts: EngineFact[] = [
 		...removalEvents,
 		...(context.ownerExit !== undefined

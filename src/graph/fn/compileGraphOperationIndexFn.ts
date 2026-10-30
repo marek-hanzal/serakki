@@ -56,7 +56,12 @@ const participantsFn = (facts: GraphFacts): readonly GraphOperationParticipant[]
 			}))
 			.with(
 				"merge-replacement",
+				"merge-stack",
+				"stack-outcome",
 				"merge-target-replacement",
+				"merge-target-stack",
+				"restore-outcome",
+				"merge-restore",
 				"line-item-outcome",
 				"move-outcome",
 				"merge-item-outcome",
@@ -121,6 +126,8 @@ export const compileGraphOperationIndexFn = (facts: GraphFacts): GraphOperationI
 		const output = match(edge.kind)
 			.with(
 				"merge-replacement",
+				"merge-stack",
+				"stack-outcome",
 				"line-item-outcome",
 				"merge-item-outcome",
 				"depletion-item-outcome",

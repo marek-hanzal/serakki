@@ -17,6 +17,7 @@ import { LocationScopeEnumSchema } from "~/item-location/schema/LocationScopeEnu
 import { reviseRuntimeItemFx } from "~/game-runtime/fx/reviseRuntimeItemFx";
 import { narrowDeliveryRuntimeItemFn } from "~/game-runtime/fn/narrowDeliveryRuntimeItemFn";
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
+import { readItemPhysicalContextFx } from "~/item-location/fx/readItemPhysicalContextFx";
 
 export namespace settleItemDeliveryRuntimeFx {
 	export interface Props {
@@ -125,7 +126,8 @@ export const settleItemDeliveryRuntimeFx = Effect.fn("settleItemDeliveryRuntimeF
 		let accepted = false;
 		const input = line?.input[target.inputIndex];
 		if (
-			owner?.location.scope === LocationScopeEnumSchema.enum.Board &&
+			(owner?.location.scope === LocationScopeEnumSchema.enum.Board ||
+				owner?.location.scope === "stack") &&
 			line !== undefined &&
 			input?.type === TypeSchema.enum.Materials &&
 			!isLineInputClosedFn({
@@ -163,10 +165,14 @@ export const settleItemDeliveryRuntimeFx = Effect.fn("settleItemDeliveryRuntimeF
 
 		// Contact either commits the whole identity or sends it home before claim reconciliation.
 		if (!accepted) {
-			const returnFrom =
-				owner?.location.scope === LocationScopeEnumSchema.enum.Board
-					? owner.location
-					: current.location.origin;
+			let returnFrom = current.location.origin;
+			if (owner?.location.scope === LocationScopeEnumSchema.enum.Board)
+				returnFrom = owner.location;
+			else if (owner?.location.scope === "stack")
+				returnFrom = (yield* readItemPhysicalContextFx({
+					item: owner,
+					runtime,
+				})).origin;
 			const returningSource = yield* reviseRuntimeItemFx({
 				item: {
 					...current,

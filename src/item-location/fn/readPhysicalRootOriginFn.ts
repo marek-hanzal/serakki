@@ -1,6 +1,6 @@
 import type { BoardLocationSchema } from "~/item-location/schema/BoardLocationSchema";
 import type { LocationSchema } from "~/item-location/schema/LocationSchema";
-import { match } from "ts-pattern";
+import { match, P } from "ts-pattern";
 
 /** A physical root retains its home origin; internally owned items have no origin of their own. */
 export const readPhysicalRootOriginFn = (
@@ -27,19 +27,7 @@ export const readPhysicalRootOriginFn = (
 		)
 		.with(
 			{
-				scope: "input",
-			},
-			() => undefined,
-		)
-		.with(
-			{
-				scope: "job",
-			},
-			() => undefined,
-		)
-		.with(
-			{
-				scope: "reserved",
+				scope: P.union("input", "job", "reserved", "stack"),
 			},
 			() => undefined,
 		)

@@ -9,6 +9,7 @@ import {
 	SearchCheck,
 	Hash,
 	MoveHorizontal,
+	Layers,
 } from "lucide-react";
 import { match } from "ts-pattern";
 import type { WhenSchema } from "~/production-condition/schema/WhenSchema";
@@ -41,6 +42,17 @@ import { useStudioItemOptionLabel } from "~/authoring-form/ui/useStudioItemOptio
 const readConditionAddOptionsFn = (
 	onSelectFn: (when: WhenSchema.Type) => void,
 ): readonly ActionMenuOption[] => [
+	{
+		id: "in-stack",
+		label: "In stack",
+		description:
+			"Match when this Item belongs to a sleeping form, including its Inventory rooms.",
+		icon: <Layers className="size-5" />,
+		onSelectFn: () =>
+			onSelectFn({
+				type: "in-stack",
+			}),
+	},
 	{
 		id: "exists",
 		label: "Exists",
@@ -132,6 +144,12 @@ const readConditionLabelFn = (when: WhenSchema.Type): string =>
 	match(when)
 		.with(
 			{
+				type: "in-stack",
+			},
+			() => "In stack",
+		)
+		.with(
+			{
 				type: "exists",
 			},
 			() => "Exists",
@@ -153,7 +171,13 @@ const readConditionLabelFn = (when: WhenSchema.Type): string =>
 const readRuleItemUidsFn = (rule: ProductionDraft.Rule): ReadonlyArray<string> => [
 	...new Set(
 		rule.when
-			.map((when) => when.query.selector.itemUid)
+			.flatMap((when) =>
+				when.type === "in-stack"
+					? []
+					: [
+							when.query.selector.itemUid,
+						],
+			)
 			.filter((itemUid) => itemUid.length > 0),
 	),
 ];
@@ -224,6 +248,7 @@ const RuleOption = ({
 };
 
 const readConditionSummaryFn = (when: WhenSchema.Type): string => {
+	if (when.type === "in-stack") return "This Item belongs to a sleeping form";
 	const querySummary = ConditionDistancePresentation[when.query.distance].label;
 	return match(when)
 		.with(
@@ -256,7 +281,7 @@ const ConditionOption = ({
 }) => {
 	const project = useStudioProject();
 
-	const itemUid = when.query.selector.itemUid;
+	const itemUid = when.type === "in-stack" ? "" : when.query.selector.itemUid;
 	return (
 		<StudioCollectionOption
 			label={label}
@@ -287,6 +312,19 @@ const WhenControl = ({
 	readonly value: WhenSchema.Type;
 }) => {
 	const validationIssues = useFormValidationIssues(value);
+	if (value.type === "in-stack")
+		return (
+			<div
+				className="grid gap-3"
+				data-ui="InStackCondition"
+			>
+				<p className="text-sm text-muted">
+					Matches this Item's current ownership, including a sleeping Inventory owner.
+					Enable requires this fact; Disable prevents activity while it matches.
+				</p>
+				{showBranchEnd && <SectionEnd />}
+			</div>
+		);
 
 	return (
 		<div className="grid min-w-0 gap-3">
@@ -455,7 +493,14 @@ const RuleControl = <Rule extends ProductionDraft.Rule>({
 					`Condition ${whenIndex + 1} — ${readConditionLabelFn(rule.when[whenIndex])}`
 				}
 				itemSearchTermsFn={(whenIndex) => {
-					const itemUid = rule.when[whenIndex].query.selector.itemUid;
+					const when = rule.when[whenIndex];
+					if (when.type === "in-stack")
+						return [
+							"stack",
+							"sleeping",
+							"ownership",
+						];
+					const itemUid = when.query.selector.itemUid;
 					return itemUid.length === 0
 						? []
 						: [

@@ -53,7 +53,7 @@ export const readItemPhysicalAncestryFx = Effect.fnUntraced(function* ({
 			)
 			.with(
 				{
-					scope: "input",
+					scope: P.union("input", "stack"),
 				},
 				(location) =>
 					Effect.gen(function* () {

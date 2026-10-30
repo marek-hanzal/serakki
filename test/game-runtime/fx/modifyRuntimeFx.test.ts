@@ -46,7 +46,10 @@ describe("modifyRuntimeFx", () => {
 	});
 });
 
-it("rejects a duplicate candidate without publishing its facts or changing the saved snapshot", async () => {
+it.each([
+	"duplicate",
+	"cyclic stack",
+])("rejects a %s candidate without publishing facts or changing the save", async (invalid) => {
 	const writes: StateSchema.Type[] = [];
 	const session = await Effect.runPromise(
 		createGameSessionFx({
@@ -104,13 +107,26 @@ it("rejects a duplicate candidate without publishing its facts or changing the s
 									...runtime.spaceUidByInstance,
 									[destination.space]: "remote",
 								},
-								items: [
-									...runtime.items,
-									{
-										...item,
-										location: destination,
-									},
-								],
+								items:
+									invalid === "duplicate"
+										? [
+												...runtime.items,
+												{
+													...item,
+													location: destination,
+												},
+											]
+										: runtime.items.map((candidate) =>
+												candidate.id === item.id
+													? {
+															...candidate,
+															location: {
+																scope: "stack" as const,
+																ownerItemId: item.id,
+															},
+														}
+													: candidate,
+											),
 							},
 							[
 								event,
@@ -126,10 +142,17 @@ it("rejects a duplicate candidate without publishing its facts or changing the s
 				_tag: "RuntimeInvalidError",
 				result: {
 					issues: [
-						{
-							type: "item:id:duplicate",
-							itemId: item.id,
-						},
+						invalid === "duplicate"
+							? {
+									type: "item:id:duplicate",
+									itemId: item.id,
+								}
+							: {
+									type: "item:ownership-cycle",
+									itemIds: [
+										item.id,
+									],
+								},
 					],
 				},
 			});

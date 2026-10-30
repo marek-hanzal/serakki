@@ -1,3 +1,5 @@
+import { ItemStackFx } from "~/item-stack/context/ItemStackFx";
+import { discardRuntimeStackFx } from "~/game-runtime/fx/discardRuntimeStackFx";
 import { MergeTransportUnavailableError } from "~/item-merge/error/MergeTransportUnavailableError";
 import { resolveSpaceDropOriginFx } from "~/item-placement/fx/resolveSpaceDropOriginFx";
 import { resolveSpaceInstanceFx } from "~/space/fx/resolveSpaceInstanceFx";
@@ -208,6 +210,30 @@ const applyMergeTargetEffectFx = Effect.fn("applyMergeTargetEffectFx")(function*
 	return yield* match(rule)
 		.with(
 			{
+				effect: "stack",
+			},
+			{
+				effect: "restore",
+			},
+			(operation) =>
+				Effect.gen(function* () {
+					return yield* (yield* ItemStackFx).applyFx({
+						...(operation.effect === "stack"
+							? {
+									type: "stack" as const,
+									itemUid: operation.result,
+								}
+							: {
+									type: "restore" as const,
+								}),
+						ownerItemId: target.id,
+						runtime,
+						mergeActionId: actionId,
+					});
+				}),
+		)
+		.with(
+			{
 				effect: TargetEffectSchema.enum.Spend,
 			},
 			() =>
@@ -284,6 +310,10 @@ const applyMergeTargetEffectFx = Effect.fn("applyMergeTargetEffectFx")(function*
 						location: target.location,
 						...replacementUnits,
 					});
+					const discardedStack = yield* discardRuntimeStackFx({
+						ownerItemId: target.id,
+						runtime: cancelled.runtime,
+					});
 					const replacementWithSequence = {
 						...replacement,
 						mergeSequence: target.mergeSequence,
@@ -291,10 +321,13 @@ const applyMergeTargetEffectFx = Effect.fn("applyMergeTargetEffectFx")(function*
 						movementHoldId: target.movementHoldId,
 					};
 					return {
-						facts: cancelled.facts,
+						facts: [
+							...cancelled.facts,
+							...discardedStack.events,
+						],
 						runtime: {
-							...cancelled.runtime,
-							items: cancelled.runtime.items.map((item) =>
+							...discardedStack.runtime,
+							items: discardedStack.runtime.items.map((item) =>
 								item.id === target.id ? replacementWithSequence : item,
 							),
 						},
@@ -440,6 +473,7 @@ export const applyMergeRuntimeFx = Effect.fn("applyMergeRuntimeFx")(function* ({
 			// The interaction happens at the receiver, even when its identity was removed.
 			origin: target.location,
 			outcome: rule.outcome,
+			mergeActionId: `merge:${ruleIndex}:${owner.mergeSequence ?? 0}`,
 		});
 		const [placement, withOutcome] = yield* applyOutcomeTableFx({
 			ownershipRuntime: runtime,

@@ -62,6 +62,7 @@ The Atlas deliberately does not duplicate exhaustive `used by` lists. A mirrored
 | `item-resolution` | Canonical configured Item lookup | [`src/item-resolution/fx/resolveItemFx.ts`](src/item-resolution/fx/resolveItemFx.ts) |
 | `item-query` | Authored query contracts and pinned-Runtime execution | [`src/item-query/fx/queryFx.ts`](src/item-query/fx/queryFx.ts) |
 | `item-placement` | Single-item Board spawn and exact-identity return | [`src/item-placement/fx/planBoardPlacementFx.ts`](src/item-placement/fx/planBoardPlacementFx.ts) |
+| `item-stack` | Exact-instance reversible transformations and recursive Restore settlement | [`createItemStackRuntimeFx`](src/item-stack/fx/createItemStackRuntimeFx.ts) |
 | `item-merge` | Directional merge admission and atomic lifecycle | [`src/item-merge/fx/mergeItemsFx.ts`](src/item-merge/fx/mergeItemsFx.ts) |
 | `item-interaction` | Drop preview/commit, release, removal and click policy | [`src/item-interaction/fx/dropItemFx.ts`](src/item-interaction/fx/dropItemFx.ts) |
 

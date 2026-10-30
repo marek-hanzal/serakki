@@ -23,6 +23,8 @@ const projectOutcomeFn = (
 	| OutcomeProjection.Move
 	| OutcomeProjection.Space
 	| OutcomeProjection.SpaceReset
+	| OutcomeProjection.Stack
+	| OutcomeProjection.Restore
 	| OutcomeProjection.Playlist =>
 	match(outcome)
 		.returnType<
@@ -30,8 +32,32 @@ const projectOutcomeFn = (
 			| OutcomeProjection.Move
 			| OutcomeProjection.Space
 			| OutcomeProjection.SpaceReset
+			| OutcomeProjection.Stack
+			| OutcomeProjection.Restore
 			| OutcomeProjection.Playlist
 		>()
+		.with(
+			{
+				type: "stack",
+			},
+			(outcome) => ({
+				type: "stack",
+				itemUid: outcome.itemUid,
+				title: items.get(outcome.itemUid)?.title ?? outcome.itemUid,
+				rules: outcome.rules,
+				activeRuleHints: [],
+			}),
+		)
+		.with(
+			{
+				type: "restore",
+			},
+			(outcome) => ({
+				type: "restore",
+				rules: outcome.rules,
+				activeRuleHints: [],
+			}),
+		)
 		.with(
 			{
 				type: "playlist",

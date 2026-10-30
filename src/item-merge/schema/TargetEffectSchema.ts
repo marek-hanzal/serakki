@@ -9,6 +9,8 @@ export const TargetEffectSchema = z
 		Keep: "keep",
 		Remove: "remove",
 		Replace: "replace",
+		Stack: "stack",
+		Restore: "restore",
 	})
 	.meta({
 		id: "merge.TargetEffectSchema",

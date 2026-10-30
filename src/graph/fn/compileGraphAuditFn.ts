@@ -25,8 +25,16 @@ export const compileGraphAuditFn = (
 	};
 	for (const edge of facts.edges) {
 		if (
-			(edge.kind === "move-outcome" || edge.kind === "playlist-outcome") &&
-			edge.operationId !== undefined
+			edge.operationId !== undefined &&
+			match(edge.kind)
+				.with(
+					"move-outcome",
+					"playlist-outcome",
+					"restore-outcome",
+					"merge-restore",
+					() => true,
+				)
+				.otherwise(() => false)
 		)
 			nonProducingCommands.add(edge.operationId);
 		connected.add(edge.from);

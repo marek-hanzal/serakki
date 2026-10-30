@@ -132,7 +132,36 @@ describe("completed config reference validation", () => {
 				type: "playlist",
 				rules: [],
 			},
+			{
+				type: "stack",
+				itemUid: "item:missing-stack-form",
+				rules: [
+					{
+						type: "enable",
+						when: [
+							{
+								type: "in-stack",
+							},
+						],
+					},
+				],
+			},
+			{
+				type: "restore",
+				rules: [],
+			},
 		);
+		producer.merge = [
+			{
+				action: "consume",
+				target: {
+					type: "item",
+					itemUid: producer.uid,
+				},
+				effect: "stack",
+				result: "item:missing-merge-form",
+			},
+		];
 		const result = await compileItems(
 			{
 				[producer.uid]: producer,
@@ -148,7 +177,7 @@ describe("completed config reference validation", () => {
 		const missing = result.diagnostics.filter(
 			({ code }) => code === DiagnosticCodeEnumSchema.enum.ConfigMissingReference,
 		);
-		expect(missing).toHaveLength(4);
+		expect(missing).toHaveLength(6);
 
 		expect(missing).toEqual(
 			expect.arrayContaining([
@@ -173,6 +202,34 @@ describe("completed config reference validation", () => {
 				expect.objectContaining({
 					reference: DiagnosticRecordEntityEnumSchema.enum.Space,
 					referenceId: "template:missing",
+				}),
+				expect.objectContaining({
+					reference: DiagnosticRecordEntityEnumSchema.enum.Item,
+					referenceId: "item:missing-stack-form",
+					path: [
+						"items",
+						producer.uid,
+						"lines",
+						0,
+						"outcome",
+						0,
+						"roll",
+						0,
+						"outcome",
+						3,
+						"itemUid",
+					],
+				}),
+				expect.objectContaining({
+					reference: DiagnosticRecordEntityEnumSchema.enum.Item,
+					referenceId: "item:missing-merge-form",
+					path: [
+						"items",
+						producer.uid,
+						"merge",
+						0,
+						"result",
+					],
 				}),
 				expect.objectContaining({
 					reference: DiagnosticRecordEntityEnumSchema.enum.Item,

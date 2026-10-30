@@ -11,8 +11,21 @@ export type ResolvedOutcome =
 	| ResolvedOutcome.Inventory
 	| ResolvedOutcome.Space
 	| ResolvedOutcome.SpaceReset
-	| ResolvedOutcome.Playlist;
+	| ResolvedOutcome.Playlist
+	| ResolvedOutcome.Stack
+	| ResolvedOutcome.Restore;
 export namespace ResolvedOutcome {
+	export interface Stack {
+		readonly type: "stack";
+		readonly lineUid?: IdSchema.Type;
+		readonly mergeActionId?: string;
+		readonly ownerItemId: IdSchema.Type;
+		readonly itemUid: IdSchema.Type;
+	}
+	export interface Restore {
+		readonly type: "restore";
+		readonly ownerItemId: IdSchema.Type;
+	}
 	export interface Playlist {
 		readonly type: "playlist";
 		readonly playlistUid?: IdSchema.Type;

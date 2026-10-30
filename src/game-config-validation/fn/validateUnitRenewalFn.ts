@@ -25,7 +25,9 @@ const readItemOutcomeCertaintyFn = (
 	drops: ReadonlyArray<OutcomeSchema.Type>,
 	itemUid: IdSchema.Type,
 ): OutcomeRecreationCertainty => {
-	const matching = drops.filter((drop) => drop.type === "item" && drop.itemUid === itemUid);
+	const matching = drops.filter(
+		(drop) => (drop.type === "item" || drop.type === "stack") && drop.itemUid === itemUid,
+	);
 	if (matching.length === 0) return "none";
 	return matching.some((drop) => drop.rules.length === 0) ? "guaranteed" : "stochastic";
 };
@@ -117,7 +119,10 @@ export const validateUnitRenewalFn = ({ config, provenance }: validateUnitRenewa
 	const certainty = new Map<IdSchema.Type, OutcomeRecreationCertainty>();
 	for (const [itemUid, item] of config.itemById) {
 		for (const merge of item.merge ?? []) {
-			if (merge.effect === TargetEffectSchema.enum.Replace) {
+			if (
+				merge.effect === TargetEffectSchema.enum.Replace ||
+				merge.effect === TargetEffectSchema.enum.Stack
+			) {
 				certainty.set(merge.result, "guaranteed");
 			}
 		}

@@ -1,3 +1,4 @@
+import { readItemPhysicalContextFx } from "~/item-location/fx/readItemPhysicalContextFx";
 import { makeJobSettlementRandomFx } from "./makeJobSettlementRandomFx";
 import { discardRuntimeItemTreeFx } from "~/game-runtime/fx/discardRuntimeItemTreeFx";
 import { GameEventEnumSchema } from "~/game-event/schema/GameEventEnumSchema";
@@ -48,20 +49,17 @@ export const abortJobRuntimeFx = Effect.fn("abortJobRuntimeFx")(function* ({
 		runtime,
 	});
 	const owner = Option.getOrUndefined(narrowBoardRuntimeItemFn(runtimeOwner));
-	const detachedOwner =
-		runtimeOwner.location.scope === LocationScopeEnumSchema.enum.Terminal
-			? {
-					...runtimeOwner,
-					location: runtimeOwner.location,
-				}
-			: undefined;
-	if (owner === undefined && detachedOwner === undefined)
+	if (
+		owner === undefined &&
+		runtimeOwner.location.scope !== "terminal" &&
+		runtimeOwner.location.scope !== "stack"
+	)
 		return yield* Effect.die(new Error(`Job ${jobId} owner has no grid origin.`));
-	const jobOwner = owner ?? detachedOwner!;
-	const space =
-		jobOwner.location.scope === "terminal"
-			? jobOwner.location.origin.space
-			: jobOwner.location.space;
+	const jobOwner = runtimeOwner;
+	const space = (yield* readItemPhysicalContextFx({
+		item: jobOwner,
+		runtime,
+	})).origin.space;
 	const terminalLine =
 		readItemLineFn({
 			item: jobOwner.item,

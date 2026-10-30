@@ -1,3 +1,4 @@
+import { ItemStackFx } from "~/item-stack/context/ItemStackFx";
 import { resolveSpaceInstanceFx } from "~/space/fx/resolveSpaceInstanceFx";
 import { resetSpaceRuntimeFx } from "~/space/fx/resetSpaceRuntimeFx";
 import { Effect } from "effect";
@@ -39,6 +40,29 @@ export const applyOutcomeRollFx = Effect.fn("applyOutcomeRollFx")(function* ({
 	for (const outcome of roll.outcome) {
 		if (!Object.hasOwn(draft.spaceUidByInstance, roll.origin.space)) break;
 		yield* match(outcome)
+			.with(
+				{
+					type: "stack",
+				},
+				{
+					type: "restore",
+				},
+				(operation) =>
+					Effect.gen(function* () {
+						const applied = yield* (yield* ItemStackFx).applyFx({
+							...operation,
+							runtime: draft,
+							overflow,
+						});
+						draft = applied.runtime;
+						if (applied.facts.length > 0)
+							effects.push({
+								type: operation.type,
+								facts: applied.facts,
+								activatedItemId: applied.activatedItemId,
+							});
+					}),
+			)
 			.with(
 				{
 					type: "playlist",

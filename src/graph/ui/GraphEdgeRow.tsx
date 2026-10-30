@@ -135,11 +135,15 @@ const GraphOperationDetails = ({
 						{match(operation.data)
 							.with(
 								{
-									effect: "replace",
+									effect: P.union("replace", "stack"),
 								},
 								(merge) => (
 									<div>
-										<dt className="mb-1 text-muted">Replacement</dt>
+										<dt className="mb-1 text-muted">
+											{merge.effect === "stack"
+												? "Active form"
+												: "Replacement"}
+										</dt>
 										<dd>
 											<GraphNodeReference
 												id={`item:${merge.result}`}
@@ -153,7 +157,7 @@ const GraphOperationDetails = ({
 							)
 							.with(
 								{
-									effect: P.union("keep", "remove", "spend"),
+									effect: P.union("keep", "remove", "spend", "restore"),
 								},
 								() => null,
 							)
@@ -182,6 +186,8 @@ const GraphOperationDetails = ({
 									keep: "Keep",
 									remove: "Remove",
 									replace: "Replace",
+									stack: "Stack",
+									restore: "Restore predecessor",
 									spend: "Spend one unit",
 								}[operation.data.effect]
 							}

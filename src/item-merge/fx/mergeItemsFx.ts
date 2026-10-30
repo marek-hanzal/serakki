@@ -154,7 +154,8 @@ export const mergeItemsFx = Effect.fn("mergeItemsFx")(function* ({
 				action: resolved.rule.action,
 				effect: resolved.rule.effect,
 				resultItemUid:
-					resolved.rule.effect === TargetEffectSchema.enum.Replace
+					resolved.rule.effect === TargetEffectSchema.enum.Replace ||
+					resolved.rule.effect === TargetEffectSchema.enum.Stack
 						? resolved.rule.result
 						: undefined,
 			} satisfies ItemMergedGameEvent;

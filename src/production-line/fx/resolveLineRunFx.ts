@@ -123,6 +123,7 @@ export const resolveLineRunFx = Effect.fn("resolveLineRunFx")(function* ({
 		);
 	const rules = yield* lineRulesFx({
 		origin: owner.location,
+		subjectItemId: owner.id,
 		rules: line.rules,
 	}).pipe(
 		Effect.provideService(RuntimeFx, {

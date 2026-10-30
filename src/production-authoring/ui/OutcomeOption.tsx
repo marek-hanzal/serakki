@@ -25,6 +25,9 @@ const readOutcomePreviewsFn = (entries: readonly readOutcomePresentationFn.Outpu
 				{
 					type: "move",
 				},
+				{
+					type: "restore",
+				},
 				() => {
 					spaces.push(label);
 				},
@@ -32,6 +35,9 @@ const readOutcomePreviewsFn = (entries: readonly readOutcomePresentationFn.Outpu
 			.with(
 				{
 					type: "item",
+				},
+				{
+					type: "stack",
 				},
 				({ itemUid }) => {
 					itemUids.add(itemUid);

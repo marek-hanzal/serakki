@@ -101,7 +101,7 @@ export const MergeDetail = ({
 				/>
 				{"result" in merge ? (
 					<DetailFact
-						label="Replacement item"
+						label={merge.effect === "stack" ? "Active form" : "Replacement item"}
 						value={<DetailReference itemUid={merge.result} />}
 					/>
 				) : null}
@@ -110,7 +110,7 @@ export const MergeDetail = ({
 					description={
 						<Markdown>
 							{
-								"What happens to the item receiving the drop:\n\n- **Keep:** leave it.\n- **Remove:** remove one item.\n- **Replace:** swap one item.\n- **Spend:** remove one Unit.\n"
+								"What happens to the item receiving the drop:\n\n- **Keep:** leave it.\n- **Remove:** remove one item.\n- **Replace:** swap one item.\n- **Spend:** remove one Unit.\n- **Stack:** preserve the target asleep beneath a fresh form.\n- **Restore:** retire the target and return its predecessor, or remove it if none exists.\n"
 							}
 						</Markdown>
 					}
@@ -119,6 +119,8 @@ export const MergeDetail = ({
 						.with("keep", () => "Keep")
 						.with("remove", () => "Remove")
 						.with("replace", () => "Replace")
+						.with("stack", () => "Stack")
+						.with("restore", () => "Restore")
 						.exhaustive()}
 				/>
 			</DetailFacts>

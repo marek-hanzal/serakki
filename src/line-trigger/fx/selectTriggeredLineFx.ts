@@ -34,6 +34,7 @@ export const selectTriggeredLineFx = Effect.fn("selectTriggeredLineFx")(function
 		if (trigger === "item-termination" && line.terminationCause !== terminationCause) continue;
 		const rules = yield* lineRulesFx({
 			origin: boardOrigin,
+			subjectItemId: item.id,
 			rules: line.rules.filter((rule) => rule.type === "enable" || rule.type === "disable"),
 		}).pipe(
 			Effect.provideService(RuntimeFx, {

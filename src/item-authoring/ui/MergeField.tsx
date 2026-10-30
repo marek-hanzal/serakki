@@ -11,6 +11,8 @@ import {
 	ShieldCheck,
 	Trash2,
 	Replace,
+	Layers,
+	Undo2,
 } from "lucide-react";
 
 import type { SpaceDestinationSchema } from "~/space/schema/SpaceDestinationSchema";
@@ -79,7 +81,7 @@ export const MergeField = ({
 	const selectSpaceFn = (space: SpaceDestinationSchema.Type) => {
 		if (merge.action === "space" && merge.space === space) return;
 		const effect =
-			merge.effect === "replace"
+			merge.effect === "replace" || merge.effect === "stack"
 				? {
 						effect: merge.effect,
 						result: merge.result,
@@ -254,7 +256,7 @@ export const MergeField = ({
 							if (action === merge.action) return;
 							if (action === "space") return;
 							const effect =
-								merge.effect === "replace"
+								merge.effect === "replace" || merge.effect === "stack"
 									? {
 											effect: merge.effect,
 											result: merge.result,
@@ -288,6 +290,29 @@ export const MergeField = ({
 						label="Target item"
 						value={merge.effect}
 						options={[
+							{
+								label: "Stack",
+								value: "stack",
+								icon: <Layers className="size-4" />,
+								description: (
+									<Markdown>
+										Preserve the exact target and its work asleep beneath a
+										fresh form. Restore returns it later with its current
+										preserved state.
+									</Markdown>
+								),
+							},
+							{
+								label: "Restore",
+								value: "restore",
+								icon: <Undo2 className="size-4" />,
+								description: (
+									<Markdown>
+										Retire the target and restore its immediate predecessor at
+										its current location. If it has no predecessor, remove it.
+									</Markdown>
+								),
+							},
 							{
 								description: (
 									<Markdown>
@@ -336,11 +361,15 @@ export const MergeField = ({
 						]}
 						onChangeFn={(effect) =>
 							onChangeFn(
-								effect === "replace"
+								effect === "replace" || effect === "stack"
 									? {
 											...merge,
 											effect,
-											result: merge.effect === "replace" ? merge.result : "",
+											result:
+												merge.effect === "replace" ||
+												merge.effect === "stack"
+													? merge.result
+													: "",
 										}
 									: {
 											...(merge.action === "space"
@@ -358,17 +387,17 @@ export const MergeField = ({
 							)
 						}
 					/>
-					{merge.effect !== "replace" ? null : (
+					{merge.effect !== "replace" && merge.effect !== "stack" ? null : (
 						<StudioItemReferenceControl
 							description={
 								<Markdown>
-									{
-										"Choose the item used when **Target item** is **Replace**.\n\nIt appears in the target's cell with its normal starting values.\n"
-									}
+									{merge.effect === "stack"
+										? "Choose the fresh active form. The original target sleeps with its preserved state; its Inventory rooms stay alive."
+										: "Choose the replacement definition. The target's existing compatible Unit-transfer policy applies."}
 								</Markdown>
 							}
 							error={readStudioFormValidationErrorFn(validationIssues, "result")}
-							label="Replace by"
+							label={merge.effect === "stack" ? "Active form" : "Replace by"}
 							value={merge.result}
 							onChangeFn={(result) =>
 								onChangeFn({

@@ -4,19 +4,23 @@ import type { BoardLocationSchema } from "~/item-location/schema/BoardLocationSc
 import type { ResolvedOutcome } from "~/outcome/type/ResolvedOutcome";
 import { resolveOutcomeRulesEnabledFx } from "./resolveOutcomeRulesEnabledFx";
 import { rollQuantityFx } from "./rollQuantityFx";
+import type { IdSchema } from "~/game-value/schema/IdSchema";
 
 /** A rejected item consumes no quantity randomness and is never replaced. */
 export const resolveItemOutcomeFx = Effect.fn("resolveItemOutcomeFx")(function* ({
 	outcome,
 	origin,
+	subjectItemId,
 }: {
 	readonly outcome: ItemOutcomeSchema.Type;
 	readonly origin: BoardLocationSchema.Type;
+	readonly subjectItemId?: IdSchema.Type;
 }) {
 	if (
 		!(yield* resolveOutcomeRulesEnabledFx({
 			origin,
 			rules: outcome.rules,
+			subjectItemId,
 		}))
 	)
 		return undefined;

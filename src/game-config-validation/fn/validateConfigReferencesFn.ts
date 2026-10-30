@@ -60,6 +60,7 @@ const validateWhenReferenceFn = ({
 	path: DiagnosticPathSchema.Type;
 	source?: string;
 }) => {
+	if (when.type === "in-stack") return [];
 	return validateSelectorReferenceFn({
 		config,
 		selector: when.query.selector,
@@ -211,7 +212,10 @@ const validateOutcomeFn = ({
 			referenceId: drop.playlistUid,
 		});
 	}
-	if (drop.type === "item" && config.itemById.get(drop.itemUid) === undefined) {
+	if (
+		(drop.type === "item" || drop.type === "stack") &&
+		config.itemById.get(drop.itemUid) === undefined
+	) {
 		diagnostics.push({
 			code: DiagnosticCodeEnumSchema.enum.ConfigMissingReference,
 			severity: DiagnosticSeverityEnumSchema.enum.Error,
@@ -482,6 +486,9 @@ export const validateConfigReferencesFn = ({
 					{
 						effect: TargetEffectSchema.enum.Replace,
 					},
+					{
+						effect: TargetEffectSchema.enum.Stack,
+					},
 					({ result }) => {
 						if (config.itemById.get(result) !== undefined) {
 							return;
@@ -512,6 +519,9 @@ export const validateConfigReferencesFn = ({
 				.with(
 					{
 						effect: TargetEffectSchema.enum.Remove,
+					},
+					{
+						effect: TargetEffectSchema.enum.Restore,
 					},
 					() => undefined,
 				)
