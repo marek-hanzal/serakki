@@ -63,6 +63,10 @@ it("preserves accepted memory and the stable file after failed atomic replacemen
 		await Effect.runPromise(preferences.cursorSizePreferences.writeFx(64));
 		await Effect.runPromise(preferences.gameOnboardingPreferences.writeFx(true));
 		await Effect.runPromise(preferences.simpleModePreferences.writeFx(true));
+		await Effect.runPromise(preferences.graphicsPreferences.writeFx("shadows", false));
+		await Effect.runPromise(
+			preferences.graphicsPreferences.writeFx("advancedMaterials", false),
+		);
 		await Effect.runPromise(Scope.close(scope, Exit.void));
 		expect(PreferencesSchema.parse(JSON.parse(await readFile(target, "utf8")))).toMatchObject({
 			sound: {
@@ -74,6 +78,10 @@ it("preserves accepted memory and the stable file after failed atomic replacemen
 			cursorSize: 64,
 			tutorialSeen: true,
 			simpleMode: true,
+			graphics: {
+				shadows: false,
+				advancedMaterials: false,
+			},
 		});
 		await Effect.runPromise(
 			Effect.scoped(
@@ -85,6 +93,10 @@ it("preserves accepted memory and the stable file after failed atomic replacemen
 							expect(yield* reopened.cursorSizePreferences.readFx).toBe(64);
 							expect(yield* reopened.gameOnboardingPreferences.readFx).toBe(true);
 							expect(yield* reopened.simpleModePreferences.readFx).toBe(true);
+							expect(yield* reopened.graphicsPreferences.readFx).toEqual({
+								shadows: false,
+								advancedMaterials: false,
+							});
 							yield* reopened.gameOnboardingPreferences.writeFx(false);
 							expect((yield* reopened.soundPreferences.readFx).music).toBe(25);
 						}),
