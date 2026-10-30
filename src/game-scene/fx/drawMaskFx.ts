@@ -4,7 +4,7 @@ import type { Graphics } from "pixi.js";
 import { readSurfaceRadiusFn } from "~/game-scene/fn/readSurfaceRadiusFn";
 import type { SurfaceLayout } from "~/game-scene/type/SurfaceLayout";
 import type { SpaceGeometry } from "~/space/type/SpaceGeometry";
-import { isSpaceCellFn } from "~/space/fn/isSpaceCellFn";
+import { readSpaceCellsFn } from "~/space/fn/readSpaceCellsFn";
 
 interface DrawMaskProps {
 	readonly graphics: Graphics;
@@ -32,26 +32,30 @@ export const drawMaskFx = Effect.fn("drawMaskFx")(function* ({
 			.fill(0xffffff);
 		return;
 	}
-	// Adjacent cells share one rectangle, avoiding interior seams and needless triangles.
-	for (let y = 0; y < geometry.height; y += 1) {
-		let start: number | undefined;
-		for (let x = 0; x <= geometry.width; x += 1) {
-			const enabled = isSpaceCellFn({
-				geometry,
-				position: {
-					x,
-					y,
-				},
-			});
-			if (enabled && start === undefined) start = x;
-			if (enabled || start === undefined) continue;
+	// Fold the shared row-major enabled cells into the same contiguous row spans.
+	const cells = readSpaceCellsFn({
+		geometry,
+	});
+	let start: number | undefined;
+	let row = 0;
+	let end = 0;
+	for (let index = 0; index <= cells.length; index += 1) {
+		const cell = cells[index];
+		if (start !== undefined && (cell === undefined || cell.y !== row || cell.x !== end + 1)) {
 			graphics.rect(
 				surface.x + start * surface.cellSize,
-				surface.y + y * surface.cellSize,
-				(x - start) * surface.cellSize,
+				surface.y + row * surface.cellSize,
+				(end - start + 1) * surface.cellSize,
 				surface.cellSize,
 			);
 			start = undefined;
+		}
+		if (cell !== undefined) {
+			if (start === undefined) {
+				start = cell.x;
+				row = cell.y;
+			}
+			end = cell.x;
 		}
 	}
 	graphics.fill(0xffffff);
