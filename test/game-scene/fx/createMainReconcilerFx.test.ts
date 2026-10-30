@@ -154,99 +154,113 @@ describe("main reconciliation / snapshot ownership", () => {
 		expect(arrivedActor?.item.itemUid).toBe("changed");
 	});
 	it("does not let a later incoming contact block an earlier queued departure", () => {
-		const a = createItem("runtime:a", boardLocation);
-		const b = createItem("runtime:b", {
-			...boardLocation,
-			position: {
-				x: 1,
-				y: 0,
-			},
-		});
-		const c = createItem("runtime:c", {
-			...boardLocation,
-			position: {
-				x: 2,
-				y: 0,
-			},
-		});
-		const harness = createReconcilerHarness({
-			actor: createActor(a),
-		});
-		Effect.runSync(harness.store.setActorFx(createActor(b)));
-		Effect.runSync(harness.store.setActorFx(createActor(c)));
-		projectionState.main = [
-			a,
-			b,
-			c,
-		];
-		const items = [
-			a,
-			b,
-			c,
-		].map((item) => createRuntimeItem(item));
-		const merged = (source: typeof a, target: typeof a) => ({
-			type: GameEventEnumSchema.enum.ItemMerged,
-			space: readSpaceInstanceIdFn({
-				spaceUid: "home",
-			}),
-			sourceItemId: source.id,
-			sourceItemUid: source.itemUid,
-			targetItemId: target.id,
-			targetItemUid: target.itemUid,
-			action: "use" as const,
-			effect: "keep" as const,
-			via: "move" as const,
-		});
-		Effect.runSync(
-			harness.reconciler.reconcileFx(
-				transition(
-					2,
-					[
-						merged(a, b),
-					],
-					{
-						previousItems: items,
-						items,
-					},
+		for (const settlement of [
+			"landing",
+			"departure",
+		] as const) {
+			const a = createItem("runtime:a", boardLocation);
+			const b = createItem("runtime:b", {
+				...boardLocation,
+				position: {
+					x: 1,
+					y: 0,
+				},
+			});
+			const c = createItem("runtime:c", {
+				...boardLocation,
+				position: {
+					x: 2,
+					y: 0,
+				},
+			});
+			const harness = createReconcilerHarness({
+				actor: createActor(a),
+			});
+			Effect.runSync(harness.store.setActorFx(createActor(b)));
+			Effect.runSync(harness.store.setActorFx(createActor(c)));
+			projectionState.main = [
+				a,
+				b,
+				c,
+			];
+			const items = [
+				a,
+				b,
+				c,
+			].map((item) => createRuntimeItem(item));
+			const merged = (source: typeof a, target: typeof a) => ({
+				type: GameEventEnumSchema.enum.ItemMerged,
+				space: readSpaceInstanceIdFn({
+					spaceUid: "home",
+				}),
+				sourceItemId: source.id,
+				sourceItemUid: source.itemUid,
+				targetItemId: target.id,
+				targetItemUid: target.itemUid,
+				action: "use" as const,
+				effect: "keep" as const,
+				via: "move" as const,
+			});
+			Effect.runSync(
+				harness.reconciler.reconcileFx(
+					transition(
+						2,
+						[
+							merged(a, b),
+						],
+						{
+							previousItems: items,
+							items,
+						},
+					),
 				),
-			),
-		);
-		Effect.runSync(
-			harness.reconciler.reconcileFx(
-				transition(
-					3,
-					[
-						merged(b, c),
-					],
-					{
-						previousItems: items,
-						items,
-					},
+			);
+			Effect.runSync(
+				harness.reconciler.reconcileFx(
+					transition(
+						3,
+						[
+							merged(b, c),
+						],
+						{
+							previousItems: items,
+							items,
+						},
+					),
 				),
-			),
-		);
-		Effect.runSync(
-			harness.reconciler.reconcileFx(
-				transition(
-					4,
-					[
-						merged(c, b),
-					],
-					{
-						previousItems: items,
-						items,
-					},
+			);
+			Effect.runSync(
+				harness.reconciler.reconcileFx(
+					transition(
+						4,
+						[
+							merged(c, b),
+						],
+						{
+							previousItems: items,
+							items,
+						},
+					),
 				),
-			),
-		);
-		expect(harness.travels.map(({ actor }) => actor.item.id)).toEqual([
-			a.id,
-		]);
-		harness.travels[0]?.onCompleteFn?.();
-		expect(harness.travels.map(({ actor }) => actor.item.id).slice(0, 2)).toEqual([
-			a.id,
-			b.id,
-		]);
+			);
+			expect(harness.travels.map(({ actor }) => actor.item.id)).toEqual([
+				a.id,
+			]);
+			if (settlement === "landing") harness.travels[0]?.onCompleteFn?.();
+			else {
+				projectionState.main = [
+					b,
+					c,
+				];
+				Effect.runSync(harness.reconciler.reconcileFx(transition(5)));
+				expect(harness.actors.has(a.id)).toBe(false);
+				expect(harness.canceledActors).toContain(harness.travels[0]?.actor);
+			}
+			expect(harness.travels.map(({ actor }) => actor.item.id).slice(0, 2)).toEqual([
+				a.id,
+				b.id,
+			]);
+		}
 	});
 	it("keeps a shared Move target unchanged until both source flights land", () => {
 		const a = createItem("runtime:first", boardLocation);
