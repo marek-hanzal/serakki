@@ -48654,20 +48654,20 @@
 				},
 				"lighting": {
 					"shadow": true,
-					"occlusionColor": "#241B30",
 					"shadowOffset": {
 						"x": 0,
 						"y": 0
 					},
+					"occlusionColor": "#241B30",
 					"source": {
-						"color": "#FFC184",
-						"intensity": 2.4,
-						"radius": 6,
+						"color": "#FFEBD6",
+						"intensity": 2.75,
+						"saturation": 1,
 						"itemTint": {
-							"color": "#FFC184",
+							"color": "#FFF5EB",
 							"strength": 1
 						},
-						"saturation": 1
+						"radius": 6
 					}
 				},
 				"lifetime": {
@@ -49047,7 +49047,7 @@
 				"uid": "nw61q7vfe9qpdh58ocjp0gpx",
 				"title": "Foundation Chest",
 				"description": "A suspiciously convenient box of everything a fledgling settlement needs to make its first mistakes. Open carefully; some of this stuff is harder to replace than it looks.",
-				"ui": "simple",
+				"ui": "direct",
 				"progress": "default",
 				"artwork": {
 					"scale": 1,

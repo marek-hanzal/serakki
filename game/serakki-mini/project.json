@@ -1,6 +1,6 @@
 {
 	"serakki": "0.6.1-dev.1",
-	"revision": 1793392506153,
+	"revision": 1793394195235,
 	"version": {
 		"major": 1,
 		"minor": 0
@@ -1390,15 +1390,6 @@
 				"uid": "75857b70-c549-41a5-bc42-91db05aac6dd",
 				"title": "Green Glass Reading Lamp",
 				"artworkUid": "s0wo1qi4klrugddfomar4jak",
-				"emissive": {
-					"artworkUid": "ftuz7qqf0w3ua6k2e243ub54",
-					"color": "#FFFFFF",
-					"intensity": 1.6,
-					"bloom": {
-						"intensity": 0.65,
-						"radius": 0.18
-					}
-				},
 				"normal": {
 					"artworkUid": "pzzudssgewkre1mqmpy401ia",
 					"strength": 1,
@@ -1415,6 +1406,15 @@
 				"specular": {
 					"factor": 1,
 					"artworkUid": "nujq0jvax16i3jgw4n08wd45"
+				},
+				"emissive": {
+					"artworkUid": "ftuz7qqf0w3ua6k2e243ub54",
+					"color": "#FFFFFF",
+					"intensity": 1.6,
+					"bloom": {
+						"intensity": 0.65,
+						"radius": 0.18
+					}
 				}
 			},
 			{
@@ -2267,11 +2267,11 @@
 					"color": "#FFE2A6",
 					"intensity": 0.4,
 					"offset": {
-						"x": 86,
-						"y": -1
+						"x": 80,
+						"y": -0.05
 					},
 					"bloom": {
-						"intensity": 0.3,
+						"intensity": 0.6,
 						"radius": 0.08
 					}
 				}
@@ -2762,11 +2762,11 @@
 				},
 				"emissive": {
 					"artworkUid": "x8q9z119l8zywy8w69h3l5op",
-					"color": "#FFE0B8",
-					"intensity": 3.84,
+					"color": "#FFFFFF",
+					"intensity": 0.9,
 					"bloom": {
-						"intensity": 0.65,
-						"radius": 1
+						"intensity": 1.15,
+						"radius": 0.8
 					}
 				}
 			},
@@ -5163,6 +5163,27 @@
 				}
 			},
 			{
+				"uid": "e0843e45-0014-422c-97a2-2c72ac62bf40",
+				"title": "Castle",
+				"lighting": {
+					"type": "fixed",
+					"shadowCapacity": 1,
+					"frame": {
+						"maxBrightness": 0.9,
+						"bloom": 0.015,
+						"saturation": 1,
+						"board": {
+							"color": "#FFF4FA",
+							"intensity": 0.21
+						},
+						"items": {
+							"color": "#FFF4FA",
+							"intensity": 0.46
+						}
+					}
+				}
+			},
+			{
 				"uid": "49cc3372-9601-41cf-83c4-301b766b6dc7",
 				"title": "Mines",
 				"lighting": {
@@ -6511,7 +6532,7 @@
 				],
 				"uid": "p2fpw4cel3xoz1cny63rzq6t",
 				"title": "Haunted Castle — Vestibule",
-				"atmosphereUid": "ad973f37-916b-441e-bf71-f31035e34223"
+				"atmosphereUid": "e0843e45-0014-422c-97a2-2c72ac62bf40"
 			},
 			{
 				"width": 9,
@@ -6706,7 +6727,7 @@
 				],
 				"uid": "a7fehnu101zvy5j5cq9qkk8f",
 				"title": "Haunted Castle — Royal Nursery",
-				"atmosphereUid": "ad973f37-916b-441e-bf71-f31035e34223"
+				"atmosphereUid": "e0843e45-0014-422c-97a2-2c72ac62bf40"
 			},
 			{
 				"width": 11,
@@ -54995,6 +55016,24 @@
 				"artwork": {
 					"scale": 1,
 					"materialUid": "8f52079c-10d0-4330-85a7-c652c62f57a8"
+				},
+				"lighting": {
+					"shadow": true,
+					"shadowOffset": {
+						"x": 0,
+						"y": 0
+					},
+					"occlusionColor": "#241B30",
+					"source": {
+						"color": "#C2CCFF",
+						"intensity": 1,
+						"saturation": 0.65,
+						"itemTint": {
+							"color": "#C2C6FF",
+							"strength": 1.6
+						},
+						"radius": 2.5
+					}
 				},
 				"maxQueueSize": 1,
 				"lines": []
@@ -105495,7 +105534,7 @@
 					}
 				},
 				"lifetime": {
-					"durationMs": 60000,
+					"durationMs": 600000,
 					"enable": true,
 					"rules": []
 				},
@@ -112957,6 +112996,24 @@
 				"artwork": {
 					"scale": 1,
 					"materialUid": "6adb5f20-dbd1-47a4-b3bc-c9523c01838b"
+				},
+				"lighting": {
+					"shadow": true,
+					"shadowOffset": {
+						"x": 0,
+						"y": 0
+					},
+					"occlusionColor": "#212121",
+					"source": {
+						"color": "#FFF6EB",
+						"intensity": 4,
+						"saturation": 1,
+						"itemTint": {
+							"color": "#FFF1E0",
+							"strength": 1
+						},
+						"radius": 5
+					}
 				},
 				"units": {
 					"amount": 1
@@ -124874,6 +124931,11 @@
 			"title": "Mixkit Melodic Church Bell 617"
 		},
 		{
+			"uid": "ftuz7qqf0w3ua6k2e243ub54",
+			"type": "artwork",
+			"title": "Green Glass Reading Lamp Emissive"
+		},
+		{
 			"uid": "fur13idrx5626lj16fb483w4",
 			"type": "artwork",
 			"title": "Flint And Steel"
@@ -126079,6 +126141,11 @@
 			"title": "Tall Clockwork Clock Repaired"
 		},
 		{
+			"uid": "mu565mh0g88are03p0pcybz0",
+			"type": "artwork",
+			"title": "Shutter Lantern Narrow Emissive"
+		},
+		{
 			"uid": "mw1eqv3xhjixhlwdr6kdgh0l",
 			"type": "artwork",
 			"title": "Tree Normal Generated"
@@ -126102,6 +126169,11 @@
 			"uid": "n1idt71i1zqmaqdi61ckqj5m",
 			"type": "artwork",
 			"title": "Fire Normal Generated"
+		},
+		{
+			"uid": "n61ig355e1hudj8p2udjtpny",
+			"type": "artwork",
+			"title": "Shutter Lantern Narrow Glow"
 		},
 		{
 			"uid": "n6o97spgi5qt41ploc708i91",
@@ -126187,6 +126259,11 @@
 			"uid": "nu2fvzqxw0ujqknjhxvq50f8",
 			"type": "artwork",
 			"title": "Small Pendulum Clock Case Pendulum Inside"
+		},
+		{
+			"uid": "nujq0jvax16i3jgw4n08wd45",
+			"type": "artwork",
+			"title": "Green Glass Reading Lamp Specular"
 		},
 		{
 			"uid": "nva97x4soowcuyeocw04uhzn",
@@ -126462,6 +126539,11 @@
 			"uid": "pyre1i4euijunbt938qesk7s",
 			"type": "artwork",
 			"title": "Empty Plum Urn With Detached Lid"
+		},
+		{
+			"uid": "pzzudssgewkre1mqmpy401ia",
+			"type": "artwork",
+			"title": "Green Glass Reading Lamp Normal"
 		},
 		{
 			"uid": "q0v6zxc6em0hm9unwsmm6ynn",
@@ -127804,6 +127886,11 @@
 			"title": "Portal Open Metallic"
 		},
 		{
+			"uid": "y6n78m0smgn0c2jqzxo2w65q",
+			"type": "artwork",
+			"title": "Green Glass Reading Lamp Roughness"
+		},
+		{
 			"uid": "y8daa7q3ku1tbzbb9ylmld45",
 			"type": "artwork",
 			"title": "Sunken Glass Jar Sump"
@@ -127974,6 +128061,11 @@
 			"title": "Painted Pitcher With Water"
 		},
 		{
+			"uid": "z7029npaayo964i90f2q10ch",
+			"type": "artwork",
+			"title": "Green Glass Reading Lamp Metallic"
+		},
+		{
 			"uid": "z7cum6obcte2fd6j3yko49ij",
 			"type": "artwork",
 			"title": "Linen Coffer"
@@ -128137,41 +128229,6 @@
 			"uid": "zyh6gudjq1gzqtejokvv42cz",
 			"type": "artwork",
 			"title": "Lamp Rack Unlit"
-		},
-		{
-			"uid": "ftuz7qqf0w3ua6k2e243ub54",
-			"type": "artwork",
-			"title": "Green Glass Reading Lamp Emissive"
-		},
-		{
-			"uid": "mu565mh0g88are03p0pcybz0",
-			"type": "artwork",
-			"title": "Shutter Lantern Narrow Emissive"
-		},
-		{
-			"uid": "n61ig355e1hudj8p2udjtpny",
-			"type": "artwork",
-			"title": "Shutter Lantern Narrow Glow"
-		},
-		{
-			"uid": "nujq0jvax16i3jgw4n08wd45",
-			"type": "artwork",
-			"title": "Green Glass Reading Lamp Specular"
-		},
-		{
-			"uid": "pzzudssgewkre1mqmpy401ia",
-			"type": "artwork",
-			"title": "Green Glass Reading Lamp Normal"
-		},
-		{
-			"uid": "y6n78m0smgn0c2jqzxo2w65q",
-			"type": "artwork",
-			"title": "Green Glass Reading Lamp Roughness"
-		},
-		{
-			"uid": "z7029npaayo964i90f2q10ch",
-			"type": "artwork",
-			"title": "Green Glass Reading Lamp Metallic"
 		}
 	],
 	"notes": {
