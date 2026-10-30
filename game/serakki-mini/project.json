@@ -1,6 +1,6 @@
 {
 	"serakki": "0.6.1-dev.1",
-	"revision": 1793388323106,
+	"revision": 1793392506153,
 	"version": {
 		"major": 1,
 		"minor": 0
@@ -1234,7 +1234,24 @@
 			{
 				"uid": "c6aa5d65-0d2f-45b1-9f2d-69ffa5cbda92",
 				"title": "Green Glass Reading Lamp Unlit",
-				"artworkUid": "s0wo1qi4klrugddfomar4jak"
+				"artworkUid": "s0wo1qi4klrugddfomar4jak",
+				"normal": {
+					"artworkUid": "pzzudssgewkre1mqmpy401ia",
+					"strength": 1,
+					"influence": 1
+				},
+				"roughness": {
+					"factor": 1,
+					"artworkUid": "y6n78m0smgn0c2jqzxo2w65q"
+				},
+				"metallic": {
+					"factor": 1,
+					"artworkUid": "z7029npaayo964i90f2q10ch"
+				},
+				"specular": {
+					"factor": 1,
+					"artworkUid": "nujq0jvax16i3jgw4n08wd45"
+				}
 			},
 			{
 				"uid": "e223f366-ba01-426b-89ae-0ed07a9db968",
@@ -1372,15 +1389,32 @@
 			{
 				"uid": "75857b70-c549-41a5-bc42-91db05aac6dd",
 				"title": "Green Glass Reading Lamp",
-				"artworkUid": "souh38deqrx1g7xdkcvoxj2d",
+				"artworkUid": "s0wo1qi4klrugddfomar4jak",
 				"emissive": {
-					"artworkUid": "souh38deqrx1g7xdkcvoxj2d",
-					"color": "#FFD48A",
-					"intensity": 0.45,
+					"artworkUid": "ftuz7qqf0w3ua6k2e243ub54",
+					"color": "#FFFFFF",
+					"intensity": 1.6,
 					"bloom": {
-						"intensity": 0.45,
-						"radius": 0.8
+						"intensity": 0.65,
+						"radius": 0.18
 					}
+				},
+				"normal": {
+					"artworkUid": "pzzudssgewkre1mqmpy401ia",
+					"strength": 1,
+					"influence": 1
+				},
+				"roughness": {
+					"factor": 1,
+					"artworkUid": "y6n78m0smgn0c2jqzxo2w65q"
+				},
+				"metallic": {
+					"factor": 1,
+					"artworkUid": "z7029npaayo964i90f2q10ch"
+				},
+				"specular": {
+					"factor": 1,
+					"artworkUid": "nujq0jvax16i3jgw4n08wd45"
 				}
 			},
 			{
@@ -2220,12 +2254,25 @@
 				"title": "Shutter Lantern Narrow",
 				"artworkUid": "qoysvkli4qygs9hsa3h9oe8f",
 				"emissive": {
-					"artworkUid": "qoysvkli4qygs9hsa3h9oe8f",
-					"color": "#FFD48A",
-					"intensity": 0.58,
+					"artworkUid": "mu565mh0g88are03p0pcybz0",
+					"color": "#FFFFFF",
+					"intensity": 1.5,
 					"bloom": {
-						"intensity": 0.58,
-						"radius": 0.5
+						"intensity": 0.3,
+						"radius": 0.1
+					}
+				},
+				"glow": {
+					"artworkUid": "n61ig355e1hudj8p2udjtpny",
+					"color": "#FFE2A6",
+					"intensity": 0.4,
+					"offset": {
+						"x": 86,
+						"y": -1
+					},
+					"bloom": {
+						"intensity": 0.3,
+						"radius": 0.08
 					}
 				}
 			},
@@ -5111,6 +5158,27 @@
 						"items": {
 							"color": "#FFF4FA",
 							"intensity": 0.65
+						}
+					}
+				}
+			},
+			{
+				"uid": "49cc3372-9601-41cf-83c4-301b766b6dc7",
+				"title": "Mines",
+				"lighting": {
+					"type": "fixed",
+					"shadowCapacity": 1,
+					"frame": {
+						"maxBrightness": 0.85,
+						"bloom": 0.01,
+						"saturation": 0.85,
+						"board": {
+							"color": "#9DAFC3",
+							"intensity": 0.035
+						},
+						"items": {
+							"color": "#B9C7D6",
+							"intensity": 0.08
 						}
 					}
 				}
@@ -8579,7 +8647,7 @@
 				],
 				"uid": "xyaz1myv0nnjb64df59entsy",
 				"title": "Abandoned Mine — Pithead",
-				"atmosphereUid": "ad973f37-916b-441e-bf71-f31035e34223"
+				"atmosphereUid": "49cc3372-9601-41cf-83c4-301b766b6dc7"
 			},
 			{
 				"width": 10,
@@ -8724,7 +8792,7 @@
 				],
 				"uid": "jjh3ldv6bcwu5chp36lkee8c",
 				"title": "Abandoned Mine — Fossil Gallery",
-				"atmosphereUid": "ad973f37-916b-441e-bf71-f31035e34223"
+				"atmosphereUid": "49cc3372-9601-41cf-83c4-301b766b6dc7"
 			},
 			{
 				"width": 9,
@@ -9339,7 +9407,7 @@
 				],
 				"uid": "j5xzxdbejcqhmuplh51ooh7q",
 				"title": "Abandoned Mine — Survey Chamber",
-				"atmosphereUid": "ad973f37-916b-441e-bf71-f31035e34223"
+				"atmosphereUid": "49cc3372-9601-41cf-83c4-301b766b6dc7"
 			},
 			{
 				"width": 11,
@@ -9509,7 +9577,7 @@
 				],
 				"uid": "de7a775b6r5o488x0elitkug",
 				"title": "Abandoned Mine — Sooty Survey Chamber",
-				"atmosphereUid": "ad973f37-916b-441e-bf71-f31035e34223"
+				"atmosphereUid": "49cc3372-9601-41cf-83c4-301b766b6dc7"
 			},
 			{
 				"width": 11,
@@ -128173,7 +128241,7 @@
 		{
 			"uid": "s0wo1qi4klrugddfomar4jak",
 			"type": "artwork",
-			"title": "Green Glass Reading Lamp Unlit"
+			"title": "Green Glass Reading Lamp"
 		},
 		{
 			"uid": "s1ltevtzt9zzblsai1pej29c",
@@ -128304,11 +128372,6 @@
 			"uid": "sobum0mwmtkjnsq4y2m3vft9",
 			"type": "artwork",
 			"title": "Wooden Suspended Hourglass — Weathered"
-		},
-		{
-			"uid": "souh38deqrx1g7xdkcvoxj2d",
-			"type": "artwork",
-			"title": "Green Glass Reading Lamp"
 		},
 		{
 			"uid": "sp2fq2ooq35wb18c0hxwppzl",
@@ -129564,6 +129627,41 @@
 			"uid": "zyh6gudjq1gzqtejokvv42cz",
 			"type": "artwork",
 			"title": "Lamp Rack Unlit"
+		},
+		{
+			"uid": "ftuz7qqf0w3ua6k2e243ub54",
+			"type": "artwork",
+			"title": "Green Glass Reading Lamp Emissive"
+		},
+		{
+			"uid": "mu565mh0g88are03p0pcybz0",
+			"type": "artwork",
+			"title": "Shutter Lantern Narrow Emissive"
+		},
+		{
+			"uid": "n61ig355e1hudj8p2udjtpny",
+			"type": "artwork",
+			"title": "Shutter Lantern Narrow Glow"
+		},
+		{
+			"uid": "nujq0jvax16i3jgw4n08wd45",
+			"type": "artwork",
+			"title": "Green Glass Reading Lamp Specular"
+		},
+		{
+			"uid": "pzzudssgewkre1mqmpy401ia",
+			"type": "artwork",
+			"title": "Green Glass Reading Lamp Normal"
+		},
+		{
+			"uid": "y6n78m0smgn0c2jqzxo2w65q",
+			"type": "artwork",
+			"title": "Green Glass Reading Lamp Roughness"
+		},
+		{
+			"uid": "z7029npaayo964i90f2q10ch",
+			"type": "artwork",
+			"title": "Green Glass Reading Lamp Metallic"
 		}
 	],
 	"notes": {
