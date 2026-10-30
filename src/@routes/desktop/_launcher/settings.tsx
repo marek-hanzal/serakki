@@ -17,6 +17,10 @@ const sections = [
 		label: "Game",
 	},
 	{
+		to: "/desktop/settings/graphics",
+		label: "Graphics",
+	},
+	{
 		to: "/desktop/settings/sound",
 		label: "Sound",
 	},

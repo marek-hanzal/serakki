@@ -1,4 +1,6 @@
 import { SimpleModePreferenceAtom } from "~/application-settings/atom/SimpleModePreferenceAtom";
+import { GraphicsSettingsAtom } from "~/application-settings/atom/GraphicsSettingsAtom";
+import type { GraphicsSettingsSchema } from "~/application-settings/schema/GraphicsSettingsSchema";
 import type { PlayableGame } from "~/playable-game/type/PlayableGame";
 import type { GameLanguageSchema } from "~/game-language/schema/GameLanguageSchema";
 import { GameLanguageAtom } from "~/game-language/atom/GameLanguageAtom";
@@ -32,6 +34,11 @@ export namespace useSettingsModel {
 	export interface Output {
 		readonly game?: PlayableGame;
 		readonly blocked: boolean;
+		readonly graphics: GraphicsSettingsSchema.Type;
+		readonly setGraphicsSettingFn: (
+			setting: keyof GraphicsSettingsSchema.Type,
+			enabled: boolean,
+		) => void;
 		readonly gameLanguage: GameLanguageSchema.Type;
 		readonly cursorSize: number;
 		readonly setCursorSizeFn: (size: number) => void;
@@ -71,6 +78,7 @@ export const useSettingsModel = ({
 	);
 	const windowMode = useAtomValue(WindowModeAtom);
 	const sound = useAtomValue(SoundSettingsAtom);
+	const graphics = useAtomValue(GraphicsSettingsAtom);
 	const gameLanguage = useAtomValue(GameLanguageAtom);
 	const cursorSize = useAtomValue(CursorSizeAtom);
 	const tutorialSeen = useAtomValue(TutorialSeenAtom);
@@ -134,6 +142,15 @@ export const useSettingsModel = ({
 	return {
 		game,
 		blocked,
+		graphics,
+		setGraphicsSettingFn: (setting, enabled) => {
+			if (!canActFn()) return;
+			runCommandFn({
+				action: "graphics",
+				setting,
+				enabled,
+			});
+		},
 		cursorSize,
 		setCursorSizeFn: (size) => {
 			if (!canActFn() || registry.get(SettingsCommandAtom).kind === "pending") return;

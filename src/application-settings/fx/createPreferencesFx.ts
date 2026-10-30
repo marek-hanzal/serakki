@@ -1,4 +1,5 @@
 import type { SimpleModePreferences } from "~/application-settings/service/SimpleModePreferences";
+import type { GraphicsPreferences } from "~/application-settings/service/GraphicsPreferences";
 import type { GameLanguagePreferences } from "~/game-language/service/GameLanguagePreferences";
 import type { CursorSizePreferences } from "~/application-settings/service/CursorSizePreferences";
 import type { GameOnboardingPreferences } from "~/game-onboarding/service/GameOnboardingPreferences";
@@ -22,6 +23,7 @@ export namespace createPreferencesFx {
 		readonly appearancePreferences: AppearancePreferences;
 		readonly cheatPreferences: CheatAvailabilityPreferences;
 		readonly simpleModePreferences: SimpleModePreferences;
+		readonly graphicsPreferences: GraphicsPreferences;
 		readonly soundPreferences: SoundPreferences;
 		readonly launcherPreferences: LauncherPreferences;
 		readonly gameLanguagePreferences: GameLanguagePreferences;
@@ -143,6 +145,19 @@ export const createPreferencesFx = Effect.fn("createPreferencesFx")(function* ({
 			)
 			.pipe(Effect.catchCause((cause) => failPreferenceFx("write preferences", cause)));
 	return {
+		graphicsPreferences: {
+			readFx: readValueFx((snapshot) => ({
+				...snapshot.graphics,
+			})),
+			writeFx: (setting, enabled) =>
+				updateFx((snapshot) => ({
+					...snapshot,
+					graphics: {
+						...snapshot.graphics,
+						[setting]: enabled,
+					},
+				})),
+		},
 		simpleModePreferences: {
 			readFx: readValueFx((snapshot) => snapshot.simpleMode),
 			writeFx: (simpleMode) =>

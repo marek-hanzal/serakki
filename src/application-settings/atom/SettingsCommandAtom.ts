@@ -1,4 +1,6 @@
 import { setSimpleModePreferenceAtom } from "~/application-settings/atom/setSimpleModePreferenceAtom";
+import { setGraphicsSettingAtom } from "~/application-settings/atom/setGraphicsSettingAtom";
+import type { GraphicsSettingsSchema } from "~/application-settings/schema/GraphicsSettingsSchema";
 import type { GameLanguageSchema } from "~/game-language/schema/GameLanguageSchema";
 import { setGameLanguageAtom } from "~/game-language/atom/setGameLanguageAtom";
 import { Cause, Effect, Option } from "effect";
@@ -13,6 +15,11 @@ import { setTutorialSeenAtom } from "~/game-onboarding/atom/setTutorialSeenAtom"
 import type { SettingsCommandState } from "~/application-settings/type/SettingsCommandState";
 
 type SettingsCommand =
+	| {
+			readonly action: "graphics";
+			readonly setting: keyof GraphicsSettingsSchema.Type;
+			readonly enabled: boolean;
+	  }
 	| {
 			readonly action: "simple-mode";
 			readonly enabled: boolean;
@@ -54,6 +61,16 @@ const SettingsCommandRunnerAtom = Atom.make((get) => {
 	if (request === undefined) return Effect.never;
 	return Effect.gen(function* () {
 		return yield* match(request.command)
+			.with(
+				{
+					action: "graphics",
+				},
+				({ setting, enabled }) =>
+					get.setResult(setGraphicsSettingAtom, {
+						setting,
+						enabled,
+					}),
+			)
 			.with(
 				{
 					action: "simple-mode",
@@ -109,6 +126,7 @@ export const SettingsCommandAtom = Atom.writable(
 				kind: "idle",
 			};
 		const label = match(command.action)
+			.with("graphics", () => "Graphics" as const)
 			.with("tutorial", () => "Tutorial" as const)
 			.with("simple-mode", () => "Simple mode" as const)
 			.with("cheat-tools", () => "Cheat tools" as const)
@@ -138,7 +156,10 @@ export const SettingsCommandAtom = Atom.writable(
 						error: failure.value,
 					};
 		}
-		return label === undefined || label === "Cheat tools" || label === "Simple mode"
+		return label === undefined ||
+			label === "Cheat tools" ||
+			label === "Simple mode" ||
+			label === "Graphics"
 			? {
 					kind: "idle",
 				}

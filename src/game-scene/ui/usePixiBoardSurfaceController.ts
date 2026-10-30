@@ -1,7 +1,8 @@
 import { useGameAudioControl } from "~/game-audio/ui/useGameAudioControl";
 import { PresentationSfxEventEnumSchema } from "~/sfx-event/schema/PresentationSfxEventEnumSchema";
-import { useAtom } from "@effect/atom-react";
-import { useCallback, type RefObject } from "react";
+import { RegistryContext, useAtom } from "@effect/atom-react";
+import { useCallback, useContext, useMemo, type RefObject } from "react";
+import { GraphicsSettingsAtom } from "~/application-settings/atom/GraphicsSettingsAtom";
 
 import { useGameEngine } from "~/game-presentation/ui/useGameEngine";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
@@ -38,6 +39,17 @@ export const usePixiBoardSurfaceController = ({
 	reveal,
 }: usePixiBoardSurfaceController.Props): usePixiBoardSurfaceController.Output => {
 	const game = useGameEngine();
+	const registry = useContext(RegistryContext);
+	const graphics = useMemo(
+		() => ({
+			readFn: () => registry.get(GraphicsSettingsAtom),
+			subscribeFn: (onChangeFn: () => void) =>
+				registry.subscribe(GraphicsSettingsAtom, onChangeFn),
+		}),
+		[
+			registry,
+		],
+	);
 	const { playSfxEventFn } = useGameAudioControl();
 	const onRejectedDropFn = useCallback(
 		() => playSfxEventFn(PresentationSfxEventEnumSchema.enum.ItemDropRejected),
@@ -80,6 +92,7 @@ export const usePixiBoardSurfaceController = ({
 	const createRuntimeFx = useCallback(
 		(host: HTMLElement) =>
 			createMainRuntimeFx({
+				graphics,
 				onCaptureDiagnosticFn: (record) => {
 					const frame = toDiagnosticValueResultFn(record.data, 48 * 1024);
 					RendererRuntime.runSync(
@@ -105,6 +118,7 @@ export const usePixiBoardSurfaceController = ({
 			activateFn,
 			edgePan,
 			game,
+			graphics,
 			onRejectedDropFn,
 			textures,
 			reveal,

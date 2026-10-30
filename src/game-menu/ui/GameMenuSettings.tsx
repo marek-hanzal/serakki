@@ -5,6 +5,7 @@ import { useGameMenuSettingsController } from "~/game-menu/ui/useGameMenuSetting
 import { ModelProvider } from "~/application-settings/ui/ModelProvider";
 import { SettingsPanel } from "~/application-settings/ui/SettingsPanel";
 import { SettingsGame } from "~/application-settings/ui/SettingsGame";
+import { SettingsGraphics } from "~/application-settings/ui/SettingsGraphics";
 import { SettingsSound } from "~/application-settings/ui/SettingsSound";
 import { SettingsDev } from "~/application-settings/ui/SettingsDev";
 import { useGameTranslation } from "~/game-language/ui/useGameTranslation";
@@ -14,6 +15,7 @@ import { readDataUiFn } from "~/ui/fn/readDataUiFn";
 
 const sections = [
 	"Game",
+	"Graphics",
 	"Sound",
 	"Dev",
 ] as const;
@@ -53,6 +55,7 @@ export const GameMenuSettings = (props: useGameMenuSettingsController.Props) => 
 				>
 					{match(section)
 						.with("Game", () => <SettingsGame />)
+						.with("Graphics", () => <SettingsGraphics />)
 						.with("Sound", () => <SettingsSound />)
 						.with("Dev", () => <SettingsDev />)
 						.exhaustive()}

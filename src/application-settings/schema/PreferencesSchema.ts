@@ -6,6 +6,8 @@ import { AppearanceAccentSchema } from "~/application-settings/schema/Appearance
 import { IdSchema } from "~/game-value/schema/IdSchema";
 import { CursorSizeSchema } from "~/application-settings/schema/CursorSizeSchema";
 import { CursorSize } from "~/application-settings/constant/CursorSize";
+import { GraphicsSettingsSchema } from "~/application-settings/schema/GraphicsSettingsSchema";
+import { defaultGraphicsSettings } from "~/application-settings/constant/defaultGraphicsSettings";
 
 /** The shared user snapshot; native window state has its own owner. */
 export const PreferencesSchema = z.strictObject({
@@ -21,6 +23,7 @@ export const PreferencesSchema = z.strictObject({
 	cursorSize: CursorSizeSchema.default(CursorSize.default),
 	tutorialSeen: z.boolean().default(false),
 	simpleMode: z.boolean().default(false),
+	graphics: GraphicsSettingsSchema.default(defaultGraphicsSettings),
 });
 
 export type PreferencesSchema = typeof PreferencesSchema;

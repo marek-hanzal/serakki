@@ -1,4 +1,5 @@
 type SettingsCommandAction =
+	| "graphics"
 	| "simple-mode"
 	| "cheat-tools"
 	| "window-mode"
@@ -20,7 +21,13 @@ export type SettingsCommandState =
 	  }
 	| {
 			readonly kind: "save-error";
-			readonly label: "Simple mode" | "Cheat tools" | "Window" | "Language" | "Tutorial";
+			readonly label:
+				| "Graphics"
+				| "Simple mode"
+				| "Cheat tools"
+				| "Window"
+				| "Language"
+				| "Tutorial";
 			readonly error: unknown;
 	  }
 	| {

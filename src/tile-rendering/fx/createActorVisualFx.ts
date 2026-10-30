@@ -190,6 +190,7 @@ export const createActorVisualFx = Effect.fn("createActorVisualFx")(function* ({
 	});
 	const primary = new Sprite(Texture.EMPTY);
 	const composite = new Sprite(Texture.EMPTY);
+	composite.visible = item.compositeMaterial !== undefined;
 	// Masks are never attached to the display tree. Their leases settle with the artwork;
 	// the scene light owner borrows the textures only while this physical face is alive.
 	const primaryShadow = new Sprite(Texture.EMPTY);

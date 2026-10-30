@@ -18,6 +18,8 @@ import { readLightRadianceFn } from "~/lighting/fn/readLightRadianceFn";
 import { updateActorOcclusionFx } from "~/tile-rendering/fx/updateActorOcclusionFx";
 import type { ArtworkSurfaceLighting } from "~/tile-rendering/type/ArtworkSurfaceLighting";
 import type { createArtworkLightSourcesFx } from "~/tile-rendering/fx/createArtworkLightSourcesFx";
+import type { GraphicsSettingsSchema } from "~/application-settings/schema/GraphicsSettingsSchema";
+import { defaultGraphicsSettings } from "~/application-settings/constant/defaultGraphicsSettings";
 
 const usesMaterialSurfaceFn = (
 	material: MaterialSchema.Type | undefined,
@@ -38,11 +40,13 @@ export const createBoardLightingFx = Effect.fn("createBoardLightingFx")(function
 	application,
 	surface,
 	surfaceLighting,
+	readGraphicsSettingsFn = () => defaultGraphicsSettings,
 }: {
 	readonly time: GameTimeSchema.Type;
 	readonly readEnvironmentFn: () => AtmosphereEnvironment;
 	readonly application: PixiApplicationOwner;
 	readonly surface: Pick<MainSurface, "lightingContainer" | "readLayoutFn">;
+	readonly readGraphicsSettingsFn?: () => GraphicsSettingsSchema.Type;
 	readonly surfaceLighting?: {
 		readonly sources: createArtworkLightSourcesFx.Owner;
 		readonly readSettingsFn: () => ArtworkSurfaceLighting;
@@ -159,6 +163,7 @@ export const createBoardLightingFx = Effect.fn("createBoardLightingFx")(function
 			yield* application.frames.invalidateFx;
 		});
 		const readContributorsFx = Effect.fnUntraced(function* () {
+			const graphics = readGraphicsSettingsFn();
 			const layout = surface.readLayoutFn();
 			application.stage.getGlobalTransform(camera, false);
 			inverseCamera.copyFrom(camera).invert();
@@ -200,6 +205,8 @@ export const createBoardLightingFx = Effect.fn("createBoardLightingFx")(function
 				const scale = Math.hypot(physical.a, physical.b);
 				let index = 0;
 				for (const visual of actor.visuals) {
+					visual.primaryOcclusion.renderable = visual.compositeOcclusion.renderable =
+						graphics.shadows;
 					index += 1;
 					if (visual.textureState !== "ready" || !visual.container.visible) continue;
 					// Lifecycle and face replacement are physical; assistance/drop dimming is cosmetic.
@@ -230,7 +237,11 @@ export const createBoardLightingFx = Effect.fn("createBoardLightingFx")(function
 						});
 					// Switch cast membership once per assistance transition; fading caster alpha
 					// would invalidate every source's cached light field on every animation frame.
-					if (actor.lifecycleLayer.alpha < 1 || visual.item.lighting?.shadow === false)
+					if (
+						actor.lifecycleLayer.alpha < 1 ||
+						!graphics.shadows ||
+						visual.item.lighting?.shadow === false
+					)
 						continue;
 					for (const [sprite, mask] of [
 						[
@@ -270,6 +281,7 @@ export const createBoardLightingFx = Effect.fn("createBoardLightingFx")(function
 				}
 			}
 			return {
+				graphics,
 				layout,
 				sources,
 				casters,
@@ -278,9 +290,11 @@ export const createBoardLightingFx = Effect.fn("createBoardLightingFx")(function
 		});
 		const prepareFn = () => {
 			if (closed) return;
-			const { layout, sources, casters, faces } = runSyncFn(readContributorsFx());
+			const { graphics, layout, sources, casters, faces } = runSyncFn(readContributorsFx());
 			if (sampledAspect !== layout.width / layout.height) runSyncFn(refreshFx);
-			const surfaceSettings = surfaceLighting?.readSettingsFn();
+			const surfaceSettings = graphics.advancedMaterials
+				? surfaceLighting?.readSettingsFn()
+				: undefined;
 			const artworkSources =
 				surfaceLighting !== undefined &&
 				faces.some(

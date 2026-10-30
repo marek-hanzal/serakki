@@ -1,4 +1,6 @@
 import { SimpleModePreferences } from "~/application-settings/service/SimpleModePreferences";
+import { GraphicsPreferences } from "~/application-settings/service/GraphicsPreferences";
+import { createHttpGraphicsPreferencesFx } from "~/application-settings/fx/createHttpGraphicsPreferencesFx";
 import { createHttpSimpleModePreferencesFx } from "~/application-settings/fx/createHttpSimpleModePreferencesFx";
 import { GameLanguagePreferences } from "~/game-language/service/GameLanguagePreferences";
 import { GameOnboardingPreferences } from "~/game-onboarding/service/GameOnboardingPreferences";
@@ -141,6 +143,12 @@ export const HttpBackendLayer = Layer.unwrap(
 				? connection.fetchFn
 				: yield* createRateLimitRetryFetchFx(connection.fetchFn);
 		const dataLayer = Layer.mergeAll(
+			Layer.effect(
+				GraphicsPreferences,
+				preferences === undefined
+					? createHttpGraphicsPreferencesFx(connection)
+					: Effect.succeed(preferences.graphicsPreferences),
+			),
 			Layer.effect(
 				SimpleModePreferences,
 				preferences === undefined

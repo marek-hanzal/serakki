@@ -1,4 +1,5 @@
 import type { SimpleModePreferences } from "~/application-settings/service/SimpleModePreferences";
+import type { GraphicsPreferences } from "~/application-settings/service/GraphicsPreferences";
 import type { GameLanguagePreferences } from "~/game-language/service/GameLanguagePreferences";
 import type { GameOnboardingPreferences } from "~/game-onboarding/service/GameOnboardingPreferences";
 import type { CursorSizePreferences } from "~/application-settings/service/CursorSizePreferences";
@@ -23,6 +24,7 @@ export interface ApplicationBackend {
 	readonly appearancePreferences: AppearancePreferences;
 	readonly cheatPreferences: CheatAvailabilityPreferences;
 	readonly simpleModePreferences: SimpleModePreferences;
+	readonly graphicsPreferences: GraphicsPreferences;
 	readonly soundPreferences: SoundPreferences;
 	readonly gameLanguagePreferences: GameLanguagePreferences;
 	readonly gameOnboardingPreferences: GameOnboardingPreferences;

@@ -1,4 +1,5 @@
 import { SimpleModePreferences } from "~/application-settings/service/SimpleModePreferences";
+import { GraphicsPreferences } from "~/application-settings/service/GraphicsPreferences";
 import { GameLanguagePreferences } from "~/game-language/service/GameLanguagePreferences";
 import { GameOnboardingPreferences } from "~/game-onboarding/service/GameOnboardingPreferences";
 import { CursorSizePreferences } from "~/application-settings/service/CursorSizePreferences";
@@ -18,6 +19,7 @@ export type ApplicationServices =
 	| AppearancePreferences
 	| CheatAvailabilityPreferences
 	| SimpleModePreferences
+	| GraphicsPreferences
 	| SoundPreferences
 	| GameLanguagePreferences
 	| GameOnboardingPreferences

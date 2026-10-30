@@ -33,17 +33,6 @@ export const readScenePaletteFx = Effect.fn("readScenePaletteFx")((host: HTMLEle
 			return {
 				accent: yield* readResolvedCssColorFx(probe, context, "--ak-accent"),
 				danger: yield* readResolvedCssColorFx(probe, context, "--ak-danger"),
-				foreground: yield* readResolvedCssColorFx(probe, context, "--ak-foreground"),
-				gridA: yield* readResolvedCssColorFx(
-					probe,
-					context,
-					"--ak-tile-grid-slot-surface-a",
-				),
-				gridB: yield* readResolvedCssColorFx(
-					probe,
-					context,
-					"--ak-tile-grid-slot-surface-b",
-				),
 				line: yield* readResolvedCssColorFx(probe, context, "--ak-line"),
 				overlay: yield* readResolvedCssColorFx(probe, context, "--ak-overlay"),
 				overlayForeground: yield* readResolvedCssColorFx(
@@ -51,8 +40,6 @@ export const readScenePaletteFx = Effect.fn("readScenePaletteFx")((host: HTMLEle
 					context,
 					"--ak-overlay-foreground",
 				),
-				success: yield* readResolvedCssColorFx(probe, context, "--ak-success"),
-				surface: yield* readResolvedCssColorFx(probe, context, "--ak-surface"),
 			};
 		}).pipe(Effect.ensuring(Effect.sync(() => probe.remove())));
 	}),

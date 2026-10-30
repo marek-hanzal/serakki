@@ -42,6 +42,7 @@ import { waitForActiveViewTransitionFx } from "~/application-shell/fx/waitForAct
 import { createBoardLightingFx } from "~/game-scene/fx/createBoardLightingFx";
 import { createArtworkLightSourcesFx } from "~/tile-rendering/fx/createArtworkLightSourcesFx";
 import type { ArtworkSurfaceLighting } from "~/tile-rendering/type/ArtworkSurfaceLighting";
+import type { GraphicsSettingsSchema } from "~/application-settings/schema/GraphicsSettingsSchema";
 
 interface CreateMainRuntimeProps {
 	readonly dragThreshold: number;
@@ -59,6 +60,10 @@ interface CreateMainRuntimeProps {
 	readonly reveal?: boolean;
 	readonly onCaptureDiagnosticFn?: (record: DiagnosticRecordSchema.Type) => void;
 	readonly readArtworkLightingFn?: () => ArtworkSurfaceLighting;
+	readonly graphics?: {
+		readonly readFn: () => GraphicsSettingsSchema.Type;
+		readonly subscribeFn: (onChangeFn: () => void) => () => void;
+	};
 }
 
 /**
@@ -80,6 +85,7 @@ export const createMainRuntimeFx = Effect.fn("createMainRuntimeFx")(function* ({
 	reveal,
 	onCaptureDiagnosticFn,
 	readArtworkLightingFn,
+	graphics,
 }: CreateMainRuntimeProps) {
 	const context = yield* Effect.context<never>();
 	const runSyncFn = Effect.runSyncWith(context);
@@ -191,6 +197,7 @@ export const createMainRuntimeFx = Effect.fn("createMainRuntimeFx")(function* ({
 		);
 		const lightingOwner = yield* acquireOwnerFx(
 			createBoardLightingFx({
+				readGraphicsSettingsFn: graphics?.readFn,
 				surfaceLighting: {
 					sources: artworkLights,
 					readSettingsFn: readArtworkLightingFn ?? (() => defaultSurfaceSettings),
@@ -206,6 +213,10 @@ export const createMainRuntimeFx = Effect.fn("createMainRuntimeFx")(function* ({
 				surface,
 			}).pipe(Effect.provideContext(animationContext)),
 		);
+		if (graphics !== undefined) {
+			const unsubscribeFn = graphics.subscribeFn(() => runSyncFn(lightingOwner.refreshFx));
+			registerRollbackFn(Effect.sync(unsubscribeFn));
+		}
 		const surfaceContext = Context.add(animatorContext, MainSurface, surface);
 		const dragOriginGhosts = yield* acquireOwnerFx(
 			createDragOriginGhostsFx({
