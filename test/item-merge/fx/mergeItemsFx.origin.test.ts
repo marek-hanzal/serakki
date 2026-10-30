@@ -1,3 +1,4 @@
+import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Effect } from "effect";
 import { describe, expect, it } from "vitest";
 
@@ -14,7 +15,9 @@ import type { OutcomeRuleSchema } from "~/outcome/schema/OutcomeRuleSchema";
 
 const targetLocation = {
 	scope: "board" as const,
-	space: 0,
+	space: readSpaceInstanceIdFn({
+		spaceUid: "home",
+	}),
 	position: {
 		x: 7,
 		y: 1,
@@ -27,7 +30,9 @@ const runMergeFx = (rule: MergeSchema.Type) =>
 			itemUid: "source",
 			location: {
 				scope: "board",
-				space: 0,
+				space: readSpaceInstanceIdFn({
+					spaceUid: "home",
+				}),
 				position: {
 					x: 0,
 					y: 0,

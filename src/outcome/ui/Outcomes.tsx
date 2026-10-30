@@ -1,7 +1,7 @@
 import { useGameTranslation } from "~/game-language/ui/useGameTranslation";
 import { Info } from "lucide-react";
 import { twMerge } from "tailwind-merge";
-import { match, P } from "ts-pattern";
+import { match } from "ts-pattern";
 import type { ReactNode } from "react";
 
 import type { OutcomeProjection } from "~/outcome/type/OutcomeProjection";
@@ -46,9 +46,9 @@ const OutcomeItem = <Item extends OutcomeProjection.Item>({
 					×<QuantityValue quantity={item.quantity} />
 				</span>
 			</div>
-			{item.space === undefined ? null : (
+			{item.spaceUid === undefined ? null : (
 				<p className="text-xs text-muted">
-					{translate("Target space:")} {item.space}
+					{translate("Target space:")} {item.spaceTitle ?? item.spaceUid}
 				</p>
 			)}
 			{item.position === undefined ? null : (
@@ -76,24 +76,24 @@ const OutcomeRoll = <Item extends OutcomeProjection.Item>({
 	roll,
 	renderItemDetailFn,
 	renderItemFn,
-	renderTemplateReferenceFn,
+	renderSpaceReferenceFn,
 	variant,
 }: {
 	readonly roll: OutcomeProjection.Roll<Item>;
 	readonly renderItemDetailFn?: (item: Item) => ReactNode;
 	readonly renderItemFn: (item: Item, eyebrow?: ReactNode) => ReactNode;
-	readonly renderTemplateReferenceFn?: (templateUid: string, label: ReactNode) => ReactNode;
+	readonly renderSpaceReferenceFn?: (spaceUid: string, label: ReactNode) => ReactNode;
 	readonly variant: OutcomesVariant;
 }) => {
 	const { translate } = useGameTranslation();
 
-	const renderTemplateFn = (templateUid: string, label: ReactNode) =>
-		renderTemplateReferenceFn?.(templateUid, label) ?? label;
+	const renderSpaceFn = (spaceUid: string, label: ReactNode) =>
+		renderSpaceReferenceFn?.(spaceUid, label) ?? label;
 	const renderNonItemFn = (
 		item:
 			| OutcomeProjection.Move
 			| OutcomeProjection.Space
-			| OutcomeProjection.Template
+			| OutcomeProjection.SpaceReset
 			| OutcomeProjection.Playlist,
 	): ReactNode =>
 		match(item)
@@ -124,44 +124,51 @@ const OutcomeRoll = <Item extends OutcomeProjection.Item>({
 				{
 					type: "space",
 				},
-				({ space, templateTitle }) =>
+				({ space, spaceTitle }) =>
 					match(space)
 						.with(
 							{
 								type: "inventory",
 							},
-							({ templateUid }) =>
-								renderTemplateFn(
-									templateUid,
+							({ spaceUid }) =>
+								renderSpaceFn(
+									spaceUid,
 									<>
-										{translate("Inventory ·")} {templateTitle ?? templateUid}
+										{translate("Inventory ·")} {spaceTitle ?? spaceUid}
 									</>,
 								),
 						)
 						.with("previous", () => translate("Previous Space"))
-						.with(P.number, (spaceNumber) => (
-							<>
-								{translate("Space")} {spaceNumber}
-							</>
-						))
+						.with(
+							{
+								type: "space",
+							},
+							({ spaceUid }) =>
+								renderSpaceFn(
+									spaceUid,
+									<>
+										{translate("Space")} {spaceTitle ?? spaceUid}
+									</>,
+								),
+						)
 						.exhaustive(),
 			)
 			.with(
 				{
-					type: "template",
+					type: "space-reset",
 				},
-				({ templateUid, title, space }) => (
+				({ spaceUid, title, targetSpaceUid }) => (
 					<>
-						{renderTemplateFn(
-							templateUid,
+						{renderSpaceFn(
+							spaceUid,
 							<>
-								{translate("Template")} {title ?? templateUid}
+								{translate("Reset Space")} {title ?? spaceUid}
 							</>,
 						)}
-						{space === undefined ? null : (
+						{targetSpaceUid === undefined ? null : (
 							<>
 								{" · "}
-								{translate("Space")} {space}
+								{translate("Space")} {targetSpaceUid}
 							</>
 						)}
 					</>
@@ -239,7 +246,7 @@ export const Outcomes = <Item extends OutcomeProjection.Item>({
 	renderItemDetailFn,
 	renderItemFn,
 	renderSetDetailFn,
-	renderTemplateReferenceFn,
+	renderSpaceReferenceFn,
 	variant = "compact",
 }: {
 	readonly emptyLabel?: ReactNode;
@@ -247,7 +254,7 @@ export const Outcomes = <Item extends OutcomeProjection.Item>({
 	readonly renderItemDetailFn?: (item: Item) => ReactNode;
 	readonly renderItemFn: (item: Item, eyebrow?: ReactNode) => ReactNode;
 	readonly renderSetDetailFn?: (set: OutcomeProjection.Set<Item>) => ReactNode;
-	readonly renderTemplateReferenceFn?: (templateUid: string, label: ReactNode) => ReactNode;
+	readonly renderSpaceReferenceFn?: (spaceUid: string, label: ReactNode) => ReactNode;
 	readonly variant?: OutcomesVariant;
 }) => {
 	const { translate } = useGameTranslation();
@@ -307,7 +314,7 @@ export const Outcomes = <Item extends OutcomeProjection.Item>({
 										roll={roll}
 										renderItemDetailFn={renderItemDetailFn}
 										renderItemFn={renderItemFn}
-										renderTemplateReferenceFn={renderTemplateReferenceFn}
+										renderSpaceReferenceFn={renderSpaceReferenceFn}
 										variant={variant}
 									/>
 								))}

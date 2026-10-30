@@ -1,3 +1,4 @@
+import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { createTestMaterial } from "~test/artwork-material/support/createTestMaterial";
 import { spawnItemFx } from "~test/support/spawnItemFx";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
@@ -34,8 +35,10 @@ export const lineTestConfig = GameConfigSchema.parse({
 	},
 	start: {
 		time: 720,
-		currentSpace: 0,
-		spaces: [],
+		currentSpaceUid: "home",
+		initialSpaceUids: [
+			"home",
+		],
 	},
 	items: {
 		source: {
@@ -99,6 +102,26 @@ export const lineTestConfig = GameConfigSchema.parse({
 			},
 		},
 	},
+	spaces: [
+		{
+			uid: "home",
+			title: "home",
+			width: 10,
+			height: 10,
+			atmosphereUid: "atmosphere:default",
+			mask: [],
+			board: [],
+		},
+		{
+			uid: "initial",
+			title: "initial",
+			width: 10,
+			height: 10,
+			atmosphereUid: "atmosphere:default",
+			mask: [],
+			board: [],
+		},
+	],
 });
 
 export const existsWhen = (itemUid: string) => {
@@ -120,7 +143,9 @@ export const createOriginFx = () => {
 		itemUid: "source",
 		location: {
 			scope: "board",
-			space: 0,
+			space: readSpaceInstanceIdFn({
+				spaceUid: "home",
+			}),
 			position: {
 				x: 5,
 				y: 5,
@@ -141,7 +166,9 @@ export const placeLineTestItemFx = ({
 		itemUid,
 		location: {
 			scope: "board" as const,
-			space: 0,
+			space: readSpaceInstanceIdFn({
+				spaceUid: "home",
+			}),
 			position: {
 				x,
 				y: 0,

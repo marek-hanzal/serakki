@@ -30,11 +30,11 @@ vi.mock("~/authoring-session/ui/useStudioProject", () => ({
 	useStudioProject: () => ({
 		config: {
 			items: {},
-			templates: [
+			spaces: [
 				{
 					atmosphereUid: "atmosphere:default",
-					uid: "default-template",
-					title: "Default Template",
+					uid: "default-space",
+					title: "Default Space",
 					width: 2,
 					height: 2,
 					board: [],

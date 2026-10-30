@@ -1,3 +1,4 @@
+import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import type { RuntimeItemSchema } from "~/game-runtime/schema/RuntimeItemSchema";
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
@@ -5,7 +6,9 @@ import { createJobTestConfig } from "~test/production-job/support/jobTestConfig"
 
 export const boardFn = (x: number) => ({
 	scope: "board" as const,
-	space: 0,
+	space: readSpaceInstanceIdFn({
+		spaceUid: "home",
+	}),
 	position: {
 		x,
 		y: 0,
@@ -15,6 +18,11 @@ export const fixtureFn = (width = 2) => {
 	const base = createJobTestConfig();
 	const config = GameConfigSchema.parse({
 		...base,
+		spaces: base.spaces.map((space) => ({
+			...space,
+			width,
+			height: 1,
+		})),
 		meta: {
 			...base.meta,
 			board: {
@@ -135,8 +143,14 @@ export const fixtureFn = (width = 2) => {
 			speedUpGameplay: false,
 		},
 		time: 720,
-		currentSpace: 0,
-		templateUidBySpace: {},
+		currentSpace: readSpaceInstanceIdFn({
+			spaceUid: "home",
+		}),
+		spaceUidByInstance: {
+			[readSpaceInstanceIdFn({
+				spaceUid: "home",
+			})]: "home",
+		},
 		items: [
 			owner,
 			blocker,

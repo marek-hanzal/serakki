@@ -9,7 +9,7 @@ export namespace readItemOutcomePositionIssuesFn {
 	}
 }
 
-/** Authoring checks initial target dimensions; runtime placement may use a later Template. */
+/** Authoring checks initial target dimensions; runtime placement may use a later Space. */
 export const readItemOutcomePositionIssuesFn = (
 	item: ItemSchema.Type,
 	config: GameConfig,
@@ -25,16 +25,11 @@ export const readItemOutcomePositionIssuesFn = (
 					if (
 						outcome.type !== "item" ||
 						outcome.position === undefined ||
-						outcome.space === undefined
+						outcome.spaceUid === undefined
 					)
 						continue;
-					const assignment = config.start.spaces.find(
-						({ space }) => space === outcome.space,
-					);
-					const template = config.templates?.find(
-						({ uid }) => uid === assignment?.templateUid,
-					);
-					const size = template ?? config.meta.board;
+					const size = config.spaces.find(({ uid }) => uid === outcome.spaceUid);
+					if (size === undefined) continue;
 					const path = [
 						...entry.path.slice(2),
 						setIndex,
@@ -60,7 +55,7 @@ export const readItemOutcomePositionIssuesFn = (
 								...path,
 								axis,
 							],
-							message: `Target ${axis.toUpperCase()} must be below ${limit} in Space ${outcome.space} (${size.width} × ${size.height}, zero-based coordinates).`,
+							message: `Target ${axis.toUpperCase()} must be below ${limit} in Space ${outcome.spaceUid} (${size.width} × ${size.height}, zero-based coordinates).`,
 						});
 					}
 				}

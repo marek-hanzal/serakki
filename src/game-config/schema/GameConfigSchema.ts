@@ -1,5 +1,5 @@
 import { PackTranslationsSchema } from "~/pack-translation/schema/PackTranslationsSchema";
-import { TemplateSchema } from "~/board-template/schema/TemplateSchema";
+import { SpaceSchema } from "~/space/schema/SpaceSchema";
 import { AtmosphereSchema } from "~/atmosphere/schema/AtmosphereSchema";
 import { MaterialSchema } from "~/artwork-material/schema/MaterialSchema";
 import { z } from "zod";
@@ -59,7 +59,7 @@ export const GameConfigSchema = z
 					new Set(atmospheres.map(({ uid }) => uid)).size === atmospheres.length,
 				"Atmosphere UIDs must be unique.",
 			)
-			.describe("Reusable Atmosphere definitions selected by Board Templates.")
+			.describe("Reusable Atmosphere definitions selected by Board Spaces.")
 			.meta({
 				"x-serakki-canonical-validation": [
 					"unique-atmosphere-uids",
@@ -78,20 +78,18 @@ export const GameConfigSchema = z
 		/**
 		 * Reusable authored boards, packaged for future application by gameplay.
 		 */
-		templates: z
-			.array(TemplateSchema)
+		spaces: z
+			.array(SpaceSchema)
 			.refine(
-				(templates) =>
-					new Set(templates.map((template) => template.uid)).size === templates.length,
-				"Template UIDs must be unique.",
+				(spaces) => new Set(spaces.map((space) => space.uid)).size === spaces.length,
+				"Space UIDs must be unique.",
 			)
-			.optional()
 			.describe(
-				"Reusable board templates with independent dimensions and no space identity. Canonical validation requires unique template UIDs.",
+				"Named Space definitions with independent dimensions, starting Items and Atmosphere. Operations determine the instance owner.",
 			)
 			.meta({
 				"x-serakki-canonical-validation": [
-					"unique-template-uids",
+					"unique-space-uids",
 				],
 			}),
 		translations: PackTranslationsSchema.optional(),

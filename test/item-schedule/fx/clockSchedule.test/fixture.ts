@@ -1,3 +1,4 @@
+import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { createTestMaterial } from "~test/artwork-material/support/createTestMaterial";
 import { Effect } from "effect";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
@@ -51,8 +52,10 @@ export const createClockConfig = (
 		},
 		start: {
 			time: 720,
-			currentSpace: 0,
-			spaces: [],
+			currentSpaceUid: "initial",
+			initialSpaceUids: [
+				"initial",
+			],
 		},
 		items: {
 			clock: {
@@ -109,6 +112,32 @@ export const createClockConfig = (
 				...createSimpleItem("expired"),
 			},
 		},
+		spaces: [
+			{
+				uid: "initial",
+				title: "initial",
+				width: 6,
+				height: 2,
+				atmosphereUid: "atmosphere:default",
+				board: [],
+			},
+			{
+				uid: "home",
+				title: "home",
+				width: 6,
+				height: 2,
+				atmosphereUid: "atmosphere:default",
+				board: [],
+			},
+			{
+				uid: "remote",
+				title: "remote",
+				width: 6,
+				height: 2,
+				atmosphereUid: "atmosphere:default",
+				board: [],
+			},
+		],
 	});
 export const spawnClockItemFx = (itemId = "clock", x = 0, y = 0) =>
 	spawnItemFx({
@@ -117,7 +146,9 @@ export const spawnClockItemFx = (itemId = "clock", x = 0, y = 0) =>
 
 		location: {
 			scope: "board",
-			space: 0,
+			space: readSpaceInstanceIdFn({
+				spaceUid: "initial",
+			}),
 			position: {
 				x,
 				y,

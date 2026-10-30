@@ -1,3 +1,4 @@
+import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { describe, expect, it } from "vitest";
 import { createTestGameSession } from "~test/support/createTestGameSession";
@@ -34,7 +35,9 @@ describe("createGameSessionFx / planner disposal", () => {
 						[
 							{
 								type: GameEventEnumSchema.enum.JobCompleted,
-								space: 0,
+								space: readSpaceInstanceIdFn({
+									spaceUid: "home",
+								}),
 								itemUid: "owner",
 								jobId: "job:dispose:pending",
 								ownerItemId: "owner:dispose:pending",

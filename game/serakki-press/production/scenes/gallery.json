@@ -1,6 +1,4 @@
 {
-	"template": "press-gallery-colours",
-	"space": 3,
 	"durationMs": 8800,
 	"camera": [
 		{
@@ -164,5 +162,6 @@
 			"atMs": 4900,
 			"down": false
 		}
-	]
+	],
+	"spaceUid": "press-gallery-colours"
 }

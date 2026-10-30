@@ -19,7 +19,7 @@ export namespace discardRuntimeItemTreeFx {
 	export interface Props {
 		readonly item: RuntimeItemSchema.Type;
 		readonly ownerItemId: IdSchema.Type;
-		readonly space: number;
+		readonly space: string;
 		readonly source: DiscardEvent["source"];
 		readonly reason: DiscardEvent["reason"];
 		readonly runtime: RuntimeSchema.Type;

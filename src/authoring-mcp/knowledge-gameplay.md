@@ -35,21 +35,21 @@ Use this composition to express authored Item states without generating a new im
 
 Hint: Space, Board
 
-Each Space is an isolated Board with its own contents. All Spaces continue simulating, including those the player is not currently viewing.
+Each Space definition owns dimensions and a disabled-cell `mask`; empty mask enables the full rectangle. Every instance shares that geometry while retaining independent contents. Disabled cells cannot hold Items or delivery-origin reservations and cannot be movement, transport or production destinations. They are receiving-surface holes, not walls or pathfinding obstacles along the current hop animation. Each Space instance is an isolated Board with its own contents. All Spaces continue simulating, including those the player is not currently viewing.
 
 ## Inventories
 
 Hint: Item Instance, Space
 
-An Inventory is a Space owned by one Item instance: two boxes never share contents. Each instance creates at most one room per Template UID, initialized on first use and preserved on later visits. Destroying the owner recursively destroys its Inventories and their contents. Nested or self-referential Inventories are allowed.
+An Inventory is a Space owned by one Item instance: two boxes never share contents. Each instance creates at most one room per Space UID, initialized on first use and preserved on later visits. Destroying the owner recursively destroys its Inventories and their contents. Nested or self-referential Inventories are allowed.
 
-## Board Templates
+## Board Spaces
 
-Hint: Start Space, Template Outcome, Inventory, Board Capacity
+Hint: Start Space, Space Outcome, Inventory, Board Capacity
 
-A Board Template defines the size and Item layout used to create or remake a Space's Board. Assign Templates through `start.spaces`; the selected `start.currentSpace` needs one before Build. Other Spaces may use different Templates; unmapped ones start empty at the project's fallback size. Reusing a Template creates independent Items in each Space.
+A Space definition owns its UID, title, dimensions, starting Items and required Atmosphere. It has no global/Inventory mode. `start.currentSpaceUid` selects the initial global instance and must occur in `start.initialSpaceUids`, the explicit list initialized at game start. Other global instances initialize on first successful use; Inventories initialize lazily per exact owning Item and Space UID. Every existing instance simulates, whether global or Inventory and whether visible or unseen. Re-entry preserves state; only explicit Reset Space rebuilds an instance. Invalid definitions or stale instances reject domain admission; there is no undefined-room fallback.
 
-A Template outcome can replace a Board while the player is elsewhere. Replacement destroys that Space's Items and work, then creates fresh Items. Board area is a gameplay resource: leave cells for outputs, deliveries, returned inputs, and movement. A full Board can block an otherwise valid interaction; resizing with a Template can tighten or expand those possibilities.
+A Reset Space outcome can replace an instance's Board while the player is elsewhere. Replacement destroys that instance's Items and work, then creates fresh Items without navigating. Board area is a gameplay resource: leave cells for outputs, deliveries, returned inputs, and movement. A full Board can block an otherwise valid interaction; rebuilding from another Space definition can tighten or expand those possibilities.
 
 # Operations
 
@@ -81,13 +81,13 @@ A receiver-owned Space Merge transports any dragged Item to a Space or its Inven
 
 ## Outcomes
 
-Hint: Item Outcome, Move Outcome, Space Outcome, Template Outcome, Roll Order
+Hint: Item Outcome, Move Outcome, Space Outcome, Reset Space Outcome, Roll Order
 
-Line and Merge Outcomes create Items, move their existing owner, navigate the player to a numbered Space, Previous Space, or Inventory, or apply a Template. Line outputs and spatial rules use the owner's physical origin. Merge outputs and spatial rules use the receiving target's captured Board location, including after its removal or replacement: a saw dragged onto a tree emits wood around the tree, not around the saw's previous cell. Merge outcome ownership stays with the dragged source (or receiver for Space transport), so Move and Inventory still act on that owner. Item outputs without `space` remain in the origin Space even after navigation; an explicit Item `space` (0–9999) drops on that Board around a present return portal (exact origin Space first, then `previous`, then Board center) without navigating, retaining origin-based rules and ordinary pending/discard policies. Optional `position: { x, y }` requires explicit `space` and `placement: "drop"`, overrides that portal/center origin and first uses ordinary nearest-empty placement for the complete quantity. Each newly placed identity then checks the originally addressed cell in order for a standard directional Merge (source rule first, then receiver Space transport). No matching rule leaves placement unchanged; matching-rule rejection rolls back the owning settlement. This check never swaps or searches neighboring occupants. A Template outcome without `space` also targets that origin.
+Line and Merge Outcomes create Items, move their existing owner, navigate the player to a named global Space, Previous Space, or Inventory, or explicitly rebuild an instance with a Reset Space outcome. Line outputs and spatial rules use the owner's physical origin. Merge outputs and spatial rules use the receiving target's captured Board location, including after its removal or replacement: a saw dragged onto a tree emits wood around the tree, not around the saw's previous cell. Merge outcome ownership stays with the dragged source (or receiver for Space transport), so Move and Inventory still act on that owner. Item outputs without `spaceUid` remain in the origin Space even after navigation; an explicit Item `spaceUid` drops on that Board around a present return portal (exact origin Space first, then `previous`, then Board center) without navigating, retaining origin-based rules and ordinary pending/discard policies. Optional `position: { x, y }` requires explicit `spaceUid` and `placement: "drop"`, overrides that portal/center origin and first uses ordinary nearest-empty placement for the complete quantity. Each newly placed identity then checks the originally addressed cell in order for a standard directional Merge (source rule first, then receiver Space transport). No matching rule leaves placement unchanged; matching-rule rejection rolls back the owning settlement. This check never swaps or searches neighboring occupants. A Reset Space outcome (`type: "space-reset", spaceUid`) rebuilds the exact captured origin instance; optional `targetSpaceUid` instead targets that definition's global instance. Rebuild preserves instance identity and changes its active definition.
 
 Move chooses a random eligible cell at its authored Chebyshev distance within the same Board. An empty cell relocates the same Item instance without resetting its state. An occupied cell is eligible when the moving Item owns a matching explicit Merge or the receiver owns a Space Merge; the source-owned match takes precedence. Landing there runs that Merge with the mover as source, so receiver-owned transport can carry the existing instance to another Space or Inventory. Without an eligible cell, Move does nothing.
 
-One available weighted set is chosen; if none qualifies, nothing is emitted. Its guaranteed and chance rolls resolve in authored order. One chance check gates its entire roll, and outcome Rules may discard results without rerolling. Order matters: a Template reset erases earlier Item outputs in its Space, while later outputs use the new Board. The last successful Space outcome wins. `space: "previous"` refers only to the last committed navigation; without one, it does nothing.
+One available weighted set is chosen; if none qualifies, nothing is emitted. Its guaranteed and chance rolls resolve in authored order. One chance check gates its entire roll, and outcome Rules may discard results without rerolling. Order matters: a Space reset erases earlier Item outputs in its Space, while later outputs use the new Board. The last successful Space outcome wins. `space: "previous"` refers only to the last committed navigation; without one, it does nothing.
 
 ## Rules
 
@@ -187,7 +187,7 @@ const washBrush = {
 Schemas: `MergeSchema`, `SpaceDestinationSchema`, `SpaceOutcomeSchema`, `CompleteItemLineSchema`.
 
 ```js
-const destination = { type: 'inventory', templateUid: bagTemplateUid };
+const destination = { type: 'inventory', spaceUid: bagSpaceUid };
 const bagTransport = { action: 'space', space: destination, effect: 'keep' };
 const enterBag = {
   title: 'Open bag', trigger: 'manual', default: true, show: true, enable: true,
@@ -206,9 +206,9 @@ const leaveBag = {
 };
 ```
 
-Put `bagTransport` in the bag's Merge array and `enterBag` in its Lines; put the exit counterparts on a window Item placed in that Inventory Template. Check existing Default Lines before assigning a new one.
+Put `bagTransport` in the bag's Merge array and `enterBag` in its Lines; put the exit counterparts on a window Item placed in that Inventory Space. Check existing Default Lines before assigning a new one.
 
-**Pitfall:** receiver-owned transport moves the incoming Item; a Space outcome moves the player. The room is lazy and keyed by exact owner instance plus Template UID. Later use preserves its contents and identities. Destroying the bag recursively destroys the room and its contents. Never author runtime Inventory addresses 20000–29999 as numeric destinations. `previous` is the last committed navigation, not a return stack; a route through several rooms needs an intentional return design.
+**Pitfall:** receiver-owned transport moves the incoming Item; a Space outcome moves the player. The room is lazy and keyed by exact owner instance plus Space UID. Later use preserves its contents and identities. Destroying the bag recursively destroys the room and its contents. Use the same Space UID for Inventory navigation and transport on one exact owner. All existing global and Inventory instances keep simulating while unseen. `previous` is the last committed navigation, not a return stack; a route through several rooms needs an intentional return design.
 
 ## Send a physical completion marker to another world Space
 
@@ -217,12 +217,12 @@ Schema: `ItemOutcomeSchema`.
 ```js
 const notifyHome = {
   type: 'item', itemUid: noticeUid,
-  quantity: { min: 1, max: 1 }, placement: 'drop', space: 1,
+  quantity: { min: 1, max: 1 }, placement: 'drop', spaceUid: homeSpaceUid,
   position: { x: 2, y: 1 }, rules: []
 };
 ```
 
-**Pitfall:** both zero-based coordinates must fit the initial target dimensions when saving (assigned Template, or project fallback for an unmapped Space). The selected origin may be occupied. Ordinary placement and its full-quantity capacity check happen first; the new Items then attempt Merge against a different occupant at the authored address. Keep at least one free cell for one output even if its Merge consumes it. No matching rule retains ordinary placement; a matching Merge that cannot settle blocks the whole operation for retry. Placement-born merges and nested Move/terminal interactions share a finite work allowance; exhaustion leaves ordinary placement in place. A later runtime Template can shrink the Board; ordinary nearest-empty placement still applies, with unchanged pending/discard capacity rules. Omit `position` to drop around a present destination return portal (exact physical origin Space first, then `previous`, then Board center) without player navigation or a Template reset; capacity still matters. Omitting `space` uses the captured physical origin, even when a preceding outcome navigates the player. Choose the actual home Space from project data; `1` is only an example. To emit once, give the producer one Unit and a Line input spending one self Unit, rather than relying on room revisits to reset state. The marker must have a consumer in its destination Space.
+**Pitfall:** both zero-based coordinates must fit the initial target dimensions when saving (selected Space definition). The selected origin may be occupied. Ordinary placement and its full-quantity capacity check happen first; the new Items then attempt Merge against a different occupant at the authored address. Keep at least one free cell for one output even if its Merge consumes it. No matching rule retains ordinary placement; a matching Merge that cannot settle blocks the whole operation for retry. Placement-born merges and nested Move/terminal interactions share a finite work allowance; exhaustion leaves ordinary placement in place. A later runtime Space can shrink the Board; ordinary nearest-empty placement still applies, with unchanged pending/discard capacity rules. Omit `position` to drop around a present destination return portal (exact physical origin Space first, then `previous`, then Board center) without player navigation or a Space reset; capacity still matters. Omitting `spaceUid` uses the captured physical origin, even when a preceding outcome navigates the player. Discover the actual home Space UID from project reads. To emit once, give the producer one Unit and a Line input spending one self Unit, rather than relying on room revisits to reset state. The marker must have a consumer in its destination Space.
 
 ## An interval actor retires when that marker arrives
 

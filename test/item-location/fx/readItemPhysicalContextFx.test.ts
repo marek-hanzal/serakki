@@ -1,3 +1,4 @@
+import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Effect } from "effect";
 import { describe, expect, it } from "vitest";
 
@@ -13,7 +14,9 @@ import { useGameFx } from "~test/support/useGameFx";
 
 const boardFn = (x: number) => ({
 	scope: "board" as const,
-	space: 0,
+	space: readSpaceInstanceIdFn({
+		spaceUid: "initial",
+	}),
 	position: {
 		x,
 		y: 0,

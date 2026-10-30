@@ -1,3 +1,5 @@
+import { startFx } from "~/game-start/fx/startFx";
+import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { describe, expect, it } from "vitest";
 import { createTestGameSession } from "~test/support/createTestGameSession";
@@ -17,6 +19,7 @@ describe("createGameSessionFx / callback ordering", () => {
 			config: prepareGameConfigFn(createJobTestConfig()),
 			tickIntervalMs: 60_000,
 		});
+		await session.runFn(startFx());
 		let runtimeNotifications = 0;
 		let eventNotifications = 0;
 		let markRuntimeDelivered:
@@ -54,7 +57,9 @@ describe("createGameSessionFx / callback ordering", () => {
 						[
 							{
 								type: GameEventEnumSchema.enum.JobCompleted,
-								space: 0,
+								space: readSpaceInstanceIdFn({
+									spaceUid: "home",
+								}),
 								itemUid: "owner",
 								jobId: "job:combined",
 								ownerItemId: "owner:combined",
@@ -82,6 +87,7 @@ describe("createGameSessionFx / callback ordering", () => {
 			config: prepareGameConfigFn(createJobTestConfig()),
 			tickIntervalMs: 60_000,
 		});
+		await session.runFn(startFx());
 		const nestedJobIds: string[] = [];
 		let nestedUnsubscribe: (() => void) | undefined;
 		let markNestedSubscribed: (() => void) | undefined;
@@ -124,7 +130,9 @@ describe("createGameSessionFx / callback ordering", () => {
 						[
 							{
 								type: GameEventEnumSchema.enum.JobCompleted,
-								space: 0,
+								space: readSpaceInstanceIdFn({
+									spaceUid: "home",
+								}),
 								itemUid: "owner",
 								jobId: "job:nested:current",
 								ownerItemId: "owner:nested",
@@ -150,6 +158,7 @@ describe("createGameSessionFx / callback ordering", () => {
 			config: prepareGameConfigFn(createJobTestConfig()),
 			tickIntervalMs: 60_000,
 		});
+		await session.runFn(startFx());
 		const batches: Array<ReadonlyArray<string>> = [];
 		let publishBatches: ((batches: ReadonlyArray<ReadonlyArray<string>>) => void) | undefined;
 		const batchesDelivered = new Promise<ReadonlyArray<ReadonlyArray<string>>>((resolve) => {

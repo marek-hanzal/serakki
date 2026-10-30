@@ -11,23 +11,20 @@ vi.mock("~/authoring-form/ui/StudioItemThumbnail", () => ({
 vi.mock("~/authoring-form/ui/useStudioItemSearchOptions", () => ({
 	useStudioItemSearchOptions: () => ({
 		items: boardSpaceProject.config.itemById,
+		options: [
+			...boardSpaceProject.config.itemById.values(),
+		].map((item) => ({
+			id: item.uid,
+			label: item.title,
+		})),
 	}),
 }));
 
-vi.mock("~/board-authoring/ui/BoardItemPicker", () => ({
-	BoardItemPicker: ({
-		onSelectFn,
-		onCloseFn,
-	}: {
-		onSelectFn: (itemUid: string) => void;
-		onCloseFn: () => void;
-	}) => (
+vi.mock("~/studio-control/ui/StudioSearchCombobox", () => ({
+	StudioSearchCombobox: ({ onChangeFn }: { onChangeFn: (itemUid: string) => void }) => (
 		<button
 			data-ui="TestBoardItemChoice"
-			onClick={() => {
-				onSelectFn("water");
-				onCloseFn();
-			}}
+			onClick={() => onChangeFn("water")}
 			type="button"
 		>
 			Water
@@ -37,13 +34,13 @@ vi.mock("~/board-authoring/ui/BoardItemPicker", () => ({
 
 import type { BoardGridCell } from "~/board-authoring/type/BoardGridCell";
 import { BoardGrid } from "~/board-authoring/ui/BoardGrid";
-import { TemplateSchema } from "~/board-template/schema/TemplateSchema";
+import { SpaceSchema } from "~/space/schema/SpaceSchema";
 import { boardSpaceProject } from "~test/project-authoring/support/BoardSpaceProject";
 
 Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
 
 const roots: Array<ReturnType<typeof createRoot>> = [];
-const largeTemplate = TemplateSchema.parse({
+const largeSpace = SpaceSchema.parse({
 	atmosphereUid: "atmosphere:default",
 	uid: "large-board",
 	title: "Large board",
@@ -60,7 +57,7 @@ afterEach(async () => {
 });
 
 describe("BoardGrid maximum board", () => {
-	it("picks and drops at the 64-cell edge while preserving other placements", async () => {
+	it("paints and moves at the 64-cell edge while preserving other placements", async () => {
 		const container = document.createElement("div");
 		document.body.append(container);
 		const root = createRoot(container);
@@ -77,18 +74,18 @@ describe("BoardGrid maximum board", () => {
 			root.render(
 				<BoardGrid
 					cells={cells}
-					height={largeTemplate.height}
+					height={largeSpace.height}
 					mode="edit"
 					onCellsChangeFn={(next) => {
-						cells = next;
+						cells = typeof next === "function" ? next(cells) : next;
 						renderFn();
 					}}
-					width={largeTemplate.width}
+					width={largeSpace.width}
 				/>,
 			);
 		await act(async () => renderFn());
-		const x = largeTemplate.width - 2;
-		const y = largeTemplate.height - 2;
+		const x = largeSpace.width - 2;
+		const y = largeSpace.height - 2;
 		const findCellFn = (cellX: number, cellY: number) => {
 			const cell = container.querySelector<HTMLButtonElement>(
 				`[data-board-grid-cell][data-x="${cellX}"][data-y="${cellY}"]`,
@@ -96,12 +93,26 @@ describe("BoardGrid maximum board", () => {
 			if (cell === null) throw new Error("Missing edge board cell.");
 			return cell;
 		};
-		await act(async () => findCellFn(x, y).click());
 		const choice = container.querySelector<HTMLButtonElement>(
 			'[data-ui="TestBoardItemChoice"]',
 		);
 		if (choice === null) throw new Error("Missing placement picker.");
 		await act(async () => choice.click());
+		const press = new MouseEvent("pointerdown", {
+			bubbles: true,
+			button: 0,
+			buttons: 1,
+		});
+		Object.defineProperty(press, "pointerId", {
+			value: 1,
+		});
+		await act(async () => findCellFn(x, y).dispatchEvent(press));
+
+		const moveTool = document.querySelector<HTMLButtonElement>(
+			'[data-action="select board tool move"]',
+		);
+		if (moveTool === null) throw new Error("Missing Move tool.");
+		await act(async () => moveTool.click());
 		expect(cells).toEqual([
 			original,
 			{
@@ -112,9 +123,10 @@ describe("BoardGrid maximum board", () => {
 		]);
 		const dispatchPointerFn = (element: EventTarget, type: string, clientX: number) => {
 			const event = new MouseEvent(type, {
-				altKey: true,
+				altKey: false,
 				bubbles: true,
 				button: 0,
+				buttons: type === "pointerup" || type === "pointercancel" ? 0 : 1,
 				cancelable: true,
 				clientX,
 				clientY: 0,

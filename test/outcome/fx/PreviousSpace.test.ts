@@ -1,3 +1,4 @@
+import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Effect, Result } from "effect";
 import { describe, expect, it } from "vitest";
 import { useGameFx } from "~test/support/useGameFx";
@@ -31,7 +32,10 @@ describe("Previous Space", () => {
 				const unchanged = yield* (yield* CommittedTransitionsFx).read;
 				yield* settleFx(
 					tableFn([
-						spaceFn(4),
+						spaceFn({
+							type: "space",
+							spaceUid: "room-4",
+						}),
 						spaceFn("previous"),
 						{
 							...itemOutcome,
@@ -53,8 +57,12 @@ describe("Previous Space", () => {
 		expect(result.before.runtime.previousSpace).toBeUndefined();
 		expect(result.unchanged).toBe(result.before);
 		expect(result.after).toMatchObject({
-			currentSpace: 4,
-			previousSpace: 0,
+			currentSpace: readSpaceInstanceIdFn({
+				spaceUid: "room-4",
+			}),
+			previousSpace: readSpaceInstanceIdFn({
+				spaceUid: "home",
+			}),
 		});
 		expect(result.after.items.map(({ item }) => item.uid)).toEqual([
 			"reward",
@@ -67,7 +75,10 @@ describe("Previous Space", () => {
 			Effect.gen(function* () {
 				yield* settleFx(
 					tableFn([
-						spaceFn(7),
+						spaceFn({
+							type: "space",
+							spaceUid: "room-7",
+						}),
 					]),
 				);
 				const b = yield* readRuntimeFx();
@@ -83,12 +94,20 @@ describe("Previous Space", () => {
 			),
 		);
 		expect(result.b).toMatchObject({
-			currentSpace: 7,
-			previousSpace: 0,
+			currentSpace: readSpaceInstanceIdFn({
+				spaceUid: "room-7",
+			}),
+			previousSpace: readSpaceInstanceIdFn({
+				spaceUid: "home",
+			}),
 		});
 		expect(result.a).toMatchObject({
-			currentSpace: 0,
-			previousSpace: 7,
+			currentSpace: readSpaceInstanceIdFn({
+				spaceUid: "home",
+			}),
+			previousSpace: readSpaceInstanceIdFn({
+				spaceUid: "room-7",
+			}),
 		});
 		const saved = StateSchema.parse(
 			JSON.parse(
@@ -115,12 +134,20 @@ describe("Previous Space", () => {
 			),
 		);
 		expect(loaded.before).toMatchObject({
-			currentSpace: 0,
-			previousSpace: 7,
+			currentSpace: readSpaceInstanceIdFn({
+				spaceUid: "home",
+			}),
+			previousSpace: readSpaceInstanceIdFn({
+				spaceUid: "room-7",
+			}),
 		});
 		expect(loaded.after).toMatchObject({
-			currentSpace: 7,
-			previousSpace: 0,
+			currentSpace: readSpaceInstanceIdFn({
+				spaceUid: "room-7",
+			}),
+			previousSpace: readSpaceInstanceIdFn({
+				spaceUid: "home",
+			}),
 		});
 	});
 
@@ -129,11 +156,17 @@ describe("Previous Space", () => {
 			Effect.gen(function* () {
 				yield* settleFx(
 					tableFn([
-						spaceFn(7),
+						spaceFn({
+							type: "space",
+							spaceUid: "room-7",
+						}),
 					]),
 				);
 				const mixed = tableFn([
-					spaceFn(9),
+					spaceFn({
+						type: "space",
+						spaceUid: "room-9",
+					}),
 					spaceFn("previous"),
 				]);
 				mixed[0]!.roll.push({
@@ -146,14 +179,20 @@ describe("Previous Space", () => {
 				const returned = yield* (yield* CommittedTransitionsFx).read;
 				yield* settleFx(
 					tableFn([
-						spaceFn(0),
+						spaceFn({
+							type: "space",
+							spaceUid: "home",
+						}),
 					]),
 				);
 				const same = yield* readRuntimeFx();
 				yield* settleFx(
 					tableFn([
 						spaceFn("previous"),
-						spaceFn(0),
+						spaceFn({
+							type: "space",
+							spaceUid: "home",
+						}),
 					]),
 				);
 				return {
@@ -168,23 +207,39 @@ describe("Previous Space", () => {
 			),
 		);
 		expect(result.returned.runtime).toMatchObject({
-			currentSpace: 0,
-			previousSpace: 7,
+			currentSpace: readSpaceInstanceIdFn({
+				spaceUid: "home",
+			}),
+			previousSpace: readSpaceInstanceIdFn({
+				spaceUid: "room-7",
+			}),
 		});
 		expect(result.returned.events).toEqual([
 			{
 				type: "current-space:changed",
-				previousSpace: 7,
-				currentSpace: 0,
+				previousSpace: readSpaceInstanceIdFn({
+					spaceUid: "room-7",
+				}),
+				currentSpace: readSpaceInstanceIdFn({
+					spaceUid: "home",
+				}),
 			},
 		]);
 		expect(result.same).toMatchObject({
-			currentSpace: 0,
-			previousSpace: 7,
+			currentSpace: readSpaceInstanceIdFn({
+				spaceUid: "home",
+			}),
+			previousSpace: readSpaceInstanceIdFn({
+				spaceUid: "room-7",
+			}),
 		});
 		expect(result.roundTrip.runtime).toMatchObject({
-			currentSpace: 0,
-			previousSpace: 7,
+			currentSpace: readSpaceInstanceIdFn({
+				spaceUid: "home",
+			}),
+			previousSpace: readSpaceInstanceIdFn({
+				spaceUid: "room-7",
+			}),
 		});
 		expect(result.roundTrip.events).toEqual([]);
 	});
@@ -204,12 +259,18 @@ describe("Previous Space", () => {
 				const started = yield* readRuntimeFx();
 				yield* settleFx(
 					tableFn([
-						spaceFn(2),
+						spaceFn({
+							type: "space",
+							spaceUid: "room-2",
+						}),
 					]),
 				);
 				yield* settleFx(
 					tableFn([
-						spaceFn(4),
+						spaceFn({
+							type: "space",
+							spaceUid: "room-4",
+						}),
 					]),
 				);
 				yield* runTickRuntimeByFx({
@@ -229,8 +290,12 @@ describe("Previous Space", () => {
 		expect(result.started.previousSpace).toBeUndefined();
 		expect(result.completed.jobs).toHaveLength(0);
 		expect(result.completed).toMatchObject({
-			currentSpace: 2,
-			previousSpace: 4,
+			currentSpace: readSpaceInstanceIdFn({
+				spaceUid: "room-2",
+			}),
+			previousSpace: readSpaceInstanceIdFn({
+				spaceUid: "room-4",
+			}),
 		});
 	});
 
@@ -240,7 +305,10 @@ describe("Previous Space", () => {
 				yield* spawnOwnerFx();
 				yield* settleFx(
 					tableFn([
-						spaceFn(7),
+						spaceFn({
+							type: "space",
+							spaceUid: "room-7",
+						}),
 					]),
 				);
 				const before = yield* (yield* CommittedTransitionsFx).read;
@@ -267,8 +335,12 @@ describe("Previous Space", () => {
 		expect(Result.isFailure(result.rejected)).toBe(true);
 		expect(result.after).toBe(result.before);
 		expect(result.after.runtime).toMatchObject({
-			currentSpace: 7,
-			previousSpace: 0,
+			currentSpace: readSpaceInstanceIdFn({
+				spaceUid: "room-7",
+			}),
+			previousSpace: readSpaceInstanceIdFn({
+				spaceUid: "home",
+			}),
 		});
 	});
 });

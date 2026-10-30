@@ -17,7 +17,8 @@ export namespace OutcomeProjection {
 	export interface Item {
 		readonly type: "item";
 		readonly itemUid: IdSchema.Type;
-		readonly space?: number;
+		readonly spaceUid?: string;
+		readonly spaceTitle?: string;
 		readonly position?: Readonly<PositionSchema.Type>;
 		readonly title: string;
 		readonly quantity: Readonly<QuantitySchema.Type>;
@@ -32,15 +33,15 @@ export namespace OutcomeProjection {
 	export interface Space {
 		readonly type: "space";
 		readonly space: SpaceDestinationSchema.Type;
-		readonly templateTitle?: string;
+		readonly spaceTitle?: string;
 		readonly activeRuleHints: readonly string[];
 		readonly rules?: readonly OutcomeRuleSchema.Type[];
 	}
 
-	export interface Template {
-		readonly type: "template";
-		readonly templateUid: string;
-		readonly space?: number;
+	export interface SpaceReset {
+		readonly type: "space-reset";
+		readonly spaceUid: string;
+		readonly targetSpaceUid?: string;
 		readonly title?: string;
 		readonly activeRuleHints: readonly string[];
 		readonly rules?: readonly OutcomeRuleSchema.Type[];
@@ -57,12 +58,12 @@ export namespace OutcomeProjection {
 	export type Roll<Item> =
 		| {
 				readonly kind: "guaranteed";
-				readonly outcome: readonly (Item | Move | Space | Template | Playlist)[];
+				readonly outcome: readonly (Item | Move | Space | SpaceReset | Playlist)[];
 		  }
 		| {
 				readonly kind: "chance";
 				readonly chance: number;
-				readonly outcome: readonly (Item | Move | Space | Template | Playlist)[];
+				readonly outcome: readonly (Item | Move | Space | SpaceReset | Playlist)[];
 		  };
 
 	export interface Set<Item> {

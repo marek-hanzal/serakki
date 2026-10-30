@@ -1,3 +1,4 @@
+import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Effect } from "effect";
 import { expect, it } from "vitest";
 import { useGameFx } from "~test/support/useGameFx";
@@ -63,10 +64,19 @@ it("room destruction during first material admission discards later allocations 
 		}),
 	];
 	const state = inventoryStateFn([]);
-	state.currentSpace = 20_000;
-	state.previousSpace = 0;
-	state.templateUidBySpace = {
-		20_000: "room",
+	state.currentSpace = readSpaceInstanceIdFn({
+		spaceUid: "room",
+		ownerItemId: "container",
+	});
+	state.previousSpace = readSpaceInstanceIdFn({
+		spaceUid: "home",
+	});
+	state.spaceUidByInstance = {
+		...state.spaceUidByInstance,
+		[readSpaceInstanceIdFn({
+			spaceUid: "room",
+			ownerItemId: "container",
+		})]: "room",
 	};
 	state.items = [
 		{
@@ -74,7 +84,10 @@ it("room destruction during first material admission discards later allocations 
 			itemUid: "token",
 			location: {
 				scope: "board",
-				space: 20_000,
+				space: readSpaceInstanceIdFn({
+					spaceUid: "room",
+					ownerItemId: "container",
+				}),
 				position: {
 					x: 0,
 					y: 0,
@@ -105,7 +118,10 @@ it("room destruction during first material admission discards later allocations 
 			id: "container",
 			itemUid: "warehouse",
 			inventories: {
-				room: 20_000,
+				room: readSpaceInstanceIdFn({
+					spaceUid: "room",
+					ownerItemId: "container",
+				}),
 			},
 			location: {
 				scope: "input",
@@ -141,8 +157,21 @@ it("room destruction during first material admission discards later allocations 
 	expect(result.settled.items).toEqual([]);
 	expect(result.settled.jobs).toEqual([]);
 	expect(result.settled.jobQueue).toEqual([]);
-	expect(result.settled.templateUidBySpace).toEqual({});
-	expect(result.settled.currentSpace).toBe(0);
-	expect(result.settled.previousSpace).not.toBe(20_000);
+	expect(result.settled.spaceUidByInstance).toEqual({
+		[readSpaceInstanceIdFn({
+			spaceUid: "home",
+		})]: "home",
+	});
+	expect(result.settled.currentSpace).toBe(
+		readSpaceInstanceIdFn({
+			spaceUid: "home",
+		}),
+	);
+	expect(result.settled.previousSpace).not.toBe(
+		readSpaceInstanceIdFn({
+			spaceUid: "room",
+			ownerItemId: "container",
+		}),
+	);
 	expect(result.later.items).toEqual([]);
 });

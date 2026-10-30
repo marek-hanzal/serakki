@@ -61,7 +61,7 @@ export const fromStateFx = Effect.fn("fromStateFx")(function* ({ state }: FromSt
 				: {
 						previousSpace: state.previousSpace,
 					}),
-			templateUidBySpace: state.templateUidBySpace,
+			spaceUidByInstance: state.spaceUidByInstance,
 			items,
 			jobs: state.jobs,
 			jobQueue: state.jobQueue,

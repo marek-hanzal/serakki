@@ -1,3 +1,4 @@
+import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { EventEmitter } from "node:events";
 import { Effect } from "effect";
 import { TestClock } from "effect/testing";
@@ -92,7 +93,9 @@ it.effect(
 						itemUid: "forge",
 						location: {
 							scope: "board",
-							space: 0,
+							space: readSpaceInstanceIdFn({
+								spaceUid: "home",
+							}),
 							position: {
 								x: 0,
 								y: 0,

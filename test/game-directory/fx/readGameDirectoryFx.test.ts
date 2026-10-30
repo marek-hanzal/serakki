@@ -34,7 +34,7 @@ const config = GameConfigSchema.parse({
 	resources: {
 		hero: "hero",
 	},
-	templates: [
+	spaces: [
 		{
 			atmosphereUid: "atmosphere:default",
 			uid: "initial",
@@ -46,19 +46,16 @@ const config = GameConfigSchema.parse({
 	],
 	start: {
 		time: 720,
-		currentSpace: 0,
-		spaces: [
-			{
-				space: 0,
-				templateUid: "initial",
-			},
+		currentSpaceUid: "initial",
+		initialSpaceUids: [
+			"initial",
 		],
 	},
 	items: {},
 });
 
 describe("compiled game admission", () => {
-	it.effect("admits 64-cell axes and rejects oversized fallback and Template boards", () =>
+	it.effect("admits 64-cell axes and rejects oversized fallback and Space boards", () =>
 		Effect.gen(function* () {
 			const fs = yield* FileSystem.FileSystem;
 			const path = yield* Path.Path;
@@ -69,7 +66,7 @@ describe("compiled game admission", () => {
 				input: root,
 			});
 			expect(loaded.config.meta.board).toEqual(config.meta.board);
-			expect(loaded.config.templates).toEqual(config.templates);
+			expect(loaded.config.spaces).toEqual(config.spaces);
 			const packPath = path.join(root, "pack.json");
 			const source = yield* fs.readFileString(packPath);
 			for (const dimension of [
@@ -82,7 +79,7 @@ describe("compiled game admission", () => {
 				]) {
 					const pack = JSON.parse(source);
 					const board =
-						target === "fallback" ? pack.config.meta.board : pack.config.templates[0];
+						target === "fallback" ? pack.config.meta.board : pack.config.spaces[0];
 					board.width = dimension;
 					board.height = dimension;
 					yield* fs.writeFileString(packPath, JSON.stringify(pack));
@@ -102,7 +99,7 @@ describe("compiled game admission", () => {
 									maximum: 64,
 									path: [
 										"config",
-										target === "fallback" ? "meta" : "templates",
+										target === "fallback" ? "meta" : "spaces",
 										target === "fallback" ? "board" : 0,
 										"width",
 									],

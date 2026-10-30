@@ -14,7 +14,7 @@ export const spawnBlueprintFx = Effect.fn("spawnBlueprintFx")(function* ({
 }: {
 	id: string;
 	itemUid: "blueprint:outcome" | "blueprint:plain" | "blueprint:reserve";
-	space: number;
+	space: string;
 	x: number;
 	y: number;
 }) {

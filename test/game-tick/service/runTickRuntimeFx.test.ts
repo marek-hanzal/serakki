@@ -1,3 +1,5 @@
+import { startFx } from "~/game-start/fx/startFx";
+import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Deferred, Effect, Fiber } from "effect";
 import { describe, expect, it } from "vitest";
 
@@ -46,7 +48,9 @@ const refillBufferedWaterFx = Effect.fn("refillBufferedWaterFx")(function* () {
 			itemUid: "water",
 			location: {
 				scope: "board",
-				space: 0,
+				space: readSpaceInstanceIdFn({
+					spaceUid: "home",
+				}),
 				position: {
 					x: 3,
 					y: 0,
@@ -156,6 +160,7 @@ describe("TickFx elapsed budget", () => {
 	it("publishes world time in an idle Runtime and keeps advancing after an external command", () => {
 		const result = Effect.runSync(
 			Effect.gen(function* () {
+				yield* startFx();
 				const beforeIdle = yield* (yield* CommittedTransitionsFx).read;
 				yield* runTickRuntimeByFx({
 					elapsedMs: 200,
@@ -188,7 +193,7 @@ describe("TickFx elapsed budget", () => {
 
 		expect(result.afterIdle.runtime.time).toBe(result.beforeIdle.runtime.time + 0.825);
 		expect(result.afterIdle.runtime.items).toBe(result.beforeIdle.runtime.items);
-		expect(result.afterIdle.sequence).toBe(2);
+		expect(result.afterIdle.sequence).toBe(result.beforeIdle.sequence + 2);
 		expect(result.afterRearmedTick.sequence).toBe(result.afterCommand.sequence + 1);
 		expect(result.afterRearmedTick.runtime.jobs[0]?.remainingMs).toBe(800);
 	});
@@ -313,7 +318,9 @@ describe("runTickRuntimeByFx", () => {
 					itemUid: "permit",
 					location: {
 						scope: "board",
-						space: 0,
+						space: readSpaceInstanceIdFn({
+							spaceUid: "home",
+						}),
 						position: {
 							x: 4,
 							y: 0,
@@ -335,7 +342,9 @@ describe("runTickRuntimeByFx", () => {
 					itemUid: "permit",
 					location: {
 						scope: "board",
-						space: 0,
+						space: readSpaceInstanceIdFn({
+							spaceUid: "home",
+						}),
 						position: {
 							x: 4,
 							y: 0,

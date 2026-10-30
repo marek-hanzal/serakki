@@ -5,7 +5,7 @@ import { IdSchema } from "~/game-value/schema/IdSchema";
 import { NonNegativeIntegerSchema } from "~/game-value/schema/NonNegativeIntegerSchema";
 import { StudioBoardModeSchema } from "~/studio-board/schema/StudioBoardModeSchema";
 
-const SpaceSchema = z.number().int().nonnegative();
+const CoordinateSchema = z.number().int().nonnegative();
 const screenshotLimit = 4;
 
 export const BoardCommandSchema = z
@@ -40,11 +40,11 @@ export const BoardCommandSchema = z
 					z
 						.object({
 							id: IdSchema,
-							type: z.literal("apply_template"),
+							type: z.literal("reset_space"),
 							data: z
 								.object({
-									templateUid: IdSchema,
-									space: SpaceSchema,
+									spaceUid: IdSchema,
+									space: IdSchema,
 								})
 								.strict(),
 						})
@@ -56,9 +56,9 @@ export const BoardCommandSchema = z
 							data: z
 								.object({
 									itemUid: IdSchema,
-									space: SpaceSchema,
-									x: SpaceSchema,
-									y: SpaceSchema,
+									space: IdSchema,
+									x: CoordinateSchema,
+									y: CoordinateSchema,
 								})
 								.strict(),
 						})
@@ -150,9 +150,9 @@ export const BoardCommandSchema = z
 							data: z
 								.object({
 									itemId: IdSchema,
-									space: SpaceSchema,
-									x: SpaceSchema,
-									y: SpaceSchema,
+									space: IdSchema,
+									x: CoordinateSchema,
+									y: CoordinateSchema,
 								})
 								.strict(),
 						})
@@ -180,7 +180,7 @@ export const BoardCommandSchema = z
 							type: z.literal("board"),
 							data: z
 								.object({
-									space: SpaceSchema.optional(),
+									space: IdSchema.optional(),
 								})
 								.strict(),
 						})

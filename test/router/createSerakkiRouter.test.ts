@@ -91,7 +91,7 @@ describe("createSerakkiRouterFx", () => {
 			},
 		});
 		await router.load();
-		expect(router.state.location.pathname).toBe("/studio-demo/studio/project/items/list");
+		expect(router.state.location.pathname).toBe("/studio-demo/studio/project");
 		await router.navigate({
 			to: "/studio-demo/studio/$projectId/images",
 			params: {

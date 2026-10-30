@@ -1,3 +1,4 @@
+import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { createTestMaterial } from "~test/artwork-material/support/createTestMaterial";
 import { Effect, Result } from "effect";
 import { describe, expect, it } from "vitest";
@@ -71,8 +72,10 @@ const config = GameConfigSchema.parse({
 	},
 	start: {
 		time: 720,
-		currentSpace: 0,
-		spaces: [],
+		currentSpaceUid: "home",
+		initialSpaceUids: [
+			"home",
+		],
 	},
 	items: {
 		[workerItemId]: {
@@ -150,6 +153,16 @@ const config = GameConfigSchema.parse({
 			...baseItem(fuelItemId),
 		},
 	},
+	spaces: [
+		{
+			uid: "home",
+			title: "home",
+			width: 5,
+			height: 2,
+			atmosphereUid: "atmosphere:default",
+			board: [],
+		},
+	],
 });
 
 const item = (id: string, itemUid: string, x: number) => ({
@@ -157,7 +170,9 @@ const item = (id: string, itemUid: string, x: number) => ({
 	itemUid,
 	location: {
 		scope: "board" as const,
-		space: 0,
+		space: readSpaceInstanceIdFn({
+			spaceUid: "home",
+		}),
 		position: {
 			x,
 			y: 0,
@@ -181,8 +196,14 @@ const state = ({
 			speedUpGameplay: false,
 		},
 		time: 720,
-		currentSpace: 0,
-		templateUidBySpace: {},
+		currentSpace: readSpaceInstanceIdFn({
+			spaceUid: "home",
+		}),
+		spaceUidByInstance: {
+			[readSpaceInstanceIdFn({
+				spaceUid: "home",
+			})]: "home",
+		},
 		items: [
 			item(workerOwnerItemId, workerItemId, 0),
 			item(upgradeOwnerItemId, upgradeItemId, 3),

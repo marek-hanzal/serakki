@@ -1,3 +1,4 @@
+import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import type { ArtworkMaterial } from "~/artwork-material/type/ArtworkMaterial";
 import { createTestArtworkMaterial } from "~test/tile-rendering/support/createTestArtworkMaterial";
 import type { MediaUrl } from "~/resource-delivery/type/MediaUrl";
@@ -14,14 +15,9 @@ import type { PixiScenePalette } from "~/tile-rendering/type/PixiScenePalette";
 export const palette: PixiScenePalette = {
 	accent: 0xff00ff,
 	danger: 0,
-	foreground: 0,
-	gridA: 0,
-	gridB: 0,
 	line: 0,
 	overlay: 0,
 	overlayForeground: 0xffffff,
-	success: 0,
-	surface: 0,
 };
 export const createItemFn = (artworkScale: number): TileActorItem => ({
 	artworkScale,
@@ -30,7 +26,9 @@ export const createItemFn = (artworkScale: number): TileActorItem => ({
 
 	location: {
 		scope: "board",
-		space: 0,
+		space: readSpaceInstanceIdFn({
+			spaceUid: "home",
+		}),
 		position: {
 			x: 0,
 			y: 0,

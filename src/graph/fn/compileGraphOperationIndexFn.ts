@@ -62,14 +62,14 @@ const participantsFn = (facts: GraphFacts): readonly GraphOperationParticipant[]
 				"merge-item-outcome",
 				"depletion-item-outcome",
 				"space-outcome",
-				"template-outcome",
+				"space-reset-outcome",
 				"merge-space",
 				() => ({
 					nodeId: edge.to,
 					role: "output" as const,
 				}),
 			)
-			.with("rule-reference", "playlist-outcome", () => ({
+			.with("rule-reference", "playlist-outcome", "space-reset-target", "item-space", () => ({
 				nodeId: edge.to,
 				role: "reference" as const,
 			}))
@@ -77,10 +77,9 @@ const participantsFn = (facts: GraphFacts): readonly GraphOperationParticipant[]
 				"merge-target",
 				"merge-source-spend",
 				"merge-target-spend",
-				"inventory-template",
-				"template-item",
-				"template-atmosphere",
-				"start-template",
+				"inventory-space",
+				"space-item",
+				"space-atmosphere",
 				"start-space",
 				() => undefined,
 			)
@@ -126,7 +125,7 @@ export const compileGraphOperationIndexFn = (facts: GraphFacts): GraphOperationI
 				"merge-item-outcome",
 				"depletion-item-outcome",
 				"space-outcome",
-				"template-outcome",
+				"space-reset-outcome",
 				() => true,
 			)
 			.otherwise(() => false);

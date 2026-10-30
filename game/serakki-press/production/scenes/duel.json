@@ -1,6 +1,4 @@
 {
-	"template": "press-bouquet-duel",
-	"space": 0,
 	"durationMs": 4300,
 	"camera": [
 		{
@@ -76,5 +74,6 @@
 			"atMs": 1200,
 			"down": false
 		}
-	]
+	],
+	"spaceUid": "press-bouquet-duel"
 }

@@ -49,7 +49,7 @@ export const startTestConfig = GameConfigSchema.parse({
 			height: 2,
 		},
 	},
-	templates: [
+	spaces: [
 		{
 			atmosphereUid: "atmosphere:default",
 			uid: "start",
@@ -64,15 +64,36 @@ export const startTestConfig = GameConfigSchema.parse({
 				},
 			],
 		},
+		{
+			uid: "remote",
+			title: "remote",
+			width: 3,
+			height: 2,
+			atmosphereUid: "atmosphere:default",
+			board: [],
+		},
+		{
+			uid: "logs",
+			title: "logs",
+			width: 3,
+			height: 2,
+			atmosphereUid: "atmosphere:default",
+			board: [],
+		},
+		{
+			uid: "room-2",
+			title: "room-2",
+			width: 3,
+			height: 2,
+			atmosphereUid: "atmosphere:default",
+			board: [],
+		},
 	],
 	start: {
 		time: 720,
-		currentSpace: 0,
-		spaces: [
-			{
-				space: 0,
-				templateUid: "start",
-			},
+		currentSpaceUid: "start",
+		initialSpaceUids: [
+			"start",
 		],
 	},
 	items: {

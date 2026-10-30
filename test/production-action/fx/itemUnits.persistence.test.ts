@@ -1,3 +1,4 @@
+import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { describe } from "vitest";
 import {
 	Effect,
@@ -61,8 +62,14 @@ describe("item units / persistence", () => {
 				speedUpGameplay: false,
 			},
 			time: 720,
-			currentSpace: 0,
-			templateUidBySpace: {},
+			currentSpace: readSpaceInstanceIdFn({
+				spaceUid: "home",
+			}),
+			spaceUidByInstance: {
+				[readSpaceInstanceIdFn({
+					spaceUid: "home",
+				})]: "home",
+			},
 			items: [
 				{
 					id: "runtime:missing-config",

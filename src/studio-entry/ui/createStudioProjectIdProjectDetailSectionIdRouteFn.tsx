@@ -11,12 +11,10 @@ export const createStudioProjectIdProjectDetailSectionIdRouteFn = (
 		validateSearch: (
 			search,
 		): {
-			readonly space?: number;
+			readonly space?: string;
 		} => ({
 			space:
-				typeof search.space === "number" &&
-				Number.isSafeInteger(search.space) &&
-				search.space >= 0
+				typeof search.space === "string" && search.space.length > 0
 					? search.space
 					: undefined,
 		}),

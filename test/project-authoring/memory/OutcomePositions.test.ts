@@ -31,7 +31,7 @@ it("guards both memory write paths and dimension edits without blocking unrelate
 											min: 1,
 											max: 1,
 										},
-										space: 0,
+										spaceUid: "initial",
 										position: {
 											x: 1,
 											y: 1,
@@ -70,9 +70,9 @@ it("guards both memory write paths and dimension edits without blocking unrelate
 					},
 					unfinished,
 				},
-				templates: [
+				spaces: [
 					{
-						...studioTestPayload.config.templates![0]!,
+						...studioTestPayload.config.spaces![0]!,
 						width: 1,
 						height: 1,
 					},
@@ -118,7 +118,7 @@ it("guards both memory write paths and dimension edits without blocking unrelate
 			expectedRevision: unrelated.revision,
 			config: {
 				...serializeGameConfigFn(unrelated.config),
-				templates: studioTestPayload.config.templates,
+				spaces: studioTestPayload.config.spaces,
 				items: {
 					water: positioned,
 					unfinished,
@@ -133,7 +133,7 @@ it("guards both memory write paths and dimension edits without blocking unrelate
 				expectedRevision: admitted.revision,
 				config: {
 					...serializeGameConfigFn(admitted.config),
-					templates: project.config.templates,
+					spaces: project.config.spaces,
 				},
 			}),
 		),

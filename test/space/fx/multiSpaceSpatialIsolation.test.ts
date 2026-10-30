@@ -1,3 +1,4 @@
+import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Effect, Result } from "effect";
 import { describe, expect, it } from "vitest";
 
@@ -26,22 +27,42 @@ describe("multi-space spatial isolation", () => {
 				const movable = yield* spawnItemFx({
 					id: "runtime:movable",
 					itemUid: "log",
-					location: boardLocation(0, 0),
+					location: boardLocation(
+						readSpaceInstanceIdFn({
+							spaceUid: "home",
+						}),
+						0,
+					),
 				});
 				const remote = yield* spawnItemFx({
 					id: "runtime:remote",
 					itemUid: "blocker",
-					location: boardLocation(1, 1),
+					location: boardLocation(
+						readSpaceInstanceIdFn({
+							spaceUid: "remote",
+						}),
+						1,
+					),
 				});
 				const source = yield* spawnItemFx({
 					id: "runtime:merge-source",
 					itemUid: "mergeSource",
-					location: boardLocation(0, 2),
+					location: boardLocation(
+						readSpaceInstanceIdFn({
+							spaceUid: "home",
+						}),
+						2,
+					),
 				});
 				const target = yield* spawnItemFx({
 					id: "runtime:merge-target",
 					itemUid: "mergeTarget",
-					location: boardLocation(1, 2),
+					location: boardLocation(
+						readSpaceInstanceIdFn({
+							spaceUid: "remote",
+						}),
+						2,
+					),
 				});
 
 				const before = yield* readRuntimeFx();

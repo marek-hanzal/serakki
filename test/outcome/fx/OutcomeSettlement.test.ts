@@ -1,3 +1,5 @@
+import { resolveSpaceInstanceFx } from "~/space/fx/resolveSpaceInstanceFx";
+import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import {
 	origin,
 	itemOutcome,
@@ -26,12 +28,18 @@ describe("Outcome settlement", () => {
 				playlistUid: "ambient",
 				rules: [],
 			},
-			spaceFn(1),
+			spaceFn({
+				type: "space",
+				spaceUid: "remote",
+			}),
 			{
 				...itemOutcome,
 				rules: [],
 			},
-			spaceFn(2),
+			spaceFn({
+				type: "space",
+				spaceUid: "room-2",
+			}),
 			{
 				type: "playlist",
 				playlistUid: "night",
@@ -88,7 +96,10 @@ describe("Outcome settlement", () => {
 					},
 					{
 						type: "space",
-						space: 1,
+						space: readSpaceInstanceIdFn({
+							spaceUid: "remote",
+						}),
+						spaceUid: "remote",
 					},
 					{
 						type: "item",
@@ -98,7 +109,10 @@ describe("Outcome settlement", () => {
 					},
 					{
 						type: "space",
-						space: 2,
+						space: readSpaceInstanceIdFn({
+							spaceUid: "room-2",
+						}),
+						spaceUid: "room-2",
 					},
 					{
 						type: "playlist",
@@ -107,22 +121,36 @@ describe("Outcome settlement", () => {
 				],
 			},
 		]);
-		expect(result.transition.runtime.currentSpace).toBe(2);
+		expect(result.transition.runtime.currentSpace).toBe(
+			readSpaceInstanceIdFn({
+				spaceUid: "room-2",
+			}),
+		);
 		expect(result.transition.runtime.currentPlaylistUid).toBe("night");
 		expect(result.repeated).toBe(result.transition);
 		expect(result.global).not.toHaveProperty("currentPlaylistUid");
-		expect(result.transition.runtime.previousSpace).toBe(0);
+		expect(result.transition.runtime.previousSpace).toBe(
+			readSpaceInstanceIdFn({
+				spaceUid: "home",
+			}),
+		);
 		expect(
 			result.transition.runtime.items.find((item) => item.item.uid === "reward")?.location,
 		).toMatchObject({
 			scope: "board",
-			space: 0,
+			space: readSpaceInstanceIdFn({
+				spaceUid: "home",
+			}),
 		});
 		expect(result.transition.events).toEqual([
 			{
 				type: "current-space:changed",
-				previousSpace: 0,
-				currentSpace: 2,
+				previousSpace: readSpaceInstanceIdFn({
+					spaceUid: "home",
+				}),
+				currentSpace: readSpaceInstanceIdFn({
+					spaceUid: "room-2",
+				}),
 			},
 		]);
 	});
@@ -134,12 +162,18 @@ describe("Outcome settlement", () => {
 				playlistUid: "ambient",
 				rules: [],
 			},
-			spaceFn(1),
+			spaceFn({
+				type: "space",
+				spaceUid: "remote",
+			}),
 			{
 				...itemOutcome,
 				rules: [],
 			},
-			spaceFn(2),
+			spaceFn({
+				type: "space",
+				spaceUid: "room-2",
+			}),
 		]);
 		const result = Effect.runSync(
 			Effect.gen(function* () {
@@ -171,7 +205,10 @@ describe("Outcome settlement", () => {
 				playlistUid: "ambient",
 				rules: [],
 			},
-			spaceFn(2),
+			spaceFn({
+				type: "space",
+				spaceUid: "room-2",
+			}),
 		]);
 		const result = Effect.runSync(
 			Effect.gen(function* () {
@@ -181,13 +218,20 @@ describe("Outcome settlement", () => {
 				});
 				const queued = yield* readRuntimeFx();
 				yield* modifyRuntimeFx((runtime) =>
-					Effect.succeed([
-						undefined,
-						{
-							...runtime,
-							currentSpace: 1,
-						},
-					] as const),
+					Effect.gen(function* () {
+						const admitted = yield* resolveSpaceInstanceFx({
+							spaceUid: "remote",
+							runtime,
+						});
+						if (admitted === undefined) throw new Error("Expected global room");
+						return [
+							undefined,
+							{
+								...admitted.runtime,
+								currentSpace: admitted.space,
+							},
+						] as const;
+					}),
 				);
 				yield* runTickRuntimeByFx({
 					elapsedMs: 100,
@@ -203,11 +247,19 @@ describe("Outcome settlement", () => {
 				}),
 			),
 		);
-		expect(result.queued.currentSpace).toBe(0);
+		expect(result.queued.currentSpace).toBe(
+			readSpaceInstanceIdFn({
+				spaceUid: "home",
+			}),
+		);
 		expect(result.queued.currentPlaylistUid).toBeUndefined();
 		expect(result.queued.jobQueue).toHaveLength(1);
 		expect(result.queued.jobs).toHaveLength(0);
-		expect(result.after.currentSpace).toBe(2);
+		expect(result.after.currentSpace).toBe(
+			readSpaceInstanceIdFn({
+				spaceUid: "room-2",
+			}),
+		);
 		expect(result.after.currentPlaylistUid).toBe("ambient");
 		expect(result.after.jobQueue).toHaveLength(0);
 		expect(result.after.jobs).toHaveLength(0);
@@ -216,15 +268,22 @@ describe("Outcome settlement", () => {
 		).toEqual([
 			{
 				type: "current-space:changed",
-				previousSpace: 1,
-				currentSpace: 2,
+				previousSpace: readSpaceInstanceIdFn({
+					spaceUid: "remote",
+				}),
+				currentSpace: readSpaceInstanceIdFn({
+					spaceUid: "room-2",
+				}),
 			},
 		]);
 	});
 
 	it("Space-only expiry still reports disappearance and uses the captured removed-owner origin", () => {
 		const outcome = tableFn([
-			spaceFn(2),
+			spaceFn({
+				type: "space",
+				spaceUid: "room-2",
+			}),
 		]);
 		const result = Effect.runSync(
 			Effect.gen(function* () {
@@ -254,7 +313,11 @@ describe("Outcome settlement", () => {
 			),
 		);
 		expect(result.runtime.items).toHaveLength(0);
-		expect(result.runtime.currentSpace).toBe(2);
+		expect(result.runtime.currentSpace).toBe(
+			readSpaceInstanceIdFn({
+				spaceUid: "room-2",
+			}),
+		);
 		expect(result.events).toContainEqual({
 			type: "item:disappeared",
 			space: origin.space,
@@ -271,17 +334,24 @@ describe("Outcome settlement", () => {
 				rules: [],
 			},
 			{
-				type: "template",
-				templateUid: "empty",
+				type: "space-reset",
+				spaceUid: "empty",
 				rules: [],
 			},
 		]);
 		const config = {
 			...configFn(outcome),
-			templates: [
+			spaces: [
+				...configFn(outcome).spaces.filter(
+					(space) =>
+						![
+							"empty",
+						].includes(space.uid),
+				),
 				{
 					atmosphereUid: "atmosphere:default",
 					uid: "empty",
+					mask: [],
 					title: "Empty",
 					width: 3,
 					height: 1,
@@ -317,7 +387,7 @@ describe("Outcome settlement", () => {
 			),
 		);
 		expect(result.runtime.items).toHaveLength(0);
-		expect(result.events.map((event) => event.type)).toContain("board:template-applied");
+		expect(result.events.map((event) => event.type)).toContain("space:reset");
 		expect(result.events.map((event) => event.type)).toContain("item:disappeared");
 		expect(result.events.map((event) => event.type)).not.toContain("item:spawned");
 		expect(
@@ -329,11 +399,20 @@ describe("Outcome settlement", () => {
 
 	it("does not publish a round-trip Space event or apply rejected Space outcomes", () => {
 		const outcome = tableFn([
-			spaceFn(2),
-			spaceFn(0),
+			spaceFn({
+				type: "space",
+				spaceUid: "room-2",
+			}),
+			spaceFn({
+				type: "space",
+				spaceUid: "home",
+			}),
 			{
 				type: "space",
-				space: 3,
+				space: {
+					type: "space",
+					spaceUid: "room-3",
+				},
 				rules: [
 					{
 						type: "enable",
@@ -364,7 +443,11 @@ describe("Outcome settlement", () => {
 				}),
 			),
 		);
-		expect(result.runtime.currentSpace).toBe(0);
+		expect(result.runtime.currentSpace).toBe(
+			readSpaceInstanceIdFn({
+				spaceUid: "home",
+			}),
+		);
 		expect(result.runtime.previousSpace).toBeUndefined();
 		expect(result.events.filter((event) => event.type === "current-space:changed")).toEqual([]);
 	});

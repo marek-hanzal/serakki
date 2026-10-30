@@ -1,3 +1,4 @@
+import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import {
 	inputRuntimeTestConfig,
 	sourceLocation,
@@ -37,7 +38,9 @@ export const outboundFn = (id: string, x: number, remainingDurationMs = 100) =>
 export const returningFn = (index: number, remainingDurationMs = 10000) => {
 	const origin = {
 		scope: "board" as const,
-		space: Math.floor(index / 150),
+		space: readSpaceInstanceIdFn({
+			spaceUid: `batch-${Math.floor(index / 150)}`,
+		}),
 		position: {
 			x: index % 15,
 			y: Math.floor((index % 150) / 15),
@@ -65,8 +68,14 @@ export const runtimeFn = (items: RuntimeItemSchema.Type[]): RuntimeSchema.Type =
 		speedUpGameplay: false,
 	},
 	time: 720,
-	currentSpace: 0,
-	templateUidBySpace: {},
+	currentSpace: readSpaceInstanceIdFn({
+		spaceUid: "home",
+	}),
+	spaceUidByInstance: {
+		[readSpaceInstanceIdFn({
+			spaceUid: "home",
+		})]: "home",
+	},
 	defaultLineByOwnerItemId: {},
 	items,
 	jobs: [],

@@ -14,11 +14,11 @@ import { readPlaygroundConfigFn } from "~/site-playground/fn/readPlaygroundConfi
 /** Manifest admission precedes canonical session acquisition; the caller owns that session scope. */
 export const createDemoGameFx = Effect.fn("createDemoGameFx")(
 	({
-		templateUid,
+		spaceUid,
 		onFailureFn,
 		simpleMode = false,
 	}: {
-		readonly templateUid: string;
+		readonly spaceUid: string;
 		readonly onFailureFn: () => void;
 		readonly simpleMode?: boolean;
 	}) =>
@@ -42,9 +42,7 @@ export const createDemoGameFx = Effect.fn("createDemoGameFx")(
 			};
 			const scope = yield* Scope.make();
 			const acquireFx = Effect.gen(function* () {
-				const config = prepareGameConfigFn(
-					readPlaygroundConfigFn(pack.config, templateUid),
-				);
+				const config = prepareGameConfigFn(readPlaygroundConfigFn(pack.config, spaceUid));
 				const session = yield* Effect.acquireRelease(
 					createGameSessionFx({
 						config,

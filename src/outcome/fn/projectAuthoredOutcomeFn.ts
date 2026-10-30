@@ -1,6 +1,6 @@
 import { match } from "ts-pattern";
 
-import type { TemplateSchema } from "~/board-template/schema/TemplateSchema";
+import type { SpaceSchema } from "~/space/schema/SpaceSchema";
 import type { MusicSchema } from "~/game-config/schema/MusicSchema";
 import type { OutcomeTableSchema } from "~/outcome/schema/OutcomeTableSchema";
 import type { OutcomeSchema } from "~/outcome/schema/OutcomeSchema";
@@ -16,20 +16,20 @@ type ItemTitles = ReadonlyMap<
 const projectOutcomeFn = (
 	outcome: OutcomeSchema.Type,
 	items: ItemTitles,
-	templates: readonly TemplateSchema.Type[] = [],
+	spaces: readonly SpaceSchema.Type[] = [],
 	playlists?: MusicSchema.Type["playlists"],
 ):
 	| OutcomeProjection.AuthoredItem
 	| OutcomeProjection.Move
 	| OutcomeProjection.Space
-	| OutcomeProjection.Template
+	| OutcomeProjection.SpaceReset
 	| OutcomeProjection.Playlist =>
 	match(outcome)
 		.returnType<
 			| OutcomeProjection.AuthoredItem
 			| OutcomeProjection.Move
 			| OutcomeProjection.Space
-			| OutcomeProjection.Template
+			| OutcomeProjection.SpaceReset
 			| OutcomeProjection.Playlist
 		>()
 		.with(
@@ -60,17 +60,17 @@ const projectOutcomeFn = (
 		)
 		.with(
 			{
-				type: "template",
+				type: "space-reset",
 			},
 			(outcome) => ({
-				type: "template",
-				templateUid: outcome.templateUid,
-				...(outcome.space === undefined
+				type: "space-reset",
+				spaceUid: outcome.spaceUid,
+				...(outcome.targetSpaceUid === undefined
 					? {}
 					: {
-							space: outcome.space,
+							targetSpaceUid: outcome.targetSpaceUid,
 						}),
-				title: templates.find((template) => template.uid === outcome.templateUid)?.title,
+				title: spaces.find((definition) => definition.uid === outcome.spaceUid)?.title,
 				rules: outcome.rules,
 				activeRuleHints: [],
 			}),
@@ -84,8 +84,8 @@ const projectOutcomeFn = (
 				space,
 				...(typeof space === "object"
 					? {
-							templateTitle: templates.find(
-								(template) => template.uid === space.templateUid,
+							spaceTitle: spaces.find(
+								(definition) => definition.uid === space.spaceUid,
 							)?.title,
 						}
 					: {}),
@@ -102,10 +102,11 @@ const projectOutcomeFn = (
 				activeRuleHints: [],
 				itemUid: outcome.itemUid,
 				placement: outcome.placement,
-				...(outcome.space === undefined
+				...(outcome.spaceUid === undefined
 					? {}
 					: {
-							space: outcome.space,
+							spaceUid: outcome.spaceUid,
+							spaceTitle: spaces.find(({ uid }) => uid === outcome.spaceUid)?.title,
 						}),
 				quantity: outcome.quantity,
 				...(outcome.position === undefined
@@ -123,7 +124,7 @@ const projectOutcomeFn = (
 export const projectAuthoredOutcomeFn = (
 	table: OutcomeTableSchema.Type | undefined,
 	items: ItemTitles,
-	templates: readonly TemplateSchema.Type[] = [],
+	spaces: readonly SpaceSchema.Type[] = [],
 	playlists?: MusicSchema.Type["playlists"],
 ): readonly OutcomeProjection.Set<OutcomeProjection.AuthoredItem>[] =>
 	table?.map((set) => ({
@@ -131,7 +132,7 @@ export const projectAuthoredOutcomeFn = (
 		rules: set.rules,
 		roll: set.roll.map((roll): OutcomeProjection.Roll<OutcomeProjection.AuthoredItem> => {
 			const outcome = roll.outcome.map((outcome) =>
-				projectOutcomeFn(outcome, items, templates, playlists),
+				projectOutcomeFn(outcome, items, spaces, playlists),
 			);
 			return match(roll)
 				.returnType<OutcomeProjection.Roll<OutcomeProjection.AuthoredItem>>()

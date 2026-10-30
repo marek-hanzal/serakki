@@ -1,9 +1,9 @@
+import { isSpaceCellFn } from "~/space/fn/isSpaceCellFn";
 import type { GameConfig } from "~/game-config/type/GameConfig";
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
-import { readBoardSizeFn } from "~/game-runtime/fn/readBoardSizeFn";
+import { readBoardGeometryFn } from "~/game-runtime/fn/readBoardGeometryFn";
 import { readGridLocationClaimsFn } from "~/item-location/fn/readGridLocationClaimsFn";
-import { readPhysicalRootOriginFn } from "~/item-location/fn/readPhysicalRootOriginFn";
-import { readAuthoredSpaceIdsFn } from "~/space/fn/readAuthoredSpaceIdsFn";
+import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 
 const symbolFn = (index: number) => {
 	let symbol = "";
@@ -20,30 +20,26 @@ export const readBoardSnapshotTextFn = ({
 }: {
 	readonly config: GameConfig;
 	readonly runtime: RuntimeSchema.Type;
-	readonly space: number;
+	readonly space: string;
 }) => {
 	const claims = readGridLocationClaimsFn({
 		runtime,
 	}).filter((claim) => claim.location.space === space);
-	const active =
-		space === runtime.currentSpace ||
-		space === runtime.previousSpace ||
-		Object.hasOwn(runtime.templateUidBySpace, space) ||
-		claims.length > 0 ||
-		runtime.items.some(
-			(item) =>
-				readPhysicalRootOriginFn(item.location)?.space === space ||
-				Object.values(item.inventories ?? {}).includes(space),
-		);
-	if (!active)
-		return readAuthoredSpaceIdsFn(config).has(space)
-			? `Space ${space} is defined in the project but has not been created in this Board runtime.`
-			: `Space ${space} does not exist in the project or this Board runtime.`;
-	const size = readBoardSizeFn({
+	if (!Object.hasOwn(runtime.spaceUidByInstance, space))
+		return config.spaces.some(
+			({ uid }) =>
+				readSpaceInstanceIdFn({
+					spaceUid: uid,
+				}) === space,
+		)
+			? `Space instance ${space} has not been initialized.`
+			: `Space instance ${space} does not exist in this Board runtime.`;
+	const size = readBoardGeometryFn({
 		config,
 		runtime,
 		space,
 	});
+	if (size === undefined) return `Space instance ${space} has no valid definition.`;
 	const itemsById = new Map(
 		runtime.items.map((item) => [
 			item.id,
@@ -58,7 +54,7 @@ export const readBoardSnapshotTextFn = ({
 		const { x, y } = claim.location.position;
 		cells.set(`${x},${y}`, symbol);
 		legend.push(
-			`- ${symbol} = ${item?.item.title ?? "Unknown item"} [item template:${item?.item.uid ?? "unknown"}; live instance:${claim.itemId}] at (x=${x}, y=${y})${claim.kind === "delivery-origin" ? "; delivery origin reserved, item is in transit" : "; item on Board"}`,
+			`- ${symbol} = ${item?.item.title ?? "Unknown item"} [item definition:${item?.item.uid ?? "unknown"}; live instance:${claim.itemId}] at (x=${x}, y=${y})${claim.kind === "delivery-origin" ? "; delivery origin reserved, item is in transit" : "; item on Board"}`,
 		);
 	});
 	const width = Math.max(
@@ -68,8 +64,8 @@ export const readBoardSnapshotTextFn = ({
 	const rowWidth = String(size.height - 1).length;
 	const lines = [
 		`Space: ${space} (active${space === runtime.currentSpace ? ", current" : ""})`,
-		`Board: ${size.width} × ${size.height}; occupied or reserved: ${claims.length}`,
-		`Template: ${runtime.templateUidBySpace[space] ?? "none"}`,
+		`Board: ${size.width} × ${size.height}; playable: ${size.width * size.height - size.mask.length}; occupied or reserved: ${claims.length}`,
+		`Space: ${runtime.spaceUidByInstance[space] ?? "none"}`,
 		"Map: each cell contains one symbol. Column headers are x, row headers are y; (0,0) is the top-left cell. X increases right, Y increases down.",
 		`${"x".padStart(rowWidth)}  ${Array.from(
 			{
@@ -85,11 +81,21 @@ export const readBoardSnapshotTextFn = ({
 				{
 					length: size.width,
 				},
-				(_, x) => (cells.get(`${x},${y}`) ?? ".").padStart(width),
+				(_, x) =>
+					(isSpaceCellFn({
+						geometry: size,
+						position: {
+							x,
+							y,
+						},
+					})
+						? (cells.get(`${x},${y}`) ?? ".")
+						: "#"
+					).padStart(width),
 			).join(" ")}`,
 		);
 	lines.push(
-		"Legend: . = empty and free. Letter symbols identify one live item or a reserved delivery-origin cell; read the matching entry below.",
+		"Legend: . = empty and free; # = disabled, absent Board surface. Letter symbols identify one live item or a reserved delivery-origin cell; read the matching entry below.",
 		...legend,
 	);
 	return lines.join("\n");

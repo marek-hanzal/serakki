@@ -1,6 +1,5 @@
 import { z } from "zod";
 import { IdSchema } from "~/game-value/schema/IdSchema";
-import { NonNegativeIntegerSchema } from "~/game-value/schema/NonNegativeIntegerSchema";
 
 export const RuntimeInstancesInputSchema = z
 	.object({
@@ -11,7 +10,7 @@ export const RuntimeInstancesInputSchema = z
 			.optional()
 			.describe("Exact live identities; missing identities are reported separately."),
 		itemUid: IdSchema.optional(),
-		space: NonNegativeIntegerSchema.optional().describe(
+		space: IdSchema.optional().describe(
 			"Only items currently on the Board in this Space; excludes held, delivery and terminal locations.",
 		),
 	})

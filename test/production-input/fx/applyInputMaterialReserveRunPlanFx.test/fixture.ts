@@ -1,3 +1,4 @@
+import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { createTestMaterial } from "~test/artwork-material/support/createTestMaterial";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
@@ -48,8 +49,10 @@ export const createReserveFixtureFn = (quantity = 3, population = quantity + 2) 
 			},
 			start: {
 				time: 720,
-				currentSpace: 0,
-				spaces: [],
+				currentSpaceUid: "home",
+				initialSpaceUids: [
+					"home",
+				],
 			},
 			items: {
 				owner: {
@@ -100,6 +103,16 @@ export const createReserveFixtureFn = (quantity = 3, population = quantity + 2) 
 					lines: [],
 				},
 			},
+			spaces: [
+				{
+					uid: "home",
+					title: "home",
+					width: 64,
+					height: 64,
+					atmosphereUid: "atmosphere:default",
+					board: [],
+				},
+			],
 		}),
 	);
 	const itemFn = (id: string, uid: string, location: RuntimeItemSchema.Type["location"]) => {
@@ -114,7 +127,9 @@ export const createReserveFixtureFn = (quantity = 3, population = quantity + 2) 
 	};
 	const owner = itemFn("owner", "owner", {
 		scope: "board",
-		space: 0,
+		space: readSpaceInstanceIdFn({
+			spaceUid: "home",
+		}),
 		position: {
 			x: 0,
 			y: 0,
@@ -142,7 +157,9 @@ export const createReserveFixtureFn = (quantity = 3, population = quantity + 2) 
 		(_, index) =>
 			itemFn(`filler:${index}`, "filler", {
 				scope: "board",
-				space: 0,
+				space: readSpaceInstanceIdFn({
+					spaceUid: "home",
+				}),
 				position: {
 					x: (index + 1) % 64,
 					y: Math.floor((index + 1) / 64),
@@ -156,8 +173,14 @@ export const createReserveFixtureFn = (quantity = 3, population = quantity + 2) 
 			speedUpGameplay: false,
 		},
 		time: 720,
-		currentSpace: 0,
-		templateUidBySpace: {},
+		currentSpace: readSpaceInstanceIdFn({
+			spaceUid: "home",
+		}),
+		spaceUidByInstance: {
+			[readSpaceInstanceIdFn({
+				spaceUid: "home",
+			})]: "home",
+		},
 		items: [
 			owner,
 			...materials,

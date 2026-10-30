@@ -1,3 +1,4 @@
+import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { LineSchema } from "~/production-line/schema/LineSchema";
 import { createExpiryLine } from "~test/game-config-validation/support/gameValidationTestSource";
 import { Effect } from "effect";
@@ -89,7 +90,11 @@ describe("Inventory settlement", () => {
 			"second",
 			"cargo",
 		]);
-		expect(result.later.templateUidBySpace).toEqual({});
+		expect(result.later.spaceUidByInstance).toEqual({
+			[readSpaceInstanceIdFn({
+				spaceUid: "home",
+			})]: "home",
+		});
 	});
 
 	it("expiry cannot create a room after destroying its owner", () => {
@@ -126,8 +131,16 @@ describe("Inventory settlement", () => {
 			),
 		);
 		expect(result.items).toEqual([]);
-		expect(result.templateUidBySpace).toEqual({});
-		expect(result.currentSpace).toBe(0);
+		expect(result.spaceUidByInstance).toEqual({
+			[readSpaceInstanceIdFn({
+				spaceUid: "home",
+			})]: "home",
+		});
+		expect(result.currentSpace).toBe(
+			readSpaceInstanceIdFn({
+				spaceUid: "home",
+			}),
+		);
 		expect(result.previousSpace).toBeUndefined();
 	});
 });

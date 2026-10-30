@@ -1,3 +1,4 @@
+import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import type { CommittedTransitionSchema } from "~/game-runtime/schema/CommittedTransitionSchema";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import type { RuntimeItemSchema } from "~/game-runtime/schema/RuntimeItemSchema";
@@ -9,7 +10,9 @@ export const sourceConfig = createJobTestConfig();
 export const config = prepareGameConfigFn(sourceConfig);
 export const board = {
 	scope: "board",
-	space: 0,
+	space: readSpaceInstanceIdFn({
+		spaceUid: "home",
+	}),
 	position: {
 		x: 0,
 		y: 0,
@@ -31,8 +34,14 @@ export const runtimeFn = (patch: Partial<RuntimeSchema.Type> = {}): RuntimeSchem
 		everEnabled: false,
 		speedUpGameplay: false,
 	},
-	currentSpace: 0,
-	templateUidBySpace: {},
+	currentSpace: readSpaceInstanceIdFn({
+		spaceUid: "home",
+	}),
+	spaceUidByInstance: {
+		[readSpaceInstanceIdFn({
+			spaceUid: "home",
+		})]: "home",
+	},
 	items: [
 		itemFn("owner"),
 	],

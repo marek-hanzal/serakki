@@ -113,8 +113,9 @@ export const createGameFx = Effect.fn("createGameFx")(function* ({
 					if (state === undefined) {
 						// A restored save is already started; only a new state receives the initial command.
 						const simpleMode = yield* (yield* SimpleModePreferences).readFx;
-						yield* session.runFx(setSimpleModeFx(simpleMode));
 						yield* session.runFx(startFx());
+						// Commands require an initialized current instance; bootstrap remains paused and unsaved.
+						yield* session.runFx(setSimpleModeFx(simpleMode));
 					}
 
 					const diagnostics = yield* installGameDiagnosticsFx({

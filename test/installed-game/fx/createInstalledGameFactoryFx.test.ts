@@ -1,3 +1,4 @@
+import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { SimpleModePreferences } from "~/application-settings/service/SimpleModePreferences";
 import { readTestRendererApiFn } from "~test/support/readTestRendererApiFn";
 import { GameIncidentSnapshotSchema } from "~/game-incident/schema/GameIncidentSnapshotSchema";
@@ -198,9 +199,11 @@ it("creates fresh isolated sessions and pins storage, runtime services and diagn
 					itemUid: "water",
 					location: {
 						scope: "board",
-						space: 0,
+						space: readSpaceInstanceIdFn({
+							spaceUid: "initial",
+						}),
 						position: {
-							x: 2,
+							x: 0,
 							y: 0,
 						},
 					},

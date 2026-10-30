@@ -1,7 +1,8 @@
+import { GameConfigFx } from "~/game-config/context/GameConfigFx";
 import { readSpaceAtmosphereFn } from "~/atmosphere/fn/readSpaceAtmosphereFn";
 import { BoardCaptureFrameEvent } from "~/game-scene/constant/BoardCaptureFrameEvent";
 import type { CommittedTransitionSchema } from "~/game-runtime/schema/CommittedTransitionSchema";
-import { readBoardSizeFn } from "~/game-runtime/fn/readBoardSizeFn";
+import { readBoardGeometryFx } from "~/game-runtime/fx/readBoardGeometryFx";
 import { Cause, Context, Effect, Exit, Scope } from "effect";
 import { copyRenderedCanvasPngFx } from "~/game-scene/fx/copyRenderedCanvasPngFx";
 import { match } from "ts-pattern";
@@ -269,14 +270,13 @@ export const createMainRuntimeFx = Effect.fn("createMainRuntimeFx")(function* ({
 			}).pipe(Effect.provideContext(presentationContext)),
 		);
 		const initialRuntime = game.getTransitionSnapshotFn().runtime;
-		const initialSize = readBoardSizeFn({
+		const initialGeometry = yield* readBoardGeometryFx({
 			runtime: initialRuntime,
-			config: game.config,
 			space: initialRuntime.currentSpace,
-		});
+		}).pipe(Effect.provideService(GameConfigFx, game.config), Effect.orDie);
 		const layout = readMainLayoutFn({
-			boardHeight: initialSize.height,
-			boardWidth: initialSize.width,
+			boardHeight: initialGeometry.height,
+			boardWidth: initialGeometry.width,
 		});
 		const camera = yield* acquireOwnerFx(
 			createBoardCameraFx({
@@ -309,30 +309,31 @@ export const createMainRuntimeFx = Effect.fn("createMainRuntimeFx")(function* ({
 				runSyncFn(dropFeedback.clearFx);
 				runSyncFn(presentation.cancelAllFx);
 			}
-			const previousSize = readBoardSizeFn({
-				runtime: latestTransition.runtime,
-				config: game.config,
-				space: latestTransition.runtime.currentSpace,
-			});
-			const nextSize = readBoardSizeFn({
-				runtime: transition.runtime,
-				config: game.config,
-				space: transition.runtime.currentSpace,
-			});
+			const previousGeometry = runSyncFn(
+				readBoardGeometryFx({
+					runtime: latestTransition.runtime,
+					space: latestTransition.runtime.currentSpace,
+				}).pipe(Effect.provideService(GameConfigFx, game.config), Effect.orDie),
+			);
+			const nextGeometry = runSyncFn(
+				readBoardGeometryFx({
+					runtime: transition.runtime,
+					space: transition.runtime.currentSpace,
+				}).pipe(Effect.provideService(GameConfigFx, game.config), Effect.orDie),
+			);
 			latestTransition = transition;
 			// Surface hit testing and actor reconciliation must observe one committed snapshot.
 			runSyncFn(surface.setTransitionFx(transition));
 			runSyncFn(lightingOwner.setTimeFx(transition.runtime.time));
-			if (mode !== "present") runSyncFn(surface.redrawFx);
-			if (
-				mode === "board-arrive" ||
-				previousSize.width !== nextSize.width ||
-				previousSize.height !== nextSize.height
-			) {
-				if (mode === "present") runSyncFn(surface.redrawFx);
+			const boundsChanged =
+				previousGeometry.width !== nextGeometry.width ||
+				previousGeometry.height !== nextGeometry.height;
+			if (mode !== "present" || boundsChanged || previousGeometry.mask !== nextGeometry.mask)
+				runSyncFn(surface.redrawFx);
+			if (mode === "board-arrive" || boundsChanged) {
 				const nextLayout = readMainLayoutFn({
-					boardHeight: nextSize.height,
-					boardWidth: nextSize.width,
+					boardHeight: nextGeometry.height,
+					boardWidth: nextGeometry.width,
 				});
 				runSyncFn(
 					camera.setSurfacesFx(
@@ -601,10 +602,7 @@ export const createMainRuntimeFx = Effect.fn("createMainRuntimeFx")(function* ({
 								visual.textureState === "destroyed"
 							)
 								throw new Error("The Board artwork is unavailable.");
-							if (
-								actor.pendingVisual !== null ||
-								visual.textureState !== "ready"
-							)
+							if (actor.pendingVisual !== null || visual.textureState !== "ready")
 								visualsReady = false;
 						}
 						// A fresh frame can still show a held merge target or a loading replacement.

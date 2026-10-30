@@ -1,3 +1,4 @@
+import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
 import { createJobTestConfig } from "~test/production-job/support/jobTestConfig";
@@ -140,7 +141,9 @@ export const createBlockedQueueFixture = (blocker: Blocker) => {
 	});
 	const board = (x: number) => ({
 		scope: "board" as const,
-		space: 0,
+		space: readSpaceInstanceIdFn({
+			spaceUid: "home",
+		}),
 		position: {
 			x,
 			y: 0,
@@ -158,8 +161,14 @@ export const createBlockedQueueFixture = (blocker: Blocker) => {
 			speedUpGameplay: false,
 		},
 		time: 720,
-		currentSpace: 0,
-		templateUidBySpace: {},
+		currentSpace: readSpaceInstanceIdFn({
+			spaceUid: "home",
+		}),
+		spaceUidByInstance: {
+			[readSpaceInstanceIdFn({
+				spaceUid: "home",
+			})]: "home",
+		},
 		defaultLineByOwnerItemId: {},
 		jobs: [],
 		jobQueue: [
@@ -221,7 +230,9 @@ export const createBlockedQueueFixture = (blocker: Blocker) => {
 
 			location: {
 				scope: "board" as const,
-				space: 0,
+				space: readSpaceInstanceIdFn({
+					spaceUid: "home",
+				}),
 				position: {
 					x: 0,
 					y: 0,

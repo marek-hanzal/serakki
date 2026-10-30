@@ -1,14 +1,14 @@
+import { assignProjectInitialSpaceFn } from "~/project-authoring/fn/assignProjectInitialSpaceFn";
 import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
 import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
 import { Effect } from "effect";
-
 import type { ProjectRepository } from "~/project-authoring/service/ProjectRepository";
 import { commitProjectConfigFx } from "~/authoring-mcp/fx/commitProjectConfigFx";
 
-/** Changes one initial-space assignment without mutating the reusable template. */
+/** Changes eager global initialization without changing the shared definition. */
 export const updateStartSpaceFx = Effect.fn("updateStartSpaceFx")(function* ({
 	change,
-	space,
+	spaceUid,
 	notifyProjectChangedFn,
 	project,
 	repository,
@@ -17,12 +17,11 @@ export const updateStartSpaceFx = Effect.fn("updateStartSpaceFx")(function* ({
 	readonly change:
 		| {
 				readonly type: "set";
-				readonly templateUid: string;
 		  }
 		| {
 				readonly type: "remove";
 		  };
-	readonly space: number;
+	readonly spaceUid: string;
 	readonly notifyProjectChangedFn: (projectId: string) => void;
 	readonly project: ProjectPayloadSchema.Type;
 	readonly repository: ProjectRepository.Service;
@@ -30,32 +29,28 @@ export const updateStartSpaceFx = Effect.fn("updateStartSpaceFx")(function* ({
 }) {
 	if (revision !== project.revision)
 		return yield* Effect.fail(
+			new Error(`Revision ${revision} is stale; read project_json again.`),
+		);
+	if (!project.config.spaces.some(({ uid }) => uid === spaceUid))
+		return yield* Effect.fail(
+			new Error(`Space ${spaceUid} does not exist in the open project.`),
+		);
+	const previous = project.config.start.initialSpaceUids;
+	if (change.type === "remove" && spaceUid === project.config.start.currentSpaceUid)
+		return yield* Effect.fail(
 			new Error(
-				`Revision ${revision} is stale; the open project is at revision ${project.revision}. Read project_json again before editing initial spaces.`,
+				"The starting Space must be initialized at startup. Select another starting Space before removing it.",
 			),
 		);
-	const previous = project.config.start.spaces.find((entry) => entry.space === space);
-	if (change.type === "remove" && previous === undefined)
-		return yield* Effect.fail(new Error(`No initial template is assigned to space ${space}.`));
-	if (
-		change.type === "set" &&
-		!project.config.templates?.some((template) => template.uid === change.templateUid)
-	)
-		return yield* Effect.fail(
-			new Error(`Template ${change.templateUid} does not exist in the open project.`),
-		);
-	const spaces = project.config.start.spaces.filter((entry) => entry.space !== space);
-	if (change.type === "set")
-		spaces.push({
-			space,
-			templateUid: change.templateUid,
-		});
+	if (change.type === "remove" && !previous.includes(spaceUid))
+		return yield* Effect.fail(new Error(`Space ${spaceUid} is not initialized at startup.`));
+	const initialSpaceUids = assignProjectInitialSpaceFn(previous, spaceUid, change.type === "set");
 	const commit = yield* commitProjectConfigFx({
 		config: {
 			...serializeGameConfigFn(project.config),
 			start: {
 				...project.config.start,
-				spaces,
+				initialSpaceUids,
 			},
 		},
 		notifyProjectChangedFn,
@@ -64,9 +59,11 @@ export const updateStartSpaceFx = Effect.fn("updateStartSpaceFx")(function* ({
 		revision,
 	});
 	return [
-		change.type === "set" ? "Set initial space template." : "Removed initial space template.",
+		change.type === "set"
+			? "Enabled Space initialization at startup."
+			: "Removed Space initialization at startup.",
 		`Project ID: ${project.projectId}`,
-		`Space: ${space}`,
+		`Space UID: ${spaceUid}`,
 		`Revision: ${commit.revision}`,
 	].join("\n");
 });

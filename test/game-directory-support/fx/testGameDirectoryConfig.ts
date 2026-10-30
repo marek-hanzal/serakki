@@ -28,7 +28,7 @@ export const testGameDirectoryConfig = GameConfigSchema.parse({
 			height: 2,
 		},
 	},
-	templates: [
+	spaces: [
 		{
 			atmosphereUid: "atmosphere:default",
 			uid: "initial",
@@ -43,15 +43,28 @@ export const testGameDirectoryConfig = GameConfigSchema.parse({
 				},
 			],
 		},
+		{
+			uid: "room-7",
+			title: "room-7",
+			width: 2,
+			height: 2,
+			atmosphereUid: "atmosphere:default",
+			board: [],
+		},
+		{
+			uid: "room-8",
+			title: "room-8",
+			width: 2,
+			height: 2,
+			atmosphereUid: "atmosphere:default",
+			board: [],
+		},
 	],
 	start: {
 		time: 720,
-		currentSpace: 0,
-		spaces: [
-			{
-				space: 0,
-				templateUid: "initial",
-			},
+		currentSpaceUid: "initial",
+		initialSpaceUids: [
+			"initial",
 		],
 	},
 	items: {

@@ -1,3 +1,4 @@
+import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Effect } from "effect";
 import { expect, it, vi } from "vitest";
 
@@ -108,7 +109,9 @@ it("uses fresh jobs after completion mutations, preserves blocked work, and excl
 			4,
 		].map((index) => ({
 			type: "job:completed",
-			space: 0,
+			space: readSpaceInstanceIdFn({
+				spaceUid: "home",
+			}),
 			jobId: `job:${index}`,
 			ownerItemId: `owner:${index}`,
 			itemUid: "workshop",

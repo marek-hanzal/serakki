@@ -83,7 +83,7 @@ export const writeGameProjectFixtureFx = Effect.fn("writeGameProjectFixtureFx")(
 				"job:started": "job-start",
 			},
 		},
-		templates: [
+		spaces: [
 			{
 				atmosphereUid: "atmosphere:default",
 				uid: "initial",
@@ -95,12 +95,9 @@ export const writeGameProjectFixtureFx = Effect.fn("writeGameProjectFixtureFx")(
 		],
 		start: {
 			time: 720,
-			currentSpace: 0,
-			spaces: [
-				{
-					space: 0,
-					templateUid: "initial",
-				},
+			currentSpaceUid: "initial",
+			initialSpaceUids: [
+				"initial",
 			],
 		},
 		items: {

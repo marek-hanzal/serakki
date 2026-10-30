@@ -42,10 +42,10 @@ export const createConfig = (amount = 1, inputCount = 1) =>
 				height: 2,
 			},
 		},
-		templates: [
+		spaces: [
 			{
 				atmosphereUid: "atmosphere:default",
-				uid: "start",
+				uid: "home",
 				title: "Start",
 				width: 5,
 				height: 2,
@@ -54,12 +54,9 @@ export const createConfig = (amount = 1, inputCount = 1) =>
 		],
 		start: {
 			time: 720,
-			currentSpace: 0,
-			spaces: [
-				{
-					space: 0,
-					templateUid: "start",
-				},
+			currentSpaceUid: "home",
+			initialSpaceUids: [
+				"home",
 			],
 		},
 		items: {

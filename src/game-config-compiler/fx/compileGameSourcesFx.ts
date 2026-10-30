@@ -70,6 +70,7 @@ const resolveSourceReferenceFn = (sourcePath: string, reference: string) => {
 const assembleGameSourcesFn = (sources: ReadonlyArray<GameSourceFileSchema.Type>) => {
 	const value: GameSourceSchema.Type = {
 		items: {},
+		spaces: [],
 	};
 	const provenance: GameSourceProvenanceSchema.Type = {
 		items: {},
@@ -193,8 +194,8 @@ const assembleGameSourcesFn = (sources: ReadonlyArray<GameSourceFileSchema.Type>
 				.with(DiagnosticProviderEnumSchema.enum.Materials, () => {
 					value.materials = source.value.materials;
 				})
-				.with(DiagnosticProviderEnumSchema.enum.Templates, () => {
-					value.templates = source.value.templates;
+				.with(DiagnosticProviderEnumSchema.enum.Spaces, () => {
+					value.spaces = source.value.spaces;
 				})
 				.with(DiagnosticProviderEnumSchema.enum.Atmospheres, () => {
 					value.atmospheres = source.value.atmospheres;

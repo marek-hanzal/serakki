@@ -1,5 +1,19 @@
+import { match } from "ts-pattern";
 import type { SpaceDestinationSchema } from "~/space/schema/SpaceDestinationSchema";
-
-/** Template-qualified authored recipe identity, never a shared runtime room identity. */
+/** Authored destination recipes retain meaning without claiming a shared Inventory instance. */
 export const readGraphSpaceDestinationIdFn = (space: SpaceDestinationSchema.Type): string =>
-	typeof space === "object" ? `space:inventory:${space.templateUid}` : `space:${space}`;
+	match(space)
+		.with("previous", () => "destination:previous")
+		.with(
+			{
+				type: "space",
+			},
+			({ spaceUid }) => `space:${spaceUid}`,
+		)
+		.with(
+			{
+				type: "inventory",
+			},
+			({ spaceUid }) => `destination:inventory:${spaceUid}`,
+		)
+		.exhaustive();

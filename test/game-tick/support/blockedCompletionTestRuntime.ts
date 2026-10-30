@@ -1,3 +1,4 @@
+import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Effect } from "effect";
 
 import { bufferInputMaterialForTestFx } from "~test/support/bufferInputMaterialForTestFx";
@@ -93,7 +94,9 @@ export const prepareBlockedCompletionRuntimeFx = Effect.fn("prepareBlockedComple
 			itemUid: "blockedForge",
 			location: {
 				scope: "board",
-				space: 0,
+				space: readSpaceInstanceIdFn({
+					spaceUid: "home",
+				}),
 				position: {
 					x: 0,
 					y: 0,
@@ -105,7 +108,9 @@ export const prepareBlockedCompletionRuntimeFx = Effect.fn("prepareBlockedComple
 			itemUid: "freeForge",
 			location: {
 				scope: "board",
-				space: 0,
+				space: readSpaceInstanceIdFn({
+					spaceUid: "home",
+				}),
 				position: {
 					x: 1,
 					y: 0,
@@ -118,7 +123,9 @@ export const prepareBlockedCompletionRuntimeFx = Effect.fn("prepareBlockedComple
 				itemUid: "water",
 				location: {
 					scope: "board",
-					space: 0,
+					space: readSpaceInstanceIdFn({
+						spaceUid: "home",
+					}),
 					position: {
 						x: 2,
 						y: 0,
@@ -138,7 +145,9 @@ export const prepareBlockedCompletionRuntimeFx = Effect.fn("prepareBlockedComple
 			itemUid: "tool",
 			location: {
 				scope: "board",
-				space: 0,
+				space: readSpaceInstanceIdFn({
+					spaceUid: "home",
+				}),
 				position: {
 					x: 3,
 					y: 0,
@@ -171,7 +180,9 @@ export const prepareBlockedCompletionRuntimeFx = Effect.fn("prepareBlockedComple
 					itemUid: "blocker",
 					location: {
 						scope: "board",
-						space: 0,
+						space: readSpaceInstanceIdFn({
+							spaceUid: "home",
+						}),
 						position: {
 							x,
 							y,

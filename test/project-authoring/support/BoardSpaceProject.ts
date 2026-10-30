@@ -18,9 +18,10 @@ export const boardSpaceProject = {
 	revision: 0,
 	config: prepareGameConfigFn({
 		...studioTestPayload.config,
-		templates: [
+		spaces: [
 			{
 				atmosphereUid: "atmosphere:default",
+				mask: [],
 				uid: "first",
 				title: "First",
 				width: 3,
@@ -35,6 +36,7 @@ export const boardSpaceProject = {
 			},
 			{
 				atmosphereUid: "atmosphere:default",
+				mask: [],
 				uid: "second",
 				title: "Second",
 				width: 4,
@@ -50,16 +52,10 @@ export const boardSpaceProject = {
 		],
 		start: {
 			time: 720,
-			currentSpace: 0,
-			spaces: [
-				{
-					space: 0,
-					templateUid: "first",
-				},
-				{
-					space: 1,
-					templateUid: "second",
-				},
+			currentSpaceUid: "first",
+			initialSpaceUids: [
+				"first",
+				"second",
 			],
 		},
 	}),

@@ -1,3 +1,4 @@
+import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { type CommittedTransitionSchema } from "~/game-runtime/schema/CommittedTransitionSchema";
 import { readTestRendererApiFn } from "~test/support/readTestRendererApiFn";
 import { ApplicationDiagnostics } from "~/application-diagnostics/service/ApplicationDiagnostics";
@@ -39,7 +40,9 @@ it("logs every committed removal loss beyond the history cap with owner, source,
 	const events: GameEventSchema.Type[] = [
 		{
 			type: "job:aborted",
-			space: 0,
+			space: readSpaceInstanceIdFn({
+				spaceUid: "home",
+			}),
 			itemUid: "forge",
 			jobId: "job:work",
 			ownerItemId: "runtime:forge",
@@ -52,7 +55,9 @@ it("logs every committed removal loss beyond the history cap with owner, source,
 			},
 			(_, index): GameEventSchema.Type => ({
 				type: "item:discarded",
-				space: 0,
+				space: readSpaceInstanceIdFn({
+					spaceUid: "home",
+				}),
 				ownerItemId: "runtime:forge",
 				itemUid: "forge",
 				itemId: `runtime:material:${index}`,
@@ -74,8 +79,14 @@ it("logs every committed removal loss beyond the history cap with owner, source,
 				speedUpGameplay: false,
 			},
 			time: 720,
-			currentSpace: 0,
-			templateUidBySpace: {},
+			currentSpace: readSpaceInstanceIdFn({
+				spaceUid: "home",
+			}),
+			spaceUidByInstance: {
+				[readSpaceInstanceIdFn({
+					spaceUid: "home",
+				})]: "home",
+			},
 			items: [],
 			jobs: [],
 			jobQueue: [],

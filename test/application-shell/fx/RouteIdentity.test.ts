@@ -52,7 +52,7 @@ describe("exact identity route transport", () => {
 		});
 	});
 
-	it("preserves sibling section parameters when decoding resource and Template identities", () => {
+	it("preserves sibling section parameters when decoding resource and Space identities", () => {
 		const router = routerFn();
 		for (const to of [
 			"/desktop/studio/$projectId/music/$resourceUid/$sectionId",
@@ -80,11 +80,11 @@ describe("exact identity route transport", () => {
 		}
 		const params = {
 			projectId: "~project",
-			templateUid: "\ud800",
+			spaceUid: "\ud800",
 			sectionId: "board",
 		};
 		const location = router.buildLocation({
-			to: "/desktop/studio/$projectId/templates/$templateUid/detail/$sectionId",
+			to: "/desktop/studio/$projectId/spaces/$spaceUid/detail/$sectionId",
 			params,
 		});
 		expect(
@@ -100,19 +100,19 @@ describe("exact identity route transport", () => {
 		).toMatchObject(params);
 	});
 
-	it("keeps creation distinct from editing a saved Template whose identity is new", () => {
+	it("keeps creation distinct from editing a saved Space whose identity is new", () => {
 		const router = routerFn();
 		const params = {
 			projectId: "project",
-			templateUid: "new",
+			spaceUid: "new",
 			sectionId: "general",
 		};
 		const edit = router.buildLocation({
-			to: "/desktop/studio/$projectId/templates/$templateUid/form/$sectionId",
+			to: "/desktop/studio/$projectId/spaces/$spaceUid/form/$sectionId",
 			params,
 		});
 		const create = router.buildLocation({
-			to: "/desktop/studio/$projectId/templates/new/$sectionId",
+			to: "/desktop/studio/$projectId/spaces/new/$sectionId",
 			params: {
 				projectId: params.projectId,
 				sectionId: params.sectionId,
@@ -129,7 +129,7 @@ describe("exact identity route transport", () => {
 				)
 				.at(-1),
 		).toMatchObject({
-			routeId: "/desktop/studio/$projectId/templates/$templateUid/form/$sectionId",
+			routeId: "/desktop/studio/$projectId/spaces/$spaceUid/form/$sectionId",
 			params,
 		});
 		expect(
@@ -142,7 +142,7 @@ describe("exact identity route transport", () => {
 					},
 				)
 				.at(-1)?.routeId,
-		).toBe("/desktop/studio/$projectId/templates/new/$sectionId");
+		).toBe("/desktop/studio/$projectId/spaces/new/$sectionId");
 	});
 
 	it("retains exact package identity across the load and Game routes", () => {

@@ -26,11 +26,11 @@ it("retains independent current and assigned Start space provenance", () => {
 	const facts = compileGraphFactsFn(prepareGameConfigFn(config));
 	expect(facts.edges).toContainEqual(
 		expect.objectContaining({
-			from: "template:T",
-			to: `atmosphere:${config.templates![0]!.atmosphereUid}`,
-			kind: "template-atmosphere",
+			from: "space:T",
+			to: `atmosphere:${config.spaces![0]!.atmosphereUid}`,
+			kind: "space-atmosphere",
 			source: [
-				"templates",
+				"spaces",
 				0,
 				"atmosphereUid",
 			],
@@ -38,33 +38,32 @@ it("retains independent current and assigned Start space provenance", () => {
 	);
 	expect(readFn()).toEqual([
 		{
-			to: "space:0",
+			to: "space:T",
 			source: [
 				"start",
-				"currentSpace",
+				"currentSpaceUid",
 			],
 			role: "current",
 		},
 		{
-			to: "space:0",
+			to: "space:T",
 			source: [
 				"start",
-				"spaces",
+				"initialSpaceUids",
 				0,
-				"space",
 			],
 			role: "assignment",
 		},
 	]);
-	config.start.currentSpace = 1;
+	config.start.currentSpaceUid = "remote";
 	expect(readFn().map(({ to }) => to)).toEqual([
-		"space:1",
-		"space:0",
+		"space:remote",
+		"space:T",
 	]);
-	config.start.spaces[0]!.space = 2;
+	config.start.initialSpaceUids[0] = "room-2";
 	expect(readFn().map(({ to }) => to)).toEqual([
-		"space:1",
-		"space:2",
+		"space:remote",
+		"space:room-2",
 	]);
 });
 
@@ -263,7 +262,7 @@ it("retains unresolved authoring references and self output without importing ru
 					}),
 				},
 				{
-					templates: [
+					spaces: [
 						{
 							uid: "T",
 							title: "T",
@@ -271,16 +270,14 @@ it("retains unresolved authoring references and self output without importing ru
 							height: 2,
 							board: [],
 							atmosphereUid: "missing",
+							mask: [],
 						},
 					],
 					start: {
 						time: 720,
-						currentSpace: 99,
-						spaces: [
-							{
-								space: 7,
-								templateUid: "missing",
-							},
+						currentSpaceUid: "room-99",
+						initialSpaceUids: [
+							"missing",
 						],
 					},
 				},
@@ -290,7 +287,8 @@ it("retains unresolved authoring references and self output without importing ru
 	expect(facts.nodes.filter((node) => node.missing).map((node) => node.id)).toEqual([
 		"atmosphere:missing",
 		"item:missing",
-		"template:missing",
+		"space:missing",
+		"space:room-99",
 	]);
 	expect(facts.edges).toEqual(
 		expect.arrayContaining([
@@ -311,7 +309,7 @@ it("retains unresolved authoring references and self output without importing ru
 			}),
 			expect.objectContaining({
 				from: "start",
-				to: "space:99",
+				to: "space:room-99",
 				kind: "start-space",
 			}),
 		]),

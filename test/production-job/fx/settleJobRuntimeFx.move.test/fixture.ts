@@ -75,12 +75,9 @@ export const config = GameConfigSchema.parse({
 	},
 	start: {
 		time: 720,
-		currentSpace: 0,
-		spaces: [
-			{
-				space: 0,
-				templateUid: "initial",
-			},
+		currentSpaceUid: "initial",
+		initialSpaceUids: [
+			"initial",
 		],
 	},
 	items: {
@@ -90,7 +87,7 @@ export const config = GameConfigSchema.parse({
 					outcome: tableFn([
 						spaceFn({
 							type: "inventory",
-							templateUid: "room",
+							spaceUid: "room",
 						}),
 					]),
 				}),
@@ -131,13 +128,16 @@ export const config = GameConfigSchema.parse({
 			merge: [
 				{
 					action: "space",
-					space: 7,
+					space: {
+						type: "space",
+						spaceUid: "room-7",
+					},
 					effect: "keep",
 					outcome: tableFn([
 						{
-							type: "template",
-							space: 0,
-							templateUid: "cleared",
+							type: "space-reset",
+							targetSpaceUid: "initial",
+							spaceUid: "cleared",
 							rules: [],
 						},
 					]),
@@ -158,7 +158,7 @@ export const config = GameConfigSchema.parse({
 					outcome: tableFn([
 						spaceFn({
 							type: "inventory",
-							templateUid: "tool-room",
+							spaceUid: "tool-room",
 						}),
 					]),
 				}),
@@ -186,7 +186,7 @@ export const config = GameConfigSchema.parse({
 					outcome: tableFn([
 						spaceFn({
 							type: "inventory",
-							templateUid: "inner-room",
+							spaceUid: "inner-room",
 						}),
 					]),
 				}),
@@ -213,7 +213,7 @@ export const config = GameConfigSchema.parse({
 		}),
 		forbidden: itemFn("forbidden"),
 	},
-	templates: [
+	spaces: [
 		{
 			atmosphereUid: "atmosphere:default",
 			uid: "initial",
@@ -287,6 +287,22 @@ export const config = GameConfigSchema.parse({
 					y: 0,
 				},
 			],
+		},
+		{
+			uid: "room-7",
+			title: "room-7",
+			width: 3,
+			height: 1,
+			atmosphereUid: "atmosphere:default",
+			board: [],
+		},
+		{
+			uid: "home",
+			title: "home",
+			width: 3,
+			height: 1,
+			atmosphereUid: "atmosphere:default",
+			board: [],
 		},
 	],
 });

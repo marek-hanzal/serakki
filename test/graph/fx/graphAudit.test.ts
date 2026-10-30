@@ -336,15 +336,15 @@ it("keeps configuration-only items visible while separating production, usage an
 		]),
 	);
 	const producers = battery.facts.find((fact) => fact.kind === "producer")!;
-	if (producers.kind !== "template") expect(producers.operationIds).toHaveLength(3);
+	if (producers.kind !== "space") expect(producers.operationIds).toHaveLength(3);
 	const unproduced = await inspectFn("no-producer");
 	expect(unproduced.matches.map(({ nodeId }) => nodeId)).not.toContain("item:battery");
 	const templateOnly = unproduced.matches.find(({ nodeId }) => nodeId === "item:templateOnly")!;
 	expect(templateOnly.facts).toContainEqual({
-		kind: "template",
+		kind: "space",
 		count: 1,
 		nodeIds: [
-			"template:Unused",
+			"space:Unused",
 		],
 	});
 	expect((await inspectFn("reference-only")).matches.map(({ nodeId }) => nodeId)).toEqual([

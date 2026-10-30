@@ -246,13 +246,13 @@ const TutorialPage = ({ page }: { readonly page: 0 | 1 | 2 | 3 }) => {
 								key="axe"
 								title="From log to firewood"
 								copy="Drag the axe onto the log. The axe stays; the log changes."
-								templateUid="axe-example"
+								spaceUid="axe-example"
 							/>
 							<TutorialExample
 								key="fire"
 								title="Just one spark"
 								copy="Drag the fire starter onto the firepit. Now that's cozy."
-								templateUid="fire-example"
+								spaceUid="fire-example"
 							/>
 						</div>
 					</>
@@ -273,13 +273,13 @@ const TutorialPage = ({ page }: { readonly page: 0 | 1 | 2 | 3 }) => {
 								key="puppy"
 								title="Plans of its own"
 								copy="Grab the puppy and move it somewhere else. Soon it will be off again."
-								templateUid="puppy-example"
+								spaceUid="puppy-example"
 							/>
 							<TutorialExample
 								key="puppy-play"
 								title="The pillow has no chance"
 								copy="Drag the pillow onto the puppy. It can take it from there."
-								templateUid="puppy-play-example"
+								spaceUid="puppy-play-example"
 							/>
 						</div>
 					</>
@@ -291,7 +291,7 @@ const TutorialPage = ({ page }: { readonly page: 0 | 1 | 2 | 3 }) => {
 								"Click the camp and start making a campfire in its detail panel. The wood and stone are waiting in the play area.",
 							)}
 						</p>
-						<TutorialExample templateUid="production-example" />
+						<TutorialExample spaceUid="production-example" />
 					</>
 				))
 				.with(3, () => (
@@ -301,7 +301,7 @@ const TutorialPage = ({ page }: { readonly page: 0 | 1 | 2 | 3 }) => {
 							<br />
 							{translate("Click this one, then use the other to come back.")}
 						</p>
-						<TutorialExample templateUid="portal-camp-example" />
+						<TutorialExample spaceUid="portal-camp-example" />
 					</>
 				))
 				.exhaustive()}

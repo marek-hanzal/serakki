@@ -1,3 +1,4 @@
+import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Effect, Result } from "effect";
 import { expect, it } from "vitest";
 
@@ -150,7 +151,9 @@ it("clears one owner's selected line atomically while retaining other lines, own
 	expect(result.transition.sequence).toBe(result.previousSequence + 1);
 	expect(result.transition.events).toContainEqual({
 		type: "job-queue:cleared",
-		space: 0,
+		space: readSpaceInstanceIdFn({
+			spaceUid: "home",
+		}),
 		ownerItemId,
 		itemUid: "forge",
 		clearedRequestCount: 2,
@@ -161,6 +164,11 @@ it("clears one owner's selected line atomically while retaining other lines, own
 it("rolls back the selected line clear when its buffered material cannot return", () => {
 	const blockedConfig = GameConfigSchema.parse({
 		...config,
+		spaces: config.spaces.map((space) => ({
+			...space,
+			width: 2,
+			height: 1,
+		})),
 		meta: {
 			...config.meta,
 			board: {

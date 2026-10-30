@@ -50,7 +50,10 @@ it("indexes owner-only operations, exact targets, real outputs and guard referen
 						},
 						{
 							action: "space",
-							space: 9,
+							space: {
+								type: "space",
+								spaceUid: "room-9",
+							},
 							effect: "keep",
 						},
 					],
@@ -110,7 +113,7 @@ it("indexes owner-only operations, exact targets, real outputs and guard referen
 			]),
 		),
 	).toEqual([
-		"output:space:9",
+		"output:space:room-9",
 		"owner:item:A",
 		"target:item:A",
 	]);

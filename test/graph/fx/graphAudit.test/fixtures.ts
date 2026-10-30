@@ -80,9 +80,10 @@ export const auditProjectFn = () => ({
 				}),
 			},
 			{
-				templates: [
+				spaces: [
 					{
 						atmosphereUid: "atmosphere:default",
+						mask: [],
 						uid: "T",
 						title: "Initial",
 						width: 4,
@@ -102,6 +103,7 @@ export const auditProjectFn = () => ({
 					},
 					{
 						atmosphereUid: "atmosphere:default",
+						mask: [],
 						uid: "Unused",
 						title: "Unused",
 						width: 4,
@@ -258,16 +260,20 @@ export const factualAuditProjectFn = () => ({
 					merge: [
 						{
 							action: "space",
-							space: 1,
+							space: {
+								type: "space",
+								spaceUid: "remote",
+							},
 							effect: "keep",
 						},
 					],
 				}),
 			},
 			{
-				templates: [
+				spaces: [
 					{
 						atmosphereUid: "atmosphere:default",
+						mask: [],
 						uid: "T",
 						title: "T",
 						width: 4,
@@ -276,6 +282,7 @@ export const factualAuditProjectFn = () => ({
 					},
 					{
 						atmosphereUid: "atmosphere:default",
+						mask: [],
 						uid: "Unused",
 						title: "Unused",
 						width: 4,

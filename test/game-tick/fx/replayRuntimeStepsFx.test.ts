@@ -18,10 +18,11 @@ import {
 } from "./advanceRuntimeStepFx.queue.test/queueRuntime";
 
 describe("replayRuntimeStepsFx", () => {
-	it("omits a started job erased by a Template in a later step of the same commit", () => {
+	it("omits a started job erased by a Space in a later step of the same commit", () => {
 		const config = GameConfigSchema.parse({
 			...queueConfig,
-			templates: [
+			spaces: [
+				...queueConfig.spaces,
 				{
 					atmosphereUid: "atmosphere:default",
 					uid: "empty",
@@ -48,8 +49,8 @@ describe("replayRuntimeStepsFx", () => {
 													type: "guaranteed",
 													outcome: [
 														{
-															type: "template",
-															templateUid: "empty",
+															type: "space-reset",
+															spaceUid: "empty",
 															rules: [],
 														},
 													],

@@ -1,3 +1,4 @@
+import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { Effect } from "effect";
 import { expect, it } from "vitest";
@@ -75,9 +76,20 @@ it.each([
 		]);
 		expect(result.after.runtime.jobs).toEqual([]);
 		expect(result.after.runtime.jobQueue).toEqual([]);
-		expect(result.after.runtime.templateUidBySpace["20000"]).toBeUndefined();
+		expect(
+			result.after.runtime.spaceUidByInstance[
+				readSpaceInstanceIdFn({
+					spaceUid: "room",
+					ownerItemId: "moving",
+				})
+			],
+		).toBeUndefined();
 		expect(result.after.runtime.previousSpace).toBeUndefined();
-		expect(result.after.runtime.currentSpace).toBe(0);
+		expect(result.after.runtime.currentSpace).toBe(
+			readSpaceInstanceIdFn({
+				spaceUid: "home",
+			}),
+		);
 		expect(result.after.events.filter((event) => event.type === "item:merged")).toHaveLength(1);
 		expect(result.after.events.some((event) => event.type === "item:spawned")).toBe(false);
 		expect(result.hydrated.items.map((item) => item.id)).toEqual([

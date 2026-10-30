@@ -8,7 +8,7 @@ export const SfxEventEnumSchema = z
 	.enum({
 		...GameEventEnumSchema.exclude([
 			"ItemRemoved",
-			"BoardTemplateApplied",
+			"SpaceReset",
 		]).enum,
 		...PresentationSfxEventEnumSchema.enum,
 	})

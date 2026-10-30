@@ -21,7 +21,7 @@ const staticMatchFn = (
 		)
 		.with("no-producer", () =>
 			countFn("producer") === 0
-				? "No authored operation produces a new instance of this Item; Move and Template placement are listed separately."
+				? "No authored operation produces a new instance of this Item; Move and Space placement are listed separately."
 				: undefined,
 		)
 		.with("no-usage", () =>
@@ -35,8 +35,8 @@ const staticMatchFn = (
 				: undefined,
 		)
 		.with("source-only", () =>
-			countFn("template") > 0 && countFn("producer") === 0
-				? "Placed in an authored template, with no authored producer."
+			countFn("space") > 0 && countFn("producer") === 0
+				? "Placed in an authored space, with no authored producer."
 				: undefined,
 		)
 		.with("reference-only", () =>

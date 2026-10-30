@@ -1,3 +1,4 @@
+import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { createTestMaterial } from "~test/artwork-material/support/createTestMaterial";
 import type { ItemOutcomeSchema } from "~/outcome/schema/ItemOutcomeSchema";
 import type { OutcomeTableSchema } from "~/outcome/schema/OutcomeTableSchema";
@@ -57,8 +58,10 @@ export const placementTestConfig = GameConfigSchema.parse({
 	},
 	start: {
 		time: 720,
-		currentSpace: 0,
-		spaces: [],
+		currentSpaceUid: "home",
+		initialSpaceUids: [
+			"home",
+		],
 	},
 	items: {
 		origin: simpleItem({
@@ -83,11 +86,39 @@ export const placementTestConfig = GameConfigSchema.parse({
 			id: "permit",
 		}),
 	},
+	spaces: [
+		{
+			uid: "home",
+			title: "home",
+			width: 4,
+			height: 1,
+			atmosphereUid: "atmosphere:default",
+			board: [],
+		},
+		{
+			uid: "room-7",
+			title: "room-7",
+			width: 4,
+			height: 1,
+			atmosphereUid: "atmosphere:default",
+			board: [],
+		},
+		{
+			uid: "remote",
+			title: "remote",
+			width: 4,
+			height: 1,
+			atmosphereUid: "atmosphere:default",
+			board: [],
+		},
+	],
 });
 
 export const boardLocation = (x: number) => {
 	return {
-		space: 0,
+		space: readSpaceInstanceIdFn({
+			spaceUid: "home",
+		}),
 		position: {
 			x,
 			y: 0,

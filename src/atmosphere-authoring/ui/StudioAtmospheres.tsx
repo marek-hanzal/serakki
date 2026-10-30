@@ -36,13 +36,13 @@ export const StudioAtmospheres = createClientOnlyFn(() => {
 	const studioEntry = useStudioEntry();
 	const [query, setQueryFn] = useState("");
 	const [filter, setFilterFn] = useState<"all" | "unused">("all");
-	const templateCounts = new Map<string, number>();
-	for (const { atmosphereUid } of project.config.templates ?? [])
-		templateCounts.set(atmosphereUid, (templateCounts.get(atmosphereUid) ?? 0) + 1);
+	const spaceCounts = new Map<string, number>();
+	for (const { atmosphereUid } of project.config.spaces ?? [])
+		spaceCounts.set(atmosphereUid, (spaceCounts.get(atmosphereUid) ?? 0) + 1);
 	const search = query.trim().toLocaleLowerCase();
 	const atmospheres = project.config.atmospheres.filter(
 		({ uid, title }) =>
-			(filter === "all" || !templateCounts.has(uid)) &&
+			(filter === "all" || !spaceCounts.has(uid)) &&
 			`${title} ${uid}`.toLocaleLowerCase().includes(search),
 	);
 	const emptyState = match({
@@ -56,7 +56,7 @@ export const StudioAtmospheres = createClientOnlyFn(() => {
 			() => ({
 				icon: CloudSun,
 				title: "No atmospheres yet",
-				description: "Create an atmosphere, then assign it to a Template.",
+				description: "Create an atmosphere, then assign it to a Space.",
 			}),
 		)
 		.with(
@@ -66,7 +66,7 @@ export const StudioAtmospheres = createClientOnlyFn(() => {
 			() => ({
 				icon: SearchX,
 				title: "No unused atmospheres",
-				description: "Every atmosphere is assigned to a Template.",
+				description: "Every atmosphere is assigned to a Space.",
 			}),
 		)
 		.otherwise(() => ({
@@ -162,7 +162,7 @@ export const StudioAtmospheres = createClientOnlyFn(() => {
 											</span>
 											<span>·</span>
 											<span>
-												{templateCounts.get(atmosphere.uid) ?? 0} Templates
+												{spaceCounts.get(atmosphere.uid) ?? 0} Spaces
 											</span>
 										</span>
 									</span>

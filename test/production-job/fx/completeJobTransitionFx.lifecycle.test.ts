@@ -1,3 +1,4 @@
+import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { createTestMaterial } from "~test/artwork-material/support/createTestMaterial";
 import { Effect, type Layer } from "effect";
 import { describe, expect, it } from "vitest";
@@ -88,8 +89,10 @@ const lifecycleConfig = GameConfigSchema.parse({
 	},
 	start: {
 		time: 720,
-		currentSpace: 0,
-		spaces: [],
+		currentSpaceUid: "home",
+		initialSpaceUids: [
+			"home",
+		],
 	},
 	items: {
 		"producer:trader": {
@@ -359,6 +362,16 @@ const lifecycleConfig = GameConfigSchema.parse({
 			...base("item:gift"),
 		},
 	},
+	spaces: [
+		{
+			uid: "home",
+			title: "home",
+			width: 3,
+			height: 1,
+			atmosphereUid: "atmosphere:default",
+			board: [],
+		},
+	],
 });
 
 const run = <A, E>(effect: Effect.Effect<A, E, Layer.Success<ReturnType<typeof GameLayerFx>>>) =>
@@ -379,7 +392,9 @@ describe("job completion unit lifecycle", () => {
 					itemUid: "producer:finite-queue",
 					location: {
 						scope: "board",
-						space: 0,
+						space: readSpaceInstanceIdFn({
+							spaceUid: "home",
+						}),
 						position: {
 							x: 0,
 							y: 0,
@@ -391,7 +406,9 @@ describe("job completion unit lifecycle", () => {
 					itemUid: "producer:trader",
 					location: {
 						scope: "board",
-						space: 0,
+						space: readSpaceInstanceIdFn({
+							spaceUid: "home",
+						}),
 						position: {
 							x: 2,
 							y: 0,
@@ -436,7 +453,9 @@ describe("job completion unit lifecycle", () => {
 					itemUid: "producer:trader",
 					location: {
 						scope: "board",
-						space: 0,
+						space: readSpaceInstanceIdFn({
+							spaceUid: "home",
+						}),
 						position: {
 							x: 0,
 							y: 0,
@@ -448,7 +467,9 @@ describe("job completion unit lifecycle", () => {
 					itemUid: "item:material",
 					location: {
 						scope: "board",
-						space: 0,
+						space: readSpaceInstanceIdFn({
+							spaceUid: "home",
+						}),
 						position: {
 							x: 1,
 							y: 0,
@@ -467,7 +488,9 @@ describe("job completion unit lifecycle", () => {
 					itemUid: "item:material",
 					location: {
 						scope: "board",
-						space: 0,
+						space: readSpaceInstanceIdFn({
+							spaceUid: "home",
+						}),
 						position: {
 							x: 1,
 							y: 0,
@@ -531,7 +554,9 @@ describe("job completion unit lifecycle", () => {
 					}),
 					location: {
 						scope: "board",
-						space: 0,
+						space: readSpaceInstanceIdFn({
+							spaceUid: "home",
+						}),
 						position: {
 							x: 0,
 							y: 0,
@@ -555,7 +580,9 @@ describe("job completion unit lifecycle", () => {
 					itemUid: "producer:phoenix",
 					location: {
 						scope: "board",
-						space: 0,
+						space: readSpaceInstanceIdFn({
+							spaceUid: "home",
+						}),
 						position: {
 							x: 0,
 							y: 0,
@@ -609,7 +636,9 @@ describe("job completion unit lifecycle", () => {
 					itemUid: "producer:terminal",
 					location: {
 						scope: "board",
-						space: 0,
+						space: readSpaceInstanceIdFn({
+							spaceUid: "home",
+						}),
 						position: {
 							x: 0,
 							y: 0,
@@ -677,7 +706,9 @@ describe("job completion unit lifecycle", () => {
 					itemUid: "producer:terminal-rejected",
 					location: {
 						scope: "board",
-						space: 0,
+						space: readSpaceInstanceIdFn({
+							spaceUid: "home",
+						}),
 						position: {
 							x: 0,
 							y: 0,
@@ -725,8 +756,14 @@ describe("job completion unit lifecycle", () => {
 				speedUpGameplay: false,
 			},
 			time: 720,
-			currentSpace: 0,
-			templateUidBySpace: {},
+			currentSpace: readSpaceInstanceIdFn({
+				spaceUid: "home",
+			}),
+			spaceUidByInstance: {
+				[readSpaceInstanceIdFn({
+					spaceUid: "home",
+				})]: "home",
+			},
 			items: [
 				{
 					id: "runtime:trader",
@@ -735,7 +772,9 @@ describe("job completion unit lifecycle", () => {
 						scope: "terminal",
 						origin: {
 							scope: "board",
-							space: 0,
+							space: readSpaceInstanceIdFn({
+								spaceUid: "home",
+							}),
 							position: {
 								x: 0,
 								y: 0,
@@ -794,7 +833,9 @@ describe("job completion unit lifecycle", () => {
 		expect(runtime.items.find((item) => item.item.uid === "item:gift")).toMatchObject({
 			location: {
 				scope: "board",
-				space: 0,
+				space: readSpaceInstanceIdFn({
+					spaceUid: "home",
+				}),
 				position: {
 					x: 0,
 					y: 0,
@@ -806,7 +847,9 @@ describe("job completion unit lifecycle", () => {
 				remainingUnits: 1,
 				location: {
 					scope: "board",
-					space: 0,
+					space: readSpaceInstanceIdFn({
+						spaceUid: "home",
+					}),
 					position: {
 						x: 1,
 						y: 0,

@@ -1,3 +1,4 @@
+import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Effect } from "effect";
 import { describe, expect, it } from "vitest";
 
@@ -51,7 +52,9 @@ describe("held Move merge target", () => {
 						[
 							{
 								type: "item:merged",
-								space: 0,
+								space: readSpaceInstanceIdFn({
+									spaceUid: "home",
+								}),
 								sourceItemId: source.id,
 								sourceItemUid: source.itemUid,
 								targetItemId: target.id,

@@ -1,3 +1,4 @@
+import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { createTestMaterial } from "~test/artwork-material/support/createTestMaterial";
 import { Effect } from "effect";
 import { expect, it } from "vitest";
@@ -55,7 +56,7 @@ const configFn = (terminalLine: "absent" | "blocked" | "retained") =>
 				height: 1,
 			},
 		},
-		templates: [
+		spaces: [
 			{
 				atmosphereUid: "atmosphere:default",
 				uid: "start",
@@ -67,12 +68,9 @@ const configFn = (terminalLine: "absent" | "blocked" | "retained") =>
 		],
 		start: {
 			time: 720,
-			currentSpace: 0,
-			spaces: [
-				{
-					space: 0,
-					templateUid: "start",
-				},
+			currentSpaceUid: "start",
+			initialSpaceUids: [
+				"start",
 			],
 		},
 		items: {
@@ -163,7 +161,9 @@ const runFn = (terminalLine: "absent" | "blocked" | "retained") => {
 				itemUid: "owner",
 				location: {
 					scope: "board",
-					space: 0,
+					space: readSpaceInstanceIdFn({
+						spaceUid: "start",
+					}),
 					position: {
 						x: 0,
 						y: 0,
@@ -233,7 +233,9 @@ it.each([
 				id: "reserved-tool",
 				location: {
 					scope: "board",
-					space: 0,
+					space: readSpaceInstanceIdFn({
+						spaceUid: "start",
+					}),
 					position: {
 						x: 0,
 						y: 0,

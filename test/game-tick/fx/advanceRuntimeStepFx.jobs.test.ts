@@ -1,3 +1,4 @@
+import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Effect } from "effect";
 import { expect, it } from "vitest";
 
@@ -112,7 +113,9 @@ it("completes tied jobs by stable ID before redispatching pending work in persis
 		1,
 	].map((index) => ({
 		type: "job:completed",
-		space: 0,
+		space: readSpaceInstanceIdFn({
+			spaceUid: "home",
+		}),
 		jobId: `job:${index}`,
 		ownerItemId: `owner:${index}`,
 		itemUid: "workshop",
@@ -120,7 +123,9 @@ it("completes tied jobs by stable ID before redispatching pending work in persis
 	}));
 	const admitted = result.runtime.jobs.map((job) => ({
 		type: "job:admitted",
-		space: 0,
+		space: readSpaceInstanceIdFn({
+			spaceUid: "home",
+		}),
 		jobId: job.id,
 		ownerItemId: job.ownerItemId,
 		itemUid: "workshop",

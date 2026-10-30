@@ -1,3 +1,4 @@
+import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
 
 /** Small complete runtime for renderer tests that do not execute gameplay. */
@@ -8,8 +9,14 @@ export const testGameRuntime: RuntimeSchema.Type = {
 		speedUpGameplay: false,
 	},
 	time: 720,
-	currentSpace: 0,
-	templateUidBySpace: {},
+	currentSpace: readSpaceInstanceIdFn({
+		spaceUid: "home",
+	}),
+	spaceUidByInstance: {
+		[readSpaceInstanceIdFn({
+			spaceUid: "home",
+		})]: "home",
+	},
 	items: [],
 	jobs: [],
 	jobQueue: [],

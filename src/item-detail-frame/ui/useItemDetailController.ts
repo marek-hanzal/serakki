@@ -172,7 +172,7 @@ export const useItemDetailController = ({
 	]);
 	useLayoutEffect(() => {
 		let active = true;
-		let observedSpace: number | undefined;
+		let observedSpace: string | undefined;
 		const unsubscribeFn = owner.subscribeTransitionsFn((transition) => {
 			if (!active || !owner.active) return;
 			const nextSpace = transition.runtime.currentSpace;
@@ -184,7 +184,7 @@ export const useItemDetailController = ({
 			const spaceChanged = nextSpace !== observedSpace;
 			observedSpace = nextSpace;
 			const currentBoardReset = transition.events.some(
-				(event) => event.type === "board:template-applied" && event.space === nextSpace,
+				(event) => event.type === "space:reset" && event.space === nextSpace,
 			);
 			const current = controller.getSnapshotFn();
 			if (current.phase === "closed") return;

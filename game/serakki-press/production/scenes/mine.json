@@ -1,6 +1,4 @@
 {
-	"template": "press-mine-light-reveal",
-	"space": 30,
 	"durationMs": 6500,
 	"camera": [
 		{
@@ -78,5 +76,6 @@
 			"atMs": 1300,
 			"down": false
 		}
-	]
+	],
+	"spaceUid": "press-mine-light-reveal"
 }

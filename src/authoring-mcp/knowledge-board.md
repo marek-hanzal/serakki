@@ -6,7 +6,7 @@ Use `board_command` to operate the ephemeral Studio Board. Before executing the 
 
 ## Ordered commands and exact identities
 
-Run up to 64 commands. Once Board is open, use them to: switch the visible Studio Board to Manual, apply a Template to an explicit Space, cheat one Item onto an exact free Space/x/y cell with `spawn_item`, enqueue one production request with `enqueue_line`, drop a live Item instance onto a Space/x/y cell with `move`, advance simulation time with `tick` (up to 600000 ms per command in whole 100 ms steps), reset to the authored start state with `reset`, and request Board text, full Runtime data, or compact live instances in one ordered batch. Give every command a unique top-level `id`. Read successful data from `structuredContent.steps[].result`, narrowed by step `type`; failed/skipped steps contain `error`. Use `spawn_item.result.itemId` and `enqueue_line.result.requestId` directly for subsequent calls. Each result describes its exact step, before later commands change the runtime. Full runtime data is in the structured result; the Markdown log remains concise. Read `schema({ format: "json",id: "BoardCommandStepSchema"})` for exact result shapes.
+Run up to 64 commands. Once Board is open, use them to: switch the visible Studio Board to Manual, rebuild an exact instance with `reset_space` and `data: { spaceUid, space }`, cheat one Item onto an exact free Space/x/y cell with `spawn_item`, enqueue one production request with `enqueue_line`, drop a live Item instance onto a Space/x/y cell with `move`, advance simulation time with `tick` (up to 600000 ms per command in whole 100 ms steps), reset to the authored start state with `reset`, and request Board text, full Runtime data, or compact live instances in one ordered batch. Give every command a unique top-level `id`. Read successful data from `structuredContent.steps[].result`, narrowed by step `type`; failed/skipped steps contain `error`. Use `spawn_item.result.itemId` and `enqueue_line.result.requestId` directly for subsequent calls. Each result describes its exact step, before later commands change the runtime. Full runtime data is in the structured result; the Markdown log remains concise. Read `schema({ format: "json",id: "BoardCommandStepSchema"})` for exact result shapes.
 
 ## Request settlement and cancellation
 
@@ -46,7 +46,7 @@ Use `runtime_instances_json` for compact live identities, definition UIDs/titles
 
 ## Full Board and runtime snapshots
 
-Use the read-only `board_snapshot` and `runtime_snapshot` tools when no simulation action or ordered intermediate snapshot is needed. `board_snapshot` shows the current Space by default or a requested Space; it distinguishes an active Board, a Space defined in project references but not yet created, and an unknown Space. Its complete ASCII grid labels x/y axes and maps each symbol to an exact live item instance or delivery reservation. `runtime_snapshot` without arguments returns the complete canonical runtime, including every live Item and Job field. Pass a live instance `itemId` to inspect that Item's full state with its inputs, jobs, job materials, queued work, inbound deliveries, and owned Inventory Spaces. The `runtime` step in `board_command` also accepts `data.itemId` for this focused view. These outputs can be very large.
+Use the read-only `board_snapshot` and `runtime_snapshot` tools when no simulation action or ordered intermediate snapshot is needed. `board_snapshot` shows the current Space by default or a requested Space; it distinguishes an active Board, a Space defined in project references but not yet created, and an unknown Space. Disabled Board cells are absent receiving surface, reject placement and reservations, and appear as `#` in the ASCII map; `.` is an enabled empty cell. Its complete ASCII grid labels x/y axes and maps each symbol to an exact live item instance or delivery reservation. `runtime_snapshot` without arguments returns the complete canonical runtime, including every live Item and Job field. Pass a live instance `itemId` to inspect that Item's full state with its inputs, jobs, job materials, queued work, inbound deliveries, and owned Inventory Spaces. The `runtime` step in `board_command` also accepts `data.itemId` for this focused view. These outputs can be very large.
 
 # Cookbook: typed live proof
 
@@ -72,7 +72,7 @@ function settled(response) {
 const setup = settled(await board_command({ commands: [
   { id: 'fresh-start', type: 'reset' },
   { id: 'manual-mode', type: 'mode', data: { mode: 'manual' } },
-  { id: 'find-bag', type: 'instances', data: { space: 0, itemUid: bagUid } }
+  { id: 'find-bag', type: 'instances', data: { itemUid: bagUid } }
 ] }));
 const bags = setup.steps.find(step => step.id === 'find-bag');
 if (bags?.status !== 'success' || bags.type !== 'instances'

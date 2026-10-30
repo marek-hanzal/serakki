@@ -1,3 +1,4 @@
+import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { setCheatEnabledFx } from "~/game-cheat/fx/setCheatEnabledFx";
 import { setSpeedUpGameplayFx } from "~/game-cheat/fx/setSpeedUpGameplayFx";
 import { advanceRuntimeStepFx } from "~/game-tick/fx/advanceRuntimeStepFx";
@@ -410,7 +411,9 @@ describe("Clock expiry settlement", () => {
 
 						location: {
 							scope: "board",
-							space: 0,
+							space: readSpaceInstanceIdFn({
+								spaceUid: "initial",
+							}),
 							position: {
 								x: position % 6,
 								y: Math.floor(position / 6),

@@ -101,7 +101,7 @@ describe("game build CLI", () => {
 	it("skips semantic checks only when build is explicitly trusted", async () => {
 		const root = await harness.createExternalProject("cli-semantic-admission");
 		await editSnapshotFn(root, (project) => {
-			project.config.start.spaces = [];
+			project.config.start.initialSpaceUids = [];
 		});
 
 		await expect(runValidate(root)).rejects.toBeDefined();

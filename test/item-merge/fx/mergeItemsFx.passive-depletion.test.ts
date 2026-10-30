@@ -1,3 +1,4 @@
+import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Effect } from "effect";
 import { expect, it } from "vitest";
 
@@ -10,7 +11,9 @@ import { dropItemFx } from "~/item-interaction/fx/dropItemFx";
 
 const board = (x: number) => ({
 	scope: "board" as const,
-	space: 0,
+	space: readSpaceInstanceIdFn({
+		spaceUid: "home",
+	}),
 	position: {
 		x,
 		y: 0,
@@ -88,8 +91,14 @@ const runDepletion = (blockReturn = false) => {
 			speedUpGameplay: false,
 		},
 		time: 720,
-		currentSpace: 0,
-		templateUidBySpace: {},
+		currentSpace: readSpaceInstanceIdFn({
+			spaceUid: "home",
+		}),
+		spaceUidByInstance: {
+			[readSpaceInstanceIdFn({
+				spaceUid: "home",
+			})]: "home",
+		},
 		items: [
 			{
 				id: "source",
@@ -174,7 +183,9 @@ it.each([
 	expect(after.runtime.items.find((item) => item.item.uid === "output")).toMatchObject({
 		location: {
 			scope: "board",
-			space: 0,
+			space: readSpaceInstanceIdFn({
+				spaceUid: "home",
+			}),
 			position: {
 				x: 0,
 				y: 0,

@@ -1,3 +1,4 @@
+import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Effect } from "effect";
 import { describe, expect, it } from "vitest";
 
@@ -17,7 +18,9 @@ describe("fixed-step delivery advancement", () => {
 			...owner,
 			location: {
 				...owner.location,
-				space: 1,
+				space: readSpaceInstanceIdFn({
+					spaceUid: "remote",
+				}),
 			},
 		};
 		const deliveries = Array.from(

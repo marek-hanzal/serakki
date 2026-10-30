@@ -253,9 +253,9 @@ const bodyFn = (result: GraphDiscoveryResult, query: Query): string => {
 				...audit.matches.flatMap((entry) => [
 					`- ${labelFn(entry.nodeId)} — ${titleFn(entry.reason)}`,
 					...entry.facts.flatMap((fact) => {
-						if (fact.kind === "template")
+						if (fact.kind === "space")
 							return [
-								`  Templates: ${fact.count}${fact.count > fact.nodeIds.length ? ` (showing ${fact.nodeIds.length})` : ""}${fact.nodeIds.length === 0 ? "" : `; ${fact.nodeIds.map(labelFn).join(", ")}`}`,
+								`  Spaces: ${fact.count}${fact.count > fact.nodeIds.length ? ` (showing ${fact.nodeIds.length})` : ""}${fact.nodeIds.length === 0 ? "" : `; ${fact.nodeIds.map(labelFn).join(", ")}`}`,
 							];
 						return [
 							`  ${fact.kind} operations: ${fact.count}${fact.count > fact.operationIds.length ? ` (showing ${fact.operationIds.length}; query graph_operations for more)` : ""}`,

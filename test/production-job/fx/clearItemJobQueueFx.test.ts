@@ -1,3 +1,4 @@
+import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Effect } from "effect";
 import { describe, expect, it } from "vitest";
 
@@ -22,7 +23,9 @@ const prepareBlockedReserveQueueFx = Effect.fn("prepareBlockedReserveQueueFx")(f
 		itemUid: "forge",
 		location: {
 			scope: "board",
-			space: 0,
+			space: readSpaceInstanceIdFn({
+				spaceUid: "home",
+			}),
 			position: {
 				x: 0,
 				y: 0,
@@ -34,7 +37,9 @@ const prepareBlockedReserveQueueFx = Effect.fn("prepareBlockedReserveQueueFx")(f
 		itemUid: "tool",
 		location: {
 			scope: "board",
-			space: 0,
+			space: readSpaceInstanceIdFn({
+				spaceUid: "home",
+			}),
 			position: {
 				x: 1,
 				y: 0,
@@ -86,7 +91,9 @@ describe("clearItemJobQueueFx", () => {
 		]);
 		expect(result.transition.events).toContainEqual({
 			type: "job-queue:cleared",
-			space: 0,
+			space: readSpaceInstanceIdFn({
+				spaceUid: "home",
+			}),
 			itemUid: "forge",
 			ownerItemId: "runtime:forge:primary",
 			clearedRequestCount: 2,

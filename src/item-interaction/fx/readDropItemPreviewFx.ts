@@ -1,7 +1,7 @@
-import { readBoardSizeFn } from "~/game-runtime/fn/readBoardSizeFn";
+import { isSpaceCellFn } from "~/space/fn/isSpaceCellFn";
+import { readBoardGeometryFx } from "~/game-runtime/fx/readBoardGeometryFx";
 import { Effect, Option } from "effect";
 
-import { GameConfigFx } from "~/game-config/context/GameConfigFx";
 import { isSameGridLocationFn } from "~/item-location/fn/isSameGridLocationFn";
 import { readGridLocationClaimAtFn } from "~/item-location/fn/readGridLocationClaimAtFn";
 import { readGridLocationClaimsFn } from "~/item-location/fn/readGridLocationClaimsFn";
@@ -88,15 +88,16 @@ export const readDropItemPreviewFx = Effect.fnUntraced(function* ({
 		if (claim !== undefined) {
 			return rejectedFn(DropItemRejectedReason.Occupied);
 		}
-		const config = yield* GameConfigFx;
-		const targetSize = readBoardSizeFn({
+		const geometry = yield* readBoardGeometryFx({
 			runtime,
-			config,
+
 			space: target.location.space,
 		});
 		if (
-			target.location.position.x >= targetSize.width ||
-			target.location.position.y >= targetSize.height
+			!isSpaceCellFn({
+				geometry,
+				position: target.location.position,
+			})
 		) {
 			return rejectedFn(DropItemRejectedReason.InvalidTarget);
 		}

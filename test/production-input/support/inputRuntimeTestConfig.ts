@@ -1,3 +1,4 @@
+import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { createTestMaterial } from "~test/artwork-material/support/createTestMaterial";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 
@@ -49,8 +50,10 @@ export const inputRuntimeTestConfig = GameConfigSchema.parse({
 	},
 	start: {
 		time: 720,
-		currentSpace: 0,
-		spaces: [],
+		currentSpaceUid: "home",
+		initialSpaceUids: [
+			"home",
+		],
 	},
 	items: {
 		workshop: {
@@ -107,11 +110,55 @@ export const inputRuntimeTestConfig = GameConfigSchema.parse({
 			},
 		},
 	},
+	spaces: [
+		{
+			uid: "home",
+			title: "home",
+			width: 5,
+			height: 2,
+			atmosphereUid: "atmosphere:default",
+			board: [],
+		},
+		{
+			uid: "remote",
+			title: "remote",
+			width: 5,
+			height: 2,
+			atmosphereUid: "atmosphere:default",
+			board: [],
+		},
+		{
+			uid: "room-2",
+			title: "room-2",
+			width: 5,
+			height: 2,
+			atmosphereUid: "atmosphere:default",
+			board: [],
+		},
+		{
+			uid: "room-4",
+			title: "room-4",
+			width: 5,
+			height: 2,
+			atmosphereUid: "atmosphere:default",
+			board: [],
+		},
+		{
+			uid: "room-7",
+			title: "room-7",
+			width: 5,
+			height: 2,
+			atmosphereUid: "atmosphere:default",
+			board: [],
+		},
+	],
 });
 
 export const workshopLocation = {
 	scope: "board" as const,
-	space: 0,
+	space: readSpaceInstanceIdFn({
+		spaceUid: "home",
+	}),
 	position: {
 		x: 0,
 		y: 0,
@@ -121,7 +168,9 @@ export const workshopLocation = {
 export const sourceLocation = (x: number) => {
 	return {
 		scope: "board" as const,
-		space: 0,
+		space: readSpaceInstanceIdFn({
+			spaceUid: "home",
+		}),
 		position: {
 			x,
 			y: 0,

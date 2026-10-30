@@ -171,7 +171,7 @@ const readOperationReferencesFn = (
 						matches: result.audit.matches.map((entry) => ({
 							...entry,
 							facts: entry.facts.map((fact) =>
-								fact.kind === "template"
+								fact.kind === "space"
 									? fact
 									: {
 											...fact,
@@ -712,16 +712,12 @@ export const createProjectGraphFx = Effect.fn("createProjectGraphFx")(
 			const selected = new Set(
 				matches.flatMap((entry) => [
 					entry.nodeId,
-					...entry.facts.flatMap((fact) =>
-						fact.kind === "template" ? fact.nodeIds : [],
-					),
+					...entry.facts.flatMap((fact) => (fact.kind === "space" ? fact.nodeIds : [])),
 				]),
 			);
 			const operationIds = new Set(
 				matches.flatMap((entry) =>
-					entry.facts.flatMap((fact) =>
-						fact.kind === "template" ? [] : fact.operationIds,
-					),
+					entry.facts.flatMap((fact) => (fact.kind === "space" ? [] : fact.operationIds)),
 				),
 			);
 			const projected = readGraphDiscoveryFn(

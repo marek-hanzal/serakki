@@ -51,9 +51,9 @@ export const GameSourceSchema = z
 			"The optional SFX event assignments contributed by this source fragment.",
 		),
 		/**
-		 * Optional reusable templates contributed by this source fragment.
+		 * Optional reusable spaces contributed by this source fragment.
 		 */
-		templates: GameConfigSchema.shape.templates,
+		spaces: GameConfigSchema.shape.spaces.optional(),
 		translations: GameConfigSchema.shape.translations,
 		start: StartSchema.optional().describe(
 			"The optional initial Board state contributed by this source fragment.",

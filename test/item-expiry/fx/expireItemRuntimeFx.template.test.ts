@@ -1,3 +1,4 @@
+import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Effect } from "effect";
 import { expect, it } from "vitest";
 import { createJobTestConfig, prepareJobLineFx } from "~test/production-job/support/jobTestConfig";
@@ -8,10 +9,12 @@ import { settleTerminalItemRuntimeFx } from "~/item-terminal/fx/settleTerminalIt
 
 it("uses expiry entry ancestry when its owner and buffers did not exist in the ambient snapshot", () => {
 	const config = createJobTestConfig();
-	config.templates = [
+	config.spaces = [
+		...config.spaces,
 		{
 			atmosphereUid: "atmosphere:default",
 			uid: "empty",
+			mask: [],
 			title: "Empty",
 			width: 2,
 			height: 2,
@@ -29,7 +32,9 @@ it("uses expiry entry ancestry when its owner and buffers did not exist in the a
 				item: owner,
 				origin: {
 					scope: "board",
-					space: 0,
+					space: readSpaceInstanceIdFn({
+						spaceUid: "home",
+					}),
 					position: {
 						x: 0,
 						y: 0,
@@ -46,8 +51,8 @@ it("uses expiry entry ancestry when its owner and buffers did not exist in the a
 								type: "guaranteed",
 								outcome: [
 									{
-										type: "template",
-										templateUid: "empty",
+										type: "space-reset",
+										spaceUid: "empty",
 										rules: [],
 									},
 								],
@@ -61,8 +66,10 @@ it("uses expiry entry ancestry when its owner and buffers did not exist in the a
 				}),
 			);
 			expect(expired.runtime.items).toEqual([]);
-			expect(expired.runtime.templateUidBySpace).toEqual({
-				0: "empty",
+			expect(expired.runtime.spaceUidByInstance).toEqual({
+				[readSpaceInstanceIdFn({
+					spaceUid: "home",
+				})]: "empty",
 			});
 		}).pipe(
 			useGameFx({

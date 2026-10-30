@@ -1,5 +1,5 @@
 import type { ItemOutcomeMergeUnavailableError } from "~/outcome/error/ItemOutcomeMergeUnavailableError";
-import type { InventorySpaceUnavailableError } from "~/space/error/InventorySpaceUnavailableError";
+import type { SpaceNotFoundError } from "~/space/error/SpaceNotFoundError";
 import { Effect } from "effect";
 import { isLineAdmissionOpenFn } from "~/production-line/fn/isLineAdmissionOpenFn";
 
@@ -31,7 +31,7 @@ export namespace attemptQueuedLineStartFx {
 					| ItemNotOnBoardError
 					| LineRunUnavailableError
 					| PlacementUnavailableError
-					| InventorySpaceUnavailableError
+					| SpaceNotFoundError
 					| ItemOutcomeMergeUnavailableError;
 				runtime: RuntimeSchema.Type;
 		  }
@@ -150,7 +150,7 @@ export const attemptQueuedLineStartFx = Effect.fn("attemptQueuedLineStartFx")(fu
 				} satisfies attemptQueuedLineStartFx.Result),
 			// Final-unit spending may need Board capacity for the payer's terminal
 			// settlement. Keep that rejected candidate local to this request too.
-			InventorySpaceUnavailableError: (error) =>
+			SpaceNotFoundError: (error) =>
 				Effect.succeed({
 					type: "blocked",
 					error,

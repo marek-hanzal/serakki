@@ -1,3 +1,4 @@
+import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Effect } from "effect";
 import { describe, expect, it } from "vitest";
 import { LocateEvent } from "~/game-scene/constant/LocateEvent";
@@ -47,7 +48,9 @@ describe("main reconciliation / snapshot ownership", () => {
 					[
 						{
 							type: GameEventEnumSchema.enum.ItemMerged,
-							space: 0,
+							space: readSpaceInstanceIdFn({
+								spaceUid: "home",
+							}),
 							sourceItemId: source.id,
 							sourceItemUid: source.itemUid,
 							targetItemId: target.id,
@@ -110,7 +113,9 @@ describe("main reconciliation / snapshot ownership", () => {
 					[
 						{
 							type: GameEventEnumSchema.enum.ItemMerged,
-							space: 0,
+							space: readSpaceInstanceIdFn({
+								spaceUid: "home",
+							}),
 							sourceItemId: source.id,
 							sourceItemUid: source.itemUid,
 							targetItemId: target.id,
@@ -130,7 +135,9 @@ describe("main reconciliation / snapshot ownership", () => {
 		expect(harness.travels).toHaveLength(1);
 		const moved = createItem(source.id, {
 			...boardLocation,
-			space: 1,
+			space: readSpaceInstanceIdFn({
+				spaceUid: "remote",
+			}),
 		});
 		projectionState.main = [
 			moved,
@@ -179,7 +186,9 @@ describe("main reconciliation / snapshot ownership", () => {
 		].map((item) => createRuntimeItem(item));
 		const merged = (source: typeof a, target: typeof a) => ({
 			type: GameEventEnumSchema.enum.ItemMerged,
-			space: 0,
+			space: readSpaceInstanceIdFn({
+				spaceUid: "home",
+			}),
 			sourceItemId: source.id,
 			sourceItemUid: source.itemUid,
 			targetItemId: target.id,
@@ -273,7 +282,9 @@ describe("main reconciliation / snapshot ownership", () => {
 		].map((item) => createRuntimeItem(item));
 		const merged = (source: typeof a) => ({
 			type: GameEventEnumSchema.enum.ItemMerged,
-			space: 0,
+			space: readSpaceInstanceIdFn({
+				spaceUid: "home",
+			}),
 			sourceItemId: source.id,
 			sourceItemUid: source.itemUid,
 			targetItemId: target.id,
@@ -310,7 +321,9 @@ describe("main reconciliation / snapshot ownership", () => {
 		const previous = createItem("runtime:traveler", boardLocation);
 		const destination = createItem(previous.id, {
 			...boardLocation,
-			space: 1,
+			space: readSpaceInstanceIdFn({
+				spaceUid: "remote",
+			}),
 		});
 		const sourceActor = createActor(previous);
 		const harness = createReconcilerHarness({
@@ -630,7 +643,11 @@ describe("main reconciliation / external visible identity", () => {
 		const item = createItem("runtime:bird", boardLocation);
 		const actor = createActor(item);
 		const snapshot: CommittedTransitionSchema.Type = transition(1);
-		snapshot.runtime.templateUidBySpace[0] = "press-scene";
+		snapshot.runtime.spaceUidByInstance[
+			readSpaceInstanceIdFn({
+				spaceUid: "home",
+			})
+		] = "press-scene";
 		const harness = createReconcilerHarness({
 			actor,
 			readSnapshotFn: () => snapshot,
@@ -658,8 +675,10 @@ describe("main reconciliation / external visible identity", () => {
 			harness.canvas.dispatchEvent(
 				new CustomEvent(LocateEvent, {
 					detail: {
-						space: 0,
-						templateUid: "press-scene",
+						space: readSpaceInstanceIdFn({
+							spaceUid: "home",
+						}),
+						spaceUid: "press-scene",
 						itemUid: item.itemUid,
 						near: {
 							x: 0.5,
@@ -723,14 +742,16 @@ describe("main reconciliation / external visible identity", () => {
 			]);
 			expect(
 				query({
-					space: 1,
+					space: readSpaceInstanceIdFn({
+						spaceUid: "remote",
+					}),
 				}),
 			).toEqual([
 				null,
 			]);
 			expect(
 				query({
-					templateUid: "another-take",
+					spaceUid: "another-take",
 				}),
 			).toEqual([
 				null,

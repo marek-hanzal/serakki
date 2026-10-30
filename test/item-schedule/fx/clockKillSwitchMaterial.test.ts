@@ -1,3 +1,4 @@
+import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import { Effect } from "effect";
 import { describe, expect, it } from "vitest";
@@ -13,7 +14,9 @@ import { GameEventEnumSchema } from "~/game-event/schema/GameEventEnumSchema";
 
 const boardFn = (x: number) => ({
 	scope: "board" as const,
-	space: 0,
+	space: readSpaceInstanceIdFn({
+		spaceUid: "home",
+	}),
 	position: {
 		x,
 		y: 0,
@@ -134,7 +137,9 @@ describe("kill-switch material expiry", () => {
 		expect(result.after.items.find((item) => item.item.uid === "blocker")).toMatchObject({
 			location: {
 				scope: "board",
-				space: 0,
+				space: readSpaceInstanceIdFn({
+					spaceUid: "home",
+				}),
 			},
 		});
 		expect(result.after.items.some((item) => item.item.uid === "residue")).toBe(true);

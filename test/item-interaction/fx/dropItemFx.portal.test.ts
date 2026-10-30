@@ -1,3 +1,4 @@
+import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Effect } from "effect";
 import { expect, it } from "vitest";
 
@@ -8,7 +9,7 @@ import { DropItemResultKind } from "~/item-interaction/constant/DropItemResultKi
 import { spawnItemFx } from "~test/support/spawnItemFx";
 import { configInput, run } from "../support/dropItemFixture";
 
-const board = (x: number, y: number, space: number) =>
+const board = (x: number, y: number, space: string) =>
 	({
 		scope: "board",
 		space,
@@ -63,7 +64,10 @@ const portalConfig = GameConfigSchema.parse({
 									outcome: [
 										{
 											type: "space",
-											space: 7,
+											space: {
+												type: "space",
+												spaceUid: "room-7",
+											},
 											rules: [],
 										},
 									],
@@ -138,12 +142,24 @@ it.each([
 				const source = yield* spawnItemFx({
 					id: "source",
 					itemUid: itemId,
-					location: board(0, 0, 0),
+					location: board(
+						0,
+						0,
+						readSpaceInstanceIdFn({
+							spaceUid: "home",
+						}),
+					),
 				});
 				const target = yield* spawnItemFx({
 					id: "destination",
 					itemUid: "portal",
-					location: board(1, 0, 0),
+					location: board(
+						1,
+						0,
+						readSpaceInstanceIdFn({
+							spaceUid: "home",
+						}),
+					),
 				});
 				const outcome = yield* dropOntoFx({
 					sourceId: source.id,
@@ -157,10 +173,19 @@ it.each([
 			portalConfig,
 		);
 		expect(result.outcome.kind).toBe(kind);
-		expect(result.runtime.currentSpace).toBe(0);
+		expect(result.runtime.currentSpace).toBe(
+			readSpaceInstanceIdFn({
+				spaceUid: "home",
+			}),
+		);
 		expect(
 			result.runtime.items.every(
-				(item) => item.location.scope !== "board" || item.location.space === 0,
+				(item) =>
+					item.location.scope !== "board" ||
+					item.location.space ===
+						readSpaceInstanceIdFn({
+							spaceUid: "home",
+						}),
 			),
 		).toBe(true);
 	},

@@ -18,8 +18,10 @@ const compileItems = (
 	items: Record<string, unknown>,
 	start: StartSchema.Type = {
 		time: 720,
-		currentSpace: 0,
-		spaces: [],
+		currentSpaceUid: "initial",
+		initialSpaceUids: [
+			"initial",
+		],
 	},
 ) =>
 	Effect.runPromise(
@@ -137,12 +139,9 @@ describe("completed config reference validation", () => {
 			},
 			{
 				time: 720,
-				currentSpace: 0,
-				spaces: [
-					{
-						space: 0,
-						templateUid: "template:missing",
-					},
+				currentSpaceUid: "initial",
+				initialSpaceUids: [
+					"template:missing",
 				],
 			},
 		);
@@ -172,7 +171,7 @@ describe("completed config reference validation", () => {
 					],
 				}),
 				expect.objectContaining({
-					reference: DiagnosticRecordEntityEnumSchema.enum.Template,
+					reference: DiagnosticRecordEntityEnumSchema.enum.Space,
 					referenceId: "template:missing",
 				}),
 				expect.objectContaining({
@@ -207,7 +206,10 @@ describe("completed config reference validation", () => {
 									outcome: [
 										{
 											type: "space",
-											space: 1,
+											space: {
+												type: "space",
+												spaceUid: "remote",
+											},
 											rules: [
 												{
 													type: "enable" as const,

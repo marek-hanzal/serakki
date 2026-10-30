@@ -4,8 +4,8 @@ import { Effect } from "effect";
 import { use, useCallback, useLayoutEffect, useMemo } from "react";
 import { StudioProjectAtom } from "~/authoring-session/atom/StudioProjectAtom";
 import { useStudioShellNavigation } from "~/authoring-shell/ui/useStudioShellNavigation";
-import { applyBoardTemplateFx } from "~/board-template/fx/applyBoardTemplateFx";
-import type { TemplateSchema } from "~/board-template/schema/TemplateSchema";
+import { resetSpaceFx } from "~/space/fx/resetSpaceFx";
+import type { SpaceSchema } from "~/space/schema/SpaceSchema";
 import { StudioBoardGameAtom } from "~/studio-board/atom/StudioBoardGameAtom";
 import { StudioBoardGameResourceOwnerAtom } from "~/studio-board/atom/StudioBoardGameResourceOwnerAtom";
 import { StudioBoardManualModeAtom } from "~/studio-board/atom/StudioBoardManualModeAtom";
@@ -29,19 +29,19 @@ export namespace useStudioBoardGameplayControlsController {
 		readonly resetDisabled: boolean;
 		readonly showManualTick: boolean;
 		readonly selectedMode: StudioBoardModeSchema.Type;
-		readonly templateUid: string;
-		readonly templates: readonly TemplateSchema.Type[];
+		readonly spaceUid: string;
+		readonly spaces: readonly SpaceSchema.Type[];
 		readonly time: GameTimeSchema.Type;
 		readonly changeTimeFn: (time: GameTimeSchema.Type) => void;
 		readonly resetFn: () => void;
-		readonly changeTemplateFn: (templateUid: string) => void;
+		readonly changeSpaceFn: (spaceUid: string) => void;
 		readonly changeModeFn: (mode: StudioBoardModeSchema.Type) => void;
 		readonly tickFn: () => void;
 	}
 }
 
-const readCurrentTemplateUidFn = (runtime: RuntimeSchema.Type) =>
-	runtime.templateUidBySpace[runtime.currentSpace] ?? "";
+const readCurrentSpaceUidFn = (runtime: RuntimeSchema.Type) =>
+	runtime.spaceUidByInstance[runtime.currentSpace] ?? "";
 const readTimeFn = (runtime: RuntimeSchema.Type) => Math.floor(runtime.time);
 
 /** Admits toolbar commands only to this mounted Board visit; existing owners retain settlement. */
@@ -101,7 +101,7 @@ export const useStudioBoardGameplayControlsController = ({
 	]);
 	const manual = useAtomValue(StudioBoardManualModeAtom);
 	const cheats = useCheatsModel(game);
-	const templateUid = useRuntimeSelector(game, readCurrentTemplateUidFn);
+	const spaceUid = useRuntimeSelector(game, readCurrentSpaceUidFn);
 	const time = useRuntimeSelector(game, readTimeFn);
 	const changeTimeFn = useCallback(
 		(next: GameTimeSchema.Type) => {
@@ -117,14 +117,14 @@ export const useStudioBoardGameplayControlsController = ({
 	if (manual) selectedMode = "manual";
 	else if (cheats.speedUpGameplay) selectedMode = "speed_up";
 	else selectedMode = "default";
-	const changeTemplateFn = useCallback(
+	const changeSpaceFn = useCallback(
 		(uid: string) => {
 			if (!canActFn()) return;
 			cheats.requestControlFn(
 				game
 					.runFx(
-						applyBoardTemplateFx({
-							templateUid: uid,
+						resetSpaceFx({
+							spaceUid: uid,
 							space: game.getSnapshotFn().currentSpace,
 						}),
 					)
@@ -142,15 +142,15 @@ export const useStudioBoardGameplayControlsController = ({
 		resetDisabled: !navigation.enabled || cheats.blocked || owner === undefined,
 		showManualTick: manual && owner !== undefined,
 		selectedMode,
-		templateUid,
+		spaceUid,
 		time,
 		changeTimeFn,
-		templates: game.config.templates ?? [],
+		spaces: game.config.spaces ?? [],
 		resetFn: () => {
 			if (canActFn() && owner !== undefined)
 				cheats.requestControlFn(owner.resetFx(project, game));
 		},
-		changeTemplateFn,
+		changeSpaceFn,
 		changeModeFn: (mode) => {
 			if (canActFn() && owner !== undefined)
 				cheats.requestControlFn(owner.setModeFx(mode, game));

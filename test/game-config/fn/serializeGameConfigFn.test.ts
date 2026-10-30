@@ -27,7 +27,7 @@ it("roundtrips a prepared catalog through canonical JSON without leaking mutable
 	if (item === undefined) throw new Error("Missing own serialized definition.");
 	item.title = "Modified transport consumer";
 	item.artwork.default.push("another-artwork");
-	const placement = serialized.templates?.[0]?.board[0];
+	const placement = serialized.spaces?.[0]?.board[0];
 	if (placement === undefined) throw new Error("Missing nested template placement.");
 	placement.x = 1;
 	expect(config.itemById.get("constructor")?.title).toBe("Water");

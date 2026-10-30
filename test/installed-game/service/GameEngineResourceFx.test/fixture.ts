@@ -1,3 +1,4 @@
+import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
 import { Effect, Exit, Fiber, ManagedRuntime, Scope } from "effect";
@@ -56,8 +57,14 @@ export const makeResource = ({
 							speedUpGameplay: false,
 						},
 						time: 720,
-						currentSpace: 0,
-						templateUidBySpace: {},
+						currentSpace: readSpaceInstanceIdFn({
+							spaceUid: "initial",
+						}),
+						spaceUidByInstance: {
+							[readSpaceInstanceIdFn({
+								spaceUid: "initial",
+							})]: "initial",
+						},
 						items: [],
 						jobs: [],
 						jobQueue: [],

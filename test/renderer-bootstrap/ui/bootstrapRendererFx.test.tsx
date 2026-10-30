@@ -17,6 +17,8 @@ import { ApplicationDiagnostics } from "~/application-diagnostics/service/Applic
 import { ProjectResourceUrls } from "~/project-resource/service/ProjectResourceUrls";
 import { StudioProjectHost } from "~/project-authoring/service/StudioProjectHost";
 import { bootstrapRendererFx } from "~/renderer-bootstrap/fx/bootstrapRendererFx";
+import { GraphicsPreferences } from "~/application-settings/service/GraphicsPreferences";
+import { defaultGraphicsSettings } from "~/application-settings/constant/defaultGraphicsSettings";
 import { CursorSizePreferences } from "~/application-settings/service/CursorSizePreferences";
 import { createSerakkiRouterFx } from "~/application-shell/fx/createSerakkiRouterFx";
 import { GameDirectoryCatalog } from "~/game-catalog/service/GameDirectoryCatalog";
@@ -117,6 +119,10 @@ const runBootstrapFn = (
 			Effect.provideService(AtomRegistry.AtomRegistry, RendererAtomRegistry),
 			Effect.provideService(CursorSizePreferences, {
 				readFx: Effect.succeed(48),
+				writeFx: () => Effect.void,
+			}),
+			Effect.provideService(GraphicsPreferences, {
+				readFx: Effect.succeed(defaultGraphicsSettings),
 				writeFx: () => Effect.void,
 			}),
 			Effect.provideService(GameDirectoryCatalog, {

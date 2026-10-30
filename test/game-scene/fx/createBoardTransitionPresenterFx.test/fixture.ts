@@ -1,3 +1,4 @@
+import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Effect } from "effect";
 import { vi } from "vitest";
 import type { CommittedTransitionSchema } from "~/game-runtime/schema/CommittedTransitionSchema";
@@ -5,7 +6,7 @@ import { createBoardTransitionPresenterFx } from "~/game-scene/fx/createBoardTra
 
 export const transition = (
 	sequence: number,
-	currentSpace: number,
+	currentSpace: string,
 	reset = false,
 ): CommittedTransitionSchema.Type => ({
 	sequence,
@@ -13,9 +14,9 @@ export const transition = (
 	events: reset
 		? [
 				{
-					type: "board:template-applied",
+					type: "space:reset",
 					space: currentSpace,
-					templateUid: "new",
+					spaceUid: "new",
 				},
 			]
 		: [],
@@ -31,7 +32,11 @@ export const transition = (
 		items: [],
 		jobs: [],
 		jobQueue: [],
-		templateUidBySpace: {},
+		spaceUidByInstance: {
+			[readSpaceInstanceIdFn({
+				spaceUid: "home",
+			})]: "home",
+		},
 	},
 });
 
@@ -53,7 +58,12 @@ export const deferred = () => {
 };
 
 export const harness = () => {
-	let latest = transition(0, 0);
+	let latest = transition(
+		0,
+		readSpaceInstanceIdFn({
+			spaceUid: "home",
+		}),
+	);
 	const applied: string[] = [];
 	const applyFn = vi.fn((snapshot: CommittedTransitionSchema.Type, mode: string) => {
 		applied.push(`${snapshot.sequence}:${snapshot.runtime.currentSpace}:${mode}`);

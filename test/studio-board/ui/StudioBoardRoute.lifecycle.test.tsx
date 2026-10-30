@@ -7,7 +7,7 @@ import { act, useContext, useLayoutEffect, type PropsWithChildren, type ReactNod
 import { createRoot } from "react-dom/client";
 import { expect, it, vi } from "vitest";
 
-import { applyBoardTemplateFx } from "~/board-template/fx/applyBoardTemplateFx";
+import { resetSpaceFx } from "~/space/fx/resetSpaceFx";
 import { ApplicationDiagnostics } from "~/application-diagnostics/service/ApplicationDiagnostics";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import { StudioProjectAtom } from "~/authoring-session/atom/StudioProjectAtom";
@@ -135,8 +135,8 @@ it("settles Detail close when publication replaces the Board and retires the nex
 	const first = Effect.runSync(SubscriptionRef.get(owner.state));
 	if (first.type !== "ready") throw new Error("Initial Board is missing.");
 	const firstItem = first.resource.game.getSnapshotFn().items[0];
-	const templateUid = project.config.start.spaces[0]?.templateUid;
-	if (firstItem === undefined || templateUid === undefined)
+	const spaceUid = project.config.start.initialSpaceUids[0];
+	if (firstItem === undefined || spaceUid === undefined)
 		throw new Error("Initial Board is incomplete.");
 	const registry = AtomRegistry.make({
 		scheduleTask,
@@ -185,8 +185,8 @@ it("settles Detail close when publication replaces the Board and retires the nex
 		await act(async () => {
 			await Effect.runPromise(
 				first.resource.game.runFx(
-					applyBoardTemplateFx({
-						templateUid,
+					resetSpaceFx({
+						spaceUid,
 					}),
 				),
 			);

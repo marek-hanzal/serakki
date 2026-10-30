@@ -1,3 +1,4 @@
+import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Effect, Result } from "effect";
 import { describe, expect, it } from "vitest";
 
@@ -25,7 +26,9 @@ const prepareIdleOwnerInputsFx = Effect.fn("prepareIdleOwnerInputsFx")(function*
 		itemUid: "forge",
 		location: {
 			scope: "board",
-			space: 0,
+			space: readSpaceInstanceIdFn({
+				spaceUid: "home",
+			}),
 			position: {
 				x: 0,
 				y: 0,
@@ -38,7 +41,9 @@ const prepareIdleOwnerInputsFx = Effect.fn("prepareIdleOwnerInputsFx")(function*
 			itemUid: "water",
 			location: {
 				scope: "board",
-				space: 0,
+				space: readSpaceInstanceIdFn({
+					spaceUid: "home",
+				}),
 				position: {
 					x: 1,
 					y: 0,
@@ -59,7 +64,9 @@ const prepareIdleOwnerInputsFx = Effect.fn("prepareIdleOwnerInputsFx")(function*
 		itemUid: "tool",
 		location: {
 			scope: "board",
-			space: 0,
+			space: readSpaceInstanceIdFn({
+				spaceUid: "home",
+			}),
 			position: {
 				x: 2,
 				y: 0,
@@ -106,7 +113,9 @@ describe("removeItemRuntimeTransitionFx owner lifecycle", () => {
 						itemUid: "forge",
 						location: {
 							scope: "board",
-							space: 0,
+							space: readSpaceInstanceIdFn({
+								spaceUid: "home",
+							}),
 							position: {
 								x: 0,
 								y: 0,
@@ -234,12 +243,16 @@ describe("removeItemRuntimeTransitionFx owner lifecycle", () => {
 		expect(result.removed.id).toBe(startProps.ownerItemId);
 		expect(result.transition.events[0]).toEqual({
 			type: GameEventEnumSchema.enum.ItemDisappeared,
-			space: 0,
+			space: readSpaceInstanceIdFn({
+				spaceUid: "home",
+			}),
 			itemId: startProps.ownerItemId,
 			itemUid: "forge",
 			location: {
 				scope: "board",
-				space: 0,
+				space: readSpaceInstanceIdFn({
+					spaceUid: "home",
+				}),
 				position: {
 					x: 0,
 					y: 0,
@@ -272,7 +285,9 @@ describe("removeItemRuntimeTransitionFx owner lifecycle", () => {
 					itemUid: "water",
 					location: {
 						scope: "board",
-						space: 0,
+						space: readSpaceInstanceIdFn({
+							spaceUid: "home",
+						}),
 						position: {
 							x: 0,
 							y: 0,
@@ -365,7 +380,9 @@ it("keeps the owner and every buffered input when one released item cannot be pl
 					itemUid: "water",
 					location: {
 						scope: "board",
-						space: 0,
+						space: readSpaceInstanceIdFn({
+							spaceUid: "home",
+						}),
 						position,
 					},
 				});

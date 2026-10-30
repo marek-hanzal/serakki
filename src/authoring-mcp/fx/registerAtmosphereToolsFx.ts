@@ -85,7 +85,7 @@ const readAtmosphereFx = Effect.fn("readMcpAtmosphereFx")(function* (
 	return atmosphere;
 });
 
-/** Revision-guarded definition authoring; Template references remain repository-owned. */
+/** Revision-guarded definition authoring; Space references remain repository-owned. */
 export const registerAtmosphereToolsFx = Effect.fn("registerAtmosphereToolsFx")(function* ({
 	server,
 	readProjectFx,
@@ -116,7 +116,7 @@ export const registerAtmosphereToolsFx = Effect.fn("registerAtmosphereToolsFx")(
 		{
 			annotations: StudioToolAnnotations.readOnly,
 			description:
-				"Find reusable Atmosphere UIDs, names, lighting modes and the current revision. Templates reference complete definitions through atmosphereUid.",
+				"Find reusable Atmosphere UIDs, names, lighting modes and the current revision. Spaces reference complete definitions through atmosphereUid.",
 			inputSchema: yield* createCatalogInputSchemaFx(AtmosphereCollectionInputSchema),
 		},
 		async (input) =>
@@ -158,7 +158,7 @@ export const registerAtmosphereToolsFx = Effect.fn("registerAtmosphereToolsFx")(
 		{
 			annotations: StudioToolAnnotations.readOnly,
 			description:
-				"Read one Atmosphere and revision. Text lists Templates using it; json returns {revision,atmosphere}.",
+				"Read one Atmosphere and revision. Text lists Spaces using it; json returns {revision,atmosphere}.",
 			inputSchema: yield* createCatalogInputSchemaFx(AtmosphereReadInputSchema),
 		},
 		async ({ atmosphereUid, format }) =>
@@ -171,15 +171,15 @@ export const registerAtmosphereToolsFx = Effect.fn("registerAtmosphereToolsFx")(
 							revision: project.revision,
 							atmosphere,
 						});
-					const templates = (project.config.templates ?? []).filter(
+					const spaces = (project.config.spaces ?? []).filter(
 						(entry) => entry.atmosphereUid === atmosphereUid,
 					);
 					return [
 						`Atmosphere: ${atmosphere.title} [${atmosphere.uid}]`,
 						`Revision: ${project.revision}`,
 						`Lighting: ${atmosphere.lighting.type}`,
-						`Templates using this atmosphere: ${templates.length}`,
-						...templates.map((entry) => `- ${entry.title} [${entry.uid}]`),
+						`Spaces using this atmosphere: ${spaces.length}`,
+						...spaces.map((entry) => `- ${entry.title} [${entry.uid}]`),
 					].join("\n");
 				}),
 			),
@@ -218,7 +218,7 @@ export const registerAtmosphereToolsFx = Effect.fn("registerAtmosphereToolsFx")(
 		{
 			annotations: StudioToolAnnotations.guardedReplace,
 			description:
-				"Edit an Atmosphere name and/or replace its complete lighting treatment at the current revision. Omitted fields are preserved; UID and Template assignments stay unchanged.",
+				"Edit an Atmosphere name and/or replace its complete lighting treatment at the current revision. Omitted fields are preserved; UID and Space assignments stay unchanged.",
 			inputSchema: yield* createCatalogInputSchemaFx(EditAtmosphereInputSchema),
 		},
 		async ({ revision, atmosphereUid, title, lighting }) =>
@@ -248,7 +248,7 @@ export const registerAtmosphereToolsFx = Effect.fn("registerAtmosphereToolsFx")(
 		{
 			annotations: StudioToolAnnotations.guardedReplace,
 			description:
-				"Delete an unreferenced Atmosphere at the current revision. Template assignments block deletion; no cascade or automatic reassignment.",
+				"Delete an unreferenced Atmosphere at the current revision. Space assignments block deletion; no cascade or automatic reassignment.",
 			inputSchema: yield* createCatalogInputSchemaFx(DeleteAtmosphereInputSchema),
 		},
 		async ({ revision, atmosphereUid }) =>

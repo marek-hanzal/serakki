@@ -4,7 +4,7 @@ import type { BoardLineStatusSchema } from "~/studio-board/schema/BoardLineStatu
 export const formatBoardLineStatusFn = (status: BoardLineStatusSchema.Type): string => {
 	const selected = status.lines.find((line) => line.lineUid === status.defaultLineUid);
 	const output = [
-		`Item: ${status.title} [template:${status.itemUid}; instance:${status.ownerItemId}]`,
+		`Item: ${status.title} [definition:${status.itemUid}; instance:${status.ownerItemId}]`,
 		`Board: Space ${status.location.space} (${status.location.position.x}, ${status.location.position.y})`,
 		`Default manual line: ${selected === undefined ? "none" : `${selected.title} [${selected.lineUid}]`}`,
 	];

@@ -1,6 +1,6 @@
 {
 	"serakki": "0.6.1-dev.1",
-	"revision": 1793369612622,
+	"revision": 1793375513743,
 	"version": {
 		"major": 1,
 		"minor": 0
@@ -4699,7 +4699,7 @@
 				"line-input:autofill-started": "r8j85m4ar8fhx0ialyk6f1u4"
 			}
 		},
-		"templates": [
+		"spaces": [
 			{
 				"width": 13,
 				"height": 7,
@@ -6395,7 +6395,105 @@
 				],
 				"uid": "dop64hyuc7m0p78aokn60rg4",
 				"title": "The Little Western Observatory — Lens Workshop",
-				"atmosphereUid": "ad973f37-916b-441e-bf71-f31035e34223"
+				"atmosphereUid": "ad973f37-916b-441e-bf71-f31035e34223",
+				"mask": [
+					{
+						"x": 0,
+						"y": 0
+					},
+					{
+						"x": 1,
+						"y": 0
+					},
+					{
+						"x": 2,
+						"y": 0
+					},
+					{
+						"x": 8,
+						"y": 0
+					},
+					{
+						"x": 9,
+						"y": 0
+					},
+					{
+						"x": 10,
+						"y": 0
+					},
+					{
+						"x": 0,
+						"y": 1
+					},
+					{
+						"x": 1,
+						"y": 1
+					},
+					{
+						"x": 9,
+						"y": 1
+					},
+					{
+						"x": 10,
+						"y": 1
+					},
+					{
+						"x": 0,
+						"y": 2
+					},
+					{
+						"x": 10,
+						"y": 2
+					},
+					{
+						"x": 0,
+						"y": 8
+					},
+					{
+						"x": 10,
+						"y": 8
+					},
+					{
+						"x": 0,
+						"y": 9
+					},
+					{
+						"x": 1,
+						"y": 9
+					},
+					{
+						"x": 9,
+						"y": 9
+					},
+					{
+						"x": 10,
+						"y": 9
+					},
+					{
+						"x": 0,
+						"y": 10
+					},
+					{
+						"x": 1,
+						"y": 10
+					},
+					{
+						"x": 2,
+						"y": 10
+					},
+					{
+						"x": 8,
+						"y": 10
+					},
+					{
+						"x": 9,
+						"y": 10
+					},
+					{
+						"x": 10,
+						"y": 10
+					}
+				]
 			},
 			{
 				"width": 9,
@@ -6544,7 +6642,57 @@
 				],
 				"uid": "rdq9mjf7q8n5a2c5s78w1lvi",
 				"title": "The Little Western Observatory — Mirror Archive",
-				"atmosphereUid": "ad973f37-916b-441e-bf71-f31035e34223"
+				"atmosphereUid": "ad973f37-916b-441e-bf71-f31035e34223",
+				"mask": [
+					{
+						"x": 0,
+						"y": 0
+					},
+					{
+						"x": 1,
+						"y": 0
+					},
+					{
+						"x": 7,
+						"y": 0
+					},
+					{
+						"x": 8,
+						"y": 0
+					},
+					{
+						"x": 0,
+						"y": 1
+					},
+					{
+						"x": 8,
+						"y": 1
+					},
+					{
+						"x": 0,
+						"y": 7
+					},
+					{
+						"x": 8,
+						"y": 7
+					},
+					{
+						"x": 0,
+						"y": 8
+					},
+					{
+						"x": 1,
+						"y": 8
+					},
+					{
+						"x": 7,
+						"y": 8
+					},
+					{
+						"x": 8,
+						"y": 8
+					}
+				]
 			},
 			{
 				"width": 9,
@@ -50647,100 +50795,31 @@
 		},
 		"start": {
 			"time": 720,
-			"currentSpace": 0,
-			"spaces": [
-				{
-					"space": 0,
-					"templateUid": "1ddb68e4-065e-4d57-8430-41505811798c"
-				},
-				{
-					"space": 1,
-					"templateUid": "ocorn4h6vnhdzj601ydz39h8"
-				},
-				{
-					"space": 2,
-					"templateUid": "eea4ji6oldrvsey05chdy148"
-				},
-				{
-					"space": 3,
-					"templateUid": "r86jygt85vi8cgtx9wwq1fnp"
-				},
-				{
-					"space": 4,
-					"templateUid": "f9myjv2l7gs3e8u7bzdp7yfq"
-				},
-				{
-					"space": 60,
-					"templateUid": "p2fpw4cel3xoz1cny63rzq6t"
-				},
-				{
-					"space": 61,
-					"templateUid": "a7fehnu101zvy5j5cq9qkk8f"
-				},
-				{
-					"space": 20,
-					"templateUid": "rn7q1m49x8rf8z8gvpr32ugf"
-				},
-				{
-					"space": 21,
-					"templateUid": "d40j8hycdsiyontbqenr6haz"
-				},
-				{
-					"space": 10,
-					"templateUid": "dop64hyuc7m0p78aokn60rg4"
-				},
-				{
-					"space": 11,
-					"templateUid": "rdq9mjf7q8n5a2c5s78w1lvi"
-				},
-				{
-					"space": 40,
-					"templateUid": "rlmb8qiq3rpox8aglz2vkx89"
-				},
-				{
-					"space": 41,
-					"templateUid": "aaiw8nqguzmimhmskdhcouco"
-				},
-				{
-					"space": 42,
-					"templateUid": "sc1k9y691eg8m9ivgu8kjx5v"
-				},
-				{
-					"space": 30,
-					"templateUid": "xyaz1myv0nnjb64df59entsy"
-				},
-				{
-					"space": 31,
-					"templateUid": "jjh3ldv6bcwu5chp36lkee8c"
-				},
-				{
-					"space": 50,
-					"templateUid": "wfm15xzzaca7cafliozhb5ue"
-				},
-				{
-					"space": 51,
-					"templateUid": "b5svse536a9ltyz74wqo3wig"
-				},
-				{
-					"space": 70,
-					"templateUid": "d9de1t0x98u12ggrguh32ooc"
-				},
-				{
-					"space": 71,
-					"templateUid": "bvseyllzwz16qmiq5sol9nak"
-				},
-				{
-					"space": 32,
-					"templateUid": "j5xzxdbejcqhmuplh51ooh7q"
-				},
-				{
-					"space": 90,
-					"templateUid": "l3y9r2cky10eu8ghgt321fr9"
-				},
-				{
-					"space": 52,
-					"templateUid": "pn2zqgq5ed92zh8cui44f6w1"
-				}
+			"currentSpaceUid": "1ddb68e4-065e-4d57-8430-41505811798c",
+			"initialSpaceUids": [
+				"1ddb68e4-065e-4d57-8430-41505811798c",
+				"ocorn4h6vnhdzj601ydz39h8",
+				"eea4ji6oldrvsey05chdy148",
+				"r86jygt85vi8cgtx9wwq1fnp",
+				"f9myjv2l7gs3e8u7bzdp7yfq",
+				"p2fpw4cel3xoz1cny63rzq6t",
+				"a7fehnu101zvy5j5cq9qkk8f",
+				"rn7q1m49x8rf8z8gvpr32ugf",
+				"d40j8hycdsiyontbqenr6haz",
+				"dop64hyuc7m0p78aokn60rg4",
+				"rdq9mjf7q8n5a2c5s78w1lvi",
+				"rlmb8qiq3rpox8aglz2vkx89",
+				"aaiw8nqguzmimhmskdhcouco",
+				"sc1k9y691eg8m9ivgu8kjx5v",
+				"xyaz1myv0nnjb64df59entsy",
+				"jjh3ldv6bcwu5chp36lkee8c",
+				"wfm15xzzaca7cafliozhb5ue",
+				"b5svse536a9ltyz74wqo3wig",
+				"d9de1t0x98u12ggrguh32ooc",
+				"bvseyllzwz16qmiq5sol9nak",
+				"j5xzxdbejcqhmuplh51ooh7q",
+				"l3y9r2cky10eu8ghgt321fr9",
+				"pn2zqgq5ed92zh8cui44f6w1"
 			]
 		},
 		"items": {
@@ -50760,7 +50839,10 @@
 				"merge": [
 					{
 						"action": "space",
-						"space": 32,
+						"space": {
+							"type": "space",
+							"spaceUid": "j5xzxdbejcqhmuplh51ooh7q"
+						},
 						"effect": "keep"
 					}
 				],
@@ -50787,7 +50869,10 @@
 										"outcome": [
 											{
 												"type": "space",
-												"space": 32,
+												"space": {
+													"type": "space",
+													"spaceUid": "j5xzxdbejcqhmuplh51ooh7q"
+												},
 												"rules": []
 											}
 										]
@@ -51748,7 +51833,6 @@
 													"max": 1
 												},
 												"placement": "drop",
-												"space": 90,
 												"rules": [
 													{
 														"when": [
@@ -51769,7 +51853,8 @@
 												"position": {
 													"x": 5,
 													"y": 1
-												}
+												},
+												"spaceUid": "l3y9r2cky10eu8ghgt321fr9"
 											},
 											{
 												"type": "item",
@@ -51779,7 +51864,6 @@
 													"max": 1
 												},
 												"placement": "drop",
-												"space": 90,
 												"rules": [
 													{
 														"when": [
@@ -51800,7 +51884,8 @@
 												"position": {
 													"x": 3,
 													"y": 2
-												}
+												},
+												"spaceUid": "l3y9r2cky10eu8ghgt321fr9"
 											}
 										]
 									}
@@ -51862,7 +51947,6 @@
 													"max": 1
 												},
 												"placement": "drop",
-												"space": 90,
 												"rules": [
 													{
 														"when": [
@@ -51883,7 +51967,8 @@
 												"position": {
 													"x": 5,
 													"y": 1
-												}
+												},
+												"spaceUid": "l3y9r2cky10eu8ghgt321fr9"
 											},
 											{
 												"type": "item",
@@ -51893,7 +51978,6 @@
 													"max": 1
 												},
 												"placement": "drop",
-												"space": 90,
 												"rules": [
 													{
 														"when": [
@@ -51914,7 +51998,8 @@
 												"position": {
 													"x": 3,
 													"y": 2
-												}
+												},
+												"spaceUid": "l3y9r2cky10eu8ghgt321fr9"
 											}
 										]
 									}
@@ -51966,7 +52051,6 @@
 													"max": 1
 												},
 												"placement": "drop",
-												"space": 90,
 												"rules": [
 													{
 														"when": [
@@ -51987,7 +52071,8 @@
 												"position": {
 													"x": 5,
 													"y": 1
-												}
+												},
+												"spaceUid": "l3y9r2cky10eu8ghgt321fr9"
 											},
 											{
 												"type": "item",
@@ -51997,7 +52082,6 @@
 													"max": 1
 												},
 												"placement": "drop",
-												"space": 90,
 												"rules": [
 													{
 														"when": [
@@ -52018,7 +52102,8 @@
 												"position": {
 													"x": 3,
 													"y": 2
-												}
+												},
+												"spaceUid": "l3y9r2cky10eu8ghgt321fr9"
 											}
 										]
 									}
@@ -52070,7 +52155,6 @@
 													"max": 1
 												},
 												"placement": "drop",
-												"space": 90,
 												"rules": [
 													{
 														"when": [
@@ -52091,7 +52175,8 @@
 												"position": {
 													"x": 5,
 													"y": 1
-												}
+												},
+												"spaceUid": "l3y9r2cky10eu8ghgt321fr9"
 											},
 											{
 												"type": "item",
@@ -52101,7 +52186,6 @@
 													"max": 1
 												},
 												"placement": "drop",
-												"space": 90,
 												"rules": [
 													{
 														"when": [
@@ -52122,7 +52206,8 @@
 												"position": {
 													"x": 3,
 													"y": 2
-												}
+												},
+												"spaceUid": "l3y9r2cky10eu8ghgt321fr9"
 											}
 										]
 									}
@@ -52353,7 +52438,10 @@
 				"merge": [
 					{
 						"action": "space",
-						"space": 60,
+						"space": {
+							"type": "space",
+							"spaceUid": "p2fpw4cel3xoz1cny63rzq6t"
+						},
 						"effect": "keep"
 					}
 				],
@@ -52381,7 +52469,10 @@
 										"outcome": [
 											{
 												"type": "space",
-												"space": 60,
+												"space": {
+													"type": "space",
+													"spaceUid": "p2fpw4cel3xoz1cny63rzq6t"
+												},
 												"rules": []
 											}
 										]
@@ -52678,7 +52769,6 @@
 													"max": 1
 												},
 												"placement": "drop",
-												"space": 90,
 												"rules": [
 													{
 														"when": [
@@ -52699,7 +52789,8 @@
 												"position": {
 													"x": 5,
 													"y": 1
-												}
+												},
+												"spaceUid": "l3y9r2cky10eu8ghgt321fr9"
 											},
 											{
 												"type": "item",
@@ -52709,7 +52800,6 @@
 													"max": 1
 												},
 												"placement": "drop",
-												"space": 90,
 												"rules": [
 													{
 														"when": [
@@ -52730,7 +52820,8 @@
 												"position": {
 													"x": 3,
 													"y": 2
-												}
+												},
+												"spaceUid": "l3y9r2cky10eu8ghgt321fr9"
 											}
 										]
 									}
@@ -52782,7 +52873,6 @@
 													"max": 1
 												},
 												"placement": "drop",
-												"space": 90,
 												"rules": [
 													{
 														"when": [
@@ -52803,7 +52893,8 @@
 												"position": {
 													"x": 5,
 													"y": 1
-												}
+												},
+												"spaceUid": "l3y9r2cky10eu8ghgt321fr9"
 											},
 											{
 												"type": "item",
@@ -52813,7 +52904,6 @@
 													"max": 1
 												},
 												"placement": "drop",
-												"space": 90,
 												"rules": [
 													{
 														"when": [
@@ -52834,7 +52924,8 @@
 												"position": {
 													"x": 3,
 													"y": 2
-												}
+												},
+												"spaceUid": "l3y9r2cky10eu8ghgt321fr9"
 											}
 										]
 									}
@@ -52876,7 +52967,6 @@
 													"max": 1
 												},
 												"placement": "drop",
-												"space": 90,
 												"rules": [
 													{
 														"when": [
@@ -52897,7 +52987,8 @@
 												"position": {
 													"x": 5,
 													"y": 1
-												}
+												},
+												"spaceUid": "l3y9r2cky10eu8ghgt321fr9"
 											},
 											{
 												"type": "item",
@@ -52907,7 +52998,6 @@
 													"max": 1
 												},
 												"placement": "drop",
-												"space": 90,
 												"rules": [
 													{
 														"when": [
@@ -52928,7 +53018,8 @@
 												"position": {
 													"x": 3,
 													"y": 2
-												}
+												},
+												"spaceUid": "l3y9r2cky10eu8ghgt321fr9"
 											}
 										]
 									}
@@ -52970,7 +53061,6 @@
 													"max": 1
 												},
 												"placement": "drop",
-												"space": 90,
 												"rules": [
 													{
 														"when": [
@@ -52991,7 +53081,8 @@
 												"position": {
 													"x": 5,
 													"y": 1
-												}
+												},
+												"spaceUid": "l3y9r2cky10eu8ghgt321fr9"
 											},
 											{
 												"type": "item",
@@ -53001,7 +53092,6 @@
 													"max": 1
 												},
 												"placement": "drop",
-												"space": 90,
 												"rules": [
 													{
 														"when": [
@@ -53022,7 +53112,8 @@
 												"position": {
 													"x": 3,
 													"y": 2
-												}
+												},
+												"spaceUid": "l3y9r2cky10eu8ghgt321fr9"
 											}
 										]
 									}
@@ -53829,7 +53920,10 @@
 				"merge": [
 					{
 						"action": "space",
-						"space": 1,
+						"space": {
+							"type": "space",
+							"spaceUid": "ocorn4h6vnhdzj601ydz39h8"
+						},
 						"effect": "keep"
 					}
 				],
@@ -53878,7 +53972,10 @@
 										"outcome": [
 											{
 												"type": "space",
-												"space": 1,
+												"space": {
+													"type": "space",
+													"spaceUid": "ocorn4h6vnhdzj601ydz39h8"
+												},
 												"rules": []
 											}
 										]
@@ -54018,7 +54115,10 @@
 				"merge": [
 					{
 						"action": "space",
-						"space": 51,
+						"space": {
+							"type": "space",
+							"spaceUid": "b5svse536a9ltyz74wqo3wig"
+						},
 						"effect": "keep"
 					}
 				],
@@ -54046,7 +54146,10 @@
 										"outcome": [
 											{
 												"type": "space",
-												"space": 51,
+												"space": {
+													"type": "space",
+													"spaceUid": "b5svse536a9ltyz74wqo3wig"
+												},
 												"rules": []
 											}
 										]
@@ -55217,7 +55320,10 @@
 				"merge": [
 					{
 						"action": "space",
-						"space": 51,
+						"space": {
+							"type": "space",
+							"spaceUid": "b5svse536a9ltyz74wqo3wig"
+						},
 						"effect": "keep"
 					}
 				],
@@ -55266,7 +55372,10 @@
 										"outcome": [
 											{
 												"type": "space",
-												"space": 51,
+												"space": {
+													"type": "space",
+													"spaceUid": "b5svse536a9ltyz74wqo3wig"
+												},
 												"rules": []
 											}
 										]
@@ -56013,7 +56122,10 @@
 				"merge": [
 					{
 						"action": "space",
-						"space": 42,
+						"space": {
+							"type": "space",
+							"spaceUid": "sc1k9y691eg8m9ivgu8kjx5v"
+						},
 						"effect": "keep"
 					}
 				],
@@ -56076,7 +56188,10 @@
 											},
 											{
 												"type": "space",
-												"space": 42,
+												"space": {
+													"type": "space",
+													"spaceUid": "sc1k9y691eg8m9ivgu8kjx5v"
+												},
 												"rules": []
 											}
 										]
@@ -56292,7 +56407,10 @@
 				"merge": [
 					{
 						"action": "space",
-						"space": 41,
+						"space": {
+							"type": "space",
+							"spaceUid": "aaiw8nqguzmimhmskdhcouco"
+						},
 						"effect": "keep"
 					}
 				],
@@ -56320,7 +56438,10 @@
 										"outcome": [
 											{
 												"type": "space",
-												"space": 41,
+												"space": {
+													"type": "space",
+													"spaceUid": "aaiw8nqguzmimhmskdhcouco"
+												},
 												"rules": []
 											}
 										]
@@ -58573,7 +58694,10 @@
 				"merge": [
 					{
 						"action": "space",
-						"space": 1,
+						"space": {
+							"type": "space",
+							"spaceUid": "ocorn4h6vnhdzj601ydz39h8"
+						},
 						"effect": "keep"
 					}
 				],
@@ -58601,7 +58725,10 @@
 										"outcome": [
 											{
 												"type": "space",
-												"space": 1,
+												"space": {
+													"type": "space",
+													"spaceUid": "ocorn4h6vnhdzj601ydz39h8"
+												},
 												"rules": []
 											}
 										]
@@ -58853,7 +58980,10 @@
 				"merge": [
 					{
 						"action": "space",
-						"space": 41,
+						"space": {
+							"type": "space",
+							"spaceUid": "aaiw8nqguzmimhmskdhcouco"
+						},
 						"effect": "keep"
 					}
 				],
@@ -58881,7 +59011,10 @@
 										"outcome": [
 											{
 												"type": "space",
-												"space": 41,
+												"space": {
+													"type": "space",
+													"spaceUid": "aaiw8nqguzmimhmskdhcouco"
+												},
 												"rules": []
 											}
 										]
@@ -60073,12 +60206,12 @@
 													"max": 1
 												},
 												"placement": "drop",
-												"space": 90,
 												"rules": [],
 												"position": {
 													"x": 6,
 													"y": 2
-												}
+												},
+												"spaceUid": "l3y9r2cky10eu8ghgt321fr9"
 											}
 										]
 									}
@@ -60372,7 +60505,10 @@
 				"merge": [
 					{
 						"action": "space",
-						"space": 11,
+						"space": {
+							"type": "space",
+							"spaceUid": "rdq9mjf7q8n5a2c5s78w1lvi"
+						},
 						"effect": "keep"
 					}
 				],
@@ -60399,7 +60535,10 @@
 										"outcome": [
 											{
 												"type": "space",
-												"space": 11,
+												"space": {
+													"type": "space",
+													"spaceUid": "rdq9mjf7q8n5a2c5s78w1lvi"
+												},
 												"rules": []
 											}
 										]
@@ -61414,7 +61553,10 @@
 				"merge": [
 					{
 						"action": "space",
-						"space": 0,
+						"space": {
+							"type": "space",
+							"spaceUid": "1ddb68e4-065e-4d57-8430-41505811798c"
+						},
 						"effect": "keep"
 					}
 				],
@@ -61442,7 +61584,10 @@
 										"outcome": [
 											{
 												"type": "space",
-												"space": 0,
+												"space": {
+													"type": "space",
+													"spaceUid": "1ddb68e4-065e-4d57-8430-41505811798c"
+												},
 												"rules": []
 											}
 										]
@@ -62396,7 +62541,6 @@
 													"max": 1
 												},
 												"placement": "drop",
-												"space": 90,
 												"rules": [
 													{
 														"when": [
@@ -62417,7 +62561,8 @@
 												"position": {
 													"x": 5,
 													"y": 1
-												}
+												},
+												"spaceUid": "l3y9r2cky10eu8ghgt321fr9"
 											},
 											{
 												"type": "item",
@@ -62427,7 +62572,6 @@
 													"max": 1
 												},
 												"placement": "drop",
-												"space": 90,
 												"rules": [
 													{
 														"when": [
@@ -62448,7 +62592,8 @@
 												"position": {
 													"x": 3,
 													"y": 2
-												}
+												},
+												"spaceUid": "l3y9r2cky10eu8ghgt321fr9"
 											}
 										]
 									}
@@ -62510,7 +62655,6 @@
 													"max": 1
 												},
 												"placement": "drop",
-												"space": 90,
 												"rules": [
 													{
 														"when": [
@@ -62531,7 +62675,8 @@
 												"position": {
 													"x": 5,
 													"y": 1
-												}
+												},
+												"spaceUid": "l3y9r2cky10eu8ghgt321fr9"
 											},
 											{
 												"type": "item",
@@ -62541,7 +62686,6 @@
 													"max": 1
 												},
 												"placement": "drop",
-												"space": 90,
 												"rules": [
 													{
 														"when": [
@@ -62562,7 +62706,8 @@
 												"position": {
 													"x": 3,
 													"y": 2
-												}
+												},
+												"spaceUid": "l3y9r2cky10eu8ghgt321fr9"
 											}
 										]
 									}
@@ -62614,7 +62759,6 @@
 													"max": 1
 												},
 												"placement": "drop",
-												"space": 90,
 												"rules": [
 													{
 														"when": [
@@ -62635,7 +62779,8 @@
 												"position": {
 													"x": 5,
 													"y": 1
-												}
+												},
+												"spaceUid": "l3y9r2cky10eu8ghgt321fr9"
 											},
 											{
 												"type": "item",
@@ -62645,7 +62790,6 @@
 													"max": 1
 												},
 												"placement": "drop",
-												"space": 90,
 												"rules": [
 													{
 														"when": [
@@ -62666,7 +62810,8 @@
 												"position": {
 													"x": 3,
 													"y": 2
-												}
+												},
+												"spaceUid": "l3y9r2cky10eu8ghgt321fr9"
 											}
 										]
 									}
@@ -62718,7 +62863,6 @@
 													"max": 1
 												},
 												"placement": "drop",
-												"space": 90,
 												"rules": [
 													{
 														"when": [
@@ -62739,7 +62883,8 @@
 												"position": {
 													"x": 5,
 													"y": 1
-												}
+												},
+												"spaceUid": "l3y9r2cky10eu8ghgt321fr9"
 											},
 											{
 												"type": "item",
@@ -62749,7 +62894,6 @@
 													"max": 1
 												},
 												"placement": "drop",
-												"space": 90,
 												"rules": [
 													{
 														"when": [
@@ -62770,7 +62914,8 @@
 												"position": {
 													"x": 3,
 													"y": 2
-												}
+												},
+												"spaceUid": "l3y9r2cky10eu8ghgt321fr9"
 											}
 										]
 									}
@@ -62957,7 +63102,10 @@
 				"merge": [
 					{
 						"action": "space",
-						"space": 50,
+						"space": {
+							"type": "space",
+							"spaceUid": "wfm15xzzaca7cafliozhb5ue"
+						},
 						"effect": "keep"
 					}
 				],
@@ -62985,7 +63133,10 @@
 										"outcome": [
 											{
 												"type": "space",
-												"space": 50,
+												"space": {
+													"type": "space",
+													"spaceUid": "wfm15xzzaca7cafliozhb5ue"
+												},
 												"rules": []
 											}
 										]
@@ -63012,7 +63163,10 @@
 				"merge": [
 					{
 						"action": "space",
-						"space": 1,
+						"space": {
+							"type": "space",
+							"spaceUid": "ocorn4h6vnhdzj601ydz39h8"
+						},
 						"effect": "keep"
 					}
 				],
@@ -63040,7 +63194,10 @@
 										"outcome": [
 											{
 												"type": "space",
-												"space": 1,
+												"space": {
+													"type": "space",
+													"spaceUid": "ocorn4h6vnhdzj601ydz39h8"
+												},
 												"rules": []
 											}
 										]
@@ -63515,7 +63672,10 @@
 				"merge": [
 					{
 						"action": "space",
-						"space": 1,
+						"space": {
+							"type": "space",
+							"spaceUid": "ocorn4h6vnhdzj601ydz39h8"
+						},
 						"effect": "keep"
 					}
 				],
@@ -63543,7 +63703,10 @@
 										"outcome": [
 											{
 												"type": "space",
-												"space": 1,
+												"space": {
+													"type": "space",
+													"spaceUid": "ocorn4h6vnhdzj601ydz39h8"
+												},
 												"rules": []
 											}
 										]
@@ -65692,7 +65855,10 @@
 				"merge": [
 					{
 						"action": "space",
-						"space": 70,
+						"space": {
+							"type": "space",
+							"spaceUid": "d9de1t0x98u12ggrguh32ooc"
+						},
 						"effect": "keep"
 					}
 				],
@@ -65720,7 +65886,10 @@
 										"outcome": [
 											{
 												"type": "space",
-												"space": 70,
+												"space": {
+													"type": "space",
+													"spaceUid": "d9de1t0x98u12ggrguh32ooc"
+												},
 												"rules": []
 											}
 										]
@@ -65908,7 +66077,6 @@
 													"max": 1
 												},
 												"placement": "drop",
-												"space": 90,
 												"rules": [
 													{
 														"when": [
@@ -65929,7 +66097,8 @@
 												"position": {
 													"x": 5,
 													"y": 1
-												}
+												},
+												"spaceUid": "l3y9r2cky10eu8ghgt321fr9"
 											},
 											{
 												"type": "item",
@@ -65939,7 +66108,6 @@
 													"max": 1
 												},
 												"placement": "drop",
-												"space": 90,
 												"rules": [
 													{
 														"when": [
@@ -65960,7 +66128,8 @@
 												"position": {
 													"x": 3,
 													"y": 2
-												}
+												},
+												"spaceUid": "l3y9r2cky10eu8ghgt321fr9"
 											}
 										]
 									}
@@ -66022,7 +66191,6 @@
 													"max": 1
 												},
 												"placement": "drop",
-												"space": 90,
 												"rules": [
 													{
 														"when": [
@@ -66043,7 +66211,8 @@
 												"position": {
 													"x": 5,
 													"y": 1
-												}
+												},
+												"spaceUid": "l3y9r2cky10eu8ghgt321fr9"
 											},
 											{
 												"type": "item",
@@ -66053,7 +66222,6 @@
 													"max": 1
 												},
 												"placement": "drop",
-												"space": 90,
 												"rules": [
 													{
 														"when": [
@@ -66074,7 +66242,8 @@
 												"position": {
 													"x": 3,
 													"y": 2
-												}
+												},
+												"spaceUid": "l3y9r2cky10eu8ghgt321fr9"
 											}
 										]
 									}
@@ -66126,7 +66295,6 @@
 													"max": 1
 												},
 												"placement": "drop",
-												"space": 90,
 												"rules": [
 													{
 														"when": [
@@ -66147,7 +66315,8 @@
 												"position": {
 													"x": 5,
 													"y": 1
-												}
+												},
+												"spaceUid": "l3y9r2cky10eu8ghgt321fr9"
 											},
 											{
 												"type": "item",
@@ -66157,7 +66326,6 @@
 													"max": 1
 												},
 												"placement": "drop",
-												"space": 90,
 												"rules": [
 													{
 														"when": [
@@ -66178,7 +66346,8 @@
 												"position": {
 													"x": 3,
 													"y": 2
-												}
+												},
+												"spaceUid": "l3y9r2cky10eu8ghgt321fr9"
 											}
 										]
 									}
@@ -66230,7 +66399,6 @@
 													"max": 1
 												},
 												"placement": "drop",
-												"space": 90,
 												"rules": [
 													{
 														"when": [
@@ -66251,7 +66419,8 @@
 												"position": {
 													"x": 5,
 													"y": 1
-												}
+												},
+												"spaceUid": "l3y9r2cky10eu8ghgt321fr9"
 											},
 											{
 												"type": "item",
@@ -66261,7 +66430,6 @@
 													"max": 1
 												},
 												"placement": "drop",
-												"space": 90,
 												"rules": [
 													{
 														"when": [
@@ -66282,7 +66450,8 @@
 												"position": {
 													"x": 3,
 													"y": 2
-												}
+												},
+												"spaceUid": "l3y9r2cky10eu8ghgt321fr9"
 											}
 										]
 									}
@@ -68218,12 +68387,12 @@
 													"max": 1
 												},
 												"placement": "drop",
-												"space": 52,
 												"rules": [],
 												"position": {
 													"x": 6,
 													"y": 4
-												}
+												},
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
 											},
 											{
 												"type": "item",
@@ -68233,12 +68402,12 @@
 													"max": 1
 												},
 												"placement": "drop",
-												"space": 52,
 												"rules": [],
 												"position": {
 													"x": 5,
 													"y": 2
-												}
+												},
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
 											},
 											{
 												"type": "item",
@@ -68248,12 +68417,12 @@
 													"max": 1
 												},
 												"placement": "drop",
-												"space": 52,
 												"rules": [],
 												"position": {
 													"x": 8,
 													"y": 3
-												}
+												},
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
 											},
 											{
 												"type": "item",
@@ -68263,12 +68432,12 @@
 													"max": 1
 												},
 												"placement": "drop",
-												"space": 52,
 												"rules": [],
 												"position": {
 													"x": 1,
 													"y": 0
-												}
+												},
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
 											},
 											{
 												"type": "item",
@@ -68278,12 +68447,12 @@
 													"max": 1
 												},
 												"placement": "drop",
-												"space": 52,
 												"rules": [],
 												"position": {
 													"x": 10,
 													"y": 0
-												}
+												},
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
 											},
 											{
 												"type": "item",
@@ -68293,12 +68462,12 @@
 													"max": 1
 												},
 												"placement": "drop",
-												"space": 52,
 												"rules": [],
 												"position": {
 													"x": 11,
 													"y": 5
-												}
+												},
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
 											},
 											{
 												"type": "item",
@@ -68308,12 +68477,12 @@
 													"max": 1
 												},
 												"placement": "drop",
-												"space": 52,
 												"rules": [],
 												"position": {
 													"x": 12,
 													"y": 6
-												}
+												},
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
 											},
 											{
 												"type": "item",
@@ -68323,12 +68492,12 @@
 													"max": 1
 												},
 												"placement": "drop",
-												"space": 52,
 												"rules": [],
 												"position": {
 													"x": 3,
 													"y": 1
-												}
+												},
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
 											}
 										]
 									}
@@ -68630,12 +68799,12 @@
 													"max": 1
 												},
 												"placement": "drop",
-												"space": 52,
 												"rules": [],
 												"position": {
 													"x": 6,
 													"y": 4
-												}
+												},
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
 											},
 											{
 												"type": "item",
@@ -68645,12 +68814,12 @@
 													"max": 1
 												},
 												"placement": "drop",
-												"space": 52,
 												"rules": [],
 												"position": {
 													"x": 5,
 													"y": 2
-												}
+												},
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
 											},
 											{
 												"type": "item",
@@ -68660,12 +68829,12 @@
 													"max": 1
 												},
 												"placement": "drop",
-												"space": 52,
 												"rules": [],
 												"position": {
 													"x": 8,
 													"y": 3
-												}
+												},
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
 											},
 											{
 												"type": "item",
@@ -68675,12 +68844,12 @@
 													"max": 1
 												},
 												"placement": "drop",
-												"space": 52,
 												"rules": [],
 												"position": {
 													"x": 1,
 													"y": 0
-												}
+												},
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
 											},
 											{
 												"type": "item",
@@ -68690,12 +68859,12 @@
 													"max": 1
 												},
 												"placement": "drop",
-												"space": 52,
 												"rules": [],
 												"position": {
 													"x": 10,
 													"y": 0
-												}
+												},
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
 											},
 											{
 												"type": "item",
@@ -68705,12 +68874,12 @@
 													"max": 1
 												},
 												"placement": "drop",
-												"space": 52,
 												"rules": [],
 												"position": {
 													"x": 11,
 													"y": 5
-												}
+												},
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
 											},
 											{
 												"type": "item",
@@ -68720,12 +68889,12 @@
 													"max": 1
 												},
 												"placement": "drop",
-												"space": 52,
 												"rules": [],
 												"position": {
 													"x": 12,
 													"y": 6
-												}
+												},
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
 											},
 											{
 												"type": "item",
@@ -68735,12 +68904,12 @@
 													"max": 1
 												},
 												"placement": "drop",
-												"space": 52,
 												"rules": [],
 												"position": {
 													"x": 3,
 													"y": 1
-												}
+												},
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
 											}
 										]
 									}
@@ -69042,12 +69211,12 @@
 													"max": 1
 												},
 												"placement": "drop",
-												"space": 52,
 												"rules": [],
 												"position": {
 													"x": 6,
 													"y": 4
-												}
+												},
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
 											},
 											{
 												"type": "item",
@@ -69057,12 +69226,12 @@
 													"max": 1
 												},
 												"placement": "drop",
-												"space": 52,
 												"rules": [],
 												"position": {
 													"x": 5,
 													"y": 2
-												}
+												},
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
 											},
 											{
 												"type": "item",
@@ -69072,12 +69241,12 @@
 													"max": 1
 												},
 												"placement": "drop",
-												"space": 52,
 												"rules": [],
 												"position": {
 													"x": 8,
 													"y": 3
-												}
+												},
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
 											},
 											{
 												"type": "item",
@@ -69087,12 +69256,12 @@
 													"max": 1
 												},
 												"placement": "drop",
-												"space": 52,
 												"rules": [],
 												"position": {
 													"x": 1,
 													"y": 0
-												}
+												},
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
 											},
 											{
 												"type": "item",
@@ -69102,12 +69271,12 @@
 													"max": 1
 												},
 												"placement": "drop",
-												"space": 52,
 												"rules": [],
 												"position": {
 													"x": 10,
 													"y": 0
-												}
+												},
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
 											},
 											{
 												"type": "item",
@@ -69117,12 +69286,12 @@
 													"max": 1
 												},
 												"placement": "drop",
-												"space": 52,
 												"rules": [],
 												"position": {
 													"x": 11,
 													"y": 5
-												}
+												},
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
 											},
 											{
 												"type": "item",
@@ -69132,12 +69301,12 @@
 													"max": 1
 												},
 												"placement": "drop",
-												"space": 52,
 												"rules": [],
 												"position": {
 													"x": 12,
 													"y": 6
-												}
+												},
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
 											},
 											{
 												"type": "item",
@@ -69147,12 +69316,12 @@
 													"max": 1
 												},
 												"placement": "drop",
-												"space": 52,
 												"rules": [],
 												"position": {
 													"x": 3,
 													"y": 1
-												}
+												},
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
 											}
 										]
 									}
@@ -69454,12 +69623,12 @@
 													"max": 1
 												},
 												"placement": "drop",
-												"space": 52,
 												"rules": [],
 												"position": {
 													"x": 6,
 													"y": 4
-												}
+												},
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
 											},
 											{
 												"type": "item",
@@ -69469,12 +69638,12 @@
 													"max": 1
 												},
 												"placement": "drop",
-												"space": 52,
 												"rules": [],
 												"position": {
 													"x": 5,
 													"y": 2
-												}
+												},
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
 											},
 											{
 												"type": "item",
@@ -69484,12 +69653,12 @@
 													"max": 1
 												},
 												"placement": "drop",
-												"space": 52,
 												"rules": [],
 												"position": {
 													"x": 8,
 													"y": 3
-												}
+												},
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
 											},
 											{
 												"type": "item",
@@ -69499,12 +69668,12 @@
 													"max": 1
 												},
 												"placement": "drop",
-												"space": 52,
 												"rules": [],
 												"position": {
 													"x": 1,
 													"y": 0
-												}
+												},
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
 											},
 											{
 												"type": "item",
@@ -69514,12 +69683,12 @@
 													"max": 1
 												},
 												"placement": "drop",
-												"space": 52,
 												"rules": [],
 												"position": {
 													"x": 10,
 													"y": 0
-												}
+												},
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
 											},
 											{
 												"type": "item",
@@ -69529,12 +69698,12 @@
 													"max": 1
 												},
 												"placement": "drop",
-												"space": 52,
 												"rules": [],
 												"position": {
 													"x": 11,
 													"y": 5
-												}
+												},
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
 											},
 											{
 												"type": "item",
@@ -69544,12 +69713,12 @@
 													"max": 1
 												},
 												"placement": "drop",
-												"space": 52,
 												"rules": [],
 												"position": {
 													"x": 12,
 													"y": 6
-												}
+												},
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
 											},
 											{
 												"type": "item",
@@ -69559,12 +69728,12 @@
 													"max": 1
 												},
 												"placement": "drop",
-												"space": 52,
 												"rules": [],
 												"position": {
 													"x": 3,
 													"y": 1
-												}
+												},
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
 											}
 										]
 									}
@@ -70335,7 +70504,10 @@
 				"merge": [
 					{
 						"action": "space",
-						"space": 1,
+						"space": {
+							"type": "space",
+							"spaceUid": "ocorn4h6vnhdzj601ydz39h8"
+						},
 						"effect": "keep"
 					}
 				],
@@ -70363,7 +70535,10 @@
 										"outcome": [
 											{
 												"type": "space",
-												"space": 1,
+												"space": {
+													"type": "space",
+													"spaceUid": "ocorn4h6vnhdzj601ydz39h8"
+												},
 												"rules": []
 											}
 										]
@@ -70542,12 +70717,12 @@
 													"max": 1
 												},
 												"placement": "drop",
-												"space": 52,
 												"rules": [],
 												"position": {
 													"x": 6,
 													"y": 4
-												}
+												},
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
 											},
 											{
 												"type": "item",
@@ -70557,12 +70732,12 @@
 													"max": 1
 												},
 												"placement": "drop",
-												"space": 52,
 												"rules": [],
 												"position": {
 													"x": 5,
 													"y": 2
-												}
+												},
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
 											},
 											{
 												"type": "item",
@@ -70572,12 +70747,12 @@
 													"max": 1
 												},
 												"placement": "drop",
-												"space": 52,
 												"rules": [],
 												"position": {
 													"x": 8,
 													"y": 3
-												}
+												},
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
 											},
 											{
 												"type": "item",
@@ -70587,12 +70762,12 @@
 													"max": 1
 												},
 												"placement": "drop",
-												"space": 52,
 												"rules": [],
 												"position": {
 													"x": 1,
 													"y": 0
-												}
+												},
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
 											},
 											{
 												"type": "item",
@@ -70602,12 +70777,12 @@
 													"max": 1
 												},
 												"placement": "drop",
-												"space": 52,
 												"rules": [],
 												"position": {
 													"x": 10,
 													"y": 0
-												}
+												},
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
 											},
 											{
 												"type": "item",
@@ -70617,12 +70792,12 @@
 													"max": 1
 												},
 												"placement": "drop",
-												"space": 52,
 												"rules": [],
 												"position": {
 													"x": 11,
 													"y": 5
-												}
+												},
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
 											},
 											{
 												"type": "item",
@@ -70632,12 +70807,12 @@
 													"max": 1
 												},
 												"placement": "drop",
-												"space": 52,
 												"rules": [],
 												"position": {
 													"x": 12,
 													"y": 6
-												}
+												},
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
 											},
 											{
 												"type": "item",
@@ -70647,12 +70822,12 @@
 													"max": 1
 												},
 												"placement": "drop",
-												"space": 52,
 												"rules": [],
 												"position": {
 													"x": 3,
 													"y": 1
-												}
+												},
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
 											}
 										]
 									}
@@ -70954,12 +71129,12 @@
 													"max": 1
 												},
 												"placement": "drop",
-												"space": 52,
 												"rules": [],
 												"position": {
 													"x": 6,
 													"y": 4
-												}
+												},
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
 											},
 											{
 												"type": "item",
@@ -70969,12 +71144,12 @@
 													"max": 1
 												},
 												"placement": "drop",
-												"space": 52,
 												"rules": [],
 												"position": {
 													"x": 5,
 													"y": 2
-												}
+												},
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
 											},
 											{
 												"type": "item",
@@ -70984,12 +71159,12 @@
 													"max": 1
 												},
 												"placement": "drop",
-												"space": 52,
 												"rules": [],
 												"position": {
 													"x": 8,
 													"y": 3
-												}
+												},
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
 											},
 											{
 												"type": "item",
@@ -70999,12 +71174,12 @@
 													"max": 1
 												},
 												"placement": "drop",
-												"space": 52,
 												"rules": [],
 												"position": {
 													"x": 1,
 													"y": 0
-												}
+												},
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
 											},
 											{
 												"type": "item",
@@ -71014,12 +71189,12 @@
 													"max": 1
 												},
 												"placement": "drop",
-												"space": 52,
 												"rules": [],
 												"position": {
 													"x": 10,
 													"y": 0
-												}
+												},
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
 											},
 											{
 												"type": "item",
@@ -71029,12 +71204,12 @@
 													"max": 1
 												},
 												"placement": "drop",
-												"space": 52,
 												"rules": [],
 												"position": {
 													"x": 11,
 													"y": 5
-												}
+												},
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
 											},
 											{
 												"type": "item",
@@ -71044,12 +71219,12 @@
 													"max": 1
 												},
 												"placement": "drop",
-												"space": 52,
 												"rules": [],
 												"position": {
 													"x": 12,
 													"y": 6
-												}
+												},
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
 											},
 											{
 												"type": "item",
@@ -71059,12 +71234,12 @@
 													"max": 1
 												},
 												"placement": "drop",
-												"space": 52,
 												"rules": [],
 												"position": {
 													"x": 3,
 													"y": 1
-												}
+												},
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
 											}
 										]
 									}
@@ -71366,12 +71541,12 @@
 													"max": 1
 												},
 												"placement": "drop",
-												"space": 52,
 												"rules": [],
 												"position": {
 													"x": 6,
 													"y": 4
-												}
+												},
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
 											},
 											{
 												"type": "item",
@@ -71381,12 +71556,12 @@
 													"max": 1
 												},
 												"placement": "drop",
-												"space": 52,
 												"rules": [],
 												"position": {
 													"x": 5,
 													"y": 2
-												}
+												},
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
 											},
 											{
 												"type": "item",
@@ -71396,12 +71571,12 @@
 													"max": 1
 												},
 												"placement": "drop",
-												"space": 52,
 												"rules": [],
 												"position": {
 													"x": 8,
 													"y": 3
-												}
+												},
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
 											},
 											{
 												"type": "item",
@@ -71411,12 +71586,12 @@
 													"max": 1
 												},
 												"placement": "drop",
-												"space": 52,
 												"rules": [],
 												"position": {
 													"x": 1,
 													"y": 0
-												}
+												},
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
 											},
 											{
 												"type": "item",
@@ -71426,12 +71601,12 @@
 													"max": 1
 												},
 												"placement": "drop",
-												"space": 52,
 												"rules": [],
 												"position": {
 													"x": 10,
 													"y": 0
-												}
+												},
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
 											},
 											{
 												"type": "item",
@@ -71441,12 +71616,12 @@
 													"max": 1
 												},
 												"placement": "drop",
-												"space": 52,
 												"rules": [],
 												"position": {
 													"x": 11,
 													"y": 5
-												}
+												},
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
 											},
 											{
 												"type": "item",
@@ -71456,12 +71631,12 @@
 													"max": 1
 												},
 												"placement": "drop",
-												"space": 52,
 												"rules": [],
 												"position": {
 													"x": 12,
 													"y": 6
-												}
+												},
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
 											},
 											{
 												"type": "item",
@@ -71471,12 +71646,12 @@
 													"max": 1
 												},
 												"placement": "drop",
-												"space": 52,
 												"rules": [],
 												"position": {
 													"x": 3,
 													"y": 1
-												}
+												},
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
 											}
 										]
 									}
@@ -71778,12 +71953,12 @@
 													"max": 1
 												},
 												"placement": "drop",
-												"space": 52,
 												"rules": [],
 												"position": {
 													"x": 6,
 													"y": 4
-												}
+												},
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
 											},
 											{
 												"type": "item",
@@ -71793,12 +71968,12 @@
 													"max": 1
 												},
 												"placement": "drop",
-												"space": 52,
 												"rules": [],
 												"position": {
 													"x": 5,
 													"y": 2
-												}
+												},
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
 											},
 											{
 												"type": "item",
@@ -71808,12 +71983,12 @@
 													"max": 1
 												},
 												"placement": "drop",
-												"space": 52,
 												"rules": [],
 												"position": {
 													"x": 8,
 													"y": 3
-												}
+												},
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
 											},
 											{
 												"type": "item",
@@ -71823,12 +71998,12 @@
 													"max": 1
 												},
 												"placement": "drop",
-												"space": 52,
 												"rules": [],
 												"position": {
 													"x": 1,
 													"y": 0
-												}
+												},
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
 											},
 											{
 												"type": "item",
@@ -71838,12 +72013,12 @@
 													"max": 1
 												},
 												"placement": "drop",
-												"space": 52,
 												"rules": [],
 												"position": {
 													"x": 10,
 													"y": 0
-												}
+												},
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
 											},
 											{
 												"type": "item",
@@ -71853,12 +72028,12 @@
 													"max": 1
 												},
 												"placement": "drop",
-												"space": 52,
 												"rules": [],
 												"position": {
 													"x": 11,
 													"y": 5
-												}
+												},
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
 											},
 											{
 												"type": "item",
@@ -71868,12 +72043,12 @@
 													"max": 1
 												},
 												"placement": "drop",
-												"space": 52,
 												"rules": [],
 												"position": {
 													"x": 12,
 													"y": 6
-												}
+												},
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
 											},
 											{
 												"type": "item",
@@ -71883,12 +72058,12 @@
 													"max": 1
 												},
 												"placement": "drop",
-												"space": 52,
 												"rules": [],
 												"position": {
 													"x": 3,
 													"y": 1
-												}
+												},
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
 											}
 										]
 									}
@@ -72179,7 +72354,10 @@
 				"merge": [
 					{
 						"action": "space",
-						"space": 3,
+						"space": {
+							"type": "space",
+							"spaceUid": "r86jygt85vi8cgtx9wwq1fnp"
+						},
 						"effect": "keep"
 					}
 				],
@@ -72207,7 +72385,10 @@
 										"outcome": [
 											{
 												"type": "space",
-												"space": 3,
+												"space": {
+													"type": "space",
+													"spaceUid": "r86jygt85vi8cgtx9wwq1fnp"
+												},
 												"rules": []
 											}
 										]
@@ -73814,7 +73995,10 @@
 				"merge": [
 					{
 						"action": "space",
-						"space": 61,
+						"space": {
+							"type": "space",
+							"spaceUid": "a7fehnu101zvy5j5cq9qkk8f"
+						},
 						"effect": "keep"
 					}
 				],
@@ -73842,7 +74026,10 @@
 										"outcome": [
 											{
 												"type": "space",
-												"space": 61,
+												"space": {
+													"type": "space",
+													"spaceUid": "a7fehnu101zvy5j5cq9qkk8f"
+												},
 												"rules": []
 											}
 										]
@@ -73869,7 +74056,10 @@
 				"merge": [
 					{
 						"action": "space",
-						"space": 1,
+						"space": {
+							"type": "space",
+							"spaceUid": "ocorn4h6vnhdzj601ydz39h8"
+						},
 						"effect": "keep"
 					}
 				],
@@ -73897,7 +74087,10 @@
 										"outcome": [
 											{
 												"type": "space",
-												"space": 1,
+												"space": {
+													"type": "space",
+													"spaceUid": "ocorn4h6vnhdzj601ydz39h8"
+												},
 												"rules": []
 											}
 										]
@@ -74977,7 +75170,10 @@
 				"merge": [
 					{
 						"action": "space",
-						"space": 31,
+						"space": {
+							"type": "space",
+							"spaceUid": "jjh3ldv6bcwu5chp36lkee8c"
+						},
 						"effect": "keep"
 					}
 				],
@@ -75004,7 +75200,10 @@
 										"outcome": [
 											{
 												"type": "space",
-												"space": 31,
+												"space": {
+													"type": "space",
+													"spaceUid": "jjh3ldv6bcwu5chp36lkee8c"
+												},
 												"rules": []
 											}
 										]
@@ -75281,12 +75480,12 @@
 													"max": 1
 												},
 												"placement": "drop",
-												"space": 52,
 												"rules": [],
 												"position": {
 													"x": 6,
 													"y": 4
-												}
+												},
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
 											},
 											{
 												"type": "item",
@@ -75296,12 +75495,12 @@
 													"max": 1
 												},
 												"placement": "drop",
-												"space": 52,
 												"rules": [],
 												"position": {
 													"x": 5,
 													"y": 2
-												}
+												},
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
 											},
 											{
 												"type": "item",
@@ -75311,12 +75510,12 @@
 													"max": 1
 												},
 												"placement": "drop",
-												"space": 52,
 												"rules": [],
 												"position": {
 													"x": 8,
 													"y": 3
-												}
+												},
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
 											},
 											{
 												"type": "item",
@@ -75326,12 +75525,12 @@
 													"max": 1
 												},
 												"placement": "drop",
-												"space": 52,
 												"rules": [],
 												"position": {
 													"x": 1,
 													"y": 0
-												}
+												},
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
 											},
 											{
 												"type": "item",
@@ -75341,12 +75540,12 @@
 													"max": 1
 												},
 												"placement": "drop",
-												"space": 52,
 												"rules": [],
 												"position": {
 													"x": 10,
 													"y": 0
-												}
+												},
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
 											},
 											{
 												"type": "item",
@@ -75356,12 +75555,12 @@
 													"max": 1
 												},
 												"placement": "drop",
-												"space": 52,
 												"rules": [],
 												"position": {
 													"x": 11,
 													"y": 5
-												}
+												},
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
 											},
 											{
 												"type": "item",
@@ -75371,12 +75570,12 @@
 													"max": 1
 												},
 												"placement": "drop",
-												"space": 52,
 												"rules": [],
 												"position": {
 													"x": 12,
 													"y": 6
-												}
+												},
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
 											},
 											{
 												"type": "item",
@@ -75386,12 +75585,12 @@
 													"max": 1
 												},
 												"placement": "drop",
-												"space": 52,
 												"rules": [],
 												"position": {
 													"x": 3,
 													"y": 1
-												}
+												},
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
 											}
 										]
 									}
@@ -75693,12 +75892,12 @@
 													"max": 1
 												},
 												"placement": "drop",
-												"space": 52,
 												"rules": [],
 												"position": {
 													"x": 6,
 													"y": 4
-												}
+												},
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
 											},
 											{
 												"type": "item",
@@ -75708,12 +75907,12 @@
 													"max": 1
 												},
 												"placement": "drop",
-												"space": 52,
 												"rules": [],
 												"position": {
 													"x": 5,
 													"y": 2
-												}
+												},
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
 											},
 											{
 												"type": "item",
@@ -75723,12 +75922,12 @@
 													"max": 1
 												},
 												"placement": "drop",
-												"space": 52,
 												"rules": [],
 												"position": {
 													"x": 8,
 													"y": 3
-												}
+												},
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
 											},
 											{
 												"type": "item",
@@ -75738,12 +75937,12 @@
 													"max": 1
 												},
 												"placement": "drop",
-												"space": 52,
 												"rules": [],
 												"position": {
 													"x": 1,
 													"y": 0
-												}
+												},
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
 											},
 											{
 												"type": "item",
@@ -75753,12 +75952,12 @@
 													"max": 1
 												},
 												"placement": "drop",
-												"space": 52,
 												"rules": [],
 												"position": {
 													"x": 10,
 													"y": 0
-												}
+												},
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
 											},
 											{
 												"type": "item",
@@ -75768,12 +75967,12 @@
 													"max": 1
 												},
 												"placement": "drop",
-												"space": 52,
 												"rules": [],
 												"position": {
 													"x": 11,
 													"y": 5
-												}
+												},
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
 											},
 											{
 												"type": "item",
@@ -75783,12 +75982,12 @@
 													"max": 1
 												},
 												"placement": "drop",
-												"space": 52,
 												"rules": [],
 												"position": {
 													"x": 12,
 													"y": 6
-												}
+												},
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
 											},
 											{
 												"type": "item",
@@ -75798,12 +75997,12 @@
 													"max": 1
 												},
 												"placement": "drop",
-												"space": 52,
 												"rules": [],
 												"position": {
 													"x": 3,
 													"y": 1
-												}
+												},
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
 											}
 										]
 									}
@@ -76105,12 +76304,12 @@
 													"max": 1
 												},
 												"placement": "drop",
-												"space": 52,
 												"rules": [],
 												"position": {
 													"x": 6,
 													"y": 4
-												}
+												},
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
 											},
 											{
 												"type": "item",
@@ -76120,12 +76319,12 @@
 													"max": 1
 												},
 												"placement": "drop",
-												"space": 52,
 												"rules": [],
 												"position": {
 													"x": 5,
 													"y": 2
-												}
+												},
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
 											},
 											{
 												"type": "item",
@@ -76135,12 +76334,12 @@
 													"max": 1
 												},
 												"placement": "drop",
-												"space": 52,
 												"rules": [],
 												"position": {
 													"x": 8,
 													"y": 3
-												}
+												},
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
 											},
 											{
 												"type": "item",
@@ -76150,12 +76349,12 @@
 													"max": 1
 												},
 												"placement": "drop",
-												"space": 52,
 												"rules": [],
 												"position": {
 													"x": 1,
 													"y": 0
-												}
+												},
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
 											},
 											{
 												"type": "item",
@@ -76165,12 +76364,12 @@
 													"max": 1
 												},
 												"placement": "drop",
-												"space": 52,
 												"rules": [],
 												"position": {
 													"x": 10,
 													"y": 0
-												}
+												},
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
 											},
 											{
 												"type": "item",
@@ -76180,12 +76379,12 @@
 													"max": 1
 												},
 												"placement": "drop",
-												"space": 52,
 												"rules": [],
 												"position": {
 													"x": 11,
 													"y": 5
-												}
+												},
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
 											},
 											{
 												"type": "item",
@@ -76195,12 +76394,12 @@
 													"max": 1
 												},
 												"placement": "drop",
-												"space": 52,
 												"rules": [],
 												"position": {
 													"x": 12,
 													"y": 6
-												}
+												},
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
 											},
 											{
 												"type": "item",
@@ -76210,12 +76409,12 @@
 													"max": 1
 												},
 												"placement": "drop",
-												"space": 52,
 												"rules": [],
 												"position": {
 													"x": 3,
 													"y": 1
-												}
+												},
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
 											}
 										]
 									}
@@ -76517,12 +76716,12 @@
 													"max": 1
 												},
 												"placement": "drop",
-												"space": 52,
 												"rules": [],
 												"position": {
 													"x": 6,
 													"y": 4
-												}
+												},
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
 											},
 											{
 												"type": "item",
@@ -76532,12 +76731,12 @@
 													"max": 1
 												},
 												"placement": "drop",
-												"space": 52,
 												"rules": [],
 												"position": {
 													"x": 5,
 													"y": 2
-												}
+												},
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
 											},
 											{
 												"type": "item",
@@ -76547,12 +76746,12 @@
 													"max": 1
 												},
 												"placement": "drop",
-												"space": 52,
 												"rules": [],
 												"position": {
 													"x": 8,
 													"y": 3
-												}
+												},
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
 											},
 											{
 												"type": "item",
@@ -76562,12 +76761,12 @@
 													"max": 1
 												},
 												"placement": "drop",
-												"space": 52,
 												"rules": [],
 												"position": {
 													"x": 1,
 													"y": 0
-												}
+												},
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
 											},
 											{
 												"type": "item",
@@ -76577,12 +76776,12 @@
 													"max": 1
 												},
 												"placement": "drop",
-												"space": 52,
 												"rules": [],
 												"position": {
 													"x": 10,
 													"y": 0
-												}
+												},
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
 											},
 											{
 												"type": "item",
@@ -76592,12 +76791,12 @@
 													"max": 1
 												},
 												"placement": "drop",
-												"space": 52,
 												"rules": [],
 												"position": {
 													"x": 11,
 													"y": 5
-												}
+												},
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
 											},
 											{
 												"type": "item",
@@ -76607,12 +76806,12 @@
 													"max": 1
 												},
 												"placement": "drop",
-												"space": 52,
 												"rules": [],
 												"position": {
 													"x": 12,
 													"y": 6
-												}
+												},
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
 											},
 											{
 												"type": "item",
@@ -76622,12 +76821,12 @@
 													"max": 1
 												},
 												"placement": "drop",
-												"space": 52,
 												"rules": [],
 												"position": {
 													"x": 3,
 													"y": 1
-												}
+												},
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
 											}
 										]
 									}
@@ -76878,7 +77077,10 @@
 				"merge": [
 					{
 						"action": "space",
-						"space": 1,
+						"space": {
+							"type": "space",
+							"spaceUid": "ocorn4h6vnhdzj601ydz39h8"
+						},
 						"effect": "keep"
 					}
 				],
@@ -76906,7 +77108,10 @@
 										"outcome": [
 											{
 												"type": "space",
-												"space": 1,
+												"space": {
+													"type": "space",
+													"spaceUid": "ocorn4h6vnhdzj601ydz39h8"
+												},
 												"rules": []
 											}
 										]
@@ -77678,8 +77883,8 @@
 													"max": 1
 												},
 												"placement": "drop",
-												"space": 1,
-												"rules": []
+												"rules": [],
+												"spaceUid": "ocorn4h6vnhdzj601ydz39h8"
 											},
 											{
 												"type": "item",
@@ -77689,7 +77894,6 @@
 													"max": 1
 												},
 												"placement": "drop",
-												"space": 90,
 												"rules": [
 													{
 														"when": [
@@ -77710,7 +77914,8 @@
 												"position": {
 													"x": 5,
 													"y": 3
-												}
+												},
+												"spaceUid": "l3y9r2cky10eu8ghgt321fr9"
 											}
 										]
 									}
@@ -78744,12 +78949,12 @@
 													"max": 1
 												},
 												"placement": "drop",
-												"space": 1,
 												"rules": [],
 												"position": {
 													"x": 11,
 													"y": 4
-												}
+												},
+												"spaceUid": "ocorn4h6vnhdzj601ydz39h8"
 											},
 											{
 												"type": "item",
@@ -78759,12 +78964,12 @@
 													"max": 1
 												},
 												"placement": "drop",
-												"space": 1,
 												"rules": [],
 												"position": {
 													"x": 12,
 													"y": 4
-												}
+												},
+												"spaceUid": "ocorn4h6vnhdzj601ydz39h8"
 											},
 											{
 												"type": "item",
@@ -78774,12 +78979,12 @@
 													"max": 1
 												},
 												"placement": "drop",
-												"space": 31,
 												"rules": [],
 												"position": {
 													"x": 9,
 													"y": 3
-												}
+												},
+												"spaceUid": "jjh3ldv6bcwu5chp36lkee8c"
 											},
 											{
 												"type": "item",
@@ -78789,12 +78994,12 @@
 													"max": 1
 												},
 												"placement": "drop",
-												"space": 31,
 												"rules": [],
 												"position": {
 													"x": 9,
 													"y": 4
-												}
+												},
+												"spaceUid": "jjh3ldv6bcwu5chp36lkee8c"
 											},
 											{
 												"type": "item",
@@ -78804,12 +79009,12 @@
 													"max": 1
 												},
 												"placement": "drop",
-												"space": 32,
 												"rules": [],
 												"position": {
 													"x": 9,
 													"y": 0
-												}
+												},
+												"spaceUid": "j5xzxdbejcqhmuplh51ooh7q"
 											},
 											{
 												"type": "item",
@@ -78819,12 +79024,12 @@
 													"max": 1
 												},
 												"placement": "drop",
-												"space": 32,
 												"rules": [],
 												"position": {
 													"x": 8,
 													"y": 0
-												}
+												},
+												"spaceUid": "j5xzxdbejcqhmuplh51ooh7q"
 											},
 											{
 												"type": "item",
@@ -78834,12 +79039,12 @@
 													"max": 1
 												},
 												"placement": "drop",
-												"space": 4,
 												"rules": [],
 												"position": {
 													"x": 7,
 													"y": 2
-												}
+												},
+												"spaceUid": "f9myjv2l7gs3e8u7bzdp7yfq"
 											}
 										]
 									}
@@ -79240,7 +79445,7 @@
 						"action": "space",
 						"space": {
 							"type": "inventory",
-							"templateUid": "v1dkyp2kgsp1wzcsczw9q770"
+							"spaceUid": "v1dkyp2kgsp1wzcsczw9q770"
 						},
 						"effect": "keep"
 					}
@@ -79271,7 +79476,7 @@
 												"type": "space",
 												"space": {
 													"type": "inventory",
-													"templateUid": "v1dkyp2kgsp1wzcsczw9q770"
+													"spaceUid": "v1dkyp2kgsp1wzcsczw9q770"
 												},
 												"rules": []
 											}
@@ -79663,7 +79868,10 @@
 				"merge": [
 					{
 						"action": "space",
-						"space": 4,
+						"space": {
+							"type": "space",
+							"spaceUid": "f9myjv2l7gs3e8u7bzdp7yfq"
+						},
 						"effect": "keep"
 					}
 				],
@@ -80191,12 +80399,12 @@
 													"max": 1
 												},
 												"placement": "drop",
-												"space": 90,
 												"rules": [],
 												"position": {
 													"x": 1,
 													"y": 3
-												}
+												},
+												"spaceUid": "l3y9r2cky10eu8ghgt321fr9"
 											}
 										]
 									}
@@ -82324,7 +82532,10 @@
 				"merge": [
 					{
 						"action": "space",
-						"space": 2,
+						"space": {
+							"type": "space",
+							"spaceUid": "eea4ji6oldrvsey05chdy148"
+						},
 						"effect": "keep"
 					}
 				],
@@ -82768,7 +82979,6 @@
 													"max": 1
 												},
 												"placement": "drop",
-												"space": 90,
 												"rules": [
 													{
 														"when": [
@@ -82789,7 +82999,8 @@
 												"position": {
 													"x": 3,
 													"y": 2
-												}
+												},
+												"spaceUid": "l3y9r2cky10eu8ghgt321fr9"
 											}
 										]
 									}
@@ -82887,7 +83098,10 @@
 				"merge": [
 					{
 						"action": "space",
-						"space": 20,
+						"space": {
+							"type": "space",
+							"spaceUid": "rn7q1m49x8rf8z8gvpr32ugf"
+						},
 						"effect": "keep"
 					}
 				],
@@ -82914,7 +83128,10 @@
 										"outcome": [
 											{
 												"type": "space",
-												"space": 20,
+												"space": {
+													"type": "space",
+													"spaceUid": "rn7q1m49x8rf8z8gvpr32ugf"
+												},
 												"rules": []
 											}
 										]
@@ -84647,8 +84864,8 @@
 													"max": 1
 												},
 												"placement": "drop",
-												"space": 1,
-												"rules": []
+												"rules": [],
+												"spaceUid": "ocorn4h6vnhdzj601ydz39h8"
 											},
 											{
 												"type": "item",
@@ -84975,7 +85192,10 @@
 				"merge": [
 					{
 						"action": "space",
-						"space": 10,
+						"space": {
+							"type": "space",
+							"spaceUid": "dop64hyuc7m0p78aokn60rg4"
+						},
 						"effect": "keep"
 					}
 				],
@@ -85002,7 +85222,10 @@
 										"outcome": [
 											{
 												"type": "space",
-												"space": 10,
+												"space": {
+													"type": "space",
+													"spaceUid": "dop64hyuc7m0p78aokn60rg4"
+												},
 												"rules": []
 											}
 										]
@@ -85060,7 +85283,10 @@
 				"merge": [
 					{
 						"action": "space",
-						"space": 3,
+						"space": {
+							"type": "space",
+							"spaceUid": "r86jygt85vi8cgtx9wwq1fnp"
+						},
 						"effect": "keep"
 					}
 				],
@@ -85088,7 +85314,10 @@
 										"outcome": [
 											{
 												"type": "space",
-												"space": 3,
+												"space": {
+													"type": "space",
+													"spaceUid": "r86jygt85vi8cgtx9wwq1fnp"
+												},
 												"rules": []
 											}
 										]
@@ -85320,7 +85549,10 @@
 				"merge": [
 					{
 						"action": "space",
-						"space": 2,
+						"space": {
+							"type": "space",
+							"spaceUid": "eea4ji6oldrvsey05chdy148"
+						},
 						"effect": "keep"
 					}
 				],
@@ -85348,7 +85580,10 @@
 										"outcome": [
 											{
 												"type": "space",
-												"space": 2,
+												"space": {
+													"type": "space",
+													"spaceUid": "eea4ji6oldrvsey05chdy148"
+												},
 												"rules": []
 											}
 										]
@@ -85434,7 +85669,10 @@
 				"merge": [
 					{
 						"action": "space",
-						"space": 42,
+						"space": {
+							"type": "space",
+							"spaceUid": "sc1k9y691eg8m9ivgu8kjx5v"
+						},
 						"effect": "keep"
 					}
 				],
@@ -85462,7 +85700,10 @@
 										"outcome": [
 											{
 												"type": "space",
-												"space": 42,
+												"space": {
+													"type": "space",
+													"spaceUid": "sc1k9y691eg8m9ivgu8kjx5v"
+												},
 												"rules": []
 											}
 										]
@@ -85489,7 +85730,10 @@
 				"merge": [
 					{
 						"action": "space",
-						"space": 1,
+						"space": {
+							"type": "space",
+							"spaceUid": "ocorn4h6vnhdzj601ydz39h8"
+						},
 						"effect": "keep"
 					}
 				],
@@ -85516,7 +85760,10 @@
 										"outcome": [
 											{
 												"type": "space",
-												"space": 1,
+												"space": {
+													"type": "space",
+													"spaceUid": "ocorn4h6vnhdzj601ydz39h8"
+												},
 												"rules": []
 											}
 										]
@@ -86203,7 +86450,10 @@
 				"merge": [
 					{
 						"action": "space",
-						"space": 1,
+						"space": {
+							"type": "space",
+							"spaceUid": "ocorn4h6vnhdzj601ydz39h8"
+						},
 						"effect": "keep"
 					}
 				],
@@ -86230,7 +86480,10 @@
 										"outcome": [
 											{
 												"type": "space",
-												"space": 1,
+												"space": {
+													"type": "space",
+													"spaceUid": "ocorn4h6vnhdzj601ydz39h8"
+												},
 												"rules": []
 											}
 										]
@@ -86979,7 +87232,10 @@
 				"merge": [
 					{
 						"action": "space",
-						"space": 40,
+						"space": {
+							"type": "space",
+							"spaceUid": "rlmb8qiq3rpox8aglz2vkx89"
+						},
 						"effect": "keep"
 					}
 				],
@@ -87007,7 +87263,10 @@
 										"outcome": [
 											{
 												"type": "space",
-												"space": 40,
+												"space": {
+													"type": "space",
+													"spaceUid": "rlmb8qiq3rpox8aglz2vkx89"
+												},
 												"rules": []
 											}
 										]
@@ -87619,7 +87878,10 @@
 				"merge": [
 					{
 						"action": "space",
-						"space": 40,
+						"space": {
+							"type": "space",
+							"spaceUid": "rlmb8qiq3rpox8aglz2vkx89"
+						},
 						"effect": "keep"
 					}
 				],
@@ -87647,7 +87909,10 @@
 										"outcome": [
 											{
 												"type": "space",
-												"space": 40,
+												"space": {
+													"type": "space",
+													"spaceUid": "rlmb8qiq3rpox8aglz2vkx89"
+												},
 												"rules": []
 											}
 										]
@@ -87744,7 +88009,10 @@
 				"merge": [
 					{
 						"action": "space",
-						"space": 1,
+						"space": {
+							"type": "space",
+							"spaceUid": "ocorn4h6vnhdzj601ydz39h8"
+						},
 						"effect": "keep"
 					}
 				],
@@ -87771,7 +88039,10 @@
 										"outcome": [
 											{
 												"type": "space",
-												"space": 1,
+												"space": {
+													"type": "space",
+													"spaceUid": "ocorn4h6vnhdzj601ydz39h8"
+												},
 												"rules": []
 											}
 										]
@@ -87829,7 +88100,10 @@
 				"merge": [
 					{
 						"action": "space",
-						"space": 2,
+						"space": {
+							"type": "space",
+							"spaceUid": "eea4ji6oldrvsey05chdy148"
+						},
 						"effect": "keep"
 					}
 				],
@@ -87856,7 +88130,10 @@
 										"outcome": [
 											{
 												"type": "space",
-												"space": 2,
+												"space": {
+													"type": "space",
+													"spaceUid": "eea4ji6oldrvsey05chdy148"
+												},
 												"rules": []
 											}
 										]
@@ -88027,7 +88304,10 @@
 				"merge": [
 					{
 						"action": "space",
-						"space": 42,
+						"space": {
+							"type": "space",
+							"spaceUid": "sc1k9y691eg8m9ivgu8kjx5v"
+						},
 						"effect": "keep"
 					}
 				],
@@ -88055,7 +88335,10 @@
 										"outcome": [
 											{
 												"type": "space",
-												"space": 42,
+												"space": {
+													"type": "space",
+													"spaceUid": "sc1k9y691eg8m9ivgu8kjx5v"
+												},
 												"rules": []
 											}
 										]
@@ -89020,7 +89303,6 @@
 													"max": 1
 												},
 												"placement": "drop",
-												"space": 90,
 												"rules": [
 													{
 														"when": [
@@ -89041,7 +89323,8 @@
 												"position": {
 													"x": 5,
 													"y": 1
-												}
+												},
+												"spaceUid": "l3y9r2cky10eu8ghgt321fr9"
 											},
 											{
 												"type": "item",
@@ -89051,7 +89334,6 @@
 													"max": 1
 												},
 												"placement": "drop",
-												"space": 90,
 												"rules": [
 													{
 														"when": [
@@ -89072,7 +89354,8 @@
 												"position": {
 													"x": 3,
 													"y": 2
-												}
+												},
+												"spaceUid": "l3y9r2cky10eu8ghgt321fr9"
 											}
 										]
 									}
@@ -89134,7 +89417,6 @@
 													"max": 1
 												},
 												"placement": "drop",
-												"space": 90,
 												"rules": [
 													{
 														"when": [
@@ -89155,7 +89437,8 @@
 												"position": {
 													"x": 5,
 													"y": 1
-												}
+												},
+												"spaceUid": "l3y9r2cky10eu8ghgt321fr9"
 											},
 											{
 												"type": "item",
@@ -89165,7 +89448,6 @@
 													"max": 1
 												},
 												"placement": "drop",
-												"space": 90,
 												"rules": [
 													{
 														"when": [
@@ -89186,7 +89468,8 @@
 												"position": {
 													"x": 3,
 													"y": 2
-												}
+												},
+												"spaceUid": "l3y9r2cky10eu8ghgt321fr9"
 											}
 										]
 									}
@@ -89238,7 +89521,6 @@
 													"max": 1
 												},
 												"placement": "drop",
-												"space": 90,
 												"rules": [
 													{
 														"when": [
@@ -89259,7 +89541,8 @@
 												"position": {
 													"x": 5,
 													"y": 1
-												}
+												},
+												"spaceUid": "l3y9r2cky10eu8ghgt321fr9"
 											},
 											{
 												"type": "item",
@@ -89269,7 +89552,6 @@
 													"max": 1
 												},
 												"placement": "drop",
-												"space": 90,
 												"rules": [
 													{
 														"when": [
@@ -89290,7 +89572,8 @@
 												"position": {
 													"x": 3,
 													"y": 2
-												}
+												},
+												"spaceUid": "l3y9r2cky10eu8ghgt321fr9"
 											}
 										]
 									}
@@ -89342,7 +89625,6 @@
 													"max": 1
 												},
 												"placement": "drop",
-												"space": 90,
 												"rules": [
 													{
 														"when": [
@@ -89363,7 +89645,8 @@
 												"position": {
 													"x": 5,
 													"y": 1
-												}
+												},
+												"spaceUid": "l3y9r2cky10eu8ghgt321fr9"
 											},
 											{
 												"type": "item",
@@ -89373,7 +89656,6 @@
 													"max": 1
 												},
 												"placement": "drop",
-												"space": 90,
 												"rules": [
 													{
 														"when": [
@@ -89394,7 +89676,8 @@
 												"position": {
 													"x": 3,
 													"y": 2
-												}
+												},
+												"spaceUid": "l3y9r2cky10eu8ghgt321fr9"
 											}
 										]
 									}
@@ -89669,7 +89952,10 @@
 				"merge": [
 					{
 						"action": "space",
-						"space": 60,
+						"space": {
+							"type": "space",
+							"spaceUid": "p2fpw4cel3xoz1cny63rzq6t"
+						},
 						"effect": "keep"
 					}
 				],
@@ -89697,7 +89983,10 @@
 										"outcome": [
 											{
 												"type": "space",
-												"space": 60,
+												"space": {
+													"type": "space",
+													"spaceUid": "p2fpw4cel3xoz1cny63rzq6t"
+												},
 												"rules": []
 											}
 										]
@@ -89831,7 +90120,10 @@
 				"merge": [
 					{
 						"action": "space",
-						"space": 41,
+						"space": {
+							"type": "space",
+							"spaceUid": "aaiw8nqguzmimhmskdhcouco"
+						},
 						"effect": "keep"
 					}
 				],
@@ -89880,7 +90172,10 @@
 										"outcome": [
 											{
 												"type": "space",
-												"space": 41,
+												"space": {
+													"type": "space",
+													"spaceUid": "aaiw8nqguzmimhmskdhcouco"
+												},
 												"rules": []
 											}
 										]
@@ -91265,12 +91560,12 @@
 													"max": 1
 												},
 												"placement": "drop",
-												"space": 90,
 												"rules": [],
 												"position": {
 													"x": 6,
 													"y": 2
-												}
+												},
+												"spaceUid": "l3y9r2cky10eu8ghgt321fr9"
 											}
 										]
 									}
@@ -91314,7 +91609,10 @@
 				"merge": [
 					{
 						"action": "space",
-						"space": 1,
+						"space": {
+							"type": "space",
+							"spaceUid": "ocorn4h6vnhdzj601ydz39h8"
+						},
 						"effect": "keep"
 					}
 				],
@@ -91341,7 +91639,10 @@
 										"outcome": [
 											{
 												"type": "space",
-												"space": 1,
+												"space": {
+													"type": "space",
+													"spaceUid": "ocorn4h6vnhdzj601ydz39h8"
+												},
 												"rules": []
 											}
 										]
@@ -92688,7 +92989,10 @@
 				"merge": [
 					{
 						"action": "space",
-						"space": 1,
+						"space": {
+							"type": "space",
+							"spaceUid": "ocorn4h6vnhdzj601ydz39h8"
+						},
 						"effect": "keep"
 					}
 				],
@@ -92716,7 +93020,10 @@
 										"outcome": [
 											{
 												"type": "space",
-												"space": 1,
+												"space": {
+													"type": "space",
+													"spaceUid": "ocorn4h6vnhdzj601ydz39h8"
+												},
 												"rules": []
 											}
 										]
@@ -93402,12 +93709,12 @@
 													"max": 1
 												},
 												"placement": "drop",
-												"space": 52,
 												"rules": [],
 												"position": {
 													"x": 6,
 													"y": 4
-												}
+												},
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
 											},
 											{
 												"type": "item",
@@ -93417,12 +93724,12 @@
 													"max": 1
 												},
 												"placement": "drop",
-												"space": 52,
 												"rules": [],
 												"position": {
 													"x": 5,
 													"y": 2
-												}
+												},
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
 											},
 											{
 												"type": "item",
@@ -93432,12 +93739,12 @@
 													"max": 1
 												},
 												"placement": "drop",
-												"space": 52,
 												"rules": [],
 												"position": {
 													"x": 8,
 													"y": 3
-												}
+												},
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
 											},
 											{
 												"type": "item",
@@ -93447,12 +93754,12 @@
 													"max": 1
 												},
 												"placement": "drop",
-												"space": 52,
 												"rules": [],
 												"position": {
 													"x": 1,
 													"y": 0
-												}
+												},
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
 											},
 											{
 												"type": "item",
@@ -93462,12 +93769,12 @@
 													"max": 1
 												},
 												"placement": "drop",
-												"space": 52,
 												"rules": [],
 												"position": {
 													"x": 10,
 													"y": 0
-												}
+												},
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
 											},
 											{
 												"type": "item",
@@ -93477,12 +93784,12 @@
 													"max": 1
 												},
 												"placement": "drop",
-												"space": 52,
 												"rules": [],
 												"position": {
 													"x": 11,
 													"y": 5
-												}
+												},
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
 											},
 											{
 												"type": "item",
@@ -93492,12 +93799,12 @@
 													"max": 1
 												},
 												"placement": "drop",
-												"space": 52,
 												"rules": [],
 												"position": {
 													"x": 12,
 													"y": 6
-												}
+												},
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
 											},
 											{
 												"type": "item",
@@ -93507,12 +93814,12 @@
 													"max": 1
 												},
 												"placement": "drop",
-												"space": 52,
 												"rules": [],
 												"position": {
 													"x": 3,
 													"y": 1
-												}
+												},
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
 											}
 										]
 									}
@@ -93814,12 +94121,12 @@
 													"max": 1
 												},
 												"placement": "drop",
-												"space": 52,
 												"rules": [],
 												"position": {
 													"x": 6,
 													"y": 4
-												}
+												},
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
 											},
 											{
 												"type": "item",
@@ -93829,12 +94136,12 @@
 													"max": 1
 												},
 												"placement": "drop",
-												"space": 52,
 												"rules": [],
 												"position": {
 													"x": 5,
 													"y": 2
-												}
+												},
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
 											},
 											{
 												"type": "item",
@@ -93844,12 +94151,12 @@
 													"max": 1
 												},
 												"placement": "drop",
-												"space": 52,
 												"rules": [],
 												"position": {
 													"x": 8,
 													"y": 3
-												}
+												},
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
 											},
 											{
 												"type": "item",
@@ -93859,12 +94166,12 @@
 													"max": 1
 												},
 												"placement": "drop",
-												"space": 52,
 												"rules": [],
 												"position": {
 													"x": 1,
 													"y": 0
-												}
+												},
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
 											},
 											{
 												"type": "item",
@@ -93874,12 +94181,12 @@
 													"max": 1
 												},
 												"placement": "drop",
-												"space": 52,
 												"rules": [],
 												"position": {
 													"x": 10,
 													"y": 0
-												}
+												},
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
 											},
 											{
 												"type": "item",
@@ -93889,12 +94196,12 @@
 													"max": 1
 												},
 												"placement": "drop",
-												"space": 52,
 												"rules": [],
 												"position": {
 													"x": 11,
 													"y": 5
-												}
+												},
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
 											},
 											{
 												"type": "item",
@@ -93904,12 +94211,12 @@
 													"max": 1
 												},
 												"placement": "drop",
-												"space": 52,
 												"rules": [],
 												"position": {
 													"x": 12,
 													"y": 6
-												}
+												},
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
 											},
 											{
 												"type": "item",
@@ -93919,12 +94226,12 @@
 													"max": 1
 												},
 												"placement": "drop",
-												"space": 52,
 												"rules": [],
 												"position": {
 													"x": 3,
 													"y": 1
-												}
+												},
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
 											}
 										]
 									}
@@ -94226,12 +94533,12 @@
 													"max": 1
 												},
 												"placement": "drop",
-												"space": 52,
 												"rules": [],
 												"position": {
 													"x": 6,
 													"y": 4
-												}
+												},
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
 											},
 											{
 												"type": "item",
@@ -94241,12 +94548,12 @@
 													"max": 1
 												},
 												"placement": "drop",
-												"space": 52,
 												"rules": [],
 												"position": {
 													"x": 5,
 													"y": 2
-												}
+												},
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
 											},
 											{
 												"type": "item",
@@ -94256,12 +94563,12 @@
 													"max": 1
 												},
 												"placement": "drop",
-												"space": 52,
 												"rules": [],
 												"position": {
 													"x": 8,
 													"y": 3
-												}
+												},
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
 											},
 											{
 												"type": "item",
@@ -94271,12 +94578,12 @@
 													"max": 1
 												},
 												"placement": "drop",
-												"space": 52,
 												"rules": [],
 												"position": {
 													"x": 1,
 													"y": 0
-												}
+												},
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
 											},
 											{
 												"type": "item",
@@ -94286,12 +94593,12 @@
 													"max": 1
 												},
 												"placement": "drop",
-												"space": 52,
 												"rules": [],
 												"position": {
 													"x": 10,
 													"y": 0
-												}
+												},
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
 											},
 											{
 												"type": "item",
@@ -94301,12 +94608,12 @@
 													"max": 1
 												},
 												"placement": "drop",
-												"space": 52,
 												"rules": [],
 												"position": {
 													"x": 11,
 													"y": 5
-												}
+												},
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
 											},
 											{
 												"type": "item",
@@ -94316,12 +94623,12 @@
 													"max": 1
 												},
 												"placement": "drop",
-												"space": 52,
 												"rules": [],
 												"position": {
 													"x": 12,
 													"y": 6
-												}
+												},
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
 											},
 											{
 												"type": "item",
@@ -94331,12 +94638,12 @@
 													"max": 1
 												},
 												"placement": "drop",
-												"space": 52,
 												"rules": [],
 												"position": {
 													"x": 3,
 													"y": 1
-												}
+												},
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
 											}
 										]
 									}
@@ -94638,12 +94945,12 @@
 													"max": 1
 												},
 												"placement": "drop",
-												"space": 52,
 												"rules": [],
 												"position": {
 													"x": 6,
 													"y": 4
-												}
+												},
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
 											},
 											{
 												"type": "item",
@@ -94653,12 +94960,12 @@
 													"max": 1
 												},
 												"placement": "drop",
-												"space": 52,
 												"rules": [],
 												"position": {
 													"x": 5,
 													"y": 2
-												}
+												},
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
 											},
 											{
 												"type": "item",
@@ -94668,12 +94975,12 @@
 													"max": 1
 												},
 												"placement": "drop",
-												"space": 52,
 												"rules": [],
 												"position": {
 													"x": 8,
 													"y": 3
-												}
+												},
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
 											},
 											{
 												"type": "item",
@@ -94683,12 +94990,12 @@
 													"max": 1
 												},
 												"placement": "drop",
-												"space": 52,
 												"rules": [],
 												"position": {
 													"x": 1,
 													"y": 0
-												}
+												},
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
 											},
 											{
 												"type": "item",
@@ -94698,12 +95005,12 @@
 													"max": 1
 												},
 												"placement": "drop",
-												"space": 52,
 												"rules": [],
 												"position": {
 													"x": 10,
 													"y": 0
-												}
+												},
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
 											},
 											{
 												"type": "item",
@@ -94713,12 +95020,12 @@
 													"max": 1
 												},
 												"placement": "drop",
-												"space": 52,
 												"rules": [],
 												"position": {
 													"x": 11,
 													"y": 5
-												}
+												},
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
 											},
 											{
 												"type": "item",
@@ -94728,12 +95035,12 @@
 													"max": 1
 												},
 												"placement": "drop",
-												"space": 52,
 												"rules": [],
 												"position": {
 													"x": 12,
 													"y": 6
-												}
+												},
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
 											},
 											{
 												"type": "item",
@@ -94743,12 +95050,12 @@
 													"max": 1
 												},
 												"placement": "drop",
-												"space": 52,
 												"rules": [],
 												"position": {
 													"x": 3,
 													"y": 1
-												}
+												},
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
 											}
 										]
 									}
@@ -95700,12 +96007,12 @@
 													"max": 1
 												},
 												"placement": "drop",
-												"space": 90,
 												"rules": [],
 												"position": {
 													"x": 1,
 													"y": 3
-												}
+												},
+												"spaceUid": "l3y9r2cky10eu8ghgt321fr9"
 											}
 										]
 									}
@@ -96998,8 +97305,8 @@
 													"max": 1
 												},
 												"placement": "drop",
-												"space": 1,
-												"rules": []
+												"rules": [],
+												"spaceUid": "ocorn4h6vnhdzj601ydz39h8"
 											},
 											{
 												"type": "item",
@@ -97169,7 +97476,10 @@
 				"merge": [
 					{
 						"action": "space",
-						"space": 10,
+						"space": {
+							"type": "space",
+							"spaceUid": "dop64hyuc7m0p78aokn60rg4"
+						},
 						"effect": "keep"
 					}
 				],
@@ -97196,7 +97506,10 @@
 										"outcome": [
 											{
 												"type": "space",
-												"space": 10,
+												"space": {
+													"type": "space",
+													"spaceUid": "dop64hyuc7m0p78aokn60rg4"
+												},
 												"rules": []
 											}
 										]
@@ -97224,7 +97537,10 @@
 				"merge": [
 					{
 						"action": "space",
-						"space": 32,
+						"space": {
+							"type": "space",
+							"spaceUid": "j5xzxdbejcqhmuplh51ooh7q"
+						},
 						"effect": "keep"
 					}
 				],
@@ -97251,7 +97567,10 @@
 										"outcome": [
 											{
 												"type": "space",
-												"space": 32,
+												"space": {
+													"type": "space",
+													"spaceUid": "j5xzxdbejcqhmuplh51ooh7q"
+												},
 												"rules": []
 											}
 										]
@@ -97325,8 +97644,8 @@
 													"max": 1
 												},
 												"placement": "drop",
-												"space": 42,
-												"rules": []
+												"rules": [],
+												"spaceUid": "sc1k9y691eg8m9ivgu8kjx5v"
 											}
 										]
 									}
@@ -97352,7 +97671,10 @@
 				"merge": [
 					{
 						"action": "space",
-						"space": 21,
+						"space": {
+							"type": "space",
+							"spaceUid": "d40j8hycdsiyontbqenr6haz"
+						},
 						"effect": "keep"
 					}
 				],
@@ -97379,7 +97701,10 @@
 										"outcome": [
 											{
 												"type": "space",
-												"space": 21,
+												"space": {
+													"type": "space",
+													"spaceUid": "d40j8hycdsiyontbqenr6haz"
+												},
 												"rules": []
 											}
 										]
@@ -97769,7 +98094,10 @@
 				"merge": [
 					{
 						"action": "space",
-						"space": 1,
+						"space": {
+							"type": "space",
+							"spaceUid": "ocorn4h6vnhdzj601ydz39h8"
+						},
 						"effect": "keep"
 					}
 				],
@@ -97797,7 +98125,10 @@
 										"outcome": [
 											{
 												"type": "space",
-												"space": 1,
+												"space": {
+													"type": "space",
+													"spaceUid": "ocorn4h6vnhdzj601ydz39h8"
+												},
 												"rules": []
 											}
 										]
@@ -97844,12 +98175,12 @@
 													"max": 1
 												},
 												"placement": "drop",
-												"space": 90,
 												"rules": [],
 												"position": {
 													"x": 1,
 													"y": 2
-												}
+												},
+												"spaceUid": "l3y9r2cky10eu8ghgt321fr9"
 											}
 										]
 									}
@@ -97878,7 +98209,10 @@
 				"merge": [
 					{
 						"action": "space",
-						"space": 70,
+						"space": {
+							"type": "space",
+							"spaceUid": "d9de1t0x98u12ggrguh32ooc"
+						},
 						"effect": "keep"
 					}
 				],
@@ -97906,7 +98240,10 @@
 										"outcome": [
 											{
 												"type": "space",
-												"space": 70,
+												"space": {
+													"type": "space",
+													"spaceUid": "d9de1t0x98u12ggrguh32ooc"
+												},
 												"rules": []
 											}
 										]
@@ -98170,12 +98507,12 @@
 													"max": 1
 												},
 												"placement": "drop",
-												"space": 90,
 												"rules": [],
 												"position": {
 													"x": 1,
 													"y": 1
-												}
+												},
+												"spaceUid": "l3y9r2cky10eu8ghgt321fr9"
 											}
 										]
 									}
@@ -98222,7 +98559,10 @@
 				"merge": [
 					{
 						"action": "space",
-						"space": 40,
+						"space": {
+							"type": "space",
+							"spaceUid": "rlmb8qiq3rpox8aglz2vkx89"
+						},
 						"effect": "keep"
 					}
 				],
@@ -98254,7 +98594,10 @@
 										"outcome": [
 											{
 												"type": "space",
-												"space": 40,
+												"space": {
+													"type": "space",
+													"spaceUid": "rlmb8qiq3rpox8aglz2vkx89"
+												},
 												"rules": []
 											}
 										]
@@ -99556,7 +99899,6 @@
 													"max": 1
 												},
 												"placement": "drop",
-												"space": 90,
 												"rules": [
 													{
 														"when": [
@@ -99577,7 +99919,8 @@
 												"position": {
 													"x": 3,
 													"y": 2
-												}
+												},
+												"spaceUid": "l3y9r2cky10eu8ghgt321fr9"
 											}
 										]
 									}
@@ -100849,7 +101192,6 @@
 													"max": 1
 												},
 												"placement": "drop",
-												"space": 90,
 												"rules": [
 													{
 														"when": [
@@ -100870,7 +101212,8 @@
 												"position": {
 													"x": 3,
 													"y": 2
-												}
+												},
+												"spaceUid": "l3y9r2cky10eu8ghgt321fr9"
 											}
 										]
 									}
@@ -100941,7 +101284,6 @@
 													"max": 1
 												},
 												"placement": "drop",
-												"space": 90,
 												"rules": [
 													{
 														"when": [
@@ -100962,7 +101304,8 @@
 												"position": {
 													"x": 3,
 													"y": 2
-												}
+												},
+												"spaceUid": "l3y9r2cky10eu8ghgt321fr9"
 											}
 										]
 									}
@@ -101033,7 +101376,6 @@
 													"max": 1
 												},
 												"placement": "drop",
-												"space": 90,
 												"rules": [
 													{
 														"when": [
@@ -101054,7 +101396,8 @@
 												"position": {
 													"x": 3,
 													"y": 2
-												}
+												},
+												"spaceUid": "l3y9r2cky10eu8ghgt321fr9"
 											}
 										]
 									}
@@ -101250,7 +101593,10 @@
 				"merge": [
 					{
 						"action": "space",
-						"space": 31,
+						"space": {
+							"type": "space",
+							"spaceUid": "jjh3ldv6bcwu5chp36lkee8c"
+						},
 						"effect": "keep"
 					}
 				],
@@ -101277,7 +101623,10 @@
 										"outcome": [
 											{
 												"type": "space",
-												"space": 31,
+												"space": {
+													"type": "space",
+													"spaceUid": "jjh3ldv6bcwu5chp36lkee8c"
+												},
 												"rules": []
 											}
 										]
@@ -102055,7 +102404,10 @@
 				"merge": [
 					{
 						"action": "space",
-						"space": 1,
+						"space": {
+							"type": "space",
+							"spaceUid": "ocorn4h6vnhdzj601ydz39h8"
+						},
 						"effect": "keep"
 					}
 				],
@@ -102083,7 +102435,10 @@
 										"outcome": [
 											{
 												"type": "space",
-												"space": 1,
+												"space": {
+													"type": "space",
+													"spaceUid": "ocorn4h6vnhdzj601ydz39h8"
+												},
 												"rules": []
 											}
 										]
@@ -102257,7 +102612,10 @@
 				"merge": [
 					{
 						"action": "space",
-						"space": 52,
+						"space": {
+							"type": "space",
+							"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
+						},
 						"effect": "keep"
 					}
 				],
@@ -102306,7 +102664,10 @@
 										"outcome": [
 											{
 												"type": "space",
-												"space": 52,
+												"space": {
+													"type": "space",
+													"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
+												},
 												"rules": []
 											}
 										]
@@ -102493,7 +102854,10 @@
 				"merge": [
 					{
 						"action": "space",
-						"space": 71,
+						"space": {
+							"type": "space",
+							"spaceUid": "bvseyllzwz16qmiq5sol9nak"
+						},
 						"effect": "keep"
 					}
 				],
@@ -102521,7 +102885,10 @@
 										"outcome": [
 											{
 												"type": "space",
-												"space": 71,
+												"space": {
+													"type": "space",
+													"spaceUid": "bvseyllzwz16qmiq5sol9nak"
+												},
 												"rules": []
 											}
 										]
@@ -102609,7 +102976,10 @@
 				"merge": [
 					{
 						"action": "space",
-						"space": 41,
+						"space": {
+							"type": "space",
+							"spaceUid": "aaiw8nqguzmimhmskdhcouco"
+						},
 						"effect": "keep"
 					}
 				],
@@ -102637,7 +103007,10 @@
 										"outcome": [
 											{
 												"type": "space",
-												"space": 41,
+												"space": {
+													"type": "space",
+													"spaceUid": "aaiw8nqguzmimhmskdhcouco"
+												},
 												"rules": []
 											}
 										]
@@ -103917,7 +104290,10 @@
 				"merge": [
 					{
 						"action": "space",
-						"space": 40,
+						"space": {
+							"type": "space",
+							"spaceUid": "rlmb8qiq3rpox8aglz2vkx89"
+						},
 						"effect": "keep"
 					}
 				],
@@ -103945,7 +104321,10 @@
 										"outcome": [
 											{
 												"type": "space",
-												"space": 40,
+												"space": {
+													"type": "space",
+													"spaceUid": "rlmb8qiq3rpox8aglz2vkx89"
+												},
 												"rules": []
 											}
 										]
@@ -104651,7 +105030,6 @@
 													"max": 1
 												},
 												"placement": "drop",
-												"space": 90,
 												"rules": [
 													{
 														"when": [
@@ -104672,7 +105050,8 @@
 												"position": {
 													"x": 5,
 													"y": 1
-												}
+												},
+												"spaceUid": "l3y9r2cky10eu8ghgt321fr9"
 											},
 											{
 												"type": "item",
@@ -104682,7 +105061,6 @@
 													"max": 1
 												},
 												"placement": "drop",
-												"space": 90,
 												"rules": [
 													{
 														"when": [
@@ -104703,7 +105081,8 @@
 												"position": {
 													"x": 3,
 													"y": 2
-												}
+												},
+												"spaceUid": "l3y9r2cky10eu8ghgt321fr9"
 											}
 										]
 									}
@@ -104765,7 +105144,6 @@
 													"max": 1
 												},
 												"placement": "drop",
-												"space": 90,
 												"rules": [
 													{
 														"when": [
@@ -104786,7 +105164,8 @@
 												"position": {
 													"x": 5,
 													"y": 1
-												}
+												},
+												"spaceUid": "l3y9r2cky10eu8ghgt321fr9"
 											},
 											{
 												"type": "item",
@@ -104796,7 +105175,6 @@
 													"max": 1
 												},
 												"placement": "drop",
-												"space": 90,
 												"rules": [
 													{
 														"when": [
@@ -104817,7 +105195,8 @@
 												"position": {
 													"x": 3,
 													"y": 2
-												}
+												},
+												"spaceUid": "l3y9r2cky10eu8ghgt321fr9"
 											}
 										]
 									}
@@ -104869,7 +105248,6 @@
 													"max": 1
 												},
 												"placement": "drop",
-												"space": 90,
 												"rules": [
 													{
 														"when": [
@@ -104890,7 +105268,8 @@
 												"position": {
 													"x": 5,
 													"y": 1
-												}
+												},
+												"spaceUid": "l3y9r2cky10eu8ghgt321fr9"
 											},
 											{
 												"type": "item",
@@ -104900,7 +105279,6 @@
 													"max": 1
 												},
 												"placement": "drop",
-												"space": 90,
 												"rules": [
 													{
 														"when": [
@@ -104921,7 +105299,8 @@
 												"position": {
 													"x": 3,
 													"y": 2
-												}
+												},
+												"spaceUid": "l3y9r2cky10eu8ghgt321fr9"
 											}
 										]
 									}
@@ -104973,7 +105352,6 @@
 													"max": 1
 												},
 												"placement": "drop",
-												"space": 90,
 												"rules": [
 													{
 														"when": [
@@ -104994,7 +105372,8 @@
 												"position": {
 													"x": 5,
 													"y": 1
-												}
+												},
+												"spaceUid": "l3y9r2cky10eu8ghgt321fr9"
 											},
 											{
 												"type": "item",
@@ -105004,7 +105383,6 @@
 													"max": 1
 												},
 												"placement": "drop",
-												"space": 90,
 												"rules": [
 													{
 														"when": [
@@ -105025,7 +105403,8 @@
 												"position": {
 													"x": 3,
 													"y": 2
-												}
+												},
+												"spaceUid": "l3y9r2cky10eu8ghgt321fr9"
 											}
 										]
 									}
@@ -106418,7 +106797,6 @@
 													"max": 1
 												},
 												"placement": "drop",
-												"space": 90,
 												"rules": [
 													{
 														"when": [
@@ -106439,7 +106817,8 @@
 												"position": {
 													"x": 3,
 													"y": 2
-												}
+												},
+												"spaceUid": "l3y9r2cky10eu8ghgt321fr9"
 											}
 										]
 									}
@@ -106500,7 +106879,6 @@
 													"max": 1
 												},
 												"placement": "drop",
-												"space": 90,
 												"rules": [
 													{
 														"when": [
@@ -106521,7 +106899,8 @@
 												"position": {
 													"x": 3,
 													"y": 2
-												}
+												},
+												"spaceUid": "l3y9r2cky10eu8ghgt321fr9"
 											}
 										]
 									}
@@ -106654,7 +107033,6 @@
 													"max": 1
 												},
 												"placement": "drop",
-												"space": 90,
 												"rules": [
 													{
 														"when": [
@@ -106675,7 +107053,8 @@
 												"position": {
 													"x": 3,
 													"y": 2
-												}
+												},
+												"spaceUid": "l3y9r2cky10eu8ghgt321fr9"
 											}
 										]
 									}
@@ -107318,12 +107697,12 @@
 													"max": 1
 												},
 												"placement": "drop",
-												"space": 90,
 												"rules": [],
 												"position": {
 													"x": 6,
 													"y": 3
-												}
+												},
+												"spaceUid": "l3y9r2cky10eu8ghgt321fr9"
 											}
 										]
 									}
@@ -107375,7 +107754,10 @@
 				"merge": [
 					{
 						"action": "space",
-						"space": 42,
+						"space": {
+							"type": "space",
+							"spaceUid": "sc1k9y691eg8m9ivgu8kjx5v"
+						},
 						"effect": "keep"
 					}
 				],
@@ -107403,7 +107785,10 @@
 										"outcome": [
 											{
 												"type": "space",
-												"space": 42,
+												"space": {
+													"type": "space",
+													"spaceUid": "sc1k9y691eg8m9ivgu8kjx5v"
+												},
 												"rules": []
 											}
 										]
@@ -108145,12 +108530,12 @@
 													"max": 1
 												},
 												"placement": "drop",
-												"space": 52,
 												"rules": [],
 												"position": {
 													"x": 6,
 													"y": 4
-												}
+												},
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
 											},
 											{
 												"type": "item",
@@ -108160,12 +108545,12 @@
 													"max": 1
 												},
 												"placement": "drop",
-												"space": 52,
 												"rules": [],
 												"position": {
 													"x": 5,
 													"y": 2
-												}
+												},
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
 											},
 											{
 												"type": "item",
@@ -108175,12 +108560,12 @@
 													"max": 1
 												},
 												"placement": "drop",
-												"space": 52,
 												"rules": [],
 												"position": {
 													"x": 8,
 													"y": 3
-												}
+												},
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
 											},
 											{
 												"type": "item",
@@ -108190,12 +108575,12 @@
 													"max": 1
 												},
 												"placement": "drop",
-												"space": 52,
 												"rules": [],
 												"position": {
 													"x": 1,
 													"y": 0
-												}
+												},
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
 											},
 											{
 												"type": "item",
@@ -108205,12 +108590,12 @@
 													"max": 1
 												},
 												"placement": "drop",
-												"space": 52,
 												"rules": [],
 												"position": {
 													"x": 10,
 													"y": 0
-												}
+												},
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
 											},
 											{
 												"type": "item",
@@ -108220,12 +108605,12 @@
 													"max": 1
 												},
 												"placement": "drop",
-												"space": 52,
 												"rules": [],
 												"position": {
 													"x": 11,
 													"y": 5
-												}
+												},
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
 											},
 											{
 												"type": "item",
@@ -108235,12 +108620,12 @@
 													"max": 1
 												},
 												"placement": "drop",
-												"space": 52,
 												"rules": [],
 												"position": {
 													"x": 12,
 													"y": 6
-												}
+												},
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
 											},
 											{
 												"type": "item",
@@ -108250,12 +108635,12 @@
 													"max": 1
 												},
 												"placement": "drop",
-												"space": 52,
 												"rules": [],
 												"position": {
 													"x": 3,
 													"y": 1
-												}
+												},
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
 											}
 										]
 									}
@@ -108557,12 +108942,12 @@
 													"max": 1
 												},
 												"placement": "drop",
-												"space": 52,
 												"rules": [],
 												"position": {
 													"x": 6,
 													"y": 4
-												}
+												},
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
 											},
 											{
 												"type": "item",
@@ -108572,12 +108957,12 @@
 													"max": 1
 												},
 												"placement": "drop",
-												"space": 52,
 												"rules": [],
 												"position": {
 													"x": 5,
 													"y": 2
-												}
+												},
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
 											},
 											{
 												"type": "item",
@@ -108587,12 +108972,12 @@
 													"max": 1
 												},
 												"placement": "drop",
-												"space": 52,
 												"rules": [],
 												"position": {
 													"x": 8,
 													"y": 3
-												}
+												},
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
 											},
 											{
 												"type": "item",
@@ -108602,12 +108987,12 @@
 													"max": 1
 												},
 												"placement": "drop",
-												"space": 52,
 												"rules": [],
 												"position": {
 													"x": 1,
 													"y": 0
-												}
+												},
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
 											},
 											{
 												"type": "item",
@@ -108617,12 +109002,12 @@
 													"max": 1
 												},
 												"placement": "drop",
-												"space": 52,
 												"rules": [],
 												"position": {
 													"x": 10,
 													"y": 0
-												}
+												},
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
 											},
 											{
 												"type": "item",
@@ -108632,12 +109017,12 @@
 													"max": 1
 												},
 												"placement": "drop",
-												"space": 52,
 												"rules": [],
 												"position": {
 													"x": 11,
 													"y": 5
-												}
+												},
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
 											},
 											{
 												"type": "item",
@@ -108647,12 +109032,12 @@
 													"max": 1
 												},
 												"placement": "drop",
-												"space": 52,
 												"rules": [],
 												"position": {
 													"x": 12,
 													"y": 6
-												}
+												},
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
 											},
 											{
 												"type": "item",
@@ -108662,12 +109047,12 @@
 													"max": 1
 												},
 												"placement": "drop",
-												"space": 52,
 												"rules": [],
 												"position": {
 													"x": 3,
 													"y": 1
-												}
+												},
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
 											}
 										]
 									}
@@ -108969,12 +109354,12 @@
 													"max": 1
 												},
 												"placement": "drop",
-												"space": 52,
 												"rules": [],
 												"position": {
 													"x": 6,
 													"y": 4
-												}
+												},
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
 											},
 											{
 												"type": "item",
@@ -108984,12 +109369,12 @@
 													"max": 1
 												},
 												"placement": "drop",
-												"space": 52,
 												"rules": [],
 												"position": {
 													"x": 5,
 													"y": 2
-												}
+												},
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
 											},
 											{
 												"type": "item",
@@ -108999,12 +109384,12 @@
 													"max": 1
 												},
 												"placement": "drop",
-												"space": 52,
 												"rules": [],
 												"position": {
 													"x": 8,
 													"y": 3
-												}
+												},
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
 											},
 											{
 												"type": "item",
@@ -109014,12 +109399,12 @@
 													"max": 1
 												},
 												"placement": "drop",
-												"space": 52,
 												"rules": [],
 												"position": {
 													"x": 1,
 													"y": 0
-												}
+												},
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
 											},
 											{
 												"type": "item",
@@ -109029,12 +109414,12 @@
 													"max": 1
 												},
 												"placement": "drop",
-												"space": 52,
 												"rules": [],
 												"position": {
 													"x": 10,
 													"y": 0
-												}
+												},
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
 											},
 											{
 												"type": "item",
@@ -109044,12 +109429,12 @@
 													"max": 1
 												},
 												"placement": "drop",
-												"space": 52,
 												"rules": [],
 												"position": {
 													"x": 11,
 													"y": 5
-												}
+												},
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
 											},
 											{
 												"type": "item",
@@ -109059,12 +109444,12 @@
 													"max": 1
 												},
 												"placement": "drop",
-												"space": 52,
 												"rules": [],
 												"position": {
 													"x": 12,
 													"y": 6
-												}
+												},
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
 											},
 											{
 												"type": "item",
@@ -109074,12 +109459,12 @@
 													"max": 1
 												},
 												"placement": "drop",
-												"space": 52,
 												"rules": [],
 												"position": {
 													"x": 3,
 													"y": 1
-												}
+												},
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
 											}
 										]
 									}
@@ -109381,12 +109766,12 @@
 													"max": 1
 												},
 												"placement": "drop",
-												"space": 52,
 												"rules": [],
 												"position": {
 													"x": 6,
 													"y": 4
-												}
+												},
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
 											},
 											{
 												"type": "item",
@@ -109396,12 +109781,12 @@
 													"max": 1
 												},
 												"placement": "drop",
-												"space": 52,
 												"rules": [],
 												"position": {
 													"x": 5,
 													"y": 2
-												}
+												},
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
 											},
 											{
 												"type": "item",
@@ -109411,12 +109796,12 @@
 													"max": 1
 												},
 												"placement": "drop",
-												"space": 52,
 												"rules": [],
 												"position": {
 													"x": 8,
 													"y": 3
-												}
+												},
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
 											},
 											{
 												"type": "item",
@@ -109426,12 +109811,12 @@
 													"max": 1
 												},
 												"placement": "drop",
-												"space": 52,
 												"rules": [],
 												"position": {
 													"x": 1,
 													"y": 0
-												}
+												},
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
 											},
 											{
 												"type": "item",
@@ -109441,12 +109826,12 @@
 													"max": 1
 												},
 												"placement": "drop",
-												"space": 52,
 												"rules": [],
 												"position": {
 													"x": 10,
 													"y": 0
-												}
+												},
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
 											},
 											{
 												"type": "item",
@@ -109456,12 +109841,12 @@
 													"max": 1
 												},
 												"placement": "drop",
-												"space": 52,
 												"rules": [],
 												"position": {
 													"x": 11,
 													"y": 5
-												}
+												},
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
 											},
 											{
 												"type": "item",
@@ -109471,12 +109856,12 @@
 													"max": 1
 												},
 												"placement": "drop",
-												"space": 52,
 												"rules": [],
 												"position": {
 													"x": 12,
 													"y": 6
-												}
+												},
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
 											},
 											{
 												"type": "item",
@@ -109486,12 +109871,12 @@
 													"max": 1
 												},
 												"placement": "drop",
-												"space": 52,
 												"rules": [],
 												"position": {
 													"x": 3,
 													"y": 1
-												}
+												},
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
 											}
 										]
 									}
@@ -109934,12 +110319,12 @@
 													"max": 1
 												},
 												"placement": "drop",
-												"space": 52,
 												"rules": [],
 												"position": {
 													"x": 6,
 													"y": 4
-												}
+												},
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
 											},
 											{
 												"type": "item",
@@ -109949,12 +110334,12 @@
 													"max": 1
 												},
 												"placement": "drop",
-												"space": 52,
 												"rules": [],
 												"position": {
 													"x": 5,
 													"y": 2
-												}
+												},
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
 											},
 											{
 												"type": "item",
@@ -109964,12 +110349,12 @@
 													"max": 1
 												},
 												"placement": "drop",
-												"space": 52,
 												"rules": [],
 												"position": {
 													"x": 8,
 													"y": 3
-												}
+												},
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
 											},
 											{
 												"type": "item",
@@ -109979,12 +110364,12 @@
 													"max": 1
 												},
 												"placement": "drop",
-												"space": 52,
 												"rules": [],
 												"position": {
 													"x": 1,
 													"y": 0
-												}
+												},
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
 											},
 											{
 												"type": "item",
@@ -109994,12 +110379,12 @@
 													"max": 1
 												},
 												"placement": "drop",
-												"space": 52,
 												"rules": [],
 												"position": {
 													"x": 10,
 													"y": 0
-												}
+												},
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
 											},
 											{
 												"type": "item",
@@ -110009,12 +110394,12 @@
 													"max": 1
 												},
 												"placement": "drop",
-												"space": 52,
 												"rules": [],
 												"position": {
 													"x": 11,
 													"y": 5
-												}
+												},
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
 											},
 											{
 												"type": "item",
@@ -110024,12 +110409,12 @@
 													"max": 1
 												},
 												"placement": "drop",
-												"space": 52,
 												"rules": [],
 												"position": {
 													"x": 12,
 													"y": 6
-												}
+												},
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
 											},
 											{
 												"type": "item",
@@ -110039,12 +110424,12 @@
 													"max": 1
 												},
 												"placement": "drop",
-												"space": 52,
 												"rules": [],
 												"position": {
 													"x": 3,
 													"y": 1
-												}
+												},
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
 											}
 										]
 									}
@@ -110346,12 +110731,12 @@
 													"max": 1
 												},
 												"placement": "drop",
-												"space": 52,
 												"rules": [],
 												"position": {
 													"x": 6,
 													"y": 4
-												}
+												},
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
 											},
 											{
 												"type": "item",
@@ -110361,12 +110746,12 @@
 													"max": 1
 												},
 												"placement": "drop",
-												"space": 52,
 												"rules": [],
 												"position": {
 													"x": 5,
 													"y": 2
-												}
+												},
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
 											},
 											{
 												"type": "item",
@@ -110376,12 +110761,12 @@
 													"max": 1
 												},
 												"placement": "drop",
-												"space": 52,
 												"rules": [],
 												"position": {
 													"x": 8,
 													"y": 3
-												}
+												},
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
 											},
 											{
 												"type": "item",
@@ -110391,12 +110776,12 @@
 													"max": 1
 												},
 												"placement": "drop",
-												"space": 52,
 												"rules": [],
 												"position": {
 													"x": 1,
 													"y": 0
-												}
+												},
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
 											},
 											{
 												"type": "item",
@@ -110406,12 +110791,12 @@
 													"max": 1
 												},
 												"placement": "drop",
-												"space": 52,
 												"rules": [],
 												"position": {
 													"x": 10,
 													"y": 0
-												}
+												},
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
 											},
 											{
 												"type": "item",
@@ -110421,12 +110806,12 @@
 													"max": 1
 												},
 												"placement": "drop",
-												"space": 52,
 												"rules": [],
 												"position": {
 													"x": 11,
 													"y": 5
-												}
+												},
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
 											},
 											{
 												"type": "item",
@@ -110436,12 +110821,12 @@
 													"max": 1
 												},
 												"placement": "drop",
-												"space": 52,
 												"rules": [],
 												"position": {
 													"x": 12,
 													"y": 6
-												}
+												},
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
 											},
 											{
 												"type": "item",
@@ -110451,12 +110836,12 @@
 													"max": 1
 												},
 												"placement": "drop",
-												"space": 52,
 												"rules": [],
 												"position": {
 													"x": 3,
 													"y": 1
-												}
+												},
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
 											}
 										]
 									}
@@ -110758,12 +111143,12 @@
 													"max": 1
 												},
 												"placement": "drop",
-												"space": 52,
 												"rules": [],
 												"position": {
 													"x": 6,
 													"y": 4
-												}
+												},
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
 											},
 											{
 												"type": "item",
@@ -110773,12 +111158,12 @@
 													"max": 1
 												},
 												"placement": "drop",
-												"space": 52,
 												"rules": [],
 												"position": {
 													"x": 5,
 													"y": 2
-												}
+												},
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
 											},
 											{
 												"type": "item",
@@ -110788,12 +111173,12 @@
 													"max": 1
 												},
 												"placement": "drop",
-												"space": 52,
 												"rules": [],
 												"position": {
 													"x": 8,
 													"y": 3
-												}
+												},
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
 											},
 											{
 												"type": "item",
@@ -110803,12 +111188,12 @@
 													"max": 1
 												},
 												"placement": "drop",
-												"space": 52,
 												"rules": [],
 												"position": {
 													"x": 1,
 													"y": 0
-												}
+												},
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
 											},
 											{
 												"type": "item",
@@ -110818,12 +111203,12 @@
 													"max": 1
 												},
 												"placement": "drop",
-												"space": 52,
 												"rules": [],
 												"position": {
 													"x": 10,
 													"y": 0
-												}
+												},
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
 											},
 											{
 												"type": "item",
@@ -110833,12 +111218,12 @@
 													"max": 1
 												},
 												"placement": "drop",
-												"space": 52,
 												"rules": [],
 												"position": {
 													"x": 11,
 													"y": 5
-												}
+												},
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
 											},
 											{
 												"type": "item",
@@ -110848,12 +111233,12 @@
 													"max": 1
 												},
 												"placement": "drop",
-												"space": 52,
 												"rules": [],
 												"position": {
 													"x": 12,
 													"y": 6
-												}
+												},
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
 											},
 											{
 												"type": "item",
@@ -110863,12 +111248,12 @@
 													"max": 1
 												},
 												"placement": "drop",
-												"space": 52,
 												"rules": [],
 												"position": {
 													"x": 3,
 													"y": 1
-												}
+												},
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
 											}
 										]
 									}
@@ -111170,12 +111555,12 @@
 													"max": 1
 												},
 												"placement": "drop",
-												"space": 52,
 												"rules": [],
 												"position": {
 													"x": 6,
 													"y": 4
-												}
+												},
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
 											},
 											{
 												"type": "item",
@@ -111185,12 +111570,12 @@
 													"max": 1
 												},
 												"placement": "drop",
-												"space": 52,
 												"rules": [],
 												"position": {
 													"x": 5,
 													"y": 2
-												}
+												},
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
 											},
 											{
 												"type": "item",
@@ -111200,12 +111585,12 @@
 													"max": 1
 												},
 												"placement": "drop",
-												"space": 52,
 												"rules": [],
 												"position": {
 													"x": 8,
 													"y": 3
-												}
+												},
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
 											},
 											{
 												"type": "item",
@@ -111215,12 +111600,12 @@
 													"max": 1
 												},
 												"placement": "drop",
-												"space": 52,
 												"rules": [],
 												"position": {
 													"x": 1,
 													"y": 0
-												}
+												},
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
 											},
 											{
 												"type": "item",
@@ -111230,12 +111615,12 @@
 													"max": 1
 												},
 												"placement": "drop",
-												"space": 52,
 												"rules": [],
 												"position": {
 													"x": 10,
 													"y": 0
-												}
+												},
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
 											},
 											{
 												"type": "item",
@@ -111245,12 +111630,12 @@
 													"max": 1
 												},
 												"placement": "drop",
-												"space": 52,
 												"rules": [],
 												"position": {
 													"x": 11,
 													"y": 5
-												}
+												},
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
 											},
 											{
 												"type": "item",
@@ -111260,12 +111645,12 @@
 													"max": 1
 												},
 												"placement": "drop",
-												"space": 52,
 												"rules": [],
 												"position": {
 													"x": 12,
 													"y": 6
-												}
+												},
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
 											},
 											{
 												"type": "item",
@@ -111275,12 +111660,12 @@
 													"max": 1
 												},
 												"placement": "drop",
-												"space": 52,
 												"rules": [],
 												"position": {
 													"x": 3,
 													"y": 1
-												}
+												},
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
 											}
 										]
 									}
@@ -111785,7 +112170,10 @@
 				"merge": [
 					{
 						"action": "space",
-						"space": 4,
+						"space": {
+							"type": "space",
+							"spaceUid": "f9myjv2l7gs3e8u7bzdp7yfq"
+						},
 						"effect": "keep"
 					}
 				],
@@ -111813,7 +112201,10 @@
 										"outcome": [
 											{
 												"type": "space",
-												"space": 4,
+												"space": {
+													"type": "space",
+													"spaceUid": "f9myjv2l7gs3e8u7bzdp7yfq"
+												},
 												"rules": []
 											}
 										]
@@ -111876,12 +112267,12 @@
 													"max": 1
 												},
 												"placement": "drop",
-												"space": 52,
 												"rules": [],
 												"position": {
 													"x": 6,
 													"y": 4
-												}
+												},
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
 											}
 										]
 									}
@@ -112440,7 +112831,6 @@
 													"max": 1
 												},
 												"placement": "drop",
-												"space": 90,
 												"rules": [
 													{
 														"when": [
@@ -112461,7 +112851,8 @@
 												"position": {
 													"x": 3,
 													"y": 2
-												}
+												},
+												"spaceUid": "l3y9r2cky10eu8ghgt321fr9"
 											}
 										]
 									}
@@ -112522,7 +112913,6 @@
 													"max": 1
 												},
 												"placement": "drop",
-												"space": 90,
 												"rules": [
 													{
 														"when": [
@@ -112543,7 +112933,8 @@
 												"position": {
 													"x": 3,
 													"y": 2
-												}
+												},
+												"spaceUid": "l3y9r2cky10eu8ghgt321fr9"
 											}
 										]
 									}
@@ -112676,7 +113067,6 @@
 													"max": 1
 												},
 												"placement": "drop",
-												"space": 90,
 												"rules": [
 													{
 														"when": [
@@ -112697,7 +113087,8 @@
 												"position": {
 													"x": 3,
 													"y": 2
-												}
+												},
+												"spaceUid": "l3y9r2cky10eu8ghgt321fr9"
 											}
 										]
 									}
@@ -113187,7 +113578,10 @@
 				"merge": [
 					{
 						"action": "space",
-						"space": 2,
+						"space": {
+							"type": "space",
+							"spaceUid": "eea4ji6oldrvsey05chdy148"
+						},
 						"effect": "keep"
 					}
 				],
@@ -113215,7 +113609,10 @@
 										"outcome": [
 											{
 												"type": "space",
-												"space": 2,
+												"space": {
+													"type": "space",
+													"spaceUid": "eea4ji6oldrvsey05chdy148"
+												},
 												"rules": []
 											}
 										]
@@ -115049,12 +115446,12 @@
 													"max": 1
 												},
 												"placement": "drop",
-												"space": 52,
 												"rules": [],
 												"position": {
 													"x": 6,
 													"y": 4
-												}
+												},
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
 											},
 											{
 												"type": "item",
@@ -115110,12 +115507,12 @@
 													"max": 1
 												},
 												"placement": "drop",
-												"space": 90,
 												"rules": [],
 												"position": {
 													"x": 2,
 													"y": 4
-												}
+												},
+												"spaceUid": "l3y9r2cky10eu8ghgt321fr9"
 											}
 										]
 									}
@@ -115452,7 +115849,10 @@
 				"merge": [
 					{
 						"action": "space",
-						"space": 1,
+						"space": {
+							"type": "space",
+							"spaceUid": "ocorn4h6vnhdzj601ydz39h8"
+						},
 						"effect": "keep"
 					}
 				],
@@ -115479,7 +115879,10 @@
 										"outcome": [
 											{
 												"type": "space",
-												"space": 1,
+												"space": {
+													"type": "space",
+													"spaceUid": "ocorn4h6vnhdzj601ydz39h8"
+												},
 												"rules": []
 											}
 										]
@@ -116228,7 +116631,10 @@
 				"merge": [
 					{
 						"action": "space",
-						"space": 50,
+						"space": {
+							"type": "space",
+							"spaceUid": "wfm15xzzaca7cafliozhb5ue"
+						},
 						"effect": "keep"
 					}
 				],
@@ -116256,7 +116662,10 @@
 										"outcome": [
 											{
 												"type": "space",
-												"space": 50,
+												"space": {
+													"type": "space",
+													"spaceUid": "wfm15xzzaca7cafliozhb5ue"
+												},
 												"rules": []
 											}
 										]
@@ -117456,7 +117865,10 @@
 				"merge": [
 					{
 						"action": "space",
-						"space": 4,
+						"space": {
+							"type": "space",
+							"spaceUid": "f9myjv2l7gs3e8u7bzdp7yfq"
+						},
 						"effect": "keep"
 					}
 				],
@@ -117484,7 +117896,10 @@
 										"outcome": [
 											{
 												"type": "space",
-												"space": 4,
+												"space": {
+													"type": "space",
+													"spaceUid": "f9myjv2l7gs3e8u7bzdp7yfq"
+												},
 												"rules": []
 											}
 										]
@@ -117808,12 +118223,12 @@
 													"max": 1
 												},
 												"placement": "drop",
-												"space": 90,
 												"rules": [],
 												"position": {
 													"x": 7,
 													"y": 2
-												}
+												},
+												"spaceUid": "l3y9r2cky10eu8ghgt321fr9"
 											}
 										]
 									}
@@ -117910,8 +118325,8 @@
 													"max": 1
 												},
 												"placement": "drop",
-												"space": 1,
-												"rules": []
+												"rules": [],
+												"spaceUid": "ocorn4h6vnhdzj601ydz39h8"
 											},
 											{
 												"type": "item",
@@ -118294,7 +118709,10 @@
 				"merge": [
 					{
 						"action": "space",
-						"space": 20,
+						"space": {
+							"type": "space",
+							"spaceUid": "rn7q1m49x8rf8z8gvpr32ugf"
+						},
 						"effect": "keep"
 					}
 				],
@@ -118321,7 +118739,10 @@
 										"outcome": [
 											{
 												"type": "space",
-												"space": 20,
+												"space": {
+													"type": "space",
+													"spaceUid": "rn7q1m49x8rf8z8gvpr32ugf"
+												},
 												"rules": []
 											}
 										]
@@ -118775,7 +119196,10 @@
 				"merge": [
 					{
 						"action": "space",
-						"space": 90,
+						"space": {
+							"type": "space",
+							"spaceUid": "l3y9r2cky10eu8ghgt321fr9"
+						},
 						"effect": "keep"
 					}
 				],
@@ -118802,7 +119226,10 @@
 										"outcome": [
 											{
 												"type": "space",
-												"space": 90,
+												"space": {
+													"type": "space",
+													"spaceUid": "l3y9r2cky10eu8ghgt321fr9"
+												},
 												"rules": []
 											}
 										]
@@ -118903,7 +119330,10 @@
 				"merge": [
 					{
 						"action": "space",
-						"space": 1,
+						"space": {
+							"type": "space",
+							"spaceUid": "ocorn4h6vnhdzj601ydz39h8"
+						},
 						"effect": "keep"
 					}
 				],
@@ -118930,7 +119360,10 @@
 										"outcome": [
 											{
 												"type": "space",
-												"space": 1,
+												"space": {
+													"type": "space",
+													"spaceUid": "ocorn4h6vnhdzj601ydz39h8"
+												},
 												"rules": []
 											}
 										]
@@ -119270,7 +119703,10 @@
 				"merge": [
 					{
 						"action": "space",
-						"space": 1,
+						"space": {
+							"type": "space",
+							"spaceUid": "ocorn4h6vnhdzj601ydz39h8"
+						},
 						"effect": "keep"
 					}
 				],
@@ -119298,7 +119734,10 @@
 										"outcome": [
 											{
 												"type": "space",
-												"space": 1,
+												"space": {
+													"type": "space",
+													"spaceUid": "ocorn4h6vnhdzj601ydz39h8"
+												},
 												"rules": []
 											}
 										]
@@ -120926,7 +121365,10 @@
 				"merge": [
 					{
 						"action": "space",
-						"space": 30,
+						"space": {
+							"type": "space",
+							"spaceUid": "xyaz1myv0nnjb64df59entsy"
+						},
 						"effect": "keep"
 					}
 				],
@@ -120953,7 +121395,10 @@
 										"outcome": [
 											{
 												"type": "space",
-												"space": 30,
+												"space": {
+													"type": "space",
+													"spaceUid": "xyaz1myv0nnjb64df59entsy"
+												},
 												"rules": []
 											}
 										]
@@ -121036,10 +121481,10 @@
 										"type": "guaranteed",
 										"outcome": [
 											{
-												"type": "template",
-												"templateUid": "de7a775b6r5o488x0elitkug",
-												"space": 32,
-												"rules": []
+												"type": "space-reset",
+												"rules": [],
+												"spaceUid": "de7a775b6r5o488x0elitkug",
+												"targetSpaceUid": "j5xzxdbejcqhmuplh51ooh7q"
 											},
 											{
 												"type": "item",
@@ -122626,7 +123071,6 @@
 													"max": 1
 												},
 												"placement": "drop",
-												"space": 90,
 												"rules": [
 													{
 														"when": [
@@ -122647,7 +123091,8 @@
 												"position": {
 													"x": 5,
 													"y": 1
-												}
+												},
+												"spaceUid": "l3y9r2cky10eu8ghgt321fr9"
 											},
 											{
 												"type": "item",
@@ -122657,7 +123102,6 @@
 													"max": 1
 												},
 												"placement": "drop",
-												"space": 90,
 												"rules": [
 													{
 														"when": [
@@ -122678,7 +123122,8 @@
 												"position": {
 													"x": 3,
 													"y": 2
-												}
+												},
+												"spaceUid": "l3y9r2cky10eu8ghgt321fr9"
 											}
 										]
 									}
@@ -122740,7 +123185,6 @@
 													"max": 1
 												},
 												"placement": "drop",
-												"space": 90,
 												"rules": [
 													{
 														"when": [
@@ -122761,7 +123205,8 @@
 												"position": {
 													"x": 5,
 													"y": 1
-												}
+												},
+												"spaceUid": "l3y9r2cky10eu8ghgt321fr9"
 											},
 											{
 												"type": "item",
@@ -122771,7 +123216,6 @@
 													"max": 1
 												},
 												"placement": "drop",
-												"space": 90,
 												"rules": [
 													{
 														"when": [
@@ -122792,7 +123236,8 @@
 												"position": {
 													"x": 3,
 													"y": 2
-												}
+												},
+												"spaceUid": "l3y9r2cky10eu8ghgt321fr9"
 											}
 										]
 									}
@@ -122844,7 +123289,6 @@
 													"max": 1
 												},
 												"placement": "drop",
-												"space": 90,
 												"rules": [
 													{
 														"when": [
@@ -122865,7 +123309,8 @@
 												"position": {
 													"x": 5,
 													"y": 1
-												}
+												},
+												"spaceUid": "l3y9r2cky10eu8ghgt321fr9"
 											},
 											{
 												"type": "item",
@@ -122875,7 +123320,6 @@
 													"max": 1
 												},
 												"placement": "drop",
-												"space": 90,
 												"rules": [
 													{
 														"when": [
@@ -122896,7 +123340,8 @@
 												"position": {
 													"x": 3,
 													"y": 2
-												}
+												},
+												"spaceUid": "l3y9r2cky10eu8ghgt321fr9"
 											}
 										]
 									}
@@ -122948,7 +123393,6 @@
 													"max": 1
 												},
 												"placement": "drop",
-												"space": 90,
 												"rules": [
 													{
 														"when": [
@@ -122969,7 +123413,8 @@
 												"position": {
 													"x": 5,
 													"y": 1
-												}
+												},
+												"spaceUid": "l3y9r2cky10eu8ghgt321fr9"
 											},
 											{
 												"type": "item",
@@ -122979,7 +123424,6 @@
 													"max": 1
 												},
 												"placement": "drop",
-												"space": 90,
 												"rules": [
 													{
 														"when": [
@@ -123000,7 +123444,8 @@
 												"position": {
 													"x": 3,
 													"y": 2
-												}
+												},
+												"spaceUid": "l3y9r2cky10eu8ghgt321fr9"
 											}
 										]
 									}
@@ -123357,7 +123802,10 @@
 				"merge": [
 					{
 						"action": "space",
-						"space": 30,
+						"space": {
+							"type": "space",
+							"spaceUid": "xyaz1myv0nnjb64df59entsy"
+						},
 						"effect": "keep"
 					}
 				],
@@ -123384,7 +123832,10 @@
 										"outcome": [
 											{
 												"type": "space",
-												"space": 30,
+												"space": {
+													"type": "space",
+													"spaceUid": "xyaz1myv0nnjb64df59entsy"
+												},
 												"rules": []
 											}
 										]
@@ -123559,7 +124010,6 @@
 													"max": 1
 												},
 												"placement": "drop",
-												"space": 90,
 												"rules": [
 													{
 														"when": [
@@ -123580,7 +124030,8 @@
 												"position": {
 													"x": 5,
 													"y": 1
-												}
+												},
+												"spaceUid": "l3y9r2cky10eu8ghgt321fr9"
 											},
 											{
 												"type": "item",
@@ -123590,7 +124041,6 @@
 													"max": 1
 												},
 												"placement": "drop",
-												"space": 90,
 												"rules": [
 													{
 														"when": [
@@ -123611,7 +124061,8 @@
 												"position": {
 													"x": 3,
 													"y": 2
-												}
+												},
+												"spaceUid": "l3y9r2cky10eu8ghgt321fr9"
 											}
 										]
 									}
@@ -123673,7 +124124,6 @@
 													"max": 1
 												},
 												"placement": "drop",
-												"space": 90,
 												"rules": [
 													{
 														"when": [
@@ -123694,7 +124144,8 @@
 												"position": {
 													"x": 5,
 													"y": 1
-												}
+												},
+												"spaceUid": "l3y9r2cky10eu8ghgt321fr9"
 											},
 											{
 												"type": "item",
@@ -123704,7 +124155,6 @@
 													"max": 1
 												},
 												"placement": "drop",
-												"space": 90,
 												"rules": [
 													{
 														"when": [
@@ -123725,7 +124175,8 @@
 												"position": {
 													"x": 3,
 													"y": 2
-												}
+												},
+												"spaceUid": "l3y9r2cky10eu8ghgt321fr9"
 											}
 										]
 									}
@@ -123777,7 +124228,6 @@
 													"max": 1
 												},
 												"placement": "drop",
-												"space": 90,
 												"rules": [
 													{
 														"when": [
@@ -123798,7 +124248,8 @@
 												"position": {
 													"x": 5,
 													"y": 1
-												}
+												},
+												"spaceUid": "l3y9r2cky10eu8ghgt321fr9"
 											},
 											{
 												"type": "item",
@@ -123808,7 +124259,6 @@
 													"max": 1
 												},
 												"placement": "drop",
-												"space": 90,
 												"rules": [
 													{
 														"when": [
@@ -123829,7 +124279,8 @@
 												"position": {
 													"x": 3,
 													"y": 2
-												}
+												},
+												"spaceUid": "l3y9r2cky10eu8ghgt321fr9"
 											}
 										]
 									}
@@ -123881,7 +124332,6 @@
 													"max": 1
 												},
 												"placement": "drop",
-												"space": 90,
 												"rules": [
 													{
 														"when": [
@@ -123902,7 +124352,8 @@
 												"position": {
 													"x": 5,
 													"y": 1
-												}
+												},
+												"spaceUid": "l3y9r2cky10eu8ghgt321fr9"
 											},
 											{
 												"type": "item",
@@ -123912,7 +124363,6 @@
 													"max": 1
 												},
 												"placement": "drop",
-												"space": 90,
 												"rules": [
 													{
 														"when": [
@@ -123933,7 +124383,8 @@
 												"position": {
 													"x": 3,
 													"y": 2
-												}
+												},
+												"spaceUid": "l3y9r2cky10eu8ghgt321fr9"
 											}
 										]
 									}
@@ -128348,7 +128799,7 @@
 			"updatedAtMs": 1793194675807
 		},
 		"2eda8f8d-60f7-4931-be9d-4110817692c1": {
-			"content": "# Abandoned Mine\n\nTři místnosti propojují světlo, zajištění konstrukce a jemné čtení nálezu. Výsledkem je samostatný Mine Insight Token; samotná fosilie je pracovní nález. Kamenný kanárek vedle otevřené klece zůstává tichým hornickým vtipem. Přetažením do klece vznikne její obsazená varianta; záře lucerničky zesílí z 0,26 na 0,70. Akce Take Out The Canary vrátí prázdnou klec na původní políčko a jednoho kanárka vedle; záře zeslábne. Vložení a vyndání lze opakovat bez násobení předmětů. Jde o volitelnou interakci bez vlivu na hlavní puzzle.\n\n## Stručné řešení\n\n1. Archeolog spotřebuje Cistern Survey Tablet a rezervuje Cistern Insight Token při odhalení vstupu.\n2. Flint And Steel rozsvítí Lamp Rack. Odhalený vozík u navijáku dovolí spustit vytažení; vozík vyloží prkna i fosilní desku. Lampy kolísají po 1200/800 ms a mohou zhasnout; znovu je rozsviť.\n3. Carpenter's Workbench v jedné výrobě spotřebuje jedno prkno a vrátí pilu; vyrobí právě jednu vzpěru. Vozík obsahuje dvě prkna, takže výrobu zopakuj pro druhou opravu. Jednou oprav vstup do galerie, druhou podepři zával. Nástroje a desku přenes průchodem.\n4. Zával otevři vratným krumpáčem, nebo spoj Blasting Machine s Dynamite Sticks, polož sestavený dynamit na podepřený zával a ručně odpal. Krátká sekvence zápal → záblesk → prach otevře třetí komoru. Každý ze tří stavů má interval 800 / 300 / 800 ms a jednu vlastní unit; skrytá nulová clock-interval linka unit spotřebuje a vytvoří další stav. Nepoužívá Lifetime ani časovanou produkci, takže nemá progress bar.\n5. Desku na Stoneworker's Workbench opracuj kterýmkoli dlátem a očisti smetátkem. Recovered Trilobite přenes do Survey Chamber a polož na Survey Desk.\n6. Přesuň Shutter Lantern vedle stolu. Páčka cykluje zavřeno → rozptýlené → úzké → zavřeno; jen blízký úzký paprsek umožní záznam. Mosazné paprsky na stole a Surveyor's Slate napovídají řešení.\n7. Spusť záznam. Čistý nález potřebuje 3 s správného světla, očouzený a lehce popraskaný 6 s. Bez správného světla se čas pozastaví. Hotový stůl vydá právě jeden normální nebo očouzený token.\n8. Token odnes archeologovi. Obě varianty rezervuje a vrátí; obě otevírají stejnou Forgotten Library.\n\n## Rozhodnutí\n\nPovinné nástroje leží přímo u práce: Hand Saw vedle Carpenter's Workbench v Pitheadu; Pickaxe vedle závalu, Stone Chisel a Feather Duster u Stoneworker's Workbench ve Fossil Gallery. Hráč je nemusí přinášet z hubu. Křesadlo je už vedle Lamp Racku. Deska z vozíku a druhá vzpěra zůstávají součástí postupu mezi místnostmi.\n\nKrumpáč i dynamit zůstávají alternativy. Výbuch není špatný konec: jeho mírnou cenou jsou saze, jemné praskliny a delší čtení. Soot Template32 se použije jednou při odstranění jediného závalu, ještě před vznikem vstupu; návraty a přenosy jej neopakují. Library ani její přenosné věci se nepřepisují.\n\nSvětlomet má tři konzistentní polohy páčky a vlastní širokou/úzkou masku glow; zavřená clona nemá efekt. Jeho řešení nevyžaduje další spotřební křesadlo. Dláta jsou rovnocenná a vracejí se, stejně jako smetátko. Plný Board odloží vydání tokenu do uvolnění místa.\n\nVolitelný zkamenělý sendvič zůstává objev navíc. Jeho pozdější využití a rozebrání krabičky jsou nezapojené návrhy. Případná obnova zničeného unikátního nálezu musí odlišit ztrátu od využití či odnesení, aby nevytvářela farmu.\n\n## Vedlejší suroviny\n\nNávrat po založení lávky odhalí mramor a zlato v odlišných místnostech. Mají působit jako přehlédnuté žíly při kraji, nikoli jako další stanoviště hlavního puzzle. Ruční těžba má konečnou zásobu s rezervou nad cenu lávky; nechceme nekonečnou farmu. Hlušina dává těžbě fyzický vedlejší produkt a slída propojuje návrat s původními pokusy horníků se světlem. Ložiska i materiály používají obecné obrázky sdílené s velkou Serakki. Slévárna a návaznost na lávku patří společnému závěru.\n\nTimber Brace má vlastní obecný obrázek sestavené dřevěné podpěry s patkou, horním sedlem a diagonálním vyztužením. Původní společný obrázek prken zůstává materiálu. Jedna výroba dává jednu vzpěru z jednoho prkna; vozík obsahuje dvě prkna pro dvě samostatné opravy. Oba opravné merge vzpěru spotřebují.",
+			"content": "# Abandoned Mine\n\nTři místnosti propojují světlo, zajištění konstrukce a jemné čtení nálezu. Výsledkem je samostatný Mine Insight Token; samotná fosilie je pracovní nález. Kamenný kanárek vedle otevřené klece zůstává tichým hornickým vtipem. Přetažením do klece vznikne její obsazená varianta; záře lucerničky zesílí z 0,26 na 0,70. Akce Take Out The Canary vrátí prázdnou klec na původní políčko a jednoho kanárka vedle; záře zeslábne. Vložení a vyndání lze opakovat bez násobení předmětů. Jde o volitelnou interakci bez vlivu na hlavní puzzle.\n\n## Stručné řešení\n\n1. Archeolog spotřebuje Cistern Survey Tablet a rezervuje Cistern Insight Token při odhalení vstupu.\n2. Flint And Steel rozsvítí Lamp Rack. Odhalený vozík u navijáku dovolí spustit vytažení; vozík vyloží prkna i fosilní desku. Lampy kolísají po 1200/800 ms a mohou zhasnout; znovu je rozsviť.\n3. Carpenter's Workbench v jedné výrobě spotřebuje jedno prkno a vrátí pilu; vyrobí právě jednu vzpěru. Vozík obsahuje dvě prkna, takže výrobu zopakuj pro druhou opravu. Jednou oprav vstup do galerie, druhou podepři zával. Nástroje a desku přenes průchodem.\n4. Zával otevři vratným krumpáčem, nebo spoj Blasting Machine s Dynamite Sticks, polož sestavený dynamit na podepřený zával a ručně odpal. Krátká sekvence zápal → záblesk → prach otevře třetí komoru. Každý ze tří stavů má interval 800 / 300 / 800 ms a jednu vlastní unit; skrytá nulová clock-interval linka unit spotřebuje a vytvoří další stav. Nepoužívá Lifetime ani časovanou produkci, takže nemá progress bar.\n5. Desku na Stoneworker's Workbench opracuj kterýmkoli dlátem a očisti smetátkem. Recovered Trilobite přenes do Survey Chamber a polož na Survey Desk.\n6. Přesuň Shutter Lantern vedle stolu. Páčka cykluje zavřeno → rozptýlené → úzké → zavřeno; jen blízký úzký paprsek umožní záznam. Mosazné paprsky na stole a Surveyor's Slate napovídají řešení.\n7. Spusť záznam. Čistý nález potřebuje 3 s správného světla, očouzený a lehce popraskaný 6 s. Bez správného světla se čas pozastaví. Hotový stůl vydá právě jeden normální nebo očouzený token.\n8. Token odnes archeologovi. Obě varianty rezervuje a vrátí; obě otevírají stejnou Forgotten Library.\n\n## Rozhodnutí\n\nPovinné nástroje leží přímo u práce: Hand Saw vedle Carpenter's Workbench v Pitheadu; Pickaxe vedle závalu, Stone Chisel a Feather Duster u Stoneworker's Workbench ve Fossil Gallery. Hráč je nemusí přinášet z hubu. Křesadlo je už vedle Lamp Racku. Deska z vozíku a druhá vzpěra zůstávají součástí postupu mezi místnostmi.\n\nKrumpáč i dynamit zůstávají alternativy. Výbuch není špatný konec: jeho mírnou cenou jsou saze, jemné praskliny a delší čtení. Sooty Survey Chamber Space reset se použije jednou při odstranění jediného závalu, ještě před vznikem vstupu; návraty a přenosy jej neopakují. Library ani její přenosné věci se nepřepisují.\n\nSvětlomet má tři konzistentní polohy páčky a vlastní širokou/úzkou masku glow; zavřená clona nemá efekt. Jeho řešení nevyžaduje další spotřební křesadlo. Dláta jsou rovnocenná a vracejí se, stejně jako smetátko. Plný Board odloží vydání tokenu do uvolnění místa.\n\nVolitelný zkamenělý sendvič zůstává objev navíc. Jeho pozdější využití a rozebrání krabičky jsou nezapojené návrhy. Případná obnova zničeného unikátního nálezu musí odlišit ztrátu od využití či odnesení, aby nevytvářela farmu.\n\n## Vedlejší suroviny\n\nNávrat po založení lávky odhalí mramor a zlato v odlišných místnostech. Mají působit jako přehlédnuté žíly při kraji, nikoli jako další stanoviště hlavního puzzle. Ruční těžba má konečnou zásobu s rezervou nad cenu lávky; nechceme nekonečnou farmu. Hlušina dává těžbě fyzický vedlejší produkt a slída propojuje návrat s původními pokusy horníků se světlem. Ložiska i materiály používají obecné obrázky sdílené s velkou Serakki. Slévárna a návaznost na lávku patří společnému závěru.\n\nTimber Brace má vlastní obecný obrázek sestavené dřevěné podpěry s patkou, horním sedlem a diagonálním vyztužením. Původní společný obrázek prken zůstává materiálu. Jedna výroba dává jednu vzpěru z jednoho prkna; vozík obsahuje dvě prkna pro dvě samostatné opravy. Oba opravné merge vzpěru spotřebují.",
 			"itemUids": [
 				"rqusx3k88yb2z1ta63fjsu6v",
 				"my0wlzwwkva8v7gpqraeho0e",
@@ -128905,7 +129356,7 @@
 			"updatedAtMs": 1791906935385
 		},
 		"581bf362-4e59-468d-8851-7da05fa8052e": {
-			"content": "# Forgotten Library\n\nTři místnosti propojují drobnou opravu, skutečnou knihařskou práci a vratné přepínání času. Hlavní puzzle leží uprostřed, průchody a místní rekvizity na okrajích. Třetí místnost má napravo přímý Library Courtyard Portal do nádvoří (Space 1), pro hráče i přenášené předměty. Návrat knihovnou přes druhou a první místnost zůstává volitelnou cestou; nálezy se tudy tahat nemusí.\n\nListy se popisují u stolu v první místnosti. Papír i první kalamář leží přímo u něj; do pracovny se přenášejí až popsané listy. Brk se vrací. Každé psaní spotřebuje celý kalamář a vrátí prázdnou lahvičku; druhý kalamář zůstává v pracovně pro opis starého ledgeru. Vedle něj leží volně přiznaný druhý brk; první brk zůstává jednorázovým nálezem z dlaždice v hale. Prázdný lis přijme složené listy; naplněný lis spotřebuje připravenou useň a vydá nejprve prázdný lis, potom knihu. Useň leží přímo v knihovně.\n\nKniha odhalí skrytý mechanismus police a vrátí se hráči. Obě knihovní páky mění pouze vlastní stav on/off. Příslušná skříň sleduje páku v téže místnosti podmíněným lifetime 100 ms a přes skrytý termination přechod sama vymění svůj stav na vlastním místě. Páka skříň nekonzumuje ani ji nevyrábí na pevných souřadnicích; oba předměty lze přemístit. Odnesená skříň reaguje po návratu do místnosti s příslušnou pákou. Malé hodiny s vyjímatelným kyvadlem stojí až v druhé místnosti, přímo u průchodu do archivu. Kyvadlo i kolečko z police se přenášejí už jen z pracovny do sousedního archivu. Oprava jsou dva okamžité merge: nejdřív mosazné kolečko do neúplných hodin, potom kyvadlo do hodin s kolečkem. Každý díl se spotřebuje; teprve kyvadlo dokončí hodiny a vydá přepínač přítomnosti. Hodiny ani mezistav nemají opravnou výrobní linku.\n\nČas mění starý ledger, kapradinu a vybavení archivu: vzkaz, přesýpací hodiny, křeslo, hromadu knih a lampu. Každé přepnutí vyžaduje všech sedm předmětů ve správném aktuálním stáří a opravené hodiny; odnesené věci je třeba vrátit. Minulost je zachovalá, přítomnost používaná a budoucnost zašlá. V minulosti a přítomnosti lampa může svítit i nesvítit. V budoucnosti je světlo rozbité a nesvítí při žádné poloze vypínače; přepínač stále cvaká a jeho poloha zůstává při cestování časem zachovaná. Viditelné jsou vždy jen dvě cílové časové volby podle přítomné varianty lampy. Tato mechanika patří pouze místnosti Clock Archive. Polohové kotvy určují běžný drop origin, obsazené místo neblokuje přepnutí. Každý čas dovoluje obě další volby. Každé přepnutí trvá 3 sekundy; lidé ani příběhová minulost se nemění.\n\nHráčův opis si drží vlastní čas. V budoucnosti lze ze hřbetu původního ledgeru jednou vyloupnout Archive Chest Key. Kniha zůstane jako stav s prázdným hřbetem. Tři navazující časové stavy přepínače si odebrání klíče nesou dál: v minulosti i přítomnosti používají původní ledger, v budoucnosti vracejí prázdný hřbet. Návraty do budoucnosti další klíč nevytvoří, ani když hráč první klíč odnese. Přepis lze vytvořit před vyjmutím klíče i po něm. Truhla spotřebuje klíč, rezervuje a vrátí přepsaný deník a vydá Library Insight Token i Surveyor's Lost Journal právě jednou. Nalezený deník má pouze obrázek knihy, bez překryvu plánu. Archeolog deník spotřebuje při odhalení Haunted Castle; knihovní token hráči zůstává pro Homeward Bridge. Jejich společné návaznosti spravuje Root.\n\nOba historické útržky Rain Supper zůstávají beze změn. Artworky zobrazují konkrétní fyzické stavy a jsou sdílené s velkou Serakki.\n\nMosazná podložka pod čtenářským křeslem je drobný nález dostupný už při prvním průchodu. Hráč ji vymění za dřevěné podložení; věc nezmizí a oprava po sobě zachová viditelnou stopu. Její pozdější využití pro lávku propojuje obyčejnou údržbu s návratem ke společnému ohni. Neriin lístek patří ke křeslu, ne k odměně hlavního puzzle.",
+			"content": "# Forgotten Library\n\nTři místnosti propojují drobnou opravu, skutečnou knihařskou práci a vratné přepínání času. Hlavní puzzle leží uprostřed, průchody a místní rekvizity na okrajích. Třetí místnost má napravo přímý Library Courtyard Portal do nádvoří (Homeland), pro hráče i přenášené předměty. Návrat knihovnou přes druhou a první místnost zůstává volitelnou cestou; nálezy se tudy tahat nemusí.\n\nListy se popisují u stolu v první místnosti. Papír i první kalamář leží přímo u něj; do pracovny se přenášejí až popsané listy. Brk se vrací. Každé psaní spotřebuje celý kalamář a vrátí prázdnou lahvičku; druhý kalamář zůstává v pracovně pro opis starého ledgeru. Vedle něj leží volně přiznaný druhý brk; první brk zůstává jednorázovým nálezem z dlaždice v hale. Prázdný lis přijme složené listy; naplněný lis spotřebuje připravenou useň a vydá nejprve prázdný lis, potom knihu. Useň leží přímo v knihovně.\n\nKniha odhalí skrytý mechanismus police a vrátí se hráči. Obě knihovní páky mění pouze vlastní stav on/off. Příslušná skříň sleduje páku v téže místnosti podmíněným lifetime 100 ms a přes skrytý termination přechod sama vymění svůj stav na vlastním místě. Páka skříň nekonzumuje ani ji nevyrábí na pevných souřadnicích; oba předměty lze přemístit. Odnesená skříň reaguje po návratu do místnosti s příslušnou pákou. Malé hodiny s vyjímatelným kyvadlem stojí až v druhé místnosti, přímo u průchodu do archivu. Kyvadlo i kolečko z police se přenášejí už jen z pracovny do sousedního archivu. Oprava jsou dva okamžité merge: nejdřív mosazné kolečko do neúplných hodin, potom kyvadlo do hodin s kolečkem. Každý díl se spotřebuje; teprve kyvadlo dokončí hodiny a vydá přepínač přítomnosti. Hodiny ani mezistav nemají opravnou výrobní linku.\n\nČas mění starý ledger, kapradinu a vybavení archivu: vzkaz, přesýpací hodiny, křeslo, hromadu knih a lampu. Každé přepnutí vyžaduje všech sedm předmětů ve správném aktuálním stáří a opravené hodiny; odnesené věci je třeba vrátit. Minulost je zachovalá, přítomnost používaná a budoucnost zašlá. V minulosti a přítomnosti lampa může svítit i nesvítit. V budoucnosti je světlo rozbité a nesvítí při žádné poloze vypínače; přepínač stále cvaká a jeho poloha zůstává při cestování časem zachovaná. Viditelné jsou vždy jen dvě cílové časové volby podle přítomné varianty lampy. Tato mechanika patří pouze místnosti Clock Archive. Polohové kotvy určují běžný drop origin, obsazené místo neblokuje přepnutí. Každý čas dovoluje obě další volby. Každé přepnutí trvá 3 sekundy; lidé ani příběhová minulost se nemění.\n\nHráčův opis si drží vlastní čas. V budoucnosti lze ze hřbetu původního ledgeru jednou vyloupnout Archive Chest Key. Kniha zůstane jako stav s prázdným hřbetem. Tři navazující časové stavy přepínače si odebrání klíče nesou dál: v minulosti i přítomnosti používají původní ledger, v budoucnosti vracejí prázdný hřbet. Návraty do budoucnosti další klíč nevytvoří, ani když hráč první klíč odnese. Přepis lze vytvořit před vyjmutím klíče i po něm. Truhla spotřebuje klíč, rezervuje a vrátí přepsaný deník a vydá Library Insight Token i Surveyor's Lost Journal právě jednou. Nalezený deník má pouze obrázek knihy, bez překryvu plánu. Archeolog deník spotřebuje při odhalení Haunted Castle; knihovní token hráči zůstává pro Homeward Bridge. Jejich společné návaznosti spravuje Root.\n\nOba historické útržky Rain Supper zůstávají beze změn. Artworky zobrazují konkrétní fyzické stavy a jsou sdílené s velkou Serakki.\n\nMosazná podložka pod čtenářským křeslem je drobný nález dostupný už při prvním průchodu. Hráč ji vymění za dřevěné podložení; věc nezmizí a oprava po sobě zachová viditelnou stopu. Její pozdější využití pro lávku propojuje obyčejnou údržbu s návratem ke společnému ohni. Neriin lístek patří ke křeslu, ne k odměně hlavního puzzle.",
 			"itemUids": [
 				"xpyhxvuzl9qydi2aebpnldw8",
 				"wu0nj7vgpb0yaqkrpx1awdal",

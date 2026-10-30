@@ -1,3 +1,5 @@
+import { startFx } from "~/game-start/fx/startFx";
+import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Effect, Result } from "effect";
 import { describe, expect, it } from "vitest";
 
@@ -13,6 +15,7 @@ describe("Cheat item spawning", () => {
 	it("places an explicit item only at its requested free cell and leaves rejected cells unchanged", () => {
 		const result = Effect.runSync(
 			Effect.gen(function* () {
+				yield* startFx();
 				yield* setCheatEnabledFx({
 					enabled: true,
 				});
@@ -20,7 +23,9 @@ describe("Cheat item spawning", () => {
 					itemUid: "water",
 					exactLocation: {
 						scope: "board",
-						space: 0,
+						space: readSpaceInstanceIdFn({
+							spaceUid: "home",
+						}),
 						position: {
 							x: 2,
 							y: 1,
@@ -33,7 +38,9 @@ describe("Cheat item spawning", () => {
 						itemUid: "water",
 						exactLocation: {
 							scope: "board",
-							space: 0,
+							space: readSpaceInstanceIdFn({
+								spaceUid: "home",
+							}),
 							position: {
 								x: 2,
 								y: 1,
@@ -47,7 +54,9 @@ describe("Cheat item spawning", () => {
 						itemUid: "water",
 						exactLocation: {
 							scope: "board",
-							space: 0,
+							space: readSpaceInstanceIdFn({
+								spaceUid: "home",
+							}),
 							position: {
 								x: 5,
 								y: 1,
@@ -55,8 +64,24 @@ describe("Cheat item spawning", () => {
 						},
 					}),
 				);
+				const masked = yield* Effect.result(
+					spawnCheatItemFx({
+						itemUid: "water",
+						exactLocation: {
+							scope: "board",
+							space: readSpaceInstanceIdFn({
+								spaceUid: "home",
+							}),
+							position: {
+								x: 3,
+								y: 1,
+							},
+						},
+					}),
+				);
 				return {
 					placed,
+					masked,
 					afterPlaced,
 					occupied,
 					afterOccupied,
@@ -65,14 +90,30 @@ describe("Cheat item spawning", () => {
 				};
 			}).pipe(
 				useGameFx({
-					config: createJobTestConfig(),
+					config: (() => {
+						const config = createJobTestConfig();
+						return {
+							...config,
+							spaces: config.spaces.map((space) => ({
+								...space,
+								mask: [
+									{
+										x: 3,
+										y: 1,
+									},
+								],
+							})),
+						};
+					})(),
 				}),
 			),
 		);
 		expect(result.placed.spawn).toHaveLength(1);
 		expect(result.placed.spawn[0]?.location).toEqual({
 			scope: "board",
-			space: 0,
+			space: readSpaceInstanceIdFn({
+				spaceUid: "home",
+			}),
 			position: {
 				x: 2,
 				y: 1,
@@ -90,12 +131,19 @@ describe("Cheat item spawning", () => {
 				_tag: "CheatItemPositionUnavailableError",
 				reason: "out-of-bounds",
 			} satisfies Partial<CheatItemPositionUnavailableError>);
+		expect(Result.isFailure(result.masked)).toBe(true);
+		if (Result.isFailure(result.masked))
+			expect(result.masked.failure).toMatchObject({
+				_tag: "CheatItemPositionUnavailableError",
+				reason: "disabled",
+			});
 		expect(result.afterOccupied).toEqual(result.afterPlaced);
 		expect(result.afterOutside).toEqual(result.afterPlaced);
 	});
 	it("authorizes standard Board placement only from the persisted Cheat mode", () => {
 		const result = Effect.runSync(
 			Effect.gen(function* () {
+				yield* startFx();
 				const before = yield* readRuntimeFx();
 				const disabled = yield* Effect.result(
 					spawnCheatItemFx({
@@ -145,6 +193,7 @@ describe("Cheat item spawning", () => {
 	it("authorizes item removal from the current Game Cheat mode", () => {
 		const result = Effect.runSync(
 			Effect.gen(function* () {
+				yield* startFx();
 				yield* setCheatEnabledFx({
 					enabled: true,
 				});

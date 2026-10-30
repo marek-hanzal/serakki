@@ -3,7 +3,6 @@ import { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
 import { RuntimeItemSchema } from "~/game-runtime/schema/RuntimeItemSchema";
 import { JobSchema } from "~/production-job/schema/JobSchema";
 import { IdSchema } from "~/game-value/schema/IdSchema";
-import { NonNegativeIntegerSchema } from "~/game-value/schema/NonNegativeIntegerSchema";
 
 export const RuntimeSnapshotSchema = z
 	.union([
@@ -23,9 +22,9 @@ export const RuntimeSnapshotSchema = z
 					z
 						.object({
 							ownerItemId: IdSchema,
-							templateUid: IdSchema,
-							space: NonNegativeIntegerSchema,
-							activeTemplateUid: IdSchema.nullable(),
+							spaceUid: IdSchema,
+							space: IdSchema,
+							activeSpaceUid: IdSchema.nullable(),
 						})
 						.strict(),
 				),

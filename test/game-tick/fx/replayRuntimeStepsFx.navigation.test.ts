@@ -1,3 +1,5 @@
+import type { SpaceDestinationSchema } from "~/space/schema/SpaceDestinationSchema";
+import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { createTestMaterial } from "~test/artwork-material/support/createTestMaterial";
 import { RuntimeStoreFx } from "~/game-runtime/context/RuntimeStoreFx";
 import { Effect } from "effect";
@@ -23,7 +25,7 @@ const base = (uid: string) => ({
 		],
 	},
 });
-const line = (uid: string, runtimeMs: number, space: number | "previous") => ({
+const line = (uid: string, runtimeMs: number, space: SpaceDestinationSchema.Type) => ({
 	uid,
 	title: uid,
 	runtimeMs,
@@ -47,7 +49,7 @@ const line = (uid: string, runtimeMs: number, space: number | "previous") => ({
 		},
 	],
 });
-const createConfigFn = (destination: number | "previous") =>
+const createConfigFn = (destination: SpaceDestinationSchema.Type) =>
 	GameConfigSchema.parse({
 		materials: [
 			"outward",
@@ -76,7 +78,7 @@ const createConfigFn = (destination: number | "previous") =>
 				height: 1,
 			},
 		},
-		templates: [
+		spaces: [
 			{
 				atmosphereUid: "atmosphere:default",
 				uid: "start",
@@ -85,22 +87,38 @@ const createConfigFn = (destination: number | "previous") =>
 				height: 1,
 				board: [],
 			},
+			{
+				uid: "remote",
+				title: "remote",
+				width: 3,
+				height: 1,
+				atmosphereUid: "atmosphere:default",
+				board: [],
+			},
+			{
+				uid: "room-2",
+				title: "room-2",
+				width: 3,
+				height: 1,
+				atmosphereUid: "atmosphere:default",
+				board: [],
+			},
 		],
 		start: {
 			time: 720,
-			currentSpace: 0,
-			spaces: [
-				{
-					space: 0,
-					templateUid: "start",
-				},
+			currentSpaceUid: "start",
+			initialSpaceUids: [
+				"start",
 			],
 		},
 		items: {
 			outward: {
 				...base("outward"),
 				lines: [
-					line("outward-line", 100, 1),
+					line("outward-line", 100, {
+						type: "space",
+						spaceUid: "remote",
+					}),
 				],
 			},
 			inward: {
@@ -111,7 +129,7 @@ const createConfigFn = (destination: number | "previous") =>
 			},
 		},
 	});
-const runFn = (steps: number[], destination: number | "previous" = "previous") => {
+const runFn = (steps: number[], destination: SpaceDestinationSchema.Type = "previous") => {
 	const config = createConfigFn(destination);
 	return Effect.runSync(
 		Effect.gen(function* () {
@@ -132,7 +150,9 @@ const runFn = (steps: number[], destination: number | "previous" = "previous") =
 					itemUid: id,
 					location: {
 						scope: "board",
-						space: 0,
+						space: readSpaceInstanceIdFn({
+							spaceUid: "start",
+						}),
 						position: {
 							x,
 							y: 0,
@@ -183,8 +203,12 @@ it("settles Previous Space between fixed steps even when both steps share one pu
 	]);
 	expect(grouped).toMatchObject({
 		time: 720,
-		currentSpace: 0,
-		previousSpace: 1,
+		currentSpace: readSpaceInstanceIdFn({
+			spaceUid: "start",
+		}),
+		previousSpace: readSpaceInstanceIdFn({
+			spaceUid: "remote",
+		}),
 		jobs: 0,
 		queue: 0,
 	});
@@ -200,18 +224,28 @@ it("does not overwrite the last fixed step's history with the outer transaction 
 			100,
 			100,
 		],
-		2,
+		{
+			type: "space",
+			spaceUid: "room-2",
+		},
 	);
 	const grouped = runFn(
 		[
 			200,
 		],
-		2,
+		{
+			type: "space",
+			spaceUid: "room-2",
+		},
 	);
 	expect(grouped).toMatchObject({
 		time: 720,
-		currentSpace: 2,
-		previousSpace: 1,
+		currentSpace: readSpaceInstanceIdFn({
+			spaceUid: "room-2",
+		}),
+		previousSpace: readSpaceInstanceIdFn({
+			spaceUid: "remote",
+		}),
 		jobs: 0,
 		queue: 0,
 	});
@@ -219,8 +253,12 @@ it("does not overwrite the last fixed step's history with the outer transaction 
 	expect(grouped.events).toEqual([
 		{
 			type: "current-space:changed",
-			previousSpace: 0,
-			currentSpace: 2,
+			previousSpace: readSpaceInstanceIdFn({
+				spaceUid: "start",
+			}),
+			currentSpace: readSpaceInstanceIdFn({
+				spaceUid: "room-2",
+			}),
 		},
 	]);
 });

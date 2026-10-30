@@ -1,3 +1,4 @@
+import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Effect } from "effect";
 import { expect, it } from "vitest";
 
@@ -17,15 +18,26 @@ const runtimeWithIdsFn = (ids: readonly string[]) =>
 			speedUpGameplay: false,
 		},
 		time: 720,
-		currentSpace: 0,
-		templateUidBySpace: {},
+		currentSpace: readSpaceInstanceIdFn({
+			spaceUid: "start",
+		}),
+		spaceUidByInstance: {
+			[readSpaceInstanceIdFn({
+				spaceUid: "start",
+			})]: "start",
+			[readSpaceInstanceIdFn({
+				spaceUid: "remote",
+			})]: "remote",
+		},
 		items: ids.map((id, index) => ({
 			id,
 			item: startTestConfig.items.tree,
 			revision: `revision:${index}`,
 			location: {
 				scope: "board",
-				space: Math.floor(index / 6),
+				space: readSpaceInstanceIdFn({
+					spaceUid: index < 6 ? "start" : "remote",
+				}),
 				position: {
 					x: index % 3,
 					y: Math.floor((index % 6) / 3),

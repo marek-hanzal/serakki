@@ -113,7 +113,7 @@ import { Route as DesktopStudioProjectIdNotesRouteImport } from "./@routes/deskt
 import { Route as DesktopStudioProjectIdPlaylistsRouteImport } from "./@routes/desktop/studio/$projectId/playlists"
 import { Route as DesktopStudioProjectIdProjectRouteImport } from "./@routes/desktop/studio/$projectId/project"
 import { Route as DesktopStudioProjectIdSfxRouteImport } from "./@routes/desktop/studio/$projectId/sfx"
-import { Route as DesktopStudioProjectIdTemplatesRouteImport } from "./@routes/desktop/studio/$projectId/templates"
+import { Route as DesktopStudioProjectIdSpacesRouteImport } from "./@routes/desktop/studio/$projectId/spaces"
 import { Route as MyGamePackageIdIndexRouteImport } from "./@routes/my/game/$packageId/index"
 import { Route as MyGamePackageIdBoardRouteImport } from "./@routes/my/game/$packageId/board"
 import { Route as MyMiniClaimIndexRouteImport } from "./@routes/my/mini/claim/index"
@@ -136,7 +136,7 @@ import { Route as MyStudioProjectIdNotesRouteImport } from "./@routes/my/studio/
 import { Route as MyStudioProjectIdPlaylistsRouteImport } from "./@routes/my/studio/$projectId/playlists"
 import { Route as MyStudioProjectIdProjectRouteImport } from "./@routes/my/studio/$projectId/project"
 import { Route as MyStudioProjectIdSfxRouteImport } from "./@routes/my/studio/$projectId/sfx"
-import { Route as MyStudioProjectIdTemplatesRouteImport } from "./@routes/my/studio/$projectId/templates"
+import { Route as MyStudioProjectIdSpacesRouteImport } from "./@routes/my/studio/$projectId/spaces"
 import { Route as StudioDemoStudioProjectIdIndexRouteImport } from "./@routes/studio-demo/studio/$projectId/index"
 import { Route as StudioDemoStudioProjectIdArtworkRouteImport } from "./@routes/studio-demo/studio/$projectId/artwork"
 import { Route as StudioDemoStudioProjectIdAtmospheresRouteImport } from "./@routes/studio-demo/studio/$projectId/atmospheres"
@@ -153,7 +153,7 @@ import { Route as StudioDemoStudioProjectIdNotesRouteImport } from "./@routes/st
 import { Route as StudioDemoStudioProjectIdPlaylistsRouteImport } from "./@routes/studio-demo/studio/$projectId/playlists"
 import { Route as StudioDemoStudioProjectIdProjectRouteImport } from "./@routes/studio-demo/studio/$projectId/project"
 import { Route as StudioDemoStudioProjectIdSfxRouteImport } from "./@routes/studio-demo/studio/$projectId/sfx"
-import { Route as StudioDemoStudioProjectIdTemplatesRouteImport } from "./@routes/studio-demo/studio/$projectId/templates"
+import { Route as StudioDemoStudioProjectIdSpacesRouteImport } from "./@routes/studio-demo/studio/$projectId/spaces"
 import { Route as DesktopGamePackageIdSceneBoardRouteImport } from "./@routes/desktop/game/$packageId/_scene/board"
 import { Route as DesktopGamePackageIdActionExitRouteImport } from "./@routes/desktop/game/$packageId/action/exit"
 import { Route as DesktopGamePackageIdActionLeaveRouteImport } from "./@routes/desktop/game/$packageId/action/leave"
@@ -186,8 +186,8 @@ import { Route as DesktopStudioProjectIdProjectSectionIdRouteImport } from "./@r
 import { Route as DesktopStudioProjectIdProjectDetailRouteImport } from "./@routes/desktop/studio/$projectId/project/detail"
 import { Route as DesktopStudioProjectIdProjectFormRouteImport } from "./@routes/desktop/studio/$projectId/project/form"
 import { Route as DesktopStudioProjectIdSfxIndexRouteImport } from "./@routes/desktop/studio/$projectId/sfx/index"
-import { Route as DesktopStudioProjectIdTemplatesIndexRouteImport } from "./@routes/desktop/studio/$projectId/templates/index"
-import { Route as DesktopStudioProjectIdTemplatesNewRouteImport } from "./@routes/desktop/studio/$projectId/templates/new"
+import { Route as DesktopStudioProjectIdSpacesIndexRouteImport } from "./@routes/desktop/studio/$projectId/spaces/index"
+import { Route as DesktopStudioProjectIdSpacesNewRouteImport } from "./@routes/desktop/studio/$projectId/spaces/new"
 import { Route as MyStudioProjectIdArtworkIndexRouteImport } from "./@routes/my/studio/$projectId/artwork/index"
 import { Route as MyStudioProjectIdArtworkResourceUidRouteImport } from "./@routes/my/studio/$projectId/artwork/$resourceUid"
 import { Route as MyStudioProjectIdAtmospheresIndexRouteImport } from "./@routes/my/studio/$projectId/atmospheres/index"
@@ -215,8 +215,8 @@ import { Route as MyStudioProjectIdProjectSectionIdRouteImport } from "./@routes
 import { Route as MyStudioProjectIdProjectDetailRouteImport } from "./@routes/my/studio/$projectId/project/detail"
 import { Route as MyStudioProjectIdProjectFormRouteImport } from "./@routes/my/studio/$projectId/project/form"
 import { Route as MyStudioProjectIdSfxIndexRouteImport } from "./@routes/my/studio/$projectId/sfx/index"
-import { Route as MyStudioProjectIdTemplatesIndexRouteImport } from "./@routes/my/studio/$projectId/templates/index"
-import { Route as MyStudioProjectIdTemplatesNewRouteImport } from "./@routes/my/studio/$projectId/templates/new"
+import { Route as MyStudioProjectIdSpacesIndexRouteImport } from "./@routes/my/studio/$projectId/spaces/index"
+import { Route as MyStudioProjectIdSpacesNewRouteImport } from "./@routes/my/studio/$projectId/spaces/new"
 import { Route as StudioDemoStudioProjectIdArtworkIndexRouteImport } from "./@routes/studio-demo/studio/$projectId/artwork/index"
 import { Route as StudioDemoStudioProjectIdArtworkResourceUidRouteImport } from "./@routes/studio-demo/studio/$projectId/artwork/$resourceUid"
 import { Route as StudioDemoStudioProjectIdAtmospheresIndexRouteImport } from "./@routes/studio-demo/studio/$projectId/atmospheres/index"
@@ -244,8 +244,8 @@ import { Route as StudioDemoStudioProjectIdProjectSectionIdRouteImport } from ".
 import { Route as StudioDemoStudioProjectIdProjectDetailRouteImport } from "./@routes/studio-demo/studio/$projectId/project/detail"
 import { Route as StudioDemoStudioProjectIdProjectFormRouteImport } from "./@routes/studio-demo/studio/$projectId/project/form"
 import { Route as StudioDemoStudioProjectIdSfxIndexRouteImport } from "./@routes/studio-demo/studio/$projectId/sfx/index"
-import { Route as StudioDemoStudioProjectIdTemplatesIndexRouteImport } from "./@routes/studio-demo/studio/$projectId/templates/index"
-import { Route as StudioDemoStudioProjectIdTemplatesNewRouteImport } from "./@routes/studio-demo/studio/$projectId/templates/new"
+import { Route as StudioDemoStudioProjectIdSpacesIndexRouteImport } from "./@routes/studio-demo/studio/$projectId/spaces/index"
+import { Route as StudioDemoStudioProjectIdSpacesNewRouteImport } from "./@routes/studio-demo/studio/$projectId/spaces/new"
 import { Route as DesktopStudioProjectIdArtworkResourceUidDetailRouteImport } from "./@routes/desktop/studio/$projectId/artwork/$resourceUid/detail"
 import { Route as DesktopStudioProjectIdArtworkResourceUidEditRouteImport } from "./@routes/desktop/studio/$projectId/artwork/$resourceUid/edit"
 import { Route as DesktopStudioProjectIdAtmospheresAtmosphereUidDetailRouteImport } from "./@routes/desktop/studio/$projectId/atmospheres/$atmosphereUid/detail"
@@ -263,8 +263,8 @@ import { Route as DesktopStudioProjectIdProjectDetailSectionIdRouteImport } from
 import { Route as DesktopStudioProjectIdProjectFormIndexRouteImport } from "./@routes/desktop/studio/$projectId/project/form/index"
 import { Route as DesktopStudioProjectIdProjectFormSectionIdRouteImport } from "./@routes/desktop/studio/$projectId/project/form/$sectionId"
 import { Route as DesktopStudioProjectIdSfxResourceUidSectionIdRouteImport } from "./@routes/desktop/studio/$projectId/sfx/$resourceUid/$sectionId"
-import { Route as DesktopStudioProjectIdTemplatesTemplateUidFormRouteImport } from "./@routes/desktop/studio/$projectId/templates/$templateUid/form"
-import { Route as DesktopStudioProjectIdTemplatesNewSectionIdRouteImport } from "./@routes/desktop/studio/$projectId/templates/new/$sectionId"
+import { Route as DesktopStudioProjectIdSpacesSpaceUidFormRouteImport } from "./@routes/desktop/studio/$projectId/spaces/$spaceUid/form"
+import { Route as DesktopStudioProjectIdSpacesNewSectionIdRouteImport } from "./@routes/desktop/studio/$projectId/spaces/new/$sectionId"
 import { Route as MyStudioProjectIdArtworkResourceUidDetailRouteImport } from "./@routes/my/studio/$projectId/artwork/$resourceUid/detail"
 import { Route as MyStudioProjectIdArtworkResourceUidEditRouteImport } from "./@routes/my/studio/$projectId/artwork/$resourceUid/edit"
 import { Route as MyStudioProjectIdAtmospheresAtmosphereUidDetailRouteImport } from "./@routes/my/studio/$projectId/atmospheres/$atmosphereUid/detail"
@@ -282,8 +282,8 @@ import { Route as MyStudioProjectIdProjectDetailSectionIdRouteImport } from "./@
 import { Route as MyStudioProjectIdProjectFormIndexRouteImport } from "./@routes/my/studio/$projectId/project/form/index"
 import { Route as MyStudioProjectIdProjectFormSectionIdRouteImport } from "./@routes/my/studio/$projectId/project/form/$sectionId"
 import { Route as MyStudioProjectIdSfxResourceUidSectionIdRouteImport } from "./@routes/my/studio/$projectId/sfx/$resourceUid/$sectionId"
-import { Route as MyStudioProjectIdTemplatesTemplateUidFormRouteImport } from "./@routes/my/studio/$projectId/templates/$templateUid/form"
-import { Route as MyStudioProjectIdTemplatesNewSectionIdRouteImport } from "./@routes/my/studio/$projectId/templates/new/$sectionId"
+import { Route as MyStudioProjectIdSpacesSpaceUidFormRouteImport } from "./@routes/my/studio/$projectId/spaces/$spaceUid/form"
+import { Route as MyStudioProjectIdSpacesNewSectionIdRouteImport } from "./@routes/my/studio/$projectId/spaces/new/$sectionId"
 import { Route as StudioDemoStudioProjectIdArtworkResourceUidDetailRouteImport } from "./@routes/studio-demo/studio/$projectId/artwork/$resourceUid/detail"
 import { Route as StudioDemoStudioProjectIdArtworkResourceUidEditRouteImport } from "./@routes/studio-demo/studio/$projectId/artwork/$resourceUid/edit"
 import { Route as StudioDemoStudioProjectIdAtmospheresAtmosphereUidDetailRouteImport } from "./@routes/studio-demo/studio/$projectId/atmospheres/$atmosphereUid/detail"
@@ -301,8 +301,8 @@ import { Route as StudioDemoStudioProjectIdProjectDetailSectionIdRouteImport } f
 import { Route as StudioDemoStudioProjectIdProjectFormIndexRouteImport } from "./@routes/studio-demo/studio/$projectId/project/form/index"
 import { Route as StudioDemoStudioProjectIdProjectFormSectionIdRouteImport } from "./@routes/studio-demo/studio/$projectId/project/form/$sectionId"
 import { Route as StudioDemoStudioProjectIdSfxResourceUidSectionIdRouteImport } from "./@routes/studio-demo/studio/$projectId/sfx/$resourceUid/$sectionId"
-import { Route as StudioDemoStudioProjectIdTemplatesTemplateUidFormRouteImport } from "./@routes/studio-demo/studio/$projectId/templates/$templateUid/form"
-import { Route as StudioDemoStudioProjectIdTemplatesNewSectionIdRouteImport } from "./@routes/studio-demo/studio/$projectId/templates/new/$sectionId"
+import { Route as StudioDemoStudioProjectIdSpacesSpaceUidFormRouteImport } from "./@routes/studio-demo/studio/$projectId/spaces/$spaceUid/form"
+import { Route as StudioDemoStudioProjectIdSpacesNewSectionIdRouteImport } from "./@routes/studio-demo/studio/$projectId/spaces/new/$sectionId"
 import { Route as DesktopStudioProjectIdArtworkResourceUidDetailIndexRouteImport } from "./@routes/desktop/studio/$projectId/artwork/$resourceUid/detail/index"
 import { Route as DesktopStudioProjectIdArtworkResourceUidDetailDeleteRouteImport } from "./@routes/desktop/studio/$projectId/artwork/$resourceUid/detail/delete"
 import { Route as DesktopStudioProjectIdArtworkResourceUidDetailNotesRouteImport } from "./@routes/desktop/studio/$projectId/artwork/$resourceUid/detail/notes"
@@ -316,8 +316,8 @@ import { Route as DesktopStudioProjectIdImagesResourceUidDetailUsageRouteImport 
 import { Route as DesktopStudioProjectIdItemsItemUidDetailIndexRouteImport } from "./@routes/desktop/studio/$projectId/items/$itemUid/detail/index"
 import { Route as DesktopStudioProjectIdItemsItemUidDetailSectionIdRouteImport } from "./@routes/desktop/studio/$projectId/items/$itemUid/detail/$sectionId"
 import { Route as DesktopStudioProjectIdItemsItemUidFormSectionIdRouteImport } from "./@routes/desktop/studio/$projectId/items/$itemUid/form/$sectionId"
-import { Route as DesktopStudioProjectIdTemplatesTemplateUidDetailSectionIdRouteImport } from "./@routes/desktop/studio/$projectId/templates/$templateUid/detail/$sectionId"
-import { Route as DesktopStudioProjectIdTemplatesTemplateUidFormSectionIdRouteImport } from "./@routes/desktop/studio/$projectId/templates/$templateUid/form/$sectionId"
+import { Route as DesktopStudioProjectIdSpacesSpaceUidDetailSectionIdRouteImport } from "./@routes/desktop/studio/$projectId/spaces/$spaceUid/detail/$sectionId"
+import { Route as DesktopStudioProjectIdSpacesSpaceUidFormSectionIdRouteImport } from "./@routes/desktop/studio/$projectId/spaces/$spaceUid/form/$sectionId"
 import { Route as MyStudioProjectIdArtworkResourceUidDetailIndexRouteImport } from "./@routes/my/studio/$projectId/artwork/$resourceUid/detail/index"
 import { Route as MyStudioProjectIdArtworkResourceUidDetailDeleteRouteImport } from "./@routes/my/studio/$projectId/artwork/$resourceUid/detail/delete"
 import { Route as MyStudioProjectIdArtworkResourceUidDetailNotesRouteImport } from "./@routes/my/studio/$projectId/artwork/$resourceUid/detail/notes"
@@ -331,8 +331,8 @@ import { Route as MyStudioProjectIdImagesResourceUidDetailUsageRouteImport } fro
 import { Route as MyStudioProjectIdItemsItemUidDetailIndexRouteImport } from "./@routes/my/studio/$projectId/items/$itemUid/detail/index"
 import { Route as MyStudioProjectIdItemsItemUidDetailSectionIdRouteImport } from "./@routes/my/studio/$projectId/items/$itemUid/detail/$sectionId"
 import { Route as MyStudioProjectIdItemsItemUidFormSectionIdRouteImport } from "./@routes/my/studio/$projectId/items/$itemUid/form/$sectionId"
-import { Route as MyStudioProjectIdTemplatesTemplateUidDetailSectionIdRouteImport } from "./@routes/my/studio/$projectId/templates/$templateUid/detail/$sectionId"
-import { Route as MyStudioProjectIdTemplatesTemplateUidFormSectionIdRouteImport } from "./@routes/my/studio/$projectId/templates/$templateUid/form/$sectionId"
+import { Route as MyStudioProjectIdSpacesSpaceUidDetailSectionIdRouteImport } from "./@routes/my/studio/$projectId/spaces/$spaceUid/detail/$sectionId"
+import { Route as MyStudioProjectIdSpacesSpaceUidFormSectionIdRouteImport } from "./@routes/my/studio/$projectId/spaces/$spaceUid/form/$sectionId"
 import { Route as StudioDemoStudioProjectIdArtworkResourceUidDetailIndexRouteImport } from "./@routes/studio-demo/studio/$projectId/artwork/$resourceUid/detail/index"
 import { Route as StudioDemoStudioProjectIdArtworkResourceUidDetailDeleteRouteImport } from "./@routes/studio-demo/studio/$projectId/artwork/$resourceUid/detail/delete"
 import { Route as StudioDemoStudioProjectIdArtworkResourceUidDetailNotesRouteImport } from "./@routes/studio-demo/studio/$projectId/artwork/$resourceUid/detail/notes"
@@ -346,8 +346,8 @@ import { Route as StudioDemoStudioProjectIdImagesResourceUidDetailUsageRouteImpo
 import { Route as StudioDemoStudioProjectIdItemsItemUidDetailIndexRouteImport } from "./@routes/studio-demo/studio/$projectId/items/$itemUid/detail/index"
 import { Route as StudioDemoStudioProjectIdItemsItemUidDetailSectionIdRouteImport } from "./@routes/studio-demo/studio/$projectId/items/$itemUid/detail/$sectionId"
 import { Route as StudioDemoStudioProjectIdItemsItemUidFormSectionIdRouteImport } from "./@routes/studio-demo/studio/$projectId/items/$itemUid/form/$sectionId"
-import { Route as StudioDemoStudioProjectIdTemplatesTemplateUidDetailSectionIdRouteImport } from "./@routes/studio-demo/studio/$projectId/templates/$templateUid/detail/$sectionId"
-import { Route as StudioDemoStudioProjectIdTemplatesTemplateUidFormSectionIdRouteImport } from "./@routes/studio-demo/studio/$projectId/templates/$templateUid/form/$sectionId"
+import { Route as StudioDemoStudioProjectIdSpacesSpaceUidDetailSectionIdRouteImport } from "./@routes/studio-demo/studio/$projectId/spaces/$spaceUid/detail/$sectionId"
+import { Route as StudioDemoStudioProjectIdSpacesSpaceUidFormSectionIdRouteImport } from "./@routes/studio-demo/studio/$projectId/spaces/$spaceUid/form/$sectionId"
 
 const IndexRoute = IndexRouteImport.update({
   id: "/",
@@ -897,10 +897,10 @@ const DesktopStudioProjectIdSfxRoute =
     path: "/sfx",
     getParentRoute: () => DesktopStudioProjectIdRoute,
   } as any)
-const DesktopStudioProjectIdTemplatesRoute =
-  DesktopStudioProjectIdTemplatesRouteImport.update({
-    id: "/templates",
-    path: "/templates",
+const DesktopStudioProjectIdSpacesRoute =
+  DesktopStudioProjectIdSpacesRouteImport.update({
+    id: "/spaces",
+    path: "/spaces",
     getParentRoute: () => DesktopStudioProjectIdRoute,
   } as any)
 const MyGamePackageIdIndexRoute = MyGamePackageIdIndexRouteImport.update({
@@ -1019,12 +1019,11 @@ const MyStudioProjectIdSfxRoute = MyStudioProjectIdSfxRouteImport.update({
   path: "/sfx",
   getParentRoute: () => MyStudioProjectIdRoute,
 } as any)
-const MyStudioProjectIdTemplatesRoute =
-  MyStudioProjectIdTemplatesRouteImport.update({
-    id: "/templates",
-    path: "/templates",
-    getParentRoute: () => MyStudioProjectIdRoute,
-  } as any)
+const MyStudioProjectIdSpacesRoute = MyStudioProjectIdSpacesRouteImport.update({
+  id: "/spaces",
+  path: "/spaces",
+  getParentRoute: () => MyStudioProjectIdRoute,
+} as any)
 const StudioDemoStudioProjectIdIndexRoute =
   StudioDemoStudioProjectIdIndexRouteImport.update({
     id: "/",
@@ -1121,10 +1120,10 @@ const StudioDemoStudioProjectIdSfxRoute =
     path: "/sfx",
     getParentRoute: () => StudioDemoStudioProjectIdRoute,
   } as any)
-const StudioDemoStudioProjectIdTemplatesRoute =
-  StudioDemoStudioProjectIdTemplatesRouteImport.update({
-    id: "/templates",
-    path: "/templates",
+const StudioDemoStudioProjectIdSpacesRoute =
+  StudioDemoStudioProjectIdSpacesRouteImport.update({
+    id: "/spaces",
+    path: "/spaces",
     getParentRoute: () => StudioDemoStudioProjectIdRoute,
   } as any)
 const DesktopGamePackageIdSceneBoardRoute =
@@ -1319,17 +1318,17 @@ const DesktopStudioProjectIdSfxIndexRoute =
     path: "/",
     getParentRoute: () => DesktopStudioProjectIdSfxRoute,
   } as any)
-const DesktopStudioProjectIdTemplatesIndexRoute =
-  DesktopStudioProjectIdTemplatesIndexRouteImport.update({
+const DesktopStudioProjectIdSpacesIndexRoute =
+  DesktopStudioProjectIdSpacesIndexRouteImport.update({
     id: "/",
     path: "/",
-    getParentRoute: () => DesktopStudioProjectIdTemplatesRoute,
+    getParentRoute: () => DesktopStudioProjectIdSpacesRoute,
   } as any)
-const DesktopStudioProjectIdTemplatesNewRoute =
-  DesktopStudioProjectIdTemplatesNewRouteImport.update({
+const DesktopStudioProjectIdSpacesNewRoute =
+  DesktopStudioProjectIdSpacesNewRouteImport.update({
     id: "/new",
     path: "/new",
-    getParentRoute: () => DesktopStudioProjectIdTemplatesRoute,
+    getParentRoute: () => DesktopStudioProjectIdSpacesRoute,
   } as any)
 const MyStudioProjectIdArtworkIndexRoute =
   MyStudioProjectIdArtworkIndexRouteImport.update({
@@ -1493,17 +1492,17 @@ const MyStudioProjectIdSfxIndexRoute =
     path: "/",
     getParentRoute: () => MyStudioProjectIdSfxRoute,
   } as any)
-const MyStudioProjectIdTemplatesIndexRoute =
-  MyStudioProjectIdTemplatesIndexRouteImport.update({
+const MyStudioProjectIdSpacesIndexRoute =
+  MyStudioProjectIdSpacesIndexRouteImport.update({
     id: "/",
     path: "/",
-    getParentRoute: () => MyStudioProjectIdTemplatesRoute,
+    getParentRoute: () => MyStudioProjectIdSpacesRoute,
   } as any)
-const MyStudioProjectIdTemplatesNewRoute =
-  MyStudioProjectIdTemplatesNewRouteImport.update({
+const MyStudioProjectIdSpacesNewRoute =
+  MyStudioProjectIdSpacesNewRouteImport.update({
     id: "/new",
     path: "/new",
-    getParentRoute: () => MyStudioProjectIdTemplatesRoute,
+    getParentRoute: () => MyStudioProjectIdSpacesRoute,
   } as any)
 const StudioDemoStudioProjectIdArtworkIndexRoute =
   StudioDemoStudioProjectIdArtworkIndexRouteImport.update({
@@ -1667,17 +1666,17 @@ const StudioDemoStudioProjectIdSfxIndexRoute =
     path: "/",
     getParentRoute: () => StudioDemoStudioProjectIdSfxRoute,
   } as any)
-const StudioDemoStudioProjectIdTemplatesIndexRoute =
-  StudioDemoStudioProjectIdTemplatesIndexRouteImport.update({
+const StudioDemoStudioProjectIdSpacesIndexRoute =
+  StudioDemoStudioProjectIdSpacesIndexRouteImport.update({
     id: "/",
     path: "/",
-    getParentRoute: () => StudioDemoStudioProjectIdTemplatesRoute,
+    getParentRoute: () => StudioDemoStudioProjectIdSpacesRoute,
   } as any)
-const StudioDemoStudioProjectIdTemplatesNewRoute =
-  StudioDemoStudioProjectIdTemplatesNewRouteImport.update({
+const StudioDemoStudioProjectIdSpacesNewRoute =
+  StudioDemoStudioProjectIdSpacesNewRouteImport.update({
     id: "/new",
     path: "/new",
-    getParentRoute: () => StudioDemoStudioProjectIdTemplatesRoute,
+    getParentRoute: () => StudioDemoStudioProjectIdSpacesRoute,
   } as any)
 const DesktopStudioProjectIdArtworkResourceUidDetailRoute =
   DesktopStudioProjectIdArtworkResourceUidDetailRouteImport.update({
@@ -1781,17 +1780,17 @@ const DesktopStudioProjectIdSfxResourceUidSectionIdRoute =
     path: "/$resourceUid/$sectionId",
     getParentRoute: () => DesktopStudioProjectIdSfxRoute,
   } as any)
-const DesktopStudioProjectIdTemplatesTemplateUidFormRoute =
-  DesktopStudioProjectIdTemplatesTemplateUidFormRouteImport.update({
-    id: "/$templateUid/form",
-    path: "/$templateUid/form",
-    getParentRoute: () => DesktopStudioProjectIdTemplatesRoute,
+const DesktopStudioProjectIdSpacesSpaceUidFormRoute =
+  DesktopStudioProjectIdSpacesSpaceUidFormRouteImport.update({
+    id: "/$spaceUid/form",
+    path: "/$spaceUid/form",
+    getParentRoute: () => DesktopStudioProjectIdSpacesRoute,
   } as any)
-const DesktopStudioProjectIdTemplatesNewSectionIdRoute =
-  DesktopStudioProjectIdTemplatesNewSectionIdRouteImport.update({
+const DesktopStudioProjectIdSpacesNewSectionIdRoute =
+  DesktopStudioProjectIdSpacesNewSectionIdRouteImport.update({
     id: "/$sectionId",
     path: "/$sectionId",
-    getParentRoute: () => DesktopStudioProjectIdTemplatesNewRoute,
+    getParentRoute: () => DesktopStudioProjectIdSpacesNewRoute,
   } as any)
 const MyStudioProjectIdArtworkResourceUidDetailRoute =
   MyStudioProjectIdArtworkResourceUidDetailRouteImport.update({
@@ -1895,17 +1894,17 @@ const MyStudioProjectIdSfxResourceUidSectionIdRoute =
     path: "/$resourceUid/$sectionId",
     getParentRoute: () => MyStudioProjectIdSfxRoute,
   } as any)
-const MyStudioProjectIdTemplatesTemplateUidFormRoute =
-  MyStudioProjectIdTemplatesTemplateUidFormRouteImport.update({
-    id: "/$templateUid/form",
-    path: "/$templateUid/form",
-    getParentRoute: () => MyStudioProjectIdTemplatesRoute,
+const MyStudioProjectIdSpacesSpaceUidFormRoute =
+  MyStudioProjectIdSpacesSpaceUidFormRouteImport.update({
+    id: "/$spaceUid/form",
+    path: "/$spaceUid/form",
+    getParentRoute: () => MyStudioProjectIdSpacesRoute,
   } as any)
-const MyStudioProjectIdTemplatesNewSectionIdRoute =
-  MyStudioProjectIdTemplatesNewSectionIdRouteImport.update({
+const MyStudioProjectIdSpacesNewSectionIdRoute =
+  MyStudioProjectIdSpacesNewSectionIdRouteImport.update({
     id: "/$sectionId",
     path: "/$sectionId",
-    getParentRoute: () => MyStudioProjectIdTemplatesNewRoute,
+    getParentRoute: () => MyStudioProjectIdSpacesNewRoute,
   } as any)
 const StudioDemoStudioProjectIdArtworkResourceUidDetailRoute =
   StudioDemoStudioProjectIdArtworkResourceUidDetailRouteImport.update({
@@ -2010,17 +2009,17 @@ const StudioDemoStudioProjectIdSfxResourceUidSectionIdRoute =
     path: "/$resourceUid/$sectionId",
     getParentRoute: () => StudioDemoStudioProjectIdSfxRoute,
   } as any)
-const StudioDemoStudioProjectIdTemplatesTemplateUidFormRoute =
-  StudioDemoStudioProjectIdTemplatesTemplateUidFormRouteImport.update({
-    id: "/$templateUid/form",
-    path: "/$templateUid/form",
-    getParentRoute: () => StudioDemoStudioProjectIdTemplatesRoute,
+const StudioDemoStudioProjectIdSpacesSpaceUidFormRoute =
+  StudioDemoStudioProjectIdSpacesSpaceUidFormRouteImport.update({
+    id: "/$spaceUid/form",
+    path: "/$spaceUid/form",
+    getParentRoute: () => StudioDemoStudioProjectIdSpacesRoute,
   } as any)
-const StudioDemoStudioProjectIdTemplatesNewSectionIdRoute =
-  StudioDemoStudioProjectIdTemplatesNewSectionIdRouteImport.update({
+const StudioDemoStudioProjectIdSpacesNewSectionIdRoute =
+  StudioDemoStudioProjectIdSpacesNewSectionIdRouteImport.update({
     id: "/$sectionId",
     path: "/$sectionId",
-    getParentRoute: () => StudioDemoStudioProjectIdTemplatesNewRoute,
+    getParentRoute: () => StudioDemoStudioProjectIdSpacesNewRoute,
   } as any)
 const DesktopStudioProjectIdArtworkResourceUidDetailIndexRoute =
   DesktopStudioProjectIdArtworkResourceUidDetailIndexRouteImport.update({
@@ -2100,17 +2099,17 @@ const DesktopStudioProjectIdItemsItemUidFormSectionIdRoute =
     path: "/$sectionId",
     getParentRoute: () => DesktopStudioProjectIdItemsItemUidFormRoute,
   } as any)
-const DesktopStudioProjectIdTemplatesTemplateUidDetailSectionIdRoute =
-  DesktopStudioProjectIdTemplatesTemplateUidDetailSectionIdRouteImport.update({
-    id: "/$templateUid/detail/$sectionId",
-    path: "/$templateUid/detail/$sectionId",
-    getParentRoute: () => DesktopStudioProjectIdTemplatesRoute,
+const DesktopStudioProjectIdSpacesSpaceUidDetailSectionIdRoute =
+  DesktopStudioProjectIdSpacesSpaceUidDetailSectionIdRouteImport.update({
+    id: "/$spaceUid/detail/$sectionId",
+    path: "/$spaceUid/detail/$sectionId",
+    getParentRoute: () => DesktopStudioProjectIdSpacesRoute,
   } as any)
-const DesktopStudioProjectIdTemplatesTemplateUidFormSectionIdRoute =
-  DesktopStudioProjectIdTemplatesTemplateUidFormSectionIdRouteImport.update({
+const DesktopStudioProjectIdSpacesSpaceUidFormSectionIdRoute =
+  DesktopStudioProjectIdSpacesSpaceUidFormSectionIdRouteImport.update({
     id: "/$sectionId",
     path: "/$sectionId",
-    getParentRoute: () => DesktopStudioProjectIdTemplatesTemplateUidFormRoute,
+    getParentRoute: () => DesktopStudioProjectIdSpacesSpaceUidFormRoute,
   } as any)
 const MyStudioProjectIdArtworkResourceUidDetailIndexRoute =
   MyStudioProjectIdArtworkResourceUidDetailIndexRouteImport.update({
@@ -2190,17 +2189,17 @@ const MyStudioProjectIdItemsItemUidFormSectionIdRoute =
     path: "/$sectionId",
     getParentRoute: () => MyStudioProjectIdItemsItemUidFormRoute,
   } as any)
-const MyStudioProjectIdTemplatesTemplateUidDetailSectionIdRoute =
-  MyStudioProjectIdTemplatesTemplateUidDetailSectionIdRouteImport.update({
-    id: "/$templateUid/detail/$sectionId",
-    path: "/$templateUid/detail/$sectionId",
-    getParentRoute: () => MyStudioProjectIdTemplatesRoute,
+const MyStudioProjectIdSpacesSpaceUidDetailSectionIdRoute =
+  MyStudioProjectIdSpacesSpaceUidDetailSectionIdRouteImport.update({
+    id: "/$spaceUid/detail/$sectionId",
+    path: "/$spaceUid/detail/$sectionId",
+    getParentRoute: () => MyStudioProjectIdSpacesRoute,
   } as any)
-const MyStudioProjectIdTemplatesTemplateUidFormSectionIdRoute =
-  MyStudioProjectIdTemplatesTemplateUidFormSectionIdRouteImport.update({
+const MyStudioProjectIdSpacesSpaceUidFormSectionIdRoute =
+  MyStudioProjectIdSpacesSpaceUidFormSectionIdRouteImport.update({
     id: "/$sectionId",
     path: "/$sectionId",
-    getParentRoute: () => MyStudioProjectIdTemplatesTemplateUidFormRoute,
+    getParentRoute: () => MyStudioProjectIdSpacesSpaceUidFormRoute,
   } as any)
 const StudioDemoStudioProjectIdArtworkResourceUidDetailIndexRoute =
   StudioDemoStudioProjectIdArtworkResourceUidDetailIndexRouteImport.update({
@@ -2285,20 +2284,17 @@ const StudioDemoStudioProjectIdItemsItemUidFormSectionIdRoute =
     path: "/$sectionId",
     getParentRoute: () => StudioDemoStudioProjectIdItemsItemUidFormRoute,
   } as any)
-const StudioDemoStudioProjectIdTemplatesTemplateUidDetailSectionIdRoute =
-  StudioDemoStudioProjectIdTemplatesTemplateUidDetailSectionIdRouteImport.update(
-    {
-      id: "/$templateUid/detail/$sectionId",
-      path: "/$templateUid/detail/$sectionId",
-      getParentRoute: () => StudioDemoStudioProjectIdTemplatesRoute,
-    } as any,
-  )
-const StudioDemoStudioProjectIdTemplatesTemplateUidFormSectionIdRoute =
-  StudioDemoStudioProjectIdTemplatesTemplateUidFormSectionIdRouteImport.update({
+const StudioDemoStudioProjectIdSpacesSpaceUidDetailSectionIdRoute =
+  StudioDemoStudioProjectIdSpacesSpaceUidDetailSectionIdRouteImport.update({
+    id: "/$spaceUid/detail/$sectionId",
+    path: "/$spaceUid/detail/$sectionId",
+    getParentRoute: () => StudioDemoStudioProjectIdSpacesRoute,
+  } as any)
+const StudioDemoStudioProjectIdSpacesSpaceUidFormSectionIdRoute =
+  StudioDemoStudioProjectIdSpacesSpaceUidFormSectionIdRouteImport.update({
     id: "/$sectionId",
     path: "/$sectionId",
-    getParentRoute: () =>
-      StudioDemoStudioProjectIdTemplatesTemplateUidFormRoute,
+    getParentRoute: () => StudioDemoStudioProjectIdSpacesSpaceUidFormRoute,
   } as any)
 
 export interface FileRoutesByFullPath {
@@ -2402,7 +2398,7 @@ export interface FileRoutesByFullPath {
   "/desktop/studio/$projectId/playlists": typeof DesktopStudioProjectIdPlaylistsRouteWithChildren
   "/desktop/studio/$projectId/project": typeof DesktopStudioProjectIdProjectRouteWithChildren
   "/desktop/studio/$projectId/sfx": typeof DesktopStudioProjectIdSfxRouteWithChildren
-  "/desktop/studio/$projectId/templates": typeof DesktopStudioProjectIdTemplatesRouteWithChildren
+  "/desktop/studio/$projectId/spaces": typeof DesktopStudioProjectIdSpacesRouteWithChildren
   "/my/game/$packageId/board": typeof MyGamePackageIdBoardRoute
   "/my/mini/claim/welcome": typeof MyMiniClaimWelcomeRoute
   "/my/serakki/claim/welcome": typeof MySerakkiClaimWelcomeRoute
@@ -2421,7 +2417,7 @@ export interface FileRoutesByFullPath {
   "/my/studio/$projectId/playlists": typeof MyStudioProjectIdPlaylistsRouteWithChildren
   "/my/studio/$projectId/project": typeof MyStudioProjectIdProjectRouteWithChildren
   "/my/studio/$projectId/sfx": typeof MyStudioProjectIdSfxRouteWithChildren
-  "/my/studio/$projectId/templates": typeof MyStudioProjectIdTemplatesRouteWithChildren
+  "/my/studio/$projectId/spaces": typeof MyStudioProjectIdSpacesRouteWithChildren
   "/studio-demo/studio/$projectId/artwork": typeof StudioDemoStudioProjectIdArtworkRouteWithChildren
   "/studio-demo/studio/$projectId/atmospheres": typeof StudioDemoStudioProjectIdAtmospheresRouteWithChildren
   "/studio-demo/studio/$projectId/board": typeof StudioDemoStudioProjectIdBoardRouteWithChildren
@@ -2437,7 +2433,7 @@ export interface FileRoutesByFullPath {
   "/studio-demo/studio/$projectId/playlists": typeof StudioDemoStudioProjectIdPlaylistsRouteWithChildren
   "/studio-demo/studio/$projectId/project": typeof StudioDemoStudioProjectIdProjectRouteWithChildren
   "/studio-demo/studio/$projectId/sfx": typeof StudioDemoStudioProjectIdSfxRouteWithChildren
-  "/studio-demo/studio/$projectId/templates": typeof StudioDemoStudioProjectIdTemplatesRouteWithChildren
+  "/studio-demo/studio/$projectId/spaces": typeof StudioDemoStudioProjectIdSpacesRouteWithChildren
   "/desktop/settings/": typeof DesktopLauncherSettingsIndexRoute
   "/desktop/studio/$projectId/": typeof DesktopStudioProjectIdIndexRoute
   "/my/game/$packageId/": typeof MyGamePackageIdIndexRoute
@@ -2466,7 +2462,7 @@ export interface FileRoutesByFullPath {
   "/desktop/studio/$projectId/project/$sectionId": typeof DesktopStudioProjectIdProjectSectionIdRoute
   "/desktop/studio/$projectId/project/detail": typeof DesktopStudioProjectIdProjectDetailRouteWithChildren
   "/desktop/studio/$projectId/project/form": typeof DesktopStudioProjectIdProjectFormRouteWithChildren
-  "/desktop/studio/$projectId/templates/new": typeof DesktopStudioProjectIdTemplatesNewRouteWithChildren
+  "/desktop/studio/$projectId/spaces/new": typeof DesktopStudioProjectIdSpacesNewRouteWithChildren
   "/my/studio/$projectId/artwork/$resourceUid": typeof MyStudioProjectIdArtworkResourceUidRouteWithChildren
   "/my/studio/$projectId/atmospheres/$atmosphereUid": typeof MyStudioProjectIdAtmospheresAtmosphereUidRouteWithChildren
   "/my/studio/$projectId/atmospheres/new": typeof MyStudioProjectIdAtmospheresNewRoute
@@ -2483,7 +2479,7 @@ export interface FileRoutesByFullPath {
   "/my/studio/$projectId/project/$sectionId": typeof MyStudioProjectIdProjectSectionIdRoute
   "/my/studio/$projectId/project/detail": typeof MyStudioProjectIdProjectDetailRouteWithChildren
   "/my/studio/$projectId/project/form": typeof MyStudioProjectIdProjectFormRouteWithChildren
-  "/my/studio/$projectId/templates/new": typeof MyStudioProjectIdTemplatesNewRouteWithChildren
+  "/my/studio/$projectId/spaces/new": typeof MyStudioProjectIdSpacesNewRouteWithChildren
   "/studio-demo/studio/$projectId/artwork/$resourceUid": typeof StudioDemoStudioProjectIdArtworkResourceUidRouteWithChildren
   "/studio-demo/studio/$projectId/atmospheres/$atmosphereUid": typeof StudioDemoStudioProjectIdAtmospheresAtmosphereUidRouteWithChildren
   "/studio-demo/studio/$projectId/atmospheres/new": typeof StudioDemoStudioProjectIdAtmospheresNewRoute
@@ -2500,7 +2496,7 @@ export interface FileRoutesByFullPath {
   "/studio-demo/studio/$projectId/project/$sectionId": typeof StudioDemoStudioProjectIdProjectSectionIdRoute
   "/studio-demo/studio/$projectId/project/detail": typeof StudioDemoStudioProjectIdProjectDetailRouteWithChildren
   "/studio-demo/studio/$projectId/project/form": typeof StudioDemoStudioProjectIdProjectFormRouteWithChildren
-  "/studio-demo/studio/$projectId/templates/new": typeof StudioDemoStudioProjectIdTemplatesNewRouteWithChildren
+  "/studio-demo/studio/$projectId/spaces/new": typeof StudioDemoStudioProjectIdSpacesNewRouteWithChildren
   "/desktop/studio/$projectId/artwork/": typeof DesktopStudioProjectIdArtworkIndexRoute
   "/desktop/studio/$projectId/atmospheres/": typeof DesktopStudioProjectIdAtmospheresIndexRoute
   "/desktop/studio/$projectId/board/": typeof DesktopStudioProjectIdBoardIndexRoute
@@ -2512,7 +2508,7 @@ export interface FileRoutesByFullPath {
   "/desktop/studio/$projectId/playlists/": typeof DesktopStudioProjectIdPlaylistsIndexRoute
   "/desktop/studio/$projectId/project/": typeof DesktopStudioProjectIdProjectIndexRoute
   "/desktop/studio/$projectId/sfx/": typeof DesktopStudioProjectIdSfxIndexRoute
-  "/desktop/studio/$projectId/templates/": typeof DesktopStudioProjectIdTemplatesIndexRoute
+  "/desktop/studio/$projectId/spaces/": typeof DesktopStudioProjectIdSpacesIndexRoute
   "/my/studio/$projectId/artwork/": typeof MyStudioProjectIdArtworkIndexRoute
   "/my/studio/$projectId/atmospheres/": typeof MyStudioProjectIdAtmospheresIndexRoute
   "/my/studio/$projectId/board/": typeof MyStudioProjectIdBoardIndexRoute
@@ -2524,7 +2520,7 @@ export interface FileRoutesByFullPath {
   "/my/studio/$projectId/playlists/": typeof MyStudioProjectIdPlaylistsIndexRoute
   "/my/studio/$projectId/project/": typeof MyStudioProjectIdProjectIndexRoute
   "/my/studio/$projectId/sfx/": typeof MyStudioProjectIdSfxIndexRoute
-  "/my/studio/$projectId/templates/": typeof MyStudioProjectIdTemplatesIndexRoute
+  "/my/studio/$projectId/spaces/": typeof MyStudioProjectIdSpacesIndexRoute
   "/studio-demo/studio/$projectId/artwork/": typeof StudioDemoStudioProjectIdArtworkIndexRoute
   "/studio-demo/studio/$projectId/atmospheres/": typeof StudioDemoStudioProjectIdAtmospheresIndexRoute
   "/studio-demo/studio/$projectId/board/": typeof StudioDemoStudioProjectIdBoardIndexRoute
@@ -2536,7 +2532,7 @@ export interface FileRoutesByFullPath {
   "/studio-demo/studio/$projectId/playlists/": typeof StudioDemoStudioProjectIdPlaylistsIndexRoute
   "/studio-demo/studio/$projectId/project/": typeof StudioDemoStudioProjectIdProjectIndexRoute
   "/studio-demo/studio/$projectId/sfx/": typeof StudioDemoStudioProjectIdSfxIndexRoute
-  "/studio-demo/studio/$projectId/templates/": typeof StudioDemoStudioProjectIdTemplatesIndexRoute
+  "/studio-demo/studio/$projectId/spaces/": typeof StudioDemoStudioProjectIdSpacesIndexRoute
   "/desktop/studio/$projectId/artwork/$resourceUid/detail": typeof DesktopStudioProjectIdArtworkResourceUidDetailRouteWithChildren
   "/desktop/studio/$projectId/artwork/$resourceUid/edit": typeof DesktopStudioProjectIdArtworkResourceUidEditRoute
   "/desktop/studio/$projectId/atmospheres/$atmosphereUid/detail": typeof DesktopStudioProjectIdAtmospheresAtmosphereUidDetailRoute
@@ -2552,8 +2548,8 @@ export interface FileRoutesByFullPath {
   "/desktop/studio/$projectId/project/detail/$sectionId": typeof DesktopStudioProjectIdProjectDetailSectionIdRoute
   "/desktop/studio/$projectId/project/form/$sectionId": typeof DesktopStudioProjectIdProjectFormSectionIdRoute
   "/desktop/studio/$projectId/sfx/$resourceUid/$sectionId": typeof DesktopStudioProjectIdSfxResourceUidSectionIdRoute
-  "/desktop/studio/$projectId/templates/$templateUid/form": typeof DesktopStudioProjectIdTemplatesTemplateUidFormRouteWithChildren
-  "/desktop/studio/$projectId/templates/new/$sectionId": typeof DesktopStudioProjectIdTemplatesNewSectionIdRoute
+  "/desktop/studio/$projectId/spaces/$spaceUid/form": typeof DesktopStudioProjectIdSpacesSpaceUidFormRouteWithChildren
+  "/desktop/studio/$projectId/spaces/new/$sectionId": typeof DesktopStudioProjectIdSpacesNewSectionIdRoute
   "/my/studio/$projectId/artwork/$resourceUid/detail": typeof MyStudioProjectIdArtworkResourceUidDetailRouteWithChildren
   "/my/studio/$projectId/artwork/$resourceUid/edit": typeof MyStudioProjectIdArtworkResourceUidEditRoute
   "/my/studio/$projectId/atmospheres/$atmosphereUid/detail": typeof MyStudioProjectIdAtmospheresAtmosphereUidDetailRoute
@@ -2569,8 +2565,8 @@ export interface FileRoutesByFullPath {
   "/my/studio/$projectId/project/detail/$sectionId": typeof MyStudioProjectIdProjectDetailSectionIdRoute
   "/my/studio/$projectId/project/form/$sectionId": typeof MyStudioProjectIdProjectFormSectionIdRoute
   "/my/studio/$projectId/sfx/$resourceUid/$sectionId": typeof MyStudioProjectIdSfxResourceUidSectionIdRoute
-  "/my/studio/$projectId/templates/$templateUid/form": typeof MyStudioProjectIdTemplatesTemplateUidFormRouteWithChildren
-  "/my/studio/$projectId/templates/new/$sectionId": typeof MyStudioProjectIdTemplatesNewSectionIdRoute
+  "/my/studio/$projectId/spaces/$spaceUid/form": typeof MyStudioProjectIdSpacesSpaceUidFormRouteWithChildren
+  "/my/studio/$projectId/spaces/new/$sectionId": typeof MyStudioProjectIdSpacesNewSectionIdRoute
   "/studio-demo/studio/$projectId/artwork/$resourceUid/detail": typeof StudioDemoStudioProjectIdArtworkResourceUidDetailRouteWithChildren
   "/studio-demo/studio/$projectId/artwork/$resourceUid/edit": typeof StudioDemoStudioProjectIdArtworkResourceUidEditRoute
   "/studio-demo/studio/$projectId/atmospheres/$atmosphereUid/detail": typeof StudioDemoStudioProjectIdAtmospheresAtmosphereUidDetailRoute
@@ -2586,8 +2582,8 @@ export interface FileRoutesByFullPath {
   "/studio-demo/studio/$projectId/project/detail/$sectionId": typeof StudioDemoStudioProjectIdProjectDetailSectionIdRoute
   "/studio-demo/studio/$projectId/project/form/$sectionId": typeof StudioDemoStudioProjectIdProjectFormSectionIdRoute
   "/studio-demo/studio/$projectId/sfx/$resourceUid/$sectionId": typeof StudioDemoStudioProjectIdSfxResourceUidSectionIdRoute
-  "/studio-demo/studio/$projectId/templates/$templateUid/form": typeof StudioDemoStudioProjectIdTemplatesTemplateUidFormRouteWithChildren
-  "/studio-demo/studio/$projectId/templates/new/$sectionId": typeof StudioDemoStudioProjectIdTemplatesNewSectionIdRoute
+  "/studio-demo/studio/$projectId/spaces/$spaceUid/form": typeof StudioDemoStudioProjectIdSpacesSpaceUidFormRouteWithChildren
+  "/studio-demo/studio/$projectId/spaces/new/$sectionId": typeof StudioDemoStudioProjectIdSpacesNewSectionIdRoute
   "/desktop/studio/$projectId/project/detail/": typeof DesktopStudioProjectIdProjectDetailIndexRoute
   "/desktop/studio/$projectId/project/form/": typeof DesktopStudioProjectIdProjectFormIndexRoute
   "/my/studio/$projectId/project/detail/": typeof MyStudioProjectIdProjectDetailIndexRoute
@@ -2604,8 +2600,8 @@ export interface FileRoutesByFullPath {
   "/desktop/studio/$projectId/images/$resourceUid/detail/usage": typeof DesktopStudioProjectIdImagesResourceUidDetailUsageRoute
   "/desktop/studio/$projectId/items/$itemUid/detail/$sectionId": typeof DesktopStudioProjectIdItemsItemUidDetailSectionIdRoute
   "/desktop/studio/$projectId/items/$itemUid/form/$sectionId": typeof DesktopStudioProjectIdItemsItemUidFormSectionIdRoute
-  "/desktop/studio/$projectId/templates/$templateUid/detail/$sectionId": typeof DesktopStudioProjectIdTemplatesTemplateUidDetailSectionIdRoute
-  "/desktop/studio/$projectId/templates/$templateUid/form/$sectionId": typeof DesktopStudioProjectIdTemplatesTemplateUidFormSectionIdRoute
+  "/desktop/studio/$projectId/spaces/$spaceUid/detail/$sectionId": typeof DesktopStudioProjectIdSpacesSpaceUidDetailSectionIdRoute
+  "/desktop/studio/$projectId/spaces/$spaceUid/form/$sectionId": typeof DesktopStudioProjectIdSpacesSpaceUidFormSectionIdRoute
   "/my/studio/$projectId/artwork/$resourceUid/detail/delete": typeof MyStudioProjectIdArtworkResourceUidDetailDeleteRoute
   "/my/studio/$projectId/artwork/$resourceUid/detail/notes": typeof MyStudioProjectIdArtworkResourceUidDetailNotesRoute
   "/my/studio/$projectId/artwork/$resourceUid/detail/overview": typeof MyStudioProjectIdArtworkResourceUidDetailOverviewRoute
@@ -2616,8 +2612,8 @@ export interface FileRoutesByFullPath {
   "/my/studio/$projectId/images/$resourceUid/detail/usage": typeof MyStudioProjectIdImagesResourceUidDetailUsageRoute
   "/my/studio/$projectId/items/$itemUid/detail/$sectionId": typeof MyStudioProjectIdItemsItemUidDetailSectionIdRoute
   "/my/studio/$projectId/items/$itemUid/form/$sectionId": typeof MyStudioProjectIdItemsItemUidFormSectionIdRoute
-  "/my/studio/$projectId/templates/$templateUid/detail/$sectionId": typeof MyStudioProjectIdTemplatesTemplateUidDetailSectionIdRoute
-  "/my/studio/$projectId/templates/$templateUid/form/$sectionId": typeof MyStudioProjectIdTemplatesTemplateUidFormSectionIdRoute
+  "/my/studio/$projectId/spaces/$spaceUid/detail/$sectionId": typeof MyStudioProjectIdSpacesSpaceUidDetailSectionIdRoute
+  "/my/studio/$projectId/spaces/$spaceUid/form/$sectionId": typeof MyStudioProjectIdSpacesSpaceUidFormSectionIdRoute
   "/studio-demo/studio/$projectId/artwork/$resourceUid/detail/delete": typeof StudioDemoStudioProjectIdArtworkResourceUidDetailDeleteRoute
   "/studio-demo/studio/$projectId/artwork/$resourceUid/detail/notes": typeof StudioDemoStudioProjectIdArtworkResourceUidDetailNotesRoute
   "/studio-demo/studio/$projectId/artwork/$resourceUid/detail/overview": typeof StudioDemoStudioProjectIdArtworkResourceUidDetailOverviewRoute
@@ -2628,8 +2624,8 @@ export interface FileRoutesByFullPath {
   "/studio-demo/studio/$projectId/images/$resourceUid/detail/usage": typeof StudioDemoStudioProjectIdImagesResourceUidDetailUsageRoute
   "/studio-demo/studio/$projectId/items/$itemUid/detail/$sectionId": typeof StudioDemoStudioProjectIdItemsItemUidDetailSectionIdRoute
   "/studio-demo/studio/$projectId/items/$itemUid/form/$sectionId": typeof StudioDemoStudioProjectIdItemsItemUidFormSectionIdRoute
-  "/studio-demo/studio/$projectId/templates/$templateUid/detail/$sectionId": typeof StudioDemoStudioProjectIdTemplatesTemplateUidDetailSectionIdRoute
-  "/studio-demo/studio/$projectId/templates/$templateUid/form/$sectionId": typeof StudioDemoStudioProjectIdTemplatesTemplateUidFormSectionIdRoute
+  "/studio-demo/studio/$projectId/spaces/$spaceUid/detail/$sectionId": typeof StudioDemoStudioProjectIdSpacesSpaceUidDetailSectionIdRoute
+  "/studio-demo/studio/$projectId/spaces/$spaceUid/form/$sectionId": typeof StudioDemoStudioProjectIdSpacesSpaceUidFormSectionIdRoute
   "/desktop/studio/$projectId/artwork/$resourceUid/detail/": typeof DesktopStudioProjectIdArtworkResourceUidDetailIndexRoute
   "/desktop/studio/$projectId/images/$resourceUid/detail/": typeof DesktopStudioProjectIdImagesResourceUidDetailIndexRoute
   "/desktop/studio/$projectId/items/$itemUid/detail/": typeof DesktopStudioProjectIdItemsItemUidDetailIndexRoute
@@ -2755,7 +2751,7 @@ export interface FileRoutesByTo {
   "/desktop/studio/$projectId/playlists/$playlistUid": typeof DesktopStudioProjectIdPlaylistsPlaylistUidRouteWithChildren
   "/desktop/studio/$projectId/playlists/new": typeof DesktopStudioProjectIdPlaylistsNewRoute
   "/desktop/studio/$projectId/project/$sectionId": typeof DesktopStudioProjectIdProjectSectionIdRoute
-  "/desktop/studio/$projectId/templates/new": typeof DesktopStudioProjectIdTemplatesNewRouteWithChildren
+  "/desktop/studio/$projectId/spaces/new": typeof DesktopStudioProjectIdSpacesNewRouteWithChildren
   "/my/studio/$projectId/artwork/$resourceUid": typeof MyStudioProjectIdArtworkResourceUidRouteWithChildren
   "/my/studio/$projectId/atmospheres/$atmosphereUid": typeof MyStudioProjectIdAtmospheresAtmosphereUidRouteWithChildren
   "/my/studio/$projectId/atmospheres/new": typeof MyStudioProjectIdAtmospheresNewRoute
@@ -2770,7 +2766,7 @@ export interface FileRoutesByTo {
   "/my/studio/$projectId/playlists/$playlistUid": typeof MyStudioProjectIdPlaylistsPlaylistUidRouteWithChildren
   "/my/studio/$projectId/playlists/new": typeof MyStudioProjectIdPlaylistsNewRoute
   "/my/studio/$projectId/project/$sectionId": typeof MyStudioProjectIdProjectSectionIdRoute
-  "/my/studio/$projectId/templates/new": typeof MyStudioProjectIdTemplatesNewRouteWithChildren
+  "/my/studio/$projectId/spaces/new": typeof MyStudioProjectIdSpacesNewRouteWithChildren
   "/studio-demo/studio/$projectId/artwork/$resourceUid": typeof StudioDemoStudioProjectIdArtworkResourceUidRouteWithChildren
   "/studio-demo/studio/$projectId/atmospheres/$atmosphereUid": typeof StudioDemoStudioProjectIdAtmospheresAtmosphereUidRouteWithChildren
   "/studio-demo/studio/$projectId/atmospheres/new": typeof StudioDemoStudioProjectIdAtmospheresNewRoute
@@ -2785,7 +2781,7 @@ export interface FileRoutesByTo {
   "/studio-demo/studio/$projectId/playlists/$playlistUid": typeof StudioDemoStudioProjectIdPlaylistsPlaylistUidRouteWithChildren
   "/studio-demo/studio/$projectId/playlists/new": typeof StudioDemoStudioProjectIdPlaylistsNewRoute
   "/studio-demo/studio/$projectId/project/$sectionId": typeof StudioDemoStudioProjectIdProjectSectionIdRoute
-  "/studio-demo/studio/$projectId/templates/new": typeof StudioDemoStudioProjectIdTemplatesNewRouteWithChildren
+  "/studio-demo/studio/$projectId/spaces/new": typeof StudioDemoStudioProjectIdSpacesNewRouteWithChildren
   "/desktop/studio/$projectId/artwork": typeof DesktopStudioProjectIdArtworkIndexRoute
   "/desktop/studio/$projectId/atmospheres": typeof DesktopStudioProjectIdAtmospheresIndexRoute
   "/desktop/studio/$projectId/board": typeof DesktopStudioProjectIdBoardIndexRoute
@@ -2797,7 +2793,7 @@ export interface FileRoutesByTo {
   "/desktop/studio/$projectId/playlists": typeof DesktopStudioProjectIdPlaylistsIndexRoute
   "/desktop/studio/$projectId/project": typeof DesktopStudioProjectIdProjectIndexRoute
   "/desktop/studio/$projectId/sfx": typeof DesktopStudioProjectIdSfxIndexRoute
-  "/desktop/studio/$projectId/templates": typeof DesktopStudioProjectIdTemplatesIndexRoute
+  "/desktop/studio/$projectId/spaces": typeof DesktopStudioProjectIdSpacesIndexRoute
   "/my/studio/$projectId/artwork": typeof MyStudioProjectIdArtworkIndexRoute
   "/my/studio/$projectId/atmospheres": typeof MyStudioProjectIdAtmospheresIndexRoute
   "/my/studio/$projectId/board": typeof MyStudioProjectIdBoardIndexRoute
@@ -2809,7 +2805,7 @@ export interface FileRoutesByTo {
   "/my/studio/$projectId/playlists": typeof MyStudioProjectIdPlaylistsIndexRoute
   "/my/studio/$projectId/project": typeof MyStudioProjectIdProjectIndexRoute
   "/my/studio/$projectId/sfx": typeof MyStudioProjectIdSfxIndexRoute
-  "/my/studio/$projectId/templates": typeof MyStudioProjectIdTemplatesIndexRoute
+  "/my/studio/$projectId/spaces": typeof MyStudioProjectIdSpacesIndexRoute
   "/studio-demo/studio/$projectId/artwork": typeof StudioDemoStudioProjectIdArtworkIndexRoute
   "/studio-demo/studio/$projectId/atmospheres": typeof StudioDemoStudioProjectIdAtmospheresIndexRoute
   "/studio-demo/studio/$projectId/board": typeof StudioDemoStudioProjectIdBoardIndexRoute
@@ -2821,7 +2817,7 @@ export interface FileRoutesByTo {
   "/studio-demo/studio/$projectId/playlists": typeof StudioDemoStudioProjectIdPlaylistsIndexRoute
   "/studio-demo/studio/$projectId/project": typeof StudioDemoStudioProjectIdProjectIndexRoute
   "/studio-demo/studio/$projectId/sfx": typeof StudioDemoStudioProjectIdSfxIndexRoute
-  "/studio-demo/studio/$projectId/templates": typeof StudioDemoStudioProjectIdTemplatesIndexRoute
+  "/studio-demo/studio/$projectId/spaces": typeof StudioDemoStudioProjectIdSpacesIndexRoute
   "/desktop/studio/$projectId/artwork/$resourceUid/edit": typeof DesktopStudioProjectIdArtworkResourceUidEditRoute
   "/desktop/studio/$projectId/atmospheres/$atmosphereUid/detail": typeof DesktopStudioProjectIdAtmospheresAtmosphereUidDetailRoute
   "/desktop/studio/$projectId/cursors/$cursorId/delete": typeof DesktopStudioProjectIdCursorsCursorIdDeleteRoute
@@ -2834,8 +2830,8 @@ export interface FileRoutesByTo {
   "/desktop/studio/$projectId/project/detail/$sectionId": typeof DesktopStudioProjectIdProjectDetailSectionIdRoute
   "/desktop/studio/$projectId/project/form/$sectionId": typeof DesktopStudioProjectIdProjectFormSectionIdRoute
   "/desktop/studio/$projectId/sfx/$resourceUid/$sectionId": typeof DesktopStudioProjectIdSfxResourceUidSectionIdRoute
-  "/desktop/studio/$projectId/templates/$templateUid/form": typeof DesktopStudioProjectIdTemplatesTemplateUidFormRouteWithChildren
-  "/desktop/studio/$projectId/templates/new/$sectionId": typeof DesktopStudioProjectIdTemplatesNewSectionIdRoute
+  "/desktop/studio/$projectId/spaces/$spaceUid/form": typeof DesktopStudioProjectIdSpacesSpaceUidFormRouteWithChildren
+  "/desktop/studio/$projectId/spaces/new/$sectionId": typeof DesktopStudioProjectIdSpacesNewSectionIdRoute
   "/my/studio/$projectId/artwork/$resourceUid/edit": typeof MyStudioProjectIdArtworkResourceUidEditRoute
   "/my/studio/$projectId/atmospheres/$atmosphereUid/detail": typeof MyStudioProjectIdAtmospheresAtmosphereUidDetailRoute
   "/my/studio/$projectId/cursors/$cursorId/delete": typeof MyStudioProjectIdCursorsCursorIdDeleteRoute
@@ -2848,8 +2844,8 @@ export interface FileRoutesByTo {
   "/my/studio/$projectId/project/detail/$sectionId": typeof MyStudioProjectIdProjectDetailSectionIdRoute
   "/my/studio/$projectId/project/form/$sectionId": typeof MyStudioProjectIdProjectFormSectionIdRoute
   "/my/studio/$projectId/sfx/$resourceUid/$sectionId": typeof MyStudioProjectIdSfxResourceUidSectionIdRoute
-  "/my/studio/$projectId/templates/$templateUid/form": typeof MyStudioProjectIdTemplatesTemplateUidFormRouteWithChildren
-  "/my/studio/$projectId/templates/new/$sectionId": typeof MyStudioProjectIdTemplatesNewSectionIdRoute
+  "/my/studio/$projectId/spaces/$spaceUid/form": typeof MyStudioProjectIdSpacesSpaceUidFormRouteWithChildren
+  "/my/studio/$projectId/spaces/new/$sectionId": typeof MyStudioProjectIdSpacesNewSectionIdRoute
   "/studio-demo/studio/$projectId/artwork/$resourceUid/edit": typeof StudioDemoStudioProjectIdArtworkResourceUidEditRoute
   "/studio-demo/studio/$projectId/atmospheres/$atmosphereUid/detail": typeof StudioDemoStudioProjectIdAtmospheresAtmosphereUidDetailRoute
   "/studio-demo/studio/$projectId/cursors/$cursorId/delete": typeof StudioDemoStudioProjectIdCursorsCursorIdDeleteRoute
@@ -2862,8 +2858,8 @@ export interface FileRoutesByTo {
   "/studio-demo/studio/$projectId/project/detail/$sectionId": typeof StudioDemoStudioProjectIdProjectDetailSectionIdRoute
   "/studio-demo/studio/$projectId/project/form/$sectionId": typeof StudioDemoStudioProjectIdProjectFormSectionIdRoute
   "/studio-demo/studio/$projectId/sfx/$resourceUid/$sectionId": typeof StudioDemoStudioProjectIdSfxResourceUidSectionIdRoute
-  "/studio-demo/studio/$projectId/templates/$templateUid/form": typeof StudioDemoStudioProjectIdTemplatesTemplateUidFormRouteWithChildren
-  "/studio-demo/studio/$projectId/templates/new/$sectionId": typeof StudioDemoStudioProjectIdTemplatesNewSectionIdRoute
+  "/studio-demo/studio/$projectId/spaces/$spaceUid/form": typeof StudioDemoStudioProjectIdSpacesSpaceUidFormRouteWithChildren
+  "/studio-demo/studio/$projectId/spaces/new/$sectionId": typeof StudioDemoStudioProjectIdSpacesNewSectionIdRoute
   "/desktop/studio/$projectId/project/detail": typeof DesktopStudioProjectIdProjectDetailIndexRoute
   "/desktop/studio/$projectId/project/form": typeof DesktopStudioProjectIdProjectFormIndexRoute
   "/my/studio/$projectId/project/detail": typeof MyStudioProjectIdProjectDetailIndexRoute
@@ -2880,8 +2876,8 @@ export interface FileRoutesByTo {
   "/desktop/studio/$projectId/images/$resourceUid/detail/usage": typeof DesktopStudioProjectIdImagesResourceUidDetailUsageRoute
   "/desktop/studio/$projectId/items/$itemUid/detail/$sectionId": typeof DesktopStudioProjectIdItemsItemUidDetailSectionIdRoute
   "/desktop/studio/$projectId/items/$itemUid/form/$sectionId": typeof DesktopStudioProjectIdItemsItemUidFormSectionIdRoute
-  "/desktop/studio/$projectId/templates/$templateUid/detail/$sectionId": typeof DesktopStudioProjectIdTemplatesTemplateUidDetailSectionIdRoute
-  "/desktop/studio/$projectId/templates/$templateUid/form/$sectionId": typeof DesktopStudioProjectIdTemplatesTemplateUidFormSectionIdRoute
+  "/desktop/studio/$projectId/spaces/$spaceUid/detail/$sectionId": typeof DesktopStudioProjectIdSpacesSpaceUidDetailSectionIdRoute
+  "/desktop/studio/$projectId/spaces/$spaceUid/form/$sectionId": typeof DesktopStudioProjectIdSpacesSpaceUidFormSectionIdRoute
   "/my/studio/$projectId/artwork/$resourceUid/detail/delete": typeof MyStudioProjectIdArtworkResourceUidDetailDeleteRoute
   "/my/studio/$projectId/artwork/$resourceUid/detail/notes": typeof MyStudioProjectIdArtworkResourceUidDetailNotesRoute
   "/my/studio/$projectId/artwork/$resourceUid/detail/overview": typeof MyStudioProjectIdArtworkResourceUidDetailOverviewRoute
@@ -2892,8 +2888,8 @@ export interface FileRoutesByTo {
   "/my/studio/$projectId/images/$resourceUid/detail/usage": typeof MyStudioProjectIdImagesResourceUidDetailUsageRoute
   "/my/studio/$projectId/items/$itemUid/detail/$sectionId": typeof MyStudioProjectIdItemsItemUidDetailSectionIdRoute
   "/my/studio/$projectId/items/$itemUid/form/$sectionId": typeof MyStudioProjectIdItemsItemUidFormSectionIdRoute
-  "/my/studio/$projectId/templates/$templateUid/detail/$sectionId": typeof MyStudioProjectIdTemplatesTemplateUidDetailSectionIdRoute
-  "/my/studio/$projectId/templates/$templateUid/form/$sectionId": typeof MyStudioProjectIdTemplatesTemplateUidFormSectionIdRoute
+  "/my/studio/$projectId/spaces/$spaceUid/detail/$sectionId": typeof MyStudioProjectIdSpacesSpaceUidDetailSectionIdRoute
+  "/my/studio/$projectId/spaces/$spaceUid/form/$sectionId": typeof MyStudioProjectIdSpacesSpaceUidFormSectionIdRoute
   "/studio-demo/studio/$projectId/artwork/$resourceUid/detail/delete": typeof StudioDemoStudioProjectIdArtworkResourceUidDetailDeleteRoute
   "/studio-demo/studio/$projectId/artwork/$resourceUid/detail/notes": typeof StudioDemoStudioProjectIdArtworkResourceUidDetailNotesRoute
   "/studio-demo/studio/$projectId/artwork/$resourceUid/detail/overview": typeof StudioDemoStudioProjectIdArtworkResourceUidDetailOverviewRoute
@@ -2904,8 +2900,8 @@ export interface FileRoutesByTo {
   "/studio-demo/studio/$projectId/images/$resourceUid/detail/usage": typeof StudioDemoStudioProjectIdImagesResourceUidDetailUsageRoute
   "/studio-demo/studio/$projectId/items/$itemUid/detail/$sectionId": typeof StudioDemoStudioProjectIdItemsItemUidDetailSectionIdRoute
   "/studio-demo/studio/$projectId/items/$itemUid/form/$sectionId": typeof StudioDemoStudioProjectIdItemsItemUidFormSectionIdRoute
-  "/studio-demo/studio/$projectId/templates/$templateUid/detail/$sectionId": typeof StudioDemoStudioProjectIdTemplatesTemplateUidDetailSectionIdRoute
-  "/studio-demo/studio/$projectId/templates/$templateUid/form/$sectionId": typeof StudioDemoStudioProjectIdTemplatesTemplateUidFormSectionIdRoute
+  "/studio-demo/studio/$projectId/spaces/$spaceUid/detail/$sectionId": typeof StudioDemoStudioProjectIdSpacesSpaceUidDetailSectionIdRoute
+  "/studio-demo/studio/$projectId/spaces/$spaceUid/form/$sectionId": typeof StudioDemoStudioProjectIdSpacesSpaceUidFormSectionIdRoute
   "/desktop/studio/$projectId/artwork/$resourceUid/detail": typeof DesktopStudioProjectIdArtworkResourceUidDetailIndexRoute
   "/desktop/studio/$projectId/images/$resourceUid/detail": typeof DesktopStudioProjectIdImagesResourceUidDetailIndexRoute
   "/desktop/studio/$projectId/items/$itemUid/detail": typeof DesktopStudioProjectIdItemsItemUidDetailIndexRoute
@@ -3020,7 +3016,7 @@ export interface FileRoutesById {
   "/desktop/studio/$projectId/playlists": typeof DesktopStudioProjectIdPlaylistsRouteWithChildren
   "/desktop/studio/$projectId/project": typeof DesktopStudioProjectIdProjectRouteWithChildren
   "/desktop/studio/$projectId/sfx": typeof DesktopStudioProjectIdSfxRouteWithChildren
-  "/desktop/studio/$projectId/templates": typeof DesktopStudioProjectIdTemplatesRouteWithChildren
+  "/desktop/studio/$projectId/spaces": typeof DesktopStudioProjectIdSpacesRouteWithChildren
   "/my/game/$packageId/board": typeof MyGamePackageIdBoardRoute
   "/my/mini/claim/welcome": typeof MyMiniClaimWelcomeRoute
   "/my/serakki/claim/welcome": typeof MySerakkiClaimWelcomeRoute
@@ -3039,7 +3035,7 @@ export interface FileRoutesById {
   "/my/studio/$projectId/playlists": typeof MyStudioProjectIdPlaylistsRouteWithChildren
   "/my/studio/$projectId/project": typeof MyStudioProjectIdProjectRouteWithChildren
   "/my/studio/$projectId/sfx": typeof MyStudioProjectIdSfxRouteWithChildren
-  "/my/studio/$projectId/templates": typeof MyStudioProjectIdTemplatesRouteWithChildren
+  "/my/studio/$projectId/spaces": typeof MyStudioProjectIdSpacesRouteWithChildren
   "/studio-demo/studio/$projectId/artwork": typeof StudioDemoStudioProjectIdArtworkRouteWithChildren
   "/studio-demo/studio/$projectId/atmospheres": typeof StudioDemoStudioProjectIdAtmospheresRouteWithChildren
   "/studio-demo/studio/$projectId/board": typeof StudioDemoStudioProjectIdBoardRouteWithChildren
@@ -3055,7 +3051,7 @@ export interface FileRoutesById {
   "/studio-demo/studio/$projectId/playlists": typeof StudioDemoStudioProjectIdPlaylistsRouteWithChildren
   "/studio-demo/studio/$projectId/project": typeof StudioDemoStudioProjectIdProjectRouteWithChildren
   "/studio-demo/studio/$projectId/sfx": typeof StudioDemoStudioProjectIdSfxRouteWithChildren
-  "/studio-demo/studio/$projectId/templates": typeof StudioDemoStudioProjectIdTemplatesRouteWithChildren
+  "/studio-demo/studio/$projectId/spaces": typeof StudioDemoStudioProjectIdSpacesRouteWithChildren
   "/desktop/_launcher/settings/": typeof DesktopLauncherSettingsIndexRoute
   "/desktop/studio/$projectId/": typeof DesktopStudioProjectIdIndexRoute
   "/my/game/$packageId/": typeof MyGamePackageIdIndexRoute
@@ -3084,7 +3080,7 @@ export interface FileRoutesById {
   "/desktop/studio/$projectId/project/$sectionId": typeof DesktopStudioProjectIdProjectSectionIdRoute
   "/desktop/studio/$projectId/project/detail": typeof DesktopStudioProjectIdProjectDetailRouteWithChildren
   "/desktop/studio/$projectId/project/form": typeof DesktopStudioProjectIdProjectFormRouteWithChildren
-  "/desktop/studio/$projectId/templates/new": typeof DesktopStudioProjectIdTemplatesNewRouteWithChildren
+  "/desktop/studio/$projectId/spaces/new": typeof DesktopStudioProjectIdSpacesNewRouteWithChildren
   "/my/studio/$projectId/artwork/$resourceUid": typeof MyStudioProjectIdArtworkResourceUidRouteWithChildren
   "/my/studio/$projectId/atmospheres/$atmosphereUid": typeof MyStudioProjectIdAtmospheresAtmosphereUidRouteWithChildren
   "/my/studio/$projectId/atmospheres/new": typeof MyStudioProjectIdAtmospheresNewRoute
@@ -3101,7 +3097,7 @@ export interface FileRoutesById {
   "/my/studio/$projectId/project/$sectionId": typeof MyStudioProjectIdProjectSectionIdRoute
   "/my/studio/$projectId/project/detail": typeof MyStudioProjectIdProjectDetailRouteWithChildren
   "/my/studio/$projectId/project/form": typeof MyStudioProjectIdProjectFormRouteWithChildren
-  "/my/studio/$projectId/templates/new": typeof MyStudioProjectIdTemplatesNewRouteWithChildren
+  "/my/studio/$projectId/spaces/new": typeof MyStudioProjectIdSpacesNewRouteWithChildren
   "/studio-demo/studio/$projectId/artwork/$resourceUid": typeof StudioDemoStudioProjectIdArtworkResourceUidRouteWithChildren
   "/studio-demo/studio/$projectId/atmospheres/$atmosphereUid": typeof StudioDemoStudioProjectIdAtmospheresAtmosphereUidRouteWithChildren
   "/studio-demo/studio/$projectId/atmospheres/new": typeof StudioDemoStudioProjectIdAtmospheresNewRoute
@@ -3118,7 +3114,7 @@ export interface FileRoutesById {
   "/studio-demo/studio/$projectId/project/$sectionId": typeof StudioDemoStudioProjectIdProjectSectionIdRoute
   "/studio-demo/studio/$projectId/project/detail": typeof StudioDemoStudioProjectIdProjectDetailRouteWithChildren
   "/studio-demo/studio/$projectId/project/form": typeof StudioDemoStudioProjectIdProjectFormRouteWithChildren
-  "/studio-demo/studio/$projectId/templates/new": typeof StudioDemoStudioProjectIdTemplatesNewRouteWithChildren
+  "/studio-demo/studio/$projectId/spaces/new": typeof StudioDemoStudioProjectIdSpacesNewRouteWithChildren
   "/desktop/studio/$projectId/artwork/": typeof DesktopStudioProjectIdArtworkIndexRoute
   "/desktop/studio/$projectId/atmospheres/": typeof DesktopStudioProjectIdAtmospheresIndexRoute
   "/desktop/studio/$projectId/board/": typeof DesktopStudioProjectIdBoardIndexRoute
@@ -3130,7 +3126,7 @@ export interface FileRoutesById {
   "/desktop/studio/$projectId/playlists/": typeof DesktopStudioProjectIdPlaylistsIndexRoute
   "/desktop/studio/$projectId/project/": typeof DesktopStudioProjectIdProjectIndexRoute
   "/desktop/studio/$projectId/sfx/": typeof DesktopStudioProjectIdSfxIndexRoute
-  "/desktop/studio/$projectId/templates/": typeof DesktopStudioProjectIdTemplatesIndexRoute
+  "/desktop/studio/$projectId/spaces/": typeof DesktopStudioProjectIdSpacesIndexRoute
   "/my/studio/$projectId/artwork/": typeof MyStudioProjectIdArtworkIndexRoute
   "/my/studio/$projectId/atmospheres/": typeof MyStudioProjectIdAtmospheresIndexRoute
   "/my/studio/$projectId/board/": typeof MyStudioProjectIdBoardIndexRoute
@@ -3142,7 +3138,7 @@ export interface FileRoutesById {
   "/my/studio/$projectId/playlists/": typeof MyStudioProjectIdPlaylistsIndexRoute
   "/my/studio/$projectId/project/": typeof MyStudioProjectIdProjectIndexRoute
   "/my/studio/$projectId/sfx/": typeof MyStudioProjectIdSfxIndexRoute
-  "/my/studio/$projectId/templates/": typeof MyStudioProjectIdTemplatesIndexRoute
+  "/my/studio/$projectId/spaces/": typeof MyStudioProjectIdSpacesIndexRoute
   "/studio-demo/studio/$projectId/artwork/": typeof StudioDemoStudioProjectIdArtworkIndexRoute
   "/studio-demo/studio/$projectId/atmospheres/": typeof StudioDemoStudioProjectIdAtmospheresIndexRoute
   "/studio-demo/studio/$projectId/board/": typeof StudioDemoStudioProjectIdBoardIndexRoute
@@ -3154,7 +3150,7 @@ export interface FileRoutesById {
   "/studio-demo/studio/$projectId/playlists/": typeof StudioDemoStudioProjectIdPlaylistsIndexRoute
   "/studio-demo/studio/$projectId/project/": typeof StudioDemoStudioProjectIdProjectIndexRoute
   "/studio-demo/studio/$projectId/sfx/": typeof StudioDemoStudioProjectIdSfxIndexRoute
-  "/studio-demo/studio/$projectId/templates/": typeof StudioDemoStudioProjectIdTemplatesIndexRoute
+  "/studio-demo/studio/$projectId/spaces/": typeof StudioDemoStudioProjectIdSpacesIndexRoute
   "/desktop/studio/$projectId/artwork/$resourceUid/detail": typeof DesktopStudioProjectIdArtworkResourceUidDetailRouteWithChildren
   "/desktop/studio/$projectId/artwork/$resourceUid/edit": typeof DesktopStudioProjectIdArtworkResourceUidEditRoute
   "/desktop/studio/$projectId/atmospheres/$atmosphereUid/detail": typeof DesktopStudioProjectIdAtmospheresAtmosphereUidDetailRoute
@@ -3170,8 +3166,8 @@ export interface FileRoutesById {
   "/desktop/studio/$projectId/project/detail/$sectionId": typeof DesktopStudioProjectIdProjectDetailSectionIdRoute
   "/desktop/studio/$projectId/project/form/$sectionId": typeof DesktopStudioProjectIdProjectFormSectionIdRoute
   "/desktop/studio/$projectId/sfx/$resourceUid/$sectionId": typeof DesktopStudioProjectIdSfxResourceUidSectionIdRoute
-  "/desktop/studio/$projectId/templates/$templateUid/form": typeof DesktopStudioProjectIdTemplatesTemplateUidFormRouteWithChildren
-  "/desktop/studio/$projectId/templates/new/$sectionId": typeof DesktopStudioProjectIdTemplatesNewSectionIdRoute
+  "/desktop/studio/$projectId/spaces/$spaceUid/form": typeof DesktopStudioProjectIdSpacesSpaceUidFormRouteWithChildren
+  "/desktop/studio/$projectId/spaces/new/$sectionId": typeof DesktopStudioProjectIdSpacesNewSectionIdRoute
   "/my/studio/$projectId/artwork/$resourceUid/detail": typeof MyStudioProjectIdArtworkResourceUidDetailRouteWithChildren
   "/my/studio/$projectId/artwork/$resourceUid/edit": typeof MyStudioProjectIdArtworkResourceUidEditRoute
   "/my/studio/$projectId/atmospheres/$atmosphereUid/detail": typeof MyStudioProjectIdAtmospheresAtmosphereUidDetailRoute
@@ -3187,8 +3183,8 @@ export interface FileRoutesById {
   "/my/studio/$projectId/project/detail/$sectionId": typeof MyStudioProjectIdProjectDetailSectionIdRoute
   "/my/studio/$projectId/project/form/$sectionId": typeof MyStudioProjectIdProjectFormSectionIdRoute
   "/my/studio/$projectId/sfx/$resourceUid/$sectionId": typeof MyStudioProjectIdSfxResourceUidSectionIdRoute
-  "/my/studio/$projectId/templates/$templateUid/form": typeof MyStudioProjectIdTemplatesTemplateUidFormRouteWithChildren
-  "/my/studio/$projectId/templates/new/$sectionId": typeof MyStudioProjectIdTemplatesNewSectionIdRoute
+  "/my/studio/$projectId/spaces/$spaceUid/form": typeof MyStudioProjectIdSpacesSpaceUidFormRouteWithChildren
+  "/my/studio/$projectId/spaces/new/$sectionId": typeof MyStudioProjectIdSpacesNewSectionIdRoute
   "/studio-demo/studio/$projectId/artwork/$resourceUid/detail": typeof StudioDemoStudioProjectIdArtworkResourceUidDetailRouteWithChildren
   "/studio-demo/studio/$projectId/artwork/$resourceUid/edit": typeof StudioDemoStudioProjectIdArtworkResourceUidEditRoute
   "/studio-demo/studio/$projectId/atmospheres/$atmosphereUid/detail": typeof StudioDemoStudioProjectIdAtmospheresAtmosphereUidDetailRoute
@@ -3204,8 +3200,8 @@ export interface FileRoutesById {
   "/studio-demo/studio/$projectId/project/detail/$sectionId": typeof StudioDemoStudioProjectIdProjectDetailSectionIdRoute
   "/studio-demo/studio/$projectId/project/form/$sectionId": typeof StudioDemoStudioProjectIdProjectFormSectionIdRoute
   "/studio-demo/studio/$projectId/sfx/$resourceUid/$sectionId": typeof StudioDemoStudioProjectIdSfxResourceUidSectionIdRoute
-  "/studio-demo/studio/$projectId/templates/$templateUid/form": typeof StudioDemoStudioProjectIdTemplatesTemplateUidFormRouteWithChildren
-  "/studio-demo/studio/$projectId/templates/new/$sectionId": typeof StudioDemoStudioProjectIdTemplatesNewSectionIdRoute
+  "/studio-demo/studio/$projectId/spaces/$spaceUid/form": typeof StudioDemoStudioProjectIdSpacesSpaceUidFormRouteWithChildren
+  "/studio-demo/studio/$projectId/spaces/new/$sectionId": typeof StudioDemoStudioProjectIdSpacesNewSectionIdRoute
   "/desktop/studio/$projectId/project/detail/": typeof DesktopStudioProjectIdProjectDetailIndexRoute
   "/desktop/studio/$projectId/project/form/": typeof DesktopStudioProjectIdProjectFormIndexRoute
   "/my/studio/$projectId/project/detail/": typeof MyStudioProjectIdProjectDetailIndexRoute
@@ -3222,8 +3218,8 @@ export interface FileRoutesById {
   "/desktop/studio/$projectId/images/$resourceUid/detail/usage": typeof DesktopStudioProjectIdImagesResourceUidDetailUsageRoute
   "/desktop/studio/$projectId/items/$itemUid/detail/$sectionId": typeof DesktopStudioProjectIdItemsItemUidDetailSectionIdRoute
   "/desktop/studio/$projectId/items/$itemUid/form/$sectionId": typeof DesktopStudioProjectIdItemsItemUidFormSectionIdRoute
-  "/desktop/studio/$projectId/templates/$templateUid/detail/$sectionId": typeof DesktopStudioProjectIdTemplatesTemplateUidDetailSectionIdRoute
-  "/desktop/studio/$projectId/templates/$templateUid/form/$sectionId": typeof DesktopStudioProjectIdTemplatesTemplateUidFormSectionIdRoute
+  "/desktop/studio/$projectId/spaces/$spaceUid/detail/$sectionId": typeof DesktopStudioProjectIdSpacesSpaceUidDetailSectionIdRoute
+  "/desktop/studio/$projectId/spaces/$spaceUid/form/$sectionId": typeof DesktopStudioProjectIdSpacesSpaceUidFormSectionIdRoute
   "/my/studio/$projectId/artwork/$resourceUid/detail/delete": typeof MyStudioProjectIdArtworkResourceUidDetailDeleteRoute
   "/my/studio/$projectId/artwork/$resourceUid/detail/notes": typeof MyStudioProjectIdArtworkResourceUidDetailNotesRoute
   "/my/studio/$projectId/artwork/$resourceUid/detail/overview": typeof MyStudioProjectIdArtworkResourceUidDetailOverviewRoute
@@ -3234,8 +3230,8 @@ export interface FileRoutesById {
   "/my/studio/$projectId/images/$resourceUid/detail/usage": typeof MyStudioProjectIdImagesResourceUidDetailUsageRoute
   "/my/studio/$projectId/items/$itemUid/detail/$sectionId": typeof MyStudioProjectIdItemsItemUidDetailSectionIdRoute
   "/my/studio/$projectId/items/$itemUid/form/$sectionId": typeof MyStudioProjectIdItemsItemUidFormSectionIdRoute
-  "/my/studio/$projectId/templates/$templateUid/detail/$sectionId": typeof MyStudioProjectIdTemplatesTemplateUidDetailSectionIdRoute
-  "/my/studio/$projectId/templates/$templateUid/form/$sectionId": typeof MyStudioProjectIdTemplatesTemplateUidFormSectionIdRoute
+  "/my/studio/$projectId/spaces/$spaceUid/detail/$sectionId": typeof MyStudioProjectIdSpacesSpaceUidDetailSectionIdRoute
+  "/my/studio/$projectId/spaces/$spaceUid/form/$sectionId": typeof MyStudioProjectIdSpacesSpaceUidFormSectionIdRoute
   "/studio-demo/studio/$projectId/artwork/$resourceUid/detail/delete": typeof StudioDemoStudioProjectIdArtworkResourceUidDetailDeleteRoute
   "/studio-demo/studio/$projectId/artwork/$resourceUid/detail/notes": typeof StudioDemoStudioProjectIdArtworkResourceUidDetailNotesRoute
   "/studio-demo/studio/$projectId/artwork/$resourceUid/detail/overview": typeof StudioDemoStudioProjectIdArtworkResourceUidDetailOverviewRoute
@@ -3246,8 +3242,8 @@ export interface FileRoutesById {
   "/studio-demo/studio/$projectId/images/$resourceUid/detail/usage": typeof StudioDemoStudioProjectIdImagesResourceUidDetailUsageRoute
   "/studio-demo/studio/$projectId/items/$itemUid/detail/$sectionId": typeof StudioDemoStudioProjectIdItemsItemUidDetailSectionIdRoute
   "/studio-demo/studio/$projectId/items/$itemUid/form/$sectionId": typeof StudioDemoStudioProjectIdItemsItemUidFormSectionIdRoute
-  "/studio-demo/studio/$projectId/templates/$templateUid/detail/$sectionId": typeof StudioDemoStudioProjectIdTemplatesTemplateUidDetailSectionIdRoute
-  "/studio-demo/studio/$projectId/templates/$templateUid/form/$sectionId": typeof StudioDemoStudioProjectIdTemplatesTemplateUidFormSectionIdRoute
+  "/studio-demo/studio/$projectId/spaces/$spaceUid/detail/$sectionId": typeof StudioDemoStudioProjectIdSpacesSpaceUidDetailSectionIdRoute
+  "/studio-demo/studio/$projectId/spaces/$spaceUid/form/$sectionId": typeof StudioDemoStudioProjectIdSpacesSpaceUidFormSectionIdRoute
   "/desktop/studio/$projectId/artwork/$resourceUid/detail/": typeof DesktopStudioProjectIdArtworkResourceUidDetailIndexRoute
   "/desktop/studio/$projectId/images/$resourceUid/detail/": typeof DesktopStudioProjectIdImagesResourceUidDetailIndexRoute
   "/desktop/studio/$projectId/items/$itemUid/detail/": typeof DesktopStudioProjectIdItemsItemUidDetailIndexRoute
@@ -3361,7 +3357,7 @@ export interface FileRouteTypes {
     | "/desktop/studio/$projectId/playlists"
     | "/desktop/studio/$projectId/project"
     | "/desktop/studio/$projectId/sfx"
-    | "/desktop/studio/$projectId/templates"
+    | "/desktop/studio/$projectId/spaces"
     | "/my/game/$packageId/board"
     | "/my/mini/claim/welcome"
     | "/my/serakki/claim/welcome"
@@ -3380,7 +3376,7 @@ export interface FileRouteTypes {
     | "/my/studio/$projectId/playlists"
     | "/my/studio/$projectId/project"
     | "/my/studio/$projectId/sfx"
-    | "/my/studio/$projectId/templates"
+    | "/my/studio/$projectId/spaces"
     | "/studio-demo/studio/$projectId/artwork"
     | "/studio-demo/studio/$projectId/atmospheres"
     | "/studio-demo/studio/$projectId/board"
@@ -3396,7 +3392,7 @@ export interface FileRouteTypes {
     | "/studio-demo/studio/$projectId/playlists"
     | "/studio-demo/studio/$projectId/project"
     | "/studio-demo/studio/$projectId/sfx"
-    | "/studio-demo/studio/$projectId/templates"
+    | "/studio-demo/studio/$projectId/spaces"
     | "/desktop/settings/"
     | "/desktop/studio/$projectId/"
     | "/my/game/$packageId/"
@@ -3425,7 +3421,7 @@ export interface FileRouteTypes {
     | "/desktop/studio/$projectId/project/$sectionId"
     | "/desktop/studio/$projectId/project/detail"
     | "/desktop/studio/$projectId/project/form"
-    | "/desktop/studio/$projectId/templates/new"
+    | "/desktop/studio/$projectId/spaces/new"
     | "/my/studio/$projectId/artwork/$resourceUid"
     | "/my/studio/$projectId/atmospheres/$atmosphereUid"
     | "/my/studio/$projectId/atmospheres/new"
@@ -3442,7 +3438,7 @@ export interface FileRouteTypes {
     | "/my/studio/$projectId/project/$sectionId"
     | "/my/studio/$projectId/project/detail"
     | "/my/studio/$projectId/project/form"
-    | "/my/studio/$projectId/templates/new"
+    | "/my/studio/$projectId/spaces/new"
     | "/studio-demo/studio/$projectId/artwork/$resourceUid"
     | "/studio-demo/studio/$projectId/atmospheres/$atmosphereUid"
     | "/studio-demo/studio/$projectId/atmospheres/new"
@@ -3459,7 +3455,7 @@ export interface FileRouteTypes {
     | "/studio-demo/studio/$projectId/project/$sectionId"
     | "/studio-demo/studio/$projectId/project/detail"
     | "/studio-demo/studio/$projectId/project/form"
-    | "/studio-demo/studio/$projectId/templates/new"
+    | "/studio-demo/studio/$projectId/spaces/new"
     | "/desktop/studio/$projectId/artwork/"
     | "/desktop/studio/$projectId/atmospheres/"
     | "/desktop/studio/$projectId/board/"
@@ -3471,7 +3467,7 @@ export interface FileRouteTypes {
     | "/desktop/studio/$projectId/playlists/"
     | "/desktop/studio/$projectId/project/"
     | "/desktop/studio/$projectId/sfx/"
-    | "/desktop/studio/$projectId/templates/"
+    | "/desktop/studio/$projectId/spaces/"
     | "/my/studio/$projectId/artwork/"
     | "/my/studio/$projectId/atmospheres/"
     | "/my/studio/$projectId/board/"
@@ -3483,7 +3479,7 @@ export interface FileRouteTypes {
     | "/my/studio/$projectId/playlists/"
     | "/my/studio/$projectId/project/"
     | "/my/studio/$projectId/sfx/"
-    | "/my/studio/$projectId/templates/"
+    | "/my/studio/$projectId/spaces/"
     | "/studio-demo/studio/$projectId/artwork/"
     | "/studio-demo/studio/$projectId/atmospheres/"
     | "/studio-demo/studio/$projectId/board/"
@@ -3495,7 +3491,7 @@ export interface FileRouteTypes {
     | "/studio-demo/studio/$projectId/playlists/"
     | "/studio-demo/studio/$projectId/project/"
     | "/studio-demo/studio/$projectId/sfx/"
-    | "/studio-demo/studio/$projectId/templates/"
+    | "/studio-demo/studio/$projectId/spaces/"
     | "/desktop/studio/$projectId/artwork/$resourceUid/detail"
     | "/desktop/studio/$projectId/artwork/$resourceUid/edit"
     | "/desktop/studio/$projectId/atmospheres/$atmosphereUid/detail"
@@ -3511,8 +3507,8 @@ export interface FileRouteTypes {
     | "/desktop/studio/$projectId/project/detail/$sectionId"
     | "/desktop/studio/$projectId/project/form/$sectionId"
     | "/desktop/studio/$projectId/sfx/$resourceUid/$sectionId"
-    | "/desktop/studio/$projectId/templates/$templateUid/form"
-    | "/desktop/studio/$projectId/templates/new/$sectionId"
+    | "/desktop/studio/$projectId/spaces/$spaceUid/form"
+    | "/desktop/studio/$projectId/spaces/new/$sectionId"
     | "/my/studio/$projectId/artwork/$resourceUid/detail"
     | "/my/studio/$projectId/artwork/$resourceUid/edit"
     | "/my/studio/$projectId/atmospheres/$atmosphereUid/detail"
@@ -3528,8 +3524,8 @@ export interface FileRouteTypes {
     | "/my/studio/$projectId/project/detail/$sectionId"
     | "/my/studio/$projectId/project/form/$sectionId"
     | "/my/studio/$projectId/sfx/$resourceUid/$sectionId"
-    | "/my/studio/$projectId/templates/$templateUid/form"
-    | "/my/studio/$projectId/templates/new/$sectionId"
+    | "/my/studio/$projectId/spaces/$spaceUid/form"
+    | "/my/studio/$projectId/spaces/new/$sectionId"
     | "/studio-demo/studio/$projectId/artwork/$resourceUid/detail"
     | "/studio-demo/studio/$projectId/artwork/$resourceUid/edit"
     | "/studio-demo/studio/$projectId/atmospheres/$atmosphereUid/detail"
@@ -3545,8 +3541,8 @@ export interface FileRouteTypes {
     | "/studio-demo/studio/$projectId/project/detail/$sectionId"
     | "/studio-demo/studio/$projectId/project/form/$sectionId"
     | "/studio-demo/studio/$projectId/sfx/$resourceUid/$sectionId"
-    | "/studio-demo/studio/$projectId/templates/$templateUid/form"
-    | "/studio-demo/studio/$projectId/templates/new/$sectionId"
+    | "/studio-demo/studio/$projectId/spaces/$spaceUid/form"
+    | "/studio-demo/studio/$projectId/spaces/new/$sectionId"
     | "/desktop/studio/$projectId/project/detail/"
     | "/desktop/studio/$projectId/project/form/"
     | "/my/studio/$projectId/project/detail/"
@@ -3563,8 +3559,8 @@ export interface FileRouteTypes {
     | "/desktop/studio/$projectId/images/$resourceUid/detail/usage"
     | "/desktop/studio/$projectId/items/$itemUid/detail/$sectionId"
     | "/desktop/studio/$projectId/items/$itemUid/form/$sectionId"
-    | "/desktop/studio/$projectId/templates/$templateUid/detail/$sectionId"
-    | "/desktop/studio/$projectId/templates/$templateUid/form/$sectionId"
+    | "/desktop/studio/$projectId/spaces/$spaceUid/detail/$sectionId"
+    | "/desktop/studio/$projectId/spaces/$spaceUid/form/$sectionId"
     | "/my/studio/$projectId/artwork/$resourceUid/detail/delete"
     | "/my/studio/$projectId/artwork/$resourceUid/detail/notes"
     | "/my/studio/$projectId/artwork/$resourceUid/detail/overview"
@@ -3575,8 +3571,8 @@ export interface FileRouteTypes {
     | "/my/studio/$projectId/images/$resourceUid/detail/usage"
     | "/my/studio/$projectId/items/$itemUid/detail/$sectionId"
     | "/my/studio/$projectId/items/$itemUid/form/$sectionId"
-    | "/my/studio/$projectId/templates/$templateUid/detail/$sectionId"
-    | "/my/studio/$projectId/templates/$templateUid/form/$sectionId"
+    | "/my/studio/$projectId/spaces/$spaceUid/detail/$sectionId"
+    | "/my/studio/$projectId/spaces/$spaceUid/form/$sectionId"
     | "/studio-demo/studio/$projectId/artwork/$resourceUid/detail/delete"
     | "/studio-demo/studio/$projectId/artwork/$resourceUid/detail/notes"
     | "/studio-demo/studio/$projectId/artwork/$resourceUid/detail/overview"
@@ -3587,8 +3583,8 @@ export interface FileRouteTypes {
     | "/studio-demo/studio/$projectId/images/$resourceUid/detail/usage"
     | "/studio-demo/studio/$projectId/items/$itemUid/detail/$sectionId"
     | "/studio-demo/studio/$projectId/items/$itemUid/form/$sectionId"
-    | "/studio-demo/studio/$projectId/templates/$templateUid/detail/$sectionId"
-    | "/studio-demo/studio/$projectId/templates/$templateUid/form/$sectionId"
+    | "/studio-demo/studio/$projectId/spaces/$spaceUid/detail/$sectionId"
+    | "/studio-demo/studio/$projectId/spaces/$spaceUid/form/$sectionId"
     | "/desktop/studio/$projectId/artwork/$resourceUid/detail/"
     | "/desktop/studio/$projectId/images/$resourceUid/detail/"
     | "/desktop/studio/$projectId/items/$itemUid/detail/"
@@ -3714,7 +3710,7 @@ export interface FileRouteTypes {
     | "/desktop/studio/$projectId/playlists/$playlistUid"
     | "/desktop/studio/$projectId/playlists/new"
     | "/desktop/studio/$projectId/project/$sectionId"
-    | "/desktop/studio/$projectId/templates/new"
+    | "/desktop/studio/$projectId/spaces/new"
     | "/my/studio/$projectId/artwork/$resourceUid"
     | "/my/studio/$projectId/atmospheres/$atmosphereUid"
     | "/my/studio/$projectId/atmospheres/new"
@@ -3729,7 +3725,7 @@ export interface FileRouteTypes {
     | "/my/studio/$projectId/playlists/$playlistUid"
     | "/my/studio/$projectId/playlists/new"
     | "/my/studio/$projectId/project/$sectionId"
-    | "/my/studio/$projectId/templates/new"
+    | "/my/studio/$projectId/spaces/new"
     | "/studio-demo/studio/$projectId/artwork/$resourceUid"
     | "/studio-demo/studio/$projectId/atmospheres/$atmosphereUid"
     | "/studio-demo/studio/$projectId/atmospheres/new"
@@ -3744,7 +3740,7 @@ export interface FileRouteTypes {
     | "/studio-demo/studio/$projectId/playlists/$playlistUid"
     | "/studio-demo/studio/$projectId/playlists/new"
     | "/studio-demo/studio/$projectId/project/$sectionId"
-    | "/studio-demo/studio/$projectId/templates/new"
+    | "/studio-demo/studio/$projectId/spaces/new"
     | "/desktop/studio/$projectId/artwork"
     | "/desktop/studio/$projectId/atmospheres"
     | "/desktop/studio/$projectId/board"
@@ -3756,7 +3752,7 @@ export interface FileRouteTypes {
     | "/desktop/studio/$projectId/playlists"
     | "/desktop/studio/$projectId/project"
     | "/desktop/studio/$projectId/sfx"
-    | "/desktop/studio/$projectId/templates"
+    | "/desktop/studio/$projectId/spaces"
     | "/my/studio/$projectId/artwork"
     | "/my/studio/$projectId/atmospheres"
     | "/my/studio/$projectId/board"
@@ -3768,7 +3764,7 @@ export interface FileRouteTypes {
     | "/my/studio/$projectId/playlists"
     | "/my/studio/$projectId/project"
     | "/my/studio/$projectId/sfx"
-    | "/my/studio/$projectId/templates"
+    | "/my/studio/$projectId/spaces"
     | "/studio-demo/studio/$projectId/artwork"
     | "/studio-demo/studio/$projectId/atmospheres"
     | "/studio-demo/studio/$projectId/board"
@@ -3780,7 +3776,7 @@ export interface FileRouteTypes {
     | "/studio-demo/studio/$projectId/playlists"
     | "/studio-demo/studio/$projectId/project"
     | "/studio-demo/studio/$projectId/sfx"
-    | "/studio-demo/studio/$projectId/templates"
+    | "/studio-demo/studio/$projectId/spaces"
     | "/desktop/studio/$projectId/artwork/$resourceUid/edit"
     | "/desktop/studio/$projectId/atmospheres/$atmosphereUid/detail"
     | "/desktop/studio/$projectId/cursors/$cursorId/delete"
@@ -3793,8 +3789,8 @@ export interface FileRouteTypes {
     | "/desktop/studio/$projectId/project/detail/$sectionId"
     | "/desktop/studio/$projectId/project/form/$sectionId"
     | "/desktop/studio/$projectId/sfx/$resourceUid/$sectionId"
-    | "/desktop/studio/$projectId/templates/$templateUid/form"
-    | "/desktop/studio/$projectId/templates/new/$sectionId"
+    | "/desktop/studio/$projectId/spaces/$spaceUid/form"
+    | "/desktop/studio/$projectId/spaces/new/$sectionId"
     | "/my/studio/$projectId/artwork/$resourceUid/edit"
     | "/my/studio/$projectId/atmospheres/$atmosphereUid/detail"
     | "/my/studio/$projectId/cursors/$cursorId/delete"
@@ -3807,8 +3803,8 @@ export interface FileRouteTypes {
     | "/my/studio/$projectId/project/detail/$sectionId"
     | "/my/studio/$projectId/project/form/$sectionId"
     | "/my/studio/$projectId/sfx/$resourceUid/$sectionId"
-    | "/my/studio/$projectId/templates/$templateUid/form"
-    | "/my/studio/$projectId/templates/new/$sectionId"
+    | "/my/studio/$projectId/spaces/$spaceUid/form"
+    | "/my/studio/$projectId/spaces/new/$sectionId"
     | "/studio-demo/studio/$projectId/artwork/$resourceUid/edit"
     | "/studio-demo/studio/$projectId/atmospheres/$atmosphereUid/detail"
     | "/studio-demo/studio/$projectId/cursors/$cursorId/delete"
@@ -3821,8 +3817,8 @@ export interface FileRouteTypes {
     | "/studio-demo/studio/$projectId/project/detail/$sectionId"
     | "/studio-demo/studio/$projectId/project/form/$sectionId"
     | "/studio-demo/studio/$projectId/sfx/$resourceUid/$sectionId"
-    | "/studio-demo/studio/$projectId/templates/$templateUid/form"
-    | "/studio-demo/studio/$projectId/templates/new/$sectionId"
+    | "/studio-demo/studio/$projectId/spaces/$spaceUid/form"
+    | "/studio-demo/studio/$projectId/spaces/new/$sectionId"
     | "/desktop/studio/$projectId/project/detail"
     | "/desktop/studio/$projectId/project/form"
     | "/my/studio/$projectId/project/detail"
@@ -3839,8 +3835,8 @@ export interface FileRouteTypes {
     | "/desktop/studio/$projectId/images/$resourceUid/detail/usage"
     | "/desktop/studio/$projectId/items/$itemUid/detail/$sectionId"
     | "/desktop/studio/$projectId/items/$itemUid/form/$sectionId"
-    | "/desktop/studio/$projectId/templates/$templateUid/detail/$sectionId"
-    | "/desktop/studio/$projectId/templates/$templateUid/form/$sectionId"
+    | "/desktop/studio/$projectId/spaces/$spaceUid/detail/$sectionId"
+    | "/desktop/studio/$projectId/spaces/$spaceUid/form/$sectionId"
     | "/my/studio/$projectId/artwork/$resourceUid/detail/delete"
     | "/my/studio/$projectId/artwork/$resourceUid/detail/notes"
     | "/my/studio/$projectId/artwork/$resourceUid/detail/overview"
@@ -3851,8 +3847,8 @@ export interface FileRouteTypes {
     | "/my/studio/$projectId/images/$resourceUid/detail/usage"
     | "/my/studio/$projectId/items/$itemUid/detail/$sectionId"
     | "/my/studio/$projectId/items/$itemUid/form/$sectionId"
-    | "/my/studio/$projectId/templates/$templateUid/detail/$sectionId"
-    | "/my/studio/$projectId/templates/$templateUid/form/$sectionId"
+    | "/my/studio/$projectId/spaces/$spaceUid/detail/$sectionId"
+    | "/my/studio/$projectId/spaces/$spaceUid/form/$sectionId"
     | "/studio-demo/studio/$projectId/artwork/$resourceUid/detail/delete"
     | "/studio-demo/studio/$projectId/artwork/$resourceUid/detail/notes"
     | "/studio-demo/studio/$projectId/artwork/$resourceUid/detail/overview"
@@ -3863,8 +3859,8 @@ export interface FileRouteTypes {
     | "/studio-demo/studio/$projectId/images/$resourceUid/detail/usage"
     | "/studio-demo/studio/$projectId/items/$itemUid/detail/$sectionId"
     | "/studio-demo/studio/$projectId/items/$itemUid/form/$sectionId"
-    | "/studio-demo/studio/$projectId/templates/$templateUid/detail/$sectionId"
-    | "/studio-demo/studio/$projectId/templates/$templateUid/form/$sectionId"
+    | "/studio-demo/studio/$projectId/spaces/$spaceUid/detail/$sectionId"
+    | "/studio-demo/studio/$projectId/spaces/$spaceUid/form/$sectionId"
     | "/desktop/studio/$projectId/artwork/$resourceUid/detail"
     | "/desktop/studio/$projectId/images/$resourceUid/detail"
     | "/desktop/studio/$projectId/items/$itemUid/detail"
@@ -3978,7 +3974,7 @@ export interface FileRouteTypes {
     | "/desktop/studio/$projectId/playlists"
     | "/desktop/studio/$projectId/project"
     | "/desktop/studio/$projectId/sfx"
-    | "/desktop/studio/$projectId/templates"
+    | "/desktop/studio/$projectId/spaces"
     | "/my/game/$packageId/board"
     | "/my/mini/claim/welcome"
     | "/my/serakki/claim/welcome"
@@ -3997,7 +3993,7 @@ export interface FileRouteTypes {
     | "/my/studio/$projectId/playlists"
     | "/my/studio/$projectId/project"
     | "/my/studio/$projectId/sfx"
-    | "/my/studio/$projectId/templates"
+    | "/my/studio/$projectId/spaces"
     | "/studio-demo/studio/$projectId/artwork"
     | "/studio-demo/studio/$projectId/atmospheres"
     | "/studio-demo/studio/$projectId/board"
@@ -4013,7 +4009,7 @@ export interface FileRouteTypes {
     | "/studio-demo/studio/$projectId/playlists"
     | "/studio-demo/studio/$projectId/project"
     | "/studio-demo/studio/$projectId/sfx"
-    | "/studio-demo/studio/$projectId/templates"
+    | "/studio-demo/studio/$projectId/spaces"
     | "/desktop/_launcher/settings/"
     | "/desktop/studio/$projectId/"
     | "/my/game/$packageId/"
@@ -4042,7 +4038,7 @@ export interface FileRouteTypes {
     | "/desktop/studio/$projectId/project/$sectionId"
     | "/desktop/studio/$projectId/project/detail"
     | "/desktop/studio/$projectId/project/form"
-    | "/desktop/studio/$projectId/templates/new"
+    | "/desktop/studio/$projectId/spaces/new"
     | "/my/studio/$projectId/artwork/$resourceUid"
     | "/my/studio/$projectId/atmospheres/$atmosphereUid"
     | "/my/studio/$projectId/atmospheres/new"
@@ -4059,7 +4055,7 @@ export interface FileRouteTypes {
     | "/my/studio/$projectId/project/$sectionId"
     | "/my/studio/$projectId/project/detail"
     | "/my/studio/$projectId/project/form"
-    | "/my/studio/$projectId/templates/new"
+    | "/my/studio/$projectId/spaces/new"
     | "/studio-demo/studio/$projectId/artwork/$resourceUid"
     | "/studio-demo/studio/$projectId/atmospheres/$atmosphereUid"
     | "/studio-demo/studio/$projectId/atmospheres/new"
@@ -4076,7 +4072,7 @@ export interface FileRouteTypes {
     | "/studio-demo/studio/$projectId/project/$sectionId"
     | "/studio-demo/studio/$projectId/project/detail"
     | "/studio-demo/studio/$projectId/project/form"
-    | "/studio-demo/studio/$projectId/templates/new"
+    | "/studio-demo/studio/$projectId/spaces/new"
     | "/desktop/studio/$projectId/artwork/"
     | "/desktop/studio/$projectId/atmospheres/"
     | "/desktop/studio/$projectId/board/"
@@ -4088,7 +4084,7 @@ export interface FileRouteTypes {
     | "/desktop/studio/$projectId/playlists/"
     | "/desktop/studio/$projectId/project/"
     | "/desktop/studio/$projectId/sfx/"
-    | "/desktop/studio/$projectId/templates/"
+    | "/desktop/studio/$projectId/spaces/"
     | "/my/studio/$projectId/artwork/"
     | "/my/studio/$projectId/atmospheres/"
     | "/my/studio/$projectId/board/"
@@ -4100,7 +4096,7 @@ export interface FileRouteTypes {
     | "/my/studio/$projectId/playlists/"
     | "/my/studio/$projectId/project/"
     | "/my/studio/$projectId/sfx/"
-    | "/my/studio/$projectId/templates/"
+    | "/my/studio/$projectId/spaces/"
     | "/studio-demo/studio/$projectId/artwork/"
     | "/studio-demo/studio/$projectId/atmospheres/"
     | "/studio-demo/studio/$projectId/board/"
@@ -4112,7 +4108,7 @@ export interface FileRouteTypes {
     | "/studio-demo/studio/$projectId/playlists/"
     | "/studio-demo/studio/$projectId/project/"
     | "/studio-demo/studio/$projectId/sfx/"
-    | "/studio-demo/studio/$projectId/templates/"
+    | "/studio-demo/studio/$projectId/spaces/"
     | "/desktop/studio/$projectId/artwork/$resourceUid/detail"
     | "/desktop/studio/$projectId/artwork/$resourceUid/edit"
     | "/desktop/studio/$projectId/atmospheres/$atmosphereUid/detail"
@@ -4128,8 +4124,8 @@ export interface FileRouteTypes {
     | "/desktop/studio/$projectId/project/detail/$sectionId"
     | "/desktop/studio/$projectId/project/form/$sectionId"
     | "/desktop/studio/$projectId/sfx/$resourceUid/$sectionId"
-    | "/desktop/studio/$projectId/templates/$templateUid/form"
-    | "/desktop/studio/$projectId/templates/new/$sectionId"
+    | "/desktop/studio/$projectId/spaces/$spaceUid/form"
+    | "/desktop/studio/$projectId/spaces/new/$sectionId"
     | "/my/studio/$projectId/artwork/$resourceUid/detail"
     | "/my/studio/$projectId/artwork/$resourceUid/edit"
     | "/my/studio/$projectId/atmospheres/$atmosphereUid/detail"
@@ -4145,8 +4141,8 @@ export interface FileRouteTypes {
     | "/my/studio/$projectId/project/detail/$sectionId"
     | "/my/studio/$projectId/project/form/$sectionId"
     | "/my/studio/$projectId/sfx/$resourceUid/$sectionId"
-    | "/my/studio/$projectId/templates/$templateUid/form"
-    | "/my/studio/$projectId/templates/new/$sectionId"
+    | "/my/studio/$projectId/spaces/$spaceUid/form"
+    | "/my/studio/$projectId/spaces/new/$sectionId"
     | "/studio-demo/studio/$projectId/artwork/$resourceUid/detail"
     | "/studio-demo/studio/$projectId/artwork/$resourceUid/edit"
     | "/studio-demo/studio/$projectId/atmospheres/$atmosphereUid/detail"
@@ -4162,8 +4158,8 @@ export interface FileRouteTypes {
     | "/studio-demo/studio/$projectId/project/detail/$sectionId"
     | "/studio-demo/studio/$projectId/project/form/$sectionId"
     | "/studio-demo/studio/$projectId/sfx/$resourceUid/$sectionId"
-    | "/studio-demo/studio/$projectId/templates/$templateUid/form"
-    | "/studio-demo/studio/$projectId/templates/new/$sectionId"
+    | "/studio-demo/studio/$projectId/spaces/$spaceUid/form"
+    | "/studio-demo/studio/$projectId/spaces/new/$sectionId"
     | "/desktop/studio/$projectId/project/detail/"
     | "/desktop/studio/$projectId/project/form/"
     | "/my/studio/$projectId/project/detail/"
@@ -4180,8 +4176,8 @@ export interface FileRouteTypes {
     | "/desktop/studio/$projectId/images/$resourceUid/detail/usage"
     | "/desktop/studio/$projectId/items/$itemUid/detail/$sectionId"
     | "/desktop/studio/$projectId/items/$itemUid/form/$sectionId"
-    | "/desktop/studio/$projectId/templates/$templateUid/detail/$sectionId"
-    | "/desktop/studio/$projectId/templates/$templateUid/form/$sectionId"
+    | "/desktop/studio/$projectId/spaces/$spaceUid/detail/$sectionId"
+    | "/desktop/studio/$projectId/spaces/$spaceUid/form/$sectionId"
     | "/my/studio/$projectId/artwork/$resourceUid/detail/delete"
     | "/my/studio/$projectId/artwork/$resourceUid/detail/notes"
     | "/my/studio/$projectId/artwork/$resourceUid/detail/overview"
@@ -4192,8 +4188,8 @@ export interface FileRouteTypes {
     | "/my/studio/$projectId/images/$resourceUid/detail/usage"
     | "/my/studio/$projectId/items/$itemUid/detail/$sectionId"
     | "/my/studio/$projectId/items/$itemUid/form/$sectionId"
-    | "/my/studio/$projectId/templates/$templateUid/detail/$sectionId"
-    | "/my/studio/$projectId/templates/$templateUid/form/$sectionId"
+    | "/my/studio/$projectId/spaces/$spaceUid/detail/$sectionId"
+    | "/my/studio/$projectId/spaces/$spaceUid/form/$sectionId"
     | "/studio-demo/studio/$projectId/artwork/$resourceUid/detail/delete"
     | "/studio-demo/studio/$projectId/artwork/$resourceUid/detail/notes"
     | "/studio-demo/studio/$projectId/artwork/$resourceUid/detail/overview"
@@ -4204,8 +4200,8 @@ export interface FileRouteTypes {
     | "/studio-demo/studio/$projectId/images/$resourceUid/detail/usage"
     | "/studio-demo/studio/$projectId/items/$itemUid/detail/$sectionId"
     | "/studio-demo/studio/$projectId/items/$itemUid/form/$sectionId"
-    | "/studio-demo/studio/$projectId/templates/$templateUid/detail/$sectionId"
-    | "/studio-demo/studio/$projectId/templates/$templateUid/form/$sectionId"
+    | "/studio-demo/studio/$projectId/spaces/$spaceUid/detail/$sectionId"
+    | "/studio-demo/studio/$projectId/spaces/$spaceUid/form/$sectionId"
     | "/desktop/studio/$projectId/artwork/$resourceUid/detail/"
     | "/desktop/studio/$projectId/images/$resourceUid/detail/"
     | "/desktop/studio/$projectId/items/$itemUid/detail/"
@@ -4982,11 +4978,11 @@ declare module "@tanstack/react-router" {
       preLoaderRoute: typeof DesktopStudioProjectIdSfxRouteImport
       parentRoute: typeof DesktopStudioProjectIdRoute
     }
-    "/desktop/studio/$projectId/templates": {
-      id: "/desktop/studio/$projectId/templates"
-      path: "/templates"
-      fullPath: "/desktop/studio/$projectId/templates"
-      preLoaderRoute: typeof DesktopStudioProjectIdTemplatesRouteImport
+    "/desktop/studio/$projectId/spaces": {
+      id: "/desktop/studio/$projectId/spaces"
+      path: "/spaces"
+      fullPath: "/desktop/studio/$projectId/spaces"
+      preLoaderRoute: typeof DesktopStudioProjectIdSpacesRouteImport
       parentRoute: typeof DesktopStudioProjectIdRoute
     }
     "/my/game/$packageId/": {
@@ -5143,11 +5139,11 @@ declare module "@tanstack/react-router" {
       preLoaderRoute: typeof MyStudioProjectIdSfxRouteImport
       parentRoute: typeof MyStudioProjectIdRoute
     }
-    "/my/studio/$projectId/templates": {
-      id: "/my/studio/$projectId/templates"
-      path: "/templates"
-      fullPath: "/my/studio/$projectId/templates"
-      preLoaderRoute: typeof MyStudioProjectIdTemplatesRouteImport
+    "/my/studio/$projectId/spaces": {
+      id: "/my/studio/$projectId/spaces"
+      path: "/spaces"
+      fullPath: "/my/studio/$projectId/spaces"
+      preLoaderRoute: typeof MyStudioProjectIdSpacesRouteImport
       parentRoute: typeof MyStudioProjectIdRoute
     }
     "/studio-demo/studio/$projectId/": {
@@ -5262,11 +5258,11 @@ declare module "@tanstack/react-router" {
       preLoaderRoute: typeof StudioDemoStudioProjectIdSfxRouteImport
       parentRoute: typeof StudioDemoStudioProjectIdRoute
     }
-    "/studio-demo/studio/$projectId/templates": {
-      id: "/studio-demo/studio/$projectId/templates"
-      path: "/templates"
-      fullPath: "/studio-demo/studio/$projectId/templates"
-      preLoaderRoute: typeof StudioDemoStudioProjectIdTemplatesRouteImport
+    "/studio-demo/studio/$projectId/spaces": {
+      id: "/studio-demo/studio/$projectId/spaces"
+      path: "/spaces"
+      fullPath: "/studio-demo/studio/$projectId/spaces"
+      preLoaderRoute: typeof StudioDemoStudioProjectIdSpacesRouteImport
       parentRoute: typeof StudioDemoStudioProjectIdRoute
     }
     "/desktop/game/$packageId/_scene/board": {
@@ -5493,19 +5489,19 @@ declare module "@tanstack/react-router" {
       preLoaderRoute: typeof DesktopStudioProjectIdSfxIndexRouteImport
       parentRoute: typeof DesktopStudioProjectIdSfxRoute
     }
-    "/desktop/studio/$projectId/templates/": {
-      id: "/desktop/studio/$projectId/templates/"
+    "/desktop/studio/$projectId/spaces/": {
+      id: "/desktop/studio/$projectId/spaces/"
       path: "/"
-      fullPath: "/desktop/studio/$projectId/templates/"
-      preLoaderRoute: typeof DesktopStudioProjectIdTemplatesIndexRouteImport
-      parentRoute: typeof DesktopStudioProjectIdTemplatesRoute
+      fullPath: "/desktop/studio/$projectId/spaces/"
+      preLoaderRoute: typeof DesktopStudioProjectIdSpacesIndexRouteImport
+      parentRoute: typeof DesktopStudioProjectIdSpacesRoute
     }
-    "/desktop/studio/$projectId/templates/new": {
-      id: "/desktop/studio/$projectId/templates/new"
+    "/desktop/studio/$projectId/spaces/new": {
+      id: "/desktop/studio/$projectId/spaces/new"
       path: "/new"
-      fullPath: "/desktop/studio/$projectId/templates/new"
-      preLoaderRoute: typeof DesktopStudioProjectIdTemplatesNewRouteImport
-      parentRoute: typeof DesktopStudioProjectIdTemplatesRoute
+      fullPath: "/desktop/studio/$projectId/spaces/new"
+      preLoaderRoute: typeof DesktopStudioProjectIdSpacesNewRouteImport
+      parentRoute: typeof DesktopStudioProjectIdSpacesRoute
     }
     "/my/studio/$projectId/artwork/": {
       id: "/my/studio/$projectId/artwork/"
@@ -5696,19 +5692,19 @@ declare module "@tanstack/react-router" {
       preLoaderRoute: typeof MyStudioProjectIdSfxIndexRouteImport
       parentRoute: typeof MyStudioProjectIdSfxRoute
     }
-    "/my/studio/$projectId/templates/": {
-      id: "/my/studio/$projectId/templates/"
+    "/my/studio/$projectId/spaces/": {
+      id: "/my/studio/$projectId/spaces/"
       path: "/"
-      fullPath: "/my/studio/$projectId/templates/"
-      preLoaderRoute: typeof MyStudioProjectIdTemplatesIndexRouteImport
-      parentRoute: typeof MyStudioProjectIdTemplatesRoute
+      fullPath: "/my/studio/$projectId/spaces/"
+      preLoaderRoute: typeof MyStudioProjectIdSpacesIndexRouteImport
+      parentRoute: typeof MyStudioProjectIdSpacesRoute
     }
-    "/my/studio/$projectId/templates/new": {
-      id: "/my/studio/$projectId/templates/new"
+    "/my/studio/$projectId/spaces/new": {
+      id: "/my/studio/$projectId/spaces/new"
       path: "/new"
-      fullPath: "/my/studio/$projectId/templates/new"
-      preLoaderRoute: typeof MyStudioProjectIdTemplatesNewRouteImport
-      parentRoute: typeof MyStudioProjectIdTemplatesRoute
+      fullPath: "/my/studio/$projectId/spaces/new"
+      preLoaderRoute: typeof MyStudioProjectIdSpacesNewRouteImport
+      parentRoute: typeof MyStudioProjectIdSpacesRoute
     }
     "/studio-demo/studio/$projectId/artwork/": {
       id: "/studio-demo/studio/$projectId/artwork/"
@@ -5899,19 +5895,19 @@ declare module "@tanstack/react-router" {
       preLoaderRoute: typeof StudioDemoStudioProjectIdSfxIndexRouteImport
       parentRoute: typeof StudioDemoStudioProjectIdSfxRoute
     }
-    "/studio-demo/studio/$projectId/templates/": {
-      id: "/studio-demo/studio/$projectId/templates/"
+    "/studio-demo/studio/$projectId/spaces/": {
+      id: "/studio-demo/studio/$projectId/spaces/"
       path: "/"
-      fullPath: "/studio-demo/studio/$projectId/templates/"
-      preLoaderRoute: typeof StudioDemoStudioProjectIdTemplatesIndexRouteImport
-      parentRoute: typeof StudioDemoStudioProjectIdTemplatesRoute
+      fullPath: "/studio-demo/studio/$projectId/spaces/"
+      preLoaderRoute: typeof StudioDemoStudioProjectIdSpacesIndexRouteImport
+      parentRoute: typeof StudioDemoStudioProjectIdSpacesRoute
     }
-    "/studio-demo/studio/$projectId/templates/new": {
-      id: "/studio-demo/studio/$projectId/templates/new"
+    "/studio-demo/studio/$projectId/spaces/new": {
+      id: "/studio-demo/studio/$projectId/spaces/new"
       path: "/new"
-      fullPath: "/studio-demo/studio/$projectId/templates/new"
-      preLoaderRoute: typeof StudioDemoStudioProjectIdTemplatesNewRouteImport
-      parentRoute: typeof StudioDemoStudioProjectIdTemplatesRoute
+      fullPath: "/studio-demo/studio/$projectId/spaces/new"
+      preLoaderRoute: typeof StudioDemoStudioProjectIdSpacesNewRouteImport
+      parentRoute: typeof StudioDemoStudioProjectIdSpacesRoute
     }
     "/desktop/studio/$projectId/artwork/$resourceUid/detail": {
       id: "/desktop/studio/$projectId/artwork/$resourceUid/detail"
@@ -6032,19 +6028,19 @@ declare module "@tanstack/react-router" {
       preLoaderRoute: typeof DesktopStudioProjectIdSfxResourceUidSectionIdRouteImport
       parentRoute: typeof DesktopStudioProjectIdSfxRoute
     }
-    "/desktop/studio/$projectId/templates/$templateUid/form": {
-      id: "/desktop/studio/$projectId/templates/$templateUid/form"
-      path: "/$templateUid/form"
-      fullPath: "/desktop/studio/$projectId/templates/$templateUid/form"
-      preLoaderRoute: typeof DesktopStudioProjectIdTemplatesTemplateUidFormRouteImport
-      parentRoute: typeof DesktopStudioProjectIdTemplatesRoute
+    "/desktop/studio/$projectId/spaces/$spaceUid/form": {
+      id: "/desktop/studio/$projectId/spaces/$spaceUid/form"
+      path: "/$spaceUid/form"
+      fullPath: "/desktop/studio/$projectId/spaces/$spaceUid/form"
+      preLoaderRoute: typeof DesktopStudioProjectIdSpacesSpaceUidFormRouteImport
+      parentRoute: typeof DesktopStudioProjectIdSpacesRoute
     }
-    "/desktop/studio/$projectId/templates/new/$sectionId": {
-      id: "/desktop/studio/$projectId/templates/new/$sectionId"
+    "/desktop/studio/$projectId/spaces/new/$sectionId": {
+      id: "/desktop/studio/$projectId/spaces/new/$sectionId"
       path: "/$sectionId"
-      fullPath: "/desktop/studio/$projectId/templates/new/$sectionId"
-      preLoaderRoute: typeof DesktopStudioProjectIdTemplatesNewSectionIdRouteImport
-      parentRoute: typeof DesktopStudioProjectIdTemplatesNewRoute
+      fullPath: "/desktop/studio/$projectId/spaces/new/$sectionId"
+      preLoaderRoute: typeof DesktopStudioProjectIdSpacesNewSectionIdRouteImport
+      parentRoute: typeof DesktopStudioProjectIdSpacesNewRoute
     }
     "/my/studio/$projectId/artwork/$resourceUid/detail": {
       id: "/my/studio/$projectId/artwork/$resourceUid/detail"
@@ -6165,19 +6161,19 @@ declare module "@tanstack/react-router" {
       preLoaderRoute: typeof MyStudioProjectIdSfxResourceUidSectionIdRouteImport
       parentRoute: typeof MyStudioProjectIdSfxRoute
     }
-    "/my/studio/$projectId/templates/$templateUid/form": {
-      id: "/my/studio/$projectId/templates/$templateUid/form"
-      path: "/$templateUid/form"
-      fullPath: "/my/studio/$projectId/templates/$templateUid/form"
-      preLoaderRoute: typeof MyStudioProjectIdTemplatesTemplateUidFormRouteImport
-      parentRoute: typeof MyStudioProjectIdTemplatesRoute
+    "/my/studio/$projectId/spaces/$spaceUid/form": {
+      id: "/my/studio/$projectId/spaces/$spaceUid/form"
+      path: "/$spaceUid/form"
+      fullPath: "/my/studio/$projectId/spaces/$spaceUid/form"
+      preLoaderRoute: typeof MyStudioProjectIdSpacesSpaceUidFormRouteImport
+      parentRoute: typeof MyStudioProjectIdSpacesRoute
     }
-    "/my/studio/$projectId/templates/new/$sectionId": {
-      id: "/my/studio/$projectId/templates/new/$sectionId"
+    "/my/studio/$projectId/spaces/new/$sectionId": {
+      id: "/my/studio/$projectId/spaces/new/$sectionId"
       path: "/$sectionId"
-      fullPath: "/my/studio/$projectId/templates/new/$sectionId"
-      preLoaderRoute: typeof MyStudioProjectIdTemplatesNewSectionIdRouteImport
-      parentRoute: typeof MyStudioProjectIdTemplatesNewRoute
+      fullPath: "/my/studio/$projectId/spaces/new/$sectionId"
+      preLoaderRoute: typeof MyStudioProjectIdSpacesNewSectionIdRouteImport
+      parentRoute: typeof MyStudioProjectIdSpacesNewRoute
     }
     "/studio-demo/studio/$projectId/artwork/$resourceUid/detail": {
       id: "/studio-demo/studio/$projectId/artwork/$resourceUid/detail"
@@ -6298,19 +6294,19 @@ declare module "@tanstack/react-router" {
       preLoaderRoute: typeof StudioDemoStudioProjectIdSfxResourceUidSectionIdRouteImport
       parentRoute: typeof StudioDemoStudioProjectIdSfxRoute
     }
-    "/studio-demo/studio/$projectId/templates/$templateUid/form": {
-      id: "/studio-demo/studio/$projectId/templates/$templateUid/form"
-      path: "/$templateUid/form"
-      fullPath: "/studio-demo/studio/$projectId/templates/$templateUid/form"
-      preLoaderRoute: typeof StudioDemoStudioProjectIdTemplatesTemplateUidFormRouteImport
-      parentRoute: typeof StudioDemoStudioProjectIdTemplatesRoute
+    "/studio-demo/studio/$projectId/spaces/$spaceUid/form": {
+      id: "/studio-demo/studio/$projectId/spaces/$spaceUid/form"
+      path: "/$spaceUid/form"
+      fullPath: "/studio-demo/studio/$projectId/spaces/$spaceUid/form"
+      preLoaderRoute: typeof StudioDemoStudioProjectIdSpacesSpaceUidFormRouteImport
+      parentRoute: typeof StudioDemoStudioProjectIdSpacesRoute
     }
-    "/studio-demo/studio/$projectId/templates/new/$sectionId": {
-      id: "/studio-demo/studio/$projectId/templates/new/$sectionId"
+    "/studio-demo/studio/$projectId/spaces/new/$sectionId": {
+      id: "/studio-demo/studio/$projectId/spaces/new/$sectionId"
       path: "/$sectionId"
-      fullPath: "/studio-demo/studio/$projectId/templates/new/$sectionId"
-      preLoaderRoute: typeof StudioDemoStudioProjectIdTemplatesNewSectionIdRouteImport
-      parentRoute: typeof StudioDemoStudioProjectIdTemplatesNewRoute
+      fullPath: "/studio-demo/studio/$projectId/spaces/new/$sectionId"
+      preLoaderRoute: typeof StudioDemoStudioProjectIdSpacesNewSectionIdRouteImport
+      parentRoute: typeof StudioDemoStudioProjectIdSpacesNewRoute
     }
     "/desktop/studio/$projectId/artwork/$resourceUid/detail/": {
       id: "/desktop/studio/$projectId/artwork/$resourceUid/detail/"
@@ -6403,19 +6399,19 @@ declare module "@tanstack/react-router" {
       preLoaderRoute: typeof DesktopStudioProjectIdItemsItemUidFormSectionIdRouteImport
       parentRoute: typeof DesktopStudioProjectIdItemsItemUidFormRoute
     }
-    "/desktop/studio/$projectId/templates/$templateUid/detail/$sectionId": {
-      id: "/desktop/studio/$projectId/templates/$templateUid/detail/$sectionId"
-      path: "/$templateUid/detail/$sectionId"
-      fullPath: "/desktop/studio/$projectId/templates/$templateUid/detail/$sectionId"
-      preLoaderRoute: typeof DesktopStudioProjectIdTemplatesTemplateUidDetailSectionIdRouteImport
-      parentRoute: typeof DesktopStudioProjectIdTemplatesRoute
+    "/desktop/studio/$projectId/spaces/$spaceUid/detail/$sectionId": {
+      id: "/desktop/studio/$projectId/spaces/$spaceUid/detail/$sectionId"
+      path: "/$spaceUid/detail/$sectionId"
+      fullPath: "/desktop/studio/$projectId/spaces/$spaceUid/detail/$sectionId"
+      preLoaderRoute: typeof DesktopStudioProjectIdSpacesSpaceUidDetailSectionIdRouteImport
+      parentRoute: typeof DesktopStudioProjectIdSpacesRoute
     }
-    "/desktop/studio/$projectId/templates/$templateUid/form/$sectionId": {
-      id: "/desktop/studio/$projectId/templates/$templateUid/form/$sectionId"
+    "/desktop/studio/$projectId/spaces/$spaceUid/form/$sectionId": {
+      id: "/desktop/studio/$projectId/spaces/$spaceUid/form/$sectionId"
       path: "/$sectionId"
-      fullPath: "/desktop/studio/$projectId/templates/$templateUid/form/$sectionId"
-      preLoaderRoute: typeof DesktopStudioProjectIdTemplatesTemplateUidFormSectionIdRouteImport
-      parentRoute: typeof DesktopStudioProjectIdTemplatesTemplateUidFormRoute
+      fullPath: "/desktop/studio/$projectId/spaces/$spaceUid/form/$sectionId"
+      preLoaderRoute: typeof DesktopStudioProjectIdSpacesSpaceUidFormSectionIdRouteImport
+      parentRoute: typeof DesktopStudioProjectIdSpacesSpaceUidFormRoute
     }
     "/my/studio/$projectId/artwork/$resourceUid/detail/": {
       id: "/my/studio/$projectId/artwork/$resourceUid/detail/"
@@ -6508,19 +6504,19 @@ declare module "@tanstack/react-router" {
       preLoaderRoute: typeof MyStudioProjectIdItemsItemUidFormSectionIdRouteImport
       parentRoute: typeof MyStudioProjectIdItemsItemUidFormRoute
     }
-    "/my/studio/$projectId/templates/$templateUid/detail/$sectionId": {
-      id: "/my/studio/$projectId/templates/$templateUid/detail/$sectionId"
-      path: "/$templateUid/detail/$sectionId"
-      fullPath: "/my/studio/$projectId/templates/$templateUid/detail/$sectionId"
-      preLoaderRoute: typeof MyStudioProjectIdTemplatesTemplateUidDetailSectionIdRouteImport
-      parentRoute: typeof MyStudioProjectIdTemplatesRoute
+    "/my/studio/$projectId/spaces/$spaceUid/detail/$sectionId": {
+      id: "/my/studio/$projectId/spaces/$spaceUid/detail/$sectionId"
+      path: "/$spaceUid/detail/$sectionId"
+      fullPath: "/my/studio/$projectId/spaces/$spaceUid/detail/$sectionId"
+      preLoaderRoute: typeof MyStudioProjectIdSpacesSpaceUidDetailSectionIdRouteImport
+      parentRoute: typeof MyStudioProjectIdSpacesRoute
     }
-    "/my/studio/$projectId/templates/$templateUid/form/$sectionId": {
-      id: "/my/studio/$projectId/templates/$templateUid/form/$sectionId"
+    "/my/studio/$projectId/spaces/$spaceUid/form/$sectionId": {
+      id: "/my/studio/$projectId/spaces/$spaceUid/form/$sectionId"
       path: "/$sectionId"
-      fullPath: "/my/studio/$projectId/templates/$templateUid/form/$sectionId"
-      preLoaderRoute: typeof MyStudioProjectIdTemplatesTemplateUidFormSectionIdRouteImport
-      parentRoute: typeof MyStudioProjectIdTemplatesTemplateUidFormRoute
+      fullPath: "/my/studio/$projectId/spaces/$spaceUid/form/$sectionId"
+      preLoaderRoute: typeof MyStudioProjectIdSpacesSpaceUidFormSectionIdRouteImport
+      parentRoute: typeof MyStudioProjectIdSpacesSpaceUidFormRoute
     }
     "/studio-demo/studio/$projectId/artwork/$resourceUid/detail/": {
       id: "/studio-demo/studio/$projectId/artwork/$resourceUid/detail/"
@@ -6613,19 +6609,19 @@ declare module "@tanstack/react-router" {
       preLoaderRoute: typeof StudioDemoStudioProjectIdItemsItemUidFormSectionIdRouteImport
       parentRoute: typeof StudioDemoStudioProjectIdItemsItemUidFormRoute
     }
-    "/studio-demo/studio/$projectId/templates/$templateUid/detail/$sectionId": {
-      id: "/studio-demo/studio/$projectId/templates/$templateUid/detail/$sectionId"
-      path: "/$templateUid/detail/$sectionId"
-      fullPath: "/studio-demo/studio/$projectId/templates/$templateUid/detail/$sectionId"
-      preLoaderRoute: typeof StudioDemoStudioProjectIdTemplatesTemplateUidDetailSectionIdRouteImport
-      parentRoute: typeof StudioDemoStudioProjectIdTemplatesRoute
+    "/studio-demo/studio/$projectId/spaces/$spaceUid/detail/$sectionId": {
+      id: "/studio-demo/studio/$projectId/spaces/$spaceUid/detail/$sectionId"
+      path: "/$spaceUid/detail/$sectionId"
+      fullPath: "/studio-demo/studio/$projectId/spaces/$spaceUid/detail/$sectionId"
+      preLoaderRoute: typeof StudioDemoStudioProjectIdSpacesSpaceUidDetailSectionIdRouteImport
+      parentRoute: typeof StudioDemoStudioProjectIdSpacesRoute
     }
-    "/studio-demo/studio/$projectId/templates/$templateUid/form/$sectionId": {
-      id: "/studio-demo/studio/$projectId/templates/$templateUid/form/$sectionId"
+    "/studio-demo/studio/$projectId/spaces/$spaceUid/form/$sectionId": {
+      id: "/studio-demo/studio/$projectId/spaces/$spaceUid/form/$sectionId"
       path: "/$sectionId"
-      fullPath: "/studio-demo/studio/$projectId/templates/$templateUid/form/$sectionId"
-      preLoaderRoute: typeof StudioDemoStudioProjectIdTemplatesTemplateUidFormSectionIdRouteImport
-      parentRoute: typeof StudioDemoStudioProjectIdTemplatesTemplateUidFormRoute
+      fullPath: "/studio-demo/studio/$projectId/spaces/$spaceUid/form/$sectionId"
+      preLoaderRoute: typeof StudioDemoStudioProjectIdSpacesSpaceUidFormSectionIdRouteImport
+      parentRoute: typeof StudioDemoStudioProjectIdSpacesSpaceUidFormRoute
     }
   }
 }
@@ -7153,58 +7149,58 @@ const DesktopStudioProjectIdSfxRouteWithChildren =
     DesktopStudioProjectIdSfxRouteChildren,
   )
 
-interface DesktopStudioProjectIdTemplatesNewRouteChildren {
-  DesktopStudioProjectIdTemplatesNewSectionIdRoute: typeof DesktopStudioProjectIdTemplatesNewSectionIdRoute
+interface DesktopStudioProjectIdSpacesNewRouteChildren {
+  DesktopStudioProjectIdSpacesNewSectionIdRoute: typeof DesktopStudioProjectIdSpacesNewSectionIdRoute
 }
 
-const DesktopStudioProjectIdTemplatesNewRouteChildren: DesktopStudioProjectIdTemplatesNewRouteChildren =
+const DesktopStudioProjectIdSpacesNewRouteChildren: DesktopStudioProjectIdSpacesNewRouteChildren =
   {
-    DesktopStudioProjectIdTemplatesNewSectionIdRoute:
-      DesktopStudioProjectIdTemplatesNewSectionIdRoute,
+    DesktopStudioProjectIdSpacesNewSectionIdRoute:
+      DesktopStudioProjectIdSpacesNewSectionIdRoute,
   }
 
-const DesktopStudioProjectIdTemplatesNewRouteWithChildren =
-  DesktopStudioProjectIdTemplatesNewRoute._addFileChildren(
-    DesktopStudioProjectIdTemplatesNewRouteChildren,
+const DesktopStudioProjectIdSpacesNewRouteWithChildren =
+  DesktopStudioProjectIdSpacesNewRoute._addFileChildren(
+    DesktopStudioProjectIdSpacesNewRouteChildren,
   )
 
-interface DesktopStudioProjectIdTemplatesTemplateUidFormRouteChildren {
-  DesktopStudioProjectIdTemplatesTemplateUidFormSectionIdRoute: typeof DesktopStudioProjectIdTemplatesTemplateUidFormSectionIdRoute
+interface DesktopStudioProjectIdSpacesSpaceUidFormRouteChildren {
+  DesktopStudioProjectIdSpacesSpaceUidFormSectionIdRoute: typeof DesktopStudioProjectIdSpacesSpaceUidFormSectionIdRoute
 }
 
-const DesktopStudioProjectIdTemplatesTemplateUidFormRouteChildren: DesktopStudioProjectIdTemplatesTemplateUidFormRouteChildren =
+const DesktopStudioProjectIdSpacesSpaceUidFormRouteChildren: DesktopStudioProjectIdSpacesSpaceUidFormRouteChildren =
   {
-    DesktopStudioProjectIdTemplatesTemplateUidFormSectionIdRoute:
-      DesktopStudioProjectIdTemplatesTemplateUidFormSectionIdRoute,
+    DesktopStudioProjectIdSpacesSpaceUidFormSectionIdRoute:
+      DesktopStudioProjectIdSpacesSpaceUidFormSectionIdRoute,
   }
 
-const DesktopStudioProjectIdTemplatesTemplateUidFormRouteWithChildren =
-  DesktopStudioProjectIdTemplatesTemplateUidFormRoute._addFileChildren(
-    DesktopStudioProjectIdTemplatesTemplateUidFormRouteChildren,
+const DesktopStudioProjectIdSpacesSpaceUidFormRouteWithChildren =
+  DesktopStudioProjectIdSpacesSpaceUidFormRoute._addFileChildren(
+    DesktopStudioProjectIdSpacesSpaceUidFormRouteChildren,
   )
 
-interface DesktopStudioProjectIdTemplatesRouteChildren {
-  DesktopStudioProjectIdTemplatesNewRoute: typeof DesktopStudioProjectIdTemplatesNewRouteWithChildren
-  DesktopStudioProjectIdTemplatesIndexRoute: typeof DesktopStudioProjectIdTemplatesIndexRoute
-  DesktopStudioProjectIdTemplatesTemplateUidFormRoute: typeof DesktopStudioProjectIdTemplatesTemplateUidFormRouteWithChildren
-  DesktopStudioProjectIdTemplatesTemplateUidDetailSectionIdRoute: typeof DesktopStudioProjectIdTemplatesTemplateUidDetailSectionIdRoute
+interface DesktopStudioProjectIdSpacesRouteChildren {
+  DesktopStudioProjectIdSpacesNewRoute: typeof DesktopStudioProjectIdSpacesNewRouteWithChildren
+  DesktopStudioProjectIdSpacesIndexRoute: typeof DesktopStudioProjectIdSpacesIndexRoute
+  DesktopStudioProjectIdSpacesSpaceUidFormRoute: typeof DesktopStudioProjectIdSpacesSpaceUidFormRouteWithChildren
+  DesktopStudioProjectIdSpacesSpaceUidDetailSectionIdRoute: typeof DesktopStudioProjectIdSpacesSpaceUidDetailSectionIdRoute
 }
 
-const DesktopStudioProjectIdTemplatesRouteChildren: DesktopStudioProjectIdTemplatesRouteChildren =
+const DesktopStudioProjectIdSpacesRouteChildren: DesktopStudioProjectIdSpacesRouteChildren =
   {
-    DesktopStudioProjectIdTemplatesNewRoute:
-      DesktopStudioProjectIdTemplatesNewRouteWithChildren,
-    DesktopStudioProjectIdTemplatesIndexRoute:
-      DesktopStudioProjectIdTemplatesIndexRoute,
-    DesktopStudioProjectIdTemplatesTemplateUidFormRoute:
-      DesktopStudioProjectIdTemplatesTemplateUidFormRouteWithChildren,
-    DesktopStudioProjectIdTemplatesTemplateUidDetailSectionIdRoute:
-      DesktopStudioProjectIdTemplatesTemplateUidDetailSectionIdRoute,
+    DesktopStudioProjectIdSpacesNewRoute:
+      DesktopStudioProjectIdSpacesNewRouteWithChildren,
+    DesktopStudioProjectIdSpacesIndexRoute:
+      DesktopStudioProjectIdSpacesIndexRoute,
+    DesktopStudioProjectIdSpacesSpaceUidFormRoute:
+      DesktopStudioProjectIdSpacesSpaceUidFormRouteWithChildren,
+    DesktopStudioProjectIdSpacesSpaceUidDetailSectionIdRoute:
+      DesktopStudioProjectIdSpacesSpaceUidDetailSectionIdRoute,
   }
 
-const DesktopStudioProjectIdTemplatesRouteWithChildren =
-  DesktopStudioProjectIdTemplatesRoute._addFileChildren(
-    DesktopStudioProjectIdTemplatesRouteChildren,
+const DesktopStudioProjectIdSpacesRouteWithChildren =
+  DesktopStudioProjectIdSpacesRoute._addFileChildren(
+    DesktopStudioProjectIdSpacesRouteChildren,
   )
 
 interface DesktopStudioProjectIdRouteChildren {
@@ -7223,7 +7219,7 @@ interface DesktopStudioProjectIdRouteChildren {
   DesktopStudioProjectIdPlaylistsRoute: typeof DesktopStudioProjectIdPlaylistsRouteWithChildren
   DesktopStudioProjectIdProjectRoute: typeof DesktopStudioProjectIdProjectRouteWithChildren
   DesktopStudioProjectIdSfxRoute: typeof DesktopStudioProjectIdSfxRouteWithChildren
-  DesktopStudioProjectIdTemplatesRoute: typeof DesktopStudioProjectIdTemplatesRouteWithChildren
+  DesktopStudioProjectIdSpacesRoute: typeof DesktopStudioProjectIdSpacesRouteWithChildren
   DesktopStudioProjectIdIndexRoute: typeof DesktopStudioProjectIdIndexRoute
 }
 
@@ -7254,8 +7250,8 @@ const DesktopStudioProjectIdRouteChildren: DesktopStudioProjectIdRouteChildren =
     DesktopStudioProjectIdProjectRoute:
       DesktopStudioProjectIdProjectRouteWithChildren,
     DesktopStudioProjectIdSfxRoute: DesktopStudioProjectIdSfxRouteWithChildren,
-    DesktopStudioProjectIdTemplatesRoute:
-      DesktopStudioProjectIdTemplatesRouteWithChildren,
+    DesktopStudioProjectIdSpacesRoute:
+      DesktopStudioProjectIdSpacesRouteWithChildren,
     DesktopStudioProjectIdIndexRoute: DesktopStudioProjectIdIndexRoute,
   }
 
@@ -7811,57 +7807,57 @@ const MyStudioProjectIdSfxRouteChildren: MyStudioProjectIdSfxRouteChildren = {
 const MyStudioProjectIdSfxRouteWithChildren =
   MyStudioProjectIdSfxRoute._addFileChildren(MyStudioProjectIdSfxRouteChildren)
 
-interface MyStudioProjectIdTemplatesNewRouteChildren {
-  MyStudioProjectIdTemplatesNewSectionIdRoute: typeof MyStudioProjectIdTemplatesNewSectionIdRoute
+interface MyStudioProjectIdSpacesNewRouteChildren {
+  MyStudioProjectIdSpacesNewSectionIdRoute: typeof MyStudioProjectIdSpacesNewSectionIdRoute
 }
 
-const MyStudioProjectIdTemplatesNewRouteChildren: MyStudioProjectIdTemplatesNewRouteChildren =
+const MyStudioProjectIdSpacesNewRouteChildren: MyStudioProjectIdSpacesNewRouteChildren =
   {
-    MyStudioProjectIdTemplatesNewSectionIdRoute:
-      MyStudioProjectIdTemplatesNewSectionIdRoute,
+    MyStudioProjectIdSpacesNewSectionIdRoute:
+      MyStudioProjectIdSpacesNewSectionIdRoute,
   }
 
-const MyStudioProjectIdTemplatesNewRouteWithChildren =
-  MyStudioProjectIdTemplatesNewRoute._addFileChildren(
-    MyStudioProjectIdTemplatesNewRouteChildren,
+const MyStudioProjectIdSpacesNewRouteWithChildren =
+  MyStudioProjectIdSpacesNewRoute._addFileChildren(
+    MyStudioProjectIdSpacesNewRouteChildren,
   )
 
-interface MyStudioProjectIdTemplatesTemplateUidFormRouteChildren {
-  MyStudioProjectIdTemplatesTemplateUidFormSectionIdRoute: typeof MyStudioProjectIdTemplatesTemplateUidFormSectionIdRoute
+interface MyStudioProjectIdSpacesSpaceUidFormRouteChildren {
+  MyStudioProjectIdSpacesSpaceUidFormSectionIdRoute: typeof MyStudioProjectIdSpacesSpaceUidFormSectionIdRoute
 }
 
-const MyStudioProjectIdTemplatesTemplateUidFormRouteChildren: MyStudioProjectIdTemplatesTemplateUidFormRouteChildren =
+const MyStudioProjectIdSpacesSpaceUidFormRouteChildren: MyStudioProjectIdSpacesSpaceUidFormRouteChildren =
   {
-    MyStudioProjectIdTemplatesTemplateUidFormSectionIdRoute:
-      MyStudioProjectIdTemplatesTemplateUidFormSectionIdRoute,
+    MyStudioProjectIdSpacesSpaceUidFormSectionIdRoute:
+      MyStudioProjectIdSpacesSpaceUidFormSectionIdRoute,
   }
 
-const MyStudioProjectIdTemplatesTemplateUidFormRouteWithChildren =
-  MyStudioProjectIdTemplatesTemplateUidFormRoute._addFileChildren(
-    MyStudioProjectIdTemplatesTemplateUidFormRouteChildren,
+const MyStudioProjectIdSpacesSpaceUidFormRouteWithChildren =
+  MyStudioProjectIdSpacesSpaceUidFormRoute._addFileChildren(
+    MyStudioProjectIdSpacesSpaceUidFormRouteChildren,
   )
 
-interface MyStudioProjectIdTemplatesRouteChildren {
-  MyStudioProjectIdTemplatesNewRoute: typeof MyStudioProjectIdTemplatesNewRouteWithChildren
-  MyStudioProjectIdTemplatesIndexRoute: typeof MyStudioProjectIdTemplatesIndexRoute
-  MyStudioProjectIdTemplatesTemplateUidFormRoute: typeof MyStudioProjectIdTemplatesTemplateUidFormRouteWithChildren
-  MyStudioProjectIdTemplatesTemplateUidDetailSectionIdRoute: typeof MyStudioProjectIdTemplatesTemplateUidDetailSectionIdRoute
+interface MyStudioProjectIdSpacesRouteChildren {
+  MyStudioProjectIdSpacesNewRoute: typeof MyStudioProjectIdSpacesNewRouteWithChildren
+  MyStudioProjectIdSpacesIndexRoute: typeof MyStudioProjectIdSpacesIndexRoute
+  MyStudioProjectIdSpacesSpaceUidFormRoute: typeof MyStudioProjectIdSpacesSpaceUidFormRouteWithChildren
+  MyStudioProjectIdSpacesSpaceUidDetailSectionIdRoute: typeof MyStudioProjectIdSpacesSpaceUidDetailSectionIdRoute
 }
 
-const MyStudioProjectIdTemplatesRouteChildren: MyStudioProjectIdTemplatesRouteChildren =
+const MyStudioProjectIdSpacesRouteChildren: MyStudioProjectIdSpacesRouteChildren =
   {
-    MyStudioProjectIdTemplatesNewRoute:
-      MyStudioProjectIdTemplatesNewRouteWithChildren,
-    MyStudioProjectIdTemplatesIndexRoute: MyStudioProjectIdTemplatesIndexRoute,
-    MyStudioProjectIdTemplatesTemplateUidFormRoute:
-      MyStudioProjectIdTemplatesTemplateUidFormRouteWithChildren,
-    MyStudioProjectIdTemplatesTemplateUidDetailSectionIdRoute:
-      MyStudioProjectIdTemplatesTemplateUidDetailSectionIdRoute,
+    MyStudioProjectIdSpacesNewRoute:
+      MyStudioProjectIdSpacesNewRouteWithChildren,
+    MyStudioProjectIdSpacesIndexRoute: MyStudioProjectIdSpacesIndexRoute,
+    MyStudioProjectIdSpacesSpaceUidFormRoute:
+      MyStudioProjectIdSpacesSpaceUidFormRouteWithChildren,
+    MyStudioProjectIdSpacesSpaceUidDetailSectionIdRoute:
+      MyStudioProjectIdSpacesSpaceUidDetailSectionIdRoute,
   }
 
-const MyStudioProjectIdTemplatesRouteWithChildren =
-  MyStudioProjectIdTemplatesRoute._addFileChildren(
-    MyStudioProjectIdTemplatesRouteChildren,
+const MyStudioProjectIdSpacesRouteWithChildren =
+  MyStudioProjectIdSpacesRoute._addFileChildren(
+    MyStudioProjectIdSpacesRouteChildren,
   )
 
 interface MyStudioProjectIdRouteChildren {
@@ -7880,7 +7876,7 @@ interface MyStudioProjectIdRouteChildren {
   MyStudioProjectIdPlaylistsRoute: typeof MyStudioProjectIdPlaylistsRouteWithChildren
   MyStudioProjectIdProjectRoute: typeof MyStudioProjectIdProjectRouteWithChildren
   MyStudioProjectIdSfxRoute: typeof MyStudioProjectIdSfxRouteWithChildren
-  MyStudioProjectIdTemplatesRoute: typeof MyStudioProjectIdTemplatesRouteWithChildren
+  MyStudioProjectIdSpacesRoute: typeof MyStudioProjectIdSpacesRouteWithChildren
   MyStudioProjectIdIndexRoute: typeof MyStudioProjectIdIndexRoute
 }
 
@@ -7901,7 +7897,7 @@ const MyStudioProjectIdRouteChildren: MyStudioProjectIdRouteChildren = {
   MyStudioProjectIdPlaylistsRoute: MyStudioProjectIdPlaylistsRouteWithChildren,
   MyStudioProjectIdProjectRoute: MyStudioProjectIdProjectRouteWithChildren,
   MyStudioProjectIdSfxRoute: MyStudioProjectIdSfxRouteWithChildren,
-  MyStudioProjectIdTemplatesRoute: MyStudioProjectIdTemplatesRouteWithChildren,
+  MyStudioProjectIdSpacesRoute: MyStudioProjectIdSpacesRouteWithChildren,
   MyStudioProjectIdIndexRoute: MyStudioProjectIdIndexRoute,
 }
 
@@ -8469,58 +8465,58 @@ const StudioDemoStudioProjectIdSfxRouteWithChildren =
     StudioDemoStudioProjectIdSfxRouteChildren,
   )
 
-interface StudioDemoStudioProjectIdTemplatesNewRouteChildren {
-  StudioDemoStudioProjectIdTemplatesNewSectionIdRoute: typeof StudioDemoStudioProjectIdTemplatesNewSectionIdRoute
+interface StudioDemoStudioProjectIdSpacesNewRouteChildren {
+  StudioDemoStudioProjectIdSpacesNewSectionIdRoute: typeof StudioDemoStudioProjectIdSpacesNewSectionIdRoute
 }
 
-const StudioDemoStudioProjectIdTemplatesNewRouteChildren: StudioDemoStudioProjectIdTemplatesNewRouteChildren =
+const StudioDemoStudioProjectIdSpacesNewRouteChildren: StudioDemoStudioProjectIdSpacesNewRouteChildren =
   {
-    StudioDemoStudioProjectIdTemplatesNewSectionIdRoute:
-      StudioDemoStudioProjectIdTemplatesNewSectionIdRoute,
+    StudioDemoStudioProjectIdSpacesNewSectionIdRoute:
+      StudioDemoStudioProjectIdSpacesNewSectionIdRoute,
   }
 
-const StudioDemoStudioProjectIdTemplatesNewRouteWithChildren =
-  StudioDemoStudioProjectIdTemplatesNewRoute._addFileChildren(
-    StudioDemoStudioProjectIdTemplatesNewRouteChildren,
+const StudioDemoStudioProjectIdSpacesNewRouteWithChildren =
+  StudioDemoStudioProjectIdSpacesNewRoute._addFileChildren(
+    StudioDemoStudioProjectIdSpacesNewRouteChildren,
   )
 
-interface StudioDemoStudioProjectIdTemplatesTemplateUidFormRouteChildren {
-  StudioDemoStudioProjectIdTemplatesTemplateUidFormSectionIdRoute: typeof StudioDemoStudioProjectIdTemplatesTemplateUidFormSectionIdRoute
+interface StudioDemoStudioProjectIdSpacesSpaceUidFormRouteChildren {
+  StudioDemoStudioProjectIdSpacesSpaceUidFormSectionIdRoute: typeof StudioDemoStudioProjectIdSpacesSpaceUidFormSectionIdRoute
 }
 
-const StudioDemoStudioProjectIdTemplatesTemplateUidFormRouteChildren: StudioDemoStudioProjectIdTemplatesTemplateUidFormRouteChildren =
+const StudioDemoStudioProjectIdSpacesSpaceUidFormRouteChildren: StudioDemoStudioProjectIdSpacesSpaceUidFormRouteChildren =
   {
-    StudioDemoStudioProjectIdTemplatesTemplateUidFormSectionIdRoute:
-      StudioDemoStudioProjectIdTemplatesTemplateUidFormSectionIdRoute,
+    StudioDemoStudioProjectIdSpacesSpaceUidFormSectionIdRoute:
+      StudioDemoStudioProjectIdSpacesSpaceUidFormSectionIdRoute,
   }
 
-const StudioDemoStudioProjectIdTemplatesTemplateUidFormRouteWithChildren =
-  StudioDemoStudioProjectIdTemplatesTemplateUidFormRoute._addFileChildren(
-    StudioDemoStudioProjectIdTemplatesTemplateUidFormRouteChildren,
+const StudioDemoStudioProjectIdSpacesSpaceUidFormRouteWithChildren =
+  StudioDemoStudioProjectIdSpacesSpaceUidFormRoute._addFileChildren(
+    StudioDemoStudioProjectIdSpacesSpaceUidFormRouteChildren,
   )
 
-interface StudioDemoStudioProjectIdTemplatesRouteChildren {
-  StudioDemoStudioProjectIdTemplatesNewRoute: typeof StudioDemoStudioProjectIdTemplatesNewRouteWithChildren
-  StudioDemoStudioProjectIdTemplatesIndexRoute: typeof StudioDemoStudioProjectIdTemplatesIndexRoute
-  StudioDemoStudioProjectIdTemplatesTemplateUidFormRoute: typeof StudioDemoStudioProjectIdTemplatesTemplateUidFormRouteWithChildren
-  StudioDemoStudioProjectIdTemplatesTemplateUidDetailSectionIdRoute: typeof StudioDemoStudioProjectIdTemplatesTemplateUidDetailSectionIdRoute
+interface StudioDemoStudioProjectIdSpacesRouteChildren {
+  StudioDemoStudioProjectIdSpacesNewRoute: typeof StudioDemoStudioProjectIdSpacesNewRouteWithChildren
+  StudioDemoStudioProjectIdSpacesIndexRoute: typeof StudioDemoStudioProjectIdSpacesIndexRoute
+  StudioDemoStudioProjectIdSpacesSpaceUidFormRoute: typeof StudioDemoStudioProjectIdSpacesSpaceUidFormRouteWithChildren
+  StudioDemoStudioProjectIdSpacesSpaceUidDetailSectionIdRoute: typeof StudioDemoStudioProjectIdSpacesSpaceUidDetailSectionIdRoute
 }
 
-const StudioDemoStudioProjectIdTemplatesRouteChildren: StudioDemoStudioProjectIdTemplatesRouteChildren =
+const StudioDemoStudioProjectIdSpacesRouteChildren: StudioDemoStudioProjectIdSpacesRouteChildren =
   {
-    StudioDemoStudioProjectIdTemplatesNewRoute:
-      StudioDemoStudioProjectIdTemplatesNewRouteWithChildren,
-    StudioDemoStudioProjectIdTemplatesIndexRoute:
-      StudioDemoStudioProjectIdTemplatesIndexRoute,
-    StudioDemoStudioProjectIdTemplatesTemplateUidFormRoute:
-      StudioDemoStudioProjectIdTemplatesTemplateUidFormRouteWithChildren,
-    StudioDemoStudioProjectIdTemplatesTemplateUidDetailSectionIdRoute:
-      StudioDemoStudioProjectIdTemplatesTemplateUidDetailSectionIdRoute,
+    StudioDemoStudioProjectIdSpacesNewRoute:
+      StudioDemoStudioProjectIdSpacesNewRouteWithChildren,
+    StudioDemoStudioProjectIdSpacesIndexRoute:
+      StudioDemoStudioProjectIdSpacesIndexRoute,
+    StudioDemoStudioProjectIdSpacesSpaceUidFormRoute:
+      StudioDemoStudioProjectIdSpacesSpaceUidFormRouteWithChildren,
+    StudioDemoStudioProjectIdSpacesSpaceUidDetailSectionIdRoute:
+      StudioDemoStudioProjectIdSpacesSpaceUidDetailSectionIdRoute,
   }
 
-const StudioDemoStudioProjectIdTemplatesRouteWithChildren =
-  StudioDemoStudioProjectIdTemplatesRoute._addFileChildren(
-    StudioDemoStudioProjectIdTemplatesRouteChildren,
+const StudioDemoStudioProjectIdSpacesRouteWithChildren =
+  StudioDemoStudioProjectIdSpacesRoute._addFileChildren(
+    StudioDemoStudioProjectIdSpacesRouteChildren,
   )
 
 interface StudioDemoStudioProjectIdRouteChildren {
@@ -8539,7 +8535,7 @@ interface StudioDemoStudioProjectIdRouteChildren {
   StudioDemoStudioProjectIdPlaylistsRoute: typeof StudioDemoStudioProjectIdPlaylistsRouteWithChildren
   StudioDemoStudioProjectIdProjectRoute: typeof StudioDemoStudioProjectIdProjectRouteWithChildren
   StudioDemoStudioProjectIdSfxRoute: typeof StudioDemoStudioProjectIdSfxRouteWithChildren
-  StudioDemoStudioProjectIdTemplatesRoute: typeof StudioDemoStudioProjectIdTemplatesRouteWithChildren
+  StudioDemoStudioProjectIdSpacesRoute: typeof StudioDemoStudioProjectIdSpacesRouteWithChildren
   StudioDemoStudioProjectIdIndexRoute: typeof StudioDemoStudioProjectIdIndexRoute
 }
 
@@ -8572,8 +8568,8 @@ const StudioDemoStudioProjectIdRouteChildren: StudioDemoStudioProjectIdRouteChil
       StudioDemoStudioProjectIdProjectRouteWithChildren,
     StudioDemoStudioProjectIdSfxRoute:
       StudioDemoStudioProjectIdSfxRouteWithChildren,
-    StudioDemoStudioProjectIdTemplatesRoute:
-      StudioDemoStudioProjectIdTemplatesRouteWithChildren,
+    StudioDemoStudioProjectIdSpacesRoute:
+      StudioDemoStudioProjectIdSpacesRouteWithChildren,
     StudioDemoStudioProjectIdIndexRoute: StudioDemoStudioProjectIdIndexRoute,
   }
 

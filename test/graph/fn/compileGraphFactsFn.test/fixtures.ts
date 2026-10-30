@@ -86,9 +86,10 @@ export const configFn = (items: Record<string, unknown>, extra: Record<string, u
 				height: 2,
 			},
 		},
-		templates: [
+		spaces: [
 			{
 				atmosphereUid: "atmosphere:default",
+				mask: [],
 				uid: "T",
 				title: "T",
 				width: 4,
@@ -98,12 +99,9 @@ export const configFn = (items: Record<string, unknown>, extra: Record<string, u
 		],
 		start: {
 			time: 720,
-			currentSpace: 0,
-			spaces: [
-				{
-					space: 0,
-					templateUid: "T",
-				},
+			currentSpaceUid: "T",
+			initialSpaceUids: [
+				"T",
 			],
 		},
 		items,
@@ -157,7 +155,10 @@ export const adversarialConfigFn = () => {
 						},
 						{
 							type: "space",
-							space: 7,
+							space: {
+								type: "space",
+								spaceUid: "T",
+							},
 							rules: [
 								{
 									type: "disable",
@@ -168,8 +169,8 @@ export const adversarialConfigFn = () => {
 							],
 						},
 						{
-							type: "template",
-							templateUid: "T",
+							type: "space-reset",
+							spaceUid: "T",
 							rules: enable,
 						},
 						{
@@ -370,7 +371,10 @@ export const adversarialConfigFn = () => {
 					},
 					{
 						action: "space",
-						space: 7,
+						space: {
+							type: "space",
+							spaceUid: "T",
+						},
 						effect: "replace",
 						result: "D",
 						outcome: outputFn("B"),
@@ -415,9 +419,10 @@ export const adversarialConfigFn = () => {
 			D: itemFn("D"),
 		},
 		{
-			templates: [
+			spaces: [
 				{
 					atmosphereUid: "atmosphere:default",
+					mask: [],
 					uid: "T",
 					title: "T",
 					width: 4,
@@ -443,16 +448,9 @@ export const adversarialConfigFn = () => {
 			],
 			start: {
 				time: 720,
-				currentSpace: 0,
-				spaces: [
-					{
-						space: 0,
-						templateUid: "T",
-					},
-					{
-						space: 7,
-						templateUid: "T",
-					},
+				currentSpaceUid: "T",
+				initialSpaceUids: [
+					"T",
 				],
 			},
 		},

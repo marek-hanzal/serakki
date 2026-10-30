@@ -1,3 +1,4 @@
+import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Effect, Random } from "effect";
 import { expect, it } from "vitest";
 import { useGameFx } from "~test/support/useGameFx";
@@ -80,8 +81,10 @@ it.each([
 		);
 		expect(result.transition.runtime.items).toEqual([]);
 		expect(result.hydrated.items).toEqual([]);
-		expect(result.transition.runtime.templateUidBySpace).toEqual({
-			0: "cleared",
+		expect(result.transition.runtime.spaceUidByInstance).toEqual({
+			[readSpaceInstanceIdFn({
+				spaceUid: "cleared",
+			})]: "cleared",
 		});
 		expect(result.transition.runtime.jobs).toEqual([]);
 		expect(result.transition.runtime.jobQueue).toEqual([]);
@@ -139,20 +142,29 @@ it("uses live ownership without changing the pinned snapshot for nested outcome 
 	// outer job's pinned rule snapshot. That must not newly activate the veto.
 	expect(result.items.find((item) => item.item.uid === "output")?.location).toMatchObject({
 		scope: "board",
-		space: 20_000,
+		space: readSpaceInstanceIdFn({
+			spaceUid: "room",
+			ownerItemId: "portal",
+		}),
 	});
 	expect(result.items.find((item) => item.id === "portal")?.inventories).toEqual({
-		room: 20_000,
+		room: readSpaceInstanceIdFn({
+			spaceUid: "room",
+			ownerItemId: "portal",
+		}),
 	});
 	expect(result.items.find((item) => item.id === "moving")?.location).toMatchObject({
 		scope: "board",
-		space: 20_000,
+		space: readSpaceInstanceIdFn({
+			spaceUid: "room",
+			ownerItemId: "portal",
+		}),
 	});
 });
 
 it("retains newborn room ownership from before target effects, not just from outcome application", () => {
 	const current = structuredClone(config);
-	current.templates!.find((template) => template.uid === "room")!.board = [];
+	current.spaces!.find((template) => template.uid === "room")!.board = [];
 	current.items.source.merge![0] = {
 		target: {
 			type: "item",
@@ -179,5 +191,5 @@ it("retains newborn room ownership from before target effects, not just from out
 		),
 	);
 	expect(result.items).toEqual([]);
-	expect(Object.keys(result.templateUidBySpace)).not.toContain("20000");
+	expect(Object.keys(result.spaceUidByInstance)).not.toContain("20000");
 });

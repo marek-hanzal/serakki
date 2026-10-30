@@ -46,12 +46,14 @@ const readProjectFormValidationLocationFn = (
 ) => {
 	const [head, second, third] = path;
 	if (head === "avatars" && typeof second === "string") return second;
-	if (head === "start" && second === "spaces" && typeof third === "number") {
-		const entry = values.start.spaces[third];
-		return entry === undefined ? "Board" : `Space · ${entry.space}`;
+	if (head === "start" && second === "initialSpaceUids" && typeof third === "number") {
+		const entry = values.start.initialSpaceUids[third];
+		return entry === undefined
+			? "Board"
+			: (values.spaces.find(({ uid }) => uid === entry)?.title ?? entry);
 	}
-	if (head === "templates" && typeof second === "number")
-		return values.templates[second]?.title ?? "Templates";
+	if (head === "spaces" && typeof second === "number")
+		return values.spaces[second]?.title ?? "Spaces";
 
 	const labels = path.flatMap((segment) => {
 		if (typeof segment !== "string") return [];
@@ -183,11 +185,11 @@ export const useProjectFormController = ({
 				},
 				writeFn: ({ token, value: fresh }) => {
 					const draft = applyProjectFormDraftFn(fresh, parsed, baseline);
-					if (draft.missingTemplateUids.length > 0 || draft.missingStartSpaces.length > 0)
+					if (draft.missingSpaceUids.length > 0)
 						throw new ProjectOperationError({
 							reason: "invalid-config",
 							message:
-								"An edited template or initial space was deleted while you were editing. Your draft has not been saved.",
+								"An edited space or initial space was deleted while you were editing. Your draft has not been saved.",
 						});
 					return saveConfigFn({
 						config: draft.config,
@@ -209,7 +211,7 @@ export const useProjectFormController = ({
 	});
 	const [boardReveal, setBoardRevealFn] = useState<{
 		readonly form: typeof form;
-		readonly space: number;
+		readonly space: string;
 	}>();
 	const currentFormRef = useRef<typeof form>(undefined);
 	useLayoutEffect(() => {

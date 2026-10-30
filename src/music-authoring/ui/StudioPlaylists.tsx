@@ -73,7 +73,7 @@ export const StudioPlaylists = createClientOnlyFn(() => {
 							content={
 								<Markdown>
 									{
-										"Give a group of songs a name and save it as a playlist.\n\n- Import songs in **Music**. Playlists select from the existing library.\n- Create a playlist to open **Detail** and enter its name. Return to **Detail** whenever you want to rename it.\n- Use **All**, **Playlist**, or **Unused** and click song rows to add or remove them.\n- **Play** previews a song without changing its selection.\n- **Save** keeps your playlist changes. **Discard** returns to the saved version.\n- Each song can belong to more than one playlist.\n- Open **Delete** to remove a saved playlist. Its songs stay in the Music library.\n- **Music** selects the initial global playlist. **Playlist** outcomes switch the game's background playlist with a smooth crossfade.\n"
+										"Give a group of songs a name and save it as a playlist.\n\n- Import songs in **Tracks**. Playlists select from the existing library.\n- Create a playlist to open **Detail** and enter its name. Return to **Detail** whenever you want to rename it.\n- Use **All**, **Playlist**, or **Unused** and click song rows to add or remove them.\n- **Play** previews a song without changing its selection.\n- **Save** keeps your playlist changes. **Discard** returns to the saved version.\n- Each song can belong to more than one playlist.\n- Open **Delete** to remove a saved playlist. Its songs stay in the track library.\n- **Tracks** selects the initial global playlist. **Playlist** outcomes switch the game's background playlist with a smooth crossfade.\n"
 									}
 								</Markdown>
 							}
@@ -96,7 +96,7 @@ export const StudioPlaylists = createClientOnlyFn(() => {
 						title={all.length === 0 ? "No playlists yet" : "No matching playlists"}
 						description={
 							all.length === 0
-								? "Create a playlist and choose songs from your Music library."
+								? "Create a playlist and choose songs from your track library."
 								: "Try a different search."
 						}
 						action={all.length === 0 ? createButton : undefined}

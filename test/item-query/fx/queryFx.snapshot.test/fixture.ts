@@ -1,3 +1,4 @@
+import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Effect } from "effect";
 
 import { RuntimeFx } from "~/game-runtime/context/RuntimeFx";
@@ -28,7 +29,9 @@ export const water = definitionFn("water");
 export const ownerDefinition = definitionFn("owner");
 export const boardFn = (x = 0): BoardLocationSchema.Type => ({
 	scope: "board",
-	space: 0,
+	space: readSpaceInstanceIdFn({
+		spaceUid: "home",
+	}),
 	position: {
 		x,
 		y: 0,
@@ -67,8 +70,14 @@ export const runtimeFn = (
 		speedUpGameplay: false,
 	},
 	time: 720,
-	currentSpace: 0,
-	templateUidBySpace: {},
+	currentSpace: readSpaceInstanceIdFn({
+		spaceUid: "home",
+	}),
+	spaceUidByInstance: {
+		[readSpaceInstanceIdFn({
+			spaceUid: "home",
+		})]: "home",
+	},
 	items,
 	jobs,
 	jobQueue: [],

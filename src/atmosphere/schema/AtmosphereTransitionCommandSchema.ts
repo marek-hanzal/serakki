@@ -1,11 +1,10 @@
 import { z } from "zod";
 import { IdSchema } from "~/game-value/schema/IdSchema";
-import { NonNegativeIntegerSchema } from "~/game-value/schema/NonNegativeIntegerSchema";
 import { AtmosphereSweepSchema } from "~/atmosphere/schema/AtmosphereSweepSchema";
 
 export const AtmosphereTransitionCommandSchema = z
 	.object({
-		space: NonNegativeIntegerSchema,
+		space: IdSchema,
 		atmosphereUid: IdSchema,
 		duration: z
 			.number()

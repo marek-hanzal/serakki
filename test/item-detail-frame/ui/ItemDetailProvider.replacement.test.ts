@@ -1,3 +1,4 @@
+import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import type { CommittedTransitionSchema } from "~/game-runtime/schema/CommittedTransitionSchema";
 // @vitest-environment jsdom
 import { Effect } from "effect";
@@ -64,9 +65,9 @@ const renderObservedDetail = async () => {
 					...(reset
 						? [
 								{
-									type: "board:template-applied" as const,
+									type: "space:reset" as const,
 									space: runtime.currentSpace,
-									templateUid: "template:reset",
+									spaceUid: "template:reset",
 								},
 							]
 						: []),
@@ -154,7 +155,9 @@ it("keeps tracking a moved live identity and follows only its own Space and cell
 	});
 	const location = {
 		scope: "board",
-		space: 7,
+		space: readSpaceInstanceIdFn({
+			spaceUid: "room-7",
+		}),
 		position: {
 			x: 3,
 			y: 2,
@@ -195,7 +198,9 @@ it("keeps tracking a moved live identity and follows only its own Space and cell
 		id: "runtime:other-space",
 		location: {
 			...location,
-			space: 8,
+			space: readSpaceInstanceIdFn({
+				spaceUid: "room-8",
+			}),
 		},
 	};
 	const successor = {

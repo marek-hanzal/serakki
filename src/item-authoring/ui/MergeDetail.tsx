@@ -14,7 +14,7 @@ import { OutcomeDetail } from "~/item-authoring/ui/OutcomeDetail";
 import { SelectorDetail } from "~/item-authoring/ui/SelectorDetail";
 import { DetailReference } from "~/item-authoring/ui/DetailReference";
 
-import { TemplateDetailReference } from "~/template-authoring/ui/TemplateDetailReference";
+import { SpaceDetailReference } from "~/space-authoring/ui/SpaceDetailReference";
 
 export const MergeDetail = ({
 	index,
@@ -37,16 +37,16 @@ export const MergeDetail = ({
 				},
 			},
 			({ space }) => (
-				<TemplateDetailReference templateUid={space.templateUid}>
-					{readSpaceDestinationLabelFn(space, project.config.templates)}
-				</TemplateDetailReference>
+				<SpaceDetailReference spaceUid={space.spaceUid}>
+					{readSpaceDestinationLabelFn(space, project.config.spaces)}
+				</SpaceDetailReference>
 			),
 		)
 		.with(
 			{
 				action: "space",
 			},
-			({ space }) => readSpaceDestinationLabelFn(space, project.config.templates),
+			({ space }) => readSpaceDestinationLabelFn(space, project.config.spaces),
 		)
 		.otherwise(({ target }) => <SelectorDetail selector={target} />);
 	return (

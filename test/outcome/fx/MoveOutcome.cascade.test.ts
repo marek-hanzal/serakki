@@ -1,3 +1,4 @@
+import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Deferred, Effect, Fiber, Random } from "effect";
 import { expect, it } from "vitest";
 import { createCascadeConfig, setupFx, applyFx, move } from "./MoveOutcome.cascade.test/fixture";
@@ -50,7 +51,11 @@ it("caps a fresh-identity cascade, finishes non-Move outcomes and admits later w
 	// The contract is a total allowance, not a wall-time timeout or a live-item cap.
 	expect(result.first.events.filter((event) => event.type === "item:merged")).toHaveLength(128);
 	expect(result.first.runtime.items).toHaveLength(2);
-	expect(result.first.runtime.currentSpace).toBe(7);
+	expect(result.first.runtime.currentSpace).toBe(
+		readSpaceInstanceIdFn({
+			spaceUid: "room-7",
+		}),
+	);
 	expect(result.first.runtime.items.find((item) => item.id === "moving")?.mergeSequence).toBe(
 		128,
 	);
@@ -80,7 +85,11 @@ it("shares one allowance across sibling nested Moves instead of bounding only re
 		),
 	);
 	expect(result.events.filter((event) => event.type === "item:merged")).toHaveLength(128);
-	expect(result.runtime.currentSpace).toBe(7);
+	expect(result.runtime.currentSpace).toBe(
+		readSpaceInstanceIdFn({
+			spaceUid: "room-7",
+		}),
+	);
 	expect(result.runtime.items).toHaveLength(2);
 });
 

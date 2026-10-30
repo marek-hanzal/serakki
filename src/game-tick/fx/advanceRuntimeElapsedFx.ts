@@ -1,5 +1,4 @@
-import type { InventorySpaceUnavailableError } from "~/space/error/InventorySpaceUnavailableError";
-import type { TemplateNotFoundError } from "~/board-template/error/TemplateNotFoundError";
+import type { SpaceNotFoundError } from "~/space/error/SpaceNotFoundError";
 import { Effect } from "effect";
 
 import type { GameConfigFx } from "~/game-config/context/GameConfigFx";
@@ -29,7 +28,7 @@ interface AdvanceRuntimeElapsedProps {
 
 export namespace advanceRuntimeElapsedFx {
 	export type Error =
-		| TemplateNotFoundError
+		| SpaceNotFoundError
 		| RuntimeInvalidError
 		| ItemNotFoundError
 		| ItemUnitsUnavailableError
@@ -45,7 +44,7 @@ export namespace advanceRuntimeElapsedFx {
 		| InputRunPlanInvalidError
 		| JobNotFoundError
 		| JobNotReadyError
-		| InventorySpaceUnavailableError;
+		| SpaceNotFoundError;
 }
 
 /** Replays one whole simulation-time budget inside one runtime transaction. */

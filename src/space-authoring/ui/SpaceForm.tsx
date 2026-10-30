@@ -1,0 +1,228 @@
+import { paintSpaceMaskFn } from "~/space-authoring/fn/paintSpaceMaskFn";
+import { readDataUiFn } from "~/ui/fn/readDataUiFn";
+import { match } from "ts-pattern";
+import { SpaceAtmosphereSection } from "~/atmosphere-authoring/ui/SpaceAtmosphereSection";
+import { useStudioEntry } from "~/studio-entry/ui/useStudioEntry";
+import { StudioDraftUnavailableNotice } from "~/authoring-session/ui/StudioDraftUnavailableNotice";
+import { SpaceSectionBar } from "~/space-authoring/ui/SpaceSectionBar";
+import { StudioFormCard } from "~/studio-control/ui/StudioFormCard";
+import { BoardGrid } from "~/board-authoring/ui/BoardGrid";
+import { StudioFormSectionPage } from "~/studio-control/ui/StudioFormSectionPage";
+import { StudioHistoryBackButton } from "~/authoring-shell/ui/StudioHistoryBackButton";
+import { StudioTextControl } from "~/studio-control/ui/StudioTextControl";
+import { StudioNumberControl } from "~/studio-control/ui/StudioNumberControl";
+import { useSpaceFormNavigation } from "~/space-authoring/ui/useSpaceFormNavigation";
+import { useSpaceFormController } from "~/space-authoring/ui/useSpaceFormController";
+import { SizeSchema } from "~/item-location/schema/SizeSchema";
+
+interface SpaceFormProps extends useSpaceFormNavigation.Props {}
+
+export const SpaceForm = ({ space, section }: SpaceFormProps) => {
+	const studioEntry = useStudioEntry();
+
+	const { onSavedFn, discardFn } = useSpaceFormNavigation({
+		space,
+		section,
+	});
+	const controller = useSpaceFormController({
+		space,
+		onSavedFn,
+	});
+	const {
+		project,
+		value,
+		dimensions,
+		setValueFn,
+		touchFieldFn,
+		dirty,
+		saving,
+		saveFn,
+		error,
+		issues,
+	} = controller;
+	const fieldErrorFn = (name: string) => issues.find((issue) => issue.path[0] === name)?.message;
+	if (controller.missing && !controller.retainDraft) return <p>Space not found.</p>;
+	return (
+		<StudioFormSectionPage
+			contentMode={section === "board" ? "viewport" : "scroll"}
+			fullWidth={section === "board"}
+			confirmation={controller.confirmation}
+			secondaryNavigation={
+				<SpaceSectionBar
+					section={section}
+					projectId={project.projectId}
+					{...(space === undefined
+						? {
+								destination: "new" as const,
+							}
+						: {
+								destination: "form" as const,
+								spaceUid: space.uid,
+							})}
+				/>
+			}
+			leading={
+				space === undefined ? (
+					<StudioHistoryBackButton
+						from={studioEntry}
+						to="./spaces"
+						params={{
+							projectId: project.projectId,
+						}}
+					/>
+				) : (
+					<StudioHistoryBackButton
+						from={studioEntry}
+						to="./spaces/$spaceUid/detail/$sectionId"
+						params={{
+							projectId: project.projectId,
+							spaceUid: space.uid,
+							sectionId: section,
+						}}
+					/>
+				)
+			}
+			title={<h1 className="text-xl font-semibold">{space?.title ?? "New space"}</h1>}
+			discardFn={() => discardFn(controller.missing)}
+			saveEnabled={controller.canSave && (dirty || space === undefined)}
+			saveFn={saveFn}
+			saving={saving}
+			error={error}
+			notice={
+				controller.missing ? (
+					<StudioDraftUnavailableNotice dataUi="SpaceDeletedNotice" />
+				) : undefined
+			}
+			rootCard={false}
+		>
+			<div
+				className="grid w-full min-h-0 gap-6 data-[ui-board=true]:h-full"
+				{...readDataUiFn({
+					dataUi: "SpaceForm",
+					state: {
+						board: section === "board",
+					},
+				})}
+			>
+				<div className="flex min-w-0 min-h-0 flex-col gap-6">
+					{match(section)
+						.with("general", () => (
+							<StudioFormCard>
+								<StudioTextControl
+									name="title"
+									label="Title"
+									value={value.title}
+									error={fieldErrorFn("title")}
+									onChangeFn={(title) => {
+										touchFieldFn("title");
+										setValueFn({
+											...value,
+											title,
+										});
+									}}
+								/>
+								<div className="grid grid-cols-2 gap-4">
+									<StudioNumberControl
+										label="Width"
+										value={value.width}
+										min={1}
+										max={SizeSchema.shape.width.maxValue ?? undefined}
+										error={fieldErrorFn("width")}
+										onChangeFn={(width) => {
+											touchFieldFn("width");
+											setValueFn({
+												...value,
+												width,
+											});
+										}}
+									/>
+									<StudioNumberControl
+										label="Height"
+										value={value.height}
+										min={1}
+										max={SizeSchema.shape.height.maxValue ?? undefined}
+										error={fieldErrorFn("height")}
+										onChangeFn={(height) => {
+											touchFieldFn("height");
+											setValueFn({
+												...value,
+												height,
+											});
+										}}
+									/>
+								</div>
+							</StudioFormCard>
+						))
+						.with("atmosphere", () => (
+							<StudioFormCard>
+								<SpaceAtmosphereSection
+									atmosphereUid={value.atmosphereUid}
+									error={fieldErrorFn("atmosphereUid")}
+									onChangeFn={(atmosphereUid) => {
+										touchFieldFn("atmosphereUid");
+										setValueFn({
+											...value,
+											atmosphereUid,
+										});
+									}}
+								/>
+							</StudioFormCard>
+						))
+						.with("board", () => (
+							<>
+								{fieldErrorFn("mask") === undefined ? null : (
+									<p className="text-danger">{fieldErrorFn("mask")}</p>
+								)}
+								{fieldErrorFn("board") === undefined ? null : (
+									<p className="text-danger">{fieldErrorFn("board")}</p>
+								)}
+								{dimensions === undefined ? null : (
+									<BoardGrid
+										mode="edit"
+										cells={value.board}
+										mask={value.mask}
+										sourceRevision={project.revision}
+										invalidCells={issues.flatMap((issue) =>
+											issue.path[0] === "board" &&
+											typeof issue.path[1] === "number" &&
+											value.board[issue.path[1]] !== undefined
+												? [
+														value.board[issue.path[1]]!,
+													]
+												: [],
+										)}
+										onMaskPaintFn={(positions, enabled) => {
+											touchFieldFn("mask");
+											touchFieldFn("board");
+											setValueFn((current) => ({
+												...current,
+												mask: paintSpaceMaskFn({
+													mask: current.mask,
+													positions,
+													enabled,
+												}),
+											}));
+										}}
+										width={dimensions.width}
+										height={dimensions.height}
+										onCellsChangeFn={(change) => {
+											touchFieldFn("board");
+											setValueFn((current) => ({
+												...current,
+												board: [
+													...(typeof change === "function"
+														? change(current.board)
+														: change),
+												],
+											}));
+										}}
+									/>
+								)}
+							</>
+						))
+						.exhaustive()}
+				</div>
+			</div>
+		</StudioFormSectionPage>
+	);
+};

@@ -1,3 +1,4 @@
+import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { describe, expect, it } from "vitest";
 
 import { createJobTestConfig } from "~test/production-job/support/jobTestConfig";
@@ -14,7 +15,9 @@ const owner: RuntimeItemSchema.Type = {
 	item: config.items.forge!,
 	location: {
 		scope: "board",
-		space: 0,
+		space: readSpaceInstanceIdFn({
+			spaceUid: "home",
+		}),
 		position: {
 			x: 0,
 			y: 0,
@@ -35,8 +38,14 @@ const runtimeFn = (overrides: Partial<RuntimeSchema.Type>): RuntimeSchema.Type =
 		everEnabled: false,
 		speedUpGameplay: false,
 	},
-	currentSpace: 0,
-	templateUidBySpace: {},
+	currentSpace: readSpaceInstanceIdFn({
+		spaceUid: "home",
+	}),
+	spaceUidByInstance: {
+		[readSpaceInstanceIdFn({
+			spaceUid: "home",
+		})]: "home",
+	},
 	defaultLineByOwnerItemId: {},
 	items: [
 		owner,
@@ -317,7 +326,9 @@ describe("job checker snapshot indexes", () => {
 				},
 				location: {
 					scope: "board" as const,
-					space: 0,
+					space: readSpaceInstanceIdFn({
+						spaceUid: "home",
+					}),
 					position: {
 						x: index % 15,
 						y: Math.floor(index / 15),

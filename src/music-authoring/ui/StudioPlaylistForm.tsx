@@ -166,7 +166,7 @@ export const StudioPlaylistForm = createClientOnlyFn(
 						controller={audio}
 						resources={resources}
 						importEnabled={false}
-						emptyDescription="Import songs in Music, then return here to select them."
+						emptyDescription="Import songs in Tracks, then return here to select them."
 						backTo="./playlists"
 						extraError={controller.error}
 						notice={controller.missing ? <StudioDraftUnavailableNotice /> : undefined}
@@ -176,7 +176,7 @@ export const StudioPlaylistForm = createClientOnlyFn(
 								content={
 									<Markdown>
 										{
-											"Give a group of songs a name and save it as a playlist.\n\n- Import songs in **Music**. Playlists select from the existing library.\n- Create a playlist to open **Detail** and enter its name. Return to **Detail** whenever you want to rename it.\n- Use **All**, **Playlist**, or **Unused** and click song rows to add or remove them.\n- **Play** previews a song without changing its selection.\n- **Save** keeps your playlist changes. **Discard** returns to the saved version.\n- Each song can belong to more than one playlist.\n- Open **Delete** to remove a saved playlist. Its songs stay in the Music library.\n- **Music** selects the initial global playlist. **Playlist** outcomes switch the game's background playlist with a smooth crossfade.\n"
+											"Give a group of songs a name and save it as a playlist.\n\n- Import songs in **Tracks**. Playlists select from the existing library.\n- Create a playlist to open **Detail** and enter its name. Return to **Detail** whenever you want to rename it.\n- Use **All**, **Playlist**, or **Unused** and click song rows to add or remove them.\n- **Play** previews a song without changing its selection.\n- **Save** keeps your playlist changes. **Discard** returns to the saved version.\n- Each song can belong to more than one playlist.\n- Open **Delete** to remove a saved playlist. Its songs stay in the track library.\n- **Tracks** selects the initial global playlist. **Playlist** outcomes switch the game's background playlist with a smooth crossfade.\n"
 										}
 									</Markdown>
 								}
@@ -318,7 +318,7 @@ export const StudioPlaylistForm = createClientOnlyFn(
 											description={
 												blockers.length > 0
 													? `${blockers.length} ${blockers.length === 1 ? "use must be removed first." : "uses must be removed first."}`
-													: "The playlist will be removed. Its songs stay in your Music library."
+													: "The playlist will be removed. Its songs stay in your track library."
 											}
 											action={
 												blockers.length > 0 ? undefined : (

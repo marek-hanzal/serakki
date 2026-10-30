@@ -12,7 +12,12 @@ import { PointerDragThreshold } from "~/ui/constant/PointerDragThreshold";
 import type { BoardGridCell } from "~/board-authoring/type/BoardGridCell";
 import type { BoardGridPosition } from "~/board-authoring/type/BoardGridPosition";
 
+import type { SpaceMaskSchema } from "~/space/schema/SpaceMaskSchema";
+
 interface BoardGridSnapshot {
+	readonly mask?: SpaceMaskSchema.Type;
+	readonly sourceRevision?: number;
+	readonly enabled?: boolean;
 	readonly cells: ReadonlyArray<BoardGridCell>;
 	readonly width: number;
 	readonly height: number;
@@ -42,15 +47,17 @@ export namespace useBoardGridDrag {
 			event: ReactPointerEvent<HTMLButtonElement>,
 			source: BoardGridCell,
 		) => void;
-		readonly suppressClickRef: RefObject<boolean>;
 	}
 }
 
 const positionKeyFn = ({ x, y }: BoardGridPosition) => `${x}:${y}`;
 
-/** Owns modifier-pointer drag admission, global continuation, preview, and completion. */
+/** Owns primary-pointer movement, global continuation, preview, and completion. */
 export const useBoardGridDrag = ({
 	cells,
+	mask,
+	sourceRevision,
+	enabled = true,
 	gridRef,
 	height,
 	onMoveFn,
@@ -61,26 +68,32 @@ export const useBoardGridDrag = ({
 }): useBoardGridDrag.Output => {
 	const dragRef = useRef<BoardGridDrag | undefined>(undefined);
 	const moveFn = useEffectEvent(onMoveFn);
-	const suppressClickRef = useRef(false);
 	const [dragVisual, setDragVisualFn] = useState<BoardGridDragVisual>();
 	const isCurrentSnapshotFn = useEffectEvent(
 		(snapshot: BoardGridSnapshot) =>
-			snapshot.cells === cells && snapshot.width === width && snapshot.height === height,
+			snapshot.cells === cells &&
+			snapshot.width === width &&
+			snapshot.height === height &&
+			snapshot.mask === mask &&
+			snapshot.sourceRevision === sourceRevision &&
+			enabled,
 	);
 	useLayoutEffect(() => {
 		const drag = dragRef.current;
 		if (drag === undefined || isCurrentSnapshotFn(drag)) return;
-		// Retain pointer ownership until release so a retired drag still suppresses its click.
+		// A source replacement retires movement while the original pointer still owns release.
 		drag.phase = "cancelled";
 		setDragVisualFn(undefined);
 	}, [
 		cells,
 		width,
 		height,
+		mask,
+		sourceRevision,
+		enabled,
 	]);
 
 	useEffect(() => {
-		let clickTimeout: number | undefined;
 		const readTargetFn = (target: EventTarget | null) => {
 			if (!(target instanceof Element)) return undefined;
 			const cell = target.closest<HTMLElement>("[data-board-grid-cell]");
@@ -98,17 +111,13 @@ export const useBoardGridDrag = ({
 			dragRef.current = undefined;
 			setDragVisualFn(undefined);
 		};
-		const suppressNextClickFn = () => {
-			suppressClickRef.current = true;
-			if (clickTimeout !== undefined) window.clearTimeout(clickTimeout);
-			clickTimeout = window.setTimeout(() => {
-				clickTimeout = undefined;
-				suppressClickRef.current = false;
-			}, 0);
-		};
 		const onPointerMoveFn = (event: PointerEvent) => {
 			const drag = dragRef.current;
 			if (drag === undefined || event.pointerId !== drag.pointerId) return;
+			if ((event.buttons & 1) === 0) {
+				resetFn();
+				return;
+			}
 			if (drag.phase === "cancelled" || !isCurrentSnapshotFn(drag)) return;
 			event.preventDefault();
 			if (
@@ -137,7 +146,6 @@ export const useBoardGridDrag = ({
 				if (commit) target = readTargetFn(event.target);
 			}
 			// Completion retires the gesture before an accepted callback may reenter or throw.
-			suppressNextClickFn();
 			resetFn();
 			if (target === undefined || (target.x === drag.source.x && target.y === drag.source.y))
 				return;
@@ -148,7 +156,7 @@ export const useBoardGridDrag = ({
 		const onBlurFn = () => {
 			const drag = dragRef.current;
 			if (drag === undefined) return;
-			// Keep the cancelled pointer until release so its click cannot open a picker.
+			// A blurred press cannot regain movement through an old pointer sample.
 			drag.phase = "cancelled";
 			setDragVisualFn(undefined);
 		};
@@ -161,9 +169,7 @@ export const useBoardGridDrag = ({
 			window.removeEventListener("pointerup", onPointerUpFn);
 			window.removeEventListener("pointercancel", onPointerCancelFn);
 			window.removeEventListener("blur", onBlurFn);
-			if (clickTimeout !== undefined) window.clearTimeout(clickTimeout);
 			dragRef.current = undefined;
-			suppressClickRef.current = false;
 		};
 	}, [
 		gridRef,
@@ -171,10 +177,12 @@ export const useBoardGridDrag = ({
 
 	const startDragFn = useCallback(
 		(event: ReactPointerEvent<HTMLButtonElement>, source: BoardGridCell) => {
-			if (event.button !== 0 || (!event.altKey && !event.metaKey)) return;
+			if (event.button !== 0 || !enabled) return;
 			event.preventDefault();
 			dragRef.current = {
 				phase: "pressed",
+				mask,
+				sourceRevision,
 				cells,
 				width,
 				height,
@@ -189,12 +197,14 @@ export const useBoardGridDrag = ({
 			cells,
 			height,
 			width,
+			mask,
+			sourceRevision,
+			enabled,
 		],
 	);
 
 	return {
 		dragVisual,
 		startDragFn,
-		suppressClickRef,
 	};
 };

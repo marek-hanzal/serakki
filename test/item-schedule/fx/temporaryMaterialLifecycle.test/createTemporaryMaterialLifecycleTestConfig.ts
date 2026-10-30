@@ -73,8 +73,10 @@ export const createTemporaryMaterialLifecycleTestConfig = (runtimeMs = 1_000) =>
 		},
 		start: {
 			time: 720,
-			currentSpace: 0,
-			spaces: [],
+			currentSpaceUid: "home",
+			initialSpaceUids: [
+				"home",
+			],
 		},
 		items: {
 			owner: {
@@ -151,4 +153,22 @@ export const createTemporaryMaterialLifecycleTestConfig = (runtimeMs = 1_000) =>
 				...baseItem("blocker"),
 			},
 		},
+		spaces: [
+			{
+				uid: "initial",
+				title: "initial",
+				width: 3,
+				height: 1,
+				atmosphereUid: "atmosphere:default",
+				board: [],
+			},
+			{
+				uid: "home",
+				title: "home",
+				width: 3,
+				height: 1,
+				atmosphereUid: "atmosphere:default",
+				board: [],
+			},
+		],
 	});

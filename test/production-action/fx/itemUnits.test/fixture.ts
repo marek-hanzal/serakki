@@ -1,3 +1,4 @@
+import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { createTestMaterial } from "~test/artwork-material/support/createTestMaterial";
 import { Effect, type Layer, Result } from "effect";
 import { describe, expect, it } from "vitest";
@@ -168,8 +169,10 @@ export const unitsConfig = GameConfigSchema.parse({
 	},
 	start: {
 		time: 720,
-		currentSpace: 0,
-		spaces: [],
+		currentSpaceUid: "home",
+		initialSpaceUids: [
+			"home",
+		],
 	},
 	items: {
 		"producer:shrine": {
@@ -495,6 +498,32 @@ export const unitsConfig = GameConfigSchema.parse({
 			}),
 		},
 	},
+	spaces: [
+		{
+			uid: "home",
+			title: "home",
+			width: 4,
+			height: 2,
+			atmosphereUid: "atmosphere:default",
+			board: [],
+		},
+		{
+			uid: "remote",
+			title: "remote",
+			width: 4,
+			height: 2,
+			atmosphereUid: "atmosphere:default",
+			board: [],
+		},
+		{
+			uid: "room-2",
+			title: "room-2",
+			width: 4,
+			height: 2,
+			atmosphereUid: "atmosphere:default",
+			board: [],
+		},
+	],
 });
 
 export const run = <A, E>(
@@ -510,7 +539,9 @@ export const run = <A, E>(
 
 export const board = (x: number, y = 0) => ({
 	scope: "board" as const,
-	space: 0,
+	space: readSpaceInstanceIdFn({
+		spaceUid: "home",
+	}),
 	position: {
 		x,
 		y,

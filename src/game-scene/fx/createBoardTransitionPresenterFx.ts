@@ -110,7 +110,7 @@ export const createBoardTransitionPresenterFx = Effect.fn("createBoardTransition
 					latest = transition;
 					pendingReset ||= transition.events.some(
 						(event) =>
-							event.type === "board:template-applied" &&
+							event.type === "space:reset" &&
 							event.space === visible.runtime.currentSpace,
 					);
 					if (active === null) processFn("present");

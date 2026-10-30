@@ -1,3 +1,6 @@
+import { startFx } from "~/game-start/fx/startFx";
+import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
+import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { createTestMaterial } from "~test/artwork-material/support/createTestMaterial";
 import { Effect } from "effect";
 import { spawnItemFx } from "~test/support/spawnItemFx";
@@ -11,7 +14,9 @@ import type { SpaceDestinationSchema } from "~/space/schema/SpaceDestinationSche
 
 export const origin = {
 	scope: "board" as const,
-	space: 0,
+	space: readSpaceInstanceIdFn({
+		spaceUid: "home",
+	}),
 	position: {
 		x: 0,
 		y: 0,
@@ -89,8 +94,10 @@ export const configFn = (outcome: OutcomeTableSchema.Type, width = 3) =>
 		},
 		start: {
 			time: 720,
-			currentSpace: 0,
-			spaces: [],
+			currentSpaceUid: "home",
+			initialSpaceUids: [
+				"home",
+			],
 		},
 		music: {
 			playlist: [],
@@ -125,6 +132,72 @@ export const configFn = (outcome: OutcomeTableSchema.Type, width = 3) =>
 			},
 			reward: definitionFn("reward"),
 		},
+		spaces: [
+			{
+				uid: "home",
+				title: "home",
+				width: width,
+				height: 1,
+				atmosphereUid: "atmosphere:default",
+				board: [],
+			},
+			{
+				uid: "cleared",
+				title: "cleared",
+				width: width,
+				height: 1,
+				atmosphereUid: "atmosphere:default",
+				board: [],
+			},
+			{
+				uid: "remote",
+				title: "remote",
+				width: width,
+				height: 1,
+				atmosphereUid: "atmosphere:default",
+				board: [],
+			},
+			{
+				uid: "room-2",
+				title: "room-2",
+				width: width,
+				height: 1,
+				atmosphereUid: "atmosphere:default",
+				board: [],
+			},
+			{
+				uid: "initial",
+				title: "initial",
+				width: width,
+				height: 1,
+				atmosphereUid: "atmosphere:default",
+				board: [],
+			},
+			{
+				uid: "room-7",
+				title: "room-7",
+				width: width,
+				height: 1,
+				atmosphereUid: "atmosphere:default",
+				board: [],
+			},
+			{
+				uid: "room-4",
+				title: "room-4",
+				width: width,
+				height: 1,
+				atmosphereUid: "atmosphere:default",
+				board: [],
+			},
+			{
+				uid: "room-9",
+				title: "room-9",
+				width: width,
+				height: 1,
+				atmosphereUid: "atmosphere:default",
+				board: [],
+			},
+		],
 	});
 export const spawnOwnerFx = () =>
 	spawnItemFx({
@@ -134,20 +207,24 @@ export const spawnOwnerFx = () =>
 	});
 
 export const settleFx = (outcome: OutcomeTableSchema.Type) =>
-	modifyRuntimeFx((runtime) =>
-		Effect.gen(function* () {
-			const resolved = yield* resolveOutcomeTableFx({
-				ownerItemId: "test-outcome-owner",
-				origin,
-				outcome,
-			});
-			const [placement, next] = yield* applyOutcomeTableFx({
-				outcome: resolved,
-				runtime,
-			});
-			return [
-				placement,
-				next,
-			] as const;
-		}),
-	);
+	Effect.gen(function* () {
+		const current = yield* readRuntimeFx();
+		if (!Object.hasOwn(current.spaceUidByInstance, current.currentSpace)) yield* startFx();
+		return yield* modifyRuntimeFx((runtime) =>
+			Effect.gen(function* () {
+				const resolved = yield* resolveOutcomeTableFx({
+					ownerItemId: "test-outcome-owner",
+					origin,
+					outcome,
+				});
+				const [placement, next] = yield* applyOutcomeTableFx({
+					outcome: resolved,
+					runtime,
+				});
+				return [
+					placement,
+					next,
+				] as const;
+			}),
+		);
+	});

@@ -55,25 +55,25 @@ const DeleteBlockerLink = ({
 		);
 	}
 
-	const template =
-		blocker.path[0] === "templates" && typeof blocker.path[1] === "number"
-			? project.config.templates?.[blocker.path[1]]
+	const space =
+		blocker.path[0] === "spaces" && typeof blocker.path[1] === "number"
+			? project.config.spaces?.[blocker.path[1]]
 			: undefined;
-	if (template !== undefined)
+	if (space !== undefined)
 		return (
 			<ButtonLink
-				data-action={`open template ${template.uid}`}
+				data-action={`open space ${space.uid}`}
 				from={studioEntry}
-				to="./templates/$templateUid/detail/$sectionId"
+				to="./spaces/$spaceUid/detail/$sectionId"
 				params={{
 					projectId: project.projectId,
-					templateUid: template.uid,
+					spaceUid: space.uid,
 					sectionId: "general",
 				}}
 				className="ak-list-row ak-list-row-interactive flex justify-between gap-4 p-4 text-left"
 			>
 				<span>
-					<span className="block font-semibold">{template.title}</span>
+					<span className="block font-semibold">{space.title}</span>
 					<span className="text-sm text-muted">{blocker.message}</span>
 				</span>
 				<ArrowRight className="size-4" />

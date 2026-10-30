@@ -1,3 +1,4 @@
+import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Effect, Exit } from "effect";
 import { expect, it } from "vitest";
 
@@ -53,7 +54,9 @@ it("cancels exact active work without refunding consumed material or cancelling 
 			const transition = yield* (yield* CommittedTransitionsFx).read;
 			expect(transition.events).toContainEqual({
 				type: "job:aborted",
-				space: 0,
+				space: readSpaceInstanceIdFn({
+					spaceUid: "home",
+				}),
 				itemUid: owner.item.uid,
 				jobId: job.id,
 				ownerItemId: owner.id,
@@ -96,6 +99,11 @@ it("ignores stale or foreign job identities instead of cancelling another active
 it("preserves active work and its materials when a reservation cannot be returned", () => {
 	const config = GameConfigSchema.parse({
 		...clearItemJobQueueConfig,
+		spaces: clearItemJobQueueConfig.spaces.map((space) => ({
+			...space,
+			width: 1,
+			height: 1,
+		})),
 		meta: {
 			...clearItemJobQueueConfig.meta,
 			board: {

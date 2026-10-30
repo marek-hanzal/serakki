@@ -1,3 +1,4 @@
+import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { inputRuntimeTestConfig } from "~test/production-input/support/inputRuntimeTestConfig";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
@@ -6,6 +7,11 @@ import type { JobSchema } from "~/production-job/schema/JobSchema";
 const workshop = inputRuntimeTestConfig.items.workshop!;
 export const config = GameConfigSchema.parse({
 	...inputRuntimeTestConfig,
+	spaces: inputRuntimeTestConfig.spaces.map((space) => ({
+		...space,
+		width: 15,
+		height: 10,
+	})),
 	meta: {
 		...inputRuntimeTestConfig.meta,
 		board: {
@@ -43,8 +49,14 @@ export const runtimeFn = (count: number): RuntimeSchema.Type => ({
 		speedUpGameplay: false,
 	},
 	time: 720,
-	currentSpace: 0,
-	templateUidBySpace: {},
+	currentSpace: readSpaceInstanceIdFn({
+		spaceUid: "home",
+	}),
+	spaceUidByInstance: {
+		[readSpaceInstanceIdFn({
+			spaceUid: "home",
+		})]: "home",
+	},
 	defaultLineByOwnerItemId: {},
 	jobQueue: [],
 	items: Array.from(
@@ -57,7 +69,9 @@ export const runtimeFn = (count: number): RuntimeSchema.Type => ({
 			item: config.items.workshop!,
 			location: {
 				scope: "board",
-				space: Math.floor(index / 150),
+				space: readSpaceInstanceIdFn({
+					spaceUid: "home",
+				}),
 				position: {
 					x: index % 15,
 					y: Math.floor((index % 150) / 15),

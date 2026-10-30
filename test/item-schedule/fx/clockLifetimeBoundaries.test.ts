@@ -1,3 +1,4 @@
+import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { enqueueLineFx } from "~/production-job/fx/enqueueLineFx";
 import { startLineFx } from "~test/production-job/support/startLineTestFx";
 import { Effect } from "effect";
@@ -14,7 +15,9 @@ import { createTemporaryMaterialLifecycleTestConfig } from "./temporaryMaterialL
 
 const board = (x: number) => ({
 	scope: "board" as const,
-	space: 0,
+	space: readSpaceInstanceIdFn({
+		spaceUid: "initial",
+	}),
 	position: {
 		x,
 		y: 0,
@@ -229,7 +232,9 @@ describe("Clock lifetime boundaries", () => {
 		expect(result.items.find((item) => item.item.uid === "residue")).toMatchObject({
 			location: {
 				scope: "board",
-				space: 0,
+				space: readSpaceInstanceIdFn({
+					spaceUid: "initial",
+				}),
 			},
 		});
 	});

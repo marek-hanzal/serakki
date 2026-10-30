@@ -1,3 +1,4 @@
+import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Effect } from "effect";
 import { describe, expect, it } from "vitest";
 
@@ -70,7 +71,9 @@ describe("Default line visibility", () => {
 					itemUid: "forge",
 					location: {
 						scope: "board",
-						space: 0,
+						space: readSpaceInstanceIdFn({
+							spaceUid: "home",
+						}),
 						position: {
 							x: 0,
 							y: 0,
@@ -94,7 +97,9 @@ describe("Default line visibility", () => {
 					itemUid: "water",
 					location: {
 						scope: "board",
-						space: 0,
+						space: readSpaceInstanceIdFn({
+							spaceUid: "home",
+						}),
 						position: {
 							x: 1,
 							y: 0,

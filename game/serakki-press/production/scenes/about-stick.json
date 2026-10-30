@@ -1,6 +1,4 @@
 {
-	"template": "press-about-01-stick",
-	"space": 0,
 	"durationMs": 5500,
 	"camera": [
 		{
@@ -78,5 +76,6 @@
 			"atMs": 1200,
 			"down": false
 		}
-	]
+	],
+	"spaceUid": "press-about-01-stick"
 }

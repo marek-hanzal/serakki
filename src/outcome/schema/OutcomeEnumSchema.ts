@@ -5,7 +5,7 @@ export const OutcomeEnumSchema = z
 		Item: "item",
 		Move: "move",
 		Space: "space",
-		Template: "template",
+		SpaceReset: "space-reset",
 		Playlist: "playlist",
 	})
 	.meta({

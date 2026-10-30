@@ -1,3 +1,4 @@
+import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import type { StateSchema } from "~/game-persistence/schema/StateSchema";
 import type { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import type { InventoryIssueSchema } from "~/space/schema/InventoryIssueSchema";
@@ -6,7 +7,7 @@ import { inventoryTestConfigFn, inventoryStateFn } from "~test/space/support/inv
 export const referenceNames = [
 	"currentSpace",
 	"previousSpace",
-	"templateUidBySpace",
+	"spaceUidByInstance",
 	"board",
 	"outbound-origin",
 	"returning-origin",
@@ -14,7 +15,7 @@ export const referenceNames = [
 	"terminal-origin",
 ] as const;
 
-const originFn = (space: number, x: number) => ({
+const originFn = (space: string, x: number) => ({
 	scope: "board" as const,
 	space,
 	position: {
@@ -23,7 +24,7 @@ const originFn = (space: number, x: number) => ({
 	},
 });
 
-const departOwnerFn = (state: StateSchema.Type, config: GameConfigSchema.Type, space: number) => {
+const departOwnerFn = (state: StateSchema.Type, config: GameConfigSchema.Type, space: string) => {
 	config.items.warehouse!.units = {
 		amount: 1,
 	};
@@ -44,7 +45,7 @@ const departOwnerFn = (state: StateSchema.Type, config: GameConfigSchema.Type, s
 	];
 };
 
-export const referenceStateFn = (reference: (typeof referenceNames)[number], space: number) => {
+export const referenceStateFn = (reference: (typeof referenceNames)[number], space: string) => {
 	const config = inventoryTestConfigFn();
 	const state = inventoryStateFn();
 	let path: InventoryIssueSchema.Type["path"];
@@ -63,12 +64,13 @@ export const referenceStateFn = (reference: (typeof referenceNames)[number], spa
 				"previousSpace",
 			];
 			break;
-		case "templateUidBySpace":
-			state.templateUidBySpace = {
+		case "spaceUidByInstance":
+			state.spaceUidByInstance = {
+				...state.spaceUidByInstance,
 				[space]: "room",
 			};
 			path = [
-				"templateUidBySpace",
+				"spaceUidByInstance",
 				String(space),
 			];
 			break;
@@ -129,8 +131,22 @@ export const referenceStateFn = (reference: (typeof referenceNames)[number], spa
 				phase: "returning",
 				generation: 0,
 				remainingDurationMs: 100,
-				origin: originFn(reference === "returning-origin" ? space : 0, 2),
-				returnFrom: originFn(reference === "returnFrom" ? space : 0, 3),
+				origin: originFn(
+					reference === "returning-origin"
+						? space
+						: readSpaceInstanceIdFn({
+								spaceUid: "home",
+							}),
+					2,
+				),
+				returnFrom: originFn(
+					reference === "returnFrom"
+						? space
+						: readSpaceInstanceIdFn({
+								spaceUid: "home",
+							}),
+					3,
+				),
 			};
 			path = [
 				"items",
@@ -161,14 +177,12 @@ export const referenceStateFn = (reference: (typeof referenceNames)[number], spa
 	};
 };
 
-export const reservedStateFn = (space: number) => {
+export const reservedStateFn = (space: string) => {
 	const config = inventoryTestConfigFn();
 	const state = inventoryStateFn();
 	state.currentSpace = space;
 	state.previousSpace = space;
-	state.templateUidBySpace = {
-		[space]: "room",
-	};
+
 	departOwnerFn(state, config, space);
 	state.items[1]!.location = originFn(space, 1);
 	state.items[2]!.location = {

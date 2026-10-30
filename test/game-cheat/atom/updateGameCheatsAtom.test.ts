@@ -1,3 +1,4 @@
+import { startFx } from "~/game-start/fx/startFx";
 import { scheduleTask } from "@effect/atom-react";
 import { Cause, Effect } from "effect";
 import * as AtomRegistry from "effect/reactivity/AtomRegistry";
@@ -18,6 +19,7 @@ const createProbeFn = async () => {
 		config,
 		tickIntervalMs: 60_000,
 	});
+	await session.runFn(startFx());
 	const game = {
 		...session,
 		config,

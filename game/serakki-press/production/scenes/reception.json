@@ -1,6 +1,4 @@
 {
-	"template": "press-underworld-reception",
-	"space": 0,
 	"durationMs": 4900,
 	"camera": [
 		{
@@ -34,5 +32,6 @@
 			"y": 3.8
 		}
 	],
-	"buttons": []
+	"buttons": [],
+	"spaceUid": "press-underworld-reception"
 }

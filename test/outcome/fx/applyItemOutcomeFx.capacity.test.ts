@@ -1,3 +1,4 @@
+import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Effect, Random } from "effect";
 import { describe, expect, it } from "vitest";
 
@@ -178,7 +179,9 @@ describe("random Item outcome capacity", () => {
 		expect(transition.events.filter(({ type }) => type === "item:discarded")).toEqual([
 			{
 				type: "item:discarded",
-				space: 0,
+				space: readSpaceInstanceIdFn({
+					spaceUid: "home",
+				}),
 				ownerItemId: "owner-live",
 				itemUid: "reward",
 				quantity: hugeQuantity - 3,

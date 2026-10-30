@@ -13,11 +13,11 @@ export const createDemoBoardFx = Effect.fn("createDemoBoardFx")(
 		readonly onFailureFn: () => void;
 	}) =>
 		Effect.gen(function* () {
-			const templateUid = websitePlayground.boards[demo];
-			if (templateUid === undefined)
-				return yield* Effect.fail(new Error(`Missing named Template ${demo}.`));
+			const spaceUid = websitePlayground.boards[demo];
+			if (spaceUid === undefined)
+				return yield* Effect.fail(new Error(`Missing named Space ${demo}.`));
 			return yield* createDemoGameFx({
-				templateUid,
+				spaceUid,
 				onFailureFn,
 				simpleMode: demo === "gameplay",
 			});

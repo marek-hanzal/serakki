@@ -38,8 +38,8 @@ const expandOutcomeFactsFn = (facts: readonly EngineFact[]): EngineFact[] =>
 				}),
 	);
 
-const projectTemplateEventsFn = (
-	effect: EngineFact.AppliedOutcome.Template,
+const projectSpaceResetEventsFn = (
+	effect: EngineFact.AppliedOutcome.SpaceReset,
 ): GameEventSchema.Type[] => [
 	...effect.removed.map(
 		(snapshot): GameEventSchema.Type => ({
@@ -48,9 +48,9 @@ const projectTemplateEventsFn = (
 		}),
 	),
 	{
-		type: GameEventEnumSchema.enum.BoardTemplateApplied,
+		type: GameEventEnumSchema.enum.SpaceReset,
 		space: effect.space,
-		templateUid: effect.templateUid,
+		spaceUid: effect.spaceUid,
 	},
 ];
 
@@ -80,8 +80,8 @@ export const projectCommittedEngineFactsFn = ({
 				(fact) => {
 					for (const effect of fact.effects) {
 						if (effect.type === "move") continue;
-						if (effect.type === "template") {
-							candidates.push(...projectTemplateEventsFn(effect));
+						if (effect.type === "space-reset") {
+							candidates.push(...projectSpaceResetEventsFn(effect));
 							continue;
 						}
 						for (const spawned of effect.placement.spawn) {
@@ -98,10 +98,10 @@ export const projectCommittedEngineFactsFn = ({
 			)
 			.with(
 				{
-					type: "template:applied",
+					type: "space:rebuilt",
 				},
 				(fact) => {
-					candidates.push(...projectTemplateEventsFn(fact.effect));
+					candidates.push(...projectSpaceResetEventsFn(fact.effect));
 				},
 			)
 			.with(

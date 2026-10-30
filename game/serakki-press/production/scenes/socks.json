@@ -1,6 +1,4 @@
 {
-	"template": "press-underworld-socks",
-	"space": 0,
 	"durationMs": 4800,
 	"camera": [
 		{
@@ -34,5 +32,6 @@
 			"y": 3.8
 		}
 	],
-	"buttons": []
+	"buttons": [],
+	"spaceUid": "press-underworld-socks"
 }

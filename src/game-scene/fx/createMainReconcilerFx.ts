@@ -962,7 +962,7 @@ export const createMainReconcilerFx = Effect.fn("createMainReconcilerFx")(functi
 		const runtime = game.getTransitionSnapshotFn().runtime;
 		if (
 			runtime.currentSpace !== query.space ||
-			runtime.templateUidBySpace[query.space] !== query.templateUid
+			runtime.spaceUidByInstance[query.space] !== query.spaceUid
 		)
 			return null;
 		let selected:

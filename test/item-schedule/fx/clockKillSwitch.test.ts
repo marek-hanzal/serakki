@@ -1,3 +1,4 @@
+import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Effect, Result } from "effect";
 import { describe, expect, it } from "vitest";
 import { advanceRuntimeStepFx } from "~/game-tick/fx/advanceRuntimeStepFx";
@@ -74,7 +75,9 @@ const fillBoardFx = Effect.fn("fillKillTestBoardFx")(function* () {
 
 			location: {
 				scope: "board",
-				space: 0,
+				space: readSpaceInstanceIdFn({
+					spaceUid: "initial",
+				}),
 				position: {
 					x: n % 6,
 					y: Math.floor(n / 6),
@@ -366,7 +369,9 @@ describe("Clock kill switch", () => {
 								item: owner,
 								origin: {
 									scope: "board",
-									space: 0,
+									space: readSpaceInstanceIdFn({
+										spaceUid: "initial",
+									}),
 									position: {
 										x: 0,
 										y: 0,

@@ -1,3 +1,4 @@
+import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { createTestMaterial } from "~test/artwork-material/support/createTestMaterial";
 import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
 import { Effect } from "effect";
@@ -20,7 +21,9 @@ import {
 
 export const boardFn = (x: number): BoardLocationSchema.Type => ({
 	scope: "board",
-	space: 0,
+	space: readSpaceInstanceIdFn({
+		spaceUid: "initial",
+	}),
 	position: {
 		x,
 		y: 0,
@@ -57,7 +60,7 @@ export const config = GameConfigSchema.parse({
 			height: 1,
 		},
 	},
-	templates: [
+	spaces: [
 		{
 			atmosphereUid: "atmosphere:default",
 			uid: "start",
@@ -66,15 +69,20 @@ export const config = GameConfigSchema.parse({
 			height: 1,
 			board: [],
 		},
+		{
+			uid: "initial",
+			title: "initial",
+			width: 4,
+			height: 1,
+			atmosphereUid: "atmosphere:default",
+			board: [],
+		},
 	],
 	start: {
 		time: 720,
-		currentSpace: 0,
-		spaces: [
-			{
-				space: 0,
-				templateUid: "start",
-			},
+		currentSpaceUid: "initial",
+		initialSpaceUids: [
+			"initial",
 		],
 	},
 	items: {
@@ -162,8 +170,14 @@ export const state = StateSchema.parse({
 		speedUpGameplay: false,
 	},
 	time: 720,
-	currentSpace: 0,
-	templateUidBySpace: {},
+	currentSpace: readSpaceInstanceIdFn({
+		spaceUid: "initial",
+	}),
+	spaceUidByInstance: {
+		[readSpaceInstanceIdFn({
+			spaceUid: "initial",
+		})]: "initial",
+	},
 	jobs: [],
 	jobQueue: [],
 	items: [

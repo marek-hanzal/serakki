@@ -1,3 +1,4 @@
+import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Effect } from "effect";
 
 import { GameEventEnumSchema } from "~/game-event/schema/GameEventEnumSchema";
@@ -21,7 +22,9 @@ export const emitCompletedEventFx = (jobId: string) =>
 			[
 				{
 					type: GameEventEnumSchema.enum.JobCompleted,
-					space: 0,
+					space: readSpaceInstanceIdFn({
+						spaceUid: "home",
+					}),
 					itemUid: "owner",
 					jobId,
 					ownerItemId: "owner:listener",

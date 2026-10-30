@@ -1,10 +1,18 @@
+import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import { createLine } from "~test/game-config-validation/support/gameValidationTestSource";
 import { spawnItemFx } from "~test/support/spawnItemFx";
 import { createClockConfig } from "../clockSchedule.test/fixture";
 
-export const spawnFx = (id: string, itemUid: string, x: number, space = 0) =>
+export const spawnFx = (
+	id: string,
+	itemUid: string,
+	x: number,
+	space = readSpaceInstanceIdFn({
+		spaceUid: "home",
+	}),
+) =>
 	spawnItemFx({
 		id,
 		itemUid,

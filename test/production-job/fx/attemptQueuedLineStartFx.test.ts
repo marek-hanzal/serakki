@@ -1,3 +1,4 @@
+import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Effect } from "effect";
 import { describe, expect, it } from "vitest";
 
@@ -20,7 +21,9 @@ const owner = {
 	item: config.items.forge,
 	location: {
 		scope: "board",
-		space: 0,
+		space: readSpaceInstanceIdFn({
+			spaceUid: "home",
+		}),
 		position: {
 			x: 0,
 			y: 0,
@@ -53,8 +56,14 @@ describe("attemptQueuedLineStartFx", () => {
 				speedUpGameplay: false,
 			},
 			time: 720,
-			currentSpace: 0,
-			templateUidBySpace: {},
+			currentSpace: readSpaceInstanceIdFn({
+				spaceUid: "home",
+			}),
+			spaceUidByInstance: {
+				[readSpaceInstanceIdFn({
+					spaceUid: "home",
+				})]: "home",
+			},
 			items: [
 				owner,
 			],
@@ -83,8 +92,14 @@ describe("attemptQueuedLineStartFx", () => {
 				speedUpGameplay: false,
 			},
 			time: 720,
-			currentSpace: 0,
-			templateUidBySpace: {},
+			currentSpace: readSpaceInstanceIdFn({
+				spaceUid: "home",
+			}),
+			spaceUidByInstance: {
+				[readSpaceInstanceIdFn({
+					spaceUid: "home",
+				})]: "home",
+			},
 			items: [],
 			jobs: [],
 			jobQueue: [
@@ -114,8 +129,14 @@ describe("attemptQueuedLineStartFx", () => {
 				speedUpGameplay: false,
 			},
 			time: 720,
-			currentSpace: 0,
-			templateUidBySpace: {},
+			currentSpace: readSpaceInstanceIdFn({
+				spaceUid: "home",
+			}),
+			spaceUidByInstance: {
+				[readSpaceInstanceIdFn({
+					spaceUid: "home",
+				})]: "home",
+			},
 			items: [
 				owner,
 			],

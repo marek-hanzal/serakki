@@ -1,3 +1,4 @@
+import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Effect } from "effect";
 import { modifyRuntimeFx } from "~/game-runtime/fx/modifyRuntimeFx";
 import { applyMoveOutcomeFx } from "~/outcome/fx/applyMoveOutcomeFx";
@@ -6,7 +7,9 @@ import { createMergeTestConfig } from "~test/item-merge/support/createMergeTestC
 
 export const locationFn = (x: number) => ({
 	scope: "board" as const,
-	space: 0,
+	space: readSpaceInstanceIdFn({
+		spaceUid: "home",
+	}),
 	position: {
 		x,
 		y: 0,

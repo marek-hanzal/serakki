@@ -1,3 +1,4 @@
+import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { createTestMaterial } from "~test/artwork-material/support/createTestMaterial";
 import { Effect } from "effect";
 import { GameConfigFx } from "~/game-config/context/GameConfigFx";
@@ -37,8 +38,10 @@ export const queueConfig = prepareGameConfigFn(
 		},
 		start: {
 			time: 720,
-			currentSpace: 0,
-			spaces: [],
+			currentSpaceUid: "home",
+			initialSpaceUids: [
+				"home",
+			],
 		},
 		items: {
 			producer: {
@@ -136,10 +139,35 @@ export const queueConfig = prepareGameConfigFn(
 				},
 			},
 		},
+		spaces: [
+			{
+				uid: "home",
+				title: "home",
+				width: 6,
+				height: 2,
+				atmosphereUid: "atmosphere:default",
+				board: [],
+			},
+			{
+				uid: "remote",
+				title: "remote",
+				width: 6,
+				height: 2,
+				atmosphereUid: "atmosphere:default",
+				board: [],
+			},
+		],
 	}),
 );
 
-export const runtimeItemFn = (id: string, uid = "producer", space = 0, x = 0) =>
+export const runtimeItemFn = (
+	id: string,
+	uid = "producer",
+	space = readSpaceInstanceIdFn({
+		spaceUid: "home",
+	}),
+	x = 0,
+) =>
 	RuntimeItemSchema.parse({
 		id,
 		revision: `revision:${id}`,
@@ -162,13 +190,32 @@ export const queueRuntimeFn = () =>
 			speedUpGameplay: false,
 		},
 		time: 720,
-		currentSpace: 0,
-		templateUidBySpace: {},
+		currentSpace: readSpaceInstanceIdFn({
+			spaceUid: "home",
+		}),
+		spaceUidByInstance: {
+			[readSpaceInstanceIdFn({
+				spaceUid: "home",
+			})]: "home",
+		},
 		defaultLineByOwnerItemId: {},
 		items: [
 			runtimeItemFn("a"),
-			runtimeItemFn("b", "producer", 1),
-			runtimeItemFn("c", "producer", 0, 2),
+			runtimeItemFn(
+				"b",
+				"producer",
+				readSpaceInstanceIdFn({
+					spaceUid: "remote",
+				}),
+			),
+			runtimeItemFn(
+				"c",
+				"producer",
+				readSpaceInstanceIdFn({
+					spaceUid: "home",
+				}),
+				2,
+			),
 		],
 		jobs: [],
 		jobQueue: [],

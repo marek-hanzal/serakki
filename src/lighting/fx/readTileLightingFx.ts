@@ -1,7 +1,8 @@
 import { Effect } from "effect";
 import { GameConfigFx } from "~/game-config/context/GameConfigFx";
 import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
-import { readBoardSizeFn } from "~/game-runtime/fn/readBoardSizeFn";
+import { readBoardGeometryFx } from "~/game-runtime/fx/readBoardGeometryFx";
+import { isSpaceCellFn } from "~/space/fn/isSpaceCellFn";
 import { BoardLocationSchema } from "~/item-location/schema/BoardLocationSchema";
 import { readSpaceAtmosphereFn } from "~/atmosphere/fn/readSpaceAtmosphereFn";
 import { sampleAtmosphereEnvironmentFn } from "~/atmosphere/fn/sampleAtmosphereEnvironmentFn";
@@ -19,12 +20,16 @@ export const readTileLightingFx = Effect.fn("readTileLightingFx")(function* (
 	const config = yield* GameConfigFx;
 	const runtime = yield* readRuntimeFx();
 	const { space, position } = parsed.data;
-	const size = readBoardSizeFn({
-		config,
+	const geometry = yield* readBoardGeometryFx({
 		runtime,
 		space,
 	});
-	if (position.x >= size.width || position.y >= size.height)
+	if (
+		!isSpaceCellFn({
+			geometry,
+			position,
+		})
+	)
 		return yield* Effect.fail(
 			new LightingLocationError({
 				space,
@@ -60,9 +65,9 @@ export const readTileLightingFx = Effect.fn("readTileLightingFx")(function* (
 		}),
 		runtime.time,
 		{
-			x: (position.x + 0.5) / size.width,
-			aspectRatio: size.width / size.height,
-			y: (position.y + 0.5) / size.height,
+			x: (position.x + 0.5) / geometry.width,
+			aspectRatio: geometry.width / geometry.height,
+			y: (position.y + 0.5) / geometry.height,
 		},
 	);
 	const point = readPointLightingFn({

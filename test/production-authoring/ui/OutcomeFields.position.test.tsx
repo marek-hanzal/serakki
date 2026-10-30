@@ -13,7 +13,7 @@ vi.mock("~/item-authoring/ui/useFormValidationIssues", () => ({
 vi.mock("~/authoring-session/ui/useStudioProject", () => ({
 	useStudioProject: () => ({
 		config: {
-			templates: [],
+			spaces: [],
 		},
 	}),
 }));
@@ -36,7 +36,7 @@ it("retains partial origin edits until both coordinates validate and removes the
 		type: "item",
 		itemUid: "ore",
 		placement: "drop",
-		space: 4,
+		spaceUid: "room-4",
 		quantity: {
 			min: 1,
 			max: 1,
@@ -110,8 +110,13 @@ it("retains partial origin edits until both coordinates validate and removes the
 
 		await changeFn("Drop origin X", "0");
 		await changeFn("Drop origin Y", "0");
-		await changeFn("Target space", "");
-		const { space: _space, ...withoutTarget } = initial;
+		await act(async () => readInputFn("Target Space").click());
+		const origin = document.querySelector<HTMLButtonElement>(
+			'[data-action="select action origin"]',
+		);
+		if (origin === null) throw new Error("Missing Action origin choice.");
+		await act(async () => origin.click());
+		const { spaceUid: _space, ...withoutTarget } = initial;
 		expect(current).toEqual(withoutTarget);
 	} finally {
 		await act(async () => root.unmount());

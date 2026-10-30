@@ -1,3 +1,4 @@
+import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { createTestMaterial } from "~test/artwork-material/support/createTestMaterial";
 import { Effect } from "effect";
 import { expect, it } from "vitest";
@@ -39,8 +40,10 @@ const config = GameConfigSchema.parse({
 	},
 	start: {
 		time: 720,
-		currentSpace: 0,
-		spaces: [],
+		currentSpaceUid: "home",
+		initialSpaceUids: [
+			"home",
+		],
 	},
 	items: {
 		source: {
@@ -74,6 +77,16 @@ const config = GameConfigSchema.parse({
 			},
 		},
 	},
+	spaces: [
+		{
+			uid: "home",
+			title: "home",
+			width: 10,
+			height: 10,
+			atmosphereUid: "atmosphere:default",
+			board: [],
+		},
+	],
 });
 
 const placeItemFx = ({
@@ -101,7 +114,9 @@ it("evaluates exists, exact count, and inclusive range over matching identities"
 
 				location: {
 					scope: "board",
-					space: 0,
+					space: readSpaceInstanceIdFn({
+						spaceUid: "home",
+					}),
 					position: {
 						x: 5,
 						y: 5,
@@ -114,7 +129,9 @@ it("evaluates exists, exact count, and inclusive range over matching identities"
 
 				location: {
 					scope: "board",
-					space: 0,
+					space: readSpaceInstanceIdFn({
+						spaceUid: "home",
+					}),
 					position: {
 						x: 6,
 						y: 5,
@@ -127,7 +144,9 @@ it("evaluates exists, exact count, and inclusive range over matching identities"
 
 				location: {
 					scope: "board",
-					space: 0,
+					space: readSpaceInstanceIdFn({
+						spaceUid: "home",
+					}),
 					position: {
 						x: 7,
 						y: 5,
@@ -140,7 +159,9 @@ it("evaluates exists, exact count, and inclusive range over matching identities"
 
 				location: {
 					scope: "board" as const,
-					space: 0,
+					space: readSpaceInstanceIdFn({
+						spaceUid: "home",
+					}),
 					position: {
 						x: 0,
 						y: 0,
@@ -150,7 +171,9 @@ it("evaluates exists, exact count, and inclusive range over matching identities"
 			const exists = yield* whenFx({
 				origin: {
 					scope: "board",
-					space: 0,
+					space: readSpaceInstanceIdFn({
+						spaceUid: "home",
+					}),
 					position: origin.location.position,
 				},
 				when: {
@@ -167,7 +190,9 @@ it("evaluates exists, exact count, and inclusive range over matching identities"
 			const count = yield* whenFx({
 				origin: {
 					scope: "board",
-					space: 0,
+					space: readSpaceInstanceIdFn({
+						spaceUid: "home",
+					}),
 					position: origin.location.position,
 				},
 				when: {
@@ -185,7 +210,9 @@ it("evaluates exists, exact count, and inclusive range over matching identities"
 			const range = yield* whenFx({
 				origin: {
 					scope: "board",
-					space: 0,
+					space: readSpaceInstanceIdFn({
+						spaceUid: "home",
+					}),
 					position: origin.location.position,
 				},
 				when: {
@@ -204,7 +231,9 @@ it("evaluates exists, exact count, and inclusive range over matching identities"
 			const rejected = yield* whenFx({
 				origin: {
 					scope: "board",
-					space: 0,
+					space: readSpaceInstanceIdFn({
+						spaceUid: "home",
+					}),
 					position: origin.location.position,
 				},
 				when: {
@@ -320,7 +349,9 @@ it.each([
 						itemUid: "tree",
 						location: {
 							scope: "board",
-							space: 0,
+							space: readSpaceInstanceIdFn({
+								spaceUid: "home",
+							}),
 							position: {
 								x: index,
 								y: 0,
@@ -331,7 +362,9 @@ it.each([
 				return yield* whenFx({
 					origin: {
 						scope: "board",
-						space: 0,
+						space: readSpaceInstanceIdFn({
+							spaceUid: "home",
+						}),
 						position: {
 							x: 5,
 							y: 5,

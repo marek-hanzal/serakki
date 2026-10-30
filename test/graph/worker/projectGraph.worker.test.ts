@@ -108,7 +108,7 @@ it("runs the browser-bundled DataScript worker with the same canonical answers a
 			GraphQuerySchema.parse({
 				kind: "path",
 				from: "item:C",
-				to: "space:7",
+				to: "space:T",
 				maxDepth: 4,
 				limit: 3,
 			}),

@@ -17,12 +17,13 @@ export const GraphEdgeKindSchema = z.enum([
 	"depletion-item-outcome",
 	"rule-reference",
 	"space-outcome",
-	"template-outcome",
+	"space-reset-outcome",
+	"space-reset-target",
+	"item-space",
 	"playlist-outcome",
-	"inventory-template",
-	"template-item",
-	"template-atmosphere",
-	"start-template",
+	"inventory-space",
+	"space-item",
+	"space-atmosphere",
 	"start-space",
 ]);
 export type GraphEdgeKindSchema = typeof GraphEdgeKindSchema;

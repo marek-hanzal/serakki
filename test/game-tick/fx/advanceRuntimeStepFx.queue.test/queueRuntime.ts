@@ -1,3 +1,4 @@
+import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Effect } from "effect";
 
 import { createJobTestConfig } from "~test/production-job/support/jobTestConfig";
@@ -144,7 +145,9 @@ export const itemFn = (
 
 export const boardFn = (x: number): RuntimeItemSchema.Type["location"] => ({
 	scope: "board",
-	space: 0,
+	space: readSpaceInstanceIdFn({
+		spaceUid: "home",
+	}),
 	position: {
 		x,
 		y: 0,
@@ -167,6 +170,11 @@ export const prepareQueueFx = Effect.fn("prepareQueueFx")(function* (
 ) {
 	return {
 		...(yield* readRuntimeFx()),
+		spaceUidByInstance: {
+			[readSpaceInstanceIdFn({
+				spaceUid: "home",
+			})]: "home",
+		},
 		items: [
 			itemFn("owner:a", "forge", boardFn(0)),
 			...items,

@@ -1,6 +1,4 @@
 {
-	"template": "press-magpie-feather",
-	"space": 0,
 	"durationMs": 4000,
 	"camera": [
 		{
@@ -66,5 +64,6 @@
 			"atMs": 715,
 			"down": false
 		}
-	]
+	],
+	"spaceUid": "press-magpie-feather"
 }

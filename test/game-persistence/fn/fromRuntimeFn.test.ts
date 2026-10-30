@@ -1,3 +1,4 @@
+import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { setSimpleModeFx } from "~/game-runtime/fx/setSimpleModeFx";
 import { acknowledgeGameEntryFx } from "~/game-runtime/fx/acknowledgeGameEntryFx";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
@@ -36,7 +37,9 @@ it("creates a detached complete state that constructs one fresh session", async 
 				itemUid: "water",
 				location: {
 					scope: "board" as const,
-					space: 0,
+					space: readSpaceInstanceIdFn({
+						spaceUid: "initial",
+					}),
 					position: {
 						x: 0,
 						y: 0,

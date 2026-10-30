@@ -8,6 +8,8 @@ import { createMemoryHistory, RouterProvider } from "@tanstack/react-router";
 import { Effect, Layer, Scope } from "effect";
 import { GameLanguagePreferences } from "~/game-language/service/GameLanguagePreferences";
 import { CursorSizePreferences } from "~/application-settings/service/CursorSizePreferences";
+import { GraphicsPreferences } from "~/application-settings/service/GraphicsPreferences";
+import { defaultGraphicsSettings } from "~/application-settings/constant/defaultGraphicsSettings";
 import { act } from "react";
 import { createRoot } from "react-dom/client";
 import { expect, it, vi } from "vitest";
@@ -52,6 +54,10 @@ vi.mock("~/cloud-runtime/layer/CloudRendererLayer", () => ({
 		if (!probes.hostLayer) throw new Error("Missing deterministic cloud host.");
 		return Layer.mergeAll(
 			probes.hostLayer,
+			Layer.succeed(GraphicsPreferences, {
+				readFx: Effect.succeed(defaultGraphicsSettings),
+				writeFx: () => Effect.die("Product navigation must not change graphics."),
+			}),
 			Layer.succeed(CursorSizePreferences, {
 				readFx: Effect.succeed(48),
 				writeFx: () => Effect.die("Product navigation must not change cursor size."),

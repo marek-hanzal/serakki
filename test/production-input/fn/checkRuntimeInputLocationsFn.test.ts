@@ -1,3 +1,4 @@
+import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Effect } from "effect";
 import { describe, expect, it } from "vitest";
 
@@ -65,8 +66,14 @@ describe("checkRuntimeInputLocationsFn", () => {
 					speedUpGameplay: false,
 				},
 				time: 720,
-				currentSpace: 0,
-				templateUidBySpace: {},
+				currentSpace: readSpaceInstanceIdFn({
+					spaceUid: "home",
+				}),
+				spaceUidByInstance: {
+					[readSpaceInstanceIdFn({
+						spaceUid: "home",
+					})]: "home",
+				},
 				items: [
 					owner,
 					inputItem({

@@ -138,7 +138,7 @@ describe("forceDeleteFx", () => {
 		);
 
 		expect(result.config.itemById.get("water")).toBeUndefined();
-		expect(result.config.templates![0]!.board).toEqual([]);
+		expect(result.config.spaces![0]!.board).toEqual([]);
 		expect(result.config.itemById.get("oil")).toMatchObject({
 			units: {
 				amount: 1,
@@ -153,9 +153,9 @@ describe("forceDeleteFx", () => {
 			],
 		});
 		expect(result.impact).toEqual({
-			removedTemplateEntries: [
+			removedSpaceEntries: [
 				{
-					templateUid: "initial",
+					spaceUid: "initial",
 					title: "Initial",
 					count: 1,
 				},

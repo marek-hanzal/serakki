@@ -1,3 +1,4 @@
+import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { createTestMaterial } from "~test/artwork-material/support/createTestMaterial";
 import { Effect } from "effect";
 import { runTickRuntimeByFx } from "~test/game-tick/support/runTickRuntimeByFx";
@@ -55,10 +56,12 @@ export const inventoryTestConfigFn = () =>
 		},
 		start: {
 			time: 720,
-			currentSpace: 0,
-			spaces: [],
+			currentSpaceUid: "home",
+			initialSpaceUids: [
+				"home",
+			],
 		},
-		templates: [
+		spaces: [
 			{
 				atmosphereUid: "atmosphere:default",
 				uid: "room",
@@ -72,6 +75,54 @@ export const inventoryTestConfigFn = () =>
 						y: 0,
 					},
 				],
+			},
+			{
+				uid: "home",
+				title: "home",
+				width: 6,
+				height: 1,
+				atmosphereUid: "atmosphere:default",
+				board: [],
+			},
+			{
+				uid: "room-7",
+				title: "room-7",
+				width: 6,
+				height: 1,
+				atmosphereUid: "atmosphere:default",
+				board: [],
+			},
+			{
+				uid: "initial",
+				title: "initial",
+				width: 6,
+				height: 1,
+				atmosphereUid: "atmosphere:default",
+				board: [],
+			},
+			{
+				uid: "uninitialized",
+				title: "uninitialized",
+				width: 6,
+				height: 1,
+				atmosphereUid: "atmosphere:default",
+				board: [],
+			},
+			{
+				uid: "empty",
+				title: "empty",
+				width: 6,
+				height: 1,
+				atmosphereUid: "atmosphere:default",
+				board: [],
+			},
+			{
+				uid: "room-9",
+				title: "room-9",
+				width: 6,
+				height: 1,
+				atmosphereUid: "atmosphere:default",
+				board: [],
 			},
 		],
 		items: {
@@ -98,7 +149,7 @@ export const inventoryTestConfigFn = () =>
 												type: "space",
 												space: {
 													type: "inventory",
-													templateUid: "room",
+													spaceUid: "room",
 												},
 												rules: [],
 											},
@@ -114,7 +165,7 @@ export const inventoryTestConfigFn = () =>
 						action: "space",
 						space: {
 							type: "inventory",
-							templateUid: "room",
+							spaceUid: "room",
 						},
 						effect: "keep",
 					},
@@ -163,14 +214,22 @@ export const inventoryStateFn = (
 			speedUpGameplay: false,
 		},
 		time: 720,
-		currentSpace: 0,
-		templateUidBySpace: {},
+		currentSpace: readSpaceInstanceIdFn({
+			spaceUid: "home",
+		}),
+		spaceUidByInstance: {
+			[readSpaceInstanceIdFn({
+				spaceUid: "home",
+			})]: "home",
+		},
 		items: items.map(({ id, itemUid, x }) => ({
 			id,
 			itemUid,
 			location: {
 				scope: "board",
-				space: 0,
+				space: readSpaceInstanceIdFn({
+					spaceUid: "home",
+				}),
 				position: {
 					x,
 					y: 0,

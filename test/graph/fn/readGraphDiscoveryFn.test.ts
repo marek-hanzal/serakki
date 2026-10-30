@@ -164,7 +164,10 @@ describe("compact graph discovery", () => {
 						merge: [
 							{
 								action: "space",
-								space: 9,
+								space: {
+									type: "space",
+									spaceUid: "room-9",
+								},
 								effect: "replace",
 								result: "missing",
 							},
@@ -184,13 +187,13 @@ describe("compact graph discovery", () => {
 		expect(result.operations[0]).toMatchObject({
 			owner: "item:A",
 			ownership: "receiver",
-			destination: "space:9",
+			destination: "space:room-9",
 			replacement: "item:missing",
 		});
 		expect(result.nodes.map(({ id }) => id)).toEqual([
 			"item:A",
 			"item:missing",
-			"space:9",
+			"space:room-9",
 		]);
 		expect(result.nodes.find(({ id }) => id === "item:missing")?.missing).toBe(true);
 	});

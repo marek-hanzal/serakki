@@ -1,3 +1,4 @@
+import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Effect } from "effect";
 import { describe, expect, it } from "vitest";
 import { useGameFx } from "~test/support/useGameFx";
@@ -12,7 +13,9 @@ import type { OutcomeSchema } from "~/outcome/schema/OutcomeSchema";
 
 const locationFn = (x: number, y: number) => ({
 	scope: "board" as const,
-	space: 0,
+	space: readSpaceInstanceIdFn({
+		spaceUid: "home",
+	}),
 	position: {
 		x,
 		y,
@@ -248,7 +251,10 @@ describe("Move outcome", () => {
 		config.items.target.merge = [
 			{
 				action: "space",
-				space: 7,
+				space: {
+					type: "space",
+					spaceUid: "room-7",
+				},
 				effect: "keep",
 			},
 		];
@@ -278,7 +284,9 @@ describe("Move outcome", () => {
 		expect(result.runtime.items.some((item) => item.id === "moving")).toBe(false);
 		expect(result.runtime.items.find((item) => item.id === "portal")?.location).toMatchObject({
 			scope: "board",
-			space: 0,
+			space: readSpaceInstanceIdFn({
+				spaceUid: "home",
+			}),
 		});
 		expect(result.events).toContainEqual(
 			expect.objectContaining({
@@ -363,7 +371,10 @@ describe("Move outcome", () => {
 		config.items.result.merge = [
 			{
 				action: "space",
-				space: 7,
+				space: {
+					type: "space",
+					spaceUid: "room-7",
+				},
 				effect: "keep",
 			},
 		];
@@ -393,7 +404,9 @@ describe("Move outcome", () => {
 		expect(result.events.filter((event) => event.type === "item:merged")).toHaveLength(2);
 		expect(result.runtime.items.find((item) => item.id === "moving")?.location).toEqual({
 			...locationFn(1, 1),
-			space: 7,
+			space: readSpaceInstanceIdFn({
+				spaceUid: "room-7",
+			}),
 		});
 	});
 

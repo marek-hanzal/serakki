@@ -1,4 +1,4 @@
-import { ListMusic, PanelsTopLeft } from "lucide-react";
+import { ListMusic, Map as MapIcon } from "lucide-react";
 import { match } from "ts-pattern";
 import { StudioItemThumbnail } from "~/authoring-form/ui/StudioItemThumbnail";
 import { StudioCollectionOption } from "~/studio-control/ui/StudioCollectionOption";
@@ -6,11 +6,10 @@ import type { GameConfig } from "~/game-config/type/GameConfig";
 import type { IdSchema } from "~/game-value/schema/IdSchema";
 import type { readOutcomePresentationFn } from "~/production-authoring/fn/readOutcomePresentationFn";
 
-/** Item thumbnails collapse repeated identities; navigation and template occurrences remain ordered. */
+/** Item thumbnails collapse repeated identities; navigation and space occurrences remain ordered. */
 const readOutcomePreviewsFn = (entries: readonly readOutcomePresentationFn.Output[]) => {
 	const itemUids = new Set<IdSchema.Type>();
 	const spaces: string[] = [];
-	const templates: string[] = [];
 	const playlists: string[] = [];
 	for (const { outcome, label } of entries) {
 		match(outcome)
@@ -48,10 +47,10 @@ const readOutcomePreviewsFn = (entries: readonly readOutcomePresentationFn.Outpu
 			)
 			.with(
 				{
-					type: "template",
+					type: "space-reset",
 				},
 				() => {
-					templates.push(label);
+					spaces.push(label);
 				},
 			)
 			.exhaustive();
@@ -61,7 +60,6 @@ const readOutcomePreviewsFn = (entries: readonly readOutcomePresentationFn.Outpu
 			...itemUids,
 		],
 		spaces,
-		templates,
 		playlists,
 	};
 };
@@ -103,18 +101,10 @@ export const OutcomeOption = ({
 			{previews.spaces.map((space, index) => (
 				<span
 					key={`space:${index}`}
-					className="text-xs"
-				>
-					{space}
-				</span>
-			))}
-			{previews.templates.map((template, index) => (
-				<span
-					key={`template:${index}`}
 					className="flex items-center gap-1 text-xs"
 				>
-					<PanelsTopLeft className="size-4" />
-					{template}
+					<MapIcon className="size-4" />
+					{space}
 				</span>
 			))}
 			{previews.playlists.map((playlist, index) => (

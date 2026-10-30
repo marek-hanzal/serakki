@@ -1,4 +1,5 @@
 import { readGraphSpaceDestinationIdFn } from "~/graph/fn/readGraphSpaceDestinationIdFn";
+import type { SpaceDestinationSchema } from "~/space/schema/SpaceDestinationSchema";
 import { match, P } from "ts-pattern";
 import type { GameConfig } from "~/game-config/type/GameConfig";
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
@@ -27,10 +28,10 @@ const orderFn = (
 /** Compiles occurrences, never availability: even impossible guards and zero-chance rolls are facts. */
 export const compileGraphFactsFn = (config: GameConfig): GraphFacts => {
 	const nodes = new Map<string, GraphNode>();
-	const templates = new Map(
-		(config.templates ?? []).map((template) => [
-			template.uid,
-			template,
+	const spaces = new Map(
+		(config.spaces ?? []).map((space) => [
+			space.uid,
+			space,
 		]),
 	);
 	const atmospheres = new Map(
@@ -111,12 +112,12 @@ export const compileGraphFactsFn = (config: GameConfig): GraphFacts => {
 							}),
 				};
 			})
-			.with("template", () => {
-				const template = templates.get(key);
+			.with("space", () => {
+				const space = spaces.get(key);
 				return {
 					...base,
-					title: template?.title ?? key,
-					missing: template === undefined,
+					title: space?.title ?? key,
+					missing: space === undefined,
 				};
 			})
 			.with("atmosphere", () => {
@@ -134,26 +135,22 @@ export const compileGraphFactsFn = (config: GameConfig): GraphFacts => {
 								],
 				};
 			})
-			.with("space", () => {
-				const inventoryTemplateUid = key.startsWith("inventory:")
-					? key.slice(10)
-					: undefined;
-				const inventoryTemplate =
-					inventoryTemplateUid === undefined
-						? undefined
-						: templates.get(inventoryTemplateUid);
+			.with("destination", () => {
+				const inventorySpaceUid = key.startsWith("inventory:") ? key.slice(10) : undefined;
+				const inventorySpace =
+					inventorySpaceUid === undefined ? undefined : spaces.get(inventorySpaceUid);
 				return {
 					...base,
 					title: match({
 						key,
-						inventoryTemplateUid,
+						inventorySpaceUid,
 					})
 						.with(
 							{
-								inventoryTemplateUid: P.string,
+								inventorySpaceUid: P.string,
 							},
-							({ inventoryTemplateUid }) =>
-								`Inventory · ${inventoryTemplate?.title ?? inventoryTemplateUid}`,
+							({ inventorySpaceUid }) =>
+								`Inventory · ${inventorySpace?.title ?? inventorySpaceUid}`,
 						)
 						.with(
 							{
@@ -162,11 +159,11 @@ export const compileGraphFactsFn = (config: GameConfig): GraphFacts => {
 							() => "Previous Space",
 						)
 						.otherwise(({ key }) => `Space ${key}`),
-					missing: inventoryTemplateUid !== undefined && inventoryTemplate === undefined,
-					...(inventoryTemplateUid === undefined
+					missing: inventorySpaceUid !== undefined && inventorySpace === undefined,
+					...(inventorySpaceUid === undefined
 						? {}
 						: {
-								templateUid: inventoryTemplateUid,
+								spaceUid: inventorySpaceUid,
 							}),
 				};
 			})
@@ -206,17 +203,35 @@ export const compileGraphFactsFn = (config: GameConfig): GraphFacts => {
 			annotations,
 		});
 	};
-	const inventoryTemplateFn = (
-		templateUid: string,
+
+	const destinationNodeFn = (destination: SpaceDestinationSchema.Type) => {
+		const id = readGraphSpaceDestinationIdFn(destination);
+		return id.startsWith("space:")
+			? {
+					kind: "space" as const,
+					key: id.slice("space:".length),
+				}
+			: {
+					kind: "destination" as const,
+					key: id.slice("destination:".length),
+				};
+	};
+	const destinationFn = (destination: SpaceDestinationSchema.Type, source: Source): string => {
+		const { kind, key } = destinationNodeFn(destination);
+		return nodeFn(kind, key, source);
+	};
+
+	const inventorySpaceFn = (
+		spaceUid: string,
 		source: Source,
 		operationId: string,
 		annotations: GraphEdge["annotations"],
 	) => {
 		// The authored occurrence names a recipe; this edge does not produce a live room.
 		edgeFn(
-			nodeFn("space", `inventory:${templateUid}`, source),
-			nodeFn("template", templateUid, source),
-			"inventory-template",
+			nodeFn("destination", `inventory:${spaceUid}`, source),
+			nodeFn("space", spaceUid, source),
+			"inventory-space",
 			source,
 			operationId,
 			annotations,
@@ -320,9 +335,10 @@ export const compileGraphFactsFn = (config: GameConfig): GraphFacts => {
 						outcomeIndex,
 						outcome,
 						boardLocal:
-							(outcome.type === "item" && outcome.space === undefined) ||
+							(outcome.type === "item" && outcome.spaceUid === undefined) ||
 							outcome.type === "move" ||
-							(outcome.type === "template" && outcome.space === undefined),
+							(outcome.type === "space-reset" &&
+								outcome.targetSpaceUid === undefined),
 					};
 					const target = match(outcome)
 						.with(
@@ -363,21 +379,20 @@ export const compileGraphFactsFn = (config: GameConfig): GraphFacts => {
 								type: "space",
 							},
 							({ space }) => ({
-								kind: "space" as const,
-								key: readGraphSpaceDestinationIdFn(space).slice(6),
+								...destinationNodeFn(space),
 								field: "space",
 								edgeKind: "space-outcome" as const,
 							}),
 						)
 						.with(
 							{
-								type: "template",
+								type: "space-reset",
 							},
-							({ templateUid }) => ({
-								kind: "template" as const,
-								key: templateUid,
-								field: "templateUid",
-								edgeKind: "template-outcome" as const,
+							({ spaceUid }) => ({
+								kind: "space" as const,
+								key: spaceUid,
+								field: "spaceUid",
+								edgeKind: "space-reset-outcome" as const,
 							}),
 						)
 						.exhaustive();
@@ -386,7 +401,7 @@ export const compileGraphFactsFn = (config: GameConfig): GraphFacts => {
 						target.field,
 						...(outcome.type === "space" && typeof outcome.space === "object"
 							? [
-									"templateUid",
+									"spaceUid",
 								]
 							: []),
 					];
@@ -398,13 +413,43 @@ export const compileGraphFactsFn = (config: GameConfig): GraphFacts => {
 						operationId,
 						annotations,
 					);
-					if (outcome.type === "space" && typeof outcome.space === "object")
-						inventoryTemplateFn(
-							outcome.space.templateUid,
-							source,
+					if (
+						outcome.type === "space" &&
+						outcome.space !== "previous" &&
+						outcome.space.type === "inventory"
+					)
+						inventorySpaceFn(outcome.space.spaceUid, source, operationId, annotations);
+					if (outcome.type === "item" && outcome.spaceUid !== undefined)
+						edgeFn(
+							owner,
+							nodeFn("space", outcome.spaceUid, [
+								...outcomePath,
+								"spaceUid",
+							]),
+							"item-space",
+							[
+								...outcomePath,
+								"spaceUid",
+							],
 							operationId,
 							annotations,
 						);
+					if (outcome.type === "space-reset" && outcome.targetSpaceUid !== undefined)
+						edgeFn(
+							owner,
+							nodeFn("space", outcome.targetSpaceUid, [
+								...outcomePath,
+								"targetSpaceUid",
+							]),
+							"space-reset-target",
+							[
+								...outcomePath,
+								"targetSpaceUid",
+							],
+							operationId,
+							annotations,
+						);
+
 					rulesFn(
 						owner,
 						operationId,
@@ -517,22 +562,15 @@ export const compileGraphFactsFn = (config: GameConfig): GraphFacts => {
 					"space",
 					...(typeof merge.space === "object"
 						? [
-								"templateUid",
+								"spaceUid",
 							]
 						: []),
 				];
-				edgeFn(
-					owner,
-					nodeFn("space", readGraphSpaceDestinationIdFn(merge.space).slice(6), ref),
-					"merge-space",
-					ref,
-					id,
-					{
-						role,
-					},
-				);
-				if (typeof merge.space === "object")
-					inventoryTemplateFn(merge.space.templateUid, ref, id, {
+				edgeFn(owner, destinationFn(merge.space, ref), "merge-space", ref, id, {
+					role,
+				});
+				if (merge.space !== "previous" && merge.space.type === "inventory")
+					inventorySpaceFn(merge.space.spaceUid, ref, id, {
 						role,
 					});
 			} else {
@@ -683,9 +721,9 @@ export const compileGraphFactsFn = (config: GameConfig): GraphFacts => {
 			"items",
 			key,
 		]);
-	for (const [index, template] of (config.templates ?? []).entries())
-		nodeFn("template", template.uid, [
-			"templates",
+	for (const [index, space] of (config.spaces ?? []).entries())
+		nodeFn("space", space.uid, [
+			"spaces",
 			index,
 		]);
 	for (const [index, atmosphere] of config.atmospheres.entries())
@@ -713,30 +751,30 @@ export const compileGraphFactsFn = (config: GameConfig): GraphFacts => {
 		compileItemMergeFactsFn(item, owner, base);
 		compileItemScheduleFactsFn(item, owner, base);
 	}
-	for (const [index, template] of (config.templates ?? []).entries()) {
+	for (const [index, space] of (config.spaces ?? []).entries()) {
 		const atmosphereSource = [
-			"templates",
+			"spaces",
 			index,
 			"atmosphereUid",
 		];
 		edgeFn(
-			`template:${template.uid}`,
-			nodeFn("atmosphere", template.atmosphereUid, atmosphereSource),
-			"template-atmosphere",
+			`space:${space.uid}`,
+			nodeFn("atmosphere", space.atmosphereUid, atmosphereSource),
+			"space-atmosphere",
 			atmosphereSource,
 		);
-		for (const [cellIndex, cell] of template.board.entries()) {
+		for (const [cellIndex, cell] of space.board.entries()) {
 			const source = [
-				"templates",
+				"spaces",
 				index,
 				"board",
 				cellIndex,
 				"itemUid",
 			];
 			edgeFn(
-				`template:${template.uid}`,
+				`space:${space.uid}`,
 				nodeFn("item", cell.itemUid, source),
-				"template-item",
+				"space-item",
 				source,
 				undefined,
 				{
@@ -753,56 +791,31 @@ export const compileGraphFactsFn = (config: GameConfig): GraphFacts => {
 	]);
 	edgeFn(
 		"start",
-		nodeFn("space", String(config.start.currentSpace), [
+		nodeFn("space", config.start.currentSpaceUid, [
 			"start",
-			"currentSpace",
+			"currentSpaceUid",
 		]),
 		"start-space",
 		[
 			"start",
-			"currentSpace",
+			"currentSpaceUid",
 		],
 		undefined,
 		{
 			role: "current",
 		},
 	);
-	for (const [index, entry] of config.start.spaces.entries()) {
+	for (const [index, spaceUid] of config.start.initialSpaceUids.entries()) {
 		const source = [
 			"start",
-			"spaces",
+			"initialSpaceUids",
 			index,
 		];
-		const space = nodeFn("space", String(entry.space), [
-			...source,
-			"space",
-		]);
-		edgeFn(
-			"start",
-			space,
-			"start-space",
-			[
-				...source,
-				"space",
-			],
-			undefined,
-			{
-				role: "assignment",
-			},
-		);
-		edgeFn(
-			space,
-			nodeFn("template", entry.templateUid, [
-				...source,
-				"templateUid",
-			]),
-			"start-template",
-			[
-				...source,
-				"templateUid",
-			],
-		);
+		edgeFn("start", nodeFn("space", spaceUid, source), "start-space", source, undefined, {
+			role: "assignment",
+		});
 	}
+
 	return {
 		nodes: [
 			...nodes.values(),

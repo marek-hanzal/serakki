@@ -24,7 +24,7 @@ vi.mock("~/game-pack/fx/readGamePackFx", async () => {
 it("retires the exact demo presentation before closing its session", async () => {
 	const demo = await Effect.runPromise(
 		createDemoGameFx({
-			templateUid: "start",
+			spaceUid: "start",
 			onFailureFn: () => undefined,
 		}),
 	);
@@ -53,7 +53,7 @@ it("retires the exact demo presentation before closing its session", async () =>
 it("joins pending presentation retirement and retains its complete failed receipt after session disposal", async () => {
 	const demo = await Effect.runPromise(
 		createDemoGameFx({
-			templateUid: "start",
+			spaceUid: "start",
 			onFailureFn: () => undefined,
 		}),
 	);

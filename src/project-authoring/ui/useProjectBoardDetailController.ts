@@ -1,56 +1,43 @@
 import { useCallback, useState } from "react";
-import type { TemplateSchema } from "~/board-template/schema/TemplateSchema";
+import type { SpaceSchema } from "~/space/schema/SpaceSchema";
 import type { StudioSearchOption } from "~/studio-control/type/StudioSearchOption";
 import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
-
 export namespace useProjectBoardDetailController {
 	export interface Props {
 		readonly project: ProjectPayloadSchema.Type;
-		readonly initialSpace?: number;
+		readonly initialSpace?: string;
 	}
 	export interface Output {
-		readonly selectedSpace: number;
+		readonly selectedSpace: string;
 		readonly options: readonly StudioSearchOption[];
-		readonly template: TemplateSchema.Type | undefined;
-		readonly width: number;
-		readonly height: number;
-		readonly selectSpaceFn: (space: string) => void;
+		readonly space: SpaceSchema.Type | undefined;
+		readonly selectSpaceFn: (spaceUid: string) => void;
 	}
 }
-
-/** Retains Space intent while the current project directly supplies its available Board preview. */
+/** Named definitions supply the preview directly; startup membership determines eager instances. */
 export const useProjectBoardDetailController = ({
 	project,
 	initialSpace,
 }: useProjectBoardDetailController.Props): useProjectBoardDetailController.Output => {
-	const spaces = [
-		...new Set([
-			project.config.start.currentSpace,
-			...project.config.start.spaces.map((entry) => entry.space),
-		]),
-	].sort((a, b) => a - b);
 	const [requestedSpace, setRequestedSpaceFn] = useState(
-		initialSpace ?? project.config.start.currentSpace,
+		initialSpace ?? project.config.start.currentSpaceUid,
 	);
-	const selectedSpace = spaces.includes(requestedSpace) ? requestedSpace : spaces[0]!;
-	const uid = project.config.start.spaces.find(
-		(entry) => entry.space === selectedSpace,
-	)?.templateUid;
-	const template = project.config.templates?.find((entry) => entry.uid === uid);
-	const size = template ?? project.config.meta.board;
-	const selectSpaceFn = useCallback((space: string) => setRequestedSpaceFn(Number(space)), []);
+	const spaces = project.config.spaces;
+	const selectedSpace = spaces.some(({ uid }) => uid === requestedSpace)
+		? requestedSpace
+		: project.config.start.currentSpaceUid;
+	const selectSpaceFn = useCallback((uid: string) => setRequestedSpaceFn(uid), []);
 	return {
 		selectedSpace,
-		options: spaces.map((space) => ({
-			id: String(space),
-			label: `Space · ${space}`,
+		space: spaces.find(({ uid }) => uid === selectedSpace),
+		options: spaces.map(({ uid, title }) => ({
+			id: uid,
+			label: title,
 			terms: [
-				String(space),
+				uid,
+				title,
 			],
 		})),
-		template,
-		width: size.width,
-		height: size.height,
 		selectSpaceFn,
 	};
 };

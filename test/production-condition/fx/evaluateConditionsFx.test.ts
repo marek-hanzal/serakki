@@ -1,3 +1,4 @@
+import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Effect } from "effect";
 import { expect, it, vi } from "vitest";
 
@@ -9,7 +10,9 @@ import { lineRunRuntime } from "~test/production-line/support/lineRunTestRuntime
 
 const origin = {
 	scope: "board",
-	space: 0,
+	space: readSpaceInstanceIdFn({
+		spaceUid: "home",
+	}),
 	position: {
 		x: 0,
 		y: 0,
@@ -64,7 +67,9 @@ it("evaluates matching conjunctions at the captured origin, not the viewed space
 		...lineRunRuntime({
 			permit: true,
 		}),
-		currentSpace: 9,
+		currentSpace: readSpaceInstanceIdFn({
+			spaceUid: "room-9",
+		}),
 	};
 	const readFn = vi.fn(() => runtime);
 	const active = Effect.runSync(

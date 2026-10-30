@@ -89,7 +89,7 @@ export const applyPositionedItemMergesFx = Effect.fn("applyPositionedItemMergesF
 				ItemUnitsUnavailableError: rejectMergeFx,
 				PreviousSpaceUnavailableError: rejectMergeFx,
 				MergeTransportUnavailableError: rejectMergeFx,
-				InventorySpaceUnavailableError: rejectMergeFx,
+				SpaceNotFoundError: rejectMergeFx,
 			}),
 		);
 		draft = merged.runtime;

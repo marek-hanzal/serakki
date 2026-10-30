@@ -10,7 +10,7 @@ export namespace EngineFact {
 	export type AppliedOutcome =
 		| EngineFact.AppliedOutcome.Item
 		| EngineFact.AppliedOutcome.Move
-		| EngineFact.AppliedOutcome.Template;
+		| EngineFact.AppliedOutcome.SpaceReset;
 	export namespace AppliedOutcome {
 		export interface Move {
 			readonly type: "move";
@@ -21,10 +21,10 @@ export namespace EngineFact {
 			readonly placement: PlacementPlan;
 			readonly facts?: readonly EngineFact[];
 		}
-		export interface Template {
-			readonly type: "template";
-			readonly space: number;
-			readonly templateUid: IdSchema.Type;
+		export interface SpaceReset {
+			readonly type: "space-reset";
+			readonly space: string;
+			readonly spaceUid: IdSchema.Type;
 			readonly removed: readonly RuntimeItemSchema.Type[];
 		}
 	}
@@ -39,8 +39,8 @@ export type EngineFact =
 			readonly effects: readonly EngineFact.AppliedOutcome[];
 	  }
 	| {
-			readonly type: "template:applied";
-			readonly effect: EngineFact.AppliedOutcome.Template;
+			readonly type: "space:rebuilt";
+			readonly effect: EngineFact.AppliedOutcome.SpaceReset;
 	  }
 	| {
 			readonly type: "lifecycle:settled";
@@ -54,7 +54,7 @@ export type EngineFact =
 	  }
 	| {
 			readonly type: "autofill:admitted";
-			readonly space: number;
+			readonly space: string;
 			readonly ownerItemId: IdSchema.Type;
 			readonly itemUid: IdSchema.Type;
 			readonly lineUid: IdSchema.Type;
@@ -65,7 +65,7 @@ export type EngineFact =
 	  }
 	| {
 			readonly type: "job:admitted";
-			readonly space: number;
+			readonly space: string;
 			readonly jobId: IdSchema.Type;
 			readonly ownerItemId: IdSchema.Type;
 			readonly itemUid: IdSchema.Type;

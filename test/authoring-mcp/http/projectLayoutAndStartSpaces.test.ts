@@ -9,15 +9,26 @@ import {
 
 afterEach(cleanupMcpHarnesses);
 
-it("edits fallback dimensions without resizing templates, and revision-guards independent space assignments", async () => {
+it("edits new-Space dimension defaults without resizing definitions, and guards startup membership by revision", async () => {
 	const { ownership, port, repository } = await createMcpHarness();
+	const config = {
+		...studioTestPayload.config,
+		spaces: [
+			...studioTestPayload.config.spaces,
+			{
+				...studioTestPayload.config.spaces[0]!,
+				uid: "secondary",
+				title: "Secondary room",
+			},
+		],
+	};
 	const created = await Effect.runPromise(
 		repository.createProjectFx({
 			version: {
 				major: 1,
 				minor: 0,
 			},
-			config: studioTestPayload.config,
+			config,
 			resources: studioTestPayload.resources,
 		}),
 	);
@@ -37,49 +48,30 @@ it("edits fallback dimensions without resizing templates, and revision-guards in
 	expect(resized.isError).not.toBe(true);
 	const readFn = () => Effect.runPromise(repository.readProjectFx(created.projectId));
 	const resizedProject = (await readFn())!;
-	expect(resizedProject.config.templates).toEqual(studioTestPayload.config.templates);
+	expect(resizedProject.config.spaces).toEqual(config.spaces);
 	expect(resizedProject.config.meta.board).toEqual({
 		width: 1,
 		height: 1,
 	});
-	const uid = resizedProject.config.templates![0]!.uid;
-	const reserved = await client.callTool({
-		name: "set_start_space",
-		arguments: {
-			revision: resizedProject.revision,
-			space: 20000,
-			templateUid: uid,
-		},
-	});
-	expect(reserved.isError).toBe(true);
-	expect((await readFn())!.revision).toBe(resizedProject.revision);
-
 	const assigned = await client.callTool({
 		name: "set_start_space",
 		arguments: {
 			revision: resizedProject.revision,
-			space: 9999,
-			templateUid: uid,
+			spaceUid: "secondary",
 		},
 	});
 	expect(assigned.isError).not.toBe(true);
 	const assignedProject = (await readFn())!;
-	expect(assignedProject.config.start.spaces).toEqual([
-		{
-			space: 0,
-			templateUid: uid,
-		},
-		{
-			space: 9999,
-			templateUid: uid,
-		},
+	expect(assignedProject.config.start.initialSpaceUids).toEqual([
+		...config.start.initialSpaceUids,
+		"secondary",
 	]);
-	expect(assignedProject.config.templates).toEqual(studioTestPayload.config.templates);
+	expect(assignedProject.config.spaces).toEqual(config.spaces);
 	const stale = await client.callTool({
 		name: "remove_start_space",
 		arguments: {
 			revision: resizedProject.revision,
-			space: 9999,
+			spaceUid: "secondary",
 		},
 	});
 	expect(stale.isError).toBe(true);
@@ -87,8 +79,7 @@ it("edits fallback dimensions without resizing templates, and revision-guards in
 		name: "set_start_space",
 		arguments: {
 			revision: assignedProject.revision,
-			space: 10,
-			templateUid: "missing",
+			spaceUid: "missing",
 		},
 	});
 	expect(missing.isError).toBe(true);
@@ -97,11 +88,11 @@ it("edits fallback dimensions without resizing templates, and revision-guards in
 		name: "remove_start_space",
 		arguments: {
 			revision: assignedProject.revision,
-			space: 9999,
+			spaceUid: "secondary",
 		},
 	});
 	expect(removed.isError).not.toBe(true);
 	const final = (await readFn())!;
-	expect(final.config.start).toEqual(studioTestPayload.config.start);
-	expect(final.config.templates).toEqual(studioTestPayload.config.templates);
+	expect(final.config.start).toEqual(config.start);
+	expect(final.config.spaces).toEqual(config.spaces);
 });

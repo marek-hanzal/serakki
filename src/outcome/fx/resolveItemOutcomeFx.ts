@@ -24,10 +24,10 @@ export const resolveItemOutcomeFx = Effect.fn("resolveItemOutcomeFx")(function* 
 		type: "item",
 		itemUid: outcome.itemUid,
 		placement: outcome.placement,
-		...(outcome.space === undefined
+		...(outcome.spaceUid === undefined
 			? {}
 			: {
-					space: outcome.space,
+					spaceUid: outcome.spaceUid,
 				}),
 		...(outcome.position === undefined
 			? {}

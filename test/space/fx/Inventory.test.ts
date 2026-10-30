@@ -1,3 +1,5 @@
+import type { SpaceDestinationSchema } from "~/space/schema/SpaceDestinationSchema";
+import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 
 import { Effect, Random } from "effect";
@@ -12,7 +14,7 @@ import {
 import { fromRuntimeFn } from "~/game-persistence/fn/fromRuntimeFn";
 import { StateSchema } from "~/game-persistence/schema/StateSchema";
 import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
-import { readBoardSizeFn } from "~/game-runtime/fn/readBoardSizeFn";
+import { readBoardGeometryFn } from "~/game-runtime/fn/readBoardGeometryFn";
 import { makeFixedRandomFx } from "~test/support/makeFixedRandomFx";
 import { modifyRuntimeFx } from "~/game-runtime/fx/modifyRuntimeFx";
 import { resolveOutcomeTableFx } from "~/outcome/fx/resolveOutcomeTableFx";
@@ -20,20 +22,31 @@ import { applyOutcomeTableFx } from "~/outcome/fx/applyOutcomeTableFx";
 import { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import type { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 
-const applyInventoryOutcomeFx = (config: GameConfigSchema.Type) =>
+const applyInventoryOutcomeFx = (
+	config: GameConfigSchema.Type,
+	destination?: SpaceDestinationSchema.Type,
+) =>
 	modifyRuntimeFx((runtime) =>
 		Effect.gen(function* () {
+			const table = structuredClone(config.items.warehouse!.lines[0]!.outcome!);
+			if (destination !== undefined) {
+				const entry = table[0]!.roll[0]!.outcome[0]!;
+				if (entry.type !== "space") throw new Error("Expected navigation outcome");
+				entry.space = destination;
+			}
 			const outcome = yield* resolveOutcomeTableFx({
 				ownerItemId: "first",
 				origin: {
 					scope: "board",
-					space: 0,
+					space: readSpaceInstanceIdFn({
+						spaceUid: "home",
+					}),
 					position: {
 						x: 0,
 						y: 0,
 					},
 				},
-				outcome: config.items.warehouse!.lines[0]!.outcome!,
+				outcome: table,
 			});
 			const [, next] = yield* applyOutcomeTableFx({
 				outcome,
@@ -48,11 +61,11 @@ const applyInventoryOutcomeFx = (config: GameConfigSchema.Type) =>
 
 describe("Inventory", () => {
 	it("keeps two equally weighted template Inventories separate and destroys both with their owner", () => {
-		const secondTemplateUid = "toString";
+		const secondSpaceUid = "toString";
 		const config = inventoryTestConfigFn();
-		config.templates!.push({
-			...structuredClone(config.templates![0]!),
-			uid: secondTemplateUid,
+		config.spaces!.push({
+			...structuredClone(config.spaces![0]!),
+			uid: secondSpaceUid,
 		});
 		const firstSet = structuredClone(config.items.warehouse!.lines[0]!.outcome![0]!);
 		const secondSet = structuredClone(firstSet);
@@ -61,7 +74,7 @@ describe("Inventory", () => {
 		const secondDestination = secondSet.roll[0]!.outcome[0]!;
 		if (secondDestination.type !== "space" || typeof secondDestination.space !== "object")
 			throw new Error("Expected an Inventory outcome");
-		secondDestination.space.templateUid = secondTemplateUid;
+		secondDestination.space.spaceUid = secondSpaceUid;
 		config.items.warehouse!.lines[0]!.outcome = [
 			firstSet,
 			secondSet,
@@ -101,7 +114,7 @@ describe("Inventory", () => {
 				firstSpace,
 			],
 			[
-				secondTemplateUid,
+				secondSpaceUid,
 				secondSpace,
 			],
 		]);
@@ -114,9 +127,12 @@ describe("Inventory", () => {
 			}),
 		);
 		expect(saved.items.find((item) => item.id === "first")?.inventories).toEqual(bindings);
-		expect(result.second.templateUidBySpace).toEqual({
+		expect(result.second.spaceUidByInstance).toEqual({
+			[readSpaceInstanceIdFn({
+				spaceUid: "home",
+			})]: "home",
 			[firstSpace]: "room",
-			[secondSpace]: secondTemplateUid,
+			[secondSpace]: secondSpaceUid,
 		});
 		expect(
 			result.second.items.filter(
@@ -125,8 +141,16 @@ describe("Inventory", () => {
 					(item.location.space === firstSpace || item.location.space === secondSpace),
 			),
 		).toHaveLength(2);
-		expect(result.removed.currentSpace).toBe(0);
-		expect(result.removed.templateUidBySpace).toEqual({});
+		expect(result.removed.currentSpace).toBe(
+			readSpaceInstanceIdFn({
+				spaceUid: "home",
+			}),
+		);
+		expect(result.removed.spaceUidByInstance).toEqual({
+			[readSpaceInstanceIdFn({
+				spaceUid: "home",
+			})]: "home",
+		});
 		expect(
 			result.removed.items.some(
 				(item) =>
@@ -141,15 +165,37 @@ describe("Inventory", () => {
 		const destination = config.items.warehouse!.lines[0]!.outcome![0]!.roll[0]!.outcome[0]!;
 		if (destination.type !== "space" || typeof destination.space !== "object")
 			throw new Error("Expected Inventory outcome");
-		destination.space.templateUid = "__proto__";
+		destination.space.spaceUid = "__proto__";
 		expect(ItemSchema.safeParse(config.items.warehouse).success).toBe(false);
 	});
 
-	it("binds separate rooms to identical owners and reuses edited contents across visits and save/load", () => {
+	it("keeps a shared global room and exact owner rooms separate through re-entry and save/load", () => {
 		const config = inventoryTestConfigFn();
+		config.spaces[0]!.mask = [
+			{
+				x: 1,
+				y: 0,
+			},
+		];
 		const result = Effect.runSync(
 			Effect.gen(function* () {
 				const before = yield* readRuntimeFx();
+				yield* applyInventoryOutcomeFx(config, {
+					type: "space",
+					spaceUid: "room",
+				});
+				const global = yield* readRuntimeFx();
+				const globalToken = global.items.find(
+					(item) =>
+						item.location.scope === "board" &&
+						item.location.space === global.currentSpace,
+				)!;
+				yield* removeInventoryItemFx(globalToken.id);
+				yield* applyInventoryOutcomeFx(config, {
+					type: "space",
+					spaceUid: "room",
+				});
+				const globalReentry = yield* readRuntimeFx();
 				const first = yield* enterInventoryFx("first");
 				const originalToken = first.items.find(
 					(item) =>
@@ -161,6 +207,9 @@ describe("Inventory", () => {
 				const second = yield* enterInventoryFx("second");
 				return {
 					before,
+					global,
+					globalToken,
+					globalReentry,
 					first,
 					originalToken,
 					repeated,
@@ -174,8 +223,34 @@ describe("Inventory", () => {
 			),
 		);
 		expect(result.before.items.every((item) => item.inventories === undefined)).toBe(true);
-		expect(result.before.templateUidBySpace).toEqual({});
-		expect(result.first.currentSpace).toBe(20_000);
+		expect(result.before.spaceUidByInstance).toEqual({
+			[readSpaceInstanceIdFn({
+				spaceUid: "home",
+			})]: "home",
+		});
+		expect(result.global.currentSpace).toBe(
+			readSpaceInstanceIdFn({
+				spaceUid: "room",
+			}),
+		);
+		expect(result.globalReentry.currentSpace).toBe(result.global.currentSpace);
+		expect(result.globalReentry.items.some((item) => item.id === result.globalToken.id)).toBe(
+			false,
+		);
+		expect(
+			result.globalReentry.items.filter(
+				(item) =>
+					item.location.scope === "board" &&
+					item.location.space === result.global.currentSpace,
+			),
+		).toEqual([]);
+		expect(result.first.currentSpace).not.toBe(result.global.currentSpace);
+		expect(result.first.currentSpace).toBe(
+			readSpaceInstanceIdFn({
+				spaceUid: "room",
+				ownerItemId: "first",
+			}),
+		);
 		expect(result.first.items.find((item) => item.id === "first")?.inventories?.room).toBe(
 			result.first.currentSpace,
 		);
@@ -190,17 +265,34 @@ describe("Inventory", () => {
 					item.location.space === result.first.currentSpace,
 			),
 		).toEqual([]);
-		expect(result.second.currentSpace).toBe(20_001);
-		expect(
-			readBoardSizeFn({
-				config: prepareGameConfigFn(config),
-				runtime: result.second,
-				space: result.second.currentSpace,
+		expect(result.second.currentSpace).toBe(
+			readSpaceInstanceIdFn({
+				spaceUid: "room",
+				ownerItemId: "second",
 			}),
-		).toEqual({
-			width: 2,
-			height: 1,
-		});
+		);
+		for (const space of [
+			result.global.currentSpace,
+			result.first.currentSpace,
+			result.second.currentSpace,
+		]) {
+			expect(
+				readBoardGeometryFn({
+					config: prepareGameConfigFn(config),
+					runtime: result.second,
+					space,
+				}),
+			).toMatchObject({
+				width: 2,
+				height: 1,
+				mask: [
+					{
+						x: 1,
+						y: 0,
+					},
+				],
+			});
+		}
 		const secondToken = result.second.items.find(
 			(item) =>
 				item.location.scope === "board" &&
@@ -231,6 +323,7 @@ describe("Inventory", () => {
 				}),
 			),
 		);
+		expect(loaded.before.spaceUidByInstance[result.global.currentSpace]).toBe("room");
 		expect(
 			loaded.before.items.map((item) => [
 				item.id,

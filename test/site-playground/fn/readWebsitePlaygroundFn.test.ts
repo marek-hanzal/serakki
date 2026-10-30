@@ -43,7 +43,7 @@ it("publishes resolved Artwork layers for discovery and production without leaki
 					],
 				},
 			},
-			templates: [
+			spaces: [
 				{
 					uid: "initial",
 					title: "line",

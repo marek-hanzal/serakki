@@ -1,3 +1,4 @@
+import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import {
 	inputRuntimeTestConfig,
 	workshopLocation,
@@ -82,8 +83,14 @@ export const groupedRuntimeFn = (): RuntimeSchema.Type => {
 			speedUpGameplay: false,
 		},
 		time: 720,
-		currentSpace: 0,
-		templateUidBySpace: {},
+		currentSpace: readSpaceInstanceIdFn({
+			spaceUid: "home",
+		}),
+		spaceUidByInstance: {
+			[readSpaceInstanceIdFn({
+				spaceUid: "home",
+			})]: "home",
+		},
 		defaultLineByOwnerItemId: {},
 		items: [
 			firstOwner,
@@ -124,8 +131,14 @@ export const validRuntimeFn = (count: number): RuntimeSchema.Type => {
 			speedUpGameplay: false,
 		},
 		time: 720,
-		currentSpace: 0,
-		templateUidBySpace: {},
+		currentSpace: readSpaceInstanceIdFn({
+			spaceUid: "home",
+		}),
+		spaceUidByInstance: {
+			[readSpaceInstanceIdFn({
+				spaceUid: "home",
+			})]: "home",
+		},
 		defaultLineByOwnerItemId: {},
 		items: [],
 		jobs: [],
@@ -139,7 +152,9 @@ export const validRuntimeFn = (count: number): RuntimeSchema.Type => {
 			item: inputRuntimeTestConfig.items.workshop!,
 			location: {
 				scope: "board",
-				space: Math.floor(index / 150),
+				space: readSpaceInstanceIdFn({
+					spaceUid: `batch-${Math.floor(index / 150)}`,
+				}),
 				position: {
 					x: index % 15,
 					y: Math.floor((index % 150) / 15),

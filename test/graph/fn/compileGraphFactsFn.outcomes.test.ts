@@ -10,7 +10,7 @@ import {
 	outputFn,
 } from "./compileGraphFactsFn.test/fixtures";
 
-it("does not collapse repeated drops or lose rules inside zero-chance Space and Template outcomes", () => {
+it("does not collapse repeated drops or lose rules inside zero-chance Space and Space outcomes", () => {
 	const facts = compileGraphFactsFn(prepareGameConfigFn(adversarialConfigFn()));
 	const outputs = facts.edges.filter((edge) => edge.kind === "line-item-outcome");
 	expect(
@@ -141,7 +141,7 @@ it("does not collapse repeated drops or lose rules inside zero-chance Space and 
 		expect.arrayContaining([
 			expect.objectContaining({
 				from: "item:A",
-				to: "space:7",
+				to: "space:T",
 				kind: "space-outcome",
 				annotations: expect.objectContaining({
 					chance: 0,
@@ -150,8 +150,8 @@ it("does not collapse repeated drops or lose rules inside zero-chance Space and 
 			}),
 			expect.objectContaining({
 				from: "item:A",
-				to: "template:T",
-				kind: "template-outcome",
+				to: "space:T",
+				kind: "space-reset-outcome",
 				annotations: expect.objectContaining({
 					chance: 0,
 					boardLocal: true,
@@ -161,11 +161,11 @@ it("does not collapse repeated drops or lose rules inside zero-chance Space and 
 	);
 });
 
-it("keeps shared template assignments and repeated placements without binding templates to a space", () => {
+it("retains current and startup definition references separately from repeated placements", () => {
 	const facts = compileGraphFactsFn(prepareGameConfigFn(adversarialConfigFn()));
 	expect(
 		facts.edges
-			.filter((edge) => edge.kind === "start-template")
+			.filter((edge) => edge.kind === "start-space")
 			.map((edge) => [
 				edge.from,
 				edge.to,
@@ -173,29 +173,26 @@ it("keeps shared template assignments and repeated placements without binding te
 			]),
 	).toEqual([
 		[
-			"space:0",
-			"template:T",
+			"start",
+			"space:T",
 			[
 				"start",
-				"spaces",
-				0,
-				"templateUid",
+				"currentSpaceUid",
 			],
 		],
 		[
-			"space:7",
-			"template:T",
+			"start",
+			"space:T",
 			[
 				"start",
-				"spaces",
-				1,
-				"templateUid",
+				"initialSpaceUids",
+				0,
 			],
 		],
 	]);
 	expect(
 		facts.edges
-			.filter((edge) => edge.kind === "template-item")
+			.filter((edge) => edge.kind === "space-item")
 			.map((edge) => [
 				edge.from,
 				edge.to,
@@ -203,7 +200,7 @@ it("keeps shared template assignments and repeated placements without binding te
 			]),
 	).toEqual([
 		[
-			"template:T",
+			"space:T",
 			"item:A",
 			{
 				x: 0,
@@ -211,7 +208,7 @@ it("keeps shared template assignments and repeated placements without binding te
 			},
 		],
 		[
-			"template:T",
+			"space:T",
 			"item:B",
 			{
 				x: 1,
@@ -219,7 +216,7 @@ it("keeps shared template assignments and repeated placements without binding te
 			},
 		],
 		[
-			"template:T",
+			"space:T",
 			"item:B",
 			{
 				x: 2,
@@ -227,11 +224,9 @@ it("keeps shared template assignments and repeated placements without binding te
 			},
 		],
 	]);
-	expect(facts.edges.some((edge) => edge.from === "item:A" && edge.to === "template:T")).toBe(
-		true,
-	);
+	expect(facts.edges.some((edge) => edge.from === "item:A" && edge.to === "space:T")).toBe(true);
 	expect(
-		facts.edges.some((edge) => edge.from === "template:T" && edge.to.startsWith("space:")),
+		facts.edges.some((edge) => edge.from === "space:T" && edge.to.startsWith("space:")),
 	).toBe(false);
 });
 
@@ -251,22 +246,28 @@ it("does not invent a template destination from an earlier Space outcome", () =>
 											outcome: [
 												{
 													type: "space",
-													space: 7,
+													space: {
+														type: "space",
+														spaceUid: "room-7",
+													},
 													rules: [],
 												},
 												{
-													type: "template",
-													templateUid: "T",
+													type: "space-reset",
+													spaceUid: "T",
 													rules: [],
 												},
 												{
 													type: "space",
-													space: 8,
+													space: {
+														type: "space",
+														spaceUid: "room-8",
+													},
 													rules: [],
 												},
 												{
-													type: "template",
-													templateUid: "T",
+													type: "space-reset",
+													spaceUid: "T",
 													rules: [],
 												},
 											],
@@ -281,7 +282,7 @@ it("does not invent a template destination from an earlier Space outcome", () =>
 		),
 	);
 	const outputs = facts.edges.filter(
-		(edge) => edge.kind === "space-outcome" || edge.kind === "template-outcome",
+		(edge) => edge.kind === "space-outcome" || edge.kind === "space-reset-outcome",
 	);
 	expect(
 		outputs.map((edge) => [
@@ -292,32 +293,32 @@ it("does not invent a template destination from an earlier Space outcome", () =>
 	).toEqual([
 		[
 			"item:A",
-			"space:7",
+			"space:room-7",
 			0,
 		],
 		[
 			"item:A",
-			"template:T",
+			"space:T",
 			1,
 		],
 		[
 			"item:A",
-			"space:8",
+			"space:room-8",
 			2,
 		],
 		[
 			"item:A",
-			"template:T",
+			"space:T",
 			3,
 		],
 	]);
 	expect(new Set(outputs.map((edge) => edge.id)).size).toBe(4);
-	expect(facts.edges.some((edge) => edge.from === "space:7" || edge.from === "space:8")).toBe(
-		false,
-	);
+	expect(
+		facts.edges.some((edge) => edge.from === "space:room-7" || edge.from === "space:room-8"),
+	).toBe(false);
 });
 
-it("retains an explicit Template target space without treating it as board-local", () => {
+it("retains an explicit Space target space without treating it as board-local", () => {
 	const facts = compileGraphFactsFn(
 		prepareGameConfigFn(
 			configFn({
@@ -332,9 +333,9 @@ it("retains an explicit Template target space without treating it as board-local
 											type: "guaranteed",
 											outcome: [
 												{
-													type: "template",
-													templateUid: "T",
-													space: 12,
+													type: "space-reset",
+													spaceUid: "T",
+													targetSpaceUid: "room-12",
 													rules: [],
 												},
 											],
@@ -352,12 +353,12 @@ it("retains an explicit Template target space without treating it as board-local
 		expect.arrayContaining([
 			expect.objectContaining({
 				from: "item:A",
-				to: "template:T",
-				kind: "template-outcome",
+				to: "space:T",
+				kind: "space-reset-outcome",
 				annotations: expect.objectContaining({
 					boardLocal: false,
 					outcome: expect.objectContaining({
-						space: 12,
+						targetSpaceUid: "room-12",
 					}),
 				}),
 			}),
@@ -466,11 +467,11 @@ it("preserves Previous Space as a dynamic destination with separate outcome and 
 		}),
 	});
 	const facts = compileGraphFactsFn(prepareGameConfigFn(config));
-	expect(facts.nodes.find(({ id }) => id === "space:previous")).toMatchObject({
-		kind: "space",
+	expect(facts.nodes.find(({ id }) => id === "destination:previous")).toMatchObject({
+		kind: "destination",
 		missing: false,
 	});
-	const edges = facts.edges.filter(({ to }) => to === "space:previous");
+	const edges = facts.edges.filter(({ to }) => to === "destination:previous");
 	expect(edges.map(({ kind }) => kind).sort()).toEqual([
 		"merge-space",
 		"space-outcome",

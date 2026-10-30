@@ -1,3 +1,4 @@
+import { startFx } from "~/game-start/fx/startFx";
 import { GameMenuCheats } from "~/game-menu/ui/GameMenuCheats";
 // @vitest-environment jsdom
 import { RegistryContext } from "@effect/atom-react";
@@ -170,6 +171,7 @@ it.each([
 			config: base.config,
 			startPaused: true,
 		});
+		await session.runFn(startFx());
 		if (scenario.enabled)
 			await Effect.runPromise(
 				session.runFx(

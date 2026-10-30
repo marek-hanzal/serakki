@@ -14,29 +14,23 @@ it("reveals the same invalid Space on each Save without replacing the draft or p
 		const form = f.readFn().controller.form;
 		await act(async () => {
 			form.setFieldValue("title", "Retained Board draft");
-			form.setFieldValue("start.spaces", [
-				{
-					space: 0,
-					templateUid: "initial",
-				},
-				{
-					space: 1,
-					templateUid: "missing",
-				},
+			form.setFieldValue("start.initialSpaceUids", [
+				"initial",
+				"missing",
 			]);
-			f.readFn().board.selectSpaceFn(2);
+			f.readFn().board.selectSpaceFn("second");
 		});
 		await act(async () => expect(await f.readFn().controller.saveFn()).toBe(false));
-		expect(f.readFn().board.selectedSpace).toBe(1);
+		expect(f.readFn().board.selectedSpace).toBe("missing");
 		expect(f.readFn().board.error).toBeDefined();
-		await act(async () => f.readFn().board.selectSpaceFn(0));
-		expect(f.readFn().board.selectedSpace).toBe(0);
+		await act(async () => f.readFn().board.selectSpaceFn("initial"));
+		expect(f.readFn().board.selectedSpace).toBe("initial");
 		expect(f.readFn().board.error).toBeUndefined();
 		await act(async () => expect(await f.readFn().controller.saveFn()).toBe(false));
-		expect(f.readFn().board.selectedSpace).toBe(1);
+		expect(f.readFn().board.selectedSpace).toBe("missing");
 		expect(f.readFn().controller.form).toBe(form);
 		expect(form.state.values.title).toBe("Retained Board draft");
-		expect(form.state.values.start.spaces[1]?.templateUid).toBe("missing");
+		expect(form.state.values.start.initialSpaceUids[1]).toBe("missing");
 		expect(f.replaceConfigFn).not.toHaveBeenCalled();
 	} finally {
 		await f.unmountFn();
@@ -62,20 +56,17 @@ it.each([
 	try {
 		const form = f.readFn().controller.form;
 		await act(async () =>
-			form.setFieldValue("start.spaces", [
-				{
-					space: 1,
-					templateUid: "missing",
-				},
+			form.setFieldValue("start.initialSpaceUids", [
+				"missing",
 			]),
 		);
 		await act(async () => {
 			saving = f.readFn().controller.saveFn();
 			await arrived.promise;
 		});
-		expect(f.readFn().board.selectedSpace).toBe(1);
+		expect(f.readFn().board.selectedSpace).toBe("missing");
 		if (successor === "manual selection") {
-			await act(async () => f.readFn().board.selectSpaceFn(2));
+			await act(async () => f.readFn().board.selectSpaceFn("second"));
 		} else {
 			await act(async () =>
 				f.router.navigate({
@@ -88,7 +79,9 @@ it.each([
 			gate.resolve();
 			await saving;
 		});
-		expect(f.readFn().board.selectedSpace).toBe(successor === "manual selection" ? 2 : 0);
+		expect(f.readFn().board.selectedSpace).toBe(
+			successor === "manual selection" ? "second" : "initial",
+		);
 		expect(f.readFn().controller.form === form).toBe(successor === "manual selection");
 		expect(f.replaceConfigFn).not.toHaveBeenCalled();
 	} finally {

@@ -1,3 +1,4 @@
+import { startFx } from "~/game-start/fx/startFx";
 // @vitest-environment jsdom
 
 import { RegistryContext, scheduleTask } from "@effect/atom-react";
@@ -36,6 +37,7 @@ const createGameFn = async () => {
 		config,
 		tickIntervalMs: 60_000,
 	});
+	await session.runFn(startFx());
 	const game = {
 		...session,
 		config,

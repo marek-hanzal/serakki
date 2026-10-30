@@ -17,29 +17,29 @@ export const GraphNodeReference = ({
 
 	const project = useStudioProject();
 	const item = id.startsWith("item:") ? project.config.itemById.get(id.slice(5)) : undefined;
-	const inventoryTemplateUid = id.startsWith("space:inventory:") ? id.slice(16) : undefined;
-	const templateUid =
-		inventoryTemplateUid ?? (id.startsWith("template:") ? id.slice(9) : undefined);
-	const template =
-		templateUid === undefined
+	const inventorySpaceUid = id.startsWith("destination:inventory:")
+		? id.slice("destination:inventory:".length)
+		: undefined;
+	const spaceUid =
+		inventorySpaceUid ?? (id.startsWith("space:") ? id.slice("space:".length) : undefined);
+	const space =
+		spaceUid === undefined
 			? undefined
-			: project.config.templates?.find((entry) => entry.uid === templateUid);
+			: project.config.spaces?.find((entry) => entry.uid === spaceUid);
 	const className =
 		"min-h-0 min-w-0 justify-start gap-2 border-0 bg-transparent p-0 text-left text-sm shadow-none hover:bg-transparent hover:text-accent";
 	const playlistUid = id.startsWith("playlist:named:")
 		? id.slice("playlist:named:".length)
 		: undefined;
-	const space = id.startsWith("space:") ? Number(id.slice(6)) : undefined;
 	const atmosphereUid = id.startsWith("atmosphere:") ? id.slice("atmosphere:".length) : undefined;
 	const atmosphere = project.config.atmospheres.find((entry) => entry.uid === atmosphereUid);
 	return match({
 		id,
 		item,
-		template,
-		inventoryTemplateUid,
+		space,
+		inventorySpaceUid,
 		playlistUid,
 		atmosphere,
-		space,
 	})
 		.with(
 			{
@@ -121,54 +121,49 @@ export const GraphNodeReference = ({
 		)
 		.with(
 			{
-				template: P.nonNullable,
+				space: P.nonNullable,
 			},
-			({ template }) => (
+			({ space }) => (
 				<ButtonLink
-					data-action={`open template ${template.uid}`}
+					data-action={`open space ${space.uid}`}
 					from={studioEntry}
 					className={className}
-					to="./templates/$templateUid/detail/$sectionId"
+					to="./spaces/$spaceUid/detail/$sectionId"
 					params={{
 						projectId: project.projectId,
-						templateUid: template.uid,
+						spaceUid: space.uid,
 						sectionId: "general",
 					}}
 				>
 					<span>
-						{inventoryTemplateUid === undefined ? "Template" : "Inventory"} ·{" "}
-						{template.title}
+						{inventorySpaceUid === undefined ? "Space" : "Inventory"} · {space.title}
 					</span>
 				</ButtonLink>
 			),
 		)
 		.with(
 			{
-				inventoryTemplateUid: P.string,
+				inventorySpaceUid: P.string,
 			},
-			({ inventoryTemplateUid }) => (
+			({ inventorySpaceUid }) => (
 				<span className="break-words text-sm">
-					Inventory · {inventoryTemplateUid} · Missing reference
+					Inventory · {inventorySpaceUid} · Missing reference
 				</span>
 			),
 		)
 		.with(
 			{
-				id: "space:previous",
+				id: "destination:previous",
 			},
 			() => <span className="break-words text-sm">Previous Space</span>,
 		)
-		.when(
-			({ id, space }) =>
-				id === "start" ||
-				(space !== undefined &&
-					(project.config.start.currentSpace === space ||
-						project.config.start.spaces.some((entry) => entry.space === space))),
-			({ id, space }) => (
+		.with(
+			{
+				id: "start",
+			},
+			() => (
 				<ButtonLink
-					data-action={
-						id === "start" ? "open starting configuration" : `open space ${space}`
-					}
+					data-action="open starting configuration"
 					from={studioEntry}
 					className={className}
 					to="./project/detail/$sectionId"
@@ -176,21 +171,18 @@ export const GraphNodeReference = ({
 						projectId: project.projectId,
 						sectionId: "board",
 					}}
-					search={{
-						space,
-					}}
 				>
-					{id === "start" ? "Starting configuration" : `Space ${space}`}
+					Starting configuration
 				</ButtonLink>
 			),
 		)
-		.otherwise(({ space, id }) => (
+		.otherwise(({ id }) => (
 			<span
 				className="break-words text-sm"
 				title={id}
 			>
-				{space !== undefined ? `Space ${id.slice(6)}` : (node?.title ?? id)}
-				{node?.missing || id.startsWith("item:") || id.startsWith("template:")
+				{node?.title ?? id}
+				{node?.missing || id.startsWith("item:") || id.startsWith("space:")
 					? " · Missing reference"
 					: ""}
 			</span>

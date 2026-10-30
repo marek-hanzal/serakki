@@ -76,8 +76,10 @@ export const multiSpaceTestConfig = GameConfigSchema.parse({
 	},
 	start: {
 		time: 720,
-		currentSpace: 0,
-		spaces: [],
+		currentSpaceUid: "home",
+		initialSpaceUids: [
+			"home",
+		],
 	},
 	items: {
 		origin: {
@@ -252,9 +254,43 @@ export const multiSpaceTestConfig = GameConfigSchema.parse({
 			},
 		},
 	},
+	spaces: [
+		{
+			uid: "home",
+			title: "home",
+			width: 3,
+			height: 1,
+			atmosphereUid: "atmosphere:default",
+			board: [],
+		},
+		{
+			uid: "room-2",
+			title: "room-2",
+			width: 3,
+			height: 1,
+			atmosphereUid: "atmosphere:default",
+			board: [],
+		},
+		{
+			uid: "room-3",
+			title: "room-3",
+			width: 3,
+			height: 1,
+			atmosphereUid: "atmosphere:default",
+			board: [],
+		},
+		{
+			uid: "remote",
+			title: "remote",
+			width: 3,
+			height: 1,
+			atmosphereUid: "atmosphere:default",
+			board: [],
+		},
+	],
 });
 
-export const boardLocation = (space: number, x: number) => ({
+export const boardLocation = (space: string, x: number) => ({
 	scope: "board" as const,
 	space,
 	position: {

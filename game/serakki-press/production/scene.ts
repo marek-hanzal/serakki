@@ -14,8 +14,7 @@ const PoseSchema = CameraCommandSchema.transform((command, context) => {
 /** Authored cell hints may bind to one visible runtime identity for that approach/contact. */
 export const SceneSchema = z
 	.strictObject({
-		template: IdSchema,
-		space: z.int().nonnegative(),
+		spaceUid: IdSchema,
 		durationMs: z.number().positive().max(60_000),
 		camera: z
 			.array(

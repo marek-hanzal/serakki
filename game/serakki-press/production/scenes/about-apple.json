@@ -1,6 +1,4 @@
 {
-	"template": "press-about-03-apple",
-	"space": 0,
 	"durationMs": 11500,
 	"camera": [
 		{
@@ -126,5 +124,6 @@
 			"atMs": 8800,
 			"down": false
 		}
-	]
+	],
+	"spaceUid": "press-about-03-apple"
 }

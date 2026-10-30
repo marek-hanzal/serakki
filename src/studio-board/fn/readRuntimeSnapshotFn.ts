@@ -79,11 +79,11 @@ export const readRuntimeSnapshotFn = (
 		ownedInventorySpaces: runtime.items
 			.filter((entry) => closure.ownerItemIds.has(entry.id))
 			.flatMap((entry) =>
-				Object.entries(entry.inventories ?? {}).map(([templateUid, space]) => ({
+				Object.entries(entry.inventories ?? {}).map(([spaceUid, space]) => ({
 					ownerItemId: entry.id,
-					templateUid,
+					spaceUid,
 					space,
-					activeTemplateUid: runtime.templateUidBySpace[space] ?? null,
+					activeSpaceUid: runtime.spaceUidByInstance[space] ?? null,
 				})),
 			),
 		defaultLineByOwnerItemId: Object.fromEntries(

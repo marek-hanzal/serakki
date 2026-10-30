@@ -26,7 +26,10 @@ it("preserves a fractional percent when authoring a rare outcome roll", async ()
 		outcome: [
 			{
 				type: "space",
-				space: 1,
+				space: {
+					type: "space",
+					spaceUid: "remote",
+				},
 				rules: [],
 			},
 		],

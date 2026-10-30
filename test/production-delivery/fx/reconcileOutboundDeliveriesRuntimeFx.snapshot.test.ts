@@ -1,3 +1,4 @@
+import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { sourceLocation } from "~test/production-input/support/inputRuntimeTestConfig";
 import { Effect } from "effect";
 import { expect, it } from "vitest";
@@ -156,7 +157,9 @@ it("returns multiple claims in runtime order from current owners or exact fallba
 		...producer,
 		location: {
 			...producer.location,
-			space: 1,
+			space: readSpaceInstanceIdFn({
+				spaceUid: "remote",
+			}),
 		},
 	};
 	const departedOwner = {
@@ -166,7 +169,9 @@ it("returns multiple claims in runtime order from current owners or exact fallba
 			scope: "terminal",
 			origin: {
 				...sourceLocation(0),
-				space: 2,
+				space: readSpaceInstanceIdFn({
+					spaceUid: "room-2",
+				}),
 			},
 		},
 	} satisfies RuntimeItemSchema.Type;
@@ -179,7 +184,9 @@ it("returns multiple claims in runtime order from current owners or exact fallba
 	fallback.location.target.ownerItemId = "missing-without-override";
 	const override = {
 		...sourceLocation(0),
-		space: 4,
+		space: readSpaceInstanceIdFn({
+			spaceUid: "room-4",
+		}),
 	};
 	const runtime = {
 		...runtimeFn([

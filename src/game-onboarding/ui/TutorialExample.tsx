@@ -1,3 +1,4 @@
+import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import type { GameEngineResource } from "~/playable-game/type/GameEngineResource";
 import { GameCriticalFailureBoundary } from "~/game-presentation/ui/GameCriticalFailureBoundary";
 import { useEffect, useState, type ReactNode } from "react";
@@ -6,7 +7,7 @@ import { RotateCcw } from "lucide-react";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import { createTutorialGameFx } from "~/game-onboarding/fx/createTutorialGameFx";
 import { usePracticeBoardController } from "~/game-onboarding/ui/usePracticeBoardController";
-import type { TutorialTemplateUid } from "~/game-onboarding/type/TutorialTemplateUid";
+import type { TutorialSpaceUid } from "~/game-onboarding/type/TutorialSpaceUid";
 import type { GameEngine } from "~/playable-game/type/GameEngine";
 import { useRuntimeSelector } from "~/game-presentation/ui/useRuntimeSelector";
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
@@ -26,9 +27,9 @@ const silentAudio: GameAudioControl = {
 };
 interface PracticeBoardProps extends usePracticeBoardController.Props {}
 
-function PracticeBoard({ templateUid }: PracticeBoardProps) {
+function PracticeBoard({ spaceUid }: PracticeBoardProps) {
 	const { onRuntimeReadyFn } = usePracticeBoardController({
-		templateUid,
+		spaceUid,
 	});
 	return (
 		<Canvas>
@@ -42,7 +43,7 @@ function PracticeBoard({ templateUid }: PracticeBoardProps) {
 	);
 }
 
-function usePracticeGame(templateUid: TutorialTemplateUid) {
+function usePracticeGame(spaceUid: TutorialSpaceUid) {
 	const [result, setResultFn] = useState<
 		| {
 				readonly kind: "loading";
@@ -63,7 +64,7 @@ function usePracticeGame(templateUid: TutorialTemplateUid) {
 		void RendererRuntime.runPromiseExit(
 			Effect.scoped(
 				Effect.gen(function* () {
-					const resource = yield* createTutorialGameFx(templateUid);
+					const resource = yield* createTutorialGameFx(spaceUid);
 					if (controller.signal.aborted) return;
 					setResultFn({
 						kind: "ready",
@@ -86,14 +87,14 @@ function usePracticeGame(templateUid: TutorialTemplateUid) {
 		});
 		return () => controller.abort();
 	}, [
-		templateUid,
+		spaceUid,
 	]);
 	if (result.kind === "failed") throw result.error;
 	return result.kind === "ready" ? result.resource : undefined;
 }
 
-function Practice({ templateUid }: { readonly templateUid: TutorialTemplateUid }) {
-	const resource = usePracticeGame(templateUid);
+function Practice({ spaceUid }: { readonly spaceUid: TutorialSpaceUid }) {
+	const resource = usePracticeGame(spaceUid);
 	const game = resource?.game;
 	const { translate } = useGameTranslation();
 	if (game === undefined || resource === undefined)
@@ -107,7 +108,7 @@ function Practice({ templateUid }: { readonly templateUid: TutorialTemplateUid }
 			<GameAudioContext value={silentAudio}>
 				<GamePackTranslationProvider config={game.config}>
 					<GameEngineProvider game={game}>
-						<PracticeBoard templateUid={templateUid} />
+						<PracticeBoard spaceUid={spaceUid} />
 					</GameEngineProvider>
 				</GamePackTranslationProvider>
 			</GameAudioContext>
@@ -157,11 +158,11 @@ function Preview({
 function Example({
 	title,
 	copy,
-	templateUid,
+	spaceUid,
 }: {
 	readonly title: string;
 	readonly copy: string;
-	readonly templateUid: TutorialTemplateUid;
+	readonly spaceUid: TutorialSpaceUid;
 }) {
 	const [version, setVersionFn] = useState(0);
 	return (
@@ -169,20 +170,20 @@ function Example({
 			title={title}
 			copy={copy}
 			resetFn={() => setVersionFn((v) => v + 1)}
-			resetAction={`reset ${templateUid}`}
+			resetAction={`reset ${spaceUid}`}
 		>
 			<div
 				style={{
 					height:
-						templateUid === "puppy-example" || templateUid === "puppy-play-example"
+						spaceUid === "puppy-example" || spaceUid === "puppy-play-example"
 							? 310
 							: 208,
 				}}
-				data-example={templateUid}
+				data-example={spaceUid}
 			>
 				<Practice
 					key={version}
-					templateUid={templateUid}
+					spaceUid={spaceUid}
 				/>
 			</div>
 		</Preview>
@@ -203,7 +204,7 @@ function ProductionExample() {
 			>
 				<Practice
 					key={version}
-					templateUid="production-example"
+					spaceUid="production-example"
 				/>
 			</div>
 			<LinkButton
@@ -228,7 +229,11 @@ function PortalBoard({
 	readonly resetFn: () => void;
 }) {
 	const currentSpace = useRuntimeSelector(game, readCurrentSpaceFn);
-	const inCamp = currentSpace === 0;
+	const inCamp =
+		currentSpace ===
+		readSpaceInstanceIdFn({
+			spaceUid: "portal-camp-example",
+		});
 	return (
 		<div
 			className="mx-auto mt-6 w-[560px]"
@@ -248,7 +253,7 @@ function PortalBoard({
 					className="h-80"
 					data-example={"portal-camp-example"}
 				>
-					<PracticeBoard templateUid={"portal-camp-example"} />
+					<PracticeBoard spaceUid={"portal-camp-example"} />
 				</div>
 			</Preview>
 		</div>
@@ -296,25 +301,25 @@ function PortalExample() {
 export const TutorialExample = (
 	props:
 		| {
-				readonly templateUid: "production-example";
+				readonly spaceUid: "production-example";
 		  }
 		| {
-				readonly templateUid: "portal-camp-example";
+				readonly spaceUid: "portal-camp-example";
 		  }
 		| {
-				readonly templateUid: Exclude<
-					TutorialTemplateUid,
+				readonly spaceUid: Exclude<
+					TutorialSpaceUid,
 					"production-example" | "portal-camp-example"
 				>;
 				readonly title: string;
 				readonly copy: string;
 		  },
 ) => {
-	if (props.templateUid === "production-example") return <ProductionExample />;
-	if (props.templateUid === "portal-camp-example") return <PortalExample />;
+	if (props.spaceUid === "production-example") return <ProductionExample />;
+	if (props.spaceUid === "portal-camp-example") return <PortalExample />;
 	return (
 		<Example
-			templateUid={props.templateUid}
+			spaceUid={props.spaceUid}
 			title={props.title}
 			copy={props.copy}
 		/>

@@ -4,7 +4,7 @@ import type { GraphOperationIndex } from "~/graph/type/GraphOperationIndex";
 import type { GraphAuditFact } from "~/graph/type/GraphAuditFact";
 import type { GraphAuditIndex } from "~/graph/type/GraphAuditIndex";
 
-type OperationFactKind = Exclude<GraphAuditFact["kind"], "template">;
+type OperationFactKind = Exclude<GraphAuditFact["kind"], "space">;
 
 /** Presence-only facts share canonical operation roles and outputs with discovery and flow. */
 export const compileGraphAuditFn = (
@@ -13,7 +13,7 @@ export const compileGraphAuditFn = (
 ): GraphAuditIndex => {
 	const connected = new Set<string>();
 	const nonReference = new Set<string>();
-	const templates = new Map<string, Set<string>>();
+	const spaces = new Map<string, Set<string>>();
 	const nonProducingCommands = new Set<string>();
 	const evidence = new Map<string, Map<OperationFactKind, Set<string>>>();
 	const addFn = (nodeId: string, kind: OperationFactKind, operationId: string) => {
@@ -40,10 +40,10 @@ export const compileGraphAuditFn = (
 			nonReference.add(edge.from);
 			nonReference.add(edge.to);
 		}
-		if (edge.kind === "template-item") {
-			const sources = templates.get(edge.to) ?? new Set<string>();
+		if (edge.kind === "space-item") {
+			const sources = spaces.get(edge.to) ?? new Set<string>();
 			sources.add(edge.from);
-			templates.set(edge.to, sources);
+			spaces.set(edge.to, sources);
 		}
 	}
 	for (const participant of operations.participants) {
@@ -107,9 +107,9 @@ export const compileGraphAuditFn = (
 							.slice(0, 3),
 					};
 				});
-				const sources = templates.get(node.id);
+				const sources = spaces.get(node.id);
 				itemFacts.push({
-					kind: "template",
+					kind: "space",
 					count: sources?.size ?? 0,
 					nodeIds: [
 						...(sources ?? []),

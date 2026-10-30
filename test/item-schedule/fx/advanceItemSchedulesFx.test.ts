@@ -1,3 +1,4 @@
+import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Effect } from "effect";
 import { expect, it, vi } from "vitest";
 
@@ -38,7 +39,14 @@ it("ages all eligible timers without mutating the input or replacing untouched i
 	Effect.runSync(
 		Effect.gen(function* () {
 			yield* spawnFx("b-timer", "clock", 0);
-			yield* spawnFx("a-timer", "clock", 0, 1);
+			yield* spawnFx(
+				"a-timer",
+				"clock",
+				0,
+				readSpaceInstanceIdFn({
+					spaceUid: "remote",
+				}),
+			);
 			yield* spawnFx("paused", "result", 1);
 			yield* spawnFx("passive", "permit", 2);
 			const runtime = yield* readRuntimeFx();
@@ -145,7 +153,9 @@ it.each([
 				expect(advanced.facts[0]).toMatchObject({
 					type: "job:queued",
 					ownerItemId: "m-clock",
-					space: 0,
+					space: readSpaceInstanceIdFn({
+						spaceUid: "home",
+					}),
 				});
 			}
 			expect(

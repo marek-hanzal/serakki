@@ -1,4 +1,4 @@
 {"id":"bridge-test-manual","type":"mode","data":{"mode":"manual"}}
-{"id":"bridge-test-ending","type":"apply_template","data":{"space":90,"templateUid":"l3y9r2cky10eu8ghgt321fr9"}}
-{"id":"bridge-test-workshop","type":"apply_template","data":{"space":1,"templateUid":"uea5g8c965ndeh8lthed0h1q"}}
-{"id":"bridge-test-view","type":"board","data":{"space":1}}
+{"id":"bridge-test-ending","type":"reset_space","data":{"space":"[\"global\",\"l3y9r2cky10eu8ghgt321fr9\"]","spaceUid":"l3y9r2cky10eu8ghgt321fr9"}}
+{"id":"bridge-test-workshop","type":"reset_space","data":{"space":"[\"global\",\"ocorn4h6vnhdzj601ydz39h8\"]","spaceUid":"uea5g8c965ndeh8lthed0h1q"}}
+{"id":"bridge-test-view","type":"board","data":{"space":"[\"global\",\"ocorn4h6vnhdzj601ydz39h8\"]"}}

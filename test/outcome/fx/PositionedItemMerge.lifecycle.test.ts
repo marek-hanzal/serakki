@@ -1,3 +1,4 @@
+import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Effect } from "effect";
 import { expect, it } from "vitest";
 import { useGameFx } from "~test/support/useGameFx";
@@ -42,7 +43,7 @@ it("keeps a merge-blocked completion ready while independent work finishes, then
 			{
 				...dropFn(),
 				position: undefined,
-				space: 0,
+				spaceUid: "home",
 				itemUid: "output",
 			},
 		]),
@@ -73,8 +74,22 @@ it("keeps a merge-blocked completion ready while independent work finishes, then
 	});
 	const result = Effect.runSync(
 		Effect.gen(function* () {
-			yield* spawnFx("sender", "source", 0, 0);
-			yield* spawnFx("independent", "blocker", 2, 0);
+			yield* spawnFx(
+				"sender",
+				"source",
+				0,
+				readSpaceInstanceIdFn({
+					spaceUid: "home",
+				}),
+			);
+			yield* spawnFx(
+				"independent",
+				"blocker",
+				2,
+				readSpaceInstanceIdFn({
+					spaceUid: "home",
+				}),
+			);
 			yield* spawnFx("target", "target", 1);
 			for (const [ownerItemId, lineUid] of [
 				[
@@ -132,7 +147,12 @@ it("keeps a merge-blocked completion ready while independent work finishes, then
 	);
 	expect(
 		result.blocked.runtime.items.filter(
-			(item) => item.location.scope === "board" && item.location.space === 1,
+			(item) =>
+				item.location.scope === "board" &&
+				item.location.space ===
+					readSpaceInstanceIdFn({
+						spaceUid: "remote",
+					}),
 		),
 	).toHaveLength(1);
 	expect(result.blocked.events.some((event) => event.type === "item:merged")).toBe(false);
@@ -176,7 +196,13 @@ it.each([
 								{
 									action: "space",
 									effect: "keep",
-									space: mode === "previous" ? "previous" : 2,
+									space:
+										mode === "previous"
+											? "previous"
+											: {
+													type: "space",
+													spaceUid: "room-2",
+												},
 								},
 							],
 						},
@@ -186,8 +212,22 @@ it.each([
 		Effect.gen(function* () {
 			yield* spawnFx("target", "target", 1);
 			if (mode === "transport") {
-				yield* spawnFx("full-a", "blocker", 0, 2);
-				yield* spawnFx("full-b", "blocker", 1, 2);
+				yield* spawnFx(
+					"full-a",
+					"blocker",
+					0,
+					readSpaceInstanceIdFn({
+						spaceUid: "room-2",
+					}),
+				);
+				yield* spawnFx(
+					"full-b",
+					"blocker",
+					1,
+					readSpaceInstanceIdFn({
+						spaceUid: "room-2",
+					}),
+				);
 			}
 			const store = yield* CommittedTransitionsFx;
 			const before = yield* store.read;

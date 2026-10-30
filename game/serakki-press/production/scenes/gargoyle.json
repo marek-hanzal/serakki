@@ -1,6 +1,4 @@
 {
-	"template": "press-gargoyle-tickle",
-	"space": 0,
 	"durationMs": 8800,
 	"camera": [
 		{
@@ -78,5 +76,6 @@
 			"atMs": 1200,
 			"down": false
 		}
-	]
+	],
+	"spaceUid": "press-gargoyle-tickle"
 }

@@ -277,7 +277,7 @@ it("keeps shadowed directional merges and receiver transport ownership distinct"
 			],
 			[
 				"item:A",
-				"space:7",
+				"space:T",
 				"merge-space",
 				2,
 				"receiver",
@@ -322,7 +322,10 @@ it("keeps shadowed directional merges and receiver transport ownership distinct"
 			merge: [
 				{
 					action: "space",
-					space: 9,
+					space: {
+						type: "space",
+						spaceUid: "room-9",
+					},
 					effect: "spend",
 				},
 			],

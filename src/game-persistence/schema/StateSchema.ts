@@ -1,9 +1,8 @@
 import { AtmosphereStateBySpaceSchema } from "~/atmosphere/schema/AtmosphereStateBySpaceSchema";
-import { TemplateUidBySpaceSchema } from "~/game-runtime/schema/TemplateUidBySpaceSchema";
+import { SpaceUidByInstanceSchema } from "~/game-runtime/schema/SpaceUidByInstanceSchema";
 import { z } from "zod";
 import { GameTimeSchema } from "~/game-time/schema/GameTimeSchema";
 import { CheatStateSchema } from "~/game-runtime/schema/CheatStateSchema";
-import { NonNegativeIntegerSchema } from "~/game-value/schema/NonNegativeIntegerSchema";
 import { IdSchema } from "~/game-value/schema/IdSchema";
 import { JobQueueRequestSchema } from "~/production-job/schema/JobQueueRequestSchema";
 import { JobSchema } from "~/production-job/schema/JobSchema";
@@ -24,16 +23,16 @@ export const StateSchema = z
 			.optional()
 			.describe("Simple mode for this exact save; omission means disabled."),
 		cheats: CheatStateSchema.describe("Persisted cheat switches for this exact Game save."),
-		currentSpace: NonNegativeIntegerSchema.describe(
+		currentSpace: IdSchema.describe(
 			"The persistent board space currently presented to the player.",
 		),
-		previousSpace: NonNegativeIntegerSchema.optional().describe(
+		previousSpace: IdSchema.optional().describe(
 			"The space last left by a committed navigation; absent before the first transition.",
 		),
 		currentPlaylistUid: IdSchema.optional().describe(
 			"The active named background playlist; absence selects the global Music playlist.",
 		),
-		templateUidBySpace: TemplateUidBySpaceSchema,
+		spaceUidByInstance: SpaceUidByInstanceSchema,
 		items: z.array(StateItemSchema),
 		jobs: z.array(JobSchema),
 		jobQueue: z.array(JobQueueRequestSchema),

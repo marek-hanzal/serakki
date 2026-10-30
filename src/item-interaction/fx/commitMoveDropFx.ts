@@ -1,6 +1,6 @@
+import { isSpaceCellFn } from "~/space/fn/isSpaceCellFn";
 import { releaseItemMovementHoldRuntimeFx } from "~/item-interaction/fx/releaseItemMovementHoldRuntimeFx";
-import { GameConfigFx } from "~/game-config/context/GameConfigFx";
-import { readBoardSizeFn } from "~/game-runtime/fn/readBoardSizeFn";
+import { readBoardGeometryFx } from "~/game-runtime/fx/readBoardGeometryFx";
 import { Array, Data, Effect, Option, pipe } from "effect";
 
 import type { IdSchema } from "~/game-value/schema/IdSchema";
@@ -137,17 +137,15 @@ const moveItemFx = Effect.fn("moveItemFx")(function* ({
 					}),
 				);
 			}
-			const config = yield* GameConfigFx;
-			const size = readBoardSizeFn({
+			const geometry = yield* readBoardGeometryFx({
 				runtime,
-				config,
 				space: location.space,
 			});
 			if (
-				location.position.x < 0 ||
-				location.position.y < 0 ||
-				location.position.x >= size.width ||
-				location.position.y >= size.height
+				!isSpaceCellFn({
+					geometry,
+					position: location.position,
+				})
 			)
 				return yield* Effect.fail(new InvalidDropLocationError());
 			const movedItem = yield* reviseRuntimeItemFx({

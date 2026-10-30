@@ -1,3 +1,4 @@
+import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { createTestArtworkMaterial } from "~test/tile-rendering/support/createTestArtworkMaterial";
 import { Cause, Effect, Exit } from "effect";
 import { describe, expect, it, vi } from "vitest";
@@ -6,7 +7,13 @@ import type { TileActorItem } from "~/tile-presentation/type/TileActorItem";
 import { createMainActorStoreFx } from "~/tile-rendering/fx/createMainActorStoreFx";
 import { createDragActor } from "~test/tile-interaction/fx/MainDragController.test/actors";
 
-const board = (x: number, y: number, space = 0) =>
+const board = (
+	x: number,
+	y: number,
+	space = readSpaceInstanceIdFn({
+		spaceUid: "home",
+	}),
+) =>
 	({
 		scope: "board",
 		space,
@@ -19,7 +26,9 @@ const board = (x: number, y: number, space = 0) =>
 const otherBoard = (x: number) =>
 	({
 		scope: "board",
-		space: 1,
+		space: readSpaceInstanceIdFn({
+			spaceUid: "remote",
+		}),
 		position: {
 			x,
 			y: 0,
@@ -129,8 +138,26 @@ describe("main canonical occupancy", () => {
 
 	it("clears old-space and teardown occupancy with the canonical projection", () => {
 		const store = Effect.runSync(createMainActorStoreFx());
-		const oldSpace = item("runtime:old", board(0, 0, 0));
-		const nextSpace = item("runtime:next", board(0, 0, 1));
+		const oldSpace = item(
+			"runtime:old",
+			board(
+				0,
+				0,
+				readSpaceInstanceIdFn({
+					spaceUid: "home",
+				}),
+			),
+		);
+		const nextSpace = item(
+			"runtime:next",
+			board(
+				0,
+				0,
+				readSpaceInstanceIdFn({
+					spaceUid: "remote",
+				}),
+			),
+		);
 		Effect.runSync(
 			store.replaceCanonicalItemsFx([
 				oldSpace,

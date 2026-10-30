@@ -1,3 +1,4 @@
+import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { createTestMaterial } from "~test/artwork-material/support/createTestMaterial";
 import { RegistryContext, scheduleTask } from "@effect/atom-react";
 import { Effect, Exit, Layer } from "effect";
@@ -104,19 +105,13 @@ export const setup = async ({
 			},
 			start: {
 				time: 720,
-				currentSpace: 0,
-				spaces: [
-					{
-						space: 0,
-						templateUid: "initial",
-					},
-					{
-						space: 1,
-						templateUid: "elsewhere",
-					},
+				currentSpaceUid: "initial",
+				initialSpaceUids: [
+					"initial",
+					"elsewhere",
 				],
 			},
-			templates: [
+			spaces: [
 				{
 					atmosphereUid: "atmosphere:default",
 					uid: "elsewhere",
@@ -153,6 +148,22 @@ export const setup = async ({
 							y: 2,
 						},
 					],
+				},
+				{
+					uid: "home",
+					title: "home",
+					width: 4,
+					height: 3,
+					atmosphereUid: "atmosphere:default",
+					board: [],
+				},
+				{
+					uid: "remote",
+					title: "remote",
+					width: 4,
+					height: 3,
+					atmosphereUid: "atmosphere:default",
+					board: [],
 				},
 			],
 			items: {
@@ -318,7 +329,9 @@ export const setup = async ({
 											...item,
 											location: {
 												scope: "board" as const,
-												space: 0,
+												space: readSpaceInstanceIdFn({
+													spaceUid: "initial",
+												}),
 												position: {
 													x: 0,
 													y: 1,

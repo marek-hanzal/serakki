@@ -1,4 +1,6 @@
 import { match } from "ts-pattern";
+import { isSpaceCellFn } from "~/space/fn/isSpaceCellFn";
+import type { SpaceGeometry } from "~/space/type/SpaceGeometry";
 import type { BoardGridCell } from "~/board-authoring/type/BoardGridCell";
 import type { BoardGridPosition } from "~/board-authoring/type/BoardGridPosition";
 
@@ -17,12 +19,11 @@ export namespace editBoardGridCellsFn {
 				readonly type: "move";
 				readonly source: BoardGridCell;
 				readonly target: BoardGridPosition;
-				readonly width: number;
-				readonly height: number;
+				readonly geometry: SpaceGeometry;
 		  };
 }
 
-/** Replaces an occupied destination when moving; other authored cells keep their identities. */
+/** Authored movement swaps placements; it never executes gameplay or silently discards another Item. */
 export const editBoardGridCellsFn = (
 	cells: ReadonlyArray<BoardGridCell>,
 	edit: editBoardGridCellsFn.Edit,
@@ -32,20 +33,38 @@ export const editBoardGridCellsFn = (
 			{
 				type: "move",
 			},
-			({ source, target, width, height }) => {
-				if (target.x < 0 || target.x >= width || target.y < 0 || target.y >= height)
+			({ source, target, geometry }) => {
+				if (
+					!isSpaceCellFn({
+						geometry,
+						position: target,
+					})
+				)
 					return cells;
-				return [
-					...cells.filter(
-						({ x, y }) =>
-							(x !== source.x || y !== source.y) &&
-							(x !== target.x || y !== target.y),
-					),
-					{
-						...source,
-						...target,
-					},
-				];
+				if (source.x === target.x && source.y === target.y) return cells;
+				const occupied = cells.find(({ x, y }) => x === target.x && y === target.y);
+				if (
+					occupied !== undefined &&
+					!isSpaceCellFn({
+						geometry,
+						position: source,
+					})
+				)
+					return cells;
+				return cells.map((cell) => {
+					if (cell.x === source.x && cell.y === source.y)
+						return {
+							...cell,
+							...target,
+						};
+					if (cell === occupied)
+						return {
+							...cell,
+							x: source.x,
+							y: source.y,
+						};
+					return cell;
+				});
 			},
 		)
 		.with(

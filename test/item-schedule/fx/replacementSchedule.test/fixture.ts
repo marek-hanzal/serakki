@@ -1,3 +1,4 @@
+import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
 import { Effect } from "effect";
 import { expect } from "vitest";
@@ -82,7 +83,7 @@ export const createConfigFn = (
 				height: 1,
 			},
 		},
-		templates: [
+		spaces: [
 			{
 				atmosphereUid: "atmosphere:default",
 				uid: "initial",
@@ -91,15 +92,20 @@ export const createConfigFn = (
 				height: 1,
 				board: [],
 			},
+			{
+				uid: "room-7",
+				title: "room-7",
+				width: 2,
+				height: 1,
+				atmosphereUid: "atmosphere:default",
+				board: [],
+			},
 		],
 		start: {
 			time: 720,
-			currentSpace: 0,
-			spaces: [
-				{
-					space: 0,
-					templateUid: "initial",
-				},
+			currentSpaceUid: "initial",
+			initialSpaceUids: [
+				"initial",
 			],
 		},
 		items: {
@@ -203,7 +209,9 @@ export const setupFx = Effect.gen(function* () {
 		itemUid: "mover",
 		location: {
 			scope: "board",
-			space: 0,
+			space: readSpaceInstanceIdFn({
+				spaceUid: "initial",
+			}),
 			position: {
 				x: 0,
 				y: 0,
@@ -215,7 +223,9 @@ export const setupFx = Effect.gen(function* () {
 		itemUid: "old",
 		location: {
 			scope: "board",
-			space: 0,
+			space: readSpaceInstanceIdFn({
+				spaceUid: "initial",
+			}),
 			position: {
 				x: 1,
 				y: 0,

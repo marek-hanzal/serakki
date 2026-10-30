@@ -81,7 +81,7 @@ const MergeFields = ({
 							if (merge.action === "space")
 								return readSpaceDestinationLabelFn(
 									merge.space,
-									project.config.templates,
+									project.config.spaces,
 								);
 							const itemUid = merge.target.itemUid;
 							return `Merge ${index + 1} — ${readItemLabelFn(

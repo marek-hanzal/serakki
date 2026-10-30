@@ -22,17 +22,20 @@ export const readProjectFormValuesFn = (
 	board: {
 		...project.config.meta.board,
 	},
-	templates: (project.config.templates ?? []).map((template) => ({
-		...template,
-		board: template.board.map((cell) => ({
+	spaces: (project.config.spaces ?? []).map((space) => ({
+		...space,
+		mask: space.mask.map((position) => ({
+			...position,
+		})),
+		board: space.board.map((cell) => ({
 			...cell,
 		})),
 	})),
 	start: {
 		time: project.config.start.time,
-		currentSpace: project.config.start.currentSpace,
-		spaces: project.config.start.spaces.map((entry) => ({
-			...entry,
-		})),
+		currentSpaceUid: project.config.start.currentSpaceUid,
+		initialSpaceUids: [
+			...project.config.start.initialSpaceUids,
+		],
 	},
 });

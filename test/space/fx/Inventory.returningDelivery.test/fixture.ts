@@ -1,3 +1,4 @@
+import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Effect } from "effect";
 import {
 	inventoryStateFn,
@@ -78,11 +79,21 @@ export const returningInventoryStateFn = () => {
 	material.remainingUnits = 3;
 	material.mergeSequence = 4;
 	material.inventories = {
-		room: 20001,
+		room: readSpaceInstanceIdFn({
+			spaceUid: "room",
+			ownerItemId: "material",
+		}),
 	};
-	state.templateUidBySpace = {
-		20001: "room",
-		20002: "room",
+	state.spaceUidByInstance = {
+		...state.spaceUidByInstance,
+		[readSpaceInstanceIdFn({
+			spaceUid: "room",
+			ownerItemId: "material",
+		})]: "room",
+		[readSpaceInstanceIdFn({
+			spaceUid: "room",
+			ownerItemId: "buffered-child",
+		})]: "room",
 	};
 	state.defaultLineByOwnerItemId = {
 		material: "hold",
@@ -98,7 +109,10 @@ export const returningInventoryStateFn = () => {
 				inputIndex: 0,
 			},
 			inventories: {
-				room: 20002,
+				room: readSpaceInstanceIdFn({
+					spaceUid: "room",
+					ownerItemId: "buffered-child",
+				}),
 			},
 		},
 		{
@@ -106,7 +120,10 @@ export const returningInventoryStateFn = () => {
 			itemUid: "token",
 			location: {
 				scope: "board",
-				space: 20001,
+				space: readSpaceInstanceIdFn({
+					spaceUid: "room",
+					ownerItemId: "material",
+				}),
 				position: {
 					x: 0,
 					y: 0,
@@ -118,7 +135,10 @@ export const returningInventoryStateFn = () => {
 			itemUid: "token",
 			location: {
 				scope: "board",
-				space: 20002,
+				space: readSpaceInstanceIdFn({
+					spaceUid: "room",
+					ownerItemId: "buffered-child",
+				}),
 				position: {
 					x: 0,
 					y: 0,

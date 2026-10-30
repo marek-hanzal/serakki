@@ -7,5 +7,5 @@ export interface GraphDiscoveryNode {
 	readonly missing?: boolean;
 	readonly lifetimeSeconds?: number;
 	readonly intervalSeconds?: number;
-	readonly templateUid?: string;
+	readonly spaceUid?: string;
 }

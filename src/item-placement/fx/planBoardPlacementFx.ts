@@ -1,10 +1,7 @@
-import { readBoardSizeFn } from "~/game-runtime/fn/readBoardSizeFn";
+import { readBoardGeometryFx } from "~/game-runtime/fx/readBoardGeometryFx";
 import { Effect, Random } from "effect";
 import { match } from "ts-pattern";
 import type { PositiveIntegerSchema } from "~/game-value/schema/PositiveIntegerSchema";
-import { GameConfigFx } from "~/game-config/context/GameConfigFx";
-import type { SizeSchema } from "~/item-location/schema/SizeSchema";
-import type { PositionSchema } from "~/item-location/schema/PositionSchema";
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import type { BoardLocationSchema } from "~/item-location/schema/BoardLocationSchema";
 import { orderGridLocationsFn } from "~/item-placement/fn/orderGridLocationsFn";
@@ -27,26 +24,18 @@ interface PlanBoardPlacementProps {
 const resolveBoardPlacementOriginFx = Effect.fn("resolveBoardPlacementOriginFx")(function* ({
 	origin,
 	placement,
-	size,
+	locations,
 }: {
 	readonly origin: BoardLocationSchema.Type;
 	readonly placement: PlacementSchema.Type;
-	readonly size: SizeSchema.Type;
+	readonly locations: readonly BoardLocationSchema.Type[];
 }) {
 	return yield* match(placement)
 		.with(PlacementSchema.enum.Drop, () => Effect.succeed(origin.position))
 		.with(PlacementSchema.enum.Random, () =>
-			Random.nextIntBetween(0, size.width * size.height, {
+			Random.nextIntBetween(0, locations.length, {
 				halfOpen: true,
-			}).pipe(
-				Effect.map(
-					(index) =>
-						({
-							x: index % size.width,
-							y: Math.floor(index / size.width),
-						}) satisfies PositionSchema.Type,
-				),
-			),
+			}).pipe(Effect.map((index) => locations[index].position)),
 		)
 		.exhaustive();
 });
@@ -59,20 +48,18 @@ export const planBoardPlacementFx = Effect.fn("planBoardPlacementFx")(function* 
 	quantity,
 	runtime,
 }: PlanBoardPlacementProps) {
-	const config = yield* GameConfigFx;
-	const size = readBoardSizeFn({
+	const geometry = yield* readBoardGeometryFx({
 		runtime,
-		config,
+		space: origin.space,
+	});
+	const boardLocations = readBoardLocationsFn({
+		geometry,
 		space: origin.space,
 	});
 	const placementOrigin = yield* resolveBoardPlacementOriginFx({
 		origin,
 		placement,
-		size,
-	});
-	const boardLocations = readBoardLocationsFn({
-		size,
-		space: origin.space,
+		locations: boardLocations,
 	});
 	const locations =
 		quantity === 1

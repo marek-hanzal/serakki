@@ -1,3 +1,4 @@
+import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Effect } from "effect";
 import { describe, expect, it } from "vitest";
 import { useGameFx } from "~test/support/useGameFx";
@@ -7,7 +8,7 @@ import {
 	enterInventoryFx,
 	removeInventoryItemFx,
 } from "~test/space/support/inventoryTestConfig";
-import { applyBoardTemplateFx } from "~/board-template/fx/applyBoardTemplateFx";
+import { resetSpaceFx } from "~/space/fx/resetSpaceFx";
 
 describe("Inventory lifecycle", () => {
 	it("returns from a deleted viewed room to surviving history without reviving the deleted address", () => {
@@ -33,7 +34,7 @@ describe("Inventory lifecycle", () => {
 		expect(result.second.previousSpace).toBe(result.first.currentSpace);
 		expect(result.removed.currentSpace).toBe(result.first.currentSpace);
 		expect(result.removed.previousSpace).toBe(result.first.currentSpace);
-		expect(result.removed.templateUidBySpace[result.second.currentSpace]).toBeUndefined();
+		expect(result.removed.spaceUidByInstance[result.second.currentSpace]).toBeUndefined();
 		expect(
 			result.removed.items.some(
 				(item) =>
@@ -44,9 +45,9 @@ describe("Inventory lifecycle", () => {
 		expect(result.reused.currentSpace).toBe(result.first.currentSpace);
 	});
 
-	it("initializes self-referential templates lazily and recursively deletes nested rooms with start fallback", () => {
+	it("initializes self-referential spaces lazily and recursively deletes nested rooms with start fallback", () => {
 		const config = inventoryTestConfigFn();
-		config.templates![0]!.board = [
+		config.spaces![0]!.board = [
 			{
 				itemUid: "warehouse",
 				x: 0,
@@ -80,28 +81,42 @@ describe("Inventory lifecycle", () => {
 		);
 		expect(result.outer.items).toHaveLength(4);
 		expect(result.child.inventories).toBeUndefined();
-		expect(Object.keys(result.outer.templateUidBySpace)).toHaveLength(1);
+		expect(Object.keys(result.outer.spaceUidByInstance)).toHaveLength(2);
 		expect(result.inner.items).toHaveLength(5);
-		expect(Object.keys(result.inner.templateUidBySpace)).toHaveLength(2);
+		expect(Object.keys(result.inner.spaceUidByInstance)).toHaveLength(3);
 		expect(result.inner.previousSpace).toBe(result.outer.currentSpace);
-		expect(result.removed.currentSpace).toBe(0);
+		expect(result.removed.currentSpace).toBe(
+			readSpaceInstanceIdFn({
+				spaceUid: "home",
+			}),
+		);
 		expect(result.removed.previousSpace).toBeUndefined();
-		expect(result.removed.templateUidBySpace).toEqual({});
+		expect(result.removed.spaceUidByInstance).toEqual({
+			[readSpaceInstanceIdFn({
+				spaceUid: "home",
+			})]: "home",
+		});
 		expect(result.removed.items.map((item) => item.id)).toEqual([
 			"second",
 			"cargo",
 		]);
 		expect(result.removed.jobs).toEqual([]);
 		expect(result.removed.jobQueue).toEqual([]);
-		expect(result.reused.currentSpace).toBe(result.outer.currentSpace);
+		expect(result.reused.currentSpace).toBe(
+			readSpaceInstanceIdFn({
+				spaceUid: "room",
+				ownerItemId: "second",
+			}),
+		);
+		expect(result.reused.currentSpace).not.toBe(result.outer.currentSpace);
 		expect(result.reused.items.find((item) => item.id === "second")?.inventories?.room).toBe(
-			result.outer.currentSpace,
+			result.reused.currentSpace,
 		);
 	});
 
 	it("a template reset destroys nested owned rooms while preserving the surviving outer binding", () => {
 		const config = inventoryTestConfigFn();
-		config.templates![0]!.board = [
+		config.spaces![0]!.board = [
 			{
 				itemUid: "warehouse",
 				x: 0,
@@ -118,8 +133,8 @@ describe("Inventory lifecycle", () => {
 				)!;
 				const inner = yield* enterInventoryFx(child.id);
 				yield* enterInventoryFx("first");
-				const reset = yield* applyBoardTemplateFx({
-					templateUid: "room",
+				const reset = yield* resetSpaceFx({
+					spaceUid: "room",
 				});
 				return {
 					outer,
@@ -139,7 +154,7 @@ describe("Inventory lifecycle", () => {
 			result.outer.currentSpace,
 		);
 		expect(result.reset.items.some((item) => item.id === result.child.id)).toBe(false);
-		expect(result.reset.templateUidBySpace[result.inner.currentSpace]).toBeUndefined();
+		expect(result.reset.spaceUidByInstance[result.inner.currentSpace]).toBeUndefined();
 		expect(result.reset.previousSpace).toBeUndefined();
 		expect(
 			result.reset.items.filter(

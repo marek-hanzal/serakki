@@ -1,6 +1,5 @@
-import { readBoardSizeFn } from "~/game-runtime/fn/readBoardSizeFn";
+import { readBoardGeometryFx } from "~/game-runtime/fx/readBoardGeometryFx";
 import { Effect } from "effect";
-import { GameConfigFx } from "~/game-config/context/GameConfigFx";
 import { GameEventEnumSchema } from "~/game-event/schema/GameEventEnumSchema";
 import type { GameEventSchema } from "~/game-event/schema/GameEventSchema";
 import { readBoardRuntimeItemByIdFx } from "~/game-runtime/fx/readBoardRuntimeItemByIdFx";
@@ -29,12 +28,10 @@ export const relocateBoardItemFx = Effect.fn("relocateBoardItemFx")(function* ({
 		itemId,
 		runtime,
 	});
-	const config = yield* GameConfigFx;
 	const available = readEmptyLocationsFn({
 		locations: readBoardLocationsFn({
-			size: readBoardSizeFn({
+			geometry: yield* readBoardGeometryFx({
 				runtime,
-				config,
 				space: origin.space,
 			}),
 			space: origin.space,

@@ -1,3 +1,4 @@
+import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Effect } from "effect";
 import { describe, expect, it } from "vitest";
 
@@ -64,7 +65,9 @@ describe("startLineRuntimeFx", () => {
 		});
 		expect(result.facts).toContainEqual({
 			type: GameEventEnumSchema.enum.ItemConsumed,
-			space: 0,
+			space: readSpaceInstanceIdFn({
+				spaceUid: "home",
+			}),
 			sourceItemId: result.consumedSource.id,
 			itemUid: "water",
 			sourceLocation: result.consumedSource.location,

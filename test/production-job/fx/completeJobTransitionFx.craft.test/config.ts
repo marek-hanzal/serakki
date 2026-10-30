@@ -212,7 +212,19 @@ export const craftCompletionConfig = GameConfigSchema.parse({
 	},
 	start: {
 		time: 720,
-		currentSpace: 0,
-		spaces: [],
+		currentSpaceUid: "home",
+		initialSpaceUids: [
+			"home",
+		],
 	},
+	spaces: [
+		{
+			uid: "home",
+			title: "home",
+			width: 3,
+			height: 2,
+			atmosphereUid: "atmosphere:default",
+			board: [],
+		},
+	],
 } satisfies z.input<typeof GameConfigSchema>);

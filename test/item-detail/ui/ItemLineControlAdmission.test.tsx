@@ -1,3 +1,4 @@
+import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 // @vitest-environment jsdom
 
 import { Effect } from "effect";
@@ -270,7 +271,9 @@ it("rejects connected Stop after a valid Space outcome closes Detail before Reac
 						roll: {
 							origin: {
 								scope: "board",
-								space: 0,
+								space: readSpaceInstanceIdFn({
+									spaceUid: "initial",
+								}),
 								position: {
 									x: 0,
 									y: 0,
@@ -279,7 +282,10 @@ it("rejects connected Stop after a valid Space outcome closes Detail before Reac
 							outcome: [
 								{
 									type: "space",
-									space: 1,
+									space: readSpaceInstanceIdFn({
+										spaceUid: "elsewhere",
+									}),
+									spaceUid: "elsewhere",
 								},
 							],
 						},
@@ -296,10 +302,18 @@ it("rejects connected Stop after a valid Space outcome closes Detail before Reac
 			),
 		);
 		const navigated = f.game.getSnapshotFn();
-		expect(navigated.currentSpace).toBe(1);
-		expect(navigated.templateUidBySpace).toEqual({
-			0: "initial",
-			1: "elsewhere",
+		expect(navigated.currentSpace).toBe(
+			readSpaceInstanceIdFn({
+				spaceUid: "elsewhere",
+			}),
+		);
+		expect(navigated.spaceUidByInstance).toEqual({
+			[readSpaceInstanceIdFn({
+				spaceUid: "initial",
+			})]: "initial",
+			[readSpaceInstanceIdFn({
+				spaceUid: "elsewhere",
+			})]: "elsewhere",
 		});
 		const validity = f.game.readFn(
 			checkRuntimeFx({

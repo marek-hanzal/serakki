@@ -1,3 +1,4 @@
+import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { describe, expect, it } from "vitest";
 
 import { runChain } from "~test/game-tick/support/queuedProducerChainTestRuntime";
@@ -10,7 +11,9 @@ describe("queued producer chain", () => {
 				"B",
 				"A",
 			],
-			1,
+			readSpaceInstanceIdFn({
+				spaceUid: "remote",
+			}),
 		);
 
 		expect(result.settledSteps).toBeLessThan(100);

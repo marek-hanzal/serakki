@@ -319,12 +319,25 @@ beforeEach(() => {
 			},
 			start: {
 				time: 720,
-				currentSpace: 0,
-				spaces: [],
+				currentSpaceUid: "initial",
+				initialSpaceUids: [
+					"initial",
+				],
 			},
 			items: {
 				[item.uid]: item,
 			},
+			spaces: [
+				{
+					uid: "initial",
+					title: "initial",
+					width: 2,
+					height: 2,
+					atmosphereUid: "atmosphere:default",
+					mask: [],
+					board: [],
+				},
+			],
 		}),
 	};
 	state.project = {

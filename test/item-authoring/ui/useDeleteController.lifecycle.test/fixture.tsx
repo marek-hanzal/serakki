@@ -81,10 +81,11 @@ export const mountFn = async ({
 								title: "Stone",
 							},
 						},
-						templates: blocked
+						spaces: blocked
 							? [
 									{
 										atmosphereUid: "atmosphere:default",
+										mask: [],
 										uid: "seed",
 										title: "Seed",
 										width: 1,
@@ -101,12 +102,9 @@ export const mountFn = async ({
 							: [],
 						start: {
 							...config.start,
-							spaces: blocked
+							initialSpaceUids: blocked
 								? [
-										{
-											space: 0,
-											templateUid: "seed",
-										},
+										"seed",
 									]
 								: [],
 						},

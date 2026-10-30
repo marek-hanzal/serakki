@@ -3,8 +3,8 @@ import { type GameDiagnosticRuntimeItem } from "~/game-incident/type/GameDiagnos
 import { type GameDiagnosticRuntimeJob } from "~/game-incident/type/GameDiagnosticRuntimeJob";
 import { type GameDiagnosticRuntimeDefaultLine } from "~/game-incident/type/GameDiagnosticRuntimeDefaultLine";
 export interface GameDiagnosticRuntime {
-	readonly currentSpace: number;
-	readonly previousSpace?: number;
+	readonly currentSpace: string;
+	readonly previousSpace?: string;
 	readonly cheats: {
 		readonly enabled: boolean;
 		readonly everEnabled: boolean;

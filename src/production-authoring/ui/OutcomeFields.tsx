@@ -1,6 +1,5 @@
 import { Markdown } from "~/ui/ui/Markdown";
 import type { ReactNode } from "react";
-import { AuthoredSpaceSchema } from "~/space/schema/AuthoredSpaceSchema";
 import type { ProductionDraft } from "~/production-authoring/type/ProductionDraft";
 import { match } from "ts-pattern";
 import { StudioItemReferenceControl } from "~/authoring-form/ui/StudioItemReferenceControl";
@@ -11,7 +10,7 @@ import { StudioNumberControl } from "~/studio-control/ui/StudioNumberControl";
 import { useFormValidationIssues } from "~/item-authoring/ui/useFormValidationIssues";
 import type { ItemOutcomeSchema } from "~/outcome/schema/ItemOutcomeSchema";
 import type { SpaceOutcomeSchema } from "~/outcome/schema/SpaceOutcomeSchema";
-import type { TemplateOutcomeSchema } from "~/outcome/schema/TemplateOutcomeSchema";
+import type { SpaceResetOutcomeSchema } from "~/outcome/schema/SpaceResetOutcomeSchema";
 import type { MoveOutcomeSchema } from "~/outcome/schema/MoveOutcomeSchema";
 import type { PlaylistOutcomeSchema } from "~/outcome/schema/PlaylistOutcomeSchema";
 import { StudioSearchCombobox } from "~/studio-control/ui/StudioSearchCombobox";
@@ -20,9 +19,8 @@ import { BoardDistancePresentation } from "~/item-query/ui/BoardDistancePresenta
 import { StudioChoiceControl } from "~/studio-control/ui/StudioChoiceControl";
 import { QuantityControl } from "~/production-authoring/ui/QuantityControl";
 import { RulesControl } from "~/production-authoring/ui/RulesControl";
-import { TemplateSelector } from "~/template-authoring/ui/TemplateSelector";
+import { SpaceSelector } from "~/space-authoring/ui/SpaceSelector";
 
-import { LinkButton } from "~/ui/ui/LinkButton";
 import { SectionEnd } from "~/ui/ui/SectionEnd";
 
 interface OutcomeFieldProps<Value extends ProductionDraft.Outcome> {
@@ -35,36 +33,60 @@ const OutcomeTargetSpaceControl = ({
 	value,
 	description,
 }: OutcomeFieldProps<
-	ProductionDraft.Outcome<ItemOutcomeSchema.Type | TemplateOutcomeSchema.Type>
+	ProductionDraft.Outcome<ItemOutcomeSchema.Type | SpaceResetOutcomeSchema.Type>
 > & {
 	readonly description: ReactNode;
 }) => {
+	const project = useStudioProject();
 	const validationIssues = useFormValidationIssues(value);
+	const field = value.type === "item" ? "spaceUid" : "targetSpaceUid";
+	const selected = value.type === "item" ? value.spaceUid : value.targetSpaceUid;
 	return (
-		<StudioNumberControl
-			label="Target space"
+		<StudioSearchCombobox
+			emptyLabel="No matching Spaces"
+			label="Target Space"
 			description={description}
-			required={false}
-			min={0}
-			max={AuthoredSpaceSchema.maxValue ?? undefined}
-			value={value.space ?? Number.NaN}
-			clearLabel="Clear"
-			error={readStudioFormValidationErrorFn(validationIssues, "space")}
-			onChangeFn={(space) => {
-				if (Number.isNaN(space)) {
-					if (value.type === "item") {
-						const { space: _space, position: _position, ...next } = value;
+			value={selected ?? ""}
+			displaySelectedLabel
+			error={readStudioFormValidationErrorFn(validationIssues, field)}
+			options={[
+				{
+					id: "",
+					label: "Action origin",
+					terms: [
+						"origin",
+					],
+				},
+				...project.config.spaces.map(({ uid, title }) => ({
+					id: uid,
+					label: title,
+					terms: [
+						uid,
+						title,
+					],
+				})),
+			]}
+			renderPreviewFn={() => null}
+			onChangeFn={(uid) => {
+				if (value.type === "item") {
+					if (uid === "") {
+						const { spaceUid: _space, position: _position, ...next } = value;
 						onChangeFn(next);
-						return;
-					}
-					const { space: _space, ...next } = value;
-					onChangeFn(next);
-					return;
+					} else
+						onChangeFn({
+							...value,
+							spaceUid: uid,
+						});
+				} else {
+					if (uid === "") {
+						const { targetSpaceUid: _space, ...next } = value;
+						onChangeFn(next);
+					} else
+						onChangeFn({
+							...value,
+							targetSpaceUid: uid,
+						});
 				}
-				onChangeFn({
-					...value,
-					space,
-				});
 			}}
 		/>
 	);
@@ -76,7 +98,7 @@ const ItemOutcomeFields = ({
 }: OutcomeFieldProps<ProductionDraft.Outcome<ItemOutcomeSchema.Type>>) => {
 	const validationIssues = useFormValidationIssues(value);
 	const onChangePositionFn = (axis: "x" | "y", coordinate: number) => {
-		if (value.space === undefined || value.placement !== "drop") return;
+		if (value.spaceUid === undefined || value.placement !== "drop") return;
 		const position = {
 			x: value.position?.x ?? Number.NaN,
 			y: value.position?.y ?? Number.NaN,
@@ -89,7 +111,7 @@ const ItemOutcomeFields = ({
 		}
 		onChangeFn({
 			...value,
-			space: value.space,
+			spaceUid: value.spaceUid,
 			placement: value.placement,
 			position,
 		});
@@ -124,12 +146,12 @@ const ItemOutcomeFields = ({
 				description={
 					<Markdown>
 						{
-							"Leave empty to place the results on the Board where this action happens. To send them to another Board without moving the player, choose its Space number from 0 to 9999.\n\nItems appear near that Board's return portal or center unless you choose a drop position. A job may wait if there is not enough room for all its results."
+							"Leave empty to place the results on the Board where this action happens. To send them to another Board without moving the player, choose its named Space.\n\nItems appear near that Board's return portal or center unless you choose a drop position. A job may wait if there is not enough room for all its results."
 						}
 					</Markdown>
 				}
 			/>
-			{value.space === undefined || value.placement !== "drop" ? null : (
+			{value.spaceUid === undefined || value.placement !== "drop" ? null : (
 				<div
 					className="grid gap-2"
 					data-ui="OutcomeDropOriginFields"
@@ -179,11 +201,7 @@ const SpaceOutcomeFields = ({
 }: OutcomeFieldProps<ProductionDraft.Outcome<SpaceOutcomeSchema.Type>>) => {
 	const validationIssues = useFormValidationIssues(value);
 	if (value.space === "previous") return null;
-	const onPickRandomSpaceFn = () =>
-		onChangeFn({
-			...value,
-			space: Math.floor(Math.random() * 897) + 128,
-		});
+
 	return (
 		<SpaceDestinationControl
 			kindEditable={false}
@@ -194,15 +212,6 @@ const SpaceOutcomeFields = ({
 					...value,
 					space,
 				})
-			}
-			trailing={
-				<LinkButton
-					data-action="pick random space"
-					className="whitespace-nowrap"
-					onClick={onPickRandomSpaceFn}
-				>
-					Pick random space
-				</LinkButton>
 			}
 		/>
 	);
@@ -244,22 +253,22 @@ const MoveOutcomeFields = ({
 	);
 };
 
-const TemplateOutcomeFields = ({
+const SpaceResetOutcomeFields = ({
 	onChangeFn,
 	value,
-}: OutcomeFieldProps<ProductionDraft.Outcome<TemplateOutcomeSchema.Type>>) => {
+}: OutcomeFieldProps<ProductionDraft.Outcome<SpaceResetOutcomeSchema.Type>>) => {
 	const project = useStudioProject();
 	const validationIssues = useFormValidationIssues(value);
 	return (
 		<div className="grid min-w-0 grid-cols-2 gap-x-[var(--ak-panel-padding)]">
-			<TemplateSelector
-				templates={project.config.templates ?? []}
-				value={value.templateUid}
-				error={readStudioFormValidationErrorFn(validationIssues, "templateUid")}
-				onChangeFn={(templateUid) =>
+			<SpaceSelector
+				spaces={project.config.spaces ?? []}
+				value={value.spaceUid}
+				error={readStudioFormValidationErrorFn(validationIssues, "spaceUid")}
+				onChangeFn={(spaceUid) =>
 					onChangeFn({
 						...value,
-						templateUid,
+						spaceUid,
 					})
 				}
 			/>
@@ -269,7 +278,7 @@ const TemplateOutcomeFields = ({
 				description={
 					<Markdown>
 						{
-							"Leave empty to replace the Board where this action happens. Choose a Space number to replace or create a different Board instead."
+							"Leave empty to replace the Board where this action happens. Choose a named Space to replace its global instance instead."
 						}
 					</Markdown>
 				}
@@ -383,10 +392,10 @@ export const OutcomeFields = ({
 			)
 			.with(
 				{
-					type: "template",
+					type: "space-reset",
 				},
 				(outcome) => (
-					<TemplateOutcomeFields
+					<SpaceResetOutcomeFields
 						value={outcome}
 						onChangeFn={onChangeFn}
 					/>

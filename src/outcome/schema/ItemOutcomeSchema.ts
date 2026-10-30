@@ -1,4 +1,3 @@
-import { AuthoredSpaceSchema } from "~/space/schema/AuthoredSpaceSchema";
 import { z } from "zod";
 import { OutcomeEnumSchema } from "./OutcomeEnumSchema";
 
@@ -31,7 +30,7 @@ const BaseItemOutcomeSchema = z
 		placement: PlacementSchema.default(PlacementSchema.enum.Drop).describe(
 			"The board-placement strategy for this outcome; defaults to a local Manhattan-distance drop.",
 		),
-		space: AuthoredSpaceSchema.optional().describe(
+		spaceUid: IdSchema.optional().describe(
 			"Optional destination world space; omission drops around the outcome origin. An explicit destination drops around position when supplied, otherwise around a present return portal or its Board center, without navigation. Random placement uses the destination Board's cells.",
 		),
 		/**
@@ -58,7 +57,7 @@ export const ItemOutcomeSchema = z
 			position: z.never().optional(),
 		}),
 		BaseItemOutcomeSchema.extend({
-			space: AuthoredSpaceSchema,
+			spaceUid: IdSchema,
 			placement: PlacementSchema.extract([
 				"Drop",
 			]).default(PlacementSchema.enum.Drop),

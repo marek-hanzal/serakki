@@ -7,6 +7,6 @@ export class CheatItemPositionUnavailableError extends Data.TaggedError(
 	"CheatItemPositionUnavailableError",
 )<{
 	readonly location: BoardLocationSchema.Type;
-	readonly reason: "out-of-bounds" | "occupied" | "delivery-origin";
+	readonly reason: "out-of-bounds" | "disabled" | "occupied" | "delivery-origin";
 	readonly message: string;
 }> {}

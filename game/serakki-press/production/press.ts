@@ -1,3 +1,4 @@
+import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { createHash } from "node:crypto";
 import { readdir, readFile } from "node:fs/promises";
 import { dirname, join, resolve } from "node:path";
@@ -66,11 +67,11 @@ const seed = createHash("sha256").update(sceneBytes).digest().readUInt32LE();
 const project = ProjectSchema.parse(
 	JSON.parse(await readFile(resolve(dirname(import.meta.filename), "../project.json"), "utf8")),
 );
-const template = project.config.templates?.find((entry) => entry.uid === scene.template);
-if (!template) throw new Error("The scene Template is absent from Serakki Press.");
+const spaceDefinition = project.config.spaces?.find((entry) => entry.uid === scene.spaceUid);
+if (!spaceDefinition) throw new Error("The scene Space definition is absent from Serakki Press.");
 const layout = readMainLayoutFn({
-	boardWidth: template.width,
-	boardHeight: template.height,
+	boardWidth: spaceDefinition.width,
+	boardHeight: spaceDefinition.height,
 });
 const segmentFn = <
 	T extends {
@@ -326,7 +327,7 @@ try {
 		return reply.result.value;
 	};
 	const armingStarted = performance.now();
-	console.log("Armed: reset the chosen Template, then Continue within 30 seconds.");
+	console.log("Armed: reset the chosen Space definition, then Continue within 30 seconds.");
 	while ((await callBoardFn("ready")) !== true) {
 		controller.signal.throwIfAborted();
 		if (performance.now() - armingStarted > 30_000)
@@ -389,8 +390,10 @@ try {
 					await callBoardFn("frame", [
 						pose,
 						bindings.map((binding) => ({
-							space: scene.space,
-							templateUid: scene.template,
+							space: readSpaceInstanceIdFn({
+								spaceUid: scene.spaceUid,
+							}),
+							spaceUid: scene.spaceUid,
 							itemUid: binding.itemUid,
 							...(binding.itemId === undefined
 								? {}

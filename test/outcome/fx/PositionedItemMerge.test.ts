@@ -1,3 +1,4 @@
+import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Effect } from "effect";
 import { expect, it } from "vitest";
 import { useGameFx } from "~test/support/useGameFx";
@@ -31,7 +32,11 @@ it("places then consumes a remote output through canonical replacement in one pu
 		),
 	);
 	expect(result.after.sequence).toBe(result.before.sequence + 1);
-	expect(result.after.runtime.currentSpace).toBe(0);
+	expect(result.after.runtime.currentSpace).toBe(
+		readSpaceInstanceIdFn({
+			spaceUid: "home",
+		}),
+	);
 	expect(result.after.runtime.items).toMatchObject([
 		{
 			id: "target",
@@ -117,6 +122,7 @@ it("never merges a newly placed identity with itself even when its selector matc
 	]);
 	expect(result.events.map((event) => event.type)).toEqual([
 		"item:spawned",
+		"space:reset",
 	]);
 });
 
@@ -200,7 +206,10 @@ it("uses receiver-owned transport but preserves explicit source-rule priority", 
 				merge: [
 					{
 						action: "space",
-						space: 2,
+						space: {
+							type: "space",
+							spaceUid: "room-2",
+						},
 						effect: "keep",
 					},
 				],
@@ -235,10 +244,16 @@ it("uses receiver-owned transport but preserves explicit source-rule priority", 
 	expect(result.runtime.items.find((item) => item.item.uid === "output")?.location).toMatchObject(
 		{
 			scope: "board",
-			space: 2,
+			space: readSpaceInstanceIdFn({
+				spaceUid: "room-2",
+			}),
 		},
 	);
-	expect(result.runtime.currentSpace).toBe(0);
+	expect(result.runtime.currentSpace).toBe(
+		readSpaceInstanceIdFn({
+			spaceUid: "home",
+		}),
+	);
 	expect(result.events).toContainEqual(
 		expect.objectContaining({
 			type: "item:merged",
@@ -268,7 +283,7 @@ it("rolls back earlier outcomes and target replacement when merge output cannot 
 				{
 					...dropFn(),
 					position: undefined,
-					space: 0,
+					spaceUid: "home",
 					itemUid: "output",
 				},
 				dropFn(),
@@ -289,21 +304,22 @@ it("rolls back earlier outcomes and target replacement when merge output cannot 
 	});
 });
 
-it("does not resurrect later quantity identities destroyed by a nested Template reset", () => {
+it("does not resurrect later quantity identities destroyed by a nested Space reset", () => {
 	const base = configFn({
 		...replaceRule,
 		outcome: tableFn([
 			{
-				type: "template",
-				templateUid: "empty",
-				space: 1,
+				type: "space-reset",
+				spaceUid: "empty",
+				targetSpaceUid: "remote",
 				rules: [],
 			},
 		]),
 	});
 	const config = GameConfigSchema.parse({
 		...base,
-		templates: [
+		spaces: [
+			...base.spaces,
 			{
 				atmosphereUid: "atmosphere:default",
 				uid: "empty",
@@ -332,8 +348,10 @@ it("does not resurrect later quantity identities destroyed by a nested Template 
 	expect(result.events.some((event) => event.type === "item:spawned")).toBe(false);
 	expect(result.events).toContainEqual(
 		expect.objectContaining({
-			type: "board:template-applied",
-			space: 1,
+			type: "space:reset",
+			space: readSpaceInstanceIdFn({
+				spaceUid: "remote",
+			}),
 		}),
 	);
 });

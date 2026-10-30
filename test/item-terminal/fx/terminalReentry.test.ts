@@ -1,3 +1,4 @@
+import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { Effect } from "effect";
 import { expect, it } from "vitest";
@@ -83,7 +84,9 @@ it.each([
 				itemUid: "tool",
 				location: {
 					scope: "board",
-					space: 0,
+					space: readSpaceInstanceIdFn({
+						spaceUid: "initial",
+					}),
 					position: {
 						x: 1,
 						y: 0,
@@ -156,7 +159,9 @@ it("keeps the queued expiry identity and older ordinary work when another action
 				itemUid: "tool",
 				location: {
 					scope: "board",
-					space: 0,
+					space: readSpaceInstanceIdFn({
+						spaceUid: "initial",
+					}),
 					position: {
 						x: 1,
 						y: 0,

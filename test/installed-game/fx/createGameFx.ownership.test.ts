@@ -1,3 +1,4 @@
+import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { SimpleModePreferences } from "~/application-settings/service/SimpleModePreferences";
 import { readTestRendererApiFn } from "~test/support/readTestRendererApiFn";
 import { GameIncidentStorage } from "~/installed-game/service/GameIncidentStorage";
@@ -36,8 +37,14 @@ it("rejects a cyclic selected save without discarding the live Game or replacing
 				speedUpGameplay: false,
 			},
 			time: 720,
-			currentSpace: 0,
-			templateUidBySpace: {},
+			currentSpace: readSpaceInstanceIdFn({
+				spaceUid: "initial",
+			}),
+			spaceUidByInstance: {
+				[readSpaceInstanceIdFn({
+					spaceUid: "initial",
+				})]: "initial",
+			},
 			jobs: [],
 			jobQueue: [],
 			items: [
@@ -175,7 +182,9 @@ it("rejects a cyclic selected save without discarding the live Game or replacing
 					itemUid: "forge",
 					location: {
 						scope: "board",
-						space: 0,
+						space: readSpaceInstanceIdFn({
+							spaceUid: "initial",
+						}),
 						position: {
 							x: 0,
 							y: 0,

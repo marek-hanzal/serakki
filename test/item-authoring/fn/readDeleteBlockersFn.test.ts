@@ -17,9 +17,9 @@ describe("readDeleteBlockersFn", () => {
 		};
 		const config = GameConfigSchema.parse({
 			...studioTestConfig,
-			templates: [
+			spaces: [
 				{
-					...studioTestConfig.templates![0]!,
+					...studioTestConfig.spaces![0]!,
 					board: [],
 				},
 			],

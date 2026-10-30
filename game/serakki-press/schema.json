@@ -54,7 +54,7 @@
 					"items": {
 						"$ref": "urn:serakki:schema:project#/$defs/AtmosphereSchema"
 					},
-					"description": "Reusable Atmosphere definitions selected by Board Templates.",
+					"description": "Reusable Atmosphere definitions selected by Board Spaces.",
 					"x-serakki-canonical-validation": [
 						"unique-atmosphere-uids"
 					]
@@ -67,15 +67,15 @@
 					"description": "Optional SFX event assignments for this game.",
 					"$ref": "urn:serakki:schema:project#/$defs/sfx.SfxSchema"
 				},
-				"templates": {
-					"description": "Reusable board templates with independent dimensions and no space identity. Canonical validation requires unique template UIDs.",
-					"x-serakki-canonical-validation": [
-						"unique-template-uids"
-					],
+				"spaces": {
 					"type": "array",
 					"items": {
-						"$ref": "urn:serakki:schema:project#/$defs/TemplateSchema"
-					}
+						"$ref": "urn:serakki:schema:project#/$defs/SpaceSchema"
+					},
+					"description": "Named Space definitions with independent dimensions, starting Items and Atmosphere. Operations determine the instance owner.",
+					"x-serakki-canonical-validation": [
+						"unique-space-uids"
+					]
 				},
 				"translations": {
 					"$ref": "urn:serakki:schema:project#/$defs/PackTranslationsSchema"
@@ -101,6 +101,7 @@
 				"cursors",
 				"materials",
 				"atmospheres",
+				"spaces",
 				"start",
 				"items"
 			],
@@ -249,7 +250,7 @@
 					"type": "string"
 				},
 				"board": {
-					"description": "The size of the board on which items are placed.",
+					"description": "Authoring defaults for the dimensions of a newly created Space definition.",
 					"$ref": "urn:serakki:schema:project#/$defs/grid.SizeSchema"
 				}
 			},
@@ -528,7 +529,7 @@
 				"lighting"
 			],
 			"additionalProperties": false,
-			"description": "A standalone named environment referenced by Board Templates."
+			"description": "A standalone named environment referenced by Board Spaces."
 		},
 		"AtmosphereLightingSchema": {
 			"oneOf": [
@@ -1023,7 +1024,7 @@
 			],
 			"description": "The finite vocabulary of events assignable to SFX."
 		},
-		"TemplateSchema": {
+		"SpaceSchema": {
 			"type": "object",
 			"properties": {
 				"width": {
@@ -1039,6 +1040,10 @@
 					"maximum": 64,
 					"description": "The number of grid cells arranged vertically, from 1 through 64.",
 					"$ref": "urn:serakki:schema:project#/$defs/PositiveIntegerSchema"
+				},
+				"mask": {
+					"default": [],
+					"$ref": "urn:serakki:schema:project#/$defs/SpaceMaskSchema"
 				},
 				"board": {
 					"type": "array",
@@ -1066,14 +1071,14 @@
 					}
 				},
 				"uid": {
-					"description": "The immutable identity of this board template.",
+					"description": "The immutable identity of this board definition.",
 					"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
 				},
 				"title": {
 					"$ref": "urn:serakki:schema:project#/$defs/TitleSchema"
 				},
 				"atmosphereUid": {
-					"description": "The Atmosphere used whenever this Template is active.",
+					"description": "The Atmosphere used whenever this Space is active.",
 					"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
 				}
 			},
@@ -1087,10 +1092,40 @@
 			],
 			"additionalProperties": false,
 			"x-serakki-canonical-validation": [
-				"template-board-bounds",
-				"distinct-template-cells"
+				"definition-board-bounds",
+				"distinct-definition-cells",
+				"distinct-in-bounds-mask-cells",
+				"nonempty-enabled-board",
+				"initial-items-on-enabled-cells"
 			],
-			"description": "An authored space-less board template with its own dimensions. JSON Schema describes structure; canonical parsing also requires cells inside the dimensions and distinct cell coordinates."
+			"description": "A named Space with dimensions and a disabled-cell mask. Canonical parsing requires distinct in-bounds mask coordinates, at least one enabled cell, and distinct initial Items on enabled cells."
+		},
+		"SpaceMaskSchema": {
+			"type": "array",
+			"items": {
+				"$ref": "urn:serakki:schema:project#/$defs/PositionSchema"
+			},
+			"description": "Disabled Board cells. An empty array enables the entire width-by-height rectangle.",
+			"uniqueItems": true
+		},
+		"PositionSchema": {
+			"type": "object",
+			"properties": {
+				"x": {
+					"description": "The zero-based horizontal grid coordinate.",
+					"$ref": "urn:serakki:schema:project#/$defs/NonNegativeIntegerSchema"
+				},
+				"y": {
+					"description": "The zero-based vertical grid coordinate.",
+					"$ref": "urn:serakki:schema:project#/$defs/NonNegativeIntegerSchema"
+				}
+			},
+			"required": [
+				"x",
+				"y"
+			],
+			"additionalProperties": false,
+			"description": "One zero-based position in a two-dimensional game grid."
 		},
 		"NonNegativeIntegerSchema": {
 			"type": "integer",
@@ -1219,55 +1254,30 @@
 			],
 			"description": "An authored Game text slot. A Line hint is additionally identified by its exact English value, never its rule position."
 		},
-		"AuthoredSpaceSchema": {
-			"type": "integer",
-			"minimum": 0,
-			"maximum": 9999,
-			"description": "An authored world space from 0 through 9999.",
-			"$ref": "urn:serakki:schema:project#/$defs/NonNegativeIntegerSchema"
-		},
 		"StartSchema": {
 			"type": "object",
 			"properties": {
 				"time": {
-					"description": "Initial world time in game minutes; 720 is 12:00. Applied only to a new game.",
 					"$ref": "urn:serakki:schema:project#/$defs/GameTimeSchema"
 				},
-				"currentSpace": {
-					"description": "The board space presented when a new game starts.",
-					"$ref": "urn:serakki:schema:project#/$defs/AuthoredSpaceSchema"
+				"currentSpaceUid": {
+					"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
 				},
-				"spaces": {
+				"initialSpaceUids": {
 					"type": "array",
 					"items": {
-						"type": "object",
-						"properties": {
-							"space": {
-								"$ref": "urn:serakki:schema:project#/$defs/AuthoredSpaceSchema"
-							},
-							"templateUid": {
-								"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
-							}
-						},
-						"required": [
-							"space",
-							"templateUid"
-						],
-						"additionalProperties": false
+						"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
 					},
-					"description": "Initial template assignments; canonical validation requires unique space values.",
-					"x-serakki-canonical-validation": [
-						"unique-initial-spaces"
-					]
+					"uniqueItems": true
 				}
 			},
 			"required": [
 				"time",
-				"currentSpace",
-				"spaces"
+				"currentSpaceUid",
+				"initialSpaceUids"
 			],
 			"additionalProperties": false,
-			"description": "Initial world time and template assignments for its spaces."
+			"description": "Initial game time, global Space instances and current Space."
 		},
 		"ItemSchema": {
 			"type": "object",
@@ -1379,11 +1389,8 @@
 			"required": [
 				"uid",
 				"title",
-				"ui",
 				"progress",
-				"artwork",
-				"maxQueueSize",
-				"lines"
+				"artwork"
 			],
 			"additionalProperties": false,
 			"if": {
@@ -1829,7 +1836,6 @@
 				}
 			},
 			"required": [
-				"weight",
 				"rules",
 				"roll"
 			],
@@ -2110,13 +2116,13 @@
 					"$ref": "urn:serakki:schema:project#/$defs/SpaceOutcomeSchema"
 				},
 				{
-					"$ref": "urn:serakki:schema:project#/$defs/TemplateOutcomeSchema"
+					"$ref": "urn:serakki:schema:project#/$defs/SpaceResetOutcomeSchema"
 				},
 				{
 					"$ref": "urn:serakki:schema:project#/$defs/PlaylistOutcomeSchema"
 				}
 			],
-			"description": "One authored item, move, space, template or playlist outcome."
+			"description": "One authored item, move, space, definition or playlist outcome."
 		},
 		"ItemOutcomeSchema": {
 			"anyOf": [
@@ -2142,9 +2148,9 @@
 							"description": "The board-placement strategy for this outcome; defaults to a local Manhattan-distance drop.",
 							"$ref": "urn:serakki:schema:project#/$defs/PlacementSchema"
 						},
-						"space": {
+						"spaceUid": {
 							"description": "Optional destination world space; omission drops around the outcome origin. An explicit destination drops around position when supplied, otherwise around a present return portal or its Board center, without navigation. Random placement uses the destination Board's cells.",
-							"$ref": "urn:serakki:schema:project#/$defs/AuthoredSpaceSchema"
+							"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
 						},
 						"rules": {
 							"type": "array",
@@ -2161,7 +2167,6 @@
 						"type",
 						"itemUid",
 						"quantity",
-						"placement",
 						"rules"
 					],
 					"additionalProperties": false
@@ -2190,8 +2195,8 @@
 								"drop"
 							]
 						},
-						"space": {
-							"$ref": "urn:serakki:schema:project#/$defs/AuthoredSpaceSchema"
+						"spaceUid": {
+							"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
 						},
 						"rules": {
 							"type": "array",
@@ -2209,8 +2214,7 @@
 						"type",
 						"itemUid",
 						"quantity",
-						"placement",
-						"space",
+						"spaceUid",
 						"rules",
 						"position"
 					],
@@ -2248,25 +2252,6 @@
 				"random"
 			],
 			"description": "How a resolved item drop chooses its board origin before canonical nearest-first placement."
-		},
-		"PositionSchema": {
-			"type": "object",
-			"properties": {
-				"x": {
-					"description": "The zero-based horizontal grid coordinate.",
-					"$ref": "urn:serakki:schema:project#/$defs/NonNegativeIntegerSchema"
-				},
-				"y": {
-					"description": "The zero-based vertical grid coordinate.",
-					"$ref": "urn:serakki:schema:project#/$defs/NonNegativeIntegerSchema"
-				}
-			},
-			"required": [
-				"x",
-				"y"
-			],
-			"additionalProperties": false,
-			"description": "One zero-based position in a two-dimensional game grid."
 		},
 		"MoveOutcomeSchema": {
 			"type": "object",
@@ -2330,7 +2315,21 @@
 		"SpaceDestinationSchema": {
 			"anyOf": [
 				{
-					"$ref": "urn:serakki:schema:project#/$defs/AuthoredSpaceSchema"
+					"type": "object",
+					"properties": {
+						"type": {
+							"type": "string",
+							"const": "space"
+						},
+						"spaceUid": {
+							"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
+						}
+					},
+					"required": [
+						"type",
+						"spaceUid"
+					],
+					"additionalProperties": false
 				},
 				{
 					"type": "string",
@@ -2343,35 +2342,35 @@
 							"type": "string",
 							"const": "inventory"
 						},
-						"templateUid": {
+						"spaceUid": {
 							"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
 						}
 					},
 					"required": [
 						"type",
-						"templateUid"
+						"spaceUid"
 					],
 					"additionalProperties": false
 				}
 			],
-			"description": "An exact Board space, previous navigation destination, or Inventory: a template-initialized Space owned by the live item instance."
+			"description": "A named shared Space, exact Item-owned Inventory, or previous live instance."
 		},
-		"TemplateOutcomeSchema": {
+		"SpaceResetOutcomeSchema": {
 			"type": "object",
 			"properties": {
 				"type": {
 					"type": "string",
 					"enum": [
-						"template"
+						"space-reset"
 					]
 				},
-				"templateUid": {
-					"description": "The board template applied by this outcome.",
+				"spaceUid": {
+					"description": "The board definition applied by this outcome.",
 					"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
 				},
-				"space": {
-					"description": "Optional explicit Board space replaced by this template; omission uses the outcome origin space.",
-					"$ref": "urn:serakki:schema:project#/$defs/AuthoredSpaceSchema"
+				"targetSpaceUid": {
+					"description": "Optional explicit Board space replaced by this definition; omission uses the outcome origin space.",
+					"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
 				},
 				"rules": {
 					"type": "array",
@@ -2382,11 +2381,11 @@
 			},
 			"required": [
 				"type",
-				"templateUid",
+				"spaceUid",
 				"rules"
 			],
 			"additionalProperties": false,
-			"description": "Replaces an explicit Board space, or the outcome origin space when omitted, and its entire owned runtime state with a template."
+			"description": "Replaces an explicit Board space, or the outcome origin space when omitted, and its entire owned runtime state with a definition."
 		},
 		"PlaylistOutcomeSchema": {
 			"type": "object",
@@ -2589,9 +2588,7 @@
 				}
 			},
 			"required": [
-				"durationMs",
-				"enable",
-				"rules"
+				"durationMs"
 			],
 			"additionalProperties": false,
 			"description": "A finite item lifetime with independent initial status and rules."
@@ -2789,12 +2786,6 @@
 			"required": [
 				"uid",
 				"title",
-				"ui",
-				"trigger",
-				"weight",
-				"default",
-				"show",
-				"enable",
 				"runtimeMs",
 				"input",
 				"rules"
@@ -2902,7 +2893,6 @@
 			"required": [
 				"type",
 				"query",
-				"mode",
 				"quantity"
 			],
 			"additionalProperties": false,
@@ -3228,8 +3218,6 @@
 			},
 			"required": [
 				"content",
-				"itemUids",
-				"resourceUids",
 				"createdAtMs",
 				"updatedAtMs"
 			],

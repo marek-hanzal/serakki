@@ -1,3 +1,4 @@
+import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { createTestMaterial } from "~test/artwork-material/support/createTestMaterial";
 import { Effect, Result } from "effect";
 import { describe, expect, it } from "vitest";
@@ -73,8 +74,10 @@ const config = GameConfigSchema.parse({
 	},
 	start: {
 		time: 720,
-		currentSpace: 0,
-		spaces: [],
+		currentSpaceUid: "home",
+		initialSpaceUids: [
+			"home",
+		],
 	},
 	items: {
 		outer: {
@@ -151,6 +154,24 @@ const config = GameConfigSchema.parse({
 			}),
 		},
 	},
+	spaces: [
+		{
+			uid: "room-2",
+			title: "room-2",
+			width: 2,
+			height: 1,
+			atmosphereUid: "atmosphere:default",
+			board: [],
+		},
+		{
+			uid: "home",
+			title: "home",
+			width: 2,
+			height: 1,
+			atmosphereUid: "atmosphere:default",
+			board: [],
+		},
+	],
 });
 
 const boardOwner = {
@@ -158,7 +179,9 @@ const boardOwner = {
 	itemUid: "outer",
 	location: {
 		scope: "board" as const,
-		space: 2,
+		space: readSpaceInstanceIdFn({
+			spaceUid: "room-2",
+		}),
 		position: {
 			x: 0,
 			y: 0,
@@ -228,8 +251,17 @@ describe("releaseOwnerInputsFx existing identity", () => {
 				speedUpGameplay: false,
 			},
 			time: 720,
-			currentSpace: 0,
-			templateUidBySpace: {},
+			currentSpace: readSpaceInstanceIdFn({
+				spaceUid: "home",
+			}),
+			spaceUidByInstance: {
+				[readSpaceInstanceIdFn({
+					spaceUid: "home",
+				})]: "home",
+				[readSpaceInstanceIdFn({
+					spaceUid: "room-2",
+				})]: "room-2",
+			},
 			items: [
 				boardOwner,
 				{
@@ -244,7 +276,9 @@ describe("releaseOwnerInputsFx existing identity", () => {
 					itemUid: "material",
 					location: {
 						scope: "board" as const,
-						space: 2,
+						space: readSpaceInstanceIdFn({
+							spaceUid: "room-2",
+						}),
 						position: {
 							x: 1,
 							y: 0,
@@ -266,7 +300,9 @@ describe("releaseOwnerInputsFx existing identity", () => {
 			result.after.items.find((item) => item.id === "runtime:material:existing")?.location,
 		).toEqual({
 			scope: "board",
-			space: 2,
+			space: readSpaceInstanceIdFn({
+				spaceUid: "room-2",
+			}),
 			position: {
 				x: 1,
 				y: 0,
@@ -289,8 +325,17 @@ it("preserves one impure buffered root and its passive subtree", () => {
 			speedUpGameplay: false,
 		},
 		time: 720,
-		currentSpace: 0,
-		templateUidBySpace: {},
+		currentSpace: readSpaceInstanceIdFn({
+			spaceUid: "home",
+		}),
+		spaceUidByInstance: {
+			[readSpaceInstanceIdFn({
+				spaceUid: "home",
+			})]: "home",
+			[readSpaceInstanceIdFn({
+				spaceUid: "room-2",
+			})]: "room-2",
+		},
 		items: [
 			boardOwner,
 			inputItem({
@@ -317,7 +362,9 @@ it("preserves one impure buffered root and its passive subtree", () => {
 		remainingUnits: 1,
 		location: {
 			scope: "board",
-			space: 2,
+			space: readSpaceInstanceIdFn({
+				spaceUid: "room-2",
+			}),
 			position: {
 				x: 0,
 				y: 0,
@@ -351,7 +398,9 @@ it("preserves one impure buffered root and its passive subtree", () => {
 			},
 			location: {
 				scope: "board",
-				space: 2,
+				space: readSpaceInstanceIdFn({
+					spaceUid: "room-2",
+				}),
 				position: {
 					x: 0,
 					y: 0,
@@ -373,8 +422,17 @@ it("rolls back the whole removal when one impure root has no exclusive cell", ()
 			speedUpGameplay: false,
 		},
 		time: 720,
-		currentSpace: 0,
-		templateUidBySpace: {},
+		currentSpace: readSpaceInstanceIdFn({
+			spaceUid: "home",
+		}),
+		spaceUidByInstance: {
+			[readSpaceInstanceIdFn({
+				spaceUid: "home",
+			})]: "home",
+			[readSpaceInstanceIdFn({
+				spaceUid: "room-2",
+			})]: "room-2",
+		},
 		items: [
 			boardOwner,
 			inputItem({
@@ -394,7 +452,9 @@ it("rolls back the whole removal when one impure root has no exclusive cell", ()
 				itemUid: "blocker",
 				location: {
 					scope: "board" as const,
-					space: 2,
+					space: readSpaceInstanceIdFn({
+						spaceUid: "room-2",
+					}),
 					position: {
 						x: 1,
 						y: 0,
@@ -406,7 +466,9 @@ it("rolls back the whole removal when one impure root has no exclusive cell", ()
 				itemUid: "blocker",
 				location: {
 					scope: "board" as const,
-					space: 0,
+					space: readSpaceInstanceIdFn({
+						spaceUid: "home",
+					}),
 					position: {
 						x: 0,
 						y: 0,

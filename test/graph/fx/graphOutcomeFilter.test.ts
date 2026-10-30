@@ -54,7 +54,7 @@ it("filters authored Outcome objects across alternatives without treating Merge 
 			}),
 		),
 	);
-	const listFn = async (outcomeType: "item" | "move" | "space" | "template" | "playlist") =>
+	const listFn = async (outcomeType: "item" | "move" | "space" | "space" | "playlist") =>
 		Effect.runPromise(
 			graph.publishFx(project).pipe(
 				Effect.flatMap((publishedGraph) =>
@@ -115,7 +115,7 @@ it("filters authored Outcome objects across alternatives without treating Merge 
 	expect((await listFn("space")).operations.map((operation) => operation.title)).toEqual([
 		"A-L",
 	]);
-	expect((await listFn("template")).operations.map((operation) => operation.title)).toEqual([
+	expect((await listFn("space")).operations.map((operation) => operation.title)).toEqual([
 		"A-L",
 	]);
 	const filtered = await Effect.runPromise(
@@ -128,7 +128,7 @@ it("filters authored Outcome objects across alternatives without treating Merge 
 						"line",
 					],
 					filter: {
-						outcomeType: "template",
+						outcomeType: "space",
 						trigger: "clock-interval",
 						enable: false,
 					},

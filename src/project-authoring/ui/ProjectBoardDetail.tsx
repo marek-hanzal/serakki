@@ -12,11 +12,10 @@ interface ProjectBoardDetailProps extends useProjectBoardDetailController.Props 
 export const ProjectBoardDetail = ({ project, initialSpace }: ProjectBoardDetailProps) => {
 	const studioEntry = useStudioEntry();
 
-	const { selectedSpace, options, template, width, height, selectSpaceFn } =
-		useProjectBoardDetailController({
-			project,
-			initialSpace,
-		});
+	const { selectedSpace, options, space, selectSpaceFn } = useProjectBoardDetailController({
+		project,
+		initialSpace,
+	});
 	return (
 		<div className="grid gap-6">
 			<StudioRootCard
@@ -34,44 +33,48 @@ export const ProjectBoardDetail = ({ project, initialSpace }: ProjectBoardDetail
 				/>
 				<StudioValueField
 					as="div"
-					label="Template"
+					label="Space"
 				>
-					{template === undefined ? (
+					{space === undefined ? (
 						<p className="flex min-h-[var(--ak-control-min-height)] items-center text-muted">
-							No template selected
+							No space selected
 						</p>
 					) : (
 						<div className="flex min-h-[var(--ak-control-min-height)] items-center gap-3">
 							<LinkButtonLink
-								data-action={`open template ${template.uid}`}
+								data-action={`open space ${space.uid}`}
 								from={studioEntry}
-								to="./templates/$templateUid/detail/$sectionId"
+								to="./spaces/$spaceUid/detail/$sectionId"
 								params={{
 									projectId: project.projectId,
-									templateUid: template.uid,
+									spaceUid: space.uid,
 									sectionId: "general",
 								}}
 							>
-								{template.title}
+								{space.title}
 							</LinkButtonLink>
 							<p className="text-sm text-muted">
-								{template.width} × {template.height} ={" "}
-								{template.width * template.height} · {template.board.length} Items
+								{space.width} × {space.height} ·{" "}
+								{space.width * space.height - space.mask.length} cells ·{" "}
+								{space.board.length} Items
 							</p>
 						</div>
 					)}
 				</StudioValueField>
 			</StudioRootCard>
-			<StudioRootCard dataUi="StudioProjectSpacePreviewCard">
-				<BoardGrid
-					cells={template?.board ?? []}
-					height={height}
-					width={width}
-					items={project.config.itemById}
-					mode="detail"
-					projectId={project.projectId}
-				/>
-			</StudioRootCard>
+			{space === undefined ? null : (
+				<StudioRootCard dataUi="StudioProjectSpacePreviewCard">
+					<BoardGrid
+						cells={space?.board ?? []}
+						height={space.height}
+						width={space.width}
+						mask={space.mask}
+						items={project.config.itemById}
+						mode="detail"
+						projectId={project.projectId}
+					/>
+				</StudioRootCard>
+			)}
 		</div>
 	);
 };

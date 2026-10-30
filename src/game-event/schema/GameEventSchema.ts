@@ -13,13 +13,13 @@ import { TargetEffectSchema } from "~/item-merge/schema/TargetEffectSchema";
 
 import { GameEventEnumSchema } from "./GameEventEnumSchema";
 
-const boardTemplateAppliedEventSchema = z
+const spaceResetEventSchema = z
 	.object({
 		type: GameEventEnumSchema.extract([
-			"BoardTemplateApplied",
+			"SpaceReset",
 		]),
-		space: NonNegativeIntegerSchema,
-		templateUid: IdSchema,
+		space: IdSchema,
+		spaceUid: IdSchema,
 	})
 	.strict();
 
@@ -28,8 +28,8 @@ const currentSpaceChangedEventSchema = z
 		type: GameEventEnumSchema.extract([
 			"CurrentSpaceChanged",
 		]),
-		previousSpace: NonNegativeIntegerSchema,
-		currentSpace: NonNegativeIntegerSchema,
+		previousSpace: IdSchema,
+		currentSpace: IdSchema,
 	})
 	.strict();
 
@@ -38,7 +38,7 @@ const lineInputAutofillStartedEventSchema = z
 		type: GameEventEnumSchema.extract([
 			"LineInputAutofillStarted",
 		]),
-		space: NonNegativeIntegerSchema.describe("The physical Space where this event occurred."),
+		space: IdSchema.describe("The physical Space where this event occurred."),
 		ownerItemId: IdSchema,
 		itemUid: IdSchema,
 		lineUid: IdSchema,
@@ -51,7 +51,7 @@ const jobQueuedEventSchema = z
 		type: GameEventEnumSchema.extract([
 			"JobQueued",
 		]),
-		space: NonNegativeIntegerSchema.describe("The physical Space where this event occurred."),
+		space: IdSchema.describe("The physical Space where this event occurred."),
 		requestId: IdSchema,
 		ownerItemId: IdSchema,
 		itemUid: IdSchema,
@@ -64,7 +64,7 @@ const jobQueueClearedEventSchema = z
 		type: GameEventEnumSchema.extract([
 			"JobQueueCleared",
 		]),
-		space: NonNegativeIntegerSchema.describe("The physical Space where this event occurred."),
+		space: IdSchema.describe("The physical Space where this event occurred."),
 		ownerItemId: IdSchema,
 		itemUid: IdSchema,
 		clearedRequestCount: PositiveIntegerSchema,
@@ -76,7 +76,7 @@ const jobStartedEventSchema = z
 		type: GameEventEnumSchema.extract([
 			"JobStarted",
 		]),
-		space: NonNegativeIntegerSchema.describe("The physical Space where this event occurred."),
+		space: IdSchema.describe("The physical Space where this event occurred."),
 		jobId: IdSchema,
 		ownerItemId: IdSchema,
 		itemUid: IdSchema,
@@ -89,7 +89,7 @@ const jobCompletedEventSchema = z
 		type: GameEventEnumSchema.extract([
 			"JobCompleted",
 		]),
-		space: NonNegativeIntegerSchema.describe("The physical Space where this event occurred."),
+		space: IdSchema.describe("The physical Space where this event occurred."),
 		jobId: IdSchema,
 		ownerItemId: IdSchema,
 		itemUid: IdSchema,
@@ -102,7 +102,7 @@ const jobAbortedEventSchema = z
 		type: GameEventEnumSchema.extract([
 			"JobAborted",
 		]),
-		space: NonNegativeIntegerSchema.describe("The physical Space where this event occurred."),
+		space: IdSchema.describe("The physical Space where this event occurred."),
 		jobId: IdSchema,
 		ownerItemId: IdSchema,
 		itemUid: IdSchema,
@@ -121,7 +121,7 @@ const itemDiscardedEventSchema = z
 		type: GameEventEnumSchema.extract([
 			"ItemDiscarded",
 		]),
-		space: NonNegativeIntegerSchema.describe("The physical Space where this event occurred."),
+		space: IdSchema.describe("The physical Space where this event occurred."),
 		ownerItemId: IdSchema,
 		itemUid: IdSchema,
 		itemId: IdSchema.optional(),
@@ -145,7 +145,7 @@ const itemMergedEventSchema = z
 		type: GameEventEnumSchema.extract([
 			"ItemMerged",
 		]),
-		space: NonNegativeIntegerSchema.describe("The physical Space where this event occurred."),
+		space: IdSchema.describe("The physical Space where this event occurred."),
 		sourceItemId: IdSchema,
 		sourceItemUid: IdSchema,
 		targetItemId: IdSchema,
@@ -234,7 +234,7 @@ const itemConsumedEventSchema = z
 		type: GameEventEnumSchema.extract([
 			"ItemConsumed",
 		]),
-		space: NonNegativeIntegerSchema.describe("The physical Space where this event occurred."),
+		space: IdSchema.describe("The physical Space where this event occurred."),
 		sourceItemId: IdSchema,
 		itemUid: IdSchema,
 		sourceLocation: InputLocationSchema,
@@ -287,7 +287,7 @@ const itemDisappearedEventSchema = z
 		type: GameEventEnumSchema.extract([
 			"ItemDisappeared",
 		]),
-		space: NonNegativeIntegerSchema.describe("The physical Space where this event occurred."),
+		space: IdSchema.describe("The physical Space where this event occurred."),
 		itemId: IdSchema,
 		itemUid: IdSchema,
 		location: LocationSchema,
@@ -312,7 +312,7 @@ const itemRemovedEventSchema = z
  * never encode choreography into the authoritative event vocabulary.
  */
 export const GameEventSchema = z.discriminatedUnion("type", [
-	boardTemplateAppliedEventSchema,
+	spaceResetEventSchema,
 	itemRemovedEventSchema,
 	currentSpaceChangedEventSchema,
 	jobQueuedEventSchema,

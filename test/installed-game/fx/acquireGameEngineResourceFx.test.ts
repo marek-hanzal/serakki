@@ -1,3 +1,4 @@
+import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
 import { Cause, Deferred, Effect, Exit, Fiber, Option } from "effect";
@@ -47,8 +48,14 @@ const createGame = ({
 					speedUpGameplay: false,
 				},
 				time: 720,
-				currentSpace: 0,
-				templateUidBySpace: {},
+				currentSpace: readSpaceInstanceIdFn({
+					spaceUid: "initial",
+				}),
+				spaceUidByInstance: {
+					[readSpaceInstanceIdFn({
+						spaceUid: "initial",
+					})]: "initial",
+				},
 				items: [],
 				jobs: [],
 				jobQueue: [],

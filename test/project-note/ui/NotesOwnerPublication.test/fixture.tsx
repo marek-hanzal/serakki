@@ -254,7 +254,7 @@ export const mountNotesFn = async (scope: "item" | "artwork" | "image") => {
 						? prepareGameConfigFn({
 								...studioTestConfig,
 								items: {},
-								templates: (studioTestConfig.templates ?? []).map((template) => ({
+								spaces: (studioTestConfig.spaces ?? []).map((template) => ({
 									...template,
 									board: [],
 								})),

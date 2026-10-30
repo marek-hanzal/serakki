@@ -1,3 +1,4 @@
+import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { Cause, Deferred, Effect, Fiber, Layer } from "effect";
 import { TestClock } from "effect/testing";
@@ -22,7 +23,9 @@ const emitCompletedEventFx = (jobId: string) =>
 			[
 				{
 					type: GameEventEnumSchema.enum.JobCompleted,
-					space: 0,
+					space: readSpaceInstanceIdFn({
+						spaceUid: "home",
+					}),
 					itemUid: "owner",
 					jobId,
 					ownerItemId: "owner:save",
@@ -236,7 +239,9 @@ it.effect("does not deduplicate a snapshot skipped while saving is disabled", ()
 			itemUid: "water",
 			location: {
 				scope: "board" as const,
-				space: 0,
+				space: readSpaceInstanceIdFn({
+					spaceUid: "home",
+				}),
 				position: {
 					x: 0,
 					y: 0,
@@ -276,7 +281,9 @@ it.effect("coalesces committed snapshots and ignores failed mutations", () => {
 			itemUid: "water",
 			location: {
 				scope: "board" as const,
-				space: 0,
+				space: readSpaceInstanceIdFn({
+					spaceUid: "home",
+				}),
 				position: {
 					x: 0,
 					y: 0,
@@ -288,7 +295,9 @@ it.effect("coalesces committed snapshots and ignores failed mutations", () => {
 			itemUid: "water",
 			location: {
 				scope: "board" as const,
-				space: 0,
+				space: readSpaceInstanceIdFn({
+					spaceUid: "home",
+				}),
 				position: {
 					x: 1,
 					y: 0,
@@ -338,7 +347,9 @@ it.effect("does not let event-only traffic wake or postpone runtime autosave", (
 			itemUid: "water",
 			location: {
 				scope: "board" as const,
-				space: 0,
+				space: readSpaceInstanceIdFn({
+					spaceUid: "home",
+				}),
 				position: {
 					x: 0,
 					y: 0,
@@ -404,7 +415,9 @@ it("serializes autosave and explicit flush so an older write cannot win", async 
 				itemUid: "water",
 				location: {
 					scope: "board" as const,
-					space: 0,
+					space: readSpaceInstanceIdFn({
+						spaceUid: "home",
+					}),
 					position: {
 						x: 0,
 						y: 0,
@@ -419,7 +432,9 @@ it("serializes autosave and explicit flush so an older write cannot win", async 
 				itemUid: "water",
 				location: {
 					scope: "board" as const,
-					space: 0,
+					space: readSpaceInstanceIdFn({
+						spaceUid: "home",
+					}),
 					position: {
 						x: 1,
 						y: 0,
@@ -477,7 +492,9 @@ it("closes command admission before starting a slow final save", async () => {
 						itemUid: "water",
 						location: {
 							scope: "board" as const,
-							space: 0,
+							space: readSpaceInstanceIdFn({
+								spaceUid: "home",
+							}),
 							position: {
 								x: 0,
 								y: 0,

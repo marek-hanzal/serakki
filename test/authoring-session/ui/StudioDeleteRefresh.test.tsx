@@ -67,10 +67,10 @@ it.each([
 		revision: 0,
 		config: prepareGameConfigFn({
 			...studioTestPayload.config,
-			templates: [],
+			spaces: [],
 			start: {
 				...studioTestPayload.config.start,
-				spaces: [],
+				initialSpaceUids: [],
 			},
 		}),
 		resources: [

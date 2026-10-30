@@ -1,3 +1,4 @@
+import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 // @vitest-environment jsdom
 
 import { RegistryContext, scheduleTask, useAtomValue } from "@effect/atom-react";
@@ -58,10 +59,11 @@ it("edits the live template and time without changing the saved project or gamep
 		...failedCreationProject,
 		config: {
 			...failedCreationProject.config,
-			templates: [
-				...failedCreationProject.config.templates!,
+			spaces: [
+				...failedCreationProject.config.spaces!,
 				{
 					atmosphereUid: "atmosphere:default",
+					mask: [],
 					uid: "partial",
 					title: "Partial layout",
 					width: 3,
@@ -77,16 +79,9 @@ it("edits the live template and time without changing the saved project or gamep
 			],
 			start: {
 				time: 720,
-				currentSpace: 7,
-				spaces: [
-					{
-						space: 0,
-						templateUid: "initial",
-					},
-					{
-						space: 7,
-						templateUid: "initial",
-					},
+				currentSpaceUid: "initial",
+				initialSpaceUids: [
+					"initial",
 				],
 			},
 		},
@@ -134,9 +129,9 @@ it("edits the live template and time without changing the saved project or gamep
 	};
 	const readSelectorFn = () => {
 		const input = container.querySelector<HTMLInputElement>(
-			'[data-ui="StudioBoardTemplate"] input',
+			'[data-ui="StudioBoardSpace"] input',
 		);
-		if (input === null) throw new Error("Template selector is missing.");
+		if (input === null) throw new Error("Space selector is missing.");
 		return input;
 	};
 	const selectPartialFn = async () => {
@@ -162,9 +157,13 @@ it("edits the live template and time without changing the saved project or gamep
 			),
 		);
 		await selectPartialFn();
-		expect(first.getSnapshotFn().templateUidBySpace).toEqual({
-			0: "initial",
-			7: "partial",
+		expect(first.getSnapshotFn().spaceUidByInstance).toEqual({
+			[readSpaceInstanceIdFn({
+				spaceUid: "initial",
+			})]: "initial",
+			[readSpaceInstanceIdFn({
+				spaceUid: "initial",
+			})]: "partial",
 		});
 		const input = container.querySelector<HTMLInputElement>('[data-ui="StudioBoardTimeInput"]');
 		if (input === null) throw new Error("Board time input is missing.");

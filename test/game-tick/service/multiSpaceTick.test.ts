@@ -1,3 +1,4 @@
+import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Effect } from "effect";
 import { describe, expect, it } from "vitest";
 
@@ -15,7 +16,12 @@ describe("multi-space simulation", () => {
 				const worker = yield* spawnItemFx({
 					id: "runtime:worker",
 					itemUid: "worker",
-					location: boardLocation(2, 0),
+					location: boardLocation(
+						readSpaceInstanceIdFn({
+							spaceUid: "room-2",
+						}),
+						0,
+					),
 				});
 				yield* startLineFx({
 					ownerItemId: worker.id,
@@ -32,14 +38,21 @@ describe("multi-space simulation", () => {
 			),
 		);
 
-		expect(runtime.currentSpace).toBe(0);
+		expect(runtime.currentSpace).toBe(
+			readSpaceInstanceIdFn({
+				spaceUid: "home",
+			}),
+		);
 		expect(runtime.jobs).toEqual([]);
 		expect(
 			runtime.items.some(
 				(item) =>
 					item.item.uid === "log" &&
 					item.location.scope === "board" &&
-					item.location.space === 2,
+					item.location.space ===
+						readSpaceInstanceIdFn({
+							spaceUid: "room-2",
+						}),
 			),
 		).toBe(true);
 		expect(
@@ -47,7 +60,10 @@ describe("multi-space simulation", () => {
 				(item) =>
 					item.item.uid === "log" &&
 					item.location.scope === "board" &&
-					item.location.space === 0,
+					item.location.space ===
+						readSpaceInstanceIdFn({
+							spaceUid: "home",
+						}),
 			),
 		).toBe(false);
 	});
@@ -58,7 +74,12 @@ describe("multi-space simulation", () => {
 				yield* spawnItemFx({
 					id: "runtime:temporary",
 					itemUid: "temporary",
-					location: boardLocation(3, 1),
+					location: boardLocation(
+						readSpaceInstanceIdFn({
+							spaceUid: "room-3",
+						}),
+						1,
+					),
 				});
 				yield* runTickRuntimeByFx({
 					elapsedMs: 700,
@@ -71,14 +92,21 @@ describe("multi-space simulation", () => {
 			),
 		);
 
-		expect(runtime.currentSpace).toBe(0);
+		expect(runtime.currentSpace).toBe(
+			readSpaceInstanceIdFn({
+				spaceUid: "home",
+			}),
+		);
 		expect(runtime.items.some((item) => item.id === "runtime:temporary")).toBe(false);
 		expect(
 			runtime.items.some(
 				(item) =>
 					item.item.uid === "log" &&
 					item.location.scope === "board" &&
-					item.location.space === 3,
+					item.location.space ===
+						readSpaceInstanceIdFn({
+							spaceUid: "room-3",
+						}),
 			),
 		).toBe(true);
 	});

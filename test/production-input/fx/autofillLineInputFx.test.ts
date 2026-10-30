@@ -1,3 +1,4 @@
+import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Effect } from "effect";
 import { CommittedTransitionsFx } from "~/game-runtime/context/CommittedTransitionsFx";
 import { expect, it } from "vitest";
@@ -61,7 +62,9 @@ const spawnWaterFx = (count: number) =>
 				itemUid: "water",
 				location: {
 					scope: "board",
-					space: 0,
+					space: readSpaceInstanceIdFn({
+						spaceUid: "home",
+					}),
 					position: {
 						x: (index + 1) % 5,
 						y: Math.floor((index + 1) / 5),
@@ -98,7 +101,9 @@ it("targets only the clicked reserve slot, accounts for incoming stock and settl
 				itemUid: "water",
 				location: {
 					scope: "board",
-					space: 0,
+					space: readSpaceInstanceIdFn({
+						spaceUid: "home",
+					}),
 					position: {
 						x: 4,
 						y: 1,
@@ -155,7 +160,9 @@ it("tops up a partly buffered slot without overfilling or claiming its sibling",
 					itemUid: "water",
 					location: {
 						scope: "board",
-						space: 0,
+						space: readSpaceInstanceIdFn({
+							spaceUid: "home",
+						}),
 						position: {
 							x,
 							y: 1,

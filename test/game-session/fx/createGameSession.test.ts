@@ -1,3 +1,4 @@
+import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { describe, expect, it } from "@effect/vitest";
 import { createJobTestConfig } from "~test/production-job/support/jobTestConfig";
@@ -44,7 +45,9 @@ describe("createGameSessionFx / fail-stop", () => {
 					itemUid: "water",
 					location: {
 						scope: "board",
-						space: 0,
+						space: readSpaceInstanceIdFn({
+							spaceUid: "home",
+						}),
 						position: {
 							x: 0,
 							y: 0,
@@ -125,7 +128,9 @@ describe("createGameSessionFx / fail-stop", () => {
 						itemUid: "forge",
 						location: {
 							scope: "board",
-							space: 0,
+							space: readSpaceInstanceIdFn({
+								spaceUid: "home",
+							}),
 							position: {
 								x: 0,
 								y: 0,

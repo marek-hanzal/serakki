@@ -1,11 +1,10 @@
-import { readBoardSizeFn } from "~/game-runtime/fn/readBoardSizeFn";
+import { readBoardGeometryFx } from "~/game-runtime/fx/readBoardGeometryFx";
 import { Effect } from "effect";
 
 import { PlacementSchema } from "~/item-placement/schema/PlacementSchema";
 import type { IdSchema } from "~/game-value/schema/IdSchema";
 import { GameEventEnumSchema } from "~/game-event/schema/GameEventEnumSchema";
 import type { GameEventSchema } from "~/game-event/schema/GameEventSchema";
-import { GameConfigFx } from "~/game-config/context/GameConfigFx";
 import { assertOwnerIdleFx } from "~/production-job/fx/assertOwnerIdleFx";
 import type { BoardLocationSchema } from "~/item-location/schema/BoardLocationSchema";
 import { LocationScopeEnumSchema } from "~/item-location/schema/LocationScopeEnumSchema";
@@ -41,12 +40,10 @@ const readRuntimeItemDropLocationFx = Effect.fn("readRuntimeItemDropLocationFx")
 	readonly origin: BoardLocationSchema.Type;
 	readonly runtime: RuntimeSchema.Type;
 }) {
-	const config = yield* GameConfigFx;
 	const emptyBoard = readEmptyLocationsFn({
 		locations: readBoardLocationsFn({
-			size: readBoardSizeFn({
+			geometry: yield* readBoardGeometryFx({
 				runtime,
-				config,
 				space: origin.space,
 			}),
 			space: origin.space,

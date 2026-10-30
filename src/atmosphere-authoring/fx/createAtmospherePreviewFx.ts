@@ -128,6 +128,11 @@ export const createAtmospherePreviewFx = Effect.fn("createAtmospherePreviewFx")(
 		yield* drawMaskFx({
 			graphics: mask,
 			surface: layout,
+			geometry: {
+				width: layout.columns,
+				height: layout.rows,
+				mask: [],
+			},
 		});
 		const store = yield* Effect.acquireRelease(
 			createMainActorStoreFx(),
@@ -192,7 +197,7 @@ export const createAtmospherePreviewFx = Effect.fn("createAtmospherePreviewFx")(
 					ui: "simple",
 					location: {
 						scope: "board",
-						space: 0,
+						space: "atmosphere-preview",
 						position: {
 							x: composition === "item" ? 1 : 1 + (index % 3) * 2,
 							y: composition === "item" ? 1 : 1 + Math.floor(index / 3) * 2,

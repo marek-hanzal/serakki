@@ -1,6 +1,4 @@
 {
-	"template": "press-homeward-portal",
-	"space": 1,
 	"durationMs": 8000,
 	"camera": [
 		{
@@ -78,5 +76,6 @@
 			"atMs": 1400,
 			"down": false
 		}
-	]
+	],
+	"spaceUid": "press-homeward-portal"
 }

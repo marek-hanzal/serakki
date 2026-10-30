@@ -36,7 +36,7 @@ const pack = {
 		resources: {
 			hero: "hero",
 		},
-		templates: [
+		spaces: [
 			{
 				atmosphereUid: "atmosphere:default",
 				uid: "initial",
@@ -48,12 +48,9 @@ const pack = {
 		],
 		start: {
 			time: 720,
-			currentSpace: 0,
-			spaces: [
-				{
-					space: 0,
-					templateUid: "initial",
-				},
+			currentSpaceUid: "initial",
+			initialSpaceUids: [
+				"initial",
 			],
 		},
 	}),

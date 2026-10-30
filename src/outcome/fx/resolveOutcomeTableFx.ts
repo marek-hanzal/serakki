@@ -1,3 +1,4 @@
+import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import type { IdSchema } from "~/game-value/schema/IdSchema";
 import { resolveOutcomeRulesEnabledFx } from "./resolveOutcomeRulesEnabledFx";
 import { Effect } from "effect";
@@ -112,7 +113,7 @@ export const resolveOutcomeTableFx = Effect.fn("resolveOutcomeTableFx")(function
 					)
 					.with(
 						{
-							type: "template",
+							type: "space-reset",
 						},
 						(outcome) =>
 							Effect.gen(function* () {
@@ -124,10 +125,15 @@ export const resolveOutcomeTableFx = Effect.fn("resolveOutcomeTableFx")(function
 								)
 									return undefined;
 								return {
-									type: "template",
-									space: outcome.space ?? origin.space,
-									templateUid: outcome.templateUid,
-								} satisfies ResolvedOutcome.Template;
+									type: "space-reset",
+									space:
+										outcome.targetSpaceUid === undefined
+											? origin.space
+											: readSpaceInstanceIdFn({
+													spaceUid: outcome.targetSpaceUid,
+												}),
+									spaceUid: outcome.spaceUid,
+								} satisfies ResolvedOutcome.SpaceReset;
 							}),
 					)
 					.exhaustive(),

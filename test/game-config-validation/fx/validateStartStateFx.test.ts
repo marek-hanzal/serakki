@@ -16,9 +16,10 @@ describe("validateStartStateFx", () => {
 	it("rejects conflicting board locations", () => {
 		const config = {
 			...startTestConfig,
-			templates: [
+			spaces: [
 				{
 					atmosphereUid: "atmosphere:default",
+					mask: [],
 					uid: "invalid",
 					title: "Invalid",
 					width: 2,
@@ -39,12 +40,9 @@ describe("validateStartStateFx", () => {
 			],
 			start: {
 				time: 720,
-				currentSpace: 0,
-				spaces: [
-					{
-						space: 0,
-						templateUid: "invalid",
-					},
+				currentSpaceUid: "start",
+				initialSpaceUids: [
+					"invalid",
 				],
 			},
 		};

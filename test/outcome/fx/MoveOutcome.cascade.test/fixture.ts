@@ -1,3 +1,4 @@
+import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Effect } from "effect";
 import { createMergeTestConfig } from "~test/item-merge/support/createMergeTestConfig";
 import { tableFn } from "~test/outcome/fx/OutcomeSettlement.test/fixture";
@@ -50,7 +51,10 @@ export const createCascadeConfig = (branches = 1, renewTarget = true) => {
 				),
 				{
 					type: "space",
-					space: 7,
+					space: {
+						type: "space",
+						spaceUid: "room-7",
+					},
 					rules: [],
 				},
 			]),
@@ -96,7 +100,9 @@ export const setupFx = Effect.gen(function* () {
 			itemUid,
 			location: {
 				scope: "board",
-				space: 0,
+				space: readSpaceInstanceIdFn({
+					spaceUid: "home",
+				}),
 				position: {
 					x,
 					y: 0,
@@ -115,7 +121,9 @@ export const applyFx = (
 				ownerItemId: "moving",
 				origin: {
 					scope: "board",
-					space: 0,
+					space: readSpaceInstanceIdFn({
+						spaceUid: "home",
+					}),
 					position: {
 						x: 0,
 						y: 0,

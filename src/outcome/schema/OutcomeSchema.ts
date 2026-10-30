@@ -1,4 +1,4 @@
-import { TemplateOutcomeSchema } from "./TemplateOutcomeSchema";
+import { SpaceResetOutcomeSchema } from "./SpaceResetOutcomeSchema";
 import { z } from "zod";
 import { ItemOutcomeSchema } from "./ItemOutcomeSchema";
 import { SpaceOutcomeSchema } from "./SpaceOutcomeSchema";
@@ -9,12 +9,12 @@ export const OutcomeSchema = z
 		ItemOutcomeSchema,
 		MoveOutcomeSchema,
 		SpaceOutcomeSchema,
-		TemplateOutcomeSchema,
+		SpaceResetOutcomeSchema,
 		PlaylistOutcomeSchema,
 	])
 	.meta({
 		id: "OutcomeSchema",
-		description: "One authored item, move, space, template or playlist outcome.",
+		description: "One authored item, move, space, definition or playlist outcome.",
 	});
 export type OutcomeSchema = typeof OutcomeSchema;
 export namespace OutcomeSchema {

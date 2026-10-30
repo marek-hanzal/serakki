@@ -1,3 +1,4 @@
+import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Effect } from "effect";
 import { expect, it } from "vitest";
 import {
@@ -72,7 +73,9 @@ const locations: ReadonlyArray<
 		"remote",
 		{
 			...sourceLocation(1),
-			space: 1,
+			space: readSpaceInstanceIdFn({
+				spaceUid: "remote",
+			}),
 		},
 	],
 ];
@@ -158,7 +161,9 @@ it("keeps far autofill on the producer board even when only remote stock exists"
 				itemUid: "water",
 				location: {
 					...sourceLocation(1),
-					space: 1,
+					space: readSpaceInstanceIdFn({
+						spaceUid: "remote",
+					}),
 				},
 			});
 			expect(
@@ -173,7 +178,9 @@ it("keeps far autofill on the producer board even when only remote stock exists"
 			const runtime = yield* readRuntimeFx();
 			expect(runtime.items.find((item) => item.id === "remote")?.location).toMatchObject({
 				scope: "board",
-				space: 1,
+				space: readSpaceInstanceIdFn({
+					spaceUid: "remote",
+				}),
 			});
 			expect(runtime.jobs).toEqual([]);
 		}).pipe(
@@ -232,7 +239,9 @@ it("allows a Spaces rule to observe remote stock without admitting it as materia
 				itemUid: "water",
 				location: {
 					...sourceLocation(1),
-					space: 1,
+					space: readSpaceInstanceIdFn({
+						spaceUid: "remote",
+					}),
 				},
 			});
 			const run = yield* resolveLineRunFx({
@@ -346,7 +355,9 @@ it("allocates same-definition instances by each slot's reach without double spen
 				itemUid: "water",
 				location: {
 					scope: "board",
-					space: 0,
+					space: readSpaceInstanceIdFn({
+						spaceUid: "home",
+					}),
 					position: {
 						x: 2,
 						y: 1,

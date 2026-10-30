@@ -1,3 +1,4 @@
+import { startFx } from "~/game-start/fx/startFx";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { Effect } from "effect";
 import { describe, expect, it } from "vitest";
@@ -25,6 +26,7 @@ describe("persisted cheat state", () => {
 					}),
 			},
 		});
+		await session.runFn(startFx());
 
 		try {
 			await session.runFn(

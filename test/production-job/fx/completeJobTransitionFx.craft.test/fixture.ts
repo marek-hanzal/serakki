@@ -1,3 +1,4 @@
+import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Effect, type Layer } from "effect";
 
 import { useGameFx } from "~test/support/useGameFx";
@@ -33,7 +34,9 @@ export const spawnCraftFx = Effect.fn("spawnCraftFx")(function* ({
 				y: 0,
 			},
 			scope: "board",
-			space: 0,
+			space: readSpaceInstanceIdFn({
+				spaceUid: "home",
+			}),
 		},
 	});
 });

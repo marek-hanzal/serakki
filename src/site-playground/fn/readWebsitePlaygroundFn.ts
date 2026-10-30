@@ -6,7 +6,7 @@ import type { WebsitePlaygroundSchema } from "~/site-playground/schema/WebsitePl
 import { readWebsiteDiscoveryFn } from "~/site-playground/fn/readWebsiteDiscoveryFn";
 import { websiteDiscoverySlots } from "~/site-playground/constant/websiteDiscoverySlots";
 import { readWebsiteLineBindingFn } from "~/site-playground/fn/readWebsiteLineBindingFn";
-import { readWebsiteTemplateFn } from "~/site-playground/fn/readWebsiteTemplateFn";
+import { readWebsiteSpaceFn } from "~/site-playground/fn/readWebsiteSpaceFn";
 import { websiteBoardSlots } from "~/site-playground/constant/websiteBoardSlots";
 import { readArtworkMaterialFn } from "~/artwork-material/fn/readArtworkMaterialFn";
 import type { MaterialSchema } from "~/artwork-material/schema/MaterialSchema";
@@ -64,8 +64,8 @@ export const readWebsitePlaygroundFn = ({
 		owner === undefined ? undefined : readItemPreviewFn(owner, pack.config.materials);
 	const boards: WebsitePlaygroundSchema.Type["boards"] = {};
 	for (const slot of websiteBoardSlots) {
-		const template = readWebsiteTemplateFn(pack.config, slot);
-		if (template !== undefined) boards[slot] = template.uid;
+		const space = readWebsiteSpaceFn(pack.config, slot);
+		if (space !== undefined) boards[slot] = space.uid;
 	}
 	const discoveries: WebsitePlaygroundSchema.Type["discoveries"] = {};
 	for (const slot of websiteDiscoverySlots) {

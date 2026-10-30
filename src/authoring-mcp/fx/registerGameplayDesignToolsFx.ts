@@ -1,6 +1,5 @@
 import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
 import { createCatalogInputSchemaFx } from "~/authoring-mcp/fx/createCatalogInputSchemaFx";
-import { AuthoredSpaceSchema } from "~/space/schema/AuthoredSpaceSchema";
 import { AudioCollectionInputSchema } from "~/authoring-mcp/schema/AudioCollectionInputSchema";
 import { readAudioCollectionTextFn } from "~/authoring-mcp/fn/readAudioCollectionTextFn";
 import { StudioToolAnnotations } from "~/authoring-mcp/constant/StudioToolAnnotations";
@@ -106,25 +105,24 @@ const EditProjectLayoutInputSchema = z
 const SetStartSpaceInputSchema = z
 	.object({
 		revision: McpProjectRevisionSchema,
-		space: AuthoredSpaceSchema,
-		templateUid: IdSchema,
+		spaceUid: IdSchema,
 	})
 	.strict()
 	.meta({
 		$id: "urn:serakki:schema:mcp:set-start-space-input",
-		title: "Set initial space template",
+		title: "Initialize Space at startup",
 		description:
-			"Assign a reusable template to one initial space at an exact project revision.",
+			"Initialize the named global Space at game startup at an exact project revision.",
 	});
 const RemoveStartSpaceInputSchema = z
 	.object({
 		revision: McpProjectRevisionSchema,
-		space: AuthoredSpaceSchema,
+		spaceUid: IdSchema,
 	})
 	.strict()
 	.meta({
 		$id: "urn:serakki:schema:mcp:remove-start-space-input",
-		title: "Remove initial space template",
+		title: "Remove Space startup initialization",
 		description: "Remove one initial space assignment at an exact project revision.",
 	});
 
@@ -168,9 +166,9 @@ const readItemDeleteImpactTextFx = Effect.fn("readItemDeleteImpactTextFx")(funct
 		`- Lines removed: ${formatListFn(impact.removedLines.map(({ ownerItemUid, lineUid }) => `${ownerItemUid}/${lineUid}`))}`,
 		`- Merge rules removed: ${formatListFn(impact.removedMergeRules.map(({ ownerItemUid, ruleNumber }) => `${ownerItemUid}#${ruleNumber}`))}`,
 		`- Lifetime rules removed (timer retained): ${formatListFn(impact.removedLifetimeRules.map(({ ownerItemUid, ruleNumber }) => `lifetime rule items.${ownerItemUid}.lifetime.rules.${ruleNumber - 1} from ${project.config.itemById.get(ownerItemUid)?.title ?? ownerItemUid} (${ownerItemUid})`))}`,
-		...impact.removedTemplateEntries.map(
-			(template) =>
-				`- Template ${template.title} (${template.templateUid}): ${template.count} placements removed`,
+		...impact.removedSpaceEntries.map(
+			(space) =>
+				`- Space ${space.title} (${space.spaceUid}): ${space.count} placements removed`,
 		),
 	);
 	return lines.join("\n");
@@ -218,7 +216,7 @@ export const registerGameplayDesignToolsFx = Effect.fn("registerGameplayDesignTo
 		{
 			annotations: StudioToolAnnotations.readOnly,
 			description:
-				"Read non-item project config and revision as JSON, excluding translation dictionaries. Use export_translations for translated content, item_read (format json) or template_read (format json) for focused documents.",
+				"Read non-item project config and revision as JSON, excluding translation dictionaries. Use export_translations for translated content, item_read (format json) or space_read (format json) for focused documents.",
 			inputSchema: yield* createCatalogInputSchemaFx(ProjectConfigInputSchema),
 		},
 		async () => runToolFn(readProjectFx().pipe(Effect.map(readProjectConfigTextFn))),
@@ -253,7 +251,7 @@ export const registerGameplayDesignToolsFx = Effect.fn("registerGameplayDesignTo
 		{
 			annotations: StudioToolAnnotations.guardedReplace,
 			description:
-				"Change fallback/new-template dimensions at revision from project_json; existing Templates retain their dimensions.",
+				"Change new-Space default dimensions at revision from project_json; existing Spaces retain their dimensions.",
 			inputSchema: yield* createCatalogInputSchemaFx(EditProjectLayoutInputSchema),
 		},
 		async ({ board, revision }) =>
@@ -276,19 +274,18 @@ export const registerGameplayDesignToolsFx = Effect.fn("registerGameplayDesignTo
 		{
 			annotations: StudioToolAnnotations.guardedReplace,
 			description:
-				"Assign an existing Template to an initial Space at revision from template_collection or project_json.",
+				"Assign an existing Space to an initial Space at revision from space_collection or project_json.",
 			inputSchema: yield* createCatalogInputSchemaFx(SetStartSpaceInputSchema),
 		},
-		async ({ templateUid, space, revision }) =>
+		async ({ spaceUid, revision }) =>
 			runToolFn(
 				readProjectFx().pipe(
 					Effect.flatMap((project) =>
 						updateStartSpaceFx({
 							change: {
-								templateUid,
 								type: "set",
 							},
-							space,
+							spaceUid,
 							notifyProjectChangedFn,
 							project,
 							repository,
@@ -303,10 +300,10 @@ export const registerGameplayDesignToolsFx = Effect.fn("registerGameplayDesignTo
 		{
 			annotations: StudioToolAnnotations.guardedReplace,
 			description:
-				"Remove one initial Space assignment at revision from project_json. Template remains; the Space starts empty with fallback dimensions.",
+				"Remove a named Space from eager startup initialization. It initializes on its first valid use; the starting Space cannot be removed.",
 			inputSchema: yield* createCatalogInputSchemaFx(RemoveStartSpaceInputSchema),
 		},
-		async ({ space, revision }) =>
+		async ({ spaceUid, revision }) =>
 			runToolFn(
 				readProjectFx().pipe(
 					Effect.flatMap((project) =>
@@ -314,7 +311,7 @@ export const registerGameplayDesignToolsFx = Effect.fn("registerGameplayDesignTo
 							change: {
 								type: "remove",
 							},
-							space,
+							spaceUid,
 							notifyProjectChangedFn,
 							project,
 							repository,

@@ -1,3 +1,4 @@
+import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { setSimpleModeFx } from "~/game-runtime/fx/setSimpleModeFx";
 import { SimpleModePreferences } from "~/application-settings/service/SimpleModePreferences";
 import { readTestRendererApiFn } from "~test/support/readTestRendererApiFn";
@@ -301,7 +302,9 @@ describe("createGameFx", () => {
 					itemUid: "water",
 					location: {
 						scope: "board",
-						space: 0,
+						space: readSpaceInstanceIdFn({
+							spaceUid: "initial",
+						}),
 						position: {
 							x: 0,
 							y: 0,
@@ -377,7 +380,9 @@ describe("createGameFx", () => {
 				itemUid: "water",
 				location: {
 					scope: "board",
-					space: 0,
+					space: readSpaceInstanceIdFn({
+						spaceUid: "initial",
+					}),
 					position: {
 						x: 0,
 						y: 0,
@@ -447,7 +452,9 @@ describe("createGameFx", () => {
 				itemUid: "water",
 				location: {
 					scope: "board",
-					space: 0,
+					space: readSpaceInstanceIdFn({
+						spaceUid: "initial",
+					}),
 					position: {
 						x: 0,
 						y: 0,
@@ -469,7 +476,9 @@ describe("createGameFx", () => {
 					itemUid: "water",
 					location: {
 						scope: "board",
-						space: 0,
+						space: readSpaceInstanceIdFn({
+							spaceUid: "initial",
+						}),
 						position: {
 							x: 1,
 							y: 0,
@@ -644,8 +653,10 @@ describe("createGameFx", () => {
 				const reopened = yield* loadFx;
 				yield* Effect.gen(function* () {
 					expect(reopened.getSnapshotFn().items).toHaveLength(1);
-					expect(reopened.getSnapshotFn().templateUidBySpace).toEqual({
-						0: "initial",
+					expect(reopened.getSnapshotFn().spaceUidByInstance).toEqual({
+						[readSpaceInstanceIdFn({
+							spaceUid: "initial",
+						})]: "initial",
 					});
 					yield* TestClock.adjust("5 minutes");
 					const bytes = storages.readSaved();

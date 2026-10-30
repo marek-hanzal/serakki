@@ -1,3 +1,4 @@
+import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Effect } from "effect";
 import { describe, expect, it } from "vitest";
 
@@ -15,7 +16,10 @@ import type { StateSchema } from "~/game-persistence/schema/StateSchema";
 const makeConfig = (
 	rule: MergeSchema.Type = {
 		action: "space",
-		space: 7,
+		space: {
+			type: "space",
+			spaceUid: "room-7",
+		},
 		effect: "keep",
 	},
 ) => {
@@ -36,7 +40,15 @@ const makeConfig = (
 	return config;
 };
 
-const boardItem = (id: string, itemId: string, x: number, space = 0, y = 0) => ({
+const boardItem = (
+	id: string,
+	itemId: string,
+	x: number,
+	space = readSpaceInstanceIdFn({
+		spaceUid: "home",
+	}),
+	y = 0,
+) => ({
 	id,
 	itemUid: itemId,
 	location: {
@@ -56,8 +68,20 @@ const makeState = (): StateSchema.Type => ({
 		speedUpGameplay: false,
 	},
 	time: 720,
-	currentSpace: 0,
-	templateUidBySpace: {},
+	currentSpace: readSpaceInstanceIdFn({
+		spaceUid: "home",
+	}),
+	spaceUidByInstance: {
+		[readSpaceInstanceIdFn({
+			spaceUid: "home",
+		})]: "home",
+		[readSpaceInstanceIdFn({
+			spaceUid: "room-7",
+		})]: "room-7",
+		[readSpaceInstanceIdFn({
+			spaceUid: "room-9",
+		})]: "room-9",
+	},
 	items: [
 		boardItem("runtime:source", "source", 0),
 		boardItem("runtime:target", "target", 3),
@@ -107,7 +131,10 @@ const attemptFx = (drop = false) =>
 
 describe("receiver-owned Space merge", () => {
 	it.each([
-		0,
+		{
+			type: "space",
+			spaceUid: "home",
+		},
 		"previous",
 	] as const)(
 		"drops near a present return portal (%s), independently of the viewed Space",
@@ -117,6 +144,7 @@ describe("receiver-owned Space merge", () => {
 				width: 8,
 				height: 4,
 			};
+			for (const space of config.spaces) Object.assign(space, config.meta.board);
 			config.items.blocker.merge = [
 				{
 					action: "space",
@@ -132,9 +160,30 @@ describe("receiver-owned Space merge", () => {
 				},
 			];
 			const state = makeState();
-			state.currentSpace = 9;
-			state.items.push(boardItem("return", "blocker", 0, 7));
-			state.items.push(boardItem("other-return", "output", 7, 7, 3));
+			state.currentSpace = readSpaceInstanceIdFn({
+				spaceUid: "room-9",
+			});
+			state.items.push(
+				boardItem(
+					"return",
+					"blocker",
+					0,
+					readSpaceInstanceIdFn({
+						spaceUid: "room-7",
+					}),
+				),
+			);
+			state.items.push(
+				boardItem(
+					"other-return",
+					"output",
+					7,
+					readSpaceInstanceIdFn({
+						spaceUid: "room-7",
+					}),
+					3,
+				),
+			);
 			// The Previous-only case has one eligible anchor; the second item is not a portal.
 			if (returnSpace === "previous") delete config.items.output.merge;
 			const result = Effect.runSync(
@@ -150,13 +199,19 @@ describe("receiver-owned Space merge", () => {
 				result.after.items.find((item) => item.id === "runtime:source")?.location,
 			).toEqual({
 				scope: "board",
-				space: 7,
+				space: readSpaceInstanceIdFn({
+					spaceUid: "room-7",
+				}),
 				position: {
 					x: 1,
 					y: 0,
 				},
 			});
-			expect(result.after.currentSpace).toBe(9);
+			expect(result.after.currentSpace).toBe(
+				readSpaceInstanceIdFn({
+					spaceUid: "room-9",
+				}),
+			);
 			expect(result.after.previousSpace).toBeUndefined();
 		},
 	);
@@ -187,7 +242,10 @@ describe("receiver-owned Space merge", () => {
 	});
 
 	it.each([
-		7,
+		{
+			type: "space",
+			spaceUid: "room-7",
+		},
 		"previous",
 	] as const)("transports to %s with lifetime and units, without player navigation", (space) => {
 		const config = makeConfig({
@@ -199,6 +257,7 @@ describe("receiver-owned Space merge", () => {
 			width: 8,
 			height: 4,
 		};
+		for (const space of config.spaces) Object.assign(space, config.meta.board);
 		config.items.source.units = {
 			amount: 10,
 		};
@@ -208,7 +267,9 @@ describe("receiver-owned Space merge", () => {
 			rules: [],
 		};
 		const state = makeState();
-		state.previousSpace = 7;
+		state.previousSpace = readSpaceInstanceIdFn({
+			spaceUid: "room-7",
+		});
 		state.items[0]!.mergeSequence = 9;
 		state.items[1]!.mergeSequence = 5;
 		state.items[0]!.remainingUnits = 4;
@@ -235,15 +296,25 @@ describe("receiver-owned Space merge", () => {
 			},
 			location: {
 				scope: "board",
-				space: 7,
+				space: readSpaceInstanceIdFn({
+					spaceUid: "room-7",
+				}),
 				position: {
 					x: 4,
 					y: 2,
 				},
 			},
 		});
-		expect(result.after.currentSpace).toBe(0);
-		expect(result.after.previousSpace).toBe(7);
+		expect(result.after.currentSpace).toBe(
+			readSpaceInstanceIdFn({
+				spaceUid: "home",
+			}),
+		);
+		expect(result.after.previousSpace).toBe(
+			readSpaceInstanceIdFn({
+				spaceUid: "room-7",
+			}),
+		);
 		expect(result.after.items.find((item) => item.id === "runtime:target")?.mergeSequence).toBe(
 			6,
 		);
@@ -252,7 +323,10 @@ describe("receiver-owned Space merge", () => {
 	it("keeps replacement and generated items at the receiver origin while transporting the source", () => {
 		const config = makeConfig({
 			action: "space",
-			space: 7,
+			space: {
+				type: "space",
+				spaceUid: "room-7",
+			},
 			effect: "replace",
 			result: "result",
 			outcome: guaranteedMergeOutput(),
@@ -271,7 +345,9 @@ describe("receiver-owned Space merge", () => {
 				uid: "result",
 			},
 			location: {
-				space: 0,
+				space: readSpaceInstanceIdFn({
+					spaceUid: "home",
+				}),
 				position: {
 					x: 3,
 					y: 0,
@@ -281,7 +357,9 @@ describe("receiver-owned Space merge", () => {
 		const output = result.after.items.find((item) => item.item.uid === "output");
 		expect(output?.location).toMatchObject({
 			scope: "board",
-			space: 0,
+			space: readSpaceInstanceIdFn({
+				spaceUid: "home",
+			}),
 		});
 		if (output?.location.scope === "board") {
 			expect(
@@ -291,14 +369,19 @@ describe("receiver-owned Space merge", () => {
 		expect(
 			result.after.items.find((item) => item.id === "runtime:source")?.location,
 		).toMatchObject({
-			space: 7,
+			space: readSpaceInstanceIdFn({
+				spaceUid: "room-7",
+			}),
 		});
 	});
 
 	it("removes the receiver and emits its outcome from the vacated receiver cell", () => {
 		const config = makeConfig({
 			action: "space",
-			space: 7,
+			space: {
+				type: "space",
+				spaceUid: "room-7",
+			},
 			effect: "remove",
 			outcome: guaranteedMergeOutput(),
 		});
@@ -314,7 +397,9 @@ describe("receiver-owned Space merge", () => {
 		expect(result.after.items.some((item) => item.id === "runtime:target")).toBe(false);
 		expect(result.after.items.find((item) => item.item.uid === "output")?.location).toEqual({
 			scope: "board",
-			space: 0,
+			space: readSpaceInstanceIdFn({
+				spaceUid: "home",
+			}),
 			position: {
 				x: 3,
 				y: 0,
@@ -325,7 +410,10 @@ describe("receiver-owned Space merge", () => {
 	it("spends a receiver unit independently of transport and explicit player navigation outcome", () => {
 		const config = makeConfig({
 			action: "space",
-			space: 7,
+			space: {
+				type: "space",
+				spaceUid: "room-7",
+			},
 			effect: "spend",
 			outcome: [
 				{
@@ -337,7 +425,10 @@ describe("receiver-owned Space merge", () => {
 							outcome: [
 								{
 									type: "space",
-									space: 9,
+									space: {
+										type: "space",
+										spaceUid: "room-9",
+									},
 									rules: [],
 								},
 							],
@@ -364,9 +455,15 @@ describe("receiver-owned Space merge", () => {
 		expect(
 			result.after.items.find((item) => item.id === "runtime:source")?.location,
 		).toMatchObject({
-			space: 7,
+			space: readSpaceInstanceIdFn({
+				spaceUid: "room-7",
+			}),
 		});
-		expect(result.after.currentSpace).toBe(9);
+		expect(result.after.currentSpace).toBe(
+			readSpaceInstanceIdFn({
+				spaceUid: "room-9",
+			}),
+		);
 	});
 
 	it("preserves buffered material ownership and queued production when its owner travels", () => {
@@ -435,7 +532,9 @@ describe("receiver-owned Space merge", () => {
 		expect(
 			result.after.items.find((item) => item.id === "runtime:source")?.location,
 		).toMatchObject({
-			space: 7,
+			space: readSpaceInstanceIdFn({
+				spaceUid: "room-7",
+			}),
 		});
 	});
 
@@ -459,7 +558,9 @@ describe("receiver-owned Space merge", () => {
 						config,
 						state: {
 							...makeState(),
-							previousSpace: 7,
+							previousSpace: readSpaceInstanceIdFn({
+								spaceUid: "room-7",
+							}),
 						},
 					}),
 				),
@@ -483,11 +584,23 @@ describe("receiver-owned Space merge", () => {
 			});
 			const state = {
 				...makeState(),
-				previousSpace: 7,
+				previousSpace: readSpaceInstanceIdFn({
+					spaceUid: "room-7",
+				}),
 			};
 			for (let y = 0; y < 2; y++)
 				for (let x = 0; x < 4; x++)
-					state.items.push(boardItem(`blocker:${x}:${y}`, "blocker", x, 7, y));
+					state.items.push(
+						boardItem(
+							`blocker:${x}:${y}`,
+							"blocker",
+							x,
+							readSpaceInstanceIdFn({
+								spaceUid: "room-7",
+							}),
+							y,
+						),
+					);
 			const result = Effect.runSync(
 				attemptFx().pipe(
 					useGameFx({

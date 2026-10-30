@@ -1,3 +1,4 @@
+import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Effect } from "effect";
 import { describe, expect, it } from "vitest";
 
@@ -17,7 +18,9 @@ describe("blueprint completion rollback", () => {
 			Effect.gen(function* () {
 				const owner = yield* spawnBlueprintFx({
 					id: "runtime:blueprint",
-					space: 0,
+					space: readSpaceInstanceIdFn({
+						spaceUid: "home",
+					}),
 					itemUid: "blueprint:outcome",
 					x: 0,
 					y: 0,
@@ -49,7 +52,9 @@ describe("blueprint completion rollback", () => {
 						itemUid: "item:blocker",
 						location: {
 							scope: "board",
-							space: 0,
+							space: readSpaceInstanceIdFn({
+								spaceUid: "home",
+							}),
 							position,
 						},
 					});
@@ -80,7 +85,9 @@ describe("blueprint completion rollback", () => {
 			Effect.gen(function* () {
 				const owner = yield* spawnBlueprintFx({
 					id: "runtime:blueprint",
-					space: 0,
+					space: readSpaceInstanceIdFn({
+						spaceUid: "home",
+					}),
 					itemUid: "blueprint:reserve",
 					x: 0,
 					y: 0,
@@ -90,7 +97,9 @@ describe("blueprint completion rollback", () => {
 					itemUid: "item:tool",
 					location: {
 						scope: "board",
-						space: 0,
+						space: readSpaceInstanceIdFn({
+							spaceUid: "home",
+						}),
 						position: {
 							x: 1,
 							y: 0,
@@ -120,7 +129,9 @@ describe("blueprint completion rollback", () => {
 						itemUid: "item:blocker",
 						location: {
 							scope: "board",
-							space: 0,
+							space: readSpaceInstanceIdFn({
+								spaceUid: "home",
+							}),
 							position,
 						},
 					});

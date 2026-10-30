@@ -1,3 +1,4 @@
+import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Effect, Result } from "effect";
 import { expect, it } from "vitest";
 import { useGameFx } from "~test/support/useGameFx";
@@ -32,16 +33,10 @@ const config = GameConfigSchema.parse({
 	cursors: {},
 	start: {
 		time: 720,
-		currentSpace: 0,
-		spaces: [
-			{
-				space: 0,
-				templateUid: "a",
-			},
-			{
-				space: 1,
-				templateUid: "b",
-			},
+		currentSpaceUid: "a",
+		initialSpaceUids: [
+			"a",
+			"b",
 		],
 	},
 	atmospheres: [
@@ -75,13 +70,19 @@ const config = GameConfigSchema.parse({
 			},
 		},
 	],
-	templates: [
+	spaces: [
 		{
 			uid: "a",
 			title: "A",
 			atmosphereUid: "dark",
 			width: 5,
 			height: 3,
+			mask: [
+				{
+					x: 3,
+					y: 1,
+				},
+			],
 			board: [
 				{
 					itemUid: "lamp",
@@ -129,7 +130,7 @@ const config = GameConfigSchema.parse({
 					color: "#FF0000",
 					intensity: 2.4,
 					saturation: 0,
-					radius: 3,
+					radius: 4,
 					itemTint: {
 						color: "#FF0000",
 						strength: 1,
@@ -141,7 +142,9 @@ const config = GameConfigSchema.parse({
 });
 const location = {
 	scope: "board" as const,
-	space: 0,
+	space: readSpaceInstanceIdFn({
+		spaceUid: "a",
+	}),
 	position: {
 		x: 2,
 		y: 1,
@@ -163,10 +166,12 @@ it("samples canonical sources and the selected Space atmosphere without leaking 
 			});
 			expect(local.total.green).toBe(0);
 			expect(local.total.blue).toBe(0);
-			expect(local.total.red).toBeCloseTo((2.4 * (1 - 1 / 81) ** 2) / 2);
+			expect(local.total.red).toBeCloseTo((2.4 * (1 - 1 / 256) ** 2) / 2);
 			const other = yield* readTileLightingFx({
 				...location,
-				space: 1,
+				space: readSpaceInstanceIdFn({
+					spaceUid: "b",
+				}),
 			});
 			expect(other.contributions).toHaveLength(1);
 			expect(other.contributions[0]?.distance).toBe(0);
@@ -187,6 +192,23 @@ it("samples canonical sources and the selected Space atmosphere without leaking 
 				},
 			}).pipe(Effect.result);
 			expect(Result.isFailure(outside)).toBe(true);
+			const disabled = yield* readTileLightingFx({
+				...location,
+				position: {
+					x: 3,
+					y: 1,
+				},
+			}).pipe(Effect.result);
+			expect(Result.isFailure(disabled)).toBe(true);
+			const acrossHole = yield* readTileLightingFx({
+				...location,
+				position: {
+					x: 4,
+					y: 1,
+				},
+			});
+			expect(acrossHole.contributions).toHaveLength(1);
+			expect(acrossHole.total.red).toBeGreaterThan(0);
 		}).pipe(
 			useGameFx({
 				config,
@@ -201,7 +223,9 @@ it("persists a moving atmosphere front and advances it only with accepted simula
 		Effect.gen(function* () {
 			yield* startFx();
 			const command = {
-				space: 0,
+				space: readSpaceInstanceIdFn({
+					spaceUid: "a",
+				}),
 				atmosphereUid: "blue",
 				duration: 0.15,
 				sweep: {
@@ -215,7 +239,13 @@ it("persists a moving atmosphere front and advances it only with accepted simula
 				elapsedMs: 200,
 			});
 			const midway = yield* readRuntimeFx();
-			expect(midway.atmosphereBySpace?.[0]?.transition?.elapsed).toBe(0.075);
+			expect(
+				midway.atmosphereBySpace?.[
+					readSpaceInstanceIdFn({
+						spaceUid: "a",
+					})
+				]?.transition?.elapsed,
+			).toBe(0.075);
 			const left = yield* readTileLightingFx({
 				...location,
 				position: {
@@ -259,7 +289,13 @@ it("persists a moving atmosphere front and advances it only with accepted simula
 			yield* advanceRuntimeElapsedFx({
 				elapsedMs: 200,
 			});
-			expect((yield* readRuntimeFx()).atmosphereBySpace?.[0]).toEqual({
+			expect(
+				(yield* readRuntimeFx()).atmosphereBySpace?.[
+					readSpaceInstanceIdFn({
+						spaceUid: "a",
+					})
+				],
+			).toEqual({
 				atmosphereUid: "blue",
 			});
 			expect((yield* readTileLightingFx(location)).ambient.blue).toBe(0.2);

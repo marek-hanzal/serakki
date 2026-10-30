@@ -1,3 +1,4 @@
+import { startFx } from "~/game-start/fx/startFx";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import type { GameLanguageSchema } from "~/game-language/schema/GameLanguageSchema";
@@ -158,6 +159,7 @@ export const createGame = async (): Promise<GameEngine> => {
 		config: prepareGameConfigFn(config),
 		tickIntervalMs: 60_000,
 	});
+	await session.runFn(startFx());
 	sessions.push(session);
 	await Effect.runPromise(
 		session.runFx(

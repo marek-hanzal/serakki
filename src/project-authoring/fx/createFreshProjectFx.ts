@@ -34,12 +34,14 @@ export const createFreshProjectFx = Effect.fn("createFreshStudioProjectFx")(func
 			}),
 	});
 	const heroUid = createId();
+	const atmosphereUid = createId();
+	const spaceUid = createId();
 	const config = GameConfigSchema.parse({
 		cursors: {},
 		materials: [],
 		atmospheres: [
 			{
-				uid: createId(),
+				uid: atmosphereUid,
 				title: "Default",
 				lighting: structuredClone(DefaultAtmosphereLighting),
 			},
@@ -63,9 +65,21 @@ export const createFreshProjectFx = Effect.fn("createFreshStudioProjectFx")(func
 		},
 		start: {
 			time: 720,
-			currentSpace: 0,
-			spaces: [],
+			currentSpaceUid: spaceUid,
+			initialSpaceUids: [
+				spaceUid,
+			],
 		},
+		spaces: [
+			{
+				uid: spaceUid,
+				title: "Starting room",
+				atmosphereUid,
+				width: 15,
+				height: 9,
+				board: [],
+			},
+		],
 		items: {},
 	});
 	const repository = yield* ProjectRepository;

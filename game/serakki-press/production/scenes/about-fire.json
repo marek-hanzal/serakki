@@ -1,6 +1,4 @@
 {
-	"template": "press-about-02-fire",
-	"space": 0,
 	"durationMs": 6500,
 	"camera": [
 		{
@@ -78,5 +76,6 @@
 			"atMs": 1200,
 			"down": false
 		}
-	]
+	],
+	"spaceUid": "press-about-02-fire"
 }

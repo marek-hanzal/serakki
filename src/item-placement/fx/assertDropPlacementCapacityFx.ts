@@ -1,7 +1,6 @@
 import { Effect } from "effect";
 
-import { GameConfigFx } from "~/game-config/context/GameConfigFx";
-import { readBoardSizeFn } from "~/game-runtime/fn/readBoardSizeFn";
+import { readBoardGeometryFx } from "~/game-runtime/fx/readBoardGeometryFx";
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import { readGridLocationClaimsFn } from "~/item-location/fn/readGridLocationClaimsFn";
@@ -9,6 +8,8 @@ import { readGridLocationKeyFn } from "~/item-location/fn/readGridLocationKeyFn"
 import type { BoardLocationSchema } from "~/item-location/schema/BoardLocationSchema";
 import { PlacementUnavailableError } from "~/item-placement/error/PlacementUnavailableError";
 import type { ResolvedOutcome } from "~/outcome/type/ResolvedOutcome";
+import { isSpaceCellFn } from "~/space/fn/isSpaceCellFn";
+import { readBoardLocationsFn } from "~/item-placement/fn/readBoardLocationsFn";
 
 /** Admits the complete quantity before placement consumes randomness or allocates identities. */
 export const assertDropPlacementCapacityFx = Effect.fn("assertDropPlacementCapacityFx")(function* ({
@@ -22,10 +23,8 @@ export const assertDropPlacementCapacityFx = Effect.fn("assertDropPlacementCapac
 	readonly origin: BoardLocationSchema.Type;
 	readonly runtime: RuntimeSchema.Type;
 }) {
-	const config = yield* GameConfigFx;
-	const size = readBoardSizeFn({
+	const geometry = yield* readBoardGeometryFx({
 		runtime,
-		config,
 		space: origin.space,
 	});
 	const boardSpace = origin.space;
@@ -33,20 +32,22 @@ export const assertDropPlacementCapacityFx = Effect.fn("assertDropPlacementCapac
 	for (const { location } of readGridLocationClaimsFn({
 		runtime,
 	})) {
-		// biome-ignore-start lint/plugin/review-long-condition: A claim occupies this Board only when its scope, Space, and both coordinates fall inside the same grid.
 		if (
 			location.scope === "board" &&
 			location.space === boardSpace &&
-			location.position.x >= 0 &&
-			location.position.x < size.width &&
-			location.position.y >= 0 &&
-			location.position.y < size.height
+			isSpaceCellFn({
+				geometry,
+				position: location.position,
+			})
 		) {
 			occupied.add(readGridLocationKeyFn(location));
 		}
-		// biome-ignore-end lint/plugin/review-long-condition: Board occupancy admission ends here.
 	}
-	const available = size.width * size.height - occupied.size;
+	const available =
+		readBoardLocationsFn({
+			geometry,
+			space: boardSpace,
+		}).length - occupied.size;
 	if (available >= drop.quantity) return;
 
 	return yield* Effect.fail(

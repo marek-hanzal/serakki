@@ -13,12 +13,18 @@ describe("applyProjectFormDraftFn", () => {
 		draft.title = "Local title";
 		draft.board.width = 7;
 		draft.avatars["avatar-01"] = "local-avatar";
-		draft.start.currentSpace = 1;
+		draft.start.currentSpaceUid = "second";
 		draft.start.time = 360;
-		draft.templates = draft.templates.map((template) =>
+		draft.spaces = draft.spaces.map((template) =>
 			template.uid === "first"
 				? {
 						...template,
+						mask: [
+							{
+								x: 2,
+								y: 1,
+							},
+						],
 						board: [
 							{
 								itemUid: "water",
@@ -55,9 +61,15 @@ describe("applyProjectFormDraftFn", () => {
 			...water,
 			title: "Agent item",
 		};
-		canonical.templates = [
-			...(canonical.templates ?? []).map((template) => ({
+		canonical.spaces = [
+			...(canonical.spaces ?? []).map((template) => ({
 				...template,
+				mask: [
+					{
+						x: 1,
+						y: 0,
+					},
+				],
 				title: `Agent ${template.uid}`,
 				width: template.width + 1,
 				height: template.height + 1,
@@ -71,6 +83,7 @@ describe("applyProjectFormDraftFn", () => {
 			})),
 			{
 				atmosphereUid: "atmosphere:default",
+				mask: [],
 				uid: "third",
 				title: "Agent added",
 				width: 2,
@@ -80,20 +93,10 @@ describe("applyProjectFormDraftFn", () => {
 		];
 		canonical.start = {
 			time: 720,
-			currentSpace: 2,
-			spaces: [
-				{
-					space: 0,
-					templateUid: "third",
-				},
-				{
-					space: 1,
-					templateUid: "second",
-				},
-				{
-					space: 2,
-					templateUid: "third",
-				},
+			currentSpaceUid: "third",
+			initialSpaceUids: [
+				"third",
+				"second",
 			],
 		};
 		const project = {
@@ -102,8 +105,7 @@ describe("applyProjectFormDraftFn", () => {
 
 		const result = applyProjectFormDraftFn(project, draft, baseline);
 
-		expect(result.missingTemplateUids).toEqual([]);
-		expect(result.missingStartSpaces).toEqual([]);
+		expect(result.missingSpaceUids).toEqual([]);
 		expect(result.config.meta).toMatchObject({
 			id: "agent-id",
 			title: "Local title",
@@ -120,9 +122,15 @@ describe("applyProjectFormDraftFn", () => {
 			"avatar-02": "agent-avatar-two",
 		});
 		expect(result.config.items.water?.title).toBe("Agent item");
-		expect(result.config.templates).toEqual([
+		expect(result.config.spaces).toEqual([
 			{
 				atmosphereUid: "atmosphere:default",
+				mask: [
+					{
+						x: 2,
+						y: 1,
+					},
+				],
 				uid: "first",
 				title: "Agent first",
 				width: 4,
@@ -137,6 +145,12 @@ describe("applyProjectFormDraftFn", () => {
 			},
 			{
 				atmosphereUid: "atmosphere:default",
+				mask: [
+					{
+						x: 1,
+						y: 0,
+					},
+				],
 				uid: "second",
 				title: "Local template",
 				width: 5,
@@ -151,6 +165,7 @@ describe("applyProjectFormDraftFn", () => {
 			},
 			{
 				atmosphereUid: "atmosphere:default",
+				mask: [],
 				uid: "third",
 				title: "Agent added",
 				width: 2,
@@ -160,8 +175,11 @@ describe("applyProjectFormDraftFn", () => {
 		]);
 		expect(result.config.start).toEqual({
 			time: 360,
-			currentSpace: 1,
-			spaces: canonical.start.spaces,
+			currentSpaceUid: "second",
+			initialSpaceUids: [
+				"third",
+				"second",
+			],
 		});
 		expect(readProjectFormValuesFn(boardSpaceProject)).toEqual(baseline);
 		expect(serializeGameConfigFn(project.config)).toEqual(canonical);
@@ -170,10 +188,11 @@ describe("applyProjectFormDraftFn", () => {
 	it("applies local collection additions and removals by identity while preserving external peers", () => {
 		const baseline = readProjectFormValuesFn(boardSpaceProject);
 		const draft = structuredClone(baseline);
-		draft.templates = [
-			...draft.templates.filter(({ uid }) => uid !== "first"),
+		draft.spaces = [
+			...draft.spaces.filter(({ uid }) => uid !== "first"),
 			{
 				atmosphereUid: "atmosphere:default",
+				mask: [],
 				uid: "local",
 				title: "Local added",
 				width: 2,
@@ -181,20 +200,18 @@ describe("applyProjectFormDraftFn", () => {
 				board: [],
 			},
 		];
-		draft.start.spaces = [
-			...draft.start.spaces.filter(({ space }) => space !== 0),
-			{
-				space: 3,
-				templateUid: "local",
-			},
+		draft.start.initialSpaceUids = [
+			...draft.start.initialSpaceUids.filter((uid) => uid !== "first"),
+			"local",
 		];
 		const canonical = serializeGameConfigFn(boardSpaceProject.config);
 		canonical.resources.icon = "external-icon";
 		draft.icon = "local-icon";
-		canonical.templates = [
-			...(canonical.templates ?? []),
+		canonical.spaces = [
+			...(canonical.spaces ?? []),
 			{
 				atmosphereUid: "atmosphere:default",
+				mask: [],
 				uid: "agent",
 				title: "Agent added",
 				width: 2,
@@ -202,10 +219,7 @@ describe("applyProjectFormDraftFn", () => {
 				board: [],
 			},
 		];
-		canonical.start.spaces.push({
-			space: 2,
-			templateUid: "agent",
-		});
+		canonical.start.initialSpaceUids.push("agent");
 
 		const result = applyProjectFormDraftFn(
 			{
@@ -216,24 +230,15 @@ describe("applyProjectFormDraftFn", () => {
 		);
 
 		expect(result.config.resources.icon).toBe("local-icon");
-		expect(result.config.templates?.map(({ uid }) => uid)).toEqual([
+		expect(result.config.spaces?.map(({ uid }) => uid)).toEqual([
 			"second",
 			"agent",
 			"local",
 		]);
-		expect(result.config.start.spaces).toEqual([
-			{
-				space: 1,
-				templateUid: "second",
-			},
-			{
-				space: 2,
-				templateUid: "agent",
-			},
-			{
-				space: 3,
-				templateUid: "local",
-			},
+		expect(result.config.start.initialSpaceUids).toEqual([
+			"second",
+			"agent",
+			"local",
 		]);
 	});
 
@@ -262,25 +267,23 @@ describe("applyProjectFormDraftFn", () => {
 	it("reports deleted locally changed identities without recreating them or unchanged deleted peers", () => {
 		const baseline = readProjectFormValuesFn(boardSpaceProject);
 		const draft = structuredClone(baseline);
-		draft.templates = draft.templates.map((template) =>
+		draft.spaces = draft.spaces.map((template) =>
 			template.uid === "first"
 				? {
 						...template,
-						board: [],
+						mask: [
+							{
+								x: 1,
+								y: 0,
+							},
+						],
 					}
 				: template,
 		);
-		draft.start.spaces = draft.start.spaces.map((entry) =>
-			entry.space === 0
-				? {
-						...entry,
-						templateUid: "second",
-					}
-				: entry,
-		);
+
 		const canonical = serializeGameConfigFn(boardSpaceProject.config);
-		canonical.templates = [];
-		canonical.start.spaces = [];
+		canonical.spaces = [];
+		canonical.start.initialSpaceUids = [];
 
 		const result = applyProjectFormDraftFn(
 			{
@@ -290,13 +293,10 @@ describe("applyProjectFormDraftFn", () => {
 			baseline,
 		);
 
-		expect(result.missingTemplateUids).toEqual([
+		expect(result.missingSpaceUids).toEqual([
 			"first",
 		]);
-		expect(result.missingStartSpaces).toEqual([
-			0,
-		]);
-		expect(result.config.templates).toEqual([]);
-		expect(result.config.start.spaces).toEqual([]);
+		expect(result.config.spaces).toEqual([]);
+		expect(result.config.start.initialSpaceUids).toEqual([]);
 	});
 });

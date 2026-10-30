@@ -1,3 +1,4 @@
+import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Effect } from "effect";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import { bufferInputMaterialForTestFx } from "~test/support/bufferInputMaterialForTestFx";
@@ -7,7 +8,9 @@ import { createTemporaryMaterialLifecycleTestConfig } from "../temporaryMaterial
 
 export const boardFn = (x: number) => ({
 	scope: "board" as const,
-	space: 0,
+	space: readSpaceInstanceIdFn({
+		spaceUid: "home",
+	}),
 	position: {
 		x,
 		y: 0,

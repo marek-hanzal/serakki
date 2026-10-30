@@ -19,8 +19,8 @@ export const GraphSearchQuerySchema = GraphDiscoveryBoundsSchema.pick({
 			.array(
 				z.enum([
 					"item",
-					"template",
 					"space",
+					"destination",
 					"start",
 					"playlist",
 					"atmosphere",

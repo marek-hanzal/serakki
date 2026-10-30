@@ -1,7 +1,8 @@
+import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { createTestMaterial } from "~test/artwork-material/support/createTestMaterial";
 import { GameConfigFx } from "~/game-config/context/GameConfigFx";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
-import { readBoardSizeFn } from "~/game-runtime/fn/readBoardSizeFn";
+import { readBoardGeometryFn } from "~/game-runtime/fn/readBoardGeometryFn";
 import { Effect, Result } from "effect";
 import { describe, expect, it } from "vitest";
 
@@ -10,8 +11,6 @@ import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import { StateSchema } from "~/game-persistence/schema/StateSchema";
 import { fromRuntimeFn } from "~/game-persistence/fn/fromRuntimeFn";
 import { fromStateFx } from "~/game-persistence/fx/fromStateFx";
-import { modifyRuntimeFx } from "~/game-runtime/fx/modifyRuntimeFx";
-import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
 import { advanceRuntimeStepFx } from "~/game-tick/fx/advanceRuntimeStepFx";
 import { readGameTimeFn } from "~/game-time/fn/readGameTimeFn";
 
@@ -44,8 +43,10 @@ const config = GameConfigSchema.parse({
 	},
 	start: {
 		time: 720,
-		currentSpace: 0,
-		spaces: [],
+		currentSpaceUid: "start",
+		initialSpaceUids: [
+			"start",
+		],
 	},
 	music: {
 		playlist: [],
@@ -73,6 +74,24 @@ const config = GameConfigSchema.parse({
 			},
 		},
 	},
+	spaces: [
+		{
+			uid: "start",
+			title: "start",
+			width: 3,
+			height: 3,
+			atmosphereUid: "atmosphere:default",
+			board: [],
+		},
+		{
+			uid: "room-9",
+			title: "room-9",
+			width: 3,
+			height: 3,
+			atmosphereUid: "atmosphere:default",
+			board: [],
+		},
+	],
 });
 
 const state = StateSchema.parse({
@@ -83,16 +102,24 @@ const state = StateSchema.parse({
 		everEnabled: false,
 		speedUpGameplay: false,
 	},
-	currentSpace: 0,
+	currentSpace: readSpaceInstanceIdFn({
+		spaceUid: "start",
+	}),
 	currentPlaylistUid: "ambient",
-	templateUidBySpace: {},
+	spaceUidByInstance: {
+		[readSpaceInstanceIdFn({
+			spaceUid: "start",
+		})]: "start",
+	},
 	items: [
 		{
 			id: "runtime:board:tree",
 			itemUid: "tree",
 			location: {
 				scope: "board",
-				space: 0,
+				space: readSpaceInstanceIdFn({
+					spaceUid: "start",
+				}),
 				position: {
 					x: 1,
 					y: 2,
@@ -104,7 +131,9 @@ const state = StateSchema.parse({
 			itemUid: "tree",
 			location: {
 				scope: "board" as const,
-				space: 0,
+				space: readSpaceInstanceIdFn({
+					spaceUid: "start",
+				}),
 				position: {
 					x: 0,
 					y: 0,
@@ -168,8 +197,14 @@ describe("fromStateFx", () => {
 				speedUpGameplay: false,
 			},
 			time: 720,
-			currentSpace: 0,
-			templateUidBySpace: {},
+			currentSpace: readSpaceInstanceIdFn({
+				spaceUid: "start",
+			}),
+			spaceUidByInstance: {
+				[readSpaceInstanceIdFn({
+					spaceUid: "start",
+				})]: "start",
+			},
 			items: state.items.map((item) => {
 				if (item.id !== "runtime:board:tree") {
 					return item;
@@ -231,63 +266,106 @@ describe("fromStateFx", () => {
 		}
 	});
 
-	it("preserves existing positions outside current dimensions without blocking later transitions", () => {
+	it("rejects saved occupants and return leases excluded by loaded geometry without rewriting the save", () => {
+		const home = readSpaceInstanceIdFn({
+			spaceUid: "start",
+		});
 		const invalidState = StateSchema.parse({
 			...state,
-			items: state.items.map((item) => {
-				if (item.id !== "runtime:board:tree") {
-					return item;
-				}
-
-				return {
-					...item,
+			items: [
+				{
+					...state.items[0],
 					location: {
-						...item.location,
+						scope: "board",
+						space: home,
 						position: {
 							x: 3,
 							y: 2,
 						},
 					},
-				};
-			}),
+				},
+				{
+					...state.items[1],
+					location: {
+						scope: "delivery",
+						phase: "returning",
+						generation: 0,
+						remainingDurationMs: 100,
+						origin: {
+							scope: "board",
+							space: home,
+							position: {
+								x: 0,
+								y: 0,
+							},
+						},
+						returnFrom: {
+							scope: "board",
+							space: home,
+							position: {
+								x: 1,
+								y: 1,
+							},
+						},
+					},
+				},
+				{
+					...state.items[1],
+					id: "masked-board",
+					location: {
+						scope: "board",
+						space: home,
+						position: {
+							x: 0,
+							y: 1,
+						},
+					},
+				},
+			],
 		});
-		const hydrated = Effect.runSync(
+		const loaded = GameConfigSchema.parse({
+			...config,
+			spaces: config.spaces.map((space) => ({
+				...space,
+				mask: [
+					{
+						x: 0,
+						y: 0,
+					},
+					{
+						x: 0,
+						y: 1,
+					},
+				],
+			})),
+		});
+		const before = structuredClone(invalidState);
+		const result = Effect.runSync(
 			fromStateFx({
 				state: invalidState,
 			}).pipe(
 				useGameFx({
-					config,
+					config: loaded,
 				}),
+				Effect.result,
 			),
 		);
-		const result = Effect.runSync(
-			Effect.gen(function* () {
-				yield* modifyRuntimeFx((runtime) =>
-					Effect.succeed([
-						undefined,
-						{
-							...runtime,
-							cheats: {
-								...runtime.cheats,
-								enabled: true,
-							},
-						},
-					] as const),
-				);
-				return yield* readRuntimeFx();
-			}).pipe(
-				useGameFx({
-					config,
-					state: fromRuntimeFn({
-						runtime: hydrated,
-					}),
-				}),
-			),
-		);
-		expect(result.items.map((item) => item.location)).toEqual(
-			invalidState.items.map((item) => item.location),
-		);
-		expect(result.cheats.enabled).toBe(true);
+		expect(Result.isFailure(result)).toBe(true);
+		if (Result.isFailure(result))
+			expect(result.failure).toMatchObject({
+				_tag: "RuntimeInvalidError",
+				result: {
+					issues: invalidState.items.map((item) => ({
+						type: "location:unavailable",
+						itemId: item.id,
+						location:
+							item.location.scope === "delivery"
+								? item.location.origin
+								: item.location,
+					})),
+				},
+			});
+		expect(invalidState).toEqual(before);
 	});
 });
 
@@ -307,10 +385,10 @@ it("hydrates every runtime item with its session catalog definition", () => {
 	expect(secondTree?.item).toBe(canonicalTree);
 });
 
-it("round-trips the active template identity independently of startup mappings and template contents", () => {
+it("round-trips the active Space definition independently of startup and does not invent missing rooms", () => {
 	const loadedConfig = GameConfigSchema.parse({
 		...config,
-		templates: [
+		spaces: [
 			{
 				atmosphereUid: "atmosphere:default",
 				uid: "start",
@@ -330,19 +408,18 @@ it("round-trips the active template identity independently of startup mappings a
 		],
 		start: {
 			time: 720,
-			currentSpace: 0,
-			spaces: [
-				{
-					space: 0,
-					templateUid: "start",
-				},
+			currentSpaceUid: "start",
+			initialSpaceUids: [
+				"start",
 			],
 		},
 	});
 	const saved = {
 		...state,
-		templateUidBySpace: {
-			0: "active",
+		spaceUidByInstance: {
+			[readSpaceInstanceIdFn({
+				spaceUid: "start",
+			})]: "active",
 		},
 	};
 	const runtime = Effect.runSync(
@@ -363,22 +440,27 @@ it("round-trips the active template identity independently of startup mappings a
 		entrySeen: false,
 	});
 	expect(
-		readBoardSizeFn({
+		readBoardGeometryFn({
 			config: prepareGameConfigFn(loadedConfig),
 			runtime,
-			space: 0,
+			space: readSpaceInstanceIdFn({
+				spaceUid: "start",
+			}),
 		}),
-	).toEqual({
+	).toMatchObject({
 		width: 4,
 		height: 5,
+		mask: [],
 	});
 	expect(
-		readBoardSizeFn({
+		readBoardGeometryFn({
 			config: prepareGameConfigFn(loadedConfig),
 			runtime,
-			space: 9,
+			space: readSpaceInstanceIdFn({
+				spaceUid: "room-9",
+			}),
 		}),
-	).toEqual(config.meta.board);
+	).toBeUndefined();
 	expect(
 		runtime.items.map(({ id, location }) => ({
 			id,

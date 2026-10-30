@@ -1,3 +1,4 @@
+import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Effect } from "effect";
 import { describe, expect, it } from "vitest";
 import { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
@@ -21,7 +22,9 @@ describe("readTileActorsFx queue snapshot", () => {
 						scope: "terminal",
 						origin: {
 							scope: "board",
-							space: 0,
+							space: readSpaceInstanceIdFn({
+								spaceUid: "home",
+							}),
 							position: {
 								x: 4,
 								y: 0,
@@ -85,7 +88,9 @@ describe("readTileActorsFx queue snapshot", () => {
 		const hidden = readActorFn(
 			{
 				...runtime,
-				currentSpace: 1,
+				currentSpace: readSpaceInstanceIdFn({
+					spaceUid: "remote",
+				}),
 			},
 			"b",
 		);

@@ -120,7 +120,7 @@ describe("portable Studio source export", () => {
 						...fixture.project.config,
 						start: {
 							...fixture.project.config.start,
-							currentSpace: 9,
+							currentSpaceUid: "another-room",
 						},
 					},
 				};

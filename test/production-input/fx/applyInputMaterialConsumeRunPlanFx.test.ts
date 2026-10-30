@@ -1,3 +1,4 @@
+import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Effect } from "effect";
 import { expect, it } from "vitest";
 import { GameConfigFx } from "~/game-config/context/GameConfigFx";
@@ -65,7 +66,9 @@ it("consumes leaves in allocation revision order with exact Default cleanup and 
 		},
 		events: fixture.plan.item.map(({ itemId }) => ({
 			type: "item:consumed",
-			space: 0,
+			space: readSpaceInstanceIdFn({
+				spaceUid: "home",
+			}),
 			sourceItemId: itemId,
 			itemUid: "water",
 			sourceLocation: {
@@ -81,7 +84,7 @@ it("consumes leaves in allocation revision order with exact Default cleanup and 
 	expect(result.runtime.items).not.toBe(fixture.runtime.items);
 	expect(result.runtime.jobs).toBe(fixture.runtime.jobs);
 	expect(result.runtime.jobQueue).toBe(fixture.runtime.jobQueue);
-	expect(result.runtime.templateUidBySpace).toBe(fixture.runtime.templateUidBySpace);
+	expect(result.runtime.spaceUidByInstance).toBe(fixture.runtime.spaceUidByInstance);
 	expect(fixture.runtime).toEqual(before);
 	RuntimeSchema.parse(result.runtime);
 	expect(

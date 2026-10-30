@@ -5,7 +5,7 @@ import { act } from "react";
 import { afterAll, beforeAll, expect, it } from "vitest";
 
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
-import { applyBoardTemplateFx } from "~/board-template/fx/applyBoardTemplateFx";
+import { resetSpaceFx } from "~/space/fx/resetSpaceFx";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { TestRendererLayer } from "~test/support/layer/TestRendererLayer";
 import { studioTestPayload } from "~test/project-authoring/support/studioTestPayload";
@@ -20,20 +20,20 @@ import {
 beforeAll(() => Effect.runSync(RendererRuntime.installFx(TestRendererLayer)));
 afterAll(() => RendererRuntime.dispose());
 
-it("retains Detail across a Game wrapper change without replaying a historical Template reset", async () => {
+it("retains Detail across a Game wrapper change without replaying a historical Space reset", async () => {
 	const { game, readControl, render, playSfxEventFn } = await renderProvider({
 		config: prepareGameConfigFn(studioTestPayload.config),
 	});
 	const resetFx = game.runFx(
-		applyBoardTemplateFx({
-			templateUid: "initial",
+		resetSpaceFx({
+			spaceUid: "initial",
 		}),
 	);
 	await act(async () => {
 		await Effect.runPromise(resetFx);
 	});
 	const item = game.getSnapshotFn().items[0];
-	if (item === undefined) throw new Error("Template item is missing.");
+	if (item === undefined) throw new Error("Space item is missing.");
 	await act(async () => {
 		openItemDetail(readControl(), {
 			itemId: item.id,

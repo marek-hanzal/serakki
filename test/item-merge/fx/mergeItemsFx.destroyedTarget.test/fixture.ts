@@ -1,3 +1,4 @@
+import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { validateGameConfigFx } from "~/game-config-validation/fx/validateGameConfigFx";
 import { Effect } from "effect";
 import { expect } from "vitest";
@@ -65,15 +66,19 @@ export const config = GameConfigSchema.parse({
 	...base,
 	start: {
 		time: 720,
-		currentSpace: 0,
-		spaces: [
-			{
-				space: 0,
-				templateUid: "home",
-			},
+		currentSpaceUid: "home",
+		initialSpaceUids: [
+			"home",
 		],
 	},
-	templates: [
+	spaces: [
+		...base.spaces.filter(
+			(space) =>
+				![
+					"home",
+					"room",
+				].includes(space.uid),
+		),
 		{
 			atmosphereUid: "atmosphere:default",
 			uid: "home",
@@ -115,7 +120,7 @@ export const config = GameConfigSchema.parse({
 					rules: [],
 					outcome: table({
 						type: "inventory",
-						templateUid: "room",
+						spaceUid: "room",
 					}),
 				}),
 				LineSchema.parse({
@@ -137,7 +142,10 @@ export const config = GameConfigSchema.parse({
 					runtimeMs: 0,
 					input: [],
 					rules: [],
-					outcome: table(0),
+					outcome: table({
+						type: "space",
+						spaceUid: "home",
+					}),
 				}),
 			],
 		},
@@ -169,7 +177,9 @@ export const prepareFx = Effect.fn("prepareSelfInventoryFx")(function* (
 		itemUid: "source",
 		location: {
 			scope: "board",
-			space: 0,
+			space: readSpaceInstanceIdFn({
+				spaceUid: "home",
+			}),
 			position: {
 				x: 0,
 				y: 0,
@@ -181,7 +191,9 @@ export const prepareFx = Effect.fn("prepareSelfInventoryFx")(function* (
 		itemUid: "blocker",
 		location: {
 			scope: "board",
-			space: 0,
+			space: readSpaceInstanceIdFn({
+				spaceUid: "home",
+			}),
 			position: {
 				x: 1,
 				y: 0,
@@ -206,8 +218,17 @@ export const prepareFx = Effect.fn("prepareSelfInventoryFx")(function* (
 		elapsedMs: 100,
 	});
 	const outside = yield* readRuntimeFx();
-	expect(outside.currentSpace).toBe(0);
-	expect(outside.previousSpace).toBe(20_000);
+	expect(outside.currentSpace).toBe(
+		readSpaceInstanceIdFn({
+			spaceUid: "home",
+		}),
+	);
+	expect(outside.previousSpace).toBe(
+		readSpaceInstanceIdFn({
+			spaceUid: "room",
+			ownerItemId: "moving",
+		}),
+	);
 	// Receiver-owned Previous Space transport takes the box into its own room.
 	const source = outside.items.find((item) => item.id === "moving")!;
 	const portal = outside.items.find((item) => item.id === "portal")!;
@@ -227,7 +248,10 @@ export const prepareFx = Effect.fn("prepareSelfInventoryFx")(function* (
 	});
 	expect(runtime.items.find((item) => item.id === "moving")!.location).toEqual({
 		scope: "board",
-		space: 20_000,
+		space: readSpaceInstanceIdFn({
+			spaceUid: "room",
+			ownerItemId: "moving",
+		}),
 		position: {
 			x: 1,
 			y: 0,

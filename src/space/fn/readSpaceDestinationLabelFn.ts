@@ -1,12 +1,13 @@
 import type { SpaceDestinationSchema } from "~/space/schema/SpaceDestinationSchema";
-import type { TemplateSchema } from "~/board-template/schema/TemplateSchema";
+import type { SpaceSchema } from "~/space/schema/SpaceSchema";
 
-/** Labels authored destination recipes without pretending they resolve to a runtime address. */
+/** Definition titles are labels; the operation owns the meaning of its selected room. */
 export const readSpaceDestinationLabelFn = (
-	space: SpaceDestinationSchema.Type,
-	templates?: readonly TemplateSchema.Type[],
+	destination: SpaceDestinationSchema.Type,
+	spaces?: readonly SpaceSchema.Type[],
 ): string => {
-	if (space === "previous") return "Previous Space";
-	if (typeof space === "number") return `Space ${space}`;
-	return `Inventory · ${templates?.find(({ uid }) => uid === space.templateUid)?.title ?? space.templateUid}`;
+	if (destination === "previous") return "Previous Space";
+	const title =
+		spaces?.find(({ uid }) => uid === destination.spaceUid)?.title ?? destination.spaceUid;
+	return destination.type === "inventory" ? `Inventory · ${title}` : title;
 };

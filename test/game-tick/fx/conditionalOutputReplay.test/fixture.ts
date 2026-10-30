@@ -51,10 +51,10 @@ export const createConfig = (path: OutputPath, markerDuration = 500) => {
 	const line = producer.lines[0];
 	return GameConfigSchema.parse({
 		...base,
-		templates: [
+		spaces: [
 			{
 				atmosphereUid: "atmosphere:default",
-				uid: "start",
+				uid: "home",
 				title: "Start",
 				...base.meta.board,
 				board: [],
@@ -62,12 +62,9 @@ export const createConfig = (path: OutputPath, markerDuration = 500) => {
 		],
 		start: {
 			time: 720,
-			currentSpace: 0,
-			spaces: [
-				{
-					space: 0,
-					templateUid: "start",
-				},
+			currentSpaceUid: "home",
+			initialSpaceUids: [
+				"home",
 			],
 		},
 		items: {

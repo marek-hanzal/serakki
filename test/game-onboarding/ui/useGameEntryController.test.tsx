@@ -121,9 +121,22 @@ const entryFn = (tutorialSeen: boolean, introduction = "An authored letter."): G
 		items: {},
 		start: {
 			time: 720,
-			currentSpace: 0,
-			spaces: [],
+			currentSpaceUid: "home",
+			initialSpaceUids: [
+				"home",
+			],
 		},
+		spaces: [
+			{
+				uid: "home",
+				title: "home",
+				width: 1,
+				height: 1,
+				atmosphereUid: "atmosphere:default",
+				mask: [],
+				board: [],
+			},
+		],
 	}),
 });
 let root: Root;

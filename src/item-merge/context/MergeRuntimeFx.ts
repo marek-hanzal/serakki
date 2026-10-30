@@ -1,4 +1,4 @@
-import type { InventorySpaceUnavailableError } from "~/space/error/InventorySpaceUnavailableError";
+import type { SpaceNotFoundError } from "~/space/error/SpaceNotFoundError";
 import type { MergeTransportUnavailableError } from "~/item-merge/error/MergeTransportUnavailableError";
 import { Context, type Effect } from "effect";
 import type { EngineFact } from "~/game-event/type/EngineFact";
@@ -19,7 +19,6 @@ import type { JobQueueFullError } from "~/production-job/error/JobQueueFullError
 import type { LineNotFoundError } from "~/production-line/error/LineNotFoundError";
 import type { ItemUnitsUnavailableError } from "~/production-action/error/ItemUnitsUnavailableError";
 import type { PlacementUnavailableError } from "~/item-placement/error/PlacementUnavailableError";
-import type { TemplateNotFoundError } from "~/board-template/error/TemplateNotFoundError";
 import type { RuntimeInvalidError } from "~/game-runtime/error/RuntimeInvalidError";
 import type { PlacementPlanInvalidError } from "~/item-placement/error/PlacementPlanInvalidError";
 import type { InputRunPlanInvalidError } from "~/production-input/error/InputRunPlanInvalidError";
@@ -50,7 +49,6 @@ type MergeRuntimeError =
 	| JobOwnerBusyError
 	| ItemUnitsUnavailableError
 	| PlacementUnavailableError
-	| TemplateNotFoundError
 	| LineNotFoundError
 	| RuntimeInvalidError
 	| PlacementPlanInvalidError
@@ -60,7 +58,7 @@ type MergeRuntimeError =
 	| JobQueueFullError
 	| PreviousSpaceUnavailableError
 	| MergeTransportUnavailableError
-	| InventorySpaceUnavailableError
+	| SpaceNotFoundError
 	| ItemOutcomeMergeUnavailableError;
 
 interface MergeRuntimeFxService {

@@ -4,7 +4,7 @@ import { createTestApplicationDiagnosticsFx } from "~test/support/fx/createTestA
 import { Clock, Effect } from "effect";
 import { afterEach, expect, it, vi } from "vitest";
 import { DiagnosticRecordSchema } from "~/application-diagnostics/schema/DiagnosticRecordSchema";
-import { applyBoardTemplateFx } from "~/board-template/fx/applyBoardTemplateFx";
+import { resetSpaceFx } from "~/space/fx/resetSpaceFx";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import { installGameDiagnosticsFx } from "~/game-incident/fx/installGameDiagnosticsFx";
@@ -32,7 +32,7 @@ const createDiagnosticSessionFn = async (
 	const config = prepareGameConfigFn(
 		GameConfigSchema.parse({
 			...startTestConfig,
-			templates: [
+			spaces: [
 				{
 					atmosphereUid: "atmosphere:default",
 					uid: "start",
@@ -104,8 +104,8 @@ it.each([
 	try {
 		await session.runFn(startFx());
 		await session.runFn(
-			applyBoardTemplateFx({
-				templateUid: "start",
+			resetSpaceFx({
+				spaceUid: "start",
 			}),
 		);
 		const transition = session.getTransitionSnapshotFn();
@@ -175,8 +175,8 @@ it.each([
 		try {
 			await session.runFn(startFx());
 			await session.runFn(
-				applyBoardTemplateFx({
-					templateUid: "start",
+				resetSpaceFx({
+					spaceUid: "start",
 				}),
 			);
 			const failedSequence = session.getTransitionSnapshotFn().sequence;
@@ -185,8 +185,8 @@ it.each([
 			expect(session.getFatalErrorFn()).toBeNull();
 			failing = false;
 			await session.runFn(
-				applyBoardTemplateFx({
-					templateUid: "start",
+				resetSpaceFx({
+					spaceUid: "start",
 				}),
 			);
 			const recoveredSequence = session.getTransitionSnapshotFn().sequence;

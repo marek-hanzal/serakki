@@ -1,6 +1,4 @@
 {
-	"template": "press-underworld-slippers",
-	"space": 0,
 	"durationMs": 5700,
 	"camera": [
 		{
@@ -78,5 +76,6 @@
 			"atMs": 1200,
 			"down": false
 		}
-	]
+	],
+	"spaceUid": "press-underworld-slippers"
 }

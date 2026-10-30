@@ -6,22 +6,25 @@ import type { ProjectFormDestination } from "~/project-authoring/type/ProjectFor
 /** Resolves a failed draft's exact Images box or Board Space before routed presentation. */
 export const readProjectFormDestinationForPathFn = (
 	path: ReadonlyArray<PropertyKey>,
-	values: Pick<ProjectFormSchema.Type, "start" | "templates">,
+	values: Pick<ProjectFormSchema.Type, "start" | "spaces">,
 ): ProjectFormDestination => {
 	const sectionId = readProjectSectionForPathFn(path);
 	const [head, second, third] = path;
-	if (head === "start" && second === "spaces" && typeof third === "number")
+	if (head === "start" && second === "initialSpaceUids" && typeof third === "number")
 		return {
 			sectionId,
-			space: values.start.spaces[third]?.space,
+			space: values.start.initialSpaceUids[third],
 		};
-	if (head === "templates" && typeof second === "number") {
-		const uid = values.templates[second]?.uid;
+	if (head === "start" && second === "currentSpaceUid")
 		return {
 			sectionId,
-			space: values.start.spaces.find((entry) => entry.templateUid === uid)?.space,
+			space: values.start.currentSpaceUid,
 		};
-	}
+	if (head === "spaces" && typeof second === "number")
+		return {
+			sectionId,
+			space: values.spaces[second]?.uid,
+		};
 	const avatar =
 		head === "avatars" && typeof second === "string"
 			? ProjectAvatarKeys.findIndex((slot) => slot === second)

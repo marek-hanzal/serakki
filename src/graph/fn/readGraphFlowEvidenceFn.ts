@@ -238,7 +238,7 @@ export const readGraphFlowEvidenceFn = (
 						type: "item",
 					},
 					(value) =>
-						`Output: ${labelFn(nodes, output.to)} ${quantityFn(value.quantity)}; placement=${value.placement}${value.space === undefined ? "" : `; space=${value.space}`}${value.quantity.min === value.quantity.max ? "" : "; quantity is randomly selected within the inclusive range"}`,
+						`Output: ${labelFn(nodes, output.to)} ${quantityFn(value.quantity)}; placement=${value.placement}${value.spaceUid === undefined ? "" : `; space=${value.spaceUid}`}${value.quantity.min === value.quantity.max ? "" : "; quantity is randomly selected within the inclusive range"}`,
 				)
 				.with(
 					{
@@ -248,10 +248,10 @@ export const readGraphFlowEvidenceFn = (
 				)
 				.with(
 					{
-						type: "template",
+						type: "space-reset",
 					},
 					(value) =>
-						`Output: apply template ${labelFn(nodes, output.to)} to ${value.space === undefined ? "the operation origin space" : `space ${value.space}`}`,
+						`Output: apply space ${labelFn(nodes, output.to)} to ${value.targetSpaceUid === undefined ? "the operation origin space" : `space ${value.targetSpaceUid}`}`,
 				)
 				.exhaustive(),
 		);

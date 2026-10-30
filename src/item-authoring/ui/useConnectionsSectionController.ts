@@ -129,13 +129,13 @@ export const useConnectionsSectionController = ({
 				label: item.title,
 				...readItemSearchTermsFn(item),
 			});
-		for (const template of project.config.templates ?? [])
-			options.set(`template:${template.uid}`, {
-				id: `template:${template.uid}`,
-				label: `Template · ${template.title}`,
+		for (const space of project.config.spaces ?? [])
+			options.set(`space:${space.uid}`, {
+				id: `space:${space.uid}`,
+				label: `Space · ${space.title}`,
 				terms: [
-					template.uid,
-					template.title,
+					space.uid,
+					space.title,
 				],
 			});
 		if (state.status === "ready")
@@ -154,7 +154,7 @@ export const useConnectionsSectionController = ({
 		];
 	}, [
 		project.config.itemById,
-		project.config.templates,
+		project.config.spaces,
 		state,
 	]);
 	const chooseCounterpartFn = useCallback(

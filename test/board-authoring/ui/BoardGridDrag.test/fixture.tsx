@@ -14,10 +14,13 @@ vi.mock("~/authoring-form/ui/StudioItemThumbnail", () => ({
 vi.mock("~/authoring-form/ui/useStudioItemSearchOptions", () => ({
 	useStudioItemSearchOptions: () => ({
 		items: boardSpaceProject.config.itemById,
+		options: [
+			...boardSpaceProject.config.itemById.values(),
+		].map((item) => ({
+			id: item.uid,
+			label: item.title,
+		})),
 	}),
-}));
-vi.mock("~/board-authoring/ui/BoardItemPicker", () => ({
-	BoardItemPicker: () => <div data-ui="TestBoardItemPicker" />,
 }));
 
 Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
@@ -31,7 +34,8 @@ export const pointerFn = (target: EventTarget, type: string, clientX = 0, pointe
 		bubbles: true,
 		cancelable: true,
 		button: 0,
-		altKey: type === "pointerdown",
+		buttons: type === "pointerup" || type === "pointercancel" ? 0 : 1,
+		altKey: false,
 		clientX,
 		clientY: 0,
 	});
@@ -64,7 +68,9 @@ export const mountBoardFn = async () => {
 					cells={cells}
 					height={height}
 					mode="edit"
-					onCellsChangeFn={changeFn}
+					onCellsChangeFn={(change) =>
+						changeFn(typeof change === "function" ? change(cells) : change)
+					}
 					width={width}
 				/>,
 			),

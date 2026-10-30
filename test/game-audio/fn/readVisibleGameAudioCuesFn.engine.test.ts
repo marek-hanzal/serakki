@@ -1,3 +1,4 @@
+import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Effect } from "effect";
 import { expect, it } from "vitest";
 
@@ -13,12 +14,18 @@ import {
 import { useGameFx } from "~test/support/useGameFx";
 
 it("keeps each completion at its event-time Space after portal transport and owner removal", () => {
-	const base = createConfigFn(1, 2);
+	const base = createConfigFn(
+		{
+			type: "space",
+			spaceUid: "remote",
+		},
+		2,
+	);
 	const config = GameConfigSchema.parse({
 		...base,
 		start: {
 			...base.start,
-			currentSpace: 1,
+			currentSpaceUid: "remote",
 		},
 		items: {
 			...base.items,
@@ -85,7 +92,11 @@ it("keeps each completion at its event-time Space after portal transport and own
 		),
 	);
 	expect(result.after.sequence).toBe(result.before.sequence + 1);
-	expect(result.after.runtime.currentSpace).toBe(1);
+	expect(result.after.runtime.currentSpace).toBe(
+		readSpaceInstanceIdFn({
+			spaceUid: "remote",
+		}),
+	);
 	expect(result.after.runtime.items.some((item) => item.id === "moving")).toBe(false);
 	const completions = result.after.events.filter((event) => event.type === "job:completed");
 	expect(
@@ -96,11 +107,15 @@ it("keeps each completion at its event-time Space after portal transport and own
 	).toEqual([
 		{
 			lineUid: "run",
-			space: 0,
+			space: readSpaceInstanceIdFn({
+				spaceUid: "initial",
+			}),
 		},
 		{
 			lineUid: "work",
-			space: 1,
+			space: readSpaceInstanceIdFn({
+				spaceUid: "remote",
+			}),
 		},
 	]);
 	// Reversing endpoint lookup order would incorrectly bring the earlier completion into Space 1.
@@ -110,7 +125,9 @@ it("keeps each completion at its event-time Space after portal transport and own
 				...result.after,
 				runtime: {
 					...result.after.runtime,
-					currentSpace: 0,
+					currentSpace: readSpaceInstanceIdFn({
+						spaceUid: "initial",
+					}),
 				},
 			},
 			new Map(Object.entries(config.items)),

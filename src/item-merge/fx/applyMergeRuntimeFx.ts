@@ -1,10 +1,10 @@
 import { MergeTransportUnavailableError } from "~/item-merge/error/MergeTransportUnavailableError";
 import { resolveSpaceDropOriginFx } from "~/item-placement/fx/resolveSpaceDropOriginFx";
-import { resolveInventoryFx } from "~/space/fx/resolveInventoryFx";
+import { resolveSpaceInstanceFx } from "~/space/fx/resolveSpaceInstanceFx";
 import { PreviousSpaceUnavailableError } from "~/item-merge/error/PreviousSpaceUnavailableError";
 import { relocateBoardItemFx } from "~/item-placement/fx/relocateBoardItemFx";
 import { Effect } from "effect";
-import { match, P } from "ts-pattern";
+import { match } from "ts-pattern";
 
 import type { EngineFact } from "~/game-event/type/EngineFact";
 import { ItemStatefulError } from "~/game-runtime/error/ItemStatefulError";
@@ -330,34 +330,30 @@ export const applyMergeRuntimeFx = Effect.fn("applyMergeRuntimeFx")(function* ({
 	const owner = rule.action === "space" ? target : source;
 	const sourceAction = yield* rule.action === "space"
 		? Effect.gen(function* () {
-				const inventory =
-					typeof rule.space === "object"
-						? yield* resolveInventoryFx({
-								ownerItemId: owner.id,
-								templateUid: rule.space.templateUid,
+				const destination =
+					rule.space === "previous"
+						? undefined
+						: yield* resolveSpaceInstanceFx({
+								spaceUid: rule.space.spaceUid,
+								...(rule.space.type === "inventory"
+									? {
+											ownerItemId: owner.id,
+										}
+									: {}),
 								runtime,
 							}).pipe(
-								Effect.catchTag("InventorySpaceUnavailableError", (cause) =>
+								Effect.catchTag("SpaceNotFoundError", (cause) =>
 									Effect.fail(
 										new MergeTransportUnavailableError({
 											cause,
 										}),
 									),
 								),
-							)
-						: undefined;
-				const space = match(rule.space)
-					.with(
-						{
-							type: "inventory",
-						},
-						() => inventory?.space,
-					)
-					.with("previous", () => runtime.previousSpace)
-					.with(P.number, (space) => space)
-					.exhaustive();
+							);
+				const space =
+					rule.space === "previous" ? runtime.previousSpace : destination?.space;
 				if (space === undefined) return yield* new PreviousSpaceUnavailableError();
-				const destinationRuntime = inventory?.runtime ?? runtime;
+				const destinationRuntime = destination?.runtime ?? runtime;
 				const origin = yield* resolveSpaceDropOriginFx({
 					fromSpace: source.location.space,
 					runtime: destinationRuntime,
@@ -381,12 +377,12 @@ export const applyMergeRuntimeFx = Effect.fn("applyMergeRuntimeFx")(function* ({
 				);
 				return {
 					facts: [
-						...(inventory?.initialization === undefined
+						...(destination?.initialization === undefined
 							? []
 							: [
 									{
-										type: "template:applied",
-										effect: inventory.initialization,
+										type: "space:rebuilt",
+										effect: destination.initialization,
 									} satisfies EngineFact,
 								]),
 						...moved.events,
@@ -401,7 +397,7 @@ export const applyMergeRuntimeFx = Effect.fn("applyMergeRuntimeFx")(function* ({
 				source,
 			});
 	// Source destruction can also destroy its target through room ownership or a
-	// terminal template. That resulting destruction wins over remaining merge work.
+	// terminal Space reset. That resulting destruction wins over remaining merge work.
 	if (
 		runtime.items.some((item) => item.id === target.id) &&
 		!sourceAction.runtime.items.some((item) => item.id === target.id)

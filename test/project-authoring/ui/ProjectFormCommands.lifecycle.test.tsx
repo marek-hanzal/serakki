@@ -45,7 +45,7 @@ it("locks delayed Board and avatar completions while the native Form's accepted 
 		expect(f.readFn().controller.isSaving).toBe(true);
 		await act(async () => {
 			old.board.changeCellsFn([]);
-			old.board.assignTemplateFn("");
+			old.board.setInitializedFn(false);
 			picker.onSelectItemFn("hero");
 		});
 		expect(f.readFn().controller.form.state.values).toBe(before);

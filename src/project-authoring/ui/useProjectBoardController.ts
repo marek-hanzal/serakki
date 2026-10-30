@@ -1,108 +1,56 @@
 import { useStore } from "@tanstack/react-form";
-import { useCallback, useState } from "react";
-
+import { useCallback, useState, type Dispatch, type SetStateAction } from "react";
 import type { BoardGridCell } from "~/board-authoring/type/BoardGridCell";
-import type { TemplateSchema } from "~/board-template/schema/TemplateSchema";
-import type { StudioFormValidationIssue } from "~/studio-control/type/StudioFormValidationIssue";
-import type { ProjectFormSchema } from "~/project-authoring/schema/ProjectFormSchema";
-import { assignProjectSpaceTemplateFn } from "~/project-authoring/fn/assignProjectSpaceTemplateFn";
+import type { SpaceSchema } from "~/space/schema/SpaceSchema";
+import { assignProjectInitialSpaceFn } from "~/project-authoring/fn/assignProjectInitialSpaceFn";
+import type { BoardGridPosition } from "~/board-authoring/type/BoardGridPosition";
+import { paintSpaceMaskFn } from "~/space-authoring/fn/paintSpaceMaskFn";
 import { useProjectFormSession } from "~/project-authoring/ui/useProjectFormSession";
-import { AuthoredSpaceSchema } from "~/space/schema/AuthoredSpaceSchema";
 
 export namespace useProjectBoardController {
 	export interface Props {
-		readonly initialSpace?: number;
+		readonly initialSpace?: string;
 	}
-
 	export interface Output {
-		readonly selectedSpace: number;
-		readonly templateUid: string | undefined;
-		readonly template: TemplateSchema.Type | undefined;
-		readonly templates: ReadonlyArray<TemplateSchema.Type>;
+		readonly selectedSpace: string;
+		readonly space: SpaceSchema.Type | undefined;
+		readonly spaces: readonly SpaceSchema.Type[];
+		readonly initialized: boolean;
+		readonly currentSpaceUid: string;
 		readonly error: string | undefined;
-		readonly selectSpaceFn: (space: number) => void;
-		readonly assignTemplateFn: (uid: string) => void;
-		readonly changeCellsFn: (cells: ReadonlyArray<BoardGridCell>) => void;
+		readonly selectSpaceFn: (spaceUid: string) => void;
+		readonly setInitializedFn: (enabled: boolean) => void;
+		readonly setCurrentSpaceFn: (spaceUid: string) => void;
+		readonly changeCellsFn: Dispatch<SetStateAction<readonly BoardGridCell[]>>;
+		readonly paintMaskFn: (positions: readonly BoardGridPosition[], enabled: boolean) => void;
+		readonly sourceRevision: number;
 	}
 }
 
-const ownsIssueFn = (
-	issue: StudioFormValidationIssue,
-	values: Pick<ProjectFormSchema.Type, "start" | "templates">,
-	space: number,
-	templateUid: string | undefined,
-): boolean => {
-	if (
-		issue.path[0] === "start" &&
-		issue.path[1] === "spaces" &&
-		typeof issue.path[2] === "number"
-	)
-		return values.start.spaces[issue.path[2]]?.space === space;
-	return (
-		issue.path[0] === "templates" &&
-		typeof issue.path[1] === "number" &&
-		templateUid !== undefined &&
-		values.templates[issue.path[1]]?.uid === templateUid
-	);
-};
-
-const replaceTemplateBoardFn = (
-	templates: ReadonlyArray<TemplateSchema.Type>,
-	templateUid: string,
-	cells: ReadonlyArray<BoardGridCell>,
-): TemplateSchema.Type[] =>
-	templates.map((entry) =>
-		entry.uid === templateUid
-			? {
-					...entry,
-					board: [
-						...cells,
-					],
-				}
-			: entry,
-	);
-
-/** Owns the selected initial space, invalid-space reveal, assignment and template board edits. */
+/** Project startup selects named definitions; room authoring never carries an ownership mode. */
 export const useProjectBoardController = ({
 	initialSpace,
 }: useProjectBoardController.Props): useProjectBoardController.Output => {
-	const { form, boardReveal, validationIssues, canEditFn } = useProjectFormSession();
+	const { form, boardReveal, validationIssues, canEditFn, project } = useProjectFormSession();
 	const start = useStore(form.store, (state) => state.values.start);
-	const templates = useStore(form.store, (state) => state.values.templates);
-	const [selection, setSelectionFn] = useState<{
-		readonly form: typeof form;
-		readonly reveal: typeof boardReveal;
-		readonly space: number;
-	}>(() => ({
+	const spaces = useStore(form.store, (state) => state.values.spaces);
+	const [selection, setSelectionFn] = useState({
 		form,
 		reveal: boardReveal,
-		space: initialSpace ?? boardReveal?.space ?? start.currentSpace,
-	}));
-	// Form owns failed-Save reveals; only a subsequent manual choice overrides that exact request.
+		spaceUid: initialSpace ?? boardReveal?.space ?? start.currentSpaceUid,
+	});
 	const selectedSpace =
 		selection.form === form && selection.reveal === boardReveal
-			? selection.space
-			: (boardReveal?.space ?? initialSpace ?? start.currentSpace);
-	const templateUid = start.spaces.find((entry) => entry.space === selectedSpace)?.templateUid;
-	const template = templates.find((entry) => entry.uid === templateUid);
-	const firstIssue = validationIssues.find((issue) =>
-		ownsIssueFn(
-			issue,
-			{
-				start,
-				templates,
-			},
-			selectedSpace,
-			templateUid,
-		),
-	);
+			? selection.spaceUid
+			: (boardReveal?.space ?? initialSpace ?? start.currentSpaceUid);
+	const space = spaces.find(({ uid }) => uid === selectedSpace);
 	const selectSpaceFn = useCallback(
-		(space: number) => {
-			if (canEditFn() && AuthoredSpaceSchema.safeParse(space).success)
+		(spaceUid: string) => {
+			if (canEditFn())
 				setSelectionFn({
 					form,
 					reveal: boardReveal,
-					space,
+					spaceUid,
 				});
 		},
 		[
@@ -111,48 +59,92 @@ export const useProjectBoardController = ({
 			boardReveal,
 		],
 	);
-	const assignTemplateFn = useCallback(
-		(uid: string) => {
-			if (!canEditFn()) return;
+	const setInitializedFn = (enabled: boolean) => {
+		if (canEditFn())
 			form.setFieldValue(
-				"start.spaces",
-				assignProjectSpaceTemplateFn(
-					start.spaces,
-					selectedSpace,
-					uid === "" ? undefined : uid,
+				"start.initialSpaceUids",
+				assignProjectInitialSpaceFn(start.initialSpaceUids, selectedSpace, enabled),
+			);
+	};
+	const setCurrentSpaceFn = (spaceUid: string) => {
+		if (!canEditFn()) return;
+		form.setFieldValue("start.currentSpaceUid", spaceUid);
+		form.setFieldValue(
+			"start.initialSpaceUids",
+			assignProjectInitialSpaceFn(start.initialSpaceUids, spaceUid, true),
+		);
+	};
+	const changeCellsFn = useCallback(
+		(change: SetStateAction<readonly BoardGridCell[]>) => {
+			if (canEditFn())
+				form.setFieldValue("spaces", (entries) =>
+					entries.map((entry) =>
+						entry.uid === selectedSpace
+							? {
+									...entry,
+									board: [
+										...(typeof change === "function"
+											? change(entry.board)
+											: change),
+									],
+								}
+							: entry,
+					),
+				);
+		},
+		[
+			canEditFn,
+			form,
+			selectedSpace,
+		],
+	);
+	const paintMaskFn = useCallback(
+		(positions: readonly BoardGridPosition[], enabled: boolean) => {
+			if (!canEditFn()) return;
+			form.setFieldValue("spaces", (entries) =>
+				entries.map((entry) =>
+					entry.uid === selectedSpace
+						? {
+								...entry,
+								mask: paintSpaceMaskFn({
+									mask: entry.mask,
+									positions,
+									enabled,
+								}),
+							}
+						: entry,
 				),
 			);
 		},
 		[
-			form,
 			canEditFn,
+			form,
 			selectedSpace,
-			start.spaces,
 		],
 	);
-	const changeCellsFn = useCallback(
-		(cells: ReadonlyArray<BoardGridCell>) => {
-			if (canEditFn() && template !== undefined)
-				form.setFieldValue(
-					"templates",
-					replaceTemplateBoardFn(templates, template.uid, cells),
-				);
-		},
-		[
-			form,
-			canEditFn,
-			template,
-			templates,
-		],
-	);
+	const issue = validationIssues.find(({ path }) => {
+		if (path[0] === "start" && path[1] === "initialSpaceUids" && typeof path[2] === "number")
+			return start.initialSpaceUids[path[2]] === selectedSpace;
+		if (path[0] === "start" && path[1] === "currentSpaceUid")
+			return start.currentSpaceUid === selectedSpace;
+		return (
+			path[0] === "spaces" &&
+			typeof path[1] === "number" &&
+			spaces[path[1]]?.uid === selectedSpace
+		);
+	});
 	return {
 		selectedSpace,
-		templateUid,
-		template,
-		templates,
-		error: firstIssue?.message,
+		space,
+		spaces,
+		initialized: start.initialSpaceUids.includes(selectedSpace),
+		currentSpaceUid: start.currentSpaceUid,
+		error: issue?.message,
 		selectSpaceFn,
-		assignTemplateFn,
+		setInitializedFn,
+		setCurrentSpaceFn,
 		changeCellsFn,
+		paintMaskFn,
+		sourceRevision: project.revision,
 	};
 };

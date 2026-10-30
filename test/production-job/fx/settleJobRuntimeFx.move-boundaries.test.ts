@@ -1,3 +1,4 @@
+import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Effect, Random } from "effect";
 import { expect, it } from "vitest";
 import { useGameFx } from "~test/support/useGameFx";
@@ -27,7 +28,9 @@ it("retains a strict completed job when the live moved destination cannot return
 					itemUid: "forbidden",
 					location: {
 						scope: "board",
-						space: 7,
+						space: readSpaceInstanceIdFn({
+							spaceUid: "room-7",
+						}),
 						position: {
 							x,
 							y: 0,
@@ -93,7 +96,9 @@ it("retains a strict completed job when the live moved destination cannot return
 	expect(saved.jobs.some((job) => job.ownerItemId === prepared.walkerId)).toBe(false);
 	expect(saved.items.find((item) => item.id === prepared.toolId)?.location).toMatchObject({
 		scope: "board",
-		space: 7,
+		space: readSpaceInstanceIdFn({
+			spaceUid: "room-7",
+		}),
 	});
 });
 it("destroys detached reservations when the completing owner is itself consumed inside its Inventory", () => {
@@ -123,8 +128,22 @@ it("destroys detached reservations when the completing owner is itself consumed 
 	);
 	// This self-container state is reachable by returning through a Previous Space receiver.
 	// Hydration validates the cyclic ownership before completion starts.
+	const room = readSpaceInstanceIdFn({
+		spaceUid: "room",
+		ownerItemId: prepared.walkerId,
+	});
 	const state = {
 		...prepared.state,
+		currentSpace:
+			prepared.state.currentSpace === prepared.room ? room : prepared.state.currentSpace,
+		previousSpace:
+			prepared.state.previousSpace === prepared.room ? room : prepared.state.previousSpace,
+		spaceUidByInstance: Object.fromEntries(
+			Object.entries(prepared.state.spaceUidByInstance).map(([space, uid]) => [
+				space === prepared.room ? room : space,
+				uid,
+			]),
+		),
 		items: prepared.state.items
 			.filter((item) => item.id !== prepared.bagId)
 			.map((item) =>
@@ -132,7 +151,18 @@ it("destroys detached reservations when the completing owner is itself consumed 
 					? {
 							...item,
 							inventories: {
-								room: prepared.room,
+								room,
+							},
+						}
+					: item,
+			)
+			.map((item) =>
+				item.location.scope === "board" && item.location.space === prepared.room
+					? {
+							...item,
+							location: {
+								...item.location,
+								space: room,
 							},
 						}
 					: item,
@@ -155,7 +185,9 @@ it("destroys detached reservations when the completing owner is itself consumed 
 	expect(saved.items).toEqual([]);
 	expect(saved.jobs).toEqual([]);
 	expect(saved.jobQueue).toEqual([]);
-	expect(saved.templateUidBySpace).toEqual({
-		0: "initial",
+	expect(saved.spaceUidByInstance).toEqual({
+		[readSpaceInstanceIdFn({
+			spaceUid: "initial",
+		})]: "initial",
 	});
 });

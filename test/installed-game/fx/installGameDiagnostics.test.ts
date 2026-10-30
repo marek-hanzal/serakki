@@ -1,3 +1,4 @@
+import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import type { CommittedTransitionSchema } from "~/game-runtime/schema/CommittedTransitionSchema";
 import { readTestRendererApiFn } from "~test/support/readTestRendererApiFn";
 import { createTestGameIncidentStorageFx } from "~test/support/fx/createTestGameIncidentStorageFx";
@@ -49,8 +50,14 @@ const createTransition = (sequence: number): CommittedTransitionSchema.Type =>
 				speedUpGameplay: false,
 			},
 			time: 720,
-			currentSpace: 0,
-			templateUidBySpace: {},
+			currentSpace: readSpaceInstanceIdFn({
+				spaceUid: "home",
+			}),
+			spaceUidByInstance: {
+				[readSpaceInstanceIdFn({
+					spaceUid: "home",
+				})]: "home",
+			},
 			items: [],
 			jobs: [],
 			jobQueue: [],
@@ -240,8 +247,12 @@ describe("Game diagnostics", () => {
 			events: [
 				{
 					type: "current-space:changed",
-					previousSpace: 0,
-					currentSpace: 1,
+					previousSpace: readSpaceInstanceIdFn({
+						spaceUid: "home",
+					}),
+					currentSpace: readSpaceInstanceIdFn({
+						spaceUid: "remote",
+					}),
 				},
 			],
 		} satisfies CommittedTransitionSchema.Type);
@@ -272,7 +283,9 @@ describe("Game diagnostics", () => {
 									remainingDurationMs: 500,
 									origin: {
 										scope: "board",
-										space: 0,
+										space: readSpaceInstanceIdFn({
+											spaceUid: "home",
+										}),
 										position: {
 											x: 2,
 											y: 3,

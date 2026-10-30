@@ -5,7 +5,7 @@ import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
-import { assertTemplateReferencesFx } from "~/project-authoring/fx/assertTemplateReferencesFx";
+import { assertSpaceReferencesFx } from "~/project-authoring/fx/assertSpaceReferencesFx";
 import { assertPlaylistReferencesFx } from "~/project-authoring/fx/assertPlaylistReferencesFx";
 import { assertOutcomePositionsFx } from "~/project-authoring/fx/assertOutcomePositionsFx";
 import { assertUniqueLineUidsFx } from "~/project-authoring/fx/assertUniqueLineUidsFx";
@@ -28,7 +28,7 @@ export const prepareProjectItemUpsertFx = Effect.fn("prepareProjectItemUpsertFx"
 			},
 		}),
 	);
-	yield* assertTemplateReferencesFx(config, previous, "upsert-item");
+	yield* assertSpaceReferencesFx(config, previous, "upsert-item");
 	yield* assertPlaylistReferencesFx(config, previous, "upsert-item");
 	yield* assertMaterialReferencesFx(config, "upsert-item");
 	yield* assertOutcomePositionsFx(config, previous, "upsert-item");

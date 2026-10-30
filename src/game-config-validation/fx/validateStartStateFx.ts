@@ -1,3 +1,4 @@
+import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Effect, Result } from "effect";
 
 import { GameConfigFx } from "~/game-config/context/GameConfigFx";
@@ -35,8 +36,10 @@ export const validateStartStateFx = Effect.fn("validateStartStateFx")(function* 
 					speedUpGameplay: false,
 				},
 				time: config.start.time,
-				currentSpace: config.start.currentSpace,
-				templateUidBySpace: {},
+				currentSpace: readSpaceInstanceIdFn({
+					spaceUid: config.start.currentSpaceUid,
+				}),
+				spaceUidByInstance: {},
 				items: [],
 				jobs: [],
 				jobQueue: [],

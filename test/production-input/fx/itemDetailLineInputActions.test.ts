@@ -51,6 +51,11 @@ const twoInputTestConfig = GameConfigSchema.parse({
 });
 const blockedPlacementTestConfig = GameConfigSchema.parse({
 	...inputRuntimeTestConfig,
+	spaces: inputRuntimeTestConfig.spaces.map((space) => ({
+		...space,
+		width: 2,
+		height: 1,
+	})),
 	meta: {
 		...inputRuntimeTestConfig.meta,
 		board: {

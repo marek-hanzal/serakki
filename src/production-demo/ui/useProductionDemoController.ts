@@ -43,7 +43,7 @@ export const useProductionDemoController = ({
 				Effect.gen(function* () {
 					const created = yield* Effect.acquireRelease(
 						createDemoGameFx({
-							templateUid: binding.boardUid,
+							spaceUid: binding.boardUid,
 							onFailureFn: failFn,
 						}),
 						(session) => session.closeFx,

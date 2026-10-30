@@ -9,9 +9,10 @@ import type { MergeSchema } from "~/item-merge/schema/MergeSchema";
 vi.mock("~/authoring-session/ui/useStudioProject", () => ({
 	useStudioProject: () => ({
 		config: {
-			templates: [
+			spaces: [
 				{
 					atmosphereUid: "atmosphere:default",
+					mask: [],
 					uid: "interior",
 					title: "Interior",
 					width: 2,
@@ -23,8 +24,8 @@ vi.mock("~/authoring-session/ui/useStudioProject", () => ({
 	}),
 }));
 
-vi.mock("~/template-authoring/ui/TemplateSelector", () => ({
-	TemplateSelector: ({ onChangeFn }: { onChangeFn: (uid: string) => void }) => (
+vi.mock("~/space-authoring/ui/SpaceSelector", () => ({
+	SpaceSelector: ({ onChangeFn }: { onChangeFn: (uid: string) => void }) => (
 		<button
 			data-template="other"
 			onClick={() => onChangeFn("other")}
@@ -74,7 +75,10 @@ describe("MergeField", () => {
 			action: "space",
 			effect: "replace",
 			result: "replacement",
-			space: 17,
+			space: {
+				type: "space",
+				spaceUid: "room-17",
+			},
 		} satisfies MergeSchema.Type;
 		const renderFn = async (value: MergeSchema.Type) => {
 			await act(async () =>
@@ -103,7 +107,7 @@ describe("MergeField", () => {
 			...transport,
 			space: {
 				type: "inventory" as const,
-				templateUid: "interior",
+				spaceUid: "interior",
 			},
 		};
 		expect(onChangeFn).toHaveBeenLastCalledWith(inventory);
@@ -115,7 +119,7 @@ describe("MergeField", () => {
 			...inventory,
 			space: {
 				type: "inventory",
-				templateUid: "other",
+				spaceUid: "other",
 			},
 		});
 	});
@@ -128,7 +132,10 @@ describe("MergeField", () => {
 		const onChangeFn = vi.fn();
 		const transport = {
 			action: "space",
-			space: 17,
+			space: {
+				type: "space",
+				spaceUid: "room-17",
+			},
 			effect: "replace",
 			result: "replacement",
 		} satisfies MergeSchema.Type;

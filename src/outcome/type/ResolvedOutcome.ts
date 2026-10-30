@@ -10,7 +10,7 @@ export type ResolvedOutcome =
 	| ResolvedOutcome.Move
 	| ResolvedOutcome.Inventory
 	| ResolvedOutcome.Space
-	| ResolvedOutcome.Template
+	| ResolvedOutcome.SpaceReset
 	| ResolvedOutcome.Playlist;
 export namespace ResolvedOutcome {
 	export interface Playlist {
@@ -25,23 +25,24 @@ export namespace ResolvedOutcome {
 	export interface Inventory {
 		readonly type: "inventory";
 		readonly ownerItemId: IdSchema.Type;
-		readonly templateUid: IdSchema.Type;
+		readonly spaceUid: IdSchema.Type;
 	}
-	export interface Template {
-		readonly type: "template";
-		readonly space: number;
-		readonly templateUid: IdSchema.Type;
+	export interface SpaceReset {
+		readonly type: "space-reset";
+		readonly space: string;
+		readonly spaceUid: IdSchema.Type;
 	}
 	export interface Item {
 		readonly type: "item";
 		readonly itemUid: IdSchema.Type;
 		readonly quantity: PositiveIntegerSchema.Type;
 		readonly placement: PlacementSchema.Type;
-		readonly space?: number;
+		readonly spaceUid?: IdSchema.Type;
 		readonly position?: PositionSchema.Type;
 	}
 	export interface Space {
 		readonly type: "space";
-		readonly space: number;
+		readonly space: string;
+		readonly spaceUid?: IdSchema.Type;
 	}
 }

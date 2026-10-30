@@ -1,4 +1,5 @@
-import { readBoardSizeFn } from "~/game-runtime/fn/readBoardSizeFn";
+import { GameConfigFx } from "~/game-config/context/GameConfigFx";
+import { readBoardGeometryFx } from "~/game-runtime/fx/readBoardGeometryFx";
 import { Effect } from "effect";
 import { Container, Graphics, RenderLayer } from "pixi.js";
 
@@ -17,6 +18,8 @@ import { readSlotFn } from "~/game-scene/fn/readSlotFn";
 import { readMainLayoutFn } from "~/game-scene/fn/readMainLayoutFn";
 import type { PixiApplicationOwner } from "~/tile-rendering/service/PixiApplicationOwner";
 import type { MainSurface } from "~/game-scene/service/MainSurface";
+import { isSpaceCellFn } from "~/space/fn/isSpaceCellFn";
+import type { SpaceGeometry } from "~/space/type/SpaceGeometry";
 
 interface PixiSceneDropTarget {
 	readonly kind: "slot";
@@ -47,15 +50,15 @@ export const createMainSurfaceFx = Effect.fn("createMainSurfaceFx")(
 			let palette = initialPalette;
 			let latestTransition = game.getTransitionSnapshotFn();
 			let layoutRevision = 0;
-			const initialSize = readBoardSizeFn({
-				config: game.config,
+			let geometry = yield* readBoardGeometryFx({
 				runtime: latestTransition.runtime,
 				space: latestTransition.runtime.currentSpace,
-			});
+			}).pipe(Effect.provideService(GameConfigFx, game.config), Effect.orDie);
 			let layout: SurfaceLayout = readMainLayoutFn({
-				boardHeight: initialSize.height,
-				boardWidth: initialSize.width,
+				boardHeight: geometry.height,
+				boardWidth: geometry.width,
 			});
+			let drawnGeometry: SpaceGeometry | undefined;
 
 			const boardPresentationLayer = new Container({
 				eventMode: "passive",
@@ -114,7 +117,11 @@ export const createMainSurfaceFx = Effect.fn("createMainSurfaceFx")(
 			const readLocationPoseFn = (location: TileActorItem["location"]) => {
 				if (
 					location.scope === LocationScopeEnumSchema.enum.Board &&
-					location.space === latestTransition.runtime.currentSpace
+					location.space === latestTransition.runtime.currentSpace &&
+					isSpaceCellFn({
+						geometry,
+						position: location.position,
+					})
 				) {
 					return {
 						layer: boardActorLayer,
@@ -190,7 +197,11 @@ export const createMainSurfaceFx = Effect.fn("createMainSurfaceFx")(
 					x,
 					y,
 				});
-				return boardSlot === null
+				return boardSlot === null ||
+					!isSpaceCellFn({
+						geometry,
+						position: boardSlot,
+					})
 					? null
 					: {
 							kind: "slot" as const,
@@ -233,14 +244,13 @@ export const createMainSurfaceFx = Effect.fn("createMainSurfaceFx")(
 				),
 				redrawFx: Effect.gen(function* () {
 					layoutRevision += 1;
-					const size = readBoardSizeFn({
-						config: game.config,
+					geometry = yield* readBoardGeometryFx({
 						runtime: latestTransition.runtime,
 						space: latestTransition.runtime.currentSpace,
-					});
+					}).pipe(Effect.provideService(GameConfigFx, game.config), Effect.orDie);
 					layout = readMainLayoutFn({
-						boardHeight: size.height,
-						boardWidth: size.width,
+						boardHeight: geometry.height,
+						boardWidth: geometry.width,
 					});
 
 					boardGrid.clear();
@@ -261,10 +271,18 @@ export const createMainSurfaceFx = Effect.fn("createMainSurfaceFx")(
 							width: 1,
 						});
 					}
-					yield* drawMaskFx({
-						graphics: boardMask,
-						surface: layout,
-					});
+					if (
+						drawnGeometry?.width !== geometry.width ||
+						drawnGeometry.height !== geometry.height ||
+						drawnGeometry.mask !== geometry.mask
+					) {
+						yield* drawMaskFx({
+							graphics: boardMask,
+							surface: layout,
+							geometry,
+						});
+						drawnGeometry = geometry;
+					}
 					yield* application.frames.invalidateFx;
 				}),
 				renderDropFeedbackFx: Effect.fn("MainSurface.renderDropFeedbackFx")(
@@ -291,7 +309,11 @@ export const createMainSurfaceFx = Effect.fn("createMainSurfaceFx")(
 					}),
 				),
 				setTransitionFx: Effect.fn("MainSurface.setTransitionFx")((transition) =>
-					Effect.sync(() => {
+					Effect.gen(function* () {
+						geometry = yield* readBoardGeometryFx({
+							runtime: transition.runtime,
+							space: transition.runtime.currentSpace,
+						}).pipe(Effect.provideService(GameConfigFx, game.config), Effect.orDie);
 						latestTransition = transition;
 					}),
 				),

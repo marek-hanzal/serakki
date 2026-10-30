@@ -25,6 +25,7 @@ import { DuplicateItemIdIssueSchema } from "./DuplicateItemIdIssueSchema";
 import { ItemOwnershipCycleIssueSchema } from "./ItemOwnershipCycleIssueSchema";
 import { ItemUnitsIssueSchema } from "./ItemUnitsIssueSchema";
 import { LocationOccupiedIssueSchema } from "./LocationOccupiedIssueSchema";
+import { LocationUnavailableIssueSchema } from "./LocationUnavailableIssueSchema";
 import { DefaultLineIssueSchema } from "~/production-line/schema/DefaultLineIssueSchema";
 import { LineInputClosedIssueSchema } from "~/production-line/schema/LineInputClosedIssueSchema";
 import { CurrentPlaylistMissingIssueSchema } from "./CurrentPlaylistMissingIssueSchema";
@@ -61,6 +62,7 @@ export const RuntimeCheckIssueSchema = z
 		LineInputClosedIssueSchema,
 		DeliveryTargetIssueSchema,
 		LocationOccupiedIssueSchema,
+		LocationUnavailableIssueSchema,
 		CurrentPlaylistMissingIssueSchema,
 	])
 	.meta({

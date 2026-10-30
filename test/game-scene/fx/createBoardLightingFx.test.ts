@@ -156,7 +156,7 @@ it("retargets from the visible time across midnight, settles without extrapolati
 		}),
 	);
 	boardWidth = 1536;
-	// A different Template can change its profile without a Tick; the old tween loses admission.
+	// A different Space can change its profile without a Tick; the old tween loses admission.
 	settings = {
 		type: "fixed",
 		maxBrightness: 0.7,

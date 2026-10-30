@@ -80,7 +80,7 @@ const sectionOptions = [
 	},
 ] as const;
 
-/** Authors the reusable definition while Template references keep their own owner. */
+/** Authors the reusable definition while Space references keep their own owner. */
 export const StudioAtmosphereForm = createClientOnlyFn(
 	(props: useStudioAtmosphereFormController.Props) => {
 		const project = useStudioProject();
@@ -112,7 +112,7 @@ export const StudioAtmosphereForm = createClientOnlyFn(
 			? selectedSection
 			: "general";
 		const blockers =
-			project.config.templates?.filter(
+			project.config.spaces?.filter(
 				({ atmosphereUid }) => atmosphereUid === controller.atmosphereUid,
 			) ?? [];
 		const disabled = controller.pending || controller.missing || !navigation.enabled;
@@ -188,7 +188,7 @@ export const StudioAtmosphereForm = createClientOnlyFn(
 								<StudioTextControl
 									name="atmosphere-title"
 									label="Name"
-									description="A name that helps you recognize this mood when choosing an Atmosphere for a Template."
+									description="A name that helps you recognize this mood when choosing an Atmosphere for a Space."
 									value={controller.title}
 									readOnly={disabled}
 									onChangeFn={controller.setTitleFn}
@@ -218,7 +218,7 @@ export const StudioAtmosphereForm = createClientOnlyFn(
 									}
 									description={
 										blockers.length > 0
-											? "Assign a different Atmosphere to these Templates first."
+											? "Assign a different Atmosphere to these Spaces first."
 											: "This Atmosphere will be permanently removed from your project."
 									}
 									action={
@@ -233,22 +233,22 @@ export const StudioAtmosphereForm = createClientOnlyFn(
 										)
 									}
 								/>
-								{blockers.map((template) => (
+								{blockers.map((space) => (
 									<ButtonLink
-										key={template.uid}
-										data-action={`edit template atmosphere ${template.uid}`}
+										key={space.uid}
+										data-action={`edit space atmosphere ${space.uid}`}
 										data-ui="AtmosphereDeleteBlocker"
 										from={studioEntry}
-										to="./templates/$templateUid/form/$sectionId"
+										to="./spaces/$spaceUid/form/$sectionId"
 										params={{
 											projectId: project.projectId,
-											templateUid: template.uid,
+											spaceUid: space.uid,
 											sectionId: "atmosphere",
 										}}
 										className="ak-list-row ak-list-row-interactive flex justify-start gap-3 p-4"
 									>
 										<CloudSun className="size-5 text-accent" />
-										{template.title}
+										{space.title}
 									</ButtonLink>
 								))}
 							</section>

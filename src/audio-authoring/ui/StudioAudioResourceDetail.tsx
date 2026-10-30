@@ -464,7 +464,7 @@ export const StudioAudioResourceDetail = ({
 							className="grid min-w-0 gap-[var(--ak-viewport-gap)]"
 						>
 							<StudioFormSectionDivider
-								title={type === "music" ? "Music details" : "SFX details"}
+								title={type === "music" ? "Track details" : "SFX details"}
 							/>
 							<div className="grid grid-cols-2 items-start gap-[var(--ak-viewport-gap)]">
 								<section
@@ -472,7 +472,7 @@ export const StudioAudioResourceDetail = ({
 									data-ui="StudioAudioResourceMetadata"
 								>
 									<StudioFormSectionDivider
-										title={type === "music" ? "Music" : "SFX"}
+										title={type === "music" ? "Tracks" : "SFX"}
 										action={
 											<LinkButtonLink
 												data-action={`edit ${type} ${resourceUid}`}

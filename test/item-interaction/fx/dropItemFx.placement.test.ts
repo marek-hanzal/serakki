@@ -1,3 +1,5 @@
+import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
+import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { commitMoveDropFx } from "~/item-interaction/fx/commitMoveDropFx";
 import { readDropItemPreviewFx } from "~/item-interaction/fx/readDropItemPreviewFx";
 import { readGameAudioCuesFn } from "~/game-audio/fn/readGameAudioCuesFn";
@@ -77,7 +79,9 @@ describe("dropItemFx / move storage and swap", () => {
 				});
 				const secondLocation = {
 					scope: "board" as const,
-					space: 0,
+					space: readSpaceInstanceIdFn({
+						spaceUid: "home",
+					}),
 					position: {
 						x: 1,
 						y: 1,
@@ -213,7 +217,7 @@ describe("dropItemFx / move storage and swap", () => {
 	});
 });
 
-it("rejects an out-of-bounds move atomically at commit", () => {
+it("rejects outside and masked destinations in preview and commit without changing the Runtime", () => {
 	const result = run(
 		Effect.gen(function* () {
 			const source = yield* spawnItemFx({
@@ -222,36 +226,76 @@ it("rejects an out-of-bounds move atomically at commit", () => {
 				location: sourceLocation,
 			});
 			const before = yield* readRuntimeFx();
-			const outcome = yield* commitMoveDropFx({
-				sourceItemId: source.id,
-				sourceRevision: source.revision,
-				sourceLocation,
-				targetLocation: {
-					...emptyLocation,
-					position: {
-						x: config.meta.board.width,
-						y: 0,
+			const outcomes = yield* Effect.forEach(
+				[
+					{
+						...emptyLocation,
+						position: {
+							x: config.meta.board.width,
+							y: 0,
+						},
 					},
-				},
-			});
+					emptyLocation,
+				],
+				(targetLocation) =>
+					Effect.gen(function* () {
+						const preview = yield* readDropItemPreviewFx({
+							sourceItemId: source.id,
+							sourceRevision: source.revision,
+							sourceLocation,
+							target: {
+								kind: "slot",
+								location: targetLocation,
+								occupant: null,
+							},
+						});
+						const commit = yield* commitMoveDropFx({
+							sourceItemId: source.id,
+							sourceRevision: source.revision,
+							sourceLocation,
+							targetLocation,
+						});
+						return {
+							preview,
+							commit,
+						};
+					}),
+			);
 			return {
 				before,
 				after: yield* readRuntimeFx(),
-				outcome,
+				outcomes,
 			};
 		}),
+		GameConfigSchema.parse({
+			...config,
+			spaces: config.spaces.map((space) => ({
+				...space,
+				mask: [
+					emptyLocation.position,
+				],
+			})),
+		}),
 	);
-	expect(result.outcome).toMatchObject({
-		kind: DropItemResultKind.Reject,
-		reason: DropItemRejectedReason.InvalidTarget,
-	});
+	for (const outcome of result.outcomes) {
+		expect(outcome.preview).toMatchObject({
+			kind: DropItemResultKind.Reject,
+			reason: DropItemRejectedReason.InvalidTarget,
+		});
+		expect(outcome.commit).toMatchObject({
+			kind: DropItemResultKind.Reject,
+			reason: DropItemRejectedReason.InvalidTarget,
+		});
+	}
 	expect(result.after).toBe(result.before);
 });
 
 it("rejects an empty target in another space in both preview and commit", () => {
 	const targetLocation = {
 		...emptyLocation,
-		space: 1,
+		space: readSpaceInstanceIdFn({
+			spaceUid: "remote",
+		}),
 	};
 	const result = run(
 		Effect.gen(function* () {

@@ -109,6 +109,7 @@ describe("player movement hold", () => {
 			width: 2,
 			height: 1,
 		};
+		for (const space of config.spaces) Object.assign(space, config.meta.board);
 		Effect.runSync(
 			Effect.gen(function* () {
 				yield* spawnItemFx({

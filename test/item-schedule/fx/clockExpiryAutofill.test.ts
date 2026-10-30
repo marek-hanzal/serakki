@@ -1,3 +1,4 @@
+import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Effect } from "effect";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
@@ -26,7 +27,9 @@ const runRangePulseFx = (durationMs: number) =>
 
 			location: {
 				scope: "board",
-				space: 0,
+				space: readSpaceInstanceIdFn({
+					spaceUid: "initial",
+				}),
 				position: {
 					x: 2,
 					y: 0,
@@ -195,7 +198,9 @@ describe("Clock expiry and optional Autofill", () => {
 					itemUid: "clock",
 					location: {
 						scope: "board",
-						space: 0,
+						space: readSpaceInstanceIdFn({
+							spaceUid: "initial",
+						}),
 						position: {
 							x: 1,
 							y: 0,
@@ -324,7 +329,9 @@ describe("Clock expiry and optional Autofill", () => {
 					itemUid: "clock",
 					location: {
 						scope: "board",
-						space: 0,
+						space: readSpaceInstanceIdFn({
+							spaceUid: "initial",
+						}),
 						position: {
 							x: 2,
 							y: 0,

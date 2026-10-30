@@ -34,9 +34,10 @@ export const studioTestConfig = GameConfigSchema.parse({
 			height: 2,
 		},
 	},
-	templates: [
+	spaces: [
 		{
 			atmosphereUid: "atmosphere:default",
+			mask: [],
 			uid: "initial",
 			title: "Initial",
 			width: 2,
@@ -49,15 +50,57 @@ export const studioTestConfig = GameConfigSchema.parse({
 				},
 			],
 		},
+		{
+			uid: "room-10",
+			title: "room-10",
+			width: 2,
+			height: 2,
+			atmosphereUid: "atmosphere:default",
+			mask: [],
+			board: [],
+		},
+		{
+			uid: "second",
+			title: "second",
+			width: 2,
+			height: 2,
+			atmosphereUid: "atmosphere:default",
+			mask: [],
+			board: [],
+		},
+		{
+			uid: "room-3",
+			title: "room-3",
+			width: 2,
+			height: 2,
+			atmosphereUid: "atmosphere:default",
+			mask: [],
+			board: [],
+		},
+		{
+			uid: "third",
+			title: "third",
+			width: 2,
+			height: 2,
+			atmosphereUid: "atmosphere:default",
+			mask: [],
+			board: [],
+		},
+		{
+			uid: "remote",
+			title: "remote",
+			width: 2,
+			height: 2,
+			atmosphereUid: "atmosphere:default",
+			mask: [],
+			board: [],
+		},
 	],
 	start: {
 		time: 720,
-		currentSpace: 0,
-		spaces: [
-			{
-				space: 0,
-				templateUid: "initial",
-			},
+		currentSpaceUid: "initial",
+		initialSpaceUids: [
+			"initial",
 		],
 	},
 

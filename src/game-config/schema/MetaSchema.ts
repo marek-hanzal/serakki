@@ -26,7 +26,9 @@ export const MetaSchema = z
 		/**
 		 * Size of the board on which board items are placed.
 		 */
-		board: SizeSchema.describe("The size of the board on which items are placed."),
+		board: SizeSchema.describe(
+			"Authoring defaults for the dimensions of a newly created Space definition.",
+		),
 	})
 	.strict()
 	.meta({

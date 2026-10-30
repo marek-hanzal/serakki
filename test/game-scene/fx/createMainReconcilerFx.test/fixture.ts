@@ -1,3 +1,4 @@
+import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { createTestArtworkMaterial } from "~test/tile-rendering/support/createTestArtworkMaterial";
 import type { CommittedTransitionSchema } from "~/game-runtime/schema/CommittedTransitionSchema";
 import { beforeEach, vi } from "vitest";
@@ -113,7 +114,9 @@ vi.mock("~/tile-rendering/fx/updateTileActorFx", async () => {
 
 export const boardLocation = {
 	scope: "board" as const,
-	space: 0,
+	space: readSpaceInstanceIdFn({
+		spaceUid: "home",
+	}),
 	position: {
 		x: 0,
 		y: 0,
@@ -571,14 +574,9 @@ export const createReconcilerHarness = ({
 			readPaletteFn: (): PixiScenePalette => ({
 				accent: 0,
 				danger: 0,
-				foreground: 0xf7f2fc,
-				gridA: 0,
-				gridB: 0,
 				line: 0,
 				overlay: 0x231c2d,
 				overlayForeground: 0,
-				success: 0x57d7b2,
-				surface: 0,
 			}),
 			textures: {
 				acquireMaterialFn: () => ({
@@ -636,12 +634,18 @@ export const transition = (
 				speedUpGameplay: false,
 			},
 			time: 720,
-			currentSpace: 0,
+			currentSpace: readSpaceInstanceIdFn({
+				spaceUid: "home",
+			}),
 			defaultLineByOwnerItemId: {},
 			items: runtimes?.previousItems ?? [],
 			jobs: [],
 			jobQueue: [],
-			templateUidBySpace: {},
+			spaceUidByInstance: {
+				[readSpaceInstanceIdFn({
+					spaceUid: "home",
+				})]: "home",
+			},
 		},
 		runtime: {
 			cheats: {
@@ -650,12 +654,18 @@ export const transition = (
 				speedUpGameplay: false,
 			},
 			time: 720,
-			currentSpace: 0,
+			currentSpace: readSpaceInstanceIdFn({
+				spaceUid: "home",
+			}),
 			defaultLineByOwnerItemId: {},
 			items: runtimes?.items ?? [],
 			jobs: [],
 			jobQueue: [],
-			templateUidBySpace: {},
+			spaceUidByInstance: {
+				[readSpaceInstanceIdFn({
+					spaceUid: "home",
+				})]: "home",
+			},
 		},
 		sequence,
 	}) satisfies CommittedTransitionSchema.Type;

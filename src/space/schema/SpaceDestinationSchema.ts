@@ -1,25 +1,28 @@
 import { IdSchema } from "~/game-value/schema/IdSchema";
 import { z } from "zod";
-import { AuthoredSpaceSchema } from "~/space/schema/AuthoredSpaceSchema";
 
-/** An authored destination; previous is resolved from committed navigation history. */
+/** Definition selection belongs to an operation; Previous retains an exact committed instance. */
 export const SpaceDestinationSchema = z
 	.union([
-		AuthoredSpaceSchema,
+		z
+			.object({
+				type: z.literal("space"),
+				spaceUid: IdSchema,
+			})
+			.strict(),
 		z.literal("previous"),
 		z
 			.object({
 				type: z.literal("inventory"),
-				templateUid: IdSchema.refine((uid) => uid !== "__proto__", {
-					message: "Inventory template UID cannot be __proto__.",
+				spaceUid: IdSchema.refine((uid) => uid !== "__proto__", {
+					message: "Inventory Space UID must survive JSON record parsing.",
 				}),
 			})
 			.strict(),
 	])
 	.meta({
 		id: "SpaceDestinationSchema",
-		description:
-			"An exact Board space, previous navigation destination, or Inventory: a template-initialized Space owned by the live item instance.",
+		description: "A named shared Space, exact Item-owned Inventory, or previous live instance.",
 	});
 export type SpaceDestinationSchema = typeof SpaceDestinationSchema;
 export namespace SpaceDestinationSchema {

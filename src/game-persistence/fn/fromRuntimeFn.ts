@@ -69,7 +69,7 @@ export const fromRuntimeFn = ({ runtime }: Props) => {
 			: {
 					previousSpace: runtime.previousSpace,
 				}),
-		templateUidBySpace: runtime.templateUidBySpace,
+		spaceUidByInstance: runtime.spaceUidByInstance,
 		items,
 		jobs: runtime.jobs,
 		jobQueue: runtime.jobQueue,

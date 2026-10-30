@@ -1,6 +1,4 @@
 {
-	"template": "press-garden-magpie-shower",
-	"space": 41,
 	"durationMs": 12400,
 	"camera": [
 		{
@@ -169,5 +167,6 @@
 			"atMs": 7000,
 			"down": false
 		}
-	]
+	],
+	"spaceUid": "press-garden-magpie-shower"
 }

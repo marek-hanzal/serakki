@@ -1,9 +1,9 @@
-import { readBoardSizeFn } from "~/game-runtime/fn/readBoardSizeFn";
+import { isSpaceCellFn } from "~/space/fn/isSpaceCellFn";
+import { readBoardGeometryFx } from "~/game-runtime/fx/readBoardGeometryFx";
 import { Effect } from "effect";
 
 import { CheatModeDisabledError } from "~/game-cheat/error/CheatModeDisabledError";
 import type { IdSchema } from "~/game-value/schema/IdSchema";
-import { GameConfigFx } from "~/game-config/context/GameConfigFx";
 import { resolveItemFx } from "~/item-resolution/fx/resolveItemFx";
 import { applyPlacementPlanFn } from "~/item-placement/fn/applyPlacementPlanFn";
 import { assertPlacementPlanCompleteFx } from "~/item-placement/fx/assertPlacementPlanCompleteFx";
@@ -17,21 +17,6 @@ import { readGridLocationClaimsFn } from "~/item-location/fn/readGridLocationCla
 import { readGridLocationClaimAtFn } from "~/item-location/fn/readGridLocationClaimAtFn";
 import { CheatItemPositionUnavailableError } from "~/game-cheat/error/CheatItemPositionUnavailableError";
 
-const isBoardPositionFn = (
-	position: {
-		readonly x: number;
-		readonly y: number;
-	},
-	size: {
-		readonly width: number;
-		readonly height: number;
-	},
-): boolean => {
-	const { x, y } = position;
-	if (!Number.isInteger(x) || !Number.isInteger(y)) return false;
-	return x >= 0 && y >= 0 && x < size.width && y < size.height;
-};
-
 export namespace spawnCheatItemFx {
 	export interface Props {
 		readonly itemUid: IdSchema.Type;
@@ -44,7 +29,6 @@ export const spawnCheatItemFx = Effect.fn("spawnCheatItemFx")(function* ({
 	itemUid,
 	exactLocation,
 }: spawnCheatItemFx.Props) {
-	const config = yield* GameConfigFx;
 	const item = yield* resolveItemFx({
 		itemUid,
 	});
@@ -65,19 +49,25 @@ export const spawnCheatItemFx = Effect.fn("spawnCheatItemFx")(function* ({
 				);
 			}
 			const space = exactLocation?.space ?? runtime.currentSpace;
-			const size = readBoardSizeFn({
+			const geometry = yield* readBoardGeometryFx({
 				runtime,
-				config,
 				space,
 			});
 			if (exactLocation !== undefined) {
 				const { x, y } = exactLocation.position;
-				if (!isBoardPositionFn(exactLocation.position, size))
+				if (
+					!isSpaceCellFn({
+						geometry,
+						position: exactLocation.position,
+					})
+				)
 					return yield* Effect.fail(
 						new CheatItemPositionUnavailableError({
 							location: exactLocation,
-							reason: "out-of-bounds",
-							message: `Space ${space} position (${x}, ${y}) is outside the ${size.width} × ${size.height} Board.`,
+							reason: geometry.mask.some((cell) => cell.x === x && cell.y === y)
+								? "disabled"
+								: "out-of-bounds",
+							message: `Space ${space} position (${x}, ${y}) is not an enabled cell of its ${geometry.width} × ${geometry.height} Board.`,
 						}),
 					);
 				const claim = readGridLocationClaimAtFn({
@@ -101,8 +91,8 @@ export const spawnCheatItemFx = Effect.fn("spawnCheatItemFx")(function* ({
 					scope: LocationScopeEnumSchema.enum.Board,
 					space,
 					position: {
-						x: Math.floor(size.width / 2),
-						y: Math.floor(size.height / 2),
+						x: Math.floor(geometry.width / 2),
+						y: Math.floor(geometry.height / 2),
 					},
 				},
 				placement: PlacementSchema.enum.Drop,

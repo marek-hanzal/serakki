@@ -12,7 +12,7 @@ import {
 	createSimpleItem,
 } from "~test/game-config-validation/support/gameValidationTestSource";
 
-it("blocks compiler publication and supplies field-local form errors for Line and Merge origins outside the assigned Template", async () => {
+it("blocks compiler publication and supplies field-local form errors for Line and Merge origins outside the assigned Space", async () => {
 	const outcome = OutcomeTableSchema.parse([
 		{
 			rules: [],
@@ -27,7 +27,7 @@ it("blocks compiler publication and supplies field-local form errors for Line an
 								min: 1,
 								max: 1,
 							},
-							space: 7,
+							spaceUid: "target",
 							position: {
 								x: 2,
 								y: 1,
@@ -64,9 +64,10 @@ it("blocks compiler publication and supplies field-local form errors for Line an
 				items: {
 					producer: item,
 				},
-				templates: [
+				spaces: [
 					{
 						atmosphereUid: "atmosphere:default",
+						mask: [],
 						uid: "target",
 						title: "Target",
 						width: 2,
@@ -76,12 +77,9 @@ it("blocks compiler publication and supplies field-local form errors for Line an
 				],
 				start: {
 					time: 720,
-					currentSpace: 7,
-					spaces: [
-						{
-							space: 7,
-							templateUid: "target",
-						},
+					currentSpaceUid: "target",
+					initialSpaceUids: [
+						"target",
 					],
 				},
 			}),
@@ -179,7 +177,7 @@ it("blocks compiler publication and supplies field-local form errors for Line an
 	);
 });
 
-it("admits coordinates against the project fallback for an unmapped world Space", async () => {
+it("rejects a missing named destination instead of applying the project dimension preset", async () => {
 	const item = ItemSchema.parse({
 		...createSimpleItem("producer"),
 		lines: [
@@ -198,7 +196,7 @@ it("admits coordinates against the project fallback for an unmapped world Space"
 											min: 1,
 											max: 1,
 										},
-										space: 7,
+										spaceUid: "target",
 										position: {
 											x: 2,
 											y: 2,
@@ -225,5 +223,14 @@ it("admits coordinates against the project fallback for an unmapped world Space"
 	expect(
 		compilation.diagnostics.filter(({ code }) => code === "outcome:position-invalid"),
 	).toEqual([]);
-	await expect(Effect.runPromise(assertGameConfigValidFx(compilation))).resolves.toBeDefined();
+	expect(compilation.diagnostics).toContainEqual(
+		expect.objectContaining({
+			code: "config:missing-reference",
+			reference: "space",
+			referenceId: "target",
+		}),
+	);
+	await expect(Effect.runPromise(assertGameConfigValidFx(compilation))).rejects.toMatchObject({
+		_tag: "GameValidationError",
+	});
 });

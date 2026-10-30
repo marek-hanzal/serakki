@@ -1,4 +1,4 @@
-import type { InventorySpaceUnavailableError } from "~/space/error/InventorySpaceUnavailableError";
+import { GameConfigFx } from "~/game-config/context/GameConfigFx";
 import { Effect, Random } from "effect";
 import { OutcomeCascadeFx } from "~/outcome/context/OutcomeCascadeFx";
 import { withOutcomeCascadeFx } from "./withOutcomeCascadeFx";
@@ -15,15 +15,14 @@ import { JobQueueFullError } from "~/production-job/error/JobQueueFullError";
 import { LineNotFoundError } from "~/production-line/error/LineNotFoundError";
 import { ItemUnitsUnavailableError } from "~/production-action/error/ItemUnitsUnavailableError";
 import { PlacementUnavailableError } from "~/item-placement/error/PlacementUnavailableError";
-import { TemplateNotFoundError } from "~/board-template/error/TemplateNotFoundError";
+import { SpaceNotFoundError } from "~/space/error/SpaceNotFoundError";
 import { RuntimeInvalidError } from "~/game-runtime/error/RuntimeInvalidError";
 import { PlacementPlanInvalidError } from "~/item-placement/error/PlacementPlanInvalidError";
 import { InputRunPlanInvalidError } from "~/production-input/error/InputRunPlanInvalidError";
 import { RuntimeFx } from "~/game-runtime/context/RuntimeFx";
-import { GameConfigFx } from "~/game-config/context/GameConfigFx";
 import { GameEventEnumSchema } from "~/game-event/schema/GameEventEnumSchema";
 import type { EngineFact } from "~/game-event/type/EngineFact";
-import { readBoardSizeFn } from "~/game-runtime/fn/readBoardSizeFn";
+import { readBoardGeometryFx } from "~/game-runtime/fx/readBoardGeometryFx";
 import { readBoardRuntimeItemByIdFx } from "~/game-runtime/fx/readBoardRuntimeItemByIdFx";
 import { reviseRuntimeItemFx } from "~/game-runtime/fx/reviseRuntimeItemFx";
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
@@ -49,7 +48,6 @@ type MoveOutcomeError =
 	| JobOwnerBusyError
 	| ItemUnitsUnavailableError
 	| PlacementUnavailableError
-	| TemplateNotFoundError
 	| LineNotFoundError
 	| RuntimeInvalidError
 	| PlacementPlanInvalidError
@@ -57,7 +55,7 @@ type MoveOutcomeError =
 	| JobNotFoundError
 	| JobNotReadyError
 	| JobQueueFullError
-	| InventorySpaceUnavailableError
+	| SpaceNotFoundError
 	| ItemOutcomeMergeUnavailableError;
 
 /** Picks one legal Board cell uniformly, then uses canonical movement or directional merge settlement. */
@@ -111,8 +109,7 @@ export const applyMoveOutcomeFx: (props: {
 			runtime,
 			facts: [],
 		};
-	const size = readBoardSizeFn({
-		config: yield* GameConfigFx,
+	const geometry = yield* readBoardGeometryFx({
 		runtime,
 		space: source.location.space,
 	});
@@ -138,7 +135,7 @@ export const applyMoveOutcomeFx: (props: {
 		ruleIndex?: number;
 		receiverOwned?: boolean;
 	}[] = readBoardLocationsFn({
-		size,
+		geometry,
 		space: source.location.space,
 	}).flatMap((location) => {
 		if (

@@ -9,7 +9,7 @@ import { writeTestGameProjectFx } from "~test/game-directory-support/fx/writeTes
 import { studioTestPayload } from "~test/project-authoring/support/studioTestPayload";
 
 describe("readGameSourceFilesFx", () => {
-	it.effect("admits 64-cell axes and rejects oversized fallback and Template snapshots", () =>
+	it.effect("admits 64-cell axes and rejects oversized fallback and Space snapshots", () =>
 		Effect.gen(function* () {
 			const fileSystem = yield* FileSystem.FileSystem;
 			const path = yield* Path.Path;
@@ -24,9 +24,10 @@ describe("readGameSourceFilesFx", () => {
 						height: 64,
 					},
 				},
-				templates: [
+				spaces: [
 					{
 						atmosphereUid: "atmosphere:default",
+						mask: [],
 						uid: "initial",
 						title: "Initial",
 						width: 64,
@@ -41,7 +42,7 @@ describe("readGameSourceFilesFx", () => {
 			});
 			expect(accepted.diagnostics).toEqual([]);
 			expect(accepted.project?.config.meta.board).toEqual(maximum.meta.board);
-			expect(accepted.project?.config.templates).toEqual(maximum.templates);
+			expect(accepted.project?.config.spaces).toEqual(maximum.spaces);
 			const source = yield* fileSystem.readFileString(projectPath);
 			for (const dimension of [
 				65,
@@ -55,7 +56,7 @@ describe("readGameSourceFilesFx", () => {
 					const board =
 						target === "fallback"
 							? snapshot.config.meta.board
-							: snapshot.config.templates[0];
+							: snapshot.config.spaces[0];
 					board.width = dimension;
 					board.height = dimension;
 					yield* fileSystem.writeFileString(projectPath, JSON.stringify(snapshot));
@@ -70,7 +71,7 @@ describe("readGameSourceFilesFx", () => {
 							source: projectPath,
 							path: [
 								"config",
-								target === "fallback" ? "meta" : "templates",
+								target === "fallback" ? "meta" : "spaces",
 								target === "fallback" ? "board" : 0,
 								"width",
 							],

@@ -1,5 +1,5 @@
 import type { ItemOutcomeMergeUnavailableError } from "~/outcome/error/ItemOutcomeMergeUnavailableError";
-import type { InventorySpaceUnavailableError } from "~/space/error/InventorySpaceUnavailableError";
+import type { SpaceNotFoundError } from "~/space/error/SpaceNotFoundError";
 import { Effect } from "effect";
 
 import type { IdSchema } from "~/game-value/schema/IdSchema";
@@ -19,7 +19,7 @@ export namespace attemptJobCompletionFx {
 				type: "blocked";
 				error:
 					| PlacementUnavailableError
-					| InventorySpaceUnavailableError
+					| SpaceNotFoundError
 					| ItemOutcomeMergeUnavailableError;
 				runtime: RuntimeSchema.Type;
 		  }
@@ -60,7 +60,7 @@ export const attemptJobCompletionFx = Effect.fn("attemptJobCompletionFx")(functi
 					error,
 					runtime,
 				} satisfies attemptJobCompletionFx.Result),
-			InventorySpaceUnavailableError: (error) =>
+			SpaceNotFoundError: (error) =>
 				Effect.succeed({
 					type: "blocked",
 					error,

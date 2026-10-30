@@ -28,8 +28,8 @@ export namespace forceDeleteFx {
 			readonly ownerItemUid: string;
 			readonly ruleNumber: number;
 		}>;
-		readonly removedTemplateEntries: ReadonlyArray<{
-			readonly templateUid: string;
+		readonly removedSpaceEntries: ReadonlyArray<{
+			readonly spaceUid: string;
 			readonly title: string;
 			readonly count: number;
 		}>;
@@ -64,7 +64,7 @@ export const forceDeleteFx = Effect.fn("forceDeleteStudioItemFx")(function* ({
 	const itemCleanups = new Map<string, ItemCleanup>();
 	for (const blocker of blockers) {
 		const [root, second, third, fourth, fifth] = blocker.path;
-		if (root === "templates") continue;
+		if (root === "spaces") continue;
 		if (root !== "items" || typeof second !== "string" || typeof third !== "string")
 			throw new Error(`Unsupported item delete reference path ${blocker.path.join(".")}.`);
 		const cleanup = itemCleanups.get(second) ?? createItemCleanupFn();
@@ -160,22 +160,22 @@ export const forceDeleteFx = Effect.fn("forceDeleteStudioItemFx")(function* ({
 		config: prepareGameConfigFn(
 			GameConfigSchema.parse({
 				...serializeGameConfigFn(config),
-				templates: config.templates?.map((template) => ({
-					...template,
-					board: template.board.filter((cell) => cell.itemUid !== itemUid),
+				spaces: config.spaces?.map((space) => ({
+					...space,
+					board: space.board.filter((cell) => cell.itemUid !== itemUid),
 				})),
 				items: Object.fromEntries(items),
 			}),
 		),
 		impact: {
-			removedTemplateEntries: (config.templates ?? []).flatMap((template) => {
-				const count = template.board.filter((cell) => cell.itemUid === itemUid).length;
+			removedSpaceEntries: (config.spaces ?? []).flatMap((space) => {
+				const count = space.board.filter((cell) => cell.itemUid === itemUid).length;
 				return count === 0
 					? []
 					: [
 							{
-								templateUid: template.uid,
-								title: template.title,
+								spaceUid: space.uid,
+								title: space.title,
 								count,
 							},
 						];

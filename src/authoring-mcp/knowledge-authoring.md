@@ -1,14 +1,14 @@
 # Saved project authoring
 
-Read the current project revision before editing, use focused Item, Line, and Template tools, and use `schema` with `format: "text"` for compact write shapes or `format: "json"` for exact JSON. Use `knowledge_search` to find a workflow, then request its authoring topic excerpts. For Board authoring, find a Template with `template_collection`, inspect its map and free cells with `template_read({ format: "text" })`, edit individual placements with `edit_template_cells`, and assign a starting Template with `set_start_space`. A stale revision requires a fresh read.
+Read the current project revision before editing, use focused Item, Line, and Space tools, and use `schema` with `format: "text"` for compact write shapes or `format: "json"` for exact JSON. Use `knowledge_search` to find a workflow, then request its authoring topic excerpts. For Board authoring, find a Space with `space_collection`, inspect its map and free cells with `space_read({ format: "text" })`, edit individual placements with `edit_space_cells`, and assign a starting Space with `set_start_space`. A stale revision requires a fresh read.
 
-## Atmospheres and Template assignment
+## Atmospheres and Space assignment
 
-Hint: atmosphere_collection atmosphere_read create_atmosphere edit_atmosphere delete_atmosphere atmosphereUid Template
+Hint: atmosphere_collection atmosphere_read create_atmosphere edit_atmosphere delete_atmosphere atmosphereUid Space
 
-Atmospheres are reusable named definitions with immutable UIDs. Use `atmosphere_collection` to discover them, `atmosphere_read({ atmosphereUid, format: "text" })` for their Template uses or `format: "json"` for the complete definition and current revision. `create_atmosphere({ revision, title, lighting? })`, `edit_atmosphere({ revision, atmosphereUid, title?, lighting? })` and `delete_atmosphere({ revision, atmosphereUid })` use the normal revision guard. Creation without `lighting` constructs the outdoor day/night preset; edit preserves omitted fields and replaces a supplied lighting object completely. Read the full current definition before replacing it. Deletion rejects while any Template references the definition.
+Atmospheres are reusable named definitions with immutable UIDs. Use `atmosphere_collection` to discover them, `atmosphere_read({ atmosphereUid, format: "text" })` for their Space uses or `format: "json"` for the complete definition and current revision. `create_atmosphere({ revision, title, lighting? })`, `edit_atmosphere({ revision, atmosphereUid, title?, lighting? })` and `delete_atmosphere({ revision, atmosphereUid })` use the normal revision guard. Creation without `lighting` constructs the outdoor day/night preset; edit preserves omitted fields and replaces a supplied lighting object completely. Read the full current definition before replacing it. Deletion rejects while any Space references the definition.
 
-Every Template requires an existing `atmosphereUid`; discover it before `create_template` or `edit_template`. Template replacement resets any temporary runtime atmosphere override. Definitions require strict `off`, `fixed` or `cycle` lighting with global `maxBrightness` (0–1) and `shadowCapacity` (0.05–64). Fixed requires `frame`; Cycle requires `day`, `night`, `dawn`, `noon`, `dusk`, `midnight`, `timing` and `sweep`. All frames require independent `board`/`items` color and intensity and `saturation` (0–2: grayscale/original/vivid at 0/1/2). Saturation grades the visible Board and Item artwork along both clock and command fronts. Local sources supply their own required `saturation` (0–2), blended with ambient by incident linear luminance. This lets lamps restore color to night or desaturate daylight; incident energy stays unchanged. Day/Night/Fixed may also supply `body: { angle, strength }`; peaks cannot. Read `AtmosphereLightingSchema` before complete replacement. A fixed interior example is `{ type: "fixed", maxBrightness: 0.7, shadowCapacity: 1, frame: { saturation: 0.8, board: { color: "#7674A8", intensity: 0.2 }, items: { color: "#7674A8", intensity: 0.08 } } }`.
+Every Space requires an existing `atmosphereUid`; discover it before `create_space` or `edit_space`. Space replacement resets any temporary runtime atmosphere override. Definitions require strict `off`, `fixed` or `cycle` lighting with global `maxBrightness` (0–1) and `shadowCapacity` (0.05–64). Fixed requires `frame`; Cycle requires `day`, `night`, `dawn`, `noon`, `dusk`, `midnight`, `timing` and `sweep`. All frames require independent `board`/`items` color and intensity and `saturation` (0–2: grayscale/original/vivid at 0/1/2). Saturation grades the visible Board and Item artwork along both clock and command fronts. Local sources supply their own required `saturation` (0–2), blended with ambient by incident linear luminance. This lets lamps restore color to night or desaturate daylight; incident energy stays unchanged. Day/Night/Fixed may also supply `body: { angle, strength }`; peaks cannot. Read `AtmosphereLightingSchema` before complete replacement. A fixed interior example is `{ type: "fixed", maxBrightness: 0.7, shadowCapacity: 1, frame: { saturation: 0.8, board: { color: "#7674A8", intensity: 0.2 }, items: { color: "#7674A8", intensity: 0.08 } } }`.
 
 Cycle Timing sets four ordered non-overlapping windows in game minutes. Each point follows night→dawn→day, day→noon→day, day→dusk→night or night→midnight→night. `sweep: { angle, softness, irregularity }` sets a Board-relative front: null angle is uniform, 0° left-to-right, 90° top-to-bottom; width is 0.05–1 and irregularity 0–0.5. Angle uses physical Board proportions, including wide Boards. Night lowers ambient; phase frames do not cap local lights. One environment display ceiling protects highlights throughout the cycle. Sun/Moon shadows remove ambient light only; local lights fill them. Shadow capacity suppresses local shadows without changing source power or tint. Studio exposes every phase and front parameter directly. Engine environment commands persist target/progress per Space and advance with simulation; they do not rewrite project definitions. Weather particles and authored light/time conditions are separate work.
 
@@ -36,13 +36,13 @@ For unavoidable external file edits, stop all Studio/MCP/CLI writes and finish t
 
 Hint: project_json edit_project edit_project_layout audio_collection music sfx set_start_space remove_start_space playlist sfx events fallback dimensions revision
 
-`project_json` returns the current revision and non-item config: metadata, resource roles, Materials, Music, SFX, Templates and start assignments. Items, translation dictionaries and the file-schema reference are excluded; unconfigured optional audio sections are absent. Read complete Items through `item_read({ format: "json" })`, individual Templates through `template_read({ format: "json" })`, and translations through `export_translations`.
+`project_json` returns the current revision and non-item config: metadata, resource roles, Materials, Music, SFX, Spaces and start assignments. Items, translation dictionaries and the file-schema reference are excluded; unconfigured optional audio sections are absent. Read complete Items through `item_read({ format: "json" })`, individual Spaces through `space_read({ format: "json" })`, and translations through `export_translations`.
 
-`edit_project` accepts serialized input matching `urn:serakki:schema:mcp:edit-project-input`. Copy the revision from `project_json`. Supplied top-level sections replace their complete values; omitted sections stay unchanged. Preserve every unchanged value within a replaced section. There is no nested merge; `null` clears optional Music/SFX. The stable `meta.id` cannot change. Prefer focused Template and initial-Space tools to replacing whole `templates` or `start` sections.
+`edit_project` accepts serialized input matching `urn:serakki:schema:mcp:edit-project-input`. Copy the revision from `project_json`. Supplied top-level sections replace their complete values; omitted sections stay unchanged. Preserve every unchanged value within a replaced section. There is no nested merge; `null` clears optional Music/SFX. The stable `meta.id` cannot change. Prefer focused Space and initial-Space tools to replacing whole `spaces` or `start` sections.
 
 Find exact audio UIDs with `audio_collection({ type: "music" })` or `audio_collection({ type: "sfx" })`; both support pagination and Studio fuzzy search. Global Music uses `edit_project.patch.music.playlist`; named playlists use `edit_project.patch.music.playlists[playlistUid] = { title, tracks }` with exact Music UIDs. The Music patch replaces the complete Music configuration, so retain the global pool and peer named playlists when editing one entry. A Playlist outcome selects a named playlist by `playlistUid`, or restores the global pool when omitted. Editing playlist definitions does not itself issue a playback command. Item Music uses `edit_item.patch.music`; SFX assignments use `edit_project.patch.sfx.events`. Audio import and preview remain manual Studio operations; use `delete_resource` for deletion.
 
-`edit_project_layout` changes only fallback/new-Template dimensions, never existing Templates. `set_start_space` assigns an existing Template to one initial Space; reusing it creates independent runtime Items. `remove_start_space` removes the assignment without changing the Template; the unmapped Space starts empty with fallback dimensions. These tools require the current revision from project or Template reads.
+`edit_project_layout` changes only defaults for creating new Space definitions. `set_start_space({ spaceUid, revision })` enables eager global initialization for that named definition. `remove_start_space({ spaceUid, revision })` removes it from eager startup initialization; it cannot remove the current starting Space. `edit_project` replaces `start` as `{ time, currentSpaceUid, initialSpaceUids }`. These operations do not add a mode to the Space definition.
 
 `validate_project` checks accepted gameplay semantics and resource references using Studio Build rules, returning readable diagnostics; `includeWarnings: false` returns only errors. It does not re-decode stored AVIF bytes. Authoring commits validate and publish canonical memory under the revision guard. Autosave writes the complete project snapshot in the background; desktop atomically replaces the JSON, while media operations have no aggregate rollback.
 
@@ -120,21 +120,21 @@ Every Line has `ui: "default" | "simple"`, defaulting to `"default"`. Simple hid
 
 Hint: item_delete_impact delete_item force blockers cleanup lifetime timer revision
 
-Read `item_delete_impact` immediately before `delete_item` and copy its exact revision. Safe deletion rejects referenced Items. Force deletion removes the Item and referencing structures listed by that impact: Lines, Merge rules, Lifetime rules and Template placements. Removing a Lifetime rule retains the timer. The preview lists exact reference paths and affected identities; force never infers cleanup from stale state. Cleanup uses one revision-guarded memory commit and persists in the same complete snapshot.
+Read `item_delete_impact` immediately before `delete_item` and copy its exact revision. Safe deletion rejects referenced Items. Force deletion removes the Item and referencing structures listed by that impact: Lines, Merge rules, Lifetime rules and Space placements. Removing a Lifetime rule retains the timer. The preview lists exact reference paths and affected identities; force never infers cleanup from stale state. Cleanup uses one revision-guarded memory commit and persists in the same complete snapshot.
 
-## Template cells, replacement and deletion
+## Space cells, replacement and deletion
 
-Hint: template_collection template_read text json create_template edit_template edit_template_cells delete_template coordinates occupancy board Inventory destinations deletion blockers
+Hint: space_collection space_read text json create_space edit_space edit_space_cells delete_space coordinates occupancy board Inventory destinations deletion blockers
 
-Discover exact Template UIDs and the current revision with `template_collection`, using UID/title search and pagination. `template_read({ format: "text" })` includes occupied/free counts, zero-based ASCII axes (X right, Y down), a per-placement Item/coordinate legend and deletion blockers. Board dimensions are limited to 64 cells per axis. `template_read({ format: "json" })` returns complete canonical JSON `{ revision, template }`, including `uid`, `title`, `width`, `height` and `board: [{ itemUid, x, y }]`.
+Discover exact Space UIDs and the current revision with `space_collection`, using UID/title search and pagination. `space_read({ format: "text" })` includes occupied/free counts, zero-based ASCII axes (X right, Y down), a per-placement Item/coordinate legend and deletion blockers. Board dimensions are limited to 64 cells per axis. `space_read({ format: "json" })` returns complete canonical JSON `{ revision, space }`, including `uid`, `title`, `width`, `height`, `mask` and `board: [{ itemUid, x, y }]`. `mask: [{ x, y }]` lists disabled cells; `[]` is the full rectangle. Text maps show disabled cells as `#` and exclude them from capacity.
 
-Create, edit and cell edits use serialized input; their exact schemas are `urn:serakki:schema:mcp:create-template-input`, `urn:serakki:schema:mcp:edit-template-input` and `urn:serakki:schema:mcp:edit-template-cells-input`. All mutations require a current project revision. Creation generates the immutable UID, defaults omitted dimensions to project fallback and omitted board to empty, then returns UID/new revision. Assign the Template through `set_start_space` or a Template outcome.
+Create, edit and cell edits use serialized input; their exact schemas are `urn:serakki:schema:mcp:create-space-input`, `urn:serakki:schema:mcp:edit-space-input` and `urn:serakki:schema:mcp:edit-space-cells-input`. All mutations require a current project revision. Creation generates the immutable UID, defaults omitted dimensions to project authoring defaults and omitted board to empty, then returns UID/new revision. Enable startup through `set_start_space`; select the UID in Space/Inventory operations.
 
-`edit_template` patches title, dimensions or complete board. Omitted fields stay unchanged; read `template_read({ format: "json" })` and preserve unchanged cells before replacing board. Shrinking rejects stranded cells. Focused Template writes preserve sibling Templates and start assignments.
+`edit_space` patches title, dimensions, complete mask or complete board. Omitted fields stay unchanged; read `space_read({ format: "json" })` and preserve unchanged cells before replacing board. Shrinking trims retained mask coordinates outside the new dimensions and rejects stranded Items. New cells start enabled. A completely disabled Space is invalid. Initial Items must occupy enabled cells; replace mask and board in the same guarded patch when both change. Focused Space writes preserve sibling Spaces and start assignments.
 
-`edit_template_cells` accepts 1–100 ordered changes with zero-based coordinates. `place` requires an empty cell; `replace`/`remove` an occupied cell; `move` an occupied source and an empty destination. Every step, Item reference and board bound validates before any write; invalid input rejects the whole batch. The single-Template batch uses one accepted memory commit and snapshot autosave. Across Templates, separate writes can leave the earlier one committed if a later write fails.
+`edit_space_cells` accepts 1–100 ordered changes with zero-based coordinates. `place` requires an empty cell; `replace`/`remove` an occupied cell; `move` an occupied source and an empty destination. Every step, Item reference and enabled destination validates before any write; invalid input rejects the whole batch. The single-Space batch uses one accepted memory commit and snapshot autosave. Across Spaces, separate writes can leave the earlier one committed if a later write fails.
 
-`delete_template` accepts `{ templateUid, revision }`. Read `template_read({ format: "text" })` first; initial-Space assignments, Template outcomes and Inventory destinations block deletion with exact reference paths. Remove or reassign those references explicitly. There is no cascading cleanup or reassignment.
+`delete_space` accepts `{ spaceUid, revision }`. Read `space_read({ format: "text" })` first; initial-Space assignments, Space outcomes and Inventory destinations block deletion with exact reference paths. Remove or reassign those references explicitly. There is no cascading cleanup or reassignment.
 
 ## Note discovery and freshness
 
@@ -172,25 +172,25 @@ await edit_item({ input: JSON.stringify({
 
 **Pitfall:** patches replace complete top-level values. Omitted fields stay unchanged; `null` clears optional fields. If editing `merge` or `lines`, preserve the entire current array and alter only the intended branch; never reconstruct unrelated behavior from memory.
 
-### Move a placement between Templates
+### Move a placement between Spaces
 
-Schema: `urn:serakki:schema:mcp:edit-template-cells-input`. Discover Template UIDs, inspect `template_read({ format: "text" })` for occupied/free cells, then read `template_read({ format: "json" })` for a guarded write.
+Schema: `urn:serakki:schema:mcp:edit-space-cells-input`. Discover Space UIDs, inspect `space_read({ format: "text" })` for occupied/free cells, then read `space_read({ format: "json" })` for a guarded write.
 
 ```js
-const source = jsonDocument(await template_read({ format: "json", templateUid: bagTemplateUid }));
-const removed = await edit_template_cells({ input: JSON.stringify({
-  revision: source.revision, templateUid: bagTemplateUid,
+const source = jsonDocument(await space_read({ format: "json", spaceUid: bagSpaceUid }));
+const removed = await edit_space_cells({ input: JSON.stringify({
+  revision: source.revision, spaceUid: bagSpaceUid,
   changes: [{ type: 'remove', x: 5, y: 1 }]
 }) });
 if (removed.isError) throw new Error('Source removal failed; reread before continuing');
-const destination = jsonDocument(await template_read({ format: "json", templateUid: startTemplateUid }));
-await edit_template_cells({ input: JSON.stringify({
-  revision: destination.revision, templateUid: startTemplateUid,
+const destination = jsonDocument(await space_read({ format: "json", spaceUid: startSpaceUid }));
+await edit_space_cells({ input: JSON.stringify({
+  revision: destination.revision, spaceUid: startSpaceUid,
   changes: [{ type: 'place', x: 4, y: 3, itemUid: noteUid }]
 }) });
 ```
 
-**Pitfall:** coordinates are zero-based; place requires an empty cell, remove an occupied one. Across Templates these are two serialized writes, without aggregate rollback: failure of the second can leave the first committed. Reread both before recovery. Within one Template, use one change `{ type: 'move', from: { x: 1, y: 1 }, to: { x: 2, y: 1 } }`; ordered changes validate together before one commit.
+**Pitfall:** coordinates are zero-based; place requires an empty cell, remove an occupied one. Across Spaces these are two serialized writes, without aggregate rollback: failure of the second can leave the first committed. Reread both before recovery. Within one Space, use one change `{ type: 'move', from: { x: 1, y: 1 }, to: { x: 2, y: 1 } }`; ordered changes validate together before one commit.
 
 ### Replace several Lines from one revision snapshot
 

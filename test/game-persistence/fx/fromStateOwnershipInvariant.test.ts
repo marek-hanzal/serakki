@@ -1,3 +1,4 @@
+import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Effect, Result } from "effect";
 import { expect, it } from "vitest";
 
@@ -24,8 +25,14 @@ const stateFn = (items: StateSchema.Type["items"]): StateSchema.Type => ({
 		speedUpGameplay: false,
 	},
 	time: 720,
-	currentSpace: 0,
-	templateUidBySpace: {},
+	currentSpace: readSpaceInstanceIdFn({
+		spaceUid: "home",
+	}),
+	spaceUidByInstance: {
+		[readSpaceInstanceIdFn({
+			spaceUid: "home",
+		})]: "home",
+	},
 	jobs: [],
 	jobQueue: [],
 	items,
@@ -93,7 +100,9 @@ it.each([
 it("retains rooted nested ownership and resolves its physical origin after hydration", () => {
 	const origin = {
 		scope: "board",
-		space: 0,
+		space: readSpaceInstanceIdFn({
+			spaceUid: "home",
+		}),
 		position: {
 			x: 0,
 			y: 0,

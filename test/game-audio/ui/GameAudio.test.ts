@@ -1,3 +1,4 @@
+import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 // @vitest-environment jsdom
 
 import { RegistryContext, scheduleTask } from "@effect/atom-react";
@@ -83,7 +84,9 @@ const eventState = (() => {
 			events: [
 				{
 					type: "job:started",
-					space: 0,
+					space: readSpaceInstanceIdFn({
+						spaceUid: "home",
+					}),
 					itemUid: "producer",
 					jobId: "job:replayed",
 					ownerItemId: "runtime:producer",
@@ -167,7 +170,9 @@ const jobStartedBatch = {
 	events: [
 		{
 			type: GameEventEnumSchema.enum.JobStarted,
-			space: 0,
+			space: readSpaceInstanceIdFn({
+				spaceUid: "home",
+			}),
 			itemUid: "producer",
 			jobId: "job:1",
 			ownerItemId: "runtime:producer",
@@ -180,7 +185,9 @@ const jobCompletedBatch = {
 	events: [
 		{
 			type: GameEventEnumSchema.enum.JobCompleted,
-			space: 0,
+			space: readSpaceInstanceIdFn({
+				spaceUid: "home",
+			}),
 			itemUid: "producer",
 			jobId: "job:2",
 			ownerItemId: "runtime:producer",
@@ -355,7 +362,9 @@ describe("GameAudio", () => {
 			itemUid: "walker",
 			previousLocation: {
 				scope: "board",
-				space: 0,
+				space: readSpaceInstanceIdFn({
+					spaceUid: "home",
+				}),
 				position: {
 					x: 0,
 					y: 0,
@@ -363,7 +372,9 @@ describe("GameAudio", () => {
 			},
 			location: {
 				scope: "board",
-				space: 0,
+				space: readSpaceInstanceIdFn({
+					spaceUid: "home",
+				}),
 				position: {
 					x: 1,
 					y: 0,
@@ -414,7 +425,9 @@ describe("GameAudio", () => {
 				moved,
 				{
 					type: GameEventEnumSchema.enum.ItemMerged,
-					space: 0,
+					space: readSpaceInstanceIdFn({
+						spaceUid: "home",
+					}),
 					sourceItemId: moved.itemId,
 					sourceItemUid: moved.itemUid,
 					targetItemId: "runtime:target",

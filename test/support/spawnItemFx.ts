@@ -1,3 +1,6 @@
+import { GameConfigFx } from "~/game-config/context/GameConfigFx";
+import { resolveSpaceInstanceFx } from "~/space/fx/resolveSpaceInstanceFx";
+import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Array, Data, Effect, Option, pipe } from "effect";
 
 import type { IdSchema } from "~/game-value/schema/IdSchema";
@@ -42,8 +45,33 @@ export const spawnItemFx = Effect.fn("spawnItemFx")(function* ({
 		item,
 		location,
 	});
-	return yield* modifyRuntimeFx((runtime) => {
+	const config = yield* GameConfigFx;
+	return yield* modifyRuntimeFx((currentRuntime) => {
 		return Effect.gen(function* () {
+			const initial = Object.hasOwn(
+				currentRuntime.spaceUidByInstance,
+				currentRuntime.currentSpace,
+			)
+				? undefined
+				: yield* resolveSpaceInstanceFx({
+						spaceUid: config.start.currentSpaceUid,
+						runtime: currentRuntime,
+					});
+			const initializedRuntime = initial?.runtime ?? currentRuntime;
+			const definition = config.spaces.find(
+				({ uid }) =>
+					readSpaceInstanceIdFn({
+						spaceUid: uid,
+					}) === location.space,
+			);
+			const admitted =
+				definition === undefined
+					? undefined
+					: yield* resolveSpaceInstanceFx({
+							spaceUid: definition.uid,
+							runtime: initializedRuntime,
+						});
+			const runtime = admitted?.runtime ?? initializedRuntime;
 			const duplicate = pipe(
 				runtime.items,
 				Array.findFirst((candidate) => candidate.id === id),

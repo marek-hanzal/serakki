@@ -68,7 +68,7 @@ import { readSchemaDetailTextFx } from "~/authoring-mcp/fx/readSchemaDetailTextF
 import { registerGameplayDesignToolsFx } from "~/authoring-mcp/fx/registerGameplayDesignToolsFx";
 import { registerTranslationToolsFx } from "~/authoring-mcp/fx/registerTranslationToolsFx";
 import { registerNoteToolsFx } from "~/authoring-mcp/fx/registerNoteToolsFx";
-import { registerTemplateToolsFx } from "~/authoring-mcp/fx/registerTemplateToolsFx";
+import { registerSpaceToolsFx } from "~/authoring-mcp/fx/registerSpaceToolsFx";
 import { registerAtmosphereToolsFx } from "~/authoring-mcp/fx/registerAtmosphereToolsFx";
 import { resolveSchemaIdFx } from "~/authoring-mcp/fx/resolveSchemaIdFx";
 import { parseToolInputJsonFx } from "~/authoring-mcp/fx/parseToolInputJsonFx";
@@ -126,7 +126,7 @@ const RenameArtworkInputSchema = z
 
 const BoardSnapshotInputSchema = z
 	.object({
-		space: NonNegativeIntegerSchema.optional(),
+		space: IdSchema.optional(),
 	})
 	.strict()
 	.meta({
@@ -311,7 +311,7 @@ const readProjectTextFn = (project: ProjectPayloadSchema.Type) => {
 				]),
 		`Items: ${project.config.itemById.size}`,
 		`Resources: ${project.resources.length}`,
-		`Templates: ${project.config.templates?.length ?? 0} (template_collection)`,
+		`Spaces: ${project.config.spaces?.length ?? 0} (space_collection)`,
 		`Atmospheres: ${project.config.atmospheres.length} (atmosphere_collection)`,
 	].join("\n");
 };
@@ -1372,7 +1372,7 @@ export const createServerFx = Effect.fn("createServerFx")(
 								}),
 							);
 							yield* restoreFx(
-								registerTemplateToolsFx({
+								registerSpaceToolsFx({
 									notifyProjectChangedFn,
 									readProjectFx,
 									repository,

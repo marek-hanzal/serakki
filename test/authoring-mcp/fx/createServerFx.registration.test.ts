@@ -19,12 +19,12 @@ it.each([
 	[
 		"audio_collection",
 		"delete_item",
-		"template_collection",
+		"space_collection",
 		26,
 	],
 	[
-		"template_collection",
-		"delete_template",
+		"space_collection",
+		"delete_space",
 		"project",
 		36,
 	],

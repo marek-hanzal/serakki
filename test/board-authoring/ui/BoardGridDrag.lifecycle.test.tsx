@@ -16,7 +16,6 @@ it("retires the drop before a synchronous change callback reenters pointer relea
 	await fixture.beginFn(true);
 	await fixture.finishFn();
 	expect(changeFn).toHaveBeenCalledOnce();
-	expect(fixture.host.querySelector('[data-ui="TestBoardItemPicker"]')).toBeNull();
 });
 
 it("cleans a failed accepted drop before propagating its exact exception and permits the next gesture", async () => {
@@ -43,7 +42,6 @@ it("cleans a failed accepted drop before propagating its exact exception and per
 		]);
 		expect(errors[0]).toBe(failure);
 		expect(document.querySelector('[data-ui="StudioBoardGridDragPreview"]')).toBeNull();
-		expect(fixture.host.querySelector('[data-ui="TestBoardItemPicker"]')).toBeNull();
 		const changeFn = vi.fn();
 		await fixture.replaceChangeFn(changeFn);
 		await fixture.beginFn(true);
@@ -54,56 +52,47 @@ it("cleans a failed accepted drop before propagating its exact exception and per
 	}
 });
 
-it("retires a blurred gesture without letting its eventual release click open a picker", async () => {
+it("retires a blurred gesture through its eventual release", async () => {
 	const fixture = await mountBoardFn();
 	await fixture.beginFn(true);
 	await act(async () => window.dispatchEvent(new Event("blur")));
 	expect(document.querySelector('[data-ui="StudioBoardGridDragPreview"]')).toBeNull();
 	await fixture.finishFn();
 	expect(fixture.onCellsChangeFn).not.toHaveBeenCalled();
-	expect(fixture.host.querySelector('[data-ui="TestBoardItemPicker"]')).toBeNull();
 	await fixture.beginFn(true);
 	await fixture.finishFn();
 	expect(fixture.onCellsChangeFn).toHaveBeenCalledOnce();
 });
 
-it("binds modifier movement and deletion to the current authored cell while ordinary clicks only open placement", async () => {
+it("moves with an ordinary primary drag and removes through the explicit authored context action", async () => {
 	const fixture = await mountBoardFn();
+	// Generic Item-only editors have no mask tools or number shortcuts for them.
 	await act(async () =>
-		fixture.cellFn(0).dispatchEvent(
+		document.dispatchEvent(
 			new KeyboardEvent("keydown", {
-				key: "ArrowRight",
+				key: "4",
+				code: "Digit4",
 				bubbles: true,
 				cancelable: true,
 			}),
 		),
 	);
+	await act(async () => fixture.cellFn(0).click());
 	expect(fixture.onCellsChangeFn).not.toHaveBeenCalled();
-	await act(async () =>
-		fixture.cellFn(0).dispatchEvent(
-			new KeyboardEvent("keydown", {
-				key: "ArrowRight",
-				altKey: true,
-				bubbles: true,
-				cancelable: true,
-			}),
-		),
-	);
+	await fixture.beginFn(true);
+	await fixture.finishFn();
 	const moved = fixture.onCellsChangeFn.mock.lastCall?.[0];
 	if (moved === undefined) throw new Error("Missing authored move.");
 	await fixture.replaceCellsFn(moved);
 	await act(async () =>
 		fixture.cellFn(1).dispatchEvent(
-			new KeyboardEvent("keydown", {
-				key: "Delete",
+			new MouseEvent("contextmenu", {
 				bubbles: true,
 				cancelable: true,
 			}),
 		),
 	);
 	expect(fixture.onCellsChangeFn).toHaveBeenLastCalledWith([]);
-	await act(async () => fixture.cellFn(1).click());
-	expect(fixture.host.querySelector('[data-ui="TestBoardItemPicker"]')).not.toBeNull();
 	expect(fixture.onCellsChangeFn).toHaveBeenCalledTimes(2);
 });
 
@@ -118,5 +107,4 @@ it("ignores another pointer and retires cancellation before its release click", 
 		fixture.cellFn(1).click();
 	});
 	expect(fixture.onCellsChangeFn).not.toHaveBeenCalled();
-	expect(fixture.host.querySelector('[data-ui="TestBoardItemPicker"]')).toBeNull();
 });

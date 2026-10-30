@@ -1,3 +1,4 @@
+import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { createTestMaterial } from "~test/artwork-material/support/createTestMaterial";
 import { Effect } from "effect";
 
@@ -140,8 +141,10 @@ const config = GameConfigSchema.parse({
 	},
 	start: {
 		time: 720,
-		currentSpace: 0,
-		spaces: [],
+		currentSpaceUid: "home",
+		initialSpaceUids: [
+			"home",
+		],
 	},
 	items: {
 		producerA: producer({
@@ -163,6 +166,24 @@ const config = GameConfigSchema.parse({
 		intermediate: simpleItem("intermediate"),
 		final: simpleItem("final"),
 	},
+	spaces: [
+		{
+			uid: "home",
+			title: "home",
+			width: 8,
+			height: 3,
+			atmosphereUid: "atmosphere:default",
+			board: [],
+		},
+		{
+			uid: "remote",
+			title: "remote",
+			width: 8,
+			height: 3,
+			atmosphereUid: "atmosphere:default",
+			board: [],
+		},
+	],
 });
 
 export const owners = {
@@ -180,7 +201,12 @@ export const owners = {
 	},
 } as const;
 
-export const runChain = (order: ReadonlyArray<keyof typeof owners>, space = 0) =>
+export const runChain = (
+	order: ReadonlyArray<keyof typeof owners>,
+	space = readSpaceInstanceIdFn({
+		spaceUid: "home",
+	}),
+) =>
 	Effect.runSync(
 		Effect.gen(function* () {
 			for (const [index, key] of (

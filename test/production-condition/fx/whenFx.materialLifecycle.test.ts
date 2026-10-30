@@ -1,3 +1,4 @@
+import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Effect } from "effect";
 import { expect, it } from "vitest";
 
@@ -104,7 +105,9 @@ it.each([
 									distance === "spaces"
 										? {
 												...workshopLocation,
-												space: 1,
+												space: readSpaceInstanceIdFn({
+													spaceUid: "remote",
+												}),
 											}
 										: workshopLocation,
 								when: {

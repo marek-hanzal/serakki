@@ -1,3 +1,4 @@
+import { ProjectSchema } from "~/game-config-source/schema/ProjectSchema";
 import { FileSystem, Path } from "effect";
 import * as NodeServices from "@effect/platform-node/NodeServices";
 import { Effect } from "effect";
@@ -21,7 +22,7 @@ describe("writeGameProjectJsonSchemaFx", () => {
 			const validate = new Ajv2020({
 				strict: false,
 			}).compile(schema);
-			const template = {
+			const space = {
 				atmosphereUid: "atmosphere:default",
 				uid: "initial",
 				title: "Initial",
@@ -66,19 +67,40 @@ describe("writeGameProjectJsonSchemaFx", () => {
 					},
 					start: {
 						time: 720,
-						currentSpace: 0,
-						spaces: [],
+						currentSpaceUid: "home",
+						initialSpaceUids: [
+							"home",
+						],
 					},
-					templates: [
-						template,
+					spaces: [
+						space,
+						{
+							uid: "home",
+							title: "home",
+							width: 64,
+							height: 64,
+							atmosphereUid: "atmosphere:default",
+							board: [],
+						},
 					],
 				},
 			};
 			expect(validate(game), JSON.stringify(validate.errors)).toBe(true);
+			game.config.start.initialSpaceUids.push("home");
+			expect(ProjectSchema.safeParse(game).success).toBe(false);
+			expect(validate(game)).toBe(false);
+			expect(
+				validate.errors?.some(
+					(error) => error.instancePath === "/config/start/initialSpaceUids",
+				),
+			).toBe(true);
+			game.config.start.initialSpaceUids.pop();
+			expect(ProjectSchema.safeParse(game).success).toBe(true);
+			expect(validate(game)).toBe(true);
 			game.config.meta.board.width = 65;
 			expect(validate(game)).toBe(false);
 			game.config.meta.board.width = 64;
-			template.height = 65;
+			space.height = 65;
 			expect(validate(game)).toBe(false);
 		}).pipe(Effect.provide(NodeServices.layer)),
 	);

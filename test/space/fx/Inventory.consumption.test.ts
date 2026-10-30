@@ -1,3 +1,4 @@
+import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Effect } from "effect";
 import { expect, it } from "vitest";
 import { useGameFx } from "~test/support/useGameFx";
@@ -78,10 +79,19 @@ it("consuming a container destroys its interior producer and detached job reserv
 		}),
 	];
 	const state = inventoryStateFn([]);
-	state.currentSpace = 20_000;
-	state.previousSpace = 0;
-	state.templateUidBySpace = {
-		20_000: "room",
+	state.currentSpace = readSpaceInstanceIdFn({
+		spaceUid: "room",
+		ownerItemId: "container",
+	});
+	state.previousSpace = readSpaceInstanceIdFn({
+		spaceUid: "home",
+	});
+	state.spaceUidByInstance = {
+		...state.spaceUidByInstance,
+		[readSpaceInstanceIdFn({
+			spaceUid: "room",
+			ownerItemId: "container",
+		})]: "room",
 	};
 	state.jobs = [
 		{
@@ -97,7 +107,10 @@ it("consuming a container destroys its interior producer and detached job reserv
 			id: "container",
 			itemUid: "warehouse",
 			inventories: {
-				room: 20_000,
+				room: readSpaceInstanceIdFn({
+					spaceUid: "room",
+					ownerItemId: "container",
+				}),
 			},
 			location: {
 				scope: "job",
@@ -110,7 +123,10 @@ it("consuming a container destroys its interior producer and detached job reserv
 			itemUid: "token",
 			location: {
 				scope: "board",
-				space: 20_000,
+				space: readSpaceInstanceIdFn({
+					spaceUid: "room",
+					ownerItemId: "container",
+				}),
 				position: {
 					x: 0,
 					y: 0,
@@ -152,9 +168,22 @@ it("consuming a container destroys its interior producer and detached job reserv
 	expect(result.settled.items).toEqual([]);
 	expect(result.settled.jobs).toEqual([]);
 	expect(result.settled.jobQueue).toEqual([]);
-	expect(result.settled.templateUidBySpace).toEqual({});
-	expect(result.settled.currentSpace).toBe(0);
-	expect(result.settled.previousSpace).not.toBe(20_000);
+	expect(result.settled.spaceUidByInstance).toEqual({
+		[readSpaceInstanceIdFn({
+			spaceUid: "home",
+		})]: "home",
+	});
+	expect(result.settled.currentSpace).toBe(
+		readSpaceInstanceIdFn({
+			spaceUid: "home",
+		}),
+	);
+	expect(result.settled.previousSpace).not.toBe(
+		readSpaceInstanceIdFn({
+			spaceUid: "room",
+			ownerItemId: "container",
+		}),
+	);
 	expect(result.transition.events.some((event) => event.type === "item:placed")).toBe(false);
 	expect(result.later.items).toEqual([]);
 });
@@ -210,10 +239,17 @@ it("removing a container releases its passive input but destroys the room after 
 		},
 	]);
 	state.items[0]!.inventories = {
-		room: 20_000,
+		room: readSpaceInstanceIdFn({
+			spaceUid: "room",
+			ownerItemId: "first",
+		}),
 	};
-	state.templateUidBySpace = {
-		20_000: "room",
+	state.spaceUidByInstance = {
+		...state.spaceUidByInstance,
+		[readSpaceInstanceIdFn({
+			spaceUid: "room",
+			ownerItemId: "first",
+		})]: "room",
 	};
 	state.items.push(
 		{
@@ -231,7 +267,10 @@ it("removing a container releases its passive input but destroys the room after 
 			itemUid: "token",
 			location: {
 				scope: "board",
-				space: 20_000,
+				space: readSpaceInstanceIdFn({
+					spaceUid: "room",
+					ownerItemId: "first",
+				}),
 				position: {
 					x: 0,
 					y: 0,
@@ -255,11 +294,17 @@ it("removing a container releases its passive input but destroys the room after 
 	]);
 	expect(result.items[0]!.location).toEqual({
 		scope: "board",
-		space: 0,
+		space: readSpaceInstanceIdFn({
+			spaceUid: "home",
+		}),
 		position: {
 			x: 0,
 			y: 0,
 		},
 	});
-	expect(result.templateUidBySpace).toEqual({});
+	expect(result.spaceUidByInstance).toEqual({
+		[readSpaceInstanceIdFn({
+			spaceUid: "home",
+		})]: "home",
+	});
 });

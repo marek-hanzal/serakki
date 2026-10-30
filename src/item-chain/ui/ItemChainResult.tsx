@@ -272,7 +272,7 @@ const Relationship = ({
 				{outcome?.type !== "item" ? null : (
 					<span>
 						{outcome.placement === "random" ? "Random placement" : "Drop"}
-						{outcome.space === undefined ? "" : ` · Space ${outcome.space}`}
+						{outcome.spaceUid === undefined ? "" : ` · Space ${outcome.spaceUid}`}
 						{outcome.position === undefined
 							? ""
 							: ` · Origin (${outcome.position.x}, ${outcome.position.y})`}

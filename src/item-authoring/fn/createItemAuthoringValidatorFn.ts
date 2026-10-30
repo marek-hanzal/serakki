@@ -2,7 +2,7 @@ import type { IdSchema } from "~/game-value/schema/IdSchema";
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import type { GameConfig } from "~/game-config/type/GameConfig";
 import { readItemDefaultLineConflictsFn } from "~/game-config-validation/fn/readItemDefaultLineConflictsFn";
-import { readTemplateReferenceIssuesFn } from "./readTemplateReferenceIssuesFn";
+import { readSpaceReferenceIssuesFn } from "./readSpaceReferenceIssuesFn";
 import { readItemOutcomePositionIssuesFn } from "~/game-config-validation/fn/readItemOutcomePositionIssuesFn";
 
 export namespace createItemAuthoringValidatorFn {
@@ -13,7 +13,7 @@ export namespace createItemAuthoringValidatorFn {
 }
 
 /** Prepares project-relative checks for one published config, shared by forms and writes. */
-// biome-ignore-start lint/complexity/noExcessiveCognitiveComplexity: Independent line, template, merge, and input checks append field-local issues in form order.
+// biome-ignore-start lint/complexity/noExcessiveCognitiveComplexity: Independent line, space, merge, and input checks append field-local issues in form order.
 export const createItemAuthoringValidatorFn = (config: GameConfig) => {
 	const lineOwners = new Map<IdSchema.Type, Set<IdSchema.Type>>();
 	for (const owner of config.itemById.values())
@@ -42,10 +42,10 @@ export const createItemAuthoringValidatorFn = (config: GameConfig) => {
 					message: "Line UID is already owned by another item.",
 				});
 		}
-		for (const issue of readTemplateReferenceIssuesFn(item, config.templates))
+		for (const issue of readSpaceReferenceIssuesFn(item, config.spaces))
 			issues.push({
 				path: issue.path,
-				message: `template ${issue.templateUid} does not exist. Select an existing template.`,
+				message: `space ${issue.spaceUid} does not exist. Select an existing space.`,
 			});
 		for (const [mergeIndex, merge] of (item.merge ?? []).entries()) {
 			if (merge.action === "spend" && item.units === undefined)

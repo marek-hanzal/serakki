@@ -29,8 +29,8 @@ const ForceDeleteImpactList = ({
 	readonly project: ProjectPayloadSchema.Type;
 }) => {
 	const entries: string[] = [];
-	for (const { title, count } of impact.removedTemplateEntries)
-		entries.push(`Remove ${count} entries · Template ${title}`);
+	for (const { title, count } of impact.removedSpaceEntries)
+		entries.push(`Remove ${count} entries · Space ${title}`);
 	for (const { ownerItemUid, ruleNumber } of impact.removedMergeRules)
 		entries.push(
 			`Remove merge rule ${ruleNumber} from ${readItemTitleFn(project, ownerItemUid)}`,

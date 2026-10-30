@@ -1,3 +1,4 @@
+import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { createTestArtworkMaterial } from "~test/tile-rendering/support/createTestArtworkMaterial";
 import type { CommittedTransitionSchema } from "~/game-runtime/schema/CommittedTransitionSchema";
 import { MainActorStore } from "~/tile-rendering/service/MainActorStore";
@@ -60,7 +61,11 @@ vi.mock("pixi.js", () => {
 	}
 
 	class Graphics extends Container {
+		clearCalls = 0;
+		readonly rectangles: number[][] = [];
 		clear() {
+			this.clearCalls += 1;
+			this.rectangles.length = 0;
 			return this;
 		}
 
@@ -68,7 +73,13 @@ vi.mock("pixi.js", () => {
 			return this;
 		}
 
-		rect(_x: number, _y: number, _width: number, _height: number) {
+		rect(x: number, y: number, width: number, height: number) {
+			this.rectangles.push([
+				x,
+				y,
+				width,
+				height,
+			]);
 			return this;
 		}
 
@@ -102,14 +113,9 @@ vi.mock("pixi.js", () => {
 const palette = {
 	accent: 0x00ff00,
 	danger: 0xff0000,
-	foreground: 0xffffff,
-	gridA: 0x111111,
-	gridB: 0x222222,
 	line: 0x333333,
 	overlay: 0x444444,
 	overlayForeground: 0xffffff,
-	success: 0x57d7b2,
-	surface: 0x555555,
 };
 
 const config = GameConfigSchema.parse({
@@ -139,22 +145,37 @@ const config = GameConfigSchema.parse({
 	},
 	start: {
 		time: 720,
-		currentSpace: 0,
-		spaces: [
-			{
-				space: 1,
-				templateUid: "small",
-			},
+		currentSpaceUid: "home",
+		initialSpaceUids: [
+			"small",
 		],
 	},
 	items: {},
-	templates: [
+	spaces: [
 		{
 			atmosphereUid: "atmosphere:default",
 			uid: "wide",
 			title: "Wide",
 			width: 4,
-			height: 2,
+			height: 3,
+			board: [],
+		},
+		{
+			atmosphereUid: "atmosphere:default",
+			uid: "cutout",
+			title: "Cutout",
+			width: 4,
+			height: 3,
+			mask: [
+				{
+					x: 0,
+					y: 0,
+				},
+				{
+					x: 2,
+					y: 1,
+				},
+			],
 			board: [],
 		},
 		{
@@ -165,12 +186,28 @@ const config = GameConfigSchema.parse({
 			height: 1,
 			board: [],
 		},
+		{
+			uid: "home",
+			title: "home",
+			width: 11,
+			height: 7,
+			atmosphereUid: "atmosphere:default",
+			board: [],
+		},
+		{
+			uid: "remote",
+			title: "remote",
+			width: 11,
+			height: 7,
+			atmosphereUid: "atmosphere:default",
+			board: [],
+		},
 	],
 });
 
 const transition = (
-	space: number,
-	templateUidBySpace: Record<number, string> = {},
+	space: string,
+	spaceUidByInstance: Record<string, string> = {},
 ): CommittedTransitionSchema.Type => ({
 	sequence: 0,
 	events: [],
@@ -187,13 +224,23 @@ const transition = (
 		items: [],
 		jobs: [],
 		jobQueue: [],
-		templateUidBySpace,
+		spaceUidByInstance: {
+			[readSpaceInstanceIdFn({
+				spaceUid: "home",
+			})]: "home",
+			...spaceUidByInstance,
+		},
 	},
 });
 
 const game = {
 	config: prepareGameConfigFn(config),
-	getTransitionSnapshotFn: () => transition(0),
+	getTransitionSnapshotFn: () =>
+		transition(
+			readSpaceInstanceIdFn({
+				spaceUid: "home",
+			}),
+		),
 } satisfies Pick<GameEngine, "config" | "getTransitionSnapshotFn">;
 
 const createApplication = () => {
@@ -245,7 +292,9 @@ describe("main surface", () => {
 		const actorStore = Effect.runSync(createMainActorStoreFx());
 		const boardFirst = item("runtime:board-first", {
 			scope: "board",
-			space: 0,
+			space: readSpaceInstanceIdFn({
+				spaceUid: "home",
+			}),
 			position: {
 				x: 1,
 				y: 0,
@@ -253,7 +302,9 @@ describe("main surface", () => {
 		});
 		const boardSecond = item("runtime:board-second", {
 			scope: "board",
-			space: 0,
+			space: readSpaceInstanceIdFn({
+				spaceUid: "home",
+			}),
 			position: {
 				x: 2,
 				y: 0,
@@ -261,7 +312,9 @@ describe("main surface", () => {
 		});
 		const boardFar = item("runtime:board-far", {
 			scope: "board",
-			space: 0,
+			space: readSpaceInstanceIdFn({
+				spaceUid: "home",
+			}),
 			position: {
 				x: 8,
 				y: 4,
@@ -349,7 +402,9 @@ describe("main surface", () => {
 
 		const nextSpaceItem = item("runtime:next-space", {
 			scope: "board",
-			space: 1,
+			space: readSpaceInstanceIdFn({
+				spaceUid: "remote",
+			}),
 			position: {
 				x: 1,
 				y: 0,
@@ -357,9 +412,16 @@ describe("main surface", () => {
 		});
 		Effect.runSync(
 			surface.setTransitionFx(
-				transition(1, {
-					1: "small",
-				}),
+				transition(
+					readSpaceInstanceIdFn({
+						spaceUid: "remote",
+					}),
+					{
+						[readSpaceInstanceIdFn({
+							spaceUid: "remote",
+						})]: "small",
+					},
+				),
 			),
 		);
 		Effect.runSync(surface.redrawFx);
@@ -379,13 +441,86 @@ describe("main surface", () => {
 		).toBe(nextSpaceItem);
 		Effect.runSync(
 			surface.setTransitionFx(
-				transition(1, {
-					1: "wide",
-				}),
+				transition(
+					readSpaceInstanceIdFn({
+						spaceUid: "remote",
+					}),
+					{
+						[readSpaceInstanceIdFn({
+							spaceUid: "remote",
+						})]: "wide",
+					},
+				),
 			),
 		);
 		Effect.runSync(surface.redrawFx);
 		expect(Effect.runSync(surface.readTargetFactsFx(2 * 512 + 1, 1)).target).not.toBeNull();
+		Effect.runSync(
+			surface.setTransitionFx(
+				transition(
+					readSpaceInstanceIdFn({
+						spaceUid: "remote",
+					}),
+					{
+						[readSpaceInstanceIdFn({
+							spaceUid: "remote",
+						})]: "cutout",
+					},
+				),
+			),
+		);
+		Effect.runSync(surface.redrawFx);
+		expect(Effect.runSync(surface.readTargetFactsFx(1, 1)).commandTarget.kind).toBe(
+			"unsupported",
+		);
+		expect(Effect.runSync(surface.readTargetFactsFx(2 * 512 + 1, 512 + 1)).target).toBeNull();
+		expect(Effect.runSync(surface.readTargetFactsFx(2 * 512 + 1, 1)).target).not.toBeNull();
+		expect(
+			Effect.runSync(
+				surface.readBoardPoseFx({
+					scope: "board",
+					space: readSpaceInstanceIdFn({
+						spaceUid: "remote",
+					}),
+					position: {
+						x: 2,
+						y: 1,
+					},
+				}),
+			),
+		).toBeNull();
+		const receivingMask = surface.lightingContainer.mask;
+		if (!(receivingMask instanceof Container))
+			throw new Error("Expected receiving-surface display mask.");
+		expect(Reflect.get(receivingMask, "rectangles")).toEqual([
+			[
+				512,
+				0,
+				1536,
+				512,
+			],
+			[
+				0,
+				512,
+				1024,
+				512,
+			],
+			[
+				1536,
+				512,
+				512,
+				512,
+			],
+			[
+				0,
+				1024,
+				2048,
+				512,
+			],
+		]);
+		const maskDraws = Reflect.get(receivingMask, "clearCalls");
+		Effect.runSync(surface.redrawFx);
+		expect(Reflect.get(receivingMask, "clearCalls")).toBe(maskDraws);
 	});
 
 	it("destroys its owned display tree without closing borrowed drop feedback", () => {

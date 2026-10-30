@@ -1,3 +1,4 @@
+import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Effect } from "effect";
 import { describe, expect, it } from "vitest";
 
@@ -33,7 +34,9 @@ const spawnTemporaryFx = Effect.fn("spawnTemporaryFx")(function* ({
 		itemUid: itemId,
 		location: {
 			scope: "board",
-			space: 0,
+			space: readSpaceInstanceIdFn({
+				spaceUid: "home",
+			}),
 			position: {
 				x,
 				y: 0,
@@ -48,7 +51,9 @@ const spawnBlockerFx = Effect.fn("spawnBlockerFx")(function* (id: string, x: num
 		itemUid: "blocker",
 		location: {
 			scope: "board",
-			space: 0,
+			space: readSpaceInstanceIdFn({
+				spaceUid: "home",
+			}),
 			position: {
 				x,
 				y: 0,
@@ -116,7 +121,9 @@ describe("temporary item lifetime", () => {
 				itemUid: "temporaryPlain",
 				location: {
 					scope: "board",
-					space: 0,
+					space: readSpaceInstanceIdFn({
+						spaceUid: "home",
+					}),
 					position: {
 						x: 0,
 						y: 0,
@@ -125,12 +132,16 @@ describe("temporary item lifetime", () => {
 			},
 			{
 				type: GameEventEnumSchema.enum.ItemDisappeared,
-				space: 0,
+				space: readSpaceInstanceIdFn({
+					spaceUid: "home",
+				}),
 				itemId: "runtime:temporary",
 				itemUid: "temporaryPlain",
 				location: {
 					scope: "board",
-					space: 0,
+					space: readSpaceInstanceIdFn({
+						spaceUid: "home",
+					}),
 					position: {
 						x: 0,
 						y: 0,
@@ -155,7 +166,9 @@ describe("temporary item lifetime", () => {
 						kind: "slot",
 						location: {
 							scope: "board",
-							space: 0,
+							space: readSpaceInstanceIdFn({
+								spaceUid: "home",
+							}),
 							position: {
 								x: 1,
 								y: 0,
@@ -179,7 +192,9 @@ describe("temporary item lifetime", () => {
 			kind: "move",
 			location: {
 				scope: "board",
-				space: 0,
+				space: readSpaceInstanceIdFn({
+					spaceUid: "home",
+				}),
 				position: {
 					x: 1,
 					y: 0,
@@ -302,7 +317,9 @@ describe("temporary item lifetime", () => {
 					itemUid: "producer",
 					location: {
 						scope: "board",
-						space: 0,
+						space: readSpaceInstanceIdFn({
+							spaceUid: "home",
+						}),
 						position: {
 							x: 0,
 							y: 0,

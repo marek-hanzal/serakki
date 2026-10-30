@@ -7,7 +7,7 @@ import type { SizeSchema } from "~/item-location/schema/SizeSchema";
 import type { ProjectRepository } from "~/project-authoring/service/ProjectRepository";
 import { commitProjectConfigFx } from "~/authoring-mcp/fx/commitProjectConfigFx";
 
-/** Patches fallback board dimensions; templates retain their independent dimensions. */
+/** Patches new-Space default dimensions; spaces retain their independent dimensions. */
 export const editProjectLayoutFx = Effect.fn("editProjectLayoutFx")(function* ({
 	board,
 	notifyProjectChangedFn,

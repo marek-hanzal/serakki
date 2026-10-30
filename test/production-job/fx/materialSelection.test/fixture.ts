@@ -1,3 +1,4 @@
+import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import type { MaterialQuantitySchema } from "~/production-input/schema/MaterialQuantitySchema";
 import { spawnItemFx } from "~test/support/spawnItemFx";
@@ -64,7 +65,9 @@ export const spawnOwnerFx = () =>
 		itemUid: "forge",
 		location: {
 			scope: "board",
-			space: 0,
+			space: readSpaceInstanceIdFn({
+				spaceUid: "home",
+			}),
 			position: {
 				x: 0,
 				y: 0,
@@ -78,7 +81,9 @@ export const spawnWaterFx = (id: string, x = 1) =>
 		itemUid: "water",
 		location: {
 			scope: "board",
-			space: 0,
+			space: readSpaceInstanceIdFn({
+				spaceUid: "home",
+			}),
 			position: {
 				x,
 				y: 0,

@@ -1,3 +1,4 @@
+import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Cause, Effect, Exit, Random } from "effect";
 import { expect, it } from "vitest";
 import { tableFn } from "~test/outcome/fx/OutcomeSettlement.test/fixture";
@@ -21,7 +22,7 @@ import {
 it("still blocks on receiver output overflow, rolls back its room and cursor, then retries when capacity returns", () => {
 	const config = createConfigFn({
 		type: "inventory",
-		templateUid: "room",
+		spaceUid: "room",
 	});
 	config.items.portal.merge![0].outcome = tableFn([
 		{
@@ -83,7 +84,11 @@ it("still blocks on receiver output overflow, rolls back its room and cursor, th
 		id: result.running.runtime.jobs[0].id,
 		remainingMs: 0,
 	});
-	expect(result.blocked.runtime.templateUidBySpace).toEqual({});
+	expect(result.blocked.runtime.spaceUidByInstance).toEqual({
+		[readSpaceInstanceIdFn({
+			spaceUid: "initial",
+		})]: "initial",
+	});
 	const blockedReceiver = result.blocked.runtime.items.find((item) => item.id === "receiver")!;
 	expect(blockedReceiver.inventories).toBeUndefined();
 	expect(blockedReceiver.mergeSequence).toBeUndefined();
@@ -91,7 +96,9 @@ it("still blocks on receiver output overflow, rolls back its room and cursor, th
 		result.blocked.runtime.items.find((item) => item.id === "moving")?.location,
 	).toMatchObject({
 		scope: "board",
-		space: 0,
+		space: readSpaceInstanceIdFn({
+			spaceUid: "initial",
+		}),
 	});
 	expect(
 		result.blocked.events.some(
@@ -100,7 +107,12 @@ it("still blocks on receiver output overflow, rolls back its room and cursor, th
 	).toBe(false);
 	expect(result.saved.jobs).toEqual([]);
 	const receiver = result.saved.items.find((item) => item.id === "receiver")!;
-	expect(receiver.inventories?.room).toEqual(expect.any(Number));
+	expect(receiver.inventories?.room).toBe(
+		readSpaceInstanceIdFn({
+			spaceUid: "room",
+			ownerItemId: "receiver",
+		}),
+	);
 	expect(receiver.mergeSequence).toBe(1);
 	expect(result.saved.items.find((item) => item.id === "moving")?.location).toMatchObject({
 		scope: "board",
@@ -118,7 +130,14 @@ it("keeps direct player transport's original placement failure and does not publ
 				0,
 				1,
 			])
-				yield* spawnFx(`blocker-${x}`, "reward", x, 1);
+				yield* spawnFx(
+					`blocker-${x}`,
+					"reward",
+					x,
+					readSpaceInstanceIdFn({
+						spaceUid: "remote",
+					}),
+				);
 			const before = yield* readFx;
 			const source = before.runtime.items.find((item) => item.id === "moving")!;
 			const target = before.runtime.items.find((item) => item.id === "receiver")!;
@@ -135,7 +154,13 @@ it("keeps direct player transport's original placement failure and does not publ
 			};
 		}).pipe(
 			useGameFx({
-				config: createConfigFn(1, 2),
+				config: createConfigFn(
+					{
+						type: "space",
+						spaceUid: "remote",
+					},
+					2,
+				),
 			}),
 			Random.withSeed("direct-full"),
 		),
@@ -177,7 +202,13 @@ it("does not treat a defect with a transport rejection tag as an unavailable can
 			};
 		}).pipe(
 			useGameFx({
-				config: createConfigFn(1, 2),
+				config: createConfigFn(
+					{
+						type: "space",
+						spaceUid: "remote",
+					},
+					2,
+				),
 			}),
 		),
 	);

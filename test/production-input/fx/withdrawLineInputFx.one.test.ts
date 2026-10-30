@@ -1,3 +1,4 @@
+import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Effect, Exit } from "effect";
 import { expect, it } from "vitest";
 
@@ -86,7 +87,9 @@ it("returns a timed input with its exact identity and elapsed clock intact", () 
 				itemUid: "workshop",
 				location: {
 					scope: "board",
-					space: 0,
+					space: readSpaceInstanceIdFn({
+						spaceUid: "home",
+					}),
 					position: {
 						x: 0,
 						y: 0,

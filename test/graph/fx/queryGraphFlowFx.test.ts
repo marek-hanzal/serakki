@@ -161,7 +161,10 @@ it("follows merge replacement, expiry and depletion through exact operations", a
 			merge: [
 				{
 					action: "space",
-					space: 9,
+					space: {
+						type: "space",
+						spaceUid: "room-9",
+					},
 					effect: "replace",
 					result: "ash",
 				},
@@ -191,8 +194,8 @@ it("follows merge replacement, expiry and depletion through exact operations", a
 	expect((await readFn(index, "item:lit", "item:unlit")).status).toBe("no");
 	expect((await readFn(index, "item:battery", "item:ash")).flows[0].steps[0].kind).toBe("line");
 	// Transport moves an unspecified incoming instance; it never converts the receiver into that space.
-	expect((await readFn(index, "item:portal", "space:9")).status).toBe("no");
-	expect((await readFn(index, "item:unlit", "space:9")).status).toBe("no");
+	expect((await readFn(index, "item:portal", "space:room-9")).status).toBe("no");
+	expect((await readFn(index, "item:unlit", "space:room-9")).status).toBe("no");
 });
 
 it("keeps disabled, zero-chance, missing and parallel authored output occurrences discoverable", async () => {

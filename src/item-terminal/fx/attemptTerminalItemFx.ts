@@ -1,3 +1,4 @@
+import type { SpaceNotFoundError } from "~/space/error/SpaceNotFoundError";
 import type { ItemOutcomeMergeUnavailableError } from "~/outcome/error/ItemOutcomeMergeUnavailableError";
 import { settleTerminalItemRuntimeFx } from "~/item-terminal/fx/settleTerminalItemRuntimeFx";
 import { Effect } from "effect";
@@ -28,7 +29,10 @@ interface AttemptTerminalItemProps {
 type AttemptTerminalItemResult =
 	| {
 			type: "blocked";
-			error: PlacementUnavailableError | ItemOutcomeMergeUnavailableError;
+			error:
+				| PlacementUnavailableError
+				| ItemOutcomeMergeUnavailableError
+				| SpaceNotFoundError;
 			runtime: RuntimeSchema.Type;
 	  }
 	| {
@@ -366,6 +370,12 @@ export const attemptTerminalItemFx = Effect.fn("attemptTerminalItemFx")(function
 				}) satisfies AttemptTerminalItemResult,
 		),
 		Effect.catchTags({
+			SpaceNotFoundError: (error) =>
+				Effect.succeed({
+					type: "blocked",
+					error,
+					runtime,
+				} satisfies AttemptTerminalItemResult),
 			PlacementUnavailableError: (error) =>
 				Effect.succeed({
 					type: "blocked",

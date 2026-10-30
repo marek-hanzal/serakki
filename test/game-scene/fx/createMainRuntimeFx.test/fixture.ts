@@ -1,3 +1,4 @@
+import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { createGamePresentationFx } from "~/playable-game/fx/createGamePresentationFx";
 import type { CommittedTransitionSchema } from "~/game-runtime/schema/CommittedTransitionSchema";
 import { type Cause, Effect } from "effect";
@@ -265,12 +266,18 @@ export const transition: CommittedTransitionSchema.Type = {
 			speedUpGameplay: false,
 		},
 		time: 720,
-		currentSpace: 0,
+		currentSpace: readSpaceInstanceIdFn({
+			spaceUid: "home",
+		}),
 		defaultLineByOwnerItemId: {},
 		items: [],
 		jobs: [],
 		jobQueue: [],
-		templateUidBySpace: {},
+		spaceUidByInstance: {
+			[readSpaceInstanceIdFn({
+				spaceUid: "home",
+			})]: "home",
+		},
 	},
 };
 const unavailable = () => {
@@ -305,10 +312,22 @@ const game = {
 			},
 			start: {
 				time: 720,
-				currentSpace: 0,
-				spaces: [],
+				currentSpaceUid: "home",
+				initialSpaceUids: [
+					"home",
+				],
 			},
 			items: {},
+			spaces: [
+				{
+					uid: "home",
+					title: "home",
+					width: 3,
+					height: 3,
+					atmosphereUid: "atmosphere:default",
+					board: [],
+				},
+			],
 		}),
 	),
 	resources: [],

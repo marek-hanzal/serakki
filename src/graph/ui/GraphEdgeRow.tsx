@@ -377,10 +377,19 @@ export const GraphEdgeRow = ({
 						)}
 						{annotations.outcome?.type === "item" ? (
 							<DetailFacts>
-								{annotations.outcome.space === undefined ? null : (
+								{annotations.outcome.spaceUid === undefined ? null : (
 									<DetailFact
 										label="Target space"
-										value={annotations.outcome.space}
+										value={
+											<GraphNodeReference
+												id={`space:${annotations.outcome.spaceUid}`}
+												node={nodes.find(
+													({ id }) =>
+														id ===
+														`space:${annotations.outcome?.type === "item" ? annotations.outcome.spaceUid : ""}`,
+												)}
+											/>
+										}
 									/>
 								)}
 								{annotations.outcome.position === undefined ? null : (

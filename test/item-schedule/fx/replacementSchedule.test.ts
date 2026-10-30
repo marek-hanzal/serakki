@@ -1,3 +1,4 @@
+import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Effect } from "effect";
 import { expect, it } from "vitest";
 import { advanceRuntimeElapsedFx } from "~/game-tick/fx/advanceRuntimeElapsedFx";
@@ -208,7 +209,10 @@ it("transport still ages the preserved schedule using its step-start physical ru
 	config.items.old!.merge = [
 		{
 			action: "space",
-			space: 7,
+			space: {
+				type: "space",
+				spaceUid: "room-7",
+			},
 			effect: "keep",
 		},
 	];
@@ -226,7 +230,9 @@ it("transport still ages the preserved schedule using its step-start physical ru
 			const mover = first.runtime.items.find((item) => item.id === "mover")!;
 			expect(mover.location).toMatchObject({
 				scope: "board",
-				space: 7,
+				space: readSpaceInstanceIdFn({
+					spaceUid: "room-7",
+				}),
 			});
 			expect(mover.revision).not.toBe(
 				before.runtime.items.find((item) => item.id === "mover")?.revision,

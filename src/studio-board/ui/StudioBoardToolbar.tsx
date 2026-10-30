@@ -7,7 +7,7 @@ import { LinkButton } from "~/ui/ui/LinkButton";
 import type { StudioBoardGame } from "~/studio-board/type/StudioBoardGame";
 import { StudioHistoryBackButton } from "~/authoring-shell/ui/StudioHistoryBackButton";
 import { StudioPageHelp } from "~/authoring-shell/ui/StudioPageHelp";
-import { TemplateSelector } from "~/template-authoring/ui/TemplateSelector";
+import { SpaceSelector } from "~/space-authoring/ui/SpaceSelector";
 import { SegmentedControl } from "~/ui/ui/SegmentedControl";
 import { useStudioBoardGameplayControlsController } from "~/studio-board/ui/useStudioBoardGameplayControlsController";
 import { StudioSelect } from "~/studio-control/ui/StudioSelect";
@@ -23,12 +23,12 @@ const BoardGameplayControls = ({ game, project }: BoardGameplayControlsProps) =>
 		resetDisabled,
 		showManualTick,
 		selectedMode,
-		templateUid,
-		templates,
+		spaceUid,
+		spaces,
 		time,
 		changeTimeFn,
 		resetFn,
-		changeTemplateFn,
+		changeSpaceFn,
 		changeModeFn,
 		tickFn,
 	} = useStudioBoardGameplayControlsController({
@@ -49,14 +49,15 @@ const BoardGameplayControls = ({ game, project }: BoardGameplayControlsProps) =>
 			</LinkButton>
 			<div
 				className="mr-2 w-128 shrink-0"
-				data-ui="StudioBoardTemplate"
+				data-ui="StudioBoardSpace"
 			>
-				<TemplateSelector
+				<SpaceSelector
+					label="Rebuild from Space"
 					density="compact"
 					disabled={blocked}
-					onChangeFn={changeTemplateFn}
-					templates={templates}
-					value={templateUid}
+					onChangeFn={changeSpaceFn}
+					spaces={spaces}
+					value={spaceUid}
 				/>
 			</div>
 			<StudioBoardTimeControl
@@ -150,7 +151,7 @@ export const StudioBoardToolbar = ({
 				content={
 					<Markdown>
 						{
-							"**Try your saved project as a real game.** Test recipes, merges, Units, lighting and placement together. Playing here does not edit your project, and this test session is not saved.\n\n- `F` expands the Board across the editor window. Press it again to restore the Studio tools.\n- `Cmd+P` (`Ctrl+P` on Windows) finds Items and adds them to the Board.\n- **Default** uses normal timing; **Speed up** makes the game run faster. **Manual** pauses automatic updates; use **Tick** to advance one step at a time.\n- **Template** replaces the current Space with the selected layout. Select it again to start that layout over.\n- **Time** follows the game clock. Enter hours (**12** means **12:00**) or **HH:mm**, then press Enter or leave the input. Its menu jumps to Dawn, Noon, Dusk or Midnight. For example, enter **18** to check how your lighting looks in the evening.\n- **Reset** throws away this test session and starts again from your saved project.\n- **Preview language** changes the game text on this Board so you can check translations. It does not change your project or your Game language setting."
+							"**Try your saved project as a real game.** Test recipes, merges, Units, lighting and placement together. Playing here does not edit your project, and this test session is not saved.\n\n- `F` expands the Board across the editor window. Press it again to restore the Studio tools.\n- `Cmd+P` (`Ctrl+P` on Windows) finds Items and adds them to the Board.\n- **Default** uses normal timing; **Speed up** makes the game run faster. **Manual** pauses automatic updates; use **Tick** to advance one step at a time.\n- **Space** replaces the current Space with the selected layout. Select it again to start that layout over.\n- **Time** follows the game clock. Enter hours (**12** means **12:00**) or **HH:mm**, then press Enter or leave the input. Its menu jumps to Dawn, Noon, Dusk or Midnight. For example, enter **18** to check how your lighting looks in the evening.\n- **Reset** throws away this test session and starts again from your saved project.\n- **Preview language** changes the game text on this Board so you can check translations. It does not change your project or your Game language setting."
 						}
 					</Markdown>
 				}

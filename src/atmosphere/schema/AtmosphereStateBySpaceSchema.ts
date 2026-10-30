@@ -1,11 +1,11 @@
 import { z } from "zod";
 import { IdSchema } from "~/game-value/schema/IdSchema";
-import { TemplateUidBySpaceSchema } from "~/game-runtime/schema/TemplateUidBySpaceSchema";
+import { SpaceUidByInstanceSchema } from "~/game-runtime/schema/SpaceUidByInstanceSchema";
 import { AtmosphereSweepSchema } from "~/atmosphere/schema/AtmosphereSweepSchema";
 
-/** Sparse per-Space overrides. Absence follows the active Template; a running front persists its simulation-time progress. */
+/** Sparse per-Space overrides. Absence follows the active Space; a running front persists its simulation-time progress. */
 export const AtmosphereStateBySpaceSchema = z.record(
-	TemplateUidBySpaceSchema.keyType,
+	SpaceUidByInstanceSchema.keyType,
 	z
 		.object({
 			atmosphereUid: IdSchema,

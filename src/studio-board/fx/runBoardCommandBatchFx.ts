@@ -4,7 +4,7 @@ import { Effect, Exit, Option } from "effect";
 import type { ApplicationDiagnostics } from "~/application-diagnostics/service/ApplicationDiagnostics";
 import { match } from "ts-pattern";
 
-import { applyBoardTemplateFx } from "~/board-template/fx/applyBoardTemplateFx";
+import { resetSpaceFx } from "~/space/fx/resetSpaceFx";
 
 import type { GameSession } from "~/game-session/type/GameSession";
 import { RuntimeFx } from "~/game-runtime/context/RuntimeFx";
@@ -139,20 +139,18 @@ export const runBoardCommandBatchFx = Effect.fn("runBoardCommandBatchFx")(functi
 						},
 						text: `Mode: ${readModeFn()}`,
 					};
-				case "apply_template":
+				case "reset_space":
 					if (readModeFn() !== "manual")
 						return yield* Effect.fail(
-							new Error(
-								"Switch the Board to manual mode before applying a template.",
-							),
+							new Error("Switch the Board to manual mode before rebuilding a Space."),
 						);
-					yield* session.runFx(applyBoardTemplateFx(command.data));
+					yield* session.runFx(resetSpaceFx(command.data));
 					return {
-						type: "apply_template" as const,
+						type: "reset_space" as const,
 						result: {
 							...command.data,
 						},
-						text: `Applied template ${command.data.templateUid} to Space ${command.data.space}.`,
+						text: `Rebuilt Space from definition ${command.data.spaceUid} to Space ${command.data.space}.`,
 					};
 				case "spawn_item": {
 					if (readModeFn() !== "manual")

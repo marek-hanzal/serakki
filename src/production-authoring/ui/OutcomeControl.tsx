@@ -50,7 +50,7 @@ export const OutcomeControl = ({ onChangeFn, value }: OutcomeControlProps) => {
 	const collections = sets.map((set) =>
 		readOutcomeCollectionSummaryFn({
 			outcomes: set.roll.flatMap((roll) => roll.outcome),
-			templates: project.config.templates,
+			spaces: project.config.spaces,
 			playlists: project.config.music?.playlists,
 			readItemLabelFn,
 		}),

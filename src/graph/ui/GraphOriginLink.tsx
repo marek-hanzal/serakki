@@ -150,29 +150,27 @@ export const GraphOriginLink = ({
 			</ButtonLink>
 		);
 	}
-	if (edge.kind === "template-item" || edge.kind === "template-atmosphere") {
-		const template = project.config.templates?.find(
-			(entry) => `template:${entry.uid}` === edge.from,
-		);
-		if (template === undefined) return null;
+	if (edge.kind === "space-item" || edge.kind === "space-atmosphere") {
+		const space = project.config.spaces?.find((entry) => `space:${entry.uid}` === edge.from);
+		if (space === undefined) return null;
 		return (
 			<ButtonLink
-				data-action={`open template ${template.uid} ${edge.kind === "template-atmosphere" ? "atmosphere" : "board"}`}
+				data-action={`open space ${space.uid} ${edge.kind === "space-atmosphere" ? "atmosphere" : "board"}`}
 				from={studioEntry}
 				className={className}
 				data-ui="StudioGraphOriginLink"
-				to="./templates/$templateUid/detail/$sectionId"
+				to="./spaces/$spaceUid/detail/$sectionId"
 				params={{
 					projectId: project.projectId,
-					templateUid: template.uid,
-					sectionId: edge.kind === "template-atmosphere" ? "atmosphere" : "board",
+					spaceUid: space.uid,
+					sectionId: edge.kind === "space-atmosphere" ? "atmosphere" : "board",
 				}}
 			>
 				<span>
 					{label ?? (
 						<>
-							{template.title} ›{" "}
-							{edge.kind === "template-atmosphere" ? "Atmosphere" : "Board"}
+							{space.title} ›{" "}
+							{edge.kind === "space-atmosphere" ? "Atmosphere" : "Board"}
 							{annotations.position === undefined
 								? ""
 								: ` · (${annotations.position.x}, ${annotations.position.y})`}
@@ -183,7 +181,7 @@ export const GraphOriginLink = ({
 			</ButtonLink>
 		);
 	}
-	if (edge.kind === "start-space" || edge.kind === "start-template")
+	if (edge.kind === "start-space")
 		return (
 			<ButtonLink
 				data-action="edit starting configuration"
@@ -200,7 +198,7 @@ export const GraphOriginLink = ({
 					{label ?? (
 						<>
 							Starting configuration ›{" "}
-							{edge.source[1] === "currentSpace" ? "Current space" : "Spaces"}
+							{edge.source[1] === "currentSpaceUid" ? "Current space" : "Spaces"}
 						</>
 					)}
 				</span>

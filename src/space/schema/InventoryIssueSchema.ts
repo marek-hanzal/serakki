@@ -9,7 +9,7 @@ export const InventoryIssueSchema = z
 			"Inventory",
 		]),
 		itemId: IdSchema.optional(),
-		space: NonNegativeIntegerSchema,
+		space: IdSchema,
 		path: z.array(
 			z.union([
 				z.string(),
@@ -18,9 +18,10 @@ export const InventoryIssueSchema = z
 		),
 		reason: z.enum([
 			"duplicate-owner",
-			"invalid-address",
-			"missing-template",
+			"invalid-instance",
+			"missing-space",
 			"missing-owner",
+			"uninitialized-instance",
 		]),
 	})
 	.strict()

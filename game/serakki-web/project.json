@@ -1,6 +1,6 @@
 {
 	"serakki": "0.6.1-dev.1",
-	"revision": 1793321838347,
+	"revision": 1793321838348,
 	"version": {
 		"major": 1,
 		"minor": 0
@@ -26,388 +26,11 @@
 				"rqnaxq061p1er16aa7e8hpgx"
 			]
 		},
-		"templates": [
-			{
-				"width": 4,
-				"height": 3,
-				"board": [
-					{
-						"x": 1,
-						"y": 1,
-						"itemUid": "e16c9tz8ts5v9ccz5gwwzx77"
-					},
-					{
-						"x": 2,
-						"y": 1,
-						"itemUid": "x6imb22ns8s9hz6w0j15ffjp"
-					},
-					{
-						"x": 0,
-						"y": 1,
-						"itemUid": "emr4t30fqrib8lmjcwuuuind"
-					},
-					{
-						"x": 3,
-						"y": 1,
-						"itemUid": "zbbqibkd1lwabrdebjlfl194"
-					}
-				],
-				"uid": "campfire-demo",
-				"title": "home-01",
-				"atmosphereUid": "4d0394f0-5399-4b93-9a0a-a1e69aa2f10d"
-			},
-			{
-				"width": 4,
-				"height": 3,
-				"board": [
-					{
-						"x": 1,
-						"y": 0,
-						"itemUid": "line"
-					},
-					{
-						"x": 0,
-						"y": 1,
-						"itemUid": "medicine-jar"
-					},
-					{
-						"x": 0,
-						"y": 2,
-						"itemUid": "cotton-fabric"
-					},
-					{
-						"x": 1,
-						"y": 1,
-						"itemUid": "medicine-jar"
-					},
-					{
-						"x": 1,
-						"y": 2,
-						"itemUid": "cotton-fabric"
-					},
-					{
-						"x": 2,
-						"y": 1,
-						"itemUid": "medicine-jar"
-					},
-					{
-						"x": 2,
-						"y": 2,
-						"itemUid": "cotton-fabric"
-					}
-				],
-				"uid": "healing-demo",
-				"title": "line",
-				"atmosphereUid": "4d0394f0-5399-4b93-9a0a-a1e69aa2f10d"
-			},
-			{
-				"width": 4,
-				"height": 3,
-				"board": [
-					{
-						"x": 1,
-						"y": 1,
-						"itemUid": "zoc0wtgn18a9cvfeky41caz0"
-					},
-					{
-						"x": 2,
-						"y": 1,
-						"itemUid": "qbv2klas87hu7auweh5evbf9"
-					},
-					{
-						"x": 0,
-						"y": 1,
-						"itemUid": "ldepd31bi8694p7z05oawntb"
-					},
-					{
-						"x": 1,
-						"y": 0,
-						"itemUid": "itpbnm1c824tgpx452j5stoo"
-					}
-				],
-				"uid": "9b3713a1-26ae-4c35-87dd-ba2d3e5e85f3",
-				"title": "home-02",
-				"atmosphereUid": "4d0394f0-5399-4b93-9a0a-a1e69aa2f10d"
-			},
-			{
-				"width": 8,
-				"height": 6,
-				"board": [
-					{
-						"x": 7,
-						"y": 0,
-						"itemUid": "g3gsuf9jvzrnqjclhydy4buv"
-					},
-					{
-						"x": 7,
-						"y": 5,
-						"itemUid": "j0f291au5ov99xaaxuytng9s"
-					},
-					{
-						"x": 1,
-						"y": 1,
-						"itemUid": "fwb895oqulkvjbycykgfyfmi"
-					},
-					{
-						"x": 3,
-						"y": 1,
-						"itemUid": "u5ahvw3eiii0svsotol76vlm"
-					},
-					{
-						"x": 0,
-						"y": 2,
-						"itemUid": "h2w7v58h7se2hpylq9k8jfm3"
-					},
-					{
-						"x": 1,
-						"y": 2,
-						"itemUid": "h2w7v58h7se2hpylq9k8jfm3"
-					},
-					{
-						"x": 4,
-						"y": 3,
-						"itemUid": "a5odx602tb027ezjaed6fgww"
-					},
-					{
-						"x": 5,
-						"y": 3,
-						"itemUid": "ke9qh1rhgt7s87vu5t6d6w7h"
-					},
-					{
-						"x": 5,
-						"y": 1,
-						"itemUid": "toe7sz9rc0eetf2gn2x196zc"
-					}
-				],
-				"uid": "gameplay-playground",
-				"title": "Ghost Inn Workshop",
-				"atmosphereUid": "4d0394f0-5399-4b93-9a0a-a1e69aa2f10d"
-			},
-			{
-				"width": 8,
-				"height": 6,
-				"board": [
-					{
-						"x": 0,
-						"y": 0,
-						"itemUid": "jgnr3oehp7p82cgl1c6xu6s0"
-					},
-					{
-						"x": 2,
-						"y": 1,
-						"itemUid": "m1giwc789m5v627nmzvkpbiu"
-					},
-					{
-						"x": 5,
-						"y": 2,
-						"itemUid": "ft14zypl6q6f7j8knx9hdwel"
-					},
-					{
-						"x": 2,
-						"y": 4,
-						"itemUid": "prcez577by3m5hi6u4v7pe4m"
-					}
-				],
-				"uid": "y6343qj3uogoyw7kv2ll45j8",
-				"title": "Ghost Inn Woodland",
-				"atmosphereUid": "4d0394f0-5399-4b93-9a0a-a1e69aa2f10d"
-			},
-			{
-				"width": 8,
-				"height": 6,
-				"board": [
-					{
-						"x": 0,
-						"y": 0,
-						"itemUid": "jgnr3oehp7p82cgl1c6xu6s0"
-					},
-					{
-						"x": 2,
-						"y": 2,
-						"itemUid": "q9p2cb9pczxujhrm7vmjan4o"
-					},
-					{
-						"x": 5,
-						"y": 2,
-						"itemUid": "q9p2cb9pczxujhrm7vmjan4o"
-					},
-					{
-						"x": 2,
-						"y": 4,
-						"itemUid": "qnq9ozf02kcos7yx12kuue6z"
-					},
-					{
-						"x": 6,
-						"y": 4,
-						"itemUid": "x6eunzy161cvuvpfgzlyigku"
-					}
-				],
-				"uid": "ng1z600etliyugp5d98dfioq",
-				"title": "Ghost Inn Guestrooms",
-				"atmosphereUid": "4d0394f0-5399-4b93-9a0a-a1e69aa2f10d"
-			},
-			{
-				"width": 6,
-				"height": 4,
-				"board": [
-					{
-						"x": 0,
-						"y": 2,
-						"itemUid": "evspala2zraae3pkvcxyxg49"
-					},
-					{
-						"x": 1,
-						"y": 3,
-						"itemUid": "kjtc423gk7luxgj3vj19n25j"
-					},
-					{
-						"x": 1,
-						"y": 1,
-						"itemUid": "rhgop3z9we0xkflhclq9jmig"
-					},
-					{
-						"x": 2,
-						"y": 1,
-						"itemUid": "bicib6p7s0zeovwyp5ogmqtb"
-					},
-					{
-						"x": 4,
-						"y": 1,
-						"itemUid": "hcv9m0kr675npgyrtoi71yl0"
-					},
-					{
-						"x": 0,
-						"y": 0,
-						"itemUid": "g88enaubut44rnb5tjg0pikw"
-					},
-					{
-						"x": 2,
-						"y": 0,
-						"itemUid": "kt68v6q4t3a8ovu0esges43f"
-					},
-					{
-						"x": 5,
-						"y": 2,
-						"itemUid": "g88enaubut44rnb5tjg0pikw"
-					},
-					{
-						"x": 0,
-						"y": 3,
-						"itemUid": "fumg6x0z163qut7oi67n8f0n"
-					},
-					{
-						"x": 3,
-						"y": 3,
-						"itemUid": "kt68v6q4t3a8ovu0esges43f"
-					},
-					{
-						"x": 5,
-						"y": 3,
-						"itemUid": "fumg6x0z163qut7oi67n8f0n"
-					},
-					{
-						"x": 2,
-						"y": 3,
-						"itemUid": "fumg6x0z163qut7oi67n8f0n"
-					}
-				],
-				"uid": "jachymov-opening",
-				"title": "gameplay",
-				"atmosphereUid": "4d0394f0-5399-4b93-9a0a-a1e69aa2f10d"
-			},
-			{
-				"width": 6,
-				"height": 4,
-				"board": [
-					{
-						"x": 0,
-						"y": 2,
-						"itemUid": "evspala2zraae3pkvcxyxg49"
-					},
-					{
-						"x": 1,
-						"y": 3,
-						"itemUid": "kjtc423gk7luxgj3vj19n25j"
-					},
-					{
-						"x": 1,
-						"y": 1,
-						"itemUid": "pau2i4qsecpourc1e1n01j6k"
-					},
-					{
-						"x": 3,
-						"y": 1,
-						"itemUid": "ycl5tl7hroo0nqmyy5owevsz"
-					},
-					{
-						"x": 4,
-						"y": 1,
-						"itemUid": "mdknfes2en5a2ajatbfs8atz"
-					},
-					{
-						"x": 5,
-						"y": 0,
-						"itemUid": "p33k2uyh7x18nnc9z876ofys"
-					},
-					{
-						"x": 3,
-						"y": 2,
-						"itemUid": "tqpznayz7wxhikc5ktn3woj8"
-					},
-					{
-						"x": 4,
-						"y": 2,
-						"itemUid": "lteeqsxh4ner37d6wu10hj1g"
-					},
-					{
-						"x": 0,
-						"y": 0,
-						"itemUid": "g88enaubut44rnb5tjg0pikw"
-					},
-					{
-						"x": 2,
-						"y": 0,
-						"itemUid": "kt68v6q4t3a8ovu0esges43f"
-					},
-					{
-						"x": 5,
-						"y": 2,
-						"itemUid": "g88enaubut44rnb5tjg0pikw"
-					},
-					{
-						"x": 0,
-						"y": 3,
-						"itemUid": "fumg6x0z163qut7oi67n8f0n"
-					},
-					{
-						"x": 3,
-						"y": 3,
-						"itemUid": "kt68v6q4t3a8ovu0esges43f"
-					},
-					{
-						"x": 5,
-						"y": 3,
-						"itemUid": "fumg6x0z163qut7oi67n8f0n"
-					},
-					{
-						"x": 2,
-						"y": 3,
-						"itemUid": "fumg6x0z163qut7oi67n8f0n"
-					}
-				],
-				"uid": "kzn0o06qrz6x45zgldgxxthl",
-				"title": "The name that travelled the world",
-				"atmosphereUid": "4d0394f0-5399-4b93-9a0a-a1e69aa2f10d"
-			}
-		],
 		"start": {
 			"time": 720,
-			"currentSpace": 0,
-			"spaces": [
-				{
-					"space": 0,
-					"templateUid": "jachymov-opening"
-				}
+			"currentSpaceUid": "jachymov-opening",
+			"initialSpaceUids": [
+				"jachymov-opening"
 			]
 		},
 		"items": {
@@ -1576,7 +1199,7 @@
 						"action": "space",
 						"space": {
 							"type": "inventory",
-							"templateUid": "y6343qj3uogoyw7kv2ll45j8"
+							"spaceUid": "y6343qj3uogoyw7kv2ll45j8"
 						},
 						"effect": "keep"
 					}
@@ -1607,7 +1230,7 @@
 												"type": "space",
 												"space": {
 													"type": "inventory",
-													"templateUid": "y6343qj3uogoyw7kv2ll45j8"
+													"spaceUid": "y6343qj3uogoyw7kv2ll45j8"
 												},
 												"rules": []
 											}
@@ -1847,7 +1470,7 @@
 						"action": "space",
 						"space": {
 							"type": "inventory",
-							"templateUid": "ng1z600etliyugp5d98dfioq"
+							"spaceUid": "ng1z600etliyugp5d98dfioq"
 						},
 						"effect": "keep"
 					}
@@ -1878,7 +1501,7 @@
 												"type": "space",
 												"space": {
 													"type": "inventory",
-													"templateUid": "ng1z600etliyugp5d98dfioq"
+													"spaceUid": "ng1z600etliyugp5d98dfioq"
 												},
 												"rules": []
 											}
@@ -1907,7 +1530,10 @@
 				"merge": [
 					{
 						"action": "space",
-						"space": 0,
+						"space": {
+							"type": "space",
+							"spaceUid": "jachymov-opening"
+						},
 						"effect": "keep"
 					}
 				],
@@ -1935,7 +1561,10 @@
 										"outcome": [
 											{
 												"type": "space",
-												"space": 0,
+												"space": {
+													"type": "space",
+													"spaceUid": "jachymov-opening"
+												},
 												"rules": []
 											}
 										]
@@ -4557,12 +4186,12 @@
 													"max": 1
 												},
 												"placement": "drop",
-												"space": 0,
 												"rules": [],
 												"position": {
 													"x": 3,
 													"y": 1
-												}
+												},
+												"spaceUid": "jachymov-opening"
 											}
 										]
 									}
@@ -4696,12 +4325,12 @@
 													"max": 1
 												},
 												"placement": "drop",
-												"space": 0,
 												"rules": [],
 												"position": {
 													"x": 3,
 													"y": 2
-												}
+												},
+												"spaceUid": "jachymov-opening"
 											},
 											{
 												"type": "item",
@@ -4711,12 +4340,12 @@
 													"max": 1
 												},
 												"placement": "drop",
-												"space": 0,
 												"rules": [],
 												"position": {
 													"x": 4,
 													"y": 2
-												}
+												},
+												"spaceUid": "jachymov-opening"
 											}
 										]
 									}
@@ -5071,12 +4700,12 @@
 													"max": 1
 												},
 												"placement": "drop",
-												"space": 0,
 												"rules": [],
 												"position": {
 													"x": 4,
 													"y": 1
-												}
+												},
+												"spaceUid": "jachymov-opening"
 											},
 											{
 												"type": "item",
@@ -5086,12 +4715,12 @@
 													"max": 1
 												},
 												"placement": "drop",
-												"space": 0,
 												"rules": [],
 												"position": {
 													"x": 5,
 													"y": 0
-												}
+												},
+												"spaceUid": "jachymov-opening"
 											},
 											{
 												"type": "item",
@@ -5101,12 +4730,12 @@
 													"max": 1
 												},
 												"placement": "drop",
-												"space": 0,
 												"rules": [],
 												"position": {
 													"x": 4,
 													"y": 0
-												}
+												},
+												"spaceUid": "jachymov-opening"
 											}
 										]
 									}
@@ -5175,10 +4804,10 @@
 										"type": "guaranteed",
 										"outcome": [
 											{
-												"type": "template",
-												"templateUid": "kzn0o06qrz6x45zgldgxxthl",
-												"space": 0,
-												"rules": []
+												"type": "space-reset",
+												"rules": [],
+												"spaceUid": "kzn0o06qrz6x45zgldgxxthl",
+												"targetSpaceUid": "jachymov-opening"
 											}
 										]
 									}
@@ -5952,6 +5581,380 @@
 				"uid": "3e22a466-d6c0-4c1d-a956-7db8a94331b0",
 				"title": "Meadow Patch",
 				"artworkUid": "pu5fk33onxtuwznfz0659tmt"
+			}
+		],
+		"spaces": [
+			{
+				"width": 4,
+				"height": 3,
+				"board": [
+					{
+						"x": 1,
+						"y": 1,
+						"itemUid": "e16c9tz8ts5v9ccz5gwwzx77"
+					},
+					{
+						"x": 2,
+						"y": 1,
+						"itemUid": "x6imb22ns8s9hz6w0j15ffjp"
+					},
+					{
+						"x": 0,
+						"y": 1,
+						"itemUid": "emr4t30fqrib8lmjcwuuuind"
+					},
+					{
+						"x": 3,
+						"y": 1,
+						"itemUid": "zbbqibkd1lwabrdebjlfl194"
+					}
+				],
+				"uid": "campfire-demo",
+				"title": "home-01",
+				"atmosphereUid": "4d0394f0-5399-4b93-9a0a-a1e69aa2f10d"
+			},
+			{
+				"width": 4,
+				"height": 3,
+				"board": [
+					{
+						"x": 1,
+						"y": 0,
+						"itemUid": "line"
+					},
+					{
+						"x": 0,
+						"y": 1,
+						"itemUid": "medicine-jar"
+					},
+					{
+						"x": 0,
+						"y": 2,
+						"itemUid": "cotton-fabric"
+					},
+					{
+						"x": 1,
+						"y": 1,
+						"itemUid": "medicine-jar"
+					},
+					{
+						"x": 1,
+						"y": 2,
+						"itemUid": "cotton-fabric"
+					},
+					{
+						"x": 2,
+						"y": 1,
+						"itemUid": "medicine-jar"
+					},
+					{
+						"x": 2,
+						"y": 2,
+						"itemUid": "cotton-fabric"
+					}
+				],
+				"uid": "healing-demo",
+				"title": "line",
+				"atmosphereUid": "4d0394f0-5399-4b93-9a0a-a1e69aa2f10d"
+			},
+			{
+				"width": 4,
+				"height": 3,
+				"board": [
+					{
+						"x": 1,
+						"y": 1,
+						"itemUid": "zoc0wtgn18a9cvfeky41caz0"
+					},
+					{
+						"x": 2,
+						"y": 1,
+						"itemUid": "qbv2klas87hu7auweh5evbf9"
+					},
+					{
+						"x": 0,
+						"y": 1,
+						"itemUid": "ldepd31bi8694p7z05oawntb"
+					},
+					{
+						"x": 1,
+						"y": 0,
+						"itemUid": "itpbnm1c824tgpx452j5stoo"
+					}
+				],
+				"uid": "9b3713a1-26ae-4c35-87dd-ba2d3e5e85f3",
+				"title": "home-02",
+				"atmosphereUid": "4d0394f0-5399-4b93-9a0a-a1e69aa2f10d"
+			},
+			{
+				"width": 8,
+				"height": 6,
+				"board": [
+					{
+						"x": 7,
+						"y": 0,
+						"itemUid": "g3gsuf9jvzrnqjclhydy4buv"
+					},
+					{
+						"x": 7,
+						"y": 5,
+						"itemUid": "j0f291au5ov99xaaxuytng9s"
+					},
+					{
+						"x": 1,
+						"y": 1,
+						"itemUid": "fwb895oqulkvjbycykgfyfmi"
+					},
+					{
+						"x": 3,
+						"y": 1,
+						"itemUid": "u5ahvw3eiii0svsotol76vlm"
+					},
+					{
+						"x": 0,
+						"y": 2,
+						"itemUid": "h2w7v58h7se2hpylq9k8jfm3"
+					},
+					{
+						"x": 1,
+						"y": 2,
+						"itemUid": "h2w7v58h7se2hpylq9k8jfm3"
+					},
+					{
+						"x": 4,
+						"y": 3,
+						"itemUid": "a5odx602tb027ezjaed6fgww"
+					},
+					{
+						"x": 5,
+						"y": 3,
+						"itemUid": "ke9qh1rhgt7s87vu5t6d6w7h"
+					},
+					{
+						"x": 5,
+						"y": 1,
+						"itemUid": "toe7sz9rc0eetf2gn2x196zc"
+					}
+				],
+				"uid": "gameplay-playground",
+				"title": "Ghost Inn Workshop",
+				"atmosphereUid": "4d0394f0-5399-4b93-9a0a-a1e69aa2f10d"
+			},
+			{
+				"width": 8,
+				"height": 6,
+				"board": [
+					{
+						"x": 0,
+						"y": 0,
+						"itemUid": "jgnr3oehp7p82cgl1c6xu6s0"
+					},
+					{
+						"x": 2,
+						"y": 1,
+						"itemUid": "m1giwc789m5v627nmzvkpbiu"
+					},
+					{
+						"x": 5,
+						"y": 2,
+						"itemUid": "ft14zypl6q6f7j8knx9hdwel"
+					},
+					{
+						"x": 2,
+						"y": 4,
+						"itemUid": "prcez577by3m5hi6u4v7pe4m"
+					}
+				],
+				"uid": "y6343qj3uogoyw7kv2ll45j8",
+				"title": "Ghost Inn Woodland",
+				"atmosphereUid": "4d0394f0-5399-4b93-9a0a-a1e69aa2f10d"
+			},
+			{
+				"width": 8,
+				"height": 6,
+				"board": [
+					{
+						"x": 0,
+						"y": 0,
+						"itemUid": "jgnr3oehp7p82cgl1c6xu6s0"
+					},
+					{
+						"x": 2,
+						"y": 2,
+						"itemUid": "q9p2cb9pczxujhrm7vmjan4o"
+					},
+					{
+						"x": 5,
+						"y": 2,
+						"itemUid": "q9p2cb9pczxujhrm7vmjan4o"
+					},
+					{
+						"x": 2,
+						"y": 4,
+						"itemUid": "qnq9ozf02kcos7yx12kuue6z"
+					},
+					{
+						"x": 6,
+						"y": 4,
+						"itemUid": "x6eunzy161cvuvpfgzlyigku"
+					}
+				],
+				"uid": "ng1z600etliyugp5d98dfioq",
+				"title": "Ghost Inn Guestrooms",
+				"atmosphereUid": "4d0394f0-5399-4b93-9a0a-a1e69aa2f10d"
+			},
+			{
+				"width": 6,
+				"height": 4,
+				"board": [
+					{
+						"x": 0,
+						"y": 2,
+						"itemUid": "evspala2zraae3pkvcxyxg49"
+					},
+					{
+						"x": 1,
+						"y": 3,
+						"itemUid": "kjtc423gk7luxgj3vj19n25j"
+					},
+					{
+						"x": 1,
+						"y": 1,
+						"itemUid": "rhgop3z9we0xkflhclq9jmig"
+					},
+					{
+						"x": 2,
+						"y": 1,
+						"itemUid": "bicib6p7s0zeovwyp5ogmqtb"
+					},
+					{
+						"x": 4,
+						"y": 1,
+						"itemUid": "hcv9m0kr675npgyrtoi71yl0"
+					},
+					{
+						"x": 0,
+						"y": 0,
+						"itemUid": "g88enaubut44rnb5tjg0pikw"
+					},
+					{
+						"x": 2,
+						"y": 0,
+						"itemUid": "kt68v6q4t3a8ovu0esges43f"
+					},
+					{
+						"x": 5,
+						"y": 2,
+						"itemUid": "g88enaubut44rnb5tjg0pikw"
+					},
+					{
+						"x": 0,
+						"y": 3,
+						"itemUid": "fumg6x0z163qut7oi67n8f0n"
+					},
+					{
+						"x": 3,
+						"y": 3,
+						"itemUid": "kt68v6q4t3a8ovu0esges43f"
+					},
+					{
+						"x": 5,
+						"y": 3,
+						"itemUid": "fumg6x0z163qut7oi67n8f0n"
+					},
+					{
+						"x": 2,
+						"y": 3,
+						"itemUid": "fumg6x0z163qut7oi67n8f0n"
+					}
+				],
+				"uid": "jachymov-opening",
+				"title": "gameplay",
+				"atmosphereUid": "4d0394f0-5399-4b93-9a0a-a1e69aa2f10d"
+			},
+			{
+				"width": 6,
+				"height": 4,
+				"board": [
+					{
+						"x": 0,
+						"y": 2,
+						"itemUid": "evspala2zraae3pkvcxyxg49"
+					},
+					{
+						"x": 1,
+						"y": 3,
+						"itemUid": "kjtc423gk7luxgj3vj19n25j"
+					},
+					{
+						"x": 1,
+						"y": 1,
+						"itemUid": "pau2i4qsecpourc1e1n01j6k"
+					},
+					{
+						"x": 3,
+						"y": 1,
+						"itemUid": "ycl5tl7hroo0nqmyy5owevsz"
+					},
+					{
+						"x": 4,
+						"y": 1,
+						"itemUid": "mdknfes2en5a2ajatbfs8atz"
+					},
+					{
+						"x": 5,
+						"y": 0,
+						"itemUid": "p33k2uyh7x18nnc9z876ofys"
+					},
+					{
+						"x": 3,
+						"y": 2,
+						"itemUid": "tqpznayz7wxhikc5ktn3woj8"
+					},
+					{
+						"x": 4,
+						"y": 2,
+						"itemUid": "lteeqsxh4ner37d6wu10hj1g"
+					},
+					{
+						"x": 0,
+						"y": 0,
+						"itemUid": "g88enaubut44rnb5tjg0pikw"
+					},
+					{
+						"x": 2,
+						"y": 0,
+						"itemUid": "kt68v6q4t3a8ovu0esges43f"
+					},
+					{
+						"x": 5,
+						"y": 2,
+						"itemUid": "g88enaubut44rnb5tjg0pikw"
+					},
+					{
+						"x": 0,
+						"y": 3,
+						"itemUid": "fumg6x0z163qut7oi67n8f0n"
+					},
+					{
+						"x": 3,
+						"y": 3,
+						"itemUid": "kt68v6q4t3a8ovu0esges43f"
+					},
+					{
+						"x": 5,
+						"y": 3,
+						"itemUid": "fumg6x0z163qut7oi67n8f0n"
+					},
+					{
+						"x": 2,
+						"y": 3,
+						"itemUid": "fumg6x0z163qut7oi67n8f0n"
+					}
+				],
+				"uid": "kzn0o06qrz6x45zgldgxxthl",
+				"title": "The name that travelled the world",
+				"atmosphereUid": "4d0394f0-5399-4b93-9a0a-a1e69aa2f10d"
 			}
 		]
 	},
@@ -6924,7 +6927,7 @@
 	],
 	"notes": {
 		"memory--o221ba08tb-49": {
-			"content": "# Jáchymov — záměr prototypu\n\nHlavní landing Board a počáteční scéna browser Studia v jediném projektu Serakki Web. Původní Ghost Inn a ostatní ukázky zůstávají jako samostatné Templates. Jeden Board: nález stříbra → Štěpán Šlik založí Joachimsthal → město otevře doly → stavba mincovny → tolar → loď a obchod → dolar. Pouze současné merge, Lines, Rules, Lifetime a Templates, bez změny enginu.\n\nDřevo, kámen a ruda jsou obnovitelné, volné zásoby mají limity 3 / 2 / 2. Šlik přichází jednou. Získání dolaru atomicky přepne Space 0 na koncový Template: modernější Jáchymov, původní tolar, bankovka a připomínky celé cesty. Staré identity, materiál a práce se zahodí; další výroba je vypnutá.",
+			"content": "# Jáchymov — záměr prototypu\n\nHlavní landing Board a počáteční scéna browser Studia v jediném projektu Serakki Web. Původní Ghost Inn a ostatní ukázky zůstávají jako samostatné Spaces. Jeden Board: nález stříbra → Štěpán Šlik založí Joachimsthal → město otevře doly → stavba mincovny → tolar → loď a obchod → dolar. Pouze současné merge, Lines, Rules, Lifetime a Spaces, bez změny enginu.\n\nDřevo, kámen a ruda jsou obnovitelné, volné zásoby mají limity 3 / 2 / 2. Šlik přichází jednou. Získání dolaru atomicky přestaví současnou instanci Jáchymova podle koncové definice Space: modernější Jáchymov, původní tolar, bankovka a připomínky celé cesty. Staré identity, materiál a práce se zahodí; další výroba je vypnutá.",
 			"itemUids": [],
 			"resourceUids": [],
 			"createdAtMs": 1793052145167,

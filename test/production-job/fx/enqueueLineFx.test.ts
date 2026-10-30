@@ -1,3 +1,4 @@
+import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Effect, Result } from "effect";
 import { describe, expect, it } from "vitest";
 
@@ -156,7 +157,9 @@ describe("enqueueLineFx", () => {
 		);
 		expect(result.transition.events).toContainEqual({
 			type: "job:queued",
-			space: 0,
+			space: readSpaceInstanceIdFn({
+				spaceUid: "home",
+			}),
 			requestId: result.request.id,
 			itemUid: "forge",
 			ownerItemId: props.ownerItemId,
@@ -182,7 +185,9 @@ describe("enqueueLineFx", () => {
 						itemUid: "forge",
 						location: {
 							scope: "board",
-							space: 0,
+							space: readSpaceInstanceIdFn({
+								spaceUid: "initial",
+							}),
 							position: {
 								x,
 								y: 0,
@@ -231,7 +236,9 @@ describe("enqueueLineFx", () => {
 					itemUid: "forge",
 					location: {
 						scope: "board",
-						space: 0,
+						space: readSpaceInstanceIdFn({
+							spaceUid: "initial",
+						}),
 						position: {
 							x: 0,
 							y: 0,
@@ -245,7 +252,9 @@ describe("enqueueLineFx", () => {
 						itemUid: "water",
 						location: {
 							scope: "board",
-							space: 0,
+							space: readSpaceInstanceIdFn({
+								spaceUid: "initial",
+							}),
 							position: {
 								x: index + 1,
 								y: 0,
@@ -257,7 +266,9 @@ describe("enqueueLineFx", () => {
 					itemUid: "tool",
 					location: {
 						scope: "board",
-						space: 0,
+						space: readSpaceInstanceIdFn({
+							spaceUid: "initial",
+						}),
 						position: {
 							x: 1,
 							y: 1,
@@ -355,7 +366,9 @@ describe("enqueueLineFx", () => {
 					itemUid: "forge",
 					location: {
 						scope: "board",
-						space: 0,
+						space: readSpaceInstanceIdFn({
+							spaceUid: "initial",
+						}),
 						position: {
 							x: 0,
 							y: 0,
@@ -416,7 +429,9 @@ describe("enqueueLineFx", () => {
 					itemUid: "forge",
 					location: {
 						scope: "board",
-						space: 0,
+						space: readSpaceInstanceIdFn({
+							spaceUid: "initial",
+						}),
 						position: {
 							x: 0,
 							y: 0,

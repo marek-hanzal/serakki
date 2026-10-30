@@ -1,3 +1,4 @@
+import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Effect } from "effect";
 import { expect, it } from "vitest";
 import { useGameFx } from "~test/support/useGameFx";
@@ -13,11 +14,14 @@ import { fixtureFn } from "./itemOutcomeSpace.test/fixture";
 
 it("remote output drops around a present return portal while navigation and rules retain their own origins", () => {
 	const { config, state } = fixtureFn();
-	config.templates![0]!.width = 9;
+	config.spaces![0]!.width = 9;
 	config.items.upgrade!.merge = [
 		{
 			action: "space",
-			space: 0,
+			space: {
+				type: "space",
+				spaceUid: "home",
+			},
 			effect: "keep",
 		},
 	];
@@ -25,10 +29,13 @@ it("remote output drops around a present return portal while navigation and rule
 	const output = config.items.warehouse!.lines[0]!.outcome![0]!.roll[0]!.outcome;
 	output.unshift({
 		type: "space",
-		space: 9,
+		space: {
+			type: "space",
+			spaceUid: "room-9",
+		},
 		rules: [],
 	});
-	const remote = output.find((outcome) => outcome.type === "item" && outcome.space === 7);
+	const remote = output.find((outcome) => outcome.type === "item" && outcome.spaceUid === "room");
 	if (remote?.type !== "item") throw new Error("Expected remote Item outcome");
 	remote.rules = [
 		{
@@ -64,13 +71,19 @@ it("remote output drops around a present return portal while navigation and rule
 		),
 	);
 	expect(runtime.jobs).toEqual([]);
-	expect(runtime.currentSpace).toBe(9);
+	expect(runtime.currentSpace).toBe(
+		readSpaceInstanceIdFn({
+			spaceUid: "room-9",
+		}),
+	);
 	expect(
 		runtime.items.filter(({ item }) => item.uid === "token").map(({ location }) => location),
 	).toEqual([
 		{
 			scope: "board",
-			space: 7,
+			space: readSpaceInstanceIdFn({
+				spaceUid: "room",
+			}),
 			position: {
 				x: 1,
 				y: 0,
@@ -78,7 +91,9 @@ it("remote output drops around a present return portal while navigation and rule
 		},
 		{
 			scope: "board",
-			space: 7,
+			space: readSpaceInstanceIdFn({
+				spaceUid: "room",
+			}),
 			position: {
 				x: 2,
 				y: 0,
@@ -89,6 +104,13 @@ it("remote output drops around a present return portal while navigation and rule
 
 it("keeps the whole multi-space completion pending, persists it, and retries on the target Board", () => {
 	const { config, state } = fixtureFn();
+	config.spaces[0]!.width = 4;
+	config.spaces[0]!.mask = [
+		{
+			x: 3,
+			y: 0,
+		},
+	];
 	const positioned = config.items.warehouse!.lines[0]!.outcome![0]!.roll[0]!.outcome[1]!;
 	if (positioned.type !== "item") throw new Error("Expected Item outcome");
 	positioned.position = {
@@ -147,14 +169,20 @@ it("keeps the whole multi-space completion pending, persists it, and retries on 
 	if (result.completed.type !== "completed") throw new Error("Expected completed Job");
 	const runtime = result.completed.runtime;
 	expect(runtime.jobs).toEqual([]);
-	expect(runtime.currentSpace).toBe(0);
+	expect(runtime.currentSpace).toBe(
+		readSpaceInstanceIdFn({
+			spaceUid: "home",
+		}),
+	);
 	expect(runtime.previousSpace).toBeUndefined();
 	expect(
 		runtime.items.filter(({ item }) => item.uid === "token").map(({ location }) => location),
 	).toEqual([
 		{
 			scope: "board",
-			space: 7,
+			space: readSpaceInstanceIdFn({
+				spaceUid: "room",
+			}),
 			position: {
 				x: 1,
 				y: 0,
@@ -162,7 +190,9 @@ it("keeps the whole multi-space completion pending, persists it, and retries on 
 		},
 		{
 			scope: "board",
-			space: 7,
+			space: readSpaceInstanceIdFn({
+				spaceUid: "room",
+			}),
 			position: {
 				x: 2,
 				y: 0,
@@ -174,7 +204,9 @@ it("keeps the whole multi-space completion pending, persists it, and retries on 
 			?.location,
 	).toEqual({
 		scope: "board",
-		space: 0,
+		space: readSpaceInstanceIdFn({
+			spaceUid: "home",
+		}),
 		position: {
 			x: 1,
 			y: 0,
@@ -209,7 +241,10 @@ it("places random output on the addressed Board after navigation while rules kee
 	];
 	output.unshift({
 		type: "space",
-		space: 9,
+		space: {
+			type: "space",
+			spaceUid: "room-9",
+		},
 		rules: [],
 	});
 	const runtime = Effect.runSync(
@@ -228,14 +263,20 @@ it("places random output on the addressed Board after navigation while rules kee
 			}),
 		),
 	);
-	expect(runtime.currentSpace).toBe(9);
+	expect(runtime.currentSpace).toBe(
+		readSpaceInstanceIdFn({
+			spaceUid: "room-9",
+		}),
+	);
 	expect(runtime.jobs).toEqual([]);
 	const tokens = runtime.items.filter(({ item }) => item.uid === "token");
 	expect(tokens).toHaveLength(2);
 	for (const { location } of tokens) {
 		expect(location).toMatchObject({
 			scope: "board",
-			space: 7,
+			space: readSpaceInstanceIdFn({
+				spaceUid: "room",
+			}),
 		});
 		if (location.scope !== "board") throw new Error("Expected Board output");
 		expect(location.position.x).toBeGreaterThanOrEqual(0);
@@ -283,7 +324,9 @@ it("keeps kill-switch terminal discard policy on a full remote Board", () => {
 	expect(runtime.items.filter(({ item }) => item.uid === "token")).toHaveLength(1);
 	expect(runtime.items.find(({ item }) => item.uid === "token")?.location).toEqual({
 		scope: "board",
-		space: 7,
+		space: readSpaceInstanceIdFn({
+			spaceUid: "room",
+		}),
 		position: {
 			x: 1,
 			y: 0,

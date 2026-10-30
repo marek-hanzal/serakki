@@ -37,7 +37,9 @@ export const readItemConnectionQueryFn = (
 			"merge-item-outcome",
 			"depletion-item-outcome",
 			"space-outcome",
-			"template-outcome",
+			"space-reset-outcome",
+			"space-reset-target",
+			"item-space",
 			"playlist-outcome",
 		])
 		.exhaustive(),

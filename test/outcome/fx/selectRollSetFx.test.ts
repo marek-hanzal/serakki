@@ -1,3 +1,4 @@
+import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { makeFixedRandomFx } from "~test/support/makeFixedRandomFx";
 import { Effect, Random } from "effect";
 import { describe, expect, it } from "vitest";
@@ -9,7 +10,9 @@ import { selectRollSetFx } from "~/outcome/fx/selectRollSetFx";
 
 const origin = {
 	scope: "board" as const,
-	space: 0,
+	space: readSpaceInstanceIdFn({
+		spaceUid: "home",
+	}),
 	position: {
 		x: 0,
 		y: 0,
@@ -42,10 +45,22 @@ const config = GameConfigSchema.parse({
 	},
 	start: {
 		time: 720,
-		currentSpace: 0,
-		spaces: [],
+		currentSpaceUid: "home",
+		initialSpaceUids: [
+			"home",
+		],
 	},
 	items: {},
+	spaces: [
+		{
+			uid: "home",
+			title: "home",
+			width: 1,
+			height: 1,
+			atmosphereUid: "atmosphere:default",
+			board: [],
+		},
+	],
 });
 
 const createSet = (itemId: string, weight = 1): RollSetSchema.Type => {

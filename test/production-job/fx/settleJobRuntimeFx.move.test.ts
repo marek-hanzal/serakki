@@ -1,3 +1,4 @@
+import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { Effect, Random } from "effect";
 import { expect, it } from "vitest";
@@ -40,10 +41,17 @@ it("destroys reservations and their nested rooms rather than rescuing them after
 	]);
 	expect(saved.items[0].location).toMatchObject({
 		scope: "board",
-		space: 7,
+		space: readSpaceInstanceIdFn({
+			spaceUid: "room-7",
+		}),
 	});
-	expect(saved.templateUidBySpace).toEqual({
-		0: "cleared",
+	expect(saved.spaceUidByInstance).toEqual({
+		[readSpaceInstanceIdFn({
+			spaceUid: "initial",
+		})]: "cleared",
+		[readSpaceInstanceIdFn({
+			spaceUid: "room-7",
+		})]: "room-7",
 	});
 	for (const id of [
 		prepared.toolId,
@@ -115,7 +123,9 @@ it("follows the surviving moved owner for reservations, but not for newly create
 	const returned = saved.items.find((item) => item.id === prepared.toolId)!;
 	expect(returned.location).toMatchObject({
 		scope: "board",
-		space: 7,
+		space: readSpaceInstanceIdFn({
+			spaceUid: "room-7",
+		}),
 	});
 	expect(returned.inventories).toEqual(
 		prepared.state.items.find((item) => item.id === prepared.toolId)!.inventories,
@@ -169,8 +179,13 @@ it("does not save a detached reservation or its contents after destructive Move 
 		expect(expected.items.map((item) => item.id)).toEqual([
 			prepared.walkerId,
 		]);
-		expect(expected.templateUidBySpace).toEqual({
-			0: "cleared",
+		expect(expected.spaceUidByInstance).toEqual({
+			[readSpaceInstanceIdFn({
+				spaceUid: "initial",
+			})]: "cleared",
+			[readSpaceInstanceIdFn({
+				spaceUid: "room-7",
+			})]: "room-7",
 		});
 	} finally {
 		await Effect.runPromise(session.disposeWithoutSaveFx);

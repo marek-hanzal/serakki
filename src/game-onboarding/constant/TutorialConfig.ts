@@ -6,10 +6,8 @@ import type { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
 
 const TutorialPortal = {
-	campTemplateUid: "portal-camp-example",
-	woodlandTemplateUid: "portal-woodland-example",
-	campSpace: 0,
-	woodlandSpace: 1,
+	campSpaceUid: "portal-camp-example",
+	woodlandSpaceUid: "portal-woodland-example",
 } as const;
 
 const ItemUid = {
@@ -436,7 +434,10 @@ const items = {
 								outcome: [
 									{
 										type: "space",
-										space: TutorialPortal.woodlandSpace,
+										space: {
+											type: "space",
+											spaceUid: TutorialPortal.woodlandSpaceUid,
+										},
 										rules: [],
 									},
 								],
@@ -483,7 +484,10 @@ const items = {
 								outcome: [
 									{
 										type: "space",
-										space: TutorialPortal.campSpace,
+										space: {
+											type: "space",
+											spaceUid: TutorialPortal.campSpaceUid,
+										},
 										rules: [],
 									},
 								],
@@ -537,9 +541,10 @@ const config = {
 	],
 	cursors: {},
 	items,
-	templates: [
+	spaces: [
 		{
 			atmosphereUid: "atmosphere:default",
+			mask: [],
 			uid: "axe-example" as const,
 			title: "Axe and log",
 			width: 7,
@@ -559,6 +564,7 @@ const config = {
 		},
 		{
 			atmosphereUid: "atmosphere:default",
+			mask: [],
 			uid: "fire-example" as const,
 			title: "Spark and fire",
 			width: 7,
@@ -578,6 +584,7 @@ const config = {
 		},
 		{
 			atmosphereUid: "atmosphere:default",
+			mask: [],
 			uid: "puppy-example" as const,
 			title: "Puppy exploring",
 			width: 7,
@@ -592,6 +599,7 @@ const config = {
 		},
 		{
 			atmosphereUid: "atmosphere:default",
+			mask: [],
 			uid: "puppy-play-example" as const,
 			title: "Puppy and pillow",
 			width: 7,
@@ -611,6 +619,7 @@ const config = {
 		},
 		{
 			atmosphereUid: "atmosphere:default",
+			mask: [],
 			uid: "production-example" as const,
 			title: "Camp",
 			width: 13,
@@ -635,7 +644,8 @@ const config = {
 		},
 		{
 			atmosphereUid: "atmosphere:default",
-			uid: TutorialPortal.campTemplateUid,
+			mask: [],
+			uid: TutorialPortal.campSpaceUid,
 			title: "By the campfire",
 			width: 7,
 			height: 5,
@@ -654,7 +664,8 @@ const config = {
 		},
 		{
 			atmosphereUid: "atmosphere:default",
-			uid: TutorialPortal.woodlandTemplateUid,
+			mask: [],
+			uid: TutorialPortal.woodlandSpaceUid,
 			title: "Forest clearing",
 			width: 7,
 			height: 5,
@@ -674,12 +685,9 @@ const config = {
 	],
 	start: {
 		time: 720,
-		currentSpace: 0,
-		spaces: [
-			{
-				space: 0,
-				templateUid: "axe-example",
-			},
+		currentSpaceUid: "axe-example",
+		initialSpaceUids: [
+			"axe-example",
 		],
 	},
 } satisfies GameConfigSchema.Type;

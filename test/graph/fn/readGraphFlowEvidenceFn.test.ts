@@ -78,7 +78,7 @@ it("preserves selected branch provenance, disabled and zero-chance facts, and ex
 												{
 													type: "item",
 													itemUid: "result",
-													space: 7,
+													spaceUid: "room-7",
 													quantity: {
 														min: 1,
 														max: 2,
@@ -167,7 +167,7 @@ it("preserves selected branch provenance, disabled and zero-chance facts, and ex
 		"Output set 1 rule 1: enable when ALL (Plague [item:plague]; distance=far; quantity > 0)",
 	);
 	expect(text).toContain("Roll 1/1: chance; chance=0; outcome 1/1");
-	expect(text).toContain("Output: result [item:result] ×1–2; placement=drop; space=7");
+	expect(text).toContain("Output: result [item:result] ×1–2; placement=drop; space=room-7");
 	expect(text).toContain(
 		"Selected outcome rule 1: disable when ALL (Plague [item:plague]; distance=close; quantity = 4)",
 	);

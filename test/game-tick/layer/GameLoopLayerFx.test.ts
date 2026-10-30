@@ -1,3 +1,4 @@
+import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { TickLayerFx } from "~/game-tick/layer/TickLayerFx";
 import { setCheatEnabledFx } from "~/game-cheat/fx/setCheatEnabledFx";
@@ -27,7 +28,9 @@ describe("GameLoopLayerFx", () => {
 				itemUid: "forge",
 				location: {
 					scope: "board",
-					space: 0,
+					space: readSpaceInstanceIdFn({
+						spaceUid: "home",
+					}),
 					position: {
 						x: 0,
 						y: 0,
@@ -107,7 +110,9 @@ describe("GameLoopLayerFx", () => {
 
 				location: {
 					scope: "board",
-					space: 0,
+					space: readSpaceInstanceIdFn({
+						spaceUid: "home",
+					}),
 					position: {
 						x: 0,
 						y: 0,
@@ -158,7 +163,9 @@ describe("GameLoopLayerFx", () => {
 				itemUid: "forge",
 				location: {
 					scope: "board",
-					space: 0,
+					space: readSpaceInstanceIdFn({
+						spaceUid: "home",
+					}),
 					position: {
 						x: 0,
 						y: 0,

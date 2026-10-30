@@ -85,8 +85,10 @@ export const createTemporaryLifetimeTestConfig = () =>
 		},
 		start: {
 			time: 720,
-			currentSpace: 0,
-			spaces: [],
+			currentSpaceUid: "home",
+			initialSpaceUids: [
+				"home",
+			],
 		},
 		items: {
 			blocker: {
@@ -159,4 +161,14 @@ export const createTemporaryLifetimeTestConfig = () =>
 				],
 			},
 		},
+		spaces: [
+			{
+				uid: "home",
+				title: "home",
+				width: 4,
+				height: 1,
+				atmosphereUid: "atmosphere:default",
+				board: [],
+			},
+		],
 	});

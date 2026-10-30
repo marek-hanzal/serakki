@@ -1,6 +1,6 @@
+import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Effect, Random } from "effect";
-import { GameConfigFx } from "~/game-config/context/GameConfigFx";
-import { readBoardSizeFn } from "~/game-runtime/fn/readBoardSizeFn";
+import { readBoardGeometryFx } from "~/game-runtime/fx/readBoardGeometryFx";
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
 import type { BoardLocationSchema } from "~/item-location/schema/BoardLocationSchema";
 
@@ -22,13 +22,17 @@ export const resolveSpaceDropOriginFx = Effect.fn("resolveSpaceDropOriginFx")(fu
 		const rule = item.item.merge?.find((merge) => merge.action === "space");
 		if (rule?.action !== "space") continue;
 		const destination = rule.space;
-		if (destination === "previous") previous.push(item.location);
-		else if (
-			destination === fromSpace ||
-			(typeof destination === "object" &&
-				item.inventories?.[destination.templateUid] === fromSpace)
-		)
-			exact.push(item.location);
+		if (destination === "previous") {
+			previous.push(item.location);
+			continue;
+		}
+		const returnSpace =
+			destination.type === "space"
+				? readSpaceInstanceIdFn({
+						spaceUid: destination.spaceUid,
+					})
+				: item.inventories?.[destination.spaceUid];
+		if (returnSpace === fromSpace) exact.push(item.location);
 	}
 	const candidates = exact.length > 0 ? exact : previous;
 	if (candidates.length === 1) return candidates[0];
@@ -38,8 +42,7 @@ export const resolveSpaceDropOriginFx = Effect.fn("resolveSpaceDropOriginFx")(fu
 		});
 		return candidates[index];
 	}
-	const size = readBoardSizeFn({
-		config: yield* GameConfigFx,
+	const size = yield* readBoardGeometryFx({
 		runtime,
 		space,
 	});

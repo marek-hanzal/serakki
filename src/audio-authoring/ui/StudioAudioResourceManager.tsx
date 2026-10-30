@@ -65,12 +65,12 @@ export const StudioAudioResourceManager = ({
 	const project = useStudioProject();
 	const music = controller.type === "music";
 	const Icon = music ? Music2 : AudioLines;
-	const title = music ? "Music" : "SFX";
+	const title = music ? "Tracks" : "SFX";
 	const libraryEmptyDescription = music
-		? "Import audio files to create the project music library."
+		? "Import audio files to create the project track library."
 		: "Import audio files to create the project sound effects library.";
-	const emptyTitle = music ? "No music yet" : "No sound effects yet";
-	const noMatchTitle = music ? "No matching music" : "No matching sound effects";
+	const emptyTitle = music ? "No tracks yet" : "No sound effects yet";
+	const noMatchTitle = music ? "No matching tracks" : "No matching sound effects";
 	const dataUiPrefix = music ? "StudioMusic" : "StudioSfx";
 	const importCapability = Option.getOrUndefined(
 		RendererRuntime.runSync(Effect.serviceOption(StudioResourceFiles)),
@@ -104,7 +104,7 @@ export const StudioAudioResourceManager = ({
 							pending: true,
 							type: "music",
 						},
-						() => "Importing music…",
+						() => "Importing tracks…",
 					)
 					.with(
 						{
@@ -118,7 +118,7 @@ export const StudioAudioResourceManager = ({
 							pending: false,
 							type: "music",
 						},
-						() => "Import music",
+						() => "Import tracks",
 					)
 					.with(
 						{
@@ -148,7 +148,7 @@ export const StudioAudioResourceManager = ({
 						containerClassName="min-w-64 flex-1"
 						className="h-10 min-h-10 w-full rounded-lg border border-control-border bg-[var(--ak-studio-background)] px-3 text-sm text-foreground outline-none placeholder:text-muted"
 						data-ui={`${dataUiPrefix}Search`}
-						placeholder={`${music ? "Search music…" : "Search SFX…"} (${controller.totalResourceCount})`}
+						placeholder={`${music ? "Search tracks…" : "Search SFX…"} (${controller.totalResourceCount})`}
 						onValueChangeFn={controller.setQueryFn}
 					/>
 					<label className="flex h-10 shrink-0 items-center gap-2 rounded-lg border border-control-border bg-[var(--ak-studio-background)] px-3 text-sm text-muted">
@@ -179,7 +179,7 @@ export const StudioAudioResourceManager = ({
 									music ? (
 										<Markdown>
 											{
-												"Build the music library for your game. Import songs, find them quickly, and preview how they sound before using them in the game.\n\n- **Playlist** is the game's default background music. Songs added to it are shuffled and keep playing during gameplay.\n- Songs outside the playlist stay in the project library and do not play automatically.\n- **Unused** shows songs that are not assigned to the global playlist, a named playlist or an item detail.\n- Song names come from the imported filenames.\n- **Play** previews one song at a time.\n- **Volume** changes only the preview volume on this page.\n"
+												"Build the track library for your game. Import songs, find them quickly, and preview how they sound before using them in the game.\n\n- **Playlist** is the game's default background music. Songs added to it are shuffled and keep playing during gameplay.\n- Songs outside the playlist stay in the project library and do not play automatically.\n- **Unused** shows songs that are not assigned to the global playlist, a named playlist or an item detail.\n- Song names come from the imported filenames.\n- **Play** previews one song at a time.\n- **Volume** changes only the preview volume on this page.\n"
 											}
 										</Markdown>
 									) : (

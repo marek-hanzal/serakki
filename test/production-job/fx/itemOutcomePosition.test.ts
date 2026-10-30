@@ -1,3 +1,4 @@
+import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Effect } from "effect";
 import { expect, it } from "vitest";
 import { useGameFx } from "~test/support/useGameFx";
@@ -8,21 +9,28 @@ import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
 import { fixtureFn } from "./itemOutcomeSpace.test/fixture";
 
 it.each([
-	0,
-	7,
+	"home",
+	"room",
 ])(
 	"uses an occupied authored origin in Space %s while rules retain the physical source",
-	(space) => {
+	(spaceUid) => {
+		const space = readSpaceInstanceIdFn({
+			spaceUid,
+		});
 		const { config, state } = fixtureFn();
 		config.meta.board = {
 			width: 9,
 			height: 5,
 		};
-		Object.assign(config.templates![0]!, config.meta.board);
+		for (const space of config.spaces) Object.assign(space, config.meta.board);
+		Object.assign(config.spaces![0]!, config.meta.board);
 		config.items.warehouse!.merge = [
 			{
 				action: "space",
-				space: 0,
+				space: {
+					type: "space",
+					spaceUid: "home",
+				},
 				effect: "keep",
 			},
 		];
@@ -48,7 +56,7 @@ it.each([
 		output.shift();
 		const positioned = output[0]!;
 		if (positioned.type !== "item") throw new Error("Expected Item outcome");
-		positioned.space = space;
+		positioned.spaceUid = spaceUid;
 		positioned.position = {
 			x: 8,
 			y: 4,
@@ -72,7 +80,10 @@ it.each([
 		];
 		output.unshift({
 			type: "space",
-			space: 9,
+			space: {
+				type: "space",
+				spaceUid: "room-9",
+			},
 			rules: [],
 		});
 		const runtime = Effect.runSync(
@@ -91,7 +102,11 @@ it.each([
 				}),
 			),
 		);
-		expect(runtime.currentSpace).toBe(9);
+		expect(runtime.currentSpace).toBe(
+			readSpaceInstanceIdFn({
+				spaceUid: "room-9",
+			}),
+		);
 		expect(runtime.jobs).toEqual([]);
 		expect(runtime.items.find(({ id }) => id === "blocker:2")?.location).toEqual({
 			scope: "board",
@@ -126,20 +141,19 @@ it.each([
 	},
 );
 
-it("uses ordinary placement when an earlier Template outcome shrinks the target past the authored origin", () => {
+it("uses ordinary placement when an earlier Space outcome shrinks the target past the authored origin", () => {
 	const { config, state } = fixtureFn();
-	const room = config.templates![0]!;
+	const room = config.spaces![0]!;
 	room.width = 9;
 	room.height = 5;
-	config.start.spaces = [
-		{
-			space: 7,
-			templateUid: room.uid,
-		},
+	config.start.initialSpaceUids = [
+		"home",
+		"room",
 	];
-	config.templates!.push({
+	config.spaces!.push({
 		atmosphereUid: "atmosphere:default",
 		uid: "small",
+		mask: [],
 		title: "Small",
 		width: 3,
 		height: 1,
@@ -159,9 +173,9 @@ it("uses ordinary placement when an earlier Template outcome shrinks the target 
 		max: 1,
 	};
 	output.unshift({
-		type: "template",
-		templateUid: "small",
-		space: 7,
+		type: "space-reset",
+		spaceUid: "small",
+		targetSpaceUid: "room",
 		rules: [],
 	});
 	const runtime = Effect.runSync(
@@ -181,12 +195,20 @@ it("uses ordinary placement when an earlier Template outcome shrinks the target 
 		),
 	);
 	expect(runtime.jobs).toEqual([]);
-	expect(runtime.templateUidBySpace[7]).toBe("small");
+	expect(
+		runtime.spaceUidByInstance[
+			readSpaceInstanceIdFn({
+				spaceUid: "room",
+			})
+		],
+	).toBe("small");
 	expect(runtime.items.filter(({ item }) => item.uid === "token")).toMatchObject([
 		{
 			location: {
 				scope: "board",
-				space: 7,
+				space: readSpaceInstanceIdFn({
+					spaceUid: "room",
+				}),
 				position: {
 					x: 2,
 					y: 0,

@@ -6,10 +6,10 @@ export const readGraphDiscoveryNodeFn = (node: GraphNode): GraphDiscoveryNode =>
 	id: node.id,
 	kind: node.kind,
 	title: node.title,
-	...(node.templateUid === undefined
+	...(node.spaceUid === undefined
 		? {}
 		: {
-				templateUid: node.templateUid,
+				spaceUid: node.spaceUid,
 			}),
 	...(node.lifetimeSeconds === undefined
 		? {}

@@ -241,7 +241,10 @@ describe("validateInputUnitsFn", () => {
 									outcome: [
 										{
 											type: "space",
-											space: 1,
+											space: {
+												type: "space",
+												spaceUid: "remote",
+											},
 											rules: [],
 										},
 									],
@@ -286,7 +289,10 @@ describe("validateInputUnitsFn", () => {
 									outcome: [
 										{
 											type: "space",
-											space: 1,
+											space: {
+												type: "space",
+												spaceUid: "remote",
+											},
 											rules: [],
 										},
 									],

@@ -1,3 +1,4 @@
+import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Effect } from "effect";
 import { expect, it } from "vitest";
 import { createJobTestConfig, prepareJobLineFx } from "~test/production-job/support/jobTestConfig";
@@ -10,10 +11,12 @@ import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 
 it("commits a production template reset without resurrecting captured reserved material", () => {
 	const config = createJobTestConfig();
-	config.templates = [
+	config.spaces = [
+		...config.spaces,
 		{
 			atmosphereUid: "atmosphere:default",
 			uid: "empty",
+			mask: [],
 			title: "Empty",
 			width: 2,
 			height: 2,
@@ -29,8 +32,8 @@ it("commits a production template reset without resurrecting captured reserved m
 					type: "guaranteed",
 					outcome: [
 						{
-							type: "template",
-							templateUid: "empty",
+							type: "space-reset",
+							spaceUid: "empty",
 							rules: [],
 						},
 					],
@@ -55,8 +58,10 @@ it("commits a production template reset without resurrecting captured reserved m
 			expect(runtime.items).toEqual([]);
 			expect(runtime.jobs).toEqual([]);
 			expect(runtime.jobQueue).toEqual([]);
-			expect(runtime.templateUidBySpace).toEqual({
-				0: "empty",
+			expect(runtime.spaceUidByInstance).toEqual({
+				[readSpaceInstanceIdFn({
+					spaceUid: "home",
+				})]: "empty",
 			});
 		}).pipe(
 			useGameFx({
@@ -66,12 +71,14 @@ it("commits a production template reset without resurrecting captured reserved m
 	);
 });
 
-it("does not publish a line spawn erased by the owner's depletion Template", () => {
+it("does not publish a line spawn erased by the owner's depletion Space", () => {
 	const config = createJobTestConfig();
-	config.templates = [
+	config.spaces = [
+		...config.spaces,
 		{
 			atmosphereUid: "atmosphere:default",
 			uid: "empty",
+			mask: [],
 			title: "Empty",
 			width: 5,
 			height: 2,
@@ -123,8 +130,8 @@ it("does not publish a line spawn erased by the owner's depletion Template", () 
 						type: "guaranteed",
 						outcome: [
 							{
-								type: "template",
-								templateUid: "empty",
+								type: "space-reset",
+								spaceUid: "empty",
 								rules: [],
 							},
 						],

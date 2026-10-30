@@ -1,3 +1,4 @@
+import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import type { CommittedTransitionSchema } from "~/game-runtime/schema/CommittedTransitionSchema";
 import { readTestRendererApiFn } from "~test/support/readTestRendererApiFn";
 import { GameIncidentSnapshotSchema } from "~/game-incident/schema/GameIncidentSnapshotSchema";
@@ -81,7 +82,9 @@ describe("Game fatal-state diagnostics", () => {
 			events: [
 				{
 					type: "job:started",
-					space: 0,
+					space: readSpaceInstanceIdFn({
+						spaceUid: "home",
+					}),
 					itemUid: ownerDefinition.uid,
 					jobId: "job:last",
 					ownerItemId,
@@ -95,15 +98,23 @@ describe("Game fatal-state diagnostics", () => {
 					speedUpGameplay: false,
 				},
 				time: 720,
-				currentSpace: 0,
-				templateUidBySpace: {},
+				currentSpace: readSpaceInstanceIdFn({
+					spaceUid: "home",
+				}),
+				spaceUidByInstance: {
+					[readSpaceInstanceIdFn({
+						spaceUid: "home",
+					})]: "home",
+				},
 				items: [
 					{
 						id: ownerItemId,
 						item: ownerDefinition,
 						location: {
 							scope: "board",
-							space: 0,
+							space: readSpaceInstanceIdFn({
+								spaceUid: "home",
+							}),
 							position: {
 								x: 4,
 								y: 2,

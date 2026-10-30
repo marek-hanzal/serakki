@@ -1,6 +1,4 @@
 {
-	"template": "press-garden-hedge-lunch",
-	"space": 0,
 	"durationMs": 12500,
 	"camera": [
 		{
@@ -78,5 +76,6 @@
 			"atMs": 1200,
 			"down": false
 		}
-	]
+	],
+	"spaceUid": "press-garden-hedge-lunch"
 }

@@ -112,8 +112,10 @@ export const createMergeTestConfig = ({
 		},
 		start: {
 			time: 720,
-			currentSpace: 0,
-			spaces: [],
+			currentSpaceUid: "home",
+			initialSpaceUids: [
+				"home",
+			],
 		},
 		items: {
 			source: simpleItem({
@@ -151,6 +153,56 @@ export const createMergeTestConfig = ({
 				id: "blocker",
 			}),
 		},
+		spaces: [
+			{
+				uid: "home",
+				title: "home",
+				width: board.width,
+				height: board.height,
+				atmosphereUid: "atmosphere:default",
+				board: [],
+			},
+			{
+				uid: "room-9",
+				title: "room-9",
+				width: board.width,
+				height: board.height,
+				atmosphereUid: "atmosphere:default",
+				board: [],
+			},
+			{
+				uid: "room-7",
+				title: "room-7",
+				width: board.width,
+				height: board.height,
+				atmosphereUid: "atmosphere:default",
+				board: [],
+			},
+			{
+				uid: "cleared",
+				title: "cleared",
+				width: board.width,
+				height: board.height,
+				atmosphereUid: "atmosphere:default",
+				board: [],
+			},
+			{
+				uid: "remote",
+				title: "remote",
+				width: board.width,
+				height: board.height,
+				atmosphereUid: "atmosphere:default",
+				board: [],
+			},
+			{
+				uid: "room-2",
+				title: "room-2",
+				width: board.width,
+				height: board.height,
+				atmosphereUid: "atmosphere:default",
+				board: [],
+			},
+		],
 	});
 
 export const guaranteedMergeOutput = ({

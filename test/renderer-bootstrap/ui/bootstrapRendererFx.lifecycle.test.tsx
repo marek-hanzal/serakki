@@ -51,6 +51,9 @@ vi.mock("~/game-language/fx/bootstrapGameLanguageFx", () => ({
 vi.mock("~/application-settings/fx/bootstrapCursorSizeFx", () => ({
 	bootstrapCursorSizeFx: () => Effect.void,
 }));
+vi.mock("~/application-settings/fx/bootstrapGraphicsSettingsFx", () => ({
+	bootstrapGraphicsSettingsFx: () => Effect.void,
+}));
 
 beforeEach(() => {
 	vi.resetModules();

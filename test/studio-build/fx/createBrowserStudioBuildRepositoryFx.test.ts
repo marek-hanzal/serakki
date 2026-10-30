@@ -115,7 +115,7 @@ describe("browser Studio Build preparation", () => {
 				...fixture.project.config,
 				start: {
 					...fixture.project.config.start,
-					currentSpace: 9,
+					currentSpaceUid: "room-9",
 				},
 			},
 			resources: fixture.project.resources.map((resource) =>

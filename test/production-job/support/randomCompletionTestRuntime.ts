@@ -1,3 +1,4 @@
+import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Effect } from "effect";
 
 import type { JobSchema } from "~/production-job/schema/JobSchema";
@@ -18,6 +19,11 @@ export const createRandomCompletionConfig = () => {
 
 	return GameConfigSchema.parse({
 		...base,
+		spaces: base.spaces.map((space) => ({
+			...space,
+			width: 3,
+			height: 2,
+		})),
 		meta: {
 			...base.meta,
 			board: {
@@ -110,7 +116,9 @@ export const prepareRandomCompletionRuntimeFx = Effect.fn("prepareRandomCompleti
 			itemUid: "forge",
 			location: {
 				scope: "board",
-				space: 0,
+				space: readSpaceInstanceIdFn({
+					spaceUid: "home",
+				}),
 				position: {
 					x: 0,
 					y: 0,
@@ -126,7 +134,9 @@ export const prepareRandomCompletionRuntimeFx = Effect.fn("prepareRandomCompleti
 					itemUid: "blocker",
 					location: {
 						scope: "board",
-						space: 0,
+						space: readSpaceInstanceIdFn({
+							spaceUid: "home",
+						}),
 						position: {
 							x,
 							y,

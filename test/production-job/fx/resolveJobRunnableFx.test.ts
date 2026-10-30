@@ -1,3 +1,4 @@
+import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { createTestMaterial } from "~test/artwork-material/support/createTestMaterial";
 import { Effect } from "effect";
 import { expect, it, vi } from "vitest";
@@ -58,7 +59,7 @@ const config = GameConfigSchema.parse({
 			height: 1,
 		},
 	},
-	templates: [
+	spaces: [
 		{
 			atmosphereUid: "atmosphere:default",
 			uid: "start",
@@ -70,12 +71,9 @@ const config = GameConfigSchema.parse({
 	],
 	start: {
 		time: 720,
-		currentSpace: 0,
-		spaces: [
-			{
-				space: 0,
-				templateUid: "start",
-			},
+		currentSpaceUid: "start",
+		initialSpaceUids: [
+			"start",
 		],
 	},
 	items: {
@@ -125,7 +123,9 @@ it("does not re-query visibility or captured-duration conditions for active-job 
 				itemUid: "owner",
 				location: {
 					scope: "board",
-					space: 0,
+					space: readSpaceInstanceIdFn({
+						spaceUid: "start",
+					}),
 					position: {
 						x: 0,
 						y: 0,

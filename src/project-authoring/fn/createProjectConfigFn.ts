@@ -41,6 +41,6 @@ export const createProjectConfigFn = (
 					}),
 		},
 		start: value.start,
-		templates: value.templates,
+		spaces: value.spaces,
 	};
 };

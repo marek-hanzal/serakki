@@ -1,13 +1,13 @@
+import { IdSchema } from "~/game-value/schema/IdSchema";
 import { z } from "zod";
 import { RuntimeCheckIssueEnumSchema } from "~/game-runtime/schema/RuntimeCheckIssueEnumSchema";
-import { NonNegativeIntegerSchema } from "~/game-value/schema/NonNegativeIntegerSchema";
 
 export const AtmosphereStateIssueSchema = z
 	.object({
 		type: RuntimeCheckIssueEnumSchema.extract([
 			"AtmosphereState",
 		]),
-		space: NonNegativeIntegerSchema,
+		space: IdSchema,
 	})
 	.strict()
 	.meta({

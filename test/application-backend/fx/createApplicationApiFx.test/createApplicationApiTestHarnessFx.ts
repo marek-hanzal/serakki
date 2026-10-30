@@ -69,6 +69,10 @@ export const createApplicationApiTestHarnessFx = Effect.fn("createApplicationApi
 				clearFx: () => unusedFx,
 			},
 			preferences: {
+				graphicsPreferences: {
+					readFx: unusedFx,
+					writeFx: () => unusedFx,
+				},
 				simpleModePreferences: {
 					readFx: unusedFx,
 					writeFx: () => unusedFx,

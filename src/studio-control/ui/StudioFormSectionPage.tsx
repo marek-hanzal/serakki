@@ -63,6 +63,7 @@ const StudioFormActions = ({
 type Props = PropsWithChildren<
 	{
 		readonly contentMode?: "scroll" | "viewport";
+		readonly fullWidth?: boolean;
 		readonly help?: StudioPageHelp.Content;
 		readonly leading?: ReactNode;
 		readonly notice?: ReactNode;
@@ -99,6 +100,7 @@ export const StudioFormSectionPage = (props: Props) => {
 	const {
 		children,
 		contentMode = "scroll",
+		fullWidth = false,
 		help,
 		leading,
 		rootCard,
@@ -172,21 +174,23 @@ export const StudioFormSectionPage = (props: Props) => {
 			{/* This decision settles the pending Save, so it must stay outside the locked body. */}
 			<StudioDraftConflictDialog confirmation={confirmation} />
 			<Scrollable
-				axis={contentMode === "viewport" ? "vertical" : "none"}
-				className="data-[ui-content-mode=viewport]:h-full data-[ui-content-mode=viewport]:p-3"
+				axis={contentMode === "viewport" && !fullWidth ? "vertical" : "none"}
+				className="data-[ui-content-mode=viewport]:h-full data-[ui-content-mode=viewport]:p-3 data-[ui-content-mode=viewport]:data-[ui-full-width=true]:p-4"
 				{...readDataUiFn({
 					dataUi: "StudioFormViewport",
 					state: {
 						contentMode,
+						fullWidth,
 					},
 				})}
 			>
 				<div
-					className="mx-auto grid w-3/4 min-w-0 gap-3 data-[ui-content-mode=viewport]:flex data-[ui-content-mode=viewport]:h-full data-[ui-content-mode=viewport]:min-h-0 data-[ui-content-mode=viewport]:flex-col"
+					className="mx-auto grid w-3/4 min-w-0 gap-3 data-[ui-full-width=true]:w-full data-[ui-content-mode=viewport]:flex data-[ui-content-mode=viewport]:h-full data-[ui-content-mode=viewport]:min-h-0 data-[ui-content-mode=viewport]:flex-col"
 					{...readDataUiFn({
 						dataUi: "StudioFormContentWidth",
 						state: {
 							contentMode,
+							fullWidth,
 						},
 					})}
 				>

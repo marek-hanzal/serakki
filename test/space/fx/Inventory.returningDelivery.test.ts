@@ -1,3 +1,4 @@
+import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { it as effectIt } from "@effect/vitest";
 import { Effect } from "effect";
 import { TestClock } from "effect/testing";
@@ -60,14 +61,19 @@ describe("Inventory destruction during material return", () => {
 				scope: "delivery",
 				phase: "returning",
 				origin: {
-					space: 0,
+					space: readSpaceInstanceIdFn({
+						spaceUid: "home",
+					}),
 					position: {
 						x: 2,
 						y: 0,
 					},
 				},
 				returnFrom: {
-					space: 20000,
+					space: readSpaceInstanceIdFn({
+						spaceUid: "room",
+						ownerItemId: "first",
+					}),
 				},
 			});
 			expect(result.after.items.find(({ id }) => id === "material")).toEqual({
@@ -75,7 +81,9 @@ describe("Inventory destruction during material return", () => {
 				revision: expect.any(String),
 				location: {
 					scope: "board",
-					space: 0,
+					space: readSpaceInstanceIdFn({
+						spaceUid: "home",
+					}),
 					position: {
 						x: 2,
 						y: 0,
@@ -93,9 +101,18 @@ describe("Inventory destruction during material return", () => {
 			expect(result.after.defaultLineByOwnerItemId).toEqual({
 				material: "hold",
 			});
-			expect(result.after.templateUidBySpace).toEqual({
-				20001: "room",
-				20002: "room",
+			expect(result.after.spaceUidByInstance).toEqual({
+				[readSpaceInstanceIdFn({
+					spaceUid: "home",
+				})]: "home",
+				[readSpaceInstanceIdFn({
+					spaceUid: "room",
+					ownerItemId: "material",
+				})]: "room",
+				[readSpaceInstanceIdFn({
+					spaceUid: "room",
+					ownerItemId: "buffered-child",
+				})]: "room",
 			});
 			expect(result.after.items.some(({ id }) => id === "first" || id === "producer")).toBe(
 				false,
@@ -115,23 +132,42 @@ describe("Inventory destruction during material return", () => {
 	it("discards a returning home inside a nested room before attempting settlement", () => {
 		const state = returningInventoryStateFn();
 		state.items[0]!.inventories = {
-			room: 20000,
+			room: readSpaceInstanceIdFn({
+				spaceUid: "room",
+				ownerItemId: "first",
+			}),
 		};
-		state.templateUidBySpace[20000] = "room";
-		state.templateUidBySpace[20003] = "room";
+		state.spaceUidByInstance[
+			readSpaceInstanceIdFn({
+				spaceUid: "room",
+				ownerItemId: "first",
+			})
+		] = "room";
+		state.spaceUidByInstance[
+			readSpaceInstanceIdFn({
+				spaceUid: "room",
+				ownerItemId: "room-owner",
+			})
+		] = "room";
 		state.items.push({
 			id: "room-owner",
 			itemUid: "token",
 			location: {
 				scope: "board",
-				space: 20000,
+				space: readSpaceInstanceIdFn({
+					spaceUid: "room",
+					ownerItemId: "first",
+				}),
 				position: {
 					x: 0,
 					y: 0,
 				},
 			},
 			inventories: {
-				room: 20003,
+				room: readSpaceInstanceIdFn({
+					spaceUid: "room",
+					ownerItemId: "room-owner",
+				}),
 			},
 		});
 		state.items.find(({ id }) => id === "material")!.location = {
@@ -140,7 +176,10 @@ describe("Inventory destruction during material return", () => {
 			generation: 1,
 			origin: {
 				scope: "board",
-				space: 20003,
+				space: readSpaceInstanceIdFn({
+					spaceUid: "room",
+					ownerItemId: "room-owner",
+				}),
 				position: {
 					x: 1,
 					y: 0,
@@ -148,7 +187,10 @@ describe("Inventory destruction during material return", () => {
 			},
 			returnFrom: {
 				scope: "board",
-				space: 20000,
+				space: readSpaceInstanceIdFn({
+					spaceUid: "room",
+					ownerItemId: "first",
+				}),
 				position: {
 					x: 1,
 					y: 0,
@@ -176,7 +218,11 @@ describe("Inventory destruction during material return", () => {
 		expect(result.after.items.map(({ id }) => id)).toEqual([
 			"producer",
 		]);
-		expect(result.after.templateUidBySpace).toEqual({});
+		expect(result.after.spaceUidByInstance).toEqual({
+			[readSpaceInstanceIdFn({
+				spaceUid: "home",
+			})]: "home",
+		});
 		expect(result.after.defaultLineByOwnerItemId).toEqual({});
 		expect(result.after.jobs).toEqual([]);
 		expect(result.after.jobQueue).toEqual([]);
@@ -205,7 +251,9 @@ describe("Inventory destruction during material return", () => {
 					session.getSnapshotFn().items.find(({ id }) => id === "material")?.location,
 				).toEqual({
 					scope: "board",
-					space: 0,
+					space: readSpaceInstanceIdFn({
+						spaceUid: "home",
+					}),
 					position: {
 						x: 2,
 						y: 0,

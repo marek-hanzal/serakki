@@ -1,3 +1,4 @@
+import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { createTestMaterial } from "~test/artwork-material/support/createTestMaterial";
 import { makeFixedRandomFx } from "~test/support/makeFixedRandomFx";
 import { Effect, Random } from "effect";
@@ -37,8 +38,10 @@ const config = GameConfigSchema.parse({
 	},
 	start: {
 		time: 720,
-		currentSpace: 0,
-		spaces: [],
+		currentSpaceUid: "home",
+		initialSpaceUids: [
+			"home",
+		],
 	},
 	items: {
 		source: {
@@ -57,6 +60,16 @@ const config = GameConfigSchema.parse({
 			},
 		},
 	},
+	spaces: [
+		{
+			uid: "home",
+			title: "home",
+			width: 10,
+			height: 10,
+			atmosphereUid: "atmosphere:default",
+			board: [],
+		},
+	],
 });
 
 const createOriginFx = () => {
@@ -65,7 +78,9 @@ const createOriginFx = () => {
 		itemUid: "source",
 		location: {
 			scope: "board",
-			space: 0,
+			space: readSpaceInstanceIdFn({
+				spaceUid: "home",
+			}),
 			position: {
 				x: 5,
 				y: 5,
@@ -127,7 +142,9 @@ describe("resolveItemOutcomeFx", () => {
 					},
 					origin: {
 						scope: "board",
-						space: 0,
+						space: readSpaceInstanceIdFn({
+							spaceUid: "home",
+						}),
 						position: origin.location.position,
 					},
 				});
@@ -157,7 +174,9 @@ describe("resolveItemOutcomeFx", () => {
 					},
 					origin: {
 						scope: "board",
-						space: 0,
+						space: readSpaceInstanceIdFn({
+							spaceUid: "home",
+						}),
 						position: origin.location.position,
 					},
 				});
@@ -208,7 +227,9 @@ describe("resolveItemOutcomeFx", () => {
 					},
 					origin: {
 						scope: "board",
-						space: 0,
+						space: readSpaceInstanceIdFn({
+							spaceUid: "home",
+						}),
 						position: origin.location.position,
 					},
 				});
@@ -225,7 +246,9 @@ describe("resolveItemOutcomeFx", () => {
 					},
 					origin: {
 						scope: "board",
-						space: 0,
+						space: readSpaceInstanceIdFn({
+							spaceUid: "home",
+						}),
 						position: origin.location.position,
 					},
 				});

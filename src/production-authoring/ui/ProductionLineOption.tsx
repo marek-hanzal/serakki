@@ -3,7 +3,7 @@ import { readSpaceDestinationLabelFn } from "~/space/fn/readSpaceDestinationLabe
 import type { SpaceDestinationSchema } from "~/space/schema/SpaceDestinationSchema";
 import { match } from "ts-pattern";
 import { useStudioProject } from "~/authoring-session/ui/useStudioProject";
-import { ArrowRight, ListMusic, PanelsTopLeft } from "lucide-react";
+import { ArrowRight, ListMusic, Map as MapIcon } from "lucide-react";
 import { StudioCollectionOption } from "~/studio-control/ui/StudioCollectionOption";
 import { StudioItemThumbnail } from "~/authoring-form/ui/StudioItemThumbnail";
 import type { GameConfig } from "~/game-config/type/GameConfig";
@@ -14,7 +14,7 @@ const readItemSidesFn = (line: ProductionDraft.Line) => {
 	const inputs = new Set<string>();
 	const outputs = new Set<string>();
 	const spaces = new Map<string, SpaceDestinationSchema.Type>();
-	const templates = new Set<string>();
+	const resetDefinitions = new Set<string>();
 	const playlists = new Set<string | undefined>();
 	for (const input of line.input) inputs.add(input.query.selector.itemUid);
 	for (const rule of line.rules)
@@ -53,20 +53,37 @@ const readItemSidesFn = (line: ProductionDraft.Line) => {
 						},
 						({ space }) => {
 							spaces.set(
-								typeof space === "object"
-									? `inventory:${space.templateUid}`
-									: String(space),
+								JSON.stringify(
+									space === "previous"
+										? [
+												"previous",
+											]
+										: [
+												space.type,
+												space.spaceUid,
+											],
+								),
 								space,
 							);
 						},
 					)
 					.with(
 						{
-							type: "template",
+							type: "space-reset",
 						},
-						({ templateUid, space }) => {
-							templates.add(templateUid);
-							if (space !== undefined) spaces.set(String(space), space);
+						({ spaceUid, targetSpaceUid }) => {
+							resetDefinitions.add(spaceUid);
+							if (targetSpaceUid !== undefined)
+								spaces.set(
+									JSON.stringify([
+										"space",
+										targetSpaceUid,
+									]),
+									{
+										type: "space",
+										spaceUid: targetSpaceUid,
+									},
+								);
 						},
 					)
 					.exhaustive();
@@ -80,8 +97,8 @@ const readItemSidesFn = (line: ProductionDraft.Line) => {
 		playlists: [
 			...playlists,
 		],
-		templates: [
-			...templates,
+		resetDefinitions: [
+			...resetDefinitions,
 		],
 		spaces: [
 			...spaces.values(),
@@ -134,7 +151,7 @@ export const ProductionLineOption = ({
 	readonly items: GameConfig["itemById"];
 }) => {
 	const project = useStudioProject();
-	const { inputs, outputs, spaces, templates, playlists } = readItemSidesFn(line);
+	const { inputs, outputs, spaces, resetDefinitions, playlists } = readItemSidesFn(line);
 	return (
 		<StudioCollectionOption
 			label={label}
@@ -163,31 +180,31 @@ export const ProductionLineOption = ({
 									"Playlist not found.")}
 						</span>
 					))}
-					{templates.map((uid) => (
+					{resetDefinitions.map((uid) => (
 						<span
 							key={uid}
 							className="flex items-center gap-1 text-xs text-subtle"
 						>
-							<PanelsTopLeft className="size-4" />
-							{project.config.templates?.find((template) => template.uid === uid)
-								?.title ?? uid}
+							<MapIcon className="size-4" />
+							{project.config.spaces?.find((space) => space.uid === uid)?.title ??
+								uid}
 						</span>
 					))}
 					{spaces.map((space) => (
 						<span
-							key={
-								typeof space === "object" ? `inventory:${space.templateUid}` : space
-							}
+							key={JSON.stringify(space)}
 							className="text-xs text-subtle"
 						>
-							{readSpaceDestinationLabelFn(space, project.config.templates)}
+							{readSpaceDestinationLabelFn(space, project.config.spaces)}
 						</span>
 					))}
 					<ItemImages
 						ids={outputs}
 						items={items}
 						emptyLabel={
-							spaces.length === 0 && templates.length === 0 && playlists.length === 0
+							spaces.length === 0 &&
+							resetDefinitions.length === 0 &&
+							playlists.length === 0
 								? "No outcomes"
 								: ""
 						}

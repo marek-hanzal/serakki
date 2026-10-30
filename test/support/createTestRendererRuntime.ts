@@ -1,5 +1,7 @@
 import { GameOnboardingPreferences } from "~/game-onboarding/service/GameOnboardingPreferences";
 import { SimpleModePreferences } from "~/application-settings/service/SimpleModePreferences";
+import { GraphicsPreferences } from "~/application-settings/service/GraphicsPreferences";
+import { defaultGraphicsSettings } from "~/application-settings/constant/defaultGraphicsSettings";
 import { StudioProjectDirectoryHost } from "~/project-authoring/service/StudioProjectDirectoryHost";
 import { createElectronStudioProjectDirectoryHostFx } from "~/project-authoring/fx/createElectronStudioProjectDirectoryHostFx";
 import { GameDirectorySelection } from "~/game-catalog/service/GameDirectorySelection";
@@ -96,6 +98,7 @@ export interface TestRendererRuntimeProps {
 	readonly soundPreferences?: SoundPreferences;
 	readonly cheatAvailabilityPreferences?: CheatAvailabilityPreferences;
 	readonly simpleModePreferences?: SimpleModePreferences;
+	readonly graphicsPreferences?: GraphicsPreferences;
 	readonly gameOnboardingPreferences?: GameOnboardingPreferences;
 	readonly appearanceAccentPreferences?: AppearanceAccentPreferences;
 	readonly windowModePreferences?: WindowModePreferences;
@@ -220,6 +223,10 @@ export const createTestRendererRuntime = ({
 		readFx: Effect.succeed(false),
 		writeFx: () => Effect.void,
 	},
+	graphicsPreferences = {
+		readFx: Effect.succeed(defaultGraphicsSettings),
+		writeFx: () => Effect.void,
+	},
 	gameOnboardingPreferences = {
 		readFx: Effect.succeed(false),
 		writeFx: () => Effect.void,
@@ -316,6 +323,7 @@ export const createTestRendererRuntime = ({
 			Layer.succeed(SoundPreferences, soundPreferences),
 			Layer.succeed(CheatAvailabilityPreferences, cheatAvailabilityPreferences),
 			Layer.succeed(SimpleModePreferences, simpleModePreferences),
+			Layer.succeed(GraphicsPreferences, graphicsPreferences),
 			Layer.succeed(GameOnboardingPreferences, gameOnboardingPreferences),
 			Layer.succeed(AppearanceAccentPreferences, appearanceAccentPreferences),
 			Layer.succeed(WindowModePreferences, windowModePreferences),

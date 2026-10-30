@@ -68,7 +68,10 @@ describe("validateMergeViabilityFn", () => {
 			merge: [
 				{
 					action: "space",
-					space: 1,
+					space: {
+						type: "space",
+						spaceUid: "remote",
+					},
 					effect: "spend",
 				},
 			],

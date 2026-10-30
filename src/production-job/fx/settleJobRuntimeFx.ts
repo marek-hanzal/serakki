@@ -96,7 +96,8 @@ export const settleJobRuntimeFx = Effect.fn("settleJobRuntimeFx")(function* (
 				});
 	if (lineOutcome.roll.length > 0) {
 		const [placement, withLineOutcome] = yield* applyOutcomeTableFx({
-			ownershipRuntime: context.runtime,
+			// A reset must still see Job-to-material edges after this Job was detached.
+			ownershipRuntime: context.ownershipRuntime,
 			outcome: lineOutcome,
 			overflow,
 			runtime: draft,

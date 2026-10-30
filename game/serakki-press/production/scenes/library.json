@@ -1,6 +1,4 @@
 {
-	"template": "press-archive-time-travel",
-	"space": 52,
 	"durationMs": 8500,
 	"camera": [
 		{
@@ -32,19 +30,19 @@
 			"atMs": 650,
 			"x": 6.5,
 			"y": 4.5,
-			"itemUid": "ol0z54c4gc9mbbyznh5x5i7t"
+			"itemUid": "press-library-present-time-selector"
 		},
 		{
 			"atMs": 800,
 			"x": 6.5,
 			"y": 4.5,
-			"itemUid": "ol0z54c4gc9mbbyznh5x5i7t"
+			"itemUid": "press-library-present-time-selector"
 		},
 		{
 			"atMs": 865,
 			"x": 6.5,
 			"y": 4.5,
-			"itemUid": "ol0z54c4gc9mbbyznh5x5i7t"
+			"itemUid": "press-library-present-time-selector"
 		},
 		{
 			"atMs": 1115,
@@ -66,5 +64,6 @@
 			"atMs": 865,
 			"down": false
 		}
-	]
+	],
+	"spaceUid": "press-archive-time-travel"
 }

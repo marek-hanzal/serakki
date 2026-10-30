@@ -10,12 +10,14 @@ const compile = (...sources: GameSourceFileSchema.Type[]) =>
 	Effect.runPromise(compileGameSourcesFx(sources));
 
 describe("compileGameSourcesFx", () => {
-	it("blocks builds without a template assignment for the selected initial space", async () => {
+	it("blocks builds when the selected initial Space is not initialized at startup", async () => {
 		const root = createRootSource({
 			start: {
 				time: 720,
-				currentSpace: 4,
-				spaces: [],
+				currentSpaceUid: "room-4",
+				initialSpaceUids: [
+					"initial",
+				],
 			},
 		});
 		const result = await compile(root);
@@ -25,7 +27,7 @@ describe("compileGameSourcesFx", () => {
 				failureTag: "InitialSpaceUnassigned",
 				path: [
 					"start",
-					"currentSpace",
+					"currentSpaceUid",
 				],
 				source: root.path,
 			}),
@@ -38,11 +40,12 @@ describe("compileGameSourcesFx", () => {
 			...root,
 			value: {
 				...root.value,
-				templates: [
+				spaces: [
 					{
 						atmosphereUid: "atmosphere:missing",
+						mask: [],
 						uid: "template",
-						title: "Template",
+						title: "Space",
 						width: 2,
 						height: 2,
 						board: [
@@ -61,7 +64,7 @@ describe("compileGameSourcesFx", () => {
 				code: DiagnosticCodeEnumSchema.enum.ConfigMissingReference,
 				source: root.path,
 				path: [
-					"templates",
+					"spaces",
 					0,
 					"board",
 					0,
@@ -75,7 +78,7 @@ describe("compileGameSourcesFx", () => {
 				code: DiagnosticCodeEnumSchema.enum.ConfigMissingReference,
 				source: root.path,
 				path: [
-					"templates",
+					"spaces",
 					0,
 					"atmosphereUid",
 				],
@@ -94,7 +97,7 @@ describe("compileGameSourcesFx", () => {
 					itemUid: "item:a",
 				},
 			],
-			message: "Template item is outside its board dimensions.",
+			message: "Space item is outside its board dimensions.",
 		},
 		{
 			board: [
@@ -109,7 +112,7 @@ describe("compileGameSourcesFx", () => {
 					itemUid: "item:a",
 				},
 			],
-			message: "Template items must occupy distinct cells.",
+			message: "Space items must occupy distinct cells.",
 		},
 	])("rejects unusable authored template placements: $message", async ({ board, message }) => {
 		const root = createRootSource();
@@ -117,11 +120,12 @@ describe("compileGameSourcesFx", () => {
 			...root,
 			value: {
 				...root.value,
-				templates: [
+				spaces: [
 					{
 						uid: "template",
-						title: "Template",
+						title: "Space",
 						atmosphereUid: "atmosphere:default",
+						mask: [],
 						width: 2,
 						height: 2,
 						board,

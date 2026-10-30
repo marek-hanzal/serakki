@@ -15,6 +15,12 @@ vi.mock("~/authoring-form/ui/StudioItemThumbnail", () => ({
 vi.mock("~/authoring-form/ui/useStudioItemSearchOptions", () => ({
 	useStudioItemSearchOptions: () => ({
 		items: boardSpaceProject.config.itemById,
+		options: [
+			...boardSpaceProject.config.itemById.values(),
+		].map((item) => ({
+			id: item.uid,
+			label: item.title,
+		})),
 	}),
 }));
 
@@ -52,7 +58,19 @@ describe("BoardGrid", () => {
 					]}
 					height={1}
 					mode="edit"
-					onCellsChangeFn={onCellsChangeFn}
+					onCellsChangeFn={(change) =>
+						onCellsChangeFn(
+							typeof change === "function"
+								? change([
+										{
+											itemUid: "water",
+											x: 0,
+											y: 0,
+										},
+									])
+								: change,
+						)
+					}
 					width={2}
 				/>,
 			);
@@ -62,9 +80,10 @@ describe("BoardGrid", () => {
 		if (source === null || target === null) throw new Error("Missing board cells.");
 		const dispatchPointerFn = (element: EventTarget, type: string, clientX: number) => {
 			const event = new MouseEvent(type, {
-				altKey: true,
+				altKey: false,
 				bubbles: true,
 				button: 0,
+				buttons: type === "pointerup" || type === "pointercancel" ? 0 : 1,
 				cancelable: true,
 				clientX,
 				clientY: 0,

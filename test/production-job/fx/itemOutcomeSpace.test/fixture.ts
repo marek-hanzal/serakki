@@ -1,9 +1,10 @@
+import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { inventoryTestConfigFn, inventoryStateFn } from "~test/space/support/inventoryTestConfig";
 import { LineSchema } from "~/production-line/schema/LineSchema";
 
 export const fixtureFn = () => {
 	const config = inventoryTestConfigFn();
-	config.templates![0]!.width = 3;
+	config.spaces![0]!.width = 3;
 	config.items.warehouse!.lines = [
 		LineSchema.parse({
 			uid: "produce",
@@ -32,7 +33,7 @@ export const fixtureFn = () => {
 								{
 									type: "item",
 									itemUid: "token",
-									space: 7,
+									spaceUid: "room",
 									quantity: {
 										min: 2,
 										max: 2,
@@ -53,8 +54,11 @@ export const fixtureFn = () => {
 			x: 0,
 		},
 	]);
-	state.templateUidBySpace = {
-		7: "room",
+	state.spaceUidByInstance = {
+		...state.spaceUidByInstance,
+		[readSpaceInstanceIdFn({
+			spaceUid: "room",
+		})]: "room",
 	};
 	for (const x of [
 		0,
@@ -65,7 +69,9 @@ export const fixtureFn = () => {
 			itemUid: "upgrade",
 			location: {
 				scope: "board",
-				space: 7,
+				space: readSpaceInstanceIdFn({
+					spaceUid: "room",
+				}),
 				position: {
 					x,
 					y: 0,

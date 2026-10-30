@@ -181,8 +181,10 @@ export const blueprintConfig = GameConfigSchema.parse({
 	},
 	start: {
 		time: 720,
-		currentSpace: 0,
-		spaces: [],
+		currentSpaceUid: "home",
+		initialSpaceUids: [
+			"home",
+		],
 	},
 	items: {
 		"blueprint:outcome": blueprintItem({
@@ -225,4 +227,14 @@ export const blueprintConfig = GameConfigSchema.parse({
 			id: "item:blocker",
 		}),
 	},
+	spaces: [
+		{
+			uid: "home",
+			title: "home",
+			width: 3,
+			height: 2,
+			atmosphereUid: "atmosphere:default",
+			board: [],
+		},
+	],
 } satisfies z.input<typeof GameConfigSchema>);

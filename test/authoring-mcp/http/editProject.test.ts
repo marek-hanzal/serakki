@@ -162,23 +162,25 @@ describe("Studio MCP project configuration", () => {
 		expect(notifyProjectChanged).toHaveBeenCalledOnce();
 
 		const unfinished = await Effect.runPromise(
-			repository.replaceConfigFx({
-				projectId: "project-json",
-				expectedRevision: project.revision,
+			repository.createProjectFx({
+				version: project.version,
+				resources: studioTestPayload.resources,
 				config: serializeGameConfigFn({
 					...project.config,
+					meta: {
+						...project.config.meta,
+						id: "project-unfinished",
+					},
 					start: {
 						...project.config.start,
-						spaces: [
-							{
-								space: 0,
-								templateUid: "missing-template",
-							},
+						initialSpaceUids: [
+							"missing-template",
 						],
 					},
 				}),
 			}),
 		);
+		ownership.setProjectContextFn("project-unfinished");
 		const unrelatedEdit = await client.callTool({
 			name: "edit_project",
 			arguments: jsonToolInputFn({
@@ -205,10 +207,12 @@ describe("Studio MCP project configuration", () => {
 		});
 		expect(unrelatedEdit.isError).not.toBe(true);
 		expect(
-			(await Effect.runPromise(repository.readProjectFx("project-json")))?.config.cursors,
+			(await Effect.runPromise(repository.readProjectFx("project-unfinished")))?.config
+				.cursors,
 		).toEqual({});
 		expect(
-			(await Effect.runPromise(repository.readProjectFx("project-json")))?.config.meta.title,
+			(await Effect.runPromise(repository.readProjectFx("project-unfinished")))?.config.meta
+				.title,
 		).toBe("Keep working");
 	});
 });

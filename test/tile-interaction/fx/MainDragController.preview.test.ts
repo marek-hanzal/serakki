@@ -87,7 +87,10 @@ describe("main drag controller: preview", () => {
 						{
 							action: "space",
 							effect: "keep",
-							space: 0,
+							space: {
+								type: "space",
+								spaceUid: "home",
+							},
 						},
 					]),
 				],

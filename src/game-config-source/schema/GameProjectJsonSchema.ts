@@ -5,6 +5,7 @@ import { ProjectSchema } from "~/game-config-source/schema/ProjectSchema";
 /** The generated schema for the complete portable authoring snapshot. */
 export const GameProjectJsonSchema = (() => {
 	const schema = z.toJSONSchema(ProjectSchema, {
+		io: "input",
 		reused: "inline",
 		target: "draft-2020-12",
 	});

@@ -20,7 +20,7 @@ stop the build; unused Images are allowed. UIDs remain resource identities.
 Rendition sizing belongs to the website.
 The gallery consumes compiled Item titles, default Artwork layers and scale.
 
-The website selects exactly one Template with each title:
+The website selects exactly one Space definition with each title:
 
 - `home-01`: Axe on Wood makes Firewood; Firewood on the empty fire ring prepares
   a Campfire; Flint and Steel on that Campfire lights it. The fire burns for three
@@ -34,18 +34,18 @@ The website selects exactly one Template with each title:
   Click the mountains, bring Štěpán Šlik to the village, then put the growing town
   onto the mountains. Gather wood and stone to build the mint, refine silver and
   mint a thaler. Build and load a ship, cross the ocean and bring it to the harbour.
-  The final Template replaces Space 0 with modern Jáchymov, the thaler and a green
+  The final Space reset rebuilds the current Jáchymov instance with modern Jáchymov, the thaler and a green
   dollar banknote. It retires old jobs and materials and stops further production.
-- `line`: the production Template. Place Item UID `line` exactly once alongside
+- `line`: the production Space definition. Place Item UID `line` exactly once alongside
   its supplies. That Item owns the real production Lines; successful job start
   for Line UID `line-start` triggers the healthy bear. Display titles remain
   player-facing copy and do not identify the production root or event.
 
 The browser Studio loads the complete project and its authored start spaces. It
-requires no Template titled `studio`.
+requires no Space definition titled `studio`.
 
-There are no board or line UID maps in Introduction. Template UIDs retain their
-runtime identity; titles identify the web slots. Other Templates may remain in
+There are no board or line UID maps in Introduction. Space definition UIDs retain their
+runtime identity; titles identify the web slots. Other Space definitions may remain in
 the project without appearing on the landing. Missing/duplicate slot titles,
 missing root/event identity and invalid root placement produce build warnings
 and visible diagnostics at the affected surface, which starts no session.
@@ -68,7 +68,7 @@ Website output never becomes a new source project.
 
 ## Ghost Inn
 
-The retained `Ghost Inn Workshop` Template owns a workshop and two Inventory portals. Woodland supplies
+The retained `Ghost Inn Workshop` Space definition owns a workshop and two Inventory portals. Woodland supplies
 renewable wood, wool and wax; Guestrooms keep their state when revisited. Drag
 cargo onto a portal to send it through, then activate the portal to follow it.
 The return portal leads to the workshop. The two construction plans consume

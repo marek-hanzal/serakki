@@ -92,7 +92,7 @@ it("requires force for a referenced Item and retires the old confirmed impact af
 	expect(readFn().confirming).toBeNull();
 	await act(async () => readFn().openFn(true));
 	const old = readFn();
-	expect(old.forceImpact.removedTemplateEntries).toHaveLength(1);
+	expect(old.forceImpact.removedSpaceEntries).toHaveLength(1);
 	await act(async () => {
 		RendererAtomRegistry.set(StudioProjectAtom("view-a"), {
 			replacement: {

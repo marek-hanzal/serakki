@@ -41,7 +41,7 @@ The optional capture diagnostic callback observes the exact visible frame before
 | Acquisition, teardown, transition subscription | [createMainRuntimeFx.ts](fx/createMainRuntimeFx.ts) |
 | Board geometry, layers, mask and canonical hit testing | [createMainSurfaceFx.ts](fx/createMainSurfaceFx.ts) |
 | Current-space actor identity and visual reconciliation | [createMainReconcilerFx.ts](fx/createMainReconcilerFx.ts) |
-| Space and Template native image transition and admission | [createBoardTransitionPresenterFx.ts](fx/createBoardTransitionPresenterFx.ts) |
+| Space navigation and explicit reset native image transition and admission | [createBoardTransitionPresenterFx.ts](fx/createBoardTransitionPresenterFx.ts) |
 | Replaceable item and Board feedback requests | [createPresentationRuntimeFx.ts](fx/createPresentationRuntimeFx.ts) |
 | Playable-shell cursor and native suppression across Board and overlays | [useGameCursor.ts](ui/useGameCursor.ts), [createGameCursorFx.ts](fx/createGameCursorFx.ts) |
 | Built-in cursor artwork and hotspot shared with Studio preview | [BuiltinGameCursors.ts](constant/BuiltinGameCursors.ts) |
@@ -85,7 +85,7 @@ The optional capture diagnostic callback observes the exact visible frame before
   A surviving actor then travels to its canonical relocation cell. Multiple contacts follow commit
   order, including contacts committed while a flight is active; a target that is also moving waits
   for its incoming contact before departing. A new Board arrival retires pending contact presentation.
-- Space and Template use one native same-document View Transition with a roughly 200 ms crossfade.
+- Space navigation and explicit reset use one native same-document View Transition with a roughly 200 ms crossfade.
   The browser retains outgoing pixels. Its update callback replaces the single live Board from
   the latest committed snapshot and fits the camera immediately. Cold artwork settles before
   the exact demand frame owner flushes synchronously; waiting for rAF here would deadlock against
@@ -95,9 +95,9 @@ The optional capture diagnostic callback observes the exact visible frame before
   settlement. Close skips animation and invalidates callbacks without waiting for a frame.
 - Tick and jobs continue in the Engine while a Board is hidden. Their completed results are
   projected from the latest snapshot when shown; hidden feedback is not replayed. Commits received
-  during native animation coalesce; a new Space or Template gets a subsequent transition, while
+  during native animation coalesce; a new Space navigation or reset gets a subsequent transition, while
   same-Board changes hydrate when the current transition settles. Drop replay refreshes only the
-  applied receipt, leaving unseen Template events to ordered commit delivery.
+  applied receipt, leaving unseen reset events to ordered commit delivery.
 - Interaction is blocked until the Board has settled. Pointer drag, target preview, camera
   gestures and exact drop commands retain their own owners and remain available during ordinary
   item feedback. A pending drop is keyed by its exact generation; late results cannot claim a
@@ -112,7 +112,18 @@ The optional capture diagnostic callback observes the exact visible frame before
   and owns release failures without reporting the acquisition again.
 
 The Board has a neutral checkerboard with 1.0/0.9 reflectance, black without illumination.
-[`readSpaceAtmosphereFn`](../atmosphere/fn/readSpaceAtmosphereFn.ts) resolves the Template default or canonical Space override.
+The active Space's authored geometry owns its receiving surface. [`drawMaskFx`](fx/drawMaskFx.ts)
+retains the rounded rectangle for an empty exclusion mask and otherwise draws the union of
+enabled cell spans. Excluded cells, including internal holes, contribute no alpha. The same
+mask clips Board illumination, grid, contact shadows and Board actors; ambient, local lights
+and their shadow passes cannot restore an excluded surface. The surface reuses this geometry
+until the active dimensions or immutable mask change. Camera bounds remain the enclosing
+rectangle, and panning/zooming transforms the mask with its Board. Canonical
+[`isSpaceCellFn`](../space/fn/isSpaceCellFn.ts) also gates hit resolution and Board poses;
+pixels never decide whether a cell exists. [`readTileLightingFx`](../lighting/fx/readTileLightingFx.ts)
+rejects excluded coordinates with `LightingLocationError`. A hole is no wall: light may still
+reach an enabled region across it.
+[`readSpaceAtmosphereFn`](../atmosphere/fn/readSpaceAtmosphereFn.ts) resolves the Space default or canonical Space override.
 [`sampleAtmosphereEnvironmentFn`](../atmosphere/fn/sampleAtmosphereEnvironmentFn.ts) samples both cycle and explicit transition fronts at a Board-relative physical point; independent ground/Item ambient, saturation and environment exposure share that sample.
 [`createBoardLightingFx`](fx/createBoardLightingFx.ts) interpolates committed clock and transition progress for at most 100 ms, never extrapolating. It refreshes aspect-dependent samples before rendering a resized Board, including while paused. One 66×33 half-float atmosphere texture holds adjacent 33×33 planes for ground energy/exposure and spatial saturation and shadow-fill capacity. A grading-only change invalidates that shared upload. Camera movement cannot move the front.
 Ready artwork uses the same ambient sample through [createArtworkLightingFx](../tile-rendering/fx/createArtworkLightingFx.ts), preserving original alpha. [readTileActorVisualFx](../tile-presentation/fx/readTileActorVisualFx.ts) resolves each authored Material UID against the exact admitted config and its versioned Artwork resources; missing Material is an explicit failure, never a raw-asset fallback.
@@ -271,11 +282,11 @@ The camera adds no recording, global control object, gamepad polling or Engine s
 External native input can locate an authored Item through [`LocateEvent`](constant/LocateEvent.ts),
 named **`locate`**, on that same exact canvas. Its strict
 [`LocateRequestSchema`](schema/LocateRequestSchema.ts) detail supplies expected `space` and
-`templateUid`, `itemUid`, a `near: { x, y }` hint in continuous Board cells, an optional exact
+`spaceUid`, `itemUid`, a `near: { x, y }` hint in continuous Board cells, an optional exact
 `itemId`, and a synchronous caller-owned `replyFn`. Reconciliation selects only current canonical
 actors with matching ready visuals; retained departure actors are excluded. First resolution
 chooses the nearest canonical cell to the hint. Supplying `itemId` pins that exact live identity;
-a miss never switches to a duplicate. A Space or Template mismatch returns `null`.
+a miss never switches to a duplicate. A runtime instance or active Space definition mismatch returns `null`.
 
 The callback receives [`LocatedItemSchema`](schema/LocatedItemSchema.ts) or `null`: runtime ID,
 authored UID, actual transformed visible center in normalized canvas `x/y`, canonical `cell`

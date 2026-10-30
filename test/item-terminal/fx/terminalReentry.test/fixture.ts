@@ -1,3 +1,4 @@
+import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { createTestMaterial } from "~test/artwork-material/support/createTestMaterial";
 import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
 import { Effect } from "effect";
@@ -105,7 +106,7 @@ export const createConfigFn = ({
 				height: 1,
 			},
 		},
-		templates: [
+		spaces: [
 			{
 				atmosphereUid: "atmosphere:default",
 				uid: "initial",
@@ -114,15 +115,20 @@ export const createConfigFn = ({
 				height: 1,
 				board: [],
 			},
+			{
+				uid: "home",
+				title: "home",
+				width: 4,
+				height: 1,
+				atmosphereUid: "atmosphere:default",
+				board: [],
+			},
 		],
 		start: {
 			time: 720,
-			currentSpace: 0,
-			spaces: [
-				{
-					space: 0,
-					templateUid: "initial",
-				},
+			currentSpaceUid: "initial",
+			initialSpaceUids: [
+				"initial",
 			],
 		},
 		items: {
@@ -233,7 +239,9 @@ export const setupFx = Effect.gen(function* () {
 		itemUid: "owner",
 		location: {
 			scope: "board",
-			space: 0,
+			space: readSpaceInstanceIdFn({
+				spaceUid: "initial",
+			}),
 			position: {
 				x: 0,
 				y: 0,

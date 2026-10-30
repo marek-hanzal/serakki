@@ -1,3 +1,4 @@
+import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Cause, Effect, Exit } from "effect";
 import { expect, it, vi } from "vitest";
 import { SerakkiAppVersion } from "~shared/SerakkiAppMetadata";
@@ -52,8 +53,10 @@ it("lets acknowledged Current bypass preferences, while fresh or unacknowledged 
 		runtime: {
 			...testGameRuntime,
 			entrySeen: true,
-			templateUidBySpace: {
-				0: "initial",
+			spaceUidByInstance: {
+				[readSpaceInstanceIdFn({
+					spaceUid: "initial",
+				})]: "initial",
 			},
 		},
 	});

@@ -1,3 +1,4 @@
+import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Deferred, Effect, Fiber } from "effect";
 import { expect, it } from "vitest";
 import { useGameFx } from "~test/support/useGameFx";
@@ -32,7 +33,10 @@ const cascadeConfigFn = (moves = false) =>
 				dropFn(),
 				{
 					type: "space",
-					space: 7,
+					space: {
+						type: "space",
+						spaceUid: "room-7",
+					},
 					rules: [],
 				},
 			]),
@@ -86,7 +90,11 @@ it.each([
 			expect(transition.events.filter((event) => event.type === "item:merged")).toHaveLength(
 				moves ? 64 : 128,
 			);
-			expect(transition.runtime.currentSpace).toBe(7);
+			expect(transition.runtime.currentSpace).toBe(
+				readSpaceInstanceIdFn({
+					spaceUid: "room-7",
+				}),
+			);
 		}
 		expect(result.first.runtime.items).toHaveLength(2);
 		expect(result.second.runtime.items).toHaveLength(3);

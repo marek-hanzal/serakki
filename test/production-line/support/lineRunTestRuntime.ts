@@ -1,3 +1,4 @@
+import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { createTestMaterial } from "~test/artwork-material/support/createTestMaterial";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import type { RuntimeItemSchema } from "~/game-runtime/schema/RuntimeItemSchema";
@@ -68,8 +69,10 @@ export const lineRunTestConfig = GameConfigSchema.parse({
 	},
 	start: {
 		time: 720,
-		currentSpace: 0,
-		spaces: [],
+		currentSpaceUid: "home",
+		initialSpaceUids: [
+			"home",
+		],
 	},
 	items: {
 		workshop: {
@@ -202,6 +205,44 @@ export const lineRunTestConfig = GameConfigSchema.parse({
 			}),
 		},
 	},
+	spaces: [
+		{
+			uid: "home",
+			title: "home",
+			width: 5,
+			height: 2,
+			atmosphereUid: "atmosphere:default",
+			mask: [],
+			board: [],
+		},
+		{
+			uid: "room-7",
+			title: "room-7",
+			width: 5,
+			height: 2,
+			atmosphereUid: "atmosphere:default",
+			mask: [],
+			board: [],
+		},
+		{
+			uid: "room-8",
+			title: "room-8",
+			width: 5,
+			height: 2,
+			atmosphereUid: "atmosphere:default",
+			mask: [],
+			board: [],
+		},
+		{
+			uid: "room-9",
+			title: "room-9",
+			width: 5,
+			height: 2,
+			atmosphereUid: "atmosphere:default",
+			mask: [],
+			board: [],
+		},
+	],
 });
 
 const ownerItem = {
@@ -209,7 +250,9 @@ const ownerItem = {
 	item: lineRunTestConfig.items.workshop,
 	location: {
 		scope: "board",
-		space: 0,
+		space: readSpaceInstanceIdFn({
+			spaceUid: "home",
+		}),
 		position: {
 			x: 0,
 			y: 0,
@@ -233,7 +276,9 @@ const gridItem = ({
 		item: lineRunTestConfig.items[itemId],
 		location: {
 			scope: "board" as const,
-			space: 0,
+			space: readSpaceInstanceIdFn({
+				spaceUid: "home",
+			}),
 			position: {
 				x,
 				y: itemId === "blocker" ? 1 : 0,
@@ -338,8 +383,14 @@ export const lineRunRuntime = ({
 			speedUpGameplay: false,
 		},
 		time: 720,
-		currentSpace: 0,
-		templateUidBySpace: {},
+		currentSpace: readSpaceInstanceIdFn({
+			spaceUid: "home",
+		}),
+		spaceUidByInstance: {
+			[readSpaceInstanceIdFn({
+				spaceUid: "home",
+			})]: "home",
+		},
 		items,
 		jobs: [],
 

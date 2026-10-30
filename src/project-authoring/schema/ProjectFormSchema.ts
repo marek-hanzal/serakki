@@ -2,7 +2,8 @@ import { z } from "zod";
 import { IdSchema } from "~/game-value/schema/IdSchema";
 import { TitleSchema } from "~/game-value/schema/TitleSchema";
 import { StartSchema } from "~/game-start/schema/StartSchema";
-import { TemplateSchema } from "~/board-template/schema/TemplateSchema";
+import { SpaceSchema } from "~/space/schema/SpaceSchema";
+import { SpaceMaskSchema } from "~/space/schema/SpaceMaskSchema";
 import { SizeSchema } from "~/item-location/schema/SizeSchema";
 
 export const ProjectFormSchema = z
@@ -24,7 +25,11 @@ export const ProjectFormSchema = z
 			})
 			.strict(),
 		board: SizeSchema,
-		templates: z.array(TemplateSchema),
+		spaces: z.array(
+			SpaceSchema.safeExtend({
+				mask: SpaceMaskSchema,
+			}),
+		),
 		start: StartSchema,
 	})
 	.strict();

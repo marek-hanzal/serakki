@@ -45,9 +45,18 @@ it("replays nested Move merge randomness against two fresh participants across r
 				action: "use",
 				outcome: OutcomeTableSchema.parse(
 					[
-						7,
-						8,
-						9,
+						{
+							type: "space",
+							spaceUid: "room-7",
+						},
+						{
+							type: "space",
+							spaceUid: "room-8",
+						},
+						{
+							type: "space",
+							spaceUid: "room-9",
+						},
 					].map((space) => ({
 						weight: 1,
 						rules: [],
@@ -69,7 +78,18 @@ it("replays nested Move merge randomness against two fresh participants across r
 		],
 		2,
 	);
-	const observations: number[][] = [];
+	for (const uid of [
+		"room-7",
+		"room-8",
+		"room-9",
+	])
+		if (!config.spaces.some((space) => space.uid === uid))
+			config.spaces.push({
+				...config.spaces[0]!,
+				uid,
+				title: uid,
+			});
+	const observations: string[][] = [];
 	const identities = new Set<string>();
 	let entropy = 0;
 	Effect.runSync(
@@ -79,7 +99,7 @@ it("replays nested Move merge randomness against two fresh participants across r
 			const before = yield* store.read;
 			const merge = yield* MergeRuntimeFx;
 			for (let attempt = 0; attempt < 8; attempt += 1) {
-				const spaces: number[] = [];
+				const spaces: string[] = [];
 				const rejection = yield* applyFx([
 					dropFn(),
 					{

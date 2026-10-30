@@ -16,7 +16,7 @@ export const readProjectValidationTextFx = Effect.fn("readProjectValidationTextF
 		meta: source,
 		resources: source,
 		cursors: source,
-		templates: source,
+		spaces: source,
 		start: source,
 		items: Object.fromEntries(
 			Array.from(project.config.itemById.keys()).map((uid) => [

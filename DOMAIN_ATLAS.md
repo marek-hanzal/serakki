@@ -72,7 +72,7 @@ The Atlas deliberately does not duplicate exhaustive `used by` lists. A mirrored
 | Domain | Role | First read |
 | --- | --- | --- |
 | `production-condition` | Authored runtime condition evaluation | [`src/production-condition/fx/whenFx.ts`](src/production-condition/fx/whenFx.ts) |
-| `outcome` | Typed Item/Move/Space/Template/Playlist outcome contracts, roll resolution and ordered application | [`src/outcome/fx/resolveOutcomeTableFx.ts`](src/outcome/fx/resolveOutcomeTableFx.ts) |
+| `outcome` | Typed Item/Move/Space/Space-reset/Playlist outcome contracts, roll resolution and ordered application | [`src/outcome/fx/resolveOutcomeTableFx.ts`](src/outcome/fx/resolveOutcomeTableFx.ts) |
 | `production-action` | Immediate action admission, inputs and unit settlement | [`src/production-action/fx/resolveActionRuleFx.ts`](src/production-action/fx/resolveActionRuleFx.ts) |
 | `production-input` | Material planning, buffers, autofill and withdrawal | [`src/production-input/fx/resolveInputRunFx.ts`](src/production-input/fx/resolveInputRunFx.ts) |
 | `production-line` | Line definitions, rules, reads and run planning | [`src/production-line/README.md`](src/production-line/README.md) |
@@ -127,11 +127,10 @@ The Atlas deliberately does not duplicate exhaustive `used by` lists. A mirrored
 
 | Domain | Role | First read |
 | --- | --- | --- |
-| `space` | Authored destinations, item-owned Inventories (numeric Spaces) and destructive lifetime | [`src/space/fx/resolveInventoryFx.ts`](src/space/fx/resolveInventoryFx.ts) |
-| `atmosphere` / `atmosphere-authoring` | Reusable environments, per-Space transitions and their Studio workspace; Templates own default assignment | [`AtmosphereSchema`](src/atmosphere/schema/AtmosphereSchema.ts), [`StudioAtmospheres`](src/atmosphere-authoring/ui/StudioAtmospheres.tsx), [CONFIG.md](CONFIG.md#authoring-semantics) |
-| `board-template` | Portable space-less board templates with independent dimensions | [`src/board-template/schema/TemplateSchema.ts`](src/board-template/schema/TemplateSchema.ts) |
-| `board-authoring` | Shared board preview, placement picker and editing gestures | [`src/board-authoring/ui/BoardGrid.tsx`](src/board-authoring/ui/BoardGrid.tsx) |
-| `template-authoring` | Studio template catalog, UID routes and revision-pinned drafts | [`src/template-authoring/ui/Templates.tsx`](src/template-authoring/ui/Templates.tsx) |
+| `space` | Named room definitions, exact global/Item-owned instances, admission, reset and recursive lifetime | [`SpaceSchema`](src/space/schema/SpaceSchema.ts), [`resolveSpaceInstanceFx`](src/space/fx/resolveSpaceInstanceFx.ts) |
+| `atmosphere` / `atmosphere-authoring` | Reusable environments, per-Space transitions and their Studio workspace; Space definitions own default assignment | [`AtmosphereSchema`](src/atmosphere/schema/AtmosphereSchema.ts), [`StudioAtmospheres`](src/atmosphere-authoring/ui/StudioAtmospheres.tsx), [CONFIG.md](CONFIG.md#authoring-semantics) |
+| `board-authoring` | Shared Board preview, Item move/brush tools and playable-mask strokes | [`src/board-authoring/ui/BoardGrid.tsx`](src/board-authoring/ui/BoardGrid.tsx) |
+| `space-authoring` | Studio Spaces catalogue, UID routes and revision-pinned Space drafts | [`src/space-authoring/ui/Spaces.tsx`](src/space-authoring/ui/Spaces.tsx) |
 | `browser` | Browser directory-picker availability and user-selected writable directory | [`useDirectoryPicker`](src/browser/ui/useDirectoryPicker.ts) |
 | `project-authoring` | Canonical in-memory project repository, snapshot autosave, catalog workflows and shared source Export | [`src/project-authoring/service/ProjectRepository.ts`](src/project-authoring/service/ProjectRepository.ts) |
 | `snapshot-persistence` | JSON serialization and confirmed write to one explicit target | [`src/snapshot-persistence/fx/persistSnapshotFx.ts`](src/snapshot-persistence/fx/persistSnapshotFx.ts) |

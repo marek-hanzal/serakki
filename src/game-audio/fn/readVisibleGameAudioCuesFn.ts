@@ -20,7 +20,7 @@ export const readVisibleGameAudioCuesFn = (
 			)
 			.with(
 				{
-					type: GameEventEnumSchema.enum.BoardTemplateApplied,
+					type: GameEventEnumSchema.enum.SpaceReset,
 				},
 				{
 					type: GameEventEnumSchema.enum.ItemRemoved,

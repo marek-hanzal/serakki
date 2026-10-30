@@ -1,6 +1,4 @@
 {
-	"template": "press-forest-grim",
-	"space": 0,
 	"durationMs": 5500,
 	"camera": [
 		{
@@ -78,5 +76,6 @@
 			"atMs": 1200,
 			"down": false
 		}
-	]
+	],
+	"spaceUid": "press-forest-grim"
 }

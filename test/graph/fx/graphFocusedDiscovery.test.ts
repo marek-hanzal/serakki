@@ -21,9 +21,10 @@ it("searches canonical node names and identities across kinds and rebuilds after
 					}),
 				},
 				{
-					templates: [
+					spaces: [
 						{
 							atmosphereUid: "atmosphere:default",
+							mask: [],
 							uid: "farmland",
 							title: "Farmland",
 							width: 4,
@@ -33,12 +34,9 @@ it("searches canonical node names and identities across kinds and rebuilds after
 					],
 					start: {
 						time: 720,
-						currentSpace: 0,
-						spaces: [
-							{
-								space: 0,
-								templateUid: "farmland",
-							},
+						currentSpaceUid: "farmland",
+						initialSpaceUids: [
+							"farmland",
 						],
 					},
 				},
@@ -71,7 +69,7 @@ it("searches canonical node names and identities across kinds and rebuilds after
 					kind: "search",
 					query: "Candle",
 					nodeKinds: [
-						"template",
+						"space",
 					],
 				}),
 			),

@@ -2,12 +2,12 @@ import { Exit, Scope } from "effect";
 import { useCallback } from "react";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import { frameTutorialBoardFx } from "~/game-onboarding/fx/frameTutorialBoardFx";
-import type { TutorialTemplateUid } from "~/game-onboarding/type/TutorialTemplateUid";
+import type { TutorialSpaceUid } from "~/game-onboarding/type/TutorialSpaceUid";
 import type { MainRuntime } from "~/game-scene/service/MainRuntime";
 
 export namespace usePracticeBoardController {
 	export interface Props {
-		readonly templateUid: TutorialTemplateUid;
+		readonly spaceUid: TutorialSpaceUid;
 	}
 
 	export interface Output {
@@ -17,7 +17,7 @@ export namespace usePracticeBoardController {
 
 /** Gives each ready practice canvas its own framing lifetime, retired by the scene callback. */
 export const usePracticeBoardController = ({
-	templateUid,
+	spaceUid,
 }: usePracticeBoardController.Props): usePracticeBoardController.Output => {
 	const onRuntimeReadyFn = useCallback(
 		(runtime: MainRuntime) => {
@@ -25,13 +25,13 @@ export const usePracticeBoardController = ({
 			RendererRuntime.runSync(
 				frameTutorialBoardFx({
 					runtime,
-					templateUid,
+					spaceUid,
 				}).pipe(Scope.provide(scope)),
 			);
 			return () => RendererRuntime.runSync(Scope.close(scope, Exit.void));
 		},
 		[
-			templateUid,
+			spaceUid,
 		],
 	);
 	return {

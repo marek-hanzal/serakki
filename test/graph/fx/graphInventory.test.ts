@@ -10,7 +10,7 @@ import { projectFn } from "./createProjectGraphFx.test/fixtures";
 it("preserves template-qualified Inventory recipes and distinct owner provenance through graph discovery", async () => {
 	const space = {
 		type: "inventory",
-		templateUid: "T",
+		spaceUid: "T",
 	};
 	const config = configFn(
 		{
@@ -53,7 +53,7 @@ it("preserves template-qualified Inventory recipes and distinct owner provenance
 						effect: "keep",
 						space: {
 							type: "inventory",
-							templateUid: "missing",
+							spaceUid: "missing",
 						},
 					},
 				],
@@ -61,9 +61,10 @@ it("preserves template-qualified Inventory recipes and distinct owner provenance
 			Source: itemFn("Source"),
 		},
 		{
-			templates: [
+			spaces: [
 				{
 					atmosphereUid: "atmosphere:default",
+					mask: [],
 					uid: "T",
 					title: "T",
 					width: 3,
@@ -85,14 +86,14 @@ it("preserves template-qualified Inventory recipes and distinct owner provenance
 		},
 	);
 	const facts = compileGraphFactsFn(prepareGameConfigFn(config));
-	const recipeId = "space:inventory:T";
+	const recipeId = "destination:inventory:T";
 	expect(facts.nodes.find(({ id }) => id === recipeId)).toMatchObject({
-		kind: "space",
-		templateUid: "T",
+		kind: "destination",
+		spaceUid: "T",
 		missing: false,
 	});
-	expect(facts.nodes.find(({ id }) => id === "space:inventory:missing")).toMatchObject({
-		templateUid: "missing",
+	expect(facts.nodes.find(({ id }) => id === "destination:inventory:missing")).toMatchObject({
+		spaceUid: "missing",
 		missing: true,
 	});
 	expect(facts.edges.filter(({ to }) => to === recipeId)).toEqual(
@@ -112,7 +113,7 @@ it("preserves template-qualified Inventory recipes and distinct owner provenance
 					"outcome",
 					0,
 					"space",
-					"templateUid",
+					"spaceUid",
 				],
 			}),
 			expect.objectContaining({
@@ -124,18 +125,18 @@ it("preserves template-qualified Inventory recipes and distinct owner provenance
 					"merge",
 					0,
 					"space",
-					"templateUid",
+					"spaceUid",
 				],
 			}),
 		]),
 	);
 	const recipeEdges = facts.edges.filter(
-		({ kind, from }) => kind === "inventory-template" && from === recipeId,
+		({ kind, from }) => kind === "inventory-space" && from === recipeId,
 	);
 	expect(recipeEdges).toHaveLength(2);
 	expect(recipeEdges.map(({ to }) => to)).toEqual([
-		"template:T",
-		"template:T",
+		"space:T",
+		"space:T",
 	]);
 	expect(recipeEdges.map(({ source }) => source[1]).sort()).toEqual([
 		"A",
@@ -144,7 +145,7 @@ it("preserves template-qualified Inventory recipes and distinct owner provenance
 	expect(new Set(recipeEdges.map(({ operationId }) => operationId)).size).toBe(2);
 	expect(
 		facts.edges
-			.filter(({ kind, from }) => kind === "template-item" && from === "template:T")
+			.filter(({ kind, from }) => kind === "space-item" && from === "space:T")
 			.map(({ annotations }) => annotations.position),
 	).toEqual([
 		{
@@ -158,16 +159,17 @@ it("preserves template-qualified Inventory recipes and distinct owner provenance
 	]);
 	expect(
 		facts.edges.find(
-			({ kind, from }) => kind === "inventory-template" && from === "space:inventory:missing",
+			({ kind, from }) =>
+				kind === "inventory-space" && from === "destination:inventory:missing",
 		),
 	).toMatchObject({
-		to: "template:missing",
+		to: "space:missing",
 	});
-	expect(facts.nodes.find(({ id }) => id === "template:missing")?.missing).toBe(true);
+	expect(facts.nodes.find(({ id }) => id === "space:missing")?.missing).toBe(true);
 	expect(
 		compileGraphOperationIndexFn(facts)
 			.operations.flatMap(({ outputs }) => outputs)
-			.some(({ kind }) => kind === "inventory-template"),
+			.some(({ kind }) => kind === "inventory-space"),
 	).toBe(false);
 	const graph = await Effect.runPromise(createProjectGraphFx());
 	const project = {
@@ -195,7 +197,7 @@ it("preserves template-qualified Inventory recipes and distinct owner provenance
 		ownership: "receiver",
 	});
 	expect(operations.nodes.find(({ id }) => id === recipeId)).toMatchObject({
-		templateUid: "T",
+		spaceUid: "T",
 	});
 	const path = await Effect.runPromise(
 		graph.publishFx(project).pipe(
@@ -219,7 +221,7 @@ it("preserves template-qualified Inventory recipes and distinct owner provenance
 				JSON.stringify([
 					"item:A",
 					recipeId,
-					"template:T",
+					"space:T",
 					"item:Source",
 				]),
 		),
@@ -267,7 +269,7 @@ it("preserves template-qualified Inventory recipes and distinct owner provenance
 				publishedGraph.discoveryFx({
 					kind: "flow",
 					from: "item:A",
-					to: "template:T",
+					to: "space:T",
 				}),
 			),
 		),

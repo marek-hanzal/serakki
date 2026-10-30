@@ -26,7 +26,7 @@ const SuccessSchema = z.discriminatedUnion("type", [
 		type: z.literal("reset"),
 		result: z
 			.object({
-				currentSpace: NonNegativeIntegerSchema,
+				currentSpace: IdSchema,
 			})
 			.strict(),
 	}).strict(),
@@ -43,11 +43,11 @@ const SuccessSchema = z.discriminatedUnion("type", [
 			.strict(),
 	}).strict(),
 	SuccessBaseSchema.extend({
-		type: z.literal("apply_template"),
+		type: z.literal("reset_space"),
 		result: z
 			.object({
-				templateUid: IdSchema,
-				space: NonNegativeIntegerSchema,
+				spaceUid: IdSchema,
+				space: IdSchema,
 			})
 			.strict(),
 	}).strict(),
@@ -134,7 +134,7 @@ const SuccessSchema = z.discriminatedUnion("type", [
 		type: z.literal("board"),
 		result: z
 			.object({
-				space: NonNegativeIntegerSchema,
+				space: IdSchema,
 				text: z.string(),
 			})
 			.strict(),

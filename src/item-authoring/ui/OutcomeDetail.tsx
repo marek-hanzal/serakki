@@ -10,7 +10,7 @@ import { RulesDetail } from "~/item-authoring/ui/RulesDetail";
 import { StudioInfoTooltip } from "~/studio-control/ui/StudioInfoTooltip";
 import { StudioFormSectionDivider } from "~/studio-control/ui/StudioFormSectionDivider";
 
-import { TemplateDetailReference } from "~/template-authoring/ui/TemplateDetailReference";
+import { SpaceDetailReference } from "~/space-authoring/ui/SpaceDetailReference";
 
 /** Renders canonical authored outcome through the shared outcome presentation. */
 export const OutcomeDetail = ({
@@ -51,7 +51,7 @@ export const OutcomeDetail = ({
 				outcome={projectAuthoredOutcomeFn(
 					outcome,
 					items,
-					project.config.templates,
+					project.config.spaces,
 					project.config.music?.playlists,
 				)}
 				renderItemDetailFn={(item) =>
@@ -83,10 +83,8 @@ export const OutcomeDetail = ({
 						</div>
 					)
 				}
-				renderTemplateReferenceFn={(templateUid, label) => (
-					<TemplateDetailReference templateUid={templateUid}>
-						{label}
-					</TemplateDetailReference>
+				renderSpaceReferenceFn={(spaceUid, label) => (
+					<SpaceDetailReference spaceUid={spaceUid}>{label}</SpaceDetailReference>
 				)}
 				variant="studio-tree"
 			/>

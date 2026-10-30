@@ -1,3 +1,4 @@
+import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { modifyRuntimeFx } from "~/game-runtime/fx/modifyRuntimeFx";
 import { Effect } from "effect";
 import { describe, expect, it } from "vitest";
@@ -89,12 +90,16 @@ const createConfig = () => {
 };
 
 // Hydrated ownership can live on any Board; relocation is fixture setup, not a portal behavior.
-const moveOwnerToSpaceFx = Effect.fn("moveOwnerToSpaceFx")(function* (space: number) {
+const moveOwnerToSpaceFx = Effect.fn("moveOwnerToSpaceFx")(function* (space: string) {
 	yield* modifyRuntimeFx((runtime) =>
 		Effect.succeed([
 			undefined,
 			{
 				...runtime,
+				spaceUidByInstance: {
+					...runtime.spaceUidByInstance,
+					[space]: "remote",
+				},
 				currentSpace: space,
 				items: runtime.items.map((item) =>
 					item.id === ownerItemId
@@ -123,7 +128,9 @@ const prepareTravelFx = Effect.fn("prepareTravelFx")(function* () {
 		itemUid: "permit",
 		location: {
 			scope: "board",
-			space: 0,
+			space: readSpaceInstanceIdFn({
+				spaceUid: "home",
+			}),
 			position: {
 				x: 4,
 				y: 1,
@@ -137,7 +144,11 @@ const prepareTravelFx = Effect.fn("prepareTravelFx")(function* () {
 	yield* runTickRuntimeByFx({
 		elapsedMs: 400,
 	});
-	yield* moveOwnerToSpaceFx(1);
+	yield* moveOwnerToSpaceFx(
+		readSpaceInstanceIdFn({
+			spaceUid: "remote",
+		}),
+	);
 });
 
 describe("multi-space owner ownership graph", () => {
@@ -172,7 +183,9 @@ describe("multi-space owner ownership graph", () => {
 					itemUid: "permit",
 					location: {
 						scope: "board",
-						space: 1,
+						space: readSpaceInstanceIdFn({
+							spaceUid: "remote",
+						}),
 						position: {
 							x: 4,
 							y: 1,
@@ -196,7 +209,10 @@ describe("multi-space owner ownership graph", () => {
 				(item) =>
 					item.item.uid === "ingot" &&
 					item.location.scope === "board" &&
-					item.location.space === 1,
+					item.location.space ===
+						readSpaceInstanceIdFn({
+							spaceUid: "remote",
+						}),
 			),
 		).toBe(true);
 		expect(
@@ -204,7 +220,10 @@ describe("multi-space owner ownership graph", () => {
 				(item) =>
 					item.item.uid === "tool" &&
 					item.location.scope === "board" &&
-					item.location.space === 1,
+					item.location.space ===
+						readSpaceInstanceIdFn({
+							spaceUid: "remote",
+						}),
 			),
 		).toBe(true);
 		expect(
@@ -212,7 +231,10 @@ describe("multi-space owner ownership graph", () => {
 				(item) =>
 					item.item.uid === "ingot" &&
 					item.location.scope === "board" &&
-					item.location.space === 0,
+					item.location.space ===
+						readSpaceInstanceIdFn({
+							spaceUid: "home",
+						}),
 			),
 		).toBe(false);
 	});

@@ -106,7 +106,7 @@ export const packFn = (id: string, title = id) => ({
 		resources: {
 			hero: "hero",
 		},
-		templates: [
+		spaces: [
 			{
 				atmosphereUid: "atmosphere:default",
 				uid: "initial",
@@ -118,12 +118,9 @@ export const packFn = (id: string, title = id) => ({
 		],
 		start: {
 			time: 720,
-			currentSpace: 0,
-			spaces: [
-				{
-					space: 0,
-					templateUid: "initial",
-				},
+			currentSpaceUid: "initial",
+			initialSpaceUids: [
+				"initial",
 			],
 		},
 	}),

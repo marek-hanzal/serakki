@@ -1,12 +1,8 @@
-import { Markdown } from "~/ui/ui/Markdown";
-import { AuthoredSpaceSchema } from "~/space/schema/AuthoredSpaceSchema";
 import { useSpaceDestinationController } from "~/authoring-form/ui/useSpaceDestinationController";
-import { TemplateSelector } from "~/template-authoring/ui/TemplateSelector";
+import { SpaceSelector } from "~/space-authoring/ui/SpaceSelector";
 import type { ReactNode } from "react";
 import { StudioChoiceControl } from "~/studio-control/ui/StudioChoiceControl";
-import { StudioNumberControl } from "~/studio-control/ui/StudioNumberControl";
 import { readDataUiFn } from "~/ui/fn/readDataUiFn";
-import { match, P } from "ts-pattern";
 
 interface SpaceDestinationControlProps extends useSpaceDestinationController.Props {
 	readonly description?: ReactNode;
@@ -26,44 +22,19 @@ export const SpaceDestinationControl = ({
 	trailing,
 	layout = "stacked",
 }: SpaceDestinationControlProps) => {
-	const { kind, templates, changeKindFn, changeTemplateFn } = useSpaceDestinationController({
+	const { kind, spaces, changeKindFn, changeSpaceFn } = useSpaceDestinationController({
 		value,
 		onChangeFn,
 	});
-	const destination = match(value)
-		.with(P.number, (space) => (
-			<StudioNumberControl
-				label="Space number"
-				description={
-					<Markdown>
-						{
-							"World Space numbers range from 0 to 9999. For item transport, this is the space the dropped item moves to. A Space outcome navigates the player to its own destination.\n\nUsually, use the same number here and in the related Space outcome so the item and the player arrive in the same space.\n"
-						}
-					</Markdown>
-				}
-				min={0}
-				max={AuthoredSpaceSchema.maxValue ?? undefined}
-				value={space}
-				onChangeFn={onChangeFn}
+	const destination =
+		value === "previous" ? null : (
+			<SpaceSelector
+				spaces={spaces}
+				value={value.spaceUid}
+				onChangeFn={changeSpaceFn}
 				error={error}
-				trailing={trailing}
 			/>
-		))
-		.with("previous", () => null)
-		.with(
-			{
-				type: "inventory",
-			},
-			({ templateUid }) => (
-				<TemplateSelector
-					templates={templates}
-					value={templateUid}
-					onChangeFn={changeTemplateFn}
-					error={error}
-				/>
-			),
-		)
-		.exhaustive();
+		);
 	return (
 		<div
 			className="grid min-w-0 content-start items-start gap-1.5 data-[ui-layout=columns]:grid-cols-2 data-[ui-layout=columns]:gap-x-[var(--ak-panel-padding)]"
@@ -82,7 +53,7 @@ export const SpaceDestinationControl = ({
 					value={kind}
 					options={[
 						{
-							value: "exact",
+							value: "space",
 							label: "Space",
 						},
 						{
@@ -106,6 +77,7 @@ export const SpaceDestinationControl = ({
 					}
 				>
 					{destination}
+					{trailing}
 				</div>
 			) : null}
 		</div>

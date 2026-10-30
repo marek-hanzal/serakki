@@ -6,7 +6,7 @@ export type GraphAuditFact =
 			readonly operationIds: readonly string[];
 	  }
 	| {
-			readonly kind: "template";
+			readonly kind: "space";
 			readonly count: number;
 			readonly nodeIds: readonly string[];
 	  };

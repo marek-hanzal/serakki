@@ -1,3 +1,4 @@
+import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { Effect, Random, Result } from "effect";
 import { expect, it } from "vitest";
@@ -13,7 +14,7 @@ import {
 	placementTestConfig,
 } from "~test/item-placement/support/placementTestConfig";
 
-it("rejects insufficient board capacity before allocating identities, including return leases", () => {
+it("rejects insufficient enabled-cell capacity before allocating identities, including return leases", () => {
 	let identities = 0;
 	const item = {
 		id: "origin",
@@ -28,8 +29,14 @@ it("rejects insufficient board capacity before allocating identities, including 
 			speedUpGameplay: false,
 		},
 		time: 720,
-		currentSpace: 0,
-		templateUidBySpace: {},
+		currentSpace: readSpaceInstanceIdFn({
+			spaceUid: "home",
+		}),
+		spaceUidByInstance: {
+			[readSpaceInstanceIdFn({
+				spaceUid: "home",
+			})]: "home",
+		},
 		jobs: [],
 		jobQueue: [],
 		defaultLineByOwnerItemId: {},
@@ -55,7 +62,9 @@ it("rejects insufficient board capacity before allocating identities, including 
 				id: "other-space",
 				location: {
 					...boardLocation(3),
-					space: 1,
+					space: readSpaceInstanceIdFn({
+						spaceUid: "remote",
+					}),
 				},
 			},
 		],
@@ -96,7 +105,24 @@ it("rejects insufficient board capacity before allocating identities, including 
 			]);
 			expect(identities).toBe(4);
 		}).pipe(
-			Effect.provideService(GameConfigFx, prepareGameConfigFn(placementTestConfig)),
+			Effect.provideService(
+				GameConfigFx,
+				prepareGameConfigFn(
+					GameConfigSchema.parse({
+						...placementTestConfig,
+						spaces: placementTestConfig.spaces.map((space) => ({
+							...space,
+							width: 5,
+							mask: [
+								{
+									x: 4,
+									y: 0,
+								},
+							],
+						})),
+					}),
+				),
+			),
 			Effect.provideService(
 				RuntimeIdentityFx,
 				Effect.sync(() => `identity-${++identities}`),
@@ -105,7 +131,7 @@ it("rejects insufficient board capacity before allocating identities, including 
 	);
 });
 
-it("places one random spawn beyond occupied and leased cells with stable ties and exact entropy", () => {
+it("places one random spawn on enabled cells beyond occupants and leases with exact entropy", () => {
 	const config = prepareGameConfigFn(
 		GameConfigSchema.parse({
 			...placementTestConfig,
@@ -116,6 +142,17 @@ it("places one random spawn beyond occupied and leased cells with stable ties an
 					height: 3,
 				},
 			},
+			spaces: placementTestConfig.spaces.map((space) => ({
+				...space,
+				width: 3,
+				height: 3,
+				mask: [
+					{
+						x: 0,
+						y: 1,
+					},
+				],
+			})),
 		}),
 	);
 	const origin = {
@@ -132,8 +169,14 @@ it("places one random spawn beyond occupied and leased cells with stable ties an
 			speedUpGameplay: false,
 		},
 		time: 720,
-		currentSpace: 0,
-		templateUidBySpace: {},
+		currentSpace: readSpaceInstanceIdFn({
+			spaceUid: "home",
+		}),
+		spaceUidByInstance: {
+			[readSpaceInstanceIdFn({
+				spaceUid: "home",
+			})]: "home",
+		},
 		jobs: [],
 		jobQueue: [],
 		defaultLineByOwnerItemId: {},
@@ -199,7 +242,7 @@ it("places one random spawn beyond occupied and leased cells with stable ties an
 			location: {
 				...boardLocation(0),
 				position: {
-					x: 0,
+					x: 2,
 					y: 1,
 				},
 			},

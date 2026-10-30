@@ -1,7 +1,5 @@
-import { isSpaceRetainedFn } from "~/space/fn/isSpaceRetainedFn";
-import { resolveInventoryFx } from "~/space/fx/resolveInventoryFx";
-import { applyBoardTemplateRuntimeFx } from "~/board-template/fx/applyBoardTemplateRuntimeFx";
-import { RuntimeFx } from "~/game-runtime/context/RuntimeFx";
+import { resolveSpaceInstanceFx } from "~/space/fx/resolveSpaceInstanceFx";
+import { resetSpaceRuntimeFx } from "~/space/fx/resetSpaceRuntimeFx";
 import { Effect } from "effect";
 import { match } from "ts-pattern";
 import type { ResolvedOutcomeRoll } from "~/outcome/type/ResolvedOutcomeRoll";
@@ -35,25 +33,11 @@ export const applyOutcomeRollFx = Effect.fn("applyOutcomeRollFx")(function* ({
 	overflow,
 	visitedMerges,
 }: applyOutcomeRollFx.Props) {
-	const previousRuntime = yield* (yield* RuntimeFx).read;
 	let draft = runtime;
 	const effects: EngineFact.AppliedOutcome[] = [];
 	const discarded: planBestEffortDropPlacementFx.Discarded[] = [];
 	for (const outcome of roll.outcome) {
-		if (
-			!isSpaceRetainedFn({
-				space: roll.origin.space,
-				previousRuntime,
-				runtime: draft,
-			}) ||
-			(ownershipRuntime !== previousRuntime &&
-				!isSpaceRetainedFn({
-					space: roll.origin.space,
-					previousRuntime: ownershipRuntime,
-					runtime: draft,
-				}))
-		)
-			break;
+		if (!Object.hasOwn(draft.spaceUidByInstance, roll.origin.space)) break;
 		yield* match(outcome)
 			.with(
 				{
@@ -119,14 +103,17 @@ export const applyOutcomeRollFx = Effect.fn("applyOutcomeRollFx")(function* ({
 				},
 				(outcome) =>
 					Effect.gen(function* () {
-						if (
-							!isSpaceRetainedFn({
-								space: outcome.space,
-								previousRuntime,
+						if (outcome.spaceUid !== undefined) {
+							const resolved = yield* resolveSpaceInstanceFx({
+								spaceUid: outcome.spaceUid,
 								runtime: draft,
-							})
-						)
-							return;
+							});
+							if (resolved === undefined) return;
+							draft = resolved.runtime;
+							if (resolved.initialization !== undefined)
+								effects.push(resolved.initialization);
+						}
+						if (!Object.hasOwn(draft.spaceUidByInstance, outcome.space)) return;
 						// Navigation stays in the draft; publication reads only the final space.
 						if (draft.currentSpace !== outcome.space)
 							draft = {
@@ -141,9 +128,9 @@ export const applyOutcomeRollFx = Effect.fn("applyOutcomeRollFx")(function* ({
 				},
 				(outcome) =>
 					Effect.gen(function* () {
-						const resolved = yield* resolveInventoryFx({
+						const resolved = yield* resolveSpaceInstanceFx({
 							ownerItemId: outcome.ownerItemId,
-							templateUid: outcome.templateUid,
+							spaceUid: outcome.spaceUid,
 							runtime: draft,
 						});
 						if (resolved === undefined) return;
@@ -157,22 +144,21 @@ export const applyOutcomeRollFx = Effect.fn("applyOutcomeRollFx")(function* ({
 			)
 			.with(
 				{
-					type: "template",
+					type: "space-reset",
 				},
 				(outcome) =>
 					Effect.gen(function* () {
-						const snapshot = yield* RuntimeFx;
-						const applied = yield* applyBoardTemplateRuntimeFx({
+						const applied = yield* resetSpaceRuntimeFx({
 							runtime: draft,
-							ownershipRuntime: yield* snapshot.read,
+							ownershipRuntime,
 							space: outcome.space,
-							templateUid: outcome.templateUid,
+							spaceUid: outcome.spaceUid,
 						});
 						draft = applied.runtime;
 						effects.push({
-							type: "template",
+							type: "space-reset",
 							space: outcome.space,
-							templateUid: outcome.templateUid,
+							spaceUid: outcome.spaceUid,
 							removed: applied.removed,
 						});
 					}),

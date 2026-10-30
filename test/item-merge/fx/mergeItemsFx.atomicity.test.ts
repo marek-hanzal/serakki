@@ -1,3 +1,4 @@
+import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Effect, Result } from "effect";
 import { describe, expect, it } from "vitest";
 
@@ -16,7 +17,9 @@ const boardItem = (id: "source" | "target", itemId: "source" | "target", x: numb
 	itemUid: itemId,
 	location: {
 		scope: "board" as const,
-		space: 0,
+		space: readSpaceInstanceIdFn({
+			spaceUid: "home",
+		}),
 		position: {
 			x,
 			y: 0,
@@ -55,8 +58,14 @@ const blockedOutputState = () =>
 			speedUpGameplay: false,
 		},
 		time: 720,
-		currentSpace: 0,
-		templateUidBySpace: {},
+		currentSpace: readSpaceInstanceIdFn({
+			spaceUid: "home",
+		}),
+		spaceUidByInstance: {
+			[readSpaceInstanceIdFn({
+				spaceUid: "home",
+			})]: "home",
+		},
 		items: [
 			boardItem("source", "source", 0),
 			boardItem("target", "target", 1),
@@ -65,7 +74,9 @@ const blockedOutputState = () =>
 				itemUid: "blocker",
 				location: {
 					scope: "board" as const,
-					space: 0,
+					space: readSpaceInstanceIdFn({
+						spaceUid: "home",
+					}),
 					position: {
 						x: 2,
 						y: 0,

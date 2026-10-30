@@ -131,13 +131,13 @@ it("serializes competing revision writes, drains idle, and detaches the successf
 	expect(current.revision).toBeGreaterThan(project.revision);
 });
 
-it("rejects global line collisions and changed broken template references while allowing unrelated unfinished drafts", async () => {
+it("rejects global line collisions and changed broken Space references while allowing unrelated unfinished drafts", async () => {
 	const repository = await Effect.runPromise(
 		createMemoryProjectRepositoryFx({
 			projects: [],
 		}),
 	);
-	const missingTemplateItem = ItemSchema.parse({
+	const missingSpaceItem = ItemSchema.parse({
 		...creation.config.items.water,
 		uid: "unfinished",
 		lines: [
@@ -152,8 +152,8 @@ it("rejects global line collisions and changed broken template references while 
 								type: "guaranteed",
 								outcome: [
 									{
-										type: "template",
-										templateUid: "not-authored",
+										type: "space-reset",
+										spaceUid: "not-authored",
 										rules: [],
 									},
 								],
@@ -180,11 +180,38 @@ it("rejects global line collisions and changed broken template references while 
 				},
 				items: {
 					...creation.config.items,
-					unfinished: missingTemplateItem,
+					unfinished: missingSpaceItem,
 				},
 			},
 		}),
 	);
+	await expect(
+		Effect.runPromise(
+			repository.replaceConfigFx({
+				projectId: project.projectId,
+				expectedRevision: project.revision,
+				config: {
+					...serializeGameConfigFn(project.config),
+					spaces: project.config.spaces.filter(
+						({ uid }) => uid !== project.config.start.currentSpaceUid,
+					),
+				},
+			}),
+		),
+	).rejects.toBeInstanceOf(ProjectRepositoryError);
+	expect(await Effect.runPromise(repository.readProjectFx(project.projectId))).toEqual(project);
+	const withoutPlacedItem = serializeGameConfigFn(project.config);
+	delete withoutPlacedItem.items.water;
+	await expect(
+		Effect.runPromise(
+			repository.replaceConfigFx({
+				projectId: project.projectId,
+				expectedRevision: project.revision,
+				config: withoutPlacedItem,
+			}),
+		),
+	).rejects.toBeInstanceOf(ProjectRepositoryError);
+	expect(await Effect.runPromise(repository.readProjectFx(project.projectId))).toEqual(project);
 	const first = await Effect.runPromise(
 		repository.upsertItemFx({
 			projectId: project.projectId,
@@ -203,8 +230,8 @@ it("rejects global line collisions and changed broken template references while 
 										type: "guaranteed",
 										outcome: [
 											{
-												type: "template",
-												templateUid: "initial",
+												type: "space-reset",
+												spaceUid: "initial",
 												rules: [],
 											},
 											{
@@ -241,12 +268,12 @@ it("rejects global line collisions and changed broken template references while 
 				projectId: project.projectId,
 				expectedRevision: first.revision,
 				item: {
-					...missingTemplateItem,
+					...missingSpaceItem,
 					title: "Changed unfinished",
 				},
 			}),
 		),
-	).rejects.toThrow("template not-authored does not exist");
+	).rejects.toThrow("space not-authored does not exist");
 	await expect(
 		Effect.runPromise(
 			repository.replaceConfigFx({
@@ -254,11 +281,11 @@ it("rejects global line collisions and changed broken template references while 
 				expectedRevision: first.revision,
 				config: {
 					...serializeGameConfigFn(first.config),
-					templates: [],
+					spaces: [],
 				},
 			}),
 		),
-	).rejects.toThrow("template initial does not exist");
+	).rejects.toThrow("space initial does not exist");
 	await expect(
 		Effect.runPromise(
 			repository.replaceConfigFx({
@@ -351,7 +378,7 @@ it("applies authoritative force-delete cleanup and note reconciliation in one co
 		}),
 	);
 	expect(deleted.config.itemById.has("water")).toBe(false);
-	expect(deleted.config.templates?.[0]?.board).toEqual([]);
+	expect(deleted.config.spaces?.[0]?.board).toEqual([]);
 	const updated = (await Effect.runPromise(repository.listNotesFx(project.projectId)))[0];
 	expect(updated?.itemUids).toEqual([]);
 	expect(updated?.resourceUids).toEqual([

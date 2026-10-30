@@ -1,12 +1,10 @@
 import type { GameConfig } from "~/game-config/type/GameConfig";
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
 import type { InventoryIssueSchema } from "~/space/schema/InventoryIssueSchema";
-import { InventorySpaceMin } from "~/space/constant/InventorySpaceMin";
-import { InventorySpaceMax } from "~/space/constant/InventorySpaceMax";
-import { AuthoredSpaceMax } from "~/space/constant/AuthoredSpaceMax";
-import { match, P } from "ts-pattern";
+import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
+import { readPhysicalRootOriginFn } from "~/item-location/fn/readPhysicalRootOriginFn";
 
-/** Every Inventory has one initialized owner; every live Space reference is world or owned Inventory. */
+/** Every exact instance is initialized from a valid definition and has one truthful owner. */
 export const checkInventoriesFn = ({
 	runtime,
 	config,
@@ -14,90 +12,74 @@ export const checkInventoriesFn = ({
 	readonly runtime: RuntimeSchema.Type;
 	readonly config: GameConfig;
 }): readonly InventoryIssueSchema.Type[] => {
-	const templateUids = new Set(config.templates?.map(({ uid }) => uid) ?? []);
-	const owners = new Set<number>();
+	const definitions = new Set(config.spaces?.map(({ uid }) => uid) ?? []);
+	const globals = new Set(
+		[
+			...definitions,
+		].map((spaceUid) =>
+			readSpaceInstanceIdFn({
+				spaceUid,
+			}),
+		),
+	);
+	const owners = new Set<string>();
 	const issues: InventoryIssueSchema.Type[] = [];
+	const addIssueFn = (
+		space: string,
+		path: InventoryIssueSchema.Type["path"],
+		reason: InventoryIssueSchema.Type["reason"],
+		itemId?: string,
+	) => {
+		issues.push({
+			type: "space:inventory",
+			space,
+			path,
+			reason,
+			...(itemId === undefined
+				? {}
+				: {
+						itemId,
+					}),
+		});
+	};
 	for (const [index, item] of runtime.items.entries()) {
-		for (const [creatingTemplateUid, space] of Object.entries(item.inventories ?? {})) {
-			const activeTemplateUid = runtime.templateUidBySpace[space];
-			const reason = match({
-				owned: owners.has(space),
-				outOfRange: space < InventorySpaceMin || space > InventorySpaceMax,
-				templatesPresent:
-					activeTemplateUid !== undefined &&
-					templateUids.has(activeTemplateUid) &&
-					templateUids.has(creatingTemplateUid),
-			})
-				.with(
-					{
-						owned: true,
-					},
-					() => "duplicate-owner" as const,
-				)
-				.with(
-					{
-						outOfRange: true,
-					},
-					() => "invalid-address" as const,
-				)
-				.with(
-					{
-						templatesPresent: false,
-					},
-					() => "missing-template" as const,
-				)
-				.otherwise(() => undefined);
+		for (const [spaceUid, space] of Object.entries(item.inventories ?? {})) {
+			const path = [
+				"items",
+				index,
+				"inventories",
+				spaceUid,
+			];
+			if (owners.has(space)) addIssueFn(space, path, "duplicate-owner", item.id);
+			if (
+				space !==
+				readSpaceInstanceIdFn({
+					spaceUid,
+					ownerItemId: item.id,
+				})
+			)
+				addIssueFn(space, path, "invalid-instance", item.id);
+			if (!definitions.has(spaceUid)) addIssueFn(space, path, "missing-space", item.id);
+			if (!Object.hasOwn(runtime.spaceUidByInstance, space))
+				addIssueFn(space, path, "uninitialized-instance", item.id);
 			owners.add(space);
-			if (reason !== undefined)
-				issues.push({
-					type: "space:inventory",
-					itemId: item.id,
-					space,
-					path: [
-						"items",
-						index,
-						"inventories",
-						creatingTemplateUid,
-					],
-					reason,
-				});
 		}
 	}
+	for (const [space, spaceUid] of Object.entries(runtime.spaceUidByInstance)) {
+		const path = [
+			"spaceUidByInstance",
+			space,
+		];
+		if (!definitions.has(spaceUid)) addIssueFn(space, path, "missing-space");
+		if (!globals.has(space) && !owners.has(space)) addIssueFn(space, path, "missing-owner");
+	}
 	const checkReferenceFn = (
-		space: number,
+		space: string,
 		path: InventoryIssueSchema.Type["path"],
 		itemId?: string,
 	) => {
-		if (space <= AuthoredSpaceMax) return;
-		const reason = match({
-			outOfRange: space < InventorySpaceMin || space > InventorySpaceMax,
-			owned: owners.has(space),
-		})
-			.with(
-				{
-					outOfRange: true,
-				},
-				() => "invalid-address" as const,
-			)
-			.with(
-				{
-					owned: false,
-				},
-				() => "missing-owner" as const,
-			)
-			.otherwise(() => undefined);
-		if (reason !== undefined)
-			issues.push({
-				type: "space:inventory",
-				...(itemId === undefined
-					? {}
-					: {
-							itemId,
-						}),
-				space,
-				path,
-				reason,
-			});
+		if (!Object.hasOwn(runtime.spaceUidByInstance, space))
+			addIssueFn(space, path, "uninitialized-instance", itemId);
 	};
 	checkReferenceFn(runtime.currentSpace, [
 		"currentSpace",
@@ -106,53 +88,27 @@ export const checkInventoriesFn = ({
 		checkReferenceFn(runtime.previousSpace, [
 			"previousSpace",
 		]);
-	for (const space of Object.keys(runtime.templateUidBySpace))
-		checkReferenceFn(Number(space), [
-			"templateUidBySpace",
-			space,
-		]);
 	for (const [index, item] of runtime.items.entries()) {
-		match(item.location)
-			.with(
-				{
-					scope: "board",
-				},
-				({ space }) =>
-					checkReferenceFn(
-						space,
-						[
+		const origin = readPhysicalRootOriginFn(item.location);
+		if (origin !== undefined)
+			checkReferenceFn(
+				origin.space,
+				item.location.scope === "board"
+					? [
 							"items",
 							index,
 							"location",
 							"space",
-						],
-						item.id,
-					),
-			)
-			.with(
-				{
-					scope: P.union("delivery", "terminal"),
-				},
-				({ origin }) =>
-					checkReferenceFn(
-						origin.space,
-						[
+						]
+					: [
 							"items",
 							index,
 							"location",
 							"origin",
 							"space",
 						],
-						item.id,
-					),
-			)
-			.with(
-				{
-					scope: P.union("input", "job", "reserved"),
-				},
-				() => undefined,
-			)
-			.exhaustive();
+				item.id,
+			);
 		if (item.location.scope === "delivery" && item.location.phase === "returning")
 			checkReferenceFn(
 				item.location.returnFrom.space,

@@ -49,12 +49,12 @@ export const ProjectSectionHelp: Record<ProjectSectionId, StudioPageHelp.Content
 			<>
 				<Markdown>
 					{
-						"Choose which **Template** each **Space** starts with. A Space is one of the game's Boards or storage areas. Its Template supplies the size and starting Items; several Spaces can use the same layout.\n\nChange the **Space** number to edit another starting area. Editing its Board also edits the selected Template, so other starting areas using that Template share the changes. **Save** saves the assignments and layouts together.\n\nA Space without a Template starts empty at the project's default Board size."
+						"Choose the **Starting Space** and the global Spaces to **Initialize at startup**. Those instances begin simulating immediately, even before the player visits them. Other global instances initialize on their first successful use. Inventory instances initialize through the owning Item's first interaction.\n\nThe Board preview edits the same named Space definition as the Spaces catalogue. Save keeps those edits and the startup selection together. Space definitions themselves have no global or Inventory mode."
 					}
 				</Markdown>
 				<Markdown>
 					{
-						"### Editing the starting layout\n\n- **Click** an empty cell to choose an item.\n- **Right-click** removes one item.\n- Hold **Alt/Cmd** and drag, or use **Alt/Cmd + Arrow**, to move an item and replace the destination.\n- **Minus** or **Delete** removes the item.\n"
+						"### Editing the starting layout\n\nUse the tool panel beside the Board. **Move** drags Items without modifiers and swaps occupied cells. **Paint Item** keeps the selected Item as a brush for repeated click-and-drag placement; **Erase Items** removes placements. **Disable cells** and **Enable cells** draw the usable shape with the same brush gesture.\n\nMask painting keeps dimmed Item guides. Move or erase an Item left on a disabled cell before saving. Width, height, mask and content remain one draft.\n"
 					}
 				</Markdown>
 			</>

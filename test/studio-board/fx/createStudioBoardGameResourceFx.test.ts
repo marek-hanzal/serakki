@@ -1,3 +1,4 @@
+import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
 import { readTestRendererApiFn } from "~test/support/readTestRendererApiFn";
 import { TickClockFx } from "~/game-tick/context/TickClockFx";
@@ -319,19 +320,23 @@ describe("Board Scenario createStudioBoardGameResourceFx", () => {
 					},
 				},
 				{
-					id: "apply_template-7",
-					type: "apply_template",
+					id: "reset_space-7",
+					type: "reset_space",
 					data: {
-						templateUid: "initial",
-						space: 1,
+						spaceUid: "initial",
+						space: readSpaceInstanceIdFn({
+							spaceUid: "remote",
+						}),
 					},
 				},
 				{
-					id: "apply_template-8",
-					type: "apply_template",
+					id: "reset_space-8",
+					type: "reset_space",
 					data: {
-						templateUid: "missing",
-						space: 1,
+						spaceUid: "missing",
+						space: readSpaceInstanceIdFn({
+							spaceUid: "remote",
+						}),
 					},
 				},
 				{
@@ -352,11 +357,11 @@ describe("Board Scenario createStudioBoardGameResourceFx", () => {
 					status: "success",
 				},
 				{
-					id: "apply_template-7",
+					id: "reset_space-7",
 					status: "success",
 				},
 				{
-					id: "apply_template-8",
+					id: "reset_space-8",
 					status: "failed",
 				},
 				{
@@ -366,7 +371,13 @@ describe("Board Scenario createStudioBoardGameResourceFx", () => {
 			]);
 			const state = yield* SubscriptionRef.get(owner.state);
 			if (state.type !== "ready") throw new Error("Board is missing.");
-			expect(state.resource.game.getSnapshotFn().templateUidBySpace[1]).toBe("initial");
+			expect(
+				state.resource.game.getSnapshotFn().spaceUidByInstance[
+					readSpaceInstanceIdFn({
+						spaceUid: "remote",
+					})
+				],
+			).toBe("initial");
 			yield* owner.releaseCurrentFx;
 		}),
 	);
@@ -405,11 +416,13 @@ describe("Board Scenario createStudioBoardGameResourceFx", () => {
 					},
 				},
 				{
-					id: "apply_template-11",
-					type: "apply_template",
+					id: "reset_space-11",
+					type: "reset_space",
 					data: {
-						templateUid: "initial",
-						space: 1,
+						spaceUid: "initial",
+						space: readSpaceInstanceIdFn({
+							spaceUid: "remote",
+						}),
 					},
 				},
 				{
@@ -433,7 +446,13 @@ describe("Board Scenario createStudioBoardGameResourceFx", () => {
 			const after = yield* SubscriptionRef.get(owner.state);
 			if (after.type !== "ready") throw new Error("Reset Board is missing.");
 			expect(after.resource.game).not.toBe(before.resource.game);
-			expect(after.resource.game.getSnapshotFn().templateUidBySpace[1]).toBeUndefined();
+			expect(
+				after.resource.game.getSnapshotFn().spaceUidByInstance[
+					readSpaceInstanceIdFn({
+						spaceUid: "remote",
+					})
+				],
+			).toBeUndefined();
 			expect(yield* SubscriptionRef.get(owner.manualMode)).toBe(true);
 			yield* owner.releaseCurrentFx;
 		}),
@@ -475,7 +494,9 @@ describe("Board Scenario createStudioBoardGameResourceFx", () => {
 					itemUid: "water",
 					location: {
 						scope: "board",
-						space: 1,
+						space: readSpaceInstanceIdFn({
+							spaceUid: "remote",
+						}),
 						position: {
 							x: 0,
 							y: 0,

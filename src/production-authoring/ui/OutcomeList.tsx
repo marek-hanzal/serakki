@@ -3,12 +3,11 @@ import type { ProductionDraft } from "~/production-authoring/type/ProductionDraf
 import { editStudioCollectionFn } from "~/studio-control/fn/editStudioCollectionFn";
 
 import {
-	DoorOpen,
 	Footprints,
 	History,
 	MapPin,
 	ListMusic,
-	PanelsTopLeft,
+	Map as MapIcon,
 	Shuffle,
 	Sparkles,
 } from "lucide-react";
@@ -28,7 +27,7 @@ import { OutcomeOption } from "~/production-authoring/ui/OutcomeOption";
 import type { ActionMenuOption } from "~/ui/type/ActionMenuOption";
 
 const readOutcomeAddOptionsFn = (
-	inventoryTemplateUid: string | undefined,
+	inventorySpaceUid: string | undefined,
 	onSelectFn: (outcome: ProductionDraft.Outcome) => void,
 ): readonly ActionMenuOption[] => [
 	{
@@ -64,12 +63,15 @@ const readOutcomeAddOptionsFn = (
 	{
 		id: "space",
 		label: "Space",
-		description: "Move to an exact space number.",
-		icon: <DoorOpen className="size-5" />,
+		description: "Enter the shared global instance of a named Space.",
+		icon: <MapIcon className="size-5" />,
 		onSelectFn: () =>
 			onSelectFn({
 				type: "space",
-				space: 0,
+				space: {
+					type: "space",
+					spaceUid: inventorySpaceUid ?? "",
+				},
 				rules: [],
 			}),
 	},
@@ -89,28 +91,28 @@ const readOutcomeAddOptionsFn = (
 		id: "space-inventory",
 		label: "Inventory",
 		description:
-			"Open this Item's own storage area. The first time it is opened, the selected Template supplies its size and starting Items.",
+			"Open this Item's own storage area. The first time it is opened, the selected Space supplies its size and starting Items.",
 		icon: <Sparkles className="size-5" />,
 		onSelectFn: () =>
 			onSelectFn({
 				type: "space",
 				space: {
 					type: "inventory",
-					templateUid: inventoryTemplateUid ?? "",
+					spaceUid: inventorySpaceUid ?? "",
 				},
 				rules: [],
 			}),
 	},
 	{
-		id: "template",
-		label: "Template",
+		id: "space-reset",
+		label: "Reset Space",
 		description:
-			"Replace the Board where this action happens with a Template, or choose a different Space to replace.",
-		icon: <PanelsTopLeft className="size-5" />,
+			"Replace the Board where this action happens with a Space, or choose a different Space to replace.",
+		icon: <MapIcon className="size-5" />,
 		onSelectFn: () =>
 			onSelectFn({
-				type: "template",
-				templateUid: "",
+				type: "space-reset",
+				spaceUid: "",
 				rules: [],
 			}),
 	},
@@ -149,14 +151,14 @@ export const OutcomeList = ({
 	const presentations = value.map((outcome) =>
 		readOutcomePresentationFn({
 			outcome,
-			templates: project.config.templates,
+			spaces: project.config.spaces,
 			playlists: project.config.music?.playlists,
 			readItemLabelFn,
 		}),
 	);
 	const onEditFn = (edit: editStudioCollectionFn.Edit<ProductionDraft.Outcome>) =>
 		onChangeFn(editStudioCollectionFn(value, edit));
-	const addOptions = readOutcomeAddOptionsFn(project.config.templates?.[0]?.uid, (outcome) =>
+	const addOptions = readOutcomeAddOptionsFn(project.config.spaces?.[0]?.uid, (outcome) =>
 		onEditFn({
 			type: "append",
 			value: outcome,

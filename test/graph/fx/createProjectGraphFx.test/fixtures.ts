@@ -45,8 +45,10 @@ export const projectFn = (
 		},
 		start: {
 			time: 720,
-			currentSpace: 0,
-			spaces: [],
+			currentSpaceUid: "home",
+			initialSpaceUids: [
+				"home",
+			],
 		},
 		items: Object.fromEntries(
 			ids.map((uid) => {
@@ -81,6 +83,17 @@ export const projectFn = (
 				];
 			}),
 		),
+		spaces: [
+			{
+				uid: "home",
+				title: "home",
+				width: 4,
+				height: 4,
+				atmosphereUid: "atmosphere:default",
+				mask: [],
+				board: [],
+			},
+		],
 	});
 	return {
 		projectId: "graph",

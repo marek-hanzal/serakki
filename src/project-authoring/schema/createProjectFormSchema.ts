@@ -14,23 +14,13 @@ export const createProjectFormSchema = (
 	ProjectFormSchema.superRefine((value, context) => {
 		const draft =
 			baseline === undefined ? undefined : applyProjectFormDraftFn(project, value, baseline);
-		for (const uid of draft?.missingTemplateUids ?? [])
+		for (const uid of draft?.missingSpaceUids ?? [])
 			context.addIssue({
 				code: "custom",
-				message: "This edited template was deleted while you were editing.",
+				message: "This edited space was deleted while you were editing.",
 				path: [
-					"templates",
-					value.templates.findIndex((template) => template.uid === uid),
-				],
-			});
-		for (const space of draft?.missingStartSpaces ?? [])
-			context.addIssue({
-				code: "custom",
-				message: "This edited initial space was deleted while you were editing.",
-				path: [
-					"start",
 					"spaces",
-					value.start.spaces.findIndex((entry) => entry.space === space),
+					value.spaces.findIndex((space) => space.uid === uid),
 				],
 			});
 		const { issues } = prepareProjectConfigFn({

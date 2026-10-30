@@ -1,4 +1,4 @@
-import type { TemplateSchema } from "~/board-template/schema/TemplateSchema";
+import type { SpaceSchema } from "~/space/schema/SpaceSchema";
 import { GameSourceFileSchema } from "~/game-config-source/schema/GameSourceFileSchema";
 import { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import { LineSchema } from "~/production-line/schema/LineSchema";
@@ -129,9 +129,10 @@ export const createRootSource = ({
 	materials = Object.keys(items).map((uid) =>
 		createTestMaterial(`artwork:${uid}`, `artwork:${uid}`),
 	),
-	templates = [
+	spaces = [
 		{
 			atmosphereUid: "atmosphere:default",
+			mask: [],
 			uid: "initial",
 			title: "Initial",
 			width: 3,
@@ -141,12 +142,9 @@ export const createRootSource = ({
 	],
 	start = {
 		time: 720,
-		currentSpace: 0,
-		spaces: [
-			{
-				space: 0,
-				templateUid: "initial",
-			},
+		currentSpaceUid: "initial",
+		initialSpaceUids: [
+			"initial",
 		],
 	},
 }: {
@@ -154,7 +152,7 @@ export const createRootSource = ({
 	items?: Record<string, unknown>;
 	materials?: MaterialSchema.Type[];
 	start?: StartSchema.Type;
-	templates?: TemplateSchema.Type[];
+	spaces?: SpaceSchema.Type[];
 } = {}) =>
 	GameSourceFileSchema.parse({
 		path,
@@ -185,7 +183,7 @@ export const createRootSource = ({
 				},
 			},
 			start,
-			templates,
+			spaces,
 			items,
 		},
 	});

@@ -1,3 +1,4 @@
+import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import type { CommittedTransitionSchema } from "~/game-runtime/schema/CommittedTransitionSchema";
 import { Effect, Result } from "effect";
 import { describe, expect, it } from "vitest";
@@ -68,7 +69,9 @@ it("rejects a duplicate candidate without publishing its facts or changing the s
 		const item = before.runtime.items[0];
 		const destination = {
 			scope: "board" as const,
-			space: 1,
+			space: readSpaceInstanceIdFn({
+				spaceUid: "remote",
+			}),
 			position: {
 				x: 0,
 				y: 0,
@@ -97,6 +100,10 @@ it("rejects a duplicate candidate without publishing its facts or changing the s
 							undefined,
 							{
 								...runtime,
+								spaceUidByInstance: {
+									...runtime.spaceUidByInstance,
+									[destination.space]: "remote",
+								},
 								items: [
 									...runtime.items,
 									{
@@ -156,7 +163,13 @@ it("rejects a duplicate candidate without publishing its facts or changing the s
 					"accepted",
 					{
 						...runtime,
-						currentSpace: 1,
+						spaceUidByInstance: {
+							...runtime.spaceUidByInstance,
+							[destination.space]: "remote",
+						},
+						currentSpace: readSpaceInstanceIdFn({
+							spaceUid: "remote",
+						}),
 					},
 				] as const),
 			),
@@ -170,8 +183,12 @@ it("rejects a duplicate candidate without publishing its facts or changing the s
 		expect(accepted.transition?.events).toEqual([
 			{
 				type: "current-space:changed",
-				previousSpace: 0,
-				currentSpace: 1,
+				previousSpace: readSpaceInstanceIdFn({
+					spaceUid: "start",
+				}),
+				currentSpace: readSpaceInstanceIdFn({
+					spaceUid: "remote",
+				}),
 			},
 		]);
 		await Effect.runPromise(session.flushSaveFx);

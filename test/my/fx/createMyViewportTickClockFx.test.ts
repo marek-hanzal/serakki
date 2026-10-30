@@ -1,3 +1,4 @@
+import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 // @vitest-environment jsdom
 import { it } from "@effect/vitest";
 import { Effect, Exit, Scope } from "effect";
@@ -40,7 +41,9 @@ it.effect(
 						itemUid: "forge",
 						location: {
 							scope: "board",
-							space: 0,
+							space: readSpaceInstanceIdFn({
+								spaceUid: "home",
+							}),
 							position: {
 								x: 0,
 								y: 0,

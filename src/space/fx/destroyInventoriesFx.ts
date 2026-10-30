@@ -1,3 +1,4 @@
+import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Effect } from "effect";
 import { GameConfigFx } from "~/game-config/context/GameConfigFx";
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
@@ -83,12 +84,15 @@ export const destroyInventoriesFx = Effect.fn("destroyInventoriesFx")(function* 
 			: {
 					atmosphereBySpace: Object.fromEntries(
 						Object.entries(runtime.atmosphereBySpace).filter(
-							([key]) => !spaces.has(Number(key)),
+							([key]) => !spaces.has(key),
 						),
 					),
 				}),
 		currentSpace: spaces.has(runtime.currentSpace)
-			? (previousSpace ?? config.start.currentSpace)
+			? (previousSpace ??
+				readSpaceInstanceIdFn({
+					spaceUid: config.start.currentSpaceUid,
+				}))
 			: runtime.currentSpace,
 		previousSpace,
 		items: runtime.items.filter(({ id }) => !discardedIds.has(id)),
@@ -99,10 +103,8 @@ export const destroyInventoriesFx = Effect.fn("destroyInventoriesFx")(function* 
 				([id]) => !discardedIds.has(id),
 			),
 		),
-		templateUidBySpace: Object.fromEntries(
-			Object.entries(runtime.templateUidBySpace).filter(
-				([space]) => !spaces.has(Number(space)),
-			),
+		spaceUidByInstance: Object.fromEntries(
+			Object.entries(runtime.spaceUidByInstance).filter(([space]) => !spaces.has(space)),
 		),
 	};
 	let returnedRuntime = draft;

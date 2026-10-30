@@ -5,7 +5,7 @@ import type { LocatedItemSchema } from "~/game-scene/schema/LocatedItemSchema";
 
 export const LocateRequestSchema = z.strictObject({
 	space: BoardLocationSchema.shape.space,
-	templateUid: IdSchema,
+	spaceUid: IdSchema,
 	itemUid: IdSchema,
 	itemId: IdSchema.optional(),
 	near: z.strictObject({

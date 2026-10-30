@@ -1,3 +1,4 @@
+import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Effect } from "effect";
 import { expect, it } from "vitest";
 import { GameConfigFx } from "~/game-config/context/GameConfigFx";
@@ -11,7 +12,13 @@ import { relocateBoardItemFx } from "~/item-placement/fx/relocateBoardItemFx";
 import { RuntimeIdentityFx } from "~/runtime-identity/context/RuntimeIdentityFx";
 import { placementTestConfig } from "~test/item-placement/support/placementTestConfig";
 
-const boardFn = (x: number, y: number, space = 0) => ({
+const boardFn = (
+	x: number,
+	y: number,
+	space = readSpaceInstanceIdFn({
+		spaceUid: "home",
+	}),
+) => ({
 	scope: "board" as const,
 	space,
 	position: {
@@ -67,6 +74,11 @@ const config = prepareGameConfigFn(
 				],
 			},
 		},
+		spaces: placementTestConfig.spaces.map((space) => ({
+			...space,
+			width: 3,
+			height: 3,
+		})),
 	}),
 );
 
@@ -84,8 +96,17 @@ const fixtureFn = (scope: "input" | "board") => {
 			speedUpGameplay: false,
 		},
 		time: 720,
-		currentSpace: 7,
-		templateUidBySpace: {},
+		currentSpace: readSpaceInstanceIdFn({
+			spaceUid: "room-7",
+		}),
+		spaceUidByInstance: {
+			[readSpaceInstanceIdFn({
+				spaceUid: "home",
+			})]: "home",
+			[readSpaceInstanceIdFn({
+				spaceUid: "room-7",
+			})]: "room-7",
+		},
 		jobs: [],
 		jobQueue: [],
 		defaultLineByOwnerItemId: {
@@ -125,7 +146,17 @@ const fixtureFn = (scope: "input" | "board") => {
 				returnFrom: boardFn(0, 0),
 				remainingDurationMs: 100,
 			}),
-			itemFn("other-space", "blocker", boardFn(0, 1, 7)),
+			itemFn(
+				"other-space",
+				"blocker",
+				boardFn(
+					0,
+					1,
+					readSpaceInstanceIdFn({
+						spaceUid: "room-7",
+					}),
+				),
+			),
 		],
 	});
 };
@@ -209,68 +240,65 @@ it.each([
 	},
 );
 
-it.each([
-	"input",
-	"board",
-] as const)(
-	"rejects full destinations for %s without revisions even with a saved origin outside current bounds",
-	(scope) => {
-		const runtime = fixtureFn(scope);
-		if (scope === "board")
-			runtime.items[1] = {
-				...runtime.items[1]!,
-				location: boardFn(9, 9),
-			};
-		for (let y = 0; y < 3; y++)
-			for (let x = 0; x < 3; x++) {
-				if (x === 1 && (y === 0 || y === 1)) continue;
-				runtime.items.push({
-					id: `blocker:${x}:${y}`,
-					item: config.itemById.get("blocker")!,
-					revision: "revision:blocker",
-					location: boardFn(x, y),
-				});
-			}
-		const before = structuredClone(runtime);
-		let revisions = 0;
-		Effect.runSync(
-			Effect.gen(function* () {
-				expect(
-					(yield* checkRuntimeFx({
-						runtime,
-					})).issues,
-				).toEqual([]);
-				const props = {
-					itemId: "source",
-					origin: boardFn(9, 9),
-					originItemId: "owner",
+it("rejects a full enabled-cell destination for buffered returns without allocating revisions", () => {
+	const runtime = fixtureFn("input");
+	for (let y = 0; y < 3; y++)
+		for (let x = 0; x < 3; x++) {
+			if ((x === 1 && (y === 0 || y === 1)) || (x === 2 && y === 2)) continue;
+			runtime.items.push({
+				id: `blocker:${x}:${y}`,
+				item: config.itemById.get("blocker")!,
+				revision: "revision:blocker",
+				location: boardFn(x, y),
+			});
+		}
+	const before = structuredClone(runtime);
+	let revisions = 0;
+	Effect.runSync(
+		Effect.gen(function* () {
+			expect(
+				(yield* checkRuntimeFx({
 					runtime,
-				};
-				const result =
-					scope === "input"
-						? yield* Effect.result(placeRuntimeItemFx(props))
-						: yield* Effect.result(relocateBoardItemFx(props));
-				expect(result._tag).toBe("Failure");
-				if (result._tag === "Failure")
-					expect({
-						...result.failure,
-					}).toEqual({
-						_tag: "PlacementUnavailableError",
-						itemUid: "log",
-						placement: "drop",
-						quantity: 1,
-						remainingQuantity: 1,
-						reason: "board:full",
-					});
-			}).pipe(
-				Effect.provideService(GameConfigFx, config),
-				Effect.provideService(
-					RuntimeIdentityFx,
-					Effect.sync(() => `test-${++revisions}`),
-				),
+				})).issues,
+			).toEqual([]);
+			const props = {
+				itemId: "source",
+				origin: boardFn(9, 9),
+				originItemId: "owner",
+				runtime,
+			};
+			const result = yield* Effect.result(placeRuntimeItemFx(props));
+			expect(result._tag).toBe("Failure");
+			if (result._tag === "Failure")
+				expect({
+					...result.failure,
+				}).toEqual({
+					_tag: "PlacementUnavailableError",
+					itemUid: "log",
+					placement: "drop",
+					quantity: 1,
+					remainingQuantity: 1,
+					reason: "board:full",
+				});
+		}).pipe(
+			Effect.provideService(GameConfigFx, {
+				...config,
+				spaces: config.spaces.map((space) => ({
+					...space,
+					mask: [
+						{
+							x: 2,
+							y: 2,
+						},
+					],
+				})),
+			}),
+			Effect.provideService(
+				RuntimeIdentityFx,
+				Effect.sync(() => `test-${++revisions}`),
 			),
-		);
-		expect(revisions).toBe(0);
-		expect(runtime).toEqual(before);
-	},
-);
+		),
+	);
+	expect(revisions).toBe(0);
+	expect(runtime).toEqual(before);
+});

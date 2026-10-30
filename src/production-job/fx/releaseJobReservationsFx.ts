@@ -2,7 +2,6 @@ import { placeRuntimeItemBestEffortFx } from "~/item-placement/fx/placeRuntimeIt
 import { Effect } from "effect";
 import { discardRuntimeItemOwnedStateFx } from "~/game-runtime/fx/discardRuntimeItemOwnedStateFx";
 import { removeRuntimeItemIdentityFx } from "~/game-runtime/fx/removeRuntimeItemIdentityFx";
-import { isSpaceRetainedFn } from "~/space/fn/isSpaceRetainedFn";
 
 import type { IdSchema } from "~/game-value/schema/IdSchema";
 import type { BoardLocationSchema } from "~/item-location/schema/BoardLocationSchema";
@@ -42,13 +41,7 @@ export const releaseJobReservationsFx = Effect.fn("releaseJobReservationsFx")(fu
 			Effect.gen(function* () {
 				const current = state.runtime.items.find((item) => item.id === reservation.id);
 				if (current === undefined) return state;
-				if (
-					!isSpaceRetainedFn({
-						space: origin.space,
-						previousRuntime: ownershipRuntime,
-						runtime: state.runtime,
-					})
-				) {
+				if (!Object.hasOwn(state.runtime.spaceUidByInstance, origin.space)) {
 					// This is room destruction, not overflow or material expiry. No
 					// refund, terminal outcome or fallback destination may revive it.
 					const detached = yield* discardRuntimeItemOwnedStateFx({

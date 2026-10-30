@@ -1,3 +1,4 @@
+import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { createTestMaterial } from "~test/artwork-material/support/createTestMaterial";
 import { Effect } from "effect";
 
@@ -70,8 +71,10 @@ export const createJobTestConfig = (maxQueueSize = 2, runtimeMs = 1_000) =>
 		},
 		start: {
 			time: 720,
-			currentSpace: 0,
-			spaces: [],
+			currentSpaceUid: "home",
+			initialSpaceUids: [
+				"home",
+			],
 		},
 		items: {
 			forge: {
@@ -139,6 +142,40 @@ export const createJobTestConfig = (maxQueueSize = 2, runtimeMs = 1_000) =>
 				}),
 			},
 		},
+		spaces: [
+			{
+				uid: "home",
+				title: "home",
+				width: 5,
+				height: 2,
+				atmosphereUid: "atmosphere:default",
+				board: [],
+			},
+			{
+				uid: "initial",
+				title: "initial",
+				width: 5,
+				height: 2,
+				atmosphereUid: "atmosphere:default",
+				board: [],
+			},
+			{
+				uid: "remote",
+				title: "remote",
+				width: 5,
+				height: 2,
+				atmosphereUid: "atmosphere:default",
+				board: [],
+			},
+			{
+				uid: "room-7",
+				title: "room-7",
+				width: 5,
+				height: 2,
+				atmosphereUid: "atmosphere:default",
+				board: [],
+			},
+		],
 	});
 
 export const prepareJobLineFx = Effect.fn("prepareJobLineFx")(function* () {
@@ -147,7 +184,9 @@ export const prepareJobLineFx = Effect.fn("prepareJobLineFx")(function* () {
 		itemUid: "forge",
 		location: {
 			scope: "board",
-			space: 0,
+			space: readSpaceInstanceIdFn({
+				spaceUid: "home",
+			}),
 			position: {
 				x: 0,
 				y: 0,
@@ -160,7 +199,9 @@ export const prepareJobLineFx = Effect.fn("prepareJobLineFx")(function* () {
 			itemUid: "water",
 			location: {
 				scope: "board",
-				space: 0,
+				space: readSpaceInstanceIdFn({
+					spaceUid: "home",
+				}),
 				position: {
 					x: 1 + (index % 3),
 					y: Math.floor(index / 3),
@@ -182,7 +223,9 @@ export const prepareJobLineFx = Effect.fn("prepareJobLineFx")(function* () {
 			itemUid: "tool",
 			location: {
 				scope: "board",
-				space: 0,
+				space: readSpaceInstanceIdFn({
+					spaceUid: "home",
+				}),
 				position: {
 					x: 2,
 					y: 0,

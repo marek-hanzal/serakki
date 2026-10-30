@@ -25,7 +25,7 @@ import { StudioItemReferenceControl } from "~/authoring-form/ui/StudioItemRefere
 import { useFormValidationIssues } from "~/item-authoring/ui/useFormValidationIssues";
 import { readStudioFormValidationErrorFn } from "~/studio-control/fn/readStudioFormValidationErrorFn";
 
-import { match, P } from "ts-pattern";
+import { match } from "ts-pattern";
 
 /** Edits the target, effects, replacement, and optional outcome of one merge definition. */
 export const MergeField = ({
@@ -47,7 +47,9 @@ export const MergeField = ({
 		.with(
 			{
 				action: "space",
-				space: P.number,
+				space: {
+					type: "space",
+				},
 			},
 			() => "exact" as const,
 		)
@@ -199,14 +201,19 @@ export const MergeField = ({
 										selected: selectedSpaceKind === "exact",
 										label: "Space",
 										description:
-											"Move the dropped item to an exact space number.",
+											"Move the dropped Item into the shared global instance of a named Space.",
 										icon: <DoorOpen className="size-5" />,
 										onSelectFn: () =>
 											selectSpaceFn(
 												merge.action === "space" &&
-													typeof merge.space === "number"
+													typeof merge.space === "object" &&
+													merge.space.type === "space"
 													? merge.space
-													: 0,
+													: {
+															type: "space",
+															spaceUid:
+																project.config.spaces[0]?.uid ?? "",
+														},
 											),
 									},
 									{
@@ -228,13 +235,14 @@ export const MergeField = ({
 										onSelectFn: () =>
 											selectSpaceFn(
 												merge.action === "space" &&
-													typeof merge.space === "object"
+													typeof merge.space === "object" &&
+													merge.space.type === "inventory"
 													? merge.space
 													: {
 															type: "inventory",
-															templateUid:
-																project.config.templates?.[0]
-																	?.uid ?? "",
+															spaceUid:
+																project.config.spaces?.[0]?.uid ??
+																"",
 														},
 											),
 									},

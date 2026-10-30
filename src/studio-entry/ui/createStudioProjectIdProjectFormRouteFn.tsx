@@ -8,19 +8,19 @@ export const createStudioProjectIdProjectFormRouteFn = (
 ) => {
 	interface StudioProjectFormSearch {
 		readonly avatar?: number;
-		readonly space?: number;
+		readonly space?: string;
 	}
 	return createFileRoute(routeId)({
 		validateSearch: (search): StudioProjectFormSearch => {
 			const avatar = typeof search.avatar === "number" ? search.avatar : Number.NaN;
-			const space = typeof search.space === "number" ? search.space : Number.NaN;
+			const space = typeof search.space === "string" ? search.space : undefined;
 			return {
 				...(Number.isInteger(avatar) && avatar >= 0
 					? {
 							avatar,
 						}
 					: {}),
-				...(Number.isSafeInteger(space) && space >= 0
+				...(space !== undefined && space.length > 0
 					? {
 							space,
 						}

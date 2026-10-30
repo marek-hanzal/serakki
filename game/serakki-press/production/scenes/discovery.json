@@ -1,6 +1,4 @@
 {
-	"template": "press-hub-discovery",
-	"space": 1,
 	"durationMs": 7000,
 	"camera": [
 		{
@@ -66,5 +64,6 @@
 			"atMs": 765,
 			"down": false
 		}
-	]
+	],
+	"spaceUid": "press-hub-discovery"
 }

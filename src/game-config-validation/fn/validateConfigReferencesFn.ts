@@ -1,4 +1,4 @@
-import { readItemTemplateReferencesFn } from "~/game-config-validation/fn/readItemTemplateReferencesFn";
+import { readItemSpaceReferencesFn } from "~/game-config-validation/fn/readItemSpaceReferencesFn";
 import { match } from "ts-pattern";
 
 import type { GameSourceProvenance } from "~/game-config-source/type/GameSourceProvenance";
@@ -320,70 +320,83 @@ export const validateConfigReferencesFn = ({
 }: validateConfigReferencesFn.Props) => {
 	const diagnostics: GameDiagnosticsSchema.Type = [];
 	const materialUids = new Set(config.materials.map(({ uid }) => uid));
-	if (!config.start.spaces.some((entry) => entry.space === config.start.currentSpace)) {
+	if (!config.start.initialSpaceUids.includes(config.start.currentSpaceUid)) {
 		diagnostics.push({
 			code: DiagnosticCodeEnumSchema.enum.StartInvalid,
 			severity: DiagnosticSeverityEnumSchema.enum.Error,
 			path: [
 				"start",
-				"currentSpace",
+				"currentSpaceUid",
 			],
 			source: provenance.start,
-			message: `Initial space ${config.start.currentSpace} must have an assigned template before building.`,
+			message: `Initial space ${config.start.currentSpaceUid} must have an assigned space before building.`,
 			failureTag: "InitialSpaceUnassigned",
 		});
 	}
 
-	for (const [templateIndex, template] of (config.templates ?? []).entries()) {
-		if (!config.atmospheres.some(({ uid }) => uid === template.atmosphereUid))
+	if (!config.spaces.some(({ uid }) => uid === config.start.currentSpaceUid))
+		diagnostics.push({
+			code: DiagnosticCodeEnumSchema.enum.ConfigMissingReference,
+			severity: DiagnosticSeverityEnumSchema.enum.Error,
+			path: [
+				"start",
+				"currentSpaceUid",
+			],
+			source: provenance.start,
+			message: `Start references missing Space ${config.start.currentSpaceUid}.`,
+			reference: DiagnosticRecordEntityEnumSchema.enum.Space,
+			referenceId: config.start.currentSpaceUid,
+		});
+
+	for (const [spaceIndex, space] of (config.spaces ?? []).entries()) {
+		if (!config.atmospheres.some(({ uid }) => uid === space.atmosphereUid))
 			diagnostics.push({
 				code: DiagnosticCodeEnumSchema.enum.ConfigMissingReference,
 				severity: DiagnosticSeverityEnumSchema.enum.Error,
 				path: [
-					"templates",
-					templateIndex,
+					"spaces",
+					spaceIndex,
 					"atmosphereUid",
 				],
-				source: provenance.templates,
-				message: `Template ${template.title} references missing Atmosphere ${template.atmosphereUid}.`,
+				source: provenance.spaces,
+				message: `Space ${space.title} references missing Atmosphere ${space.atmosphereUid}.`,
 				reference: DiagnosticRecordEntityEnumSchema.enum.Atmosphere,
-				referenceId: template.atmosphereUid,
+				referenceId: space.atmosphereUid,
 			});
-		for (const [cellIndex, cell] of template.board.entries()) {
+		for (const [cellIndex, cell] of space.board.entries()) {
 			if (config.itemById.get(cell.itemUid) !== undefined) continue;
 			diagnostics.push({
 				code: DiagnosticCodeEnumSchema.enum.ConfigMissingReference,
 				severity: DiagnosticSeverityEnumSchema.enum.Error,
 				path: [
-					"templates",
-					templateIndex,
+					"spaces",
+					spaceIndex,
 					"board",
 					cellIndex,
 					"itemUid",
 				],
-				source: provenance.templates,
-				message: `Template ${template.title} references missing item ${cell.itemUid}.`,
+				source: provenance.spaces,
+				message: `Space ${space.title} references missing item ${cell.itemUid}.`,
 				reference: DiagnosticRecordEntityEnumSchema.enum.Item,
 				referenceId: cell.itemUid,
 			});
 		}
 	}
 
-	for (const [index, assignment] of config.start.spaces.entries()) {
-		if (config.templates?.some((template) => template.uid === assignment.templateUid)) continue;
+	for (const [index, spaceUid] of config.start.initialSpaceUids.entries()) {
+		if (config.spaces?.some((space) => space.uid === spaceUid)) continue;
 		diagnostics.push({
 			code: DiagnosticCodeEnumSchema.enum.ConfigMissingReference,
 			severity: DiagnosticSeverityEnumSchema.enum.Error,
 			path: [
 				"start",
-				"spaces",
+				"initialSpaceUids",
 				index,
-				"templateUid",
 			],
 			source: provenance.start,
-			message: `Initial space ${assignment.space} references missing template ${assignment.templateUid}.`,
-			reference: DiagnosticRecordEntityEnumSchema.enum.Template,
-			referenceId: assignment.templateUid,
+			message: `Start references missing Space ${spaceUid}.`,
+			reference: DiagnosticRecordEntityEnumSchema.enum.Space,
+			referenceId: spaceUid,
 		});
 	}
 
@@ -425,8 +438,8 @@ export const validateConfigReferencesFn = ({
 				}),
 			);
 		}
-		for (const reference of readItemTemplateReferencesFn(item)) {
-			if (config.templates?.some(({ uid }) => uid === reference.templateUid)) continue;
+		for (const reference of readItemSpaceReferencesFn(item)) {
+			if (config.spaces?.some(({ uid }) => uid === reference.spaceUid)) continue;
 			diagnostics.push({
 				code: DiagnosticCodeEnumSchema.enum.ConfigMissingReference,
 				severity: DiagnosticSeverityEnumSchema.enum.Error,
@@ -436,9 +449,9 @@ export const validateConfigReferencesFn = ({
 					...reference.path,
 				],
 				source,
-				message: `Item references missing template ${reference.templateUid}.`,
-				reference: DiagnosticRecordEntityEnumSchema.enum.Template,
-				referenceId: reference.templateUid,
+				message: `Item references missing space ${reference.spaceUid}.`,
+				reference: DiagnosticRecordEntityEnumSchema.enum.Space,
+				referenceId: reference.spaceUid,
 			});
 		}
 		for (const [mergeIndex, merge] of (item.merge ?? []).entries()) {

@@ -1,3 +1,6 @@
+import { startFx } from "~/game-start/fx/startFx";
+import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
+import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Effect } from "effect";
 import { createMergeTestConfig } from "~test/item-merge/support/createMergeTestConfig";
 import { tableFn } from "~test/outcome/fx/OutcomeSettlement.test/fixture";
@@ -11,7 +14,12 @@ import type { ItemOutcomeSchema } from "~/outcome/schema/ItemOutcomeSchema";
 import type { OutcomeSchema } from "~/outcome/schema/OutcomeSchema";
 
 export { tableFn };
-export const locationFn = (x: number, space = 1): BoardLocationSchema.Type => ({
+export const locationFn = (
+	x: number,
+	space = readSpaceInstanceIdFn({
+		spaceUid: "remote",
+	}),
+): BoardLocationSchema.Type => ({
 	scope: "board",
 	space,
 	position: {
@@ -28,7 +36,7 @@ export const dropFn = (quantity = 1) =>
 			max: quantity,
 		},
 		placement: "drop",
-		space: 1,
+		spaceUid: "remote",
 		position: {
 			x: 1,
 			y: 0,
@@ -60,7 +68,14 @@ export const configFn = (
 		},
 		rule,
 	});
-export const spawnFx = (id: string, itemUid: string, x: number, space = 1) =>
+export const spawnFx = (
+	id: string,
+	itemUid: string,
+	x: number,
+	space = readSpaceInstanceIdFn({
+		spaceUid: "remote",
+	}),
+) =>
 	spawnItemFx({
 		id,
 		itemUid,
@@ -71,27 +86,36 @@ export const applyFx = (
 		dropFn(),
 	],
 ) =>
-	modifyRuntimeFx((runtime) =>
-		Effect.gen(function* () {
-			const resolved = yield* resolveOutcomeTableFx({
-				ownerItemId: "owner",
-				origin: locationFn(0, 0),
-				outcome: tableFn(outcomes),
-			});
-			const [applied, next] = yield* applyOutcomeTableFx({
-				outcome: resolved,
-				runtime,
-			});
-			return [
-				next,
-				next,
-				[
-					{
-						type: "outcome:applied" as const,
-						originItemId: "owner",
-						effects: applied.effects,
-					},
-				],
-			] as const;
-		}),
-	);
+	Effect.gen(function* () {
+		const current = yield* readRuntimeFx();
+		if (!Object.hasOwn(current.spaceUidByInstance, current.currentSpace)) yield* startFx();
+		return yield* modifyRuntimeFx((runtime) =>
+			Effect.gen(function* () {
+				const resolved = yield* resolveOutcomeTableFx({
+					ownerItemId: "owner",
+					origin: locationFn(
+						0,
+						readSpaceInstanceIdFn({
+							spaceUid: "home",
+						}),
+					),
+					outcome: tableFn(outcomes),
+				});
+				const [applied, next] = yield* applyOutcomeTableFx({
+					outcome: resolved,
+					runtime,
+				});
+				return [
+					next,
+					next,
+					[
+						{
+							type: "outcome:applied" as const,
+							originItemId: "owner",
+							effects: applied.effects,
+						},
+					],
+				] as const;
+			}),
+		);
+	});

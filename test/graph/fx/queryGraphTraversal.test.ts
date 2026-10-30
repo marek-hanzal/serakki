@@ -193,7 +193,7 @@ it("never reports absence after a depth/expansion budget cut and distinguishes a
 		).status,
 	).toBe("no");
 });
-it("keeps shared templates, receiver transport and disconnected spaces distinct", async () => {
+it("keeps shared spaces, receiver transport and disconnected spaces distinct", async () => {
 	const project = projectFn(
 		[],
 		[
@@ -202,9 +202,10 @@ it("keeps shared templates, receiver transport and disconnected spaces distinct"
 			"C",
 		],
 	);
-	project.config.templates = [
+	project.config.spaces = [
 		{
 			atmosphereUid: "atmosphere:default",
+			mask: [],
 			uid: "first",
 			title: "First",
 			width: 2,
@@ -219,6 +220,7 @@ it("keeps shared templates, receiver transport and disconnected spaces distinct"
 		},
 		{
 			atmosphereUid: "atmosphere:default",
+			mask: [],
 			uid: "second",
 			title: "Second",
 			width: 2,
@@ -233,6 +235,7 @@ it("keeps shared templates, receiver transport and disconnected spaces distinct"
 		},
 		{
 			atmosphereUid: "atmosphere:default",
+			mask: [],
 			uid: "isolated",
 			title: "Isolated",
 			width: 2,
@@ -246,24 +249,19 @@ it("keeps shared templates, receiver transport and disconnected spaces distinct"
 			],
 		},
 	];
-	project.config.start.spaces = [
-		{
-			space: 0,
-			templateUid: "first",
-		},
-		{
-			space: 7,
-			templateUid: "second",
-		},
-		{
-			space: 8,
-			templateUid: "isolated",
-		},
+	project.config.start.currentSpaceUid = "first";
+	project.config.start.initialSpaceUids = [
+		"first",
+		"second",
+		"isolated",
 	];
 	requireConfigItem(project.config, "portal").merge = [
 		{
 			action: "space",
-			space: 7,
+			space: {
+				type: "space",
+				spaceUid: "second",
+			},
 			effect: "keep",
 		},
 	];
@@ -273,7 +271,7 @@ it("keeps shared templates, receiver transport and disconnected spaces distinct"
 			Effect.flatMap((publishedGraph) =>
 				publishedGraph.queryFx({
 					kind: "path",
-					from: "space:0",
+					from: "space:first",
 					to: "item:B",
 					maxDepth: 6,
 				}),
@@ -281,11 +279,9 @@ it("keeps shared templates, receiver transport and disconnected spaces distinct"
 		),
 	);
 	expect(connected.paths[0].nodes).toEqual([
-		"space:0",
-		"template:first",
+		"space:first",
 		"item:portal",
-		"space:7",
-		"template:second",
+		"space:second",
 		"item:B",
 	]);
 	expect(connected.operations[0]).toMatchObject({
@@ -302,7 +298,7 @@ it("keeps shared templates, receiver transport and disconnected spaces distinct"
 					Effect.flatMap((publishedGraph) =>
 						publishedGraph.queryFx({
 							kind: "path",
-							from: "space:0",
+							from: "space:first",
 							to: "item:C",
 							maxDepth: 12,
 						}),

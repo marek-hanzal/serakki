@@ -1,3 +1,4 @@
+import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { Effect } from "effect";
 import { expect, it } from "vitest";
@@ -60,15 +61,23 @@ it("publishes one committed item:merged event with pre-merge identities", async 
 				speedUpGameplay: false,
 			},
 			time: 720,
-			currentSpace: 0,
-			templateUidBySpace: {},
+			currentSpace: readSpaceInstanceIdFn({
+				spaceUid: "home",
+			}),
+			spaceUidByInstance: {
+				[readSpaceInstanceIdFn({
+					spaceUid: "home",
+				})]: "home",
+			},
 			items: [
 				{
 					id: "runtime:source",
 					itemUid: "source",
 					location: {
 						scope: "board" as const,
-						space: 0,
+						space: readSpaceInstanceIdFn({
+							spaceUid: "home",
+						}),
 						position: {
 							x: 0,
 							y: 0,
@@ -80,7 +89,9 @@ it("publishes one committed item:merged event with pre-merge identities", async 
 					itemUid: "target",
 					location: {
 						scope: "board",
-						space: 0,
+						space: readSpaceInstanceIdFn({
+							spaceUid: "home",
+						}),
 						position: {
 							x: 1,
 							y: 0,
@@ -115,7 +126,9 @@ it("publishes one committed item:merged event with pre-merge identities", async 
 
 		expect(event).toEqual({
 			type: GameEventEnumSchema.enum.ItemMerged,
-			space: 0,
+			space: readSpaceInstanceIdFn({
+				spaceUid: "home",
+			}),
 			sourceItemId: "runtime:source",
 			sourceItemUid: "source",
 			targetItemId: "runtime:target",
@@ -162,15 +175,23 @@ it("publishes exact merge output placement facts after the merge outcome", async
 				speedUpGameplay: false,
 			},
 			time: 720,
-			currentSpace: 0,
-			templateUidBySpace: {},
+			currentSpace: readSpaceInstanceIdFn({
+				spaceUid: "home",
+			}),
+			spaceUidByInstance: {
+				[readSpaceInstanceIdFn({
+					spaceUid: "home",
+				})]: "home",
+			},
 			items: [
 				{
 					id: "runtime:source",
 					itemUid: "source",
 					location: {
 						scope: "board" as const,
-						space: 0,
+						space: readSpaceInstanceIdFn({
+							spaceUid: "home",
+						}),
 						position: {
 							x: 0,
 							y: 0,
@@ -182,7 +203,9 @@ it("publishes exact merge output placement facts after the merge outcome", async
 					itemUid: "target",
 					location: {
 						scope: "board",
-						space: 0,
+						space: readSpaceInstanceIdFn({
+							spaceUid: "home",
+						}),
 						position: {
 							x: 1,
 							y: 0,

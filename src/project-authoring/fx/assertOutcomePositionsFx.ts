@@ -12,8 +12,8 @@ export const assertOutcomePositionsFx = Effect.fn("assertOutcomePositionsFx")(fu
 ) {
 	const boardsChanged =
 		!equalProjectValueFn(config.meta.board, previous.meta.board) ||
-		!equalProjectValueFn(config.start.spaces, previous.start.spaces) ||
-		!equalProjectValueFn(config.templates, previous.templates);
+		!equalProjectValueFn(config.start.initialSpaceUids, previous.start.initialSpaceUids) ||
+		!equalProjectValueFn(config.spaces, previous.spaces);
 	for (const [itemUid, item] of config.itemById) {
 		const previousItem = previous.itemById.get(itemUid);
 		const changed = !equalProjectValueFn(previousItem, item);

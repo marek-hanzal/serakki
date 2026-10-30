@@ -1,7 +1,14 @@
+import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { expect, it } from "vitest";
 import { readNearestGridLocationFn } from "~/item-placement/fn/readNearestGridLocationFn";
 
-const locationFn = (x: number, y: number, space = 0) => ({
+const locationFn = (
+	x: number,
+	y: number,
+	space = readSpaceInstanceIdFn({
+		spaceUid: "home",
+	}),
+) => ({
 	scope: "board" as const,
 	space,
 	position: {
@@ -73,11 +80,23 @@ it.each([
 });
 
 it("retains the first exact tie and the original input references and order", () => {
-	const first = locationFn(2, 1, 4);
+	const first = locationFn(
+		2,
+		1,
+		readSpaceInstanceIdFn({
+			spaceUid: "room-4",
+		}),
+	);
 	const locations = Object.freeze([
 		locationFn(3, 1),
 		first,
-		locationFn(2, 1, 7),
+		locationFn(
+			2,
+			1,
+			readSpaceInstanceIdFn({
+				spaceUid: "room-7",
+			}),
+		),
 	]);
 	expect(
 		readNearestGridLocationFn({
@@ -91,6 +110,12 @@ it("retains the first exact tie and the original input references and order", ()
 	expect(locations).toEqual([
 		locationFn(3, 1),
 		first,
-		locationFn(2, 1, 7),
+		locationFn(
+			2,
+			1,
+			readSpaceInstanceIdFn({
+				spaceUid: "room-7",
+			}),
+		),
 	]);
 });

@@ -1,3 +1,5 @@
+import { startFx } from "~/game-start/fx/startFx";
+import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { describe, expect, it } from "vitest";
 import { createTestGameSession } from "~test/support/createTestGameSession";
@@ -15,6 +17,7 @@ describe("createGameSessionFx / synchronous admission", () => {
 			config: prepareGameConfigFn(createJobTestConfig()),
 			tickIntervalMs: 60_000,
 		});
+		await session.runFn(startFx());
 		let replayedTransitions = 0;
 		let disposing: Promise<void> | undefined;
 		const unsubscribe = session.subscribeTransitionsFn(() => {
@@ -39,6 +42,7 @@ describe("createGameSessionFx / synchronous admission", () => {
 			config: prepareGameConfigFn(createJobTestConfig()),
 			tickIntervalMs: 60_000,
 		});
+		await session.runFn(startFx());
 		let markPlanningEntered: (() => void) | undefined;
 		let releasePlanning: (() => void) | undefined;
 		const planningEntered = new Promise<void>((resolve) => {
@@ -88,6 +92,7 @@ describe("createGameSessionFx / synchronous admission", () => {
 			config: prepareGameConfigFn(createJobTestConfig()),
 			tickIntervalMs: 60_000,
 		});
+		await session.runFn(startFx());
 		let markPlanningEntered: (() => void) | undefined;
 		let releasePlanning: (() => void) | undefined;
 		const planningEntered = new Promise<void>((resolve) => {
@@ -111,7 +116,9 @@ describe("createGameSessionFx / synchronous admission", () => {
 							[
 								{
 									type: GameEventEnumSchema.enum.JobCompleted,
-									space: 0,
+									space: readSpaceInstanceIdFn({
+										spaceUid: "home",
+									}),
 									itemUid: "owner",
 									jobId: "job:event:planned",
 									ownerItemId: "owner:event:planned",
@@ -156,6 +163,7 @@ describe("createGameSessionFx / synchronous admission", () => {
 			config: prepareGameConfigFn(createJobTestConfig()),
 			tickIntervalMs: 60_000,
 		});
+		await session.runFn(startFx());
 		const initial = session.getSnapshotFn();
 		let notifications = 0;
 		const unsubscribe = session.subscribeFn(() => {
@@ -169,7 +177,9 @@ describe("createGameSessionFx / synchronous admission", () => {
 					itemUid: "water",
 					location: {
 						scope: "board",
-						space: 0,
+						space: readSpaceInstanceIdFn({
+							spaceUid: "home",
+						}),
 						position: {
 							x: 0,
 							y: 0,

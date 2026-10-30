@@ -1,6 +1,6 @@
 {
 	"serakki": "0.6.1-dev.1",
-	"revision": 1793322500204,
+	"revision": 1793322500205,
 	"version": {
 		"major": 1,
 		"minor": 0
@@ -191,574 +191,13 @@
 				"line-input:autofill-started": "r8j85m4ar8fhx0ialyk6f1u4"
 			}
 		},
-		"templates": [
-			{
-				"width": 17,
-				"height": 11,
-				"board": [
-					{
-						"x": 8,
-						"y": 7,
-						"itemUid": "wqoijk2kx2c313gw99g507iw"
-					},
-					{
-						"x": 8,
-						"y": 6,
-						"itemUid": "x8z9v8tn5wa7qse7c7izy6b0"
-					},
-					{
-						"x": 6,
-						"y": 6,
-						"itemUid": "czmjliygl2qrfhjah60xo2me"
-					},
-					{
-						"x": 10,
-						"y": 6,
-						"itemUid": "czmjliygl2qrfhjah60xo2me"
-					},
-					{
-						"x": 7,
-						"y": 5,
-						"itemUid": "hds0v0xcckj5gcyzuwv8ujg8"
-					},
-					{
-						"x": 8,
-						"y": 5,
-						"itemUid": "czmjliygl2qrfhjah60xo2me"
-					},
-					{
-						"x": 9,
-						"y": 5,
-						"itemUid": "hds0v0xcckj5gcyzuwv8ujg8"
-					},
-					{
-						"x": 9,
-						"y": 4,
-						"itemUid": "czmjliygl2qrfhjah60xo2me"
-					},
-					{
-						"x": 7,
-						"y": 4,
-						"itemUid": "czmjliygl2qrfhjah60xo2me"
-					},
-					{
-						"x": 8,
-						"y": 3,
-						"itemUid": "nw61q7vfe9qpdh58ocjp0gpx"
-					}
-				],
-				"uid": "blnlysibqlvgocdqibrsovdf",
-				"title": "Homeland",
-				"atmosphereUid": "ec36a0f3-4200-444b-bc82-5ddefdf4bbb5"
-			},
-			{
-				"width": 14,
-				"height": 7,
-				"board": [
-					{
-						"x": 1,
-						"y": 1,
-						"itemUid": "czmjliygl2qrfhjah60xo2me"
-					},
-					{
-						"x": 1,
-						"y": 2,
-						"itemUid": "czmjliygl2qrfhjah60xo2me"
-					},
-					{
-						"x": 1,
-						"y": 3,
-						"itemUid": "czmjliygl2qrfhjah60xo2me"
-					},
-					{
-						"x": 1,
-						"y": 4,
-						"itemUid": "czmjliygl2qrfhjah60xo2me"
-					},
-					{
-						"x": 1,
-						"y": 5,
-						"itemUid": "czmjliygl2qrfhjah60xo2me"
-					},
-					{
-						"x": 2,
-						"y": 1,
-						"itemUid": "czmjliygl2qrfhjah60xo2me"
-					},
-					{
-						"x": 3,
-						"y": 1,
-						"itemUid": "czmjliygl2qrfhjah60xo2me"
-					},
-					{
-						"x": 2,
-						"y": 3,
-						"itemUid": "czmjliygl2qrfhjah60xo2me"
-					},
-					{
-						"x": 2,
-						"y": 5,
-						"itemUid": "czmjliygl2qrfhjah60xo2me"
-					},
-					{
-						"x": 3,
-						"y": 5,
-						"itemUid": "czmjliygl2qrfhjah60xo2me"
-					},
-					{
-						"x": 5,
-						"y": 5,
-						"itemUid": "czmjliygl2qrfhjah60xo2me"
-					},
-					{
-						"x": 5,
-						"y": 4,
-						"itemUid": "czmjliygl2qrfhjah60xo2me"
-					},
-					{
-						"x": 5,
-						"y": 3,
-						"itemUid": "czmjliygl2qrfhjah60xo2me"
-					},
-					{
-						"x": 5,
-						"y": 2,
-						"itemUid": "czmjliygl2qrfhjah60xo2me"
-					},
-					{
-						"x": 5,
-						"y": 1,
-						"itemUid": "czmjliygl2qrfhjah60xo2me"
-					},
-					{
-						"x": 6,
-						"y": 2,
-						"itemUid": "czmjliygl2qrfhjah60xo2me"
-					},
-					{
-						"x": 7,
-						"y": 3,
-						"itemUid": "czmjliygl2qrfhjah60xo2me"
-					},
-					{
-						"x": 8,
-						"y": 4,
-						"itemUid": "czmjliygl2qrfhjah60xo2me"
-					},
-					{
-						"x": 8,
-						"y": 5,
-						"itemUid": "czmjliygl2qrfhjah60xo2me"
-					},
-					{
-						"x": 8,
-						"y": 3,
-						"itemUid": "czmjliygl2qrfhjah60xo2me"
-					},
-					{
-						"x": 8,
-						"y": 2,
-						"itemUid": "czmjliygl2qrfhjah60xo2me"
-					},
-					{
-						"x": 8,
-						"y": 1,
-						"itemUid": "czmjliygl2qrfhjah60xo2me"
-					},
-					{
-						"x": 10,
-						"y": 1,
-						"itemUid": "czmjliygl2qrfhjah60xo2me"
-					},
-					{
-						"x": 10,
-						"y": 2,
-						"itemUid": "czmjliygl2qrfhjah60xo2me"
-					},
-					{
-						"x": 10,
-						"y": 3,
-						"itemUid": "czmjliygl2qrfhjah60xo2me"
-					},
-					{
-						"x": 10,
-						"y": 4,
-						"itemUid": "czmjliygl2qrfhjah60xo2me"
-					},
-					{
-						"x": 10,
-						"y": 5,
-						"itemUid": "czmjliygl2qrfhjah60xo2me"
-					},
-					{
-						"x": 11,
-						"y": 5,
-						"itemUid": "czmjliygl2qrfhjah60xo2me"
-					},
-					{
-						"x": 12,
-						"y": 4,
-						"itemUid": "czmjliygl2qrfhjah60xo2me"
-					},
-					{
-						"x": 12,
-						"y": 3,
-						"itemUid": "czmjliygl2qrfhjah60xo2me"
-					},
-					{
-						"x": 12,
-						"y": 2,
-						"itemUid": "czmjliygl2qrfhjah60xo2me"
-					},
-					{
-						"x": 11,
-						"y": 1,
-						"itemUid": "czmjliygl2qrfhjah60xo2me"
-					}
-				],
-				"uid": "kuuffstuxxozvrnsunxgqxtt",
-				"title": "The End",
-				"atmosphereUid": "ec36a0f3-4200-444b-bc82-5ddefdf4bbb5"
-			},
-			{
-				"width": 17,
-				"height": 11,
-				"board": [
-					{
-						"x": 8,
-						"y": 5,
-						"itemUid": "ilbwt5g7ougy6iu73pgiw7py"
-					}
-				],
-				"uid": "3e7226b5-4205-4a57-87e3-5cd875a27c88",
-				"title": "Farmland",
-				"atmosphereUid": "ec36a0f3-4200-444b-bc82-5ddefdf4bbb5"
-			},
-			{
-				"width": 7,
-				"height": 7,
-				"board": [
-					{
-						"x": 3,
-						"y": 3,
-						"itemUid": "rok1ie5bkngxk1qbyre9mssz"
-					},
-					{
-						"x": 2,
-						"y": 3,
-						"itemUid": "rp06r6pjrhyhxxkujos2r1md"
-					},
-					{
-						"x": 4,
-						"y": 4,
-						"itemUid": "rp06r6pjrhyhxxkujos2r1md"
-					},
-					{
-						"x": 4,
-						"y": 1,
-						"itemUid": "ubo4ux37gz2ya3qfsj78a9oq"
-					},
-					{
-						"x": 0,
-						"y": 2,
-						"itemUid": "isr1iw451e8km1lo7pejzjht"
-					},
-					{
-						"x": 5,
-						"y": 3,
-						"itemUid": "isr1iw451e8km1lo7pejzjht"
-					},
-					{
-						"x": 1,
-						"y": 5,
-						"itemUid": "rok1ie5bkngxk1qbyre9mssz"
-					},
-					{
-						"x": 2,
-						"y": 1,
-						"itemUid": "adwkzsf6f7sy2mtg0rpi09wr"
-					},
-					{
-						"x": 3,
-						"y": 6,
-						"itemUid": "rp06r6pjrhyhxxkujos2r1md"
-					},
-					{
-						"x": 1,
-						"y": 2,
-						"itemUid": "rp06r6pjrhyhxxkujos2r1md"
-					},
-					{
-						"x": 0,
-						"y": 0,
-						"itemUid": "rok1ie5bkngxk1qbyre9mssz"
-					},
-					{
-						"x": 5,
-						"y": 6,
-						"itemUid": "rok1ie5bkngxk1qbyre9mssz"
-					}
-				],
-				"uid": "f0444ea2-cb2e-448b-be55-13bb7f1e785d",
-				"title": "Kaboom",
-				"atmosphereUid": "ec36a0f3-4200-444b-bc82-5ddefdf4bbb5"
-			},
-			{
-				"width": 13,
-				"height": 9,
-				"board": [
-					{
-						"x": 1,
-						"y": 1,
-						"itemUid": "czmjliygl2qrfhjah60xo2me"
-					},
-					{
-						"x": 4,
-						"y": 1,
-						"itemUid": "cgf3xd90ku1igebcgbe7nhct"
-					},
-					{
-						"x": 7,
-						"y": 1,
-						"itemUid": "yy6pm7gdqoc4sytkul8mu3y3"
-					},
-					{
-						"x": 10,
-						"y": 1,
-						"itemUid": "r37rbdbf8ntc3tt56yv1549n"
-					},
-					{
-						"x": 11,
-						"y": 1,
-						"itemUid": "czmjliygl2qrfhjah60xo2me"
-					},
-					{
-						"x": 1,
-						"y": 2,
-						"itemUid": "imrcxilbuisx6f02q5rt7pp3"
-					},
-					{
-						"x": 2,
-						"y": 2,
-						"itemUid": "imrcxilbuisx6f02q5rt7pp3"
-					},
-					{
-						"x": 3,
-						"y": 2,
-						"itemUid": "imrcxilbuisx6f02q5rt7pp3"
-					},
-					{
-						"x": 6,
-						"y": 2,
-						"itemUid": "g820g0sxzhyuon040x3j5qje"
-					},
-					{
-						"x": 8,
-						"y": 2,
-						"itemUid": "kbq806ubyrorojtlc7o9afki"
-					},
-					{
-						"x": 10,
-						"y": 2,
-						"itemUid": "y0la7sb6dzzmf0581cel6hg0"
-					},
-					{
-						"x": 1,
-						"y": 3,
-						"itemUid": "om31d2frwk86m6dhiirx7kw6"
-					},
-					{
-						"x": 2,
-						"y": 3,
-						"itemUid": "om31d2frwk86m6dhiirx7kw6"
-					},
-					{
-						"x": 3,
-						"y": 3,
-						"itemUid": "om31d2frwk86m6dhiirx7kw6"
-					},
-					{
-						"x": 5,
-						"y": 3,
-						"itemUid": "bttupkw06zzxn8xuvb4d27uu"
-					},
-					{
-						"x": 7,
-						"y": 3,
-						"itemUid": "jaem2mwc184a9wyurctnfvd1"
-					},
-					{
-						"x": 8,
-						"y": 3,
-						"itemUid": "p0deotdhek90rtgdkz7rb9c4"
-					},
-					{
-						"x": 10,
-						"y": 3,
-						"itemUid": "evbffbj4huu519hwjjwwce06"
-					},
-					{
-						"x": 11,
-						"y": 3,
-						"itemUid": "evbffbj4huu519hwjjwwce06"
-					},
-					{
-						"x": 1,
-						"y": 4,
-						"itemUid": "umbaslum2ylw4w0bysyhocou"
-					},
-					{
-						"x": 2,
-						"y": 4,
-						"itemUid": "umbaslum2ylw4w0bysyhocou"
-					},
-					{
-						"x": 3,
-						"y": 4,
-						"itemUid": "ddeor1k6lkpv99p1m7ympi8p"
-					},
-					{
-						"x": 5,
-						"y": 4,
-						"itemUid": "fs7g7flliyj78y8bw6t3djrt"
-					},
-					{
-						"x": 6,
-						"y": 4,
-						"itemUid": "j6yw3lcs1v7er66t6lzsjed2"
-					},
-					{
-						"x": 8,
-						"y": 4,
-						"itemUid": "p0deotdhek90rtgdkz7rb9c4"
-					},
-					{
-						"x": 10,
-						"y": 4,
-						"itemUid": "akdfqjm4paxik6tsi93zurih"
-					},
-					{
-						"x": 2,
-						"y": 5,
-						"itemUid": "ybm9et9f0pph5amk9mml068q"
-					},
-					{
-						"x": 5,
-						"y": 5,
-						"itemUid": "ww797h0lugbws2jsb61ldy7g"
-					},
-					{
-						"x": 7,
-						"y": 5,
-						"itemUid": "aaj5jhmv6a2wsjg74yryd28r"
-					},
-					{
-						"x": 8,
-						"y": 5,
-						"itemUid": "oj9o0nu1zp9g79f1jqx11g9l"
-					},
-					{
-						"x": 10,
-						"y": 5,
-						"itemUid": "jfasoxfbquu6b1yfqtbukqj3"
-					},
-					{
-						"x": 11,
-						"y": 5,
-						"itemUid": "j6yw3lcs1v7er66t6lzsjed2"
-					},
-					{
-						"x": 1,
-						"y": 6,
-						"itemUid": "r2y0wgdu2zxdboof3lqs4bg0"
-					},
-					{
-						"x": 2,
-						"y": 6,
-						"itemUid": "wh5fvg4la9xioq59jj3tjv96"
-					},
-					{
-						"x": 3,
-						"y": 6,
-						"itemUid": "wh5fvg4la9xioq59jj3tjv96"
-					},
-					{
-						"x": 5,
-						"y": 6,
-						"itemUid": "rwgifjjoffgcix5149b6q6v1"
-					},
-					{
-						"x": 6,
-						"y": 6,
-						"itemUid": "our0pxaqz9ce08z8tdyhek44"
-					},
-					{
-						"x": 8,
-						"y": 6,
-						"itemUid": "evbffbj4huu519hwjjwwce06"
-					},
-					{
-						"x": 10,
-						"y": 6,
-						"itemUid": "r37rbdbf8ntc3tt56yv1549n"
-					},
-					{
-						"x": 1,
-						"y": 7,
-						"itemUid": "au9bewy483n7snilba2chlu4"
-					},
-					{
-						"x": 3,
-						"y": 7,
-						"itemUid": "fx0r01wptrxokr73p4iuez6d"
-					},
-					{
-						"x": 5,
-						"y": 7,
-						"itemUid": "ovdqj7txazzmjzi4kiq764sm"
-					},
-					{
-						"x": 6,
-						"y": 7,
-						"itemUid": "i767otw53htcjcc2y9zrw6it"
-					},
-					{
-						"x": 7,
-						"y": 7,
-						"itemUid": "i767otw53htcjcc2y9zrw6it"
-					},
-					{
-						"x": 9,
-						"y": 7,
-						"itemUid": "upghscvjnnxzp09urbuh5x0a"
-					},
-					{
-						"x": 11,
-						"y": 7,
-						"itemUid": "czmjliygl2qrfhjah60xo2me"
-					}
-				],
-				"uid": "e1nzdhk3y4717scq0la99lo6",
-				"title": "Website — Village Workshop",
-				"atmosphereUid": "ec36a0f3-4200-444b-bc82-5ddefdf4bbb5"
-			}
-		],
 		"start": {
 			"time": 720,
-			"currentSpace": 0,
-			"spaces": [
-				{
-					"space": 0,
-					"templateUid": "blnlysibqlvgocdqibrsovdf"
-				},
-				{
-					"space": 1,
-					"templateUid": "kuuffstuxxozvrnsunxgqxtt"
-				},
-				{
-					"space": 2,
-					"templateUid": "3e7226b5-4205-4a57-87e3-5cd875a27c88"
-				}
+			"currentSpaceUid": "blnlysibqlvgocdqibrsovdf",
+			"initialSpaceUids": [
+				"blnlysibqlvgocdqibrsovdf",
+				"kuuffstuxxozvrnsunxgqxtt",
+				"3e7226b5-4205-4a57-87e3-5cd875a27c88"
 			]
 		},
 		"items": {
@@ -989,7 +428,10 @@
 				"merge": [
 					{
 						"action": "space",
-						"space": 696,
+						"space": {
+							"type": "space",
+							"spaceUid": "workshop-room"
+						},
 						"effect": "keep"
 					}
 				],
@@ -1017,7 +459,10 @@
 										"outcome": [
 											{
 												"type": "space",
-												"space": 696,
+												"space": {
+													"type": "space",
+													"spaceUid": "workshop-room"
+												},
 												"rules": []
 											}
 										]
@@ -12972,7 +12417,10 @@
 				"merge": [
 					{
 						"action": "space",
-						"space": 2,
+						"space": {
+							"type": "space",
+							"spaceUid": "3e7226b5-4205-4a57-87e3-5cd875a27c88"
+						},
 						"effect": "keep"
 					}
 				],
@@ -13000,7 +12448,10 @@
 										"outcome": [
 											{
 												"type": "space",
-												"space": 2,
+												"space": {
+													"type": "space",
+													"spaceUid": "3e7226b5-4205-4a57-87e3-5cd875a27c88"
+												},
 												"rules": []
 											}
 										]
@@ -16661,7 +16112,10 @@
 				"merge": [
 					{
 						"action": "space",
-						"space": 753,
+						"space": {
+							"type": "space",
+							"spaceUid": "food-receiver-room"
+						},
 						"effect": "keep"
 					}
 				],
@@ -16689,7 +16143,10 @@
 										"outcome": [
 											{
 												"type": "space",
-												"space": 3,
+												"space": {
+													"type": "space",
+													"spaceUid": "food-room"
+												},
 												"rules": []
 											}
 										]
@@ -17233,7 +16690,10 @@
 				"merge": [
 					{
 						"action": "space",
-						"space": 4,
+						"space": {
+							"type": "space",
+							"spaceUid": "industrial-room"
+						},
 						"effect": "keep"
 					}
 				],
@@ -17261,7 +16721,10 @@
 										"outcome": [
 											{
 												"type": "space",
-												"space": 4,
+												"space": {
+													"type": "space",
+													"spaceUid": "industrial-room"
+												},
 												"rules": []
 											}
 										]
@@ -17531,7 +16994,10 @@
 				"merge": [
 					{
 						"action": "space",
-						"space": 2,
+						"space": {
+							"type": "space",
+							"spaceUid": "3e7226b5-4205-4a57-87e3-5cd875a27c88"
+						},
 						"effect": "keep"
 					}
 				],
@@ -17559,7 +17025,10 @@
 										"outcome": [
 											{
 												"type": "space",
-												"space": 2,
+												"space": {
+													"type": "space",
+													"spaceUid": "3e7226b5-4205-4a57-87e3-5cd875a27c88"
+												},
 												"rules": []
 											}
 										]
@@ -20109,9 +19578,9 @@
 										"type": "guaranteed",
 										"outcome": [
 											{
-												"type": "template",
-												"templateUid": "blnlysibqlvgocdqibrsovdf",
-												"rules": []
+												"type": "space-reset",
+												"rules": [],
+												"spaceUid": "blnlysibqlvgocdqibrsovdf"
 											}
 										]
 									}
@@ -22669,9 +22138,9 @@
 										"type": "guaranteed",
 										"outcome": [
 											{
-												"type": "template",
-												"templateUid": "f0444ea2-cb2e-448b-be55-13bb7f1e785d",
-												"rules": []
+												"type": "space-reset",
+												"rules": [],
+												"spaceUid": "f0444ea2-cb2e-448b-be55-13bb7f1e785d"
 											}
 										]
 									}
@@ -27102,7 +26571,10 @@
 				"merge": [
 					{
 						"action": "space",
-						"space": 0,
+						"space": {
+							"type": "space",
+							"spaceUid": "blnlysibqlvgocdqibrsovdf"
+						},
 						"effect": "keep"
 					}
 				],
@@ -27130,7 +26602,10 @@
 										"outcome": [
 											{
 												"type": "space",
-												"space": 0,
+												"space": {
+													"type": "space",
+													"spaceUid": "blnlysibqlvgocdqibrsovdf"
+												},
 												"rules": []
 											}
 										]
@@ -58627,9 +58102,9 @@
 										"type": "guaranteed",
 										"outcome": [
 											{
-												"type": "template",
-												"templateUid": "blnlysibqlvgocdqibrsovdf",
-												"rules": []
+												"type": "space-reset",
+												"rules": [],
+												"spaceUid": "blnlysibqlvgocdqibrsovdf"
 											}
 										]
 									}
@@ -61631,7 +61106,10 @@
 				"merge": [
 					{
 						"action": "space",
-						"space": 2,
+						"space": {
+							"type": "space",
+							"spaceUid": "3e7226b5-4205-4a57-87e3-5cd875a27c88"
+						},
 						"effect": "keep"
 					}
 				],
@@ -61659,14 +61137,17 @@
 										"outcome": [
 											{
 												"type": "space",
-												"space": 2,
+												"space": {
+													"type": "space",
+													"spaceUid": "3e7226b5-4205-4a57-87e3-5cd875a27c88"
+												},
 												"rules": []
 											},
 											{
-												"type": "template",
-												"templateUid": "f0444ea2-cb2e-448b-be55-13bb7f1e785d",
-												"space": 3,
-												"rules": []
+												"type": "space-reset",
+												"rules": [],
+												"spaceUid": "f0444ea2-cb2e-448b-be55-13bb7f1e785d",
+												"targetSpaceUid": "food-room"
 											}
 										]
 									}
@@ -73027,7 +72508,10 @@
 				"merge": [
 					{
 						"action": "space",
-						"space": 338,
+						"space": {
+							"type": "space",
+							"spaceUid": "trade-room"
+						},
 						"effect": "keep"
 					}
 				],
@@ -73055,7 +72539,10 @@
 										"outcome": [
 											{
 												"type": "space",
-												"space": 338,
+												"space": {
+													"type": "space",
+													"spaceUid": "trade-room"
+												},
 												"rules": []
 											}
 										]
@@ -85180,6 +84667,598 @@
 				"uid": "900f1e01-b41f-4104-9782-c0598cad68e6",
 				"title": "Spoiled Pumpkin",
 				"artworkUid": "jtkamlmri7nrrxgt30pfcgoz"
+			}
+		],
+		"spaces": [
+			{
+				"width": 17,
+				"height": 11,
+				"board": [
+					{
+						"x": 8,
+						"y": 7,
+						"itemUid": "wqoijk2kx2c313gw99g507iw"
+					},
+					{
+						"x": 8,
+						"y": 6,
+						"itemUid": "x8z9v8tn5wa7qse7c7izy6b0"
+					},
+					{
+						"x": 6,
+						"y": 6,
+						"itemUid": "czmjliygl2qrfhjah60xo2me"
+					},
+					{
+						"x": 10,
+						"y": 6,
+						"itemUid": "czmjliygl2qrfhjah60xo2me"
+					},
+					{
+						"x": 7,
+						"y": 5,
+						"itemUid": "hds0v0xcckj5gcyzuwv8ujg8"
+					},
+					{
+						"x": 8,
+						"y": 5,
+						"itemUid": "czmjliygl2qrfhjah60xo2me"
+					},
+					{
+						"x": 9,
+						"y": 5,
+						"itemUid": "hds0v0xcckj5gcyzuwv8ujg8"
+					},
+					{
+						"x": 9,
+						"y": 4,
+						"itemUid": "czmjliygl2qrfhjah60xo2me"
+					},
+					{
+						"x": 7,
+						"y": 4,
+						"itemUid": "czmjliygl2qrfhjah60xo2me"
+					},
+					{
+						"x": 8,
+						"y": 3,
+						"itemUid": "nw61q7vfe9qpdh58ocjp0gpx"
+					}
+				],
+				"uid": "blnlysibqlvgocdqibrsovdf",
+				"title": "Homeland",
+				"atmosphereUid": "ec36a0f3-4200-444b-bc82-5ddefdf4bbb5"
+			},
+			{
+				"width": 14,
+				"height": 7,
+				"board": [
+					{
+						"x": 1,
+						"y": 1,
+						"itemUid": "czmjliygl2qrfhjah60xo2me"
+					},
+					{
+						"x": 1,
+						"y": 2,
+						"itemUid": "czmjliygl2qrfhjah60xo2me"
+					},
+					{
+						"x": 1,
+						"y": 3,
+						"itemUid": "czmjliygl2qrfhjah60xo2me"
+					},
+					{
+						"x": 1,
+						"y": 4,
+						"itemUid": "czmjliygl2qrfhjah60xo2me"
+					},
+					{
+						"x": 1,
+						"y": 5,
+						"itemUid": "czmjliygl2qrfhjah60xo2me"
+					},
+					{
+						"x": 2,
+						"y": 1,
+						"itemUid": "czmjliygl2qrfhjah60xo2me"
+					},
+					{
+						"x": 3,
+						"y": 1,
+						"itemUid": "czmjliygl2qrfhjah60xo2me"
+					},
+					{
+						"x": 2,
+						"y": 3,
+						"itemUid": "czmjliygl2qrfhjah60xo2me"
+					},
+					{
+						"x": 2,
+						"y": 5,
+						"itemUid": "czmjliygl2qrfhjah60xo2me"
+					},
+					{
+						"x": 3,
+						"y": 5,
+						"itemUid": "czmjliygl2qrfhjah60xo2me"
+					},
+					{
+						"x": 5,
+						"y": 5,
+						"itemUid": "czmjliygl2qrfhjah60xo2me"
+					},
+					{
+						"x": 5,
+						"y": 4,
+						"itemUid": "czmjliygl2qrfhjah60xo2me"
+					},
+					{
+						"x": 5,
+						"y": 3,
+						"itemUid": "czmjliygl2qrfhjah60xo2me"
+					},
+					{
+						"x": 5,
+						"y": 2,
+						"itemUid": "czmjliygl2qrfhjah60xo2me"
+					},
+					{
+						"x": 5,
+						"y": 1,
+						"itemUid": "czmjliygl2qrfhjah60xo2me"
+					},
+					{
+						"x": 6,
+						"y": 2,
+						"itemUid": "czmjliygl2qrfhjah60xo2me"
+					},
+					{
+						"x": 7,
+						"y": 3,
+						"itemUid": "czmjliygl2qrfhjah60xo2me"
+					},
+					{
+						"x": 8,
+						"y": 4,
+						"itemUid": "czmjliygl2qrfhjah60xo2me"
+					},
+					{
+						"x": 8,
+						"y": 5,
+						"itemUid": "czmjliygl2qrfhjah60xo2me"
+					},
+					{
+						"x": 8,
+						"y": 3,
+						"itemUid": "czmjliygl2qrfhjah60xo2me"
+					},
+					{
+						"x": 8,
+						"y": 2,
+						"itemUid": "czmjliygl2qrfhjah60xo2me"
+					},
+					{
+						"x": 8,
+						"y": 1,
+						"itemUid": "czmjliygl2qrfhjah60xo2me"
+					},
+					{
+						"x": 10,
+						"y": 1,
+						"itemUid": "czmjliygl2qrfhjah60xo2me"
+					},
+					{
+						"x": 10,
+						"y": 2,
+						"itemUid": "czmjliygl2qrfhjah60xo2me"
+					},
+					{
+						"x": 10,
+						"y": 3,
+						"itemUid": "czmjliygl2qrfhjah60xo2me"
+					},
+					{
+						"x": 10,
+						"y": 4,
+						"itemUid": "czmjliygl2qrfhjah60xo2me"
+					},
+					{
+						"x": 10,
+						"y": 5,
+						"itemUid": "czmjliygl2qrfhjah60xo2me"
+					},
+					{
+						"x": 11,
+						"y": 5,
+						"itemUid": "czmjliygl2qrfhjah60xo2me"
+					},
+					{
+						"x": 12,
+						"y": 4,
+						"itemUid": "czmjliygl2qrfhjah60xo2me"
+					},
+					{
+						"x": 12,
+						"y": 3,
+						"itemUid": "czmjliygl2qrfhjah60xo2me"
+					},
+					{
+						"x": 12,
+						"y": 2,
+						"itemUid": "czmjliygl2qrfhjah60xo2me"
+					},
+					{
+						"x": 11,
+						"y": 1,
+						"itemUid": "czmjliygl2qrfhjah60xo2me"
+					}
+				],
+				"uid": "kuuffstuxxozvrnsunxgqxtt",
+				"title": "The End",
+				"atmosphereUid": "ec36a0f3-4200-444b-bc82-5ddefdf4bbb5"
+			},
+			{
+				"width": 17,
+				"height": 11,
+				"board": [
+					{
+						"x": 8,
+						"y": 5,
+						"itemUid": "ilbwt5g7ougy6iu73pgiw7py"
+					}
+				],
+				"uid": "3e7226b5-4205-4a57-87e3-5cd875a27c88",
+				"title": "Farmland",
+				"atmosphereUid": "ec36a0f3-4200-444b-bc82-5ddefdf4bbb5"
+			},
+			{
+				"width": 7,
+				"height": 7,
+				"board": [
+					{
+						"x": 3,
+						"y": 3,
+						"itemUid": "rok1ie5bkngxk1qbyre9mssz"
+					},
+					{
+						"x": 2,
+						"y": 3,
+						"itemUid": "rp06r6pjrhyhxxkujos2r1md"
+					},
+					{
+						"x": 4,
+						"y": 4,
+						"itemUid": "rp06r6pjrhyhxxkujos2r1md"
+					},
+					{
+						"x": 4,
+						"y": 1,
+						"itemUid": "ubo4ux37gz2ya3qfsj78a9oq"
+					},
+					{
+						"x": 0,
+						"y": 2,
+						"itemUid": "isr1iw451e8km1lo7pejzjht"
+					},
+					{
+						"x": 5,
+						"y": 3,
+						"itemUid": "isr1iw451e8km1lo7pejzjht"
+					},
+					{
+						"x": 1,
+						"y": 5,
+						"itemUid": "rok1ie5bkngxk1qbyre9mssz"
+					},
+					{
+						"x": 2,
+						"y": 1,
+						"itemUid": "adwkzsf6f7sy2mtg0rpi09wr"
+					},
+					{
+						"x": 3,
+						"y": 6,
+						"itemUid": "rp06r6pjrhyhxxkujos2r1md"
+					},
+					{
+						"x": 1,
+						"y": 2,
+						"itemUid": "rp06r6pjrhyhxxkujos2r1md"
+					},
+					{
+						"x": 0,
+						"y": 0,
+						"itemUid": "rok1ie5bkngxk1qbyre9mssz"
+					},
+					{
+						"x": 5,
+						"y": 6,
+						"itemUid": "rok1ie5bkngxk1qbyre9mssz"
+					}
+				],
+				"uid": "f0444ea2-cb2e-448b-be55-13bb7f1e785d",
+				"title": "Kaboom",
+				"atmosphereUid": "ec36a0f3-4200-444b-bc82-5ddefdf4bbb5"
+			},
+			{
+				"width": 13,
+				"height": 9,
+				"board": [
+					{
+						"x": 1,
+						"y": 1,
+						"itemUid": "czmjliygl2qrfhjah60xo2me"
+					},
+					{
+						"x": 4,
+						"y": 1,
+						"itemUid": "cgf3xd90ku1igebcgbe7nhct"
+					},
+					{
+						"x": 7,
+						"y": 1,
+						"itemUid": "yy6pm7gdqoc4sytkul8mu3y3"
+					},
+					{
+						"x": 10,
+						"y": 1,
+						"itemUid": "r37rbdbf8ntc3tt56yv1549n"
+					},
+					{
+						"x": 11,
+						"y": 1,
+						"itemUid": "czmjliygl2qrfhjah60xo2me"
+					},
+					{
+						"x": 1,
+						"y": 2,
+						"itemUid": "imrcxilbuisx6f02q5rt7pp3"
+					},
+					{
+						"x": 2,
+						"y": 2,
+						"itemUid": "imrcxilbuisx6f02q5rt7pp3"
+					},
+					{
+						"x": 3,
+						"y": 2,
+						"itemUid": "imrcxilbuisx6f02q5rt7pp3"
+					},
+					{
+						"x": 6,
+						"y": 2,
+						"itemUid": "g820g0sxzhyuon040x3j5qje"
+					},
+					{
+						"x": 8,
+						"y": 2,
+						"itemUid": "kbq806ubyrorojtlc7o9afki"
+					},
+					{
+						"x": 10,
+						"y": 2,
+						"itemUid": "y0la7sb6dzzmf0581cel6hg0"
+					},
+					{
+						"x": 1,
+						"y": 3,
+						"itemUid": "om31d2frwk86m6dhiirx7kw6"
+					},
+					{
+						"x": 2,
+						"y": 3,
+						"itemUid": "om31d2frwk86m6dhiirx7kw6"
+					},
+					{
+						"x": 3,
+						"y": 3,
+						"itemUid": "om31d2frwk86m6dhiirx7kw6"
+					},
+					{
+						"x": 5,
+						"y": 3,
+						"itemUid": "bttupkw06zzxn8xuvb4d27uu"
+					},
+					{
+						"x": 7,
+						"y": 3,
+						"itemUid": "jaem2mwc184a9wyurctnfvd1"
+					},
+					{
+						"x": 8,
+						"y": 3,
+						"itemUid": "p0deotdhek90rtgdkz7rb9c4"
+					},
+					{
+						"x": 10,
+						"y": 3,
+						"itemUid": "evbffbj4huu519hwjjwwce06"
+					},
+					{
+						"x": 11,
+						"y": 3,
+						"itemUid": "evbffbj4huu519hwjjwwce06"
+					},
+					{
+						"x": 1,
+						"y": 4,
+						"itemUid": "umbaslum2ylw4w0bysyhocou"
+					},
+					{
+						"x": 2,
+						"y": 4,
+						"itemUid": "umbaslum2ylw4w0bysyhocou"
+					},
+					{
+						"x": 3,
+						"y": 4,
+						"itemUid": "ddeor1k6lkpv99p1m7ympi8p"
+					},
+					{
+						"x": 5,
+						"y": 4,
+						"itemUid": "fs7g7flliyj78y8bw6t3djrt"
+					},
+					{
+						"x": 6,
+						"y": 4,
+						"itemUid": "j6yw3lcs1v7er66t6lzsjed2"
+					},
+					{
+						"x": 8,
+						"y": 4,
+						"itemUid": "p0deotdhek90rtgdkz7rb9c4"
+					},
+					{
+						"x": 10,
+						"y": 4,
+						"itemUid": "akdfqjm4paxik6tsi93zurih"
+					},
+					{
+						"x": 2,
+						"y": 5,
+						"itemUid": "ybm9et9f0pph5amk9mml068q"
+					},
+					{
+						"x": 5,
+						"y": 5,
+						"itemUid": "ww797h0lugbws2jsb61ldy7g"
+					},
+					{
+						"x": 7,
+						"y": 5,
+						"itemUid": "aaj5jhmv6a2wsjg74yryd28r"
+					},
+					{
+						"x": 8,
+						"y": 5,
+						"itemUid": "oj9o0nu1zp9g79f1jqx11g9l"
+					},
+					{
+						"x": 10,
+						"y": 5,
+						"itemUid": "jfasoxfbquu6b1yfqtbukqj3"
+					},
+					{
+						"x": 11,
+						"y": 5,
+						"itemUid": "j6yw3lcs1v7er66t6lzsjed2"
+					},
+					{
+						"x": 1,
+						"y": 6,
+						"itemUid": "r2y0wgdu2zxdboof3lqs4bg0"
+					},
+					{
+						"x": 2,
+						"y": 6,
+						"itemUid": "wh5fvg4la9xioq59jj3tjv96"
+					},
+					{
+						"x": 3,
+						"y": 6,
+						"itemUid": "wh5fvg4la9xioq59jj3tjv96"
+					},
+					{
+						"x": 5,
+						"y": 6,
+						"itemUid": "rwgifjjoffgcix5149b6q6v1"
+					},
+					{
+						"x": 6,
+						"y": 6,
+						"itemUid": "our0pxaqz9ce08z8tdyhek44"
+					},
+					{
+						"x": 8,
+						"y": 6,
+						"itemUid": "evbffbj4huu519hwjjwwce06"
+					},
+					{
+						"x": 10,
+						"y": 6,
+						"itemUid": "r37rbdbf8ntc3tt56yv1549n"
+					},
+					{
+						"x": 1,
+						"y": 7,
+						"itemUid": "au9bewy483n7snilba2chlu4"
+					},
+					{
+						"x": 3,
+						"y": 7,
+						"itemUid": "fx0r01wptrxokr73p4iuez6d"
+					},
+					{
+						"x": 5,
+						"y": 7,
+						"itemUid": "ovdqj7txazzmjzi4kiq764sm"
+					},
+					{
+						"x": 6,
+						"y": 7,
+						"itemUid": "i767otw53htcjcc2y9zrw6it"
+					},
+					{
+						"x": 7,
+						"y": 7,
+						"itemUid": "i767otw53htcjcc2y9zrw6it"
+					},
+					{
+						"x": 9,
+						"y": 7,
+						"itemUid": "upghscvjnnxzp09urbuh5x0a"
+					},
+					{
+						"x": 11,
+						"y": 7,
+						"itemUid": "czmjliygl2qrfhjah60xo2me"
+					}
+				],
+				"uid": "e1nzdhk3y4717scq0la99lo6",
+				"title": "Website — Village Workshop",
+				"atmosphereUid": "ec36a0f3-4200-444b-bc82-5ddefdf4bbb5"
+			},
+			{
+				"uid": "food-room",
+				"title": "Food",
+				"atmosphereUid": "ec36a0f3-4200-444b-bc82-5ddefdf4bbb5",
+				"width": 17,
+				"height": 11,
+				"board": []
+			},
+			{
+				"uid": "industrial-room",
+				"title": "Industry",
+				"atmosphereUid": "ec36a0f3-4200-444b-bc82-5ddefdf4bbb5",
+				"width": 17,
+				"height": 11,
+				"board": []
+			},
+			{
+				"uid": "trade-room",
+				"title": "Trade",
+				"atmosphereUid": "ec36a0f3-4200-444b-bc82-5ddefdf4bbb5",
+				"width": 17,
+				"height": 11,
+				"board": []
+			},
+			{
+				"uid": "workshop-room",
+				"title": "Workshop",
+				"atmosphereUid": "ec36a0f3-4200-444b-bc82-5ddefdf4bbb5",
+				"width": 17,
+				"height": 11,
+				"board": []
+			},
+			{
+				"uid": "food-receiver-room",
+				"title": "Food — Receiver",
+				"atmosphereUid": "ec36a0f3-4200-444b-bc82-5ddefdf4bbb5",
+				"width": 17,
+				"height": 11,
+				"board": []
 			}
 		]
 	},

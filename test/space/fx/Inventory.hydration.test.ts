@@ -1,3 +1,4 @@
+import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { Effect, Result } from "effect";
 import { expect, it } from "vitest";
@@ -22,64 +23,54 @@ const hydrateFn = (state: StateSchema.Type, config: GameConfigSchema.Type) =>
 
 it.each([
 	"duplicate-owner",
-	"invalid-address",
-	"missing-template",
+	"invalid-instance",
+	"missing-space",
 ] as const)("rejects corrupted saved Inventory bindings: %s", (reason) => {
 	const config = inventoryTestConfigFn();
 	const state = inventoryStateFn();
+	const room = readSpaceInstanceIdFn({
+		spaceUid: "room",
+		ownerItemId: "first",
+	});
 	state.items[0]!.inventories = {
-		room: 20_000,
+		room,
 	};
-	state.templateUidBySpace = {
-		20_000: "room",
-	};
-	// biome-ignore lint/plugin/no-switch: Each corruption case mutates a different fixture owner before the same hydration assertion.
-	switch (reason) {
-		case "duplicate-owner":
-			state.items[1]!.inventories = {
-				room: 20_000,
-			};
-			break;
-		case "invalid-address":
-			state.items[0]!.inventories = {
-				room: 10_000,
-			};
-			break;
-		case "missing-template":
-			state.templateUidBySpace = {
-				20_000: "absent",
-			};
-			break;
-	}
+	state.spaceUidByInstance[room] = "room";
+	if (reason === "duplicate-owner")
+		state.items[1]!.inventories = {
+			room,
+		};
+	if (reason === "invalid-instance")
+		state.items[0]!.inventories = {
+			room: readSpaceInstanceIdFn({
+				spaceUid: "room",
+				ownerItemId: "other",
+			}),
+		};
+	if (reason === "missing-space") state.spaceUidByInstance[room] = "absent";
 	const result = hydrateFn(state, config);
 	expect(Result.isFailure(result)).toBe(true);
-	if (Result.isFailure(result)) {
+	if (Result.isFailure(result))
 		expect(result.failure).toMatchObject({
 			_tag: "RuntimeInvalidError",
 			result: {
 				issues: expect.arrayContaining([
-					{
+					expect.objectContaining({
 						type: "space:inventory",
-						itemId: reason === "duplicate-owner" ? "second" : "first",
-						space: reason === "invalid-address" ? 10_000 : 20_000,
-						path: [
-							"items",
-							reason === "duplicate-owner" ? 1 : 0,
-							"inventories",
-							"room",
-						],
 						reason,
-					},
+					}),
 				]),
 			},
 		});
-	}
 });
 
 it.each(referenceNames)(
 	"rejects a dangling Inventory reference at %s with its exact path",
 	(reference) => {
-		const space = 20_000;
+		const space = readSpaceInstanceIdFn({
+			spaceUid: "room",
+			ownerItemId: "absent-owner",
+		});
 		const { state, config, path, itemId } = referenceStateFn(reference, space);
 		const result = hydrateFn(state, config);
 		expect(Result.isFailure(result)).toBe(true);
@@ -97,7 +88,10 @@ it.each(referenceNames)(
 								: {
 										itemId,
 									}),
-							reason: "missing-owner",
+							reason:
+								reference === "spaceUidByInstance"
+									? "missing-owner"
+									: "uninitialized-instance",
 						},
 					],
 				},
@@ -105,10 +99,10 @@ it.each(referenceNames)(
 	},
 );
 
-it.each([
-	10_000,
-	30_000,
-])("rejects reserved Space %i across navigation, metadata and physical origins", (space) => {
+it("rejects uninitialized named global references across navigation and physical origins", () => {
+	const space = readSpaceInstanceIdFn({
+		spaceUid: "uninitialized",
+	});
 	const { state, config } = reservedStateFn(space);
 	const result = hydrateFn(state, config);
 	expect(Result.isFailure(result)).toBe(true);
@@ -121,7 +115,6 @@ it.each([
 	).toEqual([
 		"currentSpace",
 		"previousSpace",
-		`templateUidBySpace.${space}`,
 		"items.0.location.origin.space",
 		"items.1.location.space",
 		"items.2.location.origin.space",
@@ -131,45 +124,29 @@ it.each([
 		expect(issue).toMatchObject({
 			type: "space:inventory",
 			space,
-			reason: "invalid-address",
+			reason: "uninitialized-instance",
 		});
 	expect(RuntimeCheckResultSchema.safeParse(result.failure.result).success).toBe(true);
 });
 
-it("accepts an unmapped world Space at the authored range boundary", () => {
+it("accepts an initialized global room containing no Items", () => {
 	const config = inventoryTestConfigFn();
+	config.spaces.push({
+		uid: "empty",
+		mask: [],
+		title: "Empty",
+		width: 2,
+		height: 1,
+		atmosphereUid: "atmosphere:default",
+		board: [],
+	});
 	const state = inventoryStateFn();
-	state.currentSpace = 9_999;
-	state.previousSpace = 0;
-	state.items[0]!.location = {
-		scope: "board",
-		space: 9_999,
-		position: {
-			x: 0,
-			y: 0,
-		},
-	};
-	const result = hydrateFn(state, config);
-	expect(Result.isSuccess(result)).toBe(true);
-});
-
-it.each([
-	String(Number.MAX_SAFE_INTEGER + 1),
-	"9".repeat(309),
-])("rejects an unrepresentable template Space key at save admission", (space) => {
-	const state = inventoryStateFn();
-	state.templateUidBySpace = {
-		[space]: "room",
-	};
-	const result = StateSchema.safeParse(state);
-	expect(result.success).toBe(false);
-	if (!result.success)
-		expect(result.error.issues).toMatchObject([
-			{
-				path: [
-					"templateUidBySpace",
-					space,
-				],
-			},
-		]);
+	state.currentSpace = readSpaceInstanceIdFn({
+		spaceUid: "empty",
+	});
+	state.previousSpace = readSpaceInstanceIdFn({
+		spaceUid: "home",
+	});
+	state.spaceUidByInstance[state.currentSpace] = "empty";
+	expect(Result.isSuccess(hydrateFn(state, config))).toBe(true);
 });

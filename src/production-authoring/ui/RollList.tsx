@@ -66,7 +66,7 @@ export const RollList = ({
 	const rollSummaries = value.roll.map((roll) =>
 		readOutcomeCollectionSummaryFn({
 			outcomes: roll.outcome,
-			templates: project.config.templates,
+			spaces: project.config.spaces,
 			playlists: project.config.music?.playlists,
 			readItemLabelFn,
 		}),

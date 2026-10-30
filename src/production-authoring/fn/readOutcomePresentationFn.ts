@@ -2,7 +2,7 @@ import type { ProductionDraft } from "~/production-authoring/type/ProductionDraf
 
 import { match } from "ts-pattern";
 
-import type { TemplateSchema } from "~/board-template/schema/TemplateSchema";
+import type { SpaceSchema } from "~/space/schema/SpaceSchema";
 import type { MusicSchema } from "~/game-config/schema/MusicSchema";
 import { readSpaceDestinationLabelFn } from "~/space/fn/readSpaceDestinationLabelFn";
 
@@ -18,12 +18,12 @@ export namespace readOutcomePresentationFn {
 /** Owns the Studio-facing identity, search and compact summary for one authored outcome. */
 export const readOutcomePresentationFn = ({
 	outcome,
-	templates,
+	spaces,
 	playlists,
 	readItemLabelFn,
 }: {
 	readonly outcome: ProductionDraft.Outcome;
-	readonly templates: readonly TemplateSchema.Type[] | undefined;
+	readonly spaces: readonly SpaceSchema.Type[] | undefined;
 	readonly playlists?: MusicSchema.Type["playlists"];
 	readonly readItemLabelFn: (itemUid: string, fallback: string) => string;
 }): readOutcomePresentationFn.Output => {
@@ -84,7 +84,7 @@ export const readOutcomePresentationFn = ({
 						value.itemUid,
 						readItemLabelFn(value.itemUid, ""),
 					],
-					summary: `${quantity} · ${placement}${value.space === undefined ? "" : ` · Space ${value.space}`}${position}${ruleSummary}`,
+					summary: `${quantity} · ${placement}${value.spaceUid === undefined ? "" : ` · ${spaces?.find(({ uid }) => uid === value.spaceUid)?.title ?? value.spaceUid}`}${position}${ruleSummary}`,
 				};
 			},
 		)
@@ -93,14 +93,14 @@ export const readOutcomePresentationFn = ({
 				type: "space",
 			},
 			(value) => {
-				const label = readSpaceDestinationLabelFn(value.space, templates);
+				const label = readSpaceDestinationLabelFn(value.space, spaces);
 				return {
 					label,
 					searchTerms: [
 						label,
 						...(typeof value.space === "object"
 							? [
-									value.space.templateUid,
+									value.space.spaceUid,
 								]
 							: []),
 					],
@@ -110,24 +110,27 @@ export const readOutcomePresentationFn = ({
 		)
 		.with(
 			{
-				type: "template",
+				type: "space-reset",
 			},
 			(value) => {
-				const title = templates?.find(({ uid }) => uid === value.templateUid)?.title;
-				const label = title ?? "No template selected";
-				const target = value.space === undefined ? "" : ` · Space ${value.space}`;
+				const title = spaces?.find(({ uid }) => uid === value.spaceUid)?.title;
+				const label = title ?? "No space selected";
+				const target =
+					value.targetSpaceUid === undefined
+						? ""
+						: ` · ${spaces?.find(({ uid }) => uid === value.targetSpaceUid)?.title ?? value.targetSpaceUid}`;
 				return {
 					label: `${label}${target}`,
 					searchTerms: [
-						value.templateUid,
-						`Template ${title ?? value.templateUid}`,
-						...(value.space === undefined
+						value.spaceUid,
+						`Space ${title ?? value.spaceUid}`,
+						...(value.targetSpaceUid === undefined
 							? []
 							: [
-									`Space ${value.space}`,
+									`Space ${value.targetSpaceUid}`,
 								]),
 					],
-					summary: `Template${target}${ruleSummary}`,
+					summary: `Reset Space${target}${ruleSummary}`,
 				};
 			},
 		)

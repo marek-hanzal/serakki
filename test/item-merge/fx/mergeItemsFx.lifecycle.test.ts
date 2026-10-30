@@ -1,3 +1,4 @@
+import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { createTestMaterial } from "~test/artwork-material/support/createTestMaterial";
 import { Effect, Option, Result } from "effect";
 import { match } from "ts-pattern";
@@ -210,8 +211,10 @@ const createLifecycleConfig = ({
 		},
 		start: {
 			time: 720,
-			currentSpace: 0,
-			spaces: [],
+			currentSpaceUid: "home",
+			initialSpaceUids: [
+				"home",
+			],
 		},
 		items: {
 			source,
@@ -261,6 +264,16 @@ const createLifecycleConfig = ({
 				selectorItemId: ownerInputItemId,
 			}),
 		},
+		spaces: [
+			{
+				uid: "home",
+				title: "home",
+				width: 6,
+				height: 2,
+				atmosphereUid: "atmosphere:default",
+				board: [],
+			},
+		],
 	});
 };
 
@@ -269,7 +282,9 @@ const boardItem = (id: "source" | "target" | "owner", x: number) => ({
 	itemUid: id,
 	location: {
 		scope: "board" as const,
-		space: 0,
+		space: readSpaceInstanceIdFn({
+			spaceUid: "home",
+		}),
 		position: {
 			x,
 			y: 0,
@@ -331,8 +346,14 @@ describe("mergeItemsFx participant lifecycle", () => {
 						speedUpGameplay: false,
 					},
 					time: 720,
-					currentSpace: 0,
-					templateUidBySpace: {},
+					currentSpace: readSpaceInstanceIdFn({
+						spaceUid: "home",
+					}),
+					spaceUidByInstance: {
+						[readSpaceInstanceIdFn({
+							spaceUid: "home",
+						})]: "home",
+					},
 					items: [
 						participant === "source"
 							? {
@@ -396,8 +417,14 @@ describe("mergeItemsFx participant lifecycle", () => {
 					speedUpGameplay: false,
 				},
 				time: 720,
-				currentSpace: 0,
-				templateUidBySpace: {},
+				currentSpace: readSpaceInstanceIdFn({
+					spaceUid: "home",
+				}),
+				spaceUidByInstance: {
+					[readSpaceInstanceIdFn({
+						spaceUid: "home",
+					})]: "home",
+				},
 				items: [
 					boardItem("source", 0),
 					boardItem("target", 1),
@@ -464,8 +491,14 @@ describe("mergeItemsFx participant lifecycle", () => {
 				speedUpGameplay: false,
 			},
 			time: 720,
-			currentSpace: 0,
-			templateUidBySpace: {},
+			currentSpace: readSpaceInstanceIdFn({
+				spaceUid: "home",
+			}),
+			spaceUidByInstance: {
+				[readSpaceInstanceIdFn({
+					spaceUid: "home",
+				})]: "home",
+			},
 			items: [
 				boardItem("source", 0),
 				boardItem("target", 1),
@@ -474,7 +507,9 @@ describe("mergeItemsFx participant lifecycle", () => {
 					itemUid: "child",
 					location: {
 						scope: "board",
-						space: 0,
+						space: readSpaceInstanceIdFn({
+							spaceUid: "home",
+						}),
 						position: {
 							x: 2,
 							y: 0,
@@ -577,8 +612,14 @@ describe("mergeItemsFx participant lifecycle", () => {
 					speedUpGameplay: false,
 				},
 				time: 720,
-				currentSpace: 0,
-				templateUidBySpace: {},
+				currentSpace: readSpaceInstanceIdFn({
+					spaceUid: "home",
+				}),
+				spaceUidByInstance: {
+					[readSpaceInstanceIdFn({
+						spaceUid: "home",
+					})]: "home",
+				},
 				items: [
 					boardItem("source", 0),
 					boardItem("target", 1),
@@ -655,8 +696,14 @@ describe("mergeItemsFx participant lifecycle", () => {
 					speedUpGameplay: false,
 				},
 				time: 720,
-				currentSpace: 0,
-				templateUidBySpace: {},
+				currentSpace: readSpaceInstanceIdFn({
+					spaceUid: "home",
+				}),
+				spaceUidByInstance: {
+					[readSpaceInstanceIdFn({
+						spaceUid: "home",
+					})]: "home",
+				},
 				items: [
 					{
 						...boardItem("source", 0),
@@ -741,8 +788,14 @@ describe("mergeItemsFx participant lifecycle", () => {
 				speedUpGameplay: false,
 			},
 			time: 720,
-			currentSpace: 0,
-			templateUidBySpace: {},
+			currentSpace: readSpaceInstanceIdFn({
+				spaceUid: "home",
+			}),
+			spaceUidByInstance: {
+				[readSpaceInstanceIdFn({
+					spaceUid: "home",
+				})]: "home",
+			},
 			items: [
 				boardItem("source", 0),
 				boardItem("target", 3),
@@ -829,8 +882,14 @@ describe("mergeItemsFx participant lifecycle", () => {
 				speedUpGameplay: false,
 			},
 			time: 720,
-			currentSpace: 0,
-			templateUidBySpace: {},
+			currentSpace: readSpaceInstanceIdFn({
+				spaceUid: "home",
+			}),
+			spaceUidByInstance: {
+				[readSpaceInstanceIdFn({
+					spaceUid: "home",
+				})]: "home",
+			},
 			items: [
 				boardItem("source", 0),
 				boardItem("target", 1),
@@ -878,8 +937,14 @@ describe("mergeItemsFx participant lifecycle", () => {
 				speedUpGameplay: false,
 			},
 			time: 720,
-			currentSpace: 0,
-			templateUidBySpace: {},
+			currentSpace: readSpaceInstanceIdFn({
+				spaceUid: "home",
+			}),
+			spaceUidByInstance: {
+				[readSpaceInstanceIdFn({
+					spaceUid: "home",
+				})]: "home",
+			},
 			items: [
 				boardItem("source", 0),
 				{
@@ -925,8 +990,14 @@ describe("mergeItemsFx participant lifecycle", () => {
 				speedUpGameplay: false,
 			},
 			time: 720,
-			currentSpace: 0,
-			templateUidBySpace: {},
+			currentSpace: readSpaceInstanceIdFn({
+				spaceUid: "home",
+			}),
+			spaceUidByInstance: {
+				[readSpaceInstanceIdFn({
+					spaceUid: "home",
+				})]: "home",
+			},
 			items: [
 				boardItem("source", 0),
 				{
@@ -982,8 +1053,14 @@ describe("mergeItemsFx participant lifecycle", () => {
 					speedUpGameplay: false,
 				},
 				time: 720,
-				currentSpace: 0,
-				templateUidBySpace: {},
+				currentSpace: readSpaceInstanceIdFn({
+					spaceUid: "home",
+				}),
+				spaceUidByInstance: {
+					[readSpaceInstanceIdFn({
+						spaceUid: "home",
+					})]: "home",
+				},
 				items: [
 					boardItem("source", 0),
 					{
@@ -1046,8 +1123,14 @@ describe("mergeItemsFx participant lifecycle", () => {
 					speedUpGameplay: false,
 				},
 				time: 720,
-				currentSpace: 0,
-				templateUidBySpace: {},
+				currentSpace: readSpaceInstanceIdFn({
+					spaceUid: "home",
+				}),
+				spaceUidByInstance: {
+					[readSpaceInstanceIdFn({
+						spaceUid: "home",
+					})]: "home",
+				},
 				items: [
 					boardItem("source", 0),
 					boardItem("target", 1),

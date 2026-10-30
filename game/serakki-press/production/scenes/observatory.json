@@ -1,6 +1,4 @@
 {
-	"template": "press-observatory-star",
-	"space": 10,
 	"durationMs": 8500,
 	"camera": [
 		{
@@ -109,5 +107,6 @@
 			"atMs": 1865,
 			"down": false
 		}
-	]
+	],
+	"spaceUid": "press-observatory-star"
 }

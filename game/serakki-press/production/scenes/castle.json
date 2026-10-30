@@ -1,6 +1,4 @@
 {
-	"template": "press-castle-overview",
-	"space": 60,
 	"durationMs": 7800,
 	"camera": [
 		{
@@ -71,5 +69,6 @@
 			"atMs": 1865,
 			"down": false
 		}
-	]
+	],
+	"spaceUid": "press-castle-overview"
 }

@@ -25,7 +25,7 @@ export const transitionAtmosphereFx = Effect.fn("transitionAtmosphereFx")(functi
 				);
 			if (!config.atmospheres.some((a) => a.uid === command.atmosphereUid))
 				return yield* failFx("missing-atmosphere");
-			if (runtime.templateUidBySpace[command.space] === undefined)
+			if (runtime.spaceUidByInstance[command.space] === undefined)
 				return yield* failFx("missing-space");
 			if (
 				runtime.atmosphereBySpace?.[command.space]?.transition !== undefined &&

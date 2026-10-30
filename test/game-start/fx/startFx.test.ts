@@ -1,5 +1,6 @@
+import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
-import { readBoardSizeFn } from "~/game-runtime/fn/readBoardSizeFn";
+import { readBoardGeometryFn } from "~/game-runtime/fn/readBoardGeometryFn";
 import { Deferred, Effect, Fiber, Result } from "effect";
 import { describe, expect, it } from "vitest";
 
@@ -13,37 +14,32 @@ import { CommittedTransitionsFx } from "~/game-runtime/context/CommittedTransiti
 import { RuntimeIdentityFx } from "~/runtime-identity/context/RuntimeIdentityFx";
 
 describe("startFx", () => {
-	it("reuses one template in distinct spaces with independent identities and dimensions", () => {
+	it("initializes separate named Spaces with independent item identities and dimensions", () => {
 		const config = GameConfigSchema.parse({
 			...startTestConfig,
-			templates: [
-				{
-					atmosphereUid: "atmosphere:default",
-					uid: "logs",
-					title: "Logs",
-					width: 2,
-					height: 1,
-					board: [
-						{
-							itemUid: "log",
-							x: 0,
-							y: 0,
-						},
-					],
-				},
-			],
+			spaces: [
+				"start",
+				"logs",
+			].map((uid) => ({
+				atmosphereUid: "atmosphere:default",
+				uid,
+				title: uid,
+				width: 2,
+				height: 1,
+				board: [
+					{
+						itemUid: "log",
+						x: 0,
+						y: 0,
+					},
+				],
+			})),
 			start: {
 				time: 360,
-				currentSpace: 0,
-				spaces: [
-					{
-						space: 0,
-						templateUid: "logs",
-					},
-					{
-						space: 1,
-						templateUid: "logs",
-					},
+				currentSpaceUid: "start",
+				initialSpaceUids: [
+					"start",
+					"logs",
 				],
 			},
 		});
@@ -60,7 +56,9 @@ describe("startFx", () => {
 		expect(runtime.items.map((item) => item.location)).toEqual([
 			{
 				scope: "board",
-				space: 0,
+				space: readSpaceInstanceIdFn({
+					spaceUid: "start",
+				}),
 				position: {
 					x: 0,
 					y: 0,
@@ -68,7 +66,9 @@ describe("startFx", () => {
 			},
 			{
 				scope: "board",
-				space: 1,
+				space: readSpaceInstanceIdFn({
+					spaceUid: "logs",
+				}),
 				position: {
 					x: 0,
 					y: 0,
@@ -76,21 +76,30 @@ describe("startFx", () => {
 			},
 		]);
 		expect(new Set(runtime.items.map((item) => item.id)).size).toBe(2);
-		expect(runtime.templateUidBySpace).toEqual({
-			0: "logs",
-			1: "logs",
+		expect(runtime.spaceUidByInstance).toEqual({
+			[readSpaceInstanceIdFn({
+				spaceUid: "start",
+			})]: "start",
+			[readSpaceInstanceIdFn({
+				spaceUid: "logs",
+			})]: "logs",
 		});
 		for (const space of [
-			0,
-			1,
+			readSpaceInstanceIdFn({
+				spaceUid: "start",
+			}),
+			readSpaceInstanceIdFn({
+				spaceUid: "logs",
+			}),
 		]) {
 			expect(
-				readBoardSizeFn({
+				readBoardGeometryFn({
 					config: prepareGameConfigFn(config),
 					runtime,
 					space,
 				}),
-			).toEqual({
+			).toMatchObject({
+				mask: [],
 				width: 2,
 				height: 1,
 			});
@@ -104,7 +113,9 @@ describe("startFx", () => {
 					id: "runtime:existing",
 					itemUid: "tree",
 					location: {
-						space: 0,
+						space: readSpaceInstanceIdFn({
+							spaceUid: "start",
+						}),
 						position: {
 							x: 0,
 							y: 0,
@@ -132,16 +143,16 @@ describe("startFx", () => {
 		if (Result.isFailure(result.started)) {
 			expect(result.started.failure).toMatchObject({
 				_tag: "RuntimeNotEmptyError",
-				itemCount: 1,
+				itemCount: 2,
 			});
 		}
 		expect(result.after).toBe(result.before);
 	});
 
-	it("rolls back the complete start when a template item cannot resolve", () => {
+	it("rolls back the complete start when an initial Space item cannot resolve", () => {
 		const config = GameConfigSchema.parse({
 			...startTestConfig,
-			templates: [
+			spaces: [
 				{
 					atmosphereUid: "atmosphere:default",
 					uid: "missing",
@@ -164,12 +175,9 @@ describe("startFx", () => {
 			],
 			start: {
 				time: 720,
-				currentSpace: 0,
-				spaces: [
-					{
-						space: 0,
-						templateUid: "missing",
-					},
+				currentSpaceUid: "missing",
+				initialSpaceUids: [
+					"missing",
 				],
 			},
 		});

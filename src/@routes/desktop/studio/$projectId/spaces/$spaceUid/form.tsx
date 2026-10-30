@@ -1,0 +1,14 @@
+import { createLazyRoute } from "@tanstack/react-router";
+import { createStudioProjectIdSpacesSpaceUidFormRouteFn } from "~/studio-entry/ui/createStudioProjectIdSpacesSpaceUidFormRouteFn";
+export const Route = createStudioProjectIdSpacesSpaceUidFormRouteFn(
+	"/desktop/studio/$projectId/spaces/$spaceUid/form",
+).lazy(async () => {
+	const { createStudioProjectIdSpacesSpaceUidFormViewFn } = await import(
+		"~/studio-entry/ui/createStudioProjectIdSpacesSpaceUidFormViewFn"
+	);
+	return createLazyRoute("/desktop/studio/$projectId/spaces/$spaceUid/form")(
+		createStudioProjectIdSpacesSpaceUidFormViewFn(
+			"/desktop/studio/$projectId/spaces/$spaceUid/form",
+		),
+	);
+});

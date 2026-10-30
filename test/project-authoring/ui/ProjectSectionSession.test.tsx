@@ -101,6 +101,46 @@ vi.mock("~/ui/ui/LinkButtonLink", async (importOriginal) => ({
 		createElement("a", null, children),
 }));
 
+// This suite proves retained Project drafts; the shared searchable selector owns its own interaction.
+vi.mock("~/space-authoring/ui/SpaceSelector", () => ({
+	SpaceSelector: ({
+		spaces,
+		value,
+		onChangeFn,
+		label = "Space",
+	}: {
+		readonly spaces: readonly {
+			readonly uid: string;
+			readonly title: string;
+		}[];
+		readonly value: string;
+		readonly onChangeFn: (uid: string) => void;
+		readonly label?: string;
+	}) =>
+		createElement(
+			"select",
+			{
+				"data-label": label,
+				value,
+				onChange: (event: {
+					target: {
+						value: string;
+					};
+				}) => onChangeFn(event.target.value),
+			},
+			spaces.map((space) =>
+				createElement(
+					"option",
+					{
+						key: space.uid,
+						value: space.uid,
+					},
+					space.title,
+				),
+			),
+		),
+}));
+
 vi.mock("~/ui/ui/Button", () => ({
 	Button: ({
 		children,
@@ -365,19 +405,16 @@ describe("project section form session", () => {
 		});
 	});
 
-	it("edits one shared template through multiple spaces and saves it with the project", async () => {
+	it("retains a named Space draft across selection changes and saves it with the project", async () => {
 		state.project = {
 			...boardSpaceProject,
 			config: prepareGameConfigFn({
 				...serializeGameConfigFn(boardSpaceProject.config),
 				start: {
 					...boardSpaceProject.config.start,
-					spaces: [
-						...boardSpaceProject.config.start.spaces,
-						{
-							space: 2,
-							templateUid: "second",
-						},
+					initialSpaceUids: [
+						"first",
+						"second",
 					],
 				},
 			}),
@@ -396,7 +433,7 @@ describe("project section form session", () => {
 		if (timeInput === null) throw new Error("Missing initial time field.");
 		const saveFocusedFormFn = async () => {
 			await act(async () => {
-				const field = container.querySelector<HTMLInputElement>("input");
+				const field = container.querySelector<HTMLElement>("input, select, button");
 				if (field === null) throw new Error("Missing focused form field.");
 				field.focus();
 				field.dispatchEvent(
@@ -428,15 +465,22 @@ describe("project section form session", () => {
 		state.sectionId = "board";
 		state.section = <ProjectBoardSection />;
 		await act(async () => root.render(createElement(StudioProjectForm)));
-		const spaceInput = container.querySelector<HTMLInputElement>(
-			'input[type="number"][min="0"]',
-		);
-		if (spaceInput === null) throw new Error("Missing initial Board space selector.");
-		expect(spaceInput.value).toBe("0");
+		const spaceInput = container.querySelector<HTMLSelectElement>('select[data-label="Space"]');
+		if (spaceInput === null) throw new Error("Missing named Space selector.");
+		const selectSpaceFn = async (uid: string) =>
+			act(async () => {
+				spaceInput.value = uid;
+				spaceInput.dispatchEvent(
+					new Event("change", {
+						bubbles: true,
+					}),
+				);
+			});
+		expect(spaceInput.value).toBe("first");
 		const readGridCells = () =>
 			container.querySelector<HTMLElement>('[data-ui="StudioBoardGrid"]')?.dataset.cells;
 		expect(readGridCells()).toBe("water:0:0");
-		await changeInput(spaceInput, "1");
+		await selectSpaceFn("second");
 		expect(readGridCells()).toBe("water:1:1");
 
 		const gridButton = container.querySelector<HTMLButtonElement>(
@@ -445,7 +489,8 @@ describe("project section form session", () => {
 		if (gridButton === null) throw new Error("Missing test grid action.");
 		await act(async () => gridButton.click());
 		expect(readGridCells()).toBe("water:0:1");
-		await changeInput(spaceInput, "2");
+		await selectSpaceFn("first");
+		await selectSpaceFn("second");
 		expect(readGridCells()).toBe("water:0:1");
 
 		await saveFocusedFormFn();
@@ -453,7 +498,7 @@ describe("project section form session", () => {
 		const saved = state.saveConfig.mock.calls[0]![0].config;
 		expect(saved.start.time).toBe(360);
 		expect(
-			saved.templates?.find((entry: { uid: string }) => entry.uid === "second")?.board,
+			saved.spaces?.find((entry: { uid: string }) => entry.uid === "second")?.board,
 		).toEqual([
 			{
 				itemUid: "water",
@@ -461,11 +506,9 @@ describe("project section form session", () => {
 				y: 1,
 			},
 		]);
-		expect(
-			saved.start.spaces.filter(
-				(entry: { templateUid: string }) => entry.templateUid === "second",
-			),
-		).toHaveLength(2);
+		expect(saved.start.initialSpaceUids.filter((uid: string) => uid === "second")).toHaveLength(
+			1,
+		);
 	});
 
 	it("settles an unchanged normalized save before its awaited terminal callback and stays pristine on publication", async () => {
@@ -545,7 +588,7 @@ describe("project section form session", () => {
 		let session: ReturnType<typeof useProjectFormSession> | undefined;
 		const Probe = () => {
 			session = useProjectFormSession();
-			return <ProjectBoardSection initialSpace={1} />;
+			return <ProjectBoardSection initialSpace="second" />;
 		};
 		state.section = <Probe />;
 		const container = document.createElement("div");
@@ -581,8 +624,8 @@ describe("project section form session", () => {
 		});
 		expect(readSessionFn().form).toBe(initialForm);
 		expect(
-			readSessionFn().form.state.values.templates.find(({ uid }) => uid === "second")
-				?.board[0]?.x,
+			readSessionFn().form.state.values.spaces.find(({ uid }) => uid === "second")?.board[0]
+				?.x,
 		).toBe(0);
 		state.saveConfig.mockImplementation(async ({ config }) => {
 			state.project = {
@@ -616,9 +659,8 @@ describe("project section form session", () => {
 			},
 		});
 		expect(
-			state.saveConfig.mock.calls[0]?.[0].config.templates?.find(
-				({ uid }) => uid === "second",
-			)?.board[0]?.x,
+			state.saveConfig.mock.calls[0]?.[0].config.spaces?.find(({ uid }) => uid === "second")
+				?.board[0]?.x,
 		).toBe(0);
 	});
 });

@@ -1,3 +1,4 @@
+import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
 import { readTestRendererApiFn } from "~test/support/readTestRendererApiFn";
 import { ProjectResourceUrls } from "~/project-resource/service/ProjectResourceUrls";
@@ -85,7 +86,9 @@ describe("Studio Board createStudioBoardGameFx", () => {
 				itemUid: "water",
 				location: {
 					scope: "board",
-					space: 1,
+					space: readSpaceInstanceIdFn({
+						spaceUid: "remote",
+					}),
 					position: {
 						x: 0,
 						y: 0,
@@ -130,7 +133,9 @@ describe("Studio Board createStudioBoardGameFx", () => {
 					itemUid: "water",
 					location: {
 						scope: "board",
-						space: 1,
+						space: readSpaceInstanceIdFn({
+							spaceUid: "remote",
+						}),
 						position: {
 							x: 0,
 							y: 0,

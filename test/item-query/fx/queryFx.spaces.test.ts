@@ -1,3 +1,4 @@
+import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Effect } from "effect";
 import { expect, it } from "vitest";
 import { RuntimeFx } from "~/game-runtime/context/RuntimeFx";
@@ -15,11 +16,16 @@ import {
 it("counts each live identity across world, Inventory and held locations without depending on the viewed Space", () => {
 	const remote = {
 		...boardFn(),
-		space: 8,
+		space: readSpaceInstanceIdFn({
+			spaceUid: "room-8",
+		}),
 	};
 	const inventory = {
 		...boardFn(),
-		space: 20000,
+		space: readSpaceInstanceIdFn({
+			spaceUid: "room",
+			ownerItemId: "container",
+		}),
 	};
 	const selected = [
 		itemFn("self"),
@@ -55,12 +61,28 @@ it("counts each live identity across world, Inventory and held locations without
 			[
 				...selected,
 				itemFn("owner", inventory, ownerDefinition),
+				{
+					...itemFn("container", boardFn(), ownerDefinition),
+					inventories: {
+						room: inventory.space,
+					},
+				},
 			],
 			[
 				jobFn("job", "owner"),
 			],
 		),
-		currentSpace: 99,
+		currentSpace: readSpaceInstanceIdFn({
+			spaceUid: "room-99",
+		}),
+		spaceUidByInstance: {
+			[boardFn().space]: "home",
+			[remote.space]: "room-8",
+			[inventory.space]: "room",
+			[readSpaceInstanceIdFn({
+				spaceUid: "room-99",
+			})]: "room-99",
+		},
 	};
 	const result = Effect.runSync(
 		Effect.gen(function* () {

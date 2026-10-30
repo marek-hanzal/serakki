@@ -1,6 +1,7 @@
+import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Effect } from "effect";
 import { modifyRuntimeFx } from "~/game-runtime/fx/modifyRuntimeFx";
-import { resolveInventoryFx } from "~/space/fx/resolveInventoryFx";
+import { resolveSpaceInstanceFx } from "~/space/fx/resolveSpaceInstanceFx";
 import { relocateBoardItemFx } from "~/item-placement/fx/relocateBoardItemFx";
 import { readBoardRuntimeItemByIdFx } from "~/game-runtime/fx/readBoardRuntimeItemByIdFx";
 import { applyMergeRuntimeFx } from "~/item-merge/fx/applyMergeRuntimeFx";
@@ -40,9 +41,9 @@ const base = createMergeTestConfig({
 		effect: "remove",
 		outcome: tableFn([
 			{
-				type: "template",
-				templateUid: "cleared",
-				space: 0,
+				type: "space-reset",
+				spaceUid: "cleared",
+				targetSpaceUid: "cleared",
 				rules: [],
 			},
 			output,
@@ -53,15 +54,19 @@ export const config = GameConfigSchema.parse({
 	...base,
 	start: {
 		time: 720,
-		currentSpace: 0,
-		spaces: [
-			{
-				space: 0,
-				templateUid: "cleared",
-			},
+		currentSpaceUid: "cleared",
+		initialSpaceUids: [
+			"cleared",
 		],
 	},
-	templates: [
+	spaces: [
+		...base.spaces.filter(
+			(space) =>
+				![
+					"room",
+					"cleared",
+				].includes(space.uid),
+		),
 		{
 			atmosphereUid: "atmosphere:default",
 			uid: "room",
@@ -110,7 +115,7 @@ export const config = GameConfigSchema.parse({
 					action: "space",
 					space: {
 						type: "inventory",
-						templateUid: "room",
+						spaceUid: "room",
 					},
 					effect: "keep",
 				},
@@ -136,7 +141,9 @@ export const setupFx = Effect.gen(function* () {
 			itemUid,
 			location: {
 				scope: "board",
-				space: 0,
+				space: readSpaceInstanceIdFn({
+					spaceUid: "cleared",
+				}),
 				position: {
 					x,
 					y: 0,
@@ -148,9 +155,9 @@ export const setupFx = Effect.gen(function* () {
 /** The outer rule snapshot predates the room; the merge's target effect destroys it. */
 export const removeNewRoomOwnerFx = modifyRuntimeFx((runtime) =>
 	Effect.gen(function* () {
-		const inventory = yield* resolveInventoryFx({
+		const inventory = yield* resolveSpaceInstanceFx({
 			ownerItemId: "portal",
-			templateUid: "room",
+			spaceUid: "room",
 			runtime,
 		});
 		if (inventory === undefined) return yield* Effect.die("Expected live room owner");

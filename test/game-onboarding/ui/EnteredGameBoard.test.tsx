@@ -1,3 +1,4 @@
+import { startFx } from "~/game-start/fx/startFx";
 // @vitest-environment jsdom
 import { RegistryContext } from "@effect/atom-react";
 import {
@@ -119,6 +120,7 @@ it("publishes the first ready Board to mounted Settings, settles its save after 
 				}),
 		},
 	});
+	await Effect.runPromise(first.runFx(startFx()));
 	let restored: GameSession | undefined;
 	probes.game = first;
 	let cleanupFn: (() => void) | undefined;

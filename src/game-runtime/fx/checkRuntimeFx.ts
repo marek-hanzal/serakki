@@ -1,4 +1,9 @@
 import { GameConfigFx } from "~/game-config/context/GameConfigFx";
+import type { GameConfig } from "~/game-config/type/GameConfig";
+import { readBoardGeometryFn } from "~/game-runtime/fn/readBoardGeometryFn";
+import { isSpaceCellFn } from "~/space/fn/isSpaceCellFn";
+import { readPhysicalRootOriginFn } from "~/item-location/fn/readPhysicalRootOriginFn";
+import type { LocationUnavailableIssueSchema } from "~/game-runtime/schema/LocationUnavailableIssueSchema";
 import { checkInventoriesFn } from "~/space/fn/checkInventoriesFn";
 import { checkRuntimeItemSchedulesFn } from "~/item-schedule/fn/checkRuntimeItemSchedulesFn";
 import { Effect } from "effect";
@@ -141,9 +146,10 @@ const checkRuntimeOwnershipCyclesFn = (runtime: RuntimeSchema.Type) => {
 	return issues;
 };
 
-/** Existing saved coordinates need not fit the current authored dimensions; occupancy remains invariant. */
-const checkRuntimeLocationsFn = (runtime: RuntimeSchema.Type) => {
+/** Commit and hydration use loaded geometry for occupied cells, leases and retained work origins. */
+const checkRuntimeLocationsFn = (runtime: RuntimeSchema.Type, config: GameConfig) => {
 	const occupancyIssues: LocationOccupiedIssueSchema.Type[] = [];
+	const geometryIssues: LocationUnavailableIssueSchema.Type[] = [];
 	const claimsByLocation = indexGridLocationClaimsFn(
 		readGridLocationClaimsFn({
 			runtime,
@@ -158,8 +164,34 @@ const checkRuntimeLocationsFn = (runtime: RuntimeSchema.Type) => {
 			type: RuntimeCheckIssueEnumSchema.enum.LocationOccupied,
 		});
 	}
+	for (const item of runtime.items) {
+		const location = readPhysicalRootOriginFn(item.location);
+		if (location === undefined) continue;
+		const geometry = readBoardGeometryFn({
+			config,
+			runtime,
+			space: location.space,
+		});
+		// Missing instance ownership has its own issue. Delivery.returnFrom is a historical point, not a cell lease.
+		if (
+			geometry === undefined ||
+			isSpaceCellFn({
+				geometry,
+				position: location.position,
+			})
+		)
+			continue;
+		geometryIssues.push({
+			type: RuntimeCheckIssueEnumSchema.enum.LocationUnavailable,
+			itemId: item.id,
+			location,
+		});
+	}
 
-	return occupancyIssues;
+	return [
+		...occupancyIssues,
+		...geometryIssues,
+	];
 };
 
 /** Runs every explicit invariant checker against one candidate runtime. */
@@ -181,14 +213,14 @@ export const checkRuntimeFx = Effect.fn("checkRuntimeFx")(function* ({
 	const jobIssues = checkRuntimeJobsFn({
 		runtime,
 	});
-	const locationIssues = checkRuntimeLocationsFn(runtime);
+	const locationIssues = checkRuntimeLocationsFn(runtime, config);
 
 	return {
 		issues: [
 			...Object.entries(runtime.atmosphereBySpace ?? {})
 				.filter(
 					([space, state]) =>
-						runtime.templateUidBySpace[space] === undefined ||
+						runtime.spaceUidByInstance[space] === undefined ||
 						!config.atmospheres.some((a) => a.uid === state.atmosphereUid) ||
 						(state.transition?.fromAtmosphereUid !== undefined &&
 							!config.atmospheres.some(
@@ -197,7 +229,7 @@ export const checkRuntimeFx = Effect.fn("checkRuntimeFx")(function* ({
 				)
 				.map(([space]) => ({
 					type: RuntimeCheckIssueEnumSchema.enum.AtmosphereState,
-					space: Number(space),
+					space,
 				})),
 			...(runtime.currentPlaylistUid !== undefined &&
 			!Object.hasOwn(config.music?.playlists ?? {}, runtime.currentPlaylistUid)

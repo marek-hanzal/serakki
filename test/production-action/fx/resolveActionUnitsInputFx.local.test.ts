@@ -1,3 +1,4 @@
+import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Effect } from "effect";
 import { expect, it } from "vitest";
 import { resolveActionUnitsInputFx } from "~/production-action/fx/resolveActionUnitsInputFx";
@@ -107,8 +108,12 @@ it("selects sorted matching targets from the pinned Runtime before charging a se
 });
 
 it.each([
-	0,
-	1,
+	readSpaceInstanceIdFn({
+		spaceUid: "home",
+	}),
+	readSpaceInstanceIdFn({
+		spaceUid: "remote",
+	}),
 ])("limits far unit payers to owner space %i regardless of the viewed space", (ownerSpace) => {
 	const result = Effect.runSync(
 		Effect.gen(function* () {
@@ -128,19 +133,25 @@ it.each([
 			for (const [id, space, x, y] of [
 				[
 					"remote-last",
-					2,
+					readSpaceInstanceIdFn({
+						spaceUid: "room-2",
+					}),
 					0,
 					0,
 				],
 				[
 					"remote-next",
-					2,
+					readSpaceInstanceIdFn({
+						spaceUid: "room-2",
+					}),
 					0,
 					1,
 				],
 				[
 					"remote-first",
-					2,
+					readSpaceInstanceIdFn({
+						spaceUid: "room-2",
+					}),
 					3,
 					0,
 				],
@@ -167,7 +178,9 @@ it.each([
 			}
 			const runtime = {
 				...(yield* readRuntimeFx()),
-				currentSpace: 0,
+				currentSpace: readSpaceInstanceIdFn({
+					spaceUid: "home",
+				}),
 			};
 			const selected: string[] = [];
 			const reservedUnits = new Map<string, number>();

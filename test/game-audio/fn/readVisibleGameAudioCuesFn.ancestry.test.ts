@@ -1,3 +1,4 @@
+import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Effect } from "effect";
 import { expect, it } from "vitest";
 
@@ -71,15 +72,26 @@ it("captures nested input ancestry before removal without requiring that identit
 			speedUpGameplay: false,
 		},
 		time: 720,
-		currentSpace: 2,
-		templateUidBySpace: {},
+		currentSpace: readSpaceInstanceIdFn({
+			spaceUid: "room-2",
+		}),
+		spaceUidByInstance: {
+			[readSpaceInstanceIdFn({
+				spaceUid: "initial",
+			})]: "initial",
+			[readSpaceInstanceIdFn({
+				spaceUid: "room-2",
+			})]: "room-2",
+		},
 		items: [
 			{
 				id: "outer-live",
 				itemUid: "outer",
 				location: {
 					scope: "board",
-					space: 2,
+					space: readSpaceInstanceIdFn({
+						spaceUid: "room-2",
+					}),
 					position: {
 						x: 0,
 						y: 0,
@@ -132,7 +144,9 @@ it("captures nested input ancestry before removal without requiring that identit
 	expect(disappeared).toMatchObject({
 		type: "item:disappeared",
 		itemId: "payload-live",
-		space: 2,
+		space: readSpaceInstanceIdFn({
+			spaceUid: "room-2",
+		}),
 		location: {
 			scope: "input",
 			ownerItemId: "inner-live",
@@ -152,7 +166,9 @@ it("captures nested input ancestry before removal without requiring that identit
 				...result.transition,
 				runtime: {
 					...result.transition.runtime,
-					currentSpace: 0,
+					currentSpace: readSpaceInstanceIdFn({
+						spaceUid: "initial",
+					}),
 				},
 			},
 			new Map(Object.entries(config.items)),

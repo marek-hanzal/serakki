@@ -1,3 +1,4 @@
+import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Effect, Result } from "effect";
 import { describe, expect, it } from "vitest";
 
@@ -17,7 +18,9 @@ import { CommittedTransitionsFx } from "~/game-runtime/context/CommittedTransiti
 const makeState = ({
 	sourceLocation = {
 		scope: "board" as const,
-		space: 0,
+		space: readSpaceInstanceIdFn({
+			spaceUid: "home",
+		}),
 		position: {
 			x: 0,
 			y: 0,
@@ -25,7 +28,9 @@ const makeState = ({
 	},
 	targetLocation = {
 		scope: "board" as const,
-		space: 0,
+		space: readSpaceInstanceIdFn({
+			spaceUid: "home",
+		}),
 		position: {
 			x: 1,
 			y: 0,
@@ -42,8 +47,14 @@ const makeState = ({
 			speedUpGameplay: false,
 		},
 		time: 720,
-		currentSpace: 0,
-		templateUidBySpace: {},
+		currentSpace: readSpaceInstanceIdFn({
+			spaceUid: "home",
+		}),
+		spaceUidByInstance: {
+			[readSpaceInstanceIdFn({
+				spaceUid: "home",
+			})]: "home",
+		},
 		items: [
 			{
 				id: "runtime:source",
@@ -106,7 +117,9 @@ describe("mergeItemsFx", () => {
 	it("lets a manual merge Move cascade to a different target without revisiting its first pair", () => {
 		const sourceLocation = {
 			scope: "board" as const,
-			space: 0,
+			space: readSpaceInstanceIdFn({
+				spaceUid: "home",
+			}),
 			position: {
 				x: 1,
 				y: 1,
@@ -116,7 +129,9 @@ describe("mergeItemsFx", () => {
 			sourceLocation,
 			targetLocation: {
 				scope: "board",
-				space: 0,
+				space: readSpaceInstanceIdFn({
+					spaceUid: "home",
+				}),
 				position: {
 					x: 2,
 					y: 1,
@@ -193,7 +208,9 @@ describe("mergeItemsFx", () => {
 								itemUid: "target",
 								location: {
 									scope: "board",
-									space: 0,
+									space: readSpaceInstanceIdFn({
+										spaceUid: "home",
+									}),
 									position: {
 										x: 1,
 										y: 2,
@@ -205,7 +222,9 @@ describe("mergeItemsFx", () => {
 								itemUid: "blocker",
 								location: {
 									scope: "board" as const,
-									space: 0,
+									space: readSpaceInstanceIdFn({
+										spaceUid: "home",
+									}),
 									position: {
 										x,
 										y,

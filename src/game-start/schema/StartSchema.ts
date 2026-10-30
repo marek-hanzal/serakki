@@ -1,43 +1,26 @@
 import { z } from "zod";
-import { AuthoredSpaceSchema } from "~/space/schema/AuthoredSpaceSchema";
 import { IdSchema } from "~/game-value/schema/IdSchema";
 import { GameTimeSchema } from "~/game-time/schema/GameTimeSchema";
 
-/** Authored new-world time and template assignments without duplicated layout. */
+/** The explicit initial list preserves when global gameplay starts, independently of visibility. */
 export const StartSchema = z
 	.object({
-		time: GameTimeSchema.describe(
-			"Initial world time in game minutes; 720 is 12:00. Applied only to a new game.",
-		),
-		currentSpace: AuthoredSpaceSchema.describe(
-			"The board space presented when a new game starts.",
-		),
-		spaces: z
-			.array(
-				z
-					.object({
-						space: AuthoredSpaceSchema,
-						templateUid: IdSchema,
-					})
-					.strict(),
-			)
+		time: GameTimeSchema,
+		currentSpaceUid: IdSchema,
+		initialSpaceUids: z
+			.array(IdSchema)
 			.refine(
-				(spaces) => new Set(spaces.map((entry) => entry.space)).size === spaces.length,
-				"Each initial space must have only one template.",
-			)
-			.describe(
-				"Initial template assignments; canonical validation requires unique space values.",
+				(spaces) => new Set(spaces).size === spaces.length,
+				"Each initial Space must occur once.",
 			)
 			.meta({
-				"x-serakki-canonical-validation": [
-					"unique-initial-spaces",
-				],
+				uniqueItems: true,
 			}),
 	})
 	.strict()
 	.meta({
 		id: "StartSchema",
-		description: "Initial world time and template assignments for its spaces.",
+		description: "Initial game time, global Space instances and current Space.",
 	});
 export type StartSchema = typeof StartSchema;
 export namespace StartSchema {

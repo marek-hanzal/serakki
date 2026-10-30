@@ -1,3 +1,4 @@
+import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
 import { Effect } from "effect";
 import { expect } from "vitest";
@@ -15,7 +16,13 @@ import { StateSchema } from "~/game-persistence/schema/StateSchema";
 import { applyMoveOutcomeFx } from "~/outcome/fx/applyMoveOutcomeFx";
 import type { SpaceDestinationSchema } from "~/space/schema/SpaceDestinationSchema";
 
-export const createConfigFn = (space: SpaceDestinationSchema.Type = 1, width = 3) => {
+export const createConfigFn = (
+	space: SpaceDestinationSchema.Type = {
+		type: "space",
+		spaceUid: "remote",
+	},
+	width = 3,
+) => {
 	const base = configFn(
 		tableFn([
 			{
@@ -30,12 +37,9 @@ export const createConfigFn = (space: SpaceDestinationSchema.Type = 1, width = 3
 		...base,
 		start: {
 			time: 720,
-			currentSpace: 0,
-			spaces: [
-				{
-					space: 0,
-					templateUid: "initial",
-				},
+			currentSpaceUid: "initial",
+			initialSpaceUids: [
+				"initial",
 			],
 		},
 		items: {
@@ -62,7 +66,14 @@ export const createConfigFn = (space: SpaceDestinationSchema.Type = 1, width = 3
 				],
 			},
 		},
-		templates: [
+		spaces: [
+			...base.spaces.filter(
+				(space) =>
+					![
+						"room",
+						"initial",
+					].includes(space.uid),
+			),
 			{
 				atmosphereUid: "atmosphere:default",
 				uid: "room",
@@ -82,7 +93,14 @@ export const createConfigFn = (space: SpaceDestinationSchema.Type = 1, width = 3
 		],
 	});
 };
-export const spawnFx = (id: string, itemUid: string, x: number, space = 0) =>
+export const spawnFx = (
+	id: string,
+	itemUid: string,
+	x: number,
+	space = readSpaceInstanceIdFn({
+		spaceUid: "initial",
+	}),
+) =>
 	spawnItemFx({
 		id,
 		itemUid,

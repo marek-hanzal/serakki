@@ -1,3 +1,4 @@
+import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Deferred, Effect, Fiber, Stream } from "effect";
 import { describe, expect, it } from "@effect/vitest";
 
@@ -63,7 +64,9 @@ describe("autofillLineInputsFx transition", () => {
 				expect(committed[0]?.events).toEqual([
 					{
 						type: "line-input:autofill-started",
-						space: 0,
+						space: readSpaceInstanceIdFn({
+							spaceUid: "home",
+						}),
 						itemUid: "workshop",
 						ownerItemId: "runtime:workshop",
 						lineUid: "line:workshop:build",

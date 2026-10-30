@@ -12,17 +12,17 @@ For instance, a central objective could be represented by an Item with a finite 
 
 ## Navigation and Portals
 
-Hint: Space Outcome, Space Merge, Inventory Destination, Template Outcome
+Hint: Space Outcome, Space Merge, Inventory Destination, Reset Space Outcome
 
-Player navigation and Item transport are independent; a Template outcome creates or resets a Board but never navigates.
+A Space outcome navigates the player to its selected instance. A Reset Space outcome rebuilds an instance without navigating. Receiver-owned Space Merge transports Items independently.
 
-- **Both:** Give the portal Line a Space outcome and its Item a receiver-owned Space Merge. Point both at the same numbered Space or Inventory Template UID. A Template reset in the transporting Merge would erase the moved Item.
+- **Both:** Give the portal Line a Space outcome and its Item a receiver-owned Space Merge. Point both at the same named global Space or Inventory Space UID. Resetting the transport destination in that Merge would erase the moved Item.
 - **Player only:** Keep the Space outcome and omit receiver-owned Space Merge. The portal provides no general dragged-Item transport, as useful for equipment-restricted dungeons.
 - **Split route:** Deliberately give player and Items different destinations for a puzzle. Configure each return route separately.
 
 ## Adventure Scenes: Switches, Doors and Time Travel
 
-These patterns use ordinary Item states and recipes. They are drawn from Serakki Mini's library and mine; the names and Space numbers belong to that game, not to the engine.
+These patterns use ordinary Item states and recipes. They are drawn from Serakki Mini's library and mine; the names and Space UIDs belong to that game, not to the engine.
 
 ### A lever opens a secret door
 
@@ -30,7 +30,7 @@ Create separate Off/On lever Items. Give each one Unit and `Wait for output`; it
 
 ### A time lever transforms selected room objects
 
-Mini's Past/Present/Future selectors each offer three-second recipes that consume seven current room objects and one Self Unit. One Guaranteed roll creates the next selector plus the seven objects in their new age. Set Target space to the room's number and choose Drop origin X/Y for each result; these are placement origins, not reserved cells. Use Enable rules and hints for prerequisites such as the repaired clock. Line interface Simple hides the delivery list while keeping its requirements. Mini uses separate recipes to preserve the lamp's switch state. For a reward such as a key taken from a book, keep separate Item states and recipes so revisiting an age does not recreate the reward. Unlisted belongings stay untouched. This is a change of Item states, not a change to the game clock.
+Mini's Past/Present/Future selectors each offer three-second recipes that consume seven current room objects and one Self Unit. One Guaranteed roll creates the next selector plus the seven objects in their new age. Set Target space to the room's Space UID and choose Drop origin X/Y for each result; these are placement origins, not reserved cells. Use Enable rules and hints for prerequisites such as the repaired clock. Line interface Simple hides the delivery list while keeping its requirements. Mini uses separate recipes to preserve the lamp's switch state. For a reward such as a key taken from a book, keep separate Item states and recipes so revisiting an age does not recreate the reward. Unlisted belongings stay untouched. This is a change of Item states, not a change to the game clock.
 
 ### A conditional change without a Board countdown
 
@@ -40,44 +40,44 @@ Give the waiting Item one Unit, Wait for output, no Lifetime, and a short Interv
 
 Hint: Move Outcome, Interval, Space Merge, Inventory Destination, Item States
 
-A creature can cross Spaces without a scripted spawn: let its interval Move land on a portal whose Space Merge transports it. The same instance can return through another portal. A Ghost may bump into a haunted castle's exit Door and emerge outside; give the castle entrance a Space Merge back to its numbered interior or instance-owned Inventory. Movement distance and Board layout determine whether the Ghost can reach each portal, but Move does not guarantee when it will.
+A creature can cross Spaces without a scripted spawn: let its interval Move land on a portal whose Space Merge transports it. The same instance can return through another portal. A Ghost may bump into a haunted castle's exit Door and emerge outside; give the castle entrance a Space Merge back to its named global interior or instance-owned Inventory. Movement distance and Board layout determine whether the Ghost can reach each portal, but Move does not guarantee when it will.
 
 An Unlocked Door can let both player and Ghost leave; a Locked Door variant can omit Item transport. Let the player use an ordinary exit Line or spend a Key to lock the Door before leaving. If they leave it unlocked, the Ghost may follow later. Provide an unlock route if return access matters.
 
 ## Gateways and Changing Worlds
 
-Hint: Weighted Outcome Sets, Template Outcome, Space Outcome, Random Item Placement
+Hint: Weighted Outcome Sets, Space Outcome, Reset Space Outcome, Random Item Placement
 
-A Gateway can offer portals to farms, mines, shops, or tents. For a variable farm, give its portal Line weighted outcomes that apply one of several Templates to the farm's numbered Space, then navigate the player there. Chests or starter Items can scatter random supplies, creating a world that feels generated anew. One roll can reset several numbered Spaces, even the whole addressed world; plan return routes and anything that must survive those resets.
+A Gateway can offer portals to farms, mines, shops, or tents. For a variable farm, give its portal Line weighted Reset Space outcomes that apply one of several definitions to the farm's named global Space, then navigate the player there. Chests or starter Items can scatter random supplies, creating a world that feels generated anew. One roll can reset several named global Spaces, even the whole addressed world; plan return routes and anything that must survive those resets.
 
 ## Containers and Inventories
 
-Hint: Inventory and Previous Space outcomes, Space Merge, Board Template, Move Outcome
+Hint: Inventory and Previous Space outcomes, Space Merge, Board Space, Move Outcome
 
-1. Give the container a Line with a Space outcome targeting Inventory and a Template; this opens its own room.
-2. Put an exit Item in that Template with a `space: "previous"` Line outcome to return the player.
-3. Give the container a receiver-owned Space Merge targeting Inventory with the same Template, so dragged Items enter that room.
+1. Give the container a Line with a Space outcome targeting Inventory and a Space; this opens its own room.
+2. Put an exit Item in that Space with a `space: "previous"` Line outcome to return the player.
+3. Give the container a receiver-owned Space Merge targeting Inventory with the same Space, so dragged Items enter that room.
 4. Give the exit Item a receiver-owned Space Merge to Previous Space, so dragged Items can leave. Without previous navigation, player return does nothing and Item transport rejects the drop.
 
 A Caravan or mischievous Chest can wander with interval Move while its instance keeps the same Inventory and contents. A collision Merge that destroys the owner also destroys its Inventory recursively.
 
 ## Rooms, Dungeons, and Minigames
 
-Hint: Board Template, Space Outcome, Merge, Lifetime
+Hint: Board Space, Reset Space Outcome, Merge, Lifetime
 
-Build a dungeon from addressed Spaces with distinct Templates, sizes, puzzles, and portals. It need not be an Inventory: fixed addresses allow revisits. Since `Previous Space` remembers only the last navigation, a multi-Space dungeon's final exit needs the outside world's fixed address; give dragged Items a Space Merge there if they should leave too.
+Build a dungeon from addressed Spaces with distinct Spaces, sizes, puzzles, and portals. It need not be an Inventory: fixed addresses allow revisits. Since `Previous Space` remembers only the last navigation, a multi-Space dungeon's final exit needs the outside world's fixed address; give dragged Items a Space Merge there if they should leave too.
 
 For a key puzzle, route the player through a portal Line while its Space Merge sends the dragged Key elsewhere. Provide paths for them to reunite at a Chest opened by directional Merge. If its loot is in an Inventory, give that room an exit for both player and Items as described under Containers and Inventories.
 
 A Chest or loot-carrying creature can wander with Move, turning a fixed puzzle into an interception problem; its Inventory stays with that instance.
 
-For a timed room, give an Item finite Lifetime and an `item-termination` Line whose Template outcome replaces the room. A collapse removes contents and exits but does not move the player. Provide an escape route unless loading an earlier save is intentional; the game has no dedicated hard Game Over and keeps autosave, manual save, and older checkpoints.
+For a timed room, give an Item finite Lifetime and an `item-termination` Line whose Reset Space outcome replaces the room. A collapse removes contents and exits but does not move the player. Provide an escape route unless loading an earlier save is intentional; the game has no dedicated hard Game Over and keeps autosave, manual save, and older checkpoints.
 
 ## Timed World Transitions
 
-Hint: Lifetime, Item Termination, Rules, Template Outcome
+Hint: Lifetime, Item Termination, Rules, Reset Space Outcome
 
-For dawn or a timed ending, place a Moon Item with finite Lifetime beside a success marker such as a Lit Beacon. Give it mutually exclusive `item-termination` Lines: enable the good result when the marker exists, and disable the bad result under that condition. Their Template outcomes can remake the chosen Space into dawn or disaster. Without exclusive Rules, weights choose the ending by chance.
+For dawn or a timed ending, place a Moon Item with finite Lifetime beside a success marker such as a Lit Beacon. Give it mutually exclusive `item-termination` Lines: enable the good result when the marker exists, and disable the bad result under that condition. Their Reset Space outcomes can remake the chosen Space into dawn or disaster. Without exclusive Rules, weights choose the ending by chance.
 
 ## Interdependent Production Chains
 
@@ -219,7 +219,7 @@ Discovery returns compact facts and exact identities without authored configurat
 
 Hint: graph_audit, dangling, no-producer, no-usage, no-behavior, source-only, reference-only
 
-`graph_audit` answers structural questions with independent producer, usage, behavior, configuration-only, reference and template facts. It does not label design errors. Optional `itemUids` scopes audited Items, while relationships outside that scope still count. Disabled/zero-chance authored operations count; placement is independent of production, Move is behavior rather than production, and bare Lifetime/Interval/Units configuration is not behavior. Read `graph_schema_json({ pointer: "/semantics/audit" })` for the exact audit definitions. List mode includes counts and up to three exact sample references per fact group; count mode omits rows. Interrupted scans report lower bounds, and frozen pages continue with the same audit/mode/UID set and returned pins.
+`graph_audit` answers structural questions with independent producer, usage, behavior, configuration-only, reference and space facts. It does not label design errors. Optional `itemUids` scopes audited Items, while relationships outside that scope still count. Disabled/zero-chance authored operations count; placement is independent of production, Move is behavior rather than production, and bare Lifetime/Interval/Units configuration is not behavior. Read `graph_schema_json({ pointer: "/semantics/audit" })` for the exact audit definitions. List mode includes counts and up to three exact sample references per fact group; count mode omits rows. Interrupted scans report lower bounds, and frozen pages continue with the same audit/mode/UID set and returned pins.
 
 ## Finding Item Possibilities
 
@@ -247,7 +247,7 @@ Outcomes can choose weighted Space or Inventory destinations subject to Rules, i
 
 Hint: Space Outcome
 
-Reserve Space 0 as the homeland by convention, giving authored routes a simple return destination.
+Choose a named homeland Space as the initial global destination; point shared return routes to its definition UID.
 
 ## Order-driven Production
 
@@ -255,4 +255,4 @@ Hint: clock-interval, Order Item, Line Inputs
 
 Represent a product request as a physical Order Item. Require it alongside materials on a `clock-interval` Line—for example, a corn Order, water, and seeds. Gate production on the Line. When inputs exist, the Job claims and consumes the Order; otherwise that pulse leaves no queued request and the next pulse tries again. This controls automation without a complex queue UI.
 
-Authored numeric Spaces are 0–9999. Item-owned Inventories allocate runtime addresses 20000–29999, disjoint from authored destinations; these addresses must not be authored as numeric outcome, transport or initial destinations.
+Authored destinations select named Space UIDs and operation meaning. Exact runtime instance IDs are opaque strings returned by live reads; never invent numeric destinations.

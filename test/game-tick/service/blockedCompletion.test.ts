@@ -1,3 +1,4 @@
+import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { TickTestClockLayer } from "~test/game-tick/support/runTickRuntimeByFx";
 import { TickLayerFx } from "~/game-tick/layer/TickLayerFx";
 import { GameRuntimeLayerFx } from "~/game-runtime/layer/GameRuntimeLayerFx";
@@ -108,7 +109,9 @@ describe("blocked job completion", () => {
 					itemUid: "forge",
 					location: {
 						scope: "board",
-						space: 0,
+						space: readSpaceInstanceIdFn({
+							spaceUid: "home",
+						}),
 						position: {
 							x: 0,
 							y: 0,

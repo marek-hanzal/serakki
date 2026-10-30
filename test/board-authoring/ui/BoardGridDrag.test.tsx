@@ -17,7 +17,6 @@ it("retires a dragging source when a new snapshot fills its destination and supp
 	]);
 	await fixture.finishFn();
 	expect(fixture.onCellsChangeFn).not.toHaveBeenCalled();
-	expect(fixture.host.querySelector('[data-ui="TestBoardItemPicker"]')).toBeNull();
 });
 
 it("retires a pressed drag when accepted width changes even if its target stays in bounds", async () => {
@@ -26,7 +25,6 @@ it("retires a pressed drag when accepted width changes even if its target stays 
 	await fixture.resizeFn("width");
 	await fixture.finishFn();
 	expect(fixture.onCellsChangeFn).not.toHaveBeenCalled();
-	expect(fixture.host.querySelector('[data-ui="TestBoardItemPicker"]')).toBeNull();
 });
 
 it("commits the latest target once when initial drag moves batch across cells", async () => {
@@ -49,7 +47,6 @@ it("commits the latest target once when initial drag moves batch across cells", 
 			y: 0,
 		},
 	]);
-	expect(fixture.host.querySelector('[data-ui="TestBoardItemPicker"]')).toBeNull();
 });
 
 it("refreshes cached cell actions and fresh gesture admission after callback and snapshot replacement", async () => {

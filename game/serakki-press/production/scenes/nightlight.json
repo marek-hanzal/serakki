@@ -1,6 +1,4 @@
 {
-	"template": "press-castle-nightlight",
-	"space": 60,
 	"durationMs": 3400,
 	"camera": [
 		{
@@ -66,5 +64,6 @@
 			"atMs": 865,
 			"down": false
 		}
-	]
+	],
+	"spaceUid": "press-castle-nightlight"
 }

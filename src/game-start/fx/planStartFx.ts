@@ -1,11 +1,12 @@
+import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import type { EngineFact } from "~/game-event/type/EngineFact";
 import { Effect } from "effect";
-import { applyBoardTemplateRuntimeFx } from "~/board-template/fx/applyBoardTemplateRuntimeFx";
+import { resetSpaceRuntimeFx } from "~/space/fx/resetSpaceRuntimeFx";
 import { assertRuntimeFx } from "~/game-runtime/fx/assertRuntimeFx";
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
 import type { StartSchema } from "~/game-start/schema/StartSchema";
 
-/** Uses the same destructive template operation as later gameplay, then validates one complete start. */
+/** Uses the same destructive definition operation as later gameplay, then validates one complete start. */
 export const planStartFx = Effect.fn("planStartFx")(function* ({
 	runtime,
 	start,
@@ -15,21 +16,28 @@ export const planStartFx = Effect.fn("planStartFx")(function* ({
 }) {
 	let draft = {
 		...runtime,
-		currentSpace: start.currentSpace,
+		currentSpace: readSpaceInstanceIdFn({
+			spaceUid: start.currentSpaceUid,
+		}),
 	};
 	const facts: EngineFact[] = [];
-	for (const assignment of start.spaces) {
-		const applied = yield* applyBoardTemplateRuntimeFx({
+	for (const spaceUid of start.initialSpaceUids) {
+		const applied = yield* resetSpaceRuntimeFx({
 			runtime: draft,
-			...assignment,
+			spaceUid,
+			space: readSpaceInstanceIdFn({
+				spaceUid,
+			}),
 		});
 		draft = applied.runtime;
 		facts.push({
-			type: "template:applied",
+			type: "space:rebuilt",
 			effect: {
-				type: "template",
-				space: assignment.space,
-				templateUid: assignment.templateUid,
+				type: "space-reset",
+				space: readSpaceInstanceIdFn({
+					spaceUid,
+				}),
+				spaceUid,
 				removed: applied.removed,
 			},
 		});

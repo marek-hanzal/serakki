@@ -1,3 +1,4 @@
+import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { createTestMaterial } from "~test/artwork-material/support/createTestMaterial";
 import { Effect } from "effect";
 import { describe, expect, it } from "vitest";
@@ -41,8 +42,10 @@ const config = GameConfigSchema.parse({
 	},
 	start: {
 		time: 720,
-		currentSpace: 0,
-		spaces: [],
+		currentSpaceUid: "home",
+		initialSpaceUids: [
+			"home",
+		],
 	},
 	items: {
 		tree: {
@@ -61,6 +64,40 @@ const config = GameConfigSchema.parse({
 			},
 		},
 	},
+	spaces: [
+		{
+			uid: "home",
+			title: "home",
+			width: 10,
+			height: 10,
+			atmosphereUid: "atmosphere:default",
+			board: [],
+		},
+		{
+			uid: "room-9",
+			title: "room-9",
+			width: 10,
+			height: 10,
+			atmosphereUid: "atmosphere:default",
+			board: [],
+		},
+		{
+			uid: "remote",
+			title: "remote",
+			width: 10,
+			height: 10,
+			atmosphereUid: "atmosphere:default",
+			board: [],
+		},
+		{
+			uid: "room-2",
+			title: "room-2",
+			width: 10,
+			height: 10,
+			atmosphereUid: "atmosphere:default",
+			board: [],
+		},
+	],
 });
 
 const item = (id: string, location: LocationSchema.Type): RuntimeItemSchema.Type => ({
@@ -70,7 +107,7 @@ const item = (id: string, location: LocationSchema.Type): RuntimeItemSchema.Type
 	revision: `revision:${id}`,
 });
 
-const board = (id: string, space: number, x: number, y = 0) =>
+const board = (id: string, space: string, x: number, y = 0) =>
 	item(id, {
 		scope: "board",
 		space,
@@ -81,11 +118,13 @@ const board = (id: string, space: number, x: number, y = 0) =>
 	});
 
 const runtime = ({
-	currentSpace = 0,
+	currentSpace = readSpaceInstanceIdFn({
+		spaceUid: "home",
+	}),
 	items,
 	jobs = [],
 }: {
-	readonly currentSpace?: number;
+	readonly currentSpace?: string;
 	readonly items: RuntimeSchema.Type["items"];
 	readonly jobs?: RuntimeSchema.Type["jobs"];
 }): RuntimeSchema.Type => ({
@@ -96,7 +135,11 @@ const runtime = ({
 	},
 	time: 720,
 	currentSpace,
-	templateUidBySpace: {},
+	spaceUidByInstance: {
+		[readSpaceInstanceIdFn({
+			spaceUid: "home",
+		})]: "home",
+	},
 	items,
 	jobs,
 	jobQueue: [],
@@ -105,7 +148,9 @@ const runtime = ({
 
 const origin = {
 	scope: "board",
-	space: 0,
+	space: readSpaceInstanceIdFn({
+		spaceUid: "home",
+	}),
 	position: {
 		x: 0,
 		y: 0,
@@ -144,13 +189,57 @@ describe("queryFx", () => {
 	it("combines Close and Near without Self or other Spaces and preserves exact rings and Far", () => {
 		const snapshot = runtime({
 			items: [
-				board("origin", 0, 0),
-				board("close", 0, 1),
-				board("close-diagonal", 0, 1, 1),
-				board("near", 0, 2),
-				board("near-diagonal", 0, 2, 2),
-				board("far", 0, 3),
-				board("other-space", 1, 1),
+				board(
+					"origin",
+					readSpaceInstanceIdFn({
+						spaceUid: "home",
+					}),
+					0,
+				),
+				board(
+					"close",
+					readSpaceInstanceIdFn({
+						spaceUid: "home",
+					}),
+					1,
+				),
+				board(
+					"close-diagonal",
+					readSpaceInstanceIdFn({
+						spaceUid: "home",
+					}),
+					1,
+					1,
+				),
+				board(
+					"near",
+					readSpaceInstanceIdFn({
+						spaceUid: "home",
+					}),
+					2,
+				),
+				board(
+					"near-diagonal",
+					readSpaceInstanceIdFn({
+						spaceUid: "home",
+					}),
+					2,
+					2,
+				),
+				board(
+					"far",
+					readSpaceInstanceIdFn({
+						spaceUid: "home",
+					}),
+					3,
+				),
+				board(
+					"other-space",
+					readSpaceInstanceIdFn({
+						spaceUid: "remote",
+					}),
+					1,
+				),
 			],
 		});
 		const result = Effect.runSync(
@@ -211,11 +300,31 @@ describe("queryFx", () => {
 
 it("resolves held identities through physical ownership without making them Board candidates", () => {
 	const snapshot = runtime({
-		currentSpace: 9,
+		currentSpace: readSpaceInstanceIdFn({
+			spaceUid: "room-9",
+		}),
 		items: [
-			board("self", 0, 0),
-			board("local", 0, 1),
-			board("remote", 2, 0),
+			board(
+				"self",
+				readSpaceInstanceIdFn({
+					spaceUid: "home",
+				}),
+				0,
+			),
+			board(
+				"local",
+				readSpaceInstanceIdFn({
+					spaceUid: "home",
+				}),
+				1,
+			),
+			board(
+				"remote",
+				readSpaceInstanceIdFn({
+					spaceUid: "room-2",
+				}),
+				0,
+			),
 			item("buffer", {
 				scope: "input",
 				ownerItemId: "self",

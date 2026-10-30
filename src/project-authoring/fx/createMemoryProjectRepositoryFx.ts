@@ -4,6 +4,7 @@ import { Clock, Effect, Random, Result, Semaphore } from "effect";
 
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
+import { prepareProjectConfigFn } from "~/project-authoring/fn/prepareProjectConfigFn";
 import type { GameConfig } from "~/game-config/type/GameConfig";
 import { ResourceSchema } from "~/game-config-resource/schema/ResourceSchema";
 import { ResourceMetadataSchema } from "~/game-config-resource/schema/ResourceMetadataSchema";
@@ -16,7 +17,7 @@ import { projectCommitFn } from "~/project-authoring/fn/projectCommitFn";
 import { readProjectDescriptorFn } from "~/project-authoring/fn/readProjectDescriptorFn";
 import { readNextProjectRevisionFn } from "~/project-authoring/fn/readNextProjectRevisionFn";
 import { assertUniqueLineUidsFx } from "~/project-authoring/fx/assertUniqueLineUidsFx";
-import { assertTemplateReferencesFx } from "~/project-authoring/fx/assertTemplateReferencesFx";
+import { assertSpaceReferencesFx } from "~/project-authoring/fx/assertSpaceReferencesFx";
 import { assertPlaylistReferencesFx } from "~/project-authoring/fx/assertPlaylistReferencesFx";
 import { assertAtmosphereReferencesFx } from "~/project-authoring/fx/assertAtmosphereReferencesFx";
 import { assertMaterialReferencesFx } from "~/project-authoring/fx/assertMaterialReferencesFx";
@@ -623,8 +624,8 @@ export const createMemoryProjectRepositoryFx = Effect.fn("createMemoryProjectRep
 		}) =>
 			operations.withPermits(1)(
 				Effect.gen(function* () {
-					const config = yield* Effect.try({
-						try: () => prepareGameConfigFn(GameConfigSchema.parse(candidate)),
+					const parsed = yield* Effect.try({
+						try: () => GameConfigSchema.parse(candidate),
 						catch: (cause) =>
 							errorFn(
 								"replace-config",
@@ -632,17 +633,14 @@ export const createMemoryProjectRepositoryFx = Effect.fn("createMemoryProjectRep
 								cause,
 							),
 					});
+					const config = prepareGameConfigFn(parsed);
 					const state = yield* readStateFx(projectId, "replace-config");
 					yield* assertRevisionFx(state, expectedRevision, "replace-config");
 					yield* assertItemIdentitiesFx(config, "replace-config");
 					yield* assertAtmosphereReferencesFx(config, "replace-config");
 					yield* assertMaterialReferencesFx(config, "replace-config");
 					yield* assertUniqueLineUidsFx(config, "replace-config");
-					yield* assertTemplateReferencesFx(
-						config,
-						state.project.config,
-						"replace-config",
-					);
+					yield* assertSpaceReferencesFx(config, state.project.config, "replace-config");
 					yield* assertPlaylistReferencesFx(
 						config,
 						state.project.config,
@@ -654,6 +652,18 @@ export const createMemoryProjectRepositoryFx = Effect.fn("createMemoryProjectRep
 						state.project,
 						"replace-config",
 					);
+					// Recheck shared rules under the permit without applying caller-side normalization.
+					const validation = prepareProjectConfigFn({
+						candidate: parsed,
+						project: state.project,
+					});
+					if (validation.issues.length > 0)
+						return yield* Effect.fail(
+							errorFn(
+								"replace-config",
+								`Project configuration was not saved: ${validation.issueSummary}`,
+							),
+						);
 					return projectCommitFn(
 						yield* commitFx("replace-config", state, config, state.project.resources),
 						state.project.revision,

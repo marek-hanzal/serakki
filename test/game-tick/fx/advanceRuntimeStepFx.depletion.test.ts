@@ -1,3 +1,4 @@
+import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Effect } from "effect";
 import { expect, it } from "vitest";
 
@@ -15,7 +16,8 @@ it("does not announce a queued job erased by another job's template outcome in t
 	const forge = base.items.forge!;
 	const config = GameConfigSchema.parse({
 		...base,
-		templates: [
+		spaces: [
+			...base.spaces,
 			{
 				atmosphereUid: "atmosphere:default",
 				uid: "empty",
@@ -42,8 +44,8 @@ it("does not announce a queued job erased by another job's template outcome in t
 										type: "guaranteed",
 										outcome: [
 											{
-												type: "template",
-												templateUid: "empty",
+												type: "space-reset",
+												spaceUid: "empty",
 												rules: [],
 											},
 										],
@@ -73,7 +75,9 @@ it("does not announce a queued job erased by another job's template outcome in t
 					itemUid: "forge",
 					location: {
 						scope: "board",
-						space: 0,
+						space: readSpaceInstanceIdFn({
+							spaceUid: "home",
+						}),
 						position: {
 							x,
 							y: 0,
@@ -116,7 +120,7 @@ it("does not announce a queued job erased by another job's template outcome in t
 
 	expect(result.runtime.jobs).toEqual([]);
 	expect(result.runtime.items).toEqual([]);
-	expect(result.events.some((event) => event.type === "board:template-applied")).toBe(true);
+	expect(result.events.some((event) => event.type === "space:reset")).toBe(true);
 	expect(
 		result.events.some((event) => event.type === "job:completed" && event.jobId === "job:b"),
 	).toBe(true);

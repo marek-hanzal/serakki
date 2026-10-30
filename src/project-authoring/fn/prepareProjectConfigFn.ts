@@ -23,6 +23,48 @@ export namespace prepareProjectConfigFn {
 	}
 }
 
+/** Unfinished references remain editable; changing startup or deleting their definitions rechecks them. */
+const readStartupIssuesFn = (
+	config: GameConfigSchema.Type,
+	previous: ProjectPayloadSchema.Type["config"],
+	checkAll: boolean,
+	startChanged: boolean,
+): prepareProjectConfigFn.Issue[] => {
+	const issues: prepareProjectConfigFn.Issue[] = [];
+	const spaceUids = new Set(config.spaces.map(({ uid }) => uid));
+	const previousSpaceUids = new Set(previous.spaces.map(({ uid }) => uid));
+	for (const [index, uid] of config.start.initialSpaceUids.entries()) {
+		if (spaceUids.has(uid)) continue;
+		if (!checkAll && !startChanged && !previousSpaceUids.has(uid)) continue;
+		issues.push({
+			path: [
+				"start",
+				"initialSpaceUids",
+				index,
+			],
+			message: "Select an existing Space.",
+		});
+	}
+	const current = config.start.currentSpaceUid;
+	if (!spaceUids.has(current) && (checkAll || startChanged || previousSpaceUids.has(current)))
+		issues.push({
+			path: [
+				"start",
+				"currentSpaceUid",
+			],
+			message: "Select an existing starting Space.",
+		});
+	if ((checkAll || startChanged) && !config.start.initialSpaceUids.includes(current))
+		issues.push({
+			path: [
+				"start",
+				"currentSpaceUid",
+			],
+			message: "The starting Space must be initialized at startup.",
+		});
+	return issues;
+};
+
 /** Shared project rules: complete Studio forms check all fields; partial writes check changed sections. */
 export const prepareProjectConfigFn = ({
 	candidate,
@@ -33,7 +75,7 @@ export const prepareProjectConfigFn = ({
 	const metaChanged = !equalProjectValueFn(candidate.meta, project.config.meta);
 	const resourcesChanged = !equalProjectValueFn(candidate.resources, project.config.resources);
 	const cursorsChanged = !equalProjectValueFn(candidate.cursors, project.config.cursors);
-	const templatesChanged = !equalProjectValueFn(candidate.templates, project.config.templates);
+	const spacesChanged = !equalProjectValueFn(candidate.spaces, project.config.spaces);
 	const startChanged = !equalProjectValueFn(candidate.start, project.config.start);
 	const config =
 		metaChanged && candidate.meta.introduction?.trim().length === 0
@@ -128,47 +170,35 @@ export const prepareProjectConfigFn = ({
 		}
 	}
 
-	if (checkAll || startChanged || templatesChanged) {
-		const templateUids = new Set(config.templates?.map(({ uid }) => uid) ?? []);
-		const previousTemplateUids = new Set(project.config.templates?.map(({ uid }) => uid) ?? []);
-		config.start.spaces.forEach((entry, index) => {
-			const templateMissing = !templateUids.has(entry.templateUid);
-			const affectedByEdit =
-				checkAll || startChanged || previousTemplateUids.has(entry.templateUid);
-			if (templateMissing && affectedByEdit)
-				issues.push({
-					path: [
-						"start",
-						"spaces",
-						index,
-						"templateUid",
-					],
-					message: "Select an existing template.",
-				});
-		});
-	}
-	if (checkAll || templatesChanged) {
-		const previousTemplates = new Map(
-			project.config.templates?.map((template) => [
-				template.uid,
-				template,
+	if (checkAll || startChanged || spacesChanged)
+		issues.push(...readStartupIssuesFn(config, project.config, checkAll, startChanged));
+	const removedItem = Array.from(project.config.itemById.keys()).some(
+		(uid) => !Object.hasOwn(config.items, uid),
+	);
+	if (checkAll || spacesChanged || removedItem) {
+		const previousSpaces = new Map(
+			project.config.spaces?.map((space) => [
+				space.uid,
+				space,
 			]),
 		);
-		config.templates?.forEach((template, index) => {
-			if (!checkAll && equalProjectValueFn(template, previousTemplates.get(template.uid)))
-				return;
-			template.board.forEach((cell, cellIndex) => {
-				if (project.config.itemById.get(cell.itemUid) === undefined)
-					issues.push({
-						path: [
-							"templates",
-							index,
-							"board",
-							cellIndex,
-							"itemUid",
-						],
-						message: `Item ${cell.itemUid} does not exist in this project.`,
-					});
+		config.spaces?.forEach((space, index) => {
+			const changed = checkAll || !equalProjectValueFn(space, previousSpaces.get(space.uid));
+			if (!changed && !removedItem) return;
+			space.board.forEach((cell, cellIndex) => {
+				if (Object.hasOwn(config.items, cell.itemUid)) return;
+				// Unchanged Boards reject newly broken references while preserving unfinished drafts.
+				if (!changed && !project.config.itemById.has(cell.itemUid)) return;
+				issues.push({
+					path: [
+						"spaces",
+						index,
+						"board",
+						cellIndex,
+						"itemUid",
+					],
+					message: `Item ${cell.itemUid} does not exist in this project.`,
+				});
 			});
 		});
 	}

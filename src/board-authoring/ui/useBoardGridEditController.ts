@@ -1,230 +1,189 @@
-import { useAtomRef } from "@effect/atom-react";
 import {
 	useCallback,
-	useLayoutEffect,
 	useMemo,
 	useRef,
-	type KeyboardEvent,
-	type MouseEvent,
+	useState,
+	type Dispatch,
+	type SetStateAction,
 	type PointerEvent,
+	type MouseEvent,
 	type RefObject,
 } from "react";
-import { match } from "ts-pattern";
 import { editBoardGridCellsFn } from "~/board-authoring/fn/editBoardGridCellsFn";
 import type { BoardGridCell } from "~/board-authoring/type/BoardGridCell";
 import type { BoardGridPosition } from "~/board-authoring/type/BoardGridPosition";
 import { useBoardGridDrag } from "~/board-authoring/ui/useBoardGridDrag";
-import * as AtomRef from "effect/reactivity/AtomRef";
-
-interface PickerRequest {
-	readonly position: BoardGridPosition;
-}
+import { useBoardGridPaint } from "~/board-authoring/ui/useBoardGridPaint";
+import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
+import { isSpaceCellFn } from "~/space/fn/isSpaceCellFn";
+import type { SpaceMaskSchema } from "~/space/schema/SpaceMaskSchema";
 
 export namespace useBoardGridEditController {
+	export type Tool = "move" | "items" | "erase" | "disable" | "enable";
 	export interface Props {
+		readonly items: ReadonlyMap<string, ItemSchema.Type>;
 		readonly cells: ReadonlyArray<BoardGridCell>;
 		readonly height: number;
 		readonly width: number;
-		readonly onCellsChangeFn: (cells: ReadonlyArray<BoardGridCell>) => void;
+		readonly mask?: SpaceMaskSchema.Type;
+		readonly sourceRevision?: number;
+		readonly onCellsChangeFn: Dispatch<SetStateAction<ReadonlyArray<BoardGridCell>>>;
+		readonly onMaskPaintFn?: (
+			positions: readonly BoardGridPosition[],
+			enabled: boolean,
+		) => void;
 	}
-
 	export interface Output {
 		readonly gridRef: RefObject<HTMLDivElement | null>;
 		readonly dragVisual: useBoardGridDrag.Output["dragVisual"];
-		readonly pickerCell: BoardGridPosition | undefined;
-		readonly closePickerFn: () => void;
+		readonly tool: Tool;
+		readonly itemUid: string | undefined;
+		readonly setToolFn: (tool: Tool) => void;
 		readonly selectItemFn: (itemUid: string) => void;
-		readonly clickCellFn: (
-			event: MouseEvent<HTMLButtonElement>,
-			position: BoardGridPosition,
-		) => void;
 		readonly contextCellFn: (
 			event: MouseEvent<HTMLButtonElement>,
 			cell: BoardGridCell | undefined,
 		) => void;
-		readonly keyDownCellFn: (
-			event: KeyboardEvent<HTMLButtonElement>,
-			cell: BoardGridCell | undefined,
-		) => void;
 		readonly pointerDownCellFn: (
 			event: PointerEvent<HTMLButtonElement>,
+			position: BoardGridPosition,
 			cell: BoardGridCell | undefined,
 		) => void;
 	}
 }
 
-/** Coordinates snapshot-bound placement requests and gestures without copying authored cells. */
+/** Coordinates explicit authored brushes; accepted changes stay in the existing parent draft. */
 export const useBoardGridEditController = ({
 	cells,
+	items,
 	height,
+	mask: inputMask,
 	onCellsChangeFn,
+	onMaskPaintFn,
+	sourceRevision,
 	width,
 }: useBoardGridEditController.Props): useBoardGridEditController.Output => {
-	const gridRef = useRef<HTMLDivElement>(null);
-	const pickerOwner = useMemo(
-		() => ({
-			active: false,
-			request: AtomRef.make<PickerRequest | undefined>(undefined),
-		}),
+	const mask = useMemo(
+		() => inputMask ?? [],
 		[
-			cells,
-			width,
-			height,
+			inputMask,
 		],
 	);
-	const picker = useAtomRef(pickerOwner.request);
-	useLayoutEffect(() => {
-		pickerOwner.active = true;
-		return () => {
-			pickerOwner.active = false;
-			pickerOwner.request.set(undefined);
-		};
-	}, [
-		pickerOwner,
-	]);
-	const applyEditFn = useCallback(
-		(edit: editBoardGridCellsFn.Edit) => {
-			const next = editBoardGridCellsFn(cells, edit);
-			if (next !== cells) onCellsChangeFn(next);
+	const gridRef = useRef<HTMLDivElement>(null);
+	const [tool, setToolFn] = useState<useBoardGridEditController.Tool>("move");
+	const [itemUid, setItemUidFn] = useState<string>();
+	const geometry = {
+		width,
+		height,
+		mask,
+	};
+	const moveToFn = useCallback(
+		(source: BoardGridCell, target: BoardGridPosition) => {
+			onCellsChangeFn((current) =>
+				editBoardGridCellsFn(current, {
+					type: "move",
+					source,
+					target,
+					geometry: {
+						width,
+						height,
+						mask,
+					},
+				}),
+			);
 		},
 		[
-			cells,
+			width,
+			height,
+			mask,
 			onCellsChangeFn,
 		],
 	);
-	const moveToFn = useCallback(
-		(source: BoardGridCell, target: BoardGridPosition) => {
-			applyEditFn({
-				type: "move",
-				source,
-				target,
-				width,
-				height,
-			});
-		},
-		[
-			applyEditFn,
-			width,
-			height,
-		],
-	);
-	const { dragVisual, startDragFn, suppressClickRef } = useBoardGridDrag({
+	const { dragVisual, startDragFn } = useBoardGridDrag({
 		cells,
 		gridRef,
 		height,
 		onMoveFn: moveToFn,
 		width,
+		enabled: tool === "move",
+		mask,
+		sourceRevision,
 	});
-	const closePickerFn = useCallback(() => {
-		if (pickerOwner.active && pickerOwner.request.value === picker)
-			pickerOwner.request.set(undefined);
-	}, [
-		pickerOwner,
-		picker,
-	]);
-	const selectItemFn = useCallback(
-		(itemUid: string) => {
-			if (!pickerOwner.active || picker === undefined || pickerOwner.request.value !== picker)
-				return;
-			// A choice consumes its exact request before notifying the draft owner.
-			pickerOwner.request.set(undefined);
-			applyEditFn({
-				type: "place",
-				position: picker.position,
-				itemUid,
-			});
-		},
-		[
-			applyEditFn,
-			pickerOwner,
-			picker,
-		],
-	);
-	const clickCellFn = useCallback(
-		(event: MouseEvent<HTMLButtonElement>, position: BoardGridPosition) => {
-			if (suppressClickRef.current || event.altKey || event.metaKey) return;
-			if (!pickerOwner.active || pickerOwner.request.value !== undefined) return;
-			pickerOwner.request.set({
-				position,
-			});
-		},
-		[
-			pickerOwner,
-			suppressClickRef,
-		],
-	);
-	const contextCellFn = useCallback(
-		(event: MouseEvent<HTMLButtonElement>, cell: BoardGridCell | undefined) => {
-			event.preventDefault();
-			if (cell !== undefined)
-				applyEditFn({
-					type: "remove",
-					position: cell,
-				});
-		},
-		[
-			applyEditFn,
-		],
-	);
-	const keyDownCellFn = useCallback(
-		(event: KeyboardEvent<HTMLButtonElement>, cell: BoardGridCell | undefined) => {
-			if (cell === undefined) return;
-			if (event.key === "Delete" || event.key === "Backspace") {
-				event.preventDefault();
-				applyEditFn({
-					type: "remove",
-					position: cell,
-				});
+	const { startPaintFn } = useBoardGridPaint({
+		enabled:
+			tool !== "move" && (tool !== "items" || (itemUid !== undefined && items.has(itemUid))),
+		gridRef,
+		width,
+		height,
+		tool,
+		itemUid,
+		sourceRevision,
+		paintFn: (positions) => {
+			if (tool === "enable" || tool === "disable") {
+				onMaskPaintFn?.(positions, tool === "enable");
 				return;
 			}
-			if (!event.altKey && !event.metaKey) return;
-			const offset = match(event.key)
-				.with("ArrowLeft", () => ({
-					x: -1,
-					y: 0,
-				}))
-				.with("ArrowRight", () => ({
-					x: 1,
-					y: 0,
-				}))
-				.with("ArrowUp", () => ({
-					x: 0,
-					y: -1,
-				}))
-				.with("ArrowDown", () => ({
-					x: 0,
-					y: 1,
-				}))
-				.otherwise(() => undefined);
-			if (offset === undefined) return;
-			event.preventDefault();
-			moveToFn(cell, {
-				x: cell.x + offset.x,
-				y: cell.y + offset.y,
+			onCellsChangeFn((current) => {
+				let next = current;
+				for (const position of positions) {
+					if (tool === "erase")
+						next = editBoardGridCellsFn(next, {
+							type: "remove",
+							position,
+						});
+					else if (
+						tool === "items" &&
+						itemUid !== undefined &&
+						items.has(itemUid) &&
+						isSpaceCellFn({
+							geometry,
+							position,
+						})
+					)
+						next = editBoardGridCellsFn(next, {
+							type: "place",
+							position,
+							itemUid,
+						});
+				}
+				return next;
 			});
 		},
-		[
-			applyEditFn,
-			moveToFn,
-		],
-	);
-	const pointerDownCellFn = useCallback(
-		(event: PointerEvent<HTMLButtonElement>, cell: BoardGridCell | undefined) => {
+	});
+	const selectItemFn = (uid: string) => {
+		setItemUidFn(uid);
+		setToolFn("items");
+	};
+	const contextCellFn = (
+		event: MouseEvent<HTMLButtonElement>,
+		cell: BoardGridCell | undefined,
+	) => {
+		event.preventDefault();
+		if (cell === undefined || (tool !== "move" && tool !== "items")) return;
+		onCellsChangeFn((current) =>
+			editBoardGridCellsFn(current, {
+				type: "remove",
+				position: cell,
+			}),
+		);
+	};
+	const pointerDownCellFn = (
+		event: PointerEvent<HTMLButtonElement>,
+		position: BoardGridPosition,
+		cell: BoardGridCell | undefined,
+	) => {
+		if (tool === "move") {
 			if (cell !== undefined) startDragFn(event, cell);
-		},
-		[
-			startDragFn,
-		],
-	);
+		} else startPaintFn(event, position);
+	};
 	return {
 		gridRef,
 		dragVisual,
-		pickerCell: picker?.position,
-		closePickerFn,
+		tool,
+		itemUid,
+		setToolFn,
 		selectItemFn,
-		clickCellFn,
 		contextCellFn,
-		keyDownCellFn,
 		pointerDownCellFn,
 	};
 };

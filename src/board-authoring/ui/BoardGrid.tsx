@@ -1,133 +1,107 @@
+import { useSectionShortcuts } from "~/ui/ui/useSectionShortcuts";
+import { useMemo } from "react";
+import { readSpaceCellsFn } from "~/space/fn/readSpaceCellsFn";
 import { Scrollable } from "~/ui/ui/Scrollable";
 import { createPortal } from "react-dom";
 import { useStudioEntry } from "~/studio-entry/ui/useStudioEntry";
-import { Plus } from "lucide-react";
-import { type ReactNode, useMemo } from "react";
+import { Move, Paintbrush, Eraser, SquareMinus, SquarePlus, X } from "lucide-react";
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import { StudioItemThumbnail } from "~/authoring-form/ui/StudioItemThumbnail";
+import { StudioItemSearchThumbnail } from "~/authoring-form/ui/StudioItemSearchThumbnail";
 import { useStudioItemSearchOptions } from "~/authoring-form/ui/useStudioItemSearchOptions";
-import { BoardItemPicker } from "~/board-authoring/ui/BoardItemPicker";
+import { StudioSearchCombobox } from "~/studio-control/ui/StudioSearchCombobox";
 import type { BoardGridCell } from "~/board-authoring/type/BoardGridCell";
 import type { BoardGridPosition } from "~/board-authoring/type/BoardGridPosition";
 import { useBoardGridEditController } from "~/board-authoring/ui/useBoardGridEditController";
 import type { SizeSchema } from "~/item-location/schema/SizeSchema";
+import type { SpaceMaskSchema } from "~/space/schema/SpaceMaskSchema";
 import { readDataUiFn } from "~/ui/fn/readDataUiFn";
 import { ButtonLink } from "~/ui/ui/ButtonLink";
 
 interface BoardGridCommonProps extends SizeSchema.Type {
 	readonly cells: readonly BoardGridCell[];
+	readonly mask?: SpaceMaskSchema.Type;
 }
-
 interface BoardGridDetailProps extends BoardGridCommonProps {
 	readonly items: ReadonlyMap<string, ItemSchema.Type>;
 	readonly mode: "detail";
 	readonly projectId: string;
 }
-
-interface BoardGridEditProps extends useBoardGridEditController.Props {
+interface BoardGridEditProps extends Omit<useBoardGridEditController.Props, "items"> {
 	readonly invalidCells?: ReadonlyArray<BoardGridPosition>;
 	readonly mode: "edit";
 }
-
 type BoardGridProps = BoardGridDetailProps | BoardGridEditProps;
-
 const positionKeyFn = ({ x, y }: BoardGridPosition) => `${x}:${y}`;
 
 const BoardGridCellContent = ({
-	empty,
-	materialUids,
+	item,
+	ghost,
 }: {
-	readonly empty?: ReactNode;
-	readonly materialUids: ItemSchema.Type["artwork"]["default"] | undefined;
-}) => (
-	<>
-		{materialUids === undefined ? (
-			empty
-		) : (
+	readonly item: ItemSchema.Type | undefined;
+	readonly ghost: boolean;
+}) =>
+	item === undefined ? null : (
+		<span
+			className="absolute inset-0 data-[ui-ghost=true]:opacity-30"
+			{...readDataUiFn({
+				dataUi: "StudioBoardGridItem",
+				state: {
+					ghost,
+				},
+			})}
+		>
 			<StudioItemThumbnail
-				className="absolute inset-[11%] size-[78%] border-0 bg-transparent"
-				materialUids={materialUids}
+				className="absolute inset-[11%] size-[78%] border-0 bg-transparent data-[ui-ghost=true]:opacity-30"
+				materialUids={item.artwork.default}
 				size="sm"
 			/>
-		)}
-	</>
-);
-
-const BoardGridSlot = ({
-	cell,
-	isDragSource,
-	isDragTarget,
-	invalid,
-	item,
-	clickCellFn,
-	contextCellFn,
-	keyDownCellFn,
-	pointerDownCellFn,
-	position,
-}: {
-	readonly cell: BoardGridCell | undefined;
-	readonly isDragSource: boolean;
-	readonly isDragTarget: boolean;
-	readonly invalid: boolean;
-	readonly item: ItemSchema.Type | undefined;
-	readonly position: BoardGridPosition;
-} & Pick<
-	useBoardGridEditController.Output,
-	"clickCellFn" | "contextCellFn" | "keyDownCellFn" | "pointerDownCellFn"
->) => (
-	<button
-		data-action={`open board cell ${position.x} ${position.y}`}
-		className="relative grid aspect-square w-full min-w-0 min-h-0 [container-type:inline-size] place-items-center rounded-none border-0 bg-[var(--ak-tile-grid-slot-surface-a)]/92 p-0 text-subtle outline-1 -outline-offset-[0.5px] outline-line/55 data-[ui-alternate=true]:bg-[var(--ak-tile-grid-slot-surface-b)]/92 inset-ring-0 transition-[background-color,border-color,opacity,box-shadow] enabled:cursor-pointer enabled:hover:shadow-[inset_0_0_0_1px_var(--ak-accent)] data-[ui-drag-source=true]:opacity-30 data-[ui-drag-target=true]:inset-ring-2 data-[ui-drag-target=true]:inset-ring-accent/60 data-[ui-invalid=true]:inset-ring-2 data-[ui-invalid=true]:inset-ring-danger/35"
-		data-board-grid-cell="true"
-		data-x={position.x}
-		data-y={position.y}
-		title={item?.title || item?.uid}
-		type="button"
-		{...readDataUiFn({
-			dataUi: "StudioBoardGridSlot",
-			state: {
-				dragSource: isDragSource,
-				dragTarget: isDragTarget,
-				invalid,
-				alternate: ((position.x % 2) + (position.y % 2)) % 2 === 1,
-			},
-		})}
-		onClick={(event) => clickCellFn(event, position)}
-		onContextMenu={(event) => contextCellFn(event, cell)}
-		onKeyDown={(event) => keyDownCellFn(event, cell)}
-		onPointerDown={(event) => pointerDownCellFn(event, cell)}
-	>
-		<BoardGridCellContent
-			empty={<Plus className="size-[15%] opacity-35" />}
-			materialUids={item?.artwork.default}
-		/>
-	</button>
-);
+		</span>
+	);
 
 const BoardGridSurface = ({
 	cells,
-	edit,
 	height,
 	items,
+	mask = [],
 	projectId,
 	width,
+	edit,
 }: BoardGridCommonProps & {
-	readonly edit?: {
-		readonly dragVisual?: {
-			readonly source: BoardGridCell;
-			readonly targetKey?: string;
-		};
-		readonly invalidPositionKeys: ReadonlySet<string>;
-	} & Pick<
-		useBoardGridEditController.Output,
-		"gridRef" | "clickCellFn" | "contextCellFn" | "keyDownCellFn" | "pointerDownCellFn"
-	>;
-
 	readonly items: ReadonlyMap<string, ItemSchema.Type>;
 	readonly projectId?: string;
+	readonly edit?: Pick<
+		useBoardGridEditController.Output,
+		"gridRef" | "dragVisual" | "tool" | "contextCellFn" | "pointerDownCellFn"
+	> & {
+		readonly invalidCells?: readonly BoardGridPosition[];
+	};
 }) => {
 	const studioEntry = useStudioEntry();
-
+	const enabledCells = useMemo(
+		() =>
+			new Set(
+				readSpaceCellsFn({
+					geometry: {
+						width,
+						height,
+						mask,
+					},
+				}).map(positionKeyFn),
+			),
+		[
+			width,
+			height,
+			mask,
+		],
+	);
+	const cellsByPosition = new Map(
+		cells.map((cell) => [
+			positionKeyFn(cell),
+			cell,
+		]),
+	);
+	const invalid = new Set(edit?.invalidCells?.map(positionKeyFn));
 	const positions = Array.from(
 		{
 			length: width * height,
@@ -137,56 +111,84 @@ const BoardGridSurface = ({
 			y: Math.floor(index / width),
 		}),
 	);
-	const cellsByPosition = new Map(
-		cells.map((cell) => [
-			positionKeyFn(cell),
-			cell,
-		]),
-	);
 	return (
 		<Scrollable
-			axis="horizontal"
-			className="min-w-0 max-w-full"
+			axis="vertical"
+			className="min-h-0 min-w-0 w-full data-[mode=edit]:h-full"
 			data-ui="StudioBoardGrid"
 			data-mode={edit === undefined ? "detail" : "edit"}
 		>
 			<div
-				className="mx-auto grid overflow-hidden border border-line bg-surface/78"
+				className="grid w-full min-w-0 select-none"
 				data-ui="StudioBoardGridSurface"
 				ref={edit?.gridRef}
 				style={{
 					gridTemplateColumns: `repeat(${width}, minmax(0, 1fr))`,
-					// Fit square cells to the panel width and a viewport-bounded preview height.
-					width: `min(100%, calc(70dvh / ${height} * ${width}))`,
-					// Gameplay rounds the outer board by 16 px per 512 px world cell.
-					borderRadius: `${100 / (32 * width)}% / ${100 / (32 * height)}%`,
 				}}
 			>
 				{positions.map((position) => {
 					const key = positionKeyFn(position);
 					const cell = cellsByPosition.get(key);
 					const item = cell === undefined ? undefined : items.get(cell.itemUid);
-					if (edit === undefined) {
-						const className =
-							"relative grid aspect-square w-full min-w-0 min-h-0 [container-type:inline-size] place-items-center rounded-none border-0 bg-[var(--ak-tile-grid-slot-surface-a)]/92 p-0 text-subtle outline-1 -outline-offset-[0.5px] outline-line/55 data-[ui-alternate=true]:bg-[var(--ak-tile-grid-slot-surface-b)]/92 shadow-none";
-						const content = (
-							<BoardGridCellContent materialUids={item?.artwork.default} />
+					const enabled = enabledCells.has(key);
+					const state = {
+						enabled,
+						alternate: (position.x + position.y) % 2 === 1,
+						invalid: invalid.has(key) || (!enabled && cell !== undefined),
+						dragSource:
+							edit?.dragVisual?.source.x === position.x &&
+							edit.dragVisual.source.y === position.y,
+						dragTarget: edit?.dragVisual?.targetKey === key,
+						editing: edit !== undefined,
+					};
+					const className =
+						"relative grid aspect-square w-full min-w-0 min-h-0 [container-type:inline-size] place-items-center rounded-none border-0 p-0 text-subtle outline-1 -outline-offset-[0.5px] outline-line/55 data-[ui-enabled=true]:bg-[var(--ak-tile-grid-slot-surface-a)]/92 data-[ui-enabled=true]:data-[ui-alternate=true]:bg-[var(--ak-tile-grid-slot-surface-b)]/92 data-[ui-enabled=false]:bg-transparent data-[ui-drag-source=true]:opacity-30 data-[ui-drag-target=true]:inset-ring-2 data-[ui-drag-target=true]:inset-ring-accent/60 data-[ui-invalid=true]:inset-ring-2 data-[ui-invalid=true]:inset-ring-danger/60";
+					const content = (
+						<>
+							{edit !== undefined && !enabled ? (
+								<X className="size-[15%] opacity-35" />
+							) : null}
+							<BoardGridCellContent
+								item={item}
+								ghost={
+									!enabled || edit?.tool === "enable" || edit?.tool === "disable"
+								}
+							/>
+						</>
+					);
+					const attributes = readDataUiFn({
+						dataUi: "StudioBoardGridSlot",
+						state,
+					});
+					if (edit !== undefined)
+						return (
+							<button
+								key={key}
+								type="button"
+								data-action={`edit board cell ${position.x} ${position.y}`}
+								data-board-grid-cell="true"
+								data-x={position.x}
+								data-y={position.y}
+								className={`${className} touch-none cursor-crosshair hover:shadow-[inset_0_0_0_1px_var(--ak-accent)]`}
+								{...attributes}
+								title={item?.title || item?.uid}
+								onContextMenu={(event) => edit.contextCellFn(event, cell)}
+								onPointerDown={(event) =>
+									edit.pointerDownCellFn(event, position, cell)
+								}
+							>
+								{content}
+							</button>
 						);
-						return cell !== undefined &&
-							item !== undefined &&
-							projectId !== undefined ? (
+					if (enabled && item !== undefined && projectId !== undefined)
+						return (
 							<ButtonLink
+								key={key}
 								data-action={`open item ${item.uid}`}
 								from={studioEntry}
-								className={`${className} hover:shadow-[inset_0_0_0_1px_var(--ak-accent)]`}
+								className={className}
 								data-item-uid={item.uid}
-								{...readDataUiFn({
-									dataUi: "StudioBoardGridSlot",
-									state: {
-										alternate: ((position.x % 2) + (position.y % 2)) % 2 === 1,
-									},
-								})}
-								key={key}
+								{...attributes}
 								params={{
 									itemUid: item.uid,
 									projectId,
@@ -197,40 +199,15 @@ const BoardGridSurface = ({
 							>
 								{content}
 							</ButtonLink>
-						) : (
-							<div
-								className={className}
-								{...readDataUiFn({
-									dataUi: "StudioBoardGridSlot",
-									state: {
-										alternate: ((position.x % 2) + (position.y % 2)) % 2 === 1,
-									},
-								})}
-								key={key}
-								title={item?.title || item?.uid}
-							>
-								{content}
-							</div>
 						);
-					}
-					const isDragSource =
-						edit.dragVisual !== undefined &&
-						edit.dragVisual.source.x === position.x &&
-						edit.dragVisual.source.y === position.y;
 					return (
-						<BoardGridSlot
-							cell={cell}
-							isDragSource={isDragSource}
-							isDragTarget={edit.dragVisual?.targetKey === key}
-							invalid={edit.invalidPositionKeys.has(key)}
-							item={item}
+						<div
 							key={key}
-							clickCellFn={edit.clickCellFn}
-							contextCellFn={edit.contextCellFn}
-							keyDownCellFn={edit.keyDownCellFn}
-							pointerDownCellFn={edit.pointerDownCellFn}
-							position={position}
-						/>
+							className={className}
+							{...attributes}
+						>
+							{content}
+						</div>
 					);
 				})}
 			</div>
@@ -238,126 +215,147 @@ const BoardGridSurface = ({
 	);
 };
 
-const BoardGridDragPreview = ({
-	clientX,
-	clientY,
-	cellSize,
-	materialUids,
-}: {
-	readonly clientX: number;
-	readonly clientY: number;
-	readonly cellSize: number;
-	readonly materialUids: ItemSchema.Type["artwork"]["default"];
-}) => (
-	<div
-		className="pointer-events-none fixed top-0 left-0 z-[90] grid [container-type:inline-size] place-items-center rounded-lg border border-accent bg-surface-raised/95 text-foreground shadow-2xl"
-		data-ui="StudioBoardGridDragPreview"
-		style={{
-			transform: `translate3d(${clientX + 12}px, ${clientY + 12}px, 0)`,
-			width: cellSize,
-			height: cellSize,
-		}}
-	>
-		<BoardGridCellContent materialUids={materialUids} />
-	</div>
-);
-
-const BoardGridEdit = ({
-	cells,
-	height,
-	invalidCells,
-	onCellsChangeFn,
-	width,
-}: BoardGridEditProps) => {
-	const { items } = useStudioItemSearchOptions();
-	const {
-		gridRef,
-		dragVisual,
-		pickerCell,
-		closePickerFn,
-		selectItemFn,
-		clickCellFn,
-		contextCellFn,
-		keyDownCellFn,
-		pointerDownCellFn,
-	} = useBoardGridEditController({
-		cells,
-		height,
-		onCellsChangeFn,
-		width,
+const BoardGridEdit = (props: BoardGridEditProps) => {
+	const search = useStudioItemSearchOptions();
+	const controller = useBoardGridEditController({
+		...props,
+		items: search.items,
 	});
-
-	const dragSource = dragVisual?.source;
-	const dragTargetKey = dragVisual?.targetKey;
-	// Pointer pixels belong to the existing preview owner; only source/target affect cells.
-	const surface = useMemo(
-		() => (
-			<BoardGridSurface
-				cells={cells}
-				edit={{
-					dragVisual:
-						dragSource === undefined
-							? undefined
-							: {
-									source: dragSource,
-									targetKey: dragTargetKey,
-								},
-					gridRef,
-					invalidPositionKeys: new Set(invalidCells?.map(positionKeyFn)),
-					clickCellFn,
-					contextCellFn,
-					keyDownCellFn,
-					pointerDownCellFn,
-				}}
-				height={height}
-				items={items}
-				width={width}
-			/>
-		),
+	const { tool, itemUid, selectItemFn, setToolFn } = controller;
+	const tools = (
 		[
-			cells,
-			height,
-			width,
-			items,
-			invalidCells,
-			clickCellFn,
-			contextCellFn,
-			keyDownCellFn,
-			pointerDownCellFn,
-			dragSource,
-			dragTargetKey,
-			gridRef,
-		],
+			{
+				value: "move",
+				shortcut: "1",
+				label: "Move Items",
+				icon: Move,
+			},
+			{
+				value: "items",
+				shortcut: "2",
+				label: "Paint Item",
+				icon: Paintbrush,
+			},
+			{
+				value: "erase",
+				shortcut: "3",
+				label: "Erase Items",
+				icon: Eraser,
+			},
+			{
+				value: "disable",
+				shortcut: "4",
+				label: "Disable cells",
+				icon: SquareMinus,
+			},
+			{
+				value: "enable",
+				shortcut: "5",
+				label: "Enable cells",
+				icon: SquarePlus,
+			},
+		] as const
+	).filter(
+		(option) =>
+			props.onMaskPaintFn !== undefined ||
+			(option.value !== "enable" && option.value !== "disable"),
 	);
-
-	const dragArtwork =
-		dragVisual === undefined
-			? undefined
-			: items.get(dragVisual.source.itemUid)?.artwork.default;
+	useSectionShortcuts({
+		options: tools,
+		onSelectFn: (option) => {
+			const editor = controller.gridRef.current;
+			if (
+				editor === null ||
+				!editor.isConnected ||
+				editor.closest("fieldset[disabled], [inert], [hidden]") !== null
+			)
+				return;
+			setToolFn(option.value);
+		},
+	});
+	const drag = controller.dragVisual;
+	const draggedItem = drag === undefined ? undefined : search.items.get(drag.source.itemUid);
 	return (
-		<>
-			{surface}
-			{pickerCell === undefined ? null : (
-				<BoardItemPicker
-					onCloseFn={closePickerFn}
-					onSelectFn={selectItemFn}
+		<div
+			className="grid h-full min-h-0 w-full min-w-0 grid-cols-[minmax(0,1fr)_18rem] items-stretch gap-4"
+			data-ui="StudioBoardEditor"
+		>
+			<BoardGridSurface
+				{...props}
+				items={search.items}
+				edit={{
+					gridRef: controller.gridRef,
+					dragVisual: controller.dragVisual,
+					tool: controller.tool,
+					contextCellFn: controller.contextCellFn,
+					pointerDownCellFn: controller.pointerDownCellFn,
+					invalidCells: props.invalidCells,
+				}}
+			/>
+			<aside
+				className="grid max-h-full min-w-0 self-start gap-4"
+				data-ui="StudioBoardTools"
+			>
+				<div className="grid gap-2">
+					{tools.map((option) => (
+						<button
+							key={option.value}
+							type="button"
+							data-action={`select board tool ${option.value}`}
+							className="flex min-h-[var(--ak-control-min-height)] cursor-pointer items-center gap-3 rounded-lg border border-line bg-surface px-3 py-2 text-left text-sm data-[ui-selected=true]:border-accent data-[ui-selected=true]:bg-selection"
+							{...readDataUiFn({
+								dataUi: "StudioBoardTool",
+								state: {
+									selected: tool === option.value,
+								},
+							})}
+							onClick={() => setToolFn(option.value)}
+						>
+							<option.icon className="size-4" />
+							{option.label}
+							<kbd className="ml-auto shrink-0 font-sans text-xs font-medium text-muted">
+								{option.shortcut}
+							</kbd>
+						</button>
+					))}
+				</div>
+				<StudioSearchCombobox
+					label="Item brush"
+					placeholder="Choose an Item…"
+					emptyLabel="No matching Items."
+					options={search.options}
+					searchFn={search.searchFn}
+					value={itemUid ?? ""}
+					displaySelectedLabel
+					onChangeFn={selectItemFn}
+					renderPreviewFn={(option) => (
+						<StudioItemSearchThumbnail item={search.items.get(option.id)} />
+					)}
 				/>
-			)}
-			{dragVisual === undefined || dragArtwork === undefined
+			</aside>
+			{drag === undefined || draggedItem === undefined
 				? null
 				: createPortal(
-						<BoardGridDragPreview
-							clientX={dragVisual.clientX}
-							clientY={dragVisual.clientY}
-							cellSize={dragVisual.cellSize}
-							materialUids={dragArtwork}
-						/>,
+						<div
+							className="pointer-events-none fixed top-0 left-0 z-[90] grid [container-type:inline-size] place-items-center rounded-lg border border-accent bg-surface-raised/95 shadow-2xl"
+							data-ui="StudioBoardGridDragPreview"
+							style={{
+								transform: `translate3d(${drag.clientX + 12}px, ${drag.clientY + 12}px, 0)`,
+								width: drag.cellSize,
+								height: drag.cellSize,
+							}}
+						>
+							<BoardGridCellContent
+								item={draggedItem}
+								ghost={false}
+							/>
+						</div>,
 						document.body,
 					)}
-		</>
+		</div>
 	);
 };
 
-/** Presents one authored board and adds editing gestures only in edit mode. */
+/** One authored surface shares Item brushes, mask painting and read-only shape projection. */
 export const BoardGrid = (props: BoardGridProps) =>
 	props.mode === "detail" ? <BoardGridSurface {...props} /> : <BoardGridEdit {...props} />;

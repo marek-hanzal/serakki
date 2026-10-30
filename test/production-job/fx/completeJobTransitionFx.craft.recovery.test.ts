@@ -1,3 +1,4 @@
+import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Effect } from "effect";
 
 import { expect, it } from "vitest";
@@ -34,7 +35,9 @@ it("keeps a self-depleted owner and its job when completion output cannot fit", 
 						itemUid: "item:blocker",
 						location: {
 							scope: "board",
-							space: 0,
+							space: readSpaceInstanceIdFn({
+								spaceUid: "home",
+							}),
 							position: {
 								x,
 								y,

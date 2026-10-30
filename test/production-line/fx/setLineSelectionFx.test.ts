@@ -54,9 +54,10 @@ const config = GameConfigSchema.parse({
 			height: 1,
 		},
 	},
-	templates: [
+	spaces: [
 		{
 			atmosphereUid: "atmosphere:default",
+			mask: [],
 			uid: "start",
 			title: "Start",
 			width: 1,
@@ -72,12 +73,9 @@ const config = GameConfigSchema.parse({
 	],
 	start: {
 		time: 720,
-		currentSpace: 0,
-		spaces: [
-			{
-				space: 0,
-				templateUid: "start",
-			},
+		currentSpaceUid: "start",
+		initialSpaceUids: [
+			"start",
 		],
 	},
 	items: {

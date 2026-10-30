@@ -1,6 +1,6 @@
+import { IdSchema } from "~/game-value/schema/IdSchema";
 import { z } from "zod";
 
-import { NonNegativeIntegerSchema } from "~/game-value/schema/NonNegativeIntegerSchema";
 import { PositionSchema } from "~/item-location/schema/PositionSchema";
 
 import { LocationScopeEnumSchema } from "./LocationScopeEnumSchema";
@@ -10,7 +10,7 @@ export const BoardLocationSchema = z
 		scope: LocationScopeEnumSchema.extract([
 			"Board",
 		]),
-		space: NonNegativeIntegerSchema.describe("The explicit board space containing the item."),
+		space: IdSchema.describe("The explicit board space containing the item."),
 		position: PositionSchema.describe("The coordinates inside the board space."),
 	})
 	.strict()

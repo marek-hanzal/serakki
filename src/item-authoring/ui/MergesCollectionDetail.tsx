@@ -35,10 +35,7 @@ export const MergesCollectionDetail = ({ item }: { readonly item: ItemSchema.Typ
 					itemLabelFn={(index) => {
 						const merge = merges[index];
 						if (merge.action === "space")
-							return readSpaceDestinationLabelFn(
-								merge.space,
-								project.config.templates,
-							);
+							return readSpaceDestinationLabelFn(merge.space, project.config.spaces);
 						const targetId = merge.target.itemUid;
 						return `Merge ${index + 1} — ${project.config.itemById.get(targetId)?.title || targetId}`;
 					}}

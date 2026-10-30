@@ -1,3 +1,4 @@
+import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { createTestArtworkMaterial } from "~test/tile-rendering/support/createTestArtworkMaterial";
 import type { ArtworkMaterial } from "~/artwork-material/type/ArtworkMaterial";
 import type { MediaUrl } from "~/resource-delivery/type/MediaUrl";
@@ -40,14 +41,9 @@ vi.mock("~/tile-rendering/fx/updateActorVisualFx", async () => {
 const palette = {
 	accent: 0xf05bb8,
 	danger: 0,
-	foreground: 0,
-	gridA: 0,
-	gridB: 0,
 	line: 0,
 	overlay: 0,
 	overlayForeground: 0xffffff,
-	success: 0x57d7b2,
-	surface: 0,
 } satisfies PixiScenePalette;
 
 const createItem = ({
@@ -73,7 +69,9 @@ const createItem = ({
 
 		location: {
 			scope: "board",
-			space: 0,
+			space: readSpaceInstanceIdFn({
+				spaceUid: "home",
+			}),
 			position: {
 				x: 0,
 				y: 0,

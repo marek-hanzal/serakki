@@ -1,3 +1,5 @@
+import { startFx } from "~/game-start/fx/startFx";
+import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { Effect } from "effect";
 import { describe, expect, it } from "vitest";
@@ -27,7 +29,9 @@ const prepareOwnerFx = Effect.fn("prepareOwnerFx")(function* ({
 		itemUid: "forge",
 		location: {
 			scope: "board",
-			space: 0,
+			space: readSpaceInstanceIdFn({
+				spaceUid: "home",
+			}),
 			position: {
 				x: 0,
 				y,
@@ -40,7 +44,9 @@ const prepareOwnerFx = Effect.fn("prepareOwnerFx")(function* ({
 			itemUid: "water",
 			location: {
 				scope: "board",
-				space: 0,
+				space: readSpaceInstanceIdFn({
+					spaceUid: "home",
+				}),
 				position: {
 					x: index + 1,
 					y,
@@ -60,7 +66,9 @@ const prepareOwnerFx = Effect.fn("prepareOwnerFx")(function* ({
 		itemUid: "tool",
 		location: {
 			scope: "board",
-			space: 0,
+			space: readSpaceInstanceIdFn({
+				spaceUid: "home",
+			}),
 			position: {
 				x: 2,
 				y,
@@ -83,6 +91,7 @@ describe("GameSession Speed up admission", () => {
 			config: prepareGameConfigFn(createJobTestConfig()),
 			tickIntervalMs: 60_000,
 		});
+		await session.runFn(startFx());
 
 		try {
 			await session.runFn(
@@ -152,6 +161,7 @@ describe("GameSession Speed up admission", () => {
 			tickIntervalMs: 1,
 			speedUpMultiplier: 20,
 		});
+		await session.runFn(startFx());
 		const ownerItemId = "runtime:forge:queue-race";
 		let unsubscribe: () => void = () => undefined;
 
@@ -169,7 +179,9 @@ describe("GameSession Speed up admission", () => {
 						itemUid: "forge",
 						location: {
 							scope: "board",
-							space: 0,
+							space: readSpaceInstanceIdFn({
+								spaceUid: "home",
+							}),
 							position: {
 								x: 0,
 								y: 0,
@@ -182,7 +194,9 @@ describe("GameSession Speed up admission", () => {
 							itemUid: "water",
 							location: {
 								scope: "board",
-								space: 0,
+								space: readSpaceInstanceIdFn({
+									spaceUid: "home",
+								}),
 								position: {
 									x: index + 1,
 									y: 0,
@@ -233,7 +247,9 @@ describe("GameSession Speed up admission", () => {
 						itemUid: "water",
 						location: {
 							scope: "board",
-							space: 0,
+							space: readSpaceInstanceIdFn({
+								spaceUid: "home",
+							}),
 							position: {
 								x: 3,
 								y: 0,
@@ -245,7 +261,9 @@ describe("GameSession Speed up admission", () => {
 						itemUid: "tool",
 						location: {
 							scope: "board",
-							space: 0,
+							space: readSpaceInstanceIdFn({
+								spaceUid: "home",
+							}),
 							position: {
 								x: 4,
 								y: 0,
