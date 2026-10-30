@@ -14,7 +14,7 @@ export const OutcomeSchema = z
 	])
 	.meta({
 		id: "OutcomeSchema",
-		description: "One authored item, move, space, definition or playlist outcome.",
+		description: "One authored item, move, space, space-reset or playlist outcome.",
 	});
 export type OutcomeSchema = typeof OutcomeSchema;
 export namespace OutcomeSchema {
