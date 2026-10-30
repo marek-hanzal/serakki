@@ -9,6 +9,7 @@ import { DefaultAtmosphereLighting } from "~/atmosphere/constant/DefaultAtmosphe
 import { useStudioAtmosphereFormController } from "~/atmosphere-authoring/ui/useStudioAtmosphereFormController";
 import { useStudioProject } from "~/authoring-session/ui/useStudioProject";
 import { StudioHistoryBackButton } from "~/authoring-shell/ui/StudioHistoryBackButton";
+import { StudioPageHelp } from "~/authoring-shell/ui/StudioPageHelp";
 import { StudioSectionBar } from "~/authoring-shell/ui/StudioSectionBar";
 import { StudioSectionShortcutNavigation } from "~/authoring-shell/ui/StudioSectionShortcutNavigation";
 import { useStudioShellNavigation } from "~/authoring-shell/ui/useStudioShellNavigation";
@@ -124,7 +125,6 @@ export const StudioAtmosphereForm = createClientOnlyFn(
 		};
 		return (
 			<StudioFormSectionPage
-				help={AtmosphereHelp}
 				draft={controller}
 				leading={
 					<StudioHistoryBackButton
@@ -142,6 +142,7 @@ export const StudioAtmosphereForm = createClientOnlyFn(
 				}
 				secondaryNavigation={
 					<StudioSectionBar
+						help={<StudioPageHelp {...AtmosphereHelp} />}
 						actions={
 							section === "timing" && controller.lighting.type === "cycle" ? (
 								<LinkButton
