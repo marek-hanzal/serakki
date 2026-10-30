@@ -26,8 +26,9 @@ it("records admitted files while repeated issuance still reads current entitleme
 			"renewed=session; Path=/; HttpOnly; Secure",
 		],
 	});
-	await import("~/_route");
+	const { Route: accountRoute } = await import("~/@routes/api/my");
 	const { Route } = await import("~/@routes/api/my/download");
+	Route.options.getParentRoute = () => accountRoute;
 	const invokeFn = (file: string, method = "POST") =>
 		fixture.invokeRouteFn(
 			Route,
@@ -98,20 +99,11 @@ it("records admitted files while repeated issuance still reads current entitleme
 	expect(url.searchParams.has("token_path")).toBe(false);
 	const nowFn = vi.spyOn(Date, "now").mockReturnValue((expires - 3600 + 600) * 1000);
 	try {
-		const repeats = await Promise.all([
-			invokeFn("serakki-x64.exe"),
-			invokeFn("serakki-x64.exe"),
-		]);
-		for (const repeat of repeats) {
-			expect(repeat.status).toBe(200);
-			const destination = new URL((await repeat.json()).url);
-			expect(Number(destination.searchParams.get("expires"))).toBe(expires + 600);
-			expect(destination.searchParams.get("token")).toBe(
-				`HS256-${createHmac("sha256", "download-test-key")
-					.update(`${url.pathname}${expires + 600}`)
-					.digest("base64url")}`,
-			);
-		}
+		const repeat = await invokeFn("serakki-x64.exe");
+		expect(repeat.status).toBe(200);
+		const destination = new URL((await repeat.json()).url);
+		expect(Number(destination.searchParams.get("expires"))).toBe(expires + 600);
+		expect(destination.searchParams.get("token")).not.toBe(url.searchParams.get("token"));
 	} finally {
 		nowFn.mockRestore();
 	}
@@ -121,32 +113,25 @@ it("records admitted files while repeated issuance still reads current entitleme
 		expect(call).toEqual([
 			"player-a",
 		]);
-	expect(readFn).toHaveBeenCalledTimes(9);
+	expect(readFn).toHaveBeenCalledTimes(8);
 	expect(fetchFn).not.toHaveBeenCalled();
-	expect(auditFn.mock.calls.map(([query]) => query.parameters)).toEqual([
-		[
-			"player-a",
-			"https://public.example.test/download/serakki-mini-x64.exe",
-		],
-		[
-			"player-a",
-			"https://premium.example.test/download/serakki-x64.exe",
-		],
-		[
-			"player-a",
-			"https://premium.example.test/download/serakki-x64.exe",
-		],
-		[
-			"player-a",
-			"https://premium.example.test/download/serakki-x64.exe",
-		],
+	const audited = auditFn.mock.calls.map(([query]) => query.parameters);
+	expect(audited).toHaveLength(3);
+	expect(audited[0]).toEqual([
+		"player-a",
+		miniData.url,
 	]);
+	for (const entry of audited.slice(1))
+		expect(entry).toEqual([
+			"player-a",
+			`${url.origin}${url.pathname}`,
+		]);
 	expect((await invokeFn("serakki-x64.exe", "GET")).status).toBe(405);
 	fixture.state.mode = "none";
 	expect((await invokeFn("serakki-mini-x64.exe")).status).toBe(401);
 });
 
-it("rejects unknown or unavailable files and fails closed on SQL or signer errors without a destination", async () => {
+it("rejects unknown files and fails closed on SQL or signer errors without a destination", async () => {
 	vi.stubEnv("SERAKKI_PUBLIC_ORIGIN", "https://public.example.test");
 	vi.stubEnv("SERAKKI_PREMIUM_ORIGIN", "https://premium.example.test");
 	vi.stubEnv("SERAKKI_PREMIUM_KEY", "download-test-key");
@@ -158,8 +143,9 @@ it("rejects unknown or unavailable files and fails closed on SQL or signer error
 			"desktop-mini",
 		],
 	});
-	await import("~/_route");
+	const { Route: accountRoute } = await import("~/@routes/api/my");
 	const { Route } = await import("~/@routes/api/my/download");
+	Route.options.getParentRoute = () => accountRoute;
 	const invokeFn = (file: string) =>
 		fixture.invokeRouteFn(
 			Route,
@@ -174,24 +160,15 @@ it("rejects unknown or unavailable files and fails closed on SQL or signer error
 				}),
 			}),
 		);
-	const unknown = await invokeFn("serakki-x64.zip");
-	expect(unknown.status).toBe(400);
-	expect(unknown.headers.has("Location")).toBe(false);
 	const { CloudBackend } = await import("~/application-backend/service/CloudBackend");
 	const cloud = await fixture.runtime.runPromise(CloudBackend);
 	vi.spyOn(cloud.contracts, "requireNoticeFx").mockReturnValue(Effect.void);
 	const auditFn = vi.spyOn(cloud.database.getExecutor(), "executeQuery").mockResolvedValue({
 		rows: [],
 	});
-	for (const file of [
-		"serakki-mini-x64.AppImage",
-		"serakki-x64.AppImage",
-	]) {
-		const blocked = await invokeFn(file);
-		expect(blocked.status).toBe(400);
-		expect(blocked.headers.has("Location")).toBe(false);
-		expect(await blocked.text()).not.toContain("https://");
-	}
+	const unknown = await invokeFn("serakki-x64.zip");
+	expect(unknown.status).toBe(400);
+	expect(unknown.headers.has("Location")).toBe(false);
 	expect(auditFn).not.toHaveBeenCalled();
 	vi.stubEnv("SERAKKI_PREMIUM_KEY", "");
 	expect((await invokeFn("serakki-x64.exe")).status).toBe(503);

@@ -87,6 +87,8 @@ it("records only admitted cloud pack acquisition for its account and canonical B
 			features,
 		});
 		const { CloudBackend } = await import("~/application-backend/service/CloudBackend");
+		const { gamesReadFn } = await import("~/game-catalog/serverfn/gamesReadFn");
+		const { gamesListFn } = await import("~/game-catalog/serverfn/gamesListFn");
 		const cloud = await fixture.runtime.runPromise(CloudBackend);
 		const noticeFn = vi.spyOn(cloud.contracts, "requireNoticeFx").mockReturnValue(Effect.void);
 		const { PurchaseContractNoticeError } = await import(
@@ -97,7 +99,7 @@ it("records only admitted cloud pack acquisition for its account and canonical B
 			rows: [],
 		});
 		const readFn = (packageId: string) =>
-			fixture.invokeFn(fixture.game.gamesReadFn, {
+			fixture.invokeFn(gamesReadFn, {
 				packageId,
 			});
 		noticeFn.mockReturnValueOnce(
@@ -110,7 +112,7 @@ it("records only admitted cloud pack acquisition for its account and canonical B
 		expect((await readFn("serakki")).status).toBe(409);
 		expect(contentReadFn).not.toHaveBeenCalled();
 		expect(auditFn).not.toHaveBeenCalled();
-		expect((await fixture.invokeFn(fixture.game.gamesListFn)).status).toBe(200);
+		expect((await fixture.invokeFn(gamesListFn)).status).toBe(200);
 		expect((await readFn("missing")).status).toBe(200);
 		expect(auditFn).not.toHaveBeenCalled();
 		for (const packageId of [
@@ -154,7 +156,7 @@ it("records only admitted cloud pack acquisition for its account and canonical B
 		fixture.state.mode = "none";
 		expect((await readFn("serakki-mini")).status).toBe(401);
 		fixture.state.mode = "valid";
-		const forged = await fixture.invokeFn(fixture.game.gamesReadFn, {
+		const forged = await fixture.invokeFn(gamesReadFn, {
 			packageId: "serakki-mini",
 			user: "other",
 			url: "https://foreign.test/",

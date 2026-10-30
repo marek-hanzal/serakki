@@ -6,6 +6,7 @@ import {
 
 it("rejects missing registration declarations and caller-supplied roles before sending any email", async () => {
 	const fixture = await createCloudFixtureFn();
+	const { registrationRequestFn } = await import("~/registration/serverfn/registrationRequestFn");
 	for (const body of [
 		{
 			email: "player@example.test",
@@ -28,20 +29,21 @@ it("rejects missing registration declarations and caller-supplied roles before s
 			role: "root",
 		},
 	])
-		expect(
-			(await fixture.invokeFn(fixture.registration.registrationRequestFn, body)).status,
-		).toBe(400);
+		expect((await fixture.invokeFn(registrationRequestFn, body)).status).toBe(400);
 	expect(fixture.authRequestFn).not.toHaveBeenCalled();
 });
 
 it("rejects completion without a current verified identity before unavailable persistence", async () => {
 	const fixture = await createCloudFixtureFn();
+	const { registrationCompleteFn } = await import(
+		"~/registration/serverfn/registrationCompleteFn"
+	);
 	for (const mode of [
 		"none",
 		"unavailable",
 	] as const) {
 		fixture.state.mode = mode;
-		const response = await fixture.invokeFn(fixture.registration.registrationCompleteFn);
+		const response = await fixture.invokeFn(registrationCompleteFn);
 		expect(response.status).toBe(mode === "unavailable" ? 503 : 401);
 		expect(response.headers.getSetCookie()).toEqual([]);
 	}
@@ -55,7 +57,10 @@ it("preserves session refresh cookies when account settlement fails", async () =
 			`${sessionCookie}; Path=/; HttpOnly; Secure`,
 		],
 	});
-	const response = await fixture.invokeFn(fixture.registration.registrationCompleteFn);
+	const { registrationCompleteFn } = await import(
+		"~/registration/serverfn/registrationCompleteFn"
+	);
+	const response = await fixture.invokeFn(registrationCompleteFn);
 	expect(response.status).toBe(503);
 	expect(response.headers.getSetCookie()).toEqual(
 		expect.arrayContaining([

@@ -17,7 +17,7 @@ it("signs only live account operations after inherited admission and rejects fil
 			secretAccessKey: "server-only-secret",
 		}),
 	);
-	const options = {
+	const fixture = await createCloudFixtureFn({
 		user: "alice",
 		mockUserAdmission: true,
 		features: [
@@ -25,10 +25,10 @@ it("signs only live account operations after inherited admission and rejects fil
 			"mini",
 			"serakki",
 		],
-	};
-	const fixture = await createCloudFixtureFn(options);
-	await import("~/_route");
+	});
+	const { Route: accountRoute } = await import("~/@routes/api/my");
 	const { Route } = await import("~/@routes/api/my/files");
+	Route.options.getParentRoute = () => accountRoute;
 	const requestFn = (data: unknown) =>
 		new Request(`${appOrigin}/api/my/files?user=bob`, {
 			method: "POST",

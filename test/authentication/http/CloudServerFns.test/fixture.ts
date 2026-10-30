@@ -19,7 +19,7 @@ afterEach(async () => {
 	for (const runtime of runtimes.splice(0)) await runtime.dispose();
 });
 
-/** Start declarations, middleware and domain operations are real; session admission is injected. */
+/** Real cloud host with injected session admission; callers load declarations after this module reset. */
 export const createCloudFixtureFn = async ({
 	connectionString = "",
 	user = randomUUID(),
@@ -140,127 +140,18 @@ export const createCloudFixtureFn = async ({
 				readSessionFx: sessionFn,
 			} satisfies HostedAuth),
 	}));
-	const [
-		runtime,
-		auth,
-		registration,
-		game,
-		saves,
-		projects,
-		preferences,
-		clients,
-		stripe,
-		health,
-	] = await Promise.all([
-		import("~/application-backend/fx/createCloudHostFx").then(({ createCloudHostFx }) => {
-			const host = Effect.runSync(createCloudHostFx);
-			return {
-				cloudRuntime: {
-					runPromise: host.cloudHost.runPromiseFn,
-					dispose: host.disposeFn,
-				},
-				serverHost: {
-					type: "cloud",
-					cloudHost: host.cloudHost,
-				} satisfies ServerHost,
-			};
-		}),
-		Promise.all([
-			import("~/authentication/serverfn/authSessionFn"),
-			import("~/authentication/serverfn/authLoginFn"),
-			import("~/authentication/serverfn/authVerifyOtpFn"),
-			import("~/authentication/serverfn/authLogoutFn"),
-		]).then(([owner0, owner1, owner2, owner3]) => ({
-			...owner0,
-			...owner1,
-			...owner2,
-			...owner3,
-		})),
-		Promise.all([
-			import("~/registration/serverfn/registrationRequestFn"),
-			import("~/registration/serverfn/registrationCompleteFn"),
-		]).then(([owner0, owner1]) => ({
-			...owner0,
-			...owner1,
-		})),
-		Promise.all([
-			import("~/game-catalog/serverfn/gamesListFn"),
-			import("~/game-catalog/serverfn/gamesReadFn"),
-			import("~/game-catalog/serverfn/gamesRegisterFn"),
-			import("~/game-catalog/serverfn/gamesRemoveFn"),
-			import("~/game-catalog/serverfn/gamesReleaseFn"),
-			import("~/game-catalog/serverfn/gamesInstallBuildFn"),
-			import("~/game-catalog/serverfn/gamesRenewResourcesFn"),
-		]).then(([owner0, owner1, owner2, owner3, owner4, owner5, owner6]) => ({
-			...owner0,
-			...owner1,
-			...owner2,
-			...owner3,
-			...owner4,
-			...owner5,
-			...owner6,
-		})),
-		Promise.all([
-			import("~/game-persistence/serverfn/savesReadFn"),
-			import("~/game-persistence/serverfn/savesWriteFn"),
-			import("~/game-persistence/serverfn/savesRestoreFn"),
-			import("~/game-persistence/serverfn/savesListFn"),
-			import("~/game-persistence/serverfn/savesClearFn"),
-		]).then(([owner0, owner1, owner2, owner3, owner4]) => ({
-			...owner0,
-			...owner1,
-			...owner2,
-			...owner3,
-			...owner4,
-		})),
-		Promise.all([
-			import("~/project-authoring/serverfn/projectListFn"),
-			import("~/project-authoring/serverfn/projectDeleteFn"),
-		]).then(([listing, removal]) => ({
-			...listing,
-			...removal,
-		})),
-		Promise.all([
-			import("~/application-backend/serverfn/preferencesAccentReadFn"),
-			import("~/application-backend/serverfn/preferencesAccentWriteFn"),
-			import("~/application-backend/serverfn/preferencesCheatsReadFn"),
-			import("~/application-backend/serverfn/preferencesCheatsWriteFn"),
-			import("~/application-backend/serverfn/preferencesSoundReadFn"),
-			import("~/application-backend/serverfn/preferencesSoundWriteFn"),
-			import("~/application-backend/serverfn/preferencesLastPlayedReadFn"),
-			import("~/application-backend/serverfn/preferencesLastPlayedWriteFn"),
-		]).then(([owner0, owner1, owner2, owner3, owner4, owner5, owner6, owner7]) => ({
-			...owner0,
-			...owner1,
-			...owner2,
-			...owner3,
-			...owner4,
-			...owner5,
-			...owner6,
-			...owner7,
-		})),
-		Promise.all([
-			import("~/application-backend/serverfn/clientOpenFn"),
-			import("~/application-backend/serverfn/clientCloseFn"),
-		]).then(([owner0, owner1]) => ({
-			...owner0,
-			...owner1,
-		})),
-		Promise.all([
-			import("~/stripe/serverfn/stripeCheckoutFn"),
-			Promise.all([
-				import("~/entitlement/serverfn/readEntitlementsFn"),
-				import("~/entitlement/serverfn/syncEntitlementsFn"),
-			]).then(([owner0, owner1]) => ({
-				...owner0,
-				...owner1,
-			})),
-		]).then(([stripe, entitlements]) => ({
-			...stripe,
-			...entitlements,
-		})),
-		import("~/@routes/health"),
-	]);
+	const { createCloudHostFx } = await import("~/application-backend/fx/createCloudHostFx");
+	const host = Effect.runSync(createCloudHostFx);
+	const runtime = {
+		cloudRuntime: {
+			runPromise: host.cloudHost.runPromiseFn,
+			dispose: host.disposeFn,
+		},
+		serverHost: {
+			type: "cloud",
+			cloudHost: host.cloudHost,
+		} satisfies ServerHost,
+	};
 	runtimes.push(runtime.cloudRuntime);
 	if (mockUserAdmission)
 		vi.spyOn(
@@ -316,8 +207,11 @@ export const createCloudFixtureFn = async ({
 		invokeServerFunctionTestFn(serverFnFn, request, data, runtime.serverHost);
 	const invokeRouteFn = (route: unknown, request: Request) =>
 		invokeServerRouteTestFn(route, request, runtime.serverHost);
-	const healthFn = () =>
-		invokeServerRouteTestFn(health.Route, new Request(`${appOrigin}/health`));
+	const healthFn = async () =>
+		invokeServerRouteTestFn(
+			(await import("~/@routes/health")).Route,
+			new Request(`${appOrigin}/health`),
+		);
 
 	return {
 		state,
@@ -328,14 +222,6 @@ export const createCloudFixtureFn = async ({
 		invokeFn,
 		invokeRouteFn,
 		serverHost: runtime.serverHost,
-		auth,
-		registration,
-		game,
-		saves,
-		projects,
-		preferences,
-		clients,
-		stripe,
 		healthFn,
 		runtime: runtime.cloudRuntime,
 	};

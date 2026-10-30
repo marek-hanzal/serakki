@@ -15,7 +15,6 @@ it("rejects invalid signatures, expired timestamps and changed raw bytes before 
 		throw new Error("Signature rejection must precede Stripe I/O.");
 	});
 	vi.stubGlobal("fetch", fetchFn);
-	await import("~/_route");
 	const { Route } = await import("~/@routes/api/stripe/webhook");
 	const signed = webhookRequestFn();
 	const tampered = new Request(signed.url, {

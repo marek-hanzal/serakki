@@ -90,6 +90,7 @@ it.each([
 it("constrains the real typed private RPC before reading B account data", async () => {
 	const fixture = await createBrowserAccountFixtureFn();
 	try {
+		const { readEntitlementsFn } = await import("~/entitlement/serverfn/readEntitlementsFn");
 		const { CloudBackend } = await import("~/application-backend/service/CloudBackend");
 		const cloud = await fixture.cloud.runtime.runPromise(CloudBackend);
 		vi.mocked(cloud.readEntitlementsFx).mockRestore();
@@ -97,7 +98,7 @@ it("constrains the real typed private RPC before reading B account data", async 
 			rows: [],
 		});
 		await expect(
-			fixture.cloud.stripe.readEntitlementsFn({
+			readEntitlementsFn({
 				fetch: fixture.auth.fetchFn,
 			}),
 		).resolves.toEqual([]);
@@ -106,7 +107,7 @@ it("constrains the real typed private RPC before reading B account data", async 
 		fixture.budgetFx.mockClear();
 		fixture.cloud.state.user = "account-B";
 		await expect(
-			fixture.cloud.stripe.readEntitlementsFn({
+			readEntitlementsFn({
 				fetch: fixture.auth.fetchFn,
 			}),
 		).rejects.toThrow();
@@ -215,6 +216,11 @@ it("rejects missing or malformed constraints after session/origin but before bud
 it("admits session bootstrap without a document identity and binds Welcome before its budget", async () => {
 	const fixture = await createBrowserAccountFixtureFn();
 	try {
+		const { authSessionFn } = await import("~/authentication/serverfn/authSessionFn");
+		const { registrationCompleteFn } = await import(
+			"~/registration/serverfn/registrationCompleteFn"
+		);
+		const { gamesListFn } = await import("~/game-catalog/serverfn/gamesListFn");
 		expect(fixture.requests[0]?.headers.has(DocumentAccountHeader)).toBe(false);
 		fixture.budgetFx.mockImplementation(() =>
 			Effect.fail(
@@ -225,39 +231,26 @@ it("admits session bootstrap without a document identity and binds Welcome befor
 		);
 		const request = fixture.cloud.requestFn();
 		request.headers.delete(DocumentAccountHeader);
-		const session = await fixture.cloud.invokeFn(
-			fixture.cloud.auth.authSessionFn,
-			undefined,
-			request,
-		);
+		const session = await fixture.cloud.invokeFn(authSessionFn, undefined, request);
 		expect(session.status).toBe(429);
 		expect(fixture.budgetFx).toHaveBeenCalledOnce();
 		fixture.budgetFx.mockClear();
 		const registration = await fixture.cloud.invokeFn(
-			fixture.cloud.registration.registrationCompleteFn,
+			registrationCompleteFn,
 			undefined,
 			request,
 		);
 		expect(registration.status).toBe(400);
 		expect(fixture.budgetFx).not.toHaveBeenCalled();
-		expect(
-			(await fixture.cloud.invokeFn(fixture.cloud.registration.registrationCompleteFn))
-				.status,
-		).toBe(429);
+		expect((await fixture.cloud.invokeFn(registrationCompleteFn)).status).toBe(429);
 		expect(fixture.budgetFx).toHaveBeenCalledOnce();
 		const changed = fixture.cloud.requestFn();
 		fixture.cloud.state.user = "account-B";
 		expect(
-			(
-				await fixture.cloud.invokeFn(
-					fixture.cloud.registration.registrationCompleteFn,
-					undefined,
-					changed,
-				)
-			).status,
+			(await fixture.cloud.invokeFn(registrationCompleteFn, undefined, changed)).status,
 		).toBe(409);
 		expect(fixture.budgetFx).toHaveBeenCalledOnce();
-		expect((await fixture.cloud.invokeFn(fixture.cloud.game.gamesListFn)).status).toBe(429);
+		expect((await fixture.cloud.invokeFn(gamesListFn)).status).toBe(429);
 		expect(fixture.signFx).not.toHaveBeenCalled();
 	} finally {
 		await fixture.closeFn();
@@ -267,13 +260,14 @@ it("admits session bootstrap without a document identity and binds Welcome befor
 it("pins exact non-ASCII and unpaired-surrogate account IDs and merges Request/init headers without accepting overrides", async () => {
 	const fixture = await createBrowserAccountFixtureFn("účet\ud800");
 	try {
+		const { readEntitlementsFn } = await import("~/entitlement/serverfn/readEntitlementsFn");
 		const { CloudBackend } = await import("~/application-backend/service/CloudBackend");
 		const cloud = await fixture.cloud.runtime.runPromise(CloudBackend);
 		vi.mocked(cloud.readEntitlementsFx).mockRestore();
 		vi.spyOn(cloud.database.getExecutor(), "executeQuery").mockResolvedValue({
 			rows: [],
 		});
-		const result = await fixture.cloud.stripe.readEntitlementsFn({
+		const result = await readEntitlementsFn({
 			fetch: (input, init) => {
 				const request = new Request(
 					input instanceof Request ? input : new URL(String(input), appOrigin),

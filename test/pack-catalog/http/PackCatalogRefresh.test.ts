@@ -38,7 +38,6 @@ const prepareFn = async () => {
 		connectionString: "postgres://unused:unused@localhost/unused",
 		authConfigured: false,
 	});
-	await import("~/_route");
 	const { Route } = await import("~/@routes/api/catalog/refresh");
 	const { CloudBackend } = await import("~/application-backend/service/CloudBackend");
 	const cloud = await fixture.runtime.runPromise(CloudBackend);

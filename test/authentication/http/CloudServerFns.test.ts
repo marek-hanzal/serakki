@@ -13,22 +13,18 @@ it("keeps public startup database-free and applies session admission before unav
 		.spyOn(Pool.prototype, "connect")
 		.mockRejectedValue(new Error("Synthetic database outage"));
 	const fixture = await createCloudFixtureFn();
-	const {
-		healthFn,
-		invokeFn,
-		registration,
-		auth,
-		game,
-		clients,
-		state,
-		authRequestFn,
-		sessionFn,
-	} = fixture;
+	const { registrationRequestFn } = await import("~/registration/serverfn/registrationRequestFn");
+	const { gamesListFn } = await import("~/game-catalog/serverfn/gamesListFn");
+	const { clientOpenFn } = await import("~/application-backend/serverfn/clientOpenFn");
+	const { authLoginFn } = await import("~/authentication/serverfn/authLoginFn");
+	const { authSessionFn } = await import("~/authentication/serverfn/authSessionFn");
+	const { authLogoutFn } = await import("~/authentication/serverfn/authLogoutFn");
+	const { healthFn, invokeFn, state, authRequestFn, sessionFn } = fixture;
 	expect((await healthFn()).status).toBe(200);
 	expect(authRequestFn).not.toHaveBeenCalled();
 	expect(sessionFn).not.toHaveBeenCalled();
 	expect(connectFn).not.toHaveBeenCalled();
-	const sent = await invokeFn(registration.registrationRequestFn, {
+	const sent = await invokeFn(registrationRequestFn, {
 		email: "player@example.test",
 		terms: true,
 		adult: true,
@@ -38,7 +34,7 @@ it("keeps public startup database-free and applies session admission before unav
 	expect(authRequestFn).not.toHaveBeenCalled();
 	expect(connectFn).toHaveBeenCalledOnce();
 	connectFn.mockClear();
-	expect((await invokeFn(game.gamesListFn)).status).toBe(503);
+	expect((await invokeFn(gamesListFn)).status).toBe(503);
 	const { handleStudioMediaFn } = await import("~/resource-delivery/handler/handleStudioMediaFn");
 	expect((await handleStudioMediaFn(new Request(`${appOrigin}/api/media/studio`))).status).toBe(
 		401,
@@ -58,7 +54,7 @@ it("keeps public startup database-free and applies session admission before unav
 	).toBe(401);
 	expect(
 		(
-			await invokeFn(auth.authLoginFn, {
+			await invokeFn(authLoginFn, {
 				email: "player@example.test",
 			})
 		).status,
@@ -78,19 +74,17 @@ it("keeps public startup database-free and applies session admission before unav
 		],
 	] as const) {
 		state.mode = mode;
-		const response = await invokeFn(clients.clientOpenFn);
+		const response = await invokeFn(clientOpenFn);
 		expect(response.status).toBe(status);
 	}
 	authRequestFn.mockClear();
-	expect((await invokeFn(auth.authSessionFn, undefined, fixture.requestFn("GET"))).status).toBe(
-		503,
-	);
-	const logout = await invokeFn(auth.authLogoutFn);
+	expect((await invokeFn(authSessionFn, undefined, fixture.requestFn("GET"))).status).toBe(503);
+	const logout = await invokeFn(authLogoutFn);
 	expect(logout.status).toBe(200);
 	expect(logout.headers.getSetCookie()).toEqual([
 		expect.stringContaining("Max-Age=0"),
 	]);
-	expect((await invokeFn(clients.clientOpenFn)).status).toBe(401);
+	expect((await invokeFn(clientOpenFn)).status).toBe(401);
 	expect(connectFn).not.toHaveBeenCalled();
 });
 
@@ -140,8 +134,9 @@ it("cancels the actual S3 request when the incoming Game discovery request abort
 		],
 	});
 	const incoming = new AbortController();
+	const { gamesListFn } = await import("~/game-catalog/serverfn/gamesListFn");
 	const pending = fixture.invokeFn(
-		fixture.game.gamesListFn,
+		gamesListFn,
 		undefined,
 		fixture.requestFn("POST", appOrigin, incoming.signal),
 	);
@@ -164,6 +159,8 @@ it("cancels the actual S3 request when the incoming Game discovery request abort
 
 it("rejects foreign, null and missing mutation origins before Auth or database admission", async () => {
 	const fixture = await createCloudFixtureFn();
+	const { clientOpenFn } = await import("~/application-backend/serverfn/clientOpenFn");
+	const { registrationRequestFn } = await import("~/registration/serverfn/registrationRequestFn");
 	for (const origin of [
 		"https://foreign.test",
 		"null",
@@ -179,13 +176,11 @@ it("rejects foreign, null and missing mutation origins before Auth or database a
 							Origin: origin,
 						},
 		});
-		expect(
-			(await fixture.invokeFn(fixture.clients.clientOpenFn, undefined, request)).status,
-		).toBe(403);
+		expect((await fixture.invokeFn(clientOpenFn, undefined, request)).status).toBe(403);
 		expect(
 			(
 				await fixture.invokeFn(
-					fixture.registration.registrationRequestFn,
+					registrationRequestFn,
 					{
 						email: "player@example.test",
 						terms: true,

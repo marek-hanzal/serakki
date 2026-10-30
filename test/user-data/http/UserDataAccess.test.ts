@@ -18,8 +18,9 @@ it("grants only the live account directory after admission without caller-select
 			"serakki",
 		],
 	});
-	await import("~/_route");
+	const { Route: accountRoute } = await import("~/@routes/api/my");
 	const { Route } = await import("~/@routes/api/my/storage");
+	Route.options.getParentRoute = () => accountRoute;
 	const response = await fixture.invokeRouteFn(
 		Route,
 		new Request(`${appOrigin}/api/my/storage?user=player-b&prefix=/player-b/`, {

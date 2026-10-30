@@ -8,6 +8,7 @@ it("returns the admitted account's current projection only after reconciliation 
 		mockUserAdmission: true,
 	});
 	const { CloudBackend } = await import("~/application-backend/service/CloudBackend");
+	const { syncEntitlementsFn } = await import("~/entitlement/serverfn/syncEntitlementsFn");
 	const cloud = await fixture.runtime.runPromise(CloudBackend);
 	const rows = [
 		{
@@ -28,7 +29,7 @@ it("returns the admitted account's current projection only after reconciliation 
 			return rows;
 		}),
 	);
-	const response = await fixture.invokeFn(fixture.stripe.syncEntitlementsFn, {
+	const response = await fixture.invokeFn(syncEntitlementsFn, {
 		user: randomUUID(),
 		customer: "cus_foreign",
 	});
@@ -42,7 +43,7 @@ it("returns the admitted account's current projection only after reconciliation 
 	expect(syncFn).toHaveBeenCalledExactlyOnceWith(fixture.user);
 	expect(readFn).toHaveBeenCalledExactlyOnceWith(fixture.user);
 	readFn.mockReturnValueOnce(Effect.fail(new Error("private projection read failure")));
-	const failed = await fixture.invokeFn(fixture.stripe.syncEntitlementsFn);
+	const failed = await fixture.invokeFn(syncEntitlementsFn);
 	expect(failed.status).toBe(503);
 	expect(await failed.text()).not.toContain("private");
 	expect(syncFn).toHaveBeenCalledTimes(2);

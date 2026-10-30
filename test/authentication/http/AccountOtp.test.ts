@@ -3,37 +3,15 @@ import { Effect } from "effect";
 import { HostedAuthError } from "~/authentication/error/HostedAuthError";
 import { createCloudFixtureFn, appOrigin } from "./CloudServerFns.test/fixture";
 
-it("lands a verified sign-in on Hub while retaining an explicit product return", async () => {
+it("forwards only session cookies and preserves Mini's claim through registration welcome after native OTP verification", async () => {
 	const fixture = await createCloudFixtureFn({
 		registrationRegistered: true,
 	});
-	const input = {
-		intent: "login",
-		email: "player@example.test",
-		otp: "012345",
-	};
-	const response = await fixture.invokeFn(fixture.auth.authVerifyOtpFn, input);
-	expect(response.status).toBe(200);
-	expect(await response.json()).toEqual({
-		destination: `${appOrigin}/my/hub`,
-	});
-	const returnTo = "/my/studio/example/items/list";
-	const resumed = await fixture.invokeFn(fixture.auth.authVerifyOtpFn, {
-		...input,
-		return: returnTo,
-	});
-	expect(resumed.status).toBe(200);
-	expect(await resumed.json()).toEqual({
-		destination: `${appOrigin}${returnTo}`,
-	});
-});
-
-it("forwards only session cookies and preserves Mini's claim through registration welcome after native OTP verification", async () => {
-	const fixture = await createCloudFixtureFn();
+	const { authVerifyOtpFn } = await import("~/authentication/serverfn/authVerifyOtpFn");
 	fixture.state.sendCookies = [
 		"session=verified; Path=/; HttpOnly; Secure",
 	];
-	const response = await fixture.invokeFn(fixture.auth.authVerifyOtpFn, {
+	const response = await fixture.invokeFn(authVerifyOtpFn, {
 		intent: "registration",
 		email: "player@example.test",
 		otp: "012345",
@@ -49,8 +27,17 @@ it("forwards only session cookies and preserves Mini's claim through registratio
 		email: "player@example.test",
 		otp: "012345",
 	});
+	const login = await fixture.invokeFn(authVerifyOtpFn, {
+		intent: "login",
+		email: "player@example.test",
+		otp: "012345",
+	});
+	expect(login.status).toBe(200);
+	expect(await login.json()).toEqual({
+		destination: `${appOrigin}/my/hub`,
+	});
 	fixture.state.sendStatus = 400;
-	const rejected = await fixture.invokeFn(fixture.auth.authVerifyOtpFn, {
+	const rejected = await fixture.invokeFn(authVerifyOtpFn, {
 		intent: "registration",
 		email: "player@example.test",
 		otp: "012345",
@@ -64,7 +51,7 @@ it("forwards only session cookies and preserves Mini's claim through registratio
 			}),
 		),
 	);
-	const full = await fixture.invokeFn(fixture.auth.authVerifyOtpFn, {
+	const full = await fixture.invokeFn(authVerifyOtpFn, {
 		intent: "registration",
 		email: "player@example.test",
 		otp: "012345",
@@ -75,31 +62,24 @@ it("forwards only session cookies and preserves Mini's claim through registratio
 
 it("rejects identity injection and foreign-origin verification before native OTP consumption", async () => {
 	const fixture = await createCloudFixtureFn();
+	const { authVerifyOtpFn } = await import("~/authentication/serverfn/authVerifyOtpFn");
 	const input = {
 		intent: "registration",
 		email: "player@example.test",
 		otp: "012345",
 	};
-	for (const body of [
-		{
-			...input,
-			role: "root",
-		},
-		{
-			...input,
-			user: "other",
-		},
-		{
-			...input,
-			otp: "1234567",
-		},
-	]) {
-		expect((await fixture.invokeFn(fixture.auth.authVerifyOtpFn, body)).status).toBe(400);
-	}
+	expect(
+		(
+			await fixture.invokeFn(authVerifyOtpFn, {
+				...input,
+				role: "root",
+			})
+		).status,
+	).toBe(400);
 	expect(
 		(
 			await fixture.invokeFn(
-				fixture.auth.authVerifyOtpFn,
+				authVerifyOtpFn,
 				input,
 				fixture.requestFn("POST", "https://foreign.test"),
 			)

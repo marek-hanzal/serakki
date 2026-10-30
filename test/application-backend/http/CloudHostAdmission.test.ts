@@ -23,6 +23,8 @@ it("lends no cloud capabilities throughout native startup, operation and retirem
 		.spyOn(Pool.prototype, "connect")
 		.mockRejectedValue(new Error("Synthetic database outage"));
 	const fixture = await createCloudFixtureFn();
+	const { authLoginFn } = await import("~/authentication/serverfn/authLoginFn");
+	const { authSessionFn } = await import("~/authentication/serverfn/authSessionFn");
 	const { ownership, repository } = await createMcpHarness();
 	const api = Effect.runSync(
 		createApplicationApiTestHarnessFx(ownership, {
@@ -30,7 +32,7 @@ it("lends no cloud capabilities throughout native startup, operation and retirem
 			repository,
 		}),
 	);
-	await import("~/_route");
+	const { Route: accountRoute } = await import("~/@routes/api/my");
 	const [registration, catalog, webhook, storage, health] = await Promise.all([
 		import("~/@routes/api/registration"),
 		import("~/@routes/api/catalog/refresh"),
@@ -38,6 +40,7 @@ it("lends no cloud capabilities throughout native startup, operation and retirem
 		import("~/@routes/api/my/storage"),
 		import("~/@routes/api/health"),
 	]);
+	storage.Route.options.getParentRoute = () => accountRoute;
 	const createHostFn = vi.fn(() => ({
 		cloudHost: fixture.serverHost.cloudHost,
 		disposeFn: async () => {},
@@ -68,9 +71,7 @@ it("lends no cloud capabilities throughout native startup, operation and retirem
 				const path = new URL(request.url).pathname;
 				if (path === "/auth/login" || path === "/auth/session")
 					return invokeServerFunctionTestFn(
-						path === "/auth/login"
-							? fixture.auth.authLoginFn
-							: fixture.auth.authSessionFn,
+						path === "/auth/login" ? authLoginFn : authSessionFn,
 						request,
 						undefined,
 						host,
