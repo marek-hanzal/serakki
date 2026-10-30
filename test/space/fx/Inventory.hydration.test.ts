@@ -131,15 +131,6 @@ it("rejects uninitialized named global references across navigation and physical
 
 it("accepts an initialized global room containing no Items", () => {
 	const config = inventoryTestConfigFn();
-	config.spaces.push({
-		uid: "empty",
-		mask: [],
-		title: "Empty",
-		width: 2,
-		height: 1,
-		atmosphereUid: "atmosphere:default",
-		board: [],
-	});
 	const state = inventoryStateFn();
 	state.currentSpace = readSpaceInstanceIdFn({
 		spaceUid: "empty",
