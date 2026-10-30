@@ -252,11 +252,13 @@ export const createTextureStoreFx = Effect.fn("createTextureStoreFx")(
 						material.normal === undefined
 							? undefined
 							: acquireTextureFn(material.normal);
+					const emission = material.definition.emissive;
 					const emissive =
+						emission === undefined ||
+						emission.intensity === 0 ||
 						material.emissive === undefined
 							? undefined
 							: acquireTextureFn(material.emissive);
-					const emission = material.definition.emissive;
 					const bloomKey = `material-bloom:linear:128:${JSON.stringify([
 						readMediaUrlKeyFn(material.albedo),
 						material.emissive === undefined

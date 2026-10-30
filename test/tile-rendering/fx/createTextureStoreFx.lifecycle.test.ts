@@ -293,6 +293,113 @@ describe("TextureStore / overlapping route generations", () => {
 		expect(widerBloom.destroyed).toBe(true);
 	});
 
+	it("defers zero-strength emission maps and reuses them across disable/re-enable generations", async () => {
+		const base = createTestArtworkMaterial(url);
+		const emissive = {
+			artworkUid: "emissive",
+			color: "#FFFFFF",
+			intensity: 0,
+			bloom: {
+				intensity: 0,
+				radius: 0,
+			},
+		};
+		const material: ArtworkMaterial = {
+			...base,
+			definition: {
+				...base.definition,
+				emissive,
+			},
+			emissive: `${url}-emissive`,
+		};
+		const store = createStoreFn();
+		const off = store.acquireMaterialFn(material);
+		const albedo = await Effect.runPromise(off.textureFx);
+		expect(off.emissiveTextureFx).toBeUndefined();
+		expect(off.bloomTextureFx).toBeUndefined();
+		expect(loadCount).toBe(1);
+
+		let resolveEmissionFn: (texture: Texture) => void = () => {};
+		const pending = new Promise<Texture>((resolve) => {
+			resolveEmissionFn = resolve;
+		});
+		loadTextureFn = () => pending;
+		const positiveEmission = {
+			...emissive,
+			intensity: 2,
+		};
+		const positive: ArtworkMaterial = {
+			...material,
+			definition: {
+				...material.definition,
+				emissive: positiveEmission,
+			},
+		};
+		const on = store.acquireMaterialFn(positive);
+		const other = createStoreFn();
+		const shared = other.acquireMaterialFn(positive);
+		let ready = false;
+		const loading = Effect.runPromise(
+			on.emissiveTextureFx ?? Effect.die("Missing positive emission"),
+		).then((texture) => {
+			ready = true;
+			return texture;
+		});
+		const emission = createTextureFn();
+		try {
+			await vi.waitFor(() => expect(loadCount).toBe(2));
+			expect(ready).toBe(false);
+		} finally {
+			resolveEmissionFn(emission);
+		}
+		expect(await loading).toBe(emission);
+		expect(
+			await Effect.runPromise(
+				shared.emissiveTextureFx ?? Effect.die("Missing shared emission"),
+			),
+		).toBe(emission);
+		expect(await Effect.runPromise(on.textureFx)).toBe(albedo);
+
+		const disabled = store.acquireMaterialFn(material);
+		expect(disabled.emissiveTextureFx).toBeUndefined();
+		on.releaseFn();
+		shared.releaseFn();
+		await Effect.runPromise(other.closeFx);
+		expect(emission.destroyed).toBe(false);
+		const reenabled = store.acquireMaterialFn(positive);
+		expect(
+			await Effect.runPromise(
+				reenabled.emissiveTextureFx ?? Effect.die("Missing reenabled emission"),
+			),
+		).toBe(emission);
+		const mapless = store.acquireMaterialFn({
+			...positive,
+			definition: {
+				...positive.definition,
+				emissive: {
+					...positiveEmission,
+					artworkUid: undefined,
+				},
+			},
+			emissive: undefined,
+		});
+		expect(await Effect.runPromise(mapless.textureFx)).toBe(albedo);
+		expect(mapless.emissiveTextureFx).toBeUndefined();
+		expect(mapless.bloomTextureFx).toBeUndefined();
+		expect(loadCount).toBe(2);
+		expect(bloomBakeCount).toBe(0);
+		for (const lease of [
+			off,
+			disabled,
+			reenabled,
+			mapless,
+		])
+			lease.releaseFn();
+		await Effect.runPromise(store.closeFx);
+		expect(albedo.destroyed).toBe(true);
+		expect(emission.destroyed).toBe(true);
+	});
+
 	it("keeps another route's active texture alive when the previous store closes", async () => {
 		const previous = createStoreFn();
 		const current = createStoreFn();
