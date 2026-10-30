@@ -450,4 +450,4 @@ Game Menu Load opens a dedicated card view inside the same paused menu. It lists
 
 In the installed game, F5 writes Manual and F9 loads Manual through the same menu command and restore lifecycle. Held-key repeats and overlapping save/load actions are ignored. Missing Manual is reported without leaving the current game.
 
-Explicitly rebuilding a Space publishes its committed instance and active definition UID. Presentation reveals the visible board’s items in reading order using the ordinary space-entry animation. This visual sequence does not delay or replay engine work.
+Explicitly rebuilding a Space publishes its committed instance and active definition UID. Presentation uses the ordinary whole-Board Space transition without delaying or replaying engine work.
