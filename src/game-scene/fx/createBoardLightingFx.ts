@@ -342,6 +342,9 @@ export const createBoardLightingFx = Effect.fn("createBoardLightingFx")(function
 						emissive: visual.primaryEmissive,
 						bloom: visual.primaryBloom,
 						owner: visual.primaryLighting,
+						glowOwner: visual.primaryGlow,
+						glowTexture: visual.primaryGlowTexture,
+						glowBloom: visual.primaryGlowBloom,
 						definition: visual.item.material.definition,
 					},
 					{
@@ -351,6 +354,9 @@ export const createBoardLightingFx = Effect.fn("createBoardLightingFx")(function
 						emissive: visual.compositeEmissive,
 						bloom: visual.compositeBloom,
 						owner: visual.compositeLighting,
+						glowOwner: visual.compositeGlow,
+						glowTexture: visual.compositeGlowTexture,
+						glowBloom: visual.compositeGlowBloom,
 						definition: visual.item.compositeMaterial?.definition,
 					},
 				];
@@ -397,9 +403,21 @@ export const createBoardLightingFx = Effect.fn("createBoardLightingFx")(function
 					emissive,
 					bloom,
 					owner,
+					glowOwner,
+					glowTexture,
+					glowBloom,
 					definition,
 				} of layers) {
 					if (definition === undefined) continue;
+					runSyncFn(
+						glowOwner?.updateFx({
+							glow: definition.glow,
+							texture: glowTexture,
+							bloom: glowBloom,
+							size: visual.size,
+							maxBrightness: illumination.maxBrightness,
+						}) ?? Effect.void,
+					);
 					if (
 						artworkSources === undefined ||
 						surfaceSettings === undefined ||

@@ -233,6 +233,7 @@ export const readGameResourceUsagesFn = (config: GameConfig): readGameResourceUs
 			"metallic",
 			"specular",
 			"emissive",
+			"glow",
 		] as const) {
 			const resourceUid = material[channel]?.artworkUid;
 			if (resourceUid === undefined) continue;

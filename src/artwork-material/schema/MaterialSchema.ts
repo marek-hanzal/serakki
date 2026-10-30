@@ -90,12 +90,40 @@ export const MaterialSchema = z
 			.describe(
 				"Self-lit surface and derived bloom. Independent of Item Lighting and reflected surface response.",
 			),
+		glow: z
+			.object({
+				artworkUid: IdSchema.describe(
+					"Independent sRGB emission Artwork. RGB and alpha own its light mask; base Artwork alpha does not clip it.",
+				),
+				color: z.string().regex(/^#[\da-fA-F]{6}$/u),
+				intensity: z.number().min(0).max(64),
+				offset: z
+					.object({
+						x: z.number().min(-100).max(100),
+						y: z.number().min(-100).max(100),
+					})
+					.strict()
+					.describe(
+						"Board-axis offset in percent of one full tile, independent of Artwork scale. Positive X moves right, positive Y down.",
+					),
+				bloom: z
+					.object({
+						intensity: z.number().min(0).max(4),
+						radius: z.number().min(0).max(1),
+					})
+					.strict(),
+			})
+			.strict()
+			.optional()
+			.describe(
+				"Independent visual emission above lit world artwork and below UI. Neither casts shadows nor contributes Engine light; works without surface Emissive.",
+			),
 	})
 	.strict()
 	.meta({
 		id: "MaterialSchema",
 		description:
-			"A reusable Artwork material with normal, roughness, metallic, specular and emissive maps, and material-owned bloom.",
+			"A reusable Artwork material with surface maps, emission, independent Glow and material-owned bloom.",
 	});
 
 export type MaterialSchema = typeof MaterialSchema;

@@ -1,5 +1,6 @@
 import type { Container, Graphics, Sprite, Text, Texture } from "pixi.js";
 
+import type { createArtworkGlowFx } from "~/tile-rendering/fx/createArtworkGlowFx";
 import type { createArtworkLightingFx } from "~/tile-rendering/fx/createArtworkLightingFx";
 import type { TileActorItem } from "~/tile-presentation/type/TileActorItem";
 
@@ -22,6 +23,8 @@ export interface ActorVisual {
 	readonly composite: Sprite;
 	readonly primaryLighting: createArtworkLightingFx.Owner;
 	readonly compositeLighting: createArtworkLightingFx.Owner;
+	readonly primaryGlow?: createArtworkGlowFx.Owner;
+	readonly compositeGlow?: createArtworkGlowFx.Owner;
 	primaryNormal?: Texture;
 	compositeNormal?: Texture;
 	primarySurface?: Texture;
@@ -30,6 +33,10 @@ export interface ActorVisual {
 	compositeEmissive?: Texture;
 	primaryBloom?: Texture;
 	compositeBloom?: Texture;
+	primaryGlowTexture?: Texture;
+	compositeGlowTexture?: Texture;
+	primaryGlowBloom?: Texture;
+	compositeGlowBloom?: Texture;
 	/** Detached mask handles share this face's texture leases; the light renderer only borrows them. */
 	readonly primaryShadow: Sprite;
 	readonly compositeShadow: Sprite;

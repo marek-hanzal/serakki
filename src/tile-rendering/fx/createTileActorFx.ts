@@ -17,6 +17,7 @@ export namespace createTileActorFx {
 		readonly textures: TextureStore;
 		readonly foregroundLayer?: RenderLayer;
 		readonly occlusionLayer?: RenderLayer;
+		readonly glowLayer?: RenderLayer;
 	}
 }
 
@@ -31,6 +32,7 @@ export const createTileActorFx = Effect.fn("createTileActorFx")(
 		textures,
 		foregroundLayer,
 		occlusionLayer,
+		glowLayer,
 	}: createTileActorFx.Props) =>
 		Effect.gen(function* (): Effect.fn.Return<PixiTileActor> {
 			nextActorInstance += 1;
@@ -68,6 +70,7 @@ export const createTileActorFx = Effect.fn("createTileActorFx")(
 				textures,
 				foregroundLayer,
 				occlusionLayer,
+				glowLayer,
 			});
 			const visuals = new Set([
 				currentVisual,
@@ -88,6 +91,7 @@ export const createTileActorFx = Effect.fn("createTileActorFx")(
 				visuals,
 				foregroundLayer,
 				occlusionLayer,
+				glowLayer,
 				currentVisual,
 				pendingVisual: null,
 				item,

@@ -1,7 +1,15 @@
 import { Effect } from "effect";
 import { BufferImageSource, Texture } from "pixi.js";
-import type { ArtworkMaterial } from "~/artwork-material/type/ArtworkMaterial";
 import { useMediaUrlFx } from "~/resource-delivery/fx/useMediaUrlFx";
+import type { MediaUrl } from "~/resource-delivery/type/MediaUrl";
+
+export namespace createMaterialBloomTextureFx {
+	export interface Input {
+		readonly silhouette?: MediaUrl;
+		readonly emissive?: MediaUrl;
+		readonly radius: number;
+	}
+}
 
 // Three separable box kernels approximate a Gaussian in linear float energy. Each pass
 // returns a fresh buffer; transparent pixels and canvas edges contribute zero energy.
@@ -49,13 +57,13 @@ const halfFn = (bits: number): number => {
 /** A bounded, linear RGB convolution shared by every face using this image pair and radius.
  * Tint and strength remain uniforms; moving or fading an Item never recomputes its bloom. */
 export const createMaterialBloomTextureFx = Effect.fn("createMaterialBloomTextureFx")(
-	(material: ArtworkMaterial) =>
+	(input: createMaterialBloomTextureFx.Input) =>
 		Effect.scoped(
 			Effect.gen(function* () {
 				const bitmaps = yield* Effect.forEach(
 					[
-						material.albedo,
-						material.emissive,
+						input.silhouette,
+						input.emissive,
 					],
 					(source) =>
 						source === undefined
@@ -82,9 +90,7 @@ export const createMaterialBloomTextureFx = Effect.fn("createMaterialBloomTextur
 				);
 				return yield* Effect.try(() => {
 					const size = 128;
-					const padding = Math.ceil(
-						size * (material.definition.emissive?.bloom.radius ?? 0),
-					);
+					const padding = Math.ceil(size * input.radius);
 					const width = size + padding * 2;
 					const canvas = new OffscreenCanvas(width, width);
 					const context = canvas.getContext("2d", {
@@ -92,9 +98,10 @@ export const createMaterialBloomTextureFx = Effect.fn("createMaterialBloomTextur
 					});
 					if (context === null) throw new Error("Cannot prepare material bloom.");
 					const albedo = bitmaps[0];
-					if (albedo === undefined)
-						throw new Error("Material bloom requires its base silhouette.");
-					context.drawImage(albedo, padding, padding, size, size);
+					if (albedo === undefined) {
+						context.fillStyle = "white";
+						context.fillRect(padding, padding, size, size);
+					} else context.drawImage(albedo, padding, padding, size, size);
 					const base = context.getImageData(0, 0, width, width);
 					context.clearRect(0, 0, width, width);
 					const map = bitmaps[1];

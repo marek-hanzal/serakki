@@ -278,10 +278,55 @@ export const createTextureStoreFx = Effect.fn("createTextureStoreFx")(
 									)
 										.catch(() => undefined)
 										.then(() =>
-											runPromiseFn(createMaterialBloomTextureFx(material)),
+											runPromiseFn(
+												createMaterialBloomTextureFx({
+													silhouette: material.albedo,
+													emissive: material.emissive,
+													radius: emission.bloom.radius,
+												}),
+											),
 										);
 									return {
 										key: bloomKey,
+										load,
+										stores: new Set(),
+										disposeFn: async () => {
+											(await load).destroy(true);
+										},
+									};
+								});
+					const glowDefinition = material.definition.glow;
+					const glow =
+						glowDefinition === undefined ||
+						glowDefinition.intensity === 0 ||
+						material.glow === undefined
+							? undefined
+							: acquireTextureFn(material.glow);
+					const glowBloomKey = `material-glow-bloom:linear:128:${JSON.stringify([
+						material.glow === undefined ? null : readMediaUrlKeyFn(material.glow),
+						glowDefinition?.bloom.radius,
+					])}`;
+					const glowBloom =
+						glow === undefined ||
+						glowDefinition === undefined ||
+						glowDefinition.bloom.intensity === 0 ||
+						glowDefinition.bloom.radius === 0
+							? undefined
+							: acquireEntryFn(glowBloomKey, () => {
+									const load = (
+										sharedUnloadsByKey.get(glowBloomKey) ?? Promise.resolve()
+									)
+										.catch(() => undefined)
+										.then(() =>
+											runPromiseFn(
+												createMaterialBloomTextureFx({
+													emissive: material.glow,
+													radius: glowDefinition.bloom.radius,
+												}),
+											),
+										);
+									return {
+										key: glowBloomKey,
 										load,
 										stores: new Set(),
 										disposeFn: async () => {
@@ -319,12 +364,16 @@ export const createTextureStoreFx = Effect.fn("createTextureStoreFx")(
 						surfaceTextureFx: surface?.textureFx,
 						emissiveTextureFx: emissive?.textureFx,
 						bloomTextureFx: bloom?.textureFx,
+						glowTextureFx: glow?.textureFx,
+						glowBloomTextureFx: glowBloom?.textureFx,
 						releaseFn: () => {
 							albedo.releaseFn();
 							normal?.releaseFn();
 							surface?.releaseFn();
 							emissive?.releaseFn();
 							bloom?.releaseFn();
+							glow?.releaseFn();
+							glowBloom?.releaseFn();
 						},
 					};
 				},

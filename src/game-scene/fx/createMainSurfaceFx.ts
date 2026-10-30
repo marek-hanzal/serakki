@@ -93,6 +93,13 @@ export const createMainSurfaceFx = Effect.fn("createMainSurfaceFx")(
 				label: "BoardIllumination",
 			});
 			const foregroundLayer = new RenderLayer();
+			const glowLayer = new RenderLayer();
+			const glowContainer = new Container({
+				eventMode: "none",
+				label: "MaterialGlowWorld",
+			});
+			glowContainer.addChild(glowLayer);
+			glowContainer.mask = boardMask;
 			const occlusionLayer = new RenderLayer();
 			const occlusionContainer = new Container({
 				eventMode: "none",
@@ -113,7 +120,7 @@ export const createMainSurfaceFx = Effect.fn("createMainSurfaceFx")(
 				boardActorLayer,
 				transientActorLayer,
 			);
-			boardPresentationLayer.addChild(bloomContainer, foregroundLayer);
+			boardPresentationLayer.addChild(bloomContainer, glowContainer, foregroundLayer);
 			application.stage.addChild(boardPresentationLayer);
 			application.stage.eventMode = "static";
 			let closed = false;
@@ -220,6 +227,7 @@ export const createMainSurfaceFx = Effect.fn("createMainSurfaceFx")(
 				occlusionLayer,
 				readLayoutFn: () => layout,
 				foregroundLayer,
+				glowLayer,
 				transientActorLayer,
 				closeFx: Effect.void.pipe(
 					Effect.ensuring(

@@ -15,7 +15,8 @@ const isSameMaterialFn = (
 		left.roughness === right.roughness &&
 		left.metallic === right.metallic &&
 		left.specular === right.specular &&
-		left.emissive === right.emissive
+		left.emissive === right.emissive &&
+		left.glow === right.glow
 	);
 };
 

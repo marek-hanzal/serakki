@@ -68,6 +68,11 @@ const sectionOptions = [
 		shortcut: "e",
 	},
 	{
+		label: "Glow",
+		value: "glow",
+		shortcut: "g",
+	},
+	{
 		label: "Delete",
 		value: "delete",
 		shortcut: "d",
@@ -102,6 +107,11 @@ const channelPresentation = {
 		title: "Let this surface glow in the dark.",
 		description:
 			"Add visible emission and bloom. Item Lighting separately controls light cast onto the Board and nearby Items.",
+	},
+	glow: {
+		icon: Lightbulb,
+		title: "Glow is disabled",
+		description: undefined,
 	},
 } as const;
 
@@ -259,6 +269,89 @@ const NormalFields = ({
 	</StudioFormCard>
 );
 
+type EmissionSettings = Pick<
+	NonNullable<MaterialSchema.Type["emissive"]>,
+	"color" | "intensity" | "bloom"
+>;
+
+const EmissionFields = ({
+	channel,
+	value,
+	onChangeFn,
+}: {
+	readonly channel: "emissive" | "glow";
+	readonly value: EmissionSettings;
+	readonly onChangeFn: (change: Partial<EmissionSettings>) => void;
+}) => (
+	<div className="grid grid-cols-2 gap-5">
+		<StudioValueField
+			label="Color"
+			description="Tints the emission map. White preserves its colors."
+		>
+			<input
+				type="color"
+				name={`material-${channel}-color`}
+				title="Choose emission color"
+				className={`${StudioInputClassName} cursor-pointer p-1`}
+				value={value.color}
+				onChange={(event) =>
+					onChangeFn({
+						color: event.currentTarget.value.toUpperCase(),
+					})
+				}
+			/>
+		</StudioValueField>
+		<StudioNumberControl
+			name={`material-${channel}-intensity`}
+			label={channel === "emissive" ? "Emission intensity" : "Glow intensity"}
+			description="Brightness, independent of lighting: 0 off, 1 standard, higher values brighten the emission."
+			min={0}
+			max={64}
+			step={0.1}
+			value={value.intensity}
+			onChangeFn={(intensity) =>
+				onChangeFn({
+					intensity,
+				})
+			}
+		/>
+		<StudioNumberControl
+			name={`material-${channel}-bloom-intensity`}
+			label="Bloom intensity"
+			description="Strength of the soft halo derived from this material’s emission. 0 disables the halo."
+			min={0}
+			max={4}
+			step={0.05}
+			value={value.bloom.intensity}
+			onChangeFn={(intensity) =>
+				onChangeFn({
+					bloom: {
+						...value.bloom,
+						intensity,
+					},
+				})
+			}
+		/>
+		<StudioNumberControl
+			name={`material-${channel}-bloom-radius`}
+			label="Bloom radius"
+			description="Halo spread relative to the full original Artwork width. Follows the Item picture’s scale."
+			min={0}
+			max={1}
+			step={0.01}
+			value={value.bloom.radius}
+			onChangeFn={(radius) =>
+				onChangeFn({
+					bloom: {
+						...value.bloom,
+						radius,
+					},
+				})
+			}
+		/>
+	</div>
+);
+
 const EmissiveFields = ({
 	value: emissive,
 	onChangeFn,
@@ -278,77 +371,87 @@ const EmissiveFields = ({
 				})
 			}
 		/>
+		<EmissionFields
+			channel="emissive"
+			value={emissive}
+			onChangeFn={(change) =>
+				onChangeFn({
+					...emissive,
+					...change,
+				})
+			}
+		/>
+	</StudioFormCard>
+);
+
+const GlowFields = ({
+	value: glow,
+	onChangeFn,
+}: {
+	readonly value: NonNullable<MaterialSchema.Type["glow"]>;
+	readonly onChangeFn: (glow: NonNullable<MaterialSchema.Type["glow"]>) => void;
+}) => (
+	<StudioFormCard>
+		<MapFields
+			label="Glow map"
+			optional={false}
+			artworkUid={glow.artworkUid}
+			description="Independent light image, including beyond the base Artwork silhouette. Black and transparent areas do not glow. It overlays world Items without casting shadows or lighting the Board and nearby Items."
+			onChangeFn={(artworkUid) =>
+				onChangeFn({
+					...glow,
+					artworkUid: artworkUid ?? "",
+				})
+			}
+		/>
 		<div className="grid grid-cols-2 gap-5">
-			<StudioValueField
-				label="Color"
-				description="Tints the emission map. White preserves its colors."
-			>
-				<input
-					type="color"
-					name="material-emissive-color"
-					title="Choose emission color"
-					className={`${StudioInputClassName} cursor-pointer p-1`}
-					value={emissive.color}
-					onChange={(event) =>
-						onChangeFn({
-							...emissive,
-							color: event.currentTarget.value.toUpperCase(),
-						})
-					}
-				/>
-			</StudioValueField>
 			<StudioNumberControl
-				name="material-emissive-intensity"
-				label="Emission intensity"
-				description="Surface brightness, independent of lighting: 0 off, 1 standard, higher values brighten the emission."
-				min={0}
-				max={64}
-				step={0.1}
-				value={emissive.intensity}
-				onChangeFn={(intensity) =>
+				name="material-glow-offset-x"
+				label="Offset X (%)"
+				description="Horizontal offset in full Board tiles: 100% is one tile right, −100% one tile left. Independent of Artwork scale."
+				min={-100}
+				max={100}
+				step={1}
+				value={glow.offset.x}
+				onChangeFn={(x) =>
 					onChangeFn({
-						...emissive,
-						intensity,
-					})
-				}
-			/>
-			<StudioNumberControl
-				name="material-bloom-intensity"
-				label="Bloom intensity"
-				description="Strength of the soft halo derived from this material’s emission. 0 disables the halo."
-				min={0}
-				max={4}
-				step={0.05}
-				value={emissive.bloom.intensity}
-				onChangeFn={(intensity) =>
-					onChangeFn({
-						...emissive,
-						bloom: {
-							...emissive.bloom,
-							intensity,
+						...glow,
+						offset: {
+							...glow.offset,
+							x,
 						},
 					})
 				}
 			/>
 			<StudioNumberControl
-				name="material-bloom-radius"
-				label="Bloom radius"
-				description="Halo spread relative to the full original Artwork width. Follows the Item picture’s scale."
-				min={0}
-				max={1}
-				step={0.01}
-				value={emissive.bloom.radius}
-				onChangeFn={(radius) =>
+				name="material-glow-offset-y"
+				label="Offset Y (%)"
+				description="Vertical offset in full Board tiles: 100% is one tile down, −100% one tile up. Independent of Artwork scale."
+				min={-100}
+				max={100}
+				step={1}
+				value={glow.offset.y}
+				onChangeFn={(y) =>
 					onChangeFn({
-						...emissive,
-						bloom: {
-							...emissive.bloom,
-							radius,
+						...glow,
+						offset: {
+							...glow.offset,
+							y,
 						},
 					})
 				}
 			/>
 		</div>
+		<EmissionFields
+			channel="glow"
+			value={glow}
+			onChangeFn={(change) =>
+				onChangeFn({
+					...glow,
+					...change,
+				})
+			}
+		/>
 	</StudioFormCard>
 );
 
@@ -382,6 +485,23 @@ export const StudioMaterialForm = createClientOnlyFn(
 						emissive: {
 							color: "#FFFFFF",
 							intensity: 1,
+							bloom: {
+								intensity: 0.5,
+								radius: 0.2,
+							},
+						},
+					}),
+				)
+				.with("glow", () =>
+					controller.editFn({
+						glow: {
+							artworkUid: "",
+							color: "#FFFFFF",
+							intensity: 1,
+							offset: {
+								x: 0,
+								y: 0,
+							},
 							bloom: {
 								intensity: 0.5,
 								radius: 0.2,
@@ -535,6 +655,18 @@ export const StudioMaterialForm = createClientOnlyFn(
 											onChangeFn={(emissive) =>
 												controller.editFn({
 													emissive,
+												})
+											}
+										/>
+									),
+								)
+								.with("glow", () =>
+									material.glow === undefined ? null : (
+										<GlowFields
+											value={material.glow}
+											onChangeFn={(glow) =>
+												controller.editFn({
+													glow,
 												})
 											}
 										/>

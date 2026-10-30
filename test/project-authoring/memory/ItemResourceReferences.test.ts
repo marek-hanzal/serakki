@@ -125,6 +125,19 @@ it("guards Material and map deletion and rejects Image maps without publishing a
 				radius: 0.2,
 			},
 		},
+		glow: {
+			artworkUid: "surface-map",
+			color: "#FFFFFF",
+			intensity: 1,
+			offset: {
+				x: 100,
+				y: -100,
+			},
+			bloom: {
+				intensity: 0.5,
+				radius: 0.2,
+			},
+		},
 	};
 	const project = await Effect.runPromise(
 		repository.createProjectFx({
@@ -167,6 +180,7 @@ it("guards Material and map deletion and rejects Image maps without publishing a
 		"metallic",
 		"specular",
 		"emissive",
+		"glow",
 	] as const) {
 		const invalid =
 			channel === "artworkUid"
@@ -216,7 +230,7 @@ it("guards Material and map deletion and rejects Image maps without publishing a
 				resourceUid: "surface-map",
 			}),
 		),
-	).rejects.toThrow("still referenced in 5 places");
+	).rejects.toThrow("still referenced in 6 places");
 	expect(await Effect.runPromise(repository.readProjectFx(project.projectId))).toEqual(project);
 	const repaired = await Effect.runPromise(
 		repository.replaceConfigFx({

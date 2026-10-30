@@ -51,6 +51,19 @@ const readItemPreviewSpanFn = (items: createAtmospherePreviewFx.Frame["items"]) 
 			item.compositeMaterial?.definition.emissive?.bloom.radius ?? 0,
 		);
 		span = Math.max(span, item.artworkScale * (1 + 2 * radius));
+		for (const material of [
+			item.material,
+			item.compositeMaterial,
+		]) {
+			const glow = material?.definition.glow;
+			if (glow === undefined || glow.intensity === 0) continue;
+			const spread = glow.bloom.intensity > 0 ? glow.bloom.radius : 0;
+			span = Math.max(
+				span,
+				item.artworkScale * (1 + 2 * spread) +
+					(2 * Math.max(Math.abs(glow.offset.x), Math.abs(glow.offset.y))) / 100,
+			);
+		}
 	}
 	return span;
 };
@@ -127,6 +140,10 @@ export const createAtmospherePreviewFx = Effect.fn("createAtmospherePreviewFx")(
 			Effect.sync(() => new RenderLayer()),
 			(layer) => Effect.sync(() => layer.destroy()),
 		);
+		const glowLayer = yield* Effect.acquireRelease(
+			Effect.sync(() => new RenderLayer()),
+			(layer) => Effect.sync(() => layer.destroy()),
+		);
 		root.addChild(lightingContainer, mask, occlusionLayer, artwork);
 		for (const layer of [
 			lightingContainer,
@@ -134,7 +151,8 @@ export const createAtmospherePreviewFx = Effect.fn("createAtmospherePreviewFx")(
 			artwork,
 		])
 			layer.mask = mask;
-		application.stage.addChild(root, foregroundLayer);
+		// The small ground sample is not a Glow silhouette; framing includes the shifted layer.
+		application.stage.addChild(root, glowLayer, foregroundLayer);
 		yield* drawMaskFx({
 			graphics: mask,
 			surface: layout,
@@ -228,6 +246,7 @@ export const createAtmospherePreviewFx = Effect.fn("createAtmospherePreviewFx")(
 						palette,
 						textures,
 						foregroundLayer,
+						glowLayer,
 					}),
 					(actor) =>
 						Effect.gen(function* () {

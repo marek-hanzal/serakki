@@ -49,6 +49,7 @@ const palette = {
 const createItem = ({
 	compositeUrl,
 	emissive = false,
+	glow = false,
 	revision = "revision:old",
 	normal = false,
 	surface = false,
@@ -56,6 +57,7 @@ const createItem = ({
 }: {
 	readonly compositeUrl?: string;
 	readonly emissive?: boolean;
+	readonly glow?: boolean;
 	readonly revision?: string;
 	readonly normal?: boolean;
 	readonly surface?: boolean;
@@ -100,6 +102,21 @@ const createItem = ({
 							},
 						}
 					: undefined,
+				glow: glow
+					? {
+							artworkUid: `glow:${sourceUrl}`,
+							color: "#FFFFFF",
+							intensity: 2,
+							offset: {
+								x: 100,
+								y: 0,
+							},
+							bloom: {
+								intensity: 1,
+								radius: 0.2,
+							},
+						}
+					: undefined,
 				normal: normal
 					? {
 							artworkUid: `normal:${sourceUrl}`,
@@ -117,6 +134,7 @@ const createItem = ({
 						},
 			},
 			emissive: emissive ? `emissive:${sourceUrl}` : undefined,
+			glow: glow ? `glow:${sourceUrl}` : undefined,
 			normal: normal ? `normal:${sourceUrl}` : undefined,
 			roughness: surface ? `roughness:${sourceUrl}` : undefined,
 		},
@@ -179,6 +197,12 @@ const createControlledTextures = (
 					material.definition.emissive === undefined
 						? undefined
 						: acquireFn(`bloom:${url}`).textureFx,
+				glowTextureFx:
+					material.glow === undefined ? undefined : acquireFn(material.glow).textureFx,
+				glowBloomTextureFx:
+					material.definition.glow === undefined
+						? undefined
+						: acquireFn(`glow-bloom:${url}`).textureFx,
 				normalTextureFx:
 					controlledNormals && material.normal !== undefined
 						? Effect.promise(
@@ -230,15 +254,18 @@ const createFrames = () => {
 const createActor = ({
 	item = createItem(),
 	textures,
+	glowLayer,
 }: {
 	readonly item?: TileActorItem;
 	readonly textures: TextureStore;
+	readonly glowLayer?: RenderLayer;
 }) => {
 	const { frames, invalidate } = createFrames();
 	const foregroundLayer = new RenderLayer();
 	const actor = Effect.runSync(
 		createTileActorFx({
 			foregroundLayer,
+			glowLayer,
 			frames,
 			item,
 			palette,
@@ -406,11 +433,12 @@ describe("texture readiness", () => {
 		nextSurface.destroy();
 	});
 
-	it("retires an artwork pair while its normal is pending without publishing late pixels", async () => {
+	it("retires an artwork pair while its material maps are pending without publishing late pixels", async () => {
 		const { resolves, releases, textures } = createControlledTextures(false, true, true);
 		const { actor, frames } = createActor({
 			item: createItem({
 				emissive: true,
+				glow: true,
 				normal: true,
 				surface: true,
 			}),
@@ -424,12 +452,16 @@ describe("texture readiness", () => {
 		resolves.get("surface:resource:old")?.(Texture.WHITE);
 		resolves.get("emissive:resource:old")?.(Texture.WHITE);
 		resolves.get("bloom:resource:old")?.(Texture.WHITE);
+		resolves.get("glow:resource:old")?.(Texture.WHITE);
+		resolves.get("glow-bloom:resource:old")?.(Texture.WHITE);
 		await new Promise<void>((resolve) => setTimeout(resolve, 0));
 		expect(visual.container.destroyed).toBe(true);
 		expect(visual.primaryNormal).toBeUndefined();
 		expect(visual.primarySurface).toBeUndefined();
 		expect(visual.primaryEmissive).toBeUndefined();
 		expect(visual.primaryBloom).toBeUndefined();
+		expect(visual.primaryGlowTexture).toBeUndefined();
+		expect(visual.primaryGlowBloom).toBeUndefined();
 		expect(releases.get("resource:old")).toHaveBeenCalledOnce();
 		expect(frames.reportCriticalFailureFn).not.toHaveBeenCalled();
 	});
@@ -489,13 +521,16 @@ describe("texture readiness", () => {
 		staleSurface.destroy();
 	});
 
-	it("waits for emission, bloom and shared shadows before publishing the complete artwork revision", async () => {
+	it("waits for emission, Glow, bloom and shared shadows before publishing the complete artwork revision", async () => {
 		const { resolves, textures } = createControlledTextures(true);
+		const glowLayer = new RenderLayer();
 		const { actor } = createActor({
+			glowLayer,
 			item: createItem({
 				compositeUrl: "resource:composite",
 				sourceUrl: "resource:primary",
 				emissive: true,
+				glow: true,
 			}),
 			textures,
 		});
@@ -508,6 +543,8 @@ describe("texture readiness", () => {
 			expect(resolves.has("resource:composite")).toBe(true);
 			expect(resolves.has("emissive:resource:primary")).toBe(true);
 			expect(resolves.has("bloom:resource:primary")).toBe(true);
+			expect(resolves.has("glow:resource:primary")).toBe(true);
+			expect(resolves.has("glow-bloom:resource:primary")).toBe(true);
 		});
 		resolves.get("resource:primary")?.(primary);
 		await Promise.resolve();
@@ -535,6 +572,14 @@ describe("texture readiness", () => {
 		expect(visual.primaryEmissive).toBeUndefined();
 		expect(visual.primaryBloom).toBeUndefined();
 		resolves.get("bloom:resource:primary")?.(Texture.WHITE);
+		await new Promise<void>((resolve) => setTimeout(resolve, 0));
+		expect(visual.textureState).toBe("loading");
+		expect(visual.primary.texture).toBe(Texture.EMPTY);
+		resolves.get("glow:resource:primary")?.(Texture.WHITE);
+		await new Promise<void>((resolve) => setTimeout(resolve, 0));
+		expect(visual.textureState).toBe("loading");
+		expect(visual.primaryGlowTexture).toBeUndefined();
+		resolves.get("glow-bloom:resource:primary")?.(Texture.WHITE);
 		await vi.waitFor(() => {
 			expect(visual.textureState).toBe("ready");
 		});
@@ -542,10 +587,57 @@ describe("texture readiness", () => {
 		expect(visual.composite.texture).toBe(composite);
 		expect(visual.primaryEmissive).toBe(Texture.WHITE);
 		expect(visual.primaryBloom).toBe(Texture.WHITE);
+		expect(visual.primaryGlowTexture).toBe(Texture.WHITE);
+		expect(visual.primaryGlowBloom).toBe(Texture.WHITE);
+		const glow = visual.item.material.definition.glow;
+		const glowOwner = visual.primaryGlow;
+		const glowMesh = visual.container.children.find(({ label }) => label === "MaterialGlow");
+		if (glow === undefined || glowOwner === undefined || glowMesh === undefined)
+			throw new Error("Missing ready Glow layer.");
+		expect(glowMesh.parentRenderLayer).toBe(glowLayer);
+		visual.size = 80;
+		visual.primary.width = visual.primary.height = visual.size / 2;
+		const glowInput = {
+			texture: visual.primaryGlowTexture,
+			bloom: visual.primaryGlowBloom,
+			size: visual.size,
+			maxBrightness: 1,
+		};
+		Effect.runSync(
+			glowOwner.updateFx({
+				...glowInput,
+				glow: {
+					...glow,
+					offset: {
+						x: 0,
+						y: 0,
+					},
+				},
+			}),
+		);
+		const originalPosition = {
+			x: glowMesh.x,
+			y: glowMesh.y,
+		};
+		Effect.runSync(
+			glowOwner.updateFx({
+				...glowInput,
+				glow: {
+					...glow,
+					offset: {
+						x: 100,
+						y: -100,
+					},
+				},
+			}),
+		);
+		expect(glowMesh.x - originalPosition.x).toBe(visual.size);
+		expect(glowMesh.y - originalPosition.y).toBe(-visual.size);
 
-		actor.container.destroy({
-			children: true,
-		});
+		Effect.runSync(destroyTileActorFx(actor));
+		expect(glowMesh.destroyed).toBe(true);
+		expect(glowMesh.parentRenderLayer).toBeNull();
+		glowLayer.destroy();
 		primary.destroy();
 		composite.destroy();
 	});

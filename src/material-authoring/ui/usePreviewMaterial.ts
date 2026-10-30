@@ -13,6 +13,7 @@ export const usePreviewMaterial = (
 	const metallic = useResourceUrl(definition?.metallic?.artworkUid);
 	const specular = useResourceUrl(definition?.specular?.artworkUid);
 	const emissive = useResourceUrl(definition?.emissive?.artworkUid);
+	const glow = useResourceUrl(definition?.glow?.artworkUid);
 	return useMemo(() => {
 		if (definition === undefined || albedo === undefined) return undefined;
 		const complete = [
@@ -36,6 +37,10 @@ export const usePreviewMaterial = (
 				definition.emissive?.artworkUid,
 				emissive,
 			],
+			[
+				definition.glow?.artworkUid,
+				glow,
+			],
 		].every(([uid, url]) => uid === undefined || url !== undefined);
 		return complete
 			? {
@@ -46,6 +51,7 @@ export const usePreviewMaterial = (
 					metallic,
 					specular,
 					emissive,
+					glow,
 				}
 			: undefined;
 	}, [
@@ -56,5 +62,6 @@ export const usePreviewMaterial = (
 		metallic,
 		specular,
 		emissive,
+		glow,
 	]);
 };

@@ -9,6 +9,8 @@ const state = vi.hoisted<{
 	events: string[];
 	load: Deferred.Deferred<Texture> | undefined;
 	bloom: Deferred.Deferred<Texture> | undefined;
+	glow: Deferred.Deferred<Texture> | undefined;
+	glowBloom: Deferred.Deferred<Texture> | undefined;
 	acquired: number;
 	released: number;
 	frame: number;
@@ -16,6 +18,8 @@ const state = vi.hoisted<{
 	events: [],
 	load: undefined,
 	bloom: undefined,
+	glow: undefined,
+	glowBloom: undefined,
 	acquired: 0,
 	released: 0,
 	frame: 0,
@@ -73,7 +77,14 @@ vi.mock("~/tile-rendering/fx/createTextureStoreFx", async () => {
 					state.acquired++;
 					const load = state.load;
 					const bloom = state.bloom;
-					if (load === undefined || bloom === undefined)
+					const glow = state.glow;
+					const glowBloom = state.glowBloom;
+					if (
+						load === undefined ||
+						bloom === undefined ||
+						glow === undefined ||
+						glowBloom === undefined
+					)
 						throw new Error("Missing controlled texture loads.");
 					return {
 						textureFx: Effect.succeed(Texture.EMPTY),
@@ -83,6 +94,8 @@ vi.mock("~/tile-rendering/fx/createTextureStoreFx", async () => {
 						surfaceTextureFx: Deferred.await(load),
 						emissiveTextureFx: Effect.succeed(Texture.EMPTY),
 						bloomTextureFx: Deferred.await(bloom),
+						glowTextureFx: Deferred.await(glow),
+						glowBloomTextureFx: Deferred.await(glowBloom),
 						releaseFn: () => {
 							state.released++;
 						},
@@ -99,10 +112,7 @@ vi.mock("~/tile-rendering/fx/readScenePaletteFx", async () => {
 	return {
 		readScenePaletteFx: () =>
 			Effect.succeed({
-				gridA: 0x111111,
-				gridB: 0x222222,
 				line: 0,
-				surface: 0,
 			}),
 	};
 });
@@ -140,6 +150,10 @@ it("retires Board, Item and queued thumbnail previews before pending material ma
 		state.load = surface;
 		const bloom = Effect.runSync(Deferred.make<Texture>());
 		state.bloom = bloom;
+		const glow = Effect.runSync(Deferred.make<Texture>());
+		state.glow = glow;
+		const glowBloom = Effect.runSync(Deferred.make<Texture>());
+		state.glowBloom = glowBloom;
 		const base = createTestArtworkMaterial("artwork:item");
 		const material = {
 			...base,
@@ -163,10 +177,24 @@ it("retires Board, Item and queued thumbnail previews before pending material ma
 						radius: 0.25,
 					},
 				},
+				glow: {
+					artworkUid: "item-glow",
+					color: "#FFFFFF",
+					intensity: 1,
+					offset: {
+						x: 100,
+						y: 0,
+					},
+					bloom: {
+						intensity: 1,
+						radius: 0.25,
+					},
+				},
 			},
 			normal: "artwork:item-normal",
 			roughness: "artwork:item-roughness",
 			emissive: "artwork:item-emissive",
+			glow: "artwork:item-glow",
 		};
 		const props = {
 			host: document.createElement("div"),
@@ -218,6 +246,10 @@ it("retires Board, Item and queued thumbnail previews before pending material ma
 		}
 		const pending = Effect.runFork(updateFx);
 		await vi.waitFor(() => expect(state.acquired).toBe(1));
+		await Effect.runPromise(Deferred.succeed(surface, Texture.EMPTY));
+		await Effect.runPromise(Deferred.succeed(bloom, Texture.EMPTY));
+		await new Promise<void>((resolve) => setTimeout(resolve, 0));
+		expect(state.events).not.toContain("lighting");
 		expect(state.events).not.toContain("flush");
 		await Effect.runPromise(closeFx);
 		const exit = await Effect.runPromise(Fiber.await(pending));
@@ -230,8 +262,8 @@ it("retires Board, Item and queued thumbnail previews before pending material ma
 			"textures-close",
 			"app-close",
 		]);
-		await Effect.runPromise(Deferred.succeed(surface, Texture.EMPTY));
-		await Effect.runPromise(Deferred.succeed(bloom, Texture.EMPTY));
+		await Effect.runPromise(Deferred.succeed(glow, Texture.EMPTY));
+		await Effect.runPromise(Deferred.succeed(glowBloom, Texture.EMPTY));
 		await new Promise<void>((resolve) => setTimeout(resolve, 0));
 		expect(state.events).not.toContain("lighting");
 		await Effect.runPromise(Scope.close(scope, Exit.void));
@@ -245,9 +277,15 @@ it("copies each ready thumbnail's own frame before the next shared-renderer requ
 	const firstLoad = Effect.runSync(Deferred.make<Texture>());
 	const secondLoad = Effect.runSync(Deferred.make<Texture>());
 	state.load = firstLoad;
-	const readyBloom = Effect.runSync(Deferred.make<Texture>());
-	Effect.runSync(Deferred.succeed(readyBloom, Texture.EMPTY));
-	state.bloom = readyBloom;
+	for (const channel of [
+		"bloom",
+		"glow",
+		"glowBloom",
+	] as const) {
+		const ready = Effect.runSync(Deferred.make<Texture>());
+		Effect.runSync(Deferred.succeed(ready, Texture.EMPTY));
+		state[channel] = ready;
+	}
 	const preview = await Effect.runPromise(
 		createAtmospherePreviewFx({
 			host: document.createElement("div"),

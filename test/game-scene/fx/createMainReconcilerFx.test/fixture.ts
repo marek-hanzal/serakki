@@ -503,6 +503,7 @@ export const createReconcilerHarness = ({
 			y: 0,
 		}),
 		foregroundLayer: new RenderLayer(),
+		glowLayer: new RenderLayer(),
 		occlusionLayer: new RenderLayer(),
 
 		closeFx: Effect.void,

@@ -77,6 +77,7 @@ export const AtmospherePreviews = ({
 								material.metallic?.artworkUid,
 								material.specular?.artworkUid,
 								material.emissive?.artworkUid,
+								material.glow?.artworkUid,
 							].filter((artworkUid) => artworkUid !== undefined);
 				}),
 			]),

@@ -37,6 +37,7 @@ export const readTileActorVisualFx = Effect.fnUntraced(function* ({
 			metallic: sourceFn(definition.metallic?.artworkUid),
 			specular: sourceFn(definition.specular?.artworkUid),
 			emissive: sourceFn(definition.emissive?.artworkUid),
+			glow: sourceFn(definition.glow?.artworkUid),
 		} satisfies ArtworkMaterial;
 	});
 	return {

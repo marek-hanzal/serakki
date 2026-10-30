@@ -18,6 +18,7 @@ let shadowBakeCount = 0;
 let surfaceBakeCount = 0;
 let bloomBakeCount = 0;
 let packSurfaceFxFn: () => Effect.Effect<Texture>;
+let packBloomFxFn: () => Effect.Effect<Texture>;
 
 vi.mock("~/tile-rendering/fx/createArtworkShadowTextureFx", () => ({
 	createArtworkShadowTextureFx: () =>
@@ -40,9 +41,9 @@ vi.mock("~/tile-rendering/fx/createMaterialSurfaceTextureFx", () => ({
 
 vi.mock("~/tile-rendering/fx/createMaterialBloomTextureFx", () => ({
 	createMaterialBloomTextureFx: () =>
-		Effect.sync(() => {
+		Effect.suspend(() => {
 			bloomBakeCount += 1;
-			return createTextureFn();
+			return packBloomFxFn();
 		}),
 }));
 
@@ -74,6 +75,7 @@ beforeEach(() => {
 	surfaceBakeCount = 0;
 	bloomBakeCount = 0;
 	packSurfaceFxFn = () => Effect.sync(createTextureFn);
+	packBloomFxFn = () => Effect.sync(createTextureFn);
 	loadTextureFn = async () => createTextureFn();
 	// Keep Pixi's real global cache and unload path; only replace image decoding.
 	Assets.loader.parsers.splice(0, Assets.loader.parsers.length, {
@@ -145,13 +147,21 @@ describe("TextureStore / overlapping route generations", () => {
 		expect(surfaceB.destroyed).toBe(true);
 	});
 
-	it("joins pending packed texture creation before releasing a closing store", async () => {
+	it("joins pending packed surface and Glow bloom creation before releasing a closing store", async () => {
 		let resolveSurfaceFn: (texture: Texture) => void = () => {};
+		let resolveBloomFn: (texture: Texture) => void = () => {};
 		packSurfaceFxFn = () =>
 			Effect.promise(
 				() =>
 					new Promise<Texture>((resolve) => {
 						resolveSurfaceFn = resolve;
+					}),
+			);
+		packBloomFxFn = () =>
+			Effect.promise(
+				() =>
+					new Promise<Texture>((resolve) => {
+						resolveBloomFn = resolve;
 					}),
 			);
 		const base = createTestArtworkMaterial(url);
@@ -163,13 +173,28 @@ describe("TextureStore / overlapping route generations", () => {
 					artworkUid: "roughness",
 					factor: 1,
 				},
+				glow: {
+					artworkUid: "glow",
+					color: "#FFFFFF",
+					intensity: 1,
+					offset: {
+						x: 100,
+						y: 0,
+					},
+					bloom: {
+						intensity: 1,
+						radius: 0.2,
+					},
+				},
 			},
 			roughness: `${url}-roughness`,
+			glow: `${url}-glow`,
 		};
 		const store = createStoreFn(0);
 		const lease = store.acquireMaterialFn(material);
 		await Effect.runPromise(lease.textureFx);
 		await vi.waitFor(() => expect(surfaceBakeCount).toBe(1));
+		await vi.waitFor(() => expect(bloomBakeCount).toBe(1));
 		lease.releaseFn();
 		let closed = false;
 		const closing = Effect.runPromise(store.closeFx).then(() => {
@@ -179,8 +204,13 @@ describe("TextureStore / overlapping route generations", () => {
 		expect(closed).toBe(false);
 		const surface = createTextureFn();
 		resolveSurfaceFn(surface);
+		await new Promise<void>((resolve) => setTimeout(resolve, 0));
+		expect(closed).toBe(false);
+		const bloom = createTextureFn();
+		resolveBloomFn(bloom);
 		await closing;
 		expect(surface.destroyed).toBe(true);
+		expect(bloom.destroyed).toBe(true);
 	});
 
 	it("shares a complete mapped material across routes and retires its textures after the last lease", async () => {
@@ -193,11 +223,20 @@ describe("TextureStore / overlapping route generations", () => {
 				radius: 0.2,
 			},
 		};
+		const glow = {
+			...emission,
+			artworkUid: "glow",
+			offset: {
+				x: 0,
+				y: 0,
+			},
+		};
 		const material: ArtworkMaterial = {
 			...createTestArtworkMaterial(url),
 			definition: {
 				...createTestArtworkMaterial(url).definition,
 				emissive: emission,
+				glow,
 				normal: {
 					artworkUid: "normal",
 					strength: 1,
@@ -209,6 +248,7 @@ describe("TextureStore / overlapping route generations", () => {
 				},
 			},
 			emissive: `${url}-emissive`,
+			glow: `${url}-glow`,
 			normal: `${url}-normal`,
 			roughness: `${url}-roughness`,
 		};
@@ -227,6 +267,19 @@ describe("TextureStore / overlapping route generations", () => {
 						intensity: 3,
 					},
 				},
+				glow: {
+					...glow,
+					color: "#FFD080",
+					intensity: 4,
+					offset: {
+						x: 100,
+						y: -100,
+					},
+					bloom: {
+						...glow.bloom,
+						intensity: 2,
+					},
+				},
 			},
 		});
 		const wider = current.acquireMaterialFn({
@@ -237,6 +290,13 @@ describe("TextureStore / overlapping route generations", () => {
 					...emission,
 					bloom: {
 						...emission.bloom,
+						radius: 0.4,
+					},
+				},
+				glow: {
+					...glow,
+					bloom: {
+						...glow.bloom,
 						radius: 0.4,
 					},
 				},
@@ -270,9 +330,25 @@ describe("TextureStore / overlapping route generations", () => {
 			wider.bloomTextureFx ?? Effect.die("Missing wider bloom"),
 		);
 		expect(widerBloom).not.toBe(bloom);
-		expect(bloomBakeCount).toBe(2);
+		const glowMap = await Effect.runPromise(first.glowTextureFx ?? Effect.die("Missing Glow"));
+		expect(
+			await Effect.runPromise(second.glowTextureFx ?? Effect.die("Missing shared Glow")),
+		).toBe(glowMap);
+		const glowBloom = await Effect.runPromise(
+			first.glowBloomTextureFx ?? Effect.die("Missing Glow bloom"),
+		);
+		expect(
+			await Effect.runPromise(
+				second.glowBloomTextureFx ?? Effect.die("Missing shared Glow bloom"),
+			),
+		).toBe(glowBloom);
+		const widerGlowBloom = await Effect.runPromise(
+			wider.glowBloomTextureFx ?? Effect.die("Missing wider Glow bloom"),
+		);
+		expect(widerGlowBloom).not.toBe(glowBloom);
+		expect(bloomBakeCount).toBe(4);
 		expect(surfaceBakeCount).toBe(1);
-		expect(loadCount).toBe(3);
+		expect(loadCount).toBe(4);
 		first.releaseFn();
 		await Effect.runPromise(previous.closeFx);
 		expect(albedo.destroyed).toBe(false);
@@ -281,6 +357,9 @@ describe("TextureStore / overlapping route generations", () => {
 		expect(emissive.destroyed).toBe(false);
 		expect(bloom.destroyed).toBe(false);
 		expect(widerBloom.destroyed).toBe(false);
+		expect(glowMap.destroyed).toBe(false);
+		expect(glowBloom.destroyed).toBe(false);
+		expect(widerGlowBloom.destroyed).toBe(false);
 		second.releaseFn();
 		second.releaseFn();
 		wider.releaseFn();
@@ -291,6 +370,9 @@ describe("TextureStore / overlapping route generations", () => {
 		expect(emissive.destroyed).toBe(true);
 		expect(bloom.destroyed).toBe(true);
 		expect(widerBloom.destroyed).toBe(true);
+		expect(glowMap.destroyed).toBe(true);
+		expect(glowBloom.destroyed).toBe(true);
+		expect(widerGlowBloom.destroyed).toBe(true);
 	});
 
 	it("defers zero-strength emission maps and reuses them across disable/re-enable generations", async () => {
@@ -304,19 +386,31 @@ describe("TextureStore / overlapping route generations", () => {
 				radius: 0,
 			},
 		};
+		const glow = {
+			...emissive,
+			artworkUid: "glow",
+			offset: {
+				x: 100,
+				y: 0,
+			},
+		};
 		const material: ArtworkMaterial = {
 			...base,
 			definition: {
 				...base.definition,
 				emissive,
+				glow,
 			},
 			emissive: `${url}-emissive`,
+			glow: `${url}-glow`,
 		};
 		const store = createStoreFn();
 		const off = store.acquireMaterialFn(material);
 		const albedo = await Effect.runPromise(off.textureFx);
 		expect(off.emissiveTextureFx).toBeUndefined();
 		expect(off.bloomTextureFx).toBeUndefined();
+		expect(off.glowTextureFx).toBeUndefined();
+		expect(off.glowBloomTextureFx).toBeUndefined();
 		expect(loadCount).toBe(1);
 
 		let resolveEmissionFn: (texture: Texture) => void = () => {};
@@ -388,16 +482,46 @@ describe("TextureStore / overlapping route generations", () => {
 		expect(mapless.bloomTextureFx).toBeUndefined();
 		expect(loadCount).toBe(2);
 		expect(bloomBakeCount).toBe(0);
+		loadTextureFn = async () => createTextureFn();
+		const positiveGlow: ArtworkMaterial = {
+			...material,
+			definition: {
+				...material.definition,
+				glow: {
+					...glow,
+					intensity: 2,
+				},
+			},
+		};
+		const glowing = store.acquireMaterialFn(positiveGlow);
+		const glowMap = await Effect.runPromise(
+			glowing.glowTextureFx ?? Effect.die("Missing positive Glow"),
+		);
+		expect(glowing.glowBloomTextureFx).toBeUndefined();
+		const glowOff = store.acquireMaterialFn(material);
+		expect(glowOff.glowTextureFx).toBeUndefined();
+		glowing.releaseFn();
+		const glowAgain = store.acquireMaterialFn(positiveGlow);
+		expect(
+			await Effect.runPromise(
+				glowAgain.glowTextureFx ?? Effect.die("Missing reenabled Glow"),
+			),
+		).toBe(glowMap);
+		expect(loadCount).toBe(3);
+		expect(bloomBakeCount).toBe(0);
 		for (const lease of [
 			off,
 			disabled,
 			reenabled,
 			mapless,
+			glowOff,
+			glowAgain,
 		])
 			lease.releaseFn();
 		await Effect.runPromise(store.closeFx);
 		expect(albedo.destroyed).toBe(true);
 		expect(emission.destroyed).toBe(true);
+		expect(glowMap.destroyed).toBe(true);
 	});
 
 	it("keeps another route's active texture alive when the previous store closes", async () => {

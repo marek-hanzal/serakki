@@ -14,6 +14,7 @@ export interface MainSurface extends MainInteractionSurface {
 	readonly occlusionLayer: RenderLayer;
 	readonly readLayoutFn: () => SurfaceLayout;
 	readonly foregroundLayer: RenderLayer;
+	readonly glowLayer: RenderLayer;
 	readonly readBoardPoseFx: (
 		location: BoardLocationSchema.Type,
 	) => Effect.Effect<ActorPose | null, never, never>;

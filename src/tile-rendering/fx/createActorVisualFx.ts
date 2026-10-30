@@ -1,3 +1,4 @@
+import { createArtworkGlowFx } from "~/tile-rendering/fx/createArtworkGlowFx";
 import { createArtworkLightingFx } from "~/tile-rendering/fx/createArtworkLightingFx";
 import { type Context, Effect } from "effect";
 import { Container, Graphics, Sprite, Text, Texture, type RenderLayer } from "pixi.js";
@@ -20,6 +21,7 @@ export namespace createActorVisualFx {
 		readonly textures: TextureStore;
 		readonly foregroundLayer?: RenderLayer;
 		readonly occlusionLayer?: RenderLayer;
+		readonly glowLayer?: RenderLayer;
 	}
 }
 
@@ -33,6 +35,10 @@ interface LoadVisualTexturesProps {
 	readonly compositeOcclusionTextureFx: Effect.Effect<Texture, unknown, never>;
 	readonly primaryBloomTextureFx: Effect.Effect<Texture | undefined, unknown, never>;
 	readonly compositeBloomTextureFx: Effect.Effect<Texture | undefined, unknown, never>;
+	readonly primaryGlowTextureFx: Effect.Effect<Texture | undefined, unknown, never>;
+	readonly compositeGlowTextureFx: Effect.Effect<Texture | undefined, unknown, never>;
+	readonly primaryGlowBloomTextureFx: Effect.Effect<Texture | undefined, unknown, never>;
+	readonly compositeGlowBloomTextureFx: Effect.Effect<Texture | undefined, unknown, never>;
 	readonly primaryEmissiveTextureFx: Effect.Effect<Texture | undefined, unknown, never>;
 	readonly compositeEmissiveTextureFx: Effect.Effect<Texture | undefined, unknown, never>;
 	readonly frames: DemandFrameLoop;
@@ -54,6 +60,10 @@ const loadVisualTexturesFx = Effect.fn("loadVisualTexturesFx")(
 		compositeOcclusionTextureFx,
 		primaryBloomTextureFx,
 		compositeBloomTextureFx,
+		primaryGlowTextureFx,
+		compositeGlowTextureFx,
+		primaryGlowBloomTextureFx,
+		compositeGlowBloomTextureFx,
 		primaryEmissiveTextureFx,
 		compositeEmissiveTextureFx,
 		frames,
@@ -77,6 +87,10 @@ const loadVisualTexturesFx = Effect.fn("loadVisualTexturesFx")(
 					runPromiseFn(compositeTextureFx),
 					runPromiseFn(primaryBloomTextureFx),
 					runPromiseFn(compositeBloomTextureFx),
+					runPromiseFn(primaryGlowTextureFx),
+					runPromiseFn(compositeGlowTextureFx),
+					runPromiseFn(primaryGlowBloomTextureFx),
+					runPromiseFn(compositeGlowBloomTextureFx),
 					runPromiseFn(primaryEmissiveTextureFx),
 					runPromiseFn(compositeEmissiveTextureFx),
 					runPromiseFn(primaryShadowTextureFx),
@@ -94,6 +108,10 @@ const loadVisualTexturesFx = Effect.fn("loadVisualTexturesFx")(
 							composite,
 							primaryBloom,
 							compositeBloom,
+							primaryGlowTexture,
+							compositeGlowTexture,
+							primaryGlowBloom,
+							compositeGlowBloom,
 							primaryEmissive,
 							compositeEmissive,
 							primaryShadow,
@@ -124,6 +142,10 @@ const loadVisualTexturesFx = Effect.fn("loadVisualTexturesFx")(
 							visual.primaryEmissive = primaryEmissive;
 							visual.primaryBloom = primaryBloom;
 							visual.compositeBloom = compositeBloom;
+							visual.primaryGlowTexture = primaryGlowTexture;
+							visual.compositeGlowTexture = compositeGlowTexture;
+							visual.primaryGlowBloom = primaryGlowBloom;
+							visual.compositeGlowBloom = compositeGlowBloom;
 							visual.compositeEmissive = compositeEmissive;
 							runSyncFn(
 								runVisualReadinessFx({
@@ -165,6 +187,7 @@ export const createActorVisualFx = Effect.fn("createActorVisualFx")(function* ({
 	textures,
 	foregroundLayer,
 	occlusionLayer,
+	glowLayer,
 }: createActorVisualFx.Props) {
 	const lighting = item.lighting ?? DefaultItemLighting;
 	const shadow = lighting.shadow || lighting.occlusionColor.toUpperCase() !== "#FFFFFF";
@@ -227,6 +250,15 @@ export const createActorVisualFx = Effect.fn("createActorVisualFx")(function* ({
 	);
 	const primaryLighting = yield* createArtworkLightingFx(primary);
 	const compositeLighting = yield* createArtworkLightingFx(composite);
+	const primaryGlow =
+		item.material.definition.glow !== undefined && item.material.definition.glow.intensity > 0
+			? yield* createArtworkGlowFx(primary, glowLayer)
+			: undefined;
+	const compositeGlow =
+		item.compositeMaterial?.definition.glow !== undefined &&
+		item.compositeMaterial.definition.glow.intensity > 0
+			? yield* createArtworkGlowFx(composite, glowLayer)
+			: undefined;
 	occlusionLayer?.attach(primaryOcclusion, compositeOcclusion);
 	foregroundLayer?.attach(badgeBackground, badge);
 	const visual = {
@@ -235,6 +267,8 @@ export const createActorVisualFx = Effect.fn("createActorVisualFx")(function* ({
 		composite,
 		primaryLighting,
 		compositeLighting,
+		primaryGlow,
+		compositeGlow,
 		primaryShadow,
 		compositeShadow,
 		primaryOcclusion,
@@ -266,6 +300,11 @@ export const createActorVisualFx = Effect.fn("createActorVisualFx")(function* ({
 			compositeLease?.occlusionTextureFx ?? Effect.succeed(Texture.EMPTY),
 		primaryBloomTextureFx: primaryLease.bloomTextureFx ?? Effect.succeed(undefined),
 		compositeBloomTextureFx: compositeLease?.bloomTextureFx ?? Effect.succeed(undefined),
+		primaryGlowTextureFx: primaryLease.glowTextureFx ?? Effect.succeed(undefined),
+		compositeGlowTextureFx: compositeLease?.glowTextureFx ?? Effect.succeed(undefined),
+		primaryGlowBloomTextureFx: primaryLease.glowBloomTextureFx ?? Effect.succeed(undefined),
+		compositeGlowBloomTextureFx:
+			compositeLease?.glowBloomTextureFx ?? Effect.succeed(undefined),
 		primaryEmissiveTextureFx: primaryLease.emissiveTextureFx ?? Effect.succeed(undefined),
 		compositeEmissiveTextureFx: compositeLease?.emissiveTextureFx ?? Effect.succeed(undefined),
 		frames,

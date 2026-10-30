@@ -65,6 +65,7 @@ export const transitionActorVisualFx = Effect.fn("transitionActorVisualFx")(func
 		textures,
 		foregroundLayer: actor.foregroundLayer,
 		occlusionLayer: actor.occlusionLayer,
+		glowLayer: actor.glowLayer,
 	});
 	incoming.container.alpha = 0;
 	actor.visuals.add(incoming);

@@ -10,4 +10,5 @@ export interface ArtworkMaterial {
 	readonly metallic?: MediaUrl;
 	readonly specular?: MediaUrl;
 	readonly emissive?: MediaUrl;
+	readonly glow?: MediaUrl;
 }

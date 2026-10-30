@@ -14,6 +14,8 @@ export const destroyActorVisualFx = Effect.fn("destroyActorVisualFx")(function* 
 	}).pipe(
 		Effect.ensuring(visual.primaryLighting.closeFx),
 		Effect.ensuring(visual.compositeLighting.closeFx),
+		Effect.ensuring(visual.primaryGlow?.closeFx ?? Effect.void),
+		Effect.ensuring(visual.compositeGlow?.closeFx ?? Effect.void),
 		Effect.ensuring(
 			Effect.sync(() =>
 				visual.container.destroy({

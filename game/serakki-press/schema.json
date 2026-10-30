@@ -499,6 +499,74 @@
 						"bloom"
 					],
 					"additionalProperties": false
+				},
+				"glow": {
+					"description": "Independent visual emission above lit world artwork and below UI. Neither casts shadows nor contributes Engine light; works without surface Emissive.",
+					"type": "object",
+					"properties": {
+						"artworkUid": {
+							"description": "Independent sRGB emission Artwork. RGB and alpha own its light mask; base Artwork alpha does not clip it.",
+							"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
+						},
+						"color": {
+							"type": "string",
+							"pattern": "^#[\\da-fA-F]{6}$"
+						},
+						"intensity": {
+							"type": "number",
+							"minimum": 0,
+							"maximum": 64
+						},
+						"offset": {
+							"type": "object",
+							"properties": {
+								"x": {
+									"type": "number",
+									"minimum": -100,
+									"maximum": 100
+								},
+								"y": {
+									"type": "number",
+									"minimum": -100,
+									"maximum": 100
+								}
+							},
+							"required": [
+								"x",
+								"y"
+							],
+							"additionalProperties": false,
+							"description": "Board-axis offset in percent of one full tile, independent of Artwork scale. Positive X moves right, positive Y down."
+						},
+						"bloom": {
+							"type": "object",
+							"properties": {
+								"intensity": {
+									"type": "number",
+									"minimum": 0,
+									"maximum": 4
+								},
+								"radius": {
+									"type": "number",
+									"minimum": 0,
+									"maximum": 1
+								}
+							},
+							"required": [
+								"intensity",
+								"radius"
+							],
+							"additionalProperties": false
+						}
+					},
+					"required": [
+						"artworkUid",
+						"color",
+						"intensity",
+						"offset",
+						"bloom"
+					],
+					"additionalProperties": false
 				}
 			},
 			"required": [
@@ -507,7 +575,7 @@
 				"artworkUid"
 			],
 			"additionalProperties": false,
-			"description": "A reusable Artwork material with normal, roughness, metallic, specular and emissive maps, and material-owned bloom."
+			"description": "A reusable Artwork material with surface maps, emission, independent Glow and material-owned bloom."
 		},
 		"AtmosphereSchema": {
 			"type": "object",
