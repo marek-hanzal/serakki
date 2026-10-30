@@ -66,7 +66,10 @@ export const useStudioWorkspaceGroupController = ({
 	const hover = useHover(context, {
 		enabled,
 		move: false,
-		handleClose: safePolygon(),
+		// Intent timers can close a later route's menu; keep polygon handoff synchronous.
+		handleClose: safePolygon({
+			requireIntent: false,
+		}),
 	});
 	const click = useClick(context, {
 		enabled,
