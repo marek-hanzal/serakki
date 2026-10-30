@@ -7,6 +7,7 @@ import { ResourceReferenceControl } from "~/authoring-form/ui/ResourceReferenceC
 import { StudioResourceThumbnail } from "~/authoring-form/ui/StudioResourceThumbnail";
 import { useStudioProject } from "~/authoring-session/ui/useStudioProject";
 import { StudioHistoryBackButton } from "~/authoring-shell/ui/StudioHistoryBackButton";
+import { StudioPageHelp } from "~/authoring-shell/ui/StudioPageHelp";
 import { StudioSectionBar } from "~/authoring-shell/ui/StudioSectionBar";
 import { StudioSectionShortcutNavigation } from "~/authoring-shell/ui/StudioSectionShortcutNavigation";
 import { useStudioShellNavigation } from "~/authoring-shell/ui/useStudioShellNavigation";
@@ -167,7 +168,6 @@ export const StudioMaterialForm = createClientOnlyFn(
 		const disabled = controller.pending || controller.missing || !navigation.enabled;
 		return (
 			<StudioFormSectionPage
-				help={MaterialHelp}
 				draft={controller}
 				leading={
 					<StudioHistoryBackButton
@@ -184,7 +184,7 @@ export const StudioMaterialForm = createClientOnlyFn(
 					</h1>
 				}
 				secondaryNavigation={
-					<StudioSectionBar>
+					<StudioSectionBar help={<StudioPageHelp {...MaterialHelp} />}>
 						<StudioSectionShortcutNavigation
 							dataUi="MaterialSection"
 							value={section}

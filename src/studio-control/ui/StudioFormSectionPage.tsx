@@ -7,7 +7,7 @@ import type { useStudioDraftSession } from "~/authoring-session/ui/useStudioDraf
 import { useStudioSaveShortcut } from "~/studio-control/ui/useStudioSaveShortcut";
 import { useStudioDiscardShortcut } from "~/studio-control/ui/useStudioDiscardShortcut";
 import { readDataUiFn } from "~/ui/fn/readDataUiFn";
-import { Save, Trash2 } from "lucide-react";
+import { Save, Undo2 } from "lucide-react";
 import { useCallback, type PropsWithChildren, type ReactNode, type SyntheticEvent } from "react";
 import { StudioSectionNavigation } from "~/authoring-shell/ui/StudioSectionNavigation";
 import { StudioSectionNavigationSeparator } from "~/authoring-shell/ui/StudioSectionNavigationSeparator";
@@ -33,14 +33,14 @@ const StudioFormActions = ({
 		<div className="flex items-center gap-3">
 			<LinkButton
 				data-action="discard changes"
-				className="inline-flex items-center gap-1.5"
+				className="inline-flex h-10 items-center gap-1.5 text-sm"
 				disabled={saving || !navigation.enabled}
 				cursorIntent={saving ? "progress" : undefined}
 				onClick={() => {
 					if (navigation.canNavigateFn()) void discardFn().catch(() => undefined);
 				}}
 			>
-				<Trash2 className="size-4" />
+				<Undo2 className="size-4" />
 				Discard
 			</LinkButton>
 			<PrimaryButton
