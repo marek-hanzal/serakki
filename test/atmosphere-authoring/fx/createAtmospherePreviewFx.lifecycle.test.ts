@@ -11,12 +11,14 @@ const state = vi.hoisted<{
 	bloom: Deferred.Deferred<Texture> | undefined;
 	acquired: number;
 	released: number;
+	frame: number;
 }>(() => ({
 	events: [],
 	load: undefined,
 	bloom: undefined,
 	acquired: 0,
 	released: 0,
+	frame: 0,
 }));
 
 vi.mock("~/tile-rendering/fx/createApplicationOwnerFx", async () => {
@@ -26,9 +28,13 @@ vi.mock("~/tile-rendering/fx/createApplicationOwnerFx", async () => {
 		createApplicationOwnerFx: () =>
 			Effect.sync(() => {
 				const stage = new Container();
+				const canvas = document.createElement("canvas");
+				canvas.width = 1200;
+				canvas.height = 800;
 				return {
 					stage,
 					app: {
+						canvas,
 						screen: {
 							width: 600,
 							height: 400,
@@ -38,6 +44,10 @@ vi.mock("~/tile-rendering/fx/createApplicationOwnerFx", async () => {
 						reportCriticalFailureFn: () => {},
 						invalidateFx: Effect.sync(() => {
 							state.events.push("invalidate");
+						}),
+						flushFx: Effect.sync(() => {
+							canvas.dataset.frame = String(state.frame);
+							state.events.push("flush");
 						}),
 						closeFx: Effect.sync(() => {
 							state.events.push("frames-close");
@@ -101,8 +111,9 @@ vi.mock("~/game-scene/fx/createBoardLightingFx", async () => {
 	return {
 		createBoardLightingFx: () =>
 			Effect.succeed({
-				setTimeFx: () =>
+				setTimeFx: (time: number) =>
 					Effect.sync(() => {
+						state.frame = time;
 						state.events.push("lighting");
 					}),
 				closeFx: Effect.sync(() => {
@@ -116,10 +127,11 @@ import { createAtmospherePreviewFx } from "~/atmosphere-authoring/fx/createAtmos
 
 import { createArtworkPreviewFx } from "~/tile-rendering/fx/createArtworkPreviewFx";
 
-it("retires direct Board and Item facade previews before pending material maps can publish", async () => {
+it("retires Board, Item and queued thumbnail previews before pending material maps can publish", async () => {
 	for (const composition of [
 		"board",
 		"item",
+		"thumbnail",
 	] as const) {
 		state.events = [];
 		state.acquired = 0;
@@ -163,9 +175,9 @@ it("retires direct Board and Item facade previews before pending material maps c
 		const scope = Effect.runSync(Scope.make());
 		let updateFx: Effect.Effect<void, unknown>;
 		let closeFx: Effect.Effect<void>;
-		if (composition === "board") {
+		if (composition !== "item") {
 			const runtime = await Effect.runPromise(createAtmospherePreviewFx(props));
-			updateFx = runtime.updateFx({
+			const frame = {
 				lighting: DefaultAtmosphereLighting,
 				time: 720,
 				items: [
@@ -175,7 +187,22 @@ it("retires direct Board and Item facade previews before pending material maps c
 						material,
 					},
 				],
-			});
+			};
+			updateFx =
+				composition === "thumbnail"
+					? Effect.all(
+							[
+								0,
+								1,
+							].map(() =>
+								runtime.renderToCanvasFx(frame, document.createElement("canvas")),
+							),
+							{
+								concurrency: "unbounded",
+								discard: true,
+							},
+						)
+					: runtime.updateFx(frame);
 			closeFx = runtime.closeFx;
 		} else {
 			const runtime = await Effect.runPromise(
@@ -191,6 +218,7 @@ it("retires direct Board and Item facade previews before pending material maps c
 		}
 		const pending = Effect.runFork(updateFx);
 		await vi.waitFor(() => expect(state.acquired).toBe(1));
+		expect(state.events).not.toContain("flush");
 		await Effect.runPromise(closeFx);
 		const exit = await Effect.runPromise(Fiber.await(pending));
 		expect(Exit.isFailure(exit) && Cause.hasInterruptsOnly(exit.cause)).toBe(true);
@@ -208,4 +236,79 @@ it("retires direct Board and Item facade previews before pending material maps c
 		expect(state.events).not.toContain("lighting");
 		await Effect.runPromise(Scope.close(scope, Exit.void));
 	}
+});
+
+it("copies each ready thumbnail's own frame before the next shared-renderer request can replace it", async () => {
+	state.events = [];
+	state.acquired = 0;
+	state.released = 0;
+	const firstLoad = Effect.runSync(Deferred.make<Texture>());
+	const secondLoad = Effect.runSync(Deferred.make<Texture>());
+	state.load = firstLoad;
+	const readyBloom = Effect.runSync(Deferred.make<Texture>());
+	Effect.runSync(Deferred.succeed(readyBloom, Texture.EMPTY));
+	state.bloom = readyBloom;
+	const preview = await Effect.runPromise(
+		createAtmospherePreviewFx({
+			host: document.createElement("div"),
+			layout: "item",
+			reportFailureFn: () => {},
+		}),
+	);
+	const copied: string[] = [];
+	const targets = [
+		document.createElement("canvas"),
+		document.createElement("canvas"),
+	];
+	const requests = targets.map((target, index) => {
+		Object.defineProperty(target, "getContext", {
+			value: () => ({
+				drawImage: (source: HTMLCanvasElement) => {
+					copied.push(`${index}:${source.dataset.frame}`);
+				},
+			}),
+		});
+		return preview.renderToCanvasFx(
+			{
+				lighting: DefaultAtmosphereLighting,
+				time: 720 + index,
+				items: [
+					{
+						itemUid: `item:${index}`,
+						artworkScale: 1,
+						material: createTestArtworkMaterial(`artwork:${index}`),
+					},
+				],
+			},
+			target,
+		);
+	});
+	const pending = Effect.runFork(
+		Effect.all(requests, {
+			concurrency: "unbounded",
+		}),
+	);
+	try {
+		await vi.waitFor(() => expect(state.acquired).toBe(1));
+		expect(copied).toEqual([]);
+		state.load = secondLoad;
+		await Effect.runPromise(Deferred.succeed(firstLoad, Texture.EMPTY));
+		await vi.waitFor(() => expect(state.acquired).toBe(2));
+		expect(copied).toEqual([
+			"0:720",
+		]);
+		await Effect.runPromise(Deferred.succeed(secondLoad, Texture.EMPTY));
+		await Effect.runPromise(Fiber.join(pending));
+		expect(copied).toEqual([
+			"0:720",
+			"1:721",
+		]);
+		for (const target of targets) {
+			expect(target.width).toBe(1200);
+			expect(target.height).toBe(800);
+		}
+	} finally {
+		await Effect.runPromise(preview.closeFx);
+	}
+	expect(state.released).toBe(2);
 });

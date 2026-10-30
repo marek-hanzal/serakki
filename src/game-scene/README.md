@@ -53,6 +53,15 @@ The optional capture diagnostic callback observes the exact visible frame before
 | Native actors, texture readiness, interpolation | [createTileActorFx.ts](../tile-rendering/fx/createTileActorFx.ts), [createAnimationDriverFx.ts](../tile-rendering/fx/createAnimationDriverFx.ts) |
 | Pointer gestures, preview and drop submission | [createMainDragControllerFx.ts](../tile-interaction/fx/createMainDragControllerFx.ts), [createDropSubmissionFx.ts](../tile-interaction/fx/createDropSubmissionFx.ts) |
 
+The Materials catalog shares one static Item preview across its virtual cards.
+`createAtmospherePreviewFx.renderToCanvasFx` serializes each frame's complete material
+readiness, synchronous demand-frame flush and copy into the card's 2D canvas. The
+preview Scope owns queued and active captures; card retirement interrupts its request.
+Cards hide superseded pixels while preparing the current resource revision and use
+the Material editor's default upper-left test light. All/Unused filters read authored
+Item compositions. This changes no Game lighting,
+authored Material or Engine state.
+
 ## Flow
 
 - An ordinary commit updates canonical actor identities and presentation requests. The reconciler

@@ -1,4 +1,4 @@
-import { Effect, Exit, Fiber, Scope } from "effect";
+import { Effect, Exit, Fiber, Scope, Semaphore } from "effect";
 import { Container, Graphics, RenderLayer } from "pixi.js";
 import type { AtmosphereLightingSchema } from "~/atmosphere/schema/AtmosphereLightingSchema";
 import type { AtmosphereEnvironment } from "~/atmosphere/type/AtmosphereEnvironment";
@@ -31,6 +31,10 @@ export namespace createAtmospherePreviewFx {
 	}
 	export interface Runtime {
 		readonly updateFx: (frame: Frame) => Effect.Effect<void, unknown>;
+		readonly renderToCanvasFx: (
+			frame: Frame,
+			target: HTMLCanvasElement,
+		) => Effect.Effect<void, unknown>;
 		readonly closeFx: Effect.Effect<void>;
 	}
 }
@@ -302,12 +306,41 @@ export const createAtmospherePreviewFx = Effect.fn("createAtmospherePreviewFx")(
 					),
 				);
 			});
+		const runScopedFx = (operation: Effect.Effect<void, unknown>) =>
+			Effect.gen(function* () {
+				const fiber = yield* Effect.forkIn(operation, scope);
+				yield* Fiber.join(fiber).pipe(Effect.onInterrupt(() => Fiber.interrupt(fiber)));
+			});
+		const captures = yield* Semaphore.make(1);
 		return {
-			updateFx: (frame) =>
-				Effect.gen(function* () {
-					const fiber = yield* Effect.forkIn(updateFx(frame), scope);
-					yield* Fiber.join(fiber).pipe(Effect.onInterrupt(() => Fiber.interrupt(fiber)));
-				}),
+			updateFx: (frame) => runScopedFx(updateFx(frame)),
+			renderToCanvasFx: (frame, target) =>
+				runScopedFx(
+					captures.withPermits(1)(
+						Effect.gen(function* () {
+							const expectedGeneration = generation + 1;
+							yield* updateFx(frame);
+							yield* Effect.try({
+								try: () => {
+									if (closed || generation !== expectedGeneration)
+										throw new Error(
+											"The preview frame was retired before capture.",
+										);
+									const context = target.getContext("2d");
+									if (context === null)
+										throw new Error("The preview canvas is unavailable.");
+									// Flush and copy in one synchronous turn before compositing clears WebGL.
+									runSyncFn(application.frames.flushFx);
+									const source = application.app.canvas;
+									target.width = source.width;
+									target.height = source.height;
+									context.drawImage(source, 0, 0);
+								},
+								catch: (cause) => cause,
+							});
+						}),
+					),
+				),
 			closeFx,
 		} satisfies createAtmospherePreviewFx.Runtime;
 	}).pipe(

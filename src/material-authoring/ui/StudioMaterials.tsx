@@ -1,29 +1,196 @@
 import { createClientOnlyFn } from "@tanstack/react-start";
-import { ArrowRight, Layers3, Plus, SearchX } from "lucide-react";
-import { useState } from "react";
-import { StudioResourceThumbnail } from "~/authoring-form/ui/StudioResourceThumbnail";
+import { BadgeCheck, ImageOff, Layers3, LoaderCircle, Plus, SearchX } from "lucide-react";
+import { memo, useCallback, useMemo, useState } from "react";
+import { match } from "ts-pattern";
+import type { MaterialSchema } from "~/artwork-material/schema/MaterialSchema";
 import { MaterialHelp } from "~/material-authoring/ui/MaterialHelp";
+import { useMaterialCatalogPreviewController } from "~/material-authoring/ui/useMaterialCatalogPreviewController";
+import { useMaterialThumbnailController } from "~/material-authoring/ui/useMaterialThumbnailController";
 import { StudioPageHelp } from "~/authoring-shell/ui/StudioPageHelp";
 import { useStudioProject } from "~/authoring-session/ui/useStudioProject";
 import { StudioHistoryBackButton } from "~/authoring-shell/ui/StudioHistoryBackButton";
 import { StudioSectionPage } from "~/authoring-shell/ui/StudioSectionPage";
+import { StudioSectionBar } from "~/authoring-shell/ui/StudioSectionBar";
+import { StudioSectionShortcutNavigation } from "~/authoring-shell/ui/StudioSectionShortcutNavigation";
 import { useStudioEntry } from "~/studio-entry/ui/useStudioEntry";
-import { ButtonLink } from "~/ui/ui/ButtonLink";
+import { StudioVirtualCollection } from "~/studio-control/ui/StudioVirtualCollection";
+import { readDataUiFn } from "~/ui/fn/readDataUiFn";
+import { ArtworkCardLink } from "~/ui/ui/ArtworkCardLink";
 import { PrimaryButtonLink } from "~/ui/ui/PrimaryButtonLink";
 import { SearchInput } from "~/ui/ui/SearchInput";
 import { Status } from "~/ui/ui/Status";
+
+const materialFilters = [
+	{
+		icon: Layers3,
+		label: "All",
+		value: "all",
+		shortcut: "a",
+	},
+	{
+		icon: ImageOff,
+		label: "Unused",
+		value: "unused",
+		shortcut: "u",
+	},
+] as const;
+
+interface MaterialCardProps extends useMaterialThumbnailController.Props {
+	readonly itemCount: number;
+}
+
+const MaterialCard = ({ material, rendererState, itemCount }: MaterialCardProps) => {
+	const { projectId } = useStudioProject();
+	const studioEntry = useStudioEntry();
+	const { canvasRef, phase } = useMaterialThumbnailController({
+		material,
+		rendererState,
+	});
+	return (
+		<ArtworkCardLink
+			data-ui="StudioMaterialCard"
+			data-action={`open material ${material.uid}`}
+			from={studioEntry}
+			to="./materials/$materialUid/detail"
+			params={{
+				projectId,
+				materialUid: material.uid,
+			}}
+			label={material.title}
+			description={`${material.normal === undefined ? "Flat" : "Normal mapped"} · ${itemCount} ${itemCount === 1 ? "Item" : "Items"}`}
+			artwork={
+				<span
+					className="relative grid aspect-square w-66 max-w-full place-items-center overflow-hidden rounded-xl"
+					{...readDataUiFn({
+						dataUi: "StudioMaterialPreview",
+						state: {
+							phase,
+						},
+					})}
+				>
+					<canvas
+						ref={canvasRef}
+						className="absolute inset-0 size-full"
+						hidden={phase !== "ready"}
+					/>
+					{phase === "loading" ? (
+						<LoaderCircle className="size-8 animate-spin text-subtle" />
+					) : null}
+					{phase === "failed" ? (
+						<span title="Preview unavailable">
+							<ImageOff className="size-8 text-subtle" />
+						</span>
+					) : null}
+				</span>
+			}
+		/>
+	);
+};
+
+const readMaterialKeyFn = (material: MaterialSchema.Type) => material.uid;
+
+const MaterialGrid = memo(
+	({
+		materials,
+		rendererState,
+		itemCounts,
+	}: {
+		readonly materials: readonly MaterialSchema.Type[];
+		readonly rendererState: useMaterialCatalogPreviewController.State;
+		readonly itemCounts: ReadonlyMap<string, number>;
+	}) => {
+		const renderMaterialFn = useCallback(
+			(material: MaterialSchema.Type) => (
+				<MaterialCard
+					material={material}
+					rendererState={rendererState}
+					itemCount={itemCounts.get(material.uid) ?? 0}
+				/>
+			),
+			[
+				itemCounts,
+				rendererState,
+			],
+		);
+		return (
+			<StudioVirtualCollection
+				items={materials}
+				itemKeyFn={readMaterialKeyFn}
+				renderItemFn={renderMaterialFn}
+				estimatedRowHeight={356}
+				gapRem={0.75}
+				minColumnWidthRem={19}
+			/>
+		);
+	},
+);
 
 /** Projects the canonical Material catalog; search remains a local presentation choice. */
 export const StudioMaterials = createClientOnlyFn(() => {
 	const project = useStudioProject();
 	const studioEntry = useStudioEntry();
+	const preview = useMaterialCatalogPreviewController();
 	const [query, setQueryFn] = useState("");
+	const [filter, setFilterFn] = useState<"all" | "unused">("all");
 	const search = query.trim().toLocaleLowerCase();
-	const materials = project.config.materials.filter(({ uid, title }) =>
-		`${title} ${uid}`.toLocaleLowerCase().includes(search),
+	const itemCounts = useMemo(() => {
+		const counts = new Map<string, number>();
+		for (const item of project.config.itemById.values())
+			for (const uid of new Set(item.artwork.default))
+				counts.set(uid, (counts.get(uid) ?? 0) + 1);
+		return counts;
+	}, [
+		project.config.itemById,
+	]);
+	const materials = useMemo(
+		() =>
+			project.config.materials.filter(
+				({ uid, title }) =>
+					(filter === "all" || !itemCounts.has(uid)) &&
+					`${title} ${uid}`.toLocaleLowerCase().includes(search),
+			),
+		[
+			project.config.materials,
+			search,
+			filter,
+			itemCounts,
+		],
 	);
+	const emptyStatus = match({
+		total: project.config.materials.length,
+		filter,
+		search,
+	})
+		.with(
+			{
+				total: 0,
+			},
+			() => ({
+				icon: Layers3,
+				title: "No materials yet",
+				description: "Create a material, then assign it to an Item.",
+			}),
+		)
+		.with(
+			{
+				filter: "unused",
+				search: "",
+			},
+			() => ({
+				icon: BadgeCheck,
+				title: "No unused materials",
+				description: "Every material is assigned to an Item.",
+			}),
+		)
+		.otherwise(() => ({
+			icon: SearchX,
+			title: "No matching materials",
+			description: "Try another search or change the active filter.",
+		}));
 	return (
 		<StudioSectionPage
+			fillContent={materials.length === 0}
+			scrollRestorationId="studio-materials-list"
 			header={
 				<header className="flex min-w-0 items-center gap-2">
 					<StudioHistoryBackButton
@@ -53,79 +220,42 @@ export const StudioMaterials = createClientOnlyFn(() => {
 						<Plus className="size-4" />
 						New material
 					</PrimaryButtonLink>
-					<StudioPageHelp {...MaterialHelp} />
 				</header>
+			}
+			secondaryNavigation={
+				<StudioSectionBar help={<StudioPageHelp {...MaterialHelp} />}>
+					<StudioSectionShortcutNavigation
+						dataUi="StudioMaterialFilter"
+						options={materialFilters}
+						value={filter}
+						onChangeFn={setFilterFn}
+					/>
+				</StudioSectionBar>
 			}
 		>
 			<div
-				className="grid w-full gap-4"
+				className="flex flex-1 flex-col"
 				data-ui="StudioMaterials"
 			>
+				<div
+					ref={preview.hostRef}
+					className="pointer-events-none invisible fixed left-0 top-0 size-66"
+					data-ui="StudioMaterialRenderer"
+				/>
 				{materials.length === 0 ? (
 					<Status
-						icon={project.config.materials.length === 0 ? Layers3 : SearchX}
+						icon={emptyStatus.icon}
 						size="large"
 						variant="flat"
-						title={
-							project.config.materials.length === 0
-								? "No materials yet"
-								: "No matching materials"
-						}
-						description={
-							project.config.materials.length === 0
-								? "Create a material, then assign it to an Item."
-								: "Try a different search."
-						}
+						title={emptyStatus.title}
+						description={emptyStatus.description}
 					/>
 				) : (
-					<ul
-						className="ak-list grid gap-2"
-						data-ui="MaterialList"
-					>
-						{materials.map((material) => (
-							<li key={material.uid}>
-								<ButtonLink
-									data-action={`open material ${material.uid}`}
-									from={studioEntry}
-									to="./materials/$materialUid/detail"
-									params={{
-										projectId: project.projectId,
-										materialUid: material.uid,
-									}}
-									className="ak-list-row ak-list-row-interactive flex w-full justify-start gap-4 p-4 text-left"
-								>
-									<StudioResourceThumbnail
-										resourceUid={material.artworkUid}
-										size="sm"
-									/>
-									<span className="grid min-w-0 flex-1 gap-1">
-										<span className="truncate font-semibold">
-											{material.title}
-										</span>
-										<span className="flex items-center gap-1.5 text-sm font-normal text-muted">
-											<span>
-												{material.normal === undefined
-													? "Flat"
-													: "Normal mapped"}
-											</span>
-											<span>·</span>
-											<span>
-												{
-													[
-														...project.config.itemById.values(),
-													].filter((item) =>
-														item.artwork.default.includes(material.uid),
-													).length
-												}{" "}
-												Items
-											</span>
-										</span>
-									</span>
-									<ArrowRight className="size-4 text-muted" />
-								</ButtonLink>
-							</li>
-						))}
-					</ul>
+					<MaterialGrid
+						materials={materials}
+						rendererState={preview.state}
+						itemCounts={itemCounts}
+					/>
 				)}
 			</div>
 		</StudioSectionPage>
