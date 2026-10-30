@@ -48,7 +48,7 @@ const BoardGameplayControls = ({ game, project }: BoardGameplayControlsProps) =>
 				<RotateCcw className="size-4" />
 			</LinkButton>
 			<div
-				className="mr-2 w-64 shrink-0"
+				className="mr-2 w-128 shrink-0"
 				data-ui="StudioBoardTemplate"
 			>
 				<TemplateSelector
