@@ -366,10 +366,6 @@ export const RuleFields = ({
 					})
 				}
 			/>
-			<RulePredicateFields
-				value={value}
-				onChangeFn={onChangeFn}
-			/>
 			<div className="grid grid-cols-2 gap-4 border-t border-line pt-4">
 				<StudioTextControl
 					label="Hint for true"
@@ -388,6 +384,10 @@ export const RuleFields = ({
 					onChangeFn={(text) => setHintFn("hintFalse", text)}
 				/>
 			</div>
+			<RulePredicateFields
+				value={value}
+				onChangeFn={onChangeFn}
+			/>
 		</div>
 	);
 };
