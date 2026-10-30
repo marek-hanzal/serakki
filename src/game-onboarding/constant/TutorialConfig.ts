@@ -510,6 +510,9 @@ const config = {
 		},
 	],
 	cursors: {},
+	ruleSets: [],
+	conditions: [],
+	influences: [],
 	items,
 	spaces: [
 		{

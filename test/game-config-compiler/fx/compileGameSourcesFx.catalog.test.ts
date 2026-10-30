@@ -4,6 +4,11 @@ import { describe, expect, it } from "vitest";
 import { compileGameSourcesFx } from "~/game-config-compiler/fx/compileGameSourcesFx";
 import { assertGameConfigValidFx } from "~/game-config-compiler/fx/assertGameConfigValidFx";
 import { GameValidationError } from "~/game-config-diagnostic/error/GameValidationError";
+import { GameSourceFileSchema } from "~/game-config-source/schema/GameSourceFileSchema";
+import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
+import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
+import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
+import { encodeGameConfigJsonFn } from "~/game-config/fn/encodeGameConfigJsonFn";
 import {
 	createRootSource,
 	createProducerItem,
@@ -12,6 +17,83 @@ import {
 } from "~test/game-config-validation/support/gameValidationTestSource";
 
 describe("compiled Item catalog admission", () => {
+	it("retains independently sourced named catalogs through compilation and portable serialization", async () => {
+		const raw = {
+			path: "/game/catalogs.json",
+			value: {
+				ruleSets: [
+					{
+						uid: "missing-water",
+						title: "Missing water",
+						rules: [
+							{
+								type: "exists",
+								query: {
+									selector: {
+										type: "item",
+										itemUid: "water",
+									},
+									distance: "any",
+								},
+								not: true,
+								hintTrue: "Bring water.",
+								hintFalse: "Water is ready.",
+							},
+						],
+					},
+				],
+				conditions: [
+					{
+						uid: "water-ready",
+						title: "Water ready",
+						ruleSets: [
+							{
+								ruleSetUid: "missing-water",
+								not: true,
+							},
+						],
+					},
+				],
+				influences: [
+					{
+						uid: "water-assistance",
+						title: "Water assistance",
+						conditionUid: "water-ready",
+						modifier: {
+							type: "duration-adjustment",
+							adjustMs: -500,
+						},
+					},
+				],
+			},
+		};
+		const source = GameSourceFileSchema.parse(JSON.parse(JSON.stringify(raw)));
+		const compilation = await Effect.runPromise(
+			compileGameSourcesFx([
+				createRootSource({
+					items: {
+						water: createSimpleItem("water"),
+					},
+				}),
+				source,
+			]),
+		);
+		const config = await Effect.runPromise(assertGameConfigValidFx(compilation));
+		expect(config.ruleSets).toEqual(raw.value.ruleSets);
+		expect(config.conditions).toEqual(raw.value.conditions);
+		expect(config.influences).toEqual(raw.value.influences);
+		expect(compilation.provenance).toMatchObject({
+			ruleSets: raw.path,
+			conditions: raw.path,
+			influences: raw.path,
+		});
+		const prepared = prepareGameConfigFn(config);
+		expect(serializeGameConfigFn(prepared)).toEqual(config);
+		expect(GameConfigSchema.parse(JSON.parse(encodeGameConfigJsonFn(prepared)))).toEqual(
+			config,
+		);
+	});
+
 	it("rejects inherited Object members as missing output definitions", async () => {
 		const producer = createProducerItem({
 			id: "producer",

@@ -84,6 +84,12 @@ Compiler assembly keeps Item and provider membership in local maps, then publish
 - The compiler rejects blocking diagnostics and cannot publish a usable invalid result.
 - Gameplay meaning belongs to [`GAME.MD`](../../GAME.MD), not to source or validation convenience.
 
+## Reusable logic authoring
+
+[`RuleSchema`](../rule/schema/RuleSchema.ts) owns anonymous facts and pre-negation hints; [`RuleSetSchema`](../ruleset/schema/RuleSetSchema.ts) owns named AND groups; [`ConditionSchema`](../condition/schema/ConditionSchema.ts) owns named OR alternatives with occurrence-local NOT; [`InfluenceSchema`](../influence/schema/InfluenceSchema.ts) owns condition-gated duration configuration. Their domain `ui/` modules use the shared Studio catalogue draft lifecycle. [`CONFIG.md`](../../CONFIG.md#reusable-logic) owns the exact semantics and current authoring-only boundary.
+
+GameConfig, source providers/provenance and compiler assembly preserve these arrays without expanding them into Item or Line schemas. [`validateConfigReferencesFn`](../game-config-validation/fn/validateConfigReferencesFn.ts) is the shared reference walker; [`assertConditionReferencesFx`](../project-authoring/fx/assertConditionReferencesFx.ts) applies its catalogue diagnostics at core repository writes and deletion candidate admission. Graph records authored relationships. Existing runtime inline rules, translation targets and scheduling remain independent until consumer integration.
+
 ## Space definition and instance boundary
 
 `config.spaces` is the one required catalogue. Definitions have no ownership mode. Their `mask` lists excluded coordinates (`[]` is a full rectangle); canonical validation rejects duplicate/outside exclusions, a fully disabled Board and initial Items on excluded cells. `start.currentSpaceUid` selects the initial global instance; `start.initialSpaceUids` explicitly determines eager global initialization. Both global and Item-owned destinations select the same stable definition UID. Semantic validation and deletion guards follow navigation, transport, explicit Item placement, resets and startup references with exact provenance. Project `meta.board` supplies defaults for new definitions only; it is never runtime geometry for an undefined room.

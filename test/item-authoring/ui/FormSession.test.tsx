@@ -276,6 +276,9 @@ beforeEach(() => {
 	vi.clearAllMocks();
 	state.canonical = {
 		config: prepareGameConfigFn({
+			ruleSets: [],
+			conditions: [],
+			influences: [],
 			materials: [
 				{
 					uid: "material:water",

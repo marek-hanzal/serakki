@@ -1,0 +1,37 @@
+import { z } from "zod";
+
+import { IdSchema } from "~/game-value/schema/IdSchema";
+import { TitleSchema } from "~/game-value/schema/TitleSchema";
+
+/** One named disjunction of RuleSet references; Conditions never reference each other. */
+export const ConditionSchema = z
+	.object({
+		uid: IdSchema,
+		title: TitleSchema,
+		ruleSets: z
+			.array(
+				z
+					.object({
+						ruleSetUid: IdSchema,
+						not: z
+							.boolean()
+							.default(false)
+							.describe("Whether to negate this RuleSet's result."),
+					})
+					.strict(),
+			)
+			.min(1)
+			.describe("RuleSet results combined with OR after each reference's optional negation."),
+	})
+	.strict()
+	.meta({
+		id: "ConditionSchema",
+		description:
+			"A reusable named Condition that is true when any referenced RuleSet result is true.",
+	});
+
+export type ConditionSchema = typeof ConditionSchema;
+
+export namespace ConditionSchema {
+	export type Type = z.infer<ConditionSchema>;
+}

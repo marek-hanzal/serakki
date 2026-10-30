@@ -38,6 +38,9 @@ export const GameSourceSchema = z
 		cursors: GameConfigSchema.shape.cursors.optional(),
 		materials: GameConfigSchema.shape.materials.optional(),
 		atmospheres: GameConfigSchema.shape.atmospheres.optional(),
+		ruleSets: GameConfigSchema.shape.ruleSets.removeDefault().optional(),
+		conditions: GameConfigSchema.shape.conditions.removeDefault().optional(),
+		influences: GameConfigSchema.shape.influences.removeDefault().optional(),
 		/**
 		 * Optional global Music pool and named playlists contributed by this source fragment.
 		 */

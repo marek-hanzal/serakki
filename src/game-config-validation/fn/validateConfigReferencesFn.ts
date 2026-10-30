@@ -310,6 +310,73 @@ const validateOutcomeReferencesFn = ({
 	return diagnostics;
 };
 
+const validateConditionCatalogReferencesFn = ({
+	config,
+	provenance,
+}: {
+	config: GameConfig;
+	provenance: GameSourceProvenance;
+}): GameDiagnosticsSchema.Type => {
+	const diagnostics: GameDiagnosticsSchema.Type = [];
+	for (const [setIndex, ruleSet] of config.ruleSets.entries()) {
+		for (const [ruleIndex, rule] of ruleSet.rules.entries()) {
+			if (rule.type === "constant" || rule.type === "in-stack") continue;
+			diagnostics.push(
+				...validateWhenReferenceFn({
+					config,
+					when: rule,
+					path: [
+						"ruleSets",
+						setIndex,
+						"rules",
+						ruleIndex,
+					],
+					source: provenance.ruleSets,
+				}),
+			);
+		}
+	}
+	const ruleSetUids = new Set(config.ruleSets.map(({ uid }) => uid));
+	for (const [conditionIndex, condition] of config.conditions.entries()) {
+		for (const [referenceIndex, reference] of condition.ruleSets.entries()) {
+			if (ruleSetUids.has(reference.ruleSetUid)) continue;
+			diagnostics.push({
+				code: DiagnosticCodeEnumSchema.enum.ConfigMissingReference,
+				severity: DiagnosticSeverityEnumSchema.enum.Error,
+				path: [
+					"conditions",
+					conditionIndex,
+					"ruleSets",
+					referenceIndex,
+					"ruleSetUid",
+				],
+				source: provenance.conditions,
+				message: `Condition ${condition.title} references missing RuleSet ${reference.ruleSetUid}.`,
+				reference: DiagnosticRecordEntityEnumSchema.enum.RuleSet,
+				referenceId: reference.ruleSetUid,
+			});
+		}
+	}
+	const conditionUids = new Set(config.conditions.map(({ uid }) => uid));
+	for (const [influenceIndex, influence] of config.influences.entries()) {
+		if (conditionUids.has(influence.conditionUid)) continue;
+		diagnostics.push({
+			code: DiagnosticCodeEnumSchema.enum.ConfigMissingReference,
+			severity: DiagnosticSeverityEnumSchema.enum.Error,
+			path: [
+				"influences",
+				influenceIndex,
+				"conditionUid",
+			],
+			source: provenance.influences,
+			message: `Influence ${influence.title} references missing Condition ${influence.conditionUid}.`,
+			reference: DiagnosticRecordEntityEnumSchema.enum.Condition,
+			referenceId: influence.conditionUid,
+		});
+	}
+	return diagnostics;
+};
+
 export namespace validateConfigReferencesFn {
 	export interface Props {
 		config: GameConfig;
@@ -317,7 +384,7 @@ export namespace validateConfigReferencesFn {
 	}
 }
 
-/** Validates explicit canonical item references across a completed config. */
+/** Validates explicit canonical references across a completed config. */
 export const validateConfigReferencesFn = ({
 	config,
 	provenance,
@@ -558,5 +625,11 @@ export const validateConfigReferencesFn = ({
 		}
 	}
 
-	return diagnostics;
+	return [
+		...diagnostics,
+		...validateConditionCatalogReferencesFn({
+			config,
+			provenance,
+		}),
+	];
 };

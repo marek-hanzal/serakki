@@ -93,6 +93,9 @@ const entryFn = (tutorialSeen: boolean, introduction = "An authored letter."): G
 	tutorialSeen,
 	resolveResourceFn: () => undefined,
 	config: prepareGameConfigFn({
+		ruleSets: [],
+		conditions: [],
+		influences: [],
 		meta: {
 			id: "entry",
 			title: "Entry",

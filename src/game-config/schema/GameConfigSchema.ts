@@ -13,6 +13,9 @@ import { MusicSchema } from "~/game-config/schema/MusicSchema";
 import { SfxSchema } from "~/game-config/schema/SfxSchema";
 import { CursorSlotEnumSchema } from "~/game-config/schema/CursorSlotEnumSchema";
 import { CursorSchema } from "~/game-config/schema/CursorSchema";
+import { RuleSetSchema } from "~/ruleset/schema/RuleSetSchema";
+import { ConditionSchema } from "~/condition/schema/ConditionSchema";
+import { InfluenceSchema } from "~/influence/schema/InfluenceSchema";
 
 /**
  * The root schema for a game's configuration.
@@ -63,6 +66,49 @@ export const GameConfigSchema = z
 			.meta({
 				"x-serakki-canonical-validation": [
 					"unique-atmosphere-uids",
+				],
+			}),
+		ruleSets: z
+			.array(RuleSetSchema)
+			.refine(
+				(ruleSets) => new Set(ruleSets.map(({ uid }) => uid)).size === ruleSets.length,
+				"RuleSet UIDs must be unique.",
+			)
+			.default([])
+			.describe("Reusable named conjunctions of anonymous Rules.")
+			.meta({
+				"x-serakki-canonical-validation": [
+					"unique-ruleset-uids",
+				],
+			}),
+		conditions: z
+			.array(ConditionSchema)
+			.refine(
+				(conditions) =>
+					new Set(conditions.map(({ uid }) => uid)).size === conditions.length,
+				"Condition UIDs must be unique.",
+			)
+			.default([])
+			.describe("Reusable named disjunctions of RuleSet references.")
+			.meta({
+				"x-serakki-canonical-validation": [
+					"unique-condition-uids",
+				],
+			}),
+		influences: z
+			.array(InfluenceSchema)
+			.refine(
+				(influences) =>
+					new Set(influences.map(({ uid }) => uid)).size === influences.length,
+				"Influence UIDs must be unique.",
+			)
+			.default([])
+			.describe(
+				"Reusable Condition-gated duration modifiers, independently authored from gameplay bindings.",
+			)
+			.meta({
+				"x-serakki-canonical-validation": [
+					"unique-influence-uids",
 				],
 			}),
 		/**

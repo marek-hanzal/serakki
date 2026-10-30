@@ -1,6 +1,6 @@
 {
 	"serakki": "0.6.1-dev.1",
-	"revision": 1793392532087,
+	"revision": 1793402226156,
 	"version": {
 		"major": 1,
 		"minor": 0
@@ -718,6 +718,92 @@
 						"angle": 18,
 						"irregularity": 0
 					}
+				}
+			}
+		],
+		"ruleSets": [
+			{
+				"uid": "a93743c4-68fe-4ae6-826e-666193190af8",
+				"title": "Always",
+				"rules": [
+					{
+						"type": "constant",
+						"value": true,
+						"not": false
+					}
+				]
+			},
+			{
+				"uid": "46261935-aae0-4ea9-aa8c-ed629dda3867",
+				"title": "Never",
+				"rules": [
+					{
+						"type": "constant",
+						"value": false,
+						"not": false
+					}
+				]
+			},
+			{
+				"uid": "7c37f9a6-dac9-4ae6-906b-0b76207362b7",
+				"title": "Warmth",
+				"rules": [
+					{
+						"type": "exists",
+						"query": {
+							"selector": {
+								"type": "item",
+								"itemUid": "burning-campfire"
+							},
+							"distance": "near-close"
+						},
+						"not": false,
+						"hintTrue": "The campfire keeps the work warm.",
+						"hintFalse": "Bring a burning campfire closer."
+					}
+				]
+			}
+		],
+		"conditions": [
+			{
+				"uid": "25087924-443a-4c8d-9144-d67404a945e6",
+				"title": "Always",
+				"ruleSets": [
+					{
+						"ruleSetUid": "a93743c4-68fe-4ae6-826e-666193190af8",
+						"not": false
+					}
+				]
+			},
+			{
+				"uid": "b148c425-247b-4b24-9ea6-ae16a817efcd",
+				"title": "Never",
+				"ruleSets": [
+					{
+						"ruleSetUid": "46261935-aae0-4ea9-aa8c-ed629dda3867",
+						"not": false
+					}
+				]
+			},
+			{
+				"uid": "b0fea286-9a47-47fc-b705-c2a929e1ddbf",
+				"title": "Warmth",
+				"ruleSets": [
+					{
+						"ruleSetUid": "7c37f9a6-dac9-4ae6-906b-0b76207362b7",
+						"not": false
+					}
+				]
+			}
+		],
+		"influences": [
+			{
+				"uid": "5f43cd90-324c-43f4-bee0-7bf80ee6fb34",
+				"title": "Warmth",
+				"conditionUid": "b0fea286-9a47-47fc-b705-c2a929e1ddbf",
+				"modifier": {
+					"type": "duration-multiplier",
+					"multiplier": 0.8
 				}
 			}
 		],

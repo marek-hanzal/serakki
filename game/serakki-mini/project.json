@@ -1,6 +1,6 @@
 {
 	"serakki": "0.6.1-dev.1",
-	"revision": 1793394195235,
+	"revision": 1793402226141,
 	"version": {
 		"major": 1,
 		"minor": 0
@@ -5202,6 +5202,92 @@
 							"intensity": 0.08
 						}
 					}
+				}
+			}
+		],
+		"ruleSets": [
+			{
+				"uid": "a93743c4-68fe-4ae6-826e-666193190af8",
+				"title": "Always",
+				"rules": [
+					{
+						"type": "constant",
+						"value": true,
+						"not": false
+					}
+				]
+			},
+			{
+				"uid": "46261935-aae0-4ea9-aa8c-ed629dda3867",
+				"title": "Never",
+				"rules": [
+					{
+						"type": "constant",
+						"value": false,
+						"not": false
+					}
+				]
+			},
+			{
+				"uid": "2cd86d0c-7578-462b-8da7-52f59276f72e",
+				"title": "Lamplight",
+				"rules": [
+					{
+						"type": "exists",
+						"query": {
+							"selector": {
+								"type": "item",
+								"itemUid": "j2s3ybtzeu7i52ol04odok5r"
+							},
+							"distance": "near-close"
+						},
+						"not": false,
+						"hintTrue": "The reading lamp lights the work.",
+						"hintFalse": "Bring a lit reading lamp closer."
+					}
+				]
+			}
+		],
+		"conditions": [
+			{
+				"uid": "25087924-443a-4c8d-9144-d67404a945e6",
+				"title": "Always",
+				"ruleSets": [
+					{
+						"ruleSetUid": "a93743c4-68fe-4ae6-826e-666193190af8",
+						"not": false
+					}
+				]
+			},
+			{
+				"uid": "b148c425-247b-4b24-9ea6-ae16a817efcd",
+				"title": "Never",
+				"ruleSets": [
+					{
+						"ruleSetUid": "46261935-aae0-4ea9-aa8c-ed629dda3867",
+						"not": false
+					}
+				]
+			},
+			{
+				"uid": "bc236bd8-6dd3-4ae5-9773-ccea250717b0",
+				"title": "Lamplight",
+				"ruleSets": [
+					{
+						"ruleSetUid": "2cd86d0c-7578-462b-8da7-52f59276f72e",
+						"not": false
+					}
+				]
+			}
+		],
+		"influences": [
+			{
+				"uid": "68c9b221-9ab4-4cc5-8ac2-8377edfff71d",
+				"title": "Lamplight",
+				"conditionUid": "bc236bd8-6dd3-4ae5-9773-ccea250717b0",
+				"modifier": {
+					"type": "duration-multiplier",
+					"multiplier": 0.8
 				}
 			}
 		],

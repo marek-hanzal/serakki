@@ -1,0 +1,24 @@
+import { z } from "zod";
+
+import { IdSchema } from "~/game-value/schema/IdSchema";
+import { TitleSchema } from "~/game-value/schema/TitleSchema";
+import { RuleSchema } from "~/rule/schema/RuleSchema";
+
+/** One named conjunction of anonymous Rules. */
+export const RuleSetSchema = z
+	.object({
+		uid: IdSchema,
+		title: TitleSchema,
+		rules: z.array(RuleSchema).min(1).describe("Rules combined with AND in authored order."),
+	})
+	.strict()
+	.meta({
+		id: "RuleSetSchema",
+		description: "A reusable named RuleSet that is true when all of its Rules are true.",
+	});
+
+export type RuleSetSchema = typeof RuleSetSchema;
+
+export namespace RuleSetSchema {
+	export type Type = z.infer<RuleSetSchema>;
+}
