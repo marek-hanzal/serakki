@@ -9,10 +9,6 @@ export const PointLightPresets = [
 			saturation: 1,
 			intensity: 5,
 			radius: 8,
-			selfTint: {
-				color: "#FFD29A",
-				strength: 2,
-			},
 			itemTint: {
 				color: "#FFB867",
 				strength: 1,
@@ -26,10 +22,6 @@ export const PointLightPresets = [
 			saturation: 1,
 			intensity: 2.4,
 			radius: 6,
-			selfTint: {
-				color: "#FFE0B8",
-				strength: 1.6,
-			},
 			itemTint: {
 				color: "#FFC184",
 				strength: 1,
@@ -43,10 +35,6 @@ export const PointLightPresets = [
 			saturation: 1,
 			intensity: 0.18,
 			radius: 2.5,
-			selfTint: {
-				color: "#FFE9BE",
-				strength: 2.2,
-			},
 			itemTint: {
 				color: "#FFE1AF",
 				strength: 1,
@@ -60,10 +48,6 @@ export const PointLightPresets = [
 			saturation: 1,
 			intensity: 4,
 			radius: 7,
-			selfTint: {
-				color: "#FFF0D4",
-				strength: 1.5,
-			},
 			itemTint: {
 				color: "#FFD5A3",
 				strength: 1,

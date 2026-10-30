@@ -38,10 +38,6 @@ export const LightingDetail = ({ item }: { readonly item: ItemSchema.Type }) => 
 						value={`${item.lighting.source.radius} cells`}
 					/>
 					<DetailFact
-						label="Source artwork tint / boost"
-						value={`${item.lighting.source.selfTint.color} · ${item.lighting.source.selfTint.strength}`}
-					/>
-					<DetailFact
 						label="Nearby Item tint / boost"
 						value={`${item.lighting.source.itemTint.color} · ${item.lighting.source.itemTint.strength}`}
 					/>

@@ -1,4 +1,5 @@
 import { Effect, Exit, Scope } from "effect";
+import type { MaterialSchema } from "~/artwork-material/schema/MaterialSchema";
 import { Matrix, Texture, type Container } from "pixi.js";
 import type { IdSchema } from "~/game-value/schema/IdSchema";
 import type { GameTimeSchema } from "~/game-time/schema/GameTimeSchema";
@@ -17,6 +18,18 @@ import { readLightRadianceFn } from "~/lighting/fn/readLightRadianceFn";
 import { updateActorOcclusionFx } from "~/tile-rendering/fx/updateActorOcclusionFx";
 import type { ArtworkSurfaceLighting } from "~/tile-rendering/type/ArtworkSurfaceLighting";
 import type { createArtworkLightSourcesFx } from "~/tile-rendering/fx/createArtworkLightSourcesFx";
+
+const usesMaterialSurfaceFn = (
+	material: MaterialSchema.Type | undefined,
+	settings: ArtworkSurfaceLighting | undefined,
+) =>
+	material !== undefined &&
+	settings?.enabled === true &&
+	(settings.view !== "lit" ||
+		material.normal !== undefined ||
+		material.roughness !== undefined ||
+		material.metallic !== undefined ||
+		material.specular !== undefined);
 
 /** Owns bounded clock interpolation and the physical faces contributing to this Board's light field. */
 export const createBoardLightingFx = Effect.fn("createBoardLightingFx")(function* ({
@@ -217,10 +230,7 @@ export const createBoardLightingFx = Effect.fn("createBoardLightingFx")(function
 						});
 					// Switch cast membership once per assistance transition; fading caster alpha
 					// would invalidate every source's cached light field on every animation frame.
-					if (
-						actor.lifecycleLayer.alpha < 1 ||
-						visual.item.lighting?.shadow === false
-					)
+					if (actor.lifecycleLayer.alpha < 1 || visual.item.lighting?.shadow === false)
 						continue;
 					for (const [sprite, mask] of [
 						[
@@ -272,7 +282,15 @@ export const createBoardLightingFx = Effect.fn("createBoardLightingFx")(function
 			if (sampledAspect !== layout.width / layout.height) runSyncFn(refreshFx);
 			const surfaceSettings = surfaceLighting?.readSettingsFn();
 			const artworkSources =
-				surfaceSettings?.enabled && surfaceLighting !== undefined
+				surfaceLighting !== undefined &&
+				faces.some(
+					({ visual }) =>
+						usesMaterialSurfaceFn(visual.item.material.definition, surfaceSettings) ||
+						usesMaterialSurfaceFn(
+							visual.item.compositeMaterial?.definition,
+							surfaceSettings,
+						),
+				)
 					? runSyncFn(surfaceLighting.sources.updateFx(sources))
 					: undefined;
 			for (const { visual, x, y, ownerId } of faces) {
@@ -286,9 +304,36 @@ export const createBoardLightingFx = Effect.fn("createBoardLightingFx")(function
 					blue: 0,
 				};
 				let saturation = illumination.saturation;
-				// The surface shader owns per-pixel incidence; only the explicit flat baseline
-				// needs a second CPU receiver sample and artwork-tint accumulation.
-				if (artworkSources === undefined) {
+				const layers = [
+					{
+						sprite: visual.primary,
+						normal: visual.primaryNormal,
+						packed: visual.primarySurface,
+						emissive: visual.primaryEmissive,
+						bloom: visual.primaryBloom,
+						owner: visual.primaryLighting,
+						definition: visual.item.material.definition,
+					},
+					{
+						sprite: visual.composite,
+						normal: visual.compositeNormal,
+						packed: visual.compositeSurface,
+						emissive: visual.compositeEmissive,
+						bloom: visual.compositeBloom,
+						owner: visual.compositeLighting,
+						definition: visual.item.compositeMaterial?.definition,
+					},
+				];
+				// Flat and advanced layers can share one Item. Sample ordinary illumination once
+				// whenever either layer needs it; the surface shader owns its own per-pixel light.
+				const needsFlatLighting =
+					artworkSources === undefined ||
+					layers.some(
+						({ definition }) =>
+							definition !== undefined &&
+							!usesMaterialSurfaceFn(definition, surfaceSettings),
+					);
+				if (needsFlatLighting) {
 					const lighting = readPointLightingFn({
 						x,
 						y,
@@ -309,53 +354,35 @@ export const createBoardLightingFx = Effect.fn("createBoardLightingFx")(function
 						local.blue += light.blue;
 					}
 				}
-				const self = visual.item.lighting?.source;
-				const emission = {
-					red: 0,
-					green: 0,
-					blue: 0,
-				};
-				if (self !== undefined) {
-					const color = Number.parseInt(self.selfTint.color.slice(1), 16);
-					const light = readLightRadianceFn({
-						color,
-						intensity: self.selfTint.strength * self.intensity,
-					});
-					local.red += light.red;
-					local.green += light.green;
-					local.blue += light.blue;
-					emission.red = light.red;
-					emission.green = light.green;
-					emission.blue = light.blue;
-				}
 				const input = {
 					local,
 					ambient: illumination.items,
 					saturation,
 					maxBrightness: illumination.maxBrightness,
 				};
-				for (const [sprite, normal, packed, owner, definition] of [
-					[
-						visual.primary,
-						visual.primaryNormal,
-						visual.primarySurface,
-						visual.primaryLighting,
-						visual.item.material.definition,
-					],
-					[
-						visual.composite,
-						visual.compositeNormal,
-						visual.compositeSurface,
-						visual.compositeLighting,
-						visual.item.compositeMaterial?.definition,
-					],
-				] as const) {
+				for (const {
+					sprite,
+					normal,
+					packed,
+					emissive,
+					bloom,
+					owner,
+					definition,
+				} of layers) {
+					if (definition === undefined) continue;
 					if (
-						definition === undefined ||
 						artworkSources === undefined ||
-						surfaceSettings === undefined
+						surfaceSettings === undefined ||
+						!usesMaterialSurfaceFn(definition, surfaceSettings)
 					) {
-						runSyncFn(owner.updateFx(input));
+						runSyncFn(
+							owner.updateFx({
+								...input,
+								material: definition,
+								emissive,
+								bloom,
+							}),
+						);
 						continue;
 					}
 					sprite.getGlobalTransform(materialPose, false).prepend(inverseCamera);
@@ -377,13 +404,16 @@ export const createBoardLightingFx = Effect.fn("createBoardLightingFx")(function
 					runSyncFn(
 						owner.updateFx({
 							...input,
+							material: definition,
+							emissive,
+							bloom,
 							surface: {
 								normal: normal ?? Texture.EMPTY,
 								surface: packed ?? Texture.WHITE,
 								lights: artworkSources,
 								settings: surfaceSettings,
 								material: definition,
-								emission,
+								emissive,
 								ambientSaturation: illumination.saturation,
 								owner: artworkSources.owners.get(ownerId) ?? -1,
 								origin: [

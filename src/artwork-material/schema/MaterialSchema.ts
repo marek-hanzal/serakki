@@ -32,17 +32,70 @@ export const MaterialSchema = z
 			.strict()
 			.optional()
 			.describe("Tangent-space normal Artwork: +X right, +Y up, +Z toward the viewer."),
-		roughness: scalarMap.describe("Surface roughness: 0 smooth, 1 rough."),
-		metallic: scalarMap.describe("Metal coverage: 0 dielectric, 1 metal."),
-		specular: scalarMap.describe(
-			"Dielectric reflection weight: 0 off, 1 standard. Metals use base color.",
-		),
+		roughness: scalarMap
+			.optional()
+			.describe(
+				"Surface roughness: 0 smooth, 1 rough. Omission disables this channel (fully rough).",
+			),
+		metallic: scalarMap
+			.optional()
+			.describe("Metal coverage: 0 dielectric, 1 metal. Omission disables metal response."),
+		specular: scalarMap
+			.optional()
+			.describe(
+				"Dielectric reflection weight: 0 off, 1 standard. Omission disables dielectric reflection. Metals use base color.",
+			),
+		emissive: z
+			.object({
+				artworkUid: IdSchema.optional().describe(
+					"Optional sRGB emission Artwork; RGB sets emitted color and alpha masks its intensity. Its canvas aligns with base Artwork.",
+				),
+				color: z
+					.string()
+					.regex(
+						/^#[\da-fA-F]{6}$/u,
+						"Use a six-digit hexadecimal color such as #FFD080.",
+					)
+					.describe(
+						"Emission tint. Without a map, this color covers the base Artwork silhouette.",
+					),
+				intensity: z
+					.number()
+					.min(0)
+					.max(64)
+					.describe(
+						"Visual emission strength, including in complete darkness. Does not emit Engine light.",
+					),
+				bloom: z
+					.object({
+						intensity: z
+							.number()
+							.min(0)
+							.max(4)
+							.describe(
+								"Halo strength derived from this Material's emission; 0 disables bloom.",
+							),
+						radius: z
+							.number()
+							.min(0)
+							.max(1)
+							.describe(
+								"Bloom spread in full original Artwork widths, independent of image trimming.",
+							),
+					})
+					.strict(),
+			})
+			.strict()
+			.optional()
+			.describe(
+				"Self-lit surface and derived bloom. Independent of Item Lighting and reflected surface response.",
+			),
 	})
 	.strict()
 	.meta({
 		id: "MaterialSchema",
 		description:
-			"A reusable Artwork material with normal, roughness, metallic and specular maps.",
+			"A reusable Artwork material with normal, roughness, metallic, specular and emissive maps, and material-owned bloom.",
 	});
 
 export type MaterialSchema = typeof MaterialSchema;

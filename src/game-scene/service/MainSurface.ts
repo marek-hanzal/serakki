@@ -5,12 +5,10 @@ import type { MainInteractionSurface } from "~/tile-interaction/type/MainInterac
 import type { PixiScenePalette } from "~/tile-rendering/type/PixiScenePalette";
 import type { BoardLocationSchema } from "~/item-location/schema/BoardLocationSchema";
 import type { ActorPose } from "~/game-scene/type/ActorPose";
-import type { ArtworkEffectLayers } from "~/tile-rendering/type/ArtworkEffectLayers";
 import type { Container, RenderLayer } from "pixi.js";
 import type { SurfaceLayout } from "~/game-scene/type/SurfaceLayout";
 
 export interface MainSurface extends MainInteractionSurface {
-	readonly effectLayers: ArtworkEffectLayers;
 	readonly lightingContainer: Container;
 	readonly occlusionLayer: RenderLayer;
 	readonly readLayoutFn: () => SurfaceLayout;

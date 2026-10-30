@@ -14,7 +14,8 @@ const isSameMaterialFn = (
 		left.normal === right.normal &&
 		left.roughness === right.roughness &&
 		left.metallic === right.metallic &&
-		left.specular === right.specular
+		left.specular === right.specular &&
+		left.emissive === right.emissive
 	);
 };
 
@@ -29,11 +30,4 @@ export const isSameTileActorArtworkFn = (left: TileActorVisual, right: TileActor
 	left.lighting?.source?.color === right.lighting?.source?.color &&
 	left.lighting?.source?.intensity === right.lighting?.source?.intensity &&
 	left.lighting?.source?.radius === right.lighting?.source?.radius &&
-	isSameMaterialFn(left.compositeMaterial, right.compositeMaterial) &&
-	left.effect?.sourceUrl === right.effect?.sourceUrl &&
-	left.effect?.color === right.effect?.color &&
-	left.effect?.scale === right.effect?.scale &&
-	left.effect?.offsetX === right.effect?.offsetX &&
-	left.effect?.offsetY === right.effect?.offsetY &&
-	left.effect?.intensity === right.effect?.intensity &&
-	left.effect?.blend === right.effect?.blend;
+	isSameMaterialFn(left.compositeMaterial, right.compositeMaterial);

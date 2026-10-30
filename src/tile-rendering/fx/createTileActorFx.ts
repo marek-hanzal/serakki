@@ -8,7 +8,6 @@ import { createActorVisualFx } from "~/tile-rendering/fx/createActorVisualFx";
 import { readActorCursorFn } from "~/tile-rendering/fn/readActorCursorFn";
 import type { DemandFrameLoop } from "~/tile-rendering/service/DemandFrameLoop";
 import type { TextureStore } from "~/tile-rendering/type/TextureStore";
-import type { ArtworkEffectLayers } from "~/tile-rendering/type/ArtworkEffectLayers";
 
 export namespace createTileActorFx {
 	export interface Props {
@@ -16,7 +15,6 @@ export namespace createTileActorFx {
 		readonly item: TileActorItem;
 		readonly palette: PixiScenePalette;
 		readonly textures: TextureStore;
-		readonly effectLayers?: ArtworkEffectLayers;
 		readonly foregroundLayer?: RenderLayer;
 		readonly occlusionLayer?: RenderLayer;
 	}
@@ -31,7 +29,6 @@ export const createTileActorFx = Effect.fn("createTileActorFx")(
 		item,
 		palette,
 		textures,
-		effectLayers,
 		foregroundLayer,
 		occlusionLayer,
 	}: createTileActorFx.Props) =>
@@ -69,7 +66,6 @@ export const createTileActorFx = Effect.fn("createTileActorFx")(
 				palette,
 				size: 0,
 				textures,
-				effectLayers,
 				foregroundLayer,
 				occlusionLayer,
 			});
@@ -90,7 +86,6 @@ export const createTileActorFx = Effect.fn("createTileActorFx")(
 				visualLayer,
 				progressBar,
 				visuals,
-				effectLayers,
 				foregroundLayer,
 				occlusionLayer,
 				currentVisual,

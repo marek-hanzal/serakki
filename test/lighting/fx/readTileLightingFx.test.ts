@@ -130,10 +130,6 @@ const config = GameConfigSchema.parse({
 					intensity: 2.4,
 					saturation: 0,
 					radius: 3,
-					selfTint: {
-						color: "#FF0000",
-						strength: 1,
-					},
 					itemTint: {
 						color: "#FF0000",
 						strength: 1,

@@ -1,160 +1,61 @@
 import { MaterialDetailReference } from "~/material-authoring/ui/MaterialDetailReference";
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import { DetailFact } from "~/item-authoring/ui/DetailFact";
-
 import { ArtworkTilePreview } from "~/item-authoring/ui/ArtworkTilePreview";
-import { StudioArtworkDetailLink } from "~/artwork-authoring/ui/StudioArtworkDetailLink";
 import { readDataUiFn } from "~/ui/fn/readDataUiFn";
-import { useStudioProject } from "~/authoring-session/ui/useStudioProject";
 
-/** Presents artwork layers in authored composition order. */
+/** Presents material layers in authored composition order. */
 export const ArtworkDetail = ({
 	item,
 	layout = "summary",
 }: {
 	readonly item: ItemSchema.Type;
 	readonly layout?: "summary" | "detail";
-}) => {
-	const { resources } = useStudioProject();
-	return (
+}) => (
+	<div
+		className="group/artwork flex min-w-0 flex-wrap items-start gap-5 data-[ui-layout=detail]:flex-col data-[ui-layout=detail]:items-center"
+		{...readDataUiFn({
+			dataUi: "StudioArtworkDetail",
+			state: {
+				layout,
+			},
+		})}
+	>
 		<div
-			className="group/artwork flex min-w-0 flex-wrap items-start gap-5 data-[ui-layout=detail]:flex-col data-[ui-layout=detail]:items-center"
-			{...readDataUiFn({
-				dataUi: "StudioArtworkDetail",
-				state: {
-					layout,
-				},
-			})}
+			className="grid min-w-0 gap-4 group-data-[ui-layout=detail]/artwork:w-full group-data-[ui-layout=detail]/artwork:max-w-[80dvh]"
+			data-ui="StudioSavedArtworkPreviews"
 		>
-			<div
-				className="grid min-w-0 gap-4 data-[ui-effect=true]:grid-cols-2 group-data-[ui-layout=detail]/artwork:w-full group-data-[ui-layout=detail]/artwork:max-w-[80dvh]"
-				{...readDataUiFn({
-					dataUi: "StudioSavedArtworkPreviews",
-					state: {
-						effect: item.artwork.effect !== undefined,
-					},
-				})}
-			>
-				<figure className="grid min-w-0 justify-items-center gap-2">
-					<figcaption className="text-sm font-semibold text-muted">
-						Item render
-					</figcaption>
-					<ArtworkTilePreview
-						className="group-data-[ui-layout=detail]/artwork:aspect-square group-data-[ui-layout=detail]/artwork:size-auto group-data-[ui-layout=detail]/artwork:w-full group-data-[ui-layout=detail]/artwork:rounded-2xl group-data-[ui-layout=detail]/artwork:border-2 group-data-[ui-layout=detail]/artwork:border-accent"
-						materialUids={item.artwork.default}
-						scale={item.artwork.scale}
-						effect={item.artwork.effect}
-					/>
-				</figure>
-				{item.artwork.effect === undefined ? null : (
-					<figure className="grid min-w-0 justify-items-center gap-2">
-						<figcaption className="text-sm font-semibold text-muted">
-							Effect only
-						</figcaption>
-						<ArtworkTilePreview
-							className="group-data-[ui-layout=detail]/artwork:aspect-square group-data-[ui-layout=detail]/artwork:size-auto group-data-[ui-layout=detail]/artwork:w-full group-data-[ui-layout=detail]/artwork:rounded-2xl"
-							materialUids={[]}
-							scale={1}
-							effect={item.artwork.effect}
-						/>
-					</figure>
-				)}
-			</div>
-			<dl
-				className="grid min-w-0 flex-1 grid-cols-[minmax(0,2fr)_minmax(0,1fr)] gap-5 text-left data-[ui-effect=true]:grid-cols-[minmax(0,2fr)_repeat(3,minmax(0,1fr))] group-data-[ui-layout=detail]/artwork:order-first group-data-[ui-layout=detail]/artwork:w-full group-data-[ui-layout=detail]/artwork:max-w-[80dvh]"
-				{...readDataUiFn({
-					dataUi: "StudioArtworkFacts",
-					state: {
-						effect: item.artwork.effect !== undefined,
-					},
-				})}
-			>
-				<div className="grid min-w-0 content-start gap-4">
-					{item.artwork.default.map((materialUid, index) => (
-						<DetailFact
-							key={materialUid}
-							label={index === 0 ? "Base material" : "Overlay material"}
-							value={
-								<MaterialDetailReference
-									className="font-mono text-sm"
-									materialUid={materialUid}
-								/>
-							}
-						/>
-					))}
-					{item.artwork.effect === undefined ? null : (
-						<DetailFact
-							label="Effect artwork"
-							value={
-								<StudioArtworkDetailLink
-									className="font-mono text-sm"
-									resourceUid={item.artwork.effect.artworkUid}
-								>
-									{resources.find(
-										(resource) =>
-											resource.uid === item.artwork.effect?.artworkUid &&
-											resource.type === "artwork",
-									)?.title ?? item.artwork.effect.artworkUid}
-								</StudioArtworkDetailLink>
-							}
-						/>
-					)}
-				</div>
-				{item.artwork.effect === undefined ? null : (
-					<div className="grid min-w-0 content-start gap-4">
-						<DetailFact
-							label="Tint"
-							value={
-								<span className="flex items-center gap-2 font-mono text-sm">
-									<span
-										className="size-4 rounded border border-control-border"
-										style={{
-											backgroundColor: item.artwork.effect.color,
-										}}
-									/>
-									{item.artwork.effect.color}
-								</span>
-							}
-						/>
-						<DetailFact
-							label="Blend"
-							value={
-								item.artwork.effect.blend === "screen"
-									? "Screen (light)"
-									: "Multiply (shadow)"
-							}
-						/>
-						<DetailFact
-							label="Intensity"
-							value={item.artwork.effect.intensity}
-						/>
-					</div>
-				)}
-				<div className="grid min-w-0 content-start gap-4">
-					<DetailFact
-						label="Base tile scale"
-						value={item.artwork.scale}
-					/>
-					{item.artwork.effect === undefined ? null : (
-						<DetailFact
-							label="Effect tile scale"
-							value={item.artwork.effect.scale}
-						/>
-					)}
-				</div>
-				{item.artwork.effect === undefined ? null : (
-					<div className="grid min-w-0 content-start gap-4">
-						<DetailFact
-							label="Offset X (%)"
-							value={`${item.artwork.effect.offsetX} %`}
-						/>
-						<DetailFact
-							label="Offset Y (%)"
-							value={`${item.artwork.effect.offsetY} %`}
-						/>
-					</div>
-				)}
-			</dl>
+			<ArtworkTilePreview
+				className="group-data-[ui-layout=detail]/artwork:aspect-square group-data-[ui-layout=detail]/artwork:size-auto group-data-[ui-layout=detail]/artwork:w-full group-data-[ui-layout=detail]/artwork:rounded-2xl group-data-[ui-layout=detail]/artwork:border-2 group-data-[ui-layout=detail]/artwork:border-accent"
+				materialUids={item.artwork.default}
+				scale={item.artwork.scale}
+				lighting={item.lighting}
+			/>
 		</div>
-	);
-};
+		<dl
+			className="grid min-w-0 flex-1 grid-cols-[minmax(0,2fr)_minmax(0,1fr)] gap-5 text-left group-data-[ui-layout=detail]/artwork:order-first group-data-[ui-layout=detail]/artwork:w-full group-data-[ui-layout=detail]/artwork:max-w-[80dvh]"
+			data-ui="StudioArtworkFacts"
+		>
+			<div className="grid min-w-0 content-start gap-4">
+				{item.artwork.default.map((materialUid, index) => (
+					<DetailFact
+						key={materialUid}
+						label={index === 0 ? "Base material" : "Overlay material"}
+						value={
+							<MaterialDetailReference
+								className="font-mono text-sm"
+								materialUid={materialUid}
+							/>
+						}
+					/>
+				))}
+			</div>
+			<div className="grid min-w-0 content-start gap-4">
+				<DetailFact
+					label="Base tile scale"
+					value={item.artwork.scale}
+				/>
+			</div>
+		</dl>
+	</div>
+);

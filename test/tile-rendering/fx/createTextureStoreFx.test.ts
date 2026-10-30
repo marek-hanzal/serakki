@@ -8,9 +8,15 @@ import { createTextureStoreFx } from "~/tile-rendering/fx/createTextureStoreFx";
 import type { MediaUrl } from "~/resource-delivery/type/MediaUrl";
 import type { createArtworkShadowTextureFx } from "~/tile-rendering/fx/createArtworkShadowTextureFx";
 
-const createTexture = (pixelWidth: number, pixelHeight: number, resolution = 1) =>
+const createTexture = (
+	pixelWidth: number,
+	pixelHeight: number,
+	resolution = 1,
+	format: "rgba8unorm" | "rgba16float" = "rgba8unorm",
+) =>
 	new Texture({
 		source: new TextureSource({
+			format,
 			height: pixelHeight / resolution,
 			resolution,
 			width: pixelWidth / resolution,
@@ -115,7 +121,7 @@ describe("TextureStore", () => {
 		expect(shadow.destroyed).toBe(true);
 	});
 
-	it("evicts least-recently-used idle textures by decoded byte estimate", async () => {
+	it("evicts least-recently-used idle RGBA8 and half-float textures by decoded byte estimate", async () => {
 		const textures = new Map([
 			[
 				"resource:a",
@@ -123,7 +129,7 @@ describe("TextureStore", () => {
 			],
 			[
 				"resource:b",
-				createTexture(2, 2),
+				createTexture(2, 2, 1, "rgba16float"),
 			],
 		]);
 		assets.load.mockImplementation(async (source) => {
@@ -132,7 +138,7 @@ describe("TextureStore", () => {
 			return texture;
 		});
 		const unload = assets.unload.mockResolvedValue(undefined);
-		const store = Effect.runSync(createTextureStoreFx(16));
+		const store = Effect.runSync(createTextureStoreFx(32));
 
 		const first = store.acquireFn("resource:a");
 		await Effect.runPromise(first.textureFx);

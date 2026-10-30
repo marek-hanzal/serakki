@@ -8,6 +8,8 @@ export namespace TextureStore {
 		readonly textureFx: Effect.Effect<Texture, unknown, never>;
 		readonly normalTextureFx?: Effect.Effect<Texture, unknown, never>;
 		readonly surfaceTextureFx?: Effect.Effect<Texture, unknown, never>;
+		readonly emissiveTextureFx?: Effect.Effect<Texture, unknown, never>;
+		readonly bloomTextureFx?: Effect.Effect<Texture, unknown, never>;
 		readonly shadowTextureFx: Effect.Effect<Texture, unknown, never>;
 		readonly occlusionTextureFx: Effect.Effect<Texture, unknown, never>;
 		readonly releaseFn: () => void;

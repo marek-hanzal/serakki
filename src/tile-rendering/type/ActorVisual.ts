@@ -26,12 +26,15 @@ export interface ActorVisual {
 	compositeNormal?: Texture;
 	primarySurface?: Texture;
 	compositeSurface?: Texture;
+	primaryEmissive?: Texture;
+	compositeEmissive?: Texture;
+	primaryBloom?: Texture;
+	compositeBloom?: Texture;
 	/** Detached mask handles share this face's texture leases; the light renderer only borrows them. */
 	readonly primaryShadow: Sprite;
 	readonly compositeShadow: Sprite;
 	readonly primaryOcclusion: Sprite;
 	readonly compositeOcclusion: Sprite;
-	readonly effectSprite?: Sprite;
 	readonly badge: Text;
 	readonly badgeBackground: Graphics;
 	readonly readyListeners: Set<ActorVisual.ReadyListener>;
@@ -48,15 +51,6 @@ export interface ActorVisual {
 	occlusionPose?: {
 		readonly artwork: NonNullable<ActorVisual["artworkLayout"]>;
 		readonly factor: number;
-	};
-	effectLayout?: {
-		readonly center: number;
-		readonly size: number;
-		readonly offsetX: number;
-		readonly offsetY: number;
-		readonly color: NonNullable<TileActorItem["effect"]>["color"];
-		readonly intensity: number;
-		readonly blend: NonNullable<TileActorItem["effect"]>["blend"];
 	};
 	badgeLayout?: {
 		readonly label: string;

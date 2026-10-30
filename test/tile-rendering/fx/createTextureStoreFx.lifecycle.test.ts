@@ -16,6 +16,7 @@ let loadTextureFn: () => Promise<Texture>;
 let loadCount = 0;
 let shadowBakeCount = 0;
 let surfaceBakeCount = 0;
+let bloomBakeCount = 0;
 let packSurfaceFxFn: () => Effect.Effect<Texture>;
 
 vi.mock("~/tile-rendering/fx/createArtworkShadowTextureFx", () => ({
@@ -34,6 +35,14 @@ vi.mock("~/tile-rendering/fx/createMaterialSurfaceTextureFx", () => ({
 		Effect.suspend(() => {
 			surfaceBakeCount += 1;
 			return packSurfaceFxFn();
+		}),
+}));
+
+vi.mock("~/tile-rendering/fx/createMaterialBloomTextureFx", () => ({
+	createMaterialBloomTextureFx: () =>
+		Effect.sync(() => {
+			bloomBakeCount += 1;
+			return createTextureFn();
 		}),
 }));
 
@@ -63,6 +72,7 @@ beforeEach(() => {
 	loadCount = 0;
 	shadowBakeCount = 0;
 	surfaceBakeCount = 0;
+	bloomBakeCount = 0;
 	packSurfaceFxFn = () => Effect.sync(createTextureFn);
 	loadTextureFn = async () => createTextureFn();
 	// Keep Pixi's real global cache and unload path; only replace image decoding.
@@ -174,10 +184,20 @@ describe("TextureStore / overlapping route generations", () => {
 	});
 
 	it("shares a complete mapped material across routes and retires its textures after the last lease", async () => {
+		const emission = {
+			artworkUid: "emissive",
+			color: "#FFFFFF",
+			intensity: 2,
+			bloom: {
+				intensity: 1,
+				radius: 0.2,
+			},
+		};
 		const material: ArtworkMaterial = {
 			...createTestArtworkMaterial(url),
 			definition: {
 				...createTestArtworkMaterial(url).definition,
+				emissive: emission,
 				normal: {
 					artworkUid: "normal",
 					strength: 1,
@@ -188,13 +208,40 @@ describe("TextureStore / overlapping route generations", () => {
 					factor: 1,
 				},
 			},
+			emissive: `${url}-emissive`,
 			normal: `${url}-normal`,
 			roughness: `${url}-roughness`,
 		};
 		const previous = createStoreFn(0);
 		const current = createStoreFn(0);
 		const first = previous.acquireMaterialFn(material);
-		const second = current.acquireMaterialFn(material);
+		const second = current.acquireMaterialFn({
+			...material,
+			definition: {
+				...material.definition,
+				emissive: {
+					...emission,
+					intensity: 8,
+					bloom: {
+						...emission.bloom,
+						intensity: 3,
+					},
+				},
+			},
+		});
+		const wider = current.acquireMaterialFn({
+			...material,
+			definition: {
+				...material.definition,
+				emissive: {
+					...emission,
+					bloom: {
+						...emission.bloom,
+						radius: 0.4,
+					},
+				},
+			},
+		});
 		const albedo = await Effect.runPromise(first.textureFx);
 		const normal = await Effect.runPromise(
 			first.normalTextureFx ?? Effect.die("Missing normal"),
@@ -209,19 +256,41 @@ describe("TextureStore / overlapping route generations", () => {
 		expect(
 			await Effect.runPromise(second.surfaceTextureFx ?? Effect.die("Missing surface")),
 		).toBe(surface);
+		const emissive = await Effect.runPromise(
+			first.emissiveTextureFx ?? Effect.die("Missing emission"),
+		);
+		expect(
+			await Effect.runPromise(second.emissiveTextureFx ?? Effect.die("Missing emission")),
+		).toBe(emissive);
+		const bloom = await Effect.runPromise(first.bloomTextureFx ?? Effect.die("Missing bloom"));
+		expect(await Effect.runPromise(second.bloomTextureFx ?? Effect.die("Missing bloom"))).toBe(
+			bloom,
+		);
+		const widerBloom = await Effect.runPromise(
+			wider.bloomTextureFx ?? Effect.die("Missing wider bloom"),
+		);
+		expect(widerBloom).not.toBe(bloom);
+		expect(bloomBakeCount).toBe(2);
 		expect(surfaceBakeCount).toBe(1);
-		expect(loadCount).toBe(2);
+		expect(loadCount).toBe(3);
 		first.releaseFn();
 		await Effect.runPromise(previous.closeFx);
 		expect(albedo.destroyed).toBe(false);
 		expect(normal.destroyed).toBe(false);
 		expect(surface.destroyed).toBe(false);
+		expect(emissive.destroyed).toBe(false);
+		expect(bloom.destroyed).toBe(false);
+		expect(widerBloom.destroyed).toBe(false);
 		second.releaseFn();
 		second.releaseFn();
+		wider.releaseFn();
 		await Effect.runPromise(current.closeFx);
 		expect(albedo.destroyed).toBe(true);
 		expect(normal.destroyed).toBe(true);
 		expect(surface.destroyed).toBe(true);
+		expect(emissive.destroyed).toBe(true);
+		expect(bloom.destroyed).toBe(true);
+		expect(widerBloom.destroyed).toBe(true);
 	});
 
 	it("keeps another route's active texture alive when the previous store closes", async () => {

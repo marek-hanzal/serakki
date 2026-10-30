@@ -500,10 +500,7 @@ export const createReconcilerHarness = ({
 		}),
 		foregroundLayer: new RenderLayer(),
 		occlusionLayer: new RenderLayer(),
-		effectLayers: {
-			multiply: new RenderLayer(),
-			screen: new RenderLayer(),
-		},
+
 		closeFx: Effect.void,
 		readBoardPoseFx: () =>
 			Effect.succeed(

@@ -1,6 +1,5 @@
 import { z } from "zod";
 
-import { ArtworkEffectSchema } from "./ArtworkEffectSchema";
 import { CompositionSchema } from "./CompositionSchema";
 
 /**
@@ -20,9 +19,6 @@ export const ArtworkSchema = z
 		 */
 		default: CompositionSchema.describe(
 			"The default one- or two-layer Material composition in back-to-front order.",
-		),
-		effect: ArtworkEffectSchema.optional().describe(
-			"An optional custom Artwork effect that follows the Item visual and its animation.",
 		),
 	})
 	.strict()

@@ -73,16 +73,12 @@ export const AtmospherePreviews = ({
 						: [
 								material.artworkUid,
 								material.normal?.artworkUid,
-								material.roughness.artworkUid,
-								material.metallic.artworkUid,
-								material.specular.artworkUid,
+								material.roughness?.artworkUid,
+								material.metallic?.artworkUid,
+								material.specular?.artworkUid,
+								material.emissive?.artworkUid,
 							].filter((artworkUid) => artworkUid !== undefined);
 				}),
-				...(item.artwork.effect === undefined
-					? []
-					: [
-							item.artwork.effect.artworkUid,
-						]),
 			]),
 		[
 			items,

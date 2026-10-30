@@ -3,7 +3,6 @@ import type { Container, FederatedPointerEvent, Graphics, RenderLayer } from "pi
 
 import type { TileActorItem } from "~/tile-presentation/type/TileActorItem";
 import type { ActorVisual } from "~/tile-rendering/type/ActorVisual";
-import type { ArtworkEffectLayers } from "~/tile-rendering/type/ArtworkEffectLayers";
 
 export interface PixiTileActor {
 	readonly instanceId: IdSchema.Type;
@@ -13,7 +12,6 @@ export interface PixiTileActor {
 	readonly visualLayer: Container;
 	readonly progressBar: Graphics;
 	readonly visuals: Set<ActorVisual>;
-	readonly effectLayers?: ArtworkEffectLayers;
 	readonly foregroundLayer?: RenderLayer;
 	readonly occlusionLayer?: RenderLayer;
 	currentVisual: ActorVisual;

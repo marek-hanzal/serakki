@@ -186,6 +186,15 @@ it("retains every authored resource identity and field path without inventing op
 					artworkUid: "specular",
 					factor: 1,
 				},
+				emissive: {
+					artworkUid: "emissive",
+					color: "#FFFFFF",
+					intensity: 2,
+					bloom: {
+						intensity: 0.5,
+						radius: 0.2,
+					},
+				},
 			},
 			createTestMaterial("surface:overlay", "overlay"),
 		],
@@ -236,15 +245,6 @@ it("retains every authored resource identity and field path without inventing op
 						"surface:base",
 						"surface:overlay",
 					],
-					effect: {
-						artworkUid: "glow",
-						color: "#FFD080",
-						scale: 1.5,
-						intensity: 0.7,
-						offsetX: 0,
-						offsetY: 0,
-						blend: "screen",
-					},
 				},
 				lines: [
 					{
@@ -389,18 +389,6 @@ it("retains every authored resource identity and field path without inventing op
 				],
 			],
 			[
-				"glow",
-				"artwork",
-				"item",
-				[
-					"items",
-					"water",
-					"artwork",
-					"effect",
-					"artworkUid",
-				],
-			],
-			[
 				"line-art",
 				"artwork",
 				"item",
@@ -420,6 +408,7 @@ it("retains every authored resource identity and field path without inventing op
 		"roughness",
 		"metallic",
 		"specular",
+		"emissive",
 	]) {
 		expect(references).toContainEqual([
 			channel,

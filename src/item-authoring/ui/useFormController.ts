@@ -68,11 +68,7 @@ const readFormValuesFn = (item: ItemSchema.Type): FormValues => ({
 	keywords: item.keywords ?? "",
 	artwork: {
 		scale: item.artwork.scale,
-		...(item.artwork.effect === undefined
-			? {}
-			: {
-					effect: item.artwork.effect,
-				}),
+
 		default: [
 			item.artwork.default[0],
 			item.artwork.default[1] ?? "",

@@ -56,7 +56,7 @@ The Atlas deliberately does not duplicate exhaustive `used by` lists. A mirrored
 | `game-start` | Initial placement plan and atomic empty-runtime start | [`src/game-start/fx/planStartFx.ts`](src/game-start/fx/planStartFx.ts) |
 | `runtime-identity` | Injectable opaque identity entropy, independent of seeded gameplay rolls | [`src/runtime-identity/context/RuntimeIdentityFx.ts`](src/runtime-identity/context/RuntimeIdentityFx.ts) |
 | `item-revision` | Opaque live Item revision and stale-write rejection | [`src/item-revision/fx/assertRevisionFx.ts`](src/item-revision/fx/assertRevisionFx.ts) |
-| `artwork-material` / `material-authoring` | Portable Material image references and scalar response; Studio catalogue and five map tabs | [`MaterialSchema`](src/artwork-material/schema/MaterialSchema.ts), [`StudioMaterialForm`](src/material-authoring/ui/StudioMaterialForm.tsx) |
+| `artwork-material` / `material-authoring` | Portable Material image references, scalar response, visual emission and bloom; Studio catalogue and six map tabs | [`MaterialSchema`](src/artwork-material/schema/MaterialSchema.ts), [`StudioMaterialForm`](src/material-authoring/ui/StudioMaterialForm.tsx) |
 | `item-definition` | Immutable authored Item vocabulary and selectors | [`src/item-definition/schema/ItemSchema.ts`](src/item-definition/schema/ItemSchema.ts) |
 | `item-location` | Runtime locations, ownership-derived physical origins, grid claims, distances and location rejection | [`src/item-location/fx/readItemPhysicalContextFx.ts`](src/item-location/fx/readItemPhysicalContextFx.ts) |
 | `item-resolution` | Canonical configured Item lookup | [`src/item-resolution/fx/resolveItemFx.ts`](src/item-resolution/fx/resolveItemFx.ts) |

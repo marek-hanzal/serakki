@@ -3,7 +3,6 @@ import { Effect } from "effect";
 import type { TileActorItem } from "~/tile-presentation/type/TileActorItem";
 import type { ActorVisual } from "~/tile-rendering/type/ActorVisual";
 import type { PixiScenePalette } from "~/tile-rendering/type/PixiScenePalette";
-import { updateArtworkEffectFx } from "~/tile-rendering/fx/updateArtworkEffectFx";
 import { DefaultItemLighting } from "~/item-definition/constant/DefaultItemLighting";
 
 export namespace updateActorVisualFx {
@@ -63,37 +62,6 @@ export const updateActorVisualFx = Effect.fnUntraced(function* ({
 	visual.compositeOcclusion.visible =
 		occlusionColor !== 0xffffff && item.compositeMaterial !== undefined;
 
-	let effectChanged = false;
-	if (visual.effectSprite !== undefined && item.effect !== undefined) {
-		const effect = visual.effectLayout;
-		const effectSize = size * item.effect.scale;
-		effectChanged =
-			effect === undefined ||
-			effect.center !== size / 2 ||
-			effect.size !== effectSize ||
-			effect.offsetX !== item.effect.offsetX ||
-			effect.offsetY !== item.effect.offsetY ||
-			effect.color !== item.effect.color ||
-			effect.intensity !== item.effect.intensity ||
-			effect.blend !== item.effect.blend;
-		if (effectChanged) {
-			yield* updateArtworkEffectFx({
-				effect: item.effect,
-				size,
-				sprite: visual.effectSprite,
-			});
-			visual.effectLayout = {
-				center: size / 2,
-				size: effectSize,
-				offsetX: item.effect.offsetX,
-				offsetY: item.effect.offsetY,
-				color: item.effect.color,
-				intensity: item.effect.intensity,
-				blend: item.effect.blend,
-			};
-		}
-	}
-
 	const badge = visual.badgeLayout;
 	if (item.badgeCount === undefined || item.badgeCount < 2) {
 		const badgeChanged = badge !== null;
@@ -103,7 +71,7 @@ export const updateActorVisualFx = Effect.fnUntraced(function* ({
 			visual.badgeBackground.visible = false;
 			visual.badgeLayout = null;
 		}
-		return artworkChanged || effectChanged || occlusionChanged || badgeChanged;
+		return artworkChanged || occlusionChanged || badgeChanged;
 	}
 	const label = formatTileBadgeLabelFn(item.badgeCount);
 	const badgeChanged =
@@ -113,7 +81,7 @@ export const updateActorVisualFx = Effect.fnUntraced(function* ({
 		badge.faceSize !== faceSize ||
 		badge.background !== palette.overlay ||
 		badge.foreground !== palette.overlayForeground;
-	if (!badgeChanged) return artworkChanged || effectChanged || occlusionChanged;
+	if (!badgeChanged) return artworkChanged || occlusionChanged;
 
 	visual.badge.style.fontSize = Math.max(18, Math.min(36, faceSize * 0.28));
 	visual.badge.style.fill = palette.overlayForeground;

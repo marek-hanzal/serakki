@@ -26,7 +26,7 @@ const ambientSections = [
 		key: "items",
 		title: "Item ambient",
 		description:
-			"The baseline light on Item artwork. Keep this low for a darker room where lamps stand out, even when the Board ground has stronger ambient light. Decorative glows keep their own settings.",
+			"The baseline light on Item artwork. Keep this low for a darker room where lamps stand out, even when the Board ground has stronger ambient light. Material emission and bloom keep their own settings.",
 	},
 ] as const;
 

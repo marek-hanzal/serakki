@@ -48,7 +48,7 @@ export const EditProjectInputSchema = z
 				materials: GameConfigSchema.shape.materials
 					.optional()
 					.describe(
-						"Complete Material catalogue replacement. Item compositions select these UIDs; every base, normal, roughness, metallic and specular map references an Artwork UID.",
+						"Complete Material catalogue replacement. Item compositions select these UIDs; every base, normal, roughness, metallic, specular and emissive map references an Artwork UID. Emission and bloom are visual Material properties independent of Item Lighting.",
 					),
 				start: StartSchema.optional().describe(
 					"Complete replacement of the initial board state.",

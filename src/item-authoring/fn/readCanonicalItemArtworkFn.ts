@@ -9,11 +9,7 @@ export const readCanonicalItemArtworkFn = (
 	const overlay = artwork.default[1];
 	return {
 		scale: artwork.scale,
-		...(artwork.effect === undefined
-			? {}
-			: {
-					effect: artwork.effect,
-				}),
+
 		default:
 			overlay === ""
 				? [

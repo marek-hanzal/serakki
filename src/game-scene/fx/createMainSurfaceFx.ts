@@ -81,14 +81,6 @@ export const createMainSurfaceFx = Effect.fn("createMainSurfaceFx")(
 				eventMode: "none",
 				label: "BoardMask",
 			});
-			const multiplyContainer = new Container({
-				eventMode: "none",
-				label: "ArtworkMultiplyEffects",
-			});
-			const screenContainer = new Container({
-				eventMode: "none",
-				label: "ArtworkScreenEffects",
-			});
 			const lightingContainer = new Container({
 				eventMode: "none",
 				label: "BoardIllumination",
@@ -101,14 +93,6 @@ export const createMainSurfaceFx = Effect.fn("createMainSurfaceFx")(
 			});
 			occlusionContainer.addChild(occlusionLayer);
 			occlusionContainer.mask = boardMask;
-			const effectLayers = {
-				multiply: new RenderLayer(),
-				screen: new RenderLayer(),
-			};
-			// Render order is independent of logical parenting: transforms and visual crossfades stay actor-owned.
-			multiplyContainer.addChild(effectLayers.multiply);
-			screenContainer.addChild(effectLayers.screen);
-			multiplyContainer.mask = screenContainer.mask = boardMask;
 
 			gridLayer.addChild(lightingContainer, boardGrid);
 			boardGrid.mask = boardMask;
@@ -121,8 +105,6 @@ export const createMainSurfaceFx = Effect.fn("createMainSurfaceFx")(
 				occlusionContainer,
 				boardActorLayer,
 				transientActorLayer,
-				multiplyContainer,
-				screenContainer,
 				foregroundLayer,
 			);
 			application.stage.addChild(boardPresentationLayer);
@@ -218,7 +200,6 @@ export const createMainSurfaceFx = Effect.fn("createMainSurfaceFx")(
 			};
 
 			return {
-				effectLayers,
 				lightingContainer,
 				occlusionLayer,
 				readLayoutFn: () => layout,

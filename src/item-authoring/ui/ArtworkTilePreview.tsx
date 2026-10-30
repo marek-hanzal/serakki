@@ -1,78 +1,113 @@
 import { readArtworkMaterialFn } from "~/artwork-material/fn/readArtworkMaterialFn";
+import type { ArtworkMaterial } from "~/artwork-material/type/ArtworkMaterial";
+import type { MaterialSchema } from "~/artwork-material/schema/MaterialSchema";
 import { useStudioProject } from "~/authoring-session/ui/useStudioProject";
 import { twMerge } from "tailwind-merge";
 import { useMemo } from "react";
 import { ImageOff } from "lucide-react";
 
 import type { ArtworkSchema } from "~/item-definition/schema/ArtworkSchema";
-import { ArtworkEffectSchema } from "~/item-definition/schema/ArtworkEffectSchema";
+import type { ItemLightingSchema } from "~/item-definition/schema/ItemLightingSchema";
 import { useResourceUrl } from "~/authoring-session/ui/useResourceUrl";
 import { ArtworkPreview } from "~/tile-rendering/ui/ArtworkPreview";
 
-/** Compares the authored artwork canvas with its unchanged full tile bounds. */
+/** Keeps the definition and every assigned map bound to one complete resource revision. */
+const usePreviewMaterial = (
+	definition: MaterialSchema.Type | undefined,
+): ArtworkMaterial | undefined => {
+	const albedo = useResourceUrl(definition?.artworkUid);
+	const normal = useResourceUrl(definition?.normal?.artworkUid);
+	const roughness = useResourceUrl(definition?.roughness?.artworkUid);
+	const metallic = useResourceUrl(definition?.metallic?.artworkUid);
+	const specular = useResourceUrl(definition?.specular?.artworkUid);
+	const emissive = useResourceUrl(definition?.emissive?.artworkUid);
+	return useMemo(() => {
+		if (definition === undefined || albedo === undefined) return undefined;
+		const complete = [
+			[
+				definition.normal?.artworkUid,
+				normal,
+			],
+			[
+				definition.roughness?.artworkUid,
+				roughness,
+			],
+			[
+				definition.metallic?.artworkUid,
+				metallic,
+			],
+			[
+				definition.specular?.artworkUid,
+				specular,
+			],
+			[
+				definition.emissive?.artworkUid,
+				emissive,
+			],
+		].every(([uid, url]) => uid === undefined || url !== undefined);
+		return complete
+			? {
+					definition,
+					albedo,
+					normal,
+					roughness,
+					metallic,
+					specular,
+					emissive,
+				}
+			: undefined;
+	}, [
+		definition,
+		albedo,
+		normal,
+		roughness,
+		metallic,
+		specular,
+		emissive,
+	]);
+};
+
+/** Compares the authored material composition with its unchanged full tile bounds. */
 export const ArtworkTilePreview = ({
 	className,
-	effect,
 	materialUids,
 	scale,
+	lighting,
 }: {
 	readonly className?: string;
-	readonly effect?: ArtworkSchema.Type["effect"];
 	readonly scale: number;
+	readonly lighting?: ItemLightingSchema.Type;
 	readonly materialUids: readonly [] | ArtworkSchema.Type["default"];
 }) => {
 	const { config } = useStudioProject();
-	const backgroundMaterial =
+	const background = usePreviewMaterial(
 		materialUids[0] === undefined
 			? undefined
 			: readArtworkMaterialFn({
 					materials: config.materials,
 					uid: materialUids[0],
-				});
-	const foregroundMaterial =
+				}),
+	);
+	const foreground = usePreviewMaterial(
 		materialUids[1] === undefined
 			? undefined
 			: readArtworkMaterialFn({
 					materials: config.materials,
 					uid: materialUids[1],
-				});
-	const backgroundUrl = useResourceUrl(backgroundMaterial?.artworkUid);
-	const foregroundUrl = useResourceUrl(foregroundMaterial?.artworkUid);
-	const canonicalEffect = useMemo(() => {
-		const result = ArtworkEffectSchema.safeParse(effect);
-		return result.success ? result.data : undefined;
-	}, [
-		effect,
-	]);
-	const effectUrl = useResourceUrl(canonicalEffect?.artworkUid);
-	const ready =
-		materialUids.length === 0 ||
-		(backgroundUrl !== undefined &&
-			(materialUids[1] === undefined || foregroundUrl !== undefined));
-	const artworkUrls = useMemo(
+				}),
+	);
+	const materials = useMemo(
 		() =>
 			[
-				backgroundUrl,
-				foregroundUrl,
-			].filter((url) => url !== undefined),
+				background,
+				foreground,
+			].filter((material) => material !== undefined),
 		[
-			backgroundUrl,
-			foregroundUrl,
+			background,
+			foreground,
 		],
 	);
-	const previewEffect = useMemo(
-		() =>
-			canonicalEffect === undefined || effectUrl === undefined
-				? undefined
-				: {
-						...canonicalEffect,
-						sourceUrl: effectUrl,
-					},
-		[
-			canonicalEffect,
-			effectUrl,
-		],
-	);
+	const ready = materials.length === materialUids.length;
 	return (
 		<div
 			className={twMerge(
@@ -83,10 +118,10 @@ export const ArtworkTilePreview = ({
 		>
 			{ready ? (
 				<ArtworkPreview
-					artworkUrls={artworkUrls}
+					materials={materials}
 					className="size-full"
-					effect={previewEffect}
 					scale={scale}
+					lighting={lighting}
 				/>
 			) : (
 				<ImageOff className="size-12 text-subtle" />

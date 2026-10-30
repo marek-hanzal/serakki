@@ -6,6 +6,7 @@ import { Effect } from "effect";
 import { Assets, Texture } from "pixi.js";
 import { createArtworkShadowTextureFx } from "~/tile-rendering/fx/createArtworkShadowTextureFx";
 import { createMaterialSurfaceTextureFx } from "~/tile-rendering/fx/createMaterialSurfaceTextureFx";
+import { createMaterialBloomTextureFx } from "~/tile-rendering/fx/createMaterialBloomTextureFx";
 
 interface SharedTextureEntry {
 	readonly load: Promise<Texture>;
@@ -33,7 +34,9 @@ const sharedUnloadsByKey = new Map<string, Promise<void>>();
 const defaultIdleBudgetBytes = 64 * 1024 * 1024;
 
 const estimateTextureBytesFn = (texture: Texture) =>
-	Math.max(0, texture.source.pixelWidth) * Math.max(0, texture.source.pixelHeight) * 4;
+	Math.max(0, texture.source.pixelWidth) *
+	Math.max(0, texture.source.pixelHeight) *
+	(texture.source.format === "rgba16float" ? 8 : 4);
 
 /** Shares active Pixi textures and retains only a bounded decoded idle working set. */
 export const createTextureStoreFx = Effect.fn("createTextureStoreFx")(
@@ -249,6 +252,41 @@ export const createTextureStoreFx = Effect.fn("createTextureStoreFx")(
 						material.normal === undefined
 							? undefined
 							: acquireTextureFn(material.normal);
+					const emissive =
+						material.emissive === undefined
+							? undefined
+							: acquireTextureFn(material.emissive);
+					const emission = material.definition.emissive;
+					const bloomKey = `material-bloom:linear:128:${JSON.stringify([
+						readMediaUrlKeyFn(material.albedo),
+						material.emissive === undefined
+							? null
+							: readMediaUrlKeyFn(material.emissive),
+						emission?.bloom.radius,
+					])}`;
+					const bloom =
+						emission === undefined ||
+						emission.intensity === 0 ||
+						emission.bloom.intensity === 0 ||
+						emission.bloom.radius === 0
+							? undefined
+							: acquireEntryFn(bloomKey, () => {
+									const load = (
+										sharedUnloadsByKey.get(bloomKey) ?? Promise.resolve()
+									)
+										.catch(() => undefined)
+										.then(() =>
+											runPromiseFn(createMaterialBloomTextureFx(material)),
+										);
+									return {
+										key: bloomKey,
+										load,
+										stores: new Set(),
+										disposeFn: async () => {
+											(await load).destroy(true);
+										},
+									};
+								});
 					const maps = [
 						material.roughness,
 						material.metallic,
@@ -277,10 +315,14 @@ export const createTextureStoreFx = Effect.fn("createTextureStoreFx")(
 						...albedo,
 						normalTextureFx: normal?.textureFx,
 						surfaceTextureFx: surface?.textureFx,
+						emissiveTextureFx: emissive?.textureFx,
+						bloomTextureFx: bloom?.textureFx,
 						releaseFn: () => {
 							albedo.releaseFn();
 							normal?.releaseFn();
 							surface?.releaseFn();
+							emissive?.releaseFn();
+							bloom?.releaseFn();
 						},
 					};
 				},

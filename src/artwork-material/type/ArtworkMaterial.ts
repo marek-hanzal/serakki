@@ -9,4 +9,5 @@ export interface ArtworkMaterial {
 	readonly roughness?: MediaUrl;
 	readonly metallic?: MediaUrl;
 	readonly specular?: MediaUrl;
+	readonly emissive?: MediaUrl;
 }

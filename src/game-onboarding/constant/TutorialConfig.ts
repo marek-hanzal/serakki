@@ -527,15 +527,6 @@ const config = {
 		uid: `${uid}-art`,
 		title: items[uid].title,
 		artworkUid: `${uid}-art`,
-		roughness: {
-			factor: 0.65,
-		},
-		metallic: {
-			factor: 0,
-		},
-		specular: {
-			factor: 1,
-		},
 	})),
 	atmospheres: [
 		{

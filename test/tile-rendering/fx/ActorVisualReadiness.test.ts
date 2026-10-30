@@ -52,14 +52,14 @@ const palette = {
 
 const createItem = ({
 	compositeUrl,
-	effect,
+	emissive = false,
 	revision = "revision:old",
 	normal = false,
 	surface = false,
 	sourceUrl = "resource:old",
 }: {
 	readonly compositeUrl?: string;
-	readonly effect?: TileActorItem["effect"];
+	readonly emissive?: boolean;
 	readonly revision?: string;
 	readonly normal?: boolean;
 	readonly surface?: boolean;
@@ -68,7 +68,6 @@ const createItem = ({
 	({
 		compositeMaterial:
 			compositeUrl === undefined ? undefined : createTestArtworkMaterial(compositeUrl),
-		effect,
 		id: "runtime:spawn",
 		itemUid: "water",
 
@@ -92,6 +91,17 @@ const createItem = ({
 			...createTestArtworkMaterial(sourceUrl),
 			definition: {
 				...createTestArtworkMaterial(sourceUrl).definition,
+				emissive: emissive
+					? {
+							artworkUid: `emissive:${sourceUrl}`,
+							color: "#FFFFFF",
+							intensity: 2,
+							bloom: {
+								intensity: 1,
+								radius: 0.2,
+							},
+						}
+					: undefined,
 				normal: normal
 					? {
 							artworkUid: `normal:${sourceUrl}`,
@@ -108,6 +118,7 @@ const createItem = ({
 							factor: 0.65,
 						},
 			},
+			emissive: emissive ? `emissive:${sourceUrl}` : undefined,
 			normal: normal ? `normal:${sourceUrl}` : undefined,
 			roughness: surface ? `roughness:${sourceUrl}` : undefined,
 		},
@@ -162,6 +173,14 @@ const createControlledTextures = (
 			const url = readMediaUrlKeyFn(material.albedo);
 			return {
 				...acquireFn(material.albedo, options),
+				emissiveTextureFx:
+					material.emissive === undefined
+						? undefined
+						: acquireFn(material.emissive).textureFx,
+				bloomTextureFx:
+					material.definition.emissive === undefined
+						? undefined
+						: acquireFn(`bloom:${url}`).textureFx,
 				normalTextureFx:
 					controlledNormals && material.normal !== undefined
 						? Effect.promise(
@@ -393,6 +412,7 @@ describe("texture readiness", () => {
 		const { resolves, releases, textures } = createControlledTextures(false, true, true);
 		const { actor, frames } = createActor({
 			item: createItem({
+				emissive: true,
 				normal: true,
 				surface: true,
 			}),
@@ -404,10 +424,14 @@ describe("texture readiness", () => {
 		Effect.runSync(destroyTileActorFx(actor));
 		resolves.get("normal:resource:old")?.(Texture.WHITE);
 		resolves.get("surface:resource:old")?.(Texture.WHITE);
+		resolves.get("emissive:resource:old")?.(Texture.WHITE);
+		resolves.get("bloom:resource:old")?.(Texture.WHITE);
 		await new Promise<void>((resolve) => setTimeout(resolve, 0));
 		expect(visual.container.destroyed).toBe(true);
 		expect(visual.primaryNormal).toBeUndefined();
 		expect(visual.primarySurface).toBeUndefined();
+		expect(visual.primaryEmissive).toBeUndefined();
+		expect(visual.primaryBloom).toBeUndefined();
 		expect(releases.get("resource:old")).toHaveBeenCalledOnce();
 		expect(frames.reportCriticalFailureFn).not.toHaveBeenCalled();
 	});
@@ -467,21 +491,13 @@ describe("texture readiness", () => {
 		staleSurface.destroy();
 	});
 
-	it("waits for the effect and shared shadows before publishing the complete artwork revision", async () => {
+	it("waits for emission, bloom and shared shadows before publishing the complete artwork revision", async () => {
 		const { resolves, textures } = createControlledTextures(true);
 		const { actor } = createActor({
 			item: createItem({
 				compositeUrl: "resource:composite",
 				sourceUrl: "resource:primary",
-				effect: {
-					sourceUrl: "resource:light",
-					color: "#FFD48A",
-					scale: 1.5,
-					intensity: 0.6,
-					offsetX: 0,
-					offsetY: 0,
-					blend: "screen",
-				},
+				emissive: true,
 			}),
 			textures,
 		});
@@ -492,7 +508,8 @@ describe("texture readiness", () => {
 		await vi.waitFor(() => {
 			expect(resolves.has("resource:primary")).toBe(true);
 			expect(resolves.has("resource:composite")).toBe(true);
-			expect(resolves.has("resource:light")).toBe(true);
+			expect(resolves.has("emissive:resource:primary")).toBe(true);
+			expect(resolves.has("bloom:resource:primary")).toBe(true);
 		});
 		resolves.get("resource:primary")?.(primary);
 		await Promise.resolve();
@@ -506,19 +523,27 @@ describe("texture readiness", () => {
 		await Promise.resolve();
 		expect(visual.textureState).toBe("loading");
 		expect(visual.primary.texture).toBe(Texture.EMPTY);
-		resolves.get("resource:light")?.(Texture.WHITE);
+		resolves.get("emissive:resource:primary")?.(Texture.WHITE);
 		await Promise.resolve();
 		await Promise.resolve();
 		expect(visual.textureState).toBe("loading");
 		expect(visual.primaryShadow.texture).toBe(Texture.EMPTY);
 		resolves.get("shadow:resource:primary")?.(Texture.WHITE);
 		resolves.get("shadow:resource:composite")?.(Texture.WHITE);
+		await Promise.resolve();
+		await Promise.resolve();
+		expect(visual.textureState).toBe("loading");
+		expect(visual.primary.texture).toBe(Texture.EMPTY);
+		expect(visual.primaryEmissive).toBeUndefined();
+		expect(visual.primaryBloom).toBeUndefined();
+		resolves.get("bloom:resource:primary")?.(Texture.WHITE);
 		await vi.waitFor(() => {
 			expect(visual.textureState).toBe("ready");
 		});
 		expect(visual.primary.texture).toBe(primary);
 		expect(visual.composite.texture).toBe(composite);
-		expect(visual.effectSprite?.texture).toBe(Texture.WHITE);
+		expect(visual.primaryEmissive).toBe(Texture.WHITE);
+		expect(visual.primaryBloom).toBe(Texture.WHITE);
 
 		actor.container.destroy({
 			children: true,

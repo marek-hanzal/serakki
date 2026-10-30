@@ -11,13 +11,14 @@ import { readStudioFieldErrorFn } from "~/studio-control/fn/readStudioFieldError
 import { DefaultItemLighting } from "~/item-definition/constant/DefaultItemLighting";
 import type { ItemLightingSchema } from "~/item-definition/schema/ItemLightingSchema";
 
-/** Authors illumination independently of the optional Artwork glow. */
+/** Authors illumination independently of material emission and bloom. */
 export const LightingSection = () => {
 	const { form } = useFormSession();
 	return (
 		<form.Subscribe selector={(state) => state.values.lighting}>
 			{(value) => {
 				const lighting: ItemLightingSchema.Type = value ?? DefaultItemLighting;
+				const source = lighting.source;
 				return (
 					<div
 						className="grid gap-6"
@@ -150,7 +151,7 @@ export const LightingSection = () => {
 										label: "Emit light",
 										selected: lighting.source !== undefined,
 										description:
-											"Lights up the Board and Items around this Item. No glow image is required: a chest can illuminate its surroundings without showing a halo.",
+											"Lights up the Board and Items around this Item. Material emission and bloom are configured separately; they never provide this light.",
 										onChangeFn: (enabled) =>
 											form.setFieldValue("lighting", {
 												...lighting,
@@ -160,10 +161,6 @@ export const LightingSection = () => {
 															intensity: 0.7,
 															saturation: 1,
 															radius: 5,
-															selfTint: {
-																color: "#FFF0C8",
-																strength: 1.4,
-															},
 															itemTint: {
 																color: "#FFF0C8",
 																strength: 1.6,
@@ -180,7 +177,7 @@ export const LightingSection = () => {
 										{(field) => (
 											<StudioValueField
 												label="Color"
-												description="The color of the light reaching nearby surfaces. This is separate from the tint of an Artwork glow."
+												description="The color of the light reaching nearby surfaces. This is separate from the material’s emissive color."
 											>
 												<input
 													type="color"
@@ -252,80 +249,55 @@ export const LightingSection = () => {
 									</form.AppField>
 								</div>
 							)}
-							{lighting.source === undefined
-								? null
-								: (
-										[
-											{
-												key: "selfTint",
-												title: "Source artwork",
-												description:
-													"How this light brightens its own picture. This does not change the light reaching the Board or other Items.",
-											},
-											{
-												key: "itemTint",
-												title: "Nearby Item artwork",
-												description:
-													"How this light colors and brightens nearby pictures. The effect fades smoothly with distance and adds to other lights and Item ambient.",
-											},
-										] as const
-									).map(({ key, title, description }) => {
-										const source = lighting.source;
-										if (source === undefined) return null;
-										const tint = source[key];
-										return (
-											<div
-												key={key}
-												className="grid gap-4"
-											>
-												<StudioFormSectionDivider title={title} />
-												<div className="grid grid-cols-2 gap-4">
-													<StudioValueField
-														label="Tint"
-														description={description}
-													>
-														<input
-															type="color"
-															className={`${StudioInputClassName} cursor-pointer p-1`}
-															value={tint.color}
-															onChange={(event) =>
-																form.setFieldValue("lighting", {
-																	...lighting,
-																	source: {
-																		...source,
-																		[key]: {
-																			...tint,
-																			color: event.currentTarget.value.toUpperCase(),
-																		},
-																	},
-																})
-															}
-														/>
-													</StudioValueField>
-													<StudioNumberControl
-														label="Artwork response"
-														description="0 adds no light to this artwork; 1 follows source power. This multiplier affects pictures only. Use Power to brighten the surroundings and Atmosphere saturation to adjust color richness. The brightness limit preserves the picture's shading."
-														min={0}
-														max={4}
-														step={0.05}
-														value={tint.strength}
-														onChangeFn={(strength) =>
-															form.setFieldValue("lighting", {
-																...lighting,
-																source: {
-																	...source,
-																	[key]: {
-																		...tint,
-																		strength,
-																	},
-																},
-															})
-														}
-													/>
-												</div>
-											</div>
-										);
-									})}
+							{source === undefined ? null : (
+								<div className="grid gap-4">
+									<StudioFormSectionDivider title="Nearby Item artwork" />
+									<div className="grid grid-cols-2 gap-4">
+										<StudioValueField
+											label="Tint"
+											description="How this light colors nearby pictures. The contribution fades with distance and adds to other lights and Item ambient."
+										>
+											<input
+												type="color"
+												className={`${StudioInputClassName} cursor-pointer p-1`}
+												value={source.itemTint.color}
+												onChange={(event) =>
+													form.setFieldValue("lighting", {
+														...lighting,
+														source: {
+															...source,
+															itemTint: {
+																...source.itemTint,
+																color: event.currentTarget.value.toUpperCase(),
+															},
+														},
+													})
+												}
+											/>
+										</StudioValueField>
+										<StudioNumberControl
+											label="Artwork response"
+											description="0 adds no light to nearby artwork; 1 follows source power. This multiplier affects pictures only. Use Power to brighten the surroundings."
+											min={0}
+											max={4}
+											step={0.05}
+											value={source.itemTint.strength}
+											onChangeFn={(strength) =>
+												form.setFieldValue("lighting", {
+													...lighting,
+													source: {
+														...source,
+														itemTint: {
+															...source.itemTint,
+															strength,
+														},
+													},
+												})
+											}
+										/>
+									</div>
+								</div>
+							)}
 						</StudioFormCard>
 					</div>
 				);

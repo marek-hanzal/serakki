@@ -54,22 +54,11 @@ it("rejects Item resource admission in both memory write paths without mutating 
 				expectedRevision: project.revision,
 				item: {
 					...water,
-					artwork: {
-						...water.artwork,
-						effect: {
-							artworkUid: "hero",
-							color: "#FFD080",
-							scale: 1.5,
-							intensity: 0.7,
-							offsetX: 0,
-							offsetY: 0,
-							blend: "screen",
-						},
-					},
+					music: "item-water",
 				},
 			}),
 		),
-	).rejects.toThrow("items.water.artwork.effect.artworkUid");
+	).rejects.toThrow("resource item-water must be music, but its type is artwork");
 	await expect(
 		Effect.runPromise(
 			repository.replaceConfigFx({
@@ -127,6 +116,15 @@ it("guards Material and map deletion and rejects Image maps without publishing a
 			artworkUid: "surface-map",
 			factor: 1,
 		},
+		emissive: {
+			artworkUid: "surface-map",
+			color: "#FFFFFF",
+			intensity: 2,
+			bloom: {
+				intensity: 0.5,
+				radius: 0.2,
+			},
+		},
 	};
 	const project = await Effect.runPromise(
 		repository.createProjectFx({
@@ -168,6 +166,7 @@ it("guards Material and map deletion and rejects Image maps without publishing a
 		"roughness",
 		"metallic",
 		"specular",
+		"emissive",
 	] as const) {
 		const invalid =
 			channel === "artworkUid"
@@ -217,7 +216,7 @@ it("guards Material and map deletion and rejects Image maps without publishing a
 				resourceUid: "surface-map",
 			}),
 		),
-	).rejects.toThrow("still referenced in 4 places");
+	).rejects.toThrow("still referenced in 5 places");
 	expect(await Effect.runPromise(repository.readProjectFx(project.projectId))).toEqual(project);
 	const repaired = await Effect.runPromise(
 		repository.replaceConfigFx({

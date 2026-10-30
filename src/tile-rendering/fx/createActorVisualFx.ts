@@ -9,7 +9,6 @@ import { updateActorVisualFx } from "~/tile-rendering/fx/updateActorVisualFx";
 import type { PixiScenePalette } from "~/tile-rendering/type/PixiScenePalette";
 import type { DemandFrameLoop } from "~/tile-rendering/service/DemandFrameLoop";
 import type { TextureStore } from "~/tile-rendering/type/TextureStore";
-import type { ArtworkEffectLayers } from "~/tile-rendering/type/ArtworkEffectLayers";
 import { DefaultItemLighting } from "~/item-definition/constant/DefaultItemLighting";
 
 export namespace createActorVisualFx {
@@ -19,7 +18,6 @@ export namespace createActorVisualFx {
 		readonly palette: PixiScenePalette;
 		readonly size: number;
 		readonly textures: TextureStore;
-		readonly effectLayers?: ArtworkEffectLayers;
 		readonly foregroundLayer?: RenderLayer;
 		readonly occlusionLayer?: RenderLayer;
 	}
@@ -33,7 +31,10 @@ interface LoadVisualTexturesProps {
 	readonly compositeTextureFx: Effect.Effect<Texture, unknown, never>;
 	readonly compositeShadowTextureFx: Effect.Effect<Texture, unknown, never>;
 	readonly compositeOcclusionTextureFx: Effect.Effect<Texture, unknown, never>;
-	readonly effectTextureFx: Effect.Effect<Texture, unknown, never>;
+	readonly primaryBloomTextureFx: Effect.Effect<Texture | undefined, unknown, never>;
+	readonly compositeBloomTextureFx: Effect.Effect<Texture | undefined, unknown, never>;
+	readonly primaryEmissiveTextureFx: Effect.Effect<Texture | undefined, unknown, never>;
+	readonly compositeEmissiveTextureFx: Effect.Effect<Texture | undefined, unknown, never>;
 	readonly frames: DemandFrameLoop;
 	readonly primaryTextureFx: Effect.Effect<Texture, unknown, never>;
 	readonly primaryShadowTextureFx: Effect.Effect<Texture, unknown, never>;
@@ -51,7 +52,10 @@ const loadVisualTexturesFx = Effect.fn("loadVisualTexturesFx")(
 		compositeTextureFx,
 		compositeShadowTextureFx,
 		compositeOcclusionTextureFx,
-		effectTextureFx,
+		primaryBloomTextureFx,
+		compositeBloomTextureFx,
+		primaryEmissiveTextureFx,
+		compositeEmissiveTextureFx,
 		frames,
 		primaryTextureFx,
 		primaryShadowTextureFx,
@@ -71,7 +75,10 @@ const loadVisualTexturesFx = Effect.fn("loadVisualTexturesFx")(
 				void Promise.all([
 					runPromiseFn(primaryTextureFx),
 					runPromiseFn(compositeTextureFx),
-					runPromiseFn(effectTextureFx),
+					runPromiseFn(primaryBloomTextureFx),
+					runPromiseFn(compositeBloomTextureFx),
+					runPromiseFn(primaryEmissiveTextureFx),
+					runPromiseFn(compositeEmissiveTextureFx),
 					runPromiseFn(primaryShadowTextureFx),
 					runPromiseFn(compositeShadowTextureFx),
 					runPromiseFn(primaryOcclusionTextureFx),
@@ -85,7 +92,10 @@ const loadVisualTexturesFx = Effect.fn("loadVisualTexturesFx")(
 						([
 							primary,
 							composite,
-							effect,
+							primaryBloom,
+							compositeBloom,
+							primaryEmissive,
+							compositeEmissive,
 							primaryShadow,
 							compositeShadow,
 							primaryOcclusion,
@@ -111,8 +121,10 @@ const loadVisualTexturesFx = Effect.fn("loadVisualTexturesFx")(
 							visual.compositeShadow.texture = compositeShadow;
 							visual.primaryOcclusion.texture = primaryOcclusion;
 							visual.compositeOcclusion.texture = compositeOcclusion;
-							if (visual.effectSprite !== undefined)
-								visual.effectSprite.texture = effect;
+							visual.primaryEmissive = primaryEmissive;
+							visual.primaryBloom = primaryBloom;
+							visual.compositeBloom = compositeBloom;
+							visual.compositeEmissive = compositeEmissive;
 							runSyncFn(
 								runVisualReadinessFx({
 									generation,
@@ -151,7 +163,6 @@ export const createActorVisualFx = Effect.fn("createActorVisualFx")(function* ({
 	palette,
 	size,
 	textures,
-	effectLayers,
 	foregroundLayer,
 	occlusionLayer,
 }: createActorVisualFx.Props) {
@@ -166,15 +177,12 @@ export const createActorVisualFx = Effect.fn("createActorVisualFx")(function* ({
 			: textures.acquireMaterialFn(item.compositeMaterial, {
 					shadow,
 				});
-	const effectLease =
-		item.effect === undefined ? undefined : textures.acquireFn(item.effect.sourceUrl);
 	let texturesReleased = false;
 	const releaseTexturesFn = () => {
 		if (texturesReleased) return;
 		texturesReleased = true;
 		primaryLease.releaseFn();
 		compositeLease?.releaseFn();
-		effectLease?.releaseFn();
 	};
 	const container = new Container({
 		eventMode: "none",
@@ -198,7 +206,6 @@ export const createActorVisualFx = Effect.fn("createActorVisualFx")(function* ({
 		alpha: 0.8,
 	});
 	compositeOcclusion.visible = item.compositeMaterial !== undefined;
-	const effectSprite = item.effect === undefined ? undefined : new Sprite(Texture.EMPTY);
 	const badgeBackground = new Graphics();
 	const badge = new Text({
 		style: {
@@ -221,10 +228,6 @@ export const createActorVisualFx = Effect.fn("createActorVisualFx")(function* ({
 	const compositeLighting = yield* createArtworkLightingFx(composite);
 	occlusionLayer?.attach(primaryOcclusion, compositeOcclusion);
 	foregroundLayer?.attach(badgeBackground, badge);
-	if (effectSprite !== undefined && item.effect !== undefined) {
-		container.addChild(effectSprite);
-		effectLayers?.[item.effect.blend].attach(effectSprite);
-	}
 	const visual = {
 		container,
 		primary,
@@ -235,7 +238,6 @@ export const createActorVisualFx = Effect.fn("createActorVisualFx")(function* ({
 		compositeShadow,
 		primaryOcclusion,
 		compositeOcclusion,
-		effectSprite,
 		badge,
 		badgeBackground,
 		readyListeners: new Set(),
@@ -261,7 +263,10 @@ export const createActorVisualFx = Effect.fn("createActorVisualFx")(function* ({
 		compositeShadowTextureFx: compositeLease?.shadowTextureFx ?? Effect.succeed(Texture.EMPTY),
 		compositeOcclusionTextureFx:
 			compositeLease?.occlusionTextureFx ?? Effect.succeed(Texture.EMPTY),
-		effectTextureFx: effectLease?.textureFx ?? Effect.succeed(Texture.EMPTY),
+		primaryBloomTextureFx: primaryLease.bloomTextureFx ?? Effect.succeed(undefined),
+		compositeBloomTextureFx: compositeLease?.bloomTextureFx ?? Effect.succeed(undefined),
+		primaryEmissiveTextureFx: primaryLease.emissiveTextureFx ?? Effect.succeed(undefined),
+		compositeEmissiveTextureFx: compositeLease?.emissiveTextureFx ?? Effect.succeed(undefined),
 		frames,
 		primaryTextureFx: primaryLease.textureFx,
 		primaryShadowTextureFx: primaryLease.shadowTextureFx,

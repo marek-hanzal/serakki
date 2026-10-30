@@ -43,15 +43,6 @@ export const useStudioMaterialFormController = ({
 				uid,
 				title: "",
 				artworkUid: "",
-				roughness: {
-					factor: 0.65,
-				},
-				metallic: {
-					factor: 0,
-				},
-				specular: {
-					factor: 1,
-				},
 			},
 		};
 	});

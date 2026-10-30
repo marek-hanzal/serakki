@@ -232,6 +232,7 @@ export const readGameResourceUsagesFn = (config: GameConfig): readGameResourceUs
 			"roughness",
 			"metallic",
 			"specular",
+			"emissive",
 		] as const) {
 			const resourceUid = material[channel]?.artworkUid;
 			if (resourceUid === undefined) continue;
@@ -277,24 +278,6 @@ export const readGameResourceUsagesFn = (config: GameConfig): readGameResourceUs
 					"items",
 					itemUid,
 					"music",
-				],
-			});
-		}
-		if (item.artwork.effect !== undefined) {
-			usages.push({
-				resourceUid: item.artwork.effect.artworkUid,
-				resourceType: "artwork",
-				owner: "item",
-				ownerId: itemUid,
-				ownerUid: item.uid,
-				ownerLabel: item.title,
-				roleLabel: "Artwork effect",
-				path: [
-					"items",
-					itemUid,
-					"artwork",
-					"effect",
-					"artworkUid",
 				],
 			});
 		}

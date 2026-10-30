@@ -7,7 +7,7 @@ interface ArtworkPreviewProps extends useArtworkPreviewController.Props {
 	readonly className?: string;
 }
 
-/** Shows the exact Pixi tint and blend on a tile with room for authored overflow. */
+/** Shows the authored Artwork composition inside its full tile bounds. */
 export const ArtworkPreview = ({ className, ...props }: ArtworkPreviewProps) => {
 	const { hostRef, failed } = useArtworkPreviewController(props);
 	return (

@@ -33,13 +33,31 @@ export namespace createAtmospherePreviewFx {
 	}
 }
 
+const minimumItemSpan = 1.35;
+
+/** Fits the authored silhouette and both material halos without changing physical Board geometry. */
+const readItemPreviewSpanFn = (items: createAtmospherePreviewFx.Frame["items"]) => {
+	let span = minimumItemSpan;
+	for (const item of items) {
+		if (item === undefined) continue;
+		const radius = Math.max(
+			item.material.definition.emissive?.bloom.radius ?? 0,
+			item.compositeMaterial?.definition.emissive?.bloom.radius ?? 0,
+		);
+		span = Math.max(span, item.artworkScale * (1 + 2 * radius));
+	}
+	return span;
+};
+
 /** A static Board composition owns no gameplay clock, interaction, Runtime or persistence. */
 export const createAtmospherePreviewFx = Effect.fn("createAtmospherePreviewFx")(function* ({
 	host,
 	reportFailureFn,
+	layout: composition = "board",
 }: {
 	readonly host: HTMLElement;
 	readonly reportFailureFn: (cause: unknown) => void;
+	readonly layout?: "board" | "item";
 }) {
 	const scope = yield* Scope.make();
 	let closed = false;
@@ -74,8 +92,8 @@ export const createAtmospherePreviewFx = Effect.fn("createAtmospherePreviewFx")(
 		);
 		const palette = yield* readScenePaletteFx(host);
 		const layout = readMainLayoutFn({
-			boardWidth: 6,
-			boardHeight: 4,
+			boardWidth: composition === "item" ? 3 : 6,
+			boardHeight: composition === "item" ? 3 : 4,
 		});
 		const root = yield* Effect.acquireRelease(
 			Effect.sync(
@@ -99,24 +117,11 @@ export const createAtmospherePreviewFx = Effect.fn("createAtmospherePreviewFx")(
 		});
 		const mask = new Graphics();
 		const occlusionLayer = new RenderLayer();
-		const effects = {
-			multiply: new RenderLayer(),
-			screen: new RenderLayer(),
-		};
-		root.addChild(
-			lightingContainer,
-			mask,
-			occlusionLayer,
-			artwork,
-			effects.multiply,
-			effects.screen,
-		);
+		root.addChild(lightingContainer, mask, occlusionLayer, artwork);
 		for (const layer of [
 			lightingContainer,
 			occlusionLayer,
 			artwork,
-			effects.multiply,
-			effects.screen,
 		])
 			layer.mask = mask;
 		application.stage.addChild(root);
@@ -153,9 +158,13 @@ export const createAtmospherePreviewFx = Effect.fn("createAtmospherePreviewFx")(
 			(owner) => owner.closeFx,
 		);
 		const runSyncFn = Effect.runSyncWith(yield* Effect.context<never>());
+		let itemSpan = minimumItemSpan;
 		const fitFx = Effect.gen(function* () {
 			const { width, height } = application.app.screen;
-			const scale = Math.min(width / layout.width, height / layout.height);
+			const scale =
+				composition === "item"
+					? Math.min(width, height) / (layout.cellSize * itemSpan)
+					: Math.min(width / layout.width, height / layout.height);
 			application.stage.scale.set(scale);
 			application.stage.position.set(
 				(width - layout.width * scale) / 2,
@@ -185,8 +194,8 @@ export const createAtmospherePreviewFx = Effect.fn("createAtmospherePreviewFx")(
 						scope: "board",
 						space: 0,
 						position: {
-							x: 1 + (index % 3) * 2,
-							y: 1 + Math.floor(index / 3) * 2,
+							x: composition === "item" ? 1 : 1 + (index % 3) * 2,
+							y: composition === "item" ? 1 : 1 + Math.floor(index / 3) * 2,
 						},
 					},
 					running: false,
@@ -256,12 +265,16 @@ export const createAtmospherePreviewFx = Effect.fn("createAtmospherePreviewFx")(
 							yield* store.setActorFx(actor);
 							const face = actor.currentVisual;
 							occlusionLayer.attach(face.primaryOcclusion, face.compositeOcclusion);
-							if (face.effectSprite !== undefined && face.item.effect !== undefined)
-								effects[face.item.effect.blend].attach(face.effectSprite);
 						}
 						environment = {
 							lighting: frame.lighting,
 						};
+						if (composition === "item") {
+							// The surrounding ground retains the shared lighting/shadow path;
+							// only camera framing closes in on the one Item and its halo.
+							itemSpan = readItemPreviewSpanFn(frame.items);
+							yield* fitFx;
+						}
 						yield* lighting.setTimeFx(frame.time);
 						yield* application.frames.invalidateFx;
 					}).pipe(Effect.uninterruptible);

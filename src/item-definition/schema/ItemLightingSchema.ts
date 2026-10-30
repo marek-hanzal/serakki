@@ -14,7 +14,7 @@ export const ItemLightingSchema = z
 			"Color that darkens the lit Board just below this Item. The soft contact outline disappears on black ground; white turns it off.",
 		),
 		source: PointLightSchema.optional().describe(
-			"Optional light emitted into the surroundings, independent of Artwork effects.",
+			"Optional light emitted into the surroundings, independent of material emission and bloom.",
 		),
 	})
 	.strict()

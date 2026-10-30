@@ -8,7 +8,6 @@ export type FormValues = Omit<
 > & {
 	readonly artwork: {
 		readonly scale: number;
-		readonly effect?: ItemSchema.Type["artwork"]["effect"];
 		readonly default: [
 			string,
 			string,

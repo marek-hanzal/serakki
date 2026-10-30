@@ -50,10 +50,6 @@ export const createHarnessFn = (
 	onCrossfadeFn: (completeFn: () => void) => void = (completeFn) => completeFn(),
 	textureFxFn: (url: string) => Effect.Effect<Texture> = () => Effect.succeed(Texture.WHITE),
 ) => {
-	const effectLayers = {
-		multiply: new RenderLayer(),
-		screen: new RenderLayer(),
-	};
 	const occlusionLayer = new RenderLayer();
 	const invalidateFn = vi.fn();
 	const frames = {
@@ -78,7 +74,6 @@ export const createHarnessFn = (
 	};
 	const actor = Effect.runSync(
 		createTileActorFx({
-			effectLayers,
 			occlusionLayer,
 			frames,
 			item,
@@ -105,7 +100,6 @@ export const createHarnessFn = (
 		);
 	return {
 		actor,
-		effectLayers,
 		occlusionLayer,
 		invalidateFn,
 		updateFn,

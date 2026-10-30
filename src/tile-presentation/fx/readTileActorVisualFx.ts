@@ -33,9 +33,10 @@ export const readTileActorVisualFx = Effect.fnUntraced(function* ({
 			definition,
 			albedo: game.getResourceUrlFn(definition.artworkUid),
 			normal: sourceFn(definition.normal?.artworkUid),
-			roughness: sourceFn(definition.roughness.artworkUid),
-			metallic: sourceFn(definition.metallic.artworkUid),
-			specular: sourceFn(definition.specular.artworkUid),
+			roughness: sourceFn(definition.roughness?.artworkUid),
+			metallic: sourceFn(definition.metallic?.artworkUid),
+			specular: sourceFn(definition.specular?.artworkUid),
+			emissive: sourceFn(definition.emissive?.artworkUid),
 		} satisfies ArtworkMaterial;
 	});
 	return {
@@ -46,19 +47,6 @@ export const readTileActorVisualFx = Effect.fnUntraced(function* ({
 					lighting: item.lighting,
 				}),
 		artworkScale: item.artwork.scale,
-		...(item.artwork.effect === undefined
-			? {}
-			: {
-					effect: {
-						color: item.artwork.effect.color,
-						scale: item.artwork.effect.scale,
-						offsetX: item.artwork.effect.offsetX,
-						offsetY: item.artwork.effect.offsetY,
-						intensity: item.artwork.effect.intensity,
-						blend: item.artwork.effect.blend,
-						sourceUrl: game.getResourceUrlFn(item.artwork.effect.artworkUid),
-					},
-				}),
 		material: yield* resolveFx(sourceIds[0]),
 		...(sourceIds[1] === undefined
 			? {}

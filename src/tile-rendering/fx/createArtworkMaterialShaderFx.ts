@@ -2,7 +2,6 @@ import { Effect } from "effect";
 import { Shader, Texture, UniformGroup } from "pixi.js";
 import type { MaterialSchema } from "~/artwork-material/schema/MaterialSchema";
 import type { Light } from "~/lighting/type/Light";
-import type { LightRadiance } from "~/lighting/type/LightRadiance";
 import { readLightRadianceFn } from "~/lighting/fn/readLightRadianceFn";
 import type { ArtworkSurfaceLighting } from "~/tile-rendering/type/ArtworkSurfaceLighting";
 import type { createArtworkLightSourcesFx } from "~/tile-rendering/fx/createArtworkLightSourcesFx";
@@ -21,7 +20,7 @@ export namespace createArtworkMaterialShaderFx {
 		readonly settings: ArtworkSurfaceLighting;
 		readonly material: MaterialSchema.Type;
 		readonly ambient: Light;
-		readonly emission: LightRadiance;
+		readonly emissive?: Texture;
 		readonly maxBrightness: number;
 		readonly ambientSaturation: number;
 		readonly owner: number;
@@ -61,6 +60,7 @@ precision highp float; precision highp int;
 in vec2 vUV; in vec2 vMaterialUV; in vec4 vColor; out vec4 finalColor;
 uniform sampler2D uTexture; uniform sampler2D uNormal; uniform sampler2D uSurface;
 uniform highp usampler2D uLights;
+uniform sampler2D uEmissive;
 uniform vec4 uAmbient; uniform vec4 uEmission; uniform vec4 uMeta; uniform vec4 uNormalParams;
 uniform vec4 uFactors; uniform vec4 uPoseX; uniform vec4 uPoseY;
 const vec3 weights=vec3(0.2126,0.7152,0.0722);
@@ -95,7 +95,7 @@ void main() {
   float influence=uNormalParams.y,roughness=max(.045,rms.r),a2=pow(roughness,4.0);
   vec2 point=uPoseX.xy+vMaterialUV.x*uPoseX.zw+vMaterialUV.y*uPoseY.xy;
   vec2 tangent=normalize(uPoseX.zw),bitangent=normalize(uPoseY.xy);
-  vec3 diffuseLight=uEmission.rgb,specularLight=vec3(0.0);
+  vec3 diffuseLight=vec3(0.0),specularLight=vec3(0.0);
   float energy=dot(uAmbient.rgb,weights),gradedEnergy=energy*uMeta.x;
   for(int index=0;index<int(uMeta.y);index++) {
     vec4 position=sourceData(index,0);vec2 delta=position.xy-point;
@@ -130,6 +130,10 @@ void main() {
   if(budget>0.0 && peak>knee) gain=(knee+shoulder*(peak-knee)/(shoulder+peak-knee))/peak;
   vec3 lit=albedo*(ambient+diffuseLight*gain)+specularLight*gain;
   vec3 graded=max(vec3(0.0),mix(vec3(dot(lit,weights)),lit,saturation));
+  if(uEmission.a>0.0) {
+    vec4 emissionMap=textureLod(uEmissive,vMaterialUV,0.0);
+    graded+=pow(emissionMap.rgb/max(emissionMap.a,.00001),vec3(2.2))*emissionMap.a*uEmission.rgb;
+  }
   float gradedPeak=max(graded.r,max(graded.g,graded.b));
   if(gradedPeak>uAmbient.a) graded*=uAmbient.a/gradedPeak;
   finalColor=vec4(pow(graded,vec3(1.0/2.2))*picture.a,picture.a)*vColor;
@@ -147,6 +151,7 @@ struct SurfaceUniforms { uAmbient:vec4<f32>,uEmission:vec4<f32>,uMeta:vec4<f32>,
 @group(2) @binding(4) var uLights:texture_2d<u32>;
 @group(2) @binding(5) var uSurface:texture_2d<f32>;
 @group(2) @binding(6) var uMapSampler:sampler;
+@group(2) @binding(7) var uEmissive:texture_2d<f32>;
 struct VertexOutput { @builtin(position) position:vec4<f32>,@location(0) uv:vec2<f32>,@location(1) materialUv:vec2<f32>,@location(2) color:vec4<f32>, };
 @vertex fn mainVertex(@location(0) aPosition:vec2<f32>,@location(1) aUV:vec2<f32>,@location(2) aMaterialUV:vec2<f32>) -> VertexOutput {
   let p=globalUniforms.uProjectionMatrix*globalUniforms.uWorldTransformMatrix*localUniforms.uTransformMatrix*vec3<f32>(aPosition,1.0);
@@ -184,7 +189,7 @@ fn reflection(n:vec3<f32>,l:vec3<f32>,h:vec3<f32>,f:vec3<f32>,a2:f32)->vec3<f32>
   let weights=vec3<f32>(0.2126,0.7152,0.0722);
   let point=surfaceUniforms.uPoseX.xy+materialUv.x*surfaceUniforms.uPoseX.zw+materialUv.y*surfaceUniforms.uPoseY.xy;
   let tangent=normalize(surfaceUniforms.uPoseX.zw);let bitangent=normalize(surfaceUniforms.uPoseY.xy);
-  var diffuseLight=surfaceUniforms.uEmission.rgb;var specularLight=vec3<f32>(0.0);
+  var diffuseLight=vec3<f32>(0.0);var specularLight=vec3<f32>(0.0);
   var energy=dot(surfaceUniforms.uAmbient.rgb,weights);var gradedEnergy=energy*surfaceUniforms.uMeta.x;
   for(var index=0;index<i32(surfaceUniforms.uMeta.y);index++) {
     let position=sourceData(index,0);let delta=position.xy-point;let distanceSquared=dot(delta,delta);
@@ -214,7 +219,12 @@ fn reflection(n:vec3<f32>,l:vec3<f32>,h:vec3<f32>,f:vec3<f32>,a2:f32)->vec3<f32>
   let peak=max(local.r,max(local.g,local.b));let knee=budget*.7;let shoulder=budget-knee;
   var gain=select(0.0,1.0,budget>0.0);if(budget>0.0 && peak>knee) { gain=(knee+shoulder*(peak-knee)/(shoulder+peak-knee))/peak; }
   let lit=albedo*(ambient+diffuseLight*gain)+specularLight*gain;
-  var graded=max(vec3<f32>(0.0),mix(vec3<f32>(dot(lit,weights)),lit,saturation));let gradedPeak=max(graded.r,max(graded.g,graded.b));
+  var graded=max(vec3<f32>(0.0),mix(vec3<f32>(dot(lit,weights)),lit,saturation));
+  if(surfaceUniforms.uEmission.a>0.0) {
+    let emissionMap=textureSampleLevel(uEmissive,uMapSampler,materialUv,0.0);
+    graded+=pow(emissionMap.rgb/max(emissionMap.a,.00001),vec3<f32>(2.2))*emissionMap.a*surfaceUniforms.uEmission.rgb;
+  }
+  let gradedPeak=max(graded.r,max(graded.g,graded.b));
   if(gradedPeak>ceiling) { graded*=ceiling/gradedPeak; }
   return vec4<f32>(pow(graded,vec3<f32>(1.0/2.2))*picture.a,picture.a)*color;
 }`;
@@ -274,6 +284,7 @@ export const createArtworkMaterialShaderFx = Effect.fn("createArtworkMaterialSha
 				uNormal: Texture.EMPTY.source,
 				uLights: Texture.EMPTY.source,
 				uSurface: Texture.WHITE.source,
+				uEmissive: Texture.WHITE.source,
 				uMapSampler: Texture.WHITE.source.style,
 			},
 		});
@@ -285,6 +296,7 @@ export const createArtworkMaterialShaderFx = Effect.fn("createArtworkMaterialSha
 				shader.resources.uNormal = input.normal.source;
 				shader.resources.uLights = input.lights.texture.source;
 				shader.resources.uSurface = input.surface.source;
+				shader.resources.uEmissive = (input.emissive ?? Texture.WHITE).source;
 				shader.resources.uMapSampler = input.surface.source.style;
 				const ambient = readLightRadianceFn(input.ambient);
 				uniforms.uniforms.uAmbient.set([
@@ -293,11 +305,17 @@ export const createArtworkMaterialShaderFx = Effect.fn("createArtworkMaterialSha
 					ambient.blue,
 					input.maxBrightness ** 2.2,
 				]);
+				const emission = input.material.emissive;
+				const radiance = readLightRadianceFn({
+					color:
+						emission === undefined ? 0 : Number.parseInt(emission.color.slice(1), 16),
+					intensity: emission?.intensity ?? 0,
+				});
 				uniforms.uniforms.uEmission.set([
-					input.emission.red,
-					input.emission.green,
-					input.emission.blue,
-					0,
+					radiance.red,
+					radiance.green,
+					radiance.blue,
+					emission?.intensity ?? 0,
 				]);
 				uniforms.uniforms.uMeta.set([
 					input.ambientSaturation,
@@ -320,9 +338,9 @@ export const createArtworkMaterialShaderFx = Effect.fn("createArtworkMaterialSha
 					0,
 				]);
 				uniforms.uniforms.uFactors.set([
-					input.material.roughness.factor,
-					input.material.metallic.factor,
-					input.material.specular.factor,
+					input.material.roughness?.factor ?? 1,
+					input.material.metallic?.factor ?? 0,
+					input.material.specular?.factor ?? 0,
 					0,
 				]);
 				uniforms.uniforms.uPoseX.set([

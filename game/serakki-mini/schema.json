@@ -391,6 +391,7 @@
 					"additionalProperties": false
 				},
 				"roughness": {
+					"description": "Surface roughness: 0 smooth, 1 rough. Omission disables this channel (fully rough).",
 					"type": "object",
 					"properties": {
 						"factor": {
@@ -407,10 +408,10 @@
 					"required": [
 						"factor"
 					],
-					"additionalProperties": false,
-					"description": "Surface roughness: 0 smooth, 1 rough."
+					"additionalProperties": false
 				},
 				"metallic": {
+					"description": "Metal coverage: 0 dielectric, 1 metal. Omission disables metal response.",
 					"type": "object",
 					"properties": {
 						"factor": {
@@ -427,10 +428,10 @@
 					"required": [
 						"factor"
 					],
-					"additionalProperties": false,
-					"description": "Metal coverage: 0 dielectric, 1 metal."
+					"additionalProperties": false
 				},
 				"specular": {
+					"description": "Dielectric reflection weight: 0 off, 1 standard. Omission disables dielectric reflection. Metals use base color.",
 					"type": "object",
 					"properties": {
 						"factor": {
@@ -447,20 +448,65 @@
 					"required": [
 						"factor"
 					],
-					"additionalProperties": false,
-					"description": "Dielectric reflection weight: 0 off, 1 standard. Metals use base color."
+					"additionalProperties": false
+				},
+				"emissive": {
+					"description": "Self-lit surface and derived bloom. Independent of Item Lighting and reflected surface response.",
+					"type": "object",
+					"properties": {
+						"artworkUid": {
+							"description": "Optional sRGB emission Artwork; RGB sets emitted color and alpha masks its intensity. Its canvas aligns with base Artwork.",
+							"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
+						},
+						"color": {
+							"type": "string",
+							"pattern": "^#[\\da-fA-F]{6}$",
+							"description": "Emission tint. Without a map, this color covers the base Artwork silhouette."
+						},
+						"intensity": {
+							"type": "number",
+							"minimum": 0,
+							"maximum": 64,
+							"description": "Visual emission strength, including in complete darkness. Does not emit Engine light."
+						},
+						"bloom": {
+							"type": "object",
+							"properties": {
+								"intensity": {
+									"type": "number",
+									"minimum": 0,
+									"maximum": 4,
+									"description": "Halo strength derived from this Material's emission; 0 disables bloom."
+								},
+								"radius": {
+									"type": "number",
+									"minimum": 0,
+									"maximum": 1,
+									"description": "Bloom spread in full original Artwork widths, independent of image trimming."
+								}
+							},
+							"required": [
+								"intensity",
+								"radius"
+							],
+							"additionalProperties": false
+						}
+					},
+					"required": [
+						"color",
+						"intensity",
+						"bloom"
+					],
+					"additionalProperties": false
 				}
 			},
 			"required": [
 				"uid",
 				"title",
-				"artworkUid",
-				"roughness",
-				"metallic",
-				"specular"
+				"artworkUid"
 			],
 			"additionalProperties": false,
-			"description": "A reusable Artwork material with normal, roughness, metallic and specular maps."
+			"description": "A reusable Artwork material with normal, roughness, metallic, specular and emissive maps, and material-owned bloom."
 		},
 		"AtmosphereSchema": {
 			"type": "object",
@@ -1401,59 +1447,6 @@
 			],
 			"description": "A one- or two-layer Material composition in back-to-front order."
 		},
-		"ArtworkEffectSchema": {
-			"type": "object",
-			"properties": {
-				"artworkUid": {
-					"description": "The exact Artwork resource used as the effect texture.",
-					"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
-				},
-				"color": {
-					"type": "string",
-					"pattern": "^#[\\da-fA-F]{6}$",
-					"description": "The RGB tint multiplied into the Artwork texture, in #RRGGBB form."
-				},
-				"scale": {
-					"type": "number",
-					"minimum": 0.25,
-					"maximum": 3,
-					"description": "Effect canvas size relative to the full tile, independent of artwork.scale."
-				},
-				"offsetX": {
-					"type": "number",
-					"description": "Horizontal offset from the tile center, as a percentage of the full tile; positive moves right."
-				},
-				"offsetY": {
-					"type": "number",
-					"description": "Vertical offset from the tile center, as a percentage of the full tile; positive moves down."
-				},
-				"intensity": {
-					"type": "number",
-					"minimum": 0,
-					"maximum": 1,
-					"description": "The effect opacity, from 0 through 1."
-				},
-				"blend": {
-					"type": "string",
-					"enum": [
-						"screen",
-						"multiply"
-					],
-					"description": "Screen lightens the board; multiply darkens it for shadows."
-				}
-			},
-			"required": [
-				"artworkUid",
-				"color",
-				"scale",
-				"offsetX",
-				"offsetY",
-				"intensity",
-				"blend"
-			],
-			"additionalProperties": false,
-			"description": "One custom Artwork effect tinted and blended over the board with its Item visual."
-		},
 		"ArtworkSchema": {
 			"type": "object",
 			"properties": {
@@ -1466,10 +1459,6 @@
 				"default": {
 					"description": "The default one- or two-layer Material composition in back-to-front order.",
 					"$ref": "urn:serakki:schema:project#/$defs/item.CompositionSchema"
-				},
-				"effect": {
-					"description": "An optional custom Artwork effect that follows the Item visual and its animation.",
-					"$ref": "urn:serakki:schema:project#/$defs/ArtworkEffectSchema"
 				}
 			},
 			"required": [
@@ -1495,7 +1484,7 @@
 					"$ref": "urn:serakki:schema:project#/$defs/AtmosphereColorSchema"
 				},
 				"source": {
-					"description": "Optional light emitted into the surroundings, independent of Artwork effects.",
+					"description": "Optional light emitted into the surroundings, independent of material emission and bloom.",
 					"$ref": "urn:serakki:schema:project#/$defs/PointLightSchema"
 				}
 			},
@@ -1541,10 +1530,6 @@
 					"maximum": 2,
 					"description": "Surface saturation where this source dominates: 0 grayscale, 1 original, 2 vivid. Blends by incident energy with the atmosphere and other sources."
 				},
-				"selfTint": {
-					"description": "Color and boost applied to this light source’s own artwork.",
-					"$ref": "urn:serakki:schema:project#/$defs/LightTintSchema"
-				},
 				"itemTint": {
 					"description": "Color and boost this source adds to nearby Item artwork, fading with distance.",
 					"$ref": "urn:serakki:schema:project#/$defs/LightTintSchema"
@@ -1559,7 +1544,6 @@
 				"color",
 				"intensity",
 				"saturation",
-				"selfTint",
 				"itemTint",
 				"radius"
 			],

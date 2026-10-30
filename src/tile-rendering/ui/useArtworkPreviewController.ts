@@ -54,16 +54,16 @@ export const useArtworkPreviewController = (
 			setRuntimeFn(undefined);
 		};
 	}, []);
-	const { artworkUrls, effect, scale } = props;
+	const { materials, scale, lighting } = props;
 	useEffect(() => {
 		if (runtime === undefined) return;
 		const controller = new AbortController();
 		setFailedFn(false);
 		void RendererRuntime.runPromiseExit(
 			runtime.updateFx({
-				artworkUrls,
-				effect,
+				materials,
 				scale,
+				lighting,
 			}),
 			{
 				signal: controller.signal,
@@ -78,8 +78,8 @@ export const useArtworkPreviewController = (
 		});
 		return () => controller.abort();
 	}, [
-		artworkUrls,
-		effect,
+		materials,
+		lighting,
 		runtime,
 		scale,
 	]);
