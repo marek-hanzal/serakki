@@ -40,7 +40,7 @@ export const readItemSchemaIssuesFn = (
 			)
 			.with("move", () => MoveOutcomeSchema)
 			.with("space", () => SpaceOutcomeSchema)
-			.with("space", () => SpaceResetOutcomeSchema)
+			.with("space-reset", () => SpaceResetOutcomeSchema)
 			.otherwise(() => undefined);
 		const diagnosed = schema?.safeParse(value);
 		if (diagnosed === undefined || diagnosed.success)

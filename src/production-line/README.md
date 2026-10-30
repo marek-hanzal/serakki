@@ -11,7 +11,7 @@ Each authored Line has an immutable generated `uid`, unique across the project. 
 | Domain | Owns | Public entrypoints |
 | --- | --- | --- |
 | `production-condition` | Single conditions and ordered short-circuit conjunctions against the caller's pinned Runtime | [`whenFx.ts`](../production-condition/fx/whenFx.ts), [`evaluateConditionsFx.ts`](../production-condition/fx/evaluateConditionsFx.ts) |
-| `outcome` | Typed Item/Move/Space/Space/Playlist outcome schemas; deterministic resolution and ordered application | [`resolveOutcomeTableFx.ts`](../outcome/fx/resolveOutcomeTableFx.ts) |
+| `outcome` | Typed Item/Move/Space/Space-reset/Playlist outcome schemas; deterministic resolution and ordered application | [`resolveOutcomeTableFx.ts`](../outcome/fx/resolveOutcomeTableFx.ts) |
 | `production-action` | Immediate action admission, action inputs and unit settlement | [`resolveActionRuleFx.ts`](../production-action/fx/resolveActionRuleFx.ts), [`settleActionUnitsFx.ts`](../production-action/fx/settleActionUnitsFx.ts) |
 | `production-input` | Material resolution, buffers, autofill, withdrawal and storage mutation | [`resolveInputRunFx.ts`](../production-input/fx/resolveInputRunFx.ts), [`applyInputRunPlanFx.ts`](../production-input/fx/applyInputRunPlanFx.ts) |
 | `production-line` | Line definitions, rules, reads and one pinned-snapshot run plan | [`fx/resolveLineRunFx.ts`](fx/resolveLineRunFx.ts) |
