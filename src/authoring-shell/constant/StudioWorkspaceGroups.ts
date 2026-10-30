@@ -1,4 +1,4 @@
-import { Boxes, FolderCog, Music2, Palette, type LucideIcon } from "lucide-react";
+import { Boxes, FolderCog, Music2, Palette, GitBranch, type LucideIcon } from "lucide-react";
 import type { StudioWorkspaceRoutes } from "~/authoring-shell/constant/StudioWorkspaceRoutes";
 
 export const StudioWorkspaceGroups = [
@@ -18,6 +18,25 @@ export const StudioWorkspaceGroups = [
 			{
 				id: "atmospheres",
 				description: "Lighting & environments",
+			},
+		],
+	},
+	{
+		id: "logic",
+		icon: GitBranch,
+		label: "Logic",
+		links: [
+			{
+				id: "rulesets",
+				description: "Named groups of rules",
+			},
+			{
+				id: "conditions",
+				description: "Alternative requirements",
+			},
+			{
+				id: "influences",
+				description: "Conditional production adjustments",
 			},
 		],
 	},

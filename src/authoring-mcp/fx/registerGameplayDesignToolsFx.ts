@@ -161,6 +161,10 @@ const readItemDeleteImpactTextFx = Effect.fn("readItemDeleteImpactTextFx")(funct
 		for (const blocker of blockers)
 			lines.push(`- ${blocker.path.join(".")}: ${blocker.message}`);
 	}
+	if (impact === null) {
+		lines.push("Force delete unavailable: remove this Item from its RuleSets first.");
+		return lines.join("\n");
+	}
 	lines.push(
 		"Force cleanup:",
 		`- Lines removed: ${formatListFn(impact.removedLines.map(({ ownerItemUid, lineUid }) => `${ownerItemUid}/${lineUid}`))}`,

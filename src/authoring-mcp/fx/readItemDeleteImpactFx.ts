@@ -14,13 +14,16 @@ export const readItemDeleteImpactFx = Effect.fn("readItemDeleteImpactFx")(functi
 		config: project.config,
 		itemUid,
 	});
-	const forced = yield* forceDeleteFx({
+	const impact = yield* forceDeleteFx({
 		config: project.config,
 		itemUid,
-	});
+	}).pipe(
+		Effect.map(({ impact }) => impact),
+		Effect.catchTag("StudioProjectRepositoryError", () => Effect.succeed(null)),
+	);
 	return {
 		blockers,
-		impact: forced.impact,
+		impact,
 		item,
 	};
 });

@@ -1,0 +1,146 @@
+import { Effect } from "effect";
+import { expect, it } from "vitest";
+
+import { readItemDeleteImpactFx } from "~/authoring-mcp/fx/readItemDeleteImpactFx";
+import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
+import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
+import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
+import { createMemoryProjectRepositoryFx } from "~/project-authoring/fx/createMemoryProjectRepositoryFx";
+import { studioTestPayload } from "~test/project-authoring/support/studioTestPayload";
+
+it("preserves named catalogs and rejects dangling writes and Item deletion without publishing a revision", async () => {
+	const config = GameConfigSchema.parse({
+		...studioTestPayload.config,
+		ruleSets: [
+			{
+				uid: "water-present",
+				title: "Water present",
+				rules: [
+					{
+						type: "exists",
+						query: {
+							selector: {
+								type: "item",
+								itemUid: "water",
+							},
+							distance: "any",
+						},
+					},
+				],
+			},
+		],
+		conditions: [
+			{
+				uid: "has-water",
+				title: "Has water",
+				ruleSets: [
+					{
+						ruleSetUid: "water-present",
+					},
+				],
+			},
+		],
+		influences: [
+			{
+				uid: "water-speed",
+				title: "Water speed",
+				conditionUid: "has-water",
+				modifier: {
+					type: "duration-multiplier",
+					multiplier: 0.5,
+				},
+			},
+		],
+	});
+	const creation = {
+		...studioTestPayload,
+		version: {
+			major: 1,
+			minor: 0,
+		},
+		config,
+	};
+	const repository = await Effect.runPromise(
+		createMemoryProjectRepositoryFx({
+			projects: [],
+		}),
+	);
+	await expect(
+		Effect.runPromise(
+			repository.createProjectFx({
+				...creation,
+				config: {
+					...config,
+					items: {},
+				},
+			}),
+		),
+	).rejects.toThrow("ruleSets.0.rules.0.query.selector.itemUid");
+	expect(await Effect.runPromise(repository.listProjectsFx)).toEqual([]);
+	const created = await Effect.runPromise(repository.createProjectFx(creation));
+	const saved = serializeGameConfigFn(created.config);
+	expect(saved.ruleSets).toEqual(config.ruleSets);
+	expect(saved.conditions).toEqual(config.conditions);
+	expect(saved.influences).toEqual(config.influences);
+	for (const patch of [
+		{
+			ruleSets: [],
+		},
+		{
+			conditions: [],
+		},
+		{
+			items: {},
+		},
+	]) {
+		await expect(
+			Effect.runPromise(
+				repository.replaceConfigFx({
+					projectId: created.projectId,
+					expectedRevision: created.revision,
+					config: {
+						...saved,
+						...patch,
+					},
+				}),
+			),
+		).rejects.toThrow("references missing");
+		expect(await Effect.runPromise(repository.readProjectFx(created.projectId))).toEqual(
+			created,
+		);
+	}
+	const snapshot = await Effect.runPromise(repository.readSnapshotFx(created.projectId));
+	if (snapshot === null) throw new Error("Missing authored project snapshot.");
+	await expect(
+		Effect.runPromise(
+			repository.replaceProjectFx({
+				...snapshot,
+				project: {
+					...created,
+					config: prepareGameConfigFn({
+						...saved,
+						ruleSets: [],
+					}),
+				},
+			}),
+		),
+	).rejects.toThrow("conditions.0.ruleSets.0.ruleSetUid");
+	const preview = await Effect.runPromise(readItemDeleteImpactFx(created, "water"));
+	expect(preview.impact).toBeNull();
+	expect(preview.blockers.some(({ path }) => path[0] === "ruleSets")).toBe(true);
+	for (const force of [
+		false,
+		true,
+	])
+		await expect(
+			Effect.runPromise(
+				repository.deleteItemFx({
+					projectId: created.projectId,
+					expectedRevision: created.revision,
+					itemUid: "water",
+					force,
+				}),
+			),
+		).rejects.toThrow(force ? "force delete does not remove RuleSets" : "still referenced");
+	expect(await Effect.runPromise(repository.readProjectFx(created.projectId))).toEqual(created);
+});

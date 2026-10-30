@@ -30,6 +30,8 @@ export const GraphEdgeKindSchema = z.enum([
 	"space-item",
 	"space-atmosphere",
 	"start-space",
+	"condition-ruleset",
+	"influence-condition",
 ]);
 export type GraphEdgeKindSchema = typeof GraphEdgeKindSchema;
 export namespace GraphEdgeKindSchema {

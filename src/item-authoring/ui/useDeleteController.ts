@@ -31,7 +31,7 @@ export namespace useDeleteController {
 		readonly confirming: "safe" | "force" | null;
 		readonly deleting: boolean;
 		readonly error: unknown;
-		readonly forceImpact: forceDeleteFx.Impact;
+		readonly forceImpact: forceDeleteFx.Impact | undefined;
 		readonly openFn: (force: boolean) => void;
 		readonly project: ProjectPayloadSchema.Type;
 	}
@@ -111,8 +111,13 @@ export const useDeleteController = ({
 				forceDeleteFx({
 					config: project.config,
 					itemUid: item.uid,
-				}),
-			).impact,
+				}).pipe(
+					Effect.map(({ impact }) => impact),
+					Effect.catchTag("StudioProjectRepositoryError", () =>
+						Effect.succeed(undefined),
+					),
+				),
+			),
 		[
 			item.uid,
 			project.config,
@@ -128,6 +133,7 @@ export const useDeleteController = ({
 			)
 				return;
 			if (!force && blockers.length > 0) return;
+			if (force && forceImpact === undefined) return;
 			owner.state.set({
 				confirming: force ? "force" : "safe",
 				result: AsyncResult.initial(),
@@ -138,6 +144,7 @@ export const useDeleteController = ({
 			owner,
 			state,
 			blockers.length,
+			forceImpact,
 		],
 	);
 	const cancelFn = useCallback(() => {
@@ -160,6 +167,7 @@ export const useDeleteController = ({
 		)
 			return;
 		if (state.confirming === "safe" && blockers.length > 0) return;
+		if (state.confirming === "force" && forceImpact === undefined) return;
 		const pending = {
 			confirming: state.confirming,
 			result: AsyncResult.initial<void, unknown>(true),
@@ -207,6 +215,7 @@ export const useDeleteController = ({
 		}
 	}, [
 		blockers.length,
+		forceImpact,
 		state,
 		studioEntry,
 		project,

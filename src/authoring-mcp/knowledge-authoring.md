@@ -2,6 +2,16 @@
 
 Read the current project revision before editing, use focused Item, Line, and Space tools, and use `schema` with `format: "text"` for compact write shapes or `format: "json"` for exact JSON. Use `knowledge_search` to find a workflow, then request its authoring topic excerpts. For Board authoring, find a Space with `space_collection`, inspect its map and free cells with `space_read({ format: "text" })`, edit individual placements with `edit_space_cells`, and assign a starting Space with `set_start_space`. A stale revision requires a fresh read.
 
+## Reusable logic catalogues
+
+Hint: ruleset_collection ruleset_read condition_collection condition_read influence_collection influence_read edit_project ruleSets conditions influences
+
+Discover UID/title and revision with `ruleset_collection`, `condition_collection` or `influence_collection` using optional `query`, `page` and `limit`. Read one complete definition with the corresponding `*_read({ uid })` tool; JSON includes the current revision. Inspect registered `RuleSchema`, `RuleSetSchema`, `ConditionSchema` and `InfluenceSchema` through `schema` before writing.
+
+Revision-guarded `edit_project.patch.ruleSets`, `.conditions` and `.influences` replace each supplied whole catalogue. Retain peer entries and submit related edits together. Anonymous Rules combine with AND inside a named RuleSet; named Conditions combine RuleSet references with OR. Primitive and reference NOT preserve the hint chosen from the observed fact before negation. Influences name a Condition and either a duration multiplier or signed millisecond adjustment. Missing references reject before publication; removing a referenced RuleSet, Condition or Item (even Force) rejects. Remove the reference explicitly first.
+
+These definitions are authored and persisted independently; existing inline Line/outcome rules still run. Saving a catalogue does not activate it. Graph exposes exact `ruleset:UID`, `condition:UID` and `influence:UID` structural references without gameplay operations. [CONFIG.md](../../CONFIG.md#reusable-logic) owns the complete authoring contract.
+
 ## Atmospheres and Space assignment
 
 Hint: atmosphere_collection atmosphere_read create_atmosphere edit_atmosphere delete_atmosphere atmosphereUid Space

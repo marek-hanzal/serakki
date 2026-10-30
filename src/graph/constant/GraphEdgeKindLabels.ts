@@ -29,4 +29,6 @@ export const GraphEdgeKindLabels = {
 	"space-item": "Starting Item in Space",
 	"space-atmosphere": "Space atmosphere",
 	"start-space": "Starting space",
+	"condition-ruleset": "Condition alternative",
+	"influence-condition": "Influence condition",
 } as const satisfies Record<GraphEdge["kind"], string>;

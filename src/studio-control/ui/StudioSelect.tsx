@@ -39,6 +39,7 @@ export const StudioSelect = <Value extends string>({
 		options,
 		onChangeFn,
 	});
+	const SelectedIcon = selectedOption?.icon;
 
 	return (
 		<>
@@ -56,7 +57,12 @@ export const StudioSelect = <Value extends string>({
 					},
 				})}
 			>
-				<span>{selectedOption?.label ?? value}</span>
+				<span className="flex min-w-0 items-center gap-2">
+					{SelectedIcon === undefined ? null : (
+						<SelectedIcon className="size-4 shrink-0" />
+					)}
+					<span>{selectedOption?.label ?? value}</span>
+				</span>
 				{selectedOption?.trailingLabel === undefined ? null : (
 					<span className="ml-auto text-subtle tabular-nums">
 						{selectedOption.trailingLabel}
@@ -73,29 +79,44 @@ export const StudioSelect = <Value extends string>({
 						style={floatingStyles}
 						{...getFloatingPropsFn()}
 					>
-						{options.map((option) => (
-							<button
-								data-action={`select ${actionLabel.toLowerCase()} ${option.value}`}
-								className="flex cursor-pointer items-center justify-between gap-3 rounded-lg px-3 py-2 text-left text-sm font-semibold data-[ui-selected=false]:enabled:hover:bg-surface-raised data-[ui-selected=true]:enabled:hover:bg-selection-hover disabled:cursor-not-allowed disabled:opacity-50 data-[ui-selected=false]:text-foreground data-[ui-selected=true]:bg-selection data-[ui-selected=true]:text-accent"
-								disabled={disabled || option.disabled}
-								key={option.value}
-								onClick={() => chooseFn(option.value)}
-								type="button"
-								{...readDataUiFn({
-									dataUi: "StudioSelectOption",
-									state: {
-										selected: option.value === value,
-									},
-								})}
-							>
-								<span>{option.label}</span>
-								{option.trailingLabel === undefined ? null : (
-									<span className="ml-auto text-subtle tabular-nums">
-										{option.trailingLabel}
+						{options.map((option) => {
+							const Icon = option.icon;
+							return (
+								<button
+									data-action={`select ${actionLabel.toLowerCase()} ${option.value}`}
+									className="flex cursor-pointer items-center justify-between gap-3 rounded-lg px-3 py-2 text-left text-sm font-semibold data-[ui-selected=false]:enabled:hover:bg-surface-raised data-[ui-selected=true]:enabled:hover:bg-selection-hover disabled:cursor-not-allowed disabled:opacity-50 data-[ui-selected=false]:text-foreground data-[ui-selected=true]:bg-selection data-[ui-selected=true]:text-accent"
+									disabled={disabled || option.disabled}
+									key={option.value}
+									onClick={() => chooseFn(option.value)}
+									type="button"
+									{...readDataUiFn({
+										dataUi: "StudioSelectOption",
+										state: {
+											selected: option.value === value,
+										},
+									})}
+								>
+									<span className="flex min-w-0 items-start gap-3">
+										{Icon === undefined ? null : (
+											<Icon className="mt-0.5 size-4 shrink-0" />
+										)}
+										<span className="grid min-w-0 gap-0.5">
+											<span>{option.label}</span>
+											{option.description === undefined ? null : (
+												<span className="text-xs font-normal leading-5 text-muted">
+													{option.description}
+												</span>
+											)}
+										</span>
 									</span>
-								)}
-							</button>
-						))}
+									{option.trailingLabel === undefined ? null : (
+										<span className="ml-auto text-subtle tabular-nums">
+											{option.trailingLabel}
+										</span>
+									)}
+								</button>
+							);
+						})}
 					</div>
 				</FloatingPortal>
 			) : null}

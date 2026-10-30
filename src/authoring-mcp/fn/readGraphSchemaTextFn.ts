@@ -37,6 +37,10 @@ const edgeKinds: Record<GraphEdgeKindSchema.Type, string> = {
 	"depletion-item-outcome": "Unit owner → depletion item outcome.",
 	"rule-reference":
 		"Rule owner → referenced item; a condition reference is not a production or consumption relation.",
+	"condition-ruleset":
+		"Condition → referenced RuleSet; each occurrence retains its own negation and source path.",
+	"influence-condition":
+		"Influence → its gating Condition; an authored reference, not an active runtime modifier.",
 	"space-outcome": "Outcome owner → affected space.",
 	"space-reset-outcome": "Outcome owner → definition used to rebuild the exact target instance.",
 	"space-reset-target":
@@ -59,6 +63,9 @@ export const readGraphSchemaTextFn = () =>
 			item: "item:<exact item UID>",
 			space: "space:<exact space UID>",
 			atmosphere: "atmosphere:<exact atmosphere UID>",
+			ruleset: "ruleset:<exact RuleSet UID>",
+			condition: "condition:<exact Condition UID>",
+			influence: "influence:<exact Influence UID>",
 			destination:
 				"destination:previous or destination:inventory:<exact Space UID>; authored recipes, never exact runtime instances",
 			start: "start",
@@ -136,7 +143,7 @@ export const readGraphSchemaTextFn = () =>
 				pagination:
 					"Audit scans the snapshot item index and pages a frozen result in exact node-ID order. Cursor binds snapshot, audit kind and mode. Continuation does not recompute the analysis. Interrupted scans report lower bounds; retry without cursor and with larger safety bounds for a new scan. limit bounds returned rows, never the analyzed scope; count mode returns no rows. Completed scans have exact totals even while their result pages are truncated.",
 			},
-			search: "graph_search requires query and optionally nodeKinds (item, space, destination, start, playlist, atmosphere). It searches human titles and node identities with the canonical Studio exact-first Fuse logic; authored Item nodes also use the same title, UID, description and keywords/alias corpus as item_collection. Other node kinds retain title and identity only. Results are relevance-ordered titled identities, including missing referenced nodes. No item_collection lookup is needed before graph navigation.",
+			search: "graph_search requires query and optionally nodeKinds (item, space, destination, start, playlist, atmosphere, ruleset, condition, influence). It searches human titles and node identities with the canonical Studio exact-first Fuse logic; authored Item nodes also use the same title, UID, description and keywords/alias corpus as item_collection. Other node kinds retain title and identity only. Results are relevance-ordered titled identities, including missing referenced nodes. No item_collection lookup is needed before graph navigation.",
 			connections:
 				"graph_connections requires from, optionally to as an exact direct counterpart. direction defaults both; kinds restricts relationship occurrences. Results are relationship-oriented and may group occurrences belonging to the same authored operation without losing distinct facts. limit counts relationship occurrences, not visual groups. Pages may return Cursor for remaining relationships.",
 			operations:

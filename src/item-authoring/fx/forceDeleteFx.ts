@@ -6,6 +6,7 @@ import { Effect } from "effect";
 import type { GameConfig } from "~/game-config/type/GameConfig";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import { readDeleteBlockersFn } from "~/item-authoring/fn/readDeleteBlockersFn";
+import { ProjectRepositoryError } from "~/project-authoring/error/ProjectRepositoryError";
 
 interface ItemCleanup {
 	readonly lifetimeRuleIndexes: Set<number>;
@@ -52,7 +53,7 @@ const createItemCleanupFn = (): ItemCleanup => ({
 	lineIndexes: new Set(),
 });
 
-/** Mechanically removes one item and every authored structure that directly references it. */
+/** Removes supported direct uses of one Item; named RuleSet references always block deletion. */
 export const forceDeleteFx = Effect.fn("forceDeleteStudioItemFx")(function* ({
 	config,
 	itemUid,
@@ -61,6 +62,13 @@ export const forceDeleteFx = Effect.fn("forceDeleteStudioItemFx")(function* ({
 		config,
 		itemUid,
 	});
+	if (blockers.some(({ path }) => path[0] === "ruleSets"))
+		return yield* Effect.fail(
+			new ProjectRepositoryError({
+				operation: "delete-item",
+				message: `Item ${itemUid} is referenced by RuleSets. Remove those references before deleting it; force delete does not remove RuleSets.`,
+			}),
+		);
 	const itemCleanups = new Map<string, ItemCleanup>();
 	for (const blocker of blockers) {
 		const [root, second, third, fourth, fifth] = blocker.path;

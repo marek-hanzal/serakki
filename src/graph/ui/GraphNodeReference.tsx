@@ -33,6 +33,60 @@ export const GraphNodeReference = ({
 		: undefined;
 	const atmosphereUid = id.startsWith("atmosphere:") ? id.slice("atmosphere:".length) : undefined;
 	const atmosphere = project.config.atmospheres.find((entry) => entry.uid === atmosphereUid);
+	if (id.startsWith("ruleset:")) {
+		const entry = project.config.ruleSets.find((entry) => entry.uid === id.slice(8));
+		if (entry !== undefined)
+			return (
+				<ButtonLink
+					data-action={`open ruleset ${entry.uid}`}
+					from={studioEntry}
+					className={className}
+					to="./rulesets/$ruleSetUid/detail"
+					params={{
+						projectId: project.projectId,
+						ruleSetUid: entry.uid,
+					}}
+				>
+					{entry.title}
+				</ButtonLink>
+			);
+	}
+	if (id.startsWith("condition:")) {
+		const entry = project.config.conditions.find((entry) => entry.uid === id.slice(10));
+		if (entry !== undefined)
+			return (
+				<ButtonLink
+					data-action={`open condition ${entry.uid}`}
+					from={studioEntry}
+					className={className}
+					to="./conditions/$conditionUid/detail"
+					params={{
+						projectId: project.projectId,
+						conditionUid: entry.uid,
+					}}
+				>
+					{entry.title}
+				</ButtonLink>
+			);
+	}
+	if (id.startsWith("influence:")) {
+		const entry = project.config.influences.find((entry) => entry.uid === id.slice(10));
+		if (entry !== undefined)
+			return (
+				<ButtonLink
+					data-action={`open influence ${entry.uid}`}
+					from={studioEntry}
+					className={className}
+					to="./influences/$influenceUid/detail"
+					params={{
+						projectId: project.projectId,
+						influenceUid: entry.uid,
+					}}
+				>
+					{entry.title}
+				</ButtonLink>
+			);
+	}
 	return match({
 		id,
 		item,

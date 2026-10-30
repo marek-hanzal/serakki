@@ -45,6 +45,9 @@ export const EditProjectInputSchema = z
 					),
 				spaces: GameConfigSchema.shape.spaces.optional(),
 				atmospheres: GameConfigSchema.shape.atmospheres.optional(),
+				ruleSets: GameConfigSchema.shape.ruleSets.removeDefault().optional(),
+				conditions: GameConfigSchema.shape.conditions.removeDefault().optional(),
+				influences: GameConfigSchema.shape.influences.removeDefault().optional(),
 				materials: GameConfigSchema.shape.materials
 					.optional()
 					.describe(

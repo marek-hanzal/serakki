@@ -11,10 +11,13 @@ import {
 	type UseInteractionsReturn,
 } from "@floating-ui/react";
 import { useCallback, useRef, useState, type CSSProperties, type RefObject } from "react";
+import type { LucideIcon } from "lucide-react";
 
 export namespace useStudioSelectController {
 	export interface Option<Value extends string> {
 		readonly disabled?: boolean;
+		readonly description?: string;
+		readonly icon?: LucideIcon;
 		readonly label: string;
 		readonly trailingLabel?: string;
 		readonly value: Value;

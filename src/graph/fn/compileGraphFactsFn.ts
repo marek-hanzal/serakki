@@ -135,6 +135,54 @@ export const compileGraphFactsFn = (config: GameConfig): GraphFacts => {
 								],
 				};
 			})
+			.with("ruleset", () => {
+				const index = config.ruleSets.findIndex(({ uid }) => uid === key);
+				const entry = config.ruleSets[index];
+				return {
+					...base,
+					title: entry?.title ?? key,
+					missing: entry === undefined,
+					source:
+						entry === undefined
+							? source
+							: [
+									"ruleSets",
+									index,
+								],
+				};
+			})
+			.with("condition", () => {
+				const index = config.conditions.findIndex(({ uid }) => uid === key);
+				const entry = config.conditions[index];
+				return {
+					...base,
+					title: entry?.title ?? key,
+					missing: entry === undefined,
+					source:
+						entry === undefined
+							? source
+							: [
+									"conditions",
+									index,
+								],
+				};
+			})
+			.with("influence", () => {
+				const index = config.influences.findIndex(({ uid }) => uid === key);
+				const entry = config.influences[index];
+				return {
+					...base,
+					title: entry?.title ?? key,
+					missing: entry === undefined,
+					source:
+						entry === undefined
+							? source
+							: [
+									"influences",
+									index,
+								],
+				};
+			})
 			.with("destination", () => {
 				const inventorySpaceUid = key.startsWith("inventory:") ? key.slice(10) : undefined;
 				const inventorySpace =
@@ -769,6 +817,78 @@ export const compileGraphFactsFn = (config: GameConfig): GraphFacts => {
 			"atmospheres",
 			index,
 		]);
+	for (const [index, ruleSet] of config.ruleSets.entries()) {
+		const owner = nodeFn("ruleset", ruleSet.uid, [
+			"ruleSets",
+			index,
+		]);
+		for (const [ruleIndex, rule] of ruleSet.rules.entries()) {
+			if (rule.type === "constant" || rule.type === "in-stack") continue;
+			const source = [
+				"ruleSets",
+				index,
+				"rules",
+				ruleIndex,
+				"query",
+				"selector",
+				"itemUid",
+			];
+			edgeFn(
+				owner,
+				nodeFn("item", rule.query.selector.itemUid, source),
+				"rule-reference",
+				source,
+				undefined,
+				{
+					condition: rule,
+					not: rule.not,
+					boardLocal: rule.query.distance !== "spaces",
+				},
+			);
+		}
+	}
+	for (const [index, condition] of config.conditions.entries()) {
+		const owner = nodeFn("condition", condition.uid, [
+			"conditions",
+			index,
+		]);
+		for (const [referenceIndex, reference] of condition.ruleSets.entries()) {
+			const source = [
+				"conditions",
+				index,
+				"ruleSets",
+				referenceIndex,
+				"ruleSetUid",
+			];
+			edgeFn(
+				owner,
+				nodeFn("ruleset", reference.ruleSetUid, source),
+				"condition-ruleset",
+				source,
+				undefined,
+				{
+					not: reference.not,
+				},
+			);
+		}
+	}
+	for (const [index, influence] of config.influences.entries()) {
+		const owner = nodeFn("influence", influence.uid, [
+			"influences",
+			index,
+		]);
+		const source = [
+			"influences",
+			index,
+			"conditionUid",
+		];
+		edgeFn(
+			owner,
+			nodeFn("condition", influence.conditionUid, source),
+			"influence-condition",
+			source,
+		);
+	}
 	for (const uid of Object.keys(config.music?.playlists ?? {}).sort())
 		nodeFn("playlist", `named:${uid}`, [
 			"music",

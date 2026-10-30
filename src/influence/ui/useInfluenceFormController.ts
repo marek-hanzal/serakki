@@ -1,0 +1,136 @@
+import { resolvePath, useRouter } from "@tanstack/react-router";
+import { Effect } from "effect";
+import { useCallback, useMemo, useState } from "react";
+import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
+import { useStudioCatalogEntryDraft } from "~/authoring-session/ui/useStudioCatalogEntryDraft";
+import { useStudioProject } from "~/authoring-session/ui/useStudioProject";
+import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
+import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
+import { RuntimeIdentityFx } from "~/runtime-identity/context/RuntimeIdentityFx";
+import { useStudioEntry } from "~/studio-entry/ui/useStudioEntry";
+import type { BlockerLocation } from "~/tss/type/BlockerLocation";
+import { InfluenceSchema } from "~/influence/schema/InfluenceSchema";
+
+export namespace useInfluenceFormController {
+	export interface Props {
+		readonly influenceUid?: string;
+		readonly influence?: InfluenceSchema.Type;
+	}
+	export interface Output extends useStudioCatalogEntryDraft.Output<InfluenceSchema.Type> {}
+}
+
+/** Binds one catalogue definition to the shared revision-pinned Studio draft lifetime. */
+export const useInfluenceFormController = ({
+	influenceUid,
+	influence,
+}: useInfluenceFormController.Props): useInfluenceFormController.Output => {
+	const project = useStudioProject();
+	const studioEntry = useStudioEntry();
+	const router = useRouter();
+	const [identity] = useState(() => {
+		const uid =
+			influenceUid ??
+			RendererRuntime.runSync(Effect.flatMap(RuntimeIdentityFx, (identityFx) => identityFx));
+		return {
+			uid,
+			isNew: influenceUid === undefined,
+			seed:
+				influence ??
+				({
+					uid,
+					title: "",
+					conditionUid: "",
+					modifier: {
+						type: "duration-multiplier",
+						multiplier: 1,
+					},
+				} satisfies InfluenceSchema.Type),
+		};
+	});
+	const readDefinitionFn = useCallback(
+		(current: ProjectPayloadSchema.Type) =>
+			current.config.influences.find(({ uid }) => uid === identity.uid),
+		[
+			identity.uid,
+		],
+	);
+	const replaceConfigFn = useCallback(
+		(current: ProjectPayloadSchema.Type, replacement: InfluenceSchema.Type | undefined) => {
+			const entries = current.config.influences;
+			let next: InfluenceSchema.Type[];
+			if (replacement === undefined) next = entries.filter(({ uid }) => uid !== identity.uid);
+			else if (identity.isNew)
+				next = [
+					...entries,
+					replacement,
+				];
+			else next = entries.map((entry) => (entry.uid === identity.uid ? replacement : entry));
+			return {
+				...serializeGameConfigFn(current.config),
+				influences: next,
+			};
+		},
+		[
+			identity.uid,
+			identity.isNew,
+		],
+	);
+	const locations = useMemo(
+		() => ({
+			list: router.buildLocation({
+				from: studioEntry,
+				to: "./influences",
+				params: {
+					projectId: project.projectId,
+				},
+			}),
+			detail: router.buildLocation({
+				from: studioEntry,
+				to: "./influences/$influenceUid/detail",
+				params: {
+					projectId: project.projectId,
+					influenceUid: identity.uid,
+				},
+			}),
+		}),
+		[
+			router,
+			studioEntry,
+			project.projectId,
+			identity.uid,
+		],
+	);
+	const ownsRouteFn = useCallback(
+		(location: BlockerLocation) =>
+			location.routeId ===
+				resolvePath(
+					studioEntry,
+					identity.isNew ? "./influences/new" : "./influences/$influenceUid/detail",
+					"preserve",
+				) &&
+			"projectId" in location.params &&
+			location.params.projectId === project.projectId &&
+			(identity.isNew ||
+				("influenceUid" in location.params &&
+					location.params.influenceUid === identity.uid)),
+		[
+			studioEntry,
+			identity.isNew,
+			project.projectId,
+			identity.uid,
+		],
+	);
+	const draft = useStudioCatalogEntryDraft({
+		commandName: "influence",
+		uid: identity.uid,
+		isNew: identity.isNew,
+		fallback: influence ?? identity.seed,
+		schema: InfluenceSchema,
+		readDefinitionFn,
+		replaceConfigFn,
+		listLocation: locations.list,
+		detailLocation: locations.detail,
+		ownsRouteFn,
+	});
+	return draft;
+};

@@ -84,6 +84,11 @@ const readEdgeFn = (edge: GraphEdge): GraphDiscoveryEdge => {
 					operationId: edge.operationId,
 				}),
 		metadata: {
+			...(annotations.not === undefined
+				? {}
+				: {
+						not: annotations.not,
+					}),
 			...(annotations.rule?.type === "runtime:adjust"
 				? {
 						adjustSeconds: annotations.rule.adjustMs / 1000,

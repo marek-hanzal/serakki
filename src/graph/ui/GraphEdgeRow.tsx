@@ -312,6 +312,7 @@ export const GraphEdgeRow = ({
 					node={nodes.find((node) => node.id === edge.to)}
 				/>
 				<span className="ml-auto text-xs font-semibold text-muted">
+					{annotations.not ? "NOT · " : ""}
 					{GraphEdgeKindLabels[edge.kind]}
 				</span>
 			</div>

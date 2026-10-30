@@ -3,8 +3,11 @@ import { Cause, Effect } from "effect";
 import { act } from "react";
 import { afterEach, expect, it, vi } from "vitest";
 import { ProjectRepositoryError } from "~/project-authoring/error/ProjectRepositoryError";
+import { RendererAtomRegistry } from "~/application-runtime/atom/RendererAtomRegistry";
+import { StudioProjectAtom } from "~/authoring-session/atom/StudioProjectAtom";
+import { RuleSetSchema } from "~/ruleset/schema/RuleSetSchema";
 import type { deleteStudioItemFx } from "~/item-authoring/fx/deleteStudioItemFx";
-import { mountFn, pathFn, readFn } from "./useDeleteController.lifecycle.test/fixture";
+import { mountFn, pathFn, projectFn, readFn } from "./useDeleteController.lifecycle.test/fixture";
 
 const lower = vi.hoisted(() => ({
 	deleteFx: vi.fn<(props: deleteStudioItemFx.Props) => Effect.Effect<void, unknown>>(),
@@ -24,6 +27,45 @@ const failure = new ProjectRepositoryError({
 	message: "Rejected.",
 });
 const composite = Cause.combine(Cause.fail(failure), Cause.die(new Error("Publication defect")));
+
+it("keeps a catalog-blocked preview mounted without admitting Safe or Force deletion", async () => {
+	fixture = await mountFn();
+	const project = projectFn();
+	await act(async () => {
+		RendererAtomRegistry.set(StudioProjectAtom(project.projectId), {
+			replacement: {
+				...project,
+				config: {
+					...project.config,
+					ruleSets: [
+						RuleSetSchema.parse({
+							uid: "water-present",
+							title: "Water present",
+							rules: [
+								{
+									type: "exists",
+									query: {
+										selector: {
+											type: "item",
+											itemUid: "water",
+										},
+										distance: "any",
+									},
+								},
+							],
+						}),
+					],
+				},
+			},
+		});
+	});
+	expect(readFn().forceImpact).toBeUndefined();
+	expect(readFn().blockers.some(({ path }) => path[0] === "ruleSets")).toBe(true);
+	await act(async () => readFn().openFn(false));
+	await act(async () => readFn().openFn(true));
+	expect(readFn().confirming).toBeNull();
+	expect(lower.deleteFx).not.toHaveBeenCalled();
+});
 
 it("retains a typed failure and its safe confirmation for a fresh retry", async () => {
 	lower.deleteFx.mockReturnValueOnce(Effect.fail(failure)).mockReturnValue(Effect.void);

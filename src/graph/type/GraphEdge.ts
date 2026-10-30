@@ -13,6 +13,7 @@ export interface GraphEdge {
 	/** Exact config path of the reference, including each distinct repeated occurrence. */
 	readonly source: readonly (string | number)[];
 	readonly annotations: {
+		readonly not?: boolean;
 		readonly input?: InputSchema.Type;
 		readonly rule?: RuleSchema.Type;
 		readonly condition?: WhenSchema.Type;

@@ -7,6 +7,7 @@ import type { GameConfig } from "~/game-config/type/GameConfig";
 import { forceDeleteFx } from "~/item-authoring/fx/forceDeleteFx";
 import { readDeleteBlockersFn } from "~/item-authoring/fn/readDeleteBlockersFn";
 import { ProjectRepositoryError } from "~/project-authoring/error/ProjectRepositoryError";
+import { assertConditionReferencesFx } from "~/project-authoring/fx/assertConditionReferencesFx";
 
 export namespace prepareProjectItemDeletionFx {
 	export interface Props {
@@ -41,7 +42,7 @@ export const prepareProjectItemDeletionFx = Effect.fn("prepareProjectItemDeletio
 				message: `Item ${itemUid} is still referenced in ${blockers.length} ${blockers.length === 1 ? "place" : "places"}.`,
 			}),
 		);
-	return force
+	const candidate = force
 		? (yield* forceDeleteFx({
 				config,
 				itemUid,
@@ -54,4 +55,6 @@ export const prepareProjectItemDeletionFx = Effect.fn("prepareProjectItemDeletio
 					),
 				}),
 			);
+	yield* assertConditionReferencesFx(candidate, "delete-item");
+	return candidate;
 });

@@ -21,6 +21,7 @@ import { assertSpaceReferencesFx } from "~/project-authoring/fx/assertSpaceRefer
 import { assertPlaylistReferencesFx } from "~/project-authoring/fx/assertPlaylistReferencesFx";
 import { assertAtmosphereReferencesFx } from "~/project-authoring/fx/assertAtmosphereReferencesFx";
 import { assertMaterialReferencesFx } from "~/project-authoring/fx/assertMaterialReferencesFx";
+import { assertConditionReferencesFx } from "~/project-authoring/fx/assertConditionReferencesFx";
 import { assertOutcomePositionsFx } from "~/project-authoring/fx/assertOutcomePositionsFx";
 import { assertProjectResourceReferencesFx } from "~/project-authoring/fx/assertProjectResourceReferencesFx";
 import { prepareProjectResourceDeletionFx } from "~/project-authoring/fx/prepareProjectResourceDeletionFx";
@@ -226,6 +227,7 @@ const admitMemorySeedsFx = Effect.fn("admitMemoryStudioSeedsFx")(function* ({
 		yield* assertItemIdentitiesFx(project.config, "create-project");
 		yield* assertAtmosphereReferencesFx(project.config, "create-project");
 		yield* assertMaterialReferencesFx(project.config, "create-project");
+		yield* assertConditionReferencesFx(project.config, "create-project");
 		yield* assertUniqueLineUidsFx(project.config, "create-project");
 		yield* assertResourceIdentitiesFx(project.resources, "create-project");
 		if (new Set(project.resources.map(({ uid }) => uid)).size !== project.resources.length)
@@ -520,6 +522,7 @@ export const createMemoryProjectRepositoryFx = Effect.fn("createMemoryProjectRep
 					yield* assertItemIdentitiesFx(admitted.config, "create-project");
 					yield* assertAtmosphereReferencesFx(admitted.config, "create-project");
 					yield* assertMaterialReferencesFx(admitted.config, "create-project");
+					yield* assertConditionReferencesFx(admitted.config, "create-project");
 					yield* assertUniqueLineUidsFx(admitted.config, "create-project");
 					if (states.has(projectId))
 						return yield* Effect.fail(
@@ -639,6 +642,7 @@ export const createMemoryProjectRepositoryFx = Effect.fn("createMemoryProjectRep
 					yield* assertItemIdentitiesFx(config, "replace-config");
 					yield* assertAtmosphereReferencesFx(config, "replace-config");
 					yield* assertMaterialReferencesFx(config, "replace-config");
+					yield* assertConditionReferencesFx(config, "replace-config");
 					yield* assertUniqueLineUidsFx(config, "replace-config");
 					yield* assertSpaceReferencesFx(config, state.project.config, "replace-config");
 					yield* assertPlaylistReferencesFx(

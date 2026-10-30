@@ -1,6 +1,7 @@
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { expect, it } from "vitest";
 import { compileGraphFactsFn } from "~/graph/fn/compileGraphFactsFn";
+import { compileGraphOperationIndexFn } from "~/graph/fn/compileGraphOperationIndexFn";
 import {
 	adversarialConfigFn,
 	configFn,
@@ -10,6 +11,152 @@ import {
 	outputFn,
 	queryFn,
 } from "./compileGraphFactsFn.test/fixtures";
+
+it("keeps reusable logic as structural occurrences with independent negation and no operations", () => {
+	const config = configFn(
+		{
+			A: itemFn("A"),
+		},
+		{
+			ruleSets: [
+				{
+					uid: "nearby",
+					title: "Nearby",
+					rules: [
+						{
+							type: "exists",
+							query: queryFn("A"),
+							not: true,
+							hintFalse: "Bring A closer.",
+						},
+						{
+							type: "constant",
+							value: true,
+						},
+					],
+				},
+			],
+			conditions: [
+				{
+					uid: "available",
+					title: "Available",
+					ruleSets: [
+						{
+							ruleSetUid: "nearby",
+							not: false,
+						},
+						{
+							ruleSetUid: "nearby",
+							not: true,
+						},
+					],
+				},
+			],
+			influences: [
+				{
+					uid: "warmth",
+					title: "Warmth",
+					conditionUid: "available",
+					modifier: {
+						type: "duration-multiplier",
+						multiplier: 0.5,
+					},
+				},
+			],
+		},
+	);
+	const facts = compileGraphFactsFn(prepareGameConfigFn(config));
+	const logic = facts.edges.filter((edge) =>
+		[
+			"ruleSets",
+			"conditions",
+			"influences",
+		].includes(String(edge.source[0])),
+	);
+	expect(
+		logic.map(({ from, to, kind, source, annotations }) => ({
+			from,
+			to,
+			kind,
+			source,
+			not: annotations.not,
+		})),
+	).toEqual(
+		expect.arrayContaining([
+			{
+				from: "ruleset:nearby",
+				to: "item:A",
+				kind: "rule-reference",
+				source: [
+					"ruleSets",
+					0,
+					"rules",
+					0,
+					"query",
+					"selector",
+					"itemUid",
+				],
+				not: true,
+			},
+			{
+				from: "condition:available",
+				to: "ruleset:nearby",
+				kind: "condition-ruleset",
+				source: [
+					"conditions",
+					0,
+					"ruleSets",
+					0,
+					"ruleSetUid",
+				],
+				not: false,
+			},
+			{
+				from: "condition:available",
+				to: "ruleset:nearby",
+				kind: "condition-ruleset",
+				source: [
+					"conditions",
+					0,
+					"ruleSets",
+					1,
+					"ruleSetUid",
+				],
+				not: true,
+			},
+			{
+				from: "influence:warmth",
+				to: "condition:available",
+				kind: "influence-condition",
+				source: [
+					"influences",
+					0,
+					"conditionUid",
+				],
+				not: undefined,
+			},
+		]),
+	);
+	expect(logic).toHaveLength(4);
+	expect(new Set(logic.map((edge) => edge.id)).size).toBe(4);
+	expect(facts.nodes).toEqual(
+		expect.arrayContaining([
+			expect.objectContaining({
+				id: "ruleset:nearby",
+				title: "Nearby",
+			}),
+			expect.objectContaining({
+				id: "condition:available",
+				title: "Available",
+			}),
+			expect.objectContaining({
+				id: "influence:warmth",
+				title: "Warmth",
+			}),
+		]),
+	);
+	expect(compileGraphOperationIndexFn(facts).operations).toHaveLength(0);
+});
 
 it("retains independent current and assigned Start space provenance", () => {
 	const config = configFn({
