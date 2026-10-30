@@ -1,3 +1,5 @@
+import { readArtworkMaterialFn } from "~/artwork-material/fn/readArtworkMaterialFn";
+import { ArtworkMaterialNotFoundError } from "~/artwork-material/error/ArtworkMaterialNotFoundError";
 import type { MediaUrl } from "~/resource-delivery/type/MediaUrl";
 import { Effect, Equal, Exit, Result } from "effect";
 import { useCallback } from "react";
@@ -175,6 +177,26 @@ export const useItemDetailSceneController = ({
 			const item =
 				itemUid === undefined ? runtimeItem?.item : game.config.itemById.get(itemUid);
 			if (item === undefined) return undefined;
+			const baseMaterial = readArtworkMaterialFn({
+				materials: game.config.materials,
+				uid: item.artwork.default[0],
+			});
+			const overlayMaterial =
+				item.artwork.default[1] === undefined
+					? undefined
+					: readArtworkMaterialFn({
+							materials: game.config.materials,
+							uid: item.artwork.default[1],
+						});
+			if (baseMaterial === undefined)
+				throw new ArtworkMaterialNotFoundError({
+					materialUid: item.artwork.default[0],
+				});
+			if (item.artwork.default[1] !== undefined && overlayMaterial === undefined)
+				throw new ArtworkMaterialNotFoundError({
+					materialUid: item.artwork.default[1],
+				});
+
 			const productionLines = item.lines.filter(
 				(line) => line.trigger === LineTriggerEnumSchema.enum.manual,
 			);
@@ -258,11 +280,11 @@ export const useItemDetailSceneController = ({
 				canMake,
 				ui: item.ui,
 				title: item.title,
-				sourceUrl: game.getResourceUrlFn(item.artwork.default[0]),
+				sourceUrl: game.getResourceUrlFn(baseMaterial.artworkUid),
 				compositeUrl:
-					item.artwork.default[1] === undefined
+					overlayMaterial === undefined
 						? undefined
-						: game.getResourceUrlFn(item.artwork.default[1]),
+						: game.getResourceUrlFn(overlayMaterial.artworkUid),
 				description: item.description,
 				units:
 					item.units === undefined

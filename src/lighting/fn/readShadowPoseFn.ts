@@ -1,6 +1,5 @@
 import type { ShadowOffsetSchema } from "~/lighting/schema/ShadowOffsetSchema";
 import type { PointLight } from "~/lighting/type/PointLight";
-import { readLightFalloffFn } from "~/lighting/fn/readLightFalloffFn";
 /** Bounded Board-cell displacement of an upright image shadow, with continuous overhead alignment. */
 export const readShadowPoseFn = ({
 	x,
@@ -21,7 +20,8 @@ export const readShadowPoseFn = ({
 	const directionX = distance === 0 ? 0 : deltaX / distance;
 	const directionY = distance === 0 ? 0 : deltaY / distance;
 	const displacement = (0.2 * distance) / Math.hypot(distance, 1.2);
-	const proximity = readLightFalloffFn(Math.max(0, distance - 1), 4);
+	const fraction = Math.max(0, Math.min(1, 1 - Math.max(0, distance - 1) / 4));
+	const proximity = fraction * fraction * (3 - 2 * fraction);
 	return {
 		x: originX + directionX * displacement,
 		y: originY + directionY * displacement,

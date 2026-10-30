@@ -51,7 +51,7 @@ export const DetailReference = ({
 			<StudioItemThumbnail
 				className="rounded-lg bg-surface/45 transition-colors group-hover:bg-accent/8"
 				imageClassName="p-0.5"
-				resourceUids={item.artwork.default}
+				materialUids={item.artwork.default}
 				size="sm"
 			/>
 			<span className="min-w-0">

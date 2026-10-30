@@ -5,8 +5,12 @@ import {
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import { SerakkiAppVersion } from "~shared/SerakkiAppMetadata";
 import type { ResourceSchema } from "~/game-config-resource/schema/ResourceSchema";
+import { createTestMaterial } from "~test/artwork-material/support/createTestMaterial";
 
 export const studioTestConfig = GameConfigSchema.parse({
+	materials: [
+		createTestMaterial("item-water", "item-water"),
+	],
 	atmospheres: [
 		{
 			lighting: {

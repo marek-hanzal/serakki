@@ -1,3 +1,4 @@
+import { readSpaceAtmosphereFn } from "~/atmosphere/fn/readSpaceAtmosphereFn";
 import { BoardCaptureFrameEvent } from "~/game-scene/constant/BoardCaptureFrameEvent";
 import type { CommittedTransitionSchema } from "~/game-runtime/schema/CommittedTransitionSchema";
 import { readBoardSizeFn } from "~/game-runtime/fn/readBoardSizeFn";
@@ -39,6 +40,8 @@ import { whenVisualReadyFx } from "~/tile-rendering/fx/whenVisualReadyFx";
 import type { DiagnosticRecordSchema } from "~/application-diagnostics/schema/DiagnosticRecordSchema";
 import { waitForActiveViewTransitionFx } from "~/application-shell/fx/waitForActiveViewTransitionFx";
 import { createBoardLightingFx } from "~/game-scene/fx/createBoardLightingFx";
+import { createArtworkLightSourcesFx } from "~/tile-rendering/fx/createArtworkLightSourcesFx";
+import type { ArtworkSurfaceLighting } from "~/tile-rendering/type/ArtworkSurfaceLighting";
 
 interface CreateMainRuntimeProps {
 	readonly dragThreshold: number;
@@ -55,6 +58,7 @@ interface CreateMainRuntimeProps {
 	readonly showGridLines?: boolean;
 	readonly reveal?: boolean;
 	readonly onCaptureDiagnosticFn?: (record: DiagnosticRecordSchema.Type) => void;
+	readonly readArtworkLightingFn?: () => ArtworkSurfaceLighting;
 }
 
 /**
@@ -75,6 +79,7 @@ export const createMainRuntimeFx = Effect.fn("createMainRuntimeFx")(function* ({
 	showGridLines,
 	reveal,
 	onCaptureDiagnosticFn,
+	readArtworkLightingFn,
 }: CreateMainRuntimeProps) {
 	const context = yield* Effect.context<never>();
 	const runSyncFn = Effect.runSyncWith(context);
@@ -136,6 +141,13 @@ export const createMainRuntimeFx = Effect.fn("createMainRuntimeFx")(function* ({
 		);
 		if (reveal) application.app.canvas.style.opacity = "0";
 		const frameContext = Context.add(context, DemandFrameLoop, application.frames);
+		// Materials borrow this table, so it outlives every actor and its native shader.
+		const artworkLights = yield* acquireOwnerFx(createArtworkLightSourcesFx());
+		const defaultSurfaceSettings: ArtworkSurfaceLighting = {
+			enabled: true,
+			height: 1.25,
+			view: "lit",
+		};
 		const paletteState = {
 			current: yield* readScenePaletteFx(host),
 		};
@@ -179,15 +191,17 @@ export const createMainRuntimeFx = Effect.fn("createMainRuntimeFx")(function* ({
 		);
 		const lightingOwner = yield* acquireOwnerFx(
 			createBoardLightingFx({
-				time: game.getTransitionSnapshotFn().runtime.time,
-				readLightingFn: () => {
-					const runtime = latestTransition.runtime;
-					const templateUid = runtime.templateUidBySpace[runtime.currentSpace];
-					const template = game.config.templates?.find(({ uid }) => uid === templateUid);
-					return game.config.atmospheres.find(
-						({ uid }) => uid === template?.atmosphereUid,
-					)?.lighting;
+				surfaceLighting: {
+					sources: artworkLights,
+					readSettingsFn: readArtworkLightingFn ?? (() => defaultSurfaceSettings),
 				},
+				time: game.getTransitionSnapshotFn().runtime.time,
+				readEnvironmentFn: () =>
+					readSpaceAtmosphereFn({
+						config: game.config,
+						runtime: latestTransition.runtime,
+						space: latestTransition.runtime.currentSpace,
+					}),
 				application,
 				surface,
 			}).pipe(Effect.provideContext(animationContext)),
@@ -617,6 +631,7 @@ export const createMainRuntimeFx = Effect.fn("createMainRuntimeFx")(function* ({
 				});
 			}),
 			cancelInteractionFx: camera.cancelInteractionFx,
+			refreshLightingFx: lightingOwner.refreshFx,
 			setInteractionBlockedFx: transitionPresenter.setInteractionBlockedFx,
 			closeFx,
 		} satisfies MainRuntime;

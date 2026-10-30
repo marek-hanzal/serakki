@@ -8,6 +8,7 @@ import { requireConfigItem } from "~test/game-config/support/requireConfigItem";
 import { studioTestPayload } from "~test/project-authoring/support/studioTestPayload";
 import { createTestOggOpusBytesFn } from "~test/game-config-resource/support/createTestOggOpusBytesFn";
 import { createTestAvifBytes } from "~test/game-directory-support/fn/createTestAvifBytes";
+import { createTestMaterial } from "~test/artwork-material/support/createTestMaterial";
 
 it("rejects Item resource admission in both memory write paths without mutating the canonical project or resource bodies", async () => {
 	const repository = await Effect.runPromise(
@@ -98,6 +99,145 @@ it("rejects Item resource admission in both memory write paths without mutating 
 		}),
 	);
 	expect(repaired.revision).toBeGreaterThan(project.revision);
+});
+
+it("guards Material and map deletion and rejects Image maps without publishing a partial edit", async () => {
+	const repository = await Effect.runPromise(
+		createMemoryProjectRepositoryFx({
+			projects: [],
+		}),
+	);
+	const material = {
+		...createTestMaterial("surface:water", "item-water"),
+		normal: {
+			artworkUid: "surface-map",
+			strength: 1,
+			influence: 0.6,
+		},
+		roughness: {
+			artworkUid: "surface-map",
+			factor: 0.8,
+		},
+		metallic: {
+			artworkUid: "surface-map",
+			factor: 0.4,
+		},
+		specular: {
+			artworkUid: "surface-map",
+			factor: 1,
+		},
+	};
+	const project = await Effect.runPromise(
+		repository.createProjectFx({
+			version: {
+				major: 1,
+				minor: 0,
+			},
+			config: {
+				...studioTestPayload.config,
+				materials: [
+					material,
+				],
+				items: {
+					water: {
+						...studioTestPayload.config.items.water,
+						artwork: {
+							default: [
+								material.uid,
+							],
+							scale: 0.8,
+						},
+					},
+				},
+			},
+			resources: [
+				...studioTestPayload.resources,
+				{
+					uid: "surface-map",
+					type: "artwork",
+					bytes: createTestAvifBytes(),
+				},
+			],
+		}),
+	);
+	const config = serializeGameConfigFn(project.config);
+	for (const channel of [
+		"artworkUid",
+		"normal",
+		"roughness",
+		"metallic",
+		"specular",
+	] as const) {
+		const invalid =
+			channel === "artworkUid"
+				? {
+						...material,
+						artworkUid: "hero",
+					}
+				: {
+						...material,
+						[channel]: {
+							...material[channel],
+							artworkUid: "hero",
+						},
+					};
+		await expect(
+			Effect.runPromise(
+				repository.replaceConfigFx({
+					projectId: project.projectId,
+					expectedRevision: project.revision,
+					config: {
+						...config,
+						materials: [
+							invalid,
+						],
+					},
+				}),
+			),
+		).rejects.toThrow("resource hero must be artwork, but its type is image");
+	}
+	await expect(
+		Effect.runPromise(
+			repository.replaceConfigFx({
+				projectId: project.projectId,
+				expectedRevision: project.revision,
+				config: {
+					...config,
+					materials: [],
+				},
+			}),
+		),
+	).rejects.toThrow("Material surface:water does not exist");
+	await expect(
+		Effect.runPromise(
+			repository.deleteResourceFx({
+				projectId: project.projectId,
+				expectedRevision: project.revision,
+				resourceUid: "surface-map",
+			}),
+		),
+	).rejects.toThrow("still referenced in 4 places");
+	expect(await Effect.runPromise(repository.readProjectFx(project.projectId))).toEqual(project);
+	const repaired = await Effect.runPromise(
+		repository.replaceConfigFx({
+			projectId: project.projectId,
+			expectedRevision: project.revision,
+			config: {
+				...config,
+				materials: [
+					createTestMaterial(material.uid, material.artworkUid),
+				],
+			},
+		}),
+	);
+	const deleted = await Effect.runPromise(
+		repository.deleteResourceFx({
+			projectId: project.projectId,
+			expectedRevision: repaired.revision,
+			resourceUid: "surface-map",
+		}),
+	);
+	expect(deleted.resources.some(({ uid }) => uid === "surface-map")).toBe(false);
 });
 
 it("admits unresolved description images while guarding live translated images against deletion", async () => {

@@ -1,3 +1,4 @@
+import { createTestArtworkMaterial } from "~test/tile-rendering/support/createTestArtworkMaterial";
 import type { CommittedTransitionSchema } from "~/game-runtime/schema/CommittedTransitionSchema";
 import { beforeEach, vi } from "vitest";
 
@@ -124,7 +125,7 @@ export const createItem = (
 	location: TileActorItem["location"],
 	overrides: Partial<TileActorItem> = {},
 ): TileActorItem => ({
-	compositeUrl: undefined,
+	compositeMaterial: undefined,
 	id,
 	itemUid: "water",
 
@@ -137,7 +138,7 @@ export const createItem = (
 	running: false,
 
 	artworkScale: 0.8,
-	sourceUrl: "resource:water",
+	material: createTestArtworkMaterial("resource:water"),
 	...overrides,
 });
 
@@ -152,7 +153,7 @@ export const createRuntimeItem = (
 		artwork: {
 			scale: item.artworkScale,
 			default: [
-				item.sourceUrl,
+				item.material.definition.uid,
 			],
 		},
 	}),
@@ -582,6 +583,12 @@ export const createReconcilerHarness = ({
 				surface: 0,
 			}),
 			textures: {
+				acquireMaterialFn: () => ({
+					releaseFn: () => {},
+					textureFx: Effect.die("Unexpected material texture load."),
+					shadowTextureFx: Effect.die("Unexpected shadow load."),
+					occlusionTextureFx: Effect.die("Unexpected contact-shadow load."),
+				}),
 				acquireFn: () => ({
 					releaseFn: () => {},
 					textureFx: Effect.die("Unexpected texture load."),

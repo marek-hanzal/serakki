@@ -51,7 +51,7 @@ export const MergeOption = ({
 				<StudioItemThumbnail
 					size="md"
 					className="rounded-md"
-					resourceUids={
+					materialUids={
 						target?.artwork.default ?? [
 							"",
 						]

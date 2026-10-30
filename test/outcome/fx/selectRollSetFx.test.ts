@@ -16,6 +16,7 @@ const origin = {
 	},
 };
 const config = GameConfigSchema.parse({
+	materials: [],
 	atmospheres: [
 		{
 			lighting: {

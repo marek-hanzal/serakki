@@ -40,4 +40,27 @@ it("caps combined light while preserving its hue and the ambient floor", () => {
 			maxBrightness: 0,
 		}),
 	).toBe(0);
+	const gray = readLightColorFn({
+		ambient,
+		unshadowed,
+		maxBrightness: 0.85,
+		saturation: 0,
+	});
+	expect(gray >> 16).toBe((gray >> 8) & 255);
+	expect(gray & 255).toBe((gray >> 8) & 255);
+	const vivid = readLightColorFn({
+		ambient: {
+			color: 0xffffff,
+			intensity: 0,
+		},
+		unshadowed: {
+			red: 16,
+			green: 0,
+			blue: 0,
+		},
+		maxBrightness: 0.85,
+		saturation: 2,
+	});
+	expect(vivid >> 16).toBeLessThanOrEqual(Math.round(0.85 * 255));
+	expect(vivid & 255).toBe(0);
 });

@@ -81,6 +81,7 @@ export const packFn = (id: string, title = id) => ({
 	serakki: SerakkiAppVersion,
 	projectRevision: 1,
 	config: GameConfigSchema.parse({
+		materials: [],
 		atmospheres: [
 			{
 				lighting: {

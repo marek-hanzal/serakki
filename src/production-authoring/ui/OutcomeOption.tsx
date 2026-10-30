@@ -93,7 +93,7 @@ export const OutcomeOption = ({
 					key={id}
 					size="md"
 					className="rounded-md"
-					resourceUids={
+					materialUids={
 						items.get(id)?.artwork.default ?? [
 							"",
 						]

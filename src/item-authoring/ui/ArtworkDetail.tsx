@@ -1,3 +1,4 @@
+import { MaterialDetailReference } from "~/material-authoring/ui/MaterialDetailReference";
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import { DetailFact } from "~/item-authoring/ui/DetailFact";
 
@@ -40,7 +41,7 @@ export const ArtworkDetail = ({
 					</figcaption>
 					<ArtworkTilePreview
 						className="group-data-[ui-layout=detail]/artwork:aspect-square group-data-[ui-layout=detail]/artwork:size-auto group-data-[ui-layout=detail]/artwork:w-full group-data-[ui-layout=detail]/artwork:rounded-2xl group-data-[ui-layout=detail]/artwork:border-2 group-data-[ui-layout=detail]/artwork:border-accent"
-						resourceUids={item.artwork.default}
+						materialUids={item.artwork.default}
 						scale={item.artwork.scale}
 						effect={item.artwork.effect}
 					/>
@@ -52,7 +53,7 @@ export const ArtworkDetail = ({
 						</figcaption>
 						<ArtworkTilePreview
 							className="group-data-[ui-layout=detail]/artwork:aspect-square group-data-[ui-layout=detail]/artwork:size-auto group-data-[ui-layout=detail]/artwork:w-full group-data-[ui-layout=detail]/artwork:rounded-2xl"
-							resourceUids={[]}
+							materialUids={[]}
 							scale={1}
 							effect={item.artwork.effect}
 						/>
@@ -69,21 +70,15 @@ export const ArtworkDetail = ({
 				})}
 			>
 				<div className="grid min-w-0 content-start gap-4">
-					{item.artwork.default.map((resourceUid, index) => (
+					{item.artwork.default.map((materialUid, index) => (
 						<DetailFact
-							key={resourceUid}
-							label={index === 0 ? "Base artwork" : "Overlay artwork"}
+							key={materialUid}
+							label={index === 0 ? "Base material" : "Overlay material"}
 							value={
-								<StudioArtworkDetailLink
+								<MaterialDetailReference
 									className="font-mono text-sm"
-									resourceUid={resourceUid}
-								>
-									{resources.find(
-										(resource) =>
-											resource.uid === resourceUid &&
-											resource.type === "artwork",
-									)?.title ?? resourceUid}
-								</StudioArtworkDetailLink>
+									materialUid={materialUid}
+								/>
 							}
 						/>
 					))}

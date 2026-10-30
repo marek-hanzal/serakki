@@ -3,12 +3,16 @@ import { createTestImage } from "~test/image-processing/testImage";
 import { ProjectSchema } from "~/game-config-source/schema/ProjectSchema";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import { writeTestGameProjectFx } from "~test/game-directory-support/fx/writeTestGameProjectFx";
+import { createTestMaterial } from "~test/artwork-material/support/createTestMaterial";
 
 export const writeGameProjectFixtureFx = Effect.fn("writeGameProjectFixtureFx")(function* () {
 	const fileSystem = yield* FileSystem.FileSystem;
 	const path = yield* Path.Path;
 	const input = yield* fileSystem.makeTempDirectoryScoped();
 	const config = GameConfigSchema.parse({
+		materials: [
+			createTestMaterial("item-water", "item-water"),
+		],
 		atmospheres: [
 			{
 				lighting: {

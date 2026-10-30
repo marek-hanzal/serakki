@@ -1,3 +1,4 @@
+import { createTestArtworkMaterial } from "~test/tile-rendering/support/createTestArtworkMaterial";
 import { Effect } from "effect";
 import { Container, Graphics, Sprite, Text, Texture, UniformGroup } from "pixi.js";
 
@@ -25,7 +26,7 @@ export const item = {
 	revision: "revision:log",
 	running: false,
 
-	sourceUrl: "resource:log",
+	material: createTestArtworkMaterial("resource:log"),
 } satisfies TileActorItem;
 
 export const createItem = (id: string, x: number): TileActorItem => ({

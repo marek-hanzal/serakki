@@ -1,3 +1,4 @@
+import { createTestMaterial } from "~test/artwork-material/support/createTestMaterial";
 import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
 import { Effect } from "effect";
 import { expect } from "vitest";
@@ -27,6 +28,12 @@ export const boardFn = (x: number): BoardLocationSchema.Type => ({
 });
 
 export const config = GameConfigSchema.parse({
+	materials: [
+		"producer",
+		"food",
+		"waste",
+		"blocker",
+	].map((uid) => createTestMaterial(`artwork:${uid}`, `artwork:${uid}`)),
 	atmospheres: [
 		{
 			lighting: {

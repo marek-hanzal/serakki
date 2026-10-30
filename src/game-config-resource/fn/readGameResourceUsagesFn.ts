@@ -214,6 +214,42 @@ export const readGameResourceUsagesFn = (config: GameConfig): readGameResourceUs
 			],
 		});
 	}
+	config.materials.forEach((material, index) => {
+		usages.push({
+			resourceUid: material.artworkUid,
+			resourceType: "artwork",
+			owner: "project",
+			ownerLabel: "Project",
+			roleLabel: `Material ${material.title}: Artwork`,
+			path: [
+				"materials",
+				index,
+				"artworkUid",
+			],
+		});
+		for (const channel of [
+			"normal",
+			"roughness",
+			"metallic",
+			"specular",
+		] as const) {
+			const resourceUid = material[channel]?.artworkUid;
+			if (resourceUid === undefined) continue;
+			usages.push({
+				resourceUid,
+				resourceType: "artwork",
+				owner: "project",
+				ownerLabel: "Project",
+				roleLabel: `Material ${material.title}: ${channel}`,
+				path: [
+					"materials",
+					index,
+					channel,
+					"artworkUid",
+				],
+			});
+		}
+	});
 	for (const [itemUid, item] of Array.from(config.itemById.entries()).sort(([left], [right]) =>
 		Order.String(left, right),
 	)) {
@@ -244,24 +280,6 @@ export const readGameResourceUsagesFn = (config: GameConfig): readGameResourceUs
 				],
 			});
 		}
-		item.artwork.default.forEach((resourceUid, index) => {
-			usages.push({
-				resourceUid,
-				resourceType: "artwork",
-				owner: "item",
-				ownerId: itemUid,
-				ownerUid: item.uid,
-				ownerLabel: item.title,
-				roleLabel: `Default artwork ${index + 1}`,
-				path: [
-					"items",
-					itemUid,
-					"artwork",
-					"default",
-					index,
-				],
-			});
-		});
 		if (item.artwork.effect !== undefined) {
 			usages.push({
 				resourceUid: item.artwork.effect.artworkUid,

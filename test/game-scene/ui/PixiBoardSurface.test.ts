@@ -1,3 +1,4 @@
+import { createTestArtworkMaterial } from "~test/tile-rendering/support/createTestArtworkMaterial";
 import type { GameInteractionControl } from "~/tile-interaction/type/GameInteractionControl";
 // @vitest-environment jsdom
 
@@ -266,7 +267,7 @@ describe("PixiBoardSurface", () => {
 			running: false,
 
 			artworkScale: 0.8,
-			sourceUrl: "resource:producer",
+			material: createTestArtworkMaterial("resource:producer"),
 		} satisfies TileActorItem;
 		const canvas = document.createElement("canvas");
 
@@ -316,7 +317,7 @@ describe("PixiBoardSurface", () => {
 			running: true,
 
 			artworkScale: 0.8,
-			sourceUrl: "resource:producer",
+			material: createTestArtworkMaterial("resource:producer"),
 		} satisfies TileActorItem;
 
 		const canvas = document.createElement("canvas");

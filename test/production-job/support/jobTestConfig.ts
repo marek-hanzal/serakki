@@ -1,3 +1,4 @@
+import { createTestMaterial } from "~test/artwork-material/support/createTestMaterial";
 import { Effect } from "effect";
 
 import { bufferInputMaterialForTestFx } from "~test/support/bufferInputMaterialForTestFx";
@@ -38,6 +39,11 @@ const baseItem = ({ id }: { id: string }) => ({
 
 export const createJobTestConfig = (maxQueueSize = 2, runtimeMs = 1_000) =>
 	GameConfigSchema.parse({
+		materials: [
+			"forge",
+			"water",
+			"tool",
+		].map((uid) => createTestMaterial(`artwork:${uid}`, `artwork:${uid}`)),
 		atmospheres: [
 			{
 				lighting: {

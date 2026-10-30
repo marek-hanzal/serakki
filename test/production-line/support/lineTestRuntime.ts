@@ -1,7 +1,14 @@
+import { createTestMaterial } from "~test/artwork-material/support/createTestMaterial";
 import { spawnItemFx } from "~test/support/spawnItemFx";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 
 export const lineTestConfig = GameConfigSchema.parse({
+	materials: [
+		"artwork:source",
+		"artwork:permit",
+		"artwork:booster",
+		"artwork:blocker",
+	].map((uid) => createTestMaterial(uid, uid)),
 	atmospheres: [
 		{
 			lighting: {

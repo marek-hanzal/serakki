@@ -40,6 +40,11 @@ export const fromStateFx = Effect.fn("fromStateFx")(function* ({ state }: FromSt
 	return yield* assertRuntimeFx({
 		runtime: {
 			time: state.time,
+			...(state.atmosphereBySpace === undefined
+				? {}
+				: {
+						atmosphereBySpace: state.atmosphereBySpace,
+					}),
 			entrySeen: state.entrySeen ?? false,
 			simpleMode: state.simpleMode ?? false,
 			cheats: {

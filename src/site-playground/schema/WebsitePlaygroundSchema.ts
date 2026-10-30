@@ -8,9 +8,19 @@ import { websiteDiscoverySlots } from "~/site-playground/constant/websiteDiscove
 
 const itemPreviewSchema = z.strictObject({
 	description: DescriptionSchema.optional(),
-	artwork: ArtworkSchema.pick({
-		default: true,
-		scale: true,
+	artwork: z.strictObject({
+		default: z
+			.union([
+				z.tuple([
+					IdSchema,
+				]),
+				z.tuple([
+					IdSchema,
+					IdSchema,
+				]),
+			])
+			.describe("Resolved Artwork resource UIDs in back-to-front order."),
+		scale: ArtworkSchema.shape.scale,
 	}),
 });
 

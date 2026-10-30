@@ -113,7 +113,7 @@ const ItemImages = ({
 					key={id}
 					className="rounded-md"
 					size="md"
-					resourceUids={
+					materialUids={
 						items.get(id)?.artwork.default ?? [
 							"",
 						]

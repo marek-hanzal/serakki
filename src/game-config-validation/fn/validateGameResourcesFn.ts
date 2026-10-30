@@ -87,6 +87,16 @@ export const validateGameResourcesFn = ({
 			.with(
 				{
 					owner: "project",
+					path: [
+						"materials",
+						...P.array(),
+					],
+				},
+				() => provenance.materials,
+			)
+			.with(
+				{
+					owner: "project",
 				},
 				() => provenance.resources,
 			)

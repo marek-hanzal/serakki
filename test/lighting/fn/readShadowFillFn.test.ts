@@ -11,6 +11,7 @@ it("keeps local fill stable while one emitter blends artwork faces", () => {
 		color: 0xffffff,
 		intensity: 1,
 		radius: 5,
+		saturation: 1,
 	};
 	const input = {
 		x: 0,
@@ -40,15 +41,13 @@ it("keeps local fill stable while one emitter blends artwork faces", () => {
 		readShadowFillFn({
 			...input,
 			sources: whole,
-			sourceOwnerId,
-		}),
+		}).get(sourceOwnerId),
 	).toBe(0);
 	expect(
 		readShadowFillFn({
 			...input,
 			sources: blending,
-			sourceOwnerId,
-		}),
+		}).get(sourceOwnerId),
 	).toBe(0);
 	const other = {
 		...source,
@@ -63,8 +62,7 @@ it("keeps local fill stable while one emitter blends artwork faces", () => {
 				...blending,
 				other,
 			],
-			sourceOwnerId,
-		}),
+		}).get(sourceOwnerId),
 	).toBe(
 		readShadowFillFn({
 			...input,
@@ -72,7 +70,6 @@ it("keeps local fill stable while one emitter blends artwork faces", () => {
 				...whole,
 				other,
 			],
-			sourceOwnerId,
-		}),
+		}).get(sourceOwnerId),
 	);
 });

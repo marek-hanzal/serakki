@@ -2,6 +2,7 @@ import { z } from "zod";
 import { AtmosphereLightingModeEnumSchema } from "~/atmosphere/schema/AtmosphereLightingModeEnumSchema";
 import { AtmosphereLightingFrameSchema } from "~/atmosphere/schema/AtmosphereLightingFrameSchema";
 import { AtmosphereCycleTimingSchema } from "~/atmosphere/schema/AtmosphereCycleTimingSchema";
+import { AtmosphereSweepSchema } from "~/atmosphere/schema/AtmosphereSweepSchema";
 
 const brightness = z
 	.number()
@@ -16,7 +17,7 @@ const capacity = z
 	.min(0.05)
 	.max(64)
 	.describe(
-		"Competing light needed to suppress local shadows. Higher values retain shadows under more ambient or overlapping lights. This never changes brightness or Item tint.",
+		"Light needed to fill shadows: ambient and competing sources fill local shadows, while local sources fill Sun/Moon shadows. Higher values retain shadows under stronger illumination. This never changes exposure or Item tint.",
 	);
 
 /** Ambient response to the shared clock and the scene-wide limit on combined light. */
@@ -45,6 +46,21 @@ export const AtmosphereLightingSchema = z
 				timing: AtmosphereCycleTimingSchema,
 				day: AtmosphereLightingFrameSchema,
 				night: AtmosphereLightingFrameSchema,
+				dawn: AtmosphereLightingFrameSchema.omit({
+					body: true,
+				}),
+				noon: AtmosphereLightingFrameSchema.omit({
+					body: true,
+				}),
+				midnight: AtmosphereLightingFrameSchema.omit({
+					body: true,
+				}),
+				dusk: AtmosphereLightingFrameSchema.omit({
+					body: true,
+				}),
+				sweep: AtmosphereSweepSchema.describe(
+					"Spatial front shared by all four phase windows.",
+				),
 			})
 			.strict(),
 	])

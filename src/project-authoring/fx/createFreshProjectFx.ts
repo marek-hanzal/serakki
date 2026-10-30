@@ -36,6 +36,7 @@ export const createFreshProjectFx = Effect.fn("createFreshStudioProjectFx")(func
 	const heroUid = createId();
 	const config = GameConfigSchema.parse({
 		cursors: {},
+		materials: [],
 		atmospheres: [
 			{
 				uid: createId(),

@@ -1,3 +1,4 @@
+import { createTestArtworkMaterial } from "~test/tile-rendering/support/createTestArtworkMaterial";
 import type { CommittedTransitionSchema } from "~/game-runtime/schema/CommittedTransitionSchema";
 import { MainActorStore } from "~/tile-rendering/service/MainActorStore";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
@@ -112,6 +113,7 @@ const palette = {
 };
 
 const config = GameConfigSchema.parse({
+	materials: [],
 	atmospheres: [
 		{
 			lighting: {
@@ -235,7 +237,7 @@ const item = (
 	revision,
 	running: false,
 	artworkScale: 0.8,
-	sourceUrl: `resource:${id}`,
+	material: createTestArtworkMaterial(`resource:${id}`),
 });
 
 describe("main surface", () => {

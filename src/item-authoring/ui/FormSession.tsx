@@ -177,7 +177,7 @@ export const FormSession = ({
 						>
 							{([title, artwork]) => (
 								<ItemHeaderTitle
-									resourceUids={readCanonicalItemArtworkFn(artwork).default}
+									materialUids={readCanonicalItemArtworkFn(artwork).default}
 									title={title.trim() || (isNew ? "New item" : initialItem.uid)}
 								/>
 							)}

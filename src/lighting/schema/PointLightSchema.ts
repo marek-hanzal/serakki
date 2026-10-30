@@ -6,7 +6,14 @@ import { AtmosphereColorSchema } from "~/atmosphere/schema/AtmosphereColorSchema
 export const PointLightSchema = z
 	.object({
 		color: AtmosphereColorSchema,
-		intensity: z.number().min(0).max(1),
+		intensity: z.number().min(0).max(64),
+		saturation: z
+			.number()
+			.min(0)
+			.max(2)
+			.describe(
+				"Surface saturation where this source dominates: 0 grayscale, 1 original, 2 vivid. Blends by incident energy with the atmosphere and other sources.",
+			),
 		selfTint: LightTintSchema.describe(
 			"Color and boost applied to this light source’s own artwork.",
 		),

@@ -35,6 +35,10 @@ export namespace createActorVisualFx {
 }
 
 interface LoadVisualTexturesProps {
+	readonly primarySurfaceTextureFx: Effect.Effect<Texture | undefined, unknown, never>;
+	readonly compositeSurfaceTextureFx: Effect.Effect<Texture | undefined, unknown, never>;
+	readonly primaryNormalTextureFx: Effect.Effect<Texture | undefined, unknown, never>;
+	readonly compositeNormalTextureFx: Effect.Effect<Texture | undefined, unknown, never>;
 	readonly compositeTextureFx: Effect.Effect<Texture, unknown, never>;
 	readonly compositeShadowTextureFx: Effect.Effect<Texture, unknown, never>;
 	readonly compositeOcclusionTextureFx: Effect.Effect<Texture, unknown, never>;
@@ -137,6 +141,10 @@ fn mainFragment(@location(0) uv: vec2<f32>, @location(1) faceUv: vec2<f32>) -> @
 /** Loads one complete visual revision before publishing any texture slot. */
 const loadVisualTexturesFx = Effect.fn("loadVisualTexturesFx")(
 	({
+		primaryNormalTextureFx,
+		primarySurfaceTextureFx,
+		compositeSurfaceTextureFx,
+		compositeNormalTextureFx,
 		compositeTextureFx,
 		compositeShadowTextureFx,
 		compositeOcclusionTextureFx,
@@ -165,6 +173,10 @@ const loadVisualTexturesFx = Effect.fn("loadVisualTexturesFx")(
 					runPromiseFn(compositeShadowTextureFx),
 					runPromiseFn(primaryOcclusionTextureFx),
 					runPromiseFn(compositeOcclusionTextureFx),
+					runPromiseFn(primaryNormalTextureFx),
+					runPromiseFn(compositeNormalTextureFx),
+					runPromiseFn(primarySurfaceTextureFx),
+					runPromiseFn(compositeSurfaceTextureFx),
 				])
 					.then(
 						([
@@ -175,6 +187,10 @@ const loadVisualTexturesFx = Effect.fn("loadVisualTexturesFx")(
 							compositeShadow,
 							primaryOcclusion,
 							compositeOcclusion,
+							primaryNormal,
+							compositeNormal,
+							primarySurface,
+							compositeSurface,
 						]) => {
 							if (
 								visual.textureState === "destroyed" ||
@@ -184,6 +200,10 @@ const loadVisualTexturesFx = Effect.fn("loadVisualTexturesFx")(
 							}
 							visual.primary.texture = primary;
 							visual.composite.texture = composite;
+							visual.primaryNormal = primaryNormal;
+							visual.compositeNormal = compositeNormal;
+							visual.primarySurface = primarySurface;
+							visual.compositeSurface = compositeSurface;
 							visual.primaryShadow.texture = primaryShadow;
 							visual.compositeShadow.texture = compositeShadow;
 							visual.primaryOcclusion.texture = primaryOcclusion;
@@ -234,13 +254,13 @@ export const createActorVisualFx = Effect.fn("createActorVisualFx")(function* ({
 }: createActorVisualFx.Props) {
 	const lighting = item.lighting ?? DefaultItemLighting;
 	const shadow = lighting.shadow || lighting.occlusionColor.toUpperCase() !== "#FFFFFF";
-	const primaryLease = textures.acquireFn(item.sourceUrl, {
+	const primaryLease = textures.acquireMaterialFn(item.material, {
 		shadow,
 	});
 	const compositeLease =
-		item.compositeUrl === undefined
+		item.compositeMaterial === undefined
 			? undefined
-			: textures.acquireFn(item.compositeUrl, {
+			: textures.acquireMaterialFn(item.compositeMaterial, {
 					shadow,
 				});
 	const effectLease =
@@ -268,7 +288,7 @@ export const createActorVisualFx = Effect.fn("createActorVisualFx")(function* ({
 	// the scene light owner borrows the textures only while this physical face is alive.
 	const primaryShadow = new Sprite(Texture.EMPTY);
 	const compositeShadow = new Sprite(Texture.EMPTY);
-	compositeShadow.visible = item.compositeUrl !== undefined;
+	compositeShadow.visible = item.compositeMaterial !== undefined;
 	const primaryOcclusion = new Sprite({
 		texture: Texture.EMPTY,
 		blendMode: "multiply",
@@ -279,7 +299,7 @@ export const createActorVisualFx = Effect.fn("createActorVisualFx")(function* ({
 		blendMode: "multiply",
 		alpha: 0.8,
 	});
-	compositeOcclusion.visible = item.compositeUrl !== undefined;
+	compositeOcclusion.visible = item.compositeMaterial !== undefined;
 	const effectSprite = item.effect === undefined ? undefined : new Sprite(Texture.EMPTY);
 	const unitsFadeUniforms = new UniformGroup({
 		uColorFraction: {
@@ -361,6 +381,10 @@ export const createActorVisualFx = Effect.fn("createActorVisualFx")(function* ({
 		visual,
 	});
 	yield* loadVisualTexturesFx({
+		primarySurfaceTextureFx: primaryLease.surfaceTextureFx ?? Effect.succeed(undefined),
+		compositeSurfaceTextureFx: compositeLease?.surfaceTextureFx ?? Effect.succeed(undefined),
+		primaryNormalTextureFx: primaryLease.normalTextureFx ?? Effect.succeed(undefined),
+		compositeNormalTextureFx: compositeLease?.normalTextureFx ?? Effect.succeed(undefined),
 		compositeTextureFx: compositeLease?.textureFx ?? Effect.succeed(Texture.EMPTY),
 		compositeShadowTextureFx: compositeLease?.shadowTextureFx ?? Effect.succeed(Texture.EMPTY),
 		compositeOcclusionTextureFx:

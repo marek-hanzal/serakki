@@ -10,7 +10,7 @@ import { StudioSectionNavigation } from "~/authoring-shell/ui/StudioSectionNavig
 import { StudioSectionPage } from "~/authoring-shell/ui/StudioSectionPage";
 import { useStudioEntry } from "~/studio-entry/ui/useStudioEntry";
 import { useStudioVisualDetailController } from "~/resource-authoring/ui/useStudioVisualDetailController";
-import { ItemHeaderTitle } from "~/item-authoring/ui/ItemHeaderTitle";
+import { StudioVisualTitle } from "~/resource-authoring/ui/StudioVisualTitle";
 import { sectionLinkClassName } from "~/ui/constant/sectionLinkClassName";
 import { PrimaryButtonLink } from "~/ui/ui/PrimaryButtonLink";
 import { LinkButtonLink } from "~/ui/ui/LinkButtonLink";
@@ -89,10 +89,8 @@ export const StudioVisualDetail = ({
 				<StudioSectionNavigation
 					leading={leading}
 					title={
-						<ItemHeaderTitle
-							resourceUids={[
-								resource.uid,
-							]}
+						<StudioVisualTitle
+							resourceUid={resource.uid}
 							title={resource.title}
 						/>
 					}

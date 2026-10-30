@@ -1,3 +1,4 @@
+import { createTestMaterial } from "~test/artwork-material/support/createTestMaterial";
 import { makeFixedRandomFx } from "~test/support/makeFixedRandomFx";
 import { Effect, Random } from "effect";
 import { describe, expect, it } from "vitest";
@@ -12,6 +13,9 @@ import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import { resolveOutcomeTableFx } from "~/outcome/fx/resolveOutcomeTableFx";
 
 const config = GameConfigSchema.parse({
+	materials: [
+		"artwork:source",
+	].map((uid) => createTestMaterial(uid, uid)),
 	atmospheres: [
 		{
 			lighting: {

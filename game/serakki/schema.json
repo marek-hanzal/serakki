@@ -39,6 +39,16 @@
 					},
 					"description": "Cursor overrides. Unassigned slots use the application's built-in artwork."
 				},
+				"materials": {
+					"type": "array",
+					"items": {
+						"$ref": "urn:serakki:schema:project#/$defs/MaterialSchema"
+					},
+					"description": "Reusable Materials selected by Item artwork compositions.",
+					"x-serakki-canonical-validation": [
+						"unique-material-uids"
+					]
+				},
 				"atmospheres": {
 					"type": "array",
 					"items": {
@@ -89,6 +99,7 @@
 				"meta",
 				"resources",
 				"cursors",
+				"materials",
 				"atmospheres",
 				"start",
 				"items"
@@ -341,6 +352,116 @@
 			"additionalProperties": false,
 			"description": "A custom cursor Artwork and its image-relative click point."
 		},
+		"MaterialSchema": {
+			"type": "object",
+			"properties": {
+				"uid": {
+					"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
+				},
+				"title": {
+					"$ref": "urn:serakki:schema:project#/$defs/TitleSchema"
+				},
+				"artworkUid": {
+					"description": "The base-color Artwork. Its alpha owns the visible silhouette.",
+					"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
+				},
+				"normal": {
+					"description": "Tangent-space normal Artwork: +X right, +Y up, +Z toward the viewer.",
+					"type": "object",
+					"properties": {
+						"artworkUid": {
+							"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
+						},
+						"strength": {
+							"type": "number",
+							"minimum": 0,
+							"maximum": 2
+						},
+						"influence": {
+							"type": "number",
+							"minimum": 0,
+							"maximum": 1
+						}
+					},
+					"required": [
+						"artworkUid",
+						"strength",
+						"influence"
+					],
+					"additionalProperties": false
+				},
+				"roughness": {
+					"type": "object",
+					"properties": {
+						"factor": {
+							"type": "number",
+							"minimum": 0,
+							"maximum": 1,
+							"description": "Constant value, or multiplier when a map is assigned."
+						},
+						"artworkUid": {
+							"description": "Optional grayscale Artwork sampled as linear scalar data.",
+							"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
+						}
+					},
+					"required": [
+						"factor"
+					],
+					"additionalProperties": false,
+					"description": "Surface roughness: 0 smooth, 1 rough."
+				},
+				"metallic": {
+					"type": "object",
+					"properties": {
+						"factor": {
+							"type": "number",
+							"minimum": 0,
+							"maximum": 1,
+							"description": "Constant value, or multiplier when a map is assigned."
+						},
+						"artworkUid": {
+							"description": "Optional grayscale Artwork sampled as linear scalar data.",
+							"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
+						}
+					},
+					"required": [
+						"factor"
+					],
+					"additionalProperties": false,
+					"description": "Metal coverage: 0 dielectric, 1 metal."
+				},
+				"specular": {
+					"type": "object",
+					"properties": {
+						"factor": {
+							"type": "number",
+							"minimum": 0,
+							"maximum": 1,
+							"description": "Constant value, or multiplier when a map is assigned."
+						},
+						"artworkUid": {
+							"description": "Optional grayscale Artwork sampled as linear scalar data.",
+							"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
+						}
+					},
+					"required": [
+						"factor"
+					],
+					"additionalProperties": false,
+					"description": "Dielectric reflection weight: 0 off, 1 standard. Metals use base color."
+				}
+			},
+			"required": [
+				"uid",
+				"title",
+				"artworkUid",
+				"roughness",
+				"metallic",
+				"specular"
+			],
+			"additionalProperties": false,
+			"description": "A reusable Artwork material with normal, roughness, metallic and specular maps."
+		},
 		"AtmosphereSchema": {
 			"type": "object",
 			"properties": {
@@ -382,7 +503,7 @@
 							"type": "number",
 							"minimum": 0.05,
 							"maximum": 64,
-							"description": "Competing light needed to suppress local shadows. Higher values retain shadows under more ambient or overlapping lights. This never changes brightness or Item tint."
+							"description": "Light needed to fill shadows: ambient and competing sources fill local shadows, while local sources fill Sun/Moon shadows. Higher values retain shadows under stronger illumination. This never changes exposure or Item tint."
 						}
 					},
 					"required": [
@@ -409,7 +530,7 @@
 							"type": "number",
 							"minimum": 0.05,
 							"maximum": 64,
-							"description": "Competing light needed to suppress local shadows. Higher values retain shadows under more ambient or overlapping lights. This never changes brightness or Item tint."
+							"description": "Light needed to fill shadows: ambient and competing sources fill local shadows, while local sources fill Sun/Moon shadows. Higher values retain shadows under stronger illumination. This never changes exposure or Item tint."
 						},
 						"frame": {
 							"$ref": "urn:serakki:schema:project#/$defs/AtmosphereLightingFrameSchema"
@@ -440,7 +561,7 @@
 							"type": "number",
 							"minimum": 0.05,
 							"maximum": 64,
-							"description": "Competing light needed to suppress local shadows. Higher values retain shadows under more ambient or overlapping lights. This never changes brightness or Item tint."
+							"description": "Light needed to fill shadows: ambient and competing sources fill local shadows, while local sources fill Sun/Moon shadows. Higher values retain shadows under stronger illumination. This never changes exposure or Item tint."
 						},
 						"timing": {
 							"$ref": "urn:serakki:schema:project#/$defs/AtmosphereCycleTimingSchema"
@@ -450,6 +571,102 @@
 						},
 						"night": {
 							"$ref": "urn:serakki:schema:project#/$defs/AtmosphereLightingFrameSchema"
+						},
+						"dawn": {
+							"type": "object",
+							"properties": {
+								"saturation": {
+									"type": "number",
+									"minimum": 0,
+									"maximum": 2,
+									"description": "Surface color saturation: 0 grayscale, 1 original, 2 vivid. Does not change incident energy."
+								},
+								"board": {
+									"$ref": "urn:serakki:schema:project#/$defs/AtmosphereAmbientSchema"
+								},
+								"items": {
+									"$ref": "urn:serakki:schema:project#/$defs/AtmosphereAmbientSchema"
+								}
+							},
+							"required": [
+								"saturation",
+								"board",
+								"items"
+							],
+							"additionalProperties": false
+						},
+						"noon": {
+							"type": "object",
+							"properties": {
+								"saturation": {
+									"type": "number",
+									"minimum": 0,
+									"maximum": 2,
+									"description": "Surface color saturation: 0 grayscale, 1 original, 2 vivid. Does not change incident energy."
+								},
+								"board": {
+									"$ref": "urn:serakki:schema:project#/$defs/AtmosphereAmbientSchema"
+								},
+								"items": {
+									"$ref": "urn:serakki:schema:project#/$defs/AtmosphereAmbientSchema"
+								}
+							},
+							"required": [
+								"saturation",
+								"board",
+								"items"
+							],
+							"additionalProperties": false
+						},
+						"midnight": {
+							"type": "object",
+							"properties": {
+								"saturation": {
+									"type": "number",
+									"minimum": 0,
+									"maximum": 2,
+									"description": "Surface color saturation: 0 grayscale, 1 original, 2 vivid. Does not change incident energy."
+								},
+								"board": {
+									"$ref": "urn:serakki:schema:project#/$defs/AtmosphereAmbientSchema"
+								},
+								"items": {
+									"$ref": "urn:serakki:schema:project#/$defs/AtmosphereAmbientSchema"
+								}
+							},
+							"required": [
+								"saturation",
+								"board",
+								"items"
+							],
+							"additionalProperties": false
+						},
+						"dusk": {
+							"type": "object",
+							"properties": {
+								"saturation": {
+									"type": "number",
+									"minimum": 0,
+									"maximum": 2,
+									"description": "Surface color saturation: 0 grayscale, 1 original, 2 vivid. Does not change incident energy."
+								},
+								"board": {
+									"$ref": "urn:serakki:schema:project#/$defs/AtmosphereAmbientSchema"
+								},
+								"items": {
+									"$ref": "urn:serakki:schema:project#/$defs/AtmosphereAmbientSchema"
+								}
+							},
+							"required": [
+								"saturation",
+								"board",
+								"items"
+							],
+							"additionalProperties": false
+						},
+						"sweep": {
+							"description": "Spatial front shared by all four phase windows.",
+							"$ref": "urn:serakki:schema:project#/$defs/AtmosphereSweepSchema"
 						}
 					},
 					"required": [
@@ -458,7 +675,12 @@
 						"shadowCapacity",
 						"timing",
 						"day",
-						"night"
+						"night",
+						"dawn",
+						"noon",
+						"midnight",
+						"dusk",
+						"sweep"
 					],
 					"additionalProperties": false
 				}
@@ -467,8 +689,14 @@
 		"AtmosphereLightingFrameSchema": {
 			"type": "object",
 			"properties": {
+				"saturation": {
+					"type": "number",
+					"minimum": 0,
+					"maximum": 2,
+					"description": "Surface color saturation: 0 grayscale, 1 original, 2 vivid. Does not change incident energy."
+				},
 				"body": {
-					"description": "Optional Sun, Moon or fixed directional shadow that takes over when competing light fills local shadows.",
+					"description": "Optional Sun, Moon or fixed directional shadow that removes only atmospheric ground light.",
 					"$ref": "urn:serakki:schema:project#/$defs/BodyShadowSchema"
 				},
 				"board": {
@@ -479,6 +707,7 @@
 				}
 			},
 			"required": [
+				"saturation",
 				"board",
 				"items"
 			],
@@ -615,6 +844,41 @@
 			"exclusiveMaximum": 1440,
 			"multipleOf": 0.0001,
 			"description": "Game minutes since midnight, from 0 inclusive to 1440 exclusive, with four decimal places."
+		},
+		"AtmosphereSweepSchema": {
+			"type": "object",
+			"properties": {
+				"angle": {
+					"anyOf": [
+						{
+							"type": "number",
+							"minimum": 0,
+							"maximum": 360
+						},
+						{
+							"type": "null"
+						}
+					],
+					"description": "Travel angle in Board coordinates; null blends uniformly."
+				},
+				"irregularity": {
+					"type": "number",
+					"minimum": 0,
+					"maximum": 0.5,
+					"description": "Smooth bending of the front; zero keeps it straight."
+				},
+				"softness": {
+					"type": "number",
+					"minimum": 0.05,
+					"maximum": 1
+				}
+			},
+			"required": [
+				"angle",
+				"irregularity",
+				"softness"
+			],
+			"additionalProperties": false
 		},
 		"music.MusicSchema": {
 			"type": "object",
@@ -1126,7 +1390,7 @@
 					"maxItems": 2
 				}
 			],
-			"description": "A one- or two-layer Artwork composition in back-to-front order."
+			"description": "A one- or two-layer Material composition in back-to-front order."
 		},
 		"ArtworkEffectSchema": {
 			"type": "object",
@@ -1191,7 +1455,7 @@
 					"description": "The artwork canvas scale within its full tile, from 0.25 through 1."
 				},
 				"default": {
-					"description": "The default one- or two-layer visual composition in back-to-front order.",
+					"description": "The default one- or two-layer Material composition in back-to-front order.",
 					"$ref": "urn:serakki:schema:project#/$defs/item.CompositionSchema"
 				},
 				"effect": {
@@ -1260,7 +1524,13 @@
 				"intensity": {
 					"type": "number",
 					"minimum": 0,
-					"maximum": 1
+					"maximum": 64
+				},
+				"saturation": {
+					"type": "number",
+					"minimum": 0,
+					"maximum": 2,
+					"description": "Surface saturation where this source dominates: 0 grayscale, 1 original, 2 vivid. Blends by incident energy with the atmosphere and other sources."
 				},
 				"selfTint": {
 					"description": "Color and boost applied to this light source’s own artwork.",
@@ -1279,6 +1549,7 @@
 			"required": [
 				"color",
 				"intensity",
+				"saturation",
 				"selfTint",
 				"itemTint",
 				"radius"

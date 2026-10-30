@@ -30,6 +30,10 @@ Keep the ESM/CJS outputs and affected declarations together on upgrade;
 native Board close/reopen must remain quiet with another renderer still alive.
 Standalone non-batchable Graphics use the same renderer-owned lifetime; verify both
 Graphics callers, ordinary texture unload, terminal replacement and sibling renderers.
+The same patch aligns WebGPU additive alpha with WebGL's ONE + ONE blend. The
+lighting field uses HDR alpha for its energy-weighted saturation sum, so RGB and
+alpha must accumulate together regardless of source order. Check mixed-source
+ground color on both backends when upgrading Pixi.
 
 `mise install` runs `argc install` through its postinstall hook. That command
 installs the exact JavaScript dependencies and the pinned Terraform provider

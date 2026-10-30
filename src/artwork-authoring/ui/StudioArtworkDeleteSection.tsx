@@ -89,7 +89,7 @@ const StudioArtworkDeleteBlockerLink = ({
 					dataUi="StudioArtworkDeleteBlocker"
 					leading={
 						<StudioItemThumbnail
-							resourceUids={owner.artwork.default}
+							materialUids={owner.artwork.default}
 							size="sm"
 						/>
 					}
@@ -103,7 +103,7 @@ const StudioArtworkDeleteBlockerLink = ({
 		<StudioResourceUsageRow
 			dataUi="StudioArtworkDeleteBlocker"
 			project={project}
-			title="Project · Artwork"
+			title={blocker.path[0] === "materials" ? undefined : "Project · Artwork"}
 			usage={blocker}
 		/>
 	);

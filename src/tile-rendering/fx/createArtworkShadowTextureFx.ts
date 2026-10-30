@@ -99,10 +99,10 @@ export const createArtworkShadowTextureFx = Effect.fn("createArtworkShadowTextur
 			// Saturate the interior while preserving the baked upward fade and soft outer edge.
 			contact.drawImage(shadow, 0, 0);
 			contact.drawImage(shadow, 0, 0);
-			// Cast shadows use the full silhouette. Their fade follows the light at draw time.
+			// Share the soft penumbra across every source. Runtime MAX union keeps overlaps from darkening twice, without per-light blur targets.
 			output.globalCompositeOperation = "source-over";
 			output.clearRect(0, 0, shadow.width, shadow.height);
-			output.filter = "blur(1px)";
+			output.filter = `blur(${Math.max(1, Math.max(width, height) * 0.018)}px)`;
 			output.drawImage(silhouette, 0, 0);
 			const shadowTexture = new Texture({
 				source: new CanvasSource({

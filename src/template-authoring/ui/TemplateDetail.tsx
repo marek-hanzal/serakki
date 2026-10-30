@@ -87,7 +87,7 @@ const TemplateDeleteBlockerLink = ({
 			data-ui="TemplateDeleteBlocker"
 		>
 			<StudioItemThumbnail
-				resourceUids={item.artwork.default}
+				materialUids={item.artwork.default}
 				size="sm"
 			/>
 			<span className="min-w-0 flex-1">

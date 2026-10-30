@@ -1,3 +1,4 @@
+import { createTestMaterial } from "~test/artwork-material/support/createTestMaterial";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import type { RuntimeItemSchema } from "~/game-runtime/schema/RuntimeItemSchema";
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
@@ -32,6 +33,15 @@ const existsWhen = (itemId: string) => {
 };
 
 export const lineRunTestConfig = GameConfigSchema.parse({
+	materials: [
+		"workshop",
+		"water",
+		"permit",
+		"booster",
+		"adjuster",
+		"floor",
+		"blocker",
+	].map((uid) => createTestMaterial(`artwork:${uid}`, `artwork:${uid}`)),
 	atmospheres: [
 		{
 			lighting: {

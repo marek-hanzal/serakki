@@ -19,7 +19,7 @@ export const ArtworkSchema = z
 		 * Complete default composition in authoritative back-to-front order.
 		 */
 		default: CompositionSchema.describe(
-			"The default one- or two-layer visual composition in back-to-front order.",
+			"The default one- or two-layer Material composition in back-to-front order.",
 		),
 		effect: ArtworkEffectSchema.optional().describe(
 			"An optional custom Artwork effect that follows the Item visual and its animation.",

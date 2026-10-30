@@ -1,3 +1,4 @@
+import { createTestMaterial } from "~test/artwork-material/support/createTestMaterial";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import type { InputRun } from "~/production-input/type/InputRun";
@@ -18,6 +19,9 @@ export const createReserveFixtureFn = (quantity = 3, population = quantity + 2) 
 	});
 	const config = prepareGameConfigFn(
 		GameConfigSchema.parse({
+			materials: [
+				"artwork",
+			].map((uid) => createTestMaterial(uid, uid)),
 			atmospheres: [
 				{
 					lighting: {

@@ -36,6 +36,7 @@ export const GameSourceSchema = z
 			"The optional named non-item resources contributed by this source fragment.",
 		),
 		cursors: GameConfigSchema.shape.cursors.optional(),
+		materials: GameConfigSchema.shape.materials.optional(),
 		atmospheres: GameConfigSchema.shape.atmospheres.optional(),
 		/**
 		 * Optional global Music pool and named playlists contributed by this source fragment.

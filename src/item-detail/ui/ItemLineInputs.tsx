@@ -1,3 +1,5 @@
+import { readArtworkMaterialFn } from "~/artwork-material/fn/readArtworkMaterialFn";
+import { ArtworkMaterialNotFoundError } from "~/artwork-material/error/ArtworkMaterialNotFoundError";
 import { useGameTranslation } from "~/game-language/ui/useGameTranslation";
 import { useGamePackTranslation } from "~/game-presentation/ui/useGamePackTranslation";
 import { ItemClockProgress } from "~/item-detail/ui/ItemClockProgress";
@@ -466,6 +468,26 @@ export const ItemLineInputs = ({
 					throw new ItemNotFoundError({
 						itemUid: input.itemUid,
 					});
+				const baseMaterial = readArtworkMaterialFn({
+					materials: game.config.materials,
+					uid: item.artwork.default[0],
+				});
+				const overlayMaterial =
+					item.artwork.default[1] === undefined
+						? undefined
+						: readArtworkMaterialFn({
+								materials: game.config.materials,
+								uid: item.artwork.default[1],
+							});
+				if (baseMaterial === undefined)
+					throw new ArtworkMaterialNotFoundError({
+						materialUid: item.artwork.default[0],
+					});
+				if (item.artwork.default[1] !== undefined && overlayMaterial === undefined)
+					throw new ArtworkMaterialNotFoundError({
+						materialUid: item.artwork.default[1],
+					});
+
 				const total = input.quantity.max;
 				const full = total !== undefined && input.filled >= total;
 				const actionDisabled =
@@ -543,11 +565,11 @@ export const ItemLineInputs = ({
 							>
 								<ItemArtwork
 									className="size-[var(--ak-item-detail-line-input-size)] group-data-[ui-compact=true]/line-inputs:size-23 group-data-[ui-compact=true]/line-inputs:group-data-[ui-layout=strip]/line-inputs:size-22"
-									sourceUrl={game.getResourceUrlFn(item.artwork.default[0])}
+									sourceUrl={game.getResourceUrlFn(baseMaterial.artworkUid)}
 									compositeUrl={
-										item.artwork.default[1] === undefined
+										overlayMaterial === undefined
 											? undefined
-											: game.getResourceUrlFn(item.artwork.default[1])
+											: game.getResourceUrlFn(overlayMaterial.artworkUid)
 									}
 								/>
 							</span>

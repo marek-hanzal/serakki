@@ -29,11 +29,11 @@ interface StudioItemThumbnailProps extends useStudioItemThumbnailController.Prop
 export const StudioItemThumbnail = ({
 	className,
 	imageClassName,
-	resourceUids,
+	materialUids,
 	size = "lg",
 }: StudioItemThumbnailProps) => {
 	const controller = useStudioItemThumbnailController({
-		resourceUids,
+		materialUids,
 	});
 	if (controller.status === "ready") {
 		return (

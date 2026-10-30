@@ -1,45 +1,80 @@
+import type { AtmosphereSamplePosition } from "~/atmosphere/type/AtmosphereSamplePosition";
 import type { AtmosphereLightingSchema } from "~/atmosphere/schema/AtmosphereLightingSchema";
-import type { AtmosphereAmbientSchema } from "~/atmosphere/schema/AtmosphereAmbientSchema";
+import type { AtmosphereLightingFrameSchema } from "~/atmosphere/schema/AtmosphereLightingFrameSchema";
 import type { BodyShadowSchema } from "~/lighting/schema/BodyShadowSchema";
-import type { Light } from "~/lighting/type/Light";
 import type { AtmosphereLighting } from "~/atmosphere/type/AtmosphereLighting";
 import type { GameTimeSchema } from "~/game-time/schema/GameTimeSchema";
 import { readAtmosphereCyclePositionFn } from "~/atmosphere/fn/readAtmosphereCyclePositionFn";
+import { readAtmosphereSweepFn } from "~/atmosphere/fn/readAtmosphereSweepFn";
+import { blendAtmosphereLightingFn } from "~/atmosphere/fn/blendAtmosphereLightingFn";
 
-const colorFn = (color: string) => Number.parseInt(color.slice(1), 16);
+const phases = [
+	{
+		start: 0,
+		frame: "midnight",
+		from: "night",
+		to: "night",
+		daylightFrom: 0,
+		daylightTo: 0,
+	},
+	{
+		start: 360,
+		frame: "dawn",
+		from: "night",
+		to: "day",
+		daylightFrom: 0,
+		daylightTo: 1,
+	},
+	{
+		start: 720,
+		frame: "noon",
+		from: "day",
+		to: "day",
+		daylightFrom: 1,
+		daylightTo: 1,
+	},
+	{
+		start: 1080,
+		frame: "dusk",
+		from: "day",
+		to: "night",
+		daylightFrom: 1,
+		daylightTo: 0,
+	},
+] as const;
+
 const smoothFn = (value: number) => {
-	const progress = Math.max(0, Math.min(1, value));
-	return progress * progress * (3 - 2 * progress);
+	const p = Math.max(0, Math.min(1, value));
+	return p * p * (3 - 2 * p);
 };
-const mixFn = (a: number, b: number, progress: number) => a + (b - a) * progress;
-const mixColorFn = (a: number, b: number, progress: number) => {
-	const red = Math.round(mixFn((a >> 16) & 255, (b >> 16) & 255, progress));
-	const green = Math.round(mixFn((a >> 8) & 255, (b >> 8) & 255, progress));
-	const blue = Math.round(mixFn(a & 255, b & 255, progress));
-	return (red << 16) | (green << 8) | blue;
-};
-
-const readAmbientFn = (ambient: AtmosphereAmbientSchema.Type): Light => ({
-	color: colorFn(ambient.color),
-	intensity: ambient.intensity,
+const readFrameFn = (
+	frame: AtmosphereLightingFrameSchema.Type,
+	lighting: AtmosphereLightingSchema.Type,
+): AtmosphereLighting => ({
+	board: {
+		color: Number.parseInt(frame.board.color.slice(1), 16),
+		intensity: frame.board.intensity,
+	},
+	items: {
+		color: Number.parseInt(frame.items.color.slice(1), 16),
+		intensity: frame.items.intensity,
+	},
+	bodies:
+		frame.body === undefined
+			? []
+			: [
+					frame.body,
+				],
+	maxBrightness: lighting.maxBrightness,
+	saturation: frame.saturation,
+	shadowCapacity: lighting.shadowCapacity,
 });
-const mixAmbientFn = (
-	night: AtmosphereAmbientSchema.Type,
-	day: AtmosphereAmbientSchema.Type,
-	progress: number,
-): Light => ({
-	color: mixColorFn(colorFn(night.color), colorFn(day.color), progress),
-	intensity: mixFn(night.intensity, day.intensity, progress),
-});
-
-/** Reference phase coordinates keep the arc aligned with authored dawn/noon/dusk, including midnight wrap. */
 const readMovingBodyFn = (
 	body: BodyShadowSchema.Type | undefined,
 	elapsed: number,
 	strength: number,
 ): readonly BodyShadowSchema.Type[] => {
 	if (body === undefined || strength <= 0) return [];
-	// Travel to the zenith, hold during noon/midnight, then travel to the end of the opposite transition.
 	const progress =
 		elapsed < 360 ? smoothFn(elapsed / 360) * 0.5 : 0.5 + smoothFn((elapsed - 450) / 360) * 0.5;
 	return [
@@ -50,10 +85,15 @@ const readMovingBodyFn = (
 	];
 };
 
-/** Samples independent ground and Item illumination from the one visible engine time. */
+/** Shared engine/render sample. Spatial coordinates stay normalized to the whole Board through camera movement. */
 export const readAtmosphereLightingFn = (
 	lighting: AtmosphereLightingSchema.Type | undefined,
 	gameTime: GameTimeSchema.Type,
+	position: AtmosphereSamplePosition = {
+		x: 0.5,
+		y: 0.5,
+		aspectRatio: 1,
+	},
 ): AtmosphereLighting => {
 	if (lighting === undefined || lighting.type === "off")
 		return {
@@ -67,31 +107,39 @@ export const readAtmosphereLightingFn = (
 				intensity: 0,
 			},
 			maxBrightness: lighting?.maxBrightness ?? 0.9,
+			saturation: 1,
 			shadowCapacity: lighting?.shadowCapacity ?? 1,
 		};
-	if (lighting.type === "fixed")
-		return {
-			bodies:
-				lighting.frame.body === undefined
-					? []
-					: [
-							lighting.frame.body,
-						],
-			board: readAmbientFn(lighting.frame.board),
-			items: readAmbientFn(lighting.frame.items),
-			maxBrightness: lighting.maxBrightness,
-			shadowCapacity: lighting.shadowCapacity,
-		};
+	if (lighting.type === "fixed") return readFrameFn(lighting.frame, lighting);
 	const time = readAtmosphereCyclePositionFn(lighting.timing, gameTime);
-	const daylight = smoothFn((time - 360) / 90) * (1 - smoothFn((time - 1080) / 90));
+	const day = readFrameFn(lighting.day, lighting),
+		night = readFrameFn(lighting.night, lighting);
+	const phase = phases.find(({ start }) => time >= start && time < start + 90);
+	let daylight = time >= 450 && time < 1080 ? 1 : 0;
+	let sample = daylight === 1 ? day : night;
+	if (phase !== undefined) {
+		const progress = readAtmosphereSweepFn((time - phase.start) / 90, lighting.sweep, position);
+		const middle = readFrameFn(lighting[phase.frame], lighting);
+		sample =
+			progress < 0.5
+				? blendAtmosphereLightingFn(
+						readFrameFn(lighting[phase.from], lighting),
+						middle,
+						smoothFn(progress * 2),
+					)
+				: blendAtmosphereLightingFn(
+						middle,
+						readFrameFn(lighting[phase.to], lighting),
+						smoothFn(progress * 2 - 1),
+					);
+		daylight = phase.daylightFrom + (phase.daylightTo - phase.daylightFrom) * progress;
+	}
+
 	return {
+		...sample,
 		bodies: [
 			...readMovingBodyFn(lighting.day.body, (time - 360 + 1440) % 1440, daylight),
 			...readMovingBodyFn(lighting.night.body, (time - 1080 + 1440) % 1440, 1 - daylight),
 		],
-		board: mixAmbientFn(lighting.night.board, lighting.day.board, daylight),
-		items: mixAmbientFn(lighting.night.items, lighting.day.items, daylight),
-		maxBrightness: lighting.maxBrightness,
-		shadowCapacity: lighting.shadowCapacity,
 	};
 };

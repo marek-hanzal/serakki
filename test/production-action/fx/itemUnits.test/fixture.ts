@@ -1,3 +1,4 @@
+import { createTestMaterial } from "~test/artwork-material/support/createTestMaterial";
 import { Effect, type Layer, Result } from "effect";
 import { describe, expect, it } from "vitest";
 import { useGameFx } from "~test/support/useGameFx";
@@ -125,6 +126,22 @@ const terminationLineFn = (uid: string, result: ReturnType<typeof outcome>) => (
 });
 
 export const unitsConfig = GameConfigSchema.parse({
+	materials: [
+		"producer:shrine",
+		"producer:double-target",
+		"producer:mixed-unit",
+		"producer:overdrawn",
+		"producer:lumberjack",
+		"units:self-well",
+		"units:tree",
+		"units:sapling",
+		"units:empty",
+		"item:gift",
+		"item:dust",
+		"item:log",
+		"item:seed",
+		"item:blocker",
+	].map((uid) => createTestMaterial(`artwork:${uid}`, `artwork:${uid}`)),
 	atmospheres: [
 		{
 			lighting: {

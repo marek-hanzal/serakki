@@ -4,6 +4,7 @@ import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import { readGameResourceUsagesFn } from "~/game-config-resource/fn/readGameResourceUsagesFn";
 import { studioTestConfig } from "~test/project-authoring/support/studioTestPayload";
+import { createTestMaterial } from "~test/artwork-material/support/createTestMaterial";
 
 it("tracks only rendered letter images and live translations for resource deletion", () => {
 	const introduction = [
@@ -165,6 +166,29 @@ it("tracks Item description images and only current translated descriptions unde
 it("retains every authored resource identity and field path without inventing optional references", () => {
 	const config = GameConfigSchema.parse({
 		...studioTestConfig,
+		materials: [
+			{
+				...createTestMaterial("surface:base", "base"),
+				normal: {
+					artworkUid: "normal",
+					strength: 1,
+					influence: 0.6,
+				},
+				roughness: {
+					artworkUid: "roughness",
+					factor: 0.65,
+				},
+				metallic: {
+					artworkUid: "metallic",
+					factor: 1,
+				},
+				specular: {
+					artworkUid: "specular",
+					factor: 1,
+				},
+			},
+			createTestMaterial("surface:overlay", "overlay"),
+		],
 		cursors: {
 			action: {
 				artwork: "drag-artwork",
@@ -209,8 +233,8 @@ it("retains every authored resource identity and field path without inventing op
 				artwork: {
 					...studioTestConfig.items.water.artwork,
 					default: [
-						"base",
-						"overlay",
+						"surface:base",
+						"surface:overlay",
 					],
 					effect: {
 						artworkUid: "glow",
@@ -347,25 +371,21 @@ it("retains every authored resource identity and field path without inventing op
 			[
 				"base",
 				"artwork",
-				"item",
+				"project",
 				[
-					"items",
-					"water",
-					"artwork",
-					"default",
+					"materials",
 					0,
+					"artworkUid",
 				],
 			],
 			[
 				"overlay",
 				"artwork",
-				"item",
+				"project",
 				[
-					"items",
-					"water",
-					"artwork",
-					"default",
+					"materials",
 					1,
+					"artworkUid",
 				],
 			],
 			[
@@ -394,7 +414,26 @@ it("retains every authored resource identity and field path without inventing op
 			],
 		]),
 	);
-	expect(references).toHaveLength(15);
+	expect(references).toHaveLength(19);
+	for (const channel of [
+		"normal",
+		"roughness",
+		"metallic",
+		"specular",
+	]) {
+		expect(references).toContainEqual([
+			channel,
+			"artwork",
+			"project",
+			[
+				"materials",
+				0,
+				channel,
+				"artworkUid",
+			],
+		]);
+	}
+	expect(usages.some(({ resourceUid }) => resourceUid.startsWith("surface:"))).toBe(false);
 	expect(usages.filter(({ owner }) => owner === "item")).toEqual(
 		expect.arrayContaining([
 			expect.objectContaining({

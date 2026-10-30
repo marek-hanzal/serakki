@@ -5,6 +5,7 @@ import type { TileActorItem } from "~/tile-presentation/type/TileActorItem";
 import { ItemDragEvent } from "~/tile-interaction/constant/ItemDragEvent";
 import {
 	item,
+	createItem,
 	mountController,
 	movementHoldTestState,
 	pointer,
@@ -143,7 +144,13 @@ describe("main drag controller: pointer", () => {
 	});
 
 	it("refreshes a stable target preview when exact source facts change", () => {
-		const mounted = mountController();
+		const target = createItem("target", 1);
+		const mounted = mountController({
+			targetItems: [
+				target,
+			],
+		});
+		mounted.setOccupant(target);
 		previewState.kind = "merge";
 		mounted.actorEvents.emit("pointerdown", pointer(10, 20));
 		mounted.stage.emit("globalpointermove", pointer(30, 20));
@@ -155,6 +162,12 @@ describe("main drag controller: pointer", () => {
 				detail: "merge",
 			}),
 		);
+		expect(
+			mounted.animations.filter(({ channel }) => channel === "drop-target").at(-1),
+		).toMatchObject({
+			actor: mounted.actors.get(target.id),
+			toFactor: 1.08,
+		});
 		previewState.kind = "swap";
 
 		const nextItem = {
@@ -173,6 +186,34 @@ describe("main drag controller: pointer", () => {
 				detail: "swap",
 			}),
 		);
+		expect(
+			mounted.animations.filter(({ channel }) => channel === "drop-target").at(-1),
+		).toMatchObject({
+			actor: mounted.actors.get(target.id),
+			toFactor: 0.8,
+		});
+		previewState.kind = "reject";
+		const unavailable = {
+			...nextItem,
+			revision: "revision:log:unavailable",
+		};
+		mounted.canonicalItems.set(item.id, unavailable);
+		mounted.setItem(unavailable);
+		mounted.stage.emit("globalpointermove", pointer(32, 20));
+		mounted.flushFrame();
+		expect(mounted.dispatchCanvasEvent).toHaveBeenLastCalledWith(
+			expect.objectContaining({
+				type: ItemDragEvent,
+				detail: "reject",
+			}),
+		);
+		// Rejection retires an earlier target response; the blocked cursor retains its meaning.
+		expect(
+			mounted.animations.filter(({ channel }) => channel === "drop-target").at(-1),
+		).toMatchObject({
+			actor: mounted.actors.get(target.id),
+			toFactor: 1,
+		});
 	});
 
 	it("cancels a held drag when its canonical source disappears", () => {

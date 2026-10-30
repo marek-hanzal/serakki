@@ -1,3 +1,4 @@
+import { createTestMaterial } from "~test/artwork-material/support/createTestMaterial";
 import { Effect } from "effect";
 import { describe, expect, it } from "vitest";
 
@@ -49,6 +50,10 @@ const makeLine = (lineUid: string) => ({
 });
 
 const config = GameConfigSchema.parse({
+	materials: [
+		"material",
+		"producer",
+	].map((uid) => createTestMaterial(`artwork:${uid}`, `artwork:${uid}`)),
 	atmospheres: [
 		{
 			lighting: {

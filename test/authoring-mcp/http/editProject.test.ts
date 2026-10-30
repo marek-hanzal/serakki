@@ -61,11 +61,20 @@ describe("Studio MCP project configuration", () => {
 			})
 			.passthrough()
 			.parse(JSON.parse(content.text));
+		const materials = studioTestPayload.config.materials.map((material) => ({
+			...material,
+			title: "Water surface",
+			roughness: {
+				factor: 0.2,
+				artworkUid: "item-water",
+			},
+		}));
 		const edited = await client.callTool({
 			name: "edit_project",
 			arguments: jsonToolInputFn({
 				revision: config.revision,
 				patch: {
+					materials,
 					atmospheres: [
 						{
 							lighting: {
@@ -117,6 +126,7 @@ describe("Studio MCP project configuration", () => {
 			},
 		});
 		expect(project?.config.start).toEqual(studioTestPayload.config.start);
+		expect(project.config.materials).toEqual(materials);
 		expect(project.config.cursors).toEqual({
 			back: {
 				artwork: "item-water",

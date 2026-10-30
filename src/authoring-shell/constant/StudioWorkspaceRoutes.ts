@@ -1,5 +1,6 @@
 import {
 	Boxes,
+	Layers3,
 	CloudSun,
 	PanelsTopLeft,
 	AudioLines,
@@ -32,6 +33,14 @@ export const StudioWorkspaceRoutes = [
 		matchTo: "./items",
 		shortcut: "Mod+Shift+I",
 		to: "./items/list",
+	},
+	{
+		id: "materials",
+		icon: Layers3,
+		label: "Materials",
+		matchTo: "./materials",
+		shortcut: "Mod+Shift+R",
+		to: "./materials",
 	},
 	{
 		id: "artwork",

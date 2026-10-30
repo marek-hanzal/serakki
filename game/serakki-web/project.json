@@ -1,6 +1,6 @@
 {
 	"serakki": "0.6.1-dev.1",
-	"revision": 1793225627242,
+	"revision": 1793321838347,
 	"version": {
 		"major": 1,
 		"minor": 0
@@ -420,7 +420,7 @@
 				"artwork": {
 					"scale": 1,
 					"default": [
-						"n172xrdxlfrmymkk11enf7by"
+						"816fa266-2fcd-4ce1-aa1b-011337691a88"
 					]
 				},
 				"merge": [
@@ -499,7 +499,7 @@
 				"artwork": {
 					"scale": 1,
 					"default": [
-						"ash"
+						"f7a5ebc6-dedf-4645-8a81-76cbe160a663"
 					]
 				},
 				"maxQueueSize": 1,
@@ -514,8 +514,8 @@
 				"artwork": {
 					"scale": 1,
 					"default": [
-						"mufs149m7ychjiwi093hqctp",
-						"yj9xjziaun0eh1pkgszvjram"
+						"feed38fb-dd5a-44c6-8fcd-6ea5b26a98bd",
+						"5a00879b-74ed-492f-9b15-8070d8d7afec"
 					]
 				},
 				"maxQueueSize": 1,
@@ -529,7 +529,7 @@
 				"artwork": {
 					"scale": 1,
 					"default": [
-						"bristles"
+						"10623064-127d-478a-a3d8-a281fbc3627c"
 					]
 				},
 				"merge": [
@@ -554,7 +554,7 @@
 				"artwork": {
 					"scale": 1,
 					"default": [
-						"brush"
+						"f0fb7baf-0ef8-449f-95eb-57db926f33f0"
 					]
 				},
 				"maxQueueSize": 1,
@@ -569,17 +569,18 @@
 						"y": 0
 					},
 					"source": {
-						"color": "#FFD48A",
-						"intensity": 0.85,
+						"color": "#FFC184",
+						"intensity": 2.4,
 						"radius": 6,
 						"selfTint": {
-							"color": "#FFD48A",
-							"strength": 1.4
+							"color": "#FFE0B8",
+							"strength": 1.6
 						},
 						"itemTint": {
-							"color": "#FFD48A",
-							"strength": 1.6
-						}
+							"color": "#FFC184",
+							"strength": 1
+						},
+						"saturation": 1
 					}
 				},
 				"uid": "burning-campfire",
@@ -589,7 +590,7 @@
 				"artwork": {
 					"scale": 1,
 					"default": [
-						"burning-campfire"
+						"30cb545f-9f63-4305-a000-3dfca5f8a1d4"
 					]
 				},
 				"lifetime": {
@@ -646,8 +647,8 @@
 				"artwork": {
 					"scale": 1,
 					"default": [
-						"paper",
-						"flame"
+						"94d3991e-8f5b-4fd3-aafc-a8c53b26f97c",
+						"ceca0afa-fb00-464e-a997-e4de203f7f0e"
 					]
 				},
 				"lifetime": {
@@ -705,7 +706,7 @@
 				"artwork": {
 					"scale": 1,
 					"default": [
-						"campfire"
+						"5f35132b-f972-49a2-bc64-f4a45b841eda"
 					]
 				},
 				"maxQueueSize": 1,
@@ -720,7 +721,7 @@
 				"artwork": {
 					"scale": 1,
 					"default": [
-						"vtuybvgkyxlfbgo7w6otxhe9"
+						"d586cda2-f5cf-486f-a035-b9369f0f5315"
 					]
 				},
 				"lifetime": {
@@ -779,7 +780,7 @@
 				"artwork": {
 					"scale": 1,
 					"default": [
-						"jpny4oznvr197ywj959zoufe"
+						"b22169ad-7bc1-46de-ad37-befe5da0cf0d"
 					]
 				},
 				"merge": [
@@ -805,7 +806,7 @@
 				"artwork": {
 					"scale": 1,
 					"default": [
-						"vbda6m9wc6pgs4jql26wwd2r"
+						"633f6dbf-2eb1-44eb-952b-0b923a8585ca"
 					]
 				},
 				"maxQueueSize": 1,
@@ -818,7 +819,7 @@
 				"artwork": {
 					"scale": 1,
 					"default": [
-						"cotton-fabric"
+						"b0899056-8d46-4758-a369-d2d540204d92"
 					]
 				},
 				"maxQueueSize": 1,
@@ -833,7 +834,7 @@
 				"artwork": {
 					"scale": 1,
 					"default": [
-						"iba83i07gzmwm0f2bow4tqj5"
+						"d8d68271-c41c-4f51-9f40-b4c378296700"
 					]
 				},
 				"maxQueueSize": 2,
@@ -920,8 +921,8 @@
 				"artwork": {
 					"scale": 1,
 					"default": [
-						"yzx6kstg9vxurmf7hi0xqobe",
-						"vzrehnyp64dwd27b34o44h79"
+						"41e82f5e-3b3b-417b-aabb-ff9a4d618e49",
+						"3159b8a9-ccac-4588-b776-5d3a99e26d3e"
 					]
 				},
 				"merge": [
@@ -946,7 +947,7 @@
 				"artwork": {
 					"scale": 1,
 					"default": [
-						"dirty-brush"
+						"f911bddd-593c-488f-b6c7-374b8b566869"
 					]
 				},
 				"maxQueueSize": 1,
@@ -959,7 +960,7 @@
 				"artwork": {
 					"scale": 1,
 					"default": [
-						"dirty-scissors"
+						"417bdb43-7e0b-4714-a2ff-445e1648cb90"
 					]
 				},
 				"maxQueueSize": 1,
@@ -973,7 +974,7 @@
 				"artwork": {
 					"scale": 1,
 					"default": [
-						"ace6be400e7c412eb9bb1043"
+						"202a3657-8903-46c6-be09-a6b51c28d4ad"
 					]
 				},
 				"maxQueueSize": 1,
@@ -987,7 +988,7 @@
 				"artwork": {
 					"scale": 1,
 					"default": [
-						"fcc33a003a2744e4877ebdde"
+						"18387adc-0778-4516-81f3-b4c4f829841b"
 					]
 				},
 				"maxQueueSize": 1,
@@ -1001,7 +1002,7 @@
 				"artwork": {
 					"scale": 1,
 					"default": [
-						"3310e956edbc4f6c87c7ad78"
+						"0ae19945-be05-41a0-9afe-bce1a045846d"
 					]
 				},
 				"maxQueueSize": 1,
@@ -1015,7 +1016,7 @@
 				"artwork": {
 					"scale": 1,
 					"default": [
-						"0bc876479331409380708f51"
+						"24c9f038-26c2-4d73-be81-e0d15672e87d"
 					]
 				},
 				"maxQueueSize": 1,
@@ -1030,7 +1031,7 @@
 				"artwork": {
 					"scale": 1,
 					"default": [
-						"wood"
+						"bf75d1b3-8e09-4854-8a29-cb27c3d184b1"
 					]
 				},
 				"maxQueueSize": 1,
@@ -1044,7 +1045,7 @@
 				"artwork": {
 					"scale": 1,
 					"default": [
-						"workshop"
+						"06174807-62ef-4060-824a-e7dcef9dd32f"
 					]
 				},
 				"maxQueueSize": 3,
@@ -1197,7 +1198,7 @@
 				"artwork": {
 					"scale": 1,
 					"default": [
-						"embers"
+						"1ae7fb40-7577-46b4-a628-4c83e91e371f"
 					]
 				},
 				"maxQueueSize": 1,
@@ -1211,7 +1212,7 @@
 				"artwork": {
 					"scale": 1,
 					"default": [
-						"empty-bucket"
+						"803ad930-e3da-4f6b-9777-d010428315af"
 					]
 				},
 				"maxQueueSize": 1,
@@ -1225,7 +1226,7 @@
 				"artwork": {
 					"scale": 1,
 					"default": [
-						"empty-well"
+						"1496c58e-c5fb-414c-a047-204df0ef93df"
 					]
 				},
 				"units": {
@@ -1243,7 +1244,7 @@
 				"artwork": {
 					"scale": 1,
 					"default": [
-						"jvm4risnnw7toddpw3tx98ah"
+						"96fbfb05-b7d2-4f7c-889a-822a8b603383"
 					]
 				},
 				"merge": [
@@ -1269,7 +1270,7 @@
 				"artwork": {
 					"scale": 1,
 					"default": [
-						"uu6isy4hlz9jz9e4062q0jkv"
+						"29b58e5a-bfb3-41b7-b963-a1c301c0544f"
 					]
 				},
 				"merge": [
@@ -1336,7 +1337,7 @@
 				"artwork": {
 					"scale": 1,
 					"default": [
-						"fawn"
+						"c0229bbe-4cf1-4368-8598-2b28f3723aa6"
 					]
 				},
 				"maxQueueSize": 1,
@@ -1350,7 +1351,7 @@
 				"artwork": {
 					"scale": 1,
 					"default": [
-						"firewood"
+						"55e97199-6247-42ef-8aad-2fa410b73c5c"
 					]
 				},
 				"merge": [
@@ -1398,7 +1399,7 @@
 				"artwork": {
 					"scale": 1,
 					"default": [
-						"flint-and-steel"
+						"b68a994c-4b30-4d45-84b1-f6a486b30df0"
 					]
 				},
 				"units": {
@@ -1436,7 +1437,7 @@
 				"artwork": {
 					"scale": 1,
 					"default": [
-						"ygse9kz3jsph51dbw7m8lgz1"
+						"19a50627-e008-4ebe-9f91-375d270ef04e"
 					]
 				},
 				"maxQueueSize": 1,
@@ -1451,8 +1452,8 @@
 				"artwork": {
 					"scale": 1,
 					"default": [
-						"iba83i07gzmwm0f2bow4tqj5",
-						"vzrehnyp64dwd27b34o44h79"
+						"d8d68271-c41c-4f51-9f40-b4c378296700",
+						"3159b8a9-ccac-4588-b776-5d3a99e26d3e"
 					]
 				},
 				"units": {
@@ -1538,7 +1539,7 @@
 				"artwork": {
 					"scale": 1,
 					"default": [
-						"uxaz9eg7nvckhiyqmwbip29g"
+						"1da40bdb-4451-498e-b670-9e0710e94f37"
 					]
 				},
 				"merge": [
@@ -1599,7 +1600,7 @@
 				"artwork": {
 					"scale": 1,
 					"default": [
-						"hzgy418nxmqmapwtgw8yfit9"
+						"cd4f9d84-d506-40e0-adab-dd114116124c"
 					]
 				},
 				"maxQueueSize": 1,
@@ -1612,7 +1613,7 @@
 				"artwork": {
 					"scale": 1,
 					"default": [
-						"teddy-bear"
+						"ab321d24-a103-4518-854c-f8d4e77a6998"
 					]
 				},
 				"maxQueueSize": 1,
@@ -1625,7 +1626,7 @@
 				"artwork": {
 					"scale": 1,
 					"default": [
-						"healing-kit"
+						"2ea349b6-c703-4769-bcf6-6a507786a4c3"
 					]
 				},
 				"maxQueueSize": 1,
@@ -1638,7 +1639,7 @@
 				"artwork": {
 					"scale": 1,
 					"default": [
-						"healing-kit"
+						"2ea349b6-c703-4769-bcf6-6a507786a4c3"
 					]
 				},
 				"maxQueueSize": 1,
@@ -1652,8 +1653,8 @@
 				"artwork": {
 					"scale": 1,
 					"default": [
-						"blueprint",
-						"house"
+						"2cfab83f-b446-4527-a950-85237fafd287",
+						"5bfe7461-9871-432e-9900-68276f8458c8"
 					]
 				},
 				"maxQueueSize": 1,
@@ -1667,7 +1668,7 @@
 				"artwork": {
 					"scale": 1,
 					"default": [
-						"house"
+						"5bfe7461-9871-432e-9900-68276f8458c8"
 					]
 				},
 				"maxQueueSize": 3,
@@ -1721,7 +1722,7 @@
 				"artwork": {
 					"scale": 1,
 					"default": [
-						"h2wm2og3o31bsbj1khaltu8m"
+						"ff22d31e-c1de-4d7c-ad0b-7b25134ae042"
 					]
 				},
 				"merge": [
@@ -1747,7 +1748,7 @@
 				"artwork": {
 					"scale": 1,
 					"default": [
-						"p6na0jakj6ly5t8n8q8k8lyj"
+						"5e3a778a-0f5d-48d0-8e9b-7e2170e5e860"
 					]
 				},
 				"merge": [
@@ -1773,7 +1774,7 @@
 				"artwork": {
 					"scale": 1,
 					"default": [
-						"hp8y6dd1q3x354a9ful2as58"
+						"510e5f73-5c44-4fc9-b15c-e564dd4ad4d8"
 					]
 				},
 				"merge": [
@@ -1799,7 +1800,7 @@
 				"artwork": {
 					"scale": 1,
 					"default": [
-						"svdp9jh1bebxypwt1zty9447"
+						"628e4418-fbd2-4b67-b144-f42278181464"
 					]
 				},
 				"merge": [
@@ -1860,7 +1861,7 @@
 				"artwork": {
 					"scale": 1,
 					"default": [
-						"f6we97er19p92doqfom7j3ao"
+						"1807c24c-52e7-494d-9d15-9cd8fe7403fc"
 					]
 				},
 				"merge": [
@@ -1915,7 +1916,7 @@
 				"artwork": {
 					"scale": 1,
 					"default": [
-						"zv8rg1l94n9n07hg0v28qbmj"
+						"5ec333ad-e86f-42f1-a039-4c091aed7776"
 					]
 				},
 				"merge": [
@@ -1941,7 +1942,7 @@
 				"artwork": {
 					"scale": 1,
 					"default": [
-						"bbfzpz7fy46tmir2yy15da5q"
+						"35d4b707-9575-4751-a782-c34bfb852ffa"
 					]
 				},
 				"maxQueueSize": 1,
@@ -1956,7 +1957,7 @@
 				"artwork": {
 					"scale": 1,
 					"default": [
-						"qourb40ah1634ub0w9xmicue"
+						"5e2cae6c-f1bf-4cfa-8f32-cdda94bfd662"
 					]
 				},
 				"merge": [
@@ -2045,7 +2046,7 @@
 				"artwork": {
 					"scale": 1,
 					"default": [
-						"qourb40ah1634ub0w9xmicue"
+						"5e2cae6c-f1bf-4cfa-8f32-cdda94bfd662"
 					]
 				},
 				"merge": [
@@ -2070,7 +2071,7 @@
 				"artwork": {
 					"scale": 1,
 					"default": [
-						"healing-kit"
+						"2ea349b6-c703-4769-bcf6-6a507786a4c3"
 					]
 				},
 				"maxQueueSize": 3,
@@ -2284,7 +2285,7 @@
 				"artwork": {
 					"scale": 1,
 					"default": [
-						"qud54xyf49cxjosjci8qos91"
+						"75c6a196-c2de-48a2-909f-31ec0ee651d6"
 					]
 				},
 				"merge": [
@@ -2309,7 +2310,7 @@
 				"artwork": {
 					"scale": 1,
 					"default": [
-						"lumber-camp"
+						"0e85e639-8f25-4ed0-9528-b87b5b72d744"
 					]
 				},
 				"maxQueueSize": 3,
@@ -2362,8 +2363,8 @@
 				"artwork": {
 					"scale": 1,
 					"default": [
-						"blueprint",
-						"lumber-camp"
+						"2cfab83f-b446-4527-a950-85237fafd287",
+						"0e85e639-8f25-4ed0-9528-b87b5b72d744"
 					]
 				},
 				"maxQueueSize": 1,
@@ -2378,7 +2379,7 @@
 				"artwork": {
 					"scale": 1,
 					"default": [
-						"qbjp1x12zhgfmvppb4syuatk"
+						"8722755e-12dd-4ad8-9a61-fe44665e651e"
 					]
 				},
 				"maxQueueSize": 1,
@@ -2393,7 +2394,7 @@
 				"artwork": {
 					"scale": 1,
 					"default": [
-						"xx0cuauhcb24ircbz45748x3"
+						"b573d8d4-af5c-4edf-84ef-5a7af8478964"
 					]
 				},
 				"maxQueueSize": 1,
@@ -2464,7 +2465,7 @@
 				"artwork": {
 					"scale": 1,
 					"default": [
-						"embers"
+						"1ae7fb40-7577-46b4-a628-4c83e91e371f"
 					]
 				},
 				"maxQueueSize": 1,
@@ -2477,7 +2478,7 @@
 				"artwork": {
 					"scale": 1,
 					"default": [
-						"medicine-jar"
+						"23041a0b-9d6d-4ae4-9cef-267f689de104"
 					]
 				},
 				"maxQueueSize": 1,
@@ -2492,7 +2493,7 @@
 				"artwork": {
 					"scale": 1,
 					"default": [
-						"campfire"
+						"5f35132b-f972-49a2-bc64-f4a45b841eda"
 					]
 				},
 				"maxQueueSize": 1,
@@ -2507,7 +2508,7 @@
 				"artwork": {
 					"scale": 1,
 					"default": [
-						"cgstb9cjdhsexkntx84eo38o"
+						"84365088-ad47-4b23-ad87-2ded99fc4738"
 					]
 				},
 				"merge": [
@@ -2533,7 +2534,7 @@
 				"artwork": {
 					"scale": 1,
 					"default": [
-						"z1pya02t17lubxl4q8uvdjca"
+						"1f2e674f-eca2-4564-b74e-c45c9375e6f7"
 					]
 				},
 				"maxQueueSize": 1,
@@ -2547,7 +2548,7 @@
 				"artwork": {
 					"scale": 1,
 					"default": [
-						"paper"
+						"94d3991e-8f5b-4fd3-aafc-a8c53b26f97c"
 					]
 				},
 				"merge": [
@@ -2595,7 +2596,7 @@
 				"artwork": {
 					"scale": 1,
 					"default": [
-						"moawlkbazpdtbr6wbx2m9pn0"
+						"210b0598-a5a2-4b99-a4cf-30c387c3cefb"
 					]
 				},
 				"maxQueueSize": 1,
@@ -2664,7 +2665,7 @@
 				"artwork": {
 					"scale": 1,
 					"default": [
-						"puppy-with-fawn"
+						"d6db15f6-c31f-4aa6-8cef-56d8a0666c82"
 					]
 				},
 				"maxQueueSize": 1,
@@ -2677,7 +2678,7 @@
 				"artwork": {
 					"scale": 1,
 					"default": [
-						"puppy"
+						"19f8c277-ebc6-40b8-870a-6c30742f0ae2"
 					]
 				},
 				"units": {
@@ -2706,7 +2707,7 @@
 				"artwork": {
 					"scale": 1,
 					"default": [
-						"ms4my3ojmzkbsr9e231z5vne"
+						"2a71eee6-5865-4743-b0b3-780f83c47f21"
 					]
 				},
 				"merge": [
@@ -2800,7 +2801,7 @@
 				"artwork": {
 					"scale": 1,
 					"default": [
-						"puppy"
+						"19f8c277-ebc6-40b8-870a-6c30742f0ae2"
 					]
 				},
 				"maxQueueSize": 1,
@@ -2815,7 +2816,7 @@
 				"artwork": {
 					"scale": 1,
 					"default": [
-						"n07vraiq1xtud698apyawsd0"
+						"86bb0192-3012-41be-b184-212ac6701936"
 					]
 				},
 				"maxQueueSize": 1,
@@ -2830,7 +2831,7 @@
 				"artwork": {
 					"scale": 1,
 					"default": [
-						"lve385wg0a74ayd5278jlwre"
+						"f8699b81-2ee6-4783-b383-23ccfe16365e"
 					]
 				},
 				"merge": [
@@ -2856,17 +2857,18 @@
 						"y": 0
 					},
 					"source": {
-						"color": "#FFD48A",
-						"intensity": 0.85,
+						"color": "#FFC184",
+						"intensity": 2.4,
 						"radius": 6,
 						"selfTint": {
-							"color": "#FFD48A",
-							"strength": 1.4
+							"color": "#FFE0B8",
+							"strength": 1.6
 						},
 						"itemTint": {
-							"color": "#FFD48A",
-							"strength": 1.6
-						}
+							"color": "#FFC184",
+							"strength": 1
+						},
+						"saturation": 1
 					}
 				},
 				"uid": "r71h9hunog2bxw9yh1frfmcd",
@@ -2877,7 +2879,7 @@
 				"artwork": {
 					"scale": 1,
 					"default": [
-						"burning-campfire"
+						"30cb545f-9f63-4305-a000-3dfca5f8a1d4"
 					]
 				},
 				"lifetime": {
@@ -2945,7 +2947,7 @@
 				"artwork": {
 					"scale": 1,
 					"default": [
-						"i11pavk7k0sccgnwb0bup23f"
+						"0da95898-bccd-4f75-8420-47a19b1f577a"
 					]
 				},
 				"lifetime": {
@@ -3014,7 +3016,7 @@
 				"artwork": {
 					"scale": 1,
 					"default": [
-						"byr9fvv3uqe1krtmca94sgsw"
+						"5a7b34d7-264d-478d-b30b-c1edac1f82bc"
 					]
 				},
 				"merge": [
@@ -3061,7 +3063,7 @@
 				"artwork": {
 					"scale": 1,
 					"default": [
-						"scissors"
+						"6b08925c-4692-4aa6-b576-086d7f826be8"
 					]
 				},
 				"merge": [
@@ -3110,7 +3112,7 @@
 				"artwork": {
 					"scale": 1,
 					"default": [
-						"z6sn7h8jwpww0njb3jzcc0id"
+						"593fd902-0831-4191-b440-77927f6317bb"
 					]
 				},
 				"maxQueueSize": 1,
@@ -3124,8 +3126,8 @@
 				"artwork": {
 					"scale": 1,
 					"default": [
-						"blueprint",
-						"stonemason-camp"
+						"2cfab83f-b446-4527-a950-85237fafd287",
+						"6cd982ec-f536-4867-abbf-adb8db07ee2a"
 					]
 				},
 				"maxQueueSize": 1,
@@ -3139,7 +3141,7 @@
 				"artwork": {
 					"scale": 1,
 					"default": [
-						"stone"
+						"e679bab3-e537-4d50-9981-c4d3a5d5c017"
 					]
 				},
 				"maxQueueSize": 1,
@@ -3153,7 +3155,7 @@
 				"artwork": {
 					"scale": 1,
 					"default": [
-						"stonemason-camp"
+						"6cd982ec-f536-4867-abbf-adb8db07ee2a"
 					]
 				},
 				"maxQueueSize": 3,
@@ -3207,7 +3209,7 @@
 				"artwork": {
 					"scale": 1,
 					"default": [
-						"eh7x6l2z4jpc43wzxig4zsc0"
+						"af73c3bd-62a3-446a-af1a-6eee15f3b94a"
 					]
 				},
 				"lifetime": {
@@ -3286,7 +3288,7 @@
 				"artwork": {
 					"scale": 1,
 					"default": [
-						"y7mpu8iblvzb8ybvc6u5ljqb"
+						"1a3cf78a-ab88-40a7-bd22-5fbf6b6a0e9f"
 					]
 				},
 				"maxQueueSize": 1,
@@ -3299,7 +3301,7 @@
 				"artwork": {
 					"scale": 1,
 					"default": [
-						"trimmed-dirty-brush"
+						"f2d0e206-4bdc-4156-89e7-1ea7b5bbf240"
 					]
 				},
 				"maxQueueSize": 1,
@@ -3314,8 +3316,8 @@
 				"artwork": {
 					"scale": 1,
 					"default": [
-						"tk77kp9805k5qpy3ndx3e4n0",
-						"vzrehnyp64dwd27b34o44h79"
+						"9b0e3549-2820-4f54-94fa-90efbbe7cf3c",
+						"3159b8a9-ccac-4588-b776-5d3a99e26d3e"
 					]
 				},
 				"units": {
@@ -3401,7 +3403,7 @@
 				"artwork": {
 					"scale": 1,
 					"default": [
-						"ash"
+						"f7a5ebc6-dedf-4645-8a81-76cbe160a663"
 					]
 				},
 				"maxQueueSize": 1,
@@ -3416,7 +3418,7 @@
 				"artwork": {
 					"scale": 1,
 					"default": [
-						"yj9xjziaun0eh1pkgszvjram"
+						"5a00879b-74ed-492f-9b15-8070d8d7afec"
 					]
 				},
 				"merge": [
@@ -3442,7 +3444,7 @@
 				"artwork": {
 					"scale": 1,
 					"default": [
-						"yzx6kstg9vxurmf7hi0xqobe"
+						"41e82f5e-3b3b-417b-aabb-ff9a4d618e49"
 					]
 				},
 				"maxQueueSize": 2,
@@ -3528,7 +3530,7 @@
 				"artwork": {
 					"scale": 1,
 					"default": [
-						"water-bucket"
+						"a193835e-1d8a-4870-a426-99f2ff03034d"
 					]
 				},
 				"merge": [
@@ -3577,7 +3579,7 @@
 				"artwork": {
 					"scale": 1,
 					"default": [
-						"tk77kp9805k5qpy3ndx3e4n0"
+						"9b0e3549-2820-4f54-94fa-90efbbe7cf3c"
 					]
 				},
 				"maxQueueSize": 2,
@@ -3662,7 +3664,7 @@
 				"artwork": {
 					"scale": 1,
 					"default": [
-						"well-with-water-bucket"
+						"a53d92b7-d965-4b45-ad50-b9546cddb631"
 					]
 				},
 				"maxQueueSize": 1,
@@ -3676,7 +3678,7 @@
 				"artwork": {
 					"scale": 1,
 					"default": [
-						"wood"
+						"bf75d1b3-8e09-4854-8a29-cb27c3d184b1"
 					]
 				},
 				"maxQueueSize": 1,
@@ -3690,7 +3692,7 @@
 				"artwork": {
 					"scale": 1,
 					"default": [
-						"workshop"
+						"06174807-62ef-4060-824a-e7dcef9dd32f"
 					]
 				},
 				"maxQueueSize": 3,
@@ -3844,8 +3846,8 @@
 				"artwork": {
 					"scale": 1,
 					"default": [
-						"mufs149m7ychjiwi093hqctp",
-						"y7mpu8iblvzb8ybvc6u5ljqb"
+						"feed38fb-dd5a-44c6-8fcd-6ea5b26a98bd",
+						"1a3cf78a-ab88-40a7-bd22-5fbf6b6a0e9f"
 					]
 				},
 				"maxQueueSize": 1,
@@ -3860,7 +3862,7 @@
 				"artwork": {
 					"scale": 1,
 					"default": [
-						"embers"
+						"1ae7fb40-7577-46b4-a628-4c83e91e371f"
 					]
 				},
 				"maxQueueSize": 1,
@@ -3875,7 +3877,7 @@
 				"artwork": {
 					"scale": 1,
 					"default": [
-						"rq4w315fmv5fypqls9r7pwkg"
+						"6000ab2c-9bc3-45db-b5a7-e1186889dcfd"
 					]
 				},
 				"merge": [
@@ -3933,17 +3935,18 @@
 						"y": 0
 					},
 					"source": {
-						"color": "#FFF0C8",
-						"intensity": 0.7,
-						"radius": 5,
+						"color": "#FFE1AF",
+						"intensity": 0.18,
+						"radius": 2.5,
 						"selfTint": {
-							"color": "#FFF0C8",
-							"strength": 1.4
+							"color": "#FFE9BE",
+							"strength": 2.2
 						},
 						"itemTint": {
-							"color": "#FFF0C8",
-							"strength": 1.6
-						}
+							"color": "#FFE1AF",
+							"strength": 1
+						},
+						"saturation": 1
 					}
 				},
 				"uid": "yeiapq3xzvi13mid2c1tl0ce",
@@ -3954,7 +3957,7 @@
 				"artwork": {
 					"scale": 1,
 					"default": [
-						"l6og7znbj6ajccytlsqq5inm"
+						"4b7ae8ad-8aa2-49f8-9604-ac56bd30a2b0"
 					]
 				},
 				"merge": [
@@ -3980,7 +3983,7 @@
 				"artwork": {
 					"scale": 1,
 					"default": [
-						"fhhxmuy75p5rikp1cnagmpgv"
+						"e23da798-a2dc-4e90-aba7-bfaec039484f"
 					]
 				},
 				"maxQueueSize": 1,
@@ -3995,7 +3998,7 @@
 				"artwork": {
 					"scale": 1,
 					"default": [
-						"flint-and-steel"
+						"b68a994c-4b30-4d45-84b1-f6a486b30df0"
 					]
 				},
 				"merge": [
@@ -4021,7 +4024,7 @@
 				"artwork": {
 					"scale": 1,
 					"default": [
-						"firewood"
+						"55e97199-6247-42ef-8aad-2fa410b73c5c"
 					]
 				},
 				"merge": [
@@ -4047,7 +4050,7 @@
 				"artwork": {
 					"scale": 1,
 					"default": [
-						"ztbonhywedoqgmicl8cs9s17"
+						"80b4ead0-94c0-4ac6-9793-48adc116c6a6"
 					]
 				},
 				"maxQueueSize": 1,
@@ -4062,7 +4065,7 @@
 				"artwork": {
 					"scale": 1,
 					"default": [
-						"snboherwjymr0kl3jgelidmc"
+						"95406043-3e58-4022-a170-741b903c8259"
 					]
 				},
 				"maxQueueSize": 1,
@@ -4076,7 +4079,7 @@
 				"artwork": {
 					"scale": 1,
 					"default": [
-						"xx0cuauhcb24ircbz45748x3"
+						"b573d8d4-af5c-4edf-84ef-5a7af8478964"
 					]
 				},
 				"maxQueueSize": 1,
@@ -4162,7 +4165,7 @@
 				"artwork": {
 					"scale": 1,
 					"default": [
-						"wood"
+						"bf75d1b3-8e09-4854-8a29-cb27c3d184b1"
 					]
 				},
 				"merge": [
@@ -4196,7 +4199,7 @@
 				"artwork": {
 					"scale": 1,
 					"default": [
-						"ccb4888d221d4777a9f7ad62"
+						"2fe612b4-9510-4892-839c-406d953982f8"
 					]
 				},
 				"maxQueueSize": 1,
@@ -4282,7 +4285,7 @@
 				"artwork": {
 					"scale": 1,
 					"default": [
-						"stone"
+						"e679bab3-e537-4d50-9981-c4d3a5d5c017"
 					]
 				},
 				"merge": [
@@ -4307,7 +4310,7 @@
 				"artwork": {
 					"scale": 1,
 					"default": [
-						"jbbm2nd9hi3zeahysc81f72i"
+						"4112a66e-84e4-447c-83d7-4cebf103275f"
 					]
 				},
 				"maxQueueSize": 1,
@@ -4397,7 +4400,7 @@
 				"artwork": {
 					"scale": 1,
 					"default": [
-						"boxn93r2kzct7bxmn8hxvdie"
+						"d893c245-abdd-4ce4-abe3-4df441c269b0"
 					]
 				},
 				"maxQueueSize": 1,
@@ -4411,7 +4414,7 @@
 				"artwork": {
 					"scale": 1,
 					"default": [
-						"v5acqyshuhvqwuho9ikve4ce"
+						"1b09f0c5-153b-4f6b-8126-9f14aed36fd6"
 					]
 				},
 				"merge": [
@@ -4436,7 +4439,7 @@
 				"artwork": {
 					"scale": 1,
 					"default": [
-						"g0wqss8ch53xqgeutim3lvo1"
+						"94aaa634-55ce-4faa-b379-0c09c4f9c0fe"
 					]
 				},
 				"merge": [
@@ -4489,7 +4492,7 @@
 				"artwork": {
 					"scale": 1,
 					"default": [
-						"j0r7o5jema70ymwl1wj284dj"
+						"0ee1a3a9-bba1-46a9-a11c-aa4e94a4ce75"
 					]
 				},
 				"maxQueueSize": 1,
@@ -4558,7 +4561,7 @@
 				"artwork": {
 					"scale": 1,
 					"default": [
-						"u9nbrqrqnsw0i99beydpe39w"
+						"fbce9855-934c-4579-9f9b-1d6d3fad351b"
 					]
 				},
 				"maxQueueSize": 1,
@@ -4572,7 +4575,7 @@
 				"artwork": {
 					"scale": 1,
 					"default": [
-						"memstuexeivvkg7u7fx0psx3"
+						"060a267f-7e60-4800-abec-af7cd42dbad3"
 					]
 				},
 				"merge": [
@@ -4639,7 +4642,7 @@
 				"artwork": {
 					"scale": 1,
 					"default": [
-						"gluef406715ihw7ejj0s0zgs"
+						"e453da27-b899-4501-8087-9d891cb0657d"
 					]
 				},
 				"maxQueueSize": 1,
@@ -4653,7 +4656,7 @@
 				"artwork": {
 					"scale": 1,
 					"default": [
-						"qv9jbu8aoojvi5w46bh7oxrc"
+						"b549cec8-d394-484b-af06-ebf00281bac9"
 					]
 				},
 				"maxQueueSize": 1,
@@ -4667,7 +4670,7 @@
 				"artwork": {
 					"scale": 1,
 					"default": [
-						"cf37tnj121srbe0yblke8n3p"
+						"b1b9fb00-0f93-415b-b2c7-05d8fedd5903"
 					]
 				},
 				"maxQueueSize": 1,
@@ -4818,7 +4821,7 @@
 				"artwork": {
 					"scale": 1,
 					"default": [
-						"ejg70o0irgtprn9r6eb2hta2"
+						"2d0ead49-8d7d-4385-9885-964287da5838"
 					]
 				},
 				"merge": [
@@ -4843,7 +4846,7 @@
 				"artwork": {
 					"scale": 1,
 					"default": [
-						"ejg70o0irgtprn9r6eb2hta2"
+						"2d0ead49-8d7d-4385-9885-964287da5838"
 					]
 				},
 				"maxQueueSize": 1,
@@ -4857,7 +4860,7 @@
 				"artwork": {
 					"scale": 1,
 					"default": [
-						"s3jo0dmngtj7p0aa92gxvi9x"
+						"2d87bdc1-74a0-407c-a333-dc158469015a"
 					]
 				},
 				"maxQueueSize": 1,
@@ -4871,7 +4874,7 @@
 				"artwork": {
 					"scale": 0.9,
 					"default": [
-						"uwvuwzjxeorpf451k51di1ta"
+						"a7b65318-da85-41af-b45b-a6c460698230"
 					]
 				},
 				"maxQueueSize": 1,
@@ -4885,7 +4888,7 @@
 				"artwork": {
 					"scale": 0.9,
 					"default": [
-						"zs1krv3qowzgxv1oubb56zzg"
+						"6f56ea81-920d-4253-a357-f0b932d34650"
 					]
 				},
 				"merge": [
@@ -4910,7 +4913,7 @@
 				"artwork": {
 					"scale": 1,
 					"default": [
-						"rzzs65vcuea6a6avvg70zcms"
+						"46e54fb2-b8e3-4fda-8f46-ea4d786e1d4a"
 					]
 				},
 				"maxQueueSize": 1,
@@ -4924,8 +4927,8 @@
 				"artwork": {
 					"scale": 1,
 					"default": [
-						"rzzs65vcuea6a6avvg70zcms",
-						"zs1krv3qowzgxv1oubb56zzg"
+						"46e54fb2-b8e3-4fda-8f46-ea4d786e1d4a",
+						"6f56ea81-920d-4253-a357-f0b932d34650"
 					]
 				},
 				"lifetime": {
@@ -5017,7 +5020,7 @@
 				"artwork": {
 					"scale": 1,
 					"default": [
-						"rzzs65vcuea6a6avvg70zcms"
+						"46e54fb2-b8e3-4fda-8f46-ea4d786e1d4a"
 					]
 				},
 				"maxQueueSize": 1,
@@ -5031,7 +5034,7 @@
 				"artwork": {
 					"scale": 1,
 					"default": [
-						"ml8zycsp67nt81mjbyj20zs9"
+						"347d27bd-c356-4b90-a148-2e94237e4557"
 					]
 				},
 				"maxQueueSize": 1,
@@ -5045,7 +5048,7 @@
 				"artwork": {
 					"scale": 0.9,
 					"default": [
-						"zs1krv3qowzgxv1oubb56zzg"
+						"6f56ea81-920d-4253-a357-f0b932d34650"
 					]
 				},
 				"merge": [
@@ -5088,7 +5091,7 @@
 				"artwork": {
 					"scale": 1,
 					"default": [
-						"l2lei23n4dkig2ymp4evbek1"
+						"c6358bc6-e10f-4b47-99ef-103a4097d4a1"
 					]
 				},
 				"maxQueueSize": 1,
@@ -5102,7 +5105,7 @@
 				"artwork": {
 					"scale": 1,
 					"default": [
-						"tw5rwmevv32sfzjfa7lstr9x"
+						"488685a3-9482-47c7-a0ea-f7cfcdeba202"
 					]
 				},
 				"maxQueueSize": 1,
@@ -5116,7 +5119,7 @@
 				"artwork": {
 					"scale": 1,
 					"default": [
-						"vqlw6dfzn8qpse8sk7jrb2ea"
+						"564a53cc-57b7-47e0-bb44-9fa748edb9dc"
 					]
 				},
 				"maxQueueSize": 1,
@@ -5130,7 +5133,7 @@
 				"artwork": {
 					"scale": 1,
 					"default": [
-						"tlx9lgap3bqbytpi7mmdzjcb"
+						"67c6b3a4-b6b0-4de7-9061-9eac10383234"
 					]
 				},
 				"maxQueueSize": 1,
@@ -5144,7 +5147,7 @@
 				"artwork": {
 					"scale": 1,
 					"default": [
-						"pu5fk33onxtuwznfz0659tmt"
+						"3e22a466-d6c0-4c1d-a956-7db8a94331b0"
 					]
 				},
 				"maxQueueSize": 1,
@@ -5189,22 +5192,1516 @@
 						"body": {
 							"angle": 270,
 							"strength": 0.28
-						}
+						},
+						"saturation": 1
 					},
 					"night": {
 						"board": {
 							"color": "#7674A8",
-							"intensity": 0.12
+							"intensity": 0.025
 						},
 						"items": {
 							"color": "#7674A8",
-							"intensity": 0.12
+							"intensity": 0.025
 						},
 						"body": {
 							"angle": 270,
 							"strength": 0.18
+						},
+						"saturation": 0.8
+					},
+					"dawn": {
+						"saturation": 0.9,
+						"board": {
+							"color": "#FFC590",
+							"intensity": 0.28
+						},
+						"items": {
+							"color": "#FFD1AA",
+							"intensity": 0.3
 						}
+					},
+					"noon": {
+						"saturation": 0.95,
+						"board": {
+							"color": "#FFE4AC",
+							"intensity": 0.55
+						},
+						"items": {
+							"color": "#FFECC5",
+							"intensity": 0.6
+						}
+					},
+					"midnight": {
+						"saturation": 0.65,
+						"board": {
+							"color": "#45417F",
+							"intensity": 0.012
+						},
+						"items": {
+							"color": "#64639D",
+							"intensity": 0.018
+						}
+					},
+					"dusk": {
+						"saturation": 0.9,
+						"board": {
+							"color": "#FF705D",
+							"intensity": 0.22
+						},
+						"items": {
+							"color": "#FF9A79",
+							"intensity": 0.25
+						}
+					},
+					"sweep": {
+						"angle": 18,
+						"softness": 1,
+						"irregularity": 0
 					}
+				}
+			}
+		],
+		"materials": [
+			{
+				"uid": "816fa266-2fcd-4ce1-aa1b-011337691a88",
+				"title": "Scissors",
+				"artworkUid": "n172xrdxlfrmymkk11enf7by",
+				"roughness": {
+					"factor": 0.65
+				},
+				"metallic": {
+					"factor": 0
+				},
+				"specular": {
+					"factor": 1
+				}
+			},
+			{
+				"uid": "f7a5ebc6-dedf-4645-8a81-76cbe160a663",
+				"title": "Loose Ash",
+				"artworkUid": "ash",
+				"roughness": {
+					"factor": 0.65
+				},
+				"metallic": {
+					"factor": 0
+				},
+				"specular": {
+					"factor": 1
+				}
+			},
+			{
+				"uid": "feed38fb-dd5a-44c6-8fcd-6ea5b26a98bd",
+				"title": "Treasure Chest T2",
+				"artworkUid": "mufs149m7ychjiwi093hqctp",
+				"roughness": {
+					"factor": 0.65
+				},
+				"metallic": {
+					"factor": 0
+				},
+				"specular": {
+					"factor": 1
+				}
+			},
+			{
+				"uid": "5a00879b-74ed-492f-9b15-8070d8d7afec",
+				"title": "Lantern",
+				"artworkUid": "yj9xjziaun0eh1pkgszvjram",
+				"roughness": {
+					"factor": 0.65
+				},
+				"metallic": {
+					"factor": 0
+				},
+				"specular": {
+					"factor": 1
+				}
+			},
+			{
+				"uid": "10623064-127d-478a-a3d8-a281fbc3627c",
+				"title": "Bristles",
+				"artworkUid": "bristles",
+				"roughness": {
+					"factor": 0.65
+				},
+				"metallic": {
+					"factor": 0
+				},
+				"specular": {
+					"factor": 1
+				}
+			},
+			{
+				"uid": "f0fb7baf-0ef8-449f-95eb-57db926f33f0",
+				"title": "Brush",
+				"artworkUid": "brush",
+				"roughness": {
+					"factor": 0.65
+				},
+				"metallic": {
+					"factor": 0
+				},
+				"specular": {
+					"factor": 1
+				}
+			},
+			{
+				"uid": "30cb545f-9f63-4305-a000-3dfca5f8a1d4",
+				"title": "Burning Campfire",
+				"artworkUid": "burning-campfire",
+				"roughness": {
+					"factor": 0.65
+				},
+				"metallic": {
+					"factor": 0
+				},
+				"specular": {
+					"factor": 1
+				},
+				"normal": {
+					"artworkUid": "ahcsqu279arh3syunq8j8w4f",
+					"strength": 1,
+					"influence": 0.6
+				}
+			},
+			{
+				"uid": "94d3991e-8f5b-4fd3-aafc-a8c53b26f97c",
+				"title": "Paper",
+				"artworkUid": "paper",
+				"roughness": {
+					"factor": 0.65
+				},
+				"metallic": {
+					"factor": 0
+				},
+				"specular": {
+					"factor": 1
+				}
+			},
+			{
+				"uid": "ceca0afa-fb00-464e-a997-e4de203f7f0e",
+				"title": "Flame",
+				"artworkUid": "flame",
+				"roughness": {
+					"factor": 0.65
+				},
+				"metallic": {
+					"factor": 0
+				},
+				"specular": {
+					"factor": 1
+				},
+				"normal": {
+					"artworkUid": "afx76lan1ku1uq9bpez9ha1r",
+					"strength": 1,
+					"influence": 0.6
+				}
+			},
+			{
+				"uid": "5f35132b-f972-49a2-bc64-f4a45b841eda",
+				"title": "Campfire",
+				"artworkUid": "campfire",
+				"roughness": {
+					"factor": 0.65
+				},
+				"metallic": {
+					"factor": 0
+				},
+				"specular": {
+					"factor": 1
+				}
+			},
+			{
+				"uid": "d586cda2-f5cf-486f-a035-b9369f0f5315",
+				"title": "Shorn Sheep",
+				"artworkUid": "vtuybvgkyxlfbgo7w6otxhe9",
+				"roughness": {
+					"factor": 0.65
+				},
+				"metallic": {
+					"factor": 0
+				},
+				"specular": {
+					"factor": 1
+				}
+			},
+			{
+				"uid": "b22169ad-7bc1-46de-ad37-befe5da0cf0d",
+				"title": "Wool",
+				"artworkUid": "jpny4oznvr197ywj959zoufe",
+				"roughness": {
+					"factor": 0.65
+				},
+				"metallic": {
+					"factor": 0
+				},
+				"specular": {
+					"factor": 1
+				}
+			},
+			{
+				"uid": "633f6dbf-2eb1-44eb-952b-0b923a8585ca",
+				"title": "Bed With Teddy Bear",
+				"artworkUid": "vbda6m9wc6pgs4jql26wwd2r",
+				"roughness": {
+					"factor": 0.65
+				},
+				"metallic": {
+					"factor": 0
+				},
+				"specular": {
+					"factor": 1
+				}
+			},
+			{
+				"uid": "b0899056-8d46-4758-a369-d2d540204d92",
+				"title": "Cotton Fabric",
+				"artworkUid": "cotton-fabric",
+				"roughness": {
+					"factor": 0.65
+				},
+				"metallic": {
+					"factor": 0
+				},
+				"specular": {
+					"factor": 1
+				}
+			},
+			{
+				"uid": "d8d68271-c41c-4f51-9f40-b4c378296700",
+				"title": "Carpenter",
+				"artworkUid": "iba83i07gzmwm0f2bow4tqj5",
+				"roughness": {
+					"factor": 0.65
+				},
+				"metallic": {
+					"factor": 0
+				},
+				"specular": {
+					"factor": 1
+				}
+			},
+			{
+				"uid": "41e82f5e-3b3b-417b-aabb-ff9a4d618e49",
+				"title": "Magic Textile Workshop",
+				"artworkUid": "yzx6kstg9vxurmf7hi0xqobe",
+				"roughness": {
+					"factor": 0.65
+				},
+				"metallic": {
+					"factor": 0
+				},
+				"specular": {
+					"factor": 1
+				}
+			},
+			{
+				"uid": "3159b8a9-ccac-4588-b776-5d3a99e26d3e",
+				"title": "Blueprint",
+				"artworkUid": "vzrehnyp64dwd27b34o44h79",
+				"roughness": {
+					"factor": 0.65
+				},
+				"metallic": {
+					"factor": 0
+				},
+				"specular": {
+					"factor": 1
+				}
+			},
+			{
+				"uid": "f911bddd-593c-488f-b6c7-374b8b566869",
+				"title": "Dirty Brush",
+				"artworkUid": "dirty-brush",
+				"roughness": {
+					"factor": 0.65
+				},
+				"metallic": {
+					"factor": 0
+				},
+				"specular": {
+					"factor": 1
+				}
+			},
+			{
+				"uid": "417bdb43-7e0b-4714-a2ff-445e1648cb90",
+				"title": "Dirty Scissors",
+				"artworkUid": "dirty-scissors",
+				"roughness": {
+					"factor": 0.65
+				},
+				"metallic": {
+					"factor": 0
+				},
+				"specular": {
+					"factor": 1
+				}
+			},
+			{
+				"uid": "202a3657-8903-46c6-be09-a6b51c28d4ad",
+				"title": "Grain Field",
+				"artworkUid": "ace6be400e7c412eb9bb1043",
+				"roughness": {
+					"factor": 0.65
+				},
+				"metallic": {
+					"factor": 0
+				},
+				"specular": {
+					"factor": 1
+				}
+			},
+			{
+				"uid": "18387adc-0778-4516-81f3-b4c4f829841b",
+				"title": "Windmill",
+				"artworkUid": "fcc33a003a2744e4877ebdde",
+				"roughness": {
+					"factor": 0.65
+				},
+				"metallic": {
+					"factor": 0
+				},
+				"specular": {
+					"factor": 1
+				}
+			},
+			{
+				"uid": "0ae19945-be05-41a0-9afe-bce1a045846d",
+				"title": "Bakery",
+				"artworkUid": "3310e956edbc4f6c87c7ad78",
+				"roughness": {
+					"factor": 0.65
+				},
+				"metallic": {
+					"factor": 0
+				},
+				"specular": {
+					"factor": 1
+				}
+			},
+			{
+				"uid": "24c9f038-26c2-4d73-be81-e0d15672e87d",
+				"title": "Bread Basket",
+				"artworkUid": "0bc876479331409380708f51",
+				"roughness": {
+					"factor": 0.65
+				},
+				"metallic": {
+					"factor": 0
+				},
+				"specular": {
+					"factor": 1
+				}
+			},
+			{
+				"uid": "bf75d1b3-8e09-4854-8a29-cb27c3d184b1",
+				"title": "Wood",
+				"artworkUid": "wood",
+				"roughness": {
+					"factor": 0.65
+				},
+				"metallic": {
+					"factor": 0
+				},
+				"specular": {
+					"factor": 1
+				}
+			},
+			{
+				"uid": "06174807-62ef-4060-824a-e7dcef9dd32f",
+				"title": "Workshop",
+				"artworkUid": "workshop",
+				"roughness": {
+					"factor": 0.65
+				},
+				"metallic": {
+					"factor": 0
+				},
+				"specular": {
+					"factor": 1
+				}
+			},
+			{
+				"uid": "1ae7fb40-7577-46b4-a628-4c83e91e371f",
+				"title": "Embers",
+				"artworkUid": "embers",
+				"roughness": {
+					"factor": 0.65
+				},
+				"metallic": {
+					"factor": 0
+				},
+				"specular": {
+					"factor": 1
+				}
+			},
+			{
+				"uid": "803ad930-e3da-4f6b-9777-d010428315af",
+				"title": "Empty Bucket",
+				"artworkUid": "empty-bucket",
+				"roughness": {
+					"factor": 0.65
+				},
+				"metallic": {
+					"factor": 0
+				},
+				"specular": {
+					"factor": 1
+				}
+			},
+			{
+				"uid": "1496c58e-c5fb-414c-a047-204df0ef93df",
+				"title": "Empty Well",
+				"artworkUid": "empty-well",
+				"roughness": {
+					"factor": 0.65
+				},
+				"metallic": {
+					"factor": 0
+				},
+				"specular": {
+					"factor": 1
+				}
+			},
+			{
+				"uid": "96fbfb05-b7d2-4f7c-889a-822a8b603383",
+				"title": "Axe",
+				"artworkUid": "jvm4risnnw7toddpw3tx98ah",
+				"roughness": {
+					"artworkUid": "mhdy0k4zndab54ccqhflbt4j",
+					"factor": 1
+				},
+				"metallic": {
+					"artworkUid": "ks36z8fwiu14mcaog19zi0gf",
+					"factor": 1
+				},
+				"specular": {
+					"artworkUid": "e9gz9fj06279x1hibew85xc6",
+					"factor": 1
+				},
+				"normal": {
+					"artworkUid": "zz11ft7z04fg0k09j2lle2pw",
+					"strength": 1,
+					"influence": 0.6
+				}
+			},
+			{
+				"uid": "29b58e5a-bfb3-41b7-b963-a1c301c0544f",
+				"title": "Key T2",
+				"artworkUid": "uu6isy4hlz9jz9e4062q0jkv",
+				"roughness": {
+					"factor": 0.65
+				},
+				"metallic": {
+					"factor": 0
+				},
+				"specular": {
+					"factor": 1
+				}
+			},
+			{
+				"uid": "c0229bbe-4cf1-4368-8598-2b28f3723aa6",
+				"title": "Fawn",
+				"artworkUid": "fawn",
+				"roughness": {
+					"factor": 0.65
+				},
+				"metallic": {
+					"factor": 0
+				},
+				"specular": {
+					"factor": 1
+				}
+			},
+			{
+				"uid": "55e97199-6247-42ef-8aad-2fa410b73c5c",
+				"title": "Firewood",
+				"artworkUid": "firewood",
+				"roughness": {
+					"factor": 0.65
+				},
+				"metallic": {
+					"factor": 0
+				},
+				"specular": {
+					"factor": 1
+				}
+			},
+			{
+				"uid": "b68a994c-4b30-4d45-84b1-f6a486b30df0",
+				"title": "Flint And Steel",
+				"artworkUid": "flint-and-steel",
+				"roughness": {
+					"factor": 0.65
+				},
+				"metallic": {
+					"factor": 0
+				},
+				"specular": {
+					"factor": 1
+				}
+			},
+			{
+				"uid": "19a50627-e008-4ebe-9f91-375d270ef04e",
+				"title": "Sheep",
+				"artworkUid": "ygse9kz3jsph51dbw7m8lgz1",
+				"roughness": {
+					"factor": 0.65
+				},
+				"metallic": {
+					"factor": 0
+				},
+				"specular": {
+					"factor": 1
+				}
+			},
+			{
+				"uid": "1da40bdb-4451-498e-b670-9e0710e94f37",
+				"title": "Forest Portal",
+				"artworkUid": "uxaz9eg7nvckhiyqmwbip29g",
+				"roughness": {
+					"factor": 0.65
+				},
+				"metallic": {
+					"factor": 0
+				},
+				"specular": {
+					"factor": 1
+				}
+			},
+			{
+				"uid": "cd4f9d84-d506-40e0-adab-dd114116124c",
+				"title": "Wood T1",
+				"artworkUid": "hzgy418nxmqmapwtgw8yfit9",
+				"roughness": {
+					"factor": 0.65
+				},
+				"metallic": {
+					"factor": 0
+				},
+				"specular": {
+					"factor": 1
+				}
+			},
+			{
+				"uid": "ab321d24-a103-4518-854c-f8d4e77a6998",
+				"title": "Teddy Bear",
+				"artworkUid": "teddy-bear",
+				"roughness": {
+					"factor": 0.65
+				},
+				"metallic": {
+					"factor": 0
+				},
+				"specular": {
+					"factor": 1
+				}
+			},
+			{
+				"uid": "2ea349b6-c703-4769-bcf6-6a507786a4c3",
+				"title": "Healing Kit",
+				"artworkUid": "healing-kit",
+				"roughness": {
+					"factor": 0.65
+				},
+				"metallic": {
+					"factor": 0
+				},
+				"specular": {
+					"factor": 1
+				}
+			},
+			{
+				"uid": "2cfab83f-b446-4527-a950-85237fafd287",
+				"title": "Blueprint",
+				"artworkUid": "blueprint",
+				"roughness": {
+					"factor": 0.65
+				},
+				"metallic": {
+					"factor": 0
+				},
+				"specular": {
+					"factor": 1
+				}
+			},
+			{
+				"uid": "5bfe7461-9871-432e-9900-68276f8458c8",
+				"title": "House",
+				"artworkUid": "house",
+				"roughness": {
+					"factor": 0.65
+				},
+				"metallic": {
+					"factor": 0
+				},
+				"specular": {
+					"factor": 1
+				},
+				"normal": {
+					"artworkUid": "yiltyup66u2gkv11buna505a",
+					"strength": 1,
+					"influence": 0.6
+				}
+			},
+			{
+				"uid": "ff22d31e-c1de-4d7c-ad0b-7b25134ae042",
+				"title": "Wick",
+				"artworkUid": "h2wm2og3o31bsbj1khaltu8m",
+				"roughness": {
+					"factor": 0.65
+				},
+				"metallic": {
+					"factor": 0
+				},
+				"specular": {
+					"factor": 1
+				}
+			},
+			{
+				"uid": "5e3a778a-0f5d-48d0-8e9b-7e2170e5e860",
+				"title": "Needle",
+				"artworkUid": "p6na0jakj6ly5t8n8q8k8lyj",
+				"roughness": {
+					"factor": 0.65
+				},
+				"metallic": {
+					"factor": 0
+				},
+				"specular": {
+					"factor": 1
+				}
+			},
+			{
+				"uid": "510e5f73-5c44-4fc9-b15c-e564dd4ad4d8",
+				"title": "Key T1",
+				"artworkUid": "hp8y6dd1q3x354a9ful2as58",
+				"roughness": {
+					"factor": 0.65
+				},
+				"metallic": {
+					"factor": 0
+				},
+				"specular": {
+					"factor": 1
+				}
+			},
+			{
+				"uid": "628e4418-fbd2-4b67-b144-f42278181464",
+				"title": "Haunted Castle",
+				"artworkUid": "svdp9jh1bebxypwt1zty9447",
+				"roughness": {
+					"factor": 0.65
+				},
+				"metallic": {
+					"factor": 0
+				},
+				"specular": {
+					"factor": 1
+				}
+			},
+			{
+				"uid": "1807c24c-52e7-494d-9d15-9cd8fe7403fc",
+				"title": "Homeland Portal",
+				"artworkUid": "f6we97er19p92doqfom7j3ao",
+				"roughness": {
+					"factor": 0.65
+				},
+				"metallic": {
+					"factor": 0
+				},
+				"specular": {
+					"factor": 1
+				}
+			},
+			{
+				"uid": "5ec333ad-e86f-42f1-a039-4c091aed7776",
+				"title": "Flint And Steel",
+				"artworkUid": "zv8rg1l94n9n07hg0v28qbmj",
+				"roughness": {
+					"factor": 0.65
+				},
+				"metallic": {
+					"factor": 0
+				},
+				"specular": {
+					"factor": 1
+				}
+			},
+			{
+				"uid": "35d4b707-9575-4751-a782-c34bfb852ffa",
+				"title": "Unlit Candle",
+				"artworkUid": "bbfzpz7fy46tmir2yy15da5q",
+				"roughness": {
+					"factor": 0.65
+				},
+				"metallic": {
+					"factor": 0
+				},
+				"specular": {
+					"factor": 1
+				}
+			},
+			{
+				"uid": "5e2cae6c-f1bf-4cfa-8f32-cdda94bfd662",
+				"title": "Coin",
+				"artworkUid": "qourb40ah1634ub0w9xmicue",
+				"roughness": {
+					"factor": 0.65
+				},
+				"metallic": {
+					"factor": 0
+				},
+				"specular": {
+					"factor": 1
+				}
+			},
+			{
+				"uid": "75c6a196-c2de-48a2-909f-31ec0ee651d6",
+				"title": "Planks",
+				"artworkUid": "qud54xyf49cxjosjci8qos91",
+				"roughness": {
+					"factor": 0.65
+				},
+				"metallic": {
+					"factor": 0
+				},
+				"specular": {
+					"factor": 1
+				}
+			},
+			{
+				"uid": "0e85e639-8f25-4ed0-9528-b87b5b72d744",
+				"title": "Lumber Camp",
+				"artworkUid": "lumber-camp",
+				"roughness": {
+					"factor": 0.65
+				},
+				"metallic": {
+					"factor": 0
+				},
+				"specular": {
+					"factor": 1
+				}
+			},
+			{
+				"uid": "8722755e-12dd-4ad8-9a61-fe44665e651e",
+				"title": "Pillow With Coins",
+				"artworkUid": "qbjp1x12zhgfmvppb4syuatk",
+				"roughness": {
+					"factor": 0.65
+				},
+				"metallic": {
+					"factor": 0
+				},
+				"specular": {
+					"factor": 1
+				}
+			},
+			{
+				"uid": "b573d8d4-af5c-4edf-84ef-5a7af8478964",
+				"title": "Tree",
+				"artworkUid": "xx0cuauhcb24ircbz45748x3",
+				"roughness": {
+					"factor": 0.65
+				},
+				"metallic": {
+					"factor": 0
+				},
+				"specular": {
+					"factor": 1
+				},
+				"normal": {
+					"artworkUid": "rwceqv57mq9nk8q4axygm0gu",
+					"strength": 1,
+					"influence": 0.6
+				}
+			},
+			{
+				"uid": "23041a0b-9d6d-4ae4-9cef-267f689de104",
+				"title": "Medicine Jar",
+				"artworkUid": "medicine-jar",
+				"roughness": {
+					"factor": 0.65
+				},
+				"metallic": {
+					"factor": 0
+				},
+				"specular": {
+					"factor": 1
+				}
+			},
+			{
+				"uid": "84365088-ad47-4b23-ad87-2ded99fc4738",
+				"title": "Sewn Pillow With Coins",
+				"artworkUid": "cgstb9cjdhsexkntx84eo38o",
+				"roughness": {
+					"factor": 0.65
+				},
+				"metallic": {
+					"factor": 0
+				},
+				"specular": {
+					"factor": 1
+				}
+			},
+			{
+				"uid": "1f2e674f-eca2-4564-b74e-c45c9375e6f7",
+				"title": "Beeswax",
+				"artworkUid": "z1pya02t17lubxl4q8uvdjca",
+				"roughness": {
+					"factor": 0.65
+				},
+				"metallic": {
+					"factor": 0
+				},
+				"specular": {
+					"factor": 1
+				}
+			},
+			{
+				"uid": "210b0598-a5a2-4b99-a4cf-30c387c3cefb",
+				"title": "Beehive",
+				"artworkUid": "moawlkbazpdtbr6wbx2m9pn0",
+				"roughness": {
+					"factor": 0.65
+				},
+				"metallic": {
+					"factor": 0
+				},
+				"specular": {
+					"factor": 1
+				}
+			},
+			{
+				"uid": "d6db15f6-c31f-4aa6-8cef-56d8a0666c82",
+				"title": "Beagle Puppy With Fawn",
+				"artworkUid": "puppy-with-fawn",
+				"roughness": {
+					"factor": 0.65
+				},
+				"metallic": {
+					"factor": 0
+				},
+				"specular": {
+					"factor": 1
+				}
+			},
+			{
+				"uid": "19f8c277-ebc6-40b8-870a-6c30742f0ae2",
+				"title": "Beagle Puppy",
+				"artworkUid": "puppy",
+				"roughness": {
+					"factor": 0.65
+				},
+				"metallic": {
+					"factor": 0
+				},
+				"specular": {
+					"factor": 1
+				}
+			},
+			{
+				"uid": "2a71eee6-5865-4743-b0b3-780f83c47f21",
+				"title": "Ghost",
+				"artworkUid": "ms4my3ojmzkbsr9e231z5vne",
+				"roughness": {
+					"factor": 0.65
+				},
+				"metallic": {
+					"factor": 0
+				},
+				"specular": {
+					"factor": 1
+				}
+			},
+			{
+				"uid": "86bb0192-3012-41be-b184-212ac6701936",
+				"title": "Empty Bed T1",
+				"artworkUid": "n07vraiq1xtud698apyawsd0",
+				"roughness": {
+					"factor": 0.65
+				},
+				"metallic": {
+					"factor": 0
+				},
+				"specular": {
+					"factor": 1
+				}
+			},
+			{
+				"uid": "f8699b81-2ee6-4783-b383-23ccfe16365e",
+				"title": "Yarn",
+				"artworkUid": "lve385wg0a74ayd5278jlwre",
+				"roughness": {
+					"factor": 0.65
+				},
+				"metallic": {
+					"factor": 0
+				},
+				"specular": {
+					"factor": 1
+				}
+			},
+			{
+				"uid": "0da95898-bccd-4f75-8420-47a19b1f577a",
+				"title": "Haunted Empty Bed T1",
+				"artworkUid": "i11pavk7k0sccgnwb0bup23f",
+				"roughness": {
+					"factor": 0.65
+				},
+				"metallic": {
+					"factor": 0
+				},
+				"specular": {
+					"factor": 1
+				}
+			},
+			{
+				"uid": "5a7b34d7-264d-478d-b30b-c1edac1f82bc",
+				"title": "Toy Sheep",
+				"artworkUid": "byr9fvv3uqe1krtmca94sgsw",
+				"roughness": {
+					"factor": 0.65
+				},
+				"metallic": {
+					"factor": 0
+				},
+				"specular": {
+					"factor": 1
+				}
+			},
+			{
+				"uid": "6b08925c-4692-4aa6-b576-086d7f826be8",
+				"title": "Scissors",
+				"artworkUid": "scissors",
+				"roughness": {
+					"factor": 0.65
+				},
+				"metallic": {
+					"factor": 0
+				},
+				"specular": {
+					"factor": 1
+				}
+			},
+			{
+				"uid": "593fd902-0831-4191-b440-77927f6317bb",
+				"title": "Wool Cloth",
+				"artworkUid": "z6sn7h8jwpww0njb3jzcc0id",
+				"roughness": {
+					"factor": 0.65
+				},
+				"metallic": {
+					"factor": 0
+				},
+				"specular": {
+					"factor": 1
+				}
+			},
+			{
+				"uid": "6cd982ec-f536-4867-abbf-adb8db07ee2a",
+				"title": "Stonemason Camp",
+				"artworkUid": "stonemason-camp",
+				"roughness": {
+					"factor": 0.65
+				},
+				"metallic": {
+					"factor": 0
+				},
+				"specular": {
+					"factor": 1
+				}
+			},
+			{
+				"uid": "e679bab3-e537-4d50-9981-c4d3a5d5c017",
+				"title": "Stone",
+				"artworkUid": "stone",
+				"roughness": {
+					"factor": 0.65
+				},
+				"metallic": {
+					"factor": 0
+				},
+				"specular": {
+					"factor": 1
+				}
+			},
+			{
+				"uid": "af73c3bd-62a3-446a-af1a-6eee15f3b94a",
+				"title": "Beagle Puppy Tearing Pillow With Coins",
+				"artworkUid": "eh7x6l2z4jpc43wzxig4zsc0",
+				"roughness": {
+					"factor": 0.65
+				},
+				"metallic": {
+					"factor": 0
+				},
+				"specular": {
+					"factor": 1
+				}
+			},
+			{
+				"uid": "1a3cf78a-ab88-40a7-bd22-5fbf6b6a0e9f",
+				"title": "Empty Lantern",
+				"artworkUid": "y7mpu8iblvzb8ybvc6u5ljqb",
+				"roughness": {
+					"factor": 0.65
+				},
+				"metallic": {
+					"factor": 0
+				},
+				"specular": {
+					"factor": 1
+				}
+			},
+			{
+				"uid": "f2d0e206-4bdc-4156-89e7-1ea7b5bbf240",
+				"title": "Trimmed Dirty Brush",
+				"artworkUid": "trimmed-dirty-brush",
+				"roughness": {
+					"factor": 0.65
+				},
+				"metallic": {
+					"factor": 0
+				},
+				"specular": {
+					"factor": 1
+				}
+			},
+			{
+				"uid": "9b0e3549-2820-4f54-94fa-90efbbe7cf3c",
+				"title": "Weaver",
+				"artworkUid": "tk77kp9805k5qpy3ndx3e4n0",
+				"roughness": {
+					"factor": 0.65
+				},
+				"metallic": {
+					"factor": 0
+				},
+				"specular": {
+					"factor": 1
+				}
+			},
+			{
+				"uid": "a193835e-1d8a-4870-a426-99f2ff03034d",
+				"title": "Water Bucket",
+				"artworkUid": "water-bucket",
+				"roughness": {
+					"factor": 0.65
+				},
+				"metallic": {
+					"factor": 0
+				},
+				"specular": {
+					"factor": 1
+				}
+			},
+			{
+				"uid": "a53d92b7-d965-4b45-ad50-b9546cddb631",
+				"title": "Empty Well With Water Bucket",
+				"artworkUid": "well-with-water-bucket",
+				"roughness": {
+					"factor": 0.65
+				},
+				"metallic": {
+					"factor": 0
+				},
+				"specular": {
+					"factor": 1
+				}
+			},
+			{
+				"uid": "6000ab2c-9bc3-45db-b5a7-e1186889dcfd",
+				"title": "Teddy Bear",
+				"artworkUid": "rq4w315fmv5fypqls9r7pwkg",
+				"roughness": {
+					"factor": 0.65
+				},
+				"metallic": {
+					"factor": 0
+				},
+				"specular": {
+					"factor": 1
+				}
+			},
+			{
+				"uid": "4b7ae8ad-8aa2-49f8-9604-ac56bd30a2b0",
+				"title": "Candle",
+				"artworkUid": "l6og7znbj6ajccytlsqq5inm",
+				"roughness": {
+					"factor": 0.65
+				},
+				"metallic": {
+					"factor": 0
+				},
+				"specular": {
+					"factor": 1
+				},
+				"normal": {
+					"artworkUid": "azn2zib34r0azmlhlugx1ir7",
+					"strength": 1,
+					"influence": 0.6
+				}
+			},
+			{
+				"uid": "e23da798-a2dc-4e90-aba7-bfaec039484f",
+				"title": "Cotton Wool",
+				"artworkUid": "fhhxmuy75p5rikp1cnagmpgv",
+				"roughness": {
+					"factor": 0.65
+				},
+				"metallic": {
+					"factor": 0
+				},
+				"specular": {
+					"factor": 1
+				}
+			},
+			{
+				"uid": "80b4ead0-94c0-4ac6-9793-48adc116c6a6",
+				"title": "Pillow",
+				"artworkUid": "ztbonhywedoqgmicl8cs9s17",
+				"roughness": {
+					"factor": 0.65
+				},
+				"metallic": {
+					"factor": 0
+				},
+				"specular": {
+					"factor": 1
+				}
+			},
+			{
+				"uid": "95406043-3e58-4022-a170-741b903c8259",
+				"title": "Haunted Bed With Teddy Bear",
+				"artworkUid": "snboherwjymr0kl3jgelidmc",
+				"roughness": {
+					"factor": 0.65
+				},
+				"metallic": {
+					"factor": 0
+				},
+				"specular": {
+					"factor": 1
+				}
+			},
+			{
+				"uid": "2fe612b4-9510-4892-839c-406d953982f8",
+				"title": "world-stone-deposit",
+				"artworkUid": "ccb4888d221d4777a9f7ad62",
+				"roughness": {
+					"artworkUid": "bjgse9nm09glj0ed5lei8j4s",
+					"factor": 1
+				},
+				"metallic": {
+					"artworkUid": "z0uj87rvt4e6ehyzycjo2dwh",
+					"factor": 1
+				},
+				"specular": {
+					"artworkUid": "znr1q4zzt8hgdedfhicl0o2u",
+					"factor": 1
+				},
+				"normal": {
+					"artworkUid": "bgkte6eqibc68ahikvls1x99",
+					"strength": 1,
+					"influence": 0.6
+				}
+			},
+			{
+				"uid": "4112a66e-84e4-447c-83d7-4cebf103275f",
+				"title": "Ore Mountains",
+				"artworkUid": "jbbm2nd9hi3zeahysc81f72i",
+				"roughness": {
+					"factor": 0.65
+				},
+				"metallic": {
+					"factor": 0
+				},
+				"specular": {
+					"factor": 1
+				}
+			},
+			{
+				"uid": "d893c245-abdd-4ce4-abe3-4df441c269b0",
+				"title": "Village",
+				"artworkUid": "boxn93r2kzct7bxmn8hxvdie",
+				"roughness": {
+					"factor": 0.65
+				},
+				"metallic": {
+					"factor": 0
+				},
+				"specular": {
+					"factor": 1
+				}
+			},
+			{
+				"uid": "1b09f0c5-153b-4f6b-8126-9f14aed36fd6",
+				"title": "Stepan Schlik",
+				"artworkUid": "v5acqyshuhvqwuho9ikve4ce",
+				"roughness": {
+					"factor": 0.65
+				},
+				"metallic": {
+					"factor": 0
+				},
+				"specular": {
+					"factor": 1
+				}
+			},
+			{
+				"uid": "94aaa634-55ce-4faa-b379-0c09c4f9c0fe",
+				"title": "Joachimsthal",
+				"artworkUid": "g0wqss8ch53xqgeutim3lvo1",
+				"roughness": {
+					"factor": 0.65
+				},
+				"metallic": {
+					"factor": 0
+				},
+				"specular": {
+					"factor": 1
+				}
+			},
+			{
+				"uid": "0ee1a3a9-bba1-46a9-a11c-aa4e94a4ce75",
+				"title": "Joachimsthal Silver Boom",
+				"artworkUid": "j0r7o5jema70ymwl1wj284dj",
+				"roughness": {
+					"factor": 0.65
+				},
+				"metallic": {
+					"factor": 0
+				},
+				"specular": {
+					"factor": 1
+				}
+			},
+			{
+				"uid": "fbce9855-934c-4579-9f9b-1d6d3fad351b",
+				"title": "Silver Ore",
+				"artworkUid": "u9nbrqrqnsw0i99beydpe39w",
+				"roughness": {
+					"factor": 0.65
+				},
+				"metallic": {
+					"factor": 0
+				},
+				"specular": {
+					"factor": 1
+				}
+			},
+			{
+				"uid": "060a267f-7e60-4800-abec-af7cd42dbad3",
+				"title": "Silver Ingot",
+				"artworkUid": "memstuexeivvkg7u7fx0psx3",
+				"roughness": {
+					"factor": 0.65
+				},
+				"metallic": {
+					"factor": 0
+				},
+				"specular": {
+					"factor": 1
+				}
+			},
+			{
+				"uid": "e453da27-b899-4501-8087-9d891cb0657d",
+				"title": "Mint Foundations",
+				"artworkUid": "gluef406715ihw7ejj0s0zgs",
+				"roughness": {
+					"factor": 0.65
+				},
+				"metallic": {
+					"factor": 0
+				},
+				"specular": {
+					"factor": 1
+				}
+			},
+			{
+				"uid": "b549cec8-d394-484b-af06-ebf00281bac9",
+				"title": "Mint Timber Frame",
+				"artworkUid": "qv9jbu8aoojvi5w46bh7oxrc",
+				"roughness": {
+					"factor": 0.65
+				},
+				"metallic": {
+					"factor": 0
+				},
+				"specular": {
+					"factor": 1
+				}
+			},
+			{
+				"uid": "b1b9fb00-0f93-415b-b2c7-05d8fedd5903",
+				"title": "Mint",
+				"artworkUid": "cf37tnj121srbe0yblke8n3p",
+				"roughness": {
+					"factor": 0.65
+				},
+				"metallic": {
+					"factor": 0
+				},
+				"specular": {
+					"factor": 1
+				}
+			},
+			{
+				"uid": "2d0ead49-8d7d-4385-9885-964287da5838",
+				"title": "Joachimsthaler",
+				"artworkUid": "ejg70o0irgtprn9r6eb2hta2",
+				"roughness": {
+					"factor": 0.65
+				},
+				"metallic": {
+					"factor": 0
+				},
+				"specular": {
+					"factor": 1
+				}
+			},
+			{
+				"uid": "2d87bdc1-74a0-407c-a333-dc158469015a",
+				"title": "Shipyard",
+				"artworkUid": "s3jo0dmngtj7p0aa92gxvi9x",
+				"roughness": {
+					"factor": 0.65
+				},
+				"metallic": {
+					"factor": 0
+				},
+				"specular": {
+					"factor": 1
+				}
+			},
+			{
+				"uid": "a7b65318-da85-41af-b45b-a6c460698230",
+				"title": "Merchant Ship",
+				"artworkUid": "uwvuwzjxeorpf451k51di1ta",
+				"roughness": {
+					"factor": 0.65
+				},
+				"metallic": {
+					"factor": 0
+				},
+				"specular": {
+					"factor": 1
+				}
+			},
+			{
+				"uid": "6f56ea81-920d-4253-a357-f0b932d34650",
+				"title": "Loaded Merchant Ship",
+				"artworkUid": "zs1krv3qowzgxv1oubb56zzg",
+				"roughness": {
+					"factor": 0.65
+				},
+				"metallic": {
+					"factor": 0
+				},
+				"specular": {
+					"factor": 1
+				}
+			},
+			{
+				"uid": "46e54fb2-b8e3-4fda-8f46-ea4d786e1d4a",
+				"title": "Atlantic Ocean",
+				"artworkUid": "rzzs65vcuea6a6avvg70zcms",
+				"roughness": {
+					"factor": 0.65
+				},
+				"metallic": {
+					"factor": 0
+				},
+				"specular": {
+					"factor": 1
+				}
+			},
+			{
+				"uid": "347d27bd-c356-4b90-a148-2e94237e4557",
+				"title": "American Harbor",
+				"artworkUid": "ml8zycsp67nt81mjbyj20zs9",
+				"roughness": {
+					"factor": 0.65
+				},
+				"metallic": {
+					"factor": 0
+				},
+				"specular": {
+					"factor": 1
+				}
+			},
+			{
+				"uid": "c6358bc6-e10f-4b47-99ef-103a4097d4a1",
+				"title": "Dollar Banknote",
+				"artworkUid": "l2lei23n4dkig2ymp4evbek1",
+				"roughness": {
+					"factor": 0.65
+				},
+				"metallic": {
+					"factor": 0
+				},
+				"specular": {
+					"factor": 1
+				}
+			},
+			{
+				"uid": "488685a3-9482-47c7-a0ea-f7cfcdeba202",
+				"title": "Jáchymov",
+				"artworkUid": "tw5rwmevv32sfzjfa7lstr9x",
+				"roughness": {
+					"factor": 0.65
+				},
+				"metallic": {
+					"factor": 0
+				},
+				"specular": {
+					"factor": 1
+				}
+			},
+			{
+				"uid": "564a53cc-57b7-47e0-bb44-9fa748edb9dc",
+				"title": "Quiet Foothills",
+				"artworkUid": "vqlw6dfzn8qpse8sk7jrb2ea",
+				"roughness": {
+					"factor": 0.65
+				},
+				"metallic": {
+					"factor": 0
+				},
+				"specular": {
+					"factor": 1
+				}
+			},
+			{
+				"uid": "67c6b3a4-b6b0-4de7-9061-9eac10383234",
+				"title": "Distant Ridge",
+				"artworkUid": "tlx9lgap3bqbytpi7mmdzjcb",
+				"roughness": {
+					"factor": 0.65
+				},
+				"metallic": {
+					"factor": 0
+				},
+				"specular": {
+					"factor": 1
+				}
+			},
+			{
+				"uid": "3e22a466-d6c0-4c1d-a956-7db8a94331b0",
+				"title": "Meadow Patch",
+				"artworkUid": "pu5fk33onxtuwznfz0659tmt",
+				"roughness": {
+					"factor": 0.65
+				},
+				"metallic": {
+					"factor": 0
+				},
+				"specular": {
+					"factor": 1
 				}
 			}
 		]
@@ -5251,6 +6748,16 @@
 			"title": "world-lantern"
 		},
 		{
+			"uid": "afx76lan1ku1uq9bpez9ha1r",
+			"type": "artwork",
+			"title": "Fire Normal Generated"
+		},
+		{
+			"uid": "ahcsqu279arh3syunq8j8w4f",
+			"type": "artwork",
+			"title": "Campfire Normal Generated"
+		},
+		{
 			"uid": "amzm63anpq97sy93zwla8bpt",
 			"type": "artwork",
 			"title": "world-bear-chased-by-bees"
@@ -5269,6 +6776,11 @@
 			"uid": "auvvtiop2y0rfkfi799ss4tw",
 			"type": "artwork",
 			"title": "world-pig"
+		},
+		{
+			"uid": "azn2zib34r0azmlhlugx1ir7",
+			"type": "artwork",
+			"title": "Candle Normal Generated"
 		},
 		{
 			"uid": "b672rs5zmz50cvosi6o7uqzl",
@@ -5291,9 +6803,19 @@
 			"title": "Unlit Candle"
 		},
 		{
+			"uid": "bgkte6eqibc68ahikvls1x99",
+			"type": "artwork",
+			"title": "Rock Normal Generated"
+		},
+		{
 			"uid": "bj6emix0b07pjmopat3e4a1u",
 			"type": "artwork",
 			"title": "Trade Portal"
+		},
+		{
+			"uid": "bjgse9nm09glj0ed5lei8j4s",
+			"type": "artwork",
+			"title": "Rock Roughness Generated"
 		},
 		{
 			"uid": "blueprint",
@@ -5394,6 +6916,11 @@
 			"uid": "e3o19o4sgghh0oiqs2hng50i",
 			"type": "artwork",
 			"title": "world-workshop-portal"
+		},
+		{
+			"uid": "e9gz9fj06279x1hibew85xc6",
+			"type": "artwork",
+			"title": "Axe Specular Generated"
 		},
 		{
 			"uid": "ef1bb8117a4141a186f62ca5",
@@ -5596,6 +7123,11 @@
 			"title": "animal-corrupted"
 		},
 		{
+			"uid": "ks36z8fwiu14mcaog19zi0gf",
+			"type": "artwork",
+			"title": "Axe Metallic Generated"
+		},
+		{
 			"uid": "l2lei23n4dkig2ymp4evbek1",
 			"type": "artwork",
 			"title": "Dollar Banknote"
@@ -5649,6 +7181,11 @@
 			"uid": "memstuexeivvkg7u7fx0psx3",
 			"type": "artwork",
 			"title": "Silver Ingot"
+		},
+		{
+			"uid": "mhdy0k4zndab54ccqhflbt4j",
+			"type": "artwork",
+			"title": "Axe Roughness Generated"
 		},
 		{
 			"uid": "ml8zycsp67nt81mjbyj20zs9",
@@ -5799,6 +7336,11 @@
 			"uid": "rqnaxq061p1er16aa7e8hpgx",
 			"type": "music",
 			"title": "Open Vowels"
+		},
+		{
+			"uid": "rwceqv57mq9nk8q4axygm0gu",
+			"type": "artwork",
+			"title": "Tree Normal Generated"
 		},
 		{
 			"uid": "rzzs65vcuea6a6avvg70zcms",
@@ -6046,6 +7588,11 @@
 			"title": "Sheep"
 		},
 		{
+			"uid": "yiltyup66u2gkv11buna505a",
+			"type": "artwork",
+			"title": "House Normal Generated"
+		},
+		{
 			"uid": "yj9xjziaun0eh1pkgszvjram",
 			"type": "artwork",
 			"title": "Lantern"
@@ -6069,6 +7616,11 @@
 			"uid": "z07h2v8uvulczfrinhipb5u6",
 			"type": "artwork",
 			"title": "Magic Forge"
+		},
+		{
+			"uid": "z0uj87rvt4e6ehyzycjo2dwh",
+			"type": "artwork",
+			"title": "Rock Metallic Generated"
 		},
 		{
 			"uid": "z1pya02t17lubxl4q8uvdjca",
@@ -6096,6 +7648,11 @@
 			"title": "Wool Cloth"
 		},
 		{
+			"uid": "znr1q4zzt8hgdedfhicl0o2u",
+			"type": "artwork",
+			"title": "Rock Specular Generated"
+		},
+		{
 			"uid": "zs1krv3qowzgxv1oubb56zzg",
 			"type": "artwork",
 			"title": "Loaded Merchant Ship"
@@ -6109,6 +7666,11 @@
 			"uid": "zv8rg1l94n9n07hg0v28qbmj",
 			"type": "artwork",
 			"title": "Flint And Steel"
+		},
+		{
+			"uid": "zz11ft7z04fg0k09j2lle2pw",
+			"type": "artwork",
+			"title": "Axe Normal Generated"
 		}
 	],
 	"notes": {

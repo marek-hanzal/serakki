@@ -56,6 +56,7 @@ The Atlas deliberately does not duplicate exhaustive `used by` lists. A mirrored
 | `game-start` | Initial placement plan and atomic empty-runtime start | [`src/game-start/fx/planStartFx.ts`](src/game-start/fx/planStartFx.ts) |
 | `runtime-identity` | Injectable opaque identity entropy, independent of seeded gameplay rolls | [`src/runtime-identity/context/RuntimeIdentityFx.ts`](src/runtime-identity/context/RuntimeIdentityFx.ts) |
 | `item-revision` | Opaque live Item revision and stale-write rejection | [`src/item-revision/fx/assertRevisionFx.ts`](src/item-revision/fx/assertRevisionFx.ts) |
+| `artwork-material` / `material-authoring` | Portable Material image references and scalar response; Studio catalogue and five map tabs | [`MaterialSchema`](src/artwork-material/schema/MaterialSchema.ts), [`StudioMaterialForm`](src/material-authoring/ui/StudioMaterialForm.tsx) |
 | `item-definition` | Immutable authored Item vocabulary and selectors | [`src/item-definition/schema/ItemSchema.ts`](src/item-definition/schema/ItemSchema.ts) |
 | `item-location` | Runtime locations, ownership-derived physical origins, grid claims, distances and location rejection | [`src/item-location/fx/readItemPhysicalContextFx.ts`](src/item-location/fx/readItemPhysicalContextFx.ts) |
 | `item-resolution` | Canonical configured Item lookup | [`src/item-resolution/fx/resolveItemFx.ts`](src/item-resolution/fx/resolveItemFx.ts) |
@@ -127,7 +128,7 @@ The Atlas deliberately does not duplicate exhaustive `used by` lists. A mirrored
 | Domain | Role | First read |
 | --- | --- | --- |
 | `space` | Authored destinations, item-owned Inventories (numeric Spaces) and destructive lifetime | [`src/space/fx/resolveInventoryFx.ts`](src/space/fx/resolveInventoryFx.ts) |
-| `atmosphere` / `atmosphere-authoring` | Reusable named environments and their Studio workspace; Templates own mandatory assignment | [`AtmosphereSchema`](src/atmosphere/schema/AtmosphereSchema.ts), [`StudioAtmospheres`](src/atmosphere-authoring/ui/StudioAtmospheres.tsx), [CONFIG.md](CONFIG.md#authoring-semantics) |
+| `atmosphere` / `atmosphere-authoring` | Reusable environments, per-Space transitions and their Studio workspace; Templates own default assignment | [`AtmosphereSchema`](src/atmosphere/schema/AtmosphereSchema.ts), [`StudioAtmospheres`](src/atmosphere-authoring/ui/StudioAtmospheres.tsx), [CONFIG.md](CONFIG.md#authoring-semantics) |
 | `board-template` | Portable space-less board templates with independent dimensions | [`src/board-template/schema/TemplateSchema.ts`](src/board-template/schema/TemplateSchema.ts) |
 | `board-authoring` | Shared board preview, placement picker and editing gestures | [`src/board-authoring/ui/BoardGrid.tsx`](src/board-authoring/ui/BoardGrid.tsx) |
 | `template-authoring` | Studio template catalog, UID routes and revision-pinned drafts | [`src/template-authoring/ui/Templates.tsx`](src/template-authoring/ui/Templates.tsx) |

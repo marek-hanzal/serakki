@@ -1,4 +1,5 @@
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
+import { createTestMaterial } from "~test/artwork-material/support/createTestMaterial";
 
 export const queryFn = (itemUid: string, distance = "far") => ({
 	selector: {
@@ -58,6 +59,9 @@ export const outputFn = (itemUid: string) => [
 ];
 export const configFn = (items: Record<string, unknown>, extra: Record<string, unknown> = {}) =>
 	GameConfigSchema.parse({
+		materials: [
+			createTestMaterial("art", "art"),
+		],
 		atmospheres: [
 			{
 				lighting: {

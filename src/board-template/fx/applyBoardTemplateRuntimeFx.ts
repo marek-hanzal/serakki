@@ -133,6 +133,15 @@ export const applyBoardTemplateRuntimeFx = Effect.fn("applyBoardTemplateRuntimeF
 		runtime: {
 			...runtime,
 			items,
+			...(runtime.atmosphereBySpace === undefined
+				? {}
+				: {
+						atmosphereBySpace: Object.fromEntries(
+							Object.entries(runtime.atmosphereBySpace).filter(
+								([key]) => Number(key) !== space,
+							),
+						),
+					}),
 			templateUidBySpace: {
 				...runtime.templateUidBySpace,
 				[space]: templateUid,

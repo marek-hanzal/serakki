@@ -1,3 +1,4 @@
+import { createTestMaterial } from "~test/artwork-material/support/createTestMaterial";
 import type { MergeSchema } from "~/item-merge/schema/MergeSchema";
 import type { OutcomeTableSchema } from "~/outcome/schema/OutcomeTableSchema";
 import type { UnitsSchema } from "~/item-definition/schema/UnitsSchema";
@@ -79,6 +80,15 @@ export const createMergeTestConfig = ({
 	targetTerminationOutcome?: OutcomeTableSchema.Type;
 }) =>
 	GameConfigSchema.parse({
+		materials: [
+			"source",
+			"target",
+			"result",
+			"output",
+			"output:a",
+			"output:b",
+			"blocker",
+		].map((uid) => createTestMaterial(`artwork:${uid}`, `artwork:${uid}`)),
 		atmospheres: [
 			{
 				lighting: {

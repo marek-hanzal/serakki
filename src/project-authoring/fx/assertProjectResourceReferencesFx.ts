@@ -6,7 +6,7 @@ import { readGameResourceUsagesFn } from "~/game-config-resource/fn/readGameReso
 import { ProjectRepositoryError } from "~/project-authoring/error/ProjectRepositoryError";
 import { equalProjectValueFn } from "~/project-authoring/fn/equalProjectValueFn";
 
-/** Admit changed Item/audio/cursor references against the inventory held by the repository write guard. */
+/** Admit changed authored resource references against the inventory held by the repository write guard. */
 export const assertProjectResourceReferencesFx = Effect.fn("assertProjectResourceReferencesFx")(
 	function* (
 		config: GameConfig,
@@ -35,6 +35,21 @@ export const assertProjectResourceReferencesFx = Effect.fn("assertProjectResourc
 		);
 		const sfxChanged = !equalProjectValueFn(config.sfx, previous.config.sfx);
 		const cursorsChanged = !equalProjectValueFn(config.cursors, previous.config.cursors);
+		const previousMaterialByUid = new Map(
+			previous.config.materials.map((material) => [
+				material.uid,
+				material,
+			]),
+		);
+		const changedMaterialIndexes = new Set(
+			config.materials.flatMap((material, index) =>
+				equalProjectValueFn(material, previousMaterialByUid.get(material.uid))
+					? []
+					: [
+							index,
+						],
+			),
+		);
 		const resourceByUid = new Map(
 			previous.resources.map((resource) => [
 				resource.uid,
@@ -52,7 +67,10 @@ export const assertProjectResourceReferencesFx = Effect.fn("assertProjectResourc
 					? changedItemUids.has(usage.ownerId)
 					: (usage.resourceType === "music" && musicChanged) ||
 						(usage.resourceType === "sfx" && sfxChanged) ||
-						(usage.path[0] === "cursors" && cursorsChanged);
+						(usage.path[0] === "cursors" && cursorsChanged) ||
+						(usage.path[0] === "materials" &&
+							typeof usage.path[1] === "number" &&
+							changedMaterialIndexes.has(usage.path[1]));
 			if (!changed) continue;
 			const resource = resourceByUid.get(usage.resourceUid);
 			if (resource?.type === usage.resourceType) continue;

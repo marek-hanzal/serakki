@@ -185,6 +185,20 @@ export const checkRuntimeFx = Effect.fn("checkRuntimeFx")(function* ({
 
 	return {
 		issues: [
+			...Object.entries(runtime.atmosphereBySpace ?? {})
+				.filter(
+					([space, state]) =>
+						runtime.templateUidBySpace[space] === undefined ||
+						!config.atmospheres.some((a) => a.uid === state.atmosphereUid) ||
+						(state.transition?.fromAtmosphereUid !== undefined &&
+							!config.atmospheres.some(
+								(a) => a.uid === state.transition?.fromAtmosphereUid,
+							)),
+				)
+				.map(([space]) => ({
+					type: RuntimeCheckIssueEnumSchema.enum.AtmosphereState,
+					space: Number(space),
+				})),
 			...(runtime.currentPlaylistUid !== undefined &&
 			!Object.hasOwn(config.music?.playlists ?? {}, runtime.currentPlaylistUid)
 				? [

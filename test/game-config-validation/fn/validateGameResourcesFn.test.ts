@@ -29,6 +29,7 @@ const config = prepareGameConfigFn({
 });
 const provenance = prepareGameSourceProvenanceFn({
 	resources: "project.json",
+	materials: "materials.json",
 	music: "playlist.json",
 	sfx: "effects.json",
 	items: {
@@ -145,13 +146,11 @@ describe("resource reference admission", () => {
 					resourceUid: "item-water",
 					expectedType: "artwork",
 					actualType: "image",
-					source: "items/water.json",
+					source: "materials.json",
 					path: [
-						"items",
-						"water",
-						"artwork",
-						"default",
+						"materials",
 						0,
+						"artworkUid",
 					],
 				}),
 				expect.objectContaining({

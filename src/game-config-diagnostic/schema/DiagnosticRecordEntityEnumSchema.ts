@@ -6,6 +6,7 @@ export const DiagnosticRecordEntityEnumSchema = z
 		Item: "item",
 		Template: "template",
 		Atmosphere: "atmosphere",
+		Material: "material",
 		Playlist: "playlist",
 	})
 	.meta({

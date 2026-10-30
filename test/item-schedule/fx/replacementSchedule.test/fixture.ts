@@ -13,6 +13,7 @@ import { fromRuntimeFn } from "~/game-persistence/fn/fromRuntimeFn";
 import { fromStateFx } from "~/game-persistence/fx/fromStateFx";
 import { StateSchema } from "~/game-persistence/schema/StateSchema";
 import { spawnItemFx } from "~test/support/spawnItemFx";
+import { createTestMaterial } from "~test/artwork-material/support/createTestMaterial";
 
 const itemFn = (uid: string, fields: Partial<ItemSchema.Type>) =>
 	ItemSchema.parse({
@@ -48,6 +49,15 @@ export const createConfigFn = (
 					],
 	});
 	return GameConfigSchema.parse({
+		materials: [
+			"mover",
+			"old",
+			...(sameDefinition
+				? []
+				: [
+						"new",
+					]),
+		].map((uid) => createTestMaterial(`art:${uid}`, `art:${uid}`)),
 		atmospheres: [
 			{
 				lighting: {

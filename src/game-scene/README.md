@@ -109,18 +109,20 @@ The optional capture diagnostic callback observes the exact visible frame before
   consumers only observe the acquired hold or its absence. Cached cleanup joins that acquisition
   and owns release failures without reporting the acquisition again.
 
-The Board has a neutral checkerboard surface, black without illumination. Alternating cells use
-1.0 / 0.9 reflectance in the existing ground display shader; cell-relative UVs keep the pattern
-fixed to the Board through camera movement and resizing. The active Template selects its
-Config Atmosphere, whose [pure projection](../atmosphere/fn/readAtmosphereLightingFn.ts) supplies
-independent `board` and `items` ambient values plus shared `maxBrightness` and `shadowCapacity`. Item `lighting.source`
-supplies circular lights; `artwork.effect` remains decorative.
-[`createBoardLightingFx`](fx/createBoardLightingFx.ts) uses `items` ambient to sample direct light
-for each physical Item face. Primary and composite artwork use a native one-sample
-[material](../tile-rendering/fx/createArtworkLightingFx.ts) with original-alpha preservation and a per-pixel
-linear-light response, so local tint can brighten original colors as well as darken them.
-`source.selfTint` affects the emitter itself; `source.itemTint` affects other receivers with distance falloff.
-Badges, progress and authored effects keep their own presentation.
+The Board has a neutral checkerboard with 1.0/0.9 reflectance, black without illumination.
+[`readSpaceAtmosphereFn`](../atmosphere/fn/readSpaceAtmosphereFn.ts) resolves the Template default or canonical Space override.
+[`sampleAtmosphereEnvironmentFn`](../atmosphere/fn/sampleAtmosphereEnvironmentFn.ts) samples both cycle and explicit transition fronts at a Board-relative physical point; independent ground/Item ambient, saturation and environment exposure share that sample.
+[`createBoardLightingFx`](fx/createBoardLightingFx.ts) interpolates committed clock and transition progress for at most 100 ms, never extrapolating. It refreshes aspect-dependent samples before rendering a resized Board, including while paused. One 66×33 half-float atmosphere texture holds adjacent 33×33 planes for ground energy/exposure and spatial saturation and shadow-fill capacity. A grading-only change invalidates that shared upload. Camera movement cannot move the front.
+Ready artwork uses the same ambient sample through [createArtworkLightingFx](../tile-rendering/fx/createArtworkLightingFx.ts), preserving original alpha. [readTileActorVisualFx](../tile-presentation/fx/readTileActorVisualFx.ts) resolves each authored Material UID against the exact admitted config and its versioned Artwork resources; missing Material is an explicit failure, never a raw-asset fallback.
+
+[ArtworkMaterial](../artwork-material/type/ArtworkMaterial.ts) carries the immutable definition plus resolved base/normal/roughness/metallic/specular media capabilities. [TextureStore](../tile-rendering/fx/createTextureStoreFx.ts) leases the selected bundle, rather than associating a material with its albedo. Two definitions can share base Artwork and differ in maps or factors. A face publishes all textures atomically; replacement faces and late loads keep their own generation and leases. Map versions and definition identity participate in face equality. The normal convention is +X right, +Y up, +Z toward the viewer. Full original-image coordinates survive atlas trimming and face rotation; base alpha owns the silhouette.
+
+[createMaterialSurfaceTextureFx](../tile-rendering/fx/createMaterialSurfaceTextureFx.ts) packs scalar Artwork red channels into R=roughness, G=metallic, B=specular, with no gamma conversion and opaque alpha. The key names ordered resource versions and the full-canvas/largest-source/missing-channel policy. Missing maps contribute 1; assigned-map transparent pixels blend toward 0.65/0/1. Factors remain per-face uniforms. Temporary bitmaps close after packing; the derived texture shares cross-route pins, unload barriers and the bounded idle-byte budget with ordinary textures. Packed resources retire only after the last borrowing face/route.
+
+The default [surface shader](../tile-rendering/fx/createArtworkMaterialShaderFx.ts) evaluates GGX/Smith/Schlick local reflection per pixel, sharing one scene-owned [integer source table](../tile-rendering/fx/createArtworkLightSourcesFx.ts) with float bit payloads and no fixed light-count truncation. Normal influence blends flat and mapped surface responses before exposure while retaining RMS; zero influence does not turn off metal. Scalar maps need one packed sample per fragment outside the source loop. An explicit laboratory toggle selects the ordinary one-sample baseline. Incidence height and lit/normal/original/clay/RMS diagnostic views are preview controls; production uses height 1.25 and lit view. Atmosphere is isotropic fill, without an environment reflection map; Sun/Moon own only their authored ambient shadow. Engine light facts and canonical two-dimensional falloff remain unchanged. Scene actors retire before the shared table.
+
+`source.selfTint` lights the emitter up to the global ceiling; `source.itemTint` lights other receivers with the physical softened inverse-square falloff. All surfaces share one environment display ceiling; day/night phases change ambient and saturation without capping local sources. Ground exposure uses unshadowed ambient and unoccluded local RGB, so neither a Sun/Moon mask nor a local silhouette can increase another lamp’s display gain. Local radiance fills the ambient body shadow per pixel using the same authored shadow capacity; this avoids warm silhouette remnants beneath a strong nearby source. Badges, progress and authored effects keep their own presentation.
+[`readTileLightingFx`](../lighting/fx/readTileLightingFx.ts) instead samples canonical Item locations in the requested Space, independently of visible actors and visual fades. It reports incident RGB energy and relative luminance, excluding image masks and artistic tint boosts.
 A separate contact-shadow RenderLayer covers the already-lit ground before any Item artwork.
 Each physical visual owns primary/composite Sprites borrowing cached contact masks derived once
 from its existing baked shadow masks, with extra blur and a saturated mask core;
@@ -143,7 +145,7 @@ buffers and native display geometry. Standalone previews retain the original Spr
 
 The lighting owner reads current transforms before the native render. Current, outgoing and exiting
 ready faces contribute sources and casters at their visible pose/alpha; loading faces and drag-origin
-ghosts do not contribute. Cosmetic hover/drop feedback does not move the physical light source.
+ghosts do not contribute. Cosmetic hover/drop feedback does not move the physical source; assistance/drop opacity does not attenuate its energy or directional masks.
 Each primary/composite picture keeps its own placement. Item center plus its authored Board-axis
 shadow offset determines direction and adjusts the picture shadow placement.
 
@@ -153,59 +155,26 @@ complete silhouette continuously: up to one cell it stays full-strength; between
 and five cells a smooth cubic transition reduces coverage from 1 to 0.3. Beyond five cells it keeps that endpoint. No normal maps, geometric
 height projection or Item-to-Item artwork occlusion are inferred from the 2D artwork.
 
-[`createLightFieldFx`](../tile-rendering/fx/createLightFieldFx.ts) renders and consumes a separate
-mask for each visible source before moving to the next. Native Sprites batch with
-`max`, so overlapping silhouettes never block that source twice. One shared post-union BlurFilter
-(1.5% of a cell) smooths the mask. Softness is constant within the source: this explicit visual
-tradeoff replaces per-caster Gaussian passes to keep dense moving Boards practical. The accumulation shader removes up to 80% of that source's
-local light through this mask, then additively accumulates its remaining RGB in HDR. Ambient
-and other sources do not pass through this mask. Another lamp can genuinely fill a shadow;
-higher ambient naturally reduces its contrast. Self-owner exclusion covers all physical faces.
-Source fades multiply its whole contribution, including its shadow contrast.
+[`createLightFieldFx`](../tile-rendering/fx/createLightFieldFx.ts) consumes one scratch mask per visible shadowed source before accumulating its remaining radiance into an HDR target. Cached source-alpha textures contain the soft penumbra once; native Sprite `max` blending prevents overlap from blocking the same light twice. There are no fullscreen blur/filter passes. The source mask removes up to 80% of its own light; ambient and other lights are independent. Unshadowed sources share one batched geometry draw. Offscreen, same-owner, out-of-range and fully filled masks are skipped without discarding light energy.
 
-The flat Sprite pool starts at zero for every source and trims once after the entire frame
-using its peak used count, so retained copies scale with the caster count rather than its product
-with source count. Borrowed face textures clear after each mask pass, including failures.
-Native filter padding captures soft edges; the shared area is viewport-bounded. Close attempts
-every Sprite and the shared blur passes, parent Filter and captured private uniform buffers even if another cleanup
-fails. Capturing uniform groups before drawing avoids destroying the renderer's later batched
-binding. Build/draw and trim failures retain their combined Cause through Effect.ensuring.
+[`readShadowFillFn`](../lighting/fn/readShadowFillFn.ts) computes all competing-light fills in one pass per physical receiver, excluding every fading face of the casting source owner. Capacity is independent of exposure. At full fill local masks disappear. Optional Sun/Moon bodies follow authored arcs and affect only atmospheric ground light, so a global silhouette never shadows a local lamp twice. After local passes the same scratch target holds the global union; an absent body clears it. Artwork remains a direct unoccluded material sample.
 
-The owner retains two single-sample targets: `rgba16float` summed visible local light and
-`rgba8unorm` scratch source coverage. Native BlurFilters borrow temporary pooled targets.
-The HDR target clears once per frame, the source mask once per visible source. The display
-shader reads the raw final light sum plus the global shadow mask. Ground ambient reserves its own
-floor within maxBrightness^2.2; local light compresses above 70% of the remaining budget and is
-encoded with power 1/2.2. Artwork uses its per-pixel material response instead of packed RGB tint.
+The renderer owns single-sample local radiance (`rgba16float`) and scratch coverage (`rgba8unorm`) targets, capped at CSS-pixel resolution with linear sampling. When local masks are present, one extra `rgba16float` reference target receives all visible sources in one unmasked batch. Exposure uses that reference while the displayed energy retains individual masks. Without local masks it samples local radiance directly and the reference shrinks to 1×1; no extra source draw is needed. Artwork stays at native display resolution. Source-free, caster-free scenes retain 1×1 target storage. Authored colors decode with power 2.2 before linear radiance accumulation. Ground ambient reserves a floor under local exposure; local highlights compress above 70% of remaining linear budget before encoding with power 1/2.2. Artwork reserves ambient before albedo, then compresses local diffuse/emission and specular with one gain; only diffuse/emission multiplies albedo. Dark texels therefore preserve their authored contrast and cannot amplify a lamp in daylight. The optional flat baseline bounds energy before multiplying the picture. Linear-light saturation follows that material response and remains inside the exposure ceiling. Original artwork geometry only uploads when its texture or anchor changes.
 
-The checkerboard remains attached to Board cells. Scenes without sources or global bodies retain only 1×1 light
-storage. Geometry, faces, textures, sources, camera and viewport invalidate masks/radiance;
-brightness-limit changes update display uniforms only; ambient, shadow capacity and body settings
-change the mask key and rebuild affected lighting. No per-source
-texture cache, alternate encoded or lower-precision rendering path exists. AO and decorative
-glows keep their native composition above the illuminated ground. Weather and Atmosphere
-transition blending remain separate concerns; [CONFIG.md](../../CONFIG.md) owns authored units.
-
-Shadow capacity is independent of exposure. [`readShadowFillFn`](../lighting/fn/readShadowFillFn.ts)
-sums competing illumination at each physical caster and excludes the casting source, so a strong
-solitary light does not erase its own shadow. Fill smoothly suppresses local masks. Every source face of the casting physical owner is excluded, including artwork crossfades.
-Optional phase `body` settings supply Sun/Moon direction and strength alongside local shadows;
-full fill removes local shadows and leaves only the global bodies. In Cycle, the same authored
-reference phase coordinate drives a 120° arc centered on `body.angle` (default 270: 10→12→2).
-Sun travels dawn→noon→dusk end; Moon dusk→midnight→dawn end. Noon/midnight windows hold
-the center. Dawn/dusk phase weights overlap both bodies smoothly; Fixed keeps one authored direction. After point passes, the same scratch target holds the global
-union, sampled by the display pass. With no body it is cleared, so a prior point mask never leaks.
-No extra owned render texture is required. Global shadow opacity darkens the bounded ground result;
-artwork remains a direct unoccluded material sample, not geometry-based shadowing.
-
+Stable physical geometry, camera, sources, casters, immutable atmosphere policies and spatial progress reuse local radiance. A body-only clock update redraws only the global mask. Semantic atmosphere field identity avoids uploads for unchanged energy/exposure; policy identities separately invalidate capacity-only or spatial shadow changes. Pool size follows peak simultaneously used silhouettes, not source×caster count. Borrowed textures are cleared after every synchronous mask pass, including failures. Scope closes the display tree before shaders, uniforms, geometries and owned textures; no retired RenderLayer keeps a live geometry reader. Weather particles remain separate; [CONFIG.md](../../CONFIG.md) owns authored units and command semantics.
 
 [`readGraphicsBackendFx`](../tile-rendering/fx/readGraphicsBackendFx.ts) owns the same admission
 policy for Launcher and Board: WebGL2 with `EXT_color_buffer_float`, otherwise supported
 WebGPU. GL2 supplies MAX blending; both paths render the same float field and masks. A failed
 admission uses the existing unavailable-graphics flow before Board acquisition. The application
 requests exactly the admitted backend and verifies the actual renderer before publishing its canvas.
-The pinned Pixi patch owns native batch/filter bind-group retirement; application code never
-walks SDK caches. [DEVELOPMENT.md](../../DEVELOPMENT.md) records the version-bound patch boundary.
+The pinned Pixi patch owns native batch/filter bind-group retirement and aligns additive
+alpha with WebGL. The HDR field stores the sum of source luminance × saturation in alpha;
+falloff, visual source alpha and source masks attenuate that sum together with RGB. Display
+combines it with ambient luminance × saturation, then divides by total incident luminance.
+Zero energy retains ambient saturation. This keeps overlapping grades independent of draw
+order without another target or pass. Application code never walks SDK caches.
+[DEVELOPMENT.md](../../DEVELOPMENT.md) records the version-bound patch boundary.
 
 Simple mode is a presentation-only drag hint owned by [`createMainDragAssistanceFx`](../tile-interaction/fx/createMainDragAssistanceFx.ts). The source’s authored directional target UIDs and receivers with an authored Space merge remain clear; unrelated items approach `lifecycleLayer.alpha = 0.5` through ActorAnimator’s independent `assistance-opacity` channel. Its 180 ms ease-in-out transition retargets from the visible alpha, independently multiplying lifecycle and drop-target fades. Unchanged targets do not restart the tween; channel cancellation retires its target receipt. Reconciliation refreshes from the new canonical source before actor updates and prepares every newborn at its intended alpha before scene publication. Actual drag admission and central retirement apply/clear the hint; each committed save-local setting change refreshes the scene through its ordinary reconciliation. No matching runs in per-pixel pointer work.
 

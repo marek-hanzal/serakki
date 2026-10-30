@@ -1,3 +1,4 @@
+import { createTestMaterial } from "~test/artwork-material/support/createTestMaterial";
 import { Effect } from "effect";
 import { GameConfigFx } from "~/game-config/context/GameConfigFx";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
@@ -8,6 +9,9 @@ import { readTileActorsFx } from "~/tile-presentation/fx/readTileActorsFx";
 
 export const queueConfig = prepareGameConfigFn(
 	GameConfigSchema.parse({
+		materials: [
+			createTestMaterial("art", "artwork:art"),
+		],
 		atmospheres: [
 			{
 				lighting: {
@@ -170,6 +174,7 @@ export const queueRuntimeFn = () =>
 export const readActorsFx = (runtime: RuntimeSchema.Type) =>
 	readTileActorsFx({
 		game: {
+			config: queueConfig,
 			getResourceUrlFn: (uid: string) => `resource:${uid}`,
 		},
 		runtime,

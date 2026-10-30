@@ -1,3 +1,4 @@
+import { createTestArtworkMaterial } from "~test/tile-rendering/support/createTestArtworkMaterial";
 import { Cause, Effect, Exit } from "effect";
 import { describe, expect, it, vi } from "vitest";
 
@@ -41,7 +42,7 @@ const item = (
 	revision,
 	running: false,
 	artworkScale: 0.8,
-	sourceUrl: `resource:${id}`,
+	material: createTestArtworkMaterial(`resource:${id}`),
 });
 
 describe("main canonical occupancy", () => {

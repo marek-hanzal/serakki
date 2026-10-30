@@ -1,3 +1,4 @@
+import { createTestMaterial } from "~test/artwork-material/support/createTestMaterial";
 import { Effect } from "effect";
 import { expect, it } from "vitest";
 
@@ -9,6 +10,10 @@ import { RangeSchema } from "~/production-condition/schema/RangeSchema";
 import { whenFx } from "~/production-condition/fx/whenFx";
 
 const config = GameConfigSchema.parse({
+	materials: [
+		"artwork:source",
+		"artwork:tree",
+	].map((uid) => createTestMaterial(uid, uid)),
 	atmospheres: [
 		{
 			lighting: {

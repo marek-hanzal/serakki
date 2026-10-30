@@ -5,13 +5,12 @@ import { useMediaUrlFx } from "~/resource-delivery/fx/useMediaUrlFx";
 import { Effect } from "effect";
 import { Assets, Texture } from "pixi.js";
 import { createArtworkShadowTextureFx } from "~/tile-rendering/fx/createArtworkShadowTextureFx";
+import { createMaterialSurfaceTextureFx } from "~/tile-rendering/fx/createMaterialSurfaceTextureFx";
 
 interface SharedTextureEntry {
 	readonly load: Promise<Texture>;
 	readonly key: string;
-	readonly transport: {
-		url: string;
-	};
+	readonly disposeFn: () => Promise<void>;
 	readonly stores: Set<() => void>;
 	shadowLoad?: Promise<createArtworkShadowTextureFx.Textures>;
 	shadowTexture?: Texture;
@@ -29,7 +28,7 @@ interface TextureEntry {
 // Pixi Assets caches and destroys textures globally, so leases and unload barriers must
 // outlive an individual route. Each route's active and idle entries hold one shared pin.
 const sharedEntries = new Map<string, SharedTextureEntry>();
-const sharedUnloadsByUrl = new Map<string, Promise<void>>();
+const sharedUnloadsByKey = new Map<string, Promise<void>>();
 
 const defaultIdleBudgetBytes = 64 * 1024 * 1024;
 
@@ -69,24 +68,20 @@ export const createTextureStoreFx = Effect.fn("createTextureStoreFx")(
 											Effect.sync(() => masks.shadow.destroy(true)),
 										),
 									);
-							}).pipe(
-								Effect.ensuring(
-									Effect.promise(() => Assets.unload(shared.transport.url)),
-								),
-							),
+							}).pipe(Effect.ensuring(Effect.promise(shared.disposeFn))),
 						),
 					() => undefined,
 				);
 				unloads.add(unload);
-				sharedUnloadsByUrl.set(shared.key, unload);
+				sharedUnloadsByKey.set(shared.key, unload);
 				void unload
 					.catch((cause) => {
 						unloadFailure ??= cause;
 					})
 					.finally(() => {
 						unloads.delete(unload);
-						if (sharedUnloadsByUrl.get(shared.key) === unload)
-							sharedUnloadsByUrl.delete(shared.key);
+						if (sharedUnloadsByKey.get(shared.key) === unload)
+							sharedUnloadsByKey.delete(shared.key);
 					});
 			};
 
@@ -113,38 +108,13 @@ export const createTextureStoreFx = Effect.fn("createTextureStoreFx")(
 				}
 			};
 
-			const createEntryFn = (source: MediaUrl) => {
-				const url = readMediaUrlKeyFn(source);
-				let shared = sharedEntries.get(url);
+			const createEntryFn = (key: string, loadFn: () => SharedTextureEntry) => {
+				let shared = sharedEntries.get(key);
 				if (shared === undefined) {
-					const transport = {
-						url,
-					};
-					shared = {
-						load: (sharedUnloadsByUrl.get(url) ?? Promise.resolve())
-							.catch(() => undefined)
-							.then(() =>
-								runPromiseFn(
-									useMediaUrlFx(source, (actualUrl) =>
-										Effect.tryPromise({
-											try: () => {
-												transport.url = actualUrl;
-												return Assets.load<Texture>({
-													parser: "texture",
-													src: actualUrl,
-												});
-											},
-											catch: (cause) => cause,
-										}),
-									),
-								),
-							),
-						stores: new Set(),
-						key: url,
-						transport,
-					};
-					sharedEntries.set(url, shared);
+					shared = loadFn();
+					sharedEntries.set(key, shared);
 				}
+
 				const entry: TextureEntry = {
 					idleOrder: 0,
 					leases: 0,
@@ -162,19 +132,19 @@ export const createTextureStoreFx = Effect.fn("createTextureStoreFx")(
 					.catch(() => {
 						unloadFn(entry);
 					});
-				entries.set(url, entry);
+				entries.set(key, entry);
 				return entry;
 			};
 
-			const acquireFn = (
-				source: MediaUrl,
+			const acquireEntryFn = (
+				key: string,
+				loadFn: () => SharedTextureEntry,
 				options?: {
 					readonly shadow?: boolean;
 				},
 			): TextureStore.Lease => {
-				const url = readMediaUrlKeyFn(source);
 				if (closed) throw new Error("Pixi texture store is closed.");
-				const entry = entries.get(url) ?? createEntryFn(source);
+				const entry = entries.get(key) ?? createEntryFn(key, loadFn);
 				entry.leases += 1;
 				const shared = entry.shared;
 				if (options?.shadow && shared.shadowLoad === undefined) {
@@ -214,7 +184,7 @@ export const createTextureStoreFx = Effect.fn("createTextureStoreFx")(
 						if (released) return;
 						released = true;
 						entry.leases -= 1;
-						if (entry.leases > 0 || entries.get(url) !== entry) return;
+						if (entry.leases > 0 || entries.get(key) !== entry) return;
 						if (
 							entry.texture === undefined ||
 							(shared.shadowLoad !== undefined && shared.shadowTexture === undefined)
@@ -228,8 +198,92 @@ export const createTextureStoreFx = Effect.fn("createTextureStoreFx")(
 				};
 			};
 
+			const acquireTextureFn = (
+				source: MediaUrl,
+				options?: {
+					readonly shadow?: boolean;
+				},
+			) => {
+				const key = JSON.stringify([
+					"artwork",
+					readMediaUrlKeyFn(source),
+				]);
+				return acquireEntryFn(
+					key,
+					() => {
+						let transport = readMediaUrlKeyFn(source);
+						const load = (sharedUnloadsByKey.get(key) ?? Promise.resolve())
+							.catch(() => undefined)
+							.then(() =>
+								runPromiseFn(
+									useMediaUrlFx(source, (url) =>
+										Effect.tryPromise({
+											try: () => {
+												transport = url;
+												return Assets.load<Texture>({
+													parser: "texture",
+													src: url,
+												});
+											},
+											catch: (cause) => cause,
+										}),
+									),
+								),
+							);
+						return {
+							key,
+							load,
+							stores: new Set(),
+							disposeFn: () => Assets.unload(transport),
+						};
+					},
+					options,
+				);
+			};
+
 			return {
-				acquireFn,
+				acquireFn: acquireTextureFn,
+				acquireMaterialFn: (material, options) => {
+					const albedo = acquireTextureFn(material.albedo, options);
+					const normal =
+						material.normal === undefined
+							? undefined
+							: acquireTextureFn(material.normal);
+					const maps = [
+						material.roughness,
+						material.metallic,
+						material.specular,
+					];
+					// Full-image, largest-source resolution; order and missing-map policy are part of this data recipe.
+					const key = `material-rms:full:max:neutral-0.65-0-1:${JSON.stringify(maps.map((source) => (source === undefined ? null : readMediaUrlKeyFn(source))))}`;
+					const surface = maps.every((source) => source === undefined)
+						? undefined
+						: acquireEntryFn(key, () => {
+								const load = (sharedUnloadsByKey.get(key) ?? Promise.resolve())
+									.catch(() => undefined)
+									.then(() =>
+										runPromiseFn(createMaterialSurfaceTextureFx(material)),
+									);
+								return {
+									key,
+									load,
+									stores: new Set(),
+									disposeFn: async () => {
+										(await load).destroy(true);
+									},
+								};
+							});
+					return {
+						...albedo,
+						normalTextureFx: normal?.textureFx,
+						surfaceTextureFx: surface?.textureFx,
+						releaseFn: () => {
+							albedo.releaseFn();
+							normal?.releaseFn();
+							surface?.releaseFn();
+						},
+					};
+				},
 				closeFx: Effect.tryPromise({
 					try: async () => {
 						if (!closed) {

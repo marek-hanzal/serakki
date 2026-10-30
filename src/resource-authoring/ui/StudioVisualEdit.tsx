@@ -16,7 +16,7 @@ import { StudioSectionPage } from "~/authoring-shell/ui/StudioSectionPage";
 import { StudioTextControl } from "~/studio-control/ui/StudioTextControl";
 import { useStudioVisualEditController } from "~/resource-authoring/ui/useStudioVisualEditController";
 import { Status } from "~/ui/ui/Status";
-import { ItemHeaderTitle } from "~/item-authoring/ui/ItemHeaderTitle";
+import { StudioVisualTitle } from "~/resource-authoring/ui/StudioVisualTitle";
 import { StudioVisualDropZone } from "~/resource-authoring/ui/StudioVisualDropZone";
 import { StudioDraftUnavailableNotice } from "~/authoring-session/ui/StudioDraftUnavailableNotice";
 
@@ -87,10 +87,8 @@ export const StudioVisualEdit = ({
 			saving={controller.saving}
 			tabs={undefined}
 			title={
-				<ItemHeaderTitle
-					resourceUids={[
-						resourceUid,
-					]}
+				<StudioVisualTitle
+					resourceUid={resourceUid}
 					title={controller.title}
 				/>
 			}

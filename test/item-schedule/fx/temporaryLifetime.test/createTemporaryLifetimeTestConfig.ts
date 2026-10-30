@@ -1,3 +1,4 @@
+import { createTestMaterial } from "~test/artwork-material/support/createTestMaterial";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 
 const baseItem = ({ id }: { id: string }) => ({
@@ -51,6 +52,13 @@ const expiryLineFn = (uid: string, outcome: ReturnType<typeof guaranteedOutput>)
 
 export const createTemporaryLifetimeTestConfig = () =>
 	GameConfigSchema.parse({
+		materials: [
+			"blocker",
+			"result",
+			"temporaryPlain",
+			"temporaryOutput",
+			"producer",
+		].map((uid) => createTestMaterial(`artwork:${uid}`, `artwork:${uid}`)),
 		atmospheres: [
 			{
 				lighting: {

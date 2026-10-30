@@ -1,3 +1,4 @@
+import { advanceAtmosphereTransitionsFn } from "~/atmosphere/fn/advanceAtmosphereTransitionsFn";
 import { readItemPhysicalContextFx } from "~/item-location/fx/readItemPhysicalContextFx";
 import { settleRuntimeNavigationFn } from "~/game-runtime/fn/settleRuntimeNavigationFn";
 import { readRuntimeItemByIdFx } from "~/game-runtime/fx/readRuntimeItemByIdFx";
@@ -236,6 +237,14 @@ export const advanceRuntimeStepFx = Effect.fn("advanceRuntimeStepFx")(function* 
 			runtime: {
 				...draft,
 				time: advanceGameTimeFn(stepStart.time),
+				...(draft.atmosphereBySpace === undefined
+					? {}
+					: {
+							atmosphereBySpace: advanceAtmosphereTransitionsFn(
+								draft.atmosphereBySpace,
+								advanceGameTimeFn(0),
+							),
+						}),
 			},
 		}),
 	} satisfies RuntimeStepResult;

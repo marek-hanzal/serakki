@@ -442,3 +442,29 @@
      this._managedContexts.destroy();
      this._renderer = null;
    }
+--- a/lib/rendering/renderers/gpu/state/GpuBlendModesToPixi.js
++++ b/lib/rendering/renderers/gpu/state/GpuBlendModesToPixi.js
+@@ -16,8 +16,8 @@
+ };
+ GpuBlendModesToPixi.add = {
+   alpha: {
+-    srcFactor: "src-alpha",
+-    dstFactor: "one-minus-src-alpha",
++    srcFactor: "one",
++    dstFactor: "one",
+     operation: "add"
+   },
+   color: {
+--- a/lib/rendering/renderers/gpu/state/GpuBlendModesToPixi.mjs
++++ b/lib/rendering/renderers/gpu/state/GpuBlendModesToPixi.mjs
+@@ -14,8 +14,8 @@
+ };
+ GpuBlendModesToPixi.add = {
+   alpha: {
+-    srcFactor: "src-alpha",
+-    dstFactor: "one-minus-src-alpha",
++    srcFactor: "one",
++    dstFactor: "one",
+     operation: "add"
+   },
+   color: {

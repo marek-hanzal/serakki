@@ -6,6 +6,7 @@ export interface AtmosphereLighting {
 	readonly board: Light;
 	readonly items: Light;
 	readonly maxBrightness: number;
+	readonly saturation: number;
 	readonly bodies: readonly BodyShadowSchema.Type[];
 	readonly shadowCapacity: number;
 }

@@ -8,6 +8,7 @@ export interface PointLight extends Light {
 	readonly x: number;
 	readonly y: number;
 	readonly radius: number;
+	readonly saturation: number;
 	/** Optional artwork response; physical-only light queries do not require material settings. */
 	readonly itemTint?: Light;
 }

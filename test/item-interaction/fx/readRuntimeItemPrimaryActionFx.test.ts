@@ -1,3 +1,4 @@
+import { createTestMaterial } from "~test/artwork-material/support/createTestMaterial";
 import { Effect, Result } from "effect";
 import { describe, expect, it } from "vitest";
 
@@ -9,6 +10,10 @@ import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
 import { startFx } from "~/game-start/fx/startFx";
 
 const config = GameConfigSchema.parse({
+	materials: [
+		"artwork:producer",
+		"artwork:resource",
+	].map((uid) => createTestMaterial(uid, uid)),
 	atmospheres: [
 		{
 			lighting: {

@@ -5,6 +5,8 @@ import { LineSchema } from "~/production-line/schema/LineSchema";
 import { OutcomeTableSchema } from "~/outcome/schema/OutcomeTableSchema";
 import type { InputSchema } from "~/production-input/schema/InputSchema";
 import type { StartSchema } from "~/game-start/schema/StartSchema";
+import type { MaterialSchema } from "~/artwork-material/schema/MaterialSchema";
+import { createTestMaterial } from "~test/artwork-material/support/createTestMaterial";
 
 export const createItemBase = (id: string) => ({
 	uid: id,
@@ -123,6 +125,9 @@ export const createOutput = (
 export const createRootSource = ({
 	path = "/game/game.json",
 	items = {},
+	materials = Object.keys(items).map((uid) =>
+		createTestMaterial(`artwork:${uid}`, `artwork:${uid}`),
+	),
 	templates = [
 		{
 			atmosphereUid: "atmosphere:default",
@@ -146,12 +151,14 @@ export const createRootSource = ({
 }: {
 	path?: string;
 	items?: Record<string, unknown>;
+	materials?: MaterialSchema.Type[];
 	start?: StartSchema.Type;
 	templates?: TemplateSchema.Type[];
 } = {}) =>
 	GameSourceFileSchema.parse({
 		path,
 		value: {
+			materials,
 			atmospheres: [
 				{
 					lighting: {

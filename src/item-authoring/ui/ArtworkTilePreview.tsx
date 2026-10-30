@@ -1,3 +1,5 @@
+import { readArtworkMaterialFn } from "~/artwork-material/fn/readArtworkMaterialFn";
+import { useStudioProject } from "~/authoring-session/ui/useStudioProject";
 import { twMerge } from "tailwind-merge";
 import { useMemo } from "react";
 import { ImageOff } from "lucide-react";
@@ -11,16 +13,31 @@ import { ArtworkPreview } from "~/tile-rendering/ui/ArtworkPreview";
 export const ArtworkTilePreview = ({
 	className,
 	effect,
-	resourceUids,
+	materialUids,
 	scale,
 }: {
 	readonly className?: string;
 	readonly effect?: ArtworkSchema.Type["effect"];
-	readonly resourceUids: readonly [] | ArtworkSchema.Type["default"];
 	readonly scale: number;
+	readonly materialUids: readonly [] | ArtworkSchema.Type["default"];
 }) => {
-	const backgroundUrl = useResourceUrl(resourceUids[0]);
-	const foregroundUrl = useResourceUrl(resourceUids[1]);
+	const { config } = useStudioProject();
+	const backgroundMaterial =
+		materialUids[0] === undefined
+			? undefined
+			: readArtworkMaterialFn({
+					materials: config.materials,
+					uid: materialUids[0],
+				});
+	const foregroundMaterial =
+		materialUids[1] === undefined
+			? undefined
+			: readArtworkMaterialFn({
+					materials: config.materials,
+					uid: materialUids[1],
+				});
+	const backgroundUrl = useResourceUrl(backgroundMaterial?.artworkUid);
+	const foregroundUrl = useResourceUrl(foregroundMaterial?.artworkUid);
 	const canonicalEffect = useMemo(() => {
 		const result = ArtworkEffectSchema.safeParse(effect);
 		return result.success ? result.data : undefined;
@@ -29,9 +46,9 @@ export const ArtworkTilePreview = ({
 	]);
 	const effectUrl = useResourceUrl(canonicalEffect?.artworkUid);
 	const ready =
-		resourceUids.length === 0 ||
+		materialUids.length === 0 ||
 		(backgroundUrl !== undefined &&
-			(resourceUids[1] === undefined || foregroundUrl !== undefined));
+			(materialUids[1] === undefined || foregroundUrl !== undefined));
 	const artworkUrls = useMemo(
 		() =>
 			[

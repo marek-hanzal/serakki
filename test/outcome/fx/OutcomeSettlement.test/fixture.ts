@@ -1,3 +1,4 @@
+import { createTestMaterial } from "~test/artwork-material/support/createTestMaterial";
 import { Effect } from "effect";
 import { spawnItemFx } from "~test/support/spawnItemFx";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
@@ -58,6 +59,10 @@ const definitionFn = (id: string) => ({
 });
 export const configFn = (outcome: OutcomeTableSchema.Type, width = 3) =>
 	GameConfigSchema.parse({
+		materials: [
+			"owner",
+			"reward",
+		].map((uid) => createTestMaterial(uid, uid)),
 		atmospheres: [
 			{
 				lighting: {

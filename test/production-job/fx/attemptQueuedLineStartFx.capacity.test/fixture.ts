@@ -1,3 +1,4 @@
+import { createTestMaterial } from "~test/artwork-material/support/createTestMaterial";
 import { Effect } from "effect";
 import { expect } from "vitest";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
@@ -22,6 +23,12 @@ const base = (uid: string) => ({
 	},
 });
 export const config = GameConfigSchema.parse({
+	materials: [
+		"consumer",
+		"payer",
+		"independent",
+		"token",
+	].map((uid) => createTestMaterial(`artwork:${uid}`, `artwork:${uid}`)),
 	atmospheres: [
 		{
 			lighting: {

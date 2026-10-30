@@ -1,3 +1,4 @@
+import { createTestMaterial } from "~test/artwork-material/support/createTestMaterial";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import type { InputSchema } from "~/production-input/schema/InputSchema";
 import { base, targetUnitInput } from "~test/production-action/fx/itemUnits.test/fixture";
@@ -12,6 +13,12 @@ const line = (id: string, input: InputSchema.Type[]) => ({
 });
 export const createConfig = (amount = 1, inputCount = 1) =>
 	GameConfigSchema.parse({
+		materials: [
+			"payer",
+			"consumer",
+			"independent",
+			"absent",
+		].map((uid) => createTestMaterial(`artwork:${uid}`, `artwork:${uid}`)),
 		atmospheres: [
 			{
 				lighting: {

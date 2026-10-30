@@ -1,3 +1,4 @@
+import { AtmosphereStateIssueSchema } from "~/atmosphere/schema/AtmosphereStateIssueSchema";
 import { InventoryIssueSchema } from "~/space/schema/InventoryIssueSchema";
 import { z } from "zod";
 import { ItemScheduleIssueSchema } from "~/item-schedule/schema/ItemScheduleIssueSchema";
@@ -34,6 +35,7 @@ import { CurrentPlaylistMissingIssueSchema } from "./CurrentPlaylistMissingIssue
 export const RuntimeCheckIssueSchema = z
 	.discriminatedUnion("type", [
 		InventoryIssueSchema,
+		AtmosphereStateIssueSchema,
 		DuplicateJobIdIssueSchema,
 		JobOwnerMissingIssueSchema,
 		JobOwnerMultipleActiveIssueSchema,

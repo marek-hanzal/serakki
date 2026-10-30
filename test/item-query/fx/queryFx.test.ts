@@ -1,3 +1,4 @@
+import { createTestMaterial } from "~test/artwork-material/support/createTestMaterial";
 import { Effect } from "effect";
 import { describe, expect, it } from "vitest";
 
@@ -12,6 +13,9 @@ import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 
 const config = GameConfigSchema.parse({
+	materials: [
+		"artwork:tree",
+	].map((uid) => createTestMaterial(uid, uid)),
 	atmospheres: [
 		{
 			lighting: {

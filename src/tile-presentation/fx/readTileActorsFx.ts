@@ -88,7 +88,7 @@ export const readTileActorsFx = Effect.fnUntraced(function* ({
 	game,
 	runtime,
 }: {
-	readonly game: Pick<GameEngine, "getResourceUrlFn">;
+	readonly game: Pick<GameEngine, "config" | "getResourceUrlFn">;
 	readonly runtime: RuntimeSchema.Type;
 }) {
 	const gridItems = Array.getSomes(runtime.items.map(narrowBoardRuntimeItemFn)).filter(

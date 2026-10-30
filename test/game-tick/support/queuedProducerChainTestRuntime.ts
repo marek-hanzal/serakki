@@ -1,3 +1,4 @@
+import { createTestMaterial } from "~test/artwork-material/support/createTestMaterial";
 import { Effect } from "effect";
 
 import { useGameFx } from "~test/support/useGameFx";
@@ -104,6 +105,14 @@ const producer = ({
 });
 
 const config = GameConfigSchema.parse({
+	materials: [
+		"producerA",
+		"producerB",
+		"producerC",
+		"raw",
+		"intermediate",
+		"final",
+	].map((uid) => createTestMaterial(`artwork:${uid}`, `artwork:${uid}`)),
 	atmospheres: [
 		{
 			lighting: {

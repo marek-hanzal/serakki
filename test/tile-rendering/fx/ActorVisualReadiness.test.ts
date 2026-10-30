@@ -1,3 +1,5 @@
+import { createTestArtworkMaterial } from "~test/tile-rendering/support/createTestArtworkMaterial";
+import type { ArtworkMaterial } from "~/artwork-material/type/ArtworkMaterial";
 import type { MediaUrl } from "~/resource-delivery/type/MediaUrl";
 import { readMediaUrlKeyFn } from "~/resource-delivery/fn/readMediaUrlKeyFn";
 // @vitest-environment jsdom
@@ -63,15 +65,20 @@ const createItem = ({
 	compositeUrl,
 	effect,
 	revision = "revision:old",
+	normal = false,
+	surface = false,
 	sourceUrl = "resource:old",
 }: {
 	readonly compositeUrl?: string;
 	readonly effect?: TileActorItem["effect"];
 	readonly revision?: string;
+	readonly normal?: boolean;
+	readonly surface?: boolean;
 	readonly sourceUrl?: string;
 } = {}) =>
 	({
-		compositeUrl,
+		compositeMaterial:
+			compositeUrl === undefined ? undefined : createTestArtworkMaterial(compositeUrl),
 		effect,
 		id: "runtime:spawn",
 		itemUid: "water",
@@ -92,42 +99,98 @@ const createItem = ({
 		running: false,
 
 		artworkScale: 0.8,
-		sourceUrl,
+		material: {
+			...createTestArtworkMaterial(sourceUrl),
+			definition: {
+				...createTestArtworkMaterial(sourceUrl).definition,
+				normal: normal
+					? {
+							artworkUid: `normal:${sourceUrl}`,
+							strength: sourceUrl === "resource:next" ? 2 : 1,
+							influence: 0.6,
+						}
+					: undefined,
+				roughness: surface
+					? {
+							artworkUid: `roughness:${sourceUrl}`,
+							factor: 1,
+						}
+					: {
+							factor: 0.65,
+						},
+			},
+			normal: normal ? `normal:${sourceUrl}` : undefined,
+			roughness: surface ? `roughness:${sourceUrl}` : undefined,
+		},
 	}) satisfies TileActorItem;
 
-const createControlledTextures = (controlledShadows = false) => {
+const createControlledTextures = (
+	controlledShadows = false,
+	controlledNormals = false,
+	controlledSurfaces = false,
+) => {
 	const rejects = new Map<string, (cause: unknown) => void>();
 	const releases = new Map<string, ReturnType<typeof vi.fn>>();
 	const resolves = new Map<string, (texture: Texture) => void>();
+	const acquireFn = (
+		source: MediaUrl,
+		options?: {
+			readonly shadow?: boolean;
+		},
+	) => {
+		const url = readMediaUrlKeyFn(source);
+		const releaseFn = vi.fn();
+		releases.set(url, releaseFn);
+		return {
+			releaseFn,
+			occlusionTextureFx: Effect.succeed(Texture.EMPTY),
+			shadowTextureFx:
+				controlledShadows && options?.shadow
+					? Effect.promise(
+							() =>
+								new Promise<Texture>((resolve) => {
+									resolves.set(`shadow:${url}`, resolve);
+								}),
+						)
+					: Effect.succeed(Texture.EMPTY),
+			textureFx: Effect.promise(
+				() =>
+					new Promise<Texture>((resolve, reject) => {
+						resolves.set(url, resolve);
+						rejects.set(url, reject);
+					}),
+			),
+		};
+	};
 	const textures = {
-		acquireFn: (
-			source: MediaUrl,
+		acquireFn,
+		acquireMaterialFn: (
+			material: ArtworkMaterial,
 			options?: {
 				readonly shadow?: boolean;
 			},
 		) => {
-			const url = readMediaUrlKeyFn(source);
-			const releaseFn = vi.fn();
-			releases.set(url, releaseFn);
+			const url = readMediaUrlKeyFn(material.albedo);
 			return {
-				releaseFn,
-				occlusionTextureFx: Effect.succeed(Texture.EMPTY),
-				shadowTextureFx:
-					controlledShadows && options?.shadow
+				...acquireFn(material.albedo, options),
+				normalTextureFx:
+					controlledNormals && material.normal !== undefined
 						? Effect.promise(
 								() =>
-									new Promise<Texture>((resolve) => {
-										resolves.set(`shadow:${url}`, resolve);
-									}),
+									new Promise<Texture>((resolve) =>
+										resolves.set(`normal:${url}`, resolve),
+									),
 							)
-						: Effect.succeed(Texture.EMPTY),
-				textureFx: Effect.promise(
-					() =>
-						new Promise<Texture>((resolve, reject) => {
-							resolves.set(url, resolve);
-							rejects.set(url, reject);
-						}),
-				),
+						: undefined,
+				surfaceTextureFx:
+					controlledSurfaces && material.roughness !== undefined
+						? Effect.promise(
+								() =>
+									new Promise<Texture>((resolve) =>
+										resolves.set(`surface:${url}`, resolve),
+									),
+							)
+						: undefined,
 			};
 		},
 		closeFx: Effect.void,
@@ -205,8 +268,12 @@ describe("texture readiness", () => {
 	});
 
 	it("keeps the current visual renderable while a delayed incoming revision loads", async () => {
-		const { resolves, textures } = createControlledTextures();
+		const { resolves, textures } = createControlledTextures(false, true, true);
 		const { actor, frames, foregroundLayer } = createActor({
+			item: createItem({
+				normal: true,
+				surface: true,
+			}),
 			textures,
 		});
 		const crossfades: Array<() => void> = [];
@@ -221,25 +288,34 @@ describe("texture readiness", () => {
 		expect(actor.progressBar.parentRenderLayer).toBe(foregroundLayer);
 		const oldTexture = new Texture();
 		const nextTexture = new Texture();
+		const oldNormal = new Texture();
+		const nextNormal = new Texture();
+		const oldSurface = new Texture();
+		const nextSurface = new Texture();
 
 		await vi.waitFor(() => {
 			expect(resolves.has("resource:old")).toBe(true);
 		});
 		resolves.get("resource:old")?.(oldTexture);
+		resolves.get("normal:resource:old")?.(oldNormal);
+		resolves.get("surface:resource:old")?.(oldSurface);
 		await vi.waitFor(() => {
 			expect(oldVisual.textureState).toBe("ready");
 		});
 
+		const nextItem = createItem({
+			revision: "revision:next",
+			normal: true,
+			surface: true,
+			sourceUrl: "resource:next",
+		});
 		Effect.runSync(
 			updateTileActorFx({
 				animator,
 				crossfadeArtworkFx,
 				actor,
 				frames,
-				item: createItem({
-					revision: "revision:next",
-					sourceUrl: "resource:next",
-				}),
+				item: nextItem,
 				palette,
 				size: 80,
 				textures,
@@ -253,6 +329,9 @@ describe("texture readiness", () => {
 		expect(actor.pendingVisual).not.toBeNull();
 		expect(oldVisual.container.destroyed).toBe(false);
 		expect(oldVisual.primary.texture).toBe(oldTexture);
+		expect(oldVisual.primaryNormal).toBe(oldNormal);
+		expect(oldVisual.primarySurface).toBe(oldSurface);
+		expect(oldVisual.item.material.definition.normal?.strength).toBe(1);
 		expect(crossfadeArtworkFx).not.toHaveBeenCalled();
 		const pendingVisual = actor.pendingVisual;
 		expect(pendingVisual?.badge.parentRenderLayer).toBe(foregroundLayer);
@@ -272,10 +351,9 @@ describe("texture readiness", () => {
 				crossfadeArtworkFx,
 				actor,
 				frames,
-				item: createItem({
-					revision: "revision:next",
-					sourceUrl: "resource:next",
-				}),
+				item: {
+					...nextItem,
+				},
 				palette,
 				size: 80,
 				textures,
@@ -285,10 +363,23 @@ describe("texture readiness", () => {
 		expect(actor.visualTransitionGeneration).toBe(transitionGeneration);
 
 		resolves.get("resource:next")?.(nextTexture);
+		await new Promise<void>((resolve) => setTimeout(resolve, 0));
+		expect(actor.currentVisual).toBe(oldVisual);
+		expect(crossfadeArtworkFx).not.toHaveBeenCalled();
+		resolves.get("normal:resource:next")?.(nextNormal);
+		await new Promise<void>((resolve) => setTimeout(resolve, 0));
+		expect(actor.currentVisual).toBe(oldVisual);
+		expect(crossfadeArtworkFx).not.toHaveBeenCalled();
+		resolves.get("surface:resource:next")?.(nextSurface);
 		await vi.waitFor(() => {
 			expect(actor.currentVisual.primary.texture).toBe(nextTexture);
 		});
 		expect(actor.currentVisual.primary.texture).toBe(nextTexture);
+		expect(actor.currentVisual.primaryNormal).toBe(nextNormal);
+		expect(actor.currentVisual.primarySurface).toBe(nextSurface);
+		expect(actor.currentVisual.item.material.definition.normal?.strength).toBe(2);
+		expect(oldVisual.primaryNormal).toBe(oldNormal);
+		expect(oldVisual.primarySurface).toBe(oldSurface);
 		expect(crossfadeArtworkFx).toHaveBeenCalledOnce();
 		expect(oldVisual.container.destroyed).toBe(false);
 		crossfades[0]?.();
@@ -305,15 +396,44 @@ describe("texture readiness", () => {
 		expect(actor.progressBar.parentRenderLayer).toBeNull();
 		oldTexture.destroy();
 		nextTexture.destroy();
+		oldNormal.destroy();
+		nextNormal.destroy();
+		oldSurface.destroy();
+		nextSurface.destroy();
+	});
+
+	it("retires an artwork pair while its normal is pending without publishing late pixels", async () => {
+		const { resolves, releases, textures } = createControlledTextures(false, true, true);
+		const { actor, frames } = createActor({
+			item: createItem({
+				normal: true,
+				surface: true,
+			}),
+			textures,
+		});
+		const visual = actor.currentVisual;
+		await vi.waitFor(() => expect(resolves.has("normal:resource:old")).toBe(true));
+		resolves.get("resource:old")?.(Texture.WHITE);
+		Effect.runSync(destroyTileActorFx(actor));
+		resolves.get("normal:resource:old")?.(Texture.WHITE);
+		resolves.get("surface:resource:old")?.(Texture.WHITE);
+		await new Promise<void>((resolve) => setTimeout(resolve, 0));
+		expect(visual.container.destroyed).toBe(true);
+		expect(visual.primaryNormal).toBeUndefined();
+		expect(visual.primarySurface).toBeUndefined();
+		expect(releases.get("resource:old")).toHaveBeenCalledOnce();
+		expect(frames.reportCriticalFailureFn).not.toHaveBeenCalled();
 	});
 
 	it("ignores a superseded texture load after the desired artwork reverses", async () => {
-		const { resolves, textures } = createControlledTextures();
-		const canonical = createItem();
-		const next = {
-			...canonical,
+		const { resolves, textures } = createControlledTextures(false, false, true);
+		const canonical = createItem({
+			surface: true,
+		});
+		const next = createItem({
 			sourceUrl: "resource:next",
-		};
+			surface: true,
+		});
 		const { actor, frames } = createActor({
 			item: canonical,
 			textures,
@@ -321,6 +441,9 @@ describe("texture readiness", () => {
 		await vi.waitFor(() => expect(resolves.has("resource:old")).toBe(true));
 		const firstOldResolveFn = resolves.get("resource:old");
 		firstOldResolveFn?.(Texture.WHITE);
+		const originalSurface = new Texture();
+		const staleSurface = new Texture();
+		resolves.get("surface:resource:old")?.(originalSurface);
 		await vi.waitFor(() => expect(actor.currentVisual.textureState).toBe("ready"));
 		const original = actor.currentVisual;
 
@@ -340,19 +463,22 @@ describe("texture readiness", () => {
 		updateFn(next);
 		const superseded = actor.pendingVisual;
 		await vi.waitFor(() => expect(resolves.has("resource:next")).toBe(true));
+		resolves.get("resource:next")?.(Texture.WHITE);
 		updateFn(canonical);
 		expect(superseded?.container.destroyed).toBe(true);
 		expect(actor.currentVisual).toBe(original);
 		expect(actor.pendingVisual).toBeNull();
 		expect(resolves.get("resource:old")).toBe(firstOldResolveFn);
-		resolves.get("resource:next")?.(Texture.WHITE);
+		resolves.get("surface:resource:next")?.(staleSurface);
 		await Promise.resolve();
 		await Promise.resolve();
 		expect(actor.currentVisual).toBe(original);
 		expect(original.container.destroyed).toBe(false);
-		actor.container.destroy({
-			children: true,
-		});
+		expect(original.primarySurface).toBe(originalSurface);
+		expect(superseded?.primarySurface).toBeUndefined();
+		Effect.runSync(destroyTileActorFx(actor));
+		originalSurface.destroy();
+		staleSurface.destroy();
 	});
 
 	it("waits for the effect and shared shadows before publishing the complete artwork revision", async () => {

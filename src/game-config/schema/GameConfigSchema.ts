@@ -1,6 +1,7 @@
 import { PackTranslationsSchema } from "~/pack-translation/schema/PackTranslationsSchema";
 import { TemplateSchema } from "~/board-template/schema/TemplateSchema";
 import { AtmosphereSchema } from "~/atmosphere/schema/AtmosphereSchema";
+import { MaterialSchema } from "~/artwork-material/schema/MaterialSchema";
 import { z } from "zod";
 
 import { ItemSchema } from "~/item-definition/schema/ItemSchema";
@@ -39,6 +40,18 @@ export const GameConfigSchema = z
 		cursors: z
 			.partialRecord(CursorSlotEnumSchema, CursorSchema)
 			.describe("Cursor overrides. Unassigned slots use the application's built-in artwork."),
+		materials: z
+			.array(MaterialSchema)
+			.refine(
+				(materials) => new Set(materials.map(({ uid }) => uid)).size === materials.length,
+				"Material UIDs must be unique.",
+			)
+			.describe("Reusable Materials selected by Item artwork compositions.")
+			.meta({
+				"x-serakki-canonical-validation": [
+					"unique-material-uids",
+				],
+			}),
 		atmospheres: z
 			.array(AtmosphereSchema)
 			.refine(

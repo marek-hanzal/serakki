@@ -1,7 +1,17 @@
 import { Effect } from "effect";
-import { Mesh, MeshGeometry, Shader, UniformGroup, type Sprite } from "pixi.js";
+import {
+	Buffer,
+	BufferUsage,
+	Mesh,
+	MeshGeometry,
+	Shader,
+	UniformGroup,
+	type Sprite,
+} from "pixi.js";
 import type { Light } from "~/lighting/type/Light";
 import type { LightRadiance } from "~/lighting/type/LightRadiance";
+import { readDisplayLightFn } from "~/lighting/fn/readDisplayLightFn";
+import { createArtworkMaterialShaderFx } from "~/tile-rendering/fx/createArtworkMaterialShaderFx";
 
 export namespace createArtworkLightingFx {
 	export interface Owner {
@@ -9,6 +19,11 @@ export namespace createArtworkLightingFx {
 			readonly ambient: Light;
 			readonly local: LightRadiance;
 			readonly maxBrightness: number;
+			readonly saturation: number;
+			readonly surface?: Omit<
+				createArtworkMaterialShaderFx.Input,
+				"texture" | "ambient" | "maxBrightness"
+			>;
 		}) => Effect.Effect<void>;
 		readonly closeFx: Effect.Effect<void>;
 	}
@@ -24,20 +39,21 @@ void main() {
 }`;
 const fragment = `
 in vec2 vUV; in vec4 vColor; out vec4 finalColor;
-uniform sampler2D uTexture; uniform vec4 uEnergy;
+uniform sampler2D uTexture; uniform vec4 uEnergy; uniform float uSaturation;
 void main() {
   vec4 picture = texture(uTexture,vUV);
   vec3 albedo = pow(picture.rgb / max(picture.a,0.00001),vec3(2.2));
   vec3 lit = albedo * uEnergy.rgb;
-  float peak = max(lit.r,max(lit.g,lit.b));
-  float knee = uEnergy.w * 0.7; float shoulder = uEnergy.w - knee;
-  float gain = peak <= knee ? 1.0 : (knee + shoulder*(peak-knee)/max(0.00001,shoulder+peak-knee))/peak;
-  finalColor = vec4(pow(lit*gain,vec3(1.0/2.2))*picture.a,picture.a) * vColor;
+  float gray = dot(lit,vec3(0.2126,0.7152,0.0722));
+  vec3 graded = max(vec3(0.0),mix(vec3(gray),lit,uSaturation));
+  float peak = max(graded.r,max(graded.g,graded.b));
+  float gain = peak > uEnergy.w ? uEnergy.w / peak : 1.0;
+  finalColor = vec4(pow(graded*gain,vec3(1.0/2.2))*picture.a,picture.a) * vColor;
 }`;
 const wgsl = `
 struct GlobalUniforms { uProjectionMatrix:mat3x3<f32>, uWorldTransformMatrix:mat3x3<f32>, uWorldColorAlpha:vec4<f32>, uResolution:vec2<f32>, };
 struct LocalUniforms { uTransformMatrix:mat3x3<f32>, uColor:vec4<f32>, uRound:f32, };
-struct MaterialUniforms { uEnergy:vec4<f32>, };
+struct MaterialUniforms { uEnergy:vec4<f32>, uSaturation:f32, };
 @group(0) @binding(0) var<uniform> globalUniforms:GlobalUniforms;
 @group(1) @binding(0) var<uniform> localUniforms:LocalUniforms;
 @group(2) @binding(0) var<uniform> materialUniforms:MaterialUniforms;
@@ -52,11 +68,12 @@ struct VertexOutput { @builtin(position) position:vec4<f32>, @location(0) uv:vec
   let picture = textureSample(uTexture,uSampler,uv);
   let albedo = pow(picture.rgb/max(picture.a,0.00001),vec3<f32>(2.2));
   let lit = albedo*materialUniforms.uEnergy.rgb;
-  let peak = max(lit.r,max(lit.g,lit.b));
-  let knee = materialUniforms.uEnergy.w*0.7; let shoulder = materialUniforms.uEnergy.w-knee;
+  let gray = dot(lit,vec3<f32>(0.2126,0.7152,0.0722));
+  let graded = max(vec3<f32>(0.0),mix(vec3<f32>(gray),lit,materialUniforms.uSaturation));
+  let peak = max(graded.r,max(graded.g,graded.b));
   var gain = 1.0;
-  if (peak > knee) { gain = (knee+shoulder*(peak-knee)/max(0.00001,shoulder+peak-knee))/peak; }
-  return vec4<f32>(pow(lit*gain,vec3<f32>(1.0/2.2))*picture.a,picture.a)*color;
+  if (peak > materialUniforms.uEnergy.w) { gain = materialUniforms.uEnergy.w/peak; }
+  return vec4<f32>(pow(graded*gain,vec3<f32>(1.0/2.2))*picture.a,picture.a)*color;
 }`;
 
 /** One native material draw replaces the Sprite; it borrows that exact artwork and adds no filter or render texture. */
@@ -79,6 +96,10 @@ export const createArtworkLightingFx = Effect.fn("createArtworkLightingFx")(func
 		uEnergy: {
 			value: new Float32Array(4),
 			type: "vec4<f32>",
+		},
+		uSaturation: {
+			value: 1,
+			type: "f32",
 		},
 	});
 	const shader = Shader.from({
@@ -112,12 +133,18 @@ export const createArtworkLightingFx = Effect.fn("createArtworkLightingFx")(func
 	if (parent !== null) parent.addChildAt(mesh, parent.getChildIndex(sprite) + 1);
 	mesh.visible = false;
 	let closed = false;
+	let normalShader: createArtworkMaterialShaderFx.Owner | undefined;
+	let normalUvTexture: typeof sprite.texture | undefined;
+	let previousTexture: typeof sprite.texture | undefined;
+	let previousAnchorX = Number.NaN,
+		previousAnchorY = Number.NaN;
 	const closeExitFx = yield* Effect.cached(
 		Effect.sync(() => {
 			closed = true;
 			if (!sprite.destroyed) sprite.renderable = true;
 			mesh.destroy();
 		}).pipe(
+			Effect.ensuring(Effect.suspend(() => normalShader?.closeFx ?? Effect.void)),
 			Effect.ensuring(Effect.sync(() => shader.destroy())),
 			Effect.ensuring(Effect.sync(() => uniforms.buffer?.destroy())),
 			Effect.ensuring(Effect.sync(() => geometry.destroy(true))),
@@ -129,45 +156,106 @@ export const createArtworkLightingFx = Effect.fn("createArtworkLightingFx")(func
 		Effect.uninterruptible,
 	);
 	return {
-		updateFx: Effect.fnUntraced(function* ({ ambient, local, maxBrightness }) {
+		updateFx: Effect.fnUntraced(function* ({
+			ambient,
+			local,
+			maxBrightness,
+			saturation,
+			surface,
+		}) {
 			if (closed || mesh.destroyed || sprite.destroyed) return;
 			sprite.renderable = false;
 			const texture = sprite.texture;
 			shader.resources.uTexture = texture.source;
 			shader.resources.uSampler = texture.source.style;
 			const { orig, trim, uvs } = texture;
-			const x = (trim?.x ?? 0) - sprite.anchor.x * orig.width;
-			const y = (trim?.y ?? 0) - sprite.anchor.y * orig.height;
-			const width = trim?.width ?? orig.width,
-				height = trim?.height ?? orig.height;
-			geometry.positions = new Float32Array([
-				x,
-				y,
-				x + width,
-				y,
-				x + width,
-				y + height,
-				x,
-				y + height,
-			]);
-			geometry.uvs = new Float32Array([
-				uvs.x0,
-				uvs.y0,
-				uvs.x1,
-				uvs.y1,
-				uvs.x2,
-				uvs.y2,
-				uvs.x3,
-				uvs.y3,
-			]);
+			if (
+				texture !== previousTexture ||
+				sprite.anchor.x !== previousAnchorX ||
+				sprite.anchor.y !== previousAnchorY
+			) {
+				previousTexture = texture;
+				previousAnchorX = sprite.anchor.x;
+				previousAnchorY = sprite.anchor.y;
+				const x = (trim?.x ?? 0) - sprite.anchor.x * orig.width;
+				const y = (trim?.y ?? 0) - sprite.anchor.y * orig.height;
+				const width = trim?.width ?? orig.width,
+					height = trim?.height ?? orig.height;
+				geometry.positions = new Float32Array([
+					x,
+					y,
+					x + width,
+					y,
+					x + width,
+					y + height,
+					x,
+					y + height,
+				]);
+				geometry.uvs = new Float32Array([
+					uvs.x0,
+					uvs.y0,
+					uvs.x1,
+					uvs.y1,
+					uvs.x2,
+					uvs.y2,
+					uvs.x3,
+					uvs.y3,
+				]);
+			}
 			sprite.updateLocalTransform();
 			mesh.setFromMatrix(sprite.localTransform);
 			mesh.visible = sprite.visible;
 			mesh.alpha = sprite.alpha;
+			if (surface !== undefined) {
+				if (normalShader === undefined) {
+					normalShader = yield* createArtworkMaterialShaderFx();
+					geometry.addAttribute("aMaterialUV", {
+						buffer: new Buffer({
+							data: new Float32Array(8),
+							usage: BufferUsage.VERTEX | BufferUsage.COPY_DST,
+						}),
+						format: "float32x2",
+						stride: 8,
+						offset: 0,
+					});
+				}
+				if (normalUvTexture !== texture) {
+					normalUvTexture = texture;
+					const left = (trim?.x ?? 0) / orig.width,
+						top = (trim?.y ?? 0) / orig.height;
+					const right = left + (trim?.width ?? orig.width) / orig.width;
+					const bottom = top + (trim?.height ?? orig.height) / orig.height;
+					geometry.getBuffer("aMaterialUV").data = new Float32Array([
+						left,
+						top,
+						right,
+						top,
+						right,
+						bottom,
+						left,
+						bottom,
+					]);
+				}
+				mesh.shader = normalShader.shader;
+				yield* normalShader.updateFx({
+					...surface,
+					texture,
+					ambient,
+					maxBrightness,
+				});
+				return;
+			}
+			const light = readDisplayLightFn({
+				ambient,
+				unshadowed: local,
+				maxBrightness,
+			});
+			mesh.shader = shader;
+			uniforms.uniforms.uSaturation = saturation;
 			uniforms.uniforms.uEnergy.set([
-				(((ambient.color >> 16) & 255) / 255) * ambient.intensity + local.red,
-				(((ambient.color >> 8) & 255) / 255) * ambient.intensity + local.green,
-				((ambient.color & 255) / 255) * ambient.intensity + local.blue,
+				light.red,
+				light.green,
+				light.blue,
 				maxBrightness ** 2.2,
 			]);
 		}),

@@ -1,3 +1,5 @@
+import { PointLightPresets } from "~/lighting/constant/PointLightPresets";
+import { StudioSelect } from "~/studio-control/ui/StudioSelect";
 import { useFormSession } from "~/item-authoring/ui/useFormSession";
 import { StudioBooleanToggleGroup } from "~/studio-control/ui/StudioBooleanToggleGroup";
 import { StudioFormCard } from "~/studio-control/ui/StudioFormCard";
@@ -111,6 +113,36 @@ export const LightingSection = () => {
 						</StudioFormCard>
 						<StudioFormCard>
 							<StudioFormSectionDivider title="Light source" />
+							<StudioValueField
+								label="Starting preset"
+								description="Applies editable power, range and colors. The same presets are used in the lighting laboratory."
+							>
+								<StudioSelect
+									label="Light preset"
+									size="control"
+									value="custom"
+									options={[
+										{
+											label: "Custom settings",
+											value: "custom",
+										},
+										...PointLightPresets.map((preset) => ({
+											label: preset.title,
+											value: preset.title,
+										})),
+									]}
+									onChangeFn={(title) => {
+										const preset = PointLightPresets.find(
+											(p) => p.title === title,
+										);
+										if (preset !== undefined)
+											form.setFieldValue("lighting", {
+												...lighting,
+												source: structuredClone(preset.source),
+											});
+									}}
+								/>
+							</StudioValueField>
 							<StudioBooleanToggleGroup
 								options={[
 									{
@@ -126,6 +158,7 @@ export const LightingSection = () => {
 													? {
 															color: "#FFF0C8",
 															intensity: 0.7,
+															saturation: 1,
 															radius: 5,
 															selfTint: {
 																color: "#FFF0C8",
@@ -167,10 +200,28 @@ export const LightingSection = () => {
 										{(field) => (
 											<StudioNumberControl
 												name={field.name}
-												label="Intensity"
-												description="Strength at the center of the light, from 0 to 1. Nearby lights add together; keep this value the same when moving between environments."
+												label="Power"
+												description="Intrinsic light power from 0 to 64, before distance falloff. A candle starts at 0.18, a campfire at 2.4, a torch at 4, a large fire at 5. Nearby lights add together; the Atmosphere limits display brightness."
 												min={0}
-												max={1}
+												max={64}
+												step={0.05}
+												value={field.state.value ?? Number.NaN}
+												error={readStudioFieldErrorFn(
+													field.state.meta.errors,
+												)}
+												onBlurFn={field.handleBlur}
+												onChangeFn={field.handleChange}
+											/>
+										)}
+									</form.AppField>
+									<form.AppField name="lighting.source.saturation">
+										{(field) => (
+											<StudioNumberControl
+												name={field.name}
+												label="Light saturation"
+												description="Surface saturation where this source dominates: 0 removes color, 1 restores original color, 2 makes it vivid. Blends with ambient and other lights by their energy, fading with distance."
+												min={0}
+												max={2}
 												step={0.05}
 												value={field.state.value ?? Number.NaN}
 												error={readStudioFieldErrorFn(
@@ -186,7 +237,7 @@ export const LightingSection = () => {
 											<StudioNumberControl
 												name={field.name}
 												label="Radius (cells)"
-												description="Distance from the center where the light fades to zero. A radius of 5 reaches five cells in a circle, with a soft falloff toward its edge."
+												description="Distance from the center where the light fades to zero. A radius of 5 reaches five cells in a circle, with softened inverse-square attenuation and a smooth edge."
 												min={0.1}
 												max={128}
 												step={0.5}
@@ -252,8 +303,8 @@ export const LightingSection = () => {
 														/>
 													</StudioValueField>
 													<StudioNumberControl
-														label="Color boost"
-														description="0 adds no light to this artwork; 1 follows the source strength. Raise above 1 for brighter, richer colors without filling more shadows. The Atmosphere brightness limit still protects highlights."
+														label="Artwork response"
+														description="0 adds no light to this artwork; 1 follows source power. This multiplier affects pictures only. Use Power to brighten the surroundings and Atmosphere saturation to adjust color richness. The brightness limit preserves the picture's shading."
 														min={0}
 														max={4}
 														step={0.05}

@@ -1,3 +1,4 @@
+import { createTestMaterial } from "~test/artwork-material/support/createTestMaterial";
 import type { z } from "zod";
 
 import { ItemSchema } from "~/item-definition/schema/ItemSchema";
@@ -145,6 +146,14 @@ const blueprintOutput = (
 	]);
 
 export const blueprintConfig = GameConfigSchema.parse({
+	materials: [
+		"blueprint:outcome",
+		"blueprint:reserve",
+		"item:target-unlimited",
+		"item:byproduct",
+		"item:tool",
+		"item:blocker",
+	].map((uid) => createTestMaterial(`artwork:${uid}`, `artwork:${uid}`)),
 	atmospheres: [
 		{
 			lighting: {

@@ -105,6 +105,7 @@ const entryFn = (tutorialSeen: boolean, introduction = "An authored letter."): G
 		resources: {
 			hero: "hero",
 		},
+		materials: [],
 		atmospheres: [
 			{
 				lighting: {

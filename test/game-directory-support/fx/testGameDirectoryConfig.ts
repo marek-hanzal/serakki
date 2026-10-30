@@ -1,6 +1,10 @@
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
+import { createTestMaterial } from "~test/artwork-material/support/createTestMaterial";
 
 export const testGameDirectoryConfig = GameConfigSchema.parse({
+	materials: [
+		createTestMaterial("asset-water", "asset-water"),
+	],
 	atmospheres: [
 		{
 			lighting: {

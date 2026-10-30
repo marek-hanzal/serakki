@@ -1,3 +1,4 @@
+import { createTestMaterial } from "~test/artwork-material/support/createTestMaterial";
 import { Effect, Result } from "effect";
 import { describe, expect, it } from "vitest";
 
@@ -39,6 +40,11 @@ const workerRunRequestId = "job:worker:run";
 const upgradeRequestId = "job:upgrade";
 
 const config = GameConfigSchema.parse({
+	materials: [
+		workerItemId,
+		upgradeItemId,
+		fuelItemId,
+	].map((uid) => createTestMaterial(`artwork:${uid}`, `artwork:${uid}`)),
 	atmospheres: [
 		{
 			lighting: {

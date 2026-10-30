@@ -35,18 +35,18 @@ const positionKeyFn = ({ x, y }: BoardGridPosition) => `${x}:${y}`;
 
 const BoardGridCellContent = ({
 	empty,
-	resourceUids,
+	materialUids,
 }: {
 	readonly empty?: ReactNode;
-	readonly resourceUids: ItemSchema.Type["artwork"]["default"] | undefined;
+	readonly materialUids: ItemSchema.Type["artwork"]["default"] | undefined;
 }) => (
 	<>
-		{resourceUids === undefined ? (
+		{materialUids === undefined ? (
 			empty
 		) : (
 			<StudioItemThumbnail
 				className="absolute inset-[11%] size-[78%] border-0 bg-transparent"
-				resourceUids={resourceUids}
+				materialUids={materialUids}
 				size="sm"
 			/>
 		)}
@@ -99,7 +99,7 @@ const BoardGridSlot = ({
 	>
 		<BoardGridCellContent
 			empty={<Plus className="size-[15%] opacity-35" />}
-			resourceUids={item?.artwork.default}
+			materialUids={item?.artwork.default}
 		/>
 	</button>
 );
@@ -170,7 +170,7 @@ const BoardGridSurface = ({
 						const className =
 							"relative grid aspect-square w-full min-w-0 min-h-0 [container-type:inline-size] place-items-center rounded-none border-0 bg-[var(--ak-tile-grid-slot-surface-a)]/92 p-0 text-subtle outline-1 -outline-offset-[0.5px] outline-line/55 data-[ui-alternate=true]:bg-[var(--ak-tile-grid-slot-surface-b)]/92 shadow-none";
 						const content = (
-							<BoardGridCellContent resourceUids={item?.artwork.default} />
+							<BoardGridCellContent materialUids={item?.artwork.default} />
 						);
 						return cell !== undefined &&
 							item !== undefined &&
@@ -242,12 +242,12 @@ const BoardGridDragPreview = ({
 	clientX,
 	clientY,
 	cellSize,
-	resourceUids,
+	materialUids,
 }: {
 	readonly clientX: number;
 	readonly clientY: number;
 	readonly cellSize: number;
-	readonly resourceUids: ItemSchema.Type["artwork"]["default"];
+	readonly materialUids: ItemSchema.Type["artwork"]["default"];
 }) => (
 	<div
 		className="pointer-events-none fixed top-0 left-0 z-[90] grid [container-type:inline-size] place-items-center rounded-lg border border-accent bg-surface-raised/95 text-foreground shadow-2xl"
@@ -258,7 +258,7 @@ const BoardGridDragPreview = ({
 			height: cellSize,
 		}}
 	>
-		<BoardGridCellContent resourceUids={resourceUids} />
+		<BoardGridCellContent materialUids={materialUids} />
 	</div>
 );
 
@@ -350,7 +350,7 @@ const BoardGridEdit = ({
 							clientX={dragVisual.clientX}
 							clientY={dragVisual.clientY}
 							cellSize={dragVisual.cellSize}
-							resourceUids={dragArtwork}
+							materialUids={dragArtwork}
 						/>,
 						document.body,
 					)}

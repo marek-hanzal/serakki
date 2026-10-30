@@ -1,3 +1,4 @@
+import { AtmosphereStateBySpaceSchema } from "~/atmosphere/schema/AtmosphereStateBySpaceSchema";
 import { TemplateUidBySpaceSchema } from "~/game-runtime/schema/TemplateUidBySpaceSchema";
 import { z } from "zod";
 import { GameTimeSchema } from "~/game-time/schema/GameTimeSchema";
@@ -14,6 +15,7 @@ import { RuntimeItemSchema } from "./RuntimeItemSchema";
 export const RuntimeSchema = z
 	.object({
 		time: GameTimeSchema,
+		atmosphereBySpace: AtmosphereStateBySpaceSchema.optional(),
 		entrySeen: z
 			.boolean()
 			.optional()

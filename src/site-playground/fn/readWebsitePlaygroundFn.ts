@@ -8,14 +8,43 @@ import { websiteDiscoverySlots } from "~/site-playground/constant/websiteDiscove
 import { readWebsiteLineBindingFn } from "~/site-playground/fn/readWebsiteLineBindingFn";
 import { readWebsiteTemplateFn } from "~/site-playground/fn/readWebsiteTemplateFn";
 import { websiteBoardSlots } from "~/site-playground/constant/websiteBoardSlots";
+import { readArtworkMaterialFn } from "~/artwork-material/fn/readArtworkMaterialFn";
+import type { MaterialSchema } from "~/artwork-material/schema/MaterialSchema";
 
-const readItemPreviewFn = (item: ItemSchema.Type) => ({
-	description: item.description,
-	artwork: {
-		default: item.artwork.default,
-		scale: item.artwork.scale,
-	},
-});
+const readItemPreviewFn = (
+	item: ItemSchema.Type,
+	materials: readonly MaterialSchema.Type[],
+): NonNullable<WebsitePlaygroundSchema.Type["production"]>["item"] | undefined => {
+	const [baseUid, overlayUid] = item.artwork.default;
+	const base = readArtworkMaterialFn({
+		materials,
+		uid: baseUid,
+	});
+	if (base === undefined) return undefined;
+	const overlay =
+		overlayUid === undefined
+			? undefined
+			: readArtworkMaterialFn({
+					materials,
+					uid: overlayUid,
+				});
+	if (overlayUid !== undefined && overlay === undefined) return undefined;
+	return {
+		description: item.description,
+		artwork: {
+			default:
+				overlay === undefined
+					? [
+							base.artworkUid,
+						]
+					: [
+							base.artworkUid,
+							overlay.artworkUid,
+						],
+			scale: item.artwork.scale,
+		},
+	};
+};
 
 /** Prerendered copy and exact runtime bindings come from the same admitted publication. */
 export const readWebsitePlaygroundFn = ({
@@ -31,6 +60,8 @@ export const readWebsitePlaygroundFn = ({
 }): WebsitePlaygroundSchema.Type => {
 	const binding = readWebsiteLineBindingFn(pack.config);
 	const owner = binding === undefined ? undefined : pack.config.items[binding.itemUid];
+	const productionPreview =
+		owner === undefined ? undefined : readItemPreviewFn(owner, pack.config.materials);
 	const boards: WebsitePlaygroundSchema.Type["boards"] = {};
 	for (const slot of websiteBoardSlots) {
 		const template = readWebsiteTemplateFn(pack.config, slot);
@@ -39,7 +70,9 @@ export const readWebsitePlaygroundFn = ({
 	const discoveries: WebsitePlaygroundSchema.Type["discoveries"] = {};
 	for (const slot of websiteDiscoverySlots) {
 		const item = readWebsiteDiscoveryFn(pack.config, slot);
-		if (item !== undefined) discoveries[slot] = readItemPreviewFn(item);
+		if (item === undefined) continue;
+		const preview = readItemPreviewFn(item, pack.config.materials);
+		if (preview !== undefined) discoveries[slot] = preview;
 	}
 	return {
 		projectId: pack.projectId,
@@ -58,11 +91,11 @@ export const readWebsitePlaygroundFn = ({
 		boards,
 		discoveries,
 		production:
-			binding === undefined || owner === undefined
+			binding === undefined || productionPreview === undefined
 				? undefined
 				: {
 						...binding,
-						item: readItemPreviewFn(owner),
+						item: productionPreview,
 					},
 	};
 };

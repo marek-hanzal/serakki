@@ -49,6 +49,11 @@ export const fromRuntimeFn = ({ runtime }: Props) => {
 	return {
 		entrySeen: runtime.entrySeen ?? false,
 		time: runtime.time,
+		...(runtime.atmosphereBySpace === undefined
+			? {}
+			: {
+					atmosphereBySpace: runtime.atmosphereBySpace,
+				}),
 		simpleMode: runtime.simpleMode ?? false,
 		cheats: {
 			...runtime.cheats,

@@ -268,7 +268,7 @@ const item: ItemSchema.Type = {
 	artwork: {
 		scale: 0.8,
 		default: [
-			"artwork:water",
+			"material:water",
 		],
 	},
 };
@@ -277,6 +277,22 @@ beforeEach(() => {
 	vi.clearAllMocks();
 	state.canonical = {
 		config: prepareGameConfigFn({
+			materials: [
+				{
+					uid: "material:water",
+					title: "Water",
+					artworkUid: "artwork:water",
+					roughness: {
+						factor: 0.65,
+					},
+					metallic: {
+						factor: 0,
+					},
+					specular: {
+						factor: 1,
+					},
+				},
+			],
 			atmospheres: [
 				{
 					lighting: {

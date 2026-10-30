@@ -1,3 +1,4 @@
+import { createTestMaterial } from "~test/artwork-material/support/createTestMaterial";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 
 const simpleItem = ({ id }: { id: string }) => {
@@ -19,6 +20,11 @@ const simpleItem = ({ id }: { id: string }) => {
 };
 
 export const startTestConfig = GameConfigSchema.parse({
+	materials: [
+		"tree",
+		"log",
+		"lens",
+	].map((uid) => createTestMaterial(`artwork:${uid}`, `artwork:${uid}`)),
 	atmospheres: [
 		{
 			lighting: {

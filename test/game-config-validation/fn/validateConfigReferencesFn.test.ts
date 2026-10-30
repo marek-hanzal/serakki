@@ -47,6 +47,34 @@ const unitsInput = (itemUid: string) => ({
 });
 
 describe("completed config reference validation", () => {
+	it("reports an Item Material reference at its authored composition slot without treating it as Artwork", async () => {
+		const result = await Effect.runPromise(
+			compileGameSourcesFx([
+				createRootSource({
+					items: {
+						water: createSimpleItem("water"),
+					},
+					materials: [],
+				}),
+			]),
+		);
+		expect(result.diagnostics).toContainEqual(
+			expect.objectContaining({
+				code: DiagnosticCodeEnumSchema.enum.ConfigMissingReference,
+				reference: DiagnosticRecordEntityEnumSchema.enum.Material,
+				referenceId: "artwork:water",
+				source: "/game/game.json",
+				path: [
+					"items",
+					"water",
+					"artwork",
+					"default",
+					0,
+				],
+			}),
+		);
+	});
+
 	it("reports canonical record key and embedded UID mismatches", async () => {
 		const result = await compileItems({
 			"item:key": createSimpleItem("item:embedded"),

@@ -1,3 +1,4 @@
+import { MaterialSelector } from "~/material-authoring/ui/MaterialSelector";
 import { Markdown } from "~/ui/ui/Markdown";
 import { ArtworkTilePreview } from "~/item-authoring/ui/ArtworkTilePreview";
 import { Plus, Trash2 } from "lucide-react";
@@ -29,14 +30,16 @@ const ArtworkFields = StudioForm.withFieldGroup({
 	render: ({ group }) => {
 		return (
 			<>
-				<StudioFormSectionDivider title="Artwork" />
+				<StudioFormSectionDivider title="Materials" />
 				<div className="grid grid-cols-[minmax(0,1fr)_12rem] items-start gap-4">
 					<group.AppField name="default[0]">
 						{(field) => (
-							<field.ResourceField
-								emptyLabel="No artwork matches this search."
-								label="Base artwork"
-								resourceType="artwork"
+							<MaterialSelector
+								label="Base material"
+								value={field.state.value}
+								error={readStudioFieldErrorFn(field.state.meta.errors)}
+								onBlurFn={field.handleBlur}
+								onChangeFn={field.handleChange}
 							/>
 						)}
 					</group.AppField>
@@ -66,16 +69,18 @@ const ArtworkFields = StudioForm.withFieldGroup({
 				<div className="grid grid-cols-[minmax(0,1fr)_auto] items-end gap-2">
 					<group.AppField name="default[1]">
 						{(field) => (
-							<field.ResourceField
-								emptyLabel="No artwork matches this search."
-								label="Overlay artwork"
+							<MaterialSelector
+								label="Overlay material"
 								optional
-								resourceType="artwork"
+								value={field.state.value}
+								error={readStudioFieldErrorFn(field.state.meta.errors)}
+								onBlurFn={field.handleBlur}
+								onChangeFn={field.handleChange}
 							/>
 						)}
 					</group.AppField>
 					<StudioIconButton
-						data-action="clear composite artwork"
+						data-action="clear overlay material"
 						onClick={() => group.setFieldValue("default[1]", "")}
 					>
 						<Trash2 className="size-4" />
@@ -323,7 +328,7 @@ export const ArtworkSection = () => {
 								</figcaption>
 								<ArtworkTilePreview
 									className="aspect-square size-[min(72cqh,44cqw)] rounded-2xl border-2 border-accent group-data-[ui-effect=false]/previews:size-[min(72cqh,90cqw)]"
-									resourceUids={
+									materialUids={
 										artwork.default[1]
 											? [
 													artwork.default[0],
@@ -344,7 +349,7 @@ export const ArtworkSection = () => {
 									</figcaption>
 									<ArtworkTilePreview
 										className="aspect-square size-[min(72cqh,44cqw)] rounded-2xl"
-										resourceUids={[]}
+										materialUids={[]}
 										scale={1}
 										effect={artwork.effect}
 									/>

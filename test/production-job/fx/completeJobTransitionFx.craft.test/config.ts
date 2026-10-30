@@ -1,3 +1,4 @@
+import { createTestMaterial } from "~test/artwork-material/support/createTestMaterial";
 import type { z } from "zod";
 
 import { ItemSchema } from "~/item-definition/schema/ItemSchema";
@@ -145,6 +146,19 @@ const simpleItem = (id: string) =>
 
 /** One canonical parse owns every compact authored fixture builder above. */
 export const craftCompletionConfig = GameConfigSchema.parse({
+	materials: [
+		"craft:ordered-outcome",
+		"craft:random",
+		"craft:reserve",
+		"craft:sink",
+		"item:blocker",
+		"item:bonus",
+		"item:product",
+		"item:random-a",
+		"item:random-b",
+		"item:result",
+		"item:tool",
+	].map((uid) => createTestMaterial(`artwork:${uid}`, `artwork:${uid}`)),
 	atmospheres: [
 		{
 			lighting: {

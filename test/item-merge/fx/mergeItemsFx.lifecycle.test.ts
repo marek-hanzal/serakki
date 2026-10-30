@@ -1,3 +1,4 @@
+import { createTestMaterial } from "~test/artwork-material/support/createTestMaterial";
 import { Effect, Option, Result } from "effect";
 import { match } from "ts-pattern";
 import { describe, expect, it } from "vitest";
@@ -175,6 +176,14 @@ const createLifecycleConfig = ({
 		}));
 
 	return GameConfigSchema.parse({
+		materials: [
+			"source",
+			"target",
+			"child",
+			"result",
+			"material",
+			"owner",
+		].map((uid) => createTestMaterial(`artwork:${uid}`, `artwork:${uid}`)),
 		atmospheres: [
 			{
 				lighting: {

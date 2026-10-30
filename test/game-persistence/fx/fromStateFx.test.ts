@@ -1,3 +1,4 @@
+import { createTestMaterial } from "~test/artwork-material/support/createTestMaterial";
 import { GameConfigFx } from "~/game-config/context/GameConfigFx";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { readBoardSizeFn } from "~/game-runtime/fn/readBoardSizeFn";
@@ -15,6 +16,9 @@ import { advanceRuntimeStepFx } from "~/game-tick/fx/advanceRuntimeStepFx";
 import { readGameTimeFn } from "~/game-time/fn/readGameTimeFn";
 
 const config = GameConfigSchema.parse({
+	materials: [
+		"artwork:tree",
+	].map((uid) => createTestMaterial(uid, uid)),
 	atmospheres: [
 		{
 			lighting: {

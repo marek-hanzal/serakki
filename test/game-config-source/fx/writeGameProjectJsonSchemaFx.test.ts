@@ -39,6 +39,7 @@ describe("writeGameProjectJsonSchemaFx", () => {
 					minor: 0,
 				},
 				config: {
+					materials: [],
 					atmospheres: [
 						{
 							lighting: {

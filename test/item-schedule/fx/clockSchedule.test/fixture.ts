@@ -1,3 +1,4 @@
+import { createTestMaterial } from "~test/artwork-material/support/createTestMaterial";
 import { Effect } from "effect";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import type { LifetimeSchema } from "~/item-schedule/schema/LifetimeSchema";
@@ -19,6 +20,12 @@ export const createClockConfig = (
 	} = {},
 ) =>
 	GameConfigSchema.parse({
+		materials: [
+			"clock",
+			"permit",
+			"result",
+			"expired",
+		].map((uid) => createTestMaterial(`artwork:${uid}`, `artwork:${uid}`)),
 		atmospheres: [
 			{
 				lighting: {

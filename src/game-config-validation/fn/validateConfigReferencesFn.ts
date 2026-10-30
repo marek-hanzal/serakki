@@ -319,6 +319,7 @@ export const validateConfigReferencesFn = ({
 	provenance,
 }: validateConfigReferencesFn.Props) => {
 	const diagnostics: GameDiagnosticsSchema.Type = [];
+	const materialUids = new Set(config.materials.map(({ uid }) => uid));
 	if (!config.start.spaces.some((entry) => entry.space === config.start.currentSpace)) {
 		diagnostics.push({
 			code: DiagnosticCodeEnumSchema.enum.StartInvalid,
@@ -388,6 +389,24 @@ export const validateConfigReferencesFn = ({
 
 	for (const [itemUid, item] of config.itemById) {
 		const source = provenance.itemSourceById.get(itemUid);
+		item.artwork.default.forEach((materialUid, index) => {
+			if (materialUids.has(materialUid)) return;
+			diagnostics.push({
+				code: DiagnosticCodeEnumSchema.enum.ConfigMissingReference,
+				severity: DiagnosticSeverityEnumSchema.enum.Error,
+				path: [
+					"items",
+					itemUid,
+					"artwork",
+					"default",
+					index,
+				],
+				source,
+				message: `Item ${item.title} references missing Material ${materialUid}.`,
+				reference: DiagnosticRecordEntityEnumSchema.enum.Material,
+				referenceId: materialUid,
+			});
+		});
 		if (item.lifetime !== undefined) {
 			diagnostics.push(
 				...validateActionReferencesFn({

@@ -1,0 +1,85 @@
+import { Effect } from "effect";
+import { BufferImageSource, Texture } from "pixi.js";
+import type { PointLight } from "~/lighting/type/PointLight";
+import { readLightRadianceFn } from "~/lighting/fn/readLightRadianceFn";
+
+export namespace createArtworkLightSourcesFx {
+	export interface Owner {
+		readonly updateFx: (sources: readonly PointLight[]) => Effect.Effect<Frame>;
+		readonly closeFx: Effect.Effect<void>;
+	}
+	export interface Frame {
+		readonly texture: Texture;
+		readonly count: number;
+		readonly owners: ReadonlyMap<string, number>;
+	}
+}
+
+/** One shared table for all surface materials. Integer texels carry exact float bits without optional float32 filtering support. */
+export const createArtworkLightSourcesFx = Effect.fn("createArtworkLightSourcesFx")(function* () {
+	const source = new BufferImageSource({
+		resource: new Uint32Array(192 * 4),
+		width: 192,
+		height: 1,
+		format: "rgba32uint",
+		scaleMode: "nearest",
+		alphaMode: "no-premultiply-alpha",
+	});
+	const texture = new Texture({
+		source,
+	});
+	let previous = new Float32Array(0);
+	return {
+		updateFx: Effect.fnUntraced(function* (
+			sources: readonly PointLight[],
+		): Effect.fn.Return<createArtworkLightSourcesFx.Frame> {
+			const owners = new Map<string, number>();
+			const height = Math.max(1, Math.ceil(sources.length / 64));
+			const data = new Float32Array(192 * height * 4);
+			for (const [index, light] of sources.entries()) {
+				let owner = owners.get(light.ownerId);
+				if (owner === undefined) {
+					owner = owners.size;
+					owners.set(light.ownerId, owner);
+				}
+				const physical = readLightRadianceFn(light);
+				const artwork = readLightRadianceFn({
+					color: light.itemTint?.color ?? 0,
+					intensity: (light.itemTint?.intensity ?? 0) * light.intensity,
+				});
+				data.set(
+					[
+						light.x,
+						light.y,
+						light.radius,
+						owner,
+						physical.red,
+						physical.green,
+						physical.blue,
+						light.saturation,
+						artwork.red,
+						artwork.green,
+						artwork.blue,
+						0,
+					],
+					index * 12,
+				);
+			}
+			if (
+				data.length !== previous.length ||
+				data.some((value, index) => value !== previous[index])
+			) {
+				previous = data;
+				source.resource = new Uint32Array(data.buffer);
+				source.resize(192, height);
+				source.update();
+			}
+			return {
+				texture,
+				count: sources.length,
+				owners,
+			};
+		}),
+		closeFx: Effect.sync(() => texture.destroy(true)),
+	} satisfies createArtworkLightSourcesFx.Owner;
+});

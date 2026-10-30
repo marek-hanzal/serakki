@@ -94,9 +94,15 @@ export const createMainDragPreviewFx = Effect.fn("createMainDragPreviewFx")(func
 		drag: createMainDragPreviewFx.State,
 	) {
 		const factor = match(drag.previewKind)
-			.with(DropItemResultKind.Reject, DropItemResultKind.Swap, () => 0.8)
+			.with(DropItemResultKind.Swap, () => 0.8)
 			.with(DropItemResultKind.Merge, () => 1.08)
-			.with(null, DropItemResultKind.Ignored, DropItemResultKind.Move, () => 1)
+			.with(
+				null,
+				DropItemResultKind.Ignored,
+				DropItemResultKind.Move,
+				DropItemResultKind.Reject,
+				() => 1,
+			)
 			.exhaustive();
 		const actor =
 			factor !== 1 && drag.targetItem !== null

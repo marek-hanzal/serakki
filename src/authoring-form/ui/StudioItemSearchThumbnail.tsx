@@ -8,14 +8,14 @@ import { StudioItemThumbnail } from "~/authoring-form/ui/StudioItemThumbnail";
 /** Renders the compact item preview placed beside Studio search controls. */
 const StudioItemSelectedThumbnail = ({
 	className,
-	resourceUids,
+	materialUids,
 }: {
 	readonly className?: string;
-	readonly resourceUids: useStudioItemThumbnailController.Props["resourceUids"];
+	readonly materialUids: useStudioItemThumbnailController.Props["materialUids"];
 }) => (
 	<StudioItemThumbnail
 		className={twMerge("rounded-lg", className)}
-		resourceUids={resourceUids}
+		materialUids={materialUids}
 		size="input"
 	/>
 );
@@ -41,7 +41,7 @@ export const StudioItemSearchThumbnail = ({
 			() => (
 				<StudioItemSelectedThumbnail
 					className={className}
-					resourceUids={
+					materialUids={
 						item?.artwork.default ?? [
 							"",
 						]
@@ -56,7 +56,7 @@ export const StudioItemSearchThumbnail = ({
 			() => (
 				<StudioItemThumbnail
 					className={className}
-					resourceUids={[
+					materialUids={[
 						"",
 					]}
 				/>
@@ -69,7 +69,7 @@ export const StudioItemSearchThumbnail = ({
 			({ item }) => (
 				<StudioItemThumbnail
 					className={className}
-					resourceUids={item.artwork.default}
+					materialUids={item.artwork.default}
 					size="lg"
 				/>
 			),

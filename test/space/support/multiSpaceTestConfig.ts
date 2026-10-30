@@ -1,3 +1,4 @@
+import { createTestMaterial } from "~test/artwork-material/support/createTestMaterial";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 
 const baseItem = ({ id }: { id: string }) => ({
@@ -37,6 +38,18 @@ const guaranteedOutput = (itemId: string) => [
 ];
 
 export const multiSpaceTestConfig = GameConfigSchema.parse({
+	materials: [
+		"origin",
+		"log",
+		"blocker",
+		"mergeSource",
+		"mergeTarget",
+		"payer",
+		"workshop",
+		"unitsProducer",
+		"worker",
+		"temporary",
+	].map((uid) => createTestMaterial(`artwork:${uid}`, `artwork:${uid}`)),
 	atmospheres: [
 		{
 			lighting: {

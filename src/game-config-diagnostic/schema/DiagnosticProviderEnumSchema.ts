@@ -8,6 +8,7 @@ export const DiagnosticProviderEnumSchema = z
 		Sfx: "sfx",
 		Resources: "resources",
 		Cursors: "cursors",
+		Materials: "materials",
 		Atmospheres: "atmospheres",
 		Templates: "templates",
 		Start: "start",

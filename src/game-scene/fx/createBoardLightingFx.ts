@@ -1,9 +1,9 @@
 import { Effect, Exit, Scope } from "effect";
-import { Matrix } from "pixi.js";
+import { Matrix, Texture } from "pixi.js";
 import type { IdSchema } from "~/game-value/schema/IdSchema";
 import type { GameTimeSchema } from "~/game-time/schema/GameTimeSchema";
-import type { AtmosphereLightingSchema } from "~/atmosphere/schema/AtmosphereLightingSchema";
-import { readAtmosphereLightingFn } from "~/atmosphere/fn/readAtmosphereLightingFn";
+import type { AtmosphereEnvironment } from "~/atmosphere/type/AtmosphereEnvironment";
+import { sampleAtmosphereEnvironmentFn } from "~/atmosphere/fn/sampleAtmosphereEnvironmentFn";
 import type { BoardLighting } from "~/game-scene/service/BoardLighting";
 import type { MainSurface } from "~/game-scene/service/MainSurface";
 import type { PixiApplicationOwner } from "~/tile-rendering/service/PixiApplicationOwner";
@@ -13,19 +13,27 @@ import { createLightFieldFx } from "~/tile-rendering/fx/createLightFieldFx";
 import type { PointLight } from "~/lighting/type/PointLight";
 import type { ActorVisual } from "~/tile-rendering/type/ActorVisual";
 import { readPointLightingFn } from "~/lighting/fn/readPointLightingFn";
+import { readLightRadianceFn } from "~/lighting/fn/readLightRadianceFn";
 import { updateActorOcclusionFx } from "~/tile-rendering/fx/updateActorOcclusionFx";
+import type { ArtworkSurfaceLighting } from "~/tile-rendering/type/ArtworkSurfaceLighting";
+import type { createArtworkLightSourcesFx } from "~/tile-rendering/fx/createArtworkLightSourcesFx";
 
 /** Owns bounded clock interpolation and the physical faces contributing to this Board's light field. */
 export const createBoardLightingFx = Effect.fn("createBoardLightingFx")(function* ({
 	time,
-	readLightingFn,
+	readEnvironmentFn,
 	application,
 	surface,
+	surfaceLighting,
 }: {
 	readonly time: GameTimeSchema.Type;
-	readonly readLightingFn: () => AtmosphereLightingSchema.Type | undefined;
+	readonly readEnvironmentFn: () => AtmosphereEnvironment;
 	readonly application: PixiApplicationOwner;
 	readonly surface: Pick<MainSurface, "lightingContainer" | "readLayoutFn">;
+	readonly surfaceLighting?: {
+		readonly sources: createArtworkLightSourcesFx.Owner;
+		readonly readSettingsFn: () => ArtworkSurfaceLighting;
+	};
 }) {
 	const driver = yield* AnimationDriver;
 	const store = yield* MainActorStore;
@@ -34,8 +42,19 @@ export const createBoardLightingFx = Effect.fn("createBoardLightingFx")(function
 	const scope = yield* Scope.make();
 	let visible = time;
 	let target = time;
-	let profile = readLightingFn();
-	let current = readAtmosphereLightingFn(profile, time);
+	let profile = readEnvironmentFn();
+	let targetProfile = profile;
+	let current = sampleAtmosphereEnvironmentFn(profile, time);
+	let bodyKey: readonly number[] = [];
+	let sampledAspect = 1;
+	let sampleFn = (x: number, y: number) =>
+		sampleAtmosphereEnvironmentFn(profile, visible, {
+			x,
+			y,
+			aspectRatio: surface.readLayoutFn().width / surface.readLayoutFn().height,
+		});
+	let ground = new Float32Array(0);
+	const fieldSize = 33;
 	let animation: AnimationDriver.Control | undefined;
 	let generation = 0;
 	let closed = false;
@@ -64,13 +83,66 @@ export const createBoardLightingFx = Effect.fn("createBoardLightingFx")(function
 		const camera = new Matrix();
 		const inverseCamera = new Matrix();
 		const physical = new Matrix();
+		const materialPose = new Matrix();
 		const point = {
 			x: 0,
 			y: 0,
 		};
 		const refreshFx = Effect.gen(function* () {
 			if (closed) return;
-			current = readAtmosphereLightingFn(profile, visible);
+			const sampledProfile = profile,
+				sampledTime = visible;
+			const layout = surface.readLayoutFn();
+			sampledAspect = layout.width / layout.height;
+			sampleFn = (x, y) =>
+				sampleAtmosphereEnvironmentFn(sampledProfile, sampledTime, {
+					x,
+					y,
+					aspectRatio: layout.width / layout.height,
+				});
+			current = sampleFn(0.5, 0.5);
+			// Two adjacent LUT planes share one upload: incident RGB/ceiling, then grading/shadow fill.
+			const nextGround = new Float32Array(fieldSize * fieldSize * 8);
+			for (let y = 0; y < fieldSize; y++)
+				for (let x = 0; x < fieldSize; x++) {
+					const sample = sampleFn(x / (fieldSize - 1), y / (fieldSize - 1));
+					const offset = (y * fieldSize * 2 + x) * 4;
+					const sky = readLightRadianceFn(sample.board);
+					nextGround[offset] = sky.red;
+					nextGround[offset + 1] = sky.green;
+					nextGround[offset + 2] = sky.blue;
+					nextGround[offset + 3] = sample.maxBrightness ** 2.2;
+					nextGround[offset + fieldSize * 4] = sample.saturation;
+					nextGround[offset + fieldSize * 4 + 1] = sample.shadowCapacity;
+				}
+			if (
+				ground.length !== nextGround.length ||
+				nextGround.some((value, index) => value !== ground[index])
+			)
+				ground = nextGround;
+			bodyKey = [
+				...current.bodies.flatMap((body) => [
+					body.angle,
+					body.strength,
+				]),
+				...(profile.transition === undefined
+					? []
+					: [
+							profile.transition.progress,
+						]),
+				...([
+					profile.lighting,
+					profile.transition?.from,
+				].some(
+					(lighting) =>
+						lighting?.type === "cycle" &&
+						(lighting.day.body !== undefined || lighting.night.body !== undefined),
+				)
+					? [
+							visible,
+						]
+					: []),
+			];
 			yield* application.frames.invalidateFx;
 		});
 		const readContributorsFx = Effect.fnUntraced(function* () {
@@ -108,7 +180,9 @@ export const createBoardLightingFx = Effect.fn("createBoardLightingFx")(function
 				for (const visual of actor.visuals) {
 					index += 1;
 					if (visual.textureState !== "ready" || !visual.container.visible) continue;
-					const alpha = visual.primary.getGlobalAlpha(false);
+					// Lifecycle and face replacement are physical; assistance/drop dimming is cosmetic.
+					const alpha =
+						actor.container.alpha * visual.container.alpha * visual.primary.alpha;
 					if (alpha <= 0) continue;
 					faces.push({
 						ownerId: actor.instanceId,
@@ -128,6 +202,7 @@ export const createBoardLightingFx = Effect.fn("createBoardLightingFx")(function
 								intensity: source.itemTint.strength,
 							},
 							radius: source.radius,
+							saturation: source.saturation,
 							color: Number.parseInt(source.color.slice(1), 16),
 							intensity: source.intensity * alpha,
 						});
@@ -144,7 +219,7 @@ export const createBoardLightingFx = Effect.fn("createBoardLightingFx")(function
 					] as const) {
 						if (
 							mask === visual.compositeShadow &&
-							visual.item.compositeUrl === undefined
+							visual.item.compositeMaterial === undefined
 						)
 							continue;
 						physical.apply(
@@ -161,7 +236,7 @@ export const createBoardLightingFx = Effect.fn("createBoardLightingFx")(function
 							y,
 							imageX: point.x / layout.cellSize,
 							imageY: point.y / layout.cellSize,
-							alpha: sprite.getGlobalAlpha(false),
+							alpha: actor.container.alpha * visual.container.alpha * sprite.alpha,
 							size: sprite.width * scale,
 							primary: mask.texture,
 							offset: visual.item.lighting?.shadowOffset,
@@ -179,43 +254,137 @@ export const createBoardLightingFx = Effect.fn("createBoardLightingFx")(function
 		const prepareFn = () => {
 			if (closed) return;
 			const { layout, sources, casters, faces } = runSyncFn(readContributorsFx());
+			if (sampledAspect !== layout.width / layout.height) runSyncFn(refreshFx);
+			const surfaceSettings = surfaceLighting?.readSettingsFn();
+			const artworkSources =
+				surfaceSettings?.enabled && surfaceLighting !== undefined
+					? runSyncFn(surfaceLighting.sources.updateFx(sources))
+					: undefined;
 			for (const { visual, x, y, ownerId } of faces) {
-				const { contributions } = readPointLightingFn({
-					x,
-					y,
-					sources,
-					ambient: current.items,
-					maxBrightness: current.maxBrightness,
-				});
+				const illumination = sampleFn(
+					(x * layout.cellSize - layout.x) / layout.width,
+					(y * layout.cellSize - layout.y) / layout.height,
+				);
 				const local = {
 					red: 0,
 					green: 0,
 					blue: 0,
 				};
-				for (const { source, intensity } of contributions) {
-					if (source.ownerId === ownerId) continue;
-					const tint = source.itemTint;
-					if (tint === undefined) continue;
-					local.red += (((tint.color >> 16) & 255) / 255) * tint.intensity * intensity;
-					local.green += (((tint.color >> 8) & 255) / 255) * tint.intensity * intensity;
-					local.blue += ((tint.color & 255) / 255) * tint.intensity * intensity;
+				let saturation = illumination.saturation;
+				// The surface shader owns per-pixel incidence; only the explicit flat baseline
+				// needs a second CPU receiver sample and artwork-tint accumulation.
+				if (artworkSources === undefined) {
+					const lighting = readPointLightingFn({
+						x,
+						y,
+						sources,
+						ambient: illumination.items,
+						maxBrightness: illumination.maxBrightness,
+						saturation,
+					});
+					saturation = lighting.saturation;
+					for (const { source, intensity } of lighting.contributions) {
+						if (source.ownerId === ownerId || source.itemTint === undefined) continue;
+						const light = readLightRadianceFn({
+							color: source.itemTint.color,
+							intensity: source.itemTint.intensity * intensity,
+						});
+						local.red += light.red;
+						local.green += light.green;
+						local.blue += light.blue;
+					}
 				}
 				const self = visual.item.lighting?.source;
+				const emission = {
+					red: 0,
+					green: 0,
+					blue: 0,
+				};
 				if (self !== undefined) {
 					const color = Number.parseInt(self.selfTint.color.slice(1), 16);
-					local.red +=
-						(((color >> 16) & 255) / 255) * self.selfTint.strength * self.intensity;
-					local.green +=
-						(((color >> 8) & 255) / 255) * self.selfTint.strength * self.intensity;
-					local.blue += ((color & 255) / 255) * self.selfTint.strength * self.intensity;
+					const light = readLightRadianceFn({
+						color,
+						intensity: self.selfTint.strength * self.intensity,
+					});
+					local.red += light.red;
+					local.green += light.green;
+					local.blue += light.blue;
+					emission.red = light.red;
+					emission.green = light.green;
+					emission.blue = light.blue;
 				}
 				const input = {
 					local,
-					ambient: current.items,
-					maxBrightness: current.maxBrightness,
+					ambient: illumination.items,
+					saturation,
+					maxBrightness: illumination.maxBrightness,
 				};
-				runSyncFn(visual.primaryLighting.updateFx(input));
-				runSyncFn(visual.compositeLighting.updateFx(input));
+				for (const [sprite, normal, packed, owner, definition] of [
+					[
+						visual.primary,
+						visual.primaryNormal,
+						visual.primarySurface,
+						visual.primaryLighting,
+						visual.item.material.definition,
+					],
+					[
+						visual.composite,
+						visual.compositeNormal,
+						visual.compositeSurface,
+						visual.compositeLighting,
+						visual.item.compositeMaterial?.definition,
+					],
+				] as const) {
+					if (
+						definition === undefined ||
+						artworkSources === undefined ||
+						surfaceSettings === undefined
+					) {
+						runSyncFn(owner.updateFx(input));
+						continue;
+					}
+					sprite.getGlobalTransform(materialPose, false).prepend(inverseCamera);
+					const { width, height } = sprite.texture.orig;
+					const axisX: [
+						number,
+						number,
+					] = [
+						(materialPose.a * width) / layout.cellSize,
+						(materialPose.b * width) / layout.cellSize,
+					];
+					const axisY: [
+						number,
+						number,
+					] = [
+						(materialPose.c * height) / layout.cellSize,
+						(materialPose.d * height) / layout.cellSize,
+					];
+					runSyncFn(
+						owner.updateFx({
+							...input,
+							surface: {
+								normal: normal ?? Texture.EMPTY,
+								surface: packed ?? Texture.WHITE,
+								lights: artworkSources,
+								settings: surfaceSettings,
+								material: definition,
+								emission,
+								ambientSaturation: illumination.saturation,
+								owner: artworkSources.owners.get(ownerId) ?? -1,
+								origin: [
+									materialPose.tx / layout.cellSize -
+										sprite.anchor.x * axisX[0] -
+										sprite.anchor.y * axisY[0],
+									materialPose.ty / layout.cellSize -
+										sprite.anchor.x * axisX[1] -
+										sprite.anchor.y * axisY[1],
+								],
+								axisX,
+								axisY,
+							},
+						}),
+					);
+				}
 			}
 			runSyncFn(
 				field.updateFx({
@@ -232,10 +401,18 @@ export const createBoardLightingFx = Effect.fn("createBoardLightingFx")(function
 					camera,
 					sources,
 					casters,
-					ambient: current.board,
-					maxBrightness: current.maxBrightness,
-					shadowCapacity: current.shadowCapacity,
-					bodies: current.bodies,
+					lighting: {
+						ground,
+						size: fieldSize,
+						sampleFn,
+						bodyKey,
+						policyKey: [
+							profile.lighting,
+							profile.transition?.from,
+							profile.transition?.sweep,
+							profile.transition?.progress,
+						],
+					},
 				}),
 			);
 		};
@@ -249,30 +426,84 @@ export const createBoardLightingFx = Effect.fn("createBoardLightingFx")(function
 			readFn: () => current,
 			refreshFx,
 			setTimeFx: Effect.fnUntraced(function* (next: GameTimeSchema.Type) {
-				const settings = readLightingFn();
-				if (closed || (next === target && settings === profile)) return;
-				const replaced = settings !== profile;
-				profile = settings;
+				const settings = readEnvironmentFn();
+				const unchanged =
+					settings.lighting === targetProfile.lighting &&
+					settings.transition?.from === targetProfile.transition?.from &&
+					settings.transition?.progress === targetProfile.transition?.progress &&
+					settings.transition?.sweep === targetProfile.transition?.sweep;
+				if (closed || (next === target && unchanged)) return;
+				const finishing =
+					profile.transition !== undefined &&
+					settings.transition === undefined &&
+					profile.lighting === settings.lighting;
+				const replaced =
+					settings.lighting !== targetProfile.lighting ||
+					(!finishing &&
+						(settings.transition?.from !== targetProfile.transition?.from ||
+							settings.transition?.sweep !== targetProfile.transition?.sweep));
+				const environmentMoving =
+					finishing ||
+					settings.transition?.progress !== targetProfile.transition?.progress;
+				targetProfile = settings;
 				target = next;
 				const ownGeneration = ++generation;
 				if (animation !== undefined) yield* animation.stopFx;
 				animation = undefined;
-				if (profile?.type !== "cycle" || replaced) {
+				if (
+					unchanged &&
+					settings.lighting?.type !== "cycle" &&
+					settings.transition === undefined &&
+					profile.transition === undefined
+				) {
+					visible = next;
+					return;
+				}
+				const clockDistance = (next - visible + 1440) % 1440;
+				const clockJump = clockDistance > 0.15;
+				const distance = clockJump ? 0 : clockDistance;
+				if (
+					replaced ||
+					(clockJump && !environmentMoving) ||
+					(clockDistance === 0 && settings.transition === undefined)
+				) {
+					profile = settings;
 					visible = next;
 					yield* refreshFx;
 					return;
 				}
-				const distance = (next - visible + 1440) % 1440;
+				const fromTime = clockJump ? next : visible;
+				const fromProgress = profile.transition?.progress ?? 0;
+				const interpolation = finishing ? profile.transition : settings.transition;
+				const toProgress = finishing ? 1 : (settings.transition?.progress ?? 0);
+				const span = distance === 0 ? 1 : distance;
 				animation = yield* driver.startTweenFx({
 					curve: {
 						kind: "linear",
 					},
 					durationMs: 100,
-					from: visible,
-					to: visible + distance,
+					from: fromTime,
+					to: fromTime + span,
 					onUpdateFn: (value) => {
 						if (closed || generation !== ownGeneration) return;
-						visible = value % 1440;
+						const progress = Math.max(0, Math.min(1, (value - fromTime) / span));
+						visible = (fromTime + distance * progress) % 1440;
+						profile =
+							progress === 1
+								? settings
+								: {
+										...settings,
+										...(interpolation === undefined
+											? {}
+											: {
+													transition: {
+														...interpolation,
+														progress:
+															fromProgress +
+															(toProgress - fromProgress) * progress,
+													},
+												}),
+									};
 						runSyncFn(refreshFx);
 					},
 				});

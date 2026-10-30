@@ -110,7 +110,7 @@ export const Detail = ({
 					}
 					title={
 						<ItemHeaderTitle
-							resourceUids={item.artwork.default}
+							materialUids={item.artwork.default}
 							title={item.title || item.uid}
 						/>
 					}

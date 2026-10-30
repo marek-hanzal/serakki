@@ -1,3 +1,4 @@
+import { createTestMaterial } from "~test/artwork-material/support/createTestMaterial";
 import { Effect, type Layer } from "effect";
 import { describe, expect, it } from "vitest";
 
@@ -52,6 +53,15 @@ const base = (id: string) => ({
 });
 
 const lifecycleConfig = GameConfigSchema.parse({
+	materials: [
+		"producer:trader",
+		"producer:phoenix",
+		"producer:terminal",
+		"producer:terminal-rejected",
+		"producer:finite-queue",
+		"item:material",
+		"item:gift",
+	].map((uid) => createTestMaterial(`artwork:${uid}`, `artwork:${uid}`)),
 	atmospheres: [
 		{
 			lighting: {

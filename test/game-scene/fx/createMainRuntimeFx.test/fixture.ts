@@ -288,6 +288,7 @@ const unavailable = () => {
 const game = {
 	config: prepareGameConfigFn(
 		GameConfigSchema.parse({
+			materials: [],
 			atmospheres: [
 				{
 					lighting: {
@@ -354,6 +355,7 @@ export const createFx = (
 		onActivateFn: () => undefined,
 		textures: {
 			acquireFn: unavailable,
+			acquireMaterialFn: unavailable,
 			closeFx: Effect.sync(state.textureClose),
 		},
 	});

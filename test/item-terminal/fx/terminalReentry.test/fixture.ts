@@ -1,3 +1,4 @@
+import { createTestMaterial } from "~test/artwork-material/support/createTestMaterial";
 import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
 import { Effect } from "effect";
 import { expect } from "vitest";
@@ -73,6 +74,13 @@ export const createConfigFn = ({
 	readonly durationMs?: number;
 } = {}) =>
 	GameConfigSchema.parse({
+		materials: [
+			"owner",
+			"tool",
+			"expiry-output",
+			"depleted-output",
+			"work-output",
+		].map((uid) => createTestMaterial(`art:${uid}`, `art:${uid}`)),
 		atmospheres: [
 			{
 				lighting: {

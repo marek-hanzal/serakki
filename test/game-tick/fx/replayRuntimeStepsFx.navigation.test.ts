@@ -1,3 +1,4 @@
+import { createTestMaterial } from "~test/artwork-material/support/createTestMaterial";
 import { RuntimeStoreFx } from "~/game-runtime/context/RuntimeStoreFx";
 import { Effect } from "effect";
 import { expect, it } from "vitest";
@@ -47,6 +48,10 @@ const line = (uid: string, runtimeMs: number, space: number | "previous") => ({
 });
 const createConfigFn = (destination: number | "previous") =>
 	GameConfigSchema.parse({
+		materials: [
+			"outward",
+			"inward",
+		].map((uid) => createTestMaterial(`artwork:${uid}`, `artwork:${uid}`)),
 		atmospheres: [
 			{
 				lighting: {

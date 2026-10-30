@@ -1,3 +1,4 @@
+import { createTestMaterial } from "~test/artwork-material/support/createTestMaterial";
 import { RegistryContext, scheduleTask } from "@effect/atom-react";
 import { Effect, Exit, Layer } from "effect";
 import * as AtomRegistry from "effect/reactivity/AtomRegistry";
@@ -72,6 +73,11 @@ export const setup = async ({
 } = {}) => {
 	const config = prepareGameConfigFn(
 		GameConfigSchema.parse({
+			materials: [
+				"owner",
+				"ore",
+				"flag",
+			].map((uid) => createTestMaterial(`art:${uid}`, `art:${uid}`)),
 			atmospheres: [
 				{
 					lighting: {

@@ -1,3 +1,4 @@
+import { createTestArtworkMaterial } from "~test/tile-rendering/support/createTestArtworkMaterial";
 // @vitest-environment jsdom
 
 import { Deferred, Effect } from "effect";
@@ -45,7 +46,7 @@ it("preserves pending artwork and live action cursor feedback through actor upda
 	const pendingItem = {
 		...item,
 		revision: "pending",
-		sourceUrl: "resource:pending",
+		material: createTestArtworkMaterial("resource:pending"),
 	};
 	updateFn(pendingItem, 100);
 	const incoming = actor.pendingVisual;

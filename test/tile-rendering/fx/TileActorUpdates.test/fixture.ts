@@ -1,3 +1,5 @@
+import type { ArtworkMaterial } from "~/artwork-material/type/ArtworkMaterial";
+import { createTestArtworkMaterial } from "~test/tile-rendering/support/createTestArtworkMaterial";
 import type { MediaUrl } from "~/resource-delivery/type/MediaUrl";
 import { readMediaUrlKeyFn } from "~/resource-delivery/fn/readMediaUrlKeyFn";
 import { Effect } from "effect";
@@ -42,7 +44,7 @@ export const createItemFn = (artworkScale: number): TileActorItem => ({
 	revision: "revision:tile",
 	running: false,
 
-	sourceUrl: "resource:tile",
+	material: createTestArtworkMaterial("resource:tile"),
 });
 export const createHarnessFn = (
 	item: TileActorItem,
@@ -74,13 +76,15 @@ export const createHarnessFn = (
 		scheduleAfterRenderFx: () => Effect.succeed(() => {}),
 		scheduleFx: () => Effect.succeed(() => {}),
 	};
+	const acquireFn = (source: MediaUrl) => ({
+		releaseFn: () => {},
+		textureFx: textureFxFn(readMediaUrlKeyFn(source)),
+		shadowTextureFx: Effect.succeed(Texture.WHITE),
+		occlusionTextureFx: Effect.succeed(Texture.WHITE),
+	});
 	const textures = {
-		acquireFn: (source: MediaUrl) => ({
-			releaseFn: () => {},
-			textureFx: textureFxFn(readMediaUrlKeyFn(source)),
-			shadowTextureFx: Effect.succeed(Texture.WHITE),
-			occlusionTextureFx: Effect.succeed(Texture.WHITE),
-		}),
+		acquireFn,
+		acquireMaterialFn: (material: ArtworkMaterial) => acquireFn(material.albedo),
 		closeFx: Effect.void,
 	};
 	const actor = Effect.runSync(

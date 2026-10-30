@@ -30,7 +30,7 @@ export const updateActorVisualFx = Effect.fnUntraced(function* ({
 	const inset = (size * (1 - item.artworkScale)) / 2;
 	const faceSize = Math.max(1, size - inset * 2);
 	const artworkSize =
-		item.compositeUrl === undefined ? faceSize : faceSize * layeredArtworkToFaceRatio;
+		item.compositeMaterial === undefined ? faceSize : faceSize * layeredArtworkToFaceRatio;
 	const secondaryInset = inset + faceSize - artworkSize;
 	const artwork = visual.artworkLayout;
 	const artworkChanged =
@@ -61,7 +61,7 @@ export const updateActorVisualFx = Effect.fnUntraced(function* ({
 	visual.primaryOcclusion.tint = visual.compositeOcclusion.tint = occlusionColor;
 	visual.primaryOcclusion.visible = occlusionColor !== 0xffffff;
 	visual.compositeOcclusion.visible =
-		occlusionColor !== 0xffffff && item.compositeUrl !== undefined;
+		occlusionColor !== 0xffffff && item.compositeMaterial !== undefined;
 
 	let effectChanged = false;
 	if (visual.effectSprite !== undefined && item.effect !== undefined) {

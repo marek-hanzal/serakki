@@ -1,3 +1,4 @@
+import { createTestArtworkMaterial } from "~test/tile-rendering/support/createTestArtworkMaterial";
 // @vitest-environment jsdom
 
 import { Effect } from "effect";
@@ -6,6 +7,7 @@ import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vite
 
 import { createTextureStoreFx } from "~/tile-rendering/fx/createTextureStoreFx";
 import type { TextureStore } from "~/tile-rendering/type/TextureStore";
+import type { ArtworkMaterial } from "~/artwork-material/type/ArtworkMaterial";
 
 const url = "serakki://app/studio/resource?projectId=p&resourceUid=r&version=v";
 const stores: TextureStore[] = [];
@@ -13,6 +15,8 @@ let originalParsers: typeof Assets.loader.parsers;
 let loadTextureFn: () => Promise<Texture>;
 let loadCount = 0;
 let shadowBakeCount = 0;
+let surfaceBakeCount = 0;
+let packSurfaceFxFn: () => Effect.Effect<Texture>;
 
 vi.mock("~/tile-rendering/fx/createArtworkShadowTextureFx", () => ({
 	createArtworkShadowTextureFx: () =>
@@ -22,6 +26,14 @@ vi.mock("~/tile-rendering/fx/createArtworkShadowTextureFx", () => ({
 				shadow: createTextureFn(),
 				occlusion: createTextureFn(),
 			};
+		}),
+}));
+
+vi.mock("~/tile-rendering/fx/createMaterialSurfaceTextureFx", () => ({
+	createMaterialSurfaceTextureFx: () =>
+		Effect.suspend(() => {
+			surfaceBakeCount += 1;
+			return packSurfaceFxFn();
 		}),
 }));
 
@@ -50,6 +62,8 @@ beforeEach(() => {
 	];
 	loadCount = 0;
 	shadowBakeCount = 0;
+	surfaceBakeCount = 0;
+	packSurfaceFxFn = () => Effect.sync(createTextureFn);
 	loadTextureFn = async () => createTextureFn();
 	// Keep Pixi's real global cache and unload path; only replace image decoding.
 	Assets.loader.parsers.splice(0, Assets.loader.parsers.length, {
@@ -68,6 +82,148 @@ afterEach(async () => {
 });
 
 describe("TextureStore / overlapping route generations", () => {
+	it("shares albedo without mixing normal or packed maps of different materials", async () => {
+		const makeMaterialFn = (id: string): ArtworkMaterial => ({
+			...createTestArtworkMaterial(url),
+			definition: {
+				...createTestArtworkMaterial(url).definition,
+				uid: id,
+				normal: {
+					artworkUid: `normal:${id}`,
+					strength: 1,
+					influence: 0.6,
+				},
+				roughness: {
+					artworkUid: `roughness:${id}`,
+					factor: 1,
+				},
+			},
+			normal: `${url}-normal-${id}`,
+			roughness: `${url}-roughness-${id}`,
+		});
+		const store = createStoreFn(0);
+		const first = store.acquireMaterialFn(makeMaterialFn("a"));
+		const second = store.acquireMaterialFn(makeMaterialFn("b"));
+		const albedo = await Effect.runPromise(first.textureFx);
+		const normalA = await Effect.runPromise(
+			first.normalTextureFx ?? Effect.die("Missing normal A"),
+		);
+		const normalB = await Effect.runPromise(
+			second.normalTextureFx ?? Effect.die("Missing normal B"),
+		);
+		const surfaceA = await Effect.runPromise(
+			first.surfaceTextureFx ?? Effect.die("Missing surface A"),
+		);
+		const surfaceB = await Effect.runPromise(
+			second.surfaceTextureFx ?? Effect.die("Missing surface B"),
+		);
+		expect(await Effect.runPromise(second.textureFx)).toBe(albedo);
+		expect(normalA).not.toBe(normalB);
+		expect(surfaceA).not.toBe(surfaceB);
+		expect(loadCount).toBe(3);
+		expect(surfaceBakeCount).toBe(2);
+		first.releaseFn();
+		await vi.waitFor(() => expect(surfaceA.destroyed).toBe(true));
+		expect(normalA.destroyed).toBe(true);
+		expect(albedo.destroyed).toBe(false);
+		expect(normalB.destroyed).toBe(false);
+		expect(surfaceB.destroyed).toBe(false);
+		second.releaseFn();
+		await Effect.runPromise(store.closeFx);
+		expect(albedo.destroyed).toBe(true);
+		expect(normalB.destroyed).toBe(true);
+		expect(surfaceB.destroyed).toBe(true);
+	});
+
+	it("joins pending packed texture creation before releasing a closing store", async () => {
+		let resolveSurfaceFn: (texture: Texture) => void = () => {};
+		packSurfaceFxFn = () =>
+			Effect.promise(
+				() =>
+					new Promise<Texture>((resolve) => {
+						resolveSurfaceFn = resolve;
+					}),
+			);
+		const base = createTestArtworkMaterial(url);
+		const material: ArtworkMaterial = {
+			...base,
+			definition: {
+				...base.definition,
+				roughness: {
+					artworkUid: "roughness",
+					factor: 1,
+				},
+			},
+			roughness: `${url}-roughness`,
+		};
+		const store = createStoreFn(0);
+		const lease = store.acquireMaterialFn(material);
+		await Effect.runPromise(lease.textureFx);
+		await vi.waitFor(() => expect(surfaceBakeCount).toBe(1));
+		lease.releaseFn();
+		let closed = false;
+		const closing = Effect.runPromise(store.closeFx).then(() => {
+			closed = true;
+		});
+		await new Promise<void>((resolve) => setTimeout(resolve, 0));
+		expect(closed).toBe(false);
+		const surface = createTextureFn();
+		resolveSurfaceFn(surface);
+		await closing;
+		expect(surface.destroyed).toBe(true);
+	});
+
+	it("shares a complete mapped material across routes and retires its textures after the last lease", async () => {
+		const material: ArtworkMaterial = {
+			...createTestArtworkMaterial(url),
+			definition: {
+				...createTestArtworkMaterial(url).definition,
+				normal: {
+					artworkUid: "normal",
+					strength: 1,
+					influence: 0.6,
+				},
+				roughness: {
+					artworkUid: "roughness",
+					factor: 1,
+				},
+			},
+			normal: `${url}-normal`,
+			roughness: `${url}-roughness`,
+		};
+		const previous = createStoreFn(0);
+		const current = createStoreFn(0);
+		const first = previous.acquireMaterialFn(material);
+		const second = current.acquireMaterialFn(material);
+		const albedo = await Effect.runPromise(first.textureFx);
+		const normal = await Effect.runPromise(
+			first.normalTextureFx ?? Effect.die("Missing normal"),
+		);
+		expect(await Effect.runPromise(second.textureFx)).toBe(albedo);
+		expect(
+			await Effect.runPromise(second.normalTextureFx ?? Effect.die("Missing normal")),
+		).toBe(normal);
+		const surface = await Effect.runPromise(
+			first.surfaceTextureFx ?? Effect.die("Missing surface"),
+		);
+		expect(
+			await Effect.runPromise(second.surfaceTextureFx ?? Effect.die("Missing surface")),
+		).toBe(surface);
+		expect(surfaceBakeCount).toBe(1);
+		expect(loadCount).toBe(2);
+		first.releaseFn();
+		await Effect.runPromise(previous.closeFx);
+		expect(albedo.destroyed).toBe(false);
+		expect(normal.destroyed).toBe(false);
+		expect(surface.destroyed).toBe(false);
+		second.releaseFn();
+		second.releaseFn();
+		await Effect.runPromise(current.closeFx);
+		expect(albedo.destroyed).toBe(true);
+		expect(normal.destroyed).toBe(true);
+		expect(surface.destroyed).toBe(true);
+	});
+
 	it("keeps another route's active texture alive when the previous store closes", async () => {
 		const previous = createStoreFn();
 		const current = createStoreFn();

@@ -29,13 +29,17 @@ export const StudioResourceUsageRow = ({
 	readonly usage: readGameResourceUsagesFn.Usage;
 }) => {
 	const studioEntry = useStudioEntry();
+	const material =
+		usage.path[0] === "materials" && typeof usage.path[1] === "number"
+			? project.config.materials[usage.path[1]]
+			: undefined;
 
 	const content = (
 		<>
 			{leading}
 			<span className="min-w-0 flex-1">
 				<span className="block truncate text-sm font-semibold">
-					{title ?? usage.ownerLabel}
+					{title ?? material?.title ?? usage.ownerLabel}
 				</span>
 				<span className="mt-1 block text-xs font-normal leading-5 text-muted">
 					{detail ?? usage.roleLabel}
@@ -47,6 +51,22 @@ export const StudioResourceUsageRow = ({
 	);
 	const className =
 		"ak-list-row ak-list-row-interactive flex min-h-0 min-w-0 items-center justify-start gap-4 p-4 text-left";
+	if (material !== undefined)
+		return (
+			<ButtonLink
+				data-action={`open material ${material.uid}`}
+				from={studioEntry}
+				to="./materials/$materialUid/detail"
+				params={{
+					projectId: project.projectId,
+					materialUid: material.uid,
+				}}
+				className={className}
+				data-ui={dataUi}
+			>
+				{content}
+			</ButtonLink>
+		);
 	if (usage.owner === "item")
 		return (
 			<ButtonLink

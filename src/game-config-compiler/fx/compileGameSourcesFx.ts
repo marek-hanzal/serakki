@@ -190,6 +190,9 @@ const assembleGameSourcesFn = (sources: ReadonlyArray<GameSourceFileSchema.Type>
 				.with(DiagnosticProviderEnumSchema.enum.Cursors, () => {
 					value.cursors = source.value.cursors;
 				})
+				.with(DiagnosticProviderEnumSchema.enum.Materials, () => {
+					value.materials = source.value.materials;
+				})
 				.with(DiagnosticProviderEnumSchema.enum.Templates, () => {
 					value.templates = source.value.templates;
 				})

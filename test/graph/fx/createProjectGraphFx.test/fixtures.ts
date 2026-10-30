@@ -1,3 +1,4 @@
+import { createTestMaterial } from "~test/artwork-material/support/createTestMaterial";
 import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
@@ -16,6 +17,9 @@ export const projectFn = (
 		]),
 	];
 	const config = GameConfigSchema.parse({
+		materials: [
+			"art",
+		].map((uid) => createTestMaterial(uid, uid)),
 		atmospheres: [
 			{
 				lighting: {

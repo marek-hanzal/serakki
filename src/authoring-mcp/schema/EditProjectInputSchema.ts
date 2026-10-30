@@ -45,6 +45,11 @@ export const EditProjectInputSchema = z
 					),
 				templates: GameConfigSchema.shape.templates,
 				atmospheres: GameConfigSchema.shape.atmospheres.optional(),
+				materials: GameConfigSchema.shape.materials
+					.optional()
+					.describe(
+						"Complete Material catalogue replacement. Item compositions select these UIDs; every base, normal, roughness, metallic and specular map references an Artwork UID.",
+					),
 				start: StartSchema.optional().describe(
 					"Complete replacement of the initial board state.",
 				),

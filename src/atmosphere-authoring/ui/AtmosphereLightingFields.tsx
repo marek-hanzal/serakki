@@ -1,3 +1,4 @@
+import { AtmosphereSweepFields } from "~/atmosphere-authoring/ui/AtmosphereSweepFields";
 import { StudioBooleanToggleGroup } from "~/studio-control/ui/StudioBooleanToggleGroup";
 import { AtmosphereCycleTimingFields } from "~/atmosphere-authoring/ui/AtmosphereCycleTimingFields";
 import { match, P } from "ts-pattern";
@@ -33,8 +34,10 @@ const LightingFrameFields = ({
 	value,
 	onChangeFn,
 	moving = false,
+	directional = true,
 }: {
 	readonly moving?: boolean;
+	readonly directional?: boolean;
 	readonly value: AtmosphereLightingFrameSchema.Type;
 	readonly onChangeFn: (frame: AtmosphereLightingFrameSchema.Type) => void;
 }) => (
@@ -42,6 +45,20 @@ const LightingFrameFields = ({
 		className="grid gap-6"
 		data-ui="AtmosphereLightingFrame"
 	>
+		<StudioNumberControl
+			label="Saturation"
+			description="Color richness where ambient light dominates: 0 is grayscale, 1 preserves saturation, 2 is vivid. Follows the phase's traveling front and blends with nearby lamps by their light energy, without changing power or shadows."
+			value={value.saturation}
+			min={0}
+			max={2}
+			step={0.05}
+			onChangeFn={(saturation) =>
+				onChangeFn({
+					...value,
+					saturation,
+				})
+			}
+		/>
 		{ambientSections.map(({ key, title, description }) => {
 			const ambient = value[key];
 			return (
@@ -93,82 +110,94 @@ const LightingFrameFields = ({
 				</StudioFormSection>
 			);
 		})}
-		<StudioFormSection
-			title="Sun / Moon shadows"
-			variant="secondary"
-			description="Global shadows combine with nearby Item shadows. In Day/Night mode, the Sun and Moon move across an arc and crossfade during dawn and dusk. Competing light fades local shadows; global shadows remain. With this off, there is no global shadow for this phase."
-		>
-			<StudioBooleanToggleGroup
-				options={[
-					{
-						value: "global shadow",
-						label: "Cast global shadows",
-						description:
-							"Adds the Sun, Moon or fixed directional shadow alongside local Item shadows.",
-						selected: value.body !== undefined,
-						onChangeFn: (enabled) =>
-							onChangeFn({
-								...value,
-								body: enabled
-									? {
-											angle: 270,
-											strength: 0.28,
-										}
-									: undefined,
-							}),
-					},
-				]}
-			/>
-			{value.body === undefined ? null : (
-				<div className="grid grid-cols-2 gap-4">
-					<StudioNumberControl
-						label={moving ? "Arc center (degrees)" : "Shadow direction (degrees)"}
-						description={
-							moving
-								? "The middle of the shadow’s 120-degree arc. 270 points up: the shadow travels from about ten o’clock through twelve to two, holding at noon or midnight. Timing sets when the journey happens."
-								: "The direction shadows point on the Board: 0 right, 90 down, 180 left, 270 up."
-						}
-						min={0}
-						max={360}
-						step={1}
-						value={value.body.angle}
-						onChangeFn={(angle) => {
-							if (value.body)
+		{directional ? (
+			<StudioFormSection
+				title="Sun / Moon shadows"
+				variant="secondary"
+				description="Global shadows combine with nearby Item shadows. In Day/Night mode, the Sun and Moon move across an arc and crossfade during dawn and dusk. Each global shadow removes only sky light; lamps fill it naturally. With this off, there is no global shadow for this phase."
+			>
+				<StudioBooleanToggleGroup
+					options={[
+						{
+							value: "global shadow",
+							label: "Cast global shadows",
+							description:
+								"Adds the Sun, Moon or fixed directional shadow alongside local Item shadows.",
+							selected: value.body !== undefined,
+							onChangeFn: (enabled) =>
 								onChangeFn({
 									...value,
-									body: {
-										...value.body,
-										angle,
-									},
-								});
-						}}
-					/>
-					<StudioNumberControl
-						label="Shadow strength"
-						description="How dark this global shadow becomes. Sun and Moon fade between each other at dawn and dusk; local Item shadows can remain visible alongside them."
-						min={0}
-						max={1}
-						step={0.01}
-						value={value.body.strength}
-						onChangeFn={(strength) => {
-							if (value.body)
-								onChangeFn({
-									...value,
-									body: {
-										...value.body,
-										strength,
-									},
-								});
-						}}
-					/>
-				</div>
-			)}
-		</StudioFormSection>
+									body: enabled
+										? {
+												angle: 270,
+												strength: 0.28,
+											}
+										: undefined,
+								}),
+						},
+					]}
+				/>
+				{value.body === undefined ? null : (
+					<div className="grid grid-cols-2 gap-4">
+						<StudioNumberControl
+							label={moving ? "Arc center (degrees)" : "Shadow direction (degrees)"}
+							description={
+								moving
+									? "The middle of the shadow’s 120-degree arc. 270 points up: the shadow travels from about ten o’clock through twelve to two, holding at noon or midnight. Timing sets when the journey happens."
+									: "The direction shadows point on the Board: 0 right, 90 down, 180 left, 270 up."
+							}
+							min={0}
+							max={360}
+							step={1}
+							value={value.body.angle}
+							onChangeFn={(angle) => {
+								if (value.body)
+									onChangeFn({
+										...value,
+										body: {
+											...value.body,
+											angle,
+										},
+									});
+							}}
+						/>
+						<StudioNumberControl
+							label="Shadow strength"
+							description="How dark this global shadow becomes. Sun and Moon fade between each other at dawn and dusk; local Item shadows can remain visible alongside them."
+							min={0}
+							max={1}
+							step={0.01}
+							value={value.body.strength}
+							onChangeFn={(strength) => {
+								if (value.body)
+									onChangeFn({
+										...value,
+										body: {
+											...value.body,
+											strength,
+										},
+									});
+							}}
+						/>
+					</div>
+				)}
+			</StudioFormSection>
+		) : null}
 	</div>
 );
 
 export namespace AtmosphereLightingFields {
-	export type Section = "general" | "timing" | "day" | "night" | "fixed";
+	export type Section =
+		| "general"
+		| "timing"
+		| "day"
+		| "night"
+		| "dawn"
+		| "noon"
+		| "dusk"
+		| "midnight"
+		| "sweep"
+		| "fixed";
 }
 
 /** Each section edits the same complete treatment owned by the Atmosphere draft. */
@@ -231,7 +260,7 @@ export const AtmosphereLightingFields = ({
 			<>
 				<StudioValueField
 					label="Lighting mode"
-					description="Off supplies no ambient light. Fixed keeps the same Board and Item illumination throughout the day; Day / night cycle blends their Day and Night settings with the game clock. Item light sources work in every mode."
+					description="Off supplies no ambient light. Fixed keeps the same Board and Item illumination throughout the day; Day / night cycle moves through Day, Dawn, Noon, Dusk, Night and Midnight with the game clock. Item light sources work in every mode."
 				>
 					<StudioSelect
 						label="Lighting mode"
@@ -270,7 +299,7 @@ export const AtmosphereLightingFields = ({
 				/>
 				<StudioNumberControl
 					label="Shadow capacity"
-					description="How much competing light is needed to fill local shadows. Raise this to keep shadows visible under more ambient or overlapping lamps. Lower it for earlier takeover by the Sun or Moon. It never changes brightness or artwork tint."
+					description="How much competing light is needed to fill local shadows. Raise this to keep shadows visible under more ambient or overlapping lamps. Lower it to let nearby lamps fill shadows sooner. Sun and Moon shadows affect only ambient light. It never changes brightness or artwork tint."
 					value={value.shadowCapacity}
 					min={0.05}
 					max={64}
@@ -300,6 +329,19 @@ export const AtmosphereLightingFields = ({
 			className="grid gap-6"
 			data-ui="AtmosphereLightingFields"
 		>
+			{section === "sweep" && value.type === "cycle" ? (
+				<StudioFormCard>
+					<AtmosphereSweepFields
+						value={value.sweep}
+						onChangeFn={(sweep) =>
+							onChangeFn({
+								...value,
+								sweep,
+							})
+						}
+					/>
+				</StudioFormCard>
+			) : null}
 			{match({
 				section,
 				value,
@@ -325,7 +367,7 @@ export const AtmosphereLightingFields = ({
 				)
 				.with(
 					{
-						section: P.union("day", "night"),
+						section: P.union("day", "night", "dawn", "noon", "dusk", "midnight"),
 						value: {
 							type: "cycle",
 						},
@@ -333,7 +375,8 @@ export const AtmosphereLightingFields = ({
 					({ section: phase, value: cycle }) => (
 						<StudioFormCard>
 							<LightingFrameFields
-								moving
+								moving={phase === "day" || phase === "night"}
+								directional={phase === "day" || phase === "night"}
 								value={cycle[phase]}
 								onChangeFn={(frame) =>
 									onChangeFn({
