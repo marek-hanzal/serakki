@@ -7,7 +7,7 @@ import { QueryDistanceControl } from "~/production-authoring/ui/QueryDistanceCon
 import { SelectorControl } from "~/production-authoring/ui/SelectorControl";
 import { StudioChoiceControl } from "~/studio-control/ui/StudioChoiceControl";
 import { StudioNumberControl } from "~/studio-control/ui/StudioNumberControl";
-import { StudioTextAreaControl } from "~/studio-control/ui/StudioTextAreaControl";
+import { StudioTextControl } from "~/studio-control/ui/StudioTextControl";
 import type { ActionMenuOption } from "~/ui/type/ActionMenuOption";
 
 const ruleTypes = [
@@ -235,21 +235,19 @@ export const RuleFields = ({
 				onChangeFn={onChangeFn}
 			/>
 			<div className="grid grid-cols-2 gap-4 border-t border-line pt-4">
-				<StudioTextAreaControl
+				<StudioTextControl
 					label="Hint for true"
 					description="Shown when this check is true, before NOT is applied."
 					name="rule-hint-true"
 					required={false}
-					rows={2}
 					value={value.hintTrue ?? ""}
 					onChangeFn={(text) => setHintFn("hintTrue", text)}
 				/>
-				<StudioTextAreaControl
+				<StudioTextControl
 					label="Hint for false"
 					description="Shown when this check is false, before NOT is applied."
 					name="rule-hint-false"
 					required={false}
-					rows={2}
 					value={value.hintFalse ?? ""}
 					onChangeFn={(text) => setHintFn("hintFalse", text)}
 				/>
