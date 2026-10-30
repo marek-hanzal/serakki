@@ -9,23 +9,26 @@ export const DefaultAtmosphereLighting = {
 		midnight: {
 			time: 0,
 			duration: 90,
+			width: 1,
 		},
 		dawn: {
 			time: 360,
 			duration: 90,
+			width: 1,
 		},
 		noon: {
 			time: 720,
 			duration: 90,
+			width: 1,
 		},
 		dusk: {
 			time: 1080,
 			duration: 90,
+			width: 1,
 		},
 	},
 	sweep: {
 		angle: 18,
-		softness: 1,
 		irregularity: 0,
 	},
 	dawn: {

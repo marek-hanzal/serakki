@@ -58,8 +58,10 @@ export const AtmosphereLightingSchema = z
 				dusk: AtmosphereLightingFrameSchema.omit({
 					body: true,
 				}),
-				sweep: AtmosphereSweepSchema.describe(
-					"Spatial front shared by all four phase windows.",
+				sweep: AtmosphereSweepSchema.omit({
+					softness: true,
+				}).describe(
+					"Board-relative direction and irregularity shared by the four independently sized phase bands.",
 				),
 			})
 			.strict(),

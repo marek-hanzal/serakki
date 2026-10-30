@@ -45,18 +45,22 @@ it("retimes independent ground and Item light across custom dawn and midnight", 
 			midnight: {
 				time: 1380,
 				duration: 90,
+				width: 1,
 			},
 			dawn: {
 				time: 480,
 				duration: 180,
+				width: 1,
 			},
 			noon: {
 				time: 840,
 				duration: 90,
+				width: 1,
 			},
 			dusk: {
 				time: 1200,
 				duration: 60,
+				width: 1,
 			},
 		},
 	};
@@ -85,6 +89,7 @@ it("retimes independent ground and Item light across custom dawn and midnight", 
 				dawn: {
 					time: 800,
 					duration: 180,
+					width: 1,
 				},
 			},
 		}).success,
@@ -105,11 +110,27 @@ it("retimes independent ground and Item light across custom dawn and midnight", 
 it("moves each phase color across the Board while night reduces ambient without capping local lights", () => {
 	const lighting = {
 		...DefaultAtmosphereLighting,
+		timing: {
+			midnight: {
+				...DefaultAtmosphereLighting.timing.midnight,
+				width: 0.3,
+			},
+			dawn: {
+				...DefaultAtmosphereLighting.timing.dawn,
+				width: 0.3,
+			},
+			noon: {
+				...DefaultAtmosphereLighting.timing.noon,
+				width: 0.3,
+			},
+			dusk: {
+				...DefaultAtmosphereLighting.timing.dusk,
+				width: 0.3,
+			},
+		},
 		sweep: {
 			angle: 0,
-			softness: 0.3,
 			irregularity: 0,
-			aspectRatio: 21 / 9,
 		},
 	};
 	for (const time of [
@@ -153,6 +174,89 @@ it("moves each phase color across the Board while night reduces ambient without 
 		readAtmosphereLightingFn(lighting, 600).board.intensity,
 	);
 	expect(readAtmosphereLightingFn(lighting, 600).maxBrightness).toBe(0.9);
+	// A full-width peak spans the Board instead of collapsing into a brief local spike.
+	for (const phase of [
+		"midnight",
+		"dawn",
+		"noon",
+		"dusk",
+	] as const) {
+		const window = DefaultAtmosphereLighting.timing[phase];
+		const wide = {
+			...lighting,
+			timing: {
+				...lighting.timing,
+				[phase]: {
+					...window,
+					width: 1,
+				},
+			},
+		};
+		for (const x of [
+			0,
+			0.5,
+			1,
+		]) {
+			const sample = readAtmosphereLightingFn(wide, window.time + window.duration / 2, {
+				x,
+				y: 0.5,
+				aspectRatio: 21 / 9,
+			});
+			expect(sample.board).toEqual({
+				color: Number.parseInt(wide[phase].board.color.slice(1), 16),
+				intensity: wide[phase].board.intensity,
+			});
+		}
+	}
+	const narrowerNoon = {
+		...DefaultAtmosphereLighting,
+		sweep: lighting.sweep,
+		timing: {
+			...DefaultAtmosphereLighting.timing,
+			noon: {
+				...DefaultAtmosphereLighting.timing.noon,
+				width: 0.5,
+			},
+		},
+	};
+	const widerNoon = {
+		...narrowerNoon,
+		timing: {
+			...narrowerNoon.timing,
+			noon: {
+				...narrowerNoon.timing.noon,
+				width: 1,
+			},
+		},
+	};
+	const left = {
+		x: 0.1,
+		y: 0.5,
+		aspectRatio: 21 / 9,
+	};
+	expect(readAtmosphereLightingFn(narrowerNoon, 765, left).board).not.toEqual(
+		readAtmosphereLightingFn(widerNoon, 765, left).board,
+	);
+	for (const time of [
+		0,
+		30,
+		60,
+		90,
+		360,
+		390,
+		420,
+		450,
+		720,
+		810,
+		1080,
+		1110,
+		1140,
+		1170,
+	]) {
+		expect(readAtmosphereLightingFn(narrowerNoon, time, left)).toEqual(
+			readAtmosphereLightingFn(widerNoon, time, left),
+		);
+	}
 });
 
 // The front angle is a Board-space direction, so moving one physical cell on either axis has equal weight at 45°.

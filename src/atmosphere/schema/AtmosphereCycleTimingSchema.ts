@@ -5,10 +5,17 @@ const phase = z
 	.object({
 		time: GameTimeSchema,
 		duration: GameTimeSchema.positive(),
+		width: z
+			.number()
+			.min(0.05)
+			.max(1)
+			.describe(
+				"Width of this phase's peak band relative to the Board; 1 spans the whole Board. The complete passage stays within the phase duration.",
+			),
 	})
 	.strict();
 
-/** Authored phase windows in game minutes, ordered around one circular day. */
+/** Authored windows and independent Board-relative band widths, ordered around one circular day. */
 export const AtmosphereCycleTimingSchema = z
 	.object({
 		midnight: phase,
@@ -45,7 +52,7 @@ export const AtmosphereCycleTimingSchema = z
 	.meta({
 		id: "AtmosphereCycleTimingSchema",
 		description:
-			"Each time and duration uses game minutes. Windows follow midnight, dawn, noon, dusk, may cross 00:00 and must leave a gap before the next phase.",
+			"Each time and duration uses game minutes; width independently sizes the phase's travelling peak band relative to the Board. Windows follow midnight, dawn, noon, dusk, may cross 00:00 and must leave a gap before the next phase.",
 	});
 
 export type AtmosphereCycleTimingSchema = typeof AtmosphereCycleTimingSchema;

@@ -5,7 +5,7 @@ import type { BodyShadowSchema } from "~/lighting/schema/BodyShadowSchema";
 import type { AtmosphereLighting } from "~/atmosphere/type/AtmosphereLighting";
 import type { GameTimeSchema } from "~/game-time/schema/GameTimeSchema";
 import { readAtmosphereCyclePositionFn } from "~/atmosphere/fn/readAtmosphereCyclePositionFn";
-import { readAtmosphereSweepFn } from "~/atmosphere/fn/readAtmosphereSweepFn";
+import { readAtmosphereFrontCoordinateFn } from "~/atmosphere/fn/readAtmosphereFrontCoordinateFn";
 import { blendAtmosphereLightingFn } from "~/atmosphere/fn/blendAtmosphereLightingFn";
 
 const phases = [
@@ -118,21 +118,31 @@ export const readAtmosphereLightingFn = (
 	let daylight = time >= 450 && time < 1080 ? 1 : 0;
 	let sample = daylight === 1 ? day : night;
 	if (phase !== undefined) {
-		const progress = readAtmosphereSweepFn((time - phase.start) / 90, lighting.sweep, position);
+		const elapsed = (time - phase.start) / 90;
+		const width = lighting.timing[phase.frame].width;
+		const coordinate = readAtmosphereFrontCoordinateFn(lighting.sweep, position);
+		// Half-width entry/exit ramps surround a full-width peak. The entire band crosses within the authored window.
+		const progress =
+			lighting.sweep.angle === null
+				? elapsed
+				: Math.max(0, Math.min(1, (elapsed * (1 + 2 * width) - coordinate) / (2 * width)));
 		const middle = readFrameFn(lighting[phase.frame], lighting);
-		sample =
-			progress < 0.5
-				? blendAtmosphereLightingFn(
-						readFrameFn(lighting[phase.from], lighting),
-						middle,
-						smoothFn(progress * 2),
-					)
-				: blendAtmosphereLightingFn(
-						middle,
-						readFrameFn(lighting[phase.to], lighting),
-						smoothFn(progress * 2 - 1),
-					);
-		daylight = phase.daylightFrom + (phase.daylightTo - phase.daylightFrom) * progress;
+		sample = middle;
+		if (progress < 0.25) {
+			sample = blendAtmosphereLightingFn(
+				readFrameFn(lighting[phase.from], lighting),
+				middle,
+				smoothFn(progress * 4),
+			);
+		} else if (progress > 0.75) {
+			sample = blendAtmosphereLightingFn(
+				middle,
+				readFrameFn(lighting[phase.to], lighting),
+				smoothFn(progress * 4 - 3),
+			);
+		}
+		daylight =
+			phase.daylightFrom + (phase.daylightTo - phase.daylightFrom) * smoothFn(progress);
 	}
 
 	return {

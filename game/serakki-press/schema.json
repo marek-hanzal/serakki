@@ -712,8 +712,34 @@
 							"additionalProperties": false
 						},
 						"sweep": {
-							"description": "Spatial front shared by all four phase windows.",
-							"$ref": "urn:serakki:schema:project#/$defs/AtmosphereSweepSchema"
+							"type": "object",
+							"properties": {
+								"angle": {
+									"anyOf": [
+										{
+											"type": "number",
+											"minimum": 0,
+											"maximum": 360
+										},
+										{
+											"type": "null"
+										}
+									],
+									"description": "Travel angle in Board coordinates; null blends uniformly."
+								},
+								"irregularity": {
+									"type": "number",
+									"minimum": 0,
+									"maximum": 0.5,
+									"description": "Smooth bending of the front; zero keeps it straight."
+								}
+							},
+							"required": [
+								"angle",
+								"irregularity"
+							],
+							"additionalProperties": false,
+							"description": "Board-relative direction and irregularity shared by the four independently sized phase bands."
 						}
 					},
 					"required": [
@@ -816,11 +842,18 @@
 						"duration": {
 							"exclusiveMinimum": 0,
 							"$ref": "urn:serakki:schema:project#/$defs/GameTimeSchema"
+						},
+						"width": {
+							"type": "number",
+							"minimum": 0.05,
+							"maximum": 1,
+							"description": "Width of this phase's peak band relative to the Board; 1 spans the whole Board. The complete passage stays within the phase duration."
 						}
 					},
 					"required": [
 						"time",
-						"duration"
+						"duration",
+						"width"
 					],
 					"additionalProperties": false
 				},
@@ -833,11 +866,18 @@
 						"duration": {
 							"exclusiveMinimum": 0,
 							"$ref": "urn:serakki:schema:project#/$defs/GameTimeSchema"
+						},
+						"width": {
+							"type": "number",
+							"minimum": 0.05,
+							"maximum": 1,
+							"description": "Width of this phase's peak band relative to the Board; 1 spans the whole Board. The complete passage stays within the phase duration."
 						}
 					},
 					"required": [
 						"time",
-						"duration"
+						"duration",
+						"width"
 					],
 					"additionalProperties": false
 				},
@@ -850,11 +890,18 @@
 						"duration": {
 							"exclusiveMinimum": 0,
 							"$ref": "urn:serakki:schema:project#/$defs/GameTimeSchema"
+						},
+						"width": {
+							"type": "number",
+							"minimum": 0.05,
+							"maximum": 1,
+							"description": "Width of this phase's peak band relative to the Board; 1 spans the whole Board. The complete passage stays within the phase duration."
 						}
 					},
 					"required": [
 						"time",
-						"duration"
+						"duration",
+						"width"
 					],
 					"additionalProperties": false
 				},
@@ -867,11 +914,18 @@
 						"duration": {
 							"exclusiveMinimum": 0,
 							"$ref": "urn:serakki:schema:project#/$defs/GameTimeSchema"
+						},
+						"width": {
+							"type": "number",
+							"minimum": 0.05,
+							"maximum": 1,
+							"description": "Width of this phase's peak band relative to the Board; 1 spans the whole Board. The complete passage stays within the phase duration."
 						}
 					},
 					"required": [
 						"time",
-						"duration"
+						"duration",
+						"width"
 					],
 					"additionalProperties": false
 				}
@@ -883,7 +937,7 @@
 				"dusk"
 			],
 			"additionalProperties": false,
-			"description": "Each time and duration uses game minutes. Windows follow midnight, dawn, noon, dusk, may cross 00:00 and must leave a gap before the next phase."
+			"description": "Each time and duration uses game minutes; width independently sizes the phase's travelling peak band relative to the Board. Windows follow midnight, dawn, noon, dusk, may cross 00:00 and must leave a gap before the next phase."
 		},
 		"GameTimeSchema": {
 			"type": "number",
@@ -891,41 +945,6 @@
 			"exclusiveMaximum": 1440,
 			"multipleOf": 0.0001,
 			"description": "Game minutes since midnight, from 0 inclusive to 1440 exclusive, with four decimal places."
-		},
-		"AtmosphereSweepSchema": {
-			"type": "object",
-			"properties": {
-				"angle": {
-					"anyOf": [
-						{
-							"type": "number",
-							"minimum": 0,
-							"maximum": 360
-						},
-						{
-							"type": "null"
-						}
-					],
-					"description": "Travel angle in Board coordinates; null blends uniformly."
-				},
-				"irregularity": {
-					"type": "number",
-					"minimum": 0,
-					"maximum": 0.5,
-					"description": "Smooth bending of the front; zero keeps it straight."
-				},
-				"softness": {
-					"type": "number",
-					"minimum": 0.05,
-					"maximum": 1
-				}
-			},
-			"required": [
-				"angle",
-				"irregularity",
-				"softness"
-			],
-			"additionalProperties": false
 		},
 		"music.MusicSchema": {
 			"type": "object",

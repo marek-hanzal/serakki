@@ -12,18 +12,22 @@ it("keeps labelled previews at the same phase when authored windows move across 
 			midnight: {
 				time: 1420,
 				duration: 60,
+				width: 1,
 			},
 			dawn: {
 				time: 300,
 				duration: 100,
+				width: 1,
 			},
 			noon: {
 				time: 850,
 				duration: 80,
+				width: 1,
 			},
 			dusk: {
 				time: 1200,
 				duration: 40,
+				width: 1,
 			},
 		},
 	});

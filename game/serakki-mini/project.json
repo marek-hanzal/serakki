@@ -1,6 +1,6 @@
 {
 	"serakki": "0.6.1-dev.1",
-	"revision": 1793375513743,
+	"revision": 1793380004746,
 	"version": {
 		"major": 1,
 		"minor": 0
@@ -4529,19 +4529,23 @@
 					"timing": {
 						"midnight": {
 							"time": 0,
-							"duration": 90
+							"duration": 90,
+							"width": 1
 						},
 						"dawn": {
 							"time": 360,
-							"duration": 90
+							"duration": 90,
+							"width": 1
 						},
 						"noon": {
 							"time": 720,
-							"duration": 90
+							"duration": 90,
+							"width": 1
 						},
 						"dusk": {
 							"time": 1080,
-							"duration": 90
+							"duration": 90,
+							"width": 1
 						}
 					},
 					"day": {
@@ -4620,8 +4624,7 @@
 					},
 					"sweep": {
 						"angle": 18,
-						"irregularity": 0,
-						"softness": 1
+						"irregularity": 0
 					}
 				}
 			},

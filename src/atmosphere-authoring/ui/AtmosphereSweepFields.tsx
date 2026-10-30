@@ -1,14 +1,26 @@
-import type { AtmosphereSweepSchema } from "~/atmosphere/schema/AtmosphereSweepSchema";
+import type { AtmosphereLightingSchema } from "~/atmosphere/schema/AtmosphereLightingSchema";
 import { StudioNumberControl } from "~/studio-control/ui/StudioNumberControl";
 import { StudioBooleanToggleGroup } from "~/studio-control/ui/StudioBooleanToggleGroup";
 
-/** The same moving-front controls serve authored cycles and explicit environment transitions. */
+/** Cycle bands share direction and irregularity; each phase owns its width in Timing. */
 export const AtmosphereSweepFields = ({
 	value,
 	onChangeFn,
 }: {
-	readonly value: AtmosphereSweepSchema.Type;
-	readonly onChangeFn: (value: AtmosphereSweepSchema.Type) => void;
+	readonly value: Extract<
+		AtmosphereLightingSchema.Type,
+		{
+			type: "cycle";
+		}
+	>["sweep"];
+	readonly onChangeFn: (
+		value: Extract<
+			AtmosphereLightingSchema.Type,
+			{
+				type: "cycle";
+			}
+		>["sweep"],
+	) => void;
 }) => (
 	<div
 		className="grid gap-4"
@@ -43,20 +55,6 @@ export const AtmosphereSweepFields = ({
 						onChangeFn({
 							...value,
 							angle,
-						})
-					}
-				/>
-				<StudioNumberControl
-					label="Front width"
-					description="Fraction of the Board occupied by the soft color transition."
-					value={value.softness}
-					min={0.05}
-					max={1}
-					step={0.05}
-					onChangeFn={(softness) =>
-						onChangeFn({
-							...value,
-							softness,
 						})
 					}
 				/>
