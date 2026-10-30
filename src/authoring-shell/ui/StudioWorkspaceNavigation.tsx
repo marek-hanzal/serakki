@@ -143,7 +143,6 @@ export const StudioWorkspaceNavigation = ({
 							onClick={onExitFn}
 						>
 							<DoorOpen className="size-5" />
-							<span>Exit</span>
 						</Button>
 					</Tooltip>
 				</>

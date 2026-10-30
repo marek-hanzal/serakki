@@ -13,7 +13,6 @@ import { useState } from "react";
 import { match } from "ts-pattern";
 import type { MaterialSchema } from "~/artwork-material/schema/MaterialSchema";
 import { ResourceReferenceControl } from "~/authoring-form/ui/ResourceReferenceControl";
-import { StudioResourceThumbnail } from "~/authoring-form/ui/StudioResourceThumbnail";
 import { useStudioProject } from "~/authoring-session/ui/useStudioProject";
 import { StudioHistoryBackButton } from "~/authoring-shell/ui/StudioHistoryBackButton";
 import { StudioPageHelp } from "~/authoring-shell/ui/StudioPageHelp";
@@ -22,6 +21,7 @@ import { StudioSectionShortcutNavigation } from "~/authoring-shell/ui/StudioSect
 import { useStudioShellNavigation } from "~/authoring-shell/ui/useStudioShellNavigation";
 import { DetailReference } from "~/item-authoring/ui/DetailReference";
 import { MaterialHelp } from "~/material-authoring/ui/MaterialHelp";
+import { MaterialPreview } from "~/material-authoring/ui/MaterialPreview";
 import { useStudioMaterialFormController } from "~/material-authoring/ui/useStudioMaterialFormController";
 import { StudioFormCard } from "~/studio-control/ui/StudioFormCard";
 import { StudioFormSectionPage } from "~/studio-control/ui/StudioFormSectionPage";
@@ -121,39 +121,36 @@ const scalarDescription = {
 
 const MapFields = ({
 	label,
+	description,
 	artworkUid,
 	optional = true,
 	onChangeFn,
 }: {
 	readonly label: string;
+	readonly description?: string;
 	readonly artworkUid: string | undefined;
 	readonly optional?: boolean;
 	readonly onChangeFn: (artworkUid: string | undefined) => void;
 }) => (
-	<div className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-6">
-		<div className="grid gap-3">
-			<ResourceReferenceControl
-				resourceType="artwork"
-				label={label}
-				emptyLabel="No Artwork found"
-				optional={optional}
-				value={artworkUid ?? ""}
-				onChangeFn={(uid) => onChangeFn(uid || undefined)}
-			/>
-			{optional && artworkUid !== undefined ? (
-				<LinkButton
-					data-action={`remove ${label.toLowerCase()}`}
-					className="justify-self-start"
-					onClick={() => onChangeFn(undefined)}
-				>
-					Remove map
-				</LinkButton>
-			) : null}
-		</div>
-		<StudioResourceThumbnail
-			resourceUid={artworkUid}
-			size="xl"
+	<div className="grid gap-3">
+		<ResourceReferenceControl
+			resourceType="artwork"
+			label={label}
+			description={description}
+			emptyLabel="No Artwork found"
+			optional={optional}
+			value={artworkUid ?? ""}
+			onChangeFn={(uid) => onChangeFn(uid || undefined)}
 		/>
+		{optional && artworkUid !== undefined ? (
+			<LinkButton
+				data-action={`remove ${label.toLowerCase()}`}
+				className="justify-self-start"
+				onClick={() => onChangeFn(undefined)}
+			>
+				Remove map
+			</LinkButton>
+		) : null}
 	</div>
 );
 
@@ -167,9 +164,9 @@ const ScalarMapFields = ({
 	readonly onChangeFn: (value: NonNullable<MaterialSchema.Type["roughness"]>) => void;
 }) => (
 	<StudioFormCard>
-		<p className="text-sm text-muted">{scalarDescription[channel]}</p>
 		<MapFields
 			label={`${sectionOptions.find(({ value }) => value === channel)?.label} map`}
+			description={scalarDescription[channel]}
 			artworkUid={value.artworkUid}
 			onChangeFn={(artworkUid) =>
 				onChangeFn(
@@ -217,6 +214,7 @@ const NormalFields = ({
 	<StudioFormCard>
 		<MapFields
 			label="Normal map"
+			description="+X right, +Y up, +Z toward the camera. Choose a normal map before saving."
 			optional={false}
 			artworkUid={value.artworkUid}
 			onChangeFn={(artworkUid) =>
@@ -226,9 +224,6 @@ const NormalFields = ({
 				})
 			}
 		/>
-		<p className="text-sm text-muted">
-			+X right, +Y up, +Z toward the camera. Choose a normal map before saving.
-		</p>
 		<div className="grid grid-cols-2 gap-5">
 			<StudioNumberControl
 				name="material-normal-strength"
@@ -274,6 +269,7 @@ const EmissiveFields = ({
 	<StudioFormCard>
 		<MapFields
 			label="Emissive map"
+			description="The map supplies emission color; black and transparent areas do not glow. Without a map, Color covers the base Artwork silhouette. Emission and bloom remain visible without ambient light or an Item light source."
 			artworkUid={emissive.artworkUid}
 			onChangeFn={(artworkUid) =>
 				onChangeFn({
@@ -282,11 +278,6 @@ const EmissiveFields = ({
 				})
 			}
 		/>
-		<p className="text-sm text-muted">
-			The map supplies emission color; black and transparent areas do not glow. Without a map,
-			the color covers the base Artwork silhouette. Emission and bloom remain visible without
-			ambient light or an Item light source.
-		</p>
 		<div className="grid grid-cols-2 gap-5">
 			<StudioValueField
 				label="Color"
@@ -410,6 +401,8 @@ export const StudioMaterialForm = createClientOnlyFn(
 			...project.config.itemById.values(),
 		].filter((item) => item.artwork.default.includes(material.uid));
 		const disabled = controller.pending || controller.missing || !navigation.enabled;
+		const previewVisible =
+			section !== "delete" && (channel === undefined || material[channel] !== undefined);
 		return (
 			<StudioFormSectionPage
 				draft={controller}
@@ -463,141 +456,145 @@ export const StudioMaterialForm = createClientOnlyFn(
 					</StudioSectionBar>
 				}
 				rootCard={false}
+				fullWidth
+				contentMode="viewport"
 			>
 				<fieldset
 					disabled={disabled}
-					className="grid min-w-0 gap-4"
+					className="flex min-h-0 min-w-0 flex-1 flex-col gap-4"
 					data-ui="StudioMaterialForm"
 				>
 					{controller.dirty && controller.validationError !== undefined ? (
 						<p className="text-danger">{controller.validationError}</p>
 					) : null}
-					{channel !== undefined && material[channel] === undefined ? (
-						<Status
-							dataUi="MaterialChannelDisabled"
-							icon={channelPresentation[channel].icon}
-							size="large"
-							variant="flat"
-							title={channelPresentation[channel].title}
-							description={channelPresentation[channel].description}
-							action={
-								<PrimaryButton
-									data-action={`enable material ${channel}`}
-									disabled={disabled}
-									onClick={enableChannelFn}
-								>
-									Enable
-								</PrimaryButton>
-							}
-						/>
-					) : (
-						match(section)
-							.with("artwork", () => (
-								<StudioFormCard>
-									<StudioTextControl
-										name="material-title"
-										label="Name"
-										value={material.title}
-										onChangeFn={(title) =>
-											controller.editFn({
-												title,
-											})
-										}
-									/>
-									<MapFields
-										label="Base Artwork"
-										optional={false}
-										artworkUid={material.artworkUid}
-										onChangeFn={(artworkUid) =>
-											controller.editFn({
-												artworkUid: artworkUid ?? "",
-											})
-										}
-									/>
-									<p className="text-sm text-muted">
-										Every map must match this Artwork’s canvas and surface
-										placement.
-									</p>
-								</StudioFormCard>
-							))
-							.with("normal", () =>
-								material.normal === undefined ? null : (
-									<NormalFields
-										value={material.normal}
-										onChangeFn={(normal) =>
-											controller.editFn({
-												normal,
-											})
-										}
-									/>
-								),
-							)
-							.with("emissive", () =>
-								material.emissive === undefined ? null : (
-									<EmissiveFields
-										value={material.emissive}
-										onChangeFn={(emissive) =>
-											controller.editFn({
-												emissive,
-											})
-										}
-									/>
-								),
-							)
-							.with("delete", () => (
-								<section
-									className="grid gap-3"
-									data-ui="MaterialDeleteSection"
-								>
-									<Status
-										icon={blockers.length > 0 ? ShieldAlert : ShieldCheck}
-										size="large"
-										variant="flat"
-										title={
-											blockers.length > 0
-												? "This material cannot be deleted yet"
-												: "This material can be deleted"
-										}
-										description={
-											blockers.length > 0
-												? "Assign different Materials to these Items first."
-												: "The Material definition will be removed. Its Artwork stays in the project library."
-										}
-										action={
-											blockers.length > 0 ? undefined : (
-												<DangerButton
-													data-action={`delete material ${material.uid}`}
-													disabled={disabled}
-													onClick={() => void controller.deleteFn()}
-												>
-													Delete
-												</DangerButton>
-											)
-										}
-									/>
-									{blockers.map((item) => (
-										<DetailReference
-											key={item.uid}
-											itemUid={item.uid}
-											sectionId="artwork"
+					<MaterialPreview
+						material={material}
+						enabled={previewVisible}
+					>
+						{channel !== undefined && material[channel] === undefined ? (
+							<Status
+								dataUi="MaterialChannelDisabled"
+								icon={channelPresentation[channel].icon}
+								size="large"
+								variant="flat"
+								title={channelPresentation[channel].title}
+								description={channelPresentation[channel].description}
+								action={
+									<PrimaryButton
+										data-action={`enable material ${channel}`}
+										disabled={disabled}
+										onClick={enableChannelFn}
+									>
+										Enable
+									</PrimaryButton>
+								}
+							/>
+						) : (
+							match(section)
+								.with("artwork", () => (
+									<StudioFormCard>
+										<StudioTextControl
+											name="material-title"
+											label="Name"
+											value={material.title}
+											onChangeFn={(title) =>
+												controller.editFn({
+													title,
+												})
+											}
 										/>
-									))}
-								</section>
-							))
-							.otherwise((channel) =>
-								material[channel] === undefined ? null : (
-									<ScalarMapFields
-										channel={channel}
-										value={material[channel]}
-										onChangeFn={(value) =>
-											controller.editFn({
-												[channel]: value,
-											})
-										}
-									/>
-								),
-							)
-					)}
+										<MapFields
+											label="Base Artwork"
+											description="Every surface map must match this Artwork’s canvas and surface placement."
+											optional={false}
+											artworkUid={material.artworkUid}
+											onChangeFn={(artworkUid) =>
+												controller.editFn({
+													artworkUid: artworkUid ?? "",
+												})
+											}
+										/>
+									</StudioFormCard>
+								))
+								.with("normal", () =>
+									material.normal === undefined ? null : (
+										<NormalFields
+											value={material.normal}
+											onChangeFn={(normal) =>
+												controller.editFn({
+													normal,
+												})
+											}
+										/>
+									),
+								)
+								.with("emissive", () =>
+									material.emissive === undefined ? null : (
+										<EmissiveFields
+											value={material.emissive}
+											onChangeFn={(emissive) =>
+												controller.editFn({
+													emissive,
+												})
+											}
+										/>
+									),
+								)
+								.with("delete", () => (
+									<section
+										className="grid gap-3"
+										data-ui="MaterialDeleteSection"
+									>
+										<Status
+											icon={blockers.length > 0 ? ShieldAlert : ShieldCheck}
+											size="large"
+											variant="flat"
+											title={
+												blockers.length > 0
+													? "This material cannot be deleted yet"
+													: "This material can be deleted"
+											}
+											description={
+												blockers.length > 0
+													? "Assign different Materials to these Items first."
+													: "The Material definition will be removed. Its Artwork stays in the project library."
+											}
+											action={
+												blockers.length > 0 ? undefined : (
+													<DangerButton
+														data-action={`delete material ${material.uid}`}
+														disabled={disabled}
+														onClick={() => void controller.deleteFn()}
+													>
+														Delete
+													</DangerButton>
+												)
+											}
+										/>
+										{blockers.map((item) => (
+											<DetailReference
+												key={item.uid}
+												itemUid={item.uid}
+												sectionId="artwork"
+											/>
+										))}
+									</section>
+								))
+								.otherwise((channel) =>
+									material[channel] === undefined ? null : (
+										<ScalarMapFields
+											channel={channel}
+											value={material[channel]}
+											onChangeFn={(value) =>
+												controller.editFn({
+													[channel]: value,
+												})
+											}
+										/>
+									),
+								)
+						)}
+					</MaterialPreview>
 				</fieldset>
 			</StudioFormSectionPage>
 		);

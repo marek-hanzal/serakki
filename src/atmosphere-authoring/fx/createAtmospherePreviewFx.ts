@@ -2,6 +2,7 @@ import { Effect, Exit, Fiber, Scope } from "effect";
 import { Container, Graphics, RenderLayer } from "pixi.js";
 import type { AtmosphereLightingSchema } from "~/atmosphere/schema/AtmosphereLightingSchema";
 import type { AtmosphereEnvironment } from "~/atmosphere/type/AtmosphereEnvironment";
+import type { PointLight } from "~/lighting/type/PointLight";
 import { createBoardLightingFx } from "~/game-scene/fx/createBoardLightingFx";
 import { drawMaskFx } from "~/game-scene/fx/drawMaskFx";
 import { readMainLayoutFn } from "~/game-scene/fn/readMainLayoutFn";
@@ -26,6 +27,7 @@ export namespace createAtmospherePreviewFx {
 		readonly lighting: AtmosphereLightingSchema.Type;
 		readonly time: number;
 		readonly items: readonly (TileActorVisual | undefined)[];
+		readonly lights?: readonly PointLight[];
 	}
 	export interface Runtime {
 		readonly updateFx: (frame: Frame) => Effect.Effect<void, unknown>;
@@ -143,10 +145,12 @@ export const createAtmospherePreviewFx = Effect.fn("createAtmospherePreviewFx")(
 			(owner) => owner.closeFx,
 		);
 		let environment: AtmosphereEnvironment = {};
+		let lights: readonly PointLight[] = [];
 		const lighting = yield* Effect.acquireRelease(
 			createBoardLightingFx({
 				time: 0,
 				readEnvironmentFn: () => environment,
+				readAdditionalSourcesFn: () => lights,
 				application,
 				surface: {
 					lightingContainer,
@@ -280,6 +284,7 @@ export const createAtmospherePreviewFx = Effect.fn("createAtmospherePreviewFx")(
 						environment = {
 							lighting: frame.lighting,
 						};
+						lights = frame.lights ?? [];
 						if (composition === "item") {
 							// The surrounding ground retains the shared lighting/shadow path;
 							// only camera framing closes in on the one Item and its halo.

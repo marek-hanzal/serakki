@@ -41,6 +41,7 @@ export const createBoardLightingFx = Effect.fn("createBoardLightingFx")(function
 	application,
 	surface,
 	surfaceLighting,
+	readAdditionalSourcesFn,
 	readGraphicsSettingsFn = () => defaultGraphicsSettings,
 }: {
 	readonly time: GameTimeSchema.Type;
@@ -48,6 +49,7 @@ export const createBoardLightingFx = Effect.fn("createBoardLightingFx")(function
 	readonly application: PixiApplicationOwner;
 	readonly surface: Pick<MainSurface, "lightingContainer" | "bloomContainer" | "readLayoutFn">;
 	readonly readGraphicsSettingsFn?: () => GraphicsSettingsSchema.Type;
+	readonly readAdditionalSourcesFn?: () => readonly PointLight[];
 	readonly surfaceLighting?: {
 		readonly sources: createArtworkLightSourcesFx.Owner;
 		readonly readSettingsFn: () => ArtworkSurfaceLighting;
@@ -179,7 +181,9 @@ export const createBoardLightingFx = Effect.fn("createBoardLightingFx")(function
 			const layout = surface.readLayoutFn();
 			application.stage.getGlobalTransform(camera, false);
 			inverseCamera.copyFrom(camera).invert();
-			const sources: PointLight[] = [];
+			const sources: PointLight[] = [
+				...(readAdditionalSourcesFn?.() ?? []),
+			];
 			const casters: createLightFieldFx.Caster[] = [];
 			const faces: {
 				visual: ActorVisual;

@@ -54,7 +54,7 @@ export const useArtworkPreviewController = (
 			setRuntimeFn(undefined);
 		};
 	}, []);
-	const { materials, scale, lighting } = props;
+	const { materials, scale, lighting, atmosphere, lights } = props;
 	useEffect(() => {
 		if (runtime === undefined) return;
 		const controller = new AbortController();
@@ -64,6 +64,8 @@ export const useArtworkPreviewController = (
 				materials,
 				scale,
 				lighting,
+				atmosphere,
+				lights,
 			}),
 			{
 				signal: controller.signal,
@@ -80,6 +82,8 @@ export const useArtworkPreviewController = (
 	}, [
 		materials,
 		lighting,
+		atmosphere,
+		lights,
 		runtime,
 		scale,
 	]);
