@@ -1,6 +1,6 @@
 {
 	"serakki": "0.6.1-dev.1",
-	"revision": 1793380004746,
+	"revision": 1793387085500,
 	"version": {
 		"major": 1,
 		"minor": 0
@@ -4516,6 +4516,440 @@
 						"radius": 0.2
 					}
 				}
+			},
+			{
+				"uid": "f2af5f77-ffb7-4d04-a4f4-548b594e7924",
+				"title": "Sawmill Construction Kit",
+				"artworkUid": "xinjgvk0beeb0fpdj026gh2h",
+				"normal": {
+					"artworkUid": "aik92v6uy6xzsixa97xh7q27",
+					"strength": 1,
+					"influence": 0.6
+				},
+				"roughness": {
+					"factor": 1,
+					"artworkUid": "kt5jkp6vstsisx3cpv9p3fv3"
+				},
+				"metallic": {
+					"factor": 1,
+					"artworkUid": "cxye75mikgte3eb5w52opfd3"
+				},
+				"specular": {
+					"factor": 1,
+					"artworkUid": "imtkmc7qqmdsx8x0mwsmw05k"
+				},
+				"emissive": {
+					"artworkUid": "yndpyp5eaxb8cm7j3f2vyxq3",
+					"color": "#FFFFFF",
+					"intensity": 0,
+					"bloom": {
+						"intensity": 0,
+						"radius": 0
+					}
+				}
+			},
+			{
+				"uid": "b792cd51-30a0-435d-b242-9ca1a7528585",
+				"title": "Burning Magpie",
+				"artworkUid": "ihgj8ijywr862ybs6twlriyq",
+				"normal": {
+					"artworkUid": "a8zxzw381uu7cuoyjp4qtprr",
+					"strength": 1,
+					"influence": 0.6
+				},
+				"roughness": {
+					"factor": 1,
+					"artworkUid": "fayn14hc8mqdn2796t5kx3bx"
+				},
+				"metallic": {
+					"factor": 0,
+					"artworkUid": "p6echq2tr7wee9amd1k2qlra"
+				},
+				"specular": {
+					"factor": 1,
+					"artworkUid": "dvw1n9q0jv6rc9ofbh66zatw"
+				},
+				"emissive": {
+					"artworkUid": "fawj68344gy5lzw0yawtvd4r",
+					"color": "#ffffff",
+					"intensity": 0.65,
+					"bloom": {
+						"intensity": 0.35,
+						"radius": 0.2
+					}
+				}
+			},
+			{
+				"uid": "52e6b509-95e6-4948-98e7-509cc5ed4ef3",
+				"title": "Burning Tree",
+				"artworkUid": "fg3qugdmmw3b9gkvw0e4jq4r",
+				"normal": {
+					"artworkUid": "cnq6z6npcnvnmoyvfxrwjrvh",
+					"strength": 1,
+					"influence": 0.6
+				},
+				"roughness": {
+					"factor": 1,
+					"artworkUid": "traerz0mjuczpfeqn0nzjrq8"
+				},
+				"metallic": {
+					"factor": 0,
+					"artworkUid": "p6echq2tr7wee9amd1k2qlra"
+				},
+				"specular": {
+					"factor": 0.8,
+					"artworkUid": "dp5s5i4l4pj99vw2nmmr7574"
+				},
+				"emissive": {
+					"artworkUid": "i3pyw1t27p1w2nqrqrnl7vp9",
+					"color": "#ffffff",
+					"intensity": 0.65,
+					"bloom": {
+						"intensity": 0.35,
+						"radius": 0.2
+					}
+				}
+			},
+			{
+				"uid": "701c52b8-4331-47af-bed5-cf6c1c1ca952",
+				"title": "Corrected Star Chart",
+				"artworkUid": "mg68conqa9g7ahh83071d8xn",
+				"normal": {
+					"artworkUid": "j87vzjts6ls76ds2fgzgm1ya",
+					"strength": 1,
+					"influence": 0.6
+				},
+				"roughness": {
+					"factor": 1,
+					"artworkUid": "dhp7hix3y1945rvv5kz8y8mi"
+				},
+				"metallic": {
+					"factor": 1,
+					"artworkUid": "n6o97spgi5qt41ploc708i91"
+				},
+				"specular": {
+					"factor": 1,
+					"artworkUid": "ocn4h6dwdg6ayjbgccu5w3k7"
+				},
+				"emissive": {
+					"artworkUid": "bxdi183cui5sn2gzw5ks0hcu",
+					"color": "#ffffff",
+					"intensity": 0.4,
+					"bloom": {
+						"intensity": 0.2,
+						"radius": 0.1
+					}
+				}
+			},
+			{
+				"uid": "f555aa30-1eec-4373-9f3f-6456e1b637e8",
+				"title": "Comforted Ghost",
+				"artworkUid": "p3ffo5ybtct1wh1xz8xurhxy",
+				"normal": {
+					"artworkUid": "me8qbk7uudmmxy1cufc9295l",
+					"strength": 1,
+					"influence": 0.6
+				},
+				"roughness": {
+					"factor": 1,
+					"artworkUid": "cksmi85056lxfllljxc0zw1t"
+				},
+				"metallic": {
+					"factor": 0,
+					"artworkUid": "p6echq2tr7wee9amd1k2qlra"
+				},
+				"specular": {
+					"factor": 0.9,
+					"artworkUid": "iftw4yn9ekx3eiw8zanbj3zk"
+				},
+				"emissive": {
+					"artworkUid": "iau0j54twa6jebh9zogaktk1",
+					"color": "#ffffff",
+					"intensity": 0.15,
+					"bloom": {
+						"intensity": 0.05,
+						"radius": 0.08
+					}
+				}
+			},
+			{
+				"uid": "1429ed53-9986-4f3f-93bd-c300309c29df",
+				"title": "Indignant Comforted Ghost",
+				"artworkUid": "azlm1n9u640q9a2uox7668c3",
+				"normal": {
+					"artworkUid": "vsdxaclhe8s09h2jhp6tbx6l",
+					"strength": 1,
+					"influence": 0.6
+				},
+				"roughness": {
+					"factor": 1,
+					"artworkUid": "ywgt8wvzxb06l2pvsjbmpqst"
+				},
+				"metallic": {
+					"factor": 0,
+					"artworkUid": "p6echq2tr7wee9amd1k2qlra"
+				},
+				"specular": {
+					"factor": 0.8,
+					"artworkUid": "dug943t0uef6rw2p6euxcd5d"
+				},
+				"emissive": {
+					"artworkUid": "nppvfdxsp5x4y3tbev10r3q3",
+					"color": "#ffffff",
+					"intensity": 0.15,
+					"bloom": {
+						"intensity": 0.05,
+						"radius": 0.08
+					}
+				}
+			},
+			{
+				"uid": "9aa4cdb4-20cf-40c6-b49d-64c275784905",
+				"title": "Laughing Comforted Ghost",
+				"artworkUid": "w7yaif2ncdngyx13h1mh1sam",
+				"normal": {
+					"artworkUid": "l6mh43k20ogczpywy3ciumqm",
+					"strength": 1,
+					"influence": 0.6
+				},
+				"roughness": {
+					"factor": 1,
+					"artworkUid": "x27fqxpo3vdq0csvjyu69akl"
+				},
+				"metallic": {
+					"factor": 0,
+					"artworkUid": "p6echq2tr7wee9amd1k2qlra"
+				},
+				"specular": {
+					"factor": 1,
+					"artworkUid": "t3r5ndk38d300noqnfq7xuel"
+				},
+				"emissive": {
+					"artworkUid": "okjmi6xzwmmieo93g7xbvgv0",
+					"color": "#ffffff",
+					"intensity": 0.15,
+					"bloom": {
+						"intensity": 0.05,
+						"radius": 0.08
+					}
+				}
+			},
+			{
+				"uid": "ee64ef38-049e-45d8-acd4-350f4b20f77b",
+				"title": "Magpie With Key",
+				"artworkUid": "vaq7lh4dsrq0t0pfk2csf3ef",
+				"normal": {
+					"artworkUid": "ng74ailyq7y6qvtw66x7ac56",
+					"strength": 1,
+					"influence": 0.6
+				},
+				"roughness": {
+					"factor": 1,
+					"artworkUid": "s9tsdtwf4mu1zz60kxqxos8n"
+				},
+				"metallic": {
+					"factor": 1,
+					"artworkUid": "cvlcxo3rbx72me5ye3bobrwo"
+				},
+				"specular": {
+					"factor": 1,
+					"artworkUid": "f8tmabav0urwl1yy7937oa6r"
+				},
+				"emissive": {
+					"artworkUid": "yndpyp5eaxb8cm7j3f2vyxq3",
+					"color": "#ffffff",
+					"intensity": 0,
+					"bloom": {
+						"intensity": 0,
+						"radius": 0
+					}
+				}
+			},
+			{
+				"uid": "9f51639e-82c5-4e01-9234-9f05e72aa16f",
+				"title": "Open Waygate",
+				"artworkUid": "y3gen3ofz47rhw6k0948gubc",
+				"normal": {
+					"artworkUid": "llfp9hxahs53xzpvfirsp85m",
+					"strength": 1,
+					"influence": 0.6
+				},
+				"roughness": {
+					"factor": 1,
+					"artworkUid": "mf35cfkkneqt5gqqw3rsb602"
+				},
+				"metallic": {
+					"factor": 1,
+					"artworkUid": "y4x997tj7xplwn051upm7q9t"
+				},
+				"specular": {
+					"factor": 1,
+					"artworkUid": "x3merux30oksez9e62qs9qr1"
+				},
+				"emissive": {
+					"artworkUid": "e5wqneejod7ph48y9pdjzyjs",
+					"color": "#ffffff",
+					"intensity": 0.45,
+					"bloom": {
+						"intensity": 0.25,
+						"radius": 0.12
+					}
+				}
+			},
+			{
+				"uid": "3125acf9-712e-4e23-a8f9-0911d4720d4c",
+				"title": "Dormant Waygate",
+				"artworkUid": "iiislf65vblt7x4ehokvkx4a",
+				"normal": {
+					"artworkUid": "llfp9hxahs53xzpvfirsp85m",
+					"strength": 1,
+					"influence": 0.6
+				},
+				"roughness": {
+					"factor": 1,
+					"artworkUid": "mf35cfkkneqt5gqqw3rsb602"
+				},
+				"metallic": {
+					"factor": 1,
+					"artworkUid": "y4x997tj7xplwn051upm7q9t"
+				},
+				"specular": {
+					"factor": 1,
+					"artworkUid": "x3merux30oksez9e62qs9qr1"
+				},
+				"emissive": {
+					"artworkUid": "yndpyp5eaxb8cm7j3f2vyxq3",
+					"color": "#ffffff",
+					"intensity": 0,
+					"bloom": {
+						"intensity": 0,
+						"radius": 0
+					}
+				}
+			},
+			{
+				"uid": "9aea427c-47ac-4917-8195-de3b084fd02c",
+				"title": "Broken Waygate",
+				"artworkUid": "av8hx7dcvmmdzn7l4p4glhhr",
+				"normal": {
+					"artworkUid": "rkdb6vog0wcx76w7fwgj7xfs",
+					"strength": 1,
+					"influence": 0.6
+				},
+				"roughness": {
+					"factor": 1,
+					"artworkUid": "y17fh5eq7hnj1mrvyguv6685"
+				},
+				"metallic": {
+					"factor": 1,
+					"artworkUid": "sa1ba3zbifotj93dpl8d04bk"
+				},
+				"specular": {
+					"factor": 1,
+					"artworkUid": "rwbz2sue7xw9kxvk3n2spr13"
+				},
+				"emissive": {
+					"artworkUid": "yndpyp5eaxb8cm7j3f2vyxq3",
+					"color": "#ffffff",
+					"intensity": 0,
+					"bloom": {
+						"intensity": 0,
+						"radius": 0
+					}
+				}
+			},
+			{
+				"uid": "175cb571-4150-4825-b52e-d99c7d12c9ee",
+				"title": "Boarded Waygate",
+				"artworkUid": "vbjrwv1lhzlt6ghikyayyc5r",
+				"normal": {
+					"artworkUid": "uii7rf3vpbxl2zzu9fgtlzbj",
+					"strength": 1,
+					"influence": 0.6
+				},
+				"roughness": {
+					"factor": 1,
+					"artworkUid": "e03fpvhdv3u9f3u0dgcjavjk"
+				},
+				"metallic": {
+					"factor": 1,
+					"artworkUid": "y4x997tj7xplwn051upm7q9t"
+				},
+				"specular": {
+					"factor": 1,
+					"artworkUid": "l00gbizhs5tr8odoghq3rqt8"
+				},
+				"emissive": {
+					"artworkUid": "kv7gi1f8eawhjagcbfm8x22f",
+					"color": "#ffffff",
+					"intensity": 0.45,
+					"bloom": {
+						"intensity": 0.25,
+						"radius": 0.12
+					}
+				}
+			},
+			{
+				"uid": "3c43d9ba-6394-4d14-aa93-014262e2cfce",
+				"title": "Partly Unboarded Waygate",
+				"artworkUid": "xx5nrxqaxhxekyg5ak16prlr",
+				"normal": {
+					"artworkUid": "gwfaxeedpicx04o1gv0xdk16",
+					"strength": 1,
+					"influence": 0.6
+				},
+				"roughness": {
+					"factor": 1,
+					"artworkUid": "cnzsc52cdxieqk5o8i5cjucp"
+				},
+				"metallic": {
+					"factor": 1,
+					"artworkUid": "y4x997tj7xplwn051upm7q9t"
+				},
+				"specular": {
+					"factor": 1,
+					"artworkUid": "pm1yb3u63xir0z6v58utjki2"
+				},
+				"emissive": {
+					"artworkUid": "iospu3lvzivayyst3m2xsyzg",
+					"color": "#ffffff",
+					"intensity": 0.45,
+					"bloom": {
+						"intensity": 0.25,
+						"radius": 0.12
+					}
+				}
+			},
+			{
+				"uid": "dfa4c00b-82ec-49fb-a2ce-bc4e532c3d91",
+				"title": "Burning Waygate",
+				"artworkUid": "uzs8impiqt3f30ahmj73pvjw",
+				"normal": {
+					"artworkUid": "lf7n33l54fjsu2fdgnkoory6",
+					"strength": 1,
+					"influence": 0.6
+				},
+				"roughness": {
+					"factor": 1,
+					"artworkUid": "d4pmipvplk5yvzsstihpuloz"
+				},
+				"metallic": {
+					"factor": 1,
+					"artworkUid": "y4x997tj7xplwn051upm7q9t"
+				},
+				"specular": {
+					"factor": 1,
+					"artworkUid": "kkebqtwb0rh3mbg42sp9zr9g"
+				},
+				"emissive": {
+					"artworkUid": "utek5638tdfifgafjwftnp9g",
+					"color": "#ffffff",
+					"intensity": 0.55,
+					"bloom": {
+						"intensity": 0.25,
+						"radius": 0.12
+					}
+				}
 			}
 		],
 		"atmospheres": [
@@ -4524,7 +4958,6 @@
 				"title": "Default",
 				"lighting": {
 					"type": "cycle",
-					"maxBrightness": 0.9,
 					"shadowCapacity": 1,
 					"timing": {
 						"midnight": {
@@ -4549,6 +4982,8 @@
 						}
 					},
 					"day": {
+						"maxBrightness": 0.9,
+						"bloom": 0.015,
 						"saturation": 1,
 						"body": {
 							"angle": 270,
@@ -4564,6 +4999,8 @@
 						}
 					},
 					"night": {
+						"maxBrightness": 0.9,
+						"bloom": 0,
 						"saturation": 0.8,
 						"body": {
 							"angle": 270,
@@ -4579,6 +5016,8 @@
 						}
 					},
 					"dawn": {
+						"maxBrightness": 0.9,
+						"bloom": 0.04,
 						"saturation": 0.9,
 						"board": {
 							"color": "#FFC590",
@@ -4590,21 +5029,25 @@
 						}
 					},
 					"noon": {
-						"saturation": 0.95,
+						"maxBrightness": 1,
+						"bloom": 0.12,
+						"saturation": 1,
 						"board": {
-							"color": "#FFE4AC",
-							"intensity": 0.55
+							"color": "#FFF9F0",
+							"intensity": 0.76
 						},
 						"items": {
-							"color": "#FFECC5",
-							"intensity": 0.6
+							"color": "#FFFBF5",
+							"intensity": 0.86
 						}
 					},
 					"midnight": {
+						"maxBrightness": 0.9,
+						"bloom": 0.025,
 						"saturation": 0.65,
 						"board": {
-							"color": "#45417F",
-							"intensity": 0.012
+							"color": "#A9C4FF",
+							"intensity": 0.04
 						},
 						"items": {
 							"color": "#64639D",
@@ -4612,6 +5055,8 @@
 						}
 					},
 					"dusk": {
+						"maxBrightness": 0.9,
+						"bloom": 0.06,
 						"saturation": 0.9,
 						"board": {
 							"color": "#FF705D",
@@ -4633,9 +5078,10 @@
 				"title": "Gallery",
 				"lighting": {
 					"type": "fixed",
-					"maxBrightness": 0.8,
 					"shadowCapacity": 1,
 					"frame": {
+						"maxBrightness": 0.8,
+						"bloom": 0,
 						"saturation": 0.75,
 						"board": {
 							"color": "#FFD1EA",
@@ -4653,9 +5099,10 @@
 				"title": "Inventory",
 				"lighting": {
 					"type": "fixed",
-					"maxBrightness": 0.9,
 					"shadowCapacity": 1,
 					"frame": {
+						"maxBrightness": 0.9,
+						"bloom": 0,
 						"saturation": 1,
 						"board": {
 							"color": "#FFF4FA",
@@ -4706,6 +5153,7 @@
 			{
 				"width": 13,
 				"height": 7,
+				"mask": [],
 				"board": [
 					{
 						"x": 3,
@@ -4960,6 +5408,7 @@
 			{
 				"width": 15,
 				"height": 8,
+				"mask": [],
 				"board": [
 					{
 						"x": 1,
@@ -5144,6 +5593,7 @@
 			{
 				"width": 7,
 				"height": 5,
+				"mask": [],
 				"board": [
 					{
 						"x": 0,
@@ -5278,6 +5728,7 @@
 			{
 				"width": 11,
 				"height": 7,
+				"mask": [],
 				"board": [
 					{
 						"x": 0,
@@ -5487,6 +5938,7 @@
 			{
 				"width": 11,
 				"height": 7,
+				"mask": [],
 				"board": [
 					{
 						"x": 0,
@@ -5756,6 +6208,7 @@
 			{
 				"width": 11,
 				"height": 7,
+				"mask": [],
 				"board": [
 					{
 						"x": 0,
@@ -5995,6 +6448,7 @@
 			{
 				"width": 9,
 				"height": 6,
+				"mask": [],
 				"board": [
 					{
 						"x": 0,
@@ -6189,6 +6643,104 @@
 			{
 				"width": 11,
 				"height": 11,
+				"mask": [
+					{
+						"x": 0,
+						"y": 0
+					},
+					{
+						"x": 1,
+						"y": 0
+					},
+					{
+						"x": 2,
+						"y": 0
+					},
+					{
+						"x": 8,
+						"y": 0
+					},
+					{
+						"x": 9,
+						"y": 0
+					},
+					{
+						"x": 10,
+						"y": 0
+					},
+					{
+						"x": 0,
+						"y": 1
+					},
+					{
+						"x": 1,
+						"y": 1
+					},
+					{
+						"x": 9,
+						"y": 1
+					},
+					{
+						"x": 10,
+						"y": 1
+					},
+					{
+						"x": 0,
+						"y": 2
+					},
+					{
+						"x": 10,
+						"y": 2
+					},
+					{
+						"x": 0,
+						"y": 8
+					},
+					{
+						"x": 10,
+						"y": 8
+					},
+					{
+						"x": 0,
+						"y": 9
+					},
+					{
+						"x": 1,
+						"y": 9
+					},
+					{
+						"x": 9,
+						"y": 9
+					},
+					{
+						"x": 10,
+						"y": 9
+					},
+					{
+						"x": 0,
+						"y": 10
+					},
+					{
+						"x": 1,
+						"y": 10
+					},
+					{
+						"x": 2,
+						"y": 10
+					},
+					{
+						"x": 8,
+						"y": 10
+					},
+					{
+						"x": 9,
+						"y": 10
+					},
+					{
+						"x": 10,
+						"y": 10
+					}
+				],
 				"board": [
 					{
 						"x": 0,
@@ -6398,7 +6950,11 @@
 				],
 				"uid": "dop64hyuc7m0p78aokn60rg4",
 				"title": "The Little Western Observatory — Lens Workshop",
-				"atmosphereUid": "ad973f37-916b-441e-bf71-f31035e34223",
+				"atmosphereUid": "ad973f37-916b-441e-bf71-f31035e34223"
+			},
+			{
+				"width": 9,
+				"height": 9,
 				"mask": [
 					{
 						"x": 0,
@@ -6409,7 +6965,7 @@
 						"y": 0
 					},
 					{
-						"x": 2,
+						"x": 7,
 						"y": 0
 					},
 					{
@@ -6417,90 +6973,38 @@
 						"y": 0
 					},
 					{
-						"x": 9,
-						"y": 0
-					},
-					{
-						"x": 10,
-						"y": 0
-					},
-					{
 						"x": 0,
 						"y": 1
-					},
-					{
-						"x": 1,
-						"y": 1
-					},
-					{
-						"x": 9,
-						"y": 1
-					},
-					{
-						"x": 10,
-						"y": 1
-					},
-					{
-						"x": 0,
-						"y": 2
-					},
-					{
-						"x": 10,
-						"y": 2
-					},
-					{
-						"x": 0,
-						"y": 8
-					},
-					{
-						"x": 10,
-						"y": 8
-					},
-					{
-						"x": 0,
-						"y": 9
-					},
-					{
-						"x": 1,
-						"y": 9
-					},
-					{
-						"x": 9,
-						"y": 9
-					},
-					{
-						"x": 10,
-						"y": 9
-					},
-					{
-						"x": 0,
-						"y": 10
-					},
-					{
-						"x": 1,
-						"y": 10
-					},
-					{
-						"x": 2,
-						"y": 10
 					},
 					{
 						"x": 8,
-						"y": 10
+						"y": 1
 					},
 					{
-						"x": 9,
-						"y": 10
+						"x": 0,
+						"y": 7
 					},
 					{
-						"x": 10,
-						"y": 10
+						"x": 8,
+						"y": 7
+					},
+					{
+						"x": 0,
+						"y": 8
+					},
+					{
+						"x": 1,
+						"y": 8
+					},
+					{
+						"x": 7,
+						"y": 8
+					},
+					{
+						"x": 8,
+						"y": 8
 					}
-				]
-			},
-			{
-				"width": 9,
-				"height": 9,
+				],
 				"board": [
 					{
 						"x": 0,
@@ -6645,61 +7149,12 @@
 				],
 				"uid": "rdq9mjf7q8n5a2c5s78w1lvi",
 				"title": "The Little Western Observatory — Mirror Archive",
-				"atmosphereUid": "ad973f37-916b-441e-bf71-f31035e34223",
-				"mask": [
-					{
-						"x": 0,
-						"y": 0
-					},
-					{
-						"x": 1,
-						"y": 0
-					},
-					{
-						"x": 7,
-						"y": 0
-					},
-					{
-						"x": 8,
-						"y": 0
-					},
-					{
-						"x": 0,
-						"y": 1
-					},
-					{
-						"x": 8,
-						"y": 1
-					},
-					{
-						"x": 0,
-						"y": 7
-					},
-					{
-						"x": 8,
-						"y": 7
-					},
-					{
-						"x": 0,
-						"y": 8
-					},
-					{
-						"x": 1,
-						"y": 8
-					},
-					{
-						"x": 7,
-						"y": 8
-					},
-					{
-						"x": 8,
-						"y": 8
-					}
-				]
+				"atmosphereUid": "ad973f37-916b-441e-bf71-f31035e34223"
 			},
 			{
 				"width": 9,
 				"height": 6,
+				"mask": [],
 				"board": [
 					{
 						"x": 0,
@@ -6844,6 +7299,7 @@
 			{
 				"width": 11,
 				"height": 6,
+				"mask": [],
 				"board": [
 					{
 						"x": 0,
@@ -6988,6 +7444,7 @@
 			{
 				"width": 12,
 				"height": 7,
+				"mask": [],
 				"board": [
 					{
 						"x": 0,
@@ -7247,6 +7704,7 @@
 			{
 				"width": 11,
 				"height": 8,
+				"mask": [],
 				"board": [
 					{
 						"x": 0,
@@ -7486,6 +7944,7 @@
 			{
 				"width": 10,
 				"height": 7,
+				"mask": [],
 				"board": [
 					{
 						"x": 0,
@@ -7675,6 +8134,7 @@
 			{
 				"width": 13,
 				"height": 7,
+				"mask": [],
 				"board": [
 					{
 						"x": 0,
@@ -7834,6 +8294,7 @@
 			{
 				"width": 13,
 				"height": 7,
+				"mask": [],
 				"board": [
 					{
 						"x": 0,
@@ -7988,6 +8449,7 @@
 			{
 				"width": 9,
 				"height": 7,
+				"mask": [],
 				"board": [
 					{
 						"x": 0,
@@ -8122,6 +8584,7 @@
 			{
 				"width": 10,
 				"height": 6,
+				"mask": [],
 				"board": [
 					{
 						"x": 0,
@@ -8266,6 +8729,7 @@
 			{
 				"width": 9,
 				"height": 5,
+				"mask": [],
 				"board": [
 					{
 						"x": 0,
@@ -8420,6 +8884,7 @@
 			{
 				"width": 8,
 				"height": 5,
+				"mask": [],
 				"board": [
 					{
 						"x": 7,
@@ -8514,6 +8979,7 @@
 			{
 				"width": 7,
 				"height": 5,
+				"mask": [],
 				"board": [
 					{
 						"x": 3,
@@ -8548,6 +9014,7 @@
 			{
 				"width": 9,
 				"height": 5,
+				"mask": [],
 				"board": [
 					{
 						"x": 0,
@@ -8707,6 +9174,7 @@
 			{
 				"width": 11,
 				"height": 7,
+				"mask": [],
 				"board": [
 					{
 						"x": 0,
@@ -8876,6 +9344,7 @@
 			{
 				"width": 11,
 				"height": 7,
+				"mask": [],
 				"board": [
 					{
 						"x": 0,
@@ -9045,6 +9514,7 @@
 			{
 				"width": 11,
 				"height": 7,
+				"mask": [],
 				"board": [
 					{
 						"x": 5,
@@ -9139,6 +9609,7 @@
 			{
 				"width": 13,
 				"height": 7,
+				"mask": [],
 				"board": [
 					{
 						"x": 0,
@@ -51836,6 +52307,7 @@
 													"max": 1
 												},
 												"placement": "drop",
+												"spaceUid": "l3y9r2cky10eu8ghgt321fr9",
 												"rules": [
 													{
 														"when": [
@@ -51856,8 +52328,7 @@
 												"position": {
 													"x": 5,
 													"y": 1
-												},
-												"spaceUid": "l3y9r2cky10eu8ghgt321fr9"
+												}
 											},
 											{
 												"type": "item",
@@ -51867,6 +52338,7 @@
 													"max": 1
 												},
 												"placement": "drop",
+												"spaceUid": "l3y9r2cky10eu8ghgt321fr9",
 												"rules": [
 													{
 														"when": [
@@ -51887,8 +52359,7 @@
 												"position": {
 													"x": 3,
 													"y": 2
-												},
-												"spaceUid": "l3y9r2cky10eu8ghgt321fr9"
+												}
 											}
 										]
 									}
@@ -51950,6 +52421,7 @@
 													"max": 1
 												},
 												"placement": "drop",
+												"spaceUid": "l3y9r2cky10eu8ghgt321fr9",
 												"rules": [
 													{
 														"when": [
@@ -51970,8 +52442,7 @@
 												"position": {
 													"x": 5,
 													"y": 1
-												},
-												"spaceUid": "l3y9r2cky10eu8ghgt321fr9"
+												}
 											},
 											{
 												"type": "item",
@@ -51981,6 +52452,7 @@
 													"max": 1
 												},
 												"placement": "drop",
+												"spaceUid": "l3y9r2cky10eu8ghgt321fr9",
 												"rules": [
 													{
 														"when": [
@@ -52001,8 +52473,7 @@
 												"position": {
 													"x": 3,
 													"y": 2
-												},
-												"spaceUid": "l3y9r2cky10eu8ghgt321fr9"
+												}
 											}
 										]
 									}
@@ -52054,6 +52525,7 @@
 													"max": 1
 												},
 												"placement": "drop",
+												"spaceUid": "l3y9r2cky10eu8ghgt321fr9",
 												"rules": [
 													{
 														"when": [
@@ -52074,8 +52546,7 @@
 												"position": {
 													"x": 5,
 													"y": 1
-												},
-												"spaceUid": "l3y9r2cky10eu8ghgt321fr9"
+												}
 											},
 											{
 												"type": "item",
@@ -52085,6 +52556,7 @@
 													"max": 1
 												},
 												"placement": "drop",
+												"spaceUid": "l3y9r2cky10eu8ghgt321fr9",
 												"rules": [
 													{
 														"when": [
@@ -52105,8 +52577,7 @@
 												"position": {
 													"x": 3,
 													"y": 2
-												},
-												"spaceUid": "l3y9r2cky10eu8ghgt321fr9"
+												}
 											}
 										]
 									}
@@ -52158,6 +52629,7 @@
 													"max": 1
 												},
 												"placement": "drop",
+												"spaceUid": "l3y9r2cky10eu8ghgt321fr9",
 												"rules": [
 													{
 														"when": [
@@ -52178,8 +52650,7 @@
 												"position": {
 													"x": 5,
 													"y": 1
-												},
-												"spaceUid": "l3y9r2cky10eu8ghgt321fr9"
+												}
 											},
 											{
 												"type": "item",
@@ -52189,6 +52660,7 @@
 													"max": 1
 												},
 												"placement": "drop",
+												"spaceUid": "l3y9r2cky10eu8ghgt321fr9",
 												"rules": [
 													{
 														"when": [
@@ -52209,8 +52681,7 @@
 												"position": {
 													"x": 3,
 													"y": 2
-												},
-												"spaceUid": "l3y9r2cky10eu8ghgt321fr9"
+												}
 											}
 										]
 									}
@@ -52772,6 +53243,7 @@
 													"max": 1
 												},
 												"placement": "drop",
+												"spaceUid": "l3y9r2cky10eu8ghgt321fr9",
 												"rules": [
 													{
 														"when": [
@@ -52792,8 +53264,7 @@
 												"position": {
 													"x": 5,
 													"y": 1
-												},
-												"spaceUid": "l3y9r2cky10eu8ghgt321fr9"
+												}
 											},
 											{
 												"type": "item",
@@ -52803,6 +53274,7 @@
 													"max": 1
 												},
 												"placement": "drop",
+												"spaceUid": "l3y9r2cky10eu8ghgt321fr9",
 												"rules": [
 													{
 														"when": [
@@ -52823,8 +53295,7 @@
 												"position": {
 													"x": 3,
 													"y": 2
-												},
-												"spaceUid": "l3y9r2cky10eu8ghgt321fr9"
+												}
 											}
 										]
 									}
@@ -52876,6 +53347,7 @@
 													"max": 1
 												},
 												"placement": "drop",
+												"spaceUid": "l3y9r2cky10eu8ghgt321fr9",
 												"rules": [
 													{
 														"when": [
@@ -52896,8 +53368,7 @@
 												"position": {
 													"x": 5,
 													"y": 1
-												},
-												"spaceUid": "l3y9r2cky10eu8ghgt321fr9"
+												}
 											},
 											{
 												"type": "item",
@@ -52907,6 +53378,7 @@
 													"max": 1
 												},
 												"placement": "drop",
+												"spaceUid": "l3y9r2cky10eu8ghgt321fr9",
 												"rules": [
 													{
 														"when": [
@@ -52927,8 +53399,7 @@
 												"position": {
 													"x": 3,
 													"y": 2
-												},
-												"spaceUid": "l3y9r2cky10eu8ghgt321fr9"
+												}
 											}
 										]
 									}
@@ -52970,6 +53441,7 @@
 													"max": 1
 												},
 												"placement": "drop",
+												"spaceUid": "l3y9r2cky10eu8ghgt321fr9",
 												"rules": [
 													{
 														"when": [
@@ -52990,8 +53462,7 @@
 												"position": {
 													"x": 5,
 													"y": 1
-												},
-												"spaceUid": "l3y9r2cky10eu8ghgt321fr9"
+												}
 											},
 											{
 												"type": "item",
@@ -53001,6 +53472,7 @@
 													"max": 1
 												},
 												"placement": "drop",
+												"spaceUid": "l3y9r2cky10eu8ghgt321fr9",
 												"rules": [
 													{
 														"when": [
@@ -53021,8 +53493,7 @@
 												"position": {
 													"x": 3,
 													"y": 2
-												},
-												"spaceUid": "l3y9r2cky10eu8ghgt321fr9"
+												}
 											}
 										]
 									}
@@ -53064,6 +53535,7 @@
 													"max": 1
 												},
 												"placement": "drop",
+												"spaceUid": "l3y9r2cky10eu8ghgt321fr9",
 												"rules": [
 													{
 														"when": [
@@ -53084,8 +53556,7 @@
 												"position": {
 													"x": 5,
 													"y": 1
-												},
-												"spaceUid": "l3y9r2cky10eu8ghgt321fr9"
+												}
 											},
 											{
 												"type": "item",
@@ -53095,6 +53566,7 @@
 													"max": 1
 												},
 												"placement": "drop",
+												"spaceUid": "l3y9r2cky10eu8ghgt321fr9",
 												"rules": [
 													{
 														"when": [
@@ -53115,8 +53587,7 @@
 												"position": {
 													"x": 3,
 													"y": 2
-												},
-												"spaceUid": "l3y9r2cky10eu8ghgt321fr9"
+												}
 											}
 										]
 									}
@@ -58691,8 +59162,26 @@
 				"artwork": {
 					"scale": 1,
 					"default": [
-						"e66bc81d-a6ec-4c80-8ca5-d01b9273f1f3"
+						"9f51639e-82c5-4e01-9234-9f05e72aa16f"
 					]
+				},
+				"lighting": {
+					"shadow": true,
+					"shadowOffset": {
+						"x": 0,
+						"y": 0
+					},
+					"occlusionColor": "#241B30",
+					"source": {
+						"color": "#57E3DF",
+						"intensity": 3,
+						"saturation": 1,
+						"itemTint": {
+							"color": "#64DCD8",
+							"strength": 1
+						},
+						"radius": 6
+					}
 				},
 				"merge": [
 					{
@@ -58710,7 +59199,7 @@
 						"uid": "zxweqiuj75fmbtuofjr0ctri",
 						"title": "Enter",
 						"ui": "default",
-						"artwork": "hk4e8ywhk9rw8xfza8wgc78x",
+						"artwork": "y3gen3ofz47rhw6k0948gubc",
 						"trigger": "manual",
 						"weight": 1,
 						"default": true,
@@ -60209,12 +60698,12 @@
 													"max": 1
 												},
 												"placement": "drop",
+												"spaceUid": "l3y9r2cky10eu8ghgt321fr9",
 												"rules": [],
 												"position": {
 													"x": 6,
 													"y": 2
-												},
-												"spaceUid": "l3y9r2cky10eu8ghgt321fr9"
+												}
 											}
 										]
 									}
@@ -61550,8 +62039,26 @@
 				"artwork": {
 					"scale": 1,
 					"default": [
-						"e66bc81d-a6ec-4c80-8ca5-d01b9273f1f3"
+						"9f51639e-82c5-4e01-9234-9f05e72aa16f"
 					]
+				},
+				"lighting": {
+					"shadow": true,
+					"shadowOffset": {
+						"x": 0,
+						"y": 0
+					},
+					"occlusionColor": "#241B30",
+					"source": {
+						"color": "#57E3DF",
+						"intensity": 3,
+						"saturation": 1,
+						"itemTint": {
+							"color": "#64DCD8",
+							"strength": 1
+						},
+						"radius": 6
+					}
 				},
 				"merge": [
 					{
@@ -61569,7 +62076,7 @@
 						"uid": "an3tna646y7u2e8yvt04lmwm",
 						"title": "Return To The Clearing",
 						"ui": "default",
-						"artwork": "hk4e8ywhk9rw8xfza8wgc78x",
+						"artwork": "y3gen3ofz47rhw6k0948gubc",
 						"trigger": "manual",
 						"weight": 1,
 						"default": true,
@@ -62011,7 +62518,7 @@
 				"artwork": {
 					"scale": 1,
 					"default": [
-						"65f8cbdc-6a04-4a12-be09-dcb7f67b1292"
+						"9aea427c-47ac-4917-8195-de3b084fd02c"
 					]
 				},
 				"maxQueueSize": 1,
@@ -62544,6 +63051,7 @@
 													"max": 1
 												},
 												"placement": "drop",
+												"spaceUid": "l3y9r2cky10eu8ghgt321fr9",
 												"rules": [
 													{
 														"when": [
@@ -62564,8 +63072,7 @@
 												"position": {
 													"x": 5,
 													"y": 1
-												},
-												"spaceUid": "l3y9r2cky10eu8ghgt321fr9"
+												}
 											},
 											{
 												"type": "item",
@@ -62575,6 +63082,7 @@
 													"max": 1
 												},
 												"placement": "drop",
+												"spaceUid": "l3y9r2cky10eu8ghgt321fr9",
 												"rules": [
 													{
 														"when": [
@@ -62595,8 +63103,7 @@
 												"position": {
 													"x": 3,
 													"y": 2
-												},
-												"spaceUid": "l3y9r2cky10eu8ghgt321fr9"
+												}
 											}
 										]
 									}
@@ -62658,6 +63165,7 @@
 													"max": 1
 												},
 												"placement": "drop",
+												"spaceUid": "l3y9r2cky10eu8ghgt321fr9",
 												"rules": [
 													{
 														"when": [
@@ -62678,8 +63186,7 @@
 												"position": {
 													"x": 5,
 													"y": 1
-												},
-												"spaceUid": "l3y9r2cky10eu8ghgt321fr9"
+												}
 											},
 											{
 												"type": "item",
@@ -62689,6 +63196,7 @@
 													"max": 1
 												},
 												"placement": "drop",
+												"spaceUid": "l3y9r2cky10eu8ghgt321fr9",
 												"rules": [
 													{
 														"when": [
@@ -62709,8 +63217,7 @@
 												"position": {
 													"x": 3,
 													"y": 2
-												},
-												"spaceUid": "l3y9r2cky10eu8ghgt321fr9"
+												}
 											}
 										]
 									}
@@ -62762,6 +63269,7 @@
 													"max": 1
 												},
 												"placement": "drop",
+												"spaceUid": "l3y9r2cky10eu8ghgt321fr9",
 												"rules": [
 													{
 														"when": [
@@ -62782,8 +63290,7 @@
 												"position": {
 													"x": 5,
 													"y": 1
-												},
-												"spaceUid": "l3y9r2cky10eu8ghgt321fr9"
+												}
 											},
 											{
 												"type": "item",
@@ -62793,6 +63300,7 @@
 													"max": 1
 												},
 												"placement": "drop",
+												"spaceUid": "l3y9r2cky10eu8ghgt321fr9",
 												"rules": [
 													{
 														"when": [
@@ -62813,8 +63321,7 @@
 												"position": {
 													"x": 3,
 													"y": 2
-												},
-												"spaceUid": "l3y9r2cky10eu8ghgt321fr9"
+												}
 											}
 										]
 									}
@@ -62866,6 +63373,7 @@
 													"max": 1
 												},
 												"placement": "drop",
+												"spaceUid": "l3y9r2cky10eu8ghgt321fr9",
 												"rules": [
 													{
 														"when": [
@@ -62886,8 +63394,7 @@
 												"position": {
 													"x": 5,
 													"y": 1
-												},
-												"spaceUid": "l3y9r2cky10eu8ghgt321fr9"
+												}
 											},
 											{
 												"type": "item",
@@ -62897,6 +63404,7 @@
 													"max": 1
 												},
 												"placement": "drop",
+												"spaceUid": "l3y9r2cky10eu8ghgt321fr9",
 												"rules": [
 													{
 														"when": [
@@ -62917,8 +63425,7 @@
 												"position": {
 													"x": 3,
 													"y": 2
-												},
-												"spaceUid": "l3y9r2cky10eu8ghgt321fr9"
+												}
 											}
 										]
 									}
@@ -63669,8 +64176,26 @@
 				"artwork": {
 					"scale": 1,
 					"default": [
-						"e66bc81d-a6ec-4c80-8ca5-d01b9273f1f3"
+						"9f51639e-82c5-4e01-9234-9f05e72aa16f"
 					]
+				},
+				"lighting": {
+					"shadow": true,
+					"shadowOffset": {
+						"x": 0,
+						"y": 0
+					},
+					"occlusionColor": "#241B30",
+					"source": {
+						"color": "#57E3DF",
+						"intensity": 3,
+						"saturation": 1,
+						"itemTint": {
+							"color": "#64DCD8",
+							"strength": 1
+						},
+						"radius": 6
+					}
 				},
 				"merge": [
 					{
@@ -63688,7 +64213,7 @@
 						"uid": "gnngd1fpoj6bq69rwehrk4wz",
 						"title": "Return To The Workshop",
 						"ui": "default",
-						"artwork": "hk4e8ywhk9rw8xfza8wgc78x",
+						"artwork": "y3gen3ofz47rhw6k0948gubc",
 						"trigger": "manual",
 						"weight": 1,
 						"default": true,
@@ -63890,7 +64415,7 @@
 				"artwork": {
 					"scale": 1,
 					"default": [
-						"65f8cbdc-6a04-4a12-be09-dcb7f67b1292"
+						"9aea427c-47ac-4917-8195-de3b084fd02c"
 					]
 				},
 				"maxQueueSize": 1,
@@ -66080,6 +66605,7 @@
 													"max": 1
 												},
 												"placement": "drop",
+												"spaceUid": "l3y9r2cky10eu8ghgt321fr9",
 												"rules": [
 													{
 														"when": [
@@ -66100,8 +66626,7 @@
 												"position": {
 													"x": 5,
 													"y": 1
-												},
-												"spaceUid": "l3y9r2cky10eu8ghgt321fr9"
+												}
 											},
 											{
 												"type": "item",
@@ -66111,6 +66636,7 @@
 													"max": 1
 												},
 												"placement": "drop",
+												"spaceUid": "l3y9r2cky10eu8ghgt321fr9",
 												"rules": [
 													{
 														"when": [
@@ -66131,8 +66657,7 @@
 												"position": {
 													"x": 3,
 													"y": 2
-												},
-												"spaceUid": "l3y9r2cky10eu8ghgt321fr9"
+												}
 											}
 										]
 									}
@@ -66194,6 +66719,7 @@
 													"max": 1
 												},
 												"placement": "drop",
+												"spaceUid": "l3y9r2cky10eu8ghgt321fr9",
 												"rules": [
 													{
 														"when": [
@@ -66214,8 +66740,7 @@
 												"position": {
 													"x": 5,
 													"y": 1
-												},
-												"spaceUid": "l3y9r2cky10eu8ghgt321fr9"
+												}
 											},
 											{
 												"type": "item",
@@ -66225,6 +66750,7 @@
 													"max": 1
 												},
 												"placement": "drop",
+												"spaceUid": "l3y9r2cky10eu8ghgt321fr9",
 												"rules": [
 													{
 														"when": [
@@ -66245,8 +66771,7 @@
 												"position": {
 													"x": 3,
 													"y": 2
-												},
-												"spaceUid": "l3y9r2cky10eu8ghgt321fr9"
+												}
 											}
 										]
 									}
@@ -66298,6 +66823,7 @@
 													"max": 1
 												},
 												"placement": "drop",
+												"spaceUid": "l3y9r2cky10eu8ghgt321fr9",
 												"rules": [
 													{
 														"when": [
@@ -66318,8 +66844,7 @@
 												"position": {
 													"x": 5,
 													"y": 1
-												},
-												"spaceUid": "l3y9r2cky10eu8ghgt321fr9"
+												}
 											},
 											{
 												"type": "item",
@@ -66329,6 +66854,7 @@
 													"max": 1
 												},
 												"placement": "drop",
+												"spaceUid": "l3y9r2cky10eu8ghgt321fr9",
 												"rules": [
 													{
 														"when": [
@@ -66349,8 +66875,7 @@
 												"position": {
 													"x": 3,
 													"y": 2
-												},
-												"spaceUid": "l3y9r2cky10eu8ghgt321fr9"
+												}
 											}
 										]
 									}
@@ -66402,6 +66927,7 @@
 													"max": 1
 												},
 												"placement": "drop",
+												"spaceUid": "l3y9r2cky10eu8ghgt321fr9",
 												"rules": [
 													{
 														"when": [
@@ -66422,8 +66948,7 @@
 												"position": {
 													"x": 5,
 													"y": 1
-												},
-												"spaceUid": "l3y9r2cky10eu8ghgt321fr9"
+												}
 											},
 											{
 												"type": "item",
@@ -66433,6 +66958,7 @@
 													"max": 1
 												},
 												"placement": "drop",
+												"spaceUid": "l3y9r2cky10eu8ghgt321fr9",
 												"rules": [
 													{
 														"when": [
@@ -66453,8 +66979,7 @@
 												"position": {
 													"x": 3,
 													"y": 2
-												},
-												"spaceUid": "l3y9r2cky10eu8ghgt321fr9"
+												}
 											}
 										]
 									}
@@ -68390,12 +68915,12 @@
 													"max": 1
 												},
 												"placement": "drop",
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1",
 												"rules": [],
 												"position": {
 													"x": 6,
 													"y": 4
-												},
-												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
+												}
 											},
 											{
 												"type": "item",
@@ -68405,12 +68930,12 @@
 													"max": 1
 												},
 												"placement": "drop",
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1",
 												"rules": [],
 												"position": {
 													"x": 5,
 													"y": 2
-												},
-												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
+												}
 											},
 											{
 												"type": "item",
@@ -68420,12 +68945,12 @@
 													"max": 1
 												},
 												"placement": "drop",
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1",
 												"rules": [],
 												"position": {
 													"x": 8,
 													"y": 3
-												},
-												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
+												}
 											},
 											{
 												"type": "item",
@@ -68435,12 +68960,12 @@
 													"max": 1
 												},
 												"placement": "drop",
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1",
 												"rules": [],
 												"position": {
 													"x": 1,
 													"y": 0
-												},
-												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
+												}
 											},
 											{
 												"type": "item",
@@ -68450,12 +68975,12 @@
 													"max": 1
 												},
 												"placement": "drop",
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1",
 												"rules": [],
 												"position": {
 													"x": 10,
 													"y": 0
-												},
-												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
+												}
 											},
 											{
 												"type": "item",
@@ -68465,12 +68990,12 @@
 													"max": 1
 												},
 												"placement": "drop",
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1",
 												"rules": [],
 												"position": {
 													"x": 11,
 													"y": 5
-												},
-												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
+												}
 											},
 											{
 												"type": "item",
@@ -68480,12 +69005,12 @@
 													"max": 1
 												},
 												"placement": "drop",
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1",
 												"rules": [],
 												"position": {
 													"x": 12,
 													"y": 6
-												},
-												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
+												}
 											},
 											{
 												"type": "item",
@@ -68495,12 +69020,12 @@
 													"max": 1
 												},
 												"placement": "drop",
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1",
 												"rules": [],
 												"position": {
 													"x": 3,
 													"y": 1
-												},
-												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
+												}
 											}
 										]
 									}
@@ -68802,12 +69327,12 @@
 													"max": 1
 												},
 												"placement": "drop",
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1",
 												"rules": [],
 												"position": {
 													"x": 6,
 													"y": 4
-												},
-												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
+												}
 											},
 											{
 												"type": "item",
@@ -68817,12 +69342,12 @@
 													"max": 1
 												},
 												"placement": "drop",
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1",
 												"rules": [],
 												"position": {
 													"x": 5,
 													"y": 2
-												},
-												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
+												}
 											},
 											{
 												"type": "item",
@@ -68832,12 +69357,12 @@
 													"max": 1
 												},
 												"placement": "drop",
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1",
 												"rules": [],
 												"position": {
 													"x": 8,
 													"y": 3
-												},
-												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
+												}
 											},
 											{
 												"type": "item",
@@ -68847,12 +69372,12 @@
 													"max": 1
 												},
 												"placement": "drop",
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1",
 												"rules": [],
 												"position": {
 													"x": 1,
 													"y": 0
-												},
-												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
+												}
 											},
 											{
 												"type": "item",
@@ -68862,12 +69387,12 @@
 													"max": 1
 												},
 												"placement": "drop",
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1",
 												"rules": [],
 												"position": {
 													"x": 10,
 													"y": 0
-												},
-												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
+												}
 											},
 											{
 												"type": "item",
@@ -68877,12 +69402,12 @@
 													"max": 1
 												},
 												"placement": "drop",
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1",
 												"rules": [],
 												"position": {
 													"x": 11,
 													"y": 5
-												},
-												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
+												}
 											},
 											{
 												"type": "item",
@@ -68892,12 +69417,12 @@
 													"max": 1
 												},
 												"placement": "drop",
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1",
 												"rules": [],
 												"position": {
 													"x": 12,
 													"y": 6
-												},
-												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
+												}
 											},
 											{
 												"type": "item",
@@ -68907,12 +69432,12 @@
 													"max": 1
 												},
 												"placement": "drop",
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1",
 												"rules": [],
 												"position": {
 													"x": 3,
 													"y": 1
-												},
-												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
+												}
 											}
 										]
 									}
@@ -69214,12 +69739,12 @@
 													"max": 1
 												},
 												"placement": "drop",
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1",
 												"rules": [],
 												"position": {
 													"x": 6,
 													"y": 4
-												},
-												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
+												}
 											},
 											{
 												"type": "item",
@@ -69229,12 +69754,12 @@
 													"max": 1
 												},
 												"placement": "drop",
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1",
 												"rules": [],
 												"position": {
 													"x": 5,
 													"y": 2
-												},
-												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
+												}
 											},
 											{
 												"type": "item",
@@ -69244,12 +69769,12 @@
 													"max": 1
 												},
 												"placement": "drop",
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1",
 												"rules": [],
 												"position": {
 													"x": 8,
 													"y": 3
-												},
-												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
+												}
 											},
 											{
 												"type": "item",
@@ -69259,12 +69784,12 @@
 													"max": 1
 												},
 												"placement": "drop",
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1",
 												"rules": [],
 												"position": {
 													"x": 1,
 													"y": 0
-												},
-												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
+												}
 											},
 											{
 												"type": "item",
@@ -69274,12 +69799,12 @@
 													"max": 1
 												},
 												"placement": "drop",
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1",
 												"rules": [],
 												"position": {
 													"x": 10,
 													"y": 0
-												},
-												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
+												}
 											},
 											{
 												"type": "item",
@@ -69289,12 +69814,12 @@
 													"max": 1
 												},
 												"placement": "drop",
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1",
 												"rules": [],
 												"position": {
 													"x": 11,
 													"y": 5
-												},
-												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
+												}
 											},
 											{
 												"type": "item",
@@ -69304,12 +69829,12 @@
 													"max": 1
 												},
 												"placement": "drop",
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1",
 												"rules": [],
 												"position": {
 													"x": 12,
 													"y": 6
-												},
-												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
+												}
 											},
 											{
 												"type": "item",
@@ -69319,12 +69844,12 @@
 													"max": 1
 												},
 												"placement": "drop",
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1",
 												"rules": [],
 												"position": {
 													"x": 3,
 													"y": 1
-												},
-												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
+												}
 											}
 										]
 									}
@@ -69626,12 +70151,12 @@
 													"max": 1
 												},
 												"placement": "drop",
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1",
 												"rules": [],
 												"position": {
 													"x": 6,
 													"y": 4
-												},
-												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
+												}
 											},
 											{
 												"type": "item",
@@ -69641,12 +70166,12 @@
 													"max": 1
 												},
 												"placement": "drop",
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1",
 												"rules": [],
 												"position": {
 													"x": 5,
 													"y": 2
-												},
-												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
+												}
 											},
 											{
 												"type": "item",
@@ -69656,12 +70181,12 @@
 													"max": 1
 												},
 												"placement": "drop",
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1",
 												"rules": [],
 												"position": {
 													"x": 8,
 													"y": 3
-												},
-												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
+												}
 											},
 											{
 												"type": "item",
@@ -69671,12 +70196,12 @@
 													"max": 1
 												},
 												"placement": "drop",
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1",
 												"rules": [],
 												"position": {
 													"x": 1,
 													"y": 0
-												},
-												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
+												}
 											},
 											{
 												"type": "item",
@@ -69686,12 +70211,12 @@
 													"max": 1
 												},
 												"placement": "drop",
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1",
 												"rules": [],
 												"position": {
 													"x": 10,
 													"y": 0
-												},
-												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
+												}
 											},
 											{
 												"type": "item",
@@ -69701,12 +70226,12 @@
 													"max": 1
 												},
 												"placement": "drop",
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1",
 												"rules": [],
 												"position": {
 													"x": 11,
 													"y": 5
-												},
-												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
+												}
 											},
 											{
 												"type": "item",
@@ -69716,12 +70241,12 @@
 													"max": 1
 												},
 												"placement": "drop",
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1",
 												"rules": [],
 												"position": {
 													"x": 12,
 													"y": 6
-												},
-												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
+												}
 											},
 											{
 												"type": "item",
@@ -69731,12 +70256,12 @@
 													"max": 1
 												},
 												"placement": "drop",
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1",
 												"rules": [],
 												"position": {
 													"x": 3,
 													"y": 1
-												},
-												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
+												}
 											}
 										]
 									}
@@ -70720,12 +71245,12 @@
 													"max": 1
 												},
 												"placement": "drop",
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1",
 												"rules": [],
 												"position": {
 													"x": 6,
 													"y": 4
-												},
-												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
+												}
 											},
 											{
 												"type": "item",
@@ -70735,12 +71260,12 @@
 													"max": 1
 												},
 												"placement": "drop",
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1",
 												"rules": [],
 												"position": {
 													"x": 5,
 													"y": 2
-												},
-												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
+												}
 											},
 											{
 												"type": "item",
@@ -70750,12 +71275,12 @@
 													"max": 1
 												},
 												"placement": "drop",
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1",
 												"rules": [],
 												"position": {
 													"x": 8,
 													"y": 3
-												},
-												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
+												}
 											},
 											{
 												"type": "item",
@@ -70765,12 +71290,12 @@
 													"max": 1
 												},
 												"placement": "drop",
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1",
 												"rules": [],
 												"position": {
 													"x": 1,
 													"y": 0
-												},
-												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
+												}
 											},
 											{
 												"type": "item",
@@ -70780,12 +71305,12 @@
 													"max": 1
 												},
 												"placement": "drop",
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1",
 												"rules": [],
 												"position": {
 													"x": 10,
 													"y": 0
-												},
-												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
+												}
 											},
 											{
 												"type": "item",
@@ -70795,12 +71320,12 @@
 													"max": 1
 												},
 												"placement": "drop",
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1",
 												"rules": [],
 												"position": {
 													"x": 11,
 													"y": 5
-												},
-												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
+												}
 											},
 											{
 												"type": "item",
@@ -70810,12 +71335,12 @@
 													"max": 1
 												},
 												"placement": "drop",
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1",
 												"rules": [],
 												"position": {
 													"x": 12,
 													"y": 6
-												},
-												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
+												}
 											},
 											{
 												"type": "item",
@@ -70825,12 +71350,12 @@
 													"max": 1
 												},
 												"placement": "drop",
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1",
 												"rules": [],
 												"position": {
 													"x": 3,
 													"y": 1
-												},
-												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
+												}
 											}
 										]
 									}
@@ -71132,12 +71657,12 @@
 													"max": 1
 												},
 												"placement": "drop",
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1",
 												"rules": [],
 												"position": {
 													"x": 6,
 													"y": 4
-												},
-												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
+												}
 											},
 											{
 												"type": "item",
@@ -71147,12 +71672,12 @@
 													"max": 1
 												},
 												"placement": "drop",
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1",
 												"rules": [],
 												"position": {
 													"x": 5,
 													"y": 2
-												},
-												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
+												}
 											},
 											{
 												"type": "item",
@@ -71162,12 +71687,12 @@
 													"max": 1
 												},
 												"placement": "drop",
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1",
 												"rules": [],
 												"position": {
 													"x": 8,
 													"y": 3
-												},
-												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
+												}
 											},
 											{
 												"type": "item",
@@ -71177,12 +71702,12 @@
 													"max": 1
 												},
 												"placement": "drop",
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1",
 												"rules": [],
 												"position": {
 													"x": 1,
 													"y": 0
-												},
-												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
+												}
 											},
 											{
 												"type": "item",
@@ -71192,12 +71717,12 @@
 													"max": 1
 												},
 												"placement": "drop",
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1",
 												"rules": [],
 												"position": {
 													"x": 10,
 													"y": 0
-												},
-												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
+												}
 											},
 											{
 												"type": "item",
@@ -71207,12 +71732,12 @@
 													"max": 1
 												},
 												"placement": "drop",
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1",
 												"rules": [],
 												"position": {
 													"x": 11,
 													"y": 5
-												},
-												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
+												}
 											},
 											{
 												"type": "item",
@@ -71222,12 +71747,12 @@
 													"max": 1
 												},
 												"placement": "drop",
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1",
 												"rules": [],
 												"position": {
 													"x": 12,
 													"y": 6
-												},
-												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
+												}
 											},
 											{
 												"type": "item",
@@ -71237,12 +71762,12 @@
 													"max": 1
 												},
 												"placement": "drop",
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1",
 												"rules": [],
 												"position": {
 													"x": 3,
 													"y": 1
-												},
-												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
+												}
 											}
 										]
 									}
@@ -71544,12 +72069,12 @@
 													"max": 1
 												},
 												"placement": "drop",
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1",
 												"rules": [],
 												"position": {
 													"x": 6,
 													"y": 4
-												},
-												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
+												}
 											},
 											{
 												"type": "item",
@@ -71559,12 +72084,12 @@
 													"max": 1
 												},
 												"placement": "drop",
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1",
 												"rules": [],
 												"position": {
 													"x": 5,
 													"y": 2
-												},
-												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
+												}
 											},
 											{
 												"type": "item",
@@ -71574,12 +72099,12 @@
 													"max": 1
 												},
 												"placement": "drop",
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1",
 												"rules": [],
 												"position": {
 													"x": 8,
 													"y": 3
-												},
-												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
+												}
 											},
 											{
 												"type": "item",
@@ -71589,12 +72114,12 @@
 													"max": 1
 												},
 												"placement": "drop",
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1",
 												"rules": [],
 												"position": {
 													"x": 1,
 													"y": 0
-												},
-												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
+												}
 											},
 											{
 												"type": "item",
@@ -71604,12 +72129,12 @@
 													"max": 1
 												},
 												"placement": "drop",
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1",
 												"rules": [],
 												"position": {
 													"x": 10,
 													"y": 0
-												},
-												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
+												}
 											},
 											{
 												"type": "item",
@@ -71619,12 +72144,12 @@
 													"max": 1
 												},
 												"placement": "drop",
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1",
 												"rules": [],
 												"position": {
 													"x": 11,
 													"y": 5
-												},
-												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
+												}
 											},
 											{
 												"type": "item",
@@ -71634,12 +72159,12 @@
 													"max": 1
 												},
 												"placement": "drop",
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1",
 												"rules": [],
 												"position": {
 													"x": 12,
 													"y": 6
-												},
-												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
+												}
 											},
 											{
 												"type": "item",
@@ -71649,12 +72174,12 @@
 													"max": 1
 												},
 												"placement": "drop",
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1",
 												"rules": [],
 												"position": {
 													"x": 3,
 													"y": 1
-												},
-												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
+												}
 											}
 										]
 									}
@@ -71956,12 +72481,12 @@
 													"max": 1
 												},
 												"placement": "drop",
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1",
 												"rules": [],
 												"position": {
 													"x": 6,
 													"y": 4
-												},
-												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
+												}
 											},
 											{
 												"type": "item",
@@ -71971,12 +72496,12 @@
 													"max": 1
 												},
 												"placement": "drop",
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1",
 												"rules": [],
 												"position": {
 													"x": 5,
 													"y": 2
-												},
-												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
+												}
 											},
 											{
 												"type": "item",
@@ -71986,12 +72511,12 @@
 													"max": 1
 												},
 												"placement": "drop",
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1",
 												"rules": [],
 												"position": {
 													"x": 8,
 													"y": 3
-												},
-												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
+												}
 											},
 											{
 												"type": "item",
@@ -72001,12 +72526,12 @@
 													"max": 1
 												},
 												"placement": "drop",
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1",
 												"rules": [],
 												"position": {
 													"x": 1,
 													"y": 0
-												},
-												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
+												}
 											},
 											{
 												"type": "item",
@@ -72016,12 +72541,12 @@
 													"max": 1
 												},
 												"placement": "drop",
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1",
 												"rules": [],
 												"position": {
 													"x": 10,
 													"y": 0
-												},
-												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
+												}
 											},
 											{
 												"type": "item",
@@ -72031,12 +72556,12 @@
 													"max": 1
 												},
 												"placement": "drop",
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1",
 												"rules": [],
 												"position": {
 													"x": 11,
 													"y": 5
-												},
-												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
+												}
 											},
 											{
 												"type": "item",
@@ -72046,12 +72571,12 @@
 													"max": 1
 												},
 												"placement": "drop",
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1",
 												"rules": [],
 												"position": {
 													"x": 12,
 													"y": 6
-												},
-												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
+												}
 											},
 											{
 												"type": "item",
@@ -72061,12 +72586,12 @@
 													"max": 1
 												},
 												"placement": "drop",
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1",
 												"rules": [],
 												"position": {
 													"x": 3,
 													"y": 1
-												},
-												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
+												}
 											}
 										]
 									}
@@ -72351,8 +72876,26 @@
 				"artwork": {
 					"scale": 1,
 					"default": [
-						"ef5ab7ed-c3ee-48b2-928a-e9d27a6a17e2"
+						"9f51639e-82c5-4e01-9234-9f05e72aa16f"
 					]
+				},
+				"lighting": {
+					"shadow": true,
+					"shadowOffset": {
+						"x": 0,
+						"y": 0
+					},
+					"occlusionColor": "#241B30",
+					"source": {
+						"color": "#57E3DF",
+						"intensity": 3,
+						"saturation": 1,
+						"itemTint": {
+							"color": "#64DCD8",
+							"strength": 1
+						},
+						"radius": 6
+					}
 				},
 				"merge": [
 					{
@@ -72370,7 +72913,7 @@
 						"uid": "bsdudghap8y1xf8805uedc2z",
 						"title": "Enter The Next Chamber",
 						"ui": "default",
-						"artwork": "qv7ymqkh041lnwc2sugn6fqo",
+						"artwork": "y3gen3ofz47rhw6k0948gubc",
 						"trigger": "manual",
 						"weight": 1,
 						"default": true,
@@ -75483,12 +76026,12 @@
 													"max": 1
 												},
 												"placement": "drop",
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1",
 												"rules": [],
 												"position": {
 													"x": 6,
 													"y": 4
-												},
-												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
+												}
 											},
 											{
 												"type": "item",
@@ -75498,12 +76041,12 @@
 													"max": 1
 												},
 												"placement": "drop",
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1",
 												"rules": [],
 												"position": {
 													"x": 5,
 													"y": 2
-												},
-												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
+												}
 											},
 											{
 												"type": "item",
@@ -75513,12 +76056,12 @@
 													"max": 1
 												},
 												"placement": "drop",
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1",
 												"rules": [],
 												"position": {
 													"x": 8,
 													"y": 3
-												},
-												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
+												}
 											},
 											{
 												"type": "item",
@@ -75528,12 +76071,12 @@
 													"max": 1
 												},
 												"placement": "drop",
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1",
 												"rules": [],
 												"position": {
 													"x": 1,
 													"y": 0
-												},
-												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
+												}
 											},
 											{
 												"type": "item",
@@ -75543,12 +76086,12 @@
 													"max": 1
 												},
 												"placement": "drop",
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1",
 												"rules": [],
 												"position": {
 													"x": 10,
 													"y": 0
-												},
-												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
+												}
 											},
 											{
 												"type": "item",
@@ -75558,12 +76101,12 @@
 													"max": 1
 												},
 												"placement": "drop",
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1",
 												"rules": [],
 												"position": {
 													"x": 11,
 													"y": 5
-												},
-												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
+												}
 											},
 											{
 												"type": "item",
@@ -75573,12 +76116,12 @@
 													"max": 1
 												},
 												"placement": "drop",
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1",
 												"rules": [],
 												"position": {
 													"x": 12,
 													"y": 6
-												},
-												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
+												}
 											},
 											{
 												"type": "item",
@@ -75588,12 +76131,12 @@
 													"max": 1
 												},
 												"placement": "drop",
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1",
 												"rules": [],
 												"position": {
 													"x": 3,
 													"y": 1
-												},
-												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
+												}
 											}
 										]
 									}
@@ -75895,12 +76438,12 @@
 													"max": 1
 												},
 												"placement": "drop",
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1",
 												"rules": [],
 												"position": {
 													"x": 6,
 													"y": 4
-												},
-												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
+												}
 											},
 											{
 												"type": "item",
@@ -75910,12 +76453,12 @@
 													"max": 1
 												},
 												"placement": "drop",
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1",
 												"rules": [],
 												"position": {
 													"x": 5,
 													"y": 2
-												},
-												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
+												}
 											},
 											{
 												"type": "item",
@@ -75925,12 +76468,12 @@
 													"max": 1
 												},
 												"placement": "drop",
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1",
 												"rules": [],
 												"position": {
 													"x": 8,
 													"y": 3
-												},
-												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
+												}
 											},
 											{
 												"type": "item",
@@ -75940,12 +76483,12 @@
 													"max": 1
 												},
 												"placement": "drop",
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1",
 												"rules": [],
 												"position": {
 													"x": 1,
 													"y": 0
-												},
-												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
+												}
 											},
 											{
 												"type": "item",
@@ -75955,12 +76498,12 @@
 													"max": 1
 												},
 												"placement": "drop",
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1",
 												"rules": [],
 												"position": {
 													"x": 10,
 													"y": 0
-												},
-												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
+												}
 											},
 											{
 												"type": "item",
@@ -75970,12 +76513,12 @@
 													"max": 1
 												},
 												"placement": "drop",
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1",
 												"rules": [],
 												"position": {
 													"x": 11,
 													"y": 5
-												},
-												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
+												}
 											},
 											{
 												"type": "item",
@@ -75985,12 +76528,12 @@
 													"max": 1
 												},
 												"placement": "drop",
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1",
 												"rules": [],
 												"position": {
 													"x": 12,
 													"y": 6
-												},
-												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
+												}
 											},
 											{
 												"type": "item",
@@ -76000,12 +76543,12 @@
 													"max": 1
 												},
 												"placement": "drop",
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1",
 												"rules": [],
 												"position": {
 													"x": 3,
 													"y": 1
-												},
-												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
+												}
 											}
 										]
 									}
@@ -76307,12 +76850,12 @@
 													"max": 1
 												},
 												"placement": "drop",
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1",
 												"rules": [],
 												"position": {
 													"x": 6,
 													"y": 4
-												},
-												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
+												}
 											},
 											{
 												"type": "item",
@@ -76322,12 +76865,12 @@
 													"max": 1
 												},
 												"placement": "drop",
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1",
 												"rules": [],
 												"position": {
 													"x": 5,
 													"y": 2
-												},
-												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
+												}
 											},
 											{
 												"type": "item",
@@ -76337,12 +76880,12 @@
 													"max": 1
 												},
 												"placement": "drop",
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1",
 												"rules": [],
 												"position": {
 													"x": 8,
 													"y": 3
-												},
-												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
+												}
 											},
 											{
 												"type": "item",
@@ -76352,12 +76895,12 @@
 													"max": 1
 												},
 												"placement": "drop",
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1",
 												"rules": [],
 												"position": {
 													"x": 1,
 													"y": 0
-												},
-												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
+												}
 											},
 											{
 												"type": "item",
@@ -76367,12 +76910,12 @@
 													"max": 1
 												},
 												"placement": "drop",
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1",
 												"rules": [],
 												"position": {
 													"x": 10,
 													"y": 0
-												},
-												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
+												}
 											},
 											{
 												"type": "item",
@@ -76382,12 +76925,12 @@
 													"max": 1
 												},
 												"placement": "drop",
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1",
 												"rules": [],
 												"position": {
 													"x": 11,
 													"y": 5
-												},
-												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
+												}
 											},
 											{
 												"type": "item",
@@ -76397,12 +76940,12 @@
 													"max": 1
 												},
 												"placement": "drop",
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1",
 												"rules": [],
 												"position": {
 													"x": 12,
 													"y": 6
-												},
-												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
+												}
 											},
 											{
 												"type": "item",
@@ -76412,12 +76955,12 @@
 													"max": 1
 												},
 												"placement": "drop",
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1",
 												"rules": [],
 												"position": {
 													"x": 3,
 													"y": 1
-												},
-												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
+												}
 											}
 										]
 									}
@@ -76719,12 +77262,12 @@
 													"max": 1
 												},
 												"placement": "drop",
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1",
 												"rules": [],
 												"position": {
 													"x": 6,
 													"y": 4
-												},
-												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
+												}
 											},
 											{
 												"type": "item",
@@ -76734,12 +77277,12 @@
 													"max": 1
 												},
 												"placement": "drop",
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1",
 												"rules": [],
 												"position": {
 													"x": 5,
 													"y": 2
-												},
-												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
+												}
 											},
 											{
 												"type": "item",
@@ -76749,12 +77292,12 @@
 													"max": 1
 												},
 												"placement": "drop",
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1",
 												"rules": [],
 												"position": {
 													"x": 8,
 													"y": 3
-												},
-												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
+												}
 											},
 											{
 												"type": "item",
@@ -76764,12 +77307,12 @@
 													"max": 1
 												},
 												"placement": "drop",
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1",
 												"rules": [],
 												"position": {
 													"x": 1,
 													"y": 0
-												},
-												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
+												}
 											},
 											{
 												"type": "item",
@@ -76779,12 +77322,12 @@
 													"max": 1
 												},
 												"placement": "drop",
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1",
 												"rules": [],
 												"position": {
 													"x": 10,
 													"y": 0
-												},
-												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
+												}
 											},
 											{
 												"type": "item",
@@ -76794,12 +77337,12 @@
 													"max": 1
 												},
 												"placement": "drop",
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1",
 												"rules": [],
 												"position": {
 													"x": 11,
 													"y": 5
-												},
-												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
+												}
 											},
 											{
 												"type": "item",
@@ -76809,12 +77352,12 @@
 													"max": 1
 												},
 												"placement": "drop",
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1",
 												"rules": [],
 												"position": {
 													"x": 12,
 													"y": 6
-												},
-												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
+												}
 											},
 											{
 												"type": "item",
@@ -76824,12 +77367,12 @@
 													"max": 1
 												},
 												"placement": "drop",
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1",
 												"rules": [],
 												"position": {
 													"x": 3,
 													"y": 1
-												},
-												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
+												}
 											}
 										]
 									}
@@ -77886,8 +78429,8 @@
 													"max": 1
 												},
 												"placement": "drop",
-												"rules": [],
-												"spaceUid": "ocorn4h6vnhdzj601ydz39h8"
+												"spaceUid": "ocorn4h6vnhdzj601ydz39h8",
+												"rules": []
 											},
 											{
 												"type": "item",
@@ -77897,6 +78440,7 @@
 													"max": 1
 												},
 												"placement": "drop",
+												"spaceUid": "l3y9r2cky10eu8ghgt321fr9",
 												"rules": [
 													{
 														"when": [
@@ -77917,8 +78461,7 @@
 												"position": {
 													"x": 5,
 													"y": 3
-												},
-												"spaceUid": "l3y9r2cky10eu8ghgt321fr9"
+												}
 											}
 										]
 									}
@@ -78952,12 +79495,12 @@
 													"max": 1
 												},
 												"placement": "drop",
+												"spaceUid": "ocorn4h6vnhdzj601ydz39h8",
 												"rules": [],
 												"position": {
 													"x": 11,
 													"y": 4
-												},
-												"spaceUid": "ocorn4h6vnhdzj601ydz39h8"
+												}
 											},
 											{
 												"type": "item",
@@ -78967,12 +79510,12 @@
 													"max": 1
 												},
 												"placement": "drop",
+												"spaceUid": "ocorn4h6vnhdzj601ydz39h8",
 												"rules": [],
 												"position": {
 													"x": 12,
 													"y": 4
-												},
-												"spaceUid": "ocorn4h6vnhdzj601ydz39h8"
+												}
 											},
 											{
 												"type": "item",
@@ -78982,12 +79525,12 @@
 													"max": 1
 												},
 												"placement": "drop",
+												"spaceUid": "jjh3ldv6bcwu5chp36lkee8c",
 												"rules": [],
 												"position": {
 													"x": 9,
 													"y": 3
-												},
-												"spaceUid": "jjh3ldv6bcwu5chp36lkee8c"
+												}
 											},
 											{
 												"type": "item",
@@ -78997,12 +79540,12 @@
 													"max": 1
 												},
 												"placement": "drop",
+												"spaceUid": "jjh3ldv6bcwu5chp36lkee8c",
 												"rules": [],
 												"position": {
 													"x": 9,
 													"y": 4
-												},
-												"spaceUid": "jjh3ldv6bcwu5chp36lkee8c"
+												}
 											},
 											{
 												"type": "item",
@@ -79012,12 +79555,12 @@
 													"max": 1
 												},
 												"placement": "drop",
+												"spaceUid": "j5xzxdbejcqhmuplh51ooh7q",
 												"rules": [],
 												"position": {
 													"x": 9,
 													"y": 0
-												},
-												"spaceUid": "j5xzxdbejcqhmuplh51ooh7q"
+												}
 											},
 											{
 												"type": "item",
@@ -79027,12 +79570,12 @@
 													"max": 1
 												},
 												"placement": "drop",
+												"spaceUid": "j5xzxdbejcqhmuplh51ooh7q",
 												"rules": [],
 												"position": {
 													"x": 8,
 													"y": 0
-												},
-												"spaceUid": "j5xzxdbejcqhmuplh51ooh7q"
+												}
 											},
 											{
 												"type": "item",
@@ -79042,12 +79585,12 @@
 													"max": 1
 												},
 												"placement": "drop",
+												"spaceUid": "f9myjv2l7gs3e8u7bzdp7yfq",
 												"rules": [],
 												"position": {
 													"x": 7,
 													"y": 2
-												},
-												"spaceUid": "f9myjv2l7gs3e8u7bzdp7yfq"
+												}
 											}
 										]
 									}
@@ -80402,12 +80945,12 @@
 													"max": 1
 												},
 												"placement": "drop",
+												"spaceUid": "l3y9r2cky10eu8ghgt321fr9",
 												"rules": [],
 												"position": {
 													"x": 1,
 													"y": 3
-												},
-												"spaceUid": "l3y9r2cky10eu8ghgt321fr9"
+												}
 											}
 										]
 									}
@@ -82982,6 +83525,7 @@
 													"max": 1
 												},
 												"placement": "drop",
+												"spaceUid": "l3y9r2cky10eu8ghgt321fr9",
 												"rules": [
 													{
 														"when": [
@@ -83002,8 +83546,7 @@
 												"position": {
 													"x": 3,
 													"y": 2
-												},
-												"spaceUid": "l3y9r2cky10eu8ghgt321fr9"
+												}
 											}
 										]
 									}
@@ -84236,7 +84779,7 @@
 				"uid": "l4v5r63nu240njmzn21rqf97",
 				"title": "Nightlight — Unlit",
 				"description": "Its flame does not burn away. Light it, carry it, or put it out.",
-				"ui": "simple",
+				"ui": "direct",
 				"progress": "default",
 				"artwork": {
 					"scale": 1,
@@ -84867,8 +85410,8 @@
 													"max": 1
 												},
 												"placement": "drop",
-												"rules": [],
-												"spaceUid": "ocorn4h6vnhdzj601ydz39h8"
+												"spaceUid": "ocorn4h6vnhdzj601ydz39h8",
+												"rules": []
 											},
 											{
 												"type": "item",
@@ -85966,8 +86509,7 @@
 				"artwork": {
 					"scale": 1,
 					"default": [
-						"a1c16046-d728-4587-bfb0-3012cc695ad1",
-						"bdeeec46-31f7-45c5-b314-440b038958f0"
+						"f2af5f77-ffb7-4d04-a4f4-548b594e7924"
 					]
 				},
 				"units": {
@@ -88614,8 +89156,7 @@
 				"artwork": {
 					"scale": 1,
 					"default": [
-						"0545871d-1bf3-4c77-9cbc-4081f16d60f3",
-						"9c950a31-cea3-4bf0-9017-f4afaeedb9f4"
+						"ee64ef38-049e-45d8-acd4-350f4b20f77b"
 					]
 				},
 				"merge": [
@@ -89306,6 +89847,7 @@
 													"max": 1
 												},
 												"placement": "drop",
+												"spaceUid": "l3y9r2cky10eu8ghgt321fr9",
 												"rules": [
 													{
 														"when": [
@@ -89326,8 +89868,7 @@
 												"position": {
 													"x": 5,
 													"y": 1
-												},
-												"spaceUid": "l3y9r2cky10eu8ghgt321fr9"
+												}
 											},
 											{
 												"type": "item",
@@ -89337,6 +89878,7 @@
 													"max": 1
 												},
 												"placement": "drop",
+												"spaceUid": "l3y9r2cky10eu8ghgt321fr9",
 												"rules": [
 													{
 														"when": [
@@ -89357,8 +89899,7 @@
 												"position": {
 													"x": 3,
 													"y": 2
-												},
-												"spaceUid": "l3y9r2cky10eu8ghgt321fr9"
+												}
 											}
 										]
 									}
@@ -89420,6 +89961,7 @@
 													"max": 1
 												},
 												"placement": "drop",
+												"spaceUid": "l3y9r2cky10eu8ghgt321fr9",
 												"rules": [
 													{
 														"when": [
@@ -89440,8 +89982,7 @@
 												"position": {
 													"x": 5,
 													"y": 1
-												},
-												"spaceUid": "l3y9r2cky10eu8ghgt321fr9"
+												}
 											},
 											{
 												"type": "item",
@@ -89451,6 +89992,7 @@
 													"max": 1
 												},
 												"placement": "drop",
+												"spaceUid": "l3y9r2cky10eu8ghgt321fr9",
 												"rules": [
 													{
 														"when": [
@@ -89471,8 +90013,7 @@
 												"position": {
 													"x": 3,
 													"y": 2
-												},
-												"spaceUid": "l3y9r2cky10eu8ghgt321fr9"
+												}
 											}
 										]
 									}
@@ -89524,6 +90065,7 @@
 													"max": 1
 												},
 												"placement": "drop",
+												"spaceUid": "l3y9r2cky10eu8ghgt321fr9",
 												"rules": [
 													{
 														"when": [
@@ -89544,8 +90086,7 @@
 												"position": {
 													"x": 5,
 													"y": 1
-												},
-												"spaceUid": "l3y9r2cky10eu8ghgt321fr9"
+												}
 											},
 											{
 												"type": "item",
@@ -89555,6 +90096,7 @@
 													"max": 1
 												},
 												"placement": "drop",
+												"spaceUid": "l3y9r2cky10eu8ghgt321fr9",
 												"rules": [
 													{
 														"when": [
@@ -89575,8 +90117,7 @@
 												"position": {
 													"x": 3,
 													"y": 2
-												},
-												"spaceUid": "l3y9r2cky10eu8ghgt321fr9"
+												}
 											}
 										]
 									}
@@ -89628,6 +90169,7 @@
 													"max": 1
 												},
 												"placement": "drop",
+												"spaceUid": "l3y9r2cky10eu8ghgt321fr9",
 												"rules": [
 													{
 														"when": [
@@ -89648,8 +90190,7 @@
 												"position": {
 													"x": 5,
 													"y": 1
-												},
-												"spaceUid": "l3y9r2cky10eu8ghgt321fr9"
+												}
 											},
 											{
 												"type": "item",
@@ -89659,6 +90200,7 @@
 													"max": 1
 												},
 												"placement": "drop",
+												"spaceUid": "l3y9r2cky10eu8ghgt321fr9",
 												"rules": [
 													{
 														"when": [
@@ -89679,8 +90221,7 @@
 												"position": {
 													"x": 3,
 													"y": 2
-												},
-												"spaceUid": "l3y9r2cky10eu8ghgt321fr9"
+												}
 											}
 										]
 									}
@@ -90237,7 +90778,7 @@
 				"artwork": {
 					"scale": 1,
 					"default": [
-						"8614c34c-7bd1-4064-bebf-8095768b0e8b"
+						"3125acf9-712e-4e23-a8f9-0911d4720d4c"
 					]
 				},
 				"units": {
@@ -90252,7 +90793,7 @@
 						"uid": "vbxg9chfxu55cmjgvua62qzn",
 						"title": "Absorb The Seated Orb",
 						"ui": "default",
-						"artwork": "qv7ymqkh041lnwc2sugn6fqo",
+						"artwork": "iiislf65vblt7x4ehokvkx4a",
 						"trigger": "clock-interval",
 						"weight": 1,
 						"default": false,
@@ -91563,12 +92104,12 @@
 													"max": 1
 												},
 												"placement": "drop",
+												"spaceUid": "l3y9r2cky10eu8ghgt321fr9",
 												"rules": [],
 												"position": {
 													"x": 6,
 													"y": 2
-												},
-												"spaceUid": "l3y9r2cky10eu8ghgt321fr9"
+												}
 											}
 										]
 									}
@@ -93712,12 +94253,12 @@
 													"max": 1
 												},
 												"placement": "drop",
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1",
 												"rules": [],
 												"position": {
 													"x": 6,
 													"y": 4
-												},
-												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
+												}
 											},
 											{
 												"type": "item",
@@ -93727,12 +94268,12 @@
 													"max": 1
 												},
 												"placement": "drop",
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1",
 												"rules": [],
 												"position": {
 													"x": 5,
 													"y": 2
-												},
-												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
+												}
 											},
 											{
 												"type": "item",
@@ -93742,12 +94283,12 @@
 													"max": 1
 												},
 												"placement": "drop",
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1",
 												"rules": [],
 												"position": {
 													"x": 8,
 													"y": 3
-												},
-												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
+												}
 											},
 											{
 												"type": "item",
@@ -93757,12 +94298,12 @@
 													"max": 1
 												},
 												"placement": "drop",
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1",
 												"rules": [],
 												"position": {
 													"x": 1,
 													"y": 0
-												},
-												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
+												}
 											},
 											{
 												"type": "item",
@@ -93772,12 +94313,12 @@
 													"max": 1
 												},
 												"placement": "drop",
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1",
 												"rules": [],
 												"position": {
 													"x": 10,
 													"y": 0
-												},
-												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
+												}
 											},
 											{
 												"type": "item",
@@ -93787,12 +94328,12 @@
 													"max": 1
 												},
 												"placement": "drop",
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1",
 												"rules": [],
 												"position": {
 													"x": 11,
 													"y": 5
-												},
-												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
+												}
 											},
 											{
 												"type": "item",
@@ -93802,12 +94343,12 @@
 													"max": 1
 												},
 												"placement": "drop",
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1",
 												"rules": [],
 												"position": {
 													"x": 12,
 													"y": 6
-												},
-												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
+												}
 											},
 											{
 												"type": "item",
@@ -93817,12 +94358,12 @@
 													"max": 1
 												},
 												"placement": "drop",
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1",
 												"rules": [],
 												"position": {
 													"x": 3,
 													"y": 1
-												},
-												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
+												}
 											}
 										]
 									}
@@ -94124,12 +94665,12 @@
 													"max": 1
 												},
 												"placement": "drop",
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1",
 												"rules": [],
 												"position": {
 													"x": 6,
 													"y": 4
-												},
-												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
+												}
 											},
 											{
 												"type": "item",
@@ -94139,12 +94680,12 @@
 													"max": 1
 												},
 												"placement": "drop",
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1",
 												"rules": [],
 												"position": {
 													"x": 5,
 													"y": 2
-												},
-												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
+												}
 											},
 											{
 												"type": "item",
@@ -94154,12 +94695,12 @@
 													"max": 1
 												},
 												"placement": "drop",
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1",
 												"rules": [],
 												"position": {
 													"x": 8,
 													"y": 3
-												},
-												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
+												}
 											},
 											{
 												"type": "item",
@@ -94169,12 +94710,12 @@
 													"max": 1
 												},
 												"placement": "drop",
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1",
 												"rules": [],
 												"position": {
 													"x": 1,
 													"y": 0
-												},
-												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
+												}
 											},
 											{
 												"type": "item",
@@ -94184,12 +94725,12 @@
 													"max": 1
 												},
 												"placement": "drop",
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1",
 												"rules": [],
 												"position": {
 													"x": 10,
 													"y": 0
-												},
-												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
+												}
 											},
 											{
 												"type": "item",
@@ -94199,12 +94740,12 @@
 													"max": 1
 												},
 												"placement": "drop",
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1",
 												"rules": [],
 												"position": {
 													"x": 11,
 													"y": 5
-												},
-												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
+												}
 											},
 											{
 												"type": "item",
@@ -94214,12 +94755,12 @@
 													"max": 1
 												},
 												"placement": "drop",
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1",
 												"rules": [],
 												"position": {
 													"x": 12,
 													"y": 6
-												},
-												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
+												}
 											},
 											{
 												"type": "item",
@@ -94229,12 +94770,12 @@
 													"max": 1
 												},
 												"placement": "drop",
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1",
 												"rules": [],
 												"position": {
 													"x": 3,
 													"y": 1
-												},
-												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
+												}
 											}
 										]
 									}
@@ -94536,12 +95077,12 @@
 													"max": 1
 												},
 												"placement": "drop",
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1",
 												"rules": [],
 												"position": {
 													"x": 6,
 													"y": 4
-												},
-												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
+												}
 											},
 											{
 												"type": "item",
@@ -94551,12 +95092,12 @@
 													"max": 1
 												},
 												"placement": "drop",
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1",
 												"rules": [],
 												"position": {
 													"x": 5,
 													"y": 2
-												},
-												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
+												}
 											},
 											{
 												"type": "item",
@@ -94566,12 +95107,12 @@
 													"max": 1
 												},
 												"placement": "drop",
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1",
 												"rules": [],
 												"position": {
 													"x": 8,
 													"y": 3
-												},
-												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
+												}
 											},
 											{
 												"type": "item",
@@ -94581,12 +95122,12 @@
 													"max": 1
 												},
 												"placement": "drop",
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1",
 												"rules": [],
 												"position": {
 													"x": 1,
 													"y": 0
-												},
-												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
+												}
 											},
 											{
 												"type": "item",
@@ -94596,12 +95137,12 @@
 													"max": 1
 												},
 												"placement": "drop",
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1",
 												"rules": [],
 												"position": {
 													"x": 10,
 													"y": 0
-												},
-												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
+												}
 											},
 											{
 												"type": "item",
@@ -94611,12 +95152,12 @@
 													"max": 1
 												},
 												"placement": "drop",
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1",
 												"rules": [],
 												"position": {
 													"x": 11,
 													"y": 5
-												},
-												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
+												}
 											},
 											{
 												"type": "item",
@@ -94626,12 +95167,12 @@
 													"max": 1
 												},
 												"placement": "drop",
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1",
 												"rules": [],
 												"position": {
 													"x": 12,
 													"y": 6
-												},
-												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
+												}
 											},
 											{
 												"type": "item",
@@ -94641,12 +95182,12 @@
 													"max": 1
 												},
 												"placement": "drop",
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1",
 												"rules": [],
 												"position": {
 													"x": 3,
 													"y": 1
-												},
-												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
+												}
 											}
 										]
 									}
@@ -94948,12 +95489,12 @@
 													"max": 1
 												},
 												"placement": "drop",
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1",
 												"rules": [],
 												"position": {
 													"x": 6,
 													"y": 4
-												},
-												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
+												}
 											},
 											{
 												"type": "item",
@@ -94963,12 +95504,12 @@
 													"max": 1
 												},
 												"placement": "drop",
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1",
 												"rules": [],
 												"position": {
 													"x": 5,
 													"y": 2
-												},
-												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
+												}
 											},
 											{
 												"type": "item",
@@ -94978,12 +95519,12 @@
 													"max": 1
 												},
 												"placement": "drop",
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1",
 												"rules": [],
 												"position": {
 													"x": 8,
 													"y": 3
-												},
-												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
+												}
 											},
 											{
 												"type": "item",
@@ -94993,12 +95534,12 @@
 													"max": 1
 												},
 												"placement": "drop",
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1",
 												"rules": [],
 												"position": {
 													"x": 1,
 													"y": 0
-												},
-												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
+												}
 											},
 											{
 												"type": "item",
@@ -95008,12 +95549,12 @@
 													"max": 1
 												},
 												"placement": "drop",
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1",
 												"rules": [],
 												"position": {
 													"x": 10,
 													"y": 0
-												},
-												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
+												}
 											},
 											{
 												"type": "item",
@@ -95023,12 +95564,12 @@
 													"max": 1
 												},
 												"placement": "drop",
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1",
 												"rules": [],
 												"position": {
 													"x": 11,
 													"y": 5
-												},
-												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
+												}
 											},
 											{
 												"type": "item",
@@ -95038,12 +95579,12 @@
 													"max": 1
 												},
 												"placement": "drop",
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1",
 												"rules": [],
 												"position": {
 													"x": 12,
 													"y": 6
-												},
-												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
+												}
 											},
 											{
 												"type": "item",
@@ -95053,12 +95594,12 @@
 													"max": 1
 												},
 												"placement": "drop",
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1",
 												"rules": [],
 												"position": {
 													"x": 3,
 													"y": 1
-												},
-												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
+												}
 											}
 										]
 									}
@@ -96010,12 +96551,12 @@
 													"max": 1
 												},
 												"placement": "drop",
+												"spaceUid": "l3y9r2cky10eu8ghgt321fr9",
 												"rules": [],
 												"position": {
 													"x": 1,
 													"y": 3
-												},
-												"spaceUid": "l3y9r2cky10eu8ghgt321fr9"
+												}
 											}
 										]
 									}
@@ -97308,8 +97849,8 @@
 													"max": 1
 												},
 												"placement": "drop",
-												"rules": [],
-												"spaceUid": "ocorn4h6vnhdzj601ydz39h8"
+												"spaceUid": "ocorn4h6vnhdzj601ydz39h8",
+												"rules": []
 											},
 											{
 												"type": "item",
@@ -97647,8 +98188,8 @@
 													"max": 1
 												},
 												"placement": "drop",
-												"rules": [],
-												"spaceUid": "sc1k9y691eg8m9ivgu8kjx5v"
+												"spaceUid": "sc1k9y691eg8m9ivgu8kjx5v",
+												"rules": []
 											}
 										]
 									}
@@ -97975,8 +98516,7 @@
 				"artwork": {
 					"scale": 1,
 					"default": [
-						"b95c804b-36d3-47b8-ad82-3414deb8a0ae",
-						"6c5ab0b6-c0d2-442e-9537-e81c0d2f90c2"
+						"701c52b8-4331-47af-bed5-cf6c1c1ca952"
 					]
 				},
 				"merge": [
@@ -98178,12 +98718,12 @@
 													"max": 1
 												},
 												"placement": "drop",
+												"spaceUid": "l3y9r2cky10eu8ghgt321fr9",
 												"rules": [],
 												"position": {
 													"x": 1,
 													"y": 2
-												},
-												"spaceUid": "l3y9r2cky10eu8ghgt321fr9"
+												}
 											}
 										]
 									}
@@ -98385,8 +98925,26 @@
 				"artwork": {
 					"scale": 1,
 					"default": [
-						"ec9f0d2b-269d-476c-af9d-eca966ac8f0a"
+						"175cb571-4150-4825-b52e-d99c7d12c9ee"
 					]
+				},
+				"lighting": {
+					"shadow": true,
+					"shadowOffset": {
+						"x": 0,
+						"y": 0
+					},
+					"occlusionColor": "#241B30",
+					"source": {
+						"color": "#57E3DF",
+						"intensity": 3,
+						"saturation": 1,
+						"itemTint": {
+							"color": "#64DCD8",
+							"strength": 1
+						},
+						"radius": 6
+					}
 				},
 				"maxQueueSize": 1,
 				"lines": []
@@ -98415,9 +98973,26 @@
 				"artwork": {
 					"scale": 1,
 					"default": [
-						"869c5006-7df6-5e65-aeb9-d619a0db29e3",
-						"29b8bc57-12c8-536a-a64d-00a3d093997c"
+						"dfa4c00b-82ec-49fb-a2ce-bc4e532c3d91"
 					]
+				},
+				"lighting": {
+					"shadow": true,
+					"shadowOffset": {
+						"x": 0,
+						"y": 0
+					},
+					"occlusionColor": "#241B30",
+					"source": {
+						"color": "#57E3DF",
+						"intensity": 3,
+						"saturation": 1,
+						"itemTint": {
+							"color": "#64DCD8",
+							"strength": 1
+						},
+						"radius": 6
+					}
 				},
 				"lifetime": {
 					"durationMs": 3000,
@@ -98510,12 +99085,12 @@
 													"max": 1
 												},
 												"placement": "drop",
+												"spaceUid": "l3y9r2cky10eu8ghgt321fr9",
 												"rules": [],
 												"position": {
 													"x": 1,
 													"y": 1
-												},
-												"spaceUid": "l3y9r2cky10eu8ghgt321fr9"
+												}
 											}
 										]
 									}
@@ -99833,8 +100408,7 @@
 				"artwork": {
 					"scale": 1,
 					"default": [
-						"e188c892-16a3-5596-8fdc-069dd74137be",
-						"b55af437-df5b-59ee-b306-6f87d7aac1c4"
+						"b792cd51-30a0-435d-b242-9ca1a7528585"
 					]
 				},
 				"lifetime": {
@@ -99902,6 +100476,7 @@
 													"max": 1
 												},
 												"placement": "drop",
+												"spaceUid": "l3y9r2cky10eu8ghgt321fr9",
 												"rules": [
 													{
 														"when": [
@@ -99922,8 +100497,7 @@
 												"position": {
 													"x": 3,
 													"y": 2
-												},
-												"spaceUid": "l3y9r2cky10eu8ghgt321fr9"
+												}
 											}
 										]
 									}
@@ -99958,8 +100532,26 @@
 				"artwork": {
 					"scale": 1,
 					"default": [
-						"38150b76-8d27-4589-b696-63c26bf4565e"
+						"3c43d9ba-6394-4d14-aa93-014262e2cfce"
 					]
+				},
+				"lighting": {
+					"shadow": true,
+					"shadowOffset": {
+						"x": 0,
+						"y": 0
+					},
+					"occlusionColor": "#241B30",
+					"source": {
+						"color": "#57E3DF",
+						"intensity": 3,
+						"saturation": 1,
+						"itemTint": {
+							"color": "#64DCD8",
+							"strength": 1
+						},
+						"radius": 6
+					}
 				},
 				"maxQueueSize": 1,
 				"lines": []
@@ -100336,8 +100928,7 @@
 				"artwork": {
 					"scale": 1,
 					"default": [
-						"a6fbbf24-1847-45b5-8980-af24eb79994c",
-						"48952725-aa56-4b7e-8d86-1599d9ab4357"
+						"1429ed53-9986-4f3f-93bd-c300309c29df"
 					]
 				},
 				"units": {
@@ -100829,8 +101420,7 @@
 				"artwork": {
 					"scale": 1,
 					"default": [
-						"a6fbbf24-1847-45b5-8980-af24eb79994c",
-						"48952725-aa56-4b7e-8d86-1599d9ab4357"
+						"1429ed53-9986-4f3f-93bd-c300309c29df"
 					]
 				},
 				"units": {
@@ -100938,7 +101528,7 @@
 				"artwork": {
 					"scale": 1,
 					"default": [
-						"8614c34c-7bd1-4064-bebf-8095768b0e8b"
+						"3125acf9-712e-4e23-a8f9-0911d4720d4c"
 					]
 				},
 				"units": {
@@ -100953,7 +101543,7 @@
 						"uid": "y15jgkgcutc5bufrla2ea10i",
 						"title": "Absorb The Seated Orb",
 						"ui": "default",
-						"artwork": "qv7ymqkh041lnwc2sugn6fqo",
+						"artwork": "iiislf65vblt7x4ehokvkx4a",
 						"trigger": "clock-interval",
 						"weight": 1,
 						"default": false,
@@ -101195,6 +101785,7 @@
 													"max": 1
 												},
 												"placement": "drop",
+												"spaceUid": "l3y9r2cky10eu8ghgt321fr9",
 												"rules": [
 													{
 														"when": [
@@ -101215,8 +101806,7 @@
 												"position": {
 													"x": 3,
 													"y": 2
-												},
-												"spaceUid": "l3y9r2cky10eu8ghgt321fr9"
+												}
 											}
 										]
 									}
@@ -101287,6 +101877,7 @@
 													"max": 1
 												},
 												"placement": "drop",
+												"spaceUid": "l3y9r2cky10eu8ghgt321fr9",
 												"rules": [
 													{
 														"when": [
@@ -101307,8 +101898,7 @@
 												"position": {
 													"x": 3,
 													"y": 2
-												},
-												"spaceUid": "l3y9r2cky10eu8ghgt321fr9"
+												}
 											}
 										]
 									}
@@ -101379,6 +101969,7 @@
 													"max": 1
 												},
 												"placement": "drop",
+												"spaceUid": "l3y9r2cky10eu8ghgt321fr9",
 												"rules": [
 													{
 														"when": [
@@ -101399,8 +101990,7 @@
 												"position": {
 													"x": 3,
 													"y": 2
-												},
-												"spaceUid": "l3y9r2cky10eu8ghgt321fr9"
+												}
 											}
 										]
 									}
@@ -102001,8 +102591,7 @@
 				"artwork": {
 					"scale": 1,
 					"default": [
-						"bd9e041f-ce50-45b8-b7aa-6bf246c85084",
-						"48952725-aa56-4b7e-8d86-1599d9ab4357"
+						"f555aa30-1eec-4373-9f3f-6456e1b637e8"
 					]
 				},
 				"units": {
@@ -102323,8 +102912,7 @@
 				"artwork": {
 					"scale": 1,
 					"default": [
-						"18b0a968-e22d-44af-9e1d-ad50d3a50e98",
-						"48952725-aa56-4b7e-8d86-1599d9ab4357"
+						"9aa4cdb4-20cf-40c6-b49d-64c275784905"
 					]
 				},
 				"units": {
@@ -102401,8 +102989,26 @@
 				"artwork": {
 					"scale": 1,
 					"default": [
-						"ef5ab7ed-c3ee-48b2-928a-e9d27a6a17e2"
+						"9f51639e-82c5-4e01-9234-9f05e72aa16f"
 					]
+				},
+				"lighting": {
+					"shadow": true,
+					"shadowOffset": {
+						"x": 0,
+						"y": 0
+					},
+					"occlusionColor": "#241B30",
+					"source": {
+						"color": "#57E3DF",
+						"intensity": 3,
+						"saturation": 1,
+						"itemTint": {
+							"color": "#64DCD8",
+							"strength": 1
+						},
+						"radius": 6
+					}
 				},
 				"merge": [
 					{
@@ -102420,7 +103026,7 @@
 						"uid": "gg9bmby2nlp8xqf8io0pp1oe",
 						"title": "Return To The Courtyard",
 						"ui": "default",
-						"artwork": "qv7ymqkh041lnwc2sugn6fqo",
+						"artwork": "y3gen3ofz47rhw6k0948gubc",
 						"trigger": "manual",
 						"weight": 1,
 						"default": true,
@@ -105033,6 +105639,7 @@
 													"max": 1
 												},
 												"placement": "drop",
+												"spaceUid": "l3y9r2cky10eu8ghgt321fr9",
 												"rules": [
 													{
 														"when": [
@@ -105053,8 +105660,7 @@
 												"position": {
 													"x": 5,
 													"y": 1
-												},
-												"spaceUid": "l3y9r2cky10eu8ghgt321fr9"
+												}
 											},
 											{
 												"type": "item",
@@ -105064,6 +105670,7 @@
 													"max": 1
 												},
 												"placement": "drop",
+												"spaceUid": "l3y9r2cky10eu8ghgt321fr9",
 												"rules": [
 													{
 														"when": [
@@ -105084,8 +105691,7 @@
 												"position": {
 													"x": 3,
 													"y": 2
-												},
-												"spaceUid": "l3y9r2cky10eu8ghgt321fr9"
+												}
 											}
 										]
 									}
@@ -105147,6 +105753,7 @@
 													"max": 1
 												},
 												"placement": "drop",
+												"spaceUid": "l3y9r2cky10eu8ghgt321fr9",
 												"rules": [
 													{
 														"when": [
@@ -105167,8 +105774,7 @@
 												"position": {
 													"x": 5,
 													"y": 1
-												},
-												"spaceUid": "l3y9r2cky10eu8ghgt321fr9"
+												}
 											},
 											{
 												"type": "item",
@@ -105178,6 +105784,7 @@
 													"max": 1
 												},
 												"placement": "drop",
+												"spaceUid": "l3y9r2cky10eu8ghgt321fr9",
 												"rules": [
 													{
 														"when": [
@@ -105198,8 +105805,7 @@
 												"position": {
 													"x": 3,
 													"y": 2
-												},
-												"spaceUid": "l3y9r2cky10eu8ghgt321fr9"
+												}
 											}
 										]
 									}
@@ -105251,6 +105857,7 @@
 													"max": 1
 												},
 												"placement": "drop",
+												"spaceUid": "l3y9r2cky10eu8ghgt321fr9",
 												"rules": [
 													{
 														"when": [
@@ -105271,8 +105878,7 @@
 												"position": {
 													"x": 5,
 													"y": 1
-												},
-												"spaceUid": "l3y9r2cky10eu8ghgt321fr9"
+												}
 											},
 											{
 												"type": "item",
@@ -105282,6 +105888,7 @@
 													"max": 1
 												},
 												"placement": "drop",
+												"spaceUid": "l3y9r2cky10eu8ghgt321fr9",
 												"rules": [
 													{
 														"when": [
@@ -105302,8 +105909,7 @@
 												"position": {
 													"x": 3,
 													"y": 2
-												},
-												"spaceUid": "l3y9r2cky10eu8ghgt321fr9"
+												}
 											}
 										]
 									}
@@ -105355,6 +105961,7 @@
 													"max": 1
 												},
 												"placement": "drop",
+												"spaceUid": "l3y9r2cky10eu8ghgt321fr9",
 												"rules": [
 													{
 														"when": [
@@ -105375,8 +105982,7 @@
 												"position": {
 													"x": 5,
 													"y": 1
-												},
-												"spaceUid": "l3y9r2cky10eu8ghgt321fr9"
+												}
 											},
 											{
 												"type": "item",
@@ -105386,6 +105992,7 @@
 													"max": 1
 												},
 												"placement": "drop",
+												"spaceUid": "l3y9r2cky10eu8ghgt321fr9",
 												"rules": [
 													{
 														"when": [
@@ -105406,8 +106013,7 @@
 												"position": {
 													"x": 3,
 													"y": 2
-												},
-												"spaceUid": "l3y9r2cky10eu8ghgt321fr9"
+												}
 											}
 										]
 									}
@@ -105500,7 +106106,7 @@
 				"artwork": {
 					"scale": 1,
 					"default": [
-						"8614c34c-7bd1-4064-bebf-8095768b0e8b"
+						"3125acf9-712e-4e23-a8f9-0911d4720d4c"
 					]
 				},
 				"units": {
@@ -105515,7 +106121,7 @@
 						"uid": "si9ktlvnsg4nlcc00ybec5g3",
 						"title": "Absorb The Seated Orb",
 						"ui": "default",
-						"artwork": "qv7ymqkh041lnwc2sugn6fqo",
+						"artwork": "iiislf65vblt7x4ehokvkx4a",
 						"trigger": "clock-interval",
 						"weight": 1,
 						"default": false,
@@ -106800,6 +107406,7 @@
 													"max": 1
 												},
 												"placement": "drop",
+												"spaceUid": "l3y9r2cky10eu8ghgt321fr9",
 												"rules": [
 													{
 														"when": [
@@ -106820,8 +107427,7 @@
 												"position": {
 													"x": 3,
 													"y": 2
-												},
-												"spaceUid": "l3y9r2cky10eu8ghgt321fr9"
+												}
 											}
 										]
 									}
@@ -106882,6 +107488,7 @@
 													"max": 1
 												},
 												"placement": "drop",
+												"spaceUid": "l3y9r2cky10eu8ghgt321fr9",
 												"rules": [
 													{
 														"when": [
@@ -106902,8 +107509,7 @@
 												"position": {
 													"x": 3,
 													"y": 2
-												},
-												"spaceUid": "l3y9r2cky10eu8ghgt321fr9"
+												}
 											}
 										]
 									}
@@ -107036,6 +107642,7 @@
 													"max": 1
 												},
 												"placement": "drop",
+												"spaceUid": "l3y9r2cky10eu8ghgt321fr9",
 												"rules": [
 													{
 														"when": [
@@ -107056,8 +107663,7 @@
 												"position": {
 													"x": 3,
 													"y": 2
-												},
-												"spaceUid": "l3y9r2cky10eu8ghgt321fr9"
+												}
 											}
 										]
 									}
@@ -107700,12 +108306,12 @@
 													"max": 1
 												},
 												"placement": "drop",
+												"spaceUid": "l3y9r2cky10eu8ghgt321fr9",
 												"rules": [],
 												"position": {
 													"x": 6,
 													"y": 3
-												},
-												"spaceUid": "l3y9r2cky10eu8ghgt321fr9"
+												}
 											}
 										]
 									}
@@ -107828,7 +108434,7 @@
 				"artwork": {
 					"scale": 1,
 					"default": [
-						"65f8cbdc-6a04-4a12-be09-dcb7f67b1292"
+						"9aea427c-47ac-4917-8195-de3b084fd02c"
 					]
 				},
 				"maxQueueSize": 1,
@@ -108533,12 +109139,12 @@
 													"max": 1
 												},
 												"placement": "drop",
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1",
 												"rules": [],
 												"position": {
 													"x": 6,
 													"y": 4
-												},
-												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
+												}
 											},
 											{
 												"type": "item",
@@ -108548,12 +109154,12 @@
 													"max": 1
 												},
 												"placement": "drop",
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1",
 												"rules": [],
 												"position": {
 													"x": 5,
 													"y": 2
-												},
-												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
+												}
 											},
 											{
 												"type": "item",
@@ -108563,12 +109169,12 @@
 													"max": 1
 												},
 												"placement": "drop",
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1",
 												"rules": [],
 												"position": {
 													"x": 8,
 													"y": 3
-												},
-												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
+												}
 											},
 											{
 												"type": "item",
@@ -108578,12 +109184,12 @@
 													"max": 1
 												},
 												"placement": "drop",
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1",
 												"rules": [],
 												"position": {
 													"x": 1,
 													"y": 0
-												},
-												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
+												}
 											},
 											{
 												"type": "item",
@@ -108593,12 +109199,12 @@
 													"max": 1
 												},
 												"placement": "drop",
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1",
 												"rules": [],
 												"position": {
 													"x": 10,
 													"y": 0
-												},
-												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
+												}
 											},
 											{
 												"type": "item",
@@ -108608,12 +109214,12 @@
 													"max": 1
 												},
 												"placement": "drop",
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1",
 												"rules": [],
 												"position": {
 													"x": 11,
 													"y": 5
-												},
-												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
+												}
 											},
 											{
 												"type": "item",
@@ -108623,12 +109229,12 @@
 													"max": 1
 												},
 												"placement": "drop",
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1",
 												"rules": [],
 												"position": {
 													"x": 12,
 													"y": 6
-												},
-												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
+												}
 											},
 											{
 												"type": "item",
@@ -108638,12 +109244,12 @@
 													"max": 1
 												},
 												"placement": "drop",
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1",
 												"rules": [],
 												"position": {
 													"x": 3,
 													"y": 1
-												},
-												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
+												}
 											}
 										]
 									}
@@ -108945,12 +109551,12 @@
 													"max": 1
 												},
 												"placement": "drop",
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1",
 												"rules": [],
 												"position": {
 													"x": 6,
 													"y": 4
-												},
-												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
+												}
 											},
 											{
 												"type": "item",
@@ -108960,12 +109566,12 @@
 													"max": 1
 												},
 												"placement": "drop",
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1",
 												"rules": [],
 												"position": {
 													"x": 5,
 													"y": 2
-												},
-												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
+												}
 											},
 											{
 												"type": "item",
@@ -108975,12 +109581,12 @@
 													"max": 1
 												},
 												"placement": "drop",
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1",
 												"rules": [],
 												"position": {
 													"x": 8,
 													"y": 3
-												},
-												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
+												}
 											},
 											{
 												"type": "item",
@@ -108990,12 +109596,12 @@
 													"max": 1
 												},
 												"placement": "drop",
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1",
 												"rules": [],
 												"position": {
 													"x": 1,
 													"y": 0
-												},
-												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
+												}
 											},
 											{
 												"type": "item",
@@ -109005,12 +109611,12 @@
 													"max": 1
 												},
 												"placement": "drop",
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1",
 												"rules": [],
 												"position": {
 													"x": 10,
 													"y": 0
-												},
-												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
+												}
 											},
 											{
 												"type": "item",
@@ -109020,12 +109626,12 @@
 													"max": 1
 												},
 												"placement": "drop",
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1",
 												"rules": [],
 												"position": {
 													"x": 11,
 													"y": 5
-												},
-												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
+												}
 											},
 											{
 												"type": "item",
@@ -109035,12 +109641,12 @@
 													"max": 1
 												},
 												"placement": "drop",
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1",
 												"rules": [],
 												"position": {
 													"x": 12,
 													"y": 6
-												},
-												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
+												}
 											},
 											{
 												"type": "item",
@@ -109050,12 +109656,12 @@
 													"max": 1
 												},
 												"placement": "drop",
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1",
 												"rules": [],
 												"position": {
 													"x": 3,
 													"y": 1
-												},
-												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
+												}
 											}
 										]
 									}
@@ -109357,12 +109963,12 @@
 													"max": 1
 												},
 												"placement": "drop",
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1",
 												"rules": [],
 												"position": {
 													"x": 6,
 													"y": 4
-												},
-												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
+												}
 											},
 											{
 												"type": "item",
@@ -109372,12 +109978,12 @@
 													"max": 1
 												},
 												"placement": "drop",
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1",
 												"rules": [],
 												"position": {
 													"x": 5,
 													"y": 2
-												},
-												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
+												}
 											},
 											{
 												"type": "item",
@@ -109387,12 +109993,12 @@
 													"max": 1
 												},
 												"placement": "drop",
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1",
 												"rules": [],
 												"position": {
 													"x": 8,
 													"y": 3
-												},
-												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
+												}
 											},
 											{
 												"type": "item",
@@ -109402,12 +110008,12 @@
 													"max": 1
 												},
 												"placement": "drop",
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1",
 												"rules": [],
 												"position": {
 													"x": 1,
 													"y": 0
-												},
-												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
+												}
 											},
 											{
 												"type": "item",
@@ -109417,12 +110023,12 @@
 													"max": 1
 												},
 												"placement": "drop",
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1",
 												"rules": [],
 												"position": {
 													"x": 10,
 													"y": 0
-												},
-												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
+												}
 											},
 											{
 												"type": "item",
@@ -109432,12 +110038,12 @@
 													"max": 1
 												},
 												"placement": "drop",
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1",
 												"rules": [],
 												"position": {
 													"x": 11,
 													"y": 5
-												},
-												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
+												}
 											},
 											{
 												"type": "item",
@@ -109447,12 +110053,12 @@
 													"max": 1
 												},
 												"placement": "drop",
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1",
 												"rules": [],
 												"position": {
 													"x": 12,
 													"y": 6
-												},
-												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
+												}
 											},
 											{
 												"type": "item",
@@ -109462,12 +110068,12 @@
 													"max": 1
 												},
 												"placement": "drop",
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1",
 												"rules": [],
 												"position": {
 													"x": 3,
 													"y": 1
-												},
-												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
+												}
 											}
 										]
 									}
@@ -109769,12 +110375,12 @@
 													"max": 1
 												},
 												"placement": "drop",
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1",
 												"rules": [],
 												"position": {
 													"x": 6,
 													"y": 4
-												},
-												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
+												}
 											},
 											{
 												"type": "item",
@@ -109784,12 +110390,12 @@
 													"max": 1
 												},
 												"placement": "drop",
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1",
 												"rules": [],
 												"position": {
 													"x": 5,
 													"y": 2
-												},
-												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
+												}
 											},
 											{
 												"type": "item",
@@ -109799,12 +110405,12 @@
 													"max": 1
 												},
 												"placement": "drop",
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1",
 												"rules": [],
 												"position": {
 													"x": 8,
 													"y": 3
-												},
-												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
+												}
 											},
 											{
 												"type": "item",
@@ -109814,12 +110420,12 @@
 													"max": 1
 												},
 												"placement": "drop",
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1",
 												"rules": [],
 												"position": {
 													"x": 1,
 													"y": 0
-												},
-												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
+												}
 											},
 											{
 												"type": "item",
@@ -109829,12 +110435,12 @@
 													"max": 1
 												},
 												"placement": "drop",
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1",
 												"rules": [],
 												"position": {
 													"x": 10,
 													"y": 0
-												},
-												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
+												}
 											},
 											{
 												"type": "item",
@@ -109844,12 +110450,12 @@
 													"max": 1
 												},
 												"placement": "drop",
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1",
 												"rules": [],
 												"position": {
 													"x": 11,
 													"y": 5
-												},
-												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
+												}
 											},
 											{
 												"type": "item",
@@ -109859,12 +110465,12 @@
 													"max": 1
 												},
 												"placement": "drop",
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1",
 												"rules": [],
 												"position": {
 													"x": 12,
 													"y": 6
-												},
-												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
+												}
 											},
 											{
 												"type": "item",
@@ -109874,12 +110480,12 @@
 													"max": 1
 												},
 												"placement": "drop",
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1",
 												"rules": [],
 												"position": {
 													"x": 3,
 													"y": 1
-												},
-												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
+												}
 											}
 										]
 									}
@@ -110322,12 +110928,12 @@
 													"max": 1
 												},
 												"placement": "drop",
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1",
 												"rules": [],
 												"position": {
 													"x": 6,
 													"y": 4
-												},
-												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
+												}
 											},
 											{
 												"type": "item",
@@ -110337,12 +110943,12 @@
 													"max": 1
 												},
 												"placement": "drop",
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1",
 												"rules": [],
 												"position": {
 													"x": 5,
 													"y": 2
-												},
-												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
+												}
 											},
 											{
 												"type": "item",
@@ -110352,12 +110958,12 @@
 													"max": 1
 												},
 												"placement": "drop",
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1",
 												"rules": [],
 												"position": {
 													"x": 8,
 													"y": 3
-												},
-												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
+												}
 											},
 											{
 												"type": "item",
@@ -110367,12 +110973,12 @@
 													"max": 1
 												},
 												"placement": "drop",
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1",
 												"rules": [],
 												"position": {
 													"x": 1,
 													"y": 0
-												},
-												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
+												}
 											},
 											{
 												"type": "item",
@@ -110382,12 +110988,12 @@
 													"max": 1
 												},
 												"placement": "drop",
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1",
 												"rules": [],
 												"position": {
 													"x": 10,
 													"y": 0
-												},
-												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
+												}
 											},
 											{
 												"type": "item",
@@ -110397,12 +111003,12 @@
 													"max": 1
 												},
 												"placement": "drop",
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1",
 												"rules": [],
 												"position": {
 													"x": 11,
 													"y": 5
-												},
-												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
+												}
 											},
 											{
 												"type": "item",
@@ -110412,12 +111018,12 @@
 													"max": 1
 												},
 												"placement": "drop",
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1",
 												"rules": [],
 												"position": {
 													"x": 12,
 													"y": 6
-												},
-												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
+												}
 											},
 											{
 												"type": "item",
@@ -110427,12 +111033,12 @@
 													"max": 1
 												},
 												"placement": "drop",
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1",
 												"rules": [],
 												"position": {
 													"x": 3,
 													"y": 1
-												},
-												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
+												}
 											}
 										]
 									}
@@ -110734,12 +111340,12 @@
 													"max": 1
 												},
 												"placement": "drop",
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1",
 												"rules": [],
 												"position": {
 													"x": 6,
 													"y": 4
-												},
-												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
+												}
 											},
 											{
 												"type": "item",
@@ -110749,12 +111355,12 @@
 													"max": 1
 												},
 												"placement": "drop",
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1",
 												"rules": [],
 												"position": {
 													"x": 5,
 													"y": 2
-												},
-												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
+												}
 											},
 											{
 												"type": "item",
@@ -110764,12 +111370,12 @@
 													"max": 1
 												},
 												"placement": "drop",
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1",
 												"rules": [],
 												"position": {
 													"x": 8,
 													"y": 3
-												},
-												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
+												}
 											},
 											{
 												"type": "item",
@@ -110779,12 +111385,12 @@
 													"max": 1
 												},
 												"placement": "drop",
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1",
 												"rules": [],
 												"position": {
 													"x": 1,
 													"y": 0
-												},
-												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
+												}
 											},
 											{
 												"type": "item",
@@ -110794,12 +111400,12 @@
 													"max": 1
 												},
 												"placement": "drop",
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1",
 												"rules": [],
 												"position": {
 													"x": 10,
 													"y": 0
-												},
-												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
+												}
 											},
 											{
 												"type": "item",
@@ -110809,12 +111415,12 @@
 													"max": 1
 												},
 												"placement": "drop",
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1",
 												"rules": [],
 												"position": {
 													"x": 11,
 													"y": 5
-												},
-												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
+												}
 											},
 											{
 												"type": "item",
@@ -110824,12 +111430,12 @@
 													"max": 1
 												},
 												"placement": "drop",
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1",
 												"rules": [],
 												"position": {
 													"x": 12,
 													"y": 6
-												},
-												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
+												}
 											},
 											{
 												"type": "item",
@@ -110839,12 +111445,12 @@
 													"max": 1
 												},
 												"placement": "drop",
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1",
 												"rules": [],
 												"position": {
 													"x": 3,
 													"y": 1
-												},
-												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
+												}
 											}
 										]
 									}
@@ -111146,12 +111752,12 @@
 													"max": 1
 												},
 												"placement": "drop",
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1",
 												"rules": [],
 												"position": {
 													"x": 6,
 													"y": 4
-												},
-												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
+												}
 											},
 											{
 												"type": "item",
@@ -111161,12 +111767,12 @@
 													"max": 1
 												},
 												"placement": "drop",
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1",
 												"rules": [],
 												"position": {
 													"x": 5,
 													"y": 2
-												},
-												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
+												}
 											},
 											{
 												"type": "item",
@@ -111176,12 +111782,12 @@
 													"max": 1
 												},
 												"placement": "drop",
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1",
 												"rules": [],
 												"position": {
 													"x": 8,
 													"y": 3
-												},
-												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
+												}
 											},
 											{
 												"type": "item",
@@ -111191,12 +111797,12 @@
 													"max": 1
 												},
 												"placement": "drop",
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1",
 												"rules": [],
 												"position": {
 													"x": 1,
 													"y": 0
-												},
-												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
+												}
 											},
 											{
 												"type": "item",
@@ -111206,12 +111812,12 @@
 													"max": 1
 												},
 												"placement": "drop",
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1",
 												"rules": [],
 												"position": {
 													"x": 10,
 													"y": 0
-												},
-												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
+												}
 											},
 											{
 												"type": "item",
@@ -111221,12 +111827,12 @@
 													"max": 1
 												},
 												"placement": "drop",
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1",
 												"rules": [],
 												"position": {
 													"x": 11,
 													"y": 5
-												},
-												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
+												}
 											},
 											{
 												"type": "item",
@@ -111236,12 +111842,12 @@
 													"max": 1
 												},
 												"placement": "drop",
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1",
 												"rules": [],
 												"position": {
 													"x": 12,
 													"y": 6
-												},
-												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
+												}
 											},
 											{
 												"type": "item",
@@ -111251,12 +111857,12 @@
 													"max": 1
 												},
 												"placement": "drop",
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1",
 												"rules": [],
 												"position": {
 													"x": 3,
 													"y": 1
-												},
-												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
+												}
 											}
 										]
 									}
@@ -111558,12 +112164,12 @@
 													"max": 1
 												},
 												"placement": "drop",
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1",
 												"rules": [],
 												"position": {
 													"x": 6,
 													"y": 4
-												},
-												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
+												}
 											},
 											{
 												"type": "item",
@@ -111573,12 +112179,12 @@
 													"max": 1
 												},
 												"placement": "drop",
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1",
 												"rules": [],
 												"position": {
 													"x": 5,
 													"y": 2
-												},
-												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
+												}
 											},
 											{
 												"type": "item",
@@ -111588,12 +112194,12 @@
 													"max": 1
 												},
 												"placement": "drop",
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1",
 												"rules": [],
 												"position": {
 													"x": 8,
 													"y": 3
-												},
-												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
+												}
 											},
 											{
 												"type": "item",
@@ -111603,12 +112209,12 @@
 													"max": 1
 												},
 												"placement": "drop",
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1",
 												"rules": [],
 												"position": {
 													"x": 1,
 													"y": 0
-												},
-												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
+												}
 											},
 											{
 												"type": "item",
@@ -111618,12 +112224,12 @@
 													"max": 1
 												},
 												"placement": "drop",
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1",
 												"rules": [],
 												"position": {
 													"x": 10,
 													"y": 0
-												},
-												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
+												}
 											},
 											{
 												"type": "item",
@@ -111633,12 +112239,12 @@
 													"max": 1
 												},
 												"placement": "drop",
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1",
 												"rules": [],
 												"position": {
 													"x": 11,
 													"y": 5
-												},
-												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
+												}
 											},
 											{
 												"type": "item",
@@ -111648,12 +112254,12 @@
 													"max": 1
 												},
 												"placement": "drop",
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1",
 												"rules": [],
 												"position": {
 													"x": 12,
 													"y": 6
-												},
-												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
+												}
 											},
 											{
 												"type": "item",
@@ -111663,12 +112269,12 @@
 													"max": 1
 												},
 												"placement": "drop",
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1",
 												"rules": [],
 												"position": {
 													"x": 3,
 													"y": 1
-												},
-												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
+												}
 											}
 										]
 									}
@@ -112270,12 +112876,12 @@
 													"max": 1
 												},
 												"placement": "drop",
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1",
 												"rules": [],
 												"position": {
 													"x": 6,
 													"y": 4
-												},
-												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
+												}
 											}
 										]
 									}
@@ -112834,6 +113440,7 @@
 													"max": 1
 												},
 												"placement": "drop",
+												"spaceUid": "l3y9r2cky10eu8ghgt321fr9",
 												"rules": [
 													{
 														"when": [
@@ -112854,8 +113461,7 @@
 												"position": {
 													"x": 3,
 													"y": 2
-												},
-												"spaceUid": "l3y9r2cky10eu8ghgt321fr9"
+												}
 											}
 										]
 									}
@@ -112916,6 +113522,7 @@
 													"max": 1
 												},
 												"placement": "drop",
+												"spaceUid": "l3y9r2cky10eu8ghgt321fr9",
 												"rules": [
 													{
 														"when": [
@@ -112936,8 +113543,7 @@
 												"position": {
 													"x": 3,
 													"y": 2
-												},
-												"spaceUid": "l3y9r2cky10eu8ghgt321fr9"
+												}
 											}
 										]
 									}
@@ -113070,6 +113676,7 @@
 													"max": 1
 												},
 												"placement": "drop",
+												"spaceUid": "l3y9r2cky10eu8ghgt321fr9",
 												"rules": [
 													{
 														"when": [
@@ -113090,8 +113697,7 @@
 												"position": {
 													"x": 3,
 													"y": 2
-												},
-												"spaceUid": "l3y9r2cky10eu8ghgt321fr9"
+												}
 											}
 										]
 									}
@@ -113484,7 +114090,7 @@
 				"uid": "vhue4sj67wlczds0zze5x4mu",
 				"title": "Nightlight — Lit",
 				"description": "The porter holds still within one tile of this light. An old confession needs darkness instead.",
-				"ui": "simple",
+				"ui": "direct",
 				"progress": "default",
 				"artwork": {
 					"scale": 1,
@@ -115449,12 +116055,12 @@
 													"max": 1
 												},
 												"placement": "drop",
+												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1",
 												"rules": [],
 												"position": {
 													"x": 6,
 													"y": 4
-												},
-												"spaceUid": "pn2zqgq5ed92zh8cui44f6w1"
+												}
 											},
 											{
 												"type": "item",
@@ -115510,12 +116116,12 @@
 													"max": 1
 												},
 												"placement": "drop",
+												"spaceUid": "l3y9r2cky10eu8ghgt321fr9",
 												"rules": [],
 												"position": {
 													"x": 2,
 													"y": 4
-												},
-												"spaceUid": "l3y9r2cky10eu8ghgt321fr9"
+												}
 											}
 										]
 									}
@@ -117862,8 +118468,26 @@
 				"artwork": {
 					"scale": 1,
 					"default": [
-						"ef5ab7ed-c3ee-48b2-928a-e9d27a6a17e2"
+						"9f51639e-82c5-4e01-9234-9f05e72aa16f"
 					]
+				},
+				"lighting": {
+					"shadow": true,
+					"shadowOffset": {
+						"x": 0,
+						"y": 0
+					},
+					"occlusionColor": "#241B30",
+					"source": {
+						"color": "#57E3DF",
+						"intensity": 3,
+						"saturation": 1,
+						"itemTint": {
+							"color": "#64DCD8",
+							"strength": 1
+						},
+						"radius": 6
+					}
 				},
 				"merge": [
 					{
@@ -117881,7 +118505,7 @@
 						"uid": "hir305xj12us2x6egex4u5v5",
 						"title": "Enter The Next Chamber",
 						"ui": "default",
-						"artwork": "qv7ymqkh041lnwc2sugn6fqo",
+						"artwork": "y3gen3ofz47rhw6k0948gubc",
 						"trigger": "manual",
 						"weight": 1,
 						"default": true,
@@ -118226,12 +118850,12 @@
 													"max": 1
 												},
 												"placement": "drop",
+												"spaceUid": "l3y9r2cky10eu8ghgt321fr9",
 												"rules": [],
 												"position": {
 													"x": 7,
 													"y": 2
-												},
-												"spaceUid": "l3y9r2cky10eu8ghgt321fr9"
+												}
 											}
 										]
 									}
@@ -118328,8 +118952,8 @@
 													"max": 1
 												},
 												"placement": "drop",
-												"rules": [],
-												"spaceUid": "ocorn4h6vnhdzj601ydz39h8"
+												"spaceUid": "ocorn4h6vnhdzj601ydz39h8",
+												"rules": []
 											},
 											{
 												"type": "item",
@@ -119253,8 +119877,7 @@
 				"artwork": {
 					"scale": 1,
 					"default": [
-						"e301cd0b-a2b9-5904-bc8e-80d96e143869",
-						"f7e27b5e-7597-5ac4-a1ab-a04f235114aa"
+						"52e6b509-95e6-4948-98e7-509cc5ed4ef3"
 					]
 				},
 				"lifetime": {
@@ -119700,8 +120323,26 @@
 				"artwork": {
 					"scale": 1,
 					"default": [
-						"e66bc81d-a6ec-4c80-8ca5-d01b9273f1f3"
+						"9f51639e-82c5-4e01-9234-9f05e72aa16f"
 					]
+				},
+				"lighting": {
+					"shadow": true,
+					"shadowOffset": {
+						"x": 0,
+						"y": 0
+					},
+					"occlusionColor": "#241B30",
+					"source": {
+						"color": "#57E3DF",
+						"intensity": 3,
+						"saturation": 1,
+						"itemTint": {
+							"color": "#64DCD8",
+							"strength": 1
+						},
+						"radius": 6
+					}
 				},
 				"merge": [
 					{
@@ -119719,7 +120360,7 @@
 						"uid": "oqr6lpwqmg1933ozqwiqfhel",
 						"title": "Return To The Courtyard",
 						"ui": "default",
-						"artwork": "hk4e8ywhk9rw8xfza8wgc78x",
+						"artwork": "y3gen3ofz47rhw6k0948gubc",
 						"trigger": "manual",
 						"weight": 1,
 						"default": true,
@@ -121485,9 +122126,9 @@
 										"outcome": [
 											{
 												"type": "space-reset",
-												"rules": [],
 												"spaceUid": "de7a775b6r5o488x0elitkug",
-												"targetSpaceUid": "j5xzxdbejcqhmuplh51ooh7q"
+												"targetSpaceUid": "j5xzxdbejcqhmuplh51ooh7q",
+												"rules": []
 											},
 											{
 												"type": "item",
@@ -121731,8 +122372,7 @@
 				"artwork": {
 					"scale": 1,
 					"default": [
-						"bd9e041f-ce50-45b8-b7aa-6bf246c85084",
-						"48952725-aa56-4b7e-8d86-1599d9ab4357"
+						"f555aa30-1eec-4373-9f3f-6456e1b637e8"
 					]
 				},
 				"merge": [
@@ -123074,6 +123714,7 @@
 													"max": 1
 												},
 												"placement": "drop",
+												"spaceUid": "l3y9r2cky10eu8ghgt321fr9",
 												"rules": [
 													{
 														"when": [
@@ -123094,8 +123735,7 @@
 												"position": {
 													"x": 5,
 													"y": 1
-												},
-												"spaceUid": "l3y9r2cky10eu8ghgt321fr9"
+												}
 											},
 											{
 												"type": "item",
@@ -123105,6 +123745,7 @@
 													"max": 1
 												},
 												"placement": "drop",
+												"spaceUid": "l3y9r2cky10eu8ghgt321fr9",
 												"rules": [
 													{
 														"when": [
@@ -123125,8 +123766,7 @@
 												"position": {
 													"x": 3,
 													"y": 2
-												},
-												"spaceUid": "l3y9r2cky10eu8ghgt321fr9"
+												}
 											}
 										]
 									}
@@ -123188,6 +123828,7 @@
 													"max": 1
 												},
 												"placement": "drop",
+												"spaceUid": "l3y9r2cky10eu8ghgt321fr9",
 												"rules": [
 													{
 														"when": [
@@ -123208,8 +123849,7 @@
 												"position": {
 													"x": 5,
 													"y": 1
-												},
-												"spaceUid": "l3y9r2cky10eu8ghgt321fr9"
+												}
 											},
 											{
 												"type": "item",
@@ -123219,6 +123859,7 @@
 													"max": 1
 												},
 												"placement": "drop",
+												"spaceUid": "l3y9r2cky10eu8ghgt321fr9",
 												"rules": [
 													{
 														"when": [
@@ -123239,8 +123880,7 @@
 												"position": {
 													"x": 3,
 													"y": 2
-												},
-												"spaceUid": "l3y9r2cky10eu8ghgt321fr9"
+												}
 											}
 										]
 									}
@@ -123292,6 +123932,7 @@
 													"max": 1
 												},
 												"placement": "drop",
+												"spaceUid": "l3y9r2cky10eu8ghgt321fr9",
 												"rules": [
 													{
 														"when": [
@@ -123312,8 +123953,7 @@
 												"position": {
 													"x": 5,
 													"y": 1
-												},
-												"spaceUid": "l3y9r2cky10eu8ghgt321fr9"
+												}
 											},
 											{
 												"type": "item",
@@ -123323,6 +123963,7 @@
 													"max": 1
 												},
 												"placement": "drop",
+												"spaceUid": "l3y9r2cky10eu8ghgt321fr9",
 												"rules": [
 													{
 														"when": [
@@ -123343,8 +123984,7 @@
 												"position": {
 													"x": 3,
 													"y": 2
-												},
-												"spaceUid": "l3y9r2cky10eu8ghgt321fr9"
+												}
 											}
 										]
 									}
@@ -123396,6 +124036,7 @@
 													"max": 1
 												},
 												"placement": "drop",
+												"spaceUid": "l3y9r2cky10eu8ghgt321fr9",
 												"rules": [
 													{
 														"when": [
@@ -123416,8 +124057,7 @@
 												"position": {
 													"x": 5,
 													"y": 1
-												},
-												"spaceUid": "l3y9r2cky10eu8ghgt321fr9"
+												}
 											},
 											{
 												"type": "item",
@@ -123427,6 +124067,7 @@
 													"max": 1
 												},
 												"placement": "drop",
+												"spaceUid": "l3y9r2cky10eu8ghgt321fr9",
 												"rules": [
 													{
 														"when": [
@@ -123447,8 +124088,7 @@
 												"position": {
 													"x": 3,
 													"y": 2
-												},
-												"spaceUid": "l3y9r2cky10eu8ghgt321fr9"
+												}
 											}
 										]
 									}
@@ -124013,6 +124653,7 @@
 													"max": 1
 												},
 												"placement": "drop",
+												"spaceUid": "l3y9r2cky10eu8ghgt321fr9",
 												"rules": [
 													{
 														"when": [
@@ -124033,8 +124674,7 @@
 												"position": {
 													"x": 5,
 													"y": 1
-												},
-												"spaceUid": "l3y9r2cky10eu8ghgt321fr9"
+												}
 											},
 											{
 												"type": "item",
@@ -124044,6 +124684,7 @@
 													"max": 1
 												},
 												"placement": "drop",
+												"spaceUid": "l3y9r2cky10eu8ghgt321fr9",
 												"rules": [
 													{
 														"when": [
@@ -124064,8 +124705,7 @@
 												"position": {
 													"x": 3,
 													"y": 2
-												},
-												"spaceUid": "l3y9r2cky10eu8ghgt321fr9"
+												}
 											}
 										]
 									}
@@ -124127,6 +124767,7 @@
 													"max": 1
 												},
 												"placement": "drop",
+												"spaceUid": "l3y9r2cky10eu8ghgt321fr9",
 												"rules": [
 													{
 														"when": [
@@ -124147,8 +124788,7 @@
 												"position": {
 													"x": 5,
 													"y": 1
-												},
-												"spaceUid": "l3y9r2cky10eu8ghgt321fr9"
+												}
 											},
 											{
 												"type": "item",
@@ -124158,6 +124798,7 @@
 													"max": 1
 												},
 												"placement": "drop",
+												"spaceUid": "l3y9r2cky10eu8ghgt321fr9",
 												"rules": [
 													{
 														"when": [
@@ -124178,8 +124819,7 @@
 												"position": {
 													"x": 3,
 													"y": 2
-												},
-												"spaceUid": "l3y9r2cky10eu8ghgt321fr9"
+												}
 											}
 										]
 									}
@@ -124231,6 +124871,7 @@
 													"max": 1
 												},
 												"placement": "drop",
+												"spaceUid": "l3y9r2cky10eu8ghgt321fr9",
 												"rules": [
 													{
 														"when": [
@@ -124251,8 +124892,7 @@
 												"position": {
 													"x": 5,
 													"y": 1
-												},
-												"spaceUid": "l3y9r2cky10eu8ghgt321fr9"
+												}
 											},
 											{
 												"type": "item",
@@ -124262,6 +124902,7 @@
 													"max": 1
 												},
 												"placement": "drop",
+												"spaceUid": "l3y9r2cky10eu8ghgt321fr9",
 												"rules": [
 													{
 														"when": [
@@ -124282,8 +124923,7 @@
 												"position": {
 													"x": 3,
 													"y": 2
-												},
-												"spaceUid": "l3y9r2cky10eu8ghgt321fr9"
+												}
 											}
 										]
 									}
@@ -124335,6 +124975,7 @@
 													"max": 1
 												},
 												"placement": "drop",
+												"spaceUid": "l3y9r2cky10eu8ghgt321fr9",
 												"rules": [
 													{
 														"when": [
@@ -124355,8 +124996,7 @@
 												"position": {
 													"x": 5,
 													"y": 1
-												},
-												"spaceUid": "l3y9r2cky10eu8ghgt321fr9"
+												}
 											},
 											{
 												"type": "item",
@@ -124366,6 +125006,7 @@
 													"max": 1
 												},
 												"placement": "drop",
+												"spaceUid": "l3y9r2cky10eu8ghgt321fr9",
 												"rules": [
 													{
 														"when": [
@@ -124386,8 +125027,7 @@
 												"position": {
 													"x": 3,
 													"y": 2
-												},
-												"spaceUid": "l3y9r2cky10eu8ghgt321fr9"
+												}
 											}
 										]
 									}
@@ -124741,6 +125381,11 @@
 			"title": "Paintling Portrait"
 		},
 		{
+			"uid": "a8zxzw381uu7cuoyjp4qtprr",
+			"type": "artwork",
+			"title": "Burning Magpie Normal"
+		},
+		{
 			"uid": "aat7omnbvoxmkdf5aewt15bc",
 			"type": "artwork",
 			"title": "Circular Fern Garden"
@@ -124764,6 +125409,11 @@
 			"uid": "ahmzha5nsm1g4pdku87yz8d6",
 			"type": "artwork",
 			"title": "Magpie Memorial"
+		},
+		{
+			"uid": "aik92v6uy6xzsixa97xh7q27",
+			"type": "artwork",
+			"title": "Sawmill Construction Kit Normal"
 		},
 		{
 			"uid": "ajgfjydh1xhlsauax6yt10iy",
@@ -124816,6 +125466,11 @@
 			"title": "Cyan Pigment Jar"
 		},
 		{
+			"uid": "av8hx7dcvmmdzn7l4p4glhhr",
+			"type": "artwork",
+			"title": "Portal Broken Base"
+		},
+		{
 			"uid": "avaxbsa7uaxoo01y9lfnc4qx",
 			"type": "sfx",
 			"title": "Aborted/Cleared"
@@ -124839,6 +125494,11 @@
 			"uid": "ay2oitas8oqa9jsp3eng2v4o",
 			"type": "artwork",
 			"title": "Burning Cotton Fabric"
+		},
+		{
+			"uid": "azlm1n9u640q9a2uox7668c3",
+			"type": "artwork",
+			"title": "Ghost Blanket Indignant Base"
 		},
 		{
 			"uid": "b0h2xgxiefei8uogxqcbbdwy",
@@ -125021,6 +125681,11 @@
 			"title": "Hand Saw"
 		},
 		{
+			"uid": "bxdi183cui5sn2gzw5ks0hcu",
+			"type": "artwork",
+			"title": "Corrected Star Chart Emissive"
+		},
+		{
 			"uid": "bzbvejwvbepcplel6ei8vp1t",
 			"type": "artwork",
 			"title": "Silver Mirror"
@@ -125081,9 +125746,24 @@
 			"title": "Brass Pendulum"
 		},
 		{
+			"uid": "cksmi85056lxfllljxc0zw1t",
+			"type": "artwork",
+			"title": "Ghost Blanket Calm Roughness"
+		},
+		{
 			"uid": "clcg6grswc147sesel5k50ao",
 			"type": "artwork",
 			"title": "Showering Pebble Cap Sprout"
+		},
+		{
+			"uid": "cnq6z6npcnvnmoyvfxrwjrvh",
+			"type": "artwork",
+			"title": "Burning Tree Normal"
+		},
+		{
+			"uid": "cnzsc52cdxieqk5o8i5cjucp",
+			"type": "artwork",
+			"title": "Portal Partly Unboarded Roughness"
 		},
 		{
 			"uid": "cqdb5wzr5e4566k5fvfflq8t",
@@ -125111,6 +125791,11 @@
 			"title": "Stone Tile with Book Inlay"
 		},
 		{
+			"uid": "cvlcxo3rbx72me5ye3bobrwo",
+			"type": "artwork",
+			"title": "Magpie With Key Metallic"
+		},
+		{
 			"uid": "cx5lypa71so27xu8k9xgi6l8",
 			"type": "artwork",
 			"title": "Library Building"
@@ -125124,6 +125809,11 @@
 			"uid": "cxd0v15mtd6oedtc4xvgogje",
 			"type": "artwork",
 			"title": "Yellow Pigment Jar"
+		},
+		{
+			"uid": "cxye75mikgte3eb5w52opfd3",
+			"type": "artwork",
+			"title": "Sawmill Construction Kit Metallic"
 		},
 		{
 			"uid": "cy0rrbgwzvu2hshx7r09mtua",
@@ -125159,6 +125849,11 @@
 			"uid": "d4aq5wrrzo7mceku141zt006",
 			"type": "artwork",
 			"title": "Round Iron Vent"
+		},
+		{
+			"uid": "d4pmipvplk5yvzsstihpuloz",
+			"type": "artwork",
+			"title": "Portal Burning Roughness"
 		},
 		{
 			"uid": "d5dunimeen8lu930rmdu2onc",
@@ -125201,6 +125896,11 @@
 			"title": "Sooty Mine Insight Token"
 		},
 		{
+			"uid": "dhp7hix3y1945rvv5kz8y8mi",
+			"type": "artwork",
+			"title": "Corrected Star Chart Roughness"
+		},
+		{
 			"uid": "dhsxzhhmkxw7s4k3l5fcohsd",
 			"type": "artwork",
 			"title": "Finale Footbridge Construction 3"
@@ -125221,6 +125921,11 @@
 			"title": "Survey Desk With Cracked Trilobite"
 		},
 		{
+			"uid": "dp5s5i4l4pj99vw2nmmr7574",
+			"type": "artwork",
+			"title": "Burning Tree Specular"
+		},
+		{
 			"uid": "dpqqrmd8ht4j3ck8gxoekcx3",
 			"type": "artwork",
 			"title": "Revealed Open Catalogue"
@@ -125236,14 +125941,29 @@
 			"title": "Ghost With Colorless Orb Specular"
 		},
 		{
+			"uid": "dug943t0uef6rw2p6euxcd5d",
+			"type": "artwork",
+			"title": "Ghost Blanket Indignant Specular"
+		},
+		{
 			"uid": "dvnc1l9c4fdj06ps2pbkerb0",
 			"type": "artwork",
 			"title": "Open Ticket Booth"
 		},
 		{
+			"uid": "dvw1n9q0jv6rc9ofbh66zatw",
+			"type": "artwork",
+			"title": "Burning Magpie Specular"
+		},
+		{
 			"uid": "dwam27ggppovrsuqau6e27ox",
 			"type": "artwork",
 			"title": "Ghost With Purple Orb Emissive"
+		},
+		{
+			"uid": "e03fpvhdv3u9f3u0dgcjavjk",
+			"type": "artwork",
+			"title": "Portal Boarded Roughness"
 		},
 		{
 			"uid": "e0j7heydz8cqb96qrjlcgkrv",
@@ -125254,6 +125974,11 @@
 			"uid": "e1v44u6gpz8lie7pwja4dle4",
 			"type": "artwork",
 			"title": "Winged Sock Gravestone"
+		},
+		{
+			"uid": "e5wqneejod7ph48y9pdjzyjs",
+			"type": "artwork",
+			"title": "Portal Open Emissive"
 		},
 		{
 			"uid": "e646986m6yv0aqsscfly97lz",
@@ -125426,6 +126151,11 @@
 			"title": "Architect Crystal Heart"
 		},
 		{
+			"uid": "f8tmabav0urwl1yy7937oa6r",
+			"type": "artwork",
+			"title": "Magpie With Key Specular"
+		},
+		{
 			"uid": "f96ugh6zigzj3l6m9du81alr",
 			"type": "artwork",
 			"title": "Burning Note For The Road Normal"
@@ -125436,9 +126166,19 @@
 			"title": "Tall Clockwork Clock Missing Mechanism"
 		},
 		{
+			"uid": "fawj68344gy5lzw0yawtvd4r",
+			"type": "artwork",
+			"title": "Burning Magpie Emissive"
+		},
+		{
 			"uid": "faxn3s3qwbmwydo2t0qu36fw",
 			"type": "artwork",
 			"title": "Ghost With Red Orb Emissive"
+		},
+		{
+			"uid": "fayn14hc8mqdn2796t5kx3bx",
+			"type": "artwork",
+			"title": "Burning Magpie Roughness"
 		},
 		{
 			"uid": "fb1l4mjyxd8gs2sgtqyfz72e",
@@ -125469,6 +126209,11 @@
 			"uid": "ff2cs148wpexosp4i5awmrq1",
 			"type": "sfx",
 			"title": "switch2"
+		},
+		{
+			"uid": "fg3qugdmmw3b9gkvw0e4jq4r",
+			"type": "artwork",
+			"title": "Burning Tree Base"
 		},
 		{
 			"uid": "fghdnzt1ks4k2macx71fis5v",
@@ -125736,6 +126481,11 @@
 			"title": "Crescent Flagstones"
 		},
 		{
+			"uid": "gwfaxeedpicx04o1gv0xdk16",
+			"type": "artwork",
+			"title": "Portal Partly Unboarded Normal"
+		},
+		{
 			"uid": "gwglbzpzzswa3yvkbqw5fkuo",
 			"type": "artwork",
 			"title": "Blue Pigment Jar"
@@ -125881,6 +126631,11 @@
 			"title": "Green Glass Reading Lamp — Pristine Lit"
 		},
 		{
+			"uid": "i3pyw1t27p1w2nqrqrnl7vp9",
+			"type": "artwork",
+			"title": "Burning Tree Emissive"
+		},
+		{
 			"uid": "i5gc9r1he9ewy3kt2xrmawwj",
 			"type": "artwork",
 			"title": "Mine Passage Blast"
@@ -125904,6 +126659,11 @@
 			"uid": "iab33ur3ydgjq6u8aidokhlv",
 			"type": "artwork",
 			"title": "Ghost With Cyan Orb Specular"
+		},
+		{
+			"uid": "iau0j54twa6jebh9zogaktk1",
+			"type": "artwork",
+			"title": "Ghost Blanket Calm Emissive"
 		},
 		{
 			"uid": "icrqswkuqmfp82mzifjyctdj",
@@ -125941,6 +126701,16 @@
 			"title": "Finale Footbridge Activation 4"
 		},
 		{
+			"uid": "iftw4yn9ekx3eiw8zanbj3zk",
+			"type": "artwork",
+			"title": "Ghost Blanket Calm Specular"
+		},
+		{
+			"uid": "ihgj8ijywr862ybs6twlriyq",
+			"type": "artwork",
+			"title": "Burning Magpie Base"
+		},
+		{
 			"uid": "ihtfuv38f3a6gi5ampqgc7q9",
 			"type": "artwork",
 			"title": "Cracked Timber Frame"
@@ -125954,6 +126724,11 @@
 			"uid": "ii8ut59kn4w2dfqqauhzyb1r",
 			"type": "artwork",
 			"title": "Charred Grass Stone"
+		},
+		{
+			"uid": "iiislf65vblt7x4ehokvkx4a",
+			"type": "artwork",
+			"title": "Portal Dormant Base"
 		},
 		{
 			"uid": "ijw32mlemae12vdyp0kz9lo7",
@@ -125971,9 +126746,19 @@
 			"title": "Ajar Celestial Cabinet"
 		},
 		{
+			"uid": "imtkmc7qqmdsx8x0mwsmw05k",
+			"type": "artwork",
+			"title": "Sawmill Construction Kit Specular"
+		},
+		{
 			"uid": "iort8ucq625rrjp77kqupluo",
 			"type": "artwork",
 			"title": "Burning Well Fed Magpie Emissive"
+		},
+		{
+			"uid": "iospu3lvzivayyst3m2xsyzg",
+			"type": "artwork",
+			"title": "Portal Partly Unboarded Emissive"
 		},
 		{
 			"uid": "ipcyrss9kzymle6kzrglgqhe",
@@ -126054,6 +126839,11 @@
 			"uid": "j5kjpf777x41o1j9pibm4t3a",
 			"type": "artwork",
 			"title": "Empty Inkwell"
+		},
+		{
+			"uid": "j87vzjts6ls76ds2fgzgm1ya",
+			"type": "artwork",
+			"title": "Corrected Star Chart Normal"
 		},
 		{
 			"uid": "j8jie8lagckt1m7u341020ty",
@@ -126271,6 +127061,11 @@
 			"title": "Ghost With Yellow Orb Emissive"
 		},
 		{
+			"uid": "kkebqtwb0rh3mbg42sp9zr9g",
+			"type": "artwork",
+			"title": "Portal Burning Specular"
+		},
+		{
 			"uid": "klul19skk18m3ppi86kgefz8",
 			"type": "artwork",
 			"title": "Garden Preparation Slate"
@@ -126311,6 +127106,11 @@
 			"title": "Stone Block"
 		},
 		{
+			"uid": "kt5jkp6vstsisx3cpv9p3fv3",
+			"type": "artwork",
+			"title": "Sawmill Construction Kit Roughness"
+		},
+		{
 			"uid": "ktac482bvo81f04s3j0h1vtu",
 			"type": "artwork",
 			"title": "Little Monster With Lantern"
@@ -126324,6 +127124,11 @@
 			"uid": "kul05ukt6xt5a6wkbg9l3q6a",
 			"type": "artwork",
 			"title": "Timber Delivery Docket"
+		},
+		{
+			"uid": "kv7gi1f8eawhjagcbfm8x22f",
+			"type": "artwork",
+			"title": "Portal Boarded Emissive"
 		},
 		{
 			"uid": "kw54lbn7vmqe6jowjvmrkft0",
@@ -126346,6 +127151,11 @@
 			"title": "Blueprint"
 		},
 		{
+			"uid": "l00gbizhs5tr8odoghq3rqt8",
+			"type": "artwork",
+			"title": "Portal Boarded Specular"
+		},
+		{
 			"uid": "l01ixd0i73gx6ove75zqpwrl",
 			"type": "artwork",
 			"title": "Animal Bones"
@@ -126364,6 +127174,11 @@
 			"uid": "l5ofxpvd9lywzbss6q2cb6tq",
 			"type": "sfx",
 			"title": "Item Deplated"
+		},
+		{
+			"uid": "l6mh43k20ogczpywy3ciumqm",
+			"type": "artwork",
+			"title": "Ghost Blanket Laughing Normal"
 		},
 		{
 			"uid": "l7lea65gfw1049j94yrmlst8",
@@ -126416,6 +127231,11 @@
 			"title": "Burning Oven Roughness"
 		},
 		{
+			"uid": "lf7n33l54fjsu2fdgnkoory6",
+			"type": "artwork",
+			"title": "Portal Burning Normal"
+		},
+		{
 			"uid": "lgnz4cd1jarfg89aimqbksnm",
 			"type": "sfx",
 			"title": "switch30"
@@ -126444,6 +127264,11 @@
 			"uid": "llacmqolbr1jntwgjz7hv42p",
 			"type": "artwork",
 			"title": "Stargazer Chair"
+		},
+		{
+			"uid": "llfp9hxahs53xzpvfirsp85m",
+			"type": "artwork",
+			"title": "Portal Open Normal"
 		},
 		{
 			"uid": "lmcmu3uwadm9smngguaxtw6q",
@@ -126591,9 +127416,19 @@
 			"title": "Ghost With Green Orb"
 		},
 		{
+			"uid": "me8qbk7uudmmxy1cufc9295l",
+			"type": "artwork",
+			"title": "Ghost Blanket Calm Normal"
+		},
+		{
 			"uid": "meb9vgww8c68zr7x1dzpvnak",
 			"type": "artwork",
 			"title": "Sand Source"
+		},
+		{
+			"uid": "mf35cfkkneqt5gqqw3rsb602",
+			"type": "artwork",
+			"title": "Portal Open Roughness"
 		},
 		{
 			"uid": "mf5pqphej4tmqabnbye49sfa",
@@ -126604,6 +127439,11 @@
 			"uid": "mfjb7ms94oky6etx0ucrhk3u",
 			"type": "artwork",
 			"title": "Cooking Red Paint"
+		},
+		{
+			"uid": "mg68conqa9g7ahh83071d8xn",
+			"type": "artwork",
+			"title": "Corrected Star Chart Base"
 		},
 		{
 			"uid": "mgxqgi053cl1b805qyjcfgkn",
@@ -126686,6 +127526,11 @@
 			"title": "Fire Normal Generated"
 		},
 		{
+			"uid": "n6o97spgi5qt41ploc708i91",
+			"type": "artwork",
+			"title": "Corrected Star Chart Metallic"
+		},
+		{
 			"uid": "n84rtnowwb52y1u6xshiy3uk",
 			"type": "artwork",
 			"title": "Laughing Ghost"
@@ -126704,6 +127549,11 @@
 			"uid": "ndrboq6t51h05avj27c3735q",
 			"type": "artwork",
 			"title": "Ghost Seal Floor Tiles"
+		},
+		{
+			"uid": "ng74ailyq7y6qvtw66x7ac56",
+			"type": "artwork",
+			"title": "Magpie With Key Normal"
 		},
 		{
 			"uid": "ngbb07df7gs9w9ma69itu40b",
@@ -126734,6 +127584,11 @@
 			"uid": "npane65y9syb1zvmis0ypg9l",
 			"type": "artwork",
 			"title": "Plum Urn With Cream Sock"
+		},
+		{
+			"uid": "nppvfdxsp5x4y3tbev10r3q3",
+			"type": "artwork",
+			"title": "Ghost Blanket Indignant Emissive"
 		},
 		{
 			"uid": "nq8rmcrkkx6loze0j7q6rhqs",
@@ -126801,6 +127656,11 @@
 			"title": "Irregular Flagstone Paving"
 		},
 		{
+			"uid": "ocn4h6dwdg6ayjbgccu5w3k7",
+			"type": "artwork",
+			"title": "Corrected Star Chart Specular"
+		},
+		{
 			"uid": "ocnj05jjm92jfyy581tb3a3h",
 			"type": "artwork",
 			"title": "Clipped Paper Bundle"
@@ -126819,6 +127679,11 @@
 			"uid": "ojwanh38tj7ol34h4l2yba65",
 			"type": "artwork",
 			"title": "Roasted Magpie Catching Stone"
+		},
+		{
+			"uid": "okjmi6xzwmmieo93g7xbvgv0",
+			"type": "artwork",
+			"title": "Ghost Blanket Laughing Emissive"
 		},
 		{
 			"uid": "ol0ivnuq059582lituuvdap5",
@@ -126901,6 +127766,11 @@
 			"title": "Nightlight"
 		},
 		{
+			"uid": "p3ffo5ybtct1wh1xz8xurhxy",
+			"type": "artwork",
+			"title": "Ghost Blanket Calm Base"
+		},
+		{
 			"uid": "p5hmr6jj0csjuehmtk03hmx7",
 			"type": "artwork",
 			"title": "Majestic Magpie Statue"
@@ -126954,6 +127824,11 @@
 			"uid": "pm0nfrv6vxcvu0pslohkzw51",
 			"type": "artwork",
 			"title": "Empty Cauldron Normal"
+		},
+		{
+			"uid": "pm1yb3u63xir0z6v58utjki2",
+			"type": "artwork",
+			"title": "Portal Partly Unboarded Specular"
 		},
 		{
 			"uid": "ptmlszumvi6k7fsgfosvnb07",
@@ -127236,6 +128111,11 @@
 			"title": "Gallery Sewn Workshop Notebook"
 		},
 		{
+			"uid": "rkdb6vog0wcx76w7fwgj7xfs",
+			"type": "artwork",
+			"title": "Portal Broken Normal"
+		},
+		{
 			"uid": "rm3qxeelpqklhueovlr9iuch",
 			"type": "artwork",
 			"title": "Gold Ore"
@@ -127274,6 +128154,11 @@
 			"uid": "rth4e2at51uh1p3g9bwxs3iv",
 			"type": "artwork",
 			"title": "Drained Sluice Basin"
+		},
+		{
+			"uid": "rwbz2sue7xw9kxvk3n2spr13",
+			"type": "artwork",
+			"title": "Portal Broken Specular"
 		},
 		{
 			"uid": "rzzqso9ziloiqmqwlq98fydv",
@@ -127336,9 +128221,19 @@
 			"title": "Mossy Paving"
 		},
 		{
+			"uid": "s9tsdtwf4mu1zz60kxqxos8n",
+			"type": "artwork",
+			"title": "Magpie With Key Roughness"
+		},
+		{
 			"uid": "s9ui3qbiomxex74luotln8gm",
 			"type": "artwork",
 			"title": "Showering Sandstone Cap Sprout"
+		},
+		{
+			"uid": "sa1ba3zbifotj93dpl8d04bk",
+			"type": "artwork",
+			"title": "Portal Broken Metallic"
 		},
 		{
 			"uid": "safeg3vme78sivvws21ofo57",
@@ -127481,6 +128376,11 @@
 			"title": "Blue Orb"
 		},
 		{
+			"uid": "t3r5ndk38d300noqnfq7xuel",
+			"type": "artwork",
+			"title": "Ghost Blanket Laughing Specular"
+		},
+		{
 			"uid": "t4ps0gbfy3c4ybc1vkr1ij31",
 			"type": "sfx",
 			"title": "switch38"
@@ -127579,6 +128479,11 @@
 			"uid": "tpfjdnxuat2wslo0e8p3gqqr",
 			"type": "artwork",
 			"title": "Pink Blossoming Bonsai Planter"
+		},
+		{
+			"uid": "traerz0mjuczpfeqn0nzjrq8",
+			"type": "artwork",
+			"title": "Burning Tree Roughness"
 		},
 		{
 			"uid": "tt4jgzugi062glhh4iuiroho",
@@ -127686,6 +128591,11 @@
 			"title": "Flowering Root Passage"
 		},
 		{
+			"uid": "uii7rf3vpbxl2zzu9fgtlzbj",
+			"type": "artwork",
+			"title": "Portal Boarded Normal"
+		},
+		{
 			"uid": "uip3uvcid2mr4baoccwon4iq",
 			"type": "artwork",
 			"title": "Firewood"
@@ -127746,6 +128656,11 @@
 			"title": "Moon Nap Gravestone"
 		},
 		{
+			"uid": "utek5638tdfifgafjwftnp9g",
+			"type": "artwork",
+			"title": "Portal Burning Emissive"
+		},
+		{
 			"uid": "utl49r4jp9xzylr6vqzgsr8h",
 			"type": "artwork",
 			"title": "Roasted Apple On Stick"
@@ -127764,6 +128679,11 @@
 			"uid": "uznq5z4ergaon6zikty8rj60",
 			"type": "artwork",
 			"title": "Copper Leaf Wind Chimes"
+		},
+		{
+			"uid": "uzs8impiqt3f30ahmj73pvjw",
+			"type": "artwork",
+			"title": "Portal Burning Base"
 		},
 		{
 			"uid": "uzsyycrnvbx94cs5n14fvnud",
@@ -127806,9 +128726,19 @@
 			"title": "Brass Propped Reading Armchair"
 		},
 		{
+			"uid": "vaq7lh4dsrq0t0pfk2csf3ef",
+			"type": "artwork",
+			"title": "Magpie With Key Base"
+		},
+		{
 			"uid": "vbd2m4z4folf8bu9m7nkh784",
 			"type": "artwork",
 			"title": "Axe Specular Generated"
+		},
+		{
+			"uid": "vbjrwv1lhzlt6ghikyayyc5r",
+			"type": "artwork",
+			"title": "Portal Boarded Base"
 		},
 		{
 			"uid": "vbvq5f9njb83gpu046vu6kxt",
@@ -127876,6 +128806,11 @@
 			"title": "Floating Glass Jar Sump"
 		},
 		{
+			"uid": "vsdxaclhe8s09h2jhp6tbx6l",
+			"type": "artwork",
+			"title": "Ghost Blanket Indignant Normal"
+		},
+		{
 			"uid": "vtkv5cej9mut7gefmj94zt2s",
 			"type": "artwork",
 			"title": "Regular Inlaid Flagstones"
@@ -127914,6 +128849,11 @@
 			"uid": "w211ina38r0ng307nujgzx7b",
 			"type": "artwork",
 			"title": "Ghost With Red Orb Roughness"
+		},
+		{
+			"uid": "w7yaif2ncdngyx13h1mh1sam",
+			"type": "artwork",
+			"title": "Ghost Blanket Laughing Base"
 		},
 		{
 			"uid": "w8cuy3dak2u2pbd4zlte14vh",
@@ -128056,6 +128996,11 @@
 			"title": "Cleared Sluice"
 		},
 		{
+			"uid": "x27fqxpo3vdq0csvjyu69akl",
+			"type": "artwork",
+			"title": "Ghost Blanket Laughing Roughness"
+		},
+		{
 			"uid": "x2dytrkj9x8nogd7axwo7619",
 			"type": "artwork",
 			"title": "Crossed-Key Banner"
@@ -128069,6 +129014,11 @@
 			"uid": "x3c2x36k2ei08kbpx87wdhha",
 			"type": "artwork",
 			"title": "Ghost With Green Orb Normal"
+		},
+		{
+			"uid": "x3merux30oksez9e62qs9qr1",
+			"type": "artwork",
+			"title": "Portal Open Specular"
 		},
 		{
 			"uid": "x4vk23ldhsfmhxbv5sclb6cu",
@@ -128171,6 +129121,11 @@
 			"title": "switch32"
 		},
 		{
+			"uid": "xinjgvk0beeb0fpdj026gh2h",
+			"type": "artwork",
+			"title": "Sawmill Construction Kit Base"
+		},
+		{
 			"uid": "xj8xfph11scq159uhl5elpgd",
 			"type": "artwork",
 			"title": "Fresh Cut Flowers"
@@ -128231,6 +129186,11 @@
 			"title": "Moon Specimen Tray"
 		},
 		{
+			"uid": "xx5nrxqaxhxekyg5ak16prlr",
+			"type": "artwork",
+			"title": "Portal Partly Unboarded Base"
+		},
+		{
 			"uid": "xy89l3221p6aq8fzn9e032bl",
 			"type": "artwork",
 			"title": "Painted Offering Bowl"
@@ -128246,6 +129206,11 @@
 			"title": "Mine Passage Dust"
 		},
 		{
+			"uid": "y17fh5eq7hnj1mrvyguv6685",
+			"type": "artwork",
+			"title": "Portal Broken Roughness"
+		},
+		{
 			"uid": "y1qjga9zph6pnrcr3mzffp4v",
 			"type": "sfx",
 			"title": "Mixkit Metal Tool Drop 835"
@@ -128254,6 +129219,16 @@
 			"uid": "y3aew2l2wokj1ihz6nh2hohn",
 			"type": "artwork",
 			"title": "Planks"
+		},
+		{
+			"uid": "y3gen3ofz47rhw6k0948gubc",
+			"type": "artwork",
+			"title": "Portal Open Base"
+		},
+		{
+			"uid": "y4x997tj7xplwn051upm7q9t",
+			"type": "artwork",
+			"title": "Portal Open Metallic"
 		},
 		{
 			"uid": "y8daa7q3ku1tbzbb9ylmld45",
@@ -128374,6 +129349,11 @@
 			"uid": "yu7k6ibuut9nyiq2xijmuosl",
 			"type": "artwork",
 			"title": "Armed Mine Passage"
+		},
+		{
+			"uid": "ywgt8wvzxb06l2pvsjbmpqst",
+			"type": "artwork",
+			"title": "Ghost Blanket Indignant Roughness"
 		},
 		{
 			"uid": "yx8rktzcomsys9bumpgac6ju",
