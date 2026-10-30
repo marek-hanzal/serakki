@@ -1,6 +1,6 @@
 {
 	"serakki": "0.6.1-dev.1",
-	"revision": 1793388323106,
+	"revision": 1793392532087,
 	"version": {
 		"major": 1,
 		"minor": 0
@@ -20,12 +20,1095 @@
 			"icon": "fawn"
 		},
 		"cursors": {},
+		"materials": [
+			{
+				"uid": "816fa266-2fcd-4ce1-aa1b-011337691a88",
+				"title": "Scissors",
+				"artworkUid": "n172xrdxlfrmymkk11enf7by"
+			},
+			{
+				"uid": "f7a5ebc6-dedf-4645-8a81-76cbe160a663",
+				"title": "Loose Ash",
+				"artworkUid": "ash"
+			},
+			{
+				"uid": "feed38fb-dd5a-44c6-8fcd-6ea5b26a98bd",
+				"title": "Treasure Chest T2",
+				"artworkUid": "mufs149m7ychjiwi093hqctp"
+			},
+			{
+				"uid": "5a00879b-74ed-492f-9b15-8070d8d7afec",
+				"title": "Lantern",
+				"artworkUid": "yj9xjziaun0eh1pkgszvjram"
+			},
+			{
+				"uid": "10623064-127d-478a-a3d8-a281fbc3627c",
+				"title": "Bristles",
+				"artworkUid": "bristles"
+			},
+			{
+				"uid": "f0fb7baf-0ef8-449f-95eb-57db926f33f0",
+				"title": "Brush",
+				"artworkUid": "brush"
+			},
+			{
+				"uid": "30cb545f-9f63-4305-a000-3dfca5f8a1d4",
+				"title": "Burning Campfire",
+				"artworkUid": "burning-campfire",
+				"normal": {
+					"artworkUid": "ahcsqu279arh3syunq8j8w4f",
+					"strength": 1,
+					"influence": 0.6
+				},
+				"emissive": {
+					"artworkUid": "burning-campfire",
+					"color": "#FFE0B8",
+					"intensity": 3.84,
+					"bloom": {
+						"intensity": 0,
+						"radius": 0.2
+					}
+				}
+			},
+			{
+				"uid": "94d3991e-8f5b-4fd3-aafc-a8c53b26f97c",
+				"title": "Paper",
+				"artworkUid": "paper"
+			},
+			{
+				"uid": "ceca0afa-fb00-464e-a997-e4de203f7f0e",
+				"title": "Flame",
+				"artworkUid": "flame",
+				"normal": {
+					"artworkUid": "afx76lan1ku1uq9bpez9ha1r",
+					"strength": 1,
+					"influence": 0.6
+				}
+			},
+			{
+				"uid": "5f35132b-f972-49a2-bc64-f4a45b841eda",
+				"title": "Campfire",
+				"artworkUid": "campfire"
+			},
+			{
+				"uid": "d586cda2-f5cf-486f-a035-b9369f0f5315",
+				"title": "Shorn Sheep",
+				"artworkUid": "vtuybvgkyxlfbgo7w6otxhe9"
+			},
+			{
+				"uid": "b22169ad-7bc1-46de-ad37-befe5da0cf0d",
+				"title": "Wool",
+				"artworkUid": "jpny4oznvr197ywj959zoufe"
+			},
+			{
+				"uid": "633f6dbf-2eb1-44eb-952b-0b923a8585ca",
+				"title": "Bed With Teddy Bear",
+				"artworkUid": "vbda6m9wc6pgs4jql26wwd2r"
+			},
+			{
+				"uid": "b0899056-8d46-4758-a369-d2d540204d92",
+				"title": "Cotton Fabric",
+				"artworkUid": "cotton-fabric"
+			},
+			{
+				"uid": "d8d68271-c41c-4f51-9f40-b4c378296700",
+				"title": "Carpenter",
+				"artworkUid": "iba83i07gzmwm0f2bow4tqj5"
+			},
+			{
+				"uid": "41e82f5e-3b3b-417b-aabb-ff9a4d618e49",
+				"title": "Magic Textile Workshop",
+				"artworkUid": "yzx6kstg9vxurmf7hi0xqobe"
+			},
+			{
+				"uid": "3159b8a9-ccac-4588-b776-5d3a99e26d3e",
+				"title": "Blueprint",
+				"artworkUid": "vzrehnyp64dwd27b34o44h79"
+			},
+			{
+				"uid": "f911bddd-593c-488f-b6c7-374b8b566869",
+				"title": "Dirty Brush",
+				"artworkUid": "dirty-brush"
+			},
+			{
+				"uid": "417bdb43-7e0b-4714-a2ff-445e1648cb90",
+				"title": "Dirty Scissors",
+				"artworkUid": "dirty-scissors"
+			},
+			{
+				"uid": "202a3657-8903-46c6-be09-a6b51c28d4ad",
+				"title": "Grain Field",
+				"artworkUid": "ace6be400e7c412eb9bb1043"
+			},
+			{
+				"uid": "18387adc-0778-4516-81f3-b4c4f829841b",
+				"title": "Windmill",
+				"artworkUid": "fcc33a003a2744e4877ebdde"
+			},
+			{
+				"uid": "0ae19945-be05-41a0-9afe-bce1a045846d",
+				"title": "Bakery",
+				"artworkUid": "3310e956edbc4f6c87c7ad78"
+			},
+			{
+				"uid": "24c9f038-26c2-4d73-be81-e0d15672e87d",
+				"title": "Bread Basket",
+				"artworkUid": "0bc876479331409380708f51"
+			},
+			{
+				"uid": "bf75d1b3-8e09-4854-8a29-cb27c3d184b1",
+				"title": "Wood",
+				"artworkUid": "wood"
+			},
+			{
+				"uid": "06174807-62ef-4060-824a-e7dcef9dd32f",
+				"title": "Workshop",
+				"artworkUid": "workshop"
+			},
+			{
+				"uid": "1ae7fb40-7577-46b4-a628-4c83e91e371f",
+				"title": "Embers",
+				"artworkUid": "embers"
+			},
+			{
+				"uid": "803ad930-e3da-4f6b-9777-d010428315af",
+				"title": "Empty Bucket",
+				"artworkUid": "empty-bucket"
+			},
+			{
+				"uid": "1496c58e-c5fb-414c-a047-204df0ef93df",
+				"title": "Empty Well",
+				"artworkUid": "empty-well"
+			},
+			{
+				"uid": "96fbfb05-b7d2-4f7c-889a-822a8b603383",
+				"title": "Axe",
+				"artworkUid": "jvm4risnnw7toddpw3tx98ah",
+				"normal": {
+					"artworkUid": "zz11ft7z04fg0k09j2lle2pw",
+					"strength": 1,
+					"influence": 0.6
+				},
+				"roughness": {
+					"factor": 1,
+					"artworkUid": "mhdy0k4zndab54ccqhflbt4j"
+				},
+				"metallic": {
+					"factor": 1,
+					"artworkUid": "ks36z8fwiu14mcaog19zi0gf"
+				},
+				"specular": {
+					"factor": 1,
+					"artworkUid": "e9gz9fj06279x1hibew85xc6"
+				}
+			},
+			{
+				"uid": "29b58e5a-bfb3-41b7-b963-a1c301c0544f",
+				"title": "Key T2",
+				"artworkUid": "uu6isy4hlz9jz9e4062q0jkv"
+			},
+			{
+				"uid": "c0229bbe-4cf1-4368-8598-2b28f3723aa6",
+				"title": "Fawn",
+				"artworkUid": "fawn"
+			},
+			{
+				"uid": "55e97199-6247-42ef-8aad-2fa410b73c5c",
+				"title": "Firewood",
+				"artworkUid": "firewood"
+			},
+			{
+				"uid": "b68a994c-4b30-4d45-84b1-f6a486b30df0",
+				"title": "Flint And Steel",
+				"artworkUid": "flint-and-steel"
+			},
+			{
+				"uid": "19a50627-e008-4ebe-9f91-375d270ef04e",
+				"title": "Sheep",
+				"artworkUid": "ygse9kz3jsph51dbw7m8lgz1"
+			},
+			{
+				"uid": "1da40bdb-4451-498e-b670-9e0710e94f37",
+				"title": "Forest Portal",
+				"artworkUid": "uxaz9eg7nvckhiyqmwbip29g"
+			},
+			{
+				"uid": "cd4f9d84-d506-40e0-adab-dd114116124c",
+				"title": "Wood T1",
+				"artworkUid": "hzgy418nxmqmapwtgw8yfit9"
+			},
+			{
+				"uid": "ab321d24-a103-4518-854c-f8d4e77a6998",
+				"title": "Teddy Bear",
+				"artworkUid": "teddy-bear"
+			},
+			{
+				"uid": "2ea349b6-c703-4769-bcf6-6a507786a4c3",
+				"title": "Healing Kit",
+				"artworkUid": "healing-kit"
+			},
+			{
+				"uid": "2cfab83f-b446-4527-a950-85237fafd287",
+				"title": "Blueprint",
+				"artworkUid": "blueprint"
+			},
+			{
+				"uid": "5bfe7461-9871-432e-9900-68276f8458c8",
+				"title": "House",
+				"artworkUid": "house",
+				"normal": {
+					"artworkUid": "yiltyup66u2gkv11buna505a",
+					"strength": 1,
+					"influence": 0.6
+				}
+			},
+			{
+				"uid": "ff22d31e-c1de-4d7c-ad0b-7b25134ae042",
+				"title": "Wick",
+				"artworkUid": "h2wm2og3o31bsbj1khaltu8m"
+			},
+			{
+				"uid": "5e3a778a-0f5d-48d0-8e9b-7e2170e5e860",
+				"title": "Needle",
+				"artworkUid": "p6na0jakj6ly5t8n8q8k8lyj"
+			},
+			{
+				"uid": "510e5f73-5c44-4fc9-b15c-e564dd4ad4d8",
+				"title": "Key T1",
+				"artworkUid": "hp8y6dd1q3x354a9ful2as58"
+			},
+			{
+				"uid": "628e4418-fbd2-4b67-b144-f42278181464",
+				"title": "Haunted Castle",
+				"artworkUid": "svdp9jh1bebxypwt1zty9447"
+			},
+			{
+				"uid": "1807c24c-52e7-494d-9d15-9cd8fe7403fc",
+				"title": "Homeland Portal",
+				"artworkUid": "f6we97er19p92doqfom7j3ao"
+			},
+			{
+				"uid": "5ec333ad-e86f-42f1-a039-4c091aed7776",
+				"title": "Flint And Steel",
+				"artworkUid": "zv8rg1l94n9n07hg0v28qbmj"
+			},
+			{
+				"uid": "35d4b707-9575-4751-a782-c34bfb852ffa",
+				"title": "Unlit Candle",
+				"artworkUid": "bbfzpz7fy46tmir2yy15da5q"
+			},
+			{
+				"uid": "5e2cae6c-f1bf-4cfa-8f32-cdda94bfd662",
+				"title": "Coin",
+				"artworkUid": "qourb40ah1634ub0w9xmicue"
+			},
+			{
+				"uid": "75c6a196-c2de-48a2-909f-31ec0ee651d6",
+				"title": "Planks",
+				"artworkUid": "qud54xyf49cxjosjci8qos91"
+			},
+			{
+				"uid": "0e85e639-8f25-4ed0-9528-b87b5b72d744",
+				"title": "Lumber Camp",
+				"artworkUid": "lumber-camp"
+			},
+			{
+				"uid": "8722755e-12dd-4ad8-9a61-fe44665e651e",
+				"title": "Pillow With Coins",
+				"artworkUid": "qbjp1x12zhgfmvppb4syuatk"
+			},
+			{
+				"uid": "b573d8d4-af5c-4edf-84ef-5a7af8478964",
+				"title": "Tree",
+				"artworkUid": "xx0cuauhcb24ircbz45748x3",
+				"normal": {
+					"artworkUid": "rwceqv57mq9nk8q4axygm0gu",
+					"strength": 1,
+					"influence": 0.6
+				}
+			},
+			{
+				"uid": "23041a0b-9d6d-4ae4-9cef-267f689de104",
+				"title": "Medicine Jar",
+				"artworkUid": "medicine-jar"
+			},
+			{
+				"uid": "84365088-ad47-4b23-ad87-2ded99fc4738",
+				"title": "Sewn Pillow With Coins",
+				"artworkUid": "cgstb9cjdhsexkntx84eo38o"
+			},
+			{
+				"uid": "1f2e674f-eca2-4564-b74e-c45c9375e6f7",
+				"title": "Beeswax",
+				"artworkUid": "z1pya02t17lubxl4q8uvdjca"
+			},
+			{
+				"uid": "210b0598-a5a2-4b99-a4cf-30c387c3cefb",
+				"title": "Beehive",
+				"artworkUid": "moawlkbazpdtbr6wbx2m9pn0"
+			},
+			{
+				"uid": "d6db15f6-c31f-4aa6-8cef-56d8a0666c82",
+				"title": "Beagle Puppy With Fawn",
+				"artworkUid": "puppy-with-fawn"
+			},
+			{
+				"uid": "19f8c277-ebc6-40b8-870a-6c30742f0ae2",
+				"title": "Beagle Puppy",
+				"artworkUid": "puppy"
+			},
+			{
+				"uid": "2a71eee6-5865-4743-b0b3-780f83c47f21",
+				"title": "Ghost",
+				"artworkUid": "ms4my3ojmzkbsr9e231z5vne"
+			},
+			{
+				"uid": "86bb0192-3012-41be-b184-212ac6701936",
+				"title": "Empty Bed T1",
+				"artworkUid": "n07vraiq1xtud698apyawsd0"
+			},
+			{
+				"uid": "f8699b81-2ee6-4783-b383-23ccfe16365e",
+				"title": "Yarn",
+				"artworkUid": "lve385wg0a74ayd5278jlwre"
+			},
+			{
+				"uid": "0da95898-bccd-4f75-8420-47a19b1f577a",
+				"title": "Haunted Empty Bed T1",
+				"artworkUid": "i11pavk7k0sccgnwb0bup23f"
+			},
+			{
+				"uid": "5a7b34d7-264d-478d-b30b-c1edac1f82bc",
+				"title": "Toy Sheep",
+				"artworkUid": "byr9fvv3uqe1krtmca94sgsw"
+			},
+			{
+				"uid": "6b08925c-4692-4aa6-b576-086d7f826be8",
+				"title": "Scissors",
+				"artworkUid": "scissors"
+			},
+			{
+				"uid": "593fd902-0831-4191-b440-77927f6317bb",
+				"title": "Wool Cloth",
+				"artworkUid": "z6sn7h8jwpww0njb3jzcc0id"
+			},
+			{
+				"uid": "6cd982ec-f536-4867-abbf-adb8db07ee2a",
+				"title": "Stonemason Camp",
+				"artworkUid": "stonemason-camp"
+			},
+			{
+				"uid": "e679bab3-e537-4d50-9981-c4d3a5d5c017",
+				"title": "Stone",
+				"artworkUid": "stone"
+			},
+			{
+				"uid": "af73c3bd-62a3-446a-af1a-6eee15f3b94a",
+				"title": "Beagle Puppy Tearing Pillow With Coins",
+				"artworkUid": "eh7x6l2z4jpc43wzxig4zsc0"
+			},
+			{
+				"uid": "1a3cf78a-ab88-40a7-bd22-5fbf6b6a0e9f",
+				"title": "Empty Lantern",
+				"artworkUid": "y7mpu8iblvzb8ybvc6u5ljqb"
+			},
+			{
+				"uid": "f2d0e206-4bdc-4156-89e7-1ea7b5bbf240",
+				"title": "Trimmed Dirty Brush",
+				"artworkUid": "trimmed-dirty-brush"
+			},
+			{
+				"uid": "9b0e3549-2820-4f54-94fa-90efbbe7cf3c",
+				"title": "Weaver",
+				"artworkUid": "tk77kp9805k5qpy3ndx3e4n0"
+			},
+			{
+				"uid": "a193835e-1d8a-4870-a426-99f2ff03034d",
+				"title": "Water Bucket",
+				"artworkUid": "water-bucket"
+			},
+			{
+				"uid": "a53d92b7-d965-4b45-ad50-b9546cddb631",
+				"title": "Empty Well With Water Bucket",
+				"artworkUid": "well-with-water-bucket"
+			},
+			{
+				"uid": "6000ab2c-9bc3-45db-b5a7-e1186889dcfd",
+				"title": "Teddy Bear",
+				"artworkUid": "rq4w315fmv5fypqls9r7pwkg"
+			},
+			{
+				"uid": "4b7ae8ad-8aa2-49f8-9604-ac56bd30a2b0",
+				"title": "Candle",
+				"artworkUid": "l6og7znbj6ajccytlsqq5inm",
+				"normal": {
+					"artworkUid": "azn2zib34r0azmlhlugx1ir7",
+					"strength": 1,
+					"influence": 0.6
+				},
+				"emissive": {
+					"artworkUid": "l6og7znbj6ajccytlsqq5inm",
+					"color": "#FFE9BE",
+					"intensity": 0.396,
+					"bloom": {
+						"intensity": 0,
+						"radius": 0.2
+					}
+				}
+			},
+			{
+				"uid": "e23da798-a2dc-4e90-aba7-bfaec039484f",
+				"title": "Cotton Wool",
+				"artworkUid": "fhhxmuy75p5rikp1cnagmpgv"
+			},
+			{
+				"uid": "80b4ead0-94c0-4ac6-9793-48adc116c6a6",
+				"title": "Pillow",
+				"artworkUid": "ztbonhywedoqgmicl8cs9s17"
+			},
+			{
+				"uid": "95406043-3e58-4022-a170-741b903c8259",
+				"title": "Haunted Bed With Teddy Bear",
+				"artworkUid": "snboherwjymr0kl3jgelidmc"
+			},
+			{
+				"uid": "2fe612b4-9510-4892-839c-406d953982f8",
+				"title": "world-stone-deposit",
+				"artworkUid": "ccb4888d221d4777a9f7ad62",
+				"normal": {
+					"artworkUid": "bgkte6eqibc68ahikvls1x99",
+					"strength": 1,
+					"influence": 0.6
+				},
+				"roughness": {
+					"factor": 1,
+					"artworkUid": "bjgse9nm09glj0ed5lei8j4s"
+				},
+				"metallic": {
+					"factor": 1,
+					"artworkUid": "z0uj87rvt4e6ehyzycjo2dwh"
+				},
+				"specular": {
+					"factor": 1,
+					"artworkUid": "znr1q4zzt8hgdedfhicl0o2u"
+				}
+			},
+			{
+				"uid": "4112a66e-84e4-447c-83d7-4cebf103275f",
+				"title": "Ore Mountains",
+				"artworkUid": "jbbm2nd9hi3zeahysc81f72i"
+			},
+			{
+				"uid": "d893c245-abdd-4ce4-abe3-4df441c269b0",
+				"title": "Village",
+				"artworkUid": "boxn93r2kzct7bxmn8hxvdie"
+			},
+			{
+				"uid": "1b09f0c5-153b-4f6b-8126-9f14aed36fd6",
+				"title": "Stepan Schlik",
+				"artworkUid": "v5acqyshuhvqwuho9ikve4ce"
+			},
+			{
+				"uid": "94aaa634-55ce-4faa-b379-0c09c4f9c0fe",
+				"title": "Joachimsthal",
+				"artworkUid": "g0wqss8ch53xqgeutim3lvo1"
+			},
+			{
+				"uid": "0ee1a3a9-bba1-46a9-a11c-aa4e94a4ce75",
+				"title": "Joachimsthal Silver Boom",
+				"artworkUid": "j0r7o5jema70ymwl1wj284dj"
+			},
+			{
+				"uid": "fbce9855-934c-4579-9f9b-1d6d3fad351b",
+				"title": "Silver Ore",
+				"artworkUid": "u9nbrqrqnsw0i99beydpe39w"
+			},
+			{
+				"uid": "060a267f-7e60-4800-abec-af7cd42dbad3",
+				"title": "Silver Ingot",
+				"artworkUid": "memstuexeivvkg7u7fx0psx3"
+			},
+			{
+				"uid": "e453da27-b899-4501-8087-9d891cb0657d",
+				"title": "Mint Foundations",
+				"artworkUid": "gluef406715ihw7ejj0s0zgs"
+			},
+			{
+				"uid": "b549cec8-d394-484b-af06-ebf00281bac9",
+				"title": "Mint Timber Frame",
+				"artworkUid": "qv9jbu8aoojvi5w46bh7oxrc"
+			},
+			{
+				"uid": "b1b9fb00-0f93-415b-b2c7-05d8fedd5903",
+				"title": "Mint",
+				"artworkUid": "cf37tnj121srbe0yblke8n3p"
+			},
+			{
+				"uid": "2d0ead49-8d7d-4385-9885-964287da5838",
+				"title": "Joachimsthaler",
+				"artworkUid": "ejg70o0irgtprn9r6eb2hta2"
+			},
+			{
+				"uid": "2d87bdc1-74a0-407c-a333-dc158469015a",
+				"title": "Shipyard",
+				"artworkUid": "s3jo0dmngtj7p0aa92gxvi9x"
+			},
+			{
+				"uid": "a7b65318-da85-41af-b45b-a6c460698230",
+				"title": "Merchant Ship",
+				"artworkUid": "uwvuwzjxeorpf451k51di1ta"
+			},
+			{
+				"uid": "6f56ea81-920d-4253-a357-f0b932d34650",
+				"title": "Loaded Merchant Ship",
+				"artworkUid": "zs1krv3qowzgxv1oubb56zzg"
+			},
+			{
+				"uid": "46e54fb2-b8e3-4fda-8f46-ea4d786e1d4a",
+				"title": "Atlantic Ocean",
+				"artworkUid": "rzzs65vcuea6a6avvg70zcms"
+			},
+			{
+				"uid": "347d27bd-c356-4b90-a148-2e94237e4557",
+				"title": "American Harbor",
+				"artworkUid": "ml8zycsp67nt81mjbyj20zs9"
+			},
+			{
+				"uid": "c6358bc6-e10f-4b47-99ef-103a4097d4a1",
+				"title": "Dollar Banknote",
+				"artworkUid": "l2lei23n4dkig2ymp4evbek1"
+			},
+			{
+				"uid": "488685a3-9482-47c7-a0ea-f7cfcdeba202",
+				"title": "Jáchymov",
+				"artworkUid": "tw5rwmevv32sfzjfa7lstr9x"
+			},
+			{
+				"uid": "564a53cc-57b7-47e0-bb44-9fa748edb9dc",
+				"title": "Quiet Foothills",
+				"artworkUid": "vqlw6dfzn8qpse8sk7jrb2ea"
+			},
+			{
+				"uid": "67c6b3a4-b6b0-4de7-9061-9eac10383234",
+				"title": "Distant Ridge",
+				"artworkUid": "tlx9lgap3bqbytpi7mmdzjcb"
+			},
+			{
+				"uid": "3e22a466-d6c0-4c1d-a956-7db8a94331b0",
+				"title": "Meadow Patch",
+				"artworkUid": "pu5fk33onxtuwznfz0659tmt"
+			}
+		],
+		"atmospheres": [
+			{
+				"uid": "4d0394f0-5399-4b93-9a0a-a1e69aa2f10d",
+				"title": "Default",
+				"lighting": {
+					"type": "cycle",
+					"shadowCapacity": 1,
+					"timing": {
+						"midnight": {
+							"time": 0,
+							"duration": 90,
+							"width": 1
+						},
+						"dawn": {
+							"time": 360,
+							"duration": 90,
+							"width": 1
+						},
+						"noon": {
+							"time": 720,
+							"duration": 90,
+							"width": 1
+						},
+						"dusk": {
+							"time": 1080,
+							"duration": 90,
+							"width": 1
+						}
+					},
+					"day": {
+						"maxBrightness": 0.9,
+						"bloom": 0.015,
+						"saturation": 1,
+						"body": {
+							"angle": 270,
+							"strength": 0.28
+						},
+						"board": {
+							"color": "#FFF4FA",
+							"intensity": 0.65
+						},
+						"items": {
+							"color": "#FFF4FA",
+							"intensity": 0.65
+						}
+					},
+					"night": {
+						"maxBrightness": 0.9,
+						"bloom": 0,
+						"saturation": 0.8,
+						"body": {
+							"angle": 270,
+							"strength": 0.18
+						},
+						"board": {
+							"color": "#7674A8",
+							"intensity": 0.025
+						},
+						"items": {
+							"color": "#7674A8",
+							"intensity": 0.025
+						}
+					},
+					"dawn": {
+						"maxBrightness": 0.9,
+						"bloom": 0.04,
+						"saturation": 0.9,
+						"board": {
+							"color": "#FFC590",
+							"intensity": 0.28
+						},
+						"items": {
+							"color": "#FFD1AA",
+							"intensity": 0.3
+						}
+					},
+					"noon": {
+						"maxBrightness": 1,
+						"bloom": 0.6,
+						"saturation": 1,
+						"board": {
+							"color": "#FFF9F0",
+							"intensity": 0.76
+						},
+						"items": {
+							"color": "#FFFBF5",
+							"intensity": 0.86
+						}
+					},
+					"midnight": {
+						"maxBrightness": 0.9,
+						"bloom": 0.025,
+						"saturation": 0.65,
+						"board": {
+							"color": "#A9C4FF",
+							"intensity": 0.04
+						},
+						"items": {
+							"color": "#64639D",
+							"intensity": 0.018
+						}
+					},
+					"dusk": {
+						"maxBrightness": 0.9,
+						"bloom": 0.06,
+						"saturation": 0.9,
+						"board": {
+							"color": "#FF705D",
+							"intensity": 0.22
+						},
+						"items": {
+							"color": "#FF9A79",
+							"intensity": 0.25
+						}
+					},
+					"sweep": {
+						"angle": 18,
+						"irregularity": 0
+					}
+				}
+			}
+		],
 		"music": {
 			"playlist": [
 				"apkai01c677b0y8mq57avdaw",
 				"rqnaxq061p1er16aa7e8hpgx"
 			]
 		},
+		"spaces": [
+			{
+				"width": 4,
+				"height": 3,
+				"mask": [],
+				"board": [
+					{
+						"x": 1,
+						"y": 1,
+						"itemUid": "e16c9tz8ts5v9ccz5gwwzx77"
+					},
+					{
+						"x": 2,
+						"y": 1,
+						"itemUid": "x6imb22ns8s9hz6w0j15ffjp"
+					},
+					{
+						"x": 0,
+						"y": 1,
+						"itemUid": "emr4t30fqrib8lmjcwuuuind"
+					},
+					{
+						"x": 3,
+						"y": 1,
+						"itemUid": "zbbqibkd1lwabrdebjlfl194"
+					}
+				],
+				"uid": "campfire-demo",
+				"title": "home-01",
+				"atmosphereUid": "4d0394f0-5399-4b93-9a0a-a1e69aa2f10d"
+			},
+			{
+				"width": 4,
+				"height": 3,
+				"mask": [],
+				"board": [
+					{
+						"x": 1,
+						"y": 0,
+						"itemUid": "line"
+					},
+					{
+						"x": 0,
+						"y": 1,
+						"itemUid": "medicine-jar"
+					},
+					{
+						"x": 0,
+						"y": 2,
+						"itemUid": "cotton-fabric"
+					},
+					{
+						"x": 1,
+						"y": 1,
+						"itemUid": "medicine-jar"
+					},
+					{
+						"x": 1,
+						"y": 2,
+						"itemUid": "cotton-fabric"
+					},
+					{
+						"x": 2,
+						"y": 1,
+						"itemUid": "medicine-jar"
+					},
+					{
+						"x": 2,
+						"y": 2,
+						"itemUid": "cotton-fabric"
+					}
+				],
+				"uid": "healing-demo",
+				"title": "line",
+				"atmosphereUid": "4d0394f0-5399-4b93-9a0a-a1e69aa2f10d"
+			},
+			{
+				"width": 4,
+				"height": 3,
+				"mask": [],
+				"board": [
+					{
+						"x": 1,
+						"y": 1,
+						"itemUid": "zoc0wtgn18a9cvfeky41caz0"
+					},
+					{
+						"x": 2,
+						"y": 1,
+						"itemUid": "qbv2klas87hu7auweh5evbf9"
+					},
+					{
+						"x": 0,
+						"y": 1,
+						"itemUid": "ldepd31bi8694p7z05oawntb"
+					},
+					{
+						"x": 1,
+						"y": 0,
+						"itemUid": "itpbnm1c824tgpx452j5stoo"
+					}
+				],
+				"uid": "9b3713a1-26ae-4c35-87dd-ba2d3e5e85f3",
+				"title": "home-02",
+				"atmosphereUid": "4d0394f0-5399-4b93-9a0a-a1e69aa2f10d"
+			},
+			{
+				"width": 8,
+				"height": 6,
+				"mask": [],
+				"board": [
+					{
+						"x": 7,
+						"y": 0,
+						"itemUid": "g3gsuf9jvzrnqjclhydy4buv"
+					},
+					{
+						"x": 7,
+						"y": 5,
+						"itemUid": "j0f291au5ov99xaaxuytng9s"
+					},
+					{
+						"x": 1,
+						"y": 1,
+						"itemUid": "fwb895oqulkvjbycykgfyfmi"
+					},
+					{
+						"x": 3,
+						"y": 1,
+						"itemUid": "u5ahvw3eiii0svsotol76vlm"
+					},
+					{
+						"x": 0,
+						"y": 2,
+						"itemUid": "h2w7v58h7se2hpylq9k8jfm3"
+					},
+					{
+						"x": 1,
+						"y": 2,
+						"itemUid": "h2w7v58h7se2hpylq9k8jfm3"
+					},
+					{
+						"x": 4,
+						"y": 3,
+						"itemUid": "a5odx602tb027ezjaed6fgww"
+					},
+					{
+						"x": 5,
+						"y": 3,
+						"itemUid": "ke9qh1rhgt7s87vu5t6d6w7h"
+					},
+					{
+						"x": 5,
+						"y": 1,
+						"itemUid": "toe7sz9rc0eetf2gn2x196zc"
+					}
+				],
+				"uid": "gameplay-playground",
+				"title": "Ghost Inn Workshop",
+				"atmosphereUid": "4d0394f0-5399-4b93-9a0a-a1e69aa2f10d"
+			},
+			{
+				"width": 8,
+				"height": 6,
+				"mask": [],
+				"board": [
+					{
+						"x": 0,
+						"y": 0,
+						"itemUid": "jgnr3oehp7p82cgl1c6xu6s0"
+					},
+					{
+						"x": 2,
+						"y": 1,
+						"itemUid": "m1giwc789m5v627nmzvkpbiu"
+					},
+					{
+						"x": 5,
+						"y": 2,
+						"itemUid": "ft14zypl6q6f7j8knx9hdwel"
+					},
+					{
+						"x": 2,
+						"y": 4,
+						"itemUid": "prcez577by3m5hi6u4v7pe4m"
+					}
+				],
+				"uid": "y6343qj3uogoyw7kv2ll45j8",
+				"title": "Ghost Inn Woodland",
+				"atmosphereUid": "4d0394f0-5399-4b93-9a0a-a1e69aa2f10d"
+			},
+			{
+				"width": 8,
+				"height": 6,
+				"mask": [],
+				"board": [
+					{
+						"x": 0,
+						"y": 0,
+						"itemUid": "jgnr3oehp7p82cgl1c6xu6s0"
+					},
+					{
+						"x": 2,
+						"y": 2,
+						"itemUid": "q9p2cb9pczxujhrm7vmjan4o"
+					},
+					{
+						"x": 5,
+						"y": 2,
+						"itemUid": "q9p2cb9pczxujhrm7vmjan4o"
+					},
+					{
+						"x": 2,
+						"y": 4,
+						"itemUid": "qnq9ozf02kcos7yx12kuue6z"
+					},
+					{
+						"x": 6,
+						"y": 4,
+						"itemUid": "x6eunzy161cvuvpfgzlyigku"
+					}
+				],
+				"uid": "ng1z600etliyugp5d98dfioq",
+				"title": "Ghost Inn Guestrooms",
+				"atmosphereUid": "4d0394f0-5399-4b93-9a0a-a1e69aa2f10d"
+			},
+			{
+				"width": 6,
+				"height": 4,
+				"mask": [],
+				"board": [
+					{
+						"x": 0,
+						"y": 2,
+						"itemUid": "evspala2zraae3pkvcxyxg49"
+					},
+					{
+						"x": 1,
+						"y": 3,
+						"itemUid": "kjtc423gk7luxgj3vj19n25j"
+					},
+					{
+						"x": 1,
+						"y": 1,
+						"itemUid": "rhgop3z9we0xkflhclq9jmig"
+					},
+					{
+						"x": 2,
+						"y": 1,
+						"itemUid": "bicib6p7s0zeovwyp5ogmqtb"
+					},
+					{
+						"x": 4,
+						"y": 1,
+						"itemUid": "hcv9m0kr675npgyrtoi71yl0"
+					},
+					{
+						"x": 0,
+						"y": 0,
+						"itemUid": "g88enaubut44rnb5tjg0pikw"
+					},
+					{
+						"x": 2,
+						"y": 0,
+						"itemUid": "kt68v6q4t3a8ovu0esges43f"
+					},
+					{
+						"x": 5,
+						"y": 2,
+						"itemUid": "g88enaubut44rnb5tjg0pikw"
+					},
+					{
+						"x": 0,
+						"y": 3,
+						"itemUid": "fumg6x0z163qut7oi67n8f0n"
+					},
+					{
+						"x": 3,
+						"y": 3,
+						"itemUid": "kt68v6q4t3a8ovu0esges43f"
+					},
+					{
+						"x": 5,
+						"y": 3,
+						"itemUid": "fumg6x0z163qut7oi67n8f0n"
+					},
+					{
+						"x": 2,
+						"y": 3,
+						"itemUid": "fumg6x0z163qut7oi67n8f0n"
+					}
+				],
+				"uid": "jachymov-opening",
+				"title": "gameplay",
+				"atmosphereUid": "4d0394f0-5399-4b93-9a0a-a1e69aa2f10d"
+			},
+			{
+				"width": 6,
+				"height": 4,
+				"mask": [],
+				"board": [
+					{
+						"x": 0,
+						"y": 2,
+						"itemUid": "evspala2zraae3pkvcxyxg49"
+					},
+					{
+						"x": 1,
+						"y": 3,
+						"itemUid": "kjtc423gk7luxgj3vj19n25j"
+					},
+					{
+						"x": 1,
+						"y": 1,
+						"itemUid": "pau2i4qsecpourc1e1n01j6k"
+					},
+					{
+						"x": 3,
+						"y": 1,
+						"itemUid": "ycl5tl7hroo0nqmyy5owevsz"
+					},
+					{
+						"x": 4,
+						"y": 1,
+						"itemUid": "mdknfes2en5a2ajatbfs8atz"
+					},
+					{
+						"x": 5,
+						"y": 0,
+						"itemUid": "p33k2uyh7x18nnc9z876ofys"
+					},
+					{
+						"x": 3,
+						"y": 2,
+						"itemUid": "tqpznayz7wxhikc5ktn3woj8"
+					},
+					{
+						"x": 4,
+						"y": 2,
+						"itemUid": "lteeqsxh4ner37d6wu10hj1g"
+					},
+					{
+						"x": 0,
+						"y": 0,
+						"itemUid": "g88enaubut44rnb5tjg0pikw"
+					},
+					{
+						"x": 2,
+						"y": 0,
+						"itemUid": "kt68v6q4t3a8ovu0esges43f"
+					},
+					{
+						"x": 5,
+						"y": 2,
+						"itemUid": "g88enaubut44rnb5tjg0pikw"
+					},
+					{
+						"x": 0,
+						"y": 3,
+						"itemUid": "fumg6x0z163qut7oi67n8f0n"
+					},
+					{
+						"x": 3,
+						"y": 3,
+						"itemUid": "kt68v6q4t3a8ovu0esges43f"
+					},
+					{
+						"x": 5,
+						"y": 3,
+						"itemUid": "fumg6x0z163qut7oi67n8f0n"
+					},
+					{
+						"x": 2,
+						"y": 3,
+						"itemUid": "fumg6x0z163qut7oi67n8f0n"
+					}
+				],
+				"uid": "kzn0o06qrz6x45zgldgxxthl",
+				"title": "The name that travelled the world",
+				"atmosphereUid": "4d0394f0-5399-4b93-9a0a-a1e69aa2f10d"
+			}
+		],
 		"start": {
 			"time": 720,
 			"currentSpaceUid": "jachymov-opening",
@@ -140,8 +1223,7 @@
 				"artwork": {
 					"scale": 1,
 					"default": [
-						"feed38fb-dd5a-44c6-8fcd-6ea5b26a98bd",
-						"5a00879b-74ed-492f-9b15-8070d8d7afec"
+						"feed38fb-dd5a-44c6-8fcd-6ea5b26a98bd"
 					]
 				},
 				"maxQueueSize": 1,
@@ -189,24 +1271,6 @@
 				"lines": []
 			},
 			"burning-campfire": {
-				"lighting": {
-					"shadow": true,
-					"occlusionColor": "#241B30",
-					"shadowOffset": {
-						"x": 0,
-						"y": 0
-					},
-					"source": {
-						"color": "#FFC184",
-						"intensity": 2.4,
-						"radius": 6,
-						"itemTint": {
-							"color": "#FFC184",
-							"strength": 1
-						},
-						"saturation": 1
-					}
-				},
 				"uid": "burning-campfire",
 				"title": "Campfire Burning",
 				"description": "Warm, bright, and temporary. Good for cooking and morale; less good for nearby things with ambitious flammability.",
@@ -218,6 +1282,24 @@
 						"30cb545f-9f63-4305-a000-3dfca5f8a1d4"
 					]
 				},
+				"lighting": {
+					"shadow": true,
+					"shadowOffset": {
+						"x": 0,
+						"y": 0
+					},
+					"occlusionColor": "#241B30",
+					"source": {
+						"color": "#FFC184",
+						"intensity": 2.4,
+						"saturation": 1,
+						"itemTint": {
+							"color": "#FFC184",
+							"strength": 1
+						},
+						"radius": 6
+					}
+				},
 				"lifetime": {
 					"durationMs": 3000,
 					"enable": true,
@@ -226,9 +1308,9 @@
 				"maxQueueSize": 1,
 				"lines": [
 					{
-						"ui": "default",
 						"uid": "expiry-nq73xqq5xq0o2kusvgo6hek9",
 						"title": "Expiry",
+						"ui": "default",
 						"description": "Resolves this item’s outcome when its lifetime ends.",
 						"trigger": "item-termination",
 						"terminationCause": "expired",
@@ -273,8 +1355,7 @@
 				"artwork": {
 					"scale": 1,
 					"default": [
-						"94d3991e-8f5b-4fd3-aafc-a8c53b26f97c",
-						"ceca0afa-fb00-464e-a997-e4de203f7f0e"
+						"94d3991e-8f5b-4fd3-aafc-a8c53b26f97c"
 					]
 				},
 				"lifetime": {
@@ -285,9 +1366,9 @@
 				"maxQueueSize": 1,
 				"lines": [
 					{
-						"ui": "default",
 						"uid": "expiry-ujbr1vgj1ymehr3gedjdajug",
 						"title": "Expiry",
+						"ui": "default",
 						"description": "Resolves this item’s outcome when its lifetime ends.",
 						"trigger": "item-termination",
 						"terminationCause": "expired",
@@ -360,9 +1441,9 @@
 				"maxQueueSize": 1,
 				"lines": [
 					{
-						"ui": "default",
 						"uid": "z3p8ey74dup9wrxxs76khaao",
 						"title": "Regrow fleece",
+						"ui": "default",
 						"artwork": "ygse9kz3jsph51dbw7m8lgz1",
 						"trigger": "item-termination",
 						"terminationCause": "expired",
@@ -472,9 +1553,9 @@
 				"maxQueueSize": 2,
 				"lines": [
 					{
-						"ui": "default",
 						"uid": "noz4jbvwhwqtvseuep4gm23z",
 						"title": "Saw two planks",
+						"ui": "default",
 						"artwork": "qud54xyf49cxjosjci8qos91",
 						"trigger": "manual",
 						"weight": 1,
@@ -554,8 +1635,7 @@
 				"artwork": {
 					"scale": 1,
 					"default": [
-						"41e82f5e-3b3b-417b-aabb-ff9a4d618e49",
-						"3159b8a9-ccac-4588-b776-5d3a99e26d3e"
+						"41e82f5e-3b3b-417b-aabb-ff9a4d618e49"
 					]
 				},
 				"merge": [
@@ -692,9 +1772,9 @@
 				"maxQueueSize": 3,
 				"lines": [
 					{
-						"ui": "default",
 						"uid": "studio-production-lumber-plan",
 						"title": "A respectable excuse to chop trees",
+						"ui": "default",
 						"artwork": "lumber-camp",
 						"description": "One sheet of paper, one pile of wood, and suddenly the forest has a meeting on its calendar.",
 						"trigger": "manual",
@@ -761,9 +1841,9 @@
 						"rules": []
 					},
 					{
-						"ui": "default",
 						"uid": "studio-production-stone-plan",
 						"title": "Give that rock a day job",
+						"ui": "default",
 						"artwork": "stonemason-camp",
 						"description": "Paperwork turns an idle rock into a business opportunity. The rock was not consulted.",
 						"trigger": "manual",
@@ -1103,8 +2183,7 @@
 				"artwork": {
 					"scale": 1,
 					"default": [
-						"d8d68271-c41c-4f51-9f40-b4c378296700",
-						"3159b8a9-ccac-4588-b776-5d3a99e26d3e"
+						"d8d68271-c41c-4f51-9f40-b4c378296700"
 					]
 				},
 				"units": {
@@ -1113,9 +2192,9 @@
 				"maxQueueSize": 1,
 				"lines": [
 					{
-						"ui": "default",
 						"uid": "ucr2ekuu2rb995p2bvu4lf4g",
 						"title": "Build the Carpenter",
+						"ui": "default",
 						"artwork": "iba83i07gzmwm0f2bow4tqj5",
 						"trigger": "manual",
 						"weight": 1,
@@ -1207,9 +2286,9 @@
 				"maxQueueSize": 1,
 				"lines": [
 					{
-						"ui": "default",
 						"uid": "do6bjv61e5pdee9or5v7eh32",
 						"title": "Enter woodland",
+						"ui": "default",
 						"artwork": "uxaz9eg7nvckhiyqmwbip29g",
 						"trigger": "manual",
 						"weight": 1,
@@ -1310,8 +2389,7 @@
 				"artwork": {
 					"scale": 1,
 					"default": [
-						"2cfab83f-b446-4527-a950-85237fafd287",
-						"5bfe7461-9871-432e-9900-68276f8458c8"
+						"2cfab83f-b446-4527-a950-85237fafd287"
 					]
 				},
 				"maxQueueSize": 1,
@@ -1332,9 +2410,9 @@
 				"maxQueueSize": 3,
 				"lines": [
 					{
-						"ui": "default",
 						"uid": "demo-paper-supply",
 						"title": "Put another idea on paper",
+						"ui": "default",
 						"artwork": "paper",
 						"description": "There is always room for one more questionable plan.",
 						"trigger": "manual",
@@ -1478,9 +2556,9 @@
 				"maxQueueSize": 1,
 				"lines": [
 					{
-						"ui": "default",
 						"uid": "ivix8p26gkmr10409mce6m5o",
 						"title": "Visit the Ghost Inn",
+						"ui": "default",
 						"artwork": "svdp9jh1bebxypwt1zty9447",
 						"trigger": "manual",
 						"weight": 1,
@@ -1540,9 +2618,9 @@
 				"maxQueueSize": 1,
 				"lines": [
 					{
-						"ui": "default",
 						"uid": "cj0t9qe7npl4x4g3rijz2j7w",
 						"title": "Return home",
+						"ui": "default",
 						"artwork": "f6we97er19p92doqfom7j3ao",
 						"trigger": "manual",
 						"weight": 1,
@@ -1751,9 +2829,9 @@
 				"maxQueueSize": 3,
 				"lines": [
 					{
-						"ui": "default",
 						"uid": "healing-pack-kit",
 						"title": "Prepare a Healing Kit",
+						"ui": "default",
 						"artwork": "healing-kit",
 						"description": "One medicine jar and one piece of fabric. For whatever's wrong with that bear.",
 						"trigger": "manual",
@@ -1862,9 +2940,9 @@
 						]
 					},
 					{
-						"ui": "default",
 						"uid": "line-start",
 						"title": "Cure the bear",
+						"ui": "default",
 						"artwork": "teddy-bear",
 						"description": "Patch him up. Those stitches have seen enough.",
 						"trigger": "manual",
@@ -1992,9 +3070,9 @@
 				"maxQueueSize": 3,
 				"lines": [
 					{
-						"ui": "default",
 						"uid": "demo-lumber-supply",
 						"title": "Politely ask a tree for wood",
+						"ui": "default",
 						"artwork": "wood",
 						"description": "Three seconds of forestry. The tree would like a word.",
 						"trigger": "manual",
@@ -2040,8 +3118,7 @@
 				"artwork": {
 					"scale": 1,
 					"default": [
-						"2cfab83f-b446-4527-a950-85237fafd287",
-						"0e85e639-8f25-4ed0-9528-b87b5b72d744"
+						"2cfab83f-b446-4527-a950-85237fafd287"
 					]
 				},
 				"maxQueueSize": 1,
@@ -2079,9 +3156,9 @@
 				"maxQueueSize": 1,
 				"lines": [
 					{
-						"ui": "default",
 						"uid": "d083mnds79opl7qxf3jb92z5",
 						"title": "Gather two logs",
+						"ui": "default",
 						"artwork": "hzgy418nxmqmapwtgw8yfit9",
 						"trigger": "manual",
 						"weight": 1,
@@ -2288,9 +3365,9 @@
 				"maxQueueSize": 1,
 				"lines": [
 					{
-						"ui": "default",
 						"uid": "ixkoll4gvdwmccpilib69hkz",
 						"title": "Collect beeswax",
+						"ui": "default",
 						"artwork": "z1pya02t17lubxl4q8uvdjca",
 						"trigger": "manual",
 						"weight": 1,
@@ -2448,9 +3525,9 @@
 				"maxQueueSize": 1,
 				"lines": [
 					{
-						"ui": "default",
 						"uid": "t8lp4q6baa1lwv963wkrf2rg",
 						"title": "Look for a comfortable bed",
+						"ui": "default",
 						"artwork": "ms4my3ojmzkbsr9e231z5vne",
 						"trigger": "clock-interval",
 						"weight": 1,
@@ -2541,24 +3618,6 @@
 				"lines": []
 			},
 			"r71h9hunog2bxw9yh1frfmcd": {
-				"lighting": {
-					"shadow": true,
-					"occlusionColor": "#241B30",
-					"shadowOffset": {
-						"x": 0,
-						"y": 0
-					},
-					"source": {
-						"color": "#FFC184",
-						"intensity": 2.4,
-						"radius": 6,
-						"itemTint": {
-							"color": "#FFC184",
-							"strength": 1
-						},
-						"saturation": 1
-					}
-				},
 				"uid": "r71h9hunog2bxw9yh1frfmcd",
 				"title": "Warm Campfire",
 				"description": "A warm campfire. Burns for three seconds, then leaves ash and an extinguished fire ring.",
@@ -2571,6 +3630,24 @@
 						"30cb545f-9f63-4305-a000-3dfca5f8a1d4"
 					]
 				},
+				"lighting": {
+					"shadow": true,
+					"shadowOffset": {
+						"x": 0,
+						"y": 0
+					},
+					"occlusionColor": "#241B30",
+					"source": {
+						"color": "#FFC184",
+						"intensity": 2.4,
+						"saturation": 1,
+						"itemTint": {
+							"color": "#FFC184",
+							"strength": 1
+						},
+						"radius": 6
+					}
+				},
 				"lifetime": {
 					"durationMs": 3000,
 					"enable": true,
@@ -2579,9 +3656,9 @@
 				"maxQueueSize": 1,
 				"lines": [
 					{
-						"ui": "default",
 						"uid": "fm7nh3vi6p8cxuw52mxwzftm",
 						"title": "Burn out",
+						"ui": "default",
 						"trigger": "item-termination",
 						"terminationCause": "expired",
 						"weight": 1,
@@ -2648,9 +3725,9 @@
 				"maxQueueSize": 1,
 				"lines": [
 					{
-						"ui": "default",
 						"uid": "b83f32b9pa1e90lwmrgvrdin",
 						"title": "Escape the lonely bed",
+						"ui": "default",
 						"artwork": "ms4my3ojmzkbsr9e231z5vne",
 						"trigger": "item-termination",
 						"terminationCause": "expired",
@@ -2820,8 +3897,7 @@
 				"artwork": {
 					"scale": 1,
 					"default": [
-						"2cfab83f-b446-4527-a950-85237fafd287",
-						"6cd982ec-f536-4867-abbf-adb8db07ee2a"
+						"2cfab83f-b446-4527-a950-85237fafd287"
 					]
 				},
 				"maxQueueSize": 1,
@@ -2857,9 +3933,9 @@
 				"maxQueueSize": 3,
 				"lines": [
 					{
-						"ui": "default",
 						"uid": "demo-stone-supply",
 						"title": "Find a rock with ambition",
+						"ui": "default",
 						"artwork": "stone",
 						"description": "A determined stone. Ready for its next career.",
 						"trigger": "manual",
@@ -2917,9 +3993,9 @@
 				"maxQueueSize": 1,
 				"lines": [
 					{
-						"ui": "default",
 						"uid": "vmfd704jvuyc8opclp9sauvg",
 						"title": "Finish tearing the pillow",
+						"ui": "default",
 						"description": "Return to an innocent puppy and leave the pillow stuffing and coins behind.",
 						"trigger": "item-termination",
 						"terminationCause": "expired",
@@ -3016,8 +4092,7 @@
 				"artwork": {
 					"scale": 1,
 					"default": [
-						"9b0e3549-2820-4f54-94fa-90efbbe7cf3c",
-						"3159b8a9-ccac-4588-b776-5d3a99e26d3e"
+						"9b0e3549-2820-4f54-94fa-90efbbe7cf3c"
 					]
 				},
 				"units": {
@@ -3026,9 +4101,9 @@
 				"maxQueueSize": 1,
 				"lines": [
 					{
-						"ui": "default",
 						"uid": "mty2jjz9aqswrkgalwuoygmx",
 						"title": "Build the Loom",
+						"ui": "default",
 						"artwork": "tk77kp9805k5qpy3ndx3e4n0",
 						"trigger": "manual",
 						"weight": 1,
@@ -3153,9 +4228,9 @@
 				"maxQueueSize": 2,
 				"lines": [
 					{
-						"ui": "default",
 						"uid": "wbjdy44vmzpsghs5dcm7u5i9",
 						"title": "Spin four balls of yarn",
+						"ui": "default",
 						"artwork": "lve385wg0a74ayd5278jlwre",
 						"trigger": "manual",
 						"weight": 1,
@@ -3290,9 +4365,9 @@
 				"maxQueueSize": 2,
 				"lines": [
 					{
-						"ui": "default",
 						"uid": "x088ju52r0yxtwaii8xb060o",
 						"title": "Spin two balls of yarn",
+						"ui": "default",
 						"artwork": "lve385wg0a74ayd5278jlwre",
 						"trigger": "manual",
 						"weight": 1,
@@ -3406,9 +4481,9 @@
 				"maxQueueSize": 3,
 				"lines": [
 					{
-						"ui": "default",
 						"uid": "production-lumber-plan",
 						"title": "A respectable excuse to chop trees",
+						"ui": "default",
 						"artwork": "lumber-camp",
 						"description": "One sheet of paper, one pile of wood, and suddenly the forest has a meeting on its calendar.",
 						"trigger": "manual",
@@ -3475,9 +4550,9 @@
 						"rules": []
 					},
 					{
-						"ui": "default",
 						"uid": "production-stone-plan",
 						"title": "Give that rock a day job",
+						"ui": "default",
 						"artwork": "stonemason-camp",
 						"description": "Paperwork turns an idle rock into a business opportunity. The rock was not consulted.",
 						"trigger": "manual",
@@ -3555,8 +4630,7 @@
 				"artwork": {
 					"scale": 1,
 					"default": [
-						"feed38fb-dd5a-44c6-8fcd-6ea5b26a98bd",
-						"1a3cf78a-ab88-40a7-bd22-5fbf6b6a0e9f"
+						"feed38fb-dd5a-44c6-8fcd-6ea5b26a98bd"
 					]
 				},
 				"maxQueueSize": 1,
@@ -3638,24 +4712,6 @@
 				"lines": []
 			},
 			"yeiapq3xzvi13mid2c1tl0ce": {
-				"lighting": {
-					"shadow": true,
-					"occlusionColor": "#241B30",
-					"shadowOffset": {
-						"x": 0,
-						"y": 0
-					},
-					"source": {
-						"color": "#FFE1AF",
-						"intensity": 0.18,
-						"radius": 2.5,
-						"itemTint": {
-							"color": "#FFE1AF",
-							"strength": 1
-						},
-						"saturation": 1
-					}
-				},
 				"uid": "yeiapq3xzvi13mid2c1tl0ce",
 				"title": "Burning Guest Candle",
 				"description": "Drop into an empty lantern. Keep the flame away from your guests' bedding.",
@@ -3667,6 +4723,24 @@
 					"default": [
 						"4b7ae8ad-8aa2-49f8-9604-ac56bd30a2b0"
 					]
+				},
+				"lighting": {
+					"shadow": true,
+					"shadowOffset": {
+						"x": 0,
+						"y": 0
+					},
+					"occlusionColor": "#241B30",
+					"source": {
+						"color": "#FFE1AF",
+						"intensity": 0.18,
+						"saturation": 1,
+						"itemTint": {
+							"color": "#FFE1AF",
+							"strength": 1
+						},
+						"radius": 2.5
+					}
 				},
 				"merge": [
 					{
@@ -3799,9 +4873,9 @@
 				"maxQueueSize": 1,
 				"lines": [
 					{
-						"ui": "default",
 						"uid": "llk2h1knmv8odxp90rps73v8",
 						"title": "Gather wood",
+						"ui": "default",
 						"trigger": "manual",
 						"weight": 1,
 						"default": true,
@@ -3921,9 +4995,9 @@
 				"maxQueueSize": 1,
 				"lines": [
 					{
-						"ui": "default",
 						"uid": "f67reaqqidieoo462ky5iemd",
 						"title": "Gather stone",
+						"ui": "default",
 						"trigger": "manual",
 						"weight": 1,
 						"default": true,
@@ -4034,9 +5108,9 @@
 				"maxQueueSize": 1,
 				"lines": [
 					{
-						"ui": "default",
 						"uid": "oss1d6ya6hp0guxvox7nxlth",
 						"title": "Explore the silver seam",
+						"ui": "default",
 						"trigger": "manual",
 						"weight": 1,
 						"default": true,
@@ -4186,12 +5260,12 @@
 													"max": 1
 												},
 												"placement": "drop",
+												"spaceUid": "jachymov-opening",
 												"rules": [],
 												"position": {
 													"x": 3,
 													"y": 1
-												},
-												"spaceUid": "jachymov-opening"
+												}
 											}
 										]
 									}
@@ -4220,9 +5294,9 @@
 				"maxQueueSize": 1,
 				"lines": [
 					{
-						"ui": "default",
 						"uid": "ju80c5zcsfl2ojfa67li8pwb",
 						"title": "Mine silver ore",
+						"ui": "default",
 						"trigger": "manual",
 						"weight": 1,
 						"default": true,
@@ -4325,12 +5399,12 @@
 													"max": 1
 												},
 												"placement": "drop",
+												"spaceUid": "jachymov-opening",
 												"rules": [],
 												"position": {
 													"x": 3,
 													"y": 2
-												},
-												"spaceUid": "jachymov-opening"
+												}
 											},
 											{
 												"type": "item",
@@ -4340,12 +5414,12 @@
 													"max": 1
 												},
 												"placement": "drop",
+												"spaceUid": "jachymov-opening",
 												"rules": [],
 												"position": {
 													"x": 4,
 													"y": 2
-												},
-												"spaceUid": "jachymov-opening"
+												}
 											}
 										]
 									}
@@ -4403,9 +5477,9 @@
 				"maxQueueSize": 1,
 				"lines": [
 					{
-						"ui": "default",
 						"uid": "aet9s4v98ikifb5nw5iox2i0",
 						"title": "Smelt silver",
+						"ui": "default",
 						"trigger": "manual",
 						"weight": 1,
 						"default": true,
@@ -4661,8 +5735,7 @@
 				"artwork": {
 					"scale": 1,
 					"default": [
-						"46e54fb2-b8e3-4fda-8f46-ea4d786e1d4a",
-						"6f56ea81-920d-4253-a357-f0b932d34650"
+						"46e54fb2-b8e3-4fda-8f46-ea4d786e1d4a"
 					]
 				},
 				"lifetime": {
@@ -4673,9 +5746,9 @@
 				"maxQueueSize": 1,
 				"lines": [
 					{
-						"ui": "default",
 						"uid": "vzyc7mphzup1bl84r3u999qh",
 						"title": "Land on the far shore",
+						"ui": "default",
 						"trigger": "item-termination",
 						"terminationCause": "expired",
 						"weight": 1,
@@ -4700,12 +5773,12 @@
 													"max": 1
 												},
 												"placement": "drop",
+												"spaceUid": "jachymov-opening",
 												"rules": [],
 												"position": {
 													"x": 4,
 													"y": 1
-												},
-												"spaceUid": "jachymov-opening"
+												}
 											},
 											{
 												"type": "item",
@@ -4715,12 +5788,12 @@
 													"max": 1
 												},
 												"placement": "drop",
+												"spaceUid": "jachymov-opening",
 												"rules": [],
 												"position": {
 													"x": 5,
 													"y": 0
-												},
-												"spaceUid": "jachymov-opening"
+												}
 											},
 											{
 												"type": "item",
@@ -4730,12 +5803,12 @@
 													"max": 1
 												},
 												"placement": "drop",
+												"spaceUid": "jachymov-opening",
 												"rules": [],
 												"position": {
 													"x": 4,
 													"y": 0
-												},
-												"spaceUid": "jachymov-opening"
+												}
 											}
 										]
 									}
@@ -4805,9 +5878,9 @@
 										"outcome": [
 											{
 												"type": "space-reset",
-												"rules": [],
 												"spaceUid": "kzn0o06qrz6x45zgldgxxthl",
-												"targetSpaceUid": "jachymov-opening"
+												"targetSpaceUid": "jachymov-opening",
+												"rules": []
 											}
 										]
 									}
@@ -4895,1082 +5968,7 @@
 				"maxQueueSize": 1,
 				"lines": []
 			}
-		},
-		"atmospheres": [
-			{
-				"uid": "4d0394f0-5399-4b93-9a0a-a1e69aa2f10d",
-				"title": "Default",
-				"lighting": {
-					"type": "cycle",
-					"shadowCapacity": 1,
-					"timing": {
-						"midnight": {
-							"time": 0,
-							"duration": 90,
-							"width": 1
-						},
-						"dawn": {
-							"time": 360,
-							"duration": 90,
-							"width": 1
-						},
-						"noon": {
-							"time": 720,
-							"duration": 90,
-							"width": 1
-						},
-						"dusk": {
-							"time": 1080,
-							"duration": 90,
-							"width": 1
-						}
-					},
-					"day": {
-						"bloom": 0.015,
-						"board": {
-							"color": "#FFF4FA",
-							"intensity": 0.65
-						},
-						"items": {
-							"color": "#FFF4FA",
-							"intensity": 0.65
-						},
-						"body": {
-							"angle": 270,
-							"strength": 0.28
-						},
-						"saturation": 1,
-						"maxBrightness": 0.9
-					},
-					"night": {
-						"bloom": 0,
-						"board": {
-							"color": "#7674A8",
-							"intensity": 0.025
-						},
-						"items": {
-							"color": "#7674A8",
-							"intensity": 0.025
-						},
-						"body": {
-							"angle": 270,
-							"strength": 0.18
-						},
-						"saturation": 0.8,
-						"maxBrightness": 0.9
-					},
-					"dawn": {
-						"bloom": 0.04,
-						"saturation": 0.9,
-						"board": {
-							"color": "#FFC590",
-							"intensity": 0.28
-						},
-						"items": {
-							"color": "#FFD1AA",
-							"intensity": 0.3
-						},
-						"maxBrightness": 0.9
-					},
-					"noon": {
-						"bloom": 0.6,
-						"saturation": 1,
-						"board": {
-							"color": "#FFF9F0",
-							"intensity": 0.76
-						},
-						"items": {
-							"color": "#FFFBF5",
-							"intensity": 0.86
-						},
-						"maxBrightness": 1
-					},
-					"midnight": {
-						"bloom": 0.025,
-						"saturation": 0.65,
-						"board": {
-							"color": "#A9C4FF",
-							"intensity": 0.04
-						},
-						"items": {
-							"color": "#64639D",
-							"intensity": 0.018
-						},
-						"maxBrightness": 0.9
-					},
-					"dusk": {
-						"bloom": 0.06,
-						"saturation": 0.9,
-						"board": {
-							"color": "#FF705D",
-							"intensity": 0.22
-						},
-						"items": {
-							"color": "#FF9A79",
-							"intensity": 0.25
-						},
-						"maxBrightness": 0.9
-					},
-					"sweep": {
-						"angle": 18,
-						"irregularity": 0
-					}
-				}
-			}
-		],
-		"materials": [
-			{
-				"uid": "816fa266-2fcd-4ce1-aa1b-011337691a88",
-				"title": "Scissors",
-				"artworkUid": "n172xrdxlfrmymkk11enf7by"
-			},
-			{
-				"uid": "f7a5ebc6-dedf-4645-8a81-76cbe160a663",
-				"title": "Loose Ash",
-				"artworkUid": "ash"
-			},
-			{
-				"uid": "feed38fb-dd5a-44c6-8fcd-6ea5b26a98bd",
-				"title": "Treasure Chest T2",
-				"artworkUid": "mufs149m7ychjiwi093hqctp"
-			},
-			{
-				"uid": "5a00879b-74ed-492f-9b15-8070d8d7afec",
-				"title": "Lantern",
-				"artworkUid": "yj9xjziaun0eh1pkgszvjram"
-			},
-			{
-				"uid": "10623064-127d-478a-a3d8-a281fbc3627c",
-				"title": "Bristles",
-				"artworkUid": "bristles"
-			},
-			{
-				"uid": "f0fb7baf-0ef8-449f-95eb-57db926f33f0",
-				"title": "Brush",
-				"artworkUid": "brush"
-			},
-			{
-				"uid": "30cb545f-9f63-4305-a000-3dfca5f8a1d4",
-				"title": "Burning Campfire",
-				"artworkUid": "burning-campfire",
-				"normal": {
-					"artworkUid": "ahcsqu279arh3syunq8j8w4f",
-					"strength": 1,
-					"influence": 0.6
-				},
-				"emissive": {
-					"artworkUid": "burning-campfire",
-					"color": "#FFE0B8",
-					"intensity": 3.84,
-					"bloom": {
-						"intensity": 0,
-						"radius": 0.2
-					}
-				}
-			},
-			{
-				"uid": "94d3991e-8f5b-4fd3-aafc-a8c53b26f97c",
-				"title": "Paper",
-				"artworkUid": "paper"
-			},
-			{
-				"uid": "ceca0afa-fb00-464e-a997-e4de203f7f0e",
-				"title": "Flame",
-				"artworkUid": "flame",
-				"normal": {
-					"artworkUid": "afx76lan1ku1uq9bpez9ha1r",
-					"strength": 1,
-					"influence": 0.6
-				}
-			},
-			{
-				"uid": "5f35132b-f972-49a2-bc64-f4a45b841eda",
-				"title": "Campfire",
-				"artworkUid": "campfire"
-			},
-			{
-				"uid": "d586cda2-f5cf-486f-a035-b9369f0f5315",
-				"title": "Shorn Sheep",
-				"artworkUid": "vtuybvgkyxlfbgo7w6otxhe9"
-			},
-			{
-				"uid": "b22169ad-7bc1-46de-ad37-befe5da0cf0d",
-				"title": "Wool",
-				"artworkUid": "jpny4oznvr197ywj959zoufe"
-			},
-			{
-				"uid": "633f6dbf-2eb1-44eb-952b-0b923a8585ca",
-				"title": "Bed With Teddy Bear",
-				"artworkUid": "vbda6m9wc6pgs4jql26wwd2r"
-			},
-			{
-				"uid": "b0899056-8d46-4758-a369-d2d540204d92",
-				"title": "Cotton Fabric",
-				"artworkUid": "cotton-fabric"
-			},
-			{
-				"uid": "d8d68271-c41c-4f51-9f40-b4c378296700",
-				"title": "Carpenter",
-				"artworkUid": "iba83i07gzmwm0f2bow4tqj5"
-			},
-			{
-				"uid": "41e82f5e-3b3b-417b-aabb-ff9a4d618e49",
-				"title": "Magic Textile Workshop",
-				"artworkUid": "yzx6kstg9vxurmf7hi0xqobe"
-			},
-			{
-				"uid": "3159b8a9-ccac-4588-b776-5d3a99e26d3e",
-				"title": "Blueprint",
-				"artworkUid": "vzrehnyp64dwd27b34o44h79"
-			},
-			{
-				"uid": "f911bddd-593c-488f-b6c7-374b8b566869",
-				"title": "Dirty Brush",
-				"artworkUid": "dirty-brush"
-			},
-			{
-				"uid": "417bdb43-7e0b-4714-a2ff-445e1648cb90",
-				"title": "Dirty Scissors",
-				"artworkUid": "dirty-scissors"
-			},
-			{
-				"uid": "202a3657-8903-46c6-be09-a6b51c28d4ad",
-				"title": "Grain Field",
-				"artworkUid": "ace6be400e7c412eb9bb1043"
-			},
-			{
-				"uid": "18387adc-0778-4516-81f3-b4c4f829841b",
-				"title": "Windmill",
-				"artworkUid": "fcc33a003a2744e4877ebdde"
-			},
-			{
-				"uid": "0ae19945-be05-41a0-9afe-bce1a045846d",
-				"title": "Bakery",
-				"artworkUid": "3310e956edbc4f6c87c7ad78"
-			},
-			{
-				"uid": "24c9f038-26c2-4d73-be81-e0d15672e87d",
-				"title": "Bread Basket",
-				"artworkUid": "0bc876479331409380708f51"
-			},
-			{
-				"uid": "bf75d1b3-8e09-4854-8a29-cb27c3d184b1",
-				"title": "Wood",
-				"artworkUid": "wood"
-			},
-			{
-				"uid": "06174807-62ef-4060-824a-e7dcef9dd32f",
-				"title": "Workshop",
-				"artworkUid": "workshop"
-			},
-			{
-				"uid": "1ae7fb40-7577-46b4-a628-4c83e91e371f",
-				"title": "Embers",
-				"artworkUid": "embers"
-			},
-			{
-				"uid": "803ad930-e3da-4f6b-9777-d010428315af",
-				"title": "Empty Bucket",
-				"artworkUid": "empty-bucket"
-			},
-			{
-				"uid": "1496c58e-c5fb-414c-a047-204df0ef93df",
-				"title": "Empty Well",
-				"artworkUid": "empty-well"
-			},
-			{
-				"uid": "96fbfb05-b7d2-4f7c-889a-822a8b603383",
-				"title": "Axe",
-				"artworkUid": "jvm4risnnw7toddpw3tx98ah",
-				"roughness": {
-					"artworkUid": "mhdy0k4zndab54ccqhflbt4j",
-					"factor": 1
-				},
-				"metallic": {
-					"artworkUid": "ks36z8fwiu14mcaog19zi0gf",
-					"factor": 1
-				},
-				"specular": {
-					"artworkUid": "e9gz9fj06279x1hibew85xc6",
-					"factor": 1
-				},
-				"normal": {
-					"artworkUid": "zz11ft7z04fg0k09j2lle2pw",
-					"strength": 1,
-					"influence": 0.6
-				}
-			},
-			{
-				"uid": "29b58e5a-bfb3-41b7-b963-a1c301c0544f",
-				"title": "Key T2",
-				"artworkUid": "uu6isy4hlz9jz9e4062q0jkv"
-			},
-			{
-				"uid": "c0229bbe-4cf1-4368-8598-2b28f3723aa6",
-				"title": "Fawn",
-				"artworkUid": "fawn"
-			},
-			{
-				"uid": "55e97199-6247-42ef-8aad-2fa410b73c5c",
-				"title": "Firewood",
-				"artworkUid": "firewood"
-			},
-			{
-				"uid": "b68a994c-4b30-4d45-84b1-f6a486b30df0",
-				"title": "Flint And Steel",
-				"artworkUid": "flint-and-steel"
-			},
-			{
-				"uid": "19a50627-e008-4ebe-9f91-375d270ef04e",
-				"title": "Sheep",
-				"artworkUid": "ygse9kz3jsph51dbw7m8lgz1"
-			},
-			{
-				"uid": "1da40bdb-4451-498e-b670-9e0710e94f37",
-				"title": "Forest Portal",
-				"artworkUid": "uxaz9eg7nvckhiyqmwbip29g"
-			},
-			{
-				"uid": "cd4f9d84-d506-40e0-adab-dd114116124c",
-				"title": "Wood T1",
-				"artworkUid": "hzgy418nxmqmapwtgw8yfit9"
-			},
-			{
-				"uid": "ab321d24-a103-4518-854c-f8d4e77a6998",
-				"title": "Teddy Bear",
-				"artworkUid": "teddy-bear"
-			},
-			{
-				"uid": "2ea349b6-c703-4769-bcf6-6a507786a4c3",
-				"title": "Healing Kit",
-				"artworkUid": "healing-kit"
-			},
-			{
-				"uid": "2cfab83f-b446-4527-a950-85237fafd287",
-				"title": "Blueprint",
-				"artworkUid": "blueprint"
-			},
-			{
-				"uid": "5bfe7461-9871-432e-9900-68276f8458c8",
-				"title": "House",
-				"artworkUid": "house",
-				"normal": {
-					"artworkUid": "yiltyup66u2gkv11buna505a",
-					"strength": 1,
-					"influence": 0.6
-				}
-			},
-			{
-				"uid": "ff22d31e-c1de-4d7c-ad0b-7b25134ae042",
-				"title": "Wick",
-				"artworkUid": "h2wm2og3o31bsbj1khaltu8m"
-			},
-			{
-				"uid": "5e3a778a-0f5d-48d0-8e9b-7e2170e5e860",
-				"title": "Needle",
-				"artworkUid": "p6na0jakj6ly5t8n8q8k8lyj"
-			},
-			{
-				"uid": "510e5f73-5c44-4fc9-b15c-e564dd4ad4d8",
-				"title": "Key T1",
-				"artworkUid": "hp8y6dd1q3x354a9ful2as58"
-			},
-			{
-				"uid": "628e4418-fbd2-4b67-b144-f42278181464",
-				"title": "Haunted Castle",
-				"artworkUid": "svdp9jh1bebxypwt1zty9447"
-			},
-			{
-				"uid": "1807c24c-52e7-494d-9d15-9cd8fe7403fc",
-				"title": "Homeland Portal",
-				"artworkUid": "f6we97er19p92doqfom7j3ao"
-			},
-			{
-				"uid": "5ec333ad-e86f-42f1-a039-4c091aed7776",
-				"title": "Flint And Steel",
-				"artworkUid": "zv8rg1l94n9n07hg0v28qbmj"
-			},
-			{
-				"uid": "35d4b707-9575-4751-a782-c34bfb852ffa",
-				"title": "Unlit Candle",
-				"artworkUid": "bbfzpz7fy46tmir2yy15da5q"
-			},
-			{
-				"uid": "5e2cae6c-f1bf-4cfa-8f32-cdda94bfd662",
-				"title": "Coin",
-				"artworkUid": "qourb40ah1634ub0w9xmicue"
-			},
-			{
-				"uid": "75c6a196-c2de-48a2-909f-31ec0ee651d6",
-				"title": "Planks",
-				"artworkUid": "qud54xyf49cxjosjci8qos91"
-			},
-			{
-				"uid": "0e85e639-8f25-4ed0-9528-b87b5b72d744",
-				"title": "Lumber Camp",
-				"artworkUid": "lumber-camp"
-			},
-			{
-				"uid": "8722755e-12dd-4ad8-9a61-fe44665e651e",
-				"title": "Pillow With Coins",
-				"artworkUid": "qbjp1x12zhgfmvppb4syuatk"
-			},
-			{
-				"uid": "b573d8d4-af5c-4edf-84ef-5a7af8478964",
-				"title": "Tree",
-				"artworkUid": "xx0cuauhcb24ircbz45748x3",
-				"normal": {
-					"artworkUid": "rwceqv57mq9nk8q4axygm0gu",
-					"strength": 1,
-					"influence": 0.6
-				}
-			},
-			{
-				"uid": "23041a0b-9d6d-4ae4-9cef-267f689de104",
-				"title": "Medicine Jar",
-				"artworkUid": "medicine-jar"
-			},
-			{
-				"uid": "84365088-ad47-4b23-ad87-2ded99fc4738",
-				"title": "Sewn Pillow With Coins",
-				"artworkUid": "cgstb9cjdhsexkntx84eo38o"
-			},
-			{
-				"uid": "1f2e674f-eca2-4564-b74e-c45c9375e6f7",
-				"title": "Beeswax",
-				"artworkUid": "z1pya02t17lubxl4q8uvdjca"
-			},
-			{
-				"uid": "210b0598-a5a2-4b99-a4cf-30c387c3cefb",
-				"title": "Beehive",
-				"artworkUid": "moawlkbazpdtbr6wbx2m9pn0"
-			},
-			{
-				"uid": "d6db15f6-c31f-4aa6-8cef-56d8a0666c82",
-				"title": "Beagle Puppy With Fawn",
-				"artworkUid": "puppy-with-fawn"
-			},
-			{
-				"uid": "19f8c277-ebc6-40b8-870a-6c30742f0ae2",
-				"title": "Beagle Puppy",
-				"artworkUid": "puppy"
-			},
-			{
-				"uid": "2a71eee6-5865-4743-b0b3-780f83c47f21",
-				"title": "Ghost",
-				"artworkUid": "ms4my3ojmzkbsr9e231z5vne"
-			},
-			{
-				"uid": "86bb0192-3012-41be-b184-212ac6701936",
-				"title": "Empty Bed T1",
-				"artworkUid": "n07vraiq1xtud698apyawsd0"
-			},
-			{
-				"uid": "f8699b81-2ee6-4783-b383-23ccfe16365e",
-				"title": "Yarn",
-				"artworkUid": "lve385wg0a74ayd5278jlwre"
-			},
-			{
-				"uid": "0da95898-bccd-4f75-8420-47a19b1f577a",
-				"title": "Haunted Empty Bed T1",
-				"artworkUid": "i11pavk7k0sccgnwb0bup23f"
-			},
-			{
-				"uid": "5a7b34d7-264d-478d-b30b-c1edac1f82bc",
-				"title": "Toy Sheep",
-				"artworkUid": "byr9fvv3uqe1krtmca94sgsw"
-			},
-			{
-				"uid": "6b08925c-4692-4aa6-b576-086d7f826be8",
-				"title": "Scissors",
-				"artworkUid": "scissors"
-			},
-			{
-				"uid": "593fd902-0831-4191-b440-77927f6317bb",
-				"title": "Wool Cloth",
-				"artworkUid": "z6sn7h8jwpww0njb3jzcc0id"
-			},
-			{
-				"uid": "6cd982ec-f536-4867-abbf-adb8db07ee2a",
-				"title": "Stonemason Camp",
-				"artworkUid": "stonemason-camp"
-			},
-			{
-				"uid": "e679bab3-e537-4d50-9981-c4d3a5d5c017",
-				"title": "Stone",
-				"artworkUid": "stone"
-			},
-			{
-				"uid": "af73c3bd-62a3-446a-af1a-6eee15f3b94a",
-				"title": "Beagle Puppy Tearing Pillow With Coins",
-				"artworkUid": "eh7x6l2z4jpc43wzxig4zsc0"
-			},
-			{
-				"uid": "1a3cf78a-ab88-40a7-bd22-5fbf6b6a0e9f",
-				"title": "Empty Lantern",
-				"artworkUid": "y7mpu8iblvzb8ybvc6u5ljqb"
-			},
-			{
-				"uid": "f2d0e206-4bdc-4156-89e7-1ea7b5bbf240",
-				"title": "Trimmed Dirty Brush",
-				"artworkUid": "trimmed-dirty-brush"
-			},
-			{
-				"uid": "9b0e3549-2820-4f54-94fa-90efbbe7cf3c",
-				"title": "Weaver",
-				"artworkUid": "tk77kp9805k5qpy3ndx3e4n0"
-			},
-			{
-				"uid": "a193835e-1d8a-4870-a426-99f2ff03034d",
-				"title": "Water Bucket",
-				"artworkUid": "water-bucket"
-			},
-			{
-				"uid": "a53d92b7-d965-4b45-ad50-b9546cddb631",
-				"title": "Empty Well With Water Bucket",
-				"artworkUid": "well-with-water-bucket"
-			},
-			{
-				"uid": "6000ab2c-9bc3-45db-b5a7-e1186889dcfd",
-				"title": "Teddy Bear",
-				"artworkUid": "rq4w315fmv5fypqls9r7pwkg"
-			},
-			{
-				"uid": "4b7ae8ad-8aa2-49f8-9604-ac56bd30a2b0",
-				"title": "Candle",
-				"artworkUid": "l6og7znbj6ajccytlsqq5inm",
-				"normal": {
-					"artworkUid": "azn2zib34r0azmlhlugx1ir7",
-					"strength": 1,
-					"influence": 0.6
-				},
-				"emissive": {
-					"artworkUid": "l6og7znbj6ajccytlsqq5inm",
-					"color": "#FFE9BE",
-					"intensity": 0.396,
-					"bloom": {
-						"intensity": 0,
-						"radius": 0.2
-					}
-				}
-			},
-			{
-				"uid": "e23da798-a2dc-4e90-aba7-bfaec039484f",
-				"title": "Cotton Wool",
-				"artworkUid": "fhhxmuy75p5rikp1cnagmpgv"
-			},
-			{
-				"uid": "80b4ead0-94c0-4ac6-9793-48adc116c6a6",
-				"title": "Pillow",
-				"artworkUid": "ztbonhywedoqgmicl8cs9s17"
-			},
-			{
-				"uid": "95406043-3e58-4022-a170-741b903c8259",
-				"title": "Haunted Bed With Teddy Bear",
-				"artworkUid": "snboherwjymr0kl3jgelidmc"
-			},
-			{
-				"uid": "2fe612b4-9510-4892-839c-406d953982f8",
-				"title": "world-stone-deposit",
-				"artworkUid": "ccb4888d221d4777a9f7ad62",
-				"roughness": {
-					"artworkUid": "bjgse9nm09glj0ed5lei8j4s",
-					"factor": 1
-				},
-				"metallic": {
-					"artworkUid": "z0uj87rvt4e6ehyzycjo2dwh",
-					"factor": 1
-				},
-				"specular": {
-					"artworkUid": "znr1q4zzt8hgdedfhicl0o2u",
-					"factor": 1
-				},
-				"normal": {
-					"artworkUid": "bgkte6eqibc68ahikvls1x99",
-					"strength": 1,
-					"influence": 0.6
-				}
-			},
-			{
-				"uid": "4112a66e-84e4-447c-83d7-4cebf103275f",
-				"title": "Ore Mountains",
-				"artworkUid": "jbbm2nd9hi3zeahysc81f72i"
-			},
-			{
-				"uid": "d893c245-abdd-4ce4-abe3-4df441c269b0",
-				"title": "Village",
-				"artworkUid": "boxn93r2kzct7bxmn8hxvdie"
-			},
-			{
-				"uid": "1b09f0c5-153b-4f6b-8126-9f14aed36fd6",
-				"title": "Stepan Schlik",
-				"artworkUid": "v5acqyshuhvqwuho9ikve4ce"
-			},
-			{
-				"uid": "94aaa634-55ce-4faa-b379-0c09c4f9c0fe",
-				"title": "Joachimsthal",
-				"artworkUid": "g0wqss8ch53xqgeutim3lvo1"
-			},
-			{
-				"uid": "0ee1a3a9-bba1-46a9-a11c-aa4e94a4ce75",
-				"title": "Joachimsthal Silver Boom",
-				"artworkUid": "j0r7o5jema70ymwl1wj284dj"
-			},
-			{
-				"uid": "fbce9855-934c-4579-9f9b-1d6d3fad351b",
-				"title": "Silver Ore",
-				"artworkUid": "u9nbrqrqnsw0i99beydpe39w"
-			},
-			{
-				"uid": "060a267f-7e60-4800-abec-af7cd42dbad3",
-				"title": "Silver Ingot",
-				"artworkUid": "memstuexeivvkg7u7fx0psx3"
-			},
-			{
-				"uid": "e453da27-b899-4501-8087-9d891cb0657d",
-				"title": "Mint Foundations",
-				"artworkUid": "gluef406715ihw7ejj0s0zgs"
-			},
-			{
-				"uid": "b549cec8-d394-484b-af06-ebf00281bac9",
-				"title": "Mint Timber Frame",
-				"artworkUid": "qv9jbu8aoojvi5w46bh7oxrc"
-			},
-			{
-				"uid": "b1b9fb00-0f93-415b-b2c7-05d8fedd5903",
-				"title": "Mint",
-				"artworkUid": "cf37tnj121srbe0yblke8n3p"
-			},
-			{
-				"uid": "2d0ead49-8d7d-4385-9885-964287da5838",
-				"title": "Joachimsthaler",
-				"artworkUid": "ejg70o0irgtprn9r6eb2hta2"
-			},
-			{
-				"uid": "2d87bdc1-74a0-407c-a333-dc158469015a",
-				"title": "Shipyard",
-				"artworkUid": "s3jo0dmngtj7p0aa92gxvi9x"
-			},
-			{
-				"uid": "a7b65318-da85-41af-b45b-a6c460698230",
-				"title": "Merchant Ship",
-				"artworkUid": "uwvuwzjxeorpf451k51di1ta"
-			},
-			{
-				"uid": "6f56ea81-920d-4253-a357-f0b932d34650",
-				"title": "Loaded Merchant Ship",
-				"artworkUid": "zs1krv3qowzgxv1oubb56zzg"
-			},
-			{
-				"uid": "46e54fb2-b8e3-4fda-8f46-ea4d786e1d4a",
-				"title": "Atlantic Ocean",
-				"artworkUid": "rzzs65vcuea6a6avvg70zcms"
-			},
-			{
-				"uid": "347d27bd-c356-4b90-a148-2e94237e4557",
-				"title": "American Harbor",
-				"artworkUid": "ml8zycsp67nt81mjbyj20zs9"
-			},
-			{
-				"uid": "c6358bc6-e10f-4b47-99ef-103a4097d4a1",
-				"title": "Dollar Banknote",
-				"artworkUid": "l2lei23n4dkig2ymp4evbek1"
-			},
-			{
-				"uid": "488685a3-9482-47c7-a0ea-f7cfcdeba202",
-				"title": "Jáchymov",
-				"artworkUid": "tw5rwmevv32sfzjfa7lstr9x"
-			},
-			{
-				"uid": "564a53cc-57b7-47e0-bb44-9fa748edb9dc",
-				"title": "Quiet Foothills",
-				"artworkUid": "vqlw6dfzn8qpse8sk7jrb2ea"
-			},
-			{
-				"uid": "67c6b3a4-b6b0-4de7-9061-9eac10383234",
-				"title": "Distant Ridge",
-				"artworkUid": "tlx9lgap3bqbytpi7mmdzjcb"
-			},
-			{
-				"uid": "3e22a466-d6c0-4c1d-a956-7db8a94331b0",
-				"title": "Meadow Patch",
-				"artworkUid": "pu5fk33onxtuwznfz0659tmt"
-			}
-		],
-		"spaces": [
-			{
-				"width": 4,
-				"height": 3,
-				"board": [
-					{
-						"x": 1,
-						"y": 1,
-						"itemUid": "e16c9tz8ts5v9ccz5gwwzx77"
-					},
-					{
-						"x": 2,
-						"y": 1,
-						"itemUid": "x6imb22ns8s9hz6w0j15ffjp"
-					},
-					{
-						"x": 0,
-						"y": 1,
-						"itemUid": "emr4t30fqrib8lmjcwuuuind"
-					},
-					{
-						"x": 3,
-						"y": 1,
-						"itemUid": "zbbqibkd1lwabrdebjlfl194"
-					}
-				],
-				"uid": "campfire-demo",
-				"title": "home-01",
-				"atmosphereUid": "4d0394f0-5399-4b93-9a0a-a1e69aa2f10d"
-			},
-			{
-				"width": 4,
-				"height": 3,
-				"board": [
-					{
-						"x": 1,
-						"y": 0,
-						"itemUid": "line"
-					},
-					{
-						"x": 0,
-						"y": 1,
-						"itemUid": "medicine-jar"
-					},
-					{
-						"x": 0,
-						"y": 2,
-						"itemUid": "cotton-fabric"
-					},
-					{
-						"x": 1,
-						"y": 1,
-						"itemUid": "medicine-jar"
-					},
-					{
-						"x": 1,
-						"y": 2,
-						"itemUid": "cotton-fabric"
-					},
-					{
-						"x": 2,
-						"y": 1,
-						"itemUid": "medicine-jar"
-					},
-					{
-						"x": 2,
-						"y": 2,
-						"itemUid": "cotton-fabric"
-					}
-				],
-				"uid": "healing-demo",
-				"title": "line",
-				"atmosphereUid": "4d0394f0-5399-4b93-9a0a-a1e69aa2f10d"
-			},
-			{
-				"width": 4,
-				"height": 3,
-				"board": [
-					{
-						"x": 1,
-						"y": 1,
-						"itemUid": "zoc0wtgn18a9cvfeky41caz0"
-					},
-					{
-						"x": 2,
-						"y": 1,
-						"itemUid": "qbv2klas87hu7auweh5evbf9"
-					},
-					{
-						"x": 0,
-						"y": 1,
-						"itemUid": "ldepd31bi8694p7z05oawntb"
-					},
-					{
-						"x": 1,
-						"y": 0,
-						"itemUid": "itpbnm1c824tgpx452j5stoo"
-					}
-				],
-				"uid": "9b3713a1-26ae-4c35-87dd-ba2d3e5e85f3",
-				"title": "home-02",
-				"atmosphereUid": "4d0394f0-5399-4b93-9a0a-a1e69aa2f10d"
-			},
-			{
-				"width": 8,
-				"height": 6,
-				"board": [
-					{
-						"x": 7,
-						"y": 0,
-						"itemUid": "g3gsuf9jvzrnqjclhydy4buv"
-					},
-					{
-						"x": 7,
-						"y": 5,
-						"itemUid": "j0f291au5ov99xaaxuytng9s"
-					},
-					{
-						"x": 1,
-						"y": 1,
-						"itemUid": "fwb895oqulkvjbycykgfyfmi"
-					},
-					{
-						"x": 3,
-						"y": 1,
-						"itemUid": "u5ahvw3eiii0svsotol76vlm"
-					},
-					{
-						"x": 0,
-						"y": 2,
-						"itemUid": "h2w7v58h7se2hpylq9k8jfm3"
-					},
-					{
-						"x": 1,
-						"y": 2,
-						"itemUid": "h2w7v58h7se2hpylq9k8jfm3"
-					},
-					{
-						"x": 4,
-						"y": 3,
-						"itemUid": "a5odx602tb027ezjaed6fgww"
-					},
-					{
-						"x": 5,
-						"y": 3,
-						"itemUid": "ke9qh1rhgt7s87vu5t6d6w7h"
-					},
-					{
-						"x": 5,
-						"y": 1,
-						"itemUid": "toe7sz9rc0eetf2gn2x196zc"
-					}
-				],
-				"uid": "gameplay-playground",
-				"title": "Ghost Inn Workshop",
-				"atmosphereUid": "4d0394f0-5399-4b93-9a0a-a1e69aa2f10d"
-			},
-			{
-				"width": 8,
-				"height": 6,
-				"board": [
-					{
-						"x": 0,
-						"y": 0,
-						"itemUid": "jgnr3oehp7p82cgl1c6xu6s0"
-					},
-					{
-						"x": 2,
-						"y": 1,
-						"itemUid": "m1giwc789m5v627nmzvkpbiu"
-					},
-					{
-						"x": 5,
-						"y": 2,
-						"itemUid": "ft14zypl6q6f7j8knx9hdwel"
-					},
-					{
-						"x": 2,
-						"y": 4,
-						"itemUid": "prcez577by3m5hi6u4v7pe4m"
-					}
-				],
-				"uid": "y6343qj3uogoyw7kv2ll45j8",
-				"title": "Ghost Inn Woodland",
-				"atmosphereUid": "4d0394f0-5399-4b93-9a0a-a1e69aa2f10d"
-			},
-			{
-				"width": 8,
-				"height": 6,
-				"board": [
-					{
-						"x": 0,
-						"y": 0,
-						"itemUid": "jgnr3oehp7p82cgl1c6xu6s0"
-					},
-					{
-						"x": 2,
-						"y": 2,
-						"itemUid": "q9p2cb9pczxujhrm7vmjan4o"
-					},
-					{
-						"x": 5,
-						"y": 2,
-						"itemUid": "q9p2cb9pczxujhrm7vmjan4o"
-					},
-					{
-						"x": 2,
-						"y": 4,
-						"itemUid": "qnq9ozf02kcos7yx12kuue6z"
-					},
-					{
-						"x": 6,
-						"y": 4,
-						"itemUid": "x6eunzy161cvuvpfgzlyigku"
-					}
-				],
-				"uid": "ng1z600etliyugp5d98dfioq",
-				"title": "Ghost Inn Guestrooms",
-				"atmosphereUid": "4d0394f0-5399-4b93-9a0a-a1e69aa2f10d"
-			},
-			{
-				"width": 6,
-				"height": 4,
-				"board": [
-					{
-						"x": 0,
-						"y": 2,
-						"itemUid": "evspala2zraae3pkvcxyxg49"
-					},
-					{
-						"x": 1,
-						"y": 3,
-						"itemUid": "kjtc423gk7luxgj3vj19n25j"
-					},
-					{
-						"x": 1,
-						"y": 1,
-						"itemUid": "rhgop3z9we0xkflhclq9jmig"
-					},
-					{
-						"x": 2,
-						"y": 1,
-						"itemUid": "bicib6p7s0zeovwyp5ogmqtb"
-					},
-					{
-						"x": 4,
-						"y": 1,
-						"itemUid": "hcv9m0kr675npgyrtoi71yl0"
-					},
-					{
-						"x": 0,
-						"y": 0,
-						"itemUid": "g88enaubut44rnb5tjg0pikw"
-					},
-					{
-						"x": 2,
-						"y": 0,
-						"itemUid": "kt68v6q4t3a8ovu0esges43f"
-					},
-					{
-						"x": 5,
-						"y": 2,
-						"itemUid": "g88enaubut44rnb5tjg0pikw"
-					},
-					{
-						"x": 0,
-						"y": 3,
-						"itemUid": "fumg6x0z163qut7oi67n8f0n"
-					},
-					{
-						"x": 3,
-						"y": 3,
-						"itemUid": "kt68v6q4t3a8ovu0esges43f"
-					},
-					{
-						"x": 5,
-						"y": 3,
-						"itemUid": "fumg6x0z163qut7oi67n8f0n"
-					},
-					{
-						"x": 2,
-						"y": 3,
-						"itemUid": "fumg6x0z163qut7oi67n8f0n"
-					}
-				],
-				"uid": "jachymov-opening",
-				"title": "gameplay",
-				"atmosphereUid": "4d0394f0-5399-4b93-9a0a-a1e69aa2f10d"
-			},
-			{
-				"width": 6,
-				"height": 4,
-				"board": [
-					{
-						"x": 0,
-						"y": 2,
-						"itemUid": "evspala2zraae3pkvcxyxg49"
-					},
-					{
-						"x": 1,
-						"y": 3,
-						"itemUid": "kjtc423gk7luxgj3vj19n25j"
-					},
-					{
-						"x": 1,
-						"y": 1,
-						"itemUid": "pau2i4qsecpourc1e1n01j6k"
-					},
-					{
-						"x": 3,
-						"y": 1,
-						"itemUid": "ycl5tl7hroo0nqmyy5owevsz"
-					},
-					{
-						"x": 4,
-						"y": 1,
-						"itemUid": "mdknfes2en5a2ajatbfs8atz"
-					},
-					{
-						"x": 5,
-						"y": 0,
-						"itemUid": "p33k2uyh7x18nnc9z876ofys"
-					},
-					{
-						"x": 3,
-						"y": 2,
-						"itemUid": "tqpznayz7wxhikc5ktn3woj8"
-					},
-					{
-						"x": 4,
-						"y": 2,
-						"itemUid": "lteeqsxh4ner37d6wu10hj1g"
-					},
-					{
-						"x": 0,
-						"y": 0,
-						"itemUid": "g88enaubut44rnb5tjg0pikw"
-					},
-					{
-						"x": 2,
-						"y": 0,
-						"itemUid": "kt68v6q4t3a8ovu0esges43f"
-					},
-					{
-						"x": 5,
-						"y": 2,
-						"itemUid": "g88enaubut44rnb5tjg0pikw"
-					},
-					{
-						"x": 0,
-						"y": 3,
-						"itemUid": "fumg6x0z163qut7oi67n8f0n"
-					},
-					{
-						"x": 3,
-						"y": 3,
-						"itemUid": "kt68v6q4t3a8ovu0esges43f"
-					},
-					{
-						"x": 5,
-						"y": 3,
-						"itemUid": "fumg6x0z163qut7oi67n8f0n"
-					},
-					{
-						"x": 2,
-						"y": 3,
-						"itemUid": "fumg6x0z163qut7oi67n8f0n"
-					}
-				],
-				"uid": "kzn0o06qrz6x45zgldgxxthl",
-				"title": "The name that travelled the world",
-				"atmosphereUid": "4d0394f0-5399-4b93-9a0a-a1e69aa2f10d"
-			}
-		]
+		}
 	},
 	"resources": [
 		{
