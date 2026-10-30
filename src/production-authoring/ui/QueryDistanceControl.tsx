@@ -1,8 +1,7 @@
-import { Markdown } from "~/ui/ui/Markdown";
-import { LocateFixed, Focus, Scan, Radar, Telescope, Globe, Orbit } from "lucide-react";
 import type { QuerySchema } from "~/item-query/schema/QuerySchema";
 import type { ConditionQuerySchema } from "~/item-query/schema/ConditionQuerySchema";
-import { StudioChoiceControl } from "~/studio-control/ui/StudioChoiceControl";
+import { StudioSelect } from "~/studio-control/ui/StudioSelect";
+import { StudioValueField } from "~/studio-control/ui/StudioValueField";
 import { BoardDistancePresentation } from "~/item-query/ui/BoardDistancePresentation";
 import { ConditionDistancePresentation } from "~/item-query/ui/ConditionDistancePresentation";
 
@@ -10,32 +9,26 @@ const boardDistanceOptions = [
 	{
 		...BoardDistancePresentation.any,
 		value: "any",
-		icon: <Globe className="size-4 shrink-0" />,
 	},
 	{
 		...BoardDistancePresentation.self,
 		value: "self",
-		icon: <LocateFixed className="size-4 shrink-0" />,
 	},
 	{
 		...BoardDistancePresentation.close,
 		value: "close",
-		icon: <Focus className="size-4 shrink-0" />,
 	},
 	{
 		...BoardDistancePresentation["near-close"],
 		value: "near-close",
-		icon: <Scan className="size-4 shrink-0" />,
 	},
 	{
 		...BoardDistancePresentation.near,
 		value: "near",
-		icon: <Radar className="size-4 shrink-0" />,
 	},
 	{
 		...BoardDistancePresentation.far,
 		value: "far",
-		icon: <Telescope className="size-4 shrink-0" />,
 	},
 ] as const;
 
@@ -61,33 +54,38 @@ export const QueryDistanceControl = (props: Props) => {
 				{
 					...ConditionDistancePresentation.spaces,
 					value: "spaces",
-					icon: <Orbit className="size-4 shrink-0" />,
 				} as const,
 				...boardDistanceOptions,
 			]
 		: boardDistanceOptions;
 	return (
-		<StudioChoiceControl
+		<StudioValueField
+			as="div"
+			dataUi="QueryDistanceControl"
+			description={ConditionDistancePresentation[props.value.distance].description}
 			error={props.error}
 			label="Search area"
-			value={props.value.distance}
-			options={options.map((option) => ({
-				...option,
-				description: <Markdown>{option.description}</Markdown>,
-			}))}
-			onChangeFn={(distance) => {
-				if (props.allowSpaces) {
-					props.onChangeFn({
-						...props.value,
-						distance,
-					});
-				} else if (distance !== "spaces") {
-					props.onChangeFn({
-						...props.value,
-						distance,
-					});
-				}
-			}}
-		/>
+			required
+		>
+			<StudioSelect
+				label="Search area"
+				size="control"
+				value={props.value.distance}
+				options={options}
+				onChangeFn={(distance) => {
+					if (props.allowSpaces) {
+						props.onChangeFn({
+							...props.value,
+							distance,
+						});
+					} else if (distance !== "spaces") {
+						props.onChangeFn({
+							...props.value,
+							distance,
+						});
+					}
+				}}
+			/>
+		</StudioValueField>
 	);
 };

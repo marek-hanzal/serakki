@@ -1,0 +1,288 @@
+import { Effect, Exit, Fiber, Scope } from "effect";
+import { Container, Graphics, RenderLayer } from "pixi.js";
+import type { AtmosphereLightingSchema } from "~/atmosphere/schema/AtmosphereLightingSchema";
+import type { AtmosphereEnvironment } from "~/atmosphere/type/AtmosphereEnvironment";
+import { createBoardLightingFx } from "~/game-scene/fx/createBoardLightingFx";
+import { drawMaskFx } from "~/game-scene/fx/drawMaskFx";
+import { readMainLayoutFn } from "~/game-scene/fn/readMainLayoutFn";
+import type { TileActorItem } from "~/tile-presentation/type/TileActorItem";
+import type { TileActorVisual } from "~/tile-presentation/type/TileActorVisual";
+import { createAnimationDriverFx } from "~/tile-rendering/fx/createAnimationDriverFx";
+import { createApplicationOwnerFx } from "~/tile-rendering/fx/createApplicationOwnerFx";
+import { createArtworkLightSourcesFx } from "~/tile-rendering/fx/createArtworkLightSourcesFx";
+import { createMainActorStoreFx } from "~/tile-rendering/fx/createMainActorStoreFx";
+import { createTextureStoreFx } from "~/tile-rendering/fx/createTextureStoreFx";
+import { createTileActorFx } from "~/tile-rendering/fx/createTileActorFx";
+import { destroyTileActorFx } from "~/tile-rendering/fx/destroyTileActorFx";
+import { readScenePaletteFx } from "~/tile-rendering/fx/readScenePaletteFx";
+import { updateActorVisualFx } from "~/tile-rendering/fx/updateActorVisualFx";
+import { whenVisualReadyFx } from "~/tile-rendering/fx/whenVisualReadyFx";
+import { AnimationDriver } from "~/tile-rendering/service/AnimationDriver";
+import { DemandFrameLoop } from "~/tile-rendering/service/DemandFrameLoop";
+import { MainActorStore } from "~/tile-rendering/service/MainActorStore";
+
+export namespace createAtmospherePreviewFx {
+	export interface Frame {
+		readonly lighting: AtmosphereLightingSchema.Type;
+		readonly time: number;
+		readonly items: readonly (TileActorVisual | undefined)[];
+	}
+	export interface Runtime {
+		readonly updateFx: (frame: Frame) => Effect.Effect<void, unknown>;
+		readonly closeFx: Effect.Effect<void>;
+	}
+}
+
+/** A static Board composition owns no gameplay clock, interaction, Runtime or persistence. */
+export const createAtmospherePreviewFx = Effect.fn("createAtmospherePreviewFx")(function* ({
+	host,
+	reportFailureFn,
+}: {
+	readonly host: HTMLElement;
+	readonly reportFailureFn: (cause: unknown) => void;
+}) {
+	const scope = yield* Scope.make();
+	let closed = false;
+	let generation = 0;
+	const closeFx = Effect.sync(() => {
+		closed = true;
+		generation++;
+	}).pipe(Effect.ensuring(Scope.close(scope, Exit.void)), Effect.uninterruptible);
+	return yield* Effect.gen(function* () {
+		const application = yield* Effect.acquireRelease(
+			createApplicationOwnerFx({
+				host,
+				reportCriticalFailureFn: reportFailureFn,
+			}),
+			(owner) => owner.closeFx,
+			{
+				interruptible: true,
+			},
+		);
+		const textures = yield* Effect.acquireRelease(createTextureStoreFx(0), (store) =>
+			store.closeFx.pipe(Effect.orDie),
+		);
+		const sources = yield* Effect.acquireRelease(
+			createArtworkLightSourcesFx(),
+			(owner) => owner.closeFx,
+		);
+		const driver = yield* Effect.acquireRelease(
+			createAnimationDriverFx().pipe(
+				Effect.provideService(DemandFrameLoop, application.frames),
+			),
+			(owner) => owner.closeFx,
+		);
+		const palette = yield* readScenePaletteFx(host);
+		const layout = readMainLayoutFn({
+			boardWidth: 6,
+			boardHeight: 4,
+		});
+		const root = yield* Effect.acquireRelease(
+			Effect.sync(
+				() =>
+					new Container({
+						eventMode: "none",
+					}),
+			),
+			(container) =>
+				Effect.sync(() =>
+					container.destroy({
+						children: true,
+					}),
+				),
+		);
+		const lightingContainer = new Container({
+			eventMode: "none",
+		});
+		const artwork = new Container({
+			eventMode: "none",
+		});
+		const mask = new Graphics();
+		const occlusionLayer = new RenderLayer();
+		const effects = {
+			multiply: new RenderLayer(),
+			screen: new RenderLayer(),
+		};
+		root.addChild(
+			lightingContainer,
+			mask,
+			occlusionLayer,
+			artwork,
+			effects.multiply,
+			effects.screen,
+		);
+		for (const layer of [
+			lightingContainer,
+			occlusionLayer,
+			artwork,
+			effects.multiply,
+			effects.screen,
+		])
+			layer.mask = mask;
+		application.stage.addChild(root);
+		yield* drawMaskFx({
+			graphics: mask,
+			surface: layout,
+		});
+		const store = yield* Effect.acquireRelease(
+			createMainActorStoreFx(),
+			(owner) => owner.closeFx,
+		);
+		let environment: AtmosphereEnvironment = {};
+		const lighting = yield* Effect.acquireRelease(
+			createBoardLightingFx({
+				time: 0,
+				readEnvironmentFn: () => environment,
+				application,
+				surface: {
+					lightingContainer,
+					readLayoutFn: () => layout,
+				},
+				surfaceLighting: {
+					sources,
+					readSettingsFn: () => ({
+						enabled: true,
+						height: 1.25,
+						view: "lit",
+					}),
+				},
+			}).pipe(
+				Effect.provideService(MainActorStore, store),
+				Effect.provideService(AnimationDriver, driver),
+			),
+			(owner) => owner.closeFx,
+		);
+		const runSyncFn = Effect.runSyncWith(yield* Effect.context<never>());
+		const fitFx = Effect.gen(function* () {
+			const { width, height } = application.app.screen;
+			const scale = Math.min(width / layout.width, height / layout.height);
+			application.stage.scale.set(scale);
+			application.stage.position.set(
+				(width - layout.width * scale) / 2,
+				(height - layout.height * scale) / 2,
+			);
+			yield* application.frames.invalidateFx;
+		});
+		yield* application.addResizeListenerFx(() => runSyncFn(fitFx));
+		yield* fitFx;
+		let facesScope: Scope.Closeable | undefined;
+		yield* Effect.addFinalizer(() =>
+			Effect.suspend(() =>
+				facesScope === undefined ? Effect.void : Scope.close(facesScope, Exit.void),
+			),
+		);
+		// Stop drawing before actors, their borrowed light targets and texture leases retire.
+		yield* Effect.addFinalizer(() => application.frames.closeFx);
+
+		const createFaceFx = (visual: TileActorVisual, index: number, revision: number) =>
+			Effect.gen(function* () {
+				const item: TileActorItem = {
+					...visual,
+					id: `preview:${revision}:${index}`,
+					revision: String(revision),
+					ui: "simple",
+					location: {
+						scope: "board",
+						space: 0,
+						position: {
+							x: 1 + (index % 3) * 2,
+							y: 1 + Math.floor(index / 3) * 2,
+						},
+					},
+					running: false,
+					primaryAction: {
+						kind: "none",
+					},
+				};
+				const actor = yield* Effect.acquireRelease(
+					createTileActorFx({
+						frames: application.frames,
+						item,
+						palette,
+						textures,
+					}),
+					(actor) =>
+						Effect.gen(function* () {
+							const released = yield* store.releaseActorFx(actor.item.id);
+							if (released === null) yield* destroyTileActorFx(actor);
+							else yield* store.destroyExitingActorFx(released);
+						}),
+				);
+				actor.container.eventMode = "none";
+				actor.size = layout.cellSize;
+				actor.container.position.set(
+					item.location.position.x * layout.cellSize,
+					item.location.position.y * layout.cellSize,
+				);
+				yield* updateActorVisualFx({
+					visual: actor.currentVisual,
+					item,
+					palette,
+					size: layout.cellSize,
+				});
+				yield* Effect.callback<void>((resume) => {
+					runSyncFn(
+						whenVisualReadyFx({
+							visual: actor.currentVisual,
+							onReadyFn: () => resume(Effect.void),
+							onCancelFn: () => resume(Effect.interrupt),
+						}),
+					);
+				});
+				return actor;
+			});
+
+		const updateFx = (frame: createAtmospherePreviewFx.Frame) =>
+			Effect.gen(function* () {
+				if (closed) return;
+				const ownGeneration = ++generation;
+				const incoming = yield* Scope.make();
+				let adopted = false;
+				yield* Effect.gen(function* () {
+					const actors = yield* Effect.forEach(frame.items, (item, index) =>
+						item === undefined
+							? Effect.succeed(undefined)
+							: createFaceFx(item, index, ownGeneration),
+					).pipe(Scope.provide(incoming));
+					if (closed || ownGeneration !== generation) return;
+					yield* Effect.gen(function* () {
+						const previous = facesScope;
+						facesScope = incoming;
+						adopted = true;
+						if (previous !== undefined) yield* Scope.close(previous, Exit.void);
+						for (const actor of actors) {
+							if (actor === undefined) continue;
+							artwork.addChild(actor.container);
+							yield* store.setActorFx(actor);
+							const face = actor.currentVisual;
+							occlusionLayer.attach(face.primaryOcclusion, face.compositeOcclusion);
+							if (face.effectSprite !== undefined && face.item.effect !== undefined)
+								effects[face.item.effect.blend].attach(face.effectSprite);
+						}
+						environment = {
+							lighting: frame.lighting,
+						};
+						yield* lighting.setTimeFx(frame.time);
+						yield* application.frames.invalidateFx;
+					}).pipe(Effect.uninterruptible);
+				}).pipe(
+					Effect.ensuring(
+						Effect.suspend(() =>
+							adopted ? Effect.void : Scope.close(incoming, Exit.void),
+						),
+					),
+				);
+			});
+		return {
+			updateFx: (frame) =>
+				Effect.gen(function* () {
+					const fiber = yield* Effect.forkIn(updateFx(frame), scope);
+					yield* Fiber.join(fiber).pipe(Effect.onInterrupt(() => Fiber.interrupt(fiber)));
+				}),
+			closeFx,
+		} satisfies createAtmospherePreviewFx.Runtime;
+	}).pipe(
+		Scope.provide(scope),
+		Effect.onError(() => closeFx),
+	);
+});

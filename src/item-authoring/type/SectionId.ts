@@ -9,6 +9,7 @@ const SectionIds = [
 	"units",
 	"connections",
 	"chain",
+	"paths",
 	"notes",
 	"delete",
 ] as const;

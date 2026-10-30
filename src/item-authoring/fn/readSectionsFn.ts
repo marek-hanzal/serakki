@@ -51,6 +51,11 @@ const DetailSections = [
 		shortcut: "h",
 	},
 	{
+		id: "paths",
+		label: "Paths",
+		shortcut: "s",
+	},
+	{
 		id: "connections",
 		label: "Connections",
 		shortcut: "o",

@@ -11,9 +11,11 @@ import { readLineSectionFn } from "~/item-authoring/fn/readLineSectionFn";
 export const GraphOriginLink = ({
 	edge,
 	operation,
+	label,
 }: {
 	readonly edge: GraphEdge;
 	readonly operation?: GraphOperation;
+	readonly label?: string;
 }) => {
 	const studioEntry = useStudioEntry();
 
@@ -125,6 +127,7 @@ export const GraphOriginLink = ({
 				from={studioEntry}
 				className={className}
 				data-ui="StudioGraphOriginLink"
+				title={location.join(" › ")}
 				to="./items/$itemUid/form/$sectionId"
 				params={{
 					projectId: project.projectId,
@@ -142,7 +145,7 @@ export const GraphOriginLink = ({
 					outcomeIndex: annotations.outcomeIndex,
 				}}
 			>
-				<span>{location.join(" › ")}</span>
+				<span>{label ?? location.join(" › ")}</span>
 				<ArrowUpRight className="size-3 shrink-0" />
 			</ButtonLink>
 		);
@@ -166,11 +169,15 @@ export const GraphOriginLink = ({
 				}}
 			>
 				<span>
-					{template.title} ›{" "}
-					{edge.kind === "template-atmosphere" ? "Atmosphere" : "Board"}
-					{annotations.position === undefined
-						? ""
-						: ` · (${annotations.position.x}, ${annotations.position.y})`}
+					{label ?? (
+						<>
+							{template.title} ›{" "}
+							{edge.kind === "template-atmosphere" ? "Atmosphere" : "Board"}
+							{annotations.position === undefined
+								? ""
+								: ` · (${annotations.position.x}, ${annotations.position.y})`}
+						</>
+					)}
 				</span>
 				<ArrowUpRight className="size-3 shrink-0" />
 			</ButtonLink>
@@ -190,8 +197,12 @@ export const GraphOriginLink = ({
 				}}
 			>
 				<span>
-					Starting configuration ›{" "}
-					{edge.source[1] === "currentSpace" ? "Current space" : "Spaces"}
+					{label ?? (
+						<>
+							Starting configuration ›{" "}
+							{edge.source[1] === "currentSpace" ? "Current space" : "Spaces"}
+						</>
+					)}
 				</span>
 				<ArrowUpRight className="size-3 shrink-0" />
 			</ButtonLink>

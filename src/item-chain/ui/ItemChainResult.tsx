@@ -1,0 +1,475 @@
+import { ArrowRight } from "lucide-react";
+import { match } from "ts-pattern";
+import type { GraphEdge } from "~/graph/type/GraphEdge";
+import type { GraphOperation } from "~/graph/type/GraphOperation";
+import type { GraphResult } from "~/graph/type/GraphResult";
+import { GraphEdgeKindLabels } from "~/graph/constant/GraphEdgeKindLabels";
+import { GraphNodeReference } from "~/graph/ui/GraphNodeReference";
+import { GraphOriginLink } from "~/graph/ui/GraphOriginLink";
+import { ProductionLineInputs } from "~/item-authoring/ui/ProductionLineInputs";
+import { RulesDetail } from "~/item-authoring/ui/RulesDetail";
+import { QuantityValue } from "~/item-definition/ui/QuantityValue";
+import { formatDurationFn } from "~/ui/fn/formatDurationFn";
+import { readDataUiFn } from "~/ui/fn/readDataUiFn";
+
+interface SourceGroup {
+	readonly from: string;
+	readonly step: number;
+	readonly edges: readonly GraphEdge[];
+}
+
+/** Shortest discovery depth orders sources; all returned occurrences, including cycles, stay visible. */
+const groupSourcesFn = (result: GraphResult, root: string): readonly SourceGroup[] => {
+	const depth = new Map([
+		[
+			root,
+			0,
+		],
+	]);
+	for (const path of result.paths)
+		for (const [index, id] of path.nodes.entries())
+			depth.set(id, Math.min(depth.get(id) ?? index, index));
+	return Array.from(
+		Map.groupBy(result.edges, (edge) => edge.from),
+		([from, edges]) => ({
+			from,
+			step: (depth.get(from) ?? 0) + 1,
+			edges,
+		}),
+	).sort((a, b) => a.step - b.step);
+};
+
+const Node = ({ id, result }: { readonly id: string; readonly result: GraphResult }) => (
+	<GraphNodeReference
+		id={id}
+		node={result.nodes.find((node) => node.id === id)}
+	/>
+);
+
+const filterSourcesFn = (sources: readonly SourceGroup[], result: GraphResult, search: string) => {
+	const text = search.trim().toLowerCase();
+	if (text === "") return sources;
+	const titles = new Map(
+		result.nodes.map((node) => [
+			node.id,
+			node.title,
+		]),
+	);
+	const operations = new Map(
+		result.operations.map((operation) => [
+			operation.id,
+			operation,
+		]),
+	);
+	return sources
+		.map((source) => ({
+			...source,
+			edges: source.edges.filter((edge) => {
+				const operation =
+					edge.operationId === undefined ? undefined : operations.get(edge.operationId);
+				return [
+					titles.get(edge.from),
+					titles.get(edge.to),
+					edge.from,
+					edge.to,
+					operation?.kind === "line" ? operation.data.title : operation?.kind,
+					GraphEdgeKindLabels[edge.kind],
+				]
+					.join(" ")
+					.toLowerCase()
+					.includes(text);
+			}),
+		}))
+		.filter((source) => source.edges.length > 0);
+};
+
+const groupOperationsFn = (edges: readonly GraphEdge[], result: GraphResult) =>
+	Array.from(
+		Map.groupBy(edges, (edge) => edge.operationId),
+		([id, occurrences]) => ({
+			id,
+			edges: occurrences,
+			operation: result.operations.find((entry) => entry.id === id),
+		}),
+	).sort((a, b) => {
+		if (a.operation?.owner !== b.operation?.owner || a.operation?.kind !== b.operation?.kind)
+			return 0;
+		const left = a.operation?.source[3];
+		const right = b.operation?.source[3];
+		return typeof left === "number" && typeof right === "number" ? left - right : 0;
+	});
+
+const OperationSummary = ({
+	operation,
+	result,
+}: {
+	readonly operation: GraphOperation;
+	readonly result: GraphResult;
+}) => {
+	const owner = result.nodes.find((node) => node.id === operation.owner);
+	return match(operation)
+		.with(
+			{
+				kind: "line",
+			},
+			({ data }) => (
+				<>
+					<h4 className="font-semibold text-foreground">
+						{data.title || "Untitled line"}
+					</h4>
+					<p className="text-xs leading-5 text-muted">
+						{match(data.trigger)
+							.with("manual", () => "Manual")
+							.with("clock-interval", () =>
+								owner?.intervalSeconds === undefined
+									? "On Interval"
+									: `Every ${formatDurationFn(owner.intervalSeconds * 1000)}`,
+							)
+							.with("item-termination", () =>
+								data.terminationCause === "expired"
+									? "When Lifetime ends"
+									: "When Units run out",
+							)
+							.exhaustive()}
+						{" · "}Base time {formatDurationFn(data.runtimeMs)}
+						{data.trigger === "manual" ? null : ` · Weight ${data.weight}`}
+						{" · "}
+						{data.enable ? "Enabled" : "Disabled"}
+						{" · "}
+						{data.show ? "Visible" : "Hidden"}
+						{data.default ? " · Default" : null}
+					</p>
+					{data.input.length === 0 ? null : <ProductionLineInputs input={data.input} />}
+					{data.rules.length === 0 ? null : <RulesDetail rules={data.rules} />}
+				</>
+			),
+		)
+		.with(
+			{
+				kind: "merge",
+			},
+			({ data, source }) => (
+				<>
+					<h4 className="font-semibold text-foreground">Merge {Number(source[3]) + 1}</h4>
+					<div className="flex flex-wrap items-center gap-2 text-xs text-muted">
+						{data.action === "space" ? "Drop any item onto" : "Drop"}
+						<Node
+							id={operation.owner}
+							result={result}
+						/>
+						{data.action === "space" ? null : (
+							<>
+								<span>onto</span>
+								<Node
+									id={`item:${data.target.itemUid}`}
+									result={result}
+								/>
+							</>
+						)}
+					</div>
+					<p className="text-xs leading-5 text-muted">
+						{data.action === "space"
+							? "Incoming item: transport"
+							: `Dragged item: ${
+									{
+										use: "keep",
+										consume: "consume",
+										spend: "spend 1 Unit",
+									}[data.action]
+								}`}
+						{" · "}
+						{data.action === "space" ? "Receiver" : "Target"}:{" "}
+						{
+							{
+								keep: "keep",
+								remove: "remove",
+								replace: "replace",
+								spend: "spend 1 Unit",
+							}[data.effect]
+						}
+					</p>
+				</>
+			),
+		)
+		.with(
+			{
+				kind: "lifetime",
+			},
+			({ data }) => (
+				<>
+					<h4 className="font-semibold">Lifetime</h4>
+					<p className="text-xs text-muted">
+						{formatDurationFn(data.durationMs)} · {data.enable ? "Enabled" : "Disabled"}
+					</p>
+					{data.rules.length === 0 ? null : <RulesDetail rules={data.rules} />}
+				</>
+			),
+		)
+		.with(
+			{
+				kind: "interval",
+			},
+			({ data }) => (
+				<>
+					<h4 className="font-semibold">Interval</h4>
+					<p className="text-xs text-muted">Every {formatDurationFn(data.intervalMs)}</p>
+				</>
+			),
+		)
+		.with(
+			{
+				kind: "depletion",
+			},
+			({ data }) => (
+				<>
+					<h4 className="font-semibold">Units run out</h4>
+					<p className="text-xs text-muted">Starts with {data.amount} Units</p>
+				</>
+			),
+		)
+		.exhaustive();
+};
+
+const Relationship = ({
+	edge,
+	operation,
+	result,
+}: {
+	readonly edge: GraphEdge;
+	readonly operation?: GraphOperation;
+	readonly result: GraphResult;
+}) => {
+	const outcome = edge.annotations.outcome;
+	return (
+		<div
+			className="grid gap-2 py-2"
+			data-ui="StudioChainRelationship"
+			data-edge-id={edge.id}
+		>
+			<div className="flex min-w-0 items-center gap-3">
+				<ArrowRight className="size-4 shrink-0 text-subtle" />
+				<div className="min-w-0 flex-1">
+					<Node
+						id={edge.to}
+						result={result}
+					/>
+				</div>
+				{outcome?.type !== "item" ? null : (
+					<span className="shrink-0 text-sm font-semibold tabular-nums">
+						×<QuantityValue quantity={outcome.quantity} />
+					</span>
+				)}
+			</div>
+			<div className="ml-7 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted">
+				<span>{GraphEdgeKindLabels[edge.kind]}</span>
+				{edge.annotations.rollIndex === undefined ? null : (
+					<span>
+						{edge.annotations.rollType === "chance"
+							? `${(edge.annotations.chance ?? 0) * 100}% chance`
+							: "Guaranteed"}
+					</span>
+				)}
+				{outcome?.type !== "item" ? null : (
+					<span>
+						{outcome.placement === "random" ? "Random placement" : "Drop"}
+						{outcome.space === undefined ? "" : ` · Space ${outcome.space}`}
+						{outcome.position === undefined
+							? ""
+							: ` · Origin (${outcome.position.x}, ${outcome.position.y})`}
+					</span>
+				)}
+				{edge.annotations.position === undefined ? null : (
+					<span>
+						({edge.annotations.position.x}, {edge.annotations.position.y})
+					</span>
+				)}
+				<GraphOriginLink
+					edge={edge}
+					operation={operation}
+					label={
+						edge.annotations.outcomeIndex === undefined
+							? "Open source"
+							: `Outcome ${edge.annotations.outcomeIndex + 1}`
+					}
+				/>
+			</div>
+			{outcome === undefined || outcome.rules.length === 0 ? null : (
+				<div className="ml-7">
+					<RulesDetail rules={outcome.rules} />
+				</div>
+			)}
+		</div>
+	);
+};
+
+const OperationResults = ({
+	edges,
+	operation,
+	result,
+}: {
+	readonly edges: readonly GraphEdge[];
+	readonly operation?: GraphOperation;
+	readonly result: GraphResult;
+}) => {
+	const table =
+		operation?.kind === "line" || operation?.kind === "merge"
+			? operation.data.outcome
+			: undefined;
+	return (
+		<div className="grid min-w-0 gap-2">
+			{Array.from(
+				Map.groupBy(edges, (edge) => edge.annotations.setIndex),
+				([setIndex, setEdges]) => {
+					const set = setIndex === undefined ? undefined : table?.[setIndex];
+					const rolls = Map.groupBy(setEdges, (edge) => edge.annotations.rollIndex);
+					return (
+						<div
+							key={setIndex ?? "direct"}
+							className="grid gap-1"
+							data-ui="StudioChainOutputSet"
+							data-set-index={setIndex}
+						>
+							{setIndex === undefined ||
+							(!setEdges[0].annotations.alternative &&
+								(set?.rules.length ?? 0) === 0) ? null : (
+								<div className="flex flex-wrap items-center gap-2 text-xs text-muted">
+									<span className="font-semibold">
+										{setEdges[0].annotations.alternative
+											? "Alternative"
+											: "Output set"}{" "}
+										{setIndex + 1}
+									</span>
+									<span>Weight {setEdges[0].annotations.setWeight}</span>
+								</div>
+							)}
+							{set === undefined || set.rules.length === 0 ? null : (
+								<RulesDetail rules={set.rules} />
+							)}
+							{Array.from(rolls, ([rollIndex, rollEdges]) => (
+								<div
+									key={rollIndex ?? "direct"}
+									className="grid data-[ui-grouped=true]:border-l data-[ui-grouped=true]:border-line data-[ui-grouped=true]:pl-3"
+									data-roll-index={rollIndex}
+									{...readDataUiFn({
+										dataUi: "StudioChainRoll",
+										state: {
+											grouped: rolls.size > 1,
+										},
+									})}
+								>
+									{rollIndex === undefined || rolls.size <= 1 ? null : (
+										<p className="text-xs leading-5 text-muted">
+											Roll {rollIndex + 1}
+										</p>
+									)}
+									{rollEdges.map((edge) => (
+										<Relationship
+											key={edge.id}
+											edge={edge}
+											operation={operation}
+											result={result}
+										/>
+									))}
+								</div>
+							))}
+						</div>
+					);
+				},
+			)}
+		</div>
+	);
+};
+
+/** Groups the bounded subgraph for reading, without merging parallel occurrences or evaluating rules. */
+export const ItemChainResult = ({
+	result,
+	itemUid,
+	search = "",
+}: {
+	readonly result: GraphResult;
+	readonly itemUid: string;
+	readonly search?: string;
+}) => {
+	const sources = filterSourcesFn(groupSourcesFn(result, `item:${itemUid}`), result, search);
+	const shown = sources.reduce((count, source) => count + source.edges.length, 0);
+	return (
+		<div
+			className="grid gap-6 [&_[data-ui=StudioItemThumbnail]]:size-8"
+			data-ui="StudioItemChainResult"
+		>
+			<p className="text-xs text-muted">
+				{shown} of {result.edges.length} relationships · {sources.length}{" "}
+				{sources.length === 1 ? "source" : "sources"}
+			</p>
+			{shown === 0 ? (
+				<p className="text-sm text-muted">No relationships match this filter.</p>
+			) : null}
+			{Array.from(
+				Map.groupBy(sources, (source) => source.step),
+				([step, groups]) => (
+					<section
+						key={step}
+						className="grid gap-3"
+						data-ui="StudioChainStep"
+						data-step={step}
+					>
+						<div className="flex items-center gap-3">
+							<h2 className="text-sm font-semibold text-foreground">
+								{step === 1 ? "Direct effects" : `Step ${step}`}
+							</h2>
+							<div className="h-px flex-1 bg-line" />
+						</div>
+						{groups.map((group) => (
+							<article
+								key={group.from}
+								className="overflow-hidden rounded-xl border border-line"
+								data-ui="StudioChainSource"
+								data-source-id={group.from}
+							>
+								<header className="flex items-center gap-3 border-b border-line bg-surface/60 px-4 py-3">
+									<span className="text-xs text-muted">From</span>
+									<Node
+										id={group.from}
+										result={result}
+									/>
+								</header>
+								<div className="divide-y divide-line">
+									{groupOperationsFn(group.edges, result).map(
+										({ id: operationId, edges, operation }) => {
+											return (
+												<div
+													key={operationId ?? "structural"}
+													className="grid grid-cols-[minmax(0,2fr)_minmax(0,3fr)] gap-6 p-4"
+													data-ui="StudioChainOperation"
+													data-operation-id={operationId}
+												>
+													<div className="grid min-w-0 content-start gap-2 text-sm">
+														{operation === undefined ? (
+															<p className="font-semibold">
+																{GraphEdgeKindLabels[edges[0].kind]}
+															</p>
+														) : (
+															<OperationSummary
+																operation={operation}
+																result={result}
+															/>
+														)}
+													</div>
+													<OperationResults
+														edges={edges}
+														operation={operation}
+														result={result}
+													/>
+												</div>
+											);
+										},
+									)}
+								</div>
+							</article>
+						))}
+					</section>
+				),
+			)}
+		</div>
+	);
+};

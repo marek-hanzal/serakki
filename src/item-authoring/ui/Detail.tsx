@@ -31,6 +31,7 @@ const showSectionHeadingFn = (sectionId: SectionId) => {
 			"units",
 			"interval",
 			"chain",
+			"paths",
 			"connections",
 			"notes",
 			"delete",

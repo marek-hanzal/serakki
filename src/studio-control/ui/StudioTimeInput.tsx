@@ -66,9 +66,23 @@ export const StudioTimeInput = ({
 				if (!disabled) onChangeFn?.(next);
 			}}
 			onKeyDown={(event) => {
-				if (event.key !== "Enter") return;
+				if (disabled) return;
+				if (event.key === "Enter") {
+					event.preventDefault();
+					event.currentTarget.blur();
+					return;
+				}
+				if (event.key !== "ArrowUp" && event.key !== "ArrowDown") return;
 				event.preventDefault();
-				event.currentTarget.blur();
+				const current = readGameTimeInputFn(event.currentTarget.value);
+				if (current === undefined) return;
+				const step = (event.shiftKey ? 15 : 1) * (event.key === "ArrowUp" ? 1 : -1);
+				const next = (current + step + 1440) % 1440;
+				setDraftFn({
+					text: formatGameTimeFn(next),
+					time: next,
+				});
+				onChangeFn?.(next);
 			}}
 			onBlur={(event) => {
 				const next =

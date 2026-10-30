@@ -1,6 +1,7 @@
 import { match } from "ts-pattern";
 import { AtmosphereLightingFields } from "~/atmosphere-authoring/ui/AtmosphereLightingFields";
 import { AtmosphereHelp } from "~/atmosphere-authoring/ui/AtmosphereHelp";
+import { AtmospherePreviews } from "~/atmosphere-authoring/ui/AtmospherePreviews";
 import { createClientOnlyFn } from "@tanstack/react-start";
 import { CloudSun, RotateCcw, ShieldAlert, ShieldCheck } from "lucide-react";
 import { useState } from "react";
@@ -204,6 +205,7 @@ export const StudioAtmosphereForm = createClientOnlyFn(
 									value={controller.lighting}
 									onChangeFn={controller.setLightingFn}
 								/>
+								<AtmospherePreviews lighting={controller.lighting} />
 							</StudioFormCard>
 						))
 						.with("delete", () => (

@@ -116,7 +116,17 @@ export const ItemSectionHelp: Record<SectionId, StudioPageHelp.Content> = {
 		content: (
 			<Markdown>
 				{
-					"Trace what can lead to this Item and what can come from it: recipes, merges, expired Items, spent Units, Spaces and Templates.\n\n- Follow the arrows to see which way each connection works.\n- **Paths** shows the steps in a route. The rows below explain the recipes, chances, amounts and conditions along it.\n- **Depth** chooses how far to look: from one to twelve steps.\n- If a limit is shown, some connections have been left out. Narrow the search or explore a shorter route.\n\nThis view shows the possibilities you have designed. A player may still need to meet conditions or succeed at a chance before a result appears."
+					"Follow what can come from this Item: recipe results, merge replacements, Spaces and Templates.\n\n- **Direct effects** starts with this Item. Later steps group the relationships by their source. Each source and recipe appears once, with its results beside it.\n- Amounts, alternative output sets, roll chances and conditions stay separate. A Guaranteed roll still needs its recipe and conditions to apply.\n- One step is one authored relationship, not a gameplay action or a duration. Choose how far to look, from one to twelve steps.\n- Open an Item to inspect it, or an outcome's source link to edit that exact occurrence.\n- A limit notice means the displayed subgraph is incomplete.\n\nThis view describes authored possibilities without evaluating gameplay. Use **Paths** for routes to the discovered destinations and **Connections** for direct relationships and requirements."
+				}
+			</Markdown>
+		),
+	},
+	paths: {
+		title: "Paths",
+		content: (
+			<Markdown>
+				{
+					"Shows one shortest discovered route from this Item to each reached destination, within the selected depth and search limits.\n\nEach numbered step retains its direction and exact authored source. These are structural relationships, not a guaranteed sequence of gameplay actions.\n\nThis is not an enumeration of every possible route. Parallel occurrences and cycle-closing relationships remain visible in **Chain**. Conditions, ingredients, amounts and chances are explained there. A limit notice means more destinations or relationships may exist."
 				}
 			</Markdown>
 		),
