@@ -67,8 +67,6 @@ describe("GameDirectorySelector", () => {
 		const card = container.querySelector<HTMLAnchorElement>('[data-ui="YourGamesCardOpen"]');
 		if (card === null) throw new Error("Missing project card.");
 		await act(async () => card.click());
-		expect(router.state.location.pathname).toBe(
-			"/desktop/studio/game%3Astudio-only/items/list",
-		);
+		expect(router.state.location.pathname).toBe("/desktop/studio/game%3Astudio-only");
 	});
 });

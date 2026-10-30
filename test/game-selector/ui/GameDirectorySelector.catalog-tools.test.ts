@@ -87,10 +87,10 @@ describe("GameDirectorySelector catalog tools", () => {
 		expect(router.state.location.pathname).toBe("/desktop/games");
 		expect(container.querySelector('[data-ui="YourGamesOpenProjectFolder"]')).toBe(openFolder);
 		const projectLink = container.querySelector<HTMLAnchorElement>(
-			'a[href="/desktop/studio/project-existing/items/list"]',
+			'a[href="/desktop/studio/project-existing"]',
 		);
 		if (projectLink === null) throw new Error("Missing imported project.");
 		await act(async () => projectLink.click());
-		expect(router.state.location.pathname).toBe("/desktop/studio/project-existing/items/list");
+		expect(router.state.location.pathname).toBe("/desktop/studio/project-existing");
 	});
 });

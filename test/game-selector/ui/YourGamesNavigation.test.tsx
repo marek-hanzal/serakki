@@ -177,7 +177,7 @@ it("closes project tools and panel selection behind a pending Project loader", a
 			deletion,
 		])
 			expect(button.disabled).toBe(true);
-		expect(f.router.state.location.pathname).toBe("/desktop/studio/project/items/list");
+		expect(f.router.state.location.pathname).toBe("/desktop/studio/project");
 		expect(f.container.querySelector('[data-action="refresh projects"]')).not.toBeNull();
 	} finally {
 		await act(async () => {

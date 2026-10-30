@@ -98,7 +98,7 @@ export const useMyStudioNewController = (): useMyStudioNewController.Output => {
 							return Effect.tryPromise({
 								try: () =>
 									router.navigate({
-										to: "/my/studio/$projectId/items/list",
+										to: "/my/studio/$projectId",
 										params: {
 											projectId: createdProjectId,
 										},

@@ -24,7 +24,7 @@ export const useStudioActiveWorkspace = (projectId: string): useStudioActiveWork
 		return StudioWorkspaceRoutes.find(({ matchTo }) =>
 			matches.some(
 				(match) =>
-					match.routeId === resolvePath(studioEntry, matchTo) &&
+					match.routeId === resolvePath(studioEntry, matchTo, "preserve") &&
 					"projectId" in match.params &&
 					match.params.projectId === projectId,
 			),

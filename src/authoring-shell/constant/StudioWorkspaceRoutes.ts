@@ -15,9 +15,18 @@ import {
 	Download,
 	RadioTower,
 	MousePointer2,
+	LayoutDashboard,
 } from "lucide-react";
 
 export const StudioWorkspaceRoutes = [
+	{
+		id: "dashboard",
+		icon: LayoutDashboard,
+		label: "Dashboard",
+		matchTo: "./",
+		shortcut: "Mod+Shift+D",
+		to: ".",
+	},
 	{
 		id: "project",
 		icon: FolderCog,

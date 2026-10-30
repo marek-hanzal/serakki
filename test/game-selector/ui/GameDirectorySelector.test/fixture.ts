@@ -223,7 +223,7 @@ export const renderGameDirectorySelector = async ({
 	});
 	const studioRoute = createRoute({
 		getParentRoute: () => studioProjectRoute,
-		path: "/items/list",
+		path: "/",
 		beforeLoad: beforeOpenFn,
 		component: () => createElement("p", null, "Studio destination"),
 	});

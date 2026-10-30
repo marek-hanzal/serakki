@@ -124,7 +124,7 @@ export async function mountStudioFn(path = "/my/studio/new", projectIds: readonl
 	});
 	const project = createRoute({
 		getParentRoute: () => parent,
-		path: "/my/studio/$projectId/items/list",
+		path: "/my/studio/$projectId",
 	});
 	const games = createRoute({
 		getParentRoute: () => parent,

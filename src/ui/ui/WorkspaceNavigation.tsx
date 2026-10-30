@@ -1,4 +1,5 @@
 import type { CSSProperties, PropsWithChildren, ReactNode } from "react";
+import { Scrollable } from "~/ui/ui/Scrollable";
 
 /** Keeps workspace tabs above commands in the same fixed rail across Studio and Hub. */
 export const WorkspaceNavigation = ({
@@ -16,7 +17,12 @@ export const WorkspaceNavigation = ({
 		data-ui={dataUi}
 		style={style}
 	>
-		<nav className="ak-workspace-tabs flex min-h-0 flex-col items-center gap-1">{children}</nav>
-		<div className="mt-auto flex flex-col items-center gap-2">{commands}</div>
+		<Scrollable
+			as="nav"
+			className="ak-workspace-tabs flex min-h-0 w-full flex-col items-center gap-1 [scrollbar-width:none]!"
+		>
+			{children}
+		</Scrollable>
+		<div className="mt-auto flex shrink-0 flex-col items-center gap-2">{commands}</div>
 	</aside>
 );

@@ -173,7 +173,7 @@ export const MyStudioHome = () => {
 										},
 									})}
 									data-action={`open project ${candidate.project.projectId}`}
-									to="/my/studio/$projectId/items/list"
+									to="/my/studio/$projectId"
 									params={{
 										projectId: candidate.project.projectId,
 									}}

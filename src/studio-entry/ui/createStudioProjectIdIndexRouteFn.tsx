@@ -1,4 +1,4 @@
-import { createFileRoute, redirect } from "@tanstack/react-router";
+import { createFileRoute, createLazyRoute } from "@tanstack/react-router";
 
 /** Native file routes share their tool behavior while owning distinct route instances. */
 export const createStudioProjectIdIndexRouteFn = (
@@ -7,15 +7,11 @@ export const createStudioProjectIdIndexRouteFn = (
 		| "/my/studio/$projectId/"
 		| "/studio-demo/studio/$projectId/",
 ) => {
-	const Route = createFileRoute(routeId)({
-		beforeLoad: ({ params }) => {
-			throw redirect({
-				from: routeId,
-				to: "./items/list",
-				params,
-				replace: true,
-			});
-		},
+	const Route = createFileRoute(routeId)({}).lazy(async () => {
+		const { StudioDashboard } = await import("~/authoring-shell/ui/StudioDashboard");
+		return createLazyRoute(routeId)({
+			component: StudioDashboard,
+		});
 	});
 	return Route;
 };

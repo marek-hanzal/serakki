@@ -58,7 +58,7 @@ it("creates once, retries canceled Studio opening and retries only listing after
 	const stopFn = fixture.router.history.block({
 		enableBeforeUnload: false,
 		blockerFn: ({ nextLocation }) => {
-			if (nextLocation.pathname !== "/my/studio/new-workshop/items/list") return false;
+			if (nextLocation.pathname !== "/my/studio/new-workshop") return false;
 			blockedFn();
 			return true;
 		},
@@ -113,9 +113,7 @@ it("creates once, retries canceled Studio opening and retries only listing after
 			retry.click();
 		});
 		await vi.waitFor(() =>
-			expect(fixture.router.state.location.pathname).toBe(
-				"/my/studio/new-workshop/items/list",
-			),
+			expect(fixture.router.state.location.pathname).toBe("/my/studio/new-workshop"),
 		);
 		await act(async () => {
 			await fixture.router.navigate({
@@ -161,9 +159,7 @@ it("retains rejected identities for correction without poisoning later creation"
 		await fixture.fillProjectIdFn("another-workshop");
 		await act(async () => fixture.readFormFn().requestSubmit());
 		await vi.waitFor(() =>
-			expect(fixture.router.state.location.pathname).toBe(
-				"/my/studio/another-workshop/items/list",
-			),
+			expect(fixture.router.state.location.pathname).toBe("/my/studio/another-workshop"),
 		);
 		expect(fixture.creates.mock.calls.map(([id]) => id)).toEqual([
 			"existing-workshop",
@@ -213,9 +209,7 @@ it("settles a departed page's accepted write without navigating its successor or
 		await fixture.fillProjectIdFn("successor-workshop");
 		await act(async () => fixture.readFormFn().requestSubmit());
 		await vi.waitFor(() =>
-			expect(fixture.router.state.location.pathname).toBe(
-				"/my/studio/successor-workshop/items/list",
-			),
+			expect(fixture.router.state.location.pathname).toBe("/my/studio/successor-workshop"),
 		);
 		expect(fixture.creates.mock.calls.map(([id]) => id)).toEqual([
 			"departed-workshop",

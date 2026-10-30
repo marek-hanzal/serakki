@@ -328,6 +328,46 @@ it("preserves the exact launcher project identity through browser history and re
 		expect(readProjectFn).toHaveBeenLastCalledWith(targetProject.projectId);
 		await act(async () => {
 			await first.router.navigate({
+				to: "/desktop/studio/$projectId",
+				params: {
+					projectId: targetProject.projectId,
+				},
+			});
+		});
+		await vi.waitFor(() =>
+			expect(document.querySelector('[data-ui="StudioDashboard"]')).not.toBeNull(),
+		);
+		expect(
+			document
+				.querySelector('[data-workspace-id="dashboard"]')
+				?.getAttribute("data-ui-current"),
+		).toBe("true");
+		const itemsLink = document.querySelector<HTMLAnchorElement>(
+			'[data-ui="StudioDashboard"] [data-action="open workspace items"]',
+		);
+		if (itemsLink === null) throw new Error("Missing dashboard Items destination.");
+		await act(async () => itemsLink.click());
+		await vi.waitFor(() =>
+			expect(
+				first.router.state.matches.some(
+					(match) => match.routeId === "/desktop/studio/$projectId/items/list",
+				),
+			).toBe(true),
+		);
+		expect(
+			document.querySelector('[data-workspace-id="items"]')?.getAttribute("data-ui-current"),
+		).toBe("true");
+		expect(
+			document
+				.querySelector('[data-workspace-id="dashboard"]')
+				?.getAttribute("data-ui-current"),
+		).toBe("false");
+		await act(async () => first.router.history.back());
+		await vi.waitFor(() =>
+			expect(document.querySelector('[data-ui="StudioDashboard"]')).not.toBeNull(),
+		);
+		await act(async () => {
+			await first.router.navigate({
 				to: "/desktop/studio/$projectId/images",
 				params: {
 					projectId: targetProject.projectId,
