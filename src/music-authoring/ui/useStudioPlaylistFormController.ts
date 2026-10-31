@@ -1,6 +1,7 @@
 import { resolvePath, useRouter } from "@tanstack/react-router";
 import { Cause, Effect } from "effect";
 import { useCallback, useState, type Dispatch, type SetStateAction } from "react";
+import { isMatching } from "ts-pattern";
 import { useStudioDraftWrite } from "~/authoring-session/ui/useStudioDraftWrite";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import { readStudioProjectSourceFx } from "~/authoring-session/fx/readStudioProjectSourceFx";
@@ -307,10 +308,17 @@ export const useStudioPlaylistFormController = ({
 					initial.isNew ? "./playlists/new" : "./playlists/$playlistUid/detail",
 					"preserve",
 				) &&
-			"projectId" in location.params &&
-			location.params.projectId === project.projectId &&
-			(initial.isNew ||
-				("playlistUid" in location.params && location.params.playlistUid === initial.uid)),
+			isMatching(
+				initial.isNew
+					? {
+							projectId: project.projectId,
+						}
+					: {
+							projectId: project.projectId,
+							playlistUid: initial.uid,
+						},
+				location.params,
+			),
 		saveFn: saveDraftFn,
 	});
 	if (failure !== undefined) throw failure;
