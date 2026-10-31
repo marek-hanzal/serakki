@@ -1,9 +1,8 @@
 import { Markdown } from "~/ui/ui/Markdown";
 import { useStudioEntry } from "~/studio-entry/ui/useStudioEntry";
-import { Pause, Play, Undo2 } from "lucide-react";
+import { Pause, Play } from "lucide-react";
 import { StudioAudioPreviewPlayer } from "~/audio-authoring/ui/StudioAudioPreviewPlayer";
 import { StudioSearchCombobox } from "~/studio-control/ui/StudioSearchCombobox";
-import { LinkButton } from "~/ui/ui/LinkButton";
 import { LinkButtonLink } from "~/ui/ui/LinkButtonLink";
 import { Fact } from "~/ui/ui/Fact";
 import { FactList } from "~/ui/ui/FactList";
@@ -34,7 +33,6 @@ export const StudioMusicSelection = ({
 		selectedActive,
 		preview,
 		chooseMusicFn,
-		clearMusicFn,
 		seekSelectedFn,
 		toggleSelectedFn,
 	} = useStudioMusicSelectionController({
@@ -79,55 +77,41 @@ export const StudioMusicSelection = ({
 					/>
 				</FactList>
 			) : (
-				<div className="flex items-end gap-2">
-					<div className="min-w-0 flex-1">
-						<StudioSearchCombobox
-							label="Music"
-							description={<Markdown>{musicHelp}</Markdown>}
-							placeholder="Global playlist"
-							emptyLabel="No matching music"
-							displaySelectedLabel
-							value={resourceUid ?? ""}
-							options={options}
-							searchFn={searchFn}
-							error={error}
-							onChangeFn={chooseMusicFn}
-							renderPreviewFn={() => null}
-							renderOptionContentFn={(option) => (
-								<span className="flex min-w-0 flex-1 items-center gap-3">
-									<span className="min-w-0 flex-1 truncate text-sm font-semibold">
-										{option.label}
-									</span>
-									<span
-										className="grid size-8 shrink-0 place-items-center text-foreground"
-										data-ui="StudioMusicOptionPlayback"
-										onClick={(event) => {
-											event.stopPropagation();
-											preview.togglePlaybackFn(option.id);
-										}}
-									>
-										{preview.activeResourceUid === option.id &&
-										preview.playing ? (
-											<Pause className="size-4" />
-										) : (
-											<Play className="size-4" />
-										)}
-									</span>
-								</span>
-							)}
-						/>
-					</div>
-					{resourceUid === undefined ? null : (
-						<LinkButton
-							data-action="clear music selection"
-							className="grid size-10 shrink-0 place-items-center"
-							title="Clear"
-							onClick={clearMusicFn}
-						>
-							<Undo2 className="size-4" />
-						</LinkButton>
+				<StudioSearchCombobox
+					label="Music"
+					clearLabel="Clear"
+					description={<Markdown>{musicHelp}</Markdown>}
+					placeholder="Global playlist"
+					emptyLabel="No matching music"
+					displaySelectedLabel
+					value={resourceUid ?? ""}
+					options={options}
+					searchFn={searchFn}
+					error={error}
+					onChangeFn={chooseMusicFn}
+					renderPreviewFn={() => null}
+					renderOptionContentFn={(option) => (
+						<span className="flex min-w-0 flex-1 items-center gap-3">
+							<span className="min-w-0 flex-1 truncate text-sm font-semibold">
+								{option.label}
+							</span>
+							<span
+								className="grid size-8 shrink-0 place-items-center text-foreground"
+								data-ui="StudioMusicOptionPlayback"
+								onClick={(event) => {
+									event.stopPropagation();
+									preview.togglePlaybackFn(option.id);
+								}}
+							>
+								{preview.activeResourceUid === option.id && preview.playing ? (
+									<Pause className="size-4" />
+								) : (
+									<Play className="size-4" />
+								)}
+							</span>
+						</span>
 					)}
-				</div>
+				/>
 			)}
 			<StudioAudioPreviewPlayer
 				fill

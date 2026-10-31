@@ -1,8 +1,9 @@
 import { Markdown } from "~/ui/ui/Markdown";
-import { ImagePlus, Undo2 } from "lucide-react";
+import { ImagePlus } from "lucide-react";
 import { StudioResourceThumbnail } from "~/authoring-form/ui/StudioResourceThumbnail";
 import { StudioFormCard } from "~/studio-control/ui/StudioFormCard";
 import { StudioFormSection } from "~/studio-control/ui/StudioFormSection";
+import { StudioClearButton } from "~/studio-control/ui/StudioClearButton";
 import { ProjectAvatarKeys } from "~/project-authoring/constant/ProjectAvatarKeys";
 import { useProjectFormSession } from "~/project-authoring/ui/useProjectFormSession";
 import { useProjectImagesSectionController } from "~/project-authoring/ui/useProjectImagesSectionController";
@@ -100,17 +101,14 @@ export const ProjectImagesSection = (props: ProjectImagesSectionProps) => {
 											</span>
 										</button>
 										{field.state.value === "" ? null : (
-											<button
-												data-action={`clear avatar ${slot}`}
-												className="inline-flex items-center justify-center gap-1 rounded-lg px-2 py-1 text-xs text-muted hover:bg-surface-raised hover:text-foreground"
-												data-ui="StudioProjectAvatarClear"
-												data-avatar-slot={slot}
-												onClick={() => clearAvatarFn(slot)}
-												type="button"
-											>
-												<Undo2 className="size-3" />
-												Clear
-											</button>
+											<div className="flex justify-end">
+												<StudioClearButton
+													data-action={`clear avatar ${slot}`}
+													data-ui="StudioProjectAvatarClear"
+													data-avatar-slot={slot}
+													onClick={() => clearAvatarFn(slot)}
+												/>
+											</div>
 										)}
 									</div>
 								)}

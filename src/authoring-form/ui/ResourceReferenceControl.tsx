@@ -4,6 +4,7 @@ import { StudioResourceThumbnail } from "~/authoring-form/ui/StudioResourceThumb
 import type { ResourceTypeSchema } from "~/game-config-resource/schema/ResourceTypeSchema";
 
 interface ResourceReferenceControlProps extends useResourceReferenceController.Props {
+	readonly clearLabel?: string;
 	readonly description?: string;
 	readonly emptyLabel: string;
 	readonly label: string;
@@ -18,6 +19,7 @@ interface ResourceReferenceControlProps extends useResourceReferenceController.P
 /** Reuses the canonical typed Resource autocomplete outside direct form field bindings. */
 export const ResourceReferenceControl = ({
 	label,
+	clearLabel,
 	description,
 	emptyLabel,
 	optional = true,
@@ -36,6 +38,7 @@ export const ResourceReferenceControl = ({
 	});
 	return (
 		<StudioSearchCombobox
+			clearLabel={clearLabel}
 			displaySelectedLabel={displaySelectedLabel}
 			label={label}
 			description={description}

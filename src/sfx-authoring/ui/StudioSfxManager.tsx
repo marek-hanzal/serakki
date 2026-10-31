@@ -1,11 +1,12 @@
 import type { ProjectResourceSchema } from "~/project-authoring/schema/ProjectResourceSchema";
 import { match } from "ts-pattern";
 import { createClientOnlyFn } from "@tanstack/react-start";
-import { ChevronRight, CircleCheck, LoaderCircle, Pause, Play, SearchX, Undo2 } from "lucide-react";
+import { ChevronRight, CircleCheck, LoaderCircle, Pause, Play, SearchX } from "lucide-react";
 
 import { StudioAudioResourceManager } from "~/audio-authoring/ui/StudioAudioResourceManager";
 import { StudioSectionShortcutNavigation } from "~/authoring-shell/ui/StudioSectionShortcutNavigation";
 import { StudioFormSectionDivider } from "~/studio-control/ui/StudioFormSectionDivider";
+import { StudioClearButton } from "~/studio-control/ui/StudioClearButton";
 
 import { SfxEventPresentation } from "~/sfx-authoring/constant/SfxEventPresentation";
 import { useStudioSfxManagerController } from "~/sfx-authoring/ui/useStudioSfxManagerController";
@@ -229,7 +230,7 @@ const StudioSfxSlots = ({
 																<Play className="size-4" />
 															)}
 														</LinkButton>
-														<LinkButton
+														<StudioClearButton
 															data-action={`clear sfx event ${option.event}`}
 															disabled={blocked}
 															data-ui="StudioSfxUnassign"
@@ -240,9 +241,7 @@ const StudioSfxSlots = ({
 																	undefined,
 																)
 															}
-														>
-															<Undo2 className="size-4" />
-														</LinkButton>
+														/>
 													</>
 												)}
 											</div>

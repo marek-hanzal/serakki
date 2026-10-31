@@ -18,7 +18,6 @@ export namespace useStudioMusicSelectionController {
 		readonly selectedActive: boolean;
 		readonly preview: useStudioAudioPreview.Output;
 		readonly chooseMusicFn: (resourceUid: string) => void;
-		readonly clearMusicFn: () => void;
 		readonly seekSelectedFn: (progress: number) => void;
 		readonly toggleSelectedFn: () => void;
 	}
@@ -82,7 +81,6 @@ export const useStudioMusicSelectionController = ({
 		selectedActive: preview.activeResourceUid === resourceUid,
 		preview,
 		chooseMusicFn,
-		clearMusicFn: () => onChangeFn?.(undefined),
 		seekSelectedFn: (progress) => {
 			if (selected !== undefined) preview.seekPlaybackFn(selected.uid, progress);
 		},

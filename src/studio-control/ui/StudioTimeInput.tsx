@@ -1,10 +1,9 @@
-import { Undo2 } from "lucide-react";
 import { useState, type FocusEvent } from "react";
 import { formatGameTimeFn } from "~/game-time/fn/formatGameTimeFn";
 import { readGameTimeInputFn } from "~/game-time/fn/readGameTimeInputFn";
 import type { GameTimeSchema } from "~/game-time/schema/GameTimeSchema";
 import { StudioInputClassName } from "~/studio-control/constant/StudioInputClassName";
-import { StudioIconButton } from "~/studio-control/ui/StudioIconButton";
+import { StudioClearButton } from "~/studio-control/ui/StudioClearButton";
 import { readDataUiFn } from "~/ui/fn/readDataUiFn";
 
 type StudioTimeInputProps = {
@@ -110,8 +109,7 @@ export const StudioTimeInput = ({
 	return (
 		<div className="flex min-w-0 items-center gap-3">
 			{input}
-			<StudioIconButton
-				type="button"
+			<StudioClearButton
 				data-action={`clear ${(title ?? "time").toLowerCase()}`}
 				title={clearLabel}
 				disabled={disabled || text === ""}
@@ -120,9 +118,7 @@ export const StudioTimeInput = ({
 					setDraftFn(undefined);
 					onChangeFn(Number.NaN);
 				}}
-			>
-				<Undo2 className="size-4" />
-			</StudioIconButton>
+			/>
 		</div>
 	);
 };

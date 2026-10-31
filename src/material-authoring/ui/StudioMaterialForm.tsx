@@ -142,26 +142,16 @@ const MapFields = ({
 	readonly optional?: boolean;
 	readonly onChangeFn: (artworkUid: string | undefined) => void;
 }) => (
-	<div className="grid gap-3">
-		<ResourceReferenceControl
-			resourceType="artwork"
-			label={label}
-			description={description}
-			emptyLabel="No Artwork found"
-			optional={optional}
-			value={artworkUid ?? ""}
-			onChangeFn={(uid) => onChangeFn(uid || undefined)}
-		/>
-		{optional && artworkUid !== undefined ? (
-			<LinkButton
-				data-action={`remove ${label.toLowerCase()}`}
-				className="justify-self-start"
-				onClick={() => onChangeFn(undefined)}
-			>
-				Remove map
-			</LinkButton>
-		) : null}
-	</div>
+	<ResourceReferenceControl
+		resourceType="artwork"
+		label={label}
+		clearLabel={optional ? "Clear" : undefined}
+		description={description}
+		emptyLabel="No Artwork found"
+		optional={optional}
+		value={artworkUid ?? ""}
+		onChangeFn={(uid) => onChangeFn(uid || undefined)}
+	/>
 );
 
 const ScalarMapFields = ({

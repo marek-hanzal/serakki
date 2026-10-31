@@ -1,8 +1,7 @@
-import { Undo2 } from "lucide-react";
 import { readDataUiFn } from "~/ui/fn/readDataUiFn";
 import { StudioValueField } from "~/studio-control/ui/StudioValueField";
 import { StudioInputClassName } from "~/studio-control/constant/StudioInputClassName";
-import { StudioIconButton } from "~/studio-control/ui/StudioIconButton";
+import { StudioClearButton } from "~/studio-control/ui/StudioClearButton";
 import type { StudioValueControlProps } from "~/studio-control/type/StudioValueControlProps";
 
 export const StudioTextControl = ({
@@ -51,15 +50,12 @@ export const StudioTextControl = ({
 				})}
 			/>
 			{clearLabel === undefined ? null : (
-				<StudioIconButton
-					type="button"
+				<StudioClearButton
 					data-action={`clear ${label.toLowerCase()}`}
 					title={clearLabel}
 					disabled={readOnly || value === ""}
 					onClick={() => onChangeFn("")}
-				>
-					<Undo2 className="size-4" />
-				</StudioIconButton>
+				/>
 			)}
 		</div>
 	</StudioValueField>

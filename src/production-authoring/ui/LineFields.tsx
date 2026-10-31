@@ -1,6 +1,6 @@
 import { Markdown } from "~/ui/ui/Markdown";
 import type { ProductionDraft } from "~/production-authoring/type/ProductionDraft";
-import { Star, Eye, Power, Undo2 } from "lucide-react";
+import { Star, Eye, Power } from "lucide-react";
 import { StudioRootCard } from "~/authoring-shell/ui/StudioRootCard";
 import { useFormSession } from "~/item-authoring/ui/useFormSession";
 import { StudioTextControl } from "~/studio-control/ui/StudioTextControl";
@@ -17,7 +17,6 @@ import { OutcomeControl } from "~/production-authoring/ui/OutcomeControl";
 import { RulesControl } from "~/production-authoring/ui/RulesControl";
 import { StudioBooleanToggleGroup } from "~/studio-control/ui/StudioBooleanToggleGroup";
 import { ResourceReferenceControl } from "~/authoring-form/ui/ResourceReferenceControl";
-import { StudioIconButton } from "~/studio-control/ui/StudioIconButton";
 
 const defaultLine: ProductionDraft.Line = {
 	uid: "",
@@ -215,33 +214,23 @@ export const LineFields = StudioForm.withFieldGroup({
 									}
 								</group.Subscribe>
 							</div>
-							<div className="grid grid-cols-[minmax(0,1fr)_auto] items-end gap-2">
-								<group.AppField name="artwork">
-									{(field) => (
-										<ResourceReferenceControl
-											label="Artwork"
-											emptyLabel="No artwork matches this search."
-											resourceType="artwork"
-											optional
-											value={field.state.value ?? ""}
-											error={readStudioFieldErrorFn(field.state.meta.errors)}
-											onBlurFn={field.handleBlur}
-											onChangeFn={(value) =>
-												field.handleChange(value || undefined)
-											}
-										/>
-									)}
-								</group.AppField>
-								<StudioIconButton
-									data-action="clear line artwork"
-									type="button"
-									data-ui="StudioLineArtworkClear"
-									title="Clear"
-									onClick={() => group.setFieldValue("artwork", undefined)}
-								>
-									<Undo2 className="size-4" />
-								</StudioIconButton>
-							</div>
+							<group.AppField name="artwork">
+								{(field) => (
+									<ResourceReferenceControl
+										label="Artwork"
+										clearLabel="Clear"
+										emptyLabel="No artwork matches this search."
+										resourceType="artwork"
+										optional
+										value={field.state.value ?? ""}
+										error={readStudioFieldErrorFn(field.state.meta.errors)}
+										onBlurFn={field.handleBlur}
+										onChangeFn={(value) =>
+											field.handleChange(value || undefined)
+										}
+									/>
+								)}
+							</group.AppField>
 						</div>
 						<group.AppField name="description">
 							{(field) => (

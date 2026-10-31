@@ -1,9 +1,8 @@
-import { Undo2 } from "lucide-react";
 import type { ReactNode } from "react";
 import { readDataUiFn } from "~/ui/fn/readDataUiFn";
 import { StudioValueField } from "~/studio-control/ui/StudioValueField";
 import { StudioInputClassName } from "~/studio-control/constant/StudioInputClassName";
-import { StudioIconButton } from "~/studio-control/ui/StudioIconButton";
+import { StudioClearButton } from "~/studio-control/ui/StudioClearButton";
 import type { StudioValueControlProps } from "~/studio-control/type/StudioValueControlProps";
 
 interface StudioNumericControlProps extends StudioValueControlProps.Named {
@@ -65,7 +64,7 @@ export const StudioNumericControl = ({
 					})}
 				/>
 				{clearLabel === undefined ? null : (
-					<StudioIconButton
+					<StudioClearButton
 						data-action={`clear ${label.toLowerCase()}`}
 						title={clearLabel}
 						disabled={disabled || Number.isNaN(value)}
@@ -73,9 +72,7 @@ export const StudioNumericControl = ({
 							event.preventDefault();
 							onChangeFn(Number.NaN);
 						}}
-					>
-						<Undo2 className="size-4" />
-					</StudioIconButton>
+					/>
 				)}
 				{trailing === undefined ? null : <span className="shrink-0">{trailing}</span>}
 			</div>

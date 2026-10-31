@@ -1,10 +1,10 @@
 import { Scrollable } from "~/ui/ui/Scrollable";
 import { ModalStyle } from "~/ui/constant/ModalStyle";
 import { FloatingPortal } from "@floating-ui/react";
-import { Search, Undo2 } from "lucide-react";
+import { Search } from "lucide-react";
 import { useMemo, type ReactNode } from "react";
 import type { StudioSearchOption } from "~/studio-control/type/StudioSearchOption";
-import { StudioIconButton } from "~/studio-control/ui/StudioIconButton";
+import { StudioClearButton } from "~/studio-control/ui/StudioClearButton";
 import { StudioValueField } from "~/studio-control/ui/StudioValueField";
 import { useStudioSearchComboboxController } from "~/studio-control/ui/useStudioSearchComboboxController";
 import { readDataUiFn } from "~/ui/fn/readDataUiFn";
@@ -229,15 +229,12 @@ export const StudioSearchCombobox = ({
 					/>
 				</span>
 				{clearLabel === undefined ? null : (
-					<StudioIconButton
-						type="button"
+					<StudioClearButton
 						data-action={`clear ${label.toLowerCase()}`}
 						title={clearLabel}
 						disabled={disabled || value === ""}
 						onClick={clearFn}
-					>
-						<Undo2 className="size-4" />
-					</StudioIconButton>
+					/>
 				)}
 			</span>
 			{open && !disabled ? (
