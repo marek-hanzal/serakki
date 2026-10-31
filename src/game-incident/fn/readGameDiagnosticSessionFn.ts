@@ -1,3 +1,4 @@
+import { match, P } from "ts-pattern";
 import { GAME_DIAGNOSTIC_HISTORY_LIMIT } from "~/game-incident/constant/GAME_DIAGNOSTIC_HISTORY_LIMIT";
 import { GameDiagnosticRuntimeCommittedDataSchema } from "~/game-incident/schema/GameDiagnosticRuntimeCommittedDataSchema";
 import { GameDiagnosticSessionFailedDataSchema } from "~/game-incident/schema/GameDiagnosticSessionFailedDataSchema";
@@ -72,17 +73,22 @@ export const readGameDiagnosticSessionFn = ({
 		identity: {
 			sessionId,
 			applicationVersion: started.data.applicationVersion,
-			...("packageId" in started.data
-				? {
-						packageId: started.data.packageId,
-						contentHash: started.data.contentHash,
-						gameVersion: started.data.gameVersion,
-						serakkiVersion: started.data.serakki,
-					}
-				: {
-						projectId: started.data.projectId,
-						projectRevision: started.data.projectRevision,
+			...match(started.data)
+				.with(
+					{
+						packageId: P.select(),
+					},
+					(packageId, data) => ({
+						packageId,
+						contentHash: data.contentHash,
+						gameVersion: data.gameVersion,
+						serakkiVersion: data.serakki,
 					}),
+				)
+				.otherwise((data) => ({
+					projectId: data.projectId,
+					projectRevision: data.projectRevision,
+				})),
 			restored: started.data.restored,
 			startedAt: started.data.startedAt,
 		},
