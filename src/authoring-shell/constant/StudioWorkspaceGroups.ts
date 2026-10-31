@@ -36,7 +36,7 @@ export const StudioWorkspaceGroups = [
 			},
 			{
 				id: "influences",
-				description: "Conditional production adjustments",
+				description: "Conditional changes",
 			},
 		],
 	},

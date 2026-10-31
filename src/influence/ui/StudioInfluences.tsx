@@ -34,7 +34,7 @@ const influenceHelp = {
 	content: (
 		<Markdown>
 			{
-				"**An Influence names a conditional change to duration.** Choose a Condition and the change it should apply. Keep a shared idea in one definition rather than describing it again for every use.\n\nFor example, **Pollution** could apply when smoke is nearby and multiply duration by **1.5**. A 20-second job would take 30 seconds.\n\n**All** shows the whole catalog. Every Influence currently appears under **Unused**, because no assignments have been made yet."
+				"**An Influence names a change that applies when its Condition passes.** Keep a shared idea in one definition and use it wherever that kind of change is supported.\n\nFor example, **Frost** could lengthen a journey. A shrine could instead reduce a jump's Unit cost once a matching cost change is available. The place using an Influence decides which kinds of change it accepts.\n\n**All** shows the whole catalog. These definitions are not yet connected to gameplay, so every Influence currently appears under **Unused**."
 			}
 		</Markdown>
 	),

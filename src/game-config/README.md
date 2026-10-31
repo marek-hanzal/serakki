@@ -86,7 +86,7 @@ Compiler assembly keeps Item and provider membership in local maps, then publish
 
 ## Reusable logic authoring
 
-[`RuleSchema`](../rule/schema/RuleSchema.ts) owns anonymous facts and pre-negation hints; [`RuleSetSchema`](../ruleset/schema/RuleSetSchema.ts) owns named AND groups; [`ConditionSchema`](../condition/schema/ConditionSchema.ts) owns named OR alternatives with occurrence-local NOT; [`InfluenceSchema`](../influence/schema/InfluenceSchema.ts) owns condition-gated duration configuration. Their domain `ui/` modules use the shared Studio catalogue draft lifecycle. [`CONFIG.md`](../../CONFIG.md#reusable-logic) owns the exact semantics and current authoring-only boundary.
+[`RuleSchema`](../rule/schema/RuleSchema.ts) owns anonymous facts and pre-negation hints; [`RuleSetSchema`](../ruleset/schema/RuleSetSchema.ts) owns named AND groups; [`ConditionSchema`](../condition/schema/ConditionSchema.ts) owns named OR alternatives with occurrence-local NOT; [`InfluenceSchema`](../influence/schema/InfluenceSchema.ts) owns typed condition-gated changes independently of their eventual consumers. Their domain `ui/` modules use the shared Studio catalogue draft lifecycle. [`CONFIG.md`](../../CONFIG.md#reusable-logic) owns the exact semantics and current authoring-only boundary.
 
 Environment Rule values reference the existing world facts: [`GameTimeSchema`](../game-time/schema/GameTimeSchema.ts) for a cyclic daily window and [`readTileLightingFx`](../lighting/fx/readTileLightingFx.ts) for relative incident illuminance at a supplied live Space/cell. They carry no Item query or authored Item edge; consumer evaluation remains deferred. The light level is unbounded above and independent of visual exposure, emissive surfaces and bloom.
 

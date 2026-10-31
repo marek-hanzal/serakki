@@ -2,10 +2,8 @@ import { z } from "zod";
 
 import { IdSchema } from "~/game-value/schema/IdSchema";
 import { TitleSchema } from "~/game-value/schema/TitleSchema";
-import { RuntimeAdjustmentRuleSchema } from "~/production-line/schema/RuntimeAdjustmentRuleSchema";
-import { RuntimeMultiplierRuleSchema } from "~/production-line/schema/RuntimeMultiplierRuleSchema";
 
-/** An authored duration modifier gated by one named Condition; consumers bind its use. */
+/** A named Condition-gated change; each consumer owns compatible types and application. */
 export const InfluenceSchema = z
 	.object({
 		uid: IdSchema,
@@ -17,22 +15,26 @@ export const InfluenceSchema = z
 				z
 					.object({
 						type: z.literal("duration-multiplier"),
-						multiplier: RuntimeMultiplierRuleSchema.shape.multiplier.describe(
-							"The positive factor multiplied into a bound duration.",
-						),
+						multiplier: z
+							.number()
+							.positive()
+							.describe("The positive factor multiplied into a bound duration."),
 					})
 					.strict(),
 				z
 					.object({
 						type: z.literal("duration-adjustment"),
-						adjustMs: RuntimeAdjustmentRuleSchema.shape.adjustMs.describe(
-							"The signed millisecond adjustment added to a bound duration.",
-						),
+						adjustMs: z
+							.number()
+							.int()
+							.describe(
+								"The signed millisecond adjustment added to a bound duration.",
+							),
 					})
 					.strict(),
 			],
 			{
-				error: "Add a duration change before saving this Influence.",
+				error: "Add a change before saving this Influence.",
 			},
 		),
 	})
@@ -40,7 +42,7 @@ export const InfluenceSchema = z
 	.meta({
 		id: "InfluenceSchema",
 		description:
-			"A reusable named Influence with one Condition and one typed duration modifier. Authoring this definition does not bind it to gameplay.",
+			"A reusable named Influence with one Condition and one typed change. Each use accepts compatible change types and supplies the required context. Authoring this definition does not bind it to gameplay.",
 	});
 
 export type InfluenceSchema = typeof InfluenceSchema;

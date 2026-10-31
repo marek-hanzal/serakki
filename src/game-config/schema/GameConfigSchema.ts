@@ -104,7 +104,7 @@ export const GameConfigSchema = z
 			)
 			.default([])
 			.describe(
-				"Reusable Condition-gated duration modifiers, independently authored from gameplay bindings.",
+				"Reusable Condition-gated changes, independently authored from compatible gameplay bindings.",
 			)
 			.meta({
 				"x-serakki-canonical-validation": [

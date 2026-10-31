@@ -1,5 +1,5 @@
 import { createClientOnlyFn } from "@tanstack/react-start";
-import { Clock3, Plus, ShieldCheck, Trash2, X } from "lucide-react";
+import { Clock3, Plus, ShieldCheck, Sparkles, Trash2, X } from "lucide-react";
 import { useMemo, useState } from "react";
 import { match } from "ts-pattern";
 import { useStudioProject } from "~/authoring-session/ui/useStudioProject";
@@ -49,7 +49,7 @@ export const InfluenceForm = createClientOnlyFn((props: useInfluenceFormControll
 		() => [
 			{
 				id: "duration-multiplier",
-				label: "Multiply",
+				label: "Multiply duration",
 				description: "Scale duration by a factor, such as 0.5 for half the time.",
 				icon: <X className="size-5" />,
 				onSelectFn: () =>
@@ -189,7 +189,7 @@ export const InfluenceForm = createClientOnlyFn((props: useInfluenceFormControll
 						</StudioFormCard>
 						<StudioFormCard>
 							<StudioFormSectionDivider
-								title="Duration"
+								title="Change"
 								action={
 									modifier === undefined ? (
 										<ActionMenu
@@ -198,8 +198,8 @@ export const InfluenceForm = createClientOnlyFn((props: useInfluenceFormControll
 												<StudioIconButton
 													{...menuProps}
 													type="button"
-													data-action="add influence duration change"
-													title="Add a duration change"
+													data-action="add influence change"
+													title="Add a change"
 												>
 													<Plus className="size-5" />
 												</StudioIconButton>
@@ -208,8 +208,8 @@ export const InfluenceForm = createClientOnlyFn((props: useInfluenceFormControll
 									) : (
 										<StudioIconButton
 											type="button"
-											data-action="remove influence duration change"
-											title="Remove duration change"
+											data-action="remove influence change"
+											title="Remove change"
 											onClick={() =>
 												draft.editFn({
 													modifier: undefined,
@@ -224,11 +224,11 @@ export const InfluenceForm = createClientOnlyFn((props: useInfluenceFormControll
 							{match(modifier)
 								.with(undefined, () => (
 									<Status
-										dataUi="InfluenceDurationEmpty"
-										icon={Clock3}
+										dataUi="InfluenceChangeEmpty"
+										icon={Sparkles}
 										size="large"
 										variant="flat"
-										title="Add a duration change"
+										title="Add a change"
 									/>
 								))
 								.with(

@@ -58,6 +58,7 @@ The Atlas deliberately does not duplicate exhaustive `used by` lists. A mirrored
 | `item-revision` | Opaque live Item revision and stale-write rejection | [`src/item-revision/fx/assertRevisionFx.ts`](src/item-revision/fx/assertRevisionFx.ts) |
 | `artwork-material` / `material-authoring` | Portable Material image references, scalar response, visual emission and bloom; Studio catalogue and six map tabs | [`MaterialSchema`](src/artwork-material/schema/MaterialSchema.ts), [`StudioMaterialForm`](src/material-authoring/ui/StudioMaterialForm.tsx) |
 | `item-definition` | Immutable authored Item vocabulary and selectors | [`src/item-definition/schema/ItemSchema.ts`](src/item-definition/schema/ItemSchema.ts) |
+| `rule` / `ruleset` / `condition` / `influence` | Reusable boolean facts, named AND groups, OR alternatives and typed condition-gated changes; Studio authoring only | [`RuleSchema`](src/rule/schema/RuleSchema.ts), [`RuleSetSchema`](src/ruleset/schema/RuleSetSchema.ts), [`ConditionSchema`](src/condition/schema/ConditionSchema.ts), [`InfluenceSchema`](src/influence/schema/InfluenceSchema.ts), [CONFIG.md](CONFIG.md#reusable-logic) |
 | `item-location` | Runtime locations, ownership-derived physical origins, grid claims, distances and location rejection | [`src/item-location/fx/readItemPhysicalContextFx.ts`](src/item-location/fx/readItemPhysicalContextFx.ts) |
 | `item-resolution` | Canonical configured Item lookup | [`src/item-resolution/fx/resolveItemFx.ts`](src/item-resolution/fx/resolveItemFx.ts) |
 | `item-query` | Authored query contracts and pinned-Runtime execution | [`src/item-query/fx/queryFx.ts`](src/item-query/fx/queryFx.ts) |
@@ -73,7 +74,6 @@ The Atlas deliberately does not duplicate exhaustive `used by` lists. A mirrored
 | Domain | Role | First read |
 | --- | --- | --- |
 | `production-condition` | Authored runtime condition evaluation | [`src/production-condition/fx/whenFx.ts`](src/production-condition/fx/whenFx.ts) |
-| `rule` / `ruleset` / `condition` / `influence` | Reusable boolean facts, named AND groups, OR alternatives and condition-gated duration definitions; Studio authoring only | [`RuleSchema`](src/rule/schema/RuleSchema.ts), [`RuleSetSchema`](src/ruleset/schema/RuleSetSchema.ts), [`ConditionSchema`](src/condition/schema/ConditionSchema.ts), [`InfluenceSchema`](src/influence/schema/InfluenceSchema.ts), [CONFIG.md](CONFIG.md#reusable-logic) |
 | `outcome` | Typed Item/Move/Space/Space-reset/Playlist outcome contracts, roll resolution and ordered application | [`src/outcome/fx/resolveOutcomeTableFx.ts`](src/outcome/fx/resolveOutcomeTableFx.ts) |
 | `production-action` | Immediate action admission, inputs and unit settlement | [`src/production-action/fx/resolveActionRuleFx.ts`](src/production-action/fx/resolveActionRuleFx.ts) |
 | `production-input` | Material planning, buffers, autofill and withdrawal | [`src/production-input/fx/resolveInputRunFx.ts`](src/production-input/fx/resolveInputRunFx.ts) |

@@ -83,7 +83,7 @@
 				},
 				"influences": {
 					"default": [],
-					"description": "Reusable Condition-gated duration modifiers, independently authored from gameplay bindings.",
+					"description": "Reusable Condition-gated changes, independently authored from compatible gameplay bindings.",
 					"x-serakki-canonical-validation": [
 						"unique-influence-uids"
 					],
@@ -1552,8 +1552,7 @@
 								"multiplier": {
 									"type": "number",
 									"exclusiveMinimum": 0,
-									"description": "The positive factor multiplied into a bound duration.",
-									"$ref": "urn:serakki:schema:project#/$defs/PositiveNumberSchema"
+									"description": "The positive factor multiplied into a bound duration."
 								}
 							},
 							"required": [
@@ -1592,12 +1591,7 @@
 				"modifier"
 			],
 			"additionalProperties": false,
-			"description": "A reusable named Influence with one Condition and one typed duration modifier. Authoring this definition does not bind it to gameplay."
-		},
-		"PositiveNumberSchema": {
-			"type": "number",
-			"exclusiveMinimum": 0,
-			"description": "A number greater than zero."
+			"description": "A reusable named Influence with one Condition and one typed change. Each use accepts compatible change types and supplies the required context. Authoring this definition does not bind it to gameplay."
 		},
 		"music.MusicSchema": {
 			"type": "object",
@@ -3975,6 +3969,11 @@
 			],
 			"additionalProperties": false,
 			"description": "A rule that multiplies a product line's runtime when its conditions pass."
+		},
+		"PositiveNumberSchema": {
+			"type": "number",
+			"exclusiveMinimum": 0,
+			"description": "A number greater than zero."
 		},
 		"StudioProjectNoteFileSchema": {
 			"type": "object",

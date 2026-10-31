@@ -8,19 +8,23 @@ export const InfluenceHelp = {
 			<Markdown>{`
 ## Name a change you want to reuse
 
-An Influence pairs a **Condition** with a change to duration. Give it a name that explains the idea, such as **Lamplight**, **Blessing** or **Pollution**. The change applies only while its Condition passes wherever the Influence is used.
+An Influence pairs a **Condition** with a reusable **change**. Give it a name that explains the idea, such as **Frost**, **Blessing** or **Pollution**. Wherever it is used, the change applies only when its Condition passes.
 
-For example, **Lamplight** could use **Enough light** and shorten a task near a reading lamp. Several recipes can then share the same named adjustment instead of repeating its settings.
+For example, frost might make a journey take longer, while a shrine might make a jump cost fewer Units. Each place must support the kind of change you choose: a time change affects duration, while a Unit change affects a cost or quantity.
 
 Choose an existing Condition. Changing a shared Condition also changes what this Influence requires.
 
-## Choose how duration changes
+## Choose a change
 
-New Influences start without a duration change. Click **+** on the right of **Duration**, then choose an operation. Opening the menu does not add anything until you choose.
+New Influences start without a change. Click **+** on the right of **Change**, then choose what it should do. Opening the menu does not add anything until you choose.
 
-The choice stays fixed while you edit its value. To use a different operation, remove the current change with the bin, then choose again with **+**. Removing it does not affect the saved Influence until you save; a complete Influence needs one duration change.
+The choice stays fixed while you edit its settings. To choose a different kind of change, remove the current one with the bin, then choose again with **+**. Removing it does not affect the saved Influence until you save; a complete Influence needs one change.
 
-### Multiplier
+## Time changes
+
+The editor currently offers changes to duration. Unit costs and quantities are examples of other uses for Influences; those change types are not available yet.
+
+### Duration multiplier
 
 A multiplier scales the whole duration. It must be greater than zero.
 
@@ -30,7 +34,7 @@ A multiplier scales the whole duration. It must be greater than zero.
 | 1 | Still takes 10 seconds. |
 | 2 | Takes 20 seconds — twice the time. |
 
-For example, **Pollution** with a multiplier of **2** makes affected work slower; **Blessing** with **0.8** reduces its duration by one fifth.
+For example, **Frost** with a multiplier of **2** could double travel time; **Blessing** with **0.8** could reduce it by one fifth.
 
 ### Time adjustment
 
@@ -38,13 +42,13 @@ Add or subtract a fixed amount of time. The form uses seconds: **−2.5** shorte
 
 A factor of **0.5 ×** halves a 10-second task, while **−0.5 seconds** removes only half a second.
 
-When several Influences apply, their multipliers are multiplied together first, then fixed time adjustments are added. For example, a 10-second task with **0.5 ×** and **+3 seconds** takes **8 seconds**. The final duration cannot fall below zero.
+When several time changes apply to the same duration, their multipliers are multiplied together first, then fixed time adjustments are added. For example, a 10-second task with **0.5 ×** and **+3 seconds** takes **8 seconds**. The final duration cannot fall below zero.
 
 ## Save and reuse
 
-**Save** stores the name, Condition and duration change together. Editing a shared Influence changes its settings everywhere it is used.
+**Save** stores the name, Condition and change together. Editing a shared Influence changes its settings everywhere it is used.
 
-These definitions are ready for reuse; existing recipes still keep their own duration settings for now. Saving an Influence alone does not change a running game. Until recipes can select Influences, every saved Influence appears under **Unused**.
+These definitions are not yet connected to gameplay, so saving an Influence alone does not change a running game. Every saved Influence currently appears under **Unused**.
 `}</Markdown>
 		),
 	},
@@ -52,11 +56,11 @@ These definitions are ready for reuse; existing recipes still keep their own dur
 		title: "Deleting an Influence",
 		content: (
 			<Markdown>{`
-Delete removes this Influence's name and duration settings. Its Condition and RuleSets stay in the project, so other definitions can keep using them.
+Delete removes this Influence's name and change. Its Condition and RuleSets stay in the project, so other definitions can keep using them.
 
 For example, deleting **Pollution** leaves the **Smoke nearby** Condition available for another Influence.
 
-There is no Undo after deletion. If you only want a different name, Condition or duration change, edit the Influence and save it instead.
+There is no Undo after deletion. If you only want a different name, Condition or change, edit the Influence and save it instead.
 `}</Markdown>
 		),
 	},
