@@ -97,9 +97,14 @@ const MergeFields = ({
 							/>
 						)}
 						itemSearchTermsFn={(index) => [
-							"target" in merges[index]
-								? merges[index].target.itemUid
-								: readSpaceDestinationLabelFn(merges[index].space),
+							match(merges[index])
+								.with(
+									{
+										target: P.any,
+									},
+									({ target }) => target.itemUid,
+								)
+								.otherwise(({ space }) => readSpaceDestinationLabelFn(space)),
 							merges[index].action,
 							merges[index].effect,
 						]}

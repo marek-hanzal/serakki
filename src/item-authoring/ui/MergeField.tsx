@@ -27,7 +27,7 @@ import { StudioItemReferenceControl } from "~/authoring-form/ui/StudioItemRefere
 import { useFormValidationIssues } from "~/item-authoring/ui/useFormValidationIssues";
 import { readStudioFormValidationErrorFn } from "~/studio-control/fn/readStudioFormValidationErrorFn";
 
-import { match } from "ts-pattern";
+import { isMatching, match, P } from "ts-pattern";
 
 /** Edits the target, effects, replacement, and optional outcome of one merge definition. */
 export const MergeField = ({
@@ -80,15 +80,19 @@ export const MergeField = ({
 	const spaceActionLabel = spaceActionLabels[selectedSpaceKind ?? "exact"];
 	const selectSpaceFn = (space: SpaceDestinationSchema.Type) => {
 		if (merge.action === "space" && merge.space === space) return;
-		const effect =
-			merge.effect === "replace" || merge.effect === "stack"
-				? {
-						effect: merge.effect,
-						result: merge.result,
-					}
-				: {
-						effect: merge.effect,
-					};
+		const effect = isMatching(
+			{
+				effect: P.union("replace", "stack"),
+			},
+			merge,
+		)
+			? {
+					effect: merge.effect,
+					result: merge.result,
+				}
+			: {
+					effect: merge.effect,
+				};
 		onChangeFn({
 			...effect,
 			action: "space",
@@ -207,9 +211,15 @@ export const MergeField = ({
 										icon: <DoorOpen className="size-5" />,
 										onSelectFn: () =>
 											selectSpaceFn(
-												merge.action === "space" &&
-													typeof merge.space === "object" &&
-													merge.space.type === "space"
+												isMatching(
+													{
+														action: "space",
+														space: {
+															type: "space",
+														},
+													},
+													merge,
+												)
 													? merge.space
 													: {
 															type: "space",
@@ -236,9 +246,15 @@ export const MergeField = ({
 										icon: <Sparkles className="size-5" />,
 										onSelectFn: () =>
 											selectSpaceFn(
-												merge.action === "space" &&
-													typeof merge.space === "object" &&
-													merge.space.type === "inventory"
+												isMatching(
+													{
+														action: "space",
+														space: {
+															type: "inventory",
+														},
+													},
+													merge,
+												)
 													? merge.space
 													: {
 															type: "inventory",
@@ -255,15 +271,19 @@ export const MergeField = ({
 						onChangeFn={(action) => {
 							if (action === merge.action) return;
 							if (action === "space") return;
-							const effect =
-								merge.effect === "replace" || merge.effect === "stack"
-									? {
-											effect: merge.effect,
-											result: merge.result,
-										}
-									: {
-											effect: merge.effect,
-										};
+							const effect = isMatching(
+								{
+									effect: P.union("replace", "stack"),
+								},
+								merge,
+							)
+								? {
+										effect: merge.effect,
+										result: merge.result,
+									}
+								: {
+										effect: merge.effect,
+									};
 							onChangeFn({
 								...effect,
 								action,
@@ -361,18 +381,26 @@ export const MergeField = ({
 						]}
 						onChangeFn={(effect) =>
 							onChangeFn(
-								effect === "replace" || effect === "stack"
+								isMatching(P.union("replace", "stack"), effect)
 									? {
 											...merge,
 											effect,
-											result:
-												merge.effect === "replace" ||
-												merge.effect === "stack"
-													? merge.result
-													: "",
+											result: isMatching(
+												{
+													effect: P.union("replace", "stack"),
+												},
+												merge,
+											)
+												? merge.result
+												: "",
 										}
 									: {
-											...(merge.action === "space"
+											...(isMatching(
+												{
+													action: "space",
+												},
+												merge,
+											)
 												? {
 														action: merge.action,
 														space: merge.space,
@@ -387,7 +415,12 @@ export const MergeField = ({
 							)
 						}
 					/>
-					{merge.effect !== "replace" && merge.effect !== "stack" ? null : (
+					{isMatching(
+						{
+							effect: P.union("replace", "stack"),
+						},
+						merge,
+					) ? (
 						<StudioItemReferenceControl
 							description={
 								<Markdown>
@@ -406,7 +439,7 @@ export const MergeField = ({
 								})
 							}
 						/>
-					)}
+					) : null}
 				</article>
 				<SectionEnd />
 			</StudioFormCard>

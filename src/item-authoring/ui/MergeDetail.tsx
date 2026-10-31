@@ -1,7 +1,7 @@
 import { Markdown } from "~/ui/ui/Markdown";
 import { useStudioEntry } from "~/studio-entry/ui/useStudioEntry";
 import { readSpaceDestinationLabelFn } from "~/space/fn/readSpaceDestinationLabelFn";
-import { match } from "ts-pattern";
+import { isMatching, match, P } from "ts-pattern";
 
 import { ArrowUpRight } from "lucide-react";
 import type { MergeSchema } from "~/item-merge/schema/MergeSchema";
@@ -99,7 +99,12 @@ export const MergeDetail = ({
 						.with("consume", () => "Consume")
 						.exhaustive()}
 				/>
-				{"result" in merge ? (
+				{isMatching(
+					{
+						result: P.any,
+					},
+					merge,
+				) ? (
 					<DetailFact
 						label={merge.effect === "stack" ? "Active form" : "Replacement item"}
 						value={<DetailReference itemUid={merge.result} />}

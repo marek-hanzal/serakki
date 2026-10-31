@@ -7,6 +7,7 @@ import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import { readCapabilityRelatedTermsFn } from "~/item-authoring/fn/readCapabilityRelatedTermsFn";
 import { MergeDetail } from "~/item-authoring/ui/MergeDetail";
 import { DisabledCapabilityDetail } from "~/item-authoring/ui/DisabledCapabilityDetail";
+import { match, P } from "ts-pattern";
 
 /** Shows one authored merge selected from the complete collection. */
 export const MergesCollectionDetail = ({ item }: { readonly item: ItemSchema.Type }) => {
@@ -47,9 +48,14 @@ export const MergesCollectionDetail = ({ item }: { readonly item: ItemSchema.Typ
 						/>
 					)}
 					itemSearchTermsFn={(index) => [
-						"target" in merges[index]
-							? merges[index].target.itemUid
-							: readSpaceDestinationLabelFn(merges[index].space),
+						match(merges[index])
+							.with(
+								{
+									target: P.any,
+								},
+								({ target }) => target.itemUid,
+							)
+							.otherwise(({ space }) => readSpaceDestinationLabelFn(space)),
 						merges[index].action,
 						merges[index].effect,
 					]}

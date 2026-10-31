@@ -38,6 +38,15 @@ export const readCapabilityRelatedTermsFn = (
 		.with(
 			{
 				action: "space",
+				effect: P.union("replace", "stack"),
+			},
+			({ result }) => [
+				result,
+			],
+		)
+		.with(
+			{
+				action: "space",
 			},
 			() => [],
 		)

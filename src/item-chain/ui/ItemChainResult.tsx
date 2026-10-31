@@ -1,5 +1,5 @@
 import { ArrowRight } from "lucide-react";
-import { match } from "ts-pattern";
+import { match, P } from "ts-pattern";
 import type { GraphEdge } from "~/graph/type/GraphEdge";
 import type { GraphOperation } from "~/graph/type/GraphOperation";
 import type { GraphResult } from "~/graph/type/GraphResult";
@@ -328,10 +328,14 @@ const OperationResults = ({
 	readonly operation?: GraphOperation;
 	readonly result: GraphResult;
 }) => {
-	const table =
-		operation?.kind === "line" || operation?.kind === "merge"
-			? operation.data.outcome
-			: undefined;
+	const table = match(operation)
+		.with(
+			{
+				kind: P.union("line", "merge"),
+			},
+			({ data }) => data.outcome,
+		)
+		.otherwise(() => undefined);
 	return (
 		<div className="grid min-w-0 gap-2">
 			{Array.from(
