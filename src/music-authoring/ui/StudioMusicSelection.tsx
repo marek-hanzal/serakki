@@ -1,6 +1,6 @@
 import { Markdown } from "~/ui/ui/Markdown";
 import { useStudioEntry } from "~/studio-entry/ui/useStudioEntry";
-import { Pause, Play, Trash2 } from "lucide-react";
+import { Pause, Play, Undo2 } from "lucide-react";
 import { StudioAudioPreviewPlayer } from "~/audio-authoring/ui/StudioAudioPreviewPlayer";
 import { StudioSearchCombobox } from "~/studio-control/ui/StudioSearchCombobox";
 import { LinkButton } from "~/ui/ui/LinkButton";
@@ -124,7 +124,7 @@ export const StudioMusicSelection = ({
 							title="Clear"
 							onClick={clearMusicFn}
 						>
-							<Trash2 className="size-4" />
+							<Undo2 className="size-4" />
 						</LinkButton>
 					)}
 				</div>

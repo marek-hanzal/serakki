@@ -5,6 +5,7 @@ import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import type { ReactNode } from "react";
 
 interface StudioItemReferenceControlProps {
+	readonly clearLabel?: string;
 	readonly description?: ReactNode;
 	readonly emptyLabel?: string;
 	readonly error?: string;
@@ -18,6 +19,7 @@ interface StudioItemReferenceControlProps {
 
 /** Reuses the canonical item autocomplete outside direct TanStack field bindings. */
 export const StudioItemReferenceControl = ({
+	clearLabel,
 	description,
 	emptyLabel,
 	error,
@@ -32,6 +34,7 @@ export const StudioItemReferenceControl = ({
 	return (
 		<StudioSearchCombobox
 			displaySelectedLabel
+			clearLabel={clearLabel}
 			description={description}
 			label={label}
 			labelVisible={labelVisible}

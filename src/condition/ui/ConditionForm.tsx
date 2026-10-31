@@ -175,6 +175,7 @@ export const ConditionForm = createClientOnlyFn((props: useConditionFormControll
 							<StudioTextControl
 								name="condition-title"
 								label="Name"
+								clearLabel="Clear"
 								description="Name the requirement, such as Enough light or Ready to cook."
 								value={draft.value.title}
 								onChangeFn={(title) =>
@@ -264,6 +265,7 @@ export const ConditionForm = createClientOnlyFn((props: useConditionFormControll
 										/>
 										<StudioSearchCombobox
 											label="RuleSet"
+											clearLabel="Clear"
 											value={reference.ruleSetUid}
 											options={options}
 											displaySelectedLabel

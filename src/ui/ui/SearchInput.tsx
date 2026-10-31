@@ -5,6 +5,7 @@ import { twMerge } from "tailwind-merge";
 
 interface SearchInputProps
 	extends Omit<InputHTMLAttributes<HTMLInputElement>, "onChange" | "type" | "value"> {
+	readonly clearable?: boolean;
 	readonly containerClassName?: string;
 	readonly onValueChangeFn: (value: string) => void;
 	readonly value: string;
@@ -12,7 +13,10 @@ interface SearchInputProps
 
 /** Renders the canonical search field with one consistent clear action. */
 export const SearchInput = forwardRef<HTMLInputElement, SearchInputProps>(
-	({ className, containerClassName, onValueChangeFn, value, ...props }, ref) => {
+	(
+		{ className, clearable = true, containerClassName, onValueChangeFn, value, ...props },
+		ref,
+	) => {
 		const { translate } = useGameTranslation();
 		return (
 			<span className={twMerge("relative block min-w-0", containerClassName)}>
@@ -24,7 +28,7 @@ export const SearchInput = forwardRef<HTMLInputElement, SearchInputProps>(
 					className={twMerge(className, "ak-search-input pr-12")}
 					onChange={(event) => onValueChangeFn(event.currentTarget.value)}
 				/>
-				{value.length === 0 ? null : (
+				{!clearable || value.length === 0 ? null : (
 					<button
 						data-action="clear search"
 						type="button"

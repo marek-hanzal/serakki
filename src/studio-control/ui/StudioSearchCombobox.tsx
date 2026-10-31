@@ -1,9 +1,10 @@
 import { Scrollable } from "~/ui/ui/Scrollable";
 import { ModalStyle } from "~/ui/constant/ModalStyle";
 import { FloatingPortal } from "@floating-ui/react";
-import { Search } from "lucide-react";
+import { Search, Undo2 } from "lucide-react";
 import { useMemo, type ReactNode } from "react";
 import type { StudioSearchOption } from "~/studio-control/type/StudioSearchOption";
+import { StudioIconButton } from "~/studio-control/ui/StudioIconButton";
 import { StudioValueField } from "~/studio-control/ui/StudioValueField";
 import { useStudioSearchComboboxController } from "~/studio-control/ui/useStudioSearchComboboxController";
 import { readDataUiFn } from "~/ui/fn/readDataUiFn";
@@ -11,6 +12,7 @@ import { SearchInput } from "~/ui/ui/SearchInput";
 import { StudioDisabledInputClassName } from "~/studio-control/constant/StudioDisabledInputClassName";
 
 interface StudioSearchComboboxProps extends useStudioSearchComboboxController.Props {
+	readonly clearLabel?: string;
 	readonly density?: "default" | "compact";
 	readonly label: string;
 	readonly labelVisible?: boolean;
@@ -27,6 +29,7 @@ interface StudioSearchComboboxProps extends useStudioSearchComboboxController.Pr
 
 /** One Fuse-backed picker shared by Item and Resource form fields. */
 export const StudioSearchCombobox = ({
+	clearLabel,
 	density = "default",
 	description,
 	disabled = false,
@@ -70,6 +73,7 @@ export const StudioSearchCombobox = ({
 		keyDownFn,
 		hoverOptionFn,
 		chooseFn,
+		clearFn,
 	} = useStudioSearchComboboxController({
 		disabled,
 		displaySelectedLabel,
@@ -205,6 +209,7 @@ export const StudioSearchCombobox = ({
 					<Search className="pointer-events-none absolute top-1/2 left-3 z-10 size-4 -translate-y-1/2 text-subtle" />
 					<SearchInput
 						value={query}
+						clearable={clearLabel === undefined || open}
 						autoComplete="off"
 						disabled={disabled}
 						className={`min-h-[var(--ak-control-min-height)] w-full rounded-lg border border-control-border bg-[var(--ak-studio-background)] py-2 pl-9 text-sm text-foreground outline-none transition-colors placeholder:text-subtle data-[ui-invalid=true]:border-control-invalid data-[ui-density=compact]:h-9 data-[ui-density=compact]:min-h-9 data-[ui-density=compact]:py-1 ${StudioDisabledInputClassName}`}
@@ -223,6 +228,17 @@ export const StudioSearchCombobox = ({
 						})}
 					/>
 				</span>
+				{clearLabel === undefined ? null : (
+					<StudioIconButton
+						type="button"
+						data-action={`clear ${label.toLowerCase()}`}
+						title={clearLabel}
+						disabled={disabled || value === ""}
+						onClick={clearFn}
+					>
+						<Undo2 className="size-4" />
+					</StudioIconButton>
+				)}
 			</span>
 			{open && !disabled ? (
 				<FloatingPortal>

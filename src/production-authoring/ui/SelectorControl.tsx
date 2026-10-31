@@ -4,6 +4,7 @@ import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import type { ReactNode } from "react";
 
 interface SelectorControlProps {
+	readonly clearLabel?: string;
 	readonly description?: ReactNode;
 	readonly emptyLabel?: string;
 	readonly error?: string;
@@ -16,6 +17,7 @@ interface SelectorControlProps {
 
 /** Edits one explicit canonical item selector. */
 export const SelectorControl = ({
+	clearLabel,
 	description,
 	emptyLabel,
 	error,
@@ -27,6 +29,7 @@ export const SelectorControl = ({
 }: SelectorControlProps) => {
 	return (
 		<StudioItemReferenceControl
+			clearLabel={clearLabel}
 			description={description}
 			emptyLabel={emptyLabel}
 			error={error}

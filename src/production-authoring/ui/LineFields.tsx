@@ -1,6 +1,6 @@
 import { Markdown } from "~/ui/ui/Markdown";
 import type { ProductionDraft } from "~/production-authoring/type/ProductionDraft";
-import { Star, Eye, Power, Trash2 } from "lucide-react";
+import { Star, Eye, Power, Undo2 } from "lucide-react";
 import { StudioRootCard } from "~/authoring-shell/ui/StudioRootCard";
 import { useFormSession } from "~/item-authoring/ui/useFormSession";
 import { StudioTextControl } from "~/studio-control/ui/StudioTextControl";
@@ -239,7 +239,7 @@ export const LineFields = StudioForm.withFieldGroup({
 									title="Clear"
 									onClick={() => group.setFieldValue("artwork", undefined)}
 								>
-									<Trash2 className="size-4" />
+									<Undo2 className="size-4" />
 								</StudioIconButton>
 							</div>
 						</div>

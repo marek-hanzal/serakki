@@ -57,6 +57,7 @@ export namespace useStudioSearchComboboxController {
 		readonly keyDownFn: (event: KeyboardEvent<HTMLInputElement>) => void;
 		readonly hoverOptionFn: (index: number) => void;
 		readonly chooseFn: (option: StudioSearchOption) => void;
+		readonly clearFn: () => void;
 	}
 }
 
@@ -298,6 +299,11 @@ export const useStudioSearchComboboxController = ({
 		chooseFn,
 	]);
 	const beginSearchFn = () => handleOpenChangeFn(true);
+	const clearFn = () => {
+		if (disabled || value === "") return;
+		handleOpenChangeFn(false);
+		onChangeFn("");
+	};
 	const updateQueryFn = (nextQuery: string) => {
 		if (disabled) return;
 		keyboardScrollPendingRef.current = false;
@@ -375,5 +381,6 @@ export const useStudioSearchComboboxController = ({
 		keyDownFn,
 		hoverOptionFn,
 		chooseFn,
+		clearFn,
 	};
 };

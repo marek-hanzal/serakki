@@ -157,6 +157,7 @@ export const RuleSetForm = createClientOnlyFn((props: useRuleSetFormController.P
 							<StudioTextControl
 								name="ruleset-title"
 								label="Name"
+								clearLabel="Clear"
 								description="Choose a name you will recognize when building Conditions."
 								value={draft.value.title}
 								onChangeFn={(title) =>

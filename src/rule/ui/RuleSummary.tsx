@@ -22,11 +22,10 @@ type Props =
 			readonly ruleSet?: never;
 	  };
 
-const numberTextFn = (value: number): string =>
-	Number.isFinite(value) ? String(value) : "set a number";
+const numberTextFn = (value: number): string => (Number.isFinite(value) ? String(value) : "—");
 
 const timeTextFn = (value: number): string => {
-	if (!GameTimeSchema.safeParse(value).success) return "set a valid time";
+	if (!GameTimeSchema.safeParse(value).success) return "—";
 	const fraction = Math.round((value - Math.floor(value)) * 10_000) / 10_000;
 	return fraction === 0
 		? formatGameTimeFn(value)
@@ -39,7 +38,7 @@ const rangeTextFn = (min?: number, max?: number): string => {
 		(min !== undefined && !Number.isFinite(min)) ||
 		(max !== undefined && !Number.isFinite(max))
 	)
-		return "set the limits";
+		return "—";
 	return formatConditionRangeFn({
 		min,
 		max,
@@ -60,10 +59,7 @@ const ruleBodyFn = (rule: RuleSchema.Type, config: GameConfig): ReactNode => {
 		<strong className="font-semibold tabular-nums text-foreground">{value}</strong>
 	);
 	const itemFn = (uid: string) =>
-		valueFn(
-			config.itemById.get(uid)?.title ??
-				(uid === "" ? "choose an Item" : `missing Item: ${uid}`),
-		);
+		valueFn(config.itemById.get(uid)?.title ?? (uid === "" ? "—" : `missing Item: ${uid}`));
 	return match(rule)
 		.with(
 			{
@@ -160,9 +156,7 @@ const conditionBodyFn = (condition: ConditionSchema.Type, config: GameConfig): R
 		const content =
 			ruleSet === undefined ? (
 				<em>
-					{reference.ruleSetUid === ""
-						? "choose a RuleSet"
-						: `missing RuleSet: ${reference.ruleSetUid}`}
+					{reference.ruleSetUid === "" ? "—" : `missing RuleSet: ${reference.ruleSetUid}`}
 				</em>
 			) : (
 				<>

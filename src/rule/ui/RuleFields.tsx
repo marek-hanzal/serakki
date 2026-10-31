@@ -232,6 +232,7 @@ const RulePredicateFields = ({
 						required
 					>
 						<StudioTimeInput
+							clearLabel="Clear"
 							time={rule.min}
 							name="rule-time-from"
 							title="From"
@@ -249,6 +250,7 @@ const RulePredicateFields = ({
 						required
 					>
 						<StudioTimeInput
+							clearLabel="Clear"
 							time={rule.max}
 							name="rule-time-to"
 							title="To"
@@ -272,6 +274,7 @@ const RulePredicateFields = ({
 					<div className="grid grid-cols-2 items-start gap-4">
 						<SelectorControl
 							label="Item"
+							clearLabel="Clear"
 							value={rule.query.selector}
 							onChangeFn={(selector) =>
 								onChangeFn({
@@ -297,6 +300,7 @@ const RulePredicateFields = ({
 					{rule.type === "count" ? (
 						<StudioNumberControl
 							label="Exact count"
+							clearLabel="Clear"
 							min={0}
 							value={rule.count}
 							onChangeFn={(count) =>
@@ -371,6 +375,7 @@ export const RuleFields = ({
 					label="Hint for true"
 					description="Shown when this check is true, before NOT is applied."
 					name="rule-hint-true"
+					clearLabel="Clear"
 					required={false}
 					value={value.hintTrue ?? ""}
 					onChangeFn={(text) => setHintFn("hintTrue", text)}
@@ -379,6 +384,7 @@ export const RuleFields = ({
 					label="Hint for false"
 					description="Shown when this check is false, before NOT is applied."
 					name="rule-hint-false"
+					clearLabel="Clear"
 					required={false}
 					value={value.hintFalse ?? ""}
 					onChangeFn={(text) => setHintFn("hintFalse", text)}

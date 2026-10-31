@@ -1,8 +1,11 @@
+import { Undo2 } from "lucide-react";
 import { useState, type FocusEvent } from "react";
 import { formatGameTimeFn } from "~/game-time/fn/formatGameTimeFn";
 import { readGameTimeInputFn } from "~/game-time/fn/readGameTimeInputFn";
 import type { GameTimeSchema } from "~/game-time/schema/GameTimeSchema";
 import { StudioInputClassName } from "~/studio-control/constant/StudioInputClassName";
+import { StudioIconButton } from "~/studio-control/ui/StudioIconButton";
+import { readDataUiFn } from "~/ui/fn/readDataUiFn";
 
 type StudioTimeInputProps = {
 	readonly time: GameTimeSchema.Type;
@@ -14,10 +17,12 @@ type StudioTimeInputProps = {
 	readonly dataUi?: string;
 } & (
 	| {
+			readonly clearLabel?: string;
 			readonly onChangeFn: (time: number) => void;
 			readonly onCommitFn?: never;
 	  }
 	| {
+			readonly clearLabel?: never;
 			readonly onCommitFn: (
 				time: GameTimeSchema.Type,
 				event: FocusEvent<HTMLInputElement>,
@@ -29,6 +34,7 @@ type StudioTimeInputProps = {
 /** Persisted fields publish every edit; live Board commands wait for Enter or blur. */
 export const StudioTimeInput = ({
 	time,
+	clearLabel,
 	onChangeFn,
 	onCommitFn,
 	onBlurFn,
@@ -44,17 +50,23 @@ export const StudioTimeInput = ({
 	}>();
 	// A persisted owner's reset retires local text; the live clock never overwrites an active edit.
 	const retained = onChangeFn === undefined || Object.is(draft?.time, time) ? draft : undefined;
-	return (
+	const text = retained?.text ?? (Number.isNaN(time) ? "" : formatGameTimeFn(time));
+	const input = (
 		<input
 			type="text"
-			value={retained?.text ?? (Number.isNaN(time) ? "" : formatGameTimeFn(time))}
+			value={text}
 			name={name}
 			autoComplete="off"
 			spellCheck={false}
 			disabled={disabled}
 			title={title}
-			data-ui={dataUi}
-			className={className}
+			className={`${className} data-[ui-clearable=true]:min-w-0 data-[ui-clearable=true]:flex-1`}
+			{...readDataUiFn({
+				dataUi,
+				state: {
+					clearable: clearLabel !== undefined,
+				},
+			})}
 			onChange={(event) => {
 				const text = event.currentTarget.value;
 				const next = readGameTimeInputFn(text) ?? Number.NaN;
@@ -93,5 +105,24 @@ export const StudioTimeInput = ({
 				onBlurFn?.();
 			}}
 		/>
+	);
+	if (clearLabel === undefined) return input;
+	return (
+		<div className="flex min-w-0 items-center gap-3">
+			{input}
+			<StudioIconButton
+				type="button"
+				data-action={`clear ${(title ?? "time").toLowerCase()}`}
+				title={clearLabel}
+				disabled={disabled || text === ""}
+				onClick={() => {
+					if (disabled || onChangeFn === undefined) return;
+					setDraftFn(undefined);
+					onChangeFn(Number.NaN);
+				}}
+			>
+				<Undo2 className="size-4" />
+			</StudioIconButton>
+		</div>
 	);
 };

@@ -1,5 +1,5 @@
 import { Markdown } from "~/ui/ui/Markdown";
-import { ImagePlus, X } from "lucide-react";
+import { ImagePlus, Undo2 } from "lucide-react";
 import { StudioResourceThumbnail } from "~/authoring-form/ui/StudioResourceThumbnail";
 import { StudioFormCard } from "~/studio-control/ui/StudioFormCard";
 import { StudioFormSection } from "~/studio-control/ui/StudioFormSection";
@@ -108,7 +108,7 @@ export const ProjectImagesSection = (props: ProjectImagesSectionProps) => {
 												onClick={() => clearAvatarFn(slot)}
 												type="button"
 											>
-												<X className="size-3" />
+												<Undo2 className="size-3" />
 												Clear
 											</button>
 										)}

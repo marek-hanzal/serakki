@@ -1,4 +1,4 @@
-import { Trash2 } from "lucide-react";
+import { Undo2 } from "lucide-react";
 import type { ReactNode } from "react";
 import { readDataUiFn } from "~/ui/fn/readDataUiFn";
 import { StudioValueField } from "~/studio-control/ui/StudioValueField";
@@ -74,7 +74,7 @@ export const StudioNumericControl = ({
 							onChangeFn(Number.NaN);
 						}}
 					>
-						<Trash2 className="size-4" />
+						<Undo2 className="size-4" />
 					</StudioIconButton>
 				)}
 				{trailing === undefined ? null : <span className="shrink-0">{trailing}</span>}

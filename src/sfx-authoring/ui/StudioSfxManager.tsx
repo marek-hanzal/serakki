@@ -1,15 +1,7 @@
 import type { ProjectResourceSchema } from "~/project-authoring/schema/ProjectResourceSchema";
 import { match } from "ts-pattern";
 import { createClientOnlyFn } from "@tanstack/react-start";
-import {
-	ChevronRight,
-	CircleCheck,
-	LoaderCircle,
-	Pause,
-	Play,
-	SearchX,
-	Trash2,
-} from "lucide-react";
+import { ChevronRight, CircleCheck, LoaderCircle, Pause, Play, SearchX, Undo2 } from "lucide-react";
 
 import { StudioAudioResourceManager } from "~/audio-authoring/ui/StudioAudioResourceManager";
 import { StudioSectionShortcutNavigation } from "~/authoring-shell/ui/StudioSectionShortcutNavigation";
@@ -241,7 +233,7 @@ const StudioSfxSlots = ({
 															data-action={`clear sfx event ${option.event}`}
 															disabled={blocked}
 															data-ui="StudioSfxUnassign"
-															title="Remove"
+															title="Clear"
 															onClick={() =>
 																controller.assignResourceFn(
 																	option.event,
@@ -249,7 +241,7 @@ const StudioSfxSlots = ({
 																)
 															}
 														>
-															<Trash2 className="size-4" />
+															<Undo2 className="size-4" />
 														</LinkButton>
 													</>
 												)}

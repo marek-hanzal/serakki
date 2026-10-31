@@ -160,6 +160,7 @@ export const InfluenceForm = createClientOnlyFn((props: useInfluenceFormControll
 							<StudioTextControl
 								name="influence-title"
 								label="Name"
+								clearLabel="Clear"
 								description="A recognizable name for this positive or negative influence."
 								value={draft.value.title}
 								onChangeFn={(title) =>
@@ -170,6 +171,7 @@ export const InfluenceForm = createClientOnlyFn((props: useInfluenceFormControll
 							/>
 							<StudioSearchCombobox
 								label="Condition"
+								clearLabel="Clear"
 								description="Choose when this Influence should apply."
 								value={draft.value.conditionUid}
 								options={options}
@@ -237,6 +239,7 @@ export const InfluenceForm = createClientOnlyFn((props: useInfluenceFormControll
 										<StudioNumberControl
 											name="influence-multiplier"
 											label="Duration multiplier"
+											clearLabel="Clear"
 											description="A positive factor: 0.5 halves duration, 1 leaves it unchanged, and 2 doubles it."
 											min={0.001}
 											step={0.01}
@@ -260,6 +263,7 @@ export const InfluenceForm = createClientOnlyFn((props: useInfluenceFormControll
 										<StudioSecondsControl
 											name="influence-adjustment"
 											label="Time adjustment (seconds)"
+											clearLabel="Clear"
 											description="A negative value shortens duration; a positive value lengthens it."
 											value={current.adjustMs / 1000}
 											onChangeFn={(seconds) =>
