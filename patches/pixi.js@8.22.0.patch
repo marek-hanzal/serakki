@@ -8,7 +8,7 @@
      this._passthroughFilter?.destroy(true);
      this._passthroughFilter = null;
    }
-@@ -314,14 +315,19 @@
+@@ -314,14 +315,21 @@
      this._globalFilterBindGroup.setResource(input.source, 1);
      this._globalFilterBindGroup.setResource(input.source.style, 2);
      filter.groups[0] = this._globalFilterBindGroup;
@@ -31,8 +31,10 @@
 +        renderer.renderTarget.finishRenderPass();
 +      }
 +    } finally {
-+      // The encoded draw owns its native binding; do not retain a borrowed batch UBO.
++      // The encoded draw owns its native bindings; release borrowed uniforms and pooled input.
 +      this._globalFilterBindGroup.setResource(this._filterGlobalUniforms, 0);
++      this._globalFilterBindGroup.setResource(Texture.Texture.EMPTY.source, 1);
++      this._globalFilterBindGroup.setResource(Texture.Texture.EMPTY.source.style, 2);
      }
    }
    /**
@@ -46,7 +48,7 @@
      this._passthroughFilter?.destroy(true);
      this._passthroughFilter = null;
    }
-@@ -312,14 +313,19 @@
+@@ -312,14 +313,21 @@
      this._globalFilterBindGroup.setResource(input.source, 1);
      this._globalFilterBindGroup.setResource(input.source.style, 2);
      filter.groups[0] = this._globalFilterBindGroup;
@@ -69,8 +71,10 @@
 +        renderer.renderTarget.finishRenderPass();
 +      }
 +    } finally {
-+      // The encoded draw owns its native binding; do not retain a borrowed batch UBO.
++      // The encoded draw owns its native bindings; release borrowed uniforms and pooled input.
 +      this._globalFilterBindGroup.setResource(this._filterGlobalUniforms, 0);
++      this._globalFilterBindGroup.setResource(Texture.EMPTY.source, 1);
++      this._globalFilterBindGroup.setResource(Texture.EMPTY.source.style, 2);
      }
    }
    /**

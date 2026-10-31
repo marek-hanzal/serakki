@@ -25,7 +25,9 @@ The Pixi 8.22 patch gives each WebGPU batch adaptor and each renderer’s Graphi
 context system its own texture bind-group cache, evicts groups when their resources are destroyed, and releases remaining
 groups with that renderer. Ordinary texture unload keeps its normal rebind path.
 The filter system also releases its global bind group before pooled textures are
-pruned and returns its borrowed batched uniform binding after each encoded draw.
+pruned. After each encoded draw it returns borrowed batch uniforms and replaces
+the pooled input texture and sampler bindings with the persistent empty texture,
+so screen resize can prune the pool without leaving resource listeners behind.
 Keep the ESM/CJS outputs and affected declarations together on upgrade;
 native Board close/reopen must remain quiet with another renderer still alive.
 Standalone non-batchable Graphics use the same renderer-owned lifetime; verify both
