@@ -2,6 +2,7 @@ import type { RuntimeSnapshotSchema } from "~/studio-board/schema/RuntimeSnapsho
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
 import { readRuntimeOwnershipClosureFn } from "~/game-runtime/fn/readRuntimeOwnershipClosureFn";
 import { readPhysicalRootOriginFn } from "~/item-location/fn/readPhysicalRootOriginFn";
+import { isMatching, match, P } from "ts-pattern";
 
 /** Projects canonical runtime data without truncation; an item focus follows its live ownership tree. */
 export const readRuntimeSnapshotFn = (
@@ -46,12 +47,22 @@ export const readRuntimeSnapshotFn = (
 		});
 	}
 
-	const containingJobId =
-		item.location.scope === "job" || item.location.scope === "reserved"
-			? item.location.jobId
-			: undefined;
-	const containingInputOwnerId =
-		item.location.scope === "input" ? item.location.ownerItemId : undefined;
+	const containingJobId = match(item.location)
+		.with(
+			{
+				scope: P.union("job", "reserved"),
+			},
+			({ jobId }) => jobId,
+		)
+		.otherwise(() => undefined);
+	const containingInputOwnerId = isMatching(
+		{
+			scope: "input",
+		},
+		item.location,
+	)
+		? item.location.ownerItemId
+		: undefined;
 	const snapshot = {
 		selectedItem: item,
 		containingInputOwner:
@@ -71,8 +82,15 @@ export const readRuntimeSnapshotFn = (
 		queuedJobs: runtime.jobQueue.filter((job) => closure.ownerItemIds.has(job.ownerItemId)),
 		inboundDeliveries: runtime.items.filter(
 			(entry) =>
-				entry.location.scope === "delivery" &&
-				entry.location.phase === "outbound" &&
+				isMatching(
+					{
+						location: {
+							scope: "delivery",
+							phase: "outbound",
+						},
+					},
+					entry,
+				) &&
 				closure.ownerItemIds.has(entry.location.target.ownerItemId) &&
 				!closure.ownerItemIds.has(entry.id),
 		),
