@@ -1,6 +1,7 @@
 import { resolvePath, useRouter } from "@tanstack/react-router";
 import { Effect } from "effect";
 import { useCallback, useMemo, useState } from "react";
+import { isMatching } from "ts-pattern";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import { useStudioCatalogEntryDraft } from "~/authoring-session/ui/useStudioCatalogEntryDraft";
 import { useStudioProject } from "~/authoring-session/ui/useStudioProject";
@@ -109,11 +110,17 @@ export const useConditionFormController = ({
 					identity.isNew ? "./conditions/new" : "./conditions/$conditionUid/detail",
 					"preserve",
 				) &&
-			"projectId" in location.params &&
-			location.params.projectId === project.projectId &&
-			(identity.isNew ||
-				("conditionUid" in location.params &&
-					location.params.conditionUid === identity.uid)),
+			isMatching(
+				identity.isNew
+					? {
+							projectId: project.projectId,
+						}
+					: {
+							projectId: project.projectId,
+							conditionUid: identity.uid,
+						},
+				location.params,
+			),
 		[
 			studioEntry,
 			identity.isNew,
