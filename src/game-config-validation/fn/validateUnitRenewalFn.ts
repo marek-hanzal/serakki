@@ -1,5 +1,5 @@
 import { TargetEffectSchema } from "~/item-merge/schema/TargetEffectSchema";
-import { match, P } from "ts-pattern";
+import { isMatching, match, P } from "ts-pattern";
 import { DiagnosticCodeEnumSchema } from "~/game-config-diagnostic/schema/DiagnosticCodeEnumSchema";
 import { DiagnosticSeverityEnumSchema } from "~/game-config-diagnostic/schema/DiagnosticSeverityEnumSchema";
 import type { IdSchema } from "~/game-value/schema/IdSchema";
@@ -25,6 +25,8 @@ const readItemOutcomeCertaintyFn = (
 	drops: ReadonlyArray<OutcomeSchema.Type>,
 	itemUid: IdSchema.Type,
 ): OutcomeRecreationCertainty => {
+	// This scan revisits each outcome for every finite Item. Measured matching overhead
+	// was material for Mini's complete validation, so keep this inner discriminator native.
 	const matching = drops.filter(
 		(drop) => (drop.type === "item" || drop.type === "stack") && drop.itemUid === itemUid,
 	);
@@ -120,8 +122,15 @@ export const validateUnitRenewalFn = ({ config, provenance }: validateUnitRenewa
 	for (const [itemUid, item] of config.itemById) {
 		for (const merge of item.merge ?? []) {
 			if (
-				merge.effect === TargetEffectSchema.enum.Replace ||
-				merge.effect === TargetEffectSchema.enum.Stack
+				isMatching(
+					{
+						effect: P.union(
+							TargetEffectSchema.enum.Replace,
+							TargetEffectSchema.enum.Stack,
+						),
+					},
+					merge,
+				)
 			) {
 				certainty.set(merge.result, "guaranteed");
 			}

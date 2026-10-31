@@ -3,6 +3,7 @@ import type { ItemStackFx } from "~/item-stack/context/ItemStackFx";
 import type { ItemStackDepthExceededError } from "~/item-stack/error/ItemStackDepthExceededError";
 import { GameConfigFx } from "~/game-config/context/GameConfigFx";
 import { Effect, Random } from "effect";
+import { isMatching, P } from "ts-pattern";
 import { OutcomeCascadeFx } from "~/outcome/context/OutcomeCascadeFx";
 import { withOutcomeCascadeFx } from "./withOutcomeCascadeFx";
 import type { ItemOutcomeMergeUnavailableError } from "~/outcome/error/ItemOutcomeMergeUnavailableError";
@@ -302,10 +303,14 @@ export const applyMoveOutcomeFx: (props: {
 					targetLocation: target.location,
 					action: rule.action,
 					effect: rule.effect,
-					resultItemUid:
-						rule.effect === "replace" || rule.effect === "stack"
-							? rule.result
-							: undefined,
+					resultItemUid: isMatching(
+						{
+							effect: P.union("replace", "stack"),
+						},
+						rule,
+					)
+						? rule.result
+						: undefined,
 					via: "move",
 				},
 				...merged.facts,
