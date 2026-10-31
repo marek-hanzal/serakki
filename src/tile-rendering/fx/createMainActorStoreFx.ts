@@ -30,7 +30,7 @@ export const createMainActorStoreFx = Effect.fn("createMainActorStoreFx")(() =>
 				(location) =>
 					Effect.sync(() => {
 						const key = readCanonicalSlotKeyFn(location);
-						return key === null ? null : (canonicalOccupants.get(key) ?? null);
+						return canonicalOccupants.get(key) ?? null;
 					}),
 			),
 			replaceCanonicalItemsFx: Effect.fn("MainActorStore.replaceCanonicalItemsFx")((items) =>
@@ -46,7 +46,6 @@ export const createMainActorStoreFx = Effect.fn("createMainActorStoreFx")(() =>
 						}
 						nextCanonicalItems.set(item.id, item);
 						const key = readCanonicalSlotKeyFn(item.location);
-						if (key === null) continue;
 						const existing = nextCanonicalOccupants.get(key);
 						if (existing !== undefined && existing.id !== item.id) {
 							throw new Error(

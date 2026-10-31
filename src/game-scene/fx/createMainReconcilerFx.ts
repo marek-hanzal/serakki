@@ -63,6 +63,9 @@ interface PendingMoveSource {
 	readonly actor: PixiTileActor;
 	readonly contacts: MoveContact[];
 	active: MoveContact | undefined;
+	// Completion advances the queue; its admitted order changes only on a new contact admission.
+	order: number | undefined;
+	startFx: (() => Effect.Effect<void, never, never>) | undefined;
 }
 
 interface DeliveryFlight {
@@ -138,18 +141,13 @@ export const createMainReconcilerFx = Effect.fn("createMainReconcilerFx")(functi
 	let latestItems: readonly TileActorItem[] = [];
 	let latestTransition: CommittedTransitionSchema.Type | undefined;
 	// Engine commits can arrive during a flight; keep its visual impact pending across reconciles.
-	const pendingMoveMergeSources = new Set<string>();
 	const pendingMoveContactsBySource = new Map<string, PendingMoveSource>();
-	const pendingMoveStarts = new Map<string, () => Effect.Effect<void, never, never>>();
-	const pendingMoveSourceOrder = new Map<string, number>();
 	const pendingMoveIncomingByTarget = new Map<string, Map<number, MoveContact>>();
 	const pendingDeliveries = new Map<string, DeliveryFlight>();
 	let nextMoveContactOrder = 0;
 	const pendingTravel = new WeakMap<PixiTileActor, PixiTileActor | null>();
 	const readSlotKeyFn = (item: TileActorItem) =>
-		item.location.scope === "board"
-			? `${item.location.space}:${item.location.position.x}:${item.location.position.y}`
-			: null;
+		`${item.location.space}:${item.location.position.x}:${item.location.position.y}`;
 	const readItemsFn = (transition: CommittedTransitionSchema.Type) =>
 		game.readOrThrowFn(
 			readTileActorsFx({
@@ -374,7 +372,7 @@ export const createMainReconcilerFx = Effect.fn("createMainReconcilerFx")(functi
 		// A target that is also an outgoing source must remain visible for its own flight.
 		const targetSource = pendingMoveContactsBySource.get(targetId);
 		if (targetSource !== undefined && targetSource.actor === impactActor) {
-			const startFx = pendingMoveStarts.get(targetId);
+			const startFx = targetSource.startFx;
 			if (startFx !== undefined) yield* startFx();
 			return;
 		}
@@ -564,9 +562,7 @@ export const createMainReconcilerFx = Effect.fn("createMainReconcilerFx")(functi
 		const source = pendingMoveContactsBySource.get(actor.item.id);
 		if (source?.actor !== actor) return;
 		pendingMoveContactsBySource.delete(actor.item.id);
-		pendingMoveStarts.delete(actor.item.id);
-		pendingMoveSourceOrder.delete(actor.item.id);
-		pendingMoveMergeSources.delete(actor.item.id);
+		source.startFx = undefined;
 		yield* presentation.cancelActorFx(actor);
 		for (const contact of source.contacts) {
 			if (!pendingMoveIncomingByTarget.get(contact.targetId)?.has(contact.order)) continue;
@@ -575,10 +571,8 @@ export const createMainReconcilerFx = Effect.fn("createMainReconcilerFx")(functi
 	});
 	const rebasePresentationFx = Effect.gen(function* () {
 		// Invalidate receipts before cancellation can synchronously invoke their callbacks.
-		pendingMoveMergeSources.clear();
+		for (const source of pendingMoveContactsBySource.values()) source.startFx = undefined;
 		pendingMoveContactsBySource.clear();
-		pendingMoveStarts.clear();
-		pendingMoveSourceOrder.clear();
 		pendingMoveIncomingByTarget.clear();
 		pendingDeliveries.clear();
 		yield* presentation.cancelAllFx;
@@ -849,28 +843,16 @@ export const createMainReconcilerFx = Effect.fn("createMainReconcilerFx")(functi
 		const departures: PixiTileActor[] = [];
 		for (const actor of actorStore.actors.values()) {
 			const key = readSlotKeyFn(actor.item);
-			if (key !== null) priorBySlot.set(key, actor);
+			priorBySlot.set(key, actor);
 			const next = nextById.get(actor.item.id);
-			if (
-				next === undefined ||
-				(actor.item.location.scope === "board" &&
-					(next.location.scope !== "board" ||
-						actor.item.location.space !== next.location.space))
-			)
+			if (next === undefined || actor.item.location.space !== next.location.space)
 				departures.push(actor);
 		}
 		const departureBySlot = new Map(
-			departures.flatMap((actor) => {
-				const key = readSlotKeyFn(actor.item);
-				return key === null
-					? []
-					: [
-							[
-								key,
-								actor,
-							] as const,
-						];
-			}),
+			departures.map((actor) => [
+				readSlotKeyFn(actor.item),
+				actor,
+			]),
 		);
 		const replacementById = new Map(
 			present
@@ -878,7 +860,7 @@ export const createMainReconcilerFx = Effect.fn("createMainReconcilerFx")(functi
 						if (actorStore.actors.has(item.id)) return [];
 						if (popAtDestination.has(item.id)) return [];
 						const key = readSlotKeyFn(item);
-						const outgoing = key === null ? undefined : departureBySlot.get(key);
+						const outgoing = departureBySlot.get(key);
 						const origin = spawnOriginByItem.get(item.id);
 						return outgoing === undefined ||
 							outgoing.item.id === item.id ||
@@ -939,17 +921,17 @@ export const createMainReconcilerFx = Effect.fn("createMainReconcilerFx")(functi
 				pendingMoveIncomingByTarget.set(targetId, incoming);
 				if (contacts.length === 0) continue;
 				contactsBySource.set(sourceId, contacts);
-				if (existing === undefined) {
-					pendingMoveContactsBySource.set(sourceId, {
-						actor: sourceActor,
-						contacts,
-						active: undefined,
-					});
-					pendingMoveMergeSources.add(sourceId);
-				}
+				const source: PendingMoveSource = existing ?? {
+					actor: sourceActor,
+					contacts,
+					active: undefined,
+					order: undefined,
+					startFx: undefined,
+				};
+				if (existing === undefined) pendingMoveContactsBySource.set(sourceId, source);
 				const firstContact = contacts[0];
 				if (firstContact === undefined) continue;
-				pendingMoveSourceOrder.set(sourceId, firstContact.order);
+				source.order = firstContact.order;
 				if (existing?.active === undefined) {
 					freshMoveSources.add(sourceId);
 				}
@@ -958,11 +940,10 @@ export const createMainReconcilerFx = Effect.fn("createMainReconcilerFx")(functi
 		const finishMoveSourceFx = Effect.fn("MainReconciler.finishMoveSourceFx")(function* (
 			actor: PixiTileActor,
 		) {
-			if (pendingMoveContactsBySource.get(actor.item.id)?.actor !== actor) return;
+			const source = pendingMoveContactsBySource.get(actor.item.id);
+			if (source?.actor !== actor) return;
 			pendingMoveContactsBySource.delete(actor.item.id);
-			pendingMoveStarts.delete(actor.item.id);
-			pendingMoveSourceOrder.delete(actor.item.id);
-			pendingMoveMergeSources.delete(actor.item.id);
+			source.startFx = undefined;
 			if (closed || actor.container.destroyed) return;
 			const delivery = pendingDeliveries.get(actor.item.id);
 			if (delivery?.actor === actor) {
@@ -1071,7 +1052,7 @@ export const createMainReconcilerFx = Effect.fn("createMainReconcilerFx")(functi
 		const startPendingSourceFx = Effect.fn("MainReconciler.startPendingSourceFx")(function* (
 			sourceId: string,
 		) {
-			const sourceOrder = pendingMoveSourceOrder.get(sourceId) ?? Infinity;
+			const sourceOrder = pendingMoveContactsBySource.get(sourceId)?.order ?? Infinity;
 			const actor = actorStore.actors.get(sourceId);
 			const earlierIncoming = hasPendingTargetFn(
 				pendingMoveIncomingByTarget.get(sourceId),
@@ -1086,23 +1067,27 @@ export const createMainReconcilerFx = Effect.fn("createMainReconcilerFx")(functi
 			)
 				return;
 			const contacts = contactsBySource.get(sourceId);
-			if (
-				contacts === undefined ||
-				actor === undefined ||
-				pendingMoveContactsBySource.get(sourceId)?.actor !== actor
-			)
-				return;
+			if (contacts === undefined || actor === undefined) return;
+			const source = pendingMoveContactsBySource.get(sourceId);
+			if (source?.actor !== actor) return;
 			startedMoveSources.add(sourceId);
-			pendingMoveStarts.delete(sourceId);
+			source.startFx = undefined;
 			if (departureActors.has(actor)) yield* releaseActorFx(actor);
 			yield* startMoveContactFx(actor, contacts);
 		});
-		for (const sourceId of freshMoveSources)
-			pendingMoveStarts.set(sourceId, () => startPendingSourceFx(sourceId));
+		for (const sourceId of freshMoveSources) {
+			const source = pendingMoveContactsBySource.get(sourceId);
+			if (source === undefined) continue;
+			source.startFx = () =>
+				pendingMoveContactsBySource.get(sourceId) === source
+					? startPendingSourceFx(sourceId)
+					: Effect.void;
+		}
 		for (const actor of departures) {
 			const contacts = contactsBySource.get(actor.item.id);
 			const retiringMoveSource =
-				pendingMoveMergeSources.has(actor.item.id) && !freshMoveSources.has(actor.item.id);
+				pendingMoveContactsBySource.has(actor.item.id) &&
+				!freshMoveSources.has(actor.item.id);
 			if (retiringMoveSource) yield* retireMoveSourceFx(actor);
 			if (!retiringMoveSource && contacts !== undefined) {
 				yield* startPendingSourceFx(actor.item.id);
@@ -1143,7 +1128,7 @@ export const createMainReconcilerFx = Effect.fn("createMainReconcilerFx")(functi
 				actorStore.actors.get(item.id) !== pendingSource.actor
 			)
 				yield* retireMoveSourceFx(pendingSource.actor);
-			if (pendingMoveMergeSources.has(item.id)) continue;
+			if (pendingMoveContactsBySource.has(item.id)) continue;
 			if (
 				hasPendingTargetFn(
 					pendingMoveIncomingByTarget.get(item.id),
@@ -1224,7 +1209,7 @@ export const createMainReconcilerFx = Effect.fn("createMainReconcilerFx")(functi
 				item,
 				pose,
 				present,
-				targetActor: key === null ? undefined : priorBySlot.get(key),
+				targetActor: priorBySlot.get(key),
 			});
 		}
 		for (const target of supersededDeliveryTargets) yield* settleTargetFx(target, false);
