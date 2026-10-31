@@ -19,7 +19,7 @@ export namespace readJobRunBlockersFx {
 		  };
 }
 
-/** Explains continuation only: committed Units and new-start supplies are not charged again. */
+/** Explains continuation only: new-start material supplies are not charged again. */
 export const readJobRunBlockersFx = Effect.fn("readJobRunBlockersFx")(function* ({
 	job,
 	runtime,

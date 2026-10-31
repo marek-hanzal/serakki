@@ -54,16 +54,6 @@ export const readGraphFlowEvidenceFn = (
 							durationSeconds: data.durationMs / 1000,
 						}),
 					)
-					.with(
-						{
-							kind: "depletion",
-						},
-						({ id, data }) => ({
-							kind: "depletion" as const,
-							operationId: id,
-							initialUnits: data.amount,
-						}),
-					)
 					.otherwise(() => undefined);
 	const facts = match(operation)
 		.returnType<string[]>()
@@ -91,24 +81,10 @@ export const readGraphFlowEvidenceFn = (
 				...(execution?.influences ?? []).map(
 					(uid, index) => `Influence ${index + 1}: ${labelFn(nodes, `influence:${uid}`)}`,
 				),
-				...data.input.map((input, index) => {
-					const requirement = match(input)
-						.with(
-							{
-								type: "materials",
-							},
-							(value) =>
-								`${queryFn(value.query, nodes)}; ${quantityFn(value.quantity)}; mode=${value.mode}`,
-						)
-						.with(
-							{
-								type: "units",
-							},
-							(value) => `unit payer ${queryFn(value.query, nodes)}`,
-						)
-						.exhaustive();
-					return `Input ${index + 1}: ${requirement}${input.units === undefined ? "" : `; units cost=${input.units.cost}; paid by=${input.units.from}`}`;
-				}),
+				...data.input.map(
+					(input, index) =>
+						`Input ${index + 1}: ${queryFn(input.query, nodes)}; ${quantityFn(input.quantity)}; mode=${input.mode}`,
+				),
 			],
 		)
 		.with(
@@ -135,16 +111,6 @@ export const readGraphFlowEvidenceFn = (
 							`Replacement: ${labelFn(nodes, `item:${data.result}`)}`,
 						]
 					: []),
-				...(data.action === "spend"
-					? [
-							"Source unit cost=1",
-						]
-					: []),
-				...(data.effect === "spend"
-					? [
-							`${data.action === "space" ? "Receiver" : "Target"} unit cost=1`,
-						]
-					: []),
 			],
 		)
 		.with(
@@ -161,14 +127,6 @@ export const readGraphFlowEvidenceFn = (
 			},
 			({ data }) => [
 				`Interval timing; intervalSeconds=${data.intervalMs / 1000}`,
-			],
-		)
-		.with(
-			{
-				kind: "depletion",
-			},
-			({ data }) => [
-				`Depletion at zero remaining units; initial units=${data.amount}`,
 			],
 		)
 		.exhaustive();

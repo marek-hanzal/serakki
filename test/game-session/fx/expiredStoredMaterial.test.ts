@@ -52,9 +52,6 @@ it("starts a fired input after hydration without fail-stopping or collecting rep
 		expect(session.getFatalErrorFn()).toBeNull();
 		expect(session.getSnapshotFn().jobQueue).toEqual([]);
 		expect(
-			session.getSnapshotFn().items.find((item) => item.id === "owner")?.remainingUnits,
-		).toBe(4);
-		expect(
 			session.getSnapshotFn().items.find((item) => item.id === "stale")?.location.scope,
 		).not.toBe("input");
 		expect(

@@ -51,20 +51,6 @@ export const DraftDefaults = {
 				max: 1,
 			},
 		},
-		units: {
-			type: "units",
-			units: {
-				cost: 1,
-				from: "target",
-			},
-			query: {
-				distance: "close",
-				selector: {
-					type: "item",
-					itemUid: "",
-				},
-			},
-		},
 	} satisfies Record<LineInputSchema.Type["type"], LineInputSchema.Type>,
 	itemOutcome,
 	rolls,

@@ -11,9 +11,6 @@ export const RuntimeInstancesSchema = z
 					itemUid: IdSchema,
 					title: z.string(),
 					location: LocationSchema,
-					remainingUnits: NonNegativeIntegerSchema.nullable().describe(
-						"Effective remaining Units; null means the item has no Units capability.",
-					),
 					remainingDurationMs: NonNegativeIntegerSchema.nullable().describe(
 						"Remaining one-shot Lifetime duration; zero means it has fired, null means no Lifetime schedule.",
 					),

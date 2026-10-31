@@ -21,14 +21,8 @@ export const boardFn = (x: number, spaceUid = "home"): BoardLocationSchema.Type 
 	},
 });
 
-export const configFn = (action: "consume" | "spend" = "consume") => {
+export const configFn = (action: "consume" | "use" = "consume") => {
 	const config = createMergeTestConfig({
-		sourceUnits: {
-			amount: 3,
-		},
-		targetUnits: {
-			amount: 4,
-		},
 		rule: [
 			{
 				target: {
@@ -65,10 +59,6 @@ export const configFn = (action: "consume" | "spend" = "consume") => {
 	};
 	config.items.target.interval = {
 		intervalMs: 1_000,
-		lines: [],
-	};
-	config.items.result.units = {
-		amount: 8,
 		lines: [],
 	};
 	config.items.result.lifetime = {
@@ -198,7 +188,7 @@ export const originalStateFn = () => {
 			id: "original",
 			itemUid: "target",
 			location: boardFn(1),
-			remainingUnits: 2,
+
 			mergeSequence: 5,
 			schedule: {
 				remainingDurationMs: 7_000,

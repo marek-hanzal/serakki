@@ -19,7 +19,6 @@ export const RuntimeCheckIssueEnumSchema = z
 		DuplicateItemId: "item:id:duplicate",
 		ItemOwnershipCycle: "item:ownership-cycle",
 		ItemStack: "item:stack",
-		ItemUnits: "item:units",
 		ItemSchedule: "item:schedule",
 		InputOwnerMissing: "input:owner-missing",
 		InputLineMissing: "input:line-missing",

@@ -9,12 +9,8 @@ import { MissingResourceDiagnosticSchema } from "./MissingResourceDiagnosticSche
 import { MultipleProductionSelectionsDiagnosticSchema } from "./MultipleProductionSelectionsDiagnosticSchema";
 import { DuplicateResourceDiagnosticSchema } from "./DuplicateResourceDiagnosticSchema";
 import { DuplicateRecordDiagnosticSchema } from "./DuplicateRecordDiagnosticSchema";
-import { InvalidInputUnitsDiagnosticSchema } from "./InvalidInputUnitsDiagnosticSchema";
-import { InvalidMergeDiagnosticSchema } from "./InvalidMergeDiagnosticSchema";
 import { InvalidOutcomePositionDiagnosticSchema } from "./InvalidOutcomePositionDiagnosticSchema";
 import { KeyUidMismatchDiagnosticSchema } from "./KeyUidMismatchDiagnosticSchema";
-import { MissingUnitRenewalWarningDiagnosticSchema } from "./MissingUnitRenewalWarningDiagnosticSchema";
-import { StochasticUnitRenewalWarningDiagnosticSchema } from "./StochasticUnitRenewalWarningDiagnosticSchema";
 import { MissingReferenceDiagnosticSchema } from "./MissingReferenceDiagnosticSchema";
 import { SchemaReferenceConflictDiagnosticSchema } from "./SchemaReferenceConflictDiagnosticSchema";
 import { StartInvalidDiagnosticSchema } from "./StartInvalidDiagnosticSchema";
@@ -34,11 +30,7 @@ export const GameDiagnosticSchema = z
 		ConfigSchemaDiagnosticSchema,
 		KeyUidMismatchDiagnosticSchema,
 		MissingReferenceDiagnosticSchema,
-		InvalidInputUnitsDiagnosticSchema,
-		InvalidMergeDiagnosticSchema,
 		InvalidOutcomePositionDiagnosticSchema,
-		MissingUnitRenewalWarningDiagnosticSchema,
-		StochasticUnitRenewalWarningDiagnosticSchema,
 		StartInvalidDiagnosticSchema,
 		SourceJsonDiagnosticSchema,
 		SourceSchemaDiagnosticSchema,

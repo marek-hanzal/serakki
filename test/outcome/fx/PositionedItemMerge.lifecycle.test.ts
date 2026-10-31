@@ -215,43 +215,30 @@ it("keeps a merge-blocked completion ready while independent work finishes, then
 });
 
 it.each([
-	"units",
 	"previous",
 	"transport",
 ] as const)("rolls back placement on matched %s rejection", (mode) => {
-	const base = configFn(
-		mode === "units"
-			? {
-					target: replaceRule.target,
-					action: "consume",
-					effect: "spend",
-				}
-			: replaceRule,
-		2,
-	);
+	const base = configFn(replaceRule, 2);
 	const config = GameConfigSchema.parse({
 		...base,
 		items: {
 			...base.items,
-			target:
-				mode === "units"
-					? base.items.target
-					: {
-							...base.items.target,
-							merge: [
-								{
-									action: "space",
-									effect: "keep",
-									space:
-										mode === "previous"
-											? "previous"
-											: {
-													type: "space",
-													spaceUid: "room-2",
-												},
-								},
-							],
-						},
+			target: {
+				...base.items.target,
+				merge: [
+					{
+						action: "space",
+						effect: "keep",
+						space:
+							mode === "previous"
+								? "previous"
+								: {
+										type: "space",
+										spaceUid: "room-2",
+									},
+					},
+				],
+			},
 		},
 	});
 	const result = Effect.runSync(
@@ -280,7 +267,7 @@ it.each([
 			const rejection = yield* applyFx([
 				{
 					...dropFn(),
-					itemUid: mode === "units" ? "source" : "output",
+					itemUid: "output",
 				},
 			]).pipe(Effect.result);
 			expect(yield* store.read).toBe(before);
@@ -297,50 +284,10 @@ it.each([
 			_tag: "ItemOutcomeMergeUnavailableError",
 			cause: {
 				_tag: {
-					units: "ItemUnitsUnavailableError",
 					previous: "PreviousSpaceUnavailableError",
 					transport: "MergeTransportUnavailableError",
 				}[mode],
 			},
 		},
 	});
-});
-
-it.each([
-	"use",
-	"spend",
-] as const)("retains the fresh source's canonical Units through %s", (action) => {
-	const base = configFn({
-		...replaceRule,
-		action,
-	});
-	const config = GameConfigSchema.parse({
-		...base,
-		items: {
-			...base.items,
-			source: {
-				...base.items.source,
-				units: {
-					amount: 3,
-					lines: [],
-				},
-			},
-		},
-	});
-	const result = Effect.runSync(
-		Effect.gen(function* () {
-			yield* spawnFx("target", "target", 1);
-			yield* applyFx();
-			return yield* (yield* CommittedTransitionsFx).read;
-		}).pipe(
-			useGameFx({
-				config,
-			}),
-		),
-	);
-	const source = result.runtime.items.find((item) => item.item.uid === "source");
-	expect(source).toBeDefined();
-	expect(source?.remainingUnits ?? source?.item.units?.amount).toBe(action === "spend" ? 2 : 3);
-	expect(source?.mergeSequence).toBe(1);
-	expect(result.runtime.items.find((item) => item.id === "target")?.item.uid).toBe("result");
 });

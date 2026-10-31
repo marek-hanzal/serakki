@@ -5,7 +5,6 @@ import { expect, it } from "vitest";
 
 import { validateGameConfigFx } from "~/game-config-validation/fx/validateGameConfigFx";
 import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
-import { enqueueLineFx } from "~/production-job/fx/enqueueLineFx";
 import { runTickRuntimeByFx } from "~test/game-tick/support/runTickRuntimeByFx";
 import { startLineFx } from "~test/production-job/support/startLineTestFx";
 import { spawnItemFx } from "~test/support/spawnItemFx";
@@ -27,7 +26,6 @@ const run = (path: OutputPath, steps: readonly number[], markerDuration = 400) =
 				"temporaryPlain",
 				path === "expiry" ? "temporaryOutput" : "producer",
 			];
-			if (path === "immediate-depletion") itemIds.push("payer");
 			for (const [x, itemId] of itemIds.entries()) {
 				yield* spawnItemFx({
 					id: `runtime:${x}`,
@@ -53,14 +51,6 @@ const run = (path: OutputPath, steps: readonly number[], markerDuration = 400) =
 						uid: "line:producer:temporary",
 					}),
 				});
-			if (path === "immediate-depletion")
-				yield* enqueueLineFx({
-					ownerItemId: "runtime:1",
-					executionUid: readItemLineUseUidFn({
-						type: "production",
-						uid: "spend",
-					}),
-				});
 			for (const elapsedMs of steps)
 				yield* runTickRuntimeByFx({
 					elapsedMs,
@@ -77,8 +67,6 @@ const run = (path: OutputPath, steps: readonly number[], markerDuration = 400) =
 it.each<OutputPath>([
 	"expiry",
 	"line",
-	"deferred-depletion",
-	"immediate-depletion",
 ])("%s outcome conditions see earlier fixed steps regardless of Tick batching", (path) => {
 	const split = run(
 		path,

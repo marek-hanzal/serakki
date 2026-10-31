@@ -11,10 +11,7 @@ import { DiagnosticCodeEnumSchema } from "~/game-config-diagnostic/schema/Diagno
 import { DiagnosticRecordEntityEnumSchema } from "~/game-config-diagnostic/schema/DiagnosticRecordEntityEnumSchema";
 import { DiagnosticSeverityEnumSchema } from "~/game-config-diagnostic/schema/DiagnosticSeverityEnumSchema";
 import { validateConfigReferencesFn } from "../fn/validateConfigReferencesFn";
-import { validateInputUnitsFn } from "../fn/validateInputUnitsFn";
 import { validateItemLineUidsFn } from "../fn/validateItemLineUidsFn";
-import { validateUnitRenewalFn } from "../fn/validateUnitRenewalFn";
-import { validateMergeViabilityFn } from "../fn/validateMergeViabilityFn";
 import { validateOutcomePositionsFn } from "../fn/validateOutcomePositionsFn";
 import { validateStartStateFx } from "./validateStartStateFx";
 
@@ -76,18 +73,6 @@ export const validateGameConfigFx = Effect.fn("validateGameConfigFx")(function* 
 			provenance,
 		}),
 		validateItemLineUidsFn({
-			config,
-			provenance,
-		}),
-		validateInputUnitsFn({
-			config,
-			provenance,
-		}),
-		validateMergeViabilityFn({
-			config,
-			provenance,
-		}),
-		validateUnitRenewalFn({
 			config,
 			provenance,
 		}),

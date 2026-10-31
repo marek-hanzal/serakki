@@ -2,7 +2,7 @@ import type { IdSchema } from "~/game-value/schema/IdSchema";
 
 export namespace readItemLineUseUidFn {
 	export interface Props {
-		readonly type: "production" | "interval" | "lifetime" | "units";
+		readonly type: "production" | "interval" | "lifetime";
 		readonly uid: IdSchema.Type;
 	}
 }

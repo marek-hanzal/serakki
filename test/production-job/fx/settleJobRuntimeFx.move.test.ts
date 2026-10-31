@@ -68,15 +68,6 @@ it("destroys reservations and their nested rooms rather than rescuing them after
 			transition.events.some((event) => event.type === "item:placed" && event.itemId === id),
 		).toBe(false);
 	}
-	expect(
-		transition.events.some(
-			(event) =>
-				event.type === "item:expired" ||
-				event.type === "item:depleted" ||
-				event.type === "item:spawned" ||
-				event.type === "item:discarded",
-		),
-	).toBe(false);
 });
 it.each([
 	"awake",

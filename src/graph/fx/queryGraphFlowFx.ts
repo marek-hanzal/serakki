@@ -9,7 +9,6 @@ import type { GraphEdge } from "~/graph/type/GraphEdge";
 import type { GraphOperation } from "~/graph/type/GraphOperation";
 import type { GraphIndexedOperation } from "~/graph/type/GraphIndexedOperation";
 import type { GraphOperationIndex } from "~/graph/type/GraphOperationIndex";
-import type { LineUseCauseSchema } from "~/item-definition/schema/LineUseCauseSchema";
 
 interface FlowPath {
 	readonly nodes: readonly string[];
@@ -20,24 +19,29 @@ interface FlowPath {
 	}[];
 }
 
-const SchedulerKindByCause = {
-	expired: "lifetime",
-	depleted: "depletion",
-} as const satisfies Record<LineUseCauseSchema.Type, GraphOperation["kind"]>;
-
 const readSchedulerFn = (
 	operation: GraphOperation,
 	schedulers: ReadonlyMap<string, GraphOperation>,
 ): GraphOperation | undefined => {
 	if (operation.kind !== "line" || operation.execution === undefined) return undefined;
-	const execution = operation.execution;
-	const kind = match(execution.trigger)
-		.with("manual", () => undefined)
-		.with("clock-interval", () => "interval" as const)
-		.with("item-termination", () =>
-			execution.terminationCause === undefined
-				? undefined
-				: SchedulerKindByCause[execution.terminationCause],
+	const kind = match(operation.execution)
+		.with(
+			{
+				type: "production",
+			},
+			() => undefined,
+		)
+		.with(
+			{
+				type: "interval",
+			},
+			() => "interval" as const,
+		)
+		.with(
+			{
+				type: "lifetime",
+			},
+			() => "lifetime" as const,
 		)
 		.exhaustive();
 	return kind === undefined
@@ -59,10 +63,7 @@ const readFlowResultFn = (
 	const schedulers = new Map(
 		index.operations
 			.filter(
-				({ operation }) =>
-					operation.kind === "interval" ||
-					operation.kind === "lifetime" ||
-					operation.kind === "depletion",
+				({ operation }) => operation.kind === "interval" || operation.kind === "lifetime",
 			)
 			.map(
 				({ operation }) =>

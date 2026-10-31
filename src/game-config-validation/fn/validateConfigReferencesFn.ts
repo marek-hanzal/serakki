@@ -9,8 +9,6 @@ import { DiagnosticSeverityEnumSchema } from "~/game-config-diagnostic/schema/Di
 import { DiagnosticRecordEntityEnumSchema } from "~/game-config-diagnostic/schema/DiagnosticRecordEntityEnumSchema";
 import type { DiagnosticPathSchema } from "~/game-config-diagnostic/schema/DiagnosticPathSchema";
 import type { GameDiagnosticSchema } from "~/game-config-diagnostic/schema/GameDiagnosticSchema";
-import type { UnitsSchema } from "~/production-input/schema/UnitsSchema";
-import { TypeSchema as InputTypeSchema } from "~/production-input/schema/TypeSchema";
 import type { LineSchema } from "~/production-line/schema/LineSchema";
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import { ProductionConditionFields } from "~/production/constant/ProductionConditionFields";
@@ -78,63 +76,6 @@ const validateWhenReferenceFn = ({
 	});
 };
 
-const validateActionReferencesFn = ({
-	config,
-	inputs,
-	path,
-	rules,
-	source,
-}: {
-	config: GameConfig;
-	inputs: ReadonlyArray<{
-		input: UnitsSchema.Type;
-		index: number;
-	}>;
-	path: DiagnosticPathSchema.Type;
-	rules: ReadonlyArray<{
-		index: number;
-		rule: {
-			when: ReadonlyArray<WhenSchema.Type>;
-		};
-	}>;
-	source?: string;
-}) => {
-	const inputDiagnostics = inputs.map(({ input, index }) =>
-		validateSelectorReferenceFn({
-			config,
-			selector: input.query.selector,
-			path: [
-				...path,
-				"input",
-				index,
-				"query",
-				"selector",
-			],
-			source,
-		}),
-	);
-	const ruleDiagnostics = rules.map(({ index, rule }) =>
-		rule.when.map((when, whenIndex) =>
-			validateWhenReferenceFn({
-				config,
-				when,
-				path: [
-					...path,
-					"rules",
-					index,
-					"when",
-					whenIndex,
-				],
-				source,
-			}),
-		),
-	);
-	return [
-		...inputDiagnostics.flat(),
-		...ruleDiagnostics.flat(2),
-	];
-};
-
 const validateLineReferencesFn = ({
 	config,
 	line,
@@ -146,40 +87,21 @@ const validateLineReferencesFn = ({
 	path: DiagnosticPathSchema.Type;
 	source?: string;
 }) => {
-	const actionDiagnostics = validateActionReferencesFn({
-		config,
-		inputs: line.input.flatMap((input, index) =>
-			input.type === InputTypeSchema.enum.Materials
-				? []
-				: [
-						{
-							input,
-							index,
-						},
-					],
-		),
-		path,
-		rules: [],
-		source,
-	});
 	const materialDiagnostics = line.input.map((input, inputIndex) =>
-		input.type !== InputTypeSchema.enum.Materials
-			? []
-			: validateSelectorReferenceFn({
-					config,
-					selector: input.query.selector,
-					path: [
-						...path,
-						"input",
-						inputIndex,
-						"query",
-						"selector",
-					],
-					source,
-				}),
+		validateSelectorReferenceFn({
+			config,
+			selector: input.query.selector,
+			path: [
+				...path,
+				"input",
+				inputIndex,
+				"query",
+				"selector",
+			],
+			source,
+		}),
 	);
 	return [
-		...actionDiagnostics,
 		...materialDiagnostics.flat(),
 		...LineConditionFields.flatMap((field) =>
 			config.conditions.some(({ uid }) => uid === line[field])
@@ -444,7 +366,6 @@ const validateItemLineUsesFn = ({
 			[
 				"interval",
 				"lifetime",
-				"units",
 			] as const
 		).flatMap((field) =>
 			(item[field]?.lines ?? []).map(({ lineUid }, index) => ({
@@ -672,12 +593,6 @@ export const validateConfigReferencesFn = ({
 				);
 
 			match(merge)
-				.with(
-					{
-						effect: TargetEffectSchema.enum.Spend,
-					},
-					() => undefined,
-				)
 				.with(
 					{
 						effect: TargetEffectSchema.enum.Replace,

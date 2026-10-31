@@ -4,7 +4,6 @@ import { SpaceDestinationControl } from "~/authoring-form/ui/SpaceDestinationCon
 import {
 	MousePointer2,
 	Flame,
-	Coins,
 	DoorOpen,
 	History,
 	Sparkles,
@@ -33,13 +32,9 @@ import { isMatching, match, P } from "ts-pattern";
 export const MergeField = ({
 	merge,
 	onChangeFn,
-	sourceUnitsEnabled,
-	targetUnitsEnabled,
 }: {
 	readonly merge: ProductionDraft.Merge;
 	readonly onChangeFn: (merge: ProductionDraft.Merge) => void;
-	readonly sourceUnitsEnabled: boolean;
-	readonly targetUnitsEnabled: boolean;
 }) => {
 	const project = useStudioProject();
 	const validationIssues = useFormValidationIssues(merge);
@@ -151,13 +146,7 @@ export const MergeField = ({
 			<StudioFormCard>
 				<article className="grid grid-cols-2 items-start gap-[var(--ak-panel-padding)]">
 					<StudioChoiceControl
-						error={
-							sourceError !== undefined &&
-							merge.action === "spend" &&
-							!sourceUnitsEnabled
-								? "Enable Units on this item before selecting Spend."
-								: sourceError
-						}
+						error={sourceError}
 						label="Dragged item"
 						value={merge.action}
 						options={[
@@ -165,7 +154,7 @@ export const MergeField = ({
 								description: (
 									<Markdown>
 										{
-											"**Use** keeps the dragged item and drops it into the nearest free cell around the target after the interaction.\n\nItems with Units, Lifetime or Interval state, stored inputs or production work cannot be reused this way. A plain reusable tool works well.\n"
+											"**Use** keeps the dragged item and drops it into the nearest free cell around the target after the interaction.\n\nThe item keeps its own timers and stored state. Active or queued production must finish before it can be used.\n"
 										}
 									</Markdown>
 								),
@@ -177,26 +166,13 @@ export const MergeField = ({
 								description: (
 									<Markdown>
 										{
-											"**Consume** removes one dragged item, not one Unit.\n\nExample: **Match + Unlit Candle → Candle** consumes one Match.\n"
+											"**Consume** removes the dragged item.\n\nExample: **Match + Unlit Candle → Candle** consumes one Match.\n"
 										}
 									</Markdown>
 								),
 								label: "Consume",
 								icon: <Flame className="size-4" />,
 								value: "consume",
-							},
-							{
-								description: (
-									<Markdown>
-										{
-											"**Spend** removes one Unit from the dragged item and keeps it in place.\n\nAt zero Units, that item ends and may run one of the ending jobs you added in Units.\n"
-										}
-									</Markdown>
-								),
-								disabled: !sourceUnitsEnabled,
-								label: "Spend",
-								icon: <Coins className="size-4" />,
-								value: "spend",
 							},
 							{
 								label: spaceActionLabel,
@@ -300,13 +276,7 @@ export const MergeField = ({
 					/>
 					{destinationControl}
 					<StudioChoiceControl
-						error={
-							targetError !== undefined &&
-							merge.effect === "spend" &&
-							!targetUnitsEnabled
-								? "Selected target must have Units enabled before choosing Spend."
-								: targetError
-						}
+						error={targetError}
 						label="Target item"
 						value={merge.effect}
 						options={[
@@ -357,26 +327,13 @@ export const MergeField = ({
 								description: (
 									<Markdown>
 										{
-											"**Replace** swaps one target item for **Replace by** in the same cell.\n\nUnits transfer only to a compatible replacement.\n"
+											"**Replace** swaps one target item for **Replace by** in the same cell.\n"
 										}
 									</Markdown>
 								),
 								label: "Replace",
 								icon: <Replace className="size-4" />,
 								value: "replace",
-							},
-							{
-								description: (
-									<Markdown>
-										{
-											"**Spend** removes one Unit from the target and leaves it in place.\n\nAt zero Units, that item ends and may run one of the ending jobs you added in Units.\n"
-										}
-									</Markdown>
-								),
-								disabled: !targetUnitsEnabled,
-								label: "Spend",
-								icon: <Coins className="size-4" />,
-								value: "spend",
 							},
 						]}
 						onChangeFn={(effect) =>
@@ -426,7 +383,7 @@ export const MergeField = ({
 								<Markdown>
 									{merge.effect === "stack"
 										? "Choose the fresh active form. The original target sleeps with its preserved state; its Inventory rooms stay alive."
-										: "Choose the replacement definition. The target's existing compatible Unit-transfer policy applies."}
+										: "Choose the replacement definition. It takes the target's place in the same cell."}
 								</Markdown>
 							}
 							error={readStudioFormValidationErrorFn(validationIssues, "result")}

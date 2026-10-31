@@ -268,7 +268,7 @@ it("groups repeated line titles and keeps inapplicable properties distinct witho
 				count: 6,
 			},
 			{
-				key: "spend",
+				key: "use",
 				count: 1,
 			},
 		],

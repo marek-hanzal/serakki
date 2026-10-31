@@ -59,22 +59,7 @@ it("keeps each completion at its event-time Space after portal transport and own
 								],
 							},
 						],
-						input: [
-							{
-								type: "units",
-								query: {
-									distance: "self",
-									selector: {
-										type: "item",
-										itemUid: "owner",
-									},
-								},
-								units: {
-									from: "self",
-									cost: 1,
-								},
-							},
-						],
+						input: [],
 					},
 				],
 				production: {
@@ -99,10 +84,6 @@ it("keeps each completion at its event-time Space after portal transport and own
 							hide: "condition:never",
 						},
 					],
-				},
-				units: {
-					amount: 1,
-					lines: [],
 				},
 			},
 		},

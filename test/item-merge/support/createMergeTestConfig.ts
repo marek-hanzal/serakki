@@ -1,82 +1,28 @@
 import {
 	constantConditions,
-	constantLineConditions,
 	constantOutcomeConditions,
 } from "~test/condition/support/constantConditions";
 import { createTestMaterial } from "~test/artwork-material/support/createTestMaterial";
 import type { MergeSchema } from "~/item-merge/schema/MergeSchema";
 import type { OutcomeTableSchema } from "~/outcome/schema/OutcomeTableSchema";
-import type { UnitsSchema } from "~/item-definition/schema/UnitsSchema";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import { isMatching, P } from "ts-pattern";
-import type { z } from "zod";
 
 const simpleItem = ({
-	units,
-	terminationOutcome,
 	id,
 	merge,
 }: {
-	units?: z.input<UnitsSchema>;
-	terminationOutcome?: OutcomeTableSchema.Type;
 	id: string;
 	merge?: readonly [
 		MergeSchema.Type,
 		...MergeSchema.Type[],
 	];
 }) => ({
-	lines:
-		terminationOutcome === undefined && units === undefined
-			? []
-			: [
-					{
-						...constantLineConditions,
-						uid: `termination:${id}`,
-						title: "Termination",
-
-						input: [],
-						outcome: (
-							terminationOutcome ?? [
-								{
-									weight: 1,
-									...constantOutcomeConditions,
-									roll: [],
-								},
-							]
-						).map((set) => ({
-							...set,
-							roll: [
-								{
-									type: "guaranteed",
-									outcome: [
-										{
-											type: "remove",
-											...constantOutcomeConditions,
-										},
-									],
-								},
-								...set.roll,
-							],
-						})),
-					},
-				],
-
+	lines: [],
 	uid: id,
 	progress: "default",
 	title: id,
 	description: id,
-	units:
-		units === undefined
-			? undefined
-			: {
-					...units,
-					lines: units.lines ?? [
-						{
-							lineUid: `termination:${id}`,
-							weight: 1,
-						},
-					],
-				},
 	artwork: {
 		scale: 0.8,
 		materialUid: `artwork:${id}`,
@@ -90,10 +36,6 @@ export const createMergeTestConfig = ({
 		height: 2,
 	},
 	rule,
-	sourceUnits,
-	targetUnits,
-	sourceTerminationOutcome,
-	targetTerminationOutcome,
 }: {
 	board?: {
 		width: number;
@@ -105,10 +47,6 @@ export const createMergeTestConfig = ({
 				MergeSchema.Type,
 				...MergeSchema.Type[],
 		  ];
-	sourceUnits?: z.input<UnitsSchema>;
-	targetUnits?: z.input<UnitsSchema>;
-	sourceTerminationOutcome?: OutcomeTableSchema.Type;
-	targetTerminationOutcome?: OutcomeTableSchema.Type;
 }) =>
 	GameConfigSchema.parse({
 		...constantConditions,
@@ -150,8 +88,6 @@ export const createMergeTestConfig = ({
 		},
 		items: {
 			source: simpleItem({
-				units: sourceUnits,
-				terminationOutcome: sourceTerminationOutcome,
 				id: "source",
 
 				merge: isMatching(
@@ -168,8 +104,6 @@ export const createMergeTestConfig = ({
 						],
 			}),
 			target: simpleItem({
-				units: targetUnits,
-				terminationOutcome: targetTerminationOutcome,
 				id: "target",
 			}),
 			result: simpleItem({

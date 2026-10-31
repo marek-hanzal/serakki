@@ -1,5 +1,3 @@
-import type { ItemStackDepthExceededError } from "~/item-stack/error/ItemStackDepthExceededError";
-import type { ItemOutcomeMergeUnavailableError } from "~/outcome/error/ItemOutcomeMergeUnavailableError";
 import type { SpaceNotFoundError } from "~/space/error/SpaceNotFoundError";
 import { Effect } from "effect";
 import { isLineAdmissionOpenFn } from "~/production-job/fn/isLineAdmissionOpenFn";
@@ -8,7 +6,6 @@ import type { IdSchema } from "~/game-value/schema/IdSchema";
 import type { ItemNotOnBoardError } from "~/item-location/error/ItemNotOnBoardError";
 import type { JobSchema } from "~/production-job/schema/JobSchema";
 import { LineRunUnavailableError } from "~/production-job/error/LineRunUnavailableError";
-import type { PlacementUnavailableError } from "~/item-placement/error/PlacementUnavailableError";
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
 import type { EngineFact } from "~/game-event/type/EngineFact";
 import { autofillLineInputsRuntimeFx } from "~/production-input/fx/autofillLineInputsRuntimeFx";
@@ -28,13 +25,7 @@ export namespace attemptQueuedLineStartFx {
 		  }
 		| {
 				type: "blocked";
-				error:
-					| ItemNotOnBoardError
-					| LineRunUnavailableError
-					| PlacementUnavailableError
-					| SpaceNotFoundError
-					| ItemOutcomeMergeUnavailableError
-					| ItemStackDepthExceededError;
+				error: ItemNotOnBoardError | LineRunUnavailableError | SpaceNotFoundError;
 				runtime: RuntimeSchema.Type;
 		  }
 		| {
@@ -144,26 +135,8 @@ export const attemptQueuedLineStartFx = Effect.fn("attemptQueuedLineStartFx")(fu
 		} satisfies attemptQueuedLineStartFx.Result;
 	}).pipe(
 		Effect.catchTags({
-			ItemStackDepthExceededError: (error) =>
-				Effect.succeed({
-					type: "blocked",
-					error,
-					runtime,
-				} satisfies attemptQueuedLineStartFx.Result),
-			ItemOutcomeMergeUnavailableError: (error) =>
-				Effect.succeed({
-					type: "blocked",
-					error,
-					runtime,
-				} satisfies attemptQueuedLineStartFx.Result),
 			// Typed preparation failures stay local to this request and preserve its exact intent.
 			SpaceNotFoundError: (error) =>
-				Effect.succeed({
-					type: "blocked",
-					error,
-					runtime,
-				} satisfies attemptQueuedLineStartFx.Result),
-			PlacementUnavailableError: (error) =>
 				Effect.succeed({
 					type: "blocked",
 					error,

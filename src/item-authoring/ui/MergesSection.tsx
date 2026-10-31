@@ -20,19 +20,15 @@ import type { GameConfig } from "~/game-config/type/GameConfig";
 import { useFormValidationFocus } from "~/item-authoring/ui/useFormValidationFocus";
 
 const MergeFields = ({
-	currentItemUid,
 	initialSelectedIndex,
 	invalidMergeFocus,
 	onChangeFn,
-	sourceUnitsEnabled,
 	targetItems,
 	value,
 }: {
-	readonly currentItemUid: string;
 	readonly initialSelectedIndex: number;
 	readonly invalidMergeFocus?: useStudioCollectionSelectorController.FocusRequest;
 	readonly onChangeFn: (value: ProductionDraft.Merge[] | undefined) => void;
-	readonly sourceUnitsEnabled: boolean;
 	readonly targetItems: GameConfig["itemById"];
 	readonly value: ProductionDraft.Merge[] | undefined;
 }) => {
@@ -130,26 +126,6 @@ const MergeFields = ({
 							<MergeField
 								merge={merges[index]}
 								onChangeFn={(merge) => updateFn(index, merge)}
-								sourceUnitsEnabled={sourceUnitsEnabled}
-								targetUnitsEnabled={match(merges[index])
-									.with(
-										{
-											action: "space",
-										},
-										() => sourceUnitsEnabled,
-									)
-									.with(
-										{
-											action: P.union("use", "consume", "spend"),
-										},
-										({ target }) => {
-											const item = targetItems.get(target.itemUid);
-											return item?.uid === currentItemUid
-												? sourceUnitsEnabled
-												: item?.units !== undefined;
-										},
-									)
-									.exhaustive()}
 							/>
 						)}
 					</StudioCollectionSelector>
@@ -160,18 +136,15 @@ const MergeFields = ({
 };
 
 export const MergesSection = () => {
-	const { canonicalItem, form, mergeIndex, project } = useFormSession();
-	const sourceUnitsEnabled = useStore(form.store, (state) => state.values.units !== undefined);
+	const { form, mergeIndex, project } = useFormSession();
 	const merges = useStore(form.store, (state) => state.values.merge);
 	const invalidMergeFocus = useFormValidationFocus(merges);
 	return (
 		<form.Subscribe selector={(state) => state.values.merge}>
 			{(merge) => (
 				<MergeFields
-					currentItemUid={canonicalItem.uid}
 					initialSelectedIndex={mergeIndex ?? 0}
 					invalidMergeFocus={invalidMergeFocus}
-					sourceUnitsEnabled={sourceUnitsEnabled}
 					targetItems={project.config.itemById}
 					value={merge}
 					onChangeFn={(next) => form.setFieldValue("merge", next)}

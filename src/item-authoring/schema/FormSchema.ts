@@ -1,6 +1,5 @@
 import { z } from "zod";
 import { ItemSchema } from "~/item-definition/schema/ItemSchema";
-import { bindSelfPaidUnitsInputsToOwnerFn } from "~/item-authoring/fn/bindSelfPaidUnitsInputsToOwnerFn";
 import { readItemSchemaIssuesFn } from "~/item-authoring/fn/readItemSchemaIssuesFn";
 
 import type { FormValues } from "~/item-authoring/type/FormValues";
@@ -12,15 +11,7 @@ import type { FormValues } from "~/item-authoring/type/FormValues";
  * at their exact field path instead of silently coercing them to zero.
  */
 export const FormSchema = z.custom<FormValues>().transform((candidate, context) => {
-	const normalized = {
-		...candidate,
-		...(candidate.lines === undefined
-			? {}
-			: {
-					lines: bindSelfPaidUnitsInputsToOwnerFn(candidate.lines, candidate.uid),
-				}),
-	};
-	const { description, keywords, ...item } = normalized;
+	const { description, keywords, ...item } = candidate;
 	const canonical = {
 		...item,
 		...(item.lines === undefined

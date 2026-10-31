@@ -151,7 +151,7 @@ it("keeps each production input bound to its own outputs and never follows owner
 	).toBe(true);
 });
 
-it("follows merge replacement, expiry and depletion through exact operations", async () => {
+it("follows merge replacement and expiry through exact operations", async () => {
 	const config = configFn({
 		match: itemFn("match", {
 			merge: [
@@ -176,14 +176,6 @@ it("follows merge replacement, expiry and depletion through exact operations", a
 			},
 		}),
 		ash: itemFn("ash"),
-		battery: itemFn("battery", {
-			units: {
-				amount: 3,
-			},
-			lines: [
-				expiryLineFn("battery-depletion", outputFn("ash")),
-			],
-		}),
 		portal: itemFn("portal", {
 			merge: [
 				{
@@ -219,7 +211,6 @@ it("follows merge replacement, expiry and depletion through exact operations", a
 	});
 	expect((await readFn(index, "item:match", "item:lit")).status).toBe("yes");
 	expect((await readFn(index, "item:lit", "item:unlit")).status).toBe("no");
-	expect((await readFn(index, "item:battery", "item:ash")).flows[0].steps[0].kind).toBe("line");
 	// Transport moves an unspecified incoming instance; it never converts the receiver into that space.
 	expect((await readFn(index, "item:portal", "space:room-9")).status).toBe("no");
 	expect((await readFn(index, "item:unlit", "space:room-9")).status).toBe("no");

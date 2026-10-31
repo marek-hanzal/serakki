@@ -88,13 +88,12 @@ export const MergeDetail = ({
 					description={
 						<Markdown>
 							{
-								"What happens to the Item you drag:\n\n- **Use:** keep it and place it near the target.\n- **Consume:** remove the Item.\n- **Spend:** use one of its Units.\n- **Space:** let this Item receive a dropped Item and send it to the chosen Space."
+								"What happens to the Item you drag:\n\n- **Use:** keep it and place it near the target.\n- **Consume:** remove the Item.\n- **Space:** let this Item receive a dropped Item and send it to the chosen Space."
 							}
 						</Markdown>
 					}
 					value={match(merge.action)
 						.with("space", () => "Space")
-						.with("spend", () => "Spend")
 						.with("use", () => "Use")
 						.with("consume", () => "Consume")
 						.exhaustive()}
@@ -115,12 +114,11 @@ export const MergeDetail = ({
 					description={
 						<Markdown>
 							{
-								"What happens to the item receiving the drop:\n\n- **Keep:** leave it.\n- **Remove:** remove one item.\n- **Replace:** swap one item.\n- **Spend:** remove one Unit.\n- **Stack:** preserve the target asleep beneath a fresh form.\n- **Restore:** retire the target and return its predecessor, or remove it if none exists.\n"
+								"What happens to the item receiving the drop:\n\n- **Keep:** leave it.\n- **Remove:** remove one item.\n- **Replace:** swap one item.\n- **Stack:** preserve the target asleep beneath a fresh form.\n- **Restore:** retire the target and return its predecessor, or remove it if none exists.\n"
 							}
 						</Markdown>
 					}
 					value={match(merge.effect)
-						.with("spend", () => "Spend")
 						.with("keep", () => "Keep")
 						.with("remove", () => "Remove")
 						.with("replace", () => "Replace")

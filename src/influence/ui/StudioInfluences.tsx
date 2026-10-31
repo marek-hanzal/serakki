@@ -38,7 +38,7 @@ const influenceHelp = {
 	content: (
 		<Markdown>
 			{
-				"**An Influence names a change that applies when its Condition passes.** Keep a shared idea in one definition and use it wherever that kind of change is supported.\n\nFor example, attach **Pollution** to several crop recipes to make them take longer near smoke. A shrine could instead reduce a jump's Unit cost once a matching cost change is available. The place using an Influence decides which kinds of change it accepts.\n\n**All** shows the whole catalog. **Unused** shows Influences that no saved Line references. Each Line counts as one use, even when its Condition currently fails. Remove those references before deleting an Influence."
+				"**An Influence names a change that applies when its Condition passes.** Keep a shared idea in one definition and use it wherever that kind of change is supported.\n\nFor example, attach **Pollution** to several crop recipes to make them take longer near smoke. A shrine could instead reduce a jump's material cost once a matching cost change is available. The place using an Influence decides which kinds of change it accepts.\n\n**All** shows the whole catalog. **Unused** shows Influences with no saved Production assignments. Each assignment counts as one use, even when its Condition currently fails. Remove those references before deleting an Influence."
 			}
 		</Markdown>
 	),

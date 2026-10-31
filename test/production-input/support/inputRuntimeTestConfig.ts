@@ -113,10 +113,6 @@ export const inputRuntimeTestConfig = GameConfigSchema.parse({
 				id: "stone",
 			}),
 			lines: [],
-			units: {
-				amount: 2,
-				lines: [],
-			},
 		},
 	},
 	spaces: [

@@ -33,11 +33,6 @@ const formatRuntimeFn = (report: GameIncidentReport) => {
 			"",
 			`### ${formatGameDiagnosticItemReferenceTextFn(item.item)}`,
 			"",
-			...(item.remainingUnits === undefined
-				? []
-				: [
-						`- Remaining units: ${item.remainingUnits}`,
-					]),
 			...(item.remainingDurationMs === undefined
 				? []
 				: [

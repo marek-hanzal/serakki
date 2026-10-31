@@ -26,10 +26,6 @@ it("preserves selected branch provenance, disabled and zero-chance facts, and ex
 											max: 4,
 										},
 										mode: "reserve",
-										units: {
-											cost: 3,
-											from: "self",
-										},
 									},
 								],
 								outcome: [
@@ -127,9 +123,7 @@ it("preserves selected branch provenance, disabled and zero-chance facts, and ex
 		"item:input",
 	]);
 	expect(text).toContain("enable Condition: Never [condition:condition:never]");
-	expect(text).toContain(
-		"input [item:input]; distance=close; ×2–4; mode=reserve; units cost=3; paid by=self",
-	);
+	expect(text).toContain("input [item:input]; distance=close; ×2–4; mode=reserve");
 	expect(text).toContain("Output set 1 enable Condition: Set guard [condition:set-guard]");
 	expect(text).toContain("Output set 1/2; relative weight=7");
 	expect(text).toContain("Output set 1 disable Condition: Never [condition:condition:never]");

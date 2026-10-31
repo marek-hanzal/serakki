@@ -93,20 +93,16 @@ const createLifecycleConfig = ({
 	effect = "keep",
 	sourceProducer = false,
 	targetProducer = false,
-	resultUnits,
 	resultDurationMs,
 	sourceInputItemId = "material",
-	targetUnits,
 	targetDurationMs,
 	ownerInputItemId = "material",
 }: {
 	action?: "consume" | "use";
 	effect?: "keep" | "remove" | "replace";
-	resultUnits?: number;
 	resultDurationMs?: number;
 	sourceInputItemId?: string;
 	sourceProducer?: boolean;
-	targetUnits?: number;
 	targetDurationMs?: number;
 	targetProducer?: boolean;
 	ownerInputItemId?: string;
@@ -167,12 +163,6 @@ const createLifecycleConfig = ({
 					id: "target",
 				}),
 				lines: [],
-				units:
-					targetUnits === undefined
-						? undefined
-						: {
-								amount: targetUnits,
-							},
 			}),
 		)
 		.otherwise(({ targetDurationMs: durationMs }) => ({
@@ -238,12 +228,6 @@ const createLifecycleConfig = ({
 								id: "result",
 							}),
 							lines: [],
-							units:
-								resultUnits === undefined
-									? undefined
-									: {
-											amount: resultUnits,
-										},
 						}
 					: {
 							...baseItem({
@@ -259,10 +243,6 @@ const createLifecycleConfig = ({
 					id: "material",
 				}),
 				lines: [],
-				units: {
-					amount: 2,
-					lines: [],
-				},
 			},
 			owner: producerItem({
 				id: "owner",
@@ -715,10 +695,6 @@ describe("mergeItemsFx participant lifecycle", () => {
 							durationMs: 10_000,
 							lines: [],
 						},
-						units: {
-							amount: 5,
-							lines: [],
-						},
 					},
 				},
 			});
@@ -740,7 +716,7 @@ describe("mergeItemsFx participant lifecycle", () => {
 				items: [
 					{
 						...boardItem("source", 0),
-						remainingUnits: 3,
+
 						schedule: {
 							pulseSequence: 2,
 							remainingIntervalMs: 3_000,
@@ -789,7 +765,7 @@ describe("mergeItemsFx participant lifecycle", () => {
 							y: 0,
 						},
 					},
-					remainingUnits: 3,
+
 					schedule: result.before.items.find((item) => item.id === "runtime:source")
 						?.schedule,
 				});
@@ -918,7 +894,6 @@ describe("mergeItemsFx participant lifecycle", () => {
 	it("initializes replacement state through the canonical runtime-item constructor", () => {
 		const config = createLifecycleConfig({
 			effect: "replace",
-			resultUnits: 2,
 		});
 		const state = {
 			cheats: {
@@ -958,14 +933,8 @@ describe("mergeItemsFx participant lifecycle", () => {
 			id: "runtime:target",
 			item: {
 				uid: "result",
-				units: {
-					amount: 2,
-					lines: [],
-				},
 			},
 			location: beforeTarget?.location,
-
-			remainingUnits: undefined,
 		});
 		expect(replaced?.revision).not.toBe(beforeTarget?.revision);
 	});
@@ -1023,137 +992,6 @@ describe("mergeItemsFx participant lifecycle", () => {
 		});
 	});
 
-	it("preserves spent units through a compatible replacement", () => {
-		const config = createLifecycleConfig({
-			effect: "replace",
-			resultUnits: 36,
-			targetUnits: 18,
-		});
-		const state = {
-			cheats: {
-				enabled: false,
-				everEnabled: false,
-				speedUpGameplay: false,
-			},
-			time: 720,
-			currentSpace: readSpaceInstanceIdFn({
-				spaceUid: "home",
-			}),
-			spaceUidByInstance: {
-				[readSpaceInstanceIdFn({
-					spaceUid: "home",
-				})]: "home",
-			},
-			items: [
-				boardItem("source", 0),
-				{
-					...boardItem("target", 1),
-					remainingUnits: 5,
-				},
-			],
-			jobQueue: [],
-			jobs: [],
-		} satisfies StateSchema.Type;
-		const result = Effect.runSync(
-			attemptMergeFx().pipe(
-				useGameFx({
-					config,
-					state,
-				}),
-			),
-		);
-
-		expect(Result.isSuccess(result.attempt)).toBe(true);
-		expect(result.after.items.find((item) => item.id === "runtime:target")).toMatchObject({
-			item: {
-				uid: "result",
-				units: {
-					amount: 36,
-					lines: [],
-				},
-			},
-			remainingUnits: 23,
-		});
-	});
-
-	it.each([
-		{
-			resultUnits: undefined,
-			succeeds: true,
-		},
-		{
-			resultUnits: 12,
-			succeeds: false,
-		},
-	])(
-		"replaces a worn target with a unitless result but rejects exhausted finite results: $resultUnits",
-		({ resultUnits, succeeds }) => {
-			const config = createLifecycleConfig({
-				effect: "replace",
-				targetUnits: 18,
-				resultUnits,
-			});
-			const state = {
-				cheats: {
-					enabled: false,
-					everEnabled: false,
-					speedUpGameplay: false,
-				},
-				time: 720,
-				currentSpace: readSpaceInstanceIdFn({
-					spaceUid: "home",
-				}),
-				spaceUidByInstance: {
-					[readSpaceInstanceIdFn({
-						spaceUid: "home",
-					})]: "home",
-				},
-				items: [
-					boardItem("source", 0),
-					{
-						...boardItem("target", 1),
-						remainingUnits: 5,
-					},
-				],
-				jobQueue: [],
-				jobs: [],
-			} satisfies StateSchema.Type;
-			const result = Effect.runSync(
-				attemptMergeFx().pipe(
-					useGameFx({
-						config,
-						state,
-					}),
-				),
-			);
-
-			if (succeeds) {
-				expect(Result.isSuccess(result.attempt)).toBe(true);
-				expect(result.after.items.some((item) => item.id === "runtime:source")).toBe(false);
-				const replacement = result.after.items.find((item) => item.id === "runtime:target");
-				expect(replacement).toMatchObject({
-					item: {
-						uid: "result",
-					},
-					location: {
-						scope: "board",
-						position: {
-							x: 1,
-							y: 0,
-						},
-					},
-				});
-				expect(replacement?.remainingUnits).toBeUndefined();
-				return;
-			}
-			expect(Result.isFailure(result.attempt)).toBe(true);
-			if (Result.isFailure(result.attempt)) {
-				expect(result.attempt.failure._tag).toBe("ItemStatefulError");
-			}
-			expect(result.after).toEqual(result.before);
-		},
-	);
-
 	it("rejects replacing stateful targets but remove releases buffered inputs", () => {
 		for (const effect of [
 			"replace",
@@ -1193,8 +1031,6 @@ describe("mergeItemsFx participant lifecycle", () => {
 							}),
 							inputIndex: 0,
 						},
-
-						remainingUnits: 1,
 					},
 				],
 				jobQueue: [],
@@ -1222,7 +1058,6 @@ describe("mergeItemsFx participant lifecycle", () => {
 					(item) => item.id === "runtime:target:material",
 				);
 				expect(released).toMatchObject({
-					remainingUnits: 1,
 					location: {
 						scope: "board",
 					},

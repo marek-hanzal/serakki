@@ -76,37 +76,6 @@ const createDisabledJobConfig = () => {
 	});
 };
 
-const createExhaustedUnitJobConfig = () => {
-	const base = createJobTestConfig(2);
-	const forge = base.items.forge;
-	return GameConfigSchema.parse({
-		...base,
-		items: {
-			...base.items,
-			forge: {
-				...forge,
-				units: {
-					amount: 1,
-				},
-				lines: forge.lines.map((line) => ({
-					...line,
-					input: line.input.map((input, index) =>
-						index === 0
-							? {
-									...input,
-									units: {
-										cost: 2,
-										from: "self",
-									},
-								}
-							: input,
-					),
-				})),
-			},
-		},
-	});
-};
-
 const createTimedQueueJobConfig = () => {
 	const base = createJobTestConfig(3);
 	const forge = base.items.forge;
@@ -401,44 +370,6 @@ describe("enqueueLineFx", () => {
 		}
 		expect(result.runtime.jobs).toEqual([]);
 		expect(result.runtime.jobQueue).toEqual([]);
-	});
-
-	it("rejects exhausted self units even while concrete material is missing", () => {
-		const result = Effect.runSync(
-			Effect.gen(function* () {
-				yield* spawnItemFx({
-					id: props.ownerItemId,
-					itemUid: "forge",
-					location: {
-						scope: "board",
-						space: readSpaceInstanceIdFn({
-							spaceUid: "initial",
-						}),
-						position: {
-							x: 0,
-							y: 0,
-						},
-					},
-				});
-				return yield* Effect.result(enqueueLineFx(props));
-			}).pipe(
-				useGameFx({
-					config: createExhaustedUnitJobConfig(),
-				}),
-			),
-		);
-
-		expect(Result.isFailure(result)).toBe(true);
-		if (Result.isFailure(result)) {
-			expect(result.failure).toMatchObject({
-				_tag: "LineRunUnavailableError",
-				ownerItemId: props.ownerItemId,
-				executionUid: readItemLineUseUidFn({
-					type: "production",
-					uid: "line:forge:run",
-				}),
-			});
-		}
 	});
 
 	it("preserves authoritative queue capacity", () => {

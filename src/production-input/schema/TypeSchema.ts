@@ -6,7 +6,6 @@ import { z } from "zod";
 export const TypeSchema = z
 	.enum({
 		Materials: "materials",
-		Units: "units",
 	})
 	.meta({
 		id: "input.TypeSchema",

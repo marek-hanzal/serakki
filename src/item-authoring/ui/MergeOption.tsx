@@ -18,7 +18,6 @@ export const MergeOption = ({
 	const effects = {
 		keep: "Keep",
 		remove: "Remove",
-		spend: "Spend",
 		replace: "Replace",
 		stack: "Stack",
 		restore: "Restore",
@@ -27,7 +26,6 @@ export const MergeOption = ({
 		space: "Space",
 		use: "Use",
 		consume: "Consume",
-		spend: "Spend",
 	};
 	return (
 		<StudioCollectionOption

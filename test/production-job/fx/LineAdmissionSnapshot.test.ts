@@ -102,16 +102,15 @@ describe("line admission exact snapshot reads", () => {
 				remainingDurationMs: 0,
 			},
 		};
-		const depleted = {
-			...itemFn("depleted", inputFn("owner", "depleted-line")),
-			remainingUnits: 0,
+		const buffered = {
+			...itemFn("buffered", inputFn("owner", "buffered-line")),
 		};
 		const runtime = runtimeFn([
 			owner,
 			...outbound,
 			returning,
 			expired,
-			depleted,
+			buffered,
 		]);
 		const snapshot = Effect.runSync(createLineAdmissionSnapshotFx(runtime));
 		const props = {
@@ -153,7 +152,7 @@ describe("line admission exact snapshot reads", () => {
 		const fresh = runtimeFn([
 			owner,
 			deliveryFn("retargeted", "owner", "other"),
-			depleted,
+			buffered,
 		]);
 		const next = Effect.runSync(createLineAdmissionSnapshotFx(fresh));
 		expect(

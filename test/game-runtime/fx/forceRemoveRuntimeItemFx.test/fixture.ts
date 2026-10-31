@@ -103,11 +103,6 @@ export const fixtureFn = (width = 2) => {
 			},
 			tool: {
 				...base.items.tool,
-
-				units: {
-					amount: 2,
-					lines: [],
-				},
 			},
 			water: {
 				...base.items.water,
@@ -149,7 +144,6 @@ export const fixtureFn = (width = 2) => {
 			jobId: "job",
 			inputIndex: 1,
 		}),
-		remainingUnits: 1,
 	};
 	const buffer = itemFn("buffer", "holder", inputFn(owner.id, 0));
 	const child = itemFn("child", "water", inputFn(buffer.id, 0, "line:forge:run"));

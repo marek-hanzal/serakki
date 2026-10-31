@@ -19,7 +19,6 @@ export namespace abortJobRuntimeFx {
 		readonly jobId: IdSchema.Type;
 		readonly reason:
 			| "material-expired"
-			| "material-depleted"
 			| "material-transformed"
 			| "material-removed"
 			| "player-cancelled"

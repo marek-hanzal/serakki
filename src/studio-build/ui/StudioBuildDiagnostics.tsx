@@ -46,12 +46,6 @@ const readDiagnosticItemUidsFn = (diagnostic: GameDiagnosticSchema.Type): Readon
 	return match(diagnostic)
 		.with(
 			{
-				code: "input:units-invalid",
-			},
-			{
-				code: "merge:invalid",
-			},
-			{
 				code: "line:duplicate-uid",
 			},
 			{
@@ -60,19 +54,6 @@ const readDiagnosticItemUidsFn = (diagnostic: GameDiagnosticSchema.Type): Readon
 			(diagnostic) => {
 				return [
 					diagnostic.ownerItemUid,
-				];
-			},
-		)
-		.with(
-			{
-				code: "units:stochastic-renewal",
-			},
-			{
-				code: "units:missing-renewal",
-			},
-			(diagnostic) => {
-				return [
-					diagnostic.itemUid,
 				];
 			},
 		)
@@ -101,14 +82,8 @@ const readDiagnosticItemUidsFn = (diagnostic: GameDiagnosticSchema.Type): Readon
 const readOwnedItemSectionFn = (diagnostic: GameDiagnosticSchema.Type): SectionId | undefined => {
 	return match(diagnostic.code)
 		.returnType<SectionId | undefined>()
-		.with("merge:invalid", () => {
-			return "merges";
-		})
-		.with("input:units-invalid", "line:duplicate-uid", "production:multiple-selections", () => {
+		.with("line:duplicate-uid", "production:multiple-selections", () => {
 			return "production";
-		})
-		.with("units:stochastic-renewal", "units:missing-renewal", () => {
-			return "units";
 		})
 		.with("resource:missing", () => {
 			return "artwork";
@@ -136,9 +111,7 @@ const readStudioGameDiagnosticTargetsFn = (
 						kind: "item",
 						itemUid: item.uid,
 						sectionId:
-							pathSection === "lifetime" ||
-							pathSection === "interval" ||
-							pathSection === "units"
+							pathSection === "lifetime" || pathSection === "interval"
 								? pathSection
 								: (itemSection ?? pathSection ?? "identity"),
 						label: item.title,

@@ -87,8 +87,6 @@ it("stacks fresh forms and restores exact predecessors LIFO at the transported t
 		),
 	);
 	expect(result.fed.id).not.toBe(result.before.id);
-	expect(result.fed.remainingUnits).toBeUndefined();
-	expect(result.fed.item.units?.amount).toBe(8);
 	expect(result.fed.schedule).toMatchObject({
 		remainingDurationMs: 20_000,
 		remainingIntervalMs: 2_000,
@@ -97,7 +95,6 @@ it("stacks fresh forms and restores exact predecessors LIFO at the transported t
 		original: null,
 	});
 	expect(result.pushed.items.find(({ id }) => id === "original")).toMatchObject({
-		remainingUnits: 2,
 		mergeSequence: 5,
 		schedule: result.before.schedule,
 		location: {
@@ -113,7 +110,6 @@ it("stacks fresh forms and restores exact predecessors LIFO at the transported t
 	expect(result.firstRestored.location).toEqual(result.moved.location);
 	expect(result.original.id).toBe(result.before.id);
 	expect(result.original.location).toEqual(result.moved.location);
-	expect(result.original.remainingUnits).toBe(2);
 	expect(result.original.schedule).toEqual(result.before.schedule);
 	expect(result.original.revision).not.toBe(result.before.revision);
 	expect(
@@ -123,7 +119,7 @@ it("stacks fresh forms and restores exact predecessors LIFO at the transported t
 	expect(result.afterStale).toBe(result.transition);
 });
 
-it("admits the 64th form and atomically rejects repeated 65th pushes without spending the source or flooding diagnostics", () => {
+it("admits the 64th form and atomically rejects repeated 65th pushes without consuming the source or flooding diagnostics", () => {
 	const records: DiagnosticRecordSchema.Type[] = [];
 	const state = stateFn([
 		{
@@ -164,7 +160,7 @@ it("admits the 64th form and atomically rejects repeated 65th pushes without spe
 			};
 		}).pipe(
 			useGameFx({
-				config: configFn("spend"),
+				config: configFn("use"),
 				state,
 			}),
 			Effect.provideService(ApplicationDiagnostics, {
@@ -182,7 +178,6 @@ it("admits the 64th form and atomically rejects repeated 65th pushes without spe
 			runtime: result.before.runtime,
 		}),
 	).toHaveLength(64);
-	expect(result.before.runtime.items.find(({ id }) => id === "food")?.remainingUnits).toBe(2);
 	for (const attempted of [
 		result.first,
 		result.second,

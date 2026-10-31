@@ -12,7 +12,7 @@ Saved Influences open in read-only **Detail**. Choose **Edit** to change one, or
 
 An Influence pairs a **Condition** with a reusable **change**. Give it a name that explains the idea, such as **Frost**, **Blessing** or **Pollution**. Wherever it is used, the change applies only when its Condition passes.
 
-For example, frost might make a journey take longer, while a shrine might make a jump cost fewer Units. Each place must support the kind of change you choose: a time change affects duration, while a Unit change affects a cost or quantity.
+For example, frost might make a journey take longer, while a shrine might make a jump require fewer materials. Each place must support the kind of change you choose: a time change affects duration, while a quantity change affects a cost or amount.
 
 Choose an existing Condition. Changing a shared Condition also changes what this Influence requires.
 
@@ -24,7 +24,7 @@ The choice stays fixed while you edit its settings. To choose a different kind o
 
 ## Time changes
 
-The editor currently offers changes to duration. Unit costs and quantities are examples of other uses for Influences; those change types are not available yet.
+The editor currently offers changes to duration. Material costs and output quantities are examples of other uses for Influences; those change types are not available yet.
 
 ### Duration multiplier
 

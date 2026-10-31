@@ -61,7 +61,6 @@ Query hiding follows physical material ancestry only. The authored in-stack fact
 | `game-time` | Game-minute scalar, fixed-step clock calculation and derived period/phase enums | [`../game-time/fn/readGameTimeFn.ts`](../game-time/fn/readGameTimeFn.ts), [`../game-time/fn/advanceGameTimeFn.ts`](../game-time/fn/advanceGameTimeFn.ts) |
 | `game-tick` | Elapsed budget, fixed-step replay, lifecycle order and loop | [`../game-tick/fx/advanceRuntimeStepFx.ts`](../game-tick/fx/advanceRuntimeStepFx.ts) |
 | `item-schedule` | Interval pulses, one-shot Lifetime across storage and atomic timer reactions | [`../item-schedule/fx/advanceItemSchedulesFx.ts`](../item-schedule/fx/advanceItemSchedulesFx.ts) |
-| `production-action` | Concrete Unit values and the direct one-shot depletion reaction | [`../production-action/fx/attemptUnitsLineFx.ts`](../production-action/fx/attemptUnitsLineFx.ts) |
 | `game-persistence` | Serializable State, hydration, save codec and autosave | [`../game-persistence/schema/StateSchema.ts`](../game-persistence/schema/StateSchema.ts) |
 | `game-session` | One Runtime/Tick/save scope, command admission, subscriptions and fail-stop | [`../game-session/fx/createGameSessionFx.ts`](../game-session/fx/createGameSessionFx.ts) |
 | `playable-game` | Package-independent Game capability, semantic Resource catalog and URLs | [`../playable-game/type/PlayableGame.ts`](../playable-game/type/PlayableGame.ts) |
@@ -76,7 +75,7 @@ The module graph is acyclic; this domain-level island is not.
 - `game-runtime ↔ game-event` crosses at different layers. Runtime owns publication and imports event contracts; event projection may read already-committed Runtime facts. Events stay downstream truth.
 - `game-session → game-runtime + game-tick + game-persistence` is lifecycle composition. Those owners do not import Game Session.
 - `installed-game → playable-game → game-session` is the live capability direction. Package identity never enters Game Session.
-- `game-tick → production-delivery + production-job + item-schedule` is orchestration. Those lifecycle owners cannot import Tick's clock, replay or loop. Only Production owns Jobs and requests; immediate reactions compose shared Line evaluation, Unit value mutation and Outcome operations directly.
+- `game-tick → production-delivery + production-job + item-schedule` is orchestration. Those lifecycle owners cannot import Tick's clock, replay or loop. Only Production owns Jobs and requests; immediate reactions compose shared Line evaluation and Outcome operations directly.
 
 See [`../production-line/README.md`](../production-line/README.md) for the production half of the behavior cluster.
 
@@ -144,7 +143,7 @@ Runtime item IDs, revisions, and job IDs use the injectable [`RuntimeIdentityFx`
 
 `createGameSessionFx` captures the host's exact Effect Clock, Tick Clock and Runtime Identity capability at construction and provides them through the child runtime's bootstrap and retained Context. Hydration, later commands, synchronous reads, Tick and autosave therefore use the same selected host capabilities. The session still owns its child runtime and Scope; other host services and registries are not inherited.
 
-Merge owns the persisted per-item `mergeSequence` random-stream cursor. Successful source merges advance it atomically, including nested participant depletion rolls; blocked retries and hydration retain it. It is history for the surviving identity, not input/production ownership, and does not restrict merge reuse. Runtime and State item schemas carry it; `fromRuntimeFn` and `fromStateFx` preserve it while session revisions remain transient.
+Merge owns the persisted per-item `mergeSequence` random-stream cursor. Successful source merges advance it atomically, including nested participant interactions; blocked retries and hydration retain it. It is history for the surviving identity, not input/production ownership, and does not restrict merge reuse. Runtime and State item schemas carry it; `fromRuntimeFn` and `fromStateFx` preserve it while session revisions remain transient.
 
 ### Performance diagnostics
 
@@ -163,7 +162,7 @@ For a slow Board, compare normal and accelerated windows for the same session an
 
 [`forceRemoveRuntimeItemFx`](fx/forceRemoveRuntimeItemFx.ts) plans general forced removal on an explicit Runtime: cancel owned jobs/queue, consume aborted inputs, remove the root, return reservations before buffers, and reconcile any parent material job. [`discardRuntimeItemTreeFx`](fx/discardRuntimeItemTreeFx.ts) destroys only an idle passive ownership tree and returns exact loss facts. [`placeRuntimeItemBestEffortFx`](../item-placement/fx/placeRuntimeItemBestEffortFx.ts) returns the exact item identity when a cell is available and reports explicit capacity overflow otherwise. These operations never publish; the enclosing Runtime transaction commits state and all events together.
 
-The explicit Remove Outcome uses strict return capacity through this same cleanup owner; a bulk caller must request discard overflow explicitly. Lifetime and Units never choose removal policy implicitly. Speed-up changes neither removal nor Outcome policy. Removal, returns, authored output and facts remain within their enclosing unpublished transaction.
+The explicit Remove Outcome uses strict return capacity through this same cleanup owner; a bulk caller must request discard overflow explicitly. Lifetime never chooses removal policy implicitly. Speed-up changes neither removal nor Outcome policy. Removal, returns, authored output and facts remain within their enclosing unpublished transaction.
 
 
 ### Installed save slots

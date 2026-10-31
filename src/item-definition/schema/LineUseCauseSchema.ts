@@ -1,9 +1,8 @@
 import { z } from "zod";
 
-/** The configured one-shot pool behind a Line use; neither value implies Item removal. */
+/** The configured one-shot pool behind a Line use; its expiry does not imply Item removal. */
 export const LineUseCauseSchema = z.enum([
 	"expired",
-	"depleted",
 ]);
 export type LineUseCauseSchema = typeof LineUseCauseSchema;
 export namespace LineUseCauseSchema {

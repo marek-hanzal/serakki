@@ -213,9 +213,6 @@ export const adversarialConfigFn = () => {
 	return configFn(
 		{
 			A: itemFn("A", {
-				units: {
-					amount: 20,
-				},
 				lifetime: {
 					durationMs: 500,
 				},
@@ -235,10 +232,6 @@ export const adversarialConfigFn = () => {
 									min: 1,
 									max: 3,
 								},
-								units: {
-									from: "self",
-									cost: 2,
-								},
 							},
 							{
 								type: "materials",
@@ -247,44 +240,6 @@ export const adversarialConfigFn = () => {
 								quantity: {
 									min: 1,
 									max: 1,
-								},
-							},
-							{
-								type: "units",
-								query: queryFn("B", "near"),
-								units: {
-									from: "target",
-									cost: 3,
-								},
-							},
-							{
-								type: "units" as const,
-								query: {
-									distance: "self" as const,
-									selector: {
-										type: "item" as const,
-										itemUid: "A",
-									},
-								},
-								units: {
-									from: "self",
-									cost: 1,
-								},
-							},
-							{
-								type: "units",
-								query: queryFn("A", "self"),
-								units: {
-									from: "target",
-									cost: 1,
-								},
-							},
-							{
-								type: "units",
-								query: queryFn("B", "close"),
-								units: {
-									from: "self",
-									cost: 1,
 								},
 							},
 						],
@@ -298,8 +253,8 @@ export const adversarialConfigFn = () => {
 							type: "item",
 							itemUid: "B",
 						},
-						action: "spend",
-						effect: "spend",
+						action: "use",
+						effect: "keep",
 						outcome: outputFn("B"),
 					},
 					{
@@ -324,9 +279,6 @@ export const adversarialConfigFn = () => {
 				],
 			}),
 			B: itemFn("B", {
-				units: {
-					amount: 20,
-				},
 				lines: [
 					lineFn("B-L", {
 						input: [

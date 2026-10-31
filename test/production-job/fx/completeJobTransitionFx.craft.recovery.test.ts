@@ -21,7 +21,7 @@ import {
 	spawnCraftFx,
 } from "~test/production-job/fx/completeJobTransitionFx.craft.test/fixture";
 
-it("keeps a self-depleted owner and its job when completion output cannot fit", () => {
+it("keeps the owner and its job when completion output cannot fit", () => {
 	const result = runCraft(
 		Effect.gen(function* () {
 			const owner = yield* spawnCraftFx({

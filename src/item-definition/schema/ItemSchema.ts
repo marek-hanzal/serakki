@@ -5,7 +5,6 @@ import { IdSchema } from "~/game-value/schema/IdSchema";
 import { TitleSchema } from "~/game-value/schema/TitleSchema";
 import { MergeSchema } from "~/item-merge/schema/MergeSchema";
 import { ArtworkSchema } from "./ArtworkSchema";
-import { UnitsSchema } from "./UnitsSchema";
 
 import { z } from "zod";
 import { LifetimeSchema } from "~/item-schedule/schema/LifetimeSchema";
@@ -59,12 +58,6 @@ export const ItemSchema = z
 		 */
 		artwork: ArtworkSchema.describe("The visual artwork definition used to render this item."),
 		lighting: ItemLightingSchema.optional(),
-		/**
-		 * Optional finite unit supply initialized separately for each fresh item instance.
-		 */
-		units: UnitsSchema.optional().describe(
-			"The optional supply of units, such as health, resource stock, or uses, in each item instance.",
-		),
 		/**
 		 * Optional target-specific merges initiated when this item is dropped onto another item.
 		 */
@@ -138,11 +131,10 @@ export const ItemSchema = z
 		for (const consumer of [
 			"interval",
 			"lifetime",
-			"units",
 		] as const)
 			for (const [index, { lineUid }] of (item[consumer]?.lines ?? []).entries()) {
 				const line = item.lines.find(({ uid }) => uid === lineUid);
-				if (!line?.input.some((input) => input.type === "materials")) continue;
+				if (line === undefined || line.input.length === 0) continue;
 				context.addIssue({
 					code: "custom",
 					path: [
@@ -151,7 +143,7 @@ export const ItemSchema = z
 						index,
 						"lineUid",
 					],
-					message: `Line ${line.title} requires material delivery. Use it in Production; immediate reactions support Unit inputs only.`,
+					message: `Line ${line.title} requires material delivery. Use it in Production; immediate reactions require input-free Lines.`,
 				});
 			}
 	})

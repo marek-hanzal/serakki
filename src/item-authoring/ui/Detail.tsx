@@ -28,7 +28,6 @@ const showSectionHeadingFn = (sectionId: SectionId) => {
 			"merges",
 			"production",
 			"lifetime",
-			"units",
 			"interval",
 			"chain",
 			"paths",

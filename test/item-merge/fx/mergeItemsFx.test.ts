@@ -4,8 +4,6 @@ import { Effect, Result } from "effect";
 import { describe, expect, it } from "vitest";
 
 import { useGameFx } from "~test/support/useGameFx";
-
-import type { MergeSchema } from "~/item-merge/schema/MergeSchema";
 import { mergeItemsFx } from "~/item-merge/fx/mergeItemsFx";
 import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
 import type { StateSchema } from "~/game-persistence/schema/StateSchema";
@@ -95,24 +93,6 @@ const runMergeFx = () =>
 			transition,
 		};
 	});
-
-const spendRule = {
-	target: {
-		type: "item",
-		itemUid: "target",
-	},
-	action: "spend",
-	effect: "keep",
-} satisfies MergeSchema.Type;
-
-const targetSpendRule = {
-	target: {
-		type: "item",
-		itemUid: "target",
-	},
-	action: "consume",
-	effect: "spend",
-} satisfies MergeSchema.Type;
 
 describe("mergeItemsFx", () => {
 	it("lets a manual merge Move cascade to a different target without revisiting its first pair", () => {
@@ -319,175 +299,6 @@ describe("mergeItemsFx", () => {
 				(event) => event.type === GameEventEnumSchema.enum.ItemSpawned,
 			),
 		).toBe(true);
-	});
-
-	it("spends one real source unit for a Spend merge", () => {
-		const result = Effect.runSync(
-			runMergeFx().pipe(
-				useGameFx({
-					config: createMergeTestConfig({
-						rule: spendRule,
-						sourceUnits: {
-							amount: 2,
-						},
-					}),
-					state: makeState({}),
-				}),
-			),
-		);
-
-		expect(result.after.items.find((item) => item.id === "runtime:source")).toMatchObject({
-			remainingUnits: 1,
-		});
-		expect(result.after.items.find((item) => item.id === "runtime:target")).toMatchObject({
-			item: {
-				uid: "target",
-			},
-		});
-	});
-
-	it("rejects a Spend merge when the source has no units without changing runtime", () => {
-		const result = Effect.runSync(
-			Effect.gen(function* () {
-				const before = yield* readRuntimeFx();
-				const attempt = yield* Effect.result(runMergeFx());
-				return {
-					after: yield* readRuntimeFx(),
-					attempt,
-					before,
-				};
-			}).pipe(
-				useGameFx({
-					config: createMergeTestConfig({
-						rule: spendRule,
-					}),
-					state: makeState({}),
-				}),
-			),
-		);
-
-		expect(Result.isFailure(result.attempt)).toBe(true);
-		if (Result.isFailure(result.attempt)) {
-			expect(result.attempt.failure).toMatchObject({
-				_tag: "ItemUnitsUnavailableError",
-				itemId: "runtime:source",
-				remainingUnits: 0,
-			});
-		}
-		expect(result.after).toEqual(result.before);
-	});
-
-	it("settles the source Unit reaction immediately after its last spent unit", () => {
-		const result = Effect.runSync(
-			runMergeFx().pipe(
-				useGameFx({
-					config: createMergeTestConfig({
-						rule: spendRule,
-						sourceUnits: {
-							amount: 1,
-						},
-						sourceTerminationOutcome: guaranteedMergeOutput(),
-					}),
-					state: makeState(),
-				}),
-			),
-		);
-		expect(result.after.items.some((item) => item.id === "runtime:source")).toBe(false);
-		expect(result.after.items.some((item) => item.item.uid === "output")).toBe(true);
-		expect(result.after.jobs).toEqual([]);
-		expect(result.after.jobQueue).toEqual([]);
-		expect(result.transition.events.some((event) => event.type === "job:queued")).toBe(false);
-	});
-
-	it("spends one real unit from a Spend merge target", () => {
-		const result = Effect.runSync(
-			runMergeFx().pipe(
-				useGameFx({
-					config: createMergeTestConfig({
-						rule: targetSpendRule,
-						targetUnits: {
-							amount: 2,
-						},
-					}),
-					state: makeState(),
-				}),
-			),
-		);
-
-		expect(result.after.items.find((item) => item.id === "runtime:target")).toMatchObject({
-			remainingUnits: 1,
-		});
-		expect(result.transition.events).toEqual([
-			result.event,
-			expect.objectContaining({
-				type: "item:removed",
-				snapshot: expect.objectContaining({
-					id: "runtime:source",
-				}),
-			}),
-			{
-				type: GameEventEnumSchema.enum.ItemUnitSpent,
-				itemId: "runtime:target",
-				itemUid: "target",
-				location: result.before.items.find((item) => item.id === "runtime:target")
-					?.location,
-				previousUnits: 2,
-				resultingUnits: 1,
-			},
-		]);
-	});
-
-	it("settles the target Unit reaction immediately after its last spent unit", () => {
-		const result = Effect.runSync(
-			runMergeFx().pipe(
-				useGameFx({
-					config: createMergeTestConfig({
-						rule: targetSpendRule,
-						targetUnits: {
-							amount: 1,
-						},
-						targetTerminationOutcome: guaranteedMergeOutput(),
-					}),
-					state: makeState(),
-				}),
-			),
-		);
-		expect(result.after.items.some((item) => item.id === "runtime:target")).toBe(false);
-		expect(result.after.items.some((item) => item.item.uid === "output")).toBe(true);
-		expect(result.after.jobs).toEqual([]);
-		expect(result.after.jobQueue).toEqual([]);
-		expect(result.transition.events.some((event) => event.type === "job:queued")).toBe(false);
-	});
-
-	it("rejects a Spend target without Units without changing runtime", () => {
-		const result = Effect.runSync(
-			Effect.gen(function* () {
-				const before = yield* readRuntimeFx();
-				const attempt = yield* Effect.result(runMergeFx());
-				return {
-					after: yield* readRuntimeFx(),
-					attempt,
-					before,
-				};
-			}).pipe(
-				useGameFx({
-					config: createMergeTestConfig({
-						rule: targetSpendRule,
-					}),
-					state: makeState(),
-				}),
-			),
-		);
-
-		expect(Result.isFailure(result.attempt)).toBe(true);
-		if (Result.isFailure(result.attempt)) {
-			expect(result.attempt.failure).toMatchObject({
-				_tag: "ItemUnitsUnavailableError",
-				itemId: "runtime:target",
-				remainingUnits: 0,
-			});
-		}
-		expect(result.after).toEqual(result.before);
 	});
 
 	it("uses the first source-owned matching rule and never synthesizes the reverse direction", () => {

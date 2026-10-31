@@ -135,14 +135,6 @@ const operationDetailsFn = (
 				`intervalSeconds=${interval.intervalSeconds}`,
 			],
 		)
-		.with(
-			{
-				kind: "depletion",
-			},
-			(depletion) => [
-				`units=${depletion.amount}`,
-			],
-		)
 		.exhaustive(),
 	`operationId=${identityFn(operation.id)}`,
 ];
@@ -375,13 +367,6 @@ const bodyFn = (result: GraphDiscoveryResult, query: Query): string => {
 												},
 												(value) =>
 													`Lifetime; durationSeconds=${value.durationSeconds}`,
-											)
-											.with(
-												{
-													kind: "depletion",
-												},
-												(value) =>
-													`Units depletion; initialUnits=${value.initialUnits}`,
 											)
 											.exhaustive()}; operationId=${identityFn(step.evidence.scheduling.operationId)}`,
 									]),

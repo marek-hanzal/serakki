@@ -3,8 +3,6 @@ import { z } from "zod";
 /** Each kind keeps one authored role; consumers may select several without merging occurrences. */
 export const GraphEdgeKindSchema = z.enum([
 	"line-material",
-	"line-unit-selector",
-	"line-unit-cost",
 	"line-item-outcome",
 	"line-condition",
 	"line-influence",
@@ -22,9 +20,6 @@ export const GraphEdgeKindSchema = z.enum([
 	"merge-target-replacement",
 	"merge-item-outcome",
 	"merge-space",
-	"merge-source-spend",
-	"merge-target-spend",
-	"depletion-item-outcome",
 	"rule-reference",
 	"space-outcome",
 	"space-reset-outcome",

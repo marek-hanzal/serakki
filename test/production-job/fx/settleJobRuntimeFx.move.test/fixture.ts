@@ -186,10 +186,7 @@ export const config = GameConfigSchema.parse({
 					},
 				],
 			},
-			units: {
-				amount: 2,
-				lines: [],
-			},
+
 			lines: [
 				lineFn("open-tool", {
 					outcome: tableFn([

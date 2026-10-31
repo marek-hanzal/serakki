@@ -132,7 +132,6 @@ export const forceDeleteFx = Effect.fn("forceDeleteStudioItemFx")(function* ({
 			for (const type of [
 				"lifetime",
 				"interval",
-				"units",
 			] as const)
 				if (owner[type] !== undefined)
 					candidate[type] = {

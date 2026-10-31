@@ -5,7 +5,6 @@ import { z } from "zod";
  */
 export const TargetEffectSchema = z
 	.enum({
-		Spend: "spend",
 		Keep: "keep",
 		Remove: "remove",
 		Replace: "replace",

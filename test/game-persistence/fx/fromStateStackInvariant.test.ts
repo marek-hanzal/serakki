@@ -20,10 +20,7 @@ const config = GameConfigSchema.parse({
 		...baseConfig.items,
 		forge: {
 			...baseConfig.items.forge,
-			units: {
-				amount: 4,
-				lines: [],
-			},
+
 			lifetime: {
 				durationMs: 1_000,
 				lines: [],
@@ -183,7 +180,7 @@ it("round-trips 64 exact forms, mutable predecessor state and independent rooms 
 			return {
 				...item,
 				itemUid: "forge",
-				remainingUnits: 2,
+
 				mergeSequence: 7,
 				schedule: {
 					remainingDurationMs: 700,

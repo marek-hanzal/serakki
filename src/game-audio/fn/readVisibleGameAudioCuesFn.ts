@@ -40,12 +40,6 @@ export const readVisibleGameAudioCuesFn = (
 				{
 					type: GameEventEnumSchema.enum.ItemMoved,
 				},
-				{
-					type: GameEventEnumSchema.enum.ItemUnitSpent,
-				},
-				{
-					type: GameEventEnumSchema.enum.ItemDepleted,
-				},
 				(event) => event.location.space,
 			)
 			.with(

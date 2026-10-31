@@ -9,12 +9,7 @@ import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
 import { createJobTestConfig } from "~test/production-job/support/jobTestConfig";
 import { existsWhen } from "~test/production-job/support/lineTestRuntime";
 
-export type Blocker =
-	| "missing-input"
-	| "rule"
-	| "self-unit"
-	| "aggregate-self-unit"
-	| "target-unit";
+export type Blocker = "missing-input" | "rule";
 
 export const createBlockedQueueFixture = (blocker: Blocker) => {
 	const base = createJobTestConfig(2);
@@ -33,14 +28,6 @@ export const createBlockedQueueFixture = (blocker: Blocker) => {
 			max: 2,
 		},
 		mode: "consume",
-		...(blocker === "self-unit" || blocker === "aggregate-self-unit"
-			? {
-					units: {
-						from: "self",
-						cost: blocker === "self-unit" ? 4 : 2,
-					},
-				}
-			: {}),
 	};
 	const config = GameConfigSchema.parse({
 		...constantConditions,
@@ -72,51 +59,6 @@ export const createBlockedQueueFixture = (blocker: Blocker) => {
 						description: "Blocked work",
 						input: [
 							material,
-							...(blocker === "aggregate-self-unit"
-								? [
-										{
-											type: "materials",
-											query: {
-												distance: "far" as const,
-												selector: {
-													type: "item",
-													itemUid: "tool",
-												},
-											},
-											quantity: {
-												min: 1,
-												max: 1,
-											},
-											mode: "reserve",
-											...(blocker === "aggregate-self-unit"
-												? {
-														units: {
-															from: "self",
-															cost: 2,
-														},
-													}
-												: {}),
-										},
-									]
-								: []),
-							...(blocker === "target-unit"
-								? [
-										{
-											type: "units",
-											query: {
-												selector: {
-													type: "item",
-													itemUid: "payer",
-												},
-												distance: "close",
-											},
-											units: {
-												from: "target",
-												cost: 1,
-											},
-										},
-									]
-								: []),
 						],
 						enable:
 							blocker === "rule"
@@ -153,10 +95,6 @@ export const createBlockedQueueFixture = (blocker: Blocker) => {
 							hide: "condition:never",
 						},
 					],
-				},
-				units: {
-					amount: 3,
-					lines: [],
 				},
 			},
 		},
@@ -265,23 +203,6 @@ export const createBlockedQueueFixture = (blocker: Blocker) => {
 			},
 		],
 	};
-	if (blocker === "aggregate-self-unit") {
-		runtime.items.push({
-			id: "tool",
-			revision: "revision:tool",
-			item: config.items.tool,
-
-			location: {
-				scope: "input",
-				ownerItemId: "owner",
-				executionUid: readItemLineUseUidFn({
-					type: "production",
-					uid: "blocked",
-				}),
-				inputIndex: 1,
-			},
-		});
-	}
 	if (blocker !== "missing-input") {
 		runtime.items.push({
 			id: "supply",

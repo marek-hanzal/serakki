@@ -10,7 +10,7 @@ export namespace useItemLineInputs {
 	export interface Props extends Omit<readItemLineInputsFx.Props, "runtime"> {}
 }
 
-/** Selects live input slots; self-paid Units have no separate input thumbnail. */
+/** Selects the live material input slots. */
 export const useItemLineInputs = ({ ownerItemId, line }: useItemLineInputs.Props) => {
 	const game = useGameEngine();
 	const selectorFn = useCallback(
@@ -23,9 +23,7 @@ export const useItemLineInputs = ({ ownerItemId, line }: useItemLineInputs.Props
 				}),
 			);
 			if (Exit.isFailure(result)) throw result.cause;
-			return result.value.filter(
-				(input) => input.type !== "units" || input.distance !== "self",
-			);
+			return result.value;
 		},
 		[
 			game,

@@ -2,9 +2,9 @@ import { z } from "zod";
 import { LineAuthoringSchema } from "~/production-line/schema/LineAuthoringSchema";
 import { McpInputSchema } from "~/authoring-mcp/schema/McpInputSchema";
 
-/** New Lines use the Studio's separate material delivery and Unit payment inputs. */
+/** New Lines use the Studio's material delivery inputs. */
 export const McpLineAuthoringSchema = LineAuthoringSchema.safeExtend({
-	input: z.array(McpInputSchema).describe("Material delivery and separate unit payment inputs."),
+	input: z.array(McpInputSchema).describe("Material delivery inputs."),
 }).meta({
 	...LineAuthoringSchema.meta(),
 	id: "McpLineAuthoringSchema",

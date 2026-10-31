@@ -534,7 +534,7 @@ describe("main reconciliation / snapshot ownership", () => {
 		harness.travels[0]?.onCompleteFn?.();
 		expect(harness.disappears).toEqual([]);
 	});
-	it("crossfades a depleted owner in place while its other output flies from the captured pose", () => {
+	it("crossfades an expired owner in place while its other output flies from the captured pose", () => {
 		const consumed = createItem("runtime:producer", boardLocation);
 		const output = createItem("runtime:output", boardLocation);
 		const distant = createItem("runtime:distant", {
@@ -558,7 +558,7 @@ describe("main reconciliation / snapshot ownership", () => {
 			harness.reconciler.reconcileFx(
 				transition(2, [
 					{
-						type: GameEventEnumSchema.enum.ItemDepleted,
+						type: GameEventEnumSchema.enum.ItemExpired,
 						itemId: consumed.id,
 						itemUid: consumed.itemUid,
 						location: consumed.location,

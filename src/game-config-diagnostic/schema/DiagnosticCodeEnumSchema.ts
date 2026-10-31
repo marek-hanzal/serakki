@@ -13,17 +13,13 @@ export const DiagnosticCodeEnumSchema = z
 		SourceDuplicateProvider: "source:duplicate-provider",
 		ConfigMissingReference: "config:missing-reference",
 		SourceSchemaInvalid: "source:schema-invalid",
-		InputUnitsInvalid: "input:units-invalid",
-		MergeInvalid: "merge:invalid",
 		OutcomePositionInvalid: "outcome:position-invalid",
-		UnitRenewalStochastic: "units:stochastic-renewal",
 		SourceSchemaReferenceConflict: "source:schema-reference-conflict",
 		ConfigSchema: "config:schema",
 		LineDuplicateUid: "line:duplicate-uid",
 		ProductionDuplicateUid: "production:duplicate-uid",
 		ProductionMultipleSelections: "production:multiple-selections",
 		ConfigKeyUidMismatch: "config:key-uid-mismatch",
-		UnitRenewalMissing: "units:missing-renewal",
 	})
 	.meta({
 		id: "DiagnosticCodeEnumSchema",

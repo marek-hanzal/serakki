@@ -158,15 +158,10 @@ export const readItemDetailQueueFx = Effect.fn("readItemDetailQueueFx")(function
 					executionUid: request.executionUid,
 					runtime,
 				});
-				const nonMaterialInputsReady = start.run.input.every(
-					({ resolution: input }) => input.type === "materials" || input.ready,
-				);
-				if (!start.run.enable || !nonMaterialInputsReady)
-					return "blocked-condition" as const;
+				if (!start.run.enable) return "blocked-condition" as const;
 				const hardConditions = yield* Effect.result(
 					assertLineEnqueueConditionsFx({
 						resolution: start,
-						runtime,
 					}),
 				);
 				if (Result.isFailure(hardConditions)) return "blocked-condition" as const;

@@ -3,7 +3,6 @@ import { z } from "zod";
 import { RuntimeItemSchema } from "~/game-runtime/schema/RuntimeItemSchema";
 
 import { IdSchema } from "~/game-value/schema/IdSchema";
-import { NonNegativeIntegerSchema } from "~/game-value/schema/NonNegativeIntegerSchema";
 import { PositiveIntegerSchema } from "~/game-value/schema/PositiveIntegerSchema";
 import { BoardLocationSchema } from "~/item-location/schema/BoardLocationSchema";
 import { InputLocationSchema } from "~/item-location/schema/InputLocationSchema";
@@ -111,7 +110,6 @@ const jobAbortedEventSchema = z
 		reason: z.enum([
 			"owner-removed",
 			"material-expired",
-			"material-depleted",
 			"material-transformed",
 			"material-removed",
 			"player-cancelled",
@@ -134,7 +132,6 @@ const itemDiscardedEventSchema = z
 			"reservation",
 			"buffer",
 			"expiry-outcome",
-			"depletion-outcome",
 		]),
 		reason: z.enum([
 			"job-aborted",
@@ -259,33 +256,6 @@ const itemInputStoredEventSchema = z
 	})
 	.strict();
 
-const itemUnitSpentEventSchema = z
-	.object({
-		type: GameEventEnumSchema.extract([
-			"ItemUnitSpent",
-		]),
-		itemId: IdSchema,
-		itemUid: IdSchema,
-		location: BoardLocationSchema,
-		previousUnits: z.number().int().positive(),
-		resultingUnits: NonNegativeIntegerSchema,
-	})
-	.strict()
-	.refine((event) => event.resultingUnits < event.previousUnits, {
-		message: "resultingUnits must be less than previousUnits",
-	});
-
-const itemDepletedEventSchema = z
-	.object({
-		type: GameEventEnumSchema.extract([
-			"ItemDepleted",
-		]),
-		itemId: IdSchema,
-		itemUid: IdSchema,
-		location: BoardLocationSchema,
-	})
-	.strict();
-
 const itemDisappearedEventSchema = z
 	.object({
 		type: GameEventEnumSchema.extract([
@@ -334,8 +304,6 @@ export const GameEventSchema = z.discriminatedUnion("type", [
 	itemSwappedEventSchema,
 	itemConsumedEventSchema,
 	itemInputStoredEventSchema,
-	itemUnitSpentEventSchema,
-	itemDepletedEventSchema,
 	itemDisappearedEventSchema,
 ]);
 

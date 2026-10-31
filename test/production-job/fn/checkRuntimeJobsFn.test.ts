@@ -139,17 +139,13 @@ describe("checkRuntimeJobsFn", () => {
 				...config.items,
 				forge: {
 					...config.items.forge!,
-					units: {
-						amount: 1,
-						lines: [],
-					},
 				},
 			},
 		};
 		const detachedOwner = {
 			...owner,
 			item: detachedConfig.items.forge,
-			remainingUnits: 0,
+
 			location: {
 				scope: "terminal",
 				origin: owner.location,

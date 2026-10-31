@@ -86,7 +86,6 @@ export const applyPositionedItemMergesFx = Effect.fn("applyPositionedItemMergesF
 			Effect.catchTags({
 				ItemStatefulError: rejectMergeFx,
 				JobOwnerBusyError: rejectMergeFx,
-				ItemUnitsUnavailableError: rejectMergeFx,
 				PreviousSpaceUnavailableError: rejectMergeFx,
 				MergeTransportUnavailableError: rejectMergeFx,
 				SpaceNotFoundError: rejectMergeFx,

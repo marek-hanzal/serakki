@@ -1,27 +1,10 @@
 import { z } from "zod";
-import { MaterialSchema } from "~/production-input/schema/MaterialSchema";
-import { UnitsSchema } from "~/production-input/schema/UnitsSchema";
+import { InputSchema } from "~/production-input/schema/InputSchema";
 
-// The Studio authors whole-item delivery and unit payment as separate inputs.
-const McpMaterialSchema = MaterialSchema.omit({
-	units: true,
-})
-	.strict()
-	.meta({
-		id: "McpMaterialSchema",
-		description:
-			"Consume or reserve whole Items. Add a separate Units input to spend Units from the owner or a queried Board target.",
-	});
-
-export const McpInputSchema = z
-	.discriminatedUnion("type", [
-		McpMaterialSchema,
-		UnitsSchema,
-	])
-	.meta({
-		id: "McpInputSchema",
-		description: "A Studio-authorable material delivery or separate unit payment input.",
-	});
+export const McpInputSchema = InputSchema.meta({
+	id: "McpInputSchema",
+	description: "Consume or reserve delivered material Items for a Line.",
+});
 
 export type McpInputSchema = typeof McpInputSchema;
 export namespace McpInputSchema {

@@ -46,15 +46,6 @@ describe("forceDeleteFx", () => {
 					},
 				],
 			},
-			units: {
-				amount: 1,
-				lines: [
-					{
-						lineUid: "expiry:clock",
-						weight: 1,
-					},
-				],
-			},
 			production: {
 				maxQueueSize: 1,
 				lines: [
@@ -86,10 +77,6 @@ describe("forceDeleteFx", () => {
 		expect(result.config.itemById.get("clock")).toMatchObject({
 			lifetime: {
 				durationMs: 1000,
-				lines: [],
-			},
-			units: {
-				amount: 1,
 				lines: [],
 			},
 			production: {
@@ -133,9 +120,6 @@ describe("forceDeleteFx", () => {
 							},
 						},
 					],
-					units: {
-						amount: 1,
-					},
 				},
 				producer: createProducerItem({
 					id: "producer",
@@ -166,11 +150,7 @@ describe("forceDeleteFx", () => {
 
 		expect(result.config.itemById.get("water")).toBeUndefined();
 		expect(result.config.spaces![0]!.board).toEqual([]);
-		expect(result.config.itemById.get("oil")).toMatchObject({
-			units: {
-				amount: 1,
-			},
-		});
+		expect(result.config.itemById.get("oil")?.title).toBe(oil.title);
 		expect(result.config.itemById.get("oil")?.merge).toBeUndefined();
 		expect(result.config.itemById.get("producer")).toMatchObject({
 			lines: [

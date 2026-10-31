@@ -56,10 +56,7 @@ const blueprintItem = ({
 					? [
 							{
 								type: "materials" as const,
-								units: {
-									from: "self" as const,
-									cost: 1,
-								},
+
 								query: {
 									distance: "far" as const,
 									selector: {
@@ -74,22 +71,7 @@ const blueprintItem = ({
 								},
 							},
 						]
-					: [
-							{
-								type: "units" as const,
-								query: {
-									distance: "self" as const,
-									selector: {
-										type: "item" as const,
-										itemUid: id,
-									},
-								},
-								units: {
-									from: "self" as const,
-									cost: 1,
-								},
-							},
-						],
+					: [],
 				outcome,
 			},
 		],
@@ -106,10 +88,6 @@ const blueprintItem = ({
 					hide: "condition:never",
 				},
 			],
-		},
-		units: {
-			amount: 1,
-			lines: [],
 		},
 	});
 

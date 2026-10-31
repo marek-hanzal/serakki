@@ -5,7 +5,7 @@ import {
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import { createTemporaryLifetimeTestConfig } from "~test/item-schedule/fx/temporaryLifetime.test/createTemporaryLifetimeTestConfig";
 
-export type OutputPath = "expiry" | "line" | "deferred-depletion" | "immediate-depletion";
+export type OutputPath = "expiry" | "line";
 
 const outcome = (itemId: string, conditional = false) => [
 	{
@@ -135,112 +135,23 @@ export const createConfig = (path: OutputPath, markerDuration = 500) => {
 					],
 				},
 			},
-			payer: {
-				...base.items.blocker,
-				uid: "payer",
-				lines: [
-					{
-						...constantLineConditions,
-						uid: "payer:termination",
-						title: "Payer termination",
-						input: [],
-						outcome: outcome("result", true),
-					},
-				],
-				units: {
-					amount: 1,
-					lines: [
-						{
-							lineUid: "payer:termination",
-							weight: 1,
-						},
-					],
-				},
-			},
 			producer: {
 				...producer,
 				production: {
-					maxQueueSize: 2,
+					...producer.production!,
 					lines: [
 						{
 							...producer.production!.lines[0],
 							runtimeMs: 600,
 						},
-						{
-							...producer.production!.lines[0],
-							uid: "spend",
-							lineUid: "spend",
-						},
 					],
 				},
-				units:
-					path === "deferred-depletion"
-						? {
-								amount: 1,
-								lines: [
-									{
-										lineUid: "producer:termination",
-										weight: 1,
-									},
-								],
-							}
-						: undefined,
 				lines: [
-					...(path === "deferred-depletion"
-						? [
-								{
-									...constantLineConditions,
-									uid: "producer:termination",
-									title: "Producer termination",
-									input: [],
-									outcome: outcome("result", true),
-								},
-							]
-						: []),
 					{
 						...constantLineConditions,
 						...line,
-						input:
-							path === "deferred-depletion"
-								? [
-										{
-											type: "units" as const,
-											query: {
-												distance: "self" as const,
-												selector: {
-													type: "item" as const,
-													itemUid: "producer",
-												},
-											},
-											units: {
-												from: "self" as const,
-												cost: 1,
-											},
-										},
-									]
-								: [],
+						input: [],
 						outcome: path === "line" ? outcome("result", true) : undefined,
-					},
-					{
-						...line,
-						uid: "spend",
-						outcome: undefined,
-						input: [
-							{
-								type: "units",
-								query: {
-									distance: "close",
-									selector: {
-										type: "item",
-										itemUid: "payer",
-									},
-								},
-								units: {
-									from: "target",
-									cost: 1,
-								},
-							},
-						],
 					},
 				],
 			},
@@ -249,10 +160,6 @@ export const createConfig = (path: OutputPath, markerDuration = 500) => {
 	const endingLines = [
 		config.items.temporaryPlain.lines[0],
 		config.items.temporaryOutput.lines[0],
-		config.items.payer.lines[0],
-		...config.items.producer.lines.filter(
-			(definition) => definition.uid === "producer:termination",
-		),
 	];
 	for (const ending of endingLines)
 		for (const set of ending.outcome ?? [])

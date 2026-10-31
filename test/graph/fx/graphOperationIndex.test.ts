@@ -209,7 +209,7 @@ it("combines scalar filters without treating missing fields as false and applies
 				publishedGraph.discoveryFx({
 					kind: "operations",
 					filter: {
-						action: "spend",
+						action: "use",
 						effect: "keep",
 						ownership: "source",
 						hasOutcomes: false,

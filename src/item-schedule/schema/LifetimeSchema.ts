@@ -7,7 +7,7 @@ export const LifetimeSchema = z
 	.object({
 		durationMs: TimeSchema.min(100),
 		lines: LineReferencesSchema.default([]).describe(
-			"Local Line definitions eligible when this lifetime ends. Immediate reactions accept no Material inputs; Unit inputs are supported.",
+			"Local Line definitions eligible when this lifetime ends. Immediate reactions use Lines without inputs.",
 		),
 	})
 	.strict()

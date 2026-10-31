@@ -125,10 +125,6 @@ export const queueConfig = prepareGameConfigFn(
 						},
 					],
 				},
-				units: {
-					amount: 1,
-					lines: [],
-				},
 			},
 			supply: {
 				uid: "supply",

@@ -97,7 +97,7 @@ it("follows external replacements through batched commits and retains the final 
 	};
 	const final = {
 		...third,
-		remainingUnits: 0,
+
 		revision: "terminal-revision",
 	};
 	await act(async () => {

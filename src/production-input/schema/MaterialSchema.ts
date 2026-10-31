@@ -5,8 +5,6 @@ import { QuerySchema } from "~/item-query/schema/QuerySchema";
 
 import { TypeSchema } from "./TypeSchema";
 import { ModeSchema } from "./ModeSchema";
-import { UnitCostSchema } from "./UnitCostSchema";
-import { UnitSourceSchema } from "./UnitSourceSchema";
 
 /**
  * A directly delivered material item required by a product line.
@@ -18,15 +16,6 @@ import { UnitSourceSchema } from "./UnitSourceSchema";
  */
 export const MaterialSchema = z
 	.object({
-		units: UnitCostSchema.safeExtend({
-			from: z.literal(UnitSourceSchema.enum.Self, {
-				error: "Material inputs can pay Units only from self; use a Units input to pay a Board target.",
-			}),
-		})
-			.optional()
-			.describe(
-				"Optional unit cost paid only by the Line owner; use a Units input for a queried Board target.",
-			),
 		/**
 		 * Identifies this input as a directly delivered material item.
 		 */

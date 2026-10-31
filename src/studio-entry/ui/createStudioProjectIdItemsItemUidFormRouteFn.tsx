@@ -34,10 +34,7 @@ export const createStudioProjectIdItemsItemUidFormRouteFn = (
 			defaultTitle: readTextFn(search.defaultTitle),
 			enable: match(search.enable)
 				.returnType<OptionalCapability | undefined>()
-				.with(
-					P.union("units", "merges", "lifetime", "interval", "production"),
-					(value) => value,
-				)
+				.with(P.union("merges", "lifetime", "interval", "production"), (value) => value)
 				.otherwise(() => undefined),
 			create: search.create === true ? true : undefined,
 			lineUid: readTextFn(search.lineUid),

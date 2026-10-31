@@ -269,10 +269,6 @@ it("hydrates one stateful reserved instance with its passive owned subtree intac
 		type: "item",
 		itemUid: "forge",
 	};
-	worker.units = {
-		amount: 2,
-		lines: [],
-	};
 	const state = {
 		cheats: {
 			enabled: false,
@@ -298,7 +294,6 @@ it("hydrates one stateful reserved instance with its passive owned subtree intac
 					jobId: job.id,
 					inputIndex: 1,
 				},
-				remainingUnits: 1,
 			},
 			{
 				id: "runtime:reserved-water",
@@ -330,7 +325,6 @@ it("hydrates one stateful reserved instance with its passive owned subtree intac
 	);
 
 	expect(runtime.items.find((item) => item.id === "runtime:reserved-worker")).toMatchObject({
-		remainingUnits: 1,
 		location: {
 			scope: "reserved",
 			jobId: job.id,

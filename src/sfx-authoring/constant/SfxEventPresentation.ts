@@ -119,18 +119,6 @@ export const SfxEventPresentation = [
 		description: "When an item is placed into a production input.",
 	},
 	{
-		event: GameEventEnumSchema.enum.ItemUnitSpent,
-		group: "Item",
-		label: "Unit spent",
-		description: "When an item spends one or more Units.",
-	},
-	{
-		event: GameEventEnumSchema.enum.ItemDepleted,
-		group: "Item",
-		label: "Item depleted",
-		description: "When an Item runs out of Units.",
-	},
-	{
 		event: GameEventEnumSchema.enum.ItemDisappeared,
 		group: "Item",
 		label: "Item disappeared",

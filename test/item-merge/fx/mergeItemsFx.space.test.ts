@@ -1,8 +1,5 @@
 import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
-import {
-	constantLineConditions,
-	constantOutcomeConditions,
-} from "~test/condition/support/constantConditions";
+import { constantLineConditions } from "~test/condition/support/constantConditions";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Effect } from "effect";
 import { describe, expect, it } from "vitest";
@@ -252,7 +249,7 @@ describe("receiver-owned Space merge", () => {
 			spaceUid: "room-7",
 		},
 		"previous",
-	] as const)("transports to %s with lifetime and units, without player navigation", (space) => {
+	] as const)("transports to %s with its lifetime, without player navigation", (space) => {
 		const config = makeConfig({
 			action: "space",
 			space,
@@ -263,10 +260,6 @@ describe("receiver-owned Space merge", () => {
 			height: 4,
 		};
 		for (const space of config.spaces) Object.assign(space, config.meta.board);
-		config.items.source.units = {
-			amount: 10,
-			lines: [],
-		};
 		config.items.source.lifetime = {
 			durationMs: 100_000,
 			lines: [],
@@ -277,7 +270,6 @@ describe("receiver-owned Space merge", () => {
 		});
 		state.items[0]!.mergeSequence = 9;
 		state.items[1]!.mergeSequence = 5;
-		state.items[0]!.remainingUnits = 4;
 		state.items[0]!.schedule = {
 			remainingDurationMs: 12_345,
 		};
@@ -295,7 +287,7 @@ describe("receiver-owned Space merge", () => {
 				uid: "source",
 			},
 			mergeSequence: 9,
-			remainingUnits: 4,
+
 			schedule: {
 				remainingDurationMs: 12_345,
 			},
@@ -410,66 +402,6 @@ describe("receiver-owned Space merge", () => {
 				y: 0,
 			},
 		});
-	});
-
-	it("spends a receiver unit independently of transport and explicit player navigation outcome", () => {
-		const config = makeConfig({
-			action: "space",
-			space: {
-				type: "space",
-				spaceUid: "room-7",
-			},
-			effect: "spend",
-			outcome: [
-				{
-					weight: 1,
-					...constantOutcomeConditions,
-					roll: [
-						{
-							type: "guaranteed",
-							outcome: [
-								{
-									type: "space",
-									space: {
-										type: "space",
-										spaceUid: "room-9",
-									},
-									...constantOutcomeConditions,
-								},
-							],
-						},
-					],
-				},
-			],
-		});
-		config.items.target.units = {
-			amount: 3,
-			lines: [],
-		};
-		const result = Effect.runSync(
-			attemptFx().pipe(
-				useGameFx({
-					config,
-					state: makeState(),
-				}),
-			),
-		);
-		expect(result.attempt._tag === "Success").toBe(true);
-		expect(
-			result.after.items.find((item) => item.id === "runtime:target")?.remainingUnits,
-		).toBe(2);
-		expect(
-			result.after.items.find((item) => item.id === "runtime:source")?.location,
-		).toMatchObject({
-			space: readSpaceInstanceIdFn({
-				spaceUid: "room-7",
-			}),
-		});
-		expect(result.after.currentSpace).toBe(
-			readSpaceInstanceIdFn({
-				spaceUid: "room-9",
-			}),
-		);
 	});
 
 	it("preserves buffered material ownership and queued production when its owner travels", () => {
@@ -668,7 +600,10 @@ describe("receiver-owned Space merge", () => {
 					type: "item",
 					itemUid: "target",
 				},
-				effect: "spend",
+				effect: "keep",
+				outcome: guaranteedMergeOutput({
+					quantity: 100,
+				}),
 			},
 		];
 		const state = makeState();

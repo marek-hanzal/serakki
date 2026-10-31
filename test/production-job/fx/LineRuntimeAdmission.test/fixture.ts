@@ -9,7 +9,7 @@ import { compileGameSourcesFx } from "~/game-config-compiler/fx/compileGameSourc
 import { assertGameConfigValidFx } from "~/game-config-compiler/fx/assertGameConfigValidFx";
 import { ItemSchema } from "~/item-definition/schema/ItemSchema";
 
-/** Compile the real start boundary before proving blocked work preserves Units and material. */
+/** Compile the real start boundary before proving blocked work preserves accepted material. */
 export const createLineRuntimeAdmissionConfigFx = Effect.fn("createLineRuntimeAdmissionConfigFx")(
 	function* (mode: "disable" | "unsafe-duration" | "nonfinite-duration" = "disable") {
 		const modifiesDuration = mode !== "disable";
@@ -22,20 +22,6 @@ export const createLineRuntimeAdmissionConfigFx = Effect.fn("createLineRuntimeAd
 					}),
 					disable: modifiesDuration ? "condition:never" : "condition:blocked",
 					input: [
-						{
-							type: "units",
-							units: {
-								cost: 1,
-								from: "self",
-							},
-							query: {
-								distance: "self",
-								selector: {
-									type: "item",
-									itemUid: "owner",
-								},
-							},
-						},
 						{
 							type: "materials",
 							mode: "consume",
@@ -72,10 +58,6 @@ export const createLineRuntimeAdmissionConfigFx = Effect.fn("createLineRuntimeAd
 							: undefined,
 					},
 				],
-			},
-			units: {
-				amount: 2,
-				lines: [],
 			},
 		});
 		const modifier = ItemSchema.parse({

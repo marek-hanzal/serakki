@@ -1,7 +1,5 @@
 import { Effect } from "effect";
 import { isMatching, P } from "ts-pattern";
-import { readItemRemainingUnitsFn } from "~/production-action/fn/readItemRemainingUnitsFn";
-import { resolveLineRunFx } from "~/production-job/fx/resolveLineRunFx";
 import { isItemProductionAdmissionOpenFn } from "~/production-job/fn/isItemProductionAdmissionOpenFn";
 import { isLineInputClosedFn } from "~/production-job/fn/isLineInputClosedFn";
 
@@ -22,14 +20,14 @@ export namespace readItemLineInputsFx {
 	}
 
 	export interface Input {
-		readonly type: "materials" | "units";
+		readonly type: "materials";
 		readonly inputIndex: number;
 		readonly itemUid: IdSchema.Type;
 		readonly distance: MaterialSchema.Type["query"]["distance"];
 		readonly quantity: MaterialSchema.Type["quantity"];
 		readonly filled: number;
 		readonly available: boolean;
-		/** For materials, obtainable stock plus this slot's incoming deliveries, excluding already filled material. For units, the selected target's remaining units. */
+		/** Obtainable stock plus this slot's incoming deliveries, excluding already filled material. */
 		readonly availableQuantity: number;
 		readonly committed: boolean;
 		readonly canWithdraw: boolean;
@@ -140,7 +138,7 @@ const readStoredMaterialInputFx = Effect.fn("readItemLineInputsFx.readStoredMate
 	},
 );
 
-/** Projects material ownership and in-place unit readiness without duplicating production admission. */
+/** Projects material ownership and delivery readiness without duplicating production admission. */
 export const readItemLineInputsFx = Effect.fn("readItemLineInputsFx")(function* ({
 	ownerItemId,
 	line,
@@ -160,65 +158,8 @@ export const readItemLineInputsFx = Effect.fn("readItemLineInputsFx")(function* 
 	const job = runtime.jobs.find(
 		(candidate) => candidate.ownerItemId === ownerItemId && candidate.executionUid === line.uid,
 	);
-	// Resolve the whole line so several inputs cannot claim the same remaining units.
-	const unitReadiness =
-		owner?.location.scope === "board" && liveLine?.input.some((input) => input.type === "units")
-			? yield* resolveLineRunFx({
-					ownerItemId: owner.id,
-					executionUid: line.uid,
-					runtime,
-				})
-			: undefined;
 	const inputs: readItemLineInputsFx.Input[] = [];
 	for (const [inputIndex, input] of (liveLine ?? line).input.entries()) {
-		if (
-			isMatching(
-				{
-					type: "units",
-				},
-				input,
-			)
-		) {
-			// Active jobs have already paid their unit costs, even if that exhausted the payer.
-			const committed = job !== undefined;
-			const resolution = unitReadiness?.input[inputIndex]?.resolution;
-			const available = resolution?.ready ?? false;
-			const target = isMatching(
-				{
-					type: "units",
-				},
-				resolution,
-			)
-				? runtime.items.find((item) => item.id === resolution.targetItemId)
-				: undefined;
-			inputs.push({
-				type: "units",
-				inputIndex,
-				itemUid: input.query.selector.itemUid,
-				distance: input.query.distance,
-				quantity: {
-					min: 1,
-					max: 1,
-				},
-				filled: available || committed ? 1 : 0,
-				available,
-				availableQuantity:
-					target === undefined ? 0 : (readItemRemainingUnitsFn(target) ?? 0),
-				committed,
-				canWithdraw: false,
-				canAutofill: false,
-			});
-			continue;
-		}
-		if (
-			!isMatching(
-				{
-					type: "materials",
-				},
-				input,
-			)
-		)
-			continue;
 		const { filled, committed, buffered, clock } = yield* readStoredMaterialInputFx({
 			ownerItemId,
 			executionUid: line.uid,

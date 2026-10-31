@@ -51,7 +51,6 @@ export const multiSpaceTestConfig = GameConfigSchema.parse({
 		"mergeTarget",
 		"payer",
 		"workshop",
-		"unitsProducer",
 		"worker",
 		"temporary",
 	].map((uid) => createTestMaterial(`artwork:${uid}`, `artwork:${uid}`)),
@@ -131,10 +130,6 @@ export const multiSpaceTestConfig = GameConfigSchema.parse({
 				id: "payer",
 			}),
 			lines: [],
-			units: {
-				amount: 1,
-				lines: [],
-			},
 		},
 		workshop: {
 			...baseItem({
@@ -171,49 +166,6 @@ export const multiSpaceTestConfig = GameConfigSchema.parse({
 					{
 						uid: "line:workshop:material",
 						lineUid: "line:workshop:material",
-						runtimeMs: 200,
-						default: false,
-						ui: "default",
-						show: "condition:always",
-						hide: "condition:never",
-					},
-				],
-			},
-		},
-		unitsProducer: {
-			...baseItem({
-				id: "unitsProducer",
-			}),
-			lines: [
-				{
-					...constantLineConditions,
-					uid: "line:units:run",
-					title: "Units",
-					description: "Uses one nearby payer unit.",
-					input: [
-						{
-							type: "units",
-							query: {
-								distance: "far",
-								selector: {
-									type: "item",
-									itemUid: "payer",
-								},
-							},
-							units: {
-								from: "target",
-								cost: 1,
-							},
-						},
-					],
-				},
-			],
-			production: {
-				maxQueueSize: 1,
-				lines: [
-					{
-						uid: "line:units:run",
-						lineUid: "line:units:run",
 						runtimeMs: 200,
 						default: false,
 						ui: "default",

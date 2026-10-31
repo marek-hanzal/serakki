@@ -15,7 +15,7 @@ export const selectItemLineFx = Effect.fn("selectItemLineFx")(function* ({
 	randomSeed,
 }: {
 	readonly item: RuntimeItemSchema.Type;
-	readonly type: "interval" | "lifetime" | "units";
+	readonly type: "interval" | "lifetime";
 	readonly origin: BoardLocationSchema.Type;
 	readonly runtime: RuntimeSchema.Type;
 	readonly randomSeed: string;

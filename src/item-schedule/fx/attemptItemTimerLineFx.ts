@@ -7,11 +7,11 @@ import type { EngineFact } from "~/game-event/type/EngineFact";
 import { RuntimeFx } from "~/game-runtime/context/RuntimeFx";
 import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
 import { evaluateLineFx } from "~/production-line/fx/evaluateLineFx";
-import { settleActionOutcomeFx } from "~/production-action/fx/settleActionOutcomeFx";
-import { attemptUnitsLineFx } from "~/production-action/fx/attemptUnitsLineFx";
+import { resolveOutcomeTableFx } from "~/outcome/fx/resolveOutcomeTableFx";
+import { applyOutcomeTableFx } from "~/outcome/fx/applyOutcomeTableFx";
 import type { BoardLocationSchema } from "~/item-location/schema/BoardLocationSchema";
 
-/** One pulse attempts once. Unavailable requirements or blocked settlement spend nothing. */
+/** One pulse attempts once. Unavailable requirements or blocked settlement change nothing. */
 export const attemptItemTimerLineFx = Effect.fn("attemptItemTimerLineFx")(function* ({
 	item,
 	line,
@@ -38,17 +38,20 @@ export const attemptItemTimerLineFx = Effect.fn("attemptItemTimerLineFx")(functi
 			origin,
 			runtime,
 		});
-		if (evaluated.plan === undefined)
+		if (evaluated.plan === undefined || line.outcome === undefined)
 			return {
 				runtime,
 				facts: [],
 			} satisfies RuntimeFactResult;
-		const applied = yield* settleActionOutcomeFx({
-			input: evaluated.plan.input,
+		const resolved = yield* resolveOutcomeTableFx({
 			ownerItemId: item.id,
 			lineUid: line.uid,
 			origin,
+			contextRuntime: runtime,
 			outcome: line.outcome,
+		});
+		const applied = yield* applyOutcomeTableFx({
+			outcome: resolved,
 			runtime,
 		});
 		if (applied.type === "block")
@@ -56,22 +59,18 @@ export const attemptItemTimerLineFx = Effect.fn("attemptItemTimerLineFx")(functi
 				runtime,
 				facts: [],
 			} satisfies RuntimeFactResult;
-		let draft = applied.runtime;
-		const facts: EngineFact[] = [
-			...applied.facts,
-		];
-		for (const itemId of applied.depletedItemIds) {
-			const reaction = yield* attemptUnitsLineFx({
-				itemId,
-				runtime: draft,
-				randomSeed: `${randomSeed}:units:${itemId}`,
-			});
-			draft = reaction.runtime;
-			facts.push(...reaction.facts);
-		}
 		return {
-			runtime: draft,
-			facts,
+			runtime: applied.runtime,
+			facts:
+				applied.effects.length === 0
+					? []
+					: [
+							{
+								type: "outcome:applied",
+								originItemId: item.id,
+								effects: applied.effects,
+							} satisfies EngineFact,
+						],
 		} satisfies RuntimeFactResult;
 	}).pipe(
 		Effect.provideService(RuntimeFx, {

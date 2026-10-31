@@ -17,7 +17,6 @@ export const target = {
 export const createConfigFn = (
 	quantity: MaterialQuantitySchema.Type,
 	mode: "consume" | "reserve" = "consume",
-	unitCost = 0,
 	maxQueueSize = 3,
 ) => {
 	const base = createJobTestConfig(maxQueueSize, 2_000);
@@ -43,14 +42,6 @@ export const createConfigFn = (
 										itemUid: "water",
 									},
 								},
-								...(unitCost === 0
-									? {}
-									: {
-											units: {
-												from: "self",
-												cost: unitCost,
-											},
-										}),
 							},
 						],
 					},
@@ -68,10 +59,6 @@ export const createConfigFn = (
 							hide: "condition:never",
 						},
 					],
-				},
-				units: {
-					amount: 10,
-					lines: [],
 				},
 			},
 		},

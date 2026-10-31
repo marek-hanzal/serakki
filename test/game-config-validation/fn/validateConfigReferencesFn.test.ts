@@ -34,18 +34,19 @@ const compileItems = (
 		]),
 	);
 
-const unitsInput = (itemUid: string) => ({
-	type: "units" as const,
+const materialInput = (itemUid: string) => ({
+	type: "materials" as const,
+	mode: "consume" as const,
+	quantity: {
+		min: 1,
+		max: 1,
+	},
 	query: {
 		distance: "close" as const,
 		selector: {
 			type: "item" as const,
 			itemUid,
 		},
-	},
-	units: {
-		from: "target" as const,
-		cost: 1,
 	},
 });
 
@@ -234,13 +235,13 @@ describe("completed config reference validation", () => {
 		);
 	});
 
-	it("reports unit selectors and leaf Outcome Condition references at their authored paths", async () => {
+	it("reports material selectors and leaf Outcome Condition references at their authored paths", async () => {
 		const portal = {
 			...createItemBase("item:portal"),
 			lines: [
 				createLine({
 					input: [
-						unitsInput("item:missing-units"),
+						materialInput("item:missing-material"),
 					],
 					outcome: [
 						{
@@ -290,7 +291,7 @@ describe("completed config reference validation", () => {
 		expect(missing).toEqual(
 			expect.arrayContaining([
 				expect.objectContaining({
-					referenceId: "item:missing-units",
+					referenceId: "item:missing-material",
 				}),
 				expect.objectContaining({
 					reference: DiagnosticRecordEntityEnumSchema.enum.Condition,

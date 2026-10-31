@@ -17,7 +17,7 @@ import { assertLineEnqueueConditionsFx } from "~/production-job/fx/assertLineEnq
 import { resolveActiveJobStatusFx } from "~/production-job/fx/resolveActiveJobStatusFx";
 import { readJobRunBlockersFx } from "~/production-job/fx/readJobRunBlockersFx";
 
-/** Expected admission failures carry engine-owned reason/index; presentation never rechecks Units. */
+/** Expected admission failures carry engine-owned reason/index; presentation never repeats admission. */
 const readEnqueueRejectionBlockersFn = (
 	rejection: LineRunUnavailableError | undefined,
 ): BoardLineStatusSchema.Type["lines"][number]["enqueue"]["blockers"] =>
@@ -42,7 +42,7 @@ const readEnqueueRejectionBlockersFn = (
 		)
 		.with(
 			{
-				reason: P.union("input-unavailable", "units-unavailable"),
+				reason: "input-unavailable",
 				inputIndex: P.number,
 			},
 			({ reason, inputIndex }) => [
@@ -160,7 +160,6 @@ export const readBoardLineStatusFx = Effect.fn("readBoardLineStatusFx")(function
 					});
 				const rejection = yield* assertLineEnqueueConditionsFx({
 					resolution: start,
-					runtime,
 				}).pipe(
 					Effect.as(undefined),
 					Effect.catchTag("LineRunUnavailableError", (error) => Effect.succeed(error)),

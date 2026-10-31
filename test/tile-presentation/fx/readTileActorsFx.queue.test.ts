@@ -18,7 +18,7 @@ describe("readTileActorsFx queue snapshot", () => {
 				...queueRuntimeFn().items,
 				{
 					...runtimeItemFn("departed"),
-					remainingUnits: 0,
+
 					location: {
 						scope: "terminal",
 						origin: {

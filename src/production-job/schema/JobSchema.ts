@@ -14,12 +14,6 @@ export const JobSchema = z
 		lineUid: IdSchema.describe("The exact Line definition captured when this run started."),
 		durationMs: TimeSchema.describe("The duration captured when this job started."),
 		remainingMs: TimeSchema.describe("The real work time still required by this job."),
-		depletedOwner: z
-			.literal(true)
-			.optional()
-			.describe(
-				"This start spent its own owner from positive Units to zero. Completion or explicit cancellation settles that one reaction after its original operation.",
-			),
 	})
 	.strict()
 	.meta({

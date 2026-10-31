@@ -93,13 +93,11 @@ const renderInput = async (
 	root: ReturnType<typeof createRoot>,
 	input: InputSchema.Type,
 	onChangeFn: (input: InputSchema.Type) => void = () => undefined,
-	selfUnitsEnabled = true,
 ) => {
 	await act(async () => {
 		root.render(
 			<InputControl
 				input={input}
-				selfUnitsEnabled={selfUnitsEnabled}
 				onChangeFn={onChangeFn}
 			/>,
 		);
@@ -118,45 +116,6 @@ const changeInput = async (input: HTMLInputElement, value: string) => {
 		);
 	});
 };
-
-const targetUnitsInput = {
-	type: "units",
-	units: {
-		cost: 1,
-		from: "target",
-	},
-	query: {
-		distance: "close",
-		selector: {
-			type: "item",
-			itemUid: "stone-units",
-		},
-	},
-} as const satisfies InputSchema.Type;
-
-const createSearchItem = (id: string, spent: boolean) =>
-	({
-		ui: "default",
-		progress: "default",
-		lines: [],
-
-		uid: id,
-
-		title: id,
-		description: id,
-		artwork: {
-			scale: 0.8,
-			materialUid: `artwork:${id}`,
-		},
-		...(spent
-			? {
-					units: {
-						amount: 1,
-						lines: [],
-					},
-				}
-			: {}),
-	}) satisfies ItemSchema.Type;
 
 describe("InputControl", () => {
 	it("keeps material quantity bounds ordered when either bound crosses the other", async () => {
@@ -200,93 +159,6 @@ describe("InputControl", () => {
 				quantity: {
 					min: 3,
 					max: 3,
-				},
-			}),
-		);
-	});
-
-	it("locks target unit Cost until an item is selected and caps it at that item's units", async () => {
-		const payer = {
-			...createSearchItem("battery-target", true),
-			units: {
-				amount: 7,
-				lines: [],
-			},
-		} satisfies ItemSchema.Type;
-		state.items = {
-			[payer.uid]: payer,
-		};
-		const { container, root } = createContainer();
-		const onChangeFn = vi.fn();
-		await renderInput(
-			root,
-			{
-				...targetUnitsInput,
-				units: {
-					cost: 99_999,
-					from: "target",
-				},
-				query: {
-					...targetUnitsInput.query,
-					selector: {
-						type: "item",
-						itemUid: "",
-					},
-				},
-			},
-			onChangeFn,
-		);
-
-		const cost = container.querySelector<HTMLInputElement>('input[type="number"]');
-		const search = container.querySelector<HTMLInputElement>(
-			'[data-ui="StudioSearchComboboxInput"]',
-		);
-		if (cost === null || search === null) throw new Error("Expected target unit controls.");
-		expect(cost.disabled).toBe(true);
-
-		await act(async () => search.click());
-		const option = document.querySelector<HTMLButtonElement>(
-			'[data-ui="StudioSearchComboboxOption"]',
-		);
-		if (option === null) throw new Error("Expected selectable unit payer.");
-		await act(async () => option.click());
-		expect(onChangeFn).toHaveBeenLastCalledWith(
-			expect.objectContaining({
-				units: {
-					cost: 7,
-					from: "target",
-				},
-			}),
-		);
-
-		await renderInput(
-			root,
-			{
-				...targetUnitsInput,
-				units: {
-					cost: 1,
-					from: "target",
-				},
-				query: {
-					...targetUnitsInput.query,
-					selector: {
-						type: "item",
-						itemUid: payer.uid,
-					},
-				},
-			},
-			onChangeFn,
-		);
-		const enabledCost = container.querySelector<HTMLInputElement>('input[type="number"]');
-		if (enabledCost === null) throw new Error("Expected enabled target unit Cost.");
-		expect(enabledCost.disabled).toBe(false);
-		expect(enabledCost.max).toBe("7");
-		await changeInput(enabledCost, "99999");
-		expect(onChangeFn).toHaveBeenLastCalledWith(
-			expect.objectContaining({
-				units: {
-					cost: 7,
-					from: "target",
 				},
 			}),
 		);

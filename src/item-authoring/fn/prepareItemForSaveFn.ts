@@ -1,6 +1,5 @@
 import { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import type { GameConfig } from "~/game-config/type/GameConfig";
-import { bindSelfPaidUnitsInputsToOwnerFn } from "./bindSelfPaidUnitsInputsToOwnerFn";
 import { createItemAuthoringValidatorFn } from "./createItemAuthoringValidatorFn";
 import { readItemSchemaIssuesFn } from "./readItemSchemaIssuesFn";
 
@@ -37,10 +36,7 @@ export const prepareItemForSaveFn = ({
 				message,
 			})),
 		};
-	const item = {
-		...parsed.data,
-		lines: bindSelfPaidUnitsInputsToOwnerFn(parsed.data.lines, parsed.data.uid),
-	};
+	const item = parsed.data;
 	const issues = createItemAuthoringValidatorFn(config)(item);
 	return issues.length > 0
 		? {

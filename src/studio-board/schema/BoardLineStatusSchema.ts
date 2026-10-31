@@ -19,10 +19,7 @@ const AdmissionBlockerSchema = z.union([
 		]),
 	}),
 	z.strictObject({
-		type: z.enum([
-			"input-unavailable",
-			"units-unavailable",
-		]),
+		type: z.literal("input-unavailable"),
 		inputIndex: NonNegativeIntegerSchema,
 	}),
 	z.strictObject({
@@ -92,10 +89,7 @@ export const BoardLineStatusSchema = z
 				inputs: z.array(
 					z.strictObject({
 						inputIndex: NonNegativeIntegerSchema,
-						type: z.enum([
-							"materials",
-							"units",
-						]),
+						type: z.literal("materials"),
 						ready: z.boolean(),
 						missingQuantity: NonNegativeIntegerSchema.optional(),
 					}),

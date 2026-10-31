@@ -6,7 +6,6 @@ import { fromRuntimeFn } from "~/game-persistence/fn/fromRuntimeFn";
 import { fromStateFx } from "~/game-persistence/fx/fromStateFx";
 import { replayRuntimeStepsFx } from "~/game-tick/fx/replayRuntimeStepsFx";
 import { removeRuntimeItemForTestFx } from "~test/item-interaction/support/removeRuntimeItemForTestFx";
-import { readItemRemainingUnitsFn } from "~/production-action/fn/readItemRemainingUnitsFn";
 import { useGameFx } from "~test/support/useGameFx";
 import { spawnItemFx } from "~test/support/spawnItemFx";
 import {
@@ -134,32 +133,14 @@ it("fires Lifetime once while its surviving owner keeps producing and pulsing th
 	expect(result.resumed.jobs).toEqual([]);
 });
 
-it("consumes blocked timer stimuli without spending Units, queuing work or retrying a fired Lifetime", () => {
+it("consumes blocked timer stimuli without queuing work or retrying a fired Lifetime", () => {
 	const config = createClockConfig({
 		production: undefined,
-		units: {
-			amount: 1,
-			lines: [],
-		},
+
 		lines: [
 			createLine({
 				uid: "attempt",
-				input: [
-					{
-						type: "units",
-						query: {
-							distance: "self",
-							selector: {
-								type: "item",
-								itemUid: "clock",
-							},
-						},
-						units: {
-							from: "self",
-							cost: 1,
-						},
-					},
-				],
+				input: [],
 				outcome: createOutput([
 					{
 						itemUid: "result",
@@ -225,7 +206,6 @@ it("consumes blocked timer stimuli without spending Units, queuing work or retry
 		),
 	);
 	const owner = result.blocked.items.find((item) => item.id === "runtime:clock")!;
-	expect(readItemRemainingUnitsFn(owner)).toBe(1);
 	expect(owner.schedule).toMatchObject({
 		remainingDurationMs: 0,
 		pulseSequence: 1,
@@ -236,7 +216,6 @@ it("consumes blocked timer stimuli without spending Units, queuing work or retry
 		result.succeeded,
 		result.later,
 	]) {
-		expect(runtime.items.find((item) => item.id === "runtime:clock")?.remainingUnits).toBe(0);
 		expect(runtime.items.filter((item) => item.item.uid === "result")).toHaveLength(1);
 	}
 	for (const runtime of Object.values(result)) {

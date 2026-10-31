@@ -2,8 +2,6 @@ import type { GraphEdge } from "~/graph/type/GraphEdge";
 
 export const GraphEdgeKindLabels = {
 	"line-material": "Line material",
-	"line-unit-selector": "Item supplying Units",
-	"line-unit-cost": "Line unit cost",
 	"line-item-outcome": "Line output",
 	"line-condition": "Line condition",
 	"line-influence": "Line influence",
@@ -21,9 +19,6 @@ export const GraphEdgeKindLabels = {
 	"merge-target-replacement": "Merge target replacement",
 	"merge-item-outcome": "Merge extra output",
 	"merge-space": "Merge transport",
-	"merge-source-spend": "Dragged Item’s Unit cost",
-	"merge-target-spend": "Target Item’s Unit cost",
-	"depletion-item-outcome": "Result when Units run out",
 	"rule-reference": "Rule reference",
 	"space-outcome": "Space output",
 	"space-reset-outcome": "Space rebuild definition",

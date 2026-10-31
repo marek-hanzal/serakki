@@ -150,16 +150,12 @@ describe("Move outcome", () => {
 							effect: "replace",
 							result: "result",
 						},
-						sourceUnits: {
-							amount: 3,
-						},
 					}),
 				}),
 			),
 		);
 		const moved = result.transition.runtime.items.find((item) => item.id === "moving")!;
 		expect(moved.location).toEqual(locationFn(2, 1));
-		expect(moved.remainingUnits).toBe(result.source.remainingUnits);
 		expect(result.transition.events).toContainEqual(
 			expect.objectContaining({
 				type: "item:moved",
@@ -411,52 +407,6 @@ describe("Move outcome", () => {
 				spaceUid: "room-7",
 			}),
 		});
-	});
-
-	it("skips an occupied target whose merge cannot spend its Units", () => {
-		const result = Effect.runSync(
-			Effect.gen(function* () {
-				const source = yield* spawnItemFx({
-					id: "moving",
-					itemUid: "source",
-					location: locationFn(1, 1),
-				});
-				yield* surroundFx([
-					"2,1",
-				]);
-				yield* spawnItemFx({
-					id: "prey",
-					itemUid: "target",
-					location: locationFn(2, 1),
-				});
-				yield* runMoveFx();
-				return {
-					source,
-					transition: yield* (yield* CommittedTransitionsFx).read,
-				};
-			}).pipe(
-				useGameFx({
-					config: createMergeTestConfig({
-						board: {
-							width: 3,
-							height: 3,
-						},
-						rule: {
-							target: {
-								type: "item",
-								itemUid: "target",
-							},
-							action: "consume",
-							effect: "spend",
-						},
-					}),
-				}),
-			),
-		);
-		expect(result.transition.runtime.items.find((item) => item.id === "moving")).toBe(
-			result.source,
-		);
-		expect(result.transition.events).toEqual([]);
 	});
 
 	it("keeps a selected merge's authored placement failure transactional", () => {

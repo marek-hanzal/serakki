@@ -3,7 +3,6 @@ import type { LineSchema } from "~/production-line/schema/LineSchema";
 import type { MergeSchema } from "~/item-merge/schema/MergeSchema";
 import type { LifetimeSchema } from "~/item-schedule/schema/LifetimeSchema";
 import type { IntervalSchema } from "~/item-schedule/schema/IntervalSchema";
-import type { UnitsSchema } from "~/item-definition/schema/UnitsSchema";
 
 /** Reified operations retain participants, scheduling, guards, costs and all alternative groups. */
 export type GraphOperation = {
@@ -28,9 +27,5 @@ export type GraphOperation = {
 	| {
 			readonly kind: "interval";
 			readonly data: IntervalSchema.Type;
-	  }
-	| {
-			readonly kind: "depletion";
-			readonly data: UnitsSchema.Type;
 	  }
 );

@@ -1,9 +1,8 @@
 import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
-import { Effect } from "effect";
 import { describe, expect, it } from "vitest";
 
-import { resolveInputRunFx } from "~/production-input/fx/resolveInputRunFx";
+import { resolveInputRunFn } from "~/production-input/fn/resolveInputRunFn";
 import type { InputRuntimeItemSchema } from "~/game-runtime/schema/InputRuntimeItemSchema";
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
 import { inputRuntimeTestConfig } from "~test/production-input/support/inputRuntimeTestConfig";
@@ -46,7 +45,7 @@ const bufferedItem = ({ id, inputIndex }: { id: string; inputIndex: number }) =>
 	} satisfies InputRuntimeItemSchema.Type;
 };
 
-describe("resolveInputRunFx", () => {
+describe("resolveInputRunFn", () => {
 	it("plans only materials owned by the exact input slot", () => {
 		const runtime = {
 			cheats: {
@@ -91,19 +90,17 @@ describe("resolveInputRunFx", () => {
 			jobQueue: [],
 			defaultProductionByOwnerItemId: {},
 		} satisfies RuntimeSchema.Type;
-		const result = Effect.runSync(
-			resolveInputRunFx({
-				input: workshopLine.input[0],
-				inputIndex: 0,
-				executionUid: readItemLineUseUidFn({
-					type: "production",
-					uid: "line:workshop:build",
-				}),
-				ownerItemId: owner.id,
-				reservedUnits: new Map(),
-				runtime,
+		const result = resolveInputRunFn({
+			input: workshopLine.input[0],
+			inputIndex: 0,
+			executionUid: readItemLineUseUidFn({
+				type: "production",
+				uid: "line:workshop:build",
 			}),
-		);
+			ownerItemId: owner.id,
+
+			runtime,
+		});
 
 		expect(result.resolution).toMatchObject({
 			storedQuantity: 4,

@@ -385,7 +385,7 @@ it("replaces one space and its full ownership tree while retaining another space
 	);
 });
 
-it("discards a self-depleted owner and its active Job when replacing its Space", () => {
+it("discards the owner and its active Job when replacing its Space", () => {
 	const base = createJobTestConfig();
 	const config = GameConfigSchema.parse({
 		...base,
@@ -415,23 +415,8 @@ it("discards a self-depleted owner and its active Job when replacing its Space",
 						...constantLineConditions,
 						uid: "line:forge:run",
 						title: "Run",
-						description: "Spend the final unit.",
-						input: [
-							{
-								type: "units" as const,
-								query: {
-									distance: "self" as const,
-									selector: {
-										type: "item" as const,
-										itemUid: "forge",
-									},
-								},
-								units: {
-									from: "self",
-									cost: 1,
-								},
-							},
-						],
+						description: "Wait for the scheduled reset.",
+						input: [],
 					},
 				],
 				production: {
@@ -447,10 +432,6 @@ it("discards a self-depleted owner and its active Job when replacing its Space",
 							hide: "condition:never",
 						},
 					],
-				},
-				units: {
-					amount: 1,
-					lines: [],
 				},
 			},
 		},

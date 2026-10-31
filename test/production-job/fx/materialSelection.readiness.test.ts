@@ -13,55 +13,6 @@ import {
 	spawnWaterFx,
 } from "./materialSelection.test/fixture";
 
-it("rechecks live Units after delivery before spending or creating a job", () => {
-	Effect.runSync(
-		Effect.gen(function* () {
-			yield* spawnOwnerFx();
-			yield* spawnWaterFx("selected");
-			yield* enqueueLineFx(target);
-			yield* runTickRuntimeByFx({
-				elapsedMs: 100,
-			});
-			yield* modifyRuntimeFx((runtime) =>
-				Effect.succeed([
-					undefined,
-					{
-						...runtime,
-						items: runtime.items.map((item) =>
-							item.id === "owner"
-								? {
-										...item,
-										remainingUnits: 1,
-									}
-								: item,
-						),
-					},
-				] as const),
-			);
-			yield* runTickRuntimeByFx({
-				elapsedMs: 600,
-			});
-			const blocked = yield* readRuntimeFx();
-			expect(blocked.jobs).toEqual([]);
-			expect(blocked.jobQueue[0].materialSelected).toBe(true);
-			expect(blocked.items.find((item) => item.id === "selected")?.location.scope).toBe(
-				"input",
-			);
-			expect(blocked.items.find((item) => item.id === "owner")?.remainingUnits).toBe(1);
-		}).pipe(
-			useGameFx({
-				config: createConfigFn(
-					{
-						min: 0,
-					},
-					"consume",
-					2,
-				),
-			}),
-		),
-	);
-});
-
 it("projects a sealed buffered cohort ready even when its own request fills queue capacity", () => {
 	Effect.runSync(
 		Effect.gen(function* () {
@@ -80,7 +31,13 @@ it("projects a sealed buffered cohort ready even when its own request fills queu
 							item.id === "owner"
 								? {
 										...item,
-										remainingUnits: 1,
+										item: {
+											...item.item,
+											lines: item.item.lines.map((line) => ({
+												...line,
+												enable: "condition:never",
+											})),
+										},
 									}
 								: item,
 						),
@@ -99,7 +56,13 @@ it("projects a sealed buffered cohort ready even when its own request fills queu
 							item.id === "owner"
 								? {
 										...item,
-										remainingUnits: 9,
+										item: {
+											...item.item,
+											lines: item.item.lines.map((line) => ({
+												...line,
+												enable: "condition:always",
+											})),
+										},
 									}
 								: item,
 						),
@@ -125,7 +88,6 @@ it("projects a sealed buffered cohort ready even when its own request fills queu
 						min: 0,
 					},
 					"consume",
-					2,
 					1,
 				),
 			}),

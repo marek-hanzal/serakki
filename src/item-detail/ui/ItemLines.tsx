@@ -197,7 +197,6 @@ const ItemLine = ({
 							alignment="start"
 							ownerItemId={props.ownerItemId}
 							line={line}
-							lineActionDisabled={!canActivate}
 							disabled={disabled}
 							ruleDisabled={ruleDisabled}
 						/>

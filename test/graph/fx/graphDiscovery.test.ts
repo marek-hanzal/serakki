@@ -32,10 +32,6 @@ it("discovers indexed operations without a root, including owners with no relati
 	requireConfigItem(project.config, "A").interval = IntervalSchema.parse({
 		intervalMs: 1000,
 	});
-	requireConfigItem(project.config, "A").units = {
-		amount: 3,
-		lines: [],
-	};
 	const operations = await Effect.runPromise(
 		graph.publishFx(project).pipe(
 			Effect.flatMap((publishedGraph) =>
@@ -47,7 +43,6 @@ it("discovers indexed operations without a root, including owners with no relati
 		),
 	);
 	expect(operations.operations.map((operation) => operation.kind).sort()).toEqual([
-		"depletion",
 		"interval",
 		"line",
 		"merge",

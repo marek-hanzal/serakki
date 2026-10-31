@@ -7,7 +7,6 @@ export const readSectionForPathFn = (path: ReadonlyArray<PropertyKey>): SectionI
 		.returnType<SectionId>()
 		.with("artwork", () => "artwork")
 		.with("lighting", () => "lighting")
-		.with("units", () => "units")
 		.with("merge", () => "merges")
 		.with("lifetime", () => "lifetime")
 		.with("interval", () => "interval")

@@ -32,8 +32,6 @@ export const readItemConnectionQueryFn = (
 		])
 		.with("inputs", "required-by", () => [
 			"line-material",
-			"line-unit-selector",
-			"line-unit-cost",
 		])
 		.with("produces", "produced-by", () => [
 			"line-item-outcome",
@@ -41,7 +39,6 @@ export const readItemConnectionQueryFn = (
 			"merge-stack",
 			"stack-outcome",
 			"merge-item-outcome",
-			"depletion-item-outcome",
 			"space-outcome",
 			"space-reset-outcome",
 			"space-reset-target",

@@ -57,14 +57,6 @@ const readLineOriginFn = (
 				sectionId: "lifetime",
 			}),
 		)
-		.with(
-			{
-				type: "units",
-			},
-			() => ({
-				sectionId: "units",
-			}),
-		)
 		.otherwise(() => ({
 			sectionId: "lines",
 		}));
@@ -121,14 +113,6 @@ export const GraphOriginLink = ({
 					sectionId: "interval" as const,
 				}),
 			)
-			.with(
-				{
-					kind: "depletion",
-				},
-				() => ({
-					sectionId: "units" as const,
-				}),
-			)
 			.exhaustive();
 		const { sectionId } = target;
 		const location = [
@@ -157,12 +141,6 @@ export const GraphOriginLink = ({
 						kind: "interval",
 					},
 					() => "Interval",
-				)
-				.with(
-					{
-						kind: "depletion",
-					},
-					() => "Units",
 				)
 				.exhaustive(),
 		];

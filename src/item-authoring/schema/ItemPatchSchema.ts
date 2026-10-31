@@ -17,7 +17,6 @@ export const ItemPatchSchema = z
 		music: editableFields.music.nullable(),
 		artwork: editableFields.artwork.optional(),
 		lighting: editableFields.lighting.nullable(),
-		units: editableFields.units.nullable(),
 		merge: editableFields.merge.nullable(),
 		lifetime: editableFields.lifetime.nullable(),
 		interval: editableFields.interval.nullable(),

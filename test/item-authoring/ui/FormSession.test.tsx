@@ -429,9 +429,6 @@ describe("item section form session", () => {
 		};
 		const configured = ItemSchema.parse({
 			...item,
-			units: {
-				amount: 2,
-			},
 			lines: [
 				{
 					enable: constantLineConditions.enable,
@@ -452,7 +449,7 @@ describe("item section form session", () => {
 		)!;
 		await act(async () => add.click());
 		const option = document.querySelector<HTMLButtonElement>(
-			'[data-ui="ActionMenuOption"][data-ui-id="units-self"]',
+			'[data-ui="ActionMenuOption"][data-ui-id="materials-consume"]',
 		)!;
 		expect(option).not.toBeNull();
 		expect(container.contains(option)).toBe(false);
@@ -486,13 +483,13 @@ describe("item section form session", () => {
 		await act(async () => option.click());
 		expect(session!.form.state.values.lines![0]!.input).toEqual([
 			expect.objectContaining({
-				type: "units",
-				units: {
-					cost: 1,
-					from: "self",
-				},
+				type: "materials",
+				mode: "consume",
 			}),
 		]);
+		await act(async () => {
+			session!.form.setFieldValue("lines[0].input[0].query.selector.itemUid", item.uid);
+		});
 		state.saveItem.mockImplementation(async ({ item: saved }) => saved);
 		await act(async () => {
 			await state.unsavedSession?.saveFn();

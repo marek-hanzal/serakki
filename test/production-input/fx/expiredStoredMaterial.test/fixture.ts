@@ -115,10 +115,6 @@ export const config = GameConfigSchema.parse({
 								min: 1,
 								max: 1,
 							},
-							units: {
-								from: "self",
-								cost: 1,
-							},
 						},
 					],
 				},
@@ -136,10 +132,6 @@ export const config = GameConfigSchema.parse({
 						hide: "condition:never",
 					},
 				],
-			},
-			units: {
-				amount: 5,
-				lines: [],
 			},
 		},
 		food: {

@@ -37,12 +37,4 @@ export type ItemLineUse = Omit<LineSchema.Type, "uid"> & {
 				readonly show?: never;
 				readonly hide?: never;
 		  }
-		| {
-				readonly type: "units";
-				readonly weight: LineReferenceSchema.Type["weight"];
-				readonly trigger: "item-termination";
-				readonly terminationCause: "depleted";
-				readonly show?: never;
-				readonly hide?: never;
-		  }
 	);

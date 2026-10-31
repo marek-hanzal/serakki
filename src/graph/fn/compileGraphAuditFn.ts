@@ -94,9 +94,6 @@ export const compileGraphAuditFn = (
 				{
 					kind: "interval",
 				},
-				{
-					kind: "depletion",
-				},
 				() => outputs.length > 0 || nonProducingCommands.has(operation.id),
 			)
 			.exhaustive();

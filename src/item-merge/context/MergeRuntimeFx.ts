@@ -21,7 +21,6 @@ import type { JobNotFoundError } from "~/production-job/error/JobNotFoundError";
 import type { JobNotReadyError } from "~/production-job/error/JobNotReadyError";
 import type { JobQueueFullError } from "~/production-job/error/JobQueueFullError";
 import type { LineNotFoundError } from "~/production-line/error/LineNotFoundError";
-import type { ItemUnitsUnavailableError } from "~/production-action/error/ItemUnitsUnavailableError";
 import type { PlacementUnavailableError } from "~/item-placement/error/PlacementUnavailableError";
 import type { RuntimeInvalidError } from "~/game-runtime/error/RuntimeInvalidError";
 import type { PlacementPlanInvalidError } from "~/item-placement/error/PlacementPlanInvalidError";
@@ -53,7 +52,6 @@ export type MergeRuntimeError =
 	| ItemNotOnGridError
 	| ItemStatefulError
 	| JobOwnerBusyError
-	| ItemUnitsUnavailableError
 	| PlacementUnavailableError
 	| LineNotFoundError
 	| ItemLineUseNotFoundError
@@ -81,7 +79,7 @@ interface MergeRuntimeFxService {
 
 /**
  * Transaction capability for recursive Outcome → Merge settlement.
- * A direct import would cycle through Merge outcomes and unit-terminal settlement;
+ * A direct import would cycle through Outcome and Merge application;
  * the runtime layer binds the one canonical merge operation once per game.
  */
 export class MergeRuntimeFx extends Context.Service<MergeRuntimeFx, MergeRuntimeFxService>()(

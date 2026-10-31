@@ -84,7 +84,6 @@ export const enqueueLineRuntimeFx = Effect.fn("enqueueLineRuntimeFx")(function* 
 
 	yield* assertLineEnqueueConditionsFx({
 		resolution,
-		runtime,
 	});
 	const request = {
 		id: yield* createJobIdFx(),

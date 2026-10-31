@@ -116,29 +116,11 @@ const config = GameConfigSchema.parse({
 		},
 		"producer:worker": {
 			...base("producer:worker"),
+			lifetime: {
+				durationMs: 10000,
+				lines: [],
+			},
 			lines: [
-				{
-					...constantLineConditions,
-					uid: "line:worker:spend",
-					title: "Spend",
-					description: "Spend one worker unit.",
-					input: [
-						{
-							type: "units" as const,
-							query: {
-								distance: "self" as const,
-								selector: {
-									type: "item" as const,
-									itemUid: "producer:worker",
-								},
-							},
-							units: {
-								from: "self",
-								cost: 1,
-							},
-						},
-					],
-				},
 				{
 					...constantLineConditions,
 					uid: "line:worker:reserve",
@@ -153,15 +135,6 @@ const config = GameConfigSchema.parse({
 				maxQueueSize: 1,
 				lines: [
 					{
-						uid: "line:worker:spend",
-						lineUid: "line:worker:spend",
-						runtimeMs: 200,
-						default: false,
-						ui: "default",
-						show: "condition:always",
-						hide: "condition:never",
-					},
-					{
 						uid: "line:worker:reserve",
 						lineUid: "line:worker:reserve",
 						runtimeMs: 200,
@@ -171,10 +144,6 @@ const config = GameConfigSchema.parse({
 						hide: "condition:never",
 					},
 				],
-			},
-			units: {
-				amount: 2,
-				lines: [],
 			},
 		},
 		"item:payload": {
@@ -243,7 +212,7 @@ const reserveWorkerFx = Effect.fn("reserveWorkerFx")(function* ({
 });
 
 describe("reserved material lifecycle", () => {
-	it("returns one partially spent impure item with the same identity and unit state", () => {
+	it("returns a reserved item with the same identity and live Lifetime", () => {
 		const result = Effect.runSync(
 			Effect.gen(function* () {
 				const employer = yield* spawnItemFx({
@@ -256,13 +225,7 @@ describe("reserved material lifecycle", () => {
 					itemUid: "producer:worker",
 					location: board(1),
 				});
-				yield* startLineFx({
-					ownerItemId: worker.id,
-					executionUid: readItemLineUseUidFn({
-						type: "production",
-						uid: "line:worker:spend",
-					}),
-				});
+
 				yield* runTickRuntimeByFx({
 					elapsedMs: 200,
 				});
@@ -290,7 +253,9 @@ describe("reserved material lifecycle", () => {
 		);
 
 		expect(result.reserved.items.find((item) => item.id === "runtime:worker")).toMatchObject({
-			remainingUnits: 1,
+			schedule: {
+				remainingDurationMs: 9800,
+			},
 			location: {
 				scope: "reserved",
 				jobId: result.job.id,
@@ -298,7 +263,9 @@ describe("reserved material lifecycle", () => {
 			},
 		});
 		expect(result.completed.items.find((item) => item.id === "runtime:worker")).toMatchObject({
-			remainingUnits: 1,
+			schedule: {
+				remainingDurationMs: 9600,
+			},
 			location: expect.objectContaining({
 				scope: "board",
 			}),
@@ -320,7 +287,7 @@ describe("reserved material lifecycle", () => {
 	});
 });
 
-it("keeps the whole completion blocked when an impure reservation has no exclusive cell", () => {
+it("keeps the whole completion blocked when a reservation has no exclusive cell", () => {
 	const result = Effect.runSync(
 		Effect.gen(function* () {
 			const employer = yield* spawnItemFx({

@@ -104,7 +104,6 @@ export const startQueuedLineRuntimeFx = Effect.fn("startQueuedLineRuntimeFx")(fu
 			});
 			yield* assertLineEnqueueConditionsFx({
 				resolution,
-				runtime,
 			});
 			return {
 				type: "incomplete",

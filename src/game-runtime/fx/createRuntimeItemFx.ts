@@ -10,7 +10,6 @@ interface CreateRuntimeItemProps<Location extends LocationSchema.Type> {
 	id: IdSchema.Type;
 	item: ItemSchema.Type;
 	location: Location;
-	remainingUnits?: number;
 }
 
 type CreateRuntimeItemResult<Location extends LocationSchema.Type> = Omit<
@@ -25,7 +24,7 @@ type CreateRuntimeItemResult<Location extends LocationSchema.Type> = Omit<
  */
 export const createRuntimeItemFx = Effect.fn("createRuntimeItemFx")(function* <
 	Location extends LocationSchema.Type,
->({ id, item, location, remainingUnits }: CreateRuntimeItemProps<Location>) {
+>({ id, item, location }: CreateRuntimeItemProps<Location>) {
 	const revision = yield* createRevisionFx();
 	const hasSchedule = item.lifetime !== undefined || item.interval !== undefined;
 	return {
@@ -38,7 +37,6 @@ export const createRuntimeItemFx = Effect.fn("createRuntimeItemFx")(function* <
 					remainingIntervalMs: item.interval?.intervalMs,
 					remainingDurationMs: item.lifetime?.durationMs,
 				},
-		remainingUnits,
 		revision,
 	} satisfies CreateRuntimeItemResult<Location>;
 });

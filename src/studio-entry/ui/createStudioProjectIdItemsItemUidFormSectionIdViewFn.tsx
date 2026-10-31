@@ -3,7 +3,6 @@ import { LightingSection } from "~/item-authoring/ui/LightingSection";
 import { createClientOnlyFn } from "@tanstack/react-start";
 import { match } from "ts-pattern";
 import { TimerSection } from "~/item-authoring/ui/TimerSection";
-import { UnitsSection } from "~/item-authoring/ui/UnitsSection";
 import { getRouteApi } from "@tanstack/react-router";
 import { ArtworkSection } from "~/item-authoring/ui/ArtworkSection";
 import { IdentitySection } from "~/item-authoring/ui/IdentitySection";
@@ -35,9 +34,6 @@ export const createStudioProjectIdItemsItemUidFormSectionIdViewFn = createClient
 					})
 					.with("lifetime", () => {
 						return <TimerSection kind="lifetime" />;
-					})
-					.with("units", () => {
-						return <UnitsSection />;
 					})
 					.with("interval", () => {
 						return <TimerSection kind="interval" />;

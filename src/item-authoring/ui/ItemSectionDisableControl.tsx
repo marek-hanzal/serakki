@@ -15,7 +15,6 @@ const CapabilityHelp = {
 		"Removes the Lifetime timer and its Line references. Local Line definitions stay in **Lines**. Save keeps the removal; Discard restores the saved Lifetime.",
 	interval:
 		"Removes the Interval timer and its Line references. Local Line definitions stay in **Lines**. Save keeps the removal; Discard restores the saved Interval.",
-	units: "Removes the Unit supply and its Line references. Local Line definitions stay in **Lines**. Save keeps the removal; Discard restores the saved Units.",
 } satisfies Record<OptionalCapability, string>;
 
 /** Capability removal never deletes a reusable local Line definition. */

@@ -1,6 +1,6 @@
 {
 	"serakki": "0.6.1-dev.1",
-	"revision": 1793462843904,
+	"revision": 1793462843905,
 	"version": {
 		"major": 1,
 		"minor": 0
@@ -2521,43 +2521,7 @@
 					"scale": 1,
 					"materialUid": "1496c58e-c5fb-414c-a047-204df0ef93df"
 				},
-				"units": {
-					"amount": 1,
-					"lines": [
-						{
-							"lineUid": "61c77631-50a0-4555-ad2e-5756b7ecd478",
-							"weight": 1
-						}
-					]
-				},
-				"lines": [
-					{
-						"uid": "61c77631-50a0-4555-ad2e-5756b7ecd478",
-						"title": "Remove",
-						"enable": "25087924-443a-4c8d-9144-d67404a945e6",
-						"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
-						"input": [],
-						"outcome": [
-							{
-								"weight": 1,
-								"enable": "25087924-443a-4c8d-9144-d67404a945e6",
-								"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
-								"roll": [
-									{
-										"type": "guaranteed",
-										"outcome": [
-											{
-												"type": "remove",
-												"enable": "25087924-443a-4c8d-9144-d67404a945e6",
-												"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
-											}
-										]
-									}
-								]
-							}
-						]
-					}
-				]
+				"lines": []
 			},
 			"emr4t30fqrib8lmjcwuuuind": {
 				"uid": "emr4t30fqrib8lmjcwuuuind",
@@ -2723,63 +2687,7 @@
 					"scale": 1,
 					"materialUid": "b68a994c-4b30-4d45-84b1-f6a486b30df0"
 				},
-				"units": {
-					"amount": 24,
-					"lines": [
-						{
-							"lineUid": "45d5efc2-a11c-48a1-9364-326c12d97cee",
-							"weight": 1
-						}
-					]
-				},
-				"merge": [
-					{
-						"target": {
-							"type": "item",
-							"itemUid": "campfire"
-						},
-						"action": "spend",
-						"effect": "replace",
-						"result": "burning-campfire"
-					},
-					{
-						"target": {
-							"type": "item",
-							"itemUid": "paper"
-						},
-						"action": "spend",
-						"effect": "replace",
-						"result": "burning-paper"
-					}
-				],
-				"lines": [
-					{
-						"uid": "45d5efc2-a11c-48a1-9364-326c12d97cee",
-						"title": "Remove",
-						"enable": "25087924-443a-4c8d-9144-d67404a945e6",
-						"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
-						"input": [],
-						"outcome": [
-							{
-								"weight": 1,
-								"enable": "25087924-443a-4c8d-9144-d67404a945e6",
-								"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
-								"roll": [
-									{
-										"type": "guaranteed",
-										"outcome": [
-											{
-												"type": "remove",
-												"enable": "25087924-443a-4c8d-9144-d67404a945e6",
-												"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
-											}
-										]
-									}
-								]
-							}
-						]
-					}
-				]
+				"lines": []
 			},
 			"ft14zypl6q6f7j8knx9hdwel": {
 				"uid": "ft14zypl6q6f7j8knx9hdwel",
@@ -2805,120 +2713,7 @@
 					"scale": 1,
 					"materialUid": "d8d68271-c41c-4f51-9f40-b4c378296700"
 				},
-				"units": {
-					"amount": 1,
-					"lines": [
-						{
-							"lineUid": "29dc1477-1966-49b4-b6e5-588b17bbc339",
-							"weight": 1
-						}
-					]
-				},
-				"lines": [
-					{
-						"uid": "ucr2ekuu2rb995p2bvu4lf4g",
-						"title": "Build the Carpenter",
-						"artwork": "iba83i07gzmwm0f2bow4tqj5",
-						"enable": "25087924-443a-4c8d-9144-d67404a945e6",
-						"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
-						"input": [
-							{
-								"type": "materials",
-								"query": {
-									"selector": {
-										"type": "item",
-										"itemUid": "h2w7v58h7se2hpylq9k8jfm3"
-									},
-									"distance": "far"
-								},
-								"mode": "consume",
-								"quantity": {
-									"min": 2,
-									"max": 2
-								}
-							},
-							{
-								"units": {
-									"cost": 1,
-									"from": "self"
-								},
-								"type": "units",
-								"query": {
-									"selector": {
-										"type": "item",
-										"itemUid": "fwb895oqulkvjbycykgfyfmi"
-									},
-									"distance": "self"
-								}
-							}
-						],
-						"outcome": [
-							{
-								"weight": 1,
-								"roll": [
-									{
-										"type": "guaranteed",
-										"outcome": [
-											{
-												"type": "item",
-												"itemUid": "cxr5908p5glxohe514ftoloo",
-												"quantity": {
-													"min": 1,
-													"max": 1
-												},
-												"placement": "drop",
-												"enable": "25087924-443a-4c8d-9144-d67404a945e6",
-												"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
-											}
-										]
-									}
-								],
-								"enable": "25087924-443a-4c8d-9144-d67404a945e6",
-								"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
-							}
-						]
-					},
-					{
-						"uid": "29dc1477-1966-49b4-b6e5-588b17bbc339",
-						"title": "Remove",
-						"enable": "25087924-443a-4c8d-9144-d67404a945e6",
-						"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
-						"input": [],
-						"outcome": [
-							{
-								"weight": 1,
-								"enable": "25087924-443a-4c8d-9144-d67404a945e6",
-								"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
-								"roll": [
-									{
-										"type": "guaranteed",
-										"outcome": [
-											{
-												"type": "remove",
-												"enable": "25087924-443a-4c8d-9144-d67404a945e6",
-												"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
-											}
-										]
-									}
-								]
-							}
-						]
-					}
-				],
-				"production": {
-					"maxQueueSize": 1,
-					"lines": [
-						{
-							"uid": "8dd19f40-fa42-43a2-bed5-376fb0613cb9",
-							"lineUid": "ucr2ekuu2rb995p2bvu4lf4g",
-							"runtimeMs": 4000,
-							"default": true,
-							"ui": "default",
-							"show": "25087924-443a-4c8d-9144-d67404a945e6",
-							"hide": "b148c425-247b-4b24-9ea6-ae16a817efcd"
-						}
-					]
-				}
+				"lines": []
 			},
 			"g3gsuf9jvzrnqjclhydy4buv": {
 				"uid": "g3gsuf9jvzrnqjclhydy4buv",
@@ -4010,15 +3805,6 @@
 					"scale": 1,
 					"materialUid": "19f8c277-ebc6-40b8-870a-6c30742f0ae2"
 				},
-				"units": {
-					"amount": 1,
-					"lines": [
-						{
-							"lineUid": "1c291e14-684c-406b-8769-3eff0a35afcc",
-							"weight": 1
-						}
-					]
-				},
 				"merge": [
 					{
 						"target": {
@@ -4030,34 +3816,7 @@
 						"result": "puppy-with-fawn"
 					}
 				],
-				"lines": [
-					{
-						"uid": "1c291e14-684c-406b-8769-3eff0a35afcc",
-						"title": "Remove",
-						"enable": "25087924-443a-4c8d-9144-d67404a945e6",
-						"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
-						"input": [],
-						"outcome": [
-							{
-								"weight": 1,
-								"enable": "25087924-443a-4c8d-9144-d67404a945e6",
-								"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
-								"roll": [
-									{
-										"type": "guaranteed",
-										"outcome": [
-											{
-												"type": "remove",
-												"enable": "25087924-443a-4c8d-9144-d67404a945e6",
-												"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
-											}
-										]
-									}
-								]
-							}
-						]
-					}
-				]
+				"lines": []
 			},
 			"q9p2cb9pczxujhrm7vmjan4o": {
 				"uid": "q9p2cb9pczxujhrm7vmjan4o",
@@ -4693,120 +4452,7 @@
 					"scale": 1,
 					"materialUid": "9b0e3549-2820-4f54-94fa-90efbbe7cf3c"
 				},
-				"units": {
-					"amount": 1,
-					"lines": [
-						{
-							"lineUid": "1e566cfb-2265-41d0-822a-4bc61c3d6979",
-							"weight": 1
-						}
-					]
-				},
-				"lines": [
-					{
-						"uid": "mty2jjz9aqswrkgalwuoygmx",
-						"title": "Build the Loom",
-						"artwork": "tk77kp9805k5qpy3ndx3e4n0",
-						"enable": "25087924-443a-4c8d-9144-d67404a945e6",
-						"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
-						"input": [
-							{
-								"type": "materials",
-								"query": {
-									"selector": {
-										"type": "item",
-										"itemUid": "lsmmu2z0mjxy0fennzfk2p27"
-									},
-									"distance": "far"
-								},
-								"mode": "consume",
-								"quantity": {
-									"min": 2,
-									"max": 2
-								}
-							},
-							{
-								"units": {
-									"cost": 1,
-									"from": "self"
-								},
-								"type": "units",
-								"query": {
-									"selector": {
-										"type": "item",
-										"itemUid": "u5ahvw3eiii0svsotol76vlm"
-									},
-									"distance": "self"
-								}
-							}
-						],
-						"outcome": [
-							{
-								"weight": 1,
-								"roll": [
-									{
-										"type": "guaranteed",
-										"outcome": [
-											{
-												"type": "item",
-												"itemUid": "wcvyartk4ovnb7jnle6mr76h",
-												"quantity": {
-													"min": 1,
-													"max": 1
-												},
-												"placement": "drop",
-												"enable": "25087924-443a-4c8d-9144-d67404a945e6",
-												"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
-											}
-										]
-									}
-								],
-								"enable": "25087924-443a-4c8d-9144-d67404a945e6",
-								"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
-							}
-						]
-					},
-					{
-						"uid": "1e566cfb-2265-41d0-822a-4bc61c3d6979",
-						"title": "Remove",
-						"enable": "25087924-443a-4c8d-9144-d67404a945e6",
-						"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
-						"input": [],
-						"outcome": [
-							{
-								"weight": 1,
-								"enable": "25087924-443a-4c8d-9144-d67404a945e6",
-								"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd",
-								"roll": [
-									{
-										"type": "guaranteed",
-										"outcome": [
-											{
-												"type": "remove",
-												"enable": "25087924-443a-4c8d-9144-d67404a945e6",
-												"disable": "b148c425-247b-4b24-9ea6-ae16a817efcd"
-											}
-										]
-									}
-								]
-							}
-						]
-					}
-				],
-				"production": {
-					"maxQueueSize": 1,
-					"lines": [
-						{
-							"uid": "63ac5ecb-eb54-4765-9072-705c486f153f",
-							"lineUid": "mty2jjz9aqswrkgalwuoygmx",
-							"runtimeMs": 5000,
-							"default": true,
-							"ui": "default",
-							"show": "25087924-443a-4c8d-9144-d67404a945e6",
-							"hide": "b148c425-247b-4b24-9ea6-ae16a817efcd"
-						}
-					]
-				}
+				"lines": []
 			},
 			"ud0z5g5c8cda6wsl9tk9o9mk": {
 				"uid": "ud0z5g5c8cda6wsl9tk9o9mk",

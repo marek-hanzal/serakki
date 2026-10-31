@@ -13,7 +13,7 @@ import {
 	spawnWaterFx,
 } from "./materialSelection.test/fixture";
 
-it("starts an empty optional material input and still pays its authored Units", () => {
+it("starts an empty optional material input without consuming unrelated Board stock", () => {
 	Effect.runSync(
 		Effect.gen(function* () {
 			yield* spawnOwnerFx();
@@ -23,7 +23,6 @@ it("starts an empty optional material input and still pays its authored Units", 
 			});
 			const runtime = yield* readRuntimeFx();
 			expect(runtime.jobs).toHaveLength(1);
-			expect(runtime.items.find((item) => item.id === "owner")?.remainingUnits).toBe(8);
 			expect(runtime.items.filter((item) => item.location.scope === "job")).toEqual([]);
 			expect(
 				(yield* checkRuntimeFx({
@@ -37,7 +36,6 @@ it("starts an empty optional material input and still pays its authored Units", 
 						min: 0,
 					},
 					"consume",
-					2,
 				),
 			}),
 		),

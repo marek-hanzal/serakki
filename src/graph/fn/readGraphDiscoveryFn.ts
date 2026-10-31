@@ -28,7 +28,7 @@ const readEdgeFn = (edge: GraphEdge): GraphDiscoveryEdge => {
 		)
 		.with(
 			{
-				kind: P.union("line-item-outcome", "merge-item-outcome", "depletion-item-outcome"),
+				kind: P.union("line-item-outcome", "merge-item-outcome"),
 				outcome: {
 					type: "item",
 				},
@@ -36,28 +36,16 @@ const readEdgeFn = (edge: GraphEdge): GraphDiscoveryEdge => {
 			({ outcome }) => outcome.quantity,
 		)
 		.otherwise(() => undefined);
-	// A self payer is not the selected material/provider; enclosing outcome guards are not outputs.
+	// Enclosing outcome guards are not outputs.
 	const distance = match({
 		kind: edge.kind,
 		input,
 	})
 		.with(
 			{
-				kind: P.union("line-material", "line-unit-selector"),
+				kind: "line-material",
 				input: {
-					type: P.union("materials", "units"),
-				},
-			},
-			({ input }) => input.query.distance,
-		)
-		.with(
-			{
-				kind: "line-unit-cost",
-				input: {
-					type: P.union("materials", "units"),
-					units: {
-						from: "target",
-					},
+					type: "materials",
 				},
 			},
 			({ input }) => input.query.distance,
@@ -124,12 +112,6 @@ const readEdgeFn = (edge: GraphEdge): GraphDiscoveryEdge => {
 				: {
 						quantityMin: quantity.min,
 						quantityMax: quantity.max,
-					}),
-			...(input?.units === undefined
-				? {}
-				: {
-						unitCost: input.units.cost,
-						unitFrom: input.units.from,
 					}),
 			...(annotations.alternative === undefined
 				? {}

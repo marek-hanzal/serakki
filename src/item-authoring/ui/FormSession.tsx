@@ -193,7 +193,6 @@ export const FormSession = ({
 									"production",
 									"merges",
 									"lifetime",
-									"units",
 									"interval",
 									(capability) => (
 										<ItemSectionDisableControl capability={capability} />

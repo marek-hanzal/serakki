@@ -68,7 +68,7 @@ export const ProductionLineDetail = ({
 							content={
 								<Markdown>
 									{
-										"Every requirement must be ready before the line starts.\n\n- **Consumed materials** disappear.\n- **Reserved materials** return afterward.\n- **Self Units** come from this item.\n- **Target Units** come from a matching Board item.\n"
+										"Every requirement must be ready before the line starts.\n\n- **Consumed materials** disappear.\n- **Reserved materials** return afterward.\n"
 									}
 								</Markdown>
 							}

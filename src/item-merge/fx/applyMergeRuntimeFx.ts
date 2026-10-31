@@ -6,18 +6,15 @@ import { resolveSpaceInstanceFx } from "~/space/fx/resolveSpaceInstanceFx";
 import { PreviousSpaceUnavailableError } from "~/item-merge/error/PreviousSpaceUnavailableError";
 import { relocateBoardItemFx } from "~/item-placement/fx/relocateBoardItemFx";
 import { Effect } from "effect";
-import { match, P } from "ts-pattern";
+import { match } from "ts-pattern";
 
 import type { EngineFact } from "~/game-event/type/EngineFact";
 import { ItemStatefulError } from "~/game-runtime/error/ItemStatefulError";
 import { resolveItemFx } from "~/item-resolution/fx/resolveItemFx";
-import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import type { MergeSchema } from "~/item-merge/schema/MergeSchema";
 import { SourceActionSchema } from "~/item-merge/schema/SourceActionSchema";
 import { TargetEffectSchema } from "~/item-merge/schema/TargetEffectSchema";
 import { assertOwnerIdleFx } from "~/production-job/fx/assertOwnerIdleFx";
-import { spendActionUnitValueFx } from "~/production-action/fx/spendActionUnitValueFx";
-import { attemptUnitsLineFx } from "~/production-action/fx/attemptUnitsLineFx";
 import { resolveOutcomeTableFx } from "~/outcome/fx/resolveOutcomeTableFx";
 import { readBoardRuntimeItemByIdFx } from "~/game-runtime/fx/readBoardRuntimeItemByIdFx";
 import { reviseRuntimeItemFx } from "~/game-runtime/fx/reviseRuntimeItemFx";
@@ -40,7 +37,6 @@ const hasMergeReplacementBlockingStateFn = ({
 }) => {
 	if (
 		item.schedule !== undefined ||
-		item.remainingUnits !== undefined ||
 		Object.hasOwn(runtime.defaultProductionByOwnerItemId, item.id)
 	)
 		return true;
@@ -81,22 +77,6 @@ const applyMergeSourceActionFx = Effect.fn("applyMergeSourceActionFx")(function*
 		ownerItemId: source.id,
 		runtime,
 	});
-	if (action === SourceActionSchema.enum.Spend) {
-		const spent = yield* spendActionUnitValueFx({
-			cost: 1,
-			itemId: source.id,
-			runtime,
-		});
-		return {
-			facts: spent.facts,
-			runtime: spent.runtime,
-			depletedItemIds: spent.depleted
-				? [
-						source.id,
-					]
-				: [],
-		};
-	}
 
 	if (action === SourceActionSchema.enum.Use)
 		return {
@@ -133,59 +113,6 @@ const applyMergeSourceActionFx = Effect.fn("applyMergeSourceActionFx")(function*
 	};
 });
 
-const resolveMergeReplacementUnitsFx = Effect.fn("resolveMergeReplacementUnitsFx")(function* ({
-	resultItem,
-	runtime,
-	target,
-}: {
-	readonly resultItem: ItemSchema.Type;
-	readonly runtime: RuntimeSchema.Type;
-	readonly target: BoardRuntimeItemSchema.Type;
-}) {
-	const hasOtherState = hasMergeReplacementBlockingStateFn({
-		item: {
-			...target,
-			remainingUnits: undefined,
-			schedule: undefined,
-		},
-		runtime,
-	});
-	if (hasOtherState) {
-		return yield* Effect.fail(
-			new ItemStatefulError({
-				itemId: target.id,
-			}),
-		);
-	}
-	if (target.remainingUnits === undefined) return {};
-
-	const targetCapacity = target.item.units?.amount;
-	const resultCapacity = resultItem.units?.amount;
-	// A unitless replacement ends the old supply; only finite results inherit spent units.
-	if (resultCapacity === undefined) return {};
-	if (targetCapacity === undefined) {
-		return yield* Effect.fail(
-			new ItemStatefulError({
-				itemId: target.id,
-			}),
-		);
-	}
-	const remainingUnits = resultCapacity - (targetCapacity - target.remainingUnits);
-	if (remainingUnits <= 0) {
-		return yield* Effect.fail(
-			new ItemStatefulError({
-				itemId: target.id,
-			}),
-		);
-	}
-
-	return remainingUnits === resultCapacity
-		? {}
-		: {
-				remainingUnits,
-			};
-});
-
 const applyMergeTargetEffectFx = Effect.fn("applyMergeTargetEffectFx")(function* ({
 	actionId,
 	rule,
@@ -197,8 +124,7 @@ const applyMergeTargetEffectFx = Effect.fn("applyMergeTargetEffectFx")(function*
 	readonly runtime: RuntimeSchema.Type;
 	readonly target: BoardRuntimeItemSchema.Type;
 }) {
-	const depletedItemIds: string[] = [];
-	const result = yield* match(rule)
+	return yield* match(rule)
 		.with(
 			{
 				effect: "stack",
@@ -221,24 +147,6 @@ const applyMergeTargetEffectFx = Effect.fn("applyMergeTargetEffectFx")(function*
 						runtime,
 						mergeActionId: actionId,
 					});
-				}),
-		)
-		.with(
-			{
-				effect: TargetEffectSchema.enum.Spend,
-			},
-			() =>
-				Effect.gen(function* () {
-					const spent = yield* spendActionUnitValueFx({
-						cost: 1,
-						itemId: target.id,
-						runtime,
-					});
-					if (spent.depleted) depletedItemIds.push(target.id);
-					return {
-						facts: spent.facts,
-						runtime: spent.runtime,
-					};
 				}),
 		)
 		.with(
@@ -286,16 +194,22 @@ const applyMergeTargetEffectFx = Effect.fn("applyMergeTargetEffectFx")(function*
 					const resultItem = yield* resolveItemFx({
 						itemUid: result,
 					});
-					const replacementUnits = yield* resolveMergeReplacementUnitsFx({
-						resultItem,
-						runtime,
-						target,
-					});
+					if (
+						hasMergeReplacementBlockingStateFn({
+							item: {
+								...target,
+								schedule: undefined,
+							},
+							runtime,
+						})
+					)
+						return yield* new ItemStatefulError({
+							itemId: target.id,
+						});
 					const replacement = yield* createRuntimeItemFx({
 						id: target.id,
 						item: resultItem,
 						location: target.location,
-						...replacementUnits,
 					});
 					const discardedStack = yield* discardRuntimeStackFx({
 						ownerItemId: target.id,
@@ -321,10 +235,6 @@ const applyMergeTargetEffectFx = Effect.fn("applyMergeTargetEffectFx")(function*
 				}),
 		)
 		.exhaustive();
-	return {
-		...result,
-		depletedItemIds,
-	};
 });
 
 interface ApplyMergeRuntimeProps {
@@ -513,27 +423,6 @@ export const applyMergeRuntimeFx = Effect.fn("applyMergeRuntimeFx")(function* ({
 		});
 		draft = dropped.runtime;
 		facts.push(...dropped.events);
-	}
-	// Unit values belong to the interaction; authored zero reactions follow its own output.
-	const depletedItemIds = [
-		...match(sourceAction)
-			.with(
-				{
-					depletedItemIds: P.select(P.array(P.string)),
-				},
-				(ids) => ids,
-			)
-			.otherwise(() => []),
-		...targetEffect.depletedItemIds,
-	];
-	for (const itemId of depletedItemIds) {
-		const reaction = yield* attemptUnitsLineFx({
-			itemId,
-			runtime: draft,
-			randomSeed: `serakki:merge-units:v1:${owner.id}:${ruleIndex}:${owner.mergeSequence ?? 0}:${itemId}`,
-		});
-		draft = reaction.runtime;
-		facts.push(...reaction.facts);
 	}
 	return {
 		facts,

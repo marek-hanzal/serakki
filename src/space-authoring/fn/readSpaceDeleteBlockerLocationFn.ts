@@ -8,7 +8,6 @@ const sectionLabelById: Partial<Record<SectionId, string>> = {
 	interval: "Interval",
 	lifetime: "Lifetime",
 	merges: "Merges",
-	units: "Units",
 };
 
 export namespace readSpaceDeleteBlockerLocationFn {

@@ -50,7 +50,7 @@ const participantsFn = (facts: GraphFacts): readonly GraphOperationParticipant[]
 	for (const edge of facts.edges) {
 		if (edge.operationId === undefined) continue;
 		const participant = match(edge.kind)
-			.with("line-material", "line-unit-selector", "line-unit-cost", () => ({
+			.with("line-material", () => ({
 				nodeId: edge.from,
 				role: "input" as const,
 			}))
@@ -66,7 +66,6 @@ const participantsFn = (facts: GraphFacts): readonly GraphOperationParticipant[]
 				"line-item-outcome",
 				"move-outcome",
 				"merge-item-outcome",
-				"depletion-item-outcome",
 				"space-outcome",
 				"space-reset-outcome",
 				"merge-space",
@@ -91,8 +90,6 @@ const participantsFn = (facts: GraphFacts): readonly GraphOperationParticipant[]
 			)
 			.with(
 				"merge-target",
-				"merge-source-spend",
-				"merge-target-spend",
 				"inventory-space",
 				"space-item",
 				"space-atmosphere",
@@ -143,7 +140,6 @@ export const compileGraphOperationIndexFn = (facts: GraphFacts): GraphOperationI
 				"stack-outcome",
 				"line-item-outcome",
 				"merge-item-outcome",
-				"depletion-item-outcome",
 				"space-outcome",
 				"space-reset-outcome",
 				() => true,

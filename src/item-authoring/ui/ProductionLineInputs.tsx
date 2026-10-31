@@ -1,45 +1,15 @@
-import { match } from "ts-pattern";
-
 import type { InputSchema as LineInputSchema } from "~/production-input/schema/InputSchema";
 import { QuantityValue } from "~/item-definition/ui/QuantityValue";
 import { QueryDetail } from "~/item-authoring/ui/QueryDetail";
-import { UnitCostValue } from "~/production-input/ui/UnitCostValue";
 
 const LineInput = ({ input }: { readonly input: LineInputSchema.Type }) => {
 	const rowClassName =
 		"flex min-w-0 items-center justify-between gap-4 border-l-2 border-accent text-sm";
 	const eyebrow = (
 		<span className="mb-1 block text-xs font-medium uppercase tracking-[0.08em] text-muted">
-			{match(input)
-				.with(
-					{
-						type: "materials",
-						mode: "consume",
-					},
-					() => "Consumed",
-				)
-				.with(
-					{
-						type: "materials",
-						mode: "reserve",
-					},
-					() => "Reserved",
-				)
-				.with(
-					{
-						type: "units",
-					},
-					() => "Required units",
-				)
-				.exhaustive()}
+			{input.mode === "consume" ? "Consumed" : "Reserved"}
 		</span>
 	);
-	const description =
-		input.units === undefined ? undefined : (
-			<span className="block text-xs text-muted">
-				<UnitCostValue unit={input.units} />
-			</span>
-		);
 	return (
 		<div
 			className={rowClassName}
@@ -48,22 +18,15 @@ const LineInput = ({ input }: { readonly input: LineInputSchema.Type }) => {
 			<QueryDetail
 				query={input.query}
 				eyebrow={eyebrow}
-				description={description}
 			/>
 			<p className="shrink-0 text-right text-lg font-bold tabular-nums text-foreground">
-				{input.type === "materials" ? (
-					<>
-						×<QuantityValue quantity={input.quantity} /> Required
-					</>
-				) : (
-					"Required"
-				)}
+				×<QuantityValue quantity={input.quantity} /> Required
 			</p>
 		</div>
 	);
 };
 
-/** Presents every visible material, board, and unit requirement for one production line. */
+/** Presents every material requirement for one production line. */
 export const ProductionLineInputs = ({
 	emptyLabel,
 	input,

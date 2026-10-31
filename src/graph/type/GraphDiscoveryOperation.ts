@@ -12,7 +12,7 @@ export type GraphDiscoveryOperation = {
 			readonly kind: "line";
 			readonly lineUid: string;
 			readonly executionUid?: string;
-			readonly consumer?: "production" | "interval" | "lifetime" | "units";
+			readonly consumer?: "production" | "interval" | "lifetime";
 			readonly runtimeSeconds?: number;
 			readonly default?: boolean;
 			readonly trigger?: LineTriggerEnumSchema.Type;
@@ -40,9 +40,5 @@ export type GraphDiscoveryOperation = {
 	| {
 			readonly kind: "interval";
 			readonly intervalSeconds: number;
-	  }
-	| {
-			readonly kind: "depletion";
-			readonly amount: number;
 	  }
 );

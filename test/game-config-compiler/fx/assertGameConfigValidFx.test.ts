@@ -13,33 +13,40 @@ import { DiagnosticSeverityEnumSchema } from "~/game-config-diagnostic/schema/Di
 
 describe("assertGameConfigValidFx", () => {
 	it("returns a completed config when diagnostics contain only warnings", async () => {
-		const units = ItemSchema.parse({
-			...createSimpleItem("item:units"),
-
-			units: {
-				amount: 1,
-				lines: [],
-			},
+		const item = ItemSchema.parse({
+			...createSimpleItem("item:plain"),
 		});
 		const compilation = await Effect.runPromise(
 			compileGameSourcesFx([
 				createRootSource({
 					items: {
-						[units.uid]: units,
+						[item.uid]: item,
 					},
 				}),
 			]),
 		);
-		const config = await Effect.runPromise(assertGameConfigValidFx(compilation));
+		const withWarning = {
+			...compilation,
+			diagnostics: [
+				{
+					code: DiagnosticCodeEnumSchema.enum.ResourceUnused,
+					severity: DiagnosticSeverityEnumSchema.enum.Warning,
+					path: [],
+					message: "Unused resource",
+					resourceUid: "unused",
+				},
+			],
+		};
+		const config = await Effect.runPromise(assertGameConfigValidFx(withWarning));
 
-		expect(compilation.diagnostics).toEqual(
+		expect(withWarning.diagnostics).toEqual(
 			expect.arrayContaining([
 				expect.objectContaining({
-					code: DiagnosticCodeEnumSchema.enum.UnitRenewalMissing,
+					code: DiagnosticCodeEnumSchema.enum.ResourceUnused,
 					severity: DiagnosticSeverityEnumSchema.enum.Warning,
 				}),
 			]),
 		);
-		expect(config.items[units.uid]).toEqual(units);
+		expect(config.items[item.uid]).toEqual(item);
 	});
 });

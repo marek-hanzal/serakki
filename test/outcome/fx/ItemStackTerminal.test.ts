@@ -146,7 +146,7 @@ it("Restore preserves an exhausted predecessor without replaying its one-shot Li
 	]);
 	expect(result.after.items[0]).toMatchObject({
 		location: boardFn(1),
-		remainingUnits: 2,
+
 		mergeSequence: 5,
 		schedule: {
 			remainingDurationMs: 0,
@@ -182,10 +182,6 @@ it("reserved top expiry aborts its parent Job and restores the exact different-d
 			weight: 1,
 		},
 	];
-	config.items.water.units = {
-		amount: 4,
-		lines: [],
-	};
 	config.items.water.lifetime = {
 		durationMs: 800,
 		lines: [],
@@ -215,7 +211,7 @@ it("reserved top expiry aborts its parent Job and restores the exact different-d
 				scope: "stack",
 				ownerItemId: "reserved-top",
 			},
-			remainingUnits: 2,
+
 			schedule: {
 				remainingDurationMs: 600,
 			},
@@ -273,7 +269,7 @@ it("reserved top expiry aborts its parent Job and restores the exact different-d
 		item: {
 			uid: "water",
 		},
-		remainingUnits: 2,
+
 		schedule: {
 			remainingDurationMs: 600,
 		},

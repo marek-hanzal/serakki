@@ -20,7 +20,7 @@ it.each([
 	"consume",
 	"reserve",
 ] as const)(
-	"admits %s material whose Lifetime already fired without discarding it or paying Units twice",
+	"admits %s material whose Lifetime already fired without replaying its expiration",
 	(mode) => {
 		const owner = config.items.producer;
 		const variant = GameConfigSchema.parse({
@@ -94,7 +94,6 @@ it.each([
 				});
 				const started = yield* readRuntimeFx();
 				expect(started.jobs).toHaveLength(1);
-				expect(started.items.find((item) => item.id === "owner")?.remainingUnits).toBe(4);
 				for (const id of [
 					"stale",
 					"usable",
@@ -122,7 +121,6 @@ it.each([
 				});
 				const completed = yield* readRuntimeFx();
 				expect(completed.jobs).toEqual([]);
-				expect(completed.items.find((item) => item.id === "owner")?.remainingUnits).toBe(4);
 				for (const id of [
 					"stale",
 					"usable",

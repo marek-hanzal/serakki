@@ -51,7 +51,7 @@ it.each([
 						type: "production",
 						uid: "line:bounded",
 					}),
-					inputIndex: 1,
+					inputIndex: 0,
 					sourceItemId: water.id,
 					sourceItemRevision: water.revision,
 				});
@@ -148,7 +148,7 @@ it.each([
 				expect(blockedBytes).toEqual(beforeBytes);
 				yield* decodeSerakkiSaveFx(blockedBytes);
 
-				// The first Tick still sees the blocker; its passive aging cannot spend the queued units.
+				// The first Tick still sees the blocker; the waiting request cannot start in that step.
 				yield* advanceRuntimeElapsedFx({
 					elapsedMs: 100,
 				});
@@ -157,9 +157,6 @@ it.each([
 				expect(waiting.jobQueue).toEqual([
 					request,
 				]);
-				expect(
-					waiting.items.find((item) => item.id === ownerItemId)?.remainingUnits,
-				).toBeUndefined();
 				yield* advanceRuntimeElapsedFx({
 					elapsedMs: 100,
 				});
@@ -201,9 +198,6 @@ it.each([
 						remainingMs: 900,
 					},
 				]);
-				expect(
-					recovered.items.find((item) => item.id === ownerItemId)?.remainingUnits,
-				).toBe(1);
 				yield* decodeSerakkiSaveFx(
 					encodeSerakkiSaveFn({
 						version: "1.0",

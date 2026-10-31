@@ -23,11 +23,6 @@ const fromRuntimeItemFn = ({ item }: { readonly item: RuntimeItemSchema.Type }) 
 					...item.schedule,
 				},
 			}),
-	...(item.remainingUnits === undefined
-		? {}
-		: {
-				remainingUnits: item.remainingUnits,
-			}),
 });
 interface Props {
 	runtime: RuntimeSchema.Type;

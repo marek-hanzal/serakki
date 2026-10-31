@@ -19,10 +19,6 @@ const configFn = () =>
 			durationMs: 100,
 			lines: [],
 		},
-		units: {
-			amount: 1,
-			lines: [],
-		},
 	});
 
 describe("committed runtime removal snapshots", () => {
@@ -35,7 +31,7 @@ describe("committed runtime removal snapshots", () => {
 						const item = yield* reviseRuntimeItemFx({
 							item: {
 								...initial,
-								remainingUnits: 0,
+
 								mergeSequence: 7,
 								schedule: {
 									...initial.schedule!,
@@ -89,7 +85,6 @@ describe("committed runtime removal snapshots", () => {
 			item: result.initial.item,
 			location: result.initial.location,
 
-			remainingUnits: 0,
 			mergeSequence: 7,
 			schedule: {
 				remainingDurationMs: 0,

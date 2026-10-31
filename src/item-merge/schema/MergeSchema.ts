@@ -14,9 +14,7 @@ const BaseSchema = z
 		),
 		action: SourceActionSchema.exclude([
 			"Space",
-		]).describe(
-			"Dragged-item action: use keeps it without spending Units; consume destroys it; spend removes one Unit.",
-		),
+		]).describe("Dragged-item action: use keeps it; consume destroys it."),
 		outcome: OutcomeTableSchema.optional().describe(
 			"The optional extra outcome evaluated after this merge resolves.",
 		),
@@ -52,19 +50,6 @@ const RemoveSchema = z
 	.meta({
 		id: "merge.RemoveSchema",
 		description: "A merge that removes its selected receiving item.",
-	});
-
-const SpendSchema = z
-	.object({
-		...BaseSchema.shape,
-		effect: TargetEffectSchema.extract([
-			"Spend",
-		]).describe("Identifies this merge as one that spends a unit from its selected target."),
-	})
-	.strict()
-	.meta({
-		id: "merge.SpendSchema",
-		description: "A merge that spends one unit from its selected receiving item.",
 	});
 
 const ReplaceSchema = z
@@ -122,7 +107,6 @@ const SpaceBaseSchema = z
 export const MergeSchema = z
 	.discriminatedUnion("action", [
 		z.discriminatedUnion("effect", [
-			SpendSchema,
 			KeepSchema,
 			RemoveSchema,
 			ReplaceSchema,
@@ -140,11 +124,7 @@ export const MergeSchema = z
 					"Remove",
 				]),
 			}),
-			SpaceBaseSchema.extend({
-				effect: TargetEffectSchema.extract([
-					"Spend",
-				]),
-			}),
+
 			SpaceBaseSchema.extend({
 				effect: z.literal("stack"),
 				result: IdSchema,

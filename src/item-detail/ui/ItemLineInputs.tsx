@@ -219,10 +219,7 @@ const ItemLineInputTooltip = ({
 			() => ({
 				kind: "committed",
 				icon: LockKeyhole,
-				label:
-					input.type === "units"
-						? translate("Units already spent.")
-						: translate("Being used by this recipe."),
+				label: translate("Being used by this recipe."),
 			}),
 		)
 		.when(
@@ -231,7 +228,7 @@ const ItemLineInputTooltip = ({
 				kind: "ready",
 				icon: CircleCheck,
 				label:
-					input.type === "materials" && input.quantity.min === 0 && input.filled === 0
+					input.quantity.min === 0 && input.filled === 0
 						? translate("This ingredient is optional.")
 						: translate("Ready for this recipe."),
 			}),
@@ -261,10 +258,7 @@ const ItemLineInputTooltip = ({
 		.otherwise(() => ({
 			kind: "missing",
 			icon: CircleAlert,
-			label:
-				input.type === "units"
-					? translate("This item can't supply the recipe yet.")
-					: translate("You still need this ingredient."),
+			label: translate("You still need this ingredient."),
 		}));
 	const StatusIcon = status.icon;
 	const { max } = input.quantity;
@@ -335,25 +329,23 @@ const ItemLineInputTooltip = ({
 			>
 				<div className="grid content-start gap-0.5">
 					<span className="text-[0.6875rem] leading-4 text-muted">
-						{translate(input.type === "units" ? "Items needed" : "Required")}
+						{translate("Required")}
 					</span>
 					<strong className="text-base leading-6 font-semibold text-foreground">
 						{required}
 					</strong>
 				</div>
-				{input.type === "materials" ? (
-					<div className="grid content-start gap-0.5">
-						<span className="text-[0.6875rem] leading-4 text-muted">
-							{translate("Prepared")}
-						</span>
-						<strong className="text-base leading-6 font-semibold text-foreground">
-							{input.filled}
-						</strong>
-					</div>
-				) : null}
 				<div className="grid content-start gap-0.5">
 					<span className="text-[0.6875rem] leading-4 text-muted">
-						{translate(input.type === "units" ? "Units left" : "Available")}
+						{translate("Prepared")}
+					</span>
+					<strong className="text-base leading-6 font-semibold text-foreground">
+						{input.filled}
+					</strong>
+				</div>
+				<div className="grid content-start gap-0.5">
+					<span className="text-[0.6875rem] leading-4 text-muted">
+						{translate("Available")}
 					</span>
 					<strong className="text-base leading-6 font-semibold text-foreground">
 						{input.availableQuantity}
@@ -367,47 +359,41 @@ const ItemLineInputTooltip = ({
 				<Scan className="mt-0.5 size-3.5 shrink-0 text-subtle" />
 				<p className="min-w-0 text-[0.6875rem] leading-[1.125rem] text-muted">
 					{translate(inputReachDescription[input.distance])}{" "}
-					{translate(
-						input.type === "materials"
-							? "Only items out on the board can be brought over."
-							: "Units are spent when the recipe starts.",
-					)}
+					{translate("Only items out on the board can be brought over.")}
 				</p>
 			</div>
-			{input.type === "materials" ? (
-				<div
-					className="grid grid-cols-2 gap-3 border-t border-line/60 pt-3"
-					data-ui="ItemLineInputTooltipActions"
-				>
-					{pending ? (
-						<div className="col-span-2 flex h-10 items-center gap-2 text-muted">
-							<LoaderCircle className="size-3.5 shrink-0 animate-spin" />
-							<span className="min-w-0 leading-5">
-								{translate("Moving ingredients…")}
-							</span>
-						</div>
-					) : (
-						<>
-							<ItemLineInputTooltipHint
-								label={translate("Left click")}
-								available={canAutofill}
-								icon={<MousePointer2 className="size-3.5 shrink-0" />}
-							>
-								{max !== undefined && input.filled >= max
-									? translate("Prepared")
-									: translate("Bring it here")}
-							</ItemLineInputTooltipHint>
-							<ItemLineInputTooltipHint
-								label={translate("Right click")}
-								available={canWithdraw}
-								icon={<Undo2 className="size-3.5 shrink-0" />}
-							>
-								{withdrawHint}
-							</ItemLineInputTooltipHint>
-						</>
-					)}
-				</div>
-			) : null}
+			<div
+				className="grid grid-cols-2 gap-3 border-t border-line/60 pt-3"
+				data-ui="ItemLineInputTooltipActions"
+			>
+				{pending ? (
+					<div className="col-span-2 flex h-10 items-center gap-2 text-muted">
+						<LoaderCircle className="size-3.5 shrink-0 animate-spin" />
+						<span className="min-w-0 leading-5">
+							{translate("Moving ingredients…")}
+						</span>
+					</div>
+				) : (
+					<>
+						<ItemLineInputTooltipHint
+							label={translate("Left click")}
+							available={canAutofill}
+							icon={<MousePointer2 className="size-3.5 shrink-0" />}
+						>
+							{max !== undefined && input.filled >= max
+								? translate("Prepared")
+								: translate("Bring it here")}
+						</ItemLineInputTooltipHint>
+						<ItemLineInputTooltipHint
+							label={translate("Right click")}
+							available={canWithdraw}
+							icon={<Undo2 className="size-3.5 shrink-0" />}
+						>
+							{withdrawHint}
+						</ItemLineInputTooltipHint>
+					</>
+				)}
+			</div>
 		</div>
 	);
 };
@@ -416,20 +402,17 @@ interface ItemLineInputsProps extends useItemLineInputs.Props {
 	readonly compact?: boolean;
 	readonly layout?: "wrap" | "strip";
 	readonly alignment?: "start" | "center";
-	/** Passive unit hints follow recipe availability; material commands retain their own admission. */
-	readonly lineActionDisabled: boolean;
 	readonly disabled: boolean;
 	readonly ruleDisabled: boolean;
 }
 
-/** Shared input thumbnails; unit payers stay in place while material slots support delivery and withdrawal. */
+/** Material thumbnails expose delivery and withdrawal actions. */
 export const ItemLineInputs = ({
 	ownerItemId,
 	line,
 	compact = false,
 	layout = "wrap",
 	alignment = "center",
-	lineActionDisabled,
 	disabled: inputDisabled,
 	ruleDisabled,
 }: ItemLineInputsProps) => {
@@ -481,11 +464,7 @@ export const ItemLineInputs = ({
 				const full = total !== undefined && input.filled >= total;
 				const actionDisabled =
 					disabled || controller.pending || (!input.canWithdraw && !input.canAutofill);
-				const InputControl = input.type === "units" ? "span" : "button";
-				const showDistance =
-					input.type === "materials"
-						? input.distance !== "far"
-						: input.distance !== "self";
+				const showDistance = input.distance !== "far";
 				return (
 					<Tooltip
 						key={input.inputIndex}
@@ -500,36 +479,23 @@ export const ItemLineInputs = ({
 							/>
 						}
 					>
-						<InputControl
-							data-action={
-								input.type === "materials"
-									? `autofill input ${input.inputIndex + 1}`
-									: undefined
-							}
-							type={input.type === "materials" ? "button" : undefined}
-							disabled={input.type === "materials" ? actionDisabled : undefined}
+						<button
+							data-action={`autofill input ${input.inputIndex + 1}`}
+							type="button"
+							disabled={actionDisabled}
 							{...readDataUiFn({
 								dataUi: "ItemLineInputControl",
 								state: {
-									cursor:
-										input.type === "units" && !disabled && !lineActionDisabled
-											? "default"
-											: readControlCursorSemanticFn({
-													disabled: actionDisabled,
-													intent:
-														controller.pending &&
-														!ruleDisabled &&
-														input.type === "materials"
-															? "wait"
-															: undefined,
-												}),
+									cursor: readControlCursorSemanticFn({
+										disabled: actionDisabled,
+										intent:
+											controller.pending && !ruleDisabled
+												? "wait"
+												: undefined,
+									}),
 								},
 							})}
-							onClick={(event) => {
-								if (input.type === "units") {
-									event.stopPropagation();
-									return;
-								}
+							onClick={() => {
 								if (input.canAutofill)
 									controller.activateFn(input.inputIndex, "autofill");
 							}}
@@ -574,7 +540,7 @@ export const ItemLineInputs = ({
 										: undefined
 								}
 							/>
-						</InputControl>
+						</button>
 					</Tooltip>
 				);
 			})}

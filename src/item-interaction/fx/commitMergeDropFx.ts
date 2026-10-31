@@ -160,7 +160,6 @@ export const commitMergeDropFx = Effect.fn("commitMergeDropFx")(function* ({
 		Effect.catchTags({
 			PreviousSpaceUnavailableError: rejectBlockedFx,
 			SpaceNotFoundError: rejectBlockedFx,
-			ItemUnitsUnavailableError: rejectBlockedFx,
 			ItemStatefulError: rejectBlockedFx,
 			ItemStackDepthExceededError: rejectBlockedFx,
 			PlacementUnavailableError: rejectBlockedFx,

@@ -9,11 +9,13 @@ const previous = {
 	items: [
 		{
 			...base.items[0],
-			remainingUnits: 1,
+			schedule: {
+				remainingDurationMs: 1_000,
+			},
 			item: {
 				...base.items[0].item,
-				units: {
-					amount: 8,
+				lifetime: {
+					durationMs: 8_000,
 					lines: [],
 				},
 			},
@@ -25,7 +27,9 @@ const owner = previous.items[0];
 it("reads the whole terminal snapshot without reconstructing it from the previous commit", () => {
 	const final = {
 		...owner,
-		remainingUnits: 0,
+		schedule: {
+			remainingDurationMs: 0,
+		},
 		revision: "terminal-revision",
 		mergeSequence: 7,
 		item: {
@@ -40,7 +44,9 @@ it("reads the whole terminal snapshot without reconstructing it from the previou
 			items: [
 				{
 					...owner,
-					remainingUnits: 5,
+					schedule: {
+						remainingDurationMs: 5_000,
+					},
 				},
 			],
 		},

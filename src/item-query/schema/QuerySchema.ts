@@ -12,7 +12,7 @@ export const QuerySchema = z
 	.meta({
 		id: "QuerySchema",
 		description:
-			"An item selector and spatial reach within the origin Board. Rule conditions include held items at their physical owner's location; material Autofill and unit payers select only Board items. Autofill always excludes its owner.",
+			"An item selector and spatial reach within the origin Board. Rule conditions include held items at their physical owner's location; material Autofill selects only Board items. Autofill always excludes its owner.",
 	});
 export type QuerySchema = typeof QuerySchema;
 export namespace QuerySchema {

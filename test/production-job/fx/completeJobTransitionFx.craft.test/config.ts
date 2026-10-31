@@ -78,28 +78,9 @@ const craftItem = ({
 				uid: `line:${id}`,
 				input:
 					inputItemUid === undefined
-						? [
-								{
-									units: {
-										cost: 1,
-										from: "self",
-									},
-									type: "units" as const,
-									query: {
-										distance: "self" as const,
-										selector: {
-											type: "item" as const,
-											itemUid: id,
-										},
-									},
-								},
-							]
+						? []
 						: [
 								{
-									units: {
-										cost: 1,
-										from: "self",
-									},
 									mode: "reserve",
 									quantity: {
 										max: 1,
@@ -155,10 +136,6 @@ const craftItem = ({
 					hide: "condition:never",
 				},
 			],
-		},
-		units: {
-			amount: 1,
-			lines: [],
 		},
 	}) satisfies z.input<typeof ItemSchema>;
 

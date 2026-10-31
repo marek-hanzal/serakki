@@ -123,10 +123,6 @@ export const createReserveFixtureFn = (quantity = 3, population = quantity + 2) 
 							},
 						],
 					},
-					units: {
-						amount: 4,
-						lines: [],
-					},
 				},
 				filler: {
 					...baseFn("filler"),
@@ -179,7 +175,7 @@ export const createReserveFixtureFn = (quantity = 3, population = quantity + 2) 
 				}),
 				inputIndex: 0,
 			}),
-			remainingUnits: 2,
+
 			mergeSequence: 3,
 		}),
 	);
@@ -250,7 +246,7 @@ export const createReserveFixtureFn = (quantity = 3, population = quantity + 2) 
 				itemId: item.id,
 			})),
 		],
-	} satisfies InputRun.MaterialPlan;
+	} satisfies InputRun.Plan;
 	return {
 		config,
 		inputRuntime,

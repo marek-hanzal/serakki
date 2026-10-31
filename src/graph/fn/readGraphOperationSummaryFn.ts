@@ -123,16 +123,5 @@ export const readGraphOperationSummaryFn = (
 				intervalSeconds: data.intervalMs / 1000,
 			}),
 		)
-		.with(
-			{
-				kind: "depletion",
-			},
-			({ data }) => ({
-				...base,
-				kind: "depletion",
-				title: `${ownerTitle} · Depletion`,
-				amount: data.amount,
-			}),
-		)
 		.exhaustive();
 };

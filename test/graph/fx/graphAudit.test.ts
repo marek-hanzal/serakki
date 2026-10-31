@@ -391,7 +391,7 @@ it("keeps configuration-only items visible while separating production, usage an
 	const dangling = await inspectFn("dangling");
 	expect(dangling.matches.map(({ nodeId }) => nodeId)).toEqual([
 		"item:emptyClock",
-		"item:emptyUnits",
+		"item:emptyLifetime",
 	]);
 	const usage = await inspectFn("no-usage");
 	const behavior = await inspectFn("no-behavior");
@@ -433,7 +433,7 @@ it("keeps configuration-only items visible while separating production, usage an
 	]);
 });
 
-it("counts explicit unit payers and merge participants without counting mere operation ownership as usage", async () => {
+it("counts merge participants without counting mere operation ownership as usage", async () => {
 	const graph = await Effect.runPromise(createProjectGraphFx());
 	const project = factualAuditProjectFn();
 	const result = await Effect.runPromise(
@@ -449,7 +449,6 @@ it("counts explicit unit payers and merge participants without counting mere ope
 	);
 	const unused = result.audit!.matches.map(({ nodeId }) => nodeId);
 	for (const item of [
-		"payer",
 		"mergeSource",
 		"mergeTarget",
 		"receiver",

@@ -113,17 +113,6 @@ const GraphOperationDetails = ({
 								/>
 							),
 						)
-						.with(
-							{
-								type: "units",
-							},
-							() => (
-								<DetailFact
-									label="When it runs"
-									value="When Units run out"
-								/>
-							),
-						)
 						.with(P.nullish, () => (
 							<DetailFact
 								label="Use"
@@ -191,7 +180,7 @@ const GraphOperationDetails = ({
 							)
 							.with(
 								{
-									action: P.union("use", "consume", "spend"),
+									action: P.union("use", "consume"),
 								},
 								(merge) => (
 									<div>
@@ -234,7 +223,7 @@ const GraphOperationDetails = ({
 							)
 							.with(
 								{
-									effect: P.union("keep", "remove", "spend", "restore"),
+									effect: P.union("keep", "remove", "restore"),
 								},
 								() => null,
 							)
@@ -247,7 +236,6 @@ const GraphOperationDetails = ({
 								{
 									use: "Use",
 									consume: "Consume",
-									spend: "Spend one unit",
 									space: "Transport incoming item",
 								}[operation.data.action]
 							}
@@ -265,7 +253,6 @@ const GraphOperationDetails = ({
 									replace: "Replace",
 									stack: "Stack",
 									restore: "Restore predecessor",
-									spend: "Spend one unit",
 								}[operation.data.effect]
 							}
 						/>
@@ -295,19 +282,6 @@ const GraphOperationDetails = ({
 					<DetailFact
 						label="Interval"
 						value={formatDurationFn(operation.data.intervalMs)}
-					/>
-				</DetailFacts>
-			),
-		)
-		.with(
-			{
-				kind: "depletion",
-			},
-			(operation) => (
-				<DetailFacts>
-					<DetailFact
-						label="Units"
-						value={operation.data.amount}
 					/>
 				</DetailFacts>
 			),
@@ -342,31 +316,6 @@ export const GraphEdgeRow = ({
 				outcomeIndex: P.number,
 			},
 			({ rollIndex, outcomeIndex }) => set?.roll[rollIndex]?.outcome[outcomeIndex],
-		)
-		.otherwise(() => undefined);
-	const unitPayer = match({
-		input: annotations.input,
-		operation,
-	})
-		.with(
-			{
-				input: {
-					units: {
-						from: "self",
-					},
-				},
-				operation: P.nonNullable,
-			},
-			({ operation }) => operation.owner,
-		)
-		.with(
-			{
-				input: {
-					units: P.nonNullable,
-				},
-				operation: P.nonNullable,
-			},
-			({ input }) => `item:${input.query.selector.itemUid}`,
 		)
 		.otherwise(() => undefined);
 	const quantity = match(annotations)
@@ -430,9 +379,6 @@ export const GraphEdgeRow = ({
 							: `${quantity.min}–${quantity.max ?? "∞"}`}
 					</span>
 				)}
-				{annotations.input?.units === undefined ? null : (
-					<span>Unit cost: {annotations.input.units.cost}</span>
-				)}
 				{annotations.input?.type !== "materials" ? null : (
 					<span>{annotations.input.mode === "consume" ? "Consume" : "Reserve"}</span>
 				)}
@@ -467,19 +413,6 @@ export const GraphEdgeRow = ({
 							operation={operation}
 							nodes={nodes}
 						/>
-						{unitPayer === undefined ? null : (
-							<DetailFacts>
-								<DetailFact
-									label="Unit payer"
-									value={
-										<GraphNodeReference
-											id={unitPayer}
-											node={nodes.find((node) => node.id === unitPayer)}
-										/>
-									}
-								/>
-							</DetailFacts>
-						)}
 						{annotations.input === undefined ? null : (
 							<QueryDetail query={annotations.input.query} />
 						)}

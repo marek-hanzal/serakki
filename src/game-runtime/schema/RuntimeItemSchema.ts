@@ -26,14 +26,6 @@ export const RuntimeItemSchema = z
 		 * Current concrete location owned by this live item.
 		 */
 		location: LocationSchema.describe("The current concrete location owned by this item."),
-		/**
-		 * Remaining units of this concrete item instance after its first use.
-		 *
-		 * Undefined means the instance still owns its authored full unit amount.
-		 */
-		remainingUnits: NonNegativeIntegerSchema.optional().describe(
-			"The optional remaining units of this concrete item instance; undefined means the authored full amount.",
-		),
 		schedule: ScheduleStateSchema.optional(),
 		inventories: z
 			.record(IdSchema, IdSchema)
@@ -50,7 +42,7 @@ export const RuntimeItemSchema = z
 		 * Opaque optimistic-concurrency token replaced after command-relevant mutations.
 		 *
 		 * Passive lifetime aging preserves the token so a pointer gesture does not become
-		 * stale every fixed tick. Expiry still removes the exact identity atomically.
+		 * stale every fixed tick. Lifecycle Outcomes still mutate the exact identity atomically.
 		 */
 		revision: RevisionSchema.describe(
 			"The optimistic-concurrency revision of this live runtime item; passive lifetime aging preserves it.",

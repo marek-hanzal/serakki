@@ -118,10 +118,6 @@ export const createContendedQueueConfigFn = () => {
 			payer: {
 				...queueConfig.items.water,
 				uid: "payer",
-				units: {
-					amount: 3,
-					lines: [],
-				},
 			},
 			forge: {
 				...producer,
@@ -130,22 +126,7 @@ export const createContendedQueueConfigFn = () => {
 						? line
 						: {
 								...line,
-								input: [
-									{
-										type: "units",
-										query: {
-											selector: {
-												type: "item",
-												itemUid: "payer",
-											},
-											distance: "close",
-										},
-										units: {
-											from: "target",
-											cost: 2,
-										},
-									},
-								],
+								input: [],
 							},
 				),
 			},

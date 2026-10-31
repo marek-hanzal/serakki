@@ -20,21 +20,11 @@ import { LineSchema } from "~/production-line/schema/LineSchema";
 
 it.each([
 	"consume",
-	"spend",
 ] as const)(
 	"settles source %s destruction of its containing Inventory in operation order",
 	(action) => {
 		const current = structuredClone(config);
 		current.spaces.find((space) => space.uid === "room")!.width = 4;
-		current.items.source.units = {
-			amount: 1,
-			lines: [
-				{
-					lineUid: "remove",
-					weight: 1,
-				},
-			],
-		};
 		current.items.source.lines.push(
 			LineSchema.parse({
 				...constantLineConditions,
@@ -138,7 +128,7 @@ it.each([
 		).toMatchObject({
 			snapshot: {
 				item: {
-					uid: action === "spend" ? "output" : "target",
+					uid: "target",
 				},
 			},
 		});

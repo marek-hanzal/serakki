@@ -20,8 +20,6 @@ export const GameEventEnumSchema = z
 		ItemSwapped: "item:swapped",
 		ItemConsumed: "item:consumed",
 		ItemInputStored: "item:input-stored",
-		ItemUnitSpent: "item:unit-spent",
-		ItemDepleted: "item:depleted",
 		ItemDisappeared: "item:disappeared",
 		ItemRemoved: "item:removed",
 	})

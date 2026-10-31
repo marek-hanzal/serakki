@@ -31,7 +31,6 @@ describe("forceRemoveRuntimeItemFx", () => {
 				]);
 				expect(result.runtime.items.find((item) => item.id === reserve.id)).toMatchObject({
 					id: reserve.id,
-					remainingUnits: 1,
 
 					location: boardFn(0),
 				});

@@ -76,9 +76,7 @@ export const readRuntimeItemPrimaryActionFx = Effect.fnUntraced(function* ({
 			});
 			const conditions = yield* Effect.result(
 				assertLineEnqueueConditionsFx({
-					snapshot,
 					resolution,
-					runtime,
 				}),
 			);
 			canEnqueue = resolution.run.show && Result.isSuccess(conditions);

@@ -216,7 +216,7 @@ describe("weighted Clock admission", () => {
 					runtime,
 				});
 				if (selected === undefined) throw new Error("Expected a selected line");
-				// Exhaust only the drawn line's unit budget; the other pool member stays runnable.
+				// Only the drawn Line overflows capacity; the sibling can still place its output.
 				const blocked: RuntimeSchema.Type = {
 					...runtime,
 					items: [
@@ -228,22 +228,16 @@ describe("weighted Clock admission", () => {
 									line.uid === selected.uid
 										? {
 												...line,
-												input: [
-													{
-														type: "units" as const,
-														query: {
-															distance: "self" as const,
-															selector: {
-																type: "item" as const,
-																itemUid: "clock",
-															},
+												outcome: createOutput(
+													Array.from(
+														{
+															length: 13,
 														},
-														units: {
-															from: "self" as const,
-															cost: 2,
-														},
-													},
-												],
+														() => ({
+															itemUid: "result",
+														}),
+													),
+												),
 											}
 										: line,
 								),
@@ -295,10 +289,6 @@ describe("weighted Clock admission", () => {
 									weight: 9,
 								},
 							],
-						},
-						units: {
-							amount: 1,
-							lines: [],
 						},
 					}),
 				}),

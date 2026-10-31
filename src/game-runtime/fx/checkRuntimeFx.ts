@@ -13,8 +13,6 @@ import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
 import type { IdSchema } from "~/game-value/schema/IdSchema";
 import type { DuplicateItemIdIssueSchema } from "~/game-runtime/schema/DuplicateItemIdIssueSchema";
 import type { ItemOwnershipCycleIssueSchema } from "~/game-runtime/schema/ItemOwnershipCycleIssueSchema";
-import { ItemUnitsIssueReasonEnumSchema } from "~/game-runtime/schema/ItemUnitsIssueReasonEnumSchema";
-import type { ItemUnitsIssueSchema } from "~/game-runtime/schema/ItemUnitsIssueSchema";
 import type { LocationOccupiedIssueSchema } from "~/game-runtime/schema/LocationOccupiedIssueSchema";
 import { RuntimeCheckIssueEnumSchema } from "~/game-runtime/schema/RuntimeCheckIssueEnumSchema";
 import type { RuntimeCheckResultSchema } from "~/game-runtime/schema/RuntimeCheckResultSchema";
@@ -31,46 +29,6 @@ import type { RuntimeItemSchema } from "~/game-runtime/schema/RuntimeItemSchema"
 interface CheckRuntimeProps {
 	runtime: RuntimeSchema.Type;
 }
-
-const checkRuntimeItemUnitsFn = (runtime: RuntimeSchema.Type) => {
-	const issues: ItemUnitsIssueSchema.Type[] = [];
-
-	for (const item of runtime.items) {
-		if (item.remainingUnits === undefined) continue;
-		const amount = item.item.units?.amount;
-		if (amount === undefined) {
-			issues.push({
-				type: RuntimeCheckIssueEnumSchema.enum.ItemUnits,
-				itemId: item.id,
-				remainingUnits: item.remainingUnits,
-				reason: ItemUnitsIssueReasonEnumSchema.enum.MissingConfig,
-			});
-			continue;
-		}
-		if (item.remainingUnits > amount) {
-			issues.push({
-				type: RuntimeCheckIssueEnumSchema.enum.ItemUnits,
-				itemId: item.id,
-				amount,
-				remainingUnits: item.remainingUnits,
-				reason: ItemUnitsIssueReasonEnumSchema.enum.ExceedsAmount,
-			});
-			continue;
-		}
-		if (item.remainingUnits === amount) {
-			issues.push({
-				type: RuntimeCheckIssueEnumSchema.enum.ItemUnits,
-				itemId: item.id,
-				amount,
-				remainingUnits: item.remainingUnits,
-				reason: ItemUnitsIssueReasonEnumSchema.enum.FullState,
-			});
-			continue;
-		}
-	}
-
-	return issues;
-};
 
 const checkRuntimeItemIdsFn = (runtime: RuntimeSchema.Type) => {
 	const occurrences = new Map<IdSchema.Type, number>();
@@ -248,7 +206,6 @@ export const checkRuntimeFx = Effect.fn("checkRuntimeFx")(function* ({
 	runtime,
 }: CheckRuntimeProps) {
 	const config = yield* GameConfigFx;
-	const itemUnitIssues = checkRuntimeItemUnitsFn(runtime);
 	const itemIdIssues = checkRuntimeItemIdsFn(runtime);
 	const defaultLineIssues = checkRuntimeDefaultLinesFn({
 		runtime,
@@ -293,7 +250,6 @@ export const checkRuntimeFx = Effect.fn("checkRuntimeFx")(function* ({
 				runtime,
 				config,
 			}),
-			...itemUnitIssues,
 			...itemIdIssues,
 			...checkRuntimeOwnershipCyclesFn(runtime),
 			...checkRuntimeItemStacksFn(runtime),

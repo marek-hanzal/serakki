@@ -13,34 +13,17 @@ const diagnosticTitles = {
 	"source:duplicate-provider": "Duplicate source provider",
 	"config:missing-reference": "Missing configuration reference",
 	"source:schema-invalid": "Invalid source value",
-	"input:units-invalid": "Invalid input unit contract",
-	"merge:invalid": "Invalid merge",
 	"outcome:position-invalid": "Invalid outcome drop origin",
-	"units:stochastic-renewal": "Finite item may become unavailable",
 	"source:schema-reference-conflict": "Conflicting schema references",
 	"config:schema": "Invalid project value",
 	"line:duplicate-uid": "Duplicate Line UID",
 	"production:duplicate-uid": "Duplicate Production UID",
 	"production:multiple-selections": "Multiple Default Productions",
 	"config:key-uid-mismatch": "Item key and UID differ",
-	"units:missing-renewal": "Finite item cannot be recreated",
 } satisfies Record<DiagnosticCodeEnumSchema.Type, string>;
 
 const readDiagnosticContextFn = (diagnostic: GameDiagnosticSchema.Type): string | undefined => {
 	return match(diagnostic)
-		.with(
-			{
-				code: "input:units-invalid",
-			},
-			(diagnostic) =>
-				`${diagnostic.ownerItemUid} · ${diagnostic.lineUid} · input ${diagnostic.inputIndex + 1}`,
-		)
-		.with(
-			{
-				code: "merge:invalid",
-			},
-			(diagnostic) => `${diagnostic.ownerItemUid} · merge ${diagnostic.mergeIndex + 1}`,
-		)
 		.with(
 			{
 				code: "line:duplicate-uid",
@@ -58,15 +41,6 @@ const readDiagnosticContextFn = (diagnostic: GameDiagnosticSchema.Type): string 
 				code: "production:multiple-selections",
 			},
 			(diagnostic) => `${diagnostic.ownerItemUid} · ${diagnostic.productionUids.join(" / ")}`,
-		)
-		.with(
-			{
-				code: "units:stochastic-renewal",
-			},
-			{
-				code: "units:missing-renewal",
-			},
-			(diagnostic) => diagnostic.itemUid,
 		)
 		.with(
 			{

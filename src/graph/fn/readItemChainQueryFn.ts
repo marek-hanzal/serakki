@@ -20,7 +20,6 @@ export const readItemChainQueryFn = (
 		"remove-outcome",
 		"merge-restore",
 		"merge-item-outcome",
-		"depletion-item-outcome",
 		"merge-space",
 		"space-outcome",
 		"space-reset-outcome",

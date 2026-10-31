@@ -1,10 +1,11 @@
+import { match } from "ts-pattern";
 import type { RuntimeItemSchema } from "~/game-runtime/schema/RuntimeItemSchema";
 import type { CommittedTransitionSchema } from "~/game-runtime/schema/CommittedTransitionSchema";
 
 export namespace readItemDetailRemovalFn {
 	export interface Snapshot {
 		readonly snapshot: RuntimeItemSchema.Type;
-		readonly reason: "depleted" | "expired" | "gone";
+		readonly reason: "expired" | "gone";
 	}
 }
 
@@ -17,11 +18,28 @@ export const readItemDetailRemovalFn = (
 	let snapshot: RuntimeItemSchema.Type | undefined;
 	let reason: readItemDetailRemovalFn.Snapshot["reason"] = "gone";
 	for (const event of transition.events) {
-		if (event.type === "item:removed" && event.snapshot.id === itemId)
-			snapshot = event.snapshot;
-		if (!("itemId" in event) || event.itemId !== itemId) continue;
-		if (event.type === "item:depleted") reason = "depleted";
-		if (event.type === "item:expired" && reason !== "depleted") reason = "expired";
+		match(event)
+			.with(
+				{
+					type: "item:removed",
+					snapshot: {
+						id: itemId,
+					},
+				},
+				({ snapshot: removed }) => {
+					snapshot = removed;
+				},
+			)
+			.with(
+				{
+					type: "item:expired",
+					itemId,
+				},
+				() => {
+					reason = "expired";
+				},
+			)
+			.otherwise(() => {});
 	}
 	return snapshot === undefined
 		? undefined

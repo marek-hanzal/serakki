@@ -34,14 +34,6 @@ export const StateItemSchema = z
 		location: LocationSchema.describe(
 			"The current concrete location owned by this persisted item.",
 		),
-		/**
-		 * Remaining units of this concrete item instance after its first use.
-		 *
-		 * Undefined means the instance still owns its authored full unit amount.
-		 */
-		remainingUnits: NonNegativeIntegerSchema.optional().describe(
-			"The optional remaining units of this concrete item instance; undefined means the authored full amount.",
-		),
 	})
 	.strict()
 	.meta({

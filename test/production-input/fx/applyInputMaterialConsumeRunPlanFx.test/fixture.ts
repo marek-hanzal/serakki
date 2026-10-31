@@ -128,7 +128,7 @@ export const createConsumeFixtureFn = () => {
 				itemId: "material:1",
 			},
 		],
-	} satisfies InputRun.MaterialPlan;
+	} satisfies InputRun.Plan;
 	return {
 		config,
 		inputRuntime,

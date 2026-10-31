@@ -75,13 +75,12 @@ authored Material or Engine state.
   physical face or actor; retained and loading faces still receive resize and palette updates.
   Texture readiness, animated pose and alpha keep their existing owners.
 - Item `progress: "hidden"` omits Board progress from the actor projection; `"default"` shows it. Item Detail keeps its own progress and timer presentation.
-- Remaining Units do not alter artwork color on the Board or in Item Detail.
 - Committed `item:spawned` and `item:placed` facts give new Board items a visible origin when that
   origin has a live actor in the same Space at commit admission. They pop while moving away from
   its captured pose, fly to their live destination, then settle, even when that commit removes
   the origin. If the origin leaves the Board in that commit, an output in its
   exact former cell crossfades with the retained origin actor without changing size, including
-  Lifetime expiry and Unit depletion. Missing or different-Space origin actors use destination
+  Lifetime expiry. Missing or different-Space origin actors use destination
   pops. Only surviving committed identities animate; immediate placement merges do not recreate
   consumed outputs. Canonical placement, merge order and availability never wait for travel.
   A same-slot replacement without
@@ -323,7 +322,7 @@ to Detail when the line cannot be admitted or no Default line exists, except for
 Right drag remains camera pan.
 Queue playback owns Autofill and job start after admission.
 
-Actor projection groups visible owners' jobs and requests once with [`readJobQueueIndexFn`](../production-job/fn/readJobQueueIndexFn.ts) for its exact immutable Runtime. Activity, badges and primary-action queue reads share that pass-local index. Badge and Default admission probes also share one lazy [`createLineAdmissionSnapshotFx`](../production-line/fx/createLineAdmissionSnapshotFx.ts) for exact owner/line reads, outbound delivery claims and expired input roots. Active-job status shares one lazy [`createJobRunnableSnapshotFx`](../production-job/fx/createJobRunnableSnapshotFx.ts) for owner, terminal and expired held-material lookups. These contexts belong to this exact Runtime projection; live rules still read its complete contents, and input plans and unit budgets remain uncached. Standalone production and status calls retain ordinary authoritative reads.
+Actor projection groups visible owners' jobs and requests once with [`readJobQueueIndexFn`](../production-job/fn/readJobQueueIndexFn.ts) for its exact immutable Runtime. Activity, badges and primary-action queue reads share that pass-local index. Badge and Default admission probes also share one lazy [`createLineAdmissionSnapshotFx`](../production-line/fx/createLineAdmissionSnapshotFx.ts) for exact owner/line reads, outbound delivery claims and expired input roots. Active-job status shares one lazy [`createJobRunnableSnapshotFx`](../production-job/fx/createJobRunnableSnapshotFx.ts) for owner, terminal and expired held-material lookups. These contexts belong to this exact Runtime projection; live rules still read its complete contents, and input plans remain uncached. Standalone production and status calls retain ordinary authoritative reads.
 
 The scene owns one actor per visible runtime identity. A transported identity receives a fresh
 Pixi actor in its destination Space. Animation requests can be replaced or cancelled without

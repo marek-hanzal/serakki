@@ -8,7 +8,6 @@ import { advanceRuntimeStepFx } from "~/game-tick/fx/advanceRuntimeStepFx";
 import {
 	boardFn,
 	bufferFn,
-	createContendedQueueConfigFn,
 	itemFn,
 	prepareQueueFx,
 	queueConfig,
@@ -244,68 +243,6 @@ describe("Tick queue progress priority", () => {
 					}),
 				},
 			},
-		});
-	});
-
-	it("re-evaluates A2 after B1 spends the shared unit budget", () => {
-		const config = createContendedQueueConfigFn();
-		const queue = [
-			requestFn("request:a1", "line:older"),
-			requestFn("request:b1", "line:later", "owner:b"),
-			requestFn("request:a2", "line:later"),
-		];
-		const result = Effect.runSync(
-			Effect.gen(function* () {
-				const prepared = yield* prepareQueueFx(queue, [
-					itemFn("owner:b", "forge", boardFn(2)),
-				]);
-				const before = {
-					...prepared,
-					items: [
-						...prepared.items.map((item) => ({
-							...item,
-							item: config.items[item.item.uid]!,
-						})),
-						{
-							...itemFn("payer", "water", boardFn(1)),
-							item: config.items.payer!,
-						},
-					],
-				};
-				const step = yield* advanceRuntimeStepFx(before);
-				return {
-					runtime: step.runtime,
-					events: projectCommittedEngineFactsFn({
-						previousRuntime: before,
-						runtime: step.runtime,
-						facts: step.facts,
-					}),
-				};
-			}).pipe(
-				useGameFx({
-					config,
-				}),
-			),
-		);
-
-		expect(result.runtime.jobs).toMatchObject([
-			{
-				ownerItemId: "owner:b",
-				lineUid: "line:later",
-				executionUid: readItemLineUseUidFn({
-					type: "production",
-					uid: "line:later",
-				}),
-				remainingMs: 900,
-			},
-		]);
-		expect(result.runtime.jobQueue).toEqual([
-			queue[0],
-			queue[2],
-		]);
-		expect(result.events.filter((event) => event.type === "job:started")).toHaveLength(1);
-		expect(result.runtime.items.find((item) => item.id === "payer")).toMatchObject({
-			remainingUnits: 1,
 		});
 	});
 });

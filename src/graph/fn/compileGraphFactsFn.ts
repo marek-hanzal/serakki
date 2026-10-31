@@ -637,23 +637,11 @@ export const compileGraphFactsFn = (config: GameConfig): GraphFacts => {
 			edgeFn(
 				nodeFn("item", input.query.selector.itemUid, selectorRef),
 				owner,
-				input.type === "materials" ? "line-material" : "line-unit-selector",
+				"line-material",
 				selectorRef,
 				id,
 				annotations,
 			);
-			if (input.units !== undefined) {
-				const ref = [
-					...inputPath,
-					"units",
-					"from",
-				];
-				const payer =
-					input.units.from === "self"
-						? owner
-						: nodeFn("item", input.query.selector.itemUid, ref);
-				edgeFn(payer, owner, "line-unit-cost", ref, id, annotations);
-			}
 		}
 		for (const conditionField of LineConditionFields) {
 			const conditionSource = [
@@ -794,27 +782,12 @@ export const compileGraphFactsFn = (config: GameConfig): GraphFacts => {
 					role: "target",
 					boardLocal: true,
 				});
-				if (merge.action === "spend")
-					edgeFn(
-						owner,
-						owner,
-						"merge-source-spend",
-						[
-							...source,
-							"action",
-						],
-						id,
-						{
-							role: "source",
-							boardLocal: true,
-						},
-					);
 			}
-			if (merge.effect === "spend" || merge.effect === "restore")
+			if (merge.effect === "restore")
 				edgeFn(
 					owner,
 					target,
-					merge.effect === "spend" ? "merge-target-spend" : "merge-restore",
+					"merge-restore",
 					[
 						...source,
 						"effect",
@@ -870,23 +843,6 @@ export const compileGraphFactsFn = (config: GameConfig): GraphFacts => {
 		}
 	};
 	const compileItemScheduleFactsFn = (item: ItemSchema.Type, owner: string, base: Source) => {
-		if (item.units !== undefined) {
-			const source = [
-				...base,
-				"units",
-			];
-			const id = JSON.stringify([
-				owner,
-				"depletion",
-			]);
-			operationFn({
-				id,
-				owner,
-				source,
-				kind: "depletion",
-				data: item.units,
-			});
-		}
 		if (item.lifetime !== undefined) {
 			const source = [
 				...base,

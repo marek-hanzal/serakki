@@ -77,22 +77,7 @@ const readFormValidationMessageFn = (issue: readSharedValidationMessageFn.Issue)
 	const field = typeof last === "object" ? last.key : last;
 	if (field === "itemUid" && issue.code === "too_small") return "Select an item.";
 	if (field === "lineUid" && issue.code === "too_small") return "Select a Line.";
-	return match(issue.message)
-		.with("Enable Units on this item before selecting Spend.", () => {
-			return "Enable Units on this item before selecting Spend.";
-		})
-		.with("Selected target must have Units enabled before choosing Spend.", () => {
-			return "Selected target must have Units enabled before choosing Spend.";
-		})
-		.with("Enable Units on this item before selecting Self.", () => {
-			return "Enable Units on this item before selecting Self.";
-		})
-		.with("Selected target must have Units enabled.", () => {
-			return "Selected target must have Units enabled.";
-		})
-		.otherwise(() => {
-			return readSharedValidationMessageFn(issue);
-		});
+	return readSharedValidationMessageFn(issue);
 };
 
 /** Owns the one local TanStack Form session shared by all item section leaves. */
@@ -307,14 +292,6 @@ export const useFormController = ({
 			})
 			.with("interval", () => {
 				enableIntervalFn();
-			})
-			.with("units", () => {
-				if (form.state.values.units === undefined) {
-					form.setFieldValue("units", {
-						amount: 1,
-						lines: [],
-					});
-				}
 			})
 			.with("merges", () => {
 				if (form.state.values.merge === undefined || form.state.values.merge.length === 0) {

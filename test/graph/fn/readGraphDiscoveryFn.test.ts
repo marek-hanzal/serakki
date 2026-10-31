@@ -87,10 +87,6 @@ const factsFn = (count: number) =>
 										min: 1,
 										max: 2,
 									},
-									units: {
-										from: "self",
-										cost: 3,
-									},
 								},
 							],
 							outcome: [
@@ -298,7 +294,7 @@ it("keeps matching participant occurrences and their quantities separate without
 	).toEqual(ranked.map((operation) => operation.id));
 });
 
-it("attributes material quantity and selection distance to providers instead of the self unit payer", () => {
+it("retains material quantity and selection distance on exact input occurrences", () => {
 	const facts = factsFn(1);
 	const participants = compileGraphOperationIndexFn(facts).participants.filter(
 		(participant) => participant.role === "input",
@@ -312,20 +308,6 @@ it("attributes material quantity and selection distance to providers instead of 
 		facts,
 		participants,
 	);
-	const payer = result.matches?.find((entry) => entry.edgeKind === "line-unit-cost");
-	expect(payer).toMatchObject({
-		nodeId: "item:A",
-		metadata: {
-			inputType: "materials",
-			unitCost: 3,
-			unitFrom: "self",
-			inputIndex: 0,
-			boardLocal: true,
-		},
-	});
-	expect(payer?.metadata).not.toHaveProperty("quantityMin");
-	expect(payer?.metadata).not.toHaveProperty("mode");
-	expect(payer?.metadata).not.toHaveProperty("distance");
 	expect(result.matches?.find((entry) => entry.edgeKind === "line-material")).toMatchObject({
 		nodeId: "item:B",
 		metadata: {
@@ -337,7 +319,7 @@ it("attributes material quantity and selection distance to providers instead of 
 	});
 });
 
-it("retains target-paid unit selection distance without leaking enclosing outcome quantities into guard references", () => {
+it("does not leak enclosing outcome quantities into guard references", () => {
 	const facts = compileGraphFactsFn(prepareGameConfigFn(adversarialConfigFn()));
 	const result = readGraphDiscoveryFn(
 		{
@@ -347,30 +329,6 @@ it("retains target-paid unit selection distance without leaking enclosing outcom
 		"snapshot",
 		facts,
 	);
-	const metadataFn = (kind: string, inputIndex: number) =>
-		result.edges.find((edge) => edge.kind === kind && edge.metadata.inputIndex === inputIndex)
-			?.metadata;
-	expect(metadataFn("line-unit-selector", 2)).toMatchObject({
-		unitCost: 3,
-		unitFrom: "target",
-		distance: "near",
-	});
-	expect(metadataFn("line-unit-cost", 2)).toMatchObject({
-		unitCost: 3,
-		unitFrom: "target",
-		distance: "near",
-	});
-	expect(metadataFn("line-unit-selector", 5)).toMatchObject({
-		unitCost: 1,
-		unitFrom: "self",
-		distance: "close",
-	});
-	expect(metadataFn("line-unit-cost", 5)).not.toHaveProperty("distance");
-	expect(metadataFn("line-unit-cost", 3)).toMatchObject({
-		inputType: "units",
-		unitCost: 1,
-		unitFrom: "self",
-	});
 	const outcomeGuard = facts.edges.find(
 		(edge) =>
 			edge.kind === "outcome-condition" &&

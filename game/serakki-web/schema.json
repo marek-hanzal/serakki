@@ -1681,8 +1681,6 @@
 				"item:swapped",
 				"item:consumed",
 				"item:input-stored",
-				"item:unit-spent",
-				"item:depleted",
 				"item:disappeared",
 				"item-drop:rejected",
 				"item-detail:opened",
@@ -2009,10 +2007,6 @@
 				"lighting": {
 					"$ref": "urn:serakki:schema:project#/$defs/ItemLightingSchema"
 				},
-				"units": {
-					"description": "The optional supply of units, such as health, resource stock, or uses, in each item instance.",
-					"$ref": "urn:serakki:schema:project#/$defs/UnitsSchema"
-				},
 				"merge": {
 					"description": "Optional directional merges and at most one receiver-owned Space interaction.",
 					"type": "array",
@@ -2209,63 +2203,10 @@
 			],
 			"additionalProperties": false
 		},
-		"UnitsSchema": {
-			"type": "object",
-			"properties": {
-				"amount": {
-					"description": "The positive number of units owned by every fresh item instance.",
-					"$ref": "urn:serakki:schema:project#/$defs/PositiveIntegerSchema"
-				},
-				"lines": {
-					"default": [],
-					"description": "Local Line definitions eligible at Unit depletion. Immediate reactions accept no Material inputs; Unit inputs are supported.",
-					"$ref": "urn:serakki:schema:project#/$defs/LineReferencesSchema"
-				}
-			},
-			"required": [
-				"amount"
-			],
-			"additionalProperties": false,
-			"description": "A finite unit supply."
-		},
-		"LineReferencesSchema": {
-			"type": "array",
-			"items": {
-				"$ref": "urn:serakki:schema:project#/$defs/LineReferenceSchema"
-			},
-			"uniqueItems": true,
-			"x-serakki-canonical-validation": [
-				"unique-line-reference-uids"
-			],
-			"description": "An ordered weighted pool. Each local lineUid may appear only once, even with a different weight; canonical admission enforces this identity constraint."
-		},
-		"LineReferenceSchema": {
-			"type": "object",
-			"properties": {
-				"lineUid": {
-					"description": "The exact local Line definition in this candidate pool.",
-					"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
-				},
-				"weight": {
-					"default": 1,
-					"description": "Relative chance among this consumer's eligible Lines. A weight of 3 is three times as likely as 1.",
-					"type": "integer",
-					"minimum": 1,
-					"maximum": 999
-				}
-			},
-			"required": [
-				"lineUid"
-			],
-			"additionalProperties": false
-		},
 		"MergeSchema": {
 			"oneOf": [
 				{
 					"oneOf": [
-						{
-							"$ref": "urn:serakki:schema:project#/$defs/merge.SpendSchema"
-						},
 						{
 							"$ref": "urn:serakki:schema:project#/$defs/merge.KeepSchema"
 						},
@@ -2335,36 +2276,6 @@
 									"type": "string",
 									"enum": [
 										"remove"
-									]
-								}
-							},
-							"required": [
-								"action",
-								"space",
-								"effect"
-							],
-							"additionalProperties": false
-						},
-						{
-							"type": "object",
-							"properties": {
-								"action": {
-									"type": "string",
-									"enum": [
-										"space"
-									]
-								},
-								"space": {
-									"description": "The destination Board space for the incoming item.",
-									"$ref": "urn:serakki:schema:project#/$defs/SpaceDestinationSchema"
-								},
-								"outcome": {
-									"$ref": "urn:serakki:schema:project#/$defs/OutcomeTableSchema"
-								},
-								"effect": {
-									"type": "string",
-									"enum": [
-										"spend"
 									]
 								}
 							},
@@ -2474,7 +2385,7 @@
 			],
 			"description": "A source-owned directional merge or receiver-owned Space transport."
 		},
-		"merge.SpendSchema": {
+		"merge.KeepSchema": {
 			"type": "object",
 			"properties": {
 				"target": {
@@ -2485,10 +2396,9 @@
 					"type": "string",
 					"enum": [
 						"use",
-						"consume",
-						"spend"
+						"consume"
 					],
-					"description": "Dragged-item action: use keeps it without spending Units; consume destroys it; spend removes one Unit."
+					"description": "Dragged-item action: use keeps it; consume destroys it."
 				},
 				"outcome": {
 					"description": "The optional extra outcome evaluated after this merge resolves.",
@@ -2497,9 +2407,9 @@
 				"effect": {
 					"type": "string",
 					"enum": [
-						"spend"
+						"keep"
 					],
-					"description": "Identifies this merge as one that spends a unit from its selected target."
+					"description": "Identifies this merge as one that keeps its selected target unchanged."
 				}
 			},
 			"required": [
@@ -2508,7 +2418,7 @@
 				"effect"
 			],
 			"additionalProperties": false,
-			"description": "A merge that spends one unit from its selected receiving item."
+			"description": "A merge that leaves its selected receiving item unchanged."
 		},
 		"OutcomeTableSchema": {
 			"type": "array",
@@ -3055,42 +2965,6 @@
 			"maximum": 1,
 			"description": "A probability from zero to one inclusive."
 		},
-		"merge.KeepSchema": {
-			"type": "object",
-			"properties": {
-				"target": {
-					"description": "The selector that must match the receiving item for this merge to apply.",
-					"$ref": "urn:serakki:schema:project#/$defs/SelectorSchema"
-				},
-				"action": {
-					"type": "string",
-					"enum": [
-						"use",
-						"consume",
-						"spend"
-					],
-					"description": "Dragged-item action: use keeps it without spending Units; consume destroys it; spend removes one Unit."
-				},
-				"outcome": {
-					"description": "The optional extra outcome evaluated after this merge resolves.",
-					"$ref": "urn:serakki:schema:project#/$defs/OutcomeTableSchema"
-				},
-				"effect": {
-					"type": "string",
-					"enum": [
-						"keep"
-					],
-					"description": "Identifies this merge as one that keeps its selected target unchanged."
-				}
-			},
-			"required": [
-				"target",
-				"action",
-				"effect"
-			],
-			"additionalProperties": false,
-			"description": "A merge that leaves its selected receiving item unchanged."
-		},
 		"merge.RemoveSchema": {
 			"type": "object",
 			"properties": {
@@ -3102,10 +2976,9 @@
 					"type": "string",
 					"enum": [
 						"use",
-						"consume",
-						"spend"
+						"consume"
 					],
-					"description": "Dragged-item action: use keeps it without spending Units; consume destroys it; spend removes one Unit."
+					"description": "Dragged-item action: use keeps it; consume destroys it."
 				},
 				"outcome": {
 					"description": "The optional extra outcome evaluated after this merge resolves.",
@@ -3138,10 +3011,9 @@
 					"type": "string",
 					"enum": [
 						"use",
-						"consume",
-						"spend"
+						"consume"
 					],
-					"description": "Dragged-item action: use keeps it without spending Units; consume destroys it; spend removes one Unit."
+					"description": "Dragged-item action: use keeps it; consume destroys it."
 				},
 				"outcome": {
 					"description": "The optional extra outcome evaluated after this merge resolves.",
@@ -3179,10 +3051,9 @@
 					"type": "string",
 					"enum": [
 						"use",
-						"consume",
-						"spend"
+						"consume"
 					],
-					"description": "Dragged-item action: use keeps it without spending Units; consume destroys it; spend removes one Unit."
+					"description": "Dragged-item action: use keeps it; consume destroys it."
 				},
 				"outcome": {
 					"description": "The optional extra outcome evaluated after this merge resolves.",
@@ -3217,10 +3088,9 @@
 					"type": "string",
 					"enum": [
 						"use",
-						"consume",
-						"spend"
+						"consume"
 					],
-					"description": "Dragged-item action: use keeps it without spending Units; consume destroys it; spend removes one Unit."
+					"description": "Dragged-item action: use keeps it; consume destroys it."
 				},
 				"outcome": {
 					"description": "The optional extra outcome evaluated after this merge resolves.",
@@ -3248,7 +3118,7 @@
 				},
 				"lines": {
 					"default": [],
-					"description": "Local Line definitions eligible when this lifetime ends. Immediate reactions accept no Material inputs; Unit inputs are supported.",
+					"description": "Local Line definitions eligible when this lifetime ends. Immediate reactions use Lines without inputs.",
 					"$ref": "urn:serakki:schema:project#/$defs/LineReferencesSchema"
 				}
 			},
@@ -3264,6 +3134,37 @@
 			"maximum": 9007199254740991,
 			"description": "A non-negative whole time value expressed in milliseconds."
 		},
+		"LineReferencesSchema": {
+			"type": "array",
+			"items": {
+				"$ref": "urn:serakki:schema:project#/$defs/LineReferenceSchema"
+			},
+			"uniqueItems": true,
+			"x-serakki-canonical-validation": [
+				"unique-line-reference-uids"
+			],
+			"description": "An ordered weighted pool. Each local lineUid may appear only once, even with a different weight; canonical admission enforces this identity constraint."
+		},
+		"LineReferenceSchema": {
+			"type": "object",
+			"properties": {
+				"lineUid": {
+					"description": "The exact local Line definition in this candidate pool.",
+					"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
+				},
+				"weight": {
+					"default": 1,
+					"description": "Relative chance among this consumer's eligible Lines. A weight of 3 is three times as likely as 1.",
+					"type": "integer",
+					"minimum": 1,
+					"maximum": 999
+				}
+			},
+			"required": [
+				"lineUid"
+			],
+			"additionalProperties": false
+		},
 		"IntervalSchema": {
 			"type": "object",
 			"properties": {
@@ -3273,7 +3174,7 @@
 				},
 				"lines": {
 					"default": [],
-					"description": "Local Line definitions eligible at each pulse. Immediate reactions accept no Material inputs; Unit inputs are supported.",
+					"description": "Local Line definitions eligible at each pulse. Immediate reactions use Lines without inputs.",
 					"$ref": "urn:serakki:schema:project#/$defs/LineReferencesSchema"
 				}
 			},
@@ -3389,66 +3290,8 @@
 			"description": "An atemporal Line definition with inputs, availability Conditions and Outcomes."
 		},
 		"InputSchema": {
-			"oneOf": [
-				{
-					"$ref": "urn:serakki:schema:project#/$defs/input.MaterialSchema"
-				},
-				{
-					"$ref": "urn:serakki:schema:project#/$defs/input.UnitsSchema"
-				}
-			],
-			"description": "A material-item or Board unit-cost input requirement for a product line."
-		},
-		"input.MaterialSchema": {
-			"type": "object",
-			"properties": {
-				"units": {
-					"description": "Optional unit cost paid only by the Line owner; use a Units input for a queried Board target.",
-					"type": "object",
-					"properties": {
-						"cost": {
-							"description": "The positive number of units paid when the enclosing action commits.",
-							"$ref": "urn:serakki:schema:project#/$defs/PositiveIntegerSchema"
-						},
-						"from": {
-							"type": "string",
-							"const": "self"
-						}
-					},
-					"required": [
-						"cost",
-						"from"
-					],
-					"additionalProperties": false
-				},
-				"type": {
-					"type": "string",
-					"enum": [
-						"materials"
-					],
-					"description": "Identifies this input as a directly delivered material item."
-				},
-				"query": {
-					"description": "The required item and the search scope used by automatic material delivery. Manual delivery uses only the selector.",
-					"$ref": "urn:serakki:schema:project#/$defs/QuerySchema"
-				},
-				"mode": {
-					"default": "consume",
-					"description": "Whether this input is consumed or reserved; defaults to consume.",
-					"$ref": "urn:serakki:schema:project#/$defs/input.ModeSchema"
-				},
-				"quantity": {
-					"description": "Total material for one run. Minimum may be zero; omitted maximum takes every available match.",
-					"$ref": "urn:serakki:schema:project#/$defs/input.MaterialQuantitySchema"
-				}
-			},
-			"required": [
-				"type",
-				"query",
-				"quantity"
-			],
-			"additionalProperties": false,
-			"description": "A directly delivered material item required by a product line."
+			"description": "A material-item input requirement for a Line.",
+			"$ref": "urn:serakki:schema:project#/$defs/input.MaterialSchema"
 		},
 		"DistanceSchema": {
 			"type": "string",
@@ -3478,7 +3321,7 @@
 				"distance"
 			],
 			"additionalProperties": false,
-			"description": "An item selector and spatial reach within the origin Board. Rule conditions include held items at their physical owner's location; material Autofill and unit payers select only Board items. Autofill always excludes its owner."
+			"description": "An item selector and spatial reach within the origin Board. Rule conditions include held items at their physical owner's location; material Autofill selects only Board items. Autofill always excludes its owner."
 		},
 		"input.ModeSchema": {
 			"type": "string",
@@ -3507,59 +3350,37 @@
 				"quantity-bound-ordering"
 			]
 		},
-		"input.UnitsSchema": {
+		"input.MaterialSchema": {
 			"type": "object",
 			"properties": {
-				"units": {
-					"description": "Required explicit unit cost paid by the action owner or the queried Board target.",
-					"$ref": "urn:serakki:schema:project#/$defs/input.UnitCostSchema"
-				},
 				"type": {
 					"type": "string",
 					"enum": [
-						"units"
+						"materials"
 					],
-					"description": "Identifies this input as one item on the Board that can pay units."
+					"description": "Identifies this input as a directly delivered material item."
 				},
 				"query": {
-					"description": "The board query used to select one target with units for this input.",
+					"description": "The required item and the search scope used by automatic material delivery. Manual delivery uses only the selector.",
 					"$ref": "urn:serakki:schema:project#/$defs/QuerySchema"
-				}
-			},
-			"required": [
-				"units",
-				"type",
-				"query"
-			],
-			"additionalProperties": false,
-			"description": "A board query that resolves one Board item that can pay units."
-		},
-		"input.UnitSourceSchema": {
-			"type": "string",
-			"enum": [
-				"self",
-				"target"
-			],
-			"description": "Whether one requirement cost is paid by the action owner or its resolved target."
-		},
-		"input.UnitCostSchema": {
-			"type": "object",
-			"properties": {
-				"cost": {
-					"description": "The positive number of units paid when the enclosing action commits.",
-					"$ref": "urn:serakki:schema:project#/$defs/PositiveIntegerSchema"
 				},
-				"from": {
-					"description": "Whether the cost is paid by the action owner or the requirement's resolved target.",
-					"$ref": "urn:serakki:schema:project#/$defs/input.UnitSourceSchema"
+				"mode": {
+					"default": "consume",
+					"description": "Whether this input is consumed or reserved; defaults to consume.",
+					"$ref": "urn:serakki:schema:project#/$defs/input.ModeSchema"
+				},
+				"quantity": {
+					"description": "Total material for one run. Minimum may be zero; omitted maximum takes every available match.",
+					"$ref": "urn:serakki:schema:project#/$defs/input.MaterialQuantitySchema"
 				}
 			},
 			"required": [
-				"cost",
-				"from"
+				"type",
+				"query",
+				"quantity"
 			],
 			"additionalProperties": false,
-			"description": "One action-requirement unit cost and the runtime item that pays it."
+			"description": "A directly delivered material item required by a product line."
 		},
 		"StudioProjectNoteFileSchema": {
 			"type": "object",

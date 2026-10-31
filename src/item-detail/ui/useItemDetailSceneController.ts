@@ -13,7 +13,6 @@ import { useRuntimeSelector } from "~/game-presentation/ui/useRuntimeSelector";
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
 import type { RuntimeItemSchema } from "~/game-runtime/schema/RuntimeItemSchema";
 import { RuntimeFx } from "~/game-runtime/context/RuntimeFx";
-import { readItemRemainingUnitsFn } from "~/production-action/fn/readItemRemainingUnitsFn";
 import { resolveJobQueueFx } from "~/production-job/fx/resolveJobQueueFx";
 import { resolveLineStartFx } from "~/production-job/fx/resolveLineStartFx";
 import { assertLineEnqueueConditionsFx } from "~/production-job/fx/assertLineEnqueueConditionsFx";
@@ -51,10 +50,6 @@ export namespace useItemDetailSceneController {
 		readonly defaultLinePlayReady: boolean;
 		readonly title: string;
 		readonly sourceUrl: MediaUrl;
-		readonly units?: {
-			readonly remaining: number;
-			readonly total: number;
-		};
 		readonly lifetime?: {
 			readonly remainingMs: number;
 			readonly totalMs: number;
@@ -140,7 +135,7 @@ const readDetailLineStateFx = Effect.fn("readDetailLineStateFx")(function* ({
 		subjectItemId: owner.id,
 	});
 	const enabled = availability.active;
-	const hasMaterialInput = line.input.some((input) => input.type === "materials");
+	const hasMaterialInput = line.input.length > 0;
 	const inspectMaterials = visible && enabled && hasMaterialInput;
 	const materialsAvailable = inspectMaterials
 		? (yield* readLineInputAutofillCoverageFx({
@@ -173,7 +168,6 @@ const readDetailLineStateFx = Effect.fn("readDetailLineStateFx")(function* ({
 				yield* Effect.result(
 					assertLineEnqueueConditionsFx({
 						resolution: start,
-						runtime,
 					}),
 				),
 			);
@@ -314,17 +308,6 @@ export const useItemDetailSceneController = ({
 				title: item.title,
 				sourceUrl: game.getResourceUrlFn(material.artworkUid),
 				description: item.description,
-				units:
-					item.units === undefined
-						? undefined
-						: {
-								remaining:
-									runtimeItem === undefined
-										? item.units.amount
-										: (readItemRemainingUnitsFn(runtimeItem) ??
-											item.units.amount),
-								total: item.units.amount,
-							},
 				lifetime:
 					lifetimeDurationMs === undefined
 						? undefined

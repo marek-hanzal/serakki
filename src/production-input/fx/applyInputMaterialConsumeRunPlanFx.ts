@@ -22,7 +22,7 @@ export namespace applyInputMaterialConsumeRunPlanFx {
 		ownerItemId: IdSchema.Type;
 		executionUid: IdSchema.Type;
 		inputIndex: NonNegativeIntegerSchema.Type;
-		plan: InputRun.MaterialPlan;
+		plan: InputRun.Plan;
 		runtime: RuntimeSchema.Type;
 	}
 }

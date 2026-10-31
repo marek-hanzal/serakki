@@ -177,12 +177,6 @@ const OperationSummary = ({
 									},
 									({ weight }) => `When Lifetime ends · Weight ${weight}`,
 								)
-								.with(
-									{
-										type: "units",
-									},
-									({ weight }) => `When Units run out · Weight ${weight}`,
-								)
 								.with(P.nullish, () => "Unbound Line definition")
 								.exhaustive()}
 						</p>
@@ -248,7 +242,6 @@ const OperationSummary = ({
 							{
 								use: "keep",
 								consume: "consume",
-								spend: "spend 1 Unit",
 							}[action]
 						}`,
 						receiver: "Target",
@@ -285,7 +278,6 @@ const OperationSummary = ({
 									replace: "replace",
 									stack: "stack",
 									restore: "restore predecessor",
-									spend: "spend 1 Unit",
 								}[data.effect]
 							}
 						</p>
@@ -312,17 +304,6 @@ const OperationSummary = ({
 				<>
 					<h4 className="font-semibold">Interval</h4>
 					<p className="text-xs text-muted">Every {formatDurationFn(data.intervalMs)}</p>
-				</>
-			),
-		)
-		.with(
-			{
-				kind: "depletion",
-			},
-			({ data }) => (
-				<>
-					<h4 className="font-semibold">Units run out</h4>
-					<p className="text-xs text-muted">Starts with {data.amount} Units</p>
 				</>
 			),
 		)

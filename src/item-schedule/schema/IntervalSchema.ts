@@ -7,7 +7,7 @@ export const IntervalSchema = z
 	.object({
 		intervalMs: TimeSchema.min(100),
 		lines: LineReferencesSchema.default([]).describe(
-			"Local Line definitions eligible at each pulse. Immediate reactions accept no Material inputs; Unit inputs are supported.",
+			"Local Line definitions eligible at each pulse. Immediate reactions use Lines without inputs.",
 		),
 	})
 	.strict()

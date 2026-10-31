@@ -73,10 +73,9 @@ export const GraphOperationsQuerySchema = GraphDiscoveryBoundsSchema.extend({
 				"merge",
 				"lifetime",
 				"interval",
-				"depletion",
 			]),
 		)
-		.max(5)
+		.max(4)
 		.optional(),
 	owner: IdSchema.optional(),
 

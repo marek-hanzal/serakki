@@ -77,10 +77,6 @@ export const returningInventoryConfigFn = (expires = false) => {
 			},
 		],
 	};
-	config.items.upgrade!.units = {
-		amount: 5,
-		lines: [],
-	};
 	if (expires) {
 		config.items.warehouse!.lines.push(
 			LineSchema.parse({
@@ -138,7 +134,6 @@ export const returningInventoryStateFn = () => {
 		},
 	]);
 	const material = state.items.find(({ id }) => id === "material")!;
-	material.remainingUnits = 3;
 	material.mergeSequence = 4;
 	material.inventories = {
 		room: readSpaceInstanceIdFn({

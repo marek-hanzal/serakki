@@ -102,11 +102,11 @@ it("pins a first field edit before same-turn canonical publication and requires 
 });
 
 it("pins initial capability edits before publication can replace their native Form", async () => {
-	const fixture = await createFixture("units");
+	const fixture = await createFixture("lifetime");
 	cleanups.push(fixture.disposeFn);
 	const readFn = fixture.readControllerFn;
-	expect(readFn().form.state.values.units).toEqual({
-		amount: 1,
+	expect(readFn().form.state.values.lifetime).toEqual({
+		durationMs: 900_000,
 		lines: [],
 	});
 	const canonical = {
@@ -127,8 +127,8 @@ it("pins initial capability edits before publication can replace their native Fo
 		},
 	});
 	expect(readFn().form.state.values.title).toBe(fixture.item.title);
-	expect(readFn().form.state.values.units).toEqual({
-		amount: 1,
+	expect(readFn().form.state.values.lifetime).toEqual({
+		durationMs: 900_000,
 		lines: [],
 	});
 	let saving!: Promise<boolean>;

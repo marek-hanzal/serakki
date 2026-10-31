@@ -12,7 +12,6 @@ import { JobNotFoundError } from "~/production-job/error/JobNotFoundError";
 import { JobNotReadyError } from "~/production-job/error/JobNotReadyError";
 import { makeJobSettlementRandomFx } from "~/production-job/fx/makeJobSettlementRandomFx";
 import { readItemLineFn } from "~/production-line/fn/readItemLineFn";
-import { attemptUnitsLineFx } from "~/production-action/fx/attemptUnitsLineFx";
 import { narrowBoardRuntimeItemFn } from "~/game-runtime/fn/narrowBoardRuntimeItemFn";
 import { removeRuntimeItemIdentityFx } from "~/game-runtime/fx/removeRuntimeItemIdentityFx";
 import { RuntimeFx } from "~/game-runtime/context/RuntimeFx";
@@ -38,7 +37,7 @@ interface CompleteJobTransitionProps {
 }
 
 /**
- * Applies one ready Production output, then its captured self-payment reaction.
+ * Applies one ready Production output and returns its reservations.
  * Output conditions share this completion's input snapshot, including earlier Tick
  * transitions but excluding this completion's partial candidate.
  */
@@ -115,23 +114,11 @@ export const completeJobTransitionFx = Effect.fn("completeJobTransitionFx")(func
 			}),
 		),
 	});
-	const reaction =
-		job.depletedOwner === true
-			? yield* attemptUnitsLineFx({
-					itemId: job.ownerItemId,
-					runtime: completion.runtime,
-					randomSeed: `serakki:production-units:v1:${job.id}`,
-				})
-			: {
-					runtime: completion.runtime,
-					facts: [],
-				};
 	return {
 		facts: [
 			...removalEvents,
 			...completion.facts,
-			...reaction.facts,
 		],
-		runtime: reaction.runtime,
+		runtime: completion.runtime,
 	};
 });

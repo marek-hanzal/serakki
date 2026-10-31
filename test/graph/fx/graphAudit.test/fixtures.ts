@@ -156,9 +156,9 @@ export const factualAuditProjectFn = () => ({
 						intervalMs: 100,
 					},
 				}),
-				emptyUnits: itemFn("emptyUnits", {
-					units: {
-						amount: 1,
+				emptyLifetime: itemFn("emptyLifetime", {
+					lifetime: {
+						durationMs: 100,
 					},
 				}),
 				emptyLine: itemFn("emptyLine", {
@@ -176,8 +176,8 @@ export const factualAuditProjectFn = () => ({
 				}),
 				product: itemFn("product"),
 				battery: itemFn("battery", {
-					units: {
-						amount: 3,
+					interval: {
+						intervalMs: 100,
 					},
 				}),
 				factory: itemFn("factory", {
@@ -222,39 +222,11 @@ export const factualAuditProjectFn = () => ({
 					),
 				}),
 				reference: itemFn("reference", {
-					units: {
-						amount: 1,
-					},
 					interval: {
 						intervalMs: 100,
 					},
 				}),
 				templateOnly: itemFn("templateOnly"),
-				payer: itemFn("payer", {
-					units: {
-						amount: 3,
-					},
-					lines: [
-						lineFn("pay", {
-							input: [
-								{
-									type: "units" as const,
-									query: {
-										distance: "self" as const,
-										selector: {
-											type: "item" as const,
-											itemUid: "payer",
-										},
-									},
-									units: {
-										from: "self",
-										cost: 1,
-									},
-								},
-							],
-						}),
-					],
-				}),
 				mergeSource: itemFn("mergeSource", {
 					merge: [
 						{

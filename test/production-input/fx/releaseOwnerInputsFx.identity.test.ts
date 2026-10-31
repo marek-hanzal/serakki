@@ -151,10 +151,6 @@ const config = GameConfigSchema.parse({
 					},
 				],
 			},
-			units: {
-				amount: 2,
-				lines: [],
-			},
 		},
 		payload: {
 			...baseItem({
@@ -215,13 +211,11 @@ const inputItem = ({
 	inputIndex,
 	itemUid,
 	ownerItemId = boardOwner.id,
-	remainingUnits,
 }: {
 	id: string;
 	inputIndex: number;
 	itemUid: string;
 	ownerItemId?: string;
-	remainingUnits?: number;
 }) => ({
 	id,
 	itemUid,
@@ -234,8 +228,6 @@ const inputItem = ({
 		}),
 		inputIndex,
 	},
-
-	remainingUnits,
 });
 
 const runRemoveFx = (state: StateSchema.Type) =>
@@ -366,7 +358,6 @@ it("preserves one impure buffered root and its passive subtree", () => {
 				id: "runtime:worker",
 				inputIndex: 0,
 				itemUid: "worker",
-				remainingUnits: 1,
 			}),
 			inputItem({
 				id: "runtime:payload",
@@ -383,7 +374,6 @@ it("preserves one impure buffered root and its passive subtree", () => {
 	expect(Result.isSuccess(result.attempt)).toBe(true);
 	const worker = result.after.items.find((item) => item.id === "runtime:worker");
 	expect(worker).toMatchObject({
-		remainingUnits: 1,
 		location: {
 			scope: "board",
 			space: readSpaceInstanceIdFn({
@@ -466,13 +456,11 @@ it("rolls back the whole removal when one impure root has no exclusive cell", ()
 				id: "runtime:worker:a",
 				inputIndex: 0,
 				itemUid: "worker",
-				remainingUnits: 1,
 			}),
 			inputItem({
 				id: "runtime:worker:b",
 				inputIndex: 1,
 				itemUid: "worker",
-				remainingUnits: 1,
 			}),
 			{
 				id: "runtime:board-blocker",

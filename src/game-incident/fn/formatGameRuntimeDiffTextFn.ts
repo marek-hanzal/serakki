@@ -89,9 +89,6 @@ export const formatGameRuntimeDiffTextFn = ({
 		formatFn: (item) => formatGameDiagnosticItemReferenceTextFn(item.item),
 		formatChangeFn: (previous, item) =>
 			formatChangesFn([
-				previous.remainingUnits === item.remainingUnits
-					? null
-					: `units ${previous.remainingUnits ?? "none"} → ${item.remainingUnits ?? "none"}`,
 				previous.remainingDurationMs === item.remainingDurationMs
 					? null
 					: `remaining duration ${previous.remainingDurationMs ?? "none"} → ${item.remainingDurationMs ?? "none"} ms`,

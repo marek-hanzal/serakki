@@ -31,7 +31,6 @@ export const readItemLineUsesFn = ({ item }: readItemLineUsesFn.Props) => {
 	for (const type of [
 		"interval",
 		"lifetime",
-		"units",
 	] as const) {
 		for (const { lineUid, weight } of item[type]?.lines ?? []) {
 			const line = item.lines.find((line) => line.uid === lineUid);
@@ -59,19 +58,6 @@ export const readItemLineUsesFn = ({ item }: readItemLineUsesFn.Props) => {
 							type: "lifetime";
 							trigger: "item-termination";
 							terminationCause: "expired";
-						},
-				)
-				.with(
-					"units",
-					() =>
-						({
-							type: "units",
-							trigger: "item-termination",
-							terminationCause: "depleted",
-						}) satisfies {
-							type: "units";
-							trigger: "item-termination";
-							terminationCause: "depleted";
 						},
 				)
 				.exhaustive();

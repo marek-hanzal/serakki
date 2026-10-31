@@ -19,7 +19,6 @@ import { JobNotReadyError } from "~/production-job/error/JobNotReadyError";
 import { JobQueueFullError } from "~/production-job/error/JobQueueFullError";
 import type { ItemLineUseNotFoundError } from "~/item-definition/error/ItemLineUseNotFoundError";
 import { LineNotFoundError } from "~/production-line/error/LineNotFoundError";
-import { ItemUnitsUnavailableError } from "~/production-action/error/ItemUnitsUnavailableError";
 import { PlacementUnavailableError } from "~/item-placement/error/PlacementUnavailableError";
 import { SpaceNotFoundError } from "~/space/error/SpaceNotFoundError";
 import { RuntimeInvalidError } from "~/game-runtime/error/RuntimeInvalidError";
@@ -55,7 +54,6 @@ type MoveOutcomeError =
 	| ItemNotOnGridError
 	| ItemStatefulError
 	| JobOwnerBusyError
-	| ItemUnitsUnavailableError
 	| PlacementUnavailableError
 	| LineNotFoundError
 	| RuntimeInvalidError
@@ -209,8 +207,8 @@ export const applyMoveOutcomeFx: (props: {
 			facts: [],
 		};
 	// Draw without replacement. A selector match can still fail canonical Merge
-	// admission (busy owner, spent Units); retry the remaining
-	// cells so every executable destination has the same eventual probability.
+	// admission (such as a busy owner); retry the remaining cells so every
+	// executable destination has the same eventual probability.
 	while (candidates.length > 0) {
 		const index = yield* Random.nextIntBetween(0, candidates.length, {
 			halfOpen: true,
@@ -281,7 +279,6 @@ export const applyMoveOutcomeFx: (props: {
 			Effect.catchTags({
 				ItemStatefulError: () => Effect.succeed(undefined),
 				JobOwnerBusyError: () => Effect.succeed(undefined),
-				ItemUnitsUnavailableError: () => Effect.succeed(undefined),
 				PreviousSpaceUnavailableError: () => Effect.succeed(undefined),
 				MergeTransportUnavailableError: () => Effect.succeed(undefined),
 			}),

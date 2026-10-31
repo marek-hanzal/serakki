@@ -1,1 +1,1 @@
-export type OptionalCapability = "units" | "merges" | "lifetime" | "interval" | "production";
+export type OptionalCapability = "merges" | "lifetime" | "interval" | "production";

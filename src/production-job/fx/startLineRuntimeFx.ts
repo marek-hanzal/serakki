@@ -1,13 +1,9 @@
 import { Effect } from "effect";
 import { match } from "ts-pattern";
 
-import { RuntimeFx } from "~/game-runtime/context/RuntimeFx";
 import type { IdSchema } from "~/game-value/schema/IdSchema";
 import type { TimeSchema } from "~/game-value/schema/TimeSchema";
 import { reconcileOutboundDeliveriesRuntimeFx } from "~/production-delivery/fx/reconcileOutboundDeliveriesRuntimeFx";
-import { settleActionUnitValuesFx } from "~/production-action/fx/settleActionUnitValuesFx";
-import { attemptUnitsLineFx } from "~/production-action/fx/attemptUnitsLineFx";
-import type { EngineFact } from "~/game-event/type/EngineFact";
 import { applyInputRunPlanFx } from "~/production-input/fx/applyInputRunPlanFx";
 import { JobQueueFullError } from "~/production-job/error/JobQueueFullError";
 import { createJobIdFx } from "~/production-job/fx/createJobIdFx";
@@ -104,82 +100,23 @@ const applyLineRunPlanFx = Effect.fn("applyLineRunPlanFx")(function* ({
 			runtime,
 		}),
 		(state, input, inputIndex) =>
-			!state.runtime.jobs.some((entry) => entry.id === job.id)
-				? Effect.succeed(state)
-				: applyInputRunPlanFx({
-						jobId: job.id,
-						ownerItemId: plan.ownerItemId,
-						executionUid: plan.executionUid,
-						inputIndex,
-						plan: input,
-						runtime: state.runtime,
-					}).pipe(
-						Effect.map((result) => ({
-							events: [
-								...state.events,
-								...result.events,
-							],
-							runtime: result.runtime,
-						})),
-					),
-	);
-});
-
-const applyLineUnitPlansFx = Effect.fn("applyLineUnitPlansFx")(function* ({
-	job,
-	plan,
-	runtime,
-}: {
-	readonly job: JobSchema.Type;
-	readonly plan: LineRun.Plan;
-	readonly runtime: RuntimeSchema.Type;
-}) {
-	if (!runtime.jobs.some((entry) => entry.id === job.id))
-		return {
-			runtime,
-			facts: [],
-		};
-	const spent = yield* settleActionUnitValuesFx({
-		units: plan.input.flatMap(({ units }) =>
-			units === undefined
-				? []
-				: [
-						units,
+			applyInputRunPlanFx({
+				jobId: job.id,
+				ownerItemId: plan.ownerItemId,
+				executionUid: plan.executionUid,
+				inputIndex,
+				plan: input,
+				runtime: state.runtime,
+			}).pipe(
+				Effect.map((result) => ({
+					events: [
+						...state.events,
+						...result.events,
 					],
-		),
-		runtime,
-	});
-	const depletedOwner = spent.depletedItemIds.includes(job.ownerItemId);
-	let draft = depletedOwner
-		? {
-				...spent.runtime,
-				jobs: spent.runtime.jobs.map((candidate) =>
-					candidate.id === job.id
-						? {
-								...candidate,
-								depletedOwner: true as const,
-							}
-						: candidate,
-				),
-			}
-		: spent.runtime;
-	const facts: EngineFact[] = [
-		...spent.facts,
-	];
-	for (const itemId of spent.depletedItemIds) {
-		if (itemId === job.ownerItemId) continue;
-		const reaction = yield* attemptUnitsLineFx({
-			itemId,
-			runtime: draft,
-			randomSeed: `serakki:production-payer:v1:${job.id}:${itemId}`,
-		});
-		draft = reaction.runtime;
-		facts.push(...reaction.facts);
-	}
-	return {
-		runtime: draft,
-		facts,
-	};
+					runtime: result.runtime,
+				})),
+			),
+	);
 });
 
 export namespace startLineRuntimeFx {
@@ -193,9 +130,7 @@ export namespace startLineRuntimeFx {
  * Canonical internal start pipeline used by direct starts and queue dispatch.
  *
  * Job identity is created before inputs move because consumed and reserved
- * material locations refer to it. Input ownership and unit spending commit together.
- * A self-payment zero receipt waits for this real Job; other payer reactions settle
- * only after all this start's input changes have been prepared.
+ * material locations refer to it. Input ownership and work commit together.
  */
 export const startLineRuntimeFx = Effect.fn("startLineRuntimeFx")(function* ({
 	ownerItemId,
@@ -228,24 +163,12 @@ export const startLineRuntimeFx = Effect.fn("startLineRuntimeFx")(function* ({
 		plan,
 		runtime: jobRuntime,
 	});
-	const spent = yield* applyLineUnitPlansFx({
-		job,
-		plan,
-		runtime: inputTransition.runtime,
-	}).pipe(
-		Effect.provideService(RuntimeFx, {
-			read: Effect.succeed(runtime),
-		}),
-	);
 	const reconciledRuntime = yield* reconcileOutboundDeliveriesRuntimeFx({
-		runtime: spent.runtime,
+		runtime: inputTransition.runtime,
 	});
 	return [
-		spent.runtime.jobs.find((candidate) => candidate.id === job.id) ?? job,
+		job,
 		reconciledRuntime,
-		[
-			...inputTransition.events,
-			...spent.facts,
-		],
+		inputTransition.events,
 	] as const;
 });

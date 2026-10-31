@@ -24,7 +24,7 @@ const ItemInfoProgress = ({
 	fraction,
 	value,
 }: {
-	readonly dataUi: "ItemLifetimeProgress" | "ItemJobProgress" | "ItemUnitsProgress";
+	readonly dataUi: "ItemLifetimeProgress" | "ItemJobProgress";
 	readonly fraction: number;
 	readonly value: string;
 }) => {
@@ -86,27 +86,11 @@ export const ItemInfo = ({
 			/>
 		);
 	const simple = layout === "simple";
-	const unitsProgress =
-		detail.units !== undefined && detail.units.total > 1 ? (
-			<ItemInfoProgress
-				dataUi="ItemUnitsProgress"
-				fraction={detail.units.remaining / detail.units.total}
-				value={
-					detail.units.remaining === detail.units.total
-						? String(detail.units.remaining)
-						: `${detail.units.remaining}/${detail.units.total}`
-				}
-			/>
-		) : null;
 	const artworkProgress =
 		[
 			{
 				key: "job",
 				content: jobProgress,
-			},
-			{
-				key: "units",
-				content: unitsProgress,
 			},
 			{
 				key: "lifetime",
@@ -139,7 +123,7 @@ export const ItemInfo = ({
 							durationMs={detail.interval.durationMs}
 						/>
 					) : null}
-					{!stale && (simple || unitsProgress !== null) ? (
+					{!stale && simple ? (
 						<AnimatePresence
 							initial={false}
 							mode="wait"

@@ -280,7 +280,6 @@ it("keeps participant evidence local to each batch query sharing the same operat
 								quantityMax: 2,
 								mode: "reserve",
 								distance: "far",
-								unitCost: 3,
 							},
 						},
 					],
@@ -344,7 +343,7 @@ it("keeps participant evidence local to each batch query sharing the same operat
 	});
 	const [inputs, outputs, references] = text.split("Query: ").slice(1);
 	expect(inputs).toContain(
-		"input: Fawn [item:fawn] ×1–2; line-material; mode=reserve; distance=far; unitCost=3",
+		"input: Fawn [item:fawn] ×1–2; line-material; mode=reserve; distance=far",
 	);
 	expect(inputs).not.toContain("  output:");
 	expect(outputs).toContain(

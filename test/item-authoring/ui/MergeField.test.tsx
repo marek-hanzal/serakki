@@ -86,8 +86,6 @@ describe("MergeField", () => {
 					<MergeField
 						merge={value}
 						onChangeFn={onChangeFn}
-						sourceUnitsEnabled={false}
-						targetUnitsEnabled={false}
 					/>,
 				),
 			);
@@ -144,8 +142,6 @@ describe("MergeField", () => {
 				<MergeField
 					merge={transport}
 					onChangeFn={onChangeFn}
-					sourceUnitsEnabled={false}
-					targetUnitsEnabled={false}
 				/>,
 			),
 		);

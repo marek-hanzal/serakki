@@ -26,11 +26,6 @@ export const readGameDiagnosticRuntimeFn = ({
 		cheats: runtime.cheats,
 		items: runtime.items.map((item) => ({
 			item: readOwnerFn(item.id),
-			...(item.remainingUnits === undefined
-				? {}
-				: {
-						remainingUnits: item.remainingUnits,
-					}),
 			...(item.schedule?.remainingDurationMs === undefined
 				? {}
 				: {

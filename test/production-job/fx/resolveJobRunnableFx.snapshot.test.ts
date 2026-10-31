@@ -64,38 +64,33 @@ describe("active-job pinned snapshot resolution", () => {
 	it.each([
 		"job",
 		"reserved",
-	] as const)(
-		"does not charge spent %s Units or block on another Job's fired Lifetime",
-		(scope) => {
-			const depleted = heldFn(scope, {
-				remainingUnits: 0,
-			});
-			const unrelated = heldFn(scope, {
-				id: "other-material",
-				location: {
-					scope,
-					jobId: "job:other",
-					inputIndex: 0,
-				},
-				schedule: {
-					remainingDurationMs: 0,
-				},
-			});
-			expect(
-				runRunnablePathsFn(
-					runtimeFn([
-						itemFn(),
-						depleted,
-						unrelated,
-					]),
-				),
-			).toEqual([
-				true,
-				true,
-				true,
-			]);
-		},
-	);
+	] as const)("ignores another Job's %s material when its Lifetime already fired", (scope) => {
+		const owned = heldFn(scope);
+		const unrelated = heldFn(scope, {
+			id: "other-material",
+			location: {
+				scope,
+				jobId: "job:other",
+				inputIndex: 0,
+			},
+			schedule: {
+				remainingDurationMs: 0,
+			},
+		});
+		expect(
+			runRunnablePathsFn(
+				runtimeFn([
+					itemFn(),
+					owned,
+					unrelated,
+				]),
+			),
+		).toEqual([
+			true,
+			true,
+			true,
+		]);
+	});
 
 	it.each([
 		{

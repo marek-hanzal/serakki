@@ -7,13 +7,12 @@ export const SourceActionSchema = z
 	.enum({
 		Use: "use",
 		Consume: "consume",
-		Spend: "spend",
 		Space: "space",
 	})
 	.meta({
 		id: "merge.SourceActionSchema",
 		description:
-			"Dragged-item action: use keeps it without spending Units; consume destroys it; spend removes one Unit. Space is receiver-owned transport.",
+			"Dragged-item action: use keeps it; consume destroys it. Space is receiver-owned transport.",
 	});
 
 export type SourceActionSchema = typeof SourceActionSchema;

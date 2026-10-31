@@ -75,15 +75,5 @@ export const applyInputRunPlanFx = Effect.fn("applyInputRunPlanFx")(function* ({
 					),
 				),
 		)
-		.with(
-			{
-				type: TypeSchema.enum.Units,
-			},
-			() =>
-				Effect.succeed({
-					events: [],
-					runtime,
-				} satisfies applyInputRunPlanFx.Result),
-		)
 		.exhaustive();
 });

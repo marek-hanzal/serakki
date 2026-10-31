@@ -9,8 +9,8 @@ it("indexes owner-only operations, exact targets, real outputs and guard referen
 		prepareGameConfigFn(
 			configFn({
 				A: itemFn("A", {
-					units: {
-						amount: 3,
+					lifetime: {
+						durationMs: 1000,
 					},
 					lines: [
 						lineFn("line", {
@@ -65,7 +65,7 @@ it("indexes owner-only operations, exact targets, real outputs and guard referen
 		rolesFn(
 			JSON.stringify([
 				"item:A",
-				"depletion",
+				"lifetime",
 			]),
 		),
 	).toEqual([

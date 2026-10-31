@@ -23,7 +23,6 @@ import { InputSlotInvalidIssueSchema } from "~/production-input/schema/InputSlot
 import { DuplicateItemIdIssueSchema } from "./DuplicateItemIdIssueSchema";
 import { ItemOwnershipCycleIssueSchema } from "./ItemOwnershipCycleIssueSchema";
 import { ItemStackIssueSchema } from "./ItemStackIssueSchema";
-import { ItemUnitsIssueSchema } from "./ItemUnitsIssueSchema";
 import { LocationOccupiedIssueSchema } from "./LocationOccupiedIssueSchema";
 import { LocationUnavailableIssueSchema } from "./LocationUnavailableIssueSchema";
 import { DefaultLineIssueSchema } from "~/production-job/schema/DefaultLineIssueSchema";
@@ -51,7 +50,6 @@ export const RuntimeCheckIssueSchema = z
 		DuplicateItemIdIssueSchema,
 		ItemOwnershipCycleIssueSchema,
 		ItemStackIssueSchema,
-		ItemUnitsIssueSchema,
 		ItemScheduleIssueSchema,
 		InputOwnerMissingIssueSchema,
 		InputLineMissingIssueSchema,

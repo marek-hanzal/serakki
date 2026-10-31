@@ -22,7 +22,7 @@ import { JobOwnerBusyError } from "~/production-job/error/JobOwnerBusyError";
 import { createJobTestConfig } from "~test/production-job/support/jobTestConfig";
 
 const originalWindow = globalThis.window;
-const ownerItemId = "runtime:item:depleted-owner";
+const ownerItemId = "runtime:item:queued-owner";
 const requestIds = [
 	"job:queued:1",
 	"job:queued:2",
@@ -36,7 +36,7 @@ afterEach(() => {
 });
 
 describe("Game fatal-state diagnostics", () => {
-	it("records the committed state that explains queued work blocking depletion", () => {
+	it("records the committed state that explains active and queued work at failure", () => {
 		const write = vi.fn<(record: DiagnosticRecordSchema.Type) => Promise<void>>((record) => {
 			DiagnosticRecordSchema.parse(record);
 			return Promise.resolve();
@@ -68,7 +68,7 @@ describe("Game fatal-state diagnostics", () => {
 		const ownerDefinition = {
 			...baseConfig.items.forge,
 			uid: "producer:finite",
-			title: "Finite producer",
+			title: "Active producer",
 		};
 		const config = {
 			...baseConfig,
@@ -125,8 +125,7 @@ describe("Game fatal-state diagnostics", () => {
 							},
 						},
 
-						revision: "revision:depleted-owner",
-						remainingUnits: 0,
+						revision: "revision:queued-owner",
 					},
 				],
 				jobs: [
@@ -244,7 +243,6 @@ describe("Game fatal-state diagnostics", () => {
 										itemUid: "producer:finite",
 									},
 								},
-								remainingUnits: 0,
 							},
 						],
 						jobs: [
@@ -295,7 +293,6 @@ describe("Game fatal-state diagnostics", () => {
 				items: [
 					expect.objectContaining({
 						id: ownerItemId,
-						remainingUnits: 0,
 					}),
 				],
 			},

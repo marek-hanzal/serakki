@@ -228,7 +228,6 @@ export const projectCommittedEngineFactsFn = ({
 			continue;
 		}
 		const lifecycleEventType = match(candidate.cause)
-			.with("depleted", () => GameEventEnumSchema.enum.ItemDepleted)
 			.with("expired", () => GameEventEnumSchema.enum.ItemExpired)
 			.with("removed", () => undefined)
 			.exhaustive();

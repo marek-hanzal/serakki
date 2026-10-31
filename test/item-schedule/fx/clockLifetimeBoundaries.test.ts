@@ -270,10 +270,6 @@ describe("Clock lifetime boundaries", () => {
 							...owner.lines[0],
 							input: owner.lines[0].input.map((input) => ({
 								...input,
-								units: {
-									from: "self",
-									cost: 1,
-								},
 							})),
 						},
 					],
@@ -294,20 +290,12 @@ describe("Clock lifetime boundaries", () => {
 									...owner.lines[0],
 									input: owner.lines[0].input.map((input) => ({
 										...input,
-										units: {
-											from: "self",
-											cost: 1,
-										},
 									})),
 								}.uid,
 								lineUid: {
 									...owner.lines[0],
 									input: owner.lines[0].input.map((input) => ({
 										...input,
-										units: {
-											from: "self",
-											cost: 1,
-										},
 									})),
 								}.uid,
 								runtimeMs: 0,
@@ -317,10 +305,6 @@ describe("Clock lifetime boundaries", () => {
 								hide: "condition:never",
 							},
 						],
-					},
-					units: {
-						amount: 5,
-						lines: [],
 					},
 				},
 				temporary: {
@@ -382,7 +366,6 @@ describe("Clock lifetime boundaries", () => {
 				}),
 			),
 		);
-		expect(result.items.find((item) => item.id === "owner")?.remainingUnits).toBeUndefined();
 		expect(result.items.some((item) => item.id === "material")).toBe(false);
 		expect(result.jobs).toEqual([]);
 		expect(result.jobQueue).toMatchObject([

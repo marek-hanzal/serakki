@@ -13,10 +13,9 @@ export const GraphFlowQuerySchema = GraphDiscoveryBoundsSchema.extend({
 				"merge",
 				"lifetime",
 				"interval",
-				"depletion",
 			]),
 		)
-		.max(5)
+		.max(4)
 		.optional(),
 	maxDepth: z
 		.number()
