@@ -108,7 +108,18 @@ For ongoing web work, run the current source with HMR:
 argc dev-web
 ```
 
-This prepares Serakki Web's authored assets once, then runs the root Start app's
+Select another portable project for the local Studio demo and playground:
+
+```bash
+argc dev-web --project path/to/portable-playground
+```
+
+The default remains `game/serakki-web`. The selected project must include the
+website's named Artwork/Image roles. Mini's gameplay project does not include that
+library: use a prepared preview copy with Mini's unchanged config and the existing
+website role resources. Selecting a project does not modify or migrate it.
+
+This prepares the selected project's authored assets once, then runs the root Start app's
 Vite development server at https://serakki.localhost:1355. Source and stylesheet
 edits update through HMR without compiling the production application. Auth and
 protected pages use the same deployed dev runtime configuration as `preview-web`.

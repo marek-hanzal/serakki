@@ -83,7 +83,9 @@ export const buildWebApplicationFx = Effect.fn("buildWebApplicationFx")(function
 		},
 		outputDirectory: publicationDirectory,
 	});
-	yield* prepareWebsiteFx(props.prepared?.[resolve("game/serakki-web")]);
+	yield* prepareWebsiteFx({
+		prepared: props.prepared?.[resolve("game/serakki-web")],
+	});
 	yield* compileFx(
 		"tsx",
 		[

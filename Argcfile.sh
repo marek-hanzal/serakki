@@ -1030,7 +1030,7 @@ package_docker_windows() (
 
 prepare_website() {
 	unset SERAKKI_PREMIUM_KEY SERAKKI_CATALOG_STORAGE SERAKKI_CATALOG_PUBLICATION_STORAGE
-	tsx src/site-build/main.ts
+	tsx src/site-build/main.ts "${1:-game/serakki-web}"
 }
 
 # @cmd Format the repository, optionally filtered by paths
@@ -1172,9 +1172,10 @@ build-web() (
 )
 
 # @cmd Serve current web source with HMR against cloud dev over local HTTPS
+# @option --project <PATH> Portable playground project with website image roles (defaults to game/serakki-web)
 dev-web() (
 	_infra_no_arguments dev-web "$@" || return $?
-	_web_local_start dev
+	_web_local_start dev "${argc_project:-game/serakki-web}"
 )
 
 # @cmd Run the prepared local HTTPS application against cloud dev
@@ -1192,7 +1193,7 @@ preview-web() (
 
 _web_local_start() (
 	if [[ "$(uname -s)" != Darwin ]]; then echo 'Local HTTPS web commands support macOS only.' >&2; return 1; fi
-	local server="$1" environment=dev _infra_dir _infra_bucket _infra_region _infra_key _infra_zone_id
+	local server="$1" project="${2:-game/serakki-web}" environment=dev _infra_dir _infra_bucket _infra_region _infra_key _infra_zone_id
 	unset DATABASE_URL S3_ENDPOINT S3_REGION S3_BUCKET S3_ACCESS_KEY_ID S3_SECRET_ACCESS_KEY SERAKKI_AUTH_SECRET SERAKKI_PREMIUM_KEY SERAKKI_CATALOG_STORAGE SERAKKI_CATALOG_PUBLICATION_STORAGE BUNNYNET_API_KEY NEON_API_KEY RESEND_API_KEY
 	unset SERAKKI_USER_DATA_KEY SERAKKI_USER_DATA_STORAGE SERAKKI_AUTH_MAIL_KEY
 	unset STRIPE_SECRET_KEY STRIPE_PUBLIC_KEY STRIPE_API_KEY STRIPE_ACCOUNT TF_VAR_stripe TF_VAR_stripe_public SERAKKI_STRIPE_OFFERS SERAKKI_CHECKOUT_POLICY
@@ -1202,7 +1203,7 @@ _web_local_start() (
 	_infra_require_backend
 	if [[ "$server" == dev ]]; then
 		_web_local_environment
-		prepare_website
+		prepare_website "$project"
 	fi
 	portless --version >/dev/null
 	# The shared proxy never receives runtime credentials; only its application child reads dev state.

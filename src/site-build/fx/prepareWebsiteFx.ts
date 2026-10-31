@@ -1,6 +1,6 @@
 import { copyFile, cp, mkdir, rm, writeFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
-import { resolve, join } from "node:path";
+import { resolve, join, sep } from "node:path";
 import { Clock, Effect } from "effect";
 import { buildGameDirectoryFx } from "~/game-build/fx/buildGameDirectoryFx";
 import { readGameDirectoryFx } from "~/game-directory/fx/readGameDirectoryFx";
@@ -15,12 +15,33 @@ import { writeWebsiteMediaFx } from "./writeWebsiteMediaFx";
 import { writeWebsiteAgentDocumentsFx } from "./writeWebsiteAgentDocumentsFx";
 import { writeThirdPartyNoticesFx } from "~/application-build/fx/writeThirdPartyNoticesFx";
 
+export namespace prepareWebsiteFx {
+	export interface Props {
+		readonly project?: string;
+		readonly prepared?: string;
+	}
+}
+
 /** One admitted game directory supplies both SSR metadata and the common hosted pack. */
 // @PLAYTEST Review publication of PLAYTEST.md at closure without discarding the accepted historical agreement.
-export const prepareWebsiteFx = Effect.fn("prepareWebsiteFx")(function* (prepared?: string) {
+export const prepareWebsiteFx = Effect.fn("prepareWebsiteFx")(function* ({
+	project = "game/serakki-web",
+	prepared,
+}: prepareWebsiteFx.Props = {}) {
 	const started = yield* Clock.currentTimeMillis;
-	const projectRoot = resolve("game/serakki-web");
+	const projectRoot = resolve(project);
 	const outputRoot = resolve(".out/website-playground");
+	// Conservatively reject case aliases too: macOS may resolve them to the same source.
+	const projectBoundary = projectRoot.normalize("NFC").toLowerCase();
+	const outputBoundary = outputRoot.normalize("NFC").toLowerCase();
+	if (
+		projectBoundary === outputBoundary ||
+		projectBoundary.startsWith(`${outputBoundary}${sep}`) ||
+		outputBoundary.startsWith(join(projectBoundary, sep))
+	)
+		return yield* Effect.fail(
+			new Error("The selected project must not overlap the generated website output."),
+		);
 	const publicRoot = join(outputRoot, "public");
 	const desktop = process.env.SERAKKI_HOST !== "cloud";
 	const localPack =
@@ -32,7 +53,7 @@ export const prepareWebsiteFx = Effect.fn("prepareWebsiteFx")(function* (prepare
 	// Prepared input is only this invocation's canonical Build, outside the replaced website output.
 	if (prepared !== undefined && resolve(prepared) !== join(projectRoot, "build"))
 		return yield* Effect.fail(
-			new Error("Prepared website input must be the Serakki Web build."),
+			new Error("Prepared website input must be the selected project's build."),
 		);
 	const compiledInput =
 		prepared ??
@@ -140,7 +161,7 @@ export const prepareWebsiteFx = Effect.fn("prepareWebsiteFx")(function* (prepare
 		if (matches.length !== 1)
 			return yield* Effect.fail(
 				new Error(
-					`Website visual role "${role}": expected exactly one Artwork or Image with this title, found ${matches.length}. Fix its Title in Serakki Web.`,
+					`Website visual role "${role}": expected exactly one Artwork or Image with this title in ${project}, found ${matches.length}.`,
 				),
 			);
 		imageBindings[role] = matches[0].uid;
