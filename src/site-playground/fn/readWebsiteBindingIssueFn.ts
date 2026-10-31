@@ -1,6 +1,7 @@
 import type { websiteBoardSlots as WebsiteBoardSlot } from "~/site-playground/constant/websiteBoardSlots";
 import type { websiteDiscoverySlots as WebsiteDiscoverySlot } from "~/site-playground/constant/websiteDiscoverySlots";
 import type { WebsitePlaygroundSchema } from "~/site-playground/schema/WebsitePlaygroundSchema";
+import { match } from "ts-pattern";
 
 /** A bad authored reference belongs to its page slot, not to a replacement gameplay seed. */
 export const readWebsiteBindingIssueFn = (
@@ -17,17 +18,33 @@ export const readWebsiteBindingIssueFn = (
 				readonly kind: "discovery";
 				readonly slot: WebsiteDiscoverySlot;
 		  },
-): string | undefined => {
-	if (target.kind === "discovery")
-		return playground.discoveries[target.slot] === undefined
-			? `Discovery "${target.slot}": expected exactly one Item with this Title. Fix it in Serakki Web → Items.`
-			: undefined;
-
-	if (target.kind === "board")
-		return playground.boards[target.slot] === undefined
-			? `Space “${target.slot}”: expected exactly one Space with this name. Fix its title in the Studio.`
-			: undefined;
-	return playground.production === undefined
-		? "Production: name one Space “line”, place Item UID “line” exactly once, and give it Line UID “line-start”. Fix it in the Studio."
-		: undefined;
-};
+): string | undefined =>
+	match(target)
+		.with(
+			{
+				kind: "discovery",
+			},
+			({ slot }) =>
+				playground.discoveries[slot] === undefined
+					? `Discovery "${slot}": expected exactly one Item with this Title. Fix it in Serakki Web → Items.`
+					: undefined,
+		)
+		.with(
+			{
+				kind: "board",
+			},
+			({ slot }) =>
+				playground.boards[slot] === undefined
+					? `Space “${slot}”: expected exactly one Space with this name. Fix its title in the Studio.`
+					: undefined,
+		)
+		.with(
+			{
+				kind: "lines",
+			},
+			() =>
+				playground.production === undefined
+					? "Production: name one Space “line”, place Item UID “line” exactly once, and give it Line UID “line-start”. Fix it in the Studio."
+					: undefined,
+		)
+		.exhaustive();
