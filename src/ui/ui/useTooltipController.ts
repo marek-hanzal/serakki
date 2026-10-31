@@ -3,6 +3,8 @@ import {
 	flip,
 	offset,
 	shift,
+	size,
+	safePolygon,
 	useDismiss,
 	useFloating,
 	useHover,
@@ -50,6 +52,13 @@ export const useTooltipController = ({
 				boundary: [],
 				padding: 8,
 			}),
+			size({
+				boundary: [],
+				padding: 8,
+				apply: ({ availableHeight, elements }) => {
+					elements.floating.style.maxHeight = `${Math.max(0, availableHeight)}px`;
+				},
+			}),
 		],
 		whileElementsMounted: autoUpdate,
 	});
@@ -68,6 +77,7 @@ export const useTooltipController = ({
 	});
 	const hover = useHover(context, {
 		move: false,
+		handleClose: safePolygon(),
 	});
 	const dismiss = useDismiss(context);
 	const { getFloatingProps: getFloatingPropsFn, getReferenceProps: getReferencePropsFn } =

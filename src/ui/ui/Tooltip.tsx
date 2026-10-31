@@ -49,7 +49,7 @@ const ActiveTooltip = ({
 						})}
 						style={floatingStyles}
 						className={twMerge(
-							"z-10 max-w-[min(40.5rem,calc(100vw-1rem))] rounded-lg border border-line bg-surface-raised px-3 py-2 text-xs leading-5 break-words whitespace-normal text-foreground shadow-xl data-[ui-open=false]:pointer-events-none",
+							"z-10 max-w-[min(40.5rem,calc(100vw-1rem))] overflow-y-auto overscroll-contain rounded-lg border border-line bg-surface-raised px-3 py-2 text-xs leading-5 break-words whitespace-normal text-foreground shadow-xl data-[ui-open=false]:pointer-events-none",
 							contentClassName,
 						)}
 						{...getFloatingPropsFn()}
