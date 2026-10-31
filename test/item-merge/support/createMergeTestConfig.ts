@@ -7,6 +7,7 @@ import type { MergeSchema } from "~/item-merge/schema/MergeSchema";
 import type { OutcomeTableSchema } from "~/outcome/schema/OutcomeTableSchema";
 import type { UnitsSchema } from "~/item-definition/schema/UnitsSchema";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
+import { isMatching, P } from "ts-pattern";
 
 const simpleItem = ({
 	units,
@@ -126,14 +127,18 @@ export const createMergeTestConfig = ({
 				terminationOutcome: sourceTerminationOutcome,
 				id: "source",
 
-				merge:
-					"effect" in rule
-						? [
-								rule,
-							]
-						: [
-								...rule,
-							],
+				merge: isMatching(
+					{
+						effect: P._,
+					},
+					rule,
+				)
+					? [
+							rule,
+						]
+					: [
+							...rule,
+						],
 			}),
 			target: simpleItem({
 				units: targetUnits,

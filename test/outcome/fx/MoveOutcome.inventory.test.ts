@@ -191,5 +191,9 @@ it("retains newborn room ownership from before target effects, not just from out
 		),
 	);
 	expect(result.items).toEqual([]);
-	expect(Object.keys(result.spaceUidByInstance)).not.toContain("20000");
+	expect(result.spaceUidByInstance).toEqual({
+		[readSpaceInstanceIdFn({
+			spaceUid: "cleared",
+		})]: "cleared",
+	});
 });

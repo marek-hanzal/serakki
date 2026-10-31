@@ -371,9 +371,9 @@ Steam-client library path.
 
 [`game/serakki-press`](game/serakki-press/README.md) is the standalone Studio source
 for staged PR footage and media. Open its directory in Studio, use the curated
-Templates and directing Notes, and record the actual Game or Studio window with
+named Space definitions and directing Notes, and record the actual Game or Studio window with
 QuickRecorder. This captures the application-owned cursors as well as gameplay;
-recording only the Pixi canvas omits the cursor layer. A Template stores a layout,
+recording only the Pixi canvas omits the cursor layer. A Space definition stores a layout,
 not pointer gestures, camera movement or a recording.
 
 In Studio Board, unmodified **F** expands the Board across
@@ -416,7 +416,7 @@ enabled. Playback requires its prepared Press Game Board open. The Press project
 owns scene discovery, timelines and playback; see its
 [playback contract](game/serakki-press/README.md#external-scene-playback).
 
-Screenshot subjects, Item gestures and framing guidance belong in Press Templates
+Screenshot subjects, Item gestures and framing guidance belong in named Press Space definitions
 and Notes. Old recorder/replay/gallery-save/retouch/trailer scripts and their
 specific root commands were removed. Frozen approved media remains a reference,
 not an executable legacy workflow.

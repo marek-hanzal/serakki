@@ -1,4 +1,5 @@
 import { Effect } from "effect";
+import { isMatching, P } from "ts-pattern";
 import { readItemRemainingUnitsFn } from "~/production-action/fn/readItemRemainingUnitsFn";
 import { resolveLineRunFx } from "~/production-line/fx/resolveLineRunFx";
 import { isItemProductionAdmissionOpenFn } from "~/production-line/fn/isItemProductionAdmissionOpenFn";
@@ -76,7 +77,14 @@ const readStoredMaterialInputFx = Effect.fn("readItemLineInputsFx.readStoredMate
 		let clock: readItemLineInputsFx.Input["clock"];
 		for (const item of runtime.items) {
 			const location = item.location;
-			if (location.scope === "input") {
+			if (
+				isMatching(
+					{
+						scope: "input",
+					},
+					location,
+				)
+			) {
 				if (
 					location.ownerItemId !== ownerItemId ||
 					location.lineUid !== lineUid ||
@@ -85,7 +93,14 @@ const readStoredMaterialInputFx = Effect.fn("readItemLineInputsFx.readStoredMate
 					continue;
 				filled += 1;
 				buffered += 1;
-			} else if (location.scope === "job" || location.scope === "reserved") {
+			} else if (
+				isMatching(
+					{
+						scope: P.union("job", "reserved"),
+					},
+					location,
+				)
+			) {
 				if (
 					job === undefined ||
 					location.jobId !== job.id ||
@@ -161,15 +176,26 @@ export const readItemLineInputsFx = Effect.fn("readItemLineInputsFx")(function* 
 			: undefined;
 	const inputs: readItemLineInputsFx.Input[] = [];
 	for (const [inputIndex, input] of (liveLine ?? line).input.entries()) {
-		if (input.type === "units") {
+		if (
+			isMatching(
+				{
+					type: "units",
+				},
+				input,
+			)
+		) {
 			// Active jobs have already paid their unit costs, even if that exhausted the payer.
 			const committed = job !== undefined;
 			const resolution = unitReadiness?.input[inputIndex]?.resolution;
 			const available = resolution?.ready ?? false;
-			const target =
-				resolution?.type === "units"
-					? runtime.items.find((item) => item.id === resolution.targetItemId)
-					: undefined;
+			const target = isMatching(
+				{
+					type: "units",
+				},
+				resolution,
+			)
+				? runtime.items.find((item) => item.id === resolution.targetItemId)
+				: undefined;
 			inputs.push({
 				type: "units",
 				inputIndex,
@@ -189,7 +215,15 @@ export const readItemLineInputsFx = Effect.fn("readItemLineInputsFx")(function* 
 			});
 			continue;
 		}
-		if (input.type !== "materials") continue;
+		if (
+			!isMatching(
+				{
+					type: "materials",
+				},
+				input,
+			)
+		)
+			continue;
 		const { filled, committed, buffered, clock } = yield* readStoredMaterialInputFx({
 			ownerItemId,
 			lineUid: line.uid,
