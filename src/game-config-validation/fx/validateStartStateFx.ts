@@ -1,5 +1,6 @@
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Effect, Result } from "effect";
+import { isMatching, P } from "ts-pattern";
 
 import { GameConfigFx } from "~/game-config/context/GameConfigFx";
 import type { GameConfig } from "~/game-config/type/GameConfig";
@@ -54,13 +55,14 @@ export const validateStartStateFx = Effect.fn("validateStartStateFx")(function* 
 	}
 
 	const error = result.failure;
-	const failureTag =
-		typeof error === "object" &&
-		error !== null &&
-		"_tag" in error &&
-		typeof error._tag === "string"
-			? error._tag
-			: "start:unknown";
+	const failureTag = isMatching(
+		{
+			_tag: P.string,
+		},
+		error,
+	)
+		? error._tag
+		: "start:unknown";
 	return [
 		{
 			code: DiagnosticCodeEnumSchema.enum.StartInvalid,

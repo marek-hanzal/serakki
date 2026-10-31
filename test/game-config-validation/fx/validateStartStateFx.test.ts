@@ -40,7 +40,7 @@ describe("validateStartStateFx", () => {
 			],
 			start: {
 				time: 720,
-				currentSpaceUid: "start",
+				currentSpaceUid: "invalid",
 				initialSpaceUids: [
 					"invalid",
 				],
