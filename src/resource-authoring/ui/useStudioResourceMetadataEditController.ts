@@ -5,6 +5,7 @@ import { readStudioProjectSourceFx } from "~/authoring-session/fx/readStudioProj
 import { useRouter } from "@tanstack/react-router";
 import { useStudioFormNavigation } from "~/authoring-shell/ui/useStudioFormNavigation";
 import { useCallback, useState } from "react";
+import { isMatching } from "ts-pattern";
 import { useExclusiveAction } from "~/ui/ui/useExclusiveAction";
 
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
@@ -282,12 +283,14 @@ export const useStudioResourceMetadataEditController = ({
 				(type === "music"
 					? resolvePath(studioEntry, "./music/$resourceUid/$sectionId", "preserve")
 					: resolvePath(studioEntry, "./sfx/$resourceUid/$sectionId", "preserve")) &&
-			"sectionId" in location.params &&
-			location.params.sectionId === "edit" &&
-			"projectId" in location.params &&
-			location.params.projectId === project.projectId &&
-			"resourceUid" in location.params &&
-			location.params.resourceUid === resource.uid,
+			isMatching(
+				{
+					sectionId: "edit",
+					projectId: project.projectId,
+					resourceUid: resource.uid,
+				},
+				location.params,
+			),
 		saveFn: persistFn,
 	});
 	return {
