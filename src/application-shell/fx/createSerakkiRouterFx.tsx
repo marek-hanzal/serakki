@@ -1,3 +1,4 @@
+import { isMatching, P } from "ts-pattern";
 import { createRouter, createMemoryHistory, type RouteComponent } from "@tanstack/react-router";
 import { createClientOnlyFn } from "@tanstack/react-start";
 import { Effect, Fiber, Scope } from "effect";
@@ -7,12 +8,12 @@ import { type RootContext } from "~/application-shell/context/RootContext";
 import { resolveRouteViewTransitionTypesFx } from "~/application-shell/fx/resolveRouteViewTransitionTypesFx";
 import { waitForVisibleArtworkFx } from "~/site-artwork/fx/waitForVisibleArtworkFx";
 const isSkippedViewTransitionFn = (error: unknown) =>
-	typeof error === "object" &&
-	error !== null &&
-	"name" in error &&
-	(error.name === "AbortError" ||
-		error.name === "InvalidStateError" ||
-		error.name === "TimeoutError");
+	isMatching(
+		{
+			name: P.union("AbortError", "InvalidStateError", "TimeoutError"),
+		},
+		error,
+	);
 
 const observeSkippedViewTransitionFn = (transition: ViewTransition) => {
 	void transition.ready.catch((error: unknown) => {

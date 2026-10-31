@@ -1,3 +1,4 @@
+import { isMatching, P } from "ts-pattern";
 import { TickFx } from "~/game-tick/service/TickFx";
 import { Clock, Effect, Exit } from "effect";
 import { type DiagnosticRecordSchema } from "~/application-diagnostics/schema/DiagnosticRecordSchema";
@@ -78,7 +79,12 @@ export const installGameDiagnosticsFx = Effect.fn("installGameDiagnosticsFx")(fu
 		sessionId,
 		data: {
 			applicationVersion: SerakkiAppVersion,
-			...("directory" in props
+			...(isMatching(
+				{
+					directory: P._,
+				},
+				props,
+			)
 				? {
 						packageId: props.directory.packageId,
 						contentHash: props.directory.contentHash,
@@ -152,7 +158,15 @@ export const installGameDiagnosticsFx = Effect.fn("installGameDiagnosticsFx")(fu
 			runRendererEffectFn(writeRecordFx(record));
 			// Per-fact records survive the bounded semantic history's event cap.
 			for (const event of transition.events) {
-				if (event.type !== "job:aborted" && event.type !== "item:discarded") continue;
+				if (
+					!isMatching(
+						{
+							type: P.union("job:aborted", "item:discarded"),
+						},
+						event,
+					)
+				)
+					continue;
 				const { type, ...details } = event;
 				runRendererEffectFn(
 					writeRecordFx({
@@ -233,7 +247,15 @@ export const installGameDiagnosticsFx = Effect.fn("installGameDiagnosticsFx")(fu
 				}),
 			);
 			// Board sessions have project identity and logs, but no installed game to capture.
-			if (!("directory" in props)) return;
+			if (
+				!isMatching(
+					{
+						directory: P._,
+					},
+					props,
+				)
+			)
+				return;
 			const { directory } = props;
 			const report = {
 				capturedAt: observedAt,

@@ -1,3 +1,4 @@
+import { isMatching, P } from "ts-pattern";
 import type { KnowledgeTopicSchema } from "~/authoring-mcp/schema/KnowledgeTopicSchema";
 import { Buffer } from "node:buffer";
 import { Effect } from "effect";
@@ -288,7 +289,15 @@ export const createKnowledgeFx = Effect.fn("createKnowledgeFx")(
 				readFx: Effect.fn("readKnowledgeFx")((input: KnowledgeInputSchema.Type) =>
 					Effect.suspend(() => {
 						const result = readContentFn(documents, input);
-						if ("error" in result) return Effect.fail(new Error(result.error));
+						if (
+							isMatching(
+								{
+									error: P._,
+								},
+								result,
+							)
+						)
+							return Effect.fail(new Error(result.error));
 						if (Buffer.byteLength(result.text, "utf8") > readByteLimit)
 							return Effect.fail(
 								new Error(

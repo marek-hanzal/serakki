@@ -160,9 +160,6 @@ it("edits the live template and time without changing the saved project or gamep
 		expect(first.getSnapshotFn().spaceUidByInstance).toEqual({
 			[readSpaceInstanceIdFn({
 				spaceUid: "initial",
-			})]: "initial",
-			[readSpaceInstanceIdFn({
-				spaceUid: "initial",
 			})]: "partial",
 		});
 		const input = container.querySelector<HTMLInputElement>('[data-ui="StudioBoardTimeInput"]');

@@ -1,3 +1,4 @@
+import { isMatching, P } from "ts-pattern";
 import { schemaDetailResolveDepthLimit } from "~/authoring-mcp/constant/schemaDetailResolveDepthLimit";
 import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
 import type { StudioMcpProjectExecution } from "~/authoring-mcp/type/StudioMcpProjectExecution";
@@ -656,7 +657,15 @@ export const createServerFx = Effect.fn("createServerFx")(
 				);
 			// Board readers must reject request failures before projecting text or step data.
 			const readSettledBoardResultFx = (result: BoardCommandBatchResultSchema.Type) => {
-				if ("failure" in result) return Effect.fail(new Error(result.failure.message));
+				if (
+					isMatching(
+						{
+							failure: P._,
+						},
+						result,
+					)
+				)
+					return Effect.fail(new Error(result.failure.message));
 				if (result.status === "failed") return Effect.fail(new Error(result.text));
 				return Effect.succeed(result);
 			};
@@ -811,8 +820,14 @@ export const createServerFx = Effect.fn("createServerFx")(
 											screenshotPublicationErrors.length > 0
 												? "failed"
 												: "success";
-										const failure =
-											"failure" in result ? result.failure : undefined;
+										const failure = isMatching(
+											{
+												failure: P._,
+											},
+											result,
+										)
+											? result.failure
+											: undefined;
 										const executionStatus =
 											failure?.executionStatus ?? result.status;
 										content[0] = {

@@ -1,3 +1,4 @@
+import { isMatching, P } from "ts-pattern";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { describe, expect, it } from "vitest";
 import { compileGraphFactsFn } from "~/graph/fn/compileGraphFactsFn";
@@ -390,7 +391,14 @@ it("retains target-paid unit selection distance without leaking enclosing outcom
 	const guard = result.edges.find((edge) => edge.id === outcomeGuard.id)!;
 	const condition = outcomeGuard.annotations.condition;
 	expect(guard.metadata.distance).toBe(
-		condition !== undefined && "query" in condition ? condition.query.distance : undefined,
+		isMatching(
+			{
+				query: P._,
+			},
+			condition,
+		)
+			? condition.query.distance
+			: undefined,
 	);
 	expect(guard.metadata).not.toHaveProperty("quantityMin");
 	expect(guard.metadata).not.toHaveProperty("quantityMax");

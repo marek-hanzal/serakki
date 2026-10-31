@@ -1,3 +1,4 @@
+import { isMatching, P } from "ts-pattern";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Effect } from "effect";
 import { expect, it } from "vitest";
@@ -114,7 +115,7 @@ it.each([
 	readSpaceInstanceIdFn({
 		spaceUid: "remote",
 	}),
-])("limits far unit payers to owner space %i regardless of the viewed space", (ownerSpace) => {
+])("limits far unit payers to owner space %s regardless of the viewed space", (ownerSpace) => {
 	const result = Effect.runSync(
 		Effect.gen(function* () {
 			yield* spawnItemFx({
@@ -205,9 +206,14 @@ it.each([
 					},
 				});
 				if (
-					result.resolution.type !== "units" ||
-					!result.resolution.ready ||
-					result.resolution.targetItemId === undefined
+					!isMatching(
+						{
+							type: "units",
+							ready: true,
+							targetItemId: P.string,
+						},
+						result.resolution,
+					)
 				) {
 					expect(result.plan).toBeUndefined();
 					selected.push("unavailable");
