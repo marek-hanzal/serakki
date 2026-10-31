@@ -8,7 +8,7 @@ export const InfluenceHelp = {
 			<Markdown>{`
 ## Name a change you want to reuse
 
-Influences belong to this Item. Create and edit them in its **Influences** tab. They use Conditions from this Item’s **Conditions** tab, including changes which have not been saved yet.
+Influences belong to this Item. Open **Logic → Influences** to create and edit them. They use Conditions from this Item’s **Logic → Conditions** section, including changes which have not been saved yet.
 
 An Influence pairs a **Condition** with a reusable **change**. Give it a name that explains the idea, such as **Frost**, **Blessing** or **Pollution**. Wherever it is used, the change applies only when its Condition passes.
 
@@ -48,7 +48,7 @@ When several time changes apply to the same duration, their multipliers are mult
 
 ## Save and reuse
 
-The Item’s **Save** stores the Influence together with changes in every tab. **Discard** restores the saved Item. Editing an Influence updates all of this Item’s Production bindings which use it; it does not change another Item.
+The Item’s **Save** stores the Influence together with changes in every section. **Discard** restores the saved Item. Editing an Influence updates all of this Item’s Production bindings which use it; it does not change another Item.
 
 To use an Influence, open an Item’s **Production** binding, add a slot with **+** in **Influences**, then choose the Influence in that slot's selector. For example, attach **Pollution** to several crop recipes, then let its Condition detect nearby smoke. Each recipe keeps its own base production time while sharing the slowdown.
 

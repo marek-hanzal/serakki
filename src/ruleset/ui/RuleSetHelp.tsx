@@ -8,7 +8,7 @@ export const RuleSetHelp = {
 			<Markdown>{`
 ## One group of requirements
 
-RuleSets belong to this Item. Create and edit them in its **RuleSets** tab. They share the Item’s **Save** and **Discard** with every other tab; there is no separate save for a RuleSet.
+RuleSets belong to this Item. Open **Logic → RuleSets** to create and edit them. They share the Item’s **Save** and **Discard** with every other section; there is no separate save for a RuleSet.
 
 A RuleSet answers one question: **does every Rule in this group pass?** Give the group a name you will recognize when choosing it in a Condition.
 

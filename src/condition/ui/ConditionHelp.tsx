@@ -8,7 +8,7 @@ export const ConditionHelp = {
 			<Markdown>{`
 ## Offer alternative ways to pass
 
-Conditions belong to this Item. Create and edit them in its **Conditions** tab. A Condition chooses named groups from the same Item’s **RuleSets** tab, including definitions you have not saved yet.
+Conditions belong to this Item. Open **Logic → Conditions** to create and edit them. A Condition chooses named groups from the same Item’s **Logic → RuleSets** section, including definitions you have not saved yet.
 
 A Condition passes when **at least one** of its RuleSets passes. This is what **OR** means. Name the Condition after the requirement it represents, such as **Enough light**.
 
@@ -43,7 +43,7 @@ Put the most helpful alternative first. For example, offer the nearby reading la
 
 NOT changes the answer but keeps the explanation of what actually happened. You do not need a second copy of every hint for a negated group.
 
-The Item’s **Save** keeps this named Condition together with changes in every tab; **Discard** restores the saved Item. A Line chooses **Enable** and **Disable** Conditions. Its Production bindings independently choose **Show** and **Hide** Conditions. Outcome sets and individual Outcomes choose **Enable** and **Disable** Conditions. Changing a Condition updates every use within this Item. Removing a Condition still in use must be resolved before Save. Influences also select Conditions; an assigned Influence changes a Production binding's duration when its Condition passes at job start.
+The Item’s **Save** keeps this named Condition together with changes in every section; **Discard** restores the saved Item. A Line chooses **Enable** and **Disable** Conditions. Its Production bindings independently choose **Show** and **Hide** Conditions. Outcome sets and individual Outcomes choose **Enable** and **Disable** Conditions. Changing a Condition updates every use within this Item. Removing a Condition still in use must be resolved before Save. Influences also select Conditions; an assigned Influence changes a Production binding's duration when its Condition passes at job start.
 `}</Markdown>
 		),
 	},

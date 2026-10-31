@@ -1,8 +1,10 @@
 import { FloatingPortal } from "@floating-ui/react";
 import { formatForDisplay } from "@tanstack/react-hotkeys";
 import { ChevronRight } from "lucide-react";
+import { useCallback } from "react";
+import type { StudioWorkspaceGroups } from "~/authoring-shell/constant/StudioWorkspaceGroups";
 import type { StudioWorkspaceRoutes } from "~/authoring-shell/constant/StudioWorkspaceRoutes";
-import { useStudioWorkspaceGroupController } from "~/authoring-shell/ui/useStudioWorkspaceGroupController";
+import { useHoverMenuController } from "~/ui/ui/useHoverMenuController";
 import { useStudioEntry } from "~/studio-entry/ui/useStudioEntry";
 import { ModalStyle } from "~/ui/constant/ModalStyle";
 import { workspaceTabClassName } from "~/ui/constant/workspaceTabClassName";
@@ -10,7 +12,11 @@ import { readDataUiFn } from "~/ui/fn/readDataUiFn";
 import { Button } from "~/ui/ui/Button";
 import { LinkButtonLink } from "~/ui/ui/LinkButtonLink";
 
-interface StudioWorkspaceGroupProps extends useStudioWorkspaceGroupController.Props {
+interface StudioWorkspaceGroupProps {
+	readonly group: StudioWorkspaceGroups.Group;
+	readonly enabled: boolean;
+	readonly open: boolean;
+	readonly onOpenChangeFn: (groupId: StudioWorkspaceGroups.Id, open: boolean) => void;
 	readonly canNavigateFn: () => boolean;
 	readonly activeWorkspace: StudioWorkspaceRoutes.Id | undefined;
 	readonly transitioningWorkspace: StudioWorkspaceRoutes.Id | undefined;
@@ -31,11 +37,22 @@ export const StudioWorkspaceGroup = ({
 	workspaces,
 }: StudioWorkspaceGroupProps) => {
 	const entry = useStudioEntry();
-	const menu = useStudioWorkspaceGroupController({
-		group,
+	const changeOpenFn = useCallback(
+		(nextOpen: boolean) => onOpenChangeFn(group.id, nextOpen),
+		[
+			group.id,
+			onOpenChangeFn,
+		],
+	);
+	const menu = useHoverMenuController({
 		enabled,
 		open,
-		onOpenChangeFn,
+		onOpenChangeFn: changeOpenFn,
+		placement: "right-start",
+		offset: {
+			mainAxis: 10,
+			crossAxis: -8,
+		},
 	});
 	const Icon = group.icon;
 	return (
@@ -66,7 +83,7 @@ export const StudioWorkspaceGroup = ({
 						ref={menu.menuRefFn}
 						{...menu.getFloatingPropsFn()}
 						style={menu.floatingStyles}
-						className={`${ModalStyle.panel} z-40 w-80 p-2`}
+						className={`${ModalStyle.panel} z-40 w-80 overflow-y-auto overscroll-contain p-2`}
 						data-ui="StudioWorkspaceMenu"
 						data-workspace-group={group.id}
 					>

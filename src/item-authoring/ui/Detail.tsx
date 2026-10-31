@@ -16,7 +16,7 @@ import { StudioFormSectionDivider } from "~/studio-control/ui/StudioFormSectionD
 
 import { useStudioEditShortcut } from "~/authoring-shell/ui/useStudioEditShortcut";
 import { NotFound } from "~/item-authoring/ui/NotFound";
-import { SectionLink } from "~/item-authoring/ui/SectionLink";
+import { SectionNavigation } from "~/item-authoring/ui/SectionNavigation";
 import type { SectionId } from "~/item-authoring/type/SectionId";
 import { readSectionsFn } from "~/item-authoring/fn/readSectionsFn";
 import { useItemByUid } from "~/item-authoring/ui/useItemByUid";
@@ -146,15 +146,13 @@ export const Detail = ({
 				<StudioSectionBar
 					help={help === undefined ? undefined : <StudioPageHelp {...help} />}
 				>
-					{sections.map((section) => (
-						<SectionLink
-							destination="detail"
-							itemUid={item.uid}
-							key={section.id}
-							projectId={project.projectId}
-							section={section}
-						/>
-					))}
+					<SectionNavigation
+						destination="detail"
+						itemUid={item.uid}
+						projectId={project.projectId}
+						sections={sections}
+						sectionId={sectionId}
+					/>
 				</StudioSectionBar>
 			}
 		>

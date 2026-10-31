@@ -4,23 +4,27 @@ import {
 	offset,
 	safePolygon,
 	shift,
+	size,
 	useClick,
 	useDismiss,
 	useFloating,
 	useHover,
 	useInteractions,
 	type UseInteractionsReturn,
+	type Placement,
+	type OffsetOptions,
 } from "@floating-ui/react";
-import { useCallback, type CSSProperties } from "react";
-import type { StudioWorkspaceGroups } from "~/authoring-shell/constant/StudioWorkspaceGroups";
+import type { CSSProperties } from "react";
 
-export namespace useStudioWorkspaceGroupController {
+export namespace useHoverMenuController {
 	export interface Props {
-		readonly group: StudioWorkspaceGroups.Group;
 		readonly enabled: boolean;
 		readonly open: boolean;
-		readonly onOpenChangeFn: (groupId: StudioWorkspaceGroups.Id, open: boolean) => void;
+		readonly onOpenChangeFn: (open: boolean) => void;
+		readonly placement?: Placement;
+		readonly offset?: OffsetOptions;
 	}
+
 	export interface Output {
 		readonly floatingStyles: CSSProperties;
 		readonly referenceRefFn: (node: HTMLElement | null) => void;
@@ -30,35 +34,35 @@ export namespace useStudioWorkspaceGroupController {
 	}
 }
 
-/** Keeps pointer travel between the rail and its portaled submenu admitted as one hover. */
-export const useStudioWorkspaceGroupController = ({
-	group,
+/** Shares pointer handoff and viewport positioning between portaled navigation menus. */
+export const useHoverMenuController = ({
 	enabled,
 	open,
 	onOpenChangeFn,
-}: useStudioWorkspaceGroupController.Props): useStudioWorkspaceGroupController.Output => {
-	const changeOpenFn = useCallback(
-		(nextOpen: boolean) => onOpenChangeFn(group.id, nextOpen),
-		[
-			group.id,
-			onOpenChangeFn,
-		],
-	);
+	placement = "bottom-start",
+	offset: menuOffset = 6,
+}: useHoverMenuController.Props): useHoverMenuController.Output => {
 	const { context, floatingStyles, refs } = useFloating({
 		open,
-		onOpenChange: changeOpenFn,
-		placement: "right-start",
+		onOpenChange: onOpenChangeFn,
+		placement,
 		strategy: "fixed",
 		middleware: [
-			offset({
-				mainAxis: 10,
-				crossAxis: -8,
-			}),
+			offset(menuOffset),
 			flip({
+				boundary: [],
 				padding: 8,
 			}),
 			shift({
+				boundary: [],
 				padding: 8,
+			}),
+			size({
+				boundary: [],
+				padding: 8,
+				apply: ({ availableHeight, elements }) => {
+					elements.floating.style.maxHeight = `${Math.max(0, availableHeight)}px`;
+				},
 			}),
 		],
 		whileElementsMounted: autoUpdate,

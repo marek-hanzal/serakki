@@ -13,7 +13,7 @@ export const ItemSectionHelp: Record<SectionId, StudioPageHelp.Content> = {
 			<>
 				<Markdown>
 					{
-						"Set the Item's name, description and how its controls appear to the player. Use the other tabs to add recipes, timers, artwork and merges.\n\nEach Board cell holds one Item. **Show all** opens a section's full details; **Edit** opens its settings.\n\nMerges can still work when Production, Lifetime or Interval is turned off."
+						"Set the Item's name, description and how its controls appear to the player. Use the menus above to add recipes, timers, artwork and merges. Each section keeps its existing letter shortcut.\n\nEach Board cell holds one Item. **Show all** opens a section's full details; **Edit** opens its settings.\n\nMerges can still work when Production, Lifetime or Interval is turned off."
 					}
 				</Markdown>
 				<Markdown>

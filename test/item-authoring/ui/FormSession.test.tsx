@@ -57,6 +57,11 @@ vi.mock("@tanstack/react-router", async (importOriginal) => {
 		useMatches: () => "/desktop/studio/studio-test/items/item/detail/identity",
 		useNavigate: () => state.navigate,
 		useRouter: () => sectionRouter,
+		useRouterState: ({
+			select,
+		}: {
+			readonly select: (router: typeof sectionRouter.state) => unknown;
+		}) => select(sectionRouter.state),
 	};
 });
 
@@ -155,7 +160,11 @@ vi.mock("~/authoring-session/ui/useStudioUnsavedChangesOwner", () => ({
 const sectionRouter = {
 	buildLocation: (input: object) => input,
 	state: {
-		location: {},
+		location: {
+			state: {
+				__TSR_key: "item-form",
+			},
+		},
 	},
 	matchRoutes: () => [
 		{

@@ -8,14 +8,24 @@
 
 @utility overflow-auto {
 	body:has([data-ui="StudioShell"])
-		&:not([data-ui="StudioSearchComboboxMenu"], [data-ui="ActionMenu"]) {
+		&:not(
+			[data-ui="StudioSearchComboboxMenu"],
+			[data-ui="ActionMenu"],
+			[data-ui="StudioWorkspaceMenu"],
+			[data-ui="StudioItemSectionMenu"]
+		) {
 		scrollbar-gutter: stable;
 	}
 }
 
 @utility overflow-y-auto {
 	body:has([data-ui="StudioShell"])
-		&:not([data-ui="StudioSearchComboboxMenu"], [data-ui="ActionMenu"]) {
+		&:not(
+			[data-ui="StudioSearchComboboxMenu"],
+			[data-ui="ActionMenu"],
+			[data-ui="StudioWorkspaceMenu"],
+			[data-ui="StudioItemSectionMenu"]
+		) {
 		scrollbar-gutter: stable;
 	}
 }

@@ -14,7 +14,7 @@ import { StudioPageHelp } from "~/authoring-shell/ui/StudioPageHelp";
 import { StudioFormSectionPage } from "~/studio-control/ui/StudioFormSectionPage";
 import { ItemSectionHelp } from "~/item-authoring/ui/ItemSectionHelp";
 import { FormProvider } from "~/item-authoring/ui/FormProvider";
-import { SectionLink } from "~/item-authoring/ui/SectionLink";
+import { SectionNavigation } from "~/item-authoring/ui/SectionNavigation";
 import type { OptionalCapability } from "~/item-authoring/type/OptionalCapability";
 import type { SectionId } from "~/item-authoring/type/SectionId";
 import { readSectionsFn } from "~/item-authoring/fn/readSectionsFn";
@@ -22,7 +22,7 @@ import { StudioHistoryBackButton } from "~/authoring-shell/ui/StudioHistoryBackB
 import { useFormController } from "~/item-authoring/ui/useFormController";
 import { NotFound } from "~/item-authoring/ui/NotFound";
 
-/** Owns navigation, controller state, tabs, and save presentation for one item form lifecycle. */
+/** Owns navigation, controller state, section menus, and save presentation for one item form lifecycle. */
 export const FormSession = ({
 	children,
 	defaultTitle,
@@ -216,17 +216,15 @@ export const FormSession = ({
 								.otherwise(() => undefined)}
 							help={help === undefined ? undefined : <StudioPageHelp {...help} />}
 						>
-							{sections.map((candidate) => (
-								<SectionLink
-									defaultTitle={defaultTitle}
-									key={candidate.id}
-									create={create}
-									itemUid={params.itemUid}
-									projectId={params.projectId}
-									resourceUid={resourceUid}
-									section={candidate}
-								/>
-							))}
+							<SectionNavigation
+								defaultTitle={defaultTitle}
+								create={create}
+								itemUid={params.itemUid}
+								projectId={params.projectId}
+								resourceUid={resourceUid}
+								sections={sections}
+								sectionId={sectionId}
+							/>
 						</StudioSectionBar>
 					}
 				>

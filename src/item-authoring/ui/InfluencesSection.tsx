@@ -10,7 +10,7 @@ import { readStudioFieldErrorFn } from "~/studio-control/fn/readStudioFieldError
 import { readStudioFormValidationIssuesFn } from "~/studio-control/fn/readStudioFormValidationIssuesFn";
 import { StudioCollectionSelector } from "~/studio-control/ui/StudioCollectionSelector";
 
-/** The Item form owns the collection; switching tabs keeps the same draft. */
+/** The Item form owns the collection; switching sections keeps the same draft. */
 export const InfluencesSection = () => {
 	const { form, influenceUid } = useFormSession();
 	const values = useStore(form.store, ({ values }) => values.influences);
