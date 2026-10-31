@@ -59,6 +59,39 @@
 						"unique-atmosphere-uids"
 					]
 				},
+				"ruleSets": {
+					"default": [],
+					"description": "Reusable named conjunctions of anonymous Rules.",
+					"x-serakki-canonical-validation": [
+						"unique-ruleset-uids"
+					],
+					"type": "array",
+					"items": {
+						"$ref": "urn:serakki:schema:project#/$defs/RuleSetSchema"
+					}
+				},
+				"conditions": {
+					"default": [],
+					"description": "Reusable named disjunctions of RuleSet references.",
+					"x-serakki-canonical-validation": [
+						"unique-condition-uids"
+					],
+					"type": "array",
+					"items": {
+						"$ref": "urn:serakki:schema:project#/$defs/ConditionSchema"
+					}
+				},
+				"influences": {
+					"default": [],
+					"description": "Reusable Condition-gated duration modifiers, independently authored from gameplay bindings.",
+					"x-serakki-canonical-validation": [
+						"unique-influence-uids"
+					],
+					"type": "array",
+					"items": {
+						"$ref": "urn:serakki:schema:project#/$defs/InfluenceSchema"
+					}
+				},
 				"music": {
 					"description": "Optional global Music pool and named playlists for this game.",
 					"$ref": "urn:serakki:schema:project#/$defs/music.MusicSchema"
@@ -1070,6 +1103,502 @@
 			"multipleOf": 0.0001,
 			"description": "Game minutes since midnight, from 0 inclusive to 1440 exclusive, with four decimal places."
 		},
+		"RuleSetSchema": {
+			"type": "object",
+			"properties": {
+				"uid": {
+					"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
+				},
+				"title": {
+					"$ref": "urn:serakki:schema:project#/$defs/TitleSchema"
+				},
+				"rules": {
+					"minItems": 1,
+					"type": "array",
+					"items": {
+						"$ref": "urn:serakki:schema:project#/$defs/RuleSchema"
+					},
+					"description": "Rules combined with AND in authored order."
+				}
+			},
+			"required": [
+				"uid",
+				"title",
+				"rules"
+			],
+			"additionalProperties": false,
+			"description": "A reusable named RuleSet that is true when all of its Rules are true."
+		},
+		"RuleSchema": {
+			"oneOf": [
+				{
+					"$ref": "urn:serakki:schema:project#/$defs/rule.ExistsSchema"
+				},
+				{
+					"$ref": "urn:serakki:schema:project#/$defs/rule.CountSchema"
+				},
+				{
+					"$ref": "urn:serakki:schema:project#/$defs/rule.RangeSchema"
+				},
+				{
+					"$ref": "urn:serakki:schema:project#/$defs/rule.InStackSchema"
+				},
+				{
+					"$ref": "urn:serakki:schema:project#/$defs/rule.IlluminationSchema"
+				},
+				{
+					"$ref": "urn:serakki:schema:project#/$defs/rule.TimeSchema"
+				},
+				{
+					"type": "object",
+					"properties": {
+						"type": {
+							"type": "string",
+							"const": "constant"
+						},
+						"value": {
+							"type": "boolean"
+						},
+						"not": {
+							"default": false,
+							"description": "Whether to negate this primitive's result.",
+							"type": "boolean"
+						},
+						"hintTrue": {
+							"description": "Optional player hint for a true primitive result before negation; negation preserves the explanation.",
+							"$ref": "urn:serakki:schema:project#/$defs/NonEmptyStringSchema"
+						},
+						"hintFalse": {
+							"description": "Optional player hint for a false primitive result before negation; negation preserves the explanation.",
+							"$ref": "urn:serakki:schema:project#/$defs/NonEmptyStringSchema"
+						}
+					},
+					"required": [
+						"type",
+						"value"
+					],
+					"additionalProperties": false
+				}
+			],
+			"description": "One anonymous boolean primitive with optional negation and hints for the observed fact before negation."
+		},
+		"rule.ExistsSchema": {
+			"type": "object",
+			"properties": {
+				"query": {
+					"description": "The query used to find the items evaluated by this condition.",
+					"$ref": "urn:serakki:schema:project#/$defs/ConditionQuerySchema"
+				},
+				"type": {
+					"type": "string",
+					"enum": [
+						"exists"
+					],
+					"description": "Identifies this condition as an item-query existence check."
+				},
+				"not": {
+					"default": false,
+					"description": "Whether to negate this primitive's result.",
+					"type": "boolean"
+				},
+				"hintTrue": {
+					"description": "Optional player hint for a true primitive result before negation; negation preserves the explanation.",
+					"$ref": "urn:serakki:schema:project#/$defs/NonEmptyStringSchema"
+				},
+				"hintFalse": {
+					"description": "Optional player hint for a false primitive result before negation; negation preserves the explanation.",
+					"$ref": "urn:serakki:schema:project#/$defs/NonEmptyStringSchema"
+				}
+			},
+			"required": [
+				"query",
+				"type"
+			],
+			"additionalProperties": false,
+			"description": "A condition that checks whether an item query returns any quantity."
+		},
+		"SelectorSchema": {
+			"type": "object",
+			"properties": {
+				"type": {
+					"type": "string",
+					"const": "item"
+				},
+				"itemUid": {
+					"description": "The immutable UID of the selected canonical item.",
+					"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
+				}
+			},
+			"required": [
+				"type",
+				"itemUid"
+			],
+			"additionalProperties": false,
+			"description": "A selector that resolves one canonical game item by immutable UID."
+		},
+		"ConditionQuerySchema": {
+			"type": "object",
+			"properties": {
+				"selector": {
+					"description": "The canonical item used to select query candidates.",
+					"$ref": "urn:serakki:schema:project#/$defs/SelectorSchema"
+				},
+				"distance": {
+					"type": "string",
+					"enum": [
+						"any",
+						"self",
+						"close",
+						"near-close",
+						"near",
+						"far",
+						"spaces"
+					]
+				}
+			},
+			"required": [
+				"selector",
+				"distance"
+			],
+			"additionalProperties": false,
+			"description": "A rule-condition item query. Board distances use the physical origin Board. Spaces counts each matching query-visible identity once across all Spaces and independent Inventory Boards, including held material. Sleeping forms and their held production contents are excluded; independent live Inventory-room contents remain visible. Ordinary movement or storage does not hide an item."
+		},
+		"NonEmptyStringSchema": {
+			"type": "string",
+			"minLength": 1,
+			"description": "A trimmed non-empty string."
+		},
+		"rule.CountSchema": {
+			"type": "object",
+			"properties": {
+				"query": {
+					"description": "The query used to find the items evaluated by this condition.",
+					"$ref": "urn:serakki:schema:project#/$defs/ConditionQuerySchema"
+				},
+				"type": {
+					"type": "string",
+					"enum": [
+						"count"
+					],
+					"description": "Identifies this condition as an exact item-query quantity check."
+				},
+				"count": {
+					"description": "The exact item quantity that the query must return.",
+					"$ref": "urn:serakki:schema:project#/$defs/NonNegativeIntegerSchema"
+				},
+				"not": {
+					"default": false,
+					"description": "Whether to negate this primitive's result.",
+					"type": "boolean"
+				},
+				"hintTrue": {
+					"description": "Optional player hint for a true primitive result before negation; negation preserves the explanation.",
+					"$ref": "urn:serakki:schema:project#/$defs/NonEmptyStringSchema"
+				},
+				"hintFalse": {
+					"description": "Optional player hint for a false primitive result before negation; negation preserves the explanation.",
+					"$ref": "urn:serakki:schema:project#/$defs/NonEmptyStringSchema"
+				}
+			},
+			"required": [
+				"query",
+				"type",
+				"count"
+			],
+			"additionalProperties": false,
+			"description": "A condition that checks an item query against one exact quantity."
+		},
+		"NonNegativeIntegerSchema": {
+			"type": "integer",
+			"minimum": 0,
+			"maximum": 9007199254740991,
+			"description": "A whole number greater than or equal to zero."
+		},
+		"rule.RangeSchema": {
+			"type": "object",
+			"properties": {
+				"query": {
+					"description": "The query used to find the items evaluated by this condition.",
+					"$ref": "urn:serakki:schema:project#/$defs/ConditionQuerySchema"
+				},
+				"type": {
+					"type": "string",
+					"enum": [
+						"range"
+					],
+					"description": "Identifies this condition as an inclusive item-query quantity range check."
+				},
+				"min": {
+					"description": "The smallest item quantity accepted; omitted means no lower bound.",
+					"$ref": "urn:serakki:schema:project#/$defs/NonNegativeIntegerSchema"
+				},
+				"max": {
+					"description": "The largest item quantity accepted; omitted means no upper bound.",
+					"$ref": "urn:serakki:schema:project#/$defs/NonNegativeIntegerSchema"
+				},
+				"not": {
+					"default": false,
+					"description": "Whether to negate this primitive's result.",
+					"type": "boolean"
+				},
+				"hintTrue": {
+					"description": "Optional player hint for a true primitive result before negation; negation preserves the explanation.",
+					"$ref": "urn:serakki:schema:project#/$defs/NonEmptyStringSchema"
+				},
+				"hintFalse": {
+					"description": "Optional player hint for a false primitive result before negation; negation preserves the explanation.",
+					"$ref": "urn:serakki:schema:project#/$defs/NonEmptyStringSchema"
+				}
+			},
+			"required": [
+				"query",
+				"type"
+			],
+			"additionalProperties": false,
+			"description": "An inclusive item-query count range with at least one bound. Omitted bounds are unbounded. Canonical validation requires max >= min when both are present.",
+			"anyOf": [
+				{
+					"required": [
+						"min"
+					]
+				},
+				{
+					"required": [
+						"max"
+					]
+				}
+			],
+			"x-serakki-canonical-validation": [
+				"count-range-bound-ordering"
+			]
+		},
+		"rule.InStackSchema": {
+			"type": "object",
+			"properties": {
+				"type": {
+					"type": "string",
+					"const": "in-stack"
+				},
+				"not": {
+					"default": false,
+					"description": "Whether to negate this primitive's result.",
+					"type": "boolean"
+				},
+				"hintTrue": {
+					"description": "Optional player hint for a true primitive result before negation; negation preserves the explanation.",
+					"$ref": "urn:serakki:schema:project#/$defs/NonEmptyStringSchema"
+				},
+				"hintFalse": {
+					"description": "Optional player hint for a false primitive result before negation; negation preserves the explanation.",
+					"$ref": "urn:serakki:schema:project#/$defs/NonEmptyStringSchema"
+				}
+			},
+			"required": [
+				"type"
+			],
+			"additionalProperties": false,
+			"description": "Checks whether the exact supplied subject is sleeping, held by a sleeping form, or inside an Inventory whose ownership ancestry includes a sleeping form. An active top is not in-stack merely because it has predecessors."
+		},
+		"rule.IlluminationSchema": {
+			"type": "object",
+			"properties": {
+				"type": {
+					"type": "string",
+					"const": "illumination"
+				},
+				"min": {
+					"description": "Inclusive minimum illuminance.",
+					"type": "number",
+					"minimum": 0
+				},
+				"max": {
+					"description": "Inclusive maximum illuminance.",
+					"type": "number",
+					"minimum": 0
+				},
+				"not": {
+					"default": false,
+					"description": "Whether to negate this primitive's result.",
+					"type": "boolean"
+				},
+				"hintTrue": {
+					"description": "Optional player hint for a true primitive result before negation; negation preserves the explanation.",
+					"$ref": "urn:serakki:schema:project#/$defs/NonEmptyStringSchema"
+				},
+				"hintFalse": {
+					"description": "Optional player hint for a false primitive result before negation; negation preserves the explanation.",
+					"$ref": "urn:serakki:schema:project#/$defs/NonEmptyStringSchema"
+				}
+			},
+			"required": [
+				"type"
+			],
+			"additionalProperties": false,
+			"description": "An inclusive illuminance range at the origin cell, using the Engine's total ambient and local light. Values are nonnegative relative luminance, may exceed 1, and have no implicit upper limit. At least one bound is required; omitted bounds are unbounded.",
+			"anyOf": [
+				{
+					"required": [
+						"min"
+					]
+				},
+				{
+					"required": [
+						"max"
+					]
+				}
+			],
+			"x-serakki-canonical-validation": [
+				"illumination-range-bound-ordering"
+			]
+		},
+		"rule.TimeSchema": {
+			"type": "object",
+			"properties": {
+				"type": {
+					"type": "string",
+					"const": "time"
+				},
+				"min": {
+					"description": "Inclusive start of the world's time-of-day range.",
+					"$ref": "urn:serakki:schema:project#/$defs/GameTimeSchema"
+				},
+				"max": {
+					"description": "Inclusive end of the world's time-of-day range.",
+					"$ref": "urn:serakki:schema:project#/$defs/GameTimeSchema"
+				},
+				"not": {
+					"default": false,
+					"description": "Whether to negate this primitive's result.",
+					"type": "boolean"
+				},
+				"hintTrue": {
+					"description": "Optional player hint for a true primitive result before negation; negation preserves the explanation.",
+					"$ref": "urn:serakki:schema:project#/$defs/NonEmptyStringSchema"
+				},
+				"hintFalse": {
+					"description": "Optional player hint for a false primitive result before negation; negation preserves the explanation.",
+					"$ref": "urn:serakki:schema:project#/$defs/NonEmptyStringSchema"
+				}
+			},
+			"required": [
+				"type",
+				"min",
+				"max"
+			],
+			"additionalProperties": false,
+			"description": "An inclusive range of the world's canonical time of day, in game minutes. A start later than the end crosses midnight; equal bounds select only that exact time."
+		},
+		"ConditionSchema": {
+			"type": "object",
+			"properties": {
+				"uid": {
+					"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
+				},
+				"title": {
+					"$ref": "urn:serakki:schema:project#/$defs/TitleSchema"
+				},
+				"ruleSets": {
+					"minItems": 1,
+					"type": "array",
+					"items": {
+						"type": "object",
+						"properties": {
+							"ruleSetUid": {
+								"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
+							},
+							"not": {
+								"default": false,
+								"description": "Whether to negate this RuleSet's result.",
+								"type": "boolean"
+							}
+						},
+						"required": [
+							"ruleSetUid"
+						],
+						"additionalProperties": false
+					},
+					"description": "RuleSet results combined with OR after each reference's optional negation."
+				}
+			},
+			"required": [
+				"uid",
+				"title",
+				"ruleSets"
+			],
+			"additionalProperties": false,
+			"description": "A reusable named Condition that is true when any referenced RuleSet result is true."
+		},
+		"InfluenceSchema": {
+			"type": "object",
+			"properties": {
+				"uid": {
+					"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
+				},
+				"title": {
+					"$ref": "urn:serakki:schema:project#/$defs/TitleSchema"
+				},
+				"conditionUid": {
+					"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
+				},
+				"modifier": {
+					"oneOf": [
+						{
+							"type": "object",
+							"properties": {
+								"type": {
+									"type": "string",
+									"const": "duration-multiplier"
+								},
+								"multiplier": {
+									"type": "number",
+									"exclusiveMinimum": 0,
+									"description": "The positive factor multiplied into a bound duration.",
+									"$ref": "urn:serakki:schema:project#/$defs/PositiveNumberSchema"
+								}
+							},
+							"required": [
+								"type",
+								"multiplier"
+							],
+							"additionalProperties": false
+						},
+						{
+							"type": "object",
+							"properties": {
+								"type": {
+									"type": "string",
+									"const": "duration-adjustment"
+								},
+								"adjustMs": {
+									"type": "integer",
+									"minimum": -9007199254740991,
+									"maximum": 9007199254740991,
+									"description": "The signed millisecond adjustment added to a bound duration."
+								}
+							},
+							"required": [
+								"type",
+								"adjustMs"
+							],
+							"additionalProperties": false
+						}
+					]
+				}
+			},
+			"required": [
+				"uid",
+				"title",
+				"conditionUid",
+				"modifier"
+			],
+			"additionalProperties": false,
+			"description": "A reusable named Influence with one Condition and one typed duration modifier. Authoring this definition does not bind it to gameplay."
+		},
+		"PositiveNumberSchema": {
+			"type": "number",
+			"exclusiveMinimum": 0,
+			"description": "A number greater than zero."
+		},
 		"music.MusicSchema": {
 			"type": "object",
 			"properties": {
@@ -1269,12 +1798,6 @@
 			],
 			"additionalProperties": false,
 			"description": "One zero-based position in a two-dimensional game grid."
-		},
-		"NonNegativeIntegerSchema": {
-			"type": "integer",
-			"minimum": 0,
-			"maximum": 9007199254740991,
-			"description": "A whole number greater than or equal to zero."
 		},
 		"PackTranslationsSchema": {
 			"type": "object",
@@ -1953,25 +2476,6 @@
 			"additionalProperties": false,
 			"description": "A merge that spends one unit from its selected receiving item."
 		},
-		"SelectorSchema": {
-			"type": "object",
-			"properties": {
-				"type": {
-					"type": "string",
-					"const": "item"
-				},
-				"itemUid": {
-					"description": "The immutable UID of the selected canonical item.",
-					"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
-				}
-			},
-			"required": [
-				"type",
-				"itemUid"
-			],
-			"additionalProperties": false,
-			"description": "A selector that resolves one canonical game item by immutable UID."
-		},
 		"OutcomeTableSchema": {
 			"type": "array",
 			"prefixItems": [
@@ -2067,11 +2571,6 @@
 			"additionalProperties": false,
 			"description": "A rule that enables a selected outcome when its conditions pass."
 		},
-		"NonEmptyStringSchema": {
-			"type": "string",
-			"minLength": 1,
-			"description": "A trimmed non-empty string."
-		},
 		"WhenSchema": {
 			"oneOf": [
 				{
@@ -2110,33 +2609,6 @@
 			],
 			"additionalProperties": false,
 			"description": "A condition that checks whether an item query returns any quantity."
-		},
-		"ConditionQuerySchema": {
-			"type": "object",
-			"properties": {
-				"selector": {
-					"description": "The canonical item used to select query candidates.",
-					"$ref": "urn:serakki:schema:project#/$defs/SelectorSchema"
-				},
-				"distance": {
-					"type": "string",
-					"enum": [
-						"any",
-						"self",
-						"close",
-						"near-close",
-						"near",
-						"far",
-						"spaces"
-					]
-				}
-			},
-			"required": [
-				"selector",
-				"distance"
-			],
-			"additionalProperties": false,
-			"description": "A rule-condition item query. Board distances use the physical origin Board. Spaces counts every matching live identity across all Spaces, including Inventories and held material, once; moving or storing an item cannot hide it. Only actual removal ends its presence."
 		},
 		"when.CountSchema": {
 			"type": "object",
@@ -3503,11 +3975,6 @@
 			],
 			"additionalProperties": false,
 			"description": "A rule that multiplies a product line's runtime when its conditions pass."
-		},
-		"PositiveNumberSchema": {
-			"type": "number",
-			"exclusiveMinimum": 0,
-			"description": "A number greater than zero."
 		},
 		"StudioProjectNoteFileSchema": {
 			"type": "object",
